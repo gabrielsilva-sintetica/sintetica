@@ -1,0 +1,18 @@
+# docs/diario/execucoes
+
+MDs de execução das frentes de trabalho desta base (formato: `C:\dev\Standard Process\Standard_Rituals_v2\07_MD_DE_EXECUCAO_DE_BRANCH.md`). Um arquivo por frente, `<frente>--MD_EXECUCAO.md`. A pasta-raiz não é Git, então "branch" aqui significa frente de trabalho.
+
+| Arquivo | Frente | Produziu |
+|---|---|---|
+| `16-shadcn-reactbits-layers--MD_EXECUCAO.md` | Estudo de shadcn/ui, React Bits e Layers | `../../../16_shadcn_reactbits_layers_estudados.md`, `../../../topicos/34-design-system-shadcn-movimento-layers.md` |
+| `17-sites-repos--MD_EXECUCAO.md` | Estudo de 10 sites + 10 repositórios semelhantes | `../../../17_sites_e_repos_similares_estudados.md`, 13 clones em `../../../repos_ref/` |
+| `18-videos-ux--MD_EXECUCAO.md` | Estudo de 30 vídeos de UX (transcrições lidas, só resumos guardados) | `../../../18_videos_ux_estudados.md` |
+| `22-mais-repos-links--MD_EXECUCAO.md` | 3ª rodada: mais 10 repositórios + 10 links; 4 MCPs testados | `../../../22_mais_repos_e_links_estudados.md`, 10 clones em `../../../repos_ref/` |
+| `21-mais-videos-ux--MD_EXECUCAO.md` | 2ª rodada de vídeos: mais 20 de 2025–2026 (legendas bloqueadas; texto-base oficial) | `../../../21_mais_videos_ux_estudados.md` |
+| `20-mais-sites-repos--MD_EXECUCAO.md` | 2ª rodada: mais 10 repositórios + 10 sites (back-office) | `../../../20_mais_sites_e_repos_estudados.md`, 10 clones em `../../../repos_ref/` |
+| `23-mais-repos-links-r4--MD_EXECUCAO.md` | 4ª rodada: mais 10 repositórios + 10 links; 3 MCPs oficiais testados; `csp_evaluator` na CSP da K2CON | `../../../23_mais_repos_e_links_estudados_r4.md`, 10 clones em `../../../repos_ref/` |
+| `24-mais-videos-ux-r3--MD_EXECUCAO.md` | 3ª rodada de vídeos: 21 de 2024–2026 (legendas bloqueadas; 4 transcrições oficiais, texto-base oficial) | `../../../24_mais_videos_ux_estudados_r3.md` |
+| `36-orquestracao--MD_EXECUCAO.md` | Orquestração: integração dos docs 23–24, repositório Git/GitHub, estrutura de super-repositório, rodadas 5–7 | `../../../AGENTS.md`, `../../../repos_ref/MANIFESTO.md`, pastas `mcp/`, `cli/`, `apis/`, `toolkits/`, `links/`, `instrucoes/`, `agente/`, docs 25–30 |
+| `35-ux-acoes-formularios--MD_EXECUCAO.md` | Divisão da pesquisa, tópico 35, doc 19, `ferramentas/` e integração dos docs 17-19 no índice | `../../../topicos/35-ux-acoes-formularios-celular-desktop.md`, `../../../19_mcps_clis_skills_testados.md`, `../../../ferramentas/` |
+
+**Conexões:** só lê e cita arquivos da raiz (`README.md`, docs 01-22) e de `topicos/`; nenhum outro arquivo depende desta pasta. Apagar um MD daqui não quebra nenhum guia, mas perde o histórico da frente.

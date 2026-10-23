@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#f6f6f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b10" media="(prefers-color-scheme: dark)">
+
+<!-- ===== SNIPPET INLINE (≈600 bytes, bloqueante DE PROPÓSITO, ANTES do CSS) =====
+     1) marca <html class="js">: libera os estados "escondidos" do reveal
+     2) aplica o tema salvo/do sistema antes da 1ª pintura (sem flash)
+     3) failsafe: se js/reveal.js não carregar em 4 s, revela tudo (classe no-reveal) -->
+<script>
+(function () {
+  var h = document.documentElement;
+  h.classList.add('js');
+  try {
+    var s = localStorage.getItem('theme');
+    if (s === 'light' || s === 'dark') { h.setAttribute('data-theme', s); h.style.colorScheme = s; }
+  } catch (e) {}
+  setTimeout(function () { if (!window.__revealReady) h.classList.add('no-reveal'); }, 4000);
+})();
+</script>
+
+<title>Starter Kit Vanilla | Landing page sem build</title>
+<meta name="description" content="Kit inicial em HTML, CSS e JS puros para landing pages: tokens fluidos, reveal, menu acessível, hero em camadas e cena sticky.">
+<link rel="icon" href="data:,"> <!-- troque pelo seu favicon; data:, evita o 404 do /favicon.ico -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/sections.css">
+<!-- JS desligado: nada pode ficar escondido (o CSS só esconde sob .js, mas fica o seguro) -->
+<noscript><style>.reveal,.reveal--blur{opacity:1!important;transform:none!important;filter:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+
+<header class="site-header">
+  <nav class="container site-nav" aria-label="Principal">
+    <a class="logo" href="#top">Marca</a>
+    <span class="nav-spacer"></span>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu"><span class="nav-toggle__label">Menu</span></button>
+    <ul class="nav-links" id="menu" role="list">
+      <li><a href="#servicos">Serviços</a></li>
+      <li><a href="#cena">Como funciona</a></li>
+      <li><a href="#faq">Perguntas</a></li>
+      <li><a href="#contato">Contato</a></li>
+      <li><button class="icon-btn" type="button" data-theme-toggle aria-pressed="true" aria-label="Alternar tema"><span class="theme-toggle__sun" aria-hidden="true">&#9728;</span><span class="theme-toggle__moon" aria-hidden="true">&#9790;</span></button></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- HERO em camadas: glow (CSS) -> anéis (SVG) -> pontos (canvas) -> conteúdo.
+       O h1/CTAs NÃO usam reveal: são o LCP e precisam existir sem JS. -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <svg class="hero__rings" viewBox="0 0 800 800" aria-hidden="true" focusable="false">
+      <circle class="ring" style="--i:0" cx="400" cy="400" r="130"/>
+      <circle class="ring" style="--i:1" cx="400" cy="400" r="210"/>
+      <circle class="ring ring--dash" style="--i:2" cx="400" cy="400" r="290"/>
+      <circle class="ring" style="--i:3" cx="400" cy="400" r="370"/>
+    </svg>
+    <canvas class="dot-field" data-dotfield aria-hidden="true"></canvas>
+
+    <div class="container hero__content">
+      <p class="eyebrow">Starter kit sem build</p>
+      <h1 id="hero-title">Uma landing page rápida, acessível e fácil de rebrandear</h1>
+      <p class="lead">HTML, CSS e JS puros. Troque três variáveis, apague o que não usar e publique.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--primary" href="#contato">Falar com a gente</a>
+        <a class="btn" href="#servicos">Ver recursos</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE: 2 grupos IDÊNTICOS (o 2º é aria-hidden). translateX(-50%) fecha o loop -->
+  <section class="section" style="padding-block: var(--space-l)" aria-label="Tecnologias e parceiros">
+    <div class="marquee" id="logos-marquee">
+      <div class="marquee__track">
+        <ul class="marquee__group" role="list">
+          <li class="logos">HTML</li><li class="logos">CSS</li><li class="logos">JavaScript</li><li class="logos">SVG</li><li class="logos">Canvas</li><li class="logos">Sem build</li>
+        </ul>
+        <ul class="marquee__group" role="list" aria-hidden="true">
+          <li class="logos">HTML</li><li class="logos">CSS</li><li class="logos">JavaScript</li><li class="logos">SVG</li><li class="logos">Canvas</li><li class="logos">Sem build</li>
+        </ul>
+      </div>
+    </div>
+    <div class="container text-center"><button class="btn" type="button" data-marquee-toggle aria-controls="logos-marquee" aria-pressed="false" hidden>Pausar animação</button></div>
+  </section>
+
+  <!-- CARDS auto-fit (sem media query) com reveal escalonado -->
+  <section class="section" id="servicos" aria-labelledby="servicos-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Recursos</p>
+        <h2 id="servicos-title">Pouco código, muito acabamento</h2>
+        <p class="lead">Cada bloco é independente: copie só o que precisar.</p>
+      </div>
+      <div class="grid-auto stagger" style="--min: 15rem">
+        <article class="card reveal"><span class="card__icon" aria-hidden="true">1</span><h3>Tokens fluidos</h3><p>Tipografia e espaço com clamp(): sem dezenas de breakpoints.</p></article>
+        <article class="card reveal"><span class="card__icon" aria-hidden="true">2</span><h3>Reveal leve</h3><p>Um único IntersectionObserver e o conteúdo continua visível sem JS.</p></article>
+        <article class="card reveal"><span class="card__icon" aria-hidden="true">3</span><h3>Menu acessível</h3><p>aria-expanded, ESC, foco preso e alvos de 44 px.</p></article>
+        <article class="card reveal"><span class="card__icon" aria-hidden="true">4</span><h3>Cena sticky</h3><p>CSS scroll-driven com fallback em JavaScript.</p></article>
+        <article class="card reveal"><span class="card__icon" aria-hidden="true">5</span><h3>Tema claro e escuro</h3><p>Sem flash na primeira pintura e com preferência salva.</p></article>
+        <article class="card reveal"><span class="card__icon" aria-hidden="true">6</span><h3>Movimento reduzido</h3><p>Quem pede menos movimento recebe o estado final, sem animação.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENA STICKY: pai alto (.scene) + filho sticky (.scene__stage). Sem ancestral com overflow hidden -->
+  <section class="scene" id="cena" aria-labelledby="cena-title">
+    <div class="scene__stage">
+      <h2 id="cena-title" class="eyebrow">Como funciona</h2>
+      <svg class="scene__svg" viewBox="0 0 600 400" role="img" aria-label="Dois círculos que se encontram no centro">
+        <circle class="scene__circle" cx="230" cy="200" r="150" pathLength="1"/>
+        <circle class="scene__circle scene__circle--b" cx="370" cy="200" r="150" pathLength="1"/>
+      </svg>
+      <p class="scene__label">Ideia + Execução</p>
+      <p class="scene__note">Role a página: o desenho acompanha o scroll enquanto esta cena fica fixa.</p>
+    </div>
+  </section>
+
+  <!-- FAQ: respostas sempre no DOM (SEO), <details> nativo (teclado e leitor de tela de graça) -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <h2 id="faq-title" class="reveal" style="margin-block-end: var(--space-l)">Perguntas frequentes</h2>
+      <div class="faq stagger">
+        <details class="reveal"><summary>Preciso de build ou Node?</summary><p>Não. Abra o index.html por qualquer servidor estático.</p></details>
+        <details class="reveal"><summary>Funciona sem JavaScript?</summary><p>Sim: o conteúdo aparece, as âncoras funcionam e o menu fica visível empilhado.</p></details>
+        <details class="reveal"><summary>Como troco as cores?</summary><p>Edite --brand, --dark e --light no começo do css/base.css.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMULÁRIO acessível básico -->
+  <section class="section" id="contato" aria-labelledby="contato-title">
+    <div class="container">
+      <div class="section-head reveal"><h2 id="contato-title">Fale com a gente</h2><p class="lead">Respondemos em até 1 dia útil.</p></div>
+      <form class="form reveal" data-demo-form method="post" action="#contato">
+        <div class="field">
+          <label for="f-nome">Nome</label>
+          <input id="f-nome" name="nome" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="f-email">E-mail</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="f-email-hint">
+          <span class="hint" id="f-email-hint">Usaremos só para responder.</span>
+        </div>
+        <div class="field">
+          <label for="f-msg">Mensagem</label>
+          <textarea id="f-msg" name="mensagem" required minlength="10" rows="5"></textarea>
+        </div>
+        <div class="check">
+          <input id="f-lgpd" name="consentimento" type="checkbox" required>
+          <label for="f-lgpd">Concordo em ser contatado sobre esta mensagem.</label>
+        </div>
+        <button class="btn btn--primary" type="submit">Enviar mensagem</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container switcher">
+    <p>&copy; 2026 Marca. Todos os direitos reservados.</p>
+    <nav aria-label="Rodapé" class="cluster"><a href="#top">Voltar ao topo</a><a href="#contato">Contato</a></nav>
+  </div>
+</footer>
+
+<script type="module" src="js/reveal.js"></script>
+<script type="module" src="js/nav.js"></script>
+<script type="module" src="js/theme.js"></script>
+<script type="module" src="js/dotfield.js"></script>
+<script type="module" src="js/sticky-scene.js"></script>
+<script type="module" src="js/marquee.js"></script>
+<script type="module" src="js/form.js"></script>
+<!-- Opcional: Lenis. Ative com data-lenis-src no <html> (ver js/smooth-scroll.js). Sem o atributo, não faz nada. -->
+<script type="module" src="js/smooth-scroll.js"></script>
+</body>
+</html>

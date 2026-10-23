@@ -1,0 +1,250 @@
+/* ==========================================================================
+   globals.css — camadas, tokens fluidos, reset, layout e movimento reduzido.
+   Base: guia 10 §12 (CSS base mínimo) + guia 21 (tema) + guia 22 (@layer).
+   Ordem de import (app/layout.tsx): globals.css -> styles/components.css -> styles/sections.css
+   A ordem das camadas é declarada UMA vez, aqui, e vale para os três arquivos.
+   ========================================================================== */
+@layer reset, tokens, layout, components, utilities;
+
+/* ---------- TOKENS ---------- */
+@layer tokens {
+  :root {
+    /* Tipografia fluida 320px -> 1240px (Utopia: base 16->20px, escala 1.2->1.25).
+       O intercepto é em rem, então o zoom do usuário continua funcionando. */
+    --step--1: clamp(0.8333rem, 0.7754rem + 0.2899vw, 1rem);
+    --step-0: clamp(1rem, 0.913rem + 0.4348vw, 1.25rem);
+    --step-1: clamp(1.2rem, 1.0739rem + 0.6304vw, 1.5625rem);
+    --step-2: clamp(1.44rem, 1.2615rem + 0.8924vw, 1.9531rem);
+    --step-3: clamp(1.728rem, 1.4799rem + 1.2407vw, 2.4414rem);
+    --step-4: clamp(2.0736rem, 1.7334rem + 1.7011vw, 3.0518rem);
+    --step-5: clamp(2.4883rem, 2.027rem + 2.3067vw, 3.8147rem);
+
+    /* Espaçamento fluido */
+    --space-3xs: clamp(0.25rem, 0.2283rem + 0.1087vw, 0.3125rem);
+    --space-2xs: clamp(0.5rem, 0.4565rem + 0.2174vw, 0.625rem);
+    --space-xs: clamp(0.75rem, 0.6848rem + 0.3261vw, 0.9375rem);
+    --space-s: clamp(1rem, 0.913rem + 0.4348vw, 1.25rem);
+    --space-m: clamp(1.5rem, 1.3696rem + 0.6522vw, 1.875rem);
+    --space-l: clamp(2rem, 1.8261rem + 0.8696vw, 2.5rem);
+    --space-xl: clamp(3rem, 2.7391rem + 1.3043vw, 3.75rem);
+    --space-2xl: clamp(4rem, 3.6522rem + 1.7391vw, 5rem);
+    --space-3xl: clamp(6rem, 5.4783rem + 2.6087vw, 7.5rem);
+
+    --measure: 65ch;
+    --container-max: 72rem;
+    --gutter: var(--space-s);
+    --radius: 0.875rem;
+
+    /* Header: 4.25rem (mobile) / 5.25rem (>= 900px), (guia 06) */
+    --header-h: 4.25rem;
+
+    /* Movimento: 1 easing, durações 0,3-1,2 s (guia 28) */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur: 250ms;
+
+    /* Cores: TEMA CLARO (padrão). Troque pelas da marca. */
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --bg-alt: #f5f5f9;
+    --text: #14141a;
+    --muted: #55556a; /* contraste >= 4.5:1 sobre --bg e --bg-alt */
+    --border: rgb(20 20 26 / 0.14);
+    --accent: #2f5fd0; /* troque pela cor da marca (e os tons escuros abaixo, o ícone e o OG) */
+    --on-accent: #ffffff;
+    --accent-soft: rgb(47 95 208 / 0.1);
+    --danger: #b3261e;
+    --ok: #146c2e;
+    --dot: rgb(20 20 26 / 0.22);
+  }
+
+  /* Sem JS (nenhum data-theme): segue o sistema */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --bg: #0b0b0f;
+      --bg-alt: #13131a;
+      --text: #ececf1;
+      --muted: #a6a6b8;
+      --border: rgb(255 255 255 / 0.14);
+      --accent: #8fb0ff;
+      --on-accent: #0b0b0f;
+      --accent-soft: rgb(143 176 255 / 0.14);
+      --danger: #ff8a80;
+      --ok: #7ddc9a;
+      --dot: rgb(255 255 255 / 0.22);
+    }
+  }
+  /* Escolha explícita (script do layout / ThemeToggle) */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #0b0b0f;
+    --bg-alt: #13131a;
+    --text: #ececf1;
+    --muted: #a6a6b8;
+    --border: rgb(255 255 255 / 0.14);
+    --accent: #8fb0ff;
+    --on-accent: #0b0b0f;
+    --accent-soft: rgb(143 176 255 / 0.14);
+    --danger: #ff8a80;
+    --ok: #7ddc9a;
+    --dot: rgb(255 255 255 / 0.22);
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  @media (min-width: 56.25em) {
+    :root {
+      --header-h: 5.25rem;
+    }
+  }
+}
+
+/* ---------- RESET / BASE ---------- */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  * {
+    margin: 0;
+  }
+  html {
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+    scroll-padding-top: var(--header-h); /* âncoras não ficam sob o header fixo */
+  }
+  body {
+    min-block-size: 100dvh;
+    line-height: 1.55;
+    font-family:
+      system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    font-size: var(--step-0);
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--step-5);
+  }
+  h2 {
+    font-size: var(--step-3);
+  }
+  h3 {
+    font-size: var(--step-1);
+  }
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+  [id] {
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  main:focus {
+    outline: none; /* alvo do skip-link (tabindex=-1): sem anel gigante */
+  }
+}
+
+/* ---------- LAYOUT ---------- */
+@layer layout {
+  .container {
+    inline-size: min(100% - 2 * var(--gutter), var(--container-max));
+    margin-inline: auto;
+  }
+  /* grid auto-fit: min(100%, X) evita overflow em telas menores que X */
+  .grid-auto {
+    --min: 16rem;
+    --gap: var(--space-m);
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min)), 1fr));
+  }
+  .stack > * + * {
+    margin-block-start: var(--space, var(--space-s));
+  }
+  /* vira coluna quando o pai < --threshold (Every Layout) */
+  .switcher {
+    --threshold: 48rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-l);
+  }
+  .switcher > * {
+    flex: 1 1 calc((var(--threshold) - 100%) * 999);
+  }
+  .section {
+    padding-block: var(--space-2xl);
+  }
+  .section--tight {
+    padding-block: var(--space-l);
+  }
+  /* abaixo da dobra: use com altura realista, senão o scrollHeight oscila (guia 03) */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 40rem;
+  }
+}
+
+/* ---------- UTILITÁRIOS ---------- */
+@layer utilities {
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- MOVIMENTO REDUZIDO (rede de segurança global; guia 15 camada 1) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
