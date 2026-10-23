@@ -58,7 +58,23 @@ Log:
 - 2026-10-23 — Listas (a)/(b)/(c) dos docs 23 e 24 enviadas numa mensagem ao Controle (SendMessage; entregue na fila da sessão, leitura não confirmada pela rota).
 
 ### T2 — Tarefa B: Git e GitHub
-Estado: em andamento
+Estado: feito
 Log:
+- 2026-10-23 — `gh auth status`: conta ativa `gabrielsilva-sintetica` (escopo `repo`); nome `aprendizado-frontend` livre.
+- 2026-10-23 — Varredura: nenhum arquivo > 5 MB fora de `repos_ref/`/`webstar_raw/`; nenhum segredo (grep do prompt B5); único `.env*` é `starter_kit/nextjs/.env.example` (sem valor real). E-mails no Git: só a conta do Drive (já no DRIVE.md por decisão do humano) e exemplos `*.invalid`/`exemplo.com.br`.
+- 2026-10-23 — `ferramentas/gerar-manifesto-repos-ref.mjs` → `repos_ref/MANIFESTO.md` (113 clones). Licença lida do LICENSE antes do `package.json`; correções feitas na 2ª passada: MPL cita as GNU (axe-core-npm, cssremedy não são GPL), sentry-javascript é MIT com parte FSL, htmx é 0BSD; 5 clones **sem licença** declarada (agent-skills, getlayers-plugin, nim, open-react-template, tailwind-landing-page-template — conferido na API do GitHub: `license: null`). `ferramentas/clonar-repos-ref.mjs` lê o manifesto (`--fixar` = sha exato).
+- 2026-10-23 — Sem identidade global do Git: usei a mesma da K2CON (`Gabriel Silva <gabrielsilva@sinteticasolutions.com.br>`), configurada **só neste repositório** (`git config` local).
+- 2026-10-23 — Commit `8d5daed` ("chore: repositório…", 145 arquivos) → `gh repo create gabrielsilva-sintetica/aprendizado-frontend --private --source . --remote origin --push` → `visibility: PRIVATE`, https://github.com/gabrielsilva-sintetica/aprendizado-frontend; `git status` limpo.
+- 2026-10-23 — Drive: conector na conta `silva.gab.music539@gmail.com` (dono da pasta conferido). Google Doc [LEIA-ME — repositório](https://docs.google.com/document/d/1JNndk_5SSV_A40J7foiNZ365nu-tZsfyAlN1jDbZmZQ/edit) criado na raiz da pasta e relido. URL do repo no README, AGENTS.md e DRIVE.md (inventário com a 1ª linha).
+
+### T3 — Tarefa C: estrutura de super-repositório
+Estado: feito
+Log:
+- 2026-10-23 — Pastas novas com README: `mcp/` (catálogo: 10 MCPs por aperto de mão dos docs 19, 22, 23 + 5 lidos; `mcp.json.exemplo` com 7 entradas), `cli/` (11 CLIs com comando, versão e armadilha), `apis/` (7 APIs com `curl`), `toolkits/` (kits, 13 scripts, 4 skills), `links/` (10 temas, 121 links curados dos docs, dedupe por URL), `instrucoes/` (2 modelos de brief + checklist de fim de rodada), `agente/` (especificação v0).
+- 2026-10-23 — `ferramentas/` ganhou `conferir-links.mjs` (status HTTP com pausa de 700–800 ms; HEAD e GET de reserva; `Accept: text/html` — sem ele ngccoin e crates.io davam 404), `gerar-lista-videos.mjs` (71 vídeos dos docs 18, 21, 24 → `links/videos-ux.md`) e `capturar-telas.mjs` (Chrome instalado via Playwright do cache `~/.cache/k2con-qa`; testado na Shopify: 200 nas duas larguras; arquivos de teste apagados).
+- 2026-10-23 — Status dos 121 links: 121 respondem; 116 com 200 direto, 5 com 200 depois de redirecionar de domínio, 10 com 403 de proteção contra robôs (w3.org, securityheaders, Coinbase, PCGS, Numista, leilões), endpoints MCP 400/401/405 sem credencial (esperado). Vídeos: não conferidos de propósito (YouTube bloqueia).
+- 2026-10-23 — **Decisão sobre capturas:** o conector do Drive leva o arquivo inteiro dentro da chamada (inviável para ~80 PNGs por rodada). Achei o Google Drive para Desktop montado em `G:\` com `G:\Meu Drive\SINTETICA SOLUTIONS\aprendizado-frontend\capturas` (mesma pasta). Fluxo: script grava PNG → copia para o `G:` → link pelo conector. Registrado em METODO §8, DRIVE.md regra 5 e no brief.
+- 2026-10-23 — README ("Mapa do repositório"), tópico 30 (pastas novas + 4 linhas no mapa problema → guia), METODO §8, DRIVE.md, `ferramentas/README.md`.
+- 2026-10-23 — Medida de base para a higiene: `repos_ref/` 2,7 GB; `webstar_raw/` 1,7 MB.
 
 ## Sessões

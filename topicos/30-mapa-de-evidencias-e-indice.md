@@ -69,6 +69,8 @@ Erratas de 2026-10-23: doc 16 §6 (React Bits reescrito: DotGrid em WebGL sem GS
 
 Docs de estudo (pasta-pai): 01 Sintetica arquitetura, 02 Web Star análise, 03 comparativo, 04 receitas, 05 repositórios (lista de links), 06 Web Star medido, 07 Web Star código, 08 repos (Lenis, cobe, Motion, React Bits, view transitions, scroll-driven), 09 Sintetica aprofundado (dívidas), 10 repos CSS/responsivo, 11 repos leves/performance, 12 chunks lazy do Web Star, **13 lacunas (a11y menu/dialog, Lenis+GSAP/Motion, `overflow:clip`, scroll-driven em sticky, reduced-motion, hover/pointer, vídeo, carrossel; contém as "Erratas aos guias")**, **14 lacunas (segurança, SEO, tooling)**, **15 templates de landing estudados**, **16 shadcn/ui + React Bits + Layers (GetLayers): CLI, MCP, registries, licenças, a11y contada no código, teste de instalação, erratas**, **17 sites e repositórios semelhantes (20 itens: licenças, MCP, reduced-motion e `style=` medidos, aplicações à K2CON)**, **18 vídeos de UX (30, transcrições lidas; formulários, ações, celular × desktop, dashboards)**, **22 mais repositórios e links (ferramentas de agente, e-mail, PDF, upload, datas, texto rico, acessibilidade; 4 MCPs testados)**, **21 mais vídeos de UX (20, 2025–2026; Baseline de 34 recursos reconferido; reduced motion que reduz; regras para IA)**, **20 mais sites e repositórios (back-office: GOV.UK, MOJ, USWDS, Conform, TanStack, nuqs, Primer, Carbon, visx; Baseline das peças HTML declarativas)**, **19 MCPs, CLIs, skills e técnicas de QA testados (aperto de mão MCP, versões fixas, skill com regra remota, armadilhas de CLI, envio único, `checkVisibility`, cascade layers)**, **23 mais repositórios e links, 4ª rodada (testes com Vitest browser e MSW, passkeys, CSP avaliada e Trusted Types, Sentry, Umami, flags no servidor, Pagefind; Laws of UX, NHS, WAI Forms, WHATWG; 3 MCPs oficiais testados)**, **24 mais vídeos de UX, 3ª rodada (21: escrita de interface, acessibilidade testada, erros e notificações, busca e filtros, passkeys, densidade, gráficos acessíveis, design systems)**, `ferramentas/` (scripts reutilizáveis), `starter_kit/vanilla` e `starter_kit/nextjs` (kits neutros, cada um com `TESTADO.md`). Histórico das frentes de trabalho: `docs/diario/execucoes/`.
 
+Pastas do super-repositório (desde 2026-10-23, MD 36): [`mcp/`](../mcp/catalogo.md) (10 MCPs testados por aperto de mão + 5 lidos, JSON pronto), [`cli/`](../cli/README.md), [`apis/`](../apis/README.md), [`toolkits/`](../toolkits/README.md), [`links/`](../links/README.md) (121 links em 10 temas com status HTTP conferido + 71 vídeos gerados dos docs), [`instrucoes/`](../instrucoes/README.md) (briefs de rodada) e [`agente/`](../agente/especificacao.md) (especificação v0 do agente de otimização). Entrada de agentes: [`AGENTS.md`](../AGENTS.md).
+
 ### 2. Mapa problema -> guia
 | Problema | Guia(s) |
 |---|---|
@@ -130,6 +132,10 @@ Docs de estudo (pasta-pai): 01 Sintetica arquitetura, 02 Web Star análise, 03 c
 | Testar acessibilidade por tarefa (teclado, leitor de tela, zoom, cores forçadas) | doc 24 Y05-Y07, §4 (a)1 |
 | Gráfico e dashboard acessível (Chartability), densidade de informação | doc 24 Y17-Y18, §4 (a)3, (c)8 e (c)11 |
 | Medir desempenho com CPU calibrada no DevTools | doc 24 Y16, §4 (a)2 e (c)7 |
+| Achar um link de referência por tema (e saber se ainda responde) | `links/` (README e arquivos por tema) |
+| Escolher e configurar um MCP para o agente | `mcp/catalogo.md`, `mcp/mcp.json.exemplo` |
+| Reconstruir os clones de referência numa máquina nova | `repos_ref/README.md`, `ferramentas/clonar-repos-ref.mjs` |
+| Abrir uma rodada de pesquisa com outra sessão | `instrucoes/`, `METODO_DE_PESQUISA.md`, `PLANO_DE_RODADAS.md` |
 | Entregar | 29 |
 
 ### 3. Glossário curto

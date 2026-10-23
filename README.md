@@ -28,6 +28,26 @@ repositórios de design responsivo, CSS-first e front-end leve, e dois kits de p
 >
 > **Erratas aplicadas em 2026-10-01** nos guias `topicos/` (cada um traz uma linha "Corrigido em 2026-10-01: ..."), no doc 10 (seção "Erratas" no fim) e nos kits. Fontes: seção "Erratas aos guias" do doc 13, `starter_kit/TESTADO.md` e `starter_kit/nextjs/TESTADO.md`. Os docs 01-09 e 11-12 são registro histórico e **não** foram reescritos (a errata de `04_receitas_e_snippets.md` §1/§5 está só no doc 13).
 
+## Mapa do repositório
+| Pasta / arquivo | O que tem | Formato |
+|---|---|---|
+| [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) | entrada de qualquer agente: ordem de leitura, onde salvar, regras, como commitar | MD |
+| `NN_*.md` (raiz) | docs numerados de estudo, com evidência (tabela abaixo) | MD com marcas [LIDO]/[MEDIDO]/[OBSERVADO]… |
+| [topicos/](topicos/) | guias práticos por assunto (receita, armadilhas, checklist); índice no [tópico 30](topicos/30-mapa-de-evidencias-e-indice.md) | MD no template dos guias |
+| [METODO_DE_PESQUISA.md](METODO_DE_PESQUISA.md) · [PLANO_DE_RODADAS.md](PLANO_DE_RODADAS.md) · [DRIVE.md](DRIVE.md) | método, rodadas programadas, Drive | MD |
+| [mcp/](mcp/) | catálogo de MCPs testados + `mcp.json.exemplo` | tabela + JSON |
+| [cli/](cli/) | CLIs usadas (comando, versão, armadilha) | MD |
+| [apis/](apis/) | APIs abertas (endpoint, autenticação, limite, `curl`) | MD |
+| [toolkits/](toolkits/) | índice de kits, scripts, skills e QA | MD |
+| [links/](links/) | massas de links por tema, com status HTTP conferido; lista gerada de vídeos | tabelas |
+| [instrucoes/](instrucoes/) | prompt do orquestrador, modelos de brief de rodada, checklist de fim de rodada | MD |
+| [agente/](agente/) | especificação do futuro agente de otimização front-end/UX | MD |
+| [ferramentas/](ferramentas/) | scripts reutilizáveis (MCP, auditorias, manifesto, links, vídeos, capturas) | Node/Python |
+| [starter_kit/](starter_kit/) | kits de partida neutros testados | código |
+| [docs/diario/execucoes/](docs/diario/execucoes/) | um MD de execução por frente | MD (Standard Rituals 07) |
+| [repos_ref/](repos_ref/) | clones de referência (**fora do Git**; [MANIFESTO.md](repos_ref/MANIFESTO.md) dentro) | — |
+| `webstar_raw/` | código público de terceiros, só local (fora do Git) | — |
+
 ## Comece aqui
 - **Para um agente aplicar tudo em outra landing page:** use o prompt entregue no chat (não há arquivo de prompt de propósito); ele aponta para `topicos/30-mapa-de-evidencias-e-indice.md` e `topicos/28-receita-nova-landing-page.md`.
 - **Guias por tópico (35, diretos e copiáveis):** [topicos/](topicos/) — índice em

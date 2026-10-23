@@ -153,7 +153,11 @@ acessibilidade de produtos de grande escala (e-commerce, tecnologia, moda, arte)
    | Desempenho percebido | o que aparece primeiro, skeleton × spinner |
    | Acessibilidade (sinais) | foco visível, contraste, `lang`, nomes de botões — um axe rápido, se possível |
 4. **Capturas** de tela (desktop e 375 px) para o Drive `capturas/` com o nome `r<NN>-<site>-<desktop|375>-<data>.png`;
-   no doc, só o link. Marque o que foi visto como **[OBSERVADO]** com data.
+   no doc, só o link. Marque o que foi visto como **[OBSERVADO]** com data. Como gerar e subir (desde 2026-10-23):
+   `node ferramentas/capturar-telas.mjs --rodada=<RR> --saida=<scratch>/capturas lista.tsv` (Chrome headless, primeira
+   dobra, uma carga por largura) → copiar os PNGs para `G:\Meu Drive\SINTETICA SOLUTIONS\aprendizado-frontend\capturas\`
+   (Google Drive para Desktop sincroniza) → achar o link pelo conector do Drive (`search_files`, `title = '<nome>'`).
+   O conector sozinho não serve para imagens: o arquivo inteiro iria dentro da chamada.
 5. Termine com padrões transversais ("8 de 20 usam…") e o que se aplica ao projeto.
 
 ## 9. Apps, programas e plataformas
