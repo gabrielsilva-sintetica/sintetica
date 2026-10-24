@@ -1,7 +1,7 @@
 # Links — vídeos de UX, design e front-end estudados
 
 > **Gerado** por `node ferramentas/gerar-lista-videos.mjs` em 2026-10-24 a partir das fichas dos docs numerados (não edite
-> à mão). Total: **111 vídeos**. A ficha de cada um (lições, citação, fonte) está no doc de origem.
+> à mão). Total: **171 vídeos**. A ficha de cada um (lições, citação, fonte) está no doc de origem.
 > Status HTTP **não conferido** de propósito: o YouTube bloqueia pedidos em massa desta rede (METODO §7, `IpBlocked`).
 > Antes de escolher um vídeo novo, procure o ID aqui para não repetir.
 
@@ -118,3 +118,63 @@
 | [S17 — Outcome-Oriented Design: The Era of AI Design](https://www.youtube.com/watch?v=orvtAMGBgPE) | NNgroup · 2026-03-23 · 3:32 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
 | [S18 — Informative Microcopy: Titles, Headings, Cards, and More (prévia de curso)](https://www.youtube.com/watch?v=nVKF8eS4EZM) | NNgroup · 2026-05-13 · 4:23 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
 | [S19 — Config 2025: Crafting quality that endures](https://www.youtube.com/watch?v=pCil7YNhNCU) | Figma (Karri Saarinen, Linear) · 2025-05-12 · 20:03 | SEM TRANSCRIÇÃO: descrição | 28 | — | não conferir |
+| [M01 — Art Direction for the Web (DIBI 2022)](https://www.youtube.com/watch?v=5MMm5DUjh78) | DIBI Conference · 2022-10-20 · 54:35 | LIDO | 30 | — | não conferir |
+| [M02 — Visual Design Principles in Action](https://www.youtube.com/watch?v=YUMdv4yFlQU) | NNgroup · 2025-05-14 · 5:59 | LIDO | 30 | — | não conferir |
+| [M03 — A Dao of CSS (CSS Day 2025)](https://www.youtube.com/watch?v=-iV1I7_0New) | Web Conferences Amsterdam · 2026-02-18 · 51:40 | LIDO | 30 | — | não conferir |
+| [M04 — Creating Beautiful, On-Brand Photography with AI (SmashingConf Antwerp 2024)](https://www.youtube.com/watch?v=l3eKWm9kz7g) | Smashing Magazine · 2024-12-23 · 52:37 | LIDO | 30 | — | não conferir |
+| [M05 — Validate Your Visual Design: 6 Methods](https://www.youtube.com/watch?v=Y4mtlqURXTE) | NNgroup · 2025-12-22 · 4:59 | LIDO | 30 | — | não conferir |
+| [M06 — Designing through the Hype](https://www.youtube.com/watch?v=bEqmOs09jD0) | Hatch Conference · 2025-01-14 · 26:36 | LIDO | 30 | — | não conferir |
+| [M07 — WWDC22: Meet the expanded San Francisco font family](https://www.youtube.com/watch?v=HMwnn9iEjok) | Apple Developer · 2025-02-17 (sessão da WWDC22) · 18:29 | TRANSCRIÇÃO OFICIAL | 30 | — | não conferir |
+| [M08 — Typographer vs. Accessibility (SmashingConf Freiburg 2024)](https://www.youtube.com/watch?v=VU4sf1plbm0) | Smashing Magazine · 2024-12-23 · 56:23 | LIDO | 30 | — | não conferir |
+| [M09 — Better Type For The Web (SmashingConf Freiburg 2023)](https://www.youtube.com/watch?v=RObdhJpbybM) | Smashing Magazine · 2023-11-28 · 47:58 | LIDO | 30 | — | não conferir |
+| [M10 — WWDC26: Learn CSS Grid Lanes](https://www.youtube.com/watch?v=NDwoB2PpwgY) | Apple Developer · 2026-06-08 · 10:25 | TRANSCRIÇÃO OFICIAL | 30 | — | não conferir |
+| [M11 — Grid Lanes: the Future of Masonry Layout](https://www.youtube.com/watch?v=siSCSaqH8hU) | Winging It (OddBird) · 2026-06-19 · 48:22 | LIDO | 30 | — | não conferir |
+| [M12 — WWDC26: What's new in WebKit for Safari 27](https://www.youtube.com/watch?v=7Hg1fCrm4yM) | Apple Developer · 2026-06-08 · 16:32 | TRANSCRIÇÃO OFICIAL | 30 | — | não conferir |
+| [M13 — Smart Layouts (CSS Day 2025)](https://www.youtube.com/watch?v=_njUxg5UfR0) | Web Conferences Amsterdam · 2026-02-25 · 54:36 | LIDO | 30 | — | não conferir |
+| [M14 — Content-First Breakpoints](https://www.youtube.com/watch?v=FNxoKhpEegA) | Kevin Powell · 2025-05-14 · 25:49 | LIDO | 30 | — | não conferir |
+| [M15 — Subgrid & Container Queries change how we can create layouts](https://www.youtube.com/watch?v=Zddz_R1RnfM) | Kevin Powell · 2023-10-26 · 21:08 | LIDO | 30 | — | não conferir |
+| [M16 — A deep dive into optimizing LCP (I/O 2022)](https://www.youtube.com/watch?v=fWoI9DXmpdk) | Chrome for Developers · 2022-05-12 · 29:15 | LIDO | 30 | — | não conferir |
+| [M17 — Modernizing the Pinterest carousel: 90% less code with native CSS](https://www.youtube.com/watch?v=oWJPu3yvfp8) | Chrome for Developers · 2026-03-17 · 2:40 | LIDO | 30 | — | não conferir |
+| [M18 — Level up your Scroll UX (CSS Day 2025)](https://www.youtube.com/watch?v=vPb7d28RFNE) | Web Conferences Amsterdam · 2026-03-18 · 52:22 | LIDO | 30 | — | não conferir |
+| [M19 — UX Animations](https://www.youtube.com/watch?v=nV0ahPAxSbI) | NNgroup · 2021-01-08 · 4:09 | LIDO | 30 | — | não conferir |
+| [M20 — WWDC23: Animate with springs](https://www.youtube.com/watch?v=HaZ2jw9rx9M) | Apple Developer · 2024-05-10 · 22:52 | TRANSCRIÇÃO OFICIAL | 30 | — | não conferir |
+| [M21 — Create Scroll-Triggered Animations with CSS](https://www.youtube.com/watch?v=d8J0vs-bEPE) | Chrome for Developers · 2025-12-15 · 1:29 | LIDO | 30 | — | não conferir |
+| [M22 — Multi-page application View Transitions are here (I/O 2024)](https://www.youtube.com/watch?v=eY6C_-aDdTo) | Chrome for Developers · 2024-05-16 · 15:40 | LIDO | 30 | — | não conferir |
+| [M23 — MPA View Transitions deep dive](https://www.youtube.com/watch?v=quvE1uu1f_I) | Kevin Powell · 2025-01-23 · 51:07 | LIDO | 30 | — | não conferir |
+| [M24 — CSS tried to come for my Job (CSS Day 2025)](https://www.youtube.com/watch?v=rPXSDuGev8g) | Web Conferences Amsterdam · 2026-01-21 · 44:39 | LIDO | 30 | — | não conferir |
+| [M25 — Re-imagine the web with Scoped View Transitions](https://www.youtube.com/watch?v=LaRA-zBubsE) | Chrome for Developers · 2025-12-03 · 1:24 | LIDO | 30 | — | não conferir |
+| [M26 — Alternatives to Low-Contrast Text](https://www.youtube.com/watch?v=pnstAE4NtL4) | NNgroup · 2020-08-28 · 3:53 | LIDO | 30 | — | não conferir |
+| [M27 — Accessible Solutions Benefit Everyone: Here's How](https://www.youtube.com/watch?v=N_DVNB_QR3g) | NNgroup · 2025-03-05 · 3:08 | LIDO | 30 | — | não conferir |
+| [M28 — Homepage Design: 4 Common Mistakes](https://www.youtube.com/watch?v=lSwwFqWqZqQ) | NNgroup · 2024-07-10 · 5:07 | LIDO | 30 | — | não conferir |
+| [M29 — The Four Dimensions of Tone of Voice in UX Writing](https://www.youtube.com/watch?v=0ar4DezKKGI) | NNgroup · 2020-01-10 · 3:00 | LIDO | 30 | — | não conferir |
+| [M30 — AI for Tone: Avoid Sounding Like a Robot](https://www.youtube.com/watch?v=5RzxWiLVtCM) | NNgroup · 2024-12-09 · 2:22 | LIDO | 30 | — | não conferir |
+| [R01 — Config 2025: Writing is designing with Andy Welfle](https://www.youtube.com/watch?v=2IbCtThC12c) | Figma (Andy Welfle, Glean) · 2025-05-30 · 22:54 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R02 — monday.com landing page teardown: clear to AI, vague to people](https://www.youtube.com/watch?v=U1qqYDJ7rps) | Remy Development · 2026-10-08 · 4:26 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R03 — ClickUp landing page teardown: a headline that hides the product](https://www.youtube.com/watch?v=0Y6S1Cz3jCQ) | Remy Development · 2026-10-12 · 5:25 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R04 — I Studied 1000 Landing Pages, Here's What Works in 2026](https://www.youtube.com/watch?v=PcwuZJNJny4) | Arsh Sanwarwala (ThrillX, agência de CRO) · 2025-09-21 · 16:45 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R05 — This SaaS Pricing Strategy Kills Conversions (and what to do instead)](https://www.youtube.com/watch?v=sfNILPH-Wxk) | Baremetrics (Andrea e Luke) · 2026-03-18 · 11:03 | LEGENDA | 31 | — | não conferir |
+| [R06 — How to Avoid Doing UX Theatre](https://www.youtube.com/watch?v=bc_2sW1TGG4) | NNgroup · 2026-08-10 · 4:27 | LEGENDA | 31 | — | não conferir |
+| [R07 — Post-Task vs. Post-Test Questionnaires in Quantitative Usability Testing](https://www.youtube.com/watch?v=kRT8p81oXqs) | NNgroup · 2026-03-02 · 5:29 | LEGENDA | 31 | — | não conferir |
+| [R08 — 56. AI for UX Analysis: How Accurate Is It? (NN/g UX Podcast)](https://www.youtube.com/watch?v=DM-DVExbkUE) | NNgroup (Therese Fessenden e Kate Moran entrevistam Christian e Jamie Holst, Baymard) · 2025-12-19 · 1:05:48 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R09 — Evaluating Accessibility When Time is Scarce](https://www.youtube.com/watch?v=2aehv2K7nME) | OklahomaABLETech (Rob Carr, WebAIM) · 2025-03-24 · 50:19 | LEGENDA | 31 | — | não conferir |
+| [R10 — How Accessibility Failures Drive Down Your Core Web Vitals (Cloud Bootcamp 2026)](https://www.youtube.com/watch?v=d35t6rmY1JE) | Cloudways (Amber Hinds, Equalize Digital) · 2026-04-01 · 39:11 | LEGENDA | 31 | — | não conferir |
+| [R11 — Quick Wins for Web Accessibility (AAArdvark Accessibility Podcast, ep. 25)](https://www.youtube.com/watch?v=Km7KGgrKKck) | AAArdvark (Natalie MacLees e Natalie Garza) · 2025-06-20 · 13:19 | LEGENDA | 31 | — | não conferir |
+| [R12 — 96: CSS anchor positioning (The CSS Podcast)](https://www.youtube.com/watch?v=_TwxnaeUWl4) | Chrome for Developers (Una Kravets, Bramus Van Damme) · 2026-10-13 · 13:14 | LEGENDA | 31 | — | não conferir |
+| [R13 — A couple of great anchor positioning use cases](https://www.youtube.com/watch?v=lXS2P3xtAUY) | Kevin Powell · 2026-01-28 · 20:01 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R14 — The New selectedcontent HTML Element Changes Selects Forever](https://www.youtube.com/watch?v=tNBufpGQihY) | Web Dev Simplified (Kyle Cook) · 2025-02-18 · 5:46 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R15 — 20 Modern CSS Features You Should Know About](https://www.youtube.com/watch?v=KGc5DYl6Lbs) | Joy of Code (Matia) · 2026-03-08 · 30:58 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R16 — Creating Fast-Feeling Web Apps (Øredev 2025)](https://www.youtube.com/watch?v=EtoHagQQPrI) | Øredev Conference (Trung Vo, GDE em Angular e desempenho web) · 2025-12-04 · 40:15 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R17 — Web Performance Meets Human Sciences (JNation 2025)](https://www.youtube.com/watch?v=6Z2QyUeZCXo) | JNation (Matheus Albuquerque, Medallia; GDE em desempenho) · 2025-05-27 · 25:05 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R18 — Frontend Nation 2025: Creating fluent Frontend Experiences in an age of AI](https://www.youtube.com/watch?v=-JjD6IbRrNM) | Unlearn (Tejas Kumar, DataStax) · 2025-06-24 · 28:16 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R19 — DTCG W3C release and adapting design systems for multiple brands (Schema by Figma 2025)](https://www.youtube.com/watch?v=XI8cjfw8rt8) | Figma (Kaelig Deloumeau-Prigent, copresidente do grupo de tokens do W3C; Chad Bergman, Figma) · 2025-11-10 · 20:45 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R20 — Design systems anarchy ft. Lauren LoPrete (Mercury) \| Config 2026](https://www.youtube.com/watch?v=lY3dhHTJGWQ) | Figma (Lauren LoPrete, chefe de fundações de design da Mercury; antes Expedia, Dropbox e Cash App) · 2026-07-01 · 21:38 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R21 — Everyone's still eating: building Notion's design system \| Config 2026](https://www.youtube.com/watch?v=u7_Qof3AJ1g) | Figma (Tamara e Shauna, time de design system da Notion) · 2026-07-01 · 20:53 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R22 — Figma deep dive: Agentic workflows and the MCP \| Config 2026](https://www.youtube.com/watch?v=D5WUW9X_-L0) | Figma (Jake, Developer Advocacy) · 2026-06-26 · 32:17 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R23 — Figma deep dive: Make \| Config 2026](https://www.youtube.com/watch?v=q_-udq6jXpw) | Figma (Laura e Brett, Design Advocacy) · 2026-06-26 · 29:33 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R24 — 5 Ways Nano Banana Pro Transforms Your UX/UI Design Workflow](https://www.youtube.com/watch?v=jfS5gLypg3Y) | Lukas Margerie · 2025-12-09 · 11:34 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R25 — JSON Workflow with Nano Banana Pro: The Best Way to Create AI Consistent Characters](https://www.youtube.com/watch?v=xYFpT-Cezfo) | AI Edge Mastery · 2025-12-28 · 2:56 | LEGENDA | 31 | — | não conferir |
+| [R26 — Google just changed the future of UI/UX design... (Google Stitch)](https://www.youtube.com/watch?v=qaB5HF4ax9M) | Fireship (The Code Report) · 2026-03-19 · 4:50 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R27 — Google Stitch, is it any good?](https://www.youtube.com/watch?v=r1sAC1zC3dQ) | Jesse Showalter · 2026-05-29 · 20:42 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R28 — Google Stitch + AntiGravity: Build AI Websites FREE (Full Workflow)](https://www.youtube.com/watch?v=SK_sSNyJ758) | Eric Tech · 2026-02-24 · 24:38 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R29 — Claude Code + Nano Banana 2 = Insane $10,000 Websites](https://www.youtube.com/watch?v=TZUTe7s11-I) | Jack Roberts · 2026-03-11 · 22:48 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |
+| [R30 — Fitts's Law in Touchscreen UX (Why Mobile Design Rules Are Different)](https://www.youtube.com/watch?v=XcyVnia0F_4) | Khushi Darbar · 2025-12-16 · 6:27 | LEGENDA AUTOMÁTICA | 31 | — | não conferir |

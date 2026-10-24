@@ -1,0 +1,814 @@
+# 30 — Rodada 7: vídeos de moda, arte e cultura — layout editorial, imagem e movimento
+
+> Estudo de 2026-10-24, sessão de pesquisa 7B. São **30 vídeos novos** (o humano pediu 30 nesta sessão; o brief previa
+> 20). Nenhum está entre os 111 de `links/videos-ux.md`: conferi os IDs por grep em todos os `.md` fora de `repos_ref/`,
+> com 0 ocorrências. Os temas são direção de arte e layout editorial, tipografia de display, grades modernas (subgrid,
+> container queries, Grid Lanes), imagem e LCP, galerias e rolagem, movimento com propósito, transições entre páginas,
+> acessibilidade em sites visuais, landing page de marca e tom de voz.
+>
+> **Método. Pela primeira vez desde a rodada 2, todas as legendas foram lidas.** O pedido local deu `IpBlocked` no
+> primeiro e único teste. Por isso terceirizei a busca para uma **VM do Google Colab** (CPU, sessão `fe-r07-30`), no
+> modelo da VM do Prompt-Lens (`C:\dev\VELUNA\tools\colab`). Ela trouxe **só o texto**, sem baixar vídeo nem áudio: 30
+> de 30 legendas, cerca de 159 mil palavras, em 3 lotes de até 140 s. Depois a VM foi desligada. Kit:
+> `ferramentas/yt-legendas/` (que a sessão 5B vai absorver). Os sites de legenda testados não serviram:
+> youtube-transcript.io pede login e o DownSub ficou parado em "Esperando". Os dois fazem no servidor deles o mesmo que
+> a VM faz, que é ler a faixa de legenda do player. Para os 4 vídeos da Apple li também a **transcrição oficial**. Para
+> os vídeos curtos do Chrome e da NN/g li o texto-base oficial junto com a legenda. As transcrições ficaram só no
+> scratchpad e foram apagadas no fim.
+>
+> **Datas.** 17 vídeos são de 2025–2026 (pela data de publicação; o M07 é uma sessão de 2022 publicada em 2025).
+> Os outros 13 (2020–2024) ficaram por serem a referência do tema e por terem legenda completa.
+>
+> Marcas: **[LIDO]** legenda lida inteira (manual ou automática, como dito na ficha); **[TRANSCRIÇÃO OFICIAL]**;
+> **+ texto-base** quando o artigo oficial completou um vídeo curto; **[NÃO CONFIRMADO]**; **[INFERÊNCIA]**;
+> **[OBSERVADO]** quando o vídeo mostra algo na tela (não verifiquei).
+
+| | |
+|---|---|
+| Vídeos | **30**: 17 de 2025–2026, 13 de 2020–2024 |
+| Fontes | 30 legendas lidas pela VM do Colab (18 manuais, 12 automáticas) · 4 transcrições oficiais da Apple · textos-base do Chrome, web.dev, NN/g e WebKit nos vídeos curtos (lista na §6) |
+| Canais | NNgroup 8 · Apple Developer 4 · Chrome for Developers 5 · Web Conferences Amsterdam (CSS Day 2025) 4 · Smashing Magazine 3 · Kevin Powell 3 · DIBI 1 · OddBird (Winging It) 1 · Hatch Conference 1 |
+| K2CON | lido o `main` `4029529` (só leitura; o brief citava `d82ef2a`, e o commit novo tira dado pessoal da URL do `/p/[slug]`): DS §1.1, §2, §3, §6, §8, §11; os 4 `--MELHORIAS.md` |
+| Kit novo | `ferramentas/yt-legendas/` (legendas e quadros por trecho na VM) e `toolkits/nano-banana-antigravity/` (prompts de imagem para front-end) — ambos vão ser absorvidos pela 5B (ver §5) |
+
+---
+
+## 0. Resumo em uma tabela
+
+| Nº | Vídeo | Canal / quem fala | Publicado | Duração | Tema | Fonte |
+|---|---|---|---|---|---|---|
+| M01 | Art Direction for the Web (DIBI 2022) | DIBI Conference (Andy Clarke) | 2022-10-20 | 54:35 | direção de arte, grade composta | legenda automática |
+| M02 | Visual Design Principles in Action | NNgroup | 2025-05-14 | 5:59 | princípios visuais | legenda manual |
+| M03 | A Dao of CSS (CSS Day 2025) | Web Conferences Amsterdam (John Allsopp) | 2026-02-18 | 51:40 | filosofia do CSS, MPA | legenda automática |
+| M04 | Creating Beautiful, On-Brand Photography with AI (SmashingConf Antwerp 2024) | Smashing Magazine (Pablo Stanley) | 2024-12-23 | 52:37 | imagem de marca com IA | legenda manual |
+| M05 | Validate Your Visual Design: 6 Methods | NNgroup | 2025-12-22 | 4:59 | testar o visual | legenda manual |
+| M06 | Designing through the Hype | Hatch Conference (Rachel Rosenson, Zalando) | 2025-01-14 | 26:36 | moda, estratégia de tendência | legenda automática |
+| M07 | WWDC22: Meet the expanded San Francisco font family | Apple Developer | 2025-02-17 | 18:29 | tipografia de display, largura | **transcrição oficial** + legenda |
+| M08 | Typographer vs. Accessibility (SmashingConf Freiburg 2024) | Smashing Magazine (Oliver Schöndorfer) | 2024-12-23 | 56:23 | tipografia acessível | legenda manual |
+| M09 | Better Type For The Web (SmashingConf Freiburg 2023) | Smashing Magazine (Elliot Jay Stocks) | 2023-11-28 | 47:58 | OpenType, eixos, escala fluida | legenda manual |
+| M10 | WWDC26: Learn CSS Grid Lanes | Apple Developer | 2026-06-08 | 10:25 | Grid Lanes (masonry) | **transcrição oficial** + legenda |
+| M11 | Grid Lanes: the Future of Masonry Layout | Winging It (OddBird: Miriam Suzanne, Stacy Kvernmo) | 2026-06-19 | 48:22 | Grid Lanes na prática | legenda automática |
+| M12 | WWDC26: What's new in WebKit for Safari 27 | Apple Developer (Jen Simmons) | 2026-06-08 | 16:32 | plataforma: Grid Lanes, select, LCP no Safari | **transcrição oficial** + legenda |
+| M13 | Smart Layouts (CSS Day 2025) | Web Conferences Amsterdam (Ahmad Shadeed) | 2026-02-25 | 54:36 | `:has()`, contêiner, zonas | legenda automática |
+| M14 | Content-First Breakpoints | Kevin Powell | 2025-05-14 | 25:49 | breakpoints por conteúdo | legenda automática |
+| M15 | Subgrid & Container Queries change how we can create layouts | Kevin Powell | 2023-10-26 | 21:08 | subgrid + contêiner | legenda automática |
+| M16 | A deep dive into optimizing LCP (I/O 2022) | Chrome for Developers (Philip Walton) | 2022-05-12 | 29:15 | imagem e LCP | legenda manual + texto-base web.dev |
+| M17 | Modernizing the Pinterest carousel: 90% less code with native CSS | Chrome for Developers (Pinterest) | 2026-03-17 | 2:40 | carrossel CSS, galeria | legenda manual + texto-base Chrome |
+| M18 | Level up your Scroll UX (CSS Day 2025) | Web Conferences Amsterdam (Adam Argyle) | 2026-03-18 | 52:22 | rolagem, carrossel, sombras | legenda automática |
+| M19 | UX Animations | NNgroup | 2021-01-08 | 4:09 | movimento com propósito | legenda manual |
+| M20 | WWDC23: Animate with springs | Apple Developer | 2024-05-10 | 22:52 | molas, continuidade | **transcrição oficial** + legenda |
+| M21 | Create Scroll-Triggered Animations with CSS | Chrome for Developers | 2025-12-15 | 1:29 | animação disparada por rolagem | legenda automática + texto-base Chrome |
+| M22 | Multi-page application View Transitions are here (I/O 2024) | Chrome for Developers (Bramus) | 2024-05-16 | 15:40 | View Transitions entre páginas | legenda manual |
+| M23 | MPA View Transitions deep dive | Kevin Powell (com Bramus) | 2025-01-23 | 51:07 | VT entre páginas, passo a passo | legenda automática |
+| M24 | CSS tried to come for my Job (CSS Day 2025) | Web Conferences Amsterdam (Cyd Stumpel) | 2026-01-21 | 44:39 | VT em site criativo | legenda automática |
+| M25 | Re-imagine the web with Scoped View Transitions | Chrome for Developers | 2025-12-03 | 1:24 | VT com escopo | legenda automática + texto-base Chrome |
+| M26 | Alternatives to Low-Contrast Text | NNgroup | 2020-08-28 | 3:53 | contraste em site "elegante" | legenda manual |
+| M27 | Accessible Solutions Benefit Everyone: Here's How | NNgroup | 2025-03-05 | 3:08 | desenho inclusivo | legenda manual |
+| M28 | Homepage Design: 4 Common Mistakes | NNgroup | 2024-07-10 | 5:07 | página inicial / landing de marca | legenda manual |
+| M29 | The Four Dimensions of Tone of Voice in UX Writing | NNgroup | 2020-01-10 | 3:00 | tom de voz de marca | legenda manual |
+| M30 | AI for Tone: Avoid Sounding Like a Robot | NNgroup | 2024-12-09 | 2:22 | tom com IA | legenda manual |
+
+---
+
+## 1. Fichas por vídeo
+
+### 1.1 Direção de arte, layout editorial e imagem de marca
+
+#### M01 — Art Direction for the Web (DIBI 2022)
+DIBI Conference · 2022-10-20 · 54:35 · <https://www.youtube.com/watch?v=5MMm5DUjh78> · **[LIDO]**
+Legenda automática (7.041 palavras), mais a descrição e os capítulos. O texto-base do autor é o livro *Art Direction
+for the Web* e a série "Inspired Design Decisions" (Smashing) [NÃO CONFIRMADO: não reli a série].
+- Direção de arte **não é** `<picture>` nem `sizes`, que são ferramentas. É usar design para provocar **uma emoção
+  escolhida** em quem lê.
+- O mesmo texto pode ter duas direções. Na matéria sobre cartéis, a The Atlantic é sóbria e passa confiança; a
+  ProPublica usa ilustração intensa para chocar. Na reportagem de duas vozes, cada voz tem lado e linguagem próprios
+  (ilustração × foto), e a abertura e o fecho ficam no centro.
+- A pergunta de partida vale para tudo, até login e e-mail: **como quero que a pessoa se sinta neste ponto?**
+- Brodovitch e Bea Feitler ensinam que **ritmo vem de contraste e de mudança**. Nenhuma página se vê sozinha: pense no
+  antes e no depois, como numa revista ou num site.
+- **Grade composta** (Karl Gerstner): sobrepor duas grades (2+3, 3+4, 4+5, 4+6) gera ritmos como 2-1-1-2 ou
+  3-1-2-2-1-3. Doze colunas iguais são uma batida monótona. Em CSS isso se escreve com `fr`, e as colunas estreitas
+  que sobram servem para capitular ou legenda.
+- Fotos "espalhadas" à Brodovitch: no celular viram uma faixa com rolagem horizontal; na tela média, uma pilha
+  vertical; na grande, ficam na grade 4+6 com uma rotação leve. Antes do código, um storyboard de poucos esboços por
+  tamanho.
+- A marcação fica mínima (`header`/`main`/`aside`). No celular vale o fluxo normal, no médio entra a grade e no grande
+  entram as linhas nomeadas. `clip-path` faz os recortes e `mix-blend-mode` tinge.
+- O desafio de design system é ter uma base fixa (grade, tipo) **e** espaço para uma camada expressiva por cima.
+  Poucos conseguem (ProPublica, Guardian, NYT).
+- Criatividade não é desculpa para esconder navegação, busca ou checkout. O perigo oposto é tudo igual, que
+  dessensibiliza.
+
+#### M02 — Visual Design Principles in Action
+NNgroup · 2025-05-14 · 5:59 · <https://www.youtube.com/watch?v=YUMdv4yFlQU> · **[LIDO]**
+Legenda manual, mais o guia "visual design in UX" (NN/g) citado na descrição.
+- Cinco princípios dão vocabulário **objetivo** para criticar um design sem cair em gosto pessoal.
+- **Escala**: o maior domina e sinaliza importância.
+- **Hierarquia**: primário, secundário e terciário, definidos por tamanho, posição e cor. Ela guia o olhar sem
+  ninguém do lado.
+- **Equilíbrio** é peso visual distribuído, simétrico ou não. Tirar um painel pode deixar o principal "sozinho" e
+  fácil de pular.
+- **Contraste**: escuro × claro, vivo × neutro. Exemplos: o menu escuro sobre a página clara e o botão vivo sobre o
+  fundo calmo.
+- **Gestalt**: proximidade (o ícone colado ao rótulo), região comum (seções em contêiner), figura e fundo.
+- Treino sugerido: tirar uma captura de uma tela sua e apontar cada princípio.
+
+#### M03 — A Dao of CSS (CSS Day 2025)
+Web Conferences Amsterdam · 2026-02-18 · 51:40 · <https://www.youtube.com/watch?v=-iV1I7_0New> · **[LIDO]**
+Legenda automática (9.119 palavras).
+- A história em uma linha: a web sem fonte nem cor levou designers de impressão a fazer "killer websites" com
+  tabela, spacer gif e texto em imagem. Era um **ritual** frágil e inacessível. O responsivo chegou a tempo do iPhone.
+  Depois veio a "inveja do app nativo", com SPA e o CSS escondido em utilitários.
+- Sete princípios em forma de CSS:
+  - **pouco é muito**: herança, cascata do menos ao mais específico, seletores (`:has()` e validade, sem JS);
+  - **menos e menos**: `color-mix()` gera a paleta inteira a partir de uma cor; unidades de contêiner; propriedades
+    lógicas;
+  - **agir sem agir**: honrar `prefers-color-scheme` em vez de criar um seletor de tema próprio; estilizar o controle
+    nativo em vez de recriá-lo, o que traz a acessibilidade de graça;
+  - **suavidade é força**: fluido em vez de muitos breakpoints, com `clamp()`; `aspect-ratio` evita CLS; `auto-fit`;
+  - **equilíbrio sem esforço**: `flex` sem porcentagens; `min`/`max`; `grid-auto-flow`;
+  - **ceder ao contexto**: container queries; reduced motion; aparelho fraco; toda escrita (propriedades lógicas);
+  - **humildade**: `accent-color`; respeitar o pacote de dados com lazy e imagem menor; `contain: layout`.
+- Os slides são **uma página HTML por slide** (MPA), com anterior e próximo no rodapé e View Transitions. Sem
+  suporte, a navegação é normal; com reduced motion, não há animação.
+- Aposta: View Transitions e Speculation Rules tornam a SPA dispensável em muitos casos. A pergunta prática é
+  "onde o CSS pode substituir o seu JS?".
+
+#### M04 — Creating Beautiful, On-Brand Photography with AI (SmashingConf Antwerp 2024)
+Smashing Magazine · 2024-12-23 · 52:37 · <https://www.youtube.com/watch?v=l3eKWm9kz7g> · **[LIDO]**
+Legenda manual (8.205 palavras). Quem fala é o cofundador do Lummi, um banco de imagens geradas e curadas por pessoas.
+- Os modelos de difusão puxam para um **padrão**: jovem, magro, olho claro. Representar o público real exige pedir.
+- O prompt é uma receita **com ordem**: o sujeito vem primeiro e pesa mais; depois o cenário (ação, lugar, roupa), o
+  estilo, a luz, os efeitos e o filme.
+- O sujeito leva tipo de plano, idade, origem, gênero e um descritor. A IA não acrescenta tatuagem nem idade se ninguém
+  pedir.
+- Palavras em conflito se resolvem pela posição. "Retrato" no início travava "correndo" (pose parada), então a ordem
+  importa.
+- Sem ação descrita, tudo vira retrato sobre fundo liso.
+- Estilo muda roupa, luz e até rosto. Luz literal demais vira objeto: "luz de vela" põe uma vela na cena.
+- **Citar o filme** (Portra, Polaroid) traz era, cor, grão e defeitos. Câmera e lente mudam pouco.
+- Recursos úteis do Lummi: *reframe* (expandir a imagem para caber texto e botões) e "ensaio" (série com mesma câmera e
+  mesmos modelos).
+- Curadoria humana continua necessária (dedos extras, vídeo ainda ruim). No debate final, o moderador perguntou por que
+  gerar pessoas se dá para fotografar pessoas reais.
+
+#### M05 — Validate Your Visual Design: 6 Methods
+NNgroup · 2025-12-22 · 4:59 · <https://www.youtube.com/watch?v=Y4mtlqURXTE> · **[LIDO]**
+Legenda manual, mais o artigo "testing visual design" (NN/g).
+- Você não é o usuário, e isso vale também para o visual.
+- **Atitudinais** medem percepção e marca:
+  - **teste de 5 segundos**, sem avisar que são 5 s;
+  - **primeiro clique**: uma tarefa ("este site vende X?") e para no primeiro clique;
+  - **preferência**: 2–3 variações com diferença que um leigo perceba e poucas mudanças por versão;
+  - perguntas visuais **depois** da tarefa de usabilidade, para não enviesar.
+- **Comportamentais** medem o efeito na ação: rastreamento ocular e A/B (cor, tipo, layout, botão).
+
+#### M06 — Designing through the Hype
+Hatch Conference · 2025-01-14 · 26:36 · <https://www.youtube.com/watch?v=bEqmOs09jD0> · **[LIDO]**
+Legenda automática (4.838 palavras). Quem fala lidera o laboratório de design de futuro da Zalando.
+- O exemplo, fictício por aviso da própria palestrante, é "moda no metaverso". O método tem seis passos:
+  1. **Reunir**: ouvir os líderes internos (o que empolga, o que tira o sono), ler relatórios de futuristas (não blogs
+     de tecnologia) e olhar os concorrentes.
+  2. **Digerir** no ciclo de hype do Gartner. Só dois pontos interessam: o gatilho de inovação (P&D) e a encosta da
+     iluminação, que é o primeiro encaixe com o mercado (desfiles híbridos, dados 3D de roupa, colaborações com jogos
+     para a geração Alpha, até de marcas de luxo).
+  3. **Focar** numa matriz impacto × probabilidade. O valor está na conversa entre os líderes, não no ponto do gráfico.
+  4. **Provocar** com um 2×2 de cenários (adoção alta ou baixa de duas tendências), por exemplo: provador social em VR,
+     só tênis em VR, noiva no salão com VR, criadores de conteúdo.
+  5. **Contar**: vídeo curto ou storyboard com imagem de banco e poucas telas-herói.
+  6. **Iterar**: o plano envelhece, o planejamento não.
+- NFT de moda é o exemplo de pico que passou.
+
+### 1.2 Tipografia de display e legibilidade
+
+#### M07 — WWDC22: Meet the expanded San Francisco font family
+Apple Developer · 2025-02-17 (sessão da WWDC22) · 18:29 · <https://www.youtube.com/watch?v=HMwnn9iEjok> · **[TRANSCRIÇÃO OFICIAL]**
+Transcrição oficial da página developer.apple.com/videos/play/wwdc2022/110381, mais a legenda manual.
+- **Tamanho óptico** ajusta o desenho ao corpo. No texto pequeno, o pingo do i se afasta, as aberturas crescem e o
+  espaçamento abre. Display e texto são desenhos diferentes.
+- Há um novo eixo de **largura**: Condensed, Compressed e Expanded. Como a proporção vertical é a mesma, trocar a
+  largura não muda a escala.
+- O centro do "mapa" peso × largura tem voz neutra; as pontas (pesos e larguras extremos) têm voz expressiva, boas
+  para chamar atenção.
+- Regular serve para texto. Condensed cabe mais sem gritar. **Compressed só em display**, porque em parágrafo fica
+  apertado. Expanded serve para display e para rótulos pequenos.
+- Casos reais: a manchete do News em Condensed cai de 5 para 4 linhas, e em Compressed para 3. A byline vai em
+  Expanded. Nos Mapas, Expanded com espaçamento solto marca cordilheiras, e cada tipo de rótulo tem sua largura.
+- Três formas de parear: mesma largura com pesos opostos; mesmo peso com larguras opostas; os dois juntos.
+- Para escritas além de latim, grego e cirílico, ter um plano B de fonte.
+
+#### M08 — Typographer vs. Accessibility (SmashingConf Freiburg 2024)
+Smashing Magazine · 2024-12-23 · 56:23 · <https://www.youtube.com/watch?v=VU4sf1plbm0> · **[LIDO]**
+Legenda manual (6.713 palavras).
+- Das cerca de 1,1 bilhão de pessoas com deficiência visual, só ~43 milhões são cegas. A maioria **lê a tela**, então
+  a tipografia acessível é trabalho do designer visual.
+- **"A fonte segue o sentimento"** em título e display, onde dá para ser expressivo. **"A fonte segue a função"** onde
+  é preciso clareza total: cupom, senha, código.
+- Três testes de glifo: **Il1** (dá para distinguir?), **aberturas** de e/c/s/a (fechadas viram "o" quando o texto é
+  pequeno ou borrado) e **rn × m** (espaçamento). A Arial falha em vários; serifadas bem desenhadas podem ir melhor.
+- A pergunta não é "sans ou serif", mas como cada fonte resolve esses traços.
+- Para dislexia, OpenDyslexic é muito pedida e rende pouco. Alternativas: Atkinson Hyperlegible, serifadas com b/d
+  bem diferentes, ou Shantell Sans se o tom for lúdico.
+- Ganhos rápidos: não justificar, sublinhar e usar itálico com parcimônia, evitar caixa alta.
+- Contraste mínimo de 4,5:1 (3:1 para texto grande e componentes). 3,59 **não arredonda**. Conferir sempre com
+  ferramenta.
+- O WCAG não define tamanho mínimo, só zoom de 200%. Mesmo assim: corpo de 16 px (1rem) ou mais, sem medo de 18–24, e
+  nunca abaixo de 12. Altura-x grande parece maior.
+- A medida ideal fica entre 60 e 80 caracteres. Linha curta pede entrelinha menor; linha longa, maior. Espaçamento
+  entre letras abre no tamanho pequeno e fecha no grande.
+- O critério **1.4.12** não manda usar 1,5/0,12/0,16 como padrão. Ele exige que **nada quebre** quando a pessoa
+  sobrescreve esses valores.
+
+#### M09 — Better Type For The Web (SmashingConf Freiburg 2023)
+Smashing Magazine · 2023-11-28 · 47:58 · <https://www.youtube.com/watch?v=RObdhJpbybM> · **[LIDO]**
+Legenda manual (7.827 palavras).
+- A tipografia na web saiu da fase de gambiarra e entrou na de **refinar** bons padrões.
+- Recursos OpenType:
+  - conjuntos estilísticos (tom mais formal no corpo, mais personalidade no logo);
+  - alternativas contextuais e ligaduras discricionárias (efeito de lettering);
+  - frações (receitas);
+  - numerais tabulares, proporcionais e de estilo antigo (estes para números dentro do texto corrido);
+  - versaletes para siglas, com um pouco de espaçamento.
+- **Tamanho óptico** (`opsz`): os navegadores ligam pelo `font-size` (`font-optical-sizing`), e dá para ajustar.
+- **Grade** (`GRAD`) muda o peso **sem mudar a largura**. Serve para hover e seleção que não empurram os vizinhos, e
+  para compensar texto claro sobre fundo escuro, que na tela parece mais grosso (modo escuro com grade menor).
+- `font-variation-settings` e `font-feature-settings` sobrescrevem tudo que foi herdado. A saída é usar uma
+  propriedade personalizada por eixo ou recurso.
+- Cada fonte guarda métricas diferentes no quadrado-eme, por isso trocar a fonte desalinha. `text-box-trim` (já no
+  Figma) corta o espaço interno.
+- Qualquer escala serve, desde que seja mantida. O futuro é a **escala fluida** (utopia.fyi): uma escala de pouco
+  contraste para o celular, outra de mais contraste para o desktop, e o navegador interpola entre as duas.
+- Na pergunta sobre o "pulo" quando a fonte web carrega, o palestrante diz que hoje aceita: `font-display`, subset, e
+  fonte variável compensa a partir de 3–4 pesos.
+
+### 1.3 Grades modernas: Grid Lanes, subgrid e container queries
+
+#### M10 — WWDC26: Learn CSS Grid Lanes
+Apple Developer · 2026-06-08 · 10:25 · <https://www.youtube.com/watch?v=NDwoB2PpwgY> · **[TRANSCRIÇÃO OFICIAL]**
+Transcrição oficial da página developer.apple.com/videos/play/wwdc2026/314, mais o guia gridlanes.webkit.org.
+- **Grid Lanes** é o "masonry": cascata em colunas ou parede de tijolos em linhas. Está no Safari 26.4; nos outros
+  navegadores, atrás de flag.
+- Ele fica entre o Flex (um eixo, uma faixa) e o Grid (dois eixos). No Grid, imagens de proporções diferentes deixam
+  buracos, e esticar distorce, ampliar transborda e recortar perde informação. O Grid Lanes estrutura um eixo, deixa o
+  outro livre e mantém a proporção natural de cada item.
+- Cada item vai para a coluna que o deixa mais perto do topo. Funciona com texto também, e um título pode ocupar várias
+  colunas.
+- Bastam três linhas: `display: grid-lanes`, `grid-template-columns` (com `fr`, `repeat(auto-fill, minmax())` ou
+  colunas alternadas) e `gap`. Com `grid-template-rows`, vira parede de tijolos. É **uma direção só**.
+- `grid-column: span 2` ou `2 / span 2` escolhe a coluna; a linha é decidida pelo navegador. Um item pode ter
+  `subgrid` para que sua imagem e seu texto entrem na grade do pai.
+- **`flow-tolerance`** (padrão `1em`) resolve um problema de acessibilidade. Se o item 4 voltar para a coluna 1, a
+  leitura visual fica da direita para a esquerda e o Tab confunde. Aumentar a tolerância mantém a ordem.
+  [OBSERVADO em 30 quadros do trecho 07:05–08:45, extraídos com `colab_frames.sh`: sem tolerância, o 2 é poucos pixels
+  mais baixo que o 1, então o 3 vai para baixo do 2 e o 4 para baixo do 1, e a 2.ª linha se lê "4 3"; com a faixa de
+  tolerância (a linha laranja, 1em), o 3 vai para baixo do 1 e o 4 para baixo do 2, e a ordem fica "3 4". O código
+  mostrado passa de `flow-tolerance: normal` para `2.1em`.]
+- O Web Inspector mostra as linhas, o número de ordem sobre cada item e os vãos.
+
+#### M11 — Grid Lanes: the Future of Masonry Layout
+Winging It (OddBird) · 2026-06-19 · 48:22 · <https://www.youtube.com/watch?v=siSCSaqH8hU> · **[LIDO]**
+Legenda automática (7.036 palavras). É uma sessão ao vivo de experimentação, com Miriam Suzanne, que acompanhou a
+discussão no CSSWG.
+- Trocar `display: grid` por `grid-lanes` numa grade existente já funciona, porque `grid-template-columns` é
+  reaproveitado.
+- A versão em tijolos (linhas) quase sempre pede rolagem lateral. É uso raro, talvez para telas muito largas.
+- Para ver a ordem, numere com `counter()`. Tolerância maior dá ordem mais previsível e base mais irregular; menor dá
+  encaixe justo e ordem que pula.
+- Um item que ocupa várias colunas deixa buraco. `align-self`, `align-content` e `dense` não resolveram no teste, ao
+  vivo, no Chrome com flag e no Safari [OBSERVADO no vídeo].
+- Usos citados: galerias, **logos de patrocinadores** (inclusive verticais) e lista de artigos com um destaque.
+- A ordem importa onde se navega por Tab. `reading-flow` (Chromium) é o recurso feito para isso. Na data do vídeo,
+  Can I Use e BCD estavam desatualizados.
+
+#### M12 — WWDC26: What's new in WebKit for Safari 27
+Apple Developer · 2026-06-08 · 16:32 · <https://www.youtube.com/watch?v=7Hg1fCrm4yM> · **[TRANSCRIÇÃO OFICIAL]**
+Transcrição oficial da página developer.apple.com/videos/play/wwdc2026/204.
+- Neste ano o WebKit priorizou **qualidade** em vez de novidade: mais de 1.100 correções. Exemplos: emoji com código
+  acima de 16 bits chega como texto (o `fromCharCode` truncava); o layout bloco-dentro-de-inline foi reescrito; mais de
+  75 ajustes de SVG, com o grupo de trabalho de SVG reativado.
+- `random()` mudou para nomes globais por padrão depois do debate no CSSWG (Safari 26.5, por enquanto o único com
+  suporte).
+- `min()`, `max()` e `clamp()` **dentro de `sizes`** passaram a funcionar no Safari 26.4.
+- **O Safari já mede Largest Contentful Paint** [NÃO CONFIRMADO em release notes; dito na sessão]. Com isso, LCP de
+  campo deixa de ser só do Chrome.
+- Safari 27: `<select>` personalizável (`appearance: base-select`, `::picker(select)`, `::checkmark`, `::picker-icon`,
+  HTML dentro de `<option>`), `img sizes=auto`, palavra-chave `stretch`, `<model>` no iOS e no macOS, ambientes
+  imersivos no visionOS, empacotador de extensões e MapKit JS.
+
+#### M13 — Smart Layouts (CSS Day 2025)
+Web Conferences Amsterdam · 2026-02-25 · 54:36 · <https://www.youtube.com/watch?v=_njUxg5UfR0> · **[LIDO]**
+Legenda automática (8.615 palavras), mais a descrição (slides no Figma).
+- Responsivo não é celular, tablet e desktop. É reagir à **viewport, ao conteúdo, ao contêiner e às preferências** de
+  quem usa.
+- Um layout inteligente conhece o conteúdo, se adapta ao que está em volta, é defensivo (`min-width: 0` e afins) e é
+  **condicional**.
+- **Zonas de layout**: cada área da grade tem suas condições, como nos Atalhos da Apple. Exemplo: 3 itens ou mais
+  numa zona com menos de 250 px alternam a imagem; 1 item marcado como destaque numa zona maior ganha o estilo de
+  destaque.
+- `:has()` funciona como o "se" do CSS. Sem citações, as áreas da grade mudam; com 3 ou mais citações, elas descem
+  para uma nova linha. `:has()` com contagem de itens funciona como um "e".
+- Container queries trazem as variantes (empilhado, horizontal, destaque). Style queries (`--destaque`) reutilizam a
+  variante sem precisar de classe.
+- `cqw` com `clamp()` resolve os tamanhos "entre os breakpoints" (vale trocar `vw` por `cqw` no gerador de clamp). Uma
+  variável definida no contêiner externo deixa o filho usar a medida desse contêiner.
+- Anchor positioning põe um selo ou uma legenda sobre a imagem sem estarem no mesmo `div`, com `@position-try`.
+- Propriedades lógicas dão RTL quase de graça (falta `background-position`).
+- Media query fica só para o que ocupa a viewport inteira (cabeçalho, rodapé). Dentro, contêiner.
+- `:has()` com escopo (`nav:has(...)`, não `:root:has(...)`) e seletor específico dentro, para não pesar. O DevTools
+  mede o desempenho de seletores.
+
+#### M14 — Content-First Breakpoints
+Kevin Powell · 2025-05-14 · 25:49 · <https://www.youtube.com/watch?v=FNxoKhpEegA> · **[LIDO]**
+Legenda automática (5.952 palavras), mais a descrição (viewports.fyi, Piccalilli).
+- Comece por um padrão intrínseco (`auto-fit` com `minmax`), sem breakpoint. Quando precisar de um, escolha **pelo
+  conteúdo**.
+- O viewports.fyi achou 2.300 tamanhos únicos em 120 mil acessos. Os breakpoints do Bootstrap e do Tailwind são
+  genéricos, e não é preciso usar todos.
+- Ponha o breakpoint **onde o layout quebra** (overflow, espremido, feio), mas trate como **faixa** e repita os mesmos
+  números no projeto. Caçar o pixel exato gera dezenas de breakpoints desencontrados.
+- O layout macro (a barra lateral entra) fica com media query; o que está dentro, com container query. O erro comum é
+  ter um contêiner do tamanho da viewport.
+- Breakpoint pelo tamanho mínimo do item: `@container (width > calc(240px * 3))` passa para 3 colunas.
+- Um truque: a imagem compara a largura do contêiner com a viewport (`width > 70vw` quer dizer coluna única) e limita a
+  própria altura.
+
+#### M15 — Subgrid & Container Queries change how we can create layouts
+Kevin Powell · 2023-10-26 · 21:08 · <https://www.youtube.com/watch?v=Zddz_R1RnfM> · **[LIDO]**
+Legenda automática (4.863 palavras).
+- Cartões com `grid-row: span 3` e `grid-template-rows: subgrid`, com o pai em `grid-auto-rows: 120px auto auto` (o
+  padrão se repete). Assim imagem, título e rodapé ficam **alinhados entre cartões**, mesmo com título longo. Documente
+  a relação entre o `span 3` e o padrão.
+- O cartão de destaque (`[data-featured]`) usa uma container query **no grid pai**: ocupa 2 colunas e ganha
+  `grid-template-columns: subgrid` só quando há espaço, e mostra a descrição só nesse caso.
+- `container-type` e `subgrid` **não convivem no mesmo elemento**, porque a contenção isola o layout.
+- Sem suporte, fica o layout simples: é melhoria progressiva.
+
+### 1.4 Imagem, galerias e rolagem
+
+#### M16 — A deep dive into optimizing LCP (I/O 2022)
+Chrome for Developers · 2022-05-12 · 29:15 · <https://www.youtube.com/watch?v=fWoI9DXmpdk> · **[LIDO]**
+Legenda manual (5.335 palavras), mais o texto-base web.dev/articles/optimize-lcp (atualizado).
+- A meta é LCP de até 2,5 s no percentil 75. Acelerar quem já é rápido, ou um pouco quem é muito lento, não move o p75.
+- O LCP se divide em **4 subpartes** sem sobreposição: TTFB, atraso para começar a baixar o recurso, tempo de download
+  e atraso de renderização. Encolher uma delas pode só empurrar o tempo para outra. Exemplo: a imagem fica menor, mas o
+  JS que a insere continua bloqueando.
+- O ideal é ~80% do tempo em rede (HTML e recurso) e ~20% em atrasos. No HTTP Archive, o maior gargalo é a **descoberta
+  tardia**, não o peso da imagem.
+- A receita, em ordem:
+  1. começar a baixar o recurso junto com o primeiro subrecurso (`fetchpriority="high"`; **nunca** lazy no LCP);
+  2. não deixar nada bloquear a pintura (renderizar no servidor; nada de teste A/B que esconde a página; CSS
+     bloqueante menor que a imagem);
+  3. diminuir o peso (AVIF/WebP, 2 larguras, CDN, cache);
+  4. diminuir o TTFB.
+- Uma galeria que espera **todas** as imagens para fazer o fade-in cria um atraso de renderização enorme.
+- Em `<picture>` com vários formatos, `fetchpriority` vai no `<img>`, porque o preload não escolhe formato.
+
+#### M17 — Modernizing the Pinterest carousel: 90% less code with native CSS
+Chrome for Developers · 2026-03-17 · 2:40 · <https://www.youtube.com/watch?v=oWJPu3yvfp8> · **[LIDO]**
+Legenda manual, mais o texto-base "Carousels with CSS" (Adam Argyle, 2025-03-20).
+- O carrossel "Frankenstein" de 2.000 linhas de JS travava a rolagem. A troca pelo carrossel CSS levou cerca de uma
+  semana. O A/B mostrou **−90% de código** (200 linhas de CSS), **−15% no tempo de carga** e ganho de engajamento, e
+  foi para 100% e para outros times.
+- Também usam View Transitions sem biblioteca pesada, que a casa não usa.
+- Texto-base:
+  - `::scroll-button(left|right)` recebe `content` e um texto alternativo e rola 85% da área;
+  - `::scroll-marker`, dentro de `scroll-marker-group`, com `:target-current`;
+  - o navegador cria botões e links com papel, ordem de Tab e estado; o leitor de tela anuncia os marcadores como uma
+    lista de abas;
+  - funciona sem JS e sem hidratação, com menos CLS; os marcadores podem ser texto ("Temporada 1") ou miniaturas.
+
+#### M18 — Level up your Scroll UX (CSS Day 2025)
+Web Conferences Amsterdam · 2026-03-18 · 52:22 · <https://www.youtube.com/watch?v=vPb7d28RFNE> · **[LIDO]**
+Legenda automática (11.972 palavras), mais os slides (nerdy.dev/cssday-2025).
+- `overflow: auto` já entrega muita coisa:
+  - a presença do thumb é uma dica de que rola;
+  - o tamanho dele mostra quanto conteúdo há; a posição, onde você está;
+  - teclado, Shift + roda para rolar na horizontal, contraste.
+- Um site parece **inacabado** com uma barra cinza-quente ao lado de um tema azul, e resolver custa uma linha de
+  `scrollbar-color`. Teste com as barras "sempre visíveis" do sistema, não só com as que somem no Mac.
+- Dica × retorno: o thumb, a sombra de rolagem e o conteúdo cortado são **dicas**. Já o thumb que muda de cor quando o
+  foco entra (as setas agora controlam este scroller) e o overscroll elástico são **retorno**.
+- A estrutura de 3 `div` (raiz, viewport com `overflow`, conteúdo) evita que o padding final "suma" em flex ou grid com
+  overflow.
+- `overscroll-behavior-x: contain` impede que o gesto lateral dispare "voltar" no navegador e que a inércia passe para
+  o pai. `scroll-behavior: smooth` só dentro de `prefers-reduced-motion: no-preference`, porque é movimento que a pessoa
+  não controla.
+- Ao engajar (hover, foco), **aumente o contraste, nunca diminua**. Borda transparente deixa tudo bonito também em
+  `forced-colors`.
+- Sombra de rolagem: dois `radial-gradient` e `@property`, animados por `animation-timeline: scroll(self x)` só nas
+  pontas. Navegador sem suporte fica com a sombra fixa, o que é melhoria progressiva.
+- Botões CSS ancorados à raiz ficam fora do scroller se couberem e dentro se não. `scroll-state(snapped: x)` realça o
+  item ativo. Pseudo-elementos que não fazem snap nas pontas dão o efeito elástico, e um padding no fim permite que o
+  último item faça snap.
+
+### 1.5 Movimento com propósito
+
+#### M19 — UX Animations
+NNgroup · 2021-01-08 · 4:09 · <https://www.youtube.com/watch?v=nV0ahPAxSbI> · **[LIDO]**
+Legenda manual, mais o artigo "animation duration" (NN/g).
+- A duração vai de 100 a 500 ms, quase sempre **≤ 300 ms**. Quanto mais distância e complexidade, mais tempo.
+- Evite quicar e esticar, que viram desenho animado. O easing (acelerar e frear) ajuda o olho a acompanhar.
+- O propósito é um destes três: **retorno, descoberta, transição**.
+- O retorno deve ser discreto. No "adicionar ao carrinho", basta a cor do botão e um indicador; nada de miniatura voando.
+- Animação **não compensa sinal fraco**. Uma seta pulando numa página com falso fundo é o erro; o certo é a página
+  parecer rolável.
+- A transição é uma metáfora: o cartão que vira tela cheia mostra que é o mesmo item, com mais detalhe.
+
+#### M20 — WWDC23: Animate with springs
+Apple Developer · 2024-05-10 · 22:52 · <https://www.youtube.com/watch?v=HaZ2jw9rx9M> · **[TRANSCRIÇÃO OFICIAL]**
+Transcrição oficial da página developer.apple.com/videos/play/wwdc2023/10158, mais a legenda manual.
+- Uma boa animação tem posição **e velocidade** contínuas. A linear dá um salto de velocidade e só serve para giro
+  contínuo.
+- O ease-in-out é uma curva fixa e não herda a velocidade do gesto: ao soltar, trava. A mola herda a velocidade do
+  gesto e da interrupção.
+- Mola não quer dizer quicar. **Bounce 0** é o padrão do iOS e termina de forma gradual, física.
+- Os parâmetros são **duração** (perceptual) e **bounce** (−1 a 1). Com 0 o movimento é suave; ~15% fica mais ágil;
+  30% já quica; acima de 40% exagera numa interface.
+- Escolha primeiro a duração (o ritmo) e depois o bounce (o caráter). Mantenha coerência com a personalidade do produto.
+- Propriedades diferentes podem terminar em tempos diferentes. A abertura de um app no iOS são várias molas.
+- [INFERÊNCIA web] `linear()` (Baseline amplo, DS §6) aproxima a curva de uma mola em CSS. Herdar a velocidade de um
+  arrasto exige JS.
+
+#### M21 — Create Scroll-Triggered Animations with CSS
+Chrome for Developers · 2025-12-15 · 1:29 · <https://www.youtube.com/watch?v=d8J0vs-bEPE> · **[LIDO]** + texto-base
+A legenda é só narração (131 palavras). O texto-base é o post do Bramus "CSS scroll-triggered animations are coming!"
+(2025-12-12).
+- Há duas famílias de animação por rolagem:
+  - *scroll-driven* (2023): o progresso acompanha a rolagem e para quando ela para;
+  - *scroll-triggered* (Chrome 145, 2026): uma animação **por tempo** que dispara ao cruzar um ponto.
+- A sintaxe é `animation-trigger: --t play-forwards play-backwards` com `timeline-trigger: --t view() contain 15%
+  contain 85% / entry 100% exit 0%` (a faixa que ativa e a faixa em que continua ativo).
+- `trigger-scope` evita conflito quando a regra vale para vários elementos.
+- Substitui o `IntersectionObserver` nesse uso, e o demo traz um fallback com ele. `interpolate-size: allow-keywords`
+  anima até `height: auto`.
+- O vídeo vende *scrollytelling* como melhoria progressiva.
+
+### 1.6 Transições entre páginas (View Transitions)
+
+#### M22 — Multi-page application View Transitions are here (I/O 2024)
+Chrome for Developers · 2024-05-16 · 15:40 · <https://www.youtube.com/watch?v=eY6C_-aDdTo> · **[LIDO]**
+Legenda manual (2.606 palavras).
+- A transição entre documentos exige **mesma origem** (esquema, host e porta), não basta mesmo site. As **duas
+  páginas** aderem com `@view-transition { navigation: auto; }`. A meta tag do protótipo foi abandonada.
+- `pageswap` dispara na página que sai, antes do último quadro. `pagereveal` dispara na que entra, antes do primeiro.
+  Neles dá para dar `view-transition-name` **só ao item clicado** e ao destino, sem decorar a lista toda, ou pular a
+  transição.
+- `<link rel="expect" blocking="render">` segura a primeira pintura até um elemento existir. Isso pode **piorar o LCP**
+  (e melhorar o CLS). Não use sem medir, porque a renderização incremental é fundamental.
+- Speculation Rules (prerender depois de 200 ms de hover ou no toque) deixa a transição quase instantânea.
+- `view-transition-class` deduplica animações. Os *types* (`startViewTransition({update, types})` ou `@view-transition
+  { types: … }`) somem sozinhos ao fim. Entre páginas, não passam de um documento para o outro.
+
+#### M23 — MPA View Transitions deep dive
+Kevin Powell · 2025-01-23 · 51:07 · <https://www.youtube.com/watch?v=quvE1uu1f_I> · **[LIDO]**
+Legenda automática (10.318 palavras), mais o texto-base developer.chrome.com/docs/web-platform/view-transitions/cross-document.
+- Uma linha nas duas páginas já dá um cross-fade. Sem suporte, a navegação segue normal, como melhoria progressiva.
+- Funciona em link, voltar e avançar dentro do site. **Não** funciona em favorito nem em URL digitada.
+- Durante a transição o DOM novo já existe (a árvore de acessibilidade é a nova). O snapshot antigo é uma imagem; o novo
+  está ao vivo.
+- Dar `view-transition-name` ao cabeçalho o separa do `root`, e ele não desliza com a página. Título e imagem com o
+  mesmo nome nas duas páginas se transformam um no outro (h2 em h1, miniatura em imagem grande), porque é tudo pixel.
+- Os nomes têm de ser únicos. Em lista, gere `view-transition-name: card-3` no laço do servidor, ou dê o nome só na
+  hora (veja o M22).
+- Reduced motion: ponha a `@view-transition` dentro de `prefers-reduced-motion: no-preference`, **ou** use
+  `view-transition-name: none` nas peças grandes e mantenha as sutis.
+- O clique fica bloqueado durante a transição. `pointer-events: none` no `::view-transition` deixa passar, mas nunca dá
+  para clicar no snapshot. Por isso a transição deve ser curta.
+- A direção (avançar ou voltar) vem do JS: `pagereveal` e `navigation.activation` definem `data-direction` no `<html>`
+  e limpam ao fim (`await viewTransition.finished`). `pageswap` só alcança o documento que sai.
+- Conselho do Bramus: sutil na maioria, exuberante só no herói.
+
+#### M24 — CSS tried to come for my Job (CSS Day 2025)
+Web Conferences Amsterdam · 2026-01-21 · 44:39 · <https://www.youtube.com/watch?v=rPXSDuGev8g> · **[LIDO]**
+Legenda automática (7.795 palavras), mais os slides (css-day.cydstumpel.nl, que não abriram como texto). A palestrante
+é desenvolvedora criativa e premiada no Awwwards.
+- "O CSS veio buscar a parte chata e difícil do meu trabalho" e sobrou mais tempo para criar.
+- A transição de página em JS (Swup com FLIP) dá controle total, mas tem custo: cálculo, `popstate` e resize quebram,
+  scripts de terceiros precisam recarregar, ScrollTrigger e WebGL precisam ser parados.
+- O painel **Animations** do DevTools desacelera e pausa a transição. Os pseudo-elementos `::view-transition-group`,
+  `-image-pair` (isolamento), `-old` e `-new` aparecem na árvore.
+- Filtrar e ordenar com VT:
+  - item que saiu tem só `::view-transition-old` (`:only-child`): escala para fora;
+  - item que entrou tem só `-new`: escala para dentro, com um pequeno atraso;
+  - ordenar move os dois;
+  - o escalonamento usa o índice × 0,03 s.
+- Hover com VT pede `pointer-events: none` no pseudo e tirar o nome do `root` nesse tipo de transição, senão a camada
+  de cima bloqueia o mouse.
+- `mask-image` com gradiente dá bordas suaves ao texto que entra e sai.
+- Contras: o snapshot não é HTML, o DevTools é instável com classes, mudança de proporção é difícil e o Firefox ainda
+  não suporta.
+- Acessibilidade: os nomes de transição ficam só dentro de `prefers-reduced-motion: no-preference`. Com redução, sobra
+  o cross-fade.
+- Fade-in gratuito em site corporativo não acrescenta nada. Brincadeira tem lugar, mas não no site do governo.
+
+#### M25 — Re-imagine the web with Scoped View Transitions
+Chrome for Developers · 2025-12-03 · 1:24 · <https://www.youtube.com/watch?v=LaRA-zBubsE> · **[LIDO]** + texto-base
+A legenda é só narração (136 palavras). O texto-base é o post do Bramus "Ready for developer testing: Scoped view
+transitions" (2025-09-10).
+- `element.startViewTransition()` funciona em qualquer elemento com `contain: layout`. A pseudo-árvore fica **dentro**
+  dele, e o elemento recorta a animação.
+- Várias transições podem rodar ao mesmo tempo. O resto da página **continua interativo**, porque só a subárvore
+  bloqueia o ponteiro. Elementos de fora, como um popover, pintam por cima.
+- Está no Chrome 140 com flag, em fase de feedback (CSSWG #9890).
+
+### 1.7 Acessibilidade em sites visuais
+
+#### M26 — Alternatives to Low-Contrast Text
+NNgroup · 2020-08-28 · 3:53 · <https://www.youtube.com/watch?v=pnstAE4NtL4> · **[LIDO]**
+Legenda manual, mais o artigo "low contrast" (NN/g).
+- Texto de baixo contraste é como **sussurrar**: o leitor tem que se esforçar para ler.
+- É usado para a página "parecer menos poluída" ou para imitar sites famosos.
+- O custo: opções somem (o X de fechar), a leitura cansa (pior no celular e em texto pequeno), o texto parece inativo,
+  e quem tem baixa visão ou dificuldade de atenção fica de fora.
+- As alternativas, nesta ordem:
+  1. ajustar o par de cores com um verificador;
+  2. aumentar o tamanho, com parcimônia;
+  3. reposicionar para não competir;
+  4. **reduzir a densidade**: se é para sussurrar, talvez nem precise estar na página.
+
+#### M27 — Accessible Solutions Benefit Everyone: Here's How
+NNgroup · 2025-03-05 · 3:08 · <https://www.youtube.com/watch?v=N_DVNB_QR3g> · **[LIDO]**
+Legenda manual, mais o guia "accessibility & inclusivity" (NN/g).
+- **Resolver para um, estender a muitos.** A rampa ajuda quem usa cadeira, muleta ou carrinho de bebê.
+- OXO Good Grips nasceu para quem tem artrite e virou preferência de todos.
+- O Nike FlyEase, pensado para calçar sem as mãos, virou conveniência geral.
+
+### 1.8 Landing page de marca e tom de voz
+
+#### M28 — Homepage Design: 4 Common Mistakes
+NNgroup · 2024-07-10 · 5:07 · <https://www.youtube.com/watch?v=lSwwFqWqZqQ> · **[LIDO]**
+Legenda manual, mais o artigo "homepage design principles" (NN/g).
+- **Falso fundo**: imagem ou vídeo de tela cheia sem nada espiando abaixo da dobra. A saída é deixar conteúdo
+  aparecendo e conferir nos aparelhos mais usados.
+- **Sinal de rolagem fraco** no carrossel (pontinhos pequenos, sem contraste). A saída é conteúdo sangrando ou setas
+  salientes, e nunca deixar conteúdo crítico dentro de carrossel.
+- **Desvio de padrão** (a navegação no rodapé do celular na Uniqlo) cobra carga cognitiva. Vale a lei de Jakob.
+- **Sem ponto focal**: tudo com a mesma escala e saturação enterra o CTA. Faça o teste de olhar com os olhos
+  semicerrados.
+
+#### M29 — The Four Dimensions of Tone of Voice in UX Writing
+NNgroup · 2020-01-10 · 3:00 · <https://www.youtube.com/watch?v=0ar4DezKKGI> · **[LIDO]**
+Legenda manual, mais o artigo "tone of voice dimensions" (NN/g).
+- O tom tem 4 eixos: engraçado × sério, formal × casual, respeitoso × irreverente, entusiasmado × factual.
+- O exemplo "ocorreu um erro" em quatro versões mostra como cada eixo muda a mensagem.
+- Humor **irrita** quem chega frustrado e cansa em mensagem frequente. Teste o tom com as pessoas.
+
+#### M30 — AI for Tone: Avoid Sounding Like a Robot
+NNgroup · 2024-12-09 · 2:22 · <https://www.youtube.com/watch?v=5RzxWiLVtCM> · **[LIDO]**
+Legenda manual, mais o artigo "chatgpt and tone" (NN/g).
+- Use **várias** palavras de tom. Com uma só, a IA exagera.
+- Dê à IA um texto humano do **mesmo caso de uso** e peça que ela descreva o tom, para reutilizar a descrição.
+- Peça várias opções de uma vez.
+- **Sempre edite** o resultado.
+
+---
+
+## 2. Síntese por tema
+
+### 2.1 Direção de arte e layout editorial
+- **A intenção vem primeiro** (M01, M06): qual sentimento a página quer causar e qual futuro a marca quer construir.
+  A técnica vem depois.
+- **Ritmo, não grade uniforme** (M01): a grade composta (2+3, 4+6) com `fr` dá variação com ordem, e o layout muda por
+  tamanho com marcação mínima.
+- **Crítica com vocabulário** (M02) e **validação com pessoas** (M05: 5 s, primeiro clique, preferência). Gosto não
+  decide.
+- **O CSS faz menos e melhor** (M03): herança, nativo, MPA. A SPA não é obrigatória.
+
+### 2.2 Tipografia de display
+- **Display × texto** (M07, M09): tamanho óptico, largura e grade são eixos de verdade, e cada um tem seu uso.
+- **A função manda nos lugares críticos** (M08): código, cupom e senha pedem glifos inequívocos (Il1, O0).
+- **A escala fluida** (M09) substitui degraus fixos por duas pontas (celular, desktop).
+- **1.4.12** é "nada quebra quando a pessoa sobrescreve" (M08), não um padrão visual a adotar.
+
+### 2.3 Grades modernas
+- **Grid Lanes** (M10–M12) traz o masonry nativo, já no Safari. A **ordem de Tab** é o risco, e `flow-tolerance` alto é
+  a defesa.
+- **Subgrid** alinha conteúdo entre cartões (M15). **Container queries** cuidam do que está dentro (M13, M14), e a media
+  query fica para a casca.
+- **`:has()` torna o layout condicional** (M13), sem JS e sem classe extra.
+
+### 2.4 Imagem, galerias e rolagem
+- **LCP é descoberta antes de peso** (M16): `fetchpriority`, nada de lazy, nada de JS inserindo a imagem, nada de
+  galeria que espera todas as imagens.
+- **Carrossel nativo** (M17): menos código, mais rápido, acessível pelo navegador.
+- **Rolagem acabada** (M18): `scrollbar-color`, `overscroll-behavior: contain`, foco visível dentro do scroller,
+  contraste que sobe ao engajar.
+
+### 2.5 Movimento
+- **Curto, com propósito, sem desenho animado** (M19): ≤ 300 ms para retorno, descoberta e transição.
+- **A física certa** (M20): continuidade de velocidade; mola com bounce 0 como padrão.
+- **Rolagem que dispara** (M21) substitui o `IntersectionObserver` em efeitos de entrada. Fora do Baseline.
+
+### 2.6 Transições entre páginas
+- **MPA com VT** (M22–M24): uma linha de CSS nas duas páginas, nomes únicos, nomes só na hora, reduced motion com só o
+  cross-fade, nada de `blocking=render` sem medir.
+- **Escopo** (M25) mantém o resto da página interativo durante a animação.
+- Na comparação JS × CSS (M24), o CSS faz o grosso, e o JS fica para direção e tipos.
+
+### 2.7 Acessibilidade em sites visuais
+- **Elegante não é cinza claro** (M26): hierarquia por tamanho, posição e corte de conteúdo, nunca por contraste baixo.
+- **Resolver para um ajuda todos** (M27).
+
+### 2.8 Landing de marca e tom
+- **Falso fundo, sinal fraco, desvio de padrão e falta de foco** são os 4 erros da página inicial (M28).
+- **O tom tem 4 eixos** e muda com o contexto (M29). **A IA escreve no tom** se receber várias palavras de tom, um
+  exemplo humano e uma edição (M30).
+
+---
+
+## 3. Checklist (complementa os docs 18 §3, 21 §4, 24 §3, 26 §3 e 28 §3)
+
+**Direção de arte e layout**
+- [ ] Cada página pública tem uma linha de intenção: "quem chega aqui deve sentir ___".
+- [ ] Um ponto focal por tela. No teste de olhar semicerrado, o CTA aparece primeiro.
+- [ ] Nada de falso fundo: abaixo da dobra, algo aparece a 375 px e a 1440 px.
+- [ ] Antes de mudar o visual, um teste de 5 s ou de primeiro clique com 5 pessoas.
+
+**Tipografia**
+- [ ] Corpo ≥ 16 px (1rem), medida de 60–80 caracteres, nada abaixo de 12 px.
+- [ ] Códigos e cupons com glifos inequívocos (Il1, O0): fonte mono ou `slashed-zero`, se a fonte tiver.
+- [ ] Com espaçamento sobrescrito (1.4.12: 1,5 / 0,12 / 0,16 / 2× parágrafo), nada corta nem sobrepõe.
+- [ ] Caixa alta só em sobretítulo curto (≤ 3 palavras) com espaçamento.
+
+**Grades**
+- [ ] Media query só na casca; o resto com container query.
+- [ ] Cartões irmãos alinhados por subgrid (título, meta, rodapé).
+- [ ] Grid Lanes, se usado: `@supports`, `flow-tolerance` alto e ordem de Tab conferida com o teclado.
+
+**Imagem e rolagem**
+- [ ] Imagem de LCP: `fetchpriority="high"`, sem `loading="lazy"`, `width`/`height`, AVIF/WebP, sem JS para inserir.
+- [ ] Scroller aninhado: `scrollbar-color` do tema, `overscroll-behavior-x: contain` e foco visível dentro.
+- [ ] Hover e foco aumentam o contraste, nunca o reduzem.
+
+**Movimento e transições**
+- [ ] Animação de interface ≤ 300 ms, com easing, sem linear (salvo giro contínuo).
+- [ ] View Transition entre páginas: `@supports`, nomes únicos, só cross-fade com reduced motion, sem `blocking=render`.
+- [ ] `scroll-behavior: smooth` só com `prefers-reduced-motion: no-preference`.
+
+**Tom**
+- [ ] Perfil de tom por superfície (página pública, área logada, erro) nos 4 eixos; sem humor em erro.
+- [ ] Texto feito com IA: ≥ 2 palavras de tom, um exemplo humano e edição humana antes de publicar.
+
+---
+
+## 4. Aplicações para a K2CON (Portal de Parceiros)
+
+> **Já existe e não se repete** (lido no `main` `4029529`):
+> - DS: redesenho "Cume" (§1.1); `text-wrap: balance` nos títulos; números tabulares; `CartaoIndicador` com
+>   `@container`/`cqi`; movimento que reduz e não zera; `<details>` animado com `interpolate-size`; a tabela de
+>   Baseline (§6), com view transitions entre páginas, scroll-driven, anchor e `<select>` personalizável só como
+>   melhoria em `@supports`; `linear()` liberado; foco em `outline`; seis falhas da WebAIM; menu sem hover.
+> - Backlog: B9 (grades intrínsecas e `@container` nos KPI), B12 (escala tipográfica e marca em `/entrar` e `/p/[slug]`
+>   pendentes), B20–B22.
+> - Listas já repassadas: docs 22–28. Em especial o doc 24 (a)2 (CPU calibrada e orçamento de LCP/INP), o doc 25 (c)7
+>   (carrossel com pausa e salto), o doc 26 (página pública que responde, prova social autêntica), o doc 27
+>   (comparação em `<table>`) e o doc 28 (b)2 (tabela larga sem sombra animada).
+
+### (a) Ferramentas e rotinas
+1. **LCP pelas 4 subpartes nas páginas públicas** (M16), complementando o doc 24 (a)2.
+   - Um script de QA (`scripts/qa/lcp-subpartes.mjs`, ~40 linhas, `web-vitals/attribution`) abre `/p/[slug]`,
+     `/seja-parceiro` e `/novidades` com a CPU calibrada e grava TTFB, atraso de carga, carga e atraso de render.
+   - Critério de aceite: atraso de carga e de render somados < 20% do LCP.
+   - Agora que o Safari também mede LCP (M12) [NÃO CONFIRMADO], a coleta de campo, se houver, cobre os dois motores.
+2. **Teste de 5 segundos e de primeiro clique na vitrine** (M05, M28), antes da decisão de marca do `/p/[slug]`
+   (B12, DS §11.6). Com 5 pessoas fora da empresa e as perguntas "o que é esta página?" e "onde você clicaria para
+   ser parceiro?". Entra também o teste de olhar semicerrado (ponto focal) a 375 e a 1440 px.
+3. **QA com barras de rolagem "sempre visíveis" e espaçamento sobrescrito** (M18, M08). Duas checagens a mais no
+   `scripts/qa/`:
+   - (i) rodar as capturas com o sistema em barras sempre visíveis (no Chrome headless, `--hide-scrollbars` **desligado**)
+     e ver se a barra destoa do tema;
+   - (ii) injetar o CSS do WCAG 1.4.12 (entrelinha 1,5, letra 0,12em, palavra 0,16em, parágrafo 2em) e conferir que
+     nada corta nas 3 páginas públicas e no formulário de indicação.
+4. **Perfil de tom em 4 eixos** (M29, M30): um quadro em `docs/contexto/marca/` com o tom do `/seja-parceiro` (casual,
+   respeitoso, moderadamente entusiasmado, sério), o da área logada (mais formal, factual) e o das mensagens de erro
+   (sério e factual sempre, **sem humor**). Junto vai o prompt-padrão para gerar texto com IA: as palavras de tom, um
+   exemplo humano do mesmo caso e "dê 3 opções". Complementa o DS §6.2 (escrita) e o §6.1 (IA).
+
+### (b) Componentes e padrões
+1. **Transição entre as páginas públicas, só CSS e como melhoria** (M22–M24). No `app/(publico)/layout`:
+   - `@supports (view-transition-name: x)` com `@media (prefers-reduced-motion: no-preference) { @view-transition {
+     navigation: auto; } }`;
+   - `view-transition-name` **só** no painel grafite com o símbolo (`SimboloSangrado`), para ele ficar parado enquanto
+     o conteúdo cruza em fade, de `/seja-parceiro` para `/seja-parceiro/enviado` e para `/entrar`;
+   - sem `blocking=render` e sem nomes em listas;
+   - mesma origem, então não vale para a navegação vinda das LPs no RD Station.
+2. **Scrollers acabados** (M18): no contêiner de rolagem da `TabelaDados` e em qualquer `overflow-x`:
+   - `scrollbar-color: var(--neutro-500) transparent` e `overscroll-behavior-x: contain` (o gesto lateral não dispara
+     "voltar");
+   - `:focus-within` muda a cor do thumb para a do link, já que o contêiner é focável (`tabIndex=0`).
+   Sem sombra animada, para respeitar o doc 28 (b)2.
+3. **Subgrid nos cartões de `/novidades`** (M15): título, data ("Revisado em") e resumo alinhados entre cartões
+   vizinhos (`grid-row: span 3; grid-template-rows: subgrid`). Fallback: o layout atual. Não se confunde com o B9, que
+   trata dos KPI da área logada.
+4. **Código de indicação e cupom inequívocos** (M08). Onde o Portal mostra código para copiar ou digitar (link
+   público, código da indicação):
+   - `font-variant-numeric: tabular-nums slashed-zero` se a Instrument Sans tiver o recurso, senão a pilha mono do
+     sistema;
+   - conferir o teste Il1/O0 antes.
+   Complementa o `translate="no"` do DS §6.
+5. **Imagem, se a vitrine ganhar foto** (M16, M01): `<picture>` com AVIF/WebP em 2 larguras, `fetchpriority="high"` só
+   na imagem de LCP, `width`/`height`, `alt` de função, e um **recorte próprio para o celular** (direção de arte real
+   com `media`), nunca a mesma foto espremida.
+
+### (c) Regras para o DESIGN_SYSTEM
+1. **Uma linha de intenção por página pública** (M01, M06): o sentimento esperado e o único ponto focal, escritos no
+   topo do arquivo da página. O revisor confere se o layout entrega.
+2. **Hierarquia sem esmaecer** (M26, M02): texto secundário nunca fica abaixo de 4,5:1 "para não competir". A
+   hierarquia sai de tamanho, peso, posição ou do corte do texto. Se é para sussurrar, talvez saia da página.
+3. **Engajar aumenta o contraste** (M18): hover, foco e pressionado nunca reduzem opacidade nem contraste. Complementa o
+   foco em `outline` do §6.
+4. **Duração e curva** (M19, M20), complementando os tokens do §2:
+   - interface ≤ 300 ms (`--duracao-base` 200 ms já cumpre);
+   - nada de `linear` em deslocamento;
+   - se um dia houver arrasto (gaveta, cartão), mola com **bounce 0** (`linear()`), e acima de 40% nunca.
+5. **Breakpoints por faixa e por conteúdo** (M14, M13): a media query só na casca (`LayoutArea`); componentes com
+   container query; o mesmo punhado de números em todo o projeto; nenhum breakpoint copiado de framework.
+6. **Tipografia mínima** (M08, M09), como insumo da decisão 3 do §11 (escala ainda aberta):
+   - corpo ≥ 1rem, nada < 12 px, medida de 60–80ch;
+   - caixa alta só em sobretítulo de ≤ 3 palavras;
+   - proposta de escala **fluida de duas pontas** (utopia.fyi): celular com pouco contraste entre níveis, desktop com
+     mais.
+7. **View Transitions** (M22–M25), detalhando a linha do §6:
+   - mesma origem, nomes únicos, nomes dados só na hora (`pagereveal`) quando houver lista;
+   - com reduced motion, só cross-fade;
+   - sem `blocking=render`, e transição curta (o clique fica bloqueado durante ela);
+   - VT com escopo só depois de virar Baseline.
+8. **Grid Lanes** (M10–M12), entrando na lista "fora do Baseline": só em `@supports (display: grid-lanes)`, com
+   `flow-tolerance` alto, ordem de Tab conferida no teclado e uso só onde a ordem não importa (logos, galeria).
+9. **Tom em erro** (M29): mensagem de erro é sempre séria e factual, nunca engraçada, mesmo nas páginas públicas.
+   Complementa o DS §6.2.
+
+### (d) Ativos visuais com Nano Banana (Antigravity), por tema
+O humano pediu, para tudo o que fosse estudado, onde o Nano Banana (Gemini Image, embutido no Antigravity) ajuda. O kit
+está em `toolkits/nano-banana-antigravity/`, que a 5B vai fundir com `toolkits/geracao-de-imagens/`.
+
+| Tema estudado | Uso do Nano Banana | Limite |
+|---|---|---|
+| Direção de arte (M01, M02, M05) | 3–4 **variações de direção de arte** da mesma página (grade composta, escala tipográfica, imagem) para o teste de preferência (M05) **antes** do código | é referência, não entregável; o código recria com o DS |
+| Imagem de marca (M04, M16) | hero editorial em 4K com **dois recortes** (21:9 e 4:5), espaço negativo pedido para o título HTML, bloco de marca fixo em toda a série | sem texto no bitmap; sem rosto que pareça parceiro real; AVIF/WebP e `fetchpriority` depois |
+| Tipografia (M07–M09) | maquete de pareamento (display × texto) para decidir a escala do §11 | o texto final é sempre fonte real em HTML |
+| Grades (M10–M15) | maquete de galeria em Grid Lanes ou de cartões com subgrid para validar o ritmo | layout real em CSS |
+| Movimento e VT (M19–M25) | quadros-chave (início, meio, fim) de uma transição para combinar a intenção com quem decide | a animação é CSS; os quadros não vão para o site |
+| Landing de marca (M28) | `og:image` 1200×630 com área livre para o título em SVG no build | o título nunca é escrito pelo gerador |
+| K2CON | antes de qualquer foto na vitrine (b)5, a maquete de UI do `/seja-parceiro` com o DS atual, para a decisão B12 | nada de prova social gerada (doc 26 (c)5); o símbolo e os logos são os oficiais, nunca gerados |
+
+### As 5 recomendações mais fortes
+1. **(a)1 LCP pelas 4 subpartes** nas páginas públicas: mostra onde está o gargalo antes de otimizar a imagem errada.
+2. **(c)2 + (c)3 Hierarquia sem esmaecer e contraste que sobe ao engajar**: duas regras curtas que evitam o defeito
+   mais comum de site "elegante".
+3. **(a)2 Teste de 5 s e de primeiro clique** antes da decisão de marca do `/p/[slug]`.
+4. **(b)1 Transição só CSS nas páginas públicas**, com o painel grafite parado: polimento de marca a custo quase zero,
+   como melhoria.
+5. **(a)4 + (c)9 Perfil de tom em 4 eixos e erro sempre sério**, com o prompt-padrão de IA.
+
+**Ordem sugerida:**
+1. (c)2, (c)3, (c)4, (c)9 e (a)4, que são texto e regra.
+2. (b)2 e (b)4, CSS pequeno em componentes existentes.
+3. (a)1 e (a)3, scripts de QA numa sessão.
+4. (a)2, depois (b)1 e (b)5, junto da decisão B12 (marca no `/p/[slug]`).
+5. (b)3, (c)5–(c)8 e (d), quando houver página ou componente novo.
+
+---
+
+## 5. Limites
+- **Legendas:** as 12 automáticas trazem nomes errados ("Sid Stimple" é Cyd Stumpel; "bramis" é Bramus; "Ahmed Shadit"
+  é Ahmad Shadeed). Corrigi pelos metadados. O que é demonstração visual (código na tela, layout) só foi lido como
+  narração. **Quadros só de um trecho** (M10, 07:05–08:45, 30 quadros, a VM baixou só esse pedaço da faixa de vídeo
+  em até 720p e depois o apagou): bastou para confirmar a ordem do `flow-tolerance`. Os outros vídeos não precisaram,
+  porque nenhuma outra lição dependia de ver a tela a ponto de mudar uma recomendação. O M11 (alinhamento em Grid Lanes,
+  trecho 22:30–27:30) é o próximo candidato.
+- **Vídeos de 1–2 min do Chrome** (M21, M25) são peças de divulgação. O conteúdo veio do texto-base.
+- **Slides** do M24 (css-day.cydstumpel.nl) não abriram como texto (página de 1,5 KB, montada por script).
+- **Afirmação a conferir:** "o Safari mede LCP" (M12) foi dita na sessão. Não conferi nas notas de versão.
+- **Temas cobertos de leve:** landing de **luxo** (não achei vídeo com texto-base sobre o tema; ficou coberto por M01,
+  M28 e M06) e **acessibilidade de carrossel e imagem** (o texto-base do M17 cobre parte; "accessible carousel", do
+  Chrome, ficou fora).
+- **Ficaram de fora:** "display: masonry is officially DEAD" (Kevin Powell, 2025-11, a história do nome já está no M11);
+  "Why 90's Designs Are Coming Back" (NN/g, 2024, tendência sem regra aplicável); Jen Simmons "Real art direction"
+  (2016); e as falas do Awwwards sem texto-base.
+- **Terceirização:** os Managed Agents do Gemini (`agent="antigravity-preview-05-2026"`, sandbox Linux remoto) seriam
+  uma terceira rota, mas exigem `GEMINI_API_KEY`, que não existe nesta máquina. Ficou registrado para a 5B (notas
+  compartilhadas da rodada).
+- **Divisão de trabalho:** o orquestrador decidiu que a sessão 5B absorve `ferramentas/yt-legendas/` e
+  `toolkits/nano-banana-antigravity/` nos kits dela (`toolkits/estudo-de-videos/`, `toolkits/geracao-de-imagens/`).
+  O doc 30 cita os dois caminhos como estão hoje; quem integra corrige os links.
+- **K2CON:** nada foi alterado nem testado; leitura no `main` `4029529`.
+
+## 6. Fontes (acessadas em 2026-10-24)
+- **Vídeos:** os 30 da §0, com metadados, descrição e capítulos via `yt-dlp` 2026.8.19 (venv no scratchpad) e legendas
+  via `youtube-transcript-api` 1.2.4 **na VM do Colab** (`colab` CLI 0.7.4 no WSL, sessão `fe-r07-30`, desligada no fim).
+- **Transcrições oficiais:** developer.apple.com/videos/play/ `wwdc2022/110381`, `wwdc2023/10158`, `wwdc2026/314`,
+  `wwdc2026/204`.
+- **Textos-base:** web.dev/articles/optimize-lcp; developer.chrome.com/blog/{carousels-with-css,
+  scroll-triggered-animations, scoped-view-transitions-feedback}; developer.chrome.com/docs/web-platform/view-transitions/cross-document;
+  gridlanes.webkit.org; webkit.org/blog/17660 (Introducing CSS Grid Lanes); nngroup.com/articles/{principles-visual-design,
+  testing-visual-design, animation-duration, animation-purpose-ux, low-contrast, accessibility-inclusivity-study-guide,
+  homepage-design-principles, tone-of-voice-dimensions, chatgpt-and-tone}; nerdy.dev/cssday-2025.
+- **Ferramentas de legenda avaliadas:** youtube-transcript.io (pede login), downsub.com (ficou em "Esperando").
+- **Terceirização:** `C:\dev\VELUNA\agents\prompt-lens\TREINO_PL4.0\_treino\GUIA_VM_COLAB_WSL_E_RETOMADA.md`,
+  `C:\dev\VELUNA\tools\colab\{README.md,colab-vm.sh}` (só leitura); github.com/google-gemini/cookbook
+  `quickstarts/Get_started_managed_agents.ipynb`.
+- **Nano Banana / Antigravity:** ai.google.dev/gemini-api/docs/image-generation; antigravity.google/blog/nano-banana-pro
+  (2025-11-20); Prompt-Lens `00_bases/{Anatomia_de_prompt,Negativo,Geradores}.md` (só leitura).
+- **K2CON, só leitura (`main` `4029529`):** `docs/arquitetura/DESIGN_SYSTEM.md` §1.1, §2, §3, §6, §8, §11;
+  `docs/diario/execucoes/arquivo/*--MELHORIAS.md`; `apps/parceiros/app/(publico)/`.

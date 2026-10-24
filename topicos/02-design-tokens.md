@@ -114,3 +114,14 @@ Script inline antes da pintura aplica a classe no `<html>` lendo `localStorage` 
 
 ## Fontes
 Docs: 01, 02 §2, 03, 04 §7, 07 §2.1/§2.2/§3.13, 09, 10 §1/§5/§9/§12. Repos: `repos_ref/open-props`, `repos_ref/tailwindcss` (`theme.css`, `index.css`).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Cor](../design/conceitos/02-cor.md)
+- [Espaço negativo e figura/fundo](../design/conceitos/03-espaco-negativo.md)
+- [Contraste](../design/conceitos/07-contraste.md)
+- [Ritmo e repetição (consistência e sistema)](../design/conceitos/12-ritmo-e-repeticao.md)
+<!-- design:fim -->

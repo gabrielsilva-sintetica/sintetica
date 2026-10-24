@@ -18,6 +18,9 @@ máquina (tabelas, marcas de evidência, caminhos, comandos) e por pessoa (portu
 5. [topicos/30-mapa-de-evidencias-e-indice.md](topicos/30-mapa-de-evidencias-e-indice.md) — índice, erratas, mapa
    problema → guia, tabela de confiança.
 6. [docs/diario/execucoes/README.md](docs/diario/execucoes/README.md) — um MD de execução por frente (histórico).
+7. **Trabalho de interface ou design:** [design/README.md](design/README.md) — 17 conceitos de design gráfico ligados a
+   tópicos, componentes, repositórios e medidas; comece pelo conceito do problema ou pelo
+   [índice reverso](design/indice-reverso.md) do artefato que vai usar.
 
 Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numerado só quando a tarefa pedir.
 
@@ -27,6 +30,7 @@ Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numera
 | Estudo de uma rodada | `NN_<assunto>.md` na raiz (número do `PLANO_DE_RODADAS.md`) | sessão de pesquisa |
 | MD de execução | `docs/diario/execucoes/NN-<frente>--MD_EXECUCAO.md` (formato do Standard Rituals 07) | quem executa a frente |
 | Receita prática | `topicos/NN-*.md` | orquestrador |
+| Conceito de design e suas ligações | `design/conceitos/NN-*.md` (cabeçalho YAML) → `node ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes` | orquestrador |
 | Índice, README, método, plano, Drive, AGENTS | raiz e `topicos/30-…` | **só o orquestrador**, no fim |
 | Clone de referência | `repos_ref/<nome>` (fora do Git) + `node ferramentas/gerar-manifesto-repos-ref.mjs` | sessão clona; orquestrador gera o manifesto |
 | Script reutilizável | `ferramentas/` + linha no README de lá | quem escreveu |
@@ -38,6 +42,8 @@ Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numera
 | Transcrição de vídeo, vídeo baixado, código de site de terceiros, segredo, dado pessoal | **lugar nenhum** | — |
 
 ## Como abrir uma rodada
+0. Rituais de sessão, regras de eficiência e quando abrir uma branch `assets/*` no Antigravity (imagem gerada):
+   [instrucoes/rituais-eficiencia-e-branches.md](instrucoes/rituais-eficiencia-e-branches.md).
 1. Leia o `PLANO_DE_RODADAS.md` (tema, cotas, candidatos, número do doc) e o `METODO_DE_PESQUISA.md` inteiro.
 2. Crie o MD de execução no ato 1 (aceite, "ler e só isto", tópicos).
 3. Pesquise item por item como o METODO manda (§5 repositórios, §6 links, §7 vídeos, §8 sites, §9 apps, §10 MCPs).
@@ -55,6 +61,10 @@ Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numera
 - Direitos: resumo com palavras próprias; no máximo **uma** citação de menos de 15 palavras por fonte.
 - Sites e apps: sem login, sem conta, sem compra, sem aceitar cookies além do essencial, sem CAPTCHA, sem instalar app.
 - Nada instalado globalmente: venv/npx no scratchpad; `python -I` para ler material baixado.
+- **Computação pesada na VM do Colab** (clonar e medir repositórios, baixar e extrair texto, legendas, quadros,
+  capturas em lote): `toolkits/pesquisa-na-vm/vm.sh` e `toolkits/estudo-de-videos/vm.sh` (modelo do Prompt-Lens). Uma
+  sessão com nome próprio por frente; cada agente só desliga a sua; trazer só texto/JSON antes de desligar. O local fica
+  com ler, escrever MD, git e orquestrar.
 - MCP/CLI novo: versão com ≥ 2 semanas, aperto de mão (`ferramentas/mcp-aperto-de-mao.mjs`), flags de coleta desligadas.
 - Nenhum token, senha, `.env` ou dado pessoal real no Git nem no Drive.
 - Projetos de produto (ex.: `C:\dev\K2CON`) são **só leitura** daqui; quem aplica é o chat do projeto.
@@ -67,4 +77,4 @@ Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numera
 - Arquivos gerais (README, índice, METODO, PLANO, DRIVE, AGENTS) só mudam no fim, na `main`.
 - `git status` antes de dizer "terminei"; a mensagem de fechamento começa pelo estado do Git e traz a linha
   `Higiene: <antes> GB → <depois> GB`.
-- Antes do commit: nenhum arquivo > 5 MB fora do Drive; nenhum segredo (grep por `gho_|ghp_|github_pat_|sk-|AKIA|PRIVATE KEY`).
+- Antes do commit: `node ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes` sem pendência; nenhum arquivo > 5 MB fora do Drive; nenhum segredo (grep por `gho_|ghp_|github_pat_|sk-|AKIA|PRIVATE KEY`).

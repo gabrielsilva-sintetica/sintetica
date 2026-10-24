@@ -95,3 +95,13 @@ Corrigido em 2026-10-01: `hover:hover and pointer:fine` descreve só o dispositi
 
 ## Fontes
 Docs: 01, 03, 06 §3/§4, 07 §2.4/§3.4, 09, 10 §5/§8/§11, 11 §C/§13, 12 §2/§6. Repos: `repos_ref/tailwindcss` (variants/utilities), `repos_ref/smolcss`, `repos_ref/cq-demos` (obsoleto, só história).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Alinhamento](../design/conceitos/06-alinhamento.md)
+- [Escala e proporção](../design/conceitos/10-escala-e-proporcao.md)
+- [Grid e sistemas de organização](../design/conceitos/15-grid-e-sistemas.md)
+<!-- design:fim -->

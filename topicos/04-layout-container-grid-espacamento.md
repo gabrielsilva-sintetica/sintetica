@@ -106,3 +106,16 @@ Corrigido em 2026-10-01: o `[NÃO CONFIRMADO]` sobre `overflow-x: clip` foi reso
 
 ## Fontes
 Docs: 01, 04 §6, 06 §1/§2, 07 §1/§2, 09, 10 §1/§4/§6/§8/§9/§11/§12. Repos: `repos_ref/smolcss/src/snippets/*.njk`, `repos_ref/pico`, `repos_ref/open-props`, Every Layout (every-layout.dev, não clonado).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Espaço negativo e figura/fundo](../design/conceitos/03-espaco-negativo.md)
+- [Alinhamento](../design/conceitos/06-alinhamento.md)
+- [Escala e proporção](../design/conceitos/10-escala-e-proporcao.md)
+- [Gestalt (proximidade, similaridade, continuidade, fechamento, figura/fundo, simetria)](../design/conceitos/11-gestalt.md)
+- [Equilíbrio, simetria e assimetria](../design/conceitos/13-equilibrio.md)
+- [Grid e sistemas de organização](../design/conceitos/15-grid-e-sistemas.md)
+<!-- design:fim -->

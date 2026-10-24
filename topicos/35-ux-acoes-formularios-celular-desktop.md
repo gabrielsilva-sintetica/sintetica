@@ -253,3 +253,15 @@ addEventListener("beforeunload", (e) => document.querySelector("form[data-avisar
 - Web Interface Guidelines — `vercel-labs/web-interface-guidelines`, `command.md`, commit `434b7f91364665f2f733b310ec54809bf8f37937` (2026-10-05), MIT; lido em 2026-10-23.
 - WHATWG HTML — atributos `autocomplete` (tokens), `inputmode`, `enterkeyhint`; WCAG 2.2 (3.3.2 Rótulos ou instruções, 2.5.8 Tamanho do alvo).
 - Receita Federal — CNPJ alfanumérico a partir de julho/2026 [LIDO em notícias oficiais anteriores; NÃO CONFIRMADO nesta sessão a norma exata].
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Espaço negativo e figura/fundo](../design/conceitos/03-espaco-negativo.md)
+- [Alinhamento](../design/conceitos/06-alinhamento.md)
+- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md)
+- [Gestalt (proximidade, similaridade, continuidade, fechamento, figura/fundo, simetria)](../design/conceitos/11-gestalt.md)
+- [Hierarquia](../design/conceitos/14-hierarquia.md)
+<!-- design:fim -->

@@ -150,3 +150,11 @@ Corrigido em 2026-10-01: (1) o texto dizia que `view()` em filho sticky "não pr
 
 ## Fontes
 Docs: 03, 04 §5, 06 §1/§3, 07 §1.2/§1.3/§3.4/§3.5/§3.6, 08 §3/§6, 09, 10 §9, 12 §1. Repos: `repos_ref/motion` (`value/use-scroll.ts`), `repos_ref/io23-scroll-driven-animations-codelab` (sintaxe do codelab/MDN).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Movimento](../design/conceitos/09-movimento.md)
+<!-- design:fim -->

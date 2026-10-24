@@ -138,3 +138,12 @@ Moedas de coleção possuem duas faces indissociáveis:
 - [ ] Os botões de alternância possuem no mínimo 44px de área de clique para toque em dispositivos móveis?
 - [ ] O layout quebra harmoniosamente em telas estreitas (320px) sem overflow horizontal?
 - [ ] A terminologia respeita as diretrizes de compliance do projeto (sem ambiguidades regulatórias)?
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Alinhamento](../design/conceitos/06-alinhamento.md)
+- [Hierarquia](../design/conceitos/14-hierarquia.md)
+<!-- design:fim -->

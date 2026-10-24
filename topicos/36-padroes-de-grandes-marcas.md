@@ -122,6 +122,28 @@ falha** (as ações principais são `<form>`).
 - IA: problema antes da tecnologia, nome descritivo, ícone com texto, sugestão visualmente distinta (NN/g, doc 28
   S15–S17); 9 de 20 heróis de tecnologia já abrem falando de IA.
 
+### Passo 17 — Herói editorial de moda, arte e cultura (rodada 7, docs 29 e 30)
+- O herói **é** o ponto focal **e** o LCP: `fetchpriority="high"` uma vez, sem `loading="lazy"`, `width/height` e `alt`
+  de função. Acertam LV, Farm Rio e Osklen; erram Louvre (herói com `lazy`) e MoMA (herói sem `alt`) — doc 29 §0.3;
+  conceito [08](../design/conceitos/08-enfase-e-ponto-focal.md).
+- **Um `h1` real**: 3 de 20 sites sem `h1`, 1 vazio, 5 com vários (um por cartão ou rede social); MASP e It's Nice That
+  sem landmarks. Conceito [14](../design/conceitos/14-hierarquia.md).
+- **Fonte da marca com fallback de métricas ajustadas** (LV, Chanel, Met) e no máximo duas famílias com papéis fixos;
+  Pentagram e MASP vivem com uma. Conceito [05](../design/conceitos/05-tipografia.md).
+- **CSS moderno no lugar de JS**: A24 resolve cartões com 8 `@container`, 29 `:has()` e 11 `text-wrap` — e só um
+  terceiro (OneTrust); o Met só tem GTM. Orçamento de terceiros é decisão de marca.
+- **Movimento com regra de redução**: Rijksmuseum tem 42 regras `prefers-reduced-motion`; LV tem 8 animações por
+  rolagem e nenhuma. Transição entre páginas em CSS (`@view-transition { navigation: auto }`), como melhoria
+  progressiva (Baseline "limited"). Conceito [09](../design/conceitos/09-movimento.md).
+- Pilha por trás de cada marca e onde aprender a construí-la: doc 29 §3.1.
+
+### Passo 18 — Imagem, ícone e vetor nas marcas de consumo (rodada 8, doc 32)
+- `width`/`height` faltando em mais de um terço das imagens de 7 de 10 sites; AVIF de verdade em só 2 de 10.
+- Ícone por sprite SVG (`<use>`) ganhou da fonte de ícones; a fonte é a que vaza texto quando falha.
+- `fetchpriority="high"` usado demais (Mailchimp 7×): uma vez, no LCP.
+- Geradores de imagem viraram plataformas multimodelo com agente/MCP; vetor é o diferencial — a cadeia é
+  gerar (Nano Banana) → vetorizar → SVGO → auditar (`toolkits/geracao-de-imagens`, `toolkits/sistema-de-ilustracao`).
+
 ## Parâmetros recomendados
 | Item | Valor |
 |---|---|
@@ -187,3 +209,14 @@ Doc 27 (2026-10-23/24: §0–§8, capturas `r06-`), doc 28 (S01–S20, §2–§4
 Doc 25 (2026-10-23: §0–§8, capturas no Drive `capturas/` com prefixo `r05-`), doc 26 (2026-10-23: C01–C20, §2–§4),
 doc 23 §2.9 (Flags SDK), links em [links/grandes-marcas.md](../links/grandes-marcas.md) e
 [links/ecommerce-conversao.md](../links/ecommerce-conversao.md).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Ritmo e repetição (consistência e sistema)](../design/conceitos/12-ritmo-e-repeticao.md)
+- [Equilíbrio, simetria e assimetria](../design/conceitos/13-equilibrio.md)
+- [Grid e sistemas de organização](../design/conceitos/15-grid-e-sistemas.md)
+- [História e direção estética](../design/conceitos/17-historia-e-direcao-estetica.md)
+<!-- design:fim -->

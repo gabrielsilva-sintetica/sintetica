@@ -109,3 +109,14 @@ Corrigido em 2026-10-01: acrescentado que a ordem de `@layer` declarada uma vez 
 ## Fontes
 Docs: 01, 02 §2, 03, 06 §1/§5, 07 §2, 09, 10 §1/§4/§5/§12, 11 §12/§13/§C.
 Repos: `repos_ref/tailwindcss/packages/tailwindcss/index.css`, `repos_ref/open-props/src`, `repos_ref/modern-css-reset`, `repos_ref/smolcss`.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Tipografia](../design/conceitos/05-tipografia.md)
+- [Alinhamento](../design/conceitos/06-alinhamento.md)
+- [Ritmo e repetição (consistência e sistema)](../design/conceitos/12-ritmo-e-repeticao.md)
+- [Grid e sistemas de organização](../design/conceitos/15-grid-e-sistemas.md)
+<!-- design:fim -->

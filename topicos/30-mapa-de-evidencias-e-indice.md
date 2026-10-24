@@ -76,6 +76,17 @@ Docs de estudo (pasta-pai): 01 Sintetica arquitetura, 02 Web Star análise, 03 c
 
 Pastas do super-repositório (desde 2026-10-23, MD 36): [`mcp/`](../mcp/catalogo.md) (10 MCPs testados por aperto de mão + 5 lidos, JSON pronto), [`cli/`](../cli/README.md), [`apis/`](../apis/README.md), [`toolkits/`](../toolkits/README.md), [`links/`](../links/README.md) (121 links em 10 temas com status HTTP conferido + 71 vídeos gerados dos docs), [`instrucoes/`](../instrucoes/README.md) (briefs de rodada) e [`agente/`](../agente/especificacao.md) (especificação v0 do agente de otimização). Entrada de agentes: [`AGENTS.md`](../AGENTS.md).
 
+Malha de design (desde 2026-10-24, doc 34): [`design/`](../design/README.md) liga 17 conceitos de design gráfico a 34
+tópicos, aos docs e aos repositórios; [mapa](../design/mapa.md) e [índice reverso](../design/indice-reverso.md) gerados
+por `node ferramentas/gerar-mapa-de-design.mjs`; cada tópico termina com o bloco "Conceitos de design". Docs novos: 29
+(rodada 7: sites com pilha detectada), 30 e 31 (vídeos), 32 (imagem e vetor), 33 (bibliotecas com CLI/MCP), 34
+(apostilas e malha).
+
+Erratas e confirmações de 2026-10-24 (doc 32 §6): Freepik AI virou Magnific (`magnific.com/ai`); Iconify publica
+`llms.txt` mas bloqueia robôs de IA no `robots.txt` ("ter llms.txt" ≠ "liberado para agentes"); o padrão "bloqueio de
+robô é a regra" (doc 25 §5) vale também para o IP do Colab (7 de 20 alvos). Doc 29: o herói com `loading="lazy"`
+(Louvre) e vários `h1` por página (MASP, Serpentine, A24) são os exemplos medidos para os tópicos 18 e 16 (conceitos 08 e 14 da malha).
+
 ### 2. Mapa problema -> guia
 | Problema | Guia(s) |
 |---|---|
@@ -251,3 +262,11 @@ Reproduza qualquer número antes de usar: `esbuild --bundle --minify` + `gzip -9
 
 ## Fontes
 Docs 01-12 da pasta-pai; `repos_ref/` (lenis, cobe, motion, react-bits, next-view-transitions, io23 codelab, open-props, utopia-core-scss, modern-css-reset, tailwindcss, pico, cssremedy, smolcss, gui-challenges, dom-examples, cq-demos, web-vitals, instant.page, quicklink, partytown, astro, qwik, htmx, alpine, preact, solid, embla-carousel, auto-animate, lighthouse, unlighthouse, size-limit, capsize, lite-youtube-embed); `webstar_raw/`. Desde 2026-10-23 (doc 16, tópico 34): `repos_ref/shadcn-ui`, `repos_ref/react-bits` @ `e12c221`, `repos_ref/getlayers-next16-claude-starter`, `repos_ref/getlayers-ai-design-vault`, `repos_ref/getlayers-getlayers-plugin`; sites ui.shadcn.com, reactbits.dev, getlayers.ai.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- Fora do escopo de design visual (índice geral do repositório). Mapa completo: [design/](../design/README.md).
+<!-- design:fim -->

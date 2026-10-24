@@ -22,8 +22,24 @@ lugar de cada toolkit. **Quem atualiza:** o orquestrador, quando uma rodada traz
 | `conferir-links.mjs` | confere o status HTTP das tabelas de `links/` | `node ferramentas/conferir-links.mjs [arquivo]` |
 | `gerar-lista-videos.mjs` | gera `links/videos-ux.md` com todos os vídeos estudados | `node ferramentas/gerar-lista-videos.mjs` |
 | `capturar-telas.mjs` | capturas da 1ª dobra (1440 e 375 px) com o Chrome headless, nome padrão do DRIVE.md | `node ferramentas/capturar-telas.mjs --rodada=NN --saida=<scratch> lista.tsv` |
+| `detectar-pilha.js` | colar no console (ou `javascript_tool`): framework, plataforma, CMS, mídia, movimento, terceiros, componentes, h1/landmarks/"pular", herói, fontes, CSS moderno | doc 29 §0.3 |
+| `inventariar-biblioteca.py` | inventário de biblioteca de componentes: CLI, MCP, registry, llms.txt, skills, deps, CSS moderno (rodar na VM) | `python3 -I ferramentas/inventariar-biblioteca.py <pasta_de_clones>` |
+| `gerar-mapa-de-design.mjs` | gera `design/mapa.md`, `indice-reverso.md`, `grafo.json` e o rodapé "Conceitos de design" dos tópicos; confere ligações | `node ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes` |
+| `yt-legendas/` | legendas e quadros de vídeo do YouTube pela VM do Colab (sessão 7B; a fundir com `estudo-de-videos`) | `ferramentas/yt-legendas/README.md` |
 
 Detalhes: [ferramentas/README.md](../ferramentas/README.md).
+
+## Kits desta pasta (rodadas 7 e 8)
+| Kit | O que faz | Testado | Doc |
+|---|---|---|---|
+| [direcao-de-design/](direcao-de-design/) | brief de design (princípios ordenados), espinha de tokens, taxonomia de componentes e skill `revisao-de-design` (Claude Code e Antigravity) ligados aos 17 conceitos de [design/](../design/README.md) | modelos escritos; skill não testada em projeto | 33, 34 |
+| [estudo-de-videos/](estudo-de-videos/) | estudo de vídeo com a computação na VM do Colab: busca, legendas, quadros de um trecho, ASR | legendas e quadros medidos; ASR não testado | 31 |
+| [geracao-de-imagens/](geracao-de-imagens/) | Nano Banana (Antigravity ou API) para hero, ilustração, ícone, OG, maquete, textura, diagrama; pós-processo (AVIF/WebP, vetorizar, recortar fundo); notebook de Managed Agents | pós-processo testado; API sem chave = não testada | 30, 31 |
+| [pesquisa-na-vm/](pesquisa-na-vm/) | pesquisa de sites, apps e links na VM: capturas, auditoria de imagem, `llms.txt`, aperto de mão de MCP | medido na rodada 8 | 32 |
+| [sistema-de-ilustracao/](sistema-de-ilustracao/) | auditoria de SVG e prompts de ilustração consistente | medido na rodada 8 | 32 |
+
+> [`nano-banana-antigravity/`](nano-banana-antigravity/) (sessão 7B, prompts por tipo de peça) foi absorvido por
+> `geracao-de-imagens/`; fica como referência porque os docs 30 e 32 citam os prompts por arquivo.
 
 ## Skills estudadas (para agentes)
 | Skill | Origem e commit | O que faz | Risco e cuidado | Doc |

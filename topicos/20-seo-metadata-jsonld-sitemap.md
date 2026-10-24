@@ -128,3 +128,11 @@ Corrigido em 2026-10-01: acrescentado o comportamento medido de `metadataBase` (
 
 ## Fontes
 01; 02 §6; 03; 07 §1.1, §1.2, §3.11–§3.12, §4, §5; 09; 06 §0, §5; 10 §9 (Baseline).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Hierarquia](../design/conceitos/14-hierarquia.md)
+<!-- design:fim -->

@@ -100,3 +100,51 @@
 | [Calendly](https://play.google.com/store/apps/details?hl=pt_BR&gl=BR&id=com.calendly.app) | loja: 4,9 · 1 mi+ | 27 | 2026-10-24 | 200 |
 | [Jira Cloud](https://play.google.com/store/apps/details?hl=pt_BR&gl=BR&id=com.atlassian.android.jira.core) | loja: 4,7; atalhos podem ser desligados | 27 | 2026-10-24 | 200 |
 | [HubSpot](https://play.google.com/store/apps/details?hl=pt_BR&gl=BR&id=com.hubspot.android) | loja: 4,5 · 1 mi+ | 27 | 2026-10-24 | 200 |
+
+## Rodada 7 — moda, arte e cultura: sites (doc 29 §0.3)
+| Link | O que é | Doc de origem | Conferido em | Status |
+|---|---|---|---|---|
+| [Gucci](https://www.gucci.com/) | luxo: sem loja no Brasil; cookies com "Continuar sem aceitar" | 29 | 2026-10-24 | 200 |
+| [Louis Vuitton](https://br.louisvuitton.com/) | luxo: Nuxt + AEM; herói com fetchpriority; fallback de fonte ajustado; 0 reduced motion | 29 | 2026-10-24 | 403 |
+| [Prada](https://www.prada.com/br/pt.html) | luxo: AEM Edge Delivery + Vue; sem h1; View Transitions e scroll-driven | 29 | 2026-10-24 | 200 |
+| [Hermès](https://www.hermes.com/br/pt/) | luxo: Angular 21 + web components; dois "pular"; estado no nome acessível | 29 | 2026-10-24 | 200 |
+| [Chanel](https://www.chanel.com/br/) | luxo: Next.js; sem h1; fallback "arial-adjusted" | 29 | 2026-10-24 | 200 |
+| [Balenciaga](https://www.balenciaga.com/pt-br) | luxo: SFCC + Livestory; h1 vazio; Akamai Bot Manager | 29 | 2026-10-24 | 200 |
+| [Farm Rio](https://www.farmrio.com.br/) | moda BR: VTEX + deco.cx; 37 regras de reduced motion; 46 scripts | 29 | 2026-10-24 | 200 |
+| [COS](https://www.cos.com/) | moda: Next.js + Storyblok; tela dividida com dois h1; alt descritivo | 29 | 2026-10-24 | 200 |
+| [Acne Studios](https://www.acnestudios.com/) | moda: SFCC; "pular" aponta para o cabeçalho; herói de meia tela | 29 | 2026-10-24 | 200 |
+| [Osklen](https://www.osklen.com.br/) | moda BR: VTEX + deco.cx; herói com fetchpriority | 29 | 2026-10-24 | 200 |
+| [MoMA](https://www.moma.org/) | museu: Sanity + Swiper; herói sem alt; 62 scripts | 29 | 2026-10-24 | 200 |
+| [Tate](https://www.tate.org.uk/) | museu: Craft + Slick; Queue-it; trilho de slides de 6480 px | 29 | 2026-10-24 | 200 |
+| [Rijksmuseum](https://www.rijksmuseum.nl/) | museu: página enxuta (115 KB); 42 regras de reduced motion | 29 | 2026-10-24 | 200 |
+| [The Met](https://www.metmuseum.org/) | museu: Next.js + Sanity + IIIF; só GTM de terceiro | 29 | 2026-10-24 | 429 |
+| [Louvre](https://www.louvre.fr/) | museu: Next.js + Drupal headless; herói com loading=lazy | 29 | 2026-10-24 | 200 |
+| [MASP](https://masp.org.br/) | museu BR: Webflow; 6 h1 e 0 landmarks | 29 | 2026-10-24 | 200 (→ masp.com.br) |
+| [Pentagram](https://www.pentagram.com/) | design: grade de portfólio, GSAP + Flickity, uma fonte | 29 | 2026-10-24 | 200 |
+| [A24](https://a24films.com/) | cinema: Next.js + Shopify; @container, :has(), text-wrap; só OneTrust | 29 | 2026-10-24 | 200 |
+| [Serpentine](https://www.serpentinegalleries.org/) | galeria: Vue + Algolia; um h1 por cartão | 29 | 2026-10-24 | 200 |
+| [It’s Nice That](https://www.itsnicethat.com/) | editorial de design: sem h1, sem main/nav | 29 | 2026-10-24 | 200 |
+
+## Rodada 7 — moda, arte e cultura: apps e plataformas (doc 29 §0.4)
+| Link | O que é | Doc de origem | Conferido em | Status |
+|---|---|---|---|---|
+| [Instagram](https://play.google.com/store/apps/details?id=com.instagram.android) | social: 5 bi+ instalações, 4,49 | 29 | 2026-10-24 | 200 |
+| [Pinterest](https://play.google.com/store/apps/details?id=com.pinterest) | inspiração visual: 1 bi+, 4,53 | 29 | 2026-10-24 | 200 |
+| [Behance](https://play.google.com/store/apps/details?id=com.behance.behance) | portfólio criativo (Adobe): 4,83, sem anúncio | 29 | 2026-10-24 | 200 |
+| [VSCO](https://play.google.com/store/apps/details?id=com.vsco.cam) | edição de foto e vídeo: 100 mi+, 4,44 | 29 | 2026-10-24 | 200 |
+| [Lightroom](https://play.google.com/store/apps/details?id=com.adobe.lrmobile) | edição de foto (Adobe): 100 mi+, 4,67 | 29 | 2026-10-24 | 200 |
+| [Spotify](https://play.google.com/store/apps/details?id=com.spotify.music) | música: 1 bi+, 4,55 | 29 | 2026-10-24 | 200 |
+| [Apple Music](https://play.google.com/store/apps/details?id=com.apple.android.music) | música: 100 mi+, 4,17 | 29 | 2026-10-24 | 200 |
+| [SoundCloud](https://play.google.com/store/apps/details?id=com.soundcloud.android) | áudio: 100 mi+, 4,79 | 29 | 2026-10-24 | 200 |
+| [Letterboxd](https://play.google.com/store/apps/details?id=com.letterboxd.letterboxd) | cinema social: 10 mi+, 3,76 | 29 | 2026-10-24 | 200 |
+| [Tumblr](https://play.google.com/store/apps/details?id=com.tumblr) | social e arte: 100 mi+, 4,66 | 29 | 2026-10-24 | 200 |
+| [TikTok](https://play.google.com/store/apps/details?id=com.zhiliaoapp.musically) | vídeo curto: 1 bi+, 4,38 | 29 | 2026-10-24 | 200 |
+| [Artsy](https://play.google.com/store/apps/details?id=net.artsy.app) | mercado de arte: 4,80, sem anúncio | 29 | 2026-10-24 | 200 |
+| [Google Arts & Culture](https://play.google.com/store/apps/details?id=com.google.android.apps.cultural) | acervos de museus: 10 mi+, 4,05 | 29 | 2026-10-24 | 200 |
+| [Adobe Express](https://play.google.com/store/apps/details?id=com.adobe.spark.post) | criação rápida (Adobe): 100 mi+, 4,61 | 29 | 2026-10-24 | 200 |
+| [Cosmos](https://play.google.com/store/apps/details?id=so.cosmos.www) | inspiração visual: 1 mi+, 4,79 | 29 | 2026-10-24 | 200 |
+| [Are.na](https://www.are.na/) | pesquisa visual em canais (app na.are.sander; ficha não coletada) | 29 | 2026-10-24 | 200 |
+| [Dribbble](https://dribbble.com/) | vitrine de design: sem app oficial no Android (a loja mostra cópias) | 29 | 2026-10-24 | 202 |
+| [Procreate](https://procreate.com/) | ilustração: só iPad (a loja Android mostra cópias) | 29 | 2026-10-24 | 200 |
+| [Vogue Runway](https://www.vogue.com/fashion-shows) | desfiles: não aparece na loja brasileira | 29 | 2026-10-24 | 200 |
+| [Unsplash](https://unsplash.com/) | banco de fotos: sem app oficial no Android | 29 | 2026-10-24 | 401 |
