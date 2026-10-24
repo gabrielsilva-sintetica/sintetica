@@ -90,7 +90,7 @@ Log:
 - 2026-10-23 — Commit `92f82ab` (rodada 5) → `git merge --no-ff rodada-05` (`43d5e4e`) → push; `git status` limpo. **Rodada 5 pronta.**
 
 ### T5 — Tarefa D: rodada 6 (docs 27 e 28)
-Estado: em andamento
+Estado: feito (commit `db44cf0`, merge `11d93d6`, push em 2026-10-24)
 Log:
 - 2026-10-23 — Branch `rodada-06` criada a partir de `43d5e4e`.
 - 2026-10-23 — **Bloqueio do ambiente:** abrir sessão nova só é aceito num turno iniciado por mensagem do humano; este turno foi aberto pelo aviso de fim das sessões da rodada 5, e o `start_session` foi recusado. Decisão (prompt D3: "se preferir fazer sozinho, faça um doc de cada vez"): faço os docs 27 e 28 nesta sessão, em sequência, com os mesmos briefs de `instrucoes/` e um MD de execução para cada doc.
@@ -100,4 +100,35 @@ Log:
 - 2026-10-24 — Listas (a)–(d) dos docs 27 e 28 enviadas ao Controle (entregue; leitura não confirmada).
 - 2026-10-24 — Higiene: projeto 2,561 GB (+62 MB de clones novos, material de estudo) + temporários 0,072 GB (scratchpad protegido da sessão antiga); venv, metadados, capturas e cache do npm já apagados ao longo da rodada. `Higiene: 2,63 GB → 2,63 GB`.
 
+### T6 — Tarefa D: rodada 7 (docs 29 e 30) + pedidos novos do humano (docs 31–34, malha de design, VM do Colab)
+Estado: feito (commit único da rodada 7 na branch `rodada-07`, merge `--no-ff` e push — hash no próximo log)
+Log:
+- 2026-10-24 — Doc 29 (MD 29 fechado): 10 repos, 10 links, 20 sites com `ferramentas/detectar-pilha.js` (novo) e tabela
+  "pilha → onde aprender", 20 apps na VM, 26 capturas. Pedido do humano no meio: anotar componentes e organização de
+  scripts de cada site e ligar ao lugar onde se aprende — atendido na §3.1.
+- 2026-10-24 — Pedidos novos do humano: (1) Nano Banana/Antigravity com pedaço do Prompt-Lens; (2) +30 vídeos com
+  computação no Colab, depois corrigido para "não vídeos: mais 10 sites como shadcn/React Bits + 2 apostilas de design
+  gráfico, tudo interconectado"; (3) notebook de Managed Agents. As sessões 5A, 5B e 7B receberam pedidos diretos do
+  humano em paralelo; coordenação por mensagem: 7B → doc 30 com 30 vídeos; 5B → doc 31 + `toolkits/estudo-de-videos` +
+  `toolkits/geracao-de-imagens` (absorveu o kit da 7B e o notebook); 5A → doc 32 + `toolkits/pesquisa-na-vm` +
+  `toolkits/sistema-de-ilustracao`; orquestrador → docs 33 e 34 + `design/` + `toolkits/direcao-de-design`.
+- 2026-10-24 — Computação terceirizada: VM do Colab `fe-r07c` (modelo do Prompt-Lens) para clones, medição, inventário,
+  apostilas e apps; local só texto. Memória do projeto gravada.
+- 2026-10-24 — Malha `design/`: 17 conceitos, 34/36 tópicos ligados, rodapé em todos os tópicos, 0 pendências no
+  `--conferir`.
+- 2026-10-24 — Integração: README, tópicos 30 e 36, AGENTS, METODO (§5, §8.5–8.6, §9.5, §14.5), PLANO, DRIVE (+51
+  capturas r07/r08), `links/` (+10 bibliotecas, +10 links, +20 sites, +20 apps), `mcp/` (+3 + 2 "não usar/pago"),
+  toolkits e ferramentas README, agente, brief-modelo, índice de execuções.
+- 2026-10-24 — Exclusão de `toolkits/nano-banana-antigravity/` bloqueada pelo ambiente (ação irreversível); como os docs 30
+  e 32 citam os prompts por arquivo, a pasta entra no commit marcada como absorvida por `geracao-de-imagens/`.
+
 ## Sessões
+
+### 2026-10-24 — orquestrador (fechamento da rodada 7)
+- Feito: T5 (estado corrigido) e T6.
+- Não feito (motivo): passe interativo a 375 px na rodada 7 (tempo para pilha e malha); aperto de mão dos MCPs do doc 33
+  (exigiria baixar pacotes); fusão `ferramentas/yt-legendas` × `toolkits/estudo-de-videos` (duas sessões, interfaces
+  diferentes, sem teste conjunto); apagar a pasta da 7B (bloqueado; mantida como referência).
+- Próximo ato: (1) retroaplicar `detectar-pilha.js` aos 40 sites das rodadas 5–6 e ligá-los à malha; (2) fundir os kits
+  de vídeo; (3) aperto de mão dos MCPs novos na VM; (4) rodada 9 a partir do doc 35.
+

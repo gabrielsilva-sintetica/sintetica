@@ -111,3 +111,15 @@ Sequência: `view-source` (conteúdo no HTML?), JS off, reduced-motion, 320/375/
 Docs: 01, 02, 03, 06, 07 §1/§2/§3, 09, 10 §2/§12, 11 §B/§C. Guias: 01-27 desta pasta (nomes citados acima), 29 e 30.
 
 Corrigido em 2026-10-01: o passo 13 dizia "[NÃO CONFIRMADO] CSP"; agora distingue cabeçalhos medidos no kit Next (sem CSP) de CSP completa (exige nonce => renderização dinâmica, doc 14) e cita o aviso de `npm audit` (postcss do Next 15.5.x, correção = Next 16).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Espaço negativo e figura/fundo](../design/conceitos/03-espaco-negativo.md)
+- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md)
+- [Equilíbrio, simetria e assimetria](../design/conceitos/13-equilibrio.md)
+- [Hierarquia](../design/conceitos/14-hierarquia.md)
+- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md)
+<!-- design:fim -->

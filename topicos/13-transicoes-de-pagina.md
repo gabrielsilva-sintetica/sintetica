@@ -112,3 +112,11 @@ Corrigido em 2026-10-01: (1) Firefox same-document confirmado a partir do 144 (a
 
 ## Fontes
 03 (correções); 07 §1.4, §3.2, §3.5; 08 §5; 10 §9, §10.2; `repos_ref/next-view-transitions/src`, `repos_ref/dom-examples/view-transitions`.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Movimento](../design/conceitos/09-movimento.md)
+<!-- design:fim -->

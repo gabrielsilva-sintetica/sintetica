@@ -142,3 +142,13 @@ Rotina: (1) automático no CI (build, size-limit, Lighthouse CI, axe, links queb
 Docs: 03, 06 §0/§1/§2/§4, 07 §1.1/§1.2/§2.5/§2.6/§3.2/§3.9/§4/§5, 08 §1/§2, 09, 10 §9/§12, 11 §1/§B/§C, 12 §4. Guias 01-28 desta pasta.
 
 Corrigido em 2026-10-01: o teste de overflow horizontal usa `scrollWidth === clientWidth` (não `innerWidth`, por causa da barra de rolagem) e o item de cabeçalhos ganhou a ressalva sobre CSP/nonce e `npm audit` (starter_kit/TESTADO.md, starter_kit/nextjs/TESTADO.md).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Contraste](../design/conceitos/07-contraste.md)
+- [Hierarquia](../design/conceitos/14-hierarquia.md)
+- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md)
+<!-- design:fim -->

@@ -99,3 +99,11 @@ Este tópico é a performance. Ganhos típicos (11 tabela A): JS inicial −30�
 
 ## Fontes
 02 §4; 03; 06 §1, §6; 07 §3.1, §5; 08; 09; 11 §0–§2, §4, §14, A–C; 12 §3.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md)
+<!-- design:fim -->

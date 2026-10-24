@@ -127,3 +127,11 @@ Hero/LCP: sem `loading="lazy"`, com `fetchpriority="high"` (doc 11 §B). Next: `
 ## Fontes
 Docs: 02 §3, 06 §1, 07 §1.2/§1.4/§2.2/§5, 09 (ZombeeFlowDiagram, Media, CSS duplicado), 10 §7, 11 §B/§11/§13, 12 §1.
 Repos: `webstar_raw/index.html` (SVGs), `repos_ref/cssremedy/css/remedy.css` (regras de mídia), `repos_ref/smolcss/src/snippets/smol-aspect-ratio-gallery.njk`.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Elementos de forma: ponto, linha, plano](../design/conceitos/01-elementos-de-forma.md)
+<!-- design:fim -->

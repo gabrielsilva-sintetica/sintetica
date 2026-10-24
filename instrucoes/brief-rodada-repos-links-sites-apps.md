@@ -40,6 +40,12 @@ equivalente.
   desempenho percebido, sinais de a11y); **[OBSERVADO]** com data e largura. Sem login, conta, compra, cookies além do
   essencial (recuse os não essenciais), CAPTCHA ou navegação em massa — no máximo a home e 1–2 páginas públicas (PDP/categoria).
   Se o que importa só aparece depois de login/compra, registre e siga com o público.
+- **Pilha detectada (§8.5):** em cada site, rode `ferramentas/detectar-pilha.js` no navegador embutido e registre a pilha
+  e os sinais; monte a tabela "pilha → onde aprender" (modelo: doc 29 §3.1). Antirrobô: registre e troque o site.
+- **Malha de design (§8.6):** cada padrão transversal cita o conceito de `design/conceitos/` que realiza ou viola; liste
+  no seu MD as ligações novas (o orquestrador põe no cabeçalho YAML e regenera).
+- **VM do Colab:** clones, medição, inventário (`inventariar-biblioteca.py`), capturas e fichas de loja
+  (`google-play-scraper`) rodam numa sessão própria (`toolkits/pesquisa-na-vm`); traga só texto/JSON.
 - **Capturas:** monte um TSV `<slug>\t<url>` no seu scratchpad e rode
   `node ferramentas/capturar-telas.mjs --rodada={RR} --saida=<scratchpad>/capturas <scratchpad>/lista.tsv`
   (Chrome headless, uma carga por largura, pausa de 3 s). Copie os PNGs para

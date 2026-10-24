@@ -127,3 +127,11 @@ Corrigido em 2026-10-01: `hover:hover and pointer:fine` descreve só o dispositi
 ## Fontes
 Docs: 01, 02 §5, 03, 06 §3, 07 §1.4/§2.1/§3.2/§3.5/§3.14, 08 §1, 09 (UI, dívidas), 10 §8, 11 §6.
 Repos: `repos_ref/lenis`, `repos_ref/smolcss` (aviso de scroll hijack), `repos_ref/embla-carousel`.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Movimento](../design/conceitos/09-movimento.md)
+<!-- design:fim -->

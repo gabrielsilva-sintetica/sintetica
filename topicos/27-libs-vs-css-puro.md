@@ -118,3 +118,12 @@ document.querySelectorAll('[data-island]').forEach(el => io.observe(el));
 ## Fontes
 Docs: 01, 02, 03 (o que vale adotar), 04, 06 §1/§2, 07 §3, 08 (tabela final), 10 §9/§10.2, 11 §0/§3/§4/§6/§9/§10/§14/§C, 12 §2-§3.
 Repos: `repos_ref/lenis`, `repos_ref/cobe`, `repos_ref/motion`, `repos_ref/react-bits`, `repos_ref/embla-carousel`, `repos_ref/auto-animate`, `repos_ref/next-view-transitions`.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Movimento](../design/conceitos/09-movimento.md)
+- [Ritmo e repetição (consistência e sistema)](../design/conceitos/12-ritmo-e-repeticao.md)
+<!-- design:fim -->

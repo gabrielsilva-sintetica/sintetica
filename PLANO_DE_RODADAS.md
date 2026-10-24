@@ -19,6 +19,9 @@
 | 4ª expansão | 23 (`23_mais_repos_e_links_estudados_r4.md`: 10 repos + 10 links; 3 MCPs; `csp_evaluator` na CSP real da K2CON) · 24 (`24_mais_videos_ux_estudados_r3.md`: 21 vídeos; 4 transcrições oficiais) | 2026-10-23 |
 | 5 | 25 (`25_rodada5_repos_links_sites_apps.md`: 10 repos, 10 links, 20 sites, 20 apps; 2 MCPs; 38 capturas) · 26 (`26_rodada5_videos.md`: 20 vídeos) — guia novo: tópico 36 | 2026-10-23 |
 | 6 | 27 (`27_rodada6_repos_links_sites_apps.md`: 10 repos, 10 links, 20 sites, 20 apps; Supabase MCP; 40 capturas) · 28 (`28_rodada6_videos.md`: 20 vídeos) — tópico 36 ampliado | 2026-10-24 |
+| 7 | 29 (`29_rodada7_repos_links_sites_apps.md`: 10 repos, 10 links, 20 sites **com pilha detectada**, 20 apps coletados na VM; 26 capturas) · 30 (`30_rodada7_videos.md`: **30** vídeos, a pedido do humano) — tópico 36 ampliado | 2026-10-24 |
+| 8 (parcial, fora do plano) | 31 (`31_rodada8_videos.md`: 30 vídeos de escrita, pesquisa com IA, acessibilidade, CSS de interação, DS e IA que gera UI) · 32 (`32_rodada8_links_sites_apps.md`: imagem, ícone e vetor — 10 links, 10 sites, 10 geradores) — pedidos diretos do humano às sessões 5B e 5A | 2026-10-24 |
+| extra | 33 (10 bibliotecas com CLI/MCP como shadcn/React Bits) · 34 (2 apostilas de design gráfico → malha [design/](design/README.md)) | 2026-10-24 |
 
 ## Cotas por rodada (5ª em diante)
 | Tipo | Quantidade | Doc |
@@ -29,7 +32,8 @@
 | Apps / programas / plataformas | 20 | idem |
 | Vídeos (design, UX, layout, copywriting, usabilidade, formulários, conversão, landing page) | 20 | `NN+1_rodada<R>_videos.md` |
 
-Numeração reservada: **rodada 5 → docs 25 e 26 · rodada 6 → 27 e 28 · rodada 7 → 29 e 30** (o número menor é o de
+Numeração reservada: **rodada 5 → docs 25 e 26 · rodada 6 → 27 e 28 · rodada 7 → 29 e 30** (na rodada 8 a ordem
+inverteu: 31 = vídeos, 32 = links/sites/apps; próximos docs livres: **35 em diante**) (o número menor é o de
 repositórios/links/sites/apps; o maior, o de vídeos). MDs de execução: `docs/diario/execucoes/<NN>-rodada<R>-<tipo>--MD_EXECUCAO.md`.
 
 Cada rodada termina com as três listas de aplicação — **(a) MCPs/CLIs, (b) componentes/pacotes, (c) regras** — e o
@@ -88,6 +92,10 @@ tabelas complexas, permissões e convites, notificações, UX de IA dentro de pr
 ---
 
 ## Rodada 7 — Moda, arte e cultura: layout editorial, imagem e movimento
+> **Feita em 2026-10-24** (docs 29 e 30). Trocas: Bottega Veneta e Centre Pompidou não entraram; Aesop e SSENSE pararam
+> no desafio da Cloudflare; Vogue foi recusado pelo navegador embutido → entraram Farm Rio, Osklen, MASP e It's Nice That.
+> Apps: Canva já estava na rodada 6 → Unsplash (sem app oficial no Android).
+
 Foco: grade editorial, tipografia de display, imagem em tela cheia, galerias, movimento com reduced motion, transições
 entre páginas, landing page de marca.
 

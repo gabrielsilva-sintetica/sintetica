@@ -105,6 +105,11 @@ estrita), atividade (último commit), licença, adoção (estrelas é sinal frac
    `csp_evaluator` rodou sobre a CSP de verdade da K2CON e devolveu 3 avisos informativos — evidência que nenhuma leitura
    de README daria.
 
+**Clonar e medir na VM do Colab (desde 2026-10-24):** quando a rodada tem muitos repositórios ou repositórios grandes,
+clone, meça (`medir-repo.py`) e inventarie (`inventariar-biblioteca.py`: CLI, MCP, registry, `llms.txt`, skills, CSS
+moderno) numa VM do Colab e traga só o texto (doc 33; `toolkits/pesquisa-na-vm`). Os commits ficam no doc; o clone
+local é opcional (o manifesto só lista o que está em `repos_ref/`).
+
 ## 6. Links de referência
 1. Abra a página (navegador embutido ou WebFetch) e registre **data de atualização** e se responde (404 acontece: o
    web.dev/patterns sumiu em 2026).
@@ -158,7 +163,16 @@ acessibilidade de produtos de grande escala (e-commerce, tecnologia, moda, arte)
    dobra, uma carga por largura) → copiar os PNGs para `G:\Meu Drive\SINTETICA SOLUTIONS\aprendizado-frontend\capturas\`
    (Google Drive para Desktop sincroniza) → achar o link pelo conector do Drive (`search_files`, `title = '<nome>'`).
    O conector sozinho não serve para imagens: o arquivo inteiro iria dentro da chamada.
-5. Termine com padrões transversais ("8 de 20 usam…") e o que se aplica ao projeto.
+5. **Pilha detectada (desde 2026-10-24, rodada 7):** em cada site, cole `ferramentas/detectar-pilha.js` no console do
+   navegador embutido (ou rode por `javascript_tool`) e registre framework, plataforma, CMS, mídia, movimento,
+   terceiros, componentes e organização de scripts, além dos sinais de página (h1, landmarks, "pular" com alvo,
+   herói com `loading`/`fetchpriority`/`alt`, fontes, CSS moderno). Depois, ligue **cada ferramenta encontrada ao lugar
+   onde se aprende a construí-la** (repositório em `repos_ref/`, tópico, doc oficial) — tabela "pilha → onde aprender"
+   (modelo: doc 29 §3.1). Sites com antirrobô (Akamai, DataDome, desafio da Cloudflare) são registrados e trocados,
+   nunca contornados.
+6. **Ligue os achados à malha de design** (`design/conceitos/`): cada padrão transversal cita o conceito que ele realiza
+   ou viola; ligações novas vão no cabeçalho YAML do conceito (§14).
+7. Termine com padrões transversais ("8 de 20 usam…") e o que se aplica ao projeto.
 
 ## 9. Apps, programas e plataformas
 Mesmo objetivo e grade do §8, para produtos de grande magnitude (apps móveis, apps de desktop, plataformas web logadas).
@@ -167,6 +181,9 @@ Mesmo objetivo e grade do §8, para produtos de grande magnitude (apps móveis, 
 2. **Não instale** apps nem crie contas sem pedido explícito do humano.
 3. Registre a origem de cada observação (web pública × loja × doc oficial × vídeo oficial) e a data.
 4. Galerias de telas (Mobbin, Refero, Page Flows) são pagas: só se o humano tiver assinatura e pedir.
+5. Ficha da Google Play **na VM do Colab** com `google-play-scraper` (fixe a versão; doc 29 §0.4): instalações, nota,
+   avaliações, atualização, anúncio/compra. Cuidado: a busca pelo nome devolve **cópias** quando a marca não tem app
+   oficial no Android ou no Brasil — confira o desenvolvedor antes de usar a ficha.
 
 ## 10. MCPs, CLIs e skills
 1. **Versão fixa com ≥ 2 semanas de publicação** (`npm view <pacote> time --json`).
@@ -219,6 +236,10 @@ Feita **só pelo orquestrador**, no fim da rodada, com acréscimos (nunca reescr
    problema → guia**, linhas na **tabela de confiança** (o que foi medido × lido × não testado).
 3. `docs/diario/execucoes/README.md`: linha do MD de execução.
 4. Tópico-guia (`topicos/3N-*.md`) quando a rodada gerar receita prática nova.
+5. **Malha de design** (desde 2026-10-24): acrescentar o doc, os repositórios, ferramentas e toolkits novos no cabeçalho
+   YAML dos conceitos de `design/conceitos/` que eles realizam e rodar
+   `node ferramentas/gerar-mapa-de-design.mjs --conferir --rodapes` (gera mapa, índice reverso, grafo e o rodapé
+   "Conceitos de design" de cada tópico; falha se algo ligado não existir).
 
 ## 15. Aplicar num projeto
 (Exemplo vivo: K2CON, branches `feat/ux-parceiros`, `-2`, `-3`.)

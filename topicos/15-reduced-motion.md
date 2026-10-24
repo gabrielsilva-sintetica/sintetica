@@ -112,3 +112,11 @@ Corrigido em 2026-10-01: (1) `useReducedMotion` do Motion é snapshot de `useSta
 
 ## Fontes
 01; 03; 06 §4; 07 §2.5, §3.2–§3.4, §3.14; 08 §1, §3, §5; 09; 12 §5; 10 §3.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Movimento](../design/conceitos/09-movimento.md)
+<!-- design:fim -->

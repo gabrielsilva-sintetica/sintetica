@@ -36,6 +36,11 @@
 | `@stripe/mcp` 0.3.3 (2026-03) | stdio | MIT | — | pede chave de API real; não testado | 25 §0.5 |
 | `@posthog/mcp` 0.23.0 | — | MIT | — | **não é servidor MCP**: SDK de analytics para quem escreve servidores | 25 §0.5 |
 | MCPs de design system (Atlassian, Carbon, Primer, Linear, Refero) | HTTP remoto | variadas | — | endpoints em [links/agentes-mcp-e-ferramentas.md](../links/agentes-mcp-e-ferramentas.md) | 20 |
+| `nuxt-ui` (oficial) | **HTTP remoto** `https://ui.nuxt.com/mcp` (sem instalar; `X-MCP-Tools` limita ferramentas) | MIT | **12** + recursos e prompts: `search-components`, `search-composables`, `search-icons`, `get-component`, `get-component-metadata`, `search-documentation`, `get-documentation-page`, `list-templates`, `get-template`, `list-examples`, `get-example`, `get-migration-guide` [LIDO: doc + `docs/server/mcp/`] | só para projetos Vue/Nuxt; `GET` responde 405 (aceita só `POST`, o esperado) [MEDIDO] | 33 §1.8 |
+| `@chakra-ui/react-mcp` 2.1.1 (2025-11-03) | stdio (`npx`) | MIT | 9: `list_components`, `get_component_props`, `get_component_example`, `get_theme`, `theme_customization`, `v2_to_v3_code_review` + 2 Pro (`CHAKRA_PRO_API_KEY`) [LIDO: `apps/mcp/src`] | só React + Chakra v3 | 33 §1.10 |
+| `flowbite-mcp` 1.1.5 (2026-01-04) | stdio ou HTTP (`--mode http --port 3000`) | MIT | 2: Figma → código (exige `FIGMA_ACCESS_TOKEN`) e tema a partir de uma cor [LIDO] | o token do Figma dá acesso aos arquivos da conta: só com conta de teste | 33 §1.7 |
+| `@karthikmudunuri/mcp` (Eldora UI) | stdio (`npx …@latest`) | MIT | [NÃO CONFIRMADO] | doc oficial em rascunho (`published: false`); `@latest` sem versão fixa: **não usar** até haver versão publicada estável | 33 §1.3 |
+| `daisyui-blueprint` (daisyUI) | stdio, **pago** (US$ 22/mês…) | comercial | 6: configuração, regras, direção criativa, 211 arquiteturas de página, sintaxe, inspeção de qualidade [LIDO] | chave de licença + e-mail + Figma por variável; a skill gratuita da daisyUI cobre o essencial | 33 §1.6 |
 
 ## Escolha rápida
 - **Ver e medir a tela** (desempenho, console, rede, Lighthouse, árvore de acessibilidade): `chrome-devtools-mcp` (com as

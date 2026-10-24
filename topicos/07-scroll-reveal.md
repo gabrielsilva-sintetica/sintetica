@@ -160,3 +160,11 @@ Corrigido em 2026-10-01: a receita ocultava conteúdo com `.js .reveal` sem rede
 
 ## Fontes
 Docs: 01, 04 §3-4, 06 §3/§5, 07 §1.4/§2.5/§3.5/§3.14, 08 §3/§4/§6, 09, 12 §5. Repos: `repos_ref/motion` (use-in-view.ts, viewport), `repos_ref/io23-scroll-driven-animations-codelab`, `repos_ref/react-bits` (BlurText).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Movimento](../design/conceitos/09-movimento.md)
+<!-- design:fim -->

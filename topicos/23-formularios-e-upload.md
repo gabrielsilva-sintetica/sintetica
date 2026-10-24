@@ -164,3 +164,11 @@ Corrigido em 2026-10-01: honeypot agora devolve 400 `rejected` em vez de `{ok:tr
 ## Fontes
 Docs: 02 §5, 03 (Formulários), 06 §1/§5, 07 §2.4/§3.4/§3.9, 09 (Formulário, API, uploads, dívidas), 11 §3/§C.
 Repos: nenhum clone específico de formulários; código de referência vem dos docs acima. `webstar_raw/` não contém o chunk `Contact`/`lead-submit-flow` [NÃO CONFIRMADO o código].
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Gestalt (proximidade, similaridade, continuidade, fechamento, figura/fundo, simetria)](../design/conceitos/11-gestalt.md)
+<!-- design:fim -->

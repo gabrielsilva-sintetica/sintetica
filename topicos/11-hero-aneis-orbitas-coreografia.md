@@ -153,3 +153,13 @@ React/Next (client component): `const reduced = useReducedMotion(); const [ready
 
 ## Fontes
 02 §3; 03; 04 §9; 06 §3; 07 §1.2, §2.2, §3.4; 09.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Elementos de forma: ponto, linha, plano](../design/conceitos/01-elementos-de-forma.md)
+- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md)
+- [Equilíbrio, simetria e assimetria](../design/conceitos/13-equilibrio.md)
+<!-- design:fim -->

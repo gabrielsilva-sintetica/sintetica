@@ -227,3 +227,12 @@ Ao inspecionar e aprimorar cada subpágina da plataforma (`/mercado`, `/vender`,
 3. [ ] **Contraste de texto escuro:** Títulos principais em `#ffffff` puro e textos de suporte em `#cbd5e1` / `#e2e8f0` para máxima legibilidade sobre fundos navy profundos.
 4. [ ] **Alinhamento numérico tabular:** Todos os valores em Reais (R$), tiragens e quantidades numéricas utilizam `font-variant-numeric: tabular-nums`.
 5. [ ] **Consistência de marca:** Concordância masculina ("o Real Olímpico"), ausência de jargão de cripto/token para o serviço da custodiante e conformidade regulatória estrita.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md)
+- [História e direção estética](../design/conceitos/17-historia-e-direcao-estetica.md)
+<!-- design:fim -->

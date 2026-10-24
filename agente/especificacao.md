@@ -37,13 +37,21 @@
 | Versão/licença de pacote | `npm view`, GitHub REST | [cli/](../cli/README.md), [apis/](../apis/README.md) |
 | CSP | `csp_evaluator` 1.1.8 | [cli/](../cli/README.md) |
 | Revisão contra diretrizes | skills `web-design-guidelines` e `modern-web-guidance` (cópias locais fixas) | [toolkits/](../toolkits/README.md) |
+| Revisão de design por conceito (hierarquia, contraste, ênfase, grid, tipografia, cor, Gestalt, movimento) | skill `revisao-de-design` + brief e espinha de tokens | [toolkits/direcao-de-design/](../toolkits/direcao-de-design/README.md) |
+| Pilha e sinais de uma página pública (framework, CMS, terceiros, h1, landmarks, herói, fontes, CSS moderno) | `ferramentas/detectar-pilha.js` | [ferramentas/](../ferramentas/README.md) |
+| Componentes de outras bibliotecas por MCP (Nuxt UI HTTP, Chakra, Flowbite) | ver catálogo | [mcp/catalogo.md](../mcp/catalogo.md) |
+| Computação pesada fora da máquina (clonar, medir, legendas, capturas em lote) | VM do Colab | `toolkits/pesquisa-na-vm/`, `toolkits/estudo-de-videos/` |
+| Imagem, ilustração, ícone, maquete (Nano Banana no Antigravity ou API) + pós-processo | kit de geração | [toolkits/geracao-de-imagens/](../toolkits/geracao-de-imagens/README.md) |
 
 ## 4. Fontes de conhecimento (ordem de consulta)
 1. [topicos/30-mapa-de-evidencias-e-indice.md](../topicos/30-mapa-de-evidencias-e-indice.md) — mapa problema → guia e tabela de confiança.
+1b. [design/](../design/README.md) — malha de 17 conceitos de design gráfico: cada achado do agente deve nomear o conceito
+   que viola e a correção ligada a ele ([grafo.json](../design/grafo.json) é a versão para máquina).
 2. Guias de área logada: tópicos 34 (design system, dashboard), 35 (ações, formulários sem JS, celular × desktop).
 3. Guias gerais: 16 (a11y base), 17–18 (desempenho, imagens), 23 (formulários), 24 (anti-padrões), 26 (medição), 29 (QA).
 4. Docs de evidência por assunto: 18/21/24 (vídeos de UX), 20 (back-office), 22–23 (ferramentas, testes, segurança),
-   25–30 (grandes marcas, conversão, SaaS, editorial — rodadas 5–7).
+   25–32 (grandes marcas, conversão, SaaS, editorial, imagem e vetor — rodadas 5–8), 33 (bibliotecas com CLI/MCP),
+   34 (apostilas de design gráfico).
 5. Massas de links por tema: [links/](../links/README.md).
 
 ## 5. Critérios de qualidade (o agente só declara "pronto" com eles)

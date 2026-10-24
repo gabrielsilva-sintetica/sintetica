@@ -125,3 +125,14 @@ Ver 15. Pausar carrossel/marquee (WCAG 2.2.2); carrossel com `role="region" aria
 
 ## Fontes
 01; 02 §5–§6; 03; 07 §1.2, §2.2, §5; 09.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Cor](../design/conceitos/02-cor.md)
+- [Tipografia](../design/conceitos/05-tipografia.md)
+- [Contraste](../design/conceitos/07-contraste.md)
+- [Hierarquia](../design/conceitos/14-hierarquia.md)
+<!-- design:fim -->

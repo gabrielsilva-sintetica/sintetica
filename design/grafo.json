@@ -1,0 +1,2843 @@
+{
+ "gerado_em": "2026-10-24T21:47:53.751Z",
+ "conceitos": [
+  {
+   "id": "elementos-de-forma",
+   "titulo": "Elementos de forma: ponto, linha, plano",
+   "familia": "elemento",
+   "arquivo": "design/conceitos/01-elementos-de-forma.md",
+   "fontes": [
+    "bc: 3.2 Visual Elements (point, line, plane)"
+   ]
+  },
+  {
+   "id": "cor",
+   "titulo": "Cor",
+   "familia": "elemento",
+   "arquivo": "design/conceitos/02-cor.md",
+   "fontes": [
+    "bc: 3.2 Colour; 3.3 Colour Contrast (Itten); 4.2 Colour Science (trichromacy, opponency, CIELAB)",
+    "butterick: color"
+   ]
+  },
+  {
+   "id": "espaco-negativo",
+   "titulo": "Espaço negativo e figura/fundo",
+   "familia": "elemento",
+   "arquivo": "design/conceitos/03-espaco-negativo.md",
+   "fontes": [
+    "bc: 3.2 Negative Space (stable, reversible, ambiguous figure/ground)",
+    "butterick: maxims of page layout (don't fear white space); page margins; space between paragraphs"
+   ]
+  },
+  {
+   "id": "textura-e-padrao",
+   "titulo": "Textura e padrão",
+   "familia": "elemento",
+   "arquivo": "design/conceitos/04-textura-e-padrao.md",
+   "fontes": [
+    "bc: 3.2 Texture (substrate, pattern)"
+   ]
+  },
+  {
+   "id": "tipografia",
+   "titulo": "Tipografia",
+   "familia": "elemento",
+   "arquivo": "design/conceitos/05-tipografia.md",
+   "fontes": [
+    "bc: 3.2 Typography (display x text; seven historical categories)",
+    "butterick: typography in ten minutes; summary of key rules; point size; line spacing; line length; font basics; mixing fonts; all caps; letterspacing; kerning; OpenType features; system fonts; free fonts; responsive web design"
+   ]
+  },
+  {
+   "id": "alinhamento",
+   "titulo": "Alinhamento",
+   "familia": "composicao",
+   "arquivo": "design/conceitos/06-alinhamento.md",
+   "fontes": [
+    "bc: 3.3 Alignment (horizontal: flush left/right, centred, justified; vertical: baseline)",
+    "butterick: centered text; justified text; hyphenation; tabs and tab stops; grids"
+   ]
+  },
+  {
+   "id": "contraste",
+   "titulo": "Contraste",
+   "familia": "composicao",
+   "arquivo": "design/conceitos/07-contraste.md",
+   "fontes": [
+    "bc: 3.3 Contrast (Itten's pairs); Colour Contrast (seven kinds)",
+    "butterick: bold or italic; mixing fonts; maxims (things that look different should be different)"
+   ]
+  },
+  {
+   "id": "enfase-e-ponto-focal",
+   "titulo": "Ênfase e ponto focal",
+   "familia": "composicao",
+   "arquivo": "design/conceitos/08-enfase-e-ponto-focal.md",
+   "fontes": [
+    "bc: 3.2 Point (focal point); 3.3 Emphasis; 3.3 Hierarchy: Dominance and Emphasis",
+    "butterick: maxims (foreground and background); bold or italic"
+   ]
+  },
+  {
+   "id": "movimento",
+   "titulo": "Movimento",
+   "familia": "composicao",
+   "arquivo": "design/conceitos/09-movimento.md",
+   "fontes": [
+    "bc: 3.3 Movement (blur, diagonals, overlapping planes, typographic layering)"
+   ]
+  },
+  {
+   "id": "escala-e-proporcao",
+   "titulo": "Escala e proporção",
+   "familia": "composicao",
+   "arquivo": "design/conceitos/10-escala-e-proporcao.md",
+   "fontes": [
+    "bc: 3.3 Scale; 3.4 golden section",
+    "butterick: point size (smallest visible increment); headings; grids (ratios don't guarantee layout)"
+   ]
+  },
+  {
+   "id": "gestalt",
+   "titulo": "Gestalt (proximidade, similaridade, continuidade, fechamento, figura/fundo, simetria)",
+   "familia": "percepcao",
+   "arquivo": "design/conceitos/11-gestalt.md",
+   "fontes": [
+    "bc: 3.3 Proximity and the Gestalt Theory of Visual Relationships (six principles)"
+   ]
+  },
+  {
+   "id": "ritmo-e-repeticao",
+   "titulo": "Ritmo e repetição (consistência e sistema)",
+   "familia": "composicao",
+   "arquivo": "design/conceitos/12-ritmo-e-repeticao.md",
+   "fontes": [
+    "bc: 3.3 Rhythm; 3.3 Repetition; 3.1 (designers create systems other people implement)",
+    "butterick: maxims (be consistent; relate each new element to existing ones); paragraph and character styles"
+   ]
+  },
+  {
+   "id": "equilibrio",
+   "titulo": "Equilíbrio, simetria e assimetria",
+   "familia": "composicao",
+   "arquivo": "design/conceitos/13-equilibrio.md",
+   "fontes": [
+    "bc: 3.3 Balance; 3.3 Symmetry and Order; 3.4 Axial, Bilateral",
+    "butterick: centered text; grids (grids need not be symmetric)"
+   ]
+  },
+  {
+   "id": "hierarquia",
+   "titulo": "Hierarquia",
+   "familia": "composicao",
+   "arquivo": "design/conceitos/14-hierarquia.md",
+   "fontes": [
+    "bc: 3.3 Hierarchy: Dominance and Emphasis (three typographic levels: title, subtitle, text block)",
+    "butterick: headings (three levels max, two better); hierarchical headings (tiered numbers); point size"
+   ]
+  },
+  {
+   "id": "grid-e-sistemas",
+   "titulo": "Grid e sistemas de organização",
+   "familia": "organizacao",
+   "arquivo": "design/conceitos/15-grid-e-sistemas.md",
+   "fontes": [
+    "bc: 3.4 Organizational Principles (grid, golden section, single/multi-column, hang lines, modular, baseline, axial, modular, bilateral, radial, dilatational, random, transitional); 1.6 International Typographic Style",
+    "butterick: grids; columns; page margins; responsive web design"
+   ]
+  },
+  {
+   "id": "processo-e-brief",
+   "titulo": "Processo de design e brief",
+   "familia": "processo",
+   "arquivo": "design/conceitos/16-processo-e-brief.md",
+   "fontes": [
+    "bc: 2.1–2.7 Design Process (define, research, develop concepts, implement; critique and iteration)",
+    "butterick: what is good typography (meaning of the text; utilitarian yardstick); how to work with a designer"
+   ]
+  },
+  {
+   "id": "historia-e-direcao-estetica",
+   "titulo": "História e direção estética",
+   "familia": "repertorio",
+   "arquivo": "design/conceitos/17-historia-e-direcao-estetica.md",
+   "fontes": [
+    "bc: 1.1–1.9 Design History (Morris/Arts & Crafts, Werkbund, Bauhaus, Dada, International Typographic Style, Late Modern/New York, Post Modern)",
+    "butterick: websites (step outside the cargo cult; borrow from books, posters, art); where do the rules come from"
+   ]
+  }
+ ],
+ "artefatos": {
+  "topico": {
+   "10-canvas-fundo-reativo.md": {
+    "caminho": "topicos/10-canvas-fundo-reativo.md",
+    "conceitos": [
+     "elementos-de-forma",
+     "textura-e-padrao"
+    ]
+   },
+   "11-hero-aneis-orbitas-coreografia.md": {
+    "caminho": "topicos/11-hero-aneis-orbitas-coreografia.md",
+    "conceitos": [
+     "elementos-de-forma",
+     "enfase-e-ponto-focal",
+     "equilibrio"
+    ]
+   },
+   "14-animacoes-css-marquee-blur-reveal.md": {
+    "caminho": "topicos/14-animacoes-css-marquee-blur-reveal.md",
+    "conceitos": [
+     "elementos-de-forma",
+     "textura-e-padrao",
+     "movimento"
+    ]
+   },
+   "25-diagramas-svg-e-mockups.md": {
+    "caminho": "topicos/25-diagramas-svg-e-mockups.md",
+    "conceitos": [
+     "elementos-de-forma"
+    ]
+   },
+   "12-globo-webgl.md": {
+    "caminho": "topicos/12-globo-webgl.md",
+    "conceitos": [
+     "elementos-de-forma",
+     "movimento"
+    ]
+   },
+   "02-design-tokens.md": {
+    "caminho": "topicos/02-design-tokens.md",
+    "conceitos": [
+     "cor",
+     "espaco-negativo",
+     "contraste",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "21-tema-claro-escuro-i18n.md": {
+    "caminho": "topicos/21-tema-claro-escuro-i18n.md",
+    "conceitos": [
+     "cor",
+     "contraste"
+    ]
+   },
+   "16-acessibilidade-base.md": {
+    "caminho": "topicos/16-acessibilidade-base.md",
+    "conceitos": [
+     "cor",
+     "tipografia",
+     "contraste",
+     "hierarquia"
+    ]
+   },
+   "34-design-system-shadcn-movimento-layers.md": {
+    "caminho": "topicos/34-design-system-shadcn-movimento-layers.md",
+    "conceitos": [
+     "cor",
+     "ritmo-e-repeticao",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "04-layout-container-grid-espacamento.md": {
+    "caminho": "topicos/04-layout-container-grid-espacamento.md",
+    "conceitos": [
+     "espaco-negativo",
+     "alinhamento",
+     "escala-e-proporcao",
+     "gestalt",
+     "equilibrio",
+     "grid-e-sistemas"
+    ]
+   },
+   "28-receita-nova-landing-page.md": {
+    "caminho": "topicos/28-receita-nova-landing-page.md",
+    "conceitos": [
+     "espaco-negativo",
+     "enfase-e-ponto-focal",
+     "equilibrio",
+     "hierarquia",
+     "processo-e-brief"
+    ]
+   },
+   "35-ux-acoes-formularios-celular-desktop.md": {
+    "caminho": "topicos/35-ux-acoes-formularios-celular-desktop.md",
+    "conceitos": [
+     "espaco-negativo",
+     "alinhamento",
+     "enfase-e-ponto-focal",
+     "gestalt",
+     "hierarquia"
+    ]
+   },
+   "19-terceiros-consent-analytics.md": {
+    "caminho": "topicos/19-terceiros-consent-analytics.md",
+    "conceitos": [
+     "espaco-negativo"
+    ]
+   },
+   "18-imagens-fontes-cls.md": {
+    "caminho": "topicos/18-imagens-fontes-cls.md",
+    "conceitos": [
+     "textura-e-padrao",
+     "tipografia",
+     "enfase-e-ponto-focal",
+     "escala-e-proporcao"
+    ]
+   },
+   "03-tipografia-fluida.md": {
+    "caminho": "topicos/03-tipografia-fluida.md",
+    "conceitos": [
+     "tipografia",
+     "escala-e-proporcao"
+    ]
+   },
+   "22-organizacao-css.md": {
+    "caminho": "topicos/22-organizacao-css.md",
+    "conceitos": [
+     "tipografia",
+     "alinhamento",
+     "ritmo-e-repeticao",
+     "grid-e-sistemas"
+    ]
+   },
+   "05-responsividade-breakpoints-container-queries.md": {
+    "caminho": "topicos/05-responsividade-breakpoints-container-queries.md",
+    "conceitos": [
+     "alinhamento",
+     "escala-e-proporcao",
+     "grid-e-sistemas"
+    ]
+   },
+   "32-simulador-taxas-e-inspecao-numismatica.md": {
+    "caminho": "topicos/32-simulador-taxas-e-inspecao-numismatica.md",
+    "conceitos": [
+     "alinhamento",
+     "hierarquia"
+    ]
+   },
+   "29-checklist-qa-final.md": {
+    "caminho": "topicos/29-checklist-qa-final.md",
+    "conceitos": [
+     "contraste",
+     "hierarquia",
+     "processo-e-brief"
+    ]
+   },
+   "31-padroes-ux-plataformas-colecionaveis-e-trading.md": {
+    "caminho": "topicos/31-padroes-ux-plataformas-colecionaveis-e-trading.md",
+    "conceitos": [
+     "contraste",
+     "hierarquia",
+     "processo-e-brief"
+    ]
+   },
+   "17-performance-carga-codesplitting.md": {
+    "caminho": "topicos/17-performance-carga-codesplitting.md",
+    "conceitos": [
+     "enfase-e-ponto-focal"
+    ]
+   },
+   "26-medicao-lighthouse-webvitals-orcamento.md": {
+    "caminho": "topicos/26-medicao-lighthouse-webvitals-orcamento.md",
+    "conceitos": [
+     "enfase-e-ponto-focal"
+    ]
+   },
+   "07-scroll-reveal.md": {
+    "caminho": "topicos/07-scroll-reveal.md",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "08-scroll-suave-lenis.md": {
+    "caminho": "topicos/08-scroll-suave-lenis.md",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "09-secoes-sticky-pinned-scroll-driven.md": {
+    "caminho": "topicos/09-secoes-sticky-pinned-scroll-driven.md",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "13-transicoes-de-pagina.md": {
+    "caminho": "topicos/13-transicoes-de-pagina.md",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "15-reduced-motion.md": {
+    "caminho": "topicos/15-reduced-motion.md",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "24-anti-padroes-ux-preloader-cursor-zoom.md": {
+    "caminho": "topicos/24-anti-padroes-ux-preloader-cursor-zoom.md",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "27-libs-vs-css-puro.md": {
+    "caminho": "topicos/27-libs-vs-css-puro.md",
+    "conceitos": [
+     "movimento",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "06-nav-header-menu-mobile.md": {
+    "caminho": "topicos/06-nav-header-menu-mobile.md",
+    "conceitos": [
+     "gestalt"
+    ]
+   },
+   "23-formularios-e-upload.md": {
+    "caminho": "topicos/23-formularios-e-upload.md",
+    "conceitos": [
+     "gestalt"
+    ]
+   },
+   "36-padroes-de-grandes-marcas.md": {
+    "caminho": "topicos/36-padroes-de-grandes-marcas.md",
+    "conceitos": [
+     "ritmo-e-repeticao",
+     "equilibrio",
+     "grid-e-sistemas",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "20-seo-metadata-jsonld-sitemap.md": {
+    "caminho": "topicos/20-seo-metadata-jsonld-sitemap.md",
+    "conceitos": [
+     "hierarquia"
+    ]
+   },
+   "33-treinamento-links-referencias-e-metodos.md": {
+    "caminho": "topicos/33-treinamento-links-referencias-e-metodos.md",
+    "conceitos": [
+     "processo-e-brief",
+     "historia-e-direcao-estetica"
+    ]
+   }
+  },
+  "doc": {
+   "15_templates_landing_estudados.md": {
+    "caminho": "15_templates_landing_estudados.md",
+    "conceitos": [
+     "elementos-de-forma",
+     "espaco-negativo",
+     "movimento",
+     "escala-e-proporcao",
+     "equilibrio"
+    ]
+   },
+   "17_sites_e_repos_similares_estudados.md": {
+    "caminho": "17_sites_e_repos_similares_estudados.md",
+    "conceitos": [
+     "elementos-de-forma",
+     "cor",
+     "alinhamento",
+     "movimento",
+     "ritmo-e-repeticao",
+     "grid-e-sistemas"
+    ]
+   },
+   "33_bibliotecas_componentes_cli_mcp.md": {
+    "caminho": "33_bibliotecas_componentes_cli_mcp.md",
+    "conceitos": [
+     "elementos-de-forma",
+     "cor",
+     "espaco-negativo",
+     "textura-e-padrao",
+     "tipografia",
+     "alinhamento",
+     "contraste",
+     "enfase-e-ponto-focal",
+     "movimento",
+     "escala-e-proporcao",
+     "gestalt",
+     "ritmo-e-repeticao",
+     "hierarquia",
+     "grid-e-sistemas",
+     "processo-e-brief"
+    ]
+   },
+   "32_rodada8_links_sites_apps.md": {
+    "caminho": "32_rodada8_links_sites_apps.md",
+    "conceitos": [
+     "elementos-de-forma",
+     "textura-e-padrao",
+     "enfase-e-ponto-focal"
+    ]
+   },
+   "16_shadcn_reactbits_layers_estudados.md": {
+    "caminho": "16_shadcn_reactbits_layers_estudados.md",
+    "conceitos": [
+     "cor",
+     "contraste",
+     "movimento",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "29_rodada7_repos_links_sites_apps.md": {
+    "caminho": "29_rodada7_repos_links_sites_apps.md",
+    "conceitos": [
+     "cor",
+     "espaco-negativo",
+     "textura-e-padrao",
+     "tipografia",
+     "contraste",
+     "enfase-e-ponto-focal",
+     "movimento",
+     "escala-e-proporcao",
+     "equilibrio",
+     "hierarquia",
+     "grid-e-sistemas",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "31_rodada8_videos.md": {
+    "caminho": "31_rodada8_videos.md",
+    "conceitos": [
+     "espaco-negativo",
+     "contraste",
+     "gestalt",
+     "ritmo-e-repeticao",
+     "hierarquia",
+     "processo-e-brief"
+    ]
+   },
+   "18_videos_ux_estudados.md": {
+    "caminho": "18_videos_ux_estudados.md",
+    "conceitos": [
+     "tipografia",
+     "gestalt",
+     "processo-e-brief"
+    ]
+   },
+   "30_rodada7_videos.md": {
+    "caminho": "30_rodada7_videos.md",
+    "conceitos": [
+     "tipografia",
+     "enfase-e-ponto-focal",
+     "movimento",
+     "equilibrio",
+     "grid-e-sistemas",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "25_rodada5_repos_links_sites_apps.md": {
+    "caminho": "25_rodada5_repos_links_sites_apps.md",
+    "conceitos": [
+     "enfase-e-ponto-focal",
+     "hierarquia",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "27_rodada6_repos_links_sites_apps.md": {
+    "caminho": "27_rodada6_repos_links_sites_apps.md",
+    "conceitos": [
+     "enfase-e-ponto-focal",
+     "hierarquia",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "21_mais_videos_ux_estudados.md": {
+    "caminho": "21_mais_videos_ux_estudados.md",
+    "conceitos": [
+     "gestalt",
+     "processo-e-brief"
+    ]
+   },
+   "24_mais_videos_ux_estudados_r3.md": {
+    "caminho": "24_mais_videos_ux_estudados_r3.md",
+    "conceitos": [
+     "gestalt",
+     "processo-e-brief"
+    ]
+   },
+   "10_repos_design_responsivo_css.md": {
+    "caminho": "10_repos_design_responsivo_css.md",
+    "conceitos": [
+     "grid-e-sistemas"
+    ]
+   },
+   "26_rodada5_videos.md": {
+    "caminho": "26_rodada5_videos.md",
+    "conceitos": [
+     "processo-e-brief"
+    ]
+   },
+   "28_rodada6_videos.md": {
+    "caminho": "28_rodada6_videos.md",
+    "conceitos": [
+     "processo-e-brief"
+    ]
+   }
+  },
+  "repo": {
+   "cobe": {
+    "caminho": "repos_ref/cobe",
+    "conceitos": [
+     "elementos-de-forma"
+    ]
+   },
+   "three-js": {
+    "caminho": "repos_ref/three-js",
+    "conceitos": [
+     "elementos-de-forma"
+    ]
+   },
+   "rive-wasm": {
+    "caminho": "repos_ref/rive-wasm",
+    "conceitos": [
+     "elementos-de-forma",
+     "movimento"
+    ]
+   },
+   "dotlottie-web": {
+    "caminho": "repos_ref/dotlottie-web",
+    "conceitos": [
+     "elementos-de-forma",
+     "movimento"
+    ]
+   },
+   "open-props": {
+    "caminho": "repos_ref/open-props",
+    "conceitos": [
+     "elementos-de-forma",
+     "cor",
+     "espaco-negativo",
+     "textura-e-padrao",
+     "escala-e-proporcao"
+    ]
+   },
+   "observable-plot": {
+    "caminho": "repos_ref/observable-plot",
+    "conceitos": [
+     "elementos-de-forma"
+    ]
+   },
+   "visx": {
+    "caminho": "repos_ref/visx",
+    "conceitos": [
+     "elementos-de-forma"
+    ]
+   },
+   "style-dictionary": {
+    "caminho": "repos_ref/style-dictionary",
+    "conceitos": [
+     "cor",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "tailwindcss": {
+    "caminho": "repos_ref/tailwindcss",
+    "conceitos": [
+     "cor",
+     "tipografia",
+     "alinhamento",
+     "ritmo-e-repeticao",
+     "grid-e-sistemas"
+    ]
+   },
+   "shadcn-ui": {
+    "caminho": "repos_ref/shadcn-ui",
+    "conceitos": [
+     "cor",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "carbon": {
+    "caminho": "repos_ref/carbon",
+    "conceitos": [
+     "cor",
+     "contraste",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "primer-react": {
+    "caminho": "repos_ref/primer-react",
+    "conceitos": [
+     "cor",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "uswds": {
+    "caminho": "repos_ref/uswds",
+    "conceitos": [
+     "cor",
+     "contraste",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "tremor": {
+    "caminho": "repos_ref/tremor",
+    "conceitos": [
+     "cor"
+    ]
+   },
+   "smolcss": {
+    "caminho": "repos_ref/smolcss",
+    "conceitos": [
+     "espaco-negativo",
+     "alinhamento",
+     "equilibrio",
+     "grid-e-sistemas"
+    ]
+   },
+   "utopia-core-scss": {
+    "caminho": "repos_ref/utopia-core-scss",
+    "conceitos": [
+     "espaco-negativo",
+     "tipografia",
+     "escala-e-proporcao",
+     "grid-e-sistemas"
+    ]
+   },
+   "modern-css-reset": {
+    "caminho": "repos_ref/modern-css-reset",
+    "conceitos": [
+     "espaco-negativo"
+    ]
+   },
+   "sharp": {
+    "caminho": "repos_ref/sharp",
+    "conceitos": [
+     "textura-e-padrao",
+     "enfase-e-ponto-focal"
+    ]
+   },
+   "capsize": {
+    "caminho": "repos_ref/capsize",
+    "conceitos": [
+     "tipografia",
+     "alinhamento",
+     "escala-e-proporcao"
+    ]
+   },
+   "fontaine": {
+    "caminho": "repos_ref/fontaine",
+    "conceitos": [
+     "tipografia"
+    ]
+   },
+   "fontsource": {
+    "caminho": "repos_ref/fontsource",
+    "conceitos": [
+     "tipografia"
+    ]
+   },
+   "typst": {
+    "caminho": "repos_ref/typst",
+    "conceitos": [
+     "tipografia"
+    ]
+   },
+   "cq-demos": {
+    "caminho": "repos_ref/cq-demos",
+    "conceitos": [
+     "alinhamento",
+     "grid-e-sistemas"
+    ]
+   },
+   "tanstack-table": {
+    "caminho": "repos_ref/tanstack-table",
+    "conceitos": [
+     "alinhamento"
+    ]
+   },
+   "axe-core-npm": {
+    "caminho": "repos_ref/axe-core-npm",
+    "conceitos": [
+     "contraste",
+     "hierarquia"
+    ]
+   },
+   "web-interface-guidelines": {
+    "caminho": "repos_ref/web-interface-guidelines",
+    "conceitos": [
+     "contraste",
+     "hierarquia",
+     "processo-e-brief"
+    ]
+   },
+   "aria-practices": {
+    "caminho": "repos_ref/aria-practices",
+    "conceitos": [
+     "contraste",
+     "gestalt",
+     "hierarquia"
+    ]
+   },
+   "lite-youtube-embed": {
+    "caminho": "repos_ref/lite-youtube-embed",
+    "conceitos": [
+     "enfase-e-ponto-focal"
+    ]
+   },
+   "web-vitals": {
+    "caminho": "repos_ref/web-vitals",
+    "conceitos": [
+     "enfase-e-ponto-focal"
+    ]
+   },
+   "motion": {
+    "caminho": "repos_ref/motion",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "gsap": {
+    "caminho": "repos_ref/gsap",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "lenis": {
+    "caminho": "repos_ref/lenis",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "swup": {
+    "caminho": "repos_ref/swup",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "barba": {
+    "caminho": "repos_ref/barba",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "theatre": {
+    "caminho": "repos_ref/theatre",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "view-transitions-demos": {
+    "caminho": "repos_ref/view-transitions-demos",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "scroll-timeline": {
+    "caminho": "repos_ref/scroll-timeline",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "io23-scroll-driven-animations-codelab": {
+    "caminho": "repos_ref/io23-scroll-driven-animations-codelab",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "react-bits": {
+    "caminho": "repos_ref/react-bits",
+    "conceitos": [
+     "movimento",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "motion-primitives": {
+    "caminho": "repos_ref/motion-primitives",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "animate-ui": {
+    "caminho": "repos_ref/animate-ui",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "magicui": {
+    "caminho": "repos_ref/magicui",
+    "conceitos": [
+     "movimento",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "photoswipe": {
+    "caminho": "repos_ref/photoswipe",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "embla-carousel": {
+    "caminho": "repos_ref/embla-carousel",
+    "conceitos": [
+     "movimento"
+    ]
+   },
+   "conform": {
+    "caminho": "repos_ref/conform",
+    "conceitos": [
+     "gestalt"
+    ]
+   },
+   "tanstack-form": {
+    "caminho": "repos_ref/tanstack-form",
+    "conceitos": [
+     "gestalt"
+    ]
+   },
+   "react-spectrum": {
+    "caminho": "repos_ref/react-spectrum",
+    "conceitos": [
+     "gestalt"
+    ]
+   },
+   "base-ui": {
+    "caminho": "repos_ref/base-ui",
+    "conceitos": [
+     "gestalt",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "storybook": {
+    "caminho": "repos_ref/storybook",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   },
+   "govuk-frontend": {
+    "caminho": "repos_ref/govuk-frontend",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   },
+   "ark-ui": {
+    "caminho": "repos_ref/ark-ui",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   },
+   "park-ui": {
+    "caminho": "repos_ref/park-ui",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   },
+   "heroui": {
+    "caminho": "repos_ref/heroui",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   },
+   "kibo-ui": {
+    "caminho": "repos_ref/kibo-ui",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   },
+   "coss-ui": {
+    "caminho": "repos_ref/coss-ui",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   },
+   "untitledui-react": {
+    "caminho": "repos_ref/untitledui-react",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   },
+   "diceui": {
+    "caminho": "repos_ref/diceui",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   },
+   "astrowind": {
+    "caminho": "repos_ref/astrowind",
+    "conceitos": [
+     "equilibrio"
+    ]
+   },
+   "open-react-template": {
+    "caminho": "repos_ref/open-react-template",
+    "conceitos": [
+     "equilibrio"
+    ]
+   },
+   "tailwind-landing-page-template": {
+    "caminho": "repos_ref/tailwind-landing-page-template",
+    "conceitos": [
+     "equilibrio"
+    ]
+   },
+   "masonry": {
+    "caminho": "repos_ref/masonry",
+    "conceitos": [
+     "grid-e-sistemas"
+    ]
+   },
+   "pico": {
+    "caminho": "repos_ref/pico",
+    "conceitos": [
+     "grid-e-sistemas"
+    ]
+   },
+   "gui-challenges": {
+    "caminho": "repos_ref/gui-challenges",
+    "conceitos": [
+     "grid-e-sistemas"
+    ]
+   },
+   "agent-skills": {
+    "caminho": "repos_ref/agent-skills",
+    "conceitos": [
+     "processo-e-brief"
+    ]
+   },
+   "getlayers-ai-design-vault": {
+    "caminho": "repos_ref/getlayers-ai-design-vault",
+    "conceitos": [
+     "processo-e-brief",
+     "historia-e-direcao-estetica"
+    ]
+   }
+  },
+  "vm": {
+   "jnsahaj/tweakcn": {
+    "caminho": "https://github.com/jnsahaj/tweakcn",
+    "conceitos": [
+     "cor",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "saadeghi/daisyui": {
+    "caminho": "https://github.com/saadeghi/daisyui",
+    "conceitos": [
+     "cor",
+     "contraste",
+     "enfase-e-ponto-focal",
+     "ritmo-e-repeticao",
+     "hierarquia",
+     "processo-e-brief"
+    ]
+   },
+   "nuxt/ui": {
+    "caminho": "https://github.com/nuxt/ui",
+    "conceitos": [
+     "cor",
+     "tipografia",
+     "contraste",
+     "enfase-e-ponto-focal",
+     "gestalt",
+     "ritmo-e-repeticao",
+     "hierarquia"
+    ]
+   },
+   "irsyadadl/intentui": {
+    "caminho": "https://github.com/irsyadadl/intentui",
+    "conceitos": [
+     "cor",
+     "ritmo-e-repeticao"
+    ]
+   },
+   "educlopez/smoothui": {
+    "caminho": "https://github.com/educlopez/smoothui",
+    "conceitos": [
+     "cor",
+     "tipografia",
+     "movimento",
+     "escala-e-proporcao",
+     "processo-e-brief"
+    ]
+   },
+   "themesberg/flowbite": {
+    "caminho": "https://github.com/themesberg/flowbite",
+    "conceitos": [
+     "cor"
+    ]
+   },
+   "uiverse-io/galaxy": {
+    "caminho": "https://github.com/uiverse-io/galaxy",
+    "conceitos": [
+     "textura-e-padrao",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "karthikmudunuri/eldoraui": {
+    "caminho": "https://github.com/karthikmudunuri/eldoraui",
+    "conceitos": [
+     "textura-e-padrao",
+     "movimento"
+    ]
+   },
+   "kokonut-labs/kokonutui": {
+    "caminho": "https://github.com/kokonut-labs/kokonutui",
+    "conceitos": [
+     "movimento",
+     "ritmo-e-repeticao",
+     "processo-e-brief",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "chakra-ui/chakra-ui": {
+    "caminho": "https://github.com/chakra-ui/chakra-ui",
+    "conceitos": [
+     "gestalt",
+     "ritmo-e-repeticao",
+     "hierarquia"
+    ]
+   }
+  },
+  "ferramenta": {
+   "detectar-pilha.js": {
+    "caminho": "ferramentas/detectar-pilha.js",
+    "conceitos": [
+     "cor",
+     "tipografia",
+     "contraste",
+     "enfase-e-ponto-focal",
+     "movimento",
+     "hierarquia",
+     "grid-e-sistemas",
+     "processo-e-brief",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "auditoria-tabelas-largas.py": {
+    "caminho": "ferramentas/auditoria-tabelas-largas.py",
+    "conceitos": [
+     "alinhamento",
+     "grid-e-sistemas"
+    ]
+   },
+   "auditoria-botoes-campos.py": {
+    "caminho": "ferramentas/auditoria-botoes-campos.py",
+    "conceitos": [
+     "contraste",
+     "gestalt",
+     "hierarquia"
+    ]
+   },
+   "capturar-telas.mjs": {
+    "caminho": "ferramentas/capturar-telas.mjs",
+    "conceitos": [
+     "enfase-e-ponto-focal",
+     "equilibrio",
+     "processo-e-brief",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "inventariar-biblioteca.py": {
+    "caminho": "ferramentas/inventariar-biblioteca.py",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   },
+   "gerar-manifesto-repos-ref.mjs": {
+    "caminho": "ferramentas/gerar-manifesto-repos-ref.mjs",
+    "conceitos": [
+     "ritmo-e-repeticao"
+    ]
+   }
+  },
+  "toolkit": {
+   "geracao-de-imagens": {
+    "caminho": "toolkits/geracao-de-imagens",
+    "conceitos": [
+     "elementos-de-forma",
+     "espaco-negativo",
+     "textura-e-padrao",
+     "enfase-e-ponto-focal",
+     "processo-e-brief",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "sistema-de-ilustracao": {
+    "caminho": "toolkits/sistema-de-ilustracao",
+    "conceitos": [
+     "elementos-de-forma",
+     "textura-e-padrao"
+    ]
+   },
+   "direcao-de-design": {
+    "caminho": "toolkits/direcao-de-design",
+    "conceitos": [
+     "cor",
+     "espaco-negativo",
+     "tipografia",
+     "contraste",
+     "enfase-e-ponto-focal",
+     "escala-e-proporcao",
+     "ritmo-e-repeticao",
+     "equilibrio",
+     "hierarquia",
+     "processo-e-brief",
+     "historia-e-direcao-estetica"
+    ]
+   },
+   "pesquisa-na-vm": {
+    "caminho": "toolkits/pesquisa-na-vm",
+    "conceitos": [
+     "enfase-e-ponto-focal",
+     "ritmo-e-repeticao",
+     "processo-e-brief"
+    ]
+   },
+   "estudo-de-videos": {
+    "caminho": "toolkits/estudo-de-videos",
+    "conceitos": [
+     "processo-e-brief"
+    ]
+   }
+  }
+ },
+ "arestas": [
+  {
+   "de": "elementos-de-forma",
+   "para": "topico:10-canvas-fundo-reativo.md"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "topico:11-hero-aneis-orbitas-coreografia.md"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "topico:14-animacoes-css-marquee-blur-reveal.md"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "topico:25-diagramas-svg-e-mockups.md"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "topico:12-globo-webgl.md"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "doc:15_templates_landing_estudados.md"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "doc:17_sites_e_repos_similares_estudados.md"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "doc:32_rodada8_links_sites_apps.md"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "repo:cobe"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "repo:three-js"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "repo:rive-wasm"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "repo:dotlottie-web"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "repo:open-props"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "repo:observable-plot"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "repo:visx"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "toolkit:geracao-de-imagens"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "toolkit:sistema-de-ilustracao"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "conceito:espaco-negativo"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "conceito:textura-e-padrao"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "conceito:movimento"
+  },
+  {
+   "de": "elementos-de-forma",
+   "para": "conceito:gestalt"
+  },
+  {
+   "de": "cor",
+   "para": "topico:02-design-tokens.md"
+  },
+  {
+   "de": "cor",
+   "para": "topico:21-tema-claro-escuro-i18n.md"
+  },
+  {
+   "de": "cor",
+   "para": "topico:16-acessibilidade-base.md"
+  },
+  {
+   "de": "cor",
+   "para": "topico:34-design-system-shadcn-movimento-layers.md"
+  },
+  {
+   "de": "cor",
+   "para": "doc:16_shadcn_reactbits_layers_estudados.md"
+  },
+  {
+   "de": "cor",
+   "para": "doc:17_sites_e_repos_similares_estudados.md"
+  },
+  {
+   "de": "cor",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "cor",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "cor",
+   "para": "repo:open-props"
+  },
+  {
+   "de": "cor",
+   "para": "repo:style-dictionary"
+  },
+  {
+   "de": "cor",
+   "para": "repo:tailwindcss"
+  },
+  {
+   "de": "cor",
+   "para": "repo:shadcn-ui"
+  },
+  {
+   "de": "cor",
+   "para": "repo:carbon"
+  },
+  {
+   "de": "cor",
+   "para": "repo:primer-react"
+  },
+  {
+   "de": "cor",
+   "para": "repo:uswds"
+  },
+  {
+   "de": "cor",
+   "para": "repo:tremor"
+  },
+  {
+   "de": "cor",
+   "para": "vm:jnsahaj/tweakcn"
+  },
+  {
+   "de": "cor",
+   "para": "vm:saadeghi/daisyui"
+  },
+  {
+   "de": "cor",
+   "para": "vm:nuxt/ui"
+  },
+  {
+   "de": "cor",
+   "para": "vm:irsyadadl/intentui"
+  },
+  {
+   "de": "cor",
+   "para": "vm:educlopez/smoothui"
+  },
+  {
+   "de": "cor",
+   "para": "vm:themesberg/flowbite"
+  },
+  {
+   "de": "cor",
+   "para": "ferramenta:detectar-pilha.js"
+  },
+  {
+   "de": "cor",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "cor",
+   "para": "conceito:contraste"
+  },
+  {
+   "de": "cor",
+   "para": "conceito:enfase-e-ponto-focal"
+  },
+  {
+   "de": "cor",
+   "para": "conceito:hierarquia"
+  },
+  {
+   "de": "cor",
+   "para": "conceito:ritmo-e-repeticao"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "topico:02-design-tokens.md"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "topico:04-layout-container-grid-espacamento.md"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "topico:28-receita-nova-landing-page.md"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "topico:35-ux-acoes-formularios-celular-desktop.md"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "topico:19-terceiros-consent-analytics.md"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "doc:15_templates_landing_estudados.md"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "doc:31_rodada8_videos.md"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "repo:smolcss"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "repo:utopia-core-scss"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "repo:open-props"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "repo:modern-css-reset"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "toolkit:geracao-de-imagens"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "conceito:elementos-de-forma"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "conceito:enfase-e-ponto-focal"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "conceito:gestalt"
+  },
+  {
+   "de": "espaco-negativo",
+   "para": "conceito:grid-e-sistemas"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "topico:10-canvas-fundo-reativo.md"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "topico:14-animacoes-css-marquee-blur-reveal.md"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "topico:18-imagens-fontes-cls.md"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "doc:32_rodada8_links_sites_apps.md"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "repo:sharp"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "repo:open-props"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "vm:uiverse-io/galaxy"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "vm:karthikmudunuri/eldoraui"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "toolkit:geracao-de-imagens"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "toolkit:sistema-de-ilustracao"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "conceito:elementos-de-forma"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "conceito:cor"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "conceito:ritmo-e-repeticao"
+  },
+  {
+   "de": "textura-e-padrao",
+   "para": "conceito:historia-e-direcao-estetica"
+  },
+  {
+   "de": "tipografia",
+   "para": "topico:03-tipografia-fluida.md"
+  },
+  {
+   "de": "tipografia",
+   "para": "topico:18-imagens-fontes-cls.md"
+  },
+  {
+   "de": "tipografia",
+   "para": "topico:22-organizacao-css.md"
+  },
+  {
+   "de": "tipografia",
+   "para": "topico:16-acessibilidade-base.md"
+  },
+  {
+   "de": "tipografia",
+   "para": "doc:18_videos_ux_estudados.md"
+  },
+  {
+   "de": "tipografia",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "tipografia",
+   "para": "doc:30_rodada7_videos.md"
+  },
+  {
+   "de": "tipografia",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "tipografia",
+   "para": "repo:capsize"
+  },
+  {
+   "de": "tipografia",
+   "para": "repo:fontaine"
+  },
+  {
+   "de": "tipografia",
+   "para": "repo:fontsource"
+  },
+  {
+   "de": "tipografia",
+   "para": "repo:utopia-core-scss"
+  },
+  {
+   "de": "tipografia",
+   "para": "repo:typst"
+  },
+  {
+   "de": "tipografia",
+   "para": "repo:tailwindcss"
+  },
+  {
+   "de": "tipografia",
+   "para": "vm:educlopez/smoothui"
+  },
+  {
+   "de": "tipografia",
+   "para": "vm:nuxt/ui"
+  },
+  {
+   "de": "tipografia",
+   "para": "ferramenta:detectar-pilha.js"
+  },
+  {
+   "de": "tipografia",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "tipografia",
+   "para": "conceito:hierarquia"
+  },
+  {
+   "de": "tipografia",
+   "para": "conceito:contraste"
+  },
+  {
+   "de": "tipografia",
+   "para": "conceito:escala-e-proporcao"
+  },
+  {
+   "de": "tipografia",
+   "para": "conceito:grid-e-sistemas"
+  },
+  {
+   "de": "tipografia",
+   "para": "conceito:historia-e-direcao-estetica"
+  },
+  {
+   "de": "alinhamento",
+   "para": "topico:04-layout-container-grid-espacamento.md"
+  },
+  {
+   "de": "alinhamento",
+   "para": "topico:05-responsividade-breakpoints-container-queries.md"
+  },
+  {
+   "de": "alinhamento",
+   "para": "topico:22-organizacao-css.md"
+  },
+  {
+   "de": "alinhamento",
+   "para": "topico:35-ux-acoes-formularios-celular-desktop.md"
+  },
+  {
+   "de": "alinhamento",
+   "para": "topico:32-simulador-taxas-e-inspecao-numismatica.md"
+  },
+  {
+   "de": "alinhamento",
+   "para": "doc:17_sites_e_repos_similares_estudados.md"
+  },
+  {
+   "de": "alinhamento",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "alinhamento",
+   "para": "repo:smolcss"
+  },
+  {
+   "de": "alinhamento",
+   "para": "repo:cq-demos"
+  },
+  {
+   "de": "alinhamento",
+   "para": "repo:capsize"
+  },
+  {
+   "de": "alinhamento",
+   "para": "repo:tanstack-table"
+  },
+  {
+   "de": "alinhamento",
+   "para": "repo:tailwindcss"
+  },
+  {
+   "de": "alinhamento",
+   "para": "ferramenta:auditoria-tabelas-largas.py"
+  },
+  {
+   "de": "alinhamento",
+   "para": "conceito:grid-e-sistemas"
+  },
+  {
+   "de": "alinhamento",
+   "para": "conceito:gestalt"
+  },
+  {
+   "de": "alinhamento",
+   "para": "conceito:elementos-de-forma"
+  },
+  {
+   "de": "alinhamento",
+   "para": "conceito:ritmo-e-repeticao"
+  },
+  {
+   "de": "contraste",
+   "para": "topico:16-acessibilidade-base.md"
+  },
+  {
+   "de": "contraste",
+   "para": "topico:02-design-tokens.md"
+  },
+  {
+   "de": "contraste",
+   "para": "topico:21-tema-claro-escuro-i18n.md"
+  },
+  {
+   "de": "contraste",
+   "para": "topico:29-checklist-qa-final.md"
+  },
+  {
+   "de": "contraste",
+   "para": "topico:31-padroes-ux-plataformas-colecionaveis-e-trading.md"
+  },
+  {
+   "de": "contraste",
+   "para": "doc:16_shadcn_reactbits_layers_estudados.md"
+  },
+  {
+   "de": "contraste",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "contraste",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "contraste",
+   "para": "doc:31_rodada8_videos.md"
+  },
+  {
+   "de": "contraste",
+   "para": "repo:axe-core-npm"
+  },
+  {
+   "de": "contraste",
+   "para": "repo:web-interface-guidelines"
+  },
+  {
+   "de": "contraste",
+   "para": "repo:aria-practices"
+  },
+  {
+   "de": "contraste",
+   "para": "repo:carbon"
+  },
+  {
+   "de": "contraste",
+   "para": "repo:uswds"
+  },
+  {
+   "de": "contraste",
+   "para": "vm:saadeghi/daisyui"
+  },
+  {
+   "de": "contraste",
+   "para": "vm:nuxt/ui"
+  },
+  {
+   "de": "contraste",
+   "para": "ferramenta:detectar-pilha.js"
+  },
+  {
+   "de": "contraste",
+   "para": "ferramenta:auditoria-botoes-campos.py"
+  },
+  {
+   "de": "contraste",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "contraste",
+   "para": "conceito:cor"
+  },
+  {
+   "de": "contraste",
+   "para": "conceito:hierarquia"
+  },
+  {
+   "de": "contraste",
+   "para": "conceito:enfase-e-ponto-focal"
+  },
+  {
+   "de": "contraste",
+   "para": "conceito:tipografia"
+  },
+  {
+   "de": "contraste",
+   "para": "conceito:escala-e-proporcao"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "topico:11-hero-aneis-orbitas-coreografia.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "topico:18-imagens-fontes-cls.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "topico:28-receita-nova-landing-page.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "topico:35-ux-acoes-formularios-celular-desktop.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "topico:17-performance-carga-codesplitting.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "topico:26-medicao-lighthouse-webvitals-orcamento.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "doc:25_rodada5_repos_links_sites_apps.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "doc:27_rodada6_repos_links_sites_apps.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "doc:30_rodada7_videos.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "doc:32_rodada8_links_sites_apps.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "repo:lite-youtube-embed"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "repo:sharp"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "repo:web-vitals"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "vm:saadeghi/daisyui"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "vm:nuxt/ui"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "ferramenta:detectar-pilha.js"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "ferramenta:capturar-telas.mjs"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "toolkit:geracao-de-imagens"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "toolkit:pesquisa-na-vm"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "conceito:hierarquia"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "conceito:contraste"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "conceito:espaco-negativo"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "conceito:escala-e-proporcao"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "conceito:cor"
+  },
+  {
+   "de": "movimento",
+   "para": "topico:07-scroll-reveal.md"
+  },
+  {
+   "de": "movimento",
+   "para": "topico:08-scroll-suave-lenis.md"
+  },
+  {
+   "de": "movimento",
+   "para": "topico:09-secoes-sticky-pinned-scroll-driven.md"
+  },
+  {
+   "de": "movimento",
+   "para": "topico:13-transicoes-de-pagina.md"
+  },
+  {
+   "de": "movimento",
+   "para": "topico:14-animacoes-css-marquee-blur-reveal.md"
+  },
+  {
+   "de": "movimento",
+   "para": "topico:15-reduced-motion.md"
+  },
+  {
+   "de": "movimento",
+   "para": "topico:24-anti-padroes-ux-preloader-cursor-zoom.md"
+  },
+  {
+   "de": "movimento",
+   "para": "topico:12-globo-webgl.md"
+  },
+  {
+   "de": "movimento",
+   "para": "topico:27-libs-vs-css-puro.md"
+  },
+  {
+   "de": "movimento",
+   "para": "doc:15_templates_landing_estudados.md"
+  },
+  {
+   "de": "movimento",
+   "para": "doc:16_shadcn_reactbits_layers_estudados.md"
+  },
+  {
+   "de": "movimento",
+   "para": "doc:17_sites_e_repos_similares_estudados.md"
+  },
+  {
+   "de": "movimento",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "movimento",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "movimento",
+   "para": "doc:30_rodada7_videos.md"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:motion"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:gsap"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:lenis"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:swup"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:barba"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:theatre"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:view-transitions-demos"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:scroll-timeline"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:io23-scroll-driven-animations-codelab"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:react-bits"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:motion-primitives"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:animate-ui"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:magicui"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:rive-wasm"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:dotlottie-web"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:photoswipe"
+  },
+  {
+   "de": "movimento",
+   "para": "repo:embla-carousel"
+  },
+  {
+   "de": "movimento",
+   "para": "vm:educlopez/smoothui"
+  },
+  {
+   "de": "movimento",
+   "para": "vm:kokonut-labs/kokonutui"
+  },
+  {
+   "de": "movimento",
+   "para": "vm:karthikmudunuri/eldoraui"
+  },
+  {
+   "de": "movimento",
+   "para": "ferramenta:detectar-pilha.js"
+  },
+  {
+   "de": "movimento",
+   "para": "conceito:enfase-e-ponto-focal"
+  },
+  {
+   "de": "movimento",
+   "para": "conceito:ritmo-e-repeticao"
+  },
+  {
+   "de": "movimento",
+   "para": "conceito:gestalt"
+  },
+  {
+   "de": "movimento",
+   "para": "conceito:elementos-de-forma"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "topico:03-tipografia-fluida.md"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "topico:04-layout-container-grid-espacamento.md"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "topico:05-responsividade-breakpoints-container-queries.md"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "topico:18-imagens-fontes-cls.md"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "doc:15_templates_landing_estudados.md"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "repo:utopia-core-scss"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "repo:open-props"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "repo:capsize"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "vm:educlopez/smoothui"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "conceito:hierarquia"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "conceito:contraste"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "conceito:tipografia"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "conceito:grid-e-sistemas"
+  },
+  {
+   "de": "escala-e-proporcao",
+   "para": "conceito:enfase-e-ponto-focal"
+  },
+  {
+   "de": "gestalt",
+   "para": "topico:06-nav-header-menu-mobile.md"
+  },
+  {
+   "de": "gestalt",
+   "para": "topico:23-formularios-e-upload.md"
+  },
+  {
+   "de": "gestalt",
+   "para": "topico:35-ux-acoes-formularios-celular-desktop.md"
+  },
+  {
+   "de": "gestalt",
+   "para": "topico:04-layout-container-grid-espacamento.md"
+  },
+  {
+   "de": "gestalt",
+   "para": "doc:18_videos_ux_estudados.md"
+  },
+  {
+   "de": "gestalt",
+   "para": "doc:21_mais_videos_ux_estudados.md"
+  },
+  {
+   "de": "gestalt",
+   "para": "doc:24_mais_videos_ux_estudados_r3.md"
+  },
+  {
+   "de": "gestalt",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "gestalt",
+   "para": "doc:31_rodada8_videos.md"
+  },
+  {
+   "de": "gestalt",
+   "para": "repo:aria-practices"
+  },
+  {
+   "de": "gestalt",
+   "para": "repo:conform"
+  },
+  {
+   "de": "gestalt",
+   "para": "repo:tanstack-form"
+  },
+  {
+   "de": "gestalt",
+   "para": "repo:react-spectrum"
+  },
+  {
+   "de": "gestalt",
+   "para": "repo:base-ui"
+  },
+  {
+   "de": "gestalt",
+   "para": "vm:nuxt/ui"
+  },
+  {
+   "de": "gestalt",
+   "para": "vm:chakra-ui/chakra-ui"
+  },
+  {
+   "de": "gestalt",
+   "para": "ferramenta:auditoria-botoes-campos.py"
+  },
+  {
+   "de": "gestalt",
+   "para": "conceito:espaco-negativo"
+  },
+  {
+   "de": "gestalt",
+   "para": "conceito:alinhamento"
+  },
+  {
+   "de": "gestalt",
+   "para": "conceito:ritmo-e-repeticao"
+  },
+  {
+   "de": "gestalt",
+   "para": "conceito:elementos-de-forma"
+  },
+  {
+   "de": "gestalt",
+   "para": "conceito:hierarquia"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "topico:02-design-tokens.md"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "topico:22-organizacao-css.md"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "topico:34-design-system-shadcn-movimento-layers.md"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "topico:36-padroes-de-grandes-marcas.md"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "topico:27-libs-vs-css-puro.md"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "doc:16_shadcn_reactbits_layers_estudados.md"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "doc:17_sites_e_repos_similares_estudados.md"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "doc:31_rodada8_videos.md"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:shadcn-ui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:style-dictionary"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:storybook"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:tailwindcss"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:carbon"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:primer-react"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:govuk-frontend"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:uswds"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:base-ui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:ark-ui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:park-ui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:heroui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:kibo-ui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:coss-ui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:untitledui-react"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "repo:diceui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "vm:saadeghi/daisyui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "vm:nuxt/ui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "vm:chakra-ui/chakra-ui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "vm:irsyadadl/intentui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "vm:jnsahaj/tweakcn"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "vm:kokonut-labs/kokonutui"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "ferramenta:inventariar-biblioteca.py"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "ferramenta:gerar-manifesto-repos-ref.mjs"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "toolkit:pesquisa-na-vm"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "conceito:gestalt"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "conceito:hierarquia"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "conceito:grid-e-sistemas"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "conceito:cor"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "conceito:tipografia"
+  },
+  {
+   "de": "ritmo-e-repeticao",
+   "para": "conceito:processo-e-brief"
+  },
+  {
+   "de": "equilibrio",
+   "para": "topico:04-layout-container-grid-espacamento.md"
+  },
+  {
+   "de": "equilibrio",
+   "para": "topico:11-hero-aneis-orbitas-coreografia.md"
+  },
+  {
+   "de": "equilibrio",
+   "para": "topico:28-receita-nova-landing-page.md"
+  },
+  {
+   "de": "equilibrio",
+   "para": "topico:36-padroes-de-grandes-marcas.md"
+  },
+  {
+   "de": "equilibrio",
+   "para": "doc:15_templates_landing_estudados.md"
+  },
+  {
+   "de": "equilibrio",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "equilibrio",
+   "para": "doc:30_rodada7_videos.md"
+  },
+  {
+   "de": "equilibrio",
+   "para": "repo:smolcss"
+  },
+  {
+   "de": "equilibrio",
+   "para": "repo:astrowind"
+  },
+  {
+   "de": "equilibrio",
+   "para": "repo:open-react-template"
+  },
+  {
+   "de": "equilibrio",
+   "para": "repo:tailwind-landing-page-template"
+  },
+  {
+   "de": "equilibrio",
+   "para": "ferramenta:capturar-telas.mjs"
+  },
+  {
+   "de": "equilibrio",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "equilibrio",
+   "para": "conceito:escala-e-proporcao"
+  },
+  {
+   "de": "equilibrio",
+   "para": "conceito:espaco-negativo"
+  },
+  {
+   "de": "equilibrio",
+   "para": "conceito:grid-e-sistemas"
+  },
+  {
+   "de": "equilibrio",
+   "para": "conceito:enfase-e-ponto-focal"
+  },
+  {
+   "de": "hierarquia",
+   "para": "topico:16-acessibilidade-base.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "topico:20-seo-metadata-jsonld-sitemap.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "topico:35-ux-acoes-formularios-celular-desktop.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "topico:28-receita-nova-landing-page.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "topico:29-checklist-qa-final.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "topico:32-simulador-taxas-e-inspecao-numismatica.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "topico:31-padroes-ux-plataformas-colecionaveis-e-trading.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "doc:25_rodada5_repos_links_sites_apps.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "doc:27_rodada6_repos_links_sites_apps.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "doc:31_rodada8_videos.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "hierarquia",
+   "para": "repo:axe-core-npm"
+  },
+  {
+   "de": "hierarquia",
+   "para": "repo:aria-practices"
+  },
+  {
+   "de": "hierarquia",
+   "para": "repo:web-interface-guidelines"
+  },
+  {
+   "de": "hierarquia",
+   "para": "vm:nuxt/ui"
+  },
+  {
+   "de": "hierarquia",
+   "para": "vm:chakra-ui/chakra-ui"
+  },
+  {
+   "de": "hierarquia",
+   "para": "vm:saadeghi/daisyui"
+  },
+  {
+   "de": "hierarquia",
+   "para": "ferramenta:detectar-pilha.js"
+  },
+  {
+   "de": "hierarquia",
+   "para": "ferramenta:auditoria-botoes-campos.py"
+  },
+  {
+   "de": "hierarquia",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "hierarquia",
+   "para": "conceito:enfase-e-ponto-focal"
+  },
+  {
+   "de": "hierarquia",
+   "para": "conceito:contraste"
+  },
+  {
+   "de": "hierarquia",
+   "para": "conceito:escala-e-proporcao"
+  },
+  {
+   "de": "hierarquia",
+   "para": "conceito:tipografia"
+  },
+  {
+   "de": "hierarquia",
+   "para": "conceito:gestalt"
+  },
+  {
+   "de": "hierarquia",
+   "para": "conceito:ritmo-e-repeticao"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "topico:04-layout-container-grid-espacamento.md"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "topico:05-responsividade-breakpoints-container-queries.md"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "topico:22-organizacao-css.md"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "topico:36-padroes-de-grandes-marcas.md"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "doc:10_repos_design_responsivo_css.md"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "doc:17_sites_e_repos_similares_estudados.md"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "doc:30_rodada7_videos.md"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "repo:smolcss"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "repo:cq-demos"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "repo:masonry"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "repo:utopia-core-scss"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "repo:tailwindcss"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "repo:pico"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "repo:gui-challenges"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "ferramenta:detectar-pilha.js"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "ferramenta:auditoria-tabelas-largas.py"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "conceito:alinhamento"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "conceito:escala-e-proporcao"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "conceito:equilibrio"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "conceito:ritmo-e-repeticao"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "conceito:espaco-negativo"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "conceito:historia-e-direcao-estetica"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "topico:28-receita-nova-landing-page.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "topico:29-checklist-qa-final.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "topico:33-treinamento-links-referencias-e-metodos.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "topico:31-padroes-ux-plataformas-colecionaveis-e-trading.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "doc:18_videos_ux_estudados.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "doc:21_mais_videos_ux_estudados.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "doc:24_mais_videos_ux_estudados_r3.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "doc:26_rodada5_videos.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "doc:28_rodada6_videos.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "doc:31_rodada8_videos.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "doc:33_bibliotecas_componentes_cli_mcp.md"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "repo:web-interface-guidelines"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "repo:agent-skills"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "repo:getlayers-ai-design-vault"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "vm:educlopez/smoothui"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "vm:kokonut-labs/kokonutui"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "vm:saadeghi/daisyui"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "ferramenta:capturar-telas.mjs"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "ferramenta:detectar-pilha.js"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "toolkit:geracao-de-imagens"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "toolkit:estudo-de-videos"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "toolkit:pesquisa-na-vm"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "conceito:historia-e-direcao-estetica"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "conceito:hierarquia"
+  },
+  {
+   "de": "processo-e-brief",
+   "para": "conceito:ritmo-e-repeticao"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "topico:36-padroes-de-grandes-marcas.md"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "topico:34-design-system-shadcn-movimento-layers.md"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "topico:33-treinamento-links-referencias-e-metodos.md"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "doc:25_rodada5_repos_links_sites_apps.md"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "doc:27_rodada6_repos_links_sites_apps.md"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "doc:29_rodada7_repos_links_sites_apps.md"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "doc:30_rodada7_videos.md"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "repo:react-bits"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "repo:magicui"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "repo:getlayers-ai-design-vault"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "vm:kokonut-labs/kokonutui"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "vm:uiverse-io/galaxy"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "ferramenta:detectar-pilha.js"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "ferramenta:capturar-telas.mjs"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "toolkit:direcao-de-design"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "toolkit:geracao-de-imagens"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "conceito:processo-e-brief"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "conceito:tipografia"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "conceito:grid-e-sistemas"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "conceito:textura-e-padrao"
+  },
+  {
+   "de": "historia-e-direcao-estetica",
+   "para": "conceito:equilibrio"
+  }
+ ]
+}

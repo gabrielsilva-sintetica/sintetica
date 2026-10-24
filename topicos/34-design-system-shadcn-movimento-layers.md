@@ -470,3 +470,13 @@ export function FundoHero() {
 Doc 16 (todas as seções; lido, contado e testado em 2026-10-23); docs 02 §2, 08 §4, 14 (forms/axe/Playwright), 15 §1.3/§1.7/§1.8. Guias 07, 15, 16, 18, 21, 23, 24, 26, 27, 28, 29.
 Repos: `repos_ref/shadcn-ui` (`apps/v4/content/docs/(root)/{cli,theming,components-json,mcp,skills}.mdx`, `docs/registry/{registry-item-json,examples,github}.mdx`, `docs/components/base/{chart,data-table,empty}.mdx`, `packages/shadcn/src/mcp/index.ts`, `packages/registry/src/registry/{search,api}.ts`), `repos_ref/react-bits` (`LICENSE.md`, `jsrepo.config.ts`, `src/ts-tailwind/**`), `repos_ref/getlayers-next16-claude-starter` (`.claude/rules/{design-tokens,motion}.md`, `src/hooks/use-motion-off.ts`), `repos_ref/getlayers-getlayers-plugin`.
 Sites (2026-10-23): ui.shadcn.com (`/llms.txt`, `/docs/mcp`, `/blocks`, `/r/registries.json`), reactbits.dev (`/llms.txt`, `/get-started/mcp`), getlayers.ai (`/mcp`, `/pricing`, `/docs`, `/terms-of-use`).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Cor](../design/conceitos/02-cor.md)
+- [Ritmo e repetição (consistência e sistema)](../design/conceitos/12-ritmo-e-repeticao.md)
+- [História e direção estética](../design/conceitos/17-historia-e-direcao-estetica.md)
+<!-- design:fim -->

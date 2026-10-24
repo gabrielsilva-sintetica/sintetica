@@ -105,3 +105,12 @@ input, textarea, select { font-size: max(16px, 1em); }      /* evita zoom autom�
 
 ## Fontes
 Docs: 01, 02 §2/§5, 06 §4, 07 §2.2, 09, 10 §2/§3/§12, 11 §B/§13. Repos: `repos_ref/utopia-core-scss/src/utopia.scss`, `repos_ref/modern-css-reset`, `repos_ref/capsize`, `repos_ref/gui-challenges`. Utopia: utopia.fyi (gerador).
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Tipografia](../design/conceitos/05-tipografia.md)
+- [Escala e proporção](../design/conceitos/10-escala-e-proporcao.md)
+<!-- design:fim -->

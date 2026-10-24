@@ -16,6 +16,11 @@ MDs de execução das frentes de trabalho desta base (formato: `C:\dev\Standard 
 | `26-rodada5-videos--MD_EXECUCAO.md` | Rodada 5B: 20 vídeos de conversão (legendas bloqueadas; texto-base oficial) | `../../../26_rodada5_videos.md` |
 | `27-rodada6-repos-links-sites-apps--MD_EXECUCAO.md` | Rodada 6A (feita pelo orquestrador): 10 repos, 10 links, 20 sites e 20 apps de tecnologia/SaaS; Supabase MCP; 40 capturas | `../../../27_rodada6_repos_links_sites_apps.md`, 9 clones em `../../../repos_ref/`, PNGs `r06-*` no Drive |
 | `28-rodada6-videos--MD_EXECUCAO.md` | Rodada 6B (feita pelo orquestrador): 20 vídeos de SaaS (texto-base oficial) | `../../../28_rodada6_videos.md` |
+| `29-rodada7-repos-links-sites-apps--MD_EXECUCAO.md` | Rodada 7A (orquestrador): 10 repos, 10 links, 20 sites com pilha detectada, 20 apps (VM do Colab), 26 capturas | `../../../29_rodada7_repos_links_sites_apps.md` |
+| `30-rodada7-videos--MD_EXECUCAO.md` | Rodada 7B (sessão 7B): 30 vídeos de moda, arte e editorial; legendas pela VM | `../../../30_rodada7_videos.md` |
+| `31-rodada8-videos--MD_EXECUCAO.md` | Rodada 8 vídeos (sessão 5B): 30 vídeos; toolkits `estudo-de-videos` e `geracao-de-imagens` | `../../../31_rodada8_videos.md` |
+| `32-rodada8-links-sites-apps--MD_EXECUCAO.md` | Rodada 8 links/sites/apps (sessão 5A): imagem, ícone e vetor; toolkits `pesquisa-na-vm` e `sistema-de-ilustracao` | `../../../32_rodada8_links_sites_apps.md` |
+| `33-34-bibliotecas-e-malha-de-design--MD_EXECUCAO.md` | Orquestrador: 10 bibliotecas com CLI/MCP (VM), 2 apostilas, malha `design/`, `toolkits/direcao-de-design` | `../../../33_bibliotecas_componentes_cli_mcp.md`, `../../../34_apostilas_design_grafico_e_malha.md` |
 | `36-orquestracao--MD_EXECUCAO.md` | Orquestração: integração dos docs 23–24, repositório Git/GitHub, estrutura de super-repositório, rodadas 5–7 | `../../../AGENTS.md`, `../../../repos_ref/MANIFESTO.md`, pastas `mcp/`, `cli/`, `apis/`, `toolkits/`, `links/`, `instrucoes/`, `agente/`, docs 25–30 |
 | `35-ux-acoes-formularios--MD_EXECUCAO.md` | Divisão da pesquisa, tópico 35, doc 19, `ferramentas/` e integração dos docs 17-19 no índice | `../../../topicos/35-ux-acoes-formularios-celular-desktop.md`, `../../../19_mcps_clis_skills_testados.md`, `../../../ferramentas/` |
 

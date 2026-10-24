@@ -103,3 +103,11 @@ Regras: JS é o KB mais caro (parse+execução; 3-10x o custo de imagem em main 
 ## Fontes
 Docs: 01, 06 §0/§1/§2/§6, 09, 11 §0/§1/§2/§11/§12/§A/§B/§C.
 Repos: `repos_ref/web-vitals/src/{onLCP,onCLS,onINP}.ts`, `repos_ref/lighthouse/core/config/default-config.js`, `repos_ref/unlighthouse`, `repos_ref/size-limit`, `repos_ref/quicklink`, `repos_ref/instant.page`.
+
+<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos de design
+
+O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+
+- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md)
+<!-- design:fim -->

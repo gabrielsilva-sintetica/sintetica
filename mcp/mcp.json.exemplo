@@ -1,5 +1,5 @@
 {
-  "_leia": "Exemplo para .mcp.json (Claude Code) na raiz de um projeto. Copie só as entradas que vai usar. Versões fixadas em 2026-10-23 (>= 2 semanas). Segredos sempre por variável de ambiente, nunca no arquivo. Detalhes e motivo de cada flag: mcp/catalogo.md. Remova esta chave _leia ao copiar.",
+  "_leia": "Exemplo para .mcp.json (Claude Code) na raiz de um projeto. Copie só as entradas que vai usar. Versões fixadas em 2026-10-23 (nuxt-ui, chakra-ui e flowbite acrescentados em 2026-10-24) (>= 2 semanas). Segredos sempre por variável de ambiente, nunca no arquivo. Detalhes e motivo de cada flag: mcp/catalogo.md. Remova esta chave _leia ao copiar.",
   "mcpServers": {
     "chrome-devtools": {
       "command": "npx",
@@ -31,6 +31,19 @@
       "command": "npx",
       "args": ["-y", "@supabase/mcp-server-supabase@0.13.0", "--read-only", "--project-ref=${SUPABASE_PROJECT_REF}"],
       "env": { "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}" }
+    },
+    "nuxt-ui": {
+      "type": "http",
+      "url": "https://ui.nuxt.com/mcp"
+    },
+    "chakra-ui": {
+      "command": "npx",
+      "args": ["-y", "@chakra-ui/react-mcp@2.1.1"]
+    },
+    "flowbite": {
+      "command": "npx",
+      "args": ["-y", "flowbite-mcp@1.1.5"],
+      "env": { "FIGMA_ACCESS_TOKEN": "${FIGMA_ACCESS_TOKEN}" }
     },
     "umami": {
       "command": "npx",
