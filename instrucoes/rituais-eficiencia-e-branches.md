@@ -8,7 +8,7 @@ herda de:   C:\dev\Standard Process\Standard_Rituals_v2 — 02.5 (ritual resumid
             06 (branch e segmentação), 07 (MD de execução), 08 (higiene); VM do Prompt-Lens
             (C:\dev\VELUNA\agents\prompt-lens\TREINO_PL4.0\_treino\GUIA_VM_COLAB_WSL_E_RETOMADA.md)
 vale para:  este repositório e qualquer projeto que use o kit de front-end daqui (K2CON, Sintetica…)
-integra:    o orquestrador liga este arquivo no AGENTS.md e no instrucoes/README.md
+integra:    anexo do RITUAIS.md (raiz), que é a versão canônica e obrigatória; aqui fica o detalhe de branches e Antigravity
 ```
 
 ## 1. A unidade de trabalho

@@ -1,6 +1,8 @@
 # Aprendizado de Front-End de Sites
 
 ## Como este repositório funciona
+- **Antes de tudo:** [RITUAIS.md](RITUAIS.md) (obrigatório para todo agente) e [continuidade/](continuidade/README.md)
+  (o método inteiro explicado, estado atual e como retomar de outra máquina).
 - **O que é:** super-repositório de conhecimento de front-end, UX e funcionalidade — estudos com evidência, guias,
   método de pesquisa, catálogos de MCPs/CLIs/APIs, massas de links e toolkits — para alimentar um futuro **agente de
   otimização de front-end/UX**. Agentes começam pelo [AGENTS.md](AGENTS.md).
@@ -31,6 +33,8 @@ repositórios de design responsivo, CSS-first e front-end leve, e dois kits de p
 ## Mapa do repositório
 | Pasta / arquivo | O que tem | Formato |
 |---|---|---|
+| [RITUAIS.md](RITUAIS.md) | rituais de sessão, eficiência (E1–E9 + F1–F12) e estudo por tipo de item — leitura obrigatória | MD |
+| [continuidade/](continuidade/README.md) | método explicado: visão, pesquisa, VMs, design e índices, caminho até o agente; estado e próximos atos | MD |
 | [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) | entrada de qualquer agente: ordem de leitura, onde salvar, regras, como commitar | MD |
 | `NN_*.md` (raiz) | docs numerados de estudo, com evidência (tabela abaixo) | MD com marcas [LIDO]/[MEDIDO]/[OBSERVADO]… |
 | [design/](design/README.md) | **malha de design gráfico**: 17 conceitos (hierarquia, contraste, grid, tipografia, cor…) ligados ao código; mapa, índice reverso e grafo gerados; trilha de treino; glossário | MD + YAML + JSON |
