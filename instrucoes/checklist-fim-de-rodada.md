@@ -3,6 +3,7 @@
 > Complementa o METODO §20. Rode na ordem, na branch `rodada-0R`, depois que as duas sessões disserem "Feito" no MD.
 
 ## Conferir as entregas
+- [ ] Todo achado da rodada está ligado a um conceito do índice (`design/`, MANIFESTO §2); família nova criada se faltou.
 - [ ] Doc menor (repos/links/sites/apps) e doc maior (vídeos) existem, no formato do METODO §12, com marcas e fontes datadas.
 - [ ] Cotas: 10 repos · 10 links · 20 sites · 20 apps · 20 vídeos (ou o motivo escrito do que faltou e o substituto).
 - [ ] Nada repetido: `node ferramentas/gerar-lista-videos.mjs` (um ID em dois docs aparece com os dois) e grep dos

@@ -17,6 +17,8 @@ existente: o orquestrador integra no fim. **Não rode git** que mude estado (nad
 `stash`): outra sessão trabalha nesta mesma pasta. Sem subagentes.
 
 ## Leia antes (e só isto)
+0. `MANIFESTO.md` — o objetivo: todo item estudado termina ligado a um conceito do índice (`design/`); aplicações gerais.
+0b. `RITUAIS.md` — rituais de sessão, eficiência e estudo (obrigatório).
 1. `METODO_DE_PESQUISA.md` inteiro (o manual: §5 repositórios, §6 links, §8 sites, §9 apps, §10 MCPs, §11 marcas, §12 formato, §17 segurança, §18 armadilhas).
 2. `PLANO_DE_RODADAS.md`, seção da rodada {R} (candidatos) e "Cotas".
 3. Para não repetir: `repos_ref/MANIFESTO.md` (clones), `links/*.md` (links já estudados), `grep -ril "<item>" *.md topicos/`.

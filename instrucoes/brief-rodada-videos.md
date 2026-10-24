@@ -14,6 +14,8 @@ Escreva **só** estes arquivos:
 fim. **Não rode git** que mude estado (outra sessão trabalha nesta mesma pasta). Sem subagentes.
 
 ## Leia antes (e só isto)
+0. `MANIFESTO.md` — o objetivo: todo item estudado termina ligado a um conceito do índice (`design/`); aplicações gerais.
+0b. `RITUAIS.md` — rituais de sessão, eficiência e estudo (obrigatório).
 1. `METODO_DE_PESQUISA.md` (§4, §7 vídeos e plano B, §11 marcas, §12 formato, §17 segurança, §18 armadilhas).
 2. `PLANO_DE_RODADAS.md`, seção da rodada {R} ("Vídeos (temas)").
 3. Para não repetir: `links/videos-ux.md` (todos os vídeos já estudados, por ID). Confira cada candidato por ID.

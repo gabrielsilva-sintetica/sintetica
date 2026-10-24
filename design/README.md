@@ -6,6 +6,10 @@
 > `node ferramentas/gerar-mapa-de-design.mjs` a partir do cabeçalho YAML de cada conceito.
 
 ## Para que serve
+> Este é o **índice de conceitos** do [MANIFESTO.md](../MANIFESTO.md) (Pilar 1). Hoje cobre a família **design gráfico**;
+> as famílias layout de página, UX, qualidade e performance, branding, copywriting e conversão estão por criar
+> (tarefa nº 1 do manifesto). Ao criar, use o mesmo formato e o campo `familia` no YAML.
+
 
 Um agente (ou uma pessoa) chega aqui por dois caminhos:
 

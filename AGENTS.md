@@ -11,6 +11,8 @@ máquina (tabelas, marcas de evidência, caminhos, comandos) e por pessoa (portu
 - Dono dos arquivos gerais: o **chat orquestrador** aberto nesta pasta ([PROMPT_ORQUESTRADOR.md](PROMPT_ORQUESTRADOR.md)).
 
 ## Ordem de leitura (e só isto antes de agir)
+00. **[MANIFESTO.md](MANIFESTO.md) — para que este repositório REALMENTE serve** (os três pilares e a tarefa nº 1 do
+    próximo agente). Prompt pronto para dar a um agente novo: [instrucoes/prompt-agente-novo.md](instrucoes/prompt-agente-novo.md).
 0. **[RITUAIS.md](RITUAIS.md) — obrigatório para todo agente**: abertura, regras de eficiência, rituais de estudo,
    VM, sessões paralelas, fechamento, "se travar". Para entender o método inteiro (ou continuar de outra máquina):
    [continuidade/](continuidade/README.md).

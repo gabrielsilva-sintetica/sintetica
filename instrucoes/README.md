@@ -6,6 +6,7 @@
 | [brief-rodada-repos-links-sites-apps.md](brief-rodada-repos-links-sites-apps.md) | modelo de brief da sessão de pesquisa do doc **menor** de uma rodada (10 repos, 10 links, 20 sites, 20 apps) | orquestrador, ao abrir a sessão |
 | [brief-rodada-videos.md](brief-rodada-videos.md) | modelo de brief da sessão de pesquisa do doc **maior** (20 vídeos) | orquestrador |
 | [checklist-fim-de-rodada.md](checklist-fim-de-rodada.md) | o que o orquestrador confere, integra, repassa, limpa e commita no fim de cada rodada | orquestrador |
+| [prompt-agente-novo.md](prompt-agente-novo.md) | **prompt longo para qualquer agente novo**: objetivo real (MANIFESTO), o que existe, ordem de leitura, tarefa nº 1 (revisar e ampliar o índice), rituais e critério de qualidade | quem abre um agente novo neste repositório |
 | [rituais-eficiencia-e-branches.md](rituais-eficiencia-e-branches.md) | rituais de sessão (abertura e fechamento), regras de eficiência E1–E9 + F1–F8, branches `assets/*` no Antigravity para imagem gerada, VM do Colab como recurso da frente, "se travar" (sessão 7B, 2026-10-24) | todos os agentes, antes de abrir uma frente |
 | [../AGENTS.md](../AGENTS.md) | entrada de qualquer agente no repositório | todos |
 

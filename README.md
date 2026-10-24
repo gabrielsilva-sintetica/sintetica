@@ -1,6 +1,10 @@
 # Aprendizado de Front-End de Sites
 
 ## Como este repositório funciona
+> **Objetivo do repositório (leia antes):** [MANIFESTO.md](MANIFESTO.md) — índice de conceitos de design, layout, UX,
+> performance, branding e copywriting; tudo o que serve para construir ligado a ele; e a base de um agente que absorve
+> brandbook e contexto, faz benchmarking e pole qualquer criação. Método geral, nunca para um produto.
+
 - **Antes de tudo:** [RITUAIS.md](RITUAIS.md) (obrigatório para todo agente) e [continuidade/](continuidade/README.md)
   (o método inteiro explicado, estado atual e como retomar de outra máquina).
 - **O que é:** super-repositório de conhecimento de front-end, UX e funcionalidade — estudos com evidência, guias,

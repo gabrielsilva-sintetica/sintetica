@@ -1,6 +1,8 @@
 # 01 — Visão e arquitetura do conhecimento
 
 ## 1. O que é
+> Fonte do objetivo: [MANIFESTO.md](../MANIFESTO.md). Este arquivo explica a arquitetura que o serve.
+
 Um **super-repositório de conhecimento de front-end, UX e design**, construído por pesquisa com evidência (código lido,
 medidas em navegador, sites e apps de grandes marcas, vídeos, apostilas, bibliotecas de componentes, MCPs). Serve a dois
 públicos:

@@ -5,6 +5,16 @@
 > base, comece pelo [README](README.md) e pelo [índice](topicos/30-mapa-de-evidencias-e-indice.md). Se vai **pesquisar e
 > salvar**, leia este arquivo inteiro antes do primeiro comando.
 
+## 0. Para que tudo isto serve (leia antes do resto)
+O objetivo está no [MANIFESTO.md](MANIFESTO.md): um **índice de conceitos** (design gráfico, layout, UX, qualidade e
+performance de front-end, branding, copywriting, conversão e posicionamento) ao qual **todo** estudo, componente, script
+e clone se liga, para um dia sustentar um agente que absorve o brandbook e o contexto de uma empresa, faz benchmarking e
+pole qualquer criação. Consequências para quem pesquisa:
+- toda rodada termina **ligando cada achado a um conceito** (e criando o conceito se a família ainda não existir);
+- de cada fonte sai índice, conexão, regra, treino e ferramenta — nunca só resumo;
+- aplicações são **gerais** (qualquer site, app ou plataforma), nunca de um produto;
+- benchmarking (sites, apps, pilha) é treino do Pilar 3: registre a decisão que a marca tomou e o conceito por trás.
+
 ## Sumário
 1. [Para que serve uma rodada](#1-para-que-serve-uma-rodada)
 2. [Papéis e quem escreve onde](#2-papéis-e-quem-escreve-onde)
