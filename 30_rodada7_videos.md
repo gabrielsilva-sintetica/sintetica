@@ -16,19 +16,26 @@
 > os vídeos curtos do Chrome e da NN/g li o texto-base oficial junto com a legenda. As transcrições ficaram só no
 > scratchpad e foram apagadas no fim.
 >
+> **Leitura visual (2.ª passada, a pedido do humano).** A VM marcou nas legendas os trechos em que a fala aponta para a
+> tela (95 sugestões). Escolhi 18 e escrevi uma pergunta para cada. Os quadros saíram **daqui**, só desses trechos, 8
+> por trecho, sem guardar vídeo, porque o IP do Colab é barrado ao baixar vídeo. Um modelo de visão pequeno
+> (Qwen2.5-VL-3B) numa **VM com GPU T4** leu os 144 quadros e devolveu texto: a transcrição da tela, o layout e a
+> resposta à pergunta. Resultado na §1.9, marcado **[OBSERVADO: modelo]**.
+>
 > **Datas.** 17 vídeos são de 2025–2026 (pela data de publicação; o M07 é uma sessão de 2022 publicada em 2025).
 > Os outros 13 (2020–2024) ficaram por serem a referência do tema e por terem legenda completa.
 >
 > Marcas: **[LIDO]** legenda lida inteira (manual ou automática, como dito na ficha); **[TRANSCRIÇÃO OFICIAL]**;
 > **+ texto-base** quando o artigo oficial completou um vídeo curto; **[NÃO CONFIRMADO]**; **[INFERÊNCIA]**;
-> **[OBSERVADO]** quando o vídeo mostra algo na tela (não verifiquei).
+> **[OBSERVADO]** quando eu mesmo vi o quadro; **[OBSERVADO: modelo]** quando o texto veio da leitura do modelo de visão
+> (a transcrição de slide e código é confiável; a interpretação, não — ver §1.9).
 
 | | |
 |---|---|
 | Vídeos | **30**: 17 de 2025–2026, 13 de 2020–2024 |
 | Fontes | 30 legendas lidas pela VM do Colab (18 manuais, 12 automáticas) · 4 transcrições oficiais da Apple · textos-base do Chrome, web.dev, NN/g e WebKit nos vídeos curtos (lista na §6) |
 | Canais | NNgroup 8 · Apple Developer 4 · Chrome for Developers 5 · Web Conferences Amsterdam (CSS Day 2025) 4 · Smashing Magazine 3 · Kevin Powell 3 · DIBI 1 · OddBird (Winging It) 1 · Hatch Conference 1 |
-| K2CON | lido o `main` `4029529` (só leitura; o brief citava `d82ef2a`, e o commit novo tira dado pessoal da URL do `/p/[slug]`): DS §1.1, §2, §3, §6, §8, §11; os 4 `--MELHORIAS.md` |
+| Aplicações | gerais (qualquer site ou app), ligadas aos conceitos de `design/conceitos/`; nenhum produto lido |
 | Kit novo | `ferramentas/yt-legendas/` (legendas e quadros por trecho na VM) e `toolkits/nano-banana-antigravity/` (prompts de imagem para front-end) — ambos vão ser absorvidos pela 5B (ver §5) |
 
 ---
@@ -561,6 +568,39 @@ Legenda manual, mais o artigo "chatgpt and tone" (NN/g).
 - Peça várias opções de uma vez.
 - **Sempre edite** o resultado.
 
+### 1.9 Leitura visual dos trechos (o que a tela acrescentou à fala)
+
+18 trechos, 144 quadros. Cada trecho: marcado pela VM a partir da legenda, quadros extraídos localmente e lidos pelo
+Qwen2.5-VL-3B numa T4, com cerca de 11 s por quadro. Seis saídas vieram degeneradas ("!!!!", o estouro de fp16 na T4)
+e foram refeitas em fp32 (correção na raiz do `yt_visao_vm.py`). Só entra aqui o que o quadro **acrescenta** à ficha.
+Todas as linhas são **[OBSERVADO: modelo]**.
+
+| Vídeo · trecho | O que a tela mostrou | Confiança |
+|---|---|---|
+| M01 · 27:50–31:50, 35:40–37:20 | Slides rotulados "3+4" e "4+5" (as grades compostas). O código da página da Vespa: `@media screen and (min-width: 48em) { body { display: grid; grid-template-columns: 2fr 1fr 1fr 2fr 1fr 1fr 1fr 2fr; grid-column-gap: 2vw; grid-row-gap: 4vh } }`. As fotos "espalhadas" são `figure div:nth-of-type(n) { transform: translate(…) rotate(-20deg … 180deg) }`. | alta para o código; a sequência de `fr` pode ter um item trocado (o autor diz "2-1-1-2-2-1-1-2" para 4+6) |
+| M02 · 00:31–04:31 | O exemplo é uma tela de perfil de app de RH (menu lateral, "Professional Summary", painéis "About", "Team", "Activity"), com os princípios numerados ("2 Hierarchy", "3 Balance"). | alta para o texto; o modelo apontou "contraste" em quadros que só mostram a apresentadora (erro) |
+| M04 · 19:30–23:30, 29:01–33:01 | A receita no slide: **Subject description · Setting · Style · Lighting · FX · Photo Deets**. A tabela do sujeito: *type of pic* (candid, close-up, fashion shoot, full body, half body, headshot, lifestyle, portrait) · idade · origem · gênero · descritor. A do cenário: **Action · Location · Clothing**, com listas de exemplos. Os filmes comparados: Bergger Pancro, CineStill 800T, Agfa Scala, Polaroid 600, Lomo Redscale, Kodak Ektachrome, Foma Fomapan. Prompt completo do slide: "Silhouette of young adult asian man at a beach wearing a pair of shorts, Polaroid 600". "Style fusion": era × estilo (vestido vitoriano reimaginado com steampunk). | alta (texto de slide) |
+| M07 · 07:55–11:15 | **Mesma linha, mesma medida: Compressed 42 pt · Condensed 34 pt · Regular 26 pt · Expanded 20 pt.** Pareamento no título de Memórias: "Condensed Black" em PET FRIENDS × "Expanded Light" em OVER THE YEARS. Manchete de jornal fictícia (DAILY BRIEFING) para o caso do News. | alta |
+| M08 · 13:50–16:10 | Os slides dos testes: "Clear character recognition": **Inclusive Sans** fácil de diferenciar, **Arial** pouco clara, **Gill Sans** confusa. "Letter shapes are open": **Fira Sans** mais legível em tamanho pequeno que **Arial**. "Letter combinations work": **Newsreader** distingue *rn*. E a string de conferência **"Il1 eco 0OC turn tum"**, aplicada em Arial, Inclusive Sans e PT Serif. | alta para o texto; o modelo errou ao explicar o teste ("R maiúsculo e M") |
+| M09 · 09:03–12:05 | "Make type look more bespoke with alternates" (rótulo "figgy gummies" com e sem alternativas). "Sometimes there are a lot of alternates" (folha de glifos). **"Set proper fractions"** numa receita de shakshuka (½, ⅔, ¾ como frações reais). | alta |
+| M11 · 22:20–26:20 | A demo usa `display: grid-lanes` num `[data-list~="birds"]` e **`flow-tolerance: 10em`**, com a numeração `counter-reset: birdno`. | alta para o código; a pergunta sobre o buraco não foi respondida pelo modelo |
+| M13 · 13:04–15:07, 28:42–31:25 | A condição de zona escrita no slide: "if items 1 & --featured & zone > 250px". As regras da zona de citações: "3+ quotes, show as separate row · 0 quotes? change layout · if one quote, show in full". `.card--with-image` → `.card:has(img)`. O RTL com propriedades lógicas (`border-start-end-radius`, `inset-inline-end: anchor(self-end)`). O cabeçalho de app com "Go to file", ramos e tags. | alta para o texto; o modelo disse que o cabeçalho "não muda", o que contradiz a fala (erro) |
+| M15 · 04:38–08:38 | O código confere com a fala: `.grid { grid-auto-flow: dense; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); grid-auto-rows: 120px auto auto; container-type: inline-size }` e `.product { grid-row: span 3; display: grid; grid-template-rows: subgrid }`. Antes de ligar o subgrid, as imagens eram fixas (`height: 120px; object-fit: cover`). | alta |
+| M17 · 00:20–02:40 | Os slides "Carousels" e "90% less" (linhas de código). Os pins com o botão "Save". | média (dois quadros vieram com texto alucinado ou com o próprio prompt) |
+| M18 · 28:57–31:31, 37:14–40:20 | Estrutura `scroll--root > scroll--viewport > scroll--content`. Sombras: `@supports (animation-timeline: scroll(x)) { animation: to-invisible-scroll-shadow-left linear both reverse, …-right linear both; animation-timeline: scroll(self x); animation-range: 0 var(--overscroll-amount) … }`. Fade de borda: `@keyframes edge-fade-scroll-effect { entry 0% {opacity:0} entry 50%, exit 50% {opacity:1} exit 100% {opacity:0} }`, aplicado **só dentro de** `@media (prefers-reduced-motion: no-preference)` com `animation-timeline: view(x)`. `::scroll-button(down) { content: '▼' / 'Scroll down' }`. **A aula inteira é organizada em camadas** (`@layer lessons.essentials, .colorize, .containerize, .scroll-snap, .scroll-state, .overscroll-effect, .scroll-animation, .loading-animation`). | alta |
+| M24 · 17:06–19:40 | `.img { view-transition-name: var(--vt); view-transition-class: img }`, com `style="--vt: ada"` no HTML; `::view-transition-group(.img) { animation-duration: .5s }`; `html::view-transition-old(.img):only-child { animation-name: scale-out }`; `-new(.img):only-child { scale: 0; animation-name: scale-in; animation-delay: .25s }`. Filtros feitos com `<select>` nativo. | alta |
+| M26 · 01:00–03:40 | Um overlay "Sign me up" com o X quase invisível; uma navegação de banco com cinza claro; um par ✗/✓ de lista de posts com a contagem de comentários em cinza; e a lista de alternativas no slide ("Increase color contrast · Increase font size (use sparingly!)"). | média (o modelo descreveu o par ✗/✓ mas não disse o que muda) |
+| M28 · 00:24–04:22 | O exemplo do falso fundo é a home da **Lemonade** ("Forget Everything You Know About Insurance", botão "CHECK OUR PRICES"). Outra home (Eastman) ilustra a falta de foco. Os slides dos erros 2 e 3 trazem o texto da regra ("Avoid putting critical content inside the carousel · Include strong scrolling signifiers like cut-off content, and salient arrows"; "Jakob's Law"). | alta para o texto |
+
+**Lições de método** (valem para as próximas rodadas):
+- A **transcrição** do modelo pequeno (slide, código, rótulo) é o ganho real: trouxe código e números que a fala não
+  dava (M01, M07, M15, M18, M24). A **interpretação** ("qual princípio", "o cabeçalho muda?") erra com frequência, e a
+  resposta certa continua vindo da legenda.
+- Perguntas boas pedem um **dado visível** ("que código está na tela?", "quais rótulos?"). Perguntas de julgamento
+  ("o que acontece visualmente?") rendem alucinação.
+- 8 quadros por trecho de 2–4 min bastam para palestra com slides. Em demo ao vivo, metade dos quadros mostra só a
+  pessoa ou o palco.
+
 ---
 
 ## 2. Síntese por tema
@@ -651,132 +691,127 @@ Legenda manual, mais o artigo "chatgpt and tone" (NN/g).
 
 ---
 
-## 4. Aplicações para a K2CON (Portal de Parceiros)
+## 4. Aplicações gerais (qualquer site, app ou plataforma)
 
-> **Já existe e não se repete** (lido no `main` `4029529`):
-> - DS: redesenho "Cume" (§1.1); `text-wrap: balance` nos títulos; números tabulares; `CartaoIndicador` com
->   `@container`/`cqi`; movimento que reduz e não zera; `<details>` animado com `interpolate-size`; a tabela de
->   Baseline (§6), com view transitions entre páginas, scroll-driven, anchor e `<select>` personalizável só como
->   melhoria em `@supports`; `linear()` liberado; foco em `outline`; seis falhas da WebAIM; menu sem hover.
-> - Backlog: B9 (grades intrínsecas e `@container` nos KPI), B12 (escala tipográfica e marca em `/entrar` e `/p/[slug]`
->   pendentes), B20–B22.
-> - Listas já repassadas: docs 22–28. Em especial o doc 24 (a)2 (CPU calibrada e orçamento de LCP/INP), o doc 25 (c)7
->   (carrossel com pausa e salto), o doc 26 (página pública que responde, prova social autêntica), o doc 27
->   (comparação em `<table>`) e o doc 28 (b)2 (tabela larga sem sombra animada).
+> Método geral: nada aqui é de um produto. Cada projeto lê, escolhe o que faz sentido e aplica na própria branch
+> (METODO §15). Cada item aponta o conceito de `design/conceitos/` que o justifica (MANIFESTO, pilar 2).
+> Não repete as aplicações dos docs 22–28.
 
 ### (a) Ferramentas e rotinas
-1. **LCP pelas 4 subpartes nas páginas públicas** (M16), complementando o doc 24 (a)2.
-   - Um script de QA (`scripts/qa/lcp-subpartes.mjs`, ~40 linhas, `web-vitals/attribution`) abre `/p/[slug]`,
-     `/seja-parceiro` e `/novidades` com a CPU calibrada e grava TTFB, atraso de carga, carga e atraso de render.
-   - Critério de aceite: atraso de carga e de render somados < 20% do LCP.
-   - Agora que o Safari também mede LCP (M12) [NÃO CONFIRMADO], a coleta de campo, se houver, cobre os dois motores.
-2. **Teste de 5 segundos e de primeiro clique na vitrine** (M05, M28), antes da decisão de marca do `/p/[slug]`
-   (B12, DS §11.6). Com 5 pessoas fora da empresa e as perguntas "o que é esta página?" e "onde você clicaria para
-   ser parceiro?". Entra também o teste de olhar semicerrado (ponto focal) a 375 e a 1440 px.
-3. **QA com barras de rolagem "sempre visíveis" e espaçamento sobrescrito** (M18, M08). Duas checagens a mais no
-   `scripts/qa/`:
-   - (i) rodar as capturas com o sistema em barras sempre visíveis (no Chrome headless, `--hide-scrollbars` **desligado**)
-     e ver se a barra destoa do tema;
-   - (ii) injetar o CSS do WCAG 1.4.12 (entrelinha 1,5, letra 0,12em, palavra 0,16em, parágrafo 2em) e conferir que
-     nada corta nas 3 páginas públicas e no formulário de indicação.
-4. **Perfil de tom em 4 eixos** (M29, M30): um quadro em `docs/contexto/marca/` com o tom do `/seja-parceiro` (casual,
-   respeitoso, moderadamente entusiasmado, sério), o da área logada (mais formal, factual) e o das mensagens de erro
-   (sério e factual sempre, **sem humor**). Junto vai o prompt-padrão para gerar texto com IA: as palavras de tom, um
-   exemplo humano do mesmo caso e "dê 3 opções". Complementa o DS §6.2 (escrita) e o §6.1 (IA).
+1. **LCP medido pelas 4 subpartes** (M16) → qualidade e performance de front-end (família "a criar" no MANIFESTO).
+   É um script de QA com `web-vitals/attribution` que grava
+   TTFB, atraso de carga, carga e atraso de render das páginas de entrada, com a CPU calibrada. Critério de aceite:
+   os dois atrasos somados abaixo de 20% do LCP. Antes de "otimizar a imagem", ele mostra se o gargalo é a descoberta.
+   Desde o Safari 26.x, o LCP de campo cobre também o WebKit (M12) [NÃO CONFIRMADO].
+2. **Teste de 5 segundos e de primeiro clique antes de decidir o visual** (M05, M28) →
+   [08-enfase-e-ponto-focal](design/conceitos/08-enfase-e-ponto-focal.md), [16-processo-e-brief](design/conceitos/16-processo-e-brief.md).
+   5 pessoas de fora, duas perguntas ("o que é esta página?", "onde você clicaria para X?"), mais o teste de olhar
+   semicerrado a 375 e 1440 px. Diferenças entre variações têm de ser visíveis para um leigo.
+3. **QA com barras de rolagem sempre visíveis e espaçamento sobrescrito** (M18, M08) →
+   [05-tipografia](design/conceitos/05-tipografia.md).
+   - (i) capturas com barras inline (Chrome sem `--hide-scrollbars`): a barra destoa do tema?
+   - (ii) injetar o CSS do WCAG 1.4.12 (entrelinha 1,5; letra 0,12em; palavra 0,16em; parágrafo 2em): nada corta?
+4. **Perfil de tom em 4 eixos por superfície** (M29, M30) → copywriting aplicado (família "a criar"). Página
+   pública, área logada e mensagens de erro, cada uma com a posição nos eixos engraçado×sério, formal×casual,
+   respeitoso×irreverente e entusiasmado×factual. O erro é sempre sério. Junto vai o prompt-padrão para texto com IA:
+   ≥ 2 palavras de tom, um exemplo humano do mesmo caso, "dê 3 opções" e edição humana.
+5. **Leitura visual barata de vídeo** (§1.9) → [16-processo-e-brief](design/conceitos/16-processo-e-brief.md). A
+   legenda marca o trecho, os quadros saem localmente e um modelo de visão pequeno transcreve a tela. Serve para
+   extrair código e números de palestras e de demos de concorrentes sem baixar o vídeo inteiro
+   (`ferramentas/yt-legendas/`).
 
 ### (b) Componentes e padrões
-1. **Transição entre as páginas públicas, só CSS e como melhoria** (M22–M24). No `app/(publico)/layout`:
-   - `@supports (view-transition-name: x)` com `@media (prefers-reduced-motion: no-preference) { @view-transition {
+1. **Transição entre páginas só com CSS, como melhoria** (M22–M24) → [09-movimento](design/conceitos/09-movimento.md).
+   - `@supports (view-transition-name: x)` + `@media (prefers-reduced-motion: no-preference) { @view-transition {
      navigation: auto; } }`;
-   - `view-transition-name` **só** no painel grafite com o símbolo (`SimboloSangrado`), para ele ficar parado enquanto
-     o conteúdo cruza em fade, de `/seja-parceiro` para `/seja-parceiro/enviado` e para `/entrar`;
-   - sem `blocking=render` e sem nomes em listas;
-   - mesma origem, então não vale para a navegação vinda das LPs no RD Station.
-2. **Scrollers acabados** (M18): no contêiner de rolagem da `TabelaDados` e em qualquer `overflow-x`:
-   - `scrollbar-color: var(--neutro-500) transparent` e `overscroll-behavior-x: contain` (o gesto lateral não dispara
-     "voltar");
-   - `:focus-within` muda a cor do thumb para a do link, já que o contêiner é focável (`tabIndex=0`).
-   Sem sombra animada, para respeitar o doc 28 (b)2.
-3. **Subgrid nos cartões de `/novidades`** (M15): título, data ("Revisado em") e resumo alinhados entre cartões
-   vizinhos (`grid-row: span 3; grid-template-rows: subgrid`). Fallback: o layout atual. Não se confunde com o B9, que
-   trata dos KPI da área logada.
-4. **Código de indicação e cupom inequívocos** (M08). Onde o Portal mostra código para copiar ou digitar (link
-   público, código da indicação):
-   - `font-variant-numeric: tabular-nums slashed-zero` se a Instrument Sans tiver o recurso, senão a pilha mono do
-     sistema;
-   - conferir o teste Il1/O0 antes.
-   Complementa o `translate="no"` do DS §6.
-5. **Imagem, se a vitrine ganhar foto** (M16, M01): `<picture>` com AVIF/WebP em 2 larguras, `fetchpriority="high"` só
-   na imagem de LCP, `width`/`height`, `alt` de função, e um **recorte próprio para o celular** (direção de arte real
-   com `media`), nunca a mesma foto espremida.
+   - `view-transition-name` só no elemento de marca que deve ficar parado (logo, painel lateral) e no herói que se
+     transforma; o resto cruza em fade;
+   - nada de `blocking=render`; em listas, o nome é dado só na hora (`pageswap`/`pagereveal`);
+   - só vale entre páginas da mesma origem.
+2. **Scroller acabado** (M18) → [07-contraste](design/conceitos/07-contraste.md).
+   - Estrutura raiz › viewport › conteúdo; `scrollbar-color` com os tokens do tema; `overscroll-behavior-x: contain`;
+   - o thumb muda para a cor de link em `:focus-within` (o scroller é focável);
+   - sombras de rolagem só como melhoria (`@supports (animation-timeline: scroll(x))`), e a versão sem suporte fica
+     com sombra fixa;
+   - `scroll-behavior: smooth` só sem reduced motion.
+3. **Cartões alinhados por subgrid** (M15) → [15-grid-e-sistemas](design/conceitos/15-grid-e-sistemas.md),
+   [06-alinhamento](design/conceitos/06-alinhamento.md). No pai, `grid-auto-rows: <mídia> auto auto`; no cartão,
+   `grid-row: span 3; grid-template-rows: subgrid`. O destaque ganha `span 2` + `grid-template-columns: subgrid` por
+   container query **no pai** (`container-type` e `subgrid` não convivem no mesmo elemento).
+4. **Código, cupom e senha inequívocos** (M08) → [05-tipografia](design/conceitos/05-tipografia.md).
+   `font-variant-numeric: tabular-nums slashed-zero` se a fonte tiver o recurso, senão mono. Antes de escolher a fonte,
+   escreva a string do Schöndorfer, **"Il1 eco 0OC turn tum"**, a 12, 14 e 16 px: I/l/1, as aberturas de e/c/o, 0/O e
+   rn × m têm de se distinguir.
+5. **Imagem de herói com direção de arte real** (M16, M01) → [10-escala-e-proporcao](design/conceitos/10-escala-e-proporcao.md),
+   [17-historia-e-direcao-estetica](design/conceitos/17-historia-e-direcao-estetica.md). `<picture>` com recortes
+   diferentes por `media` (o assunto nunca atrás do texto), AVIF/WebP em 2 larguras, `width`/`height`,
+   `fetchpriority="high"` só na imagem de LCP, `alt` de função.
+6. **Galeria em Grid Lanes, como melhoria** (M10–M12) → [12-ritmo-e-repeticao](design/conceitos/12-ritmo-e-repeticao.md).
+   `@supports (display: grid-lanes)` sobre um grid comum; `flow-tolerance` alto (a demo da OddBird usa `10em`); Tab
+   conferido no teclado; só onde a ordem não importa (logos, fotos).
+7. **Grade composta para página editorial** (M01) → [15-grid-e-sistemas](design/conceitos/15-grid-e-sistemas.md),
+   [12-ritmo-e-repeticao](design/conceitos/12-ritmo-e-repeticao.md). Em vez de 12 colunas iguais, sobrepor duas grades
+   e escrever o ritmo em `fr`. O exemplo da Vespa usa `grid-template-columns: 2fr 1fr 1fr 2fr 1fr 1fr 1fr 2fr` com
+   gaps em `vw`/`vh`. No celular, fluxo normal; no médio, a grade; no grande, as linhas nomeadas.
 
-### (c) Regras para o DESIGN_SYSTEM
-1. **Uma linha de intenção por página pública** (M01, M06): o sentimento esperado e o único ponto focal, escritos no
-   topo do arquivo da página. O revisor confere se o layout entrega.
-2. **Hierarquia sem esmaecer** (M26, M02): texto secundário nunca fica abaixo de 4,5:1 "para não competir". A
-   hierarquia sai de tamanho, peso, posição ou do corte do texto. Se é para sussurrar, talvez saia da página.
-3. **Engajar aumenta o contraste** (M18): hover, foco e pressionado nunca reduzem opacidade nem contraste. Complementa o
-   foco em `outline` do §6.
-4. **Duração e curva** (M19, M20), complementando os tokens do §2:
-   - interface ≤ 300 ms (`--duracao-base` 200 ms já cumpre);
-   - nada de `linear` em deslocamento;
-   - se um dia houver arrasto (gaveta, cartão), mola com **bounce 0** (`linear()`), e acima de 40% nunca.
-5. **Breakpoints por faixa e por conteúdo** (M14, M13): a media query só na casca (`LayoutArea`); componentes com
-   container query; o mesmo punhado de números em todo o projeto; nenhum breakpoint copiado de framework.
-6. **Tipografia mínima** (M08, M09), como insumo da decisão 3 do §11 (escala ainda aberta):
-   - corpo ≥ 1rem, nada < 12 px, medida de 60–80ch;
-   - caixa alta só em sobretítulo de ≤ 3 palavras;
-   - proposta de escala **fluida de duas pontas** (utopia.fyi): celular com pouco contraste entre níveis, desktop com
-     mais.
-7. **View Transitions** (M22–M25), detalhando a linha do §6:
-   - mesma origem, nomes únicos, nomes dados só na hora (`pagereveal`) quando houver lista;
-   - com reduced motion, só cross-fade;
-   - sem `blocking=render`, e transição curta (o clique fica bloqueado durante ela);
-   - VT com escopo só depois de virar Baseline.
-8. **Grid Lanes** (M10–M12), entrando na lista "fora do Baseline": só em `@supports (display: grid-lanes)`, com
-   `flow-tolerance` alto, ordem de Tab conferida no teclado e uso só onde a ordem não importa (logos, galeria).
-9. **Tom em erro** (M29): mensagem de erro é sempre séria e factual, nunca engraçada, mesmo nas páginas públicas.
-   Complementa o DS §6.2.
+### (c) Regras para um design system
+1. **Uma linha de intenção por página de marca** (M01, M06) → [16-processo-e-brief](design/conceitos/16-processo-e-brief.md):
+   o sentimento esperado e o único ponto focal, escritos no topo da página. A revisão confere se o layout entrega.
+2. **Hierarquia sem esmaecer** (M26, M02) → [14-hierarquia](design/conceitos/14-hierarquia.md),
+   [07-contraste](design/conceitos/07-contraste.md): texto secundário nunca abaixo de 4,5:1. A hierarquia vem de
+   tamanho, peso, posição ou do corte do texto.
+3. **Engajar aumenta o contraste** (M18) → [07-contraste](design/conceitos/07-contraste.md): hover, foco e pressionado
+   nunca reduzem opacidade nem contraste.
+4. **Duração e curva** (M19, M20) → [09-movimento](design/conceitos/09-movimento.md): interface ≤ 300 ms; nada de
+   `linear` em deslocamento; arrasto com mola de bounce 0 (`linear()`), nunca acima de 40%.
+5. **Breakpoints por faixa e por conteúdo** (M14, M13) → [15-grid-e-sistemas](design/conceitos/15-grid-e-sistemas.md):
+   media query só na casca; componentes com container query; poucos números repetidos no projeto; nenhum copiado de
+   framework; `:has()` com escopo.
+6. **Tipografia mínima e escala fluida** (M08, M09, M07) → [05-tipografia](design/conceitos/05-tipografia.md):
+   - corpo ≥ 1rem, nada < 12 px, medida de 60–80ch, caixa alta só em sobretítulo de ≤ 3 palavras;
+   - escala fluida de duas pontas (utopia.fyi);
+   - fonte com eixo de largura: Compressed só em display (no SF, cabe 42 pt onde Regular cabe 26);
+   - pareamento por contraste de largura **ou** de peso, nunca os dois no mesmo nível.
+7. **View Transitions** (M22–M25) → [09-movimento](design/conceitos/09-movimento.md): mesma origem, nomes únicos e
+   dados na hora, com reduced motion só cross-fade, sem `blocking=render`, curta (o clique fica bloqueado), escopo só
+   quando virar Baseline.
+8. **Tom em erro** (M29) → copywriting aplicado: mensagem de erro sempre séria e factual.
+9. **Organizar o CSS em camadas por intenção** (M18 §1.9) → [15-grid-e-sistemas](design/conceitos/15-grid-e-sistemas.md):
+   `@layer` por responsabilidade (essencial, cor, contêiner, snap, estado, animação). Assim cada melhoria entra ou sai
+   sem mexer nas outras, e a ordem das camadas documenta a prioridade.
 
 ### (d) Ativos visuais com Nano Banana (Antigravity), por tema
-O humano pediu, para tudo o que fosse estudado, onde o Nano Banana (Gemini Image, embutido no Antigravity) ajuda. O kit
-está em `toolkits/nano-banana-antigravity/`, que a 5B vai fundir com `toolkits/geracao-de-imagens/`.
+Para tudo o que foi estudado, onde o Nano Banana (embutido no Antigravity, conta Google, sem chave) ajuda. Kit:
+`toolkits/geracao-de-imagens/` (fundido com `toolkits/nano-banana-antigravity/`). Branches de ativos:
+`instrucoes/rituais-eficiencia-e-branches.md` §2.
 
 | Tema estudado | Uso do Nano Banana | Limite |
 |---|---|---|
-| Direção de arte (M01, M02, M05) | 3–4 **variações de direção de arte** da mesma página (grade composta, escala tipográfica, imagem) para o teste de preferência (M05) **antes** do código | é referência, não entregável; o código recria com o DS |
-| Imagem de marca (M04, M16) | hero editorial em 4K com **dois recortes** (21:9 e 4:5), espaço negativo pedido para o título HTML, bloco de marca fixo em toda a série | sem texto no bitmap; sem rosto que pareça parceiro real; AVIF/WebP e `fetchpriority` depois |
-| Tipografia (M07–M09) | maquete de pareamento (display × texto) para decidir a escala do §11 | o texto final é sempre fonte real em HTML |
+| Direção de arte (M01, M02, M05) | 3–4 **variações de direção de arte** da mesma página (grade composta, escala, imagem) para o teste de preferência **antes** do código | referência, não entregável; o código recria com o DS |
+| Imagem de marca (M04, M16) | herói em 4K com **dois recortes** (21:9 e 4:5), espaço negativo para o título HTML, bloco de marca fixo em toda a série. **Receita do M04 (§1.9):** sujeito (tipo de foto · idade · origem · gênero · descritor) → cenário (ação · lugar · roupa) → estilo → luz → efeitos → **filme** (Portra, CineStill 800T, Polaroid 600…) | sem texto no bitmap; sem pessoa real nem depoimento; AVIF/WebP e `fetchpriority` depois |
+| Tipografia (M07–M09) | maquete de pareamento (display × texto; largura × peso) para decidir a escala | o texto final é fonte real em HTML |
 | Grades (M10–M15) | maquete de galeria em Grid Lanes ou de cartões com subgrid para validar o ritmo | layout real em CSS |
-| Movimento e VT (M19–M25) | quadros-chave (início, meio, fim) de uma transição para combinar a intenção com quem decide | a animação é CSS; os quadros não vão para o site |
+| Movimento e VT (M19–M25) | quadros-chave (início, meio, fim) de uma transição para combinar a intenção | a animação é CSS |
 | Landing de marca (M28) | `og:image` 1200×630 com área livre para o título em SVG no build | o título nunca é escrito pelo gerador |
-| K2CON | antes de qualquer foto na vitrine (b)5, a maquete de UI do `/seja-parceiro` com o DS atual, para a decisão B12 | nada de prova social gerada (doc 26 (c)5); o símbolo e os logos são os oficiais, nunca gerados |
 
 ### As 5 recomendações mais fortes
-1. **(a)1 LCP pelas 4 subpartes** nas páginas públicas: mostra onde está o gargalo antes de otimizar a imagem errada.
-2. **(c)2 + (c)3 Hierarquia sem esmaecer e contraste que sobe ao engajar**: duas regras curtas que evitam o defeito
-   mais comum de site "elegante".
-3. **(a)2 Teste de 5 s e de primeiro clique** antes da decisão de marca do `/p/[slug]`.
-4. **(b)1 Transição só CSS nas páginas públicas**, com o painel grafite parado: polimento de marca a custo quase zero,
-   como melhoria.
-5. **(a)4 + (c)9 Perfil de tom em 4 eixos e erro sempre sério**, com o prompt-padrão de IA.
-
-**Ordem sugerida:**
-1. (c)2, (c)3, (c)4, (c)9 e (a)4, que são texto e regra.
-2. (b)2 e (b)4, CSS pequeno em componentes existentes.
-3. (a)1 e (a)3, scripts de QA numa sessão.
-4. (a)2, depois (b)1 e (b)5, junto da decisão B12 (marca no `/p/[slug]`).
-5. (b)3, (c)5–(c)8 e (d), quando houver página ou componente novo.
+1. **(a)1 LCP pelas 4 subpartes**: mostra o gargalo antes de otimizar a coisa errada.
+2. **(c)2 + (c)3 Hierarquia sem esmaecer e contraste que sobe ao engajar**: evitam o defeito mais comum de site
+   "elegante".
+3. **(b)7 + (b)3 Grade composta e subgrid**: ritmo editorial com alinhamento real, só CSS.
+4. **(a)2 Teste de 5 s e de primeiro clique** antes de decidir o visual de uma página de marca.
+5. **(a)5 Leitura visual barata de vídeo**: código e números de palestras e demos sem baixar o vídeo inteiro.
 
 ---
 
 ## 5. Limites
 - **Legendas:** as 12 automáticas trazem nomes errados ("Sid Stimple" é Cyd Stumpel; "bramis" é Bramus; "Ahmed Shadit"
-  é Ahmad Shadeed). Corrigi pelos metadados. O que é demonstração visual (código na tela, layout) só foi lido como
-  narração. **Quadros só de um trecho** (M10, 07:05–08:45, 30 quadros, a VM baixou só esse pedaço da faixa de vídeo
-  em até 720p e depois o apagou): bastou para confirmar a ordem do `flow-tolerance`. Os outros vídeos não precisaram,
-  porque nenhuma outra lição dependia de ver a tela a ponto de mudar uma recomendação. O M11 (alinhamento em Grid Lanes,
-  trecho 22:30–27:30) é o próximo candidato.
+  é Ahmad Shadeed). Corrigi pelos metadados.
+- **Visual:** 19 trechos lidos. O primeiro (M10, flow-tolerance) eu mesmo vi na folha de contato. Os outros 18 foram
+  lidos pelo modelo de visão (§1.9), com cerca de 1 em 6 interpretações erradas e a transcrição confiável. Ficaram
+  sem leitura visual os vídeos sem slide útil (NN/g de 3 min com a apresentadora em fundo liso) e as demos longas
+  além dos trechos marcados. O IP do Colab foi barrado para **vídeo** em 2 VMs ("confirme que não é um robô") e a
+  legenda passou; por isso os quadros saem localmente, e cookies de login nunca entram.
 - **Vídeos de 1–2 min do Chrome** (M21, M25) são peças de divulgação. O conteúdo veio do texto-base.
 - **Slides** do M24 (css-day.cydstumpel.nl) não abriram como texto (página de 1,5 KB, montada por script).
 - **Afirmação a conferir:** "o Safari mede LCP" (M12) foi dita na sessão. Não conferi nas notas de versão.
@@ -792,7 +827,8 @@ está em `toolkits/nano-banana-antigravity/`, que a 5B vai fundir com `toolkits/
 - **Divisão de trabalho:** o orquestrador decidiu que a sessão 5B absorve `ferramentas/yt-legendas/` e
   `toolkits/nano-banana-antigravity/` nos kits dela (`toolkits/estudo-de-videos/`, `toolkits/geracao-de-imagens/`).
   O doc 30 cita os dois caminhos como estão hoje; quem integra corrige os links.
-- **K2CON:** nada foi alterado nem testado; leitura no `main` `4029529`.
+- **Aplicações:** a §4 foi reescrita como método geral (2026-10-24, pedido do humano). A versão anterior, específica de
+  um produto, foi descartada; cada projeto lê este doc e aplica o que fizer sentido na própria branch.
 
 ## 6. Fontes (acessadas em 2026-10-24)
 - **Vídeos:** os 30 da §0, com metadados, descrição e capítulos via `yt-dlp` 2026.8.19 (venv no scratchpad) e legendas
@@ -810,5 +846,3 @@ está em `toolkits/nano-banana-antigravity/`, que a 5B vai fundir com `toolkits/
   `quickstarts/Get_started_managed_agents.ipynb`.
 - **Nano Banana / Antigravity:** ai.google.dev/gemini-api/docs/image-generation; antigravity.google/blog/nano-banana-pro
   (2025-11-20); Prompt-Lens `00_bases/{Anatomia_de_prompt,Negativo,Geradores}.md` (só leitura).
-- **K2CON, só leitura (`main` `4029529`):** `docs/arquitetura/DESIGN_SYSTEM.md` §1.1, §2, §3, §6, §8, §11;
-  `docs/diario/execucoes/arquivo/*--MELHORIAS.md`; `apps/parceiros/app/(publico)/`.

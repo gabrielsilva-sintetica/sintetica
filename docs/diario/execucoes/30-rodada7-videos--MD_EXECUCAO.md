@@ -127,6 +127,37 @@ Log:
   as pastas na integração; ninguém usa a sessão Colab de outra frente; sem commit. Os IDs e as duas correções de raiz
   foram enviados à 5B e ficaram nas notas compartilhadas.
 
+### T8 — Leitura visual (2.ª passada, pedido do humano em 2026-10-24)
+Estado: feito
+Log:
+- 2026-10-24 — Fluxo combinado com o humano: a VM lê as legendas e marca os trechos, os quadros saem localmente, e um
+  modelo de visão pequeno analisa na VM e devolve texto.
+- 2026-10-24 — Quadros na VM (`colab_frames.sh`): 2 VMs barradas para **vídeo** ("confirme que não é um robô"); a
+  legenda passa. Os quadros passaram para o lado local (`quadros_local.py`, que baixa só o trecho, usa `mpdecimate`,
+  guarda 8 por trecho e apaga o vídeo).
+- 2026-10-24 — `yt_marcar_trechos_vm.py`: 95 trechos sugeridos nas 30 legendas. Defeito: no `exec -f` o `sys.argv`
+  traz "-f"; corrigido para aceitar só pasta. Escolhidos 18, cada um com uma pergunta → 144 quadros (11 MB).
+- 2026-10-24 — `colab_visao.sh` + `yt_visao_vm.py` (Qwen2.5-VL-3B, T4, ~11 s por quadro). Defeitos pagos:
+  "Connection was lost" logo depois de criar a VM com GPU (agora espera a VM responder); o acompanhamento local de ~30
+  min foi encerrado e o `trap` desligou a VM **antes** do download, e 135 análises se perderam (agora são duas ações,
+  `dispara` e `estado`, sem `trap`, e cada `estado` traz o parcial); fp16 na T4 gerou "!!!!" em 6 de 144 quadros
+  (agora bf16 se houver, senão fp32; os 6 refeitos em fp32 deram certo).
+- 2026-10-24 — Doc 30 §1.9: o que os quadros acrescentaram, com a confiança de cada linha; lição de método
+  (transcrição confiável, interpretação não).
+
+### T9 — Rituais, eficiência e branches (pedido do humano)
+Estado: feito
+Log:
+- 2026-10-24 — `instrucoes/rituais-eficiencia-e-branches.md` (novo): ambiente por frente (Claude Code × Antigravity ×
+  VM × Drive), quando abrir `assets/*` no Antigravity, passagem de bastão, ritual resumido, regras E1–E9 + F1–F8,
+  nomes de branch, "Nunca", "Se travar". O orquestrador o ligou ao `RITUAIS.md` canônico na integração.
+
+### T10 — Método geral em vez de produto (pedido do humano)
+Estado: feito
+Log:
+- 2026-10-24 — Doc 30 §4 reescrita como aplicações gerais (a)5 (b)7 (c)9 (d), cada item ligado a um conceito de
+  `design/conceitos/`; tiradas as referências a produto (cabeçalho, §5, §6).
+
 ## Sessões
 
 ### 2026-10-24 — sessão 7B
@@ -139,5 +170,7 @@ Log:
 - **Bloqueios:** nenhum.
 - **Teste rodado:** `colab_legendas.sh` (30/30); `colab_frames.sh` (1 trecho); `bash -n` nos dois `.sh`; grep dos 30
   IDs contra a base (0); regex da linha de ficha (30/30).
+- **2.ª passada (mesmo dia):** leitura visual de 18 trechos (T8), MD de rituais e branches (T9) e §4 geral (T10).
+  Esta passada roda já na `main` (a rodada 7 foi mesclada pelo orquestrador); nada commitado por esta sessão.
 - **Próximo ato:** o orquestrador integra o doc 30 (links/videos-ux.md via `gerar-lista-videos.mjs`, README, índice) e
   a 5B funde os kits; a K2CON aplica a §4 pela ordem sugerida.

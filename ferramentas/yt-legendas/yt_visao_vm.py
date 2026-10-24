@@ -26,12 +26,20 @@ if os.path.exists(pp):
         if "\t" in ln:
             k, v = ln.rstrip("\n").split("\t", 1)
             perg[k] = v
+def valida(txt):   # saída degenerada ("!!!!", vazia) ou erro conta como não feita
+    return bool(txt) and not txt.startswith("ERRO") and txt.count("!") < len(txt) * 0.5
+
+
 feitos = set()
 if os.path.exists(SAIDA):
-    feitos = {json.loads(l)["quadro"] for l in open(SAIDA, encoding="utf-8") if l.strip()}
+    feitos = {d["quadro"] for d in (json.loads(l) for l in open(SAIDA, encoding="utf-8") if l.strip())
+              if valida(d.get("analise", ""))}
 print(f"carregando {MODELO}", flush=True)
 proc = AutoProcessor.from_pretrained(MODELO, min_pixels=256 * 28 * 28, max_pixels=1280 * 28 * 28)
-modelo = AutoModelForImageTextToText.from_pretrained(MODELO, torch_dtype=torch.float16, device_map="cuda")
+# fp16 numa T4 estoura no Qwen2.5-VL e devolve só "!!!!" (~1 em 6 quadros, medido em 2026-10-24): bf16 onde a GPU
+# suporta (L4, A100), senão fp32 (o 3B cabe na T4 de 15 GB)
+DTYPE = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float32
+modelo = AutoModelForImageTextToText.from_pretrained(MODELO, torch_dtype=DTYPE, device_map="cuda")
 print(f"modelo pronto em {time.time() - t0:.0f}s", flush=True)
 quadros = sorted(glob.glob(os.path.join(Q, "*", "q*.jpg")))
 with open(SAIDA, "a", encoding="utf-8") as out:
