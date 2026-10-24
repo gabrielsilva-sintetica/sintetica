@@ -73,6 +73,6 @@ poucos níveis bem distintos — e com a mesma ordem no HTML (h1, h2, landmarks)
 - Hierarquia visual certa com estrutura errada (vários `h1` estilizados): leitor de tela e buscador leem outra página.
 - `h1` vazio ou só com o logo: a página não diz de que trata.
 
-## K2CON — onde aplicar
-Cada página do Portal com um `h1` que nomeia a tarefa; no máximo três níveis de título; ações em escada de
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Cada página da área logada com um `h1` que nomeia a tarefa; no máximo três níveis de título; ações em escada de
 variantes; "pular" com alvo verificado no CI (o detector serve de teste de fumaça).

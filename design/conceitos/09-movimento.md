@@ -77,6 +77,6 @@ atenção** a algum lugar — movimento que não leva a nada é ruído e custo.
   funcione parado. Os dois juntos: impacto **com** fallback [INFERÊNCIA].
 - Rolagem suave por JS muda o comportamento nativo; avaliar caso a caso (tópico 08).
 
-## K2CON — onde aplicar
-Portal sem JS obrigatório: movimento só em CSS, com `prefers-reduced-motion`; View Transitions entre páginas do
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Área logada sem JS obrigatório: movimento só em CSS, com `prefers-reduced-motion`; View Transitions entre páginas do
 painel quando a Baseline permitir, como melhoria progressiva.

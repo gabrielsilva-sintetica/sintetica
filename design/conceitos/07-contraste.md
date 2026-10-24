@@ -59,12 +59,12 @@ hierarquia; sem ele tudo fica igual e nada se destaca.
 
 ## Treino
 1. Em um card, crie hierarquia **sem mudar o tamanho** (só peso, cor e espaço). Depois **só com tamanho**. Compare.
-2. Rode axe numa página do Portal e corrija o pior contraste mantendo a marca.
+2. Rode axe numa página da área logada e corrija o pior contraste mantendo a marca.
 
 ## Tensões e erros comuns
 - Texto cinza-claro "elegante" sobre branco: falha 4,5:1 e some ao sol.
 - Contraste por cor apenas (erro em vermelho sem ícone nem texto).
 
-## K2CON — onde aplicar
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
 Par fundo/conteúdo em todos os tokens; estados com texto; variante de botão escolhida pelo nível da ação (uma
 `solid` por tela); testar em `forced-colors`.

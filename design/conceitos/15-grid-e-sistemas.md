@@ -72,6 +72,6 @@ designer (e o código) possa variar o resto com consistência.
 - Grade de 12 colunas imposta a conteúdo de coluna única (blog, documentação): basta largura de linha.
 - Alinhar tudo à grade e achar que o layout está bom (crítica do Butterick ao "960 grid").
 
-## K2CON — onde aplicar
-Portal: grade simples (container + 2–3 zonas), cartões com `subgrid` e `container queries`; tabelas com rolagem
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Área logada: grade simples (container + 2–3 zonas), cartões com `subgrid` e `container queries`; tabelas com rolagem
 própria no celular em vez de quebrar a grade.

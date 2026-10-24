@@ -18,8 +18,7 @@ fim. **Não rode git** que mude estado (outra sessão trabalha nesta mesma pasta
 2. `PLANO_DE_RODADAS.md`, seção da rodada {R} ("Vídeos (temas)").
 3. Para não repetir: `links/videos-ux.md` (todos os vídeos já estudados, por ID). Confira cada candidato por ID.
 4. Modelo de formato: `24_mais_videos_ux_estudados_r3.md` (tabela §0, fichas por tema, síntese, checklist, aplicações, limites, fontes).
-5. K2CON, **só leitura**: `C:\dev\K2CON\docs\arquitetura\DESIGN_SYSTEM.md` e os backlogs
-   `C:\dev\K2CON\docs\diario\execucoes\**\*--MELHORIAS.md`; listas já repassadas: §6 dos docs 22 e 23 e §4 do doc 24.
+5. Para não repetir aplicações: as seções "Aplicações" dos docs anteriores (método geral; não leia projetos de produto).
 
 ## Cota e temas
 **20 vídeos** (de preferência 2025–2026) sobre design, UX, layout, copywriting, usabilidade, formulários, conversão e
@@ -48,8 +47,8 @@ Una Kravets, CXL, Growth.Design, conferências (axe-con, CSS Day, SmashingConf).
 1. `# {NN} — Rodada {R}: vídeos de {TEMA}` + bloco de citação (data, método, o que não repete, marcas).
 2. **§0** tabela (Nº, vídeo, canal, publicado, duração, tema, fonte do conteúdo).
 3. **§1** fichas por tema. **§2** síntese por tema. **§3** checklist aplicável.
-4. **§4 Aplicações para a K2CON (Portal de Parceiros)**, sem repetir o que ela tem nem o backlog: (a) ferramentas e
-   rotinas, (b) componentes e padrões, (c) regras para o DESIGN_SYSTEM; as 5 mais fortes e a ordem sugerida.
+4. **§4 Aplicações gerais** (qualquer site ou app): (a) ferramentas e rotinas, (b) componentes e padrões, (c) regras
+   para um design system; as 5 mais fortes. Nada específico de um produto.
 5. **§5 Limites** (o que não deu e por quê). **§6 Fontes** com data de acesso.
 
 ## Entrega

@@ -52,13 +52,13 @@ e para agentes.
 - Cada decisão visual do PR cita um princípio do brief ou um conceito desta pasta?
 
 ## Treino
-1. Escreva o brief de uma tela do Portal no modelo do toolkit, com 5 princípios ordenados e um exemplo de desempate.
+1. Escreva o brief de uma tela da área logada no modelo do toolkit, com 5 princípios ordenados e um exemplo de desempate.
 2. Gere 3 conceitos visuais (com metáfora diferente cada) antes de escolher um; registre por que os outros caíram.
 
 ## Tensões e erros comuns
 - Pular a definição e ir direto para "deixa bonito": o resultado é bonito e não reforça a mensagem.
 - Brief que lista estilos ("moderno, clean") sem princípios ordenados: não ajuda a decidir conflitos.
 
-## K2CON — onde aplicar
-Brief do Portal de Parceiros em arquivo, com princípios ordenados (ex.: "dados corretos antes de bonitos"; "sem JS
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Brief da área logada em arquivo, com princípios ordenados (ex.: "dados corretos antes de bonitos"; "sem JS
 obrigatório"), lido por qualquer agente antes de mexer na interface.

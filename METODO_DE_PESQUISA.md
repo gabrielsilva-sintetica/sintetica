@@ -220,7 +220,7 @@ Modelo: docs 17, 20 e 22 (repos/links) e 18, 21 (vídeos). Seções na ordem:
 5. **Padrões transversais** (o que se repete entre itens, com contagem).
 6. **Erratas, nuances e confirmações** (o que contradiz ou confirma docs anteriores — com o número do doc e da seção).
 7. **Fontes** com data de acesso.
-8. **Aplicações para o projeto**, sempre em três listas: **(a) MCPs/CLIs** (com o JSON), **(b) componentes/pacotes**,
+8. **Aplicações gerais** (método para qualquer site ou app; nada específico de um produto), sempre em três listas: **(a) MCPs/CLIs** (com o JSON), **(b) componentes/pacotes**,
    **(c) regras para o design system** — sem repetir o que o projeto já tem nem o backlog dele.
 
 ## 13. MD de execução
@@ -308,5 +308,5 @@ python -I ferramentas/auditoria-tabelas-largas.py <pasta-do-app>
 - [ ] MD de execução fechado (feito, não feito, próximo ato)
 - [ ] Transcrições e temporários apagados do scratchpad
 - [ ] Orquestrador: README, tópico 30, README das execuções e tópico-guia atualizados
-- [ ] Aplicações em três listas (a)/(b)/(c) repassadas a quem cuida do projeto
+- [ ] Aplicações gerais em três listas (a)/(b)/(c); repasse a um projeto só se o humano pedir
 - [ ] Commit no Git com mensagem que diz a rodada e o que entrou

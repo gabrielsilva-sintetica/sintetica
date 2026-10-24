@@ -51,13 +51,13 @@ combinar com o que a página quer fazer sentir.
   Se de um só, o vazio do outro lado é intencional?
 
 ## Treino
-1. Monte o mesmo hero bilateral e axial (eixo a 1/3). Qual combina com a vitrine do Portal? E com uma campanha?
+1. Monte o mesmo hero bilateral e axial (eixo a 1/3). Qual combina com a vitrine da área logada? E com uma campanha?
 2. Equilibre uma foto grande à esquerda só com tipografia pequena e um bloco de cor à direita (contraponto).
 
 ## Tensões e erros comuns
 - Assimetria sem contraponto parece erro de layout, não escolha.
 - Simetria obrigatória no celular: em 375 px quase tudo vira coluna única; o equilíbrio passa a ser vertical (ritmo).
 
-## K2CON — onde aplicar
-Portal logado: simetria e ordem (estabilidade, confiança em dados financeiros); vitrine pública: axial deslocado no
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+área logada: simetria e ordem (estabilidade, confiança em dados financeiros); vitrine pública: axial deslocado no
 herói para dar energia sem perder a leitura.

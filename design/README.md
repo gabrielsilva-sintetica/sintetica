@@ -15,7 +15,7 @@ Um agente (ou uma pessoa) chega aqui por dois caminhos:
    e veja quais conceitos aquele artefato serve e o que ele exige de design.
 
 Nada aqui é resumo solto de livro. Cada conceito responde: **o que é**, **como vira HTML/CSS**, **qual token e qual
-componente o carregam**, **onde está no repositório**, **como medir**, **como treinar** e **onde aplicar na K2CON**.
+componente o carregam**, **onde está no repositório**, **como medir**, **como treinar** e **onde aplicar num projeto**.
 
 ## Os 17 conceitos
 

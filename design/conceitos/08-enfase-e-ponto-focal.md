@@ -66,6 +66,6 @@ ponto focal costuma ser também o maior elemento da dobra, o LCP.
 - Carrossel no herói: o ponto focal muda sozinho e ninguém lê o segundo slide (Tate).
 - Animação chamando atenção para o que não é ação.
 
-## K2CON — onde aplicar
-Vitrine pública: herói único com prioridade de carga e título HTML; Portal logado: uma ação primária por tela, o
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Vitrine pública: herói único com prioridade de carga e título HTML; área logada: uma ação primária por tela, o
 resto em `neutral`.

@@ -21,8 +21,8 @@ existente: o orquestrador integra no fim. **Não rode git** que mude estado (nad
 2. `PLANO_DE_RODADAS.md`, seção da rodada {R} (candidatos) e "Cotas".
 3. Para não repetir: `repos_ref/MANIFESTO.md` (clones), `links/*.md` (links já estudados), `grep -ril "<item>" *.md topicos/`.
 4. Modelo de formato: `23_mais_repos_e_links_estudados_r4.md` (§0 em tabelas, fichas, padrões, erratas, fontes, aplicações).
-5. K2CON, **só leitura**, para as aplicações não repetirem nada: `C:\dev\K2CON\docs\arquitetura\DESIGN_SYSTEM.md` e os
-   backlogs `C:\dev\K2CON\docs\diario\execucoes\**\*--MELHORIAS.md`; listas já repassadas: §6 dos docs 22 e 23 e §4 do doc 24.
+5. Para não repetir aplicações: as seções "Aplicações" dos docs anteriores (o repositório é **método geral**; não leia
+   projetos de produto para escrever aplicações — os chats de cada projeto leem esta base e escolhem).
 
 ## Cotas
 **10 repositórios · 10 links · 20 sites de grandes marcas · 20 apps/programas/plataformas.** Candidatos no plano; troque
@@ -75,9 +75,9 @@ equivalente.
 5. **Padrões transversais** com contagem ("8 de 20 sites…").
 6. **Erratas, nuances e confirmações** (doc e seção afetados).
 7. **Fontes** com data de acesso.
-8. **Aplicações para a K2CON (Portal de Parceiros)**, sem repetir o que ela já tem nem o backlog:
-   (a) MCPs/CLIs (com o JSON), (b) componentes/pacotes, (c) regras para o DESIGN_SYSTEM e
-   (d) **padrões de grandes marcas que valem para o Portal de Parceiros** — só o que é aplicável **sem JS obrigatório e com CSP estrita**.
+8. **Aplicações gerais** (para qualquer site ou app — vitrine pública, área logada, formulário): (a) MCPs/CLIs (com o
+   JSON), (b) componentes/pacotes, (c) regras para um design system, (d) padrões de grandes marcas — marcando o que
+   funciona **sem JS obrigatório e com CSP estrita**. Nada específico de um produto.
 
 ## Entrega
 - MD de execução com aceite marcado, tópicos com log datado e a seção "Sessões" com **"Feito"**, não feito (com motivo),

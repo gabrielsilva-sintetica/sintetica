@@ -62,12 +62,12 @@ propósito em vez de repetir o visual da moda.
 ## Treino
 1. Classifique os 20 sites da rodada 7 na tabela acima e justifique com duas medidas do detector cada.
 2. Faça uma landing "arts & crafts" (textura, serifa clássica, ornamento em SVG) com orçamento de 100 KB.
-3. Escreva a direção estética do Portal em uma linha (tom extremo + o que vai ser lembrado).
+3. Escreva a direção estética da área logada em uma linha (tom extremo + o que vai ser lembrado).
 
 ## Tensões e erros comuns
 - Direção escolhida pela moda da semana (vitrines de componentes animados) e não pelo conceito.
 - Pós-moderno em área de dados: legibilidade não é opcional onde há dinheiro e prazo.
 
-## K2CON — onde aplicar
-Vitrine pública com direção editorial contida; Portal logado com linguagem suíça (grade, clareza, objetividade). As
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Vitrine pública com direção editorial contida; área logada com linguagem suíça (grade, clareza, objetividade). As
 duas no mesmo sistema de tokens.

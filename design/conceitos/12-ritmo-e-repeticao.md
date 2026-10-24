@@ -71,6 +71,6 @@ Repetir o mesmo tratamento para a mesma função cria consistência; variar a de
 - Consistência que vira monotonia (mesmo layout em todas as seções).
 - Copiar componente de vitrine (React Bits, Eldora) sem passar pelos tokens: a repetição quebra no primeiro tema.
 
-## K2CON — onde aplicar
-DS do Portal com papéis, escala por papel e variantes limitadas; pacote de contexto (llms.txt + skill) gerado do DS
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+DS da área logada com papéis, escala por papel e variantes limitadas; pacote de contexto (llms.txt + skill) gerado do DS
 para que branches feitas por agentes repitam o sistema.

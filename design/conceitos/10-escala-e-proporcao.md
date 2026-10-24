@@ -61,5 +61,5 @@ grandes são dramáticos, saltos pequenos são sóbrios.
 - `vw` puro sem piso: texto minúsculo no celular e gigante em tela larga.
 - Escala modular seguida às cegas (crítica do Butterick) versus escala nenhuma (caos): escala como ponto de partida.
 
-## K2CON — onde aplicar
-Portal: saltos pequenos (conteúdo institucional e de dados); vitrine pública: um único salto grande no herói.
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Área logada: saltos pequenos (conteúdo institucional e de dados); vitrine pública: um único salto grande no herói.

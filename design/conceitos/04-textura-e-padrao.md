@@ -65,6 +65,6 @@ bytes e atenção — e por isso precisam ser leves e escolhidos.
 - Textura sob texto longo destrói leitura; use em hero curto ou em área sem texto.
 - `canvas` animado de fundo em página de produto: custo de CPU e bateria, sem informação.
 
-## K2CON — onde aplicar
-Portal de Parceiros: textura só na vitrine pública (hero), nunca no painel; padrão da marca como fundo de estado vazio
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+uma área logada: textura só na vitrine pública (hero), nunca no painel; padrão da marca como fundo de estado vazio
 (SVG inline, sem JS, compatível com CSP).

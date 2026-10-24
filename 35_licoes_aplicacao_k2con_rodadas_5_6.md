@@ -1,8 +1,8 @@
-# 35 — Lições medidas ao aplicar as rodadas 5 e 6 num produto real (K2CON, Portal de Parceiros)
+# 35 — Lições medidas ao aplicar as rodadas 5 e 6 num produto real (Next.js App Router + RSC + Vercel)
 
 > Relato de 2026-10-24 da sessão S1 (`s1-design-estudo`), que aplicou os docs 25–28 na K2CON (branch
-> `feat/ux-parceiros-4`, Next.js App Router + shadcn/Base UI, Vercel). Registrado aqui pelo orquestrador; a K2CON é só
-> leitura deste repositório. O que está marcado [MEDIDO] foi medido pela S1 no build e em produção; não foi reproduzido
+> `feat/ux-parceiros-4`, Next.js App Router + shadcn/Base UI, Vercel). Registrado aqui como **regra geral**; o produto é só a fonte
+> das medidas. O que está marcado [MEDIDO] foi medido pela S1 no build e em produção; não foi reproduzido
 > aqui. Vale como **regra de checklist** para qualquer projeto Next + RSC.
 
 ## 1. Infraestrutura antes de código
@@ -52,10 +52,11 @@ Primeira rodada [MEDIDO]: "Confirmar: Fechar" ×11, "CSV"/"JSON" ×4, "Baixar mo
 Conceito [14 — hierarquia](design/conceitos/14-hierarquia.md); padrão já visto nos sites da rodada 6 ("Select plan" 3×
 no Figma, "COMEÇAR" 4× no Slack — tópico 36 passo 13).
 
-## 7. O que não deu para fazer só no front (backlog da K2CON)
-- Taxa de conversão por link: a API só devolve cliques.
-- Speculation Rules / prefetch: poluiria o log de auditoria de acesso; exige que a API ignore `Sec-Purpose: prefetch`.
-- Senha só depois de confirmar o e-mail; visões salvas; ações em lote.
+## 7. Limites do front (precisam do back-end) — regra geral
+- Métrica de conversão por link exige que a API devolva conversões, não só cliques.
+- Speculation Rules / prefetch polui logs de auditoria de acesso: o back-end precisa ignorar `Sec-Purpose: prefetch`
+  antes de ligar o recurso.
+- Fluxos como "senha só depois de confirmar o e-mail", visões salvas e ações em lote dependem de API.
 
 ## 8. Regras para o checklist (acrescentadas ao tópico 29)
 1. `x-vercel-id`: borda e função na mesma região dos dados.

@@ -68,6 +68,6 @@ peso perde o poder.
   aceita "generoso **ou** denso, com intenção") [LIDO: doc 33].
 - Espaço "igual para tudo" é falta de hierarquia, não minimalismo.
 
-## K2CON — onde aplicar
-Área logada do Portal: densidade controlada nas tabelas; espaço maior antes de cada grupo de ação; no celular, o vazio
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Área logada da área logada: densidade controlada nas tabelas; espaço maior antes de cada grupo de ação; no celular, o vazio
 em volta do botão primário é o que o torna alvo fácil.

@@ -67,7 +67,7 @@ borda que agrupam ou separam). Ícone, borda, card, gráfico e ilustração são
 - Usar plano (caixa) para resolver o que é problema de proximidade ([11](11-gestalt.md)).
 - Linha decorativa animada em toda seção: custa movimento e atenção sem informar ([09](09-movimento.md)).
 
-## K2CON — onde aplicar
-Portal de Parceiros: separar seções do painel com **espaço e alinhamento** antes de borda; reservar plano com fundo
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+uma área logada: separar seções do painel com **espaço e alinhamento** antes de borda; reservar plano com fundo
 para o que é de fato um grupo (cartão de pedido, bloco de ação). Sem `canvas` decorativo: CSP estrita e sem JS
 obrigatório.

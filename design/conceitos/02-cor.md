@@ -83,6 +83,6 @@ tweakcn (editor visual que exporta variáveis e instala por `shadcn add <url do 
 - `text-gray-800` fixo sobre fundo que troca de tema: some no escuro (regra 8 da skill de cor da daisyUI).
 - Gradiente roxo sobre branco: a skill `frontend-design` lista como clichê de interface gerada por IA [LIDO: doc 33].
 
-## K2CON — onde aplicar
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
 Papéis semânticos com par fundo/conteúdo; uma ação primária por tela; estados (sucesso, aviso, erro) sempre com texto
 ou ícone além da cor; rampa em OKLCH validada em claro e escuro antes de virar token.

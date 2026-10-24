@@ -91,6 +91,6 @@ determinam quase toda a qualidade do corpo de texto — tamanho, entrelinha, lar
 - A skill `frontend-design` manda fugir de Inter/Roboto/Arial por serem genéricas; o Met usa Inter muito bem. Fonte
   "genérica" não é erro em si — falta de papel é [INFERÊNCIA].
 
-## K2CON — onde aplicar
-Corpo do Portal entre 16 e 18 px, entrelinha ~1,5, linha de texto limitada; números de valores com
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Corpo da área logada entre 16 e 18 px, entrelinha ~1,5, linha de texto limitada; números de valores com
 `tabular-nums`; no máximo duas famílias, servidas do próprio domínio (CSP estrita) e com fallback ajustado.

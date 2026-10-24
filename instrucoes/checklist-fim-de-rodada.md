@@ -24,7 +24,7 @@
 - [ ] `PLANO_DE_RODADAS.md`: rodada em "Rodadas já feitas".
 
 ## Repassar e fechar
-- [ ] SendMessage ao Controle da K2CON com as listas (a)–(d); primeira linha dizendo o que é.
+- [ ] Repasse a projetos de produto **só se o humano pedir** (o repositório é método geral; os chats dos projetos leem a base).
 - [ ] Higiene (R12): medir o scratchpad e as pastas regeneráveis antes/depois; apagar transcrições, downloads, venvs,
       capturas já copiadas.
 - [ ] `git add -A` → `git commit` único `docs: rodada R — <tema> (docs NN e NN+1)` → `git switch main` →

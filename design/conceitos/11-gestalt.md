@@ -68,6 +68,6 @@ Teoria dos anos 1920 (Wertheimer, Köhler, Koffka): a mente busca organizar o qu
 - Borda em tudo para "agrupar": é usar plano onde bastava proximidade.
 - Ações destrutivas perto da ação principal: proximidade sugere parentesco que não existe.
 
-## K2CON — onde aplicar
-Formulários do Portal: rótulo colado ao campo, grupos por `fieldset` e espaço; ação destrutiva afastada da primária;
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Formulários da área logada: rótulo colado ao campo, grupos por `fieldset` e espaço; ação destrutiva afastada da primária;
 painel lateral (`Slideover`) para detalhe sem perder o contexto da lista.

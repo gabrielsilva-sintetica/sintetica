@@ -61,6 +61,6 @@ não se alinha a nada é um ruído.
 - Centralizar tudo em landing (título, parágrafo, lista): o olho perde a borda de retorno da linha.
 - Justificar sem hifenização no celular: rios brancos enormes.
 
-## K2CON — onde aplicar
-Tabelas do Portal com valores à direita e `tabular-nums`; formulários com uma só borda de início; cartões de pedido
+## Onde aplicar (exemplo genérico: vitrine pública e área logada)
+Tabelas da área logada com valores à direita e `tabular-nums`; formulários com uma só borda de início; cartões de pedido
 alinhados por `subgrid`.
