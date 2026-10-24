@@ -9,7 +9,7 @@
 > todos os direitos reservados ao autor — só estudo, nada copiado; "?" = texto não reconhecido, confira à mão);
 > **citado em** = docs numerados (`NN`) e tópicos (`tNN`) que mencionam o clone; **sha** = commit exato do clone.
 
-Total: **123 clones**.
+Total: **132 clones**.
 
 | Clone | URL | Commit | Data | Sparse | Licença | Citado em | sha |
 |---|---|---|---|---|---|---|---|
@@ -30,6 +30,7 @@ Total: **123 clones**.
 | `capsize` | https://github.com/seek-oss/capsize.git | `5d0d506` | 2026-09-15 | — | MIT | 11, 14, t03, t18 | 5d0d50689bff72d6b18dff0abb9505028fb61c9b |
 | `carbon` | https://github.com/carbon-design-system/carbon.git | `a16813e` | 2026-10-23 | `packages/react/src/components` `packages/styles/scss/components` | Apache-2.0 | 20 | a16813e1cdafe954597768566762e5310884c5eb |
 | `chrome-devtools-mcp` | https://github.com/ChromeDevTools/chrome-devtools-mcp.git | `ada7963` | 2026-10-23 | `docs` `skills` `src` | Apache-2.0 | 22 | ada7963246c0c91eae185125a57aecd13cbe0376 |
+| `cmdk` | https://github.com/pacocoursey/cmdk.git | `dd2250e` | 2025-10-28 | — | MIT | 20, 27 | dd2250ed608443e8f32bafc5fa2d1d07a3746aa3 |
 | `cobe` | https://github.com/shuding/cobe.git | `7e94076` | 2026-09-22 | — | MIT | 05, 06, 07, 08, 11, t12, t27 | 7e94076fa8c38707f4c9cd114ff4f7c5c880971e |
 | `conform` | https://github.com/edmundhung/conform.git | `363289a` | 2026-10-20 | `docs` `packages` | MIT | 20 | 363289a77f8677b1723533a817219317c0f0de37 |
 | `coss-ui` | https://github.com/cosscom/ui.git | `3d8ca28` | 2026-10-22 | — | AGPL-3.0 (package.json: AGPL-3.0-or-later) | 17 | 3d8ca28e7d90123e9e0f44665944dc240b026ccb |
@@ -38,8 +39,10 @@ Total: **123 clones**.
 | `cssremedy` | https://github.com/jensimmons/cssremedy.git | `af14bf3` | 2022-07-07 | — | MPL-2.0 | 10, t25 | af14bf33097668201441cafabe02072143fcb364 |
 | `dawn` | https://github.com/Shopify/dawn.git | `0522253` | 2026-10-22 | `assets` `layout` `locales` `sections` `snippets` `templates` | MIT | 25 | 05222537f672cc0e8ae8aa3ac07808b9cfc34742 |
 | `diceui` | https://github.com/sadmann7/diceui.git | `061d7b6` | 2026-10-20 | `docs/registry` `packages` | MIT | 17 | 061d7b67ef233c531f2c86448741f0b37b3d3583 |
+| `docusaurus` | https://github.com/facebook/docusaurus.git | `4e6fe61` | 2026-10-23 | `packages/docusaurus-theme-classic` `packages/docusaurus-theme-search-algolia` | MIT | 27 | 4e6fe61666a521d35d328ec0561d84eb96609017 |
 | `dom-examples` | https://github.com/mdn/dom-examples.git | `39ce84b` | 2026-09-25 | `view-transitions` | CC | 10, t13 | 39ce84b2049ce19264787b43d5d6b1adb313c95a |
 | `dompurify` | https://github.com/cure53/DOMPurify.git | `f75a84f` | 2026-10-23 | `src` | Apache-2.0 (package.json: (MPL-2.0 OR Apache-2.0)) | 22 | f75a84f81fd57c0fdbdb450abc9e85daed2389cf |
+| `driver-js` | https://github.com/kamranahmedse/driver.js.git | `1c77160` | 2026-10-18 | — | MIT | 27 | 1c77160392e1e2ade13c2d9edf646c75ce098aad |
 | `embla-carousel` | https://github.com/davidjerleke/embla-carousel.git | `85a5e3c` | 2026-09-12 | — | MIT | 11, 13, t24, t27 | 85a5e3cdb69756d6e139e697665cee72e1150e05 |
 | `file-type` | https://github.com/sindresorhus/file-type | `32b087c` | 2026-09-17 | — | MIT | 14 | 32b087c6eaa2c03a083f599cf2f91fe9d1aba452 |
 | `focus-trap` | https://github.com/focus-trap/focus-trap.git | `4db600b` | 2026-09-23 | — | MIT | 13, t06, t30 | 4db600b20240da1455fc0d899610b60b1c4cd576 |
@@ -50,6 +53,7 @@ Total: **123 clones**.
 | `getlayers-getlayers-plugin` | https://github.com/textura-agency/getlayers-plugin | `a5224e2` | 2026-10-15 | — | nenhuma (sem LICENSE nem campo no package.json) | 16, t30, t34 | a5224e2f98ee8f4a2cd4fb031f19c8530eb0de39 |
 | `getlayers-next16-claude-starter` | https://github.com/textura-agency/next16-claude-starter | `4ce3ade` | 2026-10-14 | — | Unlicense | 16, t30, t34 | 4ce3ade04ed0c21f38d9b476e079f02a18273463 |
 | `govuk-frontend` | https://github.com/alphagov/govuk-frontend.git | `69b59f5` | 2026-10-23 | `packages/govuk-frontend/src` | MIT | 20 | 69b59f558003f05e7f444eae1c6f5bc570cf7226 |
+| `grafana` | https://github.com/grafana/grafana.git | `94b1c84` | 2026-10-24 | `packages/grafana-ui/src/components` | AGPL-3.0 (package.json: AGPL-3.0-only) | 27 | 94b1c84d357bfef5cd0aa9505c5dbc02974ae00e |
 | `growthbook` | https://github.com/growthbook/growthbook.git | `7c856b5` | 2026-10-23 | `packages/sdk-js` `packages/sdk-react` | MIT (package.json: Mixed) | 25 | 7c856b5c2a80ceb88ce782b6f94ef4dc20efc9aa |
 | `gsap` | https://github.com/greensock/GSAP.git | `13e2b79` | 2026-04-13 | — | Standard 'no charge' license: https://gsap.com/standard-license. (package.json) | 06, 13, t27 | 13e2b790546426a1a2e0e9b409f3f8dc6d6611f2 |
 | `gui-challenges` | https://github.com/argyleink/gui-challenges.git | `82317d0` | 2025-02-19 | — | Apache-2.0 | 10, 13, t03, t21 | 82317d0d04c4f38ddf781439e282aa67ecb5b7f6 |
@@ -79,6 +83,8 @@ Total: **123 clones**.
 | `next-view-transitions` | https://github.com/shuding/next-view-transitions.git | `67326d6` | 2026-03-06 | — | MIT | 08, t13, t27 | 67326d61a13b2bf92eb2eaccd6212cfec62ddb91 |
 | `nextjs-subscription-payments` | https://github.com/vercel/nextjs-subscription-payments | `bdd0813` | 2025-01-23 | — | MIT | — | bdd0813206e47e6b218d42f15a7976c8a0d3c3eb |
 | `nim` | https://github.com/ibelick/nim | `f797dc5` | 2025-12-18 | — | nenhuma (sem LICENSE nem campo no package.json) | — | f797dc5f2689a5e28bd9d6d93b767e9fbbd10bec |
+| `novel` | https://github.com/steven-tey/novel.git | `fa95098` | 2025-01-18 | `apps` `packages` | Apache-2.0 | 27 | fa95098e66476c466faebb8211baa5869c101a9c |
+| `novu` | https://github.com/novuhq/novu.git | `ab67be7` | 2026-10-24 | `packages/js` `packages/react` | nenhuma (sem LICENSE nem campo no package.json) | 27 | ab67be77bfdd6123962c4cd65fc31aef7b230199 |
 | `nuqs` | https://github.com/47ng/nuqs.git | `3d19541` | 2026-10-19 | `packages/nuqs` | MIT | 17, 20, t30 | 3d19541cc58038e87f71df1ca5191fe0cf7de9b0 |
 | `observable-plot` | https://github.com/observablehq/plot.git | `535723d` | 2026-09-01 | `src` | ISC | 23 | 535723d5e433727720d9b673c31622821bb03210 |
 | `open-props` | https://github.com/argyleink/open-props.git | `530682d` | 2026-08-10 | — | MIT | 10, t02, t04, t21, t22 | 530682d04327f842f56bb1ec33cf84a3cadb3876 |
@@ -94,10 +100,12 @@ Total: **123 clones**.
 | `quicklink` | https://github.com/GoogleChromeLabs/quicklink.git | `e2f081b` | 2026-08-04 | — | Apache-2.0 | 11, t26 | e2f081b78f518a108a47b9046428a36f96f74f1e |
 | `qwik` | https://github.com/QwikDev/qwik.git | `83a98c2` | 2026-10-01 | `packages/qwik/src/core/state` `packages/qwik/src/loader` | MIT | 11, t01 | 83a98c261d9d0977fe3a862e828d16c965b72b1e |
 | `ratelimit-js` | https://github.com/upstash/ratelimit-js | `fccd840` | 2026-09-18 | — | MIT | 14 | fccd840d6e0f893f50bc677107fba4d913a414e3 |
+| `react-admin` | https://github.com/marmelab/react-admin.git | `089c902` | 2026-10-22 | `packages/ra-core` `packages/ra-ui-materialui` | MIT | 27 | 089c9021ad5130e77b718004f94024695373d08b |
 | `react-bits` | https://github.com/DavidHDev/react-bits.git | `e12c221` | 2026-10-19 | — | Commons Clause + MIT | 05, 08, 16, t07, t10, t27, t30, t34 | e12c22192ac7b4b452c5e2feb9b586d74765d696 |
 | `react-day-picker` | https://github.com/gpbl/react-day-picker.git | `a3a3cd2` | 2026-10-21 | `packages/react-day-picker` | MIT | 22 | a3a3cd26fd5e43092ec9fb5839d64f9c07dadd2a |
 | `react-email` | https://github.com/resend/react-email.git | `e0561e1` | 2026-10-16 | `packages/editor` `packages/react-email` `packages/render` `packages/ui` `skills` | MIT | 22 | e0561e164e9c28859d24373804e30b364931ee77 |
 | `react-spectrum` | https://github.com/adobe/react-spectrum.git | `338cf2e` | 2026-10-23 | `packages/@react-aria/utils/src` `packages/react-aria-components` `packages/tailwindcss-react-aria-components` `starters/tailwind` | Apache-2.0 | 17 | 338cf2e1940e395c899e79b7ac09eb0de6b1cea7 |
+| `refine` | https://github.com/refinedev/refine.git | `2352eb5` | 2026-09-10 | `packages/core` `packages/kbar` `packages/refine-ui` | MIT | 27 | 2352eb5b6539e2f39ad9aef652279ad1dcf2c467 |
 | `reui` | https://github.com/keenthemes/reui.git | `067aa0d` | 2026-10-16 | `packages` `registry` `registry-reui` | MIT | 17 | 067aa0dc7f8bbfec1cd76fc5ad31f842be5f569a |
 | `SaaS-Boilerplate` | https://github.com/ixartz/SaaS-Boilerplate | `e3952a7` | 2026-08-21 | — | MIT | 14, 15 | e3952a7ed5b0ef172ac4363c4644b8c334d1094b |
 | `saas-starter` | https://github.com/nextjs/saas-starter | `6e33e58` | 2025-12-11 | — | MIT | 15 | 6e33e58b1e553a41fe22e6b941a7229a002de361 |
@@ -116,6 +124,7 @@ Total: **123 clones**.
 | `starlight` | https://github.com/withastro/starlight | `e4a3d82` | 2026-10-01 | — | MIT | — | e4a3d82262d62677665cf2dd5ad9a1ba3ae2aa6a |
 | `storybook` | https://github.com/storybookjs/storybook.git | `d394f94` | 2026-10-23 | `code/addons/a11y` `code/addons/mcp` `code/frameworks/nextjs-vite` `code/lib/mcp` | MIT | 22 | d394f947b34e444daf416a02368e568ddc56a7ff |
 | `style-dictionary` | https://github.com/style-dictionary/style-dictionary.git | `745264a` | 2026-10-16 | `docs` `lib` | Apache-2.0 | 22 | 745264a62d01037581c6654fb4ac66bb3d245f07 |
+| `supabase` | https://github.com/supabase/supabase.git | `7e866ef` | 2026-10-23 | `apps/studio/components/interfaces/Home` `apps/studio/components/ui` `packages/ui-patterns` | Apache-2.0 | 27 | 7e866ef83e89e35cdda45a6c98abd069d5fa1b2f |
 | `tailwind-landing-page-template` | https://github.com/cruip/tailwind-landing-page-template | `909e38e` | 2025-12-12 | — | nenhuma (sem LICENSE nem campo no package.json) | 15 | 909e38e3249ac575017864a202188b48ef016c9c |
 | `tailwindcss` | https://github.com/tailwindlabs/tailwindcss.git | `fa81d69` | 2026-09-25 | — | MIT | 10, 21, t02, t05, t22 | fa81d697fe572a10ac150d18964a093a7a874081 |
 | `tanstack-form` | https://github.com/TanStack/form.git | `2216fde` | 2026-10-01 | `packages/form-core/src` `packages/react-form-nextjs` `packages/react-form/src` | MIT | 20 | 2216fdedf0a5ff17e4ef8567e1321442639b96ca |

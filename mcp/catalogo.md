@@ -3,7 +3,7 @@
 > Servidores MCP (Model Context Protocol) que a base testou por **aperto de mão** (`ferramentas/mcp-aperto-de-mao.mjs`:
 > `initialize` + `tools/list` por stdio) ou leu no código. Versão fixada com ≥ 2 semanas de publicação na data do teste
 > (METODO §10). A configuração pronta está em [mcp.json.exemplo](mcp.json.exemplo). Atualizado em 2026-10-23 a partir
-> dos docs 16, 19, 22 e 23; rodada 5 (doc 25) em 2026-10-23.
+> dos docs 16, 19, 22 e 23; rodadas 5 e 6 (docs 25 e 27) em 2026-10-23.
 >
 > **Antes de configurar:** confira de novo a versão (`npm view <pacote> time --json`), refaça o aperto de mão e leia as
 > flags de coleta de dados. MCP é código de terceiros rodando com as permissões do agente.
@@ -20,6 +20,7 @@
 | `@openfeature/mcp` | 0.0.22 (2026-05-12) | 2026-10-23 | `package.json` sem licença; repositório Apache-2.0 | **2**: `install_openfeature_sdk`, `ofrep_flag_eval` | — | guia de instalação do SDK; pouco a acrescentar | 23 §0.3 |
 | `@shopify/dev-mcp` | 1.16.0 (2026-09-25) | 2026-10-23 | ISC | **5**: `feedback`, `learn_shopify_api`, `search_docs_chunks`, `validate`, `validate_theme` | `OPT_OUT_INSTRUMENTATION=true` desliga a telemetria | só para quem desenvolve para Shopify | 25 §0.5 |
 | `@growthbook/mcp` | 2.2.0 (2026-10-06) | 2026-10-23 | MIT | **4** genéricas: `growthbook_api_read`, `growthbook_api_write` (**escrita**), `growthbook_list_skills`, `growthbook_read_skill` (anuncia "GrowthBook MCP Thin 2.2.0") | `GB_API_KEY` (use chave só de leitura) + `GB_EMAIL` | testes A/B e flags, se o GrowthBook for adotado | 25 §0.5 |
+| `@supabase/mcp-server-supabase` | 0.13.0 (2026-09-17) | 2026-10-23 | Apache-2.0 | **13** com `--read-only --project-ref`: `search_docs`, `list_tables`, `list_extensions`, `list_migrations`, `execute_sql`, `query_logs`, `get_advisors`, `get_project_url`, `get_publishable_keys`, `generate_typescript_types`, `list_edge_functions`, `get_edge_function`, `list_branches` | sempre `--read-only` e `--project-ref`; `execute_sql` continua, em transação só de leitura [LIDO]; token por env | projetos em Supabase | 27 §0.5 |
 | `a11y-mcp` | 1.1.0 (2026-09-13) | 2026-10-23 | MPL-2.0 | **2**: `audit_webpage`, `get_summary` (axe) | — | dispensável se o axe já roda por script | 22 §0.3 |
 | `lighthouse-mcp` | 0.1.17 (2026-09-13) | 2026-10-23 | MIT | **2**: `run_audit`, `get_performance_score` | — | dispensável: `lighthouse_audit` do chrome-devtools-mcp | 22 §0.3 |
 | `figma-developer-mcp` | 0.13.2 (2026-06-18) | 2026-10-23 | MIT | **2**: `get_figma_data`, `download_figma_images` (subiu com chave fictícia) | pede token pessoal do Figma | só se o design viver no Figma | 22 §0.3 |

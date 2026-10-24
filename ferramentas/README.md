@@ -18,6 +18,7 @@ Python 3.14 da máquina e, nos exemplos de navegador, o Puppeteer/Playwright de 
 | `conferir-links.mjs` | confere o status HTTP das tabelas de `links/*.md` (HEAD, GET de reserva, pausa) e reescreve "Conferido em"/"Status" | `node ferramentas/conferir-links.mjs [links/arquivo.md] [--pausa=800]` |
 | `gerar-lista-videos.mjs` | gera `links/videos-ux.md` com todos os vídeos estudados nos docs (título, canal, data, origem do conteúdo, docs) — serve para não repetir ID | `node ferramentas/gerar-lista-videos.mjs` |
 | `capturar-telas.mjs` | capturas da primeira dobra (1440×900 e 375×812) de páginas públicas com o Chrome headless, nome padrão do `DRIVE.md`; uma carga por largura, pausa, sem clique | `node ferramentas/capturar-telas.mjs --rodada=05 --saida=<scratch>/capturas lista.tsv` (Playwright de `~/.cache/k2con-qa`) |
+| `medir-repo.py` | medição por grep de um repositório de front-end (mesmo critério em todas as rodadas): arquivos, `'use client'`, `style=`, reduced motion, `aria-*`, `role=`, `<label`, deps pesadas → linha Markdown | `python -I ferramentas/medir-repo.py repos_ref/<a> repos_ref/<b>` |
 | `exemplo-k2con-webkit-gaveta.mjs` | **exemplo** de checagem no WebKit (motor do Safari) via Playwright: suporte a `::details-content`, resumo oculto no desktop, campo escondido a 375 px | ver cabeçalho |
 
 Regras: credenciais só por variável de ambiente (nunca em argumento nem em arquivo); rodar só contra ambiente local de

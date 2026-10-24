@@ -1,7 +1,7 @@
 # Links — vídeos de UX, design e front-end estudados
 
 > **Gerado** por `node ferramentas/gerar-lista-videos.mjs` em 2026-10-24 a partir das fichas dos docs numerados (não edite
-> à mão). Total: **91 vídeos**. A ficha de cada um (lições, citação, fonte) está no doc de origem.
+> à mão). Total: **111 vídeos**. A ficha de cada um (lições, citação, fonte) está no doc de origem.
 > Status HTTP **não conferido** de propósito: o YouTube bloqueia pedidos em massa desta rede (METODO §7, `IpBlocked`).
 > Antes de escolher um vídeo novo, procure o ID aqui para não repetir.
 
@@ -98,3 +98,23 @@
 | [C18 — The latest from Google Pay and Google Wallet (Google I/O 2026)](https://www.youtube.com/watch?v=prVc7FamKsU) | Android Developers (Edson Yanaga, Kushagra Patel, Gokmen Goksel) · 2026-05-21 · 18:44 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
 | [C19 — Always Have Direct Links to "Return Policy" and "Shipping Info" in the Footer](https://www.youtube.com/watch?v=B6LxFDAEwQk) | Baymard Institute · 2025-06-24 · 3:21 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
 | [C20 — Why Your UX Needs a Trust Audit (Boagworld)](https://www.youtube.com/watch?v=xYVap36QS2M) | Boagworld (Paul Boag) · 2025-08-19 · 58:51 | SEM TRANSCRIÇÃO: descrição | 26 | — | não conferir |
+| [S01 — 3 Ways to Onboard New Users](https://www.youtube.com/watch?v=GGRF-B6DgeI) | NNgroup · 2021-07-30 · 2:57 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S02 — Onboarding: Skip it When Possible](https://www.youtube.com/watch?v=OO0jveK-x0w) | NNgroup · 2021-01-15 · 2:30 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S03 — Empty States in Application Design: 3 Guidelines](https://www.youtube.com/watch?v=MUh3xyvEWDE) | NNgroup · 2022-10-14 · 3:21 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S04 — Data Visualizations for Dashboards](https://www.youtube.com/watch?v=6arCpof4XIM) | NNgroup · 2020-12-11 · 3:42 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S05 — Alert Fatigue in User Interfaces](https://www.youtube.com/watch?v=L7NNtBlD6uc) | NNgroup (Page Laubheimer) · 2022-12-16 · 3:23 | SEM TRANSCRIÇÃO: descrição | 28 | — | não conferir |
+| [S06 — How to Fit Big Tables on Small Screens](https://www.youtube.com/watch?v=s7nvF1PuAWY) | NNgroup · 2021-08-20 · 4:00 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S07 — Comparison Tables: 5 Scenarios When Not to Use Them](https://www.youtube.com/watch?v=POsaV2YzRr8) | NNgroup · 2025-04-09 · 3:04 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S08 — Designing Complex Applications: A Framework](https://www.youtube.com/watch?v=8uuIM6JBDXA) | NNgroup · 2021-06-11 · 3:32 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S09 — Tesler's Law: Shift Complexity to Simplify UX](https://www.youtube.com/watch?v=mOaAFBlfTdg) | NNgroup (Lola Famulegun) · 2025-11-24 · 3:19 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S10 — Usability Heuristic 7: Flexibility and Efficiency of Use](https://www.youtube.com/watch?v=LoTdRTBB8BQ) | NNgroup · 2019-08-16 · 2:55 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S11 — Command Palette \| UX Patterns #1](https://www.youtube.com/watch?v=z5tfqJte2oc) | Alicja Suska (Outdraw Academy) · 2023-06-14 · 10:29 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S12 — WWDC25: Elevate the design of your iPad app](https://www.youtube.com/watch?v=QYUFSEcwx4U) | Apple Developer · 2025-06-09 · 15:20 | TRANSCRIÇÃO OFICIAL | 28 | — | não conferir |
+| [S20 — Vertical Navigation](https://www.youtube.com/watch?v=PlSFEn97FgM) | NNgroup · 2022-10-10 · 2:23 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S13 — Designing Effective App Permission Requests](https://www.youtube.com/watch?v=QNAR5EMtZsU) | NNgroup · 2019-02-15 · 3:09 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S14 — Transactional Notification 101](https://www.youtube.com/watch?v=79s5U_habh8) | NNgroup · 2024-02-07 · 4:27 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S15 — People Won't Use That AI Feature: Major Challenges in AI UX (WaysConf 2025)](https://www.youtube.com/watch?v=Bx3CaFfmqzA) | WaysConf (Kate Moran, NN/g) · 2026-01-13 · 44:55 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S16 — Don't Start with AI, Start with the Problem](https://www.youtube.com/watch?v=hIqqLppXJPs) | NNgroup (Caleb Sponheim) · 2026-01-12 · 4:08 | SEM TRANSCRIÇÃO: descrição | 28 | — | não conferir |
+| [S17 — Outcome-Oriented Design: The Era of AI Design](https://www.youtube.com/watch?v=orvtAMGBgPE) | NNgroup · 2026-03-23 · 3:32 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S18 — Informative Microcopy: Titles, Headings, Cards, and More (prévia de curso)](https://www.youtube.com/watch?v=nVKF8eS4EZM) | NNgroup · 2026-05-13 · 4:23 | SEM TRANSCRIÇÃO: texto-base | 28 | — | não conferir |
+| [S19 — Config 2025: Crafting quality that endures](https://www.youtube.com/watch?v=pCil7YNhNCU) | Figma (Karri Saarinen, Linear) · 2025-05-12 · 20:03 | SEM TRANSCRIÇÃO: descrição | 28 | — | não conferir |
