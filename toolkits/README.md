@@ -16,10 +16,12 @@ lugar de cada toolkit. **Quem atualiza:** o orquestrador, quando uma rodada traz
 | `auditoria-botoes-campos.py` | grep de usabilidade: telas com mais de um primário, campos sem `autoComplete`/`inputMode` | `python -I ferramentas/auditoria-botoes-campos.py <app>` |
 | `auditoria-tabelas-largas.py` | tabelas com 7+ colunas e células com 3+ ações | `python -I ferramentas/auditoria-tabelas-largas.py <app>` |
 | `exemplo-k2con-*.mjs` (5) | exemplos de checagem de comportamento com Puppeteer/Playwright (envio único, `<details>`, `:user-invalid`, reduced motion, WebKit) | ver cabeçalho de cada um |
+| `medir-repo.py` | grep padronizado de um repositório (sem JS, CSP, reduced motion, a11y, deps) | `python -I ferramentas/medir-repo.py repos_ref/<nome>` |
 | `gerar-manifesto-repos-ref.mjs` | gera `repos_ref/MANIFESTO.md` | `node ferramentas/gerar-manifesto-repos-ref.mjs` |
 | `clonar-repos-ref.mjs` | reconstrói `repos_ref/` pelo manifesto | `node ferramentas/clonar-repos-ref.mjs [--fixar] [nomes]` |
 | `conferir-links.mjs` | confere o status HTTP das tabelas de `links/` | `node ferramentas/conferir-links.mjs [arquivo]` |
 | `gerar-lista-videos.mjs` | gera `links/videos-ux.md` com todos os vídeos estudados | `node ferramentas/gerar-lista-videos.mjs` |
+| `capturar-telas.mjs` | capturas da 1ª dobra (1440 e 375 px) com o Chrome headless, nome padrão do DRIVE.md | `node ferramentas/capturar-telas.mjs --rodada=NN --saida=<scratch> lista.tsv` |
 
 Detalhes: [ferramentas/README.md](../ferramentas/README.md).
 

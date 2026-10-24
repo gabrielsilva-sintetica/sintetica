@@ -87,5 +87,17 @@ Log:
 - 2026-10-23 — Integração: manifesto (123 clones), `links/videos-ux.md` (91), inventário do DRIVE.md (+38 linhas), `links/ecommerce-conversao.md` (+10 links), `links/grandes-marcas.md` novo (20 sites + 20 apps; todos responderam ao conferidor), `mcp/catalogo.md` (+2 testados, +3 lidos), **tópico 36 novo** (padrões de grandes marcas), README (2 linhas de docs, clones, "Comece aqui"), tópico 30 (índice 36, erratas da rodada 5, 4 linhas no mapa, 2 de confiança), README das execuções, PLANO (rodada 5 feita + trocas), `agente/especificacao.md` (critério de páginas públicas, histórico).
 - 2026-10-23 — Listas (a)–(d) dos docs 25 e 26 enviadas ao Controle (entregue; leitura não confirmada pela rota), com a **prioridade 0**: telefone e nome do contato na URL do redirecionamento de erro do `/p/[slug]` (achado pelos dois docs).
 - 2026-10-23 — Higiene: projeto 2,499 GB (quase tudo `repos_ref/`, material de estudo, não cache) + temporários 0,072 GB. Os 72 MB são o scratchpad de uma sessão antiga (rodadas 1–4): **remoção bloqueada** pelo ambiente (pasta de outra sessão protegida) — fica para o humano, se quiser. Meus temporários apagados (KB).
+- 2026-10-23 — Commit `92f82ab` (rodada 5) → `git merge --no-ff rodada-05` (`43d5e4e`) → push; `git status` limpo. **Rodada 5 pronta.**
+
+### T5 — Tarefa D: rodada 6 (docs 27 e 28)
+Estado: em andamento
+Log:
+- 2026-10-23 — Branch `rodada-06` criada a partir de `43d5e4e`.
+- 2026-10-23 — **Bloqueio do ambiente:** abrir sessão nova só é aceito num turno iniciado por mensagem do humano; este turno foi aberto pelo aviso de fim das sessões da rodada 5, e o `start_session` foi recusado. Decisão (prompt D3: "se preferir fazer sozinho, faça um doc de cada vez"): faço os docs 27 e 28 nesta sessão, em sequência, com os mesmos briefs de `instrucoes/` e um MD de execução para cada doc.
+- 2026-10-23/24 — Doc 27 (MD 27 fechado): 10 repos (Liveblocks pela API: nome de arquivo com `*` impede o clone no Windows), 10 links, 20 sites a 1440/375 px com roteiro de extração em JS + 4 páginas de preço, 20 apps (Google Play lido no navegador embutido — o WebFetch trunca a página), Supabase MCP 0.13.0 (13 ferramentas), 40 capturas sem bloqueio. Scripts novos: `ferramentas/medir-repo.py`.
+- 2026-10-23/24 — Doc 28 (MD 28 fechado): 20 vídeos; `IpBlocked` no 1º pedido; 1 transcrição oficial (Apple), 15 textos-base NN/g/guia da autora, 4 descrições; páginas de vídeo da NN/g não têm transcrição.
+- 2026-10-24 — Integração: manifesto (132 clones), `links/videos-ux.md` (111), DRIVE.md (+40), `links/` (+40 sites/apps em `grandes-marcas.md`, +22 em `ux-pesquisa.md`, +4 em `design-systems.md`, +1 MCP; todos responderam), `mcp/` (+Supabase), tópico 36 (passos 11–16), README, tópico 30 (índice, erratas, 4 linhas no mapa, 2 de confiança), README das execuções, PLANO, `agente/especificacao.md`, `ferramentas/` e `toolkits/`.
+- 2026-10-24 — Listas (a)–(d) dos docs 27 e 28 enviadas ao Controle (entregue; leitura não confirmada).
+- 2026-10-24 — Higiene: projeto 2,561 GB (+62 MB de clones novos, material de estudo) + temporários 0,072 GB (scratchpad protegido da sessão antiga); venv, metadados, capturas e cache do npm já apagados ao longo da rodada. `Higiene: 2,63 GB → 2,63 GB`.
 
 ## Sessões

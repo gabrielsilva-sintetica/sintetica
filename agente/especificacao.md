@@ -54,6 +54,7 @@
 - **Typecheck, lint e build** no fim (não a cada arquivo).
 - **Antes/depois medido** para mudanças de desempenho (LCP/INP com CPU calibrada) e de tarefa (tempo, cliques), quando aplicável.
 - Toda proposta cita a regra e a evidência; o que é [INFERÊNCIA] está marcado.
+- **Menus e ações repetidas:** botão de menu expõe o estado (`aria-expanded`) ou usa `<details>`; links e botões repetidos têm nome acessível único (objeto no nome).
 - **Páginas públicas:** todo `<form>` com `method` e `action`; todo campo com rótulo ligado por `id`; um `main` que é alvo do "pular para o conteúdo"; nenhum dado pessoal (nome, telefone, e-mail, documento) em URL de redirecionamento ou de e-mail (tópico 36).
 
 ## 6. Limites e riscos
@@ -81,5 +82,6 @@ Backlog (com motivo): <lista>
 3. Testar o harness na K2CON (branch nova) e comparar com o que as frentes manuais acharam.
 
 ## Histórico
+- 2026-10-24 — Rodada 6: (i) **roteiro de extração em JS** usado nos 20 sites (landmarks, "pular" e alvo, h1, CTAs, forms, campos sem rótulo, regras reduced-motion, autoplay, cookies, menu e `aria-expanded`, alvos < 24 px) — é a semente da auditoria automática do agente (§8 passo 2); (ii) `ferramentas/medir-repo.py` padroniza a medição de repositórios; (iii) critérios novos (§5): botão de menu com estado, nome acessível único em ações repetidas; (iv) fontes novas: docs 27–28 e tópico 36 §Rodada 6.
 - 2026-10-23 — Rodada 5: (i) auditoria de site de terceiro não é confiável — 15 de 34 alvos bloqueiam navegador automatizado; o agente audita o **próprio** ambiente; (ii) critério novo para páginas públicas (§5); (iii) fonte nova: tópico 36; (iv) tarefa candidata: auditar landing page contra a persona (lacunas, objeções, provas) antes de publicar (doc 26 C14).
 - 2026-10-23 — v0 escrita pelo orquestrador a partir dos docs 16–24, tópicos 34–35 e das três aplicações na K2CON.

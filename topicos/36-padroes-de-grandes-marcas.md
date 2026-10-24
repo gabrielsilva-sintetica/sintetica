@@ -5,7 +5,7 @@
   cada padrão para outro produto **sem JS obrigatório e com CSP estrita**.
 - Rodada 5 (doc 25 + doc 26): comércio e conversão — formulário nativo, data de entrega, prova com contexto, botão que
   diz o que acontece, garantia perto da decisão, confiança em degraus, dado pessoal fora da URL.
-- Rodadas 6 (SaaS: onboarding, painéis, densidade) e 7 (moda, arte, editorial) ampliam este guia nas seções próprias.
+- Rodada 6 (docs 27–28): SaaS — primeiro uso sem tour, vazio com tipo, menus com semântica, painéis e tabelas densas, atalhos; a rodada 7 (moda, arte, editorial) amplia na seção própria.
 
 ## Quando usar / quando NÃO usar
 - Use ao desenhar ou revisar página pública que pede ação (landing page, cadastro, PDP, formulário de contato), checkout
@@ -79,6 +79,49 @@ falha** (as ações principais são `<form>`).
 - `/llms.txt` e versão Markdown das páginas públicas (Vercel Shop, Growth.Design, Baymard, Really Good Emails) — só o
   que já é público, sem dado de usuário [LIDO doc 25 §5.11].
 
+## Receita genérica (rodada 6 — tecnologia e SaaS: primeiro uso, painéis e produtividade)
+
+### Passo 11 — Primeiro uso sem tour
+- Nada de tour nem modal de boas-vindas obrigatório; a interface se explica e a ajuda é "puxada" no lugar (`<details>`
+  "Como funciona?") — NN/g (doc 28 S01–S02).
+- Para produto com configuração inicial, uma lista de **primeiros passos com progresso**, calculada no servidor, que some
+  quando termina (Appcues, Driver.js 1.10; doc 27 (d)1).
+
+### Passo 12 — Vazio com tipo, status verdadeiro e uma ação
+- Tipos: primeiro uso, sem resultados (com "Limpar filtros"), sem acesso (dizendo quem libera), aguardando/configurar
+  (PatternFly, Pajamas, Cloudscape — doc 27 §1.3–§1.9).
+- Nunca "sem registros" durante o carregamento; erro nunca vira vazio (doc 28 S03, Cloudscape).
+- O primário do cabeçalho some enquanto o vazio mostra a mesma ação; o rótulo é o mesmo nos dois lugares (Grafana,
+  Cloudscape).
+
+### Passo 13 — Menu e ações com semântica
+- Botão de menu expõe o estado (`aria-expanded`) — só 8 de 20 sites de tecnologia acertam; `<details>` resolve sem JS.
+- "Pular para o conteúdo" aponta para um alvo que existe (9 de 20 funcionam; o Slack aponta para o vazio).
+- Ações repetidas (por linha, por plano) têm nome acessível único: "Select plan" 3× (Figma), "COMEÇAR" 4× (Slack) e
+  "Open Dialog" 6× (Webflow) são o anti-exemplo.
+- Item indisponível agora fica **desabilitado com motivo**; o que o perfil nunca terá não aparece (WWDC25 iPad).
+
+### Passo 14 — Painel, alertas e tabelas
+- Gráfico de relance em barras e linhas; sem pizza, rosca, medidor ou 3D; cor só como reforço (NN/g, doc 28 S04).
+- Alertas classificados (crítico / pede ação / informativo) e um destaque crítico por tela (doc 28 S05).
+- Tabela larga no celular: cabeçalho e primeira coluna fixos (`position: sticky`), coluna cortada na borda como sinal de
+  rolagem (doc 28 S06). Comparação só com ≤ 5 opções; no celular, 2 por vez (S07).
+- Ações em lote sem JS: caixas de seleção no próprio `<form method="post">` + um botão (doc 28 (b)1).
+
+### Passo 15 — Atalhos e paleta de comandos (quando houver)
+- Atalho escrito ao lado da ação (Raycast, VS Code); paleta anunciada por botão visível; retorno depois de executar
+  (doc 28 S10–S11).
+- Atalho de tecla única só com opção de desligar (Jira; WCAG 2.1.4). Sem JS, a "paleta" é uma página de busca GET que
+  lista destinos e ações (doc 24 (b)6).
+
+### Passo 16 — Consentimento, dados e IA na vitrine
+- Banner de cookies com "Rejeitar" no primeiro nível e no mesmo peso (3 de 20: Microsoft, Netlify, Atlassian) e que não
+  cobre a dobra do celular.
+- Resumo de dados no formato do rótulo do Google Play (o que coleta, com quem compartilha, proteção, exclusão) — 8 de 18
+  apps declaram não compartilhar; o Linear não coleta nada.
+- IA: problema antes da tecnologia, nome descritivo, ícone com texto, sugestão visualmente distinta (NN/g, doc 28
+  S15–S17); 9 de 20 heróis de tecnologia já abrem falando de IA.
+
 ## Parâmetros recomendados
 | Item | Valor |
 |---|---|
@@ -134,7 +177,13 @@ falha** (as ações principais são `<form>`).
 - **Portal de Parceiros da K2CON** (só leitura): o formulário público `/p/[slug]` já é POST curto; os dois docs da rodada
   acharam que o redirecionamento de erro levava nome e telefone na URL — exemplo do Passo 6.
 
+- **Rodada 6 (2026-10-23/24):** 20 sites de tecnologia (Apple, Google Store, Microsoft, Samsung, Datadog, Netlify, RD
+  Station, Notion, Figma, Framer, Webflow, GitHub, Atlassian, Slack, Dropbox, Airtable, Superhuman, Raycast, Anthropic,
+  Cloudflare) e 20 apps (Notion, Figma, Linear, Slack, Discord, Zoom, Google Docs, Gmail, Teams, Trello, Asana, Miro,
+  Canva, VS Code, Raycast, 1Password, Todoist, Calendly, Jira, HubSpot) — fichas e capturas no doc 27 §3–§4; vídeos no doc 28.
+
 ## Fontes
+Doc 27 (2026-10-23/24: §0–§8, capturas `r06-`), doc 28 (S01–S20, §2–§4),
 Doc 25 (2026-10-23: §0–§8, capturas no Drive `capturas/` com prefixo `r05-`), doc 26 (2026-10-23: C01–C20, §2–§4),
 doc 23 §2.9 (Flags SDK), links em [links/grandes-marcas.md](../links/grandes-marcas.md) e
 [links/ecommerce-conversao.md](../links/ecommerce-conversao.md).

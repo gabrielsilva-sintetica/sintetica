@@ -18,6 +18,7 @@
 | 3ª expansão | 22 (10 repos + 10 links; 4 MCPs) | 2026-10-23 |
 | 4ª expansão | 23 (`23_mais_repos_e_links_estudados_r4.md`: 10 repos + 10 links; 3 MCPs; `csp_evaluator` na CSP real da K2CON) · 24 (`24_mais_videos_ux_estudados_r3.md`: 21 vídeos; 4 transcrições oficiais) | 2026-10-23 |
 | 5 | 25 (`25_rodada5_repos_links_sites_apps.md`: 10 repos, 10 links, 20 sites, 20 apps; 2 MCPs; 38 capturas) · 26 (`26_rodada5_videos.md`: 20 vídeos) — guia novo: tópico 36 | 2026-10-23 |
+| 6 | 27 (`27_rodada6_repos_links_sites_apps.md`: 10 repos, 10 links, 20 sites, 20 apps; Supabase MCP; 40 capturas) · 28 (`28_rodada6_videos.md`: 20 vídeos) — tópico 36 ampliado | 2026-10-24 |
 
 ## Cotas por rodada (5ª em diante)
 | Tipo | Quantidade | Doc |
@@ -64,6 +65,8 @@ formulário curto × longo, preço e planos, testes A/B na prática, mobile comm
 
 ## Rodada 6 — Tecnologia e SaaS: onboarding, painéis e produtividade
 Foco: primeiro uso, painéis, tabelas e filtros densos, atalhos e paleta de comandos, notificações, formulários complexos.
+
+> Feita em 2026-10-23/24 (docs 27 e 28). Trocas: Linear, Stripe e Vercel (sites já no doc 20) → Datadog, Netlify, RD Station; Salesforce Lightning (só JS) → Cloudscape; Liveblocks lido pela API (não clona no Windows); Shepherd.js descartado por ser AGPL (ficou Driver.js).
 
 **Repositórios (candidatos):** Refine (framework de admin), React Admin, cmdk (paleta de comandos), Driver.js ou
 Shepherd.js (tour guiado), Novu (central de notificações), Plate ou Novel (editor), Liveblocks (colaboração, só leitura do
