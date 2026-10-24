@@ -7,6 +7,9 @@
 > Detalhe de branches no Antigravity e imagem gerada: [instrucoes/rituais-eficiencia-e-branches.md](instrucoes/rituais-eficiencia-e-branches.md).
 > Explicação do método inteiro: [continuidade/](continuidade/README.md).
 
+> **Objetivo que todo ritual serve:** [MANIFESTO.md](MANIFESTO.md). Antes de estudar ou escrever, pergunte: isto alimenta
+> o índice de conceitos, conecta uma peça ao índice ou aproxima o agente de polimento? Se não, não é trabalho daqui.
+
 ---
 
 ## 0. A unidade de trabalho

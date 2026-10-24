@@ -76,6 +76,9 @@ Docs de estudo (pasta-pai): 01 Sintetica arquitetura, 02 Web Star análise, 03 c
 
 Pastas do super-repositório (desde 2026-10-23, MD 36): [`mcp/`](../mcp/catalogo.md) (10 MCPs testados por aperto de mão + 5 lidos, JSON pronto), [`cli/`](../cli/README.md), [`apis/`](../apis/README.md), [`toolkits/`](../toolkits/README.md), [`links/`](../links/README.md) (121 links em 10 temas com status HTTP conferido + 71 vídeos gerados dos docs), [`instrucoes/`](../instrucoes/README.md) (briefs de rodada) e [`agente/`](../agente/especificacao.md) (especificação v0 do agente de otimização). Entrada de agentes: [`AGENTS.md`](../AGENTS.md).
 
+Objetivo do repositório (2026-10-24): [MANIFESTO.md](../MANIFESTO.md) — o índice de conceitos (design, layout, UX,
+performance, branding, copywriting) liga todo o resto e prepara o agente de polimento.
+
 Rituais e continuidade (2026-10-24): [RITUAIS.md](../RITUAIS.md) é leitura obrigatória de todo agente; o método
 inteiro explicado, o estado e os próximos atos estão em [continuidade/](../continuidade/README.md).
 

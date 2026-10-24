@@ -33,6 +33,24 @@ aponta para o repositório e repete as regras abaixo (a fonte é este arquivo).
    - Sem o `G:` (outra máquina): peça ao humano para arrastar para a pasta e registre aqui.
 6. **Mudou a estrutura?** Atualize este arquivo no mesmo commit.
 
+## Backup do repositório (pasta pronta; backup só quando o Gabriel pedir)
+- **Pasta:** Drive › Computadores › `Documents` › `Sintetica` › **`repo`** —
+  [abrir](https://drive.google.com/drive/folders/1vh3Q2NSPfpJ27zow9jqkOtW46zRrjHv3) · ID `1vh3Q2NSPfpJ27zow9jqkOtW46zRrjHv3`.
+  É a pasta local `C:\Users\Gabriel\Documents\Sintetica\repo`, sincronizada pelo Drive para Desktop (backup de
+  "Documentos"): o que for gravado ali sobe sozinho. Criada em 2026-10-24 com um `LEIA-ME.md`; **nenhum backup feito ainda.**
+- **Procedimento (quando pedido):**
+  ```bash
+  cd C:/dev/aprendizado_frontend && git status -sb                  # main limpo e igual à origin
+  D=C:/Users/Gabriel/Documents/Sintetica/repo; DATA=$(date +%F)
+  git bundle create "$D/aprendizado-frontend-$DATA.bundle" --all    # histórico completo, todas as branches
+  git bundle verify "$D/aprendizado-frontend-$DATA.bundle"
+  git archive --format=zip -o "$D/aprendizado-frontend-$DATA-arquivos.zip" HEAD   # opcional: só os arquivos
+  ```
+  `repos_ref/` (≈ 3,1 GB de clones de terceiros) **não** entra: reconstrói-se pelo `repos_ref/MANIFESTO.md`.
+  Registrar o backup no Inventário abaixo (data, arquivo, tamanho, commit).
+- **Restaurar:** `git clone aprendizado-frontend-<data>.bundle aprendizado-frontend` e depois
+  `git remote set-url origin https://github.com/gabrielsilva-sintetica/aprendizado-frontend.git`.
+
 ## Inventário
 | Data | Arquivo | Subpasta | Link | Usado em |
 |---|---|---|---|---|

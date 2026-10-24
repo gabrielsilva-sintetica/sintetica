@@ -9,6 +9,10 @@
 > As listas abaixo são **candidatos**: troque o que já estiver na base ou estiver fora do ar, mantendo as cotas e sem
 > repetir entre rodadas. Marque cada item como feito no doc da rodada, não aqui.
 
+> **Objetivo das rodadas:** [MANIFESTO.md](MANIFESTO.md). Antes de abrir a rodada 9, cumpra a tarefa nº 1 do manifesto
+> (revisar o índice de conceitos e criar as famílias de UX, performance, branding, copywriting e conversão); cada rodada
+> nova escolhe o tema pela família do índice que estiver mais fraca em `design/mapa.md`.
+
 ## Rodadas já feitas
 | Rodada | Docs | Data |
 |---|---|---|

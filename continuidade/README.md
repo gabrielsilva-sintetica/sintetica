@@ -2,7 +2,8 @@
 
 > Escrito em 2026-10-24 pelo chat orquestrador, ao fim das rodadas 1–8 (docs 01–35). Objetivo: qualquer agente, em
 > qualquer máquina, retomar o trabalho **sem a conversa original** e sem reler o repositório. Leia nesta ordem:
-> [RITUAIS.md](../RITUAIS.md) (obrigatório) → este README → o arquivo da tarefa.
+> [MANIFESTO.md](../MANIFESTO.md) (o objetivo) → [RITUAIS.md](../RITUAIS.md) (obrigatório) → este README → o arquivo da tarefa.
+> Prompt pronto para um agente novo: [instrucoes/prompt-agente-novo.md](../instrucoes/prompt-agente-novo.md).
 
 | # | Arquivo | Responde |
 |---|---|---|
@@ -65,6 +66,9 @@ Dependências locais mínimas: Git, `gh`, Node 20+, Python 3.12+ (sempre `python
 `C:\dev\K2CON` (produto que usou esta base; só leitura, e não é foco daqui).
 
 ## 3. Próximos atos (em ordem de valor)
+0. **Tarefa nº 1 do MANIFESTO (§5):** revisar o índice `design/` para a melhor leitura por agente e criar as famílias
+   que faltam (layout de página, UX, qualidade e performance, branding, copywriting, conversão e posicionamento) a
+   partir da evidência que já existe; ligar retroativamente docs 01–28, toolkits e clones.
 1. **Retroaplicar `detectar-pilha.js`** aos 40 sites das rodadas 5–6 e ligar os achados aos conceitos de `design/`.
 2. **Fundir** `ferramentas/yt-legendas/` (sessão 7B) com `toolkits/estudo-de-videos/` (sessão 5B) num kit só, testado.
 3. **Aperto de mão na VM** dos MCPs do doc 33 (Chakra, Flowbite, Nuxt UI por POST HTTP).
