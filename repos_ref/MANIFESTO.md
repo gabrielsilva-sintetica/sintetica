@@ -1,6 +1,6 @@
 # repos_ref — manifesto dos clones de referência
 
-> Gerado por `ferramentas/gerar-manifesto-repos-ref.mjs` em 2026-10-23. **Não edite à mão**: rode o script de novo depois
+> Gerado por `ferramentas/gerar-manifesto-repos-ref.mjs` em 2026-10-24. **Não edite à mão**: rode o script de novo depois
 > de clonar ou atualizar algo. Os clones **não** entram no Git (cada um tem o próprio `.git` e a própria licença);
 > para reconstruir a pasta numa máquina nova: `node ferramentas/clonar-repos-ref.mjs` (ver `repos_ref/README.md`).
 >
@@ -9,7 +9,7 @@
 > todos os direitos reservados ao autor — só estudo, nada copiado; "?" = texto não reconhecido, confira à mão);
 > **citado em** = docs numerados (`NN`) e tópicos (`tNN`) que mencionam o clone; **sha** = commit exato do clone.
 
-Total: **113 clones**.
+Total: **123 clones**.
 
 | Clone | URL | Commit | Data | Sparse | Licença | Citado em | sha |
 |---|---|---|---|---|---|---|---|
@@ -26,6 +26,7 @@ Total: **113 clones**.
 | `auto-animate` | https://github.com/formkit/auto-animate.git | `06882a8` | 2026-07-10 | — | MIT | 11, t27 | 06882a8e69ba9bc8456d8f2ae6010f697fd7a37c |
 | `axe-core-npm` | https://github.com/dequelabs/axe-core-npm | `0bcb185` | 2026-09-02 | — | MPL-2.0 | 14 | 0bcb1850683addb69343067263aa3fcd4ddd0561 |
 | `base-ui` | https://github.com/mui/base-ui.git | `c1294ab` | 2026-10-23 | `docs/src/app` `packages/react/src` | MIT | 17 | c1294abd3c7ab19fa0fb980373af732315b8a5be |
+| `cal-diy` | https://github.com/calcom/cal.diy.git | `0f19cc4` | 2026-10-19 | `packages/features/bookings` `packages/features/form-builder` | MIT | 25 | 0f19cc46ef6b6426ee398c670575b3c96be7af9e |
 | `capsize` | https://github.com/seek-oss/capsize.git | `5d0d506` | 2026-09-15 | — | MIT | 11, 14, t03, t18 | 5d0d50689bff72d6b18dff0abb9505028fb61c9b |
 | `carbon` | https://github.com/carbon-design-system/carbon.git | `a16813e` | 2026-10-23 | `packages/react/src/components` `packages/styles/scss/components` | Apache-2.0 | 20 | a16813e1cdafe954597768566762e5310884c5eb |
 | `chrome-devtools-mcp` | https://github.com/ChromeDevTools/chrome-devtools-mcp.git | `ada7963` | 2026-10-23 | `docs` `skills` `src` | Apache-2.0 | 22 | ada7963246c0c91eae185125a57aecd13cbe0376 |
@@ -35,6 +36,7 @@ Total: **113 clones**.
 | `cq-demos` | https://github.com/ResponsiveImagesCG/cq-demos.git | `c8f9417` | 2015-06-10 | — | MIT (package.json) | 10, t05 | c8f94173fb18a9f04ac170ca0f761a9a84076786 |
 | `csp-evaluator` | https://github.com/google/csp-evaluator.git | `ad530f3` | 2026-05-26 | `checks` | Apache-2.0 | 23 | ad530f3ae5473f9e03c8bf500ee0ada8d9e9b822 |
 | `cssremedy` | https://github.com/jensimmons/cssremedy.git | `af14bf3` | 2022-07-07 | — | MPL-2.0 | 10, t25 | af14bf33097668201441cafabe02072143fcb364 |
+| `dawn` | https://github.com/Shopify/dawn.git | `0522253` | 2026-10-22 | `assets` `layout` `locales` `sections` `snippets` `templates` | MIT | 25 | 05222537f672cc0e8ae8aa3ac07808b9cfc34742 |
 | `diceui` | https://github.com/sadmann7/diceui.git | `061d7b6` | 2026-10-20 | `docs/registry` `packages` | MIT | 17 | 061d7b67ef233c531f2c86448741f0b37b3d3583 |
 | `dom-examples` | https://github.com/mdn/dom-examples.git | `39ce84b` | 2026-09-25 | `view-transitions` | CC | 10, t13 | 39ce84b2049ce19264787b43d5d6b1adb313c95a |
 | `dompurify` | https://github.com/cure53/DOMPurify.git | `f75a84f` | 2026-10-23 | `src` | Apache-2.0 (package.json: (MPL-2.0 OR Apache-2.0)) | 22 | f75a84f81fd57c0fdbdb450abc9e85daed2389cf |
@@ -43,15 +45,18 @@ Total: **113 clones**.
 | `focus-trap` | https://github.com/focus-trap/focus-trap.git | `4db600b` | 2026-09-23 | — | MIT | 13, t06, t30 | 4db600b20240da1455fc0d899610b60b1c4cd576 |
 | `fontaine` | https://github.com/unjs/fontaine | `21bfa57` | 2026-09-28 | — | MIT | 14 | 21bfa5769bf3b91f7093051b8d86851d5b2689ab |
 | `fontsource` | https://github.com/fontsource/fontsource | `b30d1d0` | 2026-09-30 | — | MIT | — | b30d1d0088eb1ad995b657c2ecf31b1ae9300bb3 |
+| `formbricks` | https://github.com/formbricks/formbricks.git | `f77455c` | 2026-10-23 | `packages/js-core` `packages/survey-ui` `packages/surveys` | AGPL-3.0 | 25 | f77455cdee1eacd6bd9f8bfbdd6888d6a907932c |
 | `getlayers-ai-design-vault` | https://github.com/textura-agency/ai-design-vault | `f0cdc2b` | 2026-08-18 | — | Unlicense | 16, t30 | f0cdc2b9550642c181e62cb670ba51e6ea63160c |
 | `getlayers-getlayers-plugin` | https://github.com/textura-agency/getlayers-plugin | `a5224e2` | 2026-10-15 | — | nenhuma (sem LICENSE nem campo no package.json) | 16, t30, t34 | a5224e2f98ee8f4a2cd4fb031f19c8530eb0de39 |
 | `getlayers-next16-claude-starter` | https://github.com/textura-agency/next16-claude-starter | `4ce3ade` | 2026-10-14 | — | Unlicense | 16, t30, t34 | 4ce3ade04ed0c21f38d9b476e079f02a18273463 |
 | `govuk-frontend` | https://github.com/alphagov/govuk-frontend.git | `69b59f5` | 2026-10-23 | `packages/govuk-frontend/src` | MIT | 20 | 69b59f558003f05e7f444eae1c6f5bc570cf7226 |
+| `growthbook` | https://github.com/growthbook/growthbook.git | `7c856b5` | 2026-10-23 | `packages/sdk-js` `packages/sdk-react` | MIT (package.json: Mixed) | 25 | 7c856b5c2a80ceb88ce782b6f94ef4dc20efc9aa |
 | `gsap` | https://github.com/greensock/GSAP.git | `13e2b79` | 2026-04-13 | — | Standard 'no charge' license: https://gsap.com/standard-license. (package.json) | 06, 13, t27 | 13e2b790546426a1a2e0e9b409f3f8dc6d6611f2 |
 | `gui-challenges` | https://github.com/argyleink/gui-challenges.git | `82317d0` | 2025-02-19 | — | Apache-2.0 | 10, 13, t03, t21 | 82317d0d04c4f38ddf781439e282aa67ecb5b7f6 |
 | `helmet` | https://github.com/helmetjs/helmet | `2a5f143` | 2026-09-11 | — | MIT | 14 | 2a5f14343619795c3948957e96b945a424f1954b |
 | `heroui` | https://github.com/heroui-inc/heroui.git | `2f03bfb` | 2026-10-23 | `packages/react` `packages/styles` `skills` | Apache-2.0 (package.json: MIT) | 17 | 2f03bfbdccbad04167ee3f22df088aef56d2bc96 |
 | `htmx` | https://github.com/bigskysoftware/htmx.git | `fa978b2` | 2026-09-22 | — | 0BSD | 11, t27 | fa978b24e75fb03c137bf2cdae4fef0e711cf8a1 |
+| `hydrogen` | https://github.com/Shopify/hydrogen.git | `9b81fff` | 2026-10-23 | `packages/hydrogen/src` `templates/react-router` | MIT | 25 | 9b81fff42cfa01c28f2044d57a752655a6f3ad73 |
 | `instant.page` | https://github.com/instantpage/instant.page.git | `ebf9673` | 2025-01-16 | — | MIT | 11, t26 | ebf967327d39fc60c899794acbc90a3a6f1ac2a2 |
 | `io23-scroll-driven-animations-codelab` | https://github.com/GoogleChromeLabs/io23-scroll-driven-animations-codelab.git | `2dab740` | 2023-04-14 | — | Apache-2.0 | 08, 10, 11, t07, t09 | 2dab7400e83553ba21ebf13e06b8d1b5538cd652 |
 | `kibo-ui` | https://github.com/shadcnblocks/kibo.git | `3d63cdb` | 2026-05-04 | — | MIT | 17 | 3d63cdb15b79d972e3dc38a10997987672f9b263 |
@@ -61,6 +66,7 @@ Total: **113 clones**.
 | `lighthouse-ci-action` | https://github.com/treosh/lighthouse-ci-action | `3e7e23f` | 2026-03-12 | — | MIT | 14 | 3e7e23fb74242897f95c0ba9cabad3d0227b9b18 |
 | `lite-youtube-embed` | https://github.com/paulirish/lite-youtube-embed.git | `674a402` | 2025-11-10 | — | Apache-2.0 | 11, 13 | 674a402883c668066f940f08e757a11528299ef8 |
 | `magicui` | https://github.com/magicuidesign/magicui | `d7207e5` | 2026-09-20 | — | MIT | 15 | d7207e5692d14c00dceafa8488d6d01f197fa0e4 |
+| `medusa-dtc-starter` | https://github.com/medusajs/dtc-starter.git | `204130a` | 2026-10-22 | `apps/storefront` | MIT | 25 | 204130a32d80b704ab509069dcc1a2f8a61f51c1 |
 | `mjml` | https://github.com/mjmlio/mjml.git | `40ddfbb` | 2026-10-23 | `packages` | MIT | 22 | 40ddfbb4c04e13dd9572aa0d5b1c58826a163289 |
 | `modern-css-reset` | https://github.com/Andy-set-studio/modern-css-reset.git | `b683d8f` | 2023-09-26 | — | MIT | 10, t03, t22 | b683d8f06c0666f2fb0d38de94190acd26f683ad |
 | `moj-frontend` | https://github.com/ministryofjustice/moj-frontend.git | `c35075a` | 2026-10-09 | `src/moj` | MIT | 20 | c35075a1aa3c2152d1d17dce54a75602b4b560f0 |
@@ -80,7 +86,9 @@ Total: **113 clones**.
 | `pagefind` | https://github.com/Pagefind/pagefind.git | `0be9ecc` | 2026-10-21 | `docs` `pagefind_ui` `pagefind_web_js` | MIT | 23 | 0be9ecce3c8c9e5adf83317c92bd74e787fb4ed1 |
 | `park-ui` | https://github.com/chakra-ui/park-ui.git | `102769c` | 2026-02-21 | — | MIT | 17 | 102769cc91a9d36753dbc5893c74b7954b495efe |
 | `partytown` | https://github.com/BuilderIO/partytown.git | `4e42305` | 2026-10-01 | — | MIT | 11, 15, t19 | 4e423058231578ce2f1fbc1adbb1c8fbde1b67ad |
+| `payload` | https://github.com/payloadcms/payload.git | `aebbf75` | 2026-10-23 | `packages/plugin-ecommerce` `packages/plugin-form-builder` `packages/plugin-mcp` `templates/ecommerce` | MIT | 25 | aebbf75b93e218be4b53a3c7922e0bc82924830b |
 | `pico` | https://github.com/picocss/pico.git | `1039a47` | 2025-03-15 | — | MIT | 10, t04, t21 | 1039a4788d6abc368d5485ae6bac84a8f0e3096f |
+| `posthog-js` | https://github.com/PostHog/posthog-js.git | `670189f` | 2026-10-23 | `packages/browser/src` `packages/mcp` `packages/next` | Apache-2.0 + MIT | 25 | 670189fb6a3a25944591fd5d638c652884ff86da |
 | `preact` | https://github.com/preactjs/preact.git | `3fcc391` | 2026-09-30 | — | MIT | 11, t01, t27 | 3fcc391adc243d479ab10b4cf70fa609708c9348 |
 | `primer-react` | https://github.com/primer/react.git | `190fafd` | 2026-10-23 | `packages/mcp` `packages/react` | MIT | 20 | 190fafd94a5008b5b18a1dfc5fdb85a74a9faabc |
 | `quicklink` | https://github.com/GoogleChromeLabs/quicklink.git | `e2f081b` | 2026-08-04 | — | Apache-2.0 | 11, t26 | e2f081b78f518a108a47b9046428a36f96f74f1e |
@@ -93,6 +101,7 @@ Total: **113 clones**.
 | `reui` | https://github.com/keenthemes/reui.git | `067aa0d` | 2026-10-16 | `packages` `registry` `registry-reui` | MIT | 17 | 067aa0dc7f8bbfec1cd76fc5ad31f842be5f569a |
 | `SaaS-Boilerplate` | https://github.com/ixartz/SaaS-Boilerplate | `e3952a7` | 2026-08-21 | — | MIT | 14, 15 | e3952a7ed5b0ef172ac4363c4644b8c334d1094b |
 | `saas-starter` | https://github.com/nextjs/saas-starter | `6e33e58` | 2025-12-11 | — | MIT | 15 | 6e33e58b1e553a41fe22e6b941a7229a002de361 |
+| `saleor-storefront` | https://github.com/saleor/storefront.git | `a6e357a` | 2026-10-20 | `docs` `skills` `src` | Apache-2.0 + FSL em parte (package.json: SEE LICENSE IN LICENSE) | 25 | a6e357a575c6e694e1aa5e5def4a1783dd223117 |
 | `schema-dts` | https://github.com/google/schema-dts | `8e3138b` | 2026-09-25 | — | Apache-2.0 | 14 | 8e3138bc1a02c93d86db132dd41bcefe6ae643b0 |
 | `scroll-timeline` | https://github.com/flackr/scroll-timeline.git | `5da0828` | 2024-08-26 | — | Apache-2.0 | 08, 13, t09, t27 | 5da0828c45522d1847ad425624a11a99fd7f3f3e |
 | `sentry-javascript` | https://github.com/getsentry/sentry-javascript.git | `5b2de99` | 2026-10-23 | `packages/browser/src` `packages/nextjs` `packages/replay-internal/src` | MIT + FSL em parte | 23 | 5b2de994e49b2eee293f43ec27be1bcfa6017809 |
@@ -122,6 +131,7 @@ Total: **113 clones**.
 | `uswds` | https://github.com/uswds/uswds.git | `029d6d7` | 2026-10-09 | `packages` | Apache-2.0 + MIT (package.json: SEE LICENSE IN LICENSE.md) | 20 | 029d6d792241b3b4107a630590a27ee951a152b5 |
 | `utopia-core-scss` | https://github.com/trys/utopia-core-scss.git | `584ca1f` | 2025-12-19 | — | ISC (package.json) | 10, t03 | 584ca1f69f716889f7b718d79a8239084cb042a5 |
 | `vercel-flags` | https://github.com/vercel/flags.git | `86df062` | 2026-10-23 | `packages/adapter-openfeature` `packages/flags` | MIT | 23 | 86df06229b34cd18f6d4b53cb2cb010930953af5 |
+| `vercel-shop` | https://github.com/vercel/shop.git | `f4c2d46` | 2026-10-14 | `.agents` `agent` `app` `components` `lib` | MIT | 25 | f4c2d467e02abd2c859aedf4b709ec93552e7049 |
 | `visx` | https://github.com/airbnb/visx.git | `485c035` | 2026-06-22 | `packages/visx-a11y` `packages/visx-chart` `packages/visx-registry` `packages/visx-responsive/src` `packages/visx-shape/src` `packages/visx-tooltip/src` `packages/visx-xychart/src` | MIT | 20 | 485c0359664ee8e612992defb16e1f035ed40b23 |
 | `vitest` | https://github.com/vitest-dev/vitest.git | `1094748` | 2026-10-23 | `docs/guide` `packages/browser` `packages/browser-playwright` | MIT | 23 | 1094748921b7f9e9a959ffc2ec01a8721ad97014 |
 | `web-interface-guidelines` | https://github.com/vercel-labs/web-interface-guidelines.git | `434b7f9` | 2026-10-05 | — | MIT | 19, t35 | 434b7f91364665f2f733b310ec54809bf8f37937 |

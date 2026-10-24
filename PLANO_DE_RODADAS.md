@@ -17,6 +17,7 @@
 | 2ª expansão | 20 (10 repos + 10 sites de back-office) · 21 (20 vídeos 2025–2026) | 2026-10-23 |
 | 3ª expansão | 22 (10 repos + 10 links; 4 MCPs) | 2026-10-23 |
 | 4ª expansão | 23 (`23_mais_repos_e_links_estudados_r4.md`: 10 repos + 10 links; 3 MCPs; `csp_evaluator` na CSP real da K2CON) · 24 (`24_mais_videos_ux_estudados_r3.md`: 21 vídeos; 4 transcrições oficiais) | 2026-10-23 |
+| 5 | 25 (`25_rodada5_repos_links_sites_apps.md`: 10 repos, 10 links, 20 sites, 20 apps; 2 MCPs; 38 capturas) · 26 (`26_rodada5_videos.md`: 20 vídeos) — guia novo: tópico 36 | 2026-10-23 |
 
 ## Cotas por rodada (5ª em diante)
 | Tipo | Quantidade | Doc |
@@ -37,6 +38,8 @@ orquestrador integra no índice e faz commit + push.
 
 ## Rodada 5 — Conversão, e-commerce e landing pages
 Foco: página de produto, carrinho e checkout, landing page, prova social, copywriting de conversão, formulários curtos.
+
+> Feita em 2026-10-23 (docs 25 e 26). Trocas: `vercel/commerce` arquivado → `vercel/shop`; storefront do Medusa arquivado → `dtc-starter`; Cal.com → `cal.diy`; Magalu (site) bloqueada → Americanas.
 
 **Repositórios (candidatos):** Next.js Commerce (`vercel/commerce`), Medusa (`medusajs/medusa` — storefront), Saleor
 Storefront, Shopify Hydrogen, Payload CMS, Formbricks (pesquisas no produto), Cal.com (agendamento), GrowthBook (testes A/B),

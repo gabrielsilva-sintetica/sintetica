@@ -3,7 +3,7 @@
 > Servidores MCP (Model Context Protocol) que a base testou por **aperto de mão** (`ferramentas/mcp-aperto-de-mao.mjs`:
 > `initialize` + `tools/list` por stdio) ou leu no código. Versão fixada com ≥ 2 semanas de publicação na data do teste
 > (METODO §10). A configuração pronta está em [mcp.json.exemplo](mcp.json.exemplo). Atualizado em 2026-10-23 a partir
-> dos docs 16, 19, 22 e 23.
+> dos docs 16, 19, 22 e 23; rodada 5 (doc 25) em 2026-10-23.
 >
 > **Antes de configurar:** confira de novo a versão (`npm view <pacote> time --json`), refaça o aperto de mão e leia as
 > flags de coleta de dados. MCP é código de terceiros rodando com as permissões do agente.
@@ -18,6 +18,8 @@
 | `@sentry/mcp-server` | 0.42.0 (2026-09-25) | 2026-10-23 | **FSL-1.1-ALv2** | **9**: `find_organizations`, `find_projects`, `search_issues`, `search_events`, `get_sentry_resource`, `update_issue`, `analyze_issue_with_seer`, `search_sentry_tools`, `execute_sentry_tool` | buscas "com IA" mandam a consulta a um provedor de LLM: **sem chave de LLM no env**; `--disable-skills=seer`; `--host` para self-hosted | erros do front, se o Sentry for adotado | 23 §0.3 |
 | `@umami/mcp` | 0.2.0 (2026-09-10) | 2026-10-23 | MIT | **23**, só leitura: `list_websites`, `get_website_stats`, `get_website_metrics`, `get_realtime`, `get_events`, `get_sessions`, `list_funnels`, `run_funnel`, `run_journey`, `run_retention`, `get_performance`… (anuncia "0.1.0") | precisa de `UMAMI_URL` + `UMAMI_API_TOKEN` (self-hosted) ou `UMAMI_API_KEY` (cloud) | métricas de uso sem cookie, se o Umami for adotado | 23 §0.3 |
 | `@openfeature/mcp` | 0.0.22 (2026-05-12) | 2026-10-23 | `package.json` sem licença; repositório Apache-2.0 | **2**: `install_openfeature_sdk`, `ofrep_flag_eval` | — | guia de instalação do SDK; pouco a acrescentar | 23 §0.3 |
+| `@shopify/dev-mcp` | 1.16.0 (2026-09-25) | 2026-10-23 | ISC | **5**: `feedback`, `learn_shopify_api`, `search_docs_chunks`, `validate`, `validate_theme` | `OPT_OUT_INSTRUMENTATION=true` desliga a telemetria | só para quem desenvolve para Shopify | 25 §0.5 |
+| `@growthbook/mcp` | 2.2.0 (2026-10-06) | 2026-10-23 | MIT | **4** genéricas: `growthbook_api_read`, `growthbook_api_write` (**escrita**), `growthbook_list_skills`, `growthbook_read_skill` (anuncia "GrowthBook MCP Thin 2.2.0") | `GB_API_KEY` (use chave só de leitura) + `GB_EMAIL` | testes A/B e flags, se o GrowthBook for adotado | 25 §0.5 |
 | `a11y-mcp` | 1.1.0 (2026-09-13) | 2026-10-23 | MPL-2.0 | **2**: `audit_webpage`, `get_summary` (axe) | — | dispensável se o axe já roda por script | 22 §0.3 |
 | `lighthouse-mcp` | 0.1.17 (2026-09-13) | 2026-10-23 | MIT | **2**: `run_audit`, `get_performance_score` | — | dispensável: `lighthouse_audit` do chrome-devtools-mcp | 22 §0.3 |
 | `figma-developer-mcp` | 0.13.2 (2026-06-18) | 2026-10-23 | MIT | **2**: `get_figma_data`, `download_figma_images` (subiu com chave fictícia) | pede token pessoal do Figma | só se o design viver no Figma | 22 §0.3 |
@@ -29,6 +31,9 @@
 | Storybook MCP (`@storybook/addon-mcp` 10.6.1) | HTTP em `/mcp`, servido pelo Storybook | MIT | escrever story, prévia, documentação de componentes, rodar testes (com `addon-vitest`) [LIDO] | exige Storybook rodando | 22 §0.3, §2.2 |
 | MCP oficial do Figma | servidor local do app ou remoto, com login | proprietário | [NÃO CONFIRMADO] | — | 22 §0.3 |
 | MCPs hospedados de catálogo (21st.dev, Untitled UI, ReUI, Lovable, v0, shadcn/studio, Layers) | HTTP remoto com conta/chave | variadas | — | também são catálogo e cobrança; não acrescentam ao MCP do shadcn para um DS próprio | 16 §3.2, 17 §3 |
+| Landingfolio MCP | HTTP remoto com token | — | 10 anunciadas | **não usar**: a resposta traz `next_steps` dirigidos ao agente (instrução embutida) | 25 §0.5 |
+| `@stripe/mcp` 0.3.3 (2026-03) | stdio | MIT | — | pede chave de API real; não testado | 25 §0.5 |
+| `@posthog/mcp` 0.23.0 | — | MIT | — | **não é servidor MCP**: SDK de analytics para quem escreve servidores | 25 §0.5 |
 | MCPs de design system (Atlassian, Carbon, Primer, Linear, Refero) | HTTP remoto | variadas | — | endpoints em [links/agentes-mcp-e-ferramentas.md](../links/agentes-mcp-e-ferramentas.md) | 20 |
 
 ## Escolha rápida

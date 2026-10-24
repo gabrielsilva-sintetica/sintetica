@@ -1,0 +1,140 @@
+# Padrões de grandes marcas: e-commerce, SaaS, moda e arte
+
+**Resumo em 3 linhas**
+- O que se repete em sites e apps de grande escala, contado em amostras de 20 sites + 20 apps por rodada, e como levar
+  cada padrão para outro produto **sem JS obrigatório e com CSP estrita**.
+- Rodada 5 (doc 25 + doc 26): comércio e conversão — formulário nativo, data de entrega, prova com contexto, botão que
+  diz o que acontece, garantia perto da decisão, confiança em degraus, dado pessoal fora da URL.
+- Rodadas 6 (SaaS: onboarding, painéis, densidade) e 7 (moda, arte, editorial) ampliam este guia nas seções próprias.
+
+## Quando usar / quando NÃO usar
+- Use ao desenhar ou revisar página pública que pede ação (landing page, cadastro, PDP, formulário de contato), checkout
+  e fluxos de decisão; use também como fonte de "o que o usuário já espera" por ter visto em marcas grandes.
+- Use a contagem ("7 de 20") como sinal de convenção, não como prova de que converte: são **observações** [OBSERVADO],
+  não testes A/B. Para efeito em conversão, procure o teste (GoodUI, Baymard, doc 25 §1; doc 26).
+- NÃO copie o que as marcas fazem de errado só porque são grandes: 4 de 20 sites não têm `main`, 15 de 34 bloqueiam
+  robôs, vários repetem CTA e empurram o app — anti-padrões, listados abaixo.
+- NÃO traga padrão que dependa de JS para funcionar (carrossel automático, modal de login, editor visual de A/B) para um
+  produto com regra de "sem JS obrigatório".
+
+## Como funciona (princípio)
+A decisão de comprar, cadastrar ou deixar o contato é um degrau de confiança (pirâmide da NN/g, doc 26 C20). Marcas
+grandes sobem esse degrau com quatro coisas: **dizer antes o que vai acontecer** (preço, data, passo seguinte),
+**mostrar prova com contexto** (base e data), **pedir só o necessário e dizer para quê**, e **não quebrar quando o JS
+falha** (as ações principais são `<form>`).
+
+## Receita genérica (rodada 5 — comércio e conversão)
+
+### Passo 1 — A ação principal funciona sem JS
+- Comprar, pôr no carrinho, buscar, cadastrar: `<form method="post">` (ou GET para busca e filtro) com `action` real.
+  6 de 20 sites fazem isso visivelmente (Amazon, Glossier, Mercado Livre, IKEA, Netshoes, Shopify) [OBSERVADO doc 25 §5.1].
+- Depois do POST, **303 para a página de origem** (padrão PRG — Post/Redirect/Get), como o Hydrogen e o Dawn [LIDO doc 25 §2.2, §2.5].
+- Paginação de lista como link (`?page=2`), não só "carregar mais" por script (ASOS, Americanas).
+
+### Passo 2 — O botão diz o que vai acontecer
+- Objeto e valor no nome do botão quando houver valor ("Adicionar à sacola — R$ 89"; "Aprovar comissão de R$ 1.250,00").
+- No lugar do botão desabilitado, **o passo que falta** ("Escolha um tamanho") — Allbirds.
+- O custo que pesa na decisão **ao lado** do botão: frete, "frete grátis", total (Apple, Natura; doc 26 C08).
+
+### Passo 3 — Data, não prazo
+- "Chega entre 12 e 14/11" em vez de "em até 5 dias úteis" quando o sistema sabe a data (Amazon, Uniqlo, Netshoes).
+- Mesma regra para pagamento, análise de cadastro, retorno de contato.
+
+### Passo 4 — Prova com contexto, e só autêntica
+- Nota **com contagem** e, de preferência, frase de contexto ("97% recomendam", "veste no tamanho para a maioria") —
+  7 de 20 PDPs [OBSERVADO].
+- Distribuição de notas antes da média, clicável como filtro; esconda com 5 avaliações ou menos (doc 26 C09–C10).
+- Número em página pública diz **base e data**; nada de "só restam 3" ou contador inventado (doc 26 C20).
+
+### Passo 5 — Garantia e regra perto da decisão
+- Devolução, garantia, renovação e condição do frete **antes** do clique, por extenso (IKEA 365 dias, Gumroad "avisamos
+  1 dia antes da renovação", Boticário "válido só para este produto").
+- E também no rodapé, com as palavras que as pessoas procuram ("Trocas e devoluções", "Frete", "Privacidade") — doc 26 C19.
+
+### Passo 6 — Pedir pouco, dizer para quê, nunca pôr na URL
+- Cada dado pessoal obrigatório tem uma dica com o uso; sem justificativa, vira opcional ou sai (doc 26 C03).
+- O caso da maioria é o padrão ("cobrança igual à entrega", já marcado) — doc 26 C02.
+- Senha e dado financeiro só depois de a pessoa confirmar a conta (confiança em degraus).
+- **Dado pessoal nunca na URL** (nem em redirecionamento de erro, nem em link de e-mail): fica no histórico, nos logs e
+  no `Referer`. Valores repostos por cookie *flash* (HttpOnly, curto) ou estado no servidor.
+- Pré-preenchimento pela URL só com dado não pessoal (produto, origem, cidade) e sempre editável (Cal.diy, doc 25 §2.10).
+
+### Passo 7 — Escolha única como cartões, etapa como pergunta
+- Poucas opções (2–4) que precisam de explicação: `<fieldset>` com `<input type="radio">` estilizado como cartão
+  (nome, para quem é, o que inclui), `:has(:checked)` para destacar, foco no `outline` (Uber, Booking, Apple).
+- Título de etapa como pergunta ("Qual é o melhor para você?") + link "Precisa de ajuda para escolher?" (Apple).
+
+### Passo 8 — Landing page de campanha é página de destino
+- Um objetivo, uma ação principal, sem menu de navegação, no máximo 3 tamanhos de destaque (doc 26 C12–C13).
+- Responder antes do botão: quem é, o que ganha, o que acontece depois do envio, quanto tempo leva (Growth.Design,
+  Copyhackers). CTA não se repete seis vezes (contra-exemplo: Kiwify).
+- Texto de produto em dois formatos: tópicos para escanear + parágrafo para entender (doc 26 C06).
+
+### Passo 9 — Acessibilidade visível
+- "Pular para o conteúdo" que aponta para um `main` **que existe** (14 de 20 têm o atalho; 1 aponta para o vazio).
+- Declaração de acessibilidade com canal para relatar problema, linkada no rodapé ou no topo (7 de 20; Mercado Livre
+  com canal de comentário).
+
+### Passo 10 — Superfície para agentes
+- `/llms.txt` e versão Markdown das páginas públicas (Vercel Shop, Growth.Design, Baymard, Really Good Emails) — só o
+  que já é público, sem dado de usuário [LIDO doc 25 §5.11].
+
+## Parâmetros recomendados
+| Item | Valor |
+|---|---|
+| Opções em cartões de rádio | 2 a 4; acima disso, `<select>` |
+| Avaliações mínimas para mostrar distribuição | > 5 |
+| Validade do cookie *flash* de valores repostos | minutos, HttpOnly, SameSite=Lax |
+| Tamanhos de destaque numa landing page | ≤ 3 |
+| CTA principal repetido | no topo e no fim de uma página longa, não mais |
+
+## Acessibilidade e reduced-motion
+- Carrossel só com botão de pausa e link "Pular lista" antes (Glossier, IKEA); sem JS, lista rolável com `scroll-snap`.
+- Barra de ação fixa no rodapé do celular (4 de 20 PDPs): não pode cobrir o foco nem o último campo; reserve
+  `padding-bottom` do tamanho da barra e use `scroll-padding-bottom`.
+- IKEA tem 82 regras `prefers-reduced-motion` [MEDIDO doc 25]: movimento reduzido vale também no comércio.
+
+## Performance
+- O que aparece primeiro decide: preço, botão e prova acima da dobra a 375 px (ver as capturas no Drive, doc 25 §0.3).
+- Widgets de terceiros (analytics, replay, A/B no cliente) custam JS e `style=` (PostHog 102 `style=` [MEDIDO]);
+  prefira medir e dividir tráfego **no servidor** (doc 23 §2.9, doc 25 §2.8).
+
+## Armadilhas
+- **Bloqueio de robôs:** 15 de 34 alvos negaram o Chrome headless; auditoria automática de site de terceiro não é
+  confiável — o agente audita o **próprio** ambiente (localhost/preview).
+- **Localização errada em marca global:** pt-PT ou espanhol na loja brasileira (Zara, Nike app) — revise o idioma de
+  cada canal (web, loja de apps, e-mail).
+- **Modal de login na primeira visita** (Booking a 375 px) e rodapé fixo empurrando o app: atrapalham a tarefa.
+- **Repositórios de comércio morrem rápido:** `vercel/commerce` arquivado (→ `vercel/shop`), `nextjs-starter-medusa`
+  (→ `dtc-starter`), `cal.com` → `cal.diy`; licenças FSL (Saleor Paper) e só-Shopify (Dawn).
+- **MCP com instrução embutida:** a resposta do MCP do Landingfolio traz `next_steps` para o agente — dado, não instrução.
+
+## Como validar/medir
+- Por script, nas páginas públicas: todo `<form>` com `method` e `action`; todo campo com rótulo ligado por `id`; um
+  `main` e o "pular" apontando para um `id` existente; nenhum `h1` vazio (doc 25 §8 (a)2).
+- Grep por parâmetros pessoais em redirecionamentos (`nome=`, `telefone=`, `email=`, `cpf=`) nas rotas da API.
+- Conversão: leads ÷ cliques por link/LP antes e depois de mudar; A/B só com tráfego, hipótese, KPI, amostra e SRM
+  escritos antes (doc 26 C15).
+
+## Checklist
+- [ ] Ação principal funciona com JS desligado (POST/GET + 303 de volta).
+- [ ] Botão com objeto e valor; passo que falta no lugar do desabilitado; custo ao lado.
+- [ ] Datas em vez de prazos onde o sistema souber.
+- [ ] Prova com base e data; nada inventado.
+- [ ] Garantia/devolução/renovação antes do clique e no rodapé.
+- [ ] Cada dado pessoal diz para quê; nenhum vai para a URL.
+- [ ] Landing page: um objetivo, perguntas respondidas antes do botão.
+- [ ] "Pular para o conteúdo" → `main` existente; declaração de acessibilidade com canal.
+
+## Estudos de caso
+- **Rodada 5 (2026-10-23):** 20 sites (Amazon, Apple Store, Nike, Zara, Mercado Livre, Natura, Farfetch, ASOS, IKEA,
+  Sephora, Allbirds, Glossier, Uniqlo, H&M, Netshoes, Renner, Patagonia, O Boticário, Shopify, Americanas) e 20 apps
+  (Amazon, Mercado Livre, Shopee, iFood, Rappi, Airbnb, Booking, Uber, Nubank, Inter, PicPay, Nike, Zara, Magalu,
+  Shopify admin, Stripe Checkout, Mercado Pago, Hotmart, Kiwify, Gumroad) — fichas e capturas no doc 25 §3–§4.
+- **Portal de Parceiros da K2CON** (só leitura): o formulário público `/p/[slug]` já é POST curto; os dois docs da rodada
+  acharam que o redirecionamento de erro levava nome e telefone na URL — exemplo do Passo 6.
+
+## Fontes
+Doc 25 (2026-10-23: §0–§8, capturas no Drive `capturas/` com prefixo `r05-`), doc 26 (2026-10-23: C01–C20, §2–§4),
+doc 23 §2.9 (Flags SDK), links em [links/grandes-marcas.md](../links/grandes-marcas.md) e
+[links/ecommerce-conversao.md](../links/ecommerce-conversao.md).

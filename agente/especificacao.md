@@ -54,6 +54,7 @@
 - **Typecheck, lint e build** no fim (não a cada arquivo).
 - **Antes/depois medido** para mudanças de desempenho (LCP/INP com CPU calibrada) e de tarefa (tempo, cliques), quando aplicável.
 - Toda proposta cita a regra e a evidência; o que é [INFERÊNCIA] está marcado.
+- **Páginas públicas:** todo `<form>` com `method` e `action`; todo campo com rótulo ligado por `id`; um `main` que é alvo do "pular para o conteúdo"; nenhum dado pessoal (nome, telefone, e-mail, documento) em URL de redirecionamento ou de e-mail (tópico 36).
 
 ## 6. Limites e riscos
 - **Não testado como agente:** o fluxo completo (auditar → propor → aplicar) só foi feito por sessões conduzidas por humano.
@@ -80,4 +81,5 @@ Backlog (com motivo): <lista>
 3. Testar o harness na K2CON (branch nova) e comparar com o que as frentes manuais acharam.
 
 ## Histórico
+- 2026-10-23 — Rodada 5: (i) auditoria de site de terceiro não é confiável — 15 de 34 alvos bloqueiam navegador automatizado; o agente audita o **próprio** ambiente; (ii) critério novo para páginas públicas (§5); (iii) fonte nova: tópico 36; (iv) tarefa candidata: auditar landing page contra a persona (lacunas, objeções, provas) antes de publicar (doc 26 C14).
 - 2026-10-23 — v0 escrita pelo orquestrador a partir dos docs 16–24, tópicos 34–35 e das três aplicações na K2CON.

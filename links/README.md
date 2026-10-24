@@ -13,7 +13,8 @@ docs. Cada link aparece com o doc que o estudou: **o estudo está lá**; aqui é
 | [css-e-layout.md](css-e-layout.md) | CSS, layout fluido, tipografia, movimento |
 | [formularios-e-seguranca.md](formularios-e-seguranca.md) | formulários, especificação HTML, CSP e cabeçalhos |
 | [ecommerce-conversao.md](ecommerce-conversao.md) | e-commerce, conversão e landing pages |
-| [inspiracao-visual.md](inspiracao-visual.md) | sites e plataformas de referência visual (grandes marcas a partir da rodada 5) |
+| [inspiracao-visual.md](inspiracao-visual.md) | sites e plataformas de referência visual |
+| [grandes-marcas.md](grandes-marcas.md) | sites e apps de grandes marcas estudados nas rodadas 5–7 (e-commerce, tecnologia, moda, arte) |
 | [agentes-mcp-e-ferramentas.md](agentes-mcp-e-ferramentas.md) | MCPs hospedados, skills e guias para agentes |
 | [videos-ux.md](videos-ux.md) | **gerado**: todos os vídeos estudados (ID, canal, data, origem do conteúdo) |
 

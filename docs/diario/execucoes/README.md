@@ -12,6 +12,8 @@ MDs de execução das frentes de trabalho desta base (formato: `C:\dev\Standard 
 | `20-mais-sites-repos--MD_EXECUCAO.md` | 2ª rodada: mais 10 repositórios + 10 sites (back-office) | `../../../20_mais_sites_e_repos_estudados.md`, 10 clones em `../../../repos_ref/` |
 | `23-mais-repos-links-r4--MD_EXECUCAO.md` | 4ª rodada: mais 10 repositórios + 10 links; 3 MCPs oficiais testados; `csp_evaluator` na CSP da K2CON | `../../../23_mais_repos_e_links_estudados_r4.md`, 10 clones em `../../../repos_ref/` |
 | `24-mais-videos-ux-r3--MD_EXECUCAO.md` | 3ª rodada de vídeos: 21 de 2024–2026 (legendas bloqueadas; 4 transcrições oficiais, texto-base oficial) | `../../../24_mais_videos_ux_estudados_r3.md` |
+| `25-rodada5-repos-links-sites-apps--MD_EXECUCAO.md` | Rodada 5A: 10 repos, 10 links, 20 sites, 20 apps de conversão/e-commerce; 2 MCPs; capturas no Drive | `../../../25_rodada5_repos_links_sites_apps.md`, 10 clones em `../../../repos_ref/`, 38 PNGs `r05-*` no Drive |
+| `26-rodada5-videos--MD_EXECUCAO.md` | Rodada 5B: 20 vídeos de conversão (legendas bloqueadas; texto-base oficial) | `../../../26_rodada5_videos.md` |
 | `36-orquestracao--MD_EXECUCAO.md` | Orquestração: integração dos docs 23–24, repositório Git/GitHub, estrutura de super-repositório, rodadas 5–7 | `../../../AGENTS.md`, `../../../repos_ref/MANIFESTO.md`, pastas `mcp/`, `cli/`, `apis/`, `toolkits/`, `links/`, `instrucoes/`, `agente/`, docs 25–30 |
 | `35-ux-acoes-formularios--MD_EXECUCAO.md` | Divisão da pesquisa, tópico 35, doc 19, `ferramentas/` e integração dos docs 17-19 no índice | `../../../topicos/35-ux-acoes-formularios-celular-desktop.md`, `../../../19_mcps_clis_skills_testados.md`, `../../../ferramentas/` |
 

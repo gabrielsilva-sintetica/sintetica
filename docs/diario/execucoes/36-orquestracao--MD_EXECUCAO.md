@@ -76,5 +76,16 @@ Log:
 - 2026-10-23 — **Decisão sobre capturas:** o conector do Drive leva o arquivo inteiro dentro da chamada (inviável para ~80 PNGs por rodada). Achei o Google Drive para Desktop montado em `G:\` com `G:\Meu Drive\SINTETICA SOLUTIONS\aprendizado-frontend\capturas` (mesma pasta). Fluxo: script grava PNG → copia para o `G:` → link pelo conector. Registrado em METODO §8, DRIVE.md regra 5 e no brief.
 - 2026-10-23 — README ("Mapa do repositório"), tópico 30 (pastas novas + 4 linhas no mapa problema → guia), METODO §8, DRIVE.md, `ferramentas/README.md`.
 - 2026-10-23 — Medida de base para a higiene: `repos_ref/` 2,7 GB; `webstar_raw/` 1,7 MB.
+- 2026-10-23 — Commit `5d2752e` ("feat: estrutura de super-repositório…") na main + push.
+
+### T4 — Tarefa D: rodada 5 (docs 25 e 26)
+Estado: em andamento
+Log:
+- 2026-10-23 — Branch `rodada-05` criada a partir de `5d2752e` (sem worktree, na própria pasta).
+- 2026-10-23 — Decisão (D3): rodadas em sequência (5 → 6 → 7, como o prompt pede "na ordem"), cada uma com duas sessões paralelas nesta pasta, para a rodada seguinte não repetir itens da anterior. Sessões abertas: `rodada5-doc25` ([local_f633ce76-9bd9-49c7-99c2-f75cfe6836d5]) para o doc 25 e `rodada5-doc26` ([local_2289968a-1069-4b47-a2d1-743c067a4d89]) para o doc 26, com os briefs de `instrucoes/` preenchidos. Regra para elas: só os próprios arquivos, sem commit, sem trocar de branch. Eu não troco de branch enquanto elas rodam.
+- 2026-10-23 — As duas sessões terminaram ("Feito" nos MDs). Doc 25: 10 repos, 10 links, 20 sites (Magalu bloqueada → Americanas), 20 apps, 2 MCPs, 38 capturas no Drive (9 sites e 10 apps; 10 sites bloquearam o Chrome headless), 10 clones. Doc 26: 20 vídeos (2 transcrições oficiais, 14 textos-base, 4 descrição), nenhum repetido (lista gerada: 91 vídeos, cada ID num só doc).
+- 2026-10-23 — Integração: manifesto (123 clones), `links/videos-ux.md` (91), inventário do DRIVE.md (+38 linhas), `links/ecommerce-conversao.md` (+10 links), `links/grandes-marcas.md` novo (20 sites + 20 apps; todos responderam ao conferidor), `mcp/catalogo.md` (+2 testados, +3 lidos), **tópico 36 novo** (padrões de grandes marcas), README (2 linhas de docs, clones, "Comece aqui"), tópico 30 (índice 36, erratas da rodada 5, 4 linhas no mapa, 2 de confiança), README das execuções, PLANO (rodada 5 feita + trocas), `agente/especificacao.md` (critério de páginas públicas, histórico).
+- 2026-10-23 — Listas (a)–(d) dos docs 25 e 26 enviadas ao Controle (entregue; leitura não confirmada pela rota), com a **prioridade 0**: telefone e nome do contato na URL do redirecionamento de erro do `/p/[slug]` (achado pelos dois docs).
+- 2026-10-23 — Higiene: projeto 2,499 GB (quase tudo `repos_ref/`, material de estudo, não cache) + temporários 0,072 GB. Os 72 MB são o scratchpad de uma sessão antiga (rodadas 1–4): **remoção bloqueada** pelo ambiente (pasta de outra sessão protegida) — fica para o humano, se quiser. Meus temporários apagados (KB).
 
 ## Sessões

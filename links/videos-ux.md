@@ -1,7 +1,7 @@
 # Links — vídeos de UX, design e front-end estudados
 
-> **Gerado** por `node ferramentas/gerar-lista-videos.mjs` em 2026-10-23 a partir das fichas dos docs numerados (não edite
-> à mão). Total: **71 vídeos**. A ficha de cada um (lições, citação, fonte) está no doc de origem.
+> **Gerado** por `node ferramentas/gerar-lista-videos.mjs` em 2026-10-24 a partir das fichas dos docs numerados (não edite
+> à mão). Total: **91 vídeos**. A ficha de cada um (lições, citação, fonte) está no doc de origem.
 > Status HTTP **não conferido** de propósito: o YouTube bloqueia pedidos em massa desta rede (METODO §7, `IpBlocked`).
 > Antes de escolher um vídeo novo, procure o ID aqui para não repetir.
 
@@ -78,3 +78,23 @@
 | [Y19 — WWDC25: Design foundations from idea to interface](https://www.youtube.com/watch?v=dGcqqA3Sl-o) | Apple Developer (Majo, Design Evangelism) · 2025-06-09 · 19:06 | TRANSCRIÇÃO OFICIAL | 24 | — | não conferir |
 | [Y20 — The future of design systems and AI (Schema by Figma 2025)](https://www.youtube.com/watch?v=N2NwII5mAU4) | Figma (Matt Fichtner) · 2025-11-20 · 11:54 | SEM TRANSCRIÇÃO: texto-base | 24 | — | não conferir |
 | [Y21 — Design Systems vs. Style Guides](https://www.youtube.com/watch?v=5BgKwkpJQdE) | NNgroup · 2024-11-25 · 2:01 | SEM TRANSCRIÇÃO: texto-base | 24 | — | não conferir |
+| [C01 — The Right Way to Design Guest Checkout for Mobile and Desktop](https://www.youtube.com/watch?v=8ZsOd5VVz4g) | Baymard Institute · 2025-02-04 · 4:18 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C02 — Billing Address Entry: How to Fix a Common Checkout Pain Point](https://www.youtube.com/watch?v=azRnpRNjDpM) | Baymard Institute · 2025-01-30 · 4:11 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C03 — Why Users Abandon Checkouts Over Personal Data Requests and How to Fix It](https://www.youtube.com/watch?v=VIv0ttaekHA) | Baymard Institute · 2025-01-27 · 3:12 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C04 — How to instantly catch credit card errors during checkout](https://www.youtube.com/watch?v=08WY7y678LI) | Baymard Institute · 2024-12-16 · 2:53 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C05 — 15 UX Best Practices for Creating User-Friendly E-Commerce Product Pages](https://www.youtube.com/watch?v=vv74GmBXxHE) | Baymard Institute (Christian Holst) · 2025-01-13 · 12:31 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C06 — Use Both "Bullet Lists" and "Blocks of Text" for Product Descriptions](https://www.youtube.com/watch?v=Fa8HB3mXotA) | Baymard Institute · 2026-01-21 · 4:20 | SEM TRANSCRIÇÃO: descrição | 26 | — | não conferir |
+| [C07 — Can Users Actually See Your Products? The Case for Better Product Images](https://www.youtube.com/watch?v=vSmoZm4fK_g) | Baymard Institute · 2025-03-21 · 2:53 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C08 — Place "Free Shipping" Information In or Near the "Buy" Section](https://www.youtube.com/watch?v=_q50nVix2Po) | Baymard Institute · 2025-09-16 · 3:05 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C09 — Provide a Ratings Distribution Chart at the Top of the Review Section](https://www.youtube.com/watch?v=eggmFPqECis) | Baymard Institute · 2026-01-05 · 3:07 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C10 — Implement Ratings Distribution Chart "Stars" as Filters](https://www.youtube.com/watch?v=bNyE9z0jf_Y) | Baymard Institute · 2026-01-26 · 2:30 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C11 — Respond to Negative User Reviews](https://www.youtube.com/watch?v=ElqcjYbh1G8) | Baymard Institute · 2026-01-12 · 4:14 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C12 — Destination Pages vs. Transition Pages](https://www.youtube.com/watch?v=1Ukumi8K458) | NNgroup (Huei-Hsin Wang) · 2025-01-22 · 4:33 | SEM TRANSCRIÇÃO: descrição | 26 | — | não conferir |
+| [C13 — 5 Design Principles in Context: Stripe](https://www.youtube.com/watch?v=qooOXNmdCH4) | NNgroup · 2026-10-19 · 4:25 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C14 — Fix Landing Page Conversion Gaps with AI](https://www.youtube.com/watch?v=NDJN8A5E75g) | CXL (Andy Crestodina, Orbit Media) · 2025-03-04 · 11:12 | SEM TRANSCRIÇÃO: descrição | 26 | — | não conferir |
+| [C15 — A/B Testing: A Complete Guide (prévia de curso)](https://www.youtube.com/watch?v=AJDAUaq0j_k) | NNgroup (Deborah O'Malley, GuessTheTest) · 2026-07-29 · 4:17 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C16 — WWDC25: What's new in StoreKit and In-App Purchase](https://www.youtube.com/watch?v=LtWMxxL4nsw) | Apple Developer · 2025-06-09 · 20:09 | TRANSCRIÇÃO OFICIAL | 26 | — | não conferir |
+| [C17 — WWDC25: What's new in Apple Pay](https://www.youtube.com/watch?v=PrqyX42sgno) | Apple Developer · 2025-06-09 · 20:58 | TRANSCRIÇÃO OFICIAL | 26 | — | não conferir |
+| [C18 — The latest from Google Pay and Google Wallet (Google I/O 2026)](https://www.youtube.com/watch?v=prVc7FamKsU) | Android Developers (Edson Yanaga, Kushagra Patel, Gokmen Goksel) · 2026-05-21 · 18:44 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C19 — Always Have Direct Links to "Return Policy" and "Shipping Info" in the Footer](https://www.youtube.com/watch?v=B6LxFDAEwQk) | Baymard Institute · 2025-06-24 · 3:21 | SEM TRANSCRIÇÃO: texto-base | 26 | — | não conferir |
+| [C20 — Why Your UX Needs a Trust Audit (Boagworld)](https://www.youtube.com/watch?v=xYVap36QS2M) | Boagworld (Paul Boag) · 2025-08-19 · 58:51 | SEM TRANSCRIÇÃO: descrição | 26 | — | não conferir |
