@@ -6,7 +6,7 @@ fontes:
   - "bc: 3.2 Point (focal point); 3.3 Emphasis; 3.3 Hierarchy: Dominance and Emphasis"
   - "butterick: maxims (foreground and background); bold or italic"
 topicos: [11, 18, 28, 35, 17, 26]
-docs: [25, 27, 29, 33, 30, 32]
+docs: [25, 27, 29, 33, 30, 32, 35]
 repos: [lite-youtube-embed, sharp, web-vitals]
 vm: [saadeghi/daisyui, nuxt/ui]
 ferramentas: [detectar-pilha.js, capturar-telas.mjs]

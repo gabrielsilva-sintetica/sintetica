@@ -134,6 +134,14 @@ Rotina: (1) automático no CI (build, size-limit, Lighthouse CI, axe, links queb
 - [ ] Cabeçalhos de segurança e segredos revisados.
 - [ ] Safari iOS e Firefox testados; impressão (se aplicável).
 
+
+**Acréscimo de 2026-10-24 (doc 35, aplicação real na K2CON):**
+- [ ] `x-vercel-id` (ou equivalente): borda e função na mesma região da API e do banco.
+- [ ] Buscas de Server Component em paralelo (`Promise.all`), série só quando a sessão decide redirect.
+- [ ] Otimização de bundle medida antes **e depois**; `page_client-reference-manifest.js` diz quem puxa cada chunk.
+- [ ] Componente só de marcação sem `"use client"`; ícone estático sem biblioteca de cliente (SVG/sprite).
+- [ ] Nome acessível único por destino (script de estrutura além do axe; exceção: link em `th scope="row"`).
+
 ## Estudos de caso
 - **Sintetica** (doc 09): falharia em A (zoom travado, sem menu mobile), B (zoom, headings pulados, `aria-label` divergente), C (ticker/diagrama/landing sem reduced-motion), E (robots -> sitemap inexistente, sem canonical/JSON-LD), F (SMTP ausente -> `success:true`, uploads públicos), D (preloader 2 s + 0,8 s).
 - **Web Star** (docs 06, 07): passaria bem em viewport livre, reduced-motion, print, Consent Mode, SEO; mas teria pontos em D (JS 597 KB gz, `scrollHeight` instável), B (labels EN, carrossel sem pausa por foco) e H/I [NÃO CONFIRMADOS].

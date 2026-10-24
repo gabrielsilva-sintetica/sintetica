@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-10-24T21:47:53.751Z",
+ "gerado_em": "2026-10-24T21:49:51.666Z",
  "conceitos": [
   {
    "id": "elementos-de-forma",
@@ -526,6 +526,15 @@
      "equilibrio",
      "grid-e-sistemas",
      "historia-e-direcao-estetica"
+    ]
+   },
+   "35_licoes_aplicacao_k2con_rodadas_5_6.md": {
+    "caminho": "35_licoes_aplicacao_k2con_rodadas_5_6.md",
+    "conceitos": [
+     "alinhamento",
+     "enfase-e-ponto-focal",
+     "hierarquia",
+     "grid-e-sistemas"
     ]
    },
    "25_rodada5_repos_links_sites_apps.md": {
@@ -1657,6 +1666,10 @@
   },
   {
    "de": "alinhamento",
+   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md"
+  },
+  {
+   "de": "alinhamento",
    "para": "repo:smolcss"
   },
   {
@@ -1838,6 +1851,10 @@
   {
    "de": "enfase-e-ponto-focal",
    "para": "doc:32_rodada8_links_sites_apps.md"
+  },
+  {
+   "de": "enfase-e-ponto-focal",
+   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md"
   },
   {
    "de": "enfase-e-ponto-focal",
@@ -2497,6 +2514,10 @@
   },
   {
    "de": "hierarquia",
+   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md"
+  },
+  {
+   "de": "hierarquia",
    "para": "repo:axe-core-npm"
   },
   {
@@ -2590,6 +2611,10 @@
   {
    "de": "grid-e-sistemas",
    "para": "doc:30_rodada7_videos.md"
+  },
+  {
+   "de": "grid-e-sistemas",
+   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md"
   },
   {
    "de": "grid-e-sistemas",

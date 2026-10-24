@@ -33,7 +33,7 @@
 | Vídeos (design, UX, layout, copywriting, usabilidade, formulários, conversão, landing page) | 20 | `NN+1_rodada<R>_videos.md` |
 
 Numeração reservada: **rodada 5 → docs 25 e 26 · rodada 6 → 27 e 28 · rodada 7 → 29 e 30** (na rodada 8 a ordem
-inverteu: 31 = vídeos, 32 = links/sites/apps; próximos docs livres: **35 em diante**) (o número menor é o de
+inverteu: 31 = vídeos, 32 = links/sites/apps; próximos docs livres: **36 em diante** (35 = lições da aplicação na K2CON)) (o número menor é o de
 repositórios/links/sites/apps; o maior, o de vídeos). MDs de execução: `docs/diario/execucoes/<NN>-rodada<R>-<tipo>--MD_EXECUCAO.md`.
 
 Cada rodada termina com as três listas de aplicação — **(a) MCPs/CLIs, (b) componentes/pacotes, (c) regras** — e o

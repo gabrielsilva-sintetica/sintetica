@@ -93,6 +93,9 @@ Este tópico é a performance. Ganhos típicos (11 tabela A): JS inicial −30�
 - [ ] Orçamento em CI (`size-limit`/Lighthouse budget).
 - [ ] Medir `scrollHeight`, CLS e LCP antes/depois.
 
+- [ ] Antes de otimizar código, conferir a região: `x-vercel-id: <borda>::<função>` na mesma região dos dados (doc 35 §1; na K2CON a função estava em `iad1` com dados em São Paulo).
+- [ ] Fronteira de cliente medida: componentes de marcação sem `"use client"`, `buttonVariants` fora do componente do primitivo, ícones estáticos sem `"use client"` (doc 35 §4).
+
 ## Estudos de caso
 - **Web Star** (02 §4, 06 §1, 07 §5, 12 §3): 111 `import()`; 6 `modulepreload` (runtime/react/query/router/ui/motion); home: 50 requests, ~1,03 MB, JS 36 arquivos ~597 KB gz; bundle principal 175 KB gz; `.cv-auto{content-visibility:auto;contain-intrinsic-size:auto 600px}` em 6 seções; `DeferredBrickSystems` com IO `rootMargin:"2200px 0px"` e outline estático como fallback; Chat/Cookie via `Deferred` no 1º commit. Pontos fracos: 600 KB gz de JS, placeholders desiguais, chunks sem scroll.
 - **Sintetica** (01, 09): pouco JS (First Load ~103–112 kB), Server Components, sem libs; 1 IO global. Falta: `content-visibility`, imagens leves (WebP 60–100 KB para cards de 110–160 px), preloader fixo de 2 s.

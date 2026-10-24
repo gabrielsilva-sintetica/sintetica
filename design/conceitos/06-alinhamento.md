@@ -6,7 +6,7 @@ fontes:
   - "bc: 3.3 Alignment (horizontal: flush left/right, centred, justified; vertical: baseline)"
   - "butterick: centered text; justified text; hyphenation; tabs and tab stops; grids"
 topicos: [04, 05, 22, 35, 32]
-docs: [17, 33]
+docs: [17, 33, 35]
 repos: [smolcss, cq-demos, capsize, tanstack-table, tailwindcss]
 ferramentas: [auditoria-tabelas-largas.py]
 toolkits: []

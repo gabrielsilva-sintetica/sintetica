@@ -6,7 +6,7 @@ fontes:
   - "bc: 3.4 Organizational Principles (grid, golden section, single/multi-column, hang lines, modular, baseline, axial, modular, bilateral, radial, dilatational, random, transitional); 1.6 International Typographic Style"
   - "butterick: grids; columns; page margins; responsive web design"
 topicos: [04, 05, 22, 36]
-docs: [10, 17, 29, 33, 30]
+docs: [10, 17, 29, 33, 30, 35]
 repos: [smolcss, cq-demos, masonry, utopia-core-scss, tailwindcss, pico, gui-challenges]
 ferramentas: [detectar-pilha.js, auditoria-tabelas-largas.py]
 toolkits: []

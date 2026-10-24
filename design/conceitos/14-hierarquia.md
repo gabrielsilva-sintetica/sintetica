@@ -6,7 +6,7 @@ fontes:
   - "bc: 3.3 Hierarchy: Dominance and Emphasis (three typographic levels: title, subtitle, text block)"
   - "butterick: headings (three levels max, two better); hierarchical headings (tiered numbers); point size"
 topicos: [16, 20, 35, 28, 29, 32, 31]
-docs: [25, 27, 29, 31, 33]
+docs: [25, 27, 29, 31, 33, 35]
 repos: [axe-core-npm, aria-practices, web-interface-guidelines]
 vm: [nuxt/ui, chakra-ui/chakra-ui, saadeghi/daisyui]
 ferramentas: [detectar-pilha.js, auditoria-botoes-campos.py]
