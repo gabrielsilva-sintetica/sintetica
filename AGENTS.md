@@ -11,6 +11,9 @@ máquina (tabelas, marcas de evidência, caminhos, comandos) e por pessoa (portu
 - Dono dos arquivos gerais: o **chat orquestrador** aberto nesta pasta ([PROMPT_ORQUESTRADOR.md](PROMPT_ORQUESTRADOR.md)).
 
 ## Ordem de leitura (e só isto antes de agir)
+0. **[RITUAIS.md](RITUAIS.md) — obrigatório para todo agente**: abertura, regras de eficiência, rituais de estudo,
+   VM, sessões paralelas, fechamento, "se travar". Para entender o método inteiro (ou continuar de outra máquina):
+   [continuidade/](continuidade/README.md).
 1. [METODO_DE_PESQUISA.md](METODO_DE_PESQUISA.md) — como pesquisar, medir, marcar e salvar cada tipo de item.
 2. [PLANO_DE_RODADAS.md](PLANO_DE_RODADAS.md) — rodadas programadas: tema, cotas, candidatos, numeração dos docs.
 3. [DRIVE.md](DRIVE.md) — pasta do Drive, IDs das subpastas, regras e inventário.

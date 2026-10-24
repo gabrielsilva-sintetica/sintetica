@@ -84,6 +84,8 @@ Backlog (com motivo): <lista>
 ```
 
 ## 8. Próximos passos para virar agente de verdade
+> Plano atualizado e ordenado (2026-10-24): [continuidade/05-do-repositorio-ao-agente.md](../continuidade/05-do-repositorio-ao-agente.md).
+
 1. Escrever o "playbook" de auditoria como skill local (passos do §1 + critérios do §5), versionada aqui.
 2. Um harness mínimo: subir o app, logar com conta de teste por env, rodar axe + Playwright MCP em 3 telas, gerar o
    relatório do §7.
