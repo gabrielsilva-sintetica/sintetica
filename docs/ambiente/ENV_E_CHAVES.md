@@ -20,6 +20,7 @@ Estados atualizados no merge da onda A: `ativa` = algum código já lê (API, ag
 | `PAINEL_DATABASE_URL` | ativa | `fly secrets` (conexão direta ou pooler em modo sessão, por causa do `LISTEN`; ver `docs/integracoes/supabase.md`) | `painel-api` | — (banco `sintetica-painel` criado em 2026-10-28) |
 | `PAINEL_INTERNAL_KEY` | ativa | `fly secrets` (API e agente, o mesmo valor nos dois) | `painel-api`, `services/agente` | — |
 | `PAINEL_SESSION_SECRET` | ativa | `fly secrets` | `painel-api` | — |
+| `PAINEL_ROTINAS` | opcional (não definida = ligado) | `fly secrets` ou env local | `painel-api` (agendador das rotinas do Vega; `off` desliga) | — |
 | `PAINEL_API_URL` | ativa | env da Vercel (sensível) | rotas do Next.js (BFF) | — |
 | `PAINEL_PROXY_KEY` | ativa | env da Vercel (sensível) | rotas do Next.js (BFF) | — |
 | `SUPABASE_PROJECT_REF` | planejada | só na máquina de quem faz deploy | Supabase CLI (migrations) | — |

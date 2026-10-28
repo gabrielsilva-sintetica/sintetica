@@ -44,6 +44,7 @@ Criar qualquer recurso nessas contas exige **perguntar a conta, confirmar o nome
 | App Fly `sintetica-painel` | no ar | organização `personal`, região `gru`, uma máquina `shared-cpu-1x` 512 MB sempre ligada com a API (porta 8080) e o agente (8081); volume `painel_work` (1 GB) em `/work`; https://sintetica-painel.fly.dev |
 | Projeto Vercel `sintetica-painel` | no ar | time `sintetica-solutions`, raiz `apps/painel`; https://sintetica-painel-olive.vercel.app; domínio próprio só com OK do Gabriel |
 | Workspace Anthropic `Painel A2A` | existe | chave `painel-dev` em uso (a chave não expira) |
+| Rotinas do Vega | no ar desde o deploy de 2026-10-28 (C2) | agendador `services/painel-api/src/rotinas.rs` dentro da API no Fly, uma volta por minuto, horários de Brasília; tabela `painel.vega_routines`: `clientes-diario` (07:30 todo dia) e `crm-semanal` (segunda 08:00). Cada execução abre uma conversa no Chat. `PAINEL_ROTINAS=off` desliga só o agendador |
 | Google Drive | ligado | conta `silva.gab.music539@gmail.com`, projeto Google Cloud `sintetica-painel-a2a`, escopo `drive` |
 
 Quando um recurso nascer, entra aqui com nome, região e data, e em `MUDANCAS_INFRA.md`.

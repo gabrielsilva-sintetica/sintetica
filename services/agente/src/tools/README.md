@@ -2,7 +2,8 @@
 
 | Arquivo | Para quê |
 |---|---|
-| `catalog.ts` | as 21 ferramentas (12 leitura, 2 escrita interna, 7 confirmação) com esquema estrito (zod), descrição em PT-BR e execução via `/v1/interno/*`; `ferramentasParaApi()` gera a lista determinística enviada à API |
+| `catalog.ts` | o catálogo de ferramentas (46, contadas em `test/fundacao.test.ts`) com esquema estrito (zod), descrição em PT-BR e execução via `/v1/interno/*`; `ferramentasParaApi()` gera a lista determinística enviada à API |
+| `clientes.ts` | ferramentas da seção Clientes (C2): `ver_clientes`, `ver_cliente`, `ver_crm`, `gravar_cliente`, `gravar_negocio_crm`, `registrar_atividade_cliente`, `ajustar_rotina`, via `/v1/interno/clients`, `/crm` e `/routines`; registradas no fim do `CATALOGO` |
 | `delegar.ts` | `delegar_leitura`: busca o material, entrega ao scout (saída estruturada) ou ao worker (resposta curta) |
 | `packet.ts` | espelho em zod do contrato 04 (um teste compara com o JSON Schema real) (aceite, `read`, `touch` e `do_not_touch` opcionais; `acceptance` é texto livre ou lista) |
 | `tipos.ts` | tipos `ToolDef`, `ToolCtx`, `ToolOutput` e `ErroDeFerramenta` |

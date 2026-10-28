@@ -7,7 +7,7 @@ Sistema de design do painel A2A da Sintetica. Contém tokens (@layer), primitivo
 - `src/lib/`: Utilitários de movimento e classes CSS (`cn`, `motion`).
 - `src/components/primitives/`: Primitivos acessíveis de interface (Button, Input, Card, Badge, etc.).
 - `src/components/canvas/`: Portes dos canvas generativos e de marca (SynthesisCanvas, LatticeCanvas, DotField, etc.).
-- `src/components/shell/`: Componentes estruturais do painel (AppShell, LiveFeed, ConfirmCard, KanbanColumn).
+- `src/components/shell/`: Componentes estruturais do painel (AppShell, LiveFeed, ConfirmCard, KanbanColumn). Navegação por seções (C2): `src/lib/nav.ts` (`NAV_SECTIONS`, `itemDaRota`, `secaoDaRota`, `itensDaSecao`) e `SectionTabs` (abas das subpáginas no topo de cada seção).
 - `src/components/kit/`: Vitrine viva de todos os componentes (`KitShowcase`).
 
 ## Conexões

@@ -15,6 +15,8 @@ API REST e streaming SSE do painel A2A da Sintetica em Rust (axum + sqlx).
 - `src/acoes.rs` — Ferramentas `confirm` do agente do chat: argumentos, mapeamento ferramenta → comando (validado no schema do contrato 03) e o clique `approve`/`reject` (contrato 06).
 - `src/audit.rs` — Gravação estruturada em `painel.audit_log`.
 - `src/stream.rs` — Listener de notificações PostgreSQL (`LISTEN painel_changes`), broadcast e SSE com `Last-Event-ID`.
+- `src/rotinas.rs` — Agendador das rotinas do Vega (C2): uma volta por minuto lê `painel.vega_routines`, abre uma conversa no Chat com nome e descrição da rotina e manda o pedido ao Vega; `rodar_agora` atende o botão da tela. `PAINEL_ROTINAS=off` desliga só o agendador.
+- `src/rotas/clientes.rs` — Clientes, CRM e rotinas (C2): `/v1/painel/clients`, `/clients/{slug}`, `/clients/{slug}/activities`, `/clients/{slug}/vega`, `/activities/{id}`, `/crm`, `/crm/deals`, `/crm/deals/{id}`, `/crm/deals/{id}/move`, `/crm/deals/{id}/vega`, `/routines`, `/routines/{slug}`, `/routines/{slug}/run`; e para o Vega `/v1/interno/clients`, `/clients/{slug}`, `/clients/activities`, `/crm`, `/crm/deals`, `/routines`. Erro de validação da função SQL vira 422; não encontrado, 404.
 - `src/rotas/` — Rotas divididas por portas: saúde, interface (`/v1/painel/*`), agentes secundários (`/v1/agent/*`, `/v1/ingest/*`), interno (`/v1/interno/*`, `interno.rs`) e o clique do chat (`chat.rs`).
 - `tests/` — testes de integração e o teste de costura com o agente (ver `tests/README.md`).
 - `src/openapi.rs` — Especificação OpenAPI gerada via `utoipa`.
