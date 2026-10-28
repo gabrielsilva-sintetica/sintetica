@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
+import { Archivo, JetBrains_Mono } from 'next/font/google';
 import '@painel/ui/globals.css';
 import { AberturaDoSite } from '../features/vega/AberturaDoSite';
 
@@ -45,13 +46,17 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
+// As fontes do site da Sintetica (Archivo com eixo de largura e JetBrains Mono), as mesmas variáveis dos tokens.
+const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], display: 'swap', variable: '--font-archivo' });
+const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], display: 'swap', variable: '--font-jetbrains' });
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" style={{ colorScheme: 'dark' }}>
+    <html lang="pt-BR" className={`${archivo.variable} ${jetbrainsMono.variable}`} style={{ colorScheme: 'dark' }}>
       <body
         style={{
           backgroundColor: 'var(--bg-main)',
