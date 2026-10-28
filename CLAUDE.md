@@ -1,0 +1,30 @@
+# Sintetica — instruções para agentes neste repositório
+
+Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle, contexto da empresa, método de trabalho. Dono: Gabriel Silva (sócio: Bruno Sabino).
+
+## Leia nesta ordem (e só o que precisar)
+1. `processo/00_INDICE.md` → `processo/04_RITUAL_DE_SESSAO.md` (abertura/fechamento).
+2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md`.
+3. `a2a/00_LEIA_PRIMEIRO.md` (o que estamos construindo).
+4. `contexto/README.md` e `contexto/06_respostas_do_gabriel_2026-10-27.md` (empresa, clientes; **vale mais que os outros MDs de contexto**).
+5. MD de execução da branch. **Só depois** logs, e por último o repositório.
+
+## Regras que valem sempre (resumo; o texto completo está em `processo/`)
+- **Pedido exato = pedido fechado.** Pergunta simples ou alvo já indicado: faça só isso (E1).
+- **Não releia o repositório** se um MD responde (E2). Não reescreva arquivo para lê-lo (E10).
+- **Subagentes: nunca sem pedido expresso do Gabriel.** Sempre perguntar; sem ordem, presumir que não (E12).
+- **Sem commit, lint, typecheck ou suíte por edição.** Testes ao fim da branch; commit completo só após o merge, por agente separado (E3, B1). Exceção: mudança de servidor/banco/migration/env/DNS → commit **e push** imediatos (R8).
+- **Se o Gabriel pediu push, faça o push** e informe o que não foi testado (R9).
+- Branch **nunca edita arquivo geral da raiz**; trabalha em cópia e só o merge atualiza a main (B5).
+- MD de execução no ato 1 e atualizado a cada tópico (E4). Plano de branch não se commita antes de executar (B2).
+- **Toda pasta tem um MD** de arquivos e conexões (R3). Env table viva, **só nomes de variáveis, nunca valores** (R5).
+- Se não consegue executar algo: avise **na hora** com código, onde rodar e para quê (R7). Falha de ferramenta: aviso imediato em mensagem própria.
+- **Toda resposta de fechamento começa pelo estado do Git** (B4).
+- Segredos nunca em MD, log, packet ou chat. DNS/servidor só por necessidade absoluta, com registro (R6).
+- Criar remote, repositório público ou deploy externo: **perguntar a conta e confirmar** antes.
+
+## Estrutura
+- `a2a/` — conceito, referência e (futuro) painel.
+- `contexto/` — mapa de projetos, clientes, riscos, histórico.
+- `continuidade/multi_agent_continuity/` — regras e memórias da conta Claude (vieram do VELUNA).
+- `processo/` — regras de execução, efficiency, branches, rituais, base Standard Process v2.

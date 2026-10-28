@@ -1,0 +1,57 @@
+# Regras de Execução
+
+```
+Projeto:     Sintetica (estrutura multi-agêntica / A2A)
+Família:     Execução (sem sufixo = obedece)
+Origem:      Gabriel Silva, 2026-10-27 (texto dele, organizado)
+Base:        processo/base_standard_rituals_v2/04_REGRAS_DE_EXECUCAO.md
+Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot, Cursor, Antigravity, Sim Studio)
+```
+
+> Cada regra tem ID. Branches, packets e relatórios citam o ID (ex.: "violaria R8").
+
+---
+
+## R1 — Repositório organizado em subpastas, melindrosamente
+- Toda feature mora em subpastas próprias, de modo que **várias features possam ser editadas ao mesmo tempo sem afetar as demais partes**.
+- **Por quê:** é o que permite branches concomitantes e multi-agente sem conflito.
+
+## R2 — Conexões de API: pensadas, desenhadas e documentadas
+- Toda conexão de API é muito bem pensada e organizada, com **MD próprio em todas as pastas envolvidas**, para evitar edições indesejadas e erros de referência.
+
+## R3 — Toda pasta tem um MD que a explica
+- Cada pasta tem um MD (`README.md` ou `_index.md`) listando **todos os arquivos e caminhos dela** e **todas as conexões com as demais pastas**.
+- **Por quê:** impede que uma feature nova, ao editar uma pasta, derrube outra ou quebre referência a arquivo essencial.
+- **Como aplicar:** pasta nova nasce com o MD; arquivo novo ou movido atualiza o MD no mesmo ato.
+
+## R4 — Backend e servidores: explícitos e cuidadosos
+- Tudo que envolve backend ou servidor é explícito e modificado com cuidado.
+- Toda alteração gera um MD dizendo **o que foi modificado e por quê**.
+
+## R5 — Environment table viva
+- Existe um MD **atualizado constantemente** (`docs/ENV_E_CHAVES.md` ou `ENVIRONMENT_TABLE.md`) que explica **cada environment table criada e toda variável/entrada** de Supabase, Postgres, Google Cloud, Vercel, Fly etc.: **para que serve, como funciona, o que afeta, se pode ou não mudar**.
+- `.env.example` não diverge em nomes. **Nunca** valores no MD, só nomes.
+
+## R6 — Chaves, DNS e registros: controle total, quase imobilidade
+- **Registrar** toda modificação, cadastro ou criação de chaves, environment tables, registros de DNS etc. (data, quem, o quê, por quê).
+- **JAMAIS** editar registro de DNS ou dado de servidor sem absoluta necessidade.
+
+## R7 — Se você pode fazer, faça. Se não, avise AGORA
+- Se o agente consegue executar, executa.
+- Se não consegue, **avisa imediatamente** e entrega: (1) o código/comando, (2) **onde** executar, (3) **para que serve**.
+- Vale também para solução simples que depende de tarefa manual não crítica (winget, extensão, variável da Vercel): ver E8, **não inventar turnaround**.
+
+## R8 — Migration, registro, env: SEMPRE vão para o push
+- Modificações de **migrations, registros, env, banco, servidor, environment table** **nunca** deixam de ir para o push: isso pode derrubar sites e plataformas. **Sempre, absolutamente sempre**, push de toda modificação crítica.
+- Única exceção: o usuário **pedir explicitamente o contrário**.
+- Antes de dizer que terminou: `git status` (ver B4).
+- **Nunca** vai segredo no push (R5/R6: só nomes de variáveis).
+
+## R9 — Teste no final; push pedido não se recusa por "falta de teste"
+- O método é: executar tudo localmente → **no final das execuções** (pós-merge) rodar os testes (backend, integração, Docker, Fly…) → commit completo → push.
+- Mas **se o Gabriel pediu push, o agente não tem direito de decidir não fazer** porque acha que algo não foi testado no servidor, no Docker, no Fly ou onde for. Se faltou teste, **faz o push e informa** o que não foi testado.
+
+---
+
+## Teste de pronto deste artigo
+Outra IA, sem conversa prévia, consegue: (1) dizer em que pasta uma feature nova pode mexer e o que ela liga; (2) encontrar o MD que explica uma variável de ambiente; (3) saber que migration/env mexidos vão para o push; (4) saber o que fazer quando não consegue executar sozinha.

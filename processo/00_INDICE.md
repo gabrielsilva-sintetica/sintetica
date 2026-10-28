@@ -1,0 +1,44 @@
+# Processo da Sintetica — índice normativo
+
+```
+Projeto:     Sintetica (estrutura multi-agêntica / A2A)
+Família:     Execução
+Gerado em:   2026-10-27
+Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v2 (Máquina de Softwares)
+```
+
+> Este é o método com que **qualquer repositório e qualquer agente** da Sintetica trabalha. O Standard Process (`C:\dev\Standard Process`) passa a fazer parte desta estrutura: a cópia de trabalho está em `base_standard_rituals_v2/`; estes MDs são a **camada Sintetica** por cima dela.
+
+## Mapa
+| Arquivo | Conteúdo |
+|---|---|
+| `01_REGRAS_DE_EXECUCAO.md` | R1–R9: subpastas, MD por pasta, API, backend, env table, chaves/DNS, "faça ou avise", **push obrigatório de migration/env**, testes no final |
+| `02_EFFICIENCY_RULES.md` | E1–E12: pedido exato, MD no lugar de reler, teste no chunk, MD de execução, polish por último, winget, **sem subagentes** |
+| `03_BRANCHES_E_COMMITS.md` | B1–B6: **nenhum commit até o fim**, planos não se commitam antes, branch não edita a raiz, logs vão para a main antes da higiene |
+| `04_RITUAL_DE_SESSAO.md` | Classificação P/E/L/N, abertura, durante, fechamento (**Git primeiro**), higiene |
+| `base_standard_rituals_v2/` | Constituição original (Session Start/End, Task Packet, papéis, invariantes, fases F0–F15, templates). Sem os exemplos da Áurea |
+| `../a2a/00_LEIA_PRIMEIRO.md` | A estrutura A2A que estas regras sustentam |
+
+## Ordem de leitura de um agente novo
+1. `../CLAUDE.md` · 2. este índice · 3. `04_RITUAL_DE_SESSAO.md` · 4. o artigo da tarefa (01/02/03) · 5. MD de execução da branch · 6. só então o repositório.
+
+## Precedência (quando duas fontes discordam)
+1. **O que o Gabriel diz agora** (ou `contexto/06_respostas_do_gabriel_*.md`).
+2. Estes MDs (`01`–`04`).
+3. `base_standard_rituals_v2/`.
+4. Memória do agente (nunca vence um arquivo).
+
+## Conflitos já resolvidos
+| # | Aparente conflito | Resolução |
+|---|---|---|
+| C1 | "Dividir em agentes separados" (E9) × "evite subagentes" (E12) | Agente separado = **outra sessão/branch/ferramenta** (Claude Code, Grok Bot, Cursor Cloud Agent). **Subagente (ferramenta Agent) só com pedido expresso** |
+| C2 | v2 E6 "commit em chunk funcional" × B1 "nenhum commit até o fim" | **B1 vale.** Commit após merge e testes, por agente separado. Única exceção: mudança de servidor/banco/env/DNS que afeta a próxima execução (commit + push na hora) |
+| C3 | R8 "push sempre" × B1 "sem commit durante a branch" | R8 vale para **mudança crítica** (migration, env, banco, servidor, registro): push imediato. O restante vai no commit único pós-merge |
+| C4 | R9 "testar só no final" × "push pedido não se recusa" | Se o Gabriel pediu push, **faz o push e informa o que não foi testado**. Não decide sozinho reter |
+| C5 | v2 "Grok não assume commit/push" × R8 | Quem executa a branch commita/enviam o que R8 manda; o v2 continua valendo para app grande sem packet |
+| C6 | `multi_agent_continuity` "perguntar a conta antes de push/deploy externo" × R8 "sempre push" | Perguntar **uma vez** qual conta/remoto cada projeto usa e registrar no MD do projeto; depois R8 corre sem repetir a pergunta |
+
+## Pontos a confirmar com o Gabriel
+- R8 empurra direto para a `main` do projeto ou para a branch da tarefa?
+- Em repositório de cliente que não é nosso (ex.: IOCUS, `iocusapp`), o push crítico segue R8 ou precisa de PR?
+- Estas regras valem também para o painel A2A quando ele virar agente? (Presumido: sim.)

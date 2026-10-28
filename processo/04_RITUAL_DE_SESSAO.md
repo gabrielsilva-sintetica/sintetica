@@ -1,0 +1,57 @@
+# Ritual de sessão — abertura, execução e fechamento
+
+```
+Projeto:     Sintetica (estrutura multi-agêntica / A2A)
+Família:     Execução
+Origem:      síntese de Gabriel Silva (2026-10-27) + Standard Process v2 (02_SESSION_START, 03_SESSION_END, 08_HIGIENE_DE_PASTAS) + multi_agent_continuity
+Base:        processo/base_standard_rituals_v2/02_* e 03_*
+```
+
+## 1. Ato zero — classificar o pedido (antes de qualquer ferramenta)
+| Tipo | Sinais | O que fazer |
+|---|---|---|
+| **P** | pergunta, "me diz", "onde está", "abre X e responde" | Responde e **para** (E1). Sem ritual, sem leitura extra, sem commit |
+| **E** | "implementa", "faz a branch", "corrige", packet existente, "continua de onde parou" | Execução recortada pelo MD da branch |
+| **L** | "leitura", "analisa o repo", "o que mudou" | Leitura que **não altera código de produto**; produz os artefatos de leitura (ver v2 `02.x`) |
+| **N** | repo novo, projeto sem `docs/diario/` | Primeira implantação do padrão |
+Pedido misto: separa (primeiro L, depois packet para E).
+
+## 2. Abertura (tipo E)
+Ordem fixa (E11):
+1. `CLAUDE.md` da raiz e da pasta de trabalho.
+2. **MD de execução da branch** (bloco `RETOMADA` no topo) e a lista **Ler/Touch/Do not touch**.
+3. Última entrada do relatório/Session End anterior.
+4. `git status -sb` e `git log -5` (só aqui, uma vez).
+5. Logs, **somente se necessário**. Repositório: **somente o que a lista "Ler" manda**.
+Não perguntar o que o MD já responde. Não pedir aprovação de plano (B3).
+
+## 3. Durante
+- **Atualizar o MD de execução a cada tópico concluído** (E4). É o seu único relatório de andamento.
+- **Falha de ferramenta ou bloqueio: avisar na hora, em destaque, em mensagem própria**, e parar naquele item. Nunca enterrar no relatório final.
+- Ação manual não crítica que simplifica tudo (winget, extensão, variável): **pedir ao Gabriel** (E8). Se não consegue executar algo: código + onde + para quê (R7).
+- Nada de commit, lint, typecheck ou suíte por arquivo (E3, B1). Nada de edição em arquivo geral da raiz (B5).
+- O que não puder ser feito por inteiro: **primeira linha em negrito e caixa alta** dizendo o que NÃO será feito; não executar a parte que sobra sem permissão.
+
+## 4. Fechamento (Session End)
+Ordem (não inverter):
+1. **Primeira linha da resposta: estado do Git** (B4).
+2. Atualizar o MD de execução com o **estado real** (feito / em andamento / não feito / o que quebrou) e o **próximo ato** explícito. Interromper sem "próximo ato" é sessão abandonada.
+3. Rodar o teste **da branch** (ou do chunk grande), não de cada arquivo (E3).
+4. Relatórios do dia (v2 `13_RELATORIOS`): execuções; modificações estruturais/críticas; features e correções em linguagem de negócio.
+5. Migration/env/banco/config tocados → `git status`, commit e **push** (R8).
+6. Se o trabalho era packet: marcar complete/fail com a evidência do aceite.
+7. Atualizar a `ENV_E_CHAVES.md` / registro de chaves se algo mudou (R5, R6).
+
+## 5. Higiene de pastas (depois de merge + testes + OK do Gabriel)
+1. Informar resultado (ok ou lista de erros) e o que foi mesclado.
+2. **Perguntar** antes de apagar; listar proposta de remoção e de manutenção.
+3. **Antes de higienizar worktrees e branches, enviar os logs/MDs de execução para a main** (B6).
+4. MDs de execução de branch mesclada **não se apagam**: vão para `docs/diario/execucoes/arquivo/`.
+5. Nada se apaga antes do OK.
+
+## 6. Regras de comportamento que valem em toda sessão
+- Completude acima de rapidez; escopo exato; não inventar regra (opinião do agente vai rotulada).
+- Gabriel não digita comandos de terminal: o agente propõe curto, ele confirma, o agente executa (quando R7 permite).
+- Criar recurso ou fazer deploy em provedor externo (Vercel, GitHub, nuvem): **perguntar a conta** e confirmar a ação, mesmo dentro de tarefa aprovada.
+- Segredos nunca em MD, packet, log ou chat; só nomes de variáveis.
+- Dado de cliente nunca no núcleo de um método (`[SLOT]`).
