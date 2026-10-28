@@ -10,9 +10,14 @@ export function middleware(request: NextRequest) {
     pathname.startsWith('/public') ||
     pathname === '/favicon.ico' ||
     pathname.startsWith('/api/auth/login') ||
-    pathname === '/_kit'
+    (pathname === '/_kit' && process.env.NODE_ENV !== 'production')
   ) {
     return NextResponse.next();
+  }
+
+  // Vitrine de componentes: só em desenvolvimento (em produção responde 404)
+  if (pathname === '/_kit') {
+    return new NextResponse(null, { status: 404 });
   }
 
   const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;

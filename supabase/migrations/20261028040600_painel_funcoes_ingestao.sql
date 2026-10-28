@@ -7,7 +7,9 @@
 -- próprios comandos, confirmar, reivindicar/fechar packets, ler contas), e não lê hash de senha nem sessões.
 -- Chamada: POST {SUPABASE_URL}/rest/v1/rpc/<função>  com os cabeçalhos
 --   apikey: <chave>, Authorization: Bearer <chave>, Content-Profile: painel, Accept-Profile: painel,
---   Content-Type: application/json  e, nas funções de um único parâmetro jsonb (`p`), Prefer: params=single-object.
+--   Content-Type: application/json. Corpo: um objeto com o nome do parâmetro. Nas funções de um único parâmetro jsonb (`p`) o corpo é {"p": <json>}
+--   (objeto ou, em ingest_events, array). NÃO usar Prefer: params=single-object: com parâmetro nomeado o PostgREST responde PGRST202 (404).
+--   Corrigido no merge da onda A, depois de teste contra PostgREST real.
 -- A validação completa do JSON (schemas 02 a 05) é feita pelo CLI `a2a` ANTES de enviar; aqui há só o mínimo.
 -- A branch pode ajustar o corpo das funções ao testar, nunca nomes, parâmetros e formato de retorno.
 
