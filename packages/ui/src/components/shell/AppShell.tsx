@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
-import { NAV_ITEMS, NavItem } from '../../lib/nav';
+import { NAV_SECTIONS, itemDaRota, itensDaSecao, secaoDaRota } from '../../lib/nav';
+import { SectionTabs } from './SectionTabs';
 import { Badge } from '../primitives/Badge';
 import { StatusDot, Pulse } from '../primitives/StatusDot';
 import { CommandPalette } from './CommandPalette';
@@ -25,6 +26,9 @@ import {
   Search,
   Sparkles,
   HelpCircle,
+  Building2,
+  Filter,
+  FolderKanban,
 } from 'lucide-react';
 
 export interface AppShellProps {
@@ -52,6 +56,9 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   plug: Plug,
   'bar-chart-3': BarChart3,
   sparkles: Sparkles,
+  building: Building2,
+  funnel: Filter,
+  'folder-kanban': FolderKanban,
 };
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -67,8 +74,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   cabecalhoExtra,
 }) => {
   // Sem `breadcrumbs`, o nome da tela vem do item de navegação da rota atual (a mais específica).
-  const itemAtual = NAV_ITEMS.filter((i) => currentPath === i.href || (i.href !== '/' && currentPath.startsWith(`${i.href}/`)))
-    .sort((a, b) => b.href.length - a.href.length)[0];
+  const itemAtual = itemDaRota(currentPath);
+  const secaoAtual = secaoDaRota(currentPath);
   const segmento = currentPath.split('/').filter(Boolean)[0];
   const nomeDaTela =
     breadcrumbs?.[0]?.label ||
@@ -148,6 +155,9 @@ export const AppShell: React.FC<AppShellProps> = ({
           x: '/conexoes',
           u: '/custos',
           v: '/vega',
+          l: '/clientes',
+          r: '/clientes/crm',
+          f: '/tarefas',
           k: '/_kit',
         };
         const dest = destMap[e.key.toLowerCase()];
@@ -182,8 +192,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   const mobileBottomItems = [
     { id: 'comando', label: 'Comando', href: '/', icon: LayoutDashboard },
     { id: 'chat', label: 'Chat', href: '/chat', icon: MessageSquare },
-    { id: 'projetos', label: 'Tarefas', href: '/projetos', icon: Kanban },
-    { id: 'execucoes', label: 'Eventos', href: '/execucoes', icon: Activity },
+    { id: 'clientes', label: 'Clientes', href: '/clientes', icon: Building2 },
+    { id: 'tarefas', label: 'Tarefas', href: '/tarefas', icon: Kanban },
   ];
 
   return (
@@ -220,7 +230,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           }}
           aria-live="polite"
         >
-          Pressione destino: [c]omando, [t]arefas, [p]rojetos, ch[a]t, [e]xecuções...
+          Pressione destino: [c]omando, [t] conversa, c[l]ientes, c[r]m, tare[f]as, [p]rojetos, [e]xecuções...
         </div>
       ) : null}
 
@@ -318,8 +328,40 @@ export const AppShell: React.FC<AppShellProps> = ({
           }}
           aria-label="Menu principal"
         >
-          {NAV_ITEMS.map((item) => {
-            const isActive = currentPath === item.href;
+          {NAV_SECTIONS.map((secao, indiceDaSecao) => (
+            <div
+              key={secao.id}
+              role="group"
+              aria-labelledby={`secao-${secao.id}`}
+              style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+            >
+              {sidebarCollapsed ? (
+                <>
+                  <span id={`secao-${secao.id}`} className="sr-only">
+                    {secao.label}
+                  </span>
+                  {indiceDaSecao > 0 ? (
+                    <div aria-hidden="true" style={{ height: '1px', background: 'var(--border-color)', margin: '6px 14px' }} />
+                  ) : null}
+                </>
+              ) : (
+                <span
+                  id={`secao-${secao.id}`}
+                  title={secao.description}
+                  style={{
+                    padding: indiceDaSecao > 0 ? '14px 12px 4px' : '2px 12px 4px',
+                    fontSize: '10px',
+                    fontFamily: 'var(--font-mono)',
+                    letterSpacing: '0.16em',
+                    textTransform: 'uppercase',
+                    color: secaoAtual?.id === secao.id ? 'var(--accent-hi)' : 'var(--text-faint)',
+                  }}
+                >
+                  {secao.label}
+                </span>
+              )}
+          {itensDaSecao(secao.id).map((item) => {
+            const isActive = itemAtual?.id === item.id;
             const IconComp = ICONS_MAP[item.iconName] || LayoutDashboard;
 
             return (
@@ -379,6 +421,8 @@ export const AppShell: React.FC<AppShellProps> = ({
               </div>
             );
           })}
+            </div>
+          ))}
         </nav>
 
         {/* Botão de Recolher/Expandir Sidebar no Desktop */}
@@ -526,6 +570,26 @@ export const AppShell: React.FC<AppShellProps> = ({
                 Painel
               </a>
               <span style={{ color: 'var(--border-strong)' }}>/</span>
+              {secaoAtual && secaoAtual.id !== 'inicio' && secaoAtual.label !== nomeDaTela ? (
+                <>
+                  <a
+                    href={itensDaSecao(secaoAtual.id)[0]?.href ?? '/'}
+                    className="s-search-label"
+                    style={{
+                      fontSize: 'var(--step--1)',
+                      color: 'var(--text-soft)',
+                      minHeight: '44px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {secaoAtual.label}
+                  </a>
+                  <span className="s-search-label" style={{ color: 'var(--border-strong)' }}>
+                    /
+                  </span>
+                </>
+              ) : null}
               <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-primary)', fontWeight: 600 }}>
                 {nomeDaTela}
               </span>
@@ -628,6 +692,9 @@ export const AppShell: React.FC<AppShellProps> = ({
             outline: 'none',
           }}
         >
+          {secaoAtual && itensDaSecao(secaoAtual.id).length > 1 ? (
+            <SectionTabs secao={secaoAtual} itens={itensDaSecao(secaoAtual.id)} ativo={itemAtual?.id} />
+          ) : null}
           {children}
         </main>
       </div>
@@ -654,7 +721,7 @@ export const AppShell: React.FC<AppShellProps> = ({
         aria-label="Navegação móvel inferior"
       >
         {mobileBottomItems.map((item) => {
-          const isActive = currentPath === item.href;
+          const isActive = item.href === '/' ? currentPath === '/' : currentPath === item.href || currentPath.startsWith(`${item.href}/`);
           const IconComp = item.icon;
           return (
             <a
@@ -712,8 +779,28 @@ export const AppShell: React.FC<AppShellProps> = ({
       >
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--pad-md)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {NAV_ITEMS.map((item) => {
-              const isActive = currentPath === item.href;
+            {NAV_SECTIONS.map((secao) => (
+              <div
+                key={secao.id}
+                role="group"
+                aria-labelledby={`secao-movel-${secao.id}`}
+                style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+              >
+                <span
+                  id={`secao-movel-${secao.id}`}
+                  style={{
+                    padding: '12px 12px 2px',
+                    fontSize: '10px',
+                    fontFamily: 'var(--font-mono)',
+                    letterSpacing: '0.16em',
+                    textTransform: 'uppercase',
+                    color: secaoAtual?.id === secao.id ? 'var(--accent-hi)' : 'var(--text-faint)',
+                  }}
+                >
+                  {secao.label}
+                </span>
+            {itensDaSecao(secao.id).map((item) => {
+              const isActive = itemAtual?.id === item.id;
               const IconComp = ICONS_MAP[item.iconName] || LayoutDashboard;
 
               return (
@@ -750,6 +837,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </a>
               );
             })}
+              </div>
+            ))}
           </div>
 
           <div

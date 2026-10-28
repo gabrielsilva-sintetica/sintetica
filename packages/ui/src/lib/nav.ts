@@ -39,6 +39,15 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'Visão geral do sistema e agentes',
   },
   {
+    id: 'vega',
+    label: 'Vega',
+    href: '/vega',
+    iconName: 'sparkles',
+    section: 'vega',
+    ready: true,
+    description: 'O agente: estados, mapa A2A, garra e voz',
+  },
+  {
     id: 'chat',
     label: 'Conversa',
     href: '/chat',
@@ -46,15 +55,6 @@ export const NAV_ITEMS: NavItem[] = [
     section: 'vega',
     ready: true,
     description: 'Conversa com o Vega e orquestração',
-  },
-  {
-    id: 'vega',
-    label: 'Rosto e estados',
-    href: '/vega',
-    iconName: 'sparkles',
-    section: 'vega',
-    ready: true,
-    description: 'O agente: estados, mapa A2A, garra e voz',
   },
   {
     id: 'clientes',
