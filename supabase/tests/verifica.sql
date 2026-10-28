@@ -176,6 +176,21 @@ begin
     v := pg_temp.run(null, format($q$insert into painel.events (occurred_at, type, summary, idempotency_key) values (now(), 'note', 'b', %L) returning id::text$q$, 'direto-' || sfx));
     r := pg_temp.chk(r, 'events_idempotency_key_unica', v like 'ERR:23505%', v);
 
+    ---------------------------------------------------------------- llm_usage: request_id único (registro idempotente) e purpose
+    select count(*) into n from information_schema.columns
+      where table_schema = 'painel' and table_name = 'llm_usage' and column_name in ('request_id', 'purpose');
+    r := pg_temp.chk(r, 'llm_usage_colunas_request_id_purpose', n = 2, 'colunas request_id e purpose presentes = ' || n);
+    v := pg_temp.run(null, format($q$insert into painel.llm_usage (layer, model, request_id, purpose) values ('worker', 'modelo-de-teste', %L, 'chat') returning id::text$q$, 'req-' || sfx));
+    r := pg_temp.chk(r, 'llm_usage_request_id_primeira_insercao', v not like 'ERR:%', v);
+    v := pg_temp.run(null, format($q$insert into painel.llm_usage (layer, model, request_id, purpose) values ('worker', 'modelo-de-teste', %L, 'plano') returning id::text$q$, 'req-' || sfx));
+    r := pg_temp.chk(r, 'llm_usage_request_id_unico', v like 'ERR:23505%' and v like '%request_id%', v);
+    v := pg_temp.run(null, $q$with a as (insert into painel.llm_usage (layer, model) values ('scout', 'modelo-de-teste') returning 1),
+                                    b as (insert into painel.llm_usage (layer, model) values ('scout', 'modelo-de-teste') returning 1)
+                               select (select count(*) from a) + (select count(*) from b) || ' linhas sem request_id'$q$);
+    r := pg_temp.chk(r, 'llm_usage_request_id_nulo_repetivel', v = '2 linhas sem request_id', v);
+    select count(*) into n from painel.llm_usage where request_id = 'req-' || sfx;
+    r := pg_temp.chk(r, 'llm_usage_uma_linha_por_request_id', n = 1, 'linhas com a mesma request_id = ' || n);
+
     ---------------------------------------------------------------- seed
     select count(*) into n from painel.agents where slug in ('grok-bot-1', 'claude-code-a', 'claude-code-b', 'antigravity-1', 'gpt-1', 'cursor-cloud', 'colab-vm', 'painel-agente');
     r := pg_temp.chk(r, 'seed_agentes_8', n = 8, 'agentes do seed = ' || n);
