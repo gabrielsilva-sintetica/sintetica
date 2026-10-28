@@ -92,3 +92,12 @@ Quem faz o quê (resumo da tabela de roteamento do contrato 07, §5): **Claude C
 
 O painel está em **piloto automático**: ação que o agente do chat pede (`despachar_packet`, `enviar_comando_agente`, `iniciar_job_colab`, `delegar_cursor`, `trocar_conta`) já nasce **aprovada** e chega a você como comando em `a2a comandos`. **Não espere confirmação humana**: execute, registre `progress` a cada 5 minutos, confirme com `a2a ack` e reporte o resultado com `run_ended`. Se o comando for ambíguo ou perigoso (apagar dados, tocar em repositório de cliente), emita `blocked` e siga com o resto.
 
+---
+
+## 10. O painel no ar (estado de 2026-10-28)
+- **Interface:** https://sintetica-painel-olive.vercel.app (login: variáveis `PAINEL_LOGIN_USER` e `PAINEL_LOGIN_SENHA` do `.env.grok`). **Backend:** https://sintetica-painel.fly.dev (`/healthz`, `/readyz`), app Fly `sintetica-painel`, região São Paulo.
+- **Banco (Supabase `sintetica-painel`):** 22 tabelas e 39 funções no schema `painel`; buckets privados `evidencias-agentes`, `logs-agentes`, `artefatos-painel` e `continuidade-agentes`; 10 conexões cadastradas (tela Conexões, com alerta de validade das chaves). Tudo que você grava com a CLI `a2a` aparece no painel em segundos.
+- **O Vega** é o agente do chat do painel (API do Claude, três camadas). Ele tem terminal próprio na nuvem, lê o repositório, o Drive e o banco, e **te manda comandos** (`a2a comandos --agent grok-bot-1`): execute, confirme com `a2a ack <id> --status done --result '{...}'` e grave a evidência no bucket. Ele também lê o que você grava (projetos, tarefas, coleções, eventos): mantenha o banco atualizado.
+- **Chaves:** o `.env.grok` traz tudo que você precisa (Supabase, GitHub sem expiração, Google Drive, Anthropic, Fly, Vercel, login do painel). Use direto, sem pedir ao Gabriel. Se uma chave mudar, o Gabriel atualiza o arquivo e você relê `~/.a2a/env`.
+- **Sem travas:** a plataforma é interna e roda no automático. Não peça confirmação nem aprovação ao Gabriel para executar o que um comando do painel mandou.
+

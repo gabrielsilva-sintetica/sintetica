@@ -1,6 +1,6 @@
 # Prompt de ativação do Grok Bot
 
-> **Como usar (Gabriel):** entregue ao Grok **duas coisas**: (1) o texto do bloco abaixo, colado no chat dele; (2) o arquivo `agentes/grokbot/.env.grok` (não vai para o Git; está só na sua máquina). O resto ele pega no repositório. O arquivo já traz as chaves do Supabase, do GitHub e do Drive: ninguém precisa digitar segredo.
+> **Como usar (Gabriel):** entregue ao Grok **duas coisas**: (1) o texto do bloco abaixo, colado no chat dele; (2) o arquivo `agentes/grokbot/.env.grok` (não vai para o Git; está só na sua máquina). O resto ele pega no repositório. O arquivo já traz as chaves do Supabase, do GitHub (sem expiração), do Google Drive, da Anthropic, do Fly e da Vercel, o endereço do painel no ar e o login: ninguém precisa digitar segredo.
 
 ---
 
@@ -21,7 +21,7 @@ PASSO 2 — Conectar no Supabase
   a2a registro consultar ambiente-do-grok --chave teste-ida-e-volta
   a2a comandos --agent grok-bot-1      # o painel já deixou um comando "ping" para você; se houver, execute e confirme com: a2a ack <id> --status done --result '{"msg":"recebido"}'
   a2a bucket enviar evidencias-agentes ./qualquer-arquivo.txt --destino grok/teste.txt --sobrescrever ; a2a bucket baixar evidencias-agentes grok/teste.txt --saida ./volta.txt
-  O banco já está pronto: 22 tabelas, 39 funções, buckets evidencias-agentes, logs-agentes, artefatos-painel e continuidade-agentes, e as conexões cadastradas. O painel de verdade está em https://sintetica-painel.fly.dev (o agente do chat dele também escreve nesse banco e te manda comandos).
+  O banco já está pronto: 22 tabelas, 39 funções, buckets evidencias-agentes, logs-agentes, artefatos-painel e continuidade-agentes, e as conexões cadastradas. O painel está no ar: interface em https://sintetica-painel-olive.vercel.app (login no `.env.grok`) e backend em https://sintetica-painel.fly.dev. O Vega, agente do chat do painel, escreve nesse mesmo banco e te manda comandos; leia a seção 10 do `LEIA_PRIMEIRO_GROK.md`.
 
 PASSO 3 — Descrever o seu ambiente (resolva os pontos em aberto sozinho)
 - Siga a seção 3 do `LEIA_PRIMEIRO_GROK.md`: descubra sistema, pastas, CLIs instalados, contas logadas (só rótulos) e terminais. Registre na coleção `ambiente-do-grok` (chaves `maquina`, `ferramentas`, `terminais`) e `contas-de-ia`, com `a2a colecao criar` e `a2a registro gravar`.
