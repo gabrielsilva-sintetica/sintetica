@@ -118,7 +118,10 @@ pub fn detectar(c: &Conexao) -> Servico {
         Servico::Drive
     } else if tem(&["colab"]) {
         Servico::Colab
-    } else if tem(&["fly", "flyio"]) {
+    } else if palavras(&c.slug).iter().chain(palavras(c.secret_name.as_deref().unwrap_or("")).iter()).any(|w| w == "fly" || w == "flyio")
+        || matches!(host_de(c.base_url.as_deref().unwrap_or("")), "api.fly.io" | "api.machines.dev" | "fly.io")
+    {
+        // Só o apelido, o segredo ou os endereços da própria API do Fly contam: um app em `*.fly.dev` é um endereço qualquer.
         Servico::Fly
     } else {
         Servico::Generico
