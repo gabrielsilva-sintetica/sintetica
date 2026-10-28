@@ -1,0 +1,26 @@
+# painel/branches/ — prompts por branch
+
+> Um prompt = uma frente = uma branch = um agente = um conjunto de pastas. Cole o prompt no chat do agente indicado (ou mande o agente ler o arquivo). Todo prompt começa mandando ler `_REGRAS_COMUNS.md`. Ondas: **A** em paralelo → merge → **B** em paralelo → merge → **C**.
+
+| Arquivo | Branch | Ferramenta | Onda |
+|---|---|---|---|
+| `00_COMO_DESPACHAR.md` | — | Gabriel | — |
+| `_REGRAS_COMUNS.md` | — | todos | — |
+| `A1_feat-painel-fundacao.md` | `feat/painel-fundacao` | Claude Code | A |
+| `A2_feat-painel-supabase.md` | `feat/painel-supabase` | Claude Code | A (infra viva) |
+| `A3_feat-painel-api-rust.md` | `feat/painel-api-rust` | **Antigravity** | A |
+| `A4_feat-painel-agente-chat.md` | `feat/painel-agente-chat` | Claude Code | A |
+| `A5_feat-painel-ui-base.md` | `feat/painel-ui-base` | **Antigravity** | A |
+| `A6_assets-painel-identidade-4k.md` | `assets/painel-identidade-4k` | **Antigravity** | A |
+| `A7_feat-grokbot-kit.md` | `feat/grokbot-kit` | **Antigravity** | A |
+| `B1_feat-painel-chat-ui.md` | `feat/painel-chat-ui` | **Antigravity** | B |
+| `B2_feat-painel-tarefas-ao-vivo.md` | `feat/painel-tarefas-ao-vivo` | **Antigravity** | B |
+| `B3_feat-painel-telas-operacao.md` | `feat/painel-telas-operacao` | **Antigravity** | B |
+| `B4_feat-colab-runner.md` | `feat/colab-runner` | Claude Code (WSL) | B |
+| `B5_feat-cursor-delegacao.md` | `feat/cursor-delegacao` | **Antigravity** | B |
+| `B6_feat-painel-drive.md` | `feat/painel-drive` | **Antigravity** | B |
+| `C1_feat-painel-deploy.md` | `feat/painel-deploy` | Claude Code | C (infra viva) |
+| `99_PROMPT_AGENTE_DE_MERGE.md` | a main | Claude Code (agente separado) | fim de cada onda |
+
+Conexões: plano em `../00_PLANO_MESTRE.md`; contratos em `../contratos/`; processo em `../../processo/`.
+**Como despachar:** `00_COMO_DESPACHAR.md` (lotes, pré-requisitos e o texto curto para colar em cada agente). O corte é sempre a ponta de `origin/main` (a documentação-base já está lá).

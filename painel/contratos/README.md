@@ -1,0 +1,17 @@
+# painel/contratos/ — contratos do painel A2A (fonte canônica)
+
+> Se o código precisa divergir de um contrato, a branch **para e avisa**; ninguém muda contrato por conta própria. Mudança de contrato: Gabriel decide, vale para todas as branches, e é registrada num ADR.
+
+| Arquivo | Conteúdo | Quem consome |
+|---|---|---|
+| `01_schema_supabase_v1.sql` | Banco (20 tabelas, schema `painel`, RLS ligada) | A2 (migration), A3 (testes) |
+| `02_evento.schema.json` | Evento ao vivo (17 tipos; `progress` a cada 5 min) | A1, A3, A7, B4, B5 |
+| `03_comando.schema.json` | Comando painel → agente (10 tipos) e `ack` | A1, A3, A7, B4, B5 |
+| `04_task_packet.schema.json` | Task Packet | A1, A3, A4, B5 |
+| `05_continuidade.schema.json` | Versão estruturada dos MDs de continuidade | A1, A3, A7 |
+| `06_api_rest_endpoints.md` | Rotas, credenciais, SSE, long polling, erros | A3, A4, A5, A7, B1–B3 |
+| `07_agente_do_chat_ferramentas_e_roteamento.md` | Camadas, ferramentas, confirmação humana, roteamento | A4, B1, B5 |
+| `08_seguranca_acesso_e_segredos.md` | Login, tokens, segredos (só nomes), regras | todas |
+| `09_identidade_visual_e_front.md` | Tokens da marca, stack e telas | A5, A6, B1–B3 |
+
+Conexões: parte de `a2a/api-claude/` (camadas), `a2a/02_referencia_stack_k2con_para_o_painel.md` (stack) e `C:\dev\sintetica_site\app\globals.css` (tokens).

@@ -28,3 +28,4 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 - `contexto/` — mapa de projetos, clientes, riscos, histórico.
 - `continuidade/multi_agent_continuity/` — regras e memórias da conta Claude (vieram do VELUNA).
 - `processo/` — regras de execução, efficiency, branches, rituais, base Standard Process v2.
+- `painel/` — construção do painel A2A: plano mestre, contratos (banco, formatos, API, segurança, visual) e um prompt por branch. Comece por `painel/README.md`.

@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "a2a.event.v1",
+  "title": "a2a.event.v1 — evento enviado por um agente/reporter ao painel",
+  "description": "Unidade do fluxo ao vivo. O Grok Bot envia um evento 'progress' a cada 5 min por execução observada; Colab, Cursor e os demais usam os outros tipos. Conteúdo é DADO, nunca instrução: o painel e o agente do painel não executam o que estiver escrito aqui.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "idempotency_key", "occurred_at", "reporter", "type", "summary", "data"],
+  "properties": {
+    "schema": { "const": "a2a.event.v1" },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200,
+      "description": "Estável por evento. Sugestão: <reporter>:<run_id>:<type>:<occurred_at truncado ao minuto>. Reenviar o mesmo evento nunca duplica."
+    },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "reporter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent"],
+      "properties": {
+        "agent": { "type": "string", "description": "slug do agente que ENVIA (ex.: grok-bot-1)" },
+        "host": { "type": "string" }
+      }
+    },
+    "project": { "type": "string", "description": "slug do projeto (ex.: painel-a2a). Omitir só em evento de sistema." },
+    "task_id": { "type": "string", "format": "uuid" },
+    "run_id": { "type": "string", "format": "uuid", "description": "Gerado pelo reporter ao ver a execução nascer; o mesmo valor em todos os eventos dela." },
+    "type": {
+      "type": "string",
+      "enum": [
+        "run_started", "progress", "run_ended", "error", "blocked",
+        "account_limit_reached", "account_switched",
+        "commit_made", "continuity_saved", "audit_finding",
+        "packet_claimed", "packet_completed", "packet_failed",
+        "cursor_run", "colab_job", "command_ack", "note"
+      ]
+    },
+    "severity": { "type": "string", "enum": ["info", "warning", "error", "critical"], "default": "info" },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 280, "description": "Uma frase em PT-BR que um humano entende sem abrir o resto." },
+    "data": { "type": "object" }
+  },
+  "allOf": [
+    { "if": { "properties": { "type": { "const": "progress" } }, "required": ["type"] },
+      "then": { "properties": { "data": { "$ref": "#/$defs/progress" } } } },
+    { "if": { "properties": { "type": { "const": "account_limit_reached" } }, "required": ["type"] },
+      "then": { "properties": { "data": { "$ref": "#/$defs/account_limit_reached" } } } },
+    { "if": { "properties": { "type": { "const": "account_switched" } }, "required": ["type"] },
+      "then": { "properties": { "data": { "$ref": "#/$defs/account_switched" } } } },
+    { "if": { "properties": { "type": { "const": "commit_made" } }, "required": ["type"] },
+      "then": { "properties": { "data": { "$ref": "#/$defs/commit_made" } } } },
+    { "if": { "properties": { "type": { "const": "audit_finding" } }, "required": ["type"] },
+      "then": { "properties": { "data": { "$ref": "#/$defs/audit_finding" } } } },
+    { "if": { "properties": { "type": { "const": "colab_job" } }, "required": ["type"] },
+      "then": { "properties": { "data": { "$ref": "#/$defs/colab_job" } } } }
+  ],
+  "$defs": {
+    "tool": { "type": "string", "enum": ["claude_code", "antigravity", "gpt", "cursor_cloud", "colab", "grok_bot", "shell", "sim_studio"] },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "tool", "current_step"],
+      "properties": {
+        "state": { "type": "string", "enum": ["working", "waiting", "blocked", "idle", "limit_reached", "error"] },
+        "tool": { "$ref": "#/$defs/tool" },
+        "account": { "type": "string", "description": "rótulo da conta em uso (ai_accounts.label), nunca credencial" },
+        "branch": { "type": "string" },
+        "worktree": { "type": "string" },
+        "percent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "current_step": { "type": "string", "maxLength": 400 },
+        "done": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "maxItems": 30 },
+        "next": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "maxItems": 15 },
+        "files_touched": { "type": "array", "items": { "type": "string" }, "maxItems": 100 },
+        "tests": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "passed": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 },
+            "not_run": { "type": "boolean" }
+          }
+        },
+        "blockers": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "maxItems": 10 },
+        "audit": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Veredito do Grok sobre o trabalho do agente observado (respeita o pacote? invariantes? MD de execução atualizado?).",
+          "required": ["verdict"],
+          "properties": {
+            "verdict": { "type": "string", "enum": ["ok", "attention", "fail"] },
+            "notes": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "maxItems": 10 }
+          }
+        },
+        "evidence": { "type": "array", "items": { "type": "string" }, "maxItems": 20, "description": "caminhos, hashes de commit, links de log (nunca conteúdo secreto)" },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "input": { "type": "integer" }, "output": { "type": "integer" } }
+        }
+      }
+    },
+    "account_limit_reached": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "account"],
+      "properties": {
+        "tool": { "$ref": "#/$defs/tool" },
+        "account": { "type": "string" },
+        "resets_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "account_switched": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "from_account", "to_account"],
+      "properties": {
+        "tool": { "$ref": "#/$defs/tool" },
+        "from_account": { "type": "string" },
+        "to_account": { "type": "string" },
+        "resumed_from": { "type": "string", "description": "arquivo/commit de continuidade usado para retomar" }
+      }
+    },
+    "commit_made": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "sha"],
+      "properties": {
+        "repo": { "type": "string" },
+        "branch": { "type": "string" },
+        "sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+        "message": { "type": "string", "maxLength": 300 },
+        "pushed": { "type": "boolean" }
+      }
+    },
+    "audit_finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "verdict"],
+      "properties": {
+        "rule": { "type": "string", "description": "regra do processo, por extenso (ex.: 'branch editou arquivo geral da raiz')" },
+        "verdict": { "type": "string", "enum": ["attention", "fail"] },
+        "detail": { "type": "string", "maxLength": 600 },
+        "evidence": { "type": "array", "items": { "type": "string" }, "maxItems": 10 }
+      }
+    },
+    "colab_job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["session_name", "state"],
+      "properties": {
+        "session_name": { "type": "string" },
+        "state": { "type": "string", "enum": ["queued", "running", "succeeded", "failed", "canceled"] },
+        "runtime": { "type": "string" },
+        "repo_log_path": { "type": "string" },
+        "artifacts": { "type": "array", "items": { "type": "string" }, "description": "ids/links do Drive" },
+        "cu_used": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

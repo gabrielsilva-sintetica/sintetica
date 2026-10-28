@@ -1,0 +1,66 @@
+# Contrato 06 — API do painel (`painel-api`, Rust/axum, no Fly)
+
+> Contrato de comportamento. O Rust é a fonte da verdade: a API gera o OpenAPI (utoipa) e os tipos TypeScript saem dele; os formatos que **agentes externos** usam (evento, comando, packet, continuidade) têm como fonte os JSON Schemas desta pasta (`02` a `05`). Prefixo `/v1`. Corpo e resposta em JSON UTF-8.
+
+## Três portas, três tipos de credencial
+| Porta | Quem chama | Credencial | Alcance |
+|---|---|---|---|
+| `/v1/agent/*` e `/v1/ingest/*` | Grok Bot, Colab, Cursor, scripts `a2a` | **Token de agente** (`Authorization: Bearer`), um por agente, escopo mínimo, hash no banco | só o que o escopo permite; nunca lê dado de outro agente |
+| `/v1/painel/*` | o navegador, **sempre via proxy do Next.js** (BFF) | cookie de sessão HttpOnly (login e senha únicos) | tudo que a interface faz |
+| `/v1/interno/*` | `services/agente` (loop do chat) | chave interna (`PAINEL_INTERNAL_KEY`) **mais** o id da sessão do usuário que originou a conversa | ferramentas do agente; ações que alteram algo ficam em `pending_actions` até o usuário confirmar |
+`/healthz` (vivo) e `/readyz` (banco ok) são abertos.
+
+## Envelope de erro (igual em todas as portas)
+```json
+{ "error": { "code": "validation_failed", "message": "texto curto em PT-BR", "details": [], "request_id": "…" } }
+```
+Códigos: `unauthorized`, `forbidden`, `not_found`, `validation_failed`, `conflict`, `rate_limited`, `idempotent_replay` (200 com o recurso já criado), `upstream_failed`, `internal`.
+
+## `/v1/ingest/*` e `/v1/agent/*` (agentes externos)
+| Método e rota | Escopo | O que faz |
+|---|---|---|
+| `POST /v1/agent/register` | `agent:register` | Upsert idempotente da identidade do agente (slug, kind, host, capacidades). Atualiza `last_seen_at` |
+| `POST /v1/ingest/events` | `ingest:events` | Lote de até 50 eventos (`02`). Valida cada um; **idempotente** por `idempotency_key`; responde 202 com `{accepted, duplicated, rejected:[{index,reason}]}`. Resolve `project` (slug) e cria/atualiza `runs` a partir de `run_id`. Dispara o fluxo ao vivo |
+| `POST /v1/ingest/continuity` | `ingest:continuity` | Um documento de continuidade (`05`). Idempotente por `(repo, path, content_hash)` |
+| `GET /v1/agent/commands?after_seq=N&wait=25` | `commands:read` | **Long polling**: devolve comandos `pending` do agente com `seq > N` ou espera até `wait` segundos. Marca como `delivered`. Latência de entrega abaixo de 1 s com o Grok conectado; a rotina de 1 min é só reserva |
+| `POST /v1/agent/commands/{id}/ack` | `commands:read` | `acked` / `done` / `failed` (`03`, `$defs.ack`) |
+| `GET /v1/agent/packets/{code}` | `packets:claim` | Packet completo (`04`) |
+| `POST /v1/agent/packets/{code}/claim` | `packets:claim` | Reivindica (409 se já reivindicado por outro) |
+| `POST /v1/agent/packets/{code}/complete` · `/fail` | `packets:claim` | Fecha com `evidence` obrigatória (resultado de cada item de `acceptance`) |
+| `GET /v1/agent/accounts` | `accounts:read` | Contas de IA (rótulo, estado, ordem de rodízio, quando o limite volta). **Nunca credenciais** |
+| `PUT /v1/agent/accounts/{label}/state` | `accounts:write` | O Grok informa `limit_reached`/`active` e `limit_resets_at` |
+
+## `/v1/painel/*` (interface)
+| Grupo | Rotas |
+|---|---|
+| Sessão | `POST /auth/login` · `POST /auth/logout` · `GET /auth/me` |
+| Projetos | `GET/POST /projects` · `GET/PATCH /projects/{slug}` |
+| Demandas | `GET/POST /demands` · `GET/PATCH /demands/{id}` |
+| Tarefas | `GET/POST /tasks` (filtros: `project`, `demand`, `status`, `assignee`, `tag`, `q`) · `GET/PATCH /tasks/{id}` · `POST /tasks/{id}/move` |
+| Packets | `GET/POST /packets` · `GET /packets/{code}` · `POST /packets/{code}/dispatch` (cria o comando `start_task`) |
+| Agentes e contas | `GET /agents` · `GET /agents/{slug}` · `GET /accounts` · `PATCH /accounts/{label}` |
+| Execuções | `GET /runs` (ativas, recentes) · `GET /runs/{id}` · `GET /runs/{id}/events` |
+| Eventos | `GET /events` (cursor `after_seq`, filtros) · **`GET /stream` (SSE)** |
+| Comandos | `GET/POST /commands` · `POST /commands/{id}/confirm` · `POST /commands/{id}/cancel` |
+| Colab | `GET /colab/jobs` · `GET /colab/jobs/{id}` |
+| Continuidade | `GET /continuity?project=&q=` · `GET /continuity/{id}` |
+| Conexões | `GET/POST /connections` · `PATCH /connections/{slug}` · `POST /connections/{slug}/check` |
+| Chat | `GET/POST /chat/threads` · `GET /chat/threads/{id}` · `POST /chat/threads/{id}/messages` (**SSE** da resposta) · `POST /chat/actions/{id}/approve` · `POST /chat/actions/{id}/reject` |
+| Custos | `GET /usage?from=&to=&group=layer|model|day` |
+| Drive | `GET /drive/files?folder=` · `POST /drive/upload-url` (só quando a branch do Drive existir) |
+
+### Fluxo ao vivo — `GET /v1/painel/stream` (SSE)
+Eventos nomeados (campo `event:`), com `id:` = `seq` para retomar com `Last-Event-ID`:
+`event` (linha de `events`), `run` (mudança de estado de `runs`), `task` (mudança de `tasks`), `agent` (status/`last_seen_at`), `command` (mudança de estado), `pending_action` (nova confirmação), `ping` a cada 15 s. Implementação inicial: **broadcast em memória** alimentado pelos próprios handlers de escrita (todos os escritores passam pela API). Se um dia houver mais de uma máquina, trocar por LISTEN/NOTIFY.
+
+### Chat — `POST /v1/painel/chat/threads/{id}/messages`
+Resposta `text/event-stream` com os eventos: `text_delta`, `tool_call` (nome e resumo), `tool_result`, `confirmation_request` (id da `pending_action` e frase para o botão), `layer` (qual camada/modelo está respondendo), `usage` (tokens e custo), `done`, `error`. Quem produz esses eventos é `services/agente`; a API apenas autentica e repassa.
+
+## Regras de comportamento
+- **Idempotência:** toda escrita de agente é idempotente (chave no corpo ou `Idempotency-Key`). Reenviar nunca duplica nem falha.
+- **Paginação:** por cursor (`after_seq`/`after_id`, `limit` ≤ 200). Sem `offset`.
+- **Limites:** ingestão 120 req/min por token; login 5 tentativas por 15 min por IP e por usuário (atraso crescente); resposta 429 com `Retry-After`.
+- **Tamanhos:** corpo ≤ 1 MB (ingest/continuity ≤ 2 MB). Mídia pesada nunca passa pela API: vai ao Drive.
+- **Auditoria:** toda escrita feita pela interface, pelo agente do painel ou por token de agente grava em `audit_log` (ator, ação, alvo).
+- **Segredos:** nenhuma rota devolve valor de segredo. `connections` devolve só `secret_name` e se existe no Vault.
+- **Tempo:** UTC no fio; a interface converte para America/Sao_Paulo.
