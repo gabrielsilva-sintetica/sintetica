@@ -1,5 +1,5 @@
-// Camada de dados do painel — Cliente tipado BFF
-// NOTA: Os tipos abaixo estão marcados para: // substituir no merge com @painel/contracts
+// Tipos de visão do centro de comando e do fluxo ao vivo.
+// A busca de dados fica nos hooks de features/<tela>/ (via lib/http.ts); aqui só ficam os formatos.
 
 export interface AgentRecord {
   slug: string;
@@ -53,46 +53,17 @@ export interface StreamEventPayload {
   data?: unknown;
 }
 
-export class PainelApiClient {
-  private baseUrl: string;
+import { apiRequest } from './http';
 
-  constructor(baseUrl: string = '/api') {
-    this.baseUrl = baseUrl;
-  }
-
-  async getAgents(): Promise<AgentRecord[]> {
-    const res = await fetch(`${this.baseUrl}/agents`);
-    if (!res.ok) throw new Error('Falha ao obter agentes');
-    return res.json();
-  }
-
-  async getRuns(): Promise<RunRecord[]> {
-    const res = await fetch(`${this.baseUrl}/runs`);
-    if (!res.ok) throw new Error('Falha ao obter execuções');
-    return res.json();
-  }
-
-  async getPendingActions(): Promise<PendingActionRecord[]> {
-    const res = await fetch(`${this.baseUrl}/commands/pending`);
-    if (!res.ok) throw new Error('Falha ao obter ações pendentes');
-    return res.json();
-  }
-
-  async confirmAction(id: string, approve: boolean, reason?: string): Promise<{ ok: boolean }> {
-    const res = await fetch(`${this.baseUrl}/commands/${id}/${approve ? 'confirm' : 'cancel'}`, {
+export const apiClient = {
+  getAgents: () => apiRequest<AgentRecord[]>('agents'),
+  getRuns: () => apiRequest<RunRecord[]>('runs'),
+  getPendingActions: () => apiRequest<PendingActionRecord[]>('commands/pending'),
+  getDailyUsage: () => apiRequest<DailyUsageSummary>('usage'),
+  confirmAction: (id: string, isConfirm: boolean) =>
+    apiRequest<{ ok: boolean }>(`commands/${id}/${isConfirm ? 'confirm' : 'cancel'}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reason }),
-    });
-    if (!res.ok) throw new Error('Falha ao atualizar ação pendente');
-    return res.json();
-  }
+      aceitarCorpoQueNaoEJson: true,
+    }),
+};
 
-  async getDailyUsage(): Promise<DailyUsageSummary> {
-    const res = await fetch(`${this.baseUrl}/usage`);
-    if (!res.ok) throw new Error('Falha ao obter dados de uso e custos');
-    return res.json();
-  }
-}
-
-export const apiClient = new PainelApiClient();

@@ -68,7 +68,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onClick, sele
           </div>
 
           <Badge variant={project.kind === 'product' ? 'accent' : 'neutral'}>
-            {project.kind === 'internal' ? 'Interno' : project.kind === 'product' ? 'Produto' : 'Pesquisa'}
+            {project.kind === 'internal' ? 'Interno' : project.kind === 'product' ? 'Produto' : 'Cliente'}
           </Badge>
         </div>
       </CardHeader>

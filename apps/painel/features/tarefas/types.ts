@@ -34,7 +34,7 @@ export interface Task {
   acceptance: AcceptanceItem[];
   budget_hint?: Record<string, unknown>;
   tags: string[];
-  source: TaskSource;
+  source: TaskSource | null; // a lista da API não traz a origem
   progress: number; // 0 a 100
   created_at: string;
   updated_at: string;
@@ -59,5 +59,5 @@ export interface TaskPacket {
   completed_at: string | null;
 }
 
-export type TaskFilterPreset = 'all' | 'mine' | 'running' | 'blocked' | 'high_priority';
+export type TaskFilterPreset = 'all' | 'running' | 'blocked' | 'high_priority';
 export type TaskViewMode = 'kanban' | 'list' | 'timeline';

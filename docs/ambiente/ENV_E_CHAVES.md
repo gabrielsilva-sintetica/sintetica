@@ -102,8 +102,11 @@ Variáveis lidas pelo BFF de `apps/painel` (só no servidor Next.js; nenhuma é 
 
 | Nome | Estado | Onde vive | Quem lê | Para que serve |
 |---|---|---|---|---|
-| `PAINEL_MOCK` | ativa (só desenvolvimento) | env do servidor Next.js | `apps/painel` | `1` liga o modo de demonstração com dados falsos, sem a API |
+| `PAINEL_MOCK` | ativa (só desenvolvimento) | env do servidor Next.js | `apps/painel` | `1` liga o modo de demonstração com dados falsos, sem a API; toda resposta do BFF leva `X-Painel-Mock: 1`. Sem `PAINEL_API_URL` e sem esta chave, o BFF responde 503 (não inventa dado) |
 | `PAINEL_API_URL` / `PAINEL_PROXY_KEY` | ativas | env da Vercel (sensível) | `apps/painel` (rotas `app/api/**`) | endereço da API e chave enviada no cabeçalho `X-Painel-Proxy-Key` |
+| `NEXT_PUBLIC_PAINEL_DEMO` | ativa (só desenvolvimento; é uma chave liga/desliga, não um segredo) | env do build do Next.js | `apps/painel` (`lib/demo.ts`, `app/api/**`) | `1` liga os dados de demonstração e a faixa "dados de demonstração" em todas as telas |
+| `NEXT_DIST_DIR` | ativa (opcional) | env do `next dev` | `apps/painel/next.config.ts` | pasta de saída do Next (os testes e2e usam `.next/e2e` para não pisar no `next build`) |
+| `PAINEL_API_BIN`, `PAINEL_E2E_PORTA_BASE`, `PAINEL_E2E_SEM_NEXT`, `PAINEL_E2E_REBUILD`, `PAINEL_E2E_CHANNEL` | ativas (opcionais, só testes) | env do shell | `apps/painel/tests/e2e` | binário da API, porta inicial, pular o Next, forçar `cargo build`, navegador instalado (`msedge`/`chrome`). As chaves da pilha de teste são geradas na hora e nunca saem do ambiente dos processos |
 
 ### A7, B4, B5 — agentes externos (`agentes/*`)
 Variáveis lidas pelo CLI `a2a` (`agentes/grokbot/cli`). `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `A2A_API_URL` e `A2A_AGENT_TOKEN` estão na tabela acima (agora `ativas`).

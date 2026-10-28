@@ -3,6 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { AppShell, ToastProvider } from '@painel/ui';
+import { DemoBanner } from './DemoBanner';
+import { useLiveStream } from '../../lib/use-live-stream';
+import { useEmDemonstracao } from '../../lib/use-demo';
 
 export default function PainelLayout({
   children,
@@ -11,17 +14,21 @@ export default function PainelLayout({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [userEmail, setUserEmail] = useState<string>('operador@sintetica.ai');
+  const [userEmail, setUserEmail] = useState<string>('carregando…');
+  const demonstracao = useEmDemonstracao();
+
+  // O indicador do fluxo ao vivo mostra o estado real da conexão (a conexão é compartilhada com as telas).
+  const { status } = useLiveStream({ enabled: !demonstracao, maxEvents: 1 });
+  const sseStatus =
+    status === 'connected' ? 'connected' : status === 'idle' ? 'idle' : status === 'error' ? 'disconnected' : 'reconnecting';
 
   useEffect(() => {
     fetch('/api/auth/me')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data?.user?.email) {
-          setUserEmail(data.user.email);
-        }
+        setUserEmail(data?.user?.email ?? 'sessão não identificada');
       })
-      .catch(() => {});
+      .catch(() => setUserEmail('sessão não identificada'));
   }, []);
 
   const handleLogout = async () => {
@@ -39,8 +46,9 @@ export default function PainelLayout({
         userEmail={userEmail}
         currentPath={pathname || '/'}
         onLogout={handleLogout}
-        sseStatus="connected"
+        sseStatus={sseStatus}
       >
+        <DemoBanner />
         {children}
       </AppShell>
     </ToastProvider>

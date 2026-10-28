@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Os testes e2e sobem `next dev` num diretório próprio (NEXT_DIST_DIR) para não pisar no `next build` normal.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   transpilePackages: ['@painel/ui'],
   experimental: {
     optimizePackageImports: ['@painel/ui', 'lucide-react', 'clsx'],

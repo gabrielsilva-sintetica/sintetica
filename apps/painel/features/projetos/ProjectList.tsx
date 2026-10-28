@@ -11,6 +11,7 @@ import { ConceptFilter } from './types';
 export const ProjectList: React.FC = () => {
   const {
     projects,
+    allProjects,
     loading,
     error,
     selectedConcept,
@@ -128,8 +129,14 @@ export const ProjectList: React.FC = () => {
         <EmptyState
           title="Erro ao carregar projetos"
           description={error}
-          actionLabel="Tentar novamente"
+          actionLabel="Tentar de novo"
           onAction={reload}
+        />
+      ) : allProjects.length === 0 ? (
+        <EmptyState
+          type="primeiro-uso"
+          title="Nenhum projeto cadastrado"
+          description="A API respondeu e não há projetos no painel ainda."
         />
       ) : projects.length === 0 ? (
         <EmptyState

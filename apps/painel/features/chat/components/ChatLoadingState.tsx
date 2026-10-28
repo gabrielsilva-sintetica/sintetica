@@ -3,7 +3,12 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
 
-export const ChatLoadingState: React.FC = () => {
+interface ChatLoadingStateProps {
+  /** Ex.: "Manager (claude-opus-5-5)". Sem isto, só "Agente". */
+  etiqueta?: string;
+}
+
+export const ChatLoadingState: React.FC<ChatLoadingStateProps> = ({ etiqueta = 'Agente' }) => {
   return (
     <div
       data-testid="chat-loading-state"
@@ -40,7 +45,7 @@ export const ChatLoadingState: React.FC = () => {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--accent-hi, #c084fc)' }}>
-            Manager (Opus 5.5)
+            {etiqueta}
           </span>
           <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
             Processando fluxo e consultando ferramentas...

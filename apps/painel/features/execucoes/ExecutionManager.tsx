@@ -240,36 +240,53 @@ export const ExecutionManager: React.FC = () => {
         </div>
       </div>
 
-      {/* Conteúdo Principal Dividido: Lista à Esquerda, Detalhe à Direita */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-          gap: 'var(--pad-md)',
-          alignItems: 'start',
-        }}
-      >
-        {/* Painel Esquerdo: Lista de Eventos ou Achados de Auditoria */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
-          {activeTab === 'stream' ? (
-            <LiveEventStream
-              events={events}
-              selectedEventId={selectedEventId}
-              onSelectEvent={setSelectedEventId}
-            />
-          ) : (
-            <AuditFindingsList
-              findings={auditFindings}
-              onSelectFinding={setSelectedEventId}
-            />
-          )}
-        </div>
+      {/* Conteúdo principal: estados de carregamento, erro, vazio e dados */}
+      {loading ? (
+        <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />
+      ) : error ? (
+        <EmptyState
+          title="Erro ao carregar execuções e eventos"
+          description={error}
+          actionLabel="Tentar de novo"
+          onAction={reload}
+        />
+      ) : allEvents.length === 0 ? (
+        <EmptyState
+          type="primeiro-uso"
+          title="Nenhum evento registrado"
+          description="A API respondeu e ainda não há eventos de agentes."
+        />
+      ) : (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+            gap: 'var(--pad-md)',
+            alignItems: 'start',
+          }}
+        >
+          {/* Painel Esquerdo: Lista de Eventos ou Achados de Auditoria */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
+            {activeTab === 'stream' ? (
+              <LiveEventStream
+                events={events}
+                selectedEventId={selectedEventId ?? selectedEvent?.id ?? null}
+                onSelectEvent={setSelectedEventId}
+              />
+            ) : (
+              <AuditFindingsList
+                findings={auditFindings}
+                onSelectFinding={setSelectedEventId}
+              />
+            )}
+          </div>
 
-        {/* Painel Direito: Detalhe do Progress Selecionado */}
-        <div>
-          <ProgressDetailCard event={selectedEvent} />
+          {/* Painel Direito: Detalhe do Progress Selecionado */}
+          <div>
+            <ProgressDetailCard event={selectedEvent} />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

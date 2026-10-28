@@ -30,7 +30,7 @@ export const AgentManager: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-lg)' }}>
       {/* Widget de Rodízio de Contas */}
-      <AccountRotationWidget accounts={accounts} />
+      {!loading && !error ? <AccountRotationWidget accounts={accounts} /> : null}
 
       {/* Seção dos Agentes Vivos */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-md)' }}>
@@ -72,7 +72,7 @@ export const AgentManager: React.FC = () => {
           <EmptyState
             title="Erro ao obter agentes"
             description={error}
-            actionLabel="Tentar novamente"
+            actionLabel="Tentar de novo"
             onAction={reload}
           />
         ) : agents.length === 0 ? (

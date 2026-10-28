@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Card,
   CardHeader,
@@ -10,9 +10,11 @@ import {
   Badge,
   Button,
   Dialog,
+  Skeleton,
+  EmptyState,
 } from '@painel/ui';
-import { ContinuityDoc, TaskPacketPayload } from './types';
-import { createPacketFromContinuityDoc } from './packet-generator';
+import { createPacketFromContinuityDoc, validarPacket } from './packet-generator';
+import { useContinuity } from './useContinuity';
 import {
   BookOpen,
   Search,
@@ -30,70 +32,99 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 
-interface ContinuityDashboardProps {
-  initialDocs: ContinuityDoc[];
-}
-
-export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
-  const [docs] = useState<ContinuityDoc[]>(initialDocs);
+export function ContinuityDashboard() {
+  const {
+    docs,
+    projetos,
+    loading,
+    error,
+    reload,
+    pedirDetalhe,
+    detalheErro,
+    enriquecer,
+    criando,
+    rascunhoCriado,
+    rascunhoErro,
+    criarRascunho,
+    limparRascunho,
+  } = useContinuity();
   const [search, setSearch] = useState('');
-  const [selectedProject, setSelectedProject] = useState<string>('todos');
-  const [selectedDocId, setSelectedDocId] = useState<string>(initialDocs[0]?.id || '');
+  const [selectedRepo, setSelectedRepo] = useState<string>('todos');
+  const [selectedDocId, setSelectedDocId] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'structured' | 'markdown' | 'diff'>('structured');
 
   // Estado do modal de retomada com outro agente
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
   const [targetTool, setTargetTool] = useState<'claude_code' | 'antigravity' | 'gpt' | 'cursor_cloud' | 'colab'>('antigravity');
-  const [targetAccount, setTargetAccount] = useState('');
+  const [packetProject, setPacketProject] = useState('');
+  const [packetCommit, setPacketCommit] = useState('');
   const [customNextAct, setCustomNextAct] = useState('');
-  const [generatedPacket, setGeneratedPacket] = useState<TaskPacketPayload | null>(null);
   const [copiedPacket, setCopiedPacket] = useState(false);
 
-  const projects = useMemo(() => {
-    const list = Array.from(new Set(docs.map((d) => d.project_slug)));
-    return ['todos', ...list];
-  }, [docs]);
+  const repos = useMemo(() => ['todos', ...Array.from(new Set(docs.map((d) => d.repo)))], [docs]);
 
   const filteredDocs = useMemo(() => {
     return docs.filter((doc) => {
-      const matchProject = selectedProject === 'todos' || doc.project_slug === selectedProject;
+      const matchRepo = selectedRepo === 'todos' || doc.repo === selectedRepo;
       const q = search.toLowerCase().trim();
       const matchSearch =
         !q ||
         doc.path.toLowerCase().includes(q) ||
-        doc.project_slug.toLowerCase().includes(q) ||
+        doc.repo.toLowerCase().includes(q) ||
         doc.structured.summary.toLowerCase().includes(q) ||
         doc.structured.next_act.toLowerCase().includes(q);
-      return matchProject && matchSearch;
+      return matchRepo && matchSearch;
     });
-  }, [docs, search, selectedProject]);
+  }, [docs, search, selectedRepo]);
 
-  const activeDoc = useMemo(() => {
-    return docs.find((d) => d.id === selectedDocId) || filteredDocs[0] || docs[0];
-  }, [docs, selectedDocId, filteredDocs]);
+  const baseDoc = useMemo(
+    () => docs.find((d) => d.id === selectedDocId) || filteredDocs[0] || docs[0],
+    [docs, selectedDocId, filteredDocs],
+  );
+
+  // Texto completo do documento e da versão anterior (para o diff) vêm sob demanda
+  useEffect(() => {
+    pedirDetalhe(baseDoc?.id);
+    pedirDetalhe(baseDoc?.previous_id);
+  }, [baseDoc?.id, baseDoc?.previous_id, pedirDetalhe]);
+
+  const activeDoc = useMemo(() => enriquecer(baseDoc), [baseDoc, enriquecer]);
+
+  const generatedPacket = useMemo(
+    () =>
+      activeDoc
+        ? createPacketFromContinuityDoc(activeDoc, {
+            tool: targetTool,
+            project: packetProject,
+            refCommit: packetCommit,
+            overrideNextAct: customNextAct,
+            packetSeq: 1,
+          })
+        : null,
+    [activeDoc, targetTool, packetProject, packetCommit, customNextAct],
+  );
+  const problemasDoPacket = useMemo(() => (generatedPacket ? validarPacket(generatedPacket) : []), [generatedPacket]);
 
   const handleOpenResumeModal = () => {
     if (!activeDoc) return;
     setCustomNextAct(activeDoc.structured.next_act);
-    const packet = createPacketFromContinuityDoc(activeDoc, {
-      tool: targetTool,
-      preferredAccount: targetAccount || undefined,
-      overrideNextAct: activeDoc.structured.next_act,
-    });
-    setGeneratedPacket(packet);
+    setPacketProject(activeDoc.project_slug ?? (projetos.length === 1 ? projetos[0].slug : ''));
+    setPacketCommit(activeDoc.commit_sha ?? '');
+    limparRascunho();
     setIsResumeModalOpen(true);
   };
 
-  const handleToolChange = (tool: 'claude_code' | 'antigravity' | 'gpt' | 'cursor_cloud' | 'colab') => {
-    setTargetTool(tool);
-    if (activeDoc) {
-      const packet = createPacketFromContinuityDoc(activeDoc, {
-        tool,
-        preferredAccount: targetAccount || undefined,
+  const handleCreateDraft = () => {
+    if (!activeDoc || problemasDoPacket.length > 0) return;
+    void criarRascunho((seq) =>
+      createPacketFromContinuityDoc(activeDoc, {
+        tool: targetTool,
+        project: packetProject,
+        refCommit: packetCommit,
         overrideNextAct: customNextAct,
-      });
-      setGeneratedPacket(packet);
-    }
+        packetSeq: seq,
+      }),
+    );
   };
 
   const handleCopyPacket = () => {
@@ -167,6 +198,23 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
         )}
       </div>
 
+      {loading ? (
+        <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />
+      ) : error ? (
+        <EmptyState
+          title="Erro ao carregar a continuidade"
+          description={error}
+          actionLabel="Tentar de novo"
+          onAction={reload}
+        />
+      ) : docs.length === 0 ? (
+        <EmptyState
+          type="primeiro-uso"
+          title="Nenhum documento de continuidade"
+          description="A API respondeu e ainda não há MDs de sessão ou execução salvos pelos agentes."
+        />
+      ) : (
+      <>
       {/* Grid Principal: Lista à Esquerda + Visualizador à Direita */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Painel Esquerdo: Lista de Documentos e Busca */}
@@ -175,7 +223,7 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
             <CardHeader className="p-4 pb-3">
               <CardTitle className="text-sm font-semibold text-white flex items-center justify-between">
                 <span>Documentos ({filteredDocs.length})</span>
-                <span className="text-xs font-mono text-zinc-400">repo: sintetica</span>
+                <span className="text-xs font-mono text-zinc-400">{repos.length - 1} repositório(s)</span>
               </CardTitle>
               {/* Filtro de projeto e busca */}
               <div className="space-y-2 mt-2">
@@ -192,18 +240,18 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
                 </div>
 
                 <div className="flex gap-1 overflow-x-auto pb-1">
-                  {projects.map((proj) => (
+                  {repos.map((repo) => (
                     <button
-                      key={proj}
-                      onClick={() => setSelectedProject(proj)}
+                      key={repo}
+                      onClick={() => setSelectedRepo(repo)}
                       className={`px-2 py-1 rounded text-[11px] font-mono whitespace-nowrap transition-colors ${
-                        selectedProject === proj
+                        selectedRepo === repo
                           ? 'bg-purple-600 text-white'
                           : 'bg-zinc-800 text-zinc-400 hover:text-white'
                       }`}
-                      aria-pressed={selectedProject === proj}
+                      aria-pressed={selectedRepo === repo}
                     >
-                      {proj}
+                      {repo}
                     </button>
                   ))}
                 </div>
@@ -240,7 +288,7 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
                           {doc.path.split('/').pop()}
                         </span>
                         <Badge variant="accent" className="text-[10px] px-1.5 py-0 font-mono">
-                          {doc.project_slug}
+                          {doc.kind}
                         </Badge>
                       </div>
 
@@ -249,7 +297,7 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
                       </p>
 
                       <div className="flex items-center justify-between text-[11px] text-zinc-400 font-mono">
-                        <span>{doc.saved_by}</span>
+                        <span>v{doc.version ?? 1}</span>
                         <span>{new Date(doc.created_at).toLocaleDateString('pt-BR')}</span>
                       </div>
                     </div>
@@ -272,7 +320,7 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
                       {activeDoc.path}
                     </CardTitle>
                     <CardDescription className="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-3 font-mono">
-                      <span>Autor: {activeDoc.authored_by || activeDoc.saved_by}</span>
+                      <span>Autor: {activeDoc.authored_by || activeDoc.saved_by || 'não informado'}</span>
                       <span>Hash: {activeDoc.content_hash.slice(0, 8)}...</span>
                       {activeDoc.commit_sha && <span>Commit: {activeDoc.commit_sha}</span>}
                     </CardDescription>
@@ -440,7 +488,11 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
                 {activeTab === 'markdown' && (
                   <div>
                     <pre className="p-4 bg-zinc-950 rounded-lg border border-zinc-800 text-xs font-mono text-zinc-200 whitespace-pre-wrap overflow-x-auto max-h-[500px] leading-relaxed">
-                      {activeDoc.content_md || 'Documento sem texto em Markdown bruto.'}
+                      {activeDoc.content_md === undefined
+                        ? detalheErro
+                          ? `Não foi possível carregar o texto: ${detalheErro}`
+                          : 'Carregando o texto completo…'
+                        : activeDoc.content_md || 'Documento sem texto em Markdown bruto.'}
                     </pre>
                   </div>
                 )}
@@ -460,13 +512,16 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
         </div>
       </div>
 
-      {/* Modal: "Retomar com outro agente" (Cria Rascunho de Task Packet) */}
+      </>
+      )}
+
+      {/* Modal: "Retomar com outro agente" (cria rascunho de Task Packet em POST /packets) */}
       {isResumeModalOpen && generatedPacket && activeDoc && (
         <Dialog
           open={isResumeModalOpen}
           onOpenChange={(open) => setIsResumeModalOpen(open)}
-          title={`Retomar com outro agente — ${generatedPacket.code}`}
-          description={`Gera um Task Packet estritamente válido (a2a.packet.v1) para despacho imediato.`}
+          title="Retomar com outro agente"
+          description="Monta um Task Packet (a2a.packet.v1) e cria o rascunho na API; o despacho continua sendo um passo separado."
         >
           <div className="space-y-4 my-2 max-h-[65vh] overflow-y-auto pr-1">
             {/* Escolha da Ferramenta de Destino */}
@@ -485,7 +540,8 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => handleToolChange(item.id as any)}
+                    onClick={() => setTargetTool(item.id as typeof targetTool)}
+                    aria-pressed={targetTool === item.id}
                     className={`px-3 py-2 rounded-md text-xs font-medium transition-colors border text-center ${
                       targetTool === item.id
                         ? 'bg-purple-600 border-purple-500 text-white'
@@ -498,47 +554,93 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
               </div>
             </div>
 
+            {/* Projeto e commit de referência */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="packet-projeto" className="text-xs font-medium text-zinc-300 block mb-1.5">
+                  Projeto do packet:
+                </label>
+                <select
+                  id="packet-projeto"
+                  value={packetProject}
+                  onChange={(e) => setPacketProject(e.target.value)}
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-md p-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                >
+                  <option value="">Escolha o projeto…</option>
+                  {projetos.map((p) => (
+                    <option key={p.id} value={p.slug}>
+                      {p.name} ({p.slug})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="packet-commit" className="text-xs font-medium text-zinc-300 block mb-1.5">
+                  Commit de referência:
+                </label>
+                <input
+                  id="packet-commit"
+                  type="text"
+                  value={packetCommit}
+                  onChange={(e) => setPacketCommit(e.target.value)}
+                  placeholder="7 a 40 caracteres hexadecimais"
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-md p-2 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-purple-500"
+                />
+              </div>
+            </div>
+
             {/* Ajuste do Próximo Ato */}
             <div>
-              <label className="text-xs font-medium text-zinc-300 block mb-1.5">
+              <label htmlFor="packet-objetivo" className="text-xs font-medium text-zinc-300 block mb-1.5">
                 Objetivo Imediato (extraído do Próximo Ato):
               </label>
               <textarea
+                id="packet-objetivo"
                 value={customNextAct}
-                onChange={(e) => {
-                  setCustomNextAct(e.target.value);
-                  const updated = createPacketFromContinuityDoc(activeDoc, {
-                    tool: targetTool,
-                    preferredAccount: targetAccount || undefined,
-                    overrideNextAct: e.target.value,
-                  });
-                  setGeneratedPacket(updated);
-                }}
+                onChange={(e) => setCustomNextAct(e.target.value)}
                 rows={3}
                 className="w-full bg-zinc-950 border border-zinc-800 rounded-md p-2.5 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-purple-500"
               />
             </div>
 
-            {/* Preview do Packet Gerado (JSON) */}
+            {/* Preview do Packet (JSON) e conferência */}
             <div>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs font-semibold text-zinc-300 font-mono">
-                  Payload JSON (a2a.packet.v1):
+                  Payload JSON (a2a.packet.v1) — {generatedPacket.code}
                 </span>
-                <span className="text-[11px] text-emerald-400 font-mono">
-                  ✓ Válido contra schema
+                <span
+                  className={`text-[11px] font-mono ${problemasDoPacket.length === 0 ? 'text-emerald-400' : 'text-amber-400'}`}
+                >
+                  {problemasDoPacket.length === 0 ? 'Conferido: pronto para criar' : `${problemasDoPacket.length} pendência(s)`}
                 </span>
               </div>
+              {problemasDoPacket.length > 0 ? (
+                <ul className="mb-2 text-xs text-amber-300 list-disc pl-5 space-y-0.5">
+                  {problemasDoPacket.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              ) : null}
               <pre className="p-3 bg-black/80 rounded-md border border-zinc-800 text-xs font-mono text-zinc-300 whitespace-pre-wrap overflow-x-auto max-h-48 leading-relaxed">
                 {JSON.stringify(generatedPacket, null, 2)}
               </pre>
             </div>
+
+            {rascunhoErro ? (
+              <p role="alert" className="text-xs text-rose-400">
+                Não foi possível criar o rascunho: {rascunhoErro}
+              </p>
+            ) : null}
+            {rascunhoCriado ? (
+              <p role="status" className="text-xs text-emerald-400">
+                Rascunho criado: {rascunhoCriado.code} ({rascunhoCriado.status}).
+              </p>
+            ) : null}
           </div>
 
           <div className="flex items-center justify-between pt-3 border-t border-zinc-800 gap-2">
-            <span className="text-xs text-zinc-400">
-              O rascunho de packet fica pronto para o chat.
-            </span>
+            <span className="text-xs text-zinc-400">O rascunho fica disponível em Tarefas e no chat.</span>
             <div className="flex gap-2">
               <Button
                 variant="secondary"
@@ -552,11 +654,13 @@ export function ContinuityDashboard({ initialDocs }: ContinuityDashboardProps) {
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => {
-                  setIsResumeModalOpen(false);
-                }}
+                onClick={handleCreateDraft}
+                disabled={criando || problemasDoPacket.length > 0 || !!rascunhoCriado}
               >
-                Concluir
+                {criando ? 'Criando…' : 'Criar rascunho'}
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setIsResumeModalOpen(false)}>
+                Fechar
               </Button>
             </div>
           </div>

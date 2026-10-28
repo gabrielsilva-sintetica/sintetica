@@ -11,15 +11,12 @@ export type DemoScenarioId =
   | 'scenario-xss-payload';
 
 interface DemoScenarioSelectorProps {
-  isDemoMode: boolean;
-  onToggleDemoMode: () => void;
   onRunScenario: (scenarioId: DemoScenarioId) => void;
   isStreaming: boolean;
 }
 
+/** Cenários roteirizados. Só existe na demonstração (chave explícita); o chat real não monta este componente. */
 export const DemoScenarioSelector: React.FC<DemoScenarioSelectorProps> = ({
-  isDemoMode,
-  onToggleDemoMode,
   onRunScenario,
   isStreaming,
 }) => {
@@ -33,33 +30,27 @@ export const DemoScenarioSelector: React.FC<DemoScenarioSelectorProps> = ({
         flexWrap: 'wrap',
       }}
     >
-      <button
-        type="button"
-        data-testid="toggle-demo-mode-btn"
-        onClick={onToggleDemoMode}
-        aria-pressed={isDemoMode}
+      <span
+        data-testid="demo-mode-label"
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: '6px',
           padding: '4px 10px',
           borderRadius: '14px',
-          backgroundColor: isDemoMode ? 'rgba(168, 85, 247, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-          border: `1px solid ${
-            isDemoMode ? 'var(--accent-glow, #a855f7)' : 'rgba(255, 255, 255, 0.1)'
-          }`,
-          color: isDemoMode ? 'var(--accent-hi, #c084fc)' : 'var(--text-muted, #8e8e93)',
-          cursor: 'pointer',
+          backgroundColor: 'rgba(168, 85, 247, 0.2)',
+          border: '1px solid var(--accent-glow, #a855f7)',
+          color: 'var(--accent-hi, #c084fc)',
           fontSize: '11px',
           fontFamily: 'var(--font-mono, monospace)',
           fontWeight: 600,
         }}
       >
         <Sparkles size={12} />
-        <span>{isDemoMode ? 'Modo Demonstração Ativo' : 'API Real'}</span>
-      </button>
+        <span>Modo Demonstração</span>
+      </span>
 
-      {isDemoMode && (
+      {(
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <Button
             data-testid="run-scenario-approve-btn"

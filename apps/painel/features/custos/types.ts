@@ -1,49 +1,41 @@
 // Tipos para o módulo de Custos e Uso de LLM no Painel A2A
-// Baseado no Contrato 01 (tabela painel.llm_usage) e Contrato 06
+// Baseado no Contrato 01 (tabela painel.llm_usage) e Contrato 06 (GET /usage?from=&to=&group=layer|model|day).
+// Os valores vêm em USD, como a API grava; a tela não converte para outra moeda.
 
 export type ModelLayer = 'scout' | 'worker' | 'manager';
+export type UsageGroupBy = 'day' | 'layer' | 'model';
 
-export interface DailyCostPoint {
-  date: string;
+export interface UsageTotals {
   cost_usd: number;
-  cost_brl: number;
   input_tokens: number;
   output_tokens: number;
   cache_write_tokens: number;
   cache_read_tokens: number;
-  cache_percentage: number;
+  calls: number;
 }
 
-export interface LayerCostBreakdown {
-  layer: ModelLayer;
-  label: string;
-  model: string;
-  cost_usd: number;
-  cost_brl: number;
-  percentage: number;
-  requests_count: number;
+export interface UsageGroup extends UsageTotals {
+  /** dia (AAAA-MM-DD), camada ou modelo, conforme o agrupamento */
+  key: string;
 }
 
-export interface ModelCostBreakdown {
-  model: string;
-  layer: ModelLayer;
-  cost_usd: number;
-  cost_brl: number;
-  tokens_total: number;
-  percentage: number;
+/** Resposta de GET /usage?group=...; `groups` ausente = a API devolveu só o total. */
+export interface UsageResponse {
+  from: string | null;
+  to: string | null;
+  group: UsageGroupBy | null;
+  total: UsageTotals;
+  groups: UsageGroup[] | null;
 }
 
 export interface CostDashboardData {
-  currency: 'BRL' | 'USD';
-  usd_to_brl_rate: number;
-  month_total_brl: number;
-  month_budget_limit_brl: number;
-  month_consumed_percentage: number;
-  today_total_brl: number;
-  today_conversation_ceiling_brl: number;
-  overall_cache_read_percentage: number;
-  estimated_cache_savings_brl: number;
-  by_layer: LayerCostBreakdown[];
-  by_model: ModelCostBreakdown[];
-  daily_series: DailyCostPoint[];
+  periodo: { from: string; to: string; dias: number };
+  total: UsageTotals;
+  /** consumo do dia de hoje (America/Sao_Paulo); zeros quando não houve chamada */
+  hoje: UsageTotals;
+  by_day: UsageGroup[];
+  by_layer: UsageGroup[];
+  by_model: UsageGroup[];
+  /** quais agrupamentos a API entregou (false = a API só devolveu o total) */
+  agrupamentos: Record<UsageGroupBy, boolean>;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ConfirmationRequest } from '../types';
+import { ConfirmationRequest, ConfirmationStatus } from '../types';
 import { Button, Badge } from '@painel/ui';
 import { AlertTriangle, Check, X, Clock, ShieldAlert } from 'lucide-react';
 
@@ -18,27 +18,22 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
   onReject,
   disabled = false,
 }) => {
-  const [timeLeft, setTimeLeft] = useState<number>(30 * 60);
   const [isActing, setIsActing] = useState(false);
-  const [status, setStatus] = useState(confirmation.status);
+  const [agora, setAgora] = useState<number>(() => Date.now());
 
-  // Contagem regressiva de 30 minutos viva
+  // Contagem regressiva viva (30 minutos): só corre enquanto o servidor ainda espera a decisão.
   useEffect(() => {
-    const expires = new Date(confirmation.expiresAt).getTime();
-
-    const updateTimer = () => {
-      const now = Date.now();
-      const diffSeconds = Math.max(0, Math.floor((expires - now) / 1000));
-      setTimeLeft(diffSeconds);
-      if (diffSeconds === 0 && status === 'pending') {
-        setStatus('expired');
-      }
-    };
-
-    updateTimer();
-    const interval = setInterval(updateTimer, 1000);
+    if (confirmation.status !== 'pending') return;
+    setAgora(Date.now());
+    const interval = setInterval(() => setAgora(Date.now()), 1000);
     return () => clearInterval(interval);
-  }, [confirmation.expiresAt, status]);
+  }, [confirmation.status]);
+
+  const expiraEm = Date.parse(confirmation.expiresAt);
+  const timeLeft = Number.isFinite(expiraEm) ? Math.max(0, Math.floor((expiraEm - agora) / 1000)) : 0;
+  // O status vem do servidor (evento `action`); a única decisão local é "venceu o relógio".
+  const status: ConfirmationStatus =
+    confirmation.status === 'pending' && timeLeft === 0 ? 'expired' : confirmation.status;
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
@@ -49,7 +44,8 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
     setIsActing(true);
     try {
       await onApprove(confirmation.actionId);
-      setStatus('approved');
+    } catch {
+      /* o chat mostra o erro; o cartão volta a aceitar o clique */
     } finally {
       setIsActing(false);
     }
@@ -60,7 +56,8 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
     setIsActing(true);
     try {
       await onReject(confirmation.actionId);
-      setStatus('rejected');
+    } catch {
+      /* idem */
     } finally {
       setIsActing(false);
     }
@@ -71,6 +68,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
   return (
     <div
       data-testid={`confirmation-card-${confirmation.actionId}`}
+      data-status={status}
       role="region"
       aria-label="Confirmação de ação solicitada pelo agente"
       style={{
@@ -79,7 +77,7 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
         border: `1px solid ${
           status === 'approved'
             ? 'var(--ok, #34d399)'
-            : status === 'rejected'
+            : status === 'rejected' || status === 'failed'
             ? 'var(--danger, #f87171)'
             : status === 'expired'
             ? 'var(--text-muted, #8e8e93)'
@@ -162,6 +160,11 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
               <X size={11} style={{ marginRight: '4px' }} />
               Recusado
             </Badge>
+          ) : status === 'failed' ? (
+            <Badge variant="danger">
+              <X size={11} style={{ marginRight: '4px' }} />
+              Falhou
+            </Badge>
           ) : (
             <Badge variant="neutral">
               Expirado
@@ -182,12 +185,16 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
           gap: '10px',
         }}
       >
-        <div style={{ fontSize: '12px', fontFamily: 'var(--font-mono, monospace)', color: 'var(--text-soft, #c9c9d1)' }}>
-          Custo estimado:{' '}
-          <strong style={{ color: 'var(--accent-hi, #c084fc)' }}>
-            ${(confirmation.costEstimateUsd ?? 0.15).toFixed(2)} USD
-          </strong>
-        </div>
+        {typeof confirmation.costEstimateUsd === 'number' ? (
+          <div style={{ fontSize: '12px', fontFamily: 'var(--font-mono, monospace)', color: 'var(--text-soft, #c9c9d1)' }}>
+            Custo estimado:{' '}
+            <strong style={{ color: 'var(--accent-hi, #c084fc)' }}>
+              ${confirmation.costEstimateUsd.toFixed(2)} USD
+            </strong>
+          </div>
+        ) : (
+          <span />
+        )}
 
         {!isResolved ? (
           <div style={{ display: 'flex', gap: '8px' }}>
@@ -224,8 +231,14 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
             </Button>
           </div>
         ) : (
-          <span style={{ fontSize: '12px', color: 'var(--text-muted, #8e8e93)' }}>
-            Decisão registrada e transmitida ao agente.
+          <span
+            data-testid="confirmation-resolved-note"
+            style={{ fontSize: '12px', color: 'var(--text-muted, #8e8e93)' }}
+          >
+            {confirmation.detail ??
+              (status === 'expired'
+                ? 'A confirmação expirou. Peça de novo no chat.'
+                : 'Decisão registrada e transmitida ao agente.')}
           </span>
         )}
       </div>
