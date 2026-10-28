@@ -58,6 +58,8 @@ Fica fora daqui o que já está com outras branches:
 22. **[FEITO pelo chat Clientes e CRM em 2026-10-28, não refazer]** **Funil com conversão acima de 100%** (`graficos/FunilEsteira.tsx`: "Em contato ↗ 120%", "Em proposta ↗ 125%"). A taxa divide uma etapa pela anterior, mas cada negócio está numa etapa só. Conversão certa é **quantos chegaram até a etapa ou além** ÷ **quantos chegaram até a anterior ou além**, e nunca passa de 100%. Teste de unidade com esses números.
 23. **Números repetidos no CRM:** o funil (com total e soma) e os 4 `StatTile` logo abaixo mostram os mesmos totais. Fundir em um bloco só: o funil fica com etapas e valores, e os números com o que o funil não mostra (quentes, ganhos no mês, próximo passo atrasado).
 
+24. **Funil no celular:** em 375 px as 5 etapas viram 5 blocos altos empilhados antes do quadro. No celular, mostrar o funil como uma faixa só (5 segmentos proporcionais, com número e toque para filtrar a coluna).
+
 ## Onde mexer
 - **Seu território:** `apps/painel/features/clientes/**` (menos `api.ts`, `hooks.ts` e `types.ts`, que são dados) e um `melhorias.module.css` próprio, se precisar.
 - **Não tocar:** `packages/ui` (chat "Vega em todas as telas"); `features/vega/*`, `app/layout.tsx`, login, home e chat (chat da main).
@@ -68,7 +70,7 @@ Fica fora daqui o que já está com outras branches:
 ## Roteiro
 1. `npm ci` na raiz do worktree. Tela local em `localhost:3143` com `PAINEL_API_URL=http://127.0.0.1:8099`. Sessão local: cookie `sintetica_session` com JSON em base64url (`userId`, `email`, `role`, `createdAt`, `expiresAt`).
 2. Captura de antes de `/clientes`, `/clientes/iocus` e `/clientes/crm`, em 1440×900 e 375×812.
-3. Itens 1 a 23, aplicados nas telas, cada um conferido na tela.
+3. Itens 1 a 24 (menos o 22, já feito), aplicados nas telas, cada um conferido na tela.
 4. Captura de depois nas mesmas medidas.
 5. `npm run typecheck` e `npx vitest run` em `apps/painel`; testes de unidade novos para as funções puras (ex.: posição do indicador, ordenação por atenção).
 6. Commit e push da branch, este MD atualizado com o estado real e o próximo ato, e aviso ao Gabriel para o chat "Painel | Clientes e CRM" juntar.

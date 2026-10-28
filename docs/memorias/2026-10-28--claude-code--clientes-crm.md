@@ -2,10 +2,10 @@
 
 - **Data:** 2026-10-28 · **Agente:** claude-code (sessão "Clientes e CRM no painel") · **Projeto/branch:** painel-a2a, `feat/painel-clientes-crm` (worktree `C:\dev\Sintetica-wt\clientes-crm`)
 
-## 1. Estado em uma tela (atualizado 2026-10-28 ~19h45, sessão "Painel | Clientes e CRM")
-- **No ar:** banco (migration `20261028260000`), **dados** (5 clientes ativos com projeto e 32 tarefas; 7 prospects com pesquisa com fonte e negócio; `INFRA-C2-002`) e **backend no Fly** (rotas de clientes/CRM/rotinas, agendador ligado, 7 ferramentas do Vega; `INFRA-C2-003`). Primeira rotina: 2026-10-29 07:30.
-- **Pronto e testado localmente, NÃO publicado:** telas Carteira, Cliente e CRM (arrastar por ponteiro, gaveta, novo lead), testes 273/273. A interface espera a T5b.
-- **Em paralelo:** `feat/clientes-front-antigravity` (C2c, gráficos e Gemini), `feat/clientes-front-geradores` (C2d, chat do Claude com GPT e Grok; esperava login do Gabriel no ChatGPT e no Grok), `feat/clientes-melhorias-antigravity` (C2f, 21 melhorias do teste completo), chat do Drive organizando as 12 pastas. Esta branch junta tudo + base visual da main, publica a Vercel e testa no ar.
+## 1. Estado em uma tela (final, 2026-10-28 ~20h40)
+- **Tudo no ar e testado no ar com o login do Gabriel:** banco e dados (5 clientes, 7 prospects, FENSOR ganho R$ 2.000/mês, FAENOL em proposta R$ 3.500/mês), backend no Fly com as rotinas do Vega (primeira: 2026-10-29 07:30), interface na Vercel (Carteira, Cliente, CRM com arraste, gaveta, novo lead, botão do Vega que funcionou de ponta a ponta na IOCUS). Main com tudo. Capturas em `docs/diario/execucoes/capturas/c2-no-ar/`.
+- **Drive:** as 12 empresas organizadas (chat próprio), ids no banco e na memória `2026-10-28--claude-code--drive-clientes.md`.
+- **Depois:** 24 melhorias em `C2f-…` para o Antigravity (branch `feat/clientes-melhorias-antigravity`), depois do roteiro conjunto `C2e-prompt-antigravity-junto-com-geradores.md`.
 
 ## 2. Decisões e o porquê
 - **Tabelas de verdade e regra no SQL** — a esteira precisa de etapa validada, ordem e ligação com projetos; o Grok usa as mesmas funções por RPC.
@@ -20,6 +20,8 @@
 - Arraste nativo do HTML5 não funciona no toque nem no navegador automatizado: usar eventos de ponteiro com `setPointerCapture` e `elementFromPoint`.
 - `/v1/interno/*` exige `Authorization: Bearer <PAINEL_INTERNAL_KEY>` **e** `X-Painel-Session`; para conferir rota no ar, 401 (e não 404) já prova que o build novo subiu.
 - No Git Bash, `docker exec ... /tmp/x` precisa de `MSYS_NO_PATHCONV=1`.
+- Vários chats publicando a Vercel: quem publica da main sem a branch do outro tira telas do ar. Levar a main para frente por fast-forward (`git push origin HEAD:main` depois de juntar `origin/main`) logo depois de publicar, e avisar os irmãos para `git pull`.
+- O navegador do app não guarda a sessão de produção sozinho: pedir ao Gabriel que entre; o agente nunca digita a senha.
 - **Sessão paralela na main** ("Agente A2A: nome e identidade visual", `local_5520dc84-95bb-4f40-838b-d98eff3ba1e7`) remodela o visual de todo o sistema; combinado por mensagem quem mexe em quê (lista no MD de execução). Antes de publicar a interface: `git merge origin/main`.
 - Teste do banco: `bash supabase/tests/run_local.sh` (Docker, Postgres 16; inclui `clientes_crm.sql`). Contagens de `verifica.sql` agora: 26 tabelas, 12 gatilhos `trg_notify_*`, 9 funções novas para `service_role`.
 - Aplicar migration: `set -a; . ~/.sintetica/painel-prod.env; set +a; npx -y supabase@2.121.0 migration list --db-url "$PAINEL_DATABASE_URL"` e `echo y | npx -y supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL"`.
