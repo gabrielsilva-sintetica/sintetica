@@ -1,0 +1,30 @@
+{
+  "id": "nucleo-nevoa",
+  "origem": {
+    "tipo": "gerado_ia",
+    "subagente": "image-generator",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\vega-nucleo-nevoa.jpg",
+    "prompt": "Soft volumetric lilac nebula glow with monochrome central light beam diffusion, deep obsidian background (#0a0a0c), ethereal subtle atmospheric lighting, 16:9 widescreen, no text, no logo",
+    "evitar": "text, typography, letters, logos, faces, human characters, street fighter references"
+  },
+  "descricao": "Névoa volumétrica suave em lilás com feixe de luz monocromático difuso ao centro para backlighting de núcleo.",
+  "derivados": [
+    {
+      "arquivo": "nucleo-nevoa-1376.webp",
+      "formato": "webp",
+      "largura": 1920,
+      "pesoBytes": 16608
+    },
+    {
+      "arquivo": "nucleo-nevoa-1280.webp",
+      "formato": "webp",
+      "largura": 1280,
+      "pesoBytes": 14612
+    }
+  ],
+  "uso": "Ambientação decorativa de fundo sob demanda com <picture> e pointer-events: none",
+  "tamanho_real": "1376x768",
+  "revisao": "2026-10-28 (T24): o derivado \"-1920\" tinha 1376 px de verdade; renomeado para -1376 e srcset corrigido para 1376w."
+}

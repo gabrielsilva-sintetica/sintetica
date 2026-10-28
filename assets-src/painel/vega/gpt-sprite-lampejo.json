@@ -1,0 +1,36 @@
+{
+  "data": "2026-10-28",
+  "projeto": "painel-a2a",
+  "rota": "navegador",
+  "frente": "B8-4",
+  "nome": "gpt-sprite-lampejo",
+  "gerador": "gpt",
+  "modelo": "ChatGPT Images 2.5 (opção 2 de 2)",
+  "proporcao": "1:1",
+  "tamanho_real": "1254x1254 rgba",
+  "prompt": "Isolated impact flash sprite: a brief burst of light at the exact center, a small hot off-white #F4F3F0 core, a soft round lilac #B1AAE4 bloom and seven or eight short thin radial light lines in violet #a855f7 of uneven lengths, not a symmetric star; faint bronze #c9a38a warmth on one side; 30% empty margin. Transparent background (PNG with alpha).",
+  "evitar": [
+    "text",
+    "letters",
+    "logos",
+    "watermark",
+    "background",
+    "frame",
+    "symmetric star spikes",
+    "explosion fire",
+    "smoke",
+    "CGI look",
+    "lens flare streaks"
+  ],
+  "destino": "ativo",
+  "uso": "abertura do Vega, fase 2: lampejo quando os riscos assentam nas barras (prop luzDoImpacto)",
+  "derivados": [
+    "gpt-sprite-lampejo-400.avif",
+    "gpt-sprite-lampejo-800.avif",
+    "gpt-sprite-lampejo-400.webp"
+  ],
+  "marca": "C2PA (OpenAI)",
+  "original": "C:\\dev\\_painel_assets_originais\\vega\\gpt\\gpt-sprite-lampejo-impacto.png",
+  "bloco_de_marca": "Bloco de marca: preto #000000; luz lilás #B1AAE4 e violeta #a855f7; acento bronze #c9a38a; brilho #F4F3F0.",
+  "metodo": "oito blocos do MODELOS_DE_PROMPT.md (Prompt-Lens), negativo em núcleo e cauda"
+}

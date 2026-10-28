@@ -1,0 +1,30 @@
+{
+  "id": "nucleo-poeira",
+  "origem": {
+    "tipo": "gerado_ia",
+    "subagente": "image-generator",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\vega-nucleo-poeira.jpg",
+    "prompt": "Distant cosmic dust particle field in deep violet and starlight gray, subtle and elegant, deep obsidian background (#0a0a0c), cinematic bokeh, 16:9 widescreen, no text, no logo, no characters",
+    "evitar": "text, typography, letters, logos, faces, human characters, street fighter references"
+  },
+  "descricao": "Campo de partículas de poeira cósmica distante em tons de violeta escuro e cinza estelar com bokeh cinematográfico e fundo obsidian.",
+  "derivados": [
+    {
+      "arquivo": "nucleo-poeira-1376.webp",
+      "formato": "webp",
+      "largura": 1920,
+      "pesoBytes": 44446
+    },
+    {
+      "arquivo": "nucleo-poeira-1280.webp",
+      "formato": "webp",
+      "largura": 1280,
+      "pesoBytes": 40406
+    }
+  ],
+  "uso": "Ambientação decorativa de fundo sob demanda com <picture> e pointer-events: none",
+  "tamanho_real": "1376x768",
+  "revisao": "2026-10-28 (T24): o derivado \"-1920\" tinha 1376 px de verdade; renomeado para -1376 e srcset corrigido para 1376w."
+}

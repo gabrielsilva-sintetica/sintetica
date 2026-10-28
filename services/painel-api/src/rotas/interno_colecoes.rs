@@ -120,7 +120,7 @@ async fn gravar(
     if registros.iter().any(|r| {
         r.get("key")
             .and_then(Value::as_str)
-            .map_or(true, |k| k.trim().is_empty())
+            .is_none_or(|k| k.trim().is_empty())
     }) {
         return Err(AppError::ValidationFailed(
             "Cada registro do agente precisa de 'key' (assim reenviar atualiza em vez de duplicar)"

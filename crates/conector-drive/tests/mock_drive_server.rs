@@ -13,13 +13,16 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 use tokio::sync::RwLock;
 
+/// Pedaços recebidos no upload retomável: (faixa de bytes, conteúdo).
+pub type PedacosRecebidos = Arc<RwLock<Vec<(String, Vec<u8>)>>>;
+
 #[derive(Clone, Default)]
 pub struct MockDriveState {
     pub token_refresh_count: Arc<AtomicU32>,
     pub rate_limit_hit_count: Arc<AtomicU32>,
     pub upload_initiate_count: Arc<AtomicU32>,
     pub chunk_failure_count: Arc<AtomicU32>,
-    pub chunks_received: Arc<RwLock<Vec<(String, Vec<u8>)>>>,
+    pub chunks_received: PedacosRecebidos,
     pub files: Arc<RwLock<HashMap<String, serde_json::Value>>>,
 }
 

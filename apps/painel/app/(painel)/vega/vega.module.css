@@ -1,0 +1,463 @@
+/* vega.module.css — Estilos da página /vega (Sintetica v2 / B8-3) */
+
+.pagina {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Cabeçalho de Identidade */
+.cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+}
+
+.cabecalhoIdentidade {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cabecalhoBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 11px;
+  color: var(--text-muted, #9ca3af);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.03);
+  width: fit-content;
+}
+
+.cabecalhoDescricao {
+  margin: 0;
+  color: var(--text-soft, #c9c9d1);
+  font-size: 14px;
+  max-width: 580px;
+  line-height: 1.5;
+}
+
+.cabecalhoStatus {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface-glass, rgba(17, 17, 20, 0.7));
+  backdrop-filter: blur(12px);
+  padding: 10px 18px;
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+}
+
+.statusVivo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.statusTexto {
+  display: flex;
+  flex-direction: column;
+}
+
+.statusRotulo {
+  font-size: 10px;
+  color: var(--text-muted, #9ca3af);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-family: var(--font-mono, monospace);
+}
+
+.statusValor {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vega-cor, #B1AAE4);
+}
+
+/* Tablist ARIA */
+.navegacao {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(10, 10, 12, 0.88);
+  backdrop-filter: blur(16px);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+}
+
+.tablist {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-soft, #c9c9d1);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.tab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tabAtiva {
+  color: #ffffff;
+  background: var(--bg-raised, #17171c);
+  border-color: var(--border-accent, rgba(168, 85, 247, 0.45));
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.12);
+}
+
+.tabSelo {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-soft, #c9c9d1);
+}
+
+.tabAtiva .tabSelo {
+  background: var(--vega-cor, #B1AAE4);
+  color: #0a0a0c;
+}
+
+/* Estrutura das Seções / Abas */
+.secaoAba {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  animation: surgimento 0.25s ease-out;
+}
+
+@keyframes surgimento {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.secaoCabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.secaoRotulo {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 12px;
+  color: var(--vega-cor, #B1AAE4);
+  letter-spacing: 0.04em;
+}
+
+.secaoTitulo {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.secaoSubtitulo {
+  font-size: 14px;
+  color: var(--text-soft, #c9c9d1);
+  margin: 0;
+  max-width: 680px;
+  line-height: 1.5;
+}
+
+/* Cartões de Vidro (Sintetica v2) */
+.cartaoVidro {
+  background: var(--surface-glass, rgba(17, 17, 20, 0.75));
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-lg, 16px);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Grade de Estados (Biblioteca) */
+.gradeEstados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.cartaoEstado {
+  background: rgba(17, 17, 20, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius-md, 12px);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.cartaoEstado:hover {
+  border-color: rgba(168, 85, 247, 0.35);
+  transform: translateY(-2px);
+}
+
+.cartaoEstadoTitulo {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: capitalize;
+  margin: 0;
+}
+
+.cartaoEstadoDesc {
+  font-size: 12px;
+  color: var(--text-muted, #9ca3af);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.cartaoEstadoEvento {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--vega-cor, #B1AAE4);
+  background: rgba(177, 170, 228, 0.08);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+/* Simulador Colapsável */
+.simuladorGaveta {
+  background: rgba(14, 14, 17, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg, 14px);
+  padding: 16px 20px;
+}
+
+.simuladorSumario {
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-soft, #c9c9d1);
+}
+
+.simuladorSumario:hover {
+  color: #ffffff;
+}
+
+.simuladorBotoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.botaoSimulador {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--bg-card, #111114);
+  color: #ffffff;
+  font-size: 12px;
+  font-family: var(--font-mono, monospace);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.botaoSimulador:hover {
+  border-color: var(--vega-cor, #B1AAE4);
+  background: rgba(177, 170, 228, 0.1);
+}
+
+/* Responsividade Mobile */
+@media (max-width: 640px) {
+  .pagina {
+    padding: 16px 14px 60px;
+    gap: 20px;
+  }
+  .cabecalho {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .secaoTitulo {
+    font-size: 20px;
+  }
+}
+
+/* Peças do T24 (GPT e Grok pelo navegador): loop de luz, brilhos e textura do mapa */
+.nucleoLuz {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+}
+
+.mapaTextura {
+  position: absolute;
+  inset: 0;
+  background-color: #000;
+  background-image: url('/painel/vega/grok-textura-constelacao-704.webp');
+  background-image: image-set(url('/painel/vega/grok-textura-constelacao-704.avif') type('image/avif'), url('/painel/vega/grok-textura-constelacao-704.webp') type('image/webp'));
+  background-size: 704px 704px;
+  background-repeat: repeat;
+  opacity: 0.9;
+}
+
+/* B8-4: luzes da Visão (uma camada só), sprites do GPT e varredura da onda */
+/* brilhos e partículas pré-compostos (as opacidades já estão na imagem) */
+.nucleoLuzes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+}
+
+.aberturaRastro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 90vw;
+  height: auto;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(21.8deg) scaleX(0.2);
+  animation: vb4-rastro 0.62s var(--vega-curva, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+.aberturaLampejo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(70vw, 520px);
+  height: auto;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  animation: vb4-lampejo 0.6s ease-out forwards;
+}
+
+.golpeLuz {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483001;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.golpeRastro,
+.golpeAnel {
+  grid-area: 1 / 1;
+  width: min(80vw, 720px);
+  height: auto;
+  opacity: 0;
+}
+
+.golpeRastro {
+  animation: vb4-golpe 0.65s var(--vega-curva, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+.golpeAnel {
+  animation: vb4-anel 0.65s ease-out 0.12s forwards;
+}
+
+.ondaVarredura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+}
+
+.ondaAnel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(90vw, 900px);
+  height: auto;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: vb4-anel-onda 1.4s ease-out 0.3s forwards;
+}
+
+@keyframes vb4-rastro {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(21.8deg) scaleX(0.2); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(21.8deg) scaleX(1.1); }
+}
+
+@keyframes vb4-lampejo {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
+}
+
+@keyframes vb4-golpe {
+  0% { opacity: 0; transform: translate(6%, -6%) scale(0.92); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-4%, 4%) scale(1.02); }
+}
+
+@keyframes vb4-anel {
+  0% { opacity: 0; transform: scale(0.5); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+@keyframes vb4-anel-onda {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  30% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aberturaRastro,
+  .aberturaLampejo,
+  .golpeRastro,
+  .golpeAnel,
+  .ondaAnel {
+    animation: none;
+    opacity: 0;
+  }
+}

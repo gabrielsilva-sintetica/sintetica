@@ -23,7 +23,8 @@
 | `B8_feat-painel-vega.md` | `feat/painel-vega` | Claude Code (passada 1, feita em 2026-10-28) | B (o personagem Vega: lógica, estados, brincadeira e voz) |
 | `B8-2_feat-painel-vega-alto-nivel.md` | `feat/painel-vega` (mesmo worktree) | **Antigravity** | B (segunda passada: monograma, máscara, abertura, mapa A2A, abas, nível do site) |
 | `B8-3_feat-painel-vega-acabamento-final.md` + `B8-3_NAO_MODIFICAR.md` + `B8-3_MELHORAR.md` | `feat/painel-vega` (mesmo worktree) | **Antigravity** | B (terceira passada: o que não desfazer, pendências da verificação, geração de imagem e vídeo para todos os componentes) |
-| `B9_feat-painel-ligacao-real.md` | `feat/painel-ligacao-real` | **Antigravity** | B (fecho: chat real, BFF com SSE, telas B2/B3 ligadas à API, sem dado falso) |
+| `B8-4_feat-painel-vega-geracao-maxima.md` + `B8-4_PROMPTS_GEMINI.md` | `feat/painel-vega` (mesmo worktree) | Claude Code (feita em 2026-10-28 pela sessão de planejamento) | B (quarta passada: as três faixas de geração na resolução máxima, os fundos refeitos em 4K, as peças que faltavam e o catálogo `componentes`) |
+| `B9_feat-painel-ligacao-real.md` + `B9_PLANO_DE_ACELERACAO.md` (plano curto do Antigravity, por sintoma e arquivo) | `feat/painel-ligacao-real` | **Antigravity** | B (fecho: chat real, BFF com SSE, telas B2/B3 ligadas à API, sem dado falso) |
 | `B10_feat-painel-agente-v2.md` | `feat/painel-agente-v2` | Claude Code | B (fecho: o agente enxerga código, Supabase, Drive e o painel) |
 | `B11_feat-geracao-multimodelo.md` | `feat/geracao-multimodelo` (+ `docs/geracao-multimodelo` no front-end) | Claude Code | avulsa (GPT e Grok no fluxo de geração, ao lado da Gemini; contrato 11) |
 | `B12_feat-painel-frontend-ligado.md` | `feat/painel-frontend-ligado` | Claude Code | avulsa (fase 1: o painel lê o front-end, contrato 11 na BASE, coleções no Supabase) |

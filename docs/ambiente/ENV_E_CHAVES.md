@@ -117,6 +117,7 @@ Variáveis lidas pelo CLI `a2a` (`agentes/grokbot/cli`). `A2A_SUPABASE_URL`, `A2
 |---|---|---|---|---|
 | `A2A_AGENT_SLUG` | ativa | ambiente do agente ou `~/.a2a/env` (padrão `grok-bot-1`) | CLI `a2a` | identifica o agente que escreve |
 | `A2A_CONFIG_DIR` | ativa (opcional) | ambiente do agente (padrão `~/.a2a`) | CLI `a2a` | pasta de configuração local |
+| `A2A_FRONTEND_GRAFO` | ativa (opcional, B12) | ambiente de quem importa (padrão `C:\dev\aprendizado_frontend\design\grafo.json`) | `agentes/frontend/importar_mapa_de_design.mjs` | caminho do mapa de design do front-end; não é segredo |
 | `A2A_OUTBOX_DIR` | ativa (opcional) | ambiente do agente (padrão `~/.a2a/outbox`) | CLI `a2a` | fila local de eventos quando o Supabase está fora |
 | `A2A_STATE_PATH` | ativa (opcional) | ambiente do agente (padrão `~/.a2a/state.json`) | CLI `a2a` | estado local do CLI |
 | `A2A_REPO_DIR` | ativa (opcional) | ambiente do agente (caminho do repositório; padrão: acha sozinho) | CLI `a2a` (`schema nova-migration`) | onde está `supabase/scripts/nova-migration.mjs` quando o CLI roda fora do repositório. É um caminho, não é segredo |
@@ -138,6 +139,15 @@ Valores só em `~/.sintetica/painel-prod.env` (computador do Gabriel) e nos segr
 | `AGENTE_CACHE_TTL` | ativa (`1h` no Fly) | `infra/fly.toml` | `services/agente` | cache de prompt de 1 hora para a BASE do Vega (cerca de 130 mil tokens) |
 | `AGENTE_MAX_TOOL_ROUNDS` / `AGENTE_COST_CEILING_USD` | ativas (40 / 20 no Fly) | `infra/fly.toml` | `services/agente` | voltas de ferramenta por mensagem e teto de custo por conversa |
 | `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` | ativas no Fly | `fly secrets` | CLI `a2a` dentro da máquina | o agente conversa com o Supabase pela mesma porta do Grok |
+
+### B11 — geração de mídia (contrato 11)
+Navegador primeiro (decisão do Gabriel, 2026-10-28): as rotas de API saem mais caras e com menos limite que a assinatura, então ficam só documentadas, sem script e sem chave.
+
+| Nome | Estado | Onde vive | Quem lê | Para que serve |
+|---|---|---|---|---|
+| `OPENAI_API_KEY` | planejada (sem uso) | — | ninguém hoje | rota de API do GPT Image (`gpt-image-2.5-sunburst`), se um dia valer a pena |
+| `XAI_API_KEY` | planejada (sem uso) | — | ninguém hoje | rota de API do Grok Imagine (`grok-imagine-image`, `grok-imagine-video`), para lote muito grande |
+| `GEMINI_API_KEY` | planejada (sem uso no painel) | ambiente de quem roda o kit do front-end | `toolkits/geracao-de-imagens/gerar_imagem.py` | rota de API da Gemini; a rota usada é o Antigravity, sem chave |
 
 ## Configurações que não são variáveis
 Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seção 3.

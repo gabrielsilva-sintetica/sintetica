@@ -1,0 +1,37 @@
+{
+  "data": "2026-10-28",
+  "projeto": "painel-a2a",
+  "rota": "navegador",
+  "frente": "B8-4",
+  "nome": "grok-varredura",
+  "gerador": "grok",
+  "modelo": "Grok Imagine (vídeo, 720p, 6 s)",
+  "proporcao": "16:9",
+  "tamanho_real": "1280x720, 6,04 s",
+  "prompt": "Short ambient light sweep video: on pure black, a soft vertical band of white light sweeps slowly from left to right, leaving a faint lilac #B1AAE4 afterglow and drifting violet #a855f7 particles; a thin bronze #c9a38a glint travels along the top of the band. Camera locked, first and last frames black.",
+  "evitar": [
+    "text",
+    "letters",
+    "logos",
+    "faces",
+    "characters",
+    "camera movement",
+    "cuts",
+    "flicker",
+    "lens flare streaks",
+    "explosions",
+    "fire"
+  ],
+  "destino": "ativo",
+  "uso": "cena de onda: varredura de luz de 3 s sobre a explosão",
+  "derivados": [
+    "grok-varredura-1280.webm",
+    "grok-varredura-1280.mp4",
+    "grok-varredura-poster-1280.webp"
+  ],
+  "pos": "acelerado 2x (3,04 s); sem áudio; WebM 101 KB, MP4 189 KB",
+  "marca": "C2PA (Grok Imagine)",
+  "original": "C:\\dev\\_painel_assets_originais\\vega\\grok\\grok-video-varredura.mp4",
+  "bloco_de_marca": "Bloco de marca: preto #000000; luz lilás #B1AAE4 e violeta #a855f7; acento bronze #c9a38a; brilho #F4F3F0.",
+  "metodo": "oito blocos do MODELOS_DE_PROMPT.md (Prompt-Lens), negativo em núcleo e cauda"
+}

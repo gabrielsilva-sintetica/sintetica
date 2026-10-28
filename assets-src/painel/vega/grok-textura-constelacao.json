@@ -1,0 +1,41 @@
+{
+  "data": "2026-10-28",
+  "rota": "navegador",
+  "teste": "T24 (B8): gerar com o GPT e com o Grok pelo navegador do app do Claude",
+  "derivados": [
+    "apps/painel/public/painel/vega/grok-textura-constelacao-704.avif",
+    "apps/painel/public/painel/vega/grok-textura-constelacao-704.webp"
+  ],
+  "estado": "aprovado pelo Gabriel em 2026-10-28 e ligado na página Vega (fundo repetível do mapa A2A, no lugar da malha)",
+  "nome": "grok-textura-constelacao",
+  "classe": "texture-tileable",
+  "gerador": "Grok (Grok Imagine)",
+  "modelo": "Grok Imagine, modo Imagem, Qualidade 2.0 (C2PA: Grok Imagine 0.0.0)",
+  "proporcao": "1:1",
+  "variacoes": 4,
+  "tamanho_pedido": "1:1 na qualidade mais alta (Qualidade 2.0, ×4)",
+  "tamanho_real": "1408x1408 (JPEG yuvj420p, sem alfa)",
+  "prompt": "Textura repetível de poeira de constelação e grão fino; pontos #F4F3F0, #B1AAE4 e #a855f7, raros #c9a38a, base #000000; sem ponto focal; bordas emendáveis.",
+  "evitar": [
+    "visible seams",
+    "repeated tiles",
+    "focal object",
+    "vignette",
+    "text",
+    "letters",
+    "logo",
+    "watermark",
+    "CGI",
+    "cartoon"
+  ],
+  "marca": "C2PA (APP11) Grok Imagine + EXIF \"Signature: …\"",
+  "tempo": "≈ 15 s para as 4",
+  "originais": [
+    "grok/grok-textura-constelacao-1.jpg (989 KB)",
+    "grok/grok-textura-constelacao-2.jpg (910 KB)",
+    "grok/grok-textura-constelacao-3.jpg (1.004 KB)",
+    "grok/grok-textura-constelacao-4.jpg (855 KB)"
+  ],
+  "originais_em": "C:/dev/_painel_assets_originais/vega/ e cópia em G:/Meu Drive/SINTETICA SOLUTIONS/_temp-geracao-vega/",
+  "nota_derivados": "variação 2, peça de 704 px repetida (emenda conferida em mosaico 2x2); as outras 3 ficam aprovadas nos originais"
+}

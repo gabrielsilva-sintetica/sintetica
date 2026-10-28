@@ -1,0 +1,30 @@
+{
+  "nome": "ceu-constelacao",
+  "classe": "background-texture",
+  "modelo": "gemini-nano-banana-pro",
+  "data": "2026-10-28",
+  "proporcao": "16:9 e 9:16",
+  "tamanho": "Master original em C:\\dev\\_painel_assets_originais\\vega\\vega-ceu-constelacao-16x9.jpg",
+  "prompt": "Deep cosmic starfield, astronomical photography of the Lyra constellation region, void black background #000000, microscopic sharp pinprick stars, soft diffuse ethereal lilac interstellar nebula #B1AAE4 and faint violet cosmic dust #a855f7, subtle warm bronze stellar accent #c9a38a, vast depth of field, high-contrast minimalist space background, zero text, zero typography, zero logos, no galaxies, no planets.",
+  "evitar": [
+    "text",
+    "typography",
+    "letters",
+    "watermarks",
+    "logos",
+    "planets",
+    "earth",
+    "bright blue nebula",
+    "cgi anime"
+  ],
+  "referencias": [
+    "C:\\dev\\sintetica_site\\components\\v2\\SynthesisCanvas.tsx",
+    "painel/contratos/10_vega_personagem_e_voz.md",
+    "painel/contratos/09_identidade_visual_e_front.md"
+  ],
+  "derivados": [],
+  "synthid": true,
+  "revisao": "2026-10-28: AVIF removidos (saíram maiores que os WebP); fica o WebP, que é menor em todos os tamanhos. 2026-10-28 (T24): derivados retirados; os de 1920, 2560, 3840 e o móvel de 1080 eram ampliações do original de 1376x768.",
+  "estado": "substituído na aba Voz pelo céu do GPT (T24, 2026-10-28)",
+  "tamanho_real": "1376x768 (o pedido era 4K)"
+}

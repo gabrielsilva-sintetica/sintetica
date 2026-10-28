@@ -1,0 +1,35 @@
+{
+  "id": "g6-ceu-constelacao-mobile",
+  "origem": {
+    "tipo": "gerado_ia",
+    "gerador": "Gemini (gemini-3-pro-image / Nano Banana Pro)",
+    "data": "2026-10-28",
+    "proporcao": "9:16",
+    "resolucao_alvo": "4K vertical (2160x3840)",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\4k\\g6-ceu-constelacao-mobile.jpg",
+    "prompt": "Vertical background for the mobile version of a dark web page about a star. A deep starfield seen through a clear night: microscopic pinprick stars of varied brightness, denser toward the top third, a soft diffuse nebula veil crossing from the upper left to the middle right, and a darker calm area in the lower half where text will sit. One slightly brighter star sits in the upper third, without spikes. Light behaves like long-exposure astrophotography: nebula glow is faint and smooth, stars are sharp points. Palette: pure black #000000 sky, nebula in lilac #B1AAE4 with violet #a855f7 filaments, a faint bronze #c9a38a dust lane, stars off-white #F4F3F0. Fine grain, deep blacks. Silent, vast, guiding.",
+    "evitar": "CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, letters, numbers, watermark, logo, frame, border, planets, moon, earth horizon, galaxy spiral, star spikes, bright blue nebula, lens flare",
+    "tamanho_real": "768x1376",
+    "eh_4k_nativo": false,
+    "copia_de": "C:\\dev\\_painel_assets_originais\\vega\\vega-ceu-constelacao-9x16.jpg (T23)",
+    "procedencia_conferida": "Cópia byte a byte (md5 igual) do master 9:16 da T23, não geração nova da B8-4. Gemini, 768x1376."
+  },
+  "descricao": "Voz (mobile 9:16): recorte vertical do céu da constelação para celular, com nebulosa lilás no topo e base limpa para texto.",
+  "uso": "Sem uso na página /vega (biblioteca). Uso planejado pelo autor: Fundo decorativo mobile da aba Voz (/vega)",
+  "derivados": [
+    {
+      "arquivo": "g6-ceu-constelacao-mobile-720.webp",
+      "formato": "webp",
+      "largura": 720,
+      "pesoBytes": 168432
+    },
+    {
+      "arquivo": "g6-ceu-constelacao-mobile-720.avif",
+      "formato": "avif",
+      "largura": 720,
+      "pesoBytes": 138793
+    }
+  ],
+  "tamanho_real": "768x1376",
+  "em_uso_na_pagina": false
+}

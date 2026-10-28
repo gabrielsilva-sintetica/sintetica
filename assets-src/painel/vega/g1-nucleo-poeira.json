@@ -1,0 +1,34 @@
+{
+  "id": "g1-nucleo-poeira",
+  "origem": {
+    "tipo": "gerado_ia",
+    "gerador": "Gemini (gemini-3-pro-image / Nano Banana Pro)",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "resolucao_alvo": "4K (3840x2160)",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\4k\\g1-nucleo-poeira-antigravity.jpg",
+    "prompt": "Background layer for the far depth plane of a dark web interface hero. A wide field of extremely fine cosmic dust: thousands of tiny soft particles at different focus distances, denser in a loose diagonal band from lower left to upper right, sparse near the edges. The center third stays slightly darker so a bright emblem can sit on top. No objects, no planets, no stars with spikes. Light behaves like dust lit from behind by a faint source off frame: particles glow softly, out of focus ones become round bokeh discs. Palette: pure black #000000 background, particles in lilac #B1AAE4 and violet #a855f7, a few warm bronze #c9a38a specks, rare off-white #F4F3F0 highlights. Fine film grain, deep blacks, no clipped highlights. Quiet, deep, astronomical stillness.",
+    "evitar": "CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, letters, numbers, watermark, logo, frame, border, planets, galaxy spiral, star spikes, lens flare streaks, faces, recognizable shapes",
+    "tamanho_real": "1376x768",
+    "eh_4k_nativo": false,
+    "procedencia_conferida": "Geração nova da Gemini pelo Antigravity, 1376x768 (não é 4K). Master e cópia \"-antigravity\" são o mesmo arquivo."
+  },
+  "descricao": "Visão (camada 1 do parallax): campo de poeira cósmica fina e partículas lilás/violeta em faixa diagonal com centro escurecido para suporte ao núcleo.",
+  "uso": "Sem uso na página /vega (biblioteca). Uso planejado pelo autor: Camada 1 de profundidade no hero da aba Visão (/vega)",
+  "derivados": [
+    {
+      "arquivo": "g1-nucleo-poeira-1280.webp",
+      "formato": "webp",
+      "largura": 1280,
+      "pesoBytes": 88136
+    },
+    {
+      "arquivo": "g1-nucleo-poeira-1280.avif",
+      "formato": "avif",
+      "largura": 1280,
+      "pesoBytes": 80917
+    }
+  ],
+  "tamanho_real": "1376x768",
+  "em_uso_na_pagina": false
+}

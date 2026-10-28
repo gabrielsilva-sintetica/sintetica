@@ -1,0 +1,44 @@
+{
+  "data": "2026-10-28",
+  "rota": "navegador",
+  "teste": "T24 (B8): gerar com o GPT e com o Grok pelo navegador do app do Claude",
+  "derivados": [
+    "nucleo-luzes-1280.avif",
+    "nucleo-luzes-1792.avif",
+    "nucleo-luzes-1280.webp",
+    "nucleo-luzes-1792.webp"
+  ],
+  "estado": "aprovado pelo Gabriel em 2026-10-28 e ligado na página Vega (camada de brilhos do núcleo, somada como luz com mix-blend-mode: screen)",
+  "nome": "grok-brilhos-lilas",
+  "classe": "light-sprite",
+  "gerador": "Grok (Grok Imagine)",
+  "modelo": "Grok Imagine, Qualidade 2.0",
+  "proporcao": "1:1",
+  "variacoes": 4,
+  "tamanho_pedido": "1:1, fundo transparente",
+  "tamanho_real": "1408x1408 (JPEG yuvj420p). O FUNDO TRANSPARENTE NÃO VEIO: sai preto. O \"Remover fundo\" do Grok só segmentou (pontos de luz / fundo preto) e não exportou alfa. Alfa calculado à parte pela luminância (ffmpeg geq): grok-brilhos-lilas-4-alfa-calculado.png, 1408x1408 rgba, 1.590 KB. Na tela, o JPEG sobre preto também serve com mix-blend-mode: screen",
+  "prompt": "Oito blocos: sprite de luz para sobrepor em interface escura; brilhos e bokeh lilás #B1AAE4 e violeta #a855f7 com núcleos #F4F3F0; fundo transparente ou, se impossível, preto #000000 chapado.",
+  "evitar": [
+    "text",
+    "letters",
+    "logo",
+    "watermark",
+    "geometric shapes",
+    "grid pattern",
+    "planets",
+    "nebula clouds",
+    "CGI",
+    "cartoon",
+    "over-HDR",
+    "blue"
+  ],
+  "marca": "C2PA (APP11) Grok Imagine + EXIF \"Signature: …\"",
+  "tempo": "≈ 15 s para as 4",
+  "originais": [
+    "grok/grok-brilhos-lilas-1..4.jpg (136 a 298 KB)",
+    "grok/grok-brilhos-lilas-4-alfa-calculado.png"
+  ],
+  "originais_em": "C:/dev/_painel_assets_originais/vega/ e cópia em G:/Meu Drive/SINTETICA SOLUTIONS/_temp-geracao-vega/",
+  "nota_derivados": "variação 4 sobre preto; o alfa calculado fica nos originais (o modo screen dispensa alfa e pesa menos)",
+  "uso": "Visão, camada 4: pré-composto com as partículas próximas (B8-4) em nucleo-luzes; os arquivos grok-brilhos-lilas-* saíram do public"
+}

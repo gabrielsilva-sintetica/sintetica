@@ -352,7 +352,13 @@ const CONFIRMACOES: ToolDef[] = [
 /** Caminho de arquivo no repositório (código incluso). Só o tamanho conta: qualquer caminho vale, inclusive `.env`. */
 const caminhoDeCodigo = z.string().min(1).max(300);
 const refDoGit = z.string().min(1).max(100).regex(/^[A-Za-z0-9._/-]+$/, "ramo, tag ou hash").refine((r) => !r.includes(".."), "ref inválida");
-const repoOpcional = z.string().max(120).optional().describe("dono/nome; padrão: o repositório da Sintetica");
+const repoOpcional = z
+  .string()
+  .max(120)
+  .optional()
+  .describe(
+    "dono/nome; padrão: o repositório da Sintetica. O de front-end é gabrielsilva-sintetica/aprendizado-frontend: comece pela porta de entrada do contrato 11 §5",
+  );
 const slugDeColecao = z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/, "slug em kebab-case (a-z, 0-9 e hífen)");
 
 

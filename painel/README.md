@@ -6,7 +6,7 @@
 |---|---|
 | `00_PLANO_MESTRE.md` | Fluxo, decisões, estrutura do repositório, ondas e branches, marco de sucesso, pendências |
 | `contratos/` | Banco, formatos (evento, comando, packet, continuidade), API, ferramentas do agente, segurança, identidade visual, o personagem Vega, a geração de mídia e a ligação com o front-end |
-| `branches/` | `_REGRAS_COMUNS.md`, um prompt por branch (A1–A7, B1–B12 com as passadas B8-2 e B8-3, C1) e o prompt do agente de merge |
+| `branches/` | `_REGRAS_COMUNS.md`, um prompt por branch (A1–A7, B1–B12 com as passadas B8-2, B8-3 e B8-4, C1) e o prompt do agente de merge |
 
 ## Conexões
 Lê: `CLAUDE.md`, `processo/`, `a2a/` (incluindo `a2a/api-claude/`), `contexto/`. Referências somente leitura: `C:\dev\K2CON`, `C:\dev\sintetica_site`, `C:\dev\aprendizado_frontend`, `C:\dev\sintetica_assets_src`.

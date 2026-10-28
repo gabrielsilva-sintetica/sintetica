@@ -26,6 +26,8 @@ Integrar as branches da onda na main, provar que funcionam juntas, e fazer **um 
    | Ativos `public/painel/` × `packages/ui` / telas | caminhos e tamanhos conferem com `MANIFEST.md` |
    | Rotas de Drive (crate × API) | ligar a rota aqui, com teste do crate falso |
 5. **Testes globais (uma vez, aqui).** Docker Compose com Postgres + API + agente + app; `cargo test`, testes dos pacotes TS, Playwright dos fluxos principais, orçamento de bundle, `grep` de segredos em tudo o que mudou. Registre o que passou e o que não.
+   - **Formatação do Rust:** depois de integrar, rode `cargo fmt --all` e confirme com `cargo fmt --all --check`. Os arquivos que outra branch ainda está editando ficam como estão até ela entrar: guarde uma cópia deles, rode o `cargo fmt --all` e devolva as cópias. Desde o merge da B8, B11 e B12, só os arquivos da B9 e da `painel-agente-drive` estão fora do padrão.
+   - **Banco de teste:** o Postgres do teste precisa de todas as migrations de `supabase/migrations/`. Antes do `cargo test`, aplique as que faltarem (`psql -1 < arquivo`); uma migration faltando derruba a rota de uso com 500.
 6. **Commit e push.** Um commit completo por onda (mensagem em PT-BR: o que a onda entregou; sem códigos internos), com a linha de coautoria exigida pela sessão. Push com `GH_TOKEN` da conta `gabrielsilva-sintetica` por comando.
 7. **Logs para a main.** Copie para `docs/diario/execucoes/` os MDs de execução de todas as branches (com links e caminhos corrigidos para o caminho principal) **antes** de qualquer limpeza.
 8. **Relatório de fechamento.** Primeira linha: estado do Git. Depois: o que entrou, o que ficou de fora (e por quê), costuras que falharam, pendências do Gabriel, próximo ato.

@@ -178,8 +178,8 @@ async fn main() -> Result<()> {
             let list = client.list_files(&folder_id, Some(limit), None).await?;
             println!("\nTotal retornado: {}", list.files.len());
             println!(
-                "{:<36} {:<10} {:<12} {:<20} {}",
-                "ID", "TIPO", "TAMANHO", "MODIFICADO EM", "NOME"
+                "{:<36} {:<10} {:<12} {:<20} NOME",
+                "ID", "TIPO", "TAMANHO", "MODIFICADO EM"
             );
             println!("{}", "-".repeat(100));
             for f in list.files {

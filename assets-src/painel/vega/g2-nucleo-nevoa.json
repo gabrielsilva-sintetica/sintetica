@@ -1,0 +1,34 @@
+{
+  "id": "g2-nucleo-nevoa",
+  "origem": {
+    "tipo": "gerado_ia",
+    "gerador": "Gemini (gemini-3-pro-image / Nano Banana Pro)",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "resolucao_alvo": "4K (3840x2160)",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\4k\\g2-nucleo-nevoa-antigravity.jpg",
+    "prompt": "Background layer for the middle depth plane of a dark web interface hero. Soft volumetric lilac haze that drifts in two broad, low-contrast clouds, one from the left edge and one from the lower right, thinning toward the center where a faint vertical column of diffused light rises behind the composition center. No hard edges anywhere; the haze fades to pure black at all four borders. Light behaves like fog lit from below and behind: brightest at the base of the column, falling off smoothly. Palette: pure black #000000, haze in lilac #B1AAE4 and violet #a855f7, a whisper of bronze #c9a38a at the base of the light column, core of the column off-white #F4F3F0 at low intensity. Fine film grain, deep blacks, no banding. Calm, cinematic, weightless.",
+    "evitar": "CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, letters, numbers, watermark, logo, frame, border, hard light beams, god rays with sharp edges, faces, recognizable shapes, banding",
+    "tamanho_real": "1376x768",
+    "eh_4k_nativo": false,
+    "procedencia_conferida": "Geração nova da Gemini pelo Antigravity, 1376x768 (não é 4K). Master e cópia \"-antigravity\" são o mesmo arquivo."
+  },
+  "descricao": "Visão (camada 2 do parallax): névoa volumétrica suave em lilás com coluna de luz difusa central e base em bronze.",
+  "uso": "Sem uso na página /vega (biblioteca). Uso planejado pelo autor: Camada 2 de profundidade no hero da aba Visão (/vega)",
+  "derivados": [
+    {
+      "arquivo": "g2-nucleo-nevoa-1280.webp",
+      "formato": "webp",
+      "largura": 1280,
+      "pesoBytes": 16962
+    },
+    {
+      "arquivo": "g2-nucleo-nevoa-1280.avif",
+      "formato": "avif",
+      "largura": 1280,
+      "pesoBytes": 9539
+    }
+  ],
+  "tamanho_real": "1376x768",
+  "em_uso_na_pagina": false
+}

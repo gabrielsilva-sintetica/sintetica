@@ -1,0 +1,36 @@
+{
+  "data": "2026-10-28",
+  "projeto": "painel-a2a",
+  "rota": "navegador",
+  "frente": "B8-4",
+  "nome": "grok-particulas-proximas",
+  "gerador": "grok",
+  "modelo": "Grok Imagine Qualidade 2.0 (×4, escolhida a 1)",
+  "proporcao": "16:9",
+  "tamanho_real": "1792x1008",
+  "prompt": "Foreground particle layer for a dark web interface hero, composited with screen blending. Pure black background. About forty soft out-of-focus glowing light orbs of varied sizes, mostly along the left and right thirds, almost none in the center third, brighter rims. Lilac #B1AAE4 and violet #a855f7, a few bronze #c9a38a, sharpest off-white #F4F3F0.",
+  "evitar": [
+    "text",
+    "letters",
+    "logos",
+    "watermark",
+    "frame",
+    "hexagonal bokeh",
+    "lens flare streaks",
+    "stars with spikes",
+    "faces",
+    "any background color other than black"
+  ],
+  "destino": "ativo",
+  "uso": "Visão, camada 4: pré-composta com os brilhos da T24 (screen, 0,6 e 0,45) numa imagem só, nucleo-luzes; separada, a camada extra derrubava a Visão para 51 fps",
+  "derivados": [
+    "nucleo-luzes-1280.avif",
+    "nucleo-luzes-1792.avif",
+    "nucleo-luzes-1280.webp",
+    "nucleo-luzes-1792.webp"
+  ],
+  "marca": "C2PA (Grok Imagine)",
+  "original": "C:\\dev\\_painel_assets_originais\\vega\\grok\\grok-particulas-1.jpg",
+  "bloco_de_marca": "Bloco de marca: preto #000000; luz lilás #B1AAE4 e violeta #a855f7; acento bronze #c9a38a; brilho #F4F3F0.",
+  "metodo": "oito blocos do MODELOS_DE_PROMPT.md (Prompt-Lens), negativo em núcleo e cauda"
+}

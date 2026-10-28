@@ -1,0 +1,30 @@
+{
+  "id": "grade-perspectiva",
+  "origem": {
+    "tipo": "gerado_ia",
+    "subagente": "image-generator",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\vega-grade-perspectiva.jpg",
+    "prompt": "Minimalist perspective ground grid fading into obsidian darkness, fine white and subtle lilac light lines, soft depth of field edge bokeh, atmospheric ground mist, 16:9 widescreen, no text, no logo",
+    "evitar": "text, typography, letters, logos, faces, human characters, street fighter references"
+  },
+  "descricao": "Grade luminosa de perspectiva no piso desvanecendo na escuridão, linhas finas em branco e lilás com névoa rasteira e bokeh.",
+  "derivados": [
+    {
+      "arquivo": "grade-perspectiva-1376.webp",
+      "formato": "webp",
+      "largura": 1920,
+      "pesoBytes": 16578
+    },
+    {
+      "arquivo": "grade-perspectiva-1280.webp",
+      "formato": "webp",
+      "largura": 1280,
+      "pesoBytes": 15528
+    }
+  ],
+  "uso": "Ambientação decorativa de fundo sob demanda com <picture> e pointer-events: none",
+  "tamanho_real": "1376x768",
+  "revisao": "2026-10-28 (T24): o derivado \"-1920\" tinha 1376 px de verdade; renomeado para -1376 e srcset corrigido para 1376w."
+}

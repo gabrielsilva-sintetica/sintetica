@@ -16,12 +16,15 @@ import {
 } from '@painel/ui';
 import { ColabJob } from './types';
 import { useColabJobs } from './useColabJobs';
+import { useAgora } from '../../lib/use-agora';
 import { Cpu, HardDrive, FileText, ExternalLink, Clock, CheckCircle2, Search } from 'lucide-react';
 
 export function ColabDashboard() {
   const { jobs, summary, loading, error, reload, selectedJob, selectJob, detalheCarregando, detalheErro } = useColabJobs();
   const [search, setSearch] = useState('');
   const [selectedState, setSelectedState] = useState<string>('todos');
+  // Duração de job em andamento: relógio só no navegador, a cada segundo enquanto houver job aberto.
+  const agora = useAgora(1000, jobs.some((j) => j.started_at && !j.ended_at));
 
   const filteredJobs = useMemo(() => {
     return jobs.filter((job) => {
@@ -90,8 +93,9 @@ export function ColabDashboard() {
 
   const formatDuration = (start?: string, end?: string) => {
     if (!start) return '—';
+    if (!end && agora === null) return '—';
     const startDate = new Date(start).getTime();
-    const endDate = end ? new Date(end).getTime() : Date.now();
+    const endDate = end ? new Date(end).getTime() : (agora as number);
     const diffSec = Math.max(0, Math.floor((endDate - startDate) / 1000));
     const mins = Math.floor(diffSec / 60);
     const secs = diffSec % 60;

@@ -1,0 +1,17 @@
+{
+  "id": "mapa-malha",
+  "origem": {
+    "tipo": "gerado_ia",
+    "subagente": "image-generator",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\vega-mapa-malha.jpg",
+    "prompt": "Subtle geometric constellation grid mesh with delicate starlight nodes interconnected by fine faint light traces, deep dark obsidian background (#0a0a0c), elegant purple starlight, 16:9 widescreen, no text, no logo",
+    "evitar": "text, typography, letters, logos, faces, human characters, street fighter references"
+  },
+  "descricao": "Malha geométrica estelar sutil em estilo constelação com nós de luz interligados e profundidade de campo lilás/violeta.",
+  "derivados": [],
+  "uso": "Ambientação decorativa de fundo sob demanda com <picture> e pointer-events: none",
+  "estado": "substituído no mapa A2A pela textura repetível do Grok (T24, 2026-10-28): a malha competia com os trilhos",
+  "tamanho_real": "1376x768"
+}

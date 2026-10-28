@@ -1,0 +1,37 @@
+{
+  "data": "2026-10-28",
+  "projeto": "painel-a2a",
+  "rota": "navegador",
+  "frente": "B8-4",
+  "nome": "gpt-sprite-anel",
+  "gerador": "gpt",
+  "modelo": "ChatGPT Images 2.5",
+  "proporcao": "1:1",
+  "tamanho_real": "1254x1254 rgba",
+  "prompt": "Isolated shockwave ring sprite: one thin luminous circular ring at about 70% of the width, uneven thickness (brighter on the upper left arc), off-white #F4F3F0 edge, lilac #B1AAE4 inner glow fading to an empty center, sparse violet #a855f7 particles scattering outward. Transparent background and transparent center.",
+  "evitar": [
+    "text",
+    "letters",
+    "logos",
+    "watermark",
+    "background",
+    "frame",
+    "planet",
+    "eclipse",
+    "portal",
+    "filled disc",
+    "CGI look",
+    "lens flare"
+  ],
+  "destino": "ativo",
+  "uso": "golpe (anel de impacto) e cena de onda",
+  "derivados": [
+    "gpt-sprite-anel-600.avif",
+    "gpt-sprite-anel-1200.avif",
+    "gpt-sprite-anel-600.webp"
+  ],
+  "marca": "C2PA (OpenAI)",
+  "original": "C:\\dev\\_painel_assets_originais\\vega\\gpt\\gpt-sprite-anel-impacto.png",
+  "bloco_de_marca": "Bloco de marca: preto #000000; luz lilás #B1AAE4 e violeta #a855f7; acento bronze #c9a38a; brilho #F4F3F0.",
+  "metodo": "oito blocos do MODELOS_DE_PROMPT.md (Prompt-Lens), negativo em núcleo e cauda"
+}

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Agent } from './types';
+import { useAgora } from '../../lib/use-agora';
 import { Card, CardHeader, CardTitle, CardContent, Badge, StatusDot } from '@painel/ui';
 import { Bot, HardDrive, Cpu, ShieldCheck, AlertCircle, Clock } from 'lucide-react';
 
@@ -39,10 +40,14 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, selected }
     }
   };
 
+  // "há X" depende do relógio: só no navegador, a cada 15 s (o servidor não pode gravar esse texto no HTML).
+  const agora = useAgora(15_000);
+
   const formatRelativeTime = (isoString: string | null) => {
     if (!isoString) return 'Desconhecido';
+    if (agora === null) return '—';
     try {
-      const diffMs = Date.now() - new Date(isoString).getTime();
+      const diffMs = agora - new Date(isoString).getTime();
       const diffSec = Math.floor(diffMs / 1000);
       if (diffSec < 15) return 'há poucos segundos';
       if (diffSec < 60) return `há ${diffSec}s`;

@@ -24,9 +24,14 @@ Os MDs da onda A foram copiados para cá no merge, com os caminhos já corrigido
 | `B6-painel-drive--MD_EXECUCAO.md` | Conector do Google Drive (`crates/conector-drive`), com as correções da auditoria |
 | `B7-painel-polimento-visual--MD_EXECUCAO.md` | Acabamento visual e responsivo (`packages/ui`, shell, login) |
 | `B10-painel-agente-v2--MD_EXECUCAO.md` | Agente v2: repositório vivo, coleções, piloto automático |
+| `B8-painel-vega--MD_EXECUCAO.md` | O Vega, personagem do agente (`packages/vega`, página `/vega`), em quatro passadas, com os ativos gerados |
+| `B11-geracao-multimodelo--MD_EXECUCAO.md` | Kit de geração em três faixas (Gemini, GPT, Grok), aqui e no repositório de front-end |
+| `B12-painel-frontend-ligado--MD_EXECUCAO.md` | Agente lê o repositório de front-end; contrato 11 na BASE; coleções no Supabase |
+| `MERGE-B8-B11-B12--RELATORIO.md` | Relatório do merge da B8, B11 e B12 |
+| `MAPA_PRONTIDAO_MERGE_ONDA_B.md` | Histórico: mapa de prontidão que o Antigravity escreveu antes do merge da B8 (estado das branches da onda B naquele momento) |
 | `MERGE-onda-B--RELATORIO.md` | Relatório do merge da onda B |
 | `MERGE-onda-A--RELATORIO.md` | Relatório do merge da onda A (costuras, testes, pendências, próximo ato) |
-| `capturas/` | Capturas de tela da A5 (375, 768 e 1440 px) |
+| `capturas/` | Capturas de tela da A5 (375, 768 e 1440 px) e da B8 (`B8-vega-*`, `site-*` e o vídeo `B8-vega-video.webm`) |
 | `qa-report.json` | Resultado do QA da A5 (axe, viewports, SSE, orçamento de bundle) |
 | `qa-report-B7.json` · `chat-qa-report.json` · `b2-qa-report.json` | QA do B7, do B1 e do B2 |
 

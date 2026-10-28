@@ -1,0 +1,28 @@
+{
+  "nome": "mascara-estudo",
+  "classe": "concept-study",
+  "modelo": "gemini-nano-banana-pro",
+  "data": "2026-10-28",
+  "proporcao": "16:9",
+  "tamanho": "Master original em C:\\dev\\_painel_assets_originais\\vega\\vega-mascara-estudo.jpg",
+  "prompt": "Studio design showcase of an ultra-minimalist sculptural mask, front and three-quarter view, smooth matte bone-white porcelain finish #F4F3F0, elegant elongated geometry tapering at jawline, two thin horizontal eye slits, a single sharp diagonal lilac slash bar #B1AAE4 across the left cheek, pure pitch black void background #000000, dramatic high-contrast lighting, museum aesthetic, zero text, zero letters, zero logos, no anime features, no game references.",
+  "evitar": [
+    "Capcom",
+    "Street Fighter",
+    "anime character",
+    "human eyes",
+    "hair",
+    "ears",
+    "mouth",
+    "text",
+    "logos"
+  ],
+  "referencias": [
+    "painel/contratos/10_vega_personagem_e_voz.md §4",
+    "packages/vega/src/VegaMascara.tsx"
+  ],
+  "derivados": [],
+  "synthid": true,
+  "observacao": "Só referência de processo: o original fica fora do Git; nenhum derivado vai para o painel (a máscara final é SVG em código).",
+  "revisao": "2026-10-28: AVIF removidos (saíram maiores que os WebP); fica o WebP, que é menor em todos os tamanhos."
+}
