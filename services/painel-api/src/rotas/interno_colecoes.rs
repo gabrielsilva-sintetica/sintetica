@@ -27,7 +27,7 @@ pub fn rotas() -> Router<AppState> {
 type Filtros = Query<HashMap<String, String>>;
 
 /// Traduz as exceções das funções SQL (`22023` = pedido inválido, `PT404` = não existe) para o envelope da API.
-fn erro_da_funcao(e: sqlx::Error) -> AppError {
+pub(crate) fn erro_da_funcao(e: sqlx::Error) -> AppError {
     if let sqlx::Error::Database(db) = &e {
         let msg = db.message().to_string();
         match db.code().as_deref() {
@@ -40,7 +40,11 @@ fn erro_da_funcao(e: sqlx::Error) -> AppError {
 }
 
 /// Nome da função vem sempre de constante no código, nunca do usuário.
-async fn chamar(state: &AppState, funcao: &'static str, p: Value) -> Result<Value, AppError> {
+pub(crate) async fn chamar(
+    state: &AppState,
+    funcao: &'static str,
+    p: Value,
+) -> Result<Value, AppError> {
     sqlx::query_scalar::<_, Value>(&format!("SELECT painel.{funcao}($1::jsonb)"))
         .bind(p)
         .fetch_one(&state.pool)

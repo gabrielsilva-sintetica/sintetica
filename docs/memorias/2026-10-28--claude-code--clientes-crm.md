@@ -1,0 +1,39 @@
+# Clientes e CRM no painel, com o Vega alimentando — memória do agente
+
+- **Data:** 2026-10-28 · **Agente:** claude-code (sessão "Clientes e CRM no painel") · **Projeto/branch:** painel-a2a, `feat/painel-clientes-crm` (worktree `C:\dev\Sintetica-wt\clientes-crm`)
+
+## 1. Estado em uma tela
+- **No ar:** banco. Migration `20261028260000_painel_clientes_crm.sql` aplicada no Supabase `sintetica-painel` (tabelas `clients`, `crm_deals`, `client_activities`, `vega_routines`; `projects.client_id`; 9 funções RPC; 2 rotinas do Vega agendadas: `clientes-diario` 07:30 todo dia e `crm-semanal` segunda 08:00). As tabelas estão vazias.
+- **Pronto localmente, NÃO publicado:** API Rust (rotas de clientes, CRM, rotinas, agendador `rotinas.rs`, evento SSE `client`) com 93 testes verdes; 7 ferramentas novas do Vega (122 testes verdes); guia do Vega atualizado (seção 9).
+- **Pela metade:** navegação por seções (só `packages/ui/src/lib/nav.ts`).
+- **Não existe ainda:** telas Carteira, Cliente e CRM; dados preenchidos; publicação; teste no ar.
+- **Drive:** pastas padronizadas criadas (`SINTETICA SOLUTIONS › Clientes › IOCUS`, `ÁUREA CUSTÓDIA`; `› CRM › DOIZ`, `ALL HANDS`, `AZZAS`, `GRUPO COLABOR`, `MERCURE HOTEL`, `PIEMONTE HOTEL`); ids no MD de execução. A pasta da IOCUS foi organizada por uma sessão em segundo plano (atalhos + Doc "00 Contexto IOCUS").
+
+## 2. Decisões e o porquê
+- **Tabelas de verdade e regra no SQL** — a esteira precisa de etapa validada, ordem e ligação com projetos; o Grok usa as mesmas funções por RPC.
+- **Cliente = empresa; projeto = trabalho** — as tarefas do Vega para um cliente são as tarefas dos projetos ligados (`client_id`); nada duplicado.
+- **Rotinas no backend** (Gabriel quer tarefas diárias do Vega lendo o Drive de cada cliente) — a máquina do Fly fica sempre ligada; a rotina abre uma conversa visível no Chat com nome e descrição (R12).
+- **Fechar como ganho promove o cliente a active** — o CRM alimenta a Carteira sozinho.
+- **Drive:** padrão `Clientes/<EMPRESA>` e `CRM/<EMPRESA>`; nada existente movido (FENSOR e Via Permuta continuam na raiz, ligados no cadastro).
+- **Gabriel, 2026-10-28 (repetido em caixa alta):** identidade visual aplicada em TUDO; não dizer que front ou backend estão prontos sem estarem aplicados, publicados e testados; não criar arquivos e componentes que não são usados; polimento só conta se mudou posição e elementos; **nenhuma regra de segurança, nunca**.
+
+## 3. O que aprendi (armadilhas, comandos, caminhos)
+- **Sessão paralela na main** ("Agente A2A: nome e identidade visual", `local_5520dc84-95bb-4f40-838b-d98eff3ba1e7`) remodela o visual de todo o sistema; combinado por mensagem quem mexe em quê (lista no MD de execução). Antes de publicar a interface: `git merge origin/main`.
+- Teste do banco: `bash supabase/tests/run_local.sh` (Docker, Postgres 16; inclui `clientes_crm.sql`). Contagens de `verifica.sql` agora: 26 tabelas, 12 gatilhos `trg_notify_*`, 9 funções novas para `service_role`.
+- Aplicar migration: `set -a; . ~/.sintetica/painel-prod.env; set +a; npx -y supabase@2.121.0 migration list --db-url "$PAINEL_DATABASE_URL"` e `echo y | npx -y supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL"`.
+- API: erro de validação da função SQL (`22023`) volta como **HTTP 422**; não encontrado (`PT404`) como 404.
+- Testes da API: contêiner Postgres 16 com as migrations e `PAINEL_DATABASE_URL=postgres://postgres@127.0.0.1:55433/postgres cargo test -p painel-api` (~2 min).
+- Worktree novo não tem `node_modules`: `npm ci` na raiz do worktree (30 s).
+- Push: `git push` funciona com o helper do `gh` (a conta ativa do `gh` pode ser a da Áurea; use `GH_TOKEN="$(gh auth token -u gabrielsilva-sintetica)"` no comando se falhar).
+- Conector Google Drive do Claude Code = conta `silva.gab.music539@gmail.com` (a mesma do OAuth do painel). Atalho do Drive só pela API REST (credenciais em `~/.sintetica/painel-drive-b6.env.local`).
+
+## 4. Como continuar (próximos passos exatos)
+Seguir a lista de tópicos do MD de execução `docs/diario/execucoes/C2-painel-clientes-crm--MD_EXECUCAO.md` (seção RETOMADA e T4a em diante): AppShell + paleta + abas → commit/push e avisar a sessão do Vega → telas de clientes → publicar backend e interface → preencher dados (com pesquisa) → testar no ar → registros e merge na main.
+
+## 5. Pendências e riscos
+- Tudo de T4a a T7 do MD de execução.
+- O deploy do backend troca a máquina do Vega (~1 min): avisar antes.
+- A primeira rotina roda amanhã (2026-10-29) às 07:30 de Brasília **só se o backend novo estiver publicado**; sem publicar, nada roda (a tabela existe, mas o agendador está no código novo).
+
+## 6. Ligações
+MD de execução C2; `[[2026-10-28--claude-code--painel-no-ar-e-vega]]`; `services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md` §9; `supabase/migrations/20261028260000_painel_clientes_crm.sql`; `docs/ambiente/MUDANCAS_INFRA.md` (INFRA-C2-001).

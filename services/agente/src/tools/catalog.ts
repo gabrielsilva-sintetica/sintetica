@@ -7,6 +7,7 @@ import type { ToolClass } from "../events.ts";
 import { executarDelegacao } from "./delegar.ts";
 import { rascunhoDePacket, validarRascunho } from "./packet.ts";
 import { repoDaChamada } from "./repo.ts";
+import { CLIENTES } from "./clientes.ts";
 import { CONVERSA } from "./conversa.ts";
 import { TERMINAL } from "./terminal.ts";
 import { ErroDeFerramenta, type ToolCtx, type ToolDef, type ToolOutput } from "./tipos.ts";
@@ -610,6 +611,8 @@ export const CATALOGO: readonly ToolDef[] = [
   ...TERMINAL,
   ...COLAB_V2,
   ...CONVERSA,
+  // C2: clientes, CRM e rotinas (no fim, para não mexer na ordem das anteriores)
+  ...CLIENTES,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

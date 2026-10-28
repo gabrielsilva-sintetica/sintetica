@@ -286,6 +286,54 @@ impl Acumulador {
     }
 }
 
+/// Conversa aberta pelo próprio painel (rotina do Vega ou botão "Atualizar com o Vega", C2): cria a conversa com nome e
+/// descrição (R12), chama o agente, grava o pedido como mensagem do usuário e lê o turno até o fim em segundo plano.
+/// Devolve o id da conversa e a tarefa do turno (true = terminou sem erro).
+pub(crate) async fn abrir_conversa_do_vega(
+    state: &AppState,
+    titulo: &str,
+    descricao: &str,
+    pedido: &str,
+) -> Result<(Uuid, tokio::task::JoinHandle<bool>), AppError> {
+    let thread_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO painel.chat_threads (title, description) VALUES ($1, $2) RETURNING id",
+    )
+    .bind(titulo.chars().take(140).collect::<String>())
+    .bind(descricao)
+    .fetch_one(&state.pool)
+    .await?;
+    let corpo = json!({
+        "thread_id": thread_id, "message": { "kind": "user_text", "text": pedido }, "mode": "chat",
+        "history": [], "thread_spent_usd": 0.0,
+    });
+    let resp = chamar_agente(state, "painel-rotina-do-vega", &corpo).await?;
+    sqlx::query(
+        "INSERT INTO painel.chat_messages (thread_id, role, content) VALUES ($1, 'user', $2)",
+    )
+    .bind(thread_id)
+    .bind(json!([{ "type": "text", "text": pedido }]))
+    .execute(&state.pool)
+    .await?;
+    let st = state.clone();
+    let turno = tokio::spawn(async move {
+        let mut acc = Acumulador::default();
+        let mut agente = resp.bytes_stream();
+        while let Some(pedaco) = agente.next().await {
+            match pedaco {
+                Ok(b) => acc.alimentar(&b),
+                Err(_) => {
+                    acc.falhou = true;
+                    break;
+                }
+            }
+        }
+        let ok = !acc.falhou;
+        acc.persistir(&st, thread_id).await;
+        ok
+    });
+    Ok((thread_id, turno))
+}
+
 type FluxoSse = ReceiverStream<Result<Bytes, std::io::Error>>;
 
 /// Repassa o SSE do agente ao navegador. Uma tarefa lê o agente até o fim mesmo que o navegador saia (o agente

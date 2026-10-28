@@ -323,6 +323,36 @@ impl StreamBroadcaster {
                     });
                 }
             }
+            // C2: clientes, CRM, atividades e rotinas viram um evento só ("client"); as telas buscam de novo.
+            "clients" | "crm_deals" | "client_activities" | "vega_routines" => {
+                let consulta = match tabela {
+                    "clients" => "SELECT id AS client_id, updated_at FROM painel.clients WHERE id = $1",
+                    "crm_deals" => "SELECT client_id, updated_at FROM painel.crm_deals WHERE id = $1",
+                    "client_activities" => {
+                        "SELECT client_id, updated_at FROM painel.client_activities WHERE id = $1"
+                    }
+                    _ => "SELECT NULL::uuid AS client_id, updated_at FROM painel.vega_routines WHERE id = $1",
+                };
+                if let Ok(Some(r)) = sqlx::query(consulta)
+                    .bind(id)
+                    .fetch_optional(&self.pool)
+                    .await
+                {
+                    let client_id: Option<Uuid> = r.get("client_id");
+                    let updated_at: chrono::DateTime<chrono::Utc> = r.get("updated_at");
+                    self.publish(SsePayload {
+                        event_type: "client".to_string(),
+                        id: None,
+                        data: json!({
+                            "id": id,
+                            "table": tabela,
+                            "op": parsed.get("op").and_then(|v| v.as_str()).unwrap_or("UPDATE"),
+                            "client_id": client_id,
+                            "updated_at": updated_at
+                        }),
+                    });
+                }
+            }
             _ => {}
         }
     }

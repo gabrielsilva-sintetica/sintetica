@@ -8,6 +8,7 @@ pub mod drive;
 pub mod erro;
 pub mod openapi;
 pub mod rotas;
+pub mod rotinas;
 pub mod stream;
 
 use sqlx::PgPool;

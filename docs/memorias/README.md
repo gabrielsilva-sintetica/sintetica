@@ -5,6 +5,7 @@
 ## Índice (mais recente primeiro; uma linha por memória)
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
+| 2026-10-28 | claude-code | Clientes e CRM no painel (C2): banco no ar, API e Vega prontos localmente, telas e dados por fazer | `2026-10-28--claude-code--clientes-crm.md` |
 | 2026-10-28 | claude-code | Painel no ar: deploy, Vega com terminal e BASE, Supabase, travas removidas (R10) | `2026-10-28--claude-code--painel-no-ar-e-vega.md` |
 
 ## Arquivos desta pasta

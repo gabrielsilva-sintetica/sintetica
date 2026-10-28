@@ -1,0 +1,285 @@
+//! C2: Clientes, CRM e rotinas do Vega. Rotas da tela (`/v1/painel/clients`, `/crm`, `/routines`), porta interna do
+//! Vega (`/v1/interno/clients`, `/crm`, `/clients/activities`) e o disparo de rotina contra um agente falso que
+//! responde em SSE (a conversa nasce com nome e descrição, o pedido e a resposta ficam gravados, a rotina fica `ok`).
+mod comum;
+
+use axum::{body::Body, response::Response, routing::post, Json, Router};
+use reqwest::{Method, StatusCode as Status};
+use serde_json::{json, Value};
+use std::time::Duration;
+
+async fn tela(api: &comum::Api, m: Method, rota: &str, corpo: Option<Value>) -> (Status, Value) {
+    let mut r = api
+        .http
+        .request(m, format!("{}/v1/painel/{rota}", api.base));
+    if let Some(c) = corpo {
+        r = r.json(&c);
+    }
+    comum::corpo(r.send().await.unwrap()).await
+}
+
+#[tokio::test]
+async fn carteira_crm_e_atividades_pela_tela() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let projeto = format!("proj-cli-{s}");
+    api.projeto(&projeto).await;
+
+    // cliente ativo ligado ao projeto; tarefa do projeto aparece no cartão
+    let (st, c) = tela(&api, Method::POST, "clients", Some(json!({
+        "slug": format!("cli-{s}"), "name": "Cliente Teste", "status": "active", "projects": [projeto],
+        "drive_folder_id": "pasta-x", "repos": ["org/repo"]
+    }))).await;
+    assert_eq!(st, Status::OK, "{c}");
+    assert_eq!(c["action"], "created");
+    sqlx::query("INSERT INTO painel.tasks (project_id, title, status, progress) SELECT id, 'T', 'running', 40 FROM painel.projects WHERE slug = $1")
+        .bind(&projeto)
+        .execute(&api.pool)
+        .await
+        .unwrap();
+    let (st, lista) = tela(
+        &api,
+        Method::GET,
+        &format!("clients?q=Cliente%20Teste&status=active"),
+        None,
+    )
+    .await;
+    assert_eq!(st, Status::OK);
+    let item = lista["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["slug"] == format!("cli-{s}"))
+        .cloned()
+        .unwrap();
+    assert_eq!(item["tasks"]["running"], 1);
+    assert_eq!(item["projects"][0]["slug"], projeto.as_str());
+
+    // PATCH muda só o enviado
+    let (st, _) = tela(
+        &api,
+        Method::PATCH,
+        &format!("clients/cli-{s}"),
+        Some(json!({ "summary": "resumo novo" })),
+    )
+    .await;
+    assert_eq!(st, Status::OK);
+    let (_, det) = tela(&api, Method::GET, &format!("clients/cli-{s}"), None).await;
+    assert_eq!(det["summary"], "resumo novo");
+    assert_eq!(det["drive_folder_id"], "pasta-x");
+    assert_eq!(det["task_list"].as_array().unwrap().len(), 1);
+
+    // CRM: cria, move, fecha
+    let (st, d) = tela(&api, Method::POST, "crm/deals", Some(json!({
+        "client": format!("cli-{s}"), "title": "Agente", "temperature": "hot", "ticket_cents": 900000
+    }))).await;
+    assert_eq!(st, Status::OK, "{d}");
+    let deal = d["id"].as_str().unwrap().to_string();
+    let (st, m) = tela(
+        &api,
+        Method::POST,
+        &format!("crm/deals/{deal}/move"),
+        Some(json!({ "stage": "proposal", "index": 0 })),
+    )
+    .await;
+    assert_eq!(st, Status::OK, "{m}");
+    assert_eq!(m["stage"], "proposal");
+    let (st, crm) = tela(&api, Method::GET, &format!("crm?client=cli-{s}"), None).await;
+    assert_eq!(st, Status::OK);
+    assert_eq!(crm["deals"][0]["client"]["name"], "Cliente Teste");
+    assert_eq!(crm["deals"][0]["temperature"], "hot");
+    let (st, e) = tela(
+        &api,
+        Method::PATCH,
+        &format!("crm/deals/{deal}"),
+        Some(json!({ "temperature": "fervendo" })),
+    )
+    .await;
+    assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "{e}");
+
+    // atividade: tarefa com prazo, feita
+    let (st, a) = tela(&api, Method::POST, &format!("clients/cli-{s}/activities"), Some(json!({
+        "kind": "task", "title": "Mandar proposta", "due_at": "2026-11-03T10:00:00-03:00", "deal_id": deal
+    }))).await;
+    assert_eq!(st, Status::OK, "{a}");
+    let atividade = a["id"].as_str().unwrap().to_string();
+    let (st, _) = tela(
+        &api,
+        Method::PATCH,
+        &format!("activities/{atividade}"),
+        Some(json!({ "done": true })),
+    )
+    .await;
+    assert_eq!(st, Status::OK);
+    let (_, det) = tela(&api, Method::GET, &format!("clients/cli-{s}"), None).await;
+    assert!(det["activities"][0]["done_at"].is_string());
+
+    // cliente que não existe
+    let (st, _) = tela(&api, Method::GET, &format!("clients/nao-existe-{s}"), None).await;
+    assert_eq!(st, Status::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn vega_le_e_grava_pela_porta_interna() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    // sem credencial: 401
+    let r = api
+        .http
+        .get(format!("{}/v1/interno/clients", api.base))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), Status::UNAUTHORIZED);
+
+    let (st, c) = api
+        .post(
+            "clients",
+            json!({ "name": format!("Lead {s}"), "research_md": "pesquisa" }),
+            None,
+        )
+        .await;
+    assert_eq!(st, Status::OK, "{c}");
+    let slug = c["slug"].as_str().unwrap().to_string();
+    let (st, d) = api
+        .post(
+            "crm/deals",
+            json!({ "client": slug, "title": "Painel de execuções", "pains_md": "dor" }),
+            None,
+        )
+        .await;
+    assert_eq!(st, Status::OK, "{d}");
+    let (st, a) = api.post("clients/activities", json!({
+        "client": slug, "kind": "drive", "key": "drive:abc:1", "title": "Ata lida", "source_url": "https://drive"
+    }), None).await;
+    assert_eq!(st, Status::OK, "{a}");
+    let (st, a2) = api
+        .post(
+            "clients/activities",
+            json!({ "client": slug, "key": "drive:abc:1", "title": "Ata relida" }),
+            None,
+        )
+        .await;
+    assert_eq!(st, Status::OK);
+    assert_eq!(a2["action"], "updated");
+
+    let (st, det) = api.get(&format!("clients/{slug}")).await;
+    assert_eq!(st, Status::OK);
+    assert_eq!(det["status"], "prospect");
+    assert_eq!(det["research_md"], "pesquisa");
+    assert_eq!(det["activities"][0]["created_by"], "panel_agent");
+    assert_eq!(det["deals"][0]["created_by"], "panel_agent");
+    let (st, crm) = api.get(&format!("crm?client={slug}")).await;
+    assert_eq!(st, Status::OK);
+    assert_eq!(crm["deals"][0]["stage"], "inbound");
+    let (st, rot) = api.get("routines").await;
+    assert_eq!(st, Status::OK);
+    assert!(rot["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|r| r["slug"] == "clientes-diario"));
+}
+
+/// Agente falso: responde ao turno com SSE (layer, texto e done).
+async fn turno_falso(Json(_corpo): Json<Value>) -> Response {
+    let eventos = [
+        (
+            "layer",
+            json!({ "layer": "worker", "model": "claude-sonnet-5-5" }),
+        ),
+        ("text_delta", json!({ "text": "Rotina feita: " })),
+        ("text_delta", json!({ "text": "sem novidades." })),
+        (
+            "done",
+            json!({ "stop_reason": "end_turn", "turn_cost_usd": 0.01, "thread_spent_usd": 0.01, "tool_rounds": 0 }),
+        ),
+    ];
+    let corpo: String = eventos
+        .iter()
+        .map(|(e, d)| format!("event: {e}\ndata: {d}\n\n"))
+        .collect();
+    Response::builder()
+        .status(200)
+        .header("Content-Type", "text/event-stream")
+        .body(Body::from(corpo))
+        .unwrap()
+}
+
+#[tokio::test]
+async fn rodar_rotina_abre_conversa_com_nome_e_grava_a_resposta() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        axum::serve(
+            listener,
+            Router::new().route("/v1/chat/turn", post(turno_falso)),
+        )
+        .await
+        .unwrap();
+    });
+    let api = comum::iniciar_com_agente(&url).await;
+    let s = comum::sufixo();
+    let slug = format!("rot-{s}");
+    let (st, r) = tela(&api, Method::PATCH, &format!("routines/{slug}"), Some(json!({
+        "title": "Rotina: teste", "description": "Teste de rotina", "prompt": "faça a rotina", "cadence": "daily", "at_time": "06:00"
+    }))).await;
+    assert_eq!(st, Status::OK, "{r}");
+    assert!(r["next_run_at"].is_string());
+
+    let (st, r) = tela(&api, Method::POST, &format!("routines/{slug}/run"), None).await;
+    assert_eq!(st, Status::OK, "{r}");
+    let thread: uuid::Uuid = r["thread_id"].as_str().unwrap().parse().unwrap();
+
+    // a conversa tem nome com a data, descrição e as duas mensagens; a rotina termina ok
+    let mut status = String::new();
+    for _ in 0..50 {
+        status = sqlx::query_scalar::<_, Option<String>>(
+            "SELECT last_status FROM painel.vega_routines WHERE slug = $1",
+        )
+        .bind(&slug)
+        .fetch_one(&api.pool)
+        .await
+        .unwrap()
+        .unwrap_or_default();
+        if status == "ok" {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    assert_eq!(status, "ok");
+    let (titulo, descricao): (String, String) =
+        sqlx::query_as("SELECT title, description FROM painel.chat_threads WHERE id = $1")
+            .bind(thread)
+            .fetch_one(&api.pool)
+            .await
+            .unwrap();
+    assert!(titulo.starts_with("Rotina: teste ("), "{titulo}");
+    assert_eq!(descricao, "Teste de rotina");
+    let textos: Vec<String> = sqlx::query_scalar(
+        "SELECT content->0->>'text' FROM painel.chat_messages WHERE thread_id = $1 ORDER BY created_at, role DESC",
+    )
+    .bind(thread)
+    .fetch_all(&api.pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        textos,
+        vec![
+            "faça a rotina".to_string(),
+            "Rotina feita: sem novidades.".to_string()
+        ]
+    );
+    let ultimo: Option<uuid::Uuid> =
+        sqlx::query_scalar("SELECT last_thread_id FROM painel.vega_routines WHERE slug = $1")
+            .bind(&slug)
+            .fetch_one(&api.pool)
+            .await
+            .unwrap();
+    assert_eq!(ultimo, Some(thread));
+    sqlx::query("DELETE FROM painel.vega_routines WHERE slug = $1")
+        .bind(&slug)
+        .execute(&api.pool)
+        .await
+        .ok();
+}

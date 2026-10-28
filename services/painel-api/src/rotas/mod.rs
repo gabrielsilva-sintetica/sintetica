@@ -1,6 +1,7 @@
 pub mod agent;
 pub mod auth;
 pub mod chat;
+pub mod clientes;
 pub mod health;
 pub mod interno;
 pub mod interno_colecoes;
@@ -44,7 +45,8 @@ pub fn criar_roteador(state: AppState) -> Router {
         .nest("/auth", auth::rotas())
         .merge(stream::rotas())
         .nest("/chat", chat::rotas())
-        .merge(painel::rotas());
+        .merge(painel::rotas())
+        .merge(clientes::rotas());
 
     let v1_router = Router::new()
         .nest("/painel", painel_router)

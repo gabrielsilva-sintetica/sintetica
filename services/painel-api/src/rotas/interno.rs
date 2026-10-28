@@ -49,6 +49,8 @@ pub fn rotas() -> Router<AppState> {
         .merge(super::interno_colecoes::rotas())
         // Drive (agente v2, T4): listar, buscar, ler texto, salvar texto, criar pasta
         .merge(super::interno_drive::rotas())
+        // Clientes, CRM e rotinas (C2)
+        .merge(super::clientes::rotas_internas())
 }
 
 // ---------------------------------------------------------------- credencial
