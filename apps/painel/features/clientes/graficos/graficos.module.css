@@ -162,6 +162,85 @@
   margin-top: 2px;
 }
 
+.funilDetalhamento {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: vazioEntra 0.25s var(--easing-fluid, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+.funilDetalhamentoTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-soft, #c9c9d1);
+}
+
+.funilDetalhamentoTitulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.funilDetalhamentoQtd {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.72rem;
+  color: var(--text-muted, #8e8e93);
+}
+
+.funilDetalhamentoGrade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+}
+
+.funilDetalhamentoVazio {
+  font-size: 0.78rem;
+  color: var(--text-muted, #8e8e93);
+  margin: 0;
+  padding: 4px 0;
+}
+
+.funilItemEmpresa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-surface, #0a0a0c);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-sm, 6px);
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
+.funilItemEmpresaNome {
+  font-weight: 600;
+  color: var(--text-primary, #ffffff);
+  white-space: nowrap;
+}
+
+.funilItemTitulo {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted, #8e8e93);
+  font-size: 0.75rem;
+}
+
+.funilItemValor {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-hi, #c084fc);
+  white-space: nowrap;
+}
+
 /* ------------------------------------------------------------------ Distribuição por Temperatura */
 .temperaturaCaixa {
   background: var(--bg-card, #111114);
@@ -187,13 +266,16 @@
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-soft, #c9c9d1);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .temperaturaTrilho {
   width: 100%;
-  height: 8px;
+  height: 12px;
   background: rgba(255, 255, 255, 0.06);
-  border-radius: 4px;
+  border-radius: 6px;
   display: flex;
   overflow: hidden;
   gap: 2px;
@@ -202,6 +284,10 @@
 .temperaturaSegmento {
   height: 100%;
   transition: width 0.4s var(--easing-fluid, cubic-bezier(0.16, 1, 0.3, 1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .temperaturaSegmentoQuente {
@@ -545,8 +631,10 @@
   height: 100%;
   object-fit: cover;
   object-position: top right;
-  opacity: 0.38;
+  opacity: 0.36;
   mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 18%, rgba(0, 0, 0, 1) 48%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 18%, rgba(0, 0, 0, 1) 48%);
 }
 
 /* ------------------------------------------------------------------ Vega Lendo Drive (Video Loop) */
