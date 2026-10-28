@@ -27,10 +27,11 @@ const ESTADO_DO_AGENTE: Record<CentroAgente['status'], string> = {
   offline: 'offline',
 };
 
-function Rotulo({ n, secao, dim }: { n: string; secao: string; dim?: string }) {
+// Tela: "[01 / Comando]", o número do menu. Subseção: "[01 · Rede]", contagem dentro da tela, para não parecer outra tela.
+function Rotulo({ n, secao, dim, sub }: { n: string; secao: string; dim?: string; sub?: boolean }) {
   return (
     <p className={h.eyebrow}>
-      [{n} / {secao}]{dim ? <span className={h.eyebrowDim}>{dim}</span> : null}
+      [{n} {sub ? '·' : '/'} {secao}]{dim ? <span className={h.eyebrowDim}>{dim}</span> : null}
     </p>
   );
 }
@@ -101,7 +102,7 @@ export default function CentroDeComandoPage() {
 
   const secaoDecisoes = (
     <section aria-labelledby="heading-confirmacoes">
-      <Rotulo n="02" secao="Decisões" dim="comandos que esperam o seu aval" />
+      <Rotulo n="01" secao="Decisões" sub dim="comandos que esperam o seu aval" />
       <div className={h.secaoTopo}>
         <h2 id="heading-confirmacoes" className={h.secaoTitulo}>
           Fila de decisão
@@ -198,7 +199,7 @@ export default function CentroDeComandoPage() {
           {pendentes.length > 0 ? secaoDecisoes : null}
 
           <section aria-labelledby="heading-agentes">
-            <Rotulo n="03" secao="Rede" dim="agentes e batimentos" />
+            <Rotulo n="02" secao="Rede" sub dim="agentes e batimentos" />
             <div className={h.secaoTopo}>
               <h2 id="heading-agentes" className={h.secaoTitulo}>
                 Rede de agentes
@@ -241,7 +242,7 @@ export default function CentroDeComandoPage() {
           {pendentes.length === 0 ? secaoDecisoes : null}
 
           <section aria-labelledby="heading-execucoes">
-            <Rotulo n="04" secao="Execuções" dim="tarefas em andamento" />
+            <Rotulo n="03" secao="Execuções" sub dim="tarefas em andamento" />
             <div className={h.secaoTopo}>
               <h2 id="heading-execucoes" className={h.secaoTitulo}>
                 Em execução
@@ -279,7 +280,7 @@ export default function CentroDeComandoPage() {
         </div>
 
         <aside className={h.fluxo} aria-label="Eventos em tempo real da rede multi-agêntica">
-          <Rotulo n="05" secao="Ao vivo" dim="eventos da rede" />
+          <Rotulo n="04" secao="Ao vivo" sub dim="eventos da rede" />
           <div className={h.fluxoCaixa}>
             <LiveFeed events={eventos as FeedEvent[]} maxItems={30} />
           </div>
