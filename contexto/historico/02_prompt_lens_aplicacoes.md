@@ -1,0 +1,46 @@
+# 02 — Prompt-Lens: aplicações em artes de preço e tabelas (SJV)
+
+> Fonte: `Contexto GPT\Aplicações Prompt-Lens\` — `APLICAÇÕES PROMPT-LENS - SJV Artes.pdf` (90 p.) e `… - SJV Tabelas.pdf` (222 p., 14 MB), impressos do ChatGPT em **19/06/2026 14:18–14:19**, + `SJV aplicações\Exemplos de Artes de Preço…zip` (7 imagens) e `Exemplos de Tabelas de Tarifaço…zip` (8 imagens), conferidos visualmente. Leitura: **Artes lida quase integralmente; Tabelas lida por amostragem dirigida** (início, regras, metodologia, correções, 2 prompts completos, final); o miolo é repetição de prompts por pacote.
+> Complementa `../projetos/veluna-prompt-lens.md` (Prompt-Lens 4.0 em treino no monorepo). Aqui está a **fase de produção real (3.0)** que gerou o método.
+
+## Resumo
+O Prompt-Lens nasceu como método de **prompts de mídia controlados** e foi aplicado de forma repetitiva para a SJV em dois produtos: (1) **tabelas de tarifário** longas (layout de cabeçalho + corpo em 2 colunas) e (2) **artes de preço 9:16** para stories/reels (card azul sobre foto). O ChatGPT escrevia **o prompt em texto**; a imagem era gerada em outro lugar (ChatGPT Image / geradores), e o Gabriel colocava a logo depois. A gerente **Hélida** (SJV) pedia ajustes; Gabriel respondeu padronizando um **processo com 4 documentos fixos**, o que levou a "Prompt-Lens 3.0".
+
+## O que foi decidido
+**Processo final por pacote (3.0)** — entradas, sempre nesta ordem: (1) *Regras de Produção de Tabelas* (docx), (2) *Prompt-Mestre Tabelas de Preço SJV* (docx, gerado no próprio chat com as informações fixas de todo pacote), (3) *Informações Gerais dos Pacotes Base* (docx atualizado e reenviado a cada geração), (4) *Doc de Produção do pacote* (descrição enxuta da Hélida + tabela de preços), mais **imagem real do destino** e **logo oficial** anexadas no gerador. Saída: **prompt em texto**, sem gerar imagem no chat.
+**Regras de dados/hierarquia**: o Doc de Produção prevalece sobre as informações gerais; *"informação direta precede copy"*; não inventar preço/data/hotel/passeio/horário; não converter valores; usar só hotéis com preço; sempre **o menor preço de cada hotel**; se igual entre acomodações, mostrar a de **mais pessoas** (Triplo no lugar de Duplo); **parcelado primeiro** (12x em laranja, grande; "12x" menor que o número) e o à vista abaixo, menor, branco ("ou R$ X à vista"); "poltrona extra" vira bloco laranja no fim do card; subtítulo de todas as artes de julho = **FÉRIAS DE JULHO**; sem ícones de estrela; um ícone temático por tópico; **"valores por pessoa"** no rodapé; frase final curta e específica abaixo do card.
+**Layout aprovado de tabela (9:16)**: cabeçalho com foto aérea do destino + título (CAIXA ALTA) + subtítulo + faixa azul "04 DIAS | 02 DIÁRIAS"; **círculo branco central (traço fino, sombra de baixa opacidade) reservado para a logo** (substituiu o avatar da Jéssica); corpo: "O que está incluso", "Roteiro resumido", "Investimento por pessoa — a partir de…", "Datas 2026" (por feriado, com mês abreviado), tabela do hotel por acomodação (duplo/triplo/individual/poltrona extra), crianças, observações, rodapé azul. **Layout de arte de preço**: logo em círculo branco no topo esquerdo; foto cheia; card azul `#304592` com cantos arredondados e transparência leve; título, bloco laranja de datas com ícone de calendário, tópicos com ícones, blocos por hotel com preço dominante laranja, "Poltrona Extra", rodapé.
+**Logística separada e fixa** (Hélida): Terminal Turístico JK, Loja 42, Rua Guajajaras 1353 (BH); apresentação 21h30 / saída 22h (noturno 20h30/21h); pontos de embarque Congonhas, Conselheiro Lafaiete, Barbacena; itens gerais de todo pacote (brinde personalizado, guia de turismo credenciado, poltrona extra disponível); **criança** (Caldas): 0–10 anos grátis (1 criança, 2ª paga poltrona) com dois adultos pagantes no mesmo apartamento; Hotsprings 0–11 grátis; Rede DiRoma 0–10 grátis, 11–13 consultar desconto.
+**Paleta SJV definitiva**: azul `#304592` (principal), azul secundário `#5F7FB0`, laranja `#ED8D10` (preço/destaque), branco `#FFFFFF`, cinza de apoio `#C1C6D4` (+ `#1A1A1A`). A paleta inicial "chutada" pelo GPT (`#1F3C88`, amarelo `#F4A300`) foi **rejeitada**: trocar todo amarelo pelo laranja da logo.
+**Copy de criativo**: "vender descanso mental + preço acessível, não 'pacote com tabela e logística'"; evitar "CLIQUE AGORA🔥"; CTAs sóbrios ("Você não precisa de mais um feriado comum… precisa disso aqui"). Vídeo conceitual para Caldas: família (mãe/pai/filho) com 8 cenas, estilo documental, 9:16, 20–35 s, gatilhos "história com gancho, contraste antes/depois, identificação".
+
+**Pacotes produzidos** (exemplos nos ZIPs): tabelas — Angra dos Reis (com Paraty e Petrópolis), Paraty, Caldas Novas (férias escolares e média temporada; também feriados), Cabo Frio (+ Arraial), Barretos (pulado: faltava informação), Holambra, Diamantina Vesperata, Porto Seguro (abril/maio/julho); artes — Caldas 12/07, Campos 19/07, Poços + Águas de Lindóia 24/07, Porto 03/07, Cabo Frio/Arraial/Búzios 18–23/07 e duas imagens de 20/05/2026.
+
+## O que foi tentado e não funcionou
+- **O ChatGPT gerava imagem quando se pedia prompt** (várias vezes: "EU NÃO PEDI A IMAGEM", "pare de bugar e tentar gerar imagem"); também inventava nome de pacote, ignorava anexos e refazia o layout ("fez tudo errado, mando de novo"). Mitigação: **reenviar todos os 4 docs a cada pacote**, exigir "PROMPT EM TEXTO" e ler "memórias salvas" antes.
+- **Excesso de informação**: Hélida marcou o que remover (detalhes "desnecessários"); depois pediu logística/embarque e avisos de criança de volta → ciclos de correção. Estratégia: gerar um prompt **só com as informações exatas que ela pediu**, "para não ter como reclamar".
+- **Avatar da Jéssica** (biquíni, busto, rosto de referência) foi usado em um layout e **retirado** (a Jéssica preferiu o layout antigo; avatar → círculo da logo).
+- **Cálculos de preço** em prompts (menor valor, 12x, fusão de dois pacotes) exigiram conferência humana; dado antigo de tabela desatualizada gerou prompt errado até o reenvio da tabela correta.
+- Dois layouts de referência tinham defeitos (cruzeiro: estrelinhas/brilho; Holambra: duas fotos mal posicionadas, proporção diferente de 9:16 com bordas sobrando).
+- Falhas de leitura por timeout ("deixei a página aberta por muito tempo"): refazer o pedido por inteiro.
+
+## Números/métricas
+- Prompts produzidos: **centenas de turnos** (PDF de Tabelas = 222 páginas; Artes = 90) — não há contagem exata de peças.
+- Exemplos de preços de 2026 (perecíveis): Caldas feriados — Hotsprings B3 "a partir de **R$ 1.798,80** (12x R$ 149,90)"; L'Acqua DiRoma R$ 1.858,80 (12x R$ 154,90); Villas/Exclusive DiRoma R$ 2.098,80 (12x R$ 174,90); Cabo Frio+Arraial menor valor **R$ 1.438,80** (12x ≈ R$ 119,90); Caldas 06 dias menor **R$ 1.618,80** (12x R$ 134,90); Porto Seguro Hotel Eden duplo **R$ 1.685,00** (12x R$ 144,90) + poltrona extra R$ 599,00; Angra (Nacional Inn) a partir de **R$ 1.299,00** à vista (baixa temporada, 04 dias).
+- Resultado de conversão das artes: **não medido** nos PDFs.
+
+## Pessoas e papéis
+Gabriel (diretor, escreve o método e valida); Hélida (gerente SJV; aprova/corrige); Jéssica (SJV; rosto do avatar, preferências de layout); ChatGPT (executor de texto); geradores de imagem externos.
+
+## Ferramentas e prompts reutilizáveis
+- **Estrutura "Prompt-Lens segmentado"** (usada em todas as peças): `[FORMATO | OUTPUT]` · `[REFERÊNCIA VISUAL — OBRIGATÓRIO]` (layout travado: NÃO reinventar) · `[FONTES E TRAVAS DE DADOS]` · `[OBJETIVO GERAL]` · `[CHECKLIST DE DADOS DO PACOTE]` · blocos numerados (header, título, subtítulo, logo, tag de duração, colunas, preços, condições, rodapé) · `[REGRAS CRÍTICAS]` (NÃO inventar, NÃO mudar layout, NÃO desalinhar) · **bloco JSON final** com `output`, `locks`, `palette`, `layout_rules`, `package_data`, `hotel_prices`, `avoid` · hashtags de estilo (`#promptlens #sjv #travelpremium #layoutlock`).
+- **Prompt de imagem de fundo** hiperrealista por destino (drone, golden hour, "Avoid: cores falsas, CGI") e **prompt de avatar** (consistência facial por referência, enquadramento busto, luz solar suave).
+- "Prompt auto-explicativo" sem dados (só o que deve haver em cada bloco e como ler a tabela) para fluxo de edição reutilizável.
+
+## O que está desatualizado frente aos repositórios atuais
+- `agents/prompt-lens` está na versão **4.0** (árvores Applications e Parameters com 1.476 `.md`, método "parágrafo + JSON + avoid", 5.0 planejado). O 3.0 aqui descrito é a base importada; a produção aqui era **por pacote, manual**, e a "automação em batch" citada ("50 criativos") **não foi construída**.
+- Geração de imagem pelo ChatGPT foi trocada por Grok/Higgsfield etc. no Test-Run_3; SJV não é mais cliente (06) — o método vale como molde de **tabela de preço/tarifário** para qualquer agência de viagens/turismo (prospects hoje: DOIZ, hotéis).
+- Regras de conteúdo duras do 4.0 (zero dado de cliente no núcleo, `[SLOT]`) **proíbem** deixar dados SJV no núcleo do método: se for reaproveitar, anonimizar.
+
+## Lacunas
+Docs `Regras de Produção`, `Prompt_Mestre_Padrão…`, `Informações Gerais dos Pacotes Base` e `Doc de Produção` por pacote **não estão na pasta**; imagens de referência e saídas de cada chat não vieram nos PDFs (só 2 imagens por PDF). Miolo de repetição da Tabelas não lido linha a linha.

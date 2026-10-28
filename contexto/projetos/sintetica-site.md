@@ -1,3 +1,5 @@
+> **Atualização 2026-10-27:** este MD descreve a versão de 01/10. O site passou por **redesign v2 em 25/10 (56 commits)** e hoje tem 6 páginas (`/`, `/sistemas`, `/zombee`, `/seu-site-novo`, `/perguntas-frequentes`, `/drarosana`). O conteúdo completo e atual está em `../site/` (leitura integral feita em 2026-10-27). Cor de destaque do site: `#a855f7` (os MDs de marca citam `#B1AAE4`).
+
 # Site Sintetica Solutions
 
 > Site institucional/landing da Sintetica (domínio canônico `sinteticasolutions.com.br`), com páginas de produto (`/zombee`, `/sistemas`) e de captação (`/seu-site-novo`).

@@ -38,7 +38,10 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 | C5 | v2 "Grok não assume commit/push" × R8 | Quem executa a branch commita/enviam o que R8 manda; o v2 continua valendo para app grande sem packet |
 | C6 | `multi_agent_continuity` "perguntar a conta antes de push/deploy externo" × R8 "sempre push" | Perguntar **uma vez** qual conta/remoto cada projeto usa e registrar no MD do projeto; depois R8 corre sem repetir a pergunta |
 
-## Pontos a confirmar com o Gabriel
-- R8 empurra direto para a `main` do projeto ou para a branch da tarefa?
-- Em repositório de cliente que não é nosso (ex.: IOCUS, `iocusapp`), o push crítico segue R8 ou precisa de PR?
-- Estas regras valem também para o painel A2A quando ele virar agente? (Presumido: sim.)
+## Esclarecimentos do Gabriel (2026-10-27)
+- **Escopo de escrita/push agora:** apenas o repositório da arquitetura A2A (`gabrielsilva-sintetica/sintetica`). **Nenhum repositório de cliente ou de terceiros é tocado** (IOCUS, Áurea, K2CON etc. ficam só para leitura).
+- **As regras de processo valem em todo lugar** (inclusive para o agente que viver no painel).
+- Ainda em aberto: R8 empurra direto para a `main` do repositório A2A ou para a branch da tarefa? (Até resposta: push da branch da tarefa e merge para a `main` no fim, como em B1.)
+
+## Outras formalizações das mesmas regras
+`C:\dev\K2CON\docs\rituais\REGRAS_COMPLEMENTARES_2026-10.md` (2026-10-23) já traz R1–R12 ditados pelo Gabriel e declara valer para todo projeto da Sintetica. Correspondência com estes IDs em `../a2a/02_referencia_stack_k2con_para_o_painel.md`. Em divergência de texto, vale o do Gabriel de 2026-10-27 e este conjunto.

@@ -3,6 +3,8 @@
 > Mapa em tópicos de todos os projetos que a Sintetica tem hoje, como se conectam, que tecnologias compartilham e em que status estão. Gerado em **2026-10-20** por leitura (somente leitura) dos repositórios em `C:\dev`, começando pelos MDs gerais e `CLAUDE.md` de cada um.
 
 ## Comece por aqui
+> **Primeiro leia [MESTRE_CONTEXTO_SINTETICA.md](MESTRE_CONTEXTO_SINTETICA.md)**: resumo único de empresa, clientes, produtos, site, método, tecnologia, painel e riscos, com ponteiros para o detalhe. Subpastas novas: `historico/` (leitura integral de `Documents\Sintetica`) e `site/` (leitura integral do site).
+
 | Arquivo | Para quê |
 |---|---|
 | [00_a_sintetica_em_uma_pagina.md](00_a_sintetica_em_uma_pagina.md) | Empresa, clientes e regras de trabalho do Gabriel |

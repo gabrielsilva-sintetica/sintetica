@@ -1,6 +1,7 @@
 # K2CON
 
-> Cliente do Gabriel (consórcios e financeiro). Projeto **acabou de começar** (2026-10). Escopo vem do documento "Processos K2CON" no Google Docs (lido em 2026-10-27). Não há repositório nem código ainda (`C:\dev\K2CON` está vazia).
+> Cliente do Gabriel (consultoria de consórcios multi-administradora, Nova Lima/MG). Projeto **recém-iniciado** (2026-10). Escopo vem do documento "Processos K2CON" (Google Docs, lido em 2026-10-27).
+> **Atualização 2026-10-27:** o repositório **existe e já tem código**: `C:\dev\K2CON` (`gabrielsilva-sintetica/k2con`, privado, 39 commits, último 2026-10-24). Monorepo **Rust (axum) + Next.js 16**, com Supabase, Fly (API em `gru`) e Vercel já provisionados para a Sintetica. **Primeiro sistema entregue: Portal de Parceiros "AutoCollection Clube"** (`apps/parceiros` + `services/parceiros-api`). Ainda sem Supabase em produção para os demais módulos. Detalhes de stack/infra: `../../a2a/02_referencia_stack_k2con_para_o_painel.md`. A pasta estava vazia em 2026-10-20; o código chegou a partir de 2026-10-23.
 
 ## Resumo
 - Quatro frentes: **Sistema de Parcerias**, **Social Selling**, **Landing Pages e Automações**, **Marketing**; mais uma lista de prioridades comerciais e administrativas.

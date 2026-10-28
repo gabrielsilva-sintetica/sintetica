@@ -28,7 +28,7 @@
 | **DOIZ Life** (catálogo + SDR) | Aluguel de casas de luxo no Nordeste | `C:\dev\Zombee Agents\DOIZ` · `C:\dev\_doiz_midia_tmp` | 2026-10-14 (índice) | Treinamento 702/702 concluído; SDR aguarda import no Sim | [doiz-catalogo.md](projetos/doiz-catalogo.md) |
 
 ## Pastas sem projeto próprio
-- `K2CON`, `Veluna-Plataforma-build-admin`, `Veluna-Plataforma-build-chat`, `IOCUS_Park/iocus-b8`, `IOCUS_Park/docs_externo`: **vazias**. `iocus-b18`: só `node_modules` do admin. Candidatas a limpeza (com OK do Gabriel).
+- `Veluna-Plataforma-build-admin`, `Veluna-Plataforma-build-chat`, `IOCUS_Park/iocus-b8`, `IOCUS_Park/docs_externo`: **vazias** (o Gabriel pediu para não mexer em nenhuma). **`K2CON` deixou de ser vazia em 2026-10-23**: é um monorepo Rust + Next.js 16 com o Portal de Parceiros (ver `projetos/k2con.md`). `iocus-b18`: só `node_modules` do admin. Candidatas a limpeza (com OK do Gabriel).
 - `ferramentas_externas` (scraper do Google Maps, saídas vazias), `socio_redo_input.json`, `union_merge.py` (merge de `.md`, não é do Finder): ver `veluna-finder.md`.
 - `C:\dev\VELUNA-wt-fluxo-pl`: worktree da branch `prompt-lens/fluxo-sim-studio` — 0 commits próprios; só um log (`Fluxo_Sim_Studio/EXECUCAO_Fluxo_Sim_Studio.md`) de 20/10 sobre montar o fluxo do Prompt-Lens no Sim Studio.
 - `C:\dev\VELUNA` (checkout antigo): branch `lote2-branchA` está **398 commits atrás** da main, inteira já mesclada; guarda arquivos **só em disco** (`multi_agent_continuity/`, `N17a11`, `X1a08`, `.agents/`, `meta-ads-library…md`). `N17a11` e `X1a08` são JSONs de medição de vídeo, não pastas.
