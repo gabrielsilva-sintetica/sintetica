@@ -15,35 +15,26 @@ export interface EtapaFunil {
   cor: string;
   quantidade: number;
   valorTotal: number;
-  taxaConversao: number; // % em relação à etapa anterior (100% na primeira)
+  taxaConversao: number; // % dos que chegaram à etapa anterior e chegaram a esta (100% na primeira)
 }
 
-/** Calcula quantidades, somatório de tickets e taxas de conversão do funil da esteira. */
+/**
+ * Calcula quantidades, somatório de tickets e taxas de conversão do funil da esteira.
+ * Cada negócio está numa etapa só; quem está numa etapa passou pelas anteriores. Conversão da etapa =
+ * quantos chegaram até ela ou além ÷ quantos chegaram até a anterior ou além (nunca passa de 100%).
+ * Em Fechado só conta o ganho (perdido não converteu).
+ */
 export function calcularFunil(deals: NegocioDoCrm[]): EtapaFunil[] {
-  let prevQtd = 0;
+  const indice = (d: NegocioDoCrm) => ETAPAS.findIndex((e) => e.id === d.stage);
+  const alcancou = ETAPAS.map((_, idx) =>
+    deals.filter((d) => indice(d) > idx || (indice(d) === idx && !(d.stage === 'closed' && d.outcome === 'lost'))).length,
+  );
   return ETAPAS.map((e, idx) => {
     const itens = deals.filter((d) => d.stage === e.id);
-    const quantidade = itens.length;
-    const valorTotal = itens
-      .filter((d) => d.outcome !== 'lost')
-      .reduce((s, d) => s + valorDoNegocio(d), 0);
-
-    let taxaConversao = 100;
-    if (idx > 0 && prevQtd > 0) {
-      taxaConversao = Math.round((quantidade / prevQtd) * 100);
-    } else if (idx > 0 && prevQtd === 0) {
-      taxaConversao = quantidade > 0 ? 100 : 0;
-    }
-    prevQtd = quantidade;
-
-    return {
-      id: e.id,
-      nome: e.nome,
-      cor: e.cor,
-      quantidade,
-      valorTotal,
-      taxaConversao,
-    };
+    const valorTotal = itens.filter((d) => d.outcome !== 'lost').reduce((s, d) => s + valorDoNegocio(d), 0);
+    const anterior = idx === 0 ? alcancou[0] : alcancou[idx - 1];
+    const taxaConversao = anterior > 0 ? Math.round((alcancou[idx] / anterior) * 100) : 0;
+    return { id: e.id, nome: e.nome, cor: e.cor, quantidade: itens.length, valorTotal, taxaConversao };
   });
 }
 
@@ -98,7 +89,7 @@ export function FunilEsteira({
                   {etapa.nome}
                 </span>
                 {idx > 0 ? (
-                  <span className={styles.funilTaxaConversao} title="Conversão da etapa anterior">
+                  <span className={styles.funilTaxaConversao} title="Dos que chegaram à etapa anterior, quantos chegaram a esta">
                     <TrendingDown size={10} aria-hidden="true" /> {etapa.taxaConversao}%
                   </span>
                 ) : null}

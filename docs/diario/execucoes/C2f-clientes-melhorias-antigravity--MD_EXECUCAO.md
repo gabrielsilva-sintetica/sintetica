@@ -55,7 +55,7 @@ Fica fora daqui o que já está com outras branches:
 21. **Tela que pisca ao rolar:** o conteúdo abaixo da dobra aparece preto por um instante ao rolar rápido (entrada em cascata). Conferir com a casca nova e reduzir.
 
 ### Achados depois do merge das peças e dos gráficos (C2c + C2d)
-22. **Funil com conversão acima de 100%** (`graficos/FunilEsteira.tsx`: "Em contato ↗ 120%", "Em proposta ↗ 125%"). A taxa divide uma etapa pela anterior, mas cada negócio está numa etapa só. Conversão certa é **quantos chegaram até a etapa ou além** ÷ **quantos chegaram até a anterior ou além**, e nunca passa de 100%. Teste de unidade com esses números.
+22. **[FEITO pelo chat Clientes e CRM em 2026-10-28, não refazer]** **Funil com conversão acima de 100%** (`graficos/FunilEsteira.tsx`: "Em contato ↗ 120%", "Em proposta ↗ 125%"). A taxa divide uma etapa pela anterior, mas cada negócio está numa etapa só. Conversão certa é **quantos chegaram até a etapa ou além** ÷ **quantos chegaram até a anterior ou além**, e nunca passa de 100%. Teste de unidade com esses números.
 23. **Números repetidos no CRM:** o funil (com total e soma) e os 4 `StatTile` logo abaixo mostram os mesmos totais. Fundir em um bloco só: o funil fica com etapas e valores, e os números com o que o funil não mostra (quentes, ganhos no mês, próximo passo atrasado).
 
 ## Onde mexer

@@ -139,6 +139,24 @@ describe('Gráficos de Clientes — funções puras', () => {
       expect(funil[4].id).toBe('closed');
       expect(funil[4].quantidade).toBe(0);
     });
+
+    it('conversão conta quem chegou até a etapa ou além e nunca passa de 100% (caso do ar em 2026-10-28)', () => {
+      const base = calcularFunil([])[0];
+      expect(base.taxaConversao).toBe(0);
+      const um = (stage: NegocioDoCrm['stage'], outcome: NegocioDoCrm['outcome'] = 'open') =>
+        ({ stage, outcome, ticket_cents: null, ticket_kind: 'one_off' }) as NegocioDoCrm;
+      const deals = [
+        um('inbound'), um('inbound'),
+        um('contacted'), um('contacted'), um('contacted'),
+        um('follow_up'), um('follow_up'),
+        um('proposal'),
+        um('closed', 'won'), um('closed', 'lost'),
+      ];
+      const taxas = calcularFunil(deals).map((e) => e.taxaConversao);
+      // chegaram: 9 (perdido não conta em Fechado, mas passou pelas anteriores) → 10, 8, 5, 3, 1
+      expect(taxas).toEqual([100, 80, 63, 60, 33]);
+      expect(Math.max(...taxas)).toBeLessThanOrEqual(100);
+    });
   });
 
   describe('calcularDistribuicaoTemperatura', () => {
@@ -365,7 +383,7 @@ describe('Gráficos de Clientes — funções puras', () => {
           due_at: null,
           done_at: null,
           source_url: null,
-          created_by: 'vega',
+          created_by: 'panel_agent',
           created_at: '2026-10-28T09:00:00Z',
         },
         {
@@ -391,7 +409,7 @@ describe('Gráficos de Clientes — funções puras', () => {
           due_at: null,
           done_at: null,
           source_url: null,
-          created_by: 'vega',
+          created_by: 'panel_agent',
           created_at: '2026-10-27T08:00:00Z',
         },
       ];
