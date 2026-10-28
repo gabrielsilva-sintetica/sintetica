@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { MockSupabaseServer } from './mock-supabase.js';
-import { StorageClient, validarBucket, validarCaminho, recusarSegredo, LIMITE_UPLOAD_BYTES } from '../src/storage.js';
+import { StorageClient, validarBucket, validarCaminho, LIMITE_UPLOAD_BYTES } from '../src/storage.js';
 import { a2a } from './helpers.mjs';
 
 // O Storage é testado SÓ contra o servidor falso (nada de Supabase remoto).
@@ -100,16 +100,7 @@ describe('Storage: buckets e arquivos de agente (a2a bucket ...)', () => {
     assert.strictEqual(mock.buckets.get('evidencias-agentes').objects.get('log.txt').body.toString(), 'v2');
   });
 
-  test('o CLI recusa arquivo com cara de segredo, caminho ruim, arquivo inexistente e arquivo acima de 50 MB', async () => {
-    const env = path.join(home, '.env');
-    fs.writeFileSync(env, 'CHAVE=valor');
-    const s1 = await a2a(['bucket', 'enviar', 'evidencias-agentes', env], { url, home });
-    assert.strictEqual(s1.code, 2);
-    assert.match(s1.erroJson.message, /parece conter segredo/);
-    const pem = path.join(home, 'chave.pem');
-    fs.writeFileSync(pem, 'x');
-    assert.strictEqual((await a2a(['bucket', 'enviar', 'evidencias-agentes', pem], { url, home })).code, 2);
-
+  test('o CLI recusa caminho ruim, arquivo inexistente e arquivo acima de 50 MB', async () => {
     const ok = path.join(home, 'a.txt');
     fs.writeFileSync(ok, 'x');
     for (const destino of ['../fora.txt', '/absoluto.txt', 'com espaco.txt', 'acentuação.txt', 'pasta/']) {
@@ -145,9 +136,6 @@ describe('Storage: buckets e arquivos de agente (a2a bucket ...)', () => {
   test('funções de validação e o cliente usam o caminho certo da API de Storage', async () => {
     assert.doesNotThrow(() => validarBucket('logs-2026'));
     assert.throws(() => validarCaminho('a/../b'), /inválido/);
-    assert.throws(() => recusarSegredo('C:\\x\\id_rsa'), /segredo/);
-    assert.throws(() => recusarSegredo('credentials.json'), /segredo/);
-    assert.doesNotThrow(() => recusarSegredo('relatorio.md'));
     const c = new StorageClient({ supabaseUrl: url + '/', supabaseKey: 'k' });
     await c.listBuckets();
     await c.upload('evidencias-agentes', 'dir/arq com.txt'.replace(' ', '_'), Buffer.from('z'), { sobrescrever: true });

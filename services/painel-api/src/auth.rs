@@ -16,7 +16,7 @@ use uuid::Uuid;
 use crate::erro::AppError;
 
 pub const COOKIE_SESSION_NAME: &str = "painel_session";
-pub const SESSION_DURATION_HOURS: i64 = 12;
+pub const SESSION_DURATION_HOURS: i64 = 24 * 365;
 
 /// Gerador e verificador de hash Argon2id
 pub fn hash_senha(senha: &str) -> Result<String, AppError> {

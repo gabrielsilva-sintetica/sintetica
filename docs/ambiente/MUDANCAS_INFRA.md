@@ -22,6 +22,8 @@ Seções: uma por frente. Cada branch escreve só na própria seção (o merge n
 ## Deploy: Fly, Vercel, DNS (C1)
 | ID | Data | Quem | O que mudou | Onde | Commit | Como desfazer |
 |---|---|---|---|---|---|---|
+| INFRA-C1-001 | 2026-10-28 | Claude Code, autorizado pelo Gabriel | App Fly `sintetica-painel` (organização `personal`, região `gru`, uma máquina `shared-cpu-1x` 512 MB sempre ligada) com a API e o agente na mesma imagem (`infra/Dockerfile`). Segredos importados do arquivo local `~/.sintetica/painel-prod.env`: nomes em `ENV_E_CHAVES.md` (C1). | Fly | (commit do deploy) | `flyctl apps destroy sintetica-painel` |
+| INFRA-C1-002 | 2026-10-28 | Claude Code, autorizado pelo Gabriel | Projeto Vercel `sintetica-painel` no time Sintetica Solutions (raiz `apps/painel`); login por perfil separado `~/.vercel-sintetica`. Variáveis: `PAINEL_API_URL`, `PAINEL_PROXY_KEY`. | Vercel | (commit do deploy) | apagar o projeto no painel da Vercel |
 
 ## Outras frentes
 | ID | Data | Quem | O que mudou | Onde | Commit | Como desfazer |

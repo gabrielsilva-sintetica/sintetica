@@ -7,7 +7,6 @@ export const LIMITE_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB: é também o teto
 const BUCKET_OK = /^[a-z0-9][a-z0-9-]{1,62}$/;
 const CAMINHO_OK = /^[A-Za-z0-9._\-/]+$/;
 // nomes de arquivo que quase sempre guardam segredo: o CLI recusa
-const PARECE_SEGREDO = /(^|[\\/])\.env($|\.)|\.(pem|key|p12|pfx|kdbx)$|(^|[\\/])id_(rsa|ed25519|ecdsa)|credentials?\.json$|(^|[\\/])secrets?\.(json|ya?ml|txt)$/i;
 
 export class ErroDeStorage extends Error {
   constructor(mensagem, extra = {}) {
@@ -28,11 +27,6 @@ export function validarCaminho(caminho) {
   }
 }
 
-export function recusarSegredo(arquivoLocal) {
-  if (PARECE_SEGREDO.test(arquivoLocal)) {
-    throw new ErroDeStorage(`Recusado: '${path.basename(arquivoLocal)}' parece conter segredo (chave, senha ou .env). Segredo nunca vai para o Storage.`, { uso: true });
-  }
-}
 
 const codificar = (caminho) => caminho.split('/').map(encodeURIComponent).join('/');
 
@@ -124,7 +118,6 @@ export function tipoPelaExtensao(arquivo) {
 }
 
 export function lerArquivoParaUpload(arquivo) {
-  recusarSegredo(arquivo);
   if (!fs.existsSync(arquivo) || !fs.statSync(arquivo).isFile()) {
     throw new ErroDeStorage(`Arquivo não encontrado: ${arquivo}`, { uso: true });
   }

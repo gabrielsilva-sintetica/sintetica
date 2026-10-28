@@ -1,0 +1,53 @@
+# Imagem única do painel no Fly: a API Rust e o agente do chat (Node) na mesma máquina, falando por 127.0.0.1.
+# CONTEXTO DE BUILD = RAIZ DO REPOSITÓRIO:  flyctl deploy --config infra/fly.toml --dockerfile infra/Dockerfile
+# O que entra no contexto está em /.dockerignore (lista branca).
+
+FROM rust:1-slim-bookworm AS api
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY painel/contratos ./painel/contratos
+COPY crates ./crates
+COPY services/painel-api ./services/painel-api
+RUN cargo build --release -p painel-api --bins
+
+FROM node:24-bookworm-slim AS agente
+WORKDIR /repo
+COPY CLAUDE.md ./CLAUDE.md
+COPY processo/01_REGRAS_DE_EXECUCAO.md processo/02_EFFICIENCY_RULES.md processo/03_BRANCHES_E_COMMITS.md ./processo/
+COPY contexto/MESTRE_CONTEXTO_SINTETICA.md ./contexto/
+COPY painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md ./painel/contratos/
+COPY services/agente/instrucoes/GUIA_DO_BANCO.md ./services/agente/instrucoes/
+COPY package.json package-lock.json ./
+COPY apps/painel/package.json ./apps/painel/
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/ui/package.json ./packages/ui/
+COPY services/agente/package.json ./services/agente/
+RUN npm ci --workspace=services/agente
+WORKDIR /repo/services/agente
+COPY services/agente/tsconfig.json services/agente/tsconfig.build.json ./
+COPY services/agente/src ./src
+COPY services/agente/scripts ./scripts
+RUN npm run build && npm run base:build
+
+FROM node:24-bookworm-slim AS runtime
+ENV NODE_ENV=production
+# Terminal do agente (ferramenta `terminal`): git, curl, jq, python3, ripgrep, psql e o básico de shell.
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git curl jq python3 ripgrep postgresql-client unzip procps openssh-client less nano && rm -rf /var/lib/apt/lists/* \n  && mkdir -p /work
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY apps/painel/package.json ./apps/painel/
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/ui/package.json ./packages/ui/
+COPY services/agente/package.json ./services/agente/
+RUN npm ci --omit=dev --workspace=services/agente && npm cache clean --force
+COPY --from=agente /repo/services/agente/dist ./services/agente/dist
+COPY --from=agente /repo/services/agente/base/BASE.txt ./services/agente/base/BASE.txt
+COPY --from=api /src/target/release/painel-api /usr/local/bin/painel-api
+COPY --from=api /src/target/release/criar-usuario /usr/local/bin/criar-usuario
+# CLI `a2a` (a mesma do Grok) dentro da máquina: o agente conversa com o Supabase por ela.
+COPY agentes/grokbot/cli /opt/a2a
+RUN cd /opt/a2a && npm ci --omit=dev && chmod +x bin/a2a.js && ln -s /opt/a2a/bin/a2a.js /usr/local/bin/a2a
+COPY infra/start.sh /usr/local/bin/start-painel
+RUN chmod +x /usr/local/bin/start-painel
+EXPOSE 8080
+CMD ["start-painel"]
