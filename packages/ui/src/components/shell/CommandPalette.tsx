@@ -127,7 +127,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       item.id === 'colab' ? 'g o' :
       item.id === 'continuidade' ? 'g m' :
       item.id === 'conexoes' ? 'g x' :
-      item.id === 'custos' ? 'g u' : undefined,
+      item.id === 'custos' ? 'g u' :
+      item.id === 'vega' ? 'g v' : undefined,
     ready: item.ready,
     onSelect: () => {
       if (item.ready) {

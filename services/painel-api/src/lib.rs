@@ -1,8 +1,8 @@
 pub mod acoes;
 pub mod audit;
 pub mod auth;
-pub mod config;
 pub mod conexoes;
+pub mod config;
 pub mod db;
 pub mod drive;
 pub mod erro;
@@ -34,8 +34,13 @@ impl AppState {
     pub fn new(pool: PgPool, config: Config) -> Self {
         let (broadcaster, _) = StreamBroadcaster::new(pool.clone());
         let broadcaster = Arc::new(broadcaster);
-        broadcaster.clone().iniciar_escuta(config.database_url.clone());
-        let drive = config.drive.configuracao().map(conector_drive::DriveClient::new);
+        broadcaster
+            .clone()
+            .iniciar_escuta(config.database_url.clone());
+        let drive = config
+            .drive
+            .configuracao()
+            .map(conector_drive::DriveClient::new);
 
         Self {
             pool,

@@ -37,6 +37,8 @@ export interface AppShellProps {
   breadcrumbs?: Array<{ label: string; href?: string }>;
   sidebarCollapsed?: boolean;
   onSidebarCollapse?: (collapsed: boolean) => void;
+  /** Conteúdo extra no lado direito do cabeçalho, antes da busca (ex.: o avatar e a fala do Vega). */
+  cabecalhoExtra?: React.ReactNode;
 }
 
 const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>> = {
@@ -49,6 +51,7 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   'book-open': BookOpen,
   plug: Plug,
   'bar-chart-3': BarChart3,
+  sparkles: Sparkles,
 };
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -61,7 +64,16 @@ export const AppShell: React.FC<AppShellProps> = ({
   breadcrumbs,
   sidebarCollapsed: propSidebarCollapsed,
   onSidebarCollapse,
+  cabecalhoExtra,
 }) => {
+  // Sem `breadcrumbs`, o nome da tela vem do item de navegação da rota atual (a mais específica).
+  const itemAtual = NAV_ITEMS.filter((i) => currentPath === i.href || (i.href !== '/' && currentPath.startsWith(`${i.href}/`)))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  const segmento = currentPath.split('/').filter(Boolean)[0];
+  const nomeDaTela =
+    breadcrumbs?.[0]?.label ||
+    itemAtual?.label ||
+    (segmento ? segmento.charAt(0).toUpperCase() + segmento.slice(1) : 'Centro de comando');
   // Desktop sidebar collapsed state com persistência
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     if (typeof propSidebarCollapsed === 'boolean') return propSidebarCollapsed;
@@ -135,6 +147,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           m: '/continuidade',
           x: '/conexoes',
           u: '/custos',
+          v: '/vega',
           k: '/_kit',
         };
         const dest = destMap[e.key.toLowerCase()];
@@ -514,13 +527,14 @@ export const AppShell: React.FC<AppShellProps> = ({
               </a>
               <span style={{ color: 'var(--border-strong)' }}>/</span>
               <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-primary)', fontWeight: 600 }}>
-                {breadcrumbs?.[0]?.label || 'Centro de comando'}
+                {nomeDaTela}
               </span>
             </nav>
           </div>
 
-          {/* Lado Direito: Paleta de Comandos e Indicador SSE */}
+          {/* Lado Direito: extra (Vega), Paleta de Comandos e Indicador SSE */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--pad-sm)' }}>
+            {cabecalhoExtra}
             <button
               ref={commandButtonRef}
               type="button"

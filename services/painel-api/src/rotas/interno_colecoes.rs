@@ -48,14 +48,22 @@ async fn chamar(state: &AppState, funcao: &'static str, p: Value) -> Result<Valu
 
 /// Copia só os campos permitidos do corpo para o objeto enviado à função.
 fn so_estes(corpo: &Value, permitidos: &[&str]) -> Result<Map<String, Value>, AppError> {
-    let obj = corpo.as_object().ok_or_else(|| AppError::ValidationFailed("O corpo deve ser um objeto JSON".to_string()))?;
+    let obj = corpo
+        .as_object()
+        .ok_or_else(|| AppError::ValidationFailed("O corpo deve ser um objeto JSON".to_string()))?;
     if let Some(extra) = obj.keys().find(|k| !permitidos.contains(&k.as_str())) {
-        return Err(AppError::ValidationFailed(format!("Campo não permitido: '{extra}'")));
+        return Err(AppError::ValidationFailed(format!(
+            "Campo não permitido: '{extra}'"
+        )));
     }
     Ok(obj.clone())
 }
 
-async fn listar(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn listar(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let mut p = Map::new();
     for chave in ["slug", "project", "cursor"] {
         if let Some(v) = q.get(chave).map(|s| s.trim()).filter(|s| !s.is_empty()) {
@@ -65,30 +73,75 @@ async fn listar(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) ->
     if let Some(n) = q.get("limit").and_then(|v| v.parse::<i64>().ok()) {
         p.insert("limit".to_string(), json!(n.clamp(1, 200)));
     }
-    Ok(Json(chamar(&state, "list_collections", Value::Object(p)).await?))
+    Ok(Json(
+        chamar(&state, "list_collections", Value::Object(p)).await?,
+    ))
 }
 
-async fn consultar(State(state): State<AppState>, _s: Sessao, Json(corpo): Json<Value>) -> Result<Json<Value>, AppError> {
-    let mut p = so_estes(&corpo, &["collection", "key", "id", "tags", "contains", "limit", "cursor", "order"])?;
+async fn consultar(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Json(corpo): Json<Value>,
+) -> Result<Json<Value>, AppError> {
+    let mut p = so_estes(
+        &corpo,
+        &[
+            "collection",
+            "key",
+            "id",
+            "tags",
+            "contains",
+            "limit",
+            "cursor",
+            "order",
+        ],
+    )?;
     if let Some(n) = p.get("limit").and_then(Value::as_i64) {
         p.insert("limit".to_string(), json!(n.clamp(1, 200)));
     }
-    Ok(Json(chamar(&state, "query_records", Value::Object(p)).await?))
+    Ok(Json(
+        chamar(&state, "query_records", Value::Object(p)).await?,
+    ))
 }
 
-async fn gravar(State(state): State<AppState>, _s: Sessao, Json(corpo): Json<Value>) -> Result<Json<Value>, AppError> {
+async fn gravar(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Json(corpo): Json<Value>,
+) -> Result<Json<Value>, AppError> {
     let mut p = so_estes(&corpo, &["collection", "records", "merge", "auto_create"])?;
     // Toda gravação do agente carrega a origem e exige `key` (reenviar o mesmo registro atualiza, nunca duplica).
-    let registros = p.get("records").and_then(Value::as_array).cloned().unwrap_or_default();
-    if registros.iter().any(|r| r.get("key").and_then(Value::as_str).map_or(true, |k| k.trim().is_empty())) {
-        return Err(AppError::ValidationFailed("Cada registro do agente precisa de 'key' (assim reenviar atualiza em vez de duplicar)".to_string()));
+    let registros = p
+        .get("records")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    if registros.iter().any(|r| {
+        r.get("key")
+            .and_then(Value::as_str)
+            .is_none_or(|k| k.trim().is_empty())
+    }) {
+        return Err(AppError::ValidationFailed(
+            "Cada registro do agente precisa de 'key' (assim reenviar atualiza em vez de duplicar)"
+                .to_string(),
+        ));
     }
     p.insert("created_by".to_string(), json!("panel_agent"));
-    let colecao = p.get("collection").and_then(Value::as_str).unwrap_or("").to_string();
+    let colecao = p
+        .get("collection")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
     let resposta = chamar(&state, "put_records", Value::Object(p)).await?;
-    gravar_audit_log(&state.pool, "panel_agent", "interno.collections.put", Some(&colecao), json!({ "records": registros.len() }))
-        .await
-        .ok();
+    gravar_audit_log(
+        &state.pool,
+        "panel_agent",
+        "interno.collections.put",
+        Some(&colecao),
+        json!({ "records": registros.len() }),
+    )
+    .await
+    .ok();
     Ok(Json(resposta))
 }
 

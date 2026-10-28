@@ -121,14 +121,20 @@ enum Commands {
 #[tokio::main]
 async fn main() -> Result<()> {
     tracing_subscriber::registry()
-        .with(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
+        .with(
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()),
+        )
         .with(tracing_subscriber::fmt::layer())
         .init();
 
     let cli = Cli::parse();
 
     let mut config = DriveConfig::from_env().unwrap_or_else(|_| {
-        DriveConfig::new("placeholder_client_id", "placeholder_client_secret", "placeholder_refresh_token")
+        DriveConfig::new(
+            "placeholder_client_id",
+            "placeholder_client_secret",
+            "placeholder_refresh_token",
+        )
     });
 
     if let Some(t_url) = cli.token_url {
@@ -151,7 +157,10 @@ async fn main() -> Result<()> {
             println!("Testando obtenção e renovação do token OAuth...");
             match client.auth().get_access_token().await {
                 Ok(token) => {
-                    println!("Autenticação bem-sucedida! Token obtido (comprimento: {} caracteres)", token.len());
+                    println!(
+                        "Autenticação bem-sucedida! Token obtido (comprimento: {} caracteres)",
+                        token.len()
+                    );
                 }
                 Err(err) => {
                     eprintln!("Falha na autenticação: {}", err);
@@ -162,10 +171,16 @@ async fn main() -> Result<()> {
         Commands::List { folder, limit } => {
             let folder_id = folder.unwrap_or_else(|| client.default_folder().to_string());
 
-            println!("Listando arquivos na pasta {} (limite: {})...", folder_id, limit);
+            println!(
+                "Listando arquivos na pasta {} (limite: {})...",
+                folder_id, limit
+            );
             let list = client.list_files(&folder_id, Some(limit), None).await?;
             println!("\nTotal retornado: {}", list.files.len());
-            println!("{:<36} {:<10} {:<12} {:<20} {}", "ID", "TIPO", "TAMANHO", "MODIFICADO EM", "NOME");
+            println!(
+                "{:<36} {:<10} {:<12} {:<20} NOME",
+                "ID", "TIPO", "TAMANHO", "MODIFICADO EM"
+            );
             println!("{}", "-".repeat(100));
             for f in list.files {
                 let tipo = if f.is_folder() { "Pasta" } else { "Arquivo" };
@@ -181,16 +196,36 @@ async fn main() -> Result<()> {
         }
         Commands::Search { query, folder } => {
             let folder_id = folder;
-            println!("Buscando arquivos com '{}' (pasta: {:?}; sem pasta = Drive inteiro).", query, folder_id);
-            let list = client.search_files(&query, folder_id.as_deref(), Some(50)).await?;
+            println!(
+                "Buscando arquivos com '{}' (pasta: {:?}; sem pasta = Drive inteiro).",
+                query, folder_id
+            );
+            let list = client
+                .search_files(&query, folder_id.as_deref(), Some(50))
+                .await?;
             println!("\nEncontrados: {}", list.files.len());
             for f in list.files {
-                println!("- [{}] {} ({}) -> {}", f.id, f.name, f.formatted_size(), f.drive_link());
+                println!(
+                    "- [{}] {} ({}) -> {}",
+                    f.id,
+                    f.name,
+                    f.formatted_size(),
+                    f.drive_link()
+                );
             }
         }
-        Commands::Upload { file, folder, name, mime, chunk_size } => {
+        Commands::Upload {
+            file,
+            folder,
+            name,
+            mime,
+            chunk_size,
+        } => {
             let folder_id = folder.or(config.root_folder_id.clone());
-            println!("Enviando {:?} para o Drive (pasta: {:?})...", file, folder_id);
+            println!(
+                "Enviando {:?} para o Drive (pasta: {:?})...",
+                file, folder_id
+            );
             let uploaded = client
                 .upload_file(
                     &file,

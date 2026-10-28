@@ -237,7 +237,9 @@ impl DriveClient {
             }
         }
 
-        Err(DriveError::Upload("Fluxo de upload finalizou sem confirmação do Drive".to_string()))
+        Err(DriveError::Upload(
+            "Fluxo de upload finalizou sem confirmação do Drive".to_string(),
+        ))
     }
 
     /// Consulta o estado da sessão de upload no Google Drive (bytes já gravados).

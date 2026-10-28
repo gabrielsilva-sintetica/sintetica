@@ -7,10 +7,16 @@ import { useEffect, useState, type RefObject } from 'react';
 
 type NavegadorComConexao = Navigator & { connection?: { saveData?: boolean } };
 
+/** A consulta de movimento reduzido, ou null onde não há matchMedia (servidor, jsdom, navegador antigo). */
+function consultaDeMovimento(): MediaQueryList | null {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return null;
+  return window.matchMedia('(prefers-reduced-motion: reduce)');
+}
+
 export function movimentoReduzidoAgora(): boolean {
   if (typeof window === 'undefined') return false;
   const economia = Boolean((navigator as NavegadorComConexao).connection?.saveData);
-  return economia || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return economia || Boolean(consultaDeMovimento()?.matches);
 }
 
 export function isMotionOff(): boolean {
@@ -19,8 +25,8 @@ export function isMotionOff(): boolean {
 
 /** Notifica quando a preferência de movimento reduzido muda */
 export function onMotionChange(listener: () => void): () => void {
-  if (typeof window === 'undefined') return () => {};
-  const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mq = consultaDeMovimento();
+  if (!mq) return () => {};
   mq.addEventListener('change', listener);
   return () => {
     mq.removeEventListener('change', listener);
@@ -34,10 +40,11 @@ export function observeActivity(
   rootMargin = '120px 0px'
 ): () => void {
   if (typeof window === 'undefined') return () => {};
-  let inView = false;
+  // Sem IntersectionObserver, o elemento conta como visível (só a aba oculta pausa).
+  let inView = !('IntersectionObserver' in window);
   let tabVisible = !document.hidden;
   const emit = () => onChange(inView && tabVisible);
-  const io = new IntersectionObserver(
+  const io = !('IntersectionObserver' in window) ? null : new IntersectionObserver(
     ([entry]) => {
       inView = entry ? entry.isIntersecting : false;
       emit();
@@ -48,10 +55,10 @@ export function observeActivity(
     tabVisible = !document.hidden;
     emit();
   };
-  io.observe(element);
+  io?.observe(element);
   document.addEventListener('visibilitychange', onVisibility);
   return () => {
-    io.disconnect();
+    io?.disconnect();
     document.removeEventListener('visibilitychange', onVisibility);
   };
 }
@@ -59,11 +66,11 @@ export function observeActivity(
 export function useMovimentoReduzido(): boolean {
   const [reduzido, setReduzido] = useState(false);
   useEffect(() => {
-    const consulta = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const consulta = consultaDeMovimento();
     const atualizar = () => setReduzido(movimentoReduzidoAgora());
     atualizar();
-    consulta.addEventListener('change', atualizar);
-    return () => consulta.removeEventListener('change', atualizar);
+    consulta?.addEventListener('change', atualizar);
+    return () => consulta?.removeEventListener('change', atualizar);
   }, []);
   return reduzido;
 }

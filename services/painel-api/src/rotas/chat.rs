@@ -3,6 +3,7 @@
 //! - `POST /threads/{id}/messages`: repassa o SSE do serviço do agente (`POST {AGENTE_URL}/v1/chat/turn`);
 //! - `POST /actions/{id}/approve | reject`: o clique do usuário. Só no `approve` a API executa a ação e cria o
 //!   comando (`acoes.rs`); depois chama o agente com `action_result`.
+//!
 //! A API só autentica e repassa: quem produz os eventos é `services/agente`. O texto visível da conversa fica em
 //! `chat_messages` (a API grava a mensagem do usuário e a resposta do agente, lida do próprio fluxo SSE).
 use axum::{

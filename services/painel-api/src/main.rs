@@ -20,7 +20,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Gera o arquivo openapi.json localmente se estiver em ambiente de build/dev
     let openapi_json = gerar_openapi_json();
-    if let Ok(_) = std::fs::write("openapi.json", &openapi_json) {
+    if std::fs::write("openapi.json", &openapi_json).is_ok() {
         tracing::info!("openapi.json gerado com sucesso.");
     }
 

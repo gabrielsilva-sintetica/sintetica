@@ -14,6 +14,7 @@ import {
 } from '@painel/ui';
 import { PERIODOS_EM_DIAS, percentualDeCache } from './api';
 import { useCosts } from './useCosts';
+import { BarraDeVidaDoCusto } from './BarraDeVidaDoCusto';
 import type { UsageGroup } from './types';
 import { BarChart3, DollarSign, Layers, Cpu, Table as TableIcon, Sparkles, Zap, Clock, RefreshCw } from 'lucide-react';
 
@@ -97,6 +98,8 @@ export function CostDashboard() {
               A API devolveu só o total, sem agrupar por {[!data.agrupamentos.day && 'dia', !data.agrupamentos.layer && 'camada', !data.agrupamentos.model && 'modelo'].filter(Boolean).join(', ')}. Os quadros desses grupos ficam vazios até o servidor entregar o agrupamento.
             </p>
           ) : null}
+
+          <BarraDeVidaDoCusto gastoUsd={data.total.cost_usd} dias={data.periodo.dias} />
 
           {/* Indicadores */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

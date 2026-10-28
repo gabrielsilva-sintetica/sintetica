@@ -210,12 +210,18 @@ impl DriveClient {
         self.config.root_folder_id.as_deref().unwrap_or("root")
     }
 
-    pub(crate) fn calculate_backoff(&self, attempt: u32, retry_after_secs: Option<u64>) -> Duration {
+    pub(crate) fn calculate_backoff(
+        &self,
+        attempt: u32,
+        retry_after_secs: Option<u64>,
+    ) -> Duration {
         if let Some(secs) = retry_after_secs {
             return Duration::from_secs(secs);
         }
 
-        let exponential = self.base_backoff_ms.saturating_mul(1 << (attempt.min(6) - 1));
+        let exponential = self
+            .base_backoff_ms
+            .saturating_mul(1 << (attempt.min(6) - 1));
         let mut rng = rand::thread_rng();
         let jitter = rng.gen_range(0..200);
         Duration::from_millis(exponential + jitter)
@@ -233,10 +239,18 @@ impl DriveClient {
 
         if let Ok(envelope) = serde_json::from_slice::<GoogleApiErrorEnvelope>(&bytes) {
             if let Some(err) = envelope.error {
-                let code = err.errors.first().and_then(|e| e.reason.clone()).unwrap_or_else(|| {
-                    err.code.map(|c| c.to_string()).unwrap_or_else(|| "api_error".to_string())
-                });
-                let message = err.message.unwrap_or_else(|| "Erro desconhecido da API".to_string());
+                let code = err
+                    .errors
+                    .first()
+                    .and_then(|e| e.reason.clone())
+                    .unwrap_or_else(|| {
+                        err.code
+                            .map(|c| c.to_string())
+                            .unwrap_or_else(|| "api_error".to_string())
+                    });
+                let message = err
+                    .message
+                    .unwrap_or_else(|| "Erro desconhecido da API".to_string());
 
                 if status == 404 {
                     return Err(DriveError::NotFound(message));

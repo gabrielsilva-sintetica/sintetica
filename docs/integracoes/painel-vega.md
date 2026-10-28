@@ -51,23 +51,14 @@ O pacote `packages/vega` é o personagem do agente (contrato 10 revisado). A B8-
 
 Prioridade visual: nascendo > erro > esperando você > concluído > roteando > pensando > repouso. Transição descendente aguarda permanência mínima de 0,7 s.
 
-## 3. Como cada tela adota (depois do merge B)
-- **Layout do painel (`apps/painel/app/(painel)/layout.tsx`)**:
-  - Envolver com `<VegaProvider>`
-  - Incluir `<VegaAbertura />` no topo do layout (executa 1x por sessão via `sessionStorage`, sem bloquear renderização nem preloader)
-  - Acionar `useVegaFavicon(vega.estado)` e `useVegaTitle(vega.pendencias)`
-- **Navegação lateral (`apps/painel/lib/nav.ts`)**:
-  - Adicionar a rota do Vega à lista de navegação:
-    `{ href: '/vega', title: 'Vega', icon: VegaIcon, badge: vega.pendencias > 0 ? String(vega.pendencias) : undefined }`
-- **Cabeçalho**:
-  - `<VegaAvatar tamanho={32} />` e `<VegaFala />`
-- **Chat (`apps/painel/app/(painel)/chat`)**:
-  - Estado de carregamento: usar `<VegaCarregando />` no lugar de spinners genéricos
-  - Coluna de ferramentas: `<VegaRouting ferramenta={vega.ferramenta} />`
-- **Tarefas e execuções**:
-  - `<VegaSequencia />`, `<VegaRodada tentativa={...} />` e `<VegaGarraCaida />` em falhas recuperáveis
-- **Custos**:
-  - `<VegaLifeBar valor={custo} teto={teto} rotulo="Computação" formatar={moeda} />`
+## 3. Como cada tela adota (feito no merge da B8, B11 e B12, sobre a versão publicada)
+- **Layout do painel (`apps/painel/app/(painel)/layout.tsx`):** `<VegaProvider>` em volta do `AppShell`; `VegaNoPainel` (`app/(painel)/VegaNoPainel.tsx`) liga o Vega ao SSE real (`useLiveStream`, desligado no modo demonstração, como o resto do layout), põe o estado no ícone da aba (`useVegaFavicon`) e o prefixo "(n) Vega espera você" no título da tela (`tituloComPendencias`). Na rota `/vega` ele fica quieto: a página tem o próprio Vega.
+- **Eventos reais:** `apps/painel/lib/vega-ao-vivo.ts` converte o evento do SSE (categoria `event`, com `type`, `severity`, `summary` e `data` do contrato 02) para o `EventoVivo` da tabela de reações. A página `/vega` também reage ao fluxo real; o simulador continua, rotulado como demonstração.
+- **Navegação (`packages/ui/src/lib/nav.ts`, fonte única):** item "Vega" (`/vega`, ícone `sparkles`) e atalho `g v`, na barra lateral, na gaveta do celular e na paleta (Ctrl/⌘+K).
+- **Cabeçalho:** `<VegaFala />` e `<VegaAvatar tamanho={32} />` pela nova propriedade `cabecalhoExtra` do `AppShell` (fora da `/vega`).
+- **Chat:** o estado "gerando resposta" (`ChatLoadingState`) mostra o rosto do Vega pensando (`VegaMarca`, decorativa: o contêiner já é o `status` com rótulo).
+- **Custos:** `<VegaLifeBar>` configurável pelo Gabriel no cartão "Barra de vida do custo" (`features/custos/BarraDeVidaDoCusto.tsx`): liga ou desliga, limite em US$ por dia ou para o período mostrado, e a partir de quando aparece (sempre, 50%, 80% ou 100% do limite). Preferência gravada neste navegador.
+- **Ficaram como decisão, não como pendência:** a abertura (`VegaAbertura`) só na `/vega` (no layout ela cobriria a primeira tela de operação de cada sessão); tarefas e execuções sem a garra caída, porque essas telas não têm um estado de falha recuperável com "pegar a garra".
 
 ## 4. Ativos e Ambientação (Adendo B8-21)
 - **Originais fora do Git**: Preservados em `C:\dev\_painel_assets_originais\vega\` (`vega-ceu-constelacao-16x9.jpg`, `vega-campo-luz-nucleo.jpg`, etc.).

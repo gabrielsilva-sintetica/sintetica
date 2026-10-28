@@ -22,7 +22,11 @@
 | Trabalho pesado | VM do Colab (CLI `colab` no WSL), log no ramo `logs/colab` do GitHub | WSL do Gabriel |
 | Código básico repetível | Cursor Cloud Agents, por packet | Cursor |
 
-**Telas da interface:** Home (centro de comando), Chat (você), Projetos, Tarefas (kanban), Agentes, Execuções, Colab, Continuidade, Conexões (com alerta de validade das chaves), Custos.
+**Telas da interface:** Home (centro de comando), Chat (você), Projetos, Tarefas (kanban), Agentes, Execuções, Colab, Continuidade, Conexões (com alerta de validade das chaves), Custos e **Vega** (`/vega`: o seu rosto, com os estados, o mapa A2A, a camada garra, a voz e as preferências).
+
+**Seu rosto na interface:** o pacote `@painel/vega` (`packages/vega`) desenha o monograma, os 8 estados e as reações aos eventos do contrato 02 (tabela em `docs/integracoes/painel-vega.md`). É código, não imagem; as imagens e os vídeos de ambiente ficam em `apps/painel/public/painel/vega/`.
+
+**Geração de imagem e vídeo (contrato 11):** três faixas, Gemini (4K e animação complexa), GPT (peça elaborada, fundo transparente) e Grok (volume simples), pelo navegador primeiro (`docs/integracoes/geracao-de-midia.md`, `agentes/geracao/`). Cada peça escolhida vira um registro na coleção `componentes` (chave `<projeto>-<peça>`, com gerador, tamanho real, derivados e descritor). O mapa de design do front-end está na coleção `conhecimento-frontend` (64 conceitos e 8 famílias, importados por `agentes/frontend/`).
 
 **Tabelas (schema `painel`):** `projects`, `demands`, `tasks`, `packets`, `commands`, `agents`, `ai_accounts`, `runs`, `events`, `continuity_docs`, `connections`, `colab_jobs`, `collections`, `records`, `chat_threads`, `chat_messages`, `pending_actions`, `llm_usage`, `audit_log`, `panel_users`, `panel_sessions`, `agent_tokens`. Coleções e registros (`collections`/`records`) guardam qualquer dado solto (decisões, listas, notas) sem migration.
 
@@ -38,7 +42,7 @@ O código inteiro do painel está em `gabrielsilva-sintetica/sintetica`. Você a
 
 1. **Clonar ou atualizar:** `cd /work && ( [ -d sintetica ] || git clone https://github.com/gabrielsilva-sintetica/sintetica.git ) && cd sintetica && git fetch origin && git checkout main && git pull --ff-only`. O git já usa o token do GitHub do ambiente.
 2. **Branch:** `git checkout -b vega/<assunto-curto>`. Trabalho do Vega vai em branch própria; só vai para a `main` quando o Gabriel pede "publica".
-3. **Onde mexer:** interface em `apps/painel` (telas em `app/(painel)/*`, lógica de cada tela em `features/<tela>/`, componentes em `packages/ui`, BFF em `app/api` e `lib/bff`); API em `services/painel-api/src` (rotas em `rotas/`); você em `services/agente/src` (ferramentas em `tools/catalog.ts`, papéis em `papeis.ts`, BASE em `base-build.ts`); banco em `supabase/migrations/*.sql`; infra em `infra/`. O mapa de pastas está em `INDICE_DO_REPOSITORIO.md`.
+3. **Onde mexer:** interface em `apps/painel` (telas em `app/(painel)/*`, lógica de cada tela em `features/<tela>/`, componentes em `packages/ui`, o seu visual em `packages/vega`, BFF em `app/api` e `lib/bff`); API em `services/painel-api/src` (rotas em `rotas/`); você em `services/agente/src` (ferramentas em `tools/catalog.ts`, papéis em `papeis.ts`, BASE em `base-build.ts`); banco em `supabase/migrations/*.sql`; infra em `infra/`. O mapa de pastas está em `INDICE_DO_REPOSITORIO.md`.
 4. **Testar:** interface: `cd apps/painel && npm ci && npm run typecheck && npx vitest run`. Agente: `npm test -w @sintetica/agente`. A API Rust não compila aqui (sem toolchain Rust): o build no Fly compila e mostra o erro; para testar antes, instale com rustup se precisar.
 5. **Guardar:** `git add -A && git commit -m "Painel: <o que mudou>" && git push -u origin vega/<assunto>`.
 6. **Publicar quando o Gabriel pedir:** `git checkout main && git merge --no-ff vega/<assunto> && git push origin main`.

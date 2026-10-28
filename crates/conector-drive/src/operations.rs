@@ -7,7 +7,8 @@ use serde_json::json;
 use tracing::info;
 
 pub const DEFAULT_FIELDS: &str = "id,name,mimeType,size,modifiedTime,webViewLink,parents";
-pub const LIST_FIELDS: &str = "nextPageToken,files(id,name,mimeType,size,modifiedTime,webViewLink,parents)";
+pub const LIST_FIELDS: &str =
+    "nextPageToken,files(id,name,mimeType,size,modifiedTime,webViewLink,parents)";
 
 // Sem trava de pasta raiz: qualquer ID da conta é acessível. `GOOGLE_DRIVE_ROOT_FOLDER_ID` é só a pasta padrão onde
 // criar coisas (`default_folder`). O que continua é correção, não trava: o ID entra em URL e em consulta, então só o
@@ -105,7 +106,10 @@ impl DriveClient {
         let query = match folder_id {
             Some(folder) => {
                 validate_drive_id(folder)?;
-                format!("'{}' in parents and name contains '{}' and trashed = false", folder, escaped_name)
+                format!(
+                    "'{}' in parents and name contains '{}' and trashed = false",
+                    folder, escaped_name
+                )
             }
             None => format!("name contains '{}' and trashed = false", escaped_name),
         };

@@ -58,16 +58,24 @@ pub struct Sessao(pub String);
 impl FromRequestParts<AppState> for Sessao {
     type Rejection = AppError;
 
-    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, Self::Rejection> {
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &AppState,
+    ) -> Result<Self, Self::Rejection> {
         let chave = parts
             .headers
             .get(header::AUTHORIZATION)
             .and_then(|h| h.to_str().ok())
             .and_then(|v| v.strip_prefix("Bearer "))
             .ok_or_else(|| AppError::Unauthorized("Credencial interna ausente".to_string()))?;
-        let certa: bool = chave.as_bytes().ct_eq(state.config.internal_key.as_bytes()).into();
+        let certa: bool = chave
+            .as_bytes()
+            .ct_eq(state.config.internal_key.as_bytes())
+            .into();
         if !certa {
-            return Err(AppError::Unauthorized("Credencial interna inválida".to_string()));
+            return Err(AppError::Unauthorized(
+                "Credencial interna inválida".to_string(),
+            ));
         }
         let sessao = parts
             .headers
@@ -75,7 +83,9 @@ impl FromRequestParts<AppState> for Sessao {
             .and_then(|h| h.to_str().ok())
             .map(str::trim)
             .filter(|s| !s.is_empty())
-            .ok_or_else(|| AppError::Unauthorized("Sessão do usuário ausente (X-Painel-Session)".to_string()))?;
+            .ok_or_else(|| {
+                AppError::Unauthorized("Sessão do usuário ausente (X-Painel-Session)".to_string())
+            })?;
         Ok(Sessao(sessao.to_string()))
     }
 }
@@ -84,15 +94,18 @@ impl FromRequestParts<AppState> for Sessao {
 type Filtros = Query<HashMap<String, String>>;
 
 fn texto(q: &HashMap<String, String>, chave: &str) -> Option<String> {
-    q.get(chave).map(|s| s.trim()).filter(|s| !s.is_empty()).map(String::from)
+    q.get(chave)
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .map(String::from)
 }
 
 fn uuid_opcional(q: &HashMap<String, String>, chave: &str) -> Result<Option<Uuid>, AppError> {
     match texto(q, chave) {
         None => Ok(None),
-        Some(v) => Uuid::parse_str(&v)
-            .map(Some)
-            .map_err(|_| AppError::ValidationFailed(format!("O filtro '{chave}' deve ser um id (uuid)"))),
+        Some(v) => Uuid::parse_str(&v).map(Some).map_err(|_| {
+            AppError::ValidationFailed(format!("O filtro '{chave}' deve ser um id (uuid)"))
+        }),
     }
 }
 
@@ -104,16 +117,24 @@ fn inteiro_opcional(q: &HashMap<String, String>, chave: &str) -> Result<Option<i
             .ok()
             .filter(|n| *n >= 0)
             .map(Some)
-            .ok_or_else(|| AppError::ValidationFailed(format!("O filtro '{chave}' deve ser um número inteiro não negativo"))),
+            .ok_or_else(|| {
+                AppError::ValidationFailed(format!(
+                    "O filtro '{chave}' deve ser um número inteiro não negativo"
+                ))
+            }),
     }
 }
 
 fn limite(q: &HashMap<String, String>, padrao: i64) -> i64 {
-    texto(q, "limit").and_then(|v| v.parse::<i64>().ok()).unwrap_or(padrao).clamp(1, 200)
+    texto(q, "limit")
+        .and_then(|v| v.parse::<i64>().ok())
+        .unwrap_or(padrao)
+        .clamp(1, 200)
 }
 
 pub(super) fn ler_corpo<T: DeserializeOwned>(corpo: &Bytes) -> Result<T, AppError> {
-    serde_json::from_slice(corpo).map_err(|e| AppError::ValidationFailed(format!("Corpo JSON inválido: {e}")))
+    serde_json::from_slice(corpo)
+        .map_err(|e| AppError::ValidationFailed(format!("Corpo JSON inválido: {e}")))
 }
 
 pub(super) fn chave_idempotencia(h: &HeaderMap) -> Option<String> {
@@ -126,7 +147,11 @@ pub(super) fn chave_idempotencia(h: &HeaderMap) -> Option<String> {
 
 /// Em escritas idempotentes o registro de auditoria guarda a resposta; reenviar a mesma chave devolve essa resposta.
 /// O lock de aviso serializa duas chamadas simultâneas com a mesma chave até o fim da transação.
-pub(super) async fn resposta_anterior(tx: &mut Transaction<'_, Postgres>, acao: &str, chave: &str) -> Result<Option<Value>, AppError> {
+pub(super) async fn resposta_anterior(
+    tx: &mut Transaction<'_, Postgres>,
+    acao: &str,
+    chave: &str,
+) -> Result<Option<Value>, AppError> {
     sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
         .bind(format!("{acao}:{chave}"))
         .execute(&mut **tx)
@@ -167,7 +192,9 @@ async fn id_do_projeto(tx: &mut Transaction<'_, Postgres>, slug: &str) -> Result
 }
 
 fn uuid_de(valor: &str, o_que: &str) -> Result<Uuid, AppError> {
-    Uuid::parse_str(valor.trim()).map_err(|_| AppError::ValidationFailed(format!("{o_que} deve ser um id (uuid): '{valor}'")))
+    Uuid::parse_str(valor.trim()).map_err(|_| {
+        AppError::ValidationFailed(format!("{o_que} deve ser um id (uuid): '{valor}'"))
+    })
 }
 
 // ---------------------------------------------------------------- leituras
@@ -221,7 +248,11 @@ async fn ler_state(State(state): State<AppState>, _s: Sessao) -> Result<Json<Val
     Ok(Json(v))
 }
 
-async fn ler_projects(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn ler_projects(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let v: Value = sqlx::query_scalar(
         r#"
         SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.name), '[]'::jsonb) FROM (
@@ -242,7 +273,11 @@ async fn ler_projects(State(state): State<AppState>, _s: Sessao, Query(q): Filtr
     Ok(Json(v))
 }
 
-async fn ler_demands(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn ler_demands(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let v: Value = sqlx::query_scalar(
         r#"
         SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.created_at DESC, t.id DESC), '[]'::jsonb) FROM (
@@ -267,7 +302,11 @@ async fn ler_demands(State(state): State<AppState>, _s: Sessao, Query(q): Filtro
     Ok(Json(v))
 }
 
-async fn ler_tasks(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn ler_tasks(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let v: Value = sqlx::query_scalar(
         r#"
         SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.created_at DESC, t.id DESC), '[]'::jsonb) FROM (
@@ -301,8 +340,13 @@ async fn ler_tasks(State(state): State<AppState>, _s: Sessao, Query(q): Filtros)
     Ok(Json(v))
 }
 
-async fn ler_task(State(state): State<AppState>, _s: Sessao, Path(id): Path<String>) -> Result<Json<Value>, AppError> {
-    let uid = Uuid::parse_str(id.trim()).map_err(|_| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))?;
+async fn ler_task(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Path(id): Path<String>,
+) -> Result<Json<Value>, AppError> {
+    let uid = Uuid::parse_str(id.trim())
+        .map_err(|_| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))?;
     let v: Option<Value> = sqlx::query_scalar(
         r#"
         SELECT jsonb_build_object(
@@ -328,10 +372,15 @@ async fn ler_task(State(state): State<AppState>, _s: Sessao, Path(id): Path<Stri
     .bind(uid)
     .fetch_optional(&state.pool)
     .await?;
-    v.map(Json).ok_or_else(|| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))
+    v.map(Json)
+        .ok_or_else(|| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))
 }
 
-async fn ler_agents(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn ler_agents(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let v: Value = sqlx::query_scalar(
         r#"
         SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.slug), '[]'::jsonb) FROM (
@@ -370,7 +419,11 @@ async fn ler_accounts(State(state): State<AppState>, _s: Sessao) -> Result<Json<
     Ok(Json(v))
 }
 
-async fn ler_runs(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn ler_runs(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let v: Value = sqlx::query_scalar(
         r#"
         SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.live DESC, t.last_event_at DESC NULLS LAST), '[]'::jsonb) FROM (
@@ -394,7 +447,11 @@ async fn ler_runs(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) 
     Ok(Json(v))
 }
 
-async fn ler_events(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn ler_events(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     // Com `after_seq`: os próximos eventos a partir do cursor. Sem ele: os mais recentes. Sempre do mais velho ao mais novo.
     let v: Value = sqlx::query_scalar(
         r#"
@@ -422,7 +479,11 @@ async fn ler_events(State(state): State<AppState>, _s: Sessao, Query(q): Filtros
     Ok(Json(v))
 }
 
-async fn ler_continuity(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn ler_continuity(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let v: Value = sqlx::query_scalar(
         r#"
         SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.created_at DESC), '[]'::jsonb) FROM (
@@ -447,14 +508,24 @@ async fn ler_continuity(State(state): State<AppState>, _s: Sessao, Query(q): Fil
     Ok(Json(v))
 }
 
-async fn ler_usage(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn ler_usage(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let data = |chave: &str| -> Result<Option<NaiveDate>, AppError> {
         texto(&q, chave)
-            .map(|v| NaiveDate::from_str(&v).map_err(|_| AppError::ValidationFailed(format!("'{chave}' deve ser uma data AAAA-MM-DD"))))
+            .map(|v| {
+                NaiveDate::from_str(&v).map_err(|_| {
+                    AppError::ValidationFailed(format!("'{chave}' deve ser uma data AAAA-MM-DD"))
+                })
+            })
             .transpose()
     };
     let (de, ate) = (data("from")?, data("to")?);
-    Ok(Json(consultar_usage(&state.pool, de, ate, texto(&q, "group")).await?))
+    Ok(Json(
+        consultar_usage(&state.pool, de, ate, texto(&q, "group")).await?,
+    ))
 }
 
 /// Custo agregado de `painel.llm_usage`: `{from, to, group, total:{...}, groups:[{key, cost_usd, input_tokens, output_tokens,
@@ -467,7 +538,9 @@ pub(super) async fn consultar_usage(
 ) -> Result<Value, AppError> {
     if let Some(g) = &grupo {
         if !matches!(g.as_str(), "layer" | "model" | "day") {
-            return Err(AppError::ValidationFailed("'group' deve ser layer, model ou day".to_string()));
+            return Err(AppError::ValidationFailed(
+                "'group' deve ser layer, model ou day".to_string(),
+            ));
         }
     }
     let v: Value = sqlx::query_scalar(
@@ -505,19 +578,33 @@ pub(super) async fn consultar_usage(
 /// Caminho de MD: relativo, só `.md`. Sem filtro de segredo (decisão do Gabriel, 2026-10-28); a chave da `continuity_docs`
 /// é o caminho exato, então `..` e `.` não levam a lugar nenhum além de "não encontrado".
 fn caminho_md_ok(p: &str) -> bool {
-    !p.is_empty() && p.len() <= 300 && p.to_lowercase().ends_with(".md") && !p.starts_with('/') && !p.contains('\\') && !p.contains('\0')
+    !p.is_empty()
+        && p.len() <= 300
+        && p.to_lowercase().ends_with(".md")
+        && !p.starts_with('/')
+        && !p.contains('\\')
+        && !p.contains('\0')
 }
 
 /// Texto de um MD de repositório. A API é dona da lista de repositórios permitidos (`PAINEL_REPOS_PERMITIDOS`);
 /// o texto vem do espelho em `continuity_docs` (a versão mais recente salva pelos agentes).
-async fn ler_repo_md(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn ler_repo_md(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let repo = texto(&q, "repo").unwrap_or_else(|| state.config.repo_padrao());
-    let path = texto(&q, "path").ok_or_else(|| AppError::ValidationFailed("Informe 'path'".to_string()))?;
+    let path = texto(&q, "path")
+        .ok_or_else(|| AppError::ValidationFailed("Informe 'path'".to_string()))?;
     if !state.config.repo_permitido(&repo) {
-        return Err(AppError::Forbidden(format!("O repositório '{repo}' não está na lista PAINEL_REPOS_PERMITIDOS")));
+        return Err(AppError::Forbidden(format!(
+            "O repositório '{repo}' não está na lista PAINEL_REPOS_PERMITIDOS"
+        )));
     }
     if !caminho_md_ok(&path) {
-        return Err(AppError::ValidationFailed("Caminho recusado: use o caminho relativo de um arquivo .md".to_string()));
+        return Err(AppError::ValidationFailed(
+            "Caminho recusado: use o caminho relativo de um arquivo .md".to_string(),
+        ));
     }
     let v: Option<Value> = sqlx::query_scalar(
         r#"
@@ -579,12 +666,18 @@ enum Operacao {
 
 fn titulo_ok(t: &str) -> Result<(), AppError> {
     if t.trim().is_empty() || t.chars().count() > 140 {
-        return Err(AppError::ValidationFailed("O título deve ter de 1 a 140 caracteres".to_string()));
+        return Err(AppError::ValidationFailed(
+            "O título deve ter de 1 a 140 caracteres".to_string(),
+        ));
     }
     Ok(())
 }
 
-async fn demanda_do_projeto(tx: &mut Transaction<'_, Postgres>, demand_id: Uuid, project_id: Uuid) -> Result<(), AppError> {
+async fn demanda_do_projeto(
+    tx: &mut Transaction<'_, Postgres>,
+    demand_id: Uuid,
+    project_id: Uuid,
+) -> Result<(), AppError> {
     let r = sqlx::query("SELECT project_id FROM painel.demands WHERE id = $1")
         .bind(demand_id)
         .fetch_optional(&mut **tx)
@@ -592,14 +685,23 @@ async fn demanda_do_projeto(tx: &mut Transaction<'_, Postgres>, demand_id: Uuid,
         .ok_or_else(|| AppError::NotFound(format!("Demanda '{demand_id}' não encontrada")))?;
     let dono: Uuid = r.get("project_id");
     if dono != project_id {
-        return Err(AppError::ValidationFailed(format!("A demanda '{demand_id}' pertence a outro projeto")));
+        return Err(AppError::ValidationFailed(format!(
+            "A demanda '{demand_id}' pertence a outro projeto"
+        )));
     }
     Ok(())
 }
 
-async fn aplicar_operacao(tx: &mut Transaction<'_, Postgres>, op: Operacao) -> Result<Value, AppError> {
+async fn aplicar_operacao(
+    tx: &mut Transaction<'_, Postgres>,
+    op: Operacao,
+) -> Result<Value, AppError> {
     match op {
-        Operacao::CreateDemand { project, title, description } => {
+        Operacao::CreateDemand {
+            project,
+            title,
+            description,
+        } => {
             titulo_ok(&title)?;
             let project_id = id_do_projeto(tx, &project).await?;
             let id: Uuid = sqlx::query_scalar(
@@ -612,10 +714,20 @@ async fn aplicar_operacao(tx: &mut Transaction<'_, Postgres>, op: Operacao) -> R
             .await?;
             Ok(json!({ "op": "create_demand", "id": id }))
         }
-        Operacao::CreateTask { project, demand_id, title, description, assignee, tags } => {
+        Operacao::CreateTask {
+            project,
+            demand_id,
+            title,
+            description,
+            assignee,
+            tags,
+        } => {
             titulo_ok(&title)?;
             let project_id = id_do_projeto(tx, &project).await?;
-            let demand = demand_id.as_deref().map(|d| uuid_de(d, "demand_id")).transpose()?;
+            let demand = demand_id
+                .as_deref()
+                .map(|d| uuid_de(d, "demand_id"))
+                .transpose()?;
             if let Some(d) = demand {
                 demanda_do_projeto(tx, d, project_id).await?;
             }
@@ -625,7 +737,9 @@ async fn aplicar_operacao(tx: &mut Transaction<'_, Postgres>, op: Operacao) -> R
                         .bind(&slug)
                         .fetch_optional(&mut **tx)
                         .await?
-                        .ok_or_else(|| AppError::NotFound(format!("Agente '{slug}' não encontrado")))?,
+                        .ok_or_else(|| {
+                            AppError::NotFound(format!("Agente '{slug}' não encontrado"))
+                        })?,
                 ),
                 None => None,
             };
@@ -645,23 +759,32 @@ async fn aplicar_operacao(tx: &mut Transaction<'_, Postgres>, op: Operacao) -> R
             .await?;
             Ok(json!({ "op": "create_task", "id": id }))
         }
-        Operacao::UpdateTask { task_id, title, description, status, tags } => {
+        Operacao::UpdateTask {
+            task_id,
+            title,
+            description,
+            status,
+            tags,
+        } => {
             let id = uuid_de(&task_id, "task_id")?;
             if let Some(t) = &title {
                 titulo_ok(t)?;
             }
-            let atual: String = sqlx::query_scalar("SELECT status FROM painel.tasks WHERE id = $1 FOR UPDATE")
-                .bind(id)
-                .fetch_optional(&mut **tx)
-                .await?
-                .ok_or_else(|| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))?;
+            let atual: String =
+                sqlx::query_scalar("SELECT status FROM painel.tasks WHERE id = $1 FOR UPDATE")
+                    .bind(id)
+                    .fetch_optional(&mut **tx)
+                    .await?
+                    .ok_or_else(|| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))?;
             let novo = match &status {
                 Some(s) => {
-                    let novo = TaskStatus::from_str(s)
-                        .map_err(|_| AppError::ValidationFailed(format!("Estado de tarefa inválido: '{s}'")))?;
+                    let novo = TaskStatus::from_str(s).map_err(|_| {
+                        AppError::ValidationFailed(format!("Estado de tarefa inválido: '{s}'"))
+                    })?;
                     if novo == TaskStatus::Canceled {
                         return Err(AppError::ValidationFailed(
-                            "Cancelar exige confirmação: use a ferramenta cancelar_tarefa".to_string(),
+                            "Cancelar exige confirmação: use a ferramenta cancelar_tarefa"
+                                .to_string(),
                         ));
                     }
                     TaskStatus::from_str(&atual)?.transition_to(novo)?;
@@ -685,22 +808,35 @@ async fn aplicar_operacao(tx: &mut Transaction<'_, Postgres>, op: Operacao) -> R
             .await?;
             Ok(json!({ "op": "update_task", "id": id }))
         }
-        Operacao::LinkItem { item_kind, item_id, project, demand_id, concept, tags } => {
+        Operacao::LinkItem {
+            item_kind,
+            item_id,
+            project,
+            demand_id,
+            concept,
+            tags,
+        } => {
             let project_id = match &project {
                 Some(slug) => Some(id_do_projeto(tx, slug).await?),
                 None => None,
             };
-            let demand = demand_id.as_deref().map(|d| uuid_de(d, "demand_id")).transpose()?;
+            let demand = demand_id
+                .as_deref()
+                .map(|d| uuid_de(d, "demand_id"))
+                .transpose()?;
             match item_kind.as_str() {
                 "task" => {
                     let id = uuid_de(&item_id, "item_id")?;
-                    let row = sqlx::query("SELECT project_id, demand_id FROM painel.tasks WHERE id = $1 FOR UPDATE")
-                        .bind(id)
-                        .fetch_optional(&mut **tx)
-                        .await?
-                        .ok_or_else(|| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))?;
+                    let row = sqlx::query(
+                        "SELECT project_id, demand_id FROM painel.tasks WHERE id = $1 FOR UPDATE",
+                    )
+                    .bind(id)
+                    .fetch_optional(&mut **tx)
+                    .await?
+                    .ok_or_else(|| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))?;
                     let projeto_final: Uuid = project_id.unwrap_or_else(|| row.get("project_id"));
-                    let demanda_final: Option<Uuid> = demand.or_else(|| row.get::<Option<Uuid>, _>("demand_id"));
+                    let demanda_final: Option<Uuid> =
+                        demand.or_else(|| row.get::<Option<Uuid>, _>("demand_id"));
                     if let Some(d) = demanda_final {
                         demanda_do_projeto(tx, d, projeto_final).await?;
                     }
@@ -738,18 +874,24 @@ async fn aplicar_operacao(tx: &mut Transaction<'_, Postgres>, op: Operacao) -> R
                     let id: Uuid = match Uuid::parse_str(item_id.trim()) {
                         Ok(u) => u,
                         Err(_) => {
-                            let seq: i64 = item_id
-                                .trim()
-                                .parse()
-                                .map_err(|_| AppError::ValidationFailed("item_id do evento deve ser o id (uuid) ou o seq".to_string()))?;
-                            sqlx::query_scalar::<_, Uuid>("SELECT id FROM painel.events WHERE seq = $1")
-                                .bind(seq)
-                                .fetch_optional(&mut **tx)
-                                .await?
-                                .ok_or_else(|| AppError::NotFound(format!("Evento seq {seq} não encontrado")))?
+                            let seq: i64 = item_id.trim().parse().map_err(|_| {
+                                AppError::ValidationFailed(
+                                    "item_id do evento deve ser o id (uuid) ou o seq".to_string(),
+                                )
+                            })?;
+                            sqlx::query_scalar::<_, Uuid>(
+                                "SELECT id FROM painel.events WHERE seq = $1",
+                            )
+                            .bind(seq)
+                            .fetch_optional(&mut **tx)
+                            .await?
+                            .ok_or_else(|| {
+                                AppError::NotFound(format!("Evento seq {seq} não encontrado"))
+                            })?
                         }
                     };
-                    let organizado = json!({ "demand_id": demand, "concept": concept, "tags": tags });
+                    let organizado =
+                        json!({ "demand_id": demand, "concept": concept, "tags": tags });
                     let r = sqlx::query(
                         r#"
                         UPDATE painel.events
@@ -768,7 +910,9 @@ async fn aplicar_operacao(tx: &mut Transaction<'_, Postgres>, op: Operacao) -> R
                     }
                     Ok(json!({ "op": "link_item", "item_kind": "event", "id": id }))
                 }
-                outro => Err(AppError::ValidationFailed(format!("item_kind '{outro}' inválido: use event ou task"))),
+                outro => Err(AppError::ValidationFailed(format!(
+                    "item_kind '{outro}' inválido: use event ou task"
+                ))),
             }
         }
     }
@@ -782,7 +926,9 @@ async fn organizar(
 ) -> Result<(StatusCode, Json<Value>), AppError> {
     let entrada: OrganizarIn = ler_corpo(&corpo)?;
     if entrada.operations.is_empty() || entrada.operations.len() > 20 {
-        return Err(AppError::ValidationFailed("Envie de 1 a 20 operações".to_string()));
+        return Err(AppError::ValidationFailed(
+            "Envie de 1 a 20 operações".to_string(),
+        ));
     }
     let mut operacoes = Vec::with_capacity(entrada.operations.len());
     for (i, v) in entrada.operations.into_iter().enumerate() {
@@ -801,9 +947,12 @@ async fn organizar(
     let total = operacoes.len();
     let mut resultados = Vec::with_capacity(total);
     for (i, op) in operacoes.into_iter().enumerate() {
-        let mut r = aplicar_operacao(&mut tx, op)
-            .await
-            .map_err(|e| AppError::ValidationFailed(format!("Operação {i} falhou e nada foi aplicado: {}", e.message())))?;
+        let mut r = aplicar_operacao(&mut tx, op).await.map_err(|e| {
+            AppError::ValidationFailed(format!(
+                "Operação {i} falhou e nada foi aplicado: {}",
+                e.message()
+            ))
+        })?;
         r["index"] = json!(i);
         resultados.push(r);
     }
@@ -832,9 +981,10 @@ const CODIGO_PROVISORIO: &str = "PKT-00000000-000";
 
 /// Próximo `PKT-AAAAMMDD-NNN` do dia (fuso de São Paulo). Chamar com o lock de `packet-code` já tomado.
 async fn proximo_codigo(tx: &mut Transaction<'_, Postgres>) -> Result<String, AppError> {
-    let dia: String = sqlx::query_scalar("SELECT to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYYMMDD')")
-        .fetch_one(&mut **tx)
-        .await?;
+    let dia: String =
+        sqlx::query_scalar("SELECT to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYYMMDD')")
+            .fetch_one(&mut **tx)
+            .await?;
     let ultimo: i32 = sqlx::query_scalar(
         "SELECT coalesce(max(substr(code, 14)::int), 0) FROM painel.packets WHERE code ~ ('^PKT-' || $1 || '-[0-9]{3}$')",
     )
@@ -842,7 +992,9 @@ async fn proximo_codigo(tx: &mut Transaction<'_, Postgres>) -> Result<String, Ap
     .fetch_one(&mut **tx)
     .await?;
     if ultimo >= 999 {
-        return Err(AppError::Conflict("Limite de 999 packets por dia atingido".to_string()));
+        return Err(AppError::Conflict(
+            "Limite de 999 packets por dia atingido".to_string(),
+        ));
     }
     Ok(format!("PKT-{dia}-{:03}", ultimo + 1))
 }
@@ -854,14 +1006,24 @@ async fn rascunhar_packet(
     corpo: Bytes,
 ) -> Result<(StatusCode, Json<Value>), AppError> {
     let entrada: PacketsIn = ler_corpo(&corpo)?;
-    if entrada.schema.as_deref().is_some_and(|s| s != "a2a.packet.v1") {
-        return Err(AppError::ValidationFailed("schema deve ser a2a.packet.v1".to_string()));
+    if entrada
+        .schema
+        .as_deref()
+        .is_some_and(|s| s != "a2a.packet.v1")
+    {
+        return Err(AppError::ValidationFailed(
+            "schema deve ser a2a.packet.v1".to_string(),
+        ));
     }
     if entrada.status.as_deref().is_some_and(|s| s != "draft") {
-        return Err(AppError::ValidationFailed("Só é possível criar packet em 'draft'".to_string()));
+        return Err(AppError::ValidationFailed(
+            "Só é possível criar packet em 'draft'".to_string(),
+        ));
     }
     let Value::Object(mut packet) = entrada.packet else {
-        return Err(AppError::ValidationFailed("'packet' deve ser um objeto".to_string()));
+        return Err(AppError::ValidationFailed(
+            "'packet' deve ser um objeto".to_string(),
+        ));
     };
     packet.insert("schema".to_string(), json!("a2a.packet.v1"));
     // O código é da API: o que o agente mandar é ignorado. Valida com um código provisório antes de pegar o lock.
@@ -875,7 +1037,11 @@ async fn rascunhar_packet(
             return Ok((StatusCode::OK, Json(anterior)));
         }
     }
-    let slug = packet.get("project").and_then(Value::as_str).unwrap_or_default().to_string();
+    let slug = packet
+        .get("project")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
     let project_id = id_do_projeto(&mut tx, &slug).await?;
 
     sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended('packet-code', 0))")
@@ -987,26 +1153,41 @@ struct UsoIn {
 }
 
 fn como_i32(n: i64, campo: &str) -> Result<i32, AppError> {
-    i32::try_from(n)
-        .ok()
-        .filter(|v| *v >= 0)
-        .ok_or_else(|| AppError::ValidationFailed(format!("'{campo}' deve estar entre 0 e 2147483647")))
+    i32::try_from(n).ok().filter(|v| *v >= 0).ok_or_else(|| {
+        AppError::ValidationFailed(format!("'{campo}' deve estar entre 0 e 2147483647"))
+    })
 }
 
-async fn gravar_usage(State(state): State<AppState>, _s: Sessao, corpo: Bytes) -> Result<(StatusCode, Json<Value>), AppError> {
+async fn gravar_usage(
+    State(state): State<AppState>,
+    _s: Sessao,
+    corpo: Bytes,
+) -> Result<(StatusCode, Json<Value>), AppError> {
     let u: UsoIn = ler_corpo(&corpo)?;
     if !matches!(u.layer.as_str(), "scout" | "worker" | "manager") {
-        return Err(AppError::ValidationFailed("'layer' deve ser scout, worker ou manager".to_string()));
+        return Err(AppError::ValidationFailed(
+            "'layer' deve ser scout, worker ou manager".to_string(),
+        ));
     }
     if u.request_id.trim().is_empty() || u.request_id.len() > 200 || u.model.trim().is_empty() {
-        return Err(AppError::ValidationFailed("'request_id' e 'model' são obrigatórios".to_string()));
+        return Err(AppError::ValidationFailed(
+            "'request_id' e 'model' são obrigatórios".to_string(),
+        ));
     }
     if !u.cost_usd.is_finite() || u.cost_usd < 0.0 || u.cost_usd >= 1.0e6 {
-        return Err(AppError::ValidationFailed("'cost_usd' deve ser um número entre 0 e 999999".to_string()));
+        return Err(AppError::ValidationFailed(
+            "'cost_usd' deve ser um número entre 0 e 999999".to_string(),
+        ));
     }
     // Uma conversa ou tarefa que não existe mais não deve perder o custo: a ligação fica vazia.
-    let thread = u.thread_id.as_deref().and_then(|t| Uuid::parse_str(t.trim()).ok());
-    let task = u.task_id.as_deref().and_then(|t| Uuid::parse_str(t.trim()).ok());
+    let thread = u
+        .thread_id
+        .as_deref()
+        .and_then(|t| Uuid::parse_str(t.trim()).ok());
+    let task = u
+        .task_id
+        .as_deref()
+        .and_then(|t| Uuid::parse_str(t.trim()).ok());
     let id: Option<Uuid> = sqlx::query_scalar(
         r#"
         INSERT INTO painel.llm_usage
@@ -1033,13 +1214,20 @@ async fn gravar_usage(State(state): State<AppState>, _s: Sessao, corpo: Bytes) -
     .fetch_optional(&state.pool)
     .await?;
     match id {
-        Some(id) => Ok((StatusCode::CREATED, Json(json!({ "id": id, "status": "recorded" })))),
+        Some(id) => Ok((
+            StatusCode::CREATED,
+            Json(json!({ "id": id, "status": "recorded" })),
+        )),
         None => {
-            let existente: Option<Uuid> = sqlx::query_scalar("SELECT id FROM painel.llm_usage WHERE request_id = $1")
-                .bind(u.request_id.trim())
-                .fetch_optional(&state.pool)
-                .await?;
-            Ok((StatusCode::OK, Json(json!({ "id": existente, "status": "duplicated" }))))
+            let existente: Option<Uuid> =
+                sqlx::query_scalar("SELECT id FROM painel.llm_usage WHERE request_id = $1")
+                    .bind(u.request_id.trim())
+                    .fetch_optional(&state.pool)
+                    .await?;
+            Ok((
+                StatusCode::OK,
+                Json(json!({ "id": existente, "status": "duplicated" })),
+            ))
         }
     }
 }
@@ -1071,10 +1259,14 @@ async fn criar_pending_action(
     }
     let resumo = p.summary.trim();
     if resumo.is_empty() || resumo.chars().count() > 300 {
-        return Err(AppError::ValidationFailed("'summary' deve ter de 1 a 300 caracteres".to_string()));
+        return Err(AppError::ValidationFailed(
+            "'summary' deve ter de 1 a 300 caracteres".to_string(),
+        ));
     }
     if !p.args.is_object() {
-        return Err(AppError::ValidationFailed("'args' deve ser um objeto".to_string()));
+        return Err(AppError::ValidationFailed(
+            "'args' deve ser um objeto".to_string(),
+        ));
     }
     // Falha cedo: argumentos que a aprovação não conseguiria executar não viram botão.
     acoes::interpretar(&p.tool, &p.args)?;
@@ -1091,7 +1283,9 @@ async fn criar_pending_action(
         .fetch_optional(&mut *tx)
         .await?;
     if existe.is_none() {
-        return Err(AppError::NotFound(format!("Conversa '{thread_id}' não encontrada")));
+        return Err(AppError::NotFound(format!(
+            "Conversa '{thread_id}' não encontrada"
+        )));
     }
     let row = sqlx::query(
         r#"
@@ -1145,7 +1339,11 @@ async fn criar_pending_action(
     Ok((StatusCode::CREATED, Json(resposta)))
 }
 
-async fn ler_pending_action(State(state): State<AppState>, _s: Sessao, Path(id): Path<String>) -> Result<Json<Value>, AppError> {
+async fn ler_pending_action(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Path(id): Path<String>,
+) -> Result<Json<Value>, AppError> {
     let nao_achou = || AppError::NotFound(format!("Ação pendente '{id}' não encontrada"));
     let uid = Uuid::parse_str(id.trim()).map_err(|_| nao_achou())?;
     // Venceu sem decisão: passa a `expired` na leitura (a conferência do agente nunca vê `pending` vencida).

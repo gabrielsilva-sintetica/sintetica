@@ -5,25 +5,23 @@ use axum::{
     routing::{get, patch, post},
     Json, Router,
 };
+use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use chrono::NaiveDate;
 use sqlx::Row;
 use uuid::Uuid;
 
+use crate::{acoes, audit::gravar_audit_log, erro::AppError, AppState};
 use a2a_core::{TaskPacket, TaskStatus};
-use crate::{
-    acoes,
-    audit::gravar_audit_log,
-    erro::AppError,
-    AppState,
-};
 
 pub fn rotas() -> Router<AppState> {
     Router::new()
         // Projetos
         .route("/projects", get(listar_projetos).post(criar_projeto))
-        .route("/projects/{slug}", get(obter_projeto).patch(atualizar_projeto))
+        .route(
+            "/projects/{slug}",
+            get(obter_projeto).patch(atualizar_projeto),
+        )
         // Demandas
         .route("/demands", get(listar_demandas).post(criar_demanda))
         .route("/demands/{id}", get(obter_demanda).patch(atualizar_demanda))
@@ -145,7 +143,9 @@ async fn criar_projeto(
     .await
     .ok();
 
-    Ok(Json(json!({ "id": id, "slug": payload.slug, "status": "active" })))
+    Ok(Json(
+        json!({ "id": id, "slug": payload.slug, "status": "active" }),
+    ))
 }
 
 async fn obter_projeto(
@@ -183,7 +183,10 @@ async fn obter_projeto(
                 "updated_at": updated_at
             })))
         }
-        None => Err(AppError::NotFound(format!("Projeto '{}' não encontrado", slug))),
+        None => Err(AppError::NotFound(format!(
+            "Projeto '{}' não encontrado",
+            slug
+        ))),
     }
 }
 
@@ -235,7 +238,10 @@ async fn atualizar_projeto(
             .ok();
             Ok(Json(json!({ "id": id, "slug": slug, "status": status })))
         }
-        None => Err(AppError::NotFound(format!("Projeto '{}' não encontrado", slug))),
+        None => Err(AppError::NotFound(format!(
+            "Projeto '{}' não encontrado",
+            slug
+        ))),
     }
 }
 
@@ -316,7 +322,12 @@ async fn criar_demanda(
 
     let project_id: Uuid = match p_row {
         Some(r) => r.get("id"),
-        None => return Err(AppError::NotFound(format!("Projeto '{}' não encontrado", payload.project_slug))),
+        None => {
+            return Err(AppError::NotFound(format!(
+                "Projeto '{}' não encontrado",
+                payload.project_slug
+            )))
+        }
     };
 
     let row = sqlx::query(
@@ -347,7 +358,9 @@ async fn criar_demanda(
     .await
     .ok();
 
-    Ok(Json(json!({ "id": id, "title": payload.title, "status": "open" })))
+    Ok(Json(
+        json!({ "id": id, "title": payload.title, "status": "open" }),
+    ))
 }
 
 async fn obter_demanda(
@@ -385,7 +398,10 @@ async fn obter_demanda(
                 "updated_at": updated_at
             })))
         }
-        None => Err(AppError::NotFound(format!("Demanda '{}' não encontrada", id))),
+        None => Err(AppError::NotFound(format!(
+            "Demanda '{}' não encontrada",
+            id
+        ))),
     }
 }
 
@@ -440,7 +456,10 @@ async fn atualizar_demanda(
             .ok();
             Ok(Json(json!({ "id": id, "title": title, "status": status })))
         }
-        None => Err(AppError::NotFound(format!("Demanda '{}' não encontrada", id))),
+        None => Err(AppError::NotFound(format!(
+            "Demanda '{}' não encontrada",
+            id
+        ))),
     }
 }
 
@@ -545,7 +564,12 @@ async fn criar_tarefa(
 
     let project_id: Uuid = match p_row {
         Some(r) => r.get("id"),
-        None => return Err(AppError::NotFound(format!("Projeto '{}' não encontrado", payload.project_slug))),
+        None => {
+            return Err(AppError::NotFound(format!(
+                "Projeto '{}' não encontrado",
+                payload.project_slug
+            )))
+        }
     };
 
     let acceptance_val = payload.acceptance.unwrap_or_else(|| json!([]));
@@ -585,7 +609,9 @@ async fn criar_tarefa(
     .await
     .ok();
 
-    Ok(Json(json!({ "id": id, "title": payload.title, "status": "backlog" })))
+    Ok(Json(
+        json!({ "id": id, "title": payload.title, "status": "backlog" }),
+    ))
 }
 
 async fn obter_tarefa(
@@ -647,7 +673,10 @@ async fn obter_tarefa(
                 "updated_at": updated_at
             })))
         }
-        None => Err(AppError::NotFound(format!("Tarefa '{}' não encontrada", id))),
+        None => Err(AppError::NotFound(format!(
+            "Tarefa '{}' não encontrada",
+            id
+        ))),
     }
 }
 
@@ -704,9 +733,14 @@ async fn atualizar_tarefa(
             )
             .await
             .ok();
-            Ok(Json(json!({ "id": id, "title": title, "status": status, "progress": progress })))
+            Ok(Json(
+                json!({ "id": id, "title": title, "status": status, "progress": progress }),
+            ))
         }
-        None => Err(AppError::NotFound(format!("Tarefa '{}' não encontrada", id))),
+        None => Err(AppError::NotFound(format!(
+            "Tarefa '{}' não encontrada",
+            id
+        ))),
     }
 }
 
@@ -731,7 +765,8 @@ async fn mover_tarefa(
         .await
         .map_err(AppError::Database)?;
 
-    let task_row = task_row.ok_or_else(|| AppError::NotFound(format!("Tarefa '{}' não encontrada", id)))?;
+    let task_row =
+        task_row.ok_or_else(|| AppError::NotFound(format!("Tarefa '{}' não encontrada", id)))?;
     let db_status: String = task_row.get("status");
 
     let atual: TaskStatus = db_status.parse()?;
@@ -853,7 +888,12 @@ async fn criar_packet(
 
     let project_id: Uuid = match p_row {
         Some(r) => r.get("id"),
-        None => return Err(AppError::NotFound(format!("Projeto '{}' não encontrado", packet.project))),
+        None => {
+            return Err(AppError::NotFound(format!(
+                "Projeto '{}' não encontrado",
+                packet.project
+            )))
+        }
     };
 
     let task_row = sqlx::query(
@@ -901,7 +941,9 @@ async fn criar_packet(
     .await
     .ok();
 
-    Ok(Json(json!({ "id": packet_id, "code": packet.code, "status": "draft" })))
+    Ok(Json(
+        json!({ "id": packet_id, "code": packet.code, "status": "draft" }),
+    ))
 }
 
 async fn obter_packet(
@@ -941,7 +983,10 @@ async fn obter_packet(
                 "completed_at": completed_at
             })))
         }
-        None => Err(AppError::NotFound(format!("Packet '{}' não encontrado", code))),
+        None => Err(AppError::NotFound(format!(
+            "Packet '{}' não encontrado",
+            code
+        ))),
     }
 }
 
@@ -951,12 +996,23 @@ async fn despachar_packet(
     State(state): State<AppState>,
     Path(code): Path<String>,
 ) -> Result<impl IntoResponse, AppError> {
-    let origem = acoes::Origem { created_by: "human", thread_id: None };
+    let origem = acoes::Origem {
+        created_by: "human",
+        thread_id: None,
+    };
     let mut tx = state.pool.begin().await?;
     let r = acoes::despachar_packet(&mut tx, origem, &code, None).await?;
-    gravar_audit_log_tx(&mut tx, "dispatch_packet", &code, json!({ "command_id": r["command_id"] })).await?;
+    gravar_audit_log_tx(
+        &mut tx,
+        "dispatch_packet",
+        &code,
+        json!({ "command_id": r["command_id"] }),
+    )
+    .await?;
     tx.commit().await?;
-    Ok(Json(json!({ "status": "dispatched", "code": code, "command_id": r["command_id"], "target": r["target"] })))
+    Ok(Json(
+        json!({ "status": "dispatched", "code": code, "command_id": r["command_id"], "target": r["target"] }),
+    ))
 }
 
 async fn gravar_audit_log_tx(
@@ -965,12 +1021,14 @@ async fn gravar_audit_log_tx(
     alvo: &str,
     dados: Value,
 ) -> Result<(), AppError> {
-    sqlx::query("INSERT INTO painel.audit_log (actor, action, target, data) VALUES ('human', $1, $2, $3)")
-        .bind(acao)
-        .bind(alvo)
-        .bind(dados)
-        .execute(&mut **tx)
-        .await?;
+    sqlx::query(
+        "INSERT INTO painel.audit_log (actor, action, target, data) VALUES ('human', $1, $2, $3)",
+    )
+    .bind(acao)
+    .bind(alvo)
+    .bind(dados)
+    .execute(&mut **tx)
+    .await?;
     Ok(())
 }
 
@@ -1043,7 +1101,10 @@ async fn obter_agente(
                 "capabilities": capabilities
             })))
         }
-        None => Err(AppError::NotFound(format!("Agente '{}' não encontrado", slug))),
+        None => Err(AppError::NotFound(format!(
+            "Agente '{}' não encontrado",
+            slug
+        ))),
     }
 }
 
@@ -1136,7 +1197,10 @@ async fn atualizar_conta(
                 "limit_resets_at": limit_resets_at
             })))
         }
-        None => Err(AppError::NotFound(format!("Conta '{}' não encontrada", label))),
+        None => Err(AppError::NotFound(format!(
+            "Conta '{}' não encontrada",
+            label
+        ))),
     }
 }
 
@@ -1225,7 +1289,10 @@ async fn obter_run(
                 "ended_at": ended_at
             })))
         }
-        None => Err(AppError::NotFound(format!("Execução '{}' não encontrada", id))),
+        None => Err(AppError::NotFound(format!(
+            "Execução '{}' não encontrada",
+            id
+        ))),
     }
 }
 
@@ -1365,7 +1432,9 @@ async fn listar_comandos(State(state): State<AppState>) -> Result<impl IntoRespo
 }
 
 /// Comandos que esperam a confirmação da pessoa (`status = awaiting_confirmation`), os mais antigos primeiro.
-async fn listar_comandos_pendentes(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+async fn listar_comandos_pendentes(
+    State(state): State<AppState>,
+) -> Result<impl IntoResponse, AppError> {
     let rows = sqlx::query(
         r#"
         SELECT c.id, c.seq, c.target_agent_id, a.slug AS target_agent_slug, c.target_tool, c.kind, c.status, c.payload,
@@ -1439,11 +1508,20 @@ async fn criar_comando(
 
     let agent_id: Uuid = match a_row {
         Some(r) => r.get("id"),
-        None => return Err(AppError::NotFound(format!("Agente '{}' não encontrado", payload.target_agent_slug))),
+        None => {
+            return Err(AppError::NotFound(format!(
+                "Agente '{}' não encontrado",
+                payload.target_agent_slug
+            )))
+        }
     };
 
     let req_conf = payload.requires_confirmation.unwrap_or(false);
-    let status = if req_conf { "awaiting_confirmation" } else { "pending" };
+    let status = if req_conf {
+        "awaiting_confirmation"
+    } else {
+        "pending"
+    };
 
     let row = sqlx::query(
         r#"
@@ -1492,10 +1570,20 @@ async fn confirmar_comando(
         Some(row) => {
             let id_res: Uuid = row.get("id");
             let status: String = row.get("status");
-            gravar_audit_log(&state.pool, "human", "confirm_command", Some(&id.to_string()), json!({})).await.ok();
+            gravar_audit_log(
+                &state.pool,
+                "human",
+                "confirm_command",
+                Some(&id.to_string()),
+                json!({}),
+            )
+            .await
+            .ok();
             Ok(Json(json!({ "id": id_res, "status": status })))
         }
-        None => Err(AppError::Conflict("Comando não está aguardando confirmação".to_string())),
+        None => Err(AppError::Conflict(
+            "Comando não está aguardando confirmação".to_string(),
+        )),
     }
 }
 
@@ -1515,10 +1603,20 @@ async fn cancelar_comando(
         Some(row) => {
             let id_res: Uuid = row.get("id");
             let status: String = row.get("status");
-            gravar_audit_log(&state.pool, "human", "cancel_command", Some(&id.to_string()), json!({})).await.ok();
+            gravar_audit_log(
+                &state.pool,
+                "human",
+                "cancel_command",
+                Some(&id.to_string()),
+                json!({}),
+            )
+            .await
+            .ok();
             Ok(Json(json!({ "id": id_res, "status": status })))
         }
-        None => Err(AppError::Conflict("Comando não encontrado ou já encerrado".to_string())),
+        None => Err(AppError::Conflict(
+            "Comando não encontrado ou já encerrado".to_string(),
+        )),
     }
 }
 
@@ -1609,7 +1707,10 @@ async fn obter_colab_job(
                 "created_at": created_at
             })))
         }
-        None => Err(AppError::NotFound(format!("Job Colab '{}' não encontrado", id))),
+        None => Err(AppError::NotFound(format!(
+            "Job Colab '{}' não encontrado",
+            id
+        ))),
     }
 }
 
@@ -1690,7 +1791,10 @@ async fn obter_continuidade(
                 "created_at": created_at
             })))
         }
-        None => Err(AppError::NotFound(format!("Documento de continuidade '{}' não encontrado", id))),
+        None => Err(AppError::NotFound(format!(
+            "Documento de continuidade '{}' não encontrado",
+            id
+        ))),
     }
 }
 
@@ -1762,7 +1866,12 @@ async fn criar_conexao(
     State(state): State<AppState>,
     Json(payload): Json<CriarConexaoPayload>,
 ) -> Result<impl IntoResponse, AppError> {
-    let expira = payload.expires_at.as_deref().filter(|t| !t.trim().is_empty()).map(ler_expiracao).transpose()?;
+    let expira = payload
+        .expires_at
+        .as_deref()
+        .filter(|t| !t.trim().is_empty())
+        .map(ler_expiracao)
+        .transpose()?;
     let row = sqlx::query(
         r#"
         INSERT INTO painel.connections (slug, kind, name, base_url, doc_path, secret_name, notes, expires_at)
@@ -1794,7 +1903,9 @@ async fn criar_conexao(
     .await
     .ok();
 
-    Ok(Json(json!({ "id": id, "slug": payload.slug, "status": "unknown", "expires_at": expira })))
+    Ok(Json(
+        json!({ "id": id, "slug": payload.slug, "status": "unknown", "expires_at": expira }),
+    ))
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -1823,7 +1934,12 @@ async fn atualizar_conexao(
 ) -> Result<impl IntoResponse, AppError> {
     // `expires_at`: ausente = mantém; null (ou texto vazio) = limpa; texto = nova data.
     let mexe_na_expiracao = payload.expires_at.is_some();
-    let nova_expiracao = match payload.expires_at.as_ref().and_then(|v| v.as_deref()).filter(|t| !t.trim().is_empty()) {
+    let nova_expiracao = match payload
+        .expires_at
+        .as_ref()
+        .and_then(|v| v.as_deref())
+        .filter(|t| !t.trim().is_empty())
+    {
         Some(t) => Some(ler_expiracao(t)?),
         None => None,
     };
@@ -1864,9 +1980,14 @@ async fn atualizar_conexao(
             )
             .await
             .ok();
-            Ok(Json(json!({ "id": id, "slug": slug, "status": status, "expires_at": expires_at })))
+            Ok(Json(
+                json!({ "id": id, "slug": slug, "status": status, "expires_at": expires_at }),
+            ))
         }
-        None => Err(AppError::NotFound(format!("Conexão '{}' não encontrada", slug))),
+        None => Err(AppError::NotFound(format!(
+            "Conexão '{}' não encontrada",
+            slug
+        ))),
     }
 }
 
@@ -1875,12 +1996,14 @@ async fn verificar_conexao(
     Path(slug): Path<String>,
 ) -> Result<impl IntoResponse, AppError> {
     // Checagem de verdade (B9 T6b): ver `conexoes.rs`. A rota não pede confirmação (nunca pediu: é o botão "verificar agora").
-    let linha = sqlx::query("SELECT id, kind, base_url, secret_name FROM painel.connections WHERE slug = $1")
-        .bind(&slug)
-        .fetch_optional(&state.pool)
-        .await
-        .map_err(AppError::Database)?
-        .ok_or_else(|| AppError::NotFound(format!("Conexão '{}' não encontrada", slug)))?;
+    let linha = sqlx::query(
+        "SELECT id, kind, base_url, secret_name FROM painel.connections WHERE slug = $1",
+    )
+    .bind(&slug)
+    .fetch_optional(&state.pool)
+    .await
+    .map_err(AppError::Database)?
+    .ok_or_else(|| AppError::NotFound(format!("Conexão '{}' não encontrada", slug)))?;
     let id: Uuid = linha.get("id");
     let conexao = crate::conexoes::Conexao {
         slug: slug.clone(),
@@ -1941,11 +2064,15 @@ pub struct UsageQuery {
 }
 
 fn data_aaaa_mm_dd(v: &str, campo: &str) -> Result<NaiveDate, AppError> {
-    NaiveDate::parse_from_str(v.trim(), "%Y-%m-%d").map_err(|_| AppError::ValidationFailed(format!("'{campo}' deve ser uma data AAAA-MM-DD")))
+    NaiveDate::parse_from_str(v.trim(), "%Y-%m-%d")
+        .map_err(|_| AppError::ValidationFailed(format!("'{campo}' deve ser uma data AAAA-MM-DD")))
 }
 
 /// Traduz `period` em (de, até), em datas de São Paulo (UTC-3, sem horário de verão desde 2019).
-pub fn periodo_do_usage(period: &str, hoje: NaiveDate) -> Result<(Option<NaiveDate>, Option<NaiveDate>), AppError> {
+pub fn periodo_do_usage(
+    period: &str,
+    hoje: NaiveDate,
+) -> Result<(Option<NaiveDate>, Option<NaiveDate>), AppError> {
     use chrono::Datelike;
     let p = period.trim().to_lowercase();
     match p.as_str() {
@@ -1954,12 +2081,22 @@ pub fn periodo_do_usage(period: &str, hoje: NaiveDate) -> Result<(Option<NaiveDa
         "month" | "mes" | "mês" => Ok((hoje.with_day(1), Some(hoje))),
         _ => {
             if let Some((a, b)) = p.split_once("..") {
-                return Ok((Some(data_aaaa_mm_dd(a, "period")?), Some(data_aaaa_mm_dd(b, "period")?)));
+                return Ok((
+                    Some(data_aaaa_mm_dd(a, "period")?),
+                    Some(data_aaaa_mm_dd(b, "period")?),
+                ));
             }
-            if let Some(n) = p.strip_suffix('d').and_then(|n| n.parse::<i64>().ok()).filter(|n| (1..=3650).contains(n)) {
+            if let Some(n) = p
+                .strip_suffix('d')
+                .and_then(|n| n.parse::<i64>().ok())
+                .filter(|n| (1..=3650).contains(n))
+            {
                 return Ok((Some(hoje - chrono::Duration::days(n - 1)), Some(hoje)));
             }
-            Err(AppError::ValidationFailed("'period' deve ser today, 7d, 30d, month, all ou AAAA-MM-DD..AAAA-MM-DD".to_string()))
+            Err(AppError::ValidationFailed(
+                "'period' deve ser today, 7d, 30d, month, all ou AAAA-MM-DD..AAAA-MM-DD"
+                    .to_string(),
+            ))
         }
     }
 }
@@ -1967,7 +2104,10 @@ pub fn periodo_do_usage(period: &str, hoje: NaiveDate) -> Result<(Option<NaiveDa
 /// Custo de IA. `{from, to, group, period, total:{cost_usd, input_tokens, output_tokens, cache_write_tokens, cache_read_tokens, calls},
 /// groups:[{key, cost_usd, input_tokens, output_tokens, cache_write_tokens, cache_read_tokens, calls}]}`. Os campos antigos
 /// (`total_cost_usd`, `input_tokens`, `output_tokens`, `cache_read_tokens`) continuam na raiz.
-async fn obter_usage(State(state): State<AppState>, Query(q): Query<UsageQuery>) -> Result<impl IntoResponse, AppError> {
+async fn obter_usage(
+    State(state): State<AppState>,
+    Query(q): Query<UsageQuery>,
+) -> Result<impl IntoResponse, AppError> {
     let hoje = (chrono::Utc::now() - chrono::Duration::hours(3)).date_naive();
     let (mut de, mut ate) = match q.period.as_deref() {
         Some(p) => periodo_do_usage(p, hoje)?,
@@ -1979,7 +2119,10 @@ async fn obter_usage(State(state): State<AppState>, Query(q): Query<UsageQuery>)
     if let Some(t) = q.to.as_deref().filter(|v| !v.trim().is_empty()) {
         ate = Some(data_aaaa_mm_dd(t, "to")?);
     }
-    let grupo = q.group.map(|g| g.trim().to_string()).filter(|g| !g.is_empty());
+    let grupo = q
+        .group
+        .map(|g| g.trim().to_string())
+        .filter(|g| !g.is_empty());
     let mut v = super::interno::consultar_usage(&state.pool, de, ate, grupo).await?;
     let total = v["total"].clone();
     v["period"] = json!(q.period);

@@ -40,6 +40,9 @@ import {
   type VegaEstado,
   type VegaModo,
 } from '@painel/vega';
+import { useLiveStream } from '../../../lib/use-live-stream';
+import { useEmDemonstracao } from '../../../lib/use-demo';
+import { paraEventoVivo } from '../../../lib/vega-ao-vivo';
 
 /** Sprite de luz gerado (GPT, B8-4): AVIF com trilha de alfa e WebP de reserva. Sempre decorativo. */
 function SpriteDeLuz({
@@ -197,6 +200,19 @@ function VegaPaginaInterna() {
   const [mostrarAbertura, setMostrarAbertura] = useState(false);
   const [custoSimulado, setCustoSimulado] = useState(3.1);
   const [golpeNaoVisto, setGolpeNaoVisto] = useState(false);
+
+  // Ao vivo de verdade: cada evento do contrato 02 que chega pelo SSE da API passa pela mesma tabela de reações
+  // do simulador (que continua abaixo, rotulado como demonstração). No modo demonstração não há fluxo (como no layout).
+  const demonstracao = useEmDemonstracao();
+  useLiveStream({
+    enabled: !demonstracao,
+    onEvent: (e) => {
+      const evento = paraEventoVivo(e);
+      if (!evento) return;
+      vega.reagir(evento);
+      if (evento.type === 'packet_completed' || evento.type === 'run_ended') setGolpeNaoVisto(true);
+    },
+  });
 
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 

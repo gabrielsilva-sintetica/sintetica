@@ -11,7 +11,10 @@ use std::time::Duration;
 use uuid::Uuid;
 
 use a2a_core::validar_json_comando;
-use painel_api::{config::{Config, DriveEnv}, criar_app, AppState};
+use painel_api::{
+    config::{Config, DriveEnv},
+    criar_app, AppState,
+};
 
 /// Todo teste segura a leitura; o teste do `state` (que depende de listas curtas e globais) pede a escrita e roda sozinho.
 static GLOBAL: tokio::sync::RwLock<()> = tokio::sync::RwLock::const_new(());
@@ -54,17 +57,29 @@ pub struct Opcoes {
 
 /// API com o serviço do agente (falso) em `agente_url`.
 pub async fn iniciar_com_agente(agente_url: &str) -> Api {
-    iniciar_com(Opcoes { agente_url: Some(agente_url.to_string()), ..Default::default() }).await
+    iniciar_com(Opcoes {
+        agente_url: Some(agente_url.to_string()),
+        ..Default::default()
+    })
+    .await
 }
 
 /// API com um GitHub falso em `github_url` (e, se `token` for `Some`, o token de leitura configurado).
 pub async fn iniciar_com_github(github_url: &str, token: Option<&str>) -> Api {
-    iniciar_com(Opcoes { github: Some((github_url.to_string(), token.map(String::from))), ..Default::default() }).await
+    iniciar_com(Opcoes {
+        github: Some((github_url.to_string(), token.map(String::from))),
+        ..Default::default()
+    })
+    .await
 }
 
 /// API com o piloto automático ligado para as ferramentas de `autoaprovar` (`*` = todas).
 pub async fn iniciar_com_autoaprovar(autoaprovar: &[&str]) -> Api {
-    iniciar_com(Opcoes { autoaprovar: Some(autoaprovar.iter().map(|s| s.to_string()).collect()), ..Default::default() }).await
+    iniciar_com(Opcoes {
+        autoaprovar: Some(autoaprovar.iter().map(|s| s.to_string()).collect()),
+        ..Default::default()
+    })
+    .await
 }
 
 /// API com um Google Drive falso (credenciais de mentira, endereços do servidor falso). `root`: pasta padrão.
@@ -78,7 +93,12 @@ pub async fn iniciar_com_drive(drive_url: &str, root: Option<&str>, autoaprovar:
         api_base_url: Some(format!("{drive_url}/drive/v3")),
         upload_base_url: Some(format!("{drive_url}/upload/drive/v3")),
     };
-    iniciar_com(Opcoes { drive: Some(drive), autoaprovar: Some(autoaprovar.iter().map(|s| s.to_string()).collect()), ..Default::default() }).await
+    iniciar_com(Opcoes {
+        drive: Some(drive),
+        autoaprovar: Some(autoaprovar.iter().map(|s| s.to_string()).collect()),
+        ..Default::default()
+    })
+    .await
 }
 
 pub async fn iniciar_com(o: Opcoes) -> Api {
@@ -114,9 +134,20 @@ async fn montar(trava: Trava, o: Opcoes) -> Api {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(async move {
-        axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await.unwrap();
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .unwrap();
     });
-    Api { base: format!("http://{addr}"), key, pool, http: reqwest::Client::new(), _trava: trava }
+    Api {
+        base: format!("http://{addr}"),
+        key,
+        pool,
+        http: reqwest::Client::new(),
+        _trava: trava,
+    }
 }
 
 pub async fn corpo(r: reqwest::Response) -> (StatusCode, Value) {
@@ -134,7 +165,13 @@ impl Api {
     }
 
     pub async fn get(&self, rota: &str) -> (StatusCode, Value) {
-        corpo(self.interno(reqwest::Method::GET, rota).send().await.unwrap()).await
+        corpo(
+            self.interno(reqwest::Method::GET, rota)
+                .send()
+                .await
+                .unwrap(),
+        )
+        .await
     }
 
     pub async fn post(&self, rota: &str, body: Value, idem: Option<&str>) -> (StatusCode, Value) {
@@ -147,7 +184,12 @@ impl Api {
 
     /// Clique do usuário no navegador (`approve` ou `reject`).
     pub async fn clicar(&self, id: &str, acao: &str) -> (StatusCode, Value) {
-        let r = self.http.post(format!("{}/v1/painel/chat/actions/{id}/{acao}", self.base)).send().await.unwrap();
+        let r = self
+            .http
+            .post(format!("{}/v1/painel/chat/actions/{id}/{acao}", self.base))
+            .send()
+            .await
+            .unwrap();
         corpo(r).await
     }
 
@@ -160,28 +202,42 @@ impl Api {
     }
 
     pub async fn agente(&self, slug: &str, kind: &str) -> Uuid {
-        sqlx::query_scalar("INSERT INTO painel.agents (slug, kind, display_name) VALUES ($1, $2, $1) RETURNING id")
-            .bind(slug)
-            .bind(kind)
-            .fetch_one(&self.pool)
-            .await
-            .unwrap()
+        sqlx::query_scalar(
+            "INSERT INTO painel.agents (slug, kind, display_name) VALUES ($1, $2, $1) RETURNING id",
+        )
+        .bind(slug)
+        .bind(kind)
+        .fetch_one(&self.pool)
+        .await
+        .unwrap()
     }
 
     pub async fn thread(&self) -> Uuid {
-        sqlx::query_scalar("INSERT INTO painel.chat_threads (title) VALUES ('Conversa de teste') RETURNING id")
-            .fetch_one(&self.pool)
-            .await
-            .unwrap()
+        sqlx::query_scalar(
+            "INSERT INTO painel.chat_threads (title) VALUES ('Conversa de teste') RETURNING id",
+        )
+        .fetch_one(&self.pool)
+        .await
+        .unwrap()
     }
 
     /// Evento pela mesma função SQL que o Grok usa (`painel.ingest_event`).
     pub async fn evento(&self, ev: Value) -> Value {
-        sqlx::query_scalar("SELECT painel.ingest_event($1::jsonb)").bind(ev).fetch_one(&self.pool).await.unwrap()
+        sqlx::query_scalar("SELECT painel.ingest_event($1::jsonb)")
+            .bind(ev)
+            .fetch_one(&self.pool)
+            .await
+            .unwrap()
     }
 
     /// Abre uma execução (`run_started`) do agente observado. Devolve o id da execução.
-    pub async fn run_ativa(&self, agente: &str, projeto: &str, tool: &str, task: Option<Uuid>) -> Uuid {
+    pub async fn run_ativa(
+        &self,
+        agente: &str,
+        projeto: &str,
+        tool: &str,
+        task: Option<Uuid>,
+    ) -> Uuid {
         let run = Uuid::new_v4();
         let mut ev = json!({
             "schema": "a2a.event.v1", "idempotency_key": format!("run-{run}"), "type": "run_started", "severity": "info",
@@ -276,11 +332,16 @@ pub async fn comando_valido(api: &Api, id: Uuid) -> Value {
         "target": alvo, "kind": r.get::<String, _>("kind"), "payload": r.get::<Value, _>("payload"),
         "created_by": r.get::<String, _>("created_by"),
     });
-    validar_json_comando(&doc).unwrap_or_else(|e| panic!("o comando gerado não valida no schema 03: {e}\n{doc}"));
+    validar_json_comando(&doc)
+        .unwrap_or_else(|e| panic!("o comando gerado não valida no schema 03: {e}\n{doc}"));
     doc
 }
 
 pub fn id_do_comando(b: &Value) -> Uuid {
-    Uuid::parse_str(b["result"]["command_id"].as_str().unwrap_or_else(|| panic!("sem command_id em {b}"))).unwrap()
+    Uuid::parse_str(
+        b["result"]["command_id"]
+            .as_str()
+            .unwrap_or_else(|| panic!("sem command_id em {b}")),
+    )
+    .unwrap()
 }
-

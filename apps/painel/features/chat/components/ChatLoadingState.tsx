@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { VegaMarca } from '@painel/vega';
 
 interface ChatLoadingStateProps {
   /** Ex.: "Manager (claude-opus-5-5)". Sem isto, só "Agente". */
@@ -26,20 +26,9 @@ export const ChatLoadingState: React.FC<ChatLoadingStateProps> = ({ etiqueta = '
         margin: '12px 0',
       }}
     >
-      <div
-        style={{
-          width: '28px',
-          height: '28px',
-          borderRadius: '50%',
-          backgroundColor: 'rgba(168, 85, 247, 0.2)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: 'var(--accent-glow, #a855f7)',
-          flexShrink: 0,
-        }}
-      >
-        <Sparkles size={14} />
+      {/* O rosto do agente pensando (o contêiner já é o status com rótulo; a marca é decorativa). */}
+      <div style={{ width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <VegaMarca estado="pensando" tamanho={28} decorativo brilho={false} />
       </div>
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>

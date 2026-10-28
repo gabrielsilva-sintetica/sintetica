@@ -59,20 +59,29 @@ impl DriveConfig {
         let _ = dotenvy::dotenv();
 
         let client_id = env::var("GOOGLE_DRIVE_CLIENT_ID").map_err(|_| {
-            DriveError::Config("Variável de ambiente GOOGLE_DRIVE_CLIENT_ID não definida".to_string())
+            DriveError::Config(
+                "Variável de ambiente GOOGLE_DRIVE_CLIENT_ID não definida".to_string(),
+            )
         })?;
 
         let client_secret = env::var("GOOGLE_DRIVE_CLIENT_SECRET").map_err(|_| {
-            DriveError::Config("Variável de ambiente GOOGLE_DRIVE_CLIENT_SECRET não definida".to_string())
+            DriveError::Config(
+                "Variável de ambiente GOOGLE_DRIVE_CLIENT_SECRET não definida".to_string(),
+            )
         })?;
 
         let refresh_token = env::var("GOOGLE_DRIVE_REFRESH_TOKEN").map_err(|_| {
-            DriveError::Config("Variável de ambiente GOOGLE_DRIVE_REFRESH_TOKEN não definida".to_string())
+            DriveError::Config(
+                "Variável de ambiente GOOGLE_DRIVE_REFRESH_TOKEN não definida".to_string(),
+            )
         })?;
 
-        let token_url = env::var("GOOGLE_DRIVE_TOKEN_URL").unwrap_or_else(|_| DEFAULT_TOKEN_URL.to_string());
-        let api_base_url = env::var("GOOGLE_DRIVE_API_BASE_URL").unwrap_or_else(|_| DEFAULT_API_BASE_URL.to_string());
-        let upload_base_url = env::var("GOOGLE_DRIVE_UPLOAD_BASE_URL").unwrap_or_else(|_| DEFAULT_UPLOAD_BASE_URL.to_string());
+        let token_url =
+            env::var("GOOGLE_DRIVE_TOKEN_URL").unwrap_or_else(|_| DEFAULT_TOKEN_URL.to_string());
+        let api_base_url = env::var("GOOGLE_DRIVE_API_BASE_URL")
+            .unwrap_or_else(|_| DEFAULT_API_BASE_URL.to_string());
+        let upload_base_url = env::var("GOOGLE_DRIVE_UPLOAD_BASE_URL")
+            .unwrap_or_else(|_| DEFAULT_UPLOAD_BASE_URL.to_string());
         let root_folder_id = env::var("GOOGLE_DRIVE_ROOT_FOLDER_ID").ok();
 
         Ok(Self {

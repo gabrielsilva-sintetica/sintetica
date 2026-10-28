@@ -55,6 +55,7 @@ Elas operam dentro da casca Next.js (`apps/painel`) sob proteção de sessão au
   - Detalhamento por modelo de linguagem e contagem de requisições.
   - Telemetria de Cache Prompt: `cache_read_tokens` vs `input_tokens` e estimativa de economia em R$.
   - Tetos de Proteção: Gasto acumulado no mês vs limite mensal do workspace; consumo do dia vs teto seguro de conversa.
+  - **Barra de vida do custo (configurável pelo Gabriel):** cartão no topo da tela com as três barras do Vega (`VegaLifeBar`). Ele liga ou desliga a barra, define o limite em US$ (por dia ou para o período mostrado) e a partir de quando ela aparece (sempre, 50%, 80% ou 100% do limite). O gasto é o total real do período (`/v1/painel/usage`). A preferência fica neste navegador (`features/custos/barra-de-vida.ts`); com o armazenamento bloqueado, a tela usa o padrão (desligada).
 - **Acessibilidade Dataviz (WCAG AA):**
   - Gráfico em SVG customizado com tokens dark-mode da Sintetica (sem dependências volumosas de terceiros, preservando o orçamento de bundle ≤ 170 KB gz).
   - **Alternativa completa em tabela (`<table>`)**: Todas as métricas do gráfico estão simultaneamente acessíveis em formato tabular estruturado com cabeçalhos semânticos (`<th>`, `scope="col"`), legenda de leitores de tela (`<caption>`) e navegação por teclado.

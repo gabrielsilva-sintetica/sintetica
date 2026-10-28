@@ -140,8 +140,7 @@ impl TaskPacket {
                     item.id, item.verify
                 )));
             }
-            if item.verify == "command"
-                && item.command.as_ref().map_or(true, |c| c.trim().is_empty())
+            if item.verify == "command" && item.command.as_ref().is_none_or(|c| c.trim().is_empty())
             {
                 return Err(DominioError::PacketInvalido(format!(
                     "Item de aceite '{}' com verify='command' exige comando não vazio",

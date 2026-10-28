@@ -108,7 +108,7 @@ impl StreamBroadcaster {
 
         match tabela {
             "events" => {
-                if let Ok(row) = sqlx::query(
+                if let Ok(Some(r)) = sqlx::query(
                     r#"
                     SELECT seq, id, occurred_at, received_at, reporter_agent_id,
                            agent_id, run_id, project_id, task_id, type, severity,
@@ -121,42 +121,40 @@ impl StreamBroadcaster {
                 .fetch_optional(&self.pool)
                 .await
                 {
-                    if let Some(r) = row {
-                        let seq: i64 = r.get("seq");
-                        let eid: Uuid = r.get("id");
-                        let occurred_at: chrono::DateTime<chrono::Utc> = r.get("occurred_at");
-                        let received_at: chrono::DateTime<chrono::Utc> = r.get("received_at");
-                        let ev_type: String = r.get("type");
-                        let severity: String = r.get("severity");
-                        let summary: String = r.get("summary");
-                        let data: Value = r.get("data");
-                        let task_id: Option<Uuid> = r.get("task_id");
-                        let run_id: Option<Uuid> = r.get("run_id");
-                        let project_id: Option<Uuid> = r.get("project_id");
+                    let seq: i64 = r.get("seq");
+                    let eid: Uuid = r.get("id");
+                    let occurred_at: chrono::DateTime<chrono::Utc> = r.get("occurred_at");
+                    let received_at: chrono::DateTime<chrono::Utc> = r.get("received_at");
+                    let ev_type: String = r.get("type");
+                    let severity: String = r.get("severity");
+                    let summary: String = r.get("summary");
+                    let data: Value = r.get("data");
+                    let task_id: Option<Uuid> = r.get("task_id");
+                    let run_id: Option<Uuid> = r.get("run_id");
+                    let project_id: Option<Uuid> = r.get("project_id");
 
-                        let event_data = json!({
-                            "seq": seq,
-                            "id": eid,
-                            "occurred_at": occurred_at,
-                            "received_at": received_at,
-                            "type": ev_type,
-                            "severity": severity,
-                            "summary": summary,
-                            "data": data,
-                            "task_id": task_id,
-                            "run_id": run_id,
-                            "project_id": project_id,
-                        });
-                        self.publish(SsePayload {
-                            event_type: "event".to_string(),
-                            id: Some(seq),
-                            data: event_data,
-                        });
-                    }
+                    let event_data = json!({
+                        "seq": seq,
+                        "id": eid,
+                        "occurred_at": occurred_at,
+                        "received_at": received_at,
+                        "type": ev_type,
+                        "severity": severity,
+                        "summary": summary,
+                        "data": data,
+                        "task_id": task_id,
+                        "run_id": run_id,
+                        "project_id": project_id,
+                    });
+                    self.publish(SsePayload {
+                        event_type: "event".to_string(),
+                        id: Some(seq),
+                        data: event_data,
+                    });
                 }
             }
             "runs" => {
-                if let Ok(row) = sqlx::query(
+                if let Ok(Some(r)) = sqlx::query(
                     r#"
                     SELECT id, agent_id, project_id, task_id, tool, state, summary, last_event_at
                     FROM painel.runs
@@ -167,36 +165,34 @@ impl StreamBroadcaster {
                 .fetch_optional(&self.pool)
                 .await
                 {
-                    if let Some(r) = row {
-                        let run_id: Uuid = r.get("id");
-                        let agent_id: Option<Uuid> = r.get("agent_id");
-                        let project_id: Option<Uuid> = r.get("project_id");
-                        let task_id: Option<Uuid> = r.get("task_id");
-                        let tool: String = r.get("tool");
-                        let state: String = r.get("state");
-                        let summary: Option<String> = r.get("summary");
-                        let last_event_at: Option<chrono::DateTime<chrono::Utc>> =
-                            r.get("last_event_at");
+                    let run_id: Uuid = r.get("id");
+                    let agent_id: Option<Uuid> = r.get("agent_id");
+                    let project_id: Option<Uuid> = r.get("project_id");
+                    let task_id: Option<Uuid> = r.get("task_id");
+                    let tool: String = r.get("tool");
+                    let state: String = r.get("state");
+                    let summary: Option<String> = r.get("summary");
+                    let last_event_at: Option<chrono::DateTime<chrono::Utc>> =
+                        r.get("last_event_at");
 
-                        self.publish(SsePayload {
-                            event_type: "run".to_string(),
-                            id: None,
-                            data: json!({
-                                "id": run_id,
-                                "agent_id": agent_id,
-                                "project_id": project_id,
-                                "task_id": task_id,
-                                "tool": tool,
-                                "state": state,
-                                "summary": summary,
-                                "last_event_at": last_event_at
-                            }),
-                        });
-                    }
+                    self.publish(SsePayload {
+                        event_type: "run".to_string(),
+                        id: None,
+                        data: json!({
+                            "id": run_id,
+                            "agent_id": agent_id,
+                            "project_id": project_id,
+                            "task_id": task_id,
+                            "tool": tool,
+                            "state": state,
+                            "summary": summary,
+                            "last_event_at": last_event_at
+                        }),
+                    });
                 }
             }
             "tasks" => {
-                if let Ok(row) = sqlx::query(
+                if let Ok(Some(r)) = sqlx::query(
                     r#"
                     SELECT id, project_id, title, status, priority, progress, updated_at
                     FROM painel.tasks
@@ -207,33 +203,31 @@ impl StreamBroadcaster {
                 .fetch_optional(&self.pool)
                 .await
                 {
-                    if let Some(r) = row {
-                        let tid: Uuid = r.get("id");
-                        let pid: Uuid = r.get("project_id");
-                        let title: String = r.get("title");
-                        let status: String = r.get("status");
-                        let priority: i16 = r.get("priority");
-                        let progress: i16 = r.get("progress");
-                        let updated_at: chrono::DateTime<chrono::Utc> = r.get("updated_at");
+                    let tid: Uuid = r.get("id");
+                    let pid: Uuid = r.get("project_id");
+                    let title: String = r.get("title");
+                    let status: String = r.get("status");
+                    let priority: i16 = r.get("priority");
+                    let progress: i16 = r.get("progress");
+                    let updated_at: chrono::DateTime<chrono::Utc> = r.get("updated_at");
 
-                        self.publish(SsePayload {
-                            event_type: "task".to_string(),
-                            id: None,
-                            data: json!({
-                                "id": tid,
-                                "project_id": pid,
-                                "title": title,
-                                "status": status,
-                                "priority": priority,
-                                "progress": progress,
-                                "updated_at": updated_at
-                            }),
-                        });
-                    }
+                    self.publish(SsePayload {
+                        event_type: "task".to_string(),
+                        id: None,
+                        data: json!({
+                            "id": tid,
+                            "project_id": pid,
+                            "title": title,
+                            "status": status,
+                            "priority": priority,
+                            "progress": progress,
+                            "updated_at": updated_at
+                        }),
+                    });
                 }
             }
             "commands" => {
-                if let Ok(row) = sqlx::query(
+                if let Ok(Some(r)) = sqlx::query(
                     r#"
                     SELECT id, seq, target_agent_id, kind, status, payload, created_at
                     FROM painel.commands
@@ -244,33 +238,31 @@ impl StreamBroadcaster {
                 .fetch_optional(&self.pool)
                 .await
                 {
-                    if let Some(r) = row {
-                        let cid: Uuid = r.get("id");
-                        let seq: i64 = r.get("seq");
-                        let target_agent_id: Uuid = r.get("target_agent_id");
-                        let kind: String = r.get("kind");
-                        let status: String = r.get("status");
-                        let payload: Value = r.get("payload");
-                        let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
+                    let cid: Uuid = r.get("id");
+                    let seq: i64 = r.get("seq");
+                    let target_agent_id: Uuid = r.get("target_agent_id");
+                    let kind: String = r.get("kind");
+                    let status: String = r.get("status");
+                    let payload: Value = r.get("payload");
+                    let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
 
-                        self.publish(SsePayload {
-                            event_type: "command".to_string(),
-                            id: Some(seq),
-                            data: json!({
-                                "id": cid,
-                                "seq": seq,
-                                "target_agent_id": target_agent_id,
-                                "kind": kind,
-                                "status": status,
-                                "payload": payload,
-                                "created_at": created_at
-                            }),
-                        });
-                    }
+                    self.publish(SsePayload {
+                        event_type: "command".to_string(),
+                        id: Some(seq),
+                        data: json!({
+                            "id": cid,
+                            "seq": seq,
+                            "target_agent_id": target_agent_id,
+                            "kind": kind,
+                            "status": status,
+                            "payload": payload,
+                            "created_at": created_at
+                        }),
+                    });
                 }
             }
             "agents" => {
-                if let Ok(row) = sqlx::query(
+                if let Ok(Some(r)) = sqlx::query(
                     r#"
                     SELECT id, slug, status, last_seen_at
                     FROM painel.agents
@@ -281,28 +273,25 @@ impl StreamBroadcaster {
                 .fetch_optional(&self.pool)
                 .await
                 {
-                    if let Some(r) = row {
-                        let aid: Uuid = r.get("id");
-                        let slug: String = r.get("slug");
-                        let status: String = r.get("status");
-                        let last_seen_at: Option<chrono::DateTime<chrono::Utc>> =
-                            r.get("last_seen_at");
+                    let aid: Uuid = r.get("id");
+                    let slug: String = r.get("slug");
+                    let status: String = r.get("status");
+                    let last_seen_at: Option<chrono::DateTime<chrono::Utc>> = r.get("last_seen_at");
 
-                        self.publish(SsePayload {
-                            event_type: "agent".to_string(),
-                            id: None,
-                            data: json!({
-                                "id": aid,
-                                "slug": slug,
-                                "status": status,
-                                "last_seen_at": last_seen_at
-                            }),
-                        });
-                    }
+                    self.publish(SsePayload {
+                        event_type: "agent".to_string(),
+                        id: None,
+                        data: json!({
+                            "id": aid,
+                            "slug": slug,
+                            "status": status,
+                            "last_seen_at": last_seen_at
+                        }),
+                    });
                 }
             }
             "pending_actions" => {
-                if let Ok(row) = sqlx::query(
+                if let Ok(Some(r)) = sqlx::query(
                     r#"
                     SELECT id, thread_id, tool_name, summary, status, created_at
                     FROM painel.pending_actions
@@ -313,27 +302,25 @@ impl StreamBroadcaster {
                 .fetch_optional(&self.pool)
                 .await
                 {
-                    if let Some(r) = row {
-                        let pid: Uuid = r.get("id");
-                        let thread_id: Uuid = r.get("thread_id");
-                        let tool_name: String = r.get("tool_name");
-                        let summary: String = r.get("summary");
-                        let status: String = r.get("status");
-                        let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
+                    let pid: Uuid = r.get("id");
+                    let thread_id: Uuid = r.get("thread_id");
+                    let tool_name: String = r.get("tool_name");
+                    let summary: String = r.get("summary");
+                    let status: String = r.get("status");
+                    let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
 
-                        self.publish(SsePayload {
-                            event_type: "pending_action".to_string(),
-                            id: None,
-                            data: json!({
-                                "id": pid,
-                                "thread_id": thread_id,
-                                "tool_name": tool_name,
-                                "summary": summary,
-                                "status": status,
-                                "created_at": created_at
-                            }),
-                        });
-                    }
+                    self.publish(SsePayload {
+                        event_type: "pending_action".to_string(),
+                        id: None,
+                        data: json!({
+                            "id": pid,
+                            "thread_id": thread_id,
+                            "tool_name": tool_name,
+                            "summary": summary,
+                            "status": status,
+                            "created_at": created_at
+                        }),
+                    });
                 }
             }
             _ => {}
