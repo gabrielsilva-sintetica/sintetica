@@ -9,9 +9,10 @@ Leia primeiro `C:\dev\Sintetica\painel\branches\_REGRAS_COMUNS.md`.
 
 ## Por que esta branch existe
 A auditoria das branches B (2026-10-28) achou que as telas **funcionam como protótipo, mas não estão ligadas ao sistema**:
-- **B1 (chat):** o "modo real" só lê eventos de texto; ignora `layer`, `tool_call`, `tool_result`, `confirmation_request`, `usage`, `done` e `error`. Usa conversas fixas de demonstração (nunca cria nem lista conversa na API) e aprovar/recusar só existe no replay. O proxy do BFF (`app/api/[...path]/route.ts`) lê a resposta inteira (`arrayBuffer`), então o chat **não faria streaming**.
+- **B1 (chat):** o "modo real" só lê eventos de texto; ignora `layer`, `tool_call`, `tool_result`, `confirmation_request`, `usage`, `done` e `error`. Usa conversas fixas de demonstração (nunca cria nem lista conversa na API) e aprovar/recusar só existe no replay. O proxy do BFF (`app/api/[...path]/route.ts`) lê a resposta inteira (`arrayBuffer`), então o chat **não faria streaming**. O corpo que o B1 envia (`{message:{kind:'user_text', text}}`) **não é o que a API espera** (`{text, mode?}`): a API devolveria 422.
 - **B2:** `useTasks` (e os hooks irmãos) **mantém dados de teste quando a API falha**, e o operador vê dado falso como se fosse real.
 - **B3:** Colab, Continuidade, Conexões e Custos importam `mock-*.ts` direto e **não chamam a API**, que já tem `/colab/jobs`, `/continuity`, `/connections` e `/usage`.
+- **"Verificar agora" (Conexões):** a rota `POST /v1/painel/connections/{slug}/check` só marca `status = 'ok'` e atualiza a data, **sem checar nada**. O botão do B3 mostraria um OK falso.
 O objetivo é fechar isso. Nenhuma tela nova.
 
 ## Ler (exatamente)
@@ -39,6 +40,7 @@ O objetivo é fechar isso. Nenhuma tela nova.
 - **T4** B3 real: Colab (`/colab/jobs`, `/colab/jobs/{id}`), Continuidade (`/continuity`, `/continuity/{id}`, "retomar com outro agente" criando rascunho em `POST /packets`), Conexões (`/connections`, `/connections/{slug}/check` com confirmação; **nunca valor de segredo**), Custos (`/usage?group=layer|model|day`). Páginas sem import de `mock-*`.
 - **T5** Faixa e chave de demonstração; `PAINEL_MOCK=1` no BFF passa a marcar a resposta (`X-Painel-Mock: 1`) e a interface mostra a faixa.
 - **T6** Testes: Playwright contra a API **real** local (Postgres do Docker + `painel-api` + agente falso que emite os eventos do contrato; receita em `services/painel-api/tests/README.md` e `services/agente/test/support/`), cobrindo: streaming em pedaços, confirmar e recusar, queda e retomada, API fora do ar (erro, não fixture), cada uma das quatro telas de operação com dado da API, arrastar com confirmação.
+- **T6b** Verificação de conexão de verdade: trocar o `UPDATE … status = 'ok'` por uma checagem por tipo (HTTP na `base_url` com prazo curto, validade do token por chamada barata, handshake do MCP quando houver) e gravar `status` (`ok`/`degraded`/`down`) e `last_check_result`; sem checagem possível, o estado continua `unknown`. Isso toca `services/painel-api/src/rotas/painel.rs` (rota `verificar_conexao`): **permitido nesta branch só para esse ponto**, com teste de integração.
 - **T7** Documento `docs/integracoes/painel-ligacao-real.md`: como rodar a pilha local para ver tudo ligado, variáveis (só nomes) e o que ainda usa demonstração.
 
 ## Aceite
