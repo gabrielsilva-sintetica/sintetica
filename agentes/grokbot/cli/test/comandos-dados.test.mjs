@@ -237,3 +237,130 @@ describe('Fila local para escritas de uso rápido (Supabase fora do ar)', () => 
     }
   });
 });
+
+describe('Colab via Grok: a2a colab job upsert / listar', () => {
+  let mock;
+  let url;
+  let home;
+
+  before(async () => {
+    mock = new MockSupabaseServer(9893);
+    url = await mock.start();
+  });
+  after(async () => { await mock.stop(); });
+  beforeEach(() => {
+    home = fs.mkdtempSync(path.join(os.tmpdir(), 'a2a-colab-'));
+    mock.calls.length = 0;
+    mock.colabJobs.length = 0;
+  });
+
+  const ultimo = (func) => mock.calls.filter(c => c.func === func).at(-1);
+
+  test('upsert monta {"p": ...} com a sessão posicional e as flags em inglês no corpo', async () => {
+    const r = await a2a(['colab', 'job', 'upsert', 'treino-lora-01', '--estado', 'running', '--runtime', 'gpu-t4', '--inicio', '2026-10-28T14:00:00Z',
+      '--cu', '1.5', '--artefatos', 'drive:abc,drive:def', '--log', 'docs/logs/colab/treino.md', '--projeto', 'painel-a2a', '--packet', 'PKT-20261028-001',
+      '--pedido-por', 'claude-code-a', '--metadata', '{"origem":"logs/colab"}'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.strictEqual(r.json.action, 'created');
+    assert.deepStrictEqual(ultimo('upsert_colab_job').body, {
+      p: {
+        session_name: 'treino-lora-01', state: 'running', runtime: 'gpu-t4', started_at: '2026-10-28T14:00:00Z', cu_used: 1.5,
+        artifacts: ['drive:abc', 'drive:def'], repo_log_path: 'docs/logs/colab/treino.md', project: 'painel-a2a', packet_code: 'PKT-20261028-001',
+        requested_by: 'claude-code-a', metadata: { origem: 'logs/colab' }
+      }
+    });
+    // a cada ciclo o Grok reenvia: a mesma sessão atualiza o job
+    const de_novo = await a2a(['colab', 'job', 'upsert', 'treino-lora-01', '--estado', 'succeeded', '--fim', '2026-10-28T15:30:00Z'], { url, home });
+    assert.strictEqual(de_novo.code, 0, de_novo.err);
+    assert.strictEqual(de_novo.json.action, 'updated');
+    assert.strictEqual(de_novo.json.state, 'succeeded');
+    assert.strictEqual(mock.colabJobs.length, 1);
+  });
+
+  test('aceita --json, --arquivo e --stdin como os outros comandos de dados', async () => {
+    await a2a(['colab', 'job', 'upsert', '--json', '{"session_name":"via-json","state":"queued"}'], { url, home });
+    assert.deepStrictEqual(ultimo('upsert_colab_job').body.p, { session_name: 'via-json', state: 'queued' });
+    const arq = path.join(home, 'job.json');
+    fs.writeFileSync(arq, JSON.stringify({ session_name: 'via-arquivo', state: 'running' }));
+    await a2a(['colab', 'job', 'upsert', '--arquivo', arq, '--estado', 'failed'], { url, home });
+    assert.deepStrictEqual(ultimo('upsert_colab_job').body.p, { session_name: 'via-arquivo', state: 'failed' });
+    const r = await a2a(['colab', 'job', 'upsert', '--stdin'], { url, home, input: '{"session_name":"via-stdin","state":"succeeded","cu_used":2}' });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.strictEqual(ultimo('upsert_colab_job').body.p.session_name, 'via-stdin');
+    assert.strictEqual(mock.colabJobs.length, 3);
+  });
+
+  test('listar filtra por estado, sessão e projeto e devolve os mais recentes primeiro', async () => {
+    await a2a(['colab', 'job', 'upsert', 'a-um', '--estado', 'running'], { url, home });
+    await a2a(['colab', 'job', 'upsert', 'b-dois', '--estado', 'failed'], { url, home });
+    const todos = await a2a(['colab', 'job', 'listar'], { url, home });
+    assert.strictEqual(todos.code, 0, todos.err);
+    assert.deepStrictEqual(todos.json.items.map(j => j.session_name), ['b-dois', 'a-um']);
+    assert.deepStrictEqual(ultimo('list_colab_jobs').body, { p: {} });
+    const so = await a2a(['colab', 'job', 'listar', '--estado', 'running,queued', '--sessao', 'a-um', '--desde', '2026-10-28T00:00:00Z', '--projeto', 'painel-a2a', '--limite', '5'], { url, home });
+    assert.strictEqual(so.code, 0, so.err);
+    assert.deepStrictEqual(ultimo('list_colab_jobs').body.p, { limit: 5, project: 'painel-a2a', state: ['running', 'queued'], session_name: 'a-um', since: '2026-10-28T00:00:00Z' });
+  });
+
+  test('entrada inválida vira erro claro (código 2) e nada vai à rede', async () => {
+    const casos = [
+      [['colab', 'job', 'upsert'], /Informe a sessão do Colab/],
+      [['colab', 'job', 'upsert', 'x', '--estado', 'explodiu'], /Status inválido para job do Colab/],
+      [['colab', 'job', 'upsert', 'x', '--cu', '-3'], /número maior ou igual a zero/],
+      [['colab', 'job', 'upsert', 'x', '--metadata', '[1]'], /objeto JSON/],
+      [['colab', 'abracadabra'], /Uso: a2a colab job/],
+      [['colab', 'job', 'sumir'], /Uso: a2a colab job/]
+    ];
+    for (const [args, padrao] of casos) {
+      const r = await a2a(args, { url, home });
+      assert.strictEqual(r.code, 2, `${args.join(' ')} -> ${r.out}${r.err}`);
+      assert.strictEqual(r.erroJson.error, 'entrada_invalida');
+      assert.match(r.erroJson.message, padrao, args.join(' '));
+    }
+    assert.strictEqual(mock.calls.length, 0, 'nenhuma chamada de rede');
+  });
+
+  test('o banco recusa estado inválido mesmo se o CLI deixasse passar (o erro do servidor chega ao agente)', async () => {
+    const r = await a2a(['colab', 'job', 'upsert', '--json', '{"session_name":"x","state":"explodiu"}'], { url, home });
+    assert.notStrictEqual(r.code, 0);
+  });
+});
+
+describe('Sem regra de aceite na CLI do Grok', () => {
+  let mock;
+  let url;
+  let home;
+
+  before(async () => {
+    mock = new MockSupabaseServer(9894);
+    url = await mock.start();
+  });
+  after(async () => { await mock.stop(); });
+  beforeEach(() => {
+    home = fs.mkdtempSync(path.join(os.tmpdir(), 'a2a-aceite-'));
+    mock.calls.length = 0;
+  });
+  const ultimo = (func) => mock.calls.filter(c => c.func === func).at(-1);
+
+  test('tarefa upsert: aceite em texto livre, em lista de qualquer forma ou ausente vale', async () => {
+    await a2a(['projeto', 'upsert', 'meu-projeto'], { url, home });
+    const texto = await a2a(['tarefa', 'upsert', '--projeto', 'meu-projeto', '--titulo', 'T1', '--aceite', 'Pronto quando o Gabriel gostar'], { url, home });
+    assert.strictEqual(texto.code, 0, texto.err);
+    assert.strictEqual(ultimo('upsert_task').body.p.acceptance, 'Pronto quando o Gabriel gostar');
+    const lista = await a2a(['tarefa', 'upsert', '--projeto', 'meu-projeto', '--titulo', 'T2', '--aceite', '["só uma frase", {"qualquer":"coisa"}]'], { url, home });
+    assert.strictEqual(lista.code, 0, lista.err);
+    assert.deepStrictEqual(ultimo('upsert_task').body.p.acceptance, ['só uma frase', { qualquer: 'coisa' }]);
+    const vazio = await a2a(['tarefa', 'upsert', '--projeto', 'meu-projeto', '--titulo', 'T3', '--aceite', '[]'], { url, home });
+    assert.strictEqual(vazio.code, 0, vazio.err);
+    const sem = await a2a(['tarefa', 'upsert', '--projeto', 'meu-projeto', '--titulo', 'T4'], { url, home });
+    assert.strictEqual(sem.code, 0, sem.err);
+    assert.strictEqual('acceptance' in ultimo('upsert_task').body.p, false);
+  });
+
+  test('packet concluir sem --evidencia conclui (a evidência é opcional)', async () => {
+    mock.packets.set('PKT-20261028-777', { status: 'claimed', body: { code: 'PKT-20261028-777' } });
+    const r = await a2a(['packet', 'concluir', 'PKT-20261028-777'], { url, home });
+    assert.strictEqual(r.code, 0, r.err + r.out);
+    assert.deepStrictEqual(ultimo('complete_packet').body.p_evidence, {});
+  });
+});

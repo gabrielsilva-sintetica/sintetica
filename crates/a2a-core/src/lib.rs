@@ -7,10 +7,10 @@ pub mod schemas;
 pub use erro::DominioError;
 pub use estados::{CommandStatus, PacketStatus, PendingActionStatus, RunState, TaskStatus};
 pub use idempotencia::{calcular_sha256, chave_continuidade, validar_chave_idempotencia};
-pub use packet::{AcceptanceItem, BudgetHint, PacketAssignee, TaskPacket};
+pub use packet::{BudgetHint, PacketAssignee, TaskPacket};
 pub use schemas::{
-    validar_json_comando, validar_json_continuidade, validar_json_evento, validar_json_task_packet,
     validador_comando, validador_continuidade, validador_evento, validador_task_packet,
+    validar_json_comando, validar_json_continuidade, validar_json_evento, validar_json_task_packet,
     SCHEMA_COMANDO_RAW, SCHEMA_CONTINUIDADE_RAW, SCHEMA_EVENTO_RAW, SCHEMA_TASK_PACKET_RAW,
 };
 
@@ -146,18 +146,64 @@ mod tests {
             }
         });
 
-        let packet = TaskPacket::validar_valor_json(&valid_json).expect("Packet válido deve passar");
+        let packet =
+            TaskPacket::validar_valor_json(&valid_json).expect("Packet válido deve passar");
         assert_eq!(packet.code, "PKT-20261028-001");
 
-        // Teste de interseção touch x do_not_touch
-        let mut invalid_overlap = valid_json.clone();
-        invalid_overlap["do_not_touch"] = json!(["services/painel-api/**"]);
-        assert!(TaskPacket::validar_valor_json(&invalid_overlap).is_err());
+        // Sem regra de aceite nem de escopo (decisão do Gabriel, 2026-10-28): tudo isto vale
+        let mut overlap = valid_json.clone();
+        overlap["do_not_touch"] = json!(["services/painel-api/**"]);
+        assert!(
+            TaskPacket::validar_valor_json(&overlap).is_ok(),
+            "touch e do_not_touch iguais não são recusados"
+        );
 
-        // Teste de acceptance vazio
         let mut empty_acc = valid_json.clone();
         empty_acc["acceptance"] = json!([]);
-        assert!(TaskPacket::validar_valor_json(&empty_acc).is_err());
+        assert!(
+            TaskPacket::validar_valor_json(&empty_acc).is_ok(),
+            "acceptance vazio vale"
+        );
+
+        let mut sem_listas = valid_json.clone();
+        for campo in ["acceptance", "read", "touch", "do_not_touch"] {
+            sem_listas.as_object_mut().unwrap().remove(campo);
+        }
+        let p = TaskPacket::validar_valor_json(&sem_listas)
+            .expect("packet sem acceptance, read, touch e do_not_touch vale");
+        assert!(
+            p.acceptance == json!([])
+                && p.read.is_empty()
+                && p.touch.is_empty()
+                && p.do_not_touch.is_empty()
+        );
+
+        // acceptance é só dado: texto livre ou lista de qualquer forma valem
+        let mut texto = valid_json.clone();
+        texto["acceptance"] = json!("Fica pronto quando o Gabriel gostar.");
+        assert!(
+            TaskPacket::validar_valor_json(&texto).is_ok(),
+            "acceptance em texto livre vale"
+        );
+        let mut livre = valid_json.clone();
+        livre["acceptance"] = json!([{ "id": "A-1", "check": "x", "verify": "adivinhar" }, "outra coisa", { "so": "dado" }]);
+        assert!(
+            TaskPacket::validar_valor_json(&livre).is_ok(),
+            "lista de qualquer forma vale"
+        );
+
+        let mut read_vazio = valid_json.clone();
+        read_vazio["read"] = json!([]);
+        read_vazio["touch"] = json!([]);
+        assert!(TaskPacket::validar_valor_json(&read_vazio).is_ok());
+
+        // Formato quebrado continua erro: acceptance com tipo errado (número, objeto)
+        let mut tipo_errado = valid_json.clone();
+        tipo_errado["acceptance"] = json!(42);
+        assert!(TaskPacket::validar_valor_json(&tipo_errado).is_err());
+        let mut objeto = valid_json.clone();
+        objeto["acceptance"] = json!({ "id": "A-1" });
+        assert!(TaskPacket::validar_valor_json(&objeto).is_err());
 
         // Teste de branch inválida
         let mut invalid_branch = valid_json.clone();
@@ -182,9 +228,19 @@ mod tests {
         assert!(validar_chave_idempotencia(&"a".repeat(300)).is_err());
 
         let sha = calcular_sha256(b"hello world");
-        assert_eq!(sha, "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9");
+        assert_eq!(
+            sha,
+            "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"
+        );
 
-        let key_cont = chave_continuidade("gabrielsilva-sintetica/sintetica", "docs/diario/execucoes/A3.md", "hash123");
-        assert_eq!(key_cont, "gabrielsilva-sintetica/sintetica:docs/diario/execucoes/A3.md:hash123");
+        let key_cont = chave_continuidade(
+            "gabrielsilva-sintetica/sintetica",
+            "docs/diario/execucoes/A3.md",
+            "hash123",
+        );
+        assert_eq!(
+            key_cont,
+            "gabrielsilva-sintetica/sintetica:docs/diario/execucoes/A3.md:hash123"
+        );
     }
 }

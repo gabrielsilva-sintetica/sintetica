@@ -1,3 +1,4 @@
+use a2a_core::DominioError;
 use axum::{
     http::{header, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
@@ -7,7 +8,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
 use uuid::Uuid;
-use a2a_core::DominioError;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ErrorEnvelope {
@@ -40,7 +40,10 @@ pub enum AppError {
     Conflict(String),
 
     #[error("Limite de requisições excedido: {message}")]
-    RateLimited { message: String, retry_after_secs: u64 },
+    RateLimited {
+        message: String,
+        retry_after_secs: u64,
+    },
 
     #[error("Replay idempotente: {message}")]
     IdempotentReplay { message: String, data: Value },
@@ -108,7 +111,9 @@ impl AppError {
             Self::Database(e) => {
                 tracing::error!("Erro de banco sqlx: {e}");
                 let s = e.to_string();
-                if s.contains("packet_indisponivel") || s.contains("packet_nao_reivindicado_por_este_agente") {
+                if s.contains("packet_indisponivel")
+                    || s.contains("packet_nao_reivindicado_por_este_agente")
+                {
                     return "Packet indisponível ou já reivindicado por outro agente".to_string();
                 }
                 if s.contains("agente_desconhecido") {
@@ -128,7 +133,10 @@ impl IntoResponse for AppError {
         let request_id = Uuid::new_v4().to_string();
 
         let mut retry_after: Option<u64> = None;
-        if let Self::RateLimited { retry_after_secs, .. } = self {
+        if let Self::RateLimited {
+            retry_after_secs, ..
+        } = self
+        {
             retry_after = Some(retry_after_secs);
         }
 

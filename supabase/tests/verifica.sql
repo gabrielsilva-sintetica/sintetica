@@ -158,14 +158,20 @@ begin
                           'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record');
     r := pg_temp.chk(r, 'service_role_executa_as_11_funcoes_uso_rapido', n = 11, 'funções de uso rápido com EXECUTE para service_role = ' || n);
 
+    select count(*) into n from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+      where s.nspname = 'painel' and has_function_privilege('service_role', p.oid, 'execute')
+        and p.proname in ('upsert_colab_job', 'list_colab_jobs');
+    r := pg_temp.chk(r, 'service_role_executa_as_2_funcoes_colab', n = 2, 'funções do Colab via Grok com EXECUTE para service_role = ' || n);
+
     select string_agg(p.proname, ' ') into bad from pg_proc p join pg_namespace s on s.oid = p.pronamespace
       where s.nspname = 'painel' and has_function_privilege('service_role', p.oid, 'execute')
         and p.proname not in ('register_agent', 'ingest_event', 'ingest_events', 'ingest_continuity', 'pull_commands',
                               'ack_command', 'get_packet', 'claim_packet', 'complete_packet', 'fail_packet',
                               'list_accounts', 'set_account_state',
                               'upsert_project', 'list_projects', 'upsert_demand', 'list_demands', 'upsert_task', 'list_tasks',
-                              'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record');
-    r := pg_temp.chk(r, 'service_role_so_executa_01b_e_uso_rapido', bad is null, coalesce('outras funções executáveis: ' || bad, 'só as 12 do 01b e as 11 de uso rápido'));
+                              'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
+                              'upsert_colab_job', 'list_colab_jobs');
+    r := pg_temp.chk(r, 'service_role_so_executa_01b_e_uso_rapido', bad is null, coalesce('outras funções executáveis: ' || bad, 'só as 12 do 01b, as 11 de uso rápido e as 2 do Colab'));
 
     select string_agg(p.proname, ' ') into bad from pg_proc p join pg_namespace s on s.oid = p.pronamespace
       where s.nspname = 'painel' and left(p.proname, 1) = '_'
@@ -428,15 +434,18 @@ begin
     v := pg_temp.run('service_role', format($q$select painel.claim_packet(%L, 'claude-code-b')::text$q$, 'PKT-T-' || sfx || '-1'));
     r := pg_temp.chk(r, 'claim_packet_so_uma_vez', v like 'ERR:P0001|packet_indisponivel%', v);
     v := pg_temp.run('service_role', format($q$select painel.complete_packet(%L, 'claude-code-a', null)::text$q$, 'PKT-T-' || sfx || '-1'));
-    r := pg_temp.chk(r, 'complete_packet_exige_evidencia', v like 'ERR:22023|evidencia_obrigatoria%', v);
+    r := pg_temp.chk(r, 'complete_packet_sem_evidencia_vale',
+                     v like '%"completed"%' and (select p.status = 'completed' and p.evidence = '{}'::jsonb and t.status = 'review'
+                                                 from painel.packets p join painel.tasks t on t.id = p.task_id where p.code = 'PKT-T-' || sfx || '-1'),
+                     v || ' · sem evidência o packet conclui com evidência vazia (sem regra de aceite)');
     v := pg_temp.run('service_role', format($q$select painel.complete_packet(%L, 'claude-code-b', '{"A2-1":"ok"}'::jsonb)::text$q$, 'PKT-T-' || sfx || '-1'));
     r := pg_temp.chk(r, 'complete_packet_so_quem_reivindicou', v like 'ERR:P0001|packet_nao_reivindicado_por_este_agente%', v);
     v := pg_temp.run('service_role', format($q$select painel.complete_packet(%L, 'claude-code-a', '{"A2-1":"ok"}'::jsonb)::text$q$, 'PKT-T-' || sfx || '-1'));
-    r := pg_temp.chk(r, 'complete_packet_com_evidencia',
-                     v like '%"completed"%' and (select p.status = 'completed' and p.evidence = '{"A2-1": "ok"}' and p.completed_at is not null
-                                                        and t.status = 'review' and t.progress = 100
-                                                 from painel.packets p join painel.tasks t on t.id = p.task_id where p.code = 'PKT-T-' || sfx || '-1'),
-                     v || ' · packet completed com evidência e tarefa em review (100%)');
+    r := pg_temp.chk(r, 'complete_packet_so_uma_vez', v like 'ERR:P0001|packet_nao_reivindicado_por_este_agente%', v);
+    r := pg_temp.chk(r, 'complete_packet_estado_final',
+                     (select p.status = 'completed' and p.completed_at is not null and t.status = 'review' and t.progress = 100
+                      from painel.packets p join painel.tasks t on t.id = p.task_id where p.code = 'PKT-T-' || sfx || '-1'),
+                     'packet completed e tarefa em review (100%)');
     v := pg_temp.run('service_role', format($q$select painel.fail_packet(%L, 'claude-code-a', '{}'::jsonb)::text$q$, 'PKT-T-' || sfx || '-2'));
     r := pg_temp.chk(r, 'fail_packet_exige_claim', v like 'ERR:P0001|packet_nao_reivindicado_por_este_agente%', v);
     perform painel.claim_packet('PKT-T-' || sfx || '-2', 'claude-code-b');
@@ -607,8 +616,16 @@ begin
     r := pg_temp.chk(r, 'upsert_task_tags_invalidas', v like 'ERR:22023|tags_invalidas%', v);
     v := pg_temp.rpc('upsert_task', format('{"project":"p2-projeto","title":"x","tags":%s}', (select jsonb_agg('t' || g) from generate_series(1, 21) g)));
     r := pg_temp.chk(r, 'upsert_task_tags_demais', v like 'ERR:22023|tags_demais%', v);
-    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"x","acceptance":"manual"}');
-    r := pg_temp.chk(r, 'upsert_task_acceptance_invalido', v like 'ERR:22023|acceptance_invalido%', v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"Tarefa com aceite em texto","acceptance":"Pronto quando o Gabriel gostar"}');
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    r := pg_temp.chk(r, 'upsert_task_acceptance_texto_livre_vale',
+                     j->>'action' = 'created' and (select t.acceptance = to_jsonb('Pronto quando o Gabriel gostar'::text) from painel.tasks t where t.id = (j->>'id')::uuid), v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"Tarefa sem aceite nenhum"}');
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    r := pg_temp.chk(r, 'upsert_task_sem_acceptance_vale',
+                     j->>'action' = 'created' and (select t.acceptance = '[]'::jsonb from painel.tasks t where t.id = (j->>'id')::uuid), v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"Tarefa com aceite vazio","acceptance":[]}');
+    r := pg_temp.chk(r, 'upsert_task_acceptance_vazio_vale', v like '%"created"%', v);
     v := pg_temp.rpc('upsert_task', format('{"id":"%s","title":"x"}', gen_random_uuid()));
     r := pg_temp.chk(r, 'upsert_task_id_inexistente', v like 'ERR:PT404|tarefa_nao_encontrada%', v);
     v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","slug":"sem-titulo-nova"}');
@@ -819,6 +836,67 @@ begin
     r := pg_temp.chk(r, 'delete_record_colecao_inexistente', v like 'ERR:PT404|colecao_nao_encontrada%', v);
     select count(*) into n from painel.records r2 where r2.collection_id = (select id from painel.collections where slug = 'p2-pag');
     r := pg_temp.chk(r, 'delete_record_nunca_remove_a_linha', n = 5, 'linhas físicas em p2-pag = ' || n);
+
+    ---------------------------------------------------------------- Colab via Grok: upsert_colab_job e list_colab_jobs
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"colab-teste-1","runtime":"gpu-t4","state":"running","project":"p2-projeto","metadata":{"repo_log_path":"docs/logs/colab-1.md","requested_by":"claude-code-a","nota":"x"}}');
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    r := pg_temp.chk(r, 'colab_upsert_cria', j->>'action' = 'created' and j->>'state' = 'running' and j->>'session_name' = 'colab-teste-1', v);
+    r := pg_temp.chk(r, 'colab_upsert_campos_gravados',
+                     (select c.runtime = 'gpu-t4' and c.state = 'running' and c.started_at is not null and c.ended_at is null
+                             and c.repo_log_path = 'docs/logs/colab-1.md' and c.requested_by_agent = ag_a and c.project_id = pj
+                             and c.metadata->>'nota' = 'x' and c.artifacts = '[]'::jsonb
+                      from painel.colab_jobs c where c.id = (j->>'id')::uuid),
+                     'runtime, started_at (running), repo_log_path e requested_by vindos de metadata, projeto resolvido por slug');
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"colab-teste-1","state":"succeeded","cu_used":1.5,"artifacts":["drive:abc123"]}');
+    r := pg_temp.chk(r, 'colab_upsert_mesma_sessao_atualiza', v like '%"updated"%' and (v::jsonb)->>'id' = (j->>'id'), v);
+    r := pg_temp.chk(r, 'colab_upsert_estado_final',
+                     (select c.state = 'succeeded' and c.ended_at is not null and c.cu_used = 1.5 and c.artifacts = '["drive:abc123"]'::jsonb
+                             and c.runtime = 'gpu-t4' and c.repo_log_path = 'docs/logs/colab-1.md'
+                      from painel.colab_jobs c where c.id = (j->>'id')::uuid),
+                     'ended_at preenchido ao concluir; campos não enviados ficam como estavam');
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"colab-teste-1","state":"running"}');
+    r := pg_temp.chk(r, 'colab_upsert_job_encerrado_nao_e_reaberto_sem_started_at', v like '%"created"%' and (v::jsonb)->>'id' <> (j->>'id'), v);
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"colab-teste-2","started_at":"2026-10-28T12:00:00Z","state":"queued"}');
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"colab-teste-2","started_at":"2026-10-28T12:00:00Z","state":"running"}');
+    r := pg_temp.chk(r, 'colab_upsert_session_mais_started_at_e_a_chave', v like '%"updated"%' and (v::jsonb)->>'id' = (j->>'id'), v);
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"colab-teste-2","started_at":"2026-10-28T13:00:00Z","state":"queued"}');
+    r := pg_temp.chk(r, 'colab_upsert_outro_started_at_e_outro_job', v like '%"created"%' and (v::jsonb)->>'id' <> (j->>'id'), v);
+    v := pg_temp.rpc('upsert_colab_job', format('{"id":"%s","state":"failed"}', j->>'id'));
+    r := pg_temp.chk(r, 'colab_upsert_por_id', v like '%"updated"%' and v like '%"failed"%', v);
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"x","state":"explodiu"}');
+    r := pg_temp.chk(r, 'colab_upsert_estado_invalido', v like 'ERR:22023|estado_invalido%', v);
+    v := pg_temp.rpc('upsert_colab_job', '{"state":"running"}');
+    r := pg_temp.chk(r, 'colab_upsert_exige_session_name', v like 'ERR:22023|session_name_obrigatorio%', v);
+    v := pg_temp.rpc('upsert_colab_job', format('{"id":"%s","state":"running"}', gen_random_uuid()));
+    r := pg_temp.chk(r, 'colab_upsert_id_inexistente', v like 'ERR:PT404|job_nao_encontrado%', v);
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"x","packet_code":"PKT-19990101-999"}');
+    r := pg_temp.chk(r, 'colab_upsert_packet_inexistente', v like 'ERR:PT404|packet_nao_encontrado%', v);
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"x","requested_by":"agente-que-nao-existe"}');
+    r := pg_temp.chk(r, 'colab_upsert_agente_inexistente', v like 'ERR:PT404|agente_nao_encontrado%', v);
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"x","started_at":"ontem"}');
+    r := pg_temp.chk(r, 'colab_upsert_data_invalida', v like 'ERR:22023|data_invalida%', v);
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"x","cu_used":-1}');
+    r := pg_temp.chk(r, 'colab_upsert_cu_negativo', v like 'ERR:22023|cu_used_invalido%', v);
+    v := pg_temp.rpc('upsert_colab_job', '{"session_name":"x","artifacts":"drive"}');
+    r := pg_temp.chk(r, 'colab_upsert_artifacts_invalido', v like 'ERR:22023|artifacts_invalido%', v);
+    v := pg_temp.rpc('upsert_colab_job', '[1]');
+    r := pg_temp.chk(r, 'colab_upsert_exige_objeto', v like 'ERR:22023|esperado_objeto%', v);
+    j := pg_temp.rj('list_colab_jobs', '{"project":"p2-projeto"}');
+    r := pg_temp.chk(r, 'colab_list_filtra_projeto_e_mostra_campos',
+                     jsonb_array_length(j->'items') = 1 and j->'items'->0->>'session_name' = 'colab-teste-1'
+                     and j->'items'->0->>'requested_by' = 'claude-code-a' and j->'items'->0->>'project' = 'p2-projeto'
+                     and j->'items'->0->>'repo_log_path' = 'docs/logs/colab-1.md', left(j::text, 300));
+    j := pg_temp.rj('list_colab_jobs', '{"state":["failed"]}');
+    r := pg_temp.chk(r, 'colab_list_filtra_estado', jsonb_array_length(j->'items') = 1 and j->'items'->0->>'session_name' = 'colab-teste-2', left(j::text, 200));
+    j := pg_temp.rj('list_colab_jobs', '{"session_name":"colab-teste-2","limit":1}');
+    r := pg_temp.chk(r, 'colab_list_pagina_com_cursor',
+                     jsonb_array_length(j->'items') = 1 and (j->>'next_cursor') is not null
+                     and jsonb_array_length((pg_temp.rj('list_colab_jobs', format('{"session_name":"colab-teste-2","limit":1,"cursor":%s}', to_json(j->>'next_cursor'))))->'items') = 1, left(j::text, 200));
+    v := pg_temp.rpc('list_colab_jobs', '{"since":"amanha"}');
+    r := pg_temp.chk(r, 'colab_list_since_invalido', v like 'ERR:22023|data_invalida%', v);
+    v := pg_temp.run('anon', $q$select painel.upsert_colab_job('{"session_name":"x"}'::jsonb)::text$q$);
+    r := pg_temp.chk(r, 'colab_anon_nao_executa', v like 'ERR:42501%', v);
 
     raise exception 'fim dos testes' using errcode = 'P0099', detail = r::text;   -- desfaz tudo
   exception when sqlstate 'P0099' then

@@ -21,7 +21,10 @@ MSYS_NO_PATHCONV=1 wsl -e bash -l /mnt/c/dev/Sintetica/agentes/colab/a2a-colab.s
 MSYS_NO_PATHCONV=1 wsl -e bash -l /mnt/c/dev/Sintetica/agentes/colab/a2a-colab.sh trazer   <nome> C:/pasta --saida
 MSYS_NO_PATHCONV=1 wsl -e bash -l /mnt/c/dev/Sintetica/agentes/colab/a2a-colab.sh parar    <nome>
 ```
-Para pedir pelo painel: o comando `run_colab_job` chega ao Grok, que roda `python agentes/colab/vm/comando_para_job.py comando.json > job.json` e segue os passos acima. Pedido sem `acceptance` verificável não é executado: escreva em uma frase como saber que deu certo.
+Para pedir pelo painel: o comando `run_colab_job` chega ao Grok, que roda `python agentes/colab/vm/comando_para_job.py comando.json > job.json` e segue os passos acima. Aceite é opcional (só dado): se quiser, escreva em uma frase como saber que deu certo; nada deixa de rodar por falta dele.
+
+## Quem opera o Colab e quem reporta (Colab via Grok)
+O Colab é **sempre usado pelo Grok**: o painel e o agente do chat (Vega) nunca o conectam direto. Para rodar algo, peça ao Grok (packet com `assignee.tool = colab` despachado, ou mensagem ao `grok-bot-1`). O Grok roda pelo runner deste diretório e **reporta cada execução** ao banco com `a2a colab job upsert` (sessão, estado, runtime, CU, artefatos, log, quem pediu); o painel mostra isso na tela Colab. Detalhes e exemplos em `agentes/grokbot/LEIA_PRIMEIRO_GROK.md` (seção 8.1) e `agentes/grokbot/GUIA_BANCO_DE_DADOS.md`.
 
 ## Pré-requisitos (uma vez, feitos pelo Gabriel)
 - Login do Colab no WSL: `colab sessions` abre o fluxo OAuth (token em `~/.config/colab-cli/`).

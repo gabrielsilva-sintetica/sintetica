@@ -14,7 +14,10 @@ pub fn generate_index_markdown(folder_name: &str, folder_id: &str, files: &[Driv
     md.push_str(&format!("# Índice de Arquivos — {}\n\n", folder_name));
     md.push_str("> Gerado automaticamente por `conector-drive`. Arquivos pesados (> 5 MB, binários, capturas e vídeos) mantidos no Google Drive para manter o repositório Git leve.\n\n");
     md.push_str(&format!("- **ID da Pasta no Drive:** `{}`\n", folder_id));
-    md.push_str(&format!("- **Link da Pasta:** [{}]({})\n", folder_link, folder_link));
+    md.push_str(&format!(
+        "- **Link da Pasta:** [{}]({})\n",
+        folder_link, folder_link
+    ));
     md.push_str(&format!("- **Última Atualização:** {}\n", now));
     md.push_str(&format!("- **Total de Itens:** {}\n\n", files.len()));
 
@@ -68,15 +71,18 @@ impl DriveClient {
         let path = output_file_path.as_ref();
         info!("Atualizando índice da pasta {} em {:?}", folder_id, path);
 
-        let folder = self.get_metadata(folder_id).await.unwrap_or_else(|_| DriveFile {
-            id: folder_id.to_string(),
-            name: "Pasta do Drive".to_string(),
-            mime_type: crate::files::FOLDER_MIME_TYPE.to_string(),
-            size: None,
-            modified_time: None,
-            web_view_link: None,
-            parents: None,
-        });
+        let folder = self
+            .get_metadata(folder_id)
+            .await
+            .unwrap_or_else(|_| DriveFile {
+                id: folder_id.to_string(),
+                name: "Pasta do Drive".to_string(),
+                mime_type: crate::files::FOLDER_MIME_TYPE.to_string(),
+                size: None,
+                modified_time: None,
+                web_view_link: None,
+                parents: None,
+            });
 
         let mut all_files = Vec::new();
         let mut page_token: Option<String> = None;
@@ -101,7 +107,9 @@ impl DriveClient {
 
         if let Some(parent_dir) = path.parent() {
             if !parent_dir.as_os_str().is_empty() {
-                fs::create_dir_all(parent_dir).await.map_err(DriveError::Io)?;
+                fs::create_dir_all(parent_dir)
+                    .await
+                    .map_err(DriveError::Io)?;
             }
         }
 

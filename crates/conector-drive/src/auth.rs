@@ -91,7 +91,9 @@ impl OAuthManager {
                 Ok(err_resp) => {
                     format!(
                         "{}: {}",
-                        err_resp.error.unwrap_or_else(|| "erro_desconhecido".to_string()),
+                        err_resp
+                            .error
+                            .unwrap_or_else(|| "erro_desconhecido".to_string()),
                         err_resp.error_description.unwrap_or_default()
                     )
                 }

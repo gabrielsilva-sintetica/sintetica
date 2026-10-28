@@ -261,7 +261,7 @@ const ESCRITAS: ToolDef[] = [
     name: "rascunhar_packet",
     class: "internal_write",
     description:
-      "Cria um packet em rascunho (draft) validado pelo contrato do packet. Recusa se faltar aceite verificável: cada item de `acceptance` precisa de `verify` e, conforme o tipo, de `command` (command, grep, file_exists = caminho) ou `expected` (manual). O código PKT-… é atribuído pelo painel. Não despacha nada.",
+      "Cria um packet em rascunho (draft) validado pelo formato do contrato do packet. `acceptance` (texto livre ou lista), `read`, `touch` e `do_not_touch` são opcionais: só preencha o que a pessoa pediu ou o que você realmente sabe. O código PKT-… é atribuído pelo painel. Não despacha nada.",
     schema: z.strictObject({ packet: rascunhoDePacket }),
     descrever: (a) => `Rascunhando packet: ${aparar(a.packet.title, 100)}`,
     async executar(ctx, a) {
@@ -571,6 +571,24 @@ const DRIVE_V2: ToolDef[] = [
   }),
 ];
 
+// ---------- Colab via Grok: o Grok lê as execuções do Colab e reporta; o agente só consulta ----------
+const COLAB_V2: ToolDef[] = [
+  leitura(
+    "ver_jobs_colab",
+    "colab-jobs",
+    "Lista os jobs do Colab que o Grok reportou (colab_jobs): sessão, estado (queued, running, succeeded, failed, canceled), runtime, CU usada, artefatos, caminho do log, quem pediu e horários; os mais recentes primeiro. O Colab nunca é conectado direto: quem o opera é o Grok. Para rodar algo nele, peça ao Grok (despachar_packet com assignee.tool=colab, ou enviar_comando_agente); iniciar_job_colab continua existindo, mas o caminho normal é o comando ao Grok.",
+    z.strictObject({
+      state: z.string().max(80).optional().describe("um estado ou vários separados por vírgula, ex.: running,queued"),
+      session_name: z.string().max(120).optional(),
+      project: slug.optional(),
+      since: z.string().max(40).optional().describe("data/hora ISO: só jobs mexidos desde então"),
+      limit,
+      cursor: z.string().max(300).optional(),
+    }),
+    (a) => `Vendo jobs do Colab${a.state ? ` (${a.state})` : ""}`,
+  ),
+];
+
 /** Ordem do contrato 07: as ferramentas originais primeiro e SEM mudança (a ordem importa para o cache de prompt);
  *  as da B10 entram no fim (repositório, coleções, Drive). */
 export const CATALOGO: readonly ToolDef[] = [
@@ -583,6 +601,7 @@ export const CATALOGO: readonly ToolDef[] = [
   ...CONFIRMACOES_V2,
   ...DRIVE_V2,
   ...TERMINAL,
+  ...COLAB_V2,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

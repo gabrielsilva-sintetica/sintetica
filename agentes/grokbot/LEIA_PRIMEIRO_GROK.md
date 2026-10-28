@@ -75,7 +75,7 @@ Se você encontrar um obstáculo técnico, indisponibilidade ou falha:
 ## 7. Cursor Cloud Agents (código básico e estrutural, em lote)
 
 Quando o painel manda `delegate_cursor` (ou você mesmo decide delegar uma tarefa que cabe no Cursor):
-1. Gere o prompt a partir do packet: `node agentes/cursor/bin/cursor-delegate.js preparar PKT-XXXXXXXX-XXX` (ele recusa packet sem aceite verificável).
+1. Gere o prompt a partir do packet: `node agentes/cursor/bin/cursor-delegate.js preparar PKT-XXXXXXXX-XXX` (ele só recusa packet com formato quebrado; aceite é opcional e nunca trava).
 2. Despache: **Via A** (se houver `CURSOR_API_KEY`: API dos Cloud Agents, o agente roda na VM do Cursor e abre PR na própria branch) ou **Via B** (Cursor App no seu computador, aberto na worktree da branch; `agent -p` se o CLI existir). Veja `agentes/cursor/rotinas/GROK_CURSOR_ROTINA.md`.
 3. Observe a cada 5 minutos (`cursor_run`/`progress`), confira o aceite com `cursor-delegate.js verificar` e só então marque a tarefa como `review`.
 4. O Cursor Cloud **commita e dá push na própria branch** (nunca na `main`). O que ele faz é código básico e repetível: endpoints CRUD, DTOs, testes unitários, formulários, limpeza. Decisão de arquitetura e API do Claude não vão para ele.
@@ -87,6 +87,21 @@ No começo de cada sessão de agente que você abrir, cole o **bloco de regras d
 > **Regra de VM da Sintetica.** Não rode trabalho pesado neste computador. Use a **VM do Colab** quando o trabalho for longo ou pesado: conversão ou análise de mídia em lote (vídeo, áudio, imagem), transcrição, treino, bases grandes, `npm ci` + build do monorepo inteiro, downloads grandes, qualquer coisa com GPU. Como: descreva um job (`agentes/colab/jobs/job.schema.json`) e peça ao Grok (`run_colab_job`) ou rode `agentes/colab/a2a-colab.sh executar job.json` pelo WSL. O log (MD e JSON) e o checkpoint vão para o GitHub, ramo `logs/colab`, durante a execução; mídia e arquivo pesado vão para o Drive, pasta `SINTETICA SOLUTIONS › painel-a2a`, nunca para o Git. Use CPU antes de GPU e desligue a sessão ao terminar. **Não use a VM** para ler ou escrever código, rodar comandos curtos ou testes rápidos: isso é local.
 
 Quem faz o quê (resumo da tabela de roteamento do contrato 07, §5): **Claude Code** — arquitetura, API do Claude, WSL/Colab, merge; **Antigravity** — componentes de interface, APIs e integrações (tokens baratos); **Cursor Cloud** — código básico repetível por packet, na VM do Cursor; **GPT** — texto, análise, apoio; **Colab** — processamento pesado.
+
+## 8.1 Colab: você lê as execuções e manda para o banco
+
+Fluxo do Colab via Grok (decisão do Gabriel, 2026-10-28): o painel **nunca** fala com o Colab direto. Você (Grok) lê as execuções do Colab e as manda ao Supabase como dados:
+1. **Onde ler:** o log `.md`/`.json` que o runner empurra para o ramo `logs/colab` do GitHub; a saída dos runners em `agentes/colab` (`~/.local/state/a2a-colab` e os `job.json` que você mesmo gerou); `colab sessions` no WSL; e o que os outros agentes do computador (Claude Code, Antigravity, Cursor) receberam do Colab nos terminais deles.
+2. **A cada ciclo** (os mesmos 5 minutos do `progress`), para cada sessão que mudou, rode:
+   ```bash
+   a2a colab job upsert treino-lora-01 --estado running --runtime gpu-t4 --inicio 2026-10-28T14:00:00Z --projeto painel-a2a --log docs/diario/logs/colab/treino-lora-01.md --pedido-por claude-code-a
+   a2a colab job upsert treino-lora-01 --estado succeeded --fim 2026-10-28T15:30:00Z --cu 1.8 --artefatos drive:1AbC,drive:2DeF
+   a2a colab job listar --estado running,queued      # o que o painel já sabe
+   ```
+   A mesma sessão (mesmo `--inicio`, ou sem `--inicio` enquanto o job estiver `queued`/`running`) **atualiza** o job; só o que você mandar muda. Estados: `queued`, `running`, `succeeded`, `failed`, `canceled`. `--packet PKT-...` liga o job ao packet; `--artefatos` leva ids ou links do Drive (nunca o binário).
+3. **Quando o painel pedir** algo no Colab (`start_task` com `target.tool = colab` e a nota "rode na VM do Colab", ou `run_colab_job`): rode pelo runner, `a2a ack`, e reporte a execução com `a2a colab job upsert` até o fim.
+4. A tela Colab e a conexão `colab` (Conexões) mostram só o que você reportou nas últimas 24 h; sem relato, a conexão fica "Aguardando o Grok enviar execuções do Colab".
+
 
 ## 9. Como o painel manda trabalho (piloto automático ligado)
 

@@ -4,7 +4,7 @@ Exemplos para provar os contratos. Servem ao teste do pacote e a quem implementa
 
 | Pasta/arquivo | O que tem |
 |---|---|
-| `valid/` | uma fixture válida por tipo de evento (17), por `kind` de comando (10), mais ack, packet e continuidade |
+| `valid/` | uma fixture válida por tipo de evento (17), por `kind` de comando (10), mais ack, packet (incluindo `packet.sem_acceptance_vazio.json`, `packet.sem_listas.json` e `packet.acceptance_livre.json`: acceptance, read, touch e do_not_touch são opcionais) e continuidade |
 | `invalid/` | fixtures inválidas, cada uma quebrando uma regra só |
 | `erros_esperados.json` | para cada arquivo de `invalid/`: o schema, a palavra-chave do Ajv, o caminho e o detalhe do erro esperado |
 

@@ -299,4 +299,7 @@ export class A2AClient {
   putRecords(p) { return this._dados('put_records', p); }
   queryRecords(p) { return this._dados('query_records', p); }
   deleteRecord(p) { return this._dados('delete_record', p); }
+  // Colab via Grok: o Grok lê as execuções do Colab e as grava aqui (painel.upsert_colab_job / painel.list_colab_jobs)
+  upsertColabJob(p) { return this._dados('upsert_colab_job', p); }
+  listColabJobs(p = {}) { return this._dados('list_colab_jobs', p); }
 }

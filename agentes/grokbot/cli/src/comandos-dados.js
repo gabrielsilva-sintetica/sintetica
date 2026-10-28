@@ -6,11 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import {
   ErroDeUso, lerJson, inteiro,
-  montarProjeto, montarDemanda, montarTarefa, montarColecao, montarRegistros, montarConsulta, montarApagar, montarListagem
+  montarProjeto, montarDemanda, montarTarefa, montarColecao, montarRegistros, montarConsulta, montarApagar, montarListagem, montarColabJob
 } from './dados.js';
 import { StorageClient, ErroDeStorage, LIMITE_UPLOAD_BYTES, lerArquivoParaUpload, tipoPelaExtensao, validarBucket, validarCaminho } from './storage.js';
 
-export const COMANDOS_DE_DADOS = new Set(['projeto', 'demanda', 'tarefa', 'colecao', 'registro', 'bucket', 'schema']);
+export const COMANDOS_DE_DADOS = new Set(['projeto', 'demanda', 'tarefa', 'colecao', 'registro', 'colab', 'bucket', 'schema']);
 const MAX_PAGINAS = 20;
 
 /** Entrada base: --arquivo <json>, --json '<json>' ou --stdin (ou o argumento "-"). Devolve undefined se nenhuma foi usada. */
@@ -102,6 +102,18 @@ async function tarefa(ctx, positional, flags) {
   }
   if (acao === 'listar') return { saida: await listar(flags, (p) => ctx.client.listTasks(p), montarListagem('tarefa', flags)) };
   throw new ErroDeUso('Uso: a2a tarefa upsert --projeto <slug> --titulo "..." | a2a tarefa listar [--projeto <slug>] [--status ready,running] [--responsavel <agente>] [--tag <tag>]');
+}
+
+/** a2a colab job upsert|listar: o Grok reporta as execuções do Colab (o painel nunca fala com o Colab direto). */
+async function colab(ctx, positional, flags) {
+  const [, objeto, acao] = positional;
+  if (objeto === 'job' && acao === 'upsert') {
+    const base = await lerEntradaBase(flags, positional);
+    const payload = montarColabJob(base ?? {}, flags, semHifen(positional));
+    return await escrever(ctx, 'upsert_colab_job', payload, (p) => ctx.client.upsertColabJob(p));
+  }
+  if (objeto === 'job' && acao === 'listar') return { saida: await listar(flags, (p) => ctx.client.listColabJobs(p), montarListagem('colabjob', flags)) };
+  throw new ErroDeUso('Uso: a2a colab job upsert <sessao> --estado running|succeeded|failed [--runtime gpu-t4] [--inicio <ISO>] [--fim <ISO>] [--cu 1.5] [--artefatos a,b] [--log docs/logs/x.md] [--projeto <slug>] [--packet PKT-...] [--pedido-por <agente>] | a2a colab job listar [--estado running,queued] [--sessao <s>] [--desde <ISO>] [--todos]');
 }
 
 async function colecao(ctx, positional, flags) {
@@ -226,6 +238,7 @@ export async function executarDados(comando, positional, flags, ctx) {
     case 'tarefa': return await tarefa(ctx, positional, flags);
     case 'colecao': return await colecao(ctx, positional, flags);
     case 'registro': return await registro(ctx, positional, flags);
+    case 'colab': return await colab(ctx, positional, flags);
     case 'bucket': return await bucket(ctx, positional, flags);
     case 'schema': return schema(ctx, positional, flags);
     default: throw new ErroDeUso(`Comando desconhecido: ${comando}`);

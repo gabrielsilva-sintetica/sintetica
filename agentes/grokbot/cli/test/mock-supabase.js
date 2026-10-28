@@ -8,7 +8,8 @@ import http from 'node:http';
 export const P_JSONB = new Set([
   'register_agent', 'ingest_event', 'ingest_events', 'ingest_continuity',
   'upsert_project', 'upsert_demand', 'upsert_task', 'list_projects', 'list_demands', 'list_tasks',
-  'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record'
+  'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
+  'upsert_colab_job', 'list_colab_jobs'
 ]);
 const NOMEADAS = {
   pull_commands: { obrigatorios: ['p_agent'], opcionais: ['p_after_seq', 'p_limit'] },
@@ -21,7 +22,7 @@ const NOMEADAS = {
   set_account_state: { obrigatorios: ['p_label', 'p_state'], opcionais: ['p_resets_at'] }
 };
 // funções declaradas como `p jsonb default '{}'`: aceitam corpo vazio {}
-const P_COM_PADRAO = new Set(['list_projects', 'list_demands', 'list_tasks', 'list_collections']);
+const P_COM_PADRAO = new Set(['list_projects', 'list_demands', 'list_tasks', 'list_collections', 'list_colab_jobs']);
 
 function pgrst202(func, motivo) {
   const err = new Error(`Could not find the function painel.${func} (${motivo}) in the schema cache`);
@@ -71,6 +72,7 @@ export class MockSupabaseServer {
     this.tasks = new Map();
     this.collections = new Map();
     this.records = new Map(); // "colecao::chave" -> registro
+    this.colabJobs = []; // jobs do Colab que o Grok reportou
     this.buckets = new Map(); // nome -> { public, objects: Map(caminho -> {body, type}) }
     this.storageCalls = []; // {method, path, headers}
   }
@@ -236,12 +238,8 @@ export class MockSupabaseServer {
       }
 
       case 'complete_packet': {
-        if (!body.p_evidence) {
-          const err = new Error('evidencia_obrigatoria');
-          err.status = 400;
-          throw err;
-        }
-        return { status: 'completed', code: body.p_code };
+        // sem regra de aceite: evidência é opcional (o banco grava {} quando não vem)
+        return { status: 'completed', code: body.p_code, evidence: body.p_evidence ?? {} };
       }
 
       case 'fail_packet': {
@@ -274,12 +272,37 @@ export class MockSupabaseServer {
       case 'delete_record':
         return this._handleDados(func, body);
 
+      case 'upsert_colab_job':
+      case 'list_colab_jobs':
+        return this._handleColab(func, body);
+
       default: {
         const err = new Error(`Função RPC '${func}' não suportada no mock`);
         err.status = 404;
         throw err;
       }
     }
+  }
+
+  /** Versão mínima em memória de painel.upsert_colab_job / list_colab_jobs (a regra de verdade está no SQL, testada no PostgreSQL). */
+  _handleColab(func, p) {
+    const ESTADOS = ['queued', 'running', 'succeeded', 'failed', 'canceled'];
+    if (func === 'list_colab_jobs') {
+      const estados = p.state === undefined ? null : [].concat(p.state);
+      const items = this.colabJobs.filter(j => (!estados || estados.includes(j.state)) && (!p.session_name || j.session_name === p.session_name) && (!p.project || j.project === p.project));
+      return { items: [...items].reverse(), next_cursor: null };
+    }
+    if (p.state !== undefined && !ESTADOS.includes(p.state)) throw this._erro('estado_invalido: state aceita queued, running, succeeded, failed ou canceled');
+    let job = p.id ? this.colabJobs.find(j => j.id === p.id) : undefined;
+    if (p.id && !job) throw this._erro('job_nao_encontrado: não há job do Colab com esse id', 404);
+    if (!job) {
+      if (!p.session_name) throw this._erro('session_name_obrigatorio: informe "session_name" (ou o "id" do job)');
+      job = this.colabJobs.find(j => j.session_name === p.session_name && (p.started_at ? j.started_at === p.started_at : ['queued', 'running'].includes(j.state)));
+    }
+    const novo = !job;
+    if (novo) { job = { id: `colab-${this.colabJobs.length + 1}`, state: 'queued' }; this.colabJobs.push(job); }
+    Object.assign(job, p);
+    return { id: job.id, session_name: job.session_name, state: job.state, action: novo ? 'created' : 'updated' };
   }
 
   _erro(mensagem, status = 400) {

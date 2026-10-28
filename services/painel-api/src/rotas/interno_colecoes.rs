@@ -19,6 +19,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/collections/query", post(consultar))
         .route("/collections/records", post(gravar))
         .route("/connections", get(conexoes))
+        .route("/colab-jobs", get(jobs_colab))
         .route("/pending", get(pendencias))
 }
 
@@ -48,14 +49,22 @@ async fn chamar(state: &AppState, funcao: &'static str, p: Value) -> Result<Valu
 
 /// Copia só os campos permitidos do corpo para o objeto enviado à função.
 fn so_estes(corpo: &Value, permitidos: &[&str]) -> Result<Map<String, Value>, AppError> {
-    let obj = corpo.as_object().ok_or_else(|| AppError::ValidationFailed("O corpo deve ser um objeto JSON".to_string()))?;
+    let obj = corpo
+        .as_object()
+        .ok_or_else(|| AppError::ValidationFailed("O corpo deve ser um objeto JSON".to_string()))?;
     if let Some(extra) = obj.keys().find(|k| !permitidos.contains(&k.as_str())) {
-        return Err(AppError::ValidationFailed(format!("Campo não permitido: '{extra}'")));
+        return Err(AppError::ValidationFailed(format!(
+            "Campo não permitido: '{extra}'"
+        )));
     }
     Ok(obj.clone())
 }
 
-async fn listar(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn listar(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let mut p = Map::new();
     for chave in ["slug", "project", "cursor"] {
         if let Some(v) = q.get(chave).map(|s| s.trim()).filter(|s| !s.is_empty()) {
@@ -65,31 +74,105 @@ async fn listar(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) ->
     if let Some(n) = q.get("limit").and_then(|v| v.parse::<i64>().ok()) {
         p.insert("limit".to_string(), json!(n.clamp(1, 200)));
     }
-    Ok(Json(chamar(&state, "list_collections", Value::Object(p)).await?))
+    Ok(Json(
+        chamar(&state, "list_collections", Value::Object(p)).await?,
+    ))
 }
 
-async fn consultar(State(state): State<AppState>, _s: Sessao, Json(corpo): Json<Value>) -> Result<Json<Value>, AppError> {
-    let mut p = so_estes(&corpo, &["collection", "key", "id", "tags", "contains", "limit", "cursor", "order"])?;
+async fn consultar(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Json(corpo): Json<Value>,
+) -> Result<Json<Value>, AppError> {
+    let mut p = so_estes(
+        &corpo,
+        &[
+            "collection",
+            "key",
+            "id",
+            "tags",
+            "contains",
+            "limit",
+            "cursor",
+            "order",
+        ],
+    )?;
     if let Some(n) = p.get("limit").and_then(Value::as_i64) {
         p.insert("limit".to_string(), json!(n.clamp(1, 200)));
     }
-    Ok(Json(chamar(&state, "query_records", Value::Object(p)).await?))
+    Ok(Json(
+        chamar(&state, "query_records", Value::Object(p)).await?,
+    ))
 }
 
-async fn gravar(State(state): State<AppState>, _s: Sessao, Json(corpo): Json<Value>) -> Result<Json<Value>, AppError> {
+async fn gravar(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Json(corpo): Json<Value>,
+) -> Result<Json<Value>, AppError> {
     let mut p = so_estes(&corpo, &["collection", "records", "merge", "auto_create"])?;
     // Toda gravação do agente carrega a origem e exige `key` (reenviar o mesmo registro atualiza, nunca duplica).
-    let registros = p.get("records").and_then(Value::as_array).cloned().unwrap_or_default();
-    if registros.iter().any(|r| r.get("key").and_then(Value::as_str).map_or(true, |k| k.trim().is_empty())) {
-        return Err(AppError::ValidationFailed("Cada registro do agente precisa de 'key' (assim reenviar atualiza em vez de duplicar)".to_string()));
+    let registros = p
+        .get("records")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    if registros.iter().any(|r| {
+        r.get("key")
+            .and_then(Value::as_str)
+            .map_or(true, |k| k.trim().is_empty())
+    }) {
+        return Err(AppError::ValidationFailed(
+            "Cada registro do agente precisa de 'key' (assim reenviar atualiza em vez de duplicar)"
+                .to_string(),
+        ));
     }
     p.insert("created_by".to_string(), json!("panel_agent"));
-    let colecao = p.get("collection").and_then(Value::as_str).unwrap_or("").to_string();
+    let colecao = p
+        .get("collection")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
     let resposta = chamar(&state, "put_records", Value::Object(p)).await?;
-    gravar_audit_log(&state.pool, "panel_agent", "interno.collections.put", Some(&colecao), json!({ "records": registros.len() }))
-        .await
-        .ok();
+    gravar_audit_log(
+        &state.pool,
+        "panel_agent",
+        "interno.collections.put",
+        Some(&colecao),
+        json!({ "records": registros.len() }),
+    )
+    .await
+    .ok();
     Ok(Json(resposta))
+}
+
+/// Jobs do Colab que o Grok reportou (`a2a colab job upsert` -> `painel.upsert_colab_job`), os mais recentes primeiro.
+/// Filtros: `project`, `state` (um ou vários separados por vírgula), `session_name`, `since` (data/hora), `limit`, `cursor`.
+async fn jobs_colab(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
+    let mut p = Map::new();
+    for chave in ["project", "session_name", "since", "cursor"] {
+        if let Some(v) = q.get(chave).map(|s| s.trim()).filter(|s| !s.is_empty()) {
+            p.insert(chave.to_string(), json!(v));
+        }
+    }
+    if let Some(estados) = q.get("state").map(|s| s.trim()).filter(|s| !s.is_empty()) {
+        let lista: Vec<&str> = estados
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .collect();
+        p.insert("state".to_string(), json!(lista));
+    }
+    if let Some(n) = q.get("limit").and_then(|v| v.parse::<i64>().ok()) {
+        p.insert("limit".to_string(), json!(n.clamp(1, 200)));
+    }
+    let mut v = chamar(&state, "list_colab_jobs", Value::Object(p)).await?;
+    v["nota"] = json!("O Colab nunca é conectado direto: o Grok lê as execuções e reporta com 'a2a colab job upsert'. Para rodar algo no Colab, peça ao Grok (despachar_packet com assignee.tool=colab ou enviar_comando_agente).");
+    Ok(Json(v))
 }
 
 /// Conexões cadastradas, só com o que é seguro mostrar: nome, tipo, estado e o NOME do segredo (nunca o valor).

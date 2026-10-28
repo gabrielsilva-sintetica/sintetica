@@ -1,8 +1,4 @@
-use painel_api::{
-    auth::hash_senha,
-    config::Config,
-    db::criar_pool,
-};
+use painel_api::{auth::hash_senha, config::Config, db::criar_pool};
 use std::env;
 use std::io::{self, Write};
 

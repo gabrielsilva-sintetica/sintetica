@@ -2,7 +2,7 @@
   "schema": "a2a.packet.v1",
   "code": "PKT-20261028-001",
   "project": "painel-a2a",
-  "title": "A1 — Fundação do monorepo do painel",
+  "title": "Packet com acceptance em texto livre (vale)",
   "assignee": {
     "tool": "claude_code",
     "preferred_account": "claude-conta-1",
@@ -36,28 +36,7 @@
     "A fonte dos schemas é painel/contratos; a cópia em packages/contracts nunca é editada à mão.",
     "Nenhum valor de segredo em lugar nenhum; só nomes de variáveis."
   ],
-  "acceptance": [
-    {
-      "id": "A1-1",
-      "check": "npm install na raiz e o teste do pacote de contratos passam",
-      "verify": "trust_me",
-      "command": "npm install && npm -w packages/contracts test",
-      "expected": "saída 0"
-    },
-    {
-      "id": "A1-5",
-      "check": "ADRs 001 a 008 existem em docs/arquitetura",
-      "verify": "file_exists",
-      "expected": "8 arquivos"
-    },
-    {
-      "id": "A1-6",
-      "check": "grep de segredos sem achados",
-      "verify": "grep",
-      "command": "bash scripts/verificar-segredos.sh",
-      "expected": "nenhuma linha"
-    }
-  ],
+  "acceptance": "Pronto quando o Gabriel olhar e gostar. Sem comando, sem tipo de verificação.",
   "budget_hint": {
     "layer": "worker",
     "max_minutes": 60,

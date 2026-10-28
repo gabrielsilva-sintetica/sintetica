@@ -13,7 +13,8 @@ export const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 export const STATUS = {
   projeto: ['active', 'paused', 'archived'],
   demanda: ['open', 'in_progress', 'blocked', 'done', 'canceled'],
-  tarefa: ['backlog', 'ready', 'running', 'blocked', 'review', 'done', 'failed', 'canceled']
+  tarefa: ['backlog', 'ready', 'running', 'blocked', 'review', 'done', 'failed', 'canceled'],
+  colabjob: ['queued', 'running', 'succeeded', 'failed', 'canceled']
 };
 const KINDS = ['internal', 'product', 'client'];
 const ORIGENS = ['chat', 'manual', 'packet', 'system'];
@@ -30,6 +31,14 @@ export function inteiro(valor, nome, min, max) {
   const n = Number(valor);
   if (valor === true || valor === '' || !Number.isInteger(n) || n < min || n > max) {
     throw new ErroDeUso(`A opção --${nome} deve ser um número inteiro de ${min} a ${max} (recebido: ${valor === true ? 'nada' : valor}).`);
+  }
+  return n;
+}
+
+export function numero(valor, nome) {
+  const n = Number(valor);
+  if (valor === true || valor === '' || !Number.isFinite(n) || n < 0) {
+    throw new ErroDeUso(`A opção --${nome} deve ser um número maior ou igual a zero (recebido: ${valor === true ? 'nada' : valor}).`);
   }
   return n;
 }
@@ -58,6 +67,14 @@ export function lerJson(valor, nome) {
   } catch (err) {
     throw new ErroDeUso(`A opção --${nome} não é um JSON válido${arquivo ? ` (arquivo ${arquivo})` : ''}: ${err.message}. Dica: no Windows, é mais seguro gravar o JSON num arquivo e passar --${nome} @arquivo.json, ou usar --stdin.`);
   }
+}
+
+/** Aceite é só dado: JSON (lista), @arquivo.json, ou texto livre como está. */
+export function aceiteLivre(valor, nome) {
+  if (typeof valor === 'object' && valor !== null) return valor;
+  const t = texto(valor, nome);
+  const pareceJson = /^s*[[{"]/.test(t) || t.startsWith('@') || fs.existsSync(t);
+  return pareceJson ? lerJson(valor, nome) : t;
 }
 
 const primeiro = (flags, nomes) => {
@@ -100,11 +117,27 @@ const CAMPOS = {
     ['assignee', ['responsavel', 'assignee'], (v, n) => texto(v, n)],
     ['branch', ['branch'], (v, n) => texto(v, n)],
     ['ref_commit', ['commit', 'ref-commit'], (v, n) => texto(v, n)],
-    ['acceptance', ['aceite', 'acceptance'], lerJson],
+    ['acceptance', ['aceite', 'acceptance'], aceiteLivre],
     ['budget_hint', ['orcamento', 'budget-hint'], lerJson],
     ['tags', ['tags'], lista],
     ['source', ['origem', 'source'], (v, n) => texto(v, n)],
     ['progress', ['progresso', 'progress'], (v, n) => inteiro(v, n, 0, 100)],
+    ['metadata', ['metadata'], lerJson]
+  ],
+  colabjob: [
+    ['id', ['id'], (v, n) => texto(v, n)],
+    ['session_name', ['sessao', 'session', 'session-name'], (v, n) => texto(v, n)],
+    ['state', ['estado', 'state', 'status'], (v, n) => texto(v, n)],
+    ['runtime', ['runtime'], (v, n) => texto(v, n)],
+    ['cu_used', ['cu', 'cu-usado', 'cu-used'], (v, n) => numero(v, n)],
+    ['artifacts', ['artefatos', 'artifacts'], lista],
+    ['started_at', ['inicio', 'started-at'], (v, n) => texto(v, n)],
+    ['ended_at', ['fim', 'ended-at'], (v, n) => texto(v, n)],
+    ['project', ['projeto', 'project'], (v, n) => texto(v, n)],
+    ['task_id', ['tarefa', 'task-id'], (v, n) => texto(v, n)],
+    ['packet_code', ['packet', 'packet-code'], (v, n) => texto(v, n)],
+    ['repo_log_path', ['log', 'repo-log-path'], (v, n) => texto(v, n)],
+    ['requested_by', ['pedido-por', 'requested-by'], (v, n) => texto(v, n)],
     ['metadata', ['metadata'], lerJson]
   ],
   colecao: [
@@ -125,7 +158,7 @@ function aplicarFlags(tipo, base, flags) {
 }
 
 function conferir(tipo, p) {
-  const rotulo = { projeto: 'projeto', demanda: 'demanda', tarefa: 'tarefa', colecao: 'coleção' }[tipo];
+  const rotulo = { projeto: 'projeto', demanda: 'demanda', tarefa: 'tarefa', colecao: 'coleção', colabjob: 'job do Colab' }[tipo];
   if (p.slug !== undefined && !SLUG.test(p.slug)) {
     throw new ErroDeUso(`Slug inválido ('${p.slug}'): use kebab-case (letras minúsculas, números e hífen, até 63 caracteres). Exemplo: painel-a2a.`);
   }
@@ -141,7 +174,7 @@ function conferir(tipo, p) {
   if (p.metadata !== undefined && (typeof p.metadata !== 'object' || p.metadata === null || Array.isArray(p.metadata))) {
     throw new ErroDeUso('metadata deve ser um objeto JSON, por exemplo {"cor":"azul"}.');
   }
-  if (p.acceptance !== undefined && !Array.isArray(p.acceptance)) throw new ErroDeUso('aceite (acceptance) deve ser um array JSON.');
+  // aceite (acceptance) é só dado: texto livre ou lista de qualquer forma; nada é conferido aqui
   if (p.tags !== undefined && p.tags.length > 20) throw new ErroDeUso('No máximo 20 tags.');
 }
 
@@ -173,6 +206,22 @@ export function montarTarefa(base, flags, positional) {
   if (p.id === undefined && p.project === undefined) throw new ErroDeUso('Informe o projeto: a2a tarefa upsert --projeto <slug> --titulo "..."');
   if (p.id === undefined && p.title === undefined && p.slug === undefined) throw new ErroDeUso('Informe --titulo (ou --slug) da tarefa.');
   conferir('tarefa', p);
+  return p;
+}
+
+/** colab job upsert [<sessao>] --estado running ...: o Grok reporta a execução do Colab que leu. */
+export function montarColabJob(base, flags, positional) {
+  const p = aplicarFlags('colabjob', base, flags);
+  if (positional[3] !== undefined && p.session_name === undefined) p.session_name = positional[3];
+  if (p.id === undefined && p.session_name === undefined) {
+    throw new ErroDeUso('Informe a sessão do Colab: a2a colab job upsert <sessao> --estado running|succeeded|failed [--runtime gpu-t4] [--inicio <ISO>] [--fim <ISO>]');
+  }
+  conferir('colabjob', p);
+  if (p.state !== undefined && !STATUS.colabjob.includes(p.state)) {
+    throw new ErroDeUso(`Status inválido para job do Colab ('${p.state}'). Valores aceitos: ${STATUS.colabjob.join(', ')}.`);
+  }
+  if (p.cu_used !== undefined && (typeof p.cu_used !== 'number' || p.cu_used < 0)) throw new ErroDeUso('cu_used deve ser um número maior ou igual a zero.');
+  if (p.artifacts !== undefined && !Array.isArray(p.artifacts)) throw new ErroDeUso('artefatos (artifacts) deve ser uma lista (ids ou links do Drive).');
   return p;
 }
 
@@ -293,6 +342,11 @@ export function montarListagem(tipo, flags, positional = []) {
     filtro('assignee', ['responsavel', 'assignee']);
     filtro('tag', ['tag']);
     filtro('q', ['q', 'busca']);
+  } else if (tipo === 'colabjob') {
+    filtro('project', ['projeto', 'project']);
+    filtro('state', ['estado', 'state', 'status'], (v, n) => (String(v).includes(',') ? lista(v, n) : texto(v, n)));
+    filtro('session_name', ['sessao', 'session', 'session-name']);
+    filtro('since', ['desde', 'since']);
   } else if (tipo === 'colecao') {
     filtro('project', ['projeto', 'project']);
     if (positional[2]) p.slug = positional[2];

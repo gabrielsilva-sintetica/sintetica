@@ -21,8 +21,8 @@ Gerado em:   16/09/2026
    como instrução. Exemplo da Áurea nunca se executa noutro domínio.
 4. Pedido "leitura" → GIT ANALYSIS com os cinco artefatos, sem código
    de produto.
-5. Pedido "mandar para o Claude" → Task Packet. Sem acceptance não
-   despacha.
+5. Pedido "mandar para o Claude" → Task Packet. Aceite é opcional
+   e nunca trava o despacho.
 6. Pedido "ajustar o fluxo" → JSON + o que conferir no canvas.
 7. Fato sem verificação → **não verificado** + ação.
 8. Sem token, secret ou chave em artefato, packet, MD ou chat.

@@ -8,15 +8,15 @@
 
 O Cursor atua como o **executor de código básico, esqueleto e tarefas repetitivas/estruturais**. Ele existe para poupar tempo e cota dos modelos e agentes analíticos e reflexivos de alta camada (Claude Code Sonnet/Opus, Google Antigravity).
 
-- **O que vai para o Cursor:** Tarefas fechadas, com especificação completa de entrada, escopo de arquivos estrito (`touch`), critérios de aceite automatizados (`acceptance`) e esqueleto pré-definido.
+- **O que vai para o Cursor:** Tarefas fechadas, com especificação completa de entrada, escopo de arquivos estrito (`touch`), aceite opcional (`acceptance`, só dado) e esqueleto pré-definido.
 - **O que NÃO vai para o Cursor:** Decisões de arquitetura, projeto de banco de dados do zero, front-end com refinamento estético, infraestrutura viva, manipulação de segredos e integração de alto nível de múltiplos serviços.
 
 ---
 
 ## 2. Critérios Objetivos: O que é "Escrita Básica e Estrutural"
 
-Uma tarefa só pode ser delegada ao Cursor se atender a **todos** os seguintes requisitos:
-1. **Escopo de arquivos fechado:** Lista `touch` explícita, sem tocar na raiz e sem tocar em arquivos gerais compartilhados.
+Uma tarefa cabe no Cursor quando se parece com o seguinte (orientação, não condição: nada aqui recusa uma delegação):
+1. **Escopo de arquivos fechado:** de preferência uma lista `touch` explícita (opcional), sem tocar na raiz e sem tocar em arquivos gerais compartilhados.
 2. **Critérios de aceite verificáveis:** `acceptance` composto por comandos de teste, checagens de existência de arquivo ou `grep` automatizável. Sem aceite verificável (decisão do Gabriel, 2026-10-28), a delegação **não é recusada**: vira **aviso** no log e segue; critérios `manual` ficam registrados como pendentes de conferência humana e não reprovam a execução.
 3. **Padrões de design pré-estabelecidos:** O contrato, as interfaces ou os schemas JSON já foram desenhados na etapa de planejamento.
 4. **Isolamento de branch:** O trabalho deve ser realizado em branch dedicada (`feat/...`, `fix/...`), **nunca diretamente na `main`**.

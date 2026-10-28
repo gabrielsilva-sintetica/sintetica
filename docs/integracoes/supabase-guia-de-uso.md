@@ -112,7 +112,7 @@ a2a tarefa upsert --projeto pesquisa-de-mercado --slug listar-10-concorrentes --
 ```bash
 rpc upsert_task '{"project":"pesquisa-de-mercado","title":"Listar 10 concorrentes","demand":"levantar-concorrentes","tags":["pesquisa","dados"],"status":"ready","assignee":"claude-code-a"}'
 ```
-Campos de `upsert_task`: `project` (slug), `slug`, `id` (atualiza por id), `title`, `demand` (slug), `parent` (slug de outra tarefa), `description_md`, `status`, `priority`, `assignee` (slug do agente), `branch`, `ref_commit`, `acceptance` (array), `budget_hint` (objeto), `tags` (array; **substitui** a lista), `source`, `progress` (0 a 100), `metadata` (mescla). Só os campos enviados mudam; `"assignee": null` limpa o responsável. `status: running` preenche `started_at`; `done`, `failed` e `canceled` preenchem `completed_at`; reabrir limpa.
+Campos de `upsert_task`: `project` (slug), `slug`, `id` (atualiza por id), `title`, `demand` (slug), `parent` (slug de outra tarefa), `description_md`, `status`, `priority`, `assignee` (slug do agente), `branch`, `ref_commit`, `acceptance` (texto livre ou lista; opcional, só dado), `budget_hint` (objeto), `tags` (array; **substitui** a lista), `source`, `progress` (0 a 100), `metadata` (mescla). Só os campos enviados mudam; `"assignee": null` limpa o responsável. `status: running` preenche `started_at`; `done`, `failed` e `canceled` preenchem `completed_at`; reabrir limpa.
 `upsert_project` aceita `slug`, `name`, `kind` (`internal`, `product`, `client`), `status`, `summary`, `repo_url`, `drive_folder_id`, `metadata`. `upsert_demand` aceita `project`, `slug`, `id`, `title`, `concept`, `description_md`, `status`, `priority`, `created_by`, `metadata`.
 Resposta: `{"id": "...", "slug": "...", "action": "created" | "updated"}`.
 

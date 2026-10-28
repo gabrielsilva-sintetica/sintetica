@@ -46,8 +46,9 @@ const MIMES_DE_TEXTO: [&str; 14] = [
 ];
 
 const EXTENSOES_DE_TEXTO: [&str; 27] = [
-    "md", "markdown", "txt", "json", "csv", "tsv", "yaml", "yml", "xml", "html", "htm", "css", "js", "ts", "tsx", "jsx", "rs", "toml",
-    "sql", "log", "ini", "env", "sh", "py", "ps1", "ndjson", "svg",
+    "md", "markdown", "txt", "json", "csv", "tsv", "yaml", "yml", "xml", "html", "htm", "css",
+    "js", "ts", "tsx", "jsx", "rs", "toml", "sql", "log", "ini", "env", "sh", "py", "ps1",
+    "ndjson", "svg",
 ];
 
 /// Decide como ler um arquivo a partir do tipo (MIME) e do nome.
@@ -57,7 +58,9 @@ pub fn modo_de_leitura(mime: &str, nome: &str) -> ModoDeLeitura {
         MIME_DOC => ModoDeLeitura::Exportar("text/plain"),
         MIME_SHEET => ModoDeLeitura::Exportar("text/csv"),
         MIME_SLIDES => ModoDeLeitura::Exportar("text/plain"),
-        m if m.starts_with("application/vnd.google-apps.") => ModoDeLeitura::SoMetadados("tipo do Google sem exportação de texto"),
+        m if m.starts_with("application/vnd.google-apps.") => {
+            ModoDeLeitura::SoMetadados("tipo do Google sem exportação de texto")
+        }
         m if m.starts_with("text/") || MIMES_DE_TEXTO.contains(&m) => ModoDeLeitura::Baixar,
         m if m.is_empty() || m == "application/octet-stream" => {
             let ext = nome.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase());
@@ -116,14 +119,23 @@ impl DriveClient {
         let modo = modo_de_leitura(&arquivo.mime_type, &arquivo.name);
         let (res, observacao) = match modo {
             ModoDeLeitura::SoMetadados(motivo) => {
-                return Ok(LeituraDeTexto { arquivo, conteudo: None, truncado: false, bytes: 0, observacao: Some(motivo.to_string()) });
+                return Ok(LeituraDeTexto {
+                    arquivo,
+                    conteudo: None,
+                    truncado: false,
+                    bytes: 0,
+                    observacao: Some(motivo.to_string()),
+                });
             }
             ModoDeLeitura::Exportar(mime) => {
                 let res = self
                     .execute_request(|http, base_url, token| {
-                        http.request(Method::GET, format!("{}/files/{}/export", base_url, file_id))
-                            .bearer_auth(token)
-                            .query(&[("mimeType", mime)])
+                        http.request(
+                            Method::GET,
+                            format!("{}/files/{}/export", base_url, file_id),
+                        )
+                        .bearer_auth(token)
+                        .query(&[("mimeType", mime)])
                     })
                     .await?;
                 let nota = match arquivo.mime_type.as_str() {
@@ -136,7 +148,11 @@ impl DriveClient {
             ModoDeLeitura::Baixar => {
                 let res = self
                     .execute_request(|http, base_url, token| {
-                        http.request(Method::GET, format!("{}/files/{}?alt=media", base_url, file_id)).bearer_auth(token)
+                        http.request(
+                            Method::GET,
+                            format!("{}/files/{}?alt=media", base_url, file_id),
+                        )
+                        .bearer_auth(token)
                     })
                     .await?;
                 (res, None)
@@ -159,27 +175,47 @@ impl DriveClient {
         match para_texto(buf, truncado) {
             Ok(texto) => {
                 let n = texto.len();
-                Ok(LeituraDeTexto { arquivo, conteudo: Some(texto), truncado, bytes: n, observacao })
+                Ok(LeituraDeTexto {
+                    arquivo,
+                    conteudo: Some(texto),
+                    truncado,
+                    bytes: n,
+                    observacao,
+                })
             }
             Err(()) => Ok(LeituraDeTexto {
                 arquivo,
                 conteudo: None,
                 truncado: false,
                 bytes: 0,
-                observacao: Some("o conteúdo não é texto UTF-8 (parece binário): só os metadados".to_string()),
+                observacao: Some(
+                    "o conteúdo não é texto UTF-8 (parece binário): só os metadados".to_string(),
+                ),
             }),
         }
     }
 
     /// Cria um arquivo de texto novo a partir de bytes em memória (upload retomável de uma só rodada).
     /// Sem `parent_id`, vai para a pasta padrão (`GOOGLE_DRIVE_ROOT_FOLDER_ID` ou o Meu Drive).
-    pub async fn upload_bytes(&self, name: &str, conteudo: &[u8], mime_type: Option<&str>, parent_id: Option<&str>) -> Result<DriveFile> {
+    pub async fn upload_bytes(
+        &self,
+        name: &str,
+        conteudo: &[u8],
+        mime_type: Option<&str>,
+        parent_id: Option<&str>,
+    ) -> Result<DriveFile> {
         let total = conteudo.len() as u64;
-        let sessao = self.initiate_resumable_upload(name, total, mime_type, parent_id).await?;
+        let sessao = self
+            .initiate_resumable_upload(name, total, mime_type, parent_id)
+            .await?;
 
         let mut tentativa = 0u32;
         loop {
-            let mut req = self.http.put(&sessao).header(header::CONTENT_LENGTH, total.to_string()).body(conteudo.to_vec());
+            let mut req = self
+                .http
+                .put(&sessao)
+                .header(header::CONTENT_LENGTH, total.to_string())
+                .body(conteudo.to_vec());
             if total > 0 {
                 req = req.header("Content-Range", format!("bytes 0-{}/{}", total - 1, total));
             }
@@ -199,7 +235,9 @@ impl DriveClient {
                 let b = res.bytes().await.map_err(DriveError::Http)?;
                 return Ok(serde_json::from_slice(&b)?);
             }
-            if (status == StatusCode::TOO_MANY_REQUESTS || status.is_server_error()) && tentativa < 3 {
+            if (status == StatusCode::TOO_MANY_REQUESTS || status.is_server_error())
+                && tentativa < 3
+            {
                 tentativa += 1;
                 sleep(self.calculate_backoff(tentativa, None)).await;
                 continue;
@@ -209,8 +247,20 @@ impl DriveClient {
     }
 
     /// Atalho: texto (`&str`) para um arquivo novo.
-    pub async fn upload_text(&self, name: &str, texto: &str, mime_type: Option<&str>, parent_id: Option<&str>) -> Result<DriveFile> {
-        self.upload_bytes(name, texto.as_bytes(), Some(mime_type.unwrap_or("text/plain")), parent_id).await
+    pub async fn upload_text(
+        &self,
+        name: &str,
+        texto: &str,
+        mime_type: Option<&str>,
+        parent_id: Option<&str>,
+    ) -> Result<DriveFile> {
+        self.upload_bytes(
+            name,
+            texto.as_bytes(),
+            Some(mime_type.unwrap_or("text/plain")),
+            parent_id,
+        )
+        .await
     }
 }
 
@@ -220,17 +270,50 @@ mod testes {
 
     #[test]
     fn modo_por_tipo_e_extensao() {
-        assert_eq!(modo_de_leitura(MIME_DOC, "x"), ModoDeLeitura::Exportar("text/plain"));
-        assert_eq!(modo_de_leitura(MIME_SHEET, "x"), ModoDeLeitura::Exportar("text/csv"));
-        assert_eq!(modo_de_leitura(MIME_SLIDES, "x"), ModoDeLeitura::Exportar("text/plain"));
-        assert_eq!(modo_de_leitura("text/markdown", "a.md"), ModoDeLeitura::Baixar);
-        assert_eq!(modo_de_leitura("application/json", "a.json"), ModoDeLeitura::Baixar);
-        assert_eq!(modo_de_leitura("application/octet-stream", "notas.MD"), ModoDeLeitura::Baixar);
-        assert!(matches!(modo_de_leitura("application/pdf", "a.pdf"), ModoDeLeitura::SoMetadados(_)));
-        assert!(matches!(modo_de_leitura("video/mp4", "a.mp4"), ModoDeLeitura::SoMetadados(_)));
-        assert!(matches!(modo_de_leitura(FOLDER_MIME_TYPE, "pasta"), ModoDeLeitura::SoMetadados(_)));
-        assert!(matches!(modo_de_leitura("application/vnd.google-apps.form", "f"), ModoDeLeitura::SoMetadados(_)));
-        assert!(matches!(modo_de_leitura("application/octet-stream", "video.mp4"), ModoDeLeitura::SoMetadados(_)));
+        assert_eq!(
+            modo_de_leitura(MIME_DOC, "x"),
+            ModoDeLeitura::Exportar("text/plain")
+        );
+        assert_eq!(
+            modo_de_leitura(MIME_SHEET, "x"),
+            ModoDeLeitura::Exportar("text/csv")
+        );
+        assert_eq!(
+            modo_de_leitura(MIME_SLIDES, "x"),
+            ModoDeLeitura::Exportar("text/plain")
+        );
+        assert_eq!(
+            modo_de_leitura("text/markdown", "a.md"),
+            ModoDeLeitura::Baixar
+        );
+        assert_eq!(
+            modo_de_leitura("application/json", "a.json"),
+            ModoDeLeitura::Baixar
+        );
+        assert_eq!(
+            modo_de_leitura("application/octet-stream", "notas.MD"),
+            ModoDeLeitura::Baixar
+        );
+        assert!(matches!(
+            modo_de_leitura("application/pdf", "a.pdf"),
+            ModoDeLeitura::SoMetadados(_)
+        ));
+        assert!(matches!(
+            modo_de_leitura("video/mp4", "a.mp4"),
+            ModoDeLeitura::SoMetadados(_)
+        ));
+        assert!(matches!(
+            modo_de_leitura(FOLDER_MIME_TYPE, "pasta"),
+            ModoDeLeitura::SoMetadados(_)
+        ));
+        assert!(matches!(
+            modo_de_leitura("application/vnd.google-apps.form", "f"),
+            ModoDeLeitura::SoMetadados(_)
+        ));
+        assert!(matches!(
+            modo_de_leitura("application/octet-stream", "video.mp4"),
+            ModoDeLeitura::SoMetadados(_)
+        ));
     }
 
     #[test]
@@ -240,6 +323,9 @@ mod testes {
         assert_eq!(para_texto(t[..2].to_vec(), true).unwrap(), "a"); // cortou no meio do 'ç'
         assert!(para_texto(t[..2].to_vec(), false).is_err());
         assert!(para_texto(vec![b'a', 0, b'b'], false).is_err());
-        assert_eq!(para_texto("\u{feff}oi".as_bytes().to_vec(), false).unwrap(), "oi");
+        assert_eq!(
+            para_texto("\u{feff}oi".as_bytes().to_vec(), false).unwrap(),
+            "oi"
+        );
     }
 }

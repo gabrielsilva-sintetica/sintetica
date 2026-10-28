@@ -55,26 +55,34 @@ test('B5-1: packet2cursor gera prompt válido para 3 packets de exemplo com camp
   }
 });
 
-test('Packet sem acceptance verificável vira AVISO e a delegação segue (sem recusa)', () => {
+test('Aceite é só dado: ausente, vazio, em texto livre ou só manual vale, sem aviso e sem recusa', () => {
   // Fixture que só tem critério 'manual' sem comando/expected
   const semVerificavel = loadFixture('packet_invalid_no_acceptance.json');
 
   const validation = validatePacketForCursor(semVerificavel);
   assert.equal(validation.valid, true, 'Aceite não verificável não recusa mais');
   assert.deepEqual(validation.errors, []);
-  assert.ok(validation.warnings.some(w => w.includes('sem acceptance verificável por máquina')), 'o aviso tem que existir');
+  assert.deepEqual(validation.warnings, [], 'aceite não gera aviso');
 
   // O prompt é gerado normalmente
   assert.ok(packetToPrompt(semVerificavel).includes('TAREFA DELEGADA'));
 
-  // acceptance vazio [] e ausente/null: aviso, também geram o prompt
+  // acceptance vazio [], ausente/null: também geram o prompt, sem aviso
   for (const acceptance of [[], null, undefined]) {
     const p = { ...semVerificavel, acceptance };
     const v = validatePacketForCursor(p);
     assert.equal(v.valid, true);
-    assert.ok(v.warnings.some(w => w.includes('Packet sem acceptance')), String(acceptance));
+    assert.deepEqual(v.warnings, [], String(acceptance));
     assert.ok(packetToPrompt(p).includes('nenhum critério de aceite informado'));
   }
+  // texto livre e lista de qualquer forma entram no prompt como informação
+  assert.ok(packetToPrompt({ ...semVerificavel, acceptance: 'Pronto quando o Gabriel gostar' }).includes('Pronto quando o Gabriel gostar'));
+  assert.ok(packetToPrompt({ ...semVerificavel, acceptance: ['uma frase solta', { check: 'item livre' }] }).includes('uma frase solta'));
+  // read, touch, do_not_touch e invariants também são opcionais
+  const { read: _r, touch: _t, do_not_touch: _d, invariants: _i, ...enxuto } = semVerificavel;
+  const venx = validatePacketForCursor(enxuto);
+  assert.equal(venx.valid, true, venx.errors.join(', '));
+  assert.ok(packetToPrompt(enxuto).includes('TAREFA DELEGADA'));
 });
 
 test('Formato quebrado continua sendo erro normal (campo obrigatório ausente)', () => {

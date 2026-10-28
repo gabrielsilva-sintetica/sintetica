@@ -14,6 +14,6 @@
 | O que roda (`run`) | `script` (Python do repositório) **ou** `command` (lista, sem shell); `args`; `timeout_minutes` |
 | Saídas pesadas (`outputs`) | globs dentro da pasta de saída; ficam fora do Git (Drive ou `trazer`) |
 | Log (`log.path`) | `logs/colab/<nome>` — **estável**, é ele que permite retomar depois de uma queda |
-| Critério de aceite | uma frase verificável (ex.: "todas as imagens têm .webp; `resumo.json` lista antes/depois") |
+| Critério de aceite | opcional, só dado: uma frase (ex.: "todas as imagens têm .webp; `resumo.json` lista antes/depois") |
 
 Antes de rodar: `a2a-colab.sh validar job.json` e `a2a-colab.sh unidades` (saldo). GPU só quando o script realmente usa.

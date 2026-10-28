@@ -2,11 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "a2a.packet.v1",
   "title": "a2a.packet.v1 — Task Packet",
-  "description": "Unidade de troca entre agentes (Standard Process 11_TASK_PACKET). Sem acceptance verificável não se despacha. Critério de sucesso: outra IA executa o packet sem perguntar o que é o projeto.",
+  "description": "Unidade de troca entre agentes (Standard Process 11_TASK_PACKET). Critério de sucesso: outra IA executa o packet sem perguntar o que é o projeto. Decisão do Gabriel (2026-10-28): acceptance, read, touch e do_not_touch são opcionais (packet sem eles, ou com a lista vazia, vale); só formato quebrado é erro.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "code", "project", "title", "assignee", "branch", "ref_commit", "repo",
-               "objective_md", "read", "touch", "do_not_touch", "invariants", "acceptance", "budget_hint"],
+               "objective_md", "invariants", "budget_hint"],
   "properties": {
     "schema": { "const": "a2a.packet.v1" },
     "code": { "type": "string", "pattern": "^PKT-[0-9]{8}-[0-9]{3}$" },
@@ -26,25 +26,13 @@
     "branch": { "type": "string", "pattern": "^(feat|fix|chore|assets|polish)/[a-z0-9._-]+$" },
     "ref_commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
     "objective_md": { "type": "string", "maxLength": 4000 },
-    "read": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Lista EXATA do que ler antes de agir (regra E7). Nada fora dela." },
-    "touch": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-    "do_not_touch": { "type": "array", "items": { "type": "string" } },
+    "read": { "type": "array", "items": { "type": "string" }, "description": "Opcional. Lista do que ler antes de agir (regra E7); vazia ou ausente vale." },
+    "touch": { "type": "array", "items": { "type": "string" }, "description": "Opcional. Escopo de arquivos; vazio ou ausente vale." },
+    "do_not_touch": { "type": "array", "items": { "type": "string" }, "description": "Opcional." },
     "invariants": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "description": "O que não pode mudar, por extenso (sem códigos internos de regra)." },
     "acceptance": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["id", "check", "verify"],
-        "properties": {
-          "id": { "type": "string" },
-          "check": { "type": "string", "maxLength": 300 },
-          "verify": { "type": "string", "enum": ["command", "manual", "file_exists", "grep"] },
-          "command": { "type": "string" },
-          "expected": { "type": "string" }
-        }
-      }
+      "type": ["array", "string"],
+      "description": "Opcional e só DADO: texto livre ou lista (de qualquer forma; a convenção é {id, check, verify, command?, expected?}). Ausente, vazio ou de qualquer conteúdo vale; nenhum código confere nem exige aceite antes de despachar, mover ou concluir."
     },
     "budget_hint": {
       "type": "object",

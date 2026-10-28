@@ -43,7 +43,7 @@ Conforme o Contrato 06 §3 e `agente.md` §5:
 Quando o agente rascunha ou despacha um packet (`a2a.packet.v1`), o operador pode abrir a gaveta lateral para inspecionar:
 - Código do packet (`PKT-...`), projeto, ferramenta destinatária e motivo.
 - Listas de arquivos permitidos (`touch`) e proibidos (`do_not_touch`).
-- Critérios de aceite verificáveis (`acceptance`) com checklist e comandos de validação.
+- Critérios de aceite (`acceptance`, opcional e só dado: texto livre ou lista; ausente ou vazio vale) com o que houver.
 - Atalho para o quadro Kanban correspondente.
 
 ## 6. Modos de Execução e Demonstração

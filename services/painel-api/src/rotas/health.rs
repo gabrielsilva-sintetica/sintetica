@@ -1,6 +1,6 @@
+use crate::{db::verificar_saude, erro::AppError, AppState};
 use axum::{extract::State, response::IntoResponse, routing::get, Json, Router};
 use serde_json::json;
-use crate::{db::verificar_saude, erro::AppError, AppState};
 
 pub fn rotas() -> Router<AppState> {
     Router::new()
@@ -17,9 +17,9 @@ async fn healthz() -> impl IntoResponse {
 }
 
 async fn readyz(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
-    verificar_saude(&state.pool).await.map_err(|e| {
-        AppError::UpstreamFailed(format!("Banco de dados indisponível: {e}"))
-    })?;
+    verificar_saude(&state.pool)
+        .await
+        .map_err(|e| AppError::UpstreamFailed(format!("Banco de dados indisponível: {e}")))?;
 
     Ok(Json(json!({
         "status": "ready",

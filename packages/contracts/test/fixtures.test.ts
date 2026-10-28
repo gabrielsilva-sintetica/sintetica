@@ -87,7 +87,7 @@ describe("fixtures válidas: cobertura do contrato", () => {
   }
 
   it("existem fixtures válidas de ack, packet e continuidade", () => {
-    for (const arquivo of ["command_ack.json", "packet.json", "continuity.json"]) {
+    for (const arquivo of ["command_ack.json", "packet.json", "packet.sem_acceptance_vazio.json", "packet.sem_listas.json", "packet.acceptance_livre.json", "continuity.json"]) {
       const { ok, errors } = validar(alvoDe(arquivo), lerJson(join(VALIDAS, arquivo)));
       assert.ok(ok, `${arquivo}: ${resumo(errors)}`);
     }
@@ -99,9 +99,37 @@ describe("fixtures válidas: cobertura do contrato", () => {
       ...KINDS_DE_COMANDO.map((k) => `command.${k}.json`),
       "command_ack.json",
       "packet.json",
+      "packet.sem_acceptance_vazio.json",
+      "packet.sem_listas.json",
+      "packet.acceptance_livre.json",
       "continuity.json",
     ].sort();
     assert.deepEqual(jsons(VALIDAS), esperados);
+  });
+});
+
+describe("packet: acceptance, read, touch e do_not_touch são opcionais (decisão do Gabriel, 2026-10-28)", () => {
+  it("acceptance vazio vale e packet sem acceptance, read, touch e do_not_touch também", () => {
+    for (const arquivo of ["packet.sem_acceptance_vazio.json", "packet.sem_listas.json"]) {
+      const dado = lerJson(join(VALIDAS, arquivo)) as Record<string, unknown>;
+      const { ok, errors } = validar("packet", dado);
+      assert.ok(ok, `${arquivo}: ${resumo(errors)}`);
+    }
+    const semListas = lerJson(join(VALIDAS, "packet.sem_listas.json")) as Record<string, unknown>;
+    for (const campo of ["acceptance", "read", "touch", "do_not_touch"]) assert.equal(campo in semListas, false, campo);
+    const vazio = lerJson(join(VALIDAS, "packet.sem_acceptance_vazio.json")) as { acceptance: unknown[] };
+    assert.deepEqual(vazio.acceptance, []);
+  });
+
+  it("acceptance é só dado: texto livre ou lista de qualquer forma valem; só o tipo errado é erro", () => {
+    const base = lerJson(join(VALIDAS, "packet.json")) as Record<string, unknown>;
+    for (const aceite of ["texto livre", [], [{ id: "A-1", check: "x", verify: "adivinhar" }], ["só uma frase"], [{ qualquer: "coisa" }]]) {
+      const { ok, errors } = validar("packet", { ...base, acceptance: aceite });
+      assert.ok(ok, `${JSON.stringify(aceite)}: ${resumo(errors)}`);
+    }
+    for (const ruim of [42, { id: "A-1" }, null, true]) {
+      assert.equal(validar("packet", { ...base, acceptance: ruim }).ok, false, JSON.stringify(ruim));
+    }
   });
 });
 

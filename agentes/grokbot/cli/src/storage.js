@@ -6,7 +6,6 @@ import path from 'node:path';
 export const LIMITE_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB: é também o teto do plano gratuito do Supabase
 const BUCKET_OK = /^[a-z0-9][a-z0-9-]{1,62}$/;
 const CAMINHO_OK = /^[A-Za-z0-9._\-/]+$/;
-// nomes de arquivo que quase sempre guardam segredo: o CLI recusa
 
 export class ErroDeStorage extends Error {
   constructor(mensagem, extra = {}) {

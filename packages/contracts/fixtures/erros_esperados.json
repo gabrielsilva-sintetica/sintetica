@@ -152,11 +152,6 @@
     "keyword": "pattern",
     "instance_path": "/code"
   },
-  "packet.empty_acceptance.json": {
-    "schema": "packet",
-    "keyword": "minItems",
-    "instance_path": "/acceptance"
-  },
   "packet.bad_branch.json": {
     "schema": "packet",
     "keyword": "pattern",
@@ -172,16 +167,6 @@
     "schema": "packet",
     "keyword": "enum",
     "instance_path": "/assignee/tool"
-  },
-  "packet.acceptance_bad_verify.json": {
-    "schema": "packet",
-    "keyword": "enum",
-    "instance_path": "/acceptance/0/verify"
-  },
-  "packet.empty_read.json": {
-    "schema": "packet",
-    "keyword": "minItems",
-    "instance_path": "/read"
   },
   "packet.ref_commit_not_hex.json": {
     "schema": "packet",

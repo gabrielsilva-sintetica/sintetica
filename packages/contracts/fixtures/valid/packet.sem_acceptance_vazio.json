@@ -2,7 +2,7 @@
   "schema": "a2a.packet.v1",
   "code": "PKT-20261028-001",
   "project": "painel-a2a",
-  "title": "A1 — Fundação do monorepo do painel",
+  "title": "Packet com acceptance vazio (vale)",
   "assignee": {
     "tool": "claude_code",
     "preferred_account": "claude-conta-1",

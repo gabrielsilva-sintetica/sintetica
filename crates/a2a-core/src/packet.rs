@@ -1,16 +1,17 @@
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use regex::Regex;
-use std::sync::OnceLock;
 use crate::erro::DominioError;
 use crate::schemas::validar_json_task_packet;
+use regex::Regex;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::sync::OnceLock;
 
 static REGEX_BRANCH: OnceLock<Regex> = OnceLock::new();
 static REGEX_REF_COMMIT: OnceLock<Regex> = OnceLock::new();
 static REGEX_PACKET_CODE: OnceLock<Regex> = OnceLock::new();
 
 fn regex_branch() -> &'static Regex {
-    REGEX_BRANCH.get_or_init(|| Regex::new(r"^(feat|fix|chore|assets|polish)/[a-z0-9._-]+$").unwrap())
+    REGEX_BRANCH
+        .get_or_init(|| Regex::new(r"^(feat|fix|chore|assets|polish)/[a-z0-9._-]+$").unwrap())
 }
 
 fn regex_ref_commit() -> &'static Regex {
@@ -32,13 +33,20 @@ pub struct TaskPacket {
     pub branch: String,
     pub ref_commit: String,
     pub objective_md: String,
+    /// Opcional (decisão do Gabriel, 2026-10-28): ausente ou vazio vale.
+    #[serde(default)]
     pub read: Vec<String>,
+    /// Opcional: ausente ou vazio vale.
+    #[serde(default)]
     pub touch: Vec<String>,
+    /// Opcional: ausente ou vazio vale.
     #[serde(default)]
     pub do_not_touch: Vec<String>,
     #[serde(default)]
     pub invariants: Vec<String>,
-    pub acceptance: Vec<AcceptanceItem>,
+    /// Opcional e só DADO: texto livre ou lista (qualquer forma). Ausente ou vazio vale; nada confere nem exige aceite.
+    #[serde(default = "aceite_vazio")]
+    pub acceptance: Value,
     pub budget_hint: BudgetHint,
     #[serde(default)]
     pub delegation: Option<Value>,
@@ -53,15 +61,9 @@ pub struct PacketAssignee {
     pub reason: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct AcceptanceItem {
-    pub id: String,
-    pub check: String,
-    pub verify: String,
-    #[serde(default)]
-    pub command: Option<String>,
-    #[serde(default)]
-    pub expected: Option<String>,
+/// Valor padrão de `acceptance` quando o packet não traz o campo (ou traz `null`): lista vazia.
+fn aceite_vazio() -> Value {
+    Value::Array(Vec::new())
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -83,7 +85,8 @@ impl TaskPacket {
         Ok(packet)
     }
 
-    /// Valida invariantes além do schema
+    /// Valida só o formato técnico além do schema (código, branch, commit e números do orçamento).
+    /// Não há regra de aceite, de escopo (`touch`/`do_not_touch`) nem de lista de leitura: tudo isso é opcional.
     pub fn validar_invariantes(&self) -> Result<(), DominioError> {
         // 1. Código do packet
         if !regex_packet_code().is_match(&self.code) {
@@ -108,44 +111,11 @@ impl TaskPacket {
             )));
         }
 
-        // 3. Touch e do_not_touch não podem ter interseção
-        Self::validar_sem_intersecao_touch(&self.touch, &self.do_not_touch)?;
-
-        // 4. Acceptance não vazio e com campos válidos
-        if self.acceptance.is_empty() {
-            return Err(DominioError::PacketInvalido(
-                "Acceptance não pode ser vazio. Mínimo 1 item verificável".to_string(),
-            ));
-        }
-
-        for item in &self.acceptance {
-            if item.id.trim().is_empty() {
-                return Err(DominioError::PacketInvalido(
-                    "Item de aceite com id vazio".to_string(),
-                ));
-            }
-            if item.check.trim().is_empty() {
-                return Err(DominioError::PacketInvalido(format!(
-                    "Item de aceite '{}' com verificação vazia",
-                    item.id
-                )));
-            }
-            if !matches!(item.verify.as_str(), "command" | "manual" | "file_exists" | "grep") {
-                return Err(DominioError::PacketInvalido(format!(
-                    "Item de aceite '{}' com tipo de verificação inválido: '{}'",
-                    item.id, item.verify
-                )));
-            }
-            if item.verify == "command" && item.command.as_ref().map_or(true, |c| c.trim().is_empty()) {
-                return Err(DominioError::PacketInvalido(format!(
-                    "Item de aceite '{}' com verify='command' exige comando não vazio",
-                    item.id
-                )));
-            }
-        }
-
-        // 5. Camada de orçamento (budget_hint)
-        if !matches!(self.budget_hint.layer.as_str(), "scout" | "worker" | "manager") {
+        // 3. Camada de orçamento (budget_hint): formato técnico (o schema já confere a camada; aqui os números)
+        if !matches!(
+            self.budget_hint.layer.as_str(),
+            "scout" | "worker" | "manager"
+        ) {
             return Err(DominioError::PacketInvalido(format!(
                 "Camada de orçamento inválida: '{}'. Esperado scout, worker ou manager",
                 self.budget_hint.layer
@@ -168,46 +138,6 @@ impl TaskPacket {
             }
         }
 
-        // 6. Lista de leitura
-        if self.read.is_empty() {
-            return Err(DominioError::PacketInvalido(
-                "Lista de leitura (read) obrigatória e não pode ser vazia".to_string(),
-            ));
-        }
-
-        Ok(())
-    }
-
-    /// Verifica que nenhuma regra de touch intersecta com do_not_touch
-    pub fn validar_sem_intersecao_touch(touch: &[String], do_not_touch: &[String]) -> Result<(), DominioError> {
-        let normalizar = |p: &str| -> String {
-            p.trim()
-                .trim_end_matches("/**")
-                .trim_end_matches("/*")
-                .trim_end_matches('/')
-                .to_lowercase()
-        };
-
-        for t in touch {
-            let t_norm = normalizar(t);
-            for d in do_not_touch {
-                let d_norm = normalizar(d);
-                if t_norm == d_norm {
-                    return Err(DominioError::PacketInvalido(format!(
-                        "Conflito de caminhos: '{}' está simultaneamente em touch e do_not_touch",
-                        t
-                    )));
-                }
-
-                // Subpasta ou prefixo mútuo
-                if (t_norm.starts_with(&format!("{}/", d_norm))) || (d_norm.starts_with(&format!("{}/", t_norm))) {
-                    return Err(DominioError::PacketInvalido(format!(
-                        "Conflito de escopo: touch '{}' intersecta com do_not_touch '{}'",
-                        t, d
-                    )));
-                }
-            }
-        }
         Ok(())
     }
 }

@@ -1,8 +1,8 @@
 /**
  * verifier.js — Validação mecânica e automatizada dos critérios de aceite (acceptance)
  * 
- * Regra: O código devolvido pelo Cursor DEVE ser conferido contra os critérios
- * de aceite antes de emitir packet_completed.
+ * Só REGISTRA o resultado (decisão do Gabriel, 2026-10-28): o aceite é dado opcional; nada aqui reprova, recusa ou
+ * impede um packet de andar. `passed` é informação (todos os itens que existem passaram); sem itens, `passed` é true.
  */
 
 import { exec } from 'node:child_process';

@@ -64,7 +64,7 @@ Estados: `ok` (respondeu bem em até 2 s), `degraded` (lento acima de 2 s, ou er
 - `POST /v1/ingest/continuity` (`ingest:continuity`) — Registro de continuidade.
 - `GET /v1/agent/commands` (`commands:read`) — Long polling com parâmetro `wait`.
 - `POST /v1/agent/commands/{id}/ack` (`commands:read`) — Confirmação e encerramento de comando.
-- `GET /v1/agent/packets/{code}`, `POST /claim`, `POST /complete`, `POST /fail` (`packets:claim`) — Ciclo de vida de pacotes com evidências obrigatórias.
+- `GET /v1/agent/packets/{code}`, `POST /claim`, `POST /complete`, `POST /fail` (`packets:claim`) — Ciclo de vida de pacotes; a evidência de `complete`/`fail` é opcional (sem ela grava `{}`).
 - `GET /v1/agent/accounts`, `PUT /v1/agent/accounts/{label}/state` (`accounts:read`, `accounts:write`) — Consulta e controle de rodízio de contas.
 
 ### 3.4 Porta interna do agente de chat (`/v1/interno/*`) — contrato 06
@@ -74,12 +74,13 @@ Cabeçalhos: `Authorization: Bearer <PAINEL_INTERNAL_KEY>` e `X-Painel-Session` 
 |---|---|
 | `GET state` | estado compacto (cabe em ~1500 caracteres): `active_projects`, `live_runs`, `pending` (confirmações), `agents_online` |
 | `GET projects · demands · tasks · tasks/{id} · agents · accounts · runs · events · continuity · usage` | leituras com filtros (`project`, `status`, `demand`, `assignee`, `tag`, `q`, `run_id`, `after_id`, `after_seq`, `limit` ≤ 200, `from`, `to`, `group`) |
+| `GET colab-jobs?state=&session_name=&project=&since=&limit=` | jobs do Colab que o **Grok reportou** (`a2a colab job upsert` → `painel.upsert_colab_job`), os mais recentes primeiro; o Colab nunca é conectado direto |
 | `GET repo-md?repo=&path=` | texto de um `.md` de repositório (qualquer um, com `PAINEL_REPOS_PERMITIDOS=*`); vem do espelho em `continuity_docs` (a versão mais recente salva). Sem filtro de caminho de segredo |
 | `GET repo/tree · repo/file · repo/search · repo/commits` | repositório vivo pelo GitHub (`GITHUB_READ_TOKEN`); qualquer caminho, inclusive `.env`; só as pastas de dependência ficam fora da árvore e da busca |
 | `GET drive/list · drive/search · drive/file` | Google Drive (F3): listar pasta, buscar por nome (Drive inteiro sem `folder_id`) e ler texto (200 KB, com `truncated`; Docs/Slides como texto, Planilhas como CSV). 503 sem credencial |
 | `POST drive/upload-text` `{name, content, folder_id?, mime?}` · `POST drive/mkdir` `{name, parent_id?}` | criam arquivo de texto novo e pasta (com `Idempotency-Key`, auditadas). As ferramentas do agente chegam aqui pelas ações (`salvar_texto_no_drive`, `criar_pasta_drive`) |
-| `POST organize` | `classificar_e_organizar`: até 20 operações (`link_item`, `create_demand`, `create_task`, `update_task`), tudo ou nada. `update_task` não cancela (cancelar exige confirmação) |
-| `POST packets` | `rascunhar_packet`: `{schema, status:"draft", packet}`; valida (contrato 04 + `a2a-core`), atribui `PKT-AAAAMMDD-NNN` (dia em São Paulo) e cria tarefa `ready` + packet `draft` |
+| `POST organize` | `classificar_e_organizar`: até 20 operações (`link_item`, `create_demand`, `create_task`, `update_task`), tudo ou nada. `update_task` também cancela (só a máquina de estados conta; `cancelar_tarefa` continua existindo e também para a execução ativa) |
+| `POST packets` | `rascunhar_packet`: `{schema, status:"draft", packet}`; valida só o formato (contrato 04 + `a2a-core`: `acceptance`, `read`, `touch` e `do_not_touch` são opcionais, e `acceptance` é texto livre ou lista), atribui `PKT-AAAAMMDD-NNN` (dia em São Paulo) e cria tarefa `ready` + packet `draft` |
 | `POST pending-actions` | `{thread_id, tool, args, summary}` → `{id, expires_at}` (30 min, calculado). Falha cedo se os argumentos não servem. `tool_name` vale como apelido de `tool` |
 | `GET pending-actions/{id}` | `{id, status, ...}`; vencida sem decisão passa a `expired` |
 | `POST usage` | uma linha em `llm_usage` (`request_id` único, `purpose`, `cache_creation_input_tokens` → `cache_write_tokens`); 201 na primeira vez, 200 `duplicated` no reenvio |
@@ -89,7 +90,7 @@ Só no `approve` a API cria o comando. Tudo numa transação: se a execução fa
 
 | Ferramenta (args) | Resultado ao aprovar |
 |---|---|
-| `despachar_packet {packet_code, agent_slug?}` | packet `draft`→`dispatched` (tarefa `backlog`→`ready`); comando `start_task {packet_code}` com `target.tool` = `packet.assignee.tool`; `cursor_cloud` vira `delegate_cursor {packet_code}`; `colab` é recusado (422, use `iniciar_job_colab`); packet que não é rascunho → 409 |
+| `despachar_packet {packet_code, agent_slug?}` | packet `draft`→`dispatched` (tarefa `backlog`→`ready`); comando `start_task {packet_code}` com `target.tool` = `packet.assignee.tool`; `cursor_cloud` vira `delegate_cursor {packet_code}`; **`colab` também despacha**: vira `start_task {packet_code, note}` para o `grok-bot-1` com `target.tool = colab` e a instrução de rodar na VM do Colab em `note` (o Colab é sempre operado pelo Grok); packet que não é rascunho → 409 |
 | `enviar_comando_agente {agent_slug, action, message?}` | `send_message {text}` / `pause` / `resume` / `stop` |
 | `trocar_conta {agent_slug, account_label}` | `switch_account {to_account}` (a conta precisa existir) |
 | `iniciar_job_colab {project, session_name, script, repo?, ref?, runtime?, inputs?, log_path?, agent_slug?}` | `run_colab_job` com `session_name`, `script`, `repo`, `ref`, `runtime`, `inputs`, `log_path` como payload (`project` e `agent_slug` não entram); `target.tool = colab` |

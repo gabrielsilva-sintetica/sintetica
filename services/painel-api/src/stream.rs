@@ -74,7 +74,10 @@ impl StreamBroadcaster {
                         }
                     }
                     Err(e) => {
-                        tracing::warn!("Erro ao conectar PgListener: {e}, tentando novamente em {:?}", backoff);
+                        tracing::warn!(
+                            "Erro ao conectar PgListener: {e}, tentando novamente em {:?}",
+                            backoff
+                        );
                     }
                 }
 
@@ -172,7 +175,8 @@ impl StreamBroadcaster {
                         let tool: String = r.get("tool");
                         let state: String = r.get("state");
                         let summary: Option<String> = r.get("summary");
-                        let last_event_at: Option<chrono::DateTime<chrono::Utc>> = r.get("last_event_at");
+                        let last_event_at: Option<chrono::DateTime<chrono::Utc>> =
+                            r.get("last_event_at");
 
                         self.publish(SsePayload {
                             event_type: "run".to_string(),
@@ -281,7 +285,8 @@ impl StreamBroadcaster {
                         let aid: Uuid = r.get("id");
                         let slug: String = r.get("slug");
                         let status: String = r.get("status");
-                        let last_seen_at: Option<chrono::DateTime<chrono::Utc>> = r.get("last_seen_at");
+                        let last_seen_at: Option<chrono::DateTime<chrono::Utc>> =
+                            r.get("last_seen_at");
 
                         self.publish(SsePayload {
                             event_type: "agent".to_string(),

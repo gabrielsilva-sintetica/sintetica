@@ -40,7 +40,7 @@ ref_commit
 touch         lista de paths
 do_not_touch  lista de paths + motivo curto
 invariants    as que valem NESTE alvo
-acceptance    checklist verificável
+acceptance    opcional, só dado (texto livre ou lista; vazio vale)
 budget_hint   o que não gastar token fazendo
 corpo dual    FAÇA / NÃO FAÇA
 ```
@@ -51,17 +51,19 @@ corpo dual    FAÇA / NÃO FAÇA
 
 ## 3. Acceptance
 
-É o campo que separa packet de recado.
+Campo **opcional e só dado** (decisão do Gabriel, 2026-10-28): ajuda
+quem executa a saber quando está pronto, mas nunca é condição para
+nada. Pode ser um texto livre ou uma lista, ou faltar; vazio vale.
+Nenhum código nem agente exige, inventa ou confere aceite antes de
+despachar, mover ou concluir packet ou tarefa.
 
 Ruim: "deixar o admin melhor".
 Bom: "em `/admin/users`, filtrar por e-mail mostra só as linhas
 cujo e-mail contém a string; typecheck da branch verde no fim;
 MD da pasta `admin/` atualizado com o filtro".
 
-Sem acceptance o packet não sai. O agente que ia despachar para e
-pede o aceite ao humano em uma pergunta, ou escreve um aceite
-mínimo e marca "aceite proposto, não confirmado" — e mesmo assim
-só despacha se o humano confirmar.
+`read`, `touch` e `do_not_touch` também são opcionais: ajudam,
+nunca travam.
 
 ---
 
@@ -95,7 +97,7 @@ Frases típicas:
 - "máximo um pedido de ferramenta de visão geral"
 
 O braço que ignora budget_hint está violando E1/E2/E3 mesmo com
-acceptance verde.
+acceptance (se houver) verde.
 
 ---
 
@@ -123,7 +125,7 @@ Grok redige → humano aprova se mexer regra de negócio ou legado
            → MD de execução ato 1
            → tópicos
            → Session End
-           → complete | fail  (com evidência do aceite)
+           → complete | fail  (evidência opcional)
 ```
 
 Fase 1: sem server MCP. O "claim" é a outra IA dizendo que pegou,

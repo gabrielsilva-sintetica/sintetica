@@ -218,12 +218,12 @@ describe("resultado de ferramenta (sem envelope, sem recusa)", () => {
 
 describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   const por = (c: string) => CATALOGO.filter((t) => t.class === c).map((t) => t.name).sort();
-  it("classificação: as 21 do contrato 07, as 10 da B10, as 5 do Drive e o terminal", () => {
+  it("classificação: as 21 do contrato 07, as 10 da B10, as 5 do Drive, o terminal e ver_jobs_colab", () => {
     assert.deepEqual(por("read"), [
       "buscar_continuidade", "buscar_no_drive", "buscar_no_repo", "consultar_colecao", "delegar_leitura", "ler_arquivo_repo",
       "ler_arquivo_drive", "ler_md_repositorio", "listar_arvore_repo", "listar_colecoes", "listar_conexoes", "listar_demandas",
       "listar_pasta_drive", "listar_projetos", "listar_tarefas", "ver_agentes", "ver_commits_repo", "ver_contas", "ver_custos",
-      "ver_eventos", "ver_execucoes_ao_vivo", "ver_pendencias", "ver_tarefa",
+      "ver_eventos", "ver_execucoes_ao_vivo", "ver_jobs_colab", "ver_pendencias", "ver_tarefa",
     ].sort());
     assert.deepEqual(por("internal_write"), ["classificar_e_organizar", "gravar_registros", "rascunhar_packet", "terminal"]);
     assert.deepEqual(por("confirm"), [
@@ -242,7 +242,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   it("nomes únicos, esquema de objeto fechado e lista estável byte a byte", () => {
     const nomes = CATALOGO.map((t) => t.name);
     assert.equal(new Set(nomes).size, nomes.length);
-    assert.equal(nomes.length, 37);
+    assert.equal(nomes.length, 38);
     for (const t of ferramentasParaApi()) {
       const s = t.input_schema as { type: string; additionalProperties?: boolean };
       assert.equal(s.type, "object", t.name);

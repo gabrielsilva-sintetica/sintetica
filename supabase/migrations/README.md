@@ -9,5 +9,8 @@
 
 | `20261028200000_painel_conexoes_expiracao.sql` | **aditiva** (F3, alerta de expiração de chaves) | `painel.connections.expires_at timestamptz` (quando a credencial vence; null = sem expiração; só aviso) e a data real do token do GitHub na conexão `github` (`update … where slug = 'github' and expires_at is null`). Idempotente (`add column if not exists`). **Ainda não aplicada no remoto** |
 
+| `20261028220000_painel_colab_via_grok.sql` | **aditiva** (F3, Colab via Grok) | `colab_jobs.metadata` e `updated_at` (+ gatilho `updated_at`); funções `painel.upsert_colab_job(p jsonb)` e `painel.list_colab_jobs(p jsonb)` (SECURITY DEFINER, EXECUTE só para service_role, mesmo padrão das de uso rápido) para o Grok reportar as execuções do Colab; auxiliar `_ts_opt`. **Ainda não aplicada no remoto** |
+| `20261028230000_painel_sem_regra_de_aceite.sql` | **aditiva** (F3, sem regra de aceite) | `upsert_task` deixa de exigir `acceptance` em lista (texto livre vale) e `complete_packet` deixa de exigir evidência (`evidencia_obrigatoria`); `create or replace` mantém as permissões. **Ainda não aplicada no remoto** |
+
 Ordem importa: cada uma depende da anterior. Aplicar com `supabase db push` (ver `docs/integracoes/supabase.md`).
 Depois de aplicada no remoto, a migration não se edita mais: mudança vira migration nova.

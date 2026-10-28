@@ -22,9 +22,7 @@ pub enum DriveError {
     },
 
     #[error("Limite de taxa excedido (429/Rate Limit). Recomenda-se aguardar {retry_after_secs:?} segundos")]
-    RateLimited {
-        retry_after_secs: Option<u64>,
-    },
+    RateLimited { retry_after_secs: Option<u64> },
 
     #[error("Recurso não encontrado no Drive: {0}")]
     NotFound(String),

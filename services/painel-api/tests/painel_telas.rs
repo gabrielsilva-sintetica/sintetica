@@ -8,15 +8,32 @@ use serde_json::{json, Value};
 use uuid::Uuid;
 
 async fn painel_get(api: &comum::Api, rota: &str) -> (Status, Value) {
-    comum::corpo(api.http.get(format!("{}/v1/painel/{rota}", api.base)).send().await.unwrap()).await
+    comum::corpo(
+        api.http
+            .get(format!("{}/v1/painel/{rota}", api.base))
+            .send()
+            .await
+            .unwrap(),
+    )
+    .await
 }
 
 async fn painel_post(api: &comum::Api, rota: &str, corpo: Value) -> (Status, Value) {
-    comum::corpo(api.http.post(format!("{}/v1/painel/{rota}", api.base)).json(&corpo).send().await.unwrap()).await
+    comum::corpo(
+        api.http
+            .post(format!("{}/v1/painel/{rota}", api.base))
+            .json(&corpo)
+            .send()
+            .await
+            .unwrap(),
+    )
+    .await
 }
 
 fn numero(v: &Value) -> f64 {
-    v.as_f64().or_else(|| v.as_str().and_then(|s| s.parse().ok())).unwrap_or_else(|| panic!("não é número: {v}"))
+    v.as_f64()
+        .or_else(|| v.as_str().and_then(|s| s.parse().ok()))
+        .unwrap_or_else(|| panic!("não é número: {v}"))
 }
 
 // ---------------------------------------------------------------- 1) custo agrupado
@@ -24,7 +41,11 @@ fn numero(v: &Value) -> f64 {
 async fn usage_devolve_total_e_grupos_por_camada_modelo_e_dia() {
     let api = comum::iniciar().await;
     let modelo = format!("modelo-teste-{}", comum::sufixo());
-    for (camada, entrada, saida, cache, custo) in [("worker", 100, 10, 50, 0.25), ("worker", 200, 20, 0, 0.5), ("manager", 300, 30, 100, 1.0)] {
+    for (camada, entrada, saida, cache, custo) in [
+        ("worker", 100, 10, 50, 0.25),
+        ("worker", 200, 20, 0, 0.5),
+        ("manager", 300, 30, 100, 1.0),
+    ] {
         sqlx::query("INSERT INTO painel.llm_usage (layer, model, input_tokens, output_tokens, cache_read_tokens, cost_usd, request_id) VALUES ($1, $2, $3, $4, $5, $6::numeric, $7)")
             .bind(camada)
             .bind(&modelo)
@@ -41,7 +62,12 @@ async fn usage_devolve_total_e_grupos_por_camada_modelo_e_dia() {
     // por modelo: exatamente os 3 registros
     let (st, v) = painel_get(&api, "usage?group=model&period=all").await;
     assert_eq!(st, Status::OK, "{v}");
-    let g = v["groups"].as_array().unwrap().iter().find(|g| g["key"] == modelo.as_str()).expect("grupo do modelo");
+    let g = v["groups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|g| g["key"] == modelo.as_str())
+        .expect("grupo do modelo");
     assert_eq!(g["calls"], 3);
     assert!((numero(&g["cost_usd"]) - 1.75).abs() < 1e-9, "{g}");
     assert_eq!(g["input_tokens"], 600);
@@ -51,21 +77,46 @@ async fn usage_devolve_total_e_grupos_por_camada_modelo_e_dia() {
     assert!(v["total"]["calls"].as_i64().unwrap() >= 3);
     assert!(numero(&v["total"]["cost_usd"]) >= 1.75);
     // campos antigos continuam na raiz
-    for campo in ["total_cost_usd", "input_tokens", "output_tokens", "cache_read_tokens"] {
+    for campo in [
+        "total_cost_usd",
+        "input_tokens",
+        "output_tokens",
+        "cache_read_tokens",
+    ] {
         assert!(!v[campo].is_null(), "{campo} continua na raiz: {v}");
     }
 
     // por camada: as duas camadas aparecem, com chamadas somadas
     let (_, v) = painel_get(&api, "usage?group=layer").await;
-    let chaves: Vec<&str> = v["groups"].as_array().unwrap().iter().map(|g| g["key"].as_str().unwrap()).collect();
-    assert!(chaves.contains(&"worker") && chaves.contains(&"manager"), "{chaves:?}");
-    let worker = v["groups"].as_array().unwrap().iter().find(|g| g["key"] == "worker").unwrap();
+    let chaves: Vec<&str> = v["groups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|g| g["key"].as_str().unwrap())
+        .collect();
+    assert!(
+        chaves.contains(&"worker") && chaves.contains(&"manager"),
+        "{chaves:?}"
+    );
+    let worker = v["groups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|g| g["key"] == "worker")
+        .unwrap();
     assert!(worker["calls"].as_i64().unwrap() >= 2);
 
     // por dia (São Paulo): o dia de hoje tem pelo menos os 3
-    let hoje = (chrono::Utc::now() - chrono::Duration::hours(3)).format("%Y-%m-%d").to_string();
+    let hoje = (chrono::Utc::now() - chrono::Duration::hours(3))
+        .format("%Y-%m-%d")
+        .to_string();
     let (_, v) = painel_get(&api, "usage?group=day&period=7d").await;
-    let dia = v["groups"].as_array().unwrap().iter().find(|g| g["key"] == hoje.as_str()).unwrap_or_else(|| panic!("dia {hoje} em {v}"));
+    let dia = v["groups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|g| g["key"] == hoje.as_str())
+        .unwrap_or_else(|| panic!("dia {hoje} em {v}"));
     assert!(dia["calls"].as_i64().unwrap() >= 3);
 
     // sem group: total e `groups` vazio
@@ -78,9 +129,18 @@ async fn usage_devolve_total_e_grupos_por_camada_modelo_e_dia() {
     let (_, v) = painel_get(&api, "usage?group=model&period=2020-01-01..2020-01-02").await;
     assert_eq!(v["groups"], json!([]));
     assert_eq!(v["total"]["calls"], 0);
-    assert_eq!(painel_get(&api, "usage?group=cor").await.0, Status::UNPROCESSABLE_ENTITY);
-    assert_eq!(painel_get(&api, "usage?period=ontem").await.0, Status::UNPROCESSABLE_ENTITY);
-    assert_eq!(painel_get(&api, "usage?from=amanha").await.0, Status::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        painel_get(&api, "usage?group=cor").await.0,
+        Status::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(
+        painel_get(&api, "usage?period=ontem").await.0,
+        Status::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(
+        painel_get(&api, "usage?from=amanha").await.0,
+        Status::UNPROCESSABLE_ENTITY
+    );
 }
 
 // ---------------------------------------------------------------- 2) conexões (lista e check) com o resultado
@@ -95,10 +155,18 @@ async fn conexoes_listam_e_o_check_devolvem_o_ultimo_resultado() {
     assert_eq!(r["status"], "unknown");
     assert!(r["last_check_at"].is_string());
     assert_eq!(r["last_check_result"]["checked_by"], "painel-api");
-    assert!(r["last_check_result"]["message"].as_str().unwrap().contains("MCP"));
+    assert!(r["last_check_result"]["message"]
+        .as_str()
+        .unwrap()
+        .contains("MCP"));
 
     let (_, lista) = painel_get(&api, "connections").await;
-    let c = lista.as_array().unwrap().iter().find(|c| c["slug"] == slug.as_str()).unwrap();
+    let c = lista
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["slug"] == slug.as_str())
+        .unwrap();
     assert_eq!(c["status"], "unknown");
     assert!(c["last_check_at"].is_string());
     assert_eq!(c["last_check_result"]["probe"], "nenhuma");
@@ -131,9 +199,19 @@ async fn continuidade_traz_project_slug_na_lista_e_content_md_no_detalhe() {
 
     let (st, lista) = painel_get(&api, "continuity").await;
     assert_eq!(st, Status::OK);
-    let a = lista.as_array().unwrap().iter().find(|d| d["id"] == com_projeto.to_string()).expect("documento na lista");
+    let a = lista
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["id"] == com_projeto.to_string())
+        .expect("documento na lista");
     assert_eq!(a["project_slug"], slug.as_str());
-    let b = lista.as_array().unwrap().iter().find(|d| d["id"] == sem_projeto.to_string()).expect("documento solto na lista");
+    let b = lista
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["id"] == sem_projeto.to_string())
+        .expect("documento solto na lista");
     assert!(b["project_slug"].is_null());
 
     let (st, d) = painel_get(&api, &format!("continuity/{com_projeto}")).await;
@@ -158,19 +236,30 @@ async fn colab_jobs_trazem_requested_by_e_repo_log_path() {
     .fetch_one(&api.pool)
     .await
     .unwrap();
-    let sem: Uuid = sqlx::query_scalar("INSERT INTO painel.colab_jobs (session_name) VALUES ($1) RETURNING id")
-        .bind(format!("job-solto-{sfx}"))
-        .fetch_one(&api.pool)
-        .await
-        .unwrap();
+    let sem: Uuid =
+        sqlx::query_scalar("INSERT INTO painel.colab_jobs (session_name) VALUES ($1) RETURNING id")
+            .bind(format!("job-solto-{sfx}"))
+            .fetch_one(&api.pool)
+            .await
+            .unwrap();
 
     let (st, lista) = painel_get(&api, "colab/jobs").await;
     assert_eq!(st, Status::OK);
-    let a = lista.as_array().unwrap().iter().find(|j| j["id"] == com.to_string()).expect("job na lista");
+    let a = lista
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|j| j["id"] == com.to_string())
+        .expect("job na lista");
     assert_eq!(a["requested_by"], agente.as_str());
     assert_eq!(a["repo_log_path"], format!("docs/logs/{sfx}.md"));
     assert_eq!(a["runtime"], "gpu-t4");
-    let b = lista.as_array().unwrap().iter().find(|j| j["id"] == sem.to_string()).unwrap();
+    let b = lista
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|j| j["id"] == sem.to_string())
+        .unwrap();
     assert!(b["requested_by"].is_null() && b["repo_log_path"].is_null());
 
     let (_, d) = painel_get(&api, &format!("colab/jobs/{com}")).await;
@@ -197,20 +286,36 @@ async fn tarefas_trazem_assignee_slug_tags_e_acceptance() {
     .fetch_one(&api.pool)
     .await
     .unwrap();
-    let sem_dono: Uuid = sqlx::query_scalar("INSERT INTO painel.tasks (project_id, title) VALUES ($1, 'Sem dono') RETURNING id")
-        .bind(projeto)
-        .fetch_one(&api.pool)
-        .await
-        .unwrap();
+    let sem_dono: Uuid = sqlx::query_scalar(
+        "INSERT INTO painel.tasks (project_id, title) VALUES ($1, 'Sem dono') RETURNING id",
+    )
+    .bind(projeto)
+    .fetch_one(&api.pool)
+    .await
+    .unwrap();
 
     let (st, lista) = painel_get(&api, &format!("tasks?project={proj}")).await;
     assert_eq!(st, Status::OK);
-    let t = lista.as_array().unwrap().iter().find(|t| t["id"] == id.to_string()).unwrap();
+    let t = lista
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["id"] == id.to_string())
+        .unwrap();
     assert_eq!(t["assignee_slug"], agente.as_str());
     assert_eq!(t["tags"], json!(["backend", "urgente"]));
     assert_eq!(t["acceptance"], acceptance);
-    assert_eq!(t["project_slug"], proj.as_str(), "campos que já existiam continuam");
-    let s = lista.as_array().unwrap().iter().find(|t| t["id"] == sem_dono.to_string()).unwrap();
+    assert_eq!(
+        t["project_slug"],
+        proj.as_str(),
+        "campos que já existiam continuam"
+    );
+    let s = lista
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["id"] == sem_dono.to_string())
+        .unwrap();
     assert!(s["assignee_slug"].is_null());
     assert_eq!(s["tags"], json!([]));
     assert_eq!(s["acceptance"], json!([]));
@@ -245,10 +350,23 @@ async fn comandos_pendentes_listam_so_os_que_aguardam_confirmacao() {
 
     let (st, lista) = painel_get(&api, "commands/pending").await;
     assert_eq!(st, Status::OK, "{lista}");
-    let ids: Vec<&str> = lista.as_array().unwrap().iter().map(|c| c["id"].as_str().unwrap()).collect();
+    let ids: Vec<&str> = lista
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["id"].as_str().unwrap())
+        .collect();
     assert!(ids.contains(&aguardando.to_string().as_str()));
-    assert!(!ids.contains(&andamento.to_string().as_str()), "só awaiting_confirmation");
-    let c = lista.as_array().unwrap().iter().find(|c| c["id"] == aguardando.to_string()).unwrap();
+    assert!(
+        !ids.contains(&andamento.to_string().as_str()),
+        "só awaiting_confirmation"
+    );
+    let c = lista
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == aguardando.to_string())
+        .unwrap();
     assert_eq!(c["status"], "awaiting_confirmation");
     assert_eq!(c["target_agent_slug"], agente.as_str());
     assert_eq!(c["kind"], "send_message");
@@ -259,7 +377,11 @@ async fn comandos_pendentes_listam_so_os_que_aguardam_confirmacao() {
     let (st, _) = painel_post(&api, &format!("commands/{aguardando}/confirm"), json!({})).await;
     assert_eq!(st, Status::OK);
     let (_, lista) = painel_get(&api, "commands/pending").await;
-    assert!(!lista.as_array().unwrap().iter().any(|c| c["id"] == aguardando.to_string()));
+    assert!(!lista
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|c| c["id"] == aguardando.to_string()));
     let (st, geral) = painel_get(&api, "commands").await;
     assert_eq!(st, Status::OK);
     assert!(geral.is_array());
@@ -268,18 +390,33 @@ async fn comandos_pendentes_listam_so_os_que_aguardam_confirmacao() {
 // ---------------------------------------------------------------- 7) mover tarefa
 async fn tarefa_em_backlog(api: &comum::Api) -> Uuid {
     let projeto = api.projeto(&format!("mov-{}", comum::sufixo())).await;
-    sqlx::query_scalar("INSERT INTO painel.tasks (project_id, title) VALUES ($1, 'Mover') RETURNING id").bind(projeto).fetch_one(&api.pool).await.unwrap()
+    sqlx::query_scalar(
+        "INSERT INTO painel.tasks (project_id, title) VALUES ($1, 'Mover') RETURNING id",
+    )
+    .bind(projeto)
+    .fetch_one(&api.pool)
+    .await
+    .unwrap()
 }
 
 async fn estado_da_tarefa(api: &comum::Api, id: Uuid) -> String {
-    sqlx::query_scalar("SELECT status FROM painel.tasks WHERE id = $1").bind(id).fetch_one(&api.pool).await.unwrap()
+    sqlx::query_scalar("SELECT status FROM painel.tasks WHERE id = $1")
+        .bind(id)
+        .fetch_one(&api.pool)
+        .await
+        .unwrap()
 }
 
 #[tokio::test]
 async fn mover_tarefa_aplica_direto_com_o_piloto_automatico() {
     let api = comum::iniciar_com_autoaprovar(&["*"]).await;
     let id = tarefa_em_backlog(&api).await;
-    let (st, r) = painel_post(&api, &format!("tasks/{id}/move"), json!({ "status": "ready" })).await;
+    let (st, r) = painel_post(
+        &api,
+        &format!("tasks/{id}/move"),
+        json!({ "status": "ready" }),
+    )
+    .await;
     assert_eq!(st, Status::OK, "{r}");
     assert_eq!(r["status"], "ready");
     assert!(r["pending_confirmation"].is_null());
@@ -292,19 +429,38 @@ async fn mover_tarefa_so_pede_confirmacao_com_autoaprovar_nenhum() {
     let api = comum::iniciar().await;
     let id = tarefa_em_backlog(&api).await;
 
-    let (st, r) = painel_post(&api, &format!("tasks/{id}/move"), json!({ "status": "ready" })).await;
+    let (st, r) = painel_post(
+        &api,
+        &format!("tasks/{id}/move"),
+        json!({ "status": "ready" }),
+    )
+    .await;
     assert_eq!(st, Status::ACCEPTED, "{r}");
     assert_eq!(r["pending_confirmation"], true);
     assert_eq!(r["confirmation"]["from"], "backlog");
     assert_eq!(r["confirmation"]["to"], "ready");
-    assert_eq!(estado_da_tarefa(&api, id).await, "backlog", "nada muda antes da confirmação");
+    assert_eq!(
+        estado_da_tarefa(&api, id).await,
+        "backlog",
+        "nada muda antes da confirmação"
+    );
 
     // transição inválida continua sendo erro normal, mesmo antes de pedir confirmação
-    let (st, _) = painel_post(&api, &format!("tasks/{id}/move"), json!({ "status": "done" })).await;
+    let (st, _) = painel_post(
+        &api,
+        &format!("tasks/{id}/move"),
+        json!({ "status": "done" }),
+    )
+    .await;
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY);
 
     // o clique da interface reenvia com confirmed=true
-    let (st, r) = painel_post(&api, &format!("tasks/{id}/move"), json!({ "status": "ready", "confirmed": true })).await;
+    let (st, r) = painel_post(
+        &api,
+        &format!("tasks/{id}/move"),
+        json!({ "status": "ready", "confirmed": true }),
+    )
+    .await;
     assert_eq!(st, Status::OK, "{r}");
     assert_eq!(r["status"], "ready");
     assert_eq!(estado_da_tarefa(&api, id).await, "ready");

@@ -3,7 +3,6 @@ use argon2::{
     Argon2,
 };
 use axum_extra::extract::cookie::{Cookie, SameSite};
-use time::Duration as CookieDuration;
 use rand::RngCore;
 use sha2::{Digest, Sha256};
 use std::{
@@ -11,6 +10,7 @@ use std::{
     sync::{Arc, Mutex},
     time::Instant,
 };
+use time::Duration as CookieDuration;
 use uuid::Uuid;
 
 use crate::erro::AppError;

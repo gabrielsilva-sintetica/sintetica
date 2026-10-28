@@ -29,7 +29,10 @@ impl std::fmt::Debug for DriveEnv {
 }
 
 fn var_opcional(nome: &str) -> Option<String> {
-    env::var(nome).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty())
+    env::var(nome)
+        .ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
 }
 
 impl DriveEnv {
@@ -65,7 +68,11 @@ impl DriveEnv {
         if !self.faltando().is_empty() {
             return None;
         }
-        let mut c = DriveConfig::new(self.client_id.clone()?, self.client_secret.clone()?, self.refresh_token.clone()?);
+        let mut c = DriveConfig::new(
+            self.client_id.clone()?,
+            self.client_secret.clone()?,
+            self.refresh_token.clone()?,
+        );
         if let Some(r) = &self.root_folder_id {
             c = c.with_root_folder_id(r.clone());
         }
@@ -78,7 +85,6 @@ impl DriveEnv {
     }
 }
 
-
 /// Endereços padrão das APIs que a verificação de conexões consulta quando a conexão não traz um `base_url` HTTP.
 /// Só os testes mudam isso (apontam para um servidor falso); a origem do `base_url` de cada conexão tem prioridade.
 #[derive(Clone, Debug)]
@@ -90,7 +96,9 @@ pub struct ChecagemEnv {
 }
 
 fn url_ou(nome: &str, padrao: &str) -> String {
-    var_opcional(nome).map(|u| u.trim_end_matches('/').to_string()).unwrap_or_else(|| padrao.to_string())
+    var_opcional(nome)
+        .map(|u| u.trim_end_matches('/').to_string())
+        .unwrap_or_else(|| padrao.to_string())
 }
 
 impl ChecagemEnv {
@@ -99,7 +107,9 @@ impl ChecagemEnv {
             anthropic_api_url: url_ou("ANTHROPIC_API_URL", "https://api.anthropic.com"),
             fly_api_url: url_ou("FLY_API_URL", "https://api.fly.io"),
             vercel_api_url: url_ou("VERCEL_API_URL", "https://api.vercel.com"),
-            supabase_url: var_opcional("SUPABASE_URL").or_else(|| var_opcional("A2A_SUPABASE_URL")).map(|u| u.trim_end_matches('/').to_string()),
+            supabase_url: var_opcional("SUPABASE_URL")
+                .or_else(|| var_opcional("A2A_SUPABASE_URL"))
+                .map(|u| u.trim_end_matches('/').to_string()),
         }
     }
 }
@@ -144,7 +154,11 @@ impl Config {
 
     /// Repositório quando a chamada não diz qual: o primeiro nomeado na lista, ou o da Sintetica.
     pub fn repo_padrao(&self) -> String {
-        self.repos_permitidos.iter().find(|r| *r != "*").cloned().unwrap_or_else(|| REPO_PADRAO.to_string())
+        self.repos_permitidos
+            .iter()
+            .find(|r| *r != "*")
+            .cloned()
+            .unwrap_or_else(|| REPO_PADRAO.to_string())
     }
 
     pub fn carregar() -> Self {
@@ -152,7 +166,9 @@ impl Config {
 
         let database_url = env::var("PAINEL_DATABASE_URL")
             .or_else(|_| env::var("DATABASE_URL"))
-            .unwrap_or_else(|_| "postgres://postgres:postgrespassword@localhost:5432/painel_test".to_string());
+            .unwrap_or_else(|_| {
+                "postgres://postgres:postgrespassword@localhost:5432/painel_test".to_string()
+            });
 
         let session_secret = env::var("PAINEL_SESSION_SECRET")
             .unwrap_or_else(|_| "dev_session_secret_32_bytes_long_minimum_required".to_string());
@@ -174,7 +190,10 @@ impl Config {
             .map(|u| u.trim().trim_end_matches('/').to_string())
             .filter(|u| !u.is_empty());
 
-        let github_read_token = env::var("GITHUB_READ_TOKEN").ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+        let github_read_token = env::var("GITHUB_READ_TOKEN")
+            .ok()
+            .map(|t| t.trim().to_string())
+            .filter(|t| !t.is_empty());
         let github_api_url = env::var("GITHUB_API_URL")
             .ok()
             .map(|u| u.trim().trim_end_matches('/').to_string())

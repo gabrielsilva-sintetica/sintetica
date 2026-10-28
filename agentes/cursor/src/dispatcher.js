@@ -7,7 +7,7 @@
  * 3. Dispara evento 'cursor_run' (início)
  * 4. Aciona o adaptador escolhido (Cloud API ou Grok App)
  * 5. Emite eventos periódicos de progresso
- * 6. Ao término da execução, submete os arquivos ao verificador de aceite (verifier.js)
+ * 6. Ao término da execução, o verificador (verifier.js) só registra o resultado do aceite; ele nunca reprova
  * 7. Emite 'packet_completed' (com PR/commit e evidências) ou 'packet_failed'
  */
 
@@ -102,7 +102,7 @@ export class CursorDispatcher {
     if (!validation.valid) {
       const failEvt = this.createEvent(
         'packet_failed',
-        `Task Packet ${packetCode} recusado: critérios de delegação não atendidos.`,
+        `Task Packet ${packetCode} com formato quebrado (campo obrigatório ausente).`,
         { packet_code: packetCode, errors: validation.errors },
         { runId, project: packet.project, severity: 'error' }
       );
@@ -188,7 +188,8 @@ export class CursorDispatcher {
       return { success: false, events: emittedEvents, error: execErr.message };
     }
 
-    // 5. Verificação mecânica de aceite (Contrato 07 / Invariantes)
+    // 5. Registro do aceite (decisão do Gabriel, 2026-10-28): o verificador só REGISTRA o resultado, como dado.
+    //    Aceite ausente, vazio, manual ou que não passou não reprova nem recusa nada: a execução já terminou.
     let acceptanceResult;
     try {
       acceptanceResult = await verifyAcceptance(packet, {
@@ -198,86 +199,54 @@ export class CursorDispatcher {
         fileReader: options.fileReader
       });
     } catch (verifErr) {
-      acceptanceResult = { passed: false, items: [{ check: 'Erro no verificador', error: verifErr.message }] };
+      acceptanceResult = { passed: false, items: [{ check: 'Erro no verificador', passed: false, error: verifErr.message }] };
     }
+    const itens = acceptanceResult.items || [];
+    const naoPassaram = itens.filter(i => !i.passed);
+    const resumoAceite = itens.length === 0
+      ? 'sem aceite informado'
+      : `aceite registrado: ${itens.length - naoPassaram.length} de ${itens.length} itens passaram`;
 
-    // 6. Conclusão ou Falha
-    if (acceptanceResult.passed) {
-      // Evento cursor_run de término com sucesso
-      const endRunEvt = this.createEvent(
-        'cursor_run',
-        `Execução do Cursor concluída com sucesso para o packet ${packet.code}.`,
-        {
-          phase: 'ended',
-          status: 'success',
-          branch: executionResult.branch || packet.branch,
-          pr_url: executionResult.prUrl || null,
-          commit_sha: executionResult.commitSha || null
-        },
-        { runId, project: packet.project }
-      );
-      await pushEvent(endRunEvt);
+    // 6. Conclusão (sempre): o resultado do aceite vai junto, só como registro
+    const endRunEvt = this.createEvent(
+      'cursor_run',
+      `Execução do Cursor concluída para o packet ${packet.code} (${resumoAceite}).`,
+      {
+        phase: 'ended',
+        status: 'success',
+        branch: executionResult.branch || packet.branch,
+        pr_url: executionResult.prUrl || null,
+        commit_sha: executionResult.commitSha || null,
+        acceptance_passed: acceptanceResult.passed
+      },
+      { runId, project: packet.project }
+    );
+    await pushEvent(endRunEvt);
 
-      // Evento packet_completed
-      const completedEvt = this.createEvent(
-        'packet_completed',
-        `Task Packet ${packet.code} concluído e aprovado em todos os critérios de aceite.`,
-        {
-          packet_code: packet.code,
-          branch: executionResult.branch || packet.branch,
-          pr_url: executionResult.prUrl || null,
-          commit_sha: executionResult.commitSha || null,
-          acceptance_evidence: acceptanceResult.items.map(i => ({ id: i.id, evidence: i.evidence }))
-        },
-        { runId, project: packet.project }
-      );
-      await pushEvent(completedEvt);
+    const completedEvt = this.createEvent(
+      'packet_completed',
+      `Task Packet ${packet.code} concluído (${resumoAceite}).`,
+      {
+        packet_code: packet.code,
+        branch: executionResult.branch || packet.branch,
+        pr_url: executionResult.prUrl || null,
+        commit_sha: executionResult.commitSha || null,
+        acceptance_evidence: itens.map(i => ({ id: i.id, passed: i.passed, evidence: i.evidence, ...(i.error ? { error: i.error } : {}) }))
+      },
+      { runId, project: packet.project }
+    );
+    await pushEvent(completedEvt);
 
-      return {
-        success: true,
-        events: emittedEvents,
-        result: {
-          packet_code: packet.code,
-          branch: executionResult.branch || packet.branch,
-          pr_url: executionResult.prUrl,
-          commit_sha: executionResult.commitSha,
-          acceptance: acceptanceResult
-        }
-      };
-    } else {
-      // Falha nos critérios de aceite
-      const failedChecks = acceptanceResult.items.filter(i => !i.passed);
-      const failSummary = failedChecks.map(i => `${i.id || 'ACC'}: ${i.error || 'falha'}`).join(' | ');
-
-      const endRunEvt = this.createEvent(
-        'cursor_run',
-        `Execução do Cursor reprovada no aceite para o packet ${packet.code}.`,
-        {
-          phase: 'ended',
-          status: 'acceptance_failed',
-          failures: failedChecks
-        },
-        { runId, project: packet.project, severity: 'error' }
-      );
-      await pushEvent(endRunEvt);
-
-      const packetFailedEvt = this.createEvent(
-        'packet_failed',
-        `Task Packet ${packet.code} rejeitado: falha no aceite (${failSummary.slice(0, 150)}).`,
-        {
-          packet_code: packet.code,
-          failures: failedChecks,
-          all_checks: acceptanceResult.items
-        },
-        { runId, project: packet.project, severity: 'error' }
-      );
-      await pushEvent(packetFailedEvt);
-
-      return {
-        success: false,
-        events: emittedEvents,
-        error: `Falha nos critérios de aceite: ${failSummary}`
-      };
-    }
+    return {
+      success: true,
+      events: emittedEvents,
+      result: {
+        packet_code: packet.code,
+        branch: executionResult.branch || packet.branch,
+        pr_url: executionResult.prUrl,
+        commit_sha: executionResult.commitSha,
+        acceptance: acceptanceResult
+      }
+    };
   }
 }

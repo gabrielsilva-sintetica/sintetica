@@ -28,7 +28,7 @@ Uso:
   a2a ack <id> [--status <acked|done|failed>] [--result <json>] [--error <texto>]
   a2a packet ver <code>
   a2a packet reivindicar <code> [--agente <slug>]
-  a2a packet concluir <code> --evidencia <json|arquivo> [--agente <slug>]
+  a2a packet concluir <code> [--evidencia <json|arquivo>] [--agente <slug>]
   a2a packet falhar <code> [--evidencia <json|arquivo>] [--agente <slug>]
   a2a continuidade enviar <arquivo.md> [--projeto <slug>] [--repo <repo>] [--commit-sha <sha>]
   a2a conta estado <label> <active|limit_reached|disabled> [--resets-at <iso>]
@@ -52,6 +52,9 @@ Organização e dados (Supabase por RPC; saída em JSON; entrada por flags, --js
   a2a registro gravar <colecao> --arquivo lote.json | --stdin          (lote: array de {key, data, tags}; até 200)
   a2a registro consultar <colecao> [--chave <k>] [--tag a,b] [--contem <json>] [--ordem asc|desc] [--apagados] [--todos]
   a2a registro apagar <colecao> --chave <k> | --id <uuid>
+  a2a colab job upsert <sessao> --estado queued|running|succeeded|failed|canceled [--runtime <cpu|gpu-t4>] [--inicio <ISO>] [--fim <ISO>] [--cu <n>]
+                       [--artefatos a,b] [--log <caminho.md>] [--projeto <slug>] [--packet PKT-...] [--pedido-por <agente>] [--metadata <json>]   (o Grok reporta o que leu do Colab)
+  a2a colab job listar [--estado running,queued] [--sessao <s>] [--projeto <slug>] [--desde <ISO>] [--todos]
   a2a bucket criar <nome> [--publico] [--limite-mb <n>] [--tipos <mime,mime>]
   a2a bucket listar [<bucket>] [--prefixo <p>]
   a2a bucket enviar <bucket> <arquivo-local> [--destino <pasta/arquivo>] [--sobrescrever]
@@ -327,11 +330,8 @@ async function handlePacket(positional, flags) {
     console.log(JSON.stringify(res, null, 2));
   } else if (action === 'concluir') {
     const evidenceRaw = flags.evidencia || flags.evidence;
-    if (!evidenceRaw) {
-      console.error(JSON.stringify({ error: 'evidencia_obrigatoria', message: 'Evidência é obrigatória para concluir: --evidencia <json|arquivo>' }));
-      process.exit(1);
-    }
-    const evidence = parseJsonArg(evidenceRaw);
+    // Sem regra de aceite: a evidência é opcional (sem ela, grava {}).
+    const evidence = evidenceRaw ? parseJsonArg(evidenceRaw) : {};
     const res = await client.completePacket(code, agent, evidence);
     console.log(JSON.stringify(res, null, 2));
   } else if (action === 'falhar') {
@@ -429,7 +429,7 @@ async function handleFila(positional) {
   }
 }
 
-/** Comandos de organização e dados (projeto, demanda, tarefa, colecao, registro, bucket, schema). */
+/** Comandos de organização e dados (projeto, demanda, tarefa, colecao, registro, colab, bucket, schema). */
 async function handleDados(command, positional, flags) {
   const r = await executarDados(command, positional, flags, { client, outbox, config });
   const saida = r.saida;
@@ -492,6 +492,7 @@ async function main() {
       case 'tarefa':
       case 'colecao':
       case 'registro':
+      case 'colab':
       case 'bucket':
       case 'schema':
         await handleDados(command, positional, flags);

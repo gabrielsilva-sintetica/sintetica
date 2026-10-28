@@ -38,6 +38,6 @@
 | Supabase (arquivos) | `a2a bucket ...` |
 | Repositório e front-end | ferramentas de repositório (ler); `git` no terminal (clonar, editar, empurrar) |
 | Drive | ferramentas do Drive; `curl` na API do Drive com o token trocado |
-| Outros agentes | `enviar_comando_agente`, `despachar_packet`, `delegar_cursor`, `iniciar_job_colab` |
+| Outros agentes | `enviar_comando_agente`, `despachar_packet`, `delegar_cursor`, `iniciar_job_colab`; Colab: `ver_jobs_colab` (o Grok opera o Colab e reporta) |
 | Painel e infra | Fly: `flyctl`; Vercel: `vercel` com token; banco: `supabase db push` |
 | Custos e conexões | ferramentas de uso e de conexões; tela Conexões (checagem e validade das chaves) |

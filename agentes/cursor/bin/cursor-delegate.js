@@ -23,7 +23,7 @@ CLI de Delegação do Cursor — Sintetica A2A
 Subcomandos:
   prompt <packet.json>      Valida e exibe o prompt formatado em Markdown para o Cursor
   payload <packet.json>     Gera o JSON para a API de Cloud Agents (POST /v1/agents)
-  verificar <packet.json>   Executa os critérios de aceite mecânicos do packet localmente
+  verificar <packet.json>   Executa os critérios de aceite do packet localmente e REGISTRA o resultado (nunca reprova: sai com 0)
   despachar <packet.json>   Executa o fluxo completo de delegação e verificação
   ajuda                     Exibe esta mensagem de ajuda
 `);
@@ -67,7 +67,7 @@ async function main() {
       const prompt = packetToPrompt(packet);
       console.log(prompt);
     } catch (err) {
-      console.error(`\n[RECUSADO] ${err.message}`);
+      console.error(`\n[ERRO DE FORMATO] ${err.message}`);
       process.exit(1);
     }
   } else if (subcmd === 'payload') {
@@ -75,11 +75,11 @@ async function main() {
       const payload = packetToCursorApiPayload(packet);
       console.log(JSON.stringify(payload, null, 2));
     } catch (err) {
-      console.error(`\n[RECUSADO] ${err.message}`);
+      console.error(`\n[ERRO DE FORMATO] ${err.message}`);
       process.exit(1);
     }
   } else if (subcmd === 'verificar') {
-    console.log(`Verificando critérios de aceite para o packet: ${packet.code}...\n`);
+    console.log(`Registrando o resultado dos critérios de aceite do packet: ${packet.code}...\n`);
     const result = await verifyAcceptance(packet, { cwd: process.cwd() });
     
     for (const item of result.items) {
@@ -92,13 +92,15 @@ async function main() {
       }
     }
 
-    if (result.passed) {
-      console.log('\nTodos os critérios de aceite passaram com sucesso!');
-      process.exit(0);
+    // Só registra: aceite ausente, vazio ou que não passou não vira erro (saída 0).
+    if (result.items.length === 0) {
+      console.log('\nSem critérios de aceite informados: nada a verificar.');
+    } else if (result.passed) {
+      console.log('\nTodos os critérios de aceite registrados passaram.');
     } else {
-      console.error('\nFalha: Um ou mais critérios de aceite não foram satisfeitos.');
-      process.exit(1);
+      console.log('\nAlguns critérios de aceite não passaram (resultado registrado, sem reprovar o packet).');
     }
+    process.exit(0);
   } else if (subcmd === 'despachar') {
     const mode = args.includes('--mode') ? args[args.indexOf('--mode') + 1] : 'cloud_api';
     console.log(`Iniciando despacho do packet ${packet.code} (Modo: ${mode})...\n`);

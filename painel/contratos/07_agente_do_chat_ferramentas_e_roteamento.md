@@ -54,7 +54,7 @@ Escolha: o agente propõe o caminho com **justificativa de uma linha** e o custo
 
 ## 6. Rituais que o agente aplica ao montar um plano
 (No fechamento de toda execução o agente salva as memórias do projeto em `docs/memorias/`, regra R11. Tudo que ele cria tem nome e descrição que batem com o trabalho, regra R12.)
-Pedido exato = pedido fechado; plano em tópicos (critério de aceite só quando ajudar); uma frente = uma branch = um agente = um conjunto de pastas; lista exata do que ler; MD de execução no ato 1; nenhum commit até o fim, merge e commit por agente separado; infra viva (servidor, banco, migration, variável de ambiente) sobe com commit e push imediatos; fechamento começa pelo estado do Git. Texto completo em `processo/`.
+Pedido exato = pedido fechado; plano em tópicos (critério de aceite é opcional e só dado: o agente não exige nem inventa); uma frente = uma branch = um agente = um conjunto de pastas; lista exata do que ler; MD de execução no ato 1; nenhum commit até o fim, merge e commit por agente separado; infra viva (servidor, banco, migration, variável de ambiente) sobe com commit e push imediatos; fechamento começa pelo estado do Git. Texto completo em `processo/`.
 
 ## 7. Streaming e interface
 Eventos de `06` (`text_delta`, `tool_call`, `tool_result`, `confirmation_request`, `layer`, `usage`, `done`, `error`). O front mostra **qual camada está pensando**, cada ferramenta chamada (com animação), e o botão de confirmar. Falha de uma ferramenta volta ao modelo como `tool_result` com erro (o modelo decide), nunca derruba a conversa. Máximo de 12 voltas de ferramenta por mensagem; passou disso, o agente resume e pergunta.

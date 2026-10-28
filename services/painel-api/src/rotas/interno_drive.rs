@@ -28,36 +28,68 @@ pub fn rotas() -> Router<AppState> {
 type Filtros = Query<HashMap<String, String>>;
 
 fn texto(q: &HashMap<String, String>, chave: &str) -> Option<String> {
-    q.get(chave).map(|s| s.trim()).filter(|s| !s.is_empty()).map(String::from)
+    q.get(chave)
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .map(String::from)
 }
 
 fn limite(q: &HashMap<String, String>, padrao: u32) -> u32 {
-    texto(q, "limit").and_then(|v| v.parse::<u32>().ok()).unwrap_or(padrao).clamp(1, 200)
+    texto(q, "limit")
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or(padrao)
+        .clamp(1, 200)
 }
 
-async fn listar(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn listar(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let pasta = texto(&q, "folder_id");
     if let Some(p) = &pasta {
         drive::validar_id(p)?;
     }
-    let v = drive::listar(&state, pasta.as_deref(), limite(&q, 100), texto(&q, "page_token").as_deref()).await?;
+    let v = drive::listar(
+        &state,
+        pasta.as_deref(),
+        limite(&q, 100),
+        texto(&q, "page_token").as_deref(),
+    )
+    .await?;
     Ok(Json(v))
 }
 
-async fn buscar(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
-    let termo = texto(&q, "q").ok_or_else(|| AppError::ValidationFailed("Informe 'q' (parte do nome a procurar)".to_string()))?;
+async fn buscar(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
+    let termo = texto(&q, "q").ok_or_else(|| {
+        AppError::ValidationFailed("Informe 'q' (parte do nome a procurar)".to_string())
+    })?;
     if termo.chars().count() > 200 {
-        return Err(AppError::ValidationFailed("'q' deve ter até 200 caracteres".to_string()));
+        return Err(AppError::ValidationFailed(
+            "'q' deve ter até 200 caracteres".to_string(),
+        ));
     }
     let pasta = texto(&q, "folder_id");
     if let Some(p) = &pasta {
         drive::validar_id(p)?;
     }
-    Ok(Json(drive::buscar(&state, &termo, pasta.as_deref(), limite(&q, 50)).await?))
+    Ok(Json(
+        drive::buscar(&state, &termo, pasta.as_deref(), limite(&q, 50)).await?,
+    ))
 }
 
-async fn arquivo(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
-    let id = texto(&q, "id").ok_or_else(|| AppError::ValidationFailed("Informe 'id' (o ID do arquivo no Drive)".to_string()))?;
+async fn arquivo(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
+    let id = texto(&q, "id").ok_or_else(|| {
+        AppError::ValidationFailed("Informe 'id' (o ID do arquivo no Drive)".to_string())
+    })?;
     drive::validar_id(&id)?;
     Ok(Json(drive::arquivo(&state, &id).await?))
 }
@@ -79,7 +111,12 @@ async fn enviar_texto(
 ) -> Result<(StatusCode, Json<Value>), AppError> {
     let p: EnviarTextoIn = ler_corpo(&corpo)?;
     // Falha cedo (antes de abrir transação ou falar com o Google): nome, pasta, tamanho e tipo.
-    drive::validar_texto_novo(&p.name, p.folder_id.as_deref(), &p.content, p.mime.as_deref())?;
+    drive::validar_texto_novo(
+        &p.name,
+        p.folder_id.as_deref(),
+        &p.content,
+        p.mime.as_deref(),
+    )?;
     drive::cliente(&state)?;
 
     let chave = chave_idempotencia(&headers);
@@ -89,7 +126,14 @@ async fn enviar_texto(
             return Ok((StatusCode::OK, Json(anterior)));
         }
     }
-    let resposta = drive::salvar_texto(&state, &p.name, p.folder_id.as_deref(), &p.content, p.mime.as_deref()).await?;
+    let resposta = drive::salvar_texto(
+        &state,
+        &p.name,
+        p.folder_id.as_deref(),
+        &p.content,
+        p.mime.as_deref(),
+    )
+    .await?;
     auditar(
         &mut tx,
         &sessao,

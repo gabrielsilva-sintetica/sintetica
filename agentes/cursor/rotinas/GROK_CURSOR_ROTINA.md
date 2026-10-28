@@ -20,7 +20,7 @@ A **Via B** é o modo padrão de operação caso a conta da Sintetica no Cursor 
    ```bash
    node agentes/cursor/bin/cursor-delegate.js preparar PKT-XXXXXXXX-XXX
    ```
-   Isso valida o packet (só recusa se o formato estiver quebrado; sem aceite verificável vira aviso) e salva o prompt em `agentes/cursor/tmp/PKT-XXXXXXXX-XXX-cursor-prompt.md`.
+   Isso valida o packet (só recusa se o formato estiver quebrado; aceite, `read`, `touch` e `do_not_touch` são opcionais) e salva o prompt em `agentes/cursor/tmp/PKT-XXXXXXXX-XXX-cursor-prompt.md`.
 3. Garanta que o worktree da branch do packet está isolado (ex: `C:\dev\Sintetica-wt\<slug>`). **NUNCA abra a main (`C:\dev\Sintetica`) no Cursor**.
 
 ### Passo 2: Despacho para o Cursor

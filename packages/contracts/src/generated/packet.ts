@@ -1,7 +1,7 @@
 /* GERADO por scripts/gen-types.mjs a partir de schemas/. Não edite à mão: rode `npm run gen-types`. */
 
 /**
- * Unidade de troca entre agentes (Standard Process 11_TASK_PACKET). Sem acceptance verificável não se despacha. Critério de sucesso: outra IA executa o packet sem perguntar o que é o projeto.
+ * Unidade de troca entre agentes (Standard Process 11_TASK_PACKET). Critério de sucesso: outra IA executa o packet sem perguntar o que é o projeto. Decisão do Gabriel (2026-10-28): acceptance, read, touch e do_not_touch são opcionais (packet sem eles, ou com a lista vazia, vale); só formato quebrado é erro.
  */
 export interface PacketV1 {
   schema: "a2a.packet.v1";
@@ -27,39 +27,25 @@ export interface PacketV1 {
   ref_commit: string;
   objective_md: string;
   /**
-   * Lista EXATA do que ler antes de agir (regra E7). Nada fora dela.
-   *
-   * @minItems 1
+   * Opcional. Lista do que ler antes de agir (regra E7); vazia ou ausente vale.
    */
-  read: [string, ...string[]];
+  read?: string[];
   /**
-   * @minItems 1
+   * Opcional. Escopo de arquivos; vazio ou ausente vale.
    */
-  touch: [string, ...string[]];
-  do_not_touch: string[];
+  touch?: string[];
+  /**
+   * Opcional.
+   */
+  do_not_touch?: string[];
   /**
    * O que não pode mudar, por extenso (sem códigos internos de regra).
    */
   invariants: string[];
   /**
-   * @minItems 1
+   * Opcional e só DADO: texto livre ou lista (de qualquer forma; a convenção é {id, check, verify, command?, expected?}). Ausente, vazio ou de qualquer conteúdo vale; nenhum código confere nem exige aceite antes de despachar, mover ou concluir.
    */
-  acceptance: [
-    {
-      id: string;
-      check: string;
-      verify: "command" | "manual" | "file_exists" | "grep";
-      command?: string;
-      expected?: string;
-    },
-    ...{
-      id: string;
-      check: string;
-      verify: "command" | "manual" | "file_exists" | "grep";
-      command?: string;
-      expected?: string;
-    }[],
-  ];
+  acceptance?: unknown[] | string;
   budget_hint: {
     /**
      * scout=Haiku, worker=Sonnet, manager=Opus (no Cursor/Antigravity/GPT: nível equivalente)

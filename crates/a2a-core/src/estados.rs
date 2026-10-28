@@ -1,7 +1,7 @@
+use crate::erro::DominioError;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::str::FromStr;
-use crate::erro::DominioError;
 
 /// Estados de uma Tarefa (painel.tasks.status)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -38,9 +38,15 @@ impl TaskStatus {
         match self {
             Self::Backlog => matches!(next, Self::Ready | Self::Canceled),
             Self::Ready => matches!(next, Self::Running | Self::Blocked | Self::Canceled),
-            Self::Running => matches!(next, Self::Review | Self::Blocked | Self::Failed | Self::Canceled | Self::Done),
+            Self::Running => matches!(
+                next,
+                Self::Review | Self::Blocked | Self::Failed | Self::Canceled | Self::Done
+            ),
             Self::Blocked => matches!(next, Self::Ready | Self::Running | Self::Canceled),
-            Self::Review => matches!(next, Self::Done | Self::Ready | Self::Running | Self::Failed | Self::Canceled),
+            Self::Review => matches!(
+                next,
+                Self::Done | Self::Ready | Self::Running | Self::Failed | Self::Canceled
+            ),
             Self::Failed => matches!(next, Self::Ready | Self::Canceled),
             Self::Done => matches!(next, Self::Ready), // reabertura
             Self::Canceled => false,
@@ -192,9 +198,14 @@ impl CommandStatus {
             return true;
         }
         match self {
-            Self::AwaitingConfirmation => matches!(next, Self::Pending | Self::Failed | Self::Expired),
+            Self::AwaitingConfirmation => {
+                matches!(next, Self::Pending | Self::Failed | Self::Expired)
+            }
             Self::Pending => matches!(next, Self::Delivered | Self::Expired | Self::Failed),
-            Self::Delivered => matches!(next, Self::Acked | Self::Done | Self::Failed | Self::Expired),
+            Self::Delivered => matches!(
+                next,
+                Self::Acked | Self::Done | Self::Failed | Self::Expired
+            ),
             Self::Acked => matches!(next, Self::Done | Self::Failed),
             Self::Done | Self::Failed | Self::Expired => false,
         }
@@ -270,11 +281,31 @@ impl RunState {
             return true;
         }
         match self {
-            Self::Started => matches!(next, Self::Working | Self::Waiting | Self::Blocked | Self::LimitReached | Self::Error | Self::Finished),
-            Self::Working => matches!(next, Self::Waiting | Self::Blocked | Self::LimitReached | Self::Error | Self::Finished),
-            Self::Waiting => matches!(next, Self::Working | Self::Blocked | Self::LimitReached | Self::Error | Self::Finished),
-            Self::Blocked => matches!(next, Self::Working | Self::Waiting | Self::Error | Self::Finished),
-            Self::LimitReached => matches!(next, Self::Working | Self::Waiting | Self::Finished | Self::Error),
+            Self::Started => matches!(
+                next,
+                Self::Working
+                    | Self::Waiting
+                    | Self::Blocked
+                    | Self::LimitReached
+                    | Self::Error
+                    | Self::Finished
+            ),
+            Self::Working => matches!(
+                next,
+                Self::Waiting | Self::Blocked | Self::LimitReached | Self::Error | Self::Finished
+            ),
+            Self::Waiting => matches!(
+                next,
+                Self::Working | Self::Blocked | Self::LimitReached | Self::Error | Self::Finished
+            ),
+            Self::Blocked => matches!(
+                next,
+                Self::Working | Self::Waiting | Self::Error | Self::Finished
+            ),
+            Self::LimitReached => matches!(
+                next,
+                Self::Working | Self::Waiting | Self::Finished | Self::Error
+            ),
             Self::Error => matches!(next, Self::Working | Self::Finished),
             Self::Finished => false,
         }

@@ -31,7 +31,14 @@ pub const FERRAMENTAS_CONFIRM: [&str; 10] = [
 ];
 
 /// Ferramentas aceitas em `target.tool` pelo contrato 03.
-const TOOLS_DO_COMANDO: [&str; 6] = ["claude_code", "antigravity", "gpt", "cursor_cloud", "colab", "shell"];
+const TOOLS_DO_COMANDO: [&str; 6] = [
+    "claude_code",
+    "antigravity",
+    "gpt",
+    "cursor_cloud",
+    "colab",
+    "shell",
+];
 
 // ---------------------------------------------------------------- argumentos de cada ferramenta
 #[derive(Debug, Deserialize)]
@@ -129,7 +136,9 @@ fn de<T: DeserializeOwned>(tool: &str, args: &Value) -> Result<T, AppError> {
 
 fn nao_vazio(campo: &str, valor: &str) -> Result<(), AppError> {
     if valor.trim().is_empty() {
-        return Err(AppError::ValidationFailed(format!("O campo '{campo}' não pode ficar vazio")));
+        return Err(AppError::ValidationFailed(format!(
+            "O campo '{campo}' não pode ficar vazio"
+        )));
     }
     Ok(())
 }
@@ -196,7 +205,12 @@ pub fn interpretar(tool: &str, args: &Value) -> Result<Acao, AppError> {
             nao_vazio("collection", &a.collection)?;
             nao_vazio("key", &a.key)?;
         }
-        Acao::SalvarTextoNoDrive(a) => crate::drive::validar_texto_novo(&a.name, a.folder_id.as_deref(), &a.content, a.mime.as_deref())?,
+        Acao::SalvarTextoNoDrive(a) => crate::drive::validar_texto_novo(
+            &a.name,
+            a.folder_id.as_deref(),
+            &a.content,
+            a.mime.as_deref(),
+        )?,
         Acao::CriarPastaDrive(a) => {
             crate::drive::validar_nome(&a.name)?;
             if let Some(p) = &a.parent_id {
@@ -224,14 +238,19 @@ struct Destino {
     tool: Option<String>,
 }
 
-async fn agente_por_slug(tx: &mut Transaction<'_, Postgres>, slug: &str) -> Result<(Uuid, String), AppError> {
+async fn agente_por_slug(
+    tx: &mut Transaction<'_, Postgres>,
+    slug: &str,
+) -> Result<(Uuid, String), AppError> {
     let row = sqlx::query("SELECT id, kind FROM painel.agents WHERE slug = $1")
         .bind(slug)
         .fetch_optional(&mut **tx)
         .await?;
     match row {
         Some(r) => Ok((r.get("id"), r.get("kind"))),
-        None => Err(AppError::NotFound(format!("Agente '{slug}' não encontrado"))),
+        None => Err(AppError::NotFound(format!(
+            "Agente '{slug}' não encontrado"
+        ))),
     }
 }
 
@@ -252,16 +271,23 @@ async fn resolver_destino(
     let (agente_id, agente_slug) = match &obs {
         Some((slug, id, kind)) if kind == "grok_bot" => (*id, slug.clone()),
         _ => {
-            let (id, _) = agente_por_slug(tx, DESTINATARIO_PADRAO).await.map_err(|e| match e {
-                AppError::NotFound(_) => AppError::NotFound(format!(
+            let (id, _) = agente_por_slug(tx, DESTINATARIO_PADRAO)
+                .await
+                .map_err(|e| match e {
+                    AppError::NotFound(_) => AppError::NotFound(format!(
                     "O agente destinatário '{DESTINATARIO_PADRAO}' não está registrado no painel"
                 )),
-                outro => outro,
-            })?;
+                    outro => outro,
+                })?;
             (id, DESTINATARIO_PADRAO.to_string())
         }
     };
-    let mut destino = Destino { agente_id, agente_slug, run_id: None, tool: None };
+    let mut destino = Destino {
+        agente_id,
+        agente_slug,
+        run_id: None,
+        tool: None,
+    };
     if let (true, Some((_, id, kind))) = (com_execucao, obs) {
         let run = sqlx::query(
             r#"
@@ -353,11 +379,16 @@ struct PacketTravado {
     body: Value,
 }
 
-async fn packet_travado(tx: &mut Transaction<'_, Postgres>, code: &str) -> Result<PacketTravado, AppError> {
-    let row = sqlx::query("SELECT id, task_id, status, body FROM painel.packets WHERE code = $1 FOR UPDATE")
-        .bind(code)
-        .fetch_optional(&mut **tx)
-        .await?;
+async fn packet_travado(
+    tx: &mut Transaction<'_, Postgres>,
+    code: &str,
+) -> Result<PacketTravado, AppError> {
+    let row = sqlx::query(
+        "SELECT id, task_id, status, body FROM painel.packets WHERE code = $1 FOR UPDATE",
+    )
+    .bind(code)
+    .fetch_optional(&mut **tx)
+    .await?;
     match row {
         Some(r) => Ok(PacketTravado {
             id: r.get("id"),
@@ -365,7 +396,9 @@ async fn packet_travado(tx: &mut Transaction<'_, Postgres>, code: &str) -> Resul
             status: r.get("status"),
             body: r.get("body"),
         }),
-        None => Err(AppError::NotFound(format!("Packet '{code}' não encontrado"))),
+        None => Err(AppError::NotFound(format!(
+            "Packet '{code}' não encontrado"
+        ))),
     }
 }
 
@@ -377,7 +410,10 @@ async fn marcar_despachado(
     assignee: Option<Uuid>,
 ) -> Result<(), AppError> {
     let atual = PacketStatus::from_str(&p.status).map_err(|_| {
-        AppError::Conflict(format!("Packet '{code}' está em um estado desconhecido: '{}'", p.status))
+        AppError::Conflict(format!(
+            "Packet '{code}' está em um estado desconhecido: '{}'",
+            p.status
+        ))
     })?;
     if atual != PacketStatus::Draft {
         return Err(AppError::Conflict(format!(
@@ -407,7 +443,12 @@ fn tool_do_packet(body: &Value) -> Result<String, AppError> {
         .ok_or_else(|| AppError::ValidationFailed("O packet não tem assignee.tool".to_string()))
 }
 
-/// Despacha um packet: `start_task` (ou `delegate_cursor` se `assignee.tool = cursor_cloud`). Recusa `colab`.
+/// Instrução que acompanha o `start_task` de um packet de Colab (campo `note` do contrato 03, até 600 caracteres).
+/// O Colab nunca é conectado direto à API: quem o opera é o Grok, que depois reporta as execuções com `a2a colab job upsert`.
+pub const NOTA_PACKET_COLAB: &str = "Packet de Colab: rode na VM do Colab pelo runner de agentes/colab (a2a-colab.sh), com o packet como roteiro. Você (Grok) opera o Colab: acompanhe a execução e a cada ciclo envie o estado com `a2a colab job upsert` (session_name, state, runtime, started_at, ended_at, artifacts).";
+
+/// Despacha um packet: `start_task` (ou `delegate_cursor` se `assignee.tool = cursor_cloud`). O packet de Colab
+/// também vira `start_task` para o Grok (`target.tool = colab`), com a instrução de rodar na VM do Colab em `note`.
 /// Usada pelo clique de `despachar_packet` e pela rota `POST /v1/painel/packets/{code}/dispatch`.
 pub async fn despachar_packet(
     tx: &mut Transaction<'_, Postgres>,
@@ -417,11 +458,6 @@ pub async fn despachar_packet(
 ) -> Result<Value, AppError> {
     let p = packet_travado(tx, packet_code).await?;
     let tool = tool_do_packet(&p.body)?;
-    if tool == "colab" {
-        return Err(AppError::ValidationFailed(
-            "Packet com assignee.tool = colab não é despachado por aqui: use iniciar_job_colab".to_string(),
-        ));
-    }
     let mut destino = resolver_destino(tx, agent_slug, false).await?;
     destino.tool = Some(tool.clone());
     // O agente nomeado só vira responsável do packet se não for o próprio Grok que recebe o comando.
@@ -430,14 +466,27 @@ pub async fn despachar_packet(
         _ => None,
     };
     marcar_despachado(tx, &p, packet_code, assignee).await?;
-    let kind = if tool == "cursor_cloud" { "delegate_cursor" } else { "start_task" };
-    let (id, seq) = criar_comando(tx, origem, &destino, kind, json!({ "packet_code": packet_code })).await?;
+    let kind = if tool == "cursor_cloud" {
+        "delegate_cursor"
+    } else {
+        "start_task"
+    };
+    let payload = if tool == "colab" {
+        json!({ "packet_code": packet_code, "note": NOTA_PACKET_COLAB })
+    } else {
+        json!({ "packet_code": packet_code })
+    };
+    let (id, seq) = criar_comando(tx, origem, &destino, kind, payload).await?;
     let mut r = resumo_do_comando(id, seq, kind, &destino);
     r["packet_code"] = json!(packet_code);
     Ok(r)
 }
 
-async fn delegar_cursor(tx: &mut Transaction<'_, Postgres>, origem: Origem, a: &DelegarCursor) -> Result<Value, AppError> {
+async fn delegar_cursor(
+    tx: &mut Transaction<'_, Postgres>,
+    origem: Origem,
+    a: &DelegarCursor,
+) -> Result<Value, AppError> {
     let p = packet_travado(tx, &a.packet_code).await?;
     if p.body.get("project").and_then(Value::as_str) != Some(a.project.as_str()) {
         return Err(AppError::ValidationFailed(format!(
@@ -456,12 +505,23 @@ async fn delegar_cursor(tx: &mut Transaction<'_, Postgres>, origem: Origem, a: &
     }
     let mut destino = resolver_destino(tx, None, false).await?;
     destino.tool = Some("cursor_cloud".to_string());
-    let (id, seq) = criar_comando(tx, origem, &destino, "delegate_cursor", json!({ "packet_code": a.packet_code })).await?;
+    let (id, seq) = criar_comando(
+        tx,
+        origem,
+        &destino,
+        "delegate_cursor",
+        json!({ "packet_code": a.packet_code }),
+    )
+    .await?;
     Ok(resumo_do_comando(id, seq, "delegate_cursor", &destino))
 }
 
 // ---------------------------------------------------------------- demais ferramentas
-async fn enviar_comando(tx: &mut Transaction<'_, Postgres>, origem: Origem, a: &EnviarComandoAgente) -> Result<Value, AppError> {
+async fn enviar_comando(
+    tx: &mut Transaction<'_, Postgres>,
+    origem: Origem,
+    a: &EnviarComandoAgente,
+) -> Result<Value, AppError> {
     let destino = resolver_destino(tx, Some(&a.agent_slug), true).await?;
     let payload = if a.action == "send_message" {
         json!({ "text": a.message.clone().unwrap_or_default() })
@@ -472,26 +532,49 @@ async fn enviar_comando(tx: &mut Transaction<'_, Postgres>, origem: Origem, a: &
     Ok(resumo_do_comando(id, seq, &a.action, &destino))
 }
 
-async fn trocar_conta(tx: &mut Transaction<'_, Postgres>, origem: Origem, a: &TrocarConta) -> Result<Value, AppError> {
+async fn trocar_conta(
+    tx: &mut Transaction<'_, Postgres>,
+    origem: Origem,
+    a: &TrocarConta,
+) -> Result<Value, AppError> {
     let existe = sqlx::query("SELECT 1 FROM painel.ai_accounts WHERE label = $1")
         .bind(&a.account_label)
         .fetch_optional(&mut **tx)
         .await?;
     if existe.is_none() {
-        return Err(AppError::NotFound(format!("Conta '{}' não encontrada", a.account_label)));
+        return Err(AppError::NotFound(format!(
+            "Conta '{}' não encontrada",
+            a.account_label
+        )));
     }
     let destino = resolver_destino(tx, Some(&a.agent_slug), true).await?;
-    let (id, seq) = criar_comando(tx, origem, &destino, "switch_account", json!({ "to_account": a.account_label })).await?;
+    let (id, seq) = criar_comando(
+        tx,
+        origem,
+        &destino,
+        "switch_account",
+        json!({ "to_account": a.account_label }),
+    )
+    .await?;
     Ok(resumo_do_comando(id, seq, "switch_account", &destino))
 }
 
-async fn iniciar_job_colab(tx: &mut Transaction<'_, Postgres>, origem: Origem, a: &IniciarJobColab) -> Result<Value, AppError> {
+async fn iniciar_job_colab(
+    tx: &mut Transaction<'_, Postgres>,
+    origem: Origem,
+    a: &IniciarJobColab,
+) -> Result<Value, AppError> {
     projeto_existe(tx, &a.project).await?;
     let mut destino = resolver_destino(tx, a.agent_slug.as_deref(), false).await?;
     destino.tool = Some("colab".to_string());
     // Payload do contrato 03 (`run_colab_job`): só os campos do job; `project` e `agent_slug` não entram.
     let mut payload = json!({ "session_name": a.session_name, "script": a.script });
-    for (chave, valor) in [("repo", &a.repo), ("ref", &a.r#ref), ("runtime", &a.runtime), ("log_path", &a.log_path)] {
+    for (chave, valor) in [
+        ("repo", &a.repo),
+        ("ref", &a.r#ref),
+        ("runtime", &a.runtime),
+        ("log_path", &a.log_path),
+    ] {
         if let Some(v) = valor {
             payload[chave] = json!(v);
         }
@@ -512,7 +595,11 @@ async fn projeto_existe(tx: &mut Transaction<'_, Postgres>, slug: &str) -> Resul
         .ok_or_else(|| AppError::NotFound(format!("Projeto '{slug}' não encontrado")))
 }
 
-async fn cancelar_tarefa(tx: &mut Transaction<'_, Postgres>, origem: Origem, a: &CancelarTarefa) -> Result<Value, AppError> {
+async fn cancelar_tarefa(
+    tx: &mut Transaction<'_, Postgres>,
+    origem: Origem,
+    a: &CancelarTarefa,
+) -> Result<Value, AppError> {
     let task_id = Uuid::parse_str(a.task_id.trim())
         .map_err(|_| AppError::NotFound(format!("Tarefa '{}' não encontrada", a.task_id)))?;
     let row = sqlx::query("SELECT status FROM painel.tasks WHERE id = $1 FOR UPDATE")
@@ -524,7 +611,9 @@ async fn cancelar_tarefa(tx: &mut Transaction<'_, Postgres>, origem: Origem, a: 
         .ok_or_else(|| AppError::NotFound(format!("Tarefa '{task_id}' não encontrada")))?;
     let atual = TaskStatus::from_str(&status)?;
     if atual == TaskStatus::Canceled {
-        return Err(AppError::Conflict(format!("A tarefa '{task_id}' já está cancelada")));
+        return Err(AppError::Conflict(format!(
+            "A tarefa '{task_id}' já está cancelada"
+        )));
     }
     atual.transition_to(TaskStatus::Canceled)?;
     sqlx::query("UPDATE painel.tasks SET status = 'canceled' WHERE id = $1")
@@ -552,14 +641,20 @@ async fn cancelar_tarefa(tx: &mut Transaction<'_, Postgres>, origem: Origem, a: 
         let mut destino = resolver_destino(tx, None, false).await?;
         destino.run_id = Some(run.get("id"));
         let run_tool: String = run.get("tool");
-        destino.tool = TOOLS_DO_COMANDO.contains(&run_tool.as_str()).then_some(run_tool);
-        let (id, seq) = criar_comando(tx, origem, &destino, "stop", json!({ "reason": a.reason })).await?;
+        destino.tool = TOOLS_DO_COMANDO
+            .contains(&run_tool.as_str())
+            .then_some(run_tool);
+        let (id, seq) =
+            criar_comando(tx, origem, &destino, "stop", json!({ "reason": a.reason })).await?;
         r["stop"] = resumo_do_comando(id, seq, "stop", &destino);
     }
     Ok(r)
 }
 
-async fn arquivar_projeto(tx: &mut Transaction<'_, Postgres>, a: &ArquivarProjeto) -> Result<Value, AppError> {
+async fn arquivar_projeto(
+    tx: &mut Transaction<'_, Postgres>,
+    a: &ArquivarProjeto,
+) -> Result<Value, AppError> {
     let row = sqlx::query("SELECT id, status FROM painel.projects WHERE slug = $1 FOR UPDATE")
         .bind(&a.project)
         .fetch_optional(&mut **tx)
@@ -567,7 +662,10 @@ async fn arquivar_projeto(tx: &mut Transaction<'_, Postgres>, a: &ArquivarProjet
         .ok_or_else(|| AppError::NotFound(format!("Projeto '{}' não encontrado", a.project)))?;
     let status: String = row.get("status");
     if status == "archived" {
-        return Err(AppError::Conflict(format!("O projeto '{}' já está arquivado", a.project)));
+        return Err(AppError::Conflict(format!(
+            "O projeto '{}' já está arquivado",
+            a.project
+        )));
     }
     let id: Uuid = row.get("id");
     sqlx::query("UPDATE painel.projects SET status = 'archived' WHERE id = $1")
@@ -577,7 +675,10 @@ async fn arquivar_projeto(tx: &mut Transaction<'_, Postgres>, a: &ArquivarProjet
     Ok(json!({ "project": a.project, "project_status": "archived" }))
 }
 
-async fn apagar_registro(tx: &mut Transaction<'_, Postgres>, a: &ApagarRegistro) -> Result<Value, AppError> {
+async fn apagar_registro(
+    tx: &mut Transaction<'_, Postgres>,
+    a: &ApagarRegistro,
+) -> Result<Value, AppError> {
     let r: Value = sqlx::query_scalar("SELECT painel.delete_record($1::jsonb)")
         .bind(json!({ "collection": a.collection, "key": a.key }))
         .fetch_one(&mut **tx)
@@ -597,10 +698,20 @@ async fn apagar_registro(tx: &mut Transaction<'_, Postgres>, a: &ApagarRegistro)
 }
 
 /// Executa a ação aprovada dentro da transação do clique. Devolve o resultado gravado em `pending_actions.result`.
-pub async fn executar(state: &AppState, tx: &mut Transaction<'_, Postgres>, thread_id: Uuid, acao: &Acao) -> Result<Value, AppError> {
-    let origem = Origem { created_by: "panel_agent", thread_id: Some(thread_id) };
+pub async fn executar(
+    state: &AppState,
+    tx: &mut Transaction<'_, Postgres>,
+    thread_id: Uuid,
+    acao: &Acao,
+) -> Result<Value, AppError> {
+    let origem = Origem {
+        created_by: "panel_agent",
+        thread_id: Some(thread_id),
+    };
     match acao {
-        Acao::DespacharPacket(a) => despachar_packet(tx, origem, &a.packet_code, a.agent_slug.as_deref()).await,
+        Acao::DespacharPacket(a) => {
+            despachar_packet(tx, origem, &a.packet_code, a.agent_slug.as_deref()).await
+        }
         Acao::EnviarComandoAgente(a) => enviar_comando(tx, origem, a).await,
         Acao::TrocarConta(a) => trocar_conta(tx, origem, a).await,
         Acao::IniciarJobColab(a) => iniciar_job_colab(tx, origem, a).await,
@@ -609,8 +720,19 @@ pub async fn executar(state: &AppState, tx: &mut Transaction<'_, Postgres>, thre
         Acao::ArquivarProjeto(a) => arquivar_projeto(tx, a).await,
         Acao::ApagarRegistro(a) => apagar_registro(tx, a).await,
         // Drive: fala com o Google (fora do banco). Sem credencial, a ação termina `failed` com o motivo (503).
-        Acao::SalvarTextoNoDrive(a) => crate::drive::salvar_texto(state, &a.name, a.folder_id.as_deref(), &a.content, a.mime.as_deref()).await,
-        Acao::CriarPastaDrive(a) => crate::drive::criar_pasta(state, &a.name, a.parent_id.as_deref()).await,
+        Acao::SalvarTextoNoDrive(a) => {
+            crate::drive::salvar_texto(
+                state,
+                &a.name,
+                a.folder_id.as_deref(),
+                &a.content,
+                a.mime.as_deref(),
+            )
+            .await
+        }
+        Acao::CriarPastaDrive(a) => {
+            crate::drive::criar_pasta(state, &a.name, a.parent_id.as_deref()).await
+        }
     }
 }
 
@@ -627,13 +749,20 @@ pub struct Decisao {
     pub erro: Option<AppError>,
 }
 
-async fn auditar(tx: &mut Transaction<'_, Postgres>, acao: &str, alvo: &str, dados: Value) -> Result<(), AppError> {
-    sqlx::query("INSERT INTO painel.audit_log (actor, action, target, data) VALUES ('human', $1, $2, $3)")
-        .bind(acao)
-        .bind(alvo)
-        .bind(dados)
-        .execute(&mut **tx)
-        .await?;
+async fn auditar(
+    tx: &mut Transaction<'_, Postgres>,
+    acao: &str,
+    alvo: &str,
+    dados: Value,
+) -> Result<(), AppError> {
+    sqlx::query(
+        "INSERT INTO painel.audit_log (actor, action, target, data) VALUES ('human', $1, $2, $3)",
+    )
+    .bind(acao)
+    .bind(alvo)
+    .bind(dados)
+    .execute(&mut **tx)
+    .await?;
     Ok(())
 }
 
@@ -661,7 +790,9 @@ pub async fn decidir(state: &AppState, id: Uuid, aprovar: bool) -> Result<Decisa
     let vencida: bool = row.get("vencida");
 
     if status != "pending" {
-        return Err(AppError::Conflict(format!("A ação não está pendente (estado atual: '{status}')")));
+        return Err(AppError::Conflict(format!(
+            "A ação não está pendente (estado atual: '{status}')"
+        )));
     }
     if vencida {
         sqlx::query("UPDATE painel.pending_actions SET status = 'expired', decided_at = now() WHERE id = $1")
@@ -669,9 +800,18 @@ pub async fn decidir(state: &AppState, id: Uuid, aprovar: bool) -> Result<Decisa
             .execute(&mut *tx)
             .await?;
         tx.commit().await?;
-        let erro = AppError::Conflict("A confirmação expirou (30 minutos). Peça de novo no chat.".to_string());
+        let erro = AppError::Conflict(
+            "A confirmação expirou (30 minutos). Peça de novo no chat.".to_string(),
+        );
         let detalhe = json!({ "error": { "code": erro.code(), "message": erro.message() } });
-        return Ok(Decisao { id, thread_id, tool, status: "expired", detalhe, erro: Some(erro) });
+        return Ok(Decisao {
+            id,
+            thread_id,
+            tool,
+            status: "expired",
+            detalhe,
+            erro: Some(erro),
+        });
     }
 
     if !aprovar {
@@ -679,9 +819,22 @@ pub async fn decidir(state: &AppState, id: Uuid, aprovar: bool) -> Result<Decisa
             .bind(id)
             .execute(&mut *tx)
             .await?;
-        auditar(&mut tx, "reject_pending_action", &tool, json!({ "action_id": id })).await?;
+        auditar(
+            &mut tx,
+            "reject_pending_action",
+            &tool,
+            json!({ "action_id": id }),
+        )
+        .await?;
         tx.commit().await?;
-        return Ok(Decisao { id, thread_id, tool, status: "rejected", detalhe: json!({}), erro: None });
+        return Ok(Decisao {
+            id,
+            thread_id,
+            tool,
+            status: "rejected",
+            detalhe: json!({}),
+            erro: None,
+        });
     }
 
     let resultado = match interpretar(&tool, &args) {
@@ -695,9 +848,22 @@ pub async fn decidir(state: &AppState, id: Uuid, aprovar: bool) -> Result<Decisa
                 .bind(&detalhe)
                 .execute(&mut *tx)
                 .await?;
-            auditar(&mut tx, "approve_pending_action", &tool, json!({ "action_id": id, "result": detalhe })).await?;
+            auditar(
+                &mut tx,
+                "approve_pending_action",
+                &tool,
+                json!({ "action_id": id, "result": detalhe }),
+            )
+            .await?;
             tx.commit().await?;
-            Ok(Decisao { id, thread_id, tool, status: "executed", detalhe, erro: None })
+            Ok(Decisao {
+                id,
+                thread_id,
+                tool,
+                status: "executed",
+                detalhe,
+                erro: None,
+            })
         }
         Err(e) => {
             tx.rollback().await?;
@@ -709,9 +875,22 @@ pub async fn decidir(state: &AppState, id: Uuid, aprovar: bool) -> Result<Decisa
                 .bind(&detalhe)
                 .execute(&mut *tx)
                 .await?;
-            auditar(&mut tx, "approve_pending_action_failed", &tool, json!({ "action_id": id, "error": detalhe })).await?;
+            auditar(
+                &mut tx,
+                "approve_pending_action_failed",
+                &tool,
+                json!({ "action_id": id, "error": detalhe }),
+            )
+            .await?;
             tx.commit().await?;
-            Ok(Decisao { id, thread_id, tool, status: "failed", detalhe, erro: Some(e) })
+            Ok(Decisao {
+                id,
+                thread_id,
+                tool,
+                status: "failed",
+                detalhe,
+                erro: Some(e),
+            })
         }
     }
 }

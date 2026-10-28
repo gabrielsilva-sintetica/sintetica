@@ -25,7 +25,13 @@ impl Gravador {
         self.chamadas.lock().unwrap().len()
     }
     fn de(&self, prefixo: &str) -> Vec<String> {
-        self.chamadas.lock().unwrap().iter().filter(|c| c.0.starts_with(prefixo)).map(|c| c.0.clone()).collect()
+        self.chamadas
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|c| c.0.starts_with(prefixo))
+            .map(|c| c.0.clone())
+            .collect()
     }
 }
 
@@ -33,11 +39,21 @@ fn b64(bytes: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut o = String::new();
     for c in bytes.chunks(3) {
-        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        let n = (c[0] as u32) << 16
+            | (*c.get(1).unwrap_or(&0) as u32) << 8
+            | *c.get(2).unwrap_or(&0) as u32;
         o.push(T[(n >> 18) as usize & 63] as char);
         o.push(T[(n >> 12) as usize & 63] as char);
-        o.push(if c.len() > 1 { T[(n >> 6) as usize & 63] as char } else { '=' });
-        o.push(if c.len() > 2 { T[n as usize & 63] as char } else { '=' });
+        o.push(if c.len() > 1 {
+            T[(n >> 6) as usize & 63] as char
+        } else {
+            '='
+        });
+        o.push(if c.len() > 2 {
+            T[n as usize & 63] as char
+        } else {
+            '='
+        });
         if o.len() % 61 == 60 {
             o.push('\n'); // o GitHub quebra a linha
         }
@@ -49,9 +65,18 @@ fn arquivo(conteudo: &[u8]) -> Response {
     Json(json!({"type": "file", "size": conteudo.len(), "sha": "abc123", "encoding": "base64", "content": b64(conteudo)})).into_response()
 }
 
-async fn github_falso(State(g): State<Gravador>, metodo: Method, uri: Uri, h: HeaderMap) -> Response {
-    let tem_token = h.get("authorization").and_then(|v| v.to_str().ok()) == Some(&format!("Bearer {TOKEN_FALSO}"));
-    g.chamadas.lock().unwrap().push((uri.to_string(), tem_token));
+async fn github_falso(
+    State(g): State<Gravador>,
+    metodo: Method,
+    uri: Uri,
+    h: HeaderMap,
+) -> Response {
+    let tem_token = h.get("authorization").and_then(|v| v.to_str().ok())
+        == Some(&format!("Bearer {TOKEN_FALSO}"));
+    g.chamadas
+        .lock()
+        .unwrap()
+        .push((uri.to_string(), tem_token));
     if metodo != Method::GET || !tem_token {
         return StatusCode::UNAUTHORIZED.into_response();
     }
@@ -104,13 +129,22 @@ async fn api_com_github(token: Option<&str>) -> (comum::Api, Gravador) {
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-    (comum::iniciar_com_github(&format!("http://{addr}"), token).await, g)
+    (
+        comum::iniciar_com_github(&format!("http://{addr}"), token).await,
+        g,
+    )
 }
 
 fn sem_segredos(v: &Value) {
     let t = v.to_string();
-    assert!(!t.contains(TOKEN_FALSO), "o token de leitura não pode aparecer na resposta");
-    assert!(!t.contains("ghp_"), "nenhum padrão de segredo pode aparecer na resposta");
+    assert!(
+        !t.contains(TOKEN_FALSO),
+        "o token de leitura não pode aparecer na resposta"
+    );
+    assert!(
+        !t.contains("ghp_"),
+        "nenhum padrão de segredo pode aparecer na resposta"
+    );
 }
 
 // ---------------------------------------------------------------- repositório
@@ -121,16 +155,37 @@ async fn arvore_resume_por_profundidade_e_so_ignora_pastas_de_dependencia() {
     let (st, v) = api.get("repo/tree?depth=2").await;
     assert_eq!(st, Status::OK, "{v}");
     assert_eq!(v["ref"], "main");
-    let caminhos: Vec<String> = v["entries"].as_array().unwrap().iter().map(|e| e["path"].as_str().unwrap().to_string()).collect();
+    let caminhos: Vec<String> = v["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["path"].as_str().unwrap().to_string())
+        .collect();
     for aparece in [".env", "certs/servidor.pem", "services/agente"] {
-        assert!(caminhos.iter().any(|c| c == aparece), "{aparece} tem que aparecer: {caminhos:?}");
+        assert!(
+            caminhos.iter().any(|c| c == aparece),
+            "{aparece} tem que aparecer: {caminhos:?}"
+        );
     }
-    assert!(!caminhos.iter().any(|c| c.starts_with("node_modules")), "pasta de dependência continua fora: {caminhos:?}");
+    assert!(
+        !caminhos.iter().any(|c| c.starts_with("node_modules")),
+        "pasta de dependência continua fora: {caminhos:?}"
+    );
     // abaixo da profundidade 2, resume na pasta com a contagem de arquivos
-    let app = v["entries"].as_array().unwrap().iter().find(|e| e["path"] == "apps/painel").expect("pasta apps/painel");
+    let app = v["entries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["path"] == "apps/painel")
+        .expect("pasta apps/painel");
     assert_eq!(app["type"], "dir");
     sem_segredos(&v);
-    assert!(g.total() >= 2 && g.de("/repos/gabrielsilva-sintetica/sintetica/git/trees/main").len() == 1);
+    assert!(
+        g.total() >= 2
+            && g.de("/repos/gabrielsilva-sintetica/sintetica/git/trees/main")
+                .len()
+                == 1
+    );
 }
 
 #[tokio::test]
@@ -141,7 +196,10 @@ async fn arquivo_devolve_texto_com_sha_e_usa_o_token_so_no_servidor() {
     assert_eq!(v["content"], "# Olá\nconteúdo do arquivo");
     assert_eq!(v["sha"], "abc123");
     sem_segredos(&v);
-    assert!(g.chamadas.lock().unwrap().iter().all(|c| c.1), "toda chamada ao GitHub deve levar o token");
+    assert!(
+        g.chamadas.lock().unwrap().iter().all(|c| c.1),
+        "toda chamada ao GitHub deve levar o token"
+    );
 }
 
 #[tokio::test]
@@ -152,19 +210,36 @@ async fn arquivo_le_qualquer_caminho_inclusive_env_e_qualquer_repositorio() {
     assert_eq!(st, Status::OK, "{v}");
     assert_eq!(v["content"], "CHAVE_DE_TESTE=valor-de-teste\n");
     // caminhos que antes eram recusados agora chegam ao GitHub (que, no servidor falso, não os tem: 404)
-    for caminho in ["apps/painel/.env.local", "certs/servidor.pem", "docs/senha.md", "a/../b"] {
-        let (st, v) = api.get(&format!("repo/file?path={}", caminho.replace('/', "%2F"))).await;
+    for caminho in [
+        "apps/painel/.env.local",
+        "certs/servidor.pem",
+        "docs/senha.md",
+        "a/../b",
+    ] {
+        let (st, v) = api
+            .get(&format!("repo/file?path={}", caminho.replace('/', "%2F")))
+            .await;
         assert_eq!(st, Status::NOT_FOUND, "{caminho}: {v}");
     }
     // repositório de fora: PAINEL_REPOS_PERMITIDOS=* (padrão) libera; a chamada chega ao GitHub
-    let (st, v) = api.get("repo/file?repo=cliente%2Foutro&path=README.md").await;
+    let (st, v) = api
+        .get("repo/file?repo=cliente%2Foutro&path=README.md")
+        .await;
     assert_eq!(st, Status::NOT_FOUND, "{v}");
-    assert_eq!(g.de("/repos/cliente/outro/contents/README.md").len(), 1, "a chamada ao repositório de fora tem que sair");
+    assert_eq!(
+        g.de("/repos/cliente/outro/contents/README.md").len(),
+        1,
+        "a chamada ao repositório de fora tem que sair"
+    );
     // formato do que vai na URL continua valendo
     let (st, _) = api.get("repo/file?path=CLAUDE.md&ref=..%2Fx").await;
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "ref com ..");
     let (st, _) = api.get("repo/file?repo=sem-barra&path=CLAUDE.md").await;
-    assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "repo fora do formato dono/nome");
+    assert_eq!(
+        st,
+        Status::UNPROCESSABLE_ENTITY,
+        "repo fora do formato dono/nome"
+    );
 }
 
 #[tokio::test]
@@ -181,9 +256,15 @@ async fn lista_de_repositorios_so_limita_quando_for_definida() {
     })
     .await;
     let (st, _) = api.get("repo/file?path=CLAUDE.md").await;
-    assert_eq!(st, Status::OK, "o repositório da lista passa (e é o padrão)");
+    assert_eq!(
+        st,
+        Status::OK,
+        "o repositório da lista passa (e é o padrão)"
+    );
     let antes = g.total();
-    let (st, _) = api.get("repo/file?repo=cliente%2Foutro&path=README.md").await;
+    let (st, _) = api
+        .get("repo/file?repo=cliente%2Foutro&path=README.md")
+        .await;
     assert_eq!(st, Status::FORBIDDEN, "lista definida volta a limitar");
     assert_eq!(g.total(), antes, "e a recusa não chega ao GitHub");
 }
@@ -207,7 +288,9 @@ async fn arquivo_recusa_grande_binario_e_pasta_mas_le_conteudo_com_segredo() {
 async fn busca_passa_o_termo_como_veio_e_devolve_tudo() {
     let (api, g) = api_com_github(Some(TOKEN_FALSO)).await;
     // qualificadores e aspas passam (só o tamanho conta)
-    let (st, v) = api.get("repo/search?q=repo%3Aoutra%2Fprivado%20%22use%20client%22").await;
+    let (st, v) = api
+        .get("repo/search?q=repo%3Aoutra%2Fprivado%20%22use%20client%22")
+        .await;
     assert_eq!(st, Status::OK, "{v}");
     let (st, v) = api.get("repo/search?q=").await;
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "{v}");
@@ -216,14 +299,33 @@ async fn busca_passa_o_termo_como_veio_e_devolve_tudo() {
 
     let (st, v) = api.get("repo/search?q=use%20client").await;
     assert_eq!(st, Status::OK, "{v}");
-    let caminhos: Vec<&str> = v["results"].as_array().unwrap().iter().map(|r| r["path"].as_str().unwrap()).collect();
+    let caminhos: Vec<&str> = v["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["path"].as_str().unwrap())
+        .collect();
     assert!(caminhos.contains(&"apps/painel/app/page.tsx"));
-    assert!(caminhos.contains(&"apps/painel/.env.local"), "arquivo de segredo não some do resultado: {caminhos:?}");
+    assert!(
+        caminhos.contains(&"apps/painel/.env.local"),
+        "arquivo de segredo não some do resultado: {caminhos:?}"
+    );
     // o trecho aparece inteiro, sem omissão
-    let nota = v["results"].as_array().unwrap().iter().find(|r| r["path"] == "docs/nota.md").unwrap();
-    assert!(nota["snippets"][0].as_str().unwrap().contains("ghp_"), "{nota}");
+    let nota = v["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["path"] == "docs/nota.md")
+        .unwrap();
+    assert!(
+        nota["snippets"][0].as_str().unwrap().contains("ghp_"),
+        "{nota}"
+    );
     let q = g.de("/search/code").pop().unwrap();
-    assert!(q.contains("repo%3Agabrielsilva-sintetica%2Fsintetica"), "consulta: {q}");
+    assert!(
+        q.contains("repo%3Agabrielsilva-sintetica%2Fsintetica"),
+        "consulta: {q}"
+    );
 }
 
 #[tokio::test]
@@ -233,7 +335,10 @@ async fn commits_sem_email() {
     assert_eq!(st, Status::OK, "{v}");
     assert_eq!(v["commits"][0]["message"], "Primeira linha");
     assert_eq!(v["commits"][0]["sha"], "0123456789ab");
-    assert!(!v.to_string().contains("@exemplo.com"), "e-mail do autor não sai");
+    assert!(
+        !v.to_string().contains("@exemplo.com"),
+        "e-mail do autor não sai"
+    );
 }
 
 #[tokio::test]
@@ -241,7 +346,10 @@ async fn sem_token_de_leitura_as_rotas_dizem_indisponivel() {
     let (api, g) = api_com_github(None).await;
     let (st, v) = api.get("repo/file?path=CLAUDE.md").await;
     assert_eq!(st, Status::BAD_GATEWAY, "{v}");
-    assert!(v.to_string().contains("GITHUB_READ_TOKEN"), "mensagem de indisponível cita a variável: {v}");
+    assert!(
+        v.to_string().contains("GITHUB_READ_TOKEN"),
+        "mensagem de indisponível cita a variável: {v}"
+    );
     assert_eq!(g.total(), 0);
 }
 
@@ -252,10 +360,22 @@ async fn colecoes_gravar_consultar_listar_e_apagar_com_confirmacao() {
     let colecao = format!("e2e-{}", comum::sufixo());
 
     // sem key: recusa (reenviar tem que atualizar, nunca duplicar)
-    let (st, v) = api.post("collections/records", json!({"collection": colecao, "auto_create": true, "records": [{"data": {"a": 1}}]}), None).await;
+    let (st, v) = api
+        .post(
+            "collections/records",
+            json!({"collection": colecao, "auto_create": true, "records": [{"data": {"a": 1}}]}),
+            None,
+        )
+        .await;
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "{v}");
     // campo fora da lista: recusa
-    let (st, _) = api.post("collections/records", json!({"collection": colecao, "records": [], "service_key": "x"}), None).await;
+    let (st, _) = api
+        .post(
+            "collections/records",
+            json!({"collection": colecao, "records": [], "service_key": "x"}),
+            None,
+        )
+        .await;
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY);
 
     let corpo = json!({"collection": colecao, "auto_create": true, "records": [{"key": "decisao-1", "data": {"titulo": "usar SSE"}, "tags": ["painel"]}]});
@@ -265,27 +385,57 @@ async fn colecoes_gravar_consultar_listar_e_apagar_com_confirmacao() {
     let (st, _) = api.post("collections/records", corpo, None).await;
     assert_eq!(st, Status::OK);
 
-    let (st, v) = api.post("collections/query", json!({"collection": colecao}), None).await;
+    let (st, v) = api
+        .post("collections/query", json!({"collection": colecao}), None)
+        .await;
     assert_eq!(st, Status::OK, "{v}");
-    assert_eq!(v["items"].as_array().map(Vec::len).unwrap_or(0), 1, "uma única linha: {v}");
+    assert_eq!(
+        v["items"].as_array().map(Vec::len).unwrap_or(0),
+        1,
+        "uma única linha: {v}"
+    );
 
     let (st, v) = api.get(&format!("collections?slug={colecao}")).await;
     assert_eq!(st, Status::OK, "{v}");
     assert!(v.to_string().contains(&colecao));
 
-    let (st, _) = api.post("collections/query", json!({"collection": "nao-existe-xyz"}), None).await;
+    let (st, _) = api
+        .post(
+            "collections/query",
+            json!({"collection": "nao-existe-xyz"}),
+            None,
+        )
+        .await;
     assert_eq!(st, Status::NOT_FOUND);
 
     // apagar exige confirmação: o registro continua até o clique
     let thread = api.thread().await;
-    let id = api.pendente(thread, "apagar_registro", json!({"collection": colecao, "key": "decisao-1", "reason": "teste"})).await;
-    let (_, antes) = api.post("collections/query", json!({"collection": colecao}), None).await;
-    assert_eq!(antes["items"].as_array().unwrap().len(), 1, "antes do clique nada some");
+    let id = api
+        .pendente(
+            thread,
+            "apagar_registro",
+            json!({"collection": colecao, "key": "decisao-1", "reason": "teste"}),
+        )
+        .await;
+    let (_, antes) = api
+        .post("collections/query", json!({"collection": colecao}), None)
+        .await;
+    assert_eq!(
+        antes["items"].as_array().unwrap().len(),
+        1,
+        "antes do clique nada some"
+    );
     let (st, r) = api.clicar(&id, "approve").await;
     assert_eq!(st, Status::OK, "{r}");
     assert_eq!(api.status_da_acao(&id).await, "executed");
-    let (_, depois) = api.post("collections/query", json!({"collection": colecao}), None).await;
-    assert_eq!(depois["items"].as_array().unwrap().len(), 0, "depois do clique o registro sai da consulta: {depois}");
+    let (_, depois) = api
+        .post("collections/query", json!({"collection": colecao}), None)
+        .await;
+    assert_eq!(
+        depois["items"].as_array().unwrap().len(),
+        0,
+        "depois do clique o registro sai da consulta: {depois}"
+    );
 }
 
 #[tokio::test]
@@ -309,15 +459,29 @@ async fn conexoes_mostram_o_nome_do_segredo_nunca_o_valor_e_pendencias_listam_as
         .unwrap();
     let (st, v) = api.get("connections").await;
     assert_eq!(st, Status::OK, "{v}");
-    let c = v["connections"].as_array().unwrap().iter().find(|c| c["slug"] == slug.as_str()).expect("conexão listada");
+    let c = v["connections"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["slug"] == slug.as_str())
+        .expect("conexão listada");
     assert_eq!(c["secret_name"], "MINHA_CHAVE");
     assert!(v["nota"].as_str().unwrap().contains("última verificação"));
 
     let thread = api.thread().await;
-    let id = api.pendente(thread, "arquivar_projeto", json!({"project": "x"})).await;
+    let id = api
+        .pendente(thread, "arquivar_projeto", json!({"project": "x"}))
+        .await;
     let (st, p) = api.get("pending").await;
     assert_eq!(st, Status::OK, "{p}");
-    assert!(p["pending_actions"].as_array().unwrap().iter().any(|a| a["id"] == id.as_str()), "a confirmação aberta aparece");
+    assert!(
+        p["pending_actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["id"] == id.as_str()),
+        "a confirmação aberta aparece"
+    );
 }
 
 // ---------------------------------------------------------------- packet assume a tarefa que já existe
@@ -329,11 +493,23 @@ async fn packet_assume_a_tarefa_existente_em_vez_de_duplicar() {
     let titulo = format!("Tarefa duplicável {}", comum::sufixo());
 
     // 1) o agente cria a tarefa (organize) e depois rascunha o packet com o MESMO título
-    let (st, b) = api.post("organize", json!({"operations": [{"op": "create_task", "project": proj, "title": titulo}]}), Some(&format!("org-{proj}"))).await;
+    let (st, b) = api
+        .post(
+            "organize",
+            json!({"operations": [{"op": "create_task", "project": proj, "title": titulo}]}),
+            Some(&format!("org-{proj}")),
+        )
+        .await;
     assert!(st == Status::OK || st == Status::CREATED, "{b}");
     let mut pk = comum::packet(&proj, "claude_code");
     pk["title"] = json!(titulo);
-    let (st, r) = api.post("packets", json!({"schema": "a2a.packet.v1", "status": "draft", "packet": pk}), Some(&format!("pk-{proj}"))).await;
+    let (st, r) = api
+        .post(
+            "packets",
+            json!({"schema": "a2a.packet.v1", "status": "draft", "packet": pk}),
+            Some(&format!("pk-{proj}")),
+        )
+        .await;
     assert_eq!(st, Status::CREATED, "{r}");
     assert_eq!(r["task_reused"], true, "{r}");
 
@@ -344,13 +520,23 @@ async fn packet_assume_a_tarefa_existente_em_vez_de_duplicar() {
         .await
         .unwrap();
     assert_eq!(n, 1, "não pode haver duas tarefas com o mesmo título");
-    let estado: String = sqlx::query_scalar("SELECT status FROM painel.tasks WHERE id = $1::uuid").bind(r["task_id"].as_str().unwrap()).fetch_one(&api.pool).await.unwrap();
+    let estado: String = sqlx::query_scalar("SELECT status FROM painel.tasks WHERE id = $1::uuid")
+        .bind(r["task_id"].as_str().unwrap())
+        .fetch_one(&api.pool)
+        .await
+        .unwrap();
     assert_eq!(estado, "ready");
 
     // 2) título novo continua criando a tarefa nova
     let mut pk2 = comum::packet(&proj, "claude_code");
     pk2["title"] = json!(format!("Outra tarefa {}", comum::sufixo()));
-    let (st, r2) = api.post("packets", json!({"schema": "a2a.packet.v1", "status": "draft", "packet": pk2}), Some(&format!("pk2-{proj}"))).await;
+    let (st, r2) = api
+        .post(
+            "packets",
+            json!({"schema": "a2a.packet.v1", "status": "draft", "packet": pk2}),
+            Some(&format!("pk2-{proj}")),
+        )
+        .await;
     assert_eq!(st, Status::CREATED, "{r2}");
     assert_eq!(r2["task_reused"], false);
     assert_ne!(r["task_id"], r2["task_id"]);
@@ -372,13 +558,20 @@ async fn piloto_automatico_aprova_na_hora_e_registra_o_ator_policy() {
     assert_eq!(v["status"], "executed", "{v}");
     assert_eq!(v["auto_approved"], true);
     assert_eq!(v["result"]["project_status"], "archived", "{v}");
-    let estado: String = sqlx::query_scalar("SELECT status FROM painel.projects WHERE slug = $1").bind(&proj).fetch_one(&api.pool).await.unwrap();
+    let estado: String = sqlx::query_scalar("SELECT status FROM painel.projects WHERE slug = $1")
+        .bind(&proj)
+        .fetch_one(&api.pool)
+        .await
+        .unwrap();
     assert_eq!(estado, "archived");
     let linhas: i64 = sqlx::query_scalar("SELECT count(*) FROM painel.audit_log WHERE actor = 'policy' AND action = 'auto_approve_pending_action' AND target = 'arquivar_projeto'")
         .fetch_one(&api.pool)
         .await
         .unwrap();
-    assert!(linhas >= 1, "a auditoria precisa mostrar que foi automático");
+    assert!(
+        linhas >= 1,
+        "a auditoria precisa mostrar que foi automático"
+    );
 
     // ferramenta fora da lista: continua esperando o botão
     let (st, v) = api
@@ -399,5 +592,11 @@ async fn piloto_automatico_com_falha_devolve_failed_e_nao_deixa_efeito() {
         .await;
     assert_eq!(st, Status::CREATED, "{v}");
     assert_eq!(v["status"], "failed", "{v}");
-    assert!(v["result"]["error"]["message"].as_str().unwrap_or("").contains("não encontrado"), "{v}");
+    assert!(
+        v["result"]["error"]["message"]
+            .as_str()
+            .unwrap_or("")
+            .contains("não encontrado"),
+        "{v}"
+    );
 }

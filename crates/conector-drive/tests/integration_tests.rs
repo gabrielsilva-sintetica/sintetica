@@ -183,7 +183,9 @@ async fn test_b6_2_indexar_generates_correct_markdown() {
 
     assert!(md_content.contains("# Índice de Arquivos — Sintetica Mídia Teste"));
     assert!(md_content.contains("`pasta-teste-1`"));
-    assert!(md_content.contains("| Arquivo | Tipo | Tamanho | Modificado em | ID no Drive | Link |"));
+    assert!(
+        md_content.contains("| Arquivo | Tipo | Tamanho | Modificado em | ID no Drive | Link |")
+    );
     assert!(md_content.contains("r05-captura-desktop.png"));
     assert!(md_content.contains("5.00 MB"));
     assert!(md_content.contains("video-demonstracao.mp4"));
@@ -191,7 +193,9 @@ async fn test_b6_2_indexar_generates_correct_markdown() {
     assert!(md_content.contains("capturas"));
     assert!(md_content.contains("Pasta"));
     assert!(md_content.contains("[Abrir Arquivo](https://drive.google.com/file/d/file-1/view)"));
-    assert!(md_content.contains("[Abrir Pasta](https://drive.google.com/drive/folders/subfolder-1)"));
+    assert!(
+        md_content.contains("[Abrir Pasta](https://drive.google.com/drive/folders/subfolder-1)")
+    );
 
     let _ = fs::remove_file(temp_out).await;
 }
@@ -255,17 +259,37 @@ async fn test_sem_pasta_raiz_configurada_tudo_funciona() {
     let state = MockDriveState::default();
     let (addr, _server) = start_mock_server(state.clone()).await;
     let client = DriveClient::new(config_do_mock(addr));
-    assert_eq!(client.default_folder(), "root", "sem GOOGLE_DRIVE_ROOT_FOLDER_ID a pasta padrão é a raiz do Meu Drive");
+    assert_eq!(
+        client.default_folder(),
+        "root",
+        "sem GOOGLE_DRIVE_ROOT_FOLDER_ID a pasta padrão é a raiz do Meu Drive"
+    );
 
     let dest = std::env::temp_dir().join(format!("sem_raiz_{}.bin", uuid::Uuid::new_v4()));
-    let resumo = client.download_file_to_path("any-file-id", &dest).await.expect("download sem raiz configurada");
+    let resumo = client
+        .download_file_to_path("any-file-id", &dest)
+        .await
+        .expect("download sem raiz configurada");
     assert!(resumo.total_bytes > 0);
     let _ = fs::remove_file(dest).await;
 
-    client.list_files("any-folder-id", None, None).await.expect("listagem sem raiz configurada");
-    client.search_files("termo", None, None).await.expect("busca no Drive inteiro sem raiz configurada");
-    let pasta = client.create_folder("nova", None).await.expect("criar pasta sem raiz configurada");
-    assert_eq!(pasta.parents.as_deref(), Some(&["root".to_string()][..]), "vai para a raiz do Meu Drive");
+    client
+        .list_files("any-folder-id", None, None)
+        .await
+        .expect("listagem sem raiz configurada");
+    client
+        .search_files("termo", None, None)
+        .await
+        .expect("busca no Drive inteiro sem raiz configurada");
+    let pasta = client
+        .create_folder("nova", None)
+        .await
+        .expect("criar pasta sem raiz configurada");
+    assert_eq!(
+        pasta.parents.as_deref(),
+        Some(&["root".to_string()][..]),
+        "vai para a raiz do Meu Drive"
+    );
 }
 
 #[tokio::test]
@@ -287,17 +311,35 @@ async fn test_acessa_itens_de_fora_da_pasta_padrao() {
     let client = DriveClient::new(config_do_mock(addr).with_root_folder_id("pasta-padrao"));
 
     let dest = std::env::temp_dir().join(format!("fora_{}.pdf", uuid::Uuid::new_v4()));
-    client.download_file_to_path("arquivo-outro", &dest).await.expect("download fora da pasta padrão");
+    client
+        .download_file_to_path("arquivo-outro", &dest)
+        .await
+        .expect("download fora da pasta padrão");
     assert!(dest.exists());
     let _ = fs::remove_file(dest).await;
 
-    client.list_files("pasta-outra", None, None).await.expect("listar fora da pasta padrão");
-    client.search_files("relatorio", Some("pasta-outra"), None).await.expect("buscar fora da pasta padrão");
-    let meta = client.get_metadata("arquivo-outro").await.expect("metadados fora da pasta padrão");
+    client
+        .list_files("pasta-outra", None, None)
+        .await
+        .expect("listar fora da pasta padrão");
+    client
+        .search_files("relatorio", Some("pasta-outra"), None)
+        .await
+        .expect("buscar fora da pasta padrão");
+    let meta = client
+        .get_metadata("arquivo-outro")
+        .await
+        .expect("metadados fora da pasta padrão");
     assert_eq!(meta.name, "relatorio.pdf");
     // E a pasta nova vai para onde o chamador mandar (não para a padrão).
-    let nova = client.create_folder("filha", Some("pasta-outra")).await.expect("criar dentro de outra pasta");
-    assert_eq!(nova.parents.as_deref(), Some(&["pasta-outra".to_string()][..]));
+    let nova = client
+        .create_folder("filha", Some("pasta-outra"))
+        .await
+        .expect("criar dentro de outra pasta");
+    assert_eq!(
+        nova.parents.as_deref(),
+        Some(&["pasta-outra".to_string()][..])
+    );
 }
 
 #[tokio::test]
@@ -314,7 +356,10 @@ async fn test_subpasta_aninhada_baixa_normalmente() {
     let client = DriveClient::new(config_do_mock(addr).with_root_folder_id("root-permitido"));
 
     let dest = std::env::temp_dir().join(format!("aninhado_{}.bin", uuid::Uuid::new_v4()));
-    let summary = client.download_file_to_path("arquivo-profundo", &dest).await.expect("download de arquivo aninhado");
+    let summary = client
+        .download_file_to_path("arquivo-profundo", &dest)
+        .await
+        .expect("download de arquivo aninhado");
     assert!(summary.total_bytes > 0);
     let _ = fs::remove_file(dest).await;
 }
@@ -325,6 +370,15 @@ async fn test_id_com_formato_invalido_ainda_e_recusado_antes_da_rede() {
     let state = MockDriveState::default();
     let (addr, _server) = start_mock_server(state).await;
     let client = DriveClient::new(config_do_mock(addr));
-    assert!(matches!(client.list_files("a/b?fields=x", None, None).await.unwrap_err(), DriveError::InvalidId(_)));
-    assert!(matches!(client.get_metadata("../x").await.unwrap_err(), DriveError::InvalidId(_)));
+    assert!(matches!(
+        client
+            .list_files("a/b?fields=x", None, None)
+            .await
+            .unwrap_err(),
+        DriveError::InvalidId(_)
+    ));
+    assert!(matches!(
+        client.get_metadata("../x").await.unwrap_err(),
+        DriveError::InvalidId(_)
+    ));
 }

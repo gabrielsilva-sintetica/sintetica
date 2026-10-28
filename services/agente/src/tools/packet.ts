@@ -1,27 +1,11 @@
-// Espelho em zod do contrato 04 (a2a.packet.v1). O teste `packet-contrato.test.ts` compara este espelho com o
+// Espelho em zod do contrato 04 (a2a.packet.v1). O teste de `fundacao.test.ts` compara este espelho com o
 // JSON Schema real, então qualquer divergência do contrato derruba a suíte. Aqui o agente ainda NÃO conhece o
 // `schema` nem o `code`: o código PKT-… é atribuído pela painel-api quando grava o rascunho.
 import { z } from "zod";
 
-const verificacao = z.enum(["command", "manual", "file_exists", "grep"]);
-
-export const itemDeAceite = z
-  .strictObject({
-    id: z.string().min(1),
-    check: z.string().min(1).max(300),
-    verify: verificacao,
-    command: z.string().optional(),
-    expected: z.string().optional(),
-  })
-  .superRefine((item, ctx) => {
-    // "Aceite verificável" (contrato 07): quem confere precisa saber o que rodar ou o que esperar.
-    if (item.verify !== "manual" && !item.command?.trim()) {
-      ctx.addIssue({ code: "custom", path: ["command"], message: `verify=${item.verify} exige "command" (para file_exists, o caminho do arquivo)` });
-    }
-    if (item.verify === "manual" && !item.expected?.trim()) {
-      ctx.addIssue({ code: "custom", path: ["expected"], message: 'verify=manual exige "expected" (o resultado esperado)' });
-    }
-  });
+/** Aceite é só DADO (decisão do Gabriel, 2026-10-28): texto livre ou lista de qualquer forma; ausente ou vazio vale.
+ *  Nenhum item é conferido (id, check, verify, command e expected são convenção, não condição). */
+export const aceiteLivre = z.union([z.string(), z.array(z.unknown())]);
 
 export const rascunhoDePacket = z.strictObject({
   project: z.string().min(1).describe("slug do projeto"),
@@ -35,11 +19,11 @@ export const rascunhoDePacket = z.strictObject({
   branch: z.string().regex(/^(feat|fix|chore|assets|polish)\/[a-z0-9._-]+$/),
   ref_commit: z.string().regex(/^[0-9a-f]{7,40}$/),
   objective_md: z.string().min(1).max(4000),
-  read: z.array(z.string()).min(1).describe("lista EXATA do que ler antes de agir"),
-  touch: z.array(z.string()).min(1),
-  do_not_touch: z.array(z.string()),
+  read: z.array(z.string()).optional().describe("opcional: o que ler antes de agir; vazio ou ausente vale"),
+  touch: z.array(z.string()).optional().describe("opcional: escopo de arquivos; vazio ou ausente vale"),
+  do_not_touch: z.array(z.string()).optional().describe("opcional"),
   invariants: z.array(z.string().max(300)),
-  acceptance: z.array(itemDeAceite).min(1),
+  acceptance: aceiteLivre.optional().describe("opcional e só dado: texto livre ou lista; o gerente não exige nem inventa aceite"),
   budget_hint: z.strictObject({
     layer: z.enum(["scout", "worker", "manager"]),
     max_minutes: z.number().int().min(1).optional(),
@@ -68,7 +52,7 @@ export const CODIGO_PROVISORIO = "PKT-00000000-000";
 
 export type ResultadoPacket = { ok: true; rascunho: z.infer<typeof rascunhoDePacket> } | { ok: false; erros: string[] };
 
-/** Valida o rascunho contra o contrato 04. Sem aceite verificável, recusa. */
+/** Valida o rascunho contra o contrato 04. Só formato quebrado é erro: aceite, `read`, `touch` e `do_not_touch` são opcionais. */
 export function validarRascunho(entrada: unknown): ResultadoPacket {
   const base = rascunhoDePacket.safeParse(entrada);
   if (!base.success) return { ok: false, erros: base.error.issues.map(formatar) };

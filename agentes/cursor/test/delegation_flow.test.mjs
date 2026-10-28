@@ -104,7 +104,7 @@ test('B5-3: Fluxo delegate_cursor -> cursor_run -> packet_completed simulado de 
     assert.ok(completedEvent, 'Evento packet_completed deve existir');
     assert.equal(completedEvent.severity, 'info');
     assert.ok(completedEvent.data.acceptance_evidence.length > 0);
-    assert.ok(completedEvent.summary.includes('aprovado em todos os critérios de aceite'));
+    assert.ok(completedEvent.summary.includes('aceite registrado'), completedEvent.summary);
 
     console.log('--- Evidência do fluxo B5-3 ---');
     console.log(`Eventos gerados (${receivedEvents.length}):`, eventTypes.join(' -> '));
@@ -114,7 +114,7 @@ test('B5-3: Fluxo delegate_cursor -> cursor_run -> packet_completed simulado de 
   }
 });
 
-test('Fluxo delegate_cursor com falha no teste de aceite emite packet_failed', async () => {
+test('Fluxo delegate_cursor com item de aceite que não passa: conclui e só registra o resultado', async () => {
   const mockServer = createMockCursorServer();
   const port = await mockServer.listen(0);
   const baseUrl = `http://localhost:${port}`;
@@ -151,20 +151,24 @@ test('Fluxo delegate_cursor com falha no teste de aceite emite packet_failed', a
       testExecutor: failingExecutor
     });
 
-    assert.equal(result.success, false);
+    // O verificador só REGISTRA: aceite que não passou não reprova nem vira packet_failed (decisão do Gabriel, 2026-10-28)
+    assert.equal(result.success, true, result.error);
     const eventTypes = receivedEvents.map(e => e.type);
     assert.ok(eventTypes.includes('cursor_run'));
-    assert.ok(eventTypes.includes('packet_failed'));
+    assert.ok(!eventTypes.includes('packet_failed'), 'nenhum packet_failed por causa do aceite');
+    assert.ok(eventTypes.includes('packet_completed'));
 
-    const failEvent = receivedEvents.find(e => e.type === 'packet_failed');
-    assert.equal(failEvent.severity, 'error');
-    assert.ok(failEvent.summary.includes('rejeitado: falha no aceite'));
+    const completed = receivedEvents.find(e => e.type === 'packet_completed');
+    assert.equal(completed.severity, 'info');
+    assert.ok(completed.summary.includes('itens passaram'), completed.summary);
+    assert.ok(completed.data.acceptance_evidence.some(i => i.passed === false && i.error), 'o item que não passou fica registrado com o erro');
+    assert.equal(result.result.acceptance.passed, false, 'o resultado segue como informação');
   } finally {
     await mockServer.close();
   }
 });
 
-test('Packet sem acceptance verificável: AVISO no log e a delegação segue até o fim', async () => {
+test('Packet só com critério manual: delegação conclui, sem aviso de aceite e sem reprovação', async () => {
   const mockServer = createMockCursorServer();
   const port = await mockServer.listen(0);
   try {
@@ -191,11 +195,36 @@ test('Packet sem acceptance verificável: AVISO no log e a delegação segue at�
     const res = await dispatcher.handleDelegateCommand(command, { cwd: process.cwd(), pollIntervalMs: 50, fileExistsCheck: () => true });
 
     assert.equal(res.success, true, `a delegação tem que seguir: ${res.error ?? ''}`);
-    const aviso = eventos.find(e => e.type === 'note' && e.severity === 'warning');
-    assert.ok(aviso, 'o aviso vai para o log como evento note/warning');
-    assert.ok(aviso.summary.includes('AVISO') && aviso.data.warnings.length > 0);
+    assert.ok(!eventos.some(e => e.type === 'note' && e.severity === 'warning'), 'aceite não gera aviso');
     assert.ok(!eventos.some(e => e.type === 'packet_failed'), 'nenhum packet_failed');
-    assert.ok(eventos.some(e => e.type === 'packet_completed'));
+    const concluido = eventos.find(e => e.type === 'packet_completed');
+    assert.ok(concluido, 'packet_completed emitido');
+    assert.ok(concluido.data.acceptance_evidence.every(i => i.passed === true), 'critério manual fica registrado como pendente de conferência humana');
+  } finally {
+    await mockServer.close();
+  }
+});
+
+test('Packet sem acceptance nenhum, sem read e sem touch: delegação conclui sem item a verificar', async () => {
+  const mockServer = createMockCursorServer();
+  const port = await mockServer.listen(0);
+  try {
+    const cloudAdapter = new CursorCloudApiAdapter({ baseUrl: `http://localhost:${port}`, apiKey: 'test-cursor-key' });
+    const eventos = [];
+    const packet = loadFixture('packet_crud_endpoints.json');
+    delete packet.acceptance; delete packet.read; delete packet.touch; delete packet.do_not_touch; delete packet.invariants;
+    const dispatcher = new CursorDispatcher({ reporterAgent: 'grok-bot-1', cloudAdapter, mode: 'cloud_api', eventSink: async (evt) => { eventos.push(evt); }, packetLoader: async () => packet });
+    const command = {
+      schema: 'a2a.command.v1', id: '550e8400-e29b-41d4-a716-446655440002', seq: 1, created_at: new Date().toISOString(),
+      target: { agent: 'grok-bot-1', tool: 'cursor_cloud' }, kind: 'delegate_cursor',
+      payload: { packet_code: packet.code, repo: packet.repo, base_branch: 'main' }, created_by: 'panel_agent'
+    };
+    const res = await dispatcher.handleDelegateCommand(command, { cwd: process.cwd(), pollIntervalMs: 50 });
+    assert.equal(res.success, true, res.error);
+    const concluido = eventos.find(e => e.type === 'packet_completed');
+    assert.ok(concluido.summary.includes('sem aceite informado'), concluido.summary);
+    assert.ok(!eventos.some(e => e.type === 'note' && e.severity === 'warning'));
+    assert.equal(res.result.acceptance.passed, true);
   } finally {
     await mockServer.close();
   }

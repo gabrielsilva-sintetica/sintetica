@@ -76,7 +76,9 @@ async fn login(
     let row = match row {
         Some(r) => r,
         None => {
-            return Err(AppError::Unauthorized("Usuário ou senha incorretos".to_string()));
+            return Err(AppError::Unauthorized(
+                "Usuário ou senha incorretos".to_string(),
+            ));
         }
     };
 
@@ -85,7 +87,9 @@ async fn login(
     let password_hash: String = row.get("password_hash");
 
     if !verificar_senha(senha, &password_hash) {
-        return Err(AppError::Unauthorized("Usuário ou senha incorretos".to_string()));
+        return Err(AppError::Unauthorized(
+            "Usuário ou senha incorretos".to_string(),
+        ));
     }
 
     // Sucesso: limpa contador de rate limiting
@@ -168,10 +172,7 @@ async fn logout(
     Ok((jar, Json(json!({ "status": "logged_out" }))))
 }
 
-async fn me(
-    State(state): State<AppState>,
-    jar: CookieJar,
-) -> Result<impl IntoResponse, AppError> {
+async fn me(State(state): State<AppState>, jar: CookieJar) -> Result<impl IntoResponse, AppError> {
     let cookie = jar
         .get(COOKIE_SESSION_NAME)
         .ok_or_else(|| AppError::Unauthorized("Sessão não encontrada".to_string()))?;
@@ -203,6 +204,8 @@ async fn me(
                 "expires_at": expires_at
             })))
         }
-        None => Err(AppError::Unauthorized("Sessão inválida ou expirada".to_string())),
+        None => Err(AppError::Unauthorized(
+            "Sessão inválida ou expirada".to_string(),
+        )),
     }
 }

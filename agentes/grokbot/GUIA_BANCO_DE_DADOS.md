@@ -49,6 +49,17 @@ a2a registro apagar fontes-de-pesquisa --chave site-b
 Schema leve (`schema.json`): `{"type":"object","required":["url","titulo"],"properties":{"url":{"type":"string"}}}`. Só `type`, `required` e `properties.*.type` são conferidos.
 **Olhe sempre `rejected` na resposta.** Código de saída 4 = algum registro foi recusado; leia o `reason` e corrija.
 
+### Execuções do Colab (você é quem reporta)
+O Colab nunca é conectado direto ao painel: você lê as execuções (log no ramo `logs/colab`, saída dos runners em `agentes/colab`, ou o que os outros agentes do computador receberam do Colab) e grava em `painel.colab_jobs` a cada ciclo.
+```bash
+a2a colab job upsert <sessao> --estado queued|running|succeeded|failed|canceled [--runtime gpu-t4] [--inicio <ISO>] [--fim <ISO>] [--cu 1.5]
+                       [--artefatos drive:id,drive:id] [--log docs/.../log.md] [--projeto <slug>] [--packet PKT-...] [--pedido-por <agente>] [--metadata '{"origem":"logs/colab"}']
+a2a colab job upsert --json '{"session_name":"treino-lora-01","state":"succeeded","cu_used":1.8}'     # ou --arquivo job.json / --stdin
+a2a colab job listar [--estado running,queued] [--sessao <s>] [--projeto <slug>] [--desde <ISO>] [--todos]
+```
+Mesma sessão + mesmo `--inicio` (ou, sem `--inicio`, o job ainda `queued`/`running`) = atualiza; só o que você mandar muda. Sem regra de aceite: nada aqui exige aceite ou evidência.
+
+
 ### Arquivo de agente
 ```bash
 a2a bucket criar evidencias-agentes

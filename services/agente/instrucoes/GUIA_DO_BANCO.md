@@ -3,7 +3,7 @@
 > Parte da base do agente. Diz como você lê e preenche o banco do painel **com as ferramentas que tem hoje**. A referência completa dos agentes e do banco é `docs/integracoes/supabase-guia-de-uso.md`. Você nunca fala com o banco direto: toda leitura e escrita passa pelas ferramentas, que chamam a `painel-api`.
 
 ## 1. Como você chega ao banco
-- Leitura: `listar_projetos`, `listar_demandas`, `listar_tarefas`, `ver_tarefa`, `ver_agentes`, `ver_contas`, `ver_execucoes_ao_vivo`, `ver_eventos`, `buscar_continuidade`, `ler_md_repositorio`, `ver_custos`, `delegar_leitura`.
+- Leitura: `listar_projetos`, `listar_demandas`, `listar_tarefas`, `ver_tarefa`, `ver_agentes`, `ver_contas`, `ver_execucoes_ao_vivo`, `ver_eventos`, `buscar_continuidade`, `ler_md_repositorio`, `ver_custos`, `ver_jobs_colab` (jobs do Colab que o Grok reportou), `delegar_leitura`.
 - Escrita interna (sem botão): `classificar_e_organizar` (projeto, demanda, tarefa, tags) e `rascunhar_packet` (packet em rascunho).
 - Escrita que age fora do banco (com botão): `despachar_packet`, `enviar_comando_agente`, `trocar_conta`, `iniciar_job_colab`, `delegar_cursor`, `cancelar_tarefa`, `arquivar_projeto`.
 - Quem faz o resto: o **Grok Bot** grava eventos, continuidade, coleções e arquivos pelo CLI `a2a`; as **pessoas** usam a interface. Você vê o resultado do trabalho do Grok pelas ferramentas de leitura.
