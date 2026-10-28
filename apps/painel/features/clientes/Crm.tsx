@@ -22,6 +22,7 @@ import {
 } from './api';
 import { useCrm } from './hooks';
 import { ETAPAS, type Etapa, type NegocioDoCrm, TEMPERATURAS, type Temperatura } from './types';
+import { DistribuicaoTemperatura, FunilEsteira, VegaLendoDrive } from './graficos';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
 
@@ -300,10 +301,27 @@ export function Crm() {
           </Button>
         }
         secondaryActions={
-          <Button variant="secondary" icon={<Telescope size={15} />} loading={pesquisando} onClick={() => void pesquisarTodos()}>
+          <Button
+            variant="secondary"
+            icon={pesquisando ? <VegaLendoDrive tamanho={16} /> : <Telescope size={15} />}
+            loading={pesquisando}
+            onClick={() => void pesquisarTodos()}
+          >
             Revisar com o Vega
           </Button>
         }
+      />
+
+      <FunilEsteira
+        deals={deals}
+        etapaSelecionada={alvo}
+        onSelecionarEtapa={(e) => setAlvo((atual) => (atual === e ? null : e))}
+      />
+
+      <DistribuicaoTemperatura
+        deals={deals}
+        temperaturaAtiva={temperatura}
+        onSelecionarTemperatura={setTemperatura}
       />
 
       <div className={styles.estatisticas}>

@@ -12,6 +12,7 @@ import { linkDoDrive, linkDoRepo, rodarRotina, tempoRelativo } from './api';
 import { useCarteira } from './hooks';
 import { RotinasDoVega } from './RotinasDoVega';
 import { type Cliente, NOME_DO_STATUS, type StatusDoCliente } from './types';
+import { AnelProgresso, VegaLendoDrive } from './graficos';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
 
@@ -74,21 +75,20 @@ function CartaoDoCliente({ c }: { c: Cliente }) {
       </div>
 
       <div className={styles.progresso}>
-        <div className={styles.progressoLinha}>
-          <span>tarefas do Vega</span>
-          <span className={styles.progressoValor}>
-            {c.tasks.done}/{c.tasks.total} · {pct}%
-          </span>
-        </div>
-        <div
-          className={styles.barra}
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={pct}
-          aria-label={`Tarefas concluídas de ${c.name}`}
-        >
-          <div className={styles.barraPreenchida} style={{ width: `${pct}%` }} />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <AnelProgresso concluidas={c.tasks.done} total={c.tasks.total} tamanho={44} rotulo="tarefas do Vega" />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              className={styles.barra}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={pct}
+              aria-label={`Tarefas concluídas de ${c.name}`}
+            >
+              <div className={styles.barraPreenchida} style={{ width: `${pct}%` }} />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -157,7 +157,11 @@ export function Carteira() {
         title="Carteira"
         description="Os clientes da Sintetica e o que o Vega está executando para cada um. Ele lê o Drive e os repositórios todo dia às 07:30 e grava o andamento aqui."
         primaryAction={
-          <Button icon={<Sparkles size={15} />} loading={rodando} onClick={() => void atualizarTodos()}>
+          <Button
+            icon={rodando ? <VegaLendoDrive tamanho={16} /> : <Sparkles size={15} />}
+            loading={rodando}
+            onClick={() => void atualizarTodos()}
+          >
             Atualizar com o Vega
           </Button>
         }

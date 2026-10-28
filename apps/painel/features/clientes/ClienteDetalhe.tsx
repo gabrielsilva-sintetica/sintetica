@@ -21,6 +21,7 @@ import { ArrowLeft, ExternalLink, FolderOpen, GitBranch, Globe, Sparkles } from 
 import { Atividades } from './Atividades';
 import { Markdown } from './Markdown';
 import { SeloEtapa, SeloPrioridade, SeloTemperatura } from './Selos';
+import { HeroiTextura, RitmoVega, TarefasPorDia, VegaLendoDrive } from './graficos';
 import { dataCurta, formatarTicket, linkDoDrive, linkDoRepo, tempoRelativo, vegaAtualizarCliente } from './api';
 import { useCliente } from './hooks';
 import { type ClienteDetalhe as Detalhe, NOME_DO_STATUS, type TarefaDoCliente } from './types';
@@ -140,7 +141,8 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
       </Link>
 
       <header className={styles.heroi}>
-        <div style={{ minWidth: 0 }}>
+        <HeroiTextura />
+        <div style={{ minWidth: 0, position: 'relative', zIndex: 1 }}>
           <p className={styles.kicker}>
             {c.status === 'prospect' ? '05 / CRM' : '04 / Carteira'} · {NOME_DO_STATUS[c.status]}
           </p>
@@ -170,8 +172,12 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
             ))}
           </div>
         </div>
-        <div className={styles.heroiLado}>
-          <Button icon={<Sparkles size={15} />} loading={chamando} onClick={() => void chamarVega()}>
+        <div className={styles.heroiLado} style={{ position: 'relative', zIndex: 1 }}>
+          <Button
+            icon={chamando ? <VegaLendoDrive tamanho={16} /> : <Sparkles size={15} />}
+            loading={chamando}
+            onClick={() => void chamarVega()}
+          >
             Atualizar com o Vega
           </Button>
           <p className={styles.sincronia}>
@@ -181,6 +187,10 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
           </p>
         </div>
       </header>
+
+      <div className={styles.painel} style={{ padding: '14px 20px', marginBottom: 16 }}>
+        <TarefasPorDia tarefas={c.task_list} totalDias={14} titulo="Cadência de tarefas concluídas (últimos 14 dias)" />
+      </div>
 
       <div className={styles.estatisticas}>
         <StatTile title="Tarefas concluídas" value={`${pct}%`} subtitle={`${c.tasks.done} de ${c.tasks.total}`} />
@@ -218,6 +228,8 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
         </section>
 
         <aside className={styles.coluna2}>
+          <RitmoVega atividades={c.activities} totalDias={14} />
+
           {negocio ? (
             <section className={styles.painel} aria-labelledby="negocio-do-cliente">
               <div className={styles.painelTopo}>
