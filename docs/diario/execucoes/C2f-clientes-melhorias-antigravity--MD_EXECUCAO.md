@@ -54,6 +54,10 @@ Fica fora daqui o que já está com outras branches:
 20. **Teclado:** `/` foca a busca e `n` abre o "Novo lead" no CRM. Anunciar a mudança de etapa para leitor de tela (`aria-live`).
 21. **Tela que pisca ao rolar:** o conteúdo abaixo da dobra aparece preto por um instante ao rolar rápido (entrada em cascata). Conferir com a casca nova e reduzir.
 
+### Achados depois do merge das peças e dos gráficos (C2c + C2d)
+22. **Funil com conversão acima de 100%** (`graficos/FunilEsteira.tsx`: "Em contato ↗ 120%", "Em proposta ↗ 125%"). A taxa divide uma etapa pela anterior, mas cada negócio está numa etapa só. Conversão certa é **quantos chegaram até a etapa ou além** ÷ **quantos chegaram até a anterior ou além**, e nunca passa de 100%. Teste de unidade com esses números.
+23. **Números repetidos no CRM:** o funil (com total e soma) e os 4 `StatTile` logo abaixo mostram os mesmos totais. Fundir em um bloco só: o funil fica com etapas e valores, e os números com o que o funil não mostra (quentes, ganhos no mês, próximo passo atrasado).
+
 ## Onde mexer
 - **Seu território:** `apps/painel/features/clientes/**` (menos `api.ts`, `hooks.ts` e `types.ts`, que são dados) e um `melhorias.module.css` próprio, se precisar.
 - **Não tocar:** `packages/ui` (chat "Vega em todas as telas"); `features/vega/*`, `app/layout.tsx`, login, home e chat (chat da main).
@@ -64,7 +68,7 @@ Fica fora daqui o que já está com outras branches:
 ## Roteiro
 1. `npm ci` na raiz do worktree. Tela local em `localhost:3143` com `PAINEL_API_URL=http://127.0.0.1:8099`. Sessão local: cookie `sintetica_session` com JSON em base64url (`userId`, `email`, `role`, `createdAt`, `expiresAt`).
 2. Captura de antes de `/clientes`, `/clientes/iocus` e `/clientes/crm`, em 1440×900 e 375×812.
-3. Itens 1 a 21, aplicados nas telas, cada um conferido na tela.
+3. Itens 1 a 23, aplicados nas telas, cada um conferido na tela.
 4. Captura de depois nas mesmas medidas.
 5. `npm run typecheck` e `npx vitest run` em `apps/painel`; testes de unidade novos para as funções puras (ex.: posição do indicador, ordenação por atenção).
 6. Commit e push da branch, este MD atualizado com o estado real e o próximo ato, e aviso ao Gabriel para o chat "Painel | Clientes e CRM" juntar.
