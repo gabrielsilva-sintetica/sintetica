@@ -5,7 +5,8 @@ import { useRunsAndEvents } from './useRunsAndEvents';
 import { LiveEventStream } from './LiveEventStream';
 import { ProgressDetailCard } from './ProgressDetailCard';
 import { AuditFindingsList } from './AuditFindingsList';
-import { Input, Button, Badge, Skeleton, EmptyState } from '@painel/ui';
+import { Input, Button, Badge, Skeleton, LiveBadge, Marquee, type LiveStatus } from '@painel/ui';
+import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import { Activity, RefreshCw, Filter, ShieldAlert } from 'lucide-react';
 import { EventSeverity } from './types';
 
@@ -30,7 +31,12 @@ export const ExecutionManager: React.FC = () => {
     setSelectedEventId,
     selectedEvent,
     reload,
+    statusDoFluxo,
   } = useRunsAndEvents();
+
+  const estadoAoVivo: LiveStatus =
+    statusDoFluxo === 'connected' ? 'connected' : statusDoFluxo === 'error' ? 'error' : statusDoFluxo === 'idle' ? 'offline' : 'reconnecting';
+  const ultimosEventos = allEvents.slice(0, 12).map((e) => `${e.agent || e.reporter.agent} · ${e.summary}`);
 
   const [activeTab, setActiveTab] = useState<'stream' | 'audit'>('stream');
 
@@ -240,21 +246,40 @@ export const ExecutionManager: React.FC = () => {
         </div>
       </div>
 
+      {/* Letreiro com os últimos eventos (componente Marquee do kit) */}
+      {!loading && !error && ultimosEventos.length > 0 ? (
+        <div
+          aria-hidden="true"
+          style={{
+            borderTop: '1px solid var(--border-color)',
+            borderBottom: '1px solid var(--border-color)',
+            maskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)',
+            WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)',
+          }}
+        >
+          <Marquee rows={[{ items: ultimosEventos }]} />
+        </div>
+      ) : null}
+
       {/* Conteúdo principal: estados de carregamento, erro, vazio e dados */}
       {loading ? (
         <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />
       ) : error ? (
-        <EmptyState
-          title="Erro ao carregar execuções e eventos"
-          description={error}
-          actionLabel="Tentar de novo"
-          onAction={reload}
+        <VazioDesenhado
+          arte="state-error"
+          titulo="Erro ao carregar execuções e eventos"
+          texto={error}
+          acao={
+            <Button variant="outline" size="sm" onClick={reload}>
+              Tentar de novo
+            </Button>
+          }
         />
       ) : allEvents.length === 0 ? (
-        <EmptyState
-          type="primeiro-uso"
-          title="Nenhum evento registrado"
-          description="A API respondeu e ainda não há eventos de agentes."
+        <VazioDesenhado
+          arte="empty-events"
+          titulo="Nenhum evento registrado"
+          texto="A API respondeu e ainda não há eventos de agentes."
         />
       ) : (
         <div
@@ -267,6 +292,10 @@ export const ExecutionManager: React.FC = () => {
         >
           {/* Painel Esquerdo: Lista de Eventos ou Achados de Auditoria */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+              <span className="s-stat-tile__rotulo">Fluxo de eventos</span>
+              <LiveBadge status={estadoAoVivo} />
+            </div>
             {activeTab === 'stream' ? (
               <LiveEventStream
                 events={events}

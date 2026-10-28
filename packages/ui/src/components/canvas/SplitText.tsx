@@ -11,7 +11,9 @@ export const SplitText: React.FC<SplitTextProps> = ({ text, delay = 0, offset = 
   let charIndex = offset;
   const words = text.split(' ');
 
+  // As letras animadas ficam escondidas do leitor de tela; o texto inteiro vai ao lado, fora do aria-hidden.
   return (
+    <>
     <span className={className ? `split ${className}` : 'split'} aria-hidden="true">
       {words.map((word, wordIndex) => (
         <React.Fragment key={`${word}-${wordIndex}`}>
@@ -35,7 +37,8 @@ export const SplitText: React.FC<SplitTextProps> = ({ text, delay = 0, offset = 
           {wordIndex < words.length - 1 ? ' ' : null}
         </React.Fragment>
       ))}
-      <span className="sr-only">{text}</span>
     </span>
+    <span className="sr-only">{text}</span>
+    </>
   );
 };

@@ -633,3 +633,329 @@
     color: var(--danger);
   }
 }
+
+/* ==========================================================================
+   ACABAMENTO VEGA (2026-10-28): a linguagem visual da página /vega no painel inteiro.
+   Vidro escuro, filete de luz lilás, brilho no que está ativo, rótulos em mono e entrada em cascata.
+   Vem depois das regras acima na mesma camada, então ganha delas sem !important.
+   ========================================================================== */
+@layer components {
+  @keyframes s-fade-in {
+    from { opacity: 0; transform: translateY(0.35em); filter: blur(4px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+  @keyframes s-subir {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes s-respirar {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+
+  /* Topo de vidro */
+  .s-topbar {
+    background: rgba(8, 8, 11, 0.7);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 1px 0 rgba(168, 85, 247, 0.1), 0 16px 40px -28px rgba(168, 85, 247, 0.45);
+  }
+
+  /* Marca e menu da barra lateral */
+  .s-sidebar-marca {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.55));
+  }
+  .s-nav-item {
+    position: relative;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background var(--dur-fast) var(--easing-fluid), border-color var(--dur-fast) var(--easing-fluid),
+      color var(--dur-fast) var(--easing-fluid), box-shadow var(--dur-fast) var(--easing-fluid);
+  }
+  .s-nav-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+    color: #ffffff !important;
+  }
+  .s-nav-item[aria-current='page'] {
+    background: linear-gradient(90deg, rgba(168, 85, 247, 0.22) 0%, rgba(168, 85, 247, 0.05) 70%, transparent 100%);
+    border-color: rgba(168, 85, 247, 0.3);
+    box-shadow: inset 0 0 22px -10px rgba(168, 85, 247, 0.8);
+  }
+  .s-nav-item[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    left: -9px;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #e9d5ff, #a855f7);
+    box-shadow: 0 0 14px #a855f7;
+  }
+  .s-nav-item[aria-current='page'] svg {
+    color: var(--accent-hi) !important;
+    filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.7));
+  }
+  .s-nav-item[data-vega]:not([aria-current='page']) svg {
+    color: var(--accent-hi) !important;
+  }
+  .s-nav-selo {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: var(--accent-hi);
+    border: 1px solid var(--border-accent);
+    background: var(--accent-a10);
+  }
+
+  /* Barra inferior do celular: o Vega no meio, elevado */
+  .s-barra-vega {
+    color: #ffffff !important;
+  }
+  .s-barra-vega__icone {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-top: -18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #1b1027 0%, #000 75%);
+    border: 1px solid rgba(192, 132, 252, 0.55);
+    box-shadow: 0 0 22px rgba(168, 85, 247, 0.55), inset 0 0 12px rgba(168, 85, 247, 0.35);
+  }
+
+  /* Conteúdo: cada bloco da tela entra em cascata (só na entrada; depois não deixa transformação aplicada) */
+  .s-conteudo > * > * {
+    animation: s-subir 0.7s var(--easing-fluid) backwards;
+  }
+  .s-conteudo > * > *:nth-child(2) { animation-delay: 70ms; }
+  .s-conteudo > * > *:nth-child(3) { animation-delay: 140ms; }
+  .s-conteudo > * > *:nth-child(4) { animation-delay: 210ms; }
+  .s-conteudo > * > *:nth-child(5) { animation-delay: 280ms; }
+  .s-conteudo > * > *:nth-child(n + 6) { animation-delay: 340ms; }
+
+  /* Cartões: vidro escuro, filete de luz no topo e brilho lilás ao passar o mouse */
+  .s-card,
+  [data-container-card] {
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(168, 85, 247, 0.075) 0%, transparent 55%),
+      linear-gradient(160deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)),
+      rgba(10, 10, 13, 0.86);
+    border-color: rgba(255, 255, 255, 0.075);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 22px 50px -34px rgba(0, 0, 0, 0.95);
+    transition: border-color var(--dur-fast) var(--easing-fluid), box-shadow var(--dur) var(--easing-fluid),
+      transform var(--dur-fast) var(--easing-fluid);
+  }
+  .s-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(192, 132, 252, 0.55) 50%, transparent 100%);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .s-card:hover {
+    border-color: rgba(168, 85, 247, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 26px 60px -32px rgba(168, 85, 247, 0.5);
+  }
+  .s-card--interactive:hover {
+    transform: translateY(-2px);
+  }
+  .s-card--glass {
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(168, 85, 247, 0.1) 0%, transparent 55%),
+      var(--surface-glass);
+  }
+  .s-card--accent-glow {
+    border-color: var(--border-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 40px -10px rgba(168, 85, 247, 0.35);
+  }
+  .s-card--accent-glow::before {
+    opacity: 1;
+  }
+
+  /* Números (StatTile) */
+  .s-stat-tile .s-metric {
+    text-shadow: 0 0 28px rgba(168, 85, 247, 0.35);
+  }
+  .s-stat-tile__rotulo {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .s-stat-tile__rotulo::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--accent-glow);
+    box-shadow: 0 0 10px var(--accent-glow);
+    vertical-align: 1px;
+    animation: s-respirar 3.2s ease-in-out infinite;
+  }
+
+  /* Cabeçalho de tela na linguagem do site: .eyebrow "[NN / SEÇÃO]", título display maiúsculo, .lead e filete */
+  .s-page-header {
+    position: relative;
+    margin-bottom: var(--pad-lg);
+    padding-bottom: var(--pad-md);
+  }
+  .s-page-header__linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--pad-md);
+    flex-wrap: wrap;
+  }
+  .s-page-header__texto {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+  .s-page-header__titulo {
+    display: flex;
+    align-items: center;
+    gap: var(--pad-sm);
+    flex-wrap: wrap;
+  }
+  .s-page-header__acoes {
+    display: flex;
+    align-items: center;
+    gap: var(--pad-sm);
+    flex-wrap: wrap;
+  }
+  .s-page-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(var(--step-2), 1.2rem + 2.6vw, var(--step-4));
+    font-weight: 800;
+    font-stretch: 108%;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-wrap: balance;
+  }
+  .s-page-lead {
+    margin: var(--pad-sm) 0 0;
+    max-width: 62ch;
+    font-size: var(--step-0);
+    line-height: 1.5;
+    color: var(--text-soft);
+    text-wrap: pretty;
+  }
+  .s-page-header::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(168, 85, 247, 0.6) 0%, rgba(168, 85, 247, 0.12) 35%, transparent 80%);
+  }
+  .s-page-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--pad-md);
+    margin-bottom: var(--pad-sm);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-hi);
+  }
+  .s-page-eyebrow::after {
+    content: '';
+    flex: 0 1 14rem;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border-accent), transparent);
+  }
+
+  /* Selos = .chip do site: mono maiúsculo espaçado, ponto com brilho */
+  .s-badge {
+    padding: 0.36em 0.85em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .s-badge > span[aria-hidden='true'] {
+    box-shadow: 0 0 10px currentColor;
+  }
+  .s-badge--accent { box-shadow: 0 0 14px -6px rgba(168, 85, 247, 0.9); }
+  .s-badge--ok { box-shadow: 0 0 14px -6px rgba(52, 211, 153, 0.9); }
+  .s-badge--danger { box-shadow: 0 0 14px -6px rgba(248, 113, 113, 0.9); }
+  .s-badge--warm { box-shadow: 0 0 14px -6px rgba(201, 163, 138, 0.9); }
+  .s-badge--neutral {
+    background: rgba(255, 255, 255, 0.02);
+    border-color: var(--border-strong);
+  }
+
+  /* Botão primário = .magnetic-btn do site: branco, texto preto maiúsculo, roxo sobe ao passar o mouse */
+  .s-btn--primary {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #ffffff;
+    color: #000000;
+    font-weight: 800;
+    font-stretch: 105%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 10px 30px -14px rgba(168, 85, 247, 0.9);
+  }
+  .s-btn--primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #7c3aed 100%);
+    transform: translateY(101%);
+    transition: transform 0.5s var(--easing-fluid);
+  }
+  .s-btn--primary:hover:not(:disabled) {
+    background: #ffffff;
+    color: #ffffff;
+    box-shadow: 0 14px 34px -10px rgba(168, 85, 247, 1);
+    transform: none;
+  }
+  .s-btn--primary:hover:not(:disabled)::before {
+    transform: translateY(0);
+  }
+  .s-btn--outline,
+  .s-btn--secondary,
+  .s-btn--ghost {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .s-btn--outline:hover:not(:disabled),
+  .s-btn--secondary:hover:not(:disabled) {
+    border-color: rgba(168, 85, 247, 0.45);
+    box-shadow: 0 0 18px -8px rgba(168, 85, 247, 0.8);
+  }
+
+  /* Carregando com luz lilás */
+  .s-skeleton {
+    background: linear-gradient(90deg, #111116 25%, #1d1530 37%, #111116 63%);
+    background-size: 400% 100%;
+  }
+}

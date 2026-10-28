@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import dynamic from 'next/dynamic';
+import { VegaCarregando } from '@painel/vega';
 import {
   Card,
   CardHeader,
@@ -12,11 +14,25 @@ import {
   StatusDot,
   Dialog,
   Skeleton,
-  EmptyState,
+  PageHeader,
 } from '@painel/ui';
 import { ConnectionRecord, ConnectionKind } from './types';
 import { useConnections } from './useConnections';
 import { ValidadeDaChave } from './ValidadeDaChave';
+import { nosDasConexoes } from './mapa';
+import { useAgora } from '../../lib/use-agora';
+import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
+import { IconeDoAgente, arquivoDoAgente } from '../../components/vega/IconeDoAgente';
+
+// O mapa vivo é uma cena pesada do pacote do Vega: carrega sob demanda, com a máscara no lugar.
+const VegaMapaA2A = dynamic(() => import('@painel/vega/mapa').then((m) => m.VegaMapaA2A), {
+  ssr: false,
+  loading: () => (
+    <div style={{ minHeight: 420, display: 'grid', placeItems: 'center' }}>
+      <VegaCarregando tamanho={36} mensagem="Vega desenhando o mapa…" />
+    </div>
+  ),
+});
 import {
   Plug,
   Search,
@@ -128,36 +144,36 @@ export function ConnectionsDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Cabeçalho */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <Plug className="w-7 h-7 text-purple-400" aria-hidden="true" />
-            Conexões, MCPs e Ferramentas
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Status de saúde, latência, documentação técnica e integridade dos segredos no Vault.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="12 / Conexões"
+        title="Conexões e MCPs"
+        description="Saúde, latência, documentação técnica e integridade dos segredos de cada API, MCP, CLI e webhook."
+      />
 
       {loading ? (
         <Skeleton style={{ height: '320px', borderRadius: 'var(--radius-lg)' }} />
       ) : error ? (
-        <EmptyState
-          title="Erro ao carregar as conexões"
-          description={error}
-          actionLabel="Tentar de novo"
-          onAction={reload}
+        <VazioDesenhado
+          arte="state-offline"
+          titulo="Erro ao carregar as conexões"
+          texto={error}
+          acao={
+            <Button variant="outline" size="sm" onClick={reload}>
+              Tentar de novo
+            </Button>
+          }
         />
       ) : connections.length === 0 ? (
-        <EmptyState
-          type="primeiro-uso"
-          title="Nenhuma conexão cadastrada"
-          description="A API respondeu e não há conexões registradas."
+        <VazioDesenhado
+          arte="empty-connections"
+          titulo="Nenhuma conexão cadastrada"
+          texto="A API respondeu e não há conexões registradas."
         />
       ) : (
       <>
+      {/* Mapa vivo do A2A com o estado real de cada conexão */}
+      <MapaDasConexoes conexoes={connections} />
+
       {/* Cartões de Resumo por Categoria */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Card className="bg-zinc-900/60 border-zinc-800">
@@ -273,9 +289,17 @@ export function ConnectionsDashboard() {
               <CardHeader className="p-4 pb-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5">
-                    <div className="p-2 rounded-md bg-zinc-950 border border-zinc-800 shrink-0">
-                      {getKindIcon(conn.kind)}
-                    </div>
+                    {arquivoDoAgente(`${conn.slug} ${conn.name}`) !== 'painel-agent' ? (
+                      <IconeDoAgente
+                        agente={`${conn.slug} ${conn.name}`}
+                        estado={conn.status === 'ok' ? 'idle' : conn.status === 'down' ? 'error' : conn.status === 'degraded' ? 'rate_limited' : 'offline'}
+                        tamanho={38}
+                      />
+                    ) : (
+                      <div className="p-2 rounded-md bg-zinc-950 border border-zinc-800 shrink-0">
+                        {getKindIcon(conn.kind)}
+                      </div>
+                    )}
                     <div>
                       <CardTitle className="text-sm font-bold text-white flex items-center gap-2">
                         {conn.name}
@@ -417,5 +441,22 @@ export function ConnectionsDashboard() {
         </Dialog>
       )}
     </div>
+  );
+}
+
+/** O mapa vivo do A2A (o mesmo da /vega) com o estado da última checagem de cada conexão. */
+function MapaDasConexoes({ conexoes }: { conexoes: ConnectionRecord[] }) {
+  const agora = useAgora(30_000);
+  if (agora === null) return null;
+  return (
+    <VegaMapaA2A
+      nos={nosDasConexoes(conexoes, agora)}
+      fundoDecorativo={
+        <div
+          aria-hidden="true"
+          style={{ position: 'absolute', inset: 0, background: "#000 url('/painel/vega/grok-textura-constelacao-704.webp') 0 0 / 704px 704px repeat", opacity: 0.9 }}
+        />
+      }
+    />
   );
 }

@@ -13,6 +13,7 @@ import {
   Dialog,
   Skeleton,
   EmptyState,
+  PageHeader,
 } from '@painel/ui';
 import { ColabJob } from './types';
 import { useColabJobs } from './useColabJobs';
@@ -117,16 +118,13 @@ export function ColabDashboard() {
   return (
     <div className="space-y-6">
       {/* Cabeçalho */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <Cpu className="w-7 h-7 text-purple-400" aria-hidden="true" />
-            Google Colab — Sessões e Runtimes
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Monitoramento de instâncias remotas, consumo de Compute Units (CUs), logs e artefatos gerados no Google Drive.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <PageHeader
+          className="flex-1"
+          eyebrow="11 / Colab"
+          title="Google Colab"
+          description="Instâncias remotas, consumo de Compute Units, logs e artefatos gerados no Google Drive."
+        />
       </div>
 
       {loading ? (

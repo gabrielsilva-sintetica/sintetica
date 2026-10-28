@@ -1,0 +1,8 @@
+/* Tailwind v4 só com tema e utilitários (sem o reset dele, que brigaria com o @painel/ui).
+   A primeira linha fixa a ordem das camadas: o tema do Tailwind vem antes dos tokens da Sintetica,
+   então --radius-*, --font-mono e --ease-in-out continuam sendo os do contrato 09. */
+@layer theme, reset, tokens, base, layout, components, sections, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@source '../features';
+@source '../app';

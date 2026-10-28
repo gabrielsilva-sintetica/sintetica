@@ -12,6 +12,7 @@ import {
   Dialog,
   Skeleton,
   EmptyState,
+  PageHeader,
 } from '@painel/ui';
 import { createPacketFromContinuityDoc, validarPacket } from './packet-generator';
 import { useContinuity } from './useContinuity';
@@ -175,16 +176,13 @@ export function ContinuityDashboard() {
   return (
     <div className="space-y-6">
       {/* Topo */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <BookOpen className="w-7 h-7 text-purple-400" aria-hidden="true" />
-            Continuidade e Retomada Multi-Agente
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Espelho estruturado dos documentos de sessão e execução. Permite a qualquer agente retomar o trabalho sem perda de contexto.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <PageHeader
+          className="flex-1"
+          eyebrow="09 / Continuidade"
+          title="Continuidade e retomada"
+          description="Espelho estruturado dos documentos de sessão e execução: qualquer agente retoma o trabalho sem perder contexto."
+        />
 
         {activeDoc && (
           <Button

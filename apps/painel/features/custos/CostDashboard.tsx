@@ -11,6 +11,7 @@ import {
   Button,
   Skeleton,
   EmptyState,
+  PageHeader,
 } from '@painel/ui';
 import { PERIODOS_EM_DIAS, percentualDeCache } from './api';
 import { useCosts } from './useCosts';
@@ -43,16 +44,13 @@ export function CostDashboard() {
   return (
     <div className="space-y-6">
       {/* Topo */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <BarChart3 className="w-7 h-7 text-purple-400" aria-hidden="true" />
-            Custos, Uso de LLM e Cache
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Consumo registrado pela API, por dia, por camada (scout, worker, manager) e por modelo. Valores em dólar, como o provedor cobra.
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <PageHeader
+          className="flex-1"
+          eyebrow="13 / Custos"
+          title="Custos e uso"
+          description="Consumo registrado pela API, por dia, por camada (scout, worker, manager) e por modelo. Valores em dólar, como o provedor cobra."
+        />
 
         <div className="flex items-center gap-2">
           <div className="flex items-center bg-zinc-950 p-1 rounded-md border border-zinc-800" role="group" aria-label="Período">

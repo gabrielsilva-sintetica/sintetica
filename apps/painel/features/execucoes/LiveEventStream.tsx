@@ -3,6 +3,7 @@
 import React from 'react';
 import { PainelEvent } from './types';
 import { Badge, StatusDot } from '@painel/ui';
+import { IconeDoAgente } from '../../components/vega/IconeDoAgente';
 import { Activity, AlertTriangle, ShieldAlert, CheckCircle2, GitCommit, Bot, Terminal } from 'lucide-react';
 
 export interface LiveEventStreamProps {
@@ -108,6 +109,11 @@ export const LiveEventStream: React.FC<LiveEventStreamProps> = ({
               {/* Linha superior: Severidade, Tipo, Agente e Horário */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <IconeDoAgente
+                    agente={evt.agent || evt.reporter.agent}
+                    estado={isWarningOrError ? 'error' : 'running'}
+                    tamanho={26}
+                  />
                   <StatusDot status={getSeverityStatus(evt.severity)} pulse={evt.severity === 'critical'} />
                   {getEventIcon(evt.type)}
                   <span

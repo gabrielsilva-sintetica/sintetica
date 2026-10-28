@@ -3,6 +3,7 @@
 import React from 'react';
 import { Agent } from './types';
 import { useAgora } from '../../lib/use-agora';
+import { IconeDoAgente, type EstadoDoIcone } from '../../components/vega/IconeDoAgente';
 import { Card, CardHeader, CardTitle, CardContent, Badge, StatusDot } from '@painel/ui';
 import { Bot, HardDrive, Cpu, ShieldCheck, AlertCircle, Clock } from 'lucide-react';
 
@@ -10,6 +11,11 @@ export interface AgentCardProps {
   agent: Agent;
   onClick?: () => void;
   selected?: boolean;
+}
+
+/** Estado do agente no vocabulário dos ícones do A6. */
+export function estadoDoIcone(status: Agent['status']): EstadoDoIcone {
+  return status === 'busy' ? 'running' : status === 'offline' ? 'offline' : status === 'error' ? 'error' : 'idle';
 }
 
 export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, selected }) => {
@@ -75,13 +81,12 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, selected }
         }
       }}
       data-testid={`agent-card-${agent.slug}`}
+      interactive
       className={`cursor-pointer transition-all duration-200 ${
         selected ? 'ring-2 ring-[var(--accent-glow)]' : 'hover:border-[var(--border-accent)]'
       }`}
       style={{
-        background: 'var(--bg-card)',
-        border: selected ? '1px solid var(--accent-glow)' : '1px solid var(--border-color)',
-        borderRadius: 'var(--radius-lg)',
+        ...(selected ? { border: '1px solid var(--accent-glow)' } : {}),
         padding: 'var(--pad-md)',
         display: 'flex',
         flexDirection: 'column',
@@ -91,6 +96,8 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, selected }
     >
       <CardHeader style={{ padding: 0, marginBottom: 'var(--pad-sm)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+          <IconeDoAgente agente={agent.kind} estado={estadoDoIcone(agent.status)} tamanho={42} />
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
               <StatusDot
@@ -112,6 +119,7 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, selected }
             <CardTitle style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)' }}>
               {agent.display_name}
             </CardTitle>
+          </div>
           </div>
 
           <Badge variant={agent.status === 'busy' ? 'accent' : 'neutral'}>

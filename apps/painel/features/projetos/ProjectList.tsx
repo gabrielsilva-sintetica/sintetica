@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import { useProjects } from './useProjects';
 import { ProjectCard } from './ProjectCard';
 import { ProjectDetailModal } from './ProjectDetailModal';
-import { Input, Button, Badge, Skeleton, EmptyState } from '@painel/ui';
+import { Input, Button, Badge, Skeleton } from '@painel/ui';
+import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import { Search, RefreshCw, Layers, FolderKanban } from 'lucide-react';
 import { ConceptFilter } from './types';
 
@@ -126,27 +127,39 @@ export const ProjectList: React.FC = () => {
           <Skeleton style={{ height: '220px', borderRadius: 'var(--radius-lg)' }} />
         </div>
       ) : error ? (
-        <EmptyState
-          title="Erro ao carregar projetos"
-          description={error}
-          actionLabel="Tentar de novo"
-          onAction={reload}
+        <VazioDesenhado
+          arte="state-error"
+          titulo="Erro ao carregar projetos"
+          texto={error}
+          acao={
+            <Button variant="outline" size="sm" onClick={reload}>
+              Tentar de novo
+            </Button>
+          }
         />
       ) : allProjects.length === 0 ? (
-        <EmptyState
-          type="primeiro-uso"
-          title="Nenhum projeto cadastrado"
-          description="A API respondeu e não há projetos no painel ainda."
+        <VazioDesenhado
+          arte="empty-tasks"
+          titulo="Nenhum projeto cadastrado"
+          texto="A API respondeu e não há projetos no painel ainda."
         />
       ) : projects.length === 0 ? (
-        <EmptyState
-          title="Nenhum projeto encontrado"
-          description="Nenhum projeto coincide com os filtros ou termo de busca selecionados."
-          actionLabel="Limpar filtros"
-          onAction={() => {
-            setSelectedConcept('all');
-            setSearchQuery('');
-          }}
+        <VazioDesenhado
+          arte="empty-tasks"
+          titulo="Nenhum projeto encontrado"
+          texto="Nenhum projeto coincide com os filtros ou termo de busca selecionados."
+          acao={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setSelectedConcept('all');
+                setSearchQuery('');
+              }}
+            >
+              Limpar filtros
+            </Button>
+          }
         />
       ) : (
         <div

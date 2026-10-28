@@ -6,7 +6,9 @@ import { KanbanBoard } from './KanbanBoard';
 import { TaskDenseList } from './TaskDenseList';
 import { TaskTimeline } from './TaskTimeline';
 import { TaskDetailModal } from './TaskDetailModal';
-import { Input, Button, Badge, Skeleton, EmptyState } from '@painel/ui';
+import { Input, Button, Badge, Skeleton } from '@painel/ui';
+import { VegaGrade } from '@painel/vega';
+import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import { LayoutGrid, List, Calendar, Search, RefreshCw, Filter } from 'lucide-react';
 import { TaskFilterPreset, TaskViewMode } from './types';
 
@@ -273,29 +275,42 @@ export const TaskManager: React.FC = () => {
       {loading ? (
         <Skeleton style={{ height: '480px', borderRadius: 'var(--radius-lg)' }} />
       ) : error ? (
-        <EmptyState
-          title="Erro ao carregar tarefas"
-          description={error}
-          actionLabel="Tentar de novo"
-          onAction={reload}
+        <VazioDesenhado
+          arte="state-error"
+          titulo="Erro ao carregar tarefas"
+          texto={error}
+          acao={
+            <Button variant="outline" size="sm" onClick={reload}>
+              Tentar de novo
+            </Button>
+          }
         />
       ) : allTasks.length === 0 ? (
-        <EmptyState
-          type="primeiro-uso"
-          title="Nenhuma tarefa cadastrada"
-          description="A API respondeu e não há tarefas no painel ainda."
-        />
+        <div className="s-card" style={{ display: 'grid', placeItems: 'center', gap: '12px', textAlign: 'center' }} role="status">
+          <VegaGrade />
+          <p className="s-page-lead" style={{ margin: 0 }}>
+            Fila vazia: a API respondeu e não há tarefas no painel ainda.
+          </p>
+        </div>
       ) : tasks.length === 0 ? (
-        <EmptyState
-          title="Nenhuma tarefa encontrada"
-          description="Nenhuma tarefa corresponde aos filtros selecionados."
-          actionLabel="Limpar filtros"
-          onAction={() => {
-            setFilterPreset('all');
-            setSelectedProject('all');
-            setSelectedAgent('all');
-            setSearchQuery('');
-          }}
+        <VazioDesenhado
+          arte="empty-tasks"
+          titulo="Nenhuma tarefa encontrada"
+          texto="Nenhuma tarefa corresponde aos filtros selecionados."
+          acao={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setFilterPreset('all');
+                setSelectedProject('all');
+                setSelectedAgent('all');
+                setSearchQuery('');
+              }}
+            >
+              Limpar filtros
+            </Button>
+          }
         />
       ) : viewMode === 'kanban' ? (
         <KanbanBoard

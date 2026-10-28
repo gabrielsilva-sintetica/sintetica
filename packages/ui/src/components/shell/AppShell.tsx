@@ -39,6 +39,10 @@ export interface AppShellProps {
   onSidebarCollapse?: (collapsed: boolean) => void;
   /** Conteúdo extra no lado direito do cabeçalho, antes da busca (ex.: o avatar e a fala do Vega). */
   cabecalhoExtra?: React.ReactNode;
+  /** Rosto do painel na barra lateral (o monograma vivo do Vega). Sem ele, fica o ponto de luz. */
+  marca?: React.ReactNode;
+  /** Ícone do Vega na barra inferior do celular (o destino do meio). Sem ele, o ícone de brilho. */
+  iconeDoVega?: React.ReactNode;
 }
 
 const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>> = {
@@ -65,6 +69,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   sidebarCollapsed: propSidebarCollapsed,
   onSidebarCollapse,
   cabecalhoExtra,
+  marca,
+  iconeDoVega,
 }) => {
   // Sem `breadcrumbs`, o nome da tela vem do item de navegação da rota atual (a mais específica).
   const itemAtual = NAV_ITEMS.filter((i) => currentPath === i.href || (i.href !== '/' && currentPath.startsWith(`${i.href}/`)))
@@ -182,8 +188,8 @@ export const AppShell: React.FC<AppShellProps> = ({
   const mobileBottomItems = [
     { id: 'comando', label: 'Comando', href: '/', icon: LayoutDashboard },
     { id: 'chat', label: 'Chat', href: '/chat', icon: MessageSquare },
+    { id: 'vega', label: 'Vega', href: '/vega', icon: Sparkles },
     { id: 'projetos', label: 'Tarefas', href: '/projetos', icon: Kanban },
-    { id: 'execucoes', label: 'Eventos', href: '/execucoes', icon: Activity },
   ];
 
   return (
@@ -232,7 +238,8 @@ export const AppShell: React.FC<AppShellProps> = ({
         )}
         style={{
           width: sidebarCollapsed ? '72px' : '260px',
-          background: 'var(--bg-surface)',
+          background:
+            'radial-gradient(120% 40% at 0% 0%, rgba(168, 85, 247, 0.14) 0%, transparent 60%), linear-gradient(180deg, #0b0a10 0%, var(--bg-surface) 40%, #060608 100%)',
           borderRight: '1px solid var(--border-color)',
           display: 'flex',
           flexDirection: 'column',
@@ -263,17 +270,23 @@ export const AppShell: React.FC<AppShellProps> = ({
             }}
             aria-label="Sintetica A2A Centro de comando"
           >
-            <div
-              style={{
-                width: '14px',
-                height: '14px',
-                borderRadius: '50%',
-                background: 'var(--accent-glow)',
-                boxShadow: '0 0 14px var(--accent-glow)',
-                flexShrink: 0,
-              }}
-              aria-hidden="true"
-            />
+            {marca ? (
+              <span className="s-sidebar-marca" aria-hidden="true">
+                {marca}
+              </span>
+            ) : (
+              <div
+                style={{
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  background: 'var(--accent-glow)',
+                  boxShadow: '0 0 14px var(--accent-glow)',
+                  flexShrink: 0,
+                }}
+                aria-hidden="true"
+              />
+            )}
             {!sidebarCollapsed && (
               <span
                 style={{
@@ -328,6 +341,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <a
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
+                    className="s-nav-item"
+                    data-vega={item.id === 'vega' ? '' : undefined}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -335,11 +350,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                       padding: sidebarCollapsed ? '10px 0' : '10px 12px',
                       minHeight: '44px',
                       borderRadius: 'var(--radius-md)',
-                      fontSize: 'var(--step--1)',
                       color: isActive ? '#ffffff' : 'var(--text-soft)',
-                      background: isActive ? 'var(--accent-a10)' : 'transparent',
-                      border: `1px solid ${isActive ? 'var(--border-accent)' : 'transparent'}`,
-                      transition: 'all var(--dur-fast) var(--easing-fluid)',
                     }}
                     title={sidebarCollapsed ? `${item.label} (${item.description})` : undefined}
                   >
@@ -347,7 +358,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                       <IconComp size={18} style={{ color: isActive ? 'var(--accent-hi)' : 'var(--text-soft)' }} />
                       {!sidebarCollapsed && <span style={{ fontWeight: isActive ? 600 : 400 }}>{item.label}</span>}
                     </div>
-                    {!sidebarCollapsed && <StatusDot status="ok" pulse={false} />}
+                    {!sidebarCollapsed && item.id === 'vega' ? <span className="s-nav-selo">agente</span> : null}
                   </a>
                 ) : (
                   <div
@@ -476,9 +487,9 @@ export const AppShell: React.FC<AppShellProps> = ({
       >
         {/* Topbar Compacta com Migalhas, Busca e Status SSE */}
         <header
+          className="s-topbar"
           style={{
             height: '64px',
-            background: 'var(--bg-surface)',
             borderBottom: '1px solid var(--border-color)',
             display: 'flex',
             alignItems: 'center',
@@ -620,6 +631,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           ref={mainContentRef}
           id="conteudo-principal"
           tabIndex={-1}
+          className="s-conteudo"
           style={{
             flex: 1,
             padding: 'clamp(var(--pad-sm), 3vw, var(--pad-lg))',
@@ -656,11 +668,13 @@ export const AppShell: React.FC<AppShellProps> = ({
         {mobileBottomItems.map((item) => {
           const isActive = currentPath === item.href;
           const IconComp = item.icon;
+          const ehVega = item.id === 'vega';
           return (
             <a
               key={item.id}
               href={item.href}
               aria-current={isActive ? 'page' : undefined}
+              className={ehVega ? 's-barra-vega' : undefined}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -675,7 +689,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                 textDecoration: 'none',
               }}
             >
-              <IconComp size={20} />
+              {ehVega && iconeDoVega ? (
+                <span className="s-barra-vega__icone" aria-hidden="true">
+                  {iconeDoVega}
+                </span>
+              ) : (
+                <IconComp size={20} />
+              )}
               <span>{item.label}</span>
             </a>
           );
