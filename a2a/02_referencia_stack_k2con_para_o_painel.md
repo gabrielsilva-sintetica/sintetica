@@ -18,12 +18,12 @@
 - Monorepo único, npm workspaces + cargo workspace, sem Turborepo/pnpm até haver dor real (ADR-001/002).
 - Contratos: **Rust é a fonte da verdade**; tipos TS gerados via OpenAPI (utoipa → openapi-typescript) (ADR-003, proposta).
 - Auth: Supabase Auth com JWT validado no Rust (ADR-004, proposta). **No painel, o Gabriel decidiu login e senha únicos por enquanto**, sem Google Auth nem e-mail.
-- API Rust em **Fly.io, região `gru`** (ADR-005); LLM padrão Claude atrás de interface própria, prompts versionados no repo (ADR-006); dinheiro em centavos (ADR-007); `README.md` como MD de cada pasta (ADR-008).
+- API Rust em Fly.io (ADR-005; no painel, na conta Fly da Sintetica); LLM padrão Claude atrás de interface própria, prompts versionados no repo (ADR-006); dinheiro em centavos (ADR-007); `README.md` como MD de cada pasta (ADR-008).
 
 ## Infraestrutura já montada para a Sintetica (nomes, sem valores)
 - **GitHub:** `gabrielsilva-sintetica` (`gh` guarda 3 contas; a ativa pode ser outra: usar `GH_TOKEN` da conta Sintetica por comando).
-- **Supabase:** organização **Sintetica**, um projeto por produto (K2CON: região `sa-east-1`); CLI via `npx supabase`; SQL remoto com `supabase db query --linked --project-ref ...` (evita o problema de IPv6 do host direto).
-- **Fly.io:** conta com o e-mail da Sintetica, org `personal`; app da K2CON em `gru` com volume e auto-stop. O Gabriel quer **conta nova só da Sintetica para o painel**: confirmar se reaproveita essa org (apps separados) ou cria outra.
+- **Supabase:** organização **Sintetica**, um projeto por produto; CLI via `npx supabase`; SQL remoto com `supabase db query --linked --project-ref ...` (evita o problema de IPv6 do host direto).
+- **Fly.io:** o painel usa a **conta Fly da Sintetica** (decisão do Gabriel, 2026-10-27). Nada de cliente entra nessa conta; a K2CON vai sair dela e ter conta própria, paga por ela. Não há nada da K2CON a considerar no painel.
 - **Vercel:** time **Sintetica Solutions**; CLI **sempre** com `--global-config C:\Users\Gabriel\.vercel-sintetica --scope sintetica-solutions` (a configuração padrão é da conta da Áurea; o conector Vercel MCP global também está na conta da Áurea: **não usar** para Sintetica).
 - **MCPs do projeto** (`.mcp.json`): Supabase, Vercel, Fly (`flyctl mcp server`), shadcn, next-devtools, playwright, context7, chrome-devtools.
 - **Segredos:** `flyctl secrets` + env sensível da Vercel + secrets de Actions; **nunca no repo**. Trocar `CHAVE_INTERNA` nos dois lados juntos.

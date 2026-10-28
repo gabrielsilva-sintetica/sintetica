@@ -53,3 +53,6 @@
 
 ## Onde ler mais
 - Google Docs "Processos K2CON": https://docs.google.com/document/d/1K7z-BSEVOM8dT2t3l0_Ssl2wQa3DSB5UKgflUFRF_2I/edit
+
+## Decisão do Gabriel sobre infraestrutura (2026-10-27)
+- O Fly da K2CON **era desnecessário nesta fase** (o Portal de Parceiros é demonstração simples). O Gabriel quer **tirá-lo da conta Fly da Sintetica** sem derrubar a plataforma de parceiros; quando o cliente existir de fato, terá **contas próprias, pagas por ele**. A revisão é feita **no chat do projeto K2CON**, não aqui. O painel A2A não depende disso.
