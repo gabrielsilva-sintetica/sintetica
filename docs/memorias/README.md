@@ -8,6 +8,7 @@
 | 2026-10-28 | claude-code | Seção Clientes: selos (ChatGPT), vazios (Grok) e ícones aplicados; prompts no método Prompt-Lens; C2c juntada | `2026-10-28--claude-code--clientes-pecas-gpt-grok.md` |
 | 2026-10-28 | antigravity | Front da seção Clientes: gráficos em código e peças Gemini 4K e Veo aplicadas nas telas | `2026-10-28--antigravity--clientes-front-graficos-e-pecas.md` |
 | 2026-10-28 | claude-code | Clientes e CRM no painel (C2): banco, dados, backend no Fly e interface na Vercel no ar; branches de front juntadas; melhorias na C2f | `2026-10-28--claude-code--clientes-crm.md` |
+| 2026-10-28 | claude-code | Pesquisa e enriquecimento dos 12 clientes (C2g): pesquisa com fonte em produção e nos Docs "00 Contexto"; proposta de integrações | `2026-10-28--claude-code--clientes-pesquisa.md` |
 | 2026-10-28 | claude-code | Drive: pastas das 12 empresas da Carteira e do CRM organizadas, com Doc de contexto e índice de arquivos (tabela de ids) | `2026-10-28--claude-code--drive-clientes.md` |
 | 2026-10-28 | claude-code | Painel no ar: deploy, Vega com terminal e BASE, Supabase, travas removidas (R10) | `2026-10-28--claude-code--painel-no-ar-e-vega.md` |
 | 2026-10-28 | claude-code | Chat do painel remodelado (site + Vega), rótulos da home, testes estáveis; Gabriel confere a tela sozinho | `2026-10-28--claude-code--remodelagem-do-chat.md` |

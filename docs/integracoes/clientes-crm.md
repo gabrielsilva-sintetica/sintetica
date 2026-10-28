@@ -10,6 +10,7 @@ Seção **Clientes** do painel: **Carteira** (`/clientes`), **Cliente** (`/clien
 | Vega | `services/agente/src/tools/clientes.ts` (7 ferramentas) e `services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md` §9 |
 | Telas | `apps/painel/features/clientes/` e `apps/painel/app/(painel)/clientes/` |
 | Carga inicial | `supabase/scripts/clientes_crm_dados.py` (idempotente; aplicada em produção em 2026-10-28, `INFRA-C2-002`) |
+| Pesquisa das 12 empresas (C2g) | mesmo script, modo `pesquisa` (só pesquisa, contexto, dores, oferta, próximo passo e atividades novas; aplicado em produção em 2026-10-28, `INFRA-C2g-001`); proposta de integrações em `clientes-pesquisa-oportunidades.md` |
 
 ## Regras de negócio (no SQL)
 - **Cliente = empresa; projeto = trabalho.** As tarefas que o Vega executa para um cliente são as `painel.tasks` dos projetos ligados (`projects.client_id`).
