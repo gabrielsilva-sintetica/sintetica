@@ -7,6 +7,7 @@ import type { ToolClass } from "../events.ts";
 import { executarDelegacao } from "./delegar.ts";
 import { rascunhoDePacket, validarRascunho } from "./packet.ts";
 import { repoDaChamada } from "./repo.ts";
+import { TERMINAL } from "./terminal.ts";
 import { ErroDeFerramenta, type ToolCtx, type ToolDef, type ToolOutput } from "./tipos.ts";
 
 // ---------- pedaços de esquema reutilizados ----------
@@ -581,6 +582,7 @@ export const CATALOGO: readonly ToolDef[] = [
   ...ESCRITAS_V2,
   ...CONFIRMACOES_V2,
   ...DRIVE_V2,
+  ...TERMINAL,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

@@ -41,8 +41,9 @@ describe("Drive: classes, ordem e esquema", () => {
 
   it("entram no FIM do catálogo, na ordem combinada, sem mexer nas anteriores", () => {
     const todas = ferramentasParaApi().map((t) => t.name);
-    assert.deepEqual(todas.slice(-5), DRIVE);
-    assert.equal(todas.length, 36);
+    assert.deepEqual(todas.slice(-6, -1), DRIVE);
+    assert.equal(todas.at(-1), "terminal");
+    assert.equal(todas.length, 37);
     // as 31 anteriores continuam na mesma posição (a ordem entra no cache de prompt)
     assert.equal(todas[0], "listar_projetos");
     assert.equal(todas[20], "arquivar_projeto");
