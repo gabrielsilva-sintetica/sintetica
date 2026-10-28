@@ -1,0 +1,14 @@
+{
+  "name": "sintetica-api-claude-camadas",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototipo das camadas de modelos (Haiku, Sonnet, Opus) com cache de prompt. Referencia para o painel A2A.",
+  "scripts": {
+    "testar": "node testar-camadas.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "zod": "^4.6.7"
+  }
+}

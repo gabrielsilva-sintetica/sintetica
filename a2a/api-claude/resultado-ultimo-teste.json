@@ -1,0 +1,239 @@
+{
+  "quando": "2026-10-28T04:01:00.757Z",
+  "camadas": {
+    "batedor": {
+      "modelo": "claude-haiku-5-5",
+      "effort": "low"
+    },
+    "operario": {
+      "modelo": "claude-sonnet-5-5",
+      "effort": "medium"
+    },
+    "gerente": {
+      "modelo": "claude-opus-5-5",
+      "effort": "high"
+    }
+  },
+  "resultados": [
+    {
+      "nome": "1 batedor (estruturado)",
+      "modelo": "claude-haiku-5-5",
+      "ms": 12619,
+      "parado_por": "end_turn",
+      "usage": {
+        "input_tokens": 7190,
+        "cache_creation_input_tokens": 14275,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14275,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 2302,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "custo_usd": 0.003654375,
+      "estruturado": {
+        "resumo": "O material compara os clientes e cases exibidos no site com o lastro nos repositórios e com a situação contratual definida no 06_respostas_do_gabriel_2026-10-27.md. Aparecem na faixa de clientes seis nomes (São José Viagens, Via Permuta, Real Olímpico, IOCUS Park, K2CON e DOIZ), além da página própria da Dra. Rosana Amato, que não consta no 06. Real Olímpico e IOCUS Park têm produção real comprovada nos repositórios. Os números de São José Viagens (60x ROI, 1200+ contatos, 100+ vendas, R$5.000/mês) não têm fonte arquivada e divergem dos registros do próprio material (776 contatos, 40 vendas, ROI ~50). DOIZ é prospect exibido como cliente, e K2CON tem código recente que não corresponde ao 'CRM' mostrado no site. FENSOR, cliente ativo no 06, não aparece no site.",
+        "clientes": [
+          {
+            "nome": "São José Viagens",
+            "situacao": "ex-cliente (06); case publicado no site com métricas não comprovadas nos repositórios",
+            "fonte": "06_respostas_do_gabriel_2026-10-27.md; 00_a_sintetica_em_uma_pagina.md; 07_contexto_historico.md; site /zombee#sao-jose-viagens"
+          },
+          {
+            "nome": "Via Permuta",
+            "situacao": "ativo (cliente do Gabriel); site sem número de resultado",
+            "fonte": "06_respostas_do_gabriel_2026-10-27.md; agents/zombee/_fontes/fluxos/via-permuta-mvp4-grupos.md; site /zombee#via-permuta"
+          },
+          {
+            "nome": "Real Olímpico (marca da Áurea Custódia)",
+            "situacao": "ativo (cliente do Gabriel, que é sócio com 16%); em produção desde 2026-09-20",
+            "fonte": "06_respostas_do_gabriel_2026-10-27.md; contexto/projetos/aurea-custodia.md; site /sistemas#real-olimpico"
+          },
+          {
+            "nome": "IOCUS Park",
+            "situacao": "ativo; único com fluxo formal e repositório do cliente (iocusapp); em produção",
+            "fonte": "06_respostas_do_gabriel_2026-10-27.md; contexto/projetos/iocus.md; site /sistemas#iocus-park"
+          },
+          {
+            "nome": "K2CON",
+            "situacao": "ativo, recém-iniciado; código existe desde 2026-10-23, sem Supabase nem deploy da API",
+            "fonte": "06_respostas_do_gabriel_2026-10-27.md; C:\\dev\\K2CON (lido em 2026-10-27); site (tela de exemplo na home)"
+          },
+          {
+            "nome": "DOIZ",
+            "situacao": "prospect em desenvolvimento para fechar contrato (06); exibido como cliente no site",
+            "fonte": "06_respostas_do_gabriel_2026-10-27.md; agents/zombee (DOIZ-SDR, catálogo de 234 casas); site (faixa de clientes e demonstração)"
+          },
+          {
+            "nome": "Dra. Rosana Amato",
+            "situacao": "não consta no 06; landing /drarosana no ar desde 2026-10-07 sem contrato conhecido",
+            "fonte": "site (/drarosana, sitemap); repositório do site (commits de 2026-10-07); app/drarosana/LEIA-ME.md"
+          },
+          {
+            "nome": "FENSOR",
+            "situacao": "ativo (criativos e gestão de tráfego), não exibido no site",
+            "fonte": "06_respostas_do_gabriel_2026-10-27.md; material (seção 10)"
+          }
+        ],
+        "divergencias": [
+          "Métricas de São José Viagens do site (60x ROI, 1200+ contatos, 100+ vendas, R$5.000/mês, dobro do faturamento com 30% do tráfego) não aparecem em nenhum repositório; os registros mostram 776 contatos, 613 leads, 40 vendas e ROI ~50 (cálculo do analista: ~47,4x).",
+          "Situação de São José Viagens: o 06 diz ex-cliente, mas o texto do site fala no passado sem dizer que o contrato terminou.",
+          "DOIZ é prospect pelo 06, mas aparece na faixa de clientes e tem demonstração com nome e imóvel de terceiro.",
+          "K2CON: o contexto oficial/documento de projeto diz que não há código, mas o repositório tem Portal de Parceiros com 39 commits; o site chama de 'CRM com movimentação automática de cards', que é o portal de parceiros com comissões.",
+          "Real Olímpico: o site não cita Áurea Custódia; a tarifa de saque exibida (R$3,50) e a taxa de retirada (R$25,00) não batem com a do repositório (R$5,00 de tarifa de saque); os valores de nota são ilustrativos.",
+          "Via Permuta: o site diz 'integrado com controle financeiro e de compras' e 'estoque', mas os fluxos mostram apenas leitura/escrita em planilhas e envio ao CS.",
+          "IOCUS Park: lotação do painel do site é 650, enquanto a configuração real é 350 visitantes simultâneos.",
+          "Dra. Rosana Amato aparece publicamente como cliente/landing, mas não consta no 06 nem em nenhum MD de contexto.",
+          "FENSOR, cliente ativo no 06, está fora da prova social do site."
+        ],
+        "lacunas": [
+          "Fonte (planilha do cliente ou relatório de atribuição) para todas as métricas de São José Viagens do site.",
+          "Confirmação de que o contrato da São José Viagens terminou e em que data.",
+          "Autorização documentada para usar o nome e o imóvel da DOIZ no site.",
+          "Contrato, escopo e pagamento da Dra. Rosana Amato; não há MD de contexto sobre ela.",
+          "Autorização de uso de nomes e marca dos clientes (Real Olímpico, IOCUS, Via Permuta) como prova social.",
+          "Justificativa das tarifas e valores de notas exibidos no site da Real Olímpico.",
+          "Base legal e política LGPD para vídeos e fotos (Real Olímpico) e demais cases.",
+          "Registro de tela ou fonte para 'controle de lotação' e 'NFC' do IOCUS, pendentes de homologação no repositório.",
+          "Contatos e status contratual de FENSOR e K2CON (adiado para o painel de clientes, segundo o 06).",
+          "O MESTRE_CONTEXTO_SINTETICA.md ainda diz que k2con é 'recém-iniciado' sem código; o contexto de projeto precisa ser atualizado com o estado real do repositório."
+        ],
+        "confianca": "alta"
+      },
+      "texto": "{\"resumo\":\"O material compara os clientes e cases exibidos no site com o lastro nos repositórios e com a situação contratual definida no 06_respostas_do_gabriel_2026-10-27.md. Aparecem na faixa de clientes seis nomes (São José Viagens, Via Permuta, Real Olímpico, IOCUS Park, K2CON e DOIZ), além da página própria da Dra. Rosana Amato, que não consta no 06. Real Olímpico e IOCUS Park têm produção real comprovada nos repositórios. Os números de São José Viagens (60x ROI, 1200+ contatos, 100+ vendas, R$5.000/mês) não têm fonte arquivada e divergem dos registros do próprio material (776 contatos, 40 vendas, ROI ~50). DOIZ é prospect exibido como cliente, e K2CON tem código recente que não corresponde ao 'CRM' mostrado no site. FENSOR, cliente ativo no 06, não aparece no site.\",\"clientes\":[{\"nome\":\"São José Viagens\",\"situacao\":\"ex-cliente (06); case publicado no site com métricas não comprovadas nos repositórios\",\"fonte\":\"06_respostas_do_gabriel_2026-10-27.md; 00_a_sintetica_em_uma_pagina.md; 07_contexto_historico.md; site /zombee#sao-jose-viagens\"},{\"nome\":\"Via Permuta\",\"situacao\":\"ativo (cliente do Gabriel); site sem número de resultado\",\"fonte\":\"06_respostas_do_gabriel_2026-10-27.md; agents/zombee/_fontes/fluxos/via-permuta-mvp4-grupos.md; site /zombee#via-permuta\"},{\"nome\":\"Real Olímpico (marca da Áurea Custódia)\",\"situacao\":\"ativo (cliente do Gabriel, que é sócio com 16%); em produção desde 2026-09-20\",\"fonte\":\"06_respostas_do_gabriel_2026-10-27.md; contexto/projetos/aurea-cus"
+    },
+    {
+      "nome": "2 operario",
+      "modelo": "claude-sonnet-5-5",
+      "ms": 6603,
+      "parado_por": "end_turn",
+      "usage": {
+        "input_tokens": 2575,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13751,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 651,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "custo_usd": 0.014410200000000001,
+      "estruturado": null,
+      "texto": "Não consegui verificar nada contra o código ou os arquivos de origem (E2). Parto do relatório do batedor e do MESTRE_CONTEXTO, e marco o que fica **não verificado contra o código**.\n\n**Estado do Git:** não rodei `git status`, não editei nada e não toquei em migration, env ou servidor.\n\n**As 3 correções mais importantes**\n\n1. **Números da São José Viagens (site × registros).** O mestre já registra a divergência (§9), mas não decide qual conjunto vale. Corrigir em `contexto/00_a_sintetica_em_uma_pagina.md` e `contexto/site/` (MD de cases), registrando o conjunto oficial (776 → 613 → 40 vendas; ~47,4x) e a pendência de fonte. A decisão é do Gabriel. O MESTRE também precisa dizer que a situação (ex-cliente) não consta no texto do site.\n\n2. **K2CON, \"sem código\" × 39 commits.** Atualizar `contexto/projetos/k2con.md` e a linha do MESTRE (§3, \"recém-iniciado\") com o estado real: Portal de Parceiros em código desde 23/10, sem Supabase nem deploy. Convém conferir o MESTRE, pois ele mesmo já cita o Portal em §3 e §9, então a divergência pode estar só no `k2con.md`. **Não verificado.**\n\n3. **Prova social sem contrato: DOIZ e Dra. Rosana.** Registrar em `contexto/06_respostas_do_gabriel_2026-10-27.md` (fonte oficial; só o Gabriel altera) ou em `contexto/04_riscos_e_pendencias.md`. Os pontos são o DOIZ como prospect exibido como cliente, com imóvel de terceiro, e a Rosana sem status contratual. Criar também `contexto/projetos/drarosana.md`."
+    },
+    {
+      "nome": "3 gerente",
+      "modelo": "claude-opus-5-5",
+      "ms": 19042,
+      "parado_por": "end_turn",
+      "usage": {
+        "input_tokens": 3229,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13754,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 1912,
+        "output_tokens_details": {
+          "thinking_tokens": 1030
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "custo_usd": 0.056657599999999995,
+      "estruturado": null,
+      "texto": "# Plano: correção das divergências de clientes e cases\n\n**Ajustes à análise do operário:**\n- O `06_respostas_do_gabriel` é a fonte oficial e nenhum agente o edita.\n- O §3 do MESTRE já registra o Portal da K2CON. A divergência está só em `projetos/k2con.md`, então o MESTRE fica intocado.\n\n| # | Passo / branch | Touch | Aceite |\n|---|---|---|---|\n| 1 | **Decisões do Gabriel** (uma pergunta consolidada): números oficiais da SJV, data de fim do contrato da SJV, status de DOIZ e Rosana, autorização de uso de nomes, FENSOR no site | nenhum | Respostas registradas pelo Gabriel no 06 ou em um novo `08_respostas_*` |\n| 2 | `chore/docs-k2con` | `contexto/projetos/k2con.md` | Sem \"sem código\". O texto cita o Portal (39 commits, desde 23/10), a ausência de Supabase e de deploy, e traz fonte e data |\n| 3 | `chore/docs-prova-social` | `04_riscos_e_pendencias.md`, novo `projetos/drarosana.md`, MD da pasta `projetos/` (R3) | DOIZ, Rosana, autorizações e LGPD listados como pendências. `drarosana.md` existe e consta no índice |\n| 4 | `chore/docs-site-divergencias` | MD de cases em `contexto/site/` | Tabela site × registro para SJV, tarifas da Real Olímpico, lotação do IOCUS (650×350), Via Permuta e o \"CRM\" da K2CON, com fonte ou **[não verificado]** em cada item |\n| 5 | `fix/site-prova-social` (repo `sinteticabr`, conta Sintetica) | código do site | Cada número publicado bate com uma fonte em `contexto/`. A conta é confirmada antes de qualquer deploy |\n| 6 | **Agente de merge separado** | main"
+    },
+    {
+      "nome": "cache batedor",
+      "modelo": "claude-haiku-5-5",
+      "ms": 1265,
+      "parado_por": "end_turn",
+      "usage": {
+        "input_tokens": 38,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13751,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 143,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "custo_usd": 0.00021281000000000002,
+      "estruturado": null,
+      "texto": "Nenhum commit até a execução completa: cada branch só confirma a finalização, e um agente separado faz o merge, testa tudo e faz um único commit completo (B1, `processo/03_BRANCHES_E_COMMITS.md`), com a única exceção de mudanças de servidor, banco, migration, env, Vercel/Fly ou registro, que são commitadas e enviadas ao push imediatamente (R8)."
+    },
+    {
+      "nome": "cache operario",
+      "modelo": "claude-sonnet-5-5",
+      "ms": 5929,
+      "parado_por": "end_turn",
+      "usage": {
+        "input_tokens": 38,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13751,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 123,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "custo_usd": 0.0040562,
+      "estruturado": null,
+      "texto": "Durante a execução de uma branch não se faz commit nenhum (B1/E6): a branch só confirma a finalização, e o commit completo é feito uma única vez, por um agente de merge separado, após o merge e os testes, com a única exceção de mudanças de servidor, banco/migration, env ou DNS, que vão para commit **e push** imediatos (R8)."
+    },
+    {
+      "nome": "cache gerente",
+      "modelo": "claude-opus-5-5",
+      "ms": 3288,
+      "parado_por": "end_turn",
+      "usage": {
+        "input_tokens": 38,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 13754,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "output_tokens": 191,
+        "output_tokens_details": {
+          "thinking_tokens": 78
+        },
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "custo_usd": 0.0094736,
+      "estruturado": null,
+      "texto": "Nenhum commit durante a execução da branch (B1): ela só confirma a finalização, e um agente separado faz o merge, os testes e um commit completo no fim; a única exceção é mudança em servidor, banco/migration, env/environment table, Vercel/Fly ou registro, que vai para commit **e push** na hora (R8)."
+    }
+  ],
+  "custo_total_usd": 0.08846478499999999,
+  "cache_acertos": 3
+}

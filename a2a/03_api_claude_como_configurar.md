@@ -61,3 +61,9 @@ Recomendação provisória: **A**, mantendo no **Rust** a regra de negócio, os 
 - Limite mensal inicial de gasto.
 - Opção de arquitetura (A, B ou C).
 - Quais funções o agente do painel poderá executar na primeira versão e quais exigem confirmação.
+
+## 9. Estado configurado em 2026-10-28 (executado)
+- **Feito:** workspace "Painel A2A" com limite mensal de **US$ 20**; chave `painel-dev` no workspace; chave guardada em `.env.local` (ignorado pelo Git); protótipo das três camadas em `api-claude/`, testado com a API real.
+- **Decisão sobre "agente ou várias chaves":** **uma chave por ambiente (workspace), não por modelo.** A escolha do modelo é regra no código: Haiku 5.5 como batedor (resposta estruturada), Sonnet 5.5 como operário, Opus 5.5 como gerente. Todo o tráfego do painel usa um workspace só, porque o cache de prompt é por workspace. Agente gerenciado da Anthropic não é necessário agora.
+- **Cache de prompt:** acertou 3 de 3 camadas (base de ~13,7 mil tokens lida a 10% do custo). Detalhes, custos e como rodar: `api-claude/README.md`. Registro de chaves e limites: `api-claude/REGISTRO_DE_CHAVES.md`.
+- **Pendente:** chave `painel-prod` quando o app do Fly existir; troca/rotação da `painel-dev` (o valor foi colado no chat); funções do agente e confirmação humana; arquitetura A, B ou C.
