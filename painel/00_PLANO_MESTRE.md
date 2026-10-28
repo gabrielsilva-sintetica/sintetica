@@ -36,13 +36,13 @@ Drive: só arquivo grande quando houver necessidade (ID e link; índices em MD n
 |---|---|---|---|
 | D1 | **Monorepo** neste repositório (`apps/`, `services/`, `crates/`, `packages/`, `agentes/`, `supabase/`, `infra/`, `docs/`) | molde do K2CON; uma frente = pastas disjuntas | seguindo o que você aprovou |
 | D2 | **JSON Schema** é a fonte dos formatos que agentes externos usam (evento, comando, packet, continuidade); **OpenAPI** (gerado do Rust) para a interface | o Grok, o Colab e o Cursor não falam Rust | **minha** |
-| D3 | **O laço do agente roda no Fly** (`services/agente`, TypeScript com o SDK oficial), não em função da Vercel; **um app Fly só** com os dois processos (API e agente), de preferência na mesma máquina | a Vercel hospeda só a interface; o Fly é o "maquinário sempre ligado"; um servidor só custa menos | **minha, confirmar** |
+| D3 | **O laço do agente roda no Fly** (`services/agente`, TypeScript com o SDK oficial), não em função da Vercel; **um app Fly só** com os dois processos (API e agente), de preferência na mesma máquina | a Vercel hospeda só a interface; o Fly é o "maquinário sempre ligado"; um servidor só custa menos | **decidido**: o agente é o Claude, pela API da conta (camadas Haiku/Sonnet/Opus); aqui só se definiu onde o código dele roda |
 | D4 | **O Grok envia e lê direto no Supabase** com a chave de serviço, por funções (RPC) que só permitem o necessário; a API do painel não fica no caminho | decisão do Gabriel (2026-10-28): fácil, barato, tudo num lugar só. Risco registrado: chave de serviço em computador compartilhado, mitigada porque o papel só executa as funções | **decidido pelo Gabriel** |
 | D5 | **BFF**: o navegador só fala com o domínio da Vercel | cookie seguro, sem CORS, URL do Fly escondida | **minha** |
 | D6 | **Login e senha únicos** (argon2id, sessão por cookie) | você decidiu: sem Google, sem e-mail | seguindo você |
 | D7 | Segredos de integração no **Vault do Supabase**; os da infra em `fly secrets` e env sensível da Vercel | você quer chaves no Supabase; assim ficam cifradas | seguindo você, com Vault |
 | D8 | Tempo real por **SSE** da API alimentado por `LISTEN/NOTIFY` do Postgres; comandos por **polling** de 5 a 10 s via função | os agentes escrevem direto no banco; sem app extra no Grok | **minha** |
-| D9 | **Merge por onda**, não por branch | as branches B dependem das A prontas; você disse "merge só no final de tarefas": uma onda é uma tarefa | **minha, confirmar** |
+| D9 | **Merge por onda**, não por branch | as branches B dependem das A prontas; você disse "merge só no final de tarefas": uma onda é uma tarefa | **decidido pelo Gabriel** ("organize as branches como sugeriu", 2026-10-28) |
 | D10 | Identificadores e JSON em inglês; interface e docs em PT-BR | tipos gerados e ferramentas externas; leitura humana em português | **minha** |
 | D11 | Nome padrão de ADR/MD: sem códigos internos de regra (por extenso) | você pediu isso | seguindo você |
 
@@ -98,15 +98,14 @@ Workspaces da raiz · schemas canônicos × pacote × API × CLI · API × banco
 **O primeiro Task Packet que atravessa ponta a ponta sem a outra IA pedir contexto**: você pede no chat → o agente propõe caminho e plano → você confirma → o painel cria o comando → o Grok recebe em até ~10 s, roda no Claude Code/Cursor → batimentos de 5 min aparecem no painel → o aceite é verificado → o painel mostra "concluído" com a evidência. Teste: C1-3, C1-4, C1-5 e A7-7.
 
 ## 9. Pendências do Gabriel (resumo; cada prompt traz as suas)
-1. **Confirmar D3 e D9** (seção 3). D4 já foi decidido por você.
-2. **Enviar a documentação-base ao GitHub** (4 commits locais da main + a pasta `painel/`): os Cloud Agents do Cursor só leem o que está no GitHub.
-3. Supabase (A2): organização, nome, região, custo. Fly e Vercel (C1): contas, nomes, custos; **domínio próprio e DNS só com seu OK**.
-4. Roxo oficial: `#a855f7` ou `#B1AAE4`.
-5. Google (B6): login e consentimento do Drive; pasta do painel.
-6. Grok (A7): rótulos das contas e ordem de rodízio; o que já está instalado no computador dele.
-7. Cursor (B5): qual interface a conta tem; repositório de teste.
-8. Colab (B4): login no WSL; credencial do GitHub para a VM.
-9. Trocar a `painel-dev` (colada no chat) até 2026-11-20.
+1. ~~Documentação-base no GitHub~~ (feito em 2026-10-28). ~~Supabase: organização, nome, região, custo~~ (autorizado em 2026-10-28).
+2. Fly e Vercel (C1): contas, nomes e custos; **domínio próprio e DNS só com seu OK**.
+3. Roxo oficial: `#a855f7` ou `#B1AAE4`.
+4. Google (B6): login e consentimento do Drive; pasta do painel.
+5. Grok (A7): rótulos das contas e ordem de rodízio; o que já está instalado no computador dele; colocar `A2A_SUPABASE_URL` e `A2A_SUPABASE_KEY` lá.
+6. Cursor (B5): qual interface a conta tem; repositório de teste.
+7. Colab (B4): login no WSL; credencial do GitHub para a VM.
+8. Trocar a `painel-dev` (colada no chat) até 2026-11-20.
 
 ## 10. Fora do escopo agora (próximo passo, depois de testar)
 CRM da Sintetica · agente conversacional de WhatsApp para atualizar clientes · fluxos no Sim Studio · agentes complexos (Veluna) enviando e recebendo dados. O painel nasce com `connections` e `commands` genéricos para recebê-los.
