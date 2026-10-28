@@ -251,7 +251,7 @@ const ESCRITAS: ToolDef[] = [
     name: "classificar_e_organizar",
     class: "internal_write",
     description:
-      "Organiza o trabalho DENTRO do painel: liga eventos e tarefas a projeto, demanda, conceito e tags; cria e atualiza demandas e tarefas do painel. Não dispara nada fora do banco e não pede confirmação. Até 20 operações por chamada.",
+      "Organiza o trabalho DENTRO do painel: liga eventos e tarefas a projeto, demanda, conceito e tags; cria e atualiza demandas e tarefas do painel. Não dispara nada fora do banco e não pede confirmação. Até 20 operações por chamada. O status de tarefa anda um passo por vez: backlog → ready → running → (review →) done; de backlog só vai a ready ou canceled. Tarefa nova nasce em backlog: para registrar algo já entregue, mande na mesma chamada os update_task em sequência (ready, running, done).",
     schema: z.strictObject({ reason: z.string().min(1).max(300).describe("por que organizar assim, em uma linha"), operations: z.array(operacao).min(1).max(20) }),
     descrever: (a) => `Organizando no painel (${a.operations.length} ${a.operations.length === 1 ? "operação" : "operações"})`,
     async executar(ctx, a) {

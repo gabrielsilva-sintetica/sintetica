@@ -87,9 +87,19 @@ export const VegaAbertura: React.FC<VegaAberturaProps> = ({ forcar = false, onCo
     };
     window.addEventListener('keydown', onKey);
 
+    // Sons: o corte junto dos três riscos (agora) e o sinal da logo quando o monograma aparece (650 ms).
+    const som = import('./som');
+    void som.then((m) => {
+      m.tocarNaAbertura('corte');
+      m.vibrarGolpe();
+    });
+
     // Escalonamento da coreografia (teto total: 2.15 s)
     timerRef.current.push(
-      setTimeout(() => setFase(2), 650),
+      setTimeout(() => {
+        setFase(2);
+        void som.then((m) => m.tocarNaAbertura('logo'));
+      }, 650),
       setTimeout(() => setFase(3), 1250),
       setTimeout(() => setFase(4), 1800),
       setTimeout(() => fechar(), 2150)
@@ -145,9 +155,7 @@ export const VegaAbertura: React.FC<VegaAberturaProps> = ({ forcar = false, onCo
         <div className="vega-abertura__corte-container" style={{ textAlign: 'center', position: 'relative' }}>
           <svg
             viewBox="0 0 600 300"
-            width="min(85vw, 600px)"
-            height="auto"
-            style={{ display: 'block', margin: '0 auto' }}
+            style={{ display: 'block', margin: '0 auto', width: 'min(85vw, 600px)', height: 'auto' }}
           >
             <defs>
               {/* Máscara de recorte pelos três riscos de garra */}
