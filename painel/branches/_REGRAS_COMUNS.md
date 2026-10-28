@@ -46,6 +46,6 @@ Agente em nuvem (Cursor Cloud, VM do Colab): crie a branch a partir de `origin/m
 
 ## 4. Convenções do código
 - Identificadores, rotas, colunas e JSON em **inglês snake_case**; texto de interface, mensagens e docs em **PT-BR**.
-- Toda pasta nova tem um `README.md` (arquivos e conexões). Toda conexão externa tem um MD em `docs/integracoes/`.
+- Toda pasta nova tem um `README.md` (arquivos e conexões). **Exceção — pastas compartilhadas:** `docs/README.md`, `docs/ambiente/`, `docs/arquitetura/`, `docs/diario/README.md` e `docs/integracoes/README.md` são da branch A1 (e do merge); **não crie nem edite** esses arquivos (se precisar de linha de índice, anote no seu MD de execução). Cada branch só cria o seu próprio `docs/integracoes/<nome>.md` e o seu MD de execução. `.gitignore`: se sua pasta gera arquivos de build (`target/`, `node_modules/`, `dist/`), crie um `.gitignore` dentro da **sua** pasta; nunca versione artefatos de build. Toda conexão externa tem um MD em `docs/integracoes/`.
 - Os contratos de `painel/contratos/` são a verdade: se o código precisa divergir, **pare e avise**; não mude o contrato por conta própria.
 - Dependências: versão fixa com pelo menos duas semanas de publicada; sem pacote abandonado; justificativa de uma linha no MD de execução.
