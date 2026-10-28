@@ -4,6 +4,7 @@
 .palco {
   position: relative;
   height: 196px;
+  flex-shrink: 0;
   border-radius: var(--radius-lg, 18px);
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 55%, #140c22 0%, #050507 65%, #000 100%);

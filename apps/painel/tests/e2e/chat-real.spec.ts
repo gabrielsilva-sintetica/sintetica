@@ -11,9 +11,9 @@ test.beforeEach(async ({ page }) => {
 test('login real pelo formulário: a API cria a sessão e o BFF guarda os dois cookies HttpOnly', async ({ page, context }) => {
   await context.clearCookies();
   await page.goto('/login');
-  await page.getByLabel('Identificador ou E-mail').fill(process.env.PAINEL_E2E_USUARIO!);
-  await page.getByLabel('Senha de Acesso').fill(process.env.PAINEL_E2E_SENHA!);
-  await page.getByRole('button', { name: 'Acessar centro de comando' }).click();
+  await page.getByLabel('Identificador ou e-mail').fill(process.env.PAINEL_E2E_USUARIO!);
+  await page.getByLabel('Senha', { exact: true }).fill(process.env.PAINEL_E2E_SENHA!);
+  await page.getByRole('button', { name: /Entrar no comando/ }).click();
   await expect(page).not.toHaveURL(/\/login/);
   const cookies = await context.cookies();
   const nomes = cookies.map((c) => c.name);

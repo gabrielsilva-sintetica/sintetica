@@ -181,3 +181,29 @@ Diário por tópico (o mais novo embaixo).
 - **Varredura do item 13 (nada criado e sem uso):** todo componente do kit está numa tela. `useUrlFilters` não tinha uso e
   saiu; `CardFooter` passou a ser usado nos cartões do Colab. Sem uso continuam só tipos de props exportados, o
   `registerCommands` do `CommandPalette` (do CRM) e ajudantes internos de `motion.ts`. `components/vega/*`: todos usados.
+- **Juntei a `origin/main`** (chat remodelado `3cd14dd`, home `a95c1ab`, docs `255487d`): merge sem conflito. Depois dele:
+  - cenários da demonstração espremiam o título do chat: `DemoScenarioSelector` encolhe e rola; no `chat.module.css`,
+    `.topoAcoes { min-width: 0 }` e `.topoIdentidade { flex-shrink: 0 }` (avisado ao chat da main);
+  - palco do Vega no painel "Trabalho do Vega" era espremido a 20 px pela coluna flex: `.palco { flex-shrink: 0 }`;
+  - botão com ícone e texto empilhados (o reset deixa `svg` em bloco): `.s-btn > span` em linha.
+- **Defeito achado pelo e2e do mapa do Vega:** diálogos e gavetas fixas ficavam presos embaixo do topo e da barra lateral.
+  Causas: `isolation: isolate` no `main` (fundo do ambiente) e a cascata de entrada com `transform`/opacidade em animação.
+  Correção: o fundo do ambiente passou para o próprio `main` (que agora é quem rola), sem pseudo-elemento nem isolation; a
+  cascata virou só opacidade e não roda na `/vega` (`.vp`) nem no chat.
+- **Tarefas, vazio:** o vazio desenhado com `VegaGrade` tinha perdido o título "Nenhuma tarefa cadastrada" (o teste esperava);
+  voltou como título mono do `.s-empty-state`.
+
+## 11. Testes (§7), saída colada — 2026-10-28, depois de juntar a origin/main
+```
+npm run typecheck                    → 5 workspaces sem erro (painel-web, contracts, ui, vega, agente)
+npm test -w painel-web               → Test Files 17 passed (17) · Tests 261 passed (261)
+npm test -w packages/vega            → tests 60 · pass 60 · fail 0
+npm test -w @painel/contracts        → tests 111 · pass 111 · fail 0
+npm run build -w painel-web          → ✓ Compiled successfully · 20 páginas geradas
+npx playwright test -c packages/vega/playwright.config.ts → 19 passed (1.7m) · FPS Mapa A2A 60 · FPS Abertura 60
+```
+PAINEL_API_BIN=…/painel-deploy/target/debug/painel-api.exe npm run test:e2e -w painel-web → 11 passed (3.5m)
+```
+- e2e: antes de passar, 2 falhas que vinham da main (não desta branch): o login novo trocou os rótulos ("Senha de Acesso" →
+  "Senha", botão "Entrar no comando") e a abertura do Vega (uma vez por sessão) cobria o botão de enviar do chat. Testes
+  adaptados: rótulos novos em `chat-real.spec.ts` e, em `apoio.ts › entrar`, a abertura marcada como vista na sessão.

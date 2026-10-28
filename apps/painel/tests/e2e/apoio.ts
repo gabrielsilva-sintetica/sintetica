@@ -34,6 +34,8 @@ export function sql(consulta: string): string {
 
 /** Entra pelo mesmo caminho do formulário (POST /api/auth/login -> API real); os cookies ficam no contexto do navegador. */
 export async function entrar(page: Page): Promise<void> {
+  // A abertura do Vega (uma vez por sessão) cobre a tela por alguns segundos; estes testes são do chat e das telas.
+  await page.addInitScript(() => sessionStorage.setItem('sintetica:vega:abertura:vista', '1'));
   const r = await page.context().request.post(`${urls.web()}/api/auth/login`, {
     data: { username: env('PAINEL_E2E_USUARIO'), password: env('PAINEL_E2E_SENHA') },
   });

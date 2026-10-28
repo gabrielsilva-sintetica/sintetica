@@ -7,6 +7,7 @@
 |---|---|---|---|
 | 2026-10-28 | claude-code | Painel no ar: deploy, Vega com terminal e BASE, Supabase, travas removidas (R10) | `2026-10-28--claude-code--painel-no-ar-e-vega.md` |
 | 2026-10-28 | claude-code | Chat do painel remodelado (site + Vega), rótulos da home, testes estáveis; captura no ar pendente de login | `2026-10-28--claude-code--remodelagem-do-chat.md` |
+| 2026-10-28 | claude-code | Vega e linguagem do site em todas as telas; seções do menu; casca de altura fixa; diálogos acima do topo | `2026-10-28--claude-code--vega-em-todas-as-telas.md` |
 
 ## Arquivos desta pasta
 - `README.md` (este índice) · `_MODELO.md` (modelo) · as memórias datadas.

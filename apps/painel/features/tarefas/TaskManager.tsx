@@ -177,11 +177,10 @@ export const TaskManager: React.FC = () => {
           }
         />
       ) : allTasks.length === 0 ? (
-        <div className="s-card" style={{ display: 'grid', placeItems: 'center', gap: '12px', textAlign: 'center' }} role="status">
+        <div className="s-empty-state" role="status">
           <VegaGrade />
-          <p className="s-page-lead" style={{ margin: 0 }}>
-            Fila vazia: a API respondeu e não há tarefas no painel ainda.
-          </p>
+          <h3 className="s-empty-state__titulo">Nenhuma tarefa cadastrada</h3>
+          <p className="s-empty-state__texto">Fila vazia: a API respondeu e não há tarefas no painel ainda.</p>
         </div>
       ) : tasks.length === 0 ? (
         <VazioDesenhado

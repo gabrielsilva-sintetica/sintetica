@@ -1,22 +1,14 @@
-/* Fundo de todas as telas do painel: brilho lilás no alto, grade fina da marca e uma luz no canto,
-   fixos atrás do conteúdo e apagando para baixo. Só imagem estática (nada recomposto a cada quadro). */
+/* Fundo de todas as telas do painel: brilho lilás no alto, grade fina da marca e uma luz no canto, apagando para baixo.
+   Fica no próprio main: ele é quem rola, então o fundo não anda com o conteúdo. Sem pseudo-elemento nem isolation,
+   para que diálogos, gavetas e a gaveta do mapa do Vega fiquem por cima do topo e da barra lateral. */
 .s-conteudo {
-  position: relative;
-  isolation: isolate;
-}
-.s-conteudo::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
   background:
     url('/painel/textures/glow-linear-top.webp') top center / 100% 360px no-repeat,
     radial-gradient(55% 45% at 88% 0%, rgba(168, 85, 247, 0.12), transparent 70%),
     radial-gradient(40% 35% at 0% 100%, rgba(201, 163, 138, 0.05), transparent 70%),
-    url('/painel/textures/grid.svg') 0 0 / 64px 64px repeat;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.2) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.2) 100%);
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.8) 100%),
+    url('/painel/textures/grid.svg') 0 0 / 64px 64px repeat,
+    var(--bg-main);
 }
 
 /* O chat ocupa a altura que sobra abaixo das abas da seção e dos avisos, sem rolar a página inteira

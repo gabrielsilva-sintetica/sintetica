@@ -792,15 +792,21 @@
     transform: scaleX(1);
   }
 
-  /* Conteúdo: cada bloco da tela entra em cascata (só na entrada; depois não deixa transformação aplicada) */
-  .s-conteudo > * > * {
-    animation: s-subir 0.7s var(--easing-fluid) backwards;
+  /* Conteúdo: cada bloco da tela entra em cascata, só com opacidade. Transformação aqui faria de cada bloco a caixa
+     de referência dos diálogos e gavetas fixos (a gaveta do mapa do Vega abria fora da tela durante a entrada). */
+  @keyframes s-surgir {
+    from { opacity: 0; }
   }
-  .s-conteudo > * > *:nth-child(2) { animation-delay: 70ms; }
-  .s-conteudo > * > *:nth-child(3) { animation-delay: 140ms; }
-  .s-conteudo > * > *:nth-child(4) { animation-delay: 210ms; }
-  .s-conteudo > * > *:nth-child(5) { animation-delay: 280ms; }
-  .s-conteudo > * > *:nth-child(n + 6) { animation-delay: 340ms; }
+  /* A /vega (.vp) e o chat têm entrada própria e gavetas fixas que abrem cedo: ficam fora da cascata, porque um bloco
+     com opacidade em animação vira um contexto de empilhamento e prende a gaveta embaixo do topo. */
+  .s-conteudo > :not(.vp):not([data-testid='chat-page-root']) > * {
+    animation: s-surgir 0.6s var(--easing-fluid) backwards;
+  }
+  .s-conteudo > :not(.vp):not([data-testid='chat-page-root']) > :nth-child(2) { animation-delay: 70ms; }
+  .s-conteudo > :not(.vp):not([data-testid='chat-page-root']) > :nth-child(3) { animation-delay: 140ms; }
+  .s-conteudo > :not(.vp):not([data-testid='chat-page-root']) > :nth-child(4) { animation-delay: 210ms; }
+  .s-conteudo > :not(.vp):not([data-testid='chat-page-root']) > :nth-child(5) { animation-delay: 280ms; }
+  .s-conteudo > :not(.vp):not([data-testid='chat-page-root']) > :nth-child(n + 6) { animation-delay: 340ms; }
 
   /* Cartões: vidro escuro, filete de luz no topo e brilho lilás ao passar o mouse */
   .s-card,
@@ -1919,6 +1925,13 @@
     font-size: var(--step--1);
     color: var(--text-primary);
     word-break: break-word;
+  }
+
+  /* Ícone e texto lado a lado dentro do botão (o reset deixa o svg em bloco) */
+  .s-btn > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
   /* Carregando com luz lilás */
