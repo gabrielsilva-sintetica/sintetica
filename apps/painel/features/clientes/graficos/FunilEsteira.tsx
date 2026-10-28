@@ -4,9 +4,10 @@
 // Função pura calcularFunil testada em clientes-graficos.test.ts.
 
 import React from 'react';
-import { Filter, TrendingDown } from 'lucide-react';
 import { ETAPAS, type Etapa, type NegocioDoCrm } from '../types';
 import { formatarValor, valorDoNegocio } from '../api';
+import { IconeDaEtapa } from '../pecas/Icones';
+import { MarcaDoCliente } from '../pecas/MarcaDoCliente';
 import styles from './graficos.module.css';
 
 export interface EtapaFunil {
@@ -61,12 +62,22 @@ export function FunilEsteira({
   const valorTotalPipeline = etapas.reduce((s, e) => s + e.valorTotal, 0);
   const totalLeads = deals.length;
 
+  const negociosDaEtapaSelecionada = React.useMemo(() => {
+    if (!etapaSelecionada) return [];
+    return deals.filter((d) => d.stage === etapaSelecionada);
+  }, [deals, etapaSelecionada]);
+
+  const etapaAtivaObj = etapas.find((e) => e.id === etapaSelecionada);
+
   return (
     <section className={styles.funilCaixa} aria-label="Funil de conversão da esteira">
       <div className={styles.funilTopo}>
         <div className={styles.funilTituloCaixa}>
           <h2 className={styles.funilTitulo}>
-            <Filter size={15} aria-hidden="true" /> Funil da Esteira Comercial
+            <span style={{ color: 'var(--accent-glow, #a855f7)', display: 'inline-flex' }}>
+              <IconeDaEtapa etapa="inbound" tamanho={16} />
+            </span>{' '}
+            Funil da Esteira Comercial
           </h2>
           <span className={styles.funilSubtitulo}>
             5 etapas da prospecção ao fechamento com volume e valor acumulado
@@ -94,12 +105,15 @@ export function FunilEsteira({
             >
               <div className={styles.funilEtapaCabecalho}>
                 <span className={styles.funilEtapaNome}>
+                  <span style={{ color: etapa.cor, display: 'inline-flex' }}>
+                    <IconeDaEtapa etapa={etapa.id} tamanho={15} />
+                  </span>
                   <span className={styles.funilEtapaNumero}>{String(idx + 1).padStart(2, '0')}</span>
                   {etapa.nome}
                 </span>
                 {idx > 0 ? (
                   <span className={styles.funilTaxaConversao} title="Conversão da etapa anterior">
-                    <TrendingDown size={10} aria-hidden="true" /> {etapa.taxaConversao}%
+                    {etapa.taxaConversao}%
                   </span>
                 ) : null}
               </div>
@@ -122,6 +136,37 @@ export function FunilEsteira({
           );
         })}
       </div>
+
+      {etapaSelecionada && etapaAtivaObj ? (
+        <div className={styles.funilDetalhamento} aria-label={`Negócios em ${etapaAtivaObj.nome}`}>
+          <div className={styles.funilDetalhamentoTopo}>
+            <span className={styles.funilDetalhamentoTitulo}>
+              <span style={{ color: etapaAtivaObj.cor, display: 'inline-flex' }}>
+                <IconeDaEtapa etapa={etapaAtivaObj.id} tamanho={14} />
+              </span>
+              Empresas em {etapaAtivaObj.nome}
+            </span>
+            <span className={styles.funilDetalhamentoQtd}>
+              {negociosDaEtapaSelecionada.length} {negociosDaEtapaSelecionada.length === 1 ? 'negócio' : 'negócios'}
+            </span>
+          </div>
+
+          {negociosDaEtapaSelecionada.length === 0 ? (
+            <p className={styles.funilDetalhamentoVazio}>Nenhum negócio nesta etapa.</p>
+          ) : (
+            <div className={styles.funilDetalhamentoGrade}>
+              {negociosDaEtapaSelecionada.map((d) => (
+                <div key={d.id} className={styles.funilItemEmpresa}>
+                  <MarcaDoCliente slug={d.client.slug} nome={d.client.name} tamanho={20} />
+                  <span className={styles.funilItemEmpresaNome}>{d.client.name}</span>
+                  <span className={styles.funilItemTitulo}>{d.title}</span>
+                  <span className={styles.funilItemValor}>{formatarValor(valorDoNegocio(d))}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }
