@@ -22,7 +22,7 @@ impl DriveClient {
         file_id: &str,
         dest_path: impl AsRef<Path>,
     ) -> Result<DownloadSummary> {
-        self.assert_within_root(file_id).await?;
+        crate::seguranca::validate_drive_id(file_id)?;
 
         let path = dest_path.as_ref();
         info!("Iniciando download do arquivo {} para {:?}", file_id, path);

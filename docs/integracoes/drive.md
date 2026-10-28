@@ -9,7 +9,7 @@
 - Arquivos binários, capturas de tela, vídeos, protótipos zipados, logs e relatórios brutos com tamanho **superior a 5 MB** devem ser armazenados no Google Drive.
 - No repositório Git, versionam-se apenas os arquivos `INDICE.md` contendo as tabelas com nome, tipo, tamanho formatado, data de modificação, ID e link direto de visualização no Drive.
 - A biblioteca Rust `conector-drive` opera sem binários externos, comunicando-se diretamente com a API REST v3 do Google Drive.
-- **Isolamento de Segurança e Fronteira de Clientes:** Como a conta Google Drive contém pastas de clientes e outros projetos, o conector opera **exclusivamente dentro da sub-árvore da pasta raiz autorizada** (`GOOGLE_DRIVE_ROOT_FOLDER_ID`). Qualquer tentativa de acessar, listar, buscar ou baixar arquivos fora dessa pasta raiz é terminantemente recusada com erro `AccessDenied`.
+- **Sem trava de pasta raiz (decisão do Gabriel, 2026-10-28):** a plataforma é interna e interconectada. O conector acessa o **Drive inteiro da conta**; `GOOGLE_DRIVE_ROOT_FOLDER_ID` é só a **pasta padrão** onde criar coisas (opcional; sem ela, a raiz do Meu Drive). O erro `AccessDenied` e a verificação de ancestrais deixaram de existir. *Atenção:* a conta tem pastas de clientes; quem escreve um agente ou uma rotina deve passar o `folder_id` certo.
 
 ---
 
@@ -44,7 +44,7 @@
 | `GOOGLE_DRIVE_CLIENT_ID` | `.env.local` / `fly secrets` | `conector-drive`, `painel-api` | ID da aplicação OAuth |
 | `GOOGLE_DRIVE_CLIENT_SECRET` | `.env.local` / `fly secrets` | `conector-drive`, `painel-api` | Segredo da aplicação OAuth |
 | `GOOGLE_DRIVE_REFRESH_TOKEN` | `.env.local` / `fly secrets` | `conector-drive`, `painel-api` | Token permanente para renovação de sessão |
-| `GOOGLE_DRIVE_ROOT_FOLDER_ID` | `.env.local` / `fly secrets` | `conector-drive`, `painel-api` | ID da pasta raiz do painel para isolamento estrito e proteção de pastas de clientes |
+| `GOOGLE_DRIVE_ROOT_FOLDER_ID` | `.env.local` / `fly secrets` | `conector-drive`, `painel-api` | ID da pasta padrão do painel (opcional): destino quando a chamada não diz a pasta. Não limita o acesso |
 | `GOOGLE_DRIVE_TOKEN_URL` | Opcional (dev/testes) | `conector-drive` | Endpoint de token (padrão: `https://oauth2.googleapis.com/token`) |
 | `GOOGLE_DRIVE_API_BASE_URL` | Opcional (dev/testes) | `conector-drive` | Endpoint REST (padrão: `https://www.googleapis.com/drive/v3`) |
 | `GOOGLE_DRIVE_UPLOAD_BASE_URL` | Opcional (dev/testes) | `conector-drive` | Endpoint de upload (padrão: `https://www.googleapis.com/upload/drive/v3`) |
@@ -109,13 +109,14 @@ cargo run --bin drive-cli -- download --id <FILE_ID> --dest video_local.mp4
 cargo run --bin drive-cli -- indexar --folder <FOLDER_ID> --out INDICE.md
 ```
 
-### Integração com a `painel-api` (Contrato 06):
-Na integração durante o merge da onda:
-- `GET /v1/painel/drive/files?folder=...`: Chama `client.list_files()`.
-- `POST /v1/painel/drive/upload-url`: Chama `client.initiate_resumable_upload()`, retornando a URL de upload direto para que o frontend/cliente envie o binário diretamente ao Google Drive, sem sobrecarregar a memória da API no Fly.
+### Integração com a `painel-api`:
+- **Agente do chat (F3, porta interna `/v1/interno/drive/*`):** `GET drive/list`, `drive/search`, `drive/file` (texto até 200 KB; Docs/Slides como texto, Planilhas como CSV) e `POST drive/upload-text`, `drive/mkdir`. A `painel-api` lê as `GOOGLE_DRIVE_*` do ambiente; sem credencial responde 503. Detalhes em `docs/integracoes/agente.md` §13.
+- **Verificação de conexão:** `POST /v1/painel/connections/{slug}/check` usa o conector (lista a pasta padrão) para as conexões do Drive.
+- Planejado (contrato 06): `GET /v1/painel/drive/files?folder=...` e `POST /v1/painel/drive/upload-url` (URL de upload direto para o navegador).
 
 ## 6. Regras de segurança do conector (atualizado em 2026-10-28)
-- **Isolamento:** toda operação confere que o ID está dentro da árvore de `GOOGLE_DRIVE_ROOT_FOLDER_ID`; sem a variável, nada roda. A pasta raiz em si só pode ser listada ou usada como destino: **não** pode ser renomeada, movida nem apagada.
+- **Sem isolamento por pasta (2026-10-28):** `assert_within_root` e `assert_not_root` foram removidos. Qualquer ID da conta pode ser listado, lido, criado, renomeado, movido ou mandado para a lixeira, inclusive a pasta padrão.
 - **Apagar:** `delete_file` (e `drive-cli rm`) manda para a **lixeira** do Drive, recuperável. `delete_file_permanently` apaga de vez e é só para arquivos que o próprio chamador criou (por exemplo, o do teste real).
-- **IDs e busca:** IDs só aceitam letras, números, `_` e `-`; o termo de busca é escapado (barra invertida primeiro, depois a aspa) antes de entrar na consulta `q`.
+- **IDs e busca (correção, não trava):** IDs só aceitam letras, números, `_` e `-` (entram em URL e consulta); o termo de busca é escapado (barra invertida primeiro, depois a aspa) antes de entrar na consulta `q`. Busca com `folder_id` olha os itens daquela pasta; **sem** `folder_id` olha o Drive inteiro.
+- **Texto em memória (`texto.rs`, F3):** `read_text(id, limite)` lê arquivo de texto (ou exporta Docs/Planilhas/Apresentações) em fluxo, parando no limite e cortando em fronteira UTF-8; `upload_bytes`/`upload_text` criam arquivo a partir de texto, sem arquivo local.
 

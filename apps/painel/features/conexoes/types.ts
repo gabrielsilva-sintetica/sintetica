@@ -1,23 +1,17 @@
 // Tipos para o módulo de Conexões e MCPs no Painel A2A
-// Baseado no Contrato 01 (tabela painel.connections) e Contrato 06
+// Baseado no Contrato 01 (tabela painel.connections) e Contrato 06 (GET /connections, POST /connections/{slug}/check)
 
 export type ConnectionKind = 'api' | 'mcp' | 'cli' | 'webhook';
 export type ConnectionStatus = 'ok' | 'degraded' | 'down' | 'unknown';
 
+/** Resultado da última verificação, como a API devolve (jsonb). Campos conhecidos vêm tipados; o resto fica em `raw`. */
 export interface ConnectionCheckResult {
   status_code?: number;
   latency_ms?: number;
   message?: string;
   checked_by?: string;
-  timestamp: string;
-}
-
-export interface ConnectionHistoryEntry {
-  id: string;
-  timestamp: string;
-  status: ConnectionStatus;
-  latency_ms: number;
-  message?: string;
+  timestamp?: string;
+  raw: Record<string, unknown>;
 }
 
 export interface ConnectionRecord {
@@ -26,12 +20,14 @@ export interface ConnectionRecord {
   kind: ConnectionKind;
   name: string;
   base_url?: string;
-  doc_path: string;
+  doc_path?: string;
   secret_name?: string;
-  has_vault_secret: boolean; // NUNCA o valor do segredo! Apenas se existe no cofre
+  /** só preenchido quando a API informa se o segredo existe no cofre */
+  has_vault_secret?: boolean;
   status: ConnectionStatus;
   last_check_at?: string;
   last_check_result?: ConnectionCheckResult;
   notes?: string;
-  history?: ConnectionHistoryEntry[];
+  /** vencimento da chave (ISO ou só a data); ausente = sem expiração */
+  expires_at?: string;
 }

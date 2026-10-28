@@ -8,42 +8,14 @@ export interface UserSession {
   expiresAt: number;
 }
 
-// Em memória no servidor Next.js para controle de taxa e demonstração
-const loginAttempts = new Map<string, { count: number; lockedUntil: number }>();
-
-export function checkLoginRateLimit(identifier: string): { allowed: boolean; waitSeconds?: number } {
-  const now = Date.now();
-  const record = loginAttempts.get(identifier);
-
-  if (!record) return { allowed: true };
-
-  if (record.lockedUntil > now) {
-    const waitSeconds = Math.ceil((record.lockedUntil - now) / 1000);
-    return { allowed: false, waitSeconds };
-  }
-
-  if (record.count >= 5) {
-    record.lockedUntil = now + 15 * 60 * 1000; // 15 minutos
-    loginAttempts.set(identifier, record);
-    return { allowed: false, waitSeconds: 15 * 60 };
-  }
-
+// Uso interno: sem limite de tentativas de login. As funções ficam para não quebrar quem as importa.
+export function checkLoginRateLimit(_identifier: string): { allowed: boolean; waitSeconds?: number } {
   return { allowed: true };
 }
 
-export function recordFailedAttempt(identifier: string) {
-  const now = Date.now();
-  const record = loginAttempts.get(identifier) ?? { count: 0, lockedUntil: 0 };
-  record.count += 1;
-  if (record.count >= 5) {
-    record.lockedUntil = now + 15 * 60 * 1000;
-  }
-  loginAttempts.set(identifier, record);
-}
+export function recordFailedAttempt(_identifier: string) {}
 
-export function resetLoginAttempts(identifier: string) {
-  loginAttempts.delete(identifier);
-}
+export function resetLoginAttempts(_identifier: string) {}
 
 export function createSessionToken(userId: string, email: string): string {
   const session: UserSession = {
@@ -51,7 +23,7 @@ export function createSessionToken(userId: string, email: string): string {
     email,
     role: 'operator',
     createdAt: Date.now(),
-    expiresAt: Date.now() + 12 * 60 * 60 * 1000, // 12h
+    expiresAt: Date.now() + 365 * 24 * 60 * 60 * 1000, // 1 ano
   };
   return Buffer.from(JSON.stringify(session)).toString('base64url');
 }

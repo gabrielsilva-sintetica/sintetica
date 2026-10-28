@@ -7,9 +7,11 @@ import { Plus, MessageSquare, Clock, AlertCircle } from 'lucide-react';
 
 interface ChatThreadListProps {
   threads: ChatThread[];
-  activeThreadId: string;
+  activeThreadId: string | null;
   onSelectThread: (threadId: string) => void;
   onNewThread: () => void;
+  /** Carga da lista na API. O erro com "Tentar de novo" aparece na área central do chat. */
+  estado?: 'carregando' | 'pronto' | 'erro';
 }
 
 export const ChatThreadList: React.FC<ChatThreadListProps> = ({
@@ -17,6 +19,7 @@ export const ChatThreadList: React.FC<ChatThreadListProps> = ({
   activeThreadId,
   onSelectThread,
   onNewThread,
+  estado = 'pronto',
 }) => {
   return (
     <aside
@@ -71,6 +74,21 @@ export const ChatThreadList: React.FC<ChatThreadListProps> = ({
           gap: '4px',
         }}
       >
+        {estado === 'carregando' && threads.length === 0 && (
+          <p data-testid="chat-threads-loading" style={{ margin: 0, padding: '10px 12px', fontSize: '12px', color: 'var(--text-muted, #8e8e93)' }}>
+            Carregando conversas…
+          </p>
+        )}
+        {estado === 'erro' && (
+          <p data-testid="chat-threads-error" style={{ margin: 0, padding: '10px 12px', fontSize: '12px', color: 'var(--danger, #f87171)' }}>
+            Conversas indisponíveis no momento.
+          </p>
+        )}
+        {estado === 'pronto' && threads.length === 0 && (
+          <p data-testid="chat-threads-empty" style={{ margin: 0, padding: '10px 12px', fontSize: '12px', color: 'var(--text-muted, #8e8e93)' }}>
+            Nenhuma conversa ainda. Use &quot;Nova Conversa&quot; ou escreva uma mensagem.
+          </p>
+        )}
         {threads.map((thread) => {
           const isActive = thread.id === activeThreadId;
           return (
@@ -153,7 +171,7 @@ export const ChatThreadList: React.FC<ChatThreadListProps> = ({
                       Aguardando
                     </Badge>
                   )}
-                  <span>${thread.spentUsd.toFixed(2)}</span>
+                  {typeof thread.spentUsd === 'number' && <span>${thread.spentUsd.toFixed(2)}</span>}
                 </div>
               </div>
             </button>

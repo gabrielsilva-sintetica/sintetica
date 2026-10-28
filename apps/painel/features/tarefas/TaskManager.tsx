@@ -16,6 +16,8 @@ export const TaskManager: React.FC = () => {
     allTasks,
     loading,
     error,
+    actionError,
+    clearActionError,
     viewMode,
     setViewMode,
     selectedProject,
@@ -51,7 +53,6 @@ export const TaskManager: React.FC = () => {
 
   const presets: { key: TaskFilterPreset; label: string }[] = [
     { key: 'all', label: 'Todas as tarefas' },
-    { key: 'mine', label: 'Minhas tarefas' },
     { key: 'running', label: 'Em execução' },
     { key: 'blocked', label: 'Bloqueadas' },
     { key: 'high_priority', label: 'Alta prioridade (P1)' },
@@ -245,6 +246,29 @@ export const TaskManager: React.FC = () => {
         </div>
       </div>
 
+      {actionError ? (
+        <div
+          role="alert"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '12px',
+            padding: 'var(--pad-sm) var(--pad-md)',
+            border: '1px solid var(--danger)',
+            borderRadius: 'var(--radius-md)',
+            background: 'var(--bg-card)',
+            color: 'var(--text-primary)',
+            fontSize: '13px',
+          }}
+        >
+          <span>{actionError}</span>
+          <Button variant="ghost" size="sm" onClick={clearActionError}>
+            Dispensar
+          </Button>
+        </div>
+      ) : null}
+
       {/* Renderização do Modo Selecionado */}
       {loading ? (
         <Skeleton style={{ height: '480px', borderRadius: 'var(--radius-lg)' }} />
@@ -252,8 +276,14 @@ export const TaskManager: React.FC = () => {
         <EmptyState
           title="Erro ao carregar tarefas"
           description={error}
-          actionLabel="Tentar novamente"
+          actionLabel="Tentar de novo"
           onAction={reload}
+        />
+      ) : allTasks.length === 0 ? (
+        <EmptyState
+          type="primeiro-uso"
+          title="Nenhuma tarefa cadastrada"
+          description="A API respondeu e não há tarefas no painel ainda."
         />
       ) : tasks.length === 0 ? (
         <EmptyState

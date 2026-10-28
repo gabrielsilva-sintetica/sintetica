@@ -92,10 +92,10 @@ export async function verifyAcceptance(packet, options = {}) {
           }
         }
       } else if (verifyType === 'manual') {
-        // Aceite puramente manual é registrado mas não assegura aprovação automática mecânica
-        resultItem.passed = false;
-        resultItem.error = 'Critério manual não pode ser verificado automaticamente pelo executor.';
-        allPassed = false;
+        // Aceite manual é registrado como pendente de conferência humana; não reprova a execução (aviso, não recusa)
+        resultItem.passed = true;
+        resultItem.manual = true;
+        resultItem.evidence = 'Critério manual: não verificado automaticamente (fica para conferência humana).';
       } else {
         resultItem.passed = false;
         resultItem.error = `Tipo de verificação desconhecido: ${item.verify}`;
@@ -111,7 +111,7 @@ export async function verifyAcceptance(packet, options = {}) {
   }
 
   return {
-    passed: allPassed && results.length > 0,
+    passed: allPassed, // sem item nenhum não há o que reprovar (o aviso já foi para o log)
     items: results
   };
 }

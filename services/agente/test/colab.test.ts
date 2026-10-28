@@ -39,9 +39,11 @@ describe("iniciar_job_colab: argumentos do contrato 06", () => {
     for (const ruim of ["ab", "x".repeat(42), "Job-Maiusculo", "com_sublinhado", "com espaco", "acentuação", ""]) assert.equal(ok({ ...MINIMO, session_name: ruim }), false, ruim);
   });
 
-  it("script é caminho no repositório: sem código inline, sem '..', sem barra inicial", () => {
-    for (const ruim of ["print('oi'); import os", "../fora.py", "/etc/passwd", "a b.py", "x.py && rm -rf /", ""]) assert.equal(ok({ ...MINIMO, script: ruim }), false, ruim);
-    assert.equal(ok({ ...COMPLETO, log_path: "../fora.md" }), false);
+  it("script e log_path: só o tamanho conta (sem política de caminho); vazio continua erro de formato", () => {
+    for (const livre of ["print('oi'); import os", "../fora.py", "/etc/passwd", "a b.py"]) assert.ok(ok({ ...MINIMO, script: livre }), livre);
+    assert.ok(ok({ ...COMPLETO, log_path: "../fora.md" }));
+    assert.equal(ok({ ...MINIMO, script: "" }), false);
+    assert.equal(ok({ ...MINIMO, script: "x".repeat(301) }), false);
   });
 
   it("recusa o campo antigo (description) e qualquer campo extra; script e session_name são obrigatórios", () => {

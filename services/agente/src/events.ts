@@ -7,7 +7,7 @@ export type ToolClass = "read" | "internal_write" | "confirm";
 export type SseEvent =
   | { event: "text_delta"; data: { text: string } }
   | { event: "tool_call"; data: { tool_use_id: string; name: string; class: ToolClass; summary: string } }
-  | { event: "tool_result"; data: { tool_use_id: string; name: string; ok: boolean; summary: string; flagged?: boolean } }
+  | { event: "tool_result"; data: { tool_use_id: string; name: string; ok: boolean; summary: string } }
   | { event: "confirmation_request"; data: { action_id: string; tool: string; summary: string; expires_at: string | null } }
   | { event: "layer"; data: { layer: LayerName; model: string; effort: string; delegated: boolean } }
   | { event: "usage"; data: UsoEvento }

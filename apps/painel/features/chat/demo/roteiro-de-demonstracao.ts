@@ -1,4 +1,4 @@
-// Cliente e Simulador de Streaming SSE para o Chat do Painel
+// Roteiro de demonstração do chat (SÓ com a chave de demonstração ligada): simula o fluxo SSE sem backend.
 // Conforme Contrato 06 §3, Contrato 07 §7 e docs/integracoes/agente.md §5
 
 import {
@@ -10,7 +10,7 @@ import {
   UsageMetrics,
   AgentTarget,
 } from '../types';
-import { DEMO_PACKET_EXAMPLE } from '../demo/demo-scenarios';
+
 
 export interface StreamCallbacks {
   onLayerChange: (layer: AgentLayer, model: string, delegated?: boolean) => void;

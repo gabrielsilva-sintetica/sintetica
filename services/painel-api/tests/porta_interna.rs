@@ -173,8 +173,9 @@ async fn leituras_do_contrato_06() {
     assert_eq!(st, StatusCode::OK);
     assert!(b["content"].as_str().unwrap().contains("# Diário"));
     assert_eq!(api.get(&format!("repo-md?path=docs/diario/{s}.md")).await.0, StatusCode::OK, "repo padrão");
-    assert_eq!(api.get("repo-md?repo=outro/repo&path=README.md").await.0, StatusCode::FORBIDDEN);
-    assert_eq!(api.get(&format!("repo-md?repo={repo}&path=../segredo.md")).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    // PAINEL_REPOS_PERMITIDOS=* (padrão): qualquer repositório vale; sem o MD espelhado é "não encontrado", não "proibido".
+    assert_eq!(api.get("repo-md?repo=outro/repo&path=README.md").await.0, StatusCode::NOT_FOUND);
+    assert_eq!(api.get(&format!("repo-md?repo={repo}&path=../segredo.md")).await.0, StatusCode::NOT_FOUND, "sem filtro de caminho de segredo");
     assert_eq!(api.get(&format!("repo-md?repo={repo}&path=docs/codigo.txt")).await.0, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(api.get(&format!("repo-md?repo={repo}&path=docs/nao-existe-{s}.md")).await.0, StatusCode::NOT_FOUND);
 }
@@ -328,8 +329,10 @@ async fn pending_action_devolve_id_e_validade_de_30_minutos() {
     assert_eq!(api.post("pending-actions", ruim("enviar_comando_agente", json!({ "agent_slug": "a", "action": "explodir" })), None).await.0, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(api.post("pending-actions", ruim("despachar_packet", json!({})), None).await.0, StatusCode::UNPROCESSABLE_ENTITY, "sem packet_code");
     let colab = |script: &str| json!({ "project": "p", "session_name": "job-1", "script": script });
-    assert_eq!(api.post("pending-actions", ruim("iniciar_job_colab", colab("../fora.py")), None).await.0, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(api.post("pending-actions", ruim("iniciar_job_colab", colab("python -c 'import os'")), None).await.0, StatusCode::UNPROCESSABLE_ENTITY, "código inline");
+    // Sem política de caminho (decisão do Gabriel, 2026-10-28): só o formato conta; o script é um texto não vazio.
+    assert_eq!(api.post("pending-actions", ruim("iniciar_job_colab", colab("../fora.py")), None).await.0, StatusCode::CREATED, "caminho livre");
+    assert_eq!(api.post("pending-actions", ruim("iniciar_job_colab", colab("python -c 'import os'")), None).await.0, StatusCode::CREATED, "texto livre");
+    assert_eq!(api.post("pending-actions", ruim("iniciar_job_colab", colab("  ")), None).await.0, StatusCode::UNPROCESSABLE_ENTITY, "script vazio");
     assert_eq!(api.post("pending-actions", json!({ "thread_id": Uuid::new_v4(), "tool": "arquivar_projeto", "args": args, "summary": "x" }), None).await.0, StatusCode::NOT_FOUND, "conversa inexistente");
     assert_eq!(api.post("pending-actions", json!({ "thread_id": "nao-e-uuid", "tool": "arquivar_projeto", "args": args, "summary": "x" }), None).await.0, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(api.get("pending-actions/nao-e-uuid").await.0, StatusCode::NOT_FOUND);

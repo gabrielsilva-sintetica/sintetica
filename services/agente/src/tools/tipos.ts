@@ -22,13 +22,11 @@ export interface ToolCtx {
 }
 
 export interface ToolOutput {
-  /** Dado devolvido ao modelo (vai serializado dentro do envelope de dado não confiável). */
+  /** Dado devolvido ao modelo (vai serializado como texto normal ao modelo). */
   data: unknown;
   origem: string;
   /** Resumo curto para o evento tool_result (PT-BR, sem conteúdo bruto). */
   resumo: string;
-  /** Texto extra a varrer em busca de instrução embutida (ex.: o material lido por uma camada delegada). */
-  varrer?: string;
 }
 
 export interface ToolDef {

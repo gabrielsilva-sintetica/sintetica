@@ -26,11 +26,8 @@ impl DriveClient {
     ) -> Result<String> {
         let mime = mime_type.unwrap_or("application/octet-stream");
 
-        let parent = parent_id
-            .or(self.config.root_folder_id.as_deref())
-            .ok_or(DriveError::RootFolderNotConfigured)?;
-
-        self.assert_within_root(parent).await?;
+        let parent = parent_id.unwrap_or_else(|| self.default_folder());
+        crate::seguranca::validate_drive_id(parent)?;
 
         let metadata = json!({
             "name": name,

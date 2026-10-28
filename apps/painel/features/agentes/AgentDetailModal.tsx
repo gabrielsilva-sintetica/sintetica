@@ -73,8 +73,8 @@ export const AgentDetailModal: React.FC<AgentDetailModalProps> = ({
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
               <span style={{ color: 'var(--text-soft)' }}>Veredito do Sentinela:</span>
-              <Badge variant={agent.audit_verdict === 'fail' ? 'danger' : agent.audit_verdict === 'attention' ? 'warm' : 'ok'}>
-                {agent.audit_verdict?.toUpperCase() || 'OK'}
+              <Badge variant={agent.audit_verdict === 'fail' ? 'danger' : agent.audit_verdict === 'attention' ? 'warm' : agent.audit_verdict === 'ok' ? 'ok' : 'neutral'}>
+                {agent.audit_verdict ? agent.audit_verdict.toUpperCase() : 'PENDENTE'}
               </Badge>
             </div>
 

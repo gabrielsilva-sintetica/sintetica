@@ -1,0 +1,26 @@
+# infra/ — painel A2A no ar
+
+Backend do painel num app só do Fly (`sintetica-painel`, conta pessoal da Sintetica, região `gru`): a API Rust (porta 8080, pública) e o agente do chat (porta 8081, só dentro da máquina) na mesma imagem. A interface Next.js fica na Vercel (time Sintetica Solutions, projeto `sintetica-painel`).
+
+| Arquivo | Para que serve |
+|---|---|
+| `Dockerfile` | imagem única: compila a API (Rust), compila o agente (Node) e junta os dois |
+| `start.sh` | sobe os dois processos; se um cair, a máquina reinicia |
+| `fly.toml` | app `sintetica-painel`, uma máquina sempre ligada, checagem de saúde em `/readyz` |
+| `deploy.sh` | cria o app se faltar, importa os segredos do arquivo local e faz o deploy |
+| `deploy-web.sh` | publica a interface na Vercel (perfil de login da Sintetica) |
+| `../.dockerignore` | lista branca do que entra no contexto de build |
+
+## Valores
+Ficam em `~/.sintetica/painel-prod.env` (fora do Git). Nomes das variáveis: `docs/ambiente/ENV_E_CHAVES.md`.
+
+## Deploy
+```bash
+bash infra/deploy.sh       # backend (Fly)
+bash infra/deploy-web.sh   # interface (Vercel)
+```
+Criar ou trocar a senha do painel: `flyctl ssh console -a sintetica-painel -C "env PAINEL_SENHA=... criar-usuario <nome>"`.
+Voltar a versão anterior: `flyctl releases -a sintetica-painel` e `flyctl deploy --image <imagem anterior>`.
+
+## Conexões
+Código dos serviços: `../services/painel-api`, `../services/agente`. Interface: `../apps/painel`. Registro de mudanças: `../docs/ambiente/MUDANCAS_INFRA.md`.

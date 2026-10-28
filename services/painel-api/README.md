@@ -10,6 +10,8 @@ API REST e streaming SSE do painel A2A da Sintetica em Rust (axum + sqlx).
 - `src/db.rs` — Pool de conexões PostgreSQL parametrizadas (sqlx) e rotina de healthcheck.
 - `src/erro.rs` — Envelope canônico de erro do contrato 06 (`AppError` -> JSON com `code`, `message`, `request_id`).
 - `src/auth/` — Autenticação de usuário (argon2id, cookie HttpOnly, rate limiting), tokens de agente (hash sha256 + escopos) e chave interna.
+- `src/drive.rs` — Google Drive para o agente (F3): listar, buscar, ler texto, salvar texto, criar pasta, em cima de `crates/conector-drive`; mapeia erro do conector para o envelope; sem credencial, 503.
+- `src/conexoes.rs` — Verificação de verdade de uma conexão (B9 T6b): token (GitHub, Supabase, Anthropic, Vercel, Fly), Drive pelo conector, GET na `base_url`; grava `ok`/`degraded`/`down`/`unknown` com o resultado.
 - `src/acoes.rs` — Ferramentas `confirm` do agente do chat: argumentos, mapeamento ferramenta → comando (validado no schema do contrato 03) e o clique `approve`/`reject` (contrato 06).
 - `src/audit.rs` — Gravação estruturada em `painel.audit_log`.
 - `src/stream.rs` — Listener de notificações PostgreSQL (`LISTEN painel_changes`), broadcast e SSE com `Last-Event-ID`.

@@ -109,6 +109,16 @@ export class CursorDispatcher {
       await pushEvent(failEvt);
       return { success: false, events: emittedEvents, error: validation.errors.join('; ') };
     }
+    if (validation.warnings.length > 0) {
+      // Aviso, não recusa: o packet segue para a delegação.
+      const warnEvt = this.createEvent(
+        'note',
+        `AVISO no packet ${packet.code}: ${validation.warnings.join(' ')}`,
+        { packet_code: packetCode, warnings: validation.warnings },
+        { runId, project: packet.project, severity: 'warning' }
+      );
+      await pushEvent(warnEvt);
+    }
 
     // 3. Emite evento de início (cursor_run)
     const startEvt = this.createEvent(

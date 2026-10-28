@@ -197,7 +197,7 @@ async fn test_b6_2_indexar_generates_correct_markdown() {
 }
 
 #[tokio::test]
-async fn test_streaming_download_within_root() {
+async fn test_streaming_download_com_pasta_padrao() {
     let state = MockDriveState::default();
 
     {
@@ -241,198 +241,90 @@ async fn test_streaming_download_within_root() {
     let _ = fs::remove_file(temp_dest).await;
 }
 
-#[tokio::test]
-async fn test_refusal_when_root_folder_not_configured() {
-    let state = MockDriveState::default();
-    let (addr, _server) = start_mock_server(state.clone()).await;
-
-    let token_url = format!("http://{}/oauth/token", addr);
-    let api_url = format!("http://{}/drive/v3", addr);
-    let upload_url = format!("http://{}/upload/drive/v3", addr);
-
-    // Sem configurar root_folder_id
-    let config = DriveConfig::new("test_client", "test_secret", "test_refresh")
-        .with_custom_urls(token_url, api_url, upload_url);
-
-    let client = DriveClient::new(config);
-
-    // Download deve ser recusado
-    let dest = std::env::temp_dir().join("should_not_exist.bin");
-    let err = client.download_file_to_path("any-file-id", &dest).await.unwrap_err();
-    match err {
-        DriveError::RootFolderNotConfigured => {}
-        other => panic!("Esperava RootFolderNotConfigured, recebeu: {:?}", other),
-    }
-
-    // Listagem deve ser recusada
-    let err = client.list_files("any-folder-id", None, None).await.unwrap_err();
-    match err {
-        DriveError::RootFolderNotConfigured => {}
-        other => panic!("Esperava RootFolderNotConfigured, recebeu: {:?}", other),
-    }
-
-    // Busca sem pasta alvo deve ser recusada
-    let err = client.search_files("termo", None, None).await.unwrap_err();
-    match err {
-        DriveError::RootFolderNotConfigured => {}
-        other => panic!("Esperava RootFolderNotConfigured, recebeu: {:?}", other),
-    }
+// Sem trava de pasta raiz (decisão do Gabriel, 2026-10-28): a raiz configurada é só a pasta padrão onde criar coisas.
+fn config_do_mock(addr: std::net::SocketAddr) -> DriveConfig {
+    DriveConfig::new("test_client", "test_secret", "test_refresh").with_custom_urls(
+        format!("http://{}/oauth/token", addr),
+        format!("http://{}/drive/v3", addr),
+        format!("http://{}/upload/drive/v3", addr),
+    )
 }
 
 #[tokio::test]
-async fn test_refusal_on_download_and_list_outside_root() {
+async fn test_sem_pasta_raiz_configurada_tudo_funciona() {
     let state = MockDriveState::default();
-
-    {
-        let mut files = state.files.write().await;
-        // Arquivo e pasta que pertencem a um cliente (fora da raiz permitida)
-        files.insert(
-            "pasta-cliente-privada".to_string(),
-            json!({
-                "id": "pasta-cliente-privada",
-                "name": "Cliente Confidencial",
-                "mimeType": "application/vnd.google-apps.folder",
-                "parents": ["root"]
-            }),
-        );
-        files.insert(
-            "arquivo-cliente-secreto".to_string(),
-            json!({
-                "id": "arquivo-cliente-secreto",
-                "name": "balanco_financeiro.pdf",
-                "mimeType": "application/pdf",
-                "parents": ["pasta-cliente-privada"]
-            }),
-        );
-    }
-
     let (addr, _server) = start_mock_server(state.clone()).await;
+    let client = DriveClient::new(config_do_mock(addr));
+    assert_eq!(client.default_folder(), "root", "sem GOOGLE_DRIVE_ROOT_FOLDER_ID a pasta padrão é a raiz do Meu Drive");
 
-    let token_url = format!("http://{}/oauth/token", addr);
-    let api_url = format!("http://{}/drive/v3", addr);
-    let upload_url = format!("http://{}/upload/drive/v3", addr);
+    let dest = std::env::temp_dir().join(format!("sem_raiz_{}.bin", uuid::Uuid::new_v4()));
+    let resumo = client.download_file_to_path("any-file-id", &dest).await.expect("download sem raiz configurada");
+    assert!(resumo.total_bytes > 0);
+    let _ = fs::remove_file(dest).await;
 
-    // A raiz permitida é estritamente "pasta-painel-a2a"
-    let config = DriveConfig::new("test_client", "test_secret", "test_refresh")
-        .with_custom_urls(token_url, api_url, upload_url)
-        .with_root_folder_id("pasta-painel-a2a");
-
-    let client = DriveClient::new(config);
-
-    // 1. Teste de recusa em download de arquivo fora da raiz
-    let dest = std::env::temp_dir().join("arquivo_ilegal.pdf");
-    let err = client
-        .download_file_to_path("arquivo-cliente-secreto", &dest)
-        .await
-        .unwrap_err();
-
-    match err {
-        DriveError::AccessDenied { target_id, root_folder_id, .. } => {
-            assert_eq!(target_id, "arquivo-cliente-secreto");
-            assert_eq!(root_folder_id, "pasta-painel-a2a");
-        }
-        other => panic!("Esperava AccessDenied, recebeu: {:?}", other),
-    }
-    assert!(!dest.exists(), "Nenhum byte deve ter sido gravado!");
-
-    // 2. Teste de recusa em listar pasta de cliente fora da raiz
-    let err = client
-        .list_files("pasta-cliente-privada", None, None)
-        .await
-        .unwrap_err();
-
-    match err {
-        DriveError::AccessDenied { target_id, root_folder_id, .. } => {
-            assert_eq!(target_id, "pasta-cliente-privada");
-            assert_eq!(root_folder_id, "pasta-painel-a2a");
-        }
-        other => panic!("Esperava AccessDenied, recebeu: {:?}", other),
-    }
-
-    // 3. Teste de recusa em buscar dentro de pasta fora da raiz
-    let err = client
-        .search_files("balanco", Some("pasta-cliente-privada"), None)
-        .await
-        .unwrap_err();
-
-    match err {
-        DriveError::AccessDenied { target_id, root_folder_id, .. } => {
-            assert_eq!(target_id, "pasta-cliente-privada");
-            assert_eq!(root_folder_id, "pasta-painel-a2a");
-        }
-        other => panic!("Esperava AccessDenied, recebeu: {:?}", other),
-    }
-
-    // 4. Teste de recusa em obter metadados fora da raiz
-    let err = client
-        .get_metadata("arquivo-cliente-secreto")
-        .await
-        .unwrap_err();
-
-    match err {
-        DriveError::AccessDenied { target_id, root_folder_id, .. } => {
-            assert_eq!(target_id, "arquivo-cliente-secreto");
-            assert_eq!(root_folder_id, "pasta-painel-a2a");
-        }
-        other => panic!("Esperava AccessDenied, recebeu: {:?}", other),
-    }
+    client.list_files("any-folder-id", None, None).await.expect("listagem sem raiz configurada");
+    client.search_files("termo", None, None).await.expect("busca no Drive inteiro sem raiz configurada");
+    let pasta = client.create_folder("nova", None).await.expect("criar pasta sem raiz configurada");
+    assert_eq!(pasta.parents.as_deref(), Some(&["root".to_string()][..]), "vai para a raiz do Meu Drive");
 }
 
 #[tokio::test]
-async fn test_nested_subfolder_allowed_within_root() {
+async fn test_acessa_itens_de_fora_da_pasta_padrao() {
     let state = MockDriveState::default();
-
     {
         let mut files = state.files.write().await;
-        // Árvore aninhada: root-permitido -> subfolder-a -> subfolder-b -> arquivo-profundo
+        // Pertencem a outra árvore (nada a ver com a pasta padrão): antes eram recusados, agora são acessíveis.
         files.insert(
-            "subfolder-a".to_string(),
-            json!({
-                "id": "subfolder-a",
-                "name": "Sub A",
-                "mimeType": "application/vnd.google-apps.folder",
-                "parents": ["root-permitido"]
-            }),
+            "pasta-outra".to_string(),
+            json!({"id": "pasta-outra", "name": "Outra pasta", "mimeType": "application/vnd.google-apps.folder", "parents": ["root"]}),
         );
         files.insert(
-            "subfolder-b".to_string(),
-            json!({
-                "id": "subfolder-b",
-                "name": "Sub B",
-                "mimeType": "application/vnd.google-apps.folder",
-                "parents": ["subfolder-a"]
-            }),
+            "arquivo-outro".to_string(),
+            json!({"id": "arquivo-outro", "name": "relatorio.pdf", "mimeType": "application/pdf", "parents": ["pasta-outra"]}),
         );
+    }
+    let (addr, _server) = start_mock_server(state.clone()).await;
+    let client = DriveClient::new(config_do_mock(addr).with_root_folder_id("pasta-padrao"));
+
+    let dest = std::env::temp_dir().join(format!("fora_{}.pdf", uuid::Uuid::new_v4()));
+    client.download_file_to_path("arquivo-outro", &dest).await.expect("download fora da pasta padrão");
+    assert!(dest.exists());
+    let _ = fs::remove_file(dest).await;
+
+    client.list_files("pasta-outra", None, None).await.expect("listar fora da pasta padrão");
+    client.search_files("relatorio", Some("pasta-outra"), None).await.expect("buscar fora da pasta padrão");
+    let meta = client.get_metadata("arquivo-outro").await.expect("metadados fora da pasta padrão");
+    assert_eq!(meta.name, "relatorio.pdf");
+    // E a pasta nova vai para onde o chamador mandar (não para a padrão).
+    let nova = client.create_folder("filha", Some("pasta-outra")).await.expect("criar dentro de outra pasta");
+    assert_eq!(nova.parents.as_deref(), Some(&["pasta-outra".to_string()][..]));
+}
+
+#[tokio::test]
+async fn test_subpasta_aninhada_baixa_normalmente() {
+    let state = MockDriveState::default();
+    {
+        let mut files = state.files.write().await;
         files.insert(
             "arquivo-profundo".to_string(),
-            json!({
-                "id": "arquivo-profundo",
-                "name": "video_aninhado.mp4",
-                "mimeType": "video/mp4",
-                "parents": ["subfolder-b"]
-            }),
+            json!({"id": "arquivo-profundo", "name": "video_aninhado.mp4", "mimeType": "video/mp4", "parents": ["subfolder-b"]}),
         );
     }
-
     let (addr, _server) = start_mock_server(state.clone()).await;
+    let client = DriveClient::new(config_do_mock(addr).with_root_folder_id("root-permitido"));
 
-    let token_url = format!("http://{}/oauth/token", addr);
-    let api_url = format!("http://{}/drive/v3", addr);
-    let upload_url = format!("http://{}/upload/drive/v3", addr);
-
-    let config = DriveConfig::new("test_client", "test_secret", "test_refresh")
-        .with_custom_urls(token_url, api_url, upload_url)
-        .with_root_folder_id("root-permitido");
-
-    let client = DriveClient::new(config);
-
-    // Deve autorizar arquivo-profundo porque sua linhagem de ancestrais leva a root-permitido
-    let dest = std::env::temp_dir().join("arquivo_aninhado_baixado.bin");
-    let summary = client
-        .download_file_to_path("arquivo-profundo", &dest)
-        .await
-        .expect("Deveria permitir download de arquivo em subpasta profunda dentro da raiz");
-
+    let dest = std::env::temp_dir().join(format!("aninhado_{}.bin", uuid::Uuid::new_v4()));
+    let summary = client.download_file_to_path("arquivo-profundo", &dest).await.expect("download de arquivo aninhado");
     assert!(summary.total_bytes > 0);
     let _ = fs::remove_file(dest).await;
+}
+
+#[tokio::test]
+async fn test_id_com_formato_invalido_ainda_e_recusado_antes_da_rede() {
+    // Correção, não trava: o ID entra em URL e consulta; "a/b?x" mudaria o endereço chamado.
+    let state = MockDriveState::default();
+    let (addr, _server) = start_mock_server(state).await;
+    let client = DriveClient::new(config_do_mock(addr));
+    assert!(matches!(client.list_files("a/b?fields=x", None, None).await.unwrap_err(), DriveError::InvalidId(_)));
+    assert!(matches!(client.get_metadata("../x").await.unwrap_err(), DriveError::InvalidId(_)));
 }

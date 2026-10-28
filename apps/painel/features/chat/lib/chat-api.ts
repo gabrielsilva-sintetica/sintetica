@@ -1,0 +1,220 @@
+// Chamadas do chat ao BFF (/api/chat/*) e o mapeamento do que a painel-api devolve para os tipos da tela.
+// Nada aqui inventa dado: erro de rede/HTTP vira ApiError e a tela mostra o estado de erro.
+import { API_BASE, ApiError, apiList, apiRequest } from '@/lib/http';
+import { markMock } from '@/lib/mock-flag';
+import type { AcceptanceItem, ChatMessage, ChatThread, ConfirmationRequest, PacketPreview } from '../types';
+import { EXPIRA_EM_MS } from './eventos';
+
+type Obj = Record<string, unknown>;
+const eObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+// ---------------------------------------------------------------- mapeamento
+/** `content` da API é uma lista de blocos `[{type:'text', text}]` (ou texto puro); só o texto visível interessa. */
+export function textoDeConteudo(conteudo: unknown): string {
+  if (typeof conteudo === 'string') return conteudo;
+  if (!Array.isArray(conteudo)) return '';
+  return conteudo
+    .map((b) => (typeof b === 'string' ? b : eObj(b) && b.type === 'text' ? str(b.text) : ''))
+    .filter((t) => t !== '')
+    .join('\n');
+}
+
+export function mapearConversaDaLista(o: Obj): ChatThread {
+  const pendentes = typeof o.pending_actions === 'number' ? o.pending_actions : Number(o.pending_actions ?? 0);
+  return {
+    id: str(o.id),
+    title: str(o.title).trim() || 'Nova conversa',
+    createdAt: str(o.created_at),
+    updatedAt: str(o.updated_at) || str(o.created_at),
+    messageCount: Number(o.messages ?? 0) || 0,
+    status: pendentes > 0 ? 'awaiting_confirmation' : 'active',
+  };
+}
+
+export interface ConversaCarregada {
+  thread: ChatThread;
+  messages: ChatMessage[];
+  spentUsd: number;
+}
+
+export function mapearConversaCompleta(o: Obj): ConversaCarregada {
+  const msgsBrutas = Array.isArray(o.messages) ? o.messages.filter(eObj) : [];
+  const messages: ChatMessage[] = [];
+  for (const m of msgsBrutas) {
+    const role = str(m.role);
+    if (role !== 'user' && role !== 'assistant' && role !== 'system') continue;
+    const texto = textoDeConteudo(m.content);
+    if (!texto.trim()) continue;
+    const layer = str(m.layer);
+    messages.push({
+      id: str(m.id),
+      role,
+      content: texto,
+      timestamp: str(m.created_at),
+      status: 'done',
+      ...(layer === 'scout' || layer === 'worker' || layer === 'manager' ? { layer } : {}),
+    });
+  }
+
+  const pendentes = (Array.isArray(o.pending_actions) ? o.pending_actions.filter(eObj) : []).map(
+    (a): ConfirmationRequest => ({
+      actionId: str(a.id),
+      tool: str(a.tool),
+      summary: str(a.summary),
+      createdAt: str(a.created_at),
+      expiresAt: str(a.expires_at) || new Date(Date.parse(str(a.created_at)) + EXPIRA_EM_MS).toISOString(),
+      status: 'pending',
+    }),
+  );
+  // O botão pendente aparece na última resposta do agente (ou numa mensagem própria se ainda não houver resposta).
+  for (const p of pendentes) {
+    const i = [...messages].map((m) => m.role).lastIndexOf('assistant');
+    if (i >= 0 && !messages[i].confirmation) messages[i] = { ...messages[i], confirmation: p };
+    else
+      messages.push({
+        id: `pendente-${p.actionId}`,
+        role: 'assistant',
+        content: '',
+        timestamp: p.createdAt,
+        status: 'done',
+        confirmation: p,
+      });
+  }
+
+  const thread = mapearConversaDaLista({ ...o, messages: messages.length, pending_actions: pendentes.length });
+  const gasto = Number(o.spent_usd ?? 0);
+  return { thread: { ...thread, spentUsd: Number.isFinite(gasto) ? gasto : 0 }, messages, spentUsd: Number.isFinite(gasto) ? gasto : 0 };
+}
+
+// ---------------------------------------------------------------- JSON
+export async function listarConversas(signal?: AbortSignal): Promise<ChatThread[]> {
+  const lista = await apiList<Obj>('chat/threads', signal);
+  return lista.filter(eObj).map(mapearConversaDaLista);
+}
+
+export async function criarConversa(): Promise<ChatThread> {
+  const criada = await apiRequest<Obj>('chat/threads', { method: 'POST', json: {} });
+  if (!eObj(criada) || !str(criada.id)) {
+    throw new ApiError('A API devolveu uma conversa inválida.', { status: 200, code: 'invalid_response' });
+  }
+  return { ...mapearConversaDaLista(criada), spentUsd: 0 };
+}
+
+export async function lerConversa(id: string, signal?: AbortSignal): Promise<ConversaCarregada> {
+  const o = await apiRequest<Obj>(`chat/threads/${encodeURIComponent(id)}`, { signal });
+  if (!eObj(o) || !str(o.id)) {
+    throw new ApiError('A API devolveu uma conversa inválida.', { status: 200, code: 'invalid_response' });
+  }
+  return mapearConversaCompleta(o);
+}
+
+// ---------------------------------------------------------------- SSE (POST)
+async function lerEnvelopeDeErro(res: Response): Promise<ApiError> {
+  let code = `http_${res.status}`;
+  let message = `A API respondeu com erro ${res.status}.`;
+  let requestId: string | undefined;
+  try {
+    const j: unknown = JSON.parse(await res.text());
+    if (eObj(j) && eObj(j.error)) {
+      code = str(j.error.code) || code;
+      message = str(j.error.message) || message;
+      requestId = str(j.error.request_id) || undefined;
+    }
+  } catch {
+    /* corpo fora do envelope: fica a mensagem padrão */
+  }
+  return new ApiError(message, { status: res.status, code, requestId });
+}
+
+/** Abre um POST que responde SSE. Devolve o corpo (fluxo) ou lança ApiError (HTTP) / TypeError (rede). */
+export async function abrirSse(
+  caminho: string,
+  json: unknown,
+  signal: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/${caminho}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+      body: JSON.stringify(json ?? {}),
+      signal,
+    });
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') throw err;
+    throw new ApiError('Sem conexão com o servidor do painel.', { status: 0, code: 'network' });
+  }
+  if (res.headers.get('x-painel-mock') === '1') markMock();
+  if (!res.ok) throw await lerEnvelopeDeErro(res);
+  if (!res.body) throw new ApiError('A resposta do servidor veio sem corpo.', { status: res.status, code: 'invalid_response' });
+  const tipo = (res.headers.get('content-type') ?? '').toLowerCase();
+  if (!tipo.includes('text/event-stream')) {
+    throw new ApiError('O servidor não respondeu com um fluxo de eventos.', { status: res.status, code: 'invalid_response' });
+  }
+  return res.body;
+}
+
+export function enviarMensagem(
+  threadId: string,
+  texto: string,
+  signal: AbortSignal,
+  modo: 'chat' | 'plan' = 'chat',
+) {
+  return abrirSse(`chat/threads/${encodeURIComponent(threadId)}/messages`, { text: texto, mode: modo }, signal);
+}
+
+export function decidirAcao(actionId: string, decisao: 'approve' | 'reject', signal: AbortSignal) {
+  return abrirSse(`chat/actions/${encodeURIComponent(actionId)}/${decisao}`, {}, signal);
+}
+
+// ---------------------------------------------------------------- packet (gaveta)
+const lista = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/** `GET /packets/{code}` -> gaveta de prévia. Campos que o packet não traz ficam vazios (nada é inventado). */
+export async function lerPacket(codigo: string, signal?: AbortSignal): Promise<PacketPreview> {
+  const o = await apiRequest<Obj>(`packets/${encodeURIComponent(codigo)}`, { signal });
+  const corpo = eObj(o) && eObj(o.body) ? o.body : null;
+  if (!corpo) throw new ApiError('A API devolveu um packet inválido.', { status: 200, code: 'invalid_response' });
+  const assignee = eObj(corpo.assignee) ? corpo.assignee : {};
+  const orcamento = eObj(corpo.budget_hint) ? corpo.budget_hint : {};
+  const statusDaApi = str(o.status);
+  const status: PacketPreview['status'] =
+    statusDaApi === 'draft' ? 'draft' : statusDaApi === 'completed' ? 'completed' : statusDaApi === 'failed' ? 'failed' : 'dispatched';
+  const aceite = (Array.isArray(corpo.acceptance) ? corpo.acceptance.filter(eObj) : []).map(
+    (a): AcceptanceItem => ({
+      id: str(a.id),
+      check: str(a.check),
+      verify: (['command', 'manual', 'file_exists', 'grep'] as const).find((v) => v === a.verify) ?? 'manual',
+      ...(typeof a.command === 'string' ? { command: a.command } : {}),
+      ...(typeof a.expected === 'string' ? { expected: a.expected } : {}),
+    }),
+  );
+  const tool = str(assignee.tool);
+  return {
+    schema: 'a2a.packet.v1',
+    code: str(o.code) || codigo,
+    project: str(corpo.project),
+    title: str(corpo.title),
+    status,
+    assignee: {
+      tool: (['claude_code', 'antigravity', 'gpt', 'cursor_cloud', 'colab'] as const).find((t) => t === tool) ?? 'claude_code',
+      ...(typeof assignee.preferred_account === 'string' ? { preferred_account: assignee.preferred_account } : {}),
+      ...(typeof assignee.reason === 'string' ? { reason: assignee.reason } : {}),
+    },
+    repo: str(corpo.repo),
+    branch: str(corpo.branch),
+    ref_commit: str(corpo.ref_commit),
+    objective_md: str(corpo.objective_md),
+    read: lista(corpo.read),
+    touch: lista(corpo.touch),
+    do_not_touch: lista(corpo.do_not_touch),
+    invariants: lista(corpo.invariants),
+    acceptance: aceite,
+    budget_hint: {
+      layer: (['scout', 'worker', 'manager'] as const).find((l) => l === orcamento.layer) ?? 'worker',
+      ...(typeof orcamento.max_minutes === 'number' ? { max_minutes: orcamento.max_minutes } : {}),
+      ...(typeof orcamento.max_usd === 'number' ? { max_usd: orcamento.max_usd } : {}),
+    },
+  };
+}

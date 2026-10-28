@@ -23,15 +23,21 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(1);
     }
 
-    let senha = rpassword::prompt_password("Senha secreta: ")?;
+    // PAINEL_SENHA permite criar o usuário sem terminal interativo (deploy e scripts).
+    let senha = match env::var("PAINEL_SENHA") {
+        Ok(s) if !s.is_empty() => s,
+        _ => {
+            let senha = rpassword::prompt_password("Senha secreta: ")?;
+            let senha_confirma = rpassword::prompt_password("Confirme a senha secreta: ")?;
+            if senha != senha_confirma {
+                eprintln!("Erro: As senhas não conferem.");
+                std::process::exit(1);
+            }
+            senha
+        }
+    };
     if senha.len() < 8 {
         eprintln!("Erro: A senha deve ter no mínimo 8 caracteres.");
-        std::process::exit(1);
-    }
-
-    let senha_confirma = rpassword::prompt_password("Confirme a senha secreta: ")?;
-    if senha != senha_confirma {
-        eprintln!("Erro: As senhas não conferem.");
         std::process::exit(1);
     }
 

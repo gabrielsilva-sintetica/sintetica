@@ -9,6 +9,8 @@ interface AgentLayerIndicatorProps {
   model: string;
   isThinking?: boolean;
   delegated?: boolean;
+  /** Esforço que o servidor informou no evento `layer`; sem ele mostra o padrão da camada. */
+  effort?: string;
 }
 
 export const AgentLayerIndicator: React.FC<AgentLayerIndicatorProps> = ({
@@ -16,6 +18,7 @@ export const AgentLayerIndicator: React.FC<AgentLayerIndicatorProps> = ({
   model,
   isThinking = false,
   delegated = false,
+  effort,
 }) => {
   const layerMeta = {
     scout: {
@@ -127,7 +130,7 @@ export const AgentLayerIndicator: React.FC<AgentLayerIndicatorProps> = ({
               marginTop: '1px',
             }}
           >
-            {model || layerMeta.modelDefault} · esforço {layerMeta.effort}
+            {model || layerMeta.modelDefault} · esforço {effort || layerMeta.effort}
           </div>
         </div>
       </div>

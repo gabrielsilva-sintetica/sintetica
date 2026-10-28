@@ -1,12 +1,12 @@
 use conector_drive::client::DriveClient;
 use conector_drive::config::DriveConfig;
-use conector_drive::error::DriveError;
+
 use sha2::{Digest, Sha256};
 use tokio::fs;
 
 #[tokio::test]
 #[ignore]
-async fn test_real_drive_b6_3_and_boundary_refusal() {
+async fn test_real_drive_b6_3_e_acesso_sem_trava() {
     println!("\n=== INICIANDO TESTE REAL B6-3 NO GOOGLE DRIVE ===");
 
     // 1. Carrega configuração real do .env.local
@@ -78,37 +78,12 @@ async fn test_real_drive_b6_3_and_boundary_refusal() {
     assert_eq!(download_summary.sha256_hex, original_hash, "Hash SHA-256 diverge!");
     println!("5. Verificação de hash: HASHES EXATAMENTE IGUAIS NOS DOIS LADOS!");
 
-    // 6. Testes de recusa de fronteira contra a API real (busca, download, upload fora da raiz)
-    println!("6. Testando recusa de fronteira contra IDs fora da árvore permitida...");
-
-    // 6a. Recusa de busca fora da raiz
-    println!("   6a. Testando recusa em search fora da raiz ('root')...");
-    let search_err = client.search_files("termo", Some("root"), None).await.unwrap_err();
-    match search_err {
-        DriveError::AccessDenied { .. } => println!("       Recusado com sucesso (AccessDenied)!"),
-        other => panic!("Esperava AccessDenied em search, recebeu: {:?}", other),
-    }
-
-    // 6b. Recusa de download fora da raiz (ID 'root')
-    println!("   6b. Testando recusa em download fora da raiz ('root')...");
-    let dummy_dest = temp_dir.join("should_not_exist.bin");
-    let download_err = client.download_file_to_path("root", &dummy_dest).await.unwrap_err();
-    match download_err {
-        DriveError::AccessDenied { .. } => println!("       Recusado com sucesso (AccessDenied)!"),
-        other => panic!("Esperava AccessDenied em download, recebeu: {:?}", other),
-    }
-    assert!(!dummy_dest.exists(), "Nenhum arquivo local deveria ter sido criado!");
-
-    // 6c. Recusa de upload fora da raiz (parent 'root')
-    println!("   6c. Testando recusa em upload fora da raiz ('root')...");
-    let upload_err = client
-        .upload_file(&local_file_path, Some("bloqueado.bin"), Some("root"), None, None)
-        .await
-        .unwrap_err();
-    match upload_err {
-        DriveError::AccessDenied { .. } => println!("       Recusado com sucesso (AccessDenied)!"),
-        other => panic!("Esperava AccessDenied em upload, recebeu: {:?}", other),
-    }
+    // 6. Sem trava de pasta raiz: o Drive inteiro da conta é acessível (a raiz configurada é só a pasta padrão)
+    println!("6. Conferindo acesso ao Drive inteiro (sem trava de raiz)...");
+    let achados = client.search_files("termo-que-nao-existe-zzz", None, None).await.expect("busca no Drive inteiro");
+    println!("   6a. busca no Drive inteiro: OK ({} resultados)", achados.files.len());
+    let raiz_do_meu_drive = client.get_metadata("root").await.expect("metadados da raiz do Meu Drive");
+    println!("   6b. metadados da raiz do Meu Drive: OK ({})", raiz_do_meu_drive.mime_type);
 
     // 7. Limpeza: remove arquivo de teste do Google Drive e do disco local
     println!("7. Removendo arquivo de teste do Google Drive e do disco local...");
@@ -120,5 +95,5 @@ async fn test_real_drive_b6_3_and_boundary_refusal() {
     let _ = fs::remove_file(&download_file_path).await;
     println!("   Arquivos temporários locais removidos com sucesso!");
 
-    println!("\n=== TESTE REAL B6-3 E RECUSAS DE FRONTEIRA CONCLUÍDOS COM SUCESSO TOTAL ===\n");
+    println!("\n=== TESTE REAL B6-3 CONCLUÍDO COM SUCESSO TOTAL ===\n");
 }

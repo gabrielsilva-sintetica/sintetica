@@ -7,7 +7,7 @@ export type ColabRuntime = 'cpu' | 'gpu-t4' | 'gpu-a100' | 'gpu-v100' | string;
 export interface ColabArtifact {
   id: string;
   name: string;
-  drive_url: string;
+  drive_url?: string;
   size_bytes?: number;
   mime_type?: string;
 }
@@ -15,16 +15,16 @@ export interface ColabArtifact {
 export interface ColabJob {
   id: string;
   project_id?: string;
-  project_name: string;
+  project_name?: string; // resolvido por /projects; ausente se o projeto não vier
   task_id?: string;
   task_title?: string;
-  requested_by_agent: string;
+  requested_by_agent?: string; // a API de jobs ainda não devolve o solicitante
   session_name: string;
   runtime: ColabRuntime;
   state: ColabJobState;
   repo_log_path?: string;
   artifacts: ColabArtifact[];
-  cu_used: number;
+  cu_used: number | null;
   started_at?: string;
   ended_at?: string;
   created_at: string;
@@ -36,5 +36,6 @@ export interface ColabSummary {
   active_jobs_count: number;
   succeeded_jobs_count: number;
   failed_jobs_count: number;
-  cu_budget_monthly: number;
+  /** a API não tem teto de CUs: fica null até existir uma configuração */
+  cu_budget_monthly: number | null;
 }

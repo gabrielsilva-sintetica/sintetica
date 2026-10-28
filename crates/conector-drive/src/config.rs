@@ -13,6 +13,8 @@ pub struct DriveConfig {
     pub token_url: String,
     pub api_base_url: String,
     pub upload_base_url: String,
+    /// Pasta padrão onde o conector cria coisas (`GOOGLE_DRIVE_ROOT_FOLDER_ID`). Opcional e **não limita** o acesso:
+    /// qualquer ID da conta pode ser lido e escrito. Sem ela, o padrão é a raiz do Meu Drive (`root`).
     pub root_folder_id: Option<String>,
 }
 

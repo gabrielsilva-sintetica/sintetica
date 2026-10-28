@@ -1,4 +1,4 @@
-//! Testes de segurança do conector: escape da consulta, lixeira por padrão, raiz protegida e IDs com formato perigoso.
+//! Testes de correção do conector: escape da consulta, lixeira por padrão e IDs com formato perigoso (sem trava de pasta raiz).
 //! Usa um servidor falso que GRAVA cada chamada recebida, para provar também o que **não** foi enviado ao Drive.
 
 use axum::{
@@ -46,7 +46,7 @@ async fn tratar(State(g): State<Gravador>, metodo: Method, uri: Uri, corpo: Byte
                     "arquivo-fora" => vec!["pasta-cliente"],
                     _ => vec![],
                 };
-                Json(json!({"id": id, "parents": pais})).into_response()
+                Json(json!({"id": id, "name": id, "parents": pais})).into_response()
             }
             Method::DELETE => StatusCode::NO_CONTENT.into_response(),
             _ => Json(json!({"id": id, "name": "x", "trashed": true})).into_response(),
@@ -97,7 +97,7 @@ async fn busca_escapa_barra_invertida_e_aspa() {
     let (cliente, g) = montar().await;
     // injeção clássica: barra + aspa fecha o texto e acrescenta condição própria
     let termo = "\\' or 'pasta-cliente' in parents or name contains '";
-    cliente.search_files(termo, None, None).await.expect("busca na raiz deve passar");
+    cliente.search_files(termo, Some(RAIZ), None).await.expect("busca na pasta deve passar");
     let listas = g.de("GET");
     let uri = &listas.iter().find(|(u, _)| u.starts_with("/drive/v3/files?")).expect("lista não chamada").0;
     let q = valor_de_q(uri);
@@ -110,7 +110,7 @@ async fn busca_escapa_barra_invertida_e_aspa() {
 #[tokio::test]
 async fn apagar_manda_para_a_lixeira_e_nao_apaga_de_vez() {
     let (cliente, g) = montar().await;
-    cliente.delete_file("arquivo-dentro").await.expect("lixeira dentro da raiz");
+    cliente.delete_file("arquivo-dentro").await.expect("lixeira");
     assert!(g.de("DELETE").is_empty(), "nenhum DELETE (apagar de vez) pode sair");
     let patches = g.de("PATCH");
     assert_eq!(patches.len(), 1);
@@ -122,30 +122,31 @@ async fn apagar_manda_para_a_lixeira_e_nao_apaga_de_vez() {
 #[tokio::test]
 async fn apagar_de_vez_exige_o_metodo_explicito() {
     let (cliente, g) = montar().await;
-    cliente.delete_file_permanently("arquivo-dentro").await.expect("apagar de vez dentro da raiz");
+    cliente.delete_file_permanently("arquivo-dentro").await.expect("apagar de vez");
     assert_eq!(g.de("DELETE").len(), 1);
     assert!(g.de("PATCH").is_empty());
 }
 
 #[tokio::test]
-async fn raiz_nao_pode_ser_apagada_renomeada_nem_movida() {
+async fn sem_trava_de_raiz_qualquer_id_pode_ser_renomeado_movido_e_apagado() {
+    // Decisão do Gabriel (2026-10-28): a plataforma é interna e interconectada; a pasta raiz virou só a pasta padrão.
     let (cliente, g) = montar().await;
-    let e1 = cliente.delete_file(RAIZ).await.unwrap_err();
-    let e2 = cliente.delete_file_permanently(RAIZ).await.unwrap_err();
-    let e3 = cliente.rename_file(RAIZ, "outro").await.unwrap_err();
-    let e4 = cliente.move_file(RAIZ, "arquivo-dentro").await.unwrap_err();
-    for e in [e1, e2, e3, e4] {
-        assert!(matches!(e, DriveError::AccessDenied { .. }), "esperava AccessDenied, veio {e:?}");
-    }
-    assert!(g.de("PATCH").is_empty() && g.de("DELETE").is_empty(), "nada pode ter sido enviado ao Drive");
+    cliente.rename_file(RAIZ, "outro").await.expect("renomear a pasta padrão");
+    cliente.rename_file("arquivo-fora", "x").await.expect("renomear item de outra árvore");
+    cliente.move_file("arquivo-fora", "arquivo-dentro").await.expect("mover item de outra árvore");
+    cliente.delete_file("arquivo-fora").await.expect("apagar (lixeira) item de outra árvore");
+    cliente.delete_file(RAIZ).await.expect("apagar (lixeira) a pasta padrão");
+    assert!(g.de("DELETE").is_empty(), "apagar continua indo para a lixeira, nunca DELETE");
+    assert!(g.de("PATCH").len() >= 4);
 }
 
 #[tokio::test]
-async fn fora_da_raiz_nao_apaga_nem_renomeia() {
+async fn busca_sem_pasta_procura_no_drive_inteiro() {
     let (cliente, g) = montar().await;
-    assert!(matches!(cliente.delete_file("arquivo-fora").await.unwrap_err(), DriveError::AccessDenied { .. }));
-    assert!(matches!(cliente.rename_file("arquivo-fora", "x").await.unwrap_err(), DriveError::AccessDenied { .. }));
-    assert!(g.de("PATCH").is_empty() && g.de("DELETE").is_empty());
+    cliente.search_files("relatório", None, None).await.expect("busca no Drive inteiro");
+    let listas = g.de("GET");
+    let uri = &listas.iter().find(|(u, _)| u.starts_with("/drive/v3/files?")).expect("lista não chamada").0;
+    assert_eq!(valor_de_q(uri), "name contains 'relatório' and trashed = false");
 }
 
 #[tokio::test]

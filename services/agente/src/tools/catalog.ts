@@ -4,9 +4,10 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import type { ToolClass } from "../events.ts";
-import { validarCaminhoMd, validarRepo } from "../seguranca.ts";
 import { executarDelegacao } from "./delegar.ts";
 import { rascunhoDePacket, validarRascunho } from "./packet.ts";
+import { repoDaChamada } from "./repo.ts";
+import { TERMINAL } from "./terminal.ts";
 import { ErroDeFerramenta, type ToolCtx, type ToolDef, type ToolOutput } from "./tipos.ts";
 
 // ---------- pedaços de esquema reutilizados ----------
@@ -14,13 +15,8 @@ const slug = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,62}$/, "slug em minúscula
 const idCurto = z.string().min(1).max(80);
 const limit = z.number().int().min(1).max(200).optional().describe("itens por página (máximo 200)");
 const texto200 = z.string().min(1).max(200);
-/** Caminho relativo dentro de um repositório: sem espaço, sem `..`, sem barra inicial (impede código inline no campo). */
-const caminhoNoRepo = z
-  .string()
-  .min(1)
-  .max(300)
-  .regex(/^[A-Za-z0-9._][A-Za-z0-9._/-]*$/, "caminho relativo sem espaços nem caracteres especiais")
-  .refine((p) => !p.split("/").includes(".."), "caminho não pode conter '..'");
+/** Caminho de um arquivo no repositório (script de job, log). Só o tamanho conta: sem política de caminho. */
+const caminhoNoRepo = z.string().min(1).max(300);
 const resumoDoBotao = z
   .string()
   .min(1)
@@ -173,17 +169,13 @@ const LEITURAS: ToolDef[] = [
     name: "ler_md_repositorio",
     class: "read",
     description:
-      "Lê um arquivo .md de um repositório permitido pelo caminho relativo (ex.: processo/01_REGRAS_DE_EXECUCAO.md). Padrão: o da Sintetica; o de front-end (gabrielsilva-sintetica/aprendizado-frontend) também é legível. Só .md; nunca arquivos de segredo.",
+      "Lê um arquivo .md do repositório da Sintetica pelo caminho relativo (ex.: processo/01_REGRAS_DE_EXECUCAO.md), a versão espelhada no painel. Só .md; para qualquer outro arquivo use ler_arquivo_repo.",
     schema: z.strictObject({ repo: z.string().max(120).optional().describe("dono/nome; padrão: o repositório da Sintetica"), path: z.string().min(1).max(300) }),
     descrever: (a) => `Lendo ${aparar(a.path, 100)}`,
     async executar(ctx, a) {
-      const caminho = validarCaminhoMd(a.path);
-      if (!caminho.ok) throw new ErroDeFerramenta(`Caminho recusado: ${caminho.motivo}.`);
-      const repo = a.repo ?? ctx.config.reposPermitidos[0] ?? "";
-      const r = validarRepo(repo, ctx.config.reposPermitidos);
-      if (!r.ok) throw new ErroDeFerramenta(`Repositório recusado: ${r.motivo}.`);
-      const data = await ctx.painel.ler("repo-md", { repo, path: caminho.caminho });
-      return { data, origem: `ler_md_repositorio:${caminho.caminho}`, resumo: `arquivo lido (${caminho.caminho})` };
+      const repo = repoDaChamada(ctx, a.repo);
+      const data = await ctx.painel.ler("repo-md", { repo, path: a.path });
+      return { data, origem: `ler_md_repositorio:${a.path}`, resumo: `arquivo lido (${a.path})` };
     },
   }),
   leitura(
@@ -357,35 +349,25 @@ const CONFIRMACOES: ToolDef[] = [
 ];
 
 // ---------- B10: repositório vivo, coleções, conexões e pendências ----------
-/** Caminho de arquivo no repositório (código incluso): sem espaço, sem barra invertida, sem `..`; a API ainda aplica a lista de recusa. */
-const caminhoDeCodigo = z
-  .string()
-  .min(1)
-  .max(300)
-  .regex(/^[^\s\\]+$/, "caminho relativo sem espaços nem barra invertida")
-  .refine((p) => !p.startsWith("/") && !p.split("/").includes(".."), "caminho relativo, sem '..' nem barra inicial");
+/** Caminho de arquivo no repositório (código incluso). Só o tamanho conta: qualquer caminho vale, inclusive `.env`. */
+const caminhoDeCodigo = z.string().min(1).max(300);
 const refDoGit = z.string().min(1).max(100).regex(/^[A-Za-z0-9._/-]+$/, "ramo, tag ou hash").refine((r) => !r.includes(".."), "ref inválida");
 const repoOpcional = z
   .string()
   .max(120)
   .optional()
-  .describe("dono/nome; padrão: o repositório da Sintetica. O de front-end é gabrielsilva-sintetica/aprendizado-frontend (só leitura)");
+  .describe(
+    "dono/nome; padrão: o repositório da Sintetica. O de front-end é gabrielsilva-sintetica/aprendizado-frontend: comece pela porta de entrada do contrato 11 §5",
+  );
 const slugDeColecao = z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/, "slug em kebab-case (a-z, 0-9 e hífen)");
 
-/** Confere o repositório contra a lista permitida antes de chamar a API (a API confere de novo). */
-function repoDaChamada(ctx: ToolCtx, repo: string | undefined): string {
-  const escolhido = repo ?? ctx.config.reposPermitidos[0] ?? "";
-  const r = validarRepo(escolhido, ctx.config.reposPermitidos);
-  if (!r.ok) throw new ErroDeFerramenta(`Repositório recusado: ${r.motivo}.`);
-  return escolhido;
-}
 
 const REPO_V2: ToolDef[] = [
   definir({
     name: "listar_arvore_repo",
     class: "read",
     description:
-      "Mostra a árvore de pastas e arquivos de um repositório permitido (o da Sintetica, padrão, ou o de front-end; ramo padrão ou `ref`). Visão geral: pastas fundas vêm resumidas com a contagem de arquivos; aumente `depth` ou passe `path` para abrir uma pasta. Nunca lista arquivos de segredo.",
+      "Mostra a árvore de pastas e arquivos do repositório da Sintetica (ramo padrão ou `ref`). Visão geral: pastas fundas vêm resumidas com a contagem de arquivos; aumente `depth` ou passe `path` para abrir uma pasta. Só as pastas de dependência (node_modules, target, dist...) ficam de fora.",
     schema: z.strictObject({
       repo: repoOpcional,
       path: caminhoDeCodigo.optional().describe("pasta a abrir (ex.: services/agente)"),
@@ -404,7 +386,7 @@ const REPO_V2: ToolDef[] = [
     name: "ler_arquivo_repo",
     class: "read",
     description:
-      "Lê um arquivo de TEXTO de um repositório permitido (o da Sintetica, padrão, ou o de front-end; código, MD, JSON, SQL...), até 200 KB. No front-end, comece pela porta de entrada do contrato 11 §5. Recusa arquivo de segredo, binário e pasta. Cite sempre repositório, caminho e o `sha` devolvido.",
+      "Lê um arquivo de TEXTO do repositório da Sintetica (código, MD, JSON, SQL...), até 200 KB, inclusive .env e arquivos de configuração. Recusa só binário e pasta. Cite sempre repositório, caminho e o `sha` devolvido.",
     schema: z.strictObject({ repo: repoOpcional, path: caminhoDeCodigo, ref: refDoGit.optional() }),
     descrever: (a) => `Lendo ${aparar(a.path, 100)}`,
     async executar(ctx, a) {
@@ -417,10 +399,10 @@ const REPO_V2: ToolDef[] = [
     name: "buscar_no_repo",
     class: "read",
     description:
-      "Procura um texto no código de um repositório permitido (o da Sintetica, padrão, ou o de front-end; busca do GitHub no ramo padrão; pode atrasar minutos depois de um push). O termo não pode ter ':' nem aspas. Devolve caminhos e trechos.",
+      "Procura um texto no código do repositório da Sintetica (busca do GitHub no ramo padrão; pode atrasar minutos depois de um push). Aceita os qualificadores do GitHub (path:, language:, extension:). Devolve caminhos e trechos.",
     schema: z.strictObject({
       repo: repoOpcional,
-      q: z.string().min(1).max(100).regex(/^[^:"\p{Cc}]+$/u, "sem ':' nem aspas").describe("texto a procurar"),
+      q: z.string().min(1).max(256).describe("texto a procurar"),
       path: caminhoDeCodigo.optional().describe("limita a uma pasta"),
       limit: z.number().int().min(1).max(30).optional(),
     }),
@@ -434,7 +416,7 @@ const REPO_V2: ToolDef[] = [
   definir({
     name: "ver_commits_repo",
     class: "read",
-    description: "Lista os últimos commits de um repositório permitido (o da Sintetica, padrão, ou o de front-end; sha curto, primeira linha da mensagem, autor, data), de um ramo ou de um arquivo.",
+    description: "Lista os últimos commits do repositório da Sintetica (sha curto, primeira linha da mensagem, autor, data), de um ramo ou de um arquivo.",
     schema: z.strictObject({ repo: repoOpcional, ref: refDoGit.optional(), path: caminhoDeCodigo.optional(), limit: z.number().int().min(1).max(50).optional() }),
     descrever: (a) => `Vendo commits${a.path ? ` de ${aparar(a.path, 80)}` : ""}`,
     async executar(ctx, a) {
@@ -457,7 +439,7 @@ const DADOS_V2: ToolDef[] = [
     name: "consultar_colecao",
     class: "read",
     description:
-      "Consulta os registros de uma coleção do painel: por `key`, por `tags` ou por conteúdo (`contains`, um objeto JSON que o registro precisa conter). Paginação por `cursor`. Antes de gerar imagem ou vídeo, consulte `componentes` (o catálogo do contrato 11 §3); para conceitos de design do front-end, `conhecimento-frontend`.",
+      "Consulta os registros de uma coleção do painel: por `key`, por `tags` ou por conteúdo (`contains`, um objeto JSON que o registro precisa conter). Paginação por `cursor`.",
     schema: z.strictObject({
       collection: slugDeColecao,
       key: z.string().min(1).max(200).optional(),
@@ -473,7 +455,7 @@ const DADOS_V2: ToolDef[] = [
       return { data, origem: `consultar_colecao:${a.collection}`, resumo: contar((data as { items?: unknown })?.items) };
     },
   }),
-  leitura("listar_conexoes", "connections", "Lista as conexões cadastradas (APIs, MCPs, CLIs, webhooks): tipo, estado registrado, MD de documentação e o NOME do segredo (nunca o valor). O estado é o último registro, não uma checagem feita agora.", z.strictObject({}), () => "Listando conexões"),
+  leitura("listar_conexoes", "connections", "Lista as conexões cadastradas (APIs, MCPs, CLIs, webhooks): tipo, estado, MD de documentação e o NOME do segredo. O estado e `last_check_result` (HTTP, latência, mensagem) vêm da última verificação feita pelo botão 'verificar agora' do painel; conexão nunca verificada fica unknown.", z.strictObject({}), () => "Listando conexões"),
   leitura("ver_pendencias", "pending", "Lista as confirmações que esperam o botão da pessoa (ainda não expiraram): ferramenta, resumo e quando vencem.", z.strictObject({}), () => "Vendo confirmações em aberto"),
 ];
 
@@ -517,8 +499,86 @@ const CONFIRMACOES_V2: ToolDef[] = [
   }),
 ];
 
+// ---------- B10 T4: Google Drive (o Drive inteiro da conta; a pasta padrão do painel é só o destino padrão) ----------
+const idDoDrive = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/, "ID do Drive: letras, números, '_' e '-'");
+const nomeNoDrive = z.string().min(1).max(200).describe("nome do arquivo ou da pasta (até 200 caracteres)");
+
+const DRIVE_V2: ToolDef[] = [
+  definir({
+    name: "listar_pasta_drive",
+    class: "read",
+    description:
+      "Lista o conteúdo de uma pasta do Google Drive (nome, id, tipo, tamanho, link). Sem `folder_id` abre a pasta padrão do painel (SINTETICA SOLUTIONS › painel-a2a). O Drive inteiro da conta é acessível: passe o `folder_id` de qualquer pasta para entrar nela. Paginação por `page_token`.",
+    schema: z.strictObject({
+      folder_id: idDoDrive.optional().describe("id da pasta; padrão: a pasta do painel"),
+      limit: z.number().int().min(1).max(200).optional(),
+      page_token: z.string().min(1).max(500).optional().describe("`next_page_token` da resposta anterior"),
+    }),
+    descrever: (a) => `Listando a pasta do Drive${a.folder_id ? ` ${aparar(a.folder_id, 40)}` : " do painel"}`,
+    async executar(ctx, a) {
+      const data = await ctx.painel.ler("drive/list", { folder_id: a.folder_id, limit: a.limit, page_token: a.page_token });
+      return { data, origem: `listar_pasta_drive:${a.folder_id ?? "padrao"}`, resumo: contar((data as { items?: unknown })?.items) };
+    },
+  }),
+  definir({
+    name: "buscar_no_drive",
+    class: "read",
+    description:
+      "Procura arquivos e pastas no Google Drive pelo NOME (não pelo conteúdo). Sem `folder_id` a busca cobre o Drive inteiro da conta; com `folder_id`, só os itens dessa pasta. Devolve id, nome, tipo e link; use ler_arquivo_drive para ler o conteúdo.",
+    schema: z.strictObject({
+      q: z.string().min(1).max(200).describe("parte do nome a procurar"),
+      folder_id: idDoDrive.optional().describe("limita a uma pasta"),
+      limit: z.number().int().min(1).max(200).optional(),
+    }),
+    descrever: (a) => `Buscando "${aparar(a.q, 60)}" no Drive`,
+    async executar(ctx, a) {
+      const data = await ctx.painel.ler("drive/search", { q: a.q, folder_id: a.folder_id, limit: a.limit });
+      return { data, origem: `buscar_no_drive:${aparar(a.q, 40)}`, resumo: contar((data as { items?: unknown })?.items) };
+    },
+  }),
+  definir({
+    name: "ler_arquivo_drive",
+    class: "read",
+    description:
+      "Lê um arquivo do Google Drive pelo id. Google Docs e Apresentações voltam como texto simples, Planilhas como CSV (só a primeira aba), arquivos de texto/markdown/json/csv são lidos direto (até 200 KB; `truncated` avisa o corte). Binário (PDF, imagem, vídeo) e pasta devolvem só os metadados.",
+    schema: z.strictObject({ id: idDoDrive }),
+    descrever: (a) => `Lendo o arquivo ${aparar(a.id, 40)} do Drive`,
+    async executar(ctx, a) {
+      const data = await ctx.painel.ler("drive/file", { id: a.id });
+      const nome = (data as { name?: string })?.name ?? a.id;
+      return { data, origem: `ler_arquivo_drive:${a.id}`, resumo: `arquivo lido (${aparar(nome, 80)})` };
+    },
+  }),
+  definir({
+    name: "salvar_texto_no_drive",
+    class: "confirm",
+    description:
+      "Cria um arquivo de TEXTO novo no Google Drive (relatório, nota, CSV, JSON, markdown). Nunca sobrescreve: nome repetido gera outro arquivo. Sem `folder_id` vai para a pasta padrão do painel. A API executa na hora e devolve o id e o link do arquivo criado.",
+    schema: z.strictObject({
+      name: nomeNoDrive,
+      content: z.string().min(1).max(200_000).describe("o texto do arquivo (UTF-8, até 200 mil caracteres)"),
+      folder_id: idDoDrive.optional().describe("pasta de destino; padrão: a pasta do painel"),
+      mime: z.string().min(3).max(100).optional().describe("tipo, ex.: text/markdown; padrão: pela extensão do nome"),
+      summary: resumoDoBotao,
+    }),
+    descrever: (a) => `Salvando ${aparar(a.name, 80)} no Drive`,
+  }),
+  definir({
+    name: "criar_pasta_drive",
+    class: "confirm",
+    description:
+      "Cria uma pasta no Google Drive. Sem `parent_id` fica dentro da pasta padrão do painel. A API executa na hora e devolve o id e o link da pasta.",
+    schema: z.strictObject({
+      name: nomeNoDrive,
+      parent_id: idDoDrive.optional().describe("pasta onde criar; padrão: a pasta do painel"),
+      summary: resumoDoBotao,
+    }),
+    descrever: (a) => `Criando a pasta ${aparar(a.name, 80)} no Drive`,
+  }),
+];
+
 /** Ordem do contrato 07: as ferramentas originais primeiro e SEM mudança (a ordem importa para o cache de prompt);
- *  as da B10 entram no fim. */
+ *  as da B10 entram no fim (repositório, coleções, Drive). */
 export const CATALOGO: readonly ToolDef[] = [
   ...LEITURAS,
   ...ESCRITAS,
@@ -527,6 +587,8 @@ export const CATALOGO: readonly ToolDef[] = [
   ...DADOS_V2,
   ...ESCRITAS_V2,
   ...CONFIRMACOES_V2,
+  ...DRIVE_V2,
+  ...TERMINAL,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

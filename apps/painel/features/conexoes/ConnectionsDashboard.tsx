@@ -11,8 +11,12 @@ import {
   Button,
   StatusDot,
   Dialog,
+  Skeleton,
+  EmptyState,
 } from '@painel/ui';
 import { ConnectionRecord, ConnectionKind } from './types';
+import { useConnections } from './useConnections';
+import { ValidadeDaChave } from './ValidadeDaChave';
 import {
   Plug,
   Search,
@@ -31,22 +35,26 @@ import {
   Webhook,
 } from 'lucide-react';
 
-interface ConnectionsDashboardProps {
-  initialConnections: ConnectionRecord[];
-}
-
-export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboardProps) {
-  const [connections, setConnections] = useState<ConnectionRecord[]>(initialConnections);
+export function ConnectionsDashboard() {
+  const {
+    connections,
+    loading,
+    error,
+    reload,
+    verificar,
+    verificando,
+    resultados,
+    salvarExpiracao,
+    salvandoValidade,
+    erroDeValidade,
+    validadeSalva,
+  } = useConnections();
   const [search, setSearch] = useState('');
   const [selectedKind, setSelectedKind] = useState<string>('todos');
 
-  // Estado da confirmação em duas etapas para "Verificar agora"
-  const [checkingConnection, setCheckingConnection] = useState<ConnectionRecord | null>(null);
-  const [isChecking, setIsChecking] = useState(false);
-  const [checkSuccessMessage, setCheckSuccessMessage] = useState<string | null>(null);
-
-  // Drawer / modal de histórico de verificações
-  const [historyConnection, setHistoryConnection] = useState<ConnectionRecord | null>(null);
+  // Modal com o último resultado de verificação, exatamente como a API devolveu
+  const [resultSlug, setResultSlug] = useState<string | null>(null);
+  const resultConnection = connections.find((c) => c.slug === resultSlug) ?? null;
 
   const filteredConnections = useMemo(() => {
     return connections.filter((conn) => {
@@ -70,56 +78,6 @@ export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboar
       webhook: connections.filter((c) => c.kind === 'webhook').length,
     };
   }, [connections]);
-
-  const handleExecuteCheck = () => {
-    if (!checkingConnection) return;
-    setIsChecking(true);
-    setCheckSuccessMessage(null);
-
-    // Simula disparo de verificação com retorno em tempo real
-    setTimeout(() => {
-      const updatedTimestamp = new Date().toISOString();
-      const updatedLatency = Math.floor(Math.random() * 80) + 20;
-
-      setConnections((prev) =>
-        prev.map((conn) => {
-          if (conn.id === checkingConnection.id) {
-            const newHistory = [
-              {
-                id: `h-${Date.now()}`,
-                timestamp: updatedTimestamp,
-                status: 'ok' as const,
-                latency_ms: updatedLatency,
-                message: 'Verificação em tempo real concluída com sucesso.',
-              },
-              ...(conn.history || []),
-            ];
-            return {
-              ...conn,
-              status: 'ok',
-              last_check_at: updatedTimestamp,
-              last_check_result: {
-                status_code: 200,
-                latency_ms: updatedLatency,
-                message: 'Verificação manual executada pelo painel: conexão operacional.',
-                checked_by: 'painel-usuario',
-                timestamp: updatedTimestamp,
-              },
-              history: newHistory,
-            };
-          }
-          return conn;
-        })
-      );
-
-      setIsChecking(false);
-      setCheckSuccessMessage(`Conexão "${checkingConnection.name}" verificada: 200 OK (${updatedLatency} ms)`);
-      setTimeout(() => {
-        setCheckingConnection(null);
-        setCheckSuccessMessage(null);
-      }, 1500);
-    }, 600);
-  };
 
   const getKindIcon = (kind: ConnectionKind) => {
     switch (kind) {
@@ -183,6 +141,23 @@ export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboar
         </div>
       </div>
 
+      {loading ? (
+        <Skeleton style={{ height: '320px', borderRadius: 'var(--radius-lg)' }} />
+      ) : error ? (
+        <EmptyState
+          title="Erro ao carregar as conexões"
+          description={error}
+          actionLabel="Tentar de novo"
+          onAction={reload}
+        />
+      ) : connections.length === 0 ? (
+        <EmptyState
+          type="primeiro-uso"
+          title="Nenhuma conexão cadastrada"
+          description="A API respondeu e não há conexões registradas."
+        />
+      ) : (
+      <>
       {/* Cartões de Resumo por Categoria */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Card className="bg-zinc-900/60 border-zinc-800">
@@ -196,7 +171,7 @@ export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboar
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <p className="text-xs text-zinc-400">Anthropic, Supabase, GitHub</p>
+            <p className="text-xs text-zinc-400">Conexões do tipo API cadastradas</p>
           </CardContent>
         </Card>
 
@@ -211,7 +186,7 @@ export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboar
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <p className="text-xs text-zinc-400">DevTools, Filesystem</p>
+            <p className="text-xs text-zinc-400">Conexões do tipo MCP cadastradas</p>
           </CardContent>
         </Card>
 
@@ -226,7 +201,7 @@ export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboar
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <p className="text-xs text-zinc-400">Grok Bot, Colab Runner</p>
+            <p className="text-xs text-zinc-400">Conexões do tipo CLI cadastradas</p>
           </CardContent>
         </Card>
 
@@ -241,7 +216,7 @@ export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboar
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <p className="text-xs text-zinc-400">Fly.io, Repositórios</p>
+            <p className="text-xs text-zinc-400">Conexões do tipo webhook cadastradas</p>
           </CardContent>
         </Card>
       </div>
@@ -321,7 +296,7 @@ export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboar
                     <Activity className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
                     <span>Latência:</span>
                     <span className="font-semibold text-white">
-                      {conn.last_check_result?.latency_ms ?? '—'} ms
+                      {conn.last_check_result?.latency_ms !== undefined ? `${conn.last_check_result.latency_ms} ms` : '—'}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 text-zinc-400">
@@ -334,37 +309,51 @@ export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboar
                   </div>
                 </div>
 
-                {/* Segredo: NUNCA MOSTRAR VALOR! Apenas nome do segredo e se existe no cofre */}
+                {/* Segredo: a API devolve o nome da variável (e, quando informa, se existe no cofre) */}
                 <div className="p-2.5 bg-zinc-950/40 rounded-md border border-zinc-800/60 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5">
-                    {conn.has_vault_secret ? (
-                      <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
-                    ) : (
+                    {conn.has_vault_secret === false ? (
                       <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
                     )}
                     <span className="font-mono text-zinc-300">
                       {conn.secret_name ? conn.secret_name : 'Sem segredo associado'}
                     </span>
                   </div>
-                  <span className={`px-2 py-0.5 rounded text-[11px] font-mono font-medium ${
-                    conn.has_vault_secret ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-800/40' : 'bg-zinc-800 text-zinc-400'
-                  }`}>
-                    {conn.has_vault_secret ? 'Cofre: Configurado' : 'Não aplicável'}
+                  <span className="px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-zinc-800 text-zinc-300">
+                    {conn.has_vault_secret === undefined ? 'cofre: não informado' : conn.has_vault_secret ? 'cofre: existe' : 'cofre: ausente'}
                   </span>
                 </div>
 
-                {/* Notas e Documentação */}
-                <div className="text-xs text-zinc-400 flex items-center justify-between">
-                  <span className="truncate pr-2">{conn.notes}</span>
-                  <a
-                    href={`file:///${conn.doc_path}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-purple-400 hover:text-purple-300 font-mono text-[11px] shrink-0 underline"
+                {/* Validade da chave: selo, data e "sem expiração" */}
+                <ValidadeDaChave
+                  conn={conn}
+                  salvando={!!salvandoValidade[conn.slug]}
+                  erro={erroDeValidade[conn.slug]}
+                  salvo={validadeSalva[conn.slug]}
+                  onSalvar={(valor) => void salvarExpiracao(conn.slug, valor)}
+                />
+
+                {/* Resultado da verificação feita agora */}
+                {resultados[conn.slug] ? (
+                  <p
+                    role="status"
+                    className={`text-xs font-mono ${resultados[conn.slug].ok ? 'text-emerald-400' : 'text-rose-400'}`}
                   >
-                    <FileText className="w-3 h-3" aria-hidden="true" />
-                    MD da conexão
-                  </a>
+                    {resultados[conn.slug].mensagem}
+                  </p>
+                ) : null}
+
+                {/* Notas e Documentação */}
+                <div className="text-xs text-zinc-400 flex items-center justify-between gap-2">
+                  <span className="truncate pr-2">{conn.base_url ?? conn.notes ?? ''}</span>
+                  {conn.doc_path ? (
+                    <span className="inline-flex items-center gap-1 text-purple-300 font-mono text-[11px] shrink-0">
+                      <FileText className="w-3 h-3" aria-hidden="true" />
+                      {conn.doc_path}
+                    </span>
+                  ) : null}
                 </div>
 
                 {/* Rodapé do Cartão com Ações */}
@@ -372,20 +361,21 @@ export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboar
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setHistoryConnection(conn)}
+                    onClick={() => setResultSlug(conn.slug)}
                     className="text-xs h-8 text-zinc-400 hover:text-white"
                   >
-                    Histórico ({conn.history?.length || 0})
+                    Último resultado
                   </Button>
 
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => setCheckingConnection(conn)}
+                    onClick={() => verificar(conn.slug)}
+                    disabled={!!verificando[conn.slug]}
                     className="text-xs h-8 inline-flex items-center gap-1.5"
                   >
                     <RefreshCw className="w-3 h-3 text-purple-400" aria-hidden="true" />
-                    Verificar agora
+                    {verificando[conn.slug] ? 'Verificando…' : 'Verificar agora'}
                   </Button>
                 </div>
               </CardContent>
@@ -394,95 +384,33 @@ export function ConnectionsDashboard({ initialConnections }: ConnectionsDashboar
         )}
       </div>
 
-      {/* Modal de Confirmação em Duas Etapas para "Verificar agora" (UX tópico 35) */}
-      {checkingConnection && (
-        <Dialog
-          open={!!checkingConnection}
-          onOpenChange={(open) => !open && !isChecking && setCheckingConnection(null)}
-          title={`Confirmar Verificação: ${checkingConnection.name}`}
-          description={`Dispara um probe imediato de conectividade e validação da conexão.`}
-        >
-          <div className="space-y-4 my-2 text-xs">
-            <div className="p-3 bg-zinc-950 rounded-lg border border-zinc-800 space-y-1.5 font-mono">
-              <div className="flex justify-between text-zinc-400">
-                <span>Alvo:</span>
-                <span className="text-white">{checkingConnection.base_url || 'Comando CLI local'}</span>
-              </div>
-              <div className="flex justify-between text-zinc-400">
-                <span>Segredo Verificado:</span>
-                <span className="text-purple-300">{checkingConnection.secret_name || 'N/A'} (Apenas presença no cofre)</span>
-              </div>
-            </div>
-
-            {checkSuccessMessage ? (
-              <div className="p-3 bg-emerald-950/60 border border-emerald-600 rounded-md text-emerald-300 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>{checkSuccessMessage}</span>
-              </div>
-            ) : (
-              <p className="text-zinc-300">
-                Deseja executar a verificação imediata de saúde desta conexão? O resultado será gravado no histórico.
-              </p>
-            )}
-          </div>
-
-          <div className="flex justify-end gap-2 pt-3 border-t border-zinc-800">
-            <Button
-              variant="secondary"
-              onClick={() => setCheckingConnection(null)}
-              disabled={isChecking}
-            >
-              Cancelar
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleExecuteCheck}
-              disabled={isChecking || !!checkSuccessMessage}
-              className="bg-purple-600 hover:bg-purple-500 text-white"
-            >
-              {isChecking ? 'Verificando...' : 'Confirmar e Verificar'}
-            </Button>
-          </div>
-        </Dialog>
+      </>
       )}
 
-      {/* Modal de Histórico de Verificações */}
-      {historyConnection && (
+      {/* Último resultado de verificação (conteúdo bruto devolvido pela API) */}
+      {resultConnection && (
         <Dialog
-          open={!!historyConnection}
-          onOpenChange={(open) => !open && setHistoryConnection(null)}
-          title={`Histórico: ${historyConnection.name}`}
-          description={`Registros recentes de sondagem e latência da conexão.`}
+          open={!!resultConnection}
+          onOpenChange={(open) => !open && setResultSlug(null)}
+          title={`Última verificação: ${resultConnection.name}`}
+          description={
+            resultConnection.last_check_at
+              ? `Feita em ${new Date(resultConnection.last_check_at).toLocaleString('pt-BR')} — estado: ${resultConnection.status}`
+              : `Ainda não verificada — estado: ${resultConnection.status}`
+          }
         >
           <div className="space-y-3 my-2 max-h-[60vh] overflow-y-auto pr-1">
-            {(!historyConnection.history || historyConnection.history.length === 0) ? (
-              <p className="text-xs text-zinc-400 p-4 text-center">Nenhum histórico registrado.</p>
+            {resultConnection.last_check_result ? (
+              <pre className="p-3 bg-black/80 rounded-md border border-zinc-800 text-xs font-mono text-zinc-300 whitespace-pre-wrap overflow-x-auto leading-relaxed">
+                {JSON.stringify(resultConnection.last_check_result.raw, null, 2)}
+              </pre>
             ) : (
-              <div className="divide-y divide-zinc-800">
-                {historyConnection.history.map((entry) => (
-                  <div key={entry.id} className="py-2.5 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-                      <div>
-                        <span className="text-white font-medium block">
-                          {entry.message || 'Sondagem com sucesso'}
-                        </span>
-                        <span className="text-[11px] text-zinc-400 font-mono">
-                          {new Date(entry.timestamp).toLocaleString('pt-BR')}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="font-mono text-purple-300 font-semibold">
-                      {entry.latency_ms} ms
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <p className="text-xs text-zinc-400 p-4 text-center">A API não devolveu resultado detalhado desta conexão.</p>
             )}
           </div>
 
           <div className="flex justify-end pt-3 border-t border-zinc-800">
-            <Button variant="secondary" onClick={() => setHistoryConnection(null)}>
+            <Button variant="secondary" onClick={() => setResultSlug(null)}>
               Fechar
             </Button>
           </div>

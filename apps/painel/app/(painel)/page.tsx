@@ -1,12 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
   Badge,
   Button,
   StatusDot,
@@ -17,316 +12,295 @@ import {
   PageHeader,
   StatTile,
   EmptyState,
+  Skeleton,
 } from '@painel/ui';
-import {
-  apiClient,
-  AgentRecord,
-  RunRecord,
-  PendingActionRecord,
-  DailyUsageSummary,
-} from '../../lib/api-client';
-import {
-  MOCK_AGENTS,
-  MOCK_RUNS,
-  MOCK_PENDING_ACTIONS,
-  MOCK_DAILY_USAGE,
-  MOCK_INITIAL_EVENTS,
-} from '../../lib/mock-data';
-import { useLiveStream } from '../../lib/use-live-stream';
+import { useCommandCenter } from '../../features/comando/useCommandCenter';
+import { CartaoDeChavesVencendo } from '../../features/conexoes/ListaDeAlertasDeChaves';
+
+function usd(v: number): string {
+  return `US$ ${v.toFixed(2)}`;
+}
 
 export default function CentroDeComandoPage() {
-  const [agents, setAgents] = useState<AgentRecord[]>(MOCK_AGENTS);
-  const [runs, setRuns] = useState<RunRecord[]>(MOCK_RUNS);
-  const [pendingActions, setPendingActions] = useState<PendingActionRecord[]>(MOCK_PENDING_ACTIONS);
-  const [usage, setUsage] = useState<DailyUsageSummary>(MOCK_DAILY_USAGE);
-  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const { dados, eventos, statusDoFluxo, loading, error, reload, decidindo, erroDeAcao, aprovar, recusar } = useCommandCenter();
 
-  // Stream SSE de eventos ao vivo
-  const { events, status: sseStatus } = useLiveStream({
-    initialEvents: MOCK_INITIAL_EVENTS,
-  });
+  const fluxoConectado = statusDoFluxo === 'connected';
+  const rotuloDoFluxo =
+    statusDoFluxo === 'connected'
+      ? 'Fluxo ao vivo conectado'
+      : statusDoFluxo === 'idle'
+        ? 'Fluxo ao vivo desligado'
+        : statusDoFluxo === 'error'
+          ? 'Fluxo ao vivo sem conexão'
+          : 'Conectando ao fluxo ao vivo…';
 
-  // Busca dados iniciais da API / BFF
-  useEffect(() => {
-    apiClient.getAgents().then(setAgents).catch(() => {});
-    apiClient.getRuns().then(setRuns).catch(() => {});
-    apiClient.getPendingActions().then(setPendingActions).catch(() => {});
-    apiClient.getDailyUsage().then(setUsage).catch(() => {});
-  }, []);
+  const cabecalho = (
+    <PageHeader
+      title="Centro de comando A2A"
+      description="Monitoramento em tempo real, execuções de agentes e fila de confirmações."
+      badge={
+        <Badge variant={fluxoConectado ? 'ok' : statusDoFluxo === 'idle' ? 'neutral' : 'warm'} dot>
+          {rotuloDoFluxo}
+        </Badge>
+      }
+    />
+  );
 
-  const handleApprove = async (id: string) => {
-    setActionLoading(id);
-    try {
-      await apiClient.confirmAction(id, true);
-      setPendingActions((prev) => prev.filter((a) => a.id !== id));
-    } finally {
-      setActionLoading(null);
-    }
-  };
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
+        {cabecalho}
+        <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />
+      </div>
+    );
+  }
 
-  const handleReject = async (id: string) => {
-    setActionLoading(id);
-    try {
-      await apiClient.confirmAction(id, false);
-      setPendingActions((prev) => prev.filter((a) => a.id !== id));
-    } finally {
-      setActionLoading(null);
-    }
-  };
+  if (error || !dados) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
+        {cabecalho}
+        <EmptyState
+          title="Erro ao carregar o centro de comando"
+          description={error ?? 'Resposta vazia da API.'}
+          actionLabel="Tentar de novo"
+          onAction={reload}
+        />
+      </div>
+    );
+  }
+
+  const { agentes, execucoes, pendentes, uso } = dados;
+  const agentesConectados = agentes.filter((a) => a.status !== 'offline');
+  const agentesEmExecucao = agentes.filter((a) => a.status === 'running');
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
-      {/* 1. Cabeçalho Padronizado da Página com Hierarquia H1 */}
-      <PageHeader
-        title="Centro de comando A2A"
-        description="Monitoramento em tempo real, execuções de agentes e fila de confirmações."
-        badge={
-          <Badge variant={sseStatus === 'connected' ? 'ok' : 'warm'} dot>
-            {sseStatus === 'connected' ? 'Fluxo SSE Conectado' : 'Reconectando Fluxo...'}
-          </Badge>
-        }
-      />
+      {cabecalho}
 
-      {/* 2. Linha de Métricas / StatTiles com Sparkline Acessível e Tabular Nums */}
+      <CartaoDeChavesVencendo />
+
+      {erroDeAcao ? (
+        <div
+          role="alert"
+          style={{
+            padding: 'var(--pad-sm) var(--pad-md)',
+            border: '1px solid var(--danger)',
+            borderRadius: 'var(--radius-md)',
+            background: 'var(--bg-card)',
+            color: 'var(--text-primary)',
+            fontSize: '13px',
+          }}
+        >
+          {erroDeAcao}
+        </div>
+      ) : null}
+
+      {/* Linha de métricas */}
       <div className="s-kpi-grid">
         <StatTile
-          title="Custo do Dia (IA)"
-          value={`R$ ${usage.totalCostBrl.toFixed(2)}`}
-          delta={{
-            value: `-R$ ${usage.cacheSavingsBrl.toFixed(2)} cache`,
-            trend: 'up',
-          }}
-          subtitle={`${(usage.tokensTotal / 1000).toFixed(0)}k tokens processados hoje`}
-          badge={<Badge variant="accent">Teto: R$ {usage.costCeilingBrl.toFixed(2)}</Badge>}
-          sparklineData={[42, 60, 75, 88, 110, 125, usage.totalCostBrl]}
+          title="Custo do dia (IA)"
+          value={usd(uso.hojeUsd)}
+          subtitle={`${(uso.tokensHoje / 1000).toFixed(0)}k tokens hoje (${(uso.tokensCacheHoje / 1000).toFixed(0)}k do cache)`}
+          sparklineData={uso.serieUsd.length >= 2 ? uso.serieUsd : undefined}
           glass
           glow
         />
 
         <StatTile
-          title="Agentes Conectados"
-          value={`${agents.filter((a) => a.status !== 'offline').length} / ${agents.length}`}
-          subtitle={`${agents.filter((a) => a.status === 'running').length} em execução ativa`}
-          badge={<Pulse status="ok" />}
-          sparklineData={[4, 5, 5, 6, 6, 6, agents.filter((a) => a.status !== 'offline').length]}
+          title="Agentes conectados"
+          value={`${agentesConectados.length} / ${agentes.length}`}
+          subtitle={`${agentesEmExecucao.length} em execução`}
+          badge={<Pulse status={agentesConectados.length > 0 ? 'ok' : 'idle'} />}
         />
 
         <StatTile
-          title="Execuções Ativas"
-          value={runs.filter((r) => r.status === 'running').length}
-          subtitle="Onda B (Paralela) em progresso"
-          badge={<Badge variant="accent">{runs.length} no total</Badge>}
-          sparklineData={[1, 2, 2, 3, 2, 4, runs.length]}
+          title="Execuções ativas"
+          value={execucoes.length}
+          subtitle={execucoes.length === 0 ? 'Nenhuma execução viva' : 'Sessões de agentes em andamento'}
+          badge={<Badge variant="accent">{execucoes.length} ativas</Badge>}
         />
 
         <StatTile
-          title="Fila de Decisão"
-          value={pendingActions.length}
-          subtitle="Ações críticas aguardando operador"
+          title="Fila de decisão"
+          value={pendentes.length}
+          subtitle="Ações aguardando o operador"
           badge={
-            <Badge variant={pendingActions.length > 0 ? 'danger' : 'neutral'}>
-              {pendingActions.length} pendentes
-            </Badge>
+            <Badge variant={pendentes.length > 0 ? 'danger' : 'neutral'}>{pendentes.length} pendentes</Badge>
           }
-          sparklineData={[0, 1, 2, 1, 3, 2, pendingActions.length]}
         />
       </div>
 
-      {/* 3. Grid Principal: 2 Colunas */}
+      {/* Grid principal: 2 colunas */}
       <div className="s-comando-grid">
-        {/* Coluna Esquerda: Agentes, Execuções e Confirmações */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
-          {/* Seção 1: Agentes Operacionais */}
+          {/* Agentes */}
           <section aria-labelledby="heading-agentes">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--pad-md)' }}>
               <h2 id="heading-agentes" style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)' }}>
-                Rede de Agentes e Batimentos
+                Rede de agentes e batimentos
               </h2>
-              <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-muted)' }}>
-                Rodízio automático ativo
-              </span>
+              <Button variant="outline" size="sm" onClick={reload} aria-label="Atualizar centro de comando">
+                Atualizar
+              </Button>
             </div>
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
-                gap: 'var(--pad-sm)',
-              }}
-            >
-              {agents.map((agent) => (
-                <div
-                  key={agent.slug}
-                  style={{
-                    padding: 'var(--pad-sm) var(--pad-md)',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'var(--bg-card)',
-                    border: '1px solid var(--border-color)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '6px',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <StatusDot
-                        status={
-                          agent.status === 'running'
-                            ? 'accent'
-                            : agent.status === 'idle'
-                            ? 'ok'
-                            : 'idle'
-                        }
-                        pulse={agent.status === 'running'}
-                      />
-                      <h3 style={{ fontSize: 'var(--step--1)', fontWeight: 600, color: '#fff', margin: 0 }}>
-                        {agent.roleName}
-                      </h3>
-                    </div>
-                    <Badge variant={agent.status === 'running' ? 'accent' : 'neutral'}>
-                      {agent.status === 'running' ? 'Executando' : 'Aguardando'}
-                    </Badge>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-soft)' }}>
-                    <span style={{ fontFamily: 'var(--font-mono)' }}>{agent.host}</span>
-                    <span>
-                      {agent.activeAccount ? agent.activeAccount : 'Conta padrão'}
-                    </span>
-                  </div>
-
-                  {agent.progressPercent !== undefined ? (
-                    <div style={{ marginTop: '4px' }}>
-                      <div
-                        style={{
-                          height: '4px',
-                          borderRadius: '2px',
-                          background: 'var(--bg-raised)',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <div
-                          style={{
-                            height: '100%',
-                            width: `${agent.progressPercent}%`,
-                            background: 'var(--accent-glow)',
-                            transition: 'width 0.4s ease',
-                          }}
+            {agentes.length === 0 ? (
+              <EmptyState type="aguardando" title="Nenhum agente registrado" description="A API respondeu e ainda não há agentes na rede." />
+            ) : (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+                  gap: 'var(--pad-sm)',
+                }}
+              >
+                {agentes.map((agent) => (
+                  <div
+                    key={agent.slug}
+                    style={{
+                      padding: 'var(--pad-sm) var(--pad-md)',
+                      borderRadius: 'var(--radius-md)',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-color)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <StatusDot
+                          status={agent.status === 'running' ? 'accent' : agent.status === 'idle' ? 'ok' : agent.status === 'error' ? 'danger' : 'idle'}
+                          pulse={agent.status === 'running'}
                         />
+                        <h3 style={{ fontSize: 'var(--step--1)', fontWeight: 600, color: '#fff', margin: 0 }}>{agent.nome}</h3>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', marginTop: '2px', color: 'var(--text-muted)' }}>
-                        <span>Progresso da tarefa</span>
-                        <span>{agent.progressPercent}%</span>
-                      </div>
+                      <Badge variant={agent.status === 'running' ? 'accent' : agent.status === 'error' ? 'danger' : 'neutral'}>
+                        {agent.status === 'running' ? 'Executando' : agent.status === 'error' ? 'Com erro' : agent.status === 'offline' ? 'Offline' : 'Aguardando'}
+                      </Badge>
                     </div>
-                  ) : null}
-                </div>
-              ))}
-            </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-soft)' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)' }}>{agent.host ?? 'host não informado'}</span>
+                      {agent.conta ? <span>{agent.conta}</span> : null}
+                    </div>
+
+                    {agent.progresso !== null ? (
+                      <div style={{ marginTop: '4px' }}>
+                        <div style={{ height: '4px', borderRadius: '2px', background: 'var(--bg-raised)', overflow: 'hidden' }}>
+                          <div
+                            style={{
+                              height: '100%',
+                              width: `${agent.progresso}%`,
+                              background: 'var(--accent-glow)',
+                              transition: 'width 0.4s ease',
+                            }}
+                          />
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', marginTop: '2px', color: 'var(--text-muted)' }}>
+                          <span>Progresso da tarefa</span>
+                          <span>{agent.progresso}%</span>
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
 
-          {/* Seção 2: Fila de Confirmações Pendentes */}
+          {/* Confirmações pendentes */}
           <section aria-labelledby="heading-confirmacoes">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--pad-md)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h2 id="heading-confirmacoes" style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)' }}>
-                  Confirmações Críticas do Operador
+                  Confirmações do operador
                 </h2>
-                {pendingActions.length > 0 ? (
-                  <Badge variant="danger">{pendingActions.length}</Badge>
-                ) : null}
+                {pendentes.length > 0 ? <Badge variant="danger">{pendentes.length}</Badge> : null}
               </div>
-              <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-muted)' }}>
-                Decisões de segurança e infraestrutura
-              </span>
+              <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-muted)' }}>Comandos que esperam o seu aval</span>
             </div>
 
-            {pendingActions.length === 0 ? (
+            {pendentes.length === 0 ? (
               <EmptyState
                 type="aguardando"
                 title="Fila de decisão limpa"
-                description="Nenhuma ação crítica aguardando aprovação do operador no momento."
+                description="Nenhum comando aguardando aprovação do operador no momento."
               />
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
-                {pendingActions.map((act) => (
+                {pendentes.map((act) => (
                   <ConfirmCard
                     key={act.id}
                     action={{
                       id: act.id,
-                      agent: act.agentSlug,
-                      action: act.action,
-                      description: act.description,
-                      createdAt: act.createdAt,
-                      riskLevel: act.riskLevel,
+                      agent: act.agente,
+                      action: act.acao,
+                      description: act.descricao,
+                      createdAt: act.criadoEm,
                     }}
-                    onApprove={handleApprove}
-                    onReject={handleReject}
-                    loading={actionLoading === act.id}
+                    onApprove={aprovar}
+                    onReject={recusar}
+                    loading={decidindo === act.id}
                   />
                 ))}
               </div>
             )}
           </section>
 
-          {/* Seção 3: Execuções em Andamento */}
+          {/* Execuções */}
           <section aria-labelledby="heading-execucoes">
             <h2 id="heading-execucoes" style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 'var(--pad-md)' }}>
-              Tarefas em Execução
+              Tarefas em execução
             </h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
-              {runs.map((r) => (
-                <div
-                  key={r.id}
-                  style={{
-                    padding: 'var(--pad-md)',
-                    background: 'var(--bg-card)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: 'var(--radius-md)',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
-                    <div>
-                      <h3 style={{ fontSize: 'var(--step--1)', fontWeight: 600, color: '#fff', margin: 0 }}>
-                        {r.taskTitle}
-                      </h3>
-                      <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginTop: '2px' }}>
-                        ID: {r.id} • Modelo: {r.model} • Agente: {r.agentSlug}
-                      </div>
-                    </div>
-                    <Badge variant="accent">{r.progress}%</Badge>
-                  </div>
-
-                  <p style={{ fontSize: 'var(--step--2)', color: 'var(--text-soft)', marginBottom: '8px' }}>
-                    {r.currentStep}
-                  </p>
-
+            {execucoes.length === 0 ? (
+              <EmptyState type="aguardando" title="Nenhuma execução ativa" description="A API respondeu e nenhum agente está executando agora." />
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
+                {execucoes.map((r) => (
                   <div
+                    key={r.id}
                     style={{
-                      height: '6px',
-                      borderRadius: '3px',
-                      background: 'var(--bg-raised)',
-                      overflow: 'hidden',
+                      padding: 'var(--pad-md)',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: 'var(--radius-md)',
                     }}
                   >
-                    <div
-                      style={{
-                        height: '100%',
-                        width: `${r.progress}%`,
-                        background: 'linear-gradient(90deg, var(--accent-glow), var(--accent-hi))',
-                        transition: 'width 0.4s ease',
-                      }}
-                    />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
+                      <div>
+                        <h3 style={{ fontSize: 'var(--step--1)', fontWeight: 600, color: '#fff', margin: 0 }}>{r.titulo}</h3>
+                        <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginTop: '2px' }}>
+                          Execução {r.id.slice(0, 8)} • Ferramenta: {r.ferramenta} • Agente: {r.agente ?? 'desconhecido'}
+                        </div>
+                      </div>
+                      {r.progresso !== null ? <Badge variant="accent">{r.progresso}%</Badge> : <Badge variant="neutral">{r.estado}</Badge>}
+                    </div>
+
+                    {r.passo ? <p style={{ fontSize: 'var(--step--2)', color: 'var(--text-soft)', marginBottom: '8px' }}>{r.passo}</p> : null}
+
+                    {r.progresso !== null ? (
+                      <div style={{ height: '6px', borderRadius: '3px', background: 'var(--bg-raised)', overflow: 'hidden' }}>
+                        <div
+                          style={{
+                            height: '100%',
+                            width: `${r.progresso}%`,
+                            background: 'linear-gradient(90deg, var(--accent-glow), var(--accent-hi))',
+                            transition: 'width 0.4s ease',
+                          }}
+                        />
+                      </div>
+                    ) : null}
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </section>
         </div>
 
-        {/* Coluna Direita: LiveFeed SSE */}
+        {/* Coluna direita: fluxo ao vivo */}
         <aside aria-label="Eventos em tempo real da rede multi-agêntica" style={{ height: '780px', position: 'sticky', top: '80px' }}>
-          <LiveFeed events={events as FeedEvent[]} maxItems={30} />
+          <LiveFeed events={eventos as FeedEvent[]} maxItems={30} />
         </aside>
       </div>
     </div>

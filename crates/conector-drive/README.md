@@ -14,11 +14,15 @@ Permitir que o painel A2A e agentes manipulem arquivos pesados (> 5 MB, vídeos,
 - `src/client.rs`: Cliente HTTP base com rate limiting (8-10 req/s) e recuo exponencial com jitter em erros transitórios / 429.
 - `src/files.rs`: Modelos de dados e serialização de arquivos, pastas e listagens do Google Drive v3.
 - `src/operations.rs`: Operações de CRUD de pastas, busca, metadados, renomeação e movimentação.
+- `src/texto.rs`: Texto em memória (F3): `read_text` (arquivo de texto ou exportação de Google Docs/Planilhas/Apresentações, com limite e corte em UTF-8), `upload_bytes`/`upload_text` (cria arquivo de texto sem arquivo local).
 - `src/upload.rs`: Upload retomável (Google Resumable Upload protocol) em chunks sem carregamento do arquivo na memória.
 - `src/download.rs`: Download em fluxo contínuo (stream) gravando diretamente em disco ou destino assíncrono.
 - `src/indexer.rs`: Geração e atualização de `INDICE.md` para versionar referências e links no Git.
 - `src/bin/drive_cli.rs`: CLI utilitário com subcomandos (`auth`, `list`, `search`, `upload`, `download`, `indexar`, `mkdir`, `move`, `rename`).
-- `tests/`: Suíte de testes automatizados com servidor falso para validação de renovação de token, 429 e upload retomável com queda e recuperação.
+- `tests/`: Suíte de testes automatizados com servidor falso para validação de renovação de token, 429, upload retomável com queda e recuperação, escape da consulta, lixeira e acesso sem trava de raiz. `tests/real_drive_leitura.rs` e `tests/real_drive_test.rs` são provas com o Drive de verdade (`#[ignore]`; a primeira só lê).
+
+## Sem trava de pasta raiz
+Decisão do Gabriel (2026-10-28): o conector acessa o Drive inteiro da conta. `GOOGLE_DRIVE_ROOT_FOLDER_ID` é só a pasta padrão onde criar coisas (`DriveClient::default_folder()`; sem ela, `root`). `assert_within_root`, `assert_not_root`, `AccessDenied` e `RootFolderNotConfigured` foram removidos. Continuam: formato do ID, escape da consulta e lixeira no lugar de apagar.
 
 ## Conexões Externas
 - **Google OAuth 2.0 Token Endpoint:** `https://oauth2.googleapis.com/token`

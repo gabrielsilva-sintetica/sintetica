@@ -63,6 +63,11 @@ const EVENTOS = [
   { seq: 2, project: "painel-a2a", type: "note", text: "Testes de unidade do laço passaram" },
 ];
 
+const ITENS_DO_DRIVE = [
+  { id: "arq-briefing", name: "briefing-painel.md", type: "file", mime_type: "text/markdown", size: 36, link: "https://drive.google.com/file/d/arq-briefing/view" },
+  { id: "pasta-entregas", name: "Entregas", type: "folder", mime_type: "application/vnd.google-apps.folder", size: null, link: "https://drive.google.com/drive/folders/pasta-entregas" },
+];
+
 function corpoJson(res: http.ServerResponse, status: number, dado: unknown): void {
   res.writeHead(status, { "Content-Type": "application/json" });
   res.end(JSON.stringify(dado));
@@ -141,6 +146,21 @@ export async function iniciarPainelFalso(): Promise<PainelFalso> {
         if (rota === "runs") return corpoJson(res, 200, [{ id: "run-1", project: "painel-a2a", agent: "claude_code" }]);
         if (rota === "demands" || rota === "continuity" || rota === "usage") return corpoJson(res, 200, []);
         if (rota === "repo-md") return corpoJson(res, 200, { path: url.searchParams.get("path"), content: "# Documento de exemplo\nTexto." });
+        // Drive (T4): o painel falso devolve uma pasta com um arquivo de texto e uma pasta filha.
+        if (rota === "drive/list") {
+          return corpoJson(res, 200, { folder_id: url.searchParams.get("folder_id") ?? "pasta-padrao", count: 2, items: ITENS_DO_DRIVE, next_page_token: null });
+        }
+        if (rota === "drive/search") {
+          const termo = (url.searchParams.get("q") ?? "").toLowerCase();
+          const achados = ITENS_DO_DRIVE.filter((i) => i.name.toLowerCase().includes(termo));
+          return corpoJson(res, 200, { q: url.searchParams.get("q"), scope: url.searchParams.get("folder_id") ? "folder" : "drive", count: achados.length, truncated: false, items: achados });
+        }
+        if (rota === "drive/file") {
+          const id = url.searchParams.get("id");
+          const item = ITENS_DO_DRIVE.find((i) => i.id === id);
+          if (!item) return corpoJson(res, 404, { error: { code: "not_found", message: "O Drive não encontrou esse item.", details: [], request_id: "r" } });
+          return corpoJson(res, 200, { ...item, kind: "text", content: "# Briefing\nTexto do arquivo no Drive.", truncated: false, bytes: 36, note: null });
+        }
         const pm = /^pending-actions\/(.+)$/.exec(rota);
         if (pm) {
           const p = estado.pendentes.get(decodeURIComponent(pm[1] as string));

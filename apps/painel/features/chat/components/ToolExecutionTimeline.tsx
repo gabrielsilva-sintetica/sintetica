@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ToolCallItem } from '../types';
+import { codigoDePacketDe } from '../lib/eventos';
 import { Badge } from '@painel/ui';
 import { Wrench, CheckCircle2, AlertTriangle, XCircle, Clock, ChevronDown, ChevronRight, Eye } from 'lucide-react';
 
@@ -52,7 +53,9 @@ export const ToolExecutionTimeline: React.FC<ToolExecutionTimelineProps> = ({
     >
       {tools.map((tool, idx) => {
         const isExpanded = expandedId === tool.toolUseId;
-        const isPacketTool = tool.name === 'rascunhar_packet' || tool.name === 'despachar_packet';
+        const codigoDoPacket = codigoDePacketDe(tool);
+        const isPacketTool =
+          (tool.name === 'rascunhar_packet' || tool.name === 'despachar_packet') && codigoDoPacket !== null;
 
         return (
           <div
@@ -208,7 +211,7 @@ export const ToolExecutionTimeline: React.FC<ToolExecutionTimelineProps> = ({
                 {isPacketTool && onOpenPacket && (
                   <button
                     type="button"
-                    onClick={() => onOpenPacket('PKT-2026-10-28-RUST-API')}
+                    onClick={() => onOpenPacket(codigoDoPacket!)}
                     style={{
                       background: 'none',
                       border: 'none',

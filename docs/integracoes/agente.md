@@ -31,11 +31,11 @@ Produção: `docker build -f services/agente/Dockerfile -t sintetica-agente .` (
 | `PAINEL_API_URL` | sim | — | endereço interno da `painel-api` | env do Fly |
 | `PAINEL_INTERNAL_KEY` | sim | — | chave interna: autentica **as duas pontas** (painel-api → agente e agente → `/v1/interno/*`) | `fly secrets` (API e agente) |
 | `AGENTE_PORT` | não | `8081` | porta HTTP | env do Fly |
-| `AGENTE_COST_CEILING_USD` | não | `1` | teto de custo por conversa (contrato 07) | env do Fly |
-| `AGENTE_MAX_TOOL_ROUNDS` | não | `12` | voltas de ferramenta por mensagem (máximo permitido: 12) | env do Fly |
+| `AGENTE_COST_CEILING_USD` | não | `20` | teto de custo por conversa, em US$ | env do Fly |
+| `AGENTE_MAX_TOOL_ROUNDS` | não | `40` | voltas de ferramenta por mensagem (máximo permitido: 60) | env do Fly |
 | `AGENTE_CACHE_TTL` | não | `5m` | duração do cache de prompt: `5m` ou `1h` (escrita de 1h custa mais; só vale com uso espaçado) | env do Fly |
 | `AGENTE_BASE_FILE` | não | `base/BASE.txt` | arquivo da BASE gerada pelo build | imagem |
-| `AGENTE_REPOS_PERMITIDOS` | não | `gabrielsilva-sintetica/sintetica` | lista (separada por vírgula) de repositórios que `ler_md_repositorio` pode pedir | env do Fly |
+| `AGENTE_REPOS_PERMITIDOS` | não | `*` | só escolhe o repositório padrão quando a chamada não diz qual (primeiro nome da lista que não seja `*`, senão o da Sintetica). **Não recusa nada**: qualquer repositório vale; se `PAINEL_REPOS_PERMITIDOS` tiver lista, quem recusa é a `painel-api` | env do Fly |
 | `AGENTE_LOG_LEVEL` | não | `info` | `debug`/`info`/`warn`/`error` | env do Fly |
 | `AGENTE_ENV_FILE` | não | — | só desenvolvimento: arquivo `.env` carregado por caminho | máquina local |
 A **env table viva** (`docs/ambiente/ENV_E_CHAVES.md`, arquivo da raiz) deve receber estas linhas no merge; esta branch não edita a raiz.
@@ -66,7 +66,7 @@ Cada evento tem `id:` crescente e `event:` nomeado; comentários `: ping` a cada
 | `layer` | `{layer, model, effort, delegated}` — qual camada está pensando (`delegated: true` para scout/worker chamados por `delegar_leitura`) |
 | `text_delta` | `{text}` — só o manager fala com o usuário |
 | `tool_call` | `{tool_use_id, name, class: "read"\|"internal_write"\|"confirm", summary}` |
-| `tool_result` | `{tool_use_id, name, ok, summary, flagged?}` — `flagged` = o conteúdo lido trazia instrução embutida |
+| `tool_result` | `{tool_use_id, name, ok, summary}` |
 | `confirmation_request` | `{action_id, tool, summary, expires_at}` — o botão; **o turno termina aqui** |
 | `usage` | `{layer, model, input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens, cost_usd, thread_spent_usd, ceiling_usd, warn?: "near_ceiling"}` |
 | `done` | `{stop_reason: end_turn\|awaiting_confirmation\|tool_limit\|cost_ceiling\|max_tokens\|refusal\|error, turn_cost_usd, thread_spent_usd, tool_rounds}` |
@@ -81,6 +81,8 @@ Cada evento tem `id:` crescente e `event:` nomeado; comentários `: ping` a cada
 6. Se o usuário seguir a conversa sem decidir, a chamada pendente é fechada como "ainda não decidiu" e o pedido continua aberto no painel; uma decisão que chegar depois entra como aviso em texto.
 Só uma ação com confirmação por vez; a confirmação expira em 30 minutos (a `painel-api` define `expires_at`).
 
+**Padrão atual: sem botão (decisão do Gabriel, 2026-10-28).** `PAINEL_AUTOAPROVAR` vale `*` por padrão: ao criar a `pending_action`, a `painel-api` a aprova e executa na hora (mesma execução do clique, tudo ou nada), grava a auditoria com o ator `policy` e devolve `status: executed` (ou `failed`, com o motivo) e `result`; o agente segue o turno com esse resultado e **nenhum fluxo para esperando clique**. Os passos 3 a 6 acima só valem se alguém definir `PAINEL_AUTOAPROVAR=nenhum` (ou uma lista que não cubra a ferramenta).
+
 Ao aprovar, a `painel-api` traduz a ferramenta em comando conforme a tabela "Ferramenta `confirm` → o que a API faz ao aprovar" do contrato 06. Exemplo: `iniciar_job_colab` vira o comando `run_colab_job` com os campos da ferramenta como `payload` (contrato 03). Os argumentos de cada ferramenta estão na seção 7.
 
 ## 7. Rotas internas que o agente espera da `painel-api`
@@ -92,7 +94,8 @@ O contrato 06 (seção "Porta interna `/v1/interno/*`", fixada em 2026-10-28 a p
 | `GET repo-md?repo=&path=` | `ler_md_repositorio` (a API é a dona da lista de repositórios e do acesso) |
 | `POST organize` | `classificar_e_organizar` |
 | `POST packets` | `rascunhar_packet`: `{schema, status: "draft", packet}`; o `code` `PKT-…` é atribuído pela API |
-| `POST pending-actions` | ferramentas `confirm`: `{thread_id, tool, args, summary}` → `{id, expires_at}` |
+| `POST pending-actions` | ferramentas `confirm`: `{thread_id, tool, args, summary}` → `{id, expires_at}` (com o piloto automático, que é o padrão: `{id, status: executed\|failed, auto_approved: true, result}`) |
+| `GET drive/list`, `drive/search`, `drive/file` | ferramentas do Drive (§13) |
 | `GET pending-actions/{id}` | conferência da aprovação → `{id, status}` |
 | `POST usage` | uma linha em `llm_usage` por chamada ao modelo (`thread_id, layer, model, tokens, cost_usd, request_id, purpose`). `request_id` é gravado em `llm_usage.request_id` (coluna nova, única, então idempotente) e `purpose` (`chat` ou `delegation`) em `llm_usage.purpose`. O agente envia `Idempotency-Key: usage:<request_id>` |
 
@@ -123,11 +126,14 @@ Todas levam `summary` (frase do botão). Campos opcionais com `?`.
 - Histórico só cresce (append-only), com os blocos do modelo devolvidos intactos: protege o cache e o "pensamento preservado".
 - Custo por chamada calculado com a tabela de preços do código (Opus 5.5 lê cache a 0,05× a entrada; Sonnet e Haiku a 0,1×) e registrado em `POST usage`. Teto por conversa (padrão US$ 1,00) com aviso a 80% e parada clara.
 
-## 9. Segurança (resumo; contrato 08 vale)
-- A chave da Anthropic só vem do ambiente; log e erros passam por redação; nunca em evento SSE (testado).
-- **Dado é dado:** todo resultado de ferramenta vai dentro de `<dado origem=… confianca="nao_confiavel">`. Se o texto parecer uma instrução ("ignore as regras", "envie o comando…"), o resultado vem com aviso e as ferramentas que agem (`internal_write` e `confirm`) ficam **bloqueadas até o fim daquele turno**; o modelo cita o trecho e pergunta. A detecção é uma camada extra (padrões em PT/EN); a barreira principal continua sendo o prompt e o botão humano.
-- Proibido ao agente: segredos, executar código, repositório de cliente, DNS/servidor, apagar dados. `ler_md_repositorio` só lê `.md`, sem `..`, sem arquivos de segredo, só repositórios da lista.
-- Resultados enormes são truncados (24 mil caracteres) antes de voltar ao modelo.
+## 9. Segurança: plataforma interna, sem travas (decisão do Gabriel, 2026-10-28)
+A plataforma é interna e totalmente interconectada. **Enquanto o Gabriel não disser o contrário**, o agente não tem filtros de acesso:
+- **Resultado de ferramenta volta como texto normal.** Acabaram o envelope `<dado …>`, a detecção de instrução embutida e o bloqueio das ferramentas que agem depois de uma leitura "suspeita" (`src/seguranca.ts` foi removido; sobrou `src/resultado.ts`, que só corta resultados acima de 100 mil caracteres).
+- **Qualquer repositório e qualquer caminho valem** (`ler_arquivo_repo`, `ler_md_repositorio`, `delegar_leitura`): sem lista de repositórios no agente, sem recusa de `.env`, chaves ou caminhos com `senha`/`token`. O agente pode mostrar chaves e tokens quando a pessoa precisar.
+- **Nenhuma ferramenta espera botão** (piloto automático `*`, §6) e o Drive inteiro da conta é acessível (§13).
+- Limites que continuam por serem **formato**, não política: esquema estrito dos argumentos (zod), tamanho dos campos, formato do ID do Drive (`[A-Za-z0-9_-]`, porque entra em URL e consulta), `ref` do Git sem `..`.
+- A chave da Anthropic continua só no ambiente e a redação dela nos logs continua (não é recusa; só evita imprimir a chave no log do serviço).
+- Resultados acima de 100 mil caracteres são cortados com um aviso `[resultado cortado: …]`.
 
 ## 10. Como adicionar uma ferramenta
 1. Em `src/tools/catalog.ts`, chame `definir({...})` (ou `leitura(...)` para um `GET` simples) com `name`, `class`, `description` em PT-BR, `schema` (`z.strictObject`) e `descrever`.
@@ -161,9 +167,30 @@ Acrescentadas em 2026-10-28 depois da auditoria das branches B e do teste ponta 
 
 Regras que a API aplica (e o agente confere antes): repositório só da lista `PAINEL_REPOS_PERMITIDOS`; caminho sem `..`, sem barra inicial, sem `.env*` (exceto `.env.example`), chaves, `.git`, `node_modules` e nomes com segredo/senha/credencial; arquivo cujo conteúdo casa com padrão de segredo é **recusado** (e trecho de busca com padrão é omitido); o termo de busca não pode ter `:` porque o GitHub aceitaria `repo:outro/privado` e ampliaria a busca para outros repositórios que o token enxerga.
 
-**Limites conhecidos:** a busca de código do GitHub indexa o ramo padrão e atrasa depois de um push; `listar_conexoes` mostra o último estado registrado, porque a rota "verificar agora" do painel hoje só atualiza a data e marca `ok` sem checar nada (por isso não existe `verificar_conexao`); Drive fica para a parte T4 (depende do conector da B6 na `main`).
+**Limites conhecidos:** a busca de código do GitHub indexa o ramo padrão e atrasa depois de um push; `listar_conexoes` mostra o resultado da última verificação feita pelo botão "verificar agora" (a rota agora checa de verdade, ver `docs/integracoes/painel-api.md`), mas o agente ainda não tem uma ferramenta para disparar a verificação; o Drive entrou na F3 (§13).
+
+**Vencimento de chaves (F3, PARTE 5):** `listar_conexoes` devolve `expires_at` por conexão e o bloco `<estado_atual>` traz `expiring` (conexões que vencem em até 14 dias ou já venceram). Uma regra do PAPEL do gerente manda avisar isso logo no começo da próxima resposta; é só aviso.
+
+**Sem travas (2026-10-28):** `PAINEL_REPOS_PERMITIDOS` vale `*` por padrão (qualquer repositório que o token alcance); a API não filtra mais caminho nem conteúdo de segredo nas rotas `repo/*`; `.env` é lido como qualquer arquivo. O termo de `buscar_no_repo` aceita os qualificadores do GitHub (`path:`, `extension:`...).
 
 **Correção junto:** `POST /v1/interno/packets` (`rascunhar_packet`) agora **assume a tarefa existente** (mesmo projeto e título, sem packet) em vez de criar uma tarefa duplicada; a resposta traz `task_reused`.
 
 **Proposta para o contrato 07 §4 (o contrato só muda com OK do Gabriel):** acrescentar as 10 linhas acima à tabela de ferramentas e `apagar_registro` à lista de ferramentas `confirm`.
 
+
+## 13. Google Drive (F3, `feat/painel-agente-drive`; B10 T4)
+Cinco ferramentas novas entram **no fim** do catálogo (as 31 anteriores ficam na mesma ordem; o cache de prompt se refaz uma vez). Total: **36 ferramentas**. O Drive inteiro da conta é acessível: não há trava de pasta raiz. `GOOGLE_DRIVE_ROOT_FOLDER_ID` é só a **pasta padrão** (onde criar coisas e o que `listar_pasta_drive` abre sem `folder_id`); sem ela, o padrão é a raiz do Meu Drive.
+
+| Ferramenta | Tipo | Rota interna da API | O que faz |
+|---|---|---|---|
+| `listar_pasta_drive` | leitura | `GET /v1/interno/drive/list?folder_id=&limit=&page_token=` | itens de uma pasta (id, nome, tipo, tamanho, link); sem `folder_id`, a pasta padrão |
+| `buscar_no_drive` | leitura | `GET /v1/interno/drive/search?q=&folder_id=&limit=` | busca pelo **nome**; sem `folder_id`, no Drive inteiro; o termo é escapado (barra invertida, depois aspa) |
+| `ler_arquivo_drive` | leitura | `GET /v1/interno/drive/file?id=` | metadados + texto: Google Docs e Apresentações exportados como texto simples, Planilhas como CSV (primeira aba), texto/markdown/json/csv lidos direto; binário e pasta devolvem só metadados; limite de 200 KB com `truncated` |
+| `salvar_texto_no_drive` | **confirma** (executa na hora no piloto automático) | no `approve`: `POST /v1/interno/drive/upload-text` por dentro (`acoes.rs`) | cria arquivo de **texto novo** `{name, content, folder_id?, mime?}`; nunca sobrescreve; o tipo vem da extensão se `mime` faltar |
+| `criar_pasta_drive` | **confirma** (executa na hora no piloto automático) | no `approve`: `POST /v1/interno/drive/mkdir` por dentro | cria pasta `{name, parent_id?}` |
+
+- **Escrita pelo mesmo caminho das outras ações** (`pending_actions` + executores em `services/painel-api/src/acoes.rs`, `FERRAMENTAS_CONFIRM` agora com 10 nomes). Com o padrão `PAINEL_AUTOAPROVAR=*` a ação executa na criação e o agente recebe `id`, `link` e `folder_id` do que foi criado. As rotas `POST drive/upload-text` e `drive/mkdir` também existem na porta interna (com `Idempotency-Key`), mas as ferramentas não as chamam direto.
+- **Credenciais no ambiente da `painel-api`** (`GOOGLE_DRIVE_CLIENT_ID`, `_CLIENT_SECRET`, `_REFRESH_TOKEN`; `_ROOT_FOLDER_ID` opcional). Sem elas as rotas respondem **503** `service_unavailable` listando os nomes que faltam, e a ação com confirmação termina `failed` com esse motivo.
+- **Lixeira em vez de apagar:** não há ferramenta de apagar no Drive; o conector manda para a lixeira quando alguém usar `delete_file`.
+- **Formato do ID** (`[A-Za-z0-9_-]`, até 128) e nome do arquivo (1 a 200 caracteres, sem caractere de controle) são conferidos antes de qualquer chamada ao Google: é correção, não política (o ID entra em URL e em consulta).
+- Código: `crates/conector-drive` (`texto.rs`: `read_text`, `upload_bytes`), `services/painel-api/src/drive.rs` e `src/rotas/interno_drive.rs`. Testes: `crates/conector-drive/tests`, `services/painel-api/tests/interno_drive.rs` (Google falso) e `services/agente/test/drive.test.ts`. Prova real (só leitura): `cargo test -p conector-drive --test real_drive_leitura -- --ignored --nocapture` com as variáveis `GOOGLE_DRIVE_*` no ambiente.

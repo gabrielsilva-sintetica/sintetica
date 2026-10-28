@@ -14,6 +14,9 @@ export interface LayerEvent {
   delegated?: boolean;
 }
 
+/** Resultado de `approve`/`reject` que a API devolve no evento `action` (status da `pending_action`). */
+export type ConfirmationStatus = 'pending' | 'approved' | 'rejected' | 'expired' | 'failed';
+
 export interface ToolCallItem {
   toolUseId: string;
   name: string;
@@ -34,8 +37,10 @@ export interface ConfirmationRequest {
   expiresAt: string;
   createdAt: string;
   costEstimateUsd?: number;
-  status: 'pending' | 'approved' | 'rejected' | 'expired';
+  status: ConfirmationStatus;
   targetAgent?: AgentTarget;
+  /** Frase do resultado da decisão (vem do servidor: comando criado, motivo da falha...). */
+  detail?: string;
 }
 
 export interface UsageMetrics {
@@ -106,7 +111,8 @@ export interface ChatThread {
   createdAt: string;
   updatedAt: string;
   messageCount: number;
-  spentUsd: number;
+  /** Só existe depois que a conversa foi aberta (a lista da API não traz o gasto). */
+  spentUsd?: number;
   status: 'active' | 'awaiting_confirmation' | 'completed';
 }
 
@@ -117,4 +123,33 @@ export interface RoutingNodeState {
   active: boolean;
   pulseCount: number;
   lastAction?: string;
+}
+
+/** Estado do grafo de roteamento alimentado pelos eventos do turno. */
+export interface Roteamento {
+  ativo: AgentTarget | null;
+  ultimo: AgentTarget | null;
+  despachando: boolean;
+}
+
+/** O que o painel "Trabalho dos agentes" mostra: camada, ferramentas e roteamento do turno corrente. */
+export interface Atividade {
+  layer: AgentLayer;
+  model: string;
+  effort: string;
+  delegated: boolean;
+  pensando: boolean;
+  tools: ToolCallItem[];
+  roteamento: Roteamento;
+}
+
+export interface AvisoDoChat {
+  tipo: 'info' | 'erro';
+  texto: string;
+  tentarDeNovo?: () => void;
+}
+
+export interface Carga {
+  estado: 'carregando' | 'pronto' | 'erro';
+  erro: string | null;
 }

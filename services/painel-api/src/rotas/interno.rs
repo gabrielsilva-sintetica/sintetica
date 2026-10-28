@@ -47,6 +47,8 @@ pub fn rotas() -> Router<AppState> {
         // B10: repositório vivo e coleções/conexões/pendências (módulos próprios)
         .merge(super::interno_repo::rotas())
         .merge(super::interno_colecoes::rotas())
+        // Drive (agente v2, T4): listar, buscar, ler texto, salvar texto, criar pasta
+        .merge(super::interno_drive::rotas())
 }
 
 // ---------------------------------------------------------------- credencial
@@ -110,11 +112,11 @@ fn limite(q: &HashMap<String, String>, padrao: i64) -> i64 {
     texto(q, "limit").and_then(|v| v.parse::<i64>().ok()).unwrap_or(padrao).clamp(1, 200)
 }
 
-fn ler_corpo<T: DeserializeOwned>(corpo: &Bytes) -> Result<T, AppError> {
+pub(super) fn ler_corpo<T: DeserializeOwned>(corpo: &Bytes) -> Result<T, AppError> {
     serde_json::from_slice(corpo).map_err(|e| AppError::ValidationFailed(format!("Corpo JSON inválido: {e}")))
 }
 
-fn chave_idempotencia(h: &HeaderMap) -> Option<String> {
+pub(super) fn chave_idempotencia(h: &HeaderMap) -> Option<String> {
     h.get("idempotency-key")
         .and_then(|v| v.to_str().ok())
         .map(str::trim)
@@ -124,7 +126,7 @@ fn chave_idempotencia(h: &HeaderMap) -> Option<String> {
 
 /// Em escritas idempotentes o registro de auditoria guarda a resposta; reenviar a mesma chave devolve essa resposta.
 /// O lock de aviso serializa duas chamadas simultâneas com a mesma chave até o fim da transação.
-async fn resposta_anterior(tx: &mut Transaction<'_, Postgres>, acao: &str, chave: &str) -> Result<Option<Value>, AppError> {
+pub(super) async fn resposta_anterior(tx: &mut Transaction<'_, Postgres>, acao: &str, chave: &str) -> Result<Option<Value>, AppError> {
     sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
         .bind(format!("{acao}:{chave}"))
         .execute(&mut **tx)
@@ -138,7 +140,7 @@ async fn resposta_anterior(tx: &mut Transaction<'_, Postgres>, acao: &str, chave
     Ok(r.flatten())
 }
 
-async fn auditar(
+pub(super) async fn auditar(
     tx: &mut Transaction<'_, Postgres>,
     sessao: &Sessao,
     acao: &str,
@@ -203,7 +205,13 @@ async fn ler_state(State(state): State<AppState>, _s: Sessao) -> Result<Json<Val
                     FROM painel.pending_actions
                    WHERE status = 'pending' AND created_at > now() - make_interval(mins => $1::int)
                    ORDER BY created_at DESC LIMIT 3) x),
-          'agents_online', (SELECT count(*) FROM painel.agents WHERE status IN ('online','idle','busy'))
+          'agents_online', (SELECT count(*) FROM painel.agents WHERE status IN ('online','idle','busy')),
+          'expiring', (
+            SELECT coalesce(jsonb_agg(jsonb_build_object('slug', x.slug, 'expires_at', x.expires_at, 'days_left', x.days_left) ORDER BY x.expires_at), '[]'::jsonb)
+            FROM (SELECT slug, expires_at, floor(extract(epoch FROM expires_at - now()) / 86400)::int AS days_left
+                    FROM painel.connections
+                   WHERE expires_at IS NOT NULL AND expires_at <= now() + interval '14 days'
+                   ORDER BY expires_at LIMIT 5) x)
         )
         "#,
     )
@@ -446,7 +454,17 @@ async fn ler_usage(State(state): State<AppState>, _s: Sessao, Query(q): Filtros)
             .transpose()
     };
     let (de, ate) = (data("from")?, data("to")?);
-    let grupo = texto(&q, "group");
+    Ok(Json(consultar_usage(&state.pool, de, ate, texto(&q, "group")).await?))
+}
+
+/// Custo agregado de `painel.llm_usage`: `{from, to, group, total:{...}, groups:[{key, cost_usd, input_tokens, output_tokens,
+/// cache_write_tokens, cache_read_tokens, calls}]}`. `groups` fica vazio sem `group`. Usada pela porta interna e por `GET /v1/painel/usage`.
+pub(super) async fn consultar_usage(
+    pool: &sqlx::PgPool,
+    de: Option<NaiveDate>,
+    ate: Option<NaiveDate>,
+    grupo: Option<String>,
+) -> Result<Value, AppError> {
     if let Some(g) = &grupo {
         if !matches!(g.as_str(), "layer" | "model" | "day") {
             return Err(AppError::ValidationFailed("'group' deve ser layer, model ou day".to_string()));
@@ -479,40 +497,27 @@ async fn ler_usage(State(state): State<AppState>, _s: Sessao, Query(q): Filtros)
     .bind(de)
     .bind(ate)
     .bind(grupo)
-    .fetch_one(&state.pool)
+    .fetch_one(pool)
     .await?;
-    Ok(Json(v))
+    Ok(v)
 }
 
-/// Caminho de MD: relativo, sem `..`, só `.md`, fora de arquivos de segredo (mesma regra do agente, repetida aqui).
+/// Caminho de MD: relativo, só `.md`. Sem filtro de segredo (decisão do Gabriel, 2026-10-28); a chave da `continuity_docs`
+/// é o caminho exato, então `..` e `.` não levam a lugar nenhum além de "não encontrado".
 fn caminho_md_ok(p: &str) -> bool {
-    let baixo = p.to_lowercase();
-    !p.is_empty()
-        && p.len() <= 300
-        && baixo.ends_with(".md")
-        && !p.starts_with('/')
-        && !p.contains('\\')
-        && !p.contains('\0')
-        && !p.split('/').any(|s| s == ".." || s == "." || s.is_empty())
-        && !["secret", "credential", "password", "senha", "token", "private", ".env", ".git/", ".ssh", ".pem", ".key", "id_rsa"]
-            .iter()
-            .any(|ruim| baixo.contains(ruim))
+    !p.is_empty() && p.len() <= 300 && p.to_lowercase().ends_with(".md") && !p.starts_with('/') && !p.contains('\\') && !p.contains('\0')
 }
 
 /// Texto de um MD de repositório. A API é dona da lista de repositórios permitidos (`PAINEL_REPOS_PERMITIDOS`);
 /// o texto vem do espelho em `continuity_docs` (a versão mais recente salva pelos agentes).
 async fn ler_repo_md(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
-    let repo = texto(&q, "repo")
-        .or_else(|| state.config.repos_permitidos.first().cloned())
-        .ok_or_else(|| AppError::ValidationFailed("Informe 'repo'".to_string()))?;
+    let repo = texto(&q, "repo").unwrap_or_else(|| state.config.repo_padrao());
     let path = texto(&q, "path").ok_or_else(|| AppError::ValidationFailed("Informe 'path'".to_string()))?;
-    if !state.config.repos_permitidos.iter().any(|r| *r == repo) {
-        return Err(AppError::Forbidden(format!("O repositório '{repo}' não está na lista permitida")));
+    if !state.config.repo_permitido(&repo) {
+        return Err(AppError::Forbidden(format!("O repositório '{repo}' não está na lista PAINEL_REPOS_PERMITIDOS")));
     }
     if !caminho_md_ok(&path) {
-        return Err(AppError::ValidationFailed(
-            "Caminho recusado: use um .md relativo, sem '..' e fora de arquivos de segredo".to_string(),
-        ));
+        return Err(AppError::ValidationFailed("Caminho recusado: use o caminho relativo de um arquivo .md".to_string()));
     }
     let v: Option<Value> = sqlx::query_scalar(
         r#"
