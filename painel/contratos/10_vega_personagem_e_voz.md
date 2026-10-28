@@ -45,6 +45,7 @@
 
 ## 4. Visual (resumo; a construção está na branch B8)
 - **Monograma (o rosto):** a geometria é a da animação oficial, já portada no `Emblem` do `packages/ui` (cinco traços: barra de cima, duas pernas do Λ, haste em duas metades). Não se redesenha a letra: o Vega é o monograma vivo.
+  - **Luz, não traço chapado** (decisão do Gabriel, 2026-10-28): o monograma é **branco e luminoso**, como a logo principal BW da Sintetica (branco com brilho suave sobre preto). Leva núcleo branco com degradê para o lilás nas pontas, brilho lilás e halo violeta difuso. O halo muda pelo estado: bronze quando espera você, vermelho no erro, discreto de máscara. Nunca traço roxo chapado, opaco ou com contorno.
   - Cada traço tem papel: a **barra de cima** é o manager (decide), as **duas pernas do Λ** são o worker (executa), a **haste** é o scout (procura e informa).
   - As **pontas** do monograma são as portas das conexões: das pontas saem os trilhos até cada ponta do A2A.
 - **Estrela (secundária):** três barras cruzadas a 0°, 60° e 120°. Só como detalhe.
@@ -53,7 +54,7 @@
 - **Abertura do painel:** uma vez por sessão, sem segurar o conteúdo (o painel já está carregado por baixo): o Corte (três riscos de garra) abre a tela e revela a máscara e o nome VEGA; os riscos viram o monograma; da estrela Vega saem as conexões, como uma constelação, até as pontas do A2A. Dura no máximo 2,2 s, qualquer tecla, clique ou toque pula, e com movimento reduzido vira um quadro final curto.
 - **Conexões com o A2A:** o caminho real dos dados fica visível: Vega ↔ API do painel ↔ Supabase ↔ Grok Bot ↔ cada ferramenta (Claude Code, Antigravity, GPT, Cursor Cloud, Colab, Sim Studio, shell). Cada trilho mostra o estado da ponta, o sentido do dado (comando indo, evento voltando) e o último batimento.
 - **Assinatura:** VEGA em traço fino e arredondado, caixa alta, bem espaçado, com as letras da marca: V como Λ invertido, E de três barras e A sem travessão (V≡GΛ). Desenhada em SVG, não em fonte. Assinatura completa: "VEGA · SINTETICA".
-- **Cores com papel:** lilás `#B1AAE4` é o Vega (a máquina); branco `#F4F3F0` é o Gabriel e o Bruno (a pessoa); bronze (`--warm`) é o que precisa de decisão humana; `--danger` é erro. Fundo preto da marca. O lilás é a cor do personagem e não decide o roxo oficial do painel (pendência do contrato 09).
+- **Cores com papel:** o símbolo do Vega é luz branca com halo lilás e violeta (acima). Nos textos e nas mensagens, lilás `#B1AAE4` continua sendo o Vega (a máquina) e branco `#F4F3F0` o Gabriel e o Bruno (a pessoa); bronze (`--warm`) é o que precisa de decisão humana; `--danger` é erro. Fundo preto da marca. O lilás é a cor do personagem e não decide o roxo oficial do painel (pendência do contrato 09).
 - **Estados** (os nomes valem no código):
 
 | Estado | Monograma | Garra |

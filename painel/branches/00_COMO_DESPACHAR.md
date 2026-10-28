@@ -17,6 +17,7 @@
 | B7 `feat/painel-polimento-visual` | **Antigravity** | componentes e acabamento visual (só acrescenta em `packages/ui`) |
 | B8 `feat/painel-vega` (passada 1) | **Claude Code** (feita em 2026-10-28, a pedido do Gabriel) | lógica, estados, reações, voz no agente; aceite B8-1 a B8-10 verde |
 | B8-2 `feat/painel-vega` (passada 2, mesmo worktree) | **Antigravity** | componentes de alto nível: monograma, máscara, abertura, mapa A2A, abas |
+| B8-3 `feat/painel-vega` (passada 3, mesmo worktree) | **Antigravity** | geração de imagem e vídeo e acabamento final; respeita `B8-3_NAO_MODIFICAR.md` |
 | B9 `feat/painel-ligacao-real` | **Antigravity** | ligar chat e telas à API real (BFF com SSE, sem fallback de dado falso) |
 | B10 `feat/painel-agente-v2` | **Claude Code (daqui)** | ferramentas novas do agente (repositório vivo, coleções, Drive, conexões) |
 | B4 `feat/colab-runner` | **Claude Code (daqui, WSL)** | a CLI do Colab só roda no WSL |
@@ -58,6 +59,7 @@ da resposta é o estado do Git.
 | B7 | `feat/painel-polimento-visual` | `B7_feat-painel-polimento-visual.md` |
 | B8 | `feat/painel-vega` | `B8_feat-painel-vega.md` (passada 1, feita) |
 | B8-2 | `feat/painel-vega` (abra `C:\dev\Sintetica-wt\painel-vega`; não corte worktree novo) | `B8-2_feat-painel-vega-alto-nivel.md` |
+| B8-3 | `feat/painel-vega` (o mesmo worktree) | `B8-3_feat-painel-vega-acabamento-final.md` (lê `B8-3_NAO_MODIFICAR.md` e `B8-3_MELHORAR.md`) |
 | B9 | `feat/painel-ligacao-real` | `B9_feat-painel-ligacao-real.md` (só depois do merge da onda B) |
 No Antigravity, abra a pasta do worktree (`C:\dev\Sintetica-wt\<slug>`) como workspace depois que o agente a criar; um workspace por branch.
 

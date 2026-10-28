@@ -45,7 +45,7 @@ Drive: só arquivo grande quando houver necessidade (ID e link; índices em MD n
 | D9 | **Merge por onda**, não por branch | as branches B dependem das A prontas; você disse "merge só no final de tarefas": uma onda é uma tarefa | **decidido pelo Gabriel** ("organize as branches como sugeriu", 2026-10-28) |
 | D10 | Identificadores e JSON em inglês; interface e docs em PT-BR | tipos gerados e ferramentas externas; leitura humana em português | **minha** |
 | D11 | Nome padrão de ADR/MD: sem códigos internos de regra (por extenso) | você pediu isso | seguindo você |
-| D12 | **O agente do painel se chama Vega**: estrela (identidade oficial) e garra (brincadeira interna com o Vega do Street Fighter, só desenhada com as três barras). Personagem, voz e brincadeira no contrato 10, que entra na BASE do agente; construção na B8 | metáfora da estrela-guia e as três lâminas parecidas com as três barras da marca; uso interno, sem registro | **decidido pelo Gabriel** (2026-10-28); o ADR sai no merge da onda B |
+| D12 | **O agente do painel se chama Vega**: monograma da marca em luz branca como rosto (revisão de 2026-10-28; a estrela ficou secundária), garra e máscara como brincadeira interna com o Vega do Street Fighter, só desenhadas no traço da marca. Personagem, voz e brincadeira no contrato 10, que entra na BASE do agente; construção na B8 | metáfora da estrela-guia e as três lâminas parecidas com as três barras da marca; uso interno, sem registro | **decidido pelo Gabriel** (2026-10-28); o ADR sai no merge da onda B |
 
 ## 4. Estrutura do repositório (alvo)
 ```
@@ -83,7 +83,7 @@ Já existem: `a2a/`, `contexto/`, `processo/`, `continuidade/`.
 | | B5 | `feat/cursor-delegacao` | **Antigravity** | `agentes/cursor` | A7 |
 | | B6 | `feat/painel-drive` | **Antigravity** | `crates/conector-drive` | autorização Google |
 | | B7 | `feat/painel-polimento-visual` | **Antigravity** | `packages/ui` (só acréscimos), shell, login, ativos aplicados | A5, A6 |
-| | B8 | `feat/painel-vega` | Claude Code (passada 1, feita) → **Antigravity** (B8-2, alto nível) | `packages/vega`, página Vega, contrato 10 na BASE do agente | A4, A5, contrato 10 |
+| | B8 | `feat/painel-vega` | Claude Code (passada 1) → **Antigravity** (B8-2) → verificação do Claude Code → **Antigravity** (B8-3, geração e acabamento final) | `packages/vega`, página Vega, contrato 10 na BASE do agente | A4, A5, contrato 10 |
 | **C** | C1 | `feat/painel-deploy` | Claude Code | `infra/` (**infra viva**) | A e B mergeadas |
 | Merge | 99 | agente de merge (um por onda) | Claude Code | a main | todas da onda |
 **Divisão (decisão do Gabriel, 2026-10-28):** componentes, APIs e estrutura de integrações vão para o **Antigravity** (tokens baratos); decisão de arquitetura, API do Claude, infra viva (Supabase, Fly, Vercel), WSL/Colab e merge ficam no **Claude Code**; código básico repetível vai para o **Cursor Cloud** depois que B5 existir. Agente em nuvem commita e dá push na própria branch de trabalho; agente local não commita até o fim.
