@@ -44,7 +44,7 @@ Base:        processo/base_standard_rituals_v2/06_BRANCH_E_SEGMENTACAO.md e 07_M
 ---
 
 ## Como nasce e vive uma branch
-1. Packet/plano com `branch`, `touch`, `do_not_touch`, `acceptance`, **lista exata do que ler** (E7).
+1. Packet/plano com `branch` e o pedido; `touch`, `do_not_touch`, `acceptance` e a lista do que ler (E7) são opcionais: ajudam, nunca travam.
 2. Nome: `feat/<frente>-<recorte>` · `fix/<id>-<recorte>` · `chore/docs-<recorte>` · `polish/pos-merge-<data>` (só depois do merge, E5).
 3. `ref_commit` = hash da base no corte.
 4. **MD de execução criado no ato 1** (`templates/MD_EXECUCAO_BRANCH.md` no v2) e atualizado a cada tópico (E4).

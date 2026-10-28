@@ -1,0 +1,14 @@
+# docs/memorias — o que os agentes aprenderam sobre este projeto
+
+> Regra R11 (`processo/01_REGRAS_DE_EXECUCAO.md`): ao fim de **toda** execução o agente salva aqui as memórias do projeto, para o próximo agente e o Vega continuarem sem perguntar. Nome: `AAAA-MM-DD--<agente>--<assunto>.md`. Modelo: `_MODELO.md`. Só nomes de variáveis, nunca valores.
+
+## Índice (mais recente primeiro; uma linha por memória)
+| Data | Agente | Assunto | Arquivo |
+|---|---|---|---|
+| 2026-10-28 | claude-code | Painel no ar: deploy, Vega com terminal e BASE, Supabase, travas removidas (R10) | `2026-10-28--claude-code--painel-no-ar-e-vega.md` |
+
+## Arquivos desta pasta
+- `README.md` (este índice) · `_MODELO.md` (modelo) · as memórias datadas.
+
+## Conexões
+Fechamento de sessão: `processo/04_RITUAL_DE_SESSAO.md` (passo 8). Continuidade: `continuidade/` e a tela Continuidade do painel. Como o Vega usa: `services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md` (seção 7).

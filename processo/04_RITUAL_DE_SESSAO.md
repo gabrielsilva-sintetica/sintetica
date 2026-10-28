@@ -19,6 +19,7 @@ Pedido misto: separa (primeiro L, depois packet para E).
 ## 2. Abertura (tipo E)
 Ordem fixa (E11):
 1. `CLAUDE.md` da raiz e da pasta de trabalho.
+   Em seguida `docs/memorias/README.md` do projeto e as memórias mais recentes do assunto (R11).
 2. **MD de execução da branch** (bloco `RETOMADA` no topo) e a lista **Ler/Touch/Do not touch**.
 3. Última entrada do relatório/Session End anterior.
 4. `git status -sb` e `git log -5` (só aqui, uma vez).
@@ -39,8 +40,9 @@ Ordem (não inverter):
 3. Rodar o teste **da branch** (ou do chunk grande), não de cada arquivo (E3).
 4. Relatórios do dia (v2 `13_RELATORIOS`): execuções; modificações estruturais/críticas; features e correções em linguagem de negócio.
 5. Migration/env/banco/config tocados → `git status`, commit e **push** (R8).
-6. Se o trabalho era packet: marcar complete/fail com a evidência do aceite.
+6. Se o trabalho era packet: marcar complete/fail com o resultado e a evidência (se houver). Aceite é opcional e nunca trava.
 7. Atualizar a `ENV_E_CHAVES.md` / registro de chaves se algo mudou (R5, R6).
+8. **Salvar as memórias do agente sobre o projeto** em `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md` no repositório do projeto (modelo em `docs/memorias/_MODELO.md`) e acrescentar a linha no índice `docs/memorias/README.md` (R11). Sem essa memória o fechamento não está completo.
 
 ## 5. Higiene de pastas (depois de merge + testes + OK do Gabriel)
 1. Informar resultado (ok ou lista de erros) e o que foi mesclado.

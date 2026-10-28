@@ -60,6 +60,14 @@ Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot
 - **Uma trava existente impede a execução?** Remova e avise; não peça licença.
 - **Por quê (2026-10-28):** travas criadas sem pedido (lista de repositórios, filtros de segredo, raiz do Drive, regra de aceite do packet, expiração de token, limite de login) impediram o próprio sistema de funcionar.
 
+## R11 — Memórias do agente viram MD do projeto no fim de cada execução
+- Ao fim de **toda** execução (sessão, branch, packet, conversa longa), o agente salva **as memórias que aprendeu sobre o projeto** em um MD no **repositório do projeto que está sendo executado**: `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md` (modelo em `docs/memorias/_MODELO.md`) e acrescenta uma linha no índice `docs/memorias/README.md`.
+- Conteúdo: estado do projeto, decisões e o porquê, armadilhas e comandos que funcionaram, caminhos e contas usados (só nomes de variáveis, nunca valores: R5), **como continuar** (próximos passos exatos) e pendências. É o que o próximo agente e o Vega leem para continuar sem perguntar.
+- Isso vale **além** do MD de execução, do Session End e dos MDs de continuidade: eles contam o que foi feito; a memória conta o que se aprendeu e como seguir.
+- No início de uma execução sobre um projeto, o agente (e o Vega) lê `docs/memorias/README.md` e as memórias mais recentes ligadas ao assunto.
+- **Como o Vega salva:** pelo terminal, no clone `/work/sintetica` (ou do projeto), grava o MD, commita e dá push direto na `main` (só arquivos de `docs/memorias/`) e registra o caminho na coleção `memorias` do Supabase. Memória nunca espera confirmação nem aprovação.
+- **Por quê:** sem memória no repositório, cada agente novo recomeça do zero e o sistema para de rodar liso.
+
 ---
 
 ## Teste de pronto deste artigo

@@ -52,8 +52,8 @@ const CABECALHO =
 const SECOES_OBRIGATORIAS: Record<string, { rotulo: string; secoes: string[] }> = {
   "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md": { rotulo: "do contrato 07", secoes: ["## 5. Roteamento", "## 6. Rituais"] },
   "painel/contratos/11_geracao_de_midia_e_frontend.md": { rotulo: "do contrato 11", secoes: ["## 1. Qual gerador para quê", "## 5. Ligação com o repositório de front-end"] },
-  "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md": { rotulo: "do guia do painel", secoes: ["## 1. Quem você é", "## 4. Como mexer no próprio painel"] },
-  "services/agente/instrucoes/GUIA_DO_BANCO.md": { rotulo: "do guia do banco", secoes: ["## 5. O que você não pode fazer", "## 6. Ainda não existe"] },
+  "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md": { rotulo: "do guia do painel", secoes: ["## 1. Quem você é", "## 4. Como mexer no próprio painel", "## 6. Regra R10"] },
+  "services/agente/instrucoes/GUIA_DO_BANCO.md": { rotulo: "do guia do banco", secoes: ["## 5. Limites reais", "## 6. Coleções, registros e buckets"] },
 };
 
 export interface ResultadoDaBase {

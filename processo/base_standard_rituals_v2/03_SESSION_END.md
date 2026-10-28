@@ -66,6 +66,15 @@ abandonada. A próxima IA vai reler o repo. Isso viola T.
 
 ---
 
+## 2.1 Memórias do agente (obrigatório, depois dos relatórios)
+Ao fim de toda execução o agente salva o que aprendeu sobre o projeto em MD no
+repositório do projeto: `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md`
+(estado, decisões e porquês, armadilhas, comandos que funcionaram, como
+continuar, pendências; só nomes de variáveis, nunca valores) e acrescenta a
+linha no índice `docs/memorias/README.md`. É o que o próximo agente lê na
+abertura para continuar sem perguntar. Vale além dos três relatórios e dos MDs
+de continuidade.
+
 ## 3. Os três relatórios, em uma frase cada
 
 Detalhe de formato: `13_RELATORIOS.md`.

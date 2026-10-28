@@ -19,7 +19,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 - MD de execução no ato 1 e atualizado a cada tópico (E4). Plano de branch não se commita antes de executar (B2).
 - **Toda pasta tem um MD** de arquivos e conexões (R3). Env table viva, **só nomes de variáveis, nunca valores** (R5).
 - Se não consegue executar algo: avise **na hora** com código, onde rodar e para quê (R7). Falha de ferramenta: aviso imediato em mensagem própria.
-- **Toda resposta de fechamento começa pelo estado do Git** (B4).
+- **Toda resposta de fechamento começa pelo estado do Git** (B4). **Ao fim de toda execução, salve as memórias do projeto em `docs/memorias/` (R11)**, para o Vega e o próximo agente continuarem sem perguntar.
 - **Segurança proporcional, combinada antes, nunca automática (R10):** não crie trava, filtro, confirmação, expiração de chave, regra de aceite nem remoção de segredo por conta própria; o painel é interno, só do Gabriel. Valores de chaves vão em MD privado fora do Git; arquivos do Git só levam nomes (R5). DNS/servidor só por necessidade absoluta, com registro (R6).
 - Criar remote, repositório público ou deploy externo: só pergunta se houver dúvida de qual conta usar (contas mapeadas em `docs/ambiente/INFRAESTRUTURA.md` não precisam de pergunta).
 

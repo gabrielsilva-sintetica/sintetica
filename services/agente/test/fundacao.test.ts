@@ -66,9 +66,9 @@ describe("camadas (contrato 07, seção 2)", () => {
 /** Seções que o montador exige por arquivo (contrato 07 e guia do banco). */
 function secoesExigidas(rel: string): string {
   if (rel.includes("07_agente")) return "\r\n## 5. Roteamento\r\nx\r\n## 6. Rituais\r\ny\r\n";
-  if (rel.includes("GUIA_DO_BANCO")) return "\r\n## 5. O que você não pode fazer\r\nx\r\n## 6. Ainda não existe\r\ny\r\n";
+  if (rel.includes("GUIA_DO_BANCO")) return "\r\n## 5. Limites reais\r\nx\r\n## 6. Coleções, registros e buckets\r\ny\r\n";
   if (rel.includes("11_geracao")) return "\r\n## 1. Qual gerador para quê\r\nx\r\n## 5. Ligação com o repositório de front-end\r\ny\r\n";
-  if (rel.includes("GUIA_DO_PAINEL")) return "\r\n## 1. Quem você é\r\nx\r\n## 4. Como mexer no próprio painel\r\ny\r\n";
+  if (rel.includes("GUIA_DO_PAINEL")) return "\r\n## 1. Quem você é\r\nx\r\n## 4. Como mexer no próprio painel\r\ny\r\n## 6. Regra R10\r\nz\r\n";
   return "";
 }
 
@@ -100,7 +100,7 @@ describe("BASE cacheável", () => {
   });
 
   it("falha se o guia do banco perder a seção 'Ainda não existe' ou a de limites", () => {
-    for (const faltando of ["## 6. Ainda não existe", "## 5. O que você não pode fazer"]) {
+    for (const faltando of ["## 6. Coleções, registros e buckets", "## 5. Limites reais"]) {
       const dir = mkdtempSync(path.join(tmpdir(), "base-"));
       for (const rel of ARQUIVOS_DA_BASE) {
         mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
@@ -123,11 +123,11 @@ describe("BASE cacheável", () => {
     assert.ok(idx("docs/integracoes/agente.md") < idx("services/agente/instrucoes/GUIA_DO_BANCO.md"));
   });
 
-  it("a BASE real traz o guia do banco, com a seção 'Ainda não existe' e só ferramentas do catálogo", () => {
+  it("a BASE real traz o guia do banco, com a seção de coleções e só ferramentas do catálogo", () => {
     const base = montarBase(RAIZ);
     const guia = base.texto.slice(base.texto.indexOf('<arquivo caminho="services/agente/instrucoes/GUIA_DO_BANCO.md">'));
-    assert.ok(guia.includes("## 6. Ainda não existe"));
-    assert.ok(guia.includes("Coleções, registros e buckets não têm ferramenta para você"));
+    assert.ok(guia.includes("## 6. Coleções, registros e buckets"));
+    assert.ok(guia.includes("Buckets privados já criados"));
     // toda ferramenta citada com crase na seção 1 do guia existe no catálogo (o guia não pode inventar ferramenta)
     const secao1 = guia.slice(guia.indexOf("## 1."), guia.indexOf("## 2."));
     const nomes = [...secao1.matchAll(/`([a-z_]+)`/g)]
@@ -278,17 +278,25 @@ const PACKET_VALIDO = {
   budget_hint: { layer: "worker" },
 };
 
-describe("rascunhar_packet recusa aceite não verificável", () => {
+describe("rascunhar_packet: sem regra de aceite (só formato quebrado é erro)", () => {
   it("aceita um packet completo", () => assert.equal(validarRascunho(PACKET_VALIDO).ok, true));
-  it("recusa sem acceptance", () => {
-    const r = validarRascunho({ ...PACKET_VALIDO, acceptance: [] });
-    assert.equal(r.ok, false);
+  it("aceita sem acceptance, com acceptance vazio, em texto livre ou em lista de qualquer forma", () => {
+    const { acceptance: _a, ...semAceite } = PACKET_VALIDO;
+    assert.equal(validarRascunho(semAceite).ok, true);
+    for (const acceptance of [[], "Pronto quando o Gabriel gostar", [{ id: "A", check: "x", verify: "command" }], [{ id: "A", check: "x", verify: "manual" }], ["só uma frase"]]) {
+      assert.equal(validarRascunho({ ...PACKET_VALIDO, acceptance }).ok, true, JSON.stringify(acceptance));
+    }
   });
-  it("recusa command sem comando, manual sem resultado esperado e campo extra", () => {
-    assert.equal(validarRascunho({ ...PACKET_VALIDO, acceptance: [{ id: "A", check: "x", verify: "command" }] }).ok, false);
-    assert.equal(validarRascunho({ ...PACKET_VALIDO, acceptance: [{ id: "A", check: "x", verify: "manual" }] }).ok, false);
+  it("aceita sem read, touch e do_not_touch (ou vazios)", () => {
+    const { read: _r, touch: _t, do_not_touch: _d, ...semListas } = PACKET_VALIDO;
+    assert.equal(validarRascunho(semListas).ok, true);
+    assert.equal(validarRascunho({ ...PACKET_VALIDO, read: [], touch: [], do_not_touch: [] }).ok, true);
+  });
+  it("formato quebrado continua erro: campo extra, branch fora do padrão, aceite com tipo errado", () => {
     assert.equal(validarRascunho({ ...PACKET_VALIDO, intruso: true }).ok, false);
     assert.equal(validarRascunho({ ...PACKET_VALIDO, branch: "main" }).ok, false);
+    assert.equal(validarRascunho({ ...PACKET_VALIDO, acceptance: 42 }).ok, false);
+    assert.equal(validarRascunho({ ...PACKET_VALIDO, acceptance: { id: "A" } }).ok, false);
   });
 });
 
@@ -309,7 +317,11 @@ describe("espelho zod do contrato 04 não diverge do JSON Schema real", () => {
     const j = (v: unknown) => JSON.stringify(v);
     assert.equal(j(p["assignee"].properties.tool.enum), j(["claude_code", "antigravity", "gpt", "cursor_cloud", "colab"]));
     assert.equal(j(p["budget_hint"].properties.layer.enum), j(["scout", "worker", "manager"]));
-    assert.equal(j(p["acceptance"].items.properties.verify.enum), j(["command", "manual", "file_exists", "grep"]));
+    assert.equal(j(p["acceptance"].type), j(["array", "string"]), "acceptance é dado livre: lista ou texto");
+    assert.equal(p["acceptance"].items, undefined, "sem regra sobre o conteúdo dos itens");
+    assert.equal(p["acceptance"].minItems, undefined);
+    assert.equal(p["read"].minItems, undefined);
+    assert.equal(p["touch"].minItems, undefined);
     assert.equal(j(p["delegation"].properties.may_delegate_to.items.enum), j(["cursor_cloud", "colab"]));
     assert.equal(p["branch"].pattern, "^(feat|fix|chore|assets|polish)/[a-z0-9._-]+$");
     assert.equal(p["ref_commit"].pattern, "^[0-9a-f]{7,40}$");
