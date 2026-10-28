@@ -1,19 +1,19 @@
 'use client';
 
 import React from 'react';
-import { VegaMarca } from '@painel/vega';
+import { VegaMascara } from '@painel/vega';
 
 interface ChatLoadingStateProps {
-  /** Ex.: "Manager (claude-opus-5-5)". Sem isto, só "Agente". */
+  /** Ex.: "Manager (claude-opus-5-5)". Sem isto, só o nome do Vega. */
   etiqueta?: string;
 }
 
-export const ChatLoadingState: React.FC<ChatLoadingStateProps> = ({ etiqueta = 'Agente' }) => {
+export const ChatLoadingState: React.FC<ChatLoadingStateProps> = ({ etiqueta }) => {
   return (
     <div
       data-testid="chat-loading-state"
       role="status"
-      aria-label="Agente gerando resposta..."
+      aria-label="Vega gerando resposta..."
       style={{
         display: 'flex',
         alignItems: 'flex-start',
@@ -26,18 +26,21 @@ export const ChatLoadingState: React.FC<ChatLoadingStateProps> = ({ etiqueta = '
         margin: '12px 0',
       }}
     >
-      {/* O rosto do agente pensando (o contêiner já é o status com rótulo; a marca é decorativa). */}
-      <div style={{ width: '28px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <VegaMarca estado="pensando" tamanho={28} decorativo brilho={false} />
+      {/* A máscara do Vega no carregando (contrato 10; o contêiner já é o status com rótulo, a máscara é decorativa). */}
+      <div style={{ width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <VegaMascara tamanho={32} decorativo animado />
       </div>
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--accent-hi, #c084fc)' }}>
-            {etiqueta}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--text-primary, #fff)' }}>
+            VEGA
           </span>
+          {etiqueta ? (
+            <span style={{ fontSize: '11px', color: 'var(--accent-hi, #c084fc)' }}>{etiqueta}</span>
+          ) : null}
           <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-            Processando fluxo e consultando ferramentas...
+            pensando e consultando as ferramentas…
           </span>
         </div>
 

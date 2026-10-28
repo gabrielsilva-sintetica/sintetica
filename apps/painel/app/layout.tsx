@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
 import '@painel/ui/globals.css';
+import { AberturaDoSite } from '../features/vega/AberturaDoSite';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://painel.sintetica.ai'),
@@ -58,6 +59,7 @@ export default function RootLayout({
           minHeight: '100dvh',
         }}
       >
+        <AberturaDoSite />
         {children}
       </body>
     </html>

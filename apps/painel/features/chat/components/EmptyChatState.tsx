@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Sparkles, Bot, Zap, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Bot, Zap, ShieldCheck } from 'lucide-react';
+import { VegaAoVivo } from '@painel/vega';
 
 interface EmptyChatStateProps {
   onSelectPrompt: (prompt: string) => void;
@@ -40,22 +41,35 @@ export const EmptyChatState: React.FC<EmptyChatStateProps> = ({ onSelectPrompt }
         margin: 'auto',
       }}
     >
-      {/* Ilustração SVG de Marca Sintetica */}
+      {/* O rosto do Vega (monograma em luz branca, no estado vivo), sobre as luzes do núcleo */}
       <div
+        aria-hidden="true"
         style={{
-          width: '72px',
-          height: '72px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, rgba(10, 10, 12, 0.8) 70%)',
-          border: '1px solid var(--border-accent, rgba(168, 85, 247, 0.45))',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginBottom: '20px',
-          boxShadow: '0 0 30px rgba(168, 85, 247, 0.3)',
+          position: 'relative',
+          width: '200px',
+          height: '200px',
+          display: 'grid',
+          placeItems: 'center',
+          marginBottom: '8px',
         }}
       >
-        <Sparkles size={32} color="var(--accent-hi, #c084fc)" />
+        <img
+          src="/painel/vega/nucleo-luzes-1280.webp"
+          alt=""
+          style={{
+            position: 'absolute',
+            inset: '-30%',
+            width: '160%',
+            height: '160%',
+            objectFit: 'cover',
+            mixBlendMode: 'screen',
+            opacity: 0.55,
+            maskImage: 'radial-gradient(circle, #000 30%, transparent 70%)',
+            WebkitMaskImage: 'radial-gradient(circle, #000 30%, transparent 70%)',
+            pointerEvents: 'none',
+          }}
+        />
+        <VegaAoVivo tamanho={150} style={{ position: 'relative' }} />
       </div>
 
       <h2
@@ -68,7 +82,7 @@ export const EmptyChatState: React.FC<EmptyChatStateProps> = ({ onSelectPrompt }
           margin: '0 0 8px 0',
         }}
       >
-        Agente Central do Painel A2A
+        Vega
       </h2>
 
       <p
@@ -80,8 +94,8 @@ export const EmptyChatState: React.FC<EmptyChatStateProps> = ({ onSelectPrompt }
           margin: '0 0 28px 0',
         }}
       >
-        Orquestração com o modelo Opus 5.5 (camada Manager), delegação otimizada para
-        Scout/Worker, cache de prompt estrito e roteamento animado para agentes especialistas.
+        O agente do painel A2A da Sintetica. Lê os eventos, roteia o trabalho entre Claude Code, Antigravity,
+        Grok, Cursor e Colab, e chama você quando precisa de uma decisão.
       </p>
 
       {/* Sugestões Rápidas */}

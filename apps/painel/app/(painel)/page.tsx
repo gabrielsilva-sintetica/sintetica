@@ -16,6 +16,8 @@ import {
 } from '@painel/ui';
 import { useCommandCenter } from '../../features/comando/useCommandCenter';
 import { CartaoDeChavesVencendo } from '../../features/conexoes/ListaDeAlertasDeChaves';
+import { VegaNoComando } from '../../features/vega/VegaNoComando';
+import cena from '../../features/vega/cena.module.css';
 
 function usd(v: number): string {
   return `US$ ${v.toFixed(2)}`;
@@ -95,39 +97,42 @@ export default function CentroDeComandoPage() {
         </div>
       ) : null}
 
-      {/* Linha de métricas */}
-      <div className="s-kpi-grid">
-        <StatTile
-          title="Custo do dia (IA)"
-          value={usd(uso.hojeUsd)}
-          subtitle={`${(uso.tokensHoje / 1000).toFixed(0)}k tokens hoje (${(uso.tokensCacheHoje / 1000).toFixed(0)}k do cache)`}
-          sparklineData={uso.serieUsd.length >= 2 ? uso.serieUsd : undefined}
-          glass
-          glow
-        />
+      {/* O Vega (núcleo com as pontas reais) ao lado das métricas */}
+      <div className={cena.topo}>
+        <VegaNoComando agentes={agentes} />
+        <div className={cena.metricas}>
+          <StatTile
+            title="Custo do dia (IA)"
+            value={usd(uso.hojeUsd)}
+            subtitle={`${(uso.tokensHoje / 1000).toFixed(0)}k tokens hoje (${(uso.tokensCacheHoje / 1000).toFixed(0)}k do cache)`}
+            sparklineData={uso.serieUsd.length >= 2 ? uso.serieUsd : undefined}
+            glass
+            glow
+          />
 
-        <StatTile
-          title="Agentes conectados"
-          value={`${agentesConectados.length} / ${agentes.length}`}
-          subtitle={`${agentesEmExecucao.length} em execução`}
-          badge={<Pulse status={agentesConectados.length > 0 ? 'ok' : 'idle'} />}
-        />
+          <StatTile
+            title="Agentes conectados"
+            value={`${agentesConectados.length} / ${agentes.length}`}
+            subtitle={`${agentesEmExecucao.length} em execução`}
+            badge={<Pulse status={agentesConectados.length > 0 ? 'ok' : 'idle'} />}
+          />
 
-        <StatTile
-          title="Execuções ativas"
-          value={execucoes.length}
-          subtitle={execucoes.length === 0 ? 'Nenhuma execução viva' : 'Sessões de agentes em andamento'}
-          badge={<Badge variant="accent">{execucoes.length} ativas</Badge>}
-        />
+          <StatTile
+            title="Execuções ativas"
+            value={execucoes.length}
+            subtitle={execucoes.length === 0 ? 'Nenhuma execução viva' : 'Sessões de agentes em andamento'}
+            badge={<Badge variant="accent">{execucoes.length} ativas</Badge>}
+          />
 
-        <StatTile
-          title="Fila de decisão"
-          value={pendentes.length}
-          subtitle="Ações aguardando o operador"
-          badge={
-            <Badge variant={pendentes.length > 0 ? 'danger' : 'neutral'}>{pendentes.length} pendentes</Badge>
-          }
-        />
+          <StatTile
+            title="Fila de decisão"
+            value={pendentes.length}
+            subtitle="Ações aguardando o operador"
+            badge={
+              <Badge variant={pendentes.length > 0 ? 'danger' : 'neutral'}>{pendentes.length} pendentes</Badge>
+            }
+          />
+        </div>
       </div>
 
       {/* Grid principal: 2 colunas */}

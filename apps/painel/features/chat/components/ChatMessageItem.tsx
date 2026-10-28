@@ -5,7 +5,8 @@ import { ChatMessage } from '../types';
 import { SafeMarkdown } from '../lib/safe-markdown';
 import { ConfirmationCard } from './ConfirmationCard';
 import { Button, Badge } from '@painel/ui';
-import { User, Sparkles, FileCode, CheckCircle2, AlertCircle } from 'lucide-react';
+import { User, FileCode, CheckCircle2, AlertCircle } from 'lucide-react';
+import { VegaMarca } from '@painel/vega';
 
 interface ChatMessageItemProps {
   message: ChatMessage;
@@ -63,7 +64,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
             marginTop: '2px',
           }}
         >
-          {isUser ? <User size={16} /> : <Sparkles size={16} />}
+          {isUser ? <User size={16} /> : <VegaMarca tamanho={24} decorativo brilho={false} />}
         </div>
 
         {/* Bolha da Mensagem */}
@@ -91,7 +92,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
                 color: isUser ? 'var(--text-soft, #c9c9d1)' : 'var(--text-primary, #ffffff)',
               }}
             >
-              {isUser ? 'Operador' : 'Agente do Painel'}
+              {isUser ? 'Operador' : 'Vega'}
             </span>
 
             {!isUser && message.layer && (

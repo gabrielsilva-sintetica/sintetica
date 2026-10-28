@@ -106,7 +106,7 @@ export function ChatLayout(props: ChatLayoutProps) {
               color: 'var(--text-primary, #ffffff)',
             }}
           >
-            Chat A2A · Centro de Controle
+            Vega · Chat A2A
           </h1>
         </div>
 
