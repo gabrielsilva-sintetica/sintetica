@@ -1,0 +1,24 @@
+# Serviço `painel-api`
+
+API REST e streaming SSE do painel A2A da Sintetica em Rust (axum + sqlx).
+
+## Arquivos e Conexões
+- `src/main.rs` — Ponto de entrada do servidor HTTP/SSE na porta configurada.
+- `src/bin/criar_usuario.rs` — CLI para criar o primeiro usuário do painel com senha argon2id no terminal.
+- `src/lib.rs` — Reexportações, montagem de rotas e inicialização de contexto.
+- `src/config.rs` — Carregamento estrito de configurações via variáveis de ambiente (contrato 08).
+- `src/db.rs` — Pool de conexões PostgreSQL parametrizadas (sqlx) e rotina de healthcheck.
+- `src/erro.rs` — Envelope canônico de erro do contrato 06 (`AppError` -> JSON com `code`, `message`, `request_id`).
+- `src/auth/` — Autenticação de usuário (argon2id, cookie HttpOnly, rate limiting), tokens de agente (hash sha256 + escopos) e chave interna.
+- `src/audit.rs` — Gravação estruturada em `painel.audit_log`.
+- `src/stream.rs` — Listener de notificações PostgreSQL (`LISTEN painel_changes`), broadcast e SSE com `Last-Event-ID`.
+- `src/rotas/` — Rotas divididas por portas: saúde, interface (`/v1/painel/*`), agentes secundários (`/v1/agent/*`, `/v1/ingest/*`) e interno (`/v1/interno/*`).
+- `src/openapi.rs` — Especificação OpenAPI gerada via `utoipa`.
+- `docker-compose.test.yml` — Ambiente PostgreSQL 16 local de testes com esquemas 01 e 01b aplicados.
+
+## Invariantes
+- Acesso ao banco exclusivamente parametrizado.
+- Segredos nunca são logados nem retornados por endpoints.
+- Agentes externos primários (Grok) acessam o Supabase diretamente via RPC (01b); a API escuta via SSE.
+- Porta secundária da API delega para as mesmas funções SQL do contrato 01b.
+- Todos os erros usam o envelope canônico do contrato 06 em PT-BR.

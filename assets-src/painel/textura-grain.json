@@ -1,0 +1,24 @@
+{
+  "nome": "textura-grain",
+  "classe": "texture-tileable",
+  "modelo": "sintetica-engine-noise",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "256x256",
+  "prompt": "Seamless tileable monochrome film grain noise texture, periodic boundary conditions, calibrated 7% effective alpha for standard and 3.5% for subtle variant.",
+  "evitar": [
+    "visible seams",
+    "focal point",
+    "vignette",
+    "high contrast spots"
+  ],
+  "referencias": [
+    "C:\\dev\\sintetica_assets_src\\gen_textures_and_data.py"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/textures/grain.png",
+    "apps/painel/public/painel/textures/grain.webp",
+    "apps/painel/public/painel/textures/grain-subtle.png",
+    "apps/painel/public/painel/textures/grain-subtle.webp"
+  ]
+}

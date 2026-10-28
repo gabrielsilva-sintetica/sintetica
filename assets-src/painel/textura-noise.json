@@ -1,0 +1,21 @@
+{
+  "nome": "textura-noise",
+  "classe": "texture-tileable",
+  "modelo": "sintetica-engine-noise",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "512x512",
+  "prompt": "Fine smooth multi-octave perlin noise, tileable, transparent background with ultra-low alpha for micro-depth in dark cards.",
+  "evitar": [
+    "visible seams",
+    "banding",
+    "artifacts"
+  ],
+  "referencias": [
+    "painel/contratos/09_identidade_visual_e_front.md"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/textures/noise.png",
+    "apps/painel/public/painel/textures/noise.webp"
+  ]
+}

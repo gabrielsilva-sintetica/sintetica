@@ -1,0 +1,26 @@
+{
+  "nome": "icones-rotas",
+  "classe": "svg-icons-pack",
+  "modelo": "vector-stroke-generator-24px",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "viewBox 0 0 24 24",
+  "prompt": "Set of 6 routing branch icons (scout, worker, manager, audit, stream, fallback), uniform stroke weight, clear visual metaphor.",
+  "evitar": [
+    "gradients",
+    "clutter",
+    "text",
+    "embedded images"
+  ],
+  "referencias": [
+    "painel/contratos/09_identidade_visual_e_front.md §4 item 3"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/icons/route-scout.svg",
+    "apps/painel/public/painel/icons/route-worker.svg",
+    "apps/painel/public/painel/icons/route-manager.svg",
+    "apps/painel/public/painel/icons/route-audit.svg",
+    "apps/painel/public/painel/icons/route-stream.svg",
+    "apps/painel/public/painel/icons/route-fallback.svg"
+  ]
+}

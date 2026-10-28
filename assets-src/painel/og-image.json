@@ -1,0 +1,21 @@
+{
+  "nome": "og-image",
+  "classe": "social-share-card",
+  "modelo": "sintetica-brand-compositor",
+  "data": "2026-10-28",
+  "proporcao": "16:9 (1200x630)",
+  "tamanho": "1200x630",
+  "prompt": "Social share card for Sintetica Painel A2A: deep black #000000 backdrop, subtle 60px coordinate grid lines, purple #a855f7 ambient light aura on right third, centered official Sintetica geometric emblem.",
+  "evitar": [
+    "fake UI mockups",
+    "illegible tiny text",
+    "stock photo artifacts"
+  ],
+  "referencias": [
+    "painel/contratos/09_identidade_visual_e_front.md §5"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/brand/og-image.png",
+    "apps/painel/public/painel/brand/og-image.webp"
+  ]
+}

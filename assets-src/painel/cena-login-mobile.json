@@ -1,0 +1,27 @@
+{
+  "nome": "cena-login-mobile",
+  "classe": "background-video-mobile",
+  "modelo": "sintetica-engine-mathematical-synthesis-4k",
+  "data": "2026-10-28",
+  "proporcao": "9:16",
+  "tamanho": "720x1280 (master 4K 2160x3840)",
+  "duracao": "8.0s (loop continuo sem salto)",
+  "prompt": "Vertical orientation mathematical lattice grid over #000000 deep space with periodic nodes in Sintetica purple #a855f7, optimized for smartphone screens, centered focal point with ample breathing room.",
+  "evitar": [
+    "CGI cartoon",
+    "generic blue AI brain",
+    "text",
+    "watermark",
+    "hard jump cut",
+    "bloated file size"
+  ],
+  "referencias": [
+    "painel/contratos/09_identidade_visual_e_front.md"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/login/login-lattice-loop-mobile.mp4",
+    "apps/painel/public/painel/login/login-lattice-loop-mobile.webm",
+    "apps/painel/public/painel/login/login-lattice-mobile-poster.webp",
+    "apps/painel/public/painel/login/login-lattice-mobile-poster.avif"
+  ]
+}

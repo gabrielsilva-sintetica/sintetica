@@ -1,0 +1,28 @@
+{
+  "nome": "icones-agentes",
+  "classe": "svg-icons-pack",
+  "modelo": "vector-stroke-generator-24px",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "viewBox 0 0 24 24",
+  "prompt": "Set of 8 unique agent glyphs (Grok Bot, Claude Code, Antigravity, GPT, Cursor, Colab, Sim Studio, Painel Agent), uniform 1.5px stroke weight, geometric, stroke-linecap round, currentColor, no embedded images.",
+  "evitar": [
+    "embedded bitmaps",
+    "third-party proprietary logos",
+    "text",
+    "complex paths > 6KB"
+  ],
+  "referencias": [
+    "painel/contratos/09_identidade_visual_e_front.md §5"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/icons/grok-bot.svg",
+    "apps/painel/public/painel/icons/claude-code.svg",
+    "apps/painel/public/painel/icons/antigravity.svg",
+    "apps/painel/public/painel/icons/gpt.svg",
+    "apps/painel/public/painel/icons/cursor.svg",
+    "apps/painel/public/painel/icons/colab.svg",
+    "apps/painel/public/painel/icons/sim-studio.svg",
+    "apps/painel/public/painel/icons/painel-agent.svg"
+  ]
+}

@@ -1,0 +1,51 @@
+pub mod agent;
+pub mod auth;
+pub mod health;
+pub mod interno;
+pub mod painel;
+pub mod stream;
+
+use axum::{
+    http::{header, Method},
+    Router,
+};
+use tower_http::{
+    cors::{Any, CorsLayer},
+    limit::RequestBodyLimitLayer,
+    trace::TraceLayer,
+};
+
+use crate::AppState;
+
+pub fn criar_roteador(state: AppState) -> Router {
+    let cors = CorsLayer::new()
+        .allow_methods([Method::GET, Method::POST, Method::PATCH, Method::PUT, Method::DELETE])
+        .allow_headers([
+            header::AUTHORIZATION,
+            header::CONTENT_TYPE,
+            header::ACCEPT,
+            header::HeaderName::from_static("x-painel-internal-key"),
+            header::HeaderName::from_static("x-painel-csrf"),
+            header::HeaderName::from_static("last-event-id"),
+        ])
+        .allow_origin(Any);
+
+    let painel_router = Router::new()
+        .nest("/auth", auth::rotas())
+        .merge(stream::rotas())
+        .nest("/chat", interno::rotas_chat_actions())
+        .merge(painel::rotas());
+
+    let v1_router = Router::new()
+        .nest("/painel", painel_router)
+        .nest("/interno", interno::rotas())
+        .merge(agent::rotas());
+
+    Router::new()
+        .merge(health::rotas())
+        .nest("/v1", v1_router)
+        .layer(RequestBodyLimitLayer::new(2 * 1024 * 1024)) // 2 MB para continuidade / 1 MB demais
+        .layer(TraceLayer::new_for_http())
+        .layer(cors)
+        .with_state(state)
+}

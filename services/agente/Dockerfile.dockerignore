@@ -1,0 +1,13 @@
+**
+!CLAUDE.md
+!processo/01_REGRAS_DE_EXECUCAO.md
+!processo/02_EFFICIENCY_RULES.md
+!processo/03_BRANCHES_E_COMMITS.md
+!contexto/MESTRE_CONTEXTO_SINTETICA.md
+!painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md
+!services/agente/package.json
+!services/agente/package-lock.json
+!services/agente/tsconfig.json
+!services/agente/tsconfig.build.json
+!services/agente/src
+!services/agente/scripts

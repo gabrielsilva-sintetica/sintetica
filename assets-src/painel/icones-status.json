@@ -1,0 +1,26 @@
+{
+  "nome": "icones-status",
+  "classe": "svg-icons-pack",
+  "modelo": "vector-stroke-generator-24px",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "viewBox 0 0 24 24",
+  "prompt": "Set of 6 agent status indicators (online, busy, idle, rate-limit, error, offline), clean stroke geometry, readable at 16px and 24px.",
+  "evitar": [
+    "gradients",
+    "shadows",
+    "text",
+    "embedded images"
+  ],
+  "referencias": [
+    "painel/contratos/09_identidade_visual_e_front.md §1"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/icons/status-online.svg",
+    "apps/painel/public/painel/icons/status-busy.svg",
+    "apps/painel/public/painel/icons/status-idle.svg",
+    "apps/painel/public/painel/icons/status-rate-limit.svg",
+    "apps/painel/public/painel/icons/status-error.svg",
+    "apps/painel/public/painel/icons/status-offline.svg"
+  ]
+}

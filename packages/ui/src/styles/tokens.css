@@ -1,0 +1,87 @@
+/* ==========================================================================
+   SINTETICA — Design System do Painel A2A
+   Contrato 09: Identidade visual e padrões de front-end
+   ========================================================================== */
+
+@layer reset, tokens, base, layout, components, sections, utilities;
+
+@layer tokens {
+  :root {
+    color-scheme: dark;
+
+    /* Superfícies (dark-only) */
+    --bg-main: #000000;
+    --bg-surface: #0a0a0c;
+    --bg-card: #111114;
+    --bg-raised: #17171c;
+    --surface-glass: rgba(14, 14, 18, 0.72);
+
+    /* Texto */
+    --text-primary: #ffffff;
+    --text-soft: #c9c9d1;
+    --text-muted: #8e8e93;
+    --text-faint: #5c5c63;
+
+    /* Marca (roxo) */
+    --accent-glow: #a855f7;
+    --accent-hi: #c084fc;
+    --accent-lo: #7c3aed;
+    --accent-subtle: #3a2354;
+    --accent-ink: #1b1027;
+    --accent-a10: rgba(168, 85, 247, 0.1);
+    --accent-a20: rgba(168, 85, 247, 0.2);
+    --accent-a40: rgba(168, 85, 247, 0.4);
+
+    /* Semântica */
+    --ok: #34d399;
+    --ok-a15: rgba(52, 211, 153, 0.15);
+    --danger: #f87171;
+    --danger-a15: rgba(248, 113, 113, 0.15);
+    --warm: #c9a38a;
+    --warm-a15: rgba(201, 163, 138, 0.15);
+
+    /* Linhas */
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --border-accent: rgba(168, 85, 247, 0.45);
+
+    /* Tipografia: Archivo + JetBrains Mono */
+    --font-display: var(--font-archivo, 'Archivo', system-ui, -apple-system, sans-serif);
+    --font-body: var(--font-archivo, 'Archivo', system-ui, -apple-system, sans-serif);
+    --font-mono: var(--font-jetbrains, 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace);
+
+    /* Escala fluida Utopia (360 → 1600 px) */
+    --step--2: clamp(0.69rem, 0.67rem + 0.08vw, 0.75rem);
+    --step--1: clamp(0.8rem, 0.77rem + 0.13vw, 0.9rem);
+    --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+    --step-1: clamp(1.15rem, 1.06rem + 0.42vw, 1.45rem);
+    --step-2: clamp(1.4rem, 1.2rem + 0.9vw, 2.1rem);
+    --step-3: clamp(1.75rem, 1.38rem + 1.65vw, 3rem);
+    --step-4: clamp(2.2rem, 1.55rem + 2.9vw, 4.4rem);
+    --step-5: clamp(2.6rem, 1.45rem + 5.2vw, 6.6rem);
+    --step-6: clamp(3.2rem, 0.9rem + 10.4vw, 12.5rem);
+
+    /* Espaçamento Fibonacci */
+    --pad-xs: 8px;
+    --pad-sm: 13px;
+    --pad-md: 21px;
+    --pad-lg: 34px;
+    --pad-xl: 55px;
+    --pad-xxl: 89px;
+    --pad-giant: 144px;
+    --gutter: clamp(1rem, 0.4rem + 2.8vw, 3.4rem);
+    --container: 1520px;
+
+    /* Forma e movimento */
+    --radius-sm: 4px;
+    --radius-md: 10px;
+    --radius-lg: 18px;
+    --radius-xl: 28px;
+    --easing-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-draw: cubic-bezier(0.62, 0.02, 0.3, 1);
+    --dur-fast: 0.25s;
+    --dur: 0.6s;
+    --dur-slow: 1.1s;
+  }
+}

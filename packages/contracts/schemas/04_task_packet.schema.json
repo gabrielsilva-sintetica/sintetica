@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "a2a.packet.v1",
+  "title": "a2a.packet.v1 — Task Packet",
+  "description": "Unidade de troca entre agentes (Standard Process 11_TASK_PACKET). Sem acceptance verificável não se despacha. Critério de sucesso: outra IA executa o packet sem perguntar o que é o projeto.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "code", "project", "title", "assignee", "branch", "ref_commit", "repo",
+               "objective_md", "read", "touch", "do_not_touch", "invariants", "acceptance", "budget_hint"],
+  "properties": {
+    "schema": { "const": "a2a.packet.v1" },
+    "code": { "type": "string", "pattern": "^PKT-[0-9]{8}-[0-9]{3}$" },
+    "project": { "type": "string", "description": "slug do projeto" },
+    "title": { "type": "string", "maxLength": 140 },
+    "assignee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool"],
+      "properties": {
+        "tool": { "type": "string", "enum": ["claude_code", "antigravity", "gpt", "cursor_cloud", "colab"] },
+        "preferred_account": { "type": "string" },
+        "reason": { "type": "string", "maxLength": 300, "description": "por que esta ferramenta (ver contratos/07, tabela de roteamento)" }
+      }
+    },
+    "repo": { "type": "string", "description": "ex.: gabrielsilva-sintetica/sintetica" },
+    "branch": { "type": "string", "pattern": "^(feat|fix|chore|assets|polish)/[a-z0-9._-]+$" },
+    "ref_commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "objective_md": { "type": "string", "maxLength": 4000 },
+    "read": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Lista EXATA do que ler antes de agir (regra E7). Nada fora dela." },
+    "touch": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "do_not_touch": { "type": "array", "items": { "type": "string" } },
+    "invariants": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "description": "O que não pode mudar, por extenso (sem códigos internos de regra)." },
+    "acceptance": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "check", "verify"],
+        "properties": {
+          "id": { "type": "string" },
+          "check": { "type": "string", "maxLength": 300 },
+          "verify": { "type": "string", "enum": ["command", "manual", "file_exists", "grep"] },
+          "command": { "type": "string" },
+          "expected": { "type": "string" }
+        }
+      }
+    },
+    "budget_hint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer"],
+      "properties": {
+        "layer": { "type": "string", "enum": ["scout", "worker", "manager"], "description": "scout=Haiku, worker=Sonnet, manager=Opus (no Cursor/Antigravity/GPT: nível equivalente)" },
+        "max_minutes": { "type": "integer", "minimum": 1 },
+        "max_usd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "may_delegate_to": { "type": "array", "items": { "type": "string", "enum": ["cursor_cloud", "colab"] } },
+        "report_every_minutes": { "type": "integer", "minimum": 1, "default": 5 }
+      }
+    },
+    "rituals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "execution_md_path": { "type": "string", "description": "MD de execução criado no ato 1 e atualizado a cada tópico" },
+        "close_with_git_state": { "type": "boolean", "default": true }
+      }
+    },
+    "depends_on": { "type": "array", "items": { "type": "string", "pattern": "^PKT-[0-9]{8}-[0-9]{3}$" } },
+    "body_human_md": { "type": "string", "maxLength": 12000, "description": "Corpo dual: a versão para leitura humana do mesmo packet." }
+  }
+}

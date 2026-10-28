@@ -1,0 +1,15 @@
+{
+  "schema": "a2a.event.v1",
+  "idempotency_key": "grok-bot-1:run-001:packet_claimed:2026-10-28T04:01",
+  "occurred_at": "2026-10-28T04:01:00Z",
+  "reporter": { "agent": "grok-bot-1" },
+  "agent": "grok-bot-1",
+  "project": "painel-a2a",
+  "type": "packet_claimed",
+  "severity": "info",
+  "summary": "Task Packet A7 reivindicado pelo agente grok-bot-1",
+  "data": {
+    "code": "A7",
+    "assignee": "grok-bot-1"
+  }
+}

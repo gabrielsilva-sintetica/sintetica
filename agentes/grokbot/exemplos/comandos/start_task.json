@@ -1,0 +1,17 @@
+{
+  "schema": "a2a.command.v1",
+  "id": "11111111-1111-1111-1111-111111111111",
+  "seq": 101,
+  "created_at": "2026-10-28T04:00:00Z",
+  "target": {
+    "agent": "grok-bot-1",
+    "tool": "claude_code"
+  },
+  "kind": "start_task",
+  "payload": {
+    "packet_code": "A7",
+    "preferred_account": "claude-max-1",
+    "note": "Executar conforme instrucoes do prompt A7"
+  },
+  "created_by": "human"
+}

@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: painel-api-postgres-test
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: painel_test
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./init-test-db.sql:/docker-entrypoint-initdb.d/00_roles.sql:ro
+      - ../../painel/contratos/01_schema_supabase_v1.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ../../painel/contratos/01b_funcoes_ingestao_v1.sql:/docker-entrypoint-initdb.d/02_funcoes.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d painel_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 15

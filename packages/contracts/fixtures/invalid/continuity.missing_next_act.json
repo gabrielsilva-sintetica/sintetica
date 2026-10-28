@@ -1,0 +1,34 @@
+{
+  "schema": "a2a.continuity.v1",
+  "project": "painel-a2a",
+  "repo": "gabrielsilva-sintetica/sintetica",
+  "path": "docs/diario/execucoes/A1-painel-fundacao--MD_EXECUCAO.md",
+  "kind": "execution_md",
+  "commit_sha": "7badfe5",
+  "content_hash": "79cb917f62c8f40de0f879c885b36ac091213292bd9fa7c12db3571d01e5da72",
+  "saved_by": "grok-bot-1",
+  "authored_by": "claude_code",
+  "content_md": "# A1 — MD de execução\n\nEstado: T2 em andamento.\n\nPróximo ato: T3.\n",
+  "structured": {
+    "summary": "Fundação do painel: manifestos prontos e pacote de contratos em andamento.",
+    "done": [
+      "T1: manifestos da raiz"
+    ],
+    "in_progress": [
+      "T2: fixtures e testes do pacote de contratos"
+    ],
+    "not_done": [
+      "T3: documentação (ainda não começou)"
+    ],
+    "decisions": [
+      "Pacote exportado como código TypeScript, sem etapa de build"
+    ],
+    "risks": [
+      "Conta ativa do gh diferente da dona do repositório"
+    ],
+    "key_files": [
+      "packages/contracts/package.json"
+    ],
+    "git_state": "feat/painel-fundacao, sujo, sem commit (agente local)"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "nome": "cena-login",
+  "classe": "background-video",
+  "modelo": "sintetica-engine-mathematical-synthesis-4k",
+  "data": "2026-10-28",
+  "proporcao": "16:9",
+  "tamanho": "1920x1080 (master 4K 3840x2160)",
+  "duracao": "8.0s (loop continuo sem salto)",
+  "prompt": "Mathematical lattice grid evolving over deep black #000000 space with periodic sine/cosine nodes in Sintetica purple #a855f7 and violet #7c3aed, subtle white node sparks, soft atmospheric vignette falloff, calm tech command center ambience.",
+  "evitar": [
+    "CGI cartoon",
+    "plastic skin",
+    "generic blue AI brain",
+    "text",
+    "watermark",
+    "visible seams",
+    "hard jump cut"
+  ],
+  "referencias": [
+    "C:\\dev\\sintetica_site\\public\\v2\\hero\\hero-loop-desktop.mp4",
+    "painel/contratos/09_identidade_visual_e_front.md"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/login/login-lattice-loop.mp4",
+    "apps/painel/public/painel/login/login-lattice-loop.webm",
+    "apps/painel/public/painel/login/login-lattice-poster.webp",
+    "apps/painel/public/painel/login/login-lattice-poster.avif"
+  ]
+}

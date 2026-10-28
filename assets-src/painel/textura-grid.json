@@ -1,0 +1,21 @@
+{
+  "nome": "textura-grid",
+  "classe": "vector-pattern",
+  "modelo": "svg-geometric-generator",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "64x64 / 32x32",
+  "prompt": "Ultra-sharp 1px white lines at 8% opacity with subtle intersection markers on crispEdges rendering.",
+  "evitar": [
+    "blur",
+    "thick borders",
+    "gradient"
+  ],
+  "referencias": [
+    "C:\\dev\\sintetica_assets_src\\gen_textures_and_data.py"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/textures/grid.svg",
+    "apps/painel/public/painel/textures/grid-dense.svg"
+  ]
+}

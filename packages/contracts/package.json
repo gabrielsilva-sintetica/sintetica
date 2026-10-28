@@ -1,0 +1,27 @@
+{
+  "name": "@painel/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contratos do painel A2A: schemas JSON (cópia conferida de painel/contratos), tipos TypeScript gerados, validadores Ajv e fixtures.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schemas/*": "./schemas/*",
+    "./fixtures/*": "./fixtures/*"
+  },
+  "scripts": {
+    "sync-schemas": "node scripts/sync-schemas.mjs",
+    "gen-types": "node scripts/gen-types.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --test-reporter=spec \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "json-schema-to-typescript": "15.0.4",
+    "typescript": "5.9.3"
+  }
+}

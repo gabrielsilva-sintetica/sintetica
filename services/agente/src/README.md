@@ -1,0 +1,19 @@
+# src — código do serviço do agente
+
+| Arquivo | Para quê | Conecta com |
+|---|---|---|
+| `main.ts` | ponto de entrada: ambiente, BASE, servidor, encerramento limpo | `config`, `claude`, `wiring`, `log` |
+| `wiring.ts` | liga as peças reais (cliente HTTP do painel, armazém de conversas) | `server`, `painel/client`, `threads` |
+| `server.ts` | HTTP/SSE: `POST /v1/chat/turn`, `/healthz`, `/readyz`; autenticação por chave interna | `loop`, `events` |
+| `loop.ts` | **laço do agente**: turno, voltas de ferramenta, confirmação, teto de custo, bloqueio por conteúdo hostil | `camadas`, `claude`, `tools/`, `painel/client`, `seguranca`, `threads` |
+| `camadas.ts` | camadas (modelo, esforço, limite), preços, custo, blocos de `system` com cache | `papeis` |
+| `papeis.ts` | prompts de PAPEL (manager, worker, scout) em PT-BR | `camadas` |
+| `base-build.ts` | monta a BASE cacheável em ordem fixa (usado pelo script e pelos testes) | `scripts/montar-base.ts` |
+| `claude.ts` | porta para a API do Claude (SDK) e tradução de erros | `loop`, `tools/delegar` |
+| `events.ts` | tipos e formato dos eventos SSE | `loop`, `server` |
+| `threads.ts` | estado por conversa (histórico append-only, gasto, ação pendente) | `loop` |
+| `seguranca.ts` | envelope de dado não confiável, detecção de instrução embutida, validação de caminhos | `loop`, `tools/` |
+| `config.ts` | variáveis de ambiente validadas | `main` |
+| `log.ts` | log JSON com redação de segredos | todos |
+| `painel/` | cliente da porta `/v1/interno/*` | `loop`, `tools/` |
+| `tools/` | catálogo de ferramentas do contrato 07 | `loop` |

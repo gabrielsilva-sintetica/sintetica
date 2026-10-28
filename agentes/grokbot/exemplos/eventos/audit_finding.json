@@ -1,0 +1,18 @@
+{
+  "schema": "a2a.event.v1",
+  "idempotency_key": "grok-bot-1:run-001:audit_finding:2026-10-28T04:36",
+  "occurred_at": "2026-10-28T04:36:00Z",
+  "reporter": { "agent": "grok-bot-1" },
+  "agent": "claude-code-a",
+  "project": "painel-a2a",
+  "run_id": "a0000000-0000-0000-0000-000000000001",
+  "type": "audit_finding",
+  "severity": "warning",
+  "summary": "Auditoria: MD de execução desatualizado há mais de 15 minutos",
+  "data": {
+    "rule": "MD de execução atualizado a cada tópico concluído",
+    "verdict": "attention",
+    "detail": "Arquivos foram tocados no Git mas os tópicos do MD não foram marcados",
+    "evidence": ["agentes/grokbot/cli/src/config.js"]
+  }
+}

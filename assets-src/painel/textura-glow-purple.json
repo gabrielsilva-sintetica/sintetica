@@ -1,0 +1,23 @@
+{
+  "nome": "textura-glow-purple",
+  "classe": "lighting-overlay",
+  "modelo": "sintetica-gradient-engine",
+  "data": "2026-10-28",
+  "proporcao": "1:1 / horizontal",
+  "tamanho": "1024x1024 / 1920x200",
+  "prompt": "Atmospheric soft radial glow in Sintetica purple #a855f7 with quadratic falloff, and linear header horizontal glow for card tops.",
+  "evitar": [
+    "hard edges",
+    "oversaturation",
+    "banding"
+  ],
+  "referencias": [
+    "painel/contratos/09_identidade_visual_e_front.md"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/textures/glow-radial-purple.png",
+    "apps/painel/public/painel/textures/glow-radial-purple.webp",
+    "apps/painel/public/painel/textures/glow-linear-top.png",
+    "apps/painel/public/painel/textures/glow-linear-top.webp"
+  ]
+}

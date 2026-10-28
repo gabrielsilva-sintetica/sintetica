@@ -1,0 +1,19 @@
+{
+  "schema": "a2a.event.v1",
+  "idempotency_key": "grok-bot-1:run-001:commit_made:2026-10-28T04:30",
+  "occurred_at": "2026-10-28T04:30:00Z",
+  "reporter": { "agent": "grok-bot-1" },
+  "agent": "claude-code-a",
+  "project": "painel-a2a",
+  "run_id": "a0000000-0000-0000-0000-000000000001",
+  "type": "commit_made",
+  "severity": "info",
+  "summary": "Commit de migration realizado conforme regra R8",
+  "data": {
+    "repo": "gabrielsilva-sintetica/sintetica",
+    "branch": "feat/grokbot-kit",
+    "sha": "a105a12b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f",
+    "message": "fix(supabase): atualiza politica de seguranca da funcao RPC",
+    "pushed": true
+  }
+}

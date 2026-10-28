@@ -1,0 +1,17 @@
+{
+  "schema": "a2a.event.v1",
+  "idempotency_key": "grok-bot-1:run-001:account_limit_reached:2026-10-28T04:25",
+  "occurred_at": "2026-10-28T04:25:00Z",
+  "reporter": { "agent": "grok-bot-1" },
+  "agent": "claude-code-a",
+  "project": "painel-a2a",
+  "run_id": "a0000000-0000-0000-0000-000000000001",
+  "type": "account_limit_reached",
+  "severity": "warning",
+  "summary": "Limite de uso de 5 horas atingido na conta claude-max-1",
+  "data": {
+    "tool": "claude_code",
+    "account": "claude-max-1",
+    "resets_at": "2026-10-28T09:00:00Z"
+  }
+}

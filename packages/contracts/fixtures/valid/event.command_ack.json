@@ -1,0 +1,19 @@
+{
+  "schema": "a2a.event.v1",
+  "idempotency_key": "grok-bot-1:7b0f3c1e-5a2d-4e8b-9c41-2f6d8a1b3c57:command_ack:2026-10-28T14:05",
+  "occurred_at": "2026-10-28T14:05:00Z",
+  "reporter": {
+    "agent": "grok-bot-1",
+    "host": "pc-compartilhado"
+  },
+  "project": "painel-a2a",
+  "task_id": "3e9a5d72-1c84-4b6f-a0d3-8f27c5e91b64",
+  "run_id": "7b0f3c1e-5a2d-4e8b-9c41-2f6d8a1b3c57",
+  "type": "command_ack",
+  "severity": "info",
+  "summary": "Comando recebido pelo agente.",
+  "data": {
+    "command_id": "c2d4e6f8-1a3b-4c5d-8e7f-9a0b1c2d3e4f",
+    "status": "acked"
+  }
+}

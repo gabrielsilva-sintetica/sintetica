@@ -1,0 +1,17 @@
+{
+  "schema": "a2a.command.v1",
+  "id": "88888888-8888-8888-8888-888888888888",
+  "seq": 108,
+  "created_at": "2026-10-28T04:35:00Z",
+  "target": {
+    "agent": "grok-bot-1",
+    "tool": "cursor_cloud"
+  },
+  "kind": "delegate_cursor",
+  "payload": {
+    "packet_code": "B5",
+    "repo": "gabrielsilva-sintetica/sintetica",
+    "base_branch": "main"
+  },
+  "created_by": "panel_agent"
+}

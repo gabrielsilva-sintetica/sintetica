@@ -1,0 +1,25 @@
+{
+  "nome": "agent-core-thinking",
+  "classe": "agent-core-interactive",
+  "modelo": "sintetica-engine-core-render",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "480x480 (master 1024x1024)",
+  "duracao": "4.0s (loop com alfa)",
+  "prompt": "Active thinking state: accelerating counter-rotating orbital rings with tick markers, energetic violet filaments spiraling inside glass sphere, dynamic luminosity oscillations, transparent background.",
+  "evitar": [
+    "opaque background",
+    "blue AI brain",
+    "text",
+    "watermark"
+  ],
+  "referencias": [
+    "C:\\dev\\sintetica_assets_src\\render_core.py"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/agent/agent-core-thinking.webm",
+    "apps/painel/public/painel/agent/agent-core-thinking.png",
+    "apps/painel/public/painel/agent/agent-core-thinking.webp",
+    "apps/painel/public/painel/agent/agent-core-thinking.avif"
+  ]
+}

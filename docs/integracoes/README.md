@@ -1,0 +1,25 @@
+# docs/integracoes/
+
+**Toda conexão externa tem um MD aqui.** Um arquivo por conexão (API, MCP ou CLI), escrito pela branch que cria a conexão. Nenhum valor de segredo: só nomes de variáveis (ver `docs/ambiente/ENV_E_CHAVES.md`).
+
+## O que cada MD traz
+1. O que é a conexão e para que o painel a usa.
+2. Conta e organização usadas (qual conta, nunca credencial).
+3. Variáveis e onde o segredo vive (nome da variável ou `connections.secret_name`).
+4. Como testar que está funcionando e como revogar.
+5. Limites e custo (cota, teto) e o que quebra se a conexão cair.
+
+## Arquivos (estado após o merge da onda A)
+| Conexão / assunto | MD | Branch que escreveu |
+|---|---|---|
+| Supabase (projeto, chaves por nome, Vault, formato de chamada das funções) | `supabase.md` | A2 |
+| API do Claude (agente do chat, cache, teto de custo) | `agente.md` | A4 |
+| API REST e SSE do painel (`painel-api`) | `painel-api.md` | A3 |
+| Interface web (BFF em Next.js, login, tempo real) | `painel-web.md` | A5 |
+| Ativos visuais do painel (`apps/painel/public/painel/`) | `assets-painel.md` | A6 |
+| Grok Bot / CLI `a2a` (direto no Supabase por funções) | `grokbot.md` | A7 |
+
+Ainda por escrever (cada branch cria o seu): Colab (B4), Cursor (B5), Google Drive (B6), Fly e Vercel (C1).
+
+## Conexões
+`docs/ambiente/INFRAESTRUTURA.md` (contas), `docs/arquitetura/` (decisões), `painel/contratos/` (formatos).

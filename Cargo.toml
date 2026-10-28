@@ -1,0 +1,25 @@
+# Workspace Rust do painel A2A.
+# Bibliotecas (regra de negócio pura, sem I/O) vivem em crates/; o binário da API vive em services/painel-api.
+# Os membros são criados por outras branches (crates/a2a-core, crates/conector-drive, services/painel-api);
+# até o merge da onda, `cargo` na raiz reclama de membro ausente — é esperado.
+
+[workspace]
+resolver = "2"
+members = ["crates/*", "services/painel-api"]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "UNLICENSED"
+publish = false
+
+# Cada crate declara as próprias dependências (versão fixa, publicada há mais de duas semanas).
+[workspace.dependencies]
+
+# Debug completo fazia cada target/ passar de 4 GB (vezes os worktrees, dezenas de GB). O código nosso guarda só
+# número de linha (o backtrace continua útil); as dependências não guardam nada.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

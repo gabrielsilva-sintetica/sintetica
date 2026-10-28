@@ -1,0 +1,17 @@
+{
+  "schema": "a2a.event.v1",
+  "idempotency_key": "grok-bot-1:run-001:continuity_saved:2026-10-28T04:35",
+  "occurred_at": "2026-10-28T04:35:00Z",
+  "reporter": { "agent": "grok-bot-1" },
+  "agent": "claude-code-a",
+  "project": "painel-a2a",
+  "run_id": "a0000000-0000-0000-0000-000000000001",
+  "type": "continuity_saved",
+  "severity": "info",
+  "summary": "Documento de continuidade salvo no Git e no Supabase",
+  "data": {
+    "path": "docs/diario/execucoes/A7-grokbot-kit--MD_EXECUCAO.md",
+    "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "next_act": "Iniciar testes de ponta a ponta"
+  }
+}

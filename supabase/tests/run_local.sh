@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Teste LOCAL do banco do painel: Postgres 16 no Docker, migrations, seed (duas vezes), verifica.sql e o aviso NOTIFY.
+# Uso (a partir da raiz do worktree):  bash supabase/tests/run_local.sh
+# PIOR_CASO=1  simula um ambiente em que os papéis recebem privilégios por padrão em tudo que o dono criar,
+#              para provar que as migrations não dependem de o padrão ser restrito.
+# Não toca em nenhum banco remoto e não usa segredo: o contêiner escuta só em 127.0.0.1 e é apagado no fim.
+set -euo pipefail
+
+NAME=painel-pg16-teste
+PORT=55432
+SQL=supabase
+
+cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+cleanup
+
+docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:$PORT:5432 postgres:16 >/dev/null
+for i in $(seq 1 60); do
+  if docker exec "$NAME" pg_isready -U postgres -q 2>/dev/null; then break; fi
+  sleep 1
+done
+sleep 2   # o servidor reinicia uma vez durante a inicialização da imagem
+docker exec "$NAME" pg_isready -U postgres -q
+
+psql_in() { docker exec -i "$NAME" psql -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
+
+echo "== versão"; psql_in -At -c "select version()" | cut -c1-40
+psql_in < $SQL/tests/local_roles.sql
+if [ "${PIOR_CASO:-0}" = "1" ]; then
+  echo "== PIOR CASO: privilégios padrão para anon/authenticated/service_role"
+  psql_in -c "alter default privileges for role postgres grant all on tables to anon, authenticated, service_role;
+              alter default privileges for role postgres grant all on sequences to anon, authenticated, service_role;
+              alter default privileges for role postgres grant all on functions to anon, authenticated, service_role;"
+fi
+
+echo "== migrations"
+for f in $SQL/migrations/*.sql; do echo "  $f"; psql_in < "$f"; done
+
+echo "== seed (1a vez)"; psql_in < $SQL/seed.sql
+COUNT="select (select count(*) from painel.projects)||'/'||(select count(*) from painel.agents)||'/'||(select count(*) from painel.ai_accounts)"
+A=$(psql_in -At -c "$COUNT")
+echo "== seed (2a vez, idempotente)"; psql_in < $SQL/seed.sql
+B=$(psql_in -At -c "$COUNT")
+echo "  projetos/agentes/contas: 1a=$A 2a=$B"
+[ "$A" = "$B" ] && [ "$A" = "4/8/8" ] || { echo "FALHA: seed não é idempotente ou contagem inesperada"; exit 1; }
+
+echo "== verifica.sql"
+psql_in < $SQL/tests/verifica.sql
+
+echo "== aviso NOTIFY no canal painel_changes"
+OUT=$(docker exec -i "$NAME" psql -U postgres -q <<'EOF'
+LISTEN painel_changes;
+\! psql -U postgres -q -c "select painel.register_agent('{\"slug\":\"notify-teste\",\"kind\":\"gpt\"}'::jsonb)" >/dev/null
+\! psql -U postgres -q -c "select painel.ingest_event('{\"schema\":\"a2a.event.v1\",\"idempotency_key\":\"notify-teste-0001\",\"occurred_at\":\"2026-10-28T12:00:00Z\",\"reporter\":{\"agent\":\"notify-teste\"},\"type\":\"progress\",\"summary\":\"teste de aviso\",\"run_id\":\"11111111-1111-1111-1111-111111111111\",\"data\":{\"state\":\"working\",\"tool\":\"shell\",\"current_step\":\"x\"}}'::jsonb)" >/dev/null
+select pg_sleep(0.5);
+EOF
+)
+echo "$OUT" | sed -E 's/ received from server process with PID [0-9]+\.//'
+for t in agents events runs; do
+  echo "$OUT" | grep -q "\"t\" : \"$t\"" || { echo "FALHA: sem aviso para a tabela $t"; exit 1; }
+done
+echo "OK: avisos recebidos para agents, events e runs"
+echo "== FIM: tudo passou"

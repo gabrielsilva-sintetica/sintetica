@@ -1,0 +1,17 @@
+{
+  "schema": "a2a.command.v1",
+  "id": "c2d4e6f8-1a3b-4c5d-8e7f-9a0b1c2d3e4f",
+  "seq": 42,
+  "created_at": "2026-10-28T14:00:00Z",
+  "expires_at": null,
+  "target": {
+    "agent": "grok-bot-1",
+    "run_id": "7b0f3c1e-5a2d-4e8b-9c41-2f6d8a1b3c57",
+    "tool": "claude_code"
+  },
+  "kind": "send_message",
+  "payload": {
+    "text": ""
+  },
+  "created_by": "human"
+}

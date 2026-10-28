@@ -1,0 +1,19 @@
+{
+  "schema": "a2a.event.v1",
+  "idempotency_key": "grok-bot-1:run-001:packet_completed:2026-10-28T04:55",
+  "occurred_at": "2026-10-28T04:55:00Z",
+  "reporter": { "agent": "grok-bot-1" },
+  "agent": "grok-bot-1",
+  "project": "painel-a2a",
+  "type": "packet_completed",
+  "severity": "info",
+  "summary": "Task Packet A7 concluído com todas as evidências aprovadas",
+  "data": {
+    "code": "A7",
+    "evidence": {
+      "cli_tests": "12/12 passed",
+      "simulation": "completed",
+      "grep_secrets": "zero findings"
+    }
+  }
+}

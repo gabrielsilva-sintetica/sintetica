@@ -1,0 +1,20 @@
+// Liga as peças reais (cliente HTTP da painel-api, armazém de conversas) e devolve o servidor pronto.
+import type http from "node:http";
+import type { ClaudePort } from "./claude.ts";
+import type { Config } from "./config.ts";
+import type { Logger } from "./log.ts";
+import { ArmazemDeConversas } from "./threads.ts";
+import { PainelApiHttp } from "./painel/client.ts";
+import { criarServidor } from "./server.ts";
+
+export function montarServidor(o: { config: Config; base: string; claude: ClaudePort; log: Logger }): http.Server {
+  return criarServidor({
+    claude: o.claude,
+    config: o.config,
+    base: o.base,
+    log: o.log,
+    threads: new ArmazemDeConversas(),
+    agora: () => new Date(),
+    painelPara: (sessionId) => new PainelApiHttp({ baseUrl: o.config.painelApiUrl, internalKey: o.config.painelInternalKey, sessionId }),
+  });
+}

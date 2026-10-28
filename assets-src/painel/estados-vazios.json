@@ -1,0 +1,26 @@
+{
+  "nome": "estados-vazios",
+  "classe": "vector-illustrations-spot",
+  "modelo": "svg-geometric-illustration",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "viewBox 0 0 200 200",
+  "prompt": "Set of 6 empty state / status spot illustrations (empty-tasks, empty-agents, empty-events, empty-connections, state-error, state-offline), minimalist dark palette #111114, #17171C, white strokes at low opacity, purple #a855f7 and red #f87171 accents, geometric nodes.",
+  "evitar": [
+    "text",
+    "generic cartoon characters",
+    "3D stock illustration",
+    "bloated code > 6KB"
+  ],
+  "referencias": [
+    "painel/contratos/09_identidade_visual_e_front.md §4 item 10"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/illustrations/empty-tasks.svg",
+    "apps/painel/public/painel/illustrations/empty-agents.svg",
+    "apps/painel/public/painel/illustrations/empty-events.svg",
+    "apps/painel/public/painel/illustrations/empty-connections.svg",
+    "apps/painel/public/painel/illustrations/state-error.svg",
+    "apps/painel/public/painel/illustrations/state-offline.svg"
+  ]
+}

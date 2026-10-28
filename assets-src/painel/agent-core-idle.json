@@ -1,0 +1,27 @@
+{
+  "nome": "agent-core-idle",
+  "classe": "agent-core-interactive",
+  "modelo": "sintetica-engine-core-render",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "480x480 (master 1024x1024)",
+  "duracao": "4.0s (loop com alfa)",
+  "prompt": "Glass core sphere with floating inner energy filaments and rotating celestial orbital rings in Sintetica purple #a855f7, calm resting heartbeat pulse, transparent background.",
+  "evitar": [
+    "opaque background",
+    "blue AI brain",
+    "stock 3D globe",
+    "text",
+    "watermark"
+  ],
+  "referencias": [
+    "C:\\dev\\sintetica_assets_src\\render_core.py",
+    "AgentOrbit.tsx"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/agent/agent-core-idle.webm",
+    "apps/painel/public/painel/agent/agent-core-idle.png",
+    "apps/painel/public/painel/agent/agent-core-idle.webp",
+    "apps/painel/public/painel/agent/agent-core-idle.avif"
+  ]
+}

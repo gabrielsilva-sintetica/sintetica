@@ -1,0 +1,18 @@
+{
+  "schema": "a2a.event.v1",
+  "idempotency_key": "grok-bot-1:run-001:colab_job:2026-10-28T04:42",
+  "occurred_at": "2026-10-28T04:42:00Z",
+  "reporter": { "agent": "grok-bot-1" },
+  "agent": "colab-runner-1",
+  "project": "painel-a2a",
+  "type": "colab_job",
+  "severity": "info",
+  "summary": "Job de processamento de áudio finalizado no runtime Colab com GPU T4",
+  "data": {
+    "session_name": "job-audio-01",
+    "state": "succeeded",
+    "runtime": "gpu-t4",
+    "repo_log_path": "docs/logs/colab/job-audio-01.md",
+    "cu_used": 1.25
+  }
+}

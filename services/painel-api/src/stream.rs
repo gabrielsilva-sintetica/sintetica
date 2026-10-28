@@ -1,0 +1,337 @@
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use sqlx::postgres::PgListener;
+use sqlx::{PgPool, Row};
+use std::{sync::Arc, time::Duration};
+use tokio::sync::broadcast;
+use uuid::Uuid;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SsePayload {
+    pub event_type: String,
+    pub id: Option<i64>,
+    pub data: Value,
+}
+
+#[derive(Clone)]
+pub struct StreamBroadcaster {
+    sender: broadcast::Sender<SsePayload>,
+    pool: PgPool,
+}
+
+impl StreamBroadcaster {
+    pub fn new(pool: PgPool) -> (Self, broadcast::Sender<SsePayload>) {
+        let (sender, _) = broadcast::channel(1000);
+        let broadcaster = Self {
+            sender: sender.clone(),
+            pool,
+        };
+        (broadcaster, sender)
+    }
+
+    pub fn publish(&self, payload: SsePayload) {
+        let _ = self.sender.send(payload);
+    }
+
+    pub fn subscribe(&self) -> broadcast::Receiver<SsePayload> {
+        self.sender.subscribe()
+    }
+
+    pub fn pool(&self) -> &PgPool {
+        &self.pool
+    }
+
+    /// Inicia o laço de escuta com auto-reconexão e backoff exponencial
+    pub fn iniciar_escuta(self: Arc<Self>, database_url: String) {
+        tokio::spawn(async move {
+            let mut backoff = Duration::from_millis(500);
+            let max_backoff = Duration::from_secs(10);
+
+            loop {
+                tracing::info!("Conectando listener PgListener em 'painel_changes'...");
+                match PgListener::connect(&database_url).await {
+                    Ok(mut listener) => {
+                        if let Err(e) = listener.listen("painel_changes").await {
+                            tracing::error!("Falha ao executar LISTEN painel_changes: {e}");
+                            tokio::time::sleep(backoff).await;
+                            backoff = (backoff * 2).min(max_backoff);
+                            continue;
+                        }
+                        tracing::info!("LISTEN painel_changes ativo com sucesso!");
+                        backoff = Duration::from_millis(500);
+
+                        loop {
+                            match listener.recv().await {
+                                Ok(notification) => {
+                                    let payload_str = notification.payload();
+                                    self.processar_notificacao(payload_str).await;
+                                }
+                                Err(e) => {
+                                    tracing::warn!("Queda na conexão do listener PgListener: {e}");
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        tracing::warn!("Erro ao conectar PgListener: {e}, tentando novamente em {:?}", backoff);
+                    }
+                }
+
+                tokio::time::sleep(backoff).await;
+                backoff = (backoff * 2).min(max_backoff);
+            }
+        });
+    }
+
+    async fn processar_notificacao(&self, payload_str: &str) {
+        let parsed: Value = match serde_json::from_str(payload_str) {
+            Ok(v) => v,
+            Err(_) => return,
+        };
+
+        let tabela = match parsed.get("t").and_then(|v| v.as_str()) {
+            Some(t) => t,
+            None => return,
+        };
+        let id_str = match parsed.get("id").and_then(|v| v.as_str()) {
+            Some(i) => i,
+            None => return,
+        };
+        let id = match Uuid::parse_str(id_str) {
+            Ok(u) => u,
+            Err(_) => return,
+        };
+
+        match tabela {
+            "events" => {
+                if let Ok(row) = sqlx::query(
+                    r#"
+                    SELECT seq, id, occurred_at, received_at, reporter_agent_id,
+                           agent_id, run_id, project_id, task_id, type, severity,
+                           summary, data, idempotency_key
+                    FROM painel.events
+                    WHERE id = $1
+                    "#,
+                )
+                .bind(id)
+                .fetch_optional(&self.pool)
+                .await
+                {
+                    if let Some(r) = row {
+                        let seq: i64 = r.get("seq");
+                        let eid: Uuid = r.get("id");
+                        let occurred_at: chrono::DateTime<chrono::Utc> = r.get("occurred_at");
+                        let received_at: chrono::DateTime<chrono::Utc> = r.get("received_at");
+                        let ev_type: String = r.get("type");
+                        let severity: String = r.get("severity");
+                        let summary: String = r.get("summary");
+                        let data: Value = r.get("data");
+                        let task_id: Option<Uuid> = r.get("task_id");
+                        let run_id: Option<Uuid> = r.get("run_id");
+                        let project_id: Option<Uuid> = r.get("project_id");
+
+                        let event_data = json!({
+                            "seq": seq,
+                            "id": eid,
+                            "occurred_at": occurred_at,
+                            "received_at": received_at,
+                            "type": ev_type,
+                            "severity": severity,
+                            "summary": summary,
+                            "data": data,
+                            "task_id": task_id,
+                            "run_id": run_id,
+                            "project_id": project_id,
+                        });
+                        self.publish(SsePayload {
+                            event_type: "event".to_string(),
+                            id: Some(seq),
+                            data: event_data,
+                        });
+                    }
+                }
+            }
+            "runs" => {
+                if let Ok(row) = sqlx::query(
+                    r#"
+                    SELECT id, agent_id, project_id, task_id, tool, state, summary, last_event_at
+                    FROM painel.runs
+                    WHERE id = $1
+                    "#,
+                )
+                .bind(id)
+                .fetch_optional(&self.pool)
+                .await
+                {
+                    if let Some(r) = row {
+                        let run_id: Uuid = r.get("id");
+                        let agent_id: Option<Uuid> = r.get("agent_id");
+                        let project_id: Option<Uuid> = r.get("project_id");
+                        let task_id: Option<Uuid> = r.get("task_id");
+                        let tool: String = r.get("tool");
+                        let state: String = r.get("state");
+                        let summary: Option<String> = r.get("summary");
+                        let last_event_at: Option<chrono::DateTime<chrono::Utc>> = r.get("last_event_at");
+
+                        self.publish(SsePayload {
+                            event_type: "run".to_string(),
+                            id: None,
+                            data: json!({
+                                "id": run_id,
+                                "agent_id": agent_id,
+                                "project_id": project_id,
+                                "task_id": task_id,
+                                "tool": tool,
+                                "state": state,
+                                "summary": summary,
+                                "last_event_at": last_event_at
+                            }),
+                        });
+                    }
+                }
+            }
+            "tasks" => {
+                if let Ok(row) = sqlx::query(
+                    r#"
+                    SELECT id, project_id, title, status, priority, progress, updated_at
+                    FROM painel.tasks
+                    WHERE id = $1
+                    "#,
+                )
+                .bind(id)
+                .fetch_optional(&self.pool)
+                .await
+                {
+                    if let Some(r) = row {
+                        let tid: Uuid = r.get("id");
+                        let pid: Uuid = r.get("project_id");
+                        let title: String = r.get("title");
+                        let status: String = r.get("status");
+                        let priority: i16 = r.get("priority");
+                        let progress: i16 = r.get("progress");
+                        let updated_at: chrono::DateTime<chrono::Utc> = r.get("updated_at");
+
+                        self.publish(SsePayload {
+                            event_type: "task".to_string(),
+                            id: None,
+                            data: json!({
+                                "id": tid,
+                                "project_id": pid,
+                                "title": title,
+                                "status": status,
+                                "priority": priority,
+                                "progress": progress,
+                                "updated_at": updated_at
+                            }),
+                        });
+                    }
+                }
+            }
+            "commands" => {
+                if let Ok(row) = sqlx::query(
+                    r#"
+                    SELECT id, seq, target_agent_id, kind, status, payload, created_at
+                    FROM painel.commands
+                    WHERE id = $1
+                    "#,
+                )
+                .bind(id)
+                .fetch_optional(&self.pool)
+                .await
+                {
+                    if let Some(r) = row {
+                        let cid: Uuid = r.get("id");
+                        let seq: i64 = r.get("seq");
+                        let target_agent_id: Uuid = r.get("target_agent_id");
+                        let kind: String = r.get("kind");
+                        let status: String = r.get("status");
+                        let payload: Value = r.get("payload");
+                        let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
+
+                        self.publish(SsePayload {
+                            event_type: "command".to_string(),
+                            id: Some(seq),
+                            data: json!({
+                                "id": cid,
+                                "seq": seq,
+                                "target_agent_id": target_agent_id,
+                                "kind": kind,
+                                "status": status,
+                                "payload": payload,
+                                "created_at": created_at
+                            }),
+                        });
+                    }
+                }
+            }
+            "agents" => {
+                if let Ok(row) = sqlx::query(
+                    r#"
+                    SELECT id, slug, status, last_seen_at
+                    FROM painel.agents
+                    WHERE id = $1
+                    "#,
+                )
+                .bind(id)
+                .fetch_optional(&self.pool)
+                .await
+                {
+                    if let Some(r) = row {
+                        let aid: Uuid = r.get("id");
+                        let slug: String = r.get("slug");
+                        let status: String = r.get("status");
+                        let last_seen_at: Option<chrono::DateTime<chrono::Utc>> = r.get("last_seen_at");
+
+                        self.publish(SsePayload {
+                            event_type: "agent".to_string(),
+                            id: None,
+                            data: json!({
+                                "id": aid,
+                                "slug": slug,
+                                "status": status,
+                                "last_seen_at": last_seen_at
+                            }),
+                        });
+                    }
+                }
+            }
+            "pending_actions" => {
+                if let Ok(row) = sqlx::query(
+                    r#"
+                    SELECT id, thread_id, tool_name, summary, status, created_at
+                    FROM painel.pending_actions
+                    WHERE id = $1
+                    "#,
+                )
+                .bind(id)
+                .fetch_optional(&self.pool)
+                .await
+                {
+                    if let Some(r) = row {
+                        let pid: Uuid = r.get("id");
+                        let thread_id: Uuid = r.get("thread_id");
+                        let tool_name: String = r.get("tool_name");
+                        let summary: String = r.get("summary");
+                        let status: String = r.get("status");
+                        let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
+
+                        self.publish(SsePayload {
+                            event_type: "pending_action".to_string(),
+                            id: None,
+                            data: json!({
+                                "id": pid,
+                                "thread_id": thread_id,
+                                "tool_name": tool_name,
+                                "summary": summary,
+                                "status": status,
+                                "created_at": created_at
+                            }),
+                        });
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}

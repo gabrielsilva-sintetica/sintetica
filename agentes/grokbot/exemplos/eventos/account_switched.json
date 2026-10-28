@@ -1,0 +1,18 @@
+{
+  "schema": "a2a.event.v1",
+  "idempotency_key": "grok-bot-1:run-001:account_switched:2026-10-28T04:26",
+  "occurred_at": "2026-10-28T04:26:00Z",
+  "reporter": { "agent": "grok-bot-1" },
+  "agent": "claude-code-a",
+  "project": "painel-a2a",
+  "run_id": "a0000000-0000-0000-0000-000000000001",
+  "type": "account_switched",
+  "severity": "info",
+  "summary": "Conta alternada de claude-max-1 para claude-max-2",
+  "data": {
+    "tool": "claude_code",
+    "from_account": "claude-max-1",
+    "to_account": "claude-max-2",
+    "resumed_from": "docs/diario/execucoes/A7-grokbot-kit--MD_EXECUCAO.md"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "nome": "marca-emblema-favicons",
+  "classe": "official-brand-assets",
+  "modelo": "sintetica-official-vector-math",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "16x16, 32x32, 48x48, 180x180, 512x512, SVG",
+  "prompt": "Official Sintetica brand emblem generated mathematically from canonical Emblem.tsx segment specs (top bar, two outer angled legs, central purple #a855f7 axis), pixel-fitted across all icon resolutions.",
+  "evitar": [
+    "generated alternative logos",
+    "distorted segment angles",
+    "unaligned pixels"
+  ],
+  "referencias": [
+    "C:\\dev\\sintetica_site\\components\\v2\\Emblem.tsx",
+    "SINTETICA-BRANCO.ai"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/brand/favicon.svg",
+    "apps/painel/public/painel/brand/favicon.ico",
+    "apps/painel/public/painel/brand/favicon-16x16.png",
+    "apps/painel/public/painel/brand/favicon-32x32.png",
+    "apps/painel/public/painel/brand/apple-touch-icon.png",
+    "apps/painel/public/painel/brand/icon-512.png"
+  ]
+}

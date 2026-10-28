@@ -7,3 +7,18 @@ node_modules/
 Thumbs.db
 .next/
 dist/
+
+# Rust
+target/
+
+# Ferramentas e caches locais
+coverage/
+*.tsbuildinfo
+.vercel/
+.supabase/
+supabase/.temp/
+
+# Chaves e certificados: nunca no repositório
+*.pem
+*.key
+*.p12

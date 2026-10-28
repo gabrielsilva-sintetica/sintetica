@@ -1,0 +1,25 @@
+{
+  "nome": "agent-core-dispatching",
+  "classe": "agent-core-interactive",
+  "modelo": "sintetica-engine-core-render",
+  "data": "2026-10-28",
+  "proporcao": "1:1",
+  "tamanho": "480x480 (master 1024x1024)",
+  "duracao": "4.0s (loop com alfa)",
+  "prompt": "Dispatching packet execution state: vibrant outward radial particle flares, intense high-energy purple and white luminescent core, multi-axis ring rotation, transparent background.",
+  "evitar": [
+    "opaque background",
+    "distorted geometries",
+    "text",
+    "watermark"
+  ],
+  "referencias": [
+    "C:\\dev\\sintetica_assets_src\\render_core.py"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/agent/agent-core-dispatching.webm",
+    "apps/painel/public/painel/agent/agent-core-dispatching.png",
+    "apps/painel/public/painel/agent/agent-core-dispatching.webp",
+    "apps/painel/public/painel/agent/agent-core-dispatching.avif"
+  ]
+}

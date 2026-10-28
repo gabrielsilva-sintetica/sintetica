@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "a2a.continuity.v1",
+  "title": "a2a.continuity.v1 — versão estruturada de um MD de continuidade",
+  "description": "Todo MD de sessão/execução/log vai para o repositório (Git) E uma versão estruturada deste contrato vai para o painel, para que outro agente retome o trabalho (ex.: troca de conta quando o limite de 5 horas estoura). Quem salva é o Grok Bot, mesmo quando o autor do MD foi o Claude Code. Segredos nunca entram.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "project", "repo", "path", "kind", "content_hash", "saved_by", "structured"],
+  "properties": {
+    "schema": { "const": "a2a.continuity.v1" },
+    "project": { "type": "string" },
+    "repo": { "type": "string" },
+    "path": { "type": "string" },
+    "kind": { "type": "string", "enum": ["session_md", "execution_md", "ritual", "log", "colab_log", "report"] },
+    "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+    "content_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 do conteúdo do MD" },
+    "saved_by": { "type": "string", "description": "slug do agente que enviou" },
+    "authored_by": { "type": "string", "description": "agente/ferramenta que escreveu o MD, se diferente" },
+    "content_md": { "type": "string", "maxLength": 200000 },
+    "structured": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "next_act"],
+      "properties": {
+        "summary": { "type": "string", "maxLength": 1200 },
+        "done": { "type": "array", "items": { "type": "string" } },
+        "in_progress": { "type": "array", "items": { "type": "string" } },
+        "not_done": { "type": "array", "items": { "type": "string" }, "description": "o que NÃO foi feito, com o motivo" },
+        "next_act": { "type": "string", "maxLength": 600, "description": "ato seguinte explícito; sem isso a sessão conta como abandonada" },
+        "decisions": { "type": "array", "items": { "type": "string" } },
+        "risks": { "type": "array", "items": { "type": "string" } },
+        "key_files": { "type": "array", "items": { "type": "string" } },
+        "git_state": { "type": "string", "maxLength": 300, "description": "linha de estado do Git no momento (branch, limpo/sujo, à frente/atrás)" }
+      }
+    }
+  }
+}

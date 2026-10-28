@@ -1,0 +1,457 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { getConfig } from '../src/config.js';
+import { A2AClient } from '../src/client.js';
+import { validateEvent, validateCommand, validateContinuity } from '../src/validator.js';
+import { OutboxManager } from '../src/outbox.js';
+import { parseContinuityMd } from '../src/continuity-parser.js';
+
+const config = getConfig();
+const client = new A2AClient(config);
+const outbox = new OutboxManager(config.outboxDir);
+
+function printHelp() {
+  console.log(`
+CLI a2a — Sintetica A2A Agent Kit (v1.0.0)
+
+Uso:
+  a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
+  a2a evento <arquivo.json | string-json> | [--type <tipo>] [--summary <resumo>] ...
+  a2a progresso --current-step <etapa> [--state <estado>] [--tool <ferramenta>] [--percent <0-100>] ...
+  a2a comandos [--agent <slug>] [--after-seq <n>] [--limit <n>] [--esperar]
+  a2a ack <id> [--status <acked|done|failed>] [--result <json>] [--error <texto>]
+  a2a packet ver <code>
+  a2a packet reivindicar <code> [--agente <slug>]
+  a2a packet concluir <code> --evidencia <json|arquivo> [--agente <slug>]
+  a2a packet falhar <code> [--evidencia <json|arquivo>] [--agente <slug>]
+  a2a continuidade enviar <arquivo.md> [--projeto <slug>] [--repo <repo>] [--commit-sha <sha>]
+  a2a conta estado <label> <active|limit_reached|disabled> [--resets-at <iso>]
+  a2a contas | a2a conta listar
+  a2a fila ver
+  a2a fila reenviar
+  a2a versao
+  a2a ajuda
+`);
+}
+
+function parseArgs(args) {
+  const flags = {};
+  const positional = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg.startsWith('--')) {
+      const key = arg.slice(2);
+      if (i + 1 < args.length && !args[i + 1].startsWith('--')) {
+        flags[key] = args[i + 1];
+        i++;
+      } else {
+        flags[key] = true;
+      }
+    } else {
+      positional.push(arg);
+    }
+  }
+  return { flags, positional };
+}
+
+function parseJsonArg(val, defaultValue = {}) {
+  if (!val) return defaultValue;
+  if (typeof val === 'object') return val;
+  if (fs.existsSync(val)) {
+    return JSON.parse(fs.readFileSync(val, 'utf-8'));
+  }
+  return JSON.parse(val);
+}
+
+function readCursor(statePath) {
+  if (fs.existsSync(statePath)) {
+    try {
+      const data = JSON.parse(fs.readFileSync(statePath, 'utf-8'));
+      return data.last_seq || 0;
+    } catch {
+      return 0;
+    }
+  }
+  return 0;
+}
+
+function saveCursor(statePath, seq) {
+  const dir = path.dirname(statePath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(statePath, JSON.stringify({ last_seq: seq, updated_at: new Date().toISOString() }, null, 2), 'utf-8');
+}
+
+async function handleRegistrar(flags) {
+  const payload = {
+    slug: flags.slug || config.agentSlug,
+    kind: flags.kind || 'grok_bot',
+    display_name: flags['display-name'] || flags.slug || config.agentSlug,
+    host: flags.host || null,
+    capabilities: parseJsonArg(flags.capabilities, {})
+  };
+
+  const res = await client.registerAgent(payload);
+  console.log(JSON.stringify(res, null, 2));
+}
+
+async function handleEvento(positional, flags) {
+  let event;
+  if (positional[1]) {
+    event = parseJsonArg(positional[1]);
+  } else {
+    const occurredAt = flags['occurred-at'] || new Date().toISOString();
+    const reporterAgent = flags['reporter-agent'] || config.agentSlug;
+    const type = flags.type || 'note';
+    const summary = flags.summary || 'Evento registrado via CLI';
+    const data = parseJsonArg(flags.data, {});
+    const idempotencyKey = flags['idempotency-key'] ||
+      `${reporterAgent}:${flags['run-id'] || 'sys'}:${type}:${occurredAt.slice(0, 16)}`;
+
+    event = {
+      schema: 'a2a.event.v1',
+      idempotency_key: idempotencyKey,
+      occurred_at: occurredAt,
+      reporter: {
+        agent: reporterAgent,
+        host: flags['reporter-host'] || undefined
+      },
+      agent: flags.agent || reporterAgent,
+      project: flags.project || undefined,
+      task_id: flags['task-id'] || undefined,
+      run_id: flags['run-id'] || undefined,
+      type,
+      severity: flags.severity || 'info',
+      summary: summary.slice(0, 280),
+      data
+    };
+  }
+
+  // Validate schema
+  const validation = validateEvent(event);
+  if (!validation.valid) {
+    console.error(JSON.stringify({ error: 'validation_failed', message: validation.error, details: validation.details }, null, 2));
+    process.exit(2);
+  }
+
+  try {
+    const res = await client.ingestEvent(event);
+    console.log(JSON.stringify(res, null, 2));
+  } catch (err) {
+    if (err.isOffline) {
+      const saved = outbox.saveEvent(event);
+      console.warn(JSON.stringify({
+        status: 'queued',
+        warning: 'Supabase indisponível no momento; evento gravado na outbox local para reenvio idempotente.',
+        file: saved.fileName
+      }, null, 2));
+      process.exit(3);
+    }
+    throw err;
+  }
+}
+
+async function handleProgresso(flags) {
+  const state = flags.state || 'working';
+  const tool = flags.tool || 'grok_bot';
+  const currentStep = flags['current-step'] || flags.step || 'Em andamento';
+  const summary = flags.summary || currentStep.slice(0, 280);
+  const occurredAt = flags['occurred-at'] || new Date().toISOString();
+  const reporterAgent = flags['reporter-agent'] || config.agentSlug;
+  const observedAgent = flags.agent || reporterAgent;
+  const runId = flags['run-id'] || undefined;
+
+  const data = {
+    state,
+    tool,
+    current_step: currentStep.slice(0, 400)
+  };
+
+  if (flags.account) data.account = flags.account;
+  if (flags.branch) data.branch = flags.branch;
+  if (flags.worktree) data.worktree = flags.worktree;
+  if (flags.percent !== undefined) data.percent = parseInt(flags.percent, 10);
+  if (flags.done) data.done = Array.isArray(flags.done) ? flags.done : String(flags.done).split(',').map(s => s.trim());
+  if (flags.next) data.next = Array.isArray(flags.next) ? flags.next : String(flags.next).split(',').map(s => s.trim());
+  if (flags.files) data.files_touched = Array.isArray(flags.files) ? flags.files : String(flags.files).split(',').map(s => s.trim());
+  if (flags.blockers) data.blockers = Array.isArray(flags.blockers) ? flags.blockers : String(flags.blockers).split(',').map(s => s.trim());
+
+  if (flags.verdict) {
+    data.audit = {
+      verdict: flags.verdict,
+      notes: flags['audit-notes'] ? String(flags['audit-notes']).split(',').map(s => s.trim()) : []
+    };
+  }
+
+  const idempotencyKey = flags['idempotency-key'] ||
+    `${reporterAgent}:${runId || 'exec'}:progress:${occurredAt.slice(0, 16)}`;
+
+  const event = {
+    schema: 'a2a.event.v1',
+    idempotency_key: idempotencyKey,
+    occurred_at: occurredAt,
+    reporter: { agent: reporterAgent },
+    agent: observedAgent,
+    project: flags.project || undefined,
+    task_id: flags['task-id'] || undefined,
+    run_id: runId,
+    type: 'progress',
+    severity: flags.severity || (state === 'error' ? 'error' : state === 'blocked' ? 'warning' : 'info'),
+    summary: summary.slice(0, 280),
+    data
+  };
+
+  const validation = validateEvent(event);
+  if (!validation.valid) {
+    console.error(JSON.stringify({ error: 'validation_failed', message: validation.error, details: validation.details }, null, 2));
+    process.exit(2);
+  }
+
+  try {
+    const res = await client.ingestEvent(event);
+    console.log(JSON.stringify(res, null, 2));
+  } catch (err) {
+    if (err.isOffline) {
+      const saved = outbox.saveEvent(event);
+      console.warn(JSON.stringify({
+        status: 'queued',
+        warning: 'Supabase indisponível no momento; progresso gravado na outbox local.',
+        file: saved.fileName
+      }, null, 2));
+      process.exit(3);
+    }
+    throw err;
+  }
+}
+
+async function handleComandos(flags) {
+  let afterSeq = flags['after-seq'] !== undefined
+    ? Number(flags['after-seq'])
+    : readCursor(config.statePath);
+  const limit = flags.limit ? Number(flags.limit) : 20;
+  const targetAgent = flags.agent || config.agentSlug;
+
+  if (flags.esperar) {
+    console.log(`[a2a] Iniciando escuta de comandos para '${targetAgent}' (after_seq=${afterSeq}, intervalo=10s)... Pressione Ctrl+C para parar.`);
+    while (true) {
+      try {
+        const commands = await client.pullCommands({ agent: targetAgent, afterSeq, limit });
+        if (Array.isArray(commands) && commands.length > 0) {
+          for (const cmd of commands) {
+            console.log(JSON.stringify(cmd, null, 2));
+            if (cmd.seq && cmd.seq > afterSeq) {
+              afterSeq = cmd.seq;
+              saveCursor(config.statePath, afterSeq);
+            }
+          }
+        }
+      } catch (err) {
+        console.error(`[a2a] Erro ao buscar comandos: ${err.message}`);
+      }
+      await new Promise(r => setTimeout(r, 10000));
+    }
+  } else {
+    const commands = await client.pullCommands({ agent: targetAgent, afterSeq, limit });
+    if (Array.isArray(commands) && commands.length > 0) {
+      const maxSeq = Math.max(...commands.map(c => c.seq || 0));
+      if (maxSeq > afterSeq) {
+        saveCursor(config.statePath, maxSeq);
+      }
+    }
+    console.log(JSON.stringify(commands, null, 2));
+  }
+}
+
+async function handleAck(positional, flags) {
+  const id = positional[1];
+  if (!id) {
+    console.error(JSON.stringify({ error: 'id_obrigatorio', message: 'O ID do comando é obrigatório: a2a ack <id>' }));
+    process.exit(1);
+  }
+  const status = flags.status || 'acked';
+  const result = parseJsonArg(flags.result, null);
+  const error = flags.error || null;
+
+  const res = await client.ackCommand({ id, status, result, error });
+  console.log(JSON.stringify(res, null, 2));
+}
+
+async function handlePacket(positional, flags) {
+  const action = positional[1];
+  const code = positional[2];
+
+  if (!code && ['ver', 'reivindicar', 'concluir', 'falhar'].includes(action)) {
+    console.error(JSON.stringify({ error: 'code_obrigatorio', message: `O código do packet é obrigatório: a2a packet ${action} <code>` }));
+    process.exit(1);
+  }
+
+  const agent = flags.agente || flags.agent || config.agentSlug;
+
+  if (action === 'ver') {
+    const res = await client.getPacket(code);
+    console.log(JSON.stringify(res, null, 2));
+  } else if (action === 'reivindicar') {
+    const res = await client.claimPacket(code, agent);
+    console.log(JSON.stringify(res, null, 2));
+  } else if (action === 'concluir') {
+    const evidenceRaw = flags.evidencia || flags.evidence;
+    if (!evidenceRaw) {
+      console.error(JSON.stringify({ error: 'evidencia_obrigatoria', message: 'Evidência é obrigatória para concluir: --evidencia <json|arquivo>' }));
+      process.exit(1);
+    }
+    const evidence = parseJsonArg(evidenceRaw);
+    const res = await client.completePacket(code, agent, evidence);
+    console.log(JSON.stringify(res, null, 2));
+  } else if (action === 'falhar') {
+    const evidenceRaw = flags.evidencia || flags.evidence;
+    const evidence = evidenceRaw ? parseJsonArg(evidenceRaw) : {};
+    const res = await client.failPacket(code, agent, evidence);
+    console.log(JSON.stringify(res, null, 2));
+  } else {
+    console.error(JSON.stringify({ error: 'acao_invalida', message: 'Subcomando packet inválido. Use ver, reivindicar, concluir ou falhar.' }));
+    process.exit(1);
+  }
+}
+
+async function handleContinuidade(positional, flags) {
+  const sub = positional[1];
+  const file = positional[2];
+
+  if (sub !== 'enviar' || !file) {
+    console.error(JSON.stringify({ error: 'uso_invalido', message: 'Uso: a2a continuidade enviar <arquivo.md> [--projeto <slug>] [--repo <repo>]' }));
+    process.exit(1);
+  }
+
+  const doc = parseContinuityMd(file, {
+    project: flags.projeto || flags.project || 'painel-a2a',
+    repo: flags.repo || 'gabrielsilva-sintetica/sintetica',
+    kind: flags.kind,
+    commitSha: flags['commit-sha'] || flags.sha,
+    savedBy: flags['salvo-por'] || config.agentSlug,
+    authoredBy: flags.autor || flags.author,
+    summary: flags.resumo || flags.summary,
+    nextAct: flags['proximo-ato'] || flags['next-act'],
+    gitState: flags['git-state']
+  });
+
+  const validation = validateContinuity(doc);
+  if (!validation.valid) {
+    console.error(JSON.stringify({ error: 'validation_failed', message: validation.error, details: validation.details }, null, 2));
+    process.exit(2);
+  }
+
+  try {
+    const res = await client.ingestContinuity(doc);
+    console.log(JSON.stringify(res, null, 2));
+  } catch (err) {
+    if (err.isOffline) {
+      const saved = outbox.saveContinuity(doc);
+      console.warn(JSON.stringify({
+        status: 'queued',
+        warning: 'Supabase indisponível no momento; documento de continuidade salvo na outbox local.',
+        file: saved.fileName
+      }, null, 2));
+      process.exit(3);
+    }
+    throw err;
+  }
+}
+
+async function handleConta(positional, flags) {
+  const sub = positional[1];
+  if (!sub || sub === 'listar') {
+    const res = await client.listAccounts();
+    console.log(JSON.stringify(res, null, 2));
+    return;
+  }
+
+  if (sub === 'estado') {
+    const label = positional[2];
+    const state = positional[3];
+    if (!label || !state) {
+      console.error(JSON.stringify({ error: 'argumentos_ausentes', message: 'Uso: a2a conta estado <label> <active|limit_reached|disabled> [--resets-at <iso>]' }));
+      process.exit(1);
+    }
+    const resetsAt = flags['resets-at'] || null;
+    const res = await client.setAccountState(label, state, resetsAt);
+    console.log(JSON.stringify(res, null, 2));
+    return;
+  }
+
+  console.error(JSON.stringify({ error: 'subcomando_invalido', message: 'Uso: a2a contas OU a2a conta estado <label> <estado>' }));
+  process.exit(1);
+}
+
+async function handleFila(positional) {
+  const sub = positional[1] || 'ver';
+  if (sub === 'ver') {
+    const items = outbox.list();
+    console.log(JSON.stringify({ total: items.length, outbox_dir: config.outboxDir, items }, null, 2));
+  } else if (sub === 'reenviar') {
+    const res = await outbox.flush(client);
+    console.log(JSON.stringify(res, null, 2));
+  } else {
+    console.error(JSON.stringify({ error: 'subcomando_invalido', message: 'Uso: a2a fila ver OU a2a fila reenviar' }));
+    process.exit(1);
+  }
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.length === 0 || args.includes('--help') || args.includes('-h') || args[0] === 'ajuda') {
+    printHelp();
+    process.exit(0);
+  }
+
+  if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
+    console.log('a2a-cli v1.0.0 (Sintetica A2A)');
+    process.exit(0);
+  }
+
+  const { flags, positional } = parseArgs(args);
+  const command = positional[0];
+
+  try {
+    switch (command) {
+      case 'registrar':
+        await handleRegistrar(flags);
+        break;
+      case 'evento':
+        await handleEvento(positional, flags);
+        break;
+      case 'progresso':
+        await handleProgresso(flags);
+        break;
+      case 'comandos':
+        await handleComandos(flags);
+        break;
+      case 'ack':
+        await handleAck(positional, flags);
+        break;
+      case 'packet':
+        await handlePacket(positional, flags);
+        break;
+      case 'continuidade':
+        await handleContinuidade(positional, flags);
+        break;
+      case 'conta':
+        await handleConta(positional, flags);
+        break;
+      case 'contas':
+        await handleConta(['conta', 'listar'], flags);
+        break;
+      case 'fila':
+        await handleFila(positional);
+        break;
+      default:
+        console.error(JSON.stringify({ error: 'comando_desconhecido', message: `Comando desconhecido: '${command}'. Use 'a2a ajuda' para ver as opções.` }));
+        process.exit(1);
+    }
+  } catch (err) {
+    console.error(JSON.stringify({ error: 'erro_execucao', message: err.message, status: err.status || undefined }));
+    process.exit(1);
+  }
+}
+
+main();

@@ -1,0 +1,78 @@
+{
+  "schema": "a2a.packet.v1",
+  "code": "PKT-20261028-001",
+  "project": "painel-a2a",
+  "title": "A1 — Fundação do monorepo do painel",
+  "assignee": {
+    "tool": "claude_code",
+    "preferred_account": "claude-conta-1",
+    "reason": "Estrutura de arquitetura e contratos: camada worker do Claude Code."
+  },
+  "repo": "gabrielsilva-sintetica/sintetica",
+  "branch": "feat/painel-fundacao",
+  "ref_commit": "zzzzzzz",
+  "objective_md": "Deixar o monorepo do painel pronto para as demais branches: manifestos de workspace, pacote de contratos, documentação de arquitetura e tabela de variáveis de ambiente (só nomes).",
+  "read": [
+    "painel/00_PLANO_MESTRE.md",
+    "painel/contratos/02_evento.schema.json",
+    "painel/contratos/08_seguranca_acesso_e_segredos.md"
+  ],
+  "touch": [
+    "package.json",
+    "Cargo.toml",
+    "packages/contracts/**",
+    "docs/ambiente/**",
+    "docs/arquitetura/**"
+  ],
+  "do_not_touch": [
+    "apps/",
+    "services/",
+    "crates/",
+    "supabase/",
+    "agentes/",
+    "infra/"
+  ],
+  "invariants": [
+    "A fonte dos schemas é painel/contratos; a cópia em packages/contracts nunca é editada à mão.",
+    "Nenhum valor de segredo em lugar nenhum; só nomes de variáveis."
+  ],
+  "acceptance": [
+    {
+      "id": "A1-1",
+      "check": "npm install na raiz e o teste do pacote de contratos passam",
+      "verify": "command",
+      "command": "npm install && npm -w packages/contracts test",
+      "expected": "saída 0"
+    },
+    {
+      "id": "A1-5",
+      "check": "ADRs 001 a 008 existem em docs/arquitetura",
+      "verify": "file_exists",
+      "expected": "8 arquivos"
+    },
+    {
+      "id": "A1-6",
+      "check": "grep de segredos sem achados",
+      "verify": "grep",
+      "command": "bash scripts/verificar-segredos.sh",
+      "expected": "nenhuma linha"
+    }
+  ],
+  "budget_hint": {
+    "layer": "worker",
+    "max_minutes": 60,
+    "max_usd": 0
+  },
+  "delegation": {
+    "may_delegate_to": [
+      "cursor_cloud"
+    ],
+    "report_every_minutes": 5
+  },
+  "rituals": {
+    "execution_md_path": "docs/diario/execucoes/A1-painel-fundacao--MD_EXECUCAO.md",
+    "close_with_git_state": true
+  },
+  "depends_on": [],
+  "body_human_md": "# Fundação do painel\n\nVersão para leitura humana do mesmo packet."
+}

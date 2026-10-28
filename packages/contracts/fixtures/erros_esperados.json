@@ -1,0 +1,218 @@
+{
+  "event.missing_summary.json": {
+    "schema": "event",
+    "keyword": "required",
+    "instance_path": "",
+    "detail": "summary"
+  },
+  "event.agent_not_string.json": {
+    "schema": "event",
+    "keyword": "type",
+    "instance_path": "/agent"
+  },
+  "event.unknown_type.json": {
+    "schema": "event",
+    "keyword": "enum",
+    "instance_path": "/type"
+  },
+  "event.extra_field.json": {
+    "schema": "event",
+    "keyword": "additionalProperties",
+    "instance_path": "",
+    "detail": "foo"
+  },
+  "event.idempotency_key_too_short.json": {
+    "schema": "event",
+    "keyword": "minLength",
+    "instance_path": "/idempotency_key"
+  },
+  "event.summary_too_long.json": {
+    "schema": "event",
+    "keyword": "maxLength",
+    "instance_path": "/summary"
+  },
+  "event.bad_timestamp.json": {
+    "schema": "event",
+    "keyword": "format",
+    "instance_path": "/occurred_at",
+    "detail": "date-time"
+  },
+  "event.wrong_schema_const.json": {
+    "schema": "event",
+    "keyword": "const",
+    "instance_path": "/schema"
+  },
+  "event.progress_missing_current_step.json": {
+    "schema": "event",
+    "keyword": "required",
+    "instance_path": "/data",
+    "detail": "current_step"
+  },
+  "event.progress_bad_state.json": {
+    "schema": "event",
+    "keyword": "enum",
+    "instance_path": "/data/state"
+  },
+  "event.progress_percent_over_100.json": {
+    "schema": "event",
+    "keyword": "maximum",
+    "instance_path": "/data/percent"
+  },
+  "event.commit_made_bad_sha.json": {
+    "schema": "event",
+    "keyword": "pattern",
+    "instance_path": "/data/sha"
+  },
+  "event.account_switched_missing_to_account.json": {
+    "schema": "event",
+    "keyword": "required",
+    "instance_path": "/data",
+    "detail": "to_account"
+  },
+  "event.account_limit_reached_extra_field.json": {
+    "schema": "event",
+    "keyword": "additionalProperties",
+    "instance_path": "/data",
+    "detail": "password"
+  },
+  "event.audit_finding_bad_verdict.json": {
+    "schema": "event",
+    "keyword": "enum",
+    "instance_path": "/data/verdict"
+  },
+  "event.colab_job_bad_state.json": {
+    "schema": "event",
+    "keyword": "enum",
+    "instance_path": "/data/state"
+  },
+  "command.unknown_kind.json": {
+    "schema": "command",
+    "keyword": "enum",
+    "instance_path": "/kind"
+  },
+  "command.start_task_missing_packet_code.json": {
+    "schema": "command",
+    "keyword": "required",
+    "instance_path": "/payload",
+    "detail": "packet_code"
+  },
+  "command.send_message_empty_text.json": {
+    "schema": "command",
+    "keyword": "minLength",
+    "instance_path": "/payload/text"
+  },
+  "command.run_colab_job_missing_script.json": {
+    "schema": "command",
+    "keyword": "required",
+    "instance_path": "/payload",
+    "detail": "script"
+  },
+  "command.bad_target_tool.json": {
+    "schema": "command",
+    "keyword": "enum",
+    "instance_path": "/target/tool"
+  },
+  "command.id_not_uuid.json": {
+    "schema": "command",
+    "keyword": "format",
+    "instance_path": "/id",
+    "detail": "uuid"
+  },
+  "command.missing_target.json": {
+    "schema": "command",
+    "keyword": "required",
+    "instance_path": "",
+    "detail": "target"
+  },
+  "command.switch_account_missing_to_account.json": {
+    "schema": "command",
+    "keyword": "required",
+    "instance_path": "/payload",
+    "detail": "to_account"
+  },
+  "command.delegate_cursor_extra_field.json": {
+    "schema": "command",
+    "keyword": "additionalProperties",
+    "instance_path": "/payload",
+    "detail": "token"
+  },
+  "command_ack.bad_status.json": {
+    "schema": "command_ack",
+    "keyword": "enum",
+    "instance_path": "/status"
+  },
+  "command_ack.missing_at.json": {
+    "schema": "command_ack",
+    "keyword": "required",
+    "instance_path": "",
+    "detail": "at"
+  },
+  "packet.bad_code.json": {
+    "schema": "packet",
+    "keyword": "pattern",
+    "instance_path": "/code"
+  },
+  "packet.empty_acceptance.json": {
+    "schema": "packet",
+    "keyword": "minItems",
+    "instance_path": "/acceptance"
+  },
+  "packet.bad_branch.json": {
+    "schema": "packet",
+    "keyword": "pattern",
+    "instance_path": "/branch"
+  },
+  "packet.missing_budget_hint.json": {
+    "schema": "packet",
+    "keyword": "required",
+    "instance_path": "",
+    "detail": "budget_hint"
+  },
+  "packet.bad_assignee_tool.json": {
+    "schema": "packet",
+    "keyword": "enum",
+    "instance_path": "/assignee/tool"
+  },
+  "packet.acceptance_bad_verify.json": {
+    "schema": "packet",
+    "keyword": "enum",
+    "instance_path": "/acceptance/0/verify"
+  },
+  "packet.empty_read.json": {
+    "schema": "packet",
+    "keyword": "minItems",
+    "instance_path": "/read"
+  },
+  "packet.ref_commit_not_hex.json": {
+    "schema": "packet",
+    "keyword": "pattern",
+    "instance_path": "/ref_commit"
+  },
+  "continuity.missing_next_act.json": {
+    "schema": "continuity",
+    "keyword": "required",
+    "instance_path": "/structured",
+    "detail": "next_act"
+  },
+  "continuity.bad_content_hash.json": {
+    "schema": "continuity",
+    "keyword": "pattern",
+    "instance_path": "/content_hash"
+  },
+  "continuity.bad_kind.json": {
+    "schema": "continuity",
+    "keyword": "enum",
+    "instance_path": "/kind"
+  },
+  "continuity.summary_too_long.json": {
+    "schema": "continuity",
+    "keyword": "maxLength",
+    "instance_path": "/structured/summary"
+  },
+  "continuity.missing_structured.json": {
+    "schema": "continuity",
+    "keyword": "required",
+    "instance_path": "",
+    "detail": "structured"
+  }
+}

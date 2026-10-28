@@ -1,0 +1,100 @@
+// Camadas de modelos (contrato 07, seção 2) e cálculo de custo. Derivado do protótipo a2a/api-claude/camadas.mjs.
+// Regras dos modelos novos: sem temperature/top_p, sem tool_choice forçado, sem orçamento de pensamento (effort no lugar).
+import type Anthropic from "@anthropic-ai/sdk";
+import { PAPEIS } from "./papeis.ts";
+
+export type LayerName = "scout" | "worker" | "manager";
+export type Effort = "low" | "medium" | "high";
+export type Mode = "chat" | "plan";
+
+export interface LayerSpec {
+  readonly name: LayerName;
+  readonly model: string;
+  /** Esforço padrão da camada. O manager conversa em `medium` e planeja em `high`. */
+  readonly effort: Effort;
+  readonly maxTokens: number;
+}
+
+export const LAYERS: Readonly<Record<LayerName, LayerSpec>> = {
+  scout: { name: "scout", model: "claude-haiku-5-5", effort: "low", maxTokens: 4000 },
+  worker: { name: "worker", model: "claude-sonnet-5-5", effort: "medium", maxTokens: 8000 },
+  // O pensamento conta no max_tokens; 32000 dá folga para planos longos sem cortar a resposta.
+  manager: { name: "manager", model: "claude-opus-5-5", effort: "medium", maxTokens: 32000 },
+};
+
+/** Esforço do manager: planejar = high; conversar = medium (contrato 07). Mudar o esforço no meio da conversa invalida o cache das mensagens. */
+export function esforcoDoManager(mode: Mode): Effort {
+  return mode === "plan" ? "high" : "medium";
+}
+
+// Preços em US$ por 1 milhão de tokens (referência de 2026-10-06; conferir no Console).
+interface Precos {
+  entrada: number;
+  saida: number;
+  escrita5m: number;
+  escrita1h: number;
+  leitura: number;
+}
+const PRECOS: Record<string, Precos> = {
+  "claude-opus-5-5": { entrada: 4, saida: 20, escrita5m: 5, escrita1h: 8, leitura: 0.2 },
+  "claude-sonnet-5-5": { entrada: 2, saida: 10, escrita5m: 2.5, escrita1h: 4, leitura: 0.2 },
+  "claude-haiku-5-5": { entrada: 0.1, saida: 0.5, escrita5m: 0.125, escrita1h: 0.2, leitura: 0.01 },
+};
+// Haiku 5.5 cobra mais quando o prompt passa de 100 mil tokens.
+const PRECOS_HAIKU_LONGO: Precos = { entrada: 0.5, saida: 2.5, escrita5m: 0.625, escrita1h: 1, leitura: 0.05 };
+const LIMITE_PROMPT_LONGO = 100_000;
+
+export function precosDoModelo(model: string, tokensDePrompt: number): Precos {
+  if (model === "claude-haiku-5-5" && tokensDePrompt > LIMITE_PROMPT_LONGO) return PRECOS_HAIKU_LONGO;
+  const p = PRECOS[model];
+  if (!p) throw new Error(`Modelo sem tabela de preço: ${model}`);
+  return p;
+}
+
+export interface UsoNormalizado {
+  input_tokens: number;
+  output_tokens: number;
+  cache_creation_input_tokens: number;
+  cache_read_input_tokens: number;
+}
+
+export function normalizarUso(u: Anthropic.Usage): UsoNormalizado {
+  return {
+    input_tokens: u.input_tokens ?? 0,
+    output_tokens: u.output_tokens ?? 0,
+    cache_creation_input_tokens: u.cache_creation_input_tokens ?? 0,
+    cache_read_input_tokens: u.cache_read_input_tokens ?? 0,
+  };
+}
+
+/** Custo em US$ de uma chamada. Usa a divisão por duração do cache quando a API informa; senão assume a duração configurada. */
+export function custoUsd(model: string, usage: Anthropic.Usage, ttlPadrao: "5m" | "1h" = "5m"): number {
+  const n = normalizarUso(usage);
+  const prompt = n.input_tokens + n.cache_creation_input_tokens + n.cache_read_input_tokens;
+  const p = precosDoModelo(model, prompt);
+  const detalhe = usage.cache_creation;
+  const escrita5m = detalhe ? detalhe.ephemeral_5m_input_tokens : ttlPadrao === "5m" ? n.cache_creation_input_tokens : 0;
+  const escrita1h = detalhe ? detalhe.ephemeral_1h_input_tokens : ttlPadrao === "1h" ? n.cache_creation_input_tokens : 0;
+  const total =
+    n.input_tokens * p.entrada +
+    escrita5m * p.escrita5m +
+    escrita1h * p.escrita1h +
+    n.cache_read_input_tokens * p.leitura +
+    n.output_tokens * p.saida;
+  return total / 1_000_000;
+}
+
+function controleDeCache(ttl: "5m" | "1h"): Anthropic.CacheControlEphemeral {
+  return ttl === "1h" ? { type: "ephemeral", ttl: "1h" } : { type: "ephemeral" };
+}
+
+/** `system` = [BASE (ponto de cache), PAPEL da camada (ponto de cache)]. Nada que varia entra aqui. */
+export function blocosDeSistema(base: string, camada: LayerName, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
+  const cc = controleDeCache(ttl);
+  return [
+    { type: "text", text: base, cache_control: cc },
+    { type: "text", text: PAPEIS[camada], cache_control: cc },
+  ];
+}
+
+export { controleDeCache };

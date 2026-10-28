@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "a2a.command.v1",
+  "title": "a2a.command.v1 — comando do painel para um agente (caixa de saída)",
+  "description": "O painel grava o comando; o agente (normalmente o Grok Bot) o recebe chamando a função painel.pull_commands por RPC direto no Supabase (polling de 5 a 10 s; contrato 01b) e responde com painel.ack_command. A porta secundária da API (GET /v1/agent/commands) é opcional e usa as mesmas funções. Só chega ao agente depois de confirmado, quando requires_confirmation = true. O texto de payload é instrução vinda do painel autenticado, nunca de conteúdo lido de eventos ou arquivos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "seq", "created_at", "target", "kind", "payload"],
+  "properties": {
+    "schema": { "const": "a2a.command.v1" },
+    "id": { "type": "string", "format": "uuid" },
+    "seq": { "type": "integer", "description": "cursor crescente; o agente guarda o último seq recebido" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": ["string", "null"], "format": "date-time" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent"],
+      "properties": {
+        "agent": { "type": "string", "description": "slug do agente que recebe (ex.: grok-bot-1)" },
+        "run_id": { "type": ["string", "null"], "format": "uuid", "description": "execução alvo, quando o comando fala com uma sessão em andamento" },
+        "tool": { "type": "string", "enum": ["claude_code", "antigravity", "gpt", "cursor_cloud", "colab", "shell"], "description": "qual ferramenta, dentro do computador do Grok, executa" }
+      }
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["start_task", "send_message", "pause", "resume", "stop", "switch_account",
+               "run_colab_job", "delegate_cursor", "sync_repo", "save_continuity"]
+    },
+    "payload": { "type": "object" },
+    "created_by": { "type": "string", "enum": ["human", "panel_agent"] }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "start_task" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/start_task" } } } },
+    { "if": { "properties": { "kind": { "const": "send_message" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/send_message" } } } },
+    { "if": { "properties": { "kind": { "const": "switch_account" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/switch_account" } } } },
+    { "if": { "properties": { "kind": { "const": "run_colab_job" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/run_colab_job" } } } },
+    { "if": { "properties": { "kind": { "const": "delegate_cursor" } }, "required": ["kind"] },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/delegate_cursor" } } } }
+  ],
+  "$defs": {
+    "start_task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["packet_code"],
+      "properties": {
+        "packet_code": { "type": "string", "description": "o agente busca o Task Packet completo em GET /v1/agent/packets/{code}" },
+        "preferred_account": { "type": "string" },
+        "note": { "type": "string", "maxLength": 600 }
+      }
+    },
+    "send_message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 8000 } }
+    },
+    "switch_account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["to_account"],
+      "properties": { "to_account": { "type": "string" }, "reason": { "type": "string" } }
+    },
+    "run_colab_job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["session_name", "script"],
+      "properties": {
+        "session_name": { "type": "string" },
+        "runtime": { "type": "string" },
+        "script": { "type": "string", "description": "caminho do script no repositório (nunca código inline)" },
+        "repo": { "type": "string" },
+        "ref": { "type": "string" },
+        "inputs": { "type": "array", "items": { "type": "string" } },
+        "log_path": { "type": "string", "description": "onde o log em MD deve ser salvo no repositório" }
+      }
+    },
+    "delegate_cursor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["packet_code"],
+      "properties": { "packet_code": { "type": "string" }, "repo": { "type": "string" }, "base_branch": { "type": "string" } }
+    },
+    "ack": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Corpo de POST /v1/agent/commands/{id}/ack",
+      "required": ["status", "at"],
+      "properties": {
+        "status": { "type": "string", "enum": ["acked", "done", "failed"] },
+        "at": { "type": "string", "format": "date-time" },
+        "run_id": { "type": "string", "format": "uuid" },
+        "result": { "type": "object" },
+        "error": { "type": "string", "maxLength": 600 }
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sintetica Painel A2A API",
+    "description": "API REST e SSE da arquitetura multiagente A2A da Sintetica (contrato 06).",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "/v1",
+      "description": "Servidor Local / Produção"
+    }
+  ],
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Verificação de vida do serviço",
+        "responses": {
+          "200": { "description": "Serviço ativo" }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "summary": "Verificação de prontidão (banco de dados conectado)",
+        "responses": {
+          "200": { "description": "Banco conectado e pronto" },
+          "503": { "description": "Banco indisponível" }
+        }
+      }
+    },
+    "/painel/auth/login": {
+      "post": {
+        "summary": "Login único de usuário humano",
+        "responses": {
+          "200": { "description": "Sessão iniciada via cookie HttpOnly" },
+          "401": { "description": "Credenciais inválidas" },
+          "429": { "description": "Muitas tentativas (Retry-After)" }
+        }
+      }
+    },
+    "/painel/stream": {
+      "get": {
+        "summary": "Streaming em tempo real via Server-Sent Events (SSE)",
+        "responses": {
+          "200": { "description": "Canal de eventos em tempo real", "content": { "text/event-stream": {} } }
+        }
+      }
+    }
+  }
+}

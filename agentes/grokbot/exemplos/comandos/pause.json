@@ -1,0 +1,16 @@
+{
+  "schema": "a2a.command.v1",
+  "id": "33333333-3333-3333-3333-333333333333",
+  "seq": 103,
+  "created_at": "2026-10-28T04:10:00Z",
+  "target": {
+    "agent": "grok-bot-1",
+    "run_id": "a0000000-0000-0000-0000-000000000001",
+    "tool": "claude_code"
+  },
+  "kind": "pause",
+  "payload": {
+    "reason": "Aguardando confirmacao do usuario sobre permissao de deploy"
+  },
+  "created_by": "panel_agent"
+}
