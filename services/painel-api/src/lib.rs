@@ -1,3 +1,4 @@
+pub mod acoes;
 pub mod audit;
 pub mod auth;
 pub mod config;

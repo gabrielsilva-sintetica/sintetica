@@ -1,884 +1,1105 @@
+//! Porta interna `/v1/interno/*` (contrato 06): o que o agente do chat (`services/agente`) chama.
+//! Credencial: `Authorization: Bearer <PAINEL_INTERNAL_KEY>` + `X-Painel-Session`; escritas com `Idempotency-Key`.
+//! Leituras devolvem JSON pronto para o modelo. As escritas daqui só mexem em dados do painel; a ação que age
+//! fora do banco vira `pending_action` e só é executada no clique do usuário (ver `acoes.rs`).
 use axum::{
-    extract::{Path, Query, State},
-    http::HeaderMap,
-    response::IntoResponse,
+    body::Bytes,
+    extract::{FromRequestParts, Path, Query, State},
+    http::{header, request::Parts, HeaderMap, StatusCode},
     routing::{get, post},
     Json, Router,
 };
-use chrono::{Duration, Utc};
-use serde::{Deserialize, Serialize};
+use chrono::{DateTime, NaiveDate, Utc};
+use serde::{de::DeserializeOwned, Deserialize};
 use serde_json::{json, Value};
-use sqlx::Row;
+use sqlx::{Postgres, Row, Transaction};
+use std::collections::HashMap;
+use std::str::FromStr;
+use subtle::ConstantTimeEq;
 use uuid::Uuid;
 
-use a2a_core::TaskPacket;
+use a2a_core::{TaskPacket, TaskStatus};
+
 use crate::{
-    audit::gravar_audit_log,
+    acoes::{self, EXPIRA_EM_MINUTOS, FERRAMENTAS_CONFIRM},
     erro::AppError,
     AppState,
 };
 
 pub fn rotas() -> Router<AppState> {
     Router::new()
-        .route("/projetos", get(listar_projetos))
-        .route("/demandas", get(listar_demandas))
-        .route("/tarefas", get(listar_tarefas))
-        .route("/tarefas/{id}", get(ver_tarefa))
-        .route("/agentes", get(ver_agentes))
-        .route("/contas", get(ver_contas))
-        .route("/execucoes", get(ver_execucoes))
-        .route("/eventos", get(ver_eventos))
-        .route("/continuidade", get(buscar_continuidade))
-        .route("/custos", get(ver_custos))
-        .route("/classificar-e-organizar", post(classificar_e_organizar))
-        .route("/rascunhar-packet", post(rascunhar_packet))
-        .route("/llm-usage", post(registrar_llm_usage))
+        .route("/state", get(ler_state))
+        .route("/projects", get(ler_projects))
+        .route("/demands", get(ler_demands))
+        .route("/tasks", get(ler_tasks))
+        .route("/tasks/{id}", get(ler_task))
+        .route("/agents", get(ler_agents))
+        .route("/accounts", get(ler_accounts))
+        .route("/runs", get(ler_runs))
+        .route("/events", get(ler_events))
+        .route("/continuity", get(ler_continuity))
+        .route("/usage", get(ler_usage).post(gravar_usage))
+        .route("/repo-md", get(ler_repo_md))
+        .route("/organize", post(organizar))
+        .route("/packets", post(rascunhar_packet))
         .route("/pending-actions", post(criar_pending_action))
+        .route("/pending-actions/{id}", get(ler_pending_action))
 }
 
-pub fn rotas_chat_actions() -> Router<AppState> {
-    Router::new()
-        .route("/actions/{id}/approve", post(aprovar_acao))
-        .route("/actions/{id}/reject", post(rejeitar_acao))
+// ---------------------------------------------------------------- credencial
+/// Sessão do usuário que originou a conversa (só aceita se a chave interna estiver certa).
+pub struct Sessao(pub String);
+
+impl FromRequestParts<AppState> for Sessao {
+    type Rejection = AppError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, Self::Rejection> {
+        let chave = parts
+            .headers
+            .get(header::AUTHORIZATION)
+            .and_then(|h| h.to_str().ok())
+            .and_then(|v| v.strip_prefix("Bearer "))
+            .ok_or_else(|| AppError::Unauthorized("Credencial interna ausente".to_string()))?;
+        let certa: bool = chave.as_bytes().ct_eq(state.config.internal_key.as_bytes()).into();
+        if !certa {
+            return Err(AppError::Unauthorized("Credencial interna inválida".to_string()));
+        }
+        let sessao = parts
+            .headers
+            .get("x-painel-session")
+            .and_then(|h| h.to_str().ok())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| AppError::Unauthorized("Sessão do usuário ausente (X-Painel-Session)".to_string()))?;
+        Ok(Sessao(sessao.to_string()))
+    }
 }
 
-fn verificar_chave_interna(headers: &HeaderMap, chave_esperada: &str) -> Result<(), AppError> {
-    let chave = headers
-        .get("X-Painel-Internal-Key")
-        .and_then(|h| h.to_str().ok())
-        .ok_or_else(|| AppError::Unauthorized("Chave interna ausente".to_string()))?;
+// ---------------------------------------------------------------- utilidades
+type Filtros = Query<HashMap<String, String>>;
 
-    if chave != chave_esperada {
-        return Err(AppError::Forbidden("Chave interna incorreta".to_string()));
+fn texto(q: &HashMap<String, String>, chave: &str) -> Option<String> {
+    q.get(chave).map(|s| s.trim()).filter(|s| !s.is_empty()).map(String::from)
+}
+
+fn uuid_opcional(q: &HashMap<String, String>, chave: &str) -> Result<Option<Uuid>, AppError> {
+    match texto(q, chave) {
+        None => Ok(None),
+        Some(v) => Uuid::parse_str(&v)
+            .map(Some)
+            .map_err(|_| AppError::ValidationFailed(format!("O filtro '{chave}' deve ser um id (uuid)"))),
+    }
+}
+
+fn inteiro_opcional(q: &HashMap<String, String>, chave: &str) -> Result<Option<i64>, AppError> {
+    match texto(q, chave) {
+        None => Ok(None),
+        Some(v) => v
+            .parse::<i64>()
+            .ok()
+            .filter(|n| *n >= 0)
+            .map(Some)
+            .ok_or_else(|| AppError::ValidationFailed(format!("O filtro '{chave}' deve ser um número inteiro não negativo"))),
+    }
+}
+
+fn limite(q: &HashMap<String, String>, padrao: i64) -> i64 {
+    texto(q, "limit").and_then(|v| v.parse::<i64>().ok()).unwrap_or(padrao).clamp(1, 200)
+}
+
+fn ler_corpo<T: DeserializeOwned>(corpo: &Bytes) -> Result<T, AppError> {
+    serde_json::from_slice(corpo).map_err(|e| AppError::ValidationFailed(format!("Corpo JSON inválido: {e}")))
+}
+
+fn chave_idempotencia(h: &HeaderMap) -> Option<String> {
+    h.get("idempotency-key")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .filter(|s| !s.is_empty() && s.len() <= 255)
+        .map(String::from)
+}
+
+/// Em escritas idempotentes o registro de auditoria guarda a resposta; reenviar a mesma chave devolve essa resposta.
+/// O lock de aviso serializa duas chamadas simultâneas com a mesma chave até o fim da transação.
+async fn resposta_anterior(tx: &mut Transaction<'_, Postgres>, acao: &str, chave: &str) -> Result<Option<Value>, AppError> {
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+        .bind(format!("{acao}:{chave}"))
+        .execute(&mut **tx)
+        .await?;
+    let r: Option<Option<Value>> =
+        sqlx::query_scalar("SELECT data->'response' FROM painel.audit_log WHERE action = $1 AND target = $2 ORDER BY id DESC LIMIT 1")
+            .bind(acao)
+            .bind(chave)
+            .fetch_optional(&mut **tx)
+            .await?;
+    Ok(r.flatten())
+}
+
+async fn auditar(
+    tx: &mut Transaction<'_, Postgres>,
+    sessao: &Sessao,
+    acao: &str,
+    alvo: Option<&str>,
+    mut dados: Value,
+) -> Result<(), AppError> {
+    dados["session"] = json!(sessao.0.chars().take(8).collect::<String>());
+    sqlx::query("INSERT INTO painel.audit_log (actor, action, target, data) VALUES ('panel_agent', $1, $2, $3)")
+        .bind(acao)
+        .bind(alvo)
+        .bind(dados)
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
+}
+
+async fn id_do_projeto(tx: &mut Transaction<'_, Postgres>, slug: &str) -> Result<Uuid, AppError> {
+    sqlx::query("SELECT id FROM painel.projects WHERE slug = $1")
+        .bind(slug)
+        .fetch_optional(&mut **tx)
+        .await?
+        .map(|r| r.get("id"))
+        .ok_or_else(|| AppError::NotFound(format!("Projeto '{slug}' não encontrado")))
+}
+
+fn uuid_de(valor: &str, o_que: &str) -> Result<Uuid, AppError> {
+    Uuid::parse_str(valor.trim()).map_err(|_| AppError::ValidationFailed(format!("{o_que} deve ser um id (uuid): '{valor}'")))
+}
+
+// ---------------------------------------------------------------- leituras
+/// Estado dinâmico que o agente põe na mensagem do usuário. Compacto de propósito: o agente corta o texto em
+/// 1500 caracteres, e o jsonb ordena as chaves por tamanho (`pending` vem antes de `active_projects`).
+async fn ler_state(State(state): State<AppState>, _s: Sessao) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar(
+        r#"
+        SELECT jsonb_build_object(
+          'now', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI"Z"'),
+          'active_projects', (
+            SELECT coalesce(jsonb_agg(jsonb_build_object('slug', x.slug, 'open_tasks', x.open_tasks) ORDER BY x.recente DESC), '[]'::jsonb)
+            FROM (SELECT p.slug, p.updated_at AS recente,
+                         (SELECT count(*) FROM painel.tasks k
+                           WHERE k.project_id = p.id AND k.status IN ('backlog','ready','running','blocked','review')) AS open_tasks
+                    FROM painel.projects p WHERE p.status = 'active'
+                   ORDER BY p.updated_at DESC LIMIT 6) x),
+          'live_runs', (
+            SELECT coalesce(jsonb_agg(jsonb_build_object('agent', x.agent, 'project', x.project, 'tool', x.tool, 'state', x.state,
+                                                         'summary', x.summary, 'idle_min', x.idle_min) ORDER BY x.recente DESC), '[]'::jsonb)
+            FROM (SELECT a.slug AS agent, p.slug AS project, r.tool, r.state, left(r.summary, 60) AS summary,
+                         coalesce(r.last_event_at, r.started_at) AS recente,
+                         floor(extract(epoch FROM now() - coalesce(r.last_event_at, r.started_at)) / 60)::int AS idle_min
+                    FROM painel.runs r
+                    LEFT JOIN painel.agents a ON a.id = r.agent_id
+                    LEFT JOIN painel.projects p ON p.id = r.project_id
+                   WHERE r.ended_at IS NULL AND r.state <> 'finished'
+                     AND coalesce(r.last_event_at, r.started_at) > now() - interval '12 hours'
+                   ORDER BY coalesce(r.last_event_at, r.started_at) DESC LIMIT 4) x),
+          'pending', (
+            SELECT coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'tool', x.tool, 'summary', x.summary, 'age_min', x.age_min)
+                                      ORDER BY x.created_at DESC), '[]'::jsonb)
+            FROM (SELECT id, tool_name AS tool, left(summary, 80) AS summary, created_at,
+                         floor(extract(epoch FROM now() - created_at) / 60)::int AS age_min
+                    FROM painel.pending_actions
+                   WHERE status = 'pending' AND created_at > now() - make_interval(mins => $1::int)
+                   ORDER BY created_at DESC LIMIT 3) x),
+          'agents_online', (SELECT count(*) FROM painel.agents WHERE status IN ('online','idle','busy'))
+        )
+        "#,
+    )
+    .bind(EXPIRA_EM_MINUTOS as i32)
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+async fn ler_projects(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar(
+        r#"
+        SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.name), '[]'::jsonb) FROM (
+          SELECT p.id, p.slug, p.name, p.kind, p.status, p.summary, p.repo_url,
+                 (SELECT count(*) FROM painel.tasks k
+                   WHERE k.project_id = p.id AND k.status IN ('backlog','ready','running','blocked','review')) AS open_tasks
+            FROM painel.projects p
+           WHERE ($1::text IS NULL OR p.status = $1)
+             AND ($2::text IS NULL OR p.slug = $2)
+           ORDER BY p.name LIMIT 200
+        ) t
+        "#,
+    )
+    .bind(texto(&q, "status"))
+    .bind(texto(&q, "slug"))
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+async fn ler_demands(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar(
+        r#"
+        SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.created_at DESC, t.id DESC), '[]'::jsonb) FROM (
+          SELECT d.id, p.slug AS project, d.title, d.concept, d.status, d.priority, d.created_by, d.created_at,
+                 (SELECT count(*) FROM painel.tasks k WHERE k.demand_id = d.id) AS tasks
+            FROM painel.demands d
+            JOIN painel.projects p ON p.id = d.project_id
+           WHERE ($1::text IS NULL OR p.slug = $1)
+             AND ($2::text IS NULL OR d.status = $2)
+             AND ($3::uuid IS NULL OR (d.created_at, d.id) < (SELECT c.created_at, c.id FROM painel.demands c WHERE c.id = $3))
+           ORDER BY d.created_at DESC, d.id DESC
+           LIMIT $4
+        ) t
+        "#,
+    )
+    .bind(texto(&q, "project"))
+    .bind(texto(&q, "status"))
+    .bind(uuid_opcional(&q, "after_id")?)
+    .bind(limite(&q, 50))
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+async fn ler_tasks(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar(
+        r#"
+        SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.created_at DESC, t.id DESC), '[]'::jsonb) FROM (
+          SELECT k.id, p.slug AS project, k.demand_id, k.title, k.status, k.priority, a.slug AS assignee,
+                 k.branch, k.progress, k.tags, k.source, k.created_at, k.updated_at
+            FROM painel.tasks k
+            JOIN painel.projects p ON p.id = k.project_id
+            LEFT JOIN painel.agents a ON a.id = k.assignee_agent_id
+           WHERE ($1::text IS NULL OR p.slug = $1)
+             AND ($2::uuid IS NULL OR k.demand_id = $2)
+             AND ($3::text IS NULL OR k.status = $3)
+             AND ($4::text IS NULL OR a.slug = $4)
+             AND ($5::text IS NULL OR $5 = ANY (k.tags))
+             AND ($6::text IS NULL OR strpos(lower(k.title || ' ' || coalesce(k.description_md, '')), lower($6)) > 0)
+             AND ($7::uuid IS NULL OR (k.created_at, k.id) < (SELECT c.created_at, c.id FROM painel.tasks c WHERE c.id = $7))
+           ORDER BY k.created_at DESC, k.id DESC
+           LIMIT $8
+        ) t
+        "#,
+    )
+    .bind(texto(&q, "project"))
+    .bind(uuid_opcional(&q, "demand")?)
+    .bind(texto(&q, "status"))
+    .bind(texto(&q, "assignee"))
+    .bind(texto(&q, "tag"))
+    .bind(texto(&q, "q"))
+    .bind(uuid_opcional(&q, "after_id")?)
+    .bind(limite(&q, 50))
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+async fn ler_task(State(state): State<AppState>, _s: Sessao, Path(id): Path<String>) -> Result<Json<Value>, AppError> {
+    let uid = Uuid::parse_str(id.trim()).map_err(|_| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))?;
+    let v: Option<Value> = sqlx::query_scalar(
+        r#"
+        SELECT jsonb_build_object(
+          'id', k.id, 'project', p.slug, 'title', k.title, 'description_md', k.description_md,
+          'status', k.status, 'priority', k.priority, 'assignee', a.slug, 'branch', k.branch,
+          'ref_commit', k.ref_commit, 'acceptance', k.acceptance, 'budget_hint', k.budget_hint,
+          'tags', k.tags, 'source', k.source, 'progress', k.progress,
+          'created_at', k.created_at, 'updated_at', k.updated_at, 'started_at', k.started_at, 'completed_at', k.completed_at,
+          'demand', (SELECT jsonb_build_object('id', d.id, 'title', d.title, 'concept', d.concept, 'status', d.status)
+                       FROM painel.demands d WHERE d.id = k.demand_id),
+          'packets', (SELECT coalesce(jsonb_agg(jsonb_build_object('code', pk.code, 'status', pk.status) ORDER BY pk.created_at), '[]'::jsonb)
+                        FROM painel.packets pk WHERE pk.task_id = k.id),
+          'recent_events', (SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY e.seq DESC), '[]'::jsonb)
+                              FROM (SELECT seq, occurred_at, type, severity, summary FROM painel.events
+                                     WHERE task_id = k.id ORDER BY seq DESC LIMIT 10) e)
+        )
+        FROM painel.tasks k
+        JOIN painel.projects p ON p.id = k.project_id
+        LEFT JOIN painel.agents a ON a.id = k.assignee_agent_id
+        WHERE k.id = $1
+        "#,
+    )
+    .bind(uid)
+    .fetch_optional(&state.pool)
+    .await?;
+    v.map(Json).ok_or_else(|| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))
+}
+
+async fn ler_agents(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar(
+        r#"
+        SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.slug), '[]'::jsonb) FROM (
+          SELECT a.slug, a.kind, a.display_name, a.host, a.status, a.last_seen_at, a.capabilities,
+                 (SELECT jsonb_build_object('id', r.id, 'tool', r.tool, 'state', r.state, 'summary', left(r.summary, 160),
+                                            'project', p.slug, 'account', c.label, 'last_event_at', r.last_event_at)
+                    FROM painel.runs r
+                    LEFT JOIN painel.projects p ON p.id = r.project_id
+                    LEFT JOIN painel.ai_accounts c ON c.id = r.account_id
+                   WHERE r.agent_id = a.id AND r.ended_at IS NULL AND r.state <> 'finished'
+                   ORDER BY r.last_event_at DESC NULLS LAST LIMIT 1) AS current_run
+            FROM painel.agents a
+           WHERE ($1::text IS NULL OR a.slug = $1)
+        ) t
+        "#,
+    )
+    .bind(texto(&q, "slug"))
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+async fn ler_accounts(State(state): State<AppState>, _s: Sessao) -> Result<Json<Value>, AppError> {
+    // Nunca credenciais: a tabela só tem rótulo e estado.
+    let v: Value = sqlx::query_scalar(
+        r#"
+        SELECT coalesce(jsonb_agg(jsonb_build_object(
+                 'label', label, 'provider', provider, 'tier', tier, 'state', state,
+                 'limit_resets_at', limit_resets_at, 'failover_order', failover_order
+               ) ORDER BY provider, failover_order, label), '[]'::jsonb)
+          FROM painel.ai_accounts
+        "#,
+    )
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+async fn ler_runs(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar(
+        r#"
+        SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.live DESC, t.last_event_at DESC NULLS LAST), '[]'::jsonb) FROM (
+          SELECT r.id, a.slug AS agent, p.slug AS project, r.task_id, r.tool, r.host, r.branch, r.state,
+                 r.summary, r.started_at, r.last_event_at, r.ended_at, c.label AS account,
+                 (r.ended_at IS NULL AND r.state <> 'finished') AS live
+            FROM painel.runs r
+            LEFT JOIN painel.agents a ON a.id = r.agent_id
+            LEFT JOIN painel.projects p ON p.id = r.project_id
+            LEFT JOIN painel.ai_accounts c ON c.id = r.account_id
+           WHERE ($1::text IS NULL OR p.slug = $1)
+           ORDER BY (r.ended_at IS NULL AND r.state <> 'finished') DESC, r.last_event_at DESC NULLS LAST
+           LIMIT $2
+        ) t
+        "#,
+    )
+    .bind(texto(&q, "project"))
+    .bind(limite(&q, 50))
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+async fn ler_events(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    // Com `after_seq`: os próximos eventos a partir do cursor. Sem ele: os mais recentes. Sempre do mais velho ao mais novo.
+    let v: Value = sqlx::query_scalar(
+        r#"
+        SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.seq), '[]'::jsonb) FROM (
+          SELECT e.seq, e.id, e.occurred_at, e.type, e.severity, e.summary, p.slug AS project, a.slug AS agent,
+                 e.run_id, e.task_id, e.data
+            FROM painel.events e
+            LEFT JOIN painel.projects p ON p.id = e.project_id
+            LEFT JOIN painel.agents a ON a.id = e.agent_id
+           WHERE ($1::text IS NULL OR p.slug = $1)
+             AND ($2::uuid IS NULL OR e.run_id = $2)
+             AND ($3::bigint IS NULL OR e.seq > $3)
+           ORDER BY CASE WHEN $3::bigint IS NULL THEN e.seq END DESC,
+                    CASE WHEN $3::bigint IS NOT NULL THEN e.seq END ASC
+           LIMIT $4
+        ) t
+        "#,
+    )
+    .bind(texto(&q, "project"))
+    .bind(uuid_opcional(&q, "run_id")?)
+    .bind(inteiro_opcional(&q, "after_seq")?)
+    .bind(limite(&q, 50))
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+async fn ler_continuity(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar(
+        r#"
+        SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.created_at DESC), '[]'::jsonb) FROM (
+          SELECT d.id, p.slug AS project, d.repo, d.path, d.kind, d.commit_sha, d.content_hash, d.created_at,
+                 length(d.content_md) AS content_chars,
+                 CASE WHEN $2::text IS NULL THEN left(d.content_md, 1200)
+                      ELSE substr(d.content_md, greatest(strpos(lower(d.content_md), lower($2)) - 200, 1), 1200) END AS excerpt
+            FROM painel.continuity_docs d
+            LEFT JOIN painel.projects p ON p.id = d.project_id
+           WHERE ($1::text IS NULL OR p.slug = $1)
+             AND ($2::text IS NULL OR strpos(lower(coalesce(d.content_md, '') || ' ' || d.path), lower($2)) > 0)
+           ORDER BY d.created_at DESC
+           LIMIT $3
+        ) t
+        "#,
+    )
+    .bind(texto(&q, "project"))
+    .bind(texto(&q, "q"))
+    .bind(limite(&q, 20))
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+async fn ler_usage(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let data = |chave: &str| -> Result<Option<NaiveDate>, AppError> {
+        texto(&q, chave)
+            .map(|v| NaiveDate::from_str(&v).map_err(|_| AppError::ValidationFailed(format!("'{chave}' deve ser uma data AAAA-MM-DD"))))
+            .transpose()
+    };
+    let (de, ate) = (data("from")?, data("to")?);
+    let grupo = texto(&q, "group");
+    if let Some(g) = &grupo {
+        if !matches!(g.as_str(), "layer" | "model" | "day") {
+            return Err(AppError::ValidationFailed("'group' deve ser layer, model ou day".to_string()));
+        }
+    }
+    let v: Value = sqlx::query_scalar(
+        r#"
+        WITH base AS (
+          SELECT * FROM painel.llm_usage
+           WHERE ($1::date IS NULL OR created_at >= $1::date)
+             AND ($2::date IS NULL OR created_at < $2::date + 1)
+        )
+        SELECT jsonb_build_object(
+          'from', $1::date, 'to', $2::date, 'group', $3::text,
+          'total', (SELECT jsonb_build_object('cost_usd', coalesce(sum(cost_usd), 0), 'input_tokens', coalesce(sum(input_tokens), 0),
+                                              'output_tokens', coalesce(sum(output_tokens), 0),
+                                              'cache_write_tokens', coalesce(sum(cache_write_tokens), 0),
+                                              'cache_read_tokens', coalesce(sum(cache_read_tokens), 0), 'calls', count(*))
+                      FROM base),
+          'groups', (SELECT coalesce(jsonb_agg(to_jsonb(g) ORDER BY g.key), '[]'::jsonb) FROM (
+                       SELECT CASE $3::text WHEN 'layer' THEN layer WHEN 'model' THEN model
+                                            ELSE to_char(created_at AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') END AS key,
+                              sum(cost_usd) AS cost_usd, sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens,
+                              sum(cache_write_tokens) AS cache_write_tokens, sum(cache_read_tokens) AS cache_read_tokens,
+                              count(*) AS calls
+                         FROM base WHERE $3::text IS NOT NULL GROUP BY 1) g)
+        )
+        "#,
+    )
+    .bind(de)
+    .bind(ate)
+    .bind(grupo)
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+/// Caminho de MD: relativo, sem `..`, só `.md`, fora de arquivos de segredo (mesma regra do agente, repetida aqui).
+fn caminho_md_ok(p: &str) -> bool {
+    let baixo = p.to_lowercase();
+    !p.is_empty()
+        && p.len() <= 300
+        && baixo.ends_with(".md")
+        && !p.starts_with('/')
+        && !p.contains('\\')
+        && !p.contains('\0')
+        && !p.split('/').any(|s| s == ".." || s == "." || s.is_empty())
+        && !["secret", "credential", "password", "senha", "token", "private", ".env", ".git/", ".ssh", ".pem", ".key", "id_rsa"]
+            .iter()
+            .any(|ruim| baixo.contains(ruim))
+}
+
+/// Texto de um MD de repositório. A API é dona da lista de repositórios permitidos (`PAINEL_REPOS_PERMITIDOS`);
+/// o texto vem do espelho em `continuity_docs` (a versão mais recente salva pelos agentes).
+async fn ler_repo_md(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let repo = texto(&q, "repo")
+        .or_else(|| state.config.repos_permitidos.first().cloned())
+        .ok_or_else(|| AppError::ValidationFailed("Informe 'repo'".to_string()))?;
+    let path = texto(&q, "path").ok_or_else(|| AppError::ValidationFailed("Informe 'path'".to_string()))?;
+    if !state.config.repos_permitidos.iter().any(|r| *r == repo) {
+        return Err(AppError::Forbidden(format!("O repositório '{repo}' não está na lista permitida")));
+    }
+    if !caminho_md_ok(&path) {
+        return Err(AppError::ValidationFailed(
+            "Caminho recusado: use um .md relativo, sem '..' e fora de arquivos de segredo".to_string(),
+        ));
+    }
+    let v: Option<Value> = sqlx::query_scalar(
+        r#"
+        SELECT jsonb_build_object('repo', repo, 'path', path, 'content', content_md, 'commit_sha', commit_sha,
+                                  'saved_at', created_at, 'source', 'continuity_docs')
+          FROM painel.continuity_docs
+         WHERE repo = $1 AND path = $2 AND content_md IS NOT NULL
+         ORDER BY created_at DESC LIMIT 1
+        "#,
+    )
+    .bind(&repo)
+    .bind(&path)
+    .fetch_optional(&state.pool)
+    .await?;
+    v.map(Json).ok_or_else(|| {
+        AppError::NotFound(format!("O MD '{path}' ainda não foi salvo no painel (continuidade) para o repositório '{repo}'"))
+    })
+}
+
+// ---------------------------------------------------------------- escrita interna: classificar_e_organizar
+#[derive(Debug, Deserialize)]
+struct OrganizarIn {
+    reason: Option<String>,
+    operations: Vec<Value>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case")]
+enum Operacao {
+    LinkItem {
+        item_kind: String,
+        item_id: String,
+        project: Option<String>,
+        demand_id: Option<String>,
+        concept: Option<String>,
+        tags: Option<Vec<String>>,
+    },
+    CreateDemand {
+        project: String,
+        title: String,
+        description: Option<String>,
+    },
+    CreateTask {
+        project: String,
+        demand_id: Option<String>,
+        title: String,
+        description: Option<String>,
+        assignee: Option<String>,
+        tags: Option<Vec<String>>,
+    },
+    UpdateTask {
+        task_id: String,
+        title: Option<String>,
+        description: Option<String>,
+        status: Option<String>,
+        tags: Option<Vec<String>>,
+    },
+}
+
+fn titulo_ok(t: &str) -> Result<(), AppError> {
+    if t.trim().is_empty() || t.chars().count() > 140 {
+        return Err(AppError::ValidationFailed("O título deve ter de 1 a 140 caracteres".to_string()));
     }
     Ok(())
 }
 
-// ---------------------------------------------------------------- Ferramentas de Leitura
-async fn listar_projetos(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let rows = sqlx::query(
-        "SELECT id, slug, name, kind, status, summary FROM painel.projects WHERE status != 'archived'"
-    )
-    .fetch_all(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let json_rows: Vec<Value> = rows
-        .into_iter()
-        .map(|r| {
-            let id: Uuid = r.get("id");
-            let slug: String = r.get("slug");
-            let name: String = r.get("name");
-            let kind: String = r.get("kind");
-            let status: String = r.get("status");
-            let summary: Option<String> = r.get("summary");
-            json!({
-                "id": id,
-                "slug": slug,
-                "name": name,
-                "kind": kind,
-                "status": status,
-                "summary": summary
-            })
-        })
-        .collect();
-
-    Ok(Json(json_rows))
-}
-
-async fn listar_demandas(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let rows = sqlx::query(
-        "SELECT id, project_id, title, concept, status, priority FROM painel.demands ORDER BY priority ASC"
-    )
-    .fetch_all(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let json_rows: Vec<Value> = rows
-        .into_iter()
-        .map(|r| {
-            let id: Uuid = r.get("id");
-            let project_id: Uuid = r.get("project_id");
-            let title: String = r.get("title");
-            let concept: Option<String> = r.get("concept");
-            let status: String = r.get("status");
-            let priority: i16 = r.get("priority");
-            json!({
-                "id": id,
-                "project_id": project_id,
-                "title": title,
-                "concept": concept,
-                "status": status,
-                "priority": priority
-            })
-        })
-        .collect();
-
-    Ok(Json(json_rows))
-}
-
-async fn listar_tarefas(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let rows = sqlx::query(
-        "SELECT id, project_id, demand_id, title, status, priority, branch, progress FROM painel.tasks ORDER BY priority ASC"
-    )
-    .fetch_all(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let json_rows: Vec<Value> = rows
-        .into_iter()
-        .map(|r| {
-            let id: Uuid = r.get("id");
-            let project_id: Uuid = r.get("project_id");
-            let demand_id: Option<Uuid> = r.get("demand_id");
-            let title: String = r.get("title");
-            let status: String = r.get("status");
-            let priority: i16 = r.get("priority");
-            let branch: Option<String> = r.get("branch");
-            let progress: i16 = r.get("progress");
-            json!({
-                "id": id,
-                "project_id": project_id,
-                "demand_id": demand_id,
-                "title": title,
-                "status": status,
-                "priority": priority,
-                "branch": branch,
-                "progress": progress
-            })
-        })
-        .collect();
-
-    Ok(Json(json_rows))
-}
-
-async fn ver_tarefa(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-    Path(id): Path<Uuid>,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let row = sqlx::query(
-        r#"
-        SELECT id, project_id, demand_id, title, description_md, status, priority,
-               assignee_agent_id, branch, ref_commit, acceptance, budget_hint, tags, progress
-        FROM painel.tasks WHERE id = $1
-        "#,
-    )
-    .bind(id)
-    .fetch_optional(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    match row {
-        Some(r) => {
-            let tid: Uuid = r.get("id");
-            let project_id: Uuid = r.get("project_id");
-            let demand_id: Option<Uuid> = r.get("demand_id");
-            let title: String = r.get("title");
-            let description_md: Option<String> = r.get("description_md");
-            let status: String = r.get("status");
-            let priority: i16 = r.get("priority");
-            let assignee_agent_id: Option<Uuid> = r.get("assignee_agent_id");
-            let branch: Option<String> = r.get("branch");
-            let ref_commit: Option<String> = r.get("ref_commit");
-            let acceptance: Value = r.get("acceptance");
-            let budget_hint: Value = r.get("budget_hint");
-            let tags: Vec<String> = r.get("tags");
-            let progress: i16 = r.get("progress");
-
-            Ok(Json(json!({
-                "id": tid,
-                "project_id": project_id,
-                "demand_id": demand_id,
-                "title": title,
-                "description_md": description_md,
-                "status": status,
-                "priority": priority,
-                "assignee_agent_id": assignee_agent_id,
-                "branch": branch,
-                "ref_commit": ref_commit,
-                "acceptance": acceptance,
-                "budget_hint": budget_hint,
-                "tags": tags,
-                "progress": progress
-            })))
-        }
-        None => Err(AppError::NotFound(format!("Tarefa '{}' não encontrada", id))),
+async fn demanda_do_projeto(tx: &mut Transaction<'_, Postgres>, demand_id: Uuid, project_id: Uuid) -> Result<(), AppError> {
+    let r = sqlx::query("SELECT project_id FROM painel.demands WHERE id = $1")
+        .bind(demand_id)
+        .fetch_optional(&mut **tx)
+        .await?
+        .ok_or_else(|| AppError::NotFound(format!("Demanda '{demand_id}' não encontrada")))?;
+    let dono: Uuid = r.get("project_id");
+    if dono != project_id {
+        return Err(AppError::ValidationFailed(format!("A demanda '{demand_id}' pertence a outro projeto")));
     }
+    Ok(())
 }
 
-async fn ver_agentes(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let rows = sqlx::query(
-        "SELECT id, slug, kind, display_name, host, status, last_seen_at FROM painel.agents ORDER BY slug"
-    )
-    .fetch_all(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let json_rows: Vec<Value> = rows
-        .into_iter()
-        .map(|r| {
-            let id: Uuid = r.get("id");
-            let slug: String = r.get("slug");
-            let kind: String = r.get("kind");
-            let display_name: String = r.get("display_name");
-            let host: Option<String> = r.get("host");
-            let status: String = r.get("status");
-            let last_seen_at: Option<chrono::DateTime<chrono::Utc>> = r.get("last_seen_at");
-            json!({
-                "id": id,
-                "slug": slug,
-                "kind": kind,
-                "display_name": display_name,
-                "host": host,
-                "status": status,
-                "last_seen_at": last_seen_at
-            })
-        })
-        .collect();
-
-    Ok(Json(json_rows))
-}
-
-async fn ver_contas(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let rows = sqlx::query(
-        "SELECT id, provider, label, tier, state, limit_resets_at, failover_order FROM painel.ai_accounts ORDER BY failover_order"
-    )
-    .fetch_all(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let json_rows: Vec<Value> = rows
-        .into_iter()
-        .map(|r| {
-            let id: Uuid = r.get("id");
-            let provider: String = r.get("provider");
-            let label: String = r.get("label");
-            let tier: Option<String> = r.get("tier");
-            let state: String = r.get("state");
-            let limit_resets_at: Option<chrono::DateTime<chrono::Utc>> = r.get("limit_resets_at");
-            let failover_order: i16 = r.get("failover_order");
-            json!({
-                "id": id,
-                "provider": provider,
-                "label": label,
-                "tier": tier,
-                "state": state,
-                "limit_resets_at": limit_resets_at,
-                "failover_order": failover_order
-            })
-        })
-        .collect();
-
-    Ok(Json(json_rows))
-}
-
-async fn ver_execucoes(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let rows = sqlx::query(
-        r#"
-        SELECT id, agent_id, project_id, task_id, tool, host, branch, state, summary, started_at, last_event_at
-        FROM painel.runs
-        ORDER BY last_event_at DESC NULLS LAST
-        LIMIT 50
-        "#,
-    )
-    .fetch_all(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let json_rows: Vec<Value> = rows
-        .into_iter()
-        .map(|r| {
-            let id: Uuid = r.get("id");
-            let agent_id: Option<Uuid> = r.get("agent_id");
-            let project_id: Option<Uuid> = r.get("project_id");
-            let task_id: Option<Uuid> = r.get("task_id");
-            let tool: String = r.get("tool");
-            let host: Option<String> = r.get("host");
-            let branch: Option<String> = r.get("branch");
-            let state: String = r.get("state");
-            let summary: Option<String> = r.get("summary");
-            let started_at: chrono::DateTime<chrono::Utc> = r.get("started_at");
-            let last_event_at: Option<chrono::DateTime<chrono::Utc>> = r.get("last_event_at");
-            json!({
-                "id": id,
-                "agent_id": agent_id,
-                "project_id": project_id,
-                "task_id": task_id,
-                "tool": tool,
-                "host": host,
-                "branch": branch,
-                "state": state,
-                "summary": summary,
-                "started_at": started_at,
-                "last_event_at": last_event_at
-            })
-        })
-        .collect();
-
-    Ok(Json(json_rows))
-}
-
-async fn ver_eventos(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let rows = sqlx::query(
-        r#"
-        SELECT seq, id, occurred_at, type, severity, summary, project_id, task_id
-        FROM painel.events
-        ORDER BY seq DESC
-        LIMIT 50
-        "#,
-    )
-    .fetch_all(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let json_rows: Vec<Value> = rows
-        .into_iter()
-        .map(|r| {
-            let seq: i64 = r.get("seq");
-            let id: Uuid = r.get("id");
-            let occurred_at: chrono::DateTime<chrono::Utc> = r.get("occurred_at");
-            let ev_type: String = r.get("type");
-            let severity: String = r.get("severity");
-            let summary: String = r.get("summary");
-            let project_id: Option<Uuid> = r.get("project_id");
-            let task_id: Option<Uuid> = r.get("task_id");
-            json!({
-                "seq": seq,
-                "id": id,
-                "occurred_at": occurred_at,
-                "type": ev_type,
-                "severity": severity,
-                "summary": summary,
-                "project_id": project_id,
-                "task_id": task_id
-            })
-        })
-        .collect();
-
-    Ok(Json(json_rows))
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-pub struct BuscarContinuidadeQuery {
-    pub project: Option<String>,
-    pub q: Option<String>,
-}
-
-async fn buscar_continuidade(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-    Query(_query): Query<BuscarContinuidadeQuery>,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let rows = sqlx::query(
-        r#"
-        SELECT id, repo, path, kind, commit_sha, content_hash, content_md, structured, created_at
-        FROM painel.continuity_docs
-        ORDER BY created_at DESC
-        LIMIT 20
-        "#,
-    )
-    .fetch_all(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let json_rows: Vec<Value> = rows
-        .into_iter()
-        .map(|r| {
-            let id: Uuid = r.get("id");
-            let repo: String = r.get("repo");
-            let path: String = r.get("path");
-            let kind: String = r.get("kind");
-            let commit_sha: Option<String> = r.get("commit_sha");
-            let content_hash: String = r.get("content_hash");
-            let content_md: Option<String> = r.get("content_md");
-            let structured: Value = r.get("structured");
-            let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
-            json!({
-                "id": id,
-                "repo": repo,
-                "path": path,
-                "kind": kind,
-                "commit_sha": commit_sha,
-                "content_hash": content_hash,
-                "content_md": content_md,
-                "structured": structured,
-                "created_at": created_at
-            })
-        })
-        .collect();
-
-    Ok(Json(json_rows))
-}
-
-async fn ver_custos(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let row = sqlx::query(
-        r#"
-        SELECT coalesce(sum(cost_usd), 0) as total_usd,
-               coalesce(sum(input_tokens), 0) as total_input,
-               coalesce(sum(output_tokens), 0) as total_output,
-               coalesce(sum(cache_read_tokens), 0) as total_cache_read
-        FROM painel.llm_usage
-        "#,
-    )
-    .fetch_one(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let total_usd: bigdecimal::BigDecimal = row.get("total_usd");
-    let total_input: i64 = row.get("total_input");
-    let total_output: i64 = row.get("total_output");
-    let total_cache_read: i64 = row.get("total_cache_read");
-
-    Ok(Json(json!({
-        "total_usd": total_usd,
-        "total_input_tokens": total_input,
-        "total_output_tokens": total_output,
-        "total_cache_read_tokens": total_cache_read
-    })))
-}
-
-// ---------------------------------------------------------------- Escrita Interna
-#[derive(Debug, Serialize, Deserialize)]
-pub struct ClassificarPayload {
-    pub project_slug: Option<String>,
-    pub demand_title: Option<String>,
-    pub task_title: Option<String>,
-    pub task_id: Option<Uuid>,
-    pub tags: Option<Vec<String>>,
-}
-
-async fn classificar_e_organizar(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-    Json(payload): Json<ClassificarPayload>,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    if let Some(task_id) = payload.task_id {
-        if let Some(tags) = &payload.tags {
-            sqlx::query("UPDATE painel.tasks SET tags = $1 WHERE id = $2")
-                .bind(tags)
-                .bind(task_id)
-                .execute(&state.pool)
-                .await
-                .map_err(AppError::Database)?;
+async fn aplicar_operacao(tx: &mut Transaction<'_, Postgres>, op: Operacao) -> Result<Value, AppError> {
+    match op {
+        Operacao::CreateDemand { project, title, description } => {
+            titulo_ok(&title)?;
+            let project_id = id_do_projeto(tx, &project).await?;
+            let id: Uuid = sqlx::query_scalar(
+                "INSERT INTO painel.demands (project_id, title, description_md, created_by) VALUES ($1, $2, $3, 'panel_agent') RETURNING id",
+            )
+            .bind(project_id)
+            .bind(title.trim())
+            .bind(description)
+            .fetch_one(&mut **tx)
+            .await?;
+            Ok(json!({ "op": "create_demand", "id": id }))
+        }
+        Operacao::CreateTask { project, demand_id, title, description, assignee, tags } => {
+            titulo_ok(&title)?;
+            let project_id = id_do_projeto(tx, &project).await?;
+            let demand = demand_id.as_deref().map(|d| uuid_de(d, "demand_id")).transpose()?;
+            if let Some(d) = demand {
+                demanda_do_projeto(tx, d, project_id).await?;
+            }
+            let agent_id: Option<Uuid> = match assignee {
+                Some(slug) => Some(
+                    sqlx::query_scalar::<_, Uuid>("SELECT id FROM painel.agents WHERE slug = $1")
+                        .bind(&slug)
+                        .fetch_optional(&mut **tx)
+                        .await?
+                        .ok_or_else(|| AppError::NotFound(format!("Agente '{slug}' não encontrado")))?,
+                ),
+                None => None,
+            };
+            let id: Uuid = sqlx::query_scalar(
+                r#"
+                INSERT INTO painel.tasks (project_id, demand_id, title, description_md, assignee_agent_id, tags, source)
+                VALUES ($1, $2, $3, $4, $5, $6, 'chat') RETURNING id
+                "#,
+            )
+            .bind(project_id)
+            .bind(demand)
+            .bind(title.trim())
+            .bind(description)
+            .bind(agent_id)
+            .bind(tags.unwrap_or_default())
+            .fetch_one(&mut **tx)
+            .await?;
+            Ok(json!({ "op": "create_task", "id": id }))
+        }
+        Operacao::UpdateTask { task_id, title, description, status, tags } => {
+            let id = uuid_de(&task_id, "task_id")?;
+            if let Some(t) = &title {
+                titulo_ok(t)?;
+            }
+            let atual: String = sqlx::query_scalar("SELECT status FROM painel.tasks WHERE id = $1 FOR UPDATE")
+                .bind(id)
+                .fetch_optional(&mut **tx)
+                .await?
+                .ok_or_else(|| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))?;
+            let novo = match &status {
+                Some(s) => {
+                    let novo = TaskStatus::from_str(s)
+                        .map_err(|_| AppError::ValidationFailed(format!("Estado de tarefa inválido: '{s}'")))?;
+                    if novo == TaskStatus::Canceled {
+                        return Err(AppError::ValidationFailed(
+                            "Cancelar exige confirmação: use a ferramenta cancelar_tarefa".to_string(),
+                        ));
+                    }
+                    TaskStatus::from_str(&atual)?.transition_to(novo)?;
+                    Some(novo.as_str())
+                }
+                None => None,
+            };
+            sqlx::query(
+                r#"
+                UPDATE painel.tasks SET title = coalesce($2, title), description_md = coalesce($3, description_md),
+                                        status = coalesce($4, status), tags = coalesce($5, tags)
+                 WHERE id = $1
+                "#,
+            )
+            .bind(id)
+            .bind(title.as_deref().map(str::trim))
+            .bind(description)
+            .bind(novo)
+            .bind(tags)
+            .execute(&mut **tx)
+            .await?;
+            Ok(json!({ "op": "update_task", "id": id }))
+        }
+        Operacao::LinkItem { item_kind, item_id, project, demand_id, concept, tags } => {
+            let project_id = match &project {
+                Some(slug) => Some(id_do_projeto(tx, slug).await?),
+                None => None,
+            };
+            let demand = demand_id.as_deref().map(|d| uuid_de(d, "demand_id")).transpose()?;
+            match item_kind.as_str() {
+                "task" => {
+                    let id = uuid_de(&item_id, "item_id")?;
+                    let row = sqlx::query("SELECT project_id, demand_id FROM painel.tasks WHERE id = $1 FOR UPDATE")
+                        .bind(id)
+                        .fetch_optional(&mut **tx)
+                        .await?
+                        .ok_or_else(|| AppError::NotFound(format!("Tarefa '{id}' não encontrada")))?;
+                    let projeto_final: Uuid = project_id.unwrap_or_else(|| row.get("project_id"));
+                    let demanda_final: Option<Uuid> = demand.or_else(|| row.get::<Option<Uuid>, _>("demand_id"));
+                    if let Some(d) = demanda_final {
+                        demanda_do_projeto(tx, d, projeto_final).await?;
+                    }
+                    let mut tags_finais = tags.unwrap_or_default();
+                    // Tarefa não tem coluna de conceito: vai para a demanda; sem demanda, vira etiqueta.
+                    if let Some(c) = &concept {
+                        match demanda_final {
+                            Some(d) => {
+                                sqlx::query("UPDATE painel.demands SET concept = $2 WHERE id = $1")
+                                    .bind(d)
+                                    .bind(c)
+                                    .execute(&mut **tx)
+                                    .await?;
+                            }
+                            None => tags_finais.push(format!("concept:{c}")),
+                        }
+                    }
+                    sqlx::query(
+                        r#"
+                        UPDATE painel.tasks
+                           SET project_id = $2, demand_id = $3,
+                               tags = ARRAY(SELECT DISTINCT x FROM unnest(tags || $4::text[]) AS x ORDER BY x)
+                         WHERE id = $1
+                        "#,
+                    )
+                    .bind(id)
+                    .bind(projeto_final)
+                    .bind(demanda_final)
+                    .bind(&tags_finais)
+                    .execute(&mut **tx)
+                    .await?;
+                    Ok(json!({ "op": "link_item", "item_kind": "task", "id": id }))
+                }
+                "event" => {
+                    let id: Uuid = match Uuid::parse_str(item_id.trim()) {
+                        Ok(u) => u,
+                        Err(_) => {
+                            let seq: i64 = item_id
+                                .trim()
+                                .parse()
+                                .map_err(|_| AppError::ValidationFailed("item_id do evento deve ser o id (uuid) ou o seq".to_string()))?;
+                            sqlx::query_scalar::<_, Uuid>("SELECT id FROM painel.events WHERE seq = $1")
+                                .bind(seq)
+                                .fetch_optional(&mut **tx)
+                                .await?
+                                .ok_or_else(|| AppError::NotFound(format!("Evento seq {seq} não encontrado")))?
+                        }
+                    };
+                    let organizado = json!({ "demand_id": demand, "concept": concept, "tags": tags });
+                    let r = sqlx::query(
+                        r#"
+                        UPDATE painel.events
+                           SET project_id = coalesce($2, project_id),
+                               data = data || jsonb_build_object('organized', coalesce(data->'organized', '{}'::jsonb) || jsonb_strip_nulls($3::jsonb))
+                         WHERE id = $1
+                        "#,
+                    )
+                    .bind(id)
+                    .bind(project_id)
+                    .bind(organizado)
+                    .execute(&mut **tx)
+                    .await?;
+                    if r.rows_affected() == 0 {
+                        return Err(AppError::NotFound(format!("Evento '{id}' não encontrado")));
+                    }
+                    Ok(json!({ "op": "link_item", "item_kind": "event", "id": id }))
+                }
+                outro => Err(AppError::ValidationFailed(format!("item_kind '{outro}' inválido: use event ou task"))),
+            }
         }
     }
+}
 
-    gravar_audit_log(
-        &state.pool,
-        "panel_agent",
-        "classificar_e_organizar",
-        None,
-        json!(payload),
+async fn organizar(
+    State(state): State<AppState>,
+    sessao: Sessao,
+    headers: HeaderMap,
+    corpo: Bytes,
+) -> Result<(StatusCode, Json<Value>), AppError> {
+    let entrada: OrganizarIn = ler_corpo(&corpo)?;
+    if entrada.operations.is_empty() || entrada.operations.len() > 20 {
+        return Err(AppError::ValidationFailed("Envie de 1 a 20 operações".to_string()));
+    }
+    let mut operacoes = Vec::with_capacity(entrada.operations.len());
+    for (i, v) in entrada.operations.into_iter().enumerate() {
+        operacoes.push(
+            serde_json::from_value::<Operacao>(v)
+                .map_err(|e| AppError::ValidationFailed(format!("Operação {i} inválida: {e}")))?,
+        );
+    }
+    let chave = chave_idempotencia(&headers);
+    let mut tx = state.pool.begin().await?;
+    if let Some(k) = &chave {
+        if let Some(anterior) = resposta_anterior(&mut tx, "interno.organize", k).await? {
+            return Ok((StatusCode::OK, Json(anterior)));
+        }
+    }
+    let total = operacoes.len();
+    let mut resultados = Vec::with_capacity(total);
+    for (i, op) in operacoes.into_iter().enumerate() {
+        let mut r = aplicar_operacao(&mut tx, op)
+            .await
+            .map_err(|e| AppError::ValidationFailed(format!("Operação {i} falhou e nada foi aplicado: {}", e.message())))?;
+        r["index"] = json!(i);
+        resultados.push(r);
+    }
+    let resposta = json!({ "status": "applied", "applied": total, "results": resultados });
+    auditar(
+        &mut tx,
+        &sessao,
+        "interno.organize",
+        chave.as_deref(),
+        json!({ "reason": entrada.reason, "operations": total, "response": resposta }),
     )
-    .await
-    .ok();
+    .await?;
+    tx.commit().await?;
+    Ok((StatusCode::OK, Json(resposta)))
+}
 
-    Ok(Json(json!({ "status": "success", "message": "Classificação aplicada" })))
+// ---------------------------------------------------------------- escrita interna: rascunhar_packet
+#[derive(Debug, Deserialize)]
+struct PacketsIn {
+    schema: Option<String>,
+    status: Option<String>,
+    packet: Value,
+}
+
+const CODIGO_PROVISORIO: &str = "PKT-00000000-000";
+
+/// Próximo `PKT-AAAAMMDD-NNN` do dia (fuso de São Paulo). Chamar com o lock de `packet-code` já tomado.
+async fn proximo_codigo(tx: &mut Transaction<'_, Postgres>) -> Result<String, AppError> {
+    let dia: String = sqlx::query_scalar("SELECT to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYYMMDD')")
+        .fetch_one(&mut **tx)
+        .await?;
+    let ultimo: i32 = sqlx::query_scalar(
+        "SELECT coalesce(max(substr(code, 14)::int), 0) FROM painel.packets WHERE code ~ ('^PKT-' || $1 || '-[0-9]{3}$')",
+    )
+    .bind(&dia)
+    .fetch_one(&mut **tx)
+    .await?;
+    if ultimo >= 999 {
+        return Err(AppError::Conflict("Limite de 999 packets por dia atingido".to_string()));
+    }
+    Ok(format!("PKT-{dia}-{:03}", ultimo + 1))
 }
 
 async fn rascunhar_packet(
     State(state): State<AppState>,
+    sessao: Sessao,
     headers: HeaderMap,
-    Json(payload): Json<Value>,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
-
-    let packet = TaskPacket::validar_valor_json(&payload)?;
-
-    let p_row = sqlx::query("SELECT id FROM painel.projects WHERE slug = $1")
-        .bind(&packet.project)
-        .fetch_optional(&state.pool)
-        .await
-        .map_err(AppError::Database)?;
-
-    let project_id: Uuid = match p_row {
-        Some(r) => r.get("id"),
-        None => return Err(AppError::NotFound(format!("Projeto '{}' não encontrado", packet.project))),
+    corpo: Bytes,
+) -> Result<(StatusCode, Json<Value>), AppError> {
+    let entrada: PacketsIn = ler_corpo(&corpo)?;
+    if entrada.schema.as_deref().is_some_and(|s| s != "a2a.packet.v1") {
+        return Err(AppError::ValidationFailed("schema deve ser a2a.packet.v1".to_string()));
+    }
+    if entrada.status.as_deref().is_some_and(|s| s != "draft") {
+        return Err(AppError::ValidationFailed("Só é possível criar packet em 'draft'".to_string()));
+    }
+    let Value::Object(mut packet) = entrada.packet else {
+        return Err(AppError::ValidationFailed("'packet' deve ser um objeto".to_string()));
     };
+    packet.insert("schema".to_string(), json!("a2a.packet.v1"));
+    // O código é da API: o que o agente mandar é ignorado. Valida com um código provisório antes de pegar o lock.
+    packet.insert("code".to_string(), json!(CODIGO_PROVISORIO));
+    TaskPacket::validar_valor_json(&Value::Object(packet.clone()))?;
 
-    let task_row = sqlx::query(
+    let chave = chave_idempotencia(&headers);
+    let mut tx = state.pool.begin().await?;
+    if let Some(k) = &chave {
+        if let Some(anterior) = resposta_anterior(&mut tx, "interno.packets", k).await? {
+            return Ok((StatusCode::OK, Json(anterior)));
+        }
+    }
+    let slug = packet.get("project").and_then(Value::as_str).unwrap_or_default().to_string();
+    let project_id = id_do_projeto(&mut tx, &slug).await?;
+
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended('packet-code', 0))")
+        .execute(&mut *tx)
+        .await?;
+    let code = proximo_codigo(&mut tx).await?;
+    packet.insert("code".to_string(), json!(code));
+    let body = Value::Object(packet);
+    let p = TaskPacket::validar_valor_json(&body)?;
+
+    let task_id: Uuid = sqlx::query_scalar(
         r#"
-        INSERT INTO painel.tasks (project_id, title, status, branch, ref_commit, acceptance, budget_hint, source)
-        VALUES ($1, $2, 'ready', $3, $4, $5, $6, 'chat')
+        INSERT INTO painel.tasks (project_id, title, description_md, status, branch, ref_commit, acceptance, budget_hint, source)
+        VALUES ($1, $2, $3, 'ready', $4, $5, $6, $7, 'chat')
         RETURNING id
         "#,
     )
     .bind(project_id)
-    .bind(&packet.title)
-    .bind(&packet.branch)
-    .bind(&packet.ref_commit)
-    .bind(serde_json::to_value(&packet.acceptance).unwrap())
-    .bind(serde_json::to_value(&packet.budget_hint).unwrap())
-    .fetch_one(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let task_id: Uuid = task_row.get("id");
-
-    let packet_row = sqlx::query(
-        r#"
-        INSERT INTO painel.packets (code, task_id, body, status)
-        VALUES ($1, $2, $3, 'draft')
-        RETURNING id
-        "#,
+    .bind(&p.title)
+    .bind(&p.objective_md)
+    .bind(&p.branch)
+    .bind(&p.ref_commit)
+    .bind(serde_json::to_value(&p.acceptance).unwrap_or_else(|_| json!([])))
+    .bind(serde_json::to_value(&p.budget_hint).unwrap_or_else(|_| json!({})))
+    .fetch_one(&mut *tx)
+    .await?;
+    let packet_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO painel.packets (code, task_id, body, status) VALUES ($1, $2, $3, 'draft') RETURNING id",
     )
-    .bind(&packet.code)
+    .bind(&code)
     .bind(task_id)
-    .bind(&payload)
-    .fetch_one(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
+    .bind(&body)
+    .fetch_one(&mut *tx)
+    .await?;
 
-    let packet_id: Uuid = packet_row.get("id");
-
-    gravar_audit_log(
-        &state.pool,
-        "panel_agent",
-        "rascunhar_packet",
-        Some(&packet.code),
-        json!({ "packet_id": packet_id, "task_id": task_id }),
+    let resposta = json!({ "code": code, "status": "draft", "packet_id": packet_id, "task_id": task_id });
+    auditar(
+        &mut tx,
+        &sessao,
+        "interno.packets",
+        chave.as_deref().or(Some(&code)),
+        json!({ "code": code, "task_id": task_id, "response": resposta }),
     )
-    .await
-    .ok();
-
-    Ok(Json(json!({
-        "status": "draft",
-        "packet_id": packet_id,
-        "code": packet.code,
-        "task_id": task_id
-    })))
+    .await?;
+    tx.commit().await?;
+    Ok((StatusCode::CREATED, Json(resposta)))
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct LlmUsagePayload {
-    pub thread_id: Option<Uuid>,
-    pub task_id: Option<Uuid>,
-    pub layer: String,
-    pub model: String,
-    pub input_tokens: i32,
-    pub output_tokens: i32,
-    pub cache_write_tokens: Option<i32>,
-    pub cache_read_tokens: Option<i32>,
-    pub cost_usd: f64,
-    pub tool_names: Option<Vec<String>>,
+// ---------------------------------------------------------------- uso do modelo (llm_usage)
+#[derive(Debug, Deserialize)]
+struct UsoIn {
+    thread_id: Option<String>,
+    task_id: Option<String>,
+    layer: String,
+    model: String,
+    #[serde(default)]
+    input_tokens: i64,
+    #[serde(default)]
+    output_tokens: i64,
+    #[serde(default, alias = "cache_write_tokens")]
+    cache_creation_input_tokens: i64,
+    #[serde(default, alias = "cache_read_tokens")]
+    cache_read_input_tokens: i64,
+    #[serde(default)]
+    cost_usd: f64,
+    request_id: String,
+    purpose: Option<String>,
+    tool_names: Option<Vec<String>>,
 }
 
-async fn registrar_llm_usage(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-    Json(payload): Json<LlmUsagePayload>,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
+fn como_i32(n: i64, campo: &str) -> Result<i32, AppError> {
+    i32::try_from(n)
+        .ok()
+        .filter(|v| *v >= 0)
+        .ok_or_else(|| AppError::ValidationFailed(format!("'{campo}' deve estar entre 0 e 2147483647")))
+}
 
-    let cost_dec = bigdecimal::BigDecimal::try_from(payload.cost_usd)
-        .unwrap_or_else(|_| bigdecimal::BigDecimal::from(0));
-    let tool_names = payload.tool_names.unwrap_or_default();
-
-    let row = sqlx::query(
+async fn gravar_usage(State(state): State<AppState>, _s: Sessao, corpo: Bytes) -> Result<(StatusCode, Json<Value>), AppError> {
+    let u: UsoIn = ler_corpo(&corpo)?;
+    if !matches!(u.layer.as_str(), "scout" | "worker" | "manager") {
+        return Err(AppError::ValidationFailed("'layer' deve ser scout, worker ou manager".to_string()));
+    }
+    if u.request_id.trim().is_empty() || u.request_id.len() > 200 || u.model.trim().is_empty() {
+        return Err(AppError::ValidationFailed("'request_id' e 'model' são obrigatórios".to_string()));
+    }
+    if !u.cost_usd.is_finite() || u.cost_usd < 0.0 || u.cost_usd >= 1.0e6 {
+        return Err(AppError::ValidationFailed("'cost_usd' deve ser um número entre 0 e 999999".to_string()));
+    }
+    // Uma conversa ou tarefa que não existe mais não deve perder o custo: a ligação fica vazia.
+    let thread = u.thread_id.as_deref().and_then(|t| Uuid::parse_str(t.trim()).ok());
+    let task = u.task_id.as_deref().and_then(|t| Uuid::parse_str(t.trim()).ok());
+    let id: Option<Uuid> = sqlx::query_scalar(
         r#"
         INSERT INTO painel.llm_usage
-          (thread_id, task_id, layer, model, input_tokens, output_tokens,
-           cache_write_tokens, cache_read_tokens, cost_usd, tool_names)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+          (thread_id, task_id, layer, model, input_tokens, output_tokens, cache_write_tokens, cache_read_tokens,
+           cost_usd, tool_names, request_id, purpose)
+        VALUES ((SELECT id FROM painel.chat_threads WHERE id = $1), (SELECT id FROM painel.tasks WHERE id = $2),
+                $3, $4, $5, $6, $7, $8, $9::float8::numeric, $10, $11, $12)
+        ON CONFLICT (request_id) DO NOTHING
         RETURNING id
         "#,
     )
-    .bind(payload.thread_id)
-    .bind(payload.task_id)
-    .bind(&payload.layer)
-    .bind(&payload.model)
-    .bind(payload.input_tokens)
-    .bind(payload.output_tokens)
-    .bind(payload.cache_write_tokens.unwrap_or(0))
-    .bind(payload.cache_read_tokens.unwrap_or(0))
-    .bind(cost_dec)
-    .bind(&tool_names)
-    .fetch_one(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let id: Uuid = row.get("id");
-    Ok(Json(json!({ "id": id, "status": "recorded" })))
+    .bind(thread)
+    .bind(task)
+    .bind(&u.layer)
+    .bind(&u.model)
+    .bind(como_i32(u.input_tokens, "input_tokens")?)
+    .bind(como_i32(u.output_tokens, "output_tokens")?)
+    .bind(como_i32(u.cache_creation_input_tokens, "cache_creation_input_tokens")?)
+    .bind(como_i32(u.cache_read_input_tokens, "cache_read_input_tokens")?)
+    .bind(u.cost_usd)
+    .bind(u.tool_names.unwrap_or_default())
+    .bind(u.request_id.trim())
+    .bind(u.purpose.as_deref().map(|p| p.chars().take(40).collect::<String>()))
+    .fetch_optional(&state.pool)
+    .await?;
+    match id {
+        Some(id) => Ok((StatusCode::CREATED, Json(json!({ "id": id, "status": "recorded" })))),
+        None => {
+            let existente: Option<Uuid> = sqlx::query_scalar("SELECT id FROM painel.llm_usage WHERE request_id = $1")
+                .bind(u.request_id.trim())
+                .fetch_optional(&state.pool)
+                .await?;
+            Ok((StatusCode::OK, Json(json!({ "id": existente, "status": "duplicated" }))))
+        }
+    }
 }
 
-// ---------------------------------------------------------------- Pending Actions & Confirmação
-#[derive(Debug, Serialize, Deserialize)]
-pub struct PendingActionPayload {
-    pub thread_id: Uuid,
-    pub tool_name: String,
-    pub args: Value,
-    pub summary: String,
+// ---------------------------------------------------------------- pending_actions
+#[derive(Debug, Deserialize)]
+struct PendingIn {
+    thread_id: String,
+    #[serde(alias = "tool_name")]
+    tool: String,
+    args: Value,
+    summary: String,
 }
 
 async fn criar_pending_action(
     State(state): State<AppState>,
+    sessao: Sessao,
     headers: HeaderMap,
-    Json(payload): Json<PendingActionPayload>,
-) -> Result<impl IntoResponse, AppError> {
-    verificar_chave_interna(&headers, &state.config.internal_key)?;
+    corpo: Bytes,
+) -> Result<(StatusCode, Json<Value>), AppError> {
+    let p: PendingIn = ler_corpo(&corpo)?;
+    let thread_id = uuid_de(&p.thread_id, "thread_id")?;
+    if !FERRAMENTAS_CONFIRM.contains(&p.tool.as_str()) {
+        return Err(AppError::ValidationFailed(format!(
+            "A ferramenta '{}' não é uma ação com confirmação (use: {})",
+            p.tool,
+            FERRAMENTAS_CONFIRM.join(", ")
+        )));
+    }
+    let resumo = p.summary.trim();
+    if resumo.is_empty() || resumo.chars().count() > 300 {
+        return Err(AppError::ValidationFailed("'summary' deve ter de 1 a 300 caracteres".to_string()));
+    }
+    if !p.args.is_object() {
+        return Err(AppError::ValidationFailed("'args' deve ser um objeto".to_string()));
+    }
+    // Falha cedo: argumentos que a aprovação não conseguiria executar não viram botão.
+    acoes::interpretar(&p.tool, &p.args)?;
 
+    let chave = chave_idempotencia(&headers);
+    let mut tx = state.pool.begin().await?;
+    if let Some(k) = &chave {
+        if let Some(anterior) = resposta_anterior(&mut tx, "interno.pending-actions", k).await? {
+            return Ok((StatusCode::OK, Json(anterior)));
+        }
+    }
+    let existe = sqlx::query("SELECT 1 FROM painel.chat_threads WHERE id = $1")
+        .bind(thread_id)
+        .fetch_optional(&mut *tx)
+        .await?;
+    if existe.is_none() {
+        return Err(AppError::NotFound(format!("Conversa '{thread_id}' não encontrada")));
+    }
     let row = sqlx::query(
         r#"
         INSERT INTO painel.pending_actions (thread_id, tool_name, args, summary, status)
         VALUES ($1, $2, $3, $4, 'pending')
-        RETURNING id
+        RETURNING id, created_at, created_at + make_interval(mins => $5::int) AS expires_at
         "#,
     )
-    .bind(payload.thread_id)
-    .bind(&payload.tool_name)
-    .bind(&payload.args)
-    .bind(&payload.summary)
-    .fetch_one(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
+    .bind(thread_id)
+    .bind(&p.tool)
+    .bind(&p.args)
+    .bind(resumo)
+    .bind(EXPIRA_EM_MINUTOS as i32)
+    .fetch_one(&mut *tx)
+    .await?;
     let id: Uuid = row.get("id");
-
-    gravar_audit_log(
-        &state.pool,
-        "panel_agent",
-        "create_pending_action",
-        Some(&payload.tool_name),
-        json!({ "pending_action_id": id, "summary": payload.summary }),
+    let criada: DateTime<Utc> = row.get("created_at");
+    let expira: DateTime<Utc> = row.get("expires_at");
+    let resposta = json!({
+        "id": id, "status": "pending", "tool": p.tool, "summary": resumo,
+        "created_at": criada, "expires_at": expira,
+    });
+    auditar(
+        &mut tx,
+        &sessao,
+        "interno.pending-actions",
+        chave.as_deref().or(Some(&p.tool)),
+        json!({ "pending_action_id": id, "tool": p.tool, "response": resposta }),
     )
-    .await
-    .ok();
-
-    Ok(Json(json!({
-        "id": id,
-        "status": "pending",
-        "summary": payload.summary,
-        "message": "Ação criada, aguardando confirmação humana"
-    })))
+    .await?;
+    tx.commit().await?;
+    Ok((StatusCode::CREATED, Json(resposta)))
 }
 
-async fn aprovar_acao(
-    State(state): State<AppState>,
-    Path(id): Path<Uuid>,
-) -> Result<impl IntoResponse, AppError> {
-    let action_row = sqlx::query(
-        r#"
-        SELECT id, thread_id, tool_name, args, summary, status, created_at
-        FROM painel.pending_actions
-        WHERE id = $1
-        "#,
-    )
-    .bind(id)
-    .fetch_optional(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let action_row = action_row.ok_or_else(|| AppError::NotFound(format!("Ação pendente '{}' não encontrada", id)))?;
-
-    let status: String = action_row.get("status");
-    let created_at: chrono::DateTime<Utc> = action_row.get("created_at");
-    let tool_name: String = action_row.get("tool_name");
-    let args: Value = action_row.get("args");
-    let thread_id: Uuid = action_row.get("thread_id");
-
-    if status != "pending" {
-        return Err(AppError::Conflict(format!(
-            "Ação não está pendente (estado atual: '{}')",
-            status
-        )));
-    }
-
-    // Expira após 30 minutos
-    if Utc::now() - created_at > Duration::minutes(30) {
-        sqlx::query("UPDATE painel.pending_actions SET status = 'expired', decided_at = now() WHERE id = $1")
-            .bind(id)
-            .execute(&state.pool)
-            .await
-            .ok();
-        return Err(AppError::ValidationFailed("Ação expirou (limite de 30 minutos excedido)".to_string()));
-    }
-
-    let mut command_id: Option<Uuid> = None;
-
-    if tool_name == "despachar_packet" {
-        let code = args.get("code").and_then(|v| v.as_str()).unwrap_or("");
-        let target_slug = args.get("target_agent").and_then(|v| v.as_str()).unwrap_or("antigravity");
-
-        let agent_row = sqlx::query("SELECT id FROM painel.agents WHERE slug = $1")
-            .bind(target_slug)
-            .fetch_optional(&state.pool)
-            .await
-            .map_err(AppError::Database)?;
-
-        let agent_id: Uuid = match agent_row {
-            Some(r) => r.get("id"),
-            None => return Err(AppError::NotFound(format!("Agente '{}' não encontrado", target_slug))),
-        };
-
-        sqlx::query("UPDATE painel.packets SET status = 'dispatched', dispatched_at = now() WHERE code = $1")
-            .bind(code)
-            .execute(&state.pool)
-            .await
-            .ok();
-
-        let cmd_row = sqlx::query(
-            r#"
-            INSERT INTO painel.commands
-              (target_agent_id, kind, payload, status, requires_confirmation, confirmed_at, created_by, thread_id)
-            VALUES ($1, 'start_task', $2, 'pending', false, now(), 'human', $3)
-            RETURNING id
-            "#,
-        )
-        .bind(agent_id)
-        .bind(&args)
-        .bind(thread_id)
-        .fetch_one(&state.pool)
-        .await
-        .map_err(AppError::Database)?;
-
-        command_id = Some(cmd_row.get("id"));
-    } else if tool_name == "enviar_comando_agente" {
-        let target_slug = args.get("target_agent").and_then(|v| v.as_str()).unwrap_or("");
-        let kind = args.get("kind").and_then(|v| v.as_str()).unwrap_or("send_message");
-
-        let agent_row = sqlx::query("SELECT id FROM painel.agents WHERE slug = $1")
-            .bind(target_slug)
-            .fetch_optional(&state.pool)
-            .await
-            .map_err(AppError::Database)?;
-
-        let agent_id: Uuid = match agent_row {
-            Some(r) => r.get("id"),
-            None => return Err(AppError::NotFound(format!("Agente '{}' não encontrado", target_slug))),
-        };
-
-        let cmd_row = sqlx::query(
-            r#"
-            INSERT INTO painel.commands
-              (target_agent_id, kind, payload, status, requires_confirmation, confirmed_at, created_by, thread_id)
-            VALUES ($1, $2, $3, 'pending', false, now(), 'human', $4)
-            RETURNING id
-            "#,
-        )
-        .bind(agent_id)
-        .bind(kind)
-        .bind(&args)
-        .bind(thread_id)
-        .fetch_one(&state.pool)
-        .await
-        .map_err(AppError::Database)?;
-
-        command_id = Some(cmd_row.get("id"));
-    }
-
+async fn ler_pending_action(State(state): State<AppState>, _s: Sessao, Path(id): Path<String>) -> Result<Json<Value>, AppError> {
+    let nao_achou = || AppError::NotFound(format!("Ação pendente '{id}' não encontrada"));
+    let uid = Uuid::parse_str(id.trim()).map_err(|_| nao_achou())?;
+    // Venceu sem decisão: passa a `expired` na leitura (a conferência do agente nunca vê `pending` vencida).
     sqlx::query(
+        "UPDATE painel.pending_actions SET status = 'expired', decided_at = now() WHERE id = $1 AND status = 'pending' AND created_at < now() - make_interval(mins => $2::int)",
+    )
+    .bind(uid)
+    .bind(EXPIRA_EM_MINUTOS as i32)
+    .execute(&state.pool)
+    .await?;
+    let v: Option<Value> = sqlx::query_scalar(
         r#"
-        UPDATE painel.pending_actions
-        SET status = 'approved', decided_at = now(), result = $2
-        WHERE id = $1
+        SELECT jsonb_build_object('id', id, 'status', status, 'tool', tool_name, 'summary', summary,
+                                  'created_at', created_at, 'expires_at', created_at + make_interval(mins => $2::int),
+                                  'decided_at', decided_at)
+          FROM painel.pending_actions WHERE id = $1
         "#,
     )
-    .bind(id)
-    .bind(json!({ "command_id": command_id }))
-    .execute(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    gravar_audit_log(
-        &state.pool,
-        "human",
-        "approve_pending_action",
-        Some(&tool_name),
-        json!({ "action_id": id, "command_id": command_id }),
-    )
-    .await
-    .ok();
-
-    Ok(Json(json!({
-        "status": "approved",
-        "action_id": id,
-        "command_id": command_id,
-        "message": "Ação aprovada e executada com sucesso"
-    })))
-}
-
-async fn rejeitar_acao(
-    State(state): State<AppState>,
-    Path(id): Path<Uuid>,
-) -> Result<impl IntoResponse, AppError> {
-    let row = sqlx::query("SELECT id, status FROM painel.pending_actions WHERE id = $1")
-        .bind(id)
-        .fetch_optional(&state.pool)
-        .await
-        .map_err(AppError::Database)?;
-
-    let row = row.ok_or_else(|| AppError::NotFound(format!("Ação pendente '{}' não encontrada", id)))?;
-    let status: String = row.get("status");
-
-    if status != "pending" {
-        return Err(AppError::Conflict(format!(
-            "Ação não está pendente (estado atual: '{}')",
-            status
-        )));
-    }
-
-    sqlx::query("UPDATE painel.pending_actions SET status = 'rejected', decided_at = now() WHERE id = $1")
-        .bind(id)
-        .execute(&state.pool)
-        .await
-        .map_err(AppError::Database)?;
-
-    gravar_audit_log(
-        &state.pool,
-        "human",
-        "reject_pending_action",
-        None,
-        json!({ "action_id": id }),
-    )
-    .await
-    .ok();
-
-    Ok(Json(json!({ "status": "rejected", "action_id": id })))
+    .bind(uid)
+    .bind(EXPIRA_EM_MINUTOS as i32)
+    .fetch_optional(&state.pool)
+    .await?;
+    v.map(Json).ok_or_else(nao_achou)
 }

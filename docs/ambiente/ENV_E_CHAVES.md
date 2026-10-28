@@ -67,6 +67,7 @@ Variáveis lidas por `services/painel-api` (`src/config.rs`). As quatro do contr
 | `PORT` | ativa | env do serviço | `painel-api` | porta de escuta (padrão 8080) |
 | `DATABASE_URL` | ativa (apelido) | env do serviço; só como alternativa a `PAINEL_DATABASE_URL` (usada pelos testes de integração) | `painel-api` | em produção usar `PAINEL_DATABASE_URL` |
 | `RUST_LOG` | ativa (opcional) | env do serviço | `painel-api` | nível de log (padrão `painel_api=info,tower_http=info`) |
+| `PAINEL_REPOS_PERMITIDOS` | ativa (opcional) | env do serviço | `painel-api` (`GET /v1/interno/repo-md`) | repositórios `dono/nome`, separados por vírgula, que o agente do chat pode ler (padrão `gabrielsilva-sintetica/sintetica`) |
 
 - **Atenção (registrada no merge):** o código tem valores padrão para `PAINEL_SESSION_SECRET`, `PAINEL_INTERNAL_KEY` e `PAINEL_DATABASE_URL` quando a variável falta. Só serve para desenvolvimento; antes de qualquer deploy (C1) a API precisa **recusar subir** sem elas (ver relatório do merge da onda A).
 

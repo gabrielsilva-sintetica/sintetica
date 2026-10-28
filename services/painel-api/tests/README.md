@@ -1,0 +1,29 @@
+# Testes da `painel-api`
+
+Testes de integração contra um Postgres 16 real com as migrations reais (`supabase/migrations/*.sql`). Nenhum usa o Supabase remoto.
+
+## Arquivos
+- `integracao.rs` — testes da A3 (login, escopos, idempotência, long polling, claim, confirmação, SSE, conexões).
+- `porta_interna.rs` — porta interna `/v1/interno/*` do contrato 06: credencial, leituras e filtros, `state`, `usage` (idempotência por `request_id`), `pending_actions` (30 min), `organize`, `packets`, e o mapeamento ferramenta → comando no `approve` (cada comando é validado contra o JSON Schema do contrato 03). Cada teste cria os próprios projetos e agentes; o teste de `state` roda sozinho (trava de leitura/escrita).
+- `costura/` — teste de costura: o `PainelClient` real do agente (`services/agente/src/painel/client.ts`) contra a API real.
+  - `rodar.sh` — prepara dados, sobe a API (chave de teste gerada na hora), roda o script e encerra a API.
+  - `costura.mjs` — chama `state`, leituras, `organize`, `packets`, `pending-actions` (POST e GET), o clique de `approve` e `usage`.
+
+## Como rodar (Git Bash)
+```bash
+docker run -d --name NOME_PG -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:PORTA:5432 postgres:16
+# esperar: docker exec NOME_PG pg_isready -U postgres -q   (e mais 3 s: o servidor reinicia uma vez)
+psql_in() { docker exec -i NOME_PG psql -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
+psql_in < supabase/tests/local_roles.sql
+for f in supabase/migrations/*.sql; do psql_in < "$f"; done
+
+export PAINEL_DATABASE_URL=postgres://postgres@127.0.0.1:PORTA/postgres
+cargo test -p a2a-core
+cargo test -p painel-api -- --test-threads=1     # --test-threads=1 só para saída mais limpa; os testes são isolados
+PG_CONTAINER=NOME_PG bash services/painel-api/tests/costura/rodar.sh
+```
+A costura precisa do Node 24 (roda `.ts` sem flag) e de `zod` resolvível a partir de `services/agente` (`npm install` na raiz).
+
+## Conexões
+- Lê: `painel/contratos/03_comando.schema.json` (via `a2a-core`), `services/agente/src/painel/client.ts` e `services/agente/src/tools/packet.ts`.
+- Variáveis (só nomes): `PAINEL_DATABASE_URL`, `PAINEL_INTERNAL_KEY` (nos testes Rust a chave é gerada por teste; na costura, por execução).

@@ -16,7 +16,9 @@
       "get": {
         "summary": "Verificação de vida do serviço",
         "responses": {
-          "200": { "description": "Serviço ativo" }
+          "200": {
+            "description": "Serviço ativo"
+          }
         }
       }
     },
@@ -24,8 +26,12 @@
       "get": {
         "summary": "Verificação de prontidão (banco de dados conectado)",
         "responses": {
-          "200": { "description": "Banco conectado e pronto" },
-          "503": { "description": "Banco indisponível" }
+          "200": {
+            "description": "Banco conectado e pronto"
+          },
+          "503": {
+            "description": "Banco indisponível"
+          }
         }
       }
     },
@@ -33,9 +39,15 @@
       "post": {
         "summary": "Login único de usuário humano",
         "responses": {
-          "200": { "description": "Sessão iniciada via cookie HttpOnly" },
-          "401": { "description": "Credenciais inválidas" },
-          "429": { "description": "Muitas tentativas (Retry-After)" }
+          "200": {
+            "description": "Sessão iniciada via cookie HttpOnly"
+          },
+          "401": {
+            "description": "Credenciais inválidas"
+          },
+          "429": {
+            "description": "Muitas tentativas (Retry-After)"
+          }
         }
       }
     },
@@ -43,8 +55,1147 @@
       "get": {
         "summary": "Streaming em tempo real via Server-Sent Events (SSE)",
         "responses": {
-          "200": { "description": "Canal de eventos em tempo real", "content": { "text/event-stream": {} } }
+          "200": {
+            "description": "Canal de eventos em tempo real",
+            "content": {
+              "text/event-stream": {}
+            }
+          }
         }
+      }
+    },
+    "/interno/state": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Estado dinâmico compacto: projetos ativos, execuções vivas, confirmações pendentes",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/projects": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Projetos",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "active, paused ou archived"
+          },
+          {
+            "name": "slug",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "um projeto pelo slug"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/demands": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Demandas",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "slug"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "estado"
+          },
+          {
+            "name": "after_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "cursor (id da última demanda lida)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "até 200"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/tasks": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Tarefas",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "slug"
+          },
+          {
+            "name": "demand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "id da demanda"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "estado"
+          },
+          {
+            "name": "assignee",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "slug do agente"
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "etiqueta"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "texto no título ou na descrição"
+          },
+          {
+            "name": "after_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "cursor"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "até 200"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/tasks/{id}": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Tarefa completa (packets e últimos eventos)",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/agents": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Agentes, com a execução atual",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "slug",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "um agente"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/accounts": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Contas de IA em rodízio (nunca credenciais)",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/runs": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Execuções ao vivo e recentes",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "slug"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "até 200"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/events": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Eventos (do mais velho ao mais novo)",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "slug"
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "id da execução"
+          },
+          {
+            "name": "after_seq",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "cursor: só seq maior"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "até 200"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/continuity": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Documentos de continuidade (trecho)",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "slug"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "texto"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "até 200"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/usage": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Custo de IA agregado",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "AAAA-MM-DD"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "AAAA-MM-DD"
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "layer, model ou day"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "total e grupos"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Uma linha de llm_usage por chamada ao modelo (idempotente por request_id)",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Reenviar a mesma chave devolve a resposta original (200) sem repetir a escrita."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "thread_id, layer (scout|worker|manager), model, input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens, cost_usd, request_id, purpose"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "request_id já existia (duplicated)"
+          },
+          "201": {
+            "description": "gravado"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/repo-md": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Texto de um MD de repositório permitido (espelho em continuity_docs)",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "repo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "dono/nome; padrão: o primeiro permitido"
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "caminho do .md"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/organize": {
+      "post": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "classificar_e_organizar: até 20 operações, tudo ou nada",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Reenviar a mesma chave devolve a resposta original (200) sem repetir a escrita."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{reason, operations:[link_item|create_demand|create_task|update_task]}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{status, applied, results}"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/packets": {
+      "post": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "rascunhar_packet: valida (contrato 04 + a2a-core) e atribui o código PKT-AAAAMMDD-NNN",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Reenviar a mesma chave devolve a resposta original (200) sem repetir a escrita."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{schema:a2a.packet.v1, status:draft, packet}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "replay idempotente"
+          },
+          "201": {
+            "description": "{code, status, packet_id, task_id}"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/pending-actions": {
+      "post": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Ferramenta confirm: grava a ação pendente (expira em 30 min)",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Reenviar a mesma chave devolve a resposta original (200) sem repetir a escrita."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{thread_id, tool, args, summary}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "replay idempotente"
+          },
+          "201": {
+            "description": "{id, status, expires_at, ...}"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/pending-actions/{id}": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Estado da ação pendente ({id, status, ...})",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON para o agente do chat"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/painel/chat/actions/{id}/approve": {
+      "post": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Aprovar: executa a ação e cria o comando (tabela 'Ferramenta confirm' do contrato 06)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{id, status: executed, result}"
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/painel/chat/actions/{id}/reject": {
+      "post": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Recusar a ação pendente",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{id, status: rejected}"
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "internalKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "PAINEL_INTERNAL_KEY (só o nome da variável; valor nunca em arquivo)"
       }
     }
   }

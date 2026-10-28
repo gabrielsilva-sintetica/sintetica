@@ -6,6 +6,8 @@ pub struct Config {
     pub session_secret: String,
     pub internal_key: String,
     pub proxy_key: Option<String>,
+    /// Repositórios que `GET /v1/interno/repo-md` pode servir (`PAINEL_REPOS_PERMITIDOS`, separados por vírgula).
+    pub repos_permitidos: Vec<String>,
     pub host: String,
     pub port: u16,
 }
@@ -26,6 +28,13 @@ impl Config {
 
         let proxy_key = env::var("PAINEL_PROXY_KEY").ok();
 
+        let repos_permitidos = env::var("PAINEL_REPOS_PERMITIDOS")
+            .unwrap_or_else(|_| "gabrielsilva-sintetica/sintetica".to_string())
+            .split(',')
+            .map(|r| r.trim().to_string())
+            .filter(|r| !r.is_empty())
+            .collect();
+
         let host = env::var("HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
         let port = env::var("PORT")
             .ok()
@@ -37,6 +46,7 @@ impl Config {
             session_secret,
             internal_key,
             proxy_key,
+            repos_permitidos,
             host,
             port,
         }
