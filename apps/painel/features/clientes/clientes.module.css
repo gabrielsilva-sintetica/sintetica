@@ -70,10 +70,11 @@
 }
 .cartaoTopo {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--pad-sm);
 }
+.cartaoTopo > .ponto { align-self: flex-start; }
 .nome {
   font-family: var(--font-display);
   font-size: var(--step-1);
@@ -330,8 +331,27 @@
 }
 .colunaTopo {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: var(--pad-sm) var(--pad-sm) var(--pad-xs);
   border-bottom: 1px solid var(--border-color);
+}
+.colunaIcone {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--cor-etapa, var(--border-strong)) 45%, transparent);
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--cor-etapa, transparent) 22%, transparent), var(--bg-card) 75%);
+  color: var(--cor-etapa, var(--text-muted));
+  box-shadow: 0 0 18px -6px var(--cor-etapa, transparent);
+}
+.colunaTexto {
+  flex: 1;
+  min-width: 0;
 }
 .colunaTopo::before {
   content: '';
@@ -364,14 +384,6 @@
   padding: var(--pad-xs);
   overflow-y: auto;
   max-height: 68vh;
-}
-.colunaVazia {
-  padding: var(--pad-lg) var(--pad-sm);
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius-md);
-  text-align: center;
-  font-size: var(--step--2);
-  color: var(--text-muted);
 }
 .negocio {
   display: flex;
@@ -433,7 +445,7 @@
 }
 .proximoPassoAtrasado { color: var(--danger); }
 
-.frio { color: #9fb4d9; border-color: rgba(159, 180, 217, 0.32); background: rgba(159, 180, 217, 0.1); }
+.frio { color: var(--text-soft); border-color: var(--border-strong); background: var(--bg-raised); }
 .morno { color: var(--warm); border-color: rgba(201, 163, 138, 0.35); background: var(--warm-a15); }
 .quente { color: var(--danger); border-color: rgba(248, 113, 113, 0.35); background: var(--danger-a15); }
 
@@ -458,6 +470,12 @@
   letter-spacing: -0.03em;
   line-height: 1;
   color: var(--text-primary);
+}
+.heroiIdentidade {
+  display: flex;
+  align-items: center;
+  gap: var(--pad-md);
+  margin-top: var(--pad-xs);
 }
 .heroiResumo {
   margin-top: var(--pad-sm);
@@ -663,6 +681,10 @@
 }
 .segmento {
   flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 36px;
   padding: 0 12px;
   border-radius: calc(var(--radius-md) - 4px);
@@ -812,12 +834,9 @@
 }
 .voltar:hover, .voltar:focus-visible { color: var(--accent-hi); }
 .heroi .kicker { margin-bottom: var(--pad-xs); }
-.pontoEtapa {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cor-etapa, var(--text-muted));
-  box-shadow: 0 0 8px var(--cor-etapa, transparent);
+.iconeEtapa {
+  color: var(--cor-etapa, var(--text-muted));
+  filter: drop-shadow(0 0 6px var(--cor-etapa, transparent));
 }
 .prioridade {
   display: inline-flex;
@@ -843,7 +862,8 @@
   line-height: 1;
   color: var(--text-muted);
 }
-.negocio { position: relative; overflow: hidden; }
+/* flex-shrink: 0 — com muitos negócios a coluna rola; sem isto o cartão encolhia e cortava selos e próximo passo. */
+.negocio { position: relative; overflow: hidden; flex-shrink: 0; }
 .negocioFaixa {
   position: absolute;
   inset: 0 auto 0 0;

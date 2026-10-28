@@ -2,15 +2,9 @@
 // prioridade. Um só desenho para os três lugares.
 
 import React from 'react';
-import { Flame, Snowflake, ThermometerSun } from 'lucide-react';
+import { IconeDaEtapa, IconeDaTemperatura } from './pecas/Icones';
 import { ETAPAS, TEMPERATURAS, type Etapa, type Resultado, type Temperatura } from './types';
 import styles from './clientes.module.css';
-
-const ICONE_DA_TEMPERATURA: Record<Temperatura, React.ComponentType<{ size?: number }>> = {
-  hot: Flame,
-  warm: ThermometerSun,
-  cold: Snowflake,
-};
 
 export const CLASSE_DA_TEMPERATURA: Record<Temperatura, string> = {
   hot: styles.quente,
@@ -19,11 +13,10 @@ export const CLASSE_DA_TEMPERATURA: Record<Temperatura, string> = {
 };
 
 export function SeloTemperatura({ t }: { t: Temperatura }) {
-  const Icone = ICONE_DA_TEMPERATURA[t];
   const nome = TEMPERATURAS.find((x) => x.id === t)?.nome ?? t;
   return (
     <span className={`${styles.chip} ${CLASSE_DA_TEMPERATURA[t]}`}>
-      <Icone size={11} aria-hidden="true" /> {nome}
+      <IconeDaTemperatura t={t} tamanho={12} /> {nome}
     </span>
   );
 }
@@ -37,7 +30,7 @@ export function SeloEtapa({ e, resultado = 'open' }: { e: Etapa; resultado?: Res
   const cor = resultado === 'lost' ? 'var(--text-faint)' : ETAPAS.find((x) => x.id === e)?.cor;
   return (
     <span className={styles.chip} style={{ ['--cor-etapa' as string]: cor }}>
-      <span className={styles.pontoEtapa} aria-hidden="true" /> {nomeDaEtapa(e, resultado)}
+      <IconeDaEtapa etapa={e} tamanho={13} className={styles.iconeEtapa} /> {nomeDaEtapa(e, resultado)}
     </span>
   );
 }

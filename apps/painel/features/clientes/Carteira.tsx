@@ -11,6 +11,8 @@ import { FolderOpen, GitBranch, Search, Sparkles } from 'lucide-react';
 import { linkDoDrive, linkDoRepo, rodarRotina, tempoRelativo } from './api';
 import { useCarteira } from './hooks';
 import { RotinasDoVega } from './RotinasDoVega';
+import { MarcaDoCliente } from './pecas/MarcaDoCliente';
+import { VazioDaSecao } from './pecas/VazioDaSecao';
 import { type Cliente, NOME_DO_STATUS, type StatusDoCliente } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
@@ -48,7 +50,8 @@ function CartaoDoCliente({ c }: { c: Cliente }) {
   return (
     <article className={styles.cartao}>
       <div className={styles.cartaoTopo}>
-        <div style={{ minWidth: 0 }}>
+        <MarcaDoCliente slug={c.slug} nome={c.name} tamanho={48} />
+        <div style={{ minWidth: 0, flex: 1 }}>
           <h3 className={styles.nome}>
             <Link href={`/clientes/${encodeURIComponent(c.slug)}`} className={styles.cartaoLink}>
               {c.name}
@@ -211,11 +214,36 @@ export function Carteira() {
       ) : error && !data ? (
         <ErrorState title="Não consegui abrir a Carteira" message={error} onRetry={reload} />
       ) : visiveis.length === 0 ? (
-        <div className={styles.vazio}>
-          {todos.length === 0
-            ? 'Nenhum cliente cadastrado ainda. Feche um negócio no CRM ou peça ao Vega: "cadastre o cliente…".'
-            : 'Nenhum cliente com esse filtro.'}
-        </div>
+        todos.length === 0 ? (
+          <VazioDaSecao
+            arte="empty-clients"
+            titulo="Nenhum cliente na Carteira"
+            texto='Feche um negócio no CRM ou peça ao Vega: "cadastre o cliente…". Cada ganho entra aqui sozinho.'
+            acao={
+              <Link href="/clientes/crm" className={styles.filtro}>
+                Abrir o CRM
+              </Link>
+            }
+          />
+        ) : (
+          <VazioDaSecao
+            arte="empty-clients"
+            titulo="Nenhum cliente com esse filtro"
+            texto={busca ? `Nada encontrado para "${busca}".` : 'Troque o filtro de estado para ver os outros clientes.'}
+            acao={
+              <button
+                type="button"
+                className={styles.filtro}
+                onClick={() => {
+                  setBusca('');
+                  setFiltro('atuais');
+                }}
+              >
+                Limpar a busca e o filtro
+              </button>
+            }
+          />
+        )
       ) : (
         <div className={styles.grade}>
           {visiveis.map((c) => (

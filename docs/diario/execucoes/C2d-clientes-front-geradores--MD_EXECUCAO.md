@@ -6,8 +6,10 @@
 > **Quem junta:** o chat "Painel | Clientes e CRM" (branch `feat/painel-clientes-crm`) faz o merge desta branch, publica e confere no ar.
 
 ## RETOMADA
-- **Estado:** não começou.
-- **Próximo ato:** passo 1 do roteiro abaixo.
+- **Estado (2026-10-28, ~19h10):** passos 1 e 2 feitos; passo 3 em andamento. **Bloqueio:** ChatGPT e Grok sem login no navegador do app (e o Claude in Chrome desconectado); avisado ao Gabriel, abas abertas esperando o login dele.
+- **Feito:** `npm ci`; Next local em `localhost:3142` (`.claude/launch.json` do worktree, não versionado); dados de teste locais na API `127.0.0.1:8099` (clientes reais com nomes reais e 7 prospects com negócio, só no Postgres local `crm-api-pg`); capturas de antes no scratchpad da sessão; 8 ícones e 4 vazios em SVG (traço do A6) em `public/painel/clientes/`; componentes `pecas/` (`Icones`, `VazioDaSecao`, `MarcaDoCliente`) aplicados em `Selos`, `Crm`, `NegocioSheet`, `Carteira`, `ClienteDetalhe`, `Atividades`; azul solto do frio trocado por tokens; testes `tests/unit/clientes-pecas.test.tsx` (8 verdes); typecheck limpo.
+- **Falta:** gerar no GPT os selos das marcas (12, fundo transparente) e no Grok a série de referência dos vazios e ícones; baixar por script, converter (AVIF/WebP 160 e 320), descritores em `assets-src/clientes/`, registro em `componentes`; capturas de depois; vitest inteiro; commit e push; memória; aviso ao chat Clientes e CRM.
+- **Próximo ato:** quando o Gabriel logar, gerar os selos no ChatGPT (2 folhas 3×2 com alfa) e recortar em 12.
 
 ## O que já existe (não refazer)
 O mesmo de `C2c-clientes-front-antigravity--MD_EXECUCAO.md`, seção "O que já existe": Carteira, Cliente e CRM em `apps/painel/features/clientes/`, com typecheck limpo.

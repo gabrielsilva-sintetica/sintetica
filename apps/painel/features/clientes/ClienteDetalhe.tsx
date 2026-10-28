@@ -21,6 +21,8 @@ import { ArrowLeft, ExternalLink, FolderOpen, GitBranch, Globe, Sparkles } from 
 import { Atividades } from './Atividades';
 import { Markdown } from './Markdown';
 import { SeloEtapa, SeloPrioridade, SeloTemperatura } from './Selos';
+import { MarcaDoCliente } from './pecas/MarcaDoCliente';
+import { VazioDaSecao } from './pecas/VazioDaSecao';
 import { dataCurta, formatarTicket, linkDoDrive, linkDoRepo, tempoRelativo, vegaAtualizarCliente } from './api';
 import { useCliente } from './hooks';
 import { type ClienteDetalhe as Detalhe, NOME_DO_STATUS, type TarefaDoCliente } from './types';
@@ -49,10 +51,11 @@ function Andamento({ c }: { c: Detalhe }) {
   const grupos = useMemo(() => agruparTarefas(c.task_list), [c.task_list]);
   if (grupos.length === 0) {
     return (
-      <div className={styles.vazio}>
-        Nenhuma tarefa ligada a {c.name} ainda. As tarefas dos projetos do cliente aparecem aqui; peça ao Vega para
-        quebrar o escopo em tarefas.
-      </div>
+      <VazioDaSecao
+        arte="empty-tasks"
+        titulo={`Nenhuma tarefa ligada a ${c.name} ainda`}
+        texto="As tarefas dos projetos do cliente aparecem aqui; peça ao Vega para quebrar o escopo em tarefas."
+      />
     );
   }
   return (
@@ -104,8 +107,8 @@ function Andamento({ c }: { c: Detalhe }) {
   );
 }
 
-function TextoDoVega({ texto, vazio }: { texto: string | null; vazio: string }) {
-  return texto ? <Markdown texto={texto} /> : <div className={styles.vazio}>{vazio}</div>;
+function TextoDoVega({ texto, titulo, vazio }: { texto: string | null; titulo: string; vazio: string }) {
+  return texto ? <Markdown texto={texto} /> : <VazioDaSecao arte="empty-research" titulo={titulo} texto={vazio} />;
 }
 
 function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
@@ -144,8 +147,13 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
           <p className={styles.kicker}>
             {c.status === 'prospect' ? '05 / CRM' : '04 / Carteira'} · {NOME_DO_STATUS[c.status]}
           </p>
-          <h1 className={styles.heroiNome}>{c.name}</h1>
-          {c.segment ? <p className={styles.setor}>{c.segment}</p> : null}
+          <div className={styles.heroiIdentidade}>
+            <MarcaDoCliente slug={c.slug} nome={c.name} tamanho={76} />
+            <div style={{ minWidth: 0 }}>
+              <h1 className={styles.heroiNome}>{c.name}</h1>
+              {c.segment ? <p className={styles.setor}>{c.segment}</p> : null}
+            </div>
+          </div>
           <p className={styles.heroiResumo}>{c.summary ?? 'O Vega ainda não escreveu o resumo deste cliente.'}</p>
           <div className={styles.heroiLinks}>
             {drive ? (
@@ -206,13 +214,13 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
               <Andamento c={c} />
             </TabContent>
             <TabContent value="contexto">
-              <TextoDoVega texto={c.context_md} vazio="Sem contexto ainda. O Vega escreve aqui o que leu do Drive e dos repositórios." />
+              <TextoDoVega texto={c.context_md} titulo="Sem contexto ainda" vazio="O Vega escreve aqui o que leu do Drive e dos repositórios." />
             </TabContent>
             <TabContent value="escopo">
-              <TextoDoVega texto={c.scope_md} vazio="Escopo não registrado. Peça ao Vega para resumir o contrato ou a proposta." />
+              <TextoDoVega texto={c.scope_md} titulo="Escopo não registrado" vazio="Peça ao Vega para resumir o contrato ou a proposta." />
             </TabContent>
             <TabContent value="pesquisa">
-              <TextoDoVega texto={c.research_md} vazio="Sem pesquisa ainda. O Vega pesquisa a empresa, o mercado e as dores, com fonte." />
+              <TextoDoVega texto={c.research_md} titulo="Sem pesquisa ainda" vazio="O Vega pesquisa a empresa, o mercado e as dores, com fonte." />
             </TabContent>
           </Tabs>
         </section>

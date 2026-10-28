@@ -9,6 +9,9 @@ import { Button, Dialog, ErrorState, PageHeader, Skeleton, StatTile, useToast } 
 import { CalendarClock, ListChecks, Plus, Search, Telescope } from 'lucide-react';
 import { NegocioSheet } from './NegocioSheet';
 import { SeloPrioridade, SeloTemperatura, CLASSE_DA_TEMPERATURA } from './Selos';
+import { IconeDaEtapa, IconeDaTemperatura } from './pecas/Icones';
+import { MarcaDoCliente } from './pecas/MarcaDoCliente';
+import { VazioDaSecao } from './pecas/VazioDaSecao';
 import {
   criarCliente,
   criarNegocio,
@@ -93,6 +96,7 @@ function CartaoDoNegocio({
     >
       <span className={`${styles.negocioFaixa} ${CLASSE_DA_TEMPERATURA[d.temperature]}`} aria-hidden="true" />
       <span className={styles.negocioLinha}>
+        <MarcaDoCliente slug={d.client.slug} nome={d.client.name} tamanho={28} />
         <span className={styles.negocioEmpresa}>{d.client.name}</span>
         <span className={styles.negocioTicket}>{formatarTicket(d.ticket_cents, d.ticket_kind)}</span>
       </span>
@@ -202,7 +206,7 @@ function NovoLead({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoFechar: ()
                   className={`${styles.segmento} ${f.temperatura === t.id ? `${styles.segmentoAtivo} ${CLASSE_DA_TEMPERATURA[t.id]}` : ''}`}
                   onClick={() => setF({ ...f, temperatura: t.id })}
                 >
-                  {t.nome}
+                  <IconeDaTemperatura t={t.id} tamanho={14} /> {t.nome}
                 </button>
               ))}
             </div>
@@ -342,6 +346,7 @@ export function Crm() {
               className={`${styles.filtro} ${temperatura === t.id ? styles.filtroAtivo : ''}`}
               onClick={() => setTemperatura(t.id)}
             >
+              {t.id === 'todas' ? null : <IconeDaTemperatura t={t.id} tamanho={13} />}
               {t.nome}
             </button>
           ))}
@@ -356,6 +361,17 @@ export function Crm() {
         </div>
       ) : error && !data ? (
         <ErrorState title="Não consegui abrir o CRM" message={error} onRetry={reload} />
+      ) : deals.length === 0 ? (
+        <VazioDaSecao
+          arte="empty-pipeline"
+          titulo="A esteira está vazia"
+          texto="Crie o primeiro lead ou peça ao Vega para pesquisar uma empresa; cada negócio entra pela coluna Entrada."
+          acao={
+            <Button size="sm" icon={<Plus size={14} />} onClick={() => setNovoLead(true)}>
+              Novo lead
+            </Button>
+          }
+        />
       ) : (
         <div className={styles.quadro} role="list" aria-label="Esteira do CRM">
           {colunas.map((col, ci) => (
@@ -376,17 +392,22 @@ export function Crm() {
               onDrop={(e) => soltar(e, col.id, col.itens.filter((d) => d.id !== arrastado).length)}
             >
               <header className={styles.colunaTopo}>
-                <div className={styles.colunaNome}>
-                  <span>
-                    <span className={styles.colunaNumero}>{String(ci + 1).padStart(2, '0')}</span> {col.nome}
-                  </span>
-                  <span className={styles.chip}>{col.itens.length}</span>
+                <span className={styles.colunaIcone}>
+                  <IconeDaEtapa etapa={col.id} tamanho={20} />
+                </span>
+                <div className={styles.colunaTexto}>
+                  <div className={styles.colunaNome}>
+                    <span>
+                      <span className={styles.colunaNumero}>{String(ci + 1).padStart(2, '0')}</span> {col.nome}
+                    </span>
+                    <span className={styles.chip}>{col.itens.length}</span>
+                  </div>
+                  <div className={styles.colunaSoma}>{col.soma > 0 ? formatarValor(col.soma) : 'sem ticket'}</div>
                 </div>
-                <div className={styles.colunaSoma}>{col.soma > 0 ? formatarValor(col.soma) : 'sem ticket'}</div>
               </header>
               <div className={styles.colunaCorpo}>
                 {col.itens.length === 0 ? (
-                  <div className={styles.colunaVazia}>{arrastado ? 'Solte aqui' : 'Nenhum negócio nesta etapa'}</div>
+                  <VazioDaSecao arte="empty-pipeline" compacto titulo={arrastado ? 'Solte aqui' : 'Nenhum negócio nesta etapa'} />
                 ) : (
                   col.itens.map((d) => (
                     <CartaoDoNegocio
@@ -408,10 +429,6 @@ export function Crm() {
           ))}
         </div>
       )}
-
-      {data && deals.length === 0 ? (
-        <div className={styles.vazio}>A esteira está vazia. Crie o primeiro lead ou peça ao Vega para pesquisar uma empresa.</div>
-      ) : null}
 
       <NegocioSheet negocio={aberto} aoFechar={() => setAbertoId(null)} aoMudar={refresh} />
       <NovoLead aberto={novoLead} aoFechar={() => setNovoLead(false)} aoCriar={refresh} />
