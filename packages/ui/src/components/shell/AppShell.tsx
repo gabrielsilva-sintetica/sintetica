@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
-import { NAV_ITEMS, NavItem } from '../../lib/nav';
+import { NAV_SECTIONS, itemDaRota, itensDaSecao, secaoDaRota } from '../../lib/nav';
+import { SectionTabs } from './SectionTabs';
 import { Badge } from '../primitives/Badge';
 import { StatusDot, Pulse } from '../primitives/StatusDot';
 import { CommandPalette } from './CommandPalette';
@@ -25,6 +26,9 @@ import {
   Search,
   Sparkles,
   HelpCircle,
+  Building2,
+  Filter,
+  FolderKanban,
 } from 'lucide-react';
 
 export interface AppShellProps {
@@ -39,6 +43,10 @@ export interface AppShellProps {
   onSidebarCollapse?: (collapsed: boolean) => void;
   /** Conteúdo extra no lado direito do cabeçalho, antes da busca (ex.: o avatar e a fala do Vega). */
   cabecalhoExtra?: React.ReactNode;
+  /** Rosto do painel na barra lateral (o monograma vivo do Vega). Sem ele, fica o ponto de luz. */
+  marca?: React.ReactNode;
+  /** Ícone do Vega na barra inferior do celular (o destino do meio). Sem ele, o ícone de brilho. */
+  iconeDoVega?: React.ReactNode;
 }
 
 const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>> = {
@@ -52,6 +60,9 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   plug: Plug,
   'bar-chart-3': BarChart3,
   sparkles: Sparkles,
+  building: Building2,
+  funnel: Filter,
+  'folder-kanban': FolderKanban,
 };
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -65,10 +76,12 @@ export const AppShell: React.FC<AppShellProps> = ({
   sidebarCollapsed: propSidebarCollapsed,
   onSidebarCollapse,
   cabecalhoExtra,
+  marca,
+  iconeDoVega,
 }) => {
   // Sem `breadcrumbs`, o nome da tela vem do item de navegação da rota atual (a mais específica).
-  const itemAtual = NAV_ITEMS.filter((i) => currentPath === i.href || (i.href !== '/' && currentPath.startsWith(`${i.href}/`)))
-    .sort((a, b) => b.href.length - a.href.length)[0];
+  const itemAtual = itemDaRota(currentPath);
+  const secaoAtual = secaoDaRota(currentPath);
   const segmento = currentPath.split('/').filter(Boolean)[0];
   const nomeDaTela =
     breadcrumbs?.[0]?.label ||
@@ -148,6 +161,9 @@ export const AppShell: React.FC<AppShellProps> = ({
           x: '/conexoes',
           u: '/custos',
           v: '/vega',
+          l: '/clientes',
+          r: '/clientes/crm',
+          f: '/tarefas',
           k: '/_kit',
         };
         const dest = destMap[e.key.toLowerCase()];
@@ -182,15 +198,16 @@ export const AppShell: React.FC<AppShellProps> = ({
   const mobileBottomItems = [
     { id: 'comando', label: 'Comando', href: '/', icon: LayoutDashboard },
     { id: 'chat', label: 'Chat', href: '/chat', icon: MessageSquare },
-    { id: 'projetos', label: 'Tarefas', href: '/projetos', icon: Kanban },
-    { id: 'execucoes', label: 'Eventos', href: '/execucoes', icon: Activity },
+    { id: 'vega', label: 'Vega', href: '/vega', icon: Sparkles },
+    { id: 'tarefas', label: 'Tarefas', href: '/tarefas', icon: Kanban },
   ];
 
   return (
     <div
       style={{
         display: 'flex',
-        minHeight: '100dvh',
+        // Moldura de altura fixa: só o conteúdo rola, o topo e a barra lateral nunca saem da tela.
+        height: '100dvh',
         background: 'var(--bg-main)',
         position: 'relative',
         overflowX: 'clip',
@@ -220,7 +237,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           }}
           aria-live="polite"
         >
-          Pressione destino: [c]omando, [t]arefas, [p]rojetos, ch[a]t, [e]xecuções...
+          Pressione destino: [c]omando, [t] conversa, c[l]ientes, c[r]m, tare[f]as, [p]rojetos, [e]xecuções...
         </div>
       ) : null}
 
@@ -232,7 +249,8 @@ export const AppShell: React.FC<AppShellProps> = ({
         )}
         style={{
           width: sidebarCollapsed ? '72px' : '260px',
-          background: 'var(--bg-surface)',
+          background:
+            'radial-gradient(120% 40% at 0% 0%, rgba(168, 85, 247, 0.14) 0%, transparent 60%), linear-gradient(180deg, #0b0a10 0%, var(--bg-surface) 40%, #060608 100%)',
           borderRight: '1px solid var(--border-color)',
           display: 'flex',
           flexDirection: 'column',
@@ -263,17 +281,23 @@ export const AppShell: React.FC<AppShellProps> = ({
             }}
             aria-label="Sintetica A2A Centro de comando"
           >
-            <div
-              style={{
-                width: '14px',
-                height: '14px',
-                borderRadius: '50%',
-                background: 'var(--accent-glow)',
-                boxShadow: '0 0 14px var(--accent-glow)',
-                flexShrink: 0,
-              }}
-              aria-hidden="true"
-            />
+            {marca ? (
+              <span className="s-sidebar-marca" aria-hidden="true">
+                {marca}
+              </span>
+            ) : (
+              <div
+                style={{
+                  width: '14px',
+                  height: '14px',
+                  borderRadius: '50%',
+                  background: 'var(--accent-glow)',
+                  boxShadow: '0 0 14px var(--accent-glow)',
+                  flexShrink: 0,
+                }}
+                aria-hidden="true"
+              />
+            )}
             {!sidebarCollapsed && (
               <span
                 style={{
@@ -318,8 +342,40 @@ export const AppShell: React.FC<AppShellProps> = ({
           }}
           aria-label="Menu principal"
         >
-          {NAV_ITEMS.map((item) => {
-            const isActive = currentPath === item.href;
+          {NAV_SECTIONS.map((secao, indiceDaSecao) => (
+            <div
+              key={secao.id}
+              role="group"
+              aria-labelledby={`secao-${secao.id}`}
+              style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+            >
+              {sidebarCollapsed ? (
+                <>
+                  <span id={`secao-${secao.id}`} className="sr-only">
+                    {secao.label}
+                  </span>
+                  {indiceDaSecao > 0 ? (
+                    <div aria-hidden="true" style={{ height: '1px', background: 'var(--border-color)', margin: '6px 14px' }} />
+                  ) : null}
+                </>
+              ) : (
+                <span
+                  id={`secao-${secao.id}`}
+                  title={secao.description}
+                  style={{
+                    padding: indiceDaSecao > 0 ? '14px 12px 4px' : '2px 12px 4px',
+                    fontSize: '10px',
+                    fontFamily: 'var(--font-mono)',
+                    letterSpacing: '0.16em',
+                    textTransform: 'uppercase',
+                    color: secaoAtual?.id === secao.id ? 'var(--accent-hi)' : 'var(--text-faint)',
+                  }}
+                >
+                  {secao.label}
+                </span>
+              )}
+          {itensDaSecao(secao.id).map((item) => {
+            const isActive = itemAtual?.id === item.id;
             const IconComp = ICONS_MAP[item.iconName] || LayoutDashboard;
 
             return (
@@ -328,6 +384,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <a
                     href={item.href}
                     aria-current={isActive ? 'page' : undefined}
+                    className="s-nav-item"
+                    data-vega={item.id === 'vega' ? '' : undefined}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -335,11 +393,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                       padding: sidebarCollapsed ? '10px 0' : '10px 12px',
                       minHeight: '44px',
                       borderRadius: 'var(--radius-md)',
-                      fontSize: 'var(--step--1)',
                       color: isActive ? '#ffffff' : 'var(--text-soft)',
-                      background: isActive ? 'var(--accent-a10)' : 'transparent',
-                      border: `1px solid ${isActive ? 'var(--border-accent)' : 'transparent'}`,
-                      transition: 'all var(--dur-fast) var(--easing-fluid)',
                     }}
                     title={sidebarCollapsed ? `${item.label} (${item.description})` : undefined}
                   >
@@ -347,7 +401,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                       <IconComp size={18} style={{ color: isActive ? 'var(--accent-hi)' : 'var(--text-soft)' }} />
                       {!sidebarCollapsed && <span style={{ fontWeight: isActive ? 600 : 400 }}>{item.label}</span>}
                     </div>
-                    {!sidebarCollapsed && <StatusDot status="ok" pulse={false} />}
+                    {!sidebarCollapsed && item.id === 'vega' ? <span className="s-nav-selo">agente</span> : null}
                   </a>
                 ) : (
                   <div
@@ -379,6 +433,8 @@ export const AppShell: React.FC<AppShellProps> = ({
               </div>
             );
           })}
+            </div>
+          ))}
         </nav>
 
         {/* Botão de Recolher/Expandir Sidebar no Desktop */}
@@ -476,9 +532,9 @@ export const AppShell: React.FC<AppShellProps> = ({
       >
         {/* Topbar Compacta com Migalhas, Busca e Status SSE */}
         <header
+          className="s-topbar"
           style={{
             height: '64px',
-            background: 'var(--bg-surface)',
             borderBottom: '1px solid var(--border-color)',
             display: 'flex',
             alignItems: 'center',
@@ -526,6 +582,26 @@ export const AppShell: React.FC<AppShellProps> = ({
                 Painel
               </a>
               <span style={{ color: 'var(--border-strong)' }}>/</span>
+              {secaoAtual && secaoAtual.id !== 'inicio' && secaoAtual.label !== nomeDaTela ? (
+                <>
+                  <a
+                    href={itensDaSecao(secaoAtual.id)[0]?.href ?? '/'}
+                    className="s-search-label"
+                    style={{
+                      fontSize: 'var(--step--1)',
+                      color: 'var(--text-soft)',
+                      minHeight: '44px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                    }}
+                  >
+                    {secaoAtual.label}
+                  </a>
+                  <span className="s-search-label" style={{ color: 'var(--border-strong)' }}>
+                    /
+                  </span>
+                </>
+              ) : null}
               <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-primary)', fontWeight: 600 }}>
                 {nomeDaTela}
               </span>
@@ -620,14 +696,19 @@ export const AppShell: React.FC<AppShellProps> = ({
           ref={mainContentRef}
           id="conteudo-principal"
           tabIndex={-1}
+          className="s-conteudo"
           style={{
             flex: 1,
             padding: 'clamp(var(--pad-sm), 3vw, var(--pad-lg))',
             overflowY: 'auto',
             minWidth: 0,
+            minHeight: 0,
             outline: 'none',
           }}
         >
+          {secaoAtual && itensDaSecao(secaoAtual.id).length > 1 ? (
+            <SectionTabs secao={secaoAtual} itens={itensDaSecao(secaoAtual.id)} ativo={itemAtual?.id} />
+          ) : null}
           {children}
         </main>
       </div>
@@ -654,13 +735,15 @@ export const AppShell: React.FC<AppShellProps> = ({
         aria-label="Navegação móvel inferior"
       >
         {mobileBottomItems.map((item) => {
-          const isActive = currentPath === item.href;
+          const isActive = item.href === '/' ? currentPath === '/' : currentPath === item.href || currentPath.startsWith(`${item.href}/`);
           const IconComp = item.icon;
+          const ehVega = item.id === 'vega';
           return (
             <a
               key={item.id}
               href={item.href}
               aria-current={isActive ? 'page' : undefined}
+              className={ehVega ? 's-barra-vega' : undefined}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -675,7 +758,13 @@ export const AppShell: React.FC<AppShellProps> = ({
                 textDecoration: 'none',
               }}
             >
-              <IconComp size={20} />
+              {ehVega && iconeDoVega ? (
+                <span className="s-barra-vega__icone" aria-hidden="true">
+                  {iconeDoVega}
+                </span>
+              ) : (
+                <IconComp size={20} />
+              )}
               <span>{item.label}</span>
             </a>
           );
@@ -712,8 +801,28 @@ export const AppShell: React.FC<AppShellProps> = ({
       >
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--pad-md)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {NAV_ITEMS.map((item) => {
-              const isActive = currentPath === item.href;
+            {NAV_SECTIONS.map((secao) => (
+              <div
+                key={secao.id}
+                role="group"
+                aria-labelledby={`secao-movel-${secao.id}`}
+                style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
+              >
+                <span
+                  id={`secao-movel-${secao.id}`}
+                  style={{
+                    padding: '12px 12px 2px',
+                    fontSize: '10px',
+                    fontFamily: 'var(--font-mono)',
+                    letterSpacing: '0.16em',
+                    textTransform: 'uppercase',
+                    color: secaoAtual?.id === secao.id ? 'var(--accent-hi)' : 'var(--text-faint)',
+                  }}
+                >
+                  {secao.label}
+                </span>
+            {itensDaSecao(secao.id).map((item) => {
+              const isActive = itemAtual?.id === item.id;
               const IconComp = ICONS_MAP[item.iconName] || LayoutDashboard;
 
               return (
@@ -750,6 +859,8 @@ export const AppShell: React.FC<AppShellProps> = ({
                 </a>
               );
             })}
+              </div>
+            ))}
           </div>
 
           <div

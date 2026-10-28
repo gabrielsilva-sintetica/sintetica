@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
-import { NAV_ITEMS, NavItem } from '../../lib/nav';
+import { NAV_ITEMS, NAV_SECTIONS } from '../../lib/nav';
 import { Badge } from '../primitives/Badge';
 
 export interface CommandItem {
@@ -116,10 +116,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   // Monta lista de comandos combinando rotas e comandos customizados
   const navCommands: CommandItem[] = NAV_ITEMS.map((item) => ({
     id: `nav-${item.id}`,
-    label: item.label,
+    // o nome da seção entra no rótulo: "Clientes › CRM" (e a busca por "clientes" acha as duas subpáginas)
+    label: item.section === 'inicio' ? item.label : `${NAV_SECTIONS.find((s) => s.id === item.section)?.label ?? ''} › ${item.label}`,
     description: item.description,
     category: 'navegação',
     shortcut: item.id === 'comando' ? 'g c' :
+      item.id === 'clientes' ? 'g l' :
+      item.id === 'crm' ? 'g r' :
+      item.id === 'tarefas' ? 'g f' :
       item.id === 'chat' ? 'g t' :
       item.id === 'projetos' ? 'g p' :
       item.id === 'agentes' ? 'g a' :

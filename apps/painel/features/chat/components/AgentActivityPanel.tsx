@@ -6,6 +6,8 @@ import { AgentLayerIndicator } from './AgentLayerIndicator';
 import { RoutingGraph } from './RoutingGraph';
 import { ToolExecutionTimeline } from './ToolExecutionTimeline';
 import { Activity, X } from 'lucide-react';
+import { PalcoDoAgente } from '../../../components/vega/PalcoDoAgente';
+import { ferramentaDoAlvo } from '../../../components/vega/useVegaDoChat';
 
 interface AgentActivityPanelProps {
   currentLayer: AgentLayer;
@@ -71,7 +73,7 @@ export const AgentActivityPanel: React.FC<AgentActivityPanelProps> = ({
               color: 'var(--text-primary, #fff)',
             }}
           >
-            Trabalho dos Agentes
+            Trabalho do Vega
           </h2>
         </div>
 
@@ -92,6 +94,12 @@ export const AgentActivityPanel: React.FC<AgentActivityPanelProps> = ({
           </button>
         )}
       </div>
+
+      {/* 0. O Vega no comando: núcleo do agente (A6) no estado do turno e o monograma vivo */}
+      <PalcoDoAgente
+        estado={isDispatching ? 'dispatching' : isThinking ? 'thinking' : 'idle'}
+        ferramenta={ferramentaDoAlvo(activeAgent)}
+      />
 
       {/* 1. Indicador da Camada Pensando */}
       <div>

@@ -52,28 +52,13 @@ export const KanbanCard: React.FC<KanbanCardProps> = ({
       aria-label={`Tarefa: ${task.title}. Status: ${task.status}. Prioridade ${task.priority}.`}
       onClick={onSelect}
       onKeyDown={handleKeyDown}
-      className="group focus:outline-none focus:ring-2 focus:ring-[var(--accent-glow)] transition-all duration-150"
-      style={{
-        background: 'var(--bg-card)',
-        border: '1px solid var(--border-color)',
-        borderRadius: 'var(--radius-md)',
-        padding: '12px',
-        cursor: 'grab',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        userSelect: 'none',
-      }}
+      className="s-tarefa"
+      data-estado={task.status}
     >
       {/* Linha superior: Projeto e Prioridade */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
         <span
-          style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '11px',
-            color: 'var(--text-soft)',
-            letterSpacing: '0.04em',
-          }}
+          className="s-tarefa__projeto"
         >
           {task.project_slug}
         </span>

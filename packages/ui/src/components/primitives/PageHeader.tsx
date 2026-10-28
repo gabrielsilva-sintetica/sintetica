@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { cn } from '../../lib/cn';
+import { SplitText } from '../canvas/SplitText';
 
 export interface BreadcrumbItem {
   label: string;
@@ -15,6 +16,8 @@ export interface PageHeaderProps {
   primaryAction?: React.ReactNode;
   secondaryActions?: React.ReactNode;
   badge?: React.ReactNode;
+  /** Rótulo em mono acima do título, no padrão da /vega (ex.: '01 / Comando'). */
+  eyebrow?: string;
   className?: string;
 }
 
@@ -25,10 +28,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   primaryAction,
   secondaryActions,
   badge,
+  eyebrow,
   className,
 }) => {
   return (
-    <header className={cn('s-page-header', className)} style={{ marginBottom: 'var(--pad-lg)' }}>
+    <header className={cn('s-page-header', className)}>
       {/* Migalhas de Navegação (se fornecidas) */}
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav aria-label="Migalhas da página" style={{ marginBottom: '8px' }}>
@@ -63,60 +67,22 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         </nav>
       )}
 
-      {/* Título, Descrição e Bloco de Ações */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          gap: 'var(--pad-md)',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={{ flex: '1 1 280px', minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--pad-sm)', flexWrap: 'wrap' }}>
-            <h1
-              style={{
-                fontSize: 'clamp(var(--step-1), 2.5vw, var(--step-3))',
-                fontWeight: 700,
-                fontFamily: 'var(--font-display)',
-                letterSpacing: '-0.02em',
-                color: '#ffffff',
-                textWrap: 'balance',
-                margin: 0,
-              }}
-            >
-              {title}
+      {/* Rótulo, título, descrição e ações, na linguagem do site (.eyebrow, .huge-title, .lead) */}
+      <div className="s-page-header__linha">
+        <div className="s-page-header__texto">
+          {eyebrow ? <span className="s-page-eyebrow">[{eyebrow}]</span> : null}
+          <div className="s-page-header__titulo">
+            <h1 className="s-page-title">
+              <SplitText text={title} />
             </h1>
             {badge && <div>{badge}</div>}
           </div>
-
-          {description && (
-            <p
-              style={{
-                fontSize: 'var(--step--1)',
-                color: 'var(--text-soft)',
-                marginTop: '6px',
-                maxWidth: '680px',
-                textWrap: 'pretty',
-              }}
-            >
-              {description}
-            </p>
-          )}
+          {description && <p className="s-page-lead">{description}</p>}
         </div>
 
         {/* Bloco de Ações: Apenas UMA ação primária conforme conceito 08 */}
         {(primaryAction || secondaryActions) && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--pad-sm)',
-              flexWrap: 'wrap',
-              marginTop: '4px',
-            }}
-          >
+          <div className="s-page-header__acoes">
             {secondaryActions}
             {primaryAction}
           </div>

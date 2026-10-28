@@ -27,12 +27,17 @@ export const DemoScenarioSelector: React.FC<DemoScenarioSelectorProps> = ({
         display: 'flex',
         alignItems: 'center',
         gap: '8px',
-        flexWrap: 'wrap',
+        // Encolhe e rola de lado no cabeçalho do chat, sem apertar o título [03 / Conversa].
+        flex: '1 1 0',
+        minWidth: 0,
+        overflowX: 'auto',
+        scrollbarWidth: 'none',
       }}
     >
       <span
         data-testid="demo-mode-label"
         style={{
+          flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           gap: '6px',

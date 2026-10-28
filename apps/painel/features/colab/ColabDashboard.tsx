@@ -3,21 +3,32 @@
 import React, { useState, useMemo } from 'react';
 import {
   Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
+  CardFooter,
   Badge,
   Button,
   StatusDot,
   Dialog,
   Skeleton,
   EmptyState,
+  ErrorState,
+  FilterBar,
+  PageHeader,
+  StatTile,
 } from '@painel/ui';
+import type { ActiveFilter } from '@painel/ui';
 import { ColabJob } from './types';
 import { useColabJobs } from './useColabJobs';
 import { useAgora } from '../../lib/use-agora';
-import { Cpu, HardDrive, FileText, ExternalLink, Clock, CheckCircle2, Search } from 'lucide-react';
+import { Cpu, HardDrive, FileText, ExternalLink, Clock, Search } from 'lucide-react';
+import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
+import estilos from './colab.module.css';
+
+const NOME_DO_ESTADO: Record<string, string> = {
+  todos: 'Todos',
+  running: 'Em execução',
+  succeeded: 'Concluídos',
+  failed: 'Falhas',
+};
 
 export function ColabDashboard() {
   const { jobs, summary, loading, error, reload, selectedJob, selectJob, detalheCarregando, detalheErro } = useColabJobs();
@@ -83,12 +94,12 @@ export function ColabDashboard() {
 
   const getRuntimeBadge = (runtime: string) => {
     if (runtime.includes('a100')) {
-      return <span className="inline-block px-2 py-0.5 rounded text-xs font-mono font-medium bg-purple-950/60 text-purple-300 border border-purple-800/40">GPU A100</span>;
+      return <span className={`${estilos.runtime} ${estilos.runtimeA100}`}>GPU A100</span>;
     }
     if (runtime.includes('t4')) {
-      return <span className="inline-block px-2 py-0.5 rounded text-xs font-mono font-medium bg-blue-950/60 text-blue-300 border border-blue-800/40">GPU T4</span>;
+      return <span className={`${estilos.runtime} ${estilos.runtimeT4}`}>GPU T4</span>;
     }
-    return <span className="inline-block px-2 py-0.5 rounded text-xs font-mono font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">CPU</span>;
+    return <span className={estilos.runtime}>CPU</span>;
   };
 
   const formatDuration = (start?: string, end?: string) => {
@@ -114,30 +125,26 @@ export function ColabDashboard() {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
+  const filtrosAtivos: ActiveFilter[] = [
+    ...(selectedState !== 'todos' ? [{ key: 'estado', label: 'Estado', value: selectedState, displayValue: NOME_DO_ESTADO[selectedState] }] : []),
+    ...(search.trim() ? [{ key: 'busca', label: 'Busca', value: search.trim() }] : []),
+  ];
+  const teto = summary?.cu_budget_monthly ?? null;
+  const parcelaDoTeto = summary && teto && teto > 0 ? Math.min(100, (summary.total_cu_used / teto) * 100) : null;
+  const finalizados = summary ? summary.succeeded_jobs_count + summary.failed_jobs_count : 0;
+
   return (
-    <div className="space-y-6">
-      {/* Cabeçalho */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            <Cpu className="w-7 h-7 text-purple-400" aria-hidden="true" />
-            Google Colab — Sessões e Runtimes
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Monitoramento de instâncias remotas, consumo de Compute Units (CUs), logs e artefatos gerados no Google Drive.
-          </p>
-        </div>
-      </div>
+    <div className={estilos.tela}>
+      <PageHeader
+        eyebrow="11 / Colab"
+        title="Google Colab"
+        description="Instâncias remotas, consumo de Compute Units, logs e artefatos gerados no Google Drive."
+      />
 
       {loading ? (
         <Skeleton style={{ height: '320px', borderRadius: 'var(--radius-lg)' }} />
       ) : error || !summary ? (
-        <EmptyState
-          title="Erro ao carregar os jobs do Colab"
-          description={error ?? 'Resposta vazia da API.'}
-          actionLabel="Tentar de novo"
-          onAction={reload}
-        />
+        <ErrorState title="Erro ao carregar os jobs do Colab" message={error ?? 'Resposta vazia da API.'} onRetry={reload} />
       ) : jobs.length === 0 ? (
         <EmptyState
           type="primeiro-uso"
@@ -146,198 +153,129 @@ export function ColabDashboard() {
         />
       ) : (
       <>
-      {/* Cartões de Indicadores (KPIs) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-zinc-900/60 border-zinc-800">
-          <CardHeader className="p-4 pb-2">
-            <CardDescription className="text-zinc-400 text-xs font-medium uppercase tracking-wider">
-              Total CUs Utilizados
-            </CardDescription>
-            <div className="flex items-baseline justify-between mt-1">
-              <span className="text-2xl font-mono font-bold text-white">
-                {summary.total_cu_used.toFixed(1)}
-              </span>
-              <span className="text-xs font-mono text-zinc-400">
-                {summary.cu_budget_monthly !== null ? `/ ${summary.cu_budget_monthly} CUs` : 'CUs'}
-              </span>
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            {summary.cu_budget_monthly !== null && summary.cu_budget_monthly > 0 ? (
-              <>
-                <div className="w-full bg-zinc-800 rounded-full h-1.5 mt-2 overflow-hidden" role="progressbar" aria-valuenow={summary.total_cu_used} aria-valuemin={0} aria-valuemax={summary.cu_budget_monthly} aria-label="Progresso de CUs">
-                  <div
-                    className="bg-purple-500 h-1.5 rounded-full"
-                    style={{ width: `${Math.min(100, (summary.total_cu_used / summary.cu_budget_monthly) * 100)}%` }}
-                  />
-                </div>
-                <p className="text-xs text-zinc-400 mt-2">
-                  {((summary.total_cu_used / summary.cu_budget_monthly) * 100).toFixed(0)}% do teto mensal do ciclo
-                </p>
-              </>
-            ) : (
-              <p className="text-xs text-zinc-400 mt-2">Soma dos CUs dos jobs listados. Sem teto mensal configurado na API.</p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="bg-zinc-900/60 border-zinc-800">
-          <CardHeader className="p-4 pb-2">
-            <CardDescription className="text-zinc-400 text-xs font-medium uppercase tracking-wider">
-              Jobs Ativos
-            </CardDescription>
-            <div className="flex items-baseline justify-between mt-1">
-              <span className="text-2xl font-mono font-bold text-purple-400">
-                {summary.active_jobs_count}
-              </span>
-              <StatusDot status="accent" pulse={true} />
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <p className="text-xs text-zinc-400 mt-2">Instâncias GPU/CPU processando tarefas agora</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-zinc-900/60 border-zinc-800">
-          <CardHeader className="p-4 pb-2">
-            <CardDescription className="text-zinc-400 text-xs font-medium uppercase tracking-wider">
-              Jobs Concluídos
-            </CardDescription>
-            <div className="flex items-baseline justify-between mt-1">
-              <span className="text-2xl font-mono font-bold text-emerald-400">
-                {summary.succeeded_jobs_count}
-              </span>
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" aria-hidden="true" />
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <p className="text-xs text-zinc-400 mt-2">Execuções finalizadas com artefatos salvos</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-zinc-900/60 border-zinc-800">
-          <CardHeader className="p-4 pb-2">
-            <CardDescription className="text-zinc-400 text-xs font-medium uppercase tracking-wider">
-              Taxa de Sucesso
-            </CardDescription>
-            <div className="flex items-baseline justify-between mt-1">
-              <span className="text-2xl font-mono font-bold text-white">
-                {((summary.succeeded_jobs_count / (summary.succeeded_jobs_count + summary.failed_jobs_count || 1)) * 100).toFixed(0)}%
-              </span>
-              <span className="text-xs text-rose-400 font-mono">
-                {summary.failed_jobs_count} falha
-              </span>
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <p className="text-xs text-zinc-400 mt-2">Histórico recente de estabilidade das sessões</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Barra de Filtros e Busca */}
-      <Card className="bg-zinc-900/40 border-zinc-800">
-        <CardContent className="p-4 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" aria-hidden="true" />
-            <input
-              type="text"
-              placeholder="Buscar por sessão, projeto, tarefa ou agente..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-md pl-9 pr-3 py-2 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-purple-500"
-              aria-label="Buscar jobs do Colab"
-            />
+      {/* Topo: o medidor de Compute Units em destaque e os números dos jobs */}
+      <section className={estilos.heroi} aria-label="Resumo do Colab">
+        <Card glass glow className={`s-quadro ${estilos.medidor}`}>
+          <span className="s-rotulo">
+            <Cpu size={14} aria-hidden="true" /> [ Compute units ]
+          </span>
+          <div className={estilos.medidorNumero}>
+            <span className={estilos.cus}>{summary.total_cu_used.toFixed(1)}</span>
+            <span className={estilos.teto}>{teto !== null ? `/ ${teto} CUs` : 'CUs'}</span>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-zinc-400 mr-1 font-medium">Estado:</span>
-            {['todos', 'running', 'succeeded', 'failed'].map((st) => (
-              <button
-                key={st}
-                onClick={() => setSelectedState(st)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
-                  selectedState === st
-                    ? 'bg-purple-600 text-white shadow-sm'
-                    : 'bg-zinc-800/80 text-zinc-400 hover:text-white hover:bg-zinc-800'
-                }`}
-                aria-pressed={selectedState === st}
+          {parcelaDoTeto !== null ? (
+            <>
+              <div
+                className="s-trilho"
+                role="progressbar"
+                aria-valuenow={summary.total_cu_used}
+                aria-valuemin={0}
+                aria-valuemax={teto ?? 0}
+                aria-label="Progresso de CUs"
               >
-                {st === 'todos' ? 'Todos' : st === 'running' ? 'Em execução' : st === 'succeeded' ? 'Concluídos' : 'Falhas'}
-              </button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Lista / Tabela de Jobs */}
-      <Card className="bg-zinc-900/50 border-zinc-800 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse" aria-label="Tabela de jobs do Colab">
-            <thead>
-              <tr className="border-b border-zinc-800 bg-zinc-950/60 text-xs font-medium text-zinc-400 uppercase tracking-wider font-mono">
-                <th className="py-3 px-4">Estado</th>
-                <th className="py-3 px-4">Sessão / Projeto</th>
-                <th className="py-3 px-4">Runtime</th>
-                <th className="py-3 px-4">CUs Usados</th>
-                <th className="py-3 px-4">Duração</th>
-                <th className="py-3 px-4">Agente</th>
-                <th className="py-3 px-4 text-right">Ação</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/60 text-sm">
-              {filteredJobs.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-8 text-center text-zinc-400">
-                    Nenhum job do Colab encontrado com os filtros atuais.
-                  </td>
-                </tr>
-              ) : (
-                filteredJobs.map((job) => (
-                  <tr key={job.id} className="hover:bg-zinc-800/30 transition-colors">
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      {getStateBadge(job.state)}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="font-medium text-white flex items-center gap-1.5">
-                        <span className="font-mono text-xs text-purple-300">{job.session_name}</span>
-                      </div>
-                      <div className="text-xs text-zinc-400 mt-0.5">
-                        {job.project_name ?? 'projeto não informado'} {job.task_title ? `• ${job.task_title}` : ''}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      {getRuntimeBadge(job.runtime)}
-                    </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap font-mono text-zinc-300">
-                      <span className="font-semibold text-white">{job.cu_used === null ? '—' : job.cu_used.toFixed(1)}</span> CUs
-                    </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap font-mono text-xs text-zinc-400">
-                      <div className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
-                        {formatDuration(job.started_at, job.ended_at)}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap text-xs font-mono text-zinc-400">
-                      {job.requested_by_agent ?? '—'}
-                    </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => selectJob(job.id)}
-                        className="text-xs h-8 px-2.5"
-                      >
-                        Ver detalhes
-                      </Button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                <div className="s-trilho__luz" style={{ width: `${parcelaDoTeto}%` }} />
+              </div>
+              <p className="s-legenda">{parcelaDoTeto.toFixed(0)}% do teto mensal do ciclo</p>
+            </>
+          ) : (
+            <p className="s-legenda">Soma dos CUs dos jobs listados. Sem teto mensal configurado na API.</p>
+          )}
+        </Card>
+        <div className={estilos.numeros}>
+          <StatTile
+            title="Jobs ativos"
+            value={summary.active_jobs_count}
+            subtitle="Instâncias GPU/CPU processando agora"
+            badge={summary.active_jobs_count > 0 ? <StatusDot status="accent" pulse /> : undefined}
+          />
+          <StatTile title="Jobs concluídos" value={summary.succeeded_jobs_count} subtitle="Finalizados com artefatos salvos" />
+          <StatTile
+            title="Taxa de sucesso"
+            value={`${((summary.succeeded_jobs_count / (finalizados || 1)) * 100).toFixed(0)}%`}
+            subtitle={`${summary.failed_jobs_count} falha${summary.failed_jobs_count === 1 ? '' : 's'} no histórico recente`}
+          />
         </div>
-      </Card>
+      </section>
+
+      {/* Filtros */}
+      <FilterBar
+        activeFilters={filtrosAtivos}
+        onRemoveFilter={(chave) => (chave === 'estado' ? setSelectedState('todos') : setSearch(''))}
+        onClearAll={() => {
+          setSelectedState('todos');
+          setSearch('');
+        }}
+        totalResults={filteredJobs.length}
+      >
+        <label className="s-busca">
+          <Search size={15} aria-hidden="true" />
+          <input
+            type="text"
+            placeholder="Buscar por sessão, projeto, tarefa ou agente..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Buscar jobs do Colab"
+          />
+        </label>
+        <div className="s-segmento" role="group" aria-label="Estado">
+          {['todos', 'running', 'succeeded', 'failed'].map((st) => (
+            <button key={st} type="button" onClick={() => setSelectedState(st)} aria-pressed={selectedState === st}>
+              {NOME_DO_ESTADO[st]}
+            </button>
+          ))}
+        </div>
+      </FilterBar>
+
+      {/* Jobs em cartões de vidro */}
+      {filteredJobs.length === 0 ? (
+        <VazioDesenhado
+          arte="empty-events"
+          titulo="Nenhum job do Colab com estes filtros"
+          texto="Troque o estado ou limpe a busca para ver os outros jobs."
+        />
+      ) : (
+        <ul className={estilos.jobs} aria-label="Jobs do Colab">
+          {filteredJobs.map((job) => (
+            <li key={job.id}>
+              <Card glass className={`s-quadro ${estilos.job}`} data-estado={job.state}>
+                <div className={estilos.jobTopo}>
+                  {getStateBadge(job.state)}
+                  {getRuntimeBadge(job.runtime)}
+                </div>
+                <div>
+                  <span className={estilos.sessao}>{job.session_name}</span>
+                  <p className="s-legenda">
+                    {job.project_name ?? 'projeto não informado'} {job.task_title ? `• ${job.task_title}` : ''}
+                  </p>
+                </div>
+                <dl className={estilos.jobDados}>
+                  <div>
+                    <dt>CUs</dt>
+                    <dd>
+                      <span className={estilos.jobCus}>{job.cu_used === null ? '—' : job.cu_used.toFixed(1)}</span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Duração</dt>
+                    <dd>
+                      <Clock size={12} aria-hidden="true" /> {formatDuration(job.started_at, job.ended_at)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Agente</dt>
+                    <dd>{job.requested_by_agent ?? '—'}</dd>
+                  </div>
+                </dl>
+                <CardFooter className={estilos.jobRodape}>
+                  <Button variant="secondary" size="sm" onClick={() => selectJob(job.id)}>
+                    Ver detalhes
+                  </Button>
+                </CardFooter>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
 
       </>
       )}

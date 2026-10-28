@@ -3,12 +3,18 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { AppShell, ToastProvider } from '@painel/ui';
-import { VegaProvider } from '@painel/vega';
+import { VegaMarca, VegaProvider, useVega } from '@painel/vega';
+import './ambiente.css';
 import { AlertaDeChaves } from './AlertaDeChaves';
 import { DemoBanner } from './DemoBanner';
 import { useLiveStream } from '../../lib/use-live-stream';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import { VegaNoCabecalho, VegaNoPainel } from './VegaNoPainel';
+
+/** O monograma do Vega no estado do momento (barra lateral e barra do celular). */
+function MarcaViva({ tamanho }: { tamanho: number }) {
+  return <VegaMarca modo="monograma" estado={useVega().estado} tamanho={tamanho} decorativo brilho={false} />;
+}
 
 export default function PainelLayout({
   children,
@@ -56,6 +62,8 @@ export default function PainelLayout({
           onLogout={handleLogout}
           sseStatus={sseStatus}
           cabecalhoExtra={foraDoVega ? <VegaNoCabecalho /> : undefined}
+          marca={<MarcaViva tamanho={30} />}
+          iconeDoVega={<MarcaViva tamanho={26} />}
         >
           <DemoBanner />
           <AlertaDeChaves oculto={pathname === '/'} />

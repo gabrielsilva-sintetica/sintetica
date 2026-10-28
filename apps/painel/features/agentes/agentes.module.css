@@ -1,0 +1,56 @@
+/* Agentes: órbita do A2A e números no topo, rodízio de contas ao lado. */
+.topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--pad-md);
+  align-items: stretch;
+}
+@media (max-width: 960px) {
+  .topo {
+    grid-template-columns: 1fr;
+  }
+}
+.orbita {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pad-sm);
+  background:
+    radial-gradient(60% 55% at 50% 45%, rgba(168, 85, 247, 0.18), transparent 70%),
+    url('/painel/textures/grid.svg') center / 48px 48px,
+    rgba(6, 6, 9, 0.9) !important;
+}
+.rotulo {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+}
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  border-top: 1px solid var(--border-color);
+  padding-top: var(--pad-sm);
+  text-align: center;
+}
+.numero {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 800;
+  font-stretch: 88%;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 0 28px rgba(168, 85, 247, 0.4);
+  font-variant-numeric: tabular-nums;
+}
+.legenda {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}

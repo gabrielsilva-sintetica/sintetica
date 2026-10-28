@@ -1,0 +1,98 @@
+/* Fundo de todas as telas do painel: brilho lilás no alto, grade fina da marca e uma luz no canto, apagando para baixo.
+   Fica no próprio main: ele é quem rola, então o fundo não anda com o conteúdo. Sem pseudo-elemento nem isolation,
+   para que diálogos, gavetas e a gaveta do mapa do Vega fiquem por cima do topo e da barra lateral. */
+.s-conteudo {
+  background:
+    url('/painel/textures/glow-linear-top.webp') top center / 100% 360px no-repeat,
+    radial-gradient(55% 45% at 88% 0%, rgba(168, 85, 247, 0.12), transparent 70%),
+    radial-gradient(40% 35% at 0% 100%, rgba(201, 163, 138, 0.05), transparent 70%),
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0.8) 100%),
+    url('/painel/textures/grid.svg') 0 0 / 64px 64px repeat,
+    var(--bg-main);
+}
+
+/* O chat ocupa a altura que sobra abaixo das abas da seção e dos avisos, sem rolar a página inteira
+   (antes, a altura fixa e a margem negativa dele empurravam o topo para fora e cobriam a faixa de demonstração). */
+main.s-conteudo:has(> [data-testid='chat-page-root']) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+main.s-conteudo:has(> [data-testid='chat-page-root']) > * {
+  flex-shrink: 0;
+}
+main.s-conteudo > [data-testid='chat-page-root'] {
+  flex: 1 1 0;
+  /* vence a altura e a margem que o próprio chat declara (em linha ou no módulo dele) */
+  height: auto !important;
+  min-height: 0;
+  margin: 0 !important;
+}
+
+/* Palco com um canvas do site atrás (carregando, erro e 404): o desenho fica no fundo, apagando nas bordas. */
+.s-palco-canvas {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+.s-palco-canvas__fundo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.55;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(70% 70% at 50% 50%, #000 30%, transparent 100%);
+}
+
+/* Cartão de tarefa do quadro: vidro com trilho de estado à esquerda e rótulo do projeto em mono */
+.s-tarefa {
+  --estado: var(--text-faint);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01)), rgba(10, 10, 13, 0.92);
+  cursor: grab;
+  user-select: none;
+  transition: border-color var(--dur-fast) var(--easing-fluid), transform var(--dur-fast) var(--easing-fluid),
+    box-shadow var(--dur) var(--easing-fluid);
+}
+.s-tarefa::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--estado);
+  box-shadow: 0 0 10px var(--estado);
+}
+.s-tarefa[data-estado='running'] { --estado: #a855f7; }
+.s-tarefa[data-estado='ready'] { --estado: #c084fc; }
+.s-tarefa[data-estado='review'] { --estado: var(--warm); }
+.s-tarefa[data-estado='blocked'] { --estado: var(--danger); }
+.s-tarefa[data-estado='done'] { --estado: var(--ok); }
+.s-tarefa[data-estado='failed'] { --estado: var(--danger); }
+.s-tarefa:hover {
+  border-color: rgba(168, 85, 247, 0.35);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -22px rgba(168, 85, 247, 0.9);
+}
+.s-tarefa:focus-visible {
+  outline: none;
+  border-color: var(--accent-hi);
+  box-shadow: 0 0 0 3px var(--accent-a20);
+}
+.s-tarefa__projeto {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}

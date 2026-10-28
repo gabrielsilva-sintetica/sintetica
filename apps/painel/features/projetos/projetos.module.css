@@ -1,0 +1,170 @@
+/* Projetos: números da carteira, filtros e cartões grandes com a saúde em anel. */
+.tela {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-md);
+}
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--pad-sm);
+}
+@media (max-width: 960px) {
+  .numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.conceitos {
+  flex-wrap: wrap;
+}
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--pad-md);
+}
+.cartao {
+  height: 100%;
+  cursor: pointer;
+  gap: var(--pad-md);
+  --saude: var(--ok);
+}
+.cartao[data-saude='warning'] {
+  --saude: var(--warm);
+}
+.cartao[data-saude='critical'] {
+  --saude: var(--danger);
+}
+.cartao:hover,
+.cartao:focus-visible,
+.cartao[data-selecionado] {
+  border-color: rgba(168, 85, 247, 0.45);
+  transform: translateY(-2px);
+}
+.cartaoTopo {
+  display: flex;
+  align-items: center;
+  gap: var(--pad-md);
+}
+.anel {
+  position: relative;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+}
+.anel svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.anelFundo {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 5;
+}
+.anelLuz {
+  fill: none;
+  stroke: var(--saude, var(--ok));
+  stroke-width: 5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px var(--saude, var(--ok)));
+  transition: stroke-dashoffset 0.9s var(--easing-fluid);
+}
+.anel[data-saude='healthy'] {
+  --saude: #c084fc;
+}
+.anel[data-saude='warning'] {
+  --saude: var(--warm);
+}
+.anel[data-saude='critical'] {
+  --saude: var(--danger);
+}
+.anelValor {
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 800;
+  font-stretch: 88%;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.cartaoNome {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.slug {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.nome {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(var(--step-0), 1.5vw, var(--step-1));
+  font-weight: 800;
+  font-stretch: 100%;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.tipo {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border: 1px solid var(--border-accent);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+}
+.resumo {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--step--1);
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+.rodape {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pad-xs);
+  padding-top: var(--pad-sm);
+  border-top: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.rodape span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.saude {
+  color: var(--saude);
+}
+.saude::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--saude);
+  box-shadow: 0 0 8px var(--saude);
+}

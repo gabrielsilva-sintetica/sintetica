@@ -1,4 +1,5 @@
 import React from 'react';
+import { PageHeader } from '@painel/ui';
 import { ExecutionManager } from '../../../features/execucoes';
 
 export const metadata = {
@@ -9,22 +10,7 @@ export const metadata = {
 export default function ExecucoesPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-lg)' }}>
-      <div>
-        <h1
-          style={{
-            fontSize: 'var(--step-2)',
-            fontWeight: 700,
-            letterSpacing: '-0.02em',
-            color: 'var(--text-primary)',
-            marginBottom: '4px',
-          }}
-        >
-          Execuções e Eventos ao Vivo
-        </h1>
-        <p style={{ fontSize: 'var(--step--1)', color: 'var(--text-soft)' }}>
-          Transmissão contínua Server-Sent Events (SSE), detalhamento de progresso e achados de auditoria sentinela.
-        </p>
-      </div>
+      <PageHeader eyebrow="08 / Execuções" title="Execuções e eventos" description="Fluxo ao vivo dos eventos dos agentes, detalhe do progresso de cada execução e veredito da auditoria." />
 
       <ExecutionManager />
     </div>

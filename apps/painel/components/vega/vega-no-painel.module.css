@@ -1,0 +1,109 @@
+/* Peças do Vega fora da /vega: palco do agente no chat, ícones do A6 e estado vazio desenhado. */
+
+/* Palco do agente no chat: núcleo animado do agente (A6) com o monograma do Vega no centro */
+.palco {
+  position: relative;
+  height: 196px;
+  flex-shrink: 0;
+  border-radius: var(--radius-lg, 18px);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 55%, #140c22 0%, #050507 65%, #000 100%);
+  border: 1px solid rgba(168, 85, 247, 0.22);
+  box-shadow: inset 0 0 40px rgba(168, 85, 247, 0.12);
+  display: grid;
+  place-items: center;
+}
+.palcoNucleo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220px;
+  height: 220px;
+  transform: translate(-50%, -54%);
+  object-fit: contain;
+  pointer-events: none;
+}
+.palcoMarca {
+  position: relative;
+  z-index: 2;
+  margin-top: -18px;
+}
+.palcoLegenda {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-soft);
+}
+.palcoLegenda strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Ícone desenhado (SVG do A6) pintado com a cor do texto */
+.icone {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.iconeCaixa {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: radial-gradient(circle at 30% 20%, rgba(168, 85, 247, 0.28), rgba(17, 17, 20, 0.9) 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 18px -8px rgba(168, 85, 247, 0.9);
+  color: #e9d5ff;
+}
+.iconeCaixa[data-estado='offline'] {
+  border-color: var(--border-color);
+  background: var(--bg-raised);
+  box-shadow: none;
+  color: var(--text-muted);
+}
+.iconeCaixa[data-estado='error'] {
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+  background: radial-gradient(circle at 30% 20%, rgba(248, 113, 113, 0.25), rgba(17, 17, 20, 0.9) 70%);
+}
+
+/* Estado vazio desenhado (ilustrações do A6) */
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: var(--pad-lg) var(--pad-md);
+  border-radius: var(--radius-lg, 18px);
+  border: 1px dashed rgba(168, 85, 247, 0.25);
+  background: radial-gradient(ellipse at 50% 0%, rgba(168, 85, 247, 0.08), transparent 65%);
+}
+.vazioArte {
+  width: 104px;
+  height: 104px;
+  filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.35));
+}
+.vazioTitulo {
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: #ffffff;
+}
+.vazioTexto {
+  margin: 0;
+  max-width: 420px;
+  font-size: var(--step--1);
+  color: var(--text-soft);
+}

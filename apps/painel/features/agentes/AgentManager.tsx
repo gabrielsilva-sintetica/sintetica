@@ -5,8 +5,12 @@ import { useAgents } from './useAgents';
 import { AgentCard } from './AgentCard';
 import { AccountRotationWidget } from './AccountRotationWidget';
 import { AgentDetailModal } from './AgentDetailModal';
-import { Button, Skeleton, EmptyState } from '@painel/ui';
-import { RefreshCw, Users, ShieldAlert } from 'lucide-react';
+import { AgentOrbit, Button, Card, Counter, Skeleton } from '@painel/ui';
+import { VegaMarca } from '@painel/vega';
+import { RefreshCw } from 'lucide-react';
+import { Icone, arquivoDoAgente } from '../../components/vega/IconeDoAgente';
+import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
+import estilos from './agentes.module.css';
 
 export const AgentManager: React.FC = () => {
   const {
@@ -29,8 +33,37 @@ export const AgentManager: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-lg)' }}>
-      {/* Widget de Rodízio de Contas */}
-      {!loading && !error ? <AccountRotationWidget accounts={accounts} /> : null}
+      {/* Topo: a órbita do A2A (Vega no centro, agentes reais em volta), os números e o rodízio de contas */}
+      {!loading && !error ? (
+        <div className={estilos.topo}>
+          <Card glass className={estilos.orbita}>
+            <span className={estilos.rotulo}>Órbita do A2A</span>
+            <AgentOrbit
+              core={<VegaMarca modo="monograma" tamanho={72} decorativo />}
+              roles={agents.slice(0, 8).map((a) => ({
+                id: a.id,
+                roleName: a.display_name.replace(/\s*\(.*\)$/, ''),
+                icon: <Icone arquivo={arquivoDoAgente(a.kind)} tamanho={12} />,
+              }))}
+            />
+            <div className={estilos.numeros}>
+              <div>
+                <span className={estilos.numero}><Counter text={String(agents.filter((a) => a.status === 'busy').length)} /></span>
+                <span className={estilos.legenda}>executando</span>
+              </div>
+              <div>
+                <span className={estilos.numero}><Counter text={String(agents.filter((a) => a.status !== 'offline').length)} /></span>
+                <span className={estilos.legenda}>conectados</span>
+              </div>
+              <div>
+                <span className={estilos.numero}><Counter text={String(agents.filter((a) => a.status === 'offline').length)} /></span>
+                <span className={estilos.legenda}>fora do ar</span>
+              </div>
+            </div>
+          </Card>
+          <AccountRotationWidget accounts={accounts} />
+        </div>
+      ) : null}
 
       {/* Seção dos Agentes Vivos */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-md)' }}>
@@ -69,16 +102,21 @@ export const AgentManager: React.FC = () => {
             <Skeleton style={{ height: '260px', borderRadius: 'var(--radius-lg)' }} />
           </div>
         ) : error ? (
-          <EmptyState
-            title="Erro ao obter agentes"
-            description={error}
-            actionLabel="Tentar de novo"
-            onAction={reload}
+          <VazioDesenhado
+            arte="state-error"
+            titulo="Erro ao obter agentes"
+            texto={error}
+            acao={
+              <Button variant="outline" size="sm" onClick={reload}>
+                Tentar de novo
+              </Button>
+            }
           />
         ) : agents.length === 0 ? (
-          <EmptyState
-            title="Nenhum agente registrado"
-            description="Nenhum agente reportou presença nas últimas horas."
+          <VazioDesenhado
+            arte="empty-agents"
+            titulo="Nenhum agente registrado"
+            texto="Nenhum agente reportou presença nas últimas horas."
           />
         ) : (
           <div
