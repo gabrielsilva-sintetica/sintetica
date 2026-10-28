@@ -8,18 +8,13 @@ import { useCommandCenter } from '../../features/comando/useCommandCenter';
 import type { CentroAgente } from '../../features/comando/types';
 import { CartaoDeChavesVencendo } from '../../features/conexoes/ListaDeAlertasDeChaves';
 import { VegaNoComando } from '../../features/vega/VegaNoComando';
+import { IconeDoAgente } from '../../components/vega/IconeDoAgente';
 import h from './home.module.css';
 
 function usd(v: number): string {
   return `US$ ${v.toFixed(2)}`;
 }
 
-const PONTO: Record<CentroAgente['status'], string> = {
-  running: h.pontoRodando,
-  idle: h.pontoOk,
-  error: h.pontoErro,
-  offline: '',
-};
 const ESTADO_DO_AGENTE: Record<CentroAgente['status'], string> = {
   running: 'executando',
   idle: 'aguardando',
@@ -216,7 +211,9 @@ export default function CentroDeComandoPage() {
                   <li key={agent.slug} className={h.linhaItem}>
                     <span className={h.linhaIndice}>{String(i + 1).padStart(2, '0')}</span>
                     <span className={h.linhaNome}>
-                      <span className={`${h.ponto} ${PONTO[agent.status]}`} aria-hidden="true" />
+                      <span className={`${h.iconeAgente} ${agent.status === 'running' ? h.iconeRodando : ''}`}>
+                        <IconeDoAgente agente={`${agent.slug} ${agent.nome}`} estado={agent.status} tamanho={30} />
+                      </span>
                       {agent.nome}
                     </span>
                     <span className={h.linhaDireita}>
