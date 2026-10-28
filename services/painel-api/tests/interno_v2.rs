@@ -600,3 +600,38 @@ async fn piloto_automatico_com_falha_devolve_failed_e_nao_deixa_efeito() {
         "{v}"
     );
 }
+
+#[tokio::test]
+async fn renomear_conversa_grava_nome_e_descricao_e_a_lista_devolve() {
+    let api = comum::iniciar().await;
+    let thread = api.thread().await;
+    let (st, v) = api
+        .post(
+            "threads/rename",
+            json!({"thread_id": thread, "title": "Painel: ligar o chat à API", "description": "Ligar chat e telas à API real e provar com testes."}),
+            None,
+        )
+        .await;
+    assert_eq!(st, Status::OK, "{v}");
+    assert_eq!(v["title"], "Painel: ligar o chat à API");
+    assert_eq!(
+        v["description"],
+        "Ligar chat e telas à API real e provar com testes."
+    );
+    let (st, v) = api
+        .post(
+            "threads/rename",
+            json!({"thread_id": "00000000-0000-0000-0000-000000000000", "title": "x"}),
+            None,
+        )
+        .await;
+    assert_eq!(st, Status::NOT_FOUND, "{v}");
+    let (st, _) = api
+        .post(
+            "threads/rename",
+            json!({"thread_id": thread, "title": "   "}),
+            None,
+        )
+        .await;
+    assert_eq!(st, Status::UNPROCESSABLE_ENTITY);
+}

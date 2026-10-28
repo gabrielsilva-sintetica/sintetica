@@ -105,7 +105,7 @@ async fn listar_threads(
     let v: Value = sqlx::query_scalar(
         r#"
         SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.updated_at DESC), '[]'::jsonb) FROM (
-          SELECT c.id, c.title, p.slug AS project, c.created_at, c.updated_at,
+          SELECT c.id, c.title, c.description, p.slug AS project, c.created_at, c.updated_at,
                  (SELECT count(*) FROM painel.chat_messages m WHERE m.thread_id = c.id) AS messages,
                  (SELECT count(*) FROM painel.pending_actions a
                    WHERE a.thread_id = c.id AND a.status = 'pending'
@@ -130,7 +130,7 @@ async fn ver_thread(
     let v: Option<Value> = sqlx::query_scalar(
         r#"
         SELECT jsonb_build_object(
-          'id', c.id, 'title', c.title, 'project', p.slug, 'created_at', c.created_at, 'updated_at', c.updated_at,
+          'id', c.id, 'title', c.title, 'description', c.description, 'project', p.slug, 'created_at', c.created_at, 'updated_at', c.updated_at,
           'spent_usd', (SELECT coalesce(sum(cost_usd), 0) FROM painel.llm_usage u WHERE u.thread_id = c.id),
           'messages', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'role', m.role, 'content', m.content,
                                                   'layer', m.layer, 'model', m.model, 'created_at', m.created_at)

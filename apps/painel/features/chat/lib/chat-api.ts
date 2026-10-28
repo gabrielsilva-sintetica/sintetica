@@ -25,6 +25,7 @@ export function mapearConversaDaLista(o: Obj): ChatThread {
   return {
     id: str(o.id),
     title: str(o.title).trim() || 'Nova conversa',
+    description: str(o.description).trim() || undefined,
     createdAt: str(o.created_at),
     updatedAt: str(o.updated_at) || str(o.created_at),
     messageCount: Number(o.messages ?? 0) || 0,

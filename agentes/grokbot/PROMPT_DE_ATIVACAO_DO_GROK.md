@@ -48,6 +48,8 @@ PASSO 7 — Explicar a cada agente onde usar a VM
 PASSO 8 — Relatório de ativação
 - Quando os passos 1 a 7 estiverem de pé, emita um evento `run_started` com o resumo do que está funcionando e do que ficou pendente (comando que falhou, o que precisa do Gabriel), grave um registro `ativacao-grok` na coleção `ambiente-do-grok` e siga a rotina do passo 5.
 
+- **Memórias e nomes (R11, R12):** ao fim de cada execução garanta o MD em `docs/memorias/` do projeto (leia a seção 11 do `LEIA_PRIMEIRO_GROK.md`) e mantenha nome e descrição de tarefas, packets e comandos batendo com o que está sendo feito.
+
 REGRAS QUE VALEM SEMPRE: pedido exato é pedido fechado; nada de commit na `main`; nada de repositório ou dado de cliente (o painel é só da Sintetica); falha de ferramenta vira aviso imediato em mensagem própria; nunca invente contrato (a fonte é `painel/contratos/`).
 ```
 
