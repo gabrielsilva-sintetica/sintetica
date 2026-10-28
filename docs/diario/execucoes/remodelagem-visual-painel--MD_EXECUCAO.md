@@ -117,4 +117,31 @@ Publicação: quem publicar junta a `origin/main` antes.
 
 ## 6. Sessões
 - 2026-10-28: Vega no site publicado (`980270e`); diagnóstico das fontes; fontes publicadas (`dpl_2K94dCThPnisASVLx6q8PeCve4YB`); divisão com o Geradores GPT; este MD.
-- Próximo deste chat: home, login e o resto do chat (§5), cada um publicado e com captura.
+- 2026-10-28 (noite): home e login novos publicados (`e40f995`, `dpl_CgavJHzpUgyrhzT3KYw8nvFdkv2P`), com captura conferida no navegador.
+
+## 7. Estado ao parar (limite de uso, 2026-10-28 noite): retomar daqui
+**Chat remodelado: escrito, NÃO publicado e SEM commit.** Os arquivos estão só no disco da main (`C:\dev\Sintetica`):
+- `apps/painel/features/chat/chat.module.css` (novo);
+- `ChatLayout.tsx`: cabeçalho com o Vega vivo (`VegaAoVivo`, `VegaFala`), rótulo `[03 / Conversa]` e classes no lugar do `<style jsx>`;
+- `ChatThreadList.tsx`: linhas com trilho roxo e botão do site;
+- `ChatComposer.tsx`: vidro e botão do site;
+- `ChatMessageItem.tsx`: o Vega sem balão, com filete; quem fala com ele, em vidro;
+- `ChatLoadingState.tsx`: máscara numa cápsula de luz;
+- `EmptyChatState.tsx`: rosto do Vega e título display, sugestões em linhas numeradas.
+
+Conferido: typecheck limpo, build verde, `tests/unit/chat-real.test.tsx` 9/9.
+Falta, nesta ordem:
+1. **Corrigir 2 testes da home** (eles quebraram com a home nova do `e40f995`, que já está no ar). Os testes esperam o texto e a estrutura antigos; ajustar os testes à home nova:
+   - `tests/unit/alerta-de-chaves.test.tsx` › "home: cartão de chaves › nenhuma chave perto de vencer: sem cartão";
+   - `tests/unit/telas.test.tsx` › "tela Centro de comando › mostra vazio só porque a API respondeu vazio".
+2. Conferir o chat no site depois de publicar: lista, mensagem do Vega, mensagem do usuário, carregando e tela vazia. Tirar captura.
+3. `bash infra/deploy-web.sh`, conferir no navegador e fazer commit e push dos arquivos acima.
+   - Antes, juntar a `origin/main`: o Geradores GPT vai publicar a base de `packages/ui` a partir dela.
+   - Ele disse que as assinaturas de ConfirmCard, LiveFeed, Skeleton e EmptyState não mudaram.
+4. Rótulos da home: as subseções usam `[02 / Decisões]`…`[05 / Ao vivo]`. A numeração combinada com o menu do CRM é por tela (01 Comando · 02 Vega · 03 Conversa · … · 13 Custos). Trocar as subseções da home para um rótulo sem número de tela (ex.: `[01 · Rede]`) para não confundir.
+
+**Os outros dois chats** (ver §3 e §5):
+- **Geradores GPT:** juntou a `e40f995` e ia testar e publicar a base de `packages/ui` e as telas dele. Ainda sem commit avisado.
+- **CRM:** estrutura de seções do menu no `170ec38` (branch `feat/painel-clientes-crm`). O visual da casca fica com o Geradores GPT.
+
+O servidor de prévia local (`painel-main-merge`, porta 3120, modo de demonstração) ficou ligado.
