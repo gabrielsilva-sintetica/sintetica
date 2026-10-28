@@ -99,10 +99,10 @@ begin
 
     ---------------------------------------------------------------- estrutura e permissões
     select count(*) into n from pg_tables where schemaname = 'painel';
-    r := pg_temp.chk(r, 'tabelas_22', n = 22, 'tabelas no schema painel = ' || n);
+    r := pg_temp.chk(r, 'tabelas_26', n = 26, 'tabelas no schema painel = ' || n || ' (22 + clients, crm_deals, client_activities, vega_routines)');
 
     select count(*) into n from pg_tables where schemaname = 'painel' and rowsecurity;
-    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_22', n = 22, 'tabelas com RLS ligada = ' || n);
+    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_26', n = 26, 'tabelas com RLS ligada = ' || n);
 
     select count(*) into n from pg_policies where schemaname = 'painel';
     r := pg_temp.chk(r, 'rls_sem_policy', n = 0, 'policies no painel = ' || n);
@@ -163,6 +163,12 @@ begin
         and p.proname in ('upsert_colab_job', 'list_colab_jobs');
     r := pg_temp.chk(r, 'service_role_executa_as_2_funcoes_colab', n = 2, 'funções do Colab via Grok com EXECUTE para service_role = ' || n);
 
+    select count(*) into n from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+      where s.nspname = 'painel' and has_function_privilege('service_role', p.oid, 'execute')
+        and p.proname in ('upsert_client', 'list_clients', 'get_client', 'upsert_crm_deal', 'move_crm_deal', 'list_crm',
+                          'upsert_client_activity', 'upsert_vega_routine', 'list_vega_routines');
+    r := pg_temp.chk(r, 'service_role_executa_as_9_funcoes_clientes_crm', n = 9, 'funções de clientes, CRM e rotinas com EXECUTE para service_role = ' || n);
+
     select string_agg(p.proname, ' ') into bad from pg_proc p join pg_namespace s on s.oid = p.pronamespace
       where s.nspname = 'painel' and has_function_privilege('service_role', p.oid, 'execute')
         and p.proname not in ('register_agent', 'ingest_event', 'ingest_events', 'ingest_continuity', 'pull_commands',
@@ -170,8 +176,10 @@ begin
                               'list_accounts', 'set_account_state',
                               'upsert_project', 'list_projects', 'upsert_demand', 'list_demands', 'upsert_task', 'list_tasks',
                               'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
-                              'upsert_colab_job', 'list_colab_jobs');
-    r := pg_temp.chk(r, 'service_role_so_executa_01b_e_uso_rapido', bad is null, coalesce('outras funções executáveis: ' || bad, 'só as 12 do 01b, as 11 de uso rápido e as 2 do Colab'));
+                              'upsert_colab_job', 'list_colab_jobs',
+                              'upsert_client', 'list_clients', 'get_client', 'upsert_crm_deal', 'move_crm_deal', 'list_crm',
+                              'upsert_client_activity', 'upsert_vega_routine', 'list_vega_routines');
+    r := pg_temp.chk(r, 'service_role_so_executa_01b_e_uso_rapido', bad is null, coalesce('outras funções executáveis: ' || bad, 'só as 12 do 01b, as 11 de uso rápido, as 2 do Colab e as 9 de clientes e CRM'));
 
     select string_agg(p.proname, ' ') into bad from pg_proc p join pg_namespace s on s.oid = p.pronamespace
       where s.nspname = 'painel' and left(p.proname, 1) = '_'
@@ -193,7 +201,7 @@ begin
 
     select count(*) into n from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace s on s.oid = c.relnamespace
       where s.nspname = 'painel' and t.tgname like 'trg\_notify\_%' and not t.tgisinternal;
-    r := pg_temp.chk(r, 'gatilhos_de_aviso_8', n = 8, 'gatilhos trg_notify_* = ' || n || ' (o disparo no canal painel_changes é testado em run_local.sh)');
+    r := pg_temp.chk(r, 'gatilhos_de_aviso_12', n = 12, 'gatilhos trg_notify_* = ' || n || ' (8 + clientes, CRM, atividades e rotinas; o disparo no canal painel_changes é testado em run_local.sh)');
 
     -- as consultas diretas por cada papel precisam ser negadas
     for fn in select unnest(array['anon', 'authenticated', 'service_role']) as role loop
