@@ -19,6 +19,7 @@
 | Interface web (BFF em Next.js, login, tempo real) | `painel-web.md` | A5 |
 | Ativos visuais do painel (`apps/painel/public/painel/`) | `assets-painel.md` | A6 |
 | Clientes, CRM e rotinas do Vega (tabelas, rotas, ferramentas, carga de dados, Drive) | `clientes-crm.md` | C2 |
+| Pesquisa dos clientes: integrações, campos e rotinas propostos (proposta, não implementado) | `clientes-pesquisa-oportunidades.md` | C2g |
 | Grok Bot / CLI `a2a` (direto no Supabase por funções) | `grokbot.md` | A7, P2 |
 | Colab (runner na VM, jobs, logs no GitHub) | `colab.md` | B4 |
 | Cursor Cloud Agents (delegação por packet) | `cursor.md` | B5 |
