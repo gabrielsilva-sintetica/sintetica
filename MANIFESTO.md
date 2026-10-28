@@ -30,7 +30,7 @@ O objetivo é que ele cubra **todas** estas famílias, com o mesmo formato e as 
 | Conversão e posicionamento (`conversao`) | ordem do argumento, chamada para ação, prova e confiança, preço e ancoragem, atrito, coerência de destino, experimentação | **7 conceitos prontos** (55–61) |
 | Processo (`processo`, transversal) | processo e brief, benchmarking e repertório, pesquisa e teste com usuários, decisão registrada e medição | **4 conceitos prontos** (16, 62–64) |
 
-Total: **64 conceitos** (62 prontos, 2 em rascunho), 8 famílias. Os arquivos ficam todos em `design/conceitos/NN-*.md`; a
+Total: **64 conceitos** (63 prontos, 1 em rascunho: o 17), 8 famílias. Os arquivos ficam todos em `design/conceitos/NN-*.md`; a
 família é o campo `familia` do YAML e há um índice por família em `design/familias/`. A tabela acima é conferida pelo
 gerador (`node ferramentas/gerar-mapa-de-design.mjs --conferir`); se divergir dele, vale o gerador.
 

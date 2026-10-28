@@ -203,17 +203,19 @@
    "familia": "grafico",
    "grupo": "composicao",
    "pergunta": "o que se relaciona com o quê?",
-   "estado": "rascunho",
+   "estado": "pronto",
    "revisado": "2026-10-27",
    "arquivo": "design/conceitos/06-alinhamento.md",
    "fontes": [
     "bc: 3.3 Alignment (horizontal: flush left/right, centred, justified; vertical: baseline) — 2026-10-24",
     "butterick: centered text; justified text; hyphenation; tabs and tab stops; grids — 2026-10-24",
     "tópico 36 passos 7 e 14 (rodadas 5 e 6) — 2026-10-23",
+    "medição em 12 marcas (stripe, linear, vercel, apple, airbnb, notion, shopify, github, figma, spotify, mailchimp, slack), 1440 e 375 px, VM do Colab — 2026-10-28",
     "Apple HIG, Layout (versão JSON), developer.apple.com/design/human-interface-guidelines/layout — 2026-10-27"
    ],
    "medidas": [
     "bordas esquerdas distintas por seção (menos = mais ordem) | DevTools Grid overlay | seção Como medir",
+    "bordas de início principais (≥ 15% dos elementos) por seção, mediana da página | vm_alinhamento.py (toolkits/pesquisa-na-vm) | seção Evidência de mercado",
     "colunas numéricas alinhadas à direita com tabular-nums | auditoria-tabelas-largas.py + inspeção | conceito 15"
    ],
    "vizinhos": [
@@ -4435,6 +4437,7 @@
    "pesquisa-na-vm": {
     "caminho": "toolkits/pesquisa-na-vm",
     "conceitos": [
+     "alinhamento",
      "enfase-e-ponto-focal",
      "gestalt",
      "equilibrio",
@@ -5246,6 +5249,11 @@
   {
    "de": "alinhamento",
    "para": "ferramenta:auditoria-tabelas-largas.py",
+   "tipo": "artefato"
+  },
+  {
+   "de": "alinhamento",
+   "para": "toolkit:pesquisa-na-vm",
    "tipo": "artefato"
   },
   {

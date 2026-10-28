@@ -9,7 +9,7 @@
 | 03 | [03-espaco-negativo.md](03-espaco-negativo.md) | [grafico](../familias/grafico.md) | elemento | pronto |
 | 04 | [04-textura-e-padrao.md](04-textura-e-padrao.md) | [grafico](../familias/grafico.md) | elemento | pronto |
 | 05 | [05-tipografia.md](05-tipografia.md) | [grafico](../familias/grafico.md) | elemento | pronto |
-| 06 | [06-alinhamento.md](06-alinhamento.md) | [grafico](../familias/grafico.md) | composicao | rascunho |
+| 06 | [06-alinhamento.md](06-alinhamento.md) | [grafico](../familias/grafico.md) | composicao | pronto |
 | 07 | [07-contraste.md](07-contraste.md) | [grafico](../familias/grafico.md) | composicao | pronto |
 | 08 | [08-enfase-e-ponto-focal.md](08-enfase-e-ponto-focal.md) | [grafico](../familias/grafico.md) | composicao | pronto |
 | 09 | [09-movimento.md](09-movimento.md) | [grafico](../familias/grafico.md) | composicao | pronto |

@@ -27,6 +27,11 @@ estado:      testado de ponta a ponta em 2026-10-24 [MEDIDO]: 20 alvos × 2 larg
 
 ## 2. Fluxo de uma rodada
 
+> **Linux nativo** (adaptado em 2026-10-28, frente G): `bash toolkits/pesquisa-na-vm/vm.sh <ação> <sessão> ...` direto; o
+> `vm.sh` põe `~/.local/bin` (Colab CLI) no PATH e só chama `wslpath` se ele existir, então o uso em WSL não muda.
+> Ação nova `alinha <s> <lista.tsv>` (script `vm_alinhamento.py`, conceito 06); resultado em `medidas/alinhamento-2026-10-28.tsv`
+> (testado de ponta a ponta: sessão `fe-g-06`, 12 marcas × 2 larguras em ≈ 6 min, `PREP_OK` em ≈ 2 min) [MEDIDO].
+
 ```bash
 V=/mnt/c/dev/aprendizado_frontend/toolkits/pesquisa-na-vm/vm.sh      # no Git Bash: MSYS_NO_PATHCONV=1 wsl -e bash -l $V ...
 wsl -e bash -l $V abre fe-r08-32                       # VM de CPU + playwright 1.63.0 + Chromium (destacado, ~3 min)
@@ -87,6 +92,7 @@ recebe arquivos por `sources` (inline até 75 KB, GCS, repositório do GitHub), 
 | `vm_paginas.py` | VM | Chromium 1440×900 e 375×812, captura da primeira dobra, `AUDITORIA_JS`, rede de imagens, `_resumo.tsv` |
 | `vm_links.py` | VM | status, URL final, `Last-Modified`, tamanho, `/llms.txt` (descarta HTML servido como 200), `/llms-full.txt`, robôs de IA bloqueados no `robots.txt` |
 | `vm_medir.py` | VM | medidas de layout só por DOM, a partir de `tarefas.json` (`slug`, `url`, `largura`, `modo`): `form` = px rótulo→campo e campo→próximo rótulo (Gestalt, conceito 11); `heroi` = posição do `h1`, da maior mídia e do 1º CTA na 1ª tela (equilíbrio, conceito 13). Sem `vm.sh` próprio: subir com `colab upload` e disparar destacado (ver `docs/diario/execucoes/indice-A-formato--MD_EXECUCAO.md`, auditoria 2) |
+| `vm_alinhamento.py` | VM | bordas esquerdas (início) por seção de `<main>` em 1440 e 375 px, tolerância de 2 px, com "bordas principais" (≥ 15% dos elementos); disparado por `vm.sh alinha`; alimenta o conceito 06 |
 | `agente/tarefa-pesquisa.md` | sandbox do Gemini | a mesma pesquisa como tarefa de agente gerenciado |
 
 Versões fixas, todas com mais de 2 semanas: `playwright` 1.63.0 (PyPI, 2026-09-15), `requests` 2.34.2 (2026-05-14),

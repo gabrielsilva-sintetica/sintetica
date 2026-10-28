@@ -16,7 +16,7 @@
 
 | # | Conceito | Pergunta | Estado | Primeira medida |
 |---|---|---|---|---|
-| 06 | [Alinhamento](../conceitos/06-alinhamento.md) | o que se relaciona com o quê? | rascunho | bordas esquerdas distintas por seção (menos = mais ordem) |
+| 06 | [Alinhamento](../conceitos/06-alinhamento.md) | o que se relaciona com o quê? | pronto | bordas esquerdas distintas por seção (menos = mais ordem) |
 | 07 | [Contraste](../conceitos/07-contraste.md) | o que é diferente precisa parecer diferente | pronto | texto ≥ 4,5:1; texto grande, bordas e ícones de controle ≥ 3:1 |
 | 08 | [Ênfase e ponto focal](../conceitos/08-enfase-e-ponto-focal.md) | onde o olho entra? | pronto | CTA primary acima da dobra = 1 |
 | 09 | [Movimento](../conceitos/09-movimento.md) | para onde o olho vai, sem nada se mexer? | pronto | proposta de valor e CTA principal dentro da 1ª tela (375×812 e 1440×900) |

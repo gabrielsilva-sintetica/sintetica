@@ -21,7 +21,7 @@
 |---|---|---|
 | Docs de estudo com evidência | 35 (01–35) | raiz `NN_*.md`; tabela no [README](../README.md) |
 | Guias práticos | 36 tópicos | [topicos/](../topicos/) — índice no tópico 30 |
-| Índice de conceitos | 64 conceitos em 8 famílias (62 prontos, 2 rascunhos: 06 e 17); 36/36 tópicos, 35/35 docs e 142/142 clones ligados; 1437 ligações; 0 pendências e 0 lacunas de cobertura | [design/](../design/README.md), por família em [design/familias/](../design/familias/README.md) |
+| Índice de conceitos | 64 conceitos em 8 famílias (63 prontos, 1 rascunho: 17); 36/36 tópicos, 35/35 docs e 142/142 clones ligados; 1437 ligações; 0 pendências e 0 lacunas de cobertura | [design/](../design/README.md), por família em [design/familias/](../design/familias/README.md) |
 | Repositórios de referência | 142 clones (fora do Git) + 10 estudados só na VM | [repos_ref/MANIFESTO.md](../repos_ref/MANIFESTO.md), doc 33 |
 | Vídeos estudados | 171 | [links/videos-ux.md](../links/videos-ux.md) (gerado) |
 | Links com status | ~320 em 11 arquivos temáticos (fora a lista de vídeos) | [links/](../links/README.md) |

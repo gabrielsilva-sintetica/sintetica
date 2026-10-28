@@ -51,7 +51,7 @@ novas: 19–23 layout · 24–33 UX · 34–43 qualidade · 44–48 marca · 49�
 | 03 | [Espaço negativo e figura/fundo](conceitos/03-espaco-negativo.md) | elemento | o que respira e o que se destaca? | pronto |
 | 04 | [Textura e padrão](conceitos/04-textura-e-padrao.md) | elemento | que superfície dá clima sem pesar? | pronto |
 | 05 | [Tipografia](conceitos/05-tipografia.md) | elemento | que voz o texto tem e como ele se lê? | pronto |
-| 06 | [Alinhamento](conceitos/06-alinhamento.md) | composicao | o que se relaciona com o quê? | rascunho |
+| 06 | [Alinhamento](conceitos/06-alinhamento.md) | composicao | o que se relaciona com o quê? | pronto |
 | 07 | [Contraste](conceitos/07-contraste.md) | composicao | o que é diferente precisa parecer diferente | pronto |
 | 08 | [Ênfase e ponto focal](conceitos/08-enfase-e-ponto-focal.md) | composicao | onde o olho entra? | pronto |
 | 09 | [Movimento](conceitos/09-movimento.md) | composicao | para onde o olho vai, sem nada se mexer? | pronto |
