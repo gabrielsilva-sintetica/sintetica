@@ -2,12 +2,12 @@ use crate::auth::OAuthManager;
 use crate::config::DriveConfig;
 use crate::error::{DriveError, Result};
 use rand::Rng;
-use reqwest::{Client, Method, RequestBuilder, Response, StatusCode};
+use reqwest::{Client, RequestBuilder, Response, StatusCode};
 use serde::Deserialize;
-use std::collections::HashSet;
+
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tokio::sync::{Mutex, RwLock};
+use tokio::sync::Mutex;
 use tokio::time::sleep;
 use tracing::warn;
 
@@ -74,7 +74,6 @@ pub struct DriveClient {
     pub(crate) http: Client,
     pub(crate) auth: OAuthManager,
     rate_limiter: Arc<Mutex<TokenBucket>>,
-    verified_allowed_ids: Arc<RwLock<HashSet<String>>>,
     max_retries: u32,
     base_backoff_ms: u64,
 }
@@ -88,14 +87,12 @@ impl DriveClient {
 
         let auth = OAuthManager::new(config.clone(), http.clone());
         let rate_limiter = Arc::new(Mutex::new(TokenBucket::new(10.0, 10.0)));
-        let verified_allowed_ids = Arc::new(RwLock::new(HashSet::new()));
 
         Self {
             config,
             http,
             auth,
             rate_limiter,
-            verified_allowed_ids,
             max_retries: 5,
             base_backoff_ms: 500,
         }
@@ -104,14 +101,12 @@ impl DriveClient {
     pub fn with_client(config: DriveConfig, http: Client) -> Self {
         let auth = OAuthManager::new(config.clone(), http.clone());
         let rate_limiter = Arc::new(Mutex::new(TokenBucket::new(10.0, 10.0)));
-        let verified_allowed_ids = Arc::new(RwLock::new(HashSet::new()));
 
         Self {
             config,
             http,
             auth,
             rate_limiter,
-            verified_allowed_ids,
             max_retries: 5,
             base_backoff_ms: 500,
         }
@@ -209,121 +204,10 @@ impl DriveClient {
         }
     }
 
-    /// A pasta raiz do painel pode ser listada e usada como destino, mas nunca renomeada, movida nem apagada.
-    pub fn assert_not_root(&self, item_id: &str) -> Result<()> {
-        match self.config.root_folder_id.as_deref() {
-            Some(root) if root == item_id => Err(DriveError::AccessDenied {
-                target_id: item_id.to_string(),
-                root_folder_id: root.to_string(),
-                reason: "A pasta raiz do painel não pode ser renomeada, movida nem apagada".to_string(),
-            }),
-            _ => Ok(()),
-        }
-    }
-
-    /// Valida se um determinado recurso (arquivo ou pasta) está estritamente contido dentro
-    /// da árvore da pasta raiz permitida (`root_folder_id`).
-    /// Recusa qualquer recurso fora dessa árvore para proteção das pastas de clientes.
-    pub async fn assert_within_root(&self, item_id: &str) -> Result<()> {
-        // O ID entra em URL e em consulta: só o formato do Drive passa (nada de `/`, `?`, aspas).
-        crate::seguranca::validate_drive_id(item_id)?;
-        let root = self
-            .config
-            .root_folder_id
-            .as_deref()
-            .ok_or(DriveError::RootFolderNotConfigured)?;
-
-        if item_id == root {
-            return Ok(());
-        }
-
-        // 1. Consulta cache em memória de IDs já verificados
-        {
-            let cache = self.verified_allowed_ids.read().await;
-            if cache.contains(item_id) {
-                return Ok(());
-            }
-        }
-
-        // 2. Percorre a árvore de ancestrais até o root
-        let mut current_id = item_id.to_string();
-        let mut visited = HashSet::new();
-
-        while visited.len() < 30 {
-            if !visited.insert(current_id.clone()) {
-                // Ciclo detectado
-                return Err(DriveError::AccessDenied {
-                    target_id: item_id.to_string(),
-                    root_folder_id: root.to_string(),
-                    reason: "Ciclo de pastas detectado".to_string(),
-                });
-            }
-
-            // Busca os parents do current_id diretamente
-            let res = self
-                .execute_request(|http, base_url, token| {
-                    let url = format!("{}/files/{}?fields=id,parents", base_url, current_id);
-                    http.request(Method::GET, &url).bearer_auth(token)
-                })
-                .await?;
-
-            let bytes = res.bytes().await.map_err(DriveError::Http)?;
-            let val: serde_json::Value = serde_json::from_slice(&bytes)?;
-            let parents = val
-                .get("parents")
-                .and_then(|p| p.as_array())
-                .cloned()
-                .unwrap_or_default();
-
-            if parents.is_empty() {
-                // Chegou na raiz da conta ou arquivo solto fora do root
-                return Err(DriveError::AccessDenied {
-                    target_id: item_id.to_string(),
-                    root_folder_id: root.to_string(),
-                    reason: "O recurso não possui a pasta raiz permitida como ancestral".to_string(),
-                });
-            }
-
-            let mut found_root = false;
-            let mut next_parent = None;
-
-            for p in &parents {
-                if let Some(pid) = p.as_str() {
-                    if pid == root {
-                        found_root = true;
-                        break;
-                    }
-                    if next_parent.is_none() && pid != "root" {
-                        next_parent = Some(pid.to_string());
-                    }
-                }
-            }
-
-            if found_root {
-                let mut cache = self.verified_allowed_ids.write().await;
-                for v in visited {
-                    cache.insert(v);
-                }
-                return Ok(());
-            }
-
-            match next_parent {
-                Some(next_id) => current_id = next_id,
-                None => {
-                    return Err(DriveError::AccessDenied {
-                        target_id: item_id.to_string(),
-                        root_folder_id: root.to_string(),
-                        reason: "Raiz alcançada sem encontrar a pasta permitida".to_string(),
-                    });
-                }
-            }
-        }
-
-        Err(DriveError::AccessDenied {
-            target_id: item_id.to_string(),
-            root_folder_id: root.to_string(),
-            reason: "Profundidade máxima de verificação excedida".to_string(),
-        })
+    /// Pasta onde o conector cria coisas quando o chamador não diz a pasta: `GOOGLE_DRIVE_ROOT_FOLDER_ID`
+    /// se existir; senão a raiz do Meu Drive (`root`). Não limita nada: qualquer ID da conta é acessível.
+    pub fn default_folder(&self) -> &str {
+        self.config.root_folder_id.as_deref().unwrap_or("root")
     }
 
     pub(crate) fn calculate_backoff(&self, attempt: u32, retry_after_secs: Option<u64>) -> Duration {

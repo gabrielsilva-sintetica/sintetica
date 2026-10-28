@@ -98,7 +98,8 @@ async fn conexoes(State(state): State<AppState>, _s: Sessao) -> Result<Json<Valu
         r#"
         SELECT coalesce(jsonb_agg(jsonb_build_object(
                  'slug', c.slug, 'kind', c.kind, 'name', c.name, 'status', c.status, 'last_check_at', c.last_check_at,
-                 'base_url', c.base_url, 'doc_path', c.doc_path, 'secret_name', c.secret_name) ORDER BY c.slug), '[]'::jsonb)
+                 'base_url', c.base_url, 'doc_path', c.doc_path, 'secret_name', c.secret_name,
+                 'last_check_result', c.last_check_result, 'expires_at', c.expires_at) ORDER BY c.slug), '[]'::jsonb)
           FROM painel.connections c
         "#,
     )
@@ -106,7 +107,7 @@ async fn conexoes(State(state): State<AppState>, _s: Sessao) -> Result<Json<Valu
     .await?;
     Ok(Json(json!({
         "connections": v,
-        "nota": "O estado vem do último registro no painel; a verificação de verdade ainda não existe (o botão 'verificar agora' só atualiza a data).",
+        "nota": "O estado vem da última verificação feita pelo botão 'verificar agora' do painel (ok, degraded, down ou unknown); last_check_result traz o HTTP, a latência e a mensagem. Conexão nunca verificada fica unknown.",
     })))
 }
 

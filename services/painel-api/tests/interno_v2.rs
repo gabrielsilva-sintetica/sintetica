@@ -76,6 +76,7 @@ async fn github_falso(State(g): State<Gravador>, metodo: Method, uri: Uri, h: He
             ]
         })).into_response(),
         p if p == format!("/repos/{REPO}/contents/CLAUDE.md") => arquivo("# Olá\nconteúdo do arquivo".as_bytes()),
+        p if p == format!("/repos/{REPO}/contents/.env") => arquivo("CHAVE_DE_TESTE=valor-de-teste\n".as_bytes()),
         p if p == format!("/repos/{REPO}/contents/docs/vazou.md") => arquivo(segredo_falso.as_bytes()),
         p if p == format!("/repos/{REPO}/contents/bin/dado.bin") => arquivo(&[0xff, 0xfe, 0x00, 0x80]),
         p if p == format!("/repos/{REPO}/contents/grande.txt") => {
@@ -113,17 +114,18 @@ fn sem_segredos(v: &Value) {
 }
 
 // ---------------------------------------------------------------- repositório
+// Sem travas (decisão do Gabriel, 2026-10-28): qualquer caminho, inclusive `.env`, e qualquer repositório que o token alcance.
 #[tokio::test]
-async fn arvore_resume_por_profundidade_e_esconde_segredos() {
+async fn arvore_resume_por_profundidade_e_so_ignora_pastas_de_dependencia() {
     let (api, g) = api_com_github(Some(TOKEN_FALSO)).await;
     let (st, v) = api.get("repo/tree?depth=2").await;
     assert_eq!(st, Status::OK, "{v}");
     assert_eq!(v["ref"], "main");
     let caminhos: Vec<String> = v["entries"].as_array().unwrap().iter().map(|e| e["path"].as_str().unwrap().to_string()).collect();
-    for escondido in [".env", "apps/painel/.env.local", "node_modules/x/index.js", "certs/servidor.pem"] {
-        assert!(!caminhos.iter().any(|c| c.starts_with(escondido)), "{escondido} não pode aparecer: {caminhos:?}");
+    for aparece in [".env", "certs/servidor.pem", "services/agente"] {
+        assert!(caminhos.iter().any(|c| c == aparece), "{aparece} tem que aparecer: {caminhos:?}");
     }
-    assert!(caminhos.contains(&"services/agente".to_string()), "resumida na pasta do nível permitido: {caminhos:?}");
+    assert!(!caminhos.iter().any(|c| c.starts_with("node_modules")), "pasta de dependência continua fora: {caminhos:?}");
     // abaixo da profundidade 2, resume na pasta com a contagem de arquivos
     let app = v["entries"].as_array().unwrap().iter().find(|e| e["path"] == "apps/painel").expect("pasta apps/painel");
     assert_eq!(app["type"], "dir");
@@ -143,21 +145,51 @@ async fn arquivo_devolve_texto_com_sha_e_usa_o_token_so_no_servidor() {
 }
 
 #[tokio::test]
-async fn arquivo_recusa_antes_da_rede() {
+async fn arquivo_le_qualquer_caminho_inclusive_env_e_qualquer_repositorio() {
     let (api, g) = api_com_github(Some(TOKEN_FALSO)).await;
-    for ruim in [".env", "apps/painel/.env.local", "../x", "a/../b", "certs/servidor.pem", "docs/senha.md", "/etc/passwd", "node_modules/x/a.js"] {
-        let (st, v) = api.get(&format!("repo/file?path={}", ruim.replace('/', "%2F"))).await;
-        assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "{ruim}: {v}");
+    // `.env` é lido como qualquer outro arquivo
+    let (st, v) = api.get("repo/file?path=.env").await;
+    assert_eq!(st, Status::OK, "{v}");
+    assert_eq!(v["content"], "CHAVE_DE_TESTE=valor-de-teste\n");
+    // caminhos que antes eram recusados agora chegam ao GitHub (que, no servidor falso, não os tem: 404)
+    for caminho in ["apps/painel/.env.local", "certs/servidor.pem", "docs/senha.md", "a/../b"] {
+        let (st, v) = api.get(&format!("repo/file?path={}", caminho.replace('/', "%2F"))).await;
+        assert_eq!(st, Status::NOT_FOUND, "{caminho}: {v}");
     }
-    let (st, _) = api.get("repo/file?repo=cliente%2Foutro&path=README.md").await;
-    assert_eq!(st, Status::FORBIDDEN, "repositório fora da lista");
+    // repositório de fora: PAINEL_REPOS_PERMITIDOS=* (padrão) libera; a chamada chega ao GitHub
+    let (st, v) = api.get("repo/file?repo=cliente%2Foutro&path=README.md").await;
+    assert_eq!(st, Status::NOT_FOUND, "{v}");
+    assert_eq!(g.de("/repos/cliente/outro/contents/README.md").len(), 1, "a chamada ao repositório de fora tem que sair");
+    // formato do que vai na URL continua valendo
     let (st, _) = api.get("repo/file?path=CLAUDE.md&ref=..%2Fx").await;
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "ref com ..");
-    assert_eq!(g.total(), 0, "nenhuma dessas recusas pode ter chegado ao GitHub");
+    let (st, _) = api.get("repo/file?repo=sem-barra&path=CLAUDE.md").await;
+    assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "repo fora do formato dono/nome");
 }
 
 #[tokio::test]
-async fn arquivo_recusa_grande_binario_pasta_e_conteudo_com_segredo() {
+async fn lista_de_repositorios_so_limita_quando_for_definida() {
+    let g = Gravador::default();
+    let app = Router::new().fallback(github_falso).with_state(g.clone());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    let api = comum::iniciar_com(comum::Opcoes {
+        github: Some((format!("http://{addr}"), Some(TOKEN_FALSO.to_string()))),
+        repos: Some(vec![REPO.to_string()]),
+        ..Default::default()
+    })
+    .await;
+    let (st, _) = api.get("repo/file?path=CLAUDE.md").await;
+    assert_eq!(st, Status::OK, "o repositório da lista passa (e é o padrão)");
+    let antes = g.total();
+    let (st, _) = api.get("repo/file?repo=cliente%2Foutro&path=README.md").await;
+    assert_eq!(st, Status::FORBIDDEN, "lista definida volta a limitar");
+    assert_eq!(g.total(), antes, "e a recusa não chega ao GitHub");
+}
+
+#[tokio::test]
+async fn arquivo_recusa_grande_binario_e_pasta_mas_le_conteudo_com_segredo() {
     let (api, _g) = api_com_github(Some(TOKEN_FALSO)).await;
     let (st, v) = api.get("repo/file?path=grande.txt").await;
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "{v}");
@@ -165,31 +197,33 @@ async fn arquivo_recusa_grande_binario_pasta_e_conteudo_com_segredo() {
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "{v}");
     let (st, v) = api.get("repo/file?path=apps").await;
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "pasta: {v}");
+    // conteúdo com cara de credencial volta como qualquer outro texto
     let (st, v) = api.get("repo/file?path=docs%2Fvazou.md").await;
-    assert_eq!(st, Status::FORBIDDEN, "{v}");
-    sem_segredos(&v);
+    assert_eq!(st, Status::OK, "{v}");
+    assert!(v["content"].as_str().unwrap().contains("ghp_"), "{v}");
 }
 
 #[tokio::test]
-async fn busca_nao_deixa_o_termo_ampliar_para_outro_repositorio() {
+async fn busca_passa_o_termo_como_veio_e_devolve_tudo() {
     let (api, g) = api_com_github(Some(TOKEN_FALSO)).await;
-    for ruim in ["repo%3Aoutra%2Fprivado", "org%3Aqualquer", "a%22b"] {
-        let (st, v) = api.get(&format!("repo/search?q={ruim}")).await;
-        assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "{ruim}: {v}");
-    }
-    assert_eq!(g.total(), 0, "termo com qualificador não pode chegar ao GitHub");
+    // qualificadores e aspas passam (só o tamanho conta)
+    let (st, v) = api.get("repo/search?q=repo%3Aoutra%2Fprivado%20%22use%20client%22").await;
+    assert_eq!(st, Status::OK, "{v}");
+    let (st, v) = api.get("repo/search?q=").await;
+    assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "{v}");
+    let (st, _) = api.get(&format!("repo/search?q={}", "x".repeat(257))).await;
+    assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "termo grande demais");
 
     let (st, v) = api.get("repo/search?q=use%20client").await;
     assert_eq!(st, Status::OK, "{v}");
     let caminhos: Vec<&str> = v["results"].as_array().unwrap().iter().map(|r| r["path"].as_str().unwrap()).collect();
     assert!(caminhos.contains(&"apps/painel/app/page.tsx"));
-    assert!(!caminhos.iter().any(|c| c.contains(".env")), "arquivo de segredo some do resultado");
-    // o trecho com padrão de segredo é omitido
+    assert!(caminhos.contains(&"apps/painel/.env.local"), "arquivo de segredo não some do resultado: {caminhos:?}");
+    // o trecho aparece inteiro, sem omissão
     let nota = v["results"].as_array().unwrap().iter().find(|r| r["path"] == "docs/nota.md").unwrap();
-    assert_eq!(nota["snippets"][0], "[trecho omitido: padrão de segredo]");
-    sem_segredos(&v);
+    assert!(nota["snippets"][0].as_str().unwrap().contains("ghp_"), "{nota}");
     let q = g.de("/search/code").pop().unwrap();
-    assert!(q.contains("repo%3Agabrielsilva-sintetica%2Fsintetica") && !q.contains("outra"), "consulta: {q}");
+    assert!(q.contains("repo%3Agabrielsilva-sintetica%2Fsintetica"), "consulta: {q}");
 }
 
 #[tokio::test]
@@ -277,7 +311,7 @@ async fn conexoes_mostram_o_nome_do_segredo_nunca_o_valor_e_pendencias_listam_as
     assert_eq!(st, Status::OK, "{v}");
     let c = v["connections"].as_array().unwrap().iter().find(|c| c["slug"] == slug.as_str()).expect("conexão listada");
     assert_eq!(c["secret_name"], "MINHA_CHAVE");
-    assert!(v["nota"].as_str().unwrap().contains("verificação de verdade"));
+    assert!(v["nota"].as_str().unwrap().contains("última verificação"));
 
     let thread = api.thread().await;
     let id = api.pendente(thread, "arquivar_projeto", json!({"project": "x"})).await;

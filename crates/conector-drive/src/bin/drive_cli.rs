@@ -160,9 +160,7 @@ async fn main() -> Result<()> {
             }
         }
         Commands::List { folder, limit } => {
-            let folder_id = folder
-                .or(config.root_folder_id.clone())
-                .ok_or(conector_drive::DriveError::RootFolderNotConfigured)?;
+            let folder_id = folder.unwrap_or_else(|| client.default_folder().to_string());
 
             println!("Listando arquivos na pasta {} (limite: {})...", folder_id, limit);
             let list = client.list_files(&folder_id, Some(limit), None).await?;
@@ -182,8 +180,8 @@ async fn main() -> Result<()> {
             }
         }
         Commands::Search { query, folder } => {
-            let folder_id = folder.or(config.root_folder_id.clone());
-            println!("Buscando arquivos com '{}' (pasta: {:?})...", query, folder_id);
+            let folder_id = folder;
+            println!("Buscando arquivos com '{}' (pasta: {:?}; sem pasta = Drive inteiro).", query, folder_id);
             let list = client.search_files(&query, folder_id.as_deref(), Some(50)).await?;
             println!("\nEncontrados: {}", list.files.len());
             for f in list.files {
@@ -216,9 +214,7 @@ async fn main() -> Result<()> {
             println!("SHA-256: {}", summary.sha256_hex);
         }
         Commands::Indexar { folder, out } => {
-            let folder_id = folder
-                .or(config.root_folder_id.clone())
-                .ok_or(conector_drive::DriveError::RootFolderNotConfigured)?;
+            let folder_id = folder.unwrap_or_else(|| client.default_folder().to_string());
 
             println!("Gerando índice da pasta {} em {:?}...", folder_id, out);
             let _ = client.update_folder_index(&folder_id, &out).await?;

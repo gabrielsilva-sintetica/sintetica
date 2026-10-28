@@ -17,7 +17,7 @@ O Cursor atua como o **executor de código básico, esqueleto e tarefas repetiti
 
 Uma tarefa só pode ser delegada ao Cursor se atender a **todos** os seguintes requisitos:
 1. **Escopo de arquivos fechado:** Lista `touch` explícita, sem tocar na raiz e sem tocar em arquivos gerais compartilhados.
-2. **Critérios de aceite verificáveis:** `acceptance` composto por comandos de teste, checagens de existência de arquivo ou `grep` automatizável. Sem aceite verificável, a delegação é **recusada imediatamente**.
+2. **Critérios de aceite verificáveis:** `acceptance` composto por comandos de teste, checagens de existência de arquivo ou `grep` automatizável. Sem aceite verificável (decisão do Gabriel, 2026-10-28), a delegação **não é recusada**: vira **aviso** no log e segue; critérios `manual` ficam registrados como pendentes de conferência humana e não reprovam a execução.
 3. **Padrões de design pré-estabelecidos:** O contrato, as interfaces ou os schemas JSON já foram desenhados na etapa de planejamento.
 4. **Isolamento de branch:** O trabalho deve ser realizado em branch dedicada (`feat/...`, `fix/...`), **nunca diretamente na `main`**.
 
@@ -53,8 +53,8 @@ Nunca despache um Task Packet para o Cursor se ocorrer qualquer uma das seguinte
 ```mermaid
 flowchart TD
     P[Task Packet rascunhado] --> V{Validação de Regras e Acceptance}
-    V -- Reprovado --> R[Recusar delegação / Erro imediato]
-    V -- Aprovado --> C[packet2cursor: Gera prompt padronizado]
+    V -- Formato quebrado --> R[Erro imediato: campo obrigatório ausente]
+    V -- Ok ou só avisos --> C[packet2cursor: Gera prompt padronizado]
     C --> D[Comando delegate_cursor despachado]
     D --> E[Execução: Cloud Agent via API ou Grok Bot no Cursor App]
     E --> EV[Eventos cursor_run emitidos a cada 5 min]

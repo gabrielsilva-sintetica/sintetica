@@ -11,7 +11,7 @@ use std::time::Duration;
 use uuid::Uuid;
 
 use a2a_core::validar_json_comando;
-use painel_api::{config::Config, criar_app, AppState};
+use painel_api::{config::{Config, DriveEnv}, criar_app, AppState};
 
 /// Todo teste segura a leitura; o teste do `state` (que depende de listas curtas e globais) pede a escrita e roda sozinho.
 static GLOBAL: tokio::sync::RwLock<()> = tokio::sync::RwLock::const_new(());
@@ -32,43 +32,73 @@ pub struct Api {
 }
 
 pub async fn iniciar() -> Api {
-    montar(Trava::Leitura(GLOBAL.read().await), None, None).await
+    montar(Trava::Leitura(GLOBAL.read().await), Opcoes::default()).await
 }
 
 pub async fn iniciar_exclusivo() -> Api {
-    montar(Trava::Exclusiva(GLOBAL.write().await), None, None).await
+    montar(Trava::Exclusiva(GLOBAL.write().await), Opcoes::default()).await
+}
+
+/// Ajustes de uma API de teste. O que não for dito segue o padrão de produção, exceto o piloto automático (desligado:
+/// os testes partem do botão e ligam o piloto só quando pedem) e o Drive (sem credencial: nunca lê o ambiente da máquina).
+#[derive(Default)]
+pub struct Opcoes {
+    pub agente_url: Option<String>,
+    /// (endereço do GitHub falso, token de leitura)
+    pub github: Option<(String, Option<String>)>,
+    pub autoaprovar: Option<Vec<String>>,
+    /// `PAINEL_REPOS_PERMITIDOS`; sem isso vale o padrão (`*`).
+    pub repos: Option<Vec<String>>,
+    pub drive: Option<DriveEnv>,
 }
 
 /// API com o serviço do agente (falso) em `agente_url`.
 pub async fn iniciar_com_agente(agente_url: &str) -> Api {
-    montar(Trava::Leitura(GLOBAL.read().await), Some(agente_url.to_string()), None).await
+    iniciar_com(Opcoes { agente_url: Some(agente_url.to_string()), ..Default::default() }).await
 }
 
 /// API com um GitHub falso em `github_url` (e, se `token` for `Some`, o token de leitura configurado).
 pub async fn iniciar_com_github(github_url: &str, token: Option<&str>) -> Api {
-    montar(Trava::Leitura(GLOBAL.read().await), None, Some((github_url.to_string(), token.map(String::from)))).await
+    iniciar_com(Opcoes { github: Some((github_url.to_string(), token.map(String::from))), ..Default::default() }).await
 }
 
 /// API com o piloto automático ligado para as ferramentas de `autoaprovar` (`*` = todas).
 pub async fn iniciar_com_autoaprovar(autoaprovar: &[&str]) -> Api {
-    let lista: Vec<String> = autoaprovar.iter().map(|s| s.to_string()).collect();
-    montar_com(Trava::Leitura(GLOBAL.read().await), None, None, Some(lista)).await
+    iniciar_com(Opcoes { autoaprovar: Some(autoaprovar.iter().map(|s| s.to_string()).collect()), ..Default::default() }).await
 }
 
-async fn montar(trava: Trava, agente_url: Option<String>, github: Option<(String, Option<String>)>) -> Api {
-    montar_com(trava, agente_url, github, None).await
+/// API com um Google Drive falso (credenciais de mentira, endereços do servidor falso). `root`: pasta padrão.
+pub async fn iniciar_com_drive(drive_url: &str, root: Option<&str>, autoaprovar: &[&str]) -> Api {
+    let drive = DriveEnv {
+        client_id: Some("client-de-teste".into()),
+        client_secret: Some("segredo-de-teste".into()),
+        refresh_token: Some("refresh-de-teste".into()),
+        root_folder_id: root.map(String::from),
+        token_url: Some(format!("{drive_url}/oauth/token")),
+        api_base_url: Some(format!("{drive_url}/drive/v3")),
+        upload_base_url: Some(format!("{drive_url}/upload/drive/v3")),
+    };
+    iniciar_com(Opcoes { drive: Some(drive), autoaprovar: Some(autoaprovar.iter().map(|s| s.to_string()).collect()), ..Default::default() }).await
 }
 
-async fn montar_com(trava: Trava, agente_url: Option<String>, github: Option<(String, Option<String>)>, autoaprovar: Option<Vec<String>>) -> Api {
+pub async fn iniciar_com(o: Opcoes) -> Api {
+    montar(Trava::Leitura(GLOBAL.read().await), o).await
+}
+
+async fn montar(trava: Trava, o: Opcoes) -> Api {
     let mut config = Config::carregar();
     // O padrão de produção é o piloto automático ligado; os testes partem do botão e ligam o piloto só quando pedem.
-    config.autoaprovar = autoaprovar.unwrap_or_default();
+    config.autoaprovar = o.autoaprovar.unwrap_or_default();
     config.internal_key = format!("k-{}", Uuid::new_v4().simple());
-    config.agente_url = agente_url;
-    if let Some((url, token)) = github {
+    config.agente_url = o.agente_url;
+    if let Some((url, token)) = o.github {
         config.github_api_url = url;
         config.github_read_token = token;
     }
+    if let Some(r) = o.repos {
+        config.repos_permitidos = r;
+    }
+    config.drive = o.drive.unwrap_or_default();
     let pool = PgPoolOptions::new()
         .max_connections(4)
         .acquire_timeout(Duration::from_secs(10))

@@ -17,7 +17,9 @@ Conforme o Contrato 08, somente nomes de variáveis são documentados aqui:
 | `PAINEL_INTERNAL_KEY` | `fly secrets` / `.env` | Chave compartilhada para chamadas entre `services/agente` e `/v1/interno/*`. |
 | `PAINEL_PROXY_KEY` | Vercel / Fly | Chave opcional de proteção entre o BFF Next.js e o backend. |
 | `AGENTE_URL` | Fly / Docker | Endereço do serviço do agente do chat (`POST {AGENTE_URL}/v1/chat/turn`), sem barra final. Opcional: sem ele o envio de mensagem responde 502. |
-| `PAINEL_REPOS_PERMITIDOS` | Fly / Docker | Repositórios (`dono/nome`, separados por vírgula) que `GET /v1/interno/repo-md` pode servir (padrão: `gabrielsilva-sintetica/sintetica`). |
+| `PAINEL_REPOS_PERMITIDOS` | Fly / Docker | Repositórios (`dono/nome`, separados por vírgula) que as rotas `repo*` e `repo-md` leem. **Padrão `*` = qualquer repositório que o token alcance** (sem filtro de caminho nem de segredo). |
+| `GOOGLE_DRIVE_CLIENT_ID` · `GOOGLE_DRIVE_CLIENT_SECRET` · `GOOGLE_DRIVE_REFRESH_TOKEN` | `fly secrets` / `.env` | Credenciais do Google Drive para `/v1/interno/drive/*` e a verificação de conexão. Sem as três, as rotas do Drive respondem 503. |
+| `GOOGLE_DRIVE_ROOT_FOLDER_ID` | Fly / Docker | Pasta padrão do Drive (opcional; não limita o acesso). |
 | `PORT` | Fly / Docker | Porta HTTP da API (padrão: `8080`). |
 | `HOST` | Fly / Docker | Host de binding da API (padrão: `0.0.0.0`). |
 
@@ -33,17 +35,26 @@ Conforme o Contrato 08, somente nomes de variáveis são documentados aqui:
 - `GET /v1/painel/auth/me` — Dados do usuário logado.
 - `GET/POST /v1/painel/projects`, `GET/PATCH /v1/painel/projects/{slug}` — Gestão de projetos.
 - `GET/POST /v1/painel/demands`, `GET/PATCH /v1/painel/demands/{id}` — Demandas por prioridade e conceito.
-- `GET/POST /v1/painel/tasks`, `GET/PATCH /v1/painel/tasks/{id}`, `POST /v1/painel/tasks/{id}/move` — Tarefas com máquina de estados.
+- `GET/POST /v1/painel/tasks`, `GET/PATCH /v1/painel/tasks/{id}`, `POST /v1/painel/tasks/{id}/move` — Tarefas com máquina de estados. A lista e o detalhe trazem `assignee_slug`, `tags` e `acceptance`. `move` aplica direto (piloto automático `*`, o padrão); só com `PAINEL_AUTOAPROVAR=nenhum` ele responde **202** `{pending_confirmation: true, confirmation: {tool, task_id, from, to, message}}` sem mover nada, e a interface reenvia o mesmo corpo com `confirmed: true` (o clique).
 - `GET/POST /v1/painel/packets`, `GET /v1/painel/packets/{code}`, `POST /v1/painel/packets/{code}/dispatch` — Despacho de pacotes de trabalho criando comandos.
 - `GET /v1/painel/agents`, `GET /v1/painel/agents/{slug}`, `GET /v1/painel/accounts`, `PATCH /v1/painel/accounts/{label}` — Agentes e rodízio de contas.
 - `GET /v1/painel/runs`, `GET /v1/painel/runs/{id}`, `GET /v1/painel/runs/{id}/events` — Sessões de execução ao vivo.
 - `GET /v1/painel/events` — Consulta de eventos com cursor `after_seq`.
 - `GET /v1/painel/stream` — Streaming SSE com reconexão por `Last-Event-ID` e ping de 15s.
-- `GET/POST /v1/painel/commands`, `POST /v1/painel/commands/{id}/confirm`, `POST /v1/painel/commands/{id}/cancel` — Fila de saída de comandos.
-- `GET /v1/painel/colab/jobs` — Histórico de jobs Colab GPU/CPU.
-- `GET /v1/painel/continuity` — Documentos estruturados de continuidade.
-- `GET/POST /v1/painel/connections`, `PATCH /v1/painel/connections/{slug}`, `POST /v1/painel/connections/{slug}/check` — Conexões de infraestrutura (segredos nunca são expostos).
-- `GET /v1/painel/usage` — Agregado de custos e tokens LLM.
+- `GET/POST /v1/painel/commands`, `GET /v1/painel/commands/pending`, `POST /v1/painel/commands/{id}/confirm`, `POST /v1/painel/commands/{id}/cancel` — Fila de saída de comandos. `commands/pending` lista só os que estão em `awaiting_confirmation` (com `target_agent_slug`, `kind`, `payload`, `created_by`, `thread_id`, `created_at`, `expires_at`).
+- `GET /v1/painel/colab/jobs` (e `/{id}`) — Histórico de jobs Colab GPU/CPU, com `requested_by` (slug do agente que pediu) e `repo_log_path`.
+- `GET /v1/painel/continuity` (e `/{id}`) — Documentos estruturados de continuidade; cada item com `project_slug` (null se não ligado a projeto) e, no detalhe, `content_md`.
+- `GET/POST /v1/painel/connections`, `PATCH /v1/painel/connections/{slug}`, `POST /v1/painel/connections/{slug}/check` — Conexões de infraestrutura. A listagem traz `status`, `last_check_at`, `last_check_result` e `expires_at` (quando a credencial vence, ISO ou null = sem expiração; só aviso, nada trava). `POST` e `PATCH` aceitam `expires_at` (ISO 8601, `AAAA-MM-DD` = meia-noite UTC, ou `null` para limpar; no `PATCH`, campo ausente não mexe). A checagem do GitHub lê o cabeçalho `github-authentication-token-expiration` e grava `expires_at` sozinha (null se o token não expira; erro de checagem não mexe na data). `GET /v1/interno/connections` devolve o mesmo campo e `GET /v1/interno/state` traz `expiring` (até 5 conexões que vencem em até 14 dias ou já venceram: `slug`, `expires_at`, `days_left`, negativo = já venceu). A listagem traz `status`, `last_check_at` e `last_check_result` (`{status_code, latency_ms, message, checked_by, timestamp, service, probe}`); só o **nome** do segredo aparece.
+
+#### Verificação de conexão (`POST …/check`, F3/B9 T6b)
+Checagem de verdade, sem confirmação (é o botão "verificar agora"). Prazo de 5 s por chamada. Escolha pelo serviço (olha o `slug`, o `base_url` e o `secret_name`):
+- **GitHub** `GET /user`, **Supabase** `GET /rest/v1/`, **Anthropic** `GET /v1/models`, **Vercel** `GET /v2/user`, **Fly** `POST /graphql {viewer}`: prova o token. O endereço é a origem do `base_url` da conexão (ou o padrão em `ANTHROPIC_API_URL`/`FLY_API_URL`/`VERCEL_API_URL`/`GITHUB_API_URL`/`SUPABASE_URL`). O token vem da variável de ambiente cujo **nome** está em `connections.secret_name` (depois nomes comuns: `GITHUB_READ_TOKEN`, `GH_TOKEN`, `ANTHROPIC_API_KEY`, `A2A_SUPABASE_KEY`, `VERCEL_TOKEN`, `FLY_API_TOKEN`).
+- **Google Drive**: o conector lista a pasta padrão.
+- **Outras com `base_url` http(s)**: `GET` no endereço.
+- **MCP, CLI ou sem endereço HTTP**: `unknown`, com o motivo.
+
+Estados: `ok` (respondeu bem em até 2 s), `degraded` (lento acima de 2 s, ou erro 4xx que não é de credencial), `down` (erro de rede, 5xx, ou 401/403 com credencial), `unknown` (sem como checar; serviço conhecido sem token no ambiente e endereço que exige login). Serviço conhecido sem credencial no ambiente e endereço que responde 2xx fica `ok` com o aviso "Token não validado: defina X". Sem filtro de segredo no resultado, mas a rota nunca grava o token: a mensagem cita só o nome da variável.
+- `GET /v1/painel/usage?group=layer|model|day&period=today|7d|30d|month|all|AAAA-MM-DD..AAAA-MM-DD` (também `from`/`to`) — Custos e tokens LLM: `{total: {cost_usd, input_tokens, output_tokens, cache_write_tokens, cache_read_tokens, calls}, groups: [{key, cost_usd, input_tokens, output_tokens, cache_write_tokens, cache_read_tokens, calls}]}`. Sem `group`, `groups` vem vazio. Os campos antigos `total_cost_usd`, `input_tokens`, `output_tokens` e `cache_read_tokens` continuam na raiz. O dia (`group=day`) é o de São Paulo.
 - **Chat** (`rotas/chat.rs`): `POST /v1/painel/chat/threads` (cria; corpo opcional `{title?, project?}`) · `GET /v1/painel/chat/threads` (lista) · `GET /v1/painel/chat/threads/{id}` (mensagens, confirmações pendentes, gasto) · `POST /v1/painel/chat/threads/{id}/messages` `{text, mode?: chat|plan}` → **SSE** repassado do agente · `POST /v1/painel/chat/actions/{id}/approve | reject` (seção 3.4).
 - `GET /v1/painel/audit-log` — Trilha imutável de auditoria.
 
@@ -63,7 +74,10 @@ Cabeçalhos: `Authorization: Bearer <PAINEL_INTERNAL_KEY>` e `X-Painel-Session` 
 |---|---|
 | `GET state` | estado compacto (cabe em ~1500 caracteres): `active_projects`, `live_runs`, `pending` (confirmações), `agents_online` |
 | `GET projects · demands · tasks · tasks/{id} · agents · accounts · runs · events · continuity · usage` | leituras com filtros (`project`, `status`, `demand`, `assignee`, `tag`, `q`, `run_id`, `after_id`, `after_seq`, `limit` ≤ 200, `from`, `to`, `group`) |
-| `GET repo-md?repo=&path=` | texto de um `.md` de repositório da lista permitida; vem do espelho em `continuity_docs` (a versão mais recente salva). Sem leitura direta do GitHub |
+| `GET repo-md?repo=&path=` | texto de um `.md` de repositório (qualquer um, com `PAINEL_REPOS_PERMITIDOS=*`); vem do espelho em `continuity_docs` (a versão mais recente salva). Sem filtro de caminho de segredo |
+| `GET repo/tree · repo/file · repo/search · repo/commits` | repositório vivo pelo GitHub (`GITHUB_READ_TOKEN`); qualquer caminho, inclusive `.env`; só as pastas de dependência ficam fora da árvore e da busca |
+| `GET drive/list · drive/search · drive/file` | Google Drive (F3): listar pasta, buscar por nome (Drive inteiro sem `folder_id`) e ler texto (200 KB, com `truncated`; Docs/Slides como texto, Planilhas como CSV). 503 sem credencial |
+| `POST drive/upload-text` `{name, content, folder_id?, mime?}` · `POST drive/mkdir` `{name, parent_id?}` | criam arquivo de texto novo e pasta (com `Idempotency-Key`, auditadas). As ferramentas do agente chegam aqui pelas ações (`salvar_texto_no_drive`, `criar_pasta_drive`) |
 | `POST organize` | `classificar_e_organizar`: até 20 operações (`link_item`, `create_demand`, `create_task`, `update_task`), tudo ou nada. `update_task` não cancela (cancelar exige confirmação) |
 | `POST packets` | `rascunhar_packet`: `{schema, status:"draft", packet}`; valida (contrato 04 + `a2a-core`), atribui `PKT-AAAAMMDD-NNN` (dia em São Paulo) e cria tarefa `ready` + packet `draft` |
 | `POST pending-actions` | `{thread_id, tool, args, summary}` → `{id, expires_at}` (30 min, calculado). Falha cedo se os argumentos não servem. `tool_name` vale como apelido de `tool` |

@@ -9,7 +9,7 @@
 - `REGRAS_DE_DELEGACAO.md`: Critérios operacionais objetivos para classificar o que é código básico/estrutural, lista de exemplos/contraexemplos e proibições de delegação (Contrato 07 §5).
 - `package.json`: Configuração do módulo Node.js (ESM nativo, zero dependências externas pesadas).
 - `bin/cursor-delegate.js`: CLI operacional para preparar prompts, inspecionar payloads, rodar verificações de aceite e despachar delegações.
-- `src/packet2cursor.js`: Conversor de Task Packets (`a2a.packet.v1`) para prompt padronizado em Markdown e payload oficial para a Cloud Agents API. Recusa estritamente packets sem critérios de aceite verificáveis (B5-2).
+- `src/packet2cursor.js`: Conversor de Task Packets (`a2a.packet.v1`) para prompt padronizado em Markdown e payload oficial para a Cloud Agents API. Só recusa packet com formato quebrado (campo obrigatório ausente); aceite não verificável, branch `main` e `touch` amplo viram **aviso** no log (evento `note` com severidade `warning`) e a delegação segue.
 - `src/verifier.js`: Verificador mecânico dos critérios de aceite (`acceptance`), executando comandos de teste, checagens de existência de arquivos e buscas por padrão (grep).
 - `src/adapter-cloud-api.js`: Cliente para a API de Cloud Agents do Cursor (`https://api.cursor.com/v1/agents`), com criação de agentes, acompanhamento de execução e polling.
 - `src/adapter-grok-app.js`: Adaptador para a Via B (operação pelo Grok Bot no Cursor Desktop ou via Cursor CLI `agent -p`).

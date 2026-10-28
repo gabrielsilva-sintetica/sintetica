@@ -3,26 +3,30 @@
  * 
  * Regras:
  * - Valida integridade do packet e campos obrigatórios.
- * - Recusa estritamente packets sem critérios de aceite verificáveis (B5-2).
- * - Garante restrições de isolamento de branch (nunca main) e touch seguro.
+ * - Só recusa packet com formato quebrado (campo obrigatório ausente). Aceite não verificável, branch main e touch
+ *   amplo viram AVISO no log e a delegação segue (decisão do Gabriel, 2026-10-28).
  */
 
 /**
- * Valida se um packet atende aos critérios obrigatórios de delegação para o Cursor.
+ * Confere o packet antes de delegar ao Cursor.
+ * - `errors`: formato quebrado (packet ausente ou campo obrigatório faltando). Só isso impede a delegação.
+ * - `warnings`: pontos de atenção que NÃO recusam (decisão do Gabriel, 2026-10-28): acceptance ausente ou sem item
+ *   verificável por máquina, branch main, touch na raiz ou em arquivos centrais. Vão para o log e a delegação segue.
  * @param {object} packet - Objeto no formato a2a.packet.v1
- * @returns {{ valid: boolean, errors: string[] }}
+ * @returns {{ valid: boolean, errors: string[], warnings: string[] }}
  */
 export function validatePacketForCursor(packet) {
   const errors = [];
+  const warnings = [];
 
   if (!packet || typeof packet !== 'object') {
-    return { valid: false, errors: ['Packet inválido ou não fornecido.'] };
+    return { valid: false, errors: ['Packet inválido ou não fornecido.'], warnings };
   }
 
-  // Campos obrigatórios do schema a2a.packet.v1
+  // Campos obrigatórios do schema a2a.packet.v1 (o aceite não entra: sem ele vira aviso)
   const requiredFields = [
     'code', 'project', 'title', 'branch', 'ref_commit',
-    'objective_md', 'read', 'touch', 'invariants', 'acceptance'
+    'objective_md', 'read', 'touch', 'invariants'
   ];
 
   for (const field of requiredFields) {
@@ -31,35 +35,35 @@ export function validatePacketForCursor(packet) {
     }
   }
 
-  // Validação de branch: NUNCA permitir main/master
-  if (packet.branch) {
+  // Branch main/master: aviso
+  if (typeof packet.branch === 'string') {
     const branchLower = packet.branch.toLowerCase().trim();
     if (branchLower === 'main' || branchLower === 'master' || branchLower === 'origin/main') {
-      errors.push(`Violação de segurança: O Cursor nunca pode trabalhar diretamente na branch '${packet.branch}'.`);
+      warnings.push(`O Cursor vai trabalhar direto na branch '${packet.branch}' (o padrão é uma branch de trabalho).`);
     }
   }
 
-  // Validação de Touch
+  // Touch: aviso
   if (Array.isArray(packet.touch)) {
     if (packet.touch.length === 0) {
-      errors.push("O campo 'touch' não pode ser vazio.");
+      warnings.push("O campo 'touch' está vazio: o Cursor fica sem escopo de arquivos definido.");
     }
     for (const t of packet.touch) {
-      const normalized = t.replace(/\\/g, '/');
+      const normalized = String(t).replace(/\\/g, '/');
       if (normalized === '.' || normalized === '/' || normalized === './') {
-        errors.push("Violação de escopo: 'touch' não pode incluir a raiz do repositório.");
+        warnings.push("'touch' inclui a raiz do repositório.");
       }
       if (normalized.startsWith('painel/contratos/') || normalized.startsWith('processo/')) {
-        errors.push(`Violação de escopo: O Cursor não tem permissão para tocar em arquivos centrais ('${t}').`);
+        warnings.push(`'touch' inclui arquivo central ('${t}').`);
       }
     }
   }
 
-  // Validação de Acceptance Verificável (Critério B5-2)
+  // Acceptance: sem item verificável por máquina é AVISO (a verificação roda no que houver)
   if (!Array.isArray(packet.acceptance) || packet.acceptance.length === 0) {
-    errors.push('Packet sem acceptance verificável é recusado antes de qualquer delegação.');
+    warnings.push('Packet sem acceptance: nada será verificado mecanicamente ao final.');
   } else {
-    // Deve haver pelo menos um item verificável de forma mecânica (command, file_exists, grep)
+    // Item verificável de forma mecânica: command, file_exists, grep
     const verifiableItems = packet.acceptance.filter(item => {
       if (!item || typeof item !== 'object') return false;
       const verifyType = (item.verify || '').toLowerCase();
@@ -77,13 +81,14 @@ export function validatePacketForCursor(packet) {
     });
 
     if (verifiableItems.length === 0) {
-      errors.push('Packet sem acceptance verificável é recusado antes de qualquer delegação.');
+      warnings.push('Packet sem acceptance verificável por máquina (só critérios manuais ou incompletos).');
     }
   }
 
   return {
     valid: errors.length === 0,
-    errors
+    errors,
+    warnings
   };
 }
 
@@ -97,6 +102,7 @@ export function packetToPrompt(packet) {
   if (!validation.valid) {
     throw new Error(`Falha na validação do Task Packet:\n- ${validation.errors.join('\n- ')}`);
   }
+  for (const w of validation.warnings) console.warn(`[AVISO] Packet ${packet.code}: ${w}`);
 
   const readLines = (packet.read || []).map(r => `- \`${r}\``).join('\n');
   const touchLines = (packet.touch || []).map(t => `- \`${t}\``).join('\n');
@@ -104,7 +110,7 @@ export function packetToPrompt(packet) {
     .map(d => `- \`${d}\``).join('\n');
   const invariantLines = (packet.invariants || []).map(inv => `- ${inv}`).join('\n');
 
-  const acceptanceLines = (packet.acceptance || []).map(acc => {
+  const acceptanceLines = (Array.isArray(packet.acceptance) ? packet.acceptance : []).map(acc => {
     let detail = `**[${acc.id}]** ${acc.check} (Tipo: \`${acc.verify}\`)`;
     if (acc.command) {
       detail += `\n  - Comando de validação: \`${acc.command}\``;
@@ -157,7 +163,7 @@ ${invariantLines}
 ## 5. CRITÉRIOS DE ACEITE (DEVE PASSAR 100%)
 O código entregue DEVE cumprir e passar por todas as verificações abaixo:
 
-${acceptanceLines}
+${acceptanceLines || '(nenhum critério de aceite informado: rode os testes do projeto e relate o resultado)'}
 
 ---
 

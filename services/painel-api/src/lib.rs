@@ -2,7 +2,9 @@ pub mod acoes;
 pub mod audit;
 pub mod auth;
 pub mod config;
+pub mod conexoes;
 pub mod db;
+pub mod drive;
 pub mod erro;
 pub mod openapi;
 pub mod rotas;
@@ -24,6 +26,8 @@ pub struct AppState {
     pub broadcaster: Arc<StreamBroadcaster>,
     /// Cliente HTTP para o serviço do agente (resposta em streaming: sem prazo total, só de conexão).
     pub http: reqwest::Client,
+    /// Cliente do Google Drive (credenciais do ambiente). `None` = sem credencial: as rotas do Drive respondem 503.
+    pub drive: Option<conector_drive::DriveClient>,
 }
 
 impl AppState {
@@ -31,6 +35,7 @@ impl AppState {
         let (broadcaster, _) = StreamBroadcaster::new(pool.clone());
         let broadcaster = Arc::new(broadcaster);
         broadcaster.clone().iniciar_escuta(config.database_url.clone());
+        let drive = config.drive.configuracao().map(conector_drive::DriveClient::new);
 
         Self {
             pool,
@@ -41,6 +46,7 @@ impl AppState {
                 .connect_timeout(std::time::Duration::from_secs(5))
                 .build()
                 .expect("cliente HTTP"),
+            drive,
         }
     }
 }

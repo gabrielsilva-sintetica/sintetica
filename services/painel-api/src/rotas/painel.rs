@@ -1,11 +1,13 @@
 use axum::{
     extract::{Path, Query, State},
+    http::StatusCode,
     response::IntoResponse,
     routing::{get, patch, post},
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use chrono::NaiveDate;
 use sqlx::Row;
 use uuid::Uuid;
 
@@ -46,6 +48,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/events", get(listar_eventos))
         // Comandos
         .route("/commands", get(listar_comandos).post(criar_comando))
+        .route("/commands/pending", get(listar_comandos_pendentes))
         .route("/commands/{id}/confirm", post(confirmar_comando))
         .route("/commands/{id}/cancel", post(cancelar_comando))
         // Colab
@@ -457,9 +460,11 @@ async fn listar_tarefas(
     let rows = sqlx::query(
         r#"
         SELECT t.id, t.project_id, p.slug as project_slug, t.demand_id, t.title,
-               t.status, t.priority, t.branch, t.progress, t.created_at, t.updated_at
+               t.status, t.priority, t.branch, t.progress, t.created_at, t.updated_at,
+               ag.slug AS assignee_slug, t.tags, t.acceptance
         FROM painel.tasks t
         JOIN painel.projects p ON p.id = t.project_id
+        LEFT JOIN painel.agents ag ON ag.id = t.assignee_agent_id
         WHERE ($1::text IS NULL OR p.slug = $1)
           AND ($2::uuid IS NULL OR t.demand_id = $2)
           AND ($3::text IS NULL OR t.status = $3)
@@ -487,6 +492,9 @@ async fn listar_tarefas(
             let priority: i16 = r.get("priority");
             let branch: Option<String> = r.get("branch");
             let progress: i16 = r.get("progress");
+            let assignee_slug: Option<String> = r.get("assignee_slug");
+            let tags: Vec<String> = r.get("tags");
+            let acceptance: Value = r.get("acceptance");
             let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
             let updated_at: chrono::DateTime<chrono::Utc> = r.get("updated_at");
             json!({
@@ -499,6 +507,9 @@ async fn listar_tarefas(
                 "priority": priority,
                 "branch": branch,
                 "progress": progress,
+                "assignee_slug": assignee_slug,
+                "tags": tags,
+                "acceptance": acceptance,
                 "created_at": created_at,
                 "updated_at": updated_at
             })
@@ -583,10 +594,12 @@ async fn obter_tarefa(
 ) -> Result<impl IntoResponse, AppError> {
     let r = sqlx::query(
         r#"
-        SELECT id, project_id, demand_id, parent_id, title, description_md, status, priority,
-               assignee_agent_id, branch, ref_commit, acceptance, budget_hint, tags, progress,
-               created_at, updated_at, started_at, completed_at
-        FROM painel.tasks WHERE id = $1
+        SELECT t.id, t.project_id, t.demand_id, t.parent_id, t.title, t.description_md, t.status, t.priority,
+               t.assignee_agent_id, ag.slug AS assignee_slug, t.branch, t.ref_commit, t.acceptance, t.budget_hint, t.tags, t.progress,
+               t.created_at, t.updated_at, t.started_at, t.completed_at
+        FROM painel.tasks t
+        LEFT JOIN painel.agents ag ON ag.id = t.assignee_agent_id
+        WHERE t.id = $1
         "#,
     )
     .bind(id)
@@ -604,6 +617,7 @@ async fn obter_tarefa(
             let status: String = row.get("status");
             let priority: i16 = row.get("priority");
             let assignee_agent_id: Option<Uuid> = row.get("assignee_agent_id");
+            let assignee_slug: Option<String> = row.get("assignee_slug");
             let branch: Option<String> = row.get("branch");
             let ref_commit: Option<String> = row.get("ref_commit");
             let acceptance: Value = row.get("acceptance");
@@ -622,6 +636,7 @@ async fn obter_tarefa(
                 "status": status,
                 "priority": priority,
                 "assignee_agent_id": assignee_agent_id,
+                "assignee_slug": assignee_slug,
                 "branch": branch,
                 "ref_commit": ref_commit,
                 "acceptance": acceptance,
@@ -700,6 +715,9 @@ pub struct MoverTarefaPayload {
     pub status: String,
     pub demand_id: Option<Uuid>,
     pub priority: Option<i16>,
+    /// O clique de confirmação da interface. Só pesa quando o piloto automático está desligado
+    /// (`PAINEL_AUTOAPROVAR=nenhum`): sem `confirmed: true` a rota não move e devolve a confirmação pendente.
+    pub confirmed: Option<bool>,
 }
 
 async fn mover_tarefa(
@@ -719,6 +737,26 @@ async fn mover_tarefa(
     let atual: TaskStatus = db_status.parse()?;
     let novo: TaskStatus = payload.status.parse()?;
     atual.transition_to(novo)?;
+
+    // Piloto automático ligado (padrão `*`): aplica direto, como sempre. Desligado (`nenhum`): a mudança de estado espera o
+    // clique da pessoa e a resposta é a confirmação pendente (HTTP 202); a interface reenvia com `confirmed: true`.
+    if !state.config.autoaprova("mover_tarefa") && payload.confirmed != Some(true) {
+        return Ok((
+            StatusCode::ACCEPTED,
+            Json(json!({
+                "id": id,
+                "status": atual.as_str(),
+                "pending_confirmation": true,
+                "confirmation": {
+                    "tool": "mover_tarefa",
+                    "task_id": id,
+                    "from": atual.as_str(),
+                    "to": novo.as_str(),
+                    "message": format!("Mover a tarefa de {} para {}? Reenvie com confirmed=true para aplicar.", atual.as_str(), novo.as_str()),
+                }
+            })),
+        ));
+    }
 
     let row = sqlx::query(
         r#"
@@ -752,12 +790,15 @@ async fn mover_tarefa(
     .await
     .ok();
 
-    Ok(Json(json!({
-        "id": id,
-        "status": status_res,
-        "demand_id": demand_id_res,
-        "priority": priority_res
-    })))
+    Ok((
+        StatusCode::OK,
+        Json(json!({
+            "id": id,
+            "status": status_res,
+            "demand_id": demand_id_res,
+            "priority": priority_res
+        })),
+    ))
 }
 
 // ================================================================ Packets
@@ -1323,6 +1364,61 @@ async fn listar_comandos(State(state): State<AppState>) -> Result<impl IntoRespo
     Ok(Json(json_rows))
 }
 
+/// Comandos que esperam a confirmação da pessoa (`status = awaiting_confirmation`), os mais antigos primeiro.
+async fn listar_comandos_pendentes(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+    let rows = sqlx::query(
+        r#"
+        SELECT c.id, c.seq, c.target_agent_id, a.slug AS target_agent_slug, c.target_tool, c.kind, c.status, c.payload,
+               c.requires_confirmation, c.created_by, c.thread_id, c.created_at, c.expires_at
+          FROM painel.commands c
+          JOIN painel.agents a ON a.id = c.target_agent_id
+         WHERE c.status = 'awaiting_confirmation'
+           AND (c.expires_at IS NULL OR c.expires_at > now())
+         ORDER BY c.seq ASC
+         LIMIT 200
+        "#,
+    )
+    .fetch_all(&state.pool)
+    .await
+    .map_err(AppError::Database)?;
+
+    let json_rows: Vec<Value> = rows
+        .into_iter()
+        .map(|r| {
+            let id: Uuid = r.get("id");
+            let seq: i64 = r.get("seq");
+            let target_agent_id: Uuid = r.get("target_agent_id");
+            let target_agent_slug: String = r.get("target_agent_slug");
+            let target_tool: Option<String> = r.get("target_tool");
+            let kind: String = r.get("kind");
+            let status: String = r.get("status");
+            let payload: Value = r.get("payload");
+            let requires_confirmation: bool = r.get("requires_confirmation");
+            let created_by: String = r.get("created_by");
+            let thread_id: Option<Uuid> = r.get("thread_id");
+            let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
+            let expires_at: Option<chrono::DateTime<chrono::Utc>> = r.get("expires_at");
+            json!({
+                "id": id,
+                "seq": seq,
+                "target_agent_id": target_agent_id,
+                "target_agent_slug": target_agent_slug,
+                "target_tool": target_tool,
+                "kind": kind,
+                "status": status,
+                "payload": payload,
+                "requires_confirmation": requires_confirmation,
+                "created_by": created_by,
+                "thread_id": thread_id,
+                "created_at": created_at,
+                "expires_at": expires_at
+            })
+        })
+        .collect();
+
+    Ok(Json(json_rows))
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 pub struct CriarComandoPayload {
     pub target_agent_slug: String,
@@ -1429,7 +1525,7 @@ async fn cancelar_comando(
 // ================================================================ Colab
 async fn listar_colab_jobs(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
     let rows = sqlx::query(
-        "SELECT id, project_id, task_id, session_name, runtime, state, cu_used, started_at, ended_at, created_at FROM painel.colab_jobs ORDER BY created_at DESC"
+        "SELECT j.id, j.project_id, j.task_id, j.session_name, j.runtime, j.state, j.cu_used, j.repo_log_path, a.slug AS requested_by, j.started_at, j.ended_at, j.created_at FROM painel.colab_jobs j LEFT JOIN painel.agents a ON a.id = j.requested_by_agent ORDER BY j.created_at DESC"
     )
     .fetch_all(&state.pool)
     .await
@@ -1445,6 +1541,8 @@ async fn listar_colab_jobs(State(state): State<AppState>) -> Result<impl IntoRes
             let runtime: Option<String> = r.get("runtime");
             let state_str: String = r.get("state");
             let cu_used: Option<bigdecimal::BigDecimal> = r.get("cu_used");
+            let repo_log_path: Option<String> = r.get("repo_log_path");
+            let requested_by: Option<String> = r.get("requested_by");
             let started_at: Option<chrono::DateTime<chrono::Utc>> = r.get("started_at");
             let ended_at: Option<chrono::DateTime<chrono::Utc>> = r.get("ended_at");
             let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
@@ -1456,6 +1554,8 @@ async fn listar_colab_jobs(State(state): State<AppState>) -> Result<impl IntoRes
                 "runtime": runtime,
                 "state": state_str,
                 "cu_used": cu_used,
+                "repo_log_path": repo_log_path,
+                "requested_by": requested_by,
                 "started_at": started_at,
                 "ended_at": ended_at,
                 "created_at": created_at
@@ -1471,7 +1571,7 @@ async fn obter_colab_job(
     Path(id): Path<Uuid>,
 ) -> Result<impl IntoResponse, AppError> {
     let r = sqlx::query(
-        "SELECT id, project_id, task_id, session_name, runtime, state, cu_used, artifacts, started_at, ended_at, created_at FROM painel.colab_jobs WHERE id = $1"
+        "SELECT j.id, j.project_id, j.task_id, j.session_name, j.runtime, j.state, j.cu_used, j.artifacts, j.repo_log_path, a.slug AS requested_by, j.started_at, j.ended_at, j.created_at FROM painel.colab_jobs j LEFT JOIN painel.agents a ON a.id = j.requested_by_agent WHERE j.id = $1"
     )
     .bind(id)
     .fetch_optional(&state.pool)
@@ -1488,6 +1588,8 @@ async fn obter_colab_job(
             let state_str: String = row.get("state");
             let cu_used: Option<bigdecimal::BigDecimal> = row.get("cu_used");
             let artifacts: Value = row.get("artifacts");
+            let repo_log_path: Option<String> = row.get("repo_log_path");
+            let requested_by: Option<String> = row.get("requested_by");
             let started_at: Option<chrono::DateTime<chrono::Utc>> = row.get("started_at");
             let ended_at: Option<chrono::DateTime<chrono::Utc>> = row.get("ended_at");
             let created_at: chrono::DateTime<chrono::Utc> = row.get("created_at");
@@ -1500,6 +1602,8 @@ async fn obter_colab_job(
                 "state": state_str,
                 "cu_used": cu_used,
                 "artifacts": artifacts,
+                "repo_log_path": repo_log_path,
+                "requested_by": requested_by,
                 "started_at": started_at,
                 "ended_at": ended_at,
                 "created_at": created_at
@@ -1512,7 +1616,7 @@ async fn obter_colab_job(
 // ================================================================ Continuidade
 async fn listar_continuidade(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
     let rows = sqlx::query(
-        "SELECT id, repo, path, kind, commit_sha, content_hash, structured, created_at FROM painel.continuity_docs ORDER BY created_at DESC LIMIT 50"
+        "SELECT d.id, d.repo, d.path, d.kind, d.commit_sha, d.content_hash, d.structured, d.created_at, p.slug AS project_slug FROM painel.continuity_docs d LEFT JOIN painel.projects p ON p.id = d.project_id ORDER BY d.created_at DESC LIMIT 50"
     )
     .fetch_all(&state.pool)
     .await
@@ -1528,9 +1632,11 @@ async fn listar_continuidade(State(state): State<AppState>) -> Result<impl IntoR
             let commit_sha: Option<String> = r.get("commit_sha");
             let content_hash: String = r.get("content_hash");
             let structured: Value = r.get("structured");
+            let project_slug: Option<String> = r.get("project_slug");
             let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
             json!({
                 "id": id,
+                "project_slug": project_slug,
                 "repo": repo,
                 "path": path,
                 "kind": kind,
@@ -1550,7 +1656,7 @@ async fn obter_continuidade(
     Path(id): Path<Uuid>,
 ) -> Result<impl IntoResponse, AppError> {
     let r = sqlx::query(
-        "SELECT id, project_id, repo, path, kind, commit_sha, content_hash, content_md, structured, created_at FROM painel.continuity_docs WHERE id = $1"
+        "SELECT d.id, d.project_id, p.slug AS project_slug, d.repo, d.path, d.kind, d.commit_sha, d.content_hash, d.content_md, d.structured, d.created_at FROM painel.continuity_docs d LEFT JOIN painel.projects p ON p.id = d.project_id WHERE d.id = $1"
     )
     .bind(id)
     .fetch_optional(&state.pool)
@@ -1567,11 +1673,13 @@ async fn obter_continuidade(
             let commit_sha: Option<String> = row.get("commit_sha");
             let content_hash: String = row.get("content_hash");
             let content_md: Option<String> = row.get("content_md");
+            let project_slug: Option<String> = row.get("project_slug");
             let structured: Value = row.get("structured");
             let created_at: chrono::DateTime<chrono::Utc> = row.get("created_at");
             Ok(Json(json!({
                 "id": id,
                 "project_id": project_id,
+                "project_slug": project_slug,
                 "repo": repo,
                 "path": path,
                 "kind": kind,
@@ -1590,7 +1698,7 @@ async fn obter_continuidade(
 // INVARIANTE: NENHUMA ROTA DEVOLVE VALOR DE SEGREDO! Apenas secret_name e status.
 async fn listar_conexoes(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
     let rows = sqlx::query(
-        "SELECT id, slug, kind, name, base_url, doc_path, secret_name, status, last_check_at, updated_at FROM painel.connections ORDER BY slug"
+        "SELECT id, slug, kind, name, base_url, doc_path, secret_name, status, last_check_at, last_check_result, expires_at, updated_at FROM painel.connections ORDER BY slug"
     )
     .fetch_all(&state.pool)
     .await
@@ -1608,6 +1716,8 @@ async fn listar_conexoes(State(state): State<AppState>) -> Result<impl IntoRespo
             let secret_name: Option<String> = r.get("secret_name");
             let status: String = r.get("status");
             let last_check_at: Option<chrono::DateTime<chrono::Utc>> = r.get("last_check_at");
+            let last_check_result: Option<Value> = r.get("last_check_result");
+            let expires_at: Option<chrono::DateTime<chrono::Utc>> = r.get("expires_at");
             let updated_at: chrono::DateTime<chrono::Utc> = r.get("updated_at");
             json!({
                 "id": id,
@@ -1619,6 +1729,8 @@ async fn listar_conexoes(State(state): State<AppState>) -> Result<impl IntoRespo
                 "secret_name": secret_name, // SOMENTE O NOME DO SEGREDO NO VAULT
                 "status": status,
                 "last_check_at": last_check_at,
+                "last_check_result": last_check_result,
+                "expires_at": expires_at,
                 "updated_at": updated_at
             })
         })
@@ -1636,16 +1748,25 @@ pub struct CriarConexaoPayload {
     pub doc_path: Option<String>,
     pub secret_name: Option<String>,
     pub notes: Option<String>,
+    /// Quando a credencial vence (ISO 8601 ou AAAA-MM-DD); ausente ou null = sem expiração. É só aviso.
+    pub expires_at: Option<String>,
+}
+
+/// Lê o vencimento enviado pela interface: ISO 8601, `AAAA-MM-DD` ou o formato do GitHub; formato inválido é erro 422.
+fn ler_expiracao(texto: &str) -> Result<chrono::DateTime<chrono::Utc>, AppError> {
+    crate::conexoes::parse_expiracao(texto)
+        .ok_or_else(|| AppError::ValidationFailed("'expires_at' deve ser uma data ISO 8601 (2026-11-27T15:01:06Z) ou AAAA-MM-DD, ou null para sem expiração".to_string()))
 }
 
 async fn criar_conexao(
     State(state): State<AppState>,
     Json(payload): Json<CriarConexaoPayload>,
 ) -> Result<impl IntoResponse, AppError> {
+    let expira = payload.expires_at.as_deref().filter(|t| !t.trim().is_empty()).map(ler_expiracao).transpose()?;
     let row = sqlx::query(
         r#"
-        INSERT INTO painel.connections (slug, kind, name, base_url, doc_path, secret_name, notes)
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        INSERT INTO painel.connections (slug, kind, name, base_url, doc_path, secret_name, notes, expires_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING id
         "#,
     )
@@ -1656,6 +1777,7 @@ async fn criar_conexao(
     .bind(&payload.doc_path)
     .bind(&payload.secret_name)
     .bind(&payload.notes)
+    .bind(expira)
     .fetch_one(&state.pool)
     .await
     .map_err(AppError::Database)?;
@@ -1672,7 +1794,7 @@ async fn criar_conexao(
     .await
     .ok();
 
-    Ok(Json(json!({ "id": id, "slug": payload.slug, "status": "unknown" })))
+    Ok(Json(json!({ "id": id, "slug": payload.slug, "status": "unknown", "expires_at": expira })))
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -1681,6 +1803,17 @@ pub struct AtualizarConexaoPayload {
     pub base_url: Option<String>,
     pub status: Option<String>,
     pub notes: Option<String>,
+    /// Ausente = não mexe; `null` = sem expiração; texto = ISO 8601 ou AAAA-MM-DD.
+    #[serde(default, deserialize_with = "campo_que_aceita_null")]
+    pub expires_at: Option<Option<String>>,
+}
+
+/// Distingue campo ausente (`None`) de `null` explícito (`Some(None)`).
+fn campo_que_aceita_null<'de, D>(d: D) -> Result<Option<Option<String>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(Some(Option::<String>::deserialize(d)?))
 }
 
 async fn atualizar_conexao(
@@ -1688,15 +1821,22 @@ async fn atualizar_conexao(
     Path(slug): Path<String>,
     Json(payload): Json<AtualizarConexaoPayload>,
 ) -> Result<impl IntoResponse, AppError> {
+    // `expires_at`: ausente = mantém; null (ou texto vazio) = limpa; texto = nova data.
+    let mexe_na_expiracao = payload.expires_at.is_some();
+    let nova_expiracao = match payload.expires_at.as_ref().and_then(|v| v.as_deref()).filter(|t| !t.trim().is_empty()) {
+        Some(t) => Some(ler_expiracao(t)?),
+        None => None,
+    };
     let r = sqlx::query(
         r#"
         UPDATE painel.connections
         SET name = coalesce($2, name),
             base_url = coalesce($3, base_url),
             status = coalesce($4, status),
-            notes = coalesce($5, notes)
+            notes = coalesce($5, notes),
+            expires_at = CASE WHEN $6 THEN $7 ELSE expires_at END
         WHERE slug = $1
-        RETURNING id, slug, status
+        RETURNING id, slug, status, expires_at
         "#,
     )
     .bind(&slug)
@@ -1704,6 +1844,8 @@ async fn atualizar_conexao(
     .bind(&payload.base_url)
     .bind(&payload.status)
     .bind(&payload.notes)
+    .bind(mexe_na_expiracao)
+    .bind(nova_expiracao)
     .fetch_optional(&state.pool)
     .await
     .map_err(AppError::Database)?;
@@ -1712,6 +1854,7 @@ async fn atualizar_conexao(
         Some(row) => {
             let id: Uuid = row.get("id");
             let status: String = row.get("status");
+            let expires_at: Option<chrono::DateTime<chrono::Utc>> = row.get("expires_at");
             gravar_audit_log(
                 &state.pool,
                 "human",
@@ -1721,7 +1864,7 @@ async fn atualizar_conexao(
             )
             .await
             .ok();
-            Ok(Json(json!({ "id": id, "slug": slug, "status": status })))
+            Ok(Json(json!({ "id": id, "slug": slug, "status": status, "expires_at": expires_at })))
         }
         None => Err(AppError::NotFound(format!("Conexão '{}' não encontrada", slug))),
     }
@@ -1731,52 +1874,120 @@ async fn verificar_conexao(
     State(state): State<AppState>,
     Path(slug): Path<String>,
 ) -> Result<impl IntoResponse, AppError> {
-    let r = sqlx::query(
-        "UPDATE painel.connections SET status = 'ok', last_check_at = now() WHERE slug = $1 RETURNING id, slug, status, last_check_at"
-    )
-    .bind(&slug)
-    .fetch_optional(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
+    // Checagem de verdade (B9 T6b): ver `conexoes.rs`. A rota não pede confirmação (nunca pediu: é o botão "verificar agora").
+    let linha = sqlx::query("SELECT id, kind, base_url, secret_name FROM painel.connections WHERE slug = $1")
+        .bind(&slug)
+        .fetch_optional(&state.pool)
+        .await
+        .map_err(AppError::Database)?
+        .ok_or_else(|| AppError::NotFound(format!("Conexão '{}' não encontrada", slug)))?;
+    let id: Uuid = linha.get("id");
+    let conexao = crate::conexoes::Conexao {
+        slug: slug.clone(),
+        kind: linha.get("kind"),
+        base_url: linha.get("base_url"),
+        secret_name: linha.get("secret_name"),
+    };
+    let resultado = crate::conexoes::verificar(&state, &conexao).await;
+    let agora = chrono::Utc::now();
+    let detalhe = resultado.json(agora);
 
-    match r {
-        Some(row) => {
-            let id: Uuid = row.get("id");
-            let status: String = row.get("status");
-            let last_check_at: chrono::DateTime<chrono::Utc> = row.get("last_check_at");
-            gravar_audit_log(&state.pool, "human", "check_connection", Some(&slug), json!({})).await.ok();
-            Ok(Json(json!({ "id": id, "slug": slug, "status": status, "last_check_at": last_check_at })))
-        }
-        None => Err(AppError::NotFound(format!("Conexão '{}' não encontrada", slug))),
-    }
-}
-
-// ================================================================ Custos & Auditoria
-async fn obter_usage(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+    // O GitHub diz quando o token vence (cabeçalho da resposta): grava a data, ou null se o token não expira.
+    let mexe_na_expiracao = resultado.expira_em.is_some();
+    let nova_expiracao = resultado.expira_em.flatten();
     let row = sqlx::query(
-        r#"
-        SELECT coalesce(sum(cost_usd), 0) as total_usd,
-               coalesce(sum(input_tokens), 0) as total_input,
-               coalesce(sum(output_tokens), 0) as total_output,
-               coalesce(sum(cache_read_tokens), 0) as total_cache_read
-        FROM painel.llm_usage
-        "#,
+        "UPDATE painel.connections SET status = $2, last_check_at = $3, last_check_result = $4, expires_at = CASE WHEN $5 THEN $6 ELSE expires_at END WHERE id = $1 RETURNING status, last_check_at, expires_at",
     )
+    .bind(id)
+    .bind(resultado.status)
+    .bind(agora)
+    .bind(&detalhe)
+    .bind(mexe_na_expiracao)
+    .bind(nova_expiracao)
     .fetch_one(&state.pool)
     .await
     .map_err(AppError::Database)?;
-
-    let total_usd: bigdecimal::BigDecimal = row.get("total_usd");
-    let total_input: i64 = row.get("total_input");
-    let total_output: i64 = row.get("total_output");
-    let total_cache_read: i64 = row.get("total_cache_read");
-
+    let status: String = row.get("status");
+    let last_check_at: chrono::DateTime<chrono::Utc> = row.get("last_check_at");
+    let expires_at: Option<chrono::DateTime<chrono::Utc>> = row.get("expires_at");
+    gravar_audit_log(
+        &state.pool,
+        "human",
+        "check_connection",
+        Some(&slug),
+        json!({ "status": status, "service": resultado.service, "probe": resultado.probe, "message": resultado.message }),
+    )
+    .await
+    .ok();
     Ok(Json(json!({
-        "total_cost_usd": total_usd,
-        "input_tokens": total_input,
-        "output_tokens": total_output,
-        "cache_read_tokens": total_cache_read
+        "id": id,
+        "slug": slug,
+        "status": status,
+        "last_check_at": last_check_at,
+        "last_check_result": detalhe,
+        "expires_at": expires_at,
     })))
+}
+
+// ================================================================ Custos & Auditoria
+#[derive(Debug, Deserialize)]
+pub struct UsageQuery {
+    pub from: Option<String>,
+    pub to: Option<String>,
+    /// `layer`, `model` ou `day`. Sem ele, `groups` vem vazio.
+    pub group: Option<String>,
+    /// `today`, `7d`/`30d`/`NNd` (últimos N dias, hoje incluído), `month` (do dia 1 até hoje), `all` ou `AAAA-MM-DD..AAAA-MM-DD`.
+    pub period: Option<String>,
+}
+
+fn data_aaaa_mm_dd(v: &str, campo: &str) -> Result<NaiveDate, AppError> {
+    NaiveDate::parse_from_str(v.trim(), "%Y-%m-%d").map_err(|_| AppError::ValidationFailed(format!("'{campo}' deve ser uma data AAAA-MM-DD")))
+}
+
+/// Traduz `period` em (de, até), em datas de São Paulo (UTC-3, sem horário de verão desde 2019).
+pub fn periodo_do_usage(period: &str, hoje: NaiveDate) -> Result<(Option<NaiveDate>, Option<NaiveDate>), AppError> {
+    use chrono::Datelike;
+    let p = period.trim().to_lowercase();
+    match p.as_str() {
+        "" | "all" | "tudo" => Ok((None, None)),
+        "today" | "hoje" => Ok((Some(hoje), Some(hoje))),
+        "month" | "mes" | "mês" => Ok((hoje.with_day(1), Some(hoje))),
+        _ => {
+            if let Some((a, b)) = p.split_once("..") {
+                return Ok((Some(data_aaaa_mm_dd(a, "period")?), Some(data_aaaa_mm_dd(b, "period")?)));
+            }
+            if let Some(n) = p.strip_suffix('d').and_then(|n| n.parse::<i64>().ok()).filter(|n| (1..=3650).contains(n)) {
+                return Ok((Some(hoje - chrono::Duration::days(n - 1)), Some(hoje)));
+            }
+            Err(AppError::ValidationFailed("'period' deve ser today, 7d, 30d, month, all ou AAAA-MM-DD..AAAA-MM-DD".to_string()))
+        }
+    }
+}
+
+/// Custo de IA. `{from, to, group, period, total:{cost_usd, input_tokens, output_tokens, cache_write_tokens, cache_read_tokens, calls},
+/// groups:[{key, cost_usd, input_tokens, output_tokens, cache_write_tokens, cache_read_tokens, calls}]}`. Os campos antigos
+/// (`total_cost_usd`, `input_tokens`, `output_tokens`, `cache_read_tokens`) continuam na raiz.
+async fn obter_usage(State(state): State<AppState>, Query(q): Query<UsageQuery>) -> Result<impl IntoResponse, AppError> {
+    let hoje = (chrono::Utc::now() - chrono::Duration::hours(3)).date_naive();
+    let (mut de, mut ate) = match q.period.as_deref() {
+        Some(p) => periodo_do_usage(p, hoje)?,
+        None => (None, None),
+    };
+    if let Some(f) = q.from.as_deref().filter(|v| !v.trim().is_empty()) {
+        de = Some(data_aaaa_mm_dd(f, "from")?);
+    }
+    if let Some(t) = q.to.as_deref().filter(|v| !v.trim().is_empty()) {
+        ate = Some(data_aaaa_mm_dd(t, "to")?);
+    }
+    let grupo = q.group.map(|g| g.trim().to_string()).filter(|g| !g.is_empty());
+    let mut v = super::interno::consultar_usage(&state.pool, de, ate, grupo).await?;
+    let total = v["total"].clone();
+    v["period"] = json!(q.period);
+    v["total_cost_usd"] = total["cost_usd"].clone();
+    v["input_tokens"] = total["input_tokens"].clone();
+    v["output_tokens"] = total["output_tokens"].clone();
+    v["cache_read_tokens"] = total["cache_read_tokens"].clone();
+    Ok(Json(v))
 }
 
 async fn listar_audit_log(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {

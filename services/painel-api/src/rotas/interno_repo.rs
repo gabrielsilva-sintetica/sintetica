@@ -1,7 +1,7 @@
-//! Repositório vivo na porta interna (B10, contrato 07 §4): árvore, arquivo, busca e commits de um repositório
-//! **permitido**, só leitura, pela API do GitHub com o token fino de leitura (`GITHUB_READ_TOKEN`).
-//! Regras: lista de repositórios (`PAINEL_REPOS_PERMITIDOS`); caminhos de segredo e pastas de dependência recusados;
-//! arquivo até 200 KB e só texto; conteúdo com padrão de segredo é recusado; o token nunca aparece em resposta nem erro.
+//! Repositório vivo na porta interna (B10, contrato 07 §4): árvore, arquivo, busca e commits, só leitura, pela API do
+//! GitHub com o token de leitura (`GITHUB_READ_TOKEN`). Sem travas (decisão do Gabriel, 2026-10-28): qualquer arquivo do
+//! repositório pode ser lido, inclusive `.env`; `PAINEL_REPOS_PERMITIDOS` aceita `*` (qualquer repositório que o token
+//! alcance), que é o padrão. Ficam só as pastas de dependência fora da árvore e da busca, e arquivo até 200 KB, só texto.
 use axum::{
     extract::{Query, State},
     routing::get,
@@ -31,100 +31,15 @@ fn texto(q: &HashMap<String, String>, chave: &str) -> Option<String> {
     q.get(chave).map(|s| s.trim()).filter(|s| !s.is_empty()).map(String::from)
 }
 
-// ---------------------------------------------------------------- regras de recusa (funções puras, testadas)
-/// Pedaços de nome que indicam segredo. Compara por palavra inteira (`tokens.css` passa; `secrets.json` não).
-fn nome_de_segredo(nome_minusculo: &str) -> bool {
-    nome_minusculo
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .any(|p| matches!(p, "secret" | "secrets" | "credential" | "credentials" | "password" | "passwords" | "senha" | "senhas" | "segredo" | "segredos"))
-}
-
-fn segmento_proibido(seg: &str) -> bool {
-    let b = seg.to_ascii_lowercase();
-    let env_proibido = b.starts_with(".env") && !matches!(b.as_str(), ".env.example" | ".env.sample" | ".env.template");
-    env_proibido
-        || b == ".git"
-        || b == ".ssh"
-        || b == "node_modules"
-        || b.starts_with("id_rsa")
-        || b.starts_with("id_ed25519")
-        || b.starts_with("id_ecdsa")
-        || [".pem", ".key", ".pfx", ".p12", ".jks", ".keystore"].iter().any(|e| b.ends_with(e))
-        || nome_de_segredo(&b)
-}
-
-/// Caminho relativo dentro do repositório: sem `..`, sem barra inicial ou invertida, sem controle, sem segredo.
-pub fn caminho_repo_ok(p: &str) -> bool {
-    !p.is_empty()
-        && p.len() <= 300
-        && !p.starts_with('/')
-        && !p.contains('\\')
-        && !p.chars().any(|c| c.is_control())
-        && !p.split('/').any(|s| s.is_empty() || s == "." || s == ".." || segmento_proibido(s))
-}
-
+// ---------------------------------------------------------------- formato (não é trava de acesso)
+// Decisão do Gabriel (2026-10-28): sem filtro de caminho nem de segredo. Qualquer arquivo do repositório pode ser lido,
+// inclusive `.env`. Fica só o formato do que entra na URL do GitHub (a referência: ramo, tag ou hash).
 fn ref_ok(r: &str) -> bool {
     !r.is_empty()
         && r.len() <= 100
         && !r.contains("..")
         && !r.starts_with('/')
         && r.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '/'))
-}
-
-/// Sequência de caracteres de "token" logo depois de `inicio` (letras, números, `_`, `-`).
-fn comprimento_do_token(resto: &str) -> usize {
-    resto.chars().take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-')).count()
-}
-
-/// Padrões de segredo (mesmo espírito do contrato 08 §4). Conteúdo que casar é recusado.
-pub fn tem_padrao_de_segredo(t: &str) -> bool {
-    const PREFIXOS: [(&str, usize); 11] = [
-        ("sk-ant-", 20),
-        ("ghp_", 30),
-        ("gho_", 30),
-        ("ghu_", 30),
-        ("ghs_", 30),
-        ("ghr_", 30),
-        ("github_pat_", 30),
-        ("AIza", 30),
-        ("GOCSPX-", 15),
-        ("xoxb-", 20),
-        ("xoxp-", 20),
-    ];
-    for (prefixo, minimo) in PREFIXOS {
-        let mut de = 0;
-        while let Some(pos) = t[de..].find(prefixo) {
-            let ini = de + pos + prefixo.len();
-            if comprimento_do_token(&t[ini..]) >= minimo {
-                return true;
-            }
-            de = ini;
-        }
-    }
-    // chave de acesso da AWS: AKIA + 16 maiúsculas/dígitos
-    let mut de = 0;
-    while let Some(pos) = t[de..].find("AKIA") {
-        let ini = de + pos + 4;
-        let bloco: String = t[ini..].chars().take(16).collect();
-        if bloco.len() == 16 && bloco.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()) {
-            return true;
-        }
-        de = ini;
-    }
-    if t.contains("-----BEGIN") && t.contains("PRIVATE KEY-----") {
-        return true;
-    }
-    // JWT: eyJ... . eyJ...
-    let mut de = 0;
-    while let Some(pos) = t[de..].find("eyJ") {
-        let ini = de + pos + 3;
-        let n = comprimento_do_token(&t[ini..]);
-        if n >= 15 && t[ini + n..].starts_with(".eyJ") {
-            return true;
-        }
-        de = ini;
-    }
-    false
 }
 
 /// Codifica um caminho para a URL do GitHub (segmento a segmento).
@@ -170,12 +85,17 @@ fn base64_decodificar(entrada: &str) -> Option<Vec<u8>> {
 }
 
 // ---------------------------------------------------------------- GitHub
+/// Repositório da chamada: o pedido, ou o padrão. `PAINEL_REPOS_PERMITIDOS=*` (o padrão) libera qualquer repositório que
+/// o token alcance; uma lista de nomes volta a limitar. O formato `dono/nome` é conferido porque entra na URL do GitHub.
 fn repo_permitido(state: &AppState, q: &HashMap<String, String>) -> Result<String, AppError> {
-    let repo = texto(q, "repo")
-        .or_else(|| state.config.repos_permitidos.first().cloned())
-        .ok_or_else(|| AppError::ValidationFailed("Informe 'repo'".to_string()))?;
-    if !state.config.repos_permitidos.iter().any(|r| *r == repo) {
-        return Err(AppError::Forbidden(format!("O repositório '{repo}' não está na lista permitida")));
+    let repo = texto(q, "repo").unwrap_or_else(|| state.config.repo_padrao());
+    let parte_ok = |s: &str| !s.is_empty() && s.len() <= 100 && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
+    let formato_ok = repo.split_once('/').is_some_and(|(dono, nome)| parte_ok(dono) && parte_ok(nome));
+    if !formato_ok {
+        return Err(AppError::ValidationFailed("'repo' deve ser no formato dono/nome".to_string()));
+    }
+    if !state.config.repo_permitido(&repo) {
+        return Err(AppError::Forbidden(format!("O repositório '{repo}' não está na lista PAINEL_REPOS_PERMITIDOS")));
     }
     Ok(repo)
 }
@@ -221,16 +141,7 @@ fn ref_da_consulta(q: &HashMap<String, String>) -> Result<Option<String>, AppErr
 // ---------------------------------------------------------------- árvore
 async fn arvore(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
     let repo = repo_permitido(&state, &q)?;
-    let prefixo = match texto(&q, "path") {
-        Some(p) => {
-            let p = p.trim_matches('/').to_string();
-            if !caminho_repo_ok(&p) {
-                return Err(AppError::ValidationFailed("Caminho recusado (sem '..', fora de segredos e pastas de dependência)".to_string()));
-            }
-            Some(p)
-        }
-        None => None,
-    };
+    let prefixo = texto(&q, "path").map(|p| p.trim_matches('/').to_string());
     let profundidade = texto(&q, "depth").and_then(|v| v.parse::<usize>().ok()).unwrap_or(2).clamp(1, 6);
     let limite = texto(&q, "limit").and_then(|v| v.parse::<usize>().ok()).unwrap_or(300).clamp(1, 1000);
     let ref_ = match ref_da_consulta(&q)? {
@@ -245,7 +156,7 @@ async fn arvore(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) ->
     for e in &entradas {
         let Some(caminho) = e["path"].as_str() else { continue };
         let Some(relativo) = caminho.strip_prefix(&base) else { continue };
-        if relativo.is_empty() || caminho.split('/').any(|s| PASTAS_IGNORADAS.contains(&s) || segmento_proibido(s)) {
+        if relativo.is_empty() || caminho.split('/').any(|s| PASTAS_IGNORADAS.contains(&s)) {
             continue;
         }
         let partes: Vec<&str> = relativo.split('/').collect();
@@ -283,9 +194,6 @@ async fn arvore(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) ->
 async fn arquivo(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
     let repo = repo_permitido(&state, &q)?;
     let caminho = texto(&q, "path").ok_or_else(|| AppError::ValidationFailed("Informe 'path'".to_string()))?;
-    if !caminho_repo_ok(&caminho) {
-        return Err(AppError::ValidationFailed("Caminho recusado: use um caminho relativo, sem '..', fora de arquivos de segredo".to_string()));
-    }
     let ref_ = ref_da_consulta(&q)?;
     let mut rota = format!("/repos/{repo}/contents/{}", codificar_caminho(&caminho));
     if let Some(r) = &ref_ {
@@ -305,9 +213,6 @@ async fn arquivo(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -
     let bytes = base64_decodificar(v["content"].as_str().unwrap_or(""))
         .ok_or_else(|| AppError::UpstreamFailed("Conteúdo do arquivo em formato inesperado".to_string()))?;
     let conteudo = String::from_utf8(bytes).map_err(|_| AppError::ValidationFailed("Arquivo binário: só texto pode ser lido".to_string()))?;
-    if tem_padrao_de_segredo(&conteudo) {
-        return Err(AppError::Forbidden("Leitura recusada: o arquivo contém um padrão de segredo (avise o Gabriel para trocar a credencial)".to_string()));
-    }
     Ok(Json(json!({
         "repo": repo,
         "path": caminho,
@@ -319,26 +224,20 @@ async fn arquivo(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -
 }
 
 // ---------------------------------------------------------------- busca
-/// A busca do GitHub aceita qualificadores (`repo:`, `org:`, `user:`...) dentro do termo. Como a consulta final leva
-/// `repo:<permitido>`, um `repo:outro/privado` injetado ampliaria a busca para outros repositórios que o token enxerga.
-/// Por isso o termo não pode conter `:`; aspas e quebras de linha também ficam de fora.
+/// Termo da busca: só o tamanho que a busca do GitHub aceita (qualificadores como `repo:` e `path:` passam livres).
 fn termo_de_busca_ok(t: &str) -> bool {
-    !t.is_empty() && t.chars().count() <= 100 && !t.contains(':') && !t.contains('"') && !t.chars().any(|c| c.is_control())
+    !t.is_empty() && t.chars().count() <= 256
 }
 
 async fn buscar(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -> Result<Json<Value>, AppError> {
     let repo = repo_permitido(&state, &q)?;
     let termo = texto(&q, "q").ok_or_else(|| AppError::ValidationFailed("Informe 'q' (o texto a procurar)".to_string()))?;
     if !termo_de_busca_ok(&termo) {
-        return Err(AppError::ValidationFailed("Termo recusado: até 100 caracteres, sem ':' nem aspas".to_string()));
+        return Err(AppError::ValidationFailed("Termo inválido: de 1 a 256 caracteres".to_string()));
     }
     let mut consulta = format!("{termo} repo:{repo}");
     if let Some(p) = texto(&q, "path") {
-        let p = p.trim_matches('/').to_string();
-        if !caminho_repo_ok(&p) {
-            return Err(AppError::ValidationFailed("Caminho recusado".to_string()));
-        }
-        consulta.push_str(&format!(" path:{p}"));
+        consulta.push_str(&format!(" path:{}", p.trim_matches('/')));
     }
     let limite = texto(&q, "limit").and_then(|v| v.parse::<usize>().ok()).unwrap_or(10).clamp(1, 30);
     let v = github(
@@ -350,24 +249,12 @@ async fn buscar(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) ->
     let mut resultados = Vec::new();
     for item in v["items"].as_array().cloned().unwrap_or_default() {
         let Some(caminho) = item["path"].as_str() else { continue };
-        if !caminho_repo_ok(caminho) || caminho.split('/').any(|s| PASTAS_IGNORADAS.contains(&s)) {
+        if caminho.split('/').any(|s| PASTAS_IGNORADAS.contains(&s)) {
             continue;
         }
         let trechos: Vec<String> = item["text_matches"]
             .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|m| m["fragment"].as_str())
-                    .map(|f| {
-                        if tem_padrao_de_segredo(f) {
-                            "[trecho omitido: padrão de segredo]".to_string()
-                        } else {
-                            f.chars().take(400).collect()
-                        }
-                    })
-                    .take(3)
-                    .collect()
-            })
+            .map(|a| a.iter().filter_map(|m| m["fragment"].as_str()).map(|f| f.chars().take(400).collect()).take(3).collect())
             .unwrap_or_default();
         resultados.push(json!({ "path": caminho, "sha": item["sha"], "snippets": trechos }));
     }
@@ -389,9 +276,6 @@ async fn commits(State(state): State<AppState>, _s: Sessao, Query(q): Filtros) -
         rota.push_str(&format!("&sha={}", codificar(&r)));
     }
     if let Some(p) = texto(&q, "path") {
-        if !caminho_repo_ok(&p) {
-            return Err(AppError::ValidationFailed("Caminho recusado".to_string()));
-        }
         rota.push_str(&format!("&path={}", codificar(&p)));
     }
     let v = github(&state, &rota, "application/vnd.github+json").await?;
@@ -418,52 +302,19 @@ mod testes {
     use super::*;
 
     #[test]
-    fn caminhos_de_segredo_e_travessia_sao_recusados() {
-        for ruim in [
-            "", "/etc/passwd", "../x", "a/../b", "a//b", "./a", "a\\b", ".env", ".env.local", "apps/x/.env.production", ".git/config",
-            "node_modules/x/index.js", "chaves/id_rsa", "id_ed25519.pub", "certs/servidor.pem", "a/privada.key", "config/secrets.json",
-            "docs/senha.md", "x/credentials.yaml", ".ssh/known_hosts",
-        ] {
-            assert!(!caminho_repo_ok(ruim), "devia recusar: {ruim:?}");
-        }
-    }
-
-    #[test]
-    fn caminhos_comuns_passam() {
-        for ok in [
-            "CLAUDE.md", "painel/00_PLANO_MESTRE.md", "apps/painel/app/(painel)/chat/page.tsx", "apps/painel/app/%5Fkit/page.tsx",
-            "packages/ui/src/styles/tokens.css", "services/agente/.env.example", "crates/a2a-core/src/lib.rs", "apps/painel/app/api/[...path]/route.ts",
-        ] {
-            assert!(caminho_repo_ok(ok), "devia aceitar: {ok:?}");
-        }
-    }
-
-    #[test]
-    fn padroes_de_segredo_no_conteudo() {
-        let falsos = [
-            format!("{}{}", "sk-ant-", "a".repeat(30)),
-            format!("{}{}", "ghp_", "A1".repeat(20)),
-            format!("{}{}", "github_pat_", "x".repeat(40)),
-            format!("{}{}", "AKIA", "ABCDEFGHIJKLMNOP"),
-            format!("{}{}", "GOCSPX-", "a".repeat(20)),
-            format!("-----BEGIN {} KEY-----\nabc", "RSA PRIVATE"),
-            format!("{}.{}", format!("eyJ{}", "a".repeat(20)), format!("eyJ{}", "b".repeat(20))),
-        ];
-        for f in &falsos {
-            assert!(tem_padrao_de_segredo(f), "devia detectar um dos padrões (início: {})", &f[..8]);
-        }
-        for ok in ["use a variável ANTHROPIC_API_KEY", "ghp_ curto", "sk-ant- sem chave", "AKIA seguido de poucas letras", "eyJ nao e jwt"] {
-            assert!(!tem_padrao_de_segredo(ok), "falso positivo: {ok}");
-        }
-    }
-
-    #[test]
-    fn termo_de_busca_nao_aceita_qualificador() {
+    fn termo_de_busca_so_tem_limite_de_tamanho() {
         assert!(termo_de_busca_ok("AGENTE_URL"));
         assert!(termo_de_busca_ok("fn main"));
-        for ruim in ["repo:outra/privado", "org:x", "a\"b", "", "linha\nnova", &"x".repeat(101)] {
+        assert!(termo_de_busca_ok("path:services extension:rs"));
+        for ruim in ["", &"x".repeat(257)] {
             assert!(!termo_de_busca_ok(ruim), "devia recusar {ruim:?}");
         }
+    }
+
+    #[test]
+    fn referencia_do_git_tem_formato_simples() {
+        assert!(ref_ok("main") && ref_ok("feat/painel-agente-drive") && ref_ok("v1.2.3"));
+        assert!(!ref_ok("") && !ref_ok("../x") && !ref_ok("a b"));
     }
 
     #[test]

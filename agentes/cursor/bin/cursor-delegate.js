@@ -60,6 +60,7 @@ async function main() {
   }
 
   const packet = loadPacketFromFile(packetFile);
+  for (const w of validatePacketForCursor(packet).warnings) console.warn(`[AVISO] ${w}`);
 
   if (subcmd === 'prompt') {
     try {

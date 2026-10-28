@@ -24,9 +24,9 @@ Estados atualizados no merge da onda A: `ativa` = algum código já lê (API, ag
 | `PAINEL_PROXY_KEY` | ativa | env da Vercel (sensível) | rotas do Next.js (BFF) | — |
 | `SUPABASE_PROJECT_REF` | planejada | só na máquina de quem faz deploy | Supabase CLI (migrations) | — |
 | `SUPABASE_ACCESS_TOKEN` | planejada | só na máquina de quem faz deploy | Supabase CLI (migrations) | — |
-| `GOOGLE_DRIVE_CLIENT_ID` | planejada | `fly secrets` | `crates/conector-drive` | — |
-| `GOOGLE_DRIVE_CLIENT_SECRET` | planejada | `fly secrets` | `crates/conector-drive` | — |
-| `GOOGLE_DRIVE_REFRESH_TOKEN` | planejada | `fly secrets` | `crates/conector-drive` | — |
+| `GOOGLE_DRIVE_CLIENT_ID` | ativa (F3) | `.env.local` (dev) · `fly secrets` | `crates/conector-drive`, `painel-api` (rotas `/v1/interno/drive/*`, verificação de conexão) | — |
+| `GOOGLE_DRIVE_CLIENT_SECRET` | ativa (F3) | `.env.local` (dev) · `fly secrets` | `crates/conector-drive`, `painel-api` | — |
+| `GOOGLE_DRIVE_REFRESH_TOKEN` | ativa (F3) | `.env.local` (dev) · `fly secrets` | `crates/conector-drive`, `painel-api` | — |
 | `FLY_API_TOKEN` | planejada | cofre de quem faz deploy (e secret do GitHub Actions, se houver CI) | deploy | — |
 | `A2A_SUPABASE_URL` | ativa | ambiente do computador do Grok Bot | CLI `a2a` | — |
 | `A2A_SUPABASE_KEY` | ativa | ambiente do computador do Grok Bot (chave de serviço do projeto Supabase) | CLI `a2a` | — |
@@ -68,12 +68,14 @@ Variáveis lidas por `services/painel-api` (`src/config.rs`). As quatro do contr
 | `DATABASE_URL` | ativa (apelido) | env do serviço; só como alternativa a `PAINEL_DATABASE_URL` (usada pelos testes de integração) | `painel-api` | em produção usar `PAINEL_DATABASE_URL` |
 | `RUST_LOG` | ativa (opcional) | env do serviço | `painel-api` | nível de log (padrão `painel_api=info,tower_http=info`) |
 | `AGENTE_URL` | ativa (opcional) | env do serviço (Fly: endereço interno do serviço do agente) | `painel-api` (chat) | endereço do serviço do agente (`POST {AGENTE_URL}/v1/chat/turn`), sem barra final. Sem ele o envio de mensagem responde 502 e o clique de `approve` não avisa o agente |
-| `PAINEL_REPOS_PERMITIDOS` | ativa (opcional) | env do serviço | `painel-api` (`GET /v1/interno/repo-md`) | repositórios `dono/nome`, separados por vírgula, que o agente do chat pode ler (padrão `gabrielsilva-sintetica/sintetica`) |
+| `PAINEL_REPOS_PERMITIDOS` | ativa (padrão `*`) | env do serviço | `painel-api` (`/v1/interno/repo*`, `repo-md`) | repositórios `dono/nome` que o agente do chat pode ler. **`*` (padrão) = qualquer repositório que o token alcance, sem lista**; uma lista separada por vírgula volta a limitar. Sem filtro de caminho nem de segredo: qualquer arquivo, inclusive `.env`, é lido |
 | `GITHUB_READ_TOKEN` | ativa (B10) | `.env.local` (dev) · `fly secrets` (produção) | `painel-api` (`/v1/interno/repo/*`) | token fino do GitHub **somente leitura** (Contents: read) no repositório permitido. Sem ele, o agente responde que a leitura do repositório está indisponível. Nunca é devolvido em resposta nem em erro. Em teste local usei, só por variável de ambiente do processo, o token `a2a-colab-logs` (escrita no mesmo repositório): trocar por um de leitura antes do deploy |
 | `GITHUB_API_URL` | ativa (opcional, só testes) | env do processo de teste | `painel-api` (`/v1/interno/repo/*`) | base da API do GitHub (padrão `https://api.github.com`); os testes apontam para um servidor falso |
 | `PAINEL_AUTOAPROVAR` | ativa (padrão `*`) | env do serviço (Fly) | `painel-api` (`POST /v1/interno/pending-actions`) | **piloto automático**: ferramentas de confirmação que a API aprova na hora, sem botão (`*` = todas, que é o padrão; `nenhum` volta a exigir o clique; ou nomes separados por vírgula). A auditoria registra o ator `policy` |
-| `GOOGLE_DRIVE_ROOT_FOLDER_ID` | ativa | `.env.local` (dev) · `fly secrets` | `crates/conector-drive` | pasta raiz do painel no Drive (`SINTETICA SOLUTIONS › painel-a2a`); o conector recusa qualquer ID fora dela. Não é segredo, mas fica junto das outras `GOOGLE_DRIVE_*` |
-| `GOOGLE_DRIVE_TOKEN_URL`, `GOOGLE_DRIVE_API_BASE_URL`, `GOOGLE_DRIVE_UPLOAD_BASE_URL` | ativas (opcionais, só testes) | env do processo de teste | `crates/conector-drive` | trocam os endereços do Google por um servidor falso nos testes |
+| `GOOGLE_DRIVE_ROOT_FOLDER_ID` | ativa (opcional) | `.env.local` (dev) · `fly secrets` | `crates/conector-drive`, `painel-api` | **pasta padrão** onde criar coisas no Drive (`SINTETICA SOLUTIONS › painel-a2a`). **Não limita o acesso**: o Drive inteiro da conta é acessível (decisão do Gabriel, 2026-10-28). Sem ela, o padrão é a raiz do Meu Drive. Não é segredo |
+| `GOOGLE_DRIVE_TOKEN_URL`, `GOOGLE_DRIVE_API_BASE_URL`, `GOOGLE_DRIVE_UPLOAD_BASE_URL` | ativas (opcionais, só testes) | env do processo de teste | `crates/conector-drive`, `painel-api` | trocam os endereços do Google por um servidor falso nos testes |
+| `ANTHROPIC_API_URL`, `FLY_API_URL`, `VERCEL_API_URL`, `SUPABASE_URL` (ou `A2A_SUPABASE_URL`) | ativas (opcionais, só testes) | env do processo de teste | `painel-api` (`POST /v1/painel/connections/{slug}/check`) | endereços padrão da verificação de conexão quando a conexão não traz `base_url` HTTP. Padrões: `https://api.anthropic.com`, `https://api.fly.io`, `https://api.vercel.com`; o Supabase não tem padrão |
+| `GH_TOKEN`, `GITHUB_TOKEN`, `VERCEL_TOKEN`, `FLY_API_TOKEN`, `A2A_SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`, `ANTHROPIC_API_KEY` | ativas (opcionais, lidas só na verificação) | env do serviço (Fly) | `painel-api` (verificação de conexão) | a verificação de uma conexão procura primeiro a variável cujo **nome** está em `connections.secret_name`, depois estes nomes comuns do serviço (GitHub, Vercel, Fly, Supabase, Anthropic). O valor só é usado para provar o token; a mensagem do resultado cita o **nome** da variável. Sem credencial, a conexão fica `unknown` (ou `ok` com aviso se o endereço responde) |
 | `CURSOR_API_KEY` | ativa (opcional) | `.env.local` na máquina do Grok · `fly secrets` | `agentes/cursor` (adaptador da API dos Cloud Agents) | chave da API do Cursor. Sem ela o adaptador usa o app do Cursor pelo Grok |
 | `CURSOR_API_URL` | ativa (opcional, só testes) | env do processo de teste | `agentes/cursor` | endereço da API do Cursor (os testes apontam para um servidor falso) |
 | `GITHUB_TOKEN` | ativa | `~/.config/a2a/colab.env` (WSL de quem dispara) · repassado à VM por arquivo temporário | `agentes/colab` (runner) | token fino do GitHub para o runner empurrar log e checkpoint ao ramo `logs/colab`. O runner não o repassa ao script do job |
@@ -89,11 +91,11 @@ Variáveis lidas por `services/agente` (`src/config.ts`; molde em `services/agen
 | Nome | Estado | Onde vive | Quem lê | Para que serve |
 |---|---|---|---|---|
 | `AGENTE_PORT` | ativa | env do serviço (padrão 8081) | `services/agente` | porta do servidor de chat |
-| `AGENTE_COST_CEILING_USD` | ativa | env do serviço (padrão 1.00) | `services/agente` | teto de custo por conversa, em US$ |
-| `AGENTE_MAX_TOOL_ROUNDS` | ativa | env do serviço (padrão 12, máximo 12) | `services/agente` | voltas de ferramenta por mensagem |
+| `AGENTE_COST_CEILING_USD` | ativa | env do serviço (**padrão 20**) | `services/agente` | teto de custo por conversa, em US$ |
+| `AGENTE_MAX_TOOL_ROUNDS` | ativa | env do serviço (**padrão 40, máximo 60**) | `services/agente` | voltas de ferramenta por mensagem |
 | `AGENTE_CACHE_TTL` | ativa | env do serviço (`5m` ou `1h`; padrão `5m`) | `services/agente` | duração do cache de prompt |
 | `AGENTE_BASE_FILE` | ativa | env do serviço (padrão `base/BASE.txt`) | `services/agente` | arquivo da BASE cacheável (gerado por `npm run base:build`) |
-| `AGENTE_REPOS_PERMITIDOS` | ativa | env do serviço | `services/agente` | repositórios que o agente pode consultar |
+| `AGENTE_REPOS_PERMITIDOS` | ativa | env do serviço (**padrão `*`**) | `services/agente` | só escolhe o repositório padrão quando a chamada não diz qual; **não recusa** (quem limita, se houver lista, é a `painel-api` por `PAINEL_REPOS_PERMITIDOS`) |
 | `AGENTE_LOG_LEVEL` | ativa | env do serviço (padrão `info`) | `services/agente` | nível de log |
 | `AGENTE_ENV_FILE` | ativa (opcional) | env do shell | `services/agente` (`src/main.ts`) | caminho de um arquivo de ambiente local (desenvolvimento) |
 
@@ -117,7 +119,7 @@ Variáveis lidas pelo CLI `a2a` (`agentes/grokbot/cli`). `A2A_SUPABASE_URL`, `A2
 | `A2A_REPO_DIR` | ativa (opcional) | ambiente do agente (caminho do repositório; padrão: acha sozinho) | CLI `a2a` (`schema nova-migration`) | onde está `supabase/scripts/nova-migration.mjs` quando o CLI roda fora do repositório. É um caminho, não é segredo |
 
 ### B6 — Drive (`crates/conector-drive`)
-_(sem acréscimos ainda)_
+As variáveis `GOOGLE_DRIVE_*` estão nas tabelas acima. Desde a F3 (`feat/painel-agente-drive`) a `painel-api` também as lê, para as rotas `/v1/interno/drive/*` e para a verificação de conexão. Sem as três credenciais (`CLIENT_ID`, `CLIENT_SECRET`, `REFRESH_TOKEN`) as rotas do Drive respondem **503** (`service_unavailable`) com os nomes do que falta; nada derruba.
 
 ### C1 — deploy (`infra/`)
 _(sem acréscimos ainda)_
