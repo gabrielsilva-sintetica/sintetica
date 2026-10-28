@@ -1,6 +1,6 @@
 # `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica)
 
-Projeto Supabase `sintetica-painel` (organização Sintetica, região São Paulo). Guarda o schema `painel` (20 tabelas) e as
+Projeto Supabase `sintetica-painel` (ref `kjybgnhplzzqtutsbcdw`, organização Sintetica, região São Paulo). Guarda o schema `painel` (20 tabelas) e as
 funções pelas quais o Grok Bot escreve e lê direto no banco. Conexões, comandos e fluxo completo: `docs/integracoes/supabase.md`.
 
 ## Arquivos
@@ -9,7 +9,7 @@ funções pelas quais o Grok Bot escreve e lê direto no banco. Conexões, coman
 | `config.toml` | configuração da CLI (ambiente local). Expõe o schema `painel` na API para as chamadas por RPC |
 | `migrations/` | três migrations: contrato 01 (tabelas, RLS, índices), contrato 01b (funções, avisos, permissões) e um endurecimento aditivo (revoga `service_role` nas tabelas). Ver `migrations/README.md` |
 | `seed.sql` | dados iniciais (projetos da Sintetica, agentes, rótulos de conta). Pode rodar de novo sem duplicar |
-| `tests/` | `verifica.sql` (prova as garantias), `run_local.sh` (teste local em Docker), `local_roles.sql`. Ver `tests/README.md` |
+| `tests/` | `verifica.sql` (prova as garantias), `run_local.sh` (teste local em Docker), `local_roles.sql`, `rest_remoto.sh` (teste pela API REST do remoto), `vault.sql` (Vault). Ver `tests/README.md` |
 
 ## Regras
 - As duas primeiras migrations são cópia **literal** dos contratos em `painel/contratos/` (`01` e `01b`); a terceira é aditiva. Mudou o contrato, muda por **nova** migration, nunca editando a antiga depois de aplicada no remoto.
