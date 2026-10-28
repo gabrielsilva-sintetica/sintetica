@@ -25,6 +25,11 @@ git -C repos_ref/<nome> sparse-checkout set <pasta1> <pasta2>
 node ferramentas/gerar-manifesto-repos-ref.mjs   # o orquestrador roda no fim da rodada
 ```
 
+## Clonados em 2026-10-28 (frente G do índice)
+Os nove que os docs 19, 23, 25 e 29 citavam só pelo GitHub agora existem aqui, no commit do manifesto: `cal-diy`, `dawn`,
+`formbricks` (AGPL-3.0: só leitura), `growthbook`, `hydrogen`, `posthog-js`, `vercel-flags`, `vercel-shop` e
+`web-interface-guidelines`. Pastas sparse e licença: ver o [MANIFESTO](MANIFESTO.md).
+
 ## Regras
 - Só estudo: ler, medir, citar o arquivo. **Nada copiado literalmente** para outro projeto sem conferir a licença
   (coluna "Licença"; "nenhuma" = todos os direitos reservados ao autor).

@@ -182,7 +182,7 @@ Baymard Institute · 2026-01-26 · 2:30 · <https://www.youtube.com/watch?v=bNyE
 #### C11 — Respond to Negative User Reviews
 Baymard Institute · 2026-01-12 · 4:14 · <https://www.youtube.com/watch?v=ElqcjYbh1G8> · **[SEM TRANSCRIÇÃO: texto-base]** (seção 9 do artigo do C05 e artigo do C09)
 
-1. 52% procuram avaliações negativas antes de comprar, segundo a descrição. 89% dos sites não respondem a nenhuma.
+1. 53% procuram avaliações negativas antes de comprar. 87% dos sites não respondem a nenhuma (Baymard, 2019-08-06, [LIDO 2026-10-28]; a descrição do vídeo dizia 52% e 89%).
 2. Negativa sem resposta faz duvidar do produto e, em loja de marca única, do atendimento inteiro.
 3. **Apagar ou esconder** avaliação ruim parece censura e faz mais estrago que a própria avaliação.
 4. Uma resposta cuidadosa **aumenta** a confiança: "eles se importam".

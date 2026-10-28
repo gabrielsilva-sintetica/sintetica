@@ -2876,8 +2876,8 @@
      "pesquisa-e-teste-com-usuarios"
     ]
    },
-   "35_licoes_aplicacao_k2con_rodadas_5_6.md": {
-    "caminho": "35_licoes_aplicacao_k2con_rodadas_5_6.md",
+   "35_licoes_aplicacao_rodadas_5_6.md": {
+    "caminho": "35_licoes_aplicacao_rodadas_5_6.md",
     "conceitos": [
      "alinhamento",
      "enfase-e-ponto-focal",
@@ -5215,7 +5215,7 @@
   },
   {
    "de": "alinhamento",
-   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md",
+   "para": "doc:35_licoes_aplicacao_rodadas_5_6.md",
    "tipo": "artefato"
   },
   {
@@ -5405,7 +5405,7 @@
   },
   {
    "de": "enfase-e-ponto-focal",
-   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md",
+   "para": "doc:35_licoes_aplicacao_rodadas_5_6.md",
    "tipo": "artefato"
   },
   {
@@ -5830,7 +5830,7 @@
   },
   {
    "de": "hierarquia",
-   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md",
+   "para": "doc:35_licoes_aplicacao_rodadas_5_6.md",
    "tipo": "artefato"
   },
   {
@@ -5925,7 +5925,7 @@
   },
   {
    "de": "grid-e-sistemas",
-   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md",
+   "para": "doc:35_licoes_aplicacao_rodadas_5_6.md",
    "tipo": "artefato"
   },
   {
@@ -6675,7 +6675,7 @@
   },
   {
    "de": "grade-responsiva",
-   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md",
+   "para": "doc:35_licoes_aplicacao_rodadas_5_6.md",
    "tipo": "artefato"
   },
   {
@@ -6770,7 +6770,7 @@
   },
   {
    "de": "dados-densos",
-   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md",
+   "para": "doc:35_licoes_aplicacao_rodadas_5_6.md",
    "tipo": "artefato"
   },
   {
@@ -7645,7 +7645,7 @@
   },
   {
    "de": "velocidade-de-carga",
-   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md",
+   "para": "doc:35_licoes_aplicacao_rodadas_5_6.md",
    "tipo": "artefato"
   },
   {
@@ -7925,7 +7925,7 @@
   },
   {
    "de": "fronteira-cliente-servidor",
-   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md",
+   "para": "doc:35_licoes_aplicacao_rodadas_5_6.md",
    "tipo": "artefato"
   },
   {
@@ -8130,7 +8130,7 @@
   },
   {
    "de": "semantica-e-nomes",
-   "para": "doc:35_licoes_aplicacao_k2con_rodadas_5_6.md",
+   "para": "doc:35_licoes_aplicacao_rodadas_5_6.md",
    "tipo": "artefato"
   },
   {

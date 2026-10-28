@@ -119,7 +119,7 @@ Rodada 7 [MEDIDO 2026-10-24: doc 29]:
 ## Ligações (gerado)
 
 - **Tópicos:** [16](../../topicos/16-acessibilidade-base.md) · [20](../../topicos/20-seo-metadata-jsonld-sitemap.md) · [35](../../topicos/35-ux-acoes-formularios-celular-desktop.md) · [28](../../topicos/28-receita-nova-landing-page.md) · [29](../../topicos/29-checklist-qa-final.md) · [32](../../topicos/32-simulador-taxas-e-inspecao-numismatica.md) · [31](../../topicos/31-padroes-ux-plataformas-colecionaveis-e-trading.md)
-- **Docs:** [25](../../25_rodada5_repos_links_sites_apps.md) · [27](../../27_rodada6_repos_links_sites_apps.md) · [29](../../29_rodada7_repos_links_sites_apps.md) · [31](../../31_rodada8_videos.md) · [33](../../33_bibliotecas_componentes_cli_mcp.md) · [35](../../35_licoes_aplicacao_k2con_rodadas_5_6.md)
+- **Docs:** [25](../../25_rodada5_repos_links_sites_apps.md) · [27](../../27_rodada6_repos_links_sites_apps.md) · [29](../../29_rodada7_repos_links_sites_apps.md) · [31](../../31_rodada8_videos.md) · [33](../../33_bibliotecas_componentes_cli_mcp.md) · [35](../../35_licoes_aplicacao_rodadas_5_6.md)
 - **Clones (`repos_ref/`, fora do Git):** [axe-core-npm](https://github.com/dequelabs/axe-core-npm) · [aria-practices](https://github.com/w3c/aria-practices) · [web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines)
 - **Estudados na VM:** [nuxt/ui](https://github.com/nuxt/ui) · [chakra-ui/chakra-ui](https://github.com/chakra-ui/chakra-ui) · [saadeghi/daisyui](https://github.com/saadeghi/daisyui)
 - **Ferramentas:** [detectar-pilha.js](../../ferramentas/detectar-pilha.js) · [auditoria-botoes-campos.py](../../ferramentas/auditoria-botoes-campos.py)

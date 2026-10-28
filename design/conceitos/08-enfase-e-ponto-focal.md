@@ -115,7 +115,7 @@ Rodada 7 [MEDIDO 2026-10-24: doc 29]:
 ## Ligações (gerado)
 
 - **Tópicos:** [11](../../topicos/11-hero-aneis-orbitas-coreografia.md) · [18](../../topicos/18-imagens-fontes-cls.md) · [28](../../topicos/28-receita-nova-landing-page.md) · [35](../../topicos/35-ux-acoes-formularios-celular-desktop.md) · [17](../../topicos/17-performance-carga-codesplitting.md) · [26](../../topicos/26-medicao-lighthouse-webvitals-orcamento.md)
-- **Docs:** [25](../../25_rodada5_repos_links_sites_apps.md) · [27](../../27_rodada6_repos_links_sites_apps.md) · [29](../../29_rodada7_repos_links_sites_apps.md) · [33](../../33_bibliotecas_componentes_cli_mcp.md) · [30](../../30_rodada7_videos.md) · [32](../../32_rodada8_links_sites_apps.md) · [35](../../35_licoes_aplicacao_k2con_rodadas_5_6.md)
+- **Docs:** [25](../../25_rodada5_repos_links_sites_apps.md) · [27](../../27_rodada6_repos_links_sites_apps.md) · [29](../../29_rodada7_repos_links_sites_apps.md) · [33](../../33_bibliotecas_componentes_cli_mcp.md) · [30](../../30_rodada7_videos.md) · [32](../../32_rodada8_links_sites_apps.md) · [35](../../35_licoes_aplicacao_rodadas_5_6.md)
 - **Clones (`repos_ref/`, fora do Git):** [lite-youtube-embed](https://github.com/paulirish/lite-youtube-embed) · [sharp](https://github.com/lovell/sharp) · [web-vitals](https://github.com/GoogleChrome/web-vitals)
 - **Estudados na VM:** [saadeghi/daisyui](https://github.com/saadeghi/daisyui) · [nuxt/ui](https://github.com/nuxt/ui)
 - **Ferramentas:** [detectar-pilha.js](../../ferramentas/detectar-pilha.js) · [capturar-telas.mjs](../../ferramentas/capturar-telas.mjs)

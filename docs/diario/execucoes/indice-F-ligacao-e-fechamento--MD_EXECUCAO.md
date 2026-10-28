@@ -129,7 +129,7 @@ Testes em `/tmp/mergeF` recopiada: gerador `--conferir --seco --estrito` e `--ro
 7. Docs 24–31 e `topicos/30` entram sem mexer no rodapé gerado (o gerador o regrava).
 
 ## Pendências / lacunas conhecidas
-- Renomear `35_licoes_aplicacao_k2con_rodadas_5_6.md` depende de decisão do Gabriel (o caminho é citado por A–E). Os MDs históricos de `docs/diario/execucoes/` ainda citam o cliente (registro histórico, não editados). Caminhos `C:\dev\…` de outros projetos (VELUNA, Standard Process, sintetica_site) permanecem.
+- Renomear `35_licoes_aplicacao_rodadas_5_6.md` depende de decisão do Gabriel (o caminho é citado por A–E). Os MDs históricos de `docs/diario/execucoes/` ainda citam o cliente (registro histórico, não editados). Caminhos `C:\dev\…` de outros projetos (VELUNA, Standard Process, sintetica_site) permanecem.
 - `listas-e-formularios` e `webkit-gaveta` sem execução real.
 
 ## Sessões

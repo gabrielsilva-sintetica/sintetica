@@ -133,7 +133,7 @@
 
 ### 1.2 Baymard — "Checkout Optimization: Minimize Form Fields" (2024-06-26)
 - A URL `baymard.com/blog/checkout-flow-average-form-fields` agora redireciona para `/research-articles/…` [MEDIDO].
-- **Números [NÃO CONFIRMADO]:** checkout médio com 11,3 campos; 8 bastam; 17% já abandonaram por complexidade.
+- **Números [LIDO 2026-10-28, URL `/research-articles/checkout-flow-average-form-fields`]:** checkout médio com 11,3 campos; 8 bastam; 17% já abandonaram por complexidade.
 - **Cinco cortes:** um campo "Nome" só (89% dos sites não fazem; 42% digitaram o nome inteiro em "Primeiro nome");
   esconder "Complemento" atrás de um link; esconder "Cupom"; esconder endereço de cobrança quando é igual; deixar a
   criação de conta para depois.
@@ -474,7 +474,7 @@ todas o mesmo `alt` genérico ("Imagem da captura de tela") [MEDIDO].
     Markdown por página (Vercel Shop, Growth.Design `/markdown`), WebMCP no Hydrogen, MCP no Payload e no Landingfolio,
     skills empacotadas (Hydrogen, Saleor, Vercel Shop).
 
-## 6. Erratas, nuances e confirmações (2026-10-23)
+## 6. Erratas, nuances e confirmações (2026-10-23; errata de 2026-10-28 ao fim da seção)
 - **`links/ecommerce-conversao.md` (Baymard):** URLs `baymard.com/blog/<artigo>` agora redirecionam para
   `/research-articles/<artigo>` (visto neste artigo; o status 200 da lista vem depois do redirecionamento). Atualizar as
   URLs quando o orquestrador revisar a lista [MEDIDO].
@@ -487,6 +487,11 @@ todas o mesmo `alt` genérico ("Imagem da captura de tela") [MEDIDO].
 - **Doc 22 §6 (b)/DESIGN_SYSTEM §6 ("Load more"/paginação por link):** confirmado por ASOS e Americanas.
 - **DESIGN_SYSTEM §6 (`disabled` só com motivo):** reforçado — Allbirds troca o texto do botão pelo passo que falta.
 - Nenhuma contradição com os docs 10–24.
+
+- **Errata 2026-10-28 (§1.2 Baymard):** os números 11,3 campos em média, 8 bastam e 17% abandonaram por complexidade
+  foram **conferidos** na URL nova `/research-articles/checkout-flow-average-form-fields` (2024-06-26) — a marca
+  [NÃO CONFIRMADO] da linha 136 virou [LIDO]. O pacote de auditoria que falava em "~23 vs ~12–14 campos" não confere
+  com a página atual.
 
 ## 7. Fontes (acessadas em 2026-10-23)
 - **Repositórios** (commits na tabela do topo): `vercel-shop/{README.md,package.json,proxy.ts,app/md/route.ts,

@@ -147,7 +147,7 @@ controle com um nome que começa pelo texto que se vê e que não se repete para
 ## Ligações (gerado)
 
 - **Tópicos:** [16](../../topicos/16-acessibilidade-base.md) · [36](../../topicos/36-padroes-de-grandes-marcas.md) · [29](../../topicos/29-checklist-qa-final.md)
-- **Docs:** [29](../../29_rodada7_repos_links_sites_apps.md) · [31](../../31_rodada8_videos.md) · [35](../../35_licoes_aplicacao_k2con_rodadas_5_6.md) · [13](../../13_lacunas_repos_a11y_scroll_browsers.md) · [22](../../22_mais_repos_e_links_estudados.md)
+- **Docs:** [29](../../29_rodada7_repos_links_sites_apps.md) · [31](../../31_rodada8_videos.md) · [35](../../35_licoes_aplicacao_rodadas_5_6.md) · [13](../../13_lacunas_repos_a11y_scroll_browsers.md) · [22](../../22_mais_repos_e_links_estudados.md)
 - **Clones (`repos_ref/`, fora do Git):** [aria-practices](https://github.com/w3c/aria-practices) · [axe-core-npm](https://github.com/dequelabs/axe-core-npm) · [react-spectrum](https://github.com/adobe/react-spectrum) · [base-ui](https://github.com/mui/base-ui)
 - **Ferramentas:** [medir-qualidade-layout.py](../../ferramentas/medir-qualidade-layout.py) · [auditoria-botoes-campos.py](../../ferramentas/auditoria-botoes-campos.py) · [detectar-pilha.js](../../ferramentas/detectar-pilha.js)
 - **Kits de partida:** [vanilla](../../starter_kit/vanilla)

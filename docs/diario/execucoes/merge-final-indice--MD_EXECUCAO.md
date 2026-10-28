@@ -35,7 +35,7 @@
 - `rg -i "k2con|00627f7|d82ef2a|d646ff0|parceiros-api|feat/ux-parceiros|@k2con"` fora de `execucoes/`: só o nome do arquivo do doc 35 (links do README, índice reverso, grafo e "Docs:" gerados dos conceitos) e a errata do `topicos/30`.
 
 ## Não feito / pendências
-- **Renomear `35_licoes_aplicacao_k2con_rodadas_5_6.md` depende de decisão do Gabriel** (o caminho é citado por A–F e pelos gerados).
+- **Renomear `35_licoes_aplicacao_rodadas_5_6.md` depende de decisão do Gabriel** (o caminho é citado por A–F e pelos gerados).
 - Itens de conteúdo opcionais não feitos, por não serem de arquivo de código: glossário, `design/fontes.md`, trilha de treino e `links/` (listas de D, C, B, E),
   erratas dos docs 25/26 e do tópico 30 (D, B, E) — ficam registrados nos MDs das frentes; clonar os repositórios ausentes em `repos_ref/`
   (`node ferramentas/clonar-repos-ref.mjs <nomes>`).

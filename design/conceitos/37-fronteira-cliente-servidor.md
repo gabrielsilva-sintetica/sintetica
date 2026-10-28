@@ -151,7 +151,7 @@ export default async function Page() {
 ## Ligações (gerado)
 
 - **Tópicos:** [01](../../topicos/01-stack-e-renderizacao.md) · [27](../../topicos/27-libs-vs-css-puro.md) · [17](../../topicos/17-performance-carga-codesplitting.md)
-- **Docs:** [11](../../11_repos_frontend_leve_performance.md) · [35](../../35_licoes_aplicacao_k2con_rodadas_5_6.md) · [07](../../07_webstar_codigo_profundo.md) · [12](../../12_webstar_chunks_lazy_resolvidos.md) · [01](../../01_sintetica_arquitetura.md)
+- **Docs:** [11](../../11_repos_frontend_leve_performance.md) · [35](../../35_licoes_aplicacao_rodadas_5_6.md) · [07](../../07_webstar_codigo_profundo.md) · [12](../../12_webstar_chunks_lazy_resolvidos.md) · [01](../../01_sintetica_arquitetura.md)
 - **Clones (`repos_ref/`, fora do Git):** [astro](https://github.com/withastro/astro) · [preact](https://github.com/preactjs/preact) · [solid](https://github.com/solidjs/solid) · [qwik](https://github.com/QwikDev/qwik) · [htmx](https://github.com/bigskysoftware/htmx) · [alpine](https://github.com/alpinejs/alpine) · [taxonomy](https://github.com/shadcn-ui/taxonomy)
 - **Ferramentas:** [medir-qualidade-layout.py](../../ferramentas/medir-qualidade-layout.py)
 - **Kits de partida:** [nextjs](../../starter_kit/nextjs) · [vanilla](../../starter_kit/vanilla)

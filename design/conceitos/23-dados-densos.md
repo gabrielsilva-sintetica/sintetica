@@ -165,7 +165,7 @@ td, th { block-size: var(--linha, 2.5rem); } .num { text-align: end; font-varian
 ## Ligações (gerado)
 
 - **Tópicos:** [36](../../topicos/36-padroes-de-grandes-marcas.md) · [35](../../topicos/35-ux-acoes-formularios-celular-desktop.md) · [25](../../topicos/25-diagramas-svg-e-mockups.md)
-- **Docs:** [28](../../28_rodada6_videos.md) · [24](../../24_mais_videos_ux_estudados_r3.md) · [35](../../35_licoes_aplicacao_k2con_rodadas_5_6.md) · [17](../../17_sites_e_repos_similares_estudados.md) · [20](../../20_mais_sites_e_repos_estudados.md)
+- **Docs:** [28](../../28_rodada6_videos.md) · [24](../../24_mais_videos_ux_estudados_r3.md) · [35](../../35_licoes_aplicacao_rodadas_5_6.md) · [17](../../17_sites_e_repos_similares_estudados.md) · [20](../../20_mais_sites_e_repos_estudados.md)
 - **Clones (`repos_ref/`, fora do Git):** [tanstack-table](https://github.com/TanStack/table) · [tremor](https://github.com/tremorlabs/tremor) · [observable-plot](https://github.com/observablehq/plot) · [visx](https://github.com/airbnb/visx) · [carbon](https://github.com/carbon-design-system/carbon) · [grafana](https://github.com/grafana/grafana) · [moj-frontend](https://github.com/ministryofjustice/moj-frontend) · [react-admin](https://github.com/marmelab/react-admin) · [refine](https://github.com/refinedev/refine) · [supabase](https://github.com/supabase/supabase)
 - **Ferramentas:** [auditoria-tabelas-largas.py](../../ferramentas/auditoria-tabelas-largas.py)
 - **Kits de partida:** [nextjs](../../starter_kit/nextjs)

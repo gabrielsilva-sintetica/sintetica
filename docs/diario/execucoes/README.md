@@ -32,6 +32,7 @@ MDs de execução das frentes de trabalho desta base (formato: `C:\dev\Standard 
 | `indice-D-copy-conversao--MD_EXECUCAO.md` | Frente D do índice: conceitos 49–61 (copy e conversão) e a pasta `copy/` | `../../../design/conceitos/`, `../../../copy/` |
 | `indice-E-marca-processo--MD_EXECUCAO.md` | Frente E do índice: conceitos 44, 45, 47, 48 (marca) e 62–64 (processo) | `../../../design/conceitos/`, `../../../ferramentas/medir-assinatura-de-marca.py` |
 | `indice-F-ligacao-e-fechamento--MD_EXECUCAO.md` | Frente F do índice: ligação de órfãos, 7 exemplos genéricos de QA no lugar dos da K2CON, docs 24–31 sem dados de cliente, fechamento | `../../../ferramentas/`, `../../../docs/`, `../../../MANIFESTO.md` |
+| `indice-G-opcionais--MD_EXECUCAO.md` | Frente G do índice: rename do doc 35, erratas dos docs 25/26, 9 clones novos, conceitos 06/17 (não prontos, com motivo) | `../../../repos_ref/`, `../../../25_rodada5_repos_links_sites_apps.md` |
 | `merge-final-indice--MD_EXECUCAO.md` | Merge final das frentes A–F: ordem, conflitos, saídas dos testes, pendências | `../../../design/`, `../../../ferramentas/` |
 
 **Conexões:** só lê e cita arquivos da raiz (`README.md`, docs 01-22) e de `topicos/`; nenhum outro arquivo depende desta pasta. Apagar um MD daqui não quebra nenhum guia, mas perde o histórico da frente.

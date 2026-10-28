@@ -165,7 +165,7 @@ intrínsecas onde der e um teto de largura para o texto; a 320 px nada se perde 
 ## Ligações (gerado)
 
 - **Tópicos:** [04](../../topicos/04-layout-container-grid-espacamento.md) · [05](../../topicos/05-responsividade-breakpoints-container-queries.md) · [22](../../topicos/22-organizacao-css.md)
-- **Docs:** [10](../../10_repos_design_responsivo_css.md) · [35](../../35_licoes_aplicacao_k2con_rodadas_5_6.md) · [13](../../13_lacunas_repos_a11y_scroll_browsers.md)
+- **Docs:** [10](../../10_repos_design_responsivo_css.md) · [35](../../35_licoes_aplicacao_rodadas_5_6.md) · [13](../../13_lacunas_repos_a11y_scroll_browsers.md)
 - **Clones (`repos_ref/`, fora do Git):** [open-props](https://github.com/argyleink/open-props) · [utopia-core-scss](https://github.com/trys/utopia-core-scss) · [smolcss](https://github.com/5t3ph/smolcss) · [cq-demos](https://github.com/ResponsiveImagesCG/cq-demos) · [cssremedy](https://github.com/jensimmons/cssremedy)
 - **Ferramentas:** [medir-qualidade-layout.py](../../ferramentas/medir-qualidade-layout.py) · [capturar-telas.mjs](../../ferramentas/capturar-telas.mjs)
 - **Kits de partida:** [vanilla](../../starter_kit/vanilla) · [nextjs](../../starter_kit/nextjs)

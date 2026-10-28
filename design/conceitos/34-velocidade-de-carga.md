@@ -192,7 +192,7 @@ A Airbnb entregou à VM uma variante de 30 KB (33 caracteres sem JS): não compa
 ## Ligações (gerado)
 
 - **Tópicos:** [17](../../topicos/17-performance-carga-codesplitting.md) · [18](../../topicos/18-imagens-fontes-cls.md) · [26](../../topicos/26-medicao-lighthouse-webvitals-orcamento.md) · [28](../../topicos/28-receita-nova-landing-page.md) · [36](../../topicos/36-padroes-de-grandes-marcas.md)
-- **Docs:** [06](../../06_webstar_runtime_medido.md) · [11](../../11_repos_frontend_leve_performance.md) · [12](../../12_webstar_chunks_lazy_resolvidos.md) · [35](../../35_licoes_aplicacao_k2con_rodadas_5_6.md) · [31](../../31_rodada8_videos.md)
+- **Docs:** [06](../../06_webstar_runtime_medido.md) · [11](../../11_repos_frontend_leve_performance.md) · [12](../../12_webstar_chunks_lazy_resolvidos.md) · [35](../../35_licoes_aplicacao_rodadas_5_6.md) · [31](../../31_rodada8_videos.md)
 - **Clones (`repos_ref/`, fora do Git):** [web-vitals](https://github.com/GoogleChrome/web-vitals) · [lighthouse](https://github.com/GoogleChrome/lighthouse) · [lighthouse-ci](https://github.com/GoogleChrome/lighthouse-ci) · [size-limit](https://github.com/ai/size-limit) · [unlighthouse](https://github.com/harlan-zw/unlighthouse) · [quicklink](https://github.com/GoogleChromeLabs/quicklink) · [instant.page](https://github.com/instantpage/instant.page) · [chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) · [lighthouse-ci-action](https://github.com/treosh/lighthouse-ci-action)
 - **Ferramentas:** [medir-qualidade-layout.py](../../ferramentas/medir-qualidade-layout.py) · [detectar-pilha.js](../../ferramentas/detectar-pilha.js)
 - **Toolkits:** [pesquisa-na-vm](../../toolkits/pesquisa-na-vm)

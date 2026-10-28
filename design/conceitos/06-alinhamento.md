@@ -81,6 +81,9 @@ não se alinha a nada é um ruído.
   relacionados e o recuo indica subordinação; guias de layout limitam a largura do texto para leitura.
 - **Lacuna:** nenhuma fonte lida dá limiar numérico de alinhamento (ex.: número máximo de bordas por seção); o conceito
   fica `rascunho` até medir bordas de início em sites de marca (DevTools, overlay de grade).
+- **Tentativa de 2026-10-28 (frente G):** não houve fonte nova nem medição. Sem sessão de VM aberta e com os scripts do kit
+  escritos para WSL/Windows, a contagem de bordas esquerdas em marcas de topo não foi rodada; segue `rascunho`. Próximo passo:
+  `medir-qualidade-layout.py` na VM em ~10 marcas, registrando bordas esquerdas distintas por seção (mediana) para propor o limiar.
 
 ## Como medir
 - Sobreponha uma grade (DevTools → Grid overlay) e conte bordas esquerdas distintas por seção. Menos bordas = mais
@@ -104,7 +107,7 @@ não se alinha a nada é um ruído.
 ## Ligações (gerado)
 
 - **Tópicos:** [04](../../topicos/04-layout-container-grid-espacamento.md) · [05](../../topicos/05-responsividade-breakpoints-container-queries.md) · [22](../../topicos/22-organizacao-css.md) · [35](../../topicos/35-ux-acoes-formularios-celular-desktop.md) · [32](../../topicos/32-simulador-taxas-e-inspecao-numismatica.md) · [36](../../topicos/36-padroes-de-grandes-marcas.md)
-- **Docs:** [17](../../17_sites_e_repos_similares_estudados.md) · [33](../../33_bibliotecas_componentes_cli_mcp.md) · [35](../../35_licoes_aplicacao_k2con_rodadas_5_6.md)
+- **Docs:** [17](../../17_sites_e_repos_similares_estudados.md) · [33](../../33_bibliotecas_componentes_cli_mcp.md) · [35](../../35_licoes_aplicacao_rodadas_5_6.md)
 - **Clones (`repos_ref/`, fora do Git):** [smolcss](https://github.com/5t3ph/smolcss) · [cq-demos](https://github.com/ResponsiveImagesCG/cq-demos) · [capsize](https://github.com/seek-oss/capsize) · [tanstack-table](https://github.com/TanStack/table) · [tailwindcss](https://github.com/tailwindlabs/tailwindcss)
 - **Ferramentas:** [auditoria-tabelas-largas.py](../../ferramentas/auditoria-tabelas-largas.py)
 - **Vizinhos:** [Grid e sistemas de organização](15-grid-e-sistemas.md) · [Gestalt](11-gestalt.md) · [Elementos de forma: ponto, linha, plano](01-elementos-de-forma.md) · [Ritmo e repetição](12-ritmo-e-repeticao.md) · [Dados densos: tabelas, gráficos e painéis](23-dados-densos.md) · [Grade responsiva e adaptação](22-grade-responsiva.md)

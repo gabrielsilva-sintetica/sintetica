@@ -86,6 +86,8 @@ Mapa estilo → decisão de front-end:
 - Os 20 sites da rodada 7 estão na tabela acima com o exemplo medido de cada direção [MEDIDO 2026-10-24: doc 29].
 - **Lacuna de limiar:** nenhuma fonte lida transforma direção estética em número; o conceito segue `rascunho`. A
   verificação possível é a coerência medida (ex.: direção "luxo" com LCP ≤ 2,5 s, web.dev).
+- **Tentativa de 2026-10-28 (frente G):** nenhuma fonte datada nova; direção estética é classificação, não grandeza, e o
+  limiar de coerência (LCP ≤ 2,5 s) já é o único mensurável. Segue `rascunho` por decisão, não por falta de medição.
 
 ## Como medir
 - Diante de um site: em qual linha da tabela ele cai? As decisões de código batem com a direção (ex.: "luxo" com
