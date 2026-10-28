@@ -75,6 +75,7 @@ Rodados uma vez antes (main `c8099af`) e uma vez no fim, sobre a árvore do comm
 | `cargo clippy --workspace --all-targets -- -D warnings` | vermelho | limpo |
 | `npm ls --all` / `npm audit` | 2 vulnerabilidades (`postcss`) | válido / **0 vulnerabilidades** |
 | Contagem de tokens da BASE (`npm run base:contar`) | — | gerente 42.089 (com 31 ferramentas), executor 28.692, batedor 28.711 na BASE da B8/B11/B12; a BASE publicada é maior (guias e integrações) e é medida no deploy |
+| 3ª pergunta da B12 ao agente real ("conceitos sobre ênfase"), API local com a coleção copiada do remoto | não rodava (banco de teste sem coleções) | **passou**: `consultar_colecao` 2×, resposta com `design/conceitos/08-enfase-e-ponto-focal.md` e os 12 conceitos ligados; US$ 1,10; chave fora dos eventos |
 | Varredura de segredos do contrato 08 nos 237 arquivos que mudaram | — | 3 achados, todos falsos positivos (o próprio comando no MD da B12 e um teste que confere que a resposta **não** tem `ghp_`) |
 
 **Commits da `feat/painel-deploy` que ficaram para o próximo merge:** `22f15df` e `5293dc1` (regras R10 e R11, aceite sem trava). Juntos com a main, eles deixam 8 testes vermelhos (5 nos contratos, 3 no agente): as fixtures de packet mudaram de inválidas para válidas, mas o esquema, os validadores e o `packet.ts` correspondentes ainda estão sem commit no worktree do deploy. A sessão do deploy junta a main quando terminar essa mudança.
