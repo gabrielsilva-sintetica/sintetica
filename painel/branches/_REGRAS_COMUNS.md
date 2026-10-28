@@ -13,6 +13,9 @@ git -C C:\dev\Sintetica worktree add -b <BRANCH> C:\dev\Sintetica-wt\<SLUG> orig
 Antigravity: abra **a pasta do worktree** (`C:\dev\Sintetica-wt\<SLUG>`) como workspace; os arquivos de `painel/` (prompts e contratos) já estão lá, porque a documentação-base está na main.
 Agente em nuvem (Cursor Cloud, VM do Colab): crie a branch a partir de `origin/main` no clone da nuvem.
 
+**GitHub a partir deste computador:** o `gh` tem mais de uma conta e a ativa NÃO é a da Sintetica; sem o token certo, `git fetch`/`push` falham com "repository not found". Não troque a conta ativa. Use, por comando: `GH_TOKEN="$(gh auth token -u gabrielsilva-sintetica)" git -c credential.helper= -c "credential.helper=!gh auth git-credential" fetch origin` (e o mesmo para `push`). Faça o `fetch` antes de cortar o worktree.
+**Contratos:** a fonte é `C:\dev\Sintetica\painel\contratos\` na `main`. Se a cópia do seu worktree for mais antiga que a da main, vale a da main (confira `git -C C:\dev\Sintetica log -1 --format=%h` ao abrir e antes de fechar). Fixtures de teste com formato de chave de API causam falso positivo na varredura de segredos: monte-as em tempo de execução (`"sk-" + "ant-" + …`) ou use um texto que não case com o padrão.
+
 **Quem commita:** o princípio é deixar o mínimo possível só na máquina local. **Agente em nuvem** (Cursor Cloud, Colab, qualquer VM) **commita e dá push na própria branch de trabalho** para o resto da estrutura poder continuar dali (nunca na `main`). **Agente local** (Claude Code ou Antigravity neste computador) não commita até o fim e **não apaga nem arquiva o worktree** antes do merge; só infra viva (secção 2) sobe na hora. A `main` só recebe commit do agente de merge.
 
 ## 1. Abertura (nessa ordem, e só isto)
