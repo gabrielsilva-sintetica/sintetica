@@ -193,3 +193,47 @@ Entrega: `<VegaAbertura />` pronto. Quem liga no layout ou no login é a adoçã
 | B8-18 | Carga inicial do pacote ≤ 35 KB gz; cenas, mapa, abertura, som e segredos sob demanda (medido) |
 | B8-19 | Movimento reduzido sem giro, deslocamento, partícula em movimento nem golpe; axe sem `serious`/`critical` em todas as abas; zero rolagem horizontal no conteúdo do Vega de 320 a 1440 px |
 | B8-20 | Testes da passada 1 verdes (adaptados) mais os novos; MD com as capturas antes/depois e a comparação com o site, o vídeo, o brief e a revisão de design; documento de integração atualizado; `grep` de segredos sem achados |
+| B8-21 | Ver o adendo abaixo: cada peça gerada tem descritor, original 4K fora do Git e derivados leves; nenhuma tem logo, letra ou texto; direção aprovada pelo Gabriel; o peso do painel não piora |
+
+## Adendo (2026-10-28, com a B8-2 já em andamento): use a geração do Antigravity em 4K
+O Gabriel pediu que a B8-2 use as ferramentas de geração do Antigravity para subir a qualidade de tudo que **não é o personagem em si**:
+- **Nano Banana Pro** (`gemini-3-pro-image`) em 4K para imagem;
+- **Veo ou Omni** para vídeo, se a sua instalação tiver.
+
+O que já foi feito continua. Isto entra como **T23** e aceite **B8-21**. Siga o kit `C:\dev\aprendizado_frontend\toolkits\geracao-de-imagens\`:
+- `README.md` e `MODELOS_DE_PROMPT.md` (pedido em 8 blocos);
+- `antigravity/rules/assets-web.md`, `antigravity/skills/assets-web/SKILL.md` e `antigravity/workflows/gerar-asset.md` (os 4 portões). Use-os como checklist; **não crie `.agents/` no repositório**;
+- os scripts `imagem_para_web.sh` e `recortar_fundo.sh`.
+
+### O que gerar
+| Peça | Modelo e formato | Onde entra | O que vai para o repositório |
+|---|---|---|---|
+| **Direção de arte:** 3 variações por cena (abertura em 4 quadros-chave: Corte, revelação da máscara e do nome, monograma, constelação; núcleo; mapa A2A; cada aba) | Nano Banana Pro, 4K, 16:9 e 9:16 | antes de fechar cada cena em código | nada: referência fora do Git, com caminho e escolha registrados no MD |
+| **Céu da constelação / campo interestelar** (fundo da abertura e da aba Voz) | Nano Banana Pro, 4K, 16:9 e 9:16 | atrás do monograma e das conexões | AVIF/WebP em 1280, 1920, 2560 e 3840 px com `srcset` (≤ 300 KB até 1920 px; o 3840 só desce em tela 4K) |
+| **Campo de luz do núcleo** (camadas de profundidade: poeira fina e névoa lilás, sem forma reconhecível) | Nano Banana Pro 4K; loop em vídeo com Veo/Omni, se houver | fundo do `VegaNucleo`, por baixo das partículas em canvas | WebM VP9 + MP4, loop sem emenda de 6–8 s, 1080p (4K opcional), ≤ 5 MB cada, com pôster AVIF/WebP; alfa `yuva420p` se precisar, como a A6 fez |
+| **Animatic da abertura** (prévia da coreografia) | Veo/Omni, 4K se der | só para o Gabriel aprovar o ritmo antes de finalizar a `VegaAbertura` em código | nada: referência fora do Git, link no MD |
+| **Exploração da máscara:** folha de mascote com 5 vistas e variações de traço (`toolkits/sistema-de-ilustracao/prompts/folha-de-mascote.md`) | Nano Banana Pro, 2K ou 4K, 21:9 | antes de desenhar o SVG | nada: a final é SVG em código |
+| **Maquetes das abas** (desktop 1440 e celular 375), com a captura atual e os tokens como referência | Nano Banana Pro, 4K | antes do código das abas | nada: referência fora do Git |
+| **Textura fina** para o mapa A2A e os cartões (malha de constelação, grão) | Nano Banana Pro, 4K, padrão repetível | atrás do mapa | WebP pequeno e repetível. Antes de gerar, reaproveite `apps/painel/public/painel/textures/grain*` da A6 |
+
+**Reaproveite também os ícones da A6** nos nós do mapa A2A: `apps/painel/public/painel/icons/{claude-code,antigravity,gpt,cursor,colab,grok-bot,sim-studio}.svg` e os de status (`status-*.svg`). São SVG oficiais do painel.
+
+### Regras
+- **O personagem continua vetorial.** Monograma, máscara final, garra, assinatura e estrela são código (SVG ou canvas). Nenhuma peça gerada desenha logo, letra, monograma, máscara final ou texto.
+  - Pode mandar o monograma renderizado da geometria oficial como **referência de composição**, com a instrução de não redesenhá-lo.
+  - Nada do Street Fighter como referência; nenhuma pessoa ou marca real.
+- **Pedido** no formato de `MODELOS_DE_PROMPT.md`, com a paleta em hex: `#000000`, `#B1AAE4`, `#a855f7`, `#c9a38a`, `#F4F3F0`.
+- **Uma peça, um descritor** em `assets-src/painel/vega/<peça>.json`, no formato da A6: modelo, data, proporção, tamanho, prompt, evitar, referências, derivados e a nota de SynthID.
+- **Originais 4K fora do Git**, em `C:\dev\_painel_assets_originais\vega\` (o mesmo lugar da A6), com o caminho no MD.
+- **Peso:** imagem e vídeo de fundo nunca são o LCP do painel. Carregam com a cena, sob demanda. O 4K só desce por `srcset` em tela grande. O vídeo pausa fora da tela e vira pôster com movimento reduzido ou `saveData`.
+- **Portão de direção:** mostre ao Gabriel as 3 variações de cada cena e o animatic, e espere o OK antes de fechar a cena em código. É a única parada prevista nesta passada.
+- **Falha de ferramenta:** se Veo/Omni (ou o 4K) não estiver disponível na sua instalação, avise na hora, em mensagem própria, e siga com Nano Banana e canvas. O loop vira animação de canvas sobre a imagem 4K.
+- **Touch extra:** `assets-src/painel/vega/**` (descritores) e `apps/painel/public/painel/vega/**` (finais, com `README.md`).
+
+### T23 e aceite
+- **T23 Geração:** direção de arte por cena (com o OK do Gabriel), céu da constelação, campo de luz (imagem e loop), animatic, exploração da máscara, maquetes das abas e textura. Depois, pós-processo, descritores e ligação nas cenas.
+- **B8-21:**
+  - cada peça gerada tem descritor em `assets-src/painel/vega/`, original 4K fora do Git com o caminho no MD, e derivados AVIF/WebP com `srcset` até 3840 px (ou WebM/MP4 ≤ 5 MB com pôster);
+  - nenhuma peça gerada tem logo, letra ou texto;
+  - a direção aprovada pelo Gabriel está registrada no MD;
+  - o peso inicial do pacote e o LCP do painel não pioram (medidos antes e depois).
