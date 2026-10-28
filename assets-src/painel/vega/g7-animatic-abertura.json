@@ -1,0 +1,19 @@
+{
+  "id": "g7-animatic-abertura",
+  "origem": {
+    "tipo": "gerado_ia",
+    "gerador": "Gemini / Veo 2 / Omni 1.1 Flash",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "duracao": "6s",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\4k\\g7-animatic-abertura.mp4",
+    "prompt": "Six-second abstract motion study on a pure black background, camera locked, for the opening of a dark web interface. 0.0–1.0 s: three thin parallel diagonal slashes of white light cut across the frame from upper right to lower left in quick succession, each leaving a short glowing lilac trail. 1.0–2.0 s: a soft flash fills the frame and fades. 2.0–3.5 s: the light gathers to the center and settles as three short parallel horizontal bars of white light, stacked, glowing. 3.5–6.0 s: from a small point of light just above the bars, thin lines of light extend outward to five distant points and connect them, like a constellation drawing itself, while fine lilac dust drifts in the background. Palette: black #000000, light off-white #F4F3F0, trails and dust lilac #B1AAE4 and violet #a855f7, one bronze #c9a38a glint on the final point. Smooth, precise, cinematic, no camera shake.",
+    "evitar": "text, letters, numbers, logo, monogram, mask, faces, characters, claws as objects, blood, fire, smoke, explosions, lens flare streaks, cuts to other scenes, camera shake",
+    "estado": "nao_gerado",
+    "procedencia_conferida": "O master citado não existe: nenhum vídeo foi gerado. O descritor fica como registro do pedido; não há derivado nem registro no catálogo."
+  },
+  "descricao": "Animatic abstrato de 6 segundos para estudo e validação do ritmo de abertura (3 cortes diagonais -> flash -> barras horizontais -> constelação).",
+  "uso": "Sem uso na página /vega (biblioteca). Uso planejado pelo autor: Referência de direção e ritmo da abertura antes da renderização final em código.",
+  "derivados": [],
+  "em_uso_na_pagina": false
+}

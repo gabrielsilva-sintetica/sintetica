@@ -9,7 +9,7 @@
 4. Como testar que está funcionando e como revogar.
 5. Limites e custo (cota, teto) e o que quebra se a conexão cair.
 
-## Arquivos (estado após o merge da onda B)
+## Arquivos (estado após o merge da B8, B11 e B12)
 | Conexão / assunto | MD | Branch que escreveu |
 |---|---|---|
 | Supabase (projeto, chaves por nome, Vault, formato de chamada das funções) | `supabase.md` | A2 |
@@ -26,6 +26,10 @@
 | Projetos, tarefas, agentes e execuções ao vivo (interface) | `painel-tarefas.md` | B2 |
 | Telas de operação: Colab, continuidade, conexões, custos (interface) | `painel-operacao.md` | B3 |
 | Acabamento visual, componentes novos e estados (interface) | `painel-visual.md` | B7 |
+| O Vega, personagem do agente (pacote `@painel/vega`, tabela de reações, adoção por tela) | `painel-vega.md` | B8 |
+| Geração de imagem e vídeo em três faixas (Gemini, GPT, Grok) | `geracao-de-midia.md` | B11 |
+| Ligação com o repositório de front-end (leitura pelo agente, coleções `componentes` e `conhecimento-frontend`) | `frontend.md` | B12 |
+| Guia da ligação real entre interface, BFF, agente e API (SSE no BFF, formato do chat, fim dos dados falsos) | `GUIA_INTEGRACAO_FRONT_BACK_REAL.md` | Antigravity, para a B9 |
 
 Ainda por escrever: Fly e Vercel (C1).
 

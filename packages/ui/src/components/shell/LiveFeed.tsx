@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { cn } from '../../lib/cn';
 import { Badge } from '../primitives/Badge';
 import { StatusDot } from '../primitives/StatusDot';
@@ -19,6 +19,28 @@ export interface LiveFeedProps {
   maxItems?: number;
   className?: string;
 }
+
+// A hora sai no fuso do navegador e só depois de montar: no servidor (outro fuso, outro instante) o texto não bateria
+// com o do cliente e a hidratação quebraria (erro #418 do React). O marcador tem a mesma largura de HH:MM:SS.
+const HoraDoEvento: React.FC<{ timestamp: string }> = ({ timestamp }) => {
+  const [hora, setHora] = useState<string | null>(null);
+  useEffect(() => {
+    setHora(new Date(timestamp).toLocaleTimeString('pt-BR', { hour12: false }));
+  }, [timestamp]);
+  return (
+    <time
+      dateTime={timestamp}
+      style={{
+        fontSize: '11px',
+        fontFamily: 'var(--font-mono)',
+        color: 'var(--text-muted)',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {hora ?? '--:--:--'}
+    </time>
+  );
+};
 
 export const LiveFeed: React.FC<LiveFeedProps> = ({ events, maxItems = 20, className }) => {
   const displayEvents = events.slice(0, maxItems);
@@ -116,16 +138,7 @@ export const LiveFeed: React.FC<LiveFeedProps> = ({ events, maxItems = 20, class
                 </p>
               </div>
 
-              <time
-                style={{
-                  fontSize: '11px',
-                  fontFamily: 'var(--font-mono)',
-                  color: 'var(--text-muted)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {new Date(evt.timestamp).toLocaleTimeString('pt-BR', { hour12: false })}
-              </time>
+              <HoraDoEvento timestamp={evt.timestamp} />
             </div>
           ))
         )}

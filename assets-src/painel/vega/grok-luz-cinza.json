@@ -1,0 +1,42 @@
+{
+  "data": "2026-10-28",
+  "projeto": "painel-a2a",
+  "rota": "navegador",
+  "frente": "B8-4",
+  "nome": "grok-luz-cinza",
+  "gerador": "grok",
+  "modelo": "Grok Imagine (vídeo, 720p, 6 s)",
+  "proporcao": "16:9",
+  "tamanho_real": "1280x720, 6,04 s, 24 fps, com áudio (retirado)",
+  "prompt": "Seamless looping ambient light video, strictly black and white (grayscale only). Slow volumetric light: soft clouds of luminous haze drift and breathe around a faint vertical column of diffused light at the center, fine dust particles floating gently upward. No recognizable shapes, camera locked. First and last frame identical.",
+  "evitar": [
+    "color",
+    "text",
+    "logos",
+    "faces",
+    "characters",
+    "camera movement",
+    "cuts",
+    "flicker",
+    "lens flare streaks",
+    "hard light beams"
+  ],
+  "destino": "ativo",
+  "uso": "Visão, camada 3: o loop em cinza pré-tingido nas 3 cores do estado (lilás, bronze, vermelho); a página troca a variante pelo estado (tintaDaLuz). A camada de tinta multiply foi retirada: derrubava a Visão para 36 fps",
+  "derivados": [
+    "grok-luz-lilas-loop-1280.webm",
+    "grok-luz-lilas-loop-1280.mp4",
+    "grok-luz-lilas-poster-1280.webp",
+    "grok-luz-bronze-loop-1280.webm",
+    "grok-luz-bronze-loop-1280.mp4",
+    "grok-luz-bronze-poster-1280.webp",
+    "grok-luz-vermelho-loop-1280.webm",
+    "grok-luz-vermelho-loop-1280.mp4",
+    "grok-luz-vermelho-poster-1280.webp"
+  ],
+  "pos": "saturação zerada; último segundo cruzado com o primeiro (5,0 s); sem áudio; colorchannelmixer por cor; WebM 47–52 KB, MP4 170–178 KB",
+  "marca": "C2PA (Grok Imagine)",
+  "original": "C:\\dev\\_painel_assets_originais\\vega\\grok\\grok-video-luz-cinza.mp4",
+  "bloco_de_marca": "Bloco de marca: preto #000000; luz lilás #B1AAE4 e violeta #a855f7; acento bronze #c9a38a; brilho #F4F3F0.",
+  "metodo": "oito blocos do MODELOS_DE_PROMPT.md (Prompt-Lens), negativo em núcleo e cauda"
+}

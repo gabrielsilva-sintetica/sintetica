@@ -173,7 +173,7 @@ const LEITURAS: ToolDef[] = [
     name: "ler_md_repositorio",
     class: "read",
     description:
-      "Lê um arquivo .md do repositório da Sintetica pelo caminho relativo (ex.: processo/01_REGRAS_DE_EXECUCAO.md). Só .md; nunca arquivos de segredo; só repositórios permitidos.",
+      "Lê um arquivo .md de um repositório permitido pelo caminho relativo (ex.: processo/01_REGRAS_DE_EXECUCAO.md). Padrão: o da Sintetica; o de front-end (gabrielsilva-sintetica/aprendizado-frontend) também é legível. Só .md; nunca arquivos de segredo.",
     schema: z.strictObject({ repo: z.string().max(120).optional().describe("dono/nome; padrão: o repositório da Sintetica"), path: z.string().min(1).max(300) }),
     descrever: (a) => `Lendo ${aparar(a.path, 100)}`,
     async executar(ctx, a) {
@@ -365,7 +365,11 @@ const caminhoDeCodigo = z
   .regex(/^[^\s\\]+$/, "caminho relativo sem espaços nem barra invertida")
   .refine((p) => !p.startsWith("/") && !p.split("/").includes(".."), "caminho relativo, sem '..' nem barra inicial");
 const refDoGit = z.string().min(1).max(100).regex(/^[A-Za-z0-9._/-]+$/, "ramo, tag ou hash").refine((r) => !r.includes(".."), "ref inválida");
-const repoOpcional = z.string().max(120).optional().describe("dono/nome; padrão: o repositório da Sintetica");
+const repoOpcional = z
+  .string()
+  .max(120)
+  .optional()
+  .describe("dono/nome; padrão: o repositório da Sintetica. O de front-end é gabrielsilva-sintetica/aprendizado-frontend (só leitura)");
 const slugDeColecao = z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/, "slug em kebab-case (a-z, 0-9 e hífen)");
 
 /** Confere o repositório contra a lista permitida antes de chamar a API (a API confere de novo). */
@@ -381,7 +385,7 @@ const REPO_V2: ToolDef[] = [
     name: "listar_arvore_repo",
     class: "read",
     description:
-      "Mostra a árvore de pastas e arquivos do repositório da Sintetica (ramo padrão ou `ref`). Visão geral: pastas fundas vêm resumidas com a contagem de arquivos; aumente `depth` ou passe `path` para abrir uma pasta. Nunca lista arquivos de segredo.",
+      "Mostra a árvore de pastas e arquivos de um repositório permitido (o da Sintetica, padrão, ou o de front-end; ramo padrão ou `ref`). Visão geral: pastas fundas vêm resumidas com a contagem de arquivos; aumente `depth` ou passe `path` para abrir uma pasta. Nunca lista arquivos de segredo.",
     schema: z.strictObject({
       repo: repoOpcional,
       path: caminhoDeCodigo.optional().describe("pasta a abrir (ex.: services/agente)"),
@@ -400,7 +404,7 @@ const REPO_V2: ToolDef[] = [
     name: "ler_arquivo_repo",
     class: "read",
     description:
-      "Lê um arquivo de TEXTO do repositório da Sintetica (código, MD, JSON, SQL...), até 200 KB. Recusa arquivo de segredo, binário e pasta. Cite sempre repositório, caminho e o `sha` devolvido.",
+      "Lê um arquivo de TEXTO de um repositório permitido (o da Sintetica, padrão, ou o de front-end; código, MD, JSON, SQL...), até 200 KB. No front-end, comece pela porta de entrada do contrato 11 §5. Recusa arquivo de segredo, binário e pasta. Cite sempre repositório, caminho e o `sha` devolvido.",
     schema: z.strictObject({ repo: repoOpcional, path: caminhoDeCodigo, ref: refDoGit.optional() }),
     descrever: (a) => `Lendo ${aparar(a.path, 100)}`,
     async executar(ctx, a) {
@@ -413,7 +417,7 @@ const REPO_V2: ToolDef[] = [
     name: "buscar_no_repo",
     class: "read",
     description:
-      "Procura um texto no código do repositório da Sintetica (busca do GitHub no ramo padrão; pode atrasar minutos depois de um push). O termo não pode ter ':' nem aspas. Devolve caminhos e trechos.",
+      "Procura um texto no código de um repositório permitido (o da Sintetica, padrão, ou o de front-end; busca do GitHub no ramo padrão; pode atrasar minutos depois de um push). O termo não pode ter ':' nem aspas. Devolve caminhos e trechos.",
     schema: z.strictObject({
       repo: repoOpcional,
       q: z.string().min(1).max(100).regex(/^[^:"\p{Cc}]+$/u, "sem ':' nem aspas").describe("texto a procurar"),
@@ -430,7 +434,7 @@ const REPO_V2: ToolDef[] = [
   definir({
     name: "ver_commits_repo",
     class: "read",
-    description: "Lista os últimos commits do repositório da Sintetica (sha curto, primeira linha da mensagem, autor, data), de um ramo ou de um arquivo.",
+    description: "Lista os últimos commits de um repositório permitido (o da Sintetica, padrão, ou o de front-end; sha curto, primeira linha da mensagem, autor, data), de um ramo ou de um arquivo.",
     schema: z.strictObject({ repo: repoOpcional, ref: refDoGit.optional(), path: caminhoDeCodigo.optional(), limit: z.number().int().min(1).max(50).optional() }),
     descrever: (a) => `Vendo commits${a.path ? ` de ${aparar(a.path, 80)}` : ""}`,
     async executar(ctx, a) {
@@ -453,7 +457,7 @@ const DADOS_V2: ToolDef[] = [
     name: "consultar_colecao",
     class: "read",
     description:
-      "Consulta os registros de uma coleção do painel: por `key`, por `tags` ou por conteúdo (`contains`, um objeto JSON que o registro precisa conter). Paginação por `cursor`.",
+      "Consulta os registros de uma coleção do painel: por `key`, por `tags` ou por conteúdo (`contains`, um objeto JSON que o registro precisa conter). Paginação por `cursor`. Antes de gerar imagem ou vídeo, consulte `componentes` (o catálogo do contrato 11 §3); para conceitos de design do front-end, `conhecimento-frontend`.",
     schema: z.strictObject({
       collection: slugDeColecao,
       key: z.string().min(1).max(200).optional(),

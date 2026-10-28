@@ -2,11 +2,7 @@ use std::net::SocketAddr;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 use painel_api::{
-    config::Config,
-    criar_app,
-    db::criar_pool,
-    openapi::gerar_openapi_json,
-    AppState,
+    config::Config, criar_app, db::criar_pool, openapi::gerar_openapi_json, AppState,
 };
 
 #[tokio::main]

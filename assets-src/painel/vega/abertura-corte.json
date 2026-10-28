@@ -1,0 +1,26 @@
+{
+  "nome": "abertura-corte",
+  "classe": "animatic-study",
+  "modelo": "gemini-nano-banana-pro",
+  "data": "2026-10-28",
+  "proporcao": "16:9",
+  "tamanho": "Master original em C:\\dev\\_painel_assets_originais\\vega\\vega-abertura-corte.jpg",
+  "prompt": "Minimalist cinematic composition of three razor-sharp diagonal claw light slashes slicing through a total black void #000000, glowing edge emission in lilac #B1AAE4 and deep violet #a855f7, inner void revealing soft white luminescence #F4F3F0, high contrast, clean vector aesthetic, dynamic diagonal velocity, zero text, zero letters, zero logos.",
+  "evitar": [
+    "blood",
+    "gore",
+    "monster claws",
+    "comic book sound effects",
+    "text",
+    "letters",
+    "logos"
+  ],
+  "referencias": [
+    "painel/contratos/10_vega_personagem_e_voz.md §5",
+    "packages/vega/src/VegaAbertura.tsx"
+  ],
+  "derivados": [],
+  "synthid": true,
+  "observacao": "Só referência de processo: o original fica fora do Git; nenhum derivado vai para o painel (a máscara final é SVG em código).",
+  "revisao": "2026-10-28: AVIF removidos (saíram maiores que os WebP); fica o WebP, que é menor em todos os tamanhos."
+}

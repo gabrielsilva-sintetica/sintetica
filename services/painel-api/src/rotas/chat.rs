@@ -39,7 +39,8 @@ pub fn rotas() -> Router<AppState> {
 }
 
 fn id_de(id: &str, o_que: &str) -> Result<Uuid, AppError> {
-    Uuid::parse_str(id.trim()).map_err(|_| AppError::NotFound(format!("{o_que} '{id}' não encontrada")))
+    Uuid::parse_str(id.trim())
+        .map_err(|_| AppError::NotFound(format!("{o_que} '{id}' não encontrada")))
 }
 
 // ---------------------------------------------------------------- conversas
@@ -49,13 +50,22 @@ struct NovaConversa {
     project: Option<String>,
 }
 
-async fn criar_thread(State(state): State<AppState>, corpo: Bytes) -> Result<(StatusCode, Json<Value>), AppError> {
+async fn criar_thread(
+    State(state): State<AppState>,
+    corpo: Bytes,
+) -> Result<(StatusCode, Json<Value>), AppError> {
     let n: NovaConversa = if corpo.iter().all(u8::is_ascii_whitespace) {
         NovaConversa::default()
     } else {
-        serde_json::from_slice(&corpo).map_err(|e| AppError::ValidationFailed(format!("Corpo JSON inválido: {e}")))?
+        serde_json::from_slice(&corpo)
+            .map_err(|e| AppError::ValidationFailed(format!("Corpo JSON inválido: {e}")))?
     };
-    let titulo = n.title.as_deref().map(str::trim).filter(|t| !t.is_empty()).map(|t| t.chars().take(140).collect::<String>());
+    let titulo = n
+        .title
+        .as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(|t| t.chars().take(140).collect::<String>());
     let project_id: Option<Uuid> = match n.project.as_deref() {
         Some(slug) => Some(
             sqlx::query_scalar::<_, Uuid>("SELECT id FROM painel.projects WHERE slug = $1")
@@ -82,8 +92,15 @@ async fn criar_thread(State(state): State<AppState>, corpo: Bytes) -> Result<(St
     Ok((StatusCode::CREATED, Json(v)))
 }
 
-async fn listar_threads(State(state): State<AppState>, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, AppError> {
-    let limite = q.get("limit").and_then(|v| v.parse::<i64>().ok()).unwrap_or(50).clamp(1, 200);
+async fn listar_threads(
+    State(state): State<AppState>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Result<Json<Value>, AppError> {
+    let limite = q
+        .get("limit")
+        .and_then(|v| v.parse::<i64>().ok())
+        .unwrap_or(50)
+        .clamp(1, 200);
     let v: Value = sqlx::query_scalar(
         r#"
         SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.updated_at DESC), '[]'::jsonb) FROM (
@@ -104,7 +121,10 @@ async fn listar_threads(State(state): State<AppState>, Query(q): Query<HashMap<S
     Ok(Json(v))
 }
 
-async fn ver_thread(State(state): State<AppState>, Path(id): Path<String>) -> Result<Json<Value>, AppError> {
+async fn ver_thread(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+) -> Result<Json<Value>, AppError> {
     let uid = id_de(&id, "Conversa")?;
     let v: Option<Value> = sqlx::query_scalar(
         r#"
@@ -130,7 +150,8 @@ async fn ver_thread(State(state): State<AppState>, Path(id): Path<String>) -> Re
     .bind(EXPIRA_EM_MINUTOS as i32)
     .fetch_optional(&state.pool)
     .await?;
-    v.map(Json).ok_or_else(|| AppError::NotFound(format!("Conversa '{id}' não encontrada")))
+    v.map(Json)
+        .ok_or_else(|| AppError::NotFound(format!("Conversa '{id}' não encontrada")))
 }
 
 // ---------------------------------------------------------------- repasse ao serviço do agente
@@ -139,19 +160,27 @@ async fn ver_thread(State(state): State<AppState>, Path(id): Path<String>) -> Re
 fn sessao_do_navegador(h: &HeaderMap) -> String {
     h.get(header::COOKIE)
         .and_then(|v| v.to_str().ok())
-        .and_then(|c| c.split(';').map(str::trim).find_map(|p| p.strip_prefix(&format!("{COOKIE_SESSION_NAME}="))))
+        .and_then(|c| {
+            c.split(';')
+                .map(str::trim)
+                .find_map(|p| p.strip_prefix(&format!("{COOKIE_SESSION_NAME}=")))
+        })
         .filter(|t| !t.is_empty())
         .map(crate::auth::hash_token_sha256)
         .unwrap_or_else(|| "painel-sem-sessao".to_string())
 }
 
 /// Chama `POST {AGENTE_URL}/v1/chat/turn`. Erro do agente volta no envelope do contrato 06.
-async fn chamar_agente(state: &AppState, sessao: &str, corpo: &Value) -> Result<reqwest::Response, AppError> {
-    let base = state
-        .config
-        .agente_url
-        .as_deref()
-        .ok_or_else(|| AppError::UpstreamFailed("O serviço do agente não está configurado (AGENTE_URL)".to_string()))?;
+async fn chamar_agente(
+    state: &AppState,
+    sessao: &str,
+    corpo: &Value,
+) -> Result<reqwest::Response, AppError> {
+    let base = state.config.agente_url.as_deref().ok_or_else(|| {
+        AppError::UpstreamFailed(
+            "O serviço do agente não está configurado (AGENTE_URL)".to_string(),
+        )
+    })?;
     let resp = state
         .http
         .post(format!("{base}/v1/chat/turn"))
@@ -160,19 +189,27 @@ async fn chamar_agente(state: &AppState, sessao: &str, corpo: &Value) -> Result<
         .json(corpo)
         .send()
         .await
-        .map_err(|_| AppError::UpstreamFailed("Não consegui falar com o serviço do agente".to_string()))?;
+        .map_err(|_| {
+            AppError::UpstreamFailed("Não consegui falar com o serviço do agente".to_string())
+        })?;
     if resp.status().is_success() {
         return Ok(resp);
     }
     let status = resp.status();
-    let msg = resp
-        .json::<Value>()
-        .await
-        .ok()
-        .and_then(|v| v.pointer("/error/message").and_then(Value::as_str).map(String::from));
+    let msg = resp.json::<Value>().await.ok().and_then(|v| {
+        v.pointer("/error/message")
+            .and_then(Value::as_str)
+            .map(String::from)
+    });
     Err(match status.as_u16() {
-        409 => AppError::Conflict(msg.unwrap_or_else(|| "Já existe uma resposta em andamento nesta conversa".to_string())),
-        400 | 413 => AppError::ValidationFailed(msg.unwrap_or_else(|| "O agente recusou o pedido".to_string())),
+        409 => {
+            AppError::Conflict(msg.unwrap_or_else(|| {
+                "Já existe uma resposta em andamento nesta conversa".to_string()
+            }))
+        }
+        400 | 413 => AppError::ValidationFailed(
+            msg.unwrap_or_else(|| "O agente recusou o pedido".to_string()),
+        ),
         _ => AppError::UpstreamFailed("O serviço do agente respondeu com erro".to_string()),
     })
 }
@@ -205,11 +242,16 @@ impl Acumulador {
                 dados.push_str(v.strip_prefix(' ').unwrap_or(v));
             }
         }
-        let Ok(d) = serde_json::from_str::<Value>(&dados) else { return };
+        let Ok(d) = serde_json::from_str::<Value>(&dados) else {
+            return;
+        };
         match nome.as_deref() {
             Some("text_delta") => self.texto.push_str(d["text"].as_str().unwrap_or_default()),
             Some("layer") if d["delegated"] != json!(true) => {
-                self.layer = d["layer"].as_str().filter(|l| matches!(*l, "scout" | "worker" | "manager")).map(String::from);
+                self.layer = d["layer"]
+                    .as_str()
+                    .filter(|l| matches!(*l, "scout" | "worker" | "manager"))
+                    .map(String::from);
                 self.model = d["model"].as_str().map(String::from);
             }
             Some("error") => self.falhou = true,
@@ -232,7 +274,11 @@ impl Acumulador {
         .execute(&state.pool)
         .await;
         if r.is_ok() {
-            sqlx::query("UPDATE painel.chat_threads SET updated_at = now() WHERE id = $1").bind(thread_id).execute(&state.pool).await.ok();
+            sqlx::query("UPDATE painel.chat_threads SET updated_at = now() WHERE id = $1")
+                .bind(thread_id)
+                .execute(&state.pool)
+                .await
+                .ok();
         } else {
             tracing::warn!("não consegui gravar a resposta do agente na conversa {thread_id}");
         }
@@ -243,7 +289,12 @@ type FluxoSse = ReceiverStream<Result<Bytes, std::io::Error>>;
 
 /// Repassa o SSE do agente ao navegador. Uma tarefa lê o agente até o fim mesmo que o navegador saia (o agente
 /// aborta o turno se a conexão cair), e grava a resposta no fim. `prefixo` é um evento SSE enviado antes do fluxo.
-fn repassar(state: &AppState, thread_id: Uuid, resp: Option<reqwest::Response>, prefixo: Option<String>) -> FluxoSse {
+fn repassar(
+    state: &AppState,
+    thread_id: Uuid,
+    resp: Option<reqwest::Response>,
+    prefixo: Option<String>,
+) -> FluxoSse {
     let (tx, rx) = mpsc::channel::<Result<Bytes, std::io::Error>>(64);
     let state = state.clone();
     tokio::spawn(async move {
@@ -300,18 +351,29 @@ async fn enviar_mensagem(
     corpo: Bytes,
 ) -> Result<Response, AppError> {
     let uid = id_de(&id, "Conversa")?;
-    let m: MensagemIn =
-        serde_json::from_slice(&corpo).map_err(|e| AppError::ValidationFailed(format!("Corpo JSON inválido: {e}")))?;
+    let m: MensagemIn = serde_json::from_slice(&corpo)
+        .map_err(|e| AppError::ValidationFailed(format!("Corpo JSON inválido: {e}")))?;
     let texto = m.text.trim();
     if texto.is_empty() || texto.chars().count() > 20_000 {
-        return Err(AppError::ValidationFailed("A mensagem deve ter de 1 a 20000 caracteres".to_string()));
+        return Err(AppError::ValidationFailed(
+            "A mensagem deve ter de 1 a 20000 caracteres".to_string(),
+        ));
     }
     let modo = m.mode.as_deref().unwrap_or("chat");
     if !matches!(modo, "chat" | "plan") {
-        return Err(AppError::ValidationFailed("'mode' deve ser chat ou plan".to_string()));
+        return Err(AppError::ValidationFailed(
+            "'mode' deve ser chat ou plan".to_string(),
+        ));
     }
-    if sqlx::query("SELECT 1 FROM painel.chat_threads WHERE id = $1").bind(uid).fetch_optional(&state.pool).await?.is_none() {
-        return Err(AppError::NotFound(format!("Conversa '{id}' não encontrada")));
+    if sqlx::query("SELECT 1 FROM painel.chat_threads WHERE id = $1")
+        .bind(uid)
+        .fetch_optional(&state.pool)
+        .await?
+        .is_none()
+    {
+        return Err(AppError::NotFound(format!(
+            "Conversa '{id}' não encontrada"
+        )));
     }
 
     // Texto visível anterior (o agente só usa na partida a frio) e gasto da conversa, antes desta mensagem.
@@ -334,10 +396,12 @@ async fn enviar_mensagem(
         })
         .collect();
     historico.reverse();
-    let gasto: f64 = sqlx::query_scalar("SELECT coalesce(sum(cost_usd), 0)::float8 FROM painel.llm_usage WHERE thread_id = $1")
-        .bind(uid)
-        .fetch_one(&state.pool)
-        .await?;
+    let gasto: f64 = sqlx::query_scalar(
+        "SELECT coalesce(sum(cost_usd), 0)::float8 FROM painel.llm_usage WHERE thread_id = $1",
+    )
+    .bind(uid)
+    .fetch_one(&state.pool)
+    .await?;
 
     let pedido = json!({
         "thread_id": uid, "message": { "kind": "user_text", "text": texto }, "mode": modo,
@@ -346,11 +410,13 @@ async fn enviar_mensagem(
     let resp = chamar_agente(&state, &sessao_do_navegador(&headers), &pedido).await?;
 
     // A mensagem só é guardada depois que o agente aceitou o turno (recusa por conversa ocupada não deixa lixo).
-    sqlx::query("INSERT INTO painel.chat_messages (thread_id, role, content) VALUES ($1, 'user', $2)")
-        .bind(uid)
-        .bind(json!([{ "type": "text", "text": texto }]))
-        .execute(&state.pool)
-        .await?;
+    sqlx::query(
+        "INSERT INTO painel.chat_messages (thread_id, role, content) VALUES ($1, 'user', $2)",
+    )
+    .bind(uid)
+    .bind(json!([{ "type": "text", "text": texto }]))
+    .execute(&state.pool)
+    .await?;
     sqlx::query("UPDATE painel.chat_threads SET updated_at = now(), title = coalesce(title, left($2, 60)) WHERE id = $1")
         .bind(uid)
         .bind(texto)
@@ -361,7 +427,9 @@ async fn enviar_mensagem(
 
 // ---------------------------------------------------------------- clique do usuário
 fn quer_sse(h: &HeaderMap) -> bool {
-    h.get(header::ACCEPT).and_then(|v| v.to_str().ok()).is_some_and(|a| a.contains("text/event-stream"))
+    h.get(header::ACCEPT)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|a| a.contains("text/event-stream"))
 }
 
 fn resposta_da_decisao(d: &acoes::Decisao) -> Value {
@@ -374,10 +442,17 @@ fn resposta_da_decisao(d: &acoes::Decisao) -> Value {
 
 /// Frase curta do que o painel fez, para o agente (que a trata como dado).
 fn detalhe_para_o_agente(d: &acoes::Decisao) -> String {
-    let t = |p: &str| d.detalhe.pointer(p).and_then(Value::as_str).map(String::from);
+    let t = |p: &str| {
+        d.detalhe
+            .pointer(p)
+            .and_then(Value::as_str)
+            .map(String::from)
+    };
     let texto = match d.status {
         "executed" => match (t("/kind"), t("/command_id"), t("/target/agent")) {
-            (Some(k), Some(c), Some(a)) => format!("Comando {k} criado (id {c}) para o agente {a}."),
+            (Some(k), Some(c), Some(a)) => {
+                format!("Comando {k} criado (id {c}) para o agente {a}.")
+            }
             _ => match (t("/task_status"), t("/project_status")) {
                 (Some(_), _) => format!("Tarefa {} cancelada.", t("/task_id").unwrap_or_default()),
                 (_, Some(_)) => format!("Projeto {} arquivado.", t("/project").unwrap_or_default()),
@@ -392,7 +467,11 @@ fn detalhe_para_o_agente(d: &acoes::Decisao) -> String {
 
 /// Depois do clique, avisa o agente (`action_result`). Sem `AGENTE_URL` ou com o agente fora do ar, a decisão
 /// continua valendo: o agente a confere em `GET /v1/interno/pending-actions/{id}` quando a conversa seguir.
-async fn avisar_agente(state: &AppState, headers: &HeaderMap, d: &acoes::Decisao) -> Option<reqwest::Response> {
+async fn avisar_agente(
+    state: &AppState,
+    headers: &HeaderMap,
+    d: &acoes::Decisao,
+) -> Option<reqwest::Response> {
     let decisao = match d.status {
         "executed" => "approved",
         "rejected" => "rejected",
@@ -408,20 +487,34 @@ async fn avisar_agente(state: &AppState, headers: &HeaderMap, d: &acoes::Decisao
     match chamar_agente(state, &sessao_do_navegador(headers), &pedido).await {
         Ok(r) => Some(r),
         Err(e) => {
-            tracing::warn!("agente não recebeu o resultado da ação {}: {}", d.id, e.message());
+            tracing::warn!(
+                "agente não recebeu o resultado da ação {}: {}",
+                d.id,
+                e.message()
+            );
             None
         }
     }
 }
 
-async fn decidir_e_responder(state: AppState, headers: HeaderMap, id: String, aprovar: bool) -> Result<Response, AppError> {
+async fn decidir_e_responder(
+    state: AppState,
+    headers: HeaderMap,
+    id: String,
+    aprovar: bool,
+) -> Result<Response, AppError> {
     let d = acoes::decidir(&state, id_de(&id, "Ação pendente")?, aprovar).await?;
     let continuacao = avisar_agente(&state, &headers, &d).await;
     let corpo = resposta_da_decisao(&d);
     if quer_sse(&headers) {
         // O navegador recebe o resultado da ação e, em seguida, a continuação da resposta do agente.
         let prefixo = format!("event: action\ndata: {corpo}\n\n");
-        return Ok(resposta_sse(repassar(&state, d.thread_id, continuacao, Some(prefixo))));
+        return Ok(resposta_sse(repassar(
+            &state,
+            d.thread_id,
+            continuacao,
+            Some(prefixo),
+        )));
     }
     // Sem SSE: a continuação roda em segundo plano (a resposta do agente é gravada na conversa).
     let encaminhada = continuacao.is_some();
@@ -438,10 +531,18 @@ async fn decidir_e_responder(state: AppState, headers: HeaderMap, id: String, ap
         .expect("resposta json"))
 }
 
-async fn aprovar(State(state): State<AppState>, headers: HeaderMap, Path(id): Path<String>) -> Result<Response, AppError> {
+async fn aprovar(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Result<Response, AppError> {
     decidir_e_responder(state, headers, id, true).await
 }
 
-async fn rejeitar(State(state): State<AppState>, headers: HeaderMap, Path(id): Path<String>) -> Result<Response, AppError> {
+async fn rejeitar(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Result<Response, AppError> {
     decidir_e_responder(state, headers, id, false).await
 }

@@ -9,6 +9,7 @@ Pasta contendo os arquivos finais estáticos e dinâmicos de alta fidelidade com
 - `icons/`: Ícones em SVG minimalistas de agentes (8), status (6) e rotas (6).
 - `illustrations/`: Ilustrações vetoriais geométricas para estados vazios e erros (6).
 - `brand/`: Emblema oficial, favicons e imagem de compartilhamento Open Graph.
+- `vega/`: Ativos do Vega (B8): camadas da Visão, sprites de luz, loops em vídeo e texturas. Inventário próprio em `vega/README.md`.
 - `MANIFEST.md`: Inventário detalhado com tamanho, uso e descrição de cada arquivo.
 
 ## Conexões

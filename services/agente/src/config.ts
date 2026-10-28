@@ -26,7 +26,7 @@ const esquemaEnv = z.object({
   AGENTE_MAX_TOOL_ROUNDS: z.coerce.number().int().min(1).max(12).default(12),
   AGENTE_CACHE_TTL: z.enum(["5m", "1h"]).default("5m"),
   AGENTE_BASE_FILE: z.string().min(1).default("base/BASE.txt"),
-  AGENTE_REPOS_PERMITIDOS: z.string().default("gabrielsilva-sintetica/sintetica"),
+  AGENTE_REPOS_PERMITIDOS: z.string().default("gabrielsilva-sintetica/sintetica,gabrielsilva-sintetica/aprendizado-frontend"),
   AGENTE_LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 

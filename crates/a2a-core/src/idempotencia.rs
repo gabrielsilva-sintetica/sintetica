@@ -1,5 +1,5 @@
-use sha2::{Digest, Sha256};
 use crate::erro::DominioError;
+use sha2::{Digest, Sha256};
 
 /// Valida se uma chave de idempotência é válida (não vazia, até 255 chars, sem quebra de linha)
 pub fn validar_chave_idempotencia(chave: &str) -> Result<(), DominioError> {

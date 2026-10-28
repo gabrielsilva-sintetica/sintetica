@@ -9,8 +9,8 @@ pub use estados::{CommandStatus, PacketStatus, PendingActionStatus, RunState, Ta
 pub use idempotencia::{calcular_sha256, chave_continuidade, validar_chave_idempotencia};
 pub use packet::{AcceptanceItem, BudgetHint, PacketAssignee, TaskPacket};
 pub use schemas::{
-    validar_json_comando, validar_json_continuidade, validar_json_evento, validar_json_task_packet,
     validador_comando, validador_continuidade, validador_evento, validador_task_packet,
+    validar_json_comando, validar_json_continuidade, validar_json_evento, validar_json_task_packet,
     SCHEMA_COMANDO_RAW, SCHEMA_CONTINUIDADE_RAW, SCHEMA_EVENTO_RAW, SCHEMA_TASK_PACKET_RAW,
 };
 
@@ -146,7 +146,8 @@ mod tests {
             }
         });
 
-        let packet = TaskPacket::validar_valor_json(&valid_json).expect("Packet válido deve passar");
+        let packet =
+            TaskPacket::validar_valor_json(&valid_json).expect("Packet válido deve passar");
         assert_eq!(packet.code, "PKT-20261028-001");
 
         // Teste de interseção touch x do_not_touch
@@ -182,9 +183,19 @@ mod tests {
         assert!(validar_chave_idempotencia(&"a".repeat(300)).is_err());
 
         let sha = calcular_sha256(b"hello world");
-        assert_eq!(sha, "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9");
+        assert_eq!(
+            sha,
+            "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"
+        );
 
-        let key_cont = chave_continuidade("gabrielsilva-sintetica/sintetica", "docs/diario/execucoes/A3.md", "hash123");
-        assert_eq!(key_cont, "gabrielsilva-sintetica/sintetica:docs/diario/execucoes/A3.md:hash123");
+        let key_cont = chave_continuidade(
+            "gabrielsilva-sintetica/sintetica",
+            "docs/diario/execucoes/A3.md",
+            "hash123",
+        );
+        assert_eq!(
+            key_cont,
+            "gabrielsilva-sintetica/sintetica:docs/diario/execucoes/A3.md:hash123"
+        );
     }
 }

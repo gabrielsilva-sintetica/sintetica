@@ -49,7 +49,12 @@ async fn iniciar_servidor_teste() -> (String, PgPool, Config, String, String) {
     // Token completo para grok-bot-1
     let token_completo = "tok_grok_full_1234567890abcdef";
     let hash_completo = hash_token_sha256(token_completo);
-    let scopes_full = vec!["ingest:events".to_string(), "ingest:continuity".to_string(), "commands:read".to_string(), "packets:claim".to_string()];
+    let scopes_full = vec![
+        "ingest:events".to_string(),
+        "ingest:continuity".to_string(),
+        "commands:read".to_string(),
+        "packets:claim".to_string(),
+    ];
     sqlx::query(
         r#"
         INSERT INTO painel.agent_tokens (agent_id, token_hash, scopes)
@@ -99,13 +104,22 @@ async fn iniciar_servidor_teste() -> (String, PgPool, Config, String, String) {
     let addr = listener.local_addr().unwrap();
 
     tokio::spawn(async move {
-        axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())
-            .await
-            .unwrap();
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .unwrap();
     });
 
     let base_url = format!("http://{}", addr);
-    (base_url, pool, config, token_completo.to_string(), token_restrito.to_string())
+    (
+        base_url,
+        pool,
+        config,
+        token_completo.to_string(),
+        token_restrito.to_string(),
+    )
 }
 
 #[tokio::test]
@@ -240,14 +254,18 @@ async fn test_a3_2_idempotencia_lote_eventos() {
     assert_eq!(body2["duplicated"], 1);
 
     // Verifica que o banco contém exatamente 1 linha para esse evento
-    let count_row = sqlx::query("SELECT count(*) as cnt FROM painel.events WHERE idempotency_key = $1")
-        .bind(&key)
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let count_row =
+        sqlx::query("SELECT count(*) as cnt FROM painel.events WHERE idempotency_key = $1")
+            .bind(&key)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
 
     let count: i64 = count_row.get("cnt");
-    assert_eq!(count, 1, "O banco de dados deve ter exatamente 1 linha para a chave");
+    assert_eq!(
+        count, 1,
+        "O banco de dados deve ter exatamente 1 linha para a chave"
+    );
 }
 
 #[tokio::test]
@@ -270,7 +288,7 @@ async fn test_a3_4_commands_long_polling() {
     let poll_hash = hash_token_sha256(&poll_token);
     let scopes = vec!["commands:read".to_string()];
     sqlx::query(
-        "INSERT INTO painel.agent_tokens (agent_id, token_hash, scopes) VALUES ($1, $2, $3)"
+        "INSERT INTO painel.agent_tokens (agent_id, token_hash, scopes) VALUES ($1, $2, $3)",
     )
     .bind(agent_id)
     .bind(&poll_hash)
@@ -290,7 +308,10 @@ async fn test_a3_4_commands_long_polling() {
 
     assert_eq!(resp_vazio.status(), reqwest::StatusCode::OK);
     let dur = t0.elapsed();
-    assert!(dur >= Duration::from_millis(900), "Deve esperar o tempo de wait configurado");
+    assert!(
+        dur >= Duration::from_millis(900),
+        "Deve esperar o tempo de wait configurado"
+    );
     let arr: Value = resp_vazio.json().await.unwrap();
     assert_eq!(arr, json!([]));
 
@@ -378,10 +399,11 @@ async fn test_a3_6_confirmacao_pending_action_e_comando() {
     let client = reqwest::Client::new();
 
     // Cria thread de chat
-    let thread_row = sqlx::query("INSERT INTO painel.chat_threads (title) VALUES ('Chat Teste') RETURNING id")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let thread_row =
+        sqlx::query("INSERT INTO painel.chat_threads (title) VALUES ('Chat Teste') RETURNING id")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     let thread_id: Uuid = thread_row.get("id");
 
     // Grok Bot exclusivo deste teste: recebe o comando sem disputar com outros testes (o contrato 06 manda o
@@ -416,17 +438,25 @@ async fn test_a3_6_confirmacao_pending_action_e_comando() {
     let action_id = action_json["id"].as_str().unwrap();
 
     // ANTES do approve: nenhum comando 'pause' deve existir associado a esta thread
-    let count_row = sqlx::query("SELECT count(*) as cnt FROM painel.commands WHERE kind = 'pause' AND thread_id = $1")
-        .bind(thread_id)
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let count_row = sqlx::query(
+        "SELECT count(*) as cnt FROM painel.commands WHERE kind = 'pause' AND thread_id = $1",
+    )
+    .bind(thread_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     let cmd_count_antes: i64 = count_row.get("cnt");
-    assert_eq!(cmd_count_antes, 0, "Comando NÃO deve existir antes da aprovação");
+    assert_eq!(
+        cmd_count_antes, 0,
+        "Comando NÃO deve existir antes da aprovação"
+    );
 
     // Usuário aprova a ação em /v1/painel/chat/actions/{id}/approve
     let approve_resp = client
-        .post(format!("{}/v1/painel/chat/actions/{}/approve", base_url, action_id))
+        .post(format!(
+            "{}/v1/painel/chat/actions/{}/approve",
+            base_url, action_id
+        ))
         .send()
         .await
         .unwrap();
@@ -434,11 +464,13 @@ async fn test_a3_6_confirmacao_pending_action_e_comando() {
     assert_eq!(approve_resp.status(), reqwest::StatusCode::OK);
 
     // DEPOIS do approve: o comando existe como 'pending'
-    let cmd_row = sqlx::query("SELECT id, status, kind FROM painel.commands WHERE kind = 'pause' AND thread_id = $1")
-        .bind(thread_id)
-        .fetch_one(&pool)
-        .await
-        .unwrap();
+    let cmd_row = sqlx::query(
+        "SELECT id, status, kind FROM painel.commands WHERE kind = 'pause' AND thread_id = $1",
+    )
+    .bind(thread_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
 
     let cmd_status: String = cmd_row.get("status");
     let cmd_kind: String = cmd_row.get("kind");

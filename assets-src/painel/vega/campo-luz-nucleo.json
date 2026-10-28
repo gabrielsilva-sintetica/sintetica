@@ -1,0 +1,30 @@
+{
+  "nome": "campo-luz-nucleo",
+  "classe": "hero-background-poster",
+  "modelo": "gemini-nano-banana-pro",
+  "data": "2026-10-28",
+  "proporcao": "16:9",
+  "tamanho": "Master original em C:\\dev\\_painel_assets_originais\\vega\\vega-campo-luz-nucleo.jpg",
+  "prompt": "Abstract ethereal atmospheric light field, dark cinematic lighting, pitch black background #000000, soft ambient lilac luminous mist #B1AAE4 hovering in center, micro-particles of luminescent dust catching soft violet light #a855f7, delicate warm bronze rim glow #c9a38a, clean studio volumetric lighting, smooth gradient roll-off, zero text, zero logos, zero geometric shapes.",
+  "evitar": [
+    "text",
+    "typography",
+    "letters",
+    "watermarks",
+    "logos",
+    "faces",
+    "characters",
+    "sharp shapes",
+    "blue neon",
+    "hard circles"
+  ],
+  "referencias": [
+    "C:\\dev\\sintetica_site\\components\\v2\\AgentOrbit.tsx",
+    "painel/contratos/09_identidade_visual_e_front.md"
+  ],
+  "derivados": [],
+  "synthid": true,
+  "revisao": "2026-10-28: AVIF removidos (saíram maiores que os WebP); fica o WebP, que é menor em todos os tamanhos. 2026-10-28 (T24): derivados retirados; o de 1920 era ampliação.",
+  "estado": "substituído no núcleo pelo loop de vídeo do Grok (T24, 2026-10-28)",
+  "tamanho_real": "1376x768"
+}

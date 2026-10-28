@@ -1,0 +1,42 @@
+{
+  "data": "2026-10-28",
+  "rota": "navegador",
+  "teste": "T24 (B8): gerar com o GPT e com o Grok pelo navegador do app do Claude",
+  "derivados": [
+    "apps/painel/public/painel/vega/grok-campo-luz-loop-1280.webm",
+    "apps/painel/public/painel/vega/grok-campo-luz-loop-1280.mp4",
+    "apps/painel/public/painel/vega/grok-campo-luz-poster-1280.webp"
+  ],
+  "estado": "aprovado pelo Gabriel em 2026-10-28 e ligado na página Vega (camada de luz do núcleo; com movimento reduzido só o pôster)",
+  "nome": "grok-video-campo-luz",
+  "classe": "hero-background-loop",
+  "gerador": "Grok (Grok Imagine)",
+  "modelo": "Grok Imagine, modo Vídeo, 16:9, 720p, 6 s (1080p recusado: \"not available on your current plan\")",
+  "proporcao": "16:9",
+  "tamanho_pedido": "16:9, 1080p, 6 a 8 s em loop",
+  "tamanho_real": "1280x720, H.264 yuv420p, 24 fps, 6,04 s, 1.581 KB, com faixa AAC (som) e capa JPEG embutida; o loop sem emenda não é garantido pelo gerador",
+  "prompt": "Oito blocos: vídeo de fundo em loop; névoa lilás volumétrica e poeira fina sem forma; câmera parada; último quadro igual ao primeiro; paleta #000000 #B1AAE4 #a855f7 #F4F3F0 #c9a38a; grão fino.",
+  "evitar": [
+    "text",
+    "logos",
+    "faces",
+    "characters",
+    "objects",
+    "planets",
+    "geometric shapes",
+    "camera movement",
+    "cuts",
+    "flashing",
+    "strobing",
+    "blue",
+    "CGI look",
+    "over-HDR"
+  ],
+  "marca": "C2PA (Grok Imagine) + tag comment \"Signature: …\" no MP4",
+  "tempo": "≈ 50 s (3ª tentativa; as duas primeiras pediram 1080p e voltaram 403)",
+  "originais": [
+    "grok/grok-video-campo-luz-720p.mp4 (1.581 KB)"
+  ],
+  "originais_em": "C:/dev/_painel_assets_originais/vega/ e cópia em G:/Meu Drive/SINTETICA SOLUTIONS/_temp-geracao-vega/",
+  "nota_derivados": "loop sem emenda: o último segundo cruzado com o primeiro (5,0 s; PSNR fim x começo 41,8 dB); sem áudio; WebM VP9 96 KB, MP4 H.264 404 KB; master em grok/grok-video-campo-luz-loop-master.mp4"
+}

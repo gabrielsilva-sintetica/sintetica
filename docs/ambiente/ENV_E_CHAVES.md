@@ -68,7 +68,7 @@ Variáveis lidas por `services/painel-api` (`src/config.rs`). As quatro do contr
 | `DATABASE_URL` | ativa (apelido) | env do serviço; só como alternativa a `PAINEL_DATABASE_URL` (usada pelos testes de integração) | `painel-api` | em produção usar `PAINEL_DATABASE_URL` |
 | `RUST_LOG` | ativa (opcional) | env do serviço | `painel-api` | nível de log (padrão `painel_api=info,tower_http=info`) |
 | `AGENTE_URL` | ativa (opcional) | env do serviço (Fly: endereço interno do serviço do agente) | `painel-api` (chat) | endereço do serviço do agente (`POST {AGENTE_URL}/v1/chat/turn`), sem barra final. Sem ele o envio de mensagem responde 502 e o clique de `approve` não avisa o agente |
-| `PAINEL_REPOS_PERMITIDOS` | ativa (opcional) | env do serviço | `painel-api` (`GET /v1/interno/repo-md`) | repositórios `dono/nome`, separados por vírgula, que o agente do chat pode ler (padrão `gabrielsilva-sintetica/sintetica`) |
+| `PAINEL_REPOS_PERMITIDOS` | ativa (opcional) | env do serviço | `painel-api` (`GET /v1/interno/repo-md`) | repositórios `dono/nome`, separados por vírgula, que o agente do chat pode ler (padrão, desde a B12: `gabrielsilva-sintetica/sintetica,gabrielsilva-sintetica/aprendizado-frontend`; o primeiro é o padrão das ferramentas) |
 | `GITHUB_READ_TOKEN` | ativa (B10) | `.env.local` (dev) · `fly secrets` (produção) | `painel-api` (`/v1/interno/repo/*`) | token fino do GitHub **somente leitura** (Contents: read) no repositório permitido. Sem ele, o agente responde que a leitura do repositório está indisponível. Nunca é devolvido em resposta nem em erro. Em teste local usei, só por variável de ambiente do processo, o token `a2a-colab-logs` (escrita no mesmo repositório): trocar por um de leitura antes do deploy |
 | `GITHUB_API_URL` | ativa (opcional, só testes) | env do processo de teste | `painel-api` (`/v1/interno/repo/*`) | base da API do GitHub (padrão `https://api.github.com`); os testes apontam para um servidor falso |
 | `PAINEL_AUTOAPROVAR` | ativa (padrão `*`) | env do serviço (Fly) | `painel-api` (`POST /v1/interno/pending-actions`) | **piloto automático**: ferramentas de confirmação que a API aprova na hora, sem botão (`*` = todas, que é o padrão; `nenhum` volta a exigir o clique; ou nomes separados por vírgula). A auditoria registra o ator `policy` |
@@ -93,7 +93,7 @@ Variáveis lidas por `services/agente` (`src/config.ts`; molde em `services/agen
 | `AGENTE_MAX_TOOL_ROUNDS` | ativa | env do serviço (padrão 12, máximo 12) | `services/agente` | voltas de ferramenta por mensagem |
 | `AGENTE_CACHE_TTL` | ativa | env do serviço (`5m` ou `1h`; padrão `5m`) | `services/agente` | duração do cache de prompt |
 | `AGENTE_BASE_FILE` | ativa | env do serviço (padrão `base/BASE.txt`) | `services/agente` | arquivo da BASE cacheável (gerado por `npm run base:build`) |
-| `AGENTE_REPOS_PERMITIDOS` | ativa | env do serviço | `services/agente` | repositórios que o agente pode consultar |
+| `AGENTE_REPOS_PERMITIDOS` | ativa | env do serviço | `services/agente` | repositórios que o agente pode consultar (padrão, desde a B12: o da Sintetica e o de front-end, só leitura) |
 | `AGENTE_LOG_LEVEL` | ativa | env do serviço (padrão `info`) | `services/agente` | nível de log |
 | `AGENTE_ENV_FILE` | ativa (opcional) | env do shell | `services/agente` (`src/main.ts`) | caminho de um arquivo de ambiente local (desenvolvimento) |
 
@@ -112,6 +112,7 @@ Variáveis lidas pelo CLI `a2a` (`agentes/grokbot/cli`). `A2A_SUPABASE_URL`, `A2
 |---|---|---|---|---|
 | `A2A_AGENT_SLUG` | ativa | ambiente do agente ou `~/.a2a/env` (padrão `grok-bot-1`) | CLI `a2a` | identifica o agente que escreve |
 | `A2A_CONFIG_DIR` | ativa (opcional) | ambiente do agente (padrão `~/.a2a`) | CLI `a2a` | pasta de configuração local |
+| `A2A_FRONTEND_GRAFO` | ativa (opcional, B12) | ambiente de quem importa (padrão `C:\dev\aprendizado_frontend\design\grafo.json`) | `agentes/frontend/importar_mapa_de_design.mjs` | caminho do mapa de design do front-end; não é segredo |
 | `A2A_OUTBOX_DIR` | ativa (opcional) | ambiente do agente (padrão `~/.a2a/outbox`) | CLI `a2a` | fila local de eventos quando o Supabase está fora |
 | `A2A_STATE_PATH` | ativa (opcional) | ambiente do agente (padrão `~/.a2a/state.json`) | CLI `a2a` | estado local do CLI |
 | `A2A_REPO_DIR` | ativa (opcional) | ambiente do agente (caminho do repositório; padrão: acha sozinho) | CLI `a2a` (`schema nova-migration`) | onde está `supabase/scripts/nova-migration.mjs` quando o CLI roda fora do repositório. É um caminho, não é segredo |
@@ -121,6 +122,15 @@ _(sem acréscimos ainda)_
 
 ### C1 — deploy (`infra/`)
 _(sem acréscimos ainda)_
+
+### B11 — geração de mídia (contrato 11)
+Navegador primeiro (decisão do Gabriel, 2026-10-28): as rotas de API saem mais caras e com menos limite que a assinatura, então ficam só documentadas, sem script e sem chave.
+
+| Nome | Estado | Onde vive | Quem lê | Para que serve |
+|---|---|---|---|---|
+| `OPENAI_API_KEY` | planejada (sem uso) | — | ninguém hoje | rota de API do GPT Image (`gpt-image-2.5-sunburst`), se um dia valer a pena |
+| `XAI_API_KEY` | planejada (sem uso) | — | ninguém hoje | rota de API do Grok Imagine (`grok-imagine-image`, `grok-imagine-video`), para lote muito grande |
+| `GEMINI_API_KEY` | planejada (sem uso no painel) | ambiente de quem roda o kit do front-end | `toolkits/geracao-de-imagens/gerar_imagem.py` | rota de API da Gemini; a rota usada é o Antigravity, sem chave |
 
 ## Configurações que não são variáveis
 Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seção 3.

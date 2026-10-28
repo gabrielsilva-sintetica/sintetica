@@ -58,6 +58,7 @@ T4 é bem mais barato em unidades.
 | Ultra | $200/mês | 50x Plus | Sim |
 
 - **Pool semanal compartilhado** (Chat + Imagine + Voice + Bot + Cursor/Build). Reset semanal. Tamanho absoluto não publicado.
+- **Atenção (2026-10-28):** o Grok Imagine é a faixa de volume da geração (contrato 11 do painel). Gerar muito no Imagine gasta o mesmo pool que o Grok Bot usa para observar e orquestrar. Lote grande: acompanhar o pool e, se ele apertar, passar o lote para outro gerador ou para outra conta do rodízio.
 - Grok Bot: **um computador cloud persistente por conta** (compartilhado entre bots; cada bot tem tela). Disco limitado (usuários reportam preenchimento com vídeos/arquivos grandes; Bot avisa e pede confirmação para limpar).
 - Processamento: Bom para orquestração e tarefas de computador (browser, terminal, arquivos). Não é GPU farm. Uso pesado consome o pool rápido.
 - Storage do computador do Bot: não publicado oficialmente; limitado e compartilhado.
@@ -117,6 +118,17 @@ T4 é bem mais barato em unidades.
 - Free: até 15 GB compartilhado (Drive + Gmail + Photos). Novas contas podem começar com 5 GB até phone verification.
 - Google One / AI plans: 100 GB, 2 TB, 5 TB etc. (preços a partir de ~$2–20/mês).
 - Ideal para checkpoints de Colab.
+
+## 9. Geração de imagem e vídeo (contrato 11 do painel, 2026-10-28)
+
+| Faixa | Gerador | Rota usada | Limite e custo conhecidos |
+|---|---|---|---|
+| 4K e animação complexa | Gemini: Nano Banana Pro, Omni ou Veo | Antigravity (conta Google, sem chave) | cota do Antigravity (não publicada) |
+| Peça elaborada e artística | GPT: ChatGPT Images 2.5 | navegador logado no ChatGPT | cota do plano não publicada (Plus: ~50 a cada 3 h, por relato). API (não usada): até ~US$ 0,21 por imagem em `max` a 1024×1024 |
+| Peça simples em volume | Grok: Grok Imagine, imagem e vídeo | navegador logado no Grok | pool semanal do Grok (§3), dividido com o Grok Bot. API (não usada): ~US$ 0,02 por imagem e US$ 0,05 por segundo de vídeo |
+
+Medições reais (tamanho, alfa, vídeo, cota): `C:devaprendizado_frontend	oolkitsgeracao-de-imagens
+avegador.md` §6.
 
 ## Resumo de recomendação para máxima eficiência
 

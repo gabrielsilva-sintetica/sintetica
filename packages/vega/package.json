@@ -1,0 +1,36 @@
+{
+  "name": "@painel/vega",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "O Vega, agente do painel A2A da Sintetica: símbolo, assinatura, estados, reações aos eventos, camada garra, comandos secretos, som e presença na aba (contrato 10).",
+  "sideEffects": [
+    "src/**/*.css"
+  ],
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./nucleo": "./src/VegaNucleo.tsx",
+    "./mapa": "./src/VegaMapaA2A.tsx",
+    "./abertura": "./src/VegaAbertura.tsx",
+    "./som": "./src/som.ts",
+    "./segredos": "./src/segredos.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import ./test/registrar.mjs --test \"test/**/*.test.ts\""
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.64.1",
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "versao": 2,
+  "gerado_em": "2026-10-28",
+  "familias": {
+    "grafico": { "nome": "Design gráfico", "frente": "A (pronta)" },
+    "ux": { "nome": "UX design", "frente": "C" }
+  },
+  "conceitos": [
+    {
+      "id": "enfase-e-ponto-focal",
+      "titulo": "Ênfase e ponto focal",
+      "familia": "grafico",
+      "grupo": "principio",
+      "pergunta": "para onde o olho vai primeiro?",
+      "estado": "pronto",
+      "revisado": "2026-10-27",
+      "arquivo": "design/conceitos/08-enfase-e-ponto-focal.md",
+      "vizinhos": ["contraste"],
+      "medidas": ["um ponto focal por dobra"]
+    },
+    {
+      "id": "contraste",
+      "titulo": "Contraste",
+      "familia": "grafico",
+      "estado": "rascunho",
+      "arquivo": "design/conceitos/09-contraste.md",
+      "vizinhos": ["enfase-e-ponto-focal"]
+    }
+  ],
+  "artefatos": {
+    "topico": {
+      "11-hero.md": { "caminho": "topicos/11-hero.md", "conceitos": ["enfase-e-ponto-focal"] }
+    }
+  },
+  "arestas": [
+    { "de": "enfase-e-ponto-focal", "para": "topico:11-hero.md", "tipo": "artefato" },
+    { "de": "enfase-e-ponto-focal", "para": "contraste", "tipo": "vizinho" }
+  ]
+}

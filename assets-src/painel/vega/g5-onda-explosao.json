@@ -1,0 +1,29 @@
+{
+  "id": "g5-onda-explosao",
+  "origem": {
+    "tipo": "gerado_ia",
+    "gerador": "Gemini (gemini-3-pro-image / Nano Banana Pro)",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "resolucao_alvo": "4K (3840x2160)",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\4k\\g5-onda-explosao.jpg",
+    "prompt": "Background for a brief celebratory light burst in a dark web interface. A radial bloom of white-hot light at the exact center, expanding into soft volumetric rays that fan out in all directions and fade into black before reaching the edges. A thin luminous shock ring sits at about one third of the frame height around the core. The center must stay readable as a light source, not a shape: no star outline, no spikes. Light behaves like an energy release seen through haze: the core is off-white, the rays carry color, the haze scatters it. Palette: pure black #000000 edges, core off-white #F4F3F0, rays in lilac #B1AAE4 and violet #a855f7, the shock ring tinted bronze #c9a38a on one side. Fine film grain, deep blacks at the corners, no clipped core. Sudden, triumphant, brief.",
+    "evitar": "CGI, cartoon, plastic texture, over-HDR, text, letters, numbers, watermark, logo, frame, border, explosion fire, smoke, debris, star shape with spikes, lens flare streaks, faces, recognizable shapes",
+    "tamanho_real": "1376x768",
+    "eh_4k_nativo": false,
+    "copia_de": "C:\\dev\\_painel_assets_originais\\vega\\vega-onda-explosao.jpg (B8-3)",
+    "procedencia_conferida": "Cópia byte a byte (md5 igual) do master da B8-3, não geração nova da B8-4. Gemini, 1376x768."
+  },
+  "descricao": "Garra (comemoração de onda): explosão radial suave de luz branca e lilás com anel de choque e dispersão volumétrica.",
+  "uso": "Sem uso na página /vega (biblioteca). Uso planejado pelo autor: Cena de comemoração de onda (/vega)",
+  "derivados": [
+    {
+      "arquivo": "g5-onda-explosao-1280.webp",
+      "formato": "webp",
+      "largura": 1280,
+      "pesoBytes": 64316
+    }
+  ],
+  "tamanho_real": "1376x768",
+  "em_uso_na_pagina": false
+}

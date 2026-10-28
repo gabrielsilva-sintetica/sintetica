@@ -44,7 +44,7 @@ impl Config {
         let proxy_key = env::var("PAINEL_PROXY_KEY").ok();
 
         let repos_permitidos = env::var("PAINEL_REPOS_PERMITIDOS")
-            .unwrap_or_else(|_| "gabrielsilva-sintetica/sintetica".to_string())
+            .unwrap_or_else(|_| "gabrielsilva-sintetica/sintetica,gabrielsilva-sintetica/aprendizado-frontend".to_string())
             .split(',')
             .map(|r| r.trim().to_string())
             .filter(|r| !r.is_empty())

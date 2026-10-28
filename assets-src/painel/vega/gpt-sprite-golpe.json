@@ -1,0 +1,38 @@
+{
+  "data": "2026-10-28",
+  "projeto": "painel-a2a",
+  "rota": "navegador",
+  "frente": "B8-4",
+  "nome": "gpt-sprite-golpe",
+  "gerador": "gpt",
+  "modelo": "ChatGPT Images 2.5",
+  "proporcao": "1:1",
+  "tamanho_real": "1254x1254 rgba",
+  "prompt": "Isolated slash trail sprite: three thin parallel diagonal streaks of light from upper right to lower left, evenly spaced, each with a sharp off-white #F4F3F0 edge and a lilac #B1AAE4 glow trailing toward the upper right into violet #a855f7, a small bronze #c9a38a glint at the lower end of the middle streak. Transparent background.",
+  "evitar": [
+    "text",
+    "letters",
+    "logos",
+    "watermark",
+    "background",
+    "frame",
+    "claws",
+    "hands",
+    "blades or weapons as objects",
+    "blood",
+    "scratches on a surface",
+    "CGI look",
+    "lens flare"
+  ],
+  "destino": "ativo",
+  "uso": "golpe: rastro de luz por cima dos três riscos em SVG",
+  "derivados": [
+    "gpt-sprite-golpe-600.avif",
+    "gpt-sprite-golpe-1200.avif",
+    "gpt-sprite-golpe-600.webp"
+  ],
+  "marca": "C2PA (OpenAI)",
+  "original": "C:\\dev\\_painel_assets_originais\\vega\\gpt\\gpt-sprite-rastro-golpe.png",
+  "bloco_de_marca": "Bloco de marca: preto #000000; luz lilás #B1AAE4 e violeta #a855f7; acento bronze #c9a38a; brilho #F4F3F0.",
+  "metodo": "oito blocos do MODELOS_DE_PROMPT.md (Prompt-Lens), negativo em núcleo e cauda"
+}

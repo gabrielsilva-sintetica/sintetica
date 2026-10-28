@@ -47,7 +47,9 @@ pub async fn autenticar_agente(
     let token = auth_header
         .strip_prefix("Bearer ")
         .map(|s| s.trim())
-        .ok_or_else(|| AppError::Unauthorized("Formato inválido. Esperado Bearer <token>".to_string()))?;
+        .ok_or_else(|| {
+            AppError::Unauthorized("Formato inválido. Esperado Bearer <token>".to_string())
+        })?;
 
     let token_hash = hash_token_sha256(token);
 
@@ -140,7 +142,9 @@ async fn ingest_events(
             }
         }
         _ => {
-            return Err(AppError::ValidationFailed("Esperado array de eventos".to_string()));
+            return Err(AppError::ValidationFailed(
+                "Esperado array de eventos".to_string(),
+            ));
         }
     };
 
@@ -203,7 +207,10 @@ async fn commands(
         let val: Option<Value> = row.get("res");
         let val = val.unwrap_or_default();
         if let Some(arr) = val.as_array() {
-            if !arr.is_empty() || wait_secs == 0 || start.elapsed() >= Duration::from_secs(wait_secs) {
+            if !arr.is_empty()
+                || wait_secs == 0
+                || start.elapsed() >= Duration::from_secs(wait_secs)
+            {
                 return Ok(Json(val));
             }
         } else {
@@ -283,7 +290,9 @@ async fn claim_packet(
         .map_err(|e| {
             let s = e.to_string();
             if s.contains("P0001") || s.contains("packet_indisponivel") {
-                AppError::Conflict("Packet indisponível ou já reivindicado por outro agente".to_string())
+                AppError::Conflict(
+                    "Packet indisponível ou já reivindicado por outro agente".to_string(),
+                )
             } else {
                 AppError::Database(e)
             }

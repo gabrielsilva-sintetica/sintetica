@@ -12,6 +12,8 @@ export const ARQUIVOS_DA_BASE = [
   "processo/03_BRANCHES_E_COMMITS.md",
   "contexto/MESTRE_CONTEXTO_SINTETICA.md",
   "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md",
+  "painel/contratos/10_vega_personagem_e_voz.md",
+  "painel/contratos/11_geracao_de_midia_e_frontend.md",
   "services/agente/instrucoes/GUIA_DO_BANCO.md",
 ] as const;
 
@@ -21,11 +23,15 @@ const CABECALHO =
 
 /**
  * Seções que precisam estar na BASE, por arquivo. O build falha se faltar alguma.
- * Contrato 07: roteamento e rituais (T5). Guia do banco: o que o agente não pode fazer e o que ainda não existe
+ * Contrato 07: roteamento e rituais (T5). Contrato 11: qual gerador para quê e a ligação com o front-end (B12). Guia do banco: o que o agente não pode fazer e o que ainda não existe
  * (sem essa seção ele inventaria ferramenta de coleção ou bucket).
  */
 const SECOES_OBRIGATORIAS: Record<string, { rotulo: string; secoes: string[] }> = {
   "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md": { rotulo: "do contrato 07", secoes: ["## 5. Roteamento", "## 6. Rituais"] },
+  "painel/contratos/11_geracao_de_midia_e_frontend.md": {
+    rotulo: "do contrato 11",
+    secoes: ["## 1. Qual gerador para quê", "## 5. Ligação com o repositório de front-end"],
+  },
   "services/agente/instrucoes/GUIA_DO_BANCO.md": { rotulo: "do guia do banco", secoes: ["## 5. O que você não pode fazer", "## 6. Ainda não existe"] },
 };
 

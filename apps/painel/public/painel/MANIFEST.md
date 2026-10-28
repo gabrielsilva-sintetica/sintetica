@@ -12,15 +12,15 @@
 
 | Arquivo | Tamanho | Categoria | Uso no Painel | Alt / Descrição sugerida |
 |---|---|---|---|---|
-| `agent/agent-core-dispatching.avif` | 6.2 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
+| `agent/agent-core-dispatching.avif` | 10.2 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
 | `agent/agent-core-dispatching.png` | 26.4 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
 | `agent/agent-core-dispatching.webm` | 584.2 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
 | `agent/agent-core-dispatching.webp` | 28.2 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
-| `agent/agent-core-idle.avif` | 5.1 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
+| `agent/agent-core-idle.avif` | 8.2 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
 | `agent/agent-core-idle.png` | 20.2 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
 | `agent/agent-core-idle.webm` | 407.9 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
 | `agent/agent-core-idle.webp` | 23.7 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
-| `agent/agent-core-thinking.avif` | 4.9 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
+| `agent/agent-core-thinking.avif` | 8.2 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
 | `agent/agent-core-thinking.png` | 20.3 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
 | `agent/agent-core-thinking.webm` | 456.2 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |
 | `agent/agent-core-thinking.webp` | 23.7 KB | Núcleo do Agente | Avatar do agente no chat e indicador de processamento ativo | Esfera de vidro translúcido com filamentos e anéis orbitais em rotação com fundo transparente |

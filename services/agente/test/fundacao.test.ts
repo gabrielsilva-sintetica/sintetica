@@ -62,9 +62,10 @@ describe("camadas (contrato 07, seção 2)", () => {
   });
 });
 
-/** Seções que o montador exige por arquivo (contrato 07 e guia do banco). */
+/** Seções que o montador exige por arquivo (contratos 07 e 11 e guia do banco). */
 function secoesExigidas(rel: string): string {
   if (rel.includes("07_agente")) return "\r\n## 5. Roteamento\r\nx\r\n## 6. Rituais\r\ny\r\n";
+  if (rel.includes("11_geracao")) return "\r\n## 1. Qual gerador para quê\r\nx\r\n## 5. Ligação com o repositório de front-end\r\ny\r\n";
   if (rel.includes("GUIA_DO_BANCO")) return "\r\n## 5. O que você não pode fazer\r\nx\r\n## 6. Ainda não existe\r\ny\r\n";
   return "";
 }
@@ -107,10 +108,34 @@ describe("BASE cacheável", () => {
     }
   });
 
-  it("o guia do banco vem depois do contrato 07, no fim da BASE", () => {
+  it("o guia do banco fecha a BASE; os contratos 07 e 11 vêm antes dele, nessa ordem", () => {
     const n = ARQUIVOS_DA_BASE.length;
-    assert.equal(ARQUIVOS_DA_BASE[n - 1], "services/agente/instrucoes/GUIA_DO_BANCO.md");
-    assert.equal(ARQUIVOS_DA_BASE[n - 2], "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md");
+    const lista: readonly string[] = ARQUIVOS_DA_BASE;
+    assert.equal(lista[n - 1], "services/agente/instrucoes/GUIA_DO_BANCO.md");
+    const i07 = lista.indexOf("painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md");
+    const i11 = lista.indexOf("painel/contratos/11_geracao_de_midia_e_frontend.md");
+    assert.ok(i07 >= 0 && i11 > i07 && i11 < n - 1, `07 em ${i07}, 11 em ${i11}`);
+  });
+
+  it("falha se o contrato 11 perder a tabela de geradores ou a ligação com o front-end", () => {
+    for (const faltando of ["## 1. Qual gerador para quê", "## 5. Ligação com o repositório de front-end"]) {
+      const dir = mkdtempSync(path.join(tmpdir(), "base-"));
+      for (const rel of ARQUIVOS_DA_BASE) {
+        mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+        writeFileSync(path.join(dir, rel), `conteúdo\r\n${secoesExigidas(rel).replace(faltando, "## outra seção")}`);
+      }
+      assert.throws(() => montarBase(dir), (e: Error) => e.message.includes("do contrato 11") && e.message.includes(faltando));
+    }
+  });
+
+  it("a BASE real traz o contrato 11 com as três faixas e o repositório de front-end", () => {
+    const base = montarBase(RAIZ);
+    const ini = base.texto.indexOf('<arquivo caminho="painel/contratos/11_geracao_de_midia_e_frontend.md">');
+    assert.ok(ini > base.texto.indexOf('<arquivo caminho="painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md">'));
+    const c11 = base.texto.slice(ini, base.texto.indexOf("</arquivo>", ini));
+    for (const termo of ["Gemini", "GPT", "Grok", "gabrielsilva-sintetica/aprendizado-frontend", "componentes", "conhecimento-frontend"]) {
+      assert.ok(c11.includes(termo), `contrato 11 na BASE sem "${termo}"`);
+    }
   });
 
   it("a BASE real traz o guia do banco, com a seção 'Ainda não existe' e só ferramentas do catálogo", () => {
@@ -135,6 +160,16 @@ describe("BASE cacheável", () => {
     assert.ok(base.caracteres > 20_000);
     // Nada que varia pode vir do montador: sem carimbo de data/hora nem id.
     assert.ok(!/gerado em|generated at/i.test(base.texto.slice(0, 400)));
+  });
+
+  it("traz o contrato 10 (o Vega) logo depois do 07, e a BASE sai igual em duas montagens", () => {
+    const i07 = ARQUIVOS_DA_BASE.indexOf("painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md");
+    assert.equal(ARQUIVOS_DA_BASE[i07 + 1], "painel/contratos/10_vega_personagem_e_voz.md");
+    const a = montarBase(RAIZ);
+    const b = montarBase(RAIZ);
+    assert.equal(a.sha256, b.sha256);
+    assert.ok(a.texto.indexOf('<arquivo caminho="painel/contratos/10_vega_personagem_e_voz.md">') > a.texto.indexOf("## 6. Rituais"));
+    assert.ok(a.texto.includes("Orçamento de piada"));
   });
 });
 

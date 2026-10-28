@@ -12,8 +12,5 @@ pub async fn criar_pool(database_url: &str) -> Result<PgPool, sqlx::Error> {
 }
 
 pub async fn verificar_saude(pool: &PgPool) -> Result<(), sqlx::Error> {
-    sqlx::query("SELECT 1")
-        .execute(pool)
-        .await
-        .map(|_| ())
+    sqlx::query("SELECT 1").execute(pool).await.map(|_| ())
 }

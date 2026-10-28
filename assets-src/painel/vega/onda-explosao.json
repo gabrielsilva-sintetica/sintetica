@@ -1,0 +1,30 @@
+{
+  "id": "onda-explosao",
+  "origem": {
+    "tipo": "gerado_ia",
+    "subagente": "image-generator",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\vega-onda-explosao.jpg",
+    "prompt": "Cosmic burst of white and lilac light with soft radial volumetric rays fading into deep obsidian edges, dramatic cinematic energy bloom, 16:9 widescreen, no text, no logo",
+    "evitar": "text, typography, letters, logos, faces, human characters, street fighter references"
+  },
+  "descricao": "Explosão cósmica de energia e luz branca/lilás com feixes radiais volumétricos desvanecendo para as bordas escuras.",
+  "derivados": [
+    {
+      "arquivo": "onda-explosao-1376.webp",
+      "formato": "webp",
+      "largura": 1920,
+      "pesoBytes": 61398
+    },
+    {
+      "arquivo": "onda-explosao-1280.webp",
+      "formato": "webp",
+      "largura": 1280,
+      "pesoBytes": 56280
+    }
+  ],
+  "uso": "Ambientação decorativa de fundo sob demanda com <picture> e pointer-events: none",
+  "tamanho_real": "1376x768",
+  "revisao": "2026-10-28 (T24): o derivado \"-1920\" tinha 1376 px de verdade; renomeado para -1376 e srcset corrigido para 1376w."
+}

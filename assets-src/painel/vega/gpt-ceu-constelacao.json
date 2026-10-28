@@ -1,0 +1,39 @@
+{
+  "data": "2026-10-28",
+  "rota": "navegador",
+  "teste": "T24 (B8): gerar com o GPT e com o Grok pelo navegador do app do Claude",
+  "derivados": [
+    "apps/painel/public/painel/vega/gpt-ceu-constelacao-1672.avif",
+    "apps/painel/public/painel/vega/gpt-ceu-constelacao-1672.webp",
+    "apps/painel/public/painel/vega/gpt-ceu-constelacao-1280.avif",
+    "apps/painel/public/painel/vega/gpt-ceu-constelacao-1280.webp"
+  ],
+  "estado": "aprovado pelo Gabriel em 2026-10-28 e ligado na página Vega (aba Voz, no lugar do céu do Nano Banana)",
+  "nome": "gpt-ceu-constelacao",
+  "classe": "background-texture",
+  "gerador": "GPT (ChatGPT Imagens)",
+  "modelo": "ChatGPT · gpt-image (C2PA: OpenAI Media Service API); modelo de conversa GPT-6, esforço Alta (3 de 3)",
+  "proporcao": "16:9",
+  "tamanho_pedido": "o maior possível, 3840x2160 se der, nunca abaixo de 2K",
+  "tamanho_real": "1672x941 (PNG rgb24, sem alfa). O ChatGPT também entregou uma versão 3840x2160 que ele mesmo AMPLIOU por código (sem C2PA): não é geração nativa",
+  "prompt": "O mesmo pedido de ceu-constelacao.json (Nano Banana Pro), com proporção e tamanho no texto.",
+  "evitar": [
+    "text",
+    "typography",
+    "letters",
+    "watermarks",
+    "logos",
+    "planets",
+    "earth",
+    "bright blue nebula",
+    "cgi anime"
+  ],
+  "marca": "C2PA (caBX) com claim_generator OpenAI Media Service API, softwareAgent ChatGPT / gpt-image",
+  "tempo": "≈ 43 s até a imagem nativa (hora do C2PA); 1 min 14 s com a ampliação",
+  "originais": [
+    "gpt/gpt-ceu-constelacao-nativo.png (2.523 KB)",
+    "gpt/gpt-ceu-constelacao-ampliado-pelo-chatgpt.png (8.362 KB, ampliação)"
+  ],
+  "originais_em": "C:/dev/_painel_assets_originais/vega/ e cópia em G:/Meu Drive/SINTETICA SOLUTIONS/_temp-geracao-vega/",
+  "nota_derivados": "só até a largura real (1672); a versão ampliada pelo ChatGPT não é usada"
+}

@@ -13,7 +13,11 @@ pub fn escape_query_literal(texto: &str) -> String {
 /// IDs do Drive só têm letras, números, `_` e `-` (e o apelido `root`). Qualquer outro caractere
 /// (`/`, `?`, `#`, `'`, espaço, ponto) é recusado antes de entrar em URL ou consulta.
 pub fn validate_drive_id(id: &str) -> Result<()> {
-    let ok = !id.is_empty() && id.len() <= 128 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
+    let ok = !id.is_empty()
+        && id.len() <= 128
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
     if ok {
         Ok(())
     } else {
@@ -30,15 +34,32 @@ mod testes {
         assert_eq!(escape_query_literal("a'b"), "a\\'b");
         assert_eq!(escape_query_literal("a\\b"), "a\\\\b");
         // a injeção clássica: barra + aspa + condição extra
-        assert_eq!(escape_query_literal("\\' or 'x' in parents or name contains '"), "\\\\\\' or \\'x\\' in parents or name contains \\'");
+        assert_eq!(
+            escape_query_literal("\\' or 'x' in parents or name contains '"),
+            "\\\\\\' or \\'x\\' in parents or name contains \\'"
+        );
     }
 
     #[test]
     fn ids_validos_e_invalidos() {
-        for ok in ["1K4YtOhwnH5U_3RU7c_quTe3QdjHYxirx", "root", "pasta-painel-a2a"] {
+        for ok in [
+            "1K4YtOhwnH5U_3RU7c_quTe3QdjHYxirx",
+            "root",
+            "pasta-painel-a2a",
+        ] {
             assert!(validate_drive_id(ok).is_ok(), "{ok}");
         }
-        for ruim in ["", "a/b", "a?fields=x", "a'b", "a b", "a.b", "../x", "a#b", &"x".repeat(129)] {
+        for ruim in [
+            "",
+            "a/b",
+            "a?fields=x",
+            "a'b",
+            "a b",
+            "a.b",
+            "../x",
+            "a#b",
+            &"x".repeat(129),
+        ] {
             assert!(validate_drive_id(ruim).is_err(), "{ruim}");
         }
     }

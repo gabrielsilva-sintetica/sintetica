@@ -1,0 +1,35 @@
+{
+  "id": "g4-grade-perspectiva",
+  "origem": {
+    "tipo": "gerado_ia",
+    "gerador": "Gemini (gemini-3-pro-image / Nano Banana Pro)",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "resolucao_alvo": "4K (3840x2160)",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\4k\\g4-grade-perspectiva.jpg",
+    "prompt": "Background for an empty-queue scene in a dark web interface. A minimal floor grid in one-point perspective: fine light lines on a dark ground plane receding to a vanishing point slightly above the vertical center, line spacing even, lines thin and crisp near the bottom edge and dissolving into darkness toward the horizon. A shallow layer of low ground mist sits on the grid in the middle distance. The upper half is empty black space. Light behaves like a soft glow from beyond the horizon: the far grid lines glow faintly, the near ones are lit from above. Palette: pure black #000000, grid lines off-white #F4F3F0 at low intensity with lilac #B1AAE4 near the horizon, mist in violet #a855f7, a single bronze #c9a38a glint on the horizon line. Soft focus at the left and right edges. Fine film grain. Vast, quiet, waiting.",
+    "evitar": "CGI, cartoon, plastic texture, over-HDR, text, letters, numbers, watermark, logo, frame, border, neon synthwave sun, mountains, palm trees, retro 80s look, faces, objects on the grid, warped lines, impossible perspective",
+    "tamanho_real": "1376x768",
+    "eh_4k_nativo": false,
+    "copia_de": "C:\\dev\\_painel_assets_originais\\vega\\vega-grade-perspectiva.jpg (B8-3)",
+    "procedencia_conferida": "Cópia byte a byte (md5 igual) do master da B8-3, não geração nova da B8-4. Gemini, 1376x768."
+  },
+  "descricao": "Garra (fila vazia): perspectiva minimalista de piso com grade luminosa e névoa rasteira desvanecendo na escuridão.",
+  "uso": "Sem uso na página /vega (biblioteca). Uso planejado pelo autor: Fundo decorativo da fila vazia da Garra (/vega)",
+  "derivados": [
+    {
+      "arquivo": "g4-grade-perspectiva-1280.webp",
+      "formato": "webp",
+      "largura": 1280,
+      "pesoBytes": 17482
+    },
+    {
+      "arquivo": "g4-grade-perspectiva-1280.avif",
+      "formato": "avif",
+      "largura": 1280,
+      "pesoBytes": 13926
+    }
+  ],
+  "tamanho_real": "1376x768",
+  "em_uso_na_pagina": false
+}

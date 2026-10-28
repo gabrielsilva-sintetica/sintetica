@@ -1,0 +1,71 @@
+{
+  "id": "g3-particulas-proximas",
+  "origem": {
+    "tipo": "codigo",
+    "gerador": "Desenho procedural por código (SVG com 40 círculos de gradiente radial, semente fixa 42, rasterizado com sharp). Não é geração de IA: o prompt abaixo foi o pedido, não o que gerou a peça.",
+    "data": "2026-10-28",
+    "proporcao": "16:9",
+    "resolucao_alvo": "4K (3840x2160)",
+    "master": "C:\\dev\\_painel_assets_originais\\vega\\4k\\g3-particulas-proximas.png",
+    "prompt": "Foreground layer for the nearest depth plane of a dark web interface hero, meant to be composited with screen blending over other layers. Sparse, larger glowing particles close to the camera: about forty soft out-of-focus light orbs of varied sizes, a handful slightly sharper, scattered mostly along the left and right thirds, almost none in the center third. Everything else is pure black. Light behaves like near particles catching a cool rim light: each orb has a brighter edge and a softer core. Palette: pure black #000000 background, orbs in lilac #B1AAE4 and violet #a855f7, three or four in warm bronze #c9a38a, the sharpest ones off-white #F4F3F0. Fine film grain. Floating, intimate, close.",
+    "evitar": "CGI, cartoon, plastic texture, over-HDR, text, letters, numbers, watermark, logo, frame, border, hexagonal bokeh, lens flare streaks, stars with spikes, faces, recognizable shapes, any background color other than black",
+    "tamanho_real": "3840x2160",
+    "eh_4k_nativo": true,
+    "script": "assets-src/painel/vega/g3-particulas-proximas.gerador.mjs",
+    "procedencia_conferida": "O script do Antigravity grava exatamente este master (3840x2160 rgba) e ainda o copiava para a pasta \"gemini\" do Drive. Sem C2PA porque não houve gerador de IA."
+  },
+  "descricao": "Visão (camada 3, nova): ~40 orbs de luz desfocados próximos à câmera nas bordas laterais, para blend screen sobre o herói.",
+  "uso": "Sem uso na página /vega (biblioteca). Uso planejado pelo autor: Camada 3 de primeiro plano no hero da aba Visão (/vega)",
+  "derivados": [
+    {
+      "arquivo": "g3-particulas-proximas-1280.webp",
+      "formato": "webp",
+      "largura": 1280,
+      "pesoBytes": 6256
+    },
+    {
+      "arquivo": "g3-particulas-proximas-1280.avif",
+      "formato": "avif",
+      "largura": 1280,
+      "pesoBytes": 4808
+    },
+    {
+      "arquivo": "g3-particulas-proximas-1920.webp",
+      "formato": "webp",
+      "largura": 1920,
+      "pesoBytes": 11048
+    },
+    {
+      "arquivo": "g3-particulas-proximas-1920.avif",
+      "formato": "avif",
+      "largura": 1920,
+      "pesoBytes": 6440
+    },
+    {
+      "arquivo": "g3-particulas-proximas-2560.webp",
+      "formato": "webp",
+      "largura": 2560,
+      "pesoBytes": 16778
+    },
+    {
+      "arquivo": "g3-particulas-proximas-2560.avif",
+      "formato": "avif",
+      "largura": 2560,
+      "pesoBytes": 8074
+    },
+    {
+      "arquivo": "g3-particulas-proximas-3840.webp",
+      "formato": "webp",
+      "largura": 3840,
+      "pesoBytes": 31156
+    },
+    {
+      "arquivo": "g3-particulas-proximas-3840.avif",
+      "formato": "avif",
+      "largura": 3840,
+      "pesoBytes": 11785
+    }
+  ],
+  "tamanho_real": "3840x2160",
+  "em_uso_na_pagina": false
+}

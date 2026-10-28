@@ -1,16 +1,17 @@
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use regex::Regex;
-use std::sync::OnceLock;
 use crate::erro::DominioError;
 use crate::schemas::validar_json_task_packet;
+use regex::Regex;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::sync::OnceLock;
 
 static REGEX_BRANCH: OnceLock<Regex> = OnceLock::new();
 static REGEX_REF_COMMIT: OnceLock<Regex> = OnceLock::new();
 static REGEX_PACKET_CODE: OnceLock<Regex> = OnceLock::new();
 
 fn regex_branch() -> &'static Regex {
-    REGEX_BRANCH.get_or_init(|| Regex::new(r"^(feat|fix|chore|assets|polish)/[a-z0-9._-]+$").unwrap())
+    REGEX_BRANCH
+        .get_or_init(|| Regex::new(r"^(feat|fix|chore|assets|polish)/[a-z0-9._-]+$").unwrap())
 }
 
 fn regex_ref_commit() -> &'static Regex {
@@ -130,13 +131,18 @@ impl TaskPacket {
                     item.id
                 )));
             }
-            if !matches!(item.verify.as_str(), "command" | "manual" | "file_exists" | "grep") {
+            if !matches!(
+                item.verify.as_str(),
+                "command" | "manual" | "file_exists" | "grep"
+            ) {
                 return Err(DominioError::PacketInvalido(format!(
                     "Item de aceite '{}' com tipo de verificação inválido: '{}'",
                     item.id, item.verify
                 )));
             }
-            if item.verify == "command" && item.command.as_ref().map_or(true, |c| c.trim().is_empty()) {
+            if item.verify == "command"
+                && item.command.as_ref().map_or(true, |c| c.trim().is_empty())
+            {
                 return Err(DominioError::PacketInvalido(format!(
                     "Item de aceite '{}' com verify='command' exige comando não vazio",
                     item.id
@@ -145,7 +151,10 @@ impl TaskPacket {
         }
 
         // 5. Camada de orçamento (budget_hint)
-        if !matches!(self.budget_hint.layer.as_str(), "scout" | "worker" | "manager") {
+        if !matches!(
+            self.budget_hint.layer.as_str(),
+            "scout" | "worker" | "manager"
+        ) {
             return Err(DominioError::PacketInvalido(format!(
                 "Camada de orçamento inválida: '{}'. Esperado scout, worker ou manager",
                 self.budget_hint.layer
@@ -179,7 +188,10 @@ impl TaskPacket {
     }
 
     /// Verifica que nenhuma regra de touch intersecta com do_not_touch
-    pub fn validar_sem_intersecao_touch(touch: &[String], do_not_touch: &[String]) -> Result<(), DominioError> {
+    pub fn validar_sem_intersecao_touch(
+        touch: &[String],
+        do_not_touch: &[String],
+    ) -> Result<(), DominioError> {
         let normalizar = |p: &str| -> String {
             p.trim()
                 .trim_end_matches("/**")
@@ -200,7 +212,9 @@ impl TaskPacket {
                 }
 
                 // Subpasta ou prefixo mútuo
-                if (t_norm.starts_with(&format!("{}/", d_norm))) || (d_norm.starts_with(&format!("{}/", t_norm))) {
+                if (t_norm.starts_with(&format!("{}/", d_norm)))
+                    || (d_norm.starts_with(&format!("{}/", t_norm)))
+                {
                     return Err(DominioError::PacketInvalido(format!(
                         "Conflito de escopo: touch '{}' intersecta com do_not_touch '{}'",
                         t, d

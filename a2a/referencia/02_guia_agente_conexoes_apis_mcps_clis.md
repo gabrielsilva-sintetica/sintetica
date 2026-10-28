@@ -117,6 +117,14 @@ EOF
 colab drivemount -s NOME
 ```
 
+## 8. Geração de imagem e vídeo (ChatGPT, Grok Imagine e Antigravity)
+- **Qual gerador para quê:** contrato 11 do painel (`painel/contratos/11_geracao_de_midia_e_frontend.md`): Gemini para 4K e animação complexa, GPT para peça elaborada, Grok para volume simples.
+- **Login:** o humano faz o login no navegador (ChatGPT e Grok) e no Antigravity (conta Google). O agente nunca digita senha, não aceita termo nem compra.
+- **Rotina:** `C:devaprendizado_frontend	oolkitsgeracao-de-imagens
+avegador.md` (pedido, download, conferência, descritor, catálogo `componentes`).
+- **API:** só documentada, sem chave (navegador primeiro).
+- **Kit do painel:** `agentes/geracao/README.md`.
+
 ## Regras de performance e erro-zero
 
 1. **Nunca** rode GPU/CPU pesado no computador local do agente se o Colab estiver disponível.

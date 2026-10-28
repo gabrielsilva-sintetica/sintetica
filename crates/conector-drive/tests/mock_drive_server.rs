@@ -28,7 +28,10 @@ pub async fn start_mock_server(state: MockDriveState) -> (SocketAddr, tokio::tas
         // OAuth token endpoint
         .route("/oauth/token", post(handle_token))
         // Drive v3 files endpoints
-        .route("/drive/v3/files", get(handle_list_files).post(handle_create_folder))
+        .route(
+            "/drive/v3/files",
+            get(handle_list_files).post(handle_create_folder),
+        )
         .route(
             "/drive/v3/files/{id}",
             get(handle_get_or_download_file)
@@ -86,7 +89,10 @@ async fn handle_create_folder(
 ) -> impl IntoResponse {
     let id = format!("folder-{}", uuid::Uuid::new_v4());
     let mut files = state.files.write().await;
-    let name = payload.get("name").and_then(|n| n.as_str()).unwrap_or("nova-pasta");
+    let name = payload
+        .get("name")
+        .and_then(|n| n.as_str())
+        .unwrap_or("nova-pasta");
     let parents = payload.get("parents").cloned();
 
     let folder_obj = json!({
@@ -184,7 +190,10 @@ async fn handle_initiate_upload(
     let location = format!("http://{}/upload/session/{}", host, session_id);
 
     // Salva metadados prévios
-    let name = payload.get("name").and_then(|n| n.as_str()).unwrap_or("arquivo");
+    let name = payload
+        .get("name")
+        .and_then(|n| n.as_str())
+        .unwrap_or("arquivo");
     let file_id = format!("file-{}", session_id);
     let mut files = state.files.write().await;
     files.insert(
@@ -318,8 +327,14 @@ fn parse_content_range(header_str: &str) -> (u64, u64, u64) {
 
     let total = total_part.parse::<u64>().unwrap_or(0);
     let mut range_split = range_part.split('-');
-    let start = range_split.next().and_then(|s| s.parse::<u64>().ok()).unwrap_or(0);
-    let end = range_split.next().and_then(|s| s.parse::<u64>().ok()).unwrap_or(0);
+    let start = range_split
+        .next()
+        .and_then(|s| s.parse::<u64>().ok())
+        .unwrap_or(0);
+    let end = range_split
+        .next()
+        .and_then(|s| s.parse::<u64>().ok())
+        .unwrap_or(0);
 
     (start, end, total)
 }
