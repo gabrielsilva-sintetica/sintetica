@@ -18,7 +18,7 @@ Agente: Claude Code (agente de merge), sem subagentes.
 | Versão publicada `feat/painel-deploy` (até `734b8ce`) | C1 (Fly e Vercel), B9 (ligação real), alerta de chaves, Drive para o agente, checagem real de conexões, travas removidas, terminal do agente, BASE ampliada, kit do Grok, estado de produção nos MDs de ambiente |
 | Planejamento da main | `painel/README.md`, `painel/branches/{README,00_COMO_DESPACHAR,B8-4_*}.md` e o plano curto da B9 que o Antigravity deixou no worktree da B8 |
 
-Commits na main: `3bf1d27` (B8, B11 e B12 sobre `c8099af`), `be6088f` (junta a versão publicada `4e490a8`), `bf709b8` (junta `734b8ce`) e o commit final deste relatório (costuras com a versão publicada, Vega ligado, barra de vida, correções).
+Commits na main: `3bf1d27` (B8, B11 e B12 sobre `c8099af`), `be6088f` (junta a versão publicada `4e490a8`), `bf709b8` (junta `734b8ce`), `a39b0f8` (costuras com a versão publicada, Vega ligado, barra de vida, correções) e o commit com os resultados deste relatório.
 
 ## 2. Costuras
 | Costura | Como ficou |
@@ -56,7 +56,28 @@ Commits na main: `3bf1d27` (B8, B11 e B12 sobre `c8099af`), `be6088f` (junta a v
 | B12 dizia que a senha do banco remoto não estava nesta máquina | está no `.env.local` do worktree da A2; nota no MD da B12 |
 
 ## 5. Testes (saídas)
-_(preenchido abaixo)_
+Rodados uma vez antes (main `c8099af`) e uma vez no fim, sobre a árvore do commit `a39b0f8`. Banco de teste: container `painel-api-postgres-test`, banco `painel_test` com as 7 migrations.
+
+| Teste | Antes (`c8099af`) | Depois (`a39b0f8`) |
+|---|---|---|
+| `npm test -w @painel/contracts` | 109/109 | 109/109 |
+| `npm test -w services/agente` | 105/105 | **114/114** (os da versão publicada, os 2 da B12 e o da B8) |
+| `npm test -w packages/vega` | não existia | 60/60 |
+| `npm test -w painel-web` (vitest) | não existia | **261/261** (17 arquivos; inclui `vega-ao-vivo` e `barra-de-vida-custo`) |
+| `npm run typecheck` (5 workspaces) | sem erro | sem erro |
+| `npm run build -w painel-web` | ok | ok; `/vega` 9,72 kB, First Load 131 kB |
+| `npx playwright test -c packages/vega/playwright.config.ts` | não existia | **19 passed** duas vezes seguidas; fps Visão 60, Mapa 60, Abertura 60 |
+| `npm run test:e2e -w painel-web` (pilha real: Postgres, API, agente falso, Next) | não existia | **11 passed** |
+| Varredura de hidratação (11 rotas × 4 rodadas, build de produção) | erro #418 em `/` e `/colab` | **nenhum erro de página** |
+| `node --test agentes/frontend/test/importar.test.mjs` | não existia | 5/5 |
+| `cargo test --workspace` | 76 ok, 1 ignorado | **114 ok**, 2 ignorados (testes reais do Drive) |
+| `cargo fmt --all --check` | vermelho | limpo |
+| `cargo clippy --workspace --all-targets -- -D warnings` | vermelho | limpo |
+| `npm ls --all` / `npm audit` | 2 vulnerabilidades (`postcss`) | válido / **0 vulnerabilidades** |
+| Contagem de tokens da BASE (`npm run base:contar`) | — | gerente 42.089 (com 31 ferramentas), executor 28.692, batedor 28.711 na BASE da B8/B11/B12; a BASE publicada é maior (guias e integrações) e é medida no deploy |
+| Varredura de segredos do contrato 08 nos 237 arquivos que mudaram | — | 3 achados, todos falsos positivos (o próprio comando no MD da B12 e um teste que confere que a resposta **não** tem `ghp_`) |
+
+**Commits da `feat/painel-deploy` que ficaram para o próximo merge:** `22f15df` e `5293dc1` (regras R10 e R11, aceite sem trava). Juntos com a main, eles deixam 8 testes vermelhos (5 nos contratos, 3 no agente): as fixtures de packet mudaram de inválidas para válidas, mas o esquema, os validadores e o `packet.ts` correspondentes ainda estão sem commit no worktree do deploy. A sessão do deploy junta a main quando terminar essa mudança.
 
 ## 6. Fora da main
 - `scripts/processar-assets-4k.mjs` do worktree da B8: uso único (caminhos absolutos do worktree, depende do `sharp`); o que ele produziu já entrou, e o kit `imagem_para_web.sh` faz o mesmo.
