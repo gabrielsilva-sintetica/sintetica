@@ -43,7 +43,9 @@ Frase de confirmação (campo `summary`): uma linha em PT-BR com o que vai acont
 |---|---|---|
 | Escrita "básica" e estrutural: esqueleto, CRUD, endpoints, boilerplate, config de build/infra, testes de rotina | **Cursor Cloud Agent** | barato, paralelo, worktree isolada; devolve commit/PR |
 | Planejar, decidir arquitetura, lógica difícil, integrar várias peças, debugging difícil | **Claude Code** (conta com limite livre) | raciocínio |
-| Front-end de alto nível, polimento visual, ativos 4K, maquetes | **Antigravity** | Nano Banana, navegador integrado |
+| Front-end de alto nível, polimento visual | **Antigravity** | navegador integrado; é também a rota da Gemini |
+| Gerar imagem, vídeo ou componente visual | a faixa do **contrato 11 §1**: **Gemini** (4K e animação complexa), **GPT** (peça elaborada e artística), **Grok** (peça simples, em volume) | o melhor modelo para cada peça; navegador primeiro, API quando o navegador não basta. Antes de gerar, consultar a coleção `componentes` |
+| Conhecimento e receitas de front-end | repositório `gabrielsilva-sintetica/aprendizado-frontend` (só leitura, pelas ferramentas de repositório; porta de entrada no contrato 11 §5) | é a escola de front-end da Sintetica, até ser absorvida |
 | Tarefa que mistura navegador + script + terminal | Claude Code ou Antigravity | conforme a conta e o limite |
 | Processamento pesado/GPU: mídia, conversão, bases grandes, builds de teste grandes, renderização | **Colab** (via `a2a-colab`) | tira peso do computador |
 | Fluxo fixo e previsível (futuro) | **Sim Studio** | menos token que conversa livre |

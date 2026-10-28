@@ -25,6 +25,8 @@
 | `B8-3_feat-painel-vega-acabamento-final.md` + `B8-3_NAO_MODIFICAR.md` + `B8-3_MELHORAR.md` | `feat/painel-vega` (mesmo worktree) | **Antigravity** | B (terceira passada: o que não desfazer, pendências da verificação, geração de imagem e vídeo para todos os componentes) |
 | `B9_feat-painel-ligacao-real.md` | `feat/painel-ligacao-real` | **Antigravity** | B (fecho: chat real, BFF com SSE, telas B2/B3 ligadas à API, sem dado falso) |
 | `B10_feat-painel-agente-v2.md` | `feat/painel-agente-v2` | Claude Code | B (fecho: o agente enxerga código, Supabase, Drive e o painel) |
+| `B11_feat-geracao-multimodelo.md` | `feat/geracao-multimodelo` (+ `docs/geracao-multimodelo` no front-end) | Claude Code | avulsa (GPT e Grok no fluxo de geração, ao lado da Gemini; contrato 11) |
+| `B12_feat-painel-frontend-ligado.md` | `feat/painel-frontend-ligado` | Claude Code | avulsa (fase 1: o painel lê o front-end, contrato 11 na BASE, coleções no Supabase) |
 | `C1_feat-painel-deploy.md` | `feat/painel-deploy` | Claude Code | C (infra viva) |
 | `99_PROMPT_AGENTE_DE_MERGE.md` | a main | Claude Code (agente separado) | fim de cada onda |
 

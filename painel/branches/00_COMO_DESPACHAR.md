@@ -20,6 +20,8 @@
 | B8-3 `feat/painel-vega` (passada 3, mesmo worktree) | **Antigravity** | geração de imagem e vídeo e acabamento final; respeita `B8-3_NAO_MODIFICAR.md` |
 | B9 `feat/painel-ligacao-real` | **Antigravity** | ligar chat e telas à API real (BFF com SSE, sem fallback de dado falso) |
 | B10 `feat/painel-agente-v2` | **Claude Code (daqui)** | ferramentas novas do agente (repositório vivo, coleções, Drive, conexões) |
+| B11 `feat/geracao-multimodelo` | **Claude Code (daqui)** | dirige o navegador do app logado no ChatGPT e no Grok; mexe em dois repositórios |
+| B12 `feat/painel-frontend-ligado` | **Claude Code (daqui)** | BASE do agente, listas de repositórios (infra viva) e coleções no Supabase |
 | B4 `feat/colab-runner` | **Claude Code (daqui, WSL)** | a CLI do Colab só roda no WSL |
 | C1 `feat/painel-deploy` | **Claude Code (daqui)** | infra viva (Fly, Vercel, segredos) |
 | Merge de cada onda | **Claude Code (agente separado)** | único que edita a main |
@@ -61,6 +63,8 @@ da resposta é o estado do Git.
 | B8-2 | `feat/painel-vega` (abra `C:\dev\Sintetica-wt\painel-vega`; não corte worktree novo) | `B8-2_feat-painel-vega-alto-nivel.md` |
 | B8-3 | `feat/painel-vega` (o mesmo worktree) | `B8-3_feat-painel-vega-acabamento-final.md` (lê `B8-3_NAO_MODIFICAR.md` e `B8-3_MELHORAR.md`) |
 | B9 | `feat/painel-ligacao-real` | `B9_feat-painel-ligacao-real.md` (só depois do merge da onda B) |
+| B11 | `feat/geracao-multimodelo` (e `docs/geracao-multimodelo` no `C:\dev\aprendizado_frontend`) | `B11_feat-geracao-multimodelo.md` (deixe o ChatGPT e o Grok logados no navegador do app antes) |
+| B12 | `feat/painel-frontend-ligado` | `B12_feat-painel-frontend-ligado.md` |
 No Antigravity, abra a pasta do worktree (`C:\dev\Sintetica-wt\<slug>`) como workspace depois que o agente a criar; um workspace por branch.
 
 ## Agente em nuvem (Cursor Cloud, VM do Colab)

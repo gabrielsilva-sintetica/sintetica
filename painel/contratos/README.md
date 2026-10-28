@@ -15,5 +15,6 @@
 | `08_seguranca_acesso_e_segredos.md` | Login, tokens, segredos (só nomes), regras | todas |
 | `09_identidade_visual_e_front.md` | Tokens da marca, stack e telas | A5, A6, B1–B3 |
 | `10_vega_personagem_e_voz.md` | O agente Vega: quem é (monograma, estrela secundária, garra, máscara), voz, brincadeira, estados, abertura e conexões com o A2A; entra na BASE do agente | o agente (via contrato 07), B8 e B8-2, B1–B3 e B7 na adoção |
+| `11_geracao_de_midia_e_frontend.md` | Qual gerador para quê (Gemini, GPT, Grok), do gerado ao código, catálogo `componentes` e as fases da ligação com o repositório de front-end (ligado, alimentado, absorvido); entra na BASE do agente | o agente (via contrato 07), B11, B12, toda branch de ativo |
 
 Conexões: parte de `a2a/api-claude/` (camadas), `a2a/02_referencia_stack_k2con_para_o_painel.md` (stack) e `C:\dev\sintetica_site\app\globals.css` (tokens).

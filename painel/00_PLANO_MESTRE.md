@@ -46,6 +46,8 @@ Drive: só arquivo grande quando houver necessidade (ID e link; índices em MD n
 | D10 | Identificadores e JSON em inglês; interface e docs em PT-BR | tipos gerados e ferramentas externas; leitura humana em português | **minha** |
 | D11 | Nome padrão de ADR/MD: sem códigos internos de regra (por extenso) | você pediu isso | seguindo você |
 | D12 | **O agente do painel se chama Vega**: monograma da marca em luz branca como rosto (revisão de 2026-10-28; a estrela ficou secundária), garra e máscara como brincadeira interna com o Vega do Street Fighter, só desenhadas no traço da marca. Personagem, voz e brincadeira no contrato 10, que entra na BASE do agente; construção na B8 | metáfora da estrela-guia e as três lâminas parecidas com as três barras da marca; uso interno, sem registro | **decidido pelo Gabriel** (2026-10-28); o ADR sai no merge da onda B |
+| D13 | **Geração em três faixas** (contrato 11 §1): Gemini (Nano Banana Pro, Omni ou Veo) para 4K e animação complexa; GPT (GPT Image 2.5) para peça elaborada e artística; Grok (Grok Imagine, imagem e vídeo) para peça simples em volume. Navegador logado primeiro, API quando não basta, qualidade mais alta sempre. Gera-se muito componente e ele vira código onde fizer sentido | cada modelo no que faz melhor; volume barato no Grok; o GPT tem hoje o modelo de imagem mais avançado | **decidido pelo Gabriel** (2026-10-28); construção na B11; o ADR sai no merge dela |
+| D14 | **O repositório de front-end fica ligado ao painel** e é absorvido depois (contrato 11 §5): fase 1 ligado (leitura pelo GitHub, contrato 11 na BASE, coleções `componentes` e `conhecimento_frontend`); fase 2 alimentado a cada rodada de treinamento; fase 3 absorvido no monorepo, com o subagente de front-end do Vega (nome depois) | o front-end ainda treina mais uma rodada, mas o Vega já precisa dele para fazer software de alto nível | **decidido pelo Gabriel** (2026-10-28); fase 1 na B12; o ADR sai no merge dela |
 
 ## 4. Estrutura do repositório (alvo)
 ```
@@ -84,6 +86,8 @@ Já existem: `a2a/`, `contexto/`, `processo/`, `continuidade/`.
 | | B6 | `feat/painel-drive` | **Antigravity** | `crates/conector-drive` | autorização Google |
 | | B7 | `feat/painel-polimento-visual` | **Antigravity** | `packages/ui` (só acréscimos), shell, login, ativos aplicados | A5, A6 |
 | | B8 | `feat/painel-vega` | Claude Code (passada 1) → **Antigravity** (B8-2) → verificação do Claude Code → **Antigravity** (B8-3, geração e acabamento final) | `packages/vega`, página Vega, contrato 10 na BASE do agente | A4, A5, contrato 10 |
+| **Avulsas** (depois do merge da B, em paralelo) | B11 | `feat/geracao-multimodelo` (+ `docs/geracao-multimodelo` no front-end) | Claude Code (navegador logado no ChatGPT e no Grok) | `agentes/geracao`, `docs/integracoes/geracao-de-midia.md`; no front-end, `toolkits/geracao-de-imagens` e os rituais | contrato 11 |
+| | B12 | `feat/painel-frontend-ligado` | Claude Code | linha do contrato 11 na BASE, listas de repositórios, `agentes/frontend`, coleções no Supabase | contrato 11, B10 |
 | **C** | C1 | `feat/painel-deploy` | Claude Code | `infra/` (**infra viva**) | A e B mergeadas |
 | Merge | 99 | agente de merge (um por onda) | Claude Code | a main | todas da onda |
 **Divisão (decisão do Gabriel, 2026-10-28):** componentes, APIs e estrutura de integrações vão para o **Antigravity** (tokens baratos); decisão de arquitetura, API do Claude, infra viva (Supabase, Fly, Vercel), WSL/Colab e merge ficam no **Claude Code**; código básico repetível vai para o **Cursor Cloud** depois que B5 existir. Agente em nuvem commita e dá push na própria branch de trabalho; agente local não commita até o fim.
@@ -109,9 +113,11 @@ Workspaces da raiz · schemas canônicos × pacote × API × CLI · API × banco
 6. Cursor (B5): qual interface a conta tem; repositório de teste.
 7. Colab (B4): login no WSL; credencial do GitHub para a VM.
 8. Trocar a `painel-dev` (colada no chat) até 2026-11-20.
+9. Geração (B11): login no ChatGPT e no Grok no navegador do app do Claude; se quiser as rotas de API, a conta e o projeto da OpenAI e da xAI (as chaves ficam só no ambiente).
+10. Front-end ligado (B12): dar ao token de leitura do GitHub (`GITHUB_READ_TOKEN`) acesso ao `aprendizado-frontend`; OK para criar as coleções `componentes` e `conhecimento_frontend`.
 
 ## 10. Fora do escopo agora (próximo passo, depois de testar)
-CRM da Sintetica · agente conversacional de WhatsApp para atualizar clientes · fluxos no Sim Studio · agentes complexos (Veluna) enviando e recebendo dados. O painel nasce com `connections` e `commands` genéricos para recebê-los.
+Fase 3 da ligação com o front-end (absorção no monorepo e o subagente de front-end do Vega, contrato 11 §5) · CRM da Sintetica · agente conversacional de WhatsApp para atualizar clientes · fluxos no Sim Studio · agentes complexos (Veluna) enviando e recebendo dados. O painel nasce com `connections` e `commands` genéricos para recebê-los.
 
 ## 11. Riscos
 - **Elo mais incerto: o Grok observar terminais e operar o Cursor** (não há API estável descrita). Mitigação: o contrato é o mesmo, o CLI `a2a` é simples, e B5 valida a interface real antes de prometer.
