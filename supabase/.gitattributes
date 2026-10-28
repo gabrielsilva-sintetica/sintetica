@@ -1,0 +1,2 @@
+# Scripts e SQL sempre com quebra de linha LF (no Windows o Git converteria para CRLF e o bash quebraria).
+* text=auto eol=lf

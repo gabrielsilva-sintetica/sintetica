@@ -1,7 +1,7 @@
 # A2 — feat/painel-supabase — MD de execução
 
 ## RETOMADA
-- **Estado (2026-10-28):** T1 e T2 **feitos** (teste local 78/78 nos dois cenários). T4 e T5 **escritos, com lacunas que dependem do projeto remoto**. T3 **BLOQUEADO**: o Claude Code negou a criação do projeto `sintetica-painel` (permissão de "modificar recurso compartilhado"); nada foi criado no Supabase. T6 em andamento (push do trabalho local como ponto de segurança).
+- **Estado (2026-10-28):** T1 e T2 **feitos** (teste local 78/78 nos dois cenários). T4 e T5 **escritos, com lacunas que dependem do projeto remoto**. T3 **BLOQUEADO**: o Claude Code negou a criação do projeto `sintetica-painel` (permissão de "modificar recurso compartilhado"); nada foi criado no Supabase. T6: push parcial feito como ponto de segurança (commit `a015ee1` em `origin/feat/painel-supabase`, depois o commit do `.gitattributes`; ver `git log`). Falta o push final com o remoto aplicado.
 - **Próximo ato:** o Gabriel libera a criação do projeto (permissão no Claude Code, ou roda o comando da seção "Bloqueio"). Depois: gerar `.env.local`, `projects create`, `link`, `db push`, `db query -f verifica.sql`, teste REST (A2-2, A2-3, A2-6), Vault (T4), fechar `supabase.md` e a env table, commit e push.
 - **Worktree:** `C:\dev\Sintetica-wt\painel-supabase` · **Branch:** `feat/painel-supabase` (base `origin/main` a105a12)
 - **Natureza:** infra viva. Migration e env table sobem com commit e push na branch da tarefa.
