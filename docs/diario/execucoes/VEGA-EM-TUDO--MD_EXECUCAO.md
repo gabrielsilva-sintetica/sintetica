@@ -1,14 +1,14 @@
 # Vega e identidade visual em TODAS as telas do painel — MD de execução
 
 ```
-RETOMADA (2026-10-28, chat "Painel | Vega em todas as telas", aberto pelo "Painel A2A | Controle"; sucede o local_61fddb63)
-Branch: feat/painel-vega-em-tudo        Worktree: C:\dev\Sintetica-wt\painel-vega-em-tudo
-Base: e40f995 (já tem 980270e, 84cbe64, e40f995 da main). Falta só o f90ee10 (docs) da origin/main.
-Ato 1 (feito): git diff comparado com a §4. Tudo o que a tabela da §4 lista está no disco, e nada além dela
-       (33 arquivos, +1460/-376). FundoDoNucleo.tsx e NucleoDaHome.tsx já não existem em components/vega/.
-       Commit de checkpoint com push desta branch.
-Próximo ato: cherry-pick 170ec38 (seções) → §5 → §6 → §7 testes → merge origin/main → merge na main → deploy → capturas.
-Agente: Claude Code, sem subagentes.
+RETOMADA (2026-10-28, fim da sessão "Painel | Vega em todas as telas")
+Branch: feat/painel-vega-em-tudo (juntada na main com --no-ff: 7efec91; push feito)
+Publicado: bash infra/deploy-web.sh da main 7efec91. O CSS no ar tem as classes novas (conferido no navegador).
+Testes: §11 todos verdes (typecheck, 261 + 60 + 111 unitários, build, 19 Playwright do Vega a 60 fps, 11 e2e da pilha real).
+Capturas: docs/diario/execucoes/capturas/vega-em-tudo/ (1440×900 e 375×812, demonstração local do mesmo código).
+NÃO FEITO: captura das telas NO AR. O navegador do app não tem a sessão do Gabriel salva e o agente não digita senha;
+           o Gabriel confere no ar (decisão dele registrada na main, d4b1bae).
+Próximo ato: nada desta branch. Itens dos outros chats na §12.
 ```
 
 ## 1. Por que existe
@@ -133,10 +133,10 @@ npm run test:e2e -w painel-web          # 11 (pilha real)
 - [x] Base visual (`packages/ui`) e Tailwind
 - [x] Agentes e Execuções aplicadas e conferidas com captura
 - [x] Conexões, Projetos, Tarefas, Colab, Continuidade, Custos, chat (painel de atividade), carregando, erro e 404 aplicados no código — **sem conferência no navegador**
-- [ ] §5 problemas abertos
-- [ ] §6 componentes do kit restantes e telas que só ganharam cabeçalho
-- [ ] §7 testes
-- [ ] §8 merge, push e publicação
+- [x] §5 problemas abertos (Conexões não era defeito; chat e celular corrigidos)
+- [x] §6 componentes do kit restantes e telas que só ganharam cabeçalho
+- [x] §7 testes (§11)
+- [x] §8 merge, push e publicação (captura no ar: não feita, ver RETOMADA)
 
 ## 10. Sessão "Painel | Vega em todas as telas" (2026-10-28, continuação)
 Diário por tópico (o mais novo embaixo).
@@ -207,3 +207,11 @@ PAINEL_API_BIN=…/painel-deploy/target/debug/painel-api.exe npm run test:e2e -w
 - e2e: antes de passar, 2 falhas que vinham da main (não desta branch): o login novo trocou os rótulos ("Senha de Acesso" →
   "Senha", botão "Entrar no comando") e a abertura do Vega (uma vez por sessão) cobria o botão de enviar do chat. Testes
   adaptados: rótulos novos em `chat-real.spec.ts` e, em `apoio.ts › entrar`, a abertura marcada como vista na sessão.
+
+## 12. Fechamento
+- Merge na main `7efec91` (push), publicação pela `infra/deploy-web.sh`; a interface no ar carrega as classes novas.
+- Avisados: chat da main (pontos do chat, publicação) e chat de Clientes/CRM (base na `origin/main`, classes comuns).
+- Fica com o chat da main: tirar o `calc`/margem do `.raiz` do chat, `IconeDoAgente` na rede da home, vídeo de celular do login.
+- Fica com o chat de Clientes/CRM: `CommandPalette` sem estilo em linha.
+- Achado sem dono: com `NEXT_PUBLIC_PAINEL_DEMO=1` no build, a home não pré-renderiza (`a[d] is not a function`); o build
+  normal e o de produção passam. Só afeta quem constrói em modo de demonstração.
