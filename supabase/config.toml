@@ -1,0 +1,24 @@
+# Configuração do projeto Supabase do painel A2A (Sintetica). Só o que importa; o resto usa o padrão da CLI.
+# Este project_id é o nome do ambiente LOCAL (Docker); o projeto remoto é identificado por SUPABASE_PROJECT_REF.
+project_id = "painel-supabase"
+
+[api]
+enabled = true
+port = 54321
+# `painel` precisa estar exposto para o Grok chamar as funções por RPC (Content-Profile: painel).
+# As tabelas continuam fechadas: anon/authenticated sem privilégio e service_role só com EXECUTE nas funções.
+schemas = ["public", "graphql_public", "painel"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+# Mesma versão do projeto remoto (Postgres 17).
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]

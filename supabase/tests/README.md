@@ -1,0 +1,20 @@
+# `supabase/tests/` — testes do banco do painel
+
+| Arquivo | Para que serve |
+|---|---|
+| `verifica.sql` | prova as garantias do banco: RLS nas 20 tabelas, papéis sem acesso a tabelas, `service_role` só com `EXECUTE` nas 12 funções, restrições de status, idempotência, um evento de exemplo por tipo (17), lote duplicado, comando → `pull_commands` → `ack_command`, packet `dispatched` → `claim` → `complete` com evidência, contas. Roda no local e no remoto; **não deixa dado** (rollback); termina com erro se algo falhar |
+| `run_local.sh` | teste local completo em Postgres 16 no Docker: sobe o contêiner, aplica as migrations, reaplica o seed, roda `verifica.sql` e confere o aviso `NOTIFY` no canal `painel_changes` com duas conexões |
+| `local_roles.sql` | cria `anon`, `authenticated` e `service_role` no Postgres puro (o Supabase já os traz). **Só local** |
+
+## Como rodar
+```bash
+# local (precisa do Docker Desktop ligado), a partir da raiz do worktree
+bash supabase/tests/run_local.sh
+PIOR_CASO=1 bash supabase/tests/run_local.sh   # simula privilégios padrão generosos para os três papéis
+
+# remoto (projeto vinculado com `supabase link`)
+npx supabase db query --linked -f supabase/tests/verifica.sql
+```
+
+## Conexões
+Lê `supabase/migrations/` e `supabase/seed.sql`. Não escreve em nenhum banco além do contêiner local descartável. Sem segredo.
