@@ -9,6 +9,7 @@ COPY CLAUDE.md ./CLAUDE.md
 COPY processo/01_REGRAS_DE_EXECUCAO.md processo/02_EFFICIENCY_RULES.md processo/03_BRANCHES_E_COMMITS.md ./processo/
 COPY contexto/MESTRE_CONTEXTO_SINTETICA.md ./contexto/
 COPY painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md ./painel/contratos/
+COPY services/agente/instrucoes/GUIA_DO_BANCO.md ./services/agente/instrucoes/
 WORKDIR /repo/services/agente
 COPY services/agente/package.json services/agente/package-lock.json ./
 RUN npm ci

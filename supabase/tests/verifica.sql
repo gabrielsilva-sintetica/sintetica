@@ -27,6 +27,20 @@ language sql as $$
   select res || jsonb_build_array(jsonb_build_object('id', p_id, 'ok', coalesce(p_ok, false), 'detail', p_detail))
 $$;
 
+-- Chama uma função de parâmetro p jsonb como service_role. Devolve o JSON em texto ou 'ERR:<sqlstate>|<mensagem>'.
+create or replace function pg_temp.rpc(fn text, args text) returns text
+language sql as $$
+  select pg_temp.run('service_role', format('select painel.%I(%L::jsonb)::text', fn, args))
+$$;
+-- Texto de retorno -> jsonb (nulo se for erro).
+create or replace function pg_temp.jv(r text) returns jsonb
+language sql as $$ select case when r like 'ERR:%' then null else r::jsonb end $$;
+-- O mesmo, já como jsonb (nulo se deu erro).
+create or replace function pg_temp.rj(fn text, args text) returns jsonb
+language sql as $$
+  select case when r like 'ERR:%' then null else r::jsonb end from (select pg_temp.rpc(fn, args) as r) x
+$$;
+
 -- Evento de exemplo válido (contrato 02) de um tipo; `p_extra` sobrescreve/acrescenta campos de topo.
 create or replace function pg_temp.ev(p_type text, p_key text, p_data jsonb, p_extra jsonb default '{}'::jsonb) returns jsonb
 language sql as $$
@@ -68,6 +82,15 @@ declare
   fn       record;
   bad      text;
   v_detail text;
+  j2       jsonb;
+  pj       uuid;
+  dm       uuid;
+  tk       uuid;
+  id1      uuid;
+  cur      text;
+  seen     int;
+  total    int;
+  idsvistos text[];
 begin
   begin  -- subtransação: tudo abaixo é desfeito no fim
     select id into proj from painel.projects where slug = 'painel-a2a';
@@ -76,10 +99,10 @@ begin
 
     ---------------------------------------------------------------- estrutura e permissões
     select count(*) into n from pg_tables where schemaname = 'painel';
-    r := pg_temp.chk(r, 'tabelas_20', n = 20, 'tabelas no schema painel = ' || n);
+    r := pg_temp.chk(r, 'tabelas_22', n = 22, 'tabelas no schema painel = ' || n);
 
     select count(*) into n from pg_tables where schemaname = 'painel' and rowsecurity;
-    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_20', n = 20, 'tabelas com RLS ligada = ' || n);
+    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_22', n = 22, 'tabelas com RLS ligada = ' || n);
 
     select count(*) into n from pg_policies where schemaname = 'painel';
     r := pg_temp.chk(r, 'rls_sem_policy', n = 0, 'policies no painel = ' || n);
@@ -131,10 +154,36 @@ begin
 
     select count(*) into n from pg_proc p join pg_namespace s on s.oid = p.pronamespace
       where s.nspname = 'painel' and has_function_privilege('service_role', p.oid, 'execute')
+        and p.proname in ('upsert_project', 'list_projects', 'upsert_demand', 'list_demands', 'upsert_task', 'list_tasks',
+                          'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record');
+    r := pg_temp.chk(r, 'service_role_executa_as_11_funcoes_uso_rapido', n = 11, 'funções de uso rápido com EXECUTE para service_role = ' || n);
+
+    select string_agg(p.proname, ' ') into bad from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+      where s.nspname = 'painel' and has_function_privilege('service_role', p.oid, 'execute')
         and p.proname not in ('register_agent', 'ingest_event', 'ingest_events', 'ingest_continuity', 'pull_commands',
                               'ack_command', 'get_packet', 'claim_packet', 'complete_packet', 'fail_packet',
-                              'list_accounts', 'set_account_state');
-    r := pg_temp.chk(r, 'service_role_so_executa_o_01b', n = 0, 'outras funções do painel executáveis por service_role = ' || n);
+                              'list_accounts', 'set_account_state',
+                              'upsert_project', 'list_projects', 'upsert_demand', 'list_demands', 'upsert_task', 'list_tasks',
+                              'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record');
+    r := pg_temp.chk(r, 'service_role_so_executa_01b_e_uso_rapido', bad is null, coalesce('outras funções executáveis: ' || bad, 'só as 12 do 01b e as 11 de uso rápido'));
+
+    select string_agg(p.proname, ' ') into bad from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+      where s.nspname = 'painel' and left(p.proname, 1) = '_'
+        and (has_function_privilege('service_role', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute')
+             or has_function_privilege('authenticated', p.oid, 'execute'));
+    r := pg_temp.chk(r, 'auxiliares_internos_sem_execute', bad is null, coalesce('auxiliares executáveis: ' || bad, 'auxiliares _* só do dono'));
+
+    select count(*) into n from information_schema.columns
+      where table_schema = 'painel' and table_name in ('projects', 'demands', 'tasks') and column_name = 'metadata';
+    r := pg_temp.chk(r, 'metadata_em_projects_demands_tasks', n = 3, 'colunas metadata = ' || n);
+    v := pg_temp.run('anon', $q$select painel.upsert_project('{"slug":"x-anon"}'::jsonb)::text$q$);
+    r := pg_temp.chk(r, 'anon_nao_chama_upsert_project', v like 'ERR:42501%', coalesce(v, 'sem erro'));
+    v := pg_temp.run('authenticated', $q$select painel.put_records('{"collection":"x","records":[]}'::jsonb)::text$q$);
+    r := pg_temp.chk(r, 'authenticated_nao_chama_put_records', v like 'ERR:42501%', coalesce(v, 'sem erro'));
+    v := pg_temp.run('service_role', 'select count(*)::text from painel.records');
+    r := pg_temp.chk(r, 'service_role_sem_select_em_records', v like 'ERR:42501%', coalesce(v, 'sem erro'));
+    v := pg_temp.run('service_role', 'select count(*)::text from painel.collections');
+    r := pg_temp.chk(r, 'service_role_sem_select_em_collections', v like 'ERR:42501%', coalesce(v, 'sem erro'));
 
     select count(*) into n from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace s on s.oid = c.relnamespace
       where s.nspname = 'painel' and t.tgname like 'trg\_notify\_%' and not t.tgisinternal;
@@ -409,6 +458,367 @@ begin
     r := pg_temp.chk(r, 'set_account_state_estado_invalido', v like 'ERR:22023|estado_invalido%', v);
     v := pg_temp.run('service_role', $q$select painel.set_account_state('conta-que-nao-existe', 'active')::text$q$);
     r := pg_temp.chk(r, 'set_account_state_conta_inexistente', v like 'ERR:P0002|conta_nao_encontrada%', v);
+
+    ---------------------------------------------------------------- uso rápido: projetos
+    v := pg_temp.rpc('upsert_project', '{"slug":"p2-projeto","name":"Projeto P2","metadata":{"a":1}}');
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    r := pg_temp.chk(r, 'P2-1_upsert_project_cria', j->>'action' = 'created' and j->>'slug' = 'p2-projeto' and j->>'id' is not null, v);
+    pj := (j->>'id')::uuid;
+    v := pg_temp.rpc('upsert_project', '{"slug":"p2-projeto","summary":"resumo novo","status":"paused","metadata":{"b":2}}');
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    select count(*) into n from painel.projects where slug = 'p2-projeto';
+    r := pg_temp.chk(r, 'P2-1_upsert_project_idempotente',
+                     j->>'action' = 'updated' and (j->>'id')::uuid = pj and n = 1
+                     and (select name = 'Projeto P2' and summary = 'resumo novo' and status = 'paused' and metadata = '{"a":1,"b":2}'::jsonb
+                          from painel.projects where id = pj),
+                     v || ' · 1 linha; nome mantido; metadata mesclada');
+    v := pg_temp.rpc('upsert_project', '{"slug":"p2-projeto","metadata":{"a":null}}');
+    r := pg_temp.chk(r, 'upsert_project_metadata_null_remove_chave',
+                     (select metadata = '{"b":2}'::jsonb from painel.projects where id = pj), v);
+    v := pg_temp.rpc('upsert_project', '{"slug":"Projeto Ruim"}');
+    r := pg_temp.chk(r, 'upsert_project_slug_invalido', v like 'ERR:22023|slug_invalido%', v);
+    v := pg_temp.rpc('upsert_project', '{"slug":"p2-ruim","kind":"cliente"}');
+    r := pg_temp.chk(r, 'upsert_project_kind_invalido', v like 'ERR:22023|kind_invalido%', v);
+    v := pg_temp.rpc('upsert_project', '{"slug":"p2-ruim","status":"fechado"}');
+    r := pg_temp.chk(r, 'upsert_project_status_invalido', v like 'ERR:22023|status_invalido%', v);
+    v := pg_temp.rpc('upsert_project', '{"slug":"p2-ruim","metadata":[1]}');
+    r := pg_temp.chk(r, 'upsert_project_metadata_invalido', v like 'ERR:22023|metadata_invalido%', v);
+    v := pg_temp.rpc('upsert_project', '[1]');
+    r := pg_temp.chk(r, 'upsert_project_exige_objeto', v like 'ERR:22023|esperado_objeto%', v);
+    select count(*) into n from painel.projects where slug = 'p2-ruim';
+    r := pg_temp.chk(r, 'upsert_project_erro_nao_grava', n = 0, 'linhas com slug p2-ruim = ' || n);
+
+    select count(*) into total from painel.projects;
+    v := pg_temp.run('service_role', 'select painel.list_projects()::text');   -- sem argumento: p tem padrão {}
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    r := pg_temp.chk(r, 'list_projects_sem_argumento',
+                     j is not null and jsonb_array_length(j->'items') = total and jsonb_typeof(j->'next_cursor') = 'null'
+                     and j->'items'->0 ? 'metadata' and j->'items'->0 ? 'slug',
+                     'projetos: ' || coalesce(jsonb_array_length(j->'items')::text, v) || ' de ' || total);
+    cur := null; seen := 0; idsvistos := '{}';
+    loop
+      j2 := pg_temp.rj('list_projects', jsonb_build_object('limit', 2, 'cursor', cur)::text);
+      exit when j2 is null;
+      seen := seen + jsonb_array_length(j2->'items');
+      idsvistos := idsvistos || array(select e->>'id' from jsonb_array_elements(j2->'items') e);
+      cur := j2->>'next_cursor';
+      exit when cur is null;
+    end loop;
+    r := pg_temp.chk(r, 'P2-1_list_projects_cursor_percorre_tudo_sem_repetir',
+                     seen = total and (select count(distinct x) from unnest(idsvistos) x) = total, 'vistos ' || seen || ' de ' || total);
+    v := pg_temp.rpc('list_projects', '{"limit":201}');
+    r := pg_temp.chk(r, 'list_limit_maximo_200', v like 'ERR:22023|limite_invalido%', v);
+    v := pg_temp.rpc('list_projects', '{"limit":0}');
+    r := pg_temp.chk(r, 'list_limit_minimo_1', v like 'ERR:22023|limite_invalido%', v);
+    v := pg_temp.rpc('list_projects', '{"limit":"dez"}');
+    r := pg_temp.chk(r, 'list_limit_tipo', v like 'ERR:22023|limite_invalido%', v);
+    v := pg_temp.rpc('list_projects', '{"limit":200}');
+    r := pg_temp.chk(r, 'list_limit_200_ok', v not like 'ERR:%', left(v, 80));
+    v := pg_temp.rpc('list_projects', '{"cursor":"lixo"}');
+    r := pg_temp.chk(r, 'list_cursor_invalido', v like 'ERR:22023|cursor_invalido%', v);
+    j := pg_temp.rj('list_projects', '{"status":"paused"}');
+    r := pg_temp.chk(r, 'list_projects_filtra_status',
+                     jsonb_array_length(j->'items') >= 1 and not exists (select 1 from jsonb_array_elements(j->'items') e where e->>'status' <> 'paused'),
+                     'itens paused = ' || coalesce(jsonb_array_length(j->'items')::text, '?'));
+
+    ---------------------------------------------------------------- uso rápido: demandas
+    v := pg_temp.rpc('upsert_demand', '{"project":"p2-projeto","title":"Demanda Número Um","priority":2,"concept":"infra","metadata":{"x":1}}');
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    r := pg_temp.chk(r, 'P2-1_upsert_demand_cria_com_slug_do_titulo', j->>'action' = 'created' and j->>'slug' = 'demanda-numero-um', v);
+    dm := (j->>'id')::uuid;
+    v := pg_temp.rpc('upsert_demand', '{"project":"p2-projeto","slug":"demanda-numero-um","status":"in_progress"}');
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    r := pg_temp.chk(r, 'upsert_demand_atualiza_por_slug_sem_perder_campos',
+                     j->>'action' = 'updated' and (j->>'id')::uuid = dm
+                     and (select title = 'Demanda Número Um' and priority = 2 and status = 'in_progress' and concept = 'infra'
+                                 and metadata = '{"x":1}'::jsonb and created_by = 'agent' from painel.demands where id = dm), v);
+    v := pg_temp.rpc('upsert_demand', '{"project":"p2-projeto","title":"Demanda Número Um"}');
+    select count(*) into n from painel.demands where project_id = pj;
+    r := pg_temp.chk(r, 'P2-1_upsert_demand_idempotente_pelo_titulo', pg_temp.jv(v)->>'action' = 'updated' and (pg_temp.jv(v)->>'id')::uuid = dm and n = 1, v || ' · linhas = ' || n);
+    v := pg_temp.rpc('upsert_demand', format('{"id":"%s","status":"blocked"}', dm));
+    r := pg_temp.chk(r, 'upsert_demand_atualiza_por_id',
+                     pg_temp.jv(v)->>'action' = 'updated' and (select status = 'blocked' from painel.demands where id = dm), v);
+    v := pg_temp.rpc('upsert_demand', format('{"id":"%s","status":"open"}', gen_random_uuid()));
+    r := pg_temp.chk(r, 'upsert_demand_id_inexistente', v like 'ERR:PT404|demanda_nao_encontrada%', v);
+    v := pg_temp.rpc('upsert_demand', '{"project":"nao-existe-p2","title":"x"}');
+    r := pg_temp.chk(r, 'upsert_demand_projeto_inexistente', v like 'ERR:PT404|projeto_nao_encontrado%', v);
+    v := pg_temp.rpc('upsert_demand', '{"title":"x"}');
+    r := pg_temp.chk(r, 'upsert_demand_exige_projeto', v like 'ERR:22023|projeto_obrigatorio%', v);
+    v := pg_temp.rpc('upsert_demand', '{"project":"p2-projeto"}');
+    r := pg_temp.chk(r, 'upsert_demand_exige_titulo_ou_slug', v like 'ERR:22023|titulo_ou_slug_obrigatorio%', v);
+    v := pg_temp.rpc('upsert_demand', '{"project":"p2-projeto","slug":"sem-titulo"}');
+    r := pg_temp.chk(r, 'upsert_demand_nova_exige_titulo', v like 'ERR:22023|titulo_obrigatorio%', v);
+    v := pg_temp.rpc('upsert_demand', '{"project":"p2-projeto","title":"x","status":"feito"}');
+    r := pg_temp.chk(r, 'upsert_demand_status_invalido', v like 'ERR:22023|status_invalido%', v);
+    v := pg_temp.rpc('upsert_demand', '{"project":"p2-projeto","title":"x","priority":9}');
+    r := pg_temp.chk(r, 'upsert_demand_prioridade_fora_da_faixa', v like 'ERR:22023|valor_invalido%', v);
+    v := pg_temp.rpc('upsert_demand', '{"project":"p2-projeto","title":"x","priority":"alta"}');
+    r := pg_temp.chk(r, 'upsert_demand_prioridade_tipo', v like 'ERR:22023|valor_invalido%', v);
+    v := pg_temp.rpc('upsert_demand', '{"project":"p2-projeto","title":"Título Acentuado Ção!"}');
+    r := pg_temp.chk(r, 'slug_sem_acento_e_sem_pontuacao', pg_temp.jv(v)->>'slug' = 'titulo-acentuado-cao', v);
+    j := pg_temp.rj('list_demands', '{"project":"p2-projeto","status":["blocked"]}');
+    r := pg_temp.chk(r, 'list_demands_filtra_projeto_e_status',
+                     jsonb_array_length(j->'items') = 1 and j->'items'->0->>'project' = 'p2-projeto' and j->'items'->0->>'status' = 'blocked', left(j::text, 200));
+    j := pg_temp.rj('list_demands', '{"project":"p2-projeto","status":"done"}');
+    r := pg_temp.chk(r, 'list_demands_status_sem_resultado', jsonb_array_length(j->'items') = 0, left(j::text, 120));
+
+    ---------------------------------------------------------------- uso rápido: tarefas
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"Tarefa Um","demand":"demanda-numero-um","tags":["infra","urgente","infra"],"status":"running","assignee":"claude-code-a","priority":1,"acceptance":[{"id":"A1","verify":"manual"}],"metadata":{"origem":"teste"}}');
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    r := pg_temp.chk(r, 'P2-1_upsert_task_cria', j->>'action' = 'created' and j->>'slug' = 'tarefa-um', v);
+    tk := (j->>'id')::uuid;
+    r := pg_temp.chk(r, 'upsert_task_campos_gravados',
+                     (select t.tags = array['infra', 'urgente'] and t.started_at is not null and t.completed_at is null and t.demand_id = dm
+                             and t.assignee_agent_id = ag_a and t.progress = 0 and t.source = 'system' and t.priority = 1
+                             and t.acceptance = '[{"id":"A1","verify":"manual"}]'::jsonb and t.metadata = '{"origem":"teste"}'::jsonb
+                      from painel.tasks t where t.id = tk),
+                     'tags sem repetição, started_at preenchido, demanda e responsável resolvidos por slug');
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"Tarefa Um","status":"done","progress":100}');
+    select count(*) into n from painel.tasks where project_id = pj and slug = 'tarefa-um';
+    r := pg_temp.chk(r, 'P2-1_upsert_task_idempotente_e_conclui',
+                     pg_temp.jv(v)->>'action' = 'updated' and (pg_temp.jv(v)->>'id')::uuid = tk and n = 1
+                     and (select completed_at is not null and started_at is not null and progress = 100 and tags = array['infra', 'urgente']
+                                 and assignee_agent_id = ag_a and demand_id = dm from painel.tasks where id = tk),
+                     v || ' · 1 linha; completed_at preenchido; responsável, demanda e tags mantidos');
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","slug":"tarefa-um","status":"ready"}');
+    r := pg_temp.chk(r, 'upsert_task_reabrir_limpa_completed_at',
+                     (select status = 'ready' and completed_at is null from painel.tasks where id = tk), v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","slug":"tarefa-um","metadata":{"extra":true},"tags":["infra"]}');
+    r := pg_temp.chk(r, 'upsert_task_metadata_mescla_e_tags_substituem',
+                     (select metadata = '{"origem":"teste","extra":true}'::jsonb and tags = array['infra'] from painel.tasks where id = tk), v);
+    v := pg_temp.rpc('upsert_task', format('{"id":"%s","progress":50,"assignee":null}', tk));
+    r := pg_temp.chk(r, 'upsert_task_por_id_e_assignee_null',
+                     (select progress = 50 and assignee_agent_id is null from painel.tasks where id = tk), v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"Tarefa Filha","parent":"tarefa-um","status":"backlog","tags":["filha"]}');
+    r := pg_temp.chk(r, 'upsert_task_pai_por_slug', (select parent_id = tk from painel.tasks where id = (pg_temp.jv(v)->>'id')::uuid), v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"x","status":"pronta"}');
+    r := pg_temp.chk(r, 'upsert_task_status_invalido', v like 'ERR:22023|status_invalido%', v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"x","source":"telepatia"}');
+    r := pg_temp.chk(r, 'upsert_task_source_invalida', v like 'ERR:22023|source_invalida%', v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"x","progress":150}');
+    r := pg_temp.chk(r, 'upsert_task_progress_fora_da_faixa', v like 'ERR:22023|valor_invalido%', v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"x","assignee":"agente-que-nao-existe"}');
+    r := pg_temp.chk(r, 'upsert_task_agente_inexistente', v like 'ERR:PT404|agente_nao_encontrado%', v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"x","demand":"demanda-que-nao-existe"}');
+    r := pg_temp.chk(r, 'upsert_task_demanda_inexistente', v like 'ERR:PT404|demanda_nao_encontrada%', v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"x","parent":"tarefa-que-nao-existe"}');
+    r := pg_temp.chk(r, 'upsert_task_pai_inexistente', v like 'ERR:PT404|tarefa_pai_nao_encontrada%', v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"x","tags":"infra"}');
+    r := pg_temp.chk(r, 'upsert_task_tags_invalidas', v like 'ERR:22023|tags_invalidas%', v);
+    v := pg_temp.rpc('upsert_task', format('{"project":"p2-projeto","title":"x","tags":%s}', (select jsonb_agg('t' || g) from generate_series(1, 21) g)));
+    r := pg_temp.chk(r, 'upsert_task_tags_demais', v like 'ERR:22023|tags_demais%', v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","title":"x","acceptance":"manual"}');
+    r := pg_temp.chk(r, 'upsert_task_acceptance_invalido', v like 'ERR:22023|acceptance_invalido%', v);
+    v := pg_temp.rpc('upsert_task', format('{"id":"%s","title":"x"}', gen_random_uuid()));
+    r := pg_temp.chk(r, 'upsert_task_id_inexistente', v like 'ERR:PT404|tarefa_nao_encontrada%', v);
+    v := pg_temp.rpc('upsert_task', '{"project":"p2-projeto","slug":"sem-titulo-nova"}');
+    r := pg_temp.chk(r, 'upsert_task_nova_exige_titulo', v like 'ERR:22023|titulo_obrigatorio%', v);
+    select count(*) into n from painel.tasks where project_id = pj and title = 'x';
+    r := pg_temp.chk(r, 'upsert_task_erro_nao_grava', n = 0, 'linhas com título x = ' || n);
+
+    -- o aviso de mudança do banco também vale para tarefas criadas por RPC (gatilho já existente)
+    r := pg_temp.chk(r, 'upsert_task_dispara_gatilho_de_aviso',
+                     exists (select 1 from pg_trigger t where t.tgrelid = 'painel.tasks'::regclass and t.tgname = 'trg_notify_tasks'), 'trg_notify_tasks presente em painel.tasks');
+
+    perform painel.upsert_task('{"project":"p2-projeto","title":"Tarefa Dois","status":"running","assignee":"claude-code-b","tags":["infra","dois"]}');
+    j := pg_temp.rj('list_tasks', '{"project":"p2-projeto","tag":"infra"}');
+    r := pg_temp.chk(r, 'list_tasks_filtra_por_tag', jsonb_array_length(j->'items') = 2, 'tarefas com a tag infra = ' || coalesce(jsonb_array_length(j->'items')::text, '?'));
+    j := pg_temp.rj('list_tasks', '{"project":"p2-projeto","status":["running","ready"],"assignee":"claude-code-b"}');
+    r := pg_temp.chk(r, 'list_tasks_filtra_por_status_e_responsavel',
+                     jsonb_array_length(j->'items') = 1 and j->'items'->0->>'title' = 'Tarefa Dois' and j->'items'->0->>'assignee' = 'claude-code-b'
+                     and j->'items'->0->>'project' = 'p2-projeto' and jsonb_typeof(j->'items'->0->'tags') = 'array', left(j::text, 200));
+    j := pg_temp.rj('list_tasks', '{"project":"p2-projeto","demand":"demanda-numero-um"}');
+    r := pg_temp.chk(r, 'list_tasks_filtra_por_demanda', jsonb_array_length(j->'items') = 1 and j->'items'->0->>'demand' = 'demanda-numero-um', left(j::text, 160));
+    j := pg_temp.rj('list_tasks', '{"project":"p2-projeto","q":"dois"}');
+    r := pg_temp.chk(r, 'list_tasks_busca_no_titulo', jsonb_array_length(j->'items') = 1 and j->'items'->0->>'slug' = 'tarefa-dois', left(j::text, 160));
+    j := pg_temp.rj('list_tasks', '{"project":"p2-projeto","tag":"tag-que-nao-existe"}');
+    r := pg_temp.chk(r, 'list_tasks_tag_sem_resultado', jsonb_array_length(j->'items') = 0, left(j::text, 100));
+    v := pg_temp.rpc('list_tasks', '{"demand":"demanda-numero-um"}');
+    r := pg_temp.chk(r, 'list_tasks_demanda_exige_projeto', v like 'ERR:22023|projeto_obrigatorio%', v);
+    v := pg_temp.rpc('list_tasks', '{"assignee":"agente-que-nao-existe"}');
+    r := pg_temp.chk(r, 'list_tasks_agente_inexistente', v like 'ERR:PT404|agente_nao_encontrado%', v);
+    v := pg_temp.rpc('list_tasks', '{"limit":300}');
+    r := pg_temp.chk(r, 'list_tasks_limit_maximo_200', v like 'ERR:22023|limite_invalido%', v);
+    for n in 1..5 loop
+      perform painel.upsert_task(jsonb_build_object('project', 'p2-projeto', 'title', 'Pagina ' || n, 'tags', jsonb_build_array('pagina')));
+    end loop;
+    update painel.tasks set created_at = now() - (substr(title, 8)::int * interval '1 hour') where project_id = pj and title like 'Pagina %';
+    cur := null; seen := 0; idsvistos := '{}'; n := 0;
+    loop
+      j2 := pg_temp.rj('list_tasks', jsonb_build_object('project', 'p2-projeto', 'tag', 'pagina', 'limit', 2, 'cursor', cur)::text);
+      exit when j2 is null;
+      n := n + 1;
+      seen := seen + jsonb_array_length(j2->'items');
+      idsvistos := idsvistos || array(select e->>'slug' from jsonb_array_elements(j2->'items') e);
+      cur := j2->>'next_cursor';
+      exit when cur is null;
+    end loop;
+    r := pg_temp.chk(r, 'P2-1_list_tasks_cursor_em_paginas_de_2',
+                     n = 3 and seen = 5 and idsvistos = array['pagina-5', 'pagina-4', 'pagina-3', 'pagina-2', 'pagina-1'],
+                     'páginas ' || n || ', itens ' || seen || ', ordem (mais antiga primeiro): ' || array_to_string(idsvistos, ','));
+
+    ---------------------------------------------------------------- uso rápido: coleções
+    v := pg_temp.rpc('upsert_collection', '{"slug":"P2 Ruim"}');
+    r := pg_temp.chk(r, 'upsert_collection_slug_invalido', v like 'ERR:22023|slug_invalido%', v);
+    v := pg_temp.rpc('upsert_collection', '{"slug":"p2-ruim","json_schema":{"required":"texto"}}');
+    r := pg_temp.chk(r, 'upsert_collection_schema_required_invalido', v like 'ERR:22023|json_schema_invalido%', v);
+    v := pg_temp.rpc('upsert_collection', '{"slug":"p2-ruim","json_schema":{"type":"estranho"}}');
+    r := pg_temp.chk(r, 'upsert_collection_schema_type_invalido', v like 'ERR:22023|json_schema_invalido%', v);
+    v := pg_temp.rpc('upsert_collection', '{"slug":"p2-ruim","json_schema":{"properties":{"a":{"type":"x"}}}}');
+    r := pg_temp.chk(r, 'upsert_collection_schema_property_invalida', v like 'ERR:22023|json_schema_invalido%', v);
+    v := pg_temp.rpc('upsert_collection', '{"slug":"p2-ruim","project":"nao-existe-p2"}');
+    r := pg_temp.chk(r, 'upsert_collection_projeto_inexistente', v like 'ERR:PT404|projeto_nao_encontrado%', v);
+    select count(*) into n from painel.collections where slug = 'p2-ruim';
+    r := pg_temp.chk(r, 'upsert_collection_erro_nao_grava', n = 0, 'coleções p2-ruim = ' || n);
+    v := pg_temp.rpc('upsert_collection', '{"slug":"p2-notas","title":"Notas do P2","description":"coleção de teste","project":"p2-projeto","json_schema":{"type":"object","required":["texto"],"properties":{"texto":{"type":"string"},"n":{"type":"integer"},"ok":{"type":["boolean","null"]}}}}');
+    r := pg_temp.chk(r, 'P2-1_upsert_collection_cria', pg_temp.jv(v)->>'action' = 'created' and pg_temp.jv(v)->>'slug' = 'p2-notas', v);
+    v := pg_temp.rpc('upsert_collection', '{"slug":"p2-notas","title":"Notas do P2 (renomeada)"}');
+    r := pg_temp.chk(r, 'upsert_collection_atualiza_so_o_enviado',
+                     pg_temp.jv(v)->>'action' = 'updated'
+                     and (select title = 'Notas do P2 (renomeada)' and description = 'coleção de teste' and json_schema ? 'required' and project_id = pj
+                          from painel.collections where slug = 'p2-notas'), v);
+    perform painel.upsert_collection('{"slug":"p2-livre","title":"Livre"}');
+    j := pg_temp.rj('list_collections', '{"slug":"p2-notas"}');
+    r := pg_temp.chk(r, 'list_collections_traz_schema_projeto_e_contagem',
+                     jsonb_array_length(j->'items') = 1 and j->'items'->0->>'project' = 'p2-projeto' and j->'items'->0 ? 'json_schema'
+                     and (j->'items'->0->>'records')::int = 0, left(j::text, 240));
+    j := pg_temp.rj('list_collections', '{"project":"p2-projeto"}');
+    r := pg_temp.chk(r, 'list_collections_filtra_projeto', jsonb_array_length(j->'items') = 1, left(j::text, 120));
+
+    ---------------------------------------------------------------- uso rápido: registros
+    v := pg_temp.rpc('put_records', $q${"collection":"p2-notas","records":[
+        {"key":"a","data":{"texto":"um","n":1},"tags":["x","y"]},
+        {"key":"b","data":{"n":2}},
+        {"key":"c","data":{"texto":"três","n":"3"}},
+        {"data":{"texto":"sem chave"}},
+        {"key":"d","data":{"texto":"quatro","ok":null}},
+        "texto solto"]}$q$);
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    r := pg_temp.chk(r, 'P2-1_put_records_aceita_e_recusa_item_a_item',
+                     j is not null and (j->>'accepted')::int = 3 and (j->>'created')::int = 3 and (j->>'updated')::int = 0
+                     and jsonb_array_length(j->'rejected') = 3
+                     and (j->'rejected'->0->>'index')::int = 1 and j->'rejected'->0->>'reason' like 'data_invalido: campo obrigatório ausente%'
+                     and (j->'rejected'->1->>'index')::int = 2 and j->'rejected'->1->>'reason' like 'data_invalido: o campo "n" deve ser do tipo integer%'
+                     and (j->'rejected'->2->>'index')::int = 5, left(v, 400));
+    select count(*) into n from painel.records r2 join painel.collections c on c.id = r2.collection_id where c.slug = 'p2-notas';
+    r := pg_temp.chk(r, 'put_records_recusado_nao_grava', n = 3, 'linhas em p2-notas = ' || n);
+    v := pg_temp.rpc('put_records', $q${"collection":"p2-notas","records":[{"key":"a","data":{"texto":"um (de novo)","n":1}},{"data":{"texto":"sem chave"}}]}$q$);
+    j := case when v like 'ERR:%' then null else v::jsonb end;
+    select count(*) into n from painel.records r2 join painel.collections c on c.id = r2.collection_id where c.slug = 'p2-notas' and r2.key = 'a';
+    r := pg_temp.chk(r, 'P2-1_put_records_idempotente_por_key',
+                     j is not null and (j->>'updated')::int = 1 and (j->>'created')::int = 1 and n = 1
+                     and (select data->>'texto' = 'um (de novo)' and tags = array['x', 'y'] from painel.records where key = 'a' and collection_id = (select id from painel.collections where slug = 'p2-notas')),
+                     left(v, 200) || ' · 1 linha com key a; tags mantidas quando não enviadas; sem key insere sempre');
+    v := pg_temp.rpc('put_records', $q${"collection":"p2-notas","merge":true,"records":[{"key":"a","data":{"n":10}}]}$q$);
+    r := pg_temp.chk(r, 'put_records_merge_mescla_no_topo',
+                     (select data = '{"texto":"um (de novo)","n":10}'::jsonb from painel.records where key = 'a' and collection_id = (select id from painel.collections where slug = 'p2-notas')), v);
+    v := pg_temp.rpc('put_records', $q${"collection":"p2-notas","records":[{"key":"a","data":{"n":11}}]}$q$);
+    r := pg_temp.chk(r, 'put_records_sem_merge_revalida_o_registro_inteiro',
+                     (pg_temp.jv(v)->'rejected'->0->>'reason') like 'data_invalido: campo obrigatório ausente%', left(v, 200));
+    v := pg_temp.rpc('put_records', $q${"collection":"p2-livre","records":[{"key":"k","data":{"a":1,"b":2},"tags":["t1"]}]}$q$);
+    v := pg_temp.rpc('put_records', $q${"collection":"p2-livre","records":[{"key":"k","data":{"c":3}}]}$q$);
+    r := pg_temp.chk(r, 'put_records_sem_merge_substitui_data',
+                     (select data = '{"c":3}'::jsonb and tags = array['t1'] from painel.records where key = 'k' and collection_id = (select id from painel.collections where slug = 'p2-livre')), v);
+    v := pg_temp.rpc('put_records', '{"collection":"p2-auto","auto_create":true,"records":[{"key":"k","data":{"qualquer":1}}]}');
+    r := pg_temp.chk(r, 'put_records_auto_create',
+                     pg_temp.jv(v)->>'accepted' = '1' and (select title = 'p2-auto' and json_schema is null from painel.collections where slug = 'p2-auto'), v);
+    v := pg_temp.rpc('put_records', '{"collection":"p2-nao-existe","records":[]}');
+    r := pg_temp.chk(r, 'put_records_colecao_inexistente', v like 'ERR:PT404|colecao_nao_encontrada%', v);
+    v := pg_temp.rpc('put_records', '{"collection":"p2-livre","records":{"a":1}}');
+    r := pg_temp.chk(r, 'put_records_exige_array', v like 'ERR:22023|esperado_array%', v);
+    v := pg_temp.rpc('put_records', jsonb_build_object('collection', 'p2-livre', 'records',
+         (select jsonb_agg(jsonb_build_object('data', jsonb_build_object('i', g))) from generate_series(1, 201) g))::text);
+    r := pg_temp.chk(r, 'put_records_lote_maximo_200', v like 'ERR:22023|lote_grande_demais%', v);
+    v := pg_temp.rpc('put_records', jsonb_build_object('collection', 'p2-livre', 'records',
+         (select jsonb_agg(jsonb_build_object('key', 'lote-' || g, 'data', jsonb_build_object('i', g))) from generate_series(1, 200) g))::text);
+    r := pg_temp.chk(r, 'put_records_lote_de_200_ok', (pg_temp.jv(v)->>'accepted')::int = 200, left(v, 80));
+    v := pg_temp.rpc('put_records', jsonb_build_object('collection', 'p2-livre', 'records',
+         jsonb_build_array(jsonb_build_object('key', 'grande', 'data', jsonb_build_object('x', repeat('x', 1000001)))))::text);
+    r := pg_temp.chk(r, 'put_records_registro_acima_de_1mb_recusado', pg_temp.jv(v)->'rejected'->0->>'reason' like 'data_grande_demais%', left(v, 160));
+    v := pg_temp.rpc('put_records', '{"collection":"p2-livre","records":[{"key":"sem-data"},{"key":"data-nula","data":null},{"key":5,"data":{}}]}');
+    r := pg_temp.chk(r, 'put_records_exige_data_e_key_texto',
+                     jsonb_array_length(pg_temp.jv(v)->'rejected') = 3 and pg_temp.jv(v)->'rejected'->0->>'reason' like 'data_obrigatorio%'
+                     and pg_temp.jv(v)->'rejected'->2->>'reason' like 'key_invalida%', left(v, 300));
+
+    j := pg_temp.rj('query_records', '{"collection":"p2-notas","key":"a"}');
+    r := pg_temp.chk(r, 'P2-1_query_records_por_key', jsonb_array_length(j->'items') = 1 and j->'items'->0->'data'->>'texto' = 'um (de novo)', left(j::text, 200));
+    j := pg_temp.rj('query_records', '{"collection":"p2-notas","tags":["x"]}');
+    r := pg_temp.chk(r, 'query_records_por_tag', jsonb_array_length(j->'items') = 1 and j->'items'->0->>'key' = 'a', left(j::text, 160));
+    j := pg_temp.rj('query_records', '{"collection":"p2-notas","tags":["x","nao-tem"]}');
+    r := pg_temp.chk(r, 'query_records_tags_sao_todas_obrigatorias', jsonb_array_length(j->'items') = 0, left(j::text, 100));
+    j := pg_temp.rj('query_records', '{"collection":"p2-notas","contains":{"texto":"quatro"}}');
+    r := pg_temp.chk(r, 'query_records_contains', jsonb_array_length(j->'items') = 1 and j->'items'->0->>'key' = 'd', left(j::text, 160));
+    j := pg_temp.rj('query_records', '{"collection":"p2-notas"}');
+    r := pg_temp.chk(r, 'query_records_sem_filtro_traz_a_colecao',
+                     jsonb_array_length(j->'items') = 4 and j->>'collection' = 'p2-notas' and j->'items'->0 ? 'tags' and j->'items'->0 ? 'created_at',
+                     'registros de p2-notas = ' || coalesce(jsonb_array_length(j->'items')::text, '?'));
+
+    for n in 1..5 loop
+      perform painel.put_records(jsonb_build_object('collection', 'p2-pag', 'auto_create', true,
+                                 'records', jsonb_build_array(jsonb_build_object('key', 'k' || n, 'data', jsonb_build_object('i', n)))));
+    end loop;
+    update painel.records set created_at = now() - (substr(key, 2)::int * interval '1 hour')
+      where collection_id = (select id from painel.collections where slug = 'p2-pag');
+    cur := null; idsvistos := '{}'; n := 0;
+    loop
+      j2 := pg_temp.rj('query_records', jsonb_build_object('collection', 'p2-pag', 'limit', 2, 'cursor', cur)::text);
+      exit when j2 is null;
+      n := n + 1;
+      idsvistos := idsvistos || array(select e->>'key' from jsonb_array_elements(j2->'items') e);
+      cur := j2->>'next_cursor';
+      exit when cur is null;
+    end loop;
+    r := pg_temp.chk(r, 'P2-1_query_records_cursor_asc', n = 3 and idsvistos = array['k5', 'k4', 'k3', 'k2', 'k1'],
+                     'páginas ' || n || ', ordem: ' || array_to_string(idsvistos, ','));
+    cur := null; idsvistos := '{}'; n := 0;
+    loop
+      j2 := pg_temp.rj('query_records', jsonb_build_object('collection', 'p2-pag', 'limit', 2, 'cursor', cur, 'order', 'desc')::text);
+      exit when j2 is null;
+      n := n + 1;
+      idsvistos := idsvistos || array(select e->>'key' from jsonb_array_elements(j2->'items') e);
+      cur := j2->>'next_cursor';
+      exit when cur is null;
+    end loop;
+    r := pg_temp.chk(r, 'query_records_cursor_desc', n = 3 and idsvistos = array['k1', 'k2', 'k3', 'k4', 'k5'],
+                     'páginas ' || n || ', ordem: ' || array_to_string(idsvistos, ','));
+    v := pg_temp.rpc('query_records', '{"collection":"p2-pag","order":"x"}');
+    r := pg_temp.chk(r, 'query_records_order_invalido', v like 'ERR:22023|order_invalido%', v);
+    v := pg_temp.rpc('query_records', '{"collection":"p2-pag","contains":[1]}');
+    r := pg_temp.chk(r, 'query_records_contains_invalido', v like 'ERR:22023|contains_invalido%', v);
+    v := pg_temp.rpc('query_records', '{"collection":"p2-pag","limit":201}');
+    r := pg_temp.chk(r, 'query_records_limit_maximo_200', v like 'ERR:22023|limite_invalido%', v);
+    v := pg_temp.rpc('query_records', '{"collection":"p2-pag","cursor":"lixo"}');
+    r := pg_temp.chk(r, 'query_records_cursor_invalido', v like 'ERR:22023|cursor_invalido%', v);
+    v := pg_temp.rpc('query_records', '{"collection":"p2-nao-existe"}');
+    r := pg_temp.chk(r, 'query_records_colecao_inexistente', v like 'ERR:PT404|colecao_nao_encontrada%', v);
+    v := pg_temp.rpc('query_records', '{}');
+    r := pg_temp.chk(r, 'query_records_exige_colecao', v like 'ERR:22023|colecao_obrigatoria%', v);
+
+    v := pg_temp.rpc('delete_record', '{"collection":"p2-pag","key":"k3"}');
+    r := pg_temp.chk(r, 'P2-1_delete_record_logico',
+                     pg_temp.jv(v)->>'action' = 'deleted' and (select deleted_at is not null from painel.records where key = 'k3' and collection_id = (select id from painel.collections where slug = 'p2-pag')), v);
+    v := pg_temp.rpc('delete_record', '{"collection":"p2-pag","key":"k3"}');
+    r := pg_temp.chk(r, 'delete_record_idempotente', pg_temp.jv(v)->>'action' = 'already_deleted', v);
+    j := pg_temp.rj('query_records', '{"collection":"p2-pag"}');
+    r := pg_temp.chk(r, 'query_records_oculta_apagados', jsonb_array_length(j->'items') = 4 and not exists (select 1 from jsonb_array_elements(j->'items') e where e->>'key' = 'k3'), 'itens = ' || coalesce(jsonb_array_length(j->'items')::text, '?'));
+    j := pg_temp.rj('query_records', '{"collection":"p2-pag","include_deleted":true}');
+    r := pg_temp.chk(r, 'query_records_include_deleted', jsonb_array_length(j->'items') = 5 and exists (select 1 from jsonb_array_elements(j->'items') e where e->>'key' = 'k3' and e->>'deleted_at' is not null), 'itens = ' || coalesce(jsonb_array_length(j->'items')::text, '?'));
+    j := pg_temp.rj('list_collections', '{"slug":"p2-pag"}');
+    r := pg_temp.chk(r, 'list_collections_conta_so_registros_vivos', (j->'items'->0->>'records')::int = 4, left(j::text, 200));
+    v := pg_temp.rpc('put_records', '{"collection":"p2-pag","records":[{"key":"k3","data":{"i":33}}]}');
+    r := pg_temp.chk(r, 'put_records_reativa_registro_apagado',
+                     pg_temp.jv(v)->>'updated' = '1' and (select deleted_at is null and data = '{"i":33}'::jsonb from painel.records where key = 'k3' and collection_id = (select id from painel.collections where slug = 'p2-pag')), v);
+    select r2.id into id1 from painel.records r2 where r2.key = 'k4' and r2.collection_id = (select id from painel.collections where slug = 'p2-pag');
+    v := pg_temp.rpc('delete_record', format('{"collection":"p2-pag","id":"%s"}', id1));
+    r := pg_temp.chk(r, 'delete_record_por_id', pg_temp.jv(v)->>'action' = 'deleted' and pg_temp.jv(v)->>'key' = 'k4', v);
+    v := pg_temp.rpc('delete_record', '{"collection":"p2-pag","key":"nao-existe"}');
+    r := pg_temp.chk(r, 'delete_record_inexistente', v like 'ERR:PT404|registro_nao_encontrado%', v);
+    v := pg_temp.rpc('delete_record', '{"collection":"p2-pag"}');
+    r := pg_temp.chk(r, 'delete_record_exige_key_ou_id', v like 'ERR:22023|key_ou_id_obrigatorio%', v);
+    v := pg_temp.rpc('delete_record', '{"collection":"p2-nao-existe","key":"x"}');
+    r := pg_temp.chk(r, 'delete_record_colecao_inexistente', v like 'ERR:PT404|colecao_nao_encontrada%', v);
+    select count(*) into n from painel.records r2 where r2.collection_id = (select id from painel.collections where slug = 'p2-pag');
+    r := pg_temp.chk(r, 'delete_record_nunca_remove_a_linha', n = 5, 'linhas físicas em p2-pag = ' || n);
 
     raise exception 'fim dos testes' using errcode = 'P0099', detail = r::text;   -- desfaz tudo
   exception when sqlstate 'P0099' then

@@ -13,7 +13,7 @@
 | Painel do Supabase | `https://supabase.com/dashboard/project/kjybgnhplzzqtutsbcdw` |
 | Região | São Paulo (`sa-east-1`) |
 | Postgres | 17.11 |
-| Schema do painel | `painel` (20 tabelas, RLS ligada nas 20, nenhuma policy) |
+| Schema do painel | `painel` (20 tabelas, RLS ligada nas 20, nenhuma policy). A migration `painel_uso_rapido` (criada, **ainda não aplicada no remoto**) leva a 22 tabelas, também com RLS e sem policy |
 | Pasta no repositório | `supabase/` (config, migrations, seed, testes) |
 
 ## Configuração do projeto (estado real do remoto em 2026-10-28)
@@ -21,7 +21,7 @@
 |---|---|
 | API (PostgREST) | schemas expostos: `public`, `graphql_public`, `painel`. `max_rows` 1000. Declarado em `supabase/config.toml` e aplicado com `supabase config push`. **`vault` nunca entra nessa lista** |
 | Extensões instaladas | `plpgsql`, `pgcrypto`, `uuid-ossp`, `pg_stat_statements`, `supabase_vault` (0.3.1) |
-| Buckets de Storage | **nenhum**. O painel não usa Supabase Storage nesta onda. Se precisar, vira migration nova e linha nesta tabela. `storage.vector` desligado |
+| Buckets de Storage | **nenhum hoje**. O Grok cria bucket **privado** sob demanda com `a2a bucket criar <nome>` (só para artefato de agente: log, evidência, relatório; mídia pesada continua no Drive). Cada bucket criado ganha uma linha nesta tabela. `storage.vector` desligado |
 | Vault | extensão já vem habilitada; **0 segredos guardados**. Fluxo na seção "Vault" |
 | Auth do Supabase | **não usado** (o painel tem login próprio em `painel.panel_users`). Está no padrão da plataforma: `site_url` `http://localhost:3000`, confirmação de e-mail ligada, MFA TOTP ligado. Nada alterado. Opcional: desligar "Allow new users to sign up" no painel do Supabase (reduz superfície; `anon` já não tem acesso ao schema `painel`) |
 | Realtime | não usado. O fluxo ao vivo vem de `LISTEN/NOTIFY` no canal `painel_changes`, escutado pela `painel-api` |
@@ -33,7 +33,7 @@
 
 ## Garantias de acesso
 - `anon` e `authenticated`: nenhum privilégio no schema `painel`. Pela API respondem **401**.
-- `service_role` (a chave do Grok Bot): `USAGE` no schema e `EXECUTE` só nas 12 funções do contrato `01b`. **Sem permissão em nenhuma tabela ou sequência.** Select direto em `painel.panel_users` ou `painel.events` responde **403** (`42501`). O que a chave consegue é o que as funções permitem: ingerir eventos e continuidade, puxar os próprios comandos, confirmá-los, reivindicar e fechar packets, ler e marcar contas de IA. Não lê hash de senha, sessões nem tokens.
+- `service_role` (a chave do Grok Bot): `USAGE` no schema e `EXECUTE` só nas 12 funções do contrato `01b` (e, depois da migration `painel_uso_rapido`, nas 11 de uso rápido). **Sem permissão em nenhuma tabela ou sequência.** Select direto em `painel.panel_users` ou `painel.events` responde **403** (`42501`). O que a chave consegue é o que as funções permitem: ingerir eventos e continuidade, puxar os próprios comandos, confirmá-los, reivindicar e fechar packets, ler e marcar contas de IA. Não lê hash de senha, sessões nem tokens.
 - O schema `painel` está exposto na API só para que as funções possam ser chamadas por RPC.
 - A `painel-api` lê e escreve as tabelas pela conexão direta ao Postgres, com o papel dono (`postgres`), que ignora RLS.
 - **Atenção (plataforma):** `service_role` vem, por padrão do Supabase, com `SELECT` em `vault.secrets` e `vault.decrypted_secrets` e `EXECUTE` nas funções do Vault. Pela API não chega lá, porque `vault` não está nos schemas expostos. Regra: **nunca expor `vault` na API**. Se um dia a chave de serviço for usada fora do Grok, revisar. Revogar isso é decisão do Gabriel (altera padrão da plataforma).
@@ -57,6 +57,13 @@ Tabela viva (estado, quem lê, troca): `docs/ambiente/ENV_E_CHAVES.md`.
 - **O worktree some quando a onda for mesclada e limpa.** Antes disso, o Gabriel guarda a senha do banco e a chave de serviço no gerenciador de senhas dele. Se perder: a senha se redefine e as chaves se copiam de novo no painel do Supabase (ver tabela acima). Nada se perde de forma irreversível.
 - Nunca em MD, log, commit, packet, chat ou URL.
 
+## Uso rápido pelos agentes (projetos, demandas, tarefas, coleções, buckets)
+Guia completo (referência única): `docs/integracoes/supabase-guia-de-uso.md`. Resumo:
+- A migration `20261028141500_painel_uso_rapido` (**criada e testada só no local; falta aplicar no remoto**) acrescenta `metadata` em `projects`, `demands` e `tasks`, a coluna `slug` em `demands` e `tasks`, as tabelas `collections` e `records` (a "tabela flexível": sem DDL, `json_schema` leve opcional) e 11 funções RPC: `upsert_project`, `list_projects`, `upsert_demand`, `list_demands`, `upsert_task`, `list_tasks`, `upsert_collection`, `list_collections`, `put_records`, `query_records`, `delete_record`. Mesmo padrão de segurança das outras tabelas: `service_role` só executa as funções, nenhum privilégio nas tabelas.
+- Depois de aplicar no remoto, rodar `bash supabase/tests/rest_remoto.sh` e `npx supabase@2.121.0 db query --linked -f supabase/tests/verifica.sql` (passa a ter 22 tabelas com RLS e 198 verificações).
+- Erros de regra voltam como `<codigo>: <texto em PT-BR>`; "não encontrado" responde HTTP 404 (código `PT404`) e entrada inválida HTTP 400. (Nas funções do contrato 01b o "não encontrado" usa `P0002`, que o PostgREST devolve como HTTP 500.)
+- Coluna ou tabela de verdade: `node supabase/scripts/nova-migration.mjs "<nome>"` (`--aplicar` roda `supabase db push`; precisa de `SUPABASE_PROJECT_REF` e `SUPABASE_DB_PASSWORD` no `.env.local`).
+
 ## Como aplicar uma migration
 ```bash
 # a partir da raiz do worktree; .env.local tem SUPABASE_PROJECT_REF e SUPABASE_DB_PASSWORD (nunca no Git)
@@ -71,7 +78,7 @@ Mudança de schemas expostos na API: editar `[api] schemas` em `supabase/config.
 ```bash
 bash supabase/tests/run_local.sh                       # local: Postgres 16 no Docker (Docker Desktop ligado)
 PIOR_CASO=1 bash supabase/tests/run_local.sh           # local, simulando privilégios padrão generosos
-npx supabase@2.121.0 db query --linked -f supabase/tests/verifica.sql    # remoto: 83 verificações (usa a Management API; sem IPv6)
+npx supabase@2.121.0 db query --linked -f supabase/tests/verifica.sql    # remoto: 198 verificações (exige a migration painel_uso_rapido já aplicada; antes dela eram 83; usa a Management API; sem IPv6)
 bash supabase/tests/rest_remoto.sh                     # remoto, pela API REST: papéis, idempotência e ciclo completo (18 verificações)
 npx supabase@2.121.0 db query --linked -f supabase/tests/vault.sql       # remoto: Vault (ida e volta, cifrado, apaga)
 ```
@@ -83,14 +90,14 @@ npx supabase@2.121.0 db query --linked -f supabase/tests/vault.sql       # remot
 ## Como o Grok Bot chama as funções (RPC)
 `POST {A2A_SUPABASE_URL}/rest/v1/rpc/<função>` com os cabeçalhos `apikey` e `Authorization: Bearer` (os dois com `A2A_SUPABASE_KEY`), `Content-Profile: painel`, `Accept-Profile: painel`, `Content-Type: application/json`.
 
-**Correção em relação ao contrato `06`/`01b`:** as quatro funções de um único parâmetro `jsonb` chamado `p` (`register_agent`, `ingest_event`, `ingest_events`, `ingest_continuity`) **não** funcionam com `Prefer: params=single-object` neste PostgREST (devolve `PGRST202`, 404). O corpo certo embrulha o JSON em `{"p": ...}`: `{"p": {evento}}`, ou `{"p": [evento, evento]}` no `ingest_events`. Testado no remoto. As demais funções recebem os parâmetros nomeados no corpo (ex.: `{"p_agent":"claude-code-a","p_after_seq":0}`).
+**Correção em relação ao contrato `06`/`01b`:** as funções de um único parâmetro `jsonb` chamado `p` (`register_agent`, `ingest_event`, `ingest_events`, `ingest_continuity` e todas as de uso rápido) **não** funcionam com `Prefer: params=single-object` neste PostgREST (devolve `PGRST202`, 404). O corpo certo embrulha o JSON em `{"p": ...}`: `{"p": {evento}}`, ou `{"p": [evento, evento]}` no `ingest_events`. Testado no remoto e, na branch de uso rápido, contra PostgREST real local (`simular-sessao.mjs --real`, 9 passos). **O CLI `a2a` já usa o formato certo** (o servidor falso do teste agora recusa o formato antigo como o PostgREST). As funções de parâmetros nomeados recebem os parâmetros soltos no corpo (ex.: `{"p_agent":"claude-code-a","p_after_seq":0}`). As funções de listagem têm `p` com padrão `{}`.
 ```bash
 # exemplo (as variáveis vêm do ambiente; a chave nunca é impressa)
 curl -sS -X POST "$A2A_SUPABASE_URL/rest/v1/rpc/list_accounts" \
   -H "apikey: $A2A_SUPABASE_KEY" -H "Authorization: Bearer $A2A_SUPABASE_KEY" \
   -H "Content-Profile: painel" -H "Accept-Profile: painel" -H "Content-Type: application/json" -d '{}'
 ```
-Funções: `register_agent`, `ingest_event`, `ingest_events` (lote de até 50, idempotente por `idempotency_key`), `ingest_continuity`, `pull_commands` (`p_agent`, `p_after_seq`, `p_limit`), `ack_command` (`p_id`, `p_status`, `p_result`, `p_error`), `get_packet`, `claim_packet`, `complete_packet`, `fail_packet`, `list_accounts`, `set_account_state`. A validação completa do JSON (schemas `02` a `05`) é feita pelo CLI `a2a` antes de enviar.
+Funções do contrato 01b: `register_agent`, `ingest_event`, `ingest_events` (lote de até 50, idempotente por `idempotency_key`), `ingest_continuity`, `pull_commands` (`p_agent`, `p_after_seq`, `p_limit`), `ack_command` (`p_id`, `p_status`, `p_result`, `p_error`), `get_packet`, `claim_packet`, `complete_packet`, `fail_packet`, `list_accounts`, `set_account_state`. A validação completa do JSON (schemas `02` a `05`) é feita pelo CLI `a2a` antes de enviar.
 
 **O que o Gabriel faz no computador do Grok:** definir `A2A_SUPABASE_URL` (`https://kjybgnhplzzqtutsbcdw.supabase.co`) e `A2A_SUPABASE_KEY` (a chave `service_role` legada, copiada em Supabase → Project Settings → API Keys). Só em variável de ambiente ou em `~/.a2a/env` com permissão restrita; nunca em MD, log, kit ou chat.
 

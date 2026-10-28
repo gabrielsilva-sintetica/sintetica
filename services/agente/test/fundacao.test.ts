@@ -62,12 +62,19 @@ describe("camadas (contrato 07, seção 2)", () => {
   });
 });
 
+/** Seções que o montador exige por arquivo (contrato 07 e guia do banco). */
+function secoesExigidas(rel: string): string {
+  if (rel.includes("07_agente")) return "\r\n## 5. Roteamento\r\nx\r\n## 6. Rituais\r\ny\r\n";
+  if (rel.includes("GUIA_DO_BANCO")) return "\r\n## 5. O que você não pode fazer\r\nx\r\n## 6. Ainda não existe\r\ny\r\n";
+  return "";
+}
+
 describe("BASE cacheável", () => {
   it("é determinística, normaliza fim de linha e segue a ordem fixa", () => {
     const dir = mkdtempSync(path.join(tmpdir(), "base-"));
     for (const rel of ARQUIVOS_DA_BASE) {
       mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
-      const extra = rel.includes("07_agente") ? "\r\n## 5. Roteamento\r\nx\r\n## 6. Rituais\r\ny\r\n" : "";
+      const extra = secoesExigidas(rel);
       writeFileSync(path.join(dir, rel), `\uFEFFconteúdo de ${rel}\r\nlinha 2\r\n${extra}`);
     }
     const a = montarBase(dir);
@@ -87,6 +94,38 @@ describe("BASE cacheável", () => {
       writeFileSync(path.join(dir, rel), "sem secoes");
     }
     assert.throws(() => montarBase(dir), /Roteamento/);
+  });
+
+  it("falha se o guia do banco perder a seção 'Ainda não existe' ou a de limites", () => {
+    for (const faltando of ["## 6. Ainda não existe", "## 5. O que você não pode fazer"]) {
+      const dir = mkdtempSync(path.join(tmpdir(), "base-"));
+      for (const rel of ARQUIVOS_DA_BASE) {
+        mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+        writeFileSync(path.join(dir, rel), `conteúdo\r\n${secoesExigidas(rel).replace(faltando, "## outra seção")}`);
+      }
+      assert.throws(() => montarBase(dir), (e: Error) => e.message.includes("do guia do banco") && e.message.includes(faltando));
+    }
+  });
+
+  it("o guia do banco vem depois do contrato 07, no fim da BASE", () => {
+    const n = ARQUIVOS_DA_BASE.length;
+    assert.equal(ARQUIVOS_DA_BASE[n - 1], "services/agente/instrucoes/GUIA_DO_BANCO.md");
+    assert.equal(ARQUIVOS_DA_BASE[n - 2], "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md");
+  });
+
+  it("a BASE real traz o guia do banco, com a seção 'Ainda não existe' e só ferramentas do catálogo", () => {
+    const base = montarBase(RAIZ);
+    const guia = base.texto.slice(base.texto.indexOf('<arquivo caminho="services/agente/instrucoes/GUIA_DO_BANCO.md">'));
+    assert.ok(guia.includes("## 6. Ainda não existe"));
+    assert.ok(guia.includes("Coleções, registros e buckets não têm ferramenta para você"));
+    // toda ferramenta citada com crase na seção 1 do guia existe no catálogo (o guia não pode inventar ferramenta)
+    const secao1 = guia.slice(guia.indexOf("## 1."), guia.indexOf("## 2."));
+    const nomes = [...secao1.matchAll(/`([a-z_]+)`/g)]
+      .map((m) => m[1] as string)
+      .filter((n) => /^(listar|ver|buscar|ler|delegar|classificar|rascunhar|despachar|enviar|trocar|iniciar|cancelar|arquivar)_/.test(n));
+    assert.ok(nomes.length >= 15, `ferramentas citadas: ${nomes.length}`);
+    const catalogo = new Set(CATALOGO.map((t) => t.name));
+    for (const nome of nomes) assert.ok(catalogo.has(nome), `o guia cita a ferramenta ${nome}, que não está no catálogo`);
   });
 
   it("a BASE real do repositório monta e traz roteamento e rituais", () => {

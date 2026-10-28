@@ -1,5 +1,57 @@
 import http from 'node:http';
 
+// Assinaturas das funções do schema painel, como o PostgREST as enxerga.
+//  - P_JSONB: um único parâmetro nomeado `p jsonb`. O corpo TEM de ser {"p": <json>}.
+//  - NOMEADAS: parâmetros nomeados soltos no corpo (obrigatórios, opcionais).
+// O PostgREST responde 404 PGRST202 quando o corpo não bate com a assinatura, e `Prefer: params=single-object`
+// não encontra função com parâmetro nomeado. O mock recusa os dois do mesmo jeito (erro de contrato 01b, provado).
+export const P_JSONB = new Set([
+  'register_agent', 'ingest_event', 'ingest_events', 'ingest_continuity',
+  'upsert_project', 'upsert_demand', 'upsert_task', 'list_projects', 'list_demands', 'list_tasks',
+  'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record'
+]);
+const NOMEADAS = {
+  pull_commands: { obrigatorios: ['p_agent'], opcionais: ['p_after_seq', 'p_limit'] },
+  ack_command: { obrigatorios: ['p_id', 'p_status'], opcionais: ['p_result', 'p_error'] },
+  get_packet: { obrigatorios: ['p_code'], opcionais: [] },
+  claim_packet: { obrigatorios: ['p_code', 'p_agent'], opcionais: [] },
+  complete_packet: { obrigatorios: ['p_code', 'p_agent', 'p_evidence'], opcionais: [] },
+  fail_packet: { obrigatorios: ['p_code', 'p_agent', 'p_evidence'], opcionais: [] },
+  list_accounts: { obrigatorios: [], opcionais: [] },
+  set_account_state: { obrigatorios: ['p_label', 'p_state'], opcionais: ['p_resets_at'] }
+};
+// funções declaradas como `p jsonb default '{}'`: aceitam corpo vazio {}
+const P_COM_PADRAO = new Set(['list_projects', 'list_demands', 'list_tasks', 'list_collections']);
+
+function pgrst202(func, motivo) {
+  const err = new Error(`Could not find the function painel.${func} (${motivo}) in the schema cache`);
+  err.status = 404;
+  err.code = 'PGRST202';
+  return err;
+}
+
+/** Confere cabeçalhos e forma do corpo contra a assinatura da função. Lança como o PostgREST. */
+export function checarChamada(func, body, headers) {
+  if (!(func in NOMEADAS) && !P_JSONB.has(func)) return; // função desconhecida: cai no default do mock
+  if (String(headers['prefer'] || '').includes('params=single-object')) {
+    throw pgrst202(func, 'Prefer: params=single-object não acha função com parâmetro nomeado');
+  }
+  if (headers['content-profile'] !== 'painel') {
+    throw pgrst202(func, 'falta o cabeçalho Content-Profile: painel');
+  }
+  const chaves = body && typeof body === 'object' && !Array.isArray(body) ? Object.keys(body) : null;
+  if (P_JSONB.has(func)) {
+    const vazioOk = P_COM_PADRAO.has(func) && chaves && chaves.length === 0;
+    if (!vazioOk && !(chaves && chaves.length === 1 && chaves[0] === 'p')) {
+      throw pgrst202(func, 'o corpo precisa ser {"p": <json>}; recebido ' + (chaves ? `objeto com ${chaves.join(', ') || 'nenhuma chave'}` : 'array ou valor solto'));
+    }
+    return;
+  }
+  const { obrigatorios, opcionais } = NOMEADAS[func];
+  const ok = chaves && obrigatorios.every(k => chaves.includes(k)) && chaves.every(k => obrigatorios.includes(k) || opcionais.includes(k));
+  if (!ok) throw pgrst202(func, 'parâmetros nomeados não conferem');
+}
+
 export class MockSupabaseServer {
   constructor(port = 9876) {
     this.port = port;
@@ -13,24 +65,37 @@ export class MockSupabaseServer {
       { label: 'claude-max-2', provider: 'anthropic', tier: 'max_5x', state: 'active', limit_resets_at: null, failover_order: 2 }
     ];
     this.seenIdempotencyKeys = new Set();
+    this.calls = []; // {func, body, headers} de cada RPC aceita (corpo cru, como chegou)
+    this.projects = new Map();
+    this.demands = new Map();
+    this.tasks = new Map();
+    this.collections = new Map();
+    this.records = new Map(); // "colecao::chave" -> registro
+    this.buckets = new Map(); // nome -> { public, objects: Map(caminho -> {body, type}) }
+    this.storageCalls = []; // {method, path, headers}
   }
 
   start() {
     return new Promise((resolve, reject) => {
-      this.server = http.createServer(async (req, res) => {
+      this.server = http.createServer((req, res) => {
         const url = new URL(req.url, `http://localhost:${this.port}`);
-        const rpcMatch = url.pathname.match(/^\/rest\/v1\/rpc\/([a-zA-Z0-9_]+)$/);
-
-        if (!rpcMatch) {
-          res.writeHead(404, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ message: 'Rota não encontrada no mock' }));
-          return;
-        }
-
-        const functionName = rpcMatch[1];
-        let bodyRaw = '';
-        req.on('data', chunk => { bodyRaw += chunk; });
+        const chunks = [];
+        req.on('data', chunk => chunks.push(chunk));
         req.on('end', () => {
+          const raw = Buffer.concat(chunks);
+          if (url.pathname.startsWith('/storage/v1/')) {
+            this._handleStorage(req, url, raw, res);
+            return;
+          }
+          const rpcMatch = url.pathname.match(/^\/rest\/v1\/rpc\/([a-zA-Z0-9_]+)$/);
+          if (!rpcMatch) {
+            res.writeHead(404, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ message: 'Rota não encontrada no mock' }));
+            return;
+          }
+
+          const functionName = rpcMatch[1];
+          const bodyRaw = raw.toString('utf-8');
           let body = {};
           if (bodyRaw) {
             try {
@@ -52,7 +117,7 @@ export class MockSupabaseServer {
           } catch (err) {
             const status = err.status || 400;
             res.writeHead(status, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ message: err.message, code: err.code }));
+            res.end(JSON.stringify({ message: err.message, code: err.code, details: null, hint: null }));
           }
         });
       });
@@ -69,13 +134,17 @@ export class MockSupabaseServer {
           this.server = null;
           resolve();
         });
+        this.server.closeAllConnections?.();
       } else {
         resolve();
       }
     });
   }
 
-  _handleRpc(func, body, headers) {
+  _handleRpc(func, rawBody, headers) {
+    checarChamada(func, rawBody, headers);
+    this.calls.push({ func, body: rawBody, headers });
+    const body = P_JSONB.has(func) && rawBody && Object.prototype.hasOwnProperty.call(rawBody, 'p') ? rawBody.p : rawBody;
     switch (func) {
       case 'register_agent': {
         if (!body.slug) {
@@ -192,11 +261,152 @@ export class MockSupabaseServer {
         return { label: body.p_label, state: body.p_state };
       }
 
+      case 'upsert_project':
+      case 'upsert_demand':
+      case 'upsert_task':
+      case 'list_projects':
+      case 'list_demands':
+      case 'list_tasks':
+      case 'upsert_collection':
+      case 'list_collections':
+      case 'put_records':
+      case 'query_records':
+      case 'delete_record':
+        return this._handleDados(func, body);
+
       default: {
         const err = new Error(`Função RPC '${func}' não suportada no mock`);
         err.status = 404;
         throw err;
       }
+    }
+  }
+
+  _erro(mensagem, status = 400) {
+    const err = new Error(mensagem);
+    err.status = status;
+    return err;
+  }
+
+  /** Versão mínima em memória das funções de uso rápido (a regra de verdade está no SQL e é testada no PostgreSQL). */
+  _handleDados(func, p) {
+    let contador = 0;
+    const novoId = () => `id-${this.projects.size + this.demands.size + this.tasks.size + this.collections.size + this.records.size + 1 + contador++}`;
+    const upsert = (mapa, chave, campos) => {
+      const antigo = mapa.get(chave);
+      const item = { ...(antigo || { id: novoId() }), ...campos };
+      mapa.set(chave, item);
+      return { id: item.id, action: antigo ? 'updated' : 'created' };
+    };
+    const slugDoTitulo = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    switch (func) {
+      case 'upsert_project': {
+        if (!p.slug) throw this._erro('slug_invalido: informe o slug');
+        return { ...upsert(this.projects, p.slug, p), slug: p.slug };
+      }
+      case 'upsert_demand': {
+        if (!p.project || !this.projects.has(p.project)) throw this._erro('projeto_nao_encontrado: o projeto não existe', 404);
+        const slug = p.slug || slugDoTitulo(p.title);
+        return { ...upsert(this.demands, `${p.project}::${slug}`, { ...p, slug }), slug };
+      }
+      case 'upsert_task': {
+        if (!p.project || !this.projects.has(p.project)) throw this._erro('projeto_nao_encontrado: o projeto não existe', 404);
+        const slug = p.slug || slugDoTitulo(p.title);
+        return { ...upsert(this.tasks, `${p.project}::${slug}`, { ...p, slug }), slug };
+      }
+      case 'list_projects':
+        return { items: [...this.projects.values()].filter(x => !p.status || x.status === p.status), next_cursor: null };
+      case 'list_demands':
+        return { items: [...this.demands.values()].filter(x => (!p.project || x.project === p.project) && (!p.status || x.status === p.status)), next_cursor: null };
+      case 'list_tasks': {
+        if (p.limit !== undefined && (p.limit < 1 || p.limit > 200)) throw this._erro('limite_invalido: use de 1 a 200');
+        const items = [...this.tasks.values()].filter(x =>
+          (!p.project || x.project === p.project) && (!p.status || x.status === p.status) &&
+          (!p.assignee || x.assignee === p.assignee) && (!p.tag || (x.tags || []).includes(p.tag)));
+        return { items, next_cursor: null };
+      }
+      case 'upsert_collection': {
+        if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(p.slug || '')) throw this._erro('slug_invalido: use kebab-case');
+        return { ...upsert(this.collections, p.slug, p), slug: p.slug };
+      }
+      case 'list_collections':
+        return { items: [...this.collections.values()], next_cursor: null };
+      case 'put_records': {
+        if (!this.collections.has(p.collection) && p.auto_create === true) {
+          this.collections.set(p.collection, { id: novoId(), slug: p.collection, title: p.collection });
+        }
+        if (!this.collections.has(p.collection)) throw this._erro('colecao_nao_encontrada: a coleção não existe', 404);
+        if (!Array.isArray(p.records)) throw this._erro('esperado_array: records precisa ser um array');
+        if (p.records.length > 200) throw this._erro('lote_grande_demais: máximo 200 registros por chamada');
+        let created = 0;
+        let updated = 0;
+        for (const r of p.records) {
+          const chave = r.key ? `${p.collection}::${r.key}` : `${p.collection}::#${this.records.size}`;
+          const antigo = this.records.get(chave);
+          this.records.set(chave, { id: antigo?.id || novoId(), collection: p.collection, key: r.key || null, data: r.data, tags: r.tags || [], deleted: false });
+          if (antigo) updated++; else created++;
+        }
+        return { accepted: created + updated, created, updated, rejected: [] };
+      }
+      case 'query_records': {
+        if (!this.collections.has(p.collection)) throw this._erro('colecao_nao_encontrada: a coleção não existe', 404);
+        const items = [...this.records.values()].filter(r =>
+          r.collection === p.collection && !r.deleted && (!p.key || r.key === p.key) &&
+          (!p.tags || p.tags.every(t => r.tags.includes(t))));
+        return { collection: p.collection, items, next_cursor: null };
+      }
+      case 'delete_record': {
+        const r = this.records.get(`${p.collection}::${p.key}`);
+        if (!r) throw this._erro('registro_nao_encontrado: não há registro com essa chave', 404);
+        const action = r.deleted ? 'already_deleted' : 'deleted';
+        r.deleted = true;
+        return { id: r.id, key: r.key, action };
+      }
+      default:
+        throw this._erro(`Função '${func}' não suportada`, 404);
+    }
+  }
+
+  /** Storage do Supabase (só o que o CLI usa): buckets e objetos. */
+  _handleStorage(req, url, raw, res) {
+    const json = (status, obj) => {
+      res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(obj));
+    };
+    this.storageCalls.push({ method: req.method, path: url.pathname, headers: req.headers });
+    if (!req.headers['authorization'] || !req.headers['apikey']) {
+      json(401, { statusCode: '401', error: 'Unauthorized', message: 'Sem chave' });
+      return;
+    }
+    const p = decodeURIComponent(url.pathname).replace(/^\/storage\/v1/, '');
+    let m;
+    if (p === '/bucket' && req.method === 'POST') {
+      const b = JSON.parse(raw.toString('utf-8') || '{}');
+      if (!b.name) { json(400, { statusCode: '400', error: 'Bad Request', message: 'name é obrigatório' }); return; }
+      if (this.buckets.has(b.name)) { json(409, { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' }); return; }
+      this.buckets.set(b.name, { public: Boolean(b.public), file_size_limit: b.file_size_limit ?? null, allowed_mime_types: b.allowed_mime_types ?? null, objects: new Map() });
+      json(200, { name: b.name });
+    } else if (p === '/bucket' && req.method === 'GET') {
+      json(200, [...this.buckets.entries()].map(([name, v]) => ({ id: name, name, public: v.public, file_size_limit: v.file_size_limit, allowed_mime_types: v.allowed_mime_types })));
+    } else if ((m = p.match(/^\/object\/list\/([^/]+)$/)) && req.method === 'POST') {
+      const bucket = this.buckets.get(m[1]);
+      if (!bucket) { json(404, { statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' }); return; }
+      const b = JSON.parse(raw.toString('utf-8') || '{}');
+      const prefixo = b.prefix || '';
+      json(200, [...bucket.objects.keys()].filter(k => k.startsWith(prefixo)).map(name => ({ name, metadata: { size: bucket.objects.get(name).body.length } })));
+    } else if ((m = p.match(/^\/object\/authenticated\/([^/]+)\/(.+)$/)) && req.method === 'GET') {
+      const obj = this.buckets.get(m[1])?.objects.get(m[2]);
+      if (!obj) { json(404, { statusCode: '404', error: 'not_found', message: 'Object not found' }); return; }
+      res.writeHead(200, { 'Content-Type': obj.type });
+      res.end(obj.body);
+    } else if ((m = p.match(/^\/object\/([^/]+)\/(.+)$/)) && req.method === 'POST') {
+      const bucket = this.buckets.get(m[1]);
+      if (!bucket) { json(404, { statusCode: '404', error: 'Bucket not found', message: 'Bucket not found' }); return; }
+      if (bucket.objects.has(m[2]) && req.headers['x-upsert'] !== 'true') { json(409, { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' }); return; }
+      bucket.objects.set(m[2], { body: raw, type: req.headers['content-type'] || 'application/octet-stream' });
+      json(200, { Id: `id-${bucket.objects.size}`, Key: `${m[1]}/${m[2]}` });
+    } else {
+      json(404, { statusCode: '404', error: 'not_found', message: 'Rota de Storage não suportada no mock' });
     }
   }
 }
