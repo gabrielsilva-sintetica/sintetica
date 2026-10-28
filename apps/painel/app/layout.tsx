@@ -4,12 +4,14 @@ import { Archivo, JetBrains_Mono } from 'next/font/google';
 import './utilitarios.css';
 import '@painel/ui/globals.css';
 import { AberturaDoSite } from '../features/vega/AberturaDoSite';
+import { PwaDoPainel } from '../components/pwa/PwaDoPainel';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://painel.sintetica.ai'),
   title: 'Sintetica — Painel A2A',
   description: 'Painel de controle e orquestração multi-agêntica da Sintetica.',
   applicationName: 'Sintetica A2A',
+  appleWebApp: { capable: true, title: 'Painel A2A', statusBarStyle: 'black-translucent' },
   authors: [{ name: 'Sintetica' }],
   icons: {
     icon: [
@@ -67,6 +69,7 @@ export default function RootLayout({
       >
         <AberturaDoSite />
         {children}
+        <PwaDoPainel />
       </body>
     </html>
   );
