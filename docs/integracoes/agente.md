@@ -119,6 +119,7 @@ Todas levam `summary` (frase do botão). Campos opcionais com `?`.
 - Sem `temperature`/`top_p`, sem `tool_choice` forçado, sem orçamento de pensamento (o `effort` controla). Pensamento do Opus 5.5 fica ligado.
 - `system` = [BASE com ponto de cache, PAPEL da camada com ponto de cache]; `tools` fixas e na mesma ordem em toda chamada; um terceiro ponto de cache móvel fica no último bloco da última mensagem (3 de no máximo 4). O estado dinâmico (hora, projetos ativos) vai **na mensagem do usuário**, nunca na BASE.
 - BASE (ordem fixa): `CLAUDE.md`, `processo/01–03`, `contexto/MESTRE_CONTEXTO_SINTETICA.md`, contrato 07 (inclui o roteamento e os rituais). Gerada por `npm run base:build`; o build falha se faltarem as seções 5 e 6 do contrato 07.
+- **Guia do banco na BASE:** depois do contrato 07 entra `services/agente/instrucoes/GUIA_DO_BANCO.md` (como ler e preencher o banco pelas ferramentas que o agente tem, convenções, o que ele não pode fazer e a seção "Ainda não existe" para coleções e buckets). O build da BASE falha se faltarem as seções "O que você não pode fazer" e "Ainda não existe". Referência única do banco: `docs/integracoes/supabase-guia-de-uso.md`.
 - Histórico só cresce (append-only), com os blocos do modelo devolvidos intactos: protege o cache e o "pensamento preservado".
 - Custo por chamada calculado com a tabela de preços do código (Opus 5.5 lê cache a 0,05× a entrada; Sonnet e Haiku a 0,1×) e registrado em `POST usage`. Teto por conversa (padrão US$ 1,00) com aviso a 80% e parada clara.
 

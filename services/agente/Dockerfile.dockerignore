@@ -7,7 +7,11 @@
 !painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md
 !services/agente/instrucoes/GUIA_DO_BANCO.md
 !services/agente/package.json
-!services/agente/package-lock.json
+!package.json
+!package-lock.json
+!apps/painel/package.json
+!packages/contracts/package.json
+!packages/ui/package.json
 !services/agente/tsconfig.json
 !services/agente/tsconfig.build.json
 !services/agente/src

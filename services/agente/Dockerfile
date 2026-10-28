@@ -10,9 +10,14 @@ COPY processo/01_REGRAS_DE_EXECUCAO.md processo/02_EFFICIENCY_RULES.md processo/
 COPY contexto/MESTRE_CONTEXTO_SINTETICA.md ./contexto/
 COPY painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md ./painel/contratos/
 COPY services/agente/instrucoes/GUIA_DO_BANCO.md ./services/agente/instrucoes/
+# Monorepo: o lock é único, na raiz; o npm ci precisa do package.json de todos os workspaces
+COPY package.json package-lock.json ./
+COPY apps/painel/package.json ./apps/painel/
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/ui/package.json ./packages/ui/
+COPY services/agente/package.json ./services/agente/
+RUN npm ci --workspace=services/agente
 WORKDIR /repo/services/agente
-COPY services/agente/package.json services/agente/package-lock.json ./
-RUN npm ci
 COPY services/agente/tsconfig.json services/agente/tsconfig.build.json ./
 COPY services/agente/src ./src
 COPY services/agente/scripts ./scripts
@@ -21,10 +26,15 @@ RUN npm run build && npm run base:build
 FROM node:24-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
-COPY services/agente/package.json services/agente/package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
-COPY --from=build /repo/services/agente/dist ./dist
-COPY --from=build /repo/services/agente/base/BASE.txt ./base/BASE.txt
+COPY package.json package-lock.json ./
+COPY apps/painel/package.json ./apps/painel/
+COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/ui/package.json ./packages/ui/
+COPY services/agente/package.json ./services/agente/
+RUN npm ci --omit=dev --workspace=services/agente && npm cache clean --force
+COPY --from=build /repo/services/agente/dist ./services/agente/dist
+COPY --from=build /repo/services/agente/base/BASE.txt ./services/agente/base/BASE.txt
+WORKDIR /app/services/agente
 # Segredos (ANTHROPIC_API_KEY, PAINEL_INTERNAL_KEY) entram só por `fly secrets`; nada é gravado na imagem.
 USER node
 EXPOSE 8081
