@@ -20,6 +20,7 @@
 | `B5_feat-cursor-delegacao.md` | `feat/cursor-delegacao` | **Antigravity** | B |
 | `B6_feat-painel-drive.md` | `feat/painel-drive` | **Antigravity** | B |
 | `B7_feat-painel-polimento-visual.md` | `feat/painel-polimento-visual` | **Antigravity** | B (acabamento visual e responsivo) |
+| `B8_feat-painel-vega.md` | `feat/painel-vega` | **Antigravity** | B (o personagem Vega: símbolo, estados, brincadeira e voz) |
 | `C1_feat-painel-deploy.md` | `feat/painel-deploy` | Claude Code | C (infra viva) |
 | `99_PROMPT_AGENTE_DE_MERGE.md` | a main | Claude Code (agente separado) | fim de cada onda |
 

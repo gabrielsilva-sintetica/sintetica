@@ -14,7 +14,7 @@
 Regras: (1) o chat conversa no `manager`; (2) leitura volumosa vai por `delegar_leitura` ao `scout`/`worker`, que devolve estrutura curta; (3) nunca subir de camada sem necessidade; (4) todo custo entra em `llm_usage`; (5) teto por conversa (padrão US$ 1,00; configurável) e aviso ao se aproximar; (6) o workspace da API é um só (cache é por workspace).
 
 ## 3. Prompt e cache
-`system` = [BASE cacheável: `CLAUDE.md`, regras de processo (`processo/01–03`), `contexto/MESTRE…`, **este contrato 07**, o catálogo de ferramentas] + [PAPEL da camada]; o estado dinâmico (projetos ativos, execuções vivas, hora) vai **na mensagem do usuário**, nunca na base. Ordem fixa, sem data/id na base. Medir `cache_read` e registrar; meta ≥ 90% de leitura de cache a partir da 2ª mensagem de uma conversa.
+`system` = [BASE cacheável: `CLAUDE.md`, regras de processo (`processo/01–03`), `contexto/MESTRE…`, **este contrato 07**, o contrato 10 (o personagem Vega e a voz dele), o catálogo de ferramentas] + [PAPEL da camada]; o estado dinâmico (projetos ativos, execuções vivas, hora) vai **na mensagem do usuário**, nunca na base. Ordem fixa, sem data/id na base. Medir `cache_read` e registrar; meta ≥ 90% de leitura de cache a partir da 2ª mensagem de uma conversa.
 
 ## 4. Ferramentas do agente
 Todas chamam `/v1/interno/*`. **Leitura roda direto; ferramenta que age fora do banco do painel cria uma `pending_action` e espera o botão do usuário.**
