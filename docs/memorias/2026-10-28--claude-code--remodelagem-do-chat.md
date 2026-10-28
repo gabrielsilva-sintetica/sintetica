@@ -20,10 +20,10 @@
 - A sessão de login do painel **não** passa de um chat para outro no navegador do app. Não peça ao Gabriel para entrar só para o agente tirar print: para ele isso é inútil, porque ele mesmo olha. Nesse caso, entregue com o deploy pronto e diga o que ele deve olhar.
 
 ## 4. Como continuar (próximos passos exatos)
-1. Feito em `acd5d3a`: a rede da home usa `IconeDoAgente`, o login do celular usa o vídeo vertical e o `.raiz` do chat ficou sem altura fixa. Falta só publicar, depois do aviso do irmão.
+1. Feito em `acd5d3a`: a rede da home usa `IconeDoAgente`, o login do celular usa o vídeo vertical e o `.raiz` do chat ficou sem altura fixa. Publicado em `dpl_AeawxLPfiPVgBmR3NcypNGR6vBdp`.
 
 ## 5. Pendências e riscos
-- Publicar o `acd5d3a`, se o deploy do irmão não o incluir.
+- Nenhuma.
 
 ## 6. Ligações
 `docs/diario/execucoes/remodelagem-visual-painel--MD_EXECUCAO.md` (§1 e §8), `[[2026-10-28--claude-code--painel-no-ar-e-vega]]`.
