@@ -1,0 +1,338 @@
+// Seção Clientes: busca, gravação e mapeamento puro (rotas /api/clients, /api/crm, /api/routines do BFF, que repassa
+// para /v1/painel/* da painel-api). Erro vira ApiError e estado de erro na tela; nunca dado de exemplo.
+
+import { apiRequest } from '../../lib/http';
+import {
+  type Linha,
+  ehLinha,
+  escolher,
+  linhas,
+  listaDeTexto,
+  numero,
+  numeroOu,
+  texto,
+  textoOu,
+} from '../../lib/valores';
+import type {
+  Atividade,
+  Cliente,
+  ClienteDetalhe,
+  ContagemDeTarefas,
+  Etapa,
+  Negocio,
+  NegocioDoCrm,
+  NegocioResumo,
+  Rotina,
+  StatusDoCliente,
+  TarefaDoCliente,
+  Temperatura,
+  TipoDeAtividade,
+  TipoDeTicket,
+} from './types';
+
+const STATUS: readonly StatusDoCliente[] = ['prospect', 'active', 'paused', 'former'];
+const ETAPAS: readonly Etapa[] = ['inbound', 'contacted', 'follow_up', 'proposal', 'closed'];
+const TEMPERATURAS: readonly Temperatura[] = ['cold', 'warm', 'hot'];
+const TICKETS: readonly TipoDeTicket[] = ['one_off', 'monthly', 'yearly'];
+const ATIVIDADES: readonly TipoDeAtividade[] = ['task', 'note', 'meeting', 'call', 'email', 'research', 'drive', 'repo', 'proposal', 'vega'];
+
+// ---------------------------------------------------------------- mapeadores (puros, testados)
+function contagem(v: unknown): ContagemDeTarefas {
+  const l = ehLinha(v) ? v : {};
+  return {
+    total: numeroOu(l.total, 0),
+    done: numeroOu(l.done, 0),
+    running: numeroOu(l.running, 0),
+    review: numeroOu(l.review, 0),
+    blocked: numeroOu(l.blocked, 0),
+    open: numeroOu(l.open, 0),
+    progress: numeroOu(l.progress, 0),
+    last_update: texto(l.last_update),
+  };
+}
+
+function negocioResumo(v: Linha): NegocioResumo {
+  return {
+    id: textoOu(v.id, ''),
+    slug: textoOu(v.slug, ''),
+    title: textoOu(v.title, '(sem título)'),
+    stage: escolher<Etapa>(v.stage, ETAPAS, 'inbound'),
+    outcome: escolher(v.outcome, ['open', 'won', 'lost'] as const, 'open'),
+    temperature: escolher<Temperatura>(v.temperature, TEMPERATURAS, 'cold'),
+    priority: numeroOu(v.priority, 3),
+    ticket_cents: numero(v.ticket_cents),
+    ticket_kind: escolher<TipoDeTicket>(v.ticket_kind, TICKETS, 'one_off'),
+    next_step: texto(v.next_step),
+    next_step_at: texto(v.next_step_at),
+  };
+}
+
+export function mapearNegocio(v: Linha): Negocio {
+  return {
+    ...negocioResumo(v),
+    offer_md: texto(v.offer_md),
+    pains_md: texto(v.pains_md),
+    owner: texto(v.owner),
+    source: texto(v.source),
+    position: numeroOu(v.position, 0),
+    stage_changed_at: textoOu(v.stage_changed_at, ''),
+    closed_at: texto(v.closed_at),
+    created_at: textoOu(v.created_at, ''),
+    updated_at: textoOu(v.updated_at, ''),
+  };
+}
+
+export function mapearCliente(v: Linha): Cliente {
+  const ultima = ehLinha(v.last_activity) ? v.last_activity : null;
+  return {
+    id: textoOu(v.id, ''),
+    slug: textoOu(v.slug, ''),
+    name: textoOu(v.name, textoOu(v.slug, '(sem nome)')),
+    status: escolher<StatusDoCliente>(v.status, STATUS, 'prospect'),
+    segment: texto(v.segment),
+    website: texto(v.website),
+    summary: texto(v.summary),
+    drive_folder_id: texto(v.drive_folder_id),
+    repos: listaDeTexto(v.repos),
+    tags: listaDeTexto(v.tags),
+    contacts: linhas(v.contacts).map((c) => ({
+      name: textoOu(c.name, ''),
+      role: texto(c.role) ?? undefined,
+      email: texto(c.email) ?? undefined,
+      phone: texto(c.phone) ?? undefined,
+      notes: texto(c.notes) ?? undefined,
+    })),
+    vega_synced_at: texto(v.vega_synced_at),
+    drive_synced_at: texto(v.drive_synced_at),
+    created_at: textoOu(v.created_at, ''),
+    updated_at: textoOu(v.updated_at, ''),
+    projects: linhas(v.projects).map((p) => ({ slug: textoOu(p.slug, ''), name: textoOu(p.name, ''), status: textoOu(p.status, '') })),
+    tasks: contagem(v.tasks),
+    open_tasks: numeroOu(v.open_tasks, 0),
+    last_activity: ultima
+      ? {
+          id: textoOu(ultima.id, ''),
+          kind: escolher<TipoDeAtividade>(ultima.kind, ATIVIDADES, 'note'),
+          title: textoOu(ultima.title, ''),
+          created_at: textoOu(ultima.created_at, ''),
+          created_by: textoOu(ultima.created_by, 'human'),
+        }
+      : null,
+    deal: ehLinha(v.deal) ? negocioResumo(v.deal) : null,
+  };
+}
+
+export function mapearAtividade(a: Linha): Atividade {
+  return {
+    id: textoOu(a.id, ''),
+    deal_id: texto(a.deal_id),
+    key: texto(a.key),
+    kind: escolher<TipoDeAtividade>(a.kind, ATIVIDADES, 'note'),
+    title: textoOu(a.title, ''),
+    body_md: texto(a.body_md),
+    due_at: texto(a.due_at),
+    done_at: texto(a.done_at),
+    source_url: texto(a.source_url),
+    created_by: textoOu(a.created_by, 'human'),
+    created_at: textoOu(a.created_at, ''),
+  };
+}
+
+export function mapearClienteDetalhe(v: Linha): ClienteDetalhe {
+  return {
+    ...mapearCliente(v),
+    context_md: texto(v.context_md),
+    scope_md: texto(v.scope_md),
+    research_md: texto(v.research_md),
+    deals: linhas(v.deals).map(mapearNegocio),
+    activities: linhas(v.activities).map(mapearAtividade),
+    task_list: linhas(v.task_list).map(
+      (t): TarefaDoCliente => ({
+        id: textoOu(t.id, ''),
+        title: textoOu(t.title, '(sem título)'),
+        status: textoOu(t.status, 'backlog'),
+        priority: numeroOu(t.priority, 3),
+        progress: numeroOu(t.progress, 0),
+        project: textoOu(t.project, ''),
+        assignee: texto(t.assignee),
+        branch: texto(t.branch),
+        description_md: texto(t.description_md),
+        updated_at: textoOu(t.updated_at, ''),
+        completed_at: texto(t.completed_at),
+      }),
+    ),
+    runs: linhas(v.runs).map((r) => ({
+      id: textoOu(r.id, ''),
+      tool: textoOu(r.tool, ''),
+      state: textoOu(r.state, ''),
+      summary: texto(r.summary),
+      started_at: textoOu(r.started_at, ''),
+      last_event_at: texto(r.last_event_at),
+    })),
+  };
+}
+
+export function mapearCrm(v: unknown): { deals: NegocioDoCrm[] } {
+  const corpo = ehLinha(v) ? v : {};
+  return {
+    deals: linhas(corpo.deals).map((d) => {
+      const c = ehLinha(d.client) ? d.client : {};
+      const prox = ehLinha(d.next_task) ? d.next_task : null;
+      return {
+        ...mapearNegocio(d),
+        client: {
+          id: textoOu(c.id, ''),
+          slug: textoOu(c.slug, ''),
+          name: textoOu(c.name, '(sem nome)'),
+          status: escolher<StatusDoCliente>(c.status, STATUS, 'prospect'),
+          segment: texto(c.segment),
+          summary: texto(c.summary),
+          website: texto(c.website),
+          drive_folder_id: texto(c.drive_folder_id),
+          vega_synced_at: texto(c.vega_synced_at),
+        },
+        open_tasks: numeroOu(d.open_tasks, 0),
+        next_task: prox ? { id: textoOu(prox.id, ''), title: textoOu(prox.title, ''), due_at: texto(prox.due_at) } : null,
+      };
+    }),
+  };
+}
+
+export function mapearRotinas(v: unknown): Rotina[] {
+  const corpo = ehLinha(v) ? v : {};
+  return linhas(corpo.items).map((r) => ({
+    id: textoOu(r.id, ''),
+    slug: textoOu(r.slug, ''),
+    title: textoOu(r.title, ''),
+    description: textoOu(r.description, ''),
+    cadence: escolher(r.cadence, ['hourly', 'daily', 'weekly'] as const, 'daily'),
+    at_time: textoOu(r.at_time, '07:30:00').slice(0, 5),
+    weekday: numero(r.weekday),
+    enabled: r.enabled !== false,
+    next_run_at: texto(r.next_run_at),
+    last_run_at: texto(r.last_run_at),
+    last_status: r.last_status === 'running' || r.last_status === 'ok' || r.last_status === 'error' ? r.last_status : null,
+    last_error: texto(r.last_error),
+    last_thread_id: texto(r.last_thread_id),
+  }));
+}
+
+// ---------------------------------------------------------------- formatação
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+
+export function formatarTicket(cents: number | null, tipo: TipoDeTicket = 'one_off'): string {
+  if (cents === null) return 'sem ticket';
+  const valor = BRL.format(cents / 100);
+  return tipo === 'monthly' ? `${valor}/mês` : tipo === 'yearly' ? `${valor}/ano` : valor;
+}
+
+export function formatarValor(cents: number): string {
+  return BRL.format(cents / 100);
+}
+
+/** "R$ 15.000" ou "15000,50" -> centavos; vazio -> null. */
+export function lerTicket(texto: string): number | null {
+  const limpo = texto.replace(/[^\d,.-]/g, '').trim();
+  if (!limpo) return null;
+  const normal = limpo.includes(',') ? limpo.replace(/\./g, '').replace(',', '.') : limpo.replace(/\.(?=\d{3}(\D|$))/g, '');
+  const n = Number(normal);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null;
+}
+
+export function tempoRelativo(iso: string | null, agora: Date = new Date()): string {
+  if (!iso) return 'nunca';
+  const t = new Date(iso).getTime();
+  if (!Number.isFinite(t)) return '—';
+  const s = Math.round((agora.getTime() - t) / 1000);
+  const futuro = s < 0;
+  const a = Math.abs(s);
+  const r =
+    a < 60 ? 'agora há pouco' : a < 3600 ? `${Math.round(a / 60)} min` : a < 86400 ? `${Math.round(a / 3600)} h` : `${Math.round(a / 86400)} d`;
+  if (r === 'agora há pouco') return r;
+  return futuro ? `em ${r}` : `há ${r}`;
+}
+
+export function dataCurta(iso: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return '';
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone: 'America/Sao_Paulo' }).replace('.', '');
+}
+
+export function linkDoDrive(id: string | null): string | null {
+  return id ? `https://drive.google.com/drive/folders/${encodeURIComponent(id)}` : null;
+}
+
+export function linkDoRepo(repo: string): string {
+  return /^https?:\/\//.test(repo) ? repo : `https://github.com/${repo}`;
+}
+
+export function textoDaCadencia(r: Pick<Rotina, 'cadence' | 'at_time' | 'weekday'>): string {
+  const dias = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  if (r.cadence === 'hourly') return `A cada hora, no minuto ${r.at_time.slice(3)}`;
+  if (r.cadence === 'weekly') return `Toda ${dias[r.weekday ?? 1]} às ${r.at_time}`;
+  return `Todo dia às ${r.at_time}`;
+}
+
+// ---------------------------------------------------------------- chamadas
+export async function buscarCarteira(signal?: AbortSignal): Promise<Cliente[]> {
+  const corpo = await apiRequest<unknown>('clients', { signal });
+  return linhas(ehLinha(corpo) ? corpo.items : []).map(mapearCliente);
+}
+
+export async function buscarCliente(slug: string, signal?: AbortSignal): Promise<ClienteDetalhe> {
+  const corpo = await apiRequest<unknown>(`clients/${encodeURIComponent(slug)}`, { signal });
+  return mapearClienteDetalhe(ehLinha(corpo) ? corpo : {});
+}
+
+export async function buscarCrm(signal?: AbortSignal): Promise<NegocioDoCrm[]> {
+  return mapearCrm(await apiRequest<unknown>('crm', { signal })).deals;
+}
+
+export async function buscarRotinas(signal?: AbortSignal): Promise<Rotina[]> {
+  return mapearRotinas(await apiRequest<unknown>('routines', { signal }));
+}
+
+export function salvarCliente(slug: string, campos: Record<string, unknown>) {
+  return apiRequest<{ slug: string }>(`clients/${encodeURIComponent(slug)}`, { method: 'PATCH', json: campos });
+}
+
+export function criarCliente(campos: Record<string, unknown>) {
+  return apiRequest<{ id: string; slug: string }>('clients', { method: 'POST', json: campos });
+}
+
+export function criarNegocio(campos: Record<string, unknown>) {
+  return apiRequest<{ id: string; stage: Etapa }>('crm/deals', { method: 'POST', json: campos });
+}
+
+export function salvarNegocio(id: string, campos: Record<string, unknown>) {
+  return apiRequest<{ id: string; stage: Etapa; outcome: string }>(`crm/deals/${encodeURIComponent(id)}`, { method: 'PATCH', json: campos });
+}
+
+export function moverNegocio(id: string, stage: Etapa, index: number) {
+  return apiRequest<{ id: string; stage: Etapa }>(`crm/deals/${encodeURIComponent(id)}/move`, { method: 'POST', json: { stage, index } });
+}
+
+export function criarAtividade(slug: string, campos: Record<string, unknown>) {
+  return apiRequest<{ id: string }>(`clients/${encodeURIComponent(slug)}/activities`, { method: 'POST', json: campos });
+}
+
+export function salvarAtividade(id: string, campos: Record<string, unknown>) {
+  return apiRequest<{ id: string }>(`activities/${encodeURIComponent(id)}`, { method: 'PATCH', json: campos });
+}
+
+export function vegaAtualizarCliente(slug: string) {
+  return apiRequest<{ thread_id: string }>(`clients/${encodeURIComponent(slug)}/vega`, { method: 'POST' });
+}
+
+export function vegaPesquisarNegocio(id: string) {
+  return apiRequest<{ thread_id: string }>(`crm/deals/${encodeURIComponent(id)}/vega`, { method: 'POST' });
+}
+
+export function rodarRotina(slug: string) {
+  return apiRequest<{ thread_id: string }>(`routines/${encodeURIComponent(slug)}/run`, { method: 'POST' });
+}
+
+export function ajustarRotina(slug: string, campos: Record<string, unknown>) {
+  return apiRequest<{ slug: string }>(`routines/${encodeURIComponent(slug)}`, { method: 'PATCH', json: campos });
+}

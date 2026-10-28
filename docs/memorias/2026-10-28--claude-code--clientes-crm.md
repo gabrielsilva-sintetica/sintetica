@@ -5,8 +5,9 @@
 ## 1. Estado em uma tela
 - **No ar:** banco. Migration `20261028260000_painel_clientes_crm.sql` aplicada no Supabase `sintetica-painel` (tabelas `clients`, `crm_deals`, `client_activities`, `vega_routines`; `projects.client_id`; 9 funções RPC; 2 rotinas do Vega agendadas: `clientes-diario` 07:30 todo dia e `crm-semanal` segunda 08:00). As tabelas estão vazias.
 - **Pronto localmente, NÃO publicado:** API Rust (rotas de clientes, CRM, rotinas, agendador `rotinas.rs`, evento SSE `client`) com 93 testes verdes; 7 ferramentas novas do Vega (122 testes verdes); guia do Vega atualizado (seção 9).
-- **Pela metade:** navegação por seções (só `packages/ui/src/lib/nav.ts`).
-- **Não existe ainda:** telas Carteira, Cliente e CRM; dados preenchidos; publicação; teste no ar.
+- **Feito e conferido localmente:** navegação por seções (commit `170ec38`).
+- **Pela metade:** telas de clientes (camada de dados, ganchos, markdown e linha do tempo escritos em `apps/painel/features/clientes/`, sem typecheck ainda; faltam Carteira, Cliente, CRM, rotinas e as páginas).
+- **Não existe ainda:** dados preenchidos; acabamento (MD C2b); publicação; teste no ar.
 - **Drive:** pastas padronizadas criadas (`SINTETICA SOLUTIONS › Clientes › IOCUS`, `ÁUREA CUSTÓDIA`; `› CRM › DOIZ`, `ALL HANDS`, `AZZAS`, `GRUPO COLABOR`, `MERCURE HOTEL`, `PIEMONTE HOTEL`); ids no MD de execução. A pasta da IOCUS foi organizada por uma sessão em segundo plano (atalhos + Doc "00 Contexto IOCUS").
 
 ## 2. Decisões e o porquê
@@ -24,11 +25,13 @@
 - API: erro de validação da função SQL (`22023`) volta como **HTTP 422**; não encontrado (`PT404`) como 404.
 - Testes da API: contêiner Postgres 16 com as migrations e `PAINEL_DATABASE_URL=postgres://postgres@127.0.0.1:55433/postgres cargo test -p painel-api` (~2 min).
 - Worktree novo não tem `node_modules`: `npm ci` na raiz do worktree (30 s).
+- Comando da API local: `PAINEL_DATABASE_URL=postgres://postgres@127.0.0.1:55433/postgres PAINEL_SESSION_SECRET=<qualquer, 32+ caracteres> PAINEL_INTERNAL_KEY=<qualquer> HOST=127.0.0.1 PORT=8099 PAINEL_ROTINAS=off target/debug/painel-api.exe`.
+- Sessões visuais paralelas: numeração `[NN / Tela]` combinada (04 Carteira, 05 CRM); `PageHeader` com `eyebrow` só depois do merge de `feat/painel-vega-em-tudo`.
 - Push: `git push` funciona com o helper do `gh` (a conta ativa do `gh` pode ser a da Áurea; use `GH_TOKEN="$(gh auth token -u gabrielsilva-sintetica)"` no comando se falhar).
 - Conector Google Drive do Claude Code = conta `silva.gab.music539@gmail.com` (a mesma do OAuth do painel). Atalho do Drive só pela API REST (credenciais em `~/.sintetica/painel-drive-b6.env.local`).
 
 ## 4. Como continuar (próximos passos exatos)
-Seguir a lista de tópicos do MD de execução `docs/diario/execucoes/C2-painel-clientes-crm--MD_EXECUCAO.md` (seção RETOMADA e T4a em diante): AppShell + paleta + abas → commit/push e avisar a sessão do Vega → telas de clientes → publicar backend e interface → preencher dados (com pesquisa) → testar no ar → registros e merge na main.
+Parada por limite de uso em 2026-10-28 ~22h40. Começar pela seção RETOMADA do MD de execução (lista exata do que falta no T4b). Seguir a lista de tópicos do MD de execução `docs/diario/execucoes/C2-painel-clientes-crm--MD_EXECUCAO.md` (seção RETOMADA e T4a em diante): AppShell + paleta + abas → commit/push e avisar a sessão do Vega → telas de clientes → publicar backend e interface → preencher dados (com pesquisa) → testar no ar → registros e merge na main.
 
 ## 5. Pendências e riscos
 - Tudo de T4a a T7 do MD de execução.

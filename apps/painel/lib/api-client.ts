@@ -45,7 +45,7 @@ export interface DailyUsageSummary {
 
 export interface StreamEventPayload {
   seq: number;
-  type: 'event' | 'run' | 'task' | 'agent' | 'command' | 'pending_action' | 'ping';
+  type: 'event' | 'run' | 'task' | 'agent' | 'command' | 'pending_action' | 'client' | 'ping';
   source: string;
   summary: string;
   timestamp: string;

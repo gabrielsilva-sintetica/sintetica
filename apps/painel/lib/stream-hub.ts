@@ -1,5 +1,5 @@
 // Uma conexão SSE por URL, compartilhada por todas as telas que escutam o fluxo ao vivo (/api/stream).
-// Faz a normalização dos eventos nomeados do contrato 06 (event, run, task, agent, command, pending_action),
+// Faz a normalização dos eventos nomeados do contrato 06 (event, run, task, agent, command, pending_action, client),
 // descarta repetição (reconexão com after_seq, mesmo snapshot duas vezes) e reconecta com recuo.
 
 import type { StreamEventPayload } from './api-client';
@@ -14,6 +14,7 @@ export const TIPOS_DE_EVENTO: StreamEventType[] = [
   'agent',
   'command',
   'pending_action',
+  'client',
   'ping',
 ];
 
@@ -102,6 +103,17 @@ function resumo(tipo: StreamEventType, d: Linha): { summary: string; status: Str
         source: 'comandos',
       };
     }
+    case 'client': {
+      // C2: clientes, CRM, atividades e rotinas do Vega (as telas da seção Clientes buscam de novo)
+      const tabela = texto(d.table) ?? 'clients';
+      const nomes: Record<string, string> = {
+        clients: 'cliente atualizado',
+        crm_deals: 'negócio do CRM atualizado',
+        client_activities: 'atividade de cliente registrada',
+        vega_routines: 'rotina do Vega atualizada',
+      };
+      return { summary: `Clientes: ${nomes[tabela] ?? 'mudança'}`, status: 'accent', source: 'clientes' };
+    }
     case 'pending_action': {
       return {
         summary: `Confirmação pendente: ${texto(d.summary) ?? texto(d.tool_name) ?? 'ação do agente'}`,
@@ -124,7 +136,9 @@ function carimbo(tipo: StreamEventType, d: Linha, agora: Date): string {
           ? [d.updated_at]
           : tipo === 'agent'
             ? [d.last_seen_at]
-            : [d.created_at];
+            : tipo === 'client'
+              ? [d.updated_at]
+              : [d.created_at];
   for (const c of candidatos) {
     const t = texto(c);
     if (t) return t;
@@ -146,6 +160,8 @@ export function chaveDeEvento(tipo: StreamEventType, d: Linha, idSse: number | u
       return `task:${id}:${texto(d.status) ?? ''}:${numero(d.progress) ?? ''}:${texto(d.updated_at) ?? ''}`;
     case 'agent':
       return `agent:${id}:${texto(d.status) ?? ''}:${texto(d.last_seen_at) ?? ''}`;
+    case 'client':
+      return `client:${texto(d.table) ?? ''}:${id}:${texto(d.updated_at) ?? ''}`;
     default:
       return `${tipo}:${id}:${texto(d.status) ?? ''}`;
   }
