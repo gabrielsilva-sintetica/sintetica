@@ -335,7 +335,8 @@ async fn test_a3_5_claim_duplicado_packet_409() {
         .unwrap();
     let task_id: Uuid = task_row.get("id");
 
-    let code = format!("PKT-20261028-{}", &Uuid::new_v4().simple().to_string()[..3]);
+    // Código fora do padrão PKT-AAAAMMDD-NNN e único: nunca colide com os códigos que a porta interna atribui.
+    let code = format!("PKT-TESTE-{}", Uuid::new_v4().simple());
     sqlx::query(
         r#"
         INSERT INTO painel.packets (code, task_id, body, status)

@@ -16,6 +16,7 @@ Conforme o Contrato 08, somente nomes de variáveis são documentados aqui:
 | `PAINEL_SESSION_SECRET` | `fly secrets` / `.env` | Chave de assinatura e geração de cookies de sessão segura. |
 | `PAINEL_INTERNAL_KEY` | `fly secrets` / `.env` | Chave compartilhada para chamadas entre `services/agente` e `/v1/interno/*`. |
 | `PAINEL_PROXY_KEY` | Vercel / Fly | Chave opcional de proteção entre o BFF Next.js e o backend. |
+| `AGENTE_URL` | Fly / Docker | Endereço do serviço do agente do chat (`POST {AGENTE_URL}/v1/chat/turn`), sem barra final. Opcional: sem ele o envio de mensagem responde 502. |
 | `PAINEL_REPOS_PERMITIDOS` | Fly / Docker | Repositórios (`dono/nome`, separados por vírgula) que `GET /v1/interno/repo-md` pode servir (padrão: `gabrielsilva-sintetica/sintetica`). |
 | `PORT` | Fly / Docker | Porta HTTP da API (padrão: `8080`). |
 | `HOST` | Fly / Docker | Host de binding da API (padrão: `0.0.0.0`). |
@@ -43,6 +44,7 @@ Conforme o Contrato 08, somente nomes de variáveis são documentados aqui:
 - `GET /v1/painel/continuity` — Documentos estruturados de continuidade.
 - `GET/POST /v1/painel/connections`, `PATCH /v1/painel/connections/{slug}`, `POST /v1/painel/connections/{slug}/check` — Conexões de infraestrutura (segredos nunca são expostos).
 - `GET /v1/painel/usage` — Agregado de custos e tokens LLM.
+- **Chat** (`rotas/chat.rs`): `POST /v1/painel/chat/threads` (cria; corpo opcional `{title?, project?}`) · `GET /v1/painel/chat/threads` (lista) · `GET /v1/painel/chat/threads/{id}` (mensagens, confirmações pendentes, gasto) · `POST /v1/painel/chat/threads/{id}/messages` `{text, mode?: chat|plan}` → **SSE** repassado do agente · `POST /v1/painel/chat/actions/{id}/approve | reject` (seção 3.4).
 - `GET /v1/painel/audit-log` — Trilha imutável de auditoria.
 
 ### 3.3 Agentes Secundários (`/v1/agent/*`, `/v1/ingest/*`) — Bearer Token com Escopo
@@ -80,6 +82,10 @@ Só no `approve` a API cria o comando. Tudo numa transação: se a execução fa
 | `delegar_cursor {project, packet_code}` | `delegate_cursor {packet_code}`, `target.tool = cursor_cloud`; o packet (deve ser do projeto) vai a `dispatched` se estava em rascunho, porque o Grok só reivindica packet despachado |
 | `cancelar_tarefa {task_id, reason}` | tarefa `canceled` (transição validada); packets `draft`/`dispatched` da tarefa viram `canceled`; se há execução ativa da tarefa, comando `stop {reason}` |
 | `arquivar_projeto {project, reason?}` | `projects.status = archived` |
+
+#### Chat: repasse do agente (`AGENTE_URL`)
+- `POST .../threads/{id}/messages`: a API monta `{thread_id, message:{kind:"user_text", text}, mode, history, thread_spent_usd}` (histórico = texto visível das últimas 40 mensagens; gasto = soma de `llm_usage` da conversa) e chama `POST {AGENTE_URL}/v1/chat/turn` com `Authorization: Bearer <PAINEL_INTERNAL_KEY>` e `X-Painel-Session` (hash do cookie `painel_session`, que é o `panel_sessions.id`; sem cookie, `painel-sem-sessao`: a segurança de `/v1/painel/*` é prioridade baixa). A resposta `text/event-stream` é repassada **evento a evento**. Uma tarefa lê o agente até o fim, mesmo que o navegador saia (o agente aborta o turno se a conexão cair), e grava em `chat_messages` a mensagem do usuário (só depois que o agente aceitou o turno) e a resposta visível do manager (`text_delta` da camada não delegada). Erros do agente voltam no envelope: 409 conversa ocupada, 422 pedido inválido, 502 agente fora do ar ou sem `AGENTE_URL`.
+- `approve` / `reject`: executam (ou recusam) a ação e avisam o agente com `{kind:"action_result", action_id, decision: approved|rejected|expired|failed, detail?}`; o agente confere `GET /v1/interno/pending-actions/{id}`. Com `Accept: text/event-stream` a resposta é um SSE: um evento `action` (`{id, status, tool, result, error?}`) seguido da continuação do agente. Sem esse cabeçalho a resposta é JSON (`{id, status, result, agent_notified}`; erro de execução ou confirmação vencida = HTTP de erro) e a continuação do agente roda em segundo plano, gravada na conversa. Sem `AGENTE_URL` (ou com o agente fora do ar) a decisão vale do mesmo jeito (`agent_notified: false`).
 
 **Destinatário e execução.** O comando vai ao `grok-bot-1` (agente que opera a máquina). Se `agent_slug` nomeia um agente do tipo `grok_bot`, ele é o destinatário. Nas ferramentas que falam com um agente observado (`enviar_comando_agente`, `trocar_conta`), `agent_slug` é o agente observado: a API procura a execução ativa dele (`runs` sem `ended_at` e fora de `finished`, a mais recente) e preenche `target.run_id` e `target.tool` (a ferramenta da execução; sem execução, o tipo do agente quando for uma ferramenta válida).
 A rota da interface `POST /v1/painel/packets/{code}/dispatch` usa o mesmo caminho (`acoes.rs`): `start_task {packet_code}`, sem o corpo do packet dentro do comando.

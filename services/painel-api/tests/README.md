@@ -5,6 +5,8 @@ Testes de integração contra um Postgres 16 real com as migrations reais (`supa
 ## Arquivos
 - `integracao.rs` — testes da A3 (login, escopos, idempotência, long polling, claim, confirmação, SSE, conexões).
 - `porta_interna.rs` — porta interna `/v1/interno/*` do contrato 06: credencial, leituras e filtros, `state`, `usage` (idempotência por `request_id`), `pending_actions` (30 min), `organize`, `packets`, e o mapeamento ferramenta → comando no `approve` (cada comando é validado contra o JSON Schema do contrato 03). Cada teste cria os próprios projetos e agentes; o teste de `state` roda sozinho (trava de leitura/escrita).
+- `chat.rs` — chat: conversas, repasse do SSE do agente (agente **falso** que segue `docs/integracoes/agente.md` e chama a porta interna como o real), gravação da conversa, e o clique `approve`/`reject` avisando o agente (`action_result`), em JSON e em SSE.
+- `comum/mod.rs` — apoio dos testes acima: API em porta livre, fixtures com sufixo único, validação de comando no schema 03.
 - `costura/` — teste de costura: o `PainelClient` real do agente (`services/agente/src/painel/client.ts`) contra a API real.
   - `rodar.sh` — prepara dados, sobe a API (chave de teste gerada na hora), roda o script e encerra a API.
   - `costura.mjs` — chama `state`, leituras, `organize`, `packets`, `pending-actions` (POST e GET), o clique de `approve` e `usage`.

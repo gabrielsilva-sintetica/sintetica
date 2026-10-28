@@ -573,10 +573,10 @@ pub struct Decisao {
     pub id: Uuid,
     pub thread_id: Uuid,
     pub tool: String,
-    /// `executed`, `rejected` ou `failed`.
+    /// `executed`, `rejected`, `failed` ou `expired`.
     pub status: &'static str,
     pub detalhe: Value,
-    /// Preenchido quando a execução falhou (a ação já foi gravada como `failed`).
+    /// Preenchido quando a execução falhou (ação `failed`) ou a confirmação venceu (ação `expired`).
     pub erro: Option<AppError>,
 }
 
@@ -591,8 +591,8 @@ async fn auditar(tx: &mut Transaction<'_, Postgres>, acao: &str, alvo: &str, dad
 }
 
 /// Aprova (executa a ação e cria o comando) ou recusa uma `pending_action`. Tudo ou nada: se a execução falhar,
-/// nada do que ela fez permanece e a ação fica `failed` com o motivo. Só retorna `Err` para ação inexistente,
-/// já decidida ou expirada.
+/// nada do que ela fez permanece e a ação fica `failed` com o motivo. Só retorna `Err` para ação inexistente
+/// ou já decidida; confirmação vencida volta como `Decisao` `expired` com o erro dentro.
 pub async fn decidir(state: &AppState, id: Uuid, aprovar: bool) -> Result<Decisao, AppError> {
     let mut tx = state.pool.begin().await?;
     let row = sqlx::query(
@@ -622,9 +622,9 @@ pub async fn decidir(state: &AppState, id: Uuid, aprovar: bool) -> Result<Decisa
             .execute(&mut *tx)
             .await?;
         tx.commit().await?;
-        return Err(AppError::Conflict(
-            "A confirmação expirou (30 minutos). Peça de novo no chat.".to_string(),
-        ));
+        let erro = AppError::Conflict("A confirmação expirou (30 minutos). Peça de novo no chat.".to_string());
+        let detalhe = json!({ "error": { "code": erro.code(), "message": erro.message() } });
+        return Ok(Decisao { id, thread_id, tool, status: "expired", detalhe, erro: Some(erro) });
     }
 
     if !aprovar {

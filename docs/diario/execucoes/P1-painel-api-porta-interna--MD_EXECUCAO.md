@@ -2,8 +2,8 @@
 
 ```markdown
 <!-- RETOMADA -->
-- Estado atual: T1, T2 e T3 prontos e testados (commit 1). T4 (repasse do chat) em andamento.
-- Próximo ato: T4 — `/v1/painel/chat/threads` e `POST .../messages` (SSE do agente); `approve` chama o agente com `action_result`.
+- Estado atual: T1 a T4 prontos e testados (commit 1 = T1–T3, commit 2 = T4). Nada pendente nesta branch.
+- Próximo ato: o agente de merge integra a branch na main (sem push feito aqui). Falta, fora desta branch: testar o chat com o serviço do agente REAL (precisa de `ANTHROPIC_API_KEY`) e a interface (`apps/painel`) ainda não usa as rotas de chat.
 - Bloqueios: nenhum.
 <!-- /RETOMADA -->
 ```
@@ -27,7 +27,7 @@ Receita de teste local (notas do merge), contrato 06 (porta interna e tabela "Fe
 - [x] **T1** Porta interna conforme o contrato 06 (`src/rotas/interno.rs`): `GET state | projects | demands | tasks | tasks/{id} | agents | accounts | runs | events | continuity | usage | repo-md | pending-actions/{id}` e `POST organize | packets | pending-actions | usage`. `Authorization: Bearer` (comparação em tempo constante) + `X-Painel-Session` + `Idempotency-Key` (a resposta fica no `audit_log`; o lock de aviso evita corrida). Rotas em português removidas (sem apelidos: os POST tinham corpo diferente).
 - [x] **T2** Mapeamento ferramenta → comando (`src/acoes.rs`): as 7 ferramentas; destinatário padrão `grok-bot-1`; execução ativa resolvida por `agent_slug`; comando validado em `a2a-core::validar_json_comando` (schema do contrato 03) antes de gravar; `approve` em uma transação (falhou = nada fica, ação `failed`); `reject`; expiração em 30 min. `POST /v1/painel/packets/{code}/dispatch` passou a usar o mesmo caminho (antes gravava o corpo inteiro do packet no payload, o que o schema 03 recusa).
 - [x] **T3** Testes (`tests/porta_interna.rs`, 19 testes) e costura (`tests/costura/`). Os 8 testes da A3 seguem verdes (o A3-6 foi atualizado para a rota nova).
-- [ ] **T4** (se sobrar fôlego) Repasse do chat: threads e SSE; `approve` chama o agente com `action_result`.
+- [x] **T4** Repasse do chat (`src/rotas/chat.rs`, `tests/chat.rs`): `POST/GET /v1/painel/chat/threads`, `GET .../threads/{id}`, `POST .../threads/{id}/messages` (SSE do agente repassado evento a evento; a conversa é gravada em `chat_messages`), e `approve`/`reject` que executam e chamam o agente com `action_result` (em SSE com `Accept: text/event-stream`, ou em segundo plano). Variável nova `AGENTE_URL` (só o nome) na seção A3 da tabela de ambiente. `reqwest` passou de dependência de teste para dependência normal (mesma versão já travada no `Cargo.lock`, sem versão nova).
 
 ## Decisões tomadas (ver também o relatório)
 - `executed` é o estado final de uma ação aprovada com sucesso (o agente aceita `approved` ou `executed`).
@@ -46,11 +46,13 @@ Receita de teste local (notas do merge), contrato 06 (porta interna e tabela "Fe
 | P1-4 | cada ferramenta `confirm` gera o comando certo ao aprovar e o comando valida no schema 03 | ok | 9 testes de `approve` (um por ferramenta + colab recusado + rollback); `comando_valido()` valida cada comando no schema; `pull_commands` real validado em `despachar_packet_cria_start_task_so_no_approve` |
 | P1-5 | 8 testes antigos continuam verdes | ok | `cargo test -p painel-api`: 8 passed (integracao) + 19 passed (porta_interna) |
 | P1-6 | `PainelClient` real contra a API real local | ok | saída abaixo |
+| P1-7 | chat: SSE repassado em fluxo, conversa gravada, `action_result` ao agente | ok | `tests/chat.rs` (6 testes, agente falso): `mensagem_repassa_o_sse_em_fluxo_e_grava_a_conversa`, `confirmacao_de_ponta_a_ponta_com_o_agente`, `expirada_ou_falha_tambem_avisam_o_agente`, `conversa_ocupada_*`, `sem_agente_configurado_*`, `conversas_criar_listar_e_ver` |
 
-### Evidência dos testes (Postgres 16 `fixapi-pg`, migrations reais, 2 rodadas seguidas no mesmo banco)
+### Evidência dos testes (Postgres 16 novo `fixapi-pg2`, só com as migrations reais; antes, 2 rodadas seguidas em `fixapi-pg` já com dados)
 ```
 cargo test -p a2a-core      -> 8 passed
-cargo test -p painel-api    -> integracao: 8 passed; porta_interna: 19 passed (finished in 3.50s; 2ª rodada 2.50s)
+cargo test -p painel-api    -> chat: 6 passed (1.78s); integracao: 8 passed (2.77s); porta_interna: 19 passed (2.39s)
+costura (rodar.sh)          -> COSTURA OK (todas as linhas abaixo OK também neste banco novo)
 ```
 
 ### Teste de costura (`bash services/painel-api/tests/costura/rodar.sh`; chave de teste gerada na hora, não impressa)
@@ -82,4 +84,5 @@ COSTURA OK: o PainelClient do agente fala com a painel-api real.
 
 ## Sessões
 - **Sessão 1 (2026-10-28):** leitura da lista; Postgres 16 local `fixapi-pg` (porta 55440) com as migrations reais; T1–T3 implementados e testados; costura rodando. Dois deslizes no caminho, já corrigidos: (a) um `painel-api.exe` de teste ficou vivo na porta 18080 e bloqueava o `cargo test` (o `rodar.sh` agora encerra o servidor que sobe); (b) `proximo_codigo` quebrava com códigos de packet fora do padrão `PKT-AAAAMMDD-NNN` (o teste A3-5 grava `PKT-20261028-a3f`); agora só considera códigos no padrão.
+- **Sessão 1, parte 2 (T4):** chat implementado depois do commit 1. Ajustes feitos no caminho: o teste A3-5 gerava código de packet com 3 caracteres hex aleatórios, que às vezes colidiam com os códigos `PKT-AAAAMMDD-NNN` que a porta interna atribui (agora usa `PKT-TESTE-<uuid>`); `decidir` passou a devolver `expired` como decisão (com o erro dentro) para o chat avisar o agente; os helpers dos testes foram para `tests/comum/mod.rs`.
 - Ambiente: o worktree não tem `node_modules`; a costura usou uma junção temporária para o `node_modules` da main (somente leitura, ignorada pelo Git, removida ao fim).

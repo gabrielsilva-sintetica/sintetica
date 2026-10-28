@@ -8,6 +8,8 @@ pub struct Config {
     pub proxy_key: Option<String>,
     /// Repositórios que `GET /v1/interno/repo-md` pode servir (`PAINEL_REPOS_PERMITIDOS`, separados por vírgula).
     pub repos_permitidos: Vec<String>,
+    /// Endereço do serviço do agente do chat (`AGENTE_URL`), sem barra final. Sem ele o chat não repassa mensagens.
+    pub agente_url: Option<String>,
     pub host: String,
     pub port: u16,
 }
@@ -35,6 +37,11 @@ impl Config {
             .filter(|r| !r.is_empty())
             .collect();
 
+        let agente_url = env::var("AGENTE_URL")
+            .ok()
+            .map(|u| u.trim().trim_end_matches('/').to_string())
+            .filter(|u| !u.is_empty());
+
         let host = env::var("HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
         let port = env::var("PORT")
             .ok()
@@ -47,6 +54,7 @@ impl Config {
             internal_key,
             proxy_key,
             repos_permitidos,
+            agente_url,
             host,
             port,
         }

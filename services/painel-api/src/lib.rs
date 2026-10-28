@@ -22,6 +22,8 @@ pub struct AppState {
     pub config: Arc<Config>,
     pub rate_limiter: LoginRateLimiter,
     pub broadcaster: Arc<StreamBroadcaster>,
+    /// Cliente HTTP para o serviço do agente (resposta em streaming: sem prazo total, só de conexão).
+    pub http: reqwest::Client,
 }
 
 impl AppState {
@@ -35,6 +37,10 @@ impl AppState {
             config: Arc::new(config),
             rate_limiter: LoginRateLimiter::new(),
             broadcaster,
+            http: reqwest::Client::builder()
+                .connect_timeout(std::time::Duration::from_secs(5))
+                .build()
+                .expect("cliente HTTP"),
         }
     }
 }

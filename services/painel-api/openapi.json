@@ -1118,7 +1118,7 @@
         "tags": [
           "painel"
         ],
-        "summary": "Aprovar: executa a ação e cria o comando (tabela 'Ferramenta confirm' do contrato 06)",
+        "summary": "Aprovar: executa a ação, cria o comando (tabela do contrato 06) e avisa o agente (action_result)",
         "parameters": [
           {
             "name": "id",
@@ -1131,7 +1131,11 @@
         ],
         "responses": {
           "200": {
-            "description": "{id, status: executed, result}"
+            "description": "JSON {id, status: executed, result, agent_notified}; com Accept: text/event-stream, SSE com o evento action e a continuação do agente",
+            "content": {
+              "application/json": {},
+              "text/event-stream": {}
+            }
           },
           "404": {
             "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
@@ -1159,7 +1163,7 @@
         "tags": [
           "painel"
         ],
-        "summary": "Recusar a ação pendente",
+        "summary": "Recusar a ação pendente e avisar o agente",
         "parameters": [
           {
             "name": "id",
@@ -1182,6 +1186,141 @@
           },
           "409": {
             "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/painel/chat/threads": {
+      "get": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Conversas do chat",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "lista"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Cria uma conversa (corpo opcional {title?, project?})",
+        "responses": {
+          "201": {
+            "description": "conversa criada"
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/painel/chat/threads/{id}": {
+      "get": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Conversa com mensagens, confirmações pendentes e gasto",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "conversa"
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/painel/chat/threads/{id}/messages": {
+      "post": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Envia a mensagem e repassa o SSE do agente (AGENTE_URL)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{text, mode?: chat|plan}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "text/event-stream: layer, text_delta, tool_call, tool_result, confirmation_request, usage, done, error",
+            "content": {
+              "text/event-stream": {}
+            }
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Envelope de erro do contrato 06",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "502": {
+            "description": "Envelope de erro do contrato 06",
             "content": {
               "application/json": {}
             }
