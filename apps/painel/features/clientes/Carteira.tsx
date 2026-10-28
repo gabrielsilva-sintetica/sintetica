@@ -1,0 +1,230 @@
+'use client';
+
+// Carteira: clientes atuais (ativos, pausados, ex-clientes) com o andamento das tarefas que o Vega executa para cada
+// um (painel.tasks dos projetos ligados), o último toque do Vega e os atalhos do Drive e dos repositórios.
+// Prospects vivem no CRM; fechar um negócio como ganho traz o cliente para cá.
+
+import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { Button, ErrorState, PageHeader, Skeleton, StatTile, useToast } from '@painel/ui';
+import { FolderOpen, GitBranch, Search, Sparkles } from 'lucide-react';
+import { linkDoDrive, linkDoRepo, rodarRotina, tempoRelativo } from './api';
+import { useCarteira } from './hooks';
+import { RotinasDoVega } from './RotinasDoVega';
+import { type Cliente, NOME_DO_STATUS, type StatusDoCliente } from './types';
+import { mensagemDeErro } from '../../lib/http';
+import styles from './clientes.module.css';
+
+type Filtro = 'atuais' | StatusDoCliente;
+
+const FILTROS: { id: Filtro; nome: string }[] = [
+  { id: 'atuais', nome: 'Atuais' },
+  { id: 'active', nome: 'Ativos' },
+  { id: 'paused', nome: 'Pausados' },
+  { id: 'former', nome: 'Ex-clientes' },
+];
+
+const PONTO: Record<StatusDoCliente, string> = {
+  active: '',
+  paused: styles.pontoPausa,
+  prospect: styles.pontoProspect,
+  former: styles.pontoEx,
+};
+
+/** Clientes da Carteira (sem prospects) que passam no filtro e na busca, ativos primeiro, depois pelo nome. */
+export function filtrarCarteira(clientes: Cliente[], filtro: Filtro, busca: string): Cliente[] {
+  const q = busca.trim().toLocaleLowerCase('pt-BR');
+  const peso: Record<StatusDoCliente, number> = { active: 0, paused: 1, former: 2, prospect: 3 };
+  return clientes
+    .filter((c) => c.status !== 'prospect')
+    .filter((c) => (filtro === 'atuais' ? c.status === 'active' || c.status === 'paused' : c.status === filtro))
+    .filter((c) => !q || [c.name, c.segment ?? '', c.summary ?? '', ...c.tags].join(' ').toLocaleLowerCase('pt-BR').includes(q))
+    .sort((a, b) => peso[a.status] - peso[b.status] || a.name.localeCompare(b.name, 'pt-BR'));
+}
+
+function CartaoDoCliente({ c }: { c: Cliente }) {
+  const drive = linkDoDrive(c.drive_folder_id);
+  const pct = c.tasks.total > 0 ? Math.round((c.tasks.done / c.tasks.total) * 100) : 0;
+  return (
+    <article className={styles.cartao}>
+      <div className={styles.cartaoTopo}>
+        <div style={{ minWidth: 0 }}>
+          <h3 className={styles.nome}>
+            <Link href={`/clientes/${encodeURIComponent(c.slug)}`} className={styles.cartaoLink}>
+              {c.name}
+            </Link>
+          </h3>
+          <p className={styles.setor}>{c.segment ?? 'segmento a definir'}</p>
+        </div>
+        <span className={`${styles.ponto} ${PONTO[c.status]}`} role="img" aria-label={NOME_DO_STATUS[c.status]} title={NOME_DO_STATUS[c.status]} />
+      </div>
+
+      <p className={styles.resumo}>{c.summary ?? 'O Vega ainda não escreveu o resumo deste cliente.'}</p>
+
+      <div className={styles.chips}>
+        {c.tasks.running > 0 ? <span className={`${styles.chip} ${styles.chipAccent}`}>{c.tasks.running} em execução</span> : null}
+        {c.tasks.review > 0 ? <span className={`${styles.chip} ${styles.chipWarm}`}>{c.tasks.review} em revisão</span> : null}
+        {c.tasks.blocked > 0 ? <span className={`${styles.chip} ${styles.chipDanger}`}>{c.tasks.blocked} bloqueadas</span> : null}
+        {c.open_tasks > 0 ? <span className={styles.chip}>{c.open_tasks} a fazer</span> : null}
+        {c.projects.length > 0 ? (
+          <span className={styles.chip}>
+            {c.projects.length} {c.projects.length === 1 ? 'projeto' : 'projetos'}
+          </span>
+        ) : null}
+      </div>
+
+      <div className={styles.progresso}>
+        <div className={styles.progressoLinha}>
+          <span>tarefas do Vega</span>
+          <span className={styles.progressoValor}>
+            {c.tasks.done}/{c.tasks.total} · {pct}%
+          </span>
+        </div>
+        <div
+          className={styles.barra}
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={pct}
+          aria-label={`Tarefas concluídas de ${c.name}`}
+        >
+          <div className={styles.barraPreenchida} style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+
+      <div className={styles.rodape}>
+        <span className={styles.toqueDoVega}>
+          <Sparkles size={12} aria-hidden="true" />
+          {c.last_activity ? `${c.last_activity.title} · ${tempoRelativo(c.last_activity.created_at)}` : `Vega: ${tempoRelativo(c.vega_synced_at)}`}
+        </span>
+        <span className={styles.links}>
+          {drive ? (
+            <a className={styles.linkIcone} href={drive} target="_blank" rel="noreferrer noopener" aria-label={`Pasta do Drive de ${c.name}`}>
+              <FolderOpen size={15} />
+            </a>
+          ) : null}
+          {c.repos.slice(0, 1).map((r) => (
+            <a key={r} className={styles.linkIcone} href={linkDoRepo(r)} target="_blank" rel="noreferrer noopener" aria-label={`Repositório ${r}`}>
+              <GitBranch size={15} />
+            </a>
+          ))}
+        </span>
+      </div>
+    </article>
+  );
+}
+
+export function Carteira() {
+  const { data, loading, error, reload, refresh } = useCarteira();
+  const toast = useToast();
+  const [filtro, setFiltro] = useState<Filtro>('atuais');
+  const [busca, setBusca] = useState('');
+  const [rodando, setRodando] = useState(false);
+
+  const todos = useMemo(() => data ?? [], [data]);
+  const visiveis = useMemo(() => filtrarCarteira(todos, filtro, busca), [todos, filtro, busca]);
+  const carteira = todos.filter((c) => c.status === 'active' || c.status === 'paused');
+  const total = carteira.reduce((s, c) => s + c.tasks.total, 0);
+  const feitas = carteira.reduce((s, c) => s + c.tasks.done, 0);
+  const emExecucao = carteira.reduce((s, c) => s + c.tasks.running, 0);
+  const abertas = carteira.reduce((s, c) => s + c.open_tasks, 0);
+  const ultimaLeitura = carteira
+    .map((c) => c.vega_synced_at)
+    .filter((v): v is string => !!v)
+    .sort()
+    .at(-1);
+
+  async function atualizarTodos() {
+    setRodando(true);
+    try {
+      await rodarRotina('clientes-diario');
+      toast.toast({
+        variant: 'ok',
+        title: 'O Vega está lendo a Carteira',
+        description: 'A rotina diária abriu uma conversa no Chat; cada cliente se atualiza aqui ao vivo.',
+      });
+      refresh();
+    } catch (err) {
+      toast.toast({ variant: 'danger', title: 'A rotina não começou', description: mensagemDeErro(err) });
+    } finally {
+      setRodando(false);
+    }
+  }
+
+  return (
+    <div className={styles.pagina}>
+      <PageHeader
+        title="Carteira"
+        description="Os clientes da Sintetica e o que o Vega está executando para cada um. Ele lê o Drive e os repositórios todo dia às 07:30 e grava o andamento aqui."
+        primaryAction={
+          <Button icon={<Sparkles size={15} />} loading={rodando} onClick={() => void atualizarTodos()}>
+            Atualizar com o Vega
+          </Button>
+        }
+        secondaryActions={
+          <Link href="/clientes/crm" className={styles.linkIcone}>
+            Abrir o CRM
+          </Link>
+        }
+      />
+
+      <div className={styles.estatisticas}>
+        <StatTile title="Clientes na Carteira" value={String(carteira.length)} subtitle={`${carteira.filter((c) => c.status === 'active').length} ativos`} />
+        <StatTile title="Tarefas concluídas" value={total ? `${Math.round((feitas / total) * 100)}%` : '0%'} subtitle={`${feitas} de ${total}`} />
+        <StatTile title="Em execução agora" value={String(emExecucao)} subtitle={`${abertas} tarefas comerciais abertas`} />
+        <StatTile title="Última leitura do Vega" value={ultimaLeitura ? tempoRelativo(ultimaLeitura) : 'nunca'} subtitle="Drive e repositórios" />
+      </div>
+
+      <div className={styles.filtros}>
+        <label className={styles.buscaCaixa}>
+          <Search size={15} aria-hidden="true" />
+          <input
+            className={styles.busca}
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar cliente, segmento ou tag"
+            aria-label="Buscar na Carteira"
+          />
+        </label>
+        <div className={styles.filtros} role="group" aria-label="Filtrar por estado">
+          {FILTROS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filtro === f.id}
+              className={`${styles.filtro} ${filtro === f.id ? styles.filtroAtivo : ''}`}
+              onClick={() => setFiltro(f.id)}
+            >
+              {f.nome}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading && !data ? (
+        <div className={styles.grade} aria-busy="true">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} height={280} borderRadius="var(--radius-lg)" />
+          ))}
+        </div>
+      ) : error && !data ? (
+        <ErrorState title="Não consegui abrir a Carteira" message={error} onRetry={reload} />
+      ) : visiveis.length === 0 ? (
+        <div className={styles.vazio}>
+          {todos.length === 0
+            ? 'Nenhum cliente cadastrado ainda. Feche um negócio no CRM ou peça ao Vega: "cadastre o cliente…".'
+            : 'Nenhum cliente com esse filtro.'}
+        </div>
+      ) : (
+        <div className={styles.grade}>
+          {visiveis.map((c) => (
+            <CartaoDoCliente key={c.slug} c={c} />
+          ))}
+        </div>
+      )}
+
+      <RotinasDoVega />
+    </div>
+  );
+}

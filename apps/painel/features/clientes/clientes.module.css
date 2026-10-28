@@ -10,13 +10,6 @@
 }
 
 /* ---------------------------------------------------------------- cabeçalho */
-.cabecalho {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--pad-md);
-}
 .kicker {
   font-family: var(--font-mono);
   font-size: var(--step--2);
@@ -24,72 +17,12 @@
   text-transform: uppercase;
   color: var(--accent-hi);
 }
-.titulo {
-  margin-top: 6px;
-  font-family: var(--font-display);
-  font-size: var(--step-3);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.05;
-  color: var(--text-primary);
-}
-.descricao {
-  margin-top: var(--pad-xs);
-  max-width: 64ch;
-  font-size: var(--step--1);
-  line-height: 1.55;
-  color: var(--text-soft);
-}
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--pad-xs);
-}
 
-/* ---------------------------------------------------------------- números */
+/* ---------------------------------------------------------------- números (StatTile do kit) */
 .estatisticas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: var(--pad-sm);
-}
-.estat {
-  position: relative;
-  padding: var(--pad-md);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, var(--bg-card), var(--bg-surface));
-  overflow: hidden;
-}
-.estat::after {
-  content: '';
-  position: absolute;
-  inset: auto -30% -60% auto;
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--accent-a10), transparent 70%);
-  pointer-events: none;
-}
-.estatRotulo {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-.estatValor {
-  margin-top: var(--pad-xs);
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-}
-.estatNota {
-  margin-top: 2px;
-  font-size: var(--step--2);
-  color: var(--text-soft);
 }
 
 /* ---------------------------------------------------------------- Carteira */
@@ -328,40 +261,6 @@
 }
 
 /* ---------------------------------------------------------------- CRM */
-.resumoEsteira {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: var(--bg-surface);
-  overflow: hidden;
-}
-.resumoEtapa {
-  position: relative;
-  padding: var(--pad-sm) var(--pad-md);
-  border-right: 1px solid var(--border-color);
-}
-.resumoEtapa:last-child { border-right: 0; }
-.resumoEtapaNome {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-.resumoEtapaValor {
-  margin-top: 4px;
-  font-family: var(--font-display);
-  font-size: var(--step-1);
-  font-weight: 700;
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-}
-.resumoEtapaTicket {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  color: var(--accent-hi);
-}
 .filtros {
   display: flex;
   flex-wrap: wrap;
@@ -841,7 +740,6 @@
   .heroi { grid-template-columns: minmax(0, 1fr); padding: var(--pad-md); }
   .heroiLado { align-items: flex-start; }
   .sincronia { text-align: left; }
-  .resumoEsteira { grid-template-columns: repeat(5, minmax(120px, 1fr)); overflow-x: auto; }
   .campos { grid-template-columns: minmax(0, 1fr); }
   .quadro { grid-auto-columns: minmax(82vw, 1fr); }
 }
@@ -852,4 +750,119 @@
   .coluna { transition: none; }
   .cartao:hover,
   .cartao:focus-visible { transform: none; }
+}
+
+/* ---------------------------------------------------------------- rotinas: estados */
+.rotinaDesligada { opacity: 0.62; }
+.rotinaErro {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-a15);
+  color: var(--danger);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* ---------------------------------------------------------------- peças da T4b */
+.cartaoLink { color: inherit; text-decoration: none; }
+.cartaoLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.cartaoLink:focus-visible { outline: none; }
+.cartao:has(.cartaoLink:focus-visible) {
+  border-color: var(--border-accent);
+  box-shadow: 0 0 0 3px var(--accent-a20);
+}
+.rodape .links { position: relative; z-index: 1; }
+.toqueDoVega {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-soft);
+}
+.toqueDoVega svg { flex-shrink: 0; color: var(--accent-hi); }
+.buscaCaixa {
+  position: relative;
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  color: var(--text-muted);
+}
+.buscaCaixa svg { position: absolute; left: 14px; pointer-events: none; }
+.buscaCaixa .busca { padding-left: 40px; width: 100%; }
+.voltar {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.voltar:hover, .voltar:focus-visible { color: var(--accent-hi); }
+.heroi .kicker { margin-bottom: var(--pad-xs); }
+.pontoEtapa {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cor-etapa, var(--text-muted));
+  box-shadow: 0 0 8px var(--cor-etapa, transparent);
+}
+.prioridade {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.prioridade > span:not(.prioridadeTexto) {
+  width: 3px;
+  border-radius: 1px;
+  background: var(--border-strong);
+}
+.prioridade > span:nth-child(1) { height: 5px; }
+.prioridade > span:nth-child(2) { height: 7px; }
+.prioridade > span:nth-child(3) { height: 9px; }
+.prioridade > span:nth-child(4) { height: 11px; }
+.prioridade > span:nth-child(5) { height: 13px; }
+.prioridade > .prioridadeCheia { background: var(--accent-glow); box-shadow: 0 0 6px var(--accent-a40); }
+.prioridadeTexto {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text-muted);
+}
+.negocio { position: relative; overflow: hidden; }
+.negocioFaixa {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border: 0;
+  padding: 0;
+  background: currentColor;
+  opacity: 0.85;
+}
+.negocioPerdido { opacity: 0.55; }
+.negocio:active { cursor: grabbing; }
+.colunaNumero {
+  margin-right: 4px;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--cor-etapa, var(--text-muted));
+}
+.gaveta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-md);
 }

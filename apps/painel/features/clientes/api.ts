@@ -226,6 +226,12 @@ export function formatarTicket(cents: number | null, tipo: TipoDeTicket = 'one_o
   return tipo === 'monthly' ? `${valor}/mês` : tipo === 'yearly' ? `${valor}/ano` : valor;
 }
 
+/** Valor do negócio em 12 meses (mensal x 12), para somar a esteira numa unidade só. */
+export function valorDoNegocio(n: { ticket_cents: number | null; ticket_kind: TipoDeTicket }): number {
+  if (n.ticket_cents === null) return 0;
+  return n.ticket_kind === 'monthly' ? n.ticket_cents * 12 : n.ticket_cents;
+}
+
 export function formatarValor(cents: number): string {
   return BRL.format(cents / 100);
 }

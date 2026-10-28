@@ -1,0 +1,317 @@
+'use client';
+
+// Gaveta do negócio no CRM: formulário completo (título, etapa, resultado, temperatura, prioridade, ticket, próximo
+// passo, dores, oferta, origem, dono), atividades do cliente e "Pesquisar com o Vega". Salva direto, sem confirmação.
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Button, Sheet, useToast } from '@painel/ui';
+import { ArrowUpRight, FolderOpen, Save, Telescope } from 'lucide-react';
+import { Atividades } from './Atividades';
+import { Markdown } from './Markdown';
+import { CLASSE_DA_TEMPERATURA } from './Selos';
+import { formatarTicket, lerTicket, linkDoDrive, salvarNegocio, tempoRelativo, vegaPesquisarNegocio } from './api';
+import { useCliente } from './hooks';
+import { ETAPAS, type Etapa, type NegocioDoCrm, type Resultado, TEMPERATURAS, type Temperatura, type TipoDeTicket } from './types';
+import { mensagemDeErro } from '../../lib/http';
+import styles from './clientes.module.css';
+
+interface Rascunho {
+  title: string;
+  stage: Etapa;
+  outcome: Resultado;
+  temperature: Temperatura;
+  priority: number;
+  ticket: string;
+  ticket_kind: TipoDeTicket;
+  next_step: string;
+  next_step_at: string;
+  pains_md: string;
+  offer_md: string;
+  source: string;
+  owner: string;
+}
+
+function centavosEmTexto(c: number | null): string {
+  return c === null ? '' : String(Math.round(c / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+export function rascunhoDe(n: NegocioDoCrm): Rascunho {
+  return {
+    title: n.title,
+    stage: n.stage,
+    outcome: n.outcome,
+    temperature: n.temperature,
+    priority: n.priority,
+    ticket: centavosEmTexto(n.ticket_cents),
+    ticket_kind: n.ticket_kind,
+    next_step: n.next_step ?? '',
+    next_step_at: n.next_step_at ? n.next_step_at.slice(0, 10) : '',
+    pains_md: n.pains_md ?? '',
+    offer_md: n.offer_md ?? '',
+    source: n.source ?? '',
+    owner: n.owner ?? '',
+  };
+}
+
+/** Só o que mudou, no formato da função upsert_crm_deal. */
+export function camposAlterados(n: NegocioDoCrm, r: Rascunho): Record<string, unknown> {
+  const base = rascunhoDe(n);
+  const out: Record<string, unknown> = {};
+  const texto = (k: 'title' | 'next_step' | 'pains_md' | 'offer_md' | 'source' | 'owner') => {
+    if (r[k].trim() !== base[k].trim()) out[k] = r[k].trim() || (k === 'title' ? undefined : null);
+  };
+  texto('title');
+  texto('next_step');
+  texto('pains_md');
+  texto('offer_md');
+  texto('source');
+  texto('owner');
+  if (out.title === undefined) delete out.title;
+  if (r.stage !== base.stage) out.stage = r.stage;
+  if (r.outcome !== base.outcome) out.outcome = r.outcome;
+  if (r.temperature !== base.temperature) out.temperature = r.temperature;
+  if (r.priority !== base.priority) out.priority = r.priority;
+  if (r.ticket_kind !== base.ticket_kind) out.ticket_kind = r.ticket_kind;
+  if (r.ticket.trim() !== base.ticket.trim()) out.ticket_cents = lerTicket(r.ticket);
+  if (r.next_step_at !== base.next_step_at) {
+    out.next_step_at = r.next_step_at ? new Date(`${r.next_step_at}T12:00:00-03:00`).toISOString() : null;
+  }
+  return out;
+}
+
+export function NegocioSheet({
+  negocio,
+  aoFechar,
+  aoMudar,
+}: {
+  negocio: NegocioDoCrm | null;
+  aoFechar: () => void;
+  aoMudar: () => void;
+}) {
+  return (
+    <Sheet
+      open={!!negocio}
+      onOpenChange={(aberto) => (aberto ? undefined : aoFechar())}
+      title={negocio ? negocio.client.name : 'Negócio'}
+      description={negocio ? negocio.title : undefined}
+    >
+      {negocio ? <Conteudo key={negocio.id} negocio={negocio} aoMudar={aoMudar} /> : null}
+    </Sheet>
+  );
+}
+
+function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => void }) {
+  const toast = useToast();
+  const cliente = useCliente(negocio.client.slug);
+  const [r, setR] = useState<Rascunho>(() => rascunhoDe(negocio));
+  const [salvando, setSalvando] = useState(false);
+  const [pesquisando, setPesquisando] = useState(false);
+  const mudou = Object.keys(camposAlterados(negocio, r)).length > 0;
+  const drive = linkDoDrive(negocio.client.drive_folder_id);
+
+  // O negócio pode mudar por fora (arrastar no quadro, o Vega gravando): o rascunho acompanha enquanto não há edição.
+  useEffect(() => {
+    if (!mudou) setR(rascunhoDe(negocio));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [negocio.updated_at]);
+
+  function campo<K extends keyof Rascunho>(k: K, v: Rascunho[K]) {
+    setR((x) => ({ ...x, [k]: v }));
+  }
+
+  async function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    const campos = camposAlterados(negocio, r);
+    if (Object.keys(campos).length === 0) return;
+    setSalvando(true);
+    try {
+      await salvarNegocio(negocio.id, campos);
+      toast.toast({ variant: 'ok', title: 'Negócio salvo', description: `${negocio.client.name}: ${r.title}` });
+      aoMudar();
+    } catch (err) {
+      toast.toast({ variant: 'danger', title: 'Não salvei o negócio', description: mensagemDeErro(err) });
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function pesquisar() {
+    setPesquisando(true);
+    try {
+      await vegaPesquisarNegocio(negocio.id);
+      toast.toast({
+        variant: 'ok',
+        title: `Vega: pesquisa CRM ${negocio.client.name}`,
+        description: 'A conversa abriu no Chat. A pesquisa, com fonte, volta para o cliente e para este negócio.',
+      });
+    } catch (err) {
+      toast.toast({ variant: 'danger', title: 'O Vega não começou', description: mensagemDeErro(err) });
+    } finally {
+      setPesquisando(false);
+    }
+  }
+
+  return (
+    <div className={styles.gaveta}>
+      <div className={styles.linhaDeAcoes} style={{ justifyContent: 'flex-start' }}>
+        <Button size="sm" icon={<Telescope size={14} />} loading={pesquisando} onClick={() => void pesquisar()}>
+          Pesquisar com o Vega
+        </Button>
+        <Link href={`/clientes/${encodeURIComponent(negocio.client.slug)}`} className={styles.filtro}>
+          <ArrowUpRight size={13} aria-hidden="true" /> Página do cliente
+        </Link>
+        {drive ? (
+          <a href={drive} target="_blank" rel="noreferrer noopener" className={styles.filtro}>
+            <FolderOpen size={13} aria-hidden="true" /> Drive
+          </a>
+        ) : null}
+        <span className={styles.painelNota} style={{ marginLeft: 'auto' }}>
+          Vega leu {tempoRelativo(negocio.client.vega_synced_at)}
+        </span>
+      </div>
+
+      <form className={styles.formulario} onSubmit={salvar} aria-label="Dados do negócio">
+        <div className={styles.campos}>
+          <label className={`${styles.campo} ${styles.campoInteiro}`}>
+            <span className={styles.rotulo}>Negócio</span>
+            <input className={styles.entrada} value={r.title} onChange={(e) => campo('title', e.target.value)} maxLength={200} />
+          </label>
+          <label className={styles.campo}>
+            <span className={styles.rotulo}>Etapa</span>
+            <select className={styles.selecao} value={r.stage} onChange={(e) => campo('stage', e.target.value as Etapa)}>
+              {ETAPAS.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={styles.campo}>
+            <span className={styles.rotulo}>Resultado</span>
+            <select className={styles.selecao} value={r.outcome} onChange={(e) => campo('outcome', e.target.value as Resultado)}>
+              <option value="open">Em aberto</option>
+              <option value="won">Ganho</option>
+              <option value="lost">Perdido</option>
+            </select>
+          </label>
+          <div className={`${styles.campo} ${styles.campoInteiro}`}>
+            <span className={styles.rotulo} id="rotulo-temperatura">
+              Temperatura
+            </span>
+            <div className={styles.segmentado} role="radiogroup" aria-labelledby="rotulo-temperatura">
+              {TEMPERATURAS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={r.temperature === t.id}
+                  className={`${styles.segmento} ${r.temperature === t.id ? `${styles.segmentoAtivo} ${CLASSE_DA_TEMPERATURA[t.id]}` : ''}`}
+                  onClick={() => campo('temperature', t.id)}
+                >
+                  {t.nome}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label className={styles.campo}>
+            <span className={styles.rotulo}>Ticket (R$)</span>
+            <input
+              className={styles.entrada}
+              inputMode="decimal"
+              value={r.ticket}
+              onChange={(e) => campo('ticket', e.target.value)}
+              placeholder="15.000"
+            />
+          </label>
+          <label className={styles.campo}>
+            <span className={styles.rotulo}>Cobrança</span>
+            <select className={styles.selecao} value={r.ticket_kind} onChange={(e) => campo('ticket_kind', e.target.value as TipoDeTicket)}>
+              <option value="one_off">Projeto (único)</option>
+              <option value="monthly">Mensal</option>
+              <option value="yearly">Anual</option>
+            </select>
+          </label>
+          <label className={styles.campo}>
+            <span className={styles.rotulo}>Prioridade (1 = mais alta)</span>
+            <select className={styles.selecao} value={r.priority} onChange={(e) => campo('priority', Number(e.target.value))}>
+              {[1, 2, 3, 4, 5].map((p) => (
+                <option key={p} value={p}>
+                  P{p}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={styles.campo}>
+            <span className={styles.rotulo}>Data do próximo passo</span>
+            <input className={styles.entrada} type="date" value={r.next_step_at} onChange={(e) => campo('next_step_at', e.target.value)} />
+          </label>
+          <label className={`${styles.campo} ${styles.campoInteiro}`}>
+            <span className={styles.rotulo}>Próximo passo</span>
+            <input
+              className={styles.entrada}
+              value={r.next_step}
+              onChange={(e) => campo('next_step', e.target.value)}
+              placeholder="Ex.: ligar para a Luciana com a proposta de painel"
+            />
+          </label>
+          <label className={`${styles.campo} ${styles.campoInteiro}`}>
+            <span className={styles.rotulo}>Dores</span>
+            <textarea className={styles.areaTexto} value={r.pains_md} onChange={(e) => campo('pains_md', e.target.value)} />
+          </label>
+          <label className={`${styles.campo} ${styles.campoInteiro}`}>
+            <span className={styles.rotulo}>Oferta</span>
+            <textarea className={styles.areaTexto} value={r.offer_md} onChange={(e) => campo('offer_md', e.target.value)} />
+          </label>
+          <label className={styles.campo}>
+            <span className={styles.rotulo}>Origem</span>
+            <input className={styles.entrada} value={r.source} onChange={(e) => campo('source', e.target.value)} placeholder="indicação, evento…" />
+          </label>
+          <label className={styles.campo}>
+            <span className={styles.rotulo}>Dono</span>
+            <input className={styles.entrada} value={r.owner} onChange={(e) => campo('owner', e.target.value)} placeholder="Gabriel, Bruno" />
+          </label>
+        </div>
+        <div className={styles.linhaDeAcoes}>
+          <span className={styles.painelNota} style={{ marginRight: 'auto' }}>
+            {formatarTicket(lerTicket(r.ticket), r.ticket_kind)}
+          </span>
+          <Button type="submit" size="sm" icon={<Save size={14} />} loading={salvando} disabled={!mudou}>
+            Salvar
+          </Button>
+        </div>
+      </form>
+
+      {cliente.data?.research_md ? (
+        <section className={styles.painel} aria-label="Pesquisa do Vega">
+          <h3 className={styles.painelTitulo} style={{ marginBottom: 8 }}>
+            Pesquisa do Vega
+          </h3>
+          <Markdown texto={cliente.data.research_md} />
+        </section>
+      ) : null}
+
+      <section aria-label="Atividades do negócio">
+        <h3 className={styles.painelTitulo} style={{ marginBottom: 8 }}>
+          Atividades
+        </h3>
+        {cliente.data ? (
+          <Atividades
+            slug={negocio.client.slug}
+            atividades={cliente.data.activities}
+            negocioId={negocio.id}
+            aoMudar={() => {
+              cliente.refresh();
+              aoMudar();
+            }}
+            limite={25}
+          />
+        ) : cliente.error ? (
+          <div className={styles.vazio}>Não consegui ler as atividades: {cliente.error}</div>
+        ) : (
+          <div className={styles.vazio}>Carregando as atividades…</div>
+        )}
+      </section>
+    </div>
+  );
+}
