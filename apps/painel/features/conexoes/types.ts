@@ -28,4 +28,6 @@ export interface ConnectionRecord {
   last_check_at?: string;
   last_check_result?: ConnectionCheckResult;
   notes?: string;
+  /** vencimento da chave (ISO ou só a data); ausente = sem expiração */
+  expires_at?: string;
 }

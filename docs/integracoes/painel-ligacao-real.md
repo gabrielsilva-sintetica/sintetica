@@ -157,3 +157,16 @@ A tela não decide sozinha o que precisa de confirmação.
 - A API ainda não confere `PAINEL_PROXY_KEY` nem a sessão em `/v1/painel/*` (risco aceito, uso interno; contrato 08).
 - O custo estimado no cartão de confirmação não vem do agente (o evento `confirmation_request` não traz custo), então o cartão não mostra estimativa.
 - A gaveta de packet abre por `GET /packets/{code}` quando o código `PKT-AAAAMMDD-NNN` aparece no resumo da ferramenta; sem código na frase, o botão não aparece.
+
+---
+
+## Alerta de chaves
+
+Aviso (só aviso, nada trava) quando uma chave está vencida ou perto de vencer, para o Gabriel atualizar.
+
+- **Dado:** cada item de `GET /connections` traz `expires_at` (ISO, só a data ou `null`). `PATCH /connections/{slug}` aceita `{expires_at: "AAAA-MM-DD" | null}` (`null` = sem expiração). A data vale como dia de calendário em São Paulo (`features/conexoes/chaves.ts`).
+- **Faixas:** vencida ou a até 3 dias = vermelho; de 4 a 14 dias = amarelo; mais de 14 dias ou sem data = sem alerta.
+- **Faixa global** (`app/(painel)/AlertaDeChaves.tsx`, montada em `app/(painel)/layout.tsx` ao lado da faixa de demonstração): uma linha por chave, a mais urgente primeiro, no formato "A chave do GitHub vence em 9 dias (27/11). Atualize em Conexões." com link para `/conexoes`. Busca as conexões por conta própria e em silêncio (se a API falhar, some; não atrapalha a página), refaz a busca quando a validade muda, quando a aba volta ao foco e a cada 10 minutos. Não aparece na demonstração.
+- **Home:** no lugar da faixa (que fica escondida em `/`) aparece um cartão curto no topo com as mesmas linhas (`CartaoDeChavesVencendo`).
+- **Tela Conexões** (`ValidadeDaChave`): em cada conexão, selo "vence em N dias" / "vence hoje" / "vencida" / "sem expiração" (mesmas cores), campo de data com **Salvar** e botão **Sem expiração**. Erro do servidor aparece no próprio bloco com **Tentar de novo** (repete o mesmo valor). Salvar avisa a faixa e o cartão, que atualizam na hora.
+- **Testes:** `apps/painel/tests/unit/alerta-de-chaves.test.tsx` (sem alerta, 10 dias amarelo, 2 dias vermelho, vencida, várias chaves, salvar nova data, sem expiração, erro com nova tentativa, home e layout).

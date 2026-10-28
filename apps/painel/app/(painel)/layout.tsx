@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { AppShell, ToastProvider } from '@painel/ui';
+import { AlertaDeChaves } from './AlertaDeChaves';
 import { DemoBanner } from './DemoBanner';
 import { useLiveStream } from '../../lib/use-live-stream';
 import { useEmDemonstracao } from '../../lib/use-demo';
@@ -49,6 +50,7 @@ export default function PainelLayout({
         sseStatus={sseStatus}
       >
         <DemoBanner />
+        <AlertaDeChaves oculto={pathname === '/'} />
         {children}
       </AppShell>
     </ToastProvider>

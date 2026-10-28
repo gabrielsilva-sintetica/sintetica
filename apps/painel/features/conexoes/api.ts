@@ -39,6 +39,7 @@ export function mapearConexao(c: Linha): ConnectionRecord {
     last_check_at: texto(c.last_check_at) ?? undefined,
     last_check_result: mapearResultado(c.last_check_result),
     notes: texto(c.notes) ?? undefined,
+    expires_at: texto(c.expires_at) ?? undefined,
   };
 }
 
@@ -51,4 +52,9 @@ export async function verificarConexaoNaApi(slug: string): Promise<Partial<Conne
     last_check_at: texto(d.last_check_at) ?? undefined,
     last_check_result: mapearResultado(d.last_check_result),
   };
+}
+
+/** Grava a validade da chave: 'AAAA-MM-DD' ou null (sem expiração). PATCH connections/{slug}. */
+export async function salvarExpiracaoNaApi(slug: string, expiresAt: string | null): Promise<void> {
+  await apiRequest(`connections/${encodeURIComponent(slug)}`, { method: 'PATCH', json: { expires_at: expiresAt } });
 }
