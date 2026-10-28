@@ -43,9 +43,9 @@
 |---|---|---|---|---|---|
 | `SUPABASE_PROJECT_REF` | não | identifica o projeto | `.env.local` | painel do Supabase → Project Settings → General | Supabase CLI |
 | `A2A_SUPABASE_URL` | não | endereço da API | `.env.local` (e vai para o computador do Grok) | igual ao `https://<ref>.supabase.co` | CLI `a2a` |
-| `SUPABASE_DB_PASSWORD` | **sim** | senha do banco (papel `postgres`) | `.env.local` do worktree da A2 | Database → Settings → Reset database password | Supabase CLI (`link`, `db push`); base do `PAINEL_DATABASE_URL` |
+| `SUPABASE_DB_PASSWORD` | **sim** | senha do banco (papel `postgres`) | `C:UsersGabriel.sinteticapainel-supabase-a2.env.local` | Database → Settings → Reset database password | Supabase CLI (`link`, `db push`); base do `PAINEL_DATABASE_URL` |
 | `PAINEL_DATABASE_URL` | **sim** | conexão da `painel-api` ao Postgres (pooler em modo sessão ou direta) | **ainda não criada** (a branch da `painel-api` define como `fly secrets`) | montar com usuário `postgres.<ref>`, host do pooler (acima), porta 5432 e a senha do banco | `painel-api` |
-| `A2A_SUPABASE_KEY` | **sim** | chave `service_role` (legada, em JWT) que o Grok usa para chamar as 12 funções | `.env.local` do worktree da A2. **Falta o Gabriel colocá-la no computador do Grok** | painel do Supabase → Project Settings → API Keys → aba "Legacy anon, service_role API keys" → `service_role` | CLI `a2a` |
+| `A2A_SUPABASE_KEY` | **sim** | chave `service_role` (legada, em JWT) que o Grok usa para chamar as 12 funções | `C:UsersGabriel.sinteticapainel-supabase-a2.env.local`. **Falta o Gabriel colocá-la no computador do Grok** | painel do Supabase → Project Settings → API Keys → aba "Legacy anon, service_role API keys" → `service_role` | CLI `a2a` |
 | `SUPABASE_ANON_KEY` | não (pública por desenho) | só o teste REST usa, para provar que `anon` não lê nada | `.env.local` | mesma tela, chave `anon` | `supabase/tests/rest_remoto.sh` |
 | `SUPABASE_ACCESS_TOKEN` | **sim** | token pessoal da conta Supabase do Gabriel (Management API) | **não definido no ambiente**; a CLI usa o login salvo no cofre do Windows | Account → Access Tokens | Supabase CLI |
 
