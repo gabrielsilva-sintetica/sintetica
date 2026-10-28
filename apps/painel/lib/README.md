@@ -1,0 +1,18 @@
+# `apps/painel/lib/` — base compartilhada das telas
+
+| Arquivo / pasta | Para quê |
+|---|---|
+| `http.ts` | Cliente HTTP único das telas: fala só com o BFF (`/api/...`); erro vira `ApiError`, nunca dado de exemplo |
+| `api-client.ts` | Tipos do centro de comando e do fluxo ao vivo (`StreamEventPayload`) |
+| `api-dados.ts` | Buscas e mapas compartilhados pelos hooks das telas (agentes, projetos, execuções e tarefas) |
+| `valores.ts` | Leitura defensiva de JSON da API (`texto`, `numero`, `linhas`, `escolher`…): ausente vira neutro, nunca inventado |
+| `use-resource.ts` | Estado de uma busca (carregando, erro com "Tentar de novo", dados; `refresh` sem piscar) |
+| `stream-hub.ts` | Uma conexão SSE (`/api/stream`) compartilhada por todas as telas, com dedupe e reconexão com recuo |
+| `use-live-stream.ts` | Hook que assina o `stream-hub` (eventos e reconexão) |
+| `vega-ao-vivo.ts` | Converte o evento do fluxo ao vivo no evento do Vega (contrato 02) |
+| `use-agora.ts` | Hora atual só no navegador (evita erro de hidratação em textos com "há 5 min") |
+| `auth.ts` | Nome do cookie e leitura da sessão usados pelo middleware |
+| `demo.ts`, `use-demo.ts`, `mock-flag.ts`, `mock-data.ts` | Modo de demonstração: chave única, hooks, marca de resposta de exemplo e dados de exemplo (só no ramo de demonstração) |
+| `nav.ts` | Reexporta a navegação de `packages/ui/src/lib/nav.ts` (fonte única) |
+| `bff/` | Repasse do BFF para a `painel-api` (`proxy.ts`, `fluxo.ts`, `mock.ts`). Ver `bff/README.md` |
+| `pwa/` | Regras e guarda do evento de instalação do PWA. Ver `pwa/README.md` |

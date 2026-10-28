@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Badge, Button } from '@painel/ui';
 import { type StatusDaChave, diaDoVencimento, statusDaChave, textoDoSelo } from './chaves';
 import type { ErroDeValidade } from './useConnections';
@@ -42,9 +42,16 @@ interface ValidadeDaChaveProps {
 export function ValidadeDaChave({ conn, salvando, erro, salvo, onSalvar }: ValidadeDaChaveProps) {
   const dia = diaDoVencimento(conn.expires_at) ?? '';
   const [data, setData] = useState(dia);
+  // A data do servidor só substitui o campo enquanto ninguém está editando: uma atualização da lista
+  // (ao vivo ou depois de salvar outra chave) não pode apagar o que foi digitado.
+  const editando = useRef(false);
   useEffect(() => {
-    setData(dia);
+    if (!editando.current) setData(dia);
   }, [dia]);
+  function salvar(valor: string | null) {
+    editando.current = false;
+    onSalvar(valor);
+  }
 
   const idDoCampo = `validade-${conn.slug}`;
   return (
@@ -61,14 +68,17 @@ export function ValidadeDaChave({ conn, salvando, erro, salvo, onSalvar }: Valid
           id={idDoCampo}
           type="date"
           value={data}
-          onChange={(e) => setData(e.target.value)}
+          onChange={(e) => {
+            editando.current = true;
+            setData(e.target.value);
+          }}
           aria-label={`Data de vencimento da chave de ${conn.name}`}
           className="bg-zinc-950 border border-zinc-800 rounded-md px-2 py-1 text-xs font-mono text-white focus:outline-none focus:border-purple-500"
         />
-        <Button variant="secondary" size="sm" className="text-xs h-8" disabled={salvando || data === ''} onClick={() => onSalvar(data)}>
+        <Button variant="secondary" size="sm" className="text-xs h-8" disabled={salvando || data === ''} onClick={() => salvar(data)}>
           {salvando ? 'Salvando…' : 'Salvar'}
         </Button>
-        <Button variant="ghost" size="sm" className="text-xs h-8 text-zinc-400 hover:text-white" disabled={salvando} onClick={() => onSalvar(null)}>
+        <Button variant="ghost" size="sm" className="text-xs h-8 text-zinc-400 hover:text-white" disabled={salvando} onClick={() => salvar(null)}>
           Sem expiração
         </Button>
       </div>
@@ -76,7 +86,7 @@ export function ValidadeDaChave({ conn, salvando, erro, salvo, onSalvar }: Valid
       {erro ? (
         <p role="alert" className="text-rose-400 flex flex-wrap items-center gap-2">
           <span>Não foi possível salvar a validade: {erro.mensagem}</span>
-          <Button variant="outline" size="sm" className="text-xs h-7" disabled={salvando} onClick={() => onSalvar(erro.valor)}>
+          <Button variant="outline" size="sm" className="text-xs h-7" disabled={salvando} onClick={() => salvar(erro.valor)}>
             Tentar de novo
           </Button>
         </p>

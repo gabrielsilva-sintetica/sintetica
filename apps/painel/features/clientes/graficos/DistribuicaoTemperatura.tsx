@@ -4,9 +4,9 @@
 // Função pura calcularDistribuicaoTemperatura testada em clientes-graficos.test.ts.
 
 import React from 'react';
-import { Flame } from 'lucide-react';
 import type { NegocioDoCrm, Temperatura } from '../types';
 import { formatarValor, valorDoNegocio } from '../api';
+import { IconeDaTemperatura } from '../pecas/Icones';
 import styles from './graficos.module.css';
 
 export interface MetricaTemperatura {
@@ -73,7 +73,7 @@ export function DistribuicaoTemperatura({
     <section className={styles.temperaturaCaixa} aria-label="Distribuição da esteira por temperatura">
       <div className={styles.temperaturaTopo}>
         <span className={styles.temperaturaTitulo}>
-          <Flame size={14} style={{ display: 'inline', verticalAlign: 'text-bottom', marginRight: 6 }} aria-hidden="true" />
+          <IconeDaTemperatura t="hot" tamanho={14} className={styles.pontoQuente} />
           Temperatura dos Negócios Abertos
         </span>
         <span className={styles.temperaturaNumeros}>
@@ -87,21 +87,27 @@ export function DistribuicaoTemperatura({
             className={`${styles.temperaturaSegmento} ${styles.temperaturaSegmentoQuente}`}
             style={{ width: `${dados.hot.pct}%` }}
             title={`Quente: ${dados.hot.count} leads (${dados.hot.pct}%)`}
-          />
+          >
+            {dados.hot.pct >= 10 ? <IconeDaTemperatura t="hot" tamanho={10} className={styles.pontoQuente} /> : null}
+          </div>
         ) : null}
         {dados.warm.pct > 0 ? (
           <div
             className={`${styles.temperaturaSegmento} ${styles.temperaturaSegmentoMorno}`}
             style={{ width: `${dados.warm.pct}%` }}
             title={`Morno: ${dados.warm.count} leads (${dados.warm.pct}%)`}
-          />
+          >
+            {dados.warm.pct >= 10 ? <IconeDaTemperatura t="warm" tamanho={10} className={styles.pontoMorno} /> : null}
+          </div>
         ) : null}
         {dados.cold.pct > 0 ? (
           <div
             className={`${styles.temperaturaSegmento} ${styles.temperaturaSegmentoFrio}`}
             style={{ width: `${dados.cold.pct}%` }}
             title={`Frio: ${dados.cold.count} leads (${dados.cold.pct}%)`}
-          />
+          >
+            {dados.cold.pct >= 10 ? <IconeDaTemperatura t="cold" tamanho={10} className={styles.pontoFrio} /> : null}
+          </div>
         ) : null}
       </div>
 
@@ -111,7 +117,7 @@ export function DistribuicaoTemperatura({
           className={`${styles.temperaturaBotao} ${temperaturaAtiva === 'hot' ? styles.temperaturaBotaoAtivo : ''}`}
           onClick={() => onSelecionarTemperatura?.(temperaturaAtiva === 'hot' ? 'todas' : 'hot')}
         >
-          <span className={`${styles.temperaturaPonto} ${styles.pontoQuente}`} />
+          <IconeDaTemperatura t="hot" tamanho={13} className={styles.pontoQuente} />
           <span>Quentes: {dados.hot.count}</span>
           <span className={styles.temperaturaNumeros}>({formatarValor(dados.hot.valor)})</span>
         </button>
@@ -121,7 +127,7 @@ export function DistribuicaoTemperatura({
           className={`${styles.temperaturaBotao} ${temperaturaAtiva === 'warm' ? styles.temperaturaBotaoAtivo : ''}`}
           onClick={() => onSelecionarTemperatura?.(temperaturaAtiva === 'warm' ? 'todas' : 'warm')}
         >
-          <span className={`${styles.temperaturaPonto} ${styles.pontoMorno}`} />
+          <IconeDaTemperatura t="warm" tamanho={13} className={styles.pontoMorno} />
           <span>Mornos: {dados.warm.count}</span>
           <span className={styles.temperaturaNumeros}>({formatarValor(dados.warm.valor)})</span>
         </button>
@@ -131,7 +137,7 @@ export function DistribuicaoTemperatura({
           className={`${styles.temperaturaBotao} ${temperaturaAtiva === 'cold' ? styles.temperaturaBotaoAtivo : ''}`}
           onClick={() => onSelecionarTemperatura?.(temperaturaAtiva === 'cold' ? 'todas' : 'cold')}
         >
-          <span className={`${styles.temperaturaPonto} ${styles.pontoFrio}`} />
+          <IconeDaTemperatura t="cold" tamanho={13} className={styles.pontoFrio} />
           <span>Frios: {dados.cold.count}</span>
           <span className={styles.temperaturaNumeros}>({formatarValor(dados.cold.valor)})</span>
         </button>

@@ -4,6 +4,7 @@
 |---|---|
 | `proxy.ts` | `proxyParaApi(request, caminho, opts)`: repassa para `${PAINEL_API_URL}/v1/painel/${caminho}` **como fluxo** (SSE sem buffer), cancela a API quando o navegador cancela, prazo de 20 s só até os cabeçalhos (120 s nas rotas de stream), erro de upstream sem JSON vira o envelope do contrato 06. Sem dependência do Next (testável com servidor HTTP falso) |
 | `mock.ts` | respostas de demonstração (`X-Painel-Mock: 1`). Só é importado de forma dinâmica no ramo de demonstração das rotas |
+| `fluxo.ts` | `encerrarNoPrazo(resposta, prazoMs)`: fecha o repasse do fluxo ao vivo aos 280 s (antes do limite de 300 s da Vercel, que registrava "Task timed out") e cancela a conexão com a API; o hub do navegador reconecta com `Last-Event-ID`. Usado em `app/api/stream/route.ts` |
 
 ## Conexões
 - Usado por `app/api/[...path]/route.ts`, `app/api/stream/route.ts`, `app/api/auth/*`.

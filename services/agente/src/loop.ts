@@ -419,7 +419,14 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
             : e instanceof PainelApiError
               ? `A painel-api recusou a chamada (${e.code}): ${umaLinha(e.message, 200)}`
               : "A ferramenta falhou por um erro interno.";
-        log.warn("ferramenta_falhou", { ferramenta: def.name, tipo: e instanceof Error ? e.name : "desconhecido" });
+        // Com o motivo da API (código, status, mensagem curta e request_id) para dar para diagnosticar pelo log.
+        log.warn("ferramenta_falhou", {
+          ferramenta: def.name,
+          tipo: e instanceof Error ? e.name : "desconhecido",
+          ...(e instanceof PainelApiError
+            ? { status: e.status, codigo: e.code, motivo: umaLinha(e.message, 200), request_id: e.requestId }
+            : {}),
+        });
         blocos.push(resultado(uso.id, m, true));
         emit({ event: "tool_result", data: { tool_use_id: uso.id, name: def.name, ok: false, summary: umaLinha(m, 160) } });
       }

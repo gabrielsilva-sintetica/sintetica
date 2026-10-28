@@ -6,28 +6,30 @@
 > **Quem junta:** o chat "Painel | Clientes e CRM" (branch `feat/painel-clientes-crm`) faz o merge desta branch, publica no Fly e na Vercel e confere no ar.
 
 ## RETOMADA
-- **Estado:** CONCLUÍDO COM SUCESSO.
-- **Entregas 100% aplicadas nas telas:**
-  1. Gráficos em código em `apps/painel/features/clientes/graficos/`:
-     - `FunilEsteira.tsx`: Funil das 5 etapas da esteira comercial com quantidade, soma de tickets e taxa de conversão entre etapas, aplicado no topo do CRM (`Crm.tsx`).
-     - `DistribuicaoTemperatura.tsx`: Medidor proporcional segmentado por temperatura (quente, morno, frio) com total de leads e tickets, aplicado no CRM (`Crm.tsx`).
-     - `TarefasPorDia.tsx`: Sparkline SVG preenchida com gradiente lilás de tarefas concluídas por dia, aplicada em `ClienteDetalhe.tsx`.
-     - `AnelProgresso.tsx`: Anel circular de progresso SVG com glow roxo Sintetica `#a855f7` e JetBrains Mono, aplicado nos cartões da Carteira (`Carteira.tsx`).
-     - `RitmoVega.tsx`: Linha do tempo / barras empilhadas de ritmo de atividades (ações autônomas do Vega vs ações da equipe), aplicada na coluna lateral de `ClienteDetalhe.tsx`.
-     - `graficos.module.css`: Estilização isolada com tokens do Contrato 09.
-  2. Peças Gemini (faixa 4K e animação, Contrato 11 §1):
-     - Textura 4K do herói do Cliente: master 3840×2160 em `C:\dev\_painel_assets_originais\clientes\heroi-cliente-textura-4k.png` + original Gemini Antigravity, derivados leves AVIF e WebP (3840w e 1920w) em `apps/painel/public/painel/clientes/`, descritor em `assets-src/clientes/heroi-textura-4k.json`, aplicada no herói via `<HeroiTextura />` em `ClienteDetalhe.tsx`.
-     - Loop Veo do Vega "lendo o Drive": loop de 4.0s (96 quadros @ 24fps) sem emenda, master em `C:\dev\_painel_assets_originais\clientes\vega-lendo-drive-master.mp4`, derivados leves WebM (VP9, ~300 KB) e MP4 (H.264, ~280 KB) + pôster WebP em `apps/painel/public/painel/clientes/`, descritor em `assets-src/clientes/vega-lendo-drive.json`, aplicado no botão "Atualizar com o Vega" via `<VegaLendoDrive />` em `Carteira.tsx`, `ClienteDetalhe.tsx` e `Crm.tsx`.
-     - Ambas as peças registradas na coleção `componentes` do Supabase via RPC `painel.put_records` com chaves `painel-clientes-heroi-textura-4k` e `painel-clientes-vega-lendo-drive`.
-     - Resoluções conferidas com `ffprobe` (3840×2160 e 1280×720).
-  3. Varredura com grep: 100% dos componentes criados foram importados e aplicados nas telas correspondentes.
-  4. Testes e qualidade:
-     - `npm run typecheck` em `apps/painel`: zero erros de tipagem.
-     - `npx vitest run` em `apps/painel`: 18/18 arquivos passaram, 266/266 testes verdes (incluindo testes de funções puras em `tests/unit/clientes-graficos.test.ts`).
-  5. Capturas registradas (desktop 1440×900 e celular 375×812):
-     - `docs/diario/execucoes/capturas/antes/` (Carteira, Cliente Detalhe e CRM)
-     - `docs/diario/execucoes/capturas/depois/` (Carteira, Cliente Detalhe e CRM)
-- **Próximo ato:** o chat "Painel | Clientes e CRM" fazer o merge da branch `feat/clientes-front-antigravity`, unindo com os geradores e publicando no Fly e na Vercel.
+- **Estado (2026-10-28, ~20h00): CONCLUÍDO COM SUCESSO E INTEGRADO (C2e).**
+- **Acabamento conjunto com o Claude Code (C2e / C2d):**
+  1. **Ícones unificados:**
+     - `FunilEsteira.tsx`: substituído `Filter` e `TrendingDown` do Lucide por `IconeDaEtapa` em cada degrau com a respectiva cor (`ETAPAS[i].cor`) e no cabeçalho do funil.
+     - `DistribuicaoTemperatura.tsx`: substituído `Flame` do Lucide e pontos estáticos por `IconeDaTemperatura` no cabeçalho (`t="hot"`), em cada segmento colorido da barra e na legenda dos botões de filtro.
+  2. **Marca nos gráficos:**
+     - Em `FunilEsteira.tsx`: ao selecionar uma etapa do funil (`etapaSelecionada`), detalha a lista das empresas naquela etapa com `<MarcaDoCliente slug={d.client.slug} nome={d.client.name} tamanho={20} />`, nome da empresa, título do negócio e valor formatado.
+  3. **Herói do Cliente (contraste e integridade visual):**
+     - Ajustada a máscara de `.heroiTexturaImg` em `graficos.module.css` com gradiente suave linear (`mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 18%, rgba(0, 0, 0, 1) 48%)`), garantindo que o lado esquerdo onde reside a `MarcaDoCliente` de 76px preserve 100% o preto profundo e a nitidez do anel do selo tanto em desktop 1440×900 quanto em celular 375×812.
+  4. **Loop Veo do vazio da esteira (`empty-pipeline-loop`):**
+     - Partindo de `empty-pipeline.png` (1120×1120, Grok Imagine): animado o cartão roxo flutuante descendo 145px até a primeira coluna da esteira com atenuação harmônica senoidal perfeita de 4.0 segundos a 24 fps (96 quadros) e retorno sem emenda (seamless loop), fundo preto puro `#000000`, sem texto e sem áudio.
+     - Master MP4 (1120×1120, 109.4 KB) em `C:\dev\_painel_assets_originais\clientes\empty-pipeline-loop-master.mp4`.
+     - Derivados leves em `apps/painel/public/painel/clientes/vazios/`:
+       - `empty-pipeline-loop.webm` (VP9, 24.6 KB, 480×480)
+       - `empty-pipeline-loop.mp4` (H.264, 24.2 KB, 480×480)
+       - Pôster: `empty-pipeline-480.webp` existente.
+     - Aplicado em `VazioDaSecao.tsx` quando `arte="empty-pipeline"` e `!compacto`, com `mix-blend-mode: screen`, pausa automática via `IntersectionObserver` quando fora da tela e fallback de pôster estático sob `prefers-reduced-motion`.
+     - Descritor `assets-src/clientes/empty-pipeline-loop.json` no método Prompt-Lens 4.0 (ordem dos 8 blocos, JSON Lock, Avoid, 5 tags).
+     - Registrado na coleção `componentes` do banco via CLI `a2a` (`painel-clientes-empty-pipeline-loop`).
+  5. **Verificação rigorosa:**
+     - `npm run typecheck` em `apps/painel`: zero erros de compilação.
+     - `npx vitest run` em `apps/painel`: 19 arquivos de teste, 274/274 testes verdes (100% passando).
+     - Capturas geradas via Playwright em 1440×900 e 375×812 nas 3 telas (`/clientes`, `/clientes/crm`, `/clientes/aurea-custodia`) e no estado vazio da esteira em `docs/diario/execucoes/capturas/depois/`.
+- **Próximo ato:** o chat "Painel | Clientes e CRM" fazer o merge da branch `feat/clientes-front-antigravity` (que já contém a `feat/clientes-front-geradores`) e realizar a publicação.
 
 ## O que já existe (não refazer)
 Telas da seção Clientes, escritas e com typecheck limpo, em `apps/painel/features/clientes/`:

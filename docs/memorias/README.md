@@ -5,6 +5,7 @@
 ## Índice (mais recente primeiro; uma linha por memória)
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
+| 2026-10-28 | antigravity | Seção Clientes (C2e): acabamento conjunto com Claude Code, ícones unificados, marca nos gráficos, proteção do selo e loop Veo | `2026-10-28--antigravity--clientes-front-acabamento-conjunto.md` |
 | 2026-10-28 | claude-code | Seção Clientes: selos (ChatGPT), vazios (Grok) e ícones aplicados; prompts no método Prompt-Lens; C2c juntada | `2026-10-28--claude-code--clientes-pecas-gpt-grok.md` |
 | 2026-10-28 | antigravity | Front da seção Clientes: gráficos em código e peças Gemini 4K e Veo aplicadas nas telas | `2026-10-28--antigravity--clientes-front-graficos-e-pecas.md` |
 | 2026-10-28 | claude-code | Clientes e CRM no painel (C2): banco, dados, backend no Fly e interface na Vercel no ar; branches de front juntadas; melhorias na C2f | `2026-10-28--claude-code--clientes-crm.md` |
