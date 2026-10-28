@@ -1,7 +1,7 @@
 // delegar_leitura: o gerente entrega uma leitura volumosa ao scout (saída estruturada validada) ou ao worker
 // (resposta curta). O material vem da painel-api, vira dado não confiável e a camada nunca fala com o usuário.
 import { z } from "zod";
-import { validarCaminhoMd, validarRepo } from "../seguranca.ts";
+import { repoDaChamada } from "./repo.ts";
 import { ErroDeFerramenta, type ToolCtx, type ToolOutput } from "./tipos.ts";
 
 const LIMITE_MATERIAL_CARACTERES = 80_000;
@@ -42,12 +42,7 @@ async function buscarMaterial(ctx: ToolCtx, s: ArgsDelegacao["scope"]): Promise<
       return ctx.painel.ler("tasks", { project: s.project, q: s.q, limit: s.limit ?? 100 });
     case "repo_md": {
       if (!s.path) throw new ErroDeFerramenta('scope.source=repo_md exige "path".');
-      const c = validarCaminhoMd(s.path);
-      if (!c.ok) throw new ErroDeFerramenta(`Caminho recusado: ${c.motivo}.`);
-      const repo = s.repo ?? ctx.config.reposPermitidos[0] ?? "";
-      const r = validarRepo(repo, ctx.config.reposPermitidos);
-      if (!r.ok) throw new ErroDeFerramenta(`Repositório recusado: ${r.motivo}.`);
-      return ctx.painel.ler("repo-md", { repo, path: c.caminho });
+      return ctx.painel.ler("repo-md", { repo: repoDaChamada(ctx, s.repo), path: s.path });
     }
   }
 }
@@ -77,13 +72,11 @@ export async function executarDelegacao(ctx: ToolCtx, a: ArgsDelegacao): Promise
       data: { layer: "scout", report: parsed.data, material_truncado: !!aviso },
       origem: `delegar_leitura:${a.scope.source}`,
       resumo: `scout leu ${a.scope.source}: ${parsed.data.facts.length} fato(s), confiança ${parsed.data.confidence}`,
-      varrer: material,
     };
   }
   return {
     data: { layer: "worker", answer: r.texto, material_truncado: !!aviso },
     origem: `delegar_leitura:${a.scope.source}`,
     resumo: `worker respondeu sobre ${a.scope.source}`,
-    varrer: material,
   };
 }

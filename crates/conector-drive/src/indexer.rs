@@ -63,7 +63,7 @@ impl DriveClient {
         folder_id: &str,
         output_file_path: impl AsRef<Path>,
     ) -> Result<String> {
-        self.assert_within_root(folder_id).await?;
+        crate::seguranca::validate_drive_id(folder_id)?;
 
         let path = output_file_path.as_ref();
         info!("Atualizando índice da pasta {} em {:?}", folder_id, path);

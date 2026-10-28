@@ -45,6 +45,9 @@ pub enum AppError {
     #[error("Replay idempotente: {message}")]
     IdempotentReplay { message: String, data: Value },
 
+    #[error("Serviço indisponível: {0}")]
+    Unavailable(String),
+
     #[error("Falha em serviço upstream: {0}")]
     UpstreamFailed(String),
 
@@ -68,6 +71,7 @@ impl AppError {
             Self::Conflict(_) => "conflict",
             Self::RateLimited { .. } => "rate_limited",
             Self::IdempotentReplay { .. } => "idempotent_replay",
+            Self::Unavailable(_) => "service_unavailable",
             Self::UpstreamFailed(_) => "upstream_failed",
             Self::Internal(_) | Self::Database(_) => "internal",
         }
@@ -82,6 +86,7 @@ impl AppError {
             Self::Conflict(_) => StatusCode::CONFLICT,
             Self::RateLimited { .. } => StatusCode::TOO_MANY_REQUESTS,
             Self::IdempotentReplay { .. } => StatusCode::OK,
+            Self::Unavailable(_) => StatusCode::SERVICE_UNAVAILABLE,
             Self::UpstreamFailed(_) => StatusCode::BAD_GATEWAY,
             Self::Internal(_) | Self::Database(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
@@ -96,6 +101,7 @@ impl AppError {
             Self::Conflict(msg) => msg.clone(),
             Self::RateLimited { message, .. } => message.clone(),
             Self::IdempotentReplay { message, .. } => message.clone(),
+            Self::Unavailable(msg) => msg.clone(),
             Self::UpstreamFailed(msg) => msg.clone(),
             Self::Internal(_) => "Ocorreu um erro interno ao processar a requisição".to_string(),
             Self::Dominio(e) => e.to_string(),

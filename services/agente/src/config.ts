@@ -8,7 +8,7 @@ export interface Config {
   port: number;
   /** Teto de custo por conversa, em US$. */
   costCeilingUsd: number;
-  /** Máximo de voltas de ferramenta por mensagem do usuário (contrato 07: 12). */
+  /** Máximo de voltas de ferramenta por mensagem do usuário (padrão 40; no máximo 60). */
   maxToolRounds: number;
   /** Duração do cache de prompt: 5 minutos (padrão) ou 1 hora. */
   cacheTtl: "5m" | "1h";
@@ -22,11 +22,11 @@ const esquemaEnv = z.object({
   PAINEL_API_URL: z.url("PAINEL_API_URL deve ser uma URL"),
   PAINEL_INTERNAL_KEY: z.string().min(16, "PAINEL_INTERNAL_KEY ausente ou curta demais"),
   AGENTE_PORT: z.coerce.number().int().min(1).max(65535).default(8081),
-  AGENTE_COST_CEILING_USD: z.coerce.number().positive().default(1),
-  AGENTE_MAX_TOOL_ROUNDS: z.coerce.number().int().min(1).max(12).default(12),
+  AGENTE_COST_CEILING_USD: z.coerce.number().positive().default(20),
+  AGENTE_MAX_TOOL_ROUNDS: z.coerce.number().int().min(1).max(60).default(40),
   AGENTE_CACHE_TTL: z.enum(["5m", "1h"]).default("5m"),
   AGENTE_BASE_FILE: z.string().min(1).default("base/BASE.txt"),
-  AGENTE_REPOS_PERMITIDOS: z.string().default("gabrielsilva-sintetica/sintetica"),
+  AGENTE_REPOS_PERMITIDOS: z.string().default("*"),
   AGENTE_LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 

@@ -163,3 +163,40 @@ test('Fluxo delegate_cursor com falha no teste de aceite emite packet_failed', a
     await mockServer.close();
   }
 });
+
+test('Packet sem acceptance verificável: AVISO no log e a delegação segue até o fim', async () => {
+  const mockServer = createMockCursorServer();
+  const port = await mockServer.listen(0);
+  try {
+    const cloudAdapter = new CursorCloudApiAdapter({ baseUrl: `http://localhost:${port}`, apiKey: 'test-cursor-key' });
+    const eventos = [];
+    const packet = loadFixture('packet_invalid_no_acceptance.json'); // só critério manual
+    const dispatcher = new CursorDispatcher({
+      reporterAgent: 'grok-bot-1',
+      cloudAdapter,
+      mode: 'cloud_api',
+      eventSink: async (evt) => { eventos.push(evt); },
+      packetLoader: async () => packet
+    });
+    const command = {
+      schema: 'a2a.command.v1',
+      id: '550e8400-e29b-41d4-a716-446655440001',
+      seq: 1,
+      created_at: new Date().toISOString(),
+      target: { agent: 'grok-bot-1', tool: 'cursor_cloud' },
+      kind: 'delegate_cursor',
+      payload: { packet_code: packet.code, repo: packet.repo, base_branch: 'main' },
+      created_by: 'panel_agent'
+    };
+    const res = await dispatcher.handleDelegateCommand(command, { cwd: process.cwd(), pollIntervalMs: 50, fileExistsCheck: () => true });
+
+    assert.equal(res.success, true, `a delegação tem que seguir: ${res.error ?? ''}`);
+    const aviso = eventos.find(e => e.type === 'note' && e.severity === 'warning');
+    assert.ok(aviso, 'o aviso vai para o log como evento note/warning');
+    assert.ok(aviso.summary.includes('AVISO') && aviso.data.warnings.length > 0);
+    assert.ok(!eventos.some(e => e.type === 'packet_failed'), 'nenhum packet_failed');
+    assert.ok(eventos.some(e => e.type === 'packet_completed'));
+  } finally {
+    await mockServer.close();
+  }
+});

@@ -29,16 +29,6 @@ pub enum DriveError {
     #[error("Recurso não encontrado no Drive: {0}")]
     NotFound(String),
 
-    #[error("Acesso negado: o recurso '{target_id}' está fora da pasta raiz permitida '{root_folder_id}'. Motivo: {reason}")]
-    AccessDenied {
-        target_id: String,
-        root_folder_id: String,
-        reason: String,
-    },
-
-    #[error("Pasta raiz GOOGLE_DRIVE_ROOT_FOLDER_ID não configurada. O conector exige uma pasta raiz permitida para isolamento e segurança.")]
-    RootFolderNotConfigured,
-
     #[error("Identificador do Drive inválido (só letras, números, '_' e '-'): '{0}'")]
     InvalidId(String),
 

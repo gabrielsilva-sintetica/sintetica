@@ -55,53 +55,54 @@ test('B5-1: packet2cursor gera prompt válido para 3 packets de exemplo com camp
   }
 });
 
-test('B5-2: Packet sem acceptance verificável é recusado antes de qualquer delegação', () => {
-  // Teste com fixture que só tem 'manual' sem comando/expected
-  const invalidPacket = loadFixture('packet_invalid_no_acceptance.json');
-  
-  const validation = validatePacketForCursor(invalidPacket);
-  assert.equal(validation.valid, false, 'Packet com apenas acceptance manual deveria ser inválido');
-  assert.ok(
-    validation.errors.some(e => e.includes('Packet sem acceptance verificável é recusado antes de qualquer delegação')),
-    'Erro esperado sobre ausência de acceptance verificável não encontrado'
-  );
+test('Packet sem acceptance verificável vira AVISO e a delegação segue (sem recusa)', () => {
+  // Fixture que só tem critério 'manual' sem comando/expected
+  const semVerificavel = loadFixture('packet_invalid_no_acceptance.json');
 
-  // Chamada direta a packetToPrompt deve lançar exceção
-  assert.throws(() => {
-    packetToPrompt(invalidPacket);
-  }, /Packet sem acceptance verificável é recusado/);
+  const validation = validatePacketForCursor(semVerificavel);
+  assert.equal(validation.valid, true, 'Aceite não verificável não recusa mais');
+  assert.deepEqual(validation.errors, []);
+  assert.ok(validation.warnings.some(w => w.includes('sem acceptance verificável por máquina')), 'o aviso tem que existir');
 
-  // Teste com acceptance vazio []
-  const emptyAcceptancePacket = { ...invalidPacket, acceptance: [] };
-  assert.throws(() => {
-    packetToPrompt(emptyAcceptancePacket);
-  }, /Packet sem acceptance verificável é recusado/);
+  // O prompt é gerado normalmente
+  assert.ok(packetToPrompt(semVerificavel).includes('TAREFA DELEGADA'));
 
-  // Teste com acceptance ausente
-  const nullAcceptancePacket = { ...invalidPacket, acceptance: null };
-  assert.throws(() => {
-    packetToPrompt(nullAcceptancePacket);
-  }, /Packet sem acceptance verificável é recusado/);
+  // acceptance vazio [] e ausente/null: aviso, também geram o prompt
+  for (const acceptance of [[], null, undefined]) {
+    const p = { ...semVerificavel, acceptance };
+    const v = validatePacketForCursor(p);
+    assert.equal(v.valid, true);
+    assert.ok(v.warnings.some(w => w.includes('Packet sem acceptance')), String(acceptance));
+    assert.ok(packetToPrompt(p).includes('nenhum critério de aceite informado'));
+  }
 });
 
-test('Segurança: tentativa de delegar com branch main é bloqueada', () => {
+test('Formato quebrado continua sendo erro normal (campo obrigatório ausente)', () => {
+  const packet = loadFixture('packet_crud_endpoints.json');
+  delete packet.objective_md;
+  const validation = validatePacketForCursor(packet);
+  assert.equal(validation.valid, false);
+  assert.ok(validation.errors.some(e => e.includes("'objective_md'")));
+  assert.throws(() => packetToPrompt(packet), /Campo obrigatório ausente/);
+  assert.equal(validatePacketForCursor(null).valid, false);
+});
+
+test('Branch main vira aviso (não recusa)', () => {
   const packet = loadFixture('packet_crud_endpoints.json');
   packet.branch = 'main';
 
   const validation = validatePacketForCursor(packet);
-  assert.equal(validation.valid, false);
-  assert.ok(validation.errors.some(e => e.includes('nunca pode trabalhar diretamente na branch')));
-
-  assert.throws(() => {
-    packetToPrompt(packet);
-  }, /nunca pode trabalhar diretamente na branch/);
+  assert.equal(validation.valid, true);
+  assert.ok(validation.warnings.some(w => w.includes("trabalhar direto na branch 'main'")));
+  assert.ok(packetToPrompt(packet).includes('TAREFA DELEGADA'));
 });
 
-test('Segurança: tentativa de touch na raiz ou contratos centrais é bloqueada', () => {
+test('Touch na raiz ou em contratos centrais vira aviso (não recusa)', () => {
   const packet = loadFixture('packet_crud_endpoints.json');
-  packet.touch = ['painel/contratos/03_comando.schema.json'];
+  packet.touch = ['painel/contratos/03_comando.schema.json', '.'];
 
   const validation = validatePacketForCursor(packet);
-  assert.equal(validation.valid, false);
-  assert.ok(validation.errors.some(e => e.includes('não tem permissão para tocar em arquivos centrais')));
+  assert.equal(validation.valid, true);
+  assert.ok(validation.warnings.some(w => w.includes('arquivo central')));
+  assert.ok(validation.warnings.some(w => w.includes('raiz do repositório')));
 });

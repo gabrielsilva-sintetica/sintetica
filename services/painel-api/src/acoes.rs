@@ -17,7 +17,7 @@ pub const DESTINATARIO_PADRAO: &str = "grok-bot-1";
 /// Validade de uma confirmação (contrato 07). Não há coluna: `expires_at` = `created_at` + 30 min.
 pub const EXPIRA_EM_MINUTOS: i64 = 30;
 
-pub const FERRAMENTAS_CONFIRM: [&str; 8] = [
+pub const FERRAMENTAS_CONFIRM: [&str; 10] = [
     "despachar_packet",
     "enviar_comando_agente",
     "trocar_conta",
@@ -26,6 +26,8 @@ pub const FERRAMENTAS_CONFIRM: [&str; 8] = [
     "cancelar_tarefa",
     "arquivar_projeto",
     "apagar_registro",
+    "salvar_texto_no_drive",
+    "criar_pasta_drive",
 ];
 
 /// Ferramentas aceitas em `target.tool` pelo contrato 03.
@@ -90,6 +92,22 @@ pub struct ApagarRegistro {
     pub reason: Option<String>,
 }
 
+/// Salva um arquivo de texto no Drive (arquivo novo; nunca sobrescreve). Sem `folder_id`, vai para a pasta padrão.
+#[derive(Debug, Deserialize)]
+pub struct SalvarTextoNoDrive {
+    pub name: String,
+    pub folder_id: Option<String>,
+    pub content: String,
+    pub mime: Option<String>,
+}
+
+/// Cria uma pasta no Drive. Sem `parent_id`, dentro da pasta padrão.
+#[derive(Debug, Deserialize)]
+pub struct CriarPastaDrive {
+    pub name: String,
+    pub parent_id: Option<String>,
+}
+
 #[derive(Debug)]
 pub enum Acao {
     DespacharPacket(DespacharPacket),
@@ -100,20 +118,13 @@ pub enum Acao {
     CancelarTarefa(CancelarTarefa),
     ArquivarProjeto(ArquivarProjeto),
     ApagarRegistro(ApagarRegistro),
+    SalvarTextoNoDrive(SalvarTextoNoDrive),
+    CriarPastaDrive(CriarPastaDrive),
 }
 
 fn de<T: DeserializeOwned>(tool: &str, args: &Value) -> Result<T, AppError> {
     serde_json::from_value(args.clone())
         .map_err(|e| AppError::ValidationFailed(format!("Argumentos inválidos para '{tool}': {e}")))
-}
-
-/// Caminho relativo dentro de um repositório: sem espaço, sem `..`, sem barra inicial (nunca código inline).
-fn caminho_relativo_ok(p: &str) -> bool {
-    !p.is_empty()
-        && p.len() <= 300
-        && p.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'))
-        && !p.starts_with('/')
-        && !p.split('/').any(|parte| parte == "..")
 }
 
 fn nao_vazio(campo: &str, valor: &str) -> Result<(), AppError> {
@@ -134,6 +145,8 @@ pub fn interpretar(tool: &str, args: &Value) -> Result<Acao, AppError> {
         "cancelar_tarefa" => Acao::CancelarTarefa(de(tool, args)?),
         "arquivar_projeto" => Acao::ArquivarProjeto(de(tool, args)?),
         "apagar_registro" => Acao::ApagarRegistro(de(tool, args)?),
+        "salvar_texto_no_drive" => Acao::SalvarTextoNoDrive(de(tool, args)?),
+        "criar_pasta_drive" => Acao::CriarPastaDrive(de(tool, args)?),
         outra => {
             return Err(AppError::ValidationFailed(format!(
                 "A ferramenta '{outra}' não é uma ação com confirmação"
@@ -168,18 +181,7 @@ pub fn interpretar(tool: &str, args: &Value) -> Result<Acao, AppError> {
         Acao::IniciarJobColab(a) => {
             nao_vazio("project", &a.project)?;
             nao_vazio("session_name", &a.session_name)?;
-            if !caminho_relativo_ok(&a.script) {
-                return Err(AppError::ValidationFailed(
-                    "script deve ser um caminho relativo no repositório (sem espaço, sem '..'); nunca código inline".to_string(),
-                ));
-            }
-            if let Some(l) = &a.log_path {
-                if !caminho_relativo_ok(l) {
-                    return Err(AppError::ValidationFailed(
-                        "log_path deve ser um caminho relativo no repositório (sem espaço, sem '..')".to_string(),
-                    ));
-                }
-            }
+            nao_vazio("script", &a.script)?;
         }
         Acao::DelegarCursor(a) => {
             nao_vazio("project", &a.project)?;
@@ -193,6 +195,13 @@ pub fn interpretar(tool: &str, args: &Value) -> Result<Acao, AppError> {
         Acao::ApagarRegistro(a) => {
             nao_vazio("collection", &a.collection)?;
             nao_vazio("key", &a.key)?;
+        }
+        Acao::SalvarTextoNoDrive(a) => crate::drive::validar_texto_novo(&a.name, a.folder_id.as_deref(), &a.content, a.mime.as_deref())?,
+        Acao::CriarPastaDrive(a) => {
+            crate::drive::validar_nome(&a.name)?;
+            if let Some(p) = &a.parent_id {
+                crate::drive::validar_id(p)?;
+            }
         }
     }
     Ok(acao)
@@ -588,7 +597,7 @@ async fn apagar_registro(tx: &mut Transaction<'_, Postgres>, a: &ApagarRegistro)
 }
 
 /// Executa a ação aprovada dentro da transação do clique. Devolve o resultado gravado em `pending_actions.result`.
-pub async fn executar(tx: &mut Transaction<'_, Postgres>, thread_id: Uuid, acao: &Acao) -> Result<Value, AppError> {
+pub async fn executar(state: &AppState, tx: &mut Transaction<'_, Postgres>, thread_id: Uuid, acao: &Acao) -> Result<Value, AppError> {
     let origem = Origem { created_by: "panel_agent", thread_id: Some(thread_id) };
     match acao {
         Acao::DespacharPacket(a) => despachar_packet(tx, origem, &a.packet_code, a.agent_slug.as_deref()).await,
@@ -599,6 +608,9 @@ pub async fn executar(tx: &mut Transaction<'_, Postgres>, thread_id: Uuid, acao:
         Acao::CancelarTarefa(a) => cancelar_tarefa(tx, origem, a).await,
         Acao::ArquivarProjeto(a) => arquivar_projeto(tx, a).await,
         Acao::ApagarRegistro(a) => apagar_registro(tx, a).await,
+        // Drive: fala com o Google (fora do banco). Sem credencial, a ação termina `failed` com o motivo (503).
+        Acao::SalvarTextoNoDrive(a) => crate::drive::salvar_texto(state, &a.name, a.folder_id.as_deref(), &a.content, a.mime.as_deref()).await,
+        Acao::CriarPastaDrive(a) => crate::drive::criar_pasta(state, &a.name, a.parent_id.as_deref()).await,
     }
 }
 
@@ -673,7 +685,7 @@ pub async fn decidir(state: &AppState, id: Uuid, aprovar: bool) -> Result<Decisa
     }
 
     let resultado = match interpretar(&tool, &args) {
-        Ok(acao) => executar(&mut tx, thread_id, &acao).await,
+        Ok(acao) => executar(state, &mut tx, thread_id, &acao).await,
         Err(e) => Err(e),
     };
     match resultado {

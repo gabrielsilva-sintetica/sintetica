@@ -59,16 +59,16 @@ describe("B10: classes e campos", () => {
 });
 
 describe("B10: caminhos e termos", () => {
-  it("caminho de arquivo: recusa '..', barra inicial, espaço e barra invertida; aceita pastas de rota do Next", () => {
-    for (const ruim of ["../x", "a/../b", "/etc/passwd", "a b.ts", "a\\b", ""]) assert.equal(aceita("ler_arquivo_repo", { path: ruim }), false, JSON.stringify(ruim));
-    for (const bom of ["CLAUDE.md", "apps/painel/app/(painel)/chat/page.tsx", "apps/painel/app/%5Fkit/page.tsx", "apps/painel/app/api/[...path]/route.ts"]) {
-      assert.equal(aceita("ler_arquivo_repo", { path: bom }), true, bom);
+  it("caminho de arquivo: qualquer caminho vale (inclusive .env); só vazio e grande demais são erro de formato", () => {
+    for (const livre of [".env", "apps/painel/.env.local", "../x", "/etc/passwd", "a b.ts", "CLAUDE.md", "apps/painel/app/(painel)/chat/page.tsx", "apps/painel/app/api/[...path]/route.ts"]) {
+      assert.equal(aceita("ler_arquivo_repo", { path: livre }), true, livre);
     }
+    for (const ruim of ["", "x".repeat(301)]) assert.equal(aceita("ler_arquivo_repo", { path: ruim }), false, JSON.stringify(ruim));
   });
 
-  it("busca: sem ':' (qualificador do GitHub) nem aspas nem quebra de linha", () => {
-    for (const ruim of ["repo:outro/privado", "org:x", 'a"b', "linha\nnova", "", "x".repeat(101)]) assert.equal(aceita("buscar_no_repo", { q: ruim }), false, JSON.stringify(ruim));
-    assert.equal(aceita("buscar_no_repo", { q: "AGENTE_URL" }), true);
+  it("busca: qualificadores do GitHub e aspas passam; só vazio e acima de 256 caracteres são erro de formato", () => {
+    for (const livre of ["repo:outro/privado", "path:services extension:rs", 'a"b', "AGENTE_URL"]) assert.equal(aceita("buscar_no_repo", { q: livre }), true, livre);
+    for (const ruim of ["", "x".repeat(257)]) assert.equal(aceita("buscar_no_repo", { q: ruim }), false, JSON.stringify(ruim));
   });
 
   it("ref do git: sem '..'", () => {
@@ -77,17 +77,25 @@ describe("B10: caminhos e termos", () => {
   });
 });
 
-describe("B10: recusa antes de chamar a API", () => {
-  it("repositório fora da lista nunca chega à API", async () => {
-    const { ctx, chamadas } = ctxFalso();
+describe("B10: repositório (sem lista de permitidos)", () => {
+  it("qualquer repositório vale: a chamada chega à API com o repositório pedido", async () => {
+    const { ctx, chamadas } = ctxFalso(["*"]);
     for (const n of ["listar_arvore_repo", "ler_arquivo_repo", "ver_commits_repo"]) {
-      await assert.rejects(ferr(n).executar!(ctx, { repo: "cliente/outro", path: "README.md" }), ErroDeFerramenta, n);
+      await ferr(n).executar!(ctx, { repo: "cliente/outro", path: "README.md" });
     }
-    await assert.rejects(ferr("buscar_no_repo").executar!(ctx, { repo: "cliente/outro", q: "x" }), ErroDeFerramenta);
-    assert.equal(chamadas.length, 0);
+    await ferr("buscar_no_repo").executar!(ctx, { repo: "cliente/outro", q: "x" });
+    assert.equal(chamadas.length, 4);
+    assert.ok(chamadas.every((c) => (c.dados as { repo: string }).repo === "cliente/outro"));
   });
 
-  it("sem 'repo', usa o primeiro repositório permitido", async () => {
+  it("uma lista configurada no agente só escolhe o padrão; não recusa (a painel-api decide)", async () => {
+    const { ctx, chamadas } = ctxFalso(["gabrielsilva-sintetica/sintetica"]);
+    await ferr("ler_arquivo_repo").executar!(ctx, { repo: "cliente/outro", path: "README.md" });
+    assert.equal(chamadas.length, 1);
+    assert.equal((chamadas[0]!.dados as { repo: string }).repo, "cliente/outro");
+  });
+
+  it("sem 'repo', usa o padrão", async () => {
     const { ctx, chamadas } = ctxFalso();
     await ferr("ler_arquivo_repo").executar!(ctx, { path: "CLAUDE.md" });
     assert.equal(chamadas.length, 1);

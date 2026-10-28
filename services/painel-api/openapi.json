@@ -1327,6 +1327,724 @@
           }
         }
       }
+    },
+    "/interno/drive/list": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Lista uma pasta do Google Drive",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "folder_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "id da pasta; padrão: a pasta padrão do painel"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "até 200"
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "next_page_token da resposta anterior"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "items da pasta (id, name, type, mime_type, size, modified_at, link) e next_page_token"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "Drive indisponível: faltam as credenciais GOOGLE_DRIVE_* no ambiente da API (envelope com code=service_unavailable)",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/drive/search": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Busca por nome no Google Drive",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "parte do nome (até 200 caracteres)"
+          },
+          {
+            "name": "folder_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "limita a uma pasta; sem ele, o Drive inteiro"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "até 200"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "items, scope (drive|folder) e truncated"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "Drive indisponível: faltam as credenciais GOOGLE_DRIVE_* no ambiente da API (envelope com code=service_unavailable)",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/drive/file": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Metadados e texto de um arquivo do Drive",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "id do arquivo"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "metadados + kind (text|metadata), content, truncated (limite 200 KB), bytes e note; Docs/Slides como texto, Planilhas como CSV"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "Drive indisponível: faltam as credenciais GOOGLE_DRIVE_* no ambiente da API (envelope com code=service_unavailable)",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/interno/drive/upload-text": {
+      "post": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Cria um arquivo de texto novo no Drive",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "resposta anterior (reenvio com a mesma Idempotency-Key)"
+          },
+          "201": {
+            "description": "arquivo criado (id, name, link, folder_id)"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "Drive indisponível: faltam as credenciais GOOGLE_DRIVE_* no ambiente da API (envelope com code=service_unavailable)",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "content"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  },
+                  "folder_id": {
+                    "type": "string"
+                  },
+                  "mime": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/interno/drive/mkdir": {
+      "post": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Cria uma pasta no Drive",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "resposta anterior (reenvio com a mesma Idempotency-Key)"
+          },
+          "201": {
+            "description": "pasta criada (id, name, link, parent_id)"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "Drive indisponível: faltam as credenciais GOOGLE_DRIVE_* no ambiente da API (envelope com code=service_unavailable)",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "parent_id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/interno/repo/file": {
+      "get": {
+        "tags": [
+          "interno"
+        ],
+        "summary": "Lê um arquivo do repositório (qualquer caminho, inclusive .env)",
+        "security": [
+          {
+            "internalKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Painel-Session",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Sessão do usuário que originou a conversa."
+          },
+          {
+            "name": "repo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "dono/nome; padrão: o da Sintetica"
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "caminho do arquivo"
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ramo, tag ou hash"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "path, sha, size e content (texto até 200 KB)"
+          },
+          "401": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "502": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "Drive indisponível: faltam as credenciais GOOGLE_DRIVE_* no ambiente da API (envelope com code=service_unavailable)",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/painel/usage": {
+      "get": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Custo de IA, total e agrupado",
+        "parameters": [
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "layer, model ou day (sem ele, groups vem vazio)"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "today, 7d, 30d, month, all ou AAAA-MM-DD..AAAA-MM-DD"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "AAAA-MM-DD"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "AAAA-MM-DD"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{total:{cost_usd,input_tokens,output_tokens,cache_write_tokens,cache_read_tokens,calls}, groups:[{key,cost_usd,input_tokens,output_tokens,cache_write_tokens,cache_read_tokens,calls}]}; os campos antigos total_cost_usd, input_tokens, output_tokens e cache_read_tokens continuam na raiz"
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/painel/connections": {
+      "get": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Conexões cadastradas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "lista com status, last_check_at e last_check_result ({status_code,latency_ms,message,checked_by,timestamp,service,probe}); só o nome do segredo"
+          }
+        }
+      }
+    },
+    "/painel/connections/{slug}/check": {
+      "post": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Verifica uma conexão de verdade (token, Drive pelo conector ou GET na base_url; prazo de 5 s)",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "linha atualizada: {id, slug, status (ok|degraded|down|unknown), last_check_at, last_check_result}"
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/painel/commands/pending": {
+      "get": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Comandos aguardando confirmação (status awaiting_confirmation)",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "lista com target_agent_slug, kind, payload, created_by, thread_id, created_at e expires_at"
+          }
+        }
+      }
+    },
+    "/painel/tasks/{id}/move": {
+      "post": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Move a tarefa de estado",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "movida: {id, status, demand_id, priority}"
+          },
+          "202": {
+            "description": "só com PAINEL_AUTOAPROVAR=nenhum e sem confirmed=true: {pending_confirmation:true, confirmation:{tool,task_id,from,to,message}}; nada foi movido"
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "demand_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "priority": {
+                    "type": "integer"
+                  },
+                  "confirmed": {
+                    "type": "boolean",
+                    "description": "clique de confirmação; só pesa com o piloto automático desligado"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/painel/continuity": {
+      "get": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Documentos de continuidade",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "cada item com project_slug (join com projects)"
+          }
+        }
+      }
+    },
+    "/painel/colab/jobs": {
+      "get": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Jobs do Colab",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "cada job com requested_by (slug do agente) e repo_log_path"
+          }
+        }
+      }
+    },
+    "/painel/tasks": {
+      "get": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Tarefas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "cada tarefa com assignee_slug, tags e acceptance"
+          }
+        }
+      }
+    },
+    "/painel/continuity/{id}": {
+      "get": {
+        "tags": [
+          "painel"
+        ],
+        "summary": "Um documento de continuidade",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "documento com project_slug e content_md"
+          },
+          "404": {
+            "description": "Envelope de erro do contrato 06 ({error:{code,message,details,request_id}})",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
     }
   },
   "components": {
