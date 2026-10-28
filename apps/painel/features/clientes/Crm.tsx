@@ -362,6 +362,7 @@ export function Crm() {
   return (
     <div className={styles.pagina}>
       <PageHeader
+        eyebrow="05 / CRM"
         title="CRM"
         description="A esteira comercial da Sintetica. Arraste os cartões entre as etapas; o Vega pesquisa cada empresa e revisa a esteira toda segunda às 08:00."
         primaryAction={
@@ -409,10 +410,9 @@ export function Crm() {
       </div>
 
       <div className={styles.filtros}>
-        <label className={styles.buscaCaixa}>
+        <label className="s-busca">
           <Search size={15} aria-hidden="true" />
           <input
-            className={styles.busca}
             type="search"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
@@ -420,13 +420,12 @@ export function Crm() {
             aria-label="Buscar no CRM"
           />
         </label>
-        <div className={styles.filtros} role="group" aria-label="Filtrar por temperatura">
+        <div className="s-segmento" role="group" aria-label="Filtrar por temperatura">
           {([{ id: 'todas', nome: 'Todas' }, ...TEMPERATURAS] as { id: Temperatura | 'todas'; nome: string }[]).map((t) => (
             <button
               key={t.id}
               type="button"
               aria-pressed={temperatura === t.id}
-              className={`${styles.filtro} ${temperatura === t.id ? styles.filtroAtivo : ''}`}
               onClick={() => setTemperatura(t.id)}
             >
               {t.id === 'todas' ? null : <IconeDaTemperatura t={t.id} tamanho={13} />}

@@ -160,7 +160,8 @@ export function Atividades({
         </div>
       </form>
 
-      <div className={styles.filtros} role="group" aria-label="Filtrar atividades">
+      <div className={styles.filtros}>
+        <div className="s-segmento" role="group" aria-label="Filtrar atividades">
         {(
           [
             ['tudo', 'Tudo'],
@@ -172,12 +173,12 @@ export function Atividades({
             key={id}
             type="button"
             aria-pressed={filtro === id}
-            className={`${styles.filtro} ${filtro === id ? styles.filtroAtivo : ''}`}
             onClick={() => setFiltro(id)}
           >
             {nome}
           </button>
         ))}
+        </div>
         <span className={styles.painelNota} style={{ marginLeft: 'auto' }}>
           {atividades.length} {atividades.length === 1 ? 'registro' : 'registros'}
         </span>

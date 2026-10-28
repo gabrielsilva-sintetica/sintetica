@@ -10,13 +10,6 @@
 }
 
 /* ---------------------------------------------------------------- cabeçalho */
-.kicker {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent-hi);
-}
 
 /* ---------------------------------------------------------------- números (StatTile do kit) */
 .estatisticas {
@@ -113,19 +106,6 @@
 .progressoValor {
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
-}
-.barra {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--bg-raised);
-  overflow: hidden;
-}
-.barraPreenchida {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent-lo), var(--accent-glow));
-  box-shadow: 0 0 12px var(--accent-a40);
-  transition: width var(--dur) var(--easing-fluid);
 }
 .chips {
   display: flex;
@@ -268,18 +248,6 @@
   align-items: center;
   gap: var(--pad-xs);
 }
-.busca {
-  flex: 1 1 260px;
-  min-height: 44px;
-  padding: 0 var(--pad-sm);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: var(--step--1);
-}
-.busca:focus-visible,
 .entrada:focus-visible,
 .areaTexto:focus-visible,
 .selecao:focus-visible {
@@ -302,7 +270,6 @@
   transition: all var(--dur-fast) var(--easing-fluid);
 }
 .filtro:hover { border-color: var(--border-strong); color: var(--text-primary); }
-.filtroAtivo { border-color: var(--border-accent); background: var(--accent-a20); color: var(--text-primary); }
 
 .quadro {
   display: grid;
@@ -768,7 +735,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cartao,
   .negocio,
-  .barraPreenchida,
   .coluna { transition: none; }
   .cartao:hover,
   .cartao:focus-visible { transform: none; }
@@ -811,15 +777,6 @@
   color: var(--text-soft);
 }
 .toqueDoVega svg { flex-shrink: 0; color: var(--accent-hi); }
-.buscaCaixa {
-  position: relative;
-  display: flex;
-  flex: 1 1 260px;
-  align-items: center;
-  color: var(--text-muted);
-}
-.buscaCaixa svg { position: absolute; left: 14px; pointer-events: none; }
-.buscaCaixa .busca { padding-left: 40px; width: 100%; }
 .voltar {
   display: inline-flex;
   align-self: flex-start;
@@ -833,7 +790,7 @@
   text-decoration: none;
 }
 .voltar:hover, .voltar:focus-visible { color: var(--accent-hi); }
-.heroi .kicker { margin-bottom: var(--pad-xs); }
+.heroi :global(.s-rotulo) { margin-bottom: var(--pad-xs); }
 .iconeEtapa {
   color: var(--cor-etapa, var(--text-muted));
   filter: drop-shadow(0 0 6px var(--cor-etapa, transparent));
@@ -913,4 +870,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .negocioLevantado { transform: none; }
+}
+.agente {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }

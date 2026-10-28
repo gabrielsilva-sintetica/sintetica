@@ -18,6 +18,7 @@ import {
   useToast,
 } from '@painel/ui';
 import { ArrowLeft, ExternalLink, FolderOpen, GitBranch, Globe, Sparkles } from 'lucide-react';
+import { IconeDoAgente } from '../../components/vega/IconeDoAgente';
 import { Atividades } from './Atividades';
 import { Markdown } from './Markdown';
 import { SeloEtapa, SeloPrioridade, SeloTemperatura } from './Selos';
@@ -72,7 +73,11 @@ function Andamento({ c }: { c: Detalhe }) {
               <SeloPrioridade p={t.priority} />
               <div className={styles.tarefaMeta}>
                 <span>{t.project}</span>
-                {t.assignee ? <span>· {t.assignee}</span> : null}
+                {t.assignee ? (
+                  <span className={styles.agente}>
+                    · <IconeDoAgente agente={t.assignee} estado={t.status === 'running' ? 'running' : t.status === 'blocked' || t.status === 'failed' ? 'error' : 'idle'} tamanho={18} /> {t.assignee}
+                  </span>
+                ) : null}
                 {t.branch ? (
                   <span>
                     · <GitBranch size={10} aria-hidden="true" /> {t.branch}
@@ -81,8 +86,8 @@ function Andamento({ c }: { c: Detalhe }) {
                 <span>· {t.completed_at ? `concluída ${dataCurta(t.completed_at)}` : `mexida ${tempoRelativo(t.updated_at)}`}</span>
               </div>
               {t.status === 'running' || t.status === 'review' ? (
-                <div className={`${styles.barra} ${styles.tarefaBarra}`} aria-hidden="true">
-                  <div className={styles.barraPreenchida} style={{ width: `${Math.max(0, Math.min(100, t.progress))}%` }} />
+                <div className={`s-trilho ${styles.tarefaBarra}`} aria-hidden="true">
+                  <div className="s-trilho__luz" style={{ width: `${Math.max(0, Math.min(100, t.progress))}%` }} />
                 </div>
               ) : null}
             </article>
@@ -94,7 +99,10 @@ function Andamento({ c }: { c: Detalhe }) {
           <h3 className={styles.grupoTitulo}>Execuções recentes</h3>
           {c.runs.slice(0, 6).map((r) => (
             <Link key={r.id} href="/execucoes" className={styles.tarefa}>
-              <span className={styles.tarefaTitulo}>{r.summary ?? r.tool}</span>
+              <span className={styles.tarefaTitulo}>
+                <IconeDoAgente agente={r.tool} estado={r.state === 'running' ? 'running' : r.state === 'failed' ? 'error' : 'idle'} tamanho={22} />{' '}
+                {r.summary ?? r.tool}
+              </span>
               <span className={styles.chip}>{r.state}</span>
               <div className={styles.tarefaMeta}>
                 <span>{r.tool}</span>
@@ -146,7 +154,7 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
       <header className={styles.heroi}>
         <HeroiTextura />
         <div style={{ minWidth: 0, position: 'relative', zIndex: 1 }}>
-          <p className={styles.kicker}>
+          <p className="s-rotulo">
             {c.status === 'prospect' ? '05 / CRM' : '04 / Carteira'} · {NOME_DO_STATUS[c.status]}
           </p>
           <div className={styles.heroiIdentidade}>

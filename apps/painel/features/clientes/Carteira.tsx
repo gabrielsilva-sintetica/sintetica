@@ -82,14 +82,14 @@ function CartaoDoCliente({ c }: { c: Cliente }) {
           <AnelProgresso concluidas={c.tasks.done} total={c.tasks.total} tamanho={44} rotulo="tarefas do Vega" />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div
-              className={styles.barra}
+              className="s-trilho"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={pct}
               aria-label={`Tarefas concluídas de ${c.name}`}
             >
-              <div className={styles.barraPreenchida} style={{ width: `${pct}%` }} />
+              <div className="s-trilho__luz" style={{ width: `${pct}%` }} />
             </div>
           </div>
         </div>
@@ -157,6 +157,7 @@ export function Carteira() {
   return (
     <div className={styles.pagina}>
       <PageHeader
+        eyebrow="04 / Carteira"
         title="Carteira"
         description="Os clientes da Sintetica e o que o Vega está executando para cada um. Ele lê o Drive e os repositórios todo dia às 07:30 e grava o andamento aqui."
         primaryAction={
@@ -169,7 +170,7 @@ export function Carteira() {
           </Button>
         }
         secondaryActions={
-          <Link href="/clientes/crm" className={styles.linkIcone}>
+          <Link href="/clientes/crm" className="s-btn s-btn--secondary s-btn--md">
             Abrir o CRM
           </Link>
         }
@@ -183,10 +184,9 @@ export function Carteira() {
       </div>
 
       <div className={styles.filtros}>
-        <label className={styles.buscaCaixa}>
+        <label className="s-busca">
           <Search size={15} aria-hidden="true" />
           <input
-            className={styles.busca}
             type="search"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
@@ -194,13 +194,12 @@ export function Carteira() {
             aria-label="Buscar na Carteira"
           />
         </label>
-        <div className={styles.filtros} role="group" aria-label="Filtrar por estado">
+        <div className="s-segmento" role="group" aria-label="Filtrar por estado">
           {FILTROS.map((f) => (
             <button
               key={f.id}
               type="button"
               aria-pressed={filtro === f.id}
-              className={`${styles.filtro} ${filtro === f.id ? styles.filtroAtivo : ''}`}
               onClick={() => setFiltro(f.id)}
             >
               {f.nome}
