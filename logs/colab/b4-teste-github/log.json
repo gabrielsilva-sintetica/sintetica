@@ -3,15 +3,15 @@
  "name": "b4-teste-github",
  "project": "painel-a2a",
  "run_id": "4bf6ab7e-fa98-4bf9-95b1-56d31dcce6a9",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 1,
+ "duration_seconds": 8,
  "heartbeats": 0,
  "resumed_items": 0,
  "items_done": 0,
  "artifacts": [],
- "updated_at": "2026-10-28T15:04:24Z",
- "log_pushed": false
+ "updated_at": "2026-10-28T15:04:31Z",
+ "log_pushed": true
 }
