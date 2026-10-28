@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git fetch --depth=200 origin \"$VERCEL_GIT_PREVIOUS_SHA\" >/dev/null 2>&1; [ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- :/apps :/packages :/package.json :/package-lock.json"
+}
