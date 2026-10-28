@@ -102,7 +102,8 @@ export const StatTile: React.FC<StatTileProps> = ({
           <span
             className="s-metric"
             style={{
-              fontSize: 'clamp(var(--step-2), 3vw, var(--step-3))',
+              fontSize: 'clamp(var(--step-1), 2.2vw, var(--step-3))',
+              whiteSpace: 'nowrap',
               fontWeight: 800,
               fontStretch: '88%',
               fontFamily: 'var(--font-display)',

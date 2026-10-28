@@ -2,6 +2,7 @@
 
 // Erro de tela: a garra do Vega cai; "Pegar a garra" tenta de novo (reset do limite de erro do Next).
 import React, { useEffect } from 'react';
+import { SynthesisCanvas } from '@painel/ui';
 import { VegaGarraCaida, VegaMarca } from '@painel/vega';
 
 export default function PainelError({
@@ -19,6 +20,7 @@ export default function PainelError({
   return (
     <div
       role="alert"
+      className="s-palco-canvas"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -31,6 +33,9 @@ export default function PainelError({
         textAlign: 'center',
       }}
     >
+      <div className="s-palco-canvas__fundo">
+        <SynthesisCanvas />
+      </div>
       <VegaMarca modo="garra" estado="erro" tamanho={120} decorativo />
       <h1 className="s-page-title" style={{ fontSize: 'var(--step-3)' }}>
         A tela caiu

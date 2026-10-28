@@ -3,11 +3,13 @@
 // Rota que não existe: a máscara do Vega e o caminho de volta ao Comando.
 import React from 'react';
 import Link from 'next/link';
+import { LatticeCanvas } from '@painel/ui';
 import { VegaMascara } from '@painel/vega';
 
 export default function PainelNotFound() {
   return (
     <div
+      className="s-palco-canvas"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -20,6 +22,9 @@ export default function PainelNotFound() {
         textAlign: 'center',
       }}
     >
+      <div className="s-palco-canvas__fundo">
+        <LatticeCanvas />
+      </div>
       <span className="s-page-eyebrow">[404 / Rota]</span>
       <VegaMascara tamanho={96} decorativo />
       <h1 className="s-page-title" style={{ fontSize: 'var(--step-3)' }}>

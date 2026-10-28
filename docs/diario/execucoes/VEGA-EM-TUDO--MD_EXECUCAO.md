@@ -137,3 +137,47 @@ npm run test:e2e -w painel-web          # 11 (pilha real)
 - [ ] §6 componentes do kit restantes e telas que só ganharam cabeçalho
 - [ ] §7 testes
 - [ ] §8 merge, push e publicação
+
+## 10. Sessão "Painel | Vega em todas as telas" (2026-10-28, continuação)
+Diário por tópico (o mais novo embaixo).
+- **Ato 1:** diff conferido com a §4 (tudo o que a tabela lista está no disco). Checkpoint `eaa0f65` com push.
+- **Seções:** `170ec38` trazido por cherry-pick (`ae5b43d`). `nav.ts` ficou igual ao do CRM; no `AppShell`, a estrutura de seções
+  dele com o visual desta branch. Barra do celular: Comando, Chat, **Vega no meio**, Tarefas (`/tarefas`), Mais.
+  `SectionTabs` sem estilo em linha (`.s-section-tabs*` no globals: mono maiúsculo e sublinhado de luz; o rótulo da seção some
+  quando repete o nome de uma aba).
+- **§5.1 Conexões:** não era defeito. A captura com o painel do navegador escondido congela as animações de entrada; com o
+  painel visível a tela monta inteira (conferido).
+- **§5.2 Chat:** era defeito da casca. A janela rolava (o `scrollIntoView` do chat rola os ancestrais) e o topo saía da tela; a
+  margem negativa do chat cobria a faixa de demonstração. Correção: moldura com `height: 100dvh` e só o `main` rolando
+  (`AppShell`), e no `ambiente.css` o chat vira a parte flexível do `main` (abas e avisos não encolhem). Conferido em 1440×900.
+- **§5.3 Celular:** barra com o Vega elevado no meio conferida em 375×812. Corrigidos: rótulo `[10 / AGENTES]` quebrando
+  (`white-space: nowrap`) e a órbita do A2A cortando os nomes (posições em % e caixa com a largura do cartão).
+- **Canvas do kit aplicados:** `DotField` no carregando, `SynthesisCanvas` no erro, `LatticeCanvas` no 404 (`.s-palco-canvas`).
+- **Custos refeita:** barra de vida do Vega como destaque do topo (monograma, gasto grande, ajustes em mono), quatro `StatTile`
+  com `Counter`, evolução diária em `Tabs` (gráfico de barras de luz e `DataTable`), camadas com trilho de luz, modelos em
+  `DataTable`; erro com `ErrorState`. Peças comuns no globals: `.s-quadro`, `.s-rotulo`, `.s-legenda`, `.s-aviso`, `.s-segmento`,
+  `.s-trilho`. `DataTable` e `Tabs` sem estilo em linha, na linguagem do site.
+- **`FilterBar` refeita:** antes desenhava os campos duas vezes (gaveta do celular e barra do desktop), o que duplicava os
+  campos com rótulo. Agora desenha uma vez só, com classes (`.s-filter-bar*`); no celular recolhe atrás de "Filtros".
+  Campo de busca comum `.s-busca`.
+- **Colab refeita:** medidor de Compute Units em destaque (número grande e trilho de luz até o teto), três `StatTile`,
+  `FilterBar` com busca e estados, jobs em cartões de vidro (o que está rodando acende); erro com `ErrorState`. Conferida.
+- **Continuidade refeita:** o próximo ato do documento aberto virou o destaque do topo, com o `Emblem` da Sintetica; os
+  documentos numa trilha de luz (marco aceso no aberto); o leitor em `Tabs` (Estruturado, Markdown, Diff Versões) e blocos com
+  filete da cor do assunto. Teste adaptado: as abas agora são `role="tab"` (antes eram botões). Conferida.
+- **Projetos refeita:** quatro `StatTile` da carteira (projetos, saudáveis, em atenção, progresso médio), `FilterBar` com busca,
+  conceitos em segmentos e atualizar; cartões grandes de vidro com a **saúde em anel** (o progresso corre no anel na cor da
+  saúde), nome display maiúsculo, slug mono e rodapé com demandas e saúde. Conferida.
+- **Tarefas:** filtros na `FilterBar` (busca, projeto, agente, modo de ver em segmentos, filtros rápidos, chips removíveis);
+  `KanbanColumn` sem estilo em linha (vidro, filete de luz na cor do estado, contador aceso); cartão de tarefa `.s-tarefa`
+  com trilho de estado à esquerda. Seletor nativo comum `.s-seletor`. Conferida.
+- **Execuções:** filtros na `FilterBar` (busca, projeto, agente, tipo, severidade); fluxo ao vivo e auditoria em `Tabs` com o
+  `LiveBadge` ao lado. Conferida.
+- **Conexões:** "Verificar agora" ganhou `Tooltip` (o que o botão faz) e cada verificação que termina vira um `Toast` com a
+  resposta do servidor. Conferido no navegador (dica e aviso na tela).
+- **Base sem estilo em linha:** `EmptyState`, `ErrorState` (palco com grade e brilho, título mono), `Dialog` e `Sheet` (vidro
+  escuro, título display, gaveta entrando de lado), `Toast`, `Tooltip`, `LiveFeed` (linhas com filete na cor do evento),
+  `ConfirmCard`, `KanbanColumn`, `DataTable`, `FilterBar`, `SectionTabs`. Fica de fora o `CommandPalette` (é do CRM).
+- **Varredura do item 13 (nada criado e sem uso):** todo componente do kit está numa tela. `useUrlFilters` não tinha uso e
+  saiu; `CardFooter` passou a ser usado nos cartões do Colab. Sem uso continuam só tipos de props exportados, o
+  `registerCommands` do `CommandPalette` (do CRM) e ajudantes internos de `motion.ts`. `components/vega/*`: todos usados.

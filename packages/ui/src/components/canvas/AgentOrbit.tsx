@@ -21,6 +21,8 @@ export const AgentOrbit: React.FC<{
     <div
       style={{
         position: 'relative',
+        alignSelf: 'stretch',
+        width: '100%',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -33,7 +35,7 @@ export const AgentOrbit: React.FC<{
           position: 'relative',
           width: '100%',
           maxWidth: `${Math.round(tamanho * 1.9)}px`,
-          height: `${tamanho}px`,
+          height: `min(${tamanho}px, 62vw)`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -79,8 +81,10 @@ export const AgentOrbit: React.FC<{
         {/* Nós orbitantes */}
         {roles.map((role, index) => {
           const angle = (index / roles.length) * (Math.PI * 2) - Math.PI / 2;
-          const x = Math.cos(angle) * tamanho * 0.78;
-          const y = Math.sin(angle) * tamanho * 0.4;
+          // Posição em % da caixa (e não em px do tamanho), para a elipse encolher junto no celular;
+          // o clamp segura os nomes das pontas dentro da caixa.
+          const x = 50 + Math.cos(angle) * 41;
+          const y = 50 + Math.sin(angle) * 40;
           const isActive = index === active;
 
           return (
@@ -88,7 +92,9 @@ export const AgentOrbit: React.FC<{
               key={role.id}
               style={{
                 position: 'absolute',
-                transform: `translate(${x}px, ${y}px)`,
+                left: `clamp(62px, ${x}%, calc(100% - 62px))`,
+                top: `${y}%`,
+                transform: 'translate(-50%, -50%)',
                 zIndex: 20,
               }}
               onPointerEnter={() => setActive(index)}
@@ -112,7 +118,7 @@ export const AgentOrbit: React.FC<{
                 }}
               >
                 {role.icon ? <span style={{ display: 'inline-flex' }}>{role.icon}</span> : null}
-                <span style={{ maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ maxWidth: 'min(150px, 22vw)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {role.roleName}
                 </span>
               </div>

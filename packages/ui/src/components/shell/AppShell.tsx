@@ -206,7 +206,8 @@ export const AppShell: React.FC<AppShellProps> = ({
     <div
       style={{
         display: 'flex',
-        minHeight: '100dvh',
+        // Moldura de altura fixa: só o conteúdo rola, o topo e a barra lateral nunca saem da tela.
+        height: '100dvh',
         background: 'var(--bg-main)',
         position: 'relative',
         overflowX: 'clip',
@@ -701,6 +702,7 @@ export const AppShell: React.FC<AppShellProps> = ({
             padding: 'clamp(var(--pad-sm), 3vw, var(--pad-lg))',
             overflowY: 'auto',
             minWidth: 0,
+            minHeight: 0,
             outline: 'none',
           }}
         >

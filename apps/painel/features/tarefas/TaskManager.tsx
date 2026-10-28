@@ -6,10 +6,11 @@ import { KanbanBoard } from './KanbanBoard';
 import { TaskDenseList } from './TaskDenseList';
 import { TaskTimeline } from './TaskTimeline';
 import { TaskDetailModal } from './TaskDetailModal';
-import { Input, Button, Badge, Skeleton } from '@painel/ui';
+import { Button, FilterBar, Skeleton } from '@painel/ui';
+import type { ActiveFilter } from '@painel/ui';
 import { VegaGrade } from '@painel/vega';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
-import { LayoutGrid, List, Calendar, Search, RefreshCw, Filter } from 'lucide-react';
+import { LayoutGrid, List, Calendar, Search, RefreshCw } from 'lucide-react';
 import { TaskFilterPreset, TaskViewMode } from './types';
 
 export const TaskManager: React.FC = () => {
@@ -65,205 +66,95 @@ export const TaskManager: React.FC = () => {
     setDetailOpen(true);
   };
 
+  const nomeDoPreset = presets.find((p) => p.key === filterPreset)?.label ?? '';
+  const filtrosAtivos: ActiveFilter[] = [
+    ...(selectedProject !== 'all' ? [{ key: 'projeto', label: 'Projeto', value: selectedProject }] : []),
+    ...(selectedAgent !== 'all' ? [{ key: 'agente', label: 'Agente', value: selectedAgent }] : []),
+    ...(filterPreset !== 'all' ? [{ key: 'rapido', label: 'Filtro', value: filterPreset, displayValue: nomeDoPreset }] : []),
+    ...(searchQuery.trim() ? [{ key: 'busca', label: 'Busca', value: searchQuery.trim() }] : []),
+  ];
+  const removerFiltro = (chave: string) => {
+    if (chave === 'projeto') setSelectedProject('all');
+    else if (chave === 'agente') setSelectedAgent('all');
+    else if (chave === 'rapido') setFilterPreset('all');
+    else setSearchQuery('');
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-md)' }}>
-      {/* Barra de Filtros, Presets e Alternador de Visão */}
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--pad-sm)',
-          background: 'var(--bg-surface)',
-          border: '1px solid var(--border-color)',
-          borderRadius: 'var(--radius-lg)',
-          padding: 'var(--pad-md)',
-        }}
+      {/* Busca, projeto, agente, modo de ver e filtros rápidos */}
+      <FilterBar
+        activeFilters={filtrosAtivos}
+        onRemoveFilter={removerFiltro}
+        onClearAll={() => filtrosAtivos.forEach((f) => removerFiltro(f.key))}
+        totalResults={loading || error ? undefined : tasks.length}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-          {/* Campo de Busca */}
-          <div style={{ flex: 1, minWidth: '240px', maxWidth: '420px' }}>
-            <Input
-              placeholder="Buscar tarefa ou tag..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Buscar tarefas"
-            />
-          </div>
+        <label className="s-busca">
+          <Search size={15} aria-hidden="true" />
+          <input
+            type="text"
+            placeholder="Buscar tarefa ou tag..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Buscar tarefas"
+          />
+        </label>
 
-          {/* Seletores de Filtro (Projeto e Agente) */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <select
-              value={selectedProject}
-              onChange={(e) => setSelectedProject(e.target.value)}
-              aria-label="Filtrar por projeto"
-              style={{
-                background: 'var(--bg-card)',
-                color: 'var(--text-soft)',
-                border: '1px solid var(--border-color)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '6px 10px',
-                fontSize: '12px',
-                fontFamily: 'var(--font-mono)',
-              }}
-            >
-              <option value="all">Todos os projetos</option>
-              {uniqueProjects.map((slug) => (
-                <option key={slug} value={slug}>
-                  {slug}
-                </option>
-              ))}
-            </select>
+        <select
+          className="s-seletor"
+          value={selectedProject}
+          onChange={(e) => setSelectedProject(e.target.value)}
+          aria-label="Filtrar por projeto"
+        >
+          <option value="all">Todos os projetos</option>
+          {uniqueProjects.map((slug) => (
+            <option key={slug} value={slug}>
+              {slug}
+            </option>
+          ))}
+        </select>
 
-            <select
-              value={selectedAgent}
-              onChange={(e) => setSelectedAgent(e.target.value)}
-              aria-label="Filtrar por agente"
-              style={{
-                background: 'var(--bg-card)',
-                color: 'var(--text-soft)',
-                border: '1px solid var(--border-color)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '6px 10px',
-                fontSize: '12px',
-                fontFamily: 'var(--font-mono)',
-              }}
-            >
-              <option value="all">Todos os agentes</option>
-              {uniqueAgents.map((slug) => (
-                <option key={slug} value={slug}>
-                  {slug}
-                </option>
-              ))}
-            </select>
+        <select
+          className="s-seletor"
+          value={selectedAgent}
+          onChange={(e) => setSelectedAgent(e.target.value)}
+          aria-label="Filtrar por agente"
+        >
+          <option value="all">Todos os agentes</option>
+          {uniqueAgents.map((slug) => (
+            <option key={slug} value={slug}>
+              {slug}
+            </option>
+          ))}
+        </select>
 
-            {/* Alternador de Modo de Visualização */}
-            <div
-              style={{
-                display: 'flex',
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-color)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '2px',
-              }}
-              role="group"
-              aria-label="Modo de visualização"
-            >
-              <button
-                type="button"
-                onClick={() => setViewMode('kanban')}
-                aria-pressed={viewMode === 'kanban'}
-                aria-label="Visão Kanban"
-                style={{
-                  background: viewMode === 'kanban' ? 'var(--accent-lo)' : 'transparent',
-                  color: viewMode === 'kanban' ? '#fff' : 'var(--text-soft)',
-                  border: 'none',
-                  borderRadius: '4px',
-                  padding: '4px 8px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <LayoutGrid size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                aria-pressed={viewMode === 'list'}
-                aria-label="Visão Lista Densa"
-                style={{
-                  background: viewMode === 'list' ? 'var(--accent-lo)' : 'transparent',
-                  color: viewMode === 'list' ? '#fff' : 'var(--text-soft)',
-                  border: 'none',
-                  borderRadius: '4px',
-                  padding: '4px 8px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <List size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('timeline')}
-                aria-pressed={viewMode === 'timeline'}
-                aria-label="Visão Linha do Tempo"
-                style={{
-                  background: viewMode === 'timeline' ? 'var(--accent-lo)' : 'transparent',
-                  color: viewMode === 'timeline' ? '#fff' : 'var(--text-soft)',
-                  border: 'none',
-                  borderRadius: '4px',
-                  padding: '4px 8px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                <Calendar size={14} />
-              </button>
-            </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={reload}
-              disabled={loading}
-              aria-label="Recarregar tarefas"
-            >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            </Button>
-          </div>
+        <div className="s-segmento" role="group" aria-label="Modo de visualização">
+          <button type="button" onClick={() => setViewMode('kanban')} aria-pressed={viewMode === 'kanban'} aria-label="Visão Kanban">
+            <LayoutGrid size={14} />
+          </button>
+          <button type="button" onClick={() => setViewMode('list')} aria-pressed={viewMode === 'list'} aria-label="Visão Lista Densa">
+            <List size={14} />
+          </button>
+          <button type="button" onClick={() => setViewMode('timeline')} aria-pressed={viewMode === 'timeline'} aria-label="Visão Linha do Tempo">
+            <Calendar size={14} />
+          </button>
         </div>
 
-        {/* Presets Salvos */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }} role="toolbar" aria-label="Filtros rápidos">
-          <span style={{ fontSize: '12px', color: 'var(--text-soft)', marginRight: '4px' }}>
-            Filtros rápidos:
-          </span>
-          {presets.map((preset) => {
-            const isActive = filterPreset === preset.key;
-            return (
-              <button
-                key={preset.key}
-                type="button"
-                onClick={() => setFilterPreset(preset.key)}
-                style={{
-                  background: isActive ? 'var(--accent-lo)' : 'rgba(255, 255, 255, 0.05)',
-                  color: '#fff',
-                  border: `1px solid ${isActive ? 'var(--accent-lo)' : 'var(--border-color)'}`,
-                  borderRadius: '999px',
-                  padding: '3px 10px',
-                  fontSize: '11px',
-                  cursor: 'pointer',
-                  fontWeight: isActive ? 600 : 400,
-                  transition: 'all 0.15s ease',
-                }}
-                aria-pressed={isActive}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
+        <div className="s-segmento" role="toolbar" aria-label="Filtros rápidos">
+          {presets.map((preset) => (
+            <button key={preset.key} type="button" onClick={() => setFilterPreset(preset.key)} aria-pressed={filterPreset === preset.key}>
+              {preset.label}
+            </button>
+          ))}
         </div>
-      </div>
+
+        <Button variant="outline" size="sm" onClick={reload} disabled={loading} aria-label="Recarregar tarefas">
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+        </Button>
+      </FilterBar>
 
       {actionError ? (
-        <div
-          role="alert"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            padding: 'var(--pad-sm) var(--pad-md)',
-            border: '1px solid var(--danger)',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--bg-card)',
-            color: 'var(--text-primary)',
-            fontSize: '13px',
-          }}
-        >
+        <div role="alert" className="s-aviso s-aviso--erro">
           <span>{actionError}</span>
           <Button variant="ghost" size="sm" onClick={clearActionError}>
             Dispensar

@@ -3,16 +3,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  Badge,
   Button,
   Dialog,
+  Emblem,
   Skeleton,
   EmptyState,
+  ErrorState,
   PageHeader,
+  Tabs,
+  TabsList,
+  TabTrigger,
+  TabContent,
 } from '@painel/ui';
 import { createPacketFromContinuityDoc, validarPacket } from './packet-generator';
 import { useContinuity } from './useContinuity';
@@ -32,6 +33,7 @@ import {
   FileCode,
   ShieldAlert,
 } from 'lucide-react';
+import estilos from './continuidade.module.css';
 
 export function ContinuityDashboard() {
   const {
@@ -174,37 +176,24 @@ export function ContinuityDashboard() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Topo */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <PageHeader
-          className="flex-1"
-          eyebrow="09 / Continuidade"
-          title="Continuidade e retomada"
-          description="Espelho estruturado dos documentos de sessão e execução: qualquer agente retoma o trabalho sem perder contexto."
-        />
-
-        {activeDoc && (
-          <Button
-            variant="primary"
-            onClick={handleOpenResumeModal}
-            className="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white font-medium shadow-md shadow-purple-900/30"
-          >
-            <Bot className="w-4 h-4" aria-hidden="true" />
-            Retomar com outro agente
-          </Button>
-        )}
-      </div>
+    <div className={estilos.tela}>
+      <PageHeader
+        eyebrow="09 / Continuidade"
+        title="Continuidade e retomada"
+        description="Espelho estruturado dos documentos de sessão e execução: qualquer agente retoma o trabalho sem perder contexto."
+        primaryAction={
+          activeDoc ? (
+            <Button variant="primary" onClick={handleOpenResumeModal}>
+              Retomar com outro agente
+            </Button>
+          ) : undefined
+        }
+      />
 
       {loading ? (
         <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />
       ) : error ? (
-        <EmptyState
-          title="Erro ao carregar a continuidade"
-          description={error}
-          actionLabel="Tentar de novo"
-          onAction={reload}
-        />
+        <ErrorState title="Erro ao carregar a continuidade" message={error} onRetry={reload} />
       ) : docs.length === 0 ? (
         <EmptyState
           type="primeiro-uso"
@@ -213,301 +202,206 @@ export function ContinuityDashboard() {
         />
       ) : (
       <>
-      {/* Grid Principal: Lista à Esquerda + Visualizador à Direita */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Painel Esquerdo: Lista de Documentos e Busca */}
-        <div className="lg:col-span-4 space-y-4">
-          <Card className="bg-zinc-900/50 border-zinc-800">
-            <CardHeader className="p-4 pb-3">
-              <CardTitle className="text-sm font-semibold text-white flex items-center justify-between">
-                <span>Documentos ({filteredDocs.length})</span>
-                <span className="text-xs font-mono text-zinc-400">{repos.length - 1} repositório(s)</span>
-              </CardTitle>
-              {/* Filtro de projeto e busca */}
-              <div className="space-y-2 mt-2">
-                <div className="relative">
-                  <Search className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" aria-hidden="true" />
-                  <input
-                    type="text"
-                    placeholder="Buscar em arquivos, resumo..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="w-full bg-zinc-950 border border-zinc-800 rounded-md pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-purple-500"
-                    aria-label="Buscar documentos de continuidade"
-                  />
-                </div>
+      {/* Topo: o próximo ato do documento aberto, em destaque, com o emblema da Sintetica */}
+      {activeDoc ? (
+        <Card glass glow className={`s-quadro ${estilos.proximo}`}>
+          <div className={estilos.emblema} aria-hidden="true">
+            <Emblem />
+          </div>
+          <div className={estilos.proximoTexto}>
+            <span className="s-rotulo">
+              <ArrowRight size={14} aria-hidden="true" /> [ Próximo ato imediato ]
+            </span>
+            <p className={estilos.proximoAto}>{activeDoc.structured.next_act}</p>
+            <span className="s-legenda">
+              {activeDoc.path.split('/').pop()} · v{activeDoc.version ?? 1} · {activeDoc.repo}
+            </span>
+          </div>
+          <Button variant="secondary" size="sm" onClick={handleOpenResumeModal}>
+            Criar Packet
+          </Button>
+        </Card>
+      ) : null}
 
-                <div className="flex gap-1 overflow-x-auto pb-1">
-                  {repos.map((repo) => (
+      {/* Linha do tempo dos documentos à esquerda, documento aberto à direita */}
+      <div className={estilos.grade}>
+        <Card glass className={`s-quadro ${estilos.lista}`}>
+          <div className={estilos.listaTopo}>
+            <span className="s-rotulo">
+              <BookOpen size={14} aria-hidden="true" /> [ Documentos · {filteredDocs.length} ]
+            </span>
+            <span className="s-legenda">{repos.length - 1} repositório(s)</span>
+          </div>
+          <label className="s-busca">
+            <Search size={14} aria-hidden="true" />
+            <input
+              type="text"
+              placeholder="Buscar em arquivos, resumo..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Buscar documentos de continuidade"
+            />
+          </label>
+          <div className={`s-segmento ${estilos.repos}`} role="group" aria-label="Repositório">
+            {repos.map((repo) => (
+              <button key={repo} type="button" onClick={() => setSelectedRepo(repo)} aria-pressed={selectedRepo === repo}>
+                {repo}
+              </button>
+            ))}
+          </div>
+
+          {filteredDocs.length === 0 ? (
+            <p className="s-legenda">Nenhum documento encontrado.</p>
+          ) : (
+            <ol className={estilos.trilha}>
+              {filteredDocs.map((doc) => {
+                const isSelected = activeDoc?.id === doc.id;
+                return (
+                  <li key={doc.id}>
                     <button
-                      key={repo}
-                      onClick={() => setSelectedRepo(repo)}
-                      className={`px-2 py-1 rounded text-[11px] font-mono whitespace-nowrap transition-colors ${
-                        selectedRepo === repo
-                          ? 'bg-purple-600 text-white'
-                          : 'bg-zinc-800 text-zinc-400 hover:text-white'
-                      }`}
-                      aria-pressed={selectedRepo === repo}
-                    >
-                      {repo}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </CardHeader>
-
-            <CardContent className="p-2 space-y-1.5 max-h-[600px] overflow-y-auto">
-              {filteredDocs.length === 0 ? (
-                <div className="p-6 text-center text-xs text-zinc-400">
-                  Nenhum documento encontrado.
-                </div>
-              ) : (
-                filteredDocs.map((doc) => {
-                  const isSelected = activeDoc?.id === doc.id;
-                  return (
-                    <div
-                      key={doc.id}
-                      role="button"
-                      tabIndex={0}
+                      type="button"
+                      className={estilos.marco}
+                      aria-current={isSelected ? 'true' : undefined}
                       onClick={() => setSelectedDocId(doc.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          setSelectedDocId(doc.id);
-                        }
-                      }}
-                      className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
-                        isSelected
-                          ? 'bg-purple-950/40 border-purple-600/80 shadow-sm'
-                          : 'bg-zinc-950/40 border-zinc-800/80 hover:bg-zinc-800/30'
-                      }`}
                     >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-xs font-mono font-medium text-white truncate">
-                          {doc.path.split('/').pop()}
-                        </span>
-                        <Badge variant="accent" className="text-[10px] px-1.5 py-0 font-mono">
-                          {doc.kind}
-                        </Badge>
-                      </div>
-
-                      <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed mb-2">
-                        {doc.structured.summary}
-                      </p>
-
-                      <div className="flex items-center justify-between text-[11px] text-zinc-400 font-mono">
+                      <span className={estilos.marcoTopo}>
+                        <span className={estilos.marcoNome}>{doc.path.split('/').pop()}</span>
+                        <span className={estilos.tipo}>{doc.kind}</span>
+                      </span>
+                      <span className={estilos.marcoResumo}>{doc.structured.summary}</span>
+                      <span className={estilos.marcoPe}>
                         <span>v{doc.version ?? 1}</span>
                         <span>{new Date(doc.created_at).toLocaleDateString('pt-BR')}</span>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Painel Direito: Visualizador Estruturado / Markdown / Diff */}
-        <div className="lg:col-span-8 space-y-4">
-          {activeDoc ? (
-            <Card className="bg-zinc-900/60 border-zinc-800">
-              <CardHeader className="p-5 pb-3 border-b border-zinc-800">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div>
-                    <CardTitle className="text-base font-bold text-white font-mono break-all flex items-center gap-2">
-                      <FileCode className="w-5 h-5 text-purple-400 shrink-0" aria-hidden="true" />
-                      {activeDoc.path}
-                    </CardTitle>
-                    <CardDescription className="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-3 font-mono">
-                      <span>Autor: {activeDoc.authored_by || activeDoc.saved_by || 'não informado'}</span>
-                      <span>Hash: {activeDoc.content_hash.slice(0, 8)}...</span>
-                      {activeDoc.commit_sha && <span>Commit: {activeDoc.commit_sha}</span>}
-                    </CardDescription>
-                  </div>
-
-                  {/* Abas */}
-                  <div className="flex items-center bg-zinc-950 p-1 rounded-md border border-zinc-800 shrink-0">
-                    <button
-                      onClick={() => setActiveTab('structured')}
-                      className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
-                        activeTab === 'structured' ? 'bg-purple-600 text-white' : 'text-zinc-400 hover:text-white'
-                      }`}
-                      aria-pressed={activeTab === 'structured'}
-                    >
-                      Estruturado
-                    </button>
-                    <button
-                      onClick={() => setActiveTab('markdown')}
-                      className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
-                        activeTab === 'markdown' ? 'bg-purple-600 text-white' : 'text-zinc-400 hover:text-white'
-                      }`}
-                      aria-pressed={activeTab === 'markdown'}
-                    >
-                      Markdown
-                    </button>
-                    <button
-                      onClick={() => setActiveTab('diff')}
-                      className={`px-3 py-1 rounded text-xs font-medium transition-colors flex items-center gap-1 ${
-                        activeTab === 'diff' ? 'bg-purple-600 text-white' : 'text-zinc-400 hover:text-white'
-                      }`}
-                      aria-pressed={activeTab === 'diff'}
-                    >
-                      <Split className="w-3.5 h-3.5" aria-hidden="true" />
-                      Diff Versões
-                    </button>
-                  </div>
-                </div>
-              </CardHeader>
-
-              <CardContent className="p-5">
-                {activeTab === 'structured' && (
-                  <div className="space-y-5">
-                    {/* Bloco de Destaque: Próximo Ato */}
-                    <div className="p-4 rounded-lg bg-purple-950/30 border border-purple-500/40">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-xs font-semibold text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
-                          <ArrowRight className="w-4 h-4 text-purple-400" aria-hidden="true" />
-                          Próximo Ato Imediato
-                        </span>
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={handleOpenResumeModal}
-                          className="text-xs h-7 px-2"
-                        >
-                          Criar Packet
-                        </Button>
-                      </div>
-                      <p className="text-sm text-white font-medium leading-relaxed">
-                        {activeDoc.structured.next_act}
-                      </p>
-                    </div>
-
-                    {/* Resumo */}
-                    <div>
-                      <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block mb-1">
-                        Resumo da Sessão
                       </span>
-                      <p className="text-sm text-zinc-200 leading-relaxed bg-zinc-950/60 p-3 rounded-md border border-zinc-800">
-                        {activeDoc.structured.summary}
-                      </p>
-                    </div>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </Card>
 
-                    {/* Grade: Feito / Em Andamento / Não Feito */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Feito */}
-                      <div className="p-3 bg-zinc-950/40 rounded-lg border border-zinc-800">
-                        <span className="text-xs font-semibold text-emerald-400 flex items-center gap-1 mb-2">
-                          <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                          Concluído ({activeDoc.structured.done?.length || 0})
-                        </span>
-                        <ul className="space-y-1.5 text-xs text-zinc-300">
-                          {activeDoc.structured.done?.map((item, idx) => (
-                            <li key={idx} className="flex items-start gap-1.5">
-                              <span className="text-emerald-500">•</span>
-                              <span>{item}</span>
-                            </li>
+        {activeDoc ? (
+          <Card glass className={`s-quadro ${estilos.leitor}`}>
+            <Tabs value={activeTab} defaultValue="structured" onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
+              <div className={estilos.leitorTopo}>
+                <div className={estilos.leitorTitulo}>
+                  <span className={estilos.caminho}>
+                    <FileCode size={16} aria-hidden="true" />
+                    {activeDoc.path}
+                  </span>
+                  <span className={estilos.meta}>
+                    <span>Autor: {activeDoc.authored_by || activeDoc.saved_by || 'não informado'}</span>
+                    <span>Hash: {activeDoc.content_hash.slice(0, 8)}...</span>
+                    {activeDoc.commit_sha && <span>Commit: {activeDoc.commit_sha}</span>}
+                  </span>
+                </div>
+                <TabsList aria-label="Ver o documento como">
+                  <TabTrigger value="structured">Estruturado</TabTrigger>
+                  <TabTrigger value="markdown">Markdown</TabTrigger>
+                  <TabTrigger value="diff">
+                    <Split size={14} aria-hidden="true" />
+                    Diff Versões
+                  </TabTrigger>
+                </TabsList>
+              </div>
+
+              <TabContent value="structured">
+                <div className={estilos.estruturado}>
+                  <section>
+                    <span className="s-rotulo">[ Resumo da sessão ]</span>
+                    <p className={estilos.resumo}>{activeDoc.structured.summary}</p>
+                  </section>
+
+                  <div className={estilos.colunas}>
+                    <section className={estilos.bloco} data-tom="ok">
+                      <span className={estilos.blocoTitulo}>
+                        <CheckCircle2 size={15} aria-hidden="true" />
+                        Concluído ({activeDoc.structured.done?.length || 0})
+                      </span>
+                      <ul>
+                        {activeDoc.structured.done?.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </section>
+
+                    <section className={estilos.bloco} data-tom="warm">
+                      <span className={estilos.blocoTitulo}>
+                        <AlertTriangle size={15} aria-hidden="true" />
+                        Não Feito / Pendente ({activeDoc.structured.not_done?.length || 0})
+                      </span>
+                      {activeDoc.structured.not_done && activeDoc.structured.not_done.length > 0 ? (
+                        <ul>
+                          {activeDoc.structured.not_done.map((item, idx) => (
+                            <li key={idx}>{item}</li>
                           ))}
                         </ul>
-                      </div>
+                      ) : (
+                        <p className="s-legenda">Nenhum item pendente anotado.</p>
+                      )}
+                    </section>
 
-                      {/* Não Feito com Motivo */}
-                      <div className="p-3 bg-zinc-950/40 rounded-lg border border-zinc-800">
-                        <span className="text-xs font-semibold text-amber-400 flex items-center gap-1 mb-2">
-                          <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-                          Não Feito / Pendente ({activeDoc.structured.not_done?.length || 0})
-                        </span>
-                        {activeDoc.structured.not_done && activeDoc.structured.not_done.length > 0 ? (
-                          <ul className="space-y-1.5 text-xs text-zinc-300">
-                            {activeDoc.structured.not_done.map((item, idx) => (
-                              <li key={idx} className="flex items-start gap-1.5">
-                                <span className="text-amber-500">•</span>
-                                <span>{item}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="text-xs text-zinc-400 italic">Nenhum item pendente anotado.</p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Riscos e Decisões */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Riscos */}
-                      <div className="p-3 bg-zinc-950/40 rounded-lg border border-zinc-800">
-                        <span className="text-xs font-semibold text-rose-400 flex items-center gap-1 mb-2">
-                          <ShieldAlert className="w-4 h-4" aria-hidden="true" />
-                          Riscos Mapeados
-                        </span>
-                        {activeDoc.structured.risks && activeDoc.structured.risks.length > 0 ? (
-                          <ul className="space-y-1 text-xs text-zinc-300">
-                            {activeDoc.structured.risks.map((r, i) => (
-                              <li key={i}>• {r}</li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="text-xs text-zinc-400 italic">Zero riscos críticos apontados.</p>
-                        )}
-                      </div>
-
-                      {/* Estado do Git */}
-                      <div className="p-3 bg-zinc-950/40 rounded-lg border border-zinc-800">
-                        <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1 mb-2">
-                          <GitBranch className="w-4 h-4 text-purple-400" aria-hidden="true" />
-                          Estado do Git Registrado
-                        </span>
-                        <pre className="text-xs font-mono text-zinc-300 bg-black/60 p-2 rounded border border-zinc-800 overflow-x-auto whitespace-pre-wrap">
-                          {activeDoc.structured.git_state || 'Estado limpo'}
-                        </pre>
-                      </div>
-                    </div>
-
-                    {/* Arquivos-chave */}
-                    {activeDoc.structured.key_files && activeDoc.structured.key_files.length > 0 && (
-                      <div>
-                        <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider block mb-2">
-                          Arquivos-chave Tocados
-                        </span>
-                        <div className="flex flex-wrap gap-2">
-                          {activeDoc.structured.key_files.map((file, i) => (
-                            <span
-                              key={i}
-                              className="px-2 py-1 bg-zinc-950 text-purple-300 border border-zinc-800 rounded font-mono text-xs"
-                            >
-                              {file}
-                            </span>
+                    <section className={estilos.bloco} data-tom="danger">
+                      <span className={estilos.blocoTitulo}>
+                        <ShieldAlert size={15} aria-hidden="true" />
+                        Riscos Mapeados
+                      </span>
+                      {activeDoc.structured.risks && activeDoc.structured.risks.length > 0 ? (
+                        <ul>
+                          {activeDoc.structured.risks.map((r, i) => (
+                            <li key={i}>{r}</li>
                           ))}
-                        </div>
+                        </ul>
+                      ) : (
+                        <p className="s-legenda">Zero riscos críticos apontados.</p>
+                      )}
+                    </section>
+
+                    <section className={estilos.bloco}>
+                      <span className={estilos.blocoTitulo}>
+                        <GitBranch size={15} aria-hidden="true" />
+                        Estado do Git Registrado
+                      </span>
+                      <pre className={estilos.git}>{activeDoc.structured.git_state || 'Estado limpo'}</pre>
+                    </section>
+                  </div>
+
+                  {activeDoc.structured.key_files && activeDoc.structured.key_files.length > 0 && (
+                    <section>
+                      <span className="s-rotulo">
+                        <FileText size={14} aria-hidden="true" /> [ Arquivos-chave tocados ]
+                      </span>
+                      <div className={estilos.arquivos}>
+                        {activeDoc.structured.key_files.map((file, i) => (
+                          <span key={i} className={estilos.arquivo}>
+                            {file}
+                          </span>
+                        ))}
                       </div>
-                    )}
-                  </div>
-                )}
+                    </section>
+                  )}
+                </div>
+              </TabContent>
 
-                {activeTab === 'markdown' && (
-                  <div>
-                    <pre className="p-4 bg-zinc-950 rounded-lg border border-zinc-800 text-xs font-mono text-zinc-200 whitespace-pre-wrap overflow-x-auto max-h-[500px] leading-relaxed">
-                      {activeDoc.content_md === undefined
-                        ? detalheErro
-                          ? `Não foi possível carregar o texto: ${detalheErro}`
-                          : 'Carregando o texto completo…'
-                        : activeDoc.content_md || 'Documento sem texto em Markdown bruto.'}
-                    </pre>
-                  </div>
-                )}
+              <TabContent value="markdown">
+                <pre className={estilos.markdown}>
+                  {activeDoc.content_md === undefined
+                    ? detalheErro
+                      ? `Não foi possível carregar o texto: ${detalheErro}`
+                      : 'Carregando o texto completo…'
+                    : activeDoc.content_md || 'Documento sem texto em Markdown bruto.'}
+                </pre>
+              </TabContent>
 
-                {activeTab === 'diff' && (
-                  <div>
-                    {renderDiff(activeDoc.previous_version_md, activeDoc.content_md)}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ) : (
-            <Card className="bg-zinc-900/40 border-zinc-800 p-12 text-center text-zinc-400">
-              Selecione um documento de continuidade na lista à esquerda.
-            </Card>
-          )}
-        </div>
+              <TabContent value="diff">{renderDiff(activeDoc.previous_version_md, activeDoc.content_md)}</TabContent>
+            </Tabs>
+          </Card>
+        ) : (
+          <Card glass className="s-quadro">
+            <p className="s-legenda">Selecione um documento de continuidade na lista à esquerda.</p>
+          </Card>
+        )}
       </div>
 
       </>

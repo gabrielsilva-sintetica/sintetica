@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { VegaCarregando } from '@painel/vega';
 import {
@@ -15,6 +15,8 @@ import {
   Dialog,
   Skeleton,
   PageHeader,
+  Tooltip,
+  useToast,
 } from '@painel/ui';
 import { ConnectionRecord, ConnectionKind } from './types';
 import { useConnections } from './useConnections';
@@ -67,6 +69,18 @@ export function ConnectionsDashboard() {
   } = useConnections();
   const [search, setSearch] = useState('');
   const [selectedKind, setSelectedKind] = useState<string>('todos');
+
+  // Cada verificação que termina vira um aviso no canto, com o que o servidor respondeu.
+  const { toast } = useToast();
+  const resultadosVistos = useRef(resultados);
+  useEffect(() => {
+    for (const [slug, resultado] of Object.entries(resultados)) {
+      if (!resultado || resultadosVistos.current[slug] === resultado) continue;
+      const nome = connections.find((c) => c.slug === slug)?.name ?? slug;
+      toast({ title: nome, description: resultado.mensagem, variant: resultado.ok ? 'ok' : 'danger' });
+    }
+    resultadosVistos.current = resultados;
+  }, [resultados, connections, toast]);
 
   // Modal com o último resultado de verificação, exatamente como a API devolveu
   const [resultSlug, setResultSlug] = useState<string | null>(null);
@@ -391,16 +405,18 @@ export function ConnectionsDashboard() {
                     Último resultado
                   </Button>
 
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => verificar(conn.slug)}
-                    disabled={!!verificando[conn.slug]}
-                    className="text-xs h-8 inline-flex items-center gap-1.5"
-                  >
-                    <RefreshCw className="w-3 h-3 text-purple-400" aria-hidden="true" />
-                    {verificando[conn.slug] ? 'Verificando…' : 'Verificar agora'}
-                  </Button>
+                  <Tooltip content="Pede à API uma checagem agora e mostra a resposta">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => verificar(conn.slug)}
+                      disabled={!!verificando[conn.slug]}
+                      className="text-xs h-8 inline-flex items-center gap-1.5"
+                    >
+                      <RefreshCw className="w-3 h-3 text-purple-400" aria-hidden="true" />
+                      {verificando[conn.slug] ? 'Verificando…' : 'Verificar agora'}
+                    </Button>
+                  </Tooltip>
                 </div>
               </CardContent>
             </Card>

@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useProjects } from './useProjects';
 import { ProjectCard } from './ProjectCard';
 import { ProjectDetailModal } from './ProjectDetailModal';
-import { Input, Button, Badge, Skeleton } from '@painel/ui';
+import { Button, FilterBar, Skeleton, StatTile } from '@painel/ui';
+import type { ActiveFilter } from '@painel/ui';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
-import { Search, RefreshCw, Layers, FolderKanban } from 'lucide-react';
+import { Search, RefreshCw } from 'lucide-react';
+import estilos from './projetos.module.css';
 import { ConceptFilter } from './types';
 
 export const ProjectList: React.FC = () => {
@@ -42,86 +44,66 @@ export const ProjectList: React.FC = () => {
     setModalOpen(true);
   };
 
+  const nomeDoConceito = concepts.find((c) => c.key === selectedConcept)?.label ?? '';
+  const filtrosAtivos: ActiveFilter[] = [
+    ...(selectedConcept !== 'all' ? [{ key: 'conceito', label: 'Conceito', value: selectedConcept, displayValue: nomeDoConceito }] : []),
+    ...(searchQuery.trim() ? [{ key: 'busca', label: 'Busca', value: searchQuery.trim() }] : []),
+  ];
+  const resumo = useMemo(() => {
+    const total = allProjects.length;
+    const saudaveis = allProjects.filter((p) => (p.health ?? 'healthy') === 'healthy').length;
+    const emRisco = allProjects.filter((p) => p.health === 'warning' || p.health === 'critical').length;
+    const media = total ? Math.round(allProjects.reduce((s, p) => s + (p.progress ?? 0), 0) / total) : 0;
+    return { total, saudaveis, emRisco, media };
+  }, [allProjects]);
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-md)' }}>
-      {/* Barra de Filtros e Busca */}
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--pad-sm)',
-          background: 'var(--bg-surface)',
-          border: '1px solid var(--border-color)',
-          borderRadius: 'var(--radius-lg)',
-          padding: 'var(--pad-md)',
+    <div className={estilos.tela}>
+      {/* Números da carteira de projetos */}
+      {!loading && !error && allProjects.length > 0 ? (
+        <section className={estilos.numeros} aria-label="Resumo dos projetos">
+          <StatTile glow title="Projetos" value={resumo.total} subtitle="no painel" />
+          <StatTile title="Saudáveis" value={resumo.saudaveis} subtitle="sem alerta de saúde" />
+          <StatTile title="Em atenção" value={resumo.emRisco} subtitle="atenção ou crítico" />
+          <StatTile title="Progresso médio" value={`${resumo.media}%`} subtitle="das demandas concluídas" />
+        </section>
+      ) : null}
+
+      {/* Busca e conceito */}
+      <FilterBar
+        activeFilters={filtrosAtivos}
+        onRemoveFilter={(chave) => (chave === 'conceito' ? setSelectedConcept('all') : setSearchQuery(''))}
+        onClearAll={() => {
+          setSelectedConcept('all');
+          setSearchQuery('');
         }}
+        totalResults={loading || error ? undefined : projects.length}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-          <div style={{ flex: 1, minWidth: '260px', maxWidth: '480px' }}>
-            <Input
-              placeholder="Buscar por nome, slug ou resumo..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Buscar projetos"
-            />
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={reload}
-              disabled={loading}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              aria-label="Atualizar lista de projetos"
-            >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-              Atualizar
-            </Button>
-          </div>
+        <label className="s-busca">
+          <Search size={15} aria-hidden="true" />
+          <input
+            type="text"
+            placeholder="Buscar por nome, slug ou resumo..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Buscar projetos"
+          />
+        </label>
+        <div className={`s-segmento ${estilos.conceitos}`} role="toolbar" aria-label="Filtro por conceito">
+          {concepts.map((c) => (
+            <button key={c.key} type="button" onClick={() => setSelectedConcept(c.key)} aria-pressed={selectedConcept === c.key}>
+              {c.label}
+            </button>
+          ))}
         </div>
-
-        {/* Chips de Conceito */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }} role="toolbar" aria-label="Filtro por conceito">
-          <span style={{ fontSize: '12px', color: 'var(--text-soft)', marginRight: '6px' }}>
-            Conceito:
-          </span>
-          {concepts.map((c) => {
-            const isActive = selectedConcept === c.key;
-            return (
-              <button
-                key={c.key}
-                type="button"
-                onClick={() => setSelectedConcept(c.key)}
-                style={{
-                  background: isActive ? 'var(--accent-lo)' : 'rgba(255, 255, 255, 0.05)',
-                  color: '#fff',
-                  border: `1px solid ${isActive ? 'var(--accent-lo)' : 'var(--border-color)'}`,
-                  borderRadius: '999px',
-                  padding: '4px 12px',
-                  fontSize: '12px',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  fontWeight: isActive ? 600 : 400,
-                }}
-                aria-pressed={isActive}
-              >
-                {c.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+        <Button variant="outline" size="sm" onClick={reload} disabled={loading} aria-label="Atualizar lista de projetos">
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+        </Button>
+      </FilterBar>
 
       {/* Estados: Carregando / Erro / Vazio / Grade de Cartões */}
       {loading ? (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-            gap: 'var(--pad-md)',
-          }}
-        >
+        <div className={estilos.grade}>
           <Skeleton style={{ height: '220px', borderRadius: 'var(--radius-lg)' }} />
           <Skeleton style={{ height: '220px', borderRadius: 'var(--radius-lg)' }} />
           <Skeleton style={{ height: '220px', borderRadius: 'var(--radius-lg)' }} />
@@ -162,13 +144,7 @@ export const ProjectList: React.FC = () => {
           }
         />
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-            gap: 'var(--pad-md)',
-          }}
-        >
+        <div className={estilos.grade}>
           {projects.map((project) => (
             <ProjectCard
               key={project.id}
