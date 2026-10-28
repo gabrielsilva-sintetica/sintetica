@@ -1,24 +1,54 @@
 'use client';
 
+// Centro de comando na linguagem do site da Sintetica: herói com título display e placar de números grandes ao lado do
+// Vega (núcleo com as pontas reais), e seções numeradas — decisões, rede de agentes, execuções e fluxo ao vivo.
 import React from 'react';
-import {
-  Badge,
-  Button,
-  StatusDot,
-  Pulse,
-  ConfirmCard,
-  LiveFeed,
-  FeedEvent,
-  PageHeader,
-  StatTile,
-  EmptyState,
-  Skeleton,
-} from '@painel/ui';
+import { ConfirmCard, LiveFeed, FeedEvent, Skeleton, EmptyState } from '@painel/ui';
 import { useCommandCenter } from '../../features/comando/useCommandCenter';
+import type { CentroAgente } from '../../features/comando/types';
 import { CartaoDeChavesVencendo } from '../../features/conexoes/ListaDeAlertasDeChaves';
+import { VegaNoComando } from '../../features/vega/VegaNoComando';
+import h from './home.module.css';
 
 function usd(v: number): string {
   return `US$ ${v.toFixed(2)}`;
+}
+
+const PONTO: Record<CentroAgente['status'], string> = {
+  running: h.pontoRodando,
+  idle: h.pontoOk,
+  error: h.pontoErro,
+  offline: '',
+};
+const ESTADO_DO_AGENTE: Record<CentroAgente['status'], string> = {
+  running: 'executando',
+  idle: 'aguardando',
+  error: 'com erro',
+  offline: 'offline',
+};
+
+// Tela: "[01 / Comando]", o número do menu. Subseção: "[01 · Rede]", contagem dentro da tela, para não parecer outra tela.
+function Rotulo({ n, secao, dim, sub }: { n: string; secao: string; dim?: string; sub?: boolean }) {
+  return (
+    <p className={h.eyebrow}>
+      [{n} {sub ? '·' : '/'} {secao}]{dim ? <span className={h.eyebrowDim}>{dim}</span> : null}
+    </p>
+  );
+}
+
+/** Linha de tendência do custo (decorativa: o valor está escrito ao lado). */
+function Linha({ valores }: { valores: number[] }) {
+  if (valores.length < 2) return null;
+  const min = Math.min(...valores);
+  const faixa = Math.max(...valores) - min || 1;
+  const pontos = valores
+    .map((v, i) => `${((i / (valores.length - 1)) * 96).toFixed(1)},${(30 - ((v - min) / faixa) * 28).toFixed(1)}`)
+    .join(' ');
+  return (
+    <svg className={h.linha} viewBox="0 0 96 32" aria-hidden="true">
+      <polyline points={pontos} fill="none" stroke="var(--accent-hi)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 export default function CentroDeComandoPage() {
@@ -27,29 +57,26 @@ export default function CentroDeComandoPage() {
   const fluxoConectado = statusDoFluxo === 'connected';
   const rotuloDoFluxo =
     statusDoFluxo === 'connected'
-      ? 'Fluxo ao vivo conectado'
+      ? 'Fluxo ao vivo'
       : statusDoFluxo === 'idle'
-        ? 'Fluxo ao vivo desligado'
+        ? 'Fluxo desligado'
         : statusDoFluxo === 'error'
-          ? 'Fluxo ao vivo sem conexão'
-          : 'Conectando ao fluxo ao vivo…';
+          ? 'Fluxo sem conexão'
+          : 'Conectando ao fluxo…';
 
-  const cabecalho = (
-    <PageHeader
-      title="Centro de comando A2A"
-      description="Monitoramento em tempo real, execuções de agentes e fila de confirmações."
-      badge={
-        <Badge variant={fluxoConectado ? 'ok' : statusDoFluxo === 'idle' ? 'neutral' : 'warm'} dot>
-          {rotuloDoFluxo}
-        </Badge>
-      }
-    />
+  const titulo = (
+    <>
+      <Rotulo n="01" secao="Comando" dim="Painel A2A · Sintetica" />
+      <h1 className={h.display}>
+        Centro de <span className={h.displayAcento}>comando</span>
+      </h1>
+    </>
   );
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
-        {cabecalho}
+      <div className={h.pagina}>
+        <div className={h.heroTexto}>{titulo}</div>
         <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />
       </div>
     );
@@ -57,8 +84,8 @@ export default function CentroDeComandoPage() {
 
   if (error || !dados) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
-        {cabecalho}
+      <div className={h.pagina}>
+        <div className={h.heroTexto}>{titulo}</div>
         <EmptyState
           title="Erro ao carregar o centro de comando"
           description={error ?? 'Resposta vazia da API.'}
@@ -73,234 +100,190 @@ export default function CentroDeComandoPage() {
   const agentesConectados = agentes.filter((a) => a.status !== 'offline');
   const agentesEmExecucao = agentes.filter((a) => a.status === 'running');
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
-      {cabecalho}
+  const secaoDecisoes = (
+    <section aria-labelledby="heading-confirmacoes">
+      <Rotulo n="01" secao="Decisões" sub dim="comandos que esperam o seu aval" />
+      <div className={h.secaoTopo}>
+        <h2 id="heading-confirmacoes" className={h.secaoTitulo}>
+          Fila de decisão
+        </h2>
+        {pendentes.length > 0 ? (
+          <span className={`${h.chip} ${h.chipAlerta}`}>
+            <span className={h.chipPonto} aria-hidden="true" />
+            {pendentes.length} pendente{pendentes.length === 1 ? '' : 's'}
+          </span>
+        ) : null}
+      </div>
+      {pendentes.length === 0 ? (
+        <p className={h.vazio}>Fila limpa. Nenhum comando aguardando aprovação.</p>
+      ) : (
+        <div className={h.decisoes}>
+          {pendentes.map((act) => (
+            <ConfirmCard
+              key={act.id}
+              action={{ id: act.id, agent: act.agente, action: act.acao, description: act.descricao, createdAt: act.criadoEm }}
+              onApprove={aprovar}
+              onReject={recusar}
+              loading={decidindo === act.id}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
 
+  return (
+    <div className={h.pagina}>
       <CartaoDeChavesVencendo />
 
       {erroDeAcao ? (
-        <div
-          role="alert"
-          style={{
-            padding: 'var(--pad-sm) var(--pad-md)',
-            border: '1px solid var(--danger)',
-            borderRadius: 'var(--radius-md)',
-            background: 'var(--bg-card)',
-            color: 'var(--text-primary)',
-            fontSize: '13px',
-          }}
-        >
+        <div role="alert" className={h.alerta}>
           {erroDeAcao}
         </div>
       ) : null}
 
-      {/* Linha de métricas */}
-      <div className="s-kpi-grid">
-        <StatTile
-          title="Custo do dia (IA)"
-          value={usd(uso.hojeUsd)}
-          subtitle={`${(uso.tokensHoje / 1000).toFixed(0)}k tokens hoje (${(uso.tokensCacheHoje / 1000).toFixed(0)}k do cache)`}
-          sparklineData={uso.serieUsd.length >= 2 ? uso.serieUsd : undefined}
-          glass
-          glow
-        />
+      {/* [01] Herói: título, estado e placar; o Vega ao lado */}
+      <section className={h.hero} aria-label="Resumo do comando">
+        <div className={h.heroTexto}>
+          {titulo}
+          <p className={h.lead}>
+            O Vega lê os eventos de todos os agentes, roteia o trabalho e chama você quando uma decisão é sua.
+          </p>
+          <div className={h.chips}>
+            <span className={`${h.chip} ${fluxoConectado ? h.chipOk : ''}`} role="status">
+              <span className={h.chipPonto} aria-hidden="true" />
+              {rotuloDoFluxo}
+            </span>
+            <span className={`${h.chip} ${h.chipAcento}`}>
+              {agentesEmExecucao.length} em execução
+            </span>
+          </div>
+          <ul className={h.placar}>
+            <li className={h.placarItem}>
+              <span className={h.placarRotulo}>Custo do dia</span>
+              <span className={h.placarValor}>
+                {usd(uso.hojeUsd)}
+                <Linha valores={uso.serieUsd} />
+              </span>
+              <span className={h.placarSub}>
+                {(uso.tokensHoje / 1000).toFixed(0)}k tokens · {(uso.tokensCacheHoje / 1000).toFixed(0)}k do cache
+              </span>
+            </li>
+            <li className={h.placarItem}>
+              <span className={h.placarRotulo}>Agentes conectados</span>
+              <span className={h.placarValor}>
+                {agentesConectados.length}/{agentes.length}
+              </span>
+              <span className={h.placarSub}>{agentesEmExecucao.length} executando agora</span>
+            </li>
+            <li className={h.placarItem}>
+              <span className={h.placarRotulo}>Execuções ativas</span>
+              <span className={h.placarValor}>{execucoes.length}</span>
+              <span className={h.placarSub}>{execucoes.length === 0 ? 'nenhuma execução viva' : 'sessões em andamento'}</span>
+            </li>
+            <li className={h.placarItem}>
+              <span className={h.placarRotulo}>Fila de decisão</span>
+              <span className={`${h.placarValor} ${pendentes.length > 0 ? h.placarValorAlerta : ''}`}>{pendentes.length}</span>
+              <span className={h.placarSub}>{pendentes.length > 0 ? 'esperando o seu aval' : 'nada pendente'}</span>
+            </li>
+          </ul>
+        </div>
+        <div className={h.heroVega}>
+          <VegaNoComando agentes={agentes} />
+        </div>
+      </section>
 
-        <StatTile
-          title="Agentes conectados"
-          value={`${agentesConectados.length} / ${agentes.length}`}
-          subtitle={`${agentesEmExecucao.length} em execução`}
-          badge={<Pulse status={agentesConectados.length > 0 ? 'ok' : 'idle'} />}
-        />
+      <div className={h.corpo}>
+        <div className={h.colunaSecoes}>
+          {/* Decisão pendente vem antes de tudo; sem pendência, desce para depois da rede */}
+          {pendentes.length > 0 ? secaoDecisoes : null}
 
-        <StatTile
-          title="Execuções ativas"
-          value={execucoes.length}
-          subtitle={execucoes.length === 0 ? 'Nenhuma execução viva' : 'Sessões de agentes em andamento'}
-          badge={<Badge variant="accent">{execucoes.length} ativas</Badge>}
-        />
-
-        <StatTile
-          title="Fila de decisão"
-          value={pendentes.length}
-          subtitle="Ações aguardando o operador"
-          badge={
-            <Badge variant={pendentes.length > 0 ? 'danger' : 'neutral'}>{pendentes.length} pendentes</Badge>
-          }
-        />
-      </div>
-
-      {/* Grid principal: 2 colunas */}
-      <div className="s-comando-grid">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
-          {/* Agentes */}
           <section aria-labelledby="heading-agentes">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--pad-md)' }}>
-              <h2 id="heading-agentes" style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)' }}>
-                Rede de agentes e batimentos
+            <Rotulo n="02" secao="Rede" sub dim="agentes e batimentos" />
+            <div className={h.secaoTopo}>
+              <h2 id="heading-agentes" className={h.secaoTitulo}>
+                Rede de agentes
               </h2>
-              <Button variant="outline" size="sm" onClick={reload} aria-label="Atualizar centro de comando">
+              <button type="button" className={h.atualizar} onClick={reload} aria-label="Atualizar centro de comando">
                 Atualizar
-              </Button>
+              </button>
             </div>
-
             {agentes.length === 0 ? (
-              <EmptyState type="aguardando" title="Nenhum agente registrado" description="A API respondeu e ainda não há agentes na rede." />
+              <p className={h.vazio}>A API respondeu e ainda não há agentes na rede.</p>
             ) : (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
-                  gap: 'var(--pad-sm)',
-                }}
-              >
-                {agentes.map((agent) => (
-                  <div
-                    key={agent.slug}
-                    style={{
-                      padding: 'var(--pad-sm) var(--pad-md)',
-                      borderRadius: 'var(--radius-md)',
-                      background: 'var(--bg-card)',
-                      border: '1px solid var(--border-color)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '6px',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <StatusDot
-                          status={agent.status === 'running' ? 'accent' : agent.status === 'idle' ? 'ok' : agent.status === 'error' ? 'danger' : 'idle'}
-                          pulse={agent.status === 'running'}
-                        />
-                        <h3 style={{ fontSize: 'var(--step--1)', fontWeight: 600, color: '#fff', margin: 0 }}>{agent.nome}</h3>
-                      </div>
-                      <Badge variant={agent.status === 'running' ? 'accent' : agent.status === 'error' ? 'danger' : 'neutral'}>
-                        {agent.status === 'running' ? 'Executando' : agent.status === 'error' ? 'Com erro' : agent.status === 'offline' ? 'Offline' : 'Aguardando'}
-                      </Badge>
-                    </div>
-
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-soft)' }}>
-                      <span style={{ fontFamily: 'var(--font-mono)' }}>{agent.host ?? 'host não informado'}</span>
-                      {agent.conta ? <span>{agent.conta}</span> : null}
-                    </div>
-
+              <ul className={h.linhas}>
+                {agentes.map((agent, i) => (
+                  <li key={agent.slug} className={h.linhaItem}>
+                    <span className={h.linhaIndice}>{String(i + 1).padStart(2, '0')}</span>
+                    <span className={h.linhaNome}>
+                      <span className={`${h.ponto} ${PONTO[agent.status]}`} aria-hidden="true" />
+                      {agent.nome}
+                    </span>
+                    <span className={h.linhaDireita}>
+                      {agent.conta ? <span className={h.chip}>{agent.conta}</span> : null}
+                      <span
+                        className={`${h.chip} ${agent.status === 'running' ? h.chipAcento : agent.status === 'error' ? h.chipAlerta : agent.status === 'idle' ? h.chipOk : ''}`}
+                      >
+                        {ESTADO_DO_AGENTE[agent.status]}
+                      </span>
+                    </span>
+                    <span className={h.linhaMeta}>{agent.host ?? 'host não informado'}</span>
                     {agent.progresso !== null ? (
-                      <div style={{ marginTop: '4px' }}>
-                        <div style={{ height: '4px', borderRadius: '2px', background: 'var(--bg-raised)', overflow: 'hidden' }}>
-                          <div
-                            style={{
-                              height: '100%',
-                              width: `${agent.progresso}%`,
-                              background: 'var(--accent-glow)',
-                              transition: 'width 0.4s ease',
-                            }}
-                          />
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', marginTop: '2px', color: 'var(--text-muted)' }}>
-                          <span>Progresso da tarefa</span>
-                          <span>{agent.progresso}%</span>
-                        </div>
-                      </div>
+                      <span className={h.trilho} aria-label={`Progresso da tarefa: ${agent.progresso}%`}>
+                        <span className={h.trilhoLuz} style={{ width: `${agent.progresso}%`, display: 'block' }} />
+                      </span>
                     ) : null}
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
           </section>
 
-          {/* Confirmações pendentes */}
-          <section aria-labelledby="heading-confirmacoes">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--pad-md)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 id="heading-confirmacoes" style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)' }}>
-                  Confirmações do operador
-                </h2>
-                {pendentes.length > 0 ? <Badge variant="danger">{pendentes.length}</Badge> : null}
-              </div>
-              <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-muted)' }}>Comandos que esperam o seu aval</span>
-            </div>
+          {pendentes.length === 0 ? secaoDecisoes : null}
 
-            {pendentes.length === 0 ? (
-              <EmptyState
-                type="aguardando"
-                title="Fila de decisão limpa"
-                description="Nenhum comando aguardando aprovação do operador no momento."
-              />
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
-                {pendentes.map((act) => (
-                  <ConfirmCard
-                    key={act.id}
-                    action={{
-                      id: act.id,
-                      agent: act.agente,
-                      action: act.acao,
-                      description: act.descricao,
-                      createdAt: act.criadoEm,
-                    }}
-                    onApprove={aprovar}
-                    onReject={recusar}
-                    loading={decidindo === act.id}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* Execuções */}
           <section aria-labelledby="heading-execucoes">
-            <h2 id="heading-execucoes" style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 'var(--pad-md)' }}>
-              Tarefas em execução
-            </h2>
+            <Rotulo n="03" secao="Execuções" sub dim="tarefas em andamento" />
+            <div className={h.secaoTopo}>
+              <h2 id="heading-execucoes" className={h.secaoTitulo}>
+                Em execução
+              </h2>
+            </div>
             {execucoes.length === 0 ? (
-              <EmptyState type="aguardando" title="Nenhuma execução ativa" description="A API respondeu e nenhum agente está executando agora." />
+              <p className={h.vazio}>Nenhum agente está executando agora.</p>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
-                {execucoes.map((r) => (
-                  <div
-                    key={r.id}
-                    style={{
-                      padding: 'var(--pad-md)',
-                      background: 'var(--bg-card)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: 'var(--radius-md)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
-                      <div>
-                        <h3 style={{ fontSize: 'var(--step--1)', fontWeight: 600, color: '#fff', margin: 0 }}>{r.titulo}</h3>
-                        <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          Execução {r.id.slice(0, 8)} • Ferramenta: {r.ferramenta} • Agente: {r.agente ?? 'desconhecido'}
-                        </div>
-                      </div>
-                      {r.progresso !== null ? <Badge variant="accent">{r.progresso}%</Badge> : <Badge variant="neutral">{r.estado}</Badge>}
-                    </div>
-
-                    {r.passo ? <p style={{ fontSize: 'var(--step--2)', color: 'var(--text-soft)', marginBottom: '8px' }}>{r.passo}</p> : null}
-
+              <ul className={h.linhas}>
+                {execucoes.map((r, i) => (
+                  <li key={r.id} className={h.linhaItem}>
+                    <span className={h.linhaIndice}>{String(i + 1).padStart(2, '0')}</span>
+                    <span className={h.linhaNome}>{r.titulo}</span>
+                    <span className={h.linhaDireita}>
+                      {r.progresso !== null ? (
+                        <span className={h.percentual}>{r.progresso}%</span>
+                      ) : (
+                        <span className={h.chip}>{r.estado}</span>
+                      )}
+                    </span>
+                    <span className={h.linhaMeta}>
+                      {r.id.slice(0, 8)} · {r.ferramenta} · {r.agente ?? 'agente desconhecido'}
+                    </span>
+                    {r.passo ? <span className={h.passo}>{r.passo}</span> : null}
                     {r.progresso !== null ? (
-                      <div style={{ height: '6px', borderRadius: '3px', background: 'var(--bg-raised)', overflow: 'hidden' }}>
-                        <div
-                          style={{
-                            height: '100%',
-                            width: `${r.progresso}%`,
-                            background: 'linear-gradient(90deg, var(--accent-glow), var(--accent-hi))',
-                            transition: 'width 0.4s ease',
-                          }}
-                        />
-                      </div>
+                      <span className={h.trilho} aria-hidden="true">
+                        <span className={h.trilhoLuz} style={{ width: `${r.progresso}%`, display: 'block' }} />
+                      </span>
                     ) : null}
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
           </section>
         </div>
 
-        {/* Coluna direita: fluxo ao vivo */}
-        <aside aria-label="Eventos em tempo real da rede multi-agêntica" style={{ height: '780px', position: 'sticky', top: '80px' }}>
-          <LiveFeed events={eventos as FeedEvent[]} maxItems={30} />
+        <aside className={h.fluxo} aria-label="Eventos em tempo real da rede multi-agêntica">
+          <Rotulo n="04" secao="Ao vivo" sub dim="eventos da rede" />
+          <div className={h.fluxoCaixa}>
+            <LiveFeed events={eventos as FeedEvent[]} maxItems={30} />
+          </div>
         </aside>
       </div>
     </div>

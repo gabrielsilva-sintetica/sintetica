@@ -1,0 +1,474 @@
+/* Centro de comando na linguagem do site da Sintetica: rótulo [NN / Seção], título display, placar de números grandes,
+   linhas de sistema com filete e o Vega como palco. */
+
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+}
+
+/* ---------- rótulo de seção "[01 / COMANDO]" ---------- */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 21px;
+  margin: 0 0 1.1rem;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+}
+
+.eyebrow::after {
+  content: '';
+  flex: 1 1 4rem;
+  max-width: 14rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-accent), transparent);
+}
+
+.eyebrowDim {
+  color: var(--text-muted);
+}
+
+/* ---------- herói ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(1.5rem, 1rem + 2vw, 3.4rem);
+  align-items: stretch;
+}
+
+.heroTexto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.display {
+  margin: 0 0 1.2rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 1.4rem + 3.6vw, 5.4rem);
+  font-weight: 800;
+  font-stretch: 108%;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.displayAcento {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--text-primary);
+}
+
+.lead {
+  max-width: 44ch;
+  margin: 0 0 1.4rem;
+  font-size: var(--step-0);
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 2rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.45em 0.9em;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  background: rgba(255, 255, 255, 0.02);
+  white-space: nowrap;
+}
+
+.chipAcento {
+  border-color: var(--border-accent);
+  color: var(--accent-hi);
+  background: var(--accent-a10);
+}
+
+.chipOk {
+  border-color: rgba(52, 211, 153, 0.35);
+  color: var(--ok);
+}
+
+.chipAlerta {
+  border-color: rgba(248, 113, 113, 0.4);
+  color: var(--danger);
+  background: var(--danger-a15);
+}
+
+.chipPonto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+/* ---------- placar: números grandes separados por filete ---------- */
+.placar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-color);
+}
+
+.placarItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 1.1rem 1.2rem 1.2rem 0;
+  border-bottom: 1px solid var(--border-color);
+  min-width: 0;
+}
+
+.placarItem:nth-child(even) {
+  padding-left: 1.2rem;
+  border-left: 1px solid var(--border-color);
+}
+
+.placarRotulo {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.placarValor {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.3rem + 2.2vw, 3.4rem);
+  font-weight: 800;
+  font-stretch: 92%;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.placarValorAlerta {
+  color: var(--danger);
+  text-shadow: 0 0 24px rgba(248, 113, 113, 0.35);
+}
+
+.placarSub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.linha {
+  width: 96px;
+  height: 32px;
+  flex: none;
+  overflow: visible;
+}
+
+.heroVega {
+  min-width: 0;
+}
+
+/* ---------- corpo: seções à esquerda, fluxo ao vivo fixo à direita ---------- */
+.corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 1rem + 2vw, 3.4rem);
+  align-items: start;
+}
+
+.colunaSecoes {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+  min-width: 0;
+}
+
+.secaoTopo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.2rem;
+}
+
+.secaoTitulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.4rem);
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.secaoNota {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.vazio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--text-muted);
+}
+
+.vazio::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.decisoes {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+/* ---------- linhas de sistema (rede de agentes e execuções) ---------- */
+.linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-color);
+}
+
+.linhaItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 1rem 0.4rem;
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color var(--dur-fast) var(--easing-fluid);
+}
+
+.linhaItem:hover {
+  background: linear-gradient(90deg, var(--accent-a10), transparent 70%);
+}
+
+.linhaIndice {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--accent-hi);
+  min-width: 2ch;
+}
+
+.linhaNome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 700;
+  font-stretch: 104%;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linhaMeta {
+  grid-column: 2 / 3;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.linhaDireita {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ponto {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.pontoRodando {
+  background: var(--accent-hi);
+  box-shadow: 0 0 12px var(--accent-glow);
+  animation: respira 1.6s ease-in-out infinite;
+}
+
+.pontoOk {
+  background: var(--ok);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.6);
+}
+
+.pontoErro {
+  background: var(--danger);
+  box-shadow: 0 0 10px rgba(248, 113, 113, 0.6);
+}
+
+@keyframes respira {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.percentual {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 800;
+  font-stretch: 92%;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.trilho {
+  grid-column: 2 / 4;
+  height: 2px;
+  margin-top: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.trilhoLuz {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-lo), var(--accent-hi));
+  box-shadow: 0 0 12px var(--accent-glow);
+  transition: width 0.6s var(--easing-fluid);
+}
+
+.passo {
+  grid-column: 2 / 4;
+  font-size: var(--step--1);
+  color: var(--text-soft);
+}
+
+.fluxo {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fluxoCaixa {
+  height: min(72vh, 760px);
+}
+
+.atualizar {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  transition: color var(--dur-fast) var(--easing-fluid), border-color var(--dur-fast) var(--easing-fluid);
+}
+
+.atualizar:hover,
+.atualizar:focus-visible {
+  color: var(--text-primary);
+  border-color: var(--accent-glow);
+}
+
+.alerta {
+  padding: 13px 21px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+  background: var(--danger-a15);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+@media (max-width: 1180px) {
+  .hero,
+  .corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fluxo {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+  .placar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .placarItem:nth-child(even) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .linhaItem {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .linhaIndice {
+    display: none;
+  }
+
+  .linhaNome,
+  .linhaMeta {
+    grid-column: 1;
+  }
+
+  .linhaDireita {
+    grid-column: 2;
+  }
+
+  .trilho,
+  .passo {
+    grid-column: 1 / 3;
+  }
+}

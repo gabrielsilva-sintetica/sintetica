@@ -174,7 +174,7 @@ const TELAS: Tela[] = [
     ],
     vazias: [lista('agents', []), lista('runs', []), lista('commands', []), lista('tasks', []), { caminho: /^usage\?/, resposta: usoVazio }],
     textoDosDados: 'Agente da API falsa',
-    textoVazio: 'Nenhum agente registrado',
+    textoVazio: 'A API respondeu e ainda não há agentes na rede.',
     textoErro: 'Erro ao carregar o centro de comando',
     textosDeExemplo: MOCK_AGENTS.map((a) => a.roleName),
     textoDemo: MOCK_AGENTS[0].roleName,

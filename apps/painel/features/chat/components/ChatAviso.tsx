@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { AlertCircle, Info, RefreshCw, X } from 'lucide-react';
+import { RefreshCw, X } from 'lucide-react';
+import c from '../chat.module.css';
 
 interface ChatAvisoProps {
   tipo: 'info' | 'erro';
@@ -10,58 +11,28 @@ interface ChatAvisoProps {
   onFechar?: () => void;
 }
 
-/** Faixa acima do campo de texto: resultado de uma ação, queda de conexão recuperada ou erro de envio. */
+/** Faixa acima do campo de texto, como uma linha de sistema do site: rótulo mono com ponto de luz, texto e ações. */
 export const ChatAviso: React.FC<ChatAvisoProps> = ({ tipo, texto, onTentarDeNovo, onFechar }) => {
-  const cor = tipo === 'erro' ? 'var(--danger, #f87171)' : 'var(--accent-hi, #c084fc)';
   return (
     <div
       data-testid="chat-aviso"
       data-tipo={tipo}
       role={tipo === 'erro' ? 'alert' : 'status'}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        margin: '0 16px 8px',
-        padding: '8px 12px',
-        borderRadius: 'var(--radius-sm, 10px)',
-        border: `1px solid ${cor}`,
-        backgroundColor: 'rgba(255, 255, 255, 0.03)',
-        fontSize: '12px',
-        color: 'var(--text-soft, #c9c9d1)',
-      }}
+      className={`${c.aviso} ${tipo === 'erro' ? c.avisoErro : ''}`}
     >
-      {tipo === 'erro' ? <AlertCircle size={14} color={cor} /> : <Info size={14} color={cor} />}
-      <span style={{ flex: 1 }}>{texto}</span>
+      <span className={c.avisoRotulo}>
+        <span className={c.avisoPonto} aria-hidden="true" />
+        {tipo === 'erro' ? 'Erro' : 'Aviso'}
+      </span>
+      <span className={c.avisoTexto}>{texto}</span>
       {onTentarDeNovo && (
-        <button
-          type="button"
-          data-testid="chat-aviso-retry-btn"
-          onClick={onTentarDeNovo}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            background: 'none',
-            border: `1px solid ${cor}`,
-            borderRadius: '6px',
-            color: cor,
-            cursor: 'pointer',
-            padding: '2px 8px',
-            fontSize: '12px',
-          }}
-        >
+        <button type="button" data-testid="chat-aviso-retry-btn" className={c.avisoBotao} onClick={onTentarDeNovo}>
           <RefreshCw size={12} />
           Tentar de novo
         </button>
       )}
       {onFechar && (
-        <button
-          type="button"
-          onClick={onFechar}
-          aria-label="Fechar aviso"
-          style={{ background: 'none', border: 'none', color: 'var(--text-muted, #8e8e93)', cursor: 'pointer', padding: '2px' }}
-        >
+        <button type="button" className={c.avisoFechar} onClick={onFechar} aria-label="Fechar aviso">
           <X size={14} />
         </button>
       )}

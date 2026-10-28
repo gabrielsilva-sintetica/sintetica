@@ -1,8 +1,9 @@
 'use client';
 
+// Compositor de vidro com o botão do site (branco, roxo sobe no hover); Enter envia, Shift+Enter quebra a linha.
 import React, { useState, useRef, useEffect } from 'react';
-import { Button } from '@painel/ui';
-import { ArrowUp, Square, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Square } from 'lucide-react';
+import c from '../chat.module.css';
 
 interface ChatComposerProps {
   onSendMessage: (text: string) => void;
@@ -17,17 +18,17 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
   onStopStreaming,
   isStreaming,
   disabled = false,
-  placeholder = 'Envie uma instrução para o agente do chat...',
+  placeholder = 'Escreva para o Vega…',
 }) => {
   const [text, setText] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Auto-ajuste de altura da textarea até 180px
+  // Auto-ajuste de altura da textarea até 200px
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       const scrollHeight = textareaRef.current.scrollHeight;
-      textareaRef.current.style.height = `${Math.min(Math.max(scrollHeight, 44), 180)}px`;
+      textareaRef.current.style.height = `${Math.min(Math.max(scrollHeight, 52), 200)}px`;
     }
   }, [text]);
 
@@ -46,121 +47,54 @@ export const ChatComposer: React.FC<ChatComposerProps> = ({
     onSendMessage(trimmed);
     setText('');
     if (textareaRef.current) {
-      textareaRef.current.style.height = '44px';
+      textareaRef.current.style.height = '52px';
     }
   };
 
   return (
-    <div
-      data-testid="chat-composer-container"
-      style={{
-        width: '100%',
-        maxWidth: '900px',
-        margin: '0 auto',
-        padding: '0 var(--pad-sm, 13px)',
-      }}
-    >
-      <div
-        style={{
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: 'var(--bg-card, #111114)',
-          border: '1px solid var(--border-color, rgba(255, 255, 255, 0.08))',
-          borderRadius: 'var(--radius-md, 18px)',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
-          transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-        }}
-        className="composer-box"
-      >
+    <div data-testid="chat-composer-container" className={c.compositor}>
+      <div className={c.compositorCaixa}>
         <textarea
           ref={textareaRef}
           data-testid="chat-composer-textarea"
+          className={c.compositorTexto}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={disabled}
           placeholder={placeholder}
-          aria-label="Mensagem para o agente do chat"
+          aria-label="Mensagem para o Vega"
           rows={1}
-          style={{
-            width: '100%',
-            backgroundColor: 'transparent',
-            border: 'none',
-            outline: 'none',
-            resize: 'none',
-            padding: '14px 16px',
-            color: 'var(--text-primary, #ffffff)',
-            fontSize: 'var(--step-0, 14px)',
-            fontFamily: 'var(--font-display, Archivo, sans-serif)',
-            lineHeight: 1.5,
-            boxSizing: 'border-box',
-          }}
         />
 
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '8px 12px 10px 14px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.04)',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '11px',
-              fontFamily: 'var(--font-mono, monospace)',
-              color: 'var(--text-muted, #8e8e93)',
-            }}
-          >
-            <Sparkles size={12} color="var(--accent-glow, #a855f7)" />
-            <span>Enter envia · Shift+Enter quebra linha</span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {isStreaming ? (
-              <Button
-                data-testid="chat-composer-stop-btn"
-                variant="outline"
-                size="sm"
-                onClick={onStopStreaming}
-                aria-label="Parar resposta em andamento"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  color: 'var(--danger, #f87171)',
-                  borderColor: 'rgba(248, 113, 113, 0.3)',
-                }}
-              >
-                <Square size={13} fill="currentColor" />
-                <span>Interromper</span>
-              </Button>
-            ) : (
-              <Button
-                data-testid="chat-composer-send-btn"
-                variant="primary"
-                size="sm"
-                onClick={handleSubmit}
-                disabled={disabled || !text.trim()}
-                aria-label="Enviar mensagem"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  borderRadius: '12px',
-                  padding: '6px 14px',
-                }}
-              >
-                <span>Enviar</span>
-                <ArrowUp size={14} />
-              </Button>
-            )}
-          </div>
+        <div className={c.compositorRodape}>
+          <span className={c.compositorDica}>Enter envia · Shift+Enter quebra linha</span>
+          {isStreaming ? (
+            <button
+              type="button"
+              data-testid="chat-composer-stop-btn"
+              className={c.botaoParar}
+              onClick={onStopStreaming}
+              aria-label="Parar resposta em andamento"
+            >
+              <Square size={11} fill="currentColor" />
+              <span>Interromper</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-testid="chat-composer-send-btn"
+              className={c.botaoSite}
+              onClick={handleSubmit}
+              disabled={disabled || !text.trim()}
+              aria-label="Enviar mensagem"
+            >
+              <span>Enviar</span>
+              <span className={c.botaoSeta} aria-hidden="true">
+                <ArrowUpRight size={14} />
+              </span>
+            </button>
+          )}
         </div>
       </div>
     </div>

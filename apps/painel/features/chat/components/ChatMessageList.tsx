@@ -1,10 +1,12 @@
 'use client';
 
+// Transcrição: coluna central de leitura (como o texto do site), sem caixa em volta; rola sozinha até a última fala.
 import React, { useRef, useEffect } from 'react';
 import { ChatMessage } from '../types';
 import { ChatMessageItem } from './ChatMessageItem';
 import { EmptyChatState } from './EmptyChatState';
 import { ChatLoadingState } from './ChatLoadingState';
+import c from '../chat.module.css';
 
 interface ChatMessageListProps {
   messages: ChatMessage[];
@@ -42,15 +44,9 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
       aria-live="polite"
       aria-label="Histórico de mensagens da conversa"
       tabIndex={0}
-      style={{
-        flex: 1,
-        overflowY: 'auto',
-        padding: 'var(--pad-md, 21px)',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
+      className={c.transcricao}
     >
-      <div style={{ maxWidth: '900px', width: '100%', margin: '0 auto' }}>
+      <div className={c.transcricaoColuna}>
         {messages.map((message) => (
           <ChatMessageItem
             key={message.id}
@@ -65,7 +61,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
           <ChatLoadingState etiqueta={etiquetaDoCarregando} />
         )}
 
-        <div ref={bottomRef} style={{ height: '1px' }} />
+        <div ref={bottomRef} className={c.fimDaTranscricao} />
       </div>
     </div>
   );

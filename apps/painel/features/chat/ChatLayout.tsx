@@ -1,9 +1,10 @@
 'use client';
 
 // Estrutura visual do chat (3 colunas). Serve ao chat real (useChatReal) e à demonstração (ChatDemo): quem
-// monta decide de onde vêm os dados; aqui só se desenha.
+// monta decide de onde vêm os dados; aqui só se desenha. Cabeçalho com o Vega vivo (rosto e fala do estado).
 import React, { useState } from 'react';
 import { Activity, Menu } from 'lucide-react';
+import { VegaAoVivo, VegaCarregando, VegaFala } from '@painel/vega';
 import type {
   Atividade,
   AvisoDoChat,
@@ -21,6 +22,7 @@ import { PacketPreviewDrawer } from './components/PacketPreviewDrawer';
 import { UsageChip } from './components/UsageChip';
 import { ChatErrorState } from './components/ChatErrorState';
 import { ChatAviso } from './components/ChatAviso';
+import c from './chat.module.css';
 
 export interface ChatLayoutProps {
   /** Controles extras do cabeçalho (ex.: cenários da demonstração). */
@@ -62,88 +64,47 @@ export function ChatLayout(props: ChatLayoutProps) {
   const { atividade } = props;
 
   return (
-    <div
-      data-testid="chat-page-root"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: 'calc(100vh - 64px)',
-        margin: 'calc(-1 * var(--pad-xl, 34px))',
-        backgroundColor: 'var(--bg-main, #000000)',
-        overflow: 'hidden',
-      }}
-    >
-      {/* Barra de topo */}
-      <header
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '10px 18px',
-          borderBottom: '1px solid var(--border-color, rgba(255, 255, 255, 0.08))',
-          backgroundColor: 'var(--bg-surface, #0a0a0c)',
-          flexShrink: 0,
-          gap: '12px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+    <div data-testid="chat-page-root" className={c.raiz}>
+      {/* Cabeçalho: o Vega vivo */}
+      <header className={c.topo}>
+        <div className={c.topoIdentidade}>
           <button
             type="button"
-            className="md-hidden"
+            className={`${c.botaoFino} ${c.soCelular}`}
             onClick={() => setListaAbertaNoCelular((v) => !v)}
             aria-label="Alternar lista de conversas"
-            style={{ background: 'none', border: 'none', color: 'var(--text-soft)', cursor: 'pointer', padding: '4px' }}
           >
-            <Menu size={18} />
+            <Menu size={16} />
           </button>
-          <h1
-            style={{
-              margin: 0,
-              fontSize: '15px',
-              fontWeight: 700,
-              fontFamily: 'var(--font-display, Archivo, sans-serif)',
-              letterSpacing: '-0.01em',
-              color: 'var(--text-primary, #ffffff)',
-            }}
-          >
-            Chat A2A · Centro de Controle
-          </h1>
+          <VegaAoVivo tamanho={40} />
+          <div className={c.topoTexto}>
+            <span className={c.topoRotulo}>[03 / Conversa]</span>
+            <h1 className={c.topoTitulo}>Vega</h1>
+            <span className={c.topoFala}>
+              <VegaFala />
+            </span>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className={c.topoAcoes}>
           {props.extraDoCabecalho}
           <UsageChip usage={props.uso} />
           <button
             type="button"
-            className="lg-hidden"
+            className={`${c.botaoFino} ${c.soTelaMedia}`}
             data-testid="toggle-activity-panel-btn"
             onClick={() => setAtividadeAbertaNoCelular((v) => !v)}
             aria-label="Ver atividade e roteamento dos agentes"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '6px 10px',
-              borderRadius: '8px',
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid var(--border-color, rgba(255, 255, 255, 0.08))',
-              color: 'var(--text-soft)',
-              cursor: 'pointer',
-              fontSize: '12px',
-            }}
           >
-            <Activity size={15} color="var(--accent-glow, #a855f7)" />
+            <Activity size={14} color="var(--accent-hi)" />
             <span>Atividade</span>
           </button>
         </div>
       </header>
 
       {/* Área principal (3 colunas no desktop) */}
-      <div style={{ display: 'flex', flex: 1, minHeight: 0, position: 'relative' }}>
-        <div
-          className={`chat-sidebar-threads ${listaAbertaNoCelular ? 'mobile-open' : ''}`}
-          style={{ height: '100%' }}
-        >
+      <div className={c.corpo}>
+        <div className={`${c.conversas} ${listaAbertaNoCelular ? c.conversasAbertas : ''}`}>
           <ChatThreadList
             threads={props.threads}
             activeThreadId={props.ativaId}
@@ -159,18 +120,7 @@ export function ChatLayout(props: ChatLayoutProps) {
           />
         </div>
 
-        <main
-          role="main"
-          style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            height: '100%',
-            minWidth: 0,
-            backgroundColor: 'var(--bg-main, #000000)',
-            position: 'relative',
-          }}
-        >
+        <main role="main" className={c.centro}>
           {props.erroGeral ? (
             <ChatErrorState
               titulo={props.erroGeral.titulo}
@@ -178,12 +128,9 @@ export function ChatLayout(props: ChatLayoutProps) {
               onRetry={props.erroGeral.onRetry}
             />
           ) : props.historico?.estado === 'carregando' ? (
-            <div
-              data-testid="chat-history-loading"
-              role="status"
-              style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted, #8e8e93)', fontSize: '13px' }}
-            >
-              Carregando a conversa…
+            <div data-testid="chat-history-loading" className={c.carregandoConversa}>
+              <VegaCarregando tamanho={44} mensagem="Vega abrindo a conversa…" />
+              <span aria-hidden="true">abrindo a conversa…</span>
             </div>
           ) : props.historico?.estado === 'erro' ? (
             <ChatErrorState
@@ -204,23 +151,15 @@ export function ChatLayout(props: ChatLayoutProps) {
           )}
 
           {props.aviso && (
-            <div style={{ paddingTop: '8px' }}>
-              <ChatAviso
-                tipo={props.aviso.tipo}
-                texto={props.aviso.texto}
-                onTentarDeNovo={props.aviso.tentarDeNovo}
-                onFechar={props.onFecharAviso}
-              />
-            </div>
+            <ChatAviso
+              tipo={props.aviso.tipo}
+              texto={props.aviso.texto}
+              onTentarDeNovo={props.aviso.tentarDeNovo}
+              onFechar={props.onFecharAviso}
+            />
           )}
 
-          <div
-            style={{
-              padding: '12px 16px 20px 16px',
-              borderTop: '1px solid rgba(255, 255, 255, 0.04)',
-              backgroundColor: 'var(--bg-main, #000000)',
-            }}
-          >
+          <div className={c.rodapeCompositor}>
             <ChatComposer
               onSendMessage={props.onEnviar}
               onStopStreaming={props.onParar}
@@ -230,10 +169,7 @@ export function ChatLayout(props: ChatLayoutProps) {
           </div>
         </main>
 
-        <div
-          className={`chat-sidebar-activity ${atividadeAbertaNoCelular ? 'mobile-open' : ''}`}
-          style={{ width: '360px', height: '100%', flexShrink: 0 }}
-        >
+        <div className={`${c.atividade} ${atividadeAbertaNoCelular ? c.atividadeAberta : ''}`}>
           <AgentActivityPanel
             currentLayer={atividade.layer}
             currentModel={atividade.model}
@@ -256,55 +192,6 @@ export function ChatLayout(props: ChatLayoutProps) {
         onClose={props.onFecharPacket}
         onOpenTask={() => props.onFecharPacket()}
       />
-
-      <style jsx global>{`
-        @media (max-width: 1024px) {
-          .chat-sidebar-activity {
-            display: none;
-            position: fixed;
-            right: 0;
-            top: 64px;
-            bottom: 0;
-            z-index: 40;
-            width: 340px !important;
-            box-shadow: -8px 0 32px rgba(0, 0, 0, 0.7);
-          }
-          .chat-sidebar-activity.mobile-open {
-            display: flex !important;
-          }
-          .lg-hidden {
-            display: flex !important;
-          }
-        }
-        @media (min-width: 1025px) {
-          .lg-hidden {
-            display: none !important;
-          }
-        }
-        @media (max-width: 768px) {
-          .chat-sidebar-threads {
-            display: none;
-            position: fixed;
-            left: 0;
-            top: 64px;
-            bottom: 0;
-            z-index: 40;
-            width: 280px !important;
-            box-shadow: 8px 0 32px rgba(0, 0, 0, 0.7);
-          }
-          .chat-sidebar-threads.mobile-open {
-            display: flex !important;
-          }
-          .md-hidden {
-            display: flex !important;
-          }
-        }
-        @media (min-width: 769px) {
-          .md-hidden {
-            display: none !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }

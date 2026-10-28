@@ -1,0 +1,119 @@
+/* Camadas da cena do Vega usadas fora da rota /vega: fundo do núcleo, abertura do site e o topo do Centro de comando. */
+
+.fundo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.camada {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.poeira {
+  opacity: 0.25;
+}
+
+.nevoa {
+  opacity: 0.35;
+  mix-blend-mode: screen;
+}
+
+.luz {
+  opacity: 0.55;
+  mix-blend-mode: screen;
+}
+
+.luzes {
+  mix-blend-mode: screen;
+}
+
+/* Abertura do site: rastro do Corte e lampejo do impacto (sprites do GPT, B8-4). */
+.aberturaRastro {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 90vw;
+  height: auto;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(21.8deg) scaleX(0.2);
+  animation: rastro 0.62s var(--vega-curva, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+.aberturaLampejo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(70vw, 520px);
+  height: auto;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  animation: lampejo 0.6s ease-out forwards;
+}
+
+@keyframes rastro {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(21.8deg) scaleX(0.2); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(21.8deg) scaleX(1.1); }
+}
+
+@keyframes lampejo {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.15); }
+}
+
+/* O Vega no herói do Centro de comando. */
+.vegaCartao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.vegaCabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vegaIdentidade {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.vegaLinha {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 12px;
+  color: var(--text-soft, #c9c9d1);
+}
+
+.vegaLink {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-hi, #c084fc);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.vegaLink:hover,
+.vegaLink:focus-visible {
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aberturaRastro,
+  .aberturaLampejo {
+    animation: none;
+    opacity: 0;
+  }
+}

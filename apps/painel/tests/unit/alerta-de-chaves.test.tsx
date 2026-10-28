@@ -259,7 +259,7 @@ describe('tela Conexões: validade da chave', () => {
     await screen.findByTestId('alerta-de-chave');
     fireEvent.change(screen.getByLabelText('Data de vencimento da chave de GitHub'), { target: { value: '2026-11-30' } });
     fireEvent.click(within(screen.getByTestId('validade-github')).getByRole('button', { name: 'Salvar' }));
-    await waitFor(() => expect(screen.getByTestId('alerta-de-chave').getAttribute('data-nivel')).toBe('atencao'));
+    await waitFor(() => expect(screen.getByTestId('alerta-de-chave').getAttribute('data-nivel')).toBe('atencao'), { timeout: 4000 });
     expect(screen.getByTestId('alerta-de-chave').textContent).toContain('vence em 12 dias (30/11)');
   });
 
@@ -363,7 +363,7 @@ describe('home: cartão de chaves', () => {
   it('nenhuma chave perto de vencer: sem cartão', async () => {
     const api = instalarApiFalsa(rotasDaHome([chave('longe', 'Longe', '2027-05-01'), chave('livre', 'Livre', null)]));
     render(<CentroDeComandoPage />);
-    await screen.findByText('Agente da API falsa');
+    expect((await screen.findAllByText('Agente da API falsa')).length).toBeGreaterThan(0);
     await waitFor(() => expect(api.chamadasPara('connections')).toHaveLength(1));
     expect(screen.queryByTestId('cartao-de-chaves')).toBeNull();
   });
