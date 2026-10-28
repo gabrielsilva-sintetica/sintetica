@@ -68,6 +68,12 @@ Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot
 - **Como o Vega salva:** pelo terminal, no clone `/work/sintetica` (ou do projeto), grava o MD, commita e dá push direto na `main` (só arquivos de `docs/memorias/`) e registra o caminho na coleção `memorias` do Supabase. Memória nunca espera confirmação nem aprovação.
 - **Por quê:** sem memória no repositório, cada agente novo recomeça do zero e o sistema para de rodar liso.
 
+## R12 — Todo chat, agente e subagente tem nome e descrição de execução que batem com o que está fazendo
+- Ao abrir um chat, sessão, agente, subagente, job, tarefa ou packet, dê **um nome curto e uma descrição de execução que descrevam exatamente o trabalho**. Nome: `<Frente>: <o que faz>` (até 60 caracteres, em português). Descrição de execução: uma frase com o escopo e o resultado esperado.
+- **Trabalho novo = agente novo com nome novo.** Não reabra nem reaproveite um agente antigo com nome desatualizado (o nome antigo continua aparecendo e engana). Se o assunto de um chat mudar, renomeie o chat (ou abra outro).
+- **Por quê:** o nome e a descrição são o que aparece nos painéis (painel A2A, lista de sessões e de subagentes) e é o que o **Vega lê** para saber o que cada coisa está fazendo. Nome que não bate com o trabalho estraga a visualização do Gabriel e o raciocínio do Vega.
+- Vale para o Vega em tudo que ele cria: conversas, tarefas, packets, comandos, jobs do Colab e subagentes. Ao fechar uma execução, confira se o nome ainda bate com o que foi feito; se não bate, corrija.
+
 ---
 
 ## Teste de pronto deste artigo

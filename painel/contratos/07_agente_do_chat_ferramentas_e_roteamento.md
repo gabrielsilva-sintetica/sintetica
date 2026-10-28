@@ -53,7 +53,7 @@ Frase de confirmação (campo `summary`): uma linha em PT-BR com o que vai acont
 Escolha: o agente propõe o caminho com **justificativa de uma linha** e o custo esperado; o usuário confirma. Para tarefas repetíveis, o caminho escolhido vira regra reutilizável (MD), não nova explicação a cada vez.
 
 ## 6. Rituais que o agente aplica ao montar um plano
-(No fechamento de toda execução o agente salva as memórias do projeto em `docs/memorias/`, regra R11.)
+(No fechamento de toda execução o agente salva as memórias do projeto em `docs/memorias/`, regra R11. Tudo que ele cria tem nome e descrição que batem com o trabalho, regra R12.)
 Pedido exato = pedido fechado; plano em tópicos (critério de aceite só quando ajudar); uma frente = uma branch = um agente = um conjunto de pastas; lista exata do que ler; MD de execução no ato 1; nenhum commit até o fim, merge e commit por agente separado; infra viva (servidor, banco, migration, variável de ambiente) sobe com commit e push imediatos; fechamento começa pelo estado do Git. Texto completo em `processo/`.
 
 ## 7. Streaming e interface

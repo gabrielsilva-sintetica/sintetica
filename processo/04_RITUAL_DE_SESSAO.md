@@ -42,6 +42,7 @@ Ordem (não inverter):
 5. Migration/env/banco/config tocados → `git status`, commit e **push** (R8).
 6. Se o trabalho era packet: marcar complete/fail com o resultado e a evidência (se houver). Aceite é opcional e nunca trava.
 7. Atualizar a `ENV_E_CHAVES.md` / registro de chaves se algo mudou (R5, R6).
+9. **Conferir nome e descrição** do chat, agente, subagente, tarefa e packet da execução: têm que bater com o que foi feito (R12).
 8. **Salvar as memórias do agente sobre o projeto** em `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md` no repositório do projeto (modelo em `docs/memorias/_MODELO.md`) e acrescentar a linha no índice `docs/memorias/README.md` (R11). Sem essa memória o fechamento não está completo.
 
 ## 5. Higiene de pastas (depois de merge + testes + OK do Gabriel)

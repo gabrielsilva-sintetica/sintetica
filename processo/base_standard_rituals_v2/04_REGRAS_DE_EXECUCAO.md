@@ -222,7 +222,20 @@ Proibido:
 
 ---
 
-## 10. Teste de pronto deste artigo
+## 10. Todo chat, agente e subagente tem nome e descrição que batem com o que faz
+
+- Ao abrir chat, sessão, agente, subagente, job, tarefa ou packet: nome
+  curto (`<Frente>: <o que faz>`, até 60 caracteres) e descrição de execução
+  de uma frase com escopo e resultado esperado.
+- Trabalho novo = agente novo com nome novo; não reaproveitar agente antigo
+  com nome desatualizado. Assunto mudou: renomear o chat ou abrir outro.
+- Nome e descrição são o que o humano vê nos painéis e o que o agente
+  orquestrador lê. Nome errado estraga a visualização e o raciocínio.
+- No fechamento, conferir que o nome ainda bate com o que foi feito.
+
+---
+
+## 11. Teste de pronto deste artigo
 
 Um agente novo, lendo só o MD da pasta e o ENVIRONMENT_TABLE, sabe
 o que pode importar, o que não pode mudar, e o que precisa pedir ao
