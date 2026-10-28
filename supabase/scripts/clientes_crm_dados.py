@@ -143,7 +143,7 @@ Prioridades declaradas: estrutura de social selling e de benchmarking. Decisão 
         "name": "FENSOR",
         "segment": "marketing · criativos e tráfego pago",
         "website": None,
-        "drive_folder_id": "13vkoPkXzd4fJoW1U5YkmHUDcvMWqqXs6",
+        "drive_folder_id": "14DxfW_oskUkWABOkGkRL8GhINXD4ai2U",
         "repos": [],
         "tags": ["criativos", "tráfego pago"],
         "summary": "Cliente do Gabriel para geração de criativos e gestão de tráfego pago. Material no Drive: "
@@ -171,7 +171,7 @@ FENSOR: cliente do Gabriel para o serviço de **geração de criativos e gestão
         "name": "Via Permuta",
         "segment": "rede de permuta multilateral",
         "website": None,
-        "drive_folder_id": "18m-AOvS74zLEJLkbUpymGy_vwGYKeF37",
+        "drive_folder_id": "1LWQ1s1gSt2AttzEhkLzCgPIzNZQr61-O",
         "repos": [],
         "tags": ["zombee", "whatsapp", "mvp"],
         "summary": "Rede de permuta com cerca de 4.700 associados. Agente Zombee de WhatsApp (MVP-4, modelo controlador "
