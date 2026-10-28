@@ -13,10 +13,14 @@ RUN cargo build --release -p painel-api --bins
 FROM node:24-bookworm-slim AS agente
 WORKDIR /repo
 COPY CLAUDE.md ./CLAUDE.md
-COPY processo/01_REGRAS_DE_EXECUCAO.md processo/02_EFFICIENCY_RULES.md processo/03_BRANCHES_E_COMMITS.md ./processo/
+COPY processo/*.md ./processo/
 COPY contexto/MESTRE_CONTEXTO_SINTETICA.md ./contexto/
-COPY painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md ./painel/contratos/
-COPY services/agente/instrucoes/GUIA_DO_BANCO.md ./services/agente/instrucoes/
+COPY a2a/00_LEIA_PRIMEIRO.md ./a2a/
+COPY painel/00_PLANO_MESTRE.md ./painel/
+COPY painel/contratos/*.md ./painel/contratos/
+COPY docs/integracoes/*.md ./docs/integracoes/
+COPY docs/ambiente/*.md ./docs/ambiente/
+COPY services/agente/instrucoes ./services/agente/instrucoes
 COPY package.json package-lock.json ./
 COPY apps/painel/package.json ./apps/painel/
 COPY packages/contracts/package.json ./packages/contracts/
@@ -44,6 +48,8 @@ COPY --from=agente /repo/services/agente/dist ./services/agente/dist
 COPY --from=agente /repo/services/agente/base/BASE.txt ./services/agente/base/BASE.txt
 COPY --from=api /src/target/release/painel-api /usr/local/bin/painel-api
 COPY --from=api /src/target/release/criar-usuario /usr/local/bin/criar-usuario
+# flyctl dentro da máquina: o agente publica o próprio painel (FLY_API_TOKEN vem dos segredos).
+RUN curl -fsSL https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh && flyctl version
 # CLI `a2a` (a mesma do Grok) dentro da máquina: o agente conversa com o Supabase por ela.
 COPY agentes/grokbot/cli /opt/a2a
 RUN cd /opt/a2a && npm ci --omit=dev && chmod +x bin/a2a.js && ln -s /opt/a2a/bin/a2a.js /usr/local/bin/a2a

@@ -1,12 +1,14 @@
 # Contexto de build dos Dockerfiles do painel (lista branca). services/agente/Dockerfile.dockerignore tem a própria lista.
 **
 !CLAUDE.md
-!processo/01_REGRAS_DE_EXECUCAO.md
-!processo/02_EFFICIENCY_RULES.md
-!processo/03_BRANCHES_E_COMMITS.md
+!processo/*.md
 !contexto/MESTRE_CONTEXTO_SINTETICA.md
+!a2a/00_LEIA_PRIMEIRO.md
+!painel/00_PLANO_MESTRE.md
+!docs/integracoes/*.md
+!docs/ambiente/*.md
 !painel/contratos
-!services/agente/instrucoes/GUIA_DO_BANCO.md
+!services/agente/instrucoes
 !services/agente/package.json
 !services/agente/tsconfig.json
 !services/agente/tsconfig.build.json

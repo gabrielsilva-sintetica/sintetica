@@ -66,6 +66,8 @@ describe("camadas (contrato 07, seção 2)", () => {
 function secoesExigidas(rel: string): string {
   if (rel.includes("07_agente")) return "\r\n## 5. Roteamento\r\nx\r\n## 6. Rituais\r\ny\r\n";
   if (rel.includes("GUIA_DO_BANCO")) return "\r\n## 5. O que você não pode fazer\r\nx\r\n## 6. Ainda não existe\r\ny\r\n";
+  if (rel.includes("11_geracao")) return "\r\n## 1. Qual gerador para quê\r\nx\r\n## 5. Ligação com o repositório de front-end\r\ny\r\n";
+  if (rel.includes("GUIA_DO_PAINEL")) return "\r\n## 1. Quem você é\r\nx\r\n## 4. Como mexer no próprio painel\r\ny\r\n";
   return "";
 }
 
@@ -107,10 +109,17 @@ describe("BASE cacheável", () => {
     }
   });
 
-  it("o guia do banco vem depois do contrato 07, no fim da BASE", () => {
+  it("os guias do agente (banco, painel e Vega, acessos, índice) fecham a BASE, depois dos contratos e das integrações", () => {
     const n = ARQUIVOS_DA_BASE.length;
-    assert.equal(ARQUIVOS_DA_BASE[n - 1], "services/agente/instrucoes/GUIA_DO_BANCO.md");
-    assert.equal(ARQUIVOS_DA_BASE[n - 2], "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md");
+    assert.deepEqual(ARQUIVOS_DA_BASE.slice(n - 4), [
+      "services/agente/instrucoes/GUIA_DO_BANCO.md",
+      "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
+      "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
+      "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
+    ]);
+    const idx = (rel: string) => ARQUIVOS_DA_BASE.indexOf(rel as (typeof ARQUIVOS_DA_BASE)[number]);
+    assert.ok(idx("painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md") < idx("painel/contratos/10_vega_personagem_e_voz.md"));
+    assert.ok(idx("docs/integracoes/agente.md") < idx("services/agente/instrucoes/GUIA_DO_BANCO.md"));
   });
 
   it("a BASE real traz o guia do banco, com a seção 'Ainda não existe' e só ferramentas do catálogo", () => {
@@ -133,6 +142,10 @@ describe("BASE cacheável", () => {
     assert.ok(base.texto.includes("## 5. Roteamento: para quem vai cada trabalho"));
     assert.ok(base.texto.includes("## 6. Rituais que o agente aplica"));
     assert.ok(base.caracteres > 20_000);
+    // o que o Gabriel pediu que ficasse no cache: rituais, regras, integrações, Vega, painel, acessos, índice e front-end
+    for (const trecho of ["Ritual", "Efficiency", "painel-api", "Vega", "Como mexer no próprio painel", "ACESSOS_E_CAMINHOS", "Índice do repositório", "aprendizado-frontend", "terminal"]) {
+      assert.ok(base.texto.includes(trecho), `a BASE não menciona ${trecho}`);
+    }
     // Nada que varia pode vir do montador: sem carimbo de data/hora nem id.
     assert.ok(!/gerado em|generated at/i.test(base.texto.slice(0, 400)));
   });
