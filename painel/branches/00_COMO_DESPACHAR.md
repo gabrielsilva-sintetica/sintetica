@@ -14,6 +14,7 @@
 | A7 `feat/grokbot-kit` | **Antigravity** | CLI e estrutura de integração |
 | B1 `feat/painel-chat-ui`, B2 `feat/painel-tarefas-ao-vivo`, B3 `feat/painel-telas-operacao` | **Antigravity** | componentes |
 | B5 `feat/cursor-delegacao`, B6 `feat/painel-drive` | **Antigravity** | integrações |
+| B7 `feat/painel-polimento-visual` | **Antigravity** | componentes e acabamento visual (só acrescenta em `packages/ui`) |
 | B4 `feat/colab-runner` | **Claude Code (daqui, WSL)** | a CLI do Colab só roda no WSL |
 | C1 `feat/painel-deploy` | **Claude Code (daqui)** | infra viva (Fly, Vercel, segredos) |
 | Merge de cada onda | **Claude Code (agente separado)** | único que edita a main |
@@ -24,7 +25,7 @@
 | **1** | agora | A1, A4 (daqui) · A3, A5, A6, A7 (Antigravity, uma janela/workspace por branch) | **Ligar o Docker Desktop** (A3 testa contra um Postgres local) |
 | **1b** | já iniciada | A2 (daqui) | Ligar o Docker Desktop; o Supabase já está autorizado (Sintetica, `sintetica-painel`, São Paulo) |
 | — | fim do lote 1 | **merge da onda A** (agente separado) | todas as branches A com aceite colado |
-| **2** | depois do merge A | B1, B2, B3, B5, B6 (Antigravity) · B4 (daqui) | B6 pede seu login no Google; B5 pede saber qual interface o Cursor tem; B4 pede login do Colab no WSL |
+| **2** | depois do merge A | B1, B2, B3, B5, B6, B7 (Antigravity) · B4 (daqui) | B6 pede seu login no Google; B5 pede saber qual interface o Cursor tem; B4 pede login do Colab no WSL |
 | — | fim do lote 2 | **merge da onda B** | |
 | **3** | depois do merge B | C1 (daqui) | Contas e nomes do Fly e da Vercel; senha do painel (você digita) |
 
@@ -50,6 +51,7 @@ da resposta é o estado do Git.
 | B3 | `feat/painel-telas-operacao` | `B3_feat-painel-telas-operacao.md` |
 | B5 | `feat/cursor-delegacao` | `B5_feat-cursor-delegacao.md` |
 | B6 | `feat/painel-drive` | `B6_feat-painel-drive.md` |
+| B7 | `feat/painel-polimento-visual` | `B7_feat-painel-polimento-visual.md` |
 No Antigravity, abra a pasta do worktree (`C:\dev\Sintetica-wt\<slug>`) como workspace depois que o agente a criar; um workspace por branch.
 
 ## Agente em nuvem (Cursor Cloud, VM do Colab)

@@ -19,6 +19,7 @@
 | `B4_feat-colab-runner.md` | `feat/colab-runner` | Claude Code (WSL) | B |
 | `B5_feat-cursor-delegacao.md` | `feat/cursor-delegacao` | **Antigravity** | B |
 | `B6_feat-painel-drive.md` | `feat/painel-drive` | **Antigravity** | B |
+| `B7_feat-painel-polimento-visual.md` | `feat/painel-polimento-visual` | **Antigravity** | B (acabamento visual e responsivo) |
 | `C1_feat-painel-deploy.md` | `feat/painel-deploy` | Claude Code | C (infra viva) |
 | `99_PROMPT_AGENTE_DE_MERGE.md` | a main | Claude Code (agente separado) | fim de cada onda |
 
