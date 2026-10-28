@@ -1,0 +1,160 @@
+{
+  "viewports": {},
+  "horizontalOverflows": [
+    {
+      "page": "comando",
+      "viewport": "320",
+      "overflow": 76
+    },
+    {
+      "page": "_kit",
+      "viewport": "320",
+      "overflow": 75
+    },
+    {
+      "page": "comando",
+      "viewport": "375",
+      "overflow": 21
+    },
+    {
+      "page": "_kit",
+      "viewport": "375",
+      "overflow": 20
+    }
+  ],
+  "smallTouchTargets": [
+    {
+      "viewport": "320",
+      "targets": [
+        {
+          "tag": "A",
+          "text": "Centro de comando",
+          "width": 243,
+          "height": 37
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sair",
+          "width": 36,
+          "height": 27
+        },
+        {
+          "tag": "BUTTON",
+          "text": "☰",
+          "width": 30,
+          "height": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Buscar...⌘K",
+          "width": 111,
+          "height": 37
+        }
+      ]
+    },
+    {
+      "viewport": "375",
+      "targets": [
+        {
+          "tag": "A",
+          "text": "Centro de comando",
+          "width": 243,
+          "height": 37
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sair",
+          "width": 36,
+          "height": 27
+        },
+        {
+          "tag": "BUTTON",
+          "text": "☰",
+          "width": 30,
+          "height": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Buscar...⌘K",
+          "width": 111,
+          "height": 37
+        }
+      ]
+    },
+    {
+      "viewport": "768",
+      "targets": [
+        {
+          "tag": "A",
+          "text": "Centro de comando",
+          "width": 243,
+          "height": 38
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sair",
+          "width": 36,
+          "height": 27
+        },
+        {
+          "tag": "BUTTON",
+          "text": "☰",
+          "width": 31,
+          "height": 41
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Buscar...⌘K",
+          "width": 113,
+          "height": 37
+        }
+      ]
+    },
+    {
+      "viewport": "1024",
+      "targets": [
+        {
+          "tag": "A",
+          "text": "Centro de comando",
+          "width": 243,
+          "height": 38
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sair",
+          "width": 37,
+          "height": 27
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Buscar...⌘K",
+          "width": 114,
+          "height": 37
+        }
+      ]
+    },
+    {
+      "viewport": "1440",
+      "targets": [
+        {
+          "tag": "A",
+          "text": "Centro de comando",
+          "width": 243,
+          "height": 39
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Sair",
+          "width": 37,
+          "height": 28
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Buscar...⌘K",
+          "width": 116,
+          "height": 37
+        }
+      ]
+    }
+  ]
+}

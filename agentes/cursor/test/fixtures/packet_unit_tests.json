@@ -1,0 +1,42 @@
+{
+  "schema": "a2a.packet.v1",
+  "code": "PKT-20261028-003",
+  "project": "painel-a2a",
+  "title": "Bateria de testes unitários para o formatador de data e moeda",
+  "assignee": {
+    "tool": "cursor_cloud",
+    "reason": "Escrita de testes mecânicos de rotina com múltiplos casos de borda"
+  },
+  "repo": "gabrielsilva-sintetica/sintetica",
+  "branch": "feat/testes-formatadores",
+  "ref_commit": "fe486c7",
+  "objective_md": "Cobrir funções utilitárias de formatação (datas em fuso America/Sao_Paulo e moeda BRL/USD) com casos normais e de borda (valores nulos, negativos, formatos inválidos).",
+  "read": [
+    "apps/painel-web/src/utils/formatters.ts"
+  ],
+  "touch": [
+    "apps/painel-web/src/utils/formatters.test.ts"
+  ],
+  "do_not_touch": [
+    "apps/painel-web/src/utils/formatters.ts",
+    "main"
+  ],
+  "invariants": [
+    "Testes devem ser determinísticos e independentes de fuso horário local da máquina",
+    "Não alterar a implementação de formatters.ts sem autorização"
+  ],
+  "acceptance": [
+    {
+      "id": "ACC-01",
+      "check": "Bateria de testes unitários roda com sucesso e 100% de cobertura no utilitário",
+      "verify": "command",
+      "command": "npm test -- formatters.test.ts",
+      "expected": "100% coverage"
+    }
+  ],
+  "budget_hint": {
+    "layer": "worker",
+    "max_minutes": 10,
+    "max_usd": 0.25
+  }
+}

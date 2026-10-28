@@ -1,0 +1,15 @@
+{
+  "schema": "a2a.colab-job.v1",
+  "name": "frontend-videos-transcricao",
+  "project": "aprendizado-frontend",
+  "repo": { "url": "https://github.com/gabrielsilva-sintetica/sintetica.git", "ref": "main" },
+  "runtime": { "gpu": "T4" },
+  "setup": { "pip": ["faster-whisper==1.2.1"] },
+  "run": {
+    "script": "agentes/colab/receitas/transcrever.py",
+    "args": ["--entrada", "/content/in/audio", "--modelo", "large-v3", "--idioma", "pt"],
+    "timeout_minutes": 180
+  },
+  "outputs": { "paths": ["*.txt", "*.srt"] },
+  "log": { "path": "logs/colab/frontend-videos-transcricao" }
+}

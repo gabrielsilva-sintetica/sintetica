@@ -14,7 +14,9 @@ use painel_api::{
 };
 
 async fn iniciar_servidor_teste() -> (String, PgPool, Config, String, String) {
-    let config = Config::carregar();
+    let mut config = Config::carregar();
+    // O padrão de produção é o piloto automático ligado; estes testes provam o modo com botão (nada acontece antes do approve).
+    config.autoaprovar = vec![];
     let pool = criar_pool(&config.database_url)
         .await
         .expect("Falha ao conectar no Postgres do teste");

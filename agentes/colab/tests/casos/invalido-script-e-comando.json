@@ -1,0 +1,19 @@
+{
+ "schema": "a2a.colab-job.v1",
+ "name": "teste-job",
+ "project": "painel-a2a",
+ "repo": {
+  "url": "https://github.com/gabrielsilva-sintetica/sintetica.git",
+  "ref": "main"
+ },
+ "run": {
+  "script": "a.py",
+  "command": [
+   "ls"
+  ],
+  "timeout_minutes": 5
+ },
+ "log": {
+  "path": "logs/colab/teste-job"
+ }
+}

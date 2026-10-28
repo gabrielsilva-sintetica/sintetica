@@ -1,10 +1,31 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
 import { NAV_ITEMS, NavItem } from '../../lib/nav';
 import { Badge } from '../primitives/Badge';
-import { StatusDot } from '../primitives/StatusDot';
+import { StatusDot, Pulse } from '../primitives/StatusDot';
+import { CommandPalette } from './CommandPalette';
+import { Sheet } from '../primitives/Sheet';
+import {
+  LayoutDashboard,
+  MessageSquare,
+  Kanban,
+  Bot,
+  Activity,
+  Cpu,
+  BookOpen,
+  Plug,
+  BarChart3,
+  Menu,
+  ChevronLeft,
+  ChevronRight,
+  LogOut,
+  Radio,
+  Search,
+  Sparkles,
+  HelpCircle,
+} from 'lucide-react';
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -12,7 +33,23 @@ export interface AppShellProps {
   currentPath?: string;
   onLogout?: () => void;
   systemStatus?: 'ok' | 'danger' | 'accent';
+  sseStatus?: 'connected' | 'reconnecting' | 'disconnected' | 'idle';
+  breadcrumbs?: Array<{ label: string; href?: string }>;
+  sidebarCollapsed?: boolean;
+  onSidebarCollapse?: (collapsed: boolean) => void;
 }
+
+const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>> = {
+  'layout-dashboard': LayoutDashboard,
+  'message-square': MessageSquare,
+  kanban: Kanban,
+  bot: Bot,
+  activity: Activity,
+  cpu: Cpu,
+  'book-open': BookOpen,
+  plug: Plug,
+  'bar-chart-3': BarChart3,
+};
 
 export const AppShell: React.FC<AppShellProps> = ({
   children,
@@ -20,114 +57,243 @@ export const AppShell: React.FC<AppShellProps> = ({
   currentPath = '/',
   onLogout,
   systemStatus = 'ok',
+  sseStatus = 'connected',
+  breadcrumbs,
+  sidebarCollapsed: propSidebarCollapsed,
+  onSidebarCollapse,
 }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
+  // Desktop sidebar collapsed state com persistência
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof propSidebarCollapsed === 'boolean') return propSidebarCollapsed;
+    try {
+      if (typeof window !== 'undefined') {
+        const saved = localStorage.getItem('sintetica_sidebar_collapsed');
+        return saved === 'true';
+      }
+    } catch {}
+    return false;
+  });
 
-  // ⌘K shortcut
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const commandButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const mainContentRef = useRef<HTMLElement>(null);
+  const chordTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [pendingChord, setPendingChord] = useState<string | null>(null);
+
+  const toggleSidebar = () => {
+    const next = !sidebarCollapsed;
+    setSidebarCollapsed(next);
+    onSidebarCollapse?.(next);
+    try {
+      localStorage.setItem('sintetica_sidebar_collapsed', String(next));
+    } catch {}
+  };
+
+  // Suporte a atalhos: ⌘K, ? para paleta e acordes g + letra para navegação
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignora se estiver digitando em campo de texto
+      const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
+      const isInput = tag === 'input' || tag === 'textarea' || (e.target as HTMLElement)?.isContentEditable;
+
+      // ⌘K ou Ctrl+K
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCommandPaletteOpen((prev) => !prev);
+        return;
       }
-      if (e.key === 'Escape' && commandPaletteOpen) {
-        setCommandPaletteOpen(false);
+
+      if (isInput) return;
+
+      // ? abre paleta / guia de atalhos
+      if (e.key === '?') {
+        e.preventDefault();
+        setCommandPaletteOpen(true);
+        return;
+      }
+
+      // Acordes 'g' + letra
+      if (e.key === 'g' && !pendingChord) {
+        setPendingChord('g');
+        if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
+        chordTimerRef.current = setTimeout(() => {
+          setPendingChord(null);
+        }, 1000);
+        return;
+      }
+
+      if (pendingChord === 'g') {
+        const destMap: Record<string, string> = {
+          c: '/',
+          t: '/chat',
+          p: '/projetos',
+          a: '/agentes',
+          e: '/execucoes',
+          o: '/colab',
+          m: '/continuidade',
+          x: '/conexoes',
+          u: '/custos',
+          k: '/_kit',
+        };
+        const dest = destMap[e.key.toLowerCase()];
+        setPendingChord(null);
+        if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
+        if (dest) {
+          e.preventDefault();
+          window.location.href = dest;
+        }
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [commandPaletteOpen]);
 
-  const filteredNav = NAV_ITEMS.filter((item) =>
-    item.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (chordTimerRef.current) clearTimeout(chordTimerRef.current);
+    };
+  }, [pendingChord]);
+
+  // Inert e trap para o fundo quando o mobile drawer / Sheet está aberto
+  useEffect(() => {
+    const mainEl = mainContentRef.current;
+    if (!mainEl) return;
+    if (mobileDrawerOpen) {
+      mainEl.setAttribute('inert', '');
+    } else {
+      mainEl.removeAttribute('inert');
+    }
+  }, [mobileDrawerOpen]);
+
+  // 4 destinos principais da barra inferior mobile + "Mais"
+  const mobileBottomItems = [
+    { id: 'comando', label: 'Comando', href: '/', icon: LayoutDashboard },
+    { id: 'chat', label: 'Chat', href: '/chat', icon: MessageSquare },
+    { id: 'projetos', label: 'Tarefas', href: '/projetos', icon: Kanban },
+    { id: 'execucoes', label: 'Eventos', href: '/execucoes', icon: Activity },
+  ];
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--bg-main)' }}>
-      {/* Overlay Mobile */}
-      {sidebarOpen ? (
+    <div
+      style={{
+        display: 'flex',
+        minHeight: '100dvh',
+        background: 'var(--bg-main)',
+        position: 'relative',
+        overflowX: 'clip',
+      }}
+    >
+      {/* 1. Link para pular para o conteúdo principal (Acessibilidade Teclado) */}
+      <a href="#conteudo-principal" className="s-skip-link">
+        Pular para o conteúdo principal
+      </a>
+
+      {/* 2. Feedback de acorde de teclado ativo */}
+      {pendingChord ? (
         <div
-          onClick={() => setSidebarOpen(false)}
           style={{
             position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.7)',
-            backdropFilter: 'blur(4px)',
-            zIndex: 40,
+            bottom: 'var(--pad-xl)',
+            right: 'var(--pad-xl)',
+            background: 'var(--bg-card)',
+            border: '1px solid var(--border-accent)',
+            boxShadow: '0 0 20px var(--accent-a40)',
+            padding: '6px 14px',
+            borderRadius: 'var(--radius-md)',
+            zIndex: 999999,
+            fontSize: 'var(--step--1)',
+            fontFamily: 'var(--font-mono)',
+            color: 'var(--accent-hi)',
           }}
-          aria-hidden="true"
-        />
+          aria-live="polite"
+        >
+          Pressione destino: [c]omando, [t]arefas, [p]rojetos, ch[a]t, [e]xecuções...
+        </div>
       ) : null}
 
-      {/* Sidebar */}
+      {/* 3. Sidebar Desktop & Tablet (Recolhível com Persistência) */}
       <aside
+        className={cn(
+          's-sidebar-shell',
+          sidebarCollapsed ? 's-sidebar-shell--collapsed' : 's-sidebar-shell--expanded'
+        )}
         style={{
-          width: '260px',
+          width: sidebarCollapsed ? '72px' : '260px',
           background: 'var(--bg-surface)',
           borderRight: '1px solid var(--border-color)',
           display: 'flex',
           flexDirection: 'column',
-          zIndex: 50,
-          transition: 'transform var(--dur-fast) var(--easing-fluid)',
+          zIndex: 40,
+          transition: 'width var(--dur-fast) var(--easing-fluid)',
+          flexShrink: 0,
         }}
-        className={cn(
-          's-sidebar',
-          sidebarOpen ? 's-sidebar--open' : 's-sidebar--closed'
-        )}
+        aria-label="Barra lateral de navegação"
       >
-        {/* Header da Sidebar */}
+        {/* Cabeçalho da Sidebar */}
         <div
           style={{
             height: '64px',
-            padding: '0 var(--pad-md)',
+            padding: sidebarCollapsed ? '0 var(--pad-xs)' : '0 var(--pad-md)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            justifyContent: sidebarCollapsed ? 'center' : 'space-between',
             borderBottom: '1px solid var(--border-color)',
           }}
         >
-          <a href="/" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span
+          <a
+            href="/"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              minHeight: '44px',
+            }}
+            aria-label="Sintetica A2A Centro de comando"
+          >
+            <div
               style={{
-                width: '12px',
-                height: '12px',
+                width: '14px',
+                height: '14px',
                 borderRadius: '50%',
                 background: 'var(--accent-glow)',
-                boxShadow: '0 0 12px var(--accent-glow)',
+                boxShadow: '0 0 14px var(--accent-glow)',
+                flexShrink: 0,
               }}
               aria-hidden="true"
             />
+            {!sidebarCollapsed && (
+              <span
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontWeight: 700,
+                  fontSize: 'var(--step-0)',
+                  letterSpacing: '0.08em',
+                  color: '#fff',
+                }}
+              >
+                SINTETICA
+              </span>
+            )}
+          </a>
+
+          {!sidebarCollapsed && (
             <span
               style={{
-                fontFamily: 'var(--font-display)',
-                fontWeight: 700,
-                fontSize: 'var(--step-0)',
-                letterSpacing: '0.08em',
-                color: '#fff',
+                fontSize: '10px',
+                fontFamily: 'var(--font-mono)',
+                padding: '2px 6px',
+                borderRadius: '4px',
+                background: 'var(--accent-a20)',
+                color: 'var(--accent-hi)',
+                border: '1px solid var(--border-accent)',
               }}
             >
-              SINTETICA
+              A2A
             </span>
-          </a>
-          <span
-            style={{
-              fontSize: '10px',
-              fontFamily: 'var(--font-mono)',
-              padding: '2px 6px',
-              borderRadius: '4px',
-              background: 'var(--accent-a20)',
-              color: 'var(--accent-hi)',
-              border: '1px solid var(--border-accent)',
-            }}
-          >
-            A2A
-          </span>
+          )}
         </div>
 
-        {/* Navegação */}
+        {/* Lista de Rotas Principais */}
         <nav
           style={{
             flex: 1,
@@ -135,53 +301,66 @@ export const AppShell: React.FC<AppShellProps> = ({
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
-            gap: '4px',
+            gap: '6px',
           }}
           aria-label="Menu principal"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = currentPath === item.href;
+            const IconComp = ICONS_MAP[item.iconName] || LayoutDashboard;
+
             return (
               <div key={item.id} style={{ position: 'relative' }}>
                 {item.ready ? (
                   <a
                     href={item.href}
-                    onClick={() => setSidebarOpen(false)}
+                    aria-current={isActive ? 'page' : undefined}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
+                      justifyContent: sidebarCollapsed ? 'center' : 'space-between',
+                      padding: sidebarCollapsed ? '10px 0' : '10px 12px',
+                      minHeight: '44px',
                       borderRadius: 'var(--radius-md)',
                       fontSize: 'var(--step--1)',
-                      color: isActive ? '#fff' : 'var(--text-soft)',
+                      color: isActive ? '#ffffff' : 'var(--text-soft)',
                       background: isActive ? 'var(--accent-a10)' : 'transparent',
                       border: `1px solid ${isActive ? 'var(--border-accent)' : 'transparent'}`,
                       transition: 'all var(--dur-fast) var(--easing-fluid)',
                     }}
+                    title={sidebarCollapsed ? `${item.label} (${item.description})` : undefined}
                   >
-                    <span style={{ fontWeight: isActive ? 600 : 400 }}>{item.label}</span>
-                    <StatusDot status="ok" pulse={false} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <IconComp size={18} style={{ color: isActive ? 'var(--accent-hi)' : 'var(--text-soft)' }} />
+                      {!sidebarCollapsed && <span style={{ fontWeight: isActive ? 600 : 400 }}>{item.label}</span>}
+                    </div>
+                    {!sidebarCollapsed && <StatusDot status="ok" pulse={false} />}
                   </a>
                 ) : (
                   <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 12px',
+                      justifyContent: sidebarCollapsed ? 'center' : 'space-between',
+                      padding: sidebarCollapsed ? '10px 0' : '10px 12px',
+                      minHeight: '44px',
                       borderRadius: 'var(--radius-md)',
                       fontSize: 'var(--step--1)',
                       color: 'var(--text-muted)',
                       cursor: 'not-allowed',
                       userSelect: 'none',
                     }}
-                    title="Módulo em construção pela Onda B"
+                    title={`${item.label} — Módulo em construção pela Onda B`}
                   >
-                    <span>{item.label}</span>
-                    <Badge variant="neutral" style={{ fontSize: '9px', padding: '1px 5px' }}>
-                      Onda B
-                    </Badge>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <IconComp size={18} style={{ color: 'var(--text-faint)' }} />
+                      {!sidebarCollapsed && <span>{item.label}</span>}
+                    </div>
+                    {!sidebarCollapsed && (
+                      <Badge variant="neutral" style={{ fontSize: '9px', padding: '1px 5px' }}>
+                        Onda B
+                      </Badge>
+                    )}
                   </div>
                 )}
               </div>
@@ -189,55 +368,100 @@ export const AppShell: React.FC<AppShellProps> = ({
           })}
         </nav>
 
-        {/* Rodapé da Sidebar */}
+        {/* Botão de Recolher/Expandir Sidebar no Desktop */}
         <div
           style={{
-            padding: 'var(--pad-md)',
+            padding: 'var(--pad-xs)',
+            borderTop: '1px solid var(--border-color)',
+            display: 'flex',
+            justifyContent: sidebarCollapsed ? 'center' : 'flex-end',
+          }}
+          className="s-sidebar-collapse-bar"
+        >
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-label={sidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '44px',
+              height: '44px',
+              borderRadius: 'var(--radius-md)',
+              color: 'var(--text-soft)',
+            }}
+          >
+            {sidebarCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+          </button>
+        </div>
+
+        {/* Rodapé da Sidebar (Operador e Sair) */}
+        <div
+          style={{
+            padding: sidebarCollapsed ? 'var(--pad-sm) 0' : 'var(--pad-sm) var(--pad-md)',
             borderTop: '1px solid var(--border-color)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            justifyContent: sidebarCollapsed ? 'center' : 'space-between',
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-soft)', fontWeight: 500 }}>
-              Operador
-            </span>
-            <span
-              style={{
-                fontSize: '11px',
-                fontFamily: 'var(--font-mono)',
-                color: 'var(--text-muted)',
-                maxWidth: '140px',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {userEmail}
-            </span>
-          </div>
+          {!sidebarCollapsed ? (
+            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+              <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-soft)', fontWeight: 500 }}>
+                Operador
+              </span>
+              <span
+                style={{
+                  fontSize: '11px',
+                  fontFamily: 'var(--font-mono)',
+                  color: 'var(--text-muted)',
+                  maxWidth: '130px',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {userEmail}
+              </span>
+            </div>
+          ) : null}
+
           {onLogout ? (
             <button
               onClick={onLogout}
               style={{
-                fontSize: 'var(--step--2)',
-                color: 'var(--danger)',
-                padding: '4px 8px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minWidth: '44px',
+                minHeight: '44px',
                 borderRadius: 'var(--radius-sm)',
+                color: 'var(--danger)',
                 border: '1px solid rgba(248, 113, 113, 0.2)',
+                background: 'rgba(248, 113, 113, 0.05)',
               }}
               title="Encerrar sessão"
+              aria-label="Encerrar sessão"
             >
-              Sair
+              <LogOut size={16} />
             </button>
           ) : null}
         </div>
       </aside>
 
-      {/* Conteúdo Principal */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        {/* Topbar */}
+      {/* 4. Coluna Principal do App */}
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          minWidth: 0,
+          paddingBottom: 'calc(56px + var(--safe-bottom))',
+        }}
+        className="s-main-content-column"
+      >
+        {/* Topbar Compacta com Migalhas, Busca e Status SSE */}
         <header
           style={{
             height: '64px',
@@ -246,53 +470,77 @@ export const AppShell: React.FC<AppShellProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '0 var(--pad-md)',
+            padding: '0 clamp(var(--pad-sm), 3vw, var(--pad-md))',
             position: 'sticky',
             top: 0,
             zIndex: 30,
+            width: '100%',
           }}
+          role="banner"
         >
+          {/* Lado Esquerdo: Migalhas e Botão Mobile */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--pad-sm)' }}>
             <button
+              ref={mobileMenuButtonRef}
               type="button"
-              className="s-mobile-menu-btn"
-              onClick={() => setSidebarOpen((prev) => !prev)}
-              aria-label="Abrir menu lateral"
+              className="s-mobile-menu-trigger"
+              onClick={() => setMobileDrawerOpen(true)}
+              aria-label="Abrir menu de navegação e opções"
               style={{
                 display: 'none',
-                padding: '8px',
+                minWidth: '44px',
+                minHeight: '44px',
+                alignItems: 'center',
+                justifyContent: 'center',
                 color: 'var(--text-primary)',
               }}
             >
-              ☰
+              <Menu size={22} />
             </button>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-soft)' }}>Painel</span>
+
+            <nav aria-label="Migalhas de pão" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <a
+                href="/"
+                style={{
+                  fontSize: 'var(--step--1)',
+                  color: 'var(--text-soft)',
+                  minHeight: '44px',
+                  minWidth: '44px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                }}
+              >
+                Painel
+              </a>
               <span style={{ color: 'var(--border-strong)' }}>/</span>
               <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-primary)', fontWeight: 600 }}>
-                Centro de comando
+                {breadcrumbs?.[0]?.label || 'Centro de comando'}
               </span>
-            </div>
+            </nav>
           </div>
 
+          {/* Lado Direito: Paleta de Comandos e Indicador SSE */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--pad-sm)' }}>
             <button
+              ref={commandButtonRef}
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '6px 12px',
+                minHeight: '44px',
+                padding: '0 12px',
                 borderRadius: 'var(--radius-md)',
                 background: 'var(--bg-card)',
                 border: '1px solid var(--border-color)',
                 color: 'var(--text-soft)',
                 fontSize: 'var(--step--1)',
               }}
-              aria-label="Buscar... ⌘K"
+              aria-label="Abrir paleta de comandos (Ctrl/⌘+K)"
             >
-              <span>Buscar...</span>
+              <Search size={15} style={{ color: 'var(--accent-hi)' }} />
+              <span className="s-search-label">Buscar...</span>
               <kbd
                 style={{
                   padding: '2px 6px',
@@ -308,118 +556,235 @@ export const AppShell: React.FC<AppShellProps> = ({
               </kbd>
             </button>
 
-            <Badge variant={systemStatus === 'ok' ? 'ok' : 'danger'} dot>
-              {systemStatus === 'ok' ? 'Sistema Operacional' : 'Atenção'}
-            </Badge>
+            {/* Indicador de Status SSE em Tempo Real */}
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                minHeight: '44px',
+                borderRadius: '9999px',
+                background: sseStatus === 'connected' ? 'var(--ok-a15)' :
+                  sseStatus === 'reconnecting' ? 'var(--warm-a15)' : 'var(--danger-a15)',
+                border: `1px solid ${
+                  sseStatus === 'connected' ? 'rgba(52, 211, 153, 0.3)' :
+                  sseStatus === 'reconnecting' ? 'rgba(201, 163, 138, 0.3)' : 'rgba(248, 113, 113, 0.3)'
+                }`,
+                fontSize: 'var(--step--2)',
+                fontFamily: 'var(--font-mono)',
+                color: sseStatus === 'connected' ? 'var(--ok)' :
+                  sseStatus === 'reconnecting' ? 'var(--warm)' : 'var(--danger)',
+              }}
+              title={
+                sseStatus === 'connected' ? 'Conexão SSE ao vivo ativa com agentes' :
+                sseStatus === 'reconnecting' ? 'Tentando restabelecer fluxo SSE...' : 'Conexão SSE offline'
+              }
+              role="status"
+              aria-live="polite"
+            >
+              <span
+                style={{
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: sseStatus === 'connected' ? 'var(--ok)' :
+                    sseStatus === 'reconnecting' ? 'var(--warm)' : 'var(--danger)',
+                  boxShadow: sseStatus === 'connected' ? '0 0 8px var(--ok)' : undefined,
+                }}
+              />
+              <span className="s-sse-status-label">
+                {sseStatus === 'connected' ? 'Ao vivo' :
+                 sseStatus === 'reconnecting' ? 'Reconectando' : 'Sem conexão'}
+              </span>
+            </div>
           </div>
         </header>
 
         {/* Corpo da Página */}
-        <main style={{ flex: 1, padding: 'var(--pad-lg)', overflowY: 'auto' }}>
+        <main
+          ref={mainContentRef}
+          id="conteudo-principal"
+          tabIndex={-1}
+          style={{
+            flex: 1,
+            padding: 'clamp(var(--pad-sm), 3vw, var(--pad-lg))',
+            overflowY: 'auto',
+            minWidth: 0,
+            outline: 'none',
+          }}
+        >
           {children}
         </main>
       </div>
 
-      {/* Paleta de Comandos ⌘K */}
-      {commandPaletteOpen ? (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'center',
-            paddingTop: '12vh',
-            paddingInline: 'var(--pad-md)',
-          }}
-        >
-          <div
-            onClick={() => setCommandPaletteOpen(false)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background: 'rgba(0,0,0,0.75)',
-              backdropFilter: 'blur(8px)',
-            }}
-            aria-hidden="true"
-          />
+      {/* 5. Barra Inferior Mobile (4 Destinos + "Mais") */}
+      <nav
+        className="s-mobile-bottom-nav"
+        style={{
+          display: 'none',
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: 'calc(56px + var(--safe-bottom))',
+          paddingBottom: 'var(--safe-bottom)',
+          background: 'var(--bg-surface)',
+          borderTop: '1px solid var(--border-color)',
+          zIndex: 40,
+          alignItems: 'center',
+          justifyContent: 'space-around',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+        }}
+        aria-label="Navegação móvel inferior"
+      >
+        {mobileBottomItems.map((item) => {
+          const isActive = currentPath === item.href;
+          const IconComp = item.icon;
+          return (
+            <a
+              key={item.id}
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '3px',
+                minWidth: '56px',
+                minHeight: '44px',
+                color: isActive ? 'var(--accent-hi)' : 'var(--text-muted)',
+                fontSize: '10px',
+                fontWeight: isActive ? 600 : 400,
+                textDecoration: 'none',
+              }}
+            >
+              <IconComp size={20} />
+              <span>{item.label}</span>
+            </a>
+          );
+        })}
 
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Paleta de Comandos"
-            className="s-card s-card--accent-glow"
-            style={{
-              position: 'relative',
-              width: '100%',
-              maxWidth: '560px',
-              padding: '0',
-              overflow: 'hidden',
-              background: 'var(--bg-card)',
-              zIndex: 100000,
-            }}
-          >
-            <div style={{ padding: 'var(--pad-sm) var(--pad-md)', borderBottom: '1px solid var(--border-color)' }}>
-              <input
-                autoFocus
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Digite um comando ou navegue..."
-                style={{
-                  width: '100%',
-                  background: 'transparent',
-                  border: 'none',
-                  outline: 'none',
-                  color: '#fff',
-                  fontSize: 'var(--step-0)',
-                }}
-              />
-            </div>
-            <div style={{ maxHeight: '320px', overflowY: 'auto', padding: 'var(--pad-xs)' }}>
-              <div style={{ padding: '6px 12px', fontSize: '11px', color: 'var(--text-faint)', textTransform: 'uppercase' }}>
-                Navegação
-              </div>
-              {filteredNav.map((item) => (
-                <div
+        {/* 5º Botão: "Mais" abre a gaveta completa */}
+        <button
+          type="button"
+          onClick={() => setMobileDrawerOpen(true)}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '3px',
+            minWidth: '56px',
+            minHeight: '44px',
+            color: 'var(--text-muted)',
+            fontSize: '10px',
+          }}
+          aria-label="Abrir menu com todas as opções e configurações"
+        >
+          <Menu size={20} />
+          <span>Mais</span>
+        </button>
+      </nav>
+
+      {/* 6. Gaveta Mobile "Mais" (Sheet com Foco Preso e Inert) */}
+      <Sheet
+        open={mobileDrawerOpen}
+        onOpenChange={setMobileDrawerOpen}
+        title="Navegação e Opções"
+        side="left"
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--pad-md)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            {NAV_ITEMS.map((item) => {
+              const isActive = currentPath === item.href;
+              const IconComp = ICONS_MAP[item.iconName] || LayoutDashboard;
+
+              return (
+                <a
                   key={item.id}
+                  href={item.ready ? item.href : '#'}
+                  onClick={() => {
+                    if (item.ready) setMobileDrawerOpen(false);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
+                    minHeight: '44px',
                     padding: '8px 12px',
-                    borderRadius: 'var(--radius-sm)',
-                    cursor: item.ready ? 'pointer' : 'default',
-                    opacity: item.ready ? 1 : 0.6,
-                    background: 'transparent',
-                  }}
-                  onClick={() => {
-                    if (item.ready) {
-                      setCommandPaletteOpen(false);
-                      window.location.href = item.href;
-                    }
+                    borderRadius: 'var(--radius-md)',
+                    color: item.ready ? (isActive ? 'var(--accent-hi)' : '#ffffff') : 'var(--text-muted)',
+                    background: isActive ? 'var(--accent-a10)' : 'transparent',
+                    border: `1px solid ${isActive ? 'var(--border-accent)' : 'transparent'}`,
                   }}
                 >
-                  <div>
-                    <div style={{ fontSize: 'var(--step--1)', color: '#fff', fontWeight: 500 }}>
-                      {item.label}
-                    </div>
-                    <div style={{ fontSize: 'var(--step--2)', color: 'var(--text-muted)' }}>
-                      {item.description}
-                    </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <IconComp size={18} />
+                    <span>{item.label}</span>
                   </div>
                   {item.ready ? (
-                    <span style={{ fontSize: '11px', color: 'var(--accent-hi)' }}>Acessar ↵</span>
+                    <StatusDot status="ok" pulse={false} />
                   ) : (
-                    <Badge variant="neutral">Onda B</Badge>
+                    <Badge variant="neutral" style={{ fontSize: '9px', padding: '1px 5px' }}>
+                      Onda B
+                    </Badge>
                   )}
-                </div>
-              ))}
+                </a>
+              );
+            })}
+          </div>
+
+          <div
+            style={{
+              marginTop: 'auto',
+              borderTop: '1px solid var(--border-color)',
+              paddingTop: 'var(--pad-md)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 'var(--pad-sm)',
+            }}
+          >
+            <div style={{ fontSize: 'var(--step--2)', color: 'var(--text-muted)' }}>
+              Conectado como <strong style={{ color: '#fff' }}>{userEmail}</strong>
             </div>
+            {onLogout ? (
+              <button
+                type="button"
+                onClick={onLogout}
+                style={{
+                  minHeight: '44px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  background: 'rgba(248, 113, 113, 0.1)',
+                  color: 'var(--danger)',
+                  border: '1px solid rgba(248, 113, 113, 0.3)',
+                  borderRadius: 'var(--radius-md)',
+                  fontWeight: 600,
+                  fontSize: 'var(--step--1)',
+                }}
+              >
+                <LogOut size={16} />
+                <span>Encerrar Sessão</span>
+              </button>
+            ) : null}
           </div>
         </div>
-      ) : null}
+      </Sheet>
+
+      {/* 7. Paleta de Comandos Sob Demanda */}
+      {commandPaletteOpen && (
+        <CommandPalette
+          isOpen={commandPaletteOpen}
+          onClose={() => setCommandPaletteOpen(false)}
+          triggerRef={commandButtonRef}
+        />
+      )}
     </div>
   );
 };

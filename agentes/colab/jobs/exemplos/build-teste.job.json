@@ -1,0 +1,14 @@
+{
+  "schema": "a2a.colab-job.v1",
+  "name": "painel-build-teste",
+  "project": "painel-a2a",
+  "requested_by": "grok-bot-1",
+  "repo": { "url": "https://github.com/gabrielsilva-sintetica/sintetica.git", "ref": "main" },
+  "runtime": { "high_mem": true },
+  "run": {
+    "command": ["bash", "-lc", "npm ci && npm -w apps/painel run build"],
+    "timeout_minutes": 45
+  },
+  "outputs": { "paths": [] },
+  "log": { "path": "logs/colab/painel-build-teste" }
+}

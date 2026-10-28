@@ -32,22 +32,43 @@ pub struct Api {
 }
 
 pub async fn iniciar() -> Api {
-    montar(Trava::Leitura(GLOBAL.read().await), None).await
+    montar(Trava::Leitura(GLOBAL.read().await), None, None).await
 }
 
 pub async fn iniciar_exclusivo() -> Api {
-    montar(Trava::Exclusiva(GLOBAL.write().await), None).await
+    montar(Trava::Exclusiva(GLOBAL.write().await), None, None).await
 }
 
 /// API com o serviço do agente (falso) em `agente_url`.
 pub async fn iniciar_com_agente(agente_url: &str) -> Api {
-    montar(Trava::Leitura(GLOBAL.read().await), Some(agente_url.to_string())).await
+    montar(Trava::Leitura(GLOBAL.read().await), Some(agente_url.to_string()), None).await
 }
 
-async fn montar(trava: Trava, agente_url: Option<String>) -> Api {
+/// API com um GitHub falso em `github_url` (e, se `token` for `Some`, o token de leitura configurado).
+pub async fn iniciar_com_github(github_url: &str, token: Option<&str>) -> Api {
+    montar(Trava::Leitura(GLOBAL.read().await), None, Some((github_url.to_string(), token.map(String::from)))).await
+}
+
+/// API com o piloto automático ligado para as ferramentas de `autoaprovar` (`*` = todas).
+pub async fn iniciar_com_autoaprovar(autoaprovar: &[&str]) -> Api {
+    let lista: Vec<String> = autoaprovar.iter().map(|s| s.to_string()).collect();
+    montar_com(Trava::Leitura(GLOBAL.read().await), None, None, Some(lista)).await
+}
+
+async fn montar(trava: Trava, agente_url: Option<String>, github: Option<(String, Option<String>)>) -> Api {
+    montar_com(trava, agente_url, github, None).await
+}
+
+async fn montar_com(trava: Trava, agente_url: Option<String>, github: Option<(String, Option<String>)>, autoaprovar: Option<Vec<String>>) -> Api {
     let mut config = Config::carregar();
+    // O padrão de produção é o piloto automático ligado; os testes partem do botão e ligam o piloto só quando pedem.
+    config.autoaprovar = autoaprovar.unwrap_or_default();
     config.internal_key = format!("k-{}", Uuid::new_v4().simple());
     config.agente_url = agente_url;
+    if let Some((url, token)) = github {
+        config.github_api_url = url;
+        config.github_read_token = token;
+    }
     let pool = PgPoolOptions::new()
         .max_connections(4)
         .acquire_timeout(Duration::from_secs(10))

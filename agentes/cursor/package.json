@@ -1,0 +1,15 @@
+{
+  "name": "@sintetica/cursor-delegacao",
+  "version": "1.0.0",
+  "description": "Módulo de delegação e terceirização de código estrutural para o Cursor (Cloud Agents e Cursor App via Grok)",
+  "type": "module",
+  "bin": {
+    "cursor-delegate": "./bin/cursor-delegate.js"
+  },
+  "scripts": {
+    "test": "node --test test/**/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

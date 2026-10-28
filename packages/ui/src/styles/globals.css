@@ -13,14 +13,16 @@
   html {
     -webkit-text-size-adjust: 100%;
     tab-size: 4;
-    scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   body {
     min-height: 100vh;
+    min-height: 100dvh;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
 
   input, button, textarea, select {
@@ -68,8 +70,23 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent-glow);
-    outline-offset: 2px;
+    outline: 2px solid var(--accent-glow) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 3px var(--accent-a20);
+  }
+
+  /* Tipografia fluida, balanço e números tabulares */
+  h1, h2, h3, h4, h5, h6, .text-balance {
+    text-wrap: balance;
+  }
+
+  p, li, .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .font-mono, [data-tabular-nums], .tabular-nums, .s-metric, .s-table, [data-metric] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
   }
 
   /* Scrollbar customizada dark */
@@ -88,12 +105,18 @@
     background: var(--accent-glow);
   }
 
+  /* prefers-reduced-motion: reduz sem zerar (elimina saltos/escalas/rotações, mantém transições curtas de cor/opacidade) */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transform: none !important;
       scroll-behavior: auto !important;
+    }
+
+    *, *::before, *::after {
+      transition-duration: 0.15s !important;
+      transition-property: color, background-color, border-color, opacity, fill, stroke !important;
     }
   }
 }
@@ -106,7 +129,48 @@
     width: 100%;
     max-width: var(--container);
     margin-inline: auto;
-    padding-inline: var(--gutter);
+    padding-inline: clamp(var(--pad-sm), 3vw, var(--gutter));
+  }
+
+  /* Grids responsivos do Centro de Comando */
+  .s-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--pad-md);
+    width: 100%;
+  }
+
+  .s-comando-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
+    gap: var(--pad-lg);
+    align-items: start;
+    width: 100%;
+  }
+
+  @media (max-width: 960px) {
+    .s-comando-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Skip link acessível */
+  .s-skip-link {
+    position: absolute;
+    top: -100px;
+    left: var(--pad-md);
+    background: var(--accent-hi);
+    color: #000000;
+    font-weight: 700;
+    padding: var(--pad-xs) var(--pad-md);
+    border-radius: var(--radius-sm);
+    z-index: 999999;
+    text-decoration: none;
+    transition: top var(--dur-fast) var(--easing-fluid);
+  }
+  .s-skip-link:focus {
+    top: var(--pad-md);
+    outline: 2px solid #ffffff;
   }
 }
 
@@ -243,14 +307,17 @@
   }
 
   /* Cards */
-  .s-card {
+  .s-card, [data-container-card] {
+    container-type: inline-size;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
-    padding: var(--pad-lg);
+    padding: clamp(var(--pad-sm), 4cqw, var(--pad-lg));
     position: relative;
     overflow: hidden;
     transition: border-color var(--dur-fast) var(--easing-fluid);
+    min-width: 0;
+    max-width: 100%;
   }
   .s-card--interactive:hover {
     border-color: var(--border-strong);
@@ -449,20 +516,75 @@
     background: var(--bg-raised);
   }
 
+  /* DataTable responsiva com Container Queries e Modo Cartão */
+  @container (max-width: 560px) {
+    .s-table-desktop-view {
+      display: none !important;
+    }
+    .s-table-cards-view {
+      display: flex !important;
+    }
+  }
+  .s-table-wrapper--force-card .s-table-desktop-view {
+    display: none !important;
+  }
+  .s-table-wrapper--force-card .s-table-cards-view {
+    display: flex !important;
+  }
+
+  /* FilterBar responsiva */
+  @media (max-width: 640px) {
+    .s-filter-mobile-details {
+      display: block !important;
+    }
+    .s-filter-desktop-bar {
+      display: none !important;
+    }
+  }
+
   /* Responsividade do AppShell */
   @media (max-width: 768px) {
-    .s-sidebar {
-      position: fixed !important;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      transform: translateX(-100%);
+    .s-sidebar-shell {
+      display: none !important;
     }
-    .s-sidebar.s-sidebar--open {
-      transform: translateX(0) !important;
-    }
-    .s-mobile-menu-btn {
+    .s-mobile-menu-trigger {
       display: inline-flex !important;
+    }
+    .s-mobile-bottom-nav {
+      display: flex !important;
+    }
+    .s-search-label {
+      display: none !important;
+    }
+    .s-sse-status-label {
+      display: none !important;
+    }
+    .s-main-content-column {
+      padding-bottom: calc(56px + var(--safe-bottom)) !important;
+    }
+  }
+
+  /* Modo Trilho de Ícones no Tablet (769px a 1024px) */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .s-sidebar-shell {
+      width: 72px !important;
+    }
+    .s-sidebar-collapse-bar {
+      display: none !important;
+    }
+    .s-sidebar-shell nav a,
+    .s-sidebar-shell nav div {
+      justify-content: center !important;
+      padding: 10px 0 !important;
+    }
+    .s-sidebar-shell nav a span,
+    .s-sidebar-shell nav div span,
+    .s-sidebar-shell .s-status-dot-wrap {
+      display: none !important;
+    }
+    .s-sidebar-shell header a span,
+    .s-sidebar-shell header span {
+      display: none !important;
     }
   }
 }

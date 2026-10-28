@@ -142,3 +142,28 @@ Todas levam `summary` (frase do botão). Campos opcionais com `?`.
 - **SDK fixado em `0.133.0`** (publicado em 2026-10-09; regra: versão com pelo menos duas semanas). O protótipo usou `1.3.0` (2026-10-23): migrar depois de 2026-11-06, conferindo `messages.parse` e `output_config`.
 - **Estimativa de tamanho:** BASE + PAPEL ≈ 16,8 mil tokens; com as 21 ferramentas o prefixo do manager tem ≈ 26 mil tokens (a primeira chamada de uma conversa escreve esse prefixo no cache ≈ US$ 0,13; as seguintes leem a ≈ US$ 0,005).
 - Cache de 5 minutos: conversa espaçada paga a escrita de novo. Avaliar `AGENTE_CACHE_TTL=1h` depois de medir o uso real.
+
+## 12. Ferramentas da B10 (repositório vivo, coleções, conexões, pendências)
+Acrescentadas em 2026-10-28 depois da auditoria das branches B e do teste ponta a ponta com a chave real. As 21 ferramentas originais continuam **na mesma ordem**; as 10 novas entram no fim da lista (a lista muda uma vez, o cache de prompt se refaz).
+
+| Ferramenta | Tipo | Rota interna da API | O que faz |
+|---|---|---|---|
+| `listar_arvore_repo` | leitura | `GET /v1/interno/repo/tree` | árvore do repositório permitido, com pastas fundas resumidas (`depth`, `path`, `ref`) |
+| `ler_arquivo_repo` | leitura | `GET /v1/interno/repo/file` | arquivo de **texto** até 200 KB, com `sha`; recusa segredo, binário e pasta |
+| `buscar_no_repo` | leitura | `GET /v1/interno/repo/search` | busca de código do GitHub (termo sem `:` nem aspas) |
+| `ver_commits_repo` | leitura | `GET /v1/interno/repo/commits` | commits (sha curto, 1ª linha, autor, data; sem e-mail) |
+| `listar_colecoes` | leitura | `GET /v1/interno/collections` | coleções do painel |
+| `consultar_colecao` | leitura | `POST /v1/interno/collections/query` | registros por `key`, `tags` ou `contains` (POST só para levar o filtro em JSON; não escreve) |
+| `listar_conexoes` | leitura | `GET /v1/interno/connections` | conexões: tipo, estado **registrado**, MD, **nome** do segredo |
+| `ver_pendencias` | leitura | `GET /v1/interno/pending` | confirmações abertas (30 min) |
+| `gravar_registros` | escrita interna | `POST /v1/interno/collections/records` | grava em coleção; cada registro exige `key` (reenviar atualiza) e a API marca `created_by = panel_agent` e audita |
+| `apagar_registro` | **confirma** | no `approve`: `painel.delete_record` | baixa lógica do registro |
+
+Regras que a API aplica (e o agente confere antes): repositório só da lista `PAINEL_REPOS_PERMITIDOS`; caminho sem `..`, sem barra inicial, sem `.env*` (exceto `.env.example`), chaves, `.git`, `node_modules` e nomes com segredo/senha/credencial; arquivo cujo conteúdo casa com padrão de segredo é **recusado** (e trecho de busca com padrão é omitido); o termo de busca não pode ter `:` porque o GitHub aceitaria `repo:outro/privado` e ampliaria a busca para outros repositórios que o token enxerga.
+
+**Limites conhecidos:** a busca de código do GitHub indexa o ramo padrão e atrasa depois de um push; `listar_conexoes` mostra o último estado registrado, porque a rota "verificar agora" do painel hoje só atualiza a data e marca `ok` sem checar nada (por isso não existe `verificar_conexao`); Drive fica para a parte T4 (depende do conector da B6 na `main`).
+
+**Correção junto:** `POST /v1/interno/packets` (`rascunhar_packet`) agora **assume a tarefa existente** (mesmo projeto e título, sem packet) em vez de criar uma tarefa duplicada; a resposta traz `task_reused`.
+
+**Proposta para o contrato 07 §4 (o contrato só muda com OK do Gabriel):** acrescentar as 10 linhas acima à tabela de ferramentas e `apagar_registro` à lista de ferramentas `confirm`.
+

@@ -5,6 +5,7 @@ Módulo contendo o kit de ferramentas, rotinas, manual de operação e CLI para 
 ## Arquivos e Pastas
 
 - `LEIA_PRIMEIRO_GROK.md`: Manual central de operação do Grok Bot (papéis, ferramentas, pendências do Gabriel e regras).
+- `PROMPT_DE_ATIVACAO_DO_GROK.md`: o prompt para colar no Grok na primeira sessão (conectar no Supabase, começar a atualizar o banco, usar o Cursor e a VM). Acompanha o `.env.grok` (chaves prontas, **fora do Git**).
 - `GUIA_BANCO_DE_DADOS.md`: passo a passo para preencher e ler o banco (projetos, demandas, tarefas, coleções, registros, buckets, migrations): checklist, comandos prontos, erros comuns. Referência completa: `docs/integracoes/supabase-guia-de-uso.md`.
 - `cli/`: CLI `a2a` em Node.js para comunicação direta com o Supabase via RPC PostgREST (corpo `{"p": ...}`, sem `Prefer`), Storage e validação de contratos. Inclui os comandos de organização e dados (`projeto`, `demanda`, `tarefa`, `colecao`, `registro`, `bucket`, `schema`).
 - `rotinas/`: Especificação passo a passo das 5 rotinas centrais (`observar.md`, `comandos.md`, `auditar.md`, `continuidade.md`, `rodizio_contas.md`).

@@ -31,6 +31,10 @@ export interface NovaPendingAction {
 export interface PendingActionCriada {
   id: string;
   expires_at: string | null;
+  /** Piloto automático: a API já decidiu e executou (`executed`) ou tentou e falhou (`failed`). Ausente ou `pending` = espera o botão. */
+  status?: PendingStatus;
+  auto_approved?: boolean;
+  result?: unknown;
 }
 
 export type PendingStatus = "pending" | "approved" | "rejected" | "expired" | "executed" | "failed";
@@ -73,7 +77,13 @@ export interface OpcoesHttp {
   timeoutMs?: number;
 }
 
-const esquemaPendingCriada = z.object({ id: z.string().min(1), expires_at: z.string().nullable().optional() });
+const esquemaPendingCriada = z.object({
+  id: z.string().min(1),
+  expires_at: z.string().nullable().optional(),
+  status: z.enum(["pending", "approved", "rejected", "expired", "executed", "failed"]).optional(),
+  auto_approved: z.boolean().optional(),
+  result: z.unknown().optional(),
+});
 const esquemaPendingEstado = z.object({
   id: z.string().min(1),
   status: z.enum(["pending", "approved", "rejected", "expired", "executed", "failed"]),
@@ -134,7 +144,13 @@ export class PainelApiHttp implements PainelApi {
   async criarPendingAction(req: NovaPendingAction): Promise<PendingActionCriada> {
     const { idempotency_key, ...corpo } = req;
     const r = esquemaPendingCriada.parse(await this.#chamar("POST", "pending-actions", undefined, corpo, idempotency_key));
-    return { id: r.id, expires_at: r.expires_at ?? null };
+    return {
+      id: r.id,
+      expires_at: r.expires_at ?? null,
+      ...(r.status !== undefined ? { status: r.status } : {}),
+      ...(r.auto_approved !== undefined ? { auto_approved: r.auto_approved } : {}),
+      ...(r.result !== undefined ? { result: r.result } : {}),
+    };
   }
 
   async lerPendingAction(id: string): Promise<PendingActionEstado> {

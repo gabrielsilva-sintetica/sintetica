@@ -1,0 +1,12 @@
+{
+ "schema": "a2a.colab-job.v1",
+ "name": "teste-job",
+ "project": "painel-a2a",
+ "run": {
+  "script": "agentes/colab/receitas/converter_imagens.py",
+  "timeout_minutes": 10
+ },
+ "log": {
+  "path": "logs/colab/teste-job"
+ }
+}

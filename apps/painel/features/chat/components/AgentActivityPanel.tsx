@@ -1,0 +1,150 @@
+'use client';
+
+import React from 'react';
+import { AgentLayer, ToolCallItem, AgentTarget } from '../types';
+import { AgentLayerIndicator } from './AgentLayerIndicator';
+import { RoutingGraph } from './RoutingGraph';
+import { ToolExecutionTimeline } from './ToolExecutionTimeline';
+import { Activity, X } from 'lucide-react';
+
+interface AgentActivityPanelProps {
+  currentLayer: AgentLayer;
+  currentModel: string;
+  isThinking?: boolean;
+  delegated?: boolean;
+  activeAgent?: AgentTarget | null;
+  lastDispatchedAgent?: AgentTarget | null;
+  isDispatching?: boolean;
+  tools: ToolCallItem[];
+  onOpenPacket?: (code: string) => void;
+  onCloseMobile?: () => void;
+}
+
+export const AgentActivityPanel: React.FC<AgentActivityPanelProps> = ({
+  currentLayer,
+  currentModel,
+  isThinking = false,
+  delegated = false,
+  activeAgent = null,
+  lastDispatchedAgent = null,
+  isDispatching = false,
+  tools,
+  onOpenPacket,
+  onCloseMobile,
+}) => {
+  return (
+    <aside
+      data-testid="agent-activity-panel"
+      role="complementary"
+      aria-label="Painel Trabalho dos Agentes"
+      tabIndex={0}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        backgroundColor: 'var(--bg-surface, #0a0a0c)',
+        borderLeft: '1px solid var(--border-color, rgba(255, 255, 255, 0.08))',
+        overflowY: 'auto',
+        padding: '16px',
+        gap: '16px',
+      }}
+    >
+      {/* Cabeçalho do Painel */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          borderBottom: '1px solid var(--border-color, rgba(255, 255, 255, 0.08))',
+          paddingBottom: '12px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Activity size={16} color="var(--accent-glow, #a855f7)" />
+          <h2
+            style={{
+              margin: 0,
+              fontSize: '14px',
+              fontWeight: 600,
+              color: 'var(--text-primary, #fff)',
+            }}
+          >
+            Trabalho dos Agentes
+          </h2>
+        </div>
+
+        {onCloseMobile && (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Fechar painel de atividade dos agentes"
+            style={{
+              background: 'none',
+              border: 'none',
+              color: 'var(--text-muted, #8e8e93)',
+              cursor: 'pointer',
+              padding: '4px',
+            }}
+          >
+            <X size={16} />
+          </button>
+        )}
+      </div>
+
+      {/* 1. Indicador da Camada Pensando */}
+      <div>
+        <span
+          style={{
+            display: 'block',
+            fontSize: '11px',
+            fontFamily: 'var(--font-mono, monospace)',
+            textTransform: 'uppercase',
+            color: 'var(--text-muted, #8e8e93)',
+            marginBottom: '6px',
+          }}
+        >
+          Camada Ativa
+        </span>
+        <AgentLayerIndicator
+          layer={currentLayer}
+          model={currentModel}
+          isThinking={isThinking}
+          delegated={delegated}
+        />
+      </div>
+
+      {/* 2. Grafo de Roteamento Animado */}
+      <div>
+        <RoutingGraph
+          activeAgent={activeAgent}
+          lastDispatchedAgent={lastDispatchedAgent}
+          isDispatching={isDispatching}
+        />
+      </div>
+
+      {/* 3. Linha do Tempo das Ferramentas */}
+      <div style={{ flex: 1, minHeight: 0 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '8px',
+          }}
+        >
+          <span
+            style={{
+              fontSize: '11px',
+              fontFamily: 'var(--font-mono, monospace)',
+              textTransform: 'uppercase',
+              color: 'var(--text-muted, #8e8e93)',
+            }}
+          >
+            Ferramentas Acionadas ({tools.length})
+          </span>
+        </div>
+        <ToolExecutionTimeline tools={tools} onOpenPacket={onOpenPacket} />
+      </div>
+    </aside>
+  );
+};

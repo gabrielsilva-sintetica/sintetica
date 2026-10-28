@@ -1,0 +1,16 @@
+{
+ "schema": "a2a.colab-job.v1",
+ "name": "teste-job",
+ "project": "painel-a2a",
+ "run": {
+  "command": [
+   "bash",
+   "-lc",
+   "echo oi"
+  ],
+  "timeout_minutes": 5
+ },
+ "log": {
+  "path": "logs/colab/teste-job"
+ }
+}

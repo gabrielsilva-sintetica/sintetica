@@ -1,0 +1,43 @@
+{
+  "b2_1_build": true,
+  "b2_2_progress_latency_ms": 21,
+  "b2_3_rotation_updated": true,
+  "b2_4_action_confirmation": true,
+  "b2_5_axe_violations": {
+    "/projetos": {
+      "total": 1,
+      "serious_or_critical": 0,
+      "details": []
+    },
+    "/tarefas": {
+      "total": 1,
+      "serious_or_critical": 0,
+      "details": []
+    },
+    "/agentes": {
+      "total": 1,
+      "serious_or_critical": 0,
+      "details": []
+    },
+    "/execucoes": {
+      "total": 0,
+      "serious_or_critical": 0,
+      "details": []
+    }
+  },
+  "b2_5_keyboard_nav": true,
+  "b2_6_screenshots": [
+    "projetos-375.png",
+    "tarefas-375.png",
+    "agentes-375.png",
+    "execucoes-375.png",
+    "projetos-768.png",
+    "tarefas-768.png",
+    "agentes-768.png",
+    "execucoes-768.png",
+    "projetos-1440.png",
+    "tarefas-1440.png",
+    "agentes-1440.png",
+    "execucoes-1440.png"
+  ]
+}

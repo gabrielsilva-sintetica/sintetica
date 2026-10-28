@@ -1,0 +1,38 @@
+{
+  "schema": "a2a.packet.v1",
+  "code": "PKT-20261028-099",
+  "project": "painel-a2a",
+  "title": "Packet inválido sem testes ou critérios mecânicos",
+  "assignee": {
+    "tool": "cursor_cloud",
+    "reason": "Teste de rejeição estrita"
+  },
+  "repo": "gabrielsilva-sintetica/sintetica",
+  "branch": "feat/invalido",
+  "ref_commit": "fe486c7",
+  "objective_md": "Este packet é propositalmente inválido porque só possui critério de aceite subjetivo/manual sem comando de teste.",
+  "read": [
+    "README.md"
+  ],
+  "touch": [
+    "agentes/cursor/tmp.txt"
+  ],
+  "do_not_touch": [
+    "main"
+  ],
+  "invariants": [
+    "Nenhum segredo"
+  ],
+  "acceptance": [
+    {
+      "id": "ACC-01",
+      "check": "O código parece bom aos olhos de quem olha",
+      "verify": "manual"
+    }
+  ],
+  "budget_hint": {
+    "layer": "scout",
+    "max_minutes": 5,
+    "max_usd": 0.10
+  }
+}

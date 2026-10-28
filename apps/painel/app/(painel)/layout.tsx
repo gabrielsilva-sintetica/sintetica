@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { AppShell } from '@painel/ui';
+import { useRouter, usePathname } from 'next/navigation';
+import { AppShell, ToastProvider } from '@painel/ui';
 
 export default function PainelLayout({
   children,
@@ -10,6 +10,7 @@ export default function PainelLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [userEmail, setUserEmail] = useState<string>('operador@sintetica.ai');
 
   useEffect(() => {
@@ -33,8 +34,15 @@ export default function PainelLayout({
   };
 
   return (
-    <AppShell userEmail={userEmail} onLogout={handleLogout}>
-      {children}
-    </AppShell>
+    <ToastProvider>
+      <AppShell
+        userEmail={userEmail}
+        currentPath={pathname || '/'}
+        onLogout={handleLogout}
+        sseStatus="connected"
+      >
+        {children}
+      </AppShell>
+    </ToastProvider>
   );
 }

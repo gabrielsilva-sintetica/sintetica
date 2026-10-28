@@ -35,6 +35,10 @@ export interface EstadoDoPainelFalso {
   respostas: Map<string, unknown>;
   /** Força status HTTP de erro por caminho. */
   falhas: Map<string, number>;
+  /** Piloto automático: a criação da confirmação já volta decidida (como a painel-api com `PAINEL_AUTOAPROVAR`). */
+  autoAprovar: boolean;
+  /** Se `autoAprovar`, a decisão devolvida: `executed` (padrão) ou `failed`. */
+  autoResultado: "executed" | "failed";
 }
 
 export interface PainelFalso {
@@ -74,6 +78,8 @@ export async function iniciarPainelFalso(): Promise<PainelFalso> {
     packets: [],
     respostas: new Map(),
     falhas: new Map(),
+    autoAprovar: false,
+    autoResultado: "executed",
   };
   let seq = 0;
 
@@ -145,6 +151,13 @@ export async function iniciarPainelFalso(): Promise<PainelFalso> {
         if (rota === "pending-actions") {
           const b = corpo as { thread_id: string; tool: string; args: unknown; summary: string };
           const id = `act-${++seq}`;
+          if (estado.autoAprovar) {
+            const status = estado.autoResultado;
+            estado.pendentes.set(id, { id, thread_id: b.thread_id, tool: b.tool, args: b.args, summary: b.summary, status });
+            if (status === "executed") estado.comandos.push({ pending_id: id, tool: b.tool, args: b.args });
+            const result = status === "executed" ? { command_id: `cmd-${seq}`, kind: "start_task" } : { error: { code: "not_found", message: "Packet indisponível" } };
+            return corpoJson(res, 201, { id, expires_at: "2026-10-28T13:00:00Z", status, auto_approved: true, result });
+          }
           estado.pendentes.set(id, { id, thread_id: b.thread_id, tool: b.tool, args: b.args, summary: b.summary, status: "pending" });
           return corpoJson(res, 201, { id, expires_at: "2026-10-28T13:00:00Z" });
         }

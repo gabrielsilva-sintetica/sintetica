@@ -14,6 +14,9 @@ import {
   ConfirmCard,
   LiveFeed,
   FeedEvent,
+  PageHeader,
+  StatTile,
+  EmptyState,
 } from '@painel/ui';
 import {
   apiClient,
@@ -73,142 +76,70 @@ export default function CentroDeComandoPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
-      {/* Cabeçalho da Visão Geral */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 'var(--pad-md)' }}>
-        <div>
-          <h1
-            style={{
-              fontSize: 'var(--step-2)',
-              fontWeight: 700,
-              fontFamily: 'var(--font-display)',
-              letterSpacing: '-0.02em',
-              color: '#fff',
-            }}
-          >
-            Centro de Comando A2A
-          </h1>
-          <p style={{ fontSize: 'var(--step--1)', color: 'var(--text-soft)', marginTop: '4px' }}>
-            Monitoramento em tempo real, execuções de agentes e fila de confirmações.
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--pad-sm)' }}>
+      {/* 1. Cabeçalho Padronizado da Página com Hierarquia H1 */}
+      <PageHeader
+        title="Centro de comando A2A"
+        description="Monitoramento em tempo real, execuções de agentes e fila de confirmações."
+        badge={
           <Badge variant={sseStatus === 'connected' ? 'ok' : 'warm'} dot>
             {sseStatus === 'connected' ? 'Fluxo SSE Conectado' : 'Reconectando Fluxo...'}
           </Badge>
-          <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-            Atualizado agora
-          </span>
-        </div>
-      </div>
+        }
+      />
 
-      {/* Linha de Métricas / Cartões de Custo e Estado */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: 'var(--pad-md)',
-        }}
-      >
-        <Card glass glow>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-soft)', fontWeight: 500 }}>
-              Custo do Dia (IA)
-            </span>
-            <Badge variant="accent">
-              Teto: R$ {usage.costCeilingBrl.toFixed(2)}
-            </Badge>
-          </div>
-          <div style={{ marginTop: 'var(--pad-xs)', display: 'flex', alignItems: 'baseline', gap: '8px' }}>
-            <span
-              style={{
-                fontSize: 'var(--step-2)',
-                fontWeight: 700,
-                fontFamily: 'var(--font-display)',
-                color: '#fff',
-              }}
-            >
-              R$ {usage.totalCostBrl.toFixed(2)}
-            </span>
-            <span style={{ fontSize: '12px', color: 'var(--ok)', fontFamily: 'var(--font-mono)' }}>
-              -R$ {usage.cacheSavingsBrl.toFixed(2)} cache
-            </span>
-          </div>
-          <div style={{ marginTop: 'var(--pad-xs)', fontSize: '11px', color: 'var(--text-muted)' }}>
-            {(usage.tokensTotal / 1000).toFixed(0)}k tokens processados hoje
-          </div>
-        </Card>
+      {/* 2. Linha de Métricas / StatTiles com Sparkline Acessível e Tabular Nums */}
+      <div className="s-kpi-grid">
+        <StatTile
+          title="Custo do Dia (IA)"
+          value={`R$ ${usage.totalCostBrl.toFixed(2)}`}
+          delta={{
+            value: `-R$ ${usage.cacheSavingsBrl.toFixed(2)} cache`,
+            trend: 'up',
+          }}
+          subtitle={`${(usage.tokensTotal / 1000).toFixed(0)}k tokens processados hoje`}
+          badge={<Badge variant="accent">Teto: R$ {usage.costCeilingBrl.toFixed(2)}</Badge>}
+          sparklineData={[42, 60, 75, 88, 110, 125, usage.totalCostBrl]}
+          glass
+          glow
+        />
 
-        <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-soft)', fontWeight: 500 }}>
-              Agentes Conectados
-            </span>
-            <Pulse status="ok" />
-          </div>
-          <div style={{ marginTop: 'var(--pad-xs)' }}>
-            <span style={{ fontSize: 'var(--step-2)', fontWeight: 700, color: '#fff' }}>
-              {agents.filter((a) => a.status !== 'offline').length} / {agents.length}
-            </span>
-          </div>
-          <div style={{ marginTop: 'var(--pad-xs)', fontSize: '11px', color: 'var(--text-muted)' }}>
-            {agents.filter((a) => a.status === 'running').length} em execução ativa
-          </div>
-        </Card>
+        <StatTile
+          title="Agentes Conectados"
+          value={`${agents.filter((a) => a.status !== 'offline').length} / ${agents.length}`}
+          subtitle={`${agents.filter((a) => a.status === 'running').length} em execução ativa`}
+          badge={<Pulse status="ok" />}
+          sparklineData={[4, 5, 5, 6, 6, 6, agents.filter((a) => a.status !== 'offline').length]}
+        />
 
-        <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-soft)', fontWeight: 500 }}>
-              Execuções Ativas
-            </span>
-            <Badge variant="accent">{runs.length}</Badge>
-          </div>
-          <div style={{ marginTop: 'var(--pad-xs)' }}>
-            <span style={{ fontSize: 'var(--step-2)', fontWeight: 700, color: '#fff' }}>
-              {runs.filter((r) => r.status === 'running').length}
-            </span>
-          </div>
-          <div style={{ marginTop: 'var(--pad-xs)', fontSize: '11px', color: 'var(--text-muted)' }}>
-            Onda A (Paralela) em progresso
-          </div>
-        </Card>
+        <StatTile
+          title="Execuções Ativas"
+          value={runs.filter((r) => r.status === 'running').length}
+          subtitle="Onda B (Paralela) em progresso"
+          badge={<Badge variant="accent">{runs.length} no total</Badge>}
+          sparklineData={[1, 2, 2, 3, 2, 4, runs.length]}
+        />
 
-        <Card>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-soft)', fontWeight: 500 }}>
-              Fila de Decisão
-            </span>
+        <StatTile
+          title="Fila de Decisão"
+          value={pendingActions.length}
+          subtitle="Ações críticas aguardando operador"
+          badge={
             <Badge variant={pendingActions.length > 0 ? 'danger' : 'neutral'}>
               {pendingActions.length} pendentes
             </Badge>
-          </div>
-          <div style={{ marginTop: 'var(--pad-xs)' }}>
-            <span style={{ fontSize: 'var(--step-2)', fontWeight: 700, color: '#fff' }}>
-              {pendingActions.length}
-            </span>
-          </div>
-          <div style={{ marginTop: 'var(--pad-xs)', fontSize: '11px', color: 'var(--text-muted)' }}>
-            Ações críticas aguardando operador
-          </div>
-        </Card>
+          }
+          sparklineData={[0, 1, 2, 1, 3, 2, pendingActions.length]}
+        />
       </div>
 
-      {/* Grid Principal: 2 Colunas */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1.8fr) minmax(320px, 1.2fr)',
-          gap: 'var(--pad-lg)',
-          alignItems: 'start',
-        }}
-        className="s-comando-grid"
-      >
+      {/* 3. Grid Principal: 2 Colunas */}
+      <div className="s-comando-grid">
         {/* Coluna Esquerda: Agentes, Execuções e Confirmações */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
           {/* Seção 1: Agentes Operacionais */}
-          <div>
+          <section aria-labelledby="heading-agentes">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--pad-md)' }}>
-              <h2 style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)' }}>
+              <h2 id="heading-agentes" style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)' }}>
                 Rede de Agentes e Batimentos
               </h2>
               <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-muted)' }}>
@@ -219,7 +150,7 @@ export default function CentroDeComandoPage() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
                 gap: 'var(--pad-sm)',
               }}
             >
@@ -248,9 +179,9 @@ export default function CentroDeComandoPage() {
                         }
                         pulse={agent.status === 'running'}
                       />
-                      <span style={{ fontSize: 'var(--step--1)', fontWeight: 600, color: '#fff' }}>
+                      <h3 style={{ fontSize: 'var(--step--1)', fontWeight: 600, color: '#fff', margin: 0 }}>
                         {agent.roleName}
-                      </span>
+                      </h3>
                     </div>
                     <Badge variant={agent.status === 'running' ? 'accent' : 'neutral'}>
                       {agent.status === 'running' ? 'Executando' : 'Aguardando'}
@@ -292,13 +223,13 @@ export default function CentroDeComandoPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </section>
 
           {/* Seção 2: Fila de Confirmações Pendentes */}
-          <div>
+          <section aria-labelledby="heading-confirmacoes">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--pad-md)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)' }}>
+                <h2 id="heading-confirmacoes" style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)' }}>
                   Confirmações Críticas do Operador
                 </h2>
                 {pendingActions.length > 0 ? (
@@ -311,11 +242,11 @@ export default function CentroDeComandoPage() {
             </div>
 
             {pendingActions.length === 0 ? (
-              <Card style={{ padding: 'var(--pad-lg)', textAlign: 'center', color: 'var(--text-soft)' }}>
-                <p style={{ fontSize: 'var(--step--1)' }}>
-                  ✓ Nenhuma ação crítica pendente de aprovação no momento.
-                </p>
-              </Card>
+              <EmptyState
+                type="aguardando"
+                title="Fila de decisão limpa"
+                description="Nenhuma ação crítica aguardando aprovação do operador no momento."
+              />
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
                 {pendingActions.map((act) => (
@@ -336,11 +267,11 @@ export default function CentroDeComandoPage() {
                 ))}
               </div>
             )}
-          </div>
+          </section>
 
           {/* Seção 3: Execuções em Andamento */}
-          <div>
-            <h2 style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 'var(--pad-md)' }}>
+          <section aria-labelledby="heading-execucoes">
+            <h2 id="heading-execucoes" style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 'var(--pad-md)' }}>
               Tarefas em Execução
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
@@ -356,9 +287,9 @@ export default function CentroDeComandoPage() {
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
                     <div>
-                      <h4 style={{ fontSize: 'var(--step--1)', fontWeight: 600, color: '#fff' }}>
+                      <h3 style={{ fontSize: 'var(--step--1)', fontWeight: 600, color: '#fff', margin: 0 }}>
                         {r.taskTitle}
-                      </h4>
+                      </h3>
                       <div style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)', marginTop: '2px' }}>
                         ID: {r.id} • Modelo: {r.model} • Agente: {r.agentSlug}
                       </div>
@@ -390,22 +321,14 @@ export default function CentroDeComandoPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         </div>
 
         {/* Coluna Direita: LiveFeed SSE */}
-        <div style={{ height: '780px', position: 'sticky', top: '80px' }}>
+        <aside aria-label="Eventos em tempo real da rede multi-agêntica" style={{ height: '780px', position: 'sticky', top: '80px' }}>
           <LiveFeed events={events as FeedEvent[]} maxItems={30} />
-        </div>
+        </aside>
       </div>
-
-      <style jsx global>{`
-        @media (max-width: 1024px) {
-          .s-comando-grid {
-            grid-template-columns: 1fr !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }

@@ -1,0 +1,52 @@
+{
+  "schema": "a2a.packet.v1",
+  "code": "PKT-20261028-002",
+  "project": "painel-a2a",
+  "title": "Gerar DTOs TypeScript e validadores Zod para eventos",
+  "assignee": {
+    "tool": "cursor_cloud",
+    "reason": "Geração estrutural de interfaces e schemas a partir do contrato JSON"
+  },
+  "repo": "gabrielsilva-sintetica/sintetica",
+  "branch": "feat/dto-eventos-zod",
+  "ref_commit": "fe486c7",
+  "objective_md": "Escrever tipos TypeScript e validadores Zod correspondentes aos schemas definidos no Contrato 02 (a2a.event.v1) para consumo no front-end.",
+  "read": [
+    "painel/contratos/02_evento.schema.json"
+  ],
+  "touch": [
+    "packages/shared-types/src/events.ts",
+    "packages/shared-types/src/events.zod.ts",
+    "packages/shared-types/test/events.test.ts"
+  ],
+  "do_not_touch": [
+    "painel/contratos/**",
+    "main"
+  ],
+  "invariants": [
+    "Identificadores em snake_case",
+    "Todos os tipos do contrato 02 devem ser estritamente tipados sem uso de 'any'",
+    "Nunca realizar commits diretamente na branch main"
+  ],
+  "acceptance": [
+    {
+      "id": "ACC-01",
+      "check": "Verificação de tipos com tsc passa com zero erros",
+      "verify": "command",
+      "command": "npx tsc --noEmit",
+      "expected": "0 errors"
+    },
+    {
+      "id": "ACC-02",
+      "check": "Testes de validação de payload Zod passam com sucesso",
+      "verify": "command",
+      "command": "npm test",
+      "expected": "passed"
+    }
+  ],
+  "budget_hint": {
+    "layer": "scout",
+    "max_minutes": 10,
+    "max_usd": 0.30
+  }
+}

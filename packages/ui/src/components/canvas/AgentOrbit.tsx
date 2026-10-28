@@ -10,9 +10,9 @@ export interface AgentRoleView {
 }
 
 export const AgentOrbit: React.FC<{
-  readonly roles: readonly AgentRoleView[];
-  readonly core: React.ReactNode;
-}> = ({ roles, core }) => {
+  readonly roles?: readonly AgentRoleView[];
+  readonly core?: React.ReactNode;
+}> = ({ roles = [], core }) => {
   const [active, setActive] = useState<number | null>(null);
 
   return (

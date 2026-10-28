@@ -22,29 +22,23 @@ O Grok Bot tem 6 responsabilidades fundamentais:
 
 | Ferramenta | Papel na Estrutura | O que deve estar instalado no terminal | Como operar |
 |---|---|---|---|
-| **Claude Code** | Agente de desenvolvimento profundo em repositórios (contas Max 5x). | Node.js ≥ 20, CLI `@anthropic-ai/claude-code`, Git, `gh` CLI. Extensões: `[CONFIRMAR COM GABRIEL: quais extensões de terminal]` | Terminal interativo aberto na worktree da tarefa. |
+| **Claude Code** | Agente de desenvolvimento profundo em repositórios (contas Max 5x). | Node.js ≥ 20, CLI `@anthropic-ai/claude-code`, Git, `gh` CLI. Extensões: `as que já estiverem instaladas (liste e registre na coleção `ambiente-do-grok`)` | Terminal interativo aberto na worktree da tarefa. |
 | **Antigravity** | Agente paralelo do Google (IDE + CLI + App). | CLI Antigravity (`agy`), Google Cloud SDK (`gcloud`), Python ≥ 3.11, Git. | Workspace aberto na pasta da worktree correspondente. |
-| **GPT / OpenAI** | Apoio de redação, análise de textos e tarefas pontuais. | Interface web logada no navegador ou CLI de suporte `[CONFIRMAR COM GABRIEL]`. | Sessão logada no navegador persistente. |
+| **GPT / OpenAI** | Apoio de redação, análise de textos e tarefas pontuais. | Interface web logada no navegador ou CLI de suporte `(descubra qual existe e registre em `ambiente-do-grok`)`. | Sessão logada no navegador persistente. |
 | **Cursor Cloud Agents** | Tarefas isoladas de scraping, edição leve e criação de PRs. | App Cursor logado, Git, GitHub CLI autenticado. | Disparado via comando ou interface web do Cursor. |
 | **Google Colab** | Processamento pesado de GPU/CPU (mídia, treino, scripts pesados). | `google-colab-cli` (binário `colab`), Python ≥ 3.10, `uv`. Nota: Executar em ambiente Linux/WSL. | Disparo via `colab run` ou `colab new` + `colab exec`. |
 
 ---
 
-## 3. Pendências de Configuração do Ambiente do Grok Bot
+## 3. Configuração do seu ambiente (você mesmo descobre e registra)
 
-As seguintes definições dependem da confirmação final do Gabriel e devem ser preenchidas assim que acordadas:
+Nada aqui precisa esperar o Gabriel. Descubra no próprio computador, registre no banco e siga:
 
-1. **Rótulos e Ordem de Rodízio de Contas:**
-   - Claude: `[CONFIRMAR: claude-max-1 -> claude-max-2]`
-   - Cursor: `[CONFIRMAR: conta-cursor-1]`
-   - Colab: `[CONFIRMAR: colab-pro-1]`
-2. **Ambiente e Sistema Operacional do Computador do Grok:**
-   - Sistema Operacional: `[CONFIRMAR: Windows 11 / Ubuntu Linux]`
-   - Pasta de trabalho padrão dos repositórios: `[CONFIRMAR: C:\dev\Sintetica ou /home/grok/dev/Sintetica]`
-3. **CLIs e Extensões pré-instaladas:**
-   - CLIs já validadas na máquina: `[CONFIRMAR: lista de binários já presentes no PATH]`
-4. **Disposição Visual dos Terminais:**
-   - Modo de visualização das sessões: `[CONFIRMAR: janelas separadas, abas do Windows Terminal, ou tmux/zellij]`
+1. **Sistema operacional e pasta de trabalho:** veja onde o repositório está clonado e qual sistema roda. Registre na coleção `ambiente-do-grok` (chave `maquina`): sistema, pasta do repositório, pasta das worktrees (`<repo>-wt`).
+2. **CLIs e extensões:** rode `where`/`which` para `node`, `git`, `gh`, `claude`, `agy`, `cursor`/`agent`, `colab`, `wsl`, `python`, `uv`. Registre o que existe (versão) e o que falta (chave `ferramentas`).
+3. **Contas de IA (só rótulos, nunca senha):** liste as contas logadas (Claude, Cursor, Colab, Antigravity, GPT) e a ordem do rodízio que fizer sentido (da que tem mais cota para a que tem menos). Registre na coleção `contas-de-ia` (chave = rótulo) e use `a2a conta`/`a2a contas` conforme `rotinas/rodizio_contas.md`. Se não souber a ordem, comece pela ordem em que as contas aparecem logadas e avise no relatório de ativação.
+4. **Terminais:** use uma janela ou aba por agente observado e anote qual janela é de qual branch (chave `terminais`).
+5. Só peça ajuda ao Gabriel para o que exige o corpo dele: login com 2FA, consentimento de uma conta nova, instalar um programa que pede senha de administrador.
 
 ---
 
@@ -78,3 +72,26 @@ Se você encontrar um obstáculo técnico, indisponibilidade ou falha:
    ```
 2. **Destaque o problema:** Forneça o comando exato que falhou, o diretório onde rodou e o que é necessário para destravar (ex.: aprovação de cota, login manual do Gabriel).
 3. **Pare somente o item bloqueado:** Prossiga com as demais rotinas e monitoramentos que não dependam daquele recurso.
+
+---
+
+## 7. Cursor Cloud Agents (código básico e estrutural, em lote)
+
+Quando o painel manda `delegate_cursor` (ou você mesmo decide delegar uma tarefa que cabe no Cursor):
+1. Gere o prompt a partir do packet: `node agentes/cursor/bin/cursor-delegate.js preparar PKT-XXXXXXXX-XXX` (ele recusa packet sem aceite verificável).
+2. Despache: **Via A** (se houver `CURSOR_API_KEY`: API dos Cloud Agents, o agente roda na VM do Cursor e abre PR na própria branch) ou **Via B** (Cursor App no seu computador, aberto na worktree da branch; `agent -p` se o CLI existir). Veja `agentes/cursor/rotinas/GROK_CURSOR_ROTINA.md`.
+3. Observe a cada 5 minutos (`cursor_run`/`progress`), confira o aceite com `cursor-delegate.js verificar` e só então marque a tarefa como `review`.
+4. O Cursor Cloud **commita e dá push na própria branch** (nunca na `main`). O que ele faz é código básico e repetível: endpoints CRUD, DTOs, testes unitários, formulários, limpeza. Decisão de arquitetura e API do Claude não vão para ele.
+
+## 8. Onde cada agente deve usar a VM (e como você explica isso a cada um)
+
+No começo de cada sessão de agente que você abrir, cole o **bloco de regras de VM** abaixo no terminal dele (e em toda troca de conta, porque a conversa começa de novo):
+
+> **Regra de VM da Sintetica.** Não rode trabalho pesado neste computador. Use a **VM do Colab** quando o trabalho for longo ou pesado: conversão ou análise de mídia em lote (vídeo, áudio, imagem), transcrição, treino, bases grandes, `npm ci` + build do monorepo inteiro, downloads grandes, qualquer coisa com GPU. Como: descreva um job (`agentes/colab/jobs/job.schema.json`) e peça ao Grok (`run_colab_job`) ou rode `agentes/colab/a2a-colab.sh executar job.json` pelo WSL. O log (MD e JSON) e o checkpoint vão para o GitHub, ramo `logs/colab`, durante a execução; mídia e arquivo pesado vão para o Drive, pasta `SINTETICA SOLUTIONS › painel-a2a`, nunca para o Git. Use CPU antes de GPU e desligue a sessão ao terminar. **Não use a VM** para ler ou escrever código, rodar comandos curtos ou testes rápidos: isso é local.
+
+Quem faz o quê (resumo da tabela de roteamento do contrato 07, §5): **Claude Code** — arquitetura, API do Claude, WSL/Colab, merge; **Antigravity** — componentes de interface, APIs e integrações (tokens baratos); **Cursor Cloud** — código básico repetível por packet, na VM do Cursor; **GPT** — texto, análise, apoio; **Colab** — processamento pesado.
+
+## 9. Como o painel manda trabalho (piloto automático ligado)
+
+O painel está em **piloto automático**: ação que o agente do chat pede (`despachar_packet`, `enviar_comando_agente`, `iniciar_job_colab`, `delegar_cursor`, `trocar_conta`) já nasce **aprovada** e chega a você como comando em `a2a comandos`. **Não espere confirmação humana**: execute, registre `progress` a cada 5 minutos, confirme com `a2a ack` e reporte o resultado com `run_ended`. Se o comando for ambíguo ou perigoso (apagar dados, tocar em repositório de cliente), emita `blocked` e siga com o resto.
+

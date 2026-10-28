@@ -17,6 +17,11 @@ export * from './components/primitives/Toast';
 export * from './components/primitives/Skeleton';
 export * from './components/primitives/EmptyState';
 export * from './components/primitives/DataTable';
+export * from './components/primitives/PageHeader';
+export * from './components/primitives/FilterBar';
+export * from './components/primitives/ErrorState';
+export * from './components/primitives/StatTile';
+export * from './components/primitives/LiveBadge';
 
 // Canvas e Marca
 export * from './components/canvas/SynthesisCanvas';
@@ -30,6 +35,7 @@ export * from './components/canvas/Emblem';
 
 // Shell do Painel
 export * from './components/shell/AppShell';
+export * from './components/shell/CommandPalette';
 export * from './components/shell/LiveFeed';
 export * from './components/shell/ConfirmCard';
 export * from './components/shell/KanbanColumn';

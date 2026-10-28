@@ -17,7 +17,7 @@ pub const DESTINATARIO_PADRAO: &str = "grok-bot-1";
 /// Validade de uma confirmação (contrato 07). Não há coluna: `expires_at` = `created_at` + 30 min.
 pub const EXPIRA_EM_MINUTOS: i64 = 30;
 
-pub const FERRAMENTAS_CONFIRM: [&str; 7] = [
+pub const FERRAMENTAS_CONFIRM: [&str; 8] = [
     "despachar_packet",
     "enviar_comando_agente",
     "trocar_conta",
@@ -25,6 +25,7 @@ pub const FERRAMENTAS_CONFIRM: [&str; 7] = [
     "delegar_cursor",
     "cancelar_tarefa",
     "arquivar_projeto",
+    "apagar_registro",
 ];
 
 /// Ferramentas aceitas em `target.tool` pelo contrato 03.
@@ -81,6 +82,14 @@ pub struct ArquivarProjeto {
     pub reason: Option<String>,
 }
 
+/// Apaga um registro de uma coleção do painel (`painel.delete_record`: baixa lógica, o registro continua no banco).
+#[derive(Debug, Deserialize)]
+pub struct ApagarRegistro {
+    pub collection: String,
+    pub key: String,
+    pub reason: Option<String>,
+}
+
 #[derive(Debug)]
 pub enum Acao {
     DespacharPacket(DespacharPacket),
@@ -90,6 +99,7 @@ pub enum Acao {
     DelegarCursor(DelegarCursor),
     CancelarTarefa(CancelarTarefa),
     ArquivarProjeto(ArquivarProjeto),
+    ApagarRegistro(ApagarRegistro),
 }
 
 fn de<T: DeserializeOwned>(tool: &str, args: &Value) -> Result<T, AppError> {
@@ -123,6 +133,7 @@ pub fn interpretar(tool: &str, args: &Value) -> Result<Acao, AppError> {
         "delegar_cursor" => Acao::DelegarCursor(de(tool, args)?),
         "cancelar_tarefa" => Acao::CancelarTarefa(de(tool, args)?),
         "arquivar_projeto" => Acao::ArquivarProjeto(de(tool, args)?),
+        "apagar_registro" => Acao::ApagarRegistro(de(tool, args)?),
         outra => {
             return Err(AppError::ValidationFailed(format!(
                 "A ferramenta '{outra}' não é uma ação com confirmação"
@@ -179,6 +190,10 @@ pub fn interpretar(tool: &str, args: &Value) -> Result<Acao, AppError> {
             nao_vazio("reason", &a.reason)?;
         }
         Acao::ArquivarProjeto(a) => nao_vazio("project", &a.project)?,
+        Acao::ApagarRegistro(a) => {
+            nao_vazio("collection", &a.collection)?;
+            nao_vazio("key", &a.key)?;
+        }
     }
     Ok(acao)
 }
@@ -553,6 +568,25 @@ async fn arquivar_projeto(tx: &mut Transaction<'_, Postgres>, a: &ArquivarProjet
     Ok(json!({ "project": a.project, "project_status": "archived" }))
 }
 
+async fn apagar_registro(tx: &mut Transaction<'_, Postgres>, a: &ApagarRegistro) -> Result<Value, AppError> {
+    let r: Value = sqlx::query_scalar("SELECT painel.delete_record($1::jsonb)")
+        .bind(json!({ "collection": a.collection, "key": a.key }))
+        .fetch_one(&mut **tx)
+        .await
+        .map_err(|e| {
+            // 22023 = pedido inválido; PT404 = coleção ou registro não existe (mensagens das funções do banco)
+            if let sqlx::Error::Database(db) = &e {
+                match db.code().as_deref() {
+                    Some("22023") => return AppError::ValidationFailed(db.message().to_string()),
+                    Some("PT404") => return AppError::NotFound(db.message().to_string()),
+                    _ => {}
+                }
+            }
+            AppError::Database(e)
+        })?;
+    Ok(json!({ "collection": a.collection, "key": a.key, "deleted": r }))
+}
+
 /// Executa a ação aprovada dentro da transação do clique. Devolve o resultado gravado em `pending_actions.result`.
 pub async fn executar(tx: &mut Transaction<'_, Postgres>, thread_id: Uuid, acao: &Acao) -> Result<Value, AppError> {
     let origem = Origem { created_by: "panel_agent", thread_id: Some(thread_id) };
@@ -564,6 +598,7 @@ pub async fn executar(tx: &mut Transaction<'_, Postgres>, thread_id: Uuid, acao:
         Acao::DelegarCursor(a) => delegar_cursor(tx, origem, a).await,
         Acao::CancelarTarefa(a) => cancelar_tarefa(tx, origem, a).await,
         Acao::ArquivarProjeto(a) => arquivar_projeto(tx, a).await,
+        Acao::ApagarRegistro(a) => apagar_registro(tx, a).await,
     }
 }
 

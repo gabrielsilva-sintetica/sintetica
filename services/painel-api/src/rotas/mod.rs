@@ -3,6 +3,8 @@ pub mod auth;
 pub mod chat;
 pub mod health;
 pub mod interno;
+pub mod interno_colecoes;
+pub mod interno_repo;
 pub mod painel;
 pub mod stream;
 

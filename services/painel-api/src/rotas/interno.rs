@@ -44,6 +44,9 @@ pub fn rotas() -> Router<AppState> {
         .route("/packets", post(rascunhar_packet))
         .route("/pending-actions", post(criar_pending_action))
         .route("/pending-actions/{id}", get(ler_pending_action))
+        // B10: repositório vivo e coleções/conexões/pendências (módulos próprios)
+        .merge(super::interno_repo::rotas())
+        .merge(super::interno_colecoes::rotas())
 }
 
 // ---------------------------------------------------------------- credencial
@@ -878,22 +881,62 @@ async fn rascunhar_packet(
     let body = Value::Object(packet);
     let p = TaskPacket::validar_valor_json(&body)?;
 
-    let task_id: Uuid = sqlx::query_scalar(
+    // Se o agente já criou a tarefa (mesmo projeto e mesmo título, ainda sem packet), o packet **assume** essa tarefa em vez
+    // de criar outra igual (o teste vivo de 2026-10-28 mostrou duas tarefas "BFF com SSE sem buffer").
+    let existente: Option<Uuid> = sqlx::query_scalar(
         r#"
-        INSERT INTO painel.tasks (project_id, title, description_md, status, branch, ref_commit, acceptance, budget_hint, source)
-        VALUES ($1, $2, $3, 'ready', $4, $5, $6, $7, 'chat')
-        RETURNING id
+        SELECT t.id FROM painel.tasks t
+         WHERE t.project_id = $1 AND lower(t.title) = lower($2) AND t.status IN ('backlog', 'ready')
+           AND NOT EXISTS (SELECT 1 FROM painel.packets pk WHERE pk.task_id = t.id)
+         ORDER BY t.created_at DESC LIMIT 1
+         FOR UPDATE
         "#,
     )
     .bind(project_id)
     .bind(&p.title)
-    .bind(&p.objective_md)
-    .bind(&p.branch)
-    .bind(&p.ref_commit)
-    .bind(serde_json::to_value(&p.acceptance).unwrap_or_else(|_| json!([])))
-    .bind(serde_json::to_value(&p.budget_hint).unwrap_or_else(|_| json!({})))
-    .fetch_one(&mut *tx)
+    .fetch_optional(&mut *tx)
     .await?;
+    let acceptance = serde_json::to_value(&p.acceptance).unwrap_or_else(|_| json!([]));
+    let budget = serde_json::to_value(&p.budget_hint).unwrap_or_else(|_| json!({}));
+    let task_id: Uuid = match existente {
+        Some(id) => {
+            sqlx::query(
+                r#"
+                UPDATE painel.tasks
+                   SET status = 'ready', branch = $2, ref_commit = $3, acceptance = $4, budget_hint = $5,
+                       description_md = CASE WHEN coalesce(trim(description_md), '') = '' THEN $6 ELSE description_md END
+                 WHERE id = $1
+                "#,
+            )
+            .bind(id)
+            .bind(&p.branch)
+            .bind(&p.ref_commit)
+            .bind(&acceptance)
+            .bind(&budget)
+            .bind(&p.objective_md)
+            .execute(&mut *tx)
+            .await?;
+            id
+        }
+        None => {
+            sqlx::query_scalar(
+                r#"
+                INSERT INTO painel.tasks (project_id, title, description_md, status, branch, ref_commit, acceptance, budget_hint, source)
+                VALUES ($1, $2, $3, 'ready', $4, $5, $6, $7, 'chat')
+                RETURNING id
+                "#,
+            )
+            .bind(project_id)
+            .bind(&p.title)
+            .bind(&p.objective_md)
+            .bind(&p.branch)
+            .bind(&p.ref_commit)
+            .bind(&acceptance)
+            .bind(&budget)
+            .fetch_one(&mut *tx)
+            .await?
+        }
+    };
     let packet_id: Uuid = sqlx::query_scalar(
         "INSERT INTO painel.packets (code, task_id, body, status) VALUES ($1, $2, $3, 'draft') RETURNING id",
     )
@@ -903,7 +946,7 @@ async fn rascunhar_packet(
     .fetch_one(&mut *tx)
     .await?;
 
-    let resposta = json!({ "code": code, "status": "draft", "packet_id": packet_id, "task_id": task_id });
+    let resposta = json!({ "code": code, "status": "draft", "packet_id": packet_id, "task_id": task_id, "task_reused": existente.is_some() });
     auditar(
         &mut tx,
         &sessao,
@@ -1075,6 +1118,25 @@ async fn criar_pending_action(
     )
     .await?;
     tx.commit().await?;
+    // Piloto automático: a política da instalação aprova na hora (mesma execução do clique: tudo ou nada) e o agente
+    // segue o turno sem esperar o botão. A auditoria ganha uma linha própria do ator `policy`.
+    if state.config.autoaprova(&p.tool) {
+        let d = acoes::decidir(&state, id, true).await?;
+        crate::audit::gravar_audit_log(
+            &state.pool,
+            "policy",
+            "auto_approve_pending_action",
+            Some(&p.tool),
+            json!({ "action_id": id, "status": d.status }),
+        )
+        .await
+        .ok();
+        let mut final_ = resposta;
+        final_["status"] = json!(d.status);
+        final_["auto_approved"] = json!(true);
+        final_["result"] = d.detalhe;
+        return Ok((StatusCode::CREATED, Json(final_)));
+    }
     Ok((StatusCode::CREATED, Json(resposta)))
 }
 

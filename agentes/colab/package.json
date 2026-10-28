@@ -1,0 +1,9 @@
+{
+  "name": "@painel/colab-runner-testes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Testes do runner do Colab: validação de schemas (Ajv) das evidências geradas.",
+  "scripts": { "validar": "node tests/validar.mjs" },
+  "devDependencies": { "ajv": "8.20.0", "ajv-formats": "3.0.1" }
+}

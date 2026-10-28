@@ -1,0 +1,15 @@
+{
+  "schema": "a2a.colab-job.v1",
+  "name": "frontend-videos-quadros",
+  "project": "aprendizado-frontend",
+  "repo": { "url": "https://github.com/gabrielsilva-sintetica/sintetica.git", "ref": "main" },
+  "runtime": {},
+  "setup": { "apt": ["ffmpeg"] },
+  "run": {
+    "script": "agentes/colab/receitas/extrair_quadros.py",
+    "args": ["--entrada", "/content/in/videos", "--cada-segundos", "2"],
+    "timeout_minutes": 120
+  },
+  "outputs": { "paths": ["**/*.jpg", "**/audio.wav"], "max_artifact_mb": 4000 },
+  "log": { "path": "logs/colab/frontend-videos-quadros" }
+}

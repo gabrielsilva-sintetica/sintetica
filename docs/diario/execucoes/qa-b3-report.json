@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-10-28T14:42:01.905Z",
+  "b3_1_bundle_ok": true,
+  "b3_2_secrets_zero": true,
+  "b3_3_packet_schema_ok": true,
+  "b3_4_axe_results": {
+    "colab": {
+      "totalViolations": 0,
+      "severeViolations": 0,
+      "details": []
+    },
+    "continuidade": {
+      "totalViolations": 0,
+      "severeViolations": 0,
+      "details": []
+    },
+    "conexoes": {
+      "totalViolations": 0,
+      "severeViolations": 0,
+      "details": []
+    },
+    "custos": {
+      "totalViolations": 0,
+      "severeViolations": 0,
+      "details": []
+    }
+  },
+  "b3_5_captures_saved": true
+}

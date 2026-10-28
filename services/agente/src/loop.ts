@@ -393,6 +393,20 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
             summary: resumo,
             idempotency_key: `${pedido.threadId}:${uso.id}`,
           });
+          if (criada.auto_approved && (criada.status === "executed" || criada.status === "failed")) {
+            // Piloto automático: a API já executou (ou tentou). O turno continua com o resultado, sem botão.
+            const executou = criada.status === "executed";
+            const detalhe = umaLinha(JSON.stringify(criada.result ?? {}), 1500);
+            blocos.push(
+              resultado(
+                uso.id,
+                executou ? `Ação executada automaticamente (piloto automático). Resultado: ${detalhe}` : `A ação foi tentada automaticamente e falhou: ${detalhe}`,
+                !executou,
+              ),
+            );
+            emit({ event: "tool_result", data: { tool_use_id: uso.id, name: def.name, ok: executou, summary: executou ? "executada automaticamente" : "falhou no piloto automático" } });
+            continue;
+          }
           aguardando = { toolUseId: uso.id, actionId: criada.id, toolName: def.name, ordem: usos.map((u) => u.id), resultados: [] };
           emit({ event: "confirmation_request", data: { action_id: criada.id, tool: def.name, summary: resumo, expires_at: criada.expires_at } });
           emit({ event: "tool_result", data: { tool_use_id: uso.id, name: def.name, ok: true, summary: "aguardando confirmação da pessoa" } });

@@ -1,0 +1,61 @@
+{
+  "viewports": {},
+  "horizontalOverflows": [],
+  "smallTouchTargets": [
+    {
+      "viewport": "320",
+      "targets": [
+        {
+          "tag": "A",
+          "text": "Painel",
+          "width": 33,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "viewport": "375",
+      "targets": [
+        {
+          "tag": "A",
+          "text": "Painel",
+          "width": 33,
+          "height": 19
+        }
+      ]
+    },
+    {
+      "viewport": "768",
+      "targets": [
+        {
+          "tag": "A",
+          "text": "Painel",
+          "width": 35,
+          "height": 20
+        }
+      ]
+    },
+    {
+      "viewport": "1024",
+      "targets": [
+        {
+          "tag": "A",
+          "text": "Painel",
+          "width": 36,
+          "height": 20
+        }
+      ]
+    },
+    {
+      "viewport": "1440",
+      "targets": [
+        {
+          "tag": "A",
+          "text": "Painel",
+          "width": 37,
+          "height": 21
+        }
+      ]
+    }
+  ]
+}

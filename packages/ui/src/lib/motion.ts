@@ -7,9 +7,15 @@ export function systemPrefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+export function isSaveDataActive(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+  return Boolean(conn?.saveData);
+}
+
 export function isMotionOff(): boolean {
   if (typeof document === 'undefined') return true;
-  return systemPrefersReducedMotion();
+  return systemPrefersReducedMotion() || isSaveDataActive();
 }
 
 /** Notifica quando a preferência do sistema muda */

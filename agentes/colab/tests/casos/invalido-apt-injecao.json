@@ -1,0 +1,21 @@
+{
+ "schema": "a2a.colab-job.v1",
+ "name": "teste-job",
+ "project": "painel-a2a",
+ "repo": {
+  "url": "https://github.com/gabrielsilva-sintetica/sintetica.git",
+  "ref": "main"
+ },
+ "run": {
+  "script": "agentes/colab/receitas/converter_imagens.py",
+  "timeout_minutes": 10
+ },
+ "log": {
+  "path": "logs/colab/teste-job"
+ },
+ "setup": {
+  "apt": [
+   "ffmpeg; rm -rf /"
+  ]
+ }
+}

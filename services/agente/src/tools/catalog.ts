@@ -356,8 +356,174 @@ const CONFIRMACOES: ToolDef[] = [
   }),
 ];
 
-/** Ordem do contrato 07 (fixa: mudar a ordem invalida o cache de prompt). */
-export const CATALOGO: readonly ToolDef[] = [...LEITURAS, ...ESCRITAS, ...CONFIRMACOES];
+// ---------- B10: repositório vivo, coleções, conexões e pendências ----------
+/** Caminho de arquivo no repositório (código incluso): sem espaço, sem barra invertida, sem `..`; a API ainda aplica a lista de recusa. */
+const caminhoDeCodigo = z
+  .string()
+  .min(1)
+  .max(300)
+  .regex(/^[^\s\\]+$/, "caminho relativo sem espaços nem barra invertida")
+  .refine((p) => !p.startsWith("/") && !p.split("/").includes(".."), "caminho relativo, sem '..' nem barra inicial");
+const refDoGit = z.string().min(1).max(100).regex(/^[A-Za-z0-9._/-]+$/, "ramo, tag ou hash").refine((r) => !r.includes(".."), "ref inválida");
+const repoOpcional = z.string().max(120).optional().describe("dono/nome; padrão: o repositório da Sintetica");
+const slugDeColecao = z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/, "slug em kebab-case (a-z, 0-9 e hífen)");
+
+/** Confere o repositório contra a lista permitida antes de chamar a API (a API confere de novo). */
+function repoDaChamada(ctx: ToolCtx, repo: string | undefined): string {
+  const escolhido = repo ?? ctx.config.reposPermitidos[0] ?? "";
+  const r = validarRepo(escolhido, ctx.config.reposPermitidos);
+  if (!r.ok) throw new ErroDeFerramenta(`Repositório recusado: ${r.motivo}.`);
+  return escolhido;
+}
+
+const REPO_V2: ToolDef[] = [
+  definir({
+    name: "listar_arvore_repo",
+    class: "read",
+    description:
+      "Mostra a árvore de pastas e arquivos do repositório da Sintetica (ramo padrão ou `ref`). Visão geral: pastas fundas vêm resumidas com a contagem de arquivos; aumente `depth` ou passe `path` para abrir uma pasta. Nunca lista arquivos de segredo.",
+    schema: z.strictObject({
+      repo: repoOpcional,
+      path: caminhoDeCodigo.optional().describe("pasta a abrir (ex.: services/agente)"),
+      ref: refDoGit.optional(),
+      depth: z.number().int().min(1).max(6).optional().describe("níveis abaixo da pasta (padrão 2)"),
+      limit: z.number().int().min(1).max(1000).optional(),
+    }),
+    descrever: (a) => `Listando a árvore do repositório${a.path ? ` em ${aparar(a.path, 80)}` : ""}`,
+    async executar(ctx, a) {
+      const repo = repoDaChamada(ctx, a.repo);
+      const data = await ctx.painel.ler("repo/tree", { repo, path: a.path, ref: a.ref, depth: a.depth, limit: a.limit });
+      return { data, origem: `listar_arvore_repo:${a.path ?? "/"}`, resumo: contar((data as { entries?: unknown })?.entries) };
+    },
+  }),
+  definir({
+    name: "ler_arquivo_repo",
+    class: "read",
+    description:
+      "Lê um arquivo de TEXTO do repositório da Sintetica (código, MD, JSON, SQL...), até 200 KB. Recusa arquivo de segredo, binário e pasta. Cite sempre repositório, caminho e o `sha` devolvido.",
+    schema: z.strictObject({ repo: repoOpcional, path: caminhoDeCodigo, ref: refDoGit.optional() }),
+    descrever: (a) => `Lendo ${aparar(a.path, 100)}`,
+    async executar(ctx, a) {
+      const repo = repoDaChamada(ctx, a.repo);
+      const data = await ctx.painel.ler("repo/file", { repo, path: a.path, ref: a.ref });
+      return { data, origem: `ler_arquivo_repo:${a.path}`, resumo: `arquivo lido (${a.path})` };
+    },
+  }),
+  definir({
+    name: "buscar_no_repo",
+    class: "read",
+    description:
+      "Procura um texto no código do repositório da Sintetica (busca do GitHub no ramo padrão; pode atrasar minutos depois de um push). O termo não pode ter ':' nem aspas. Devolve caminhos e trechos.",
+    schema: z.strictObject({
+      repo: repoOpcional,
+      q: z.string().min(1).max(100).regex(/^[^:"\p{Cc}]+$/u, "sem ':' nem aspas").describe("texto a procurar"),
+      path: caminhoDeCodigo.optional().describe("limita a uma pasta"),
+      limit: z.number().int().min(1).max(30).optional(),
+    }),
+    descrever: (a) => `Buscando "${aparar(a.q, 60)}" no repositório`,
+    async executar(ctx, a) {
+      const repo = repoDaChamada(ctx, a.repo);
+      const data = await ctx.painel.ler("repo/search", { repo, q: a.q, path: a.path, limit: a.limit });
+      return { data, origem: `buscar_no_repo:${aparar(a.q, 40)}`, resumo: contar((data as { results?: unknown })?.results) };
+    },
+  }),
+  definir({
+    name: "ver_commits_repo",
+    class: "read",
+    description: "Lista os últimos commits do repositório da Sintetica (sha curto, primeira linha da mensagem, autor, data), de um ramo ou de um arquivo.",
+    schema: z.strictObject({ repo: repoOpcional, ref: refDoGit.optional(), path: caminhoDeCodigo.optional(), limit: z.number().int().min(1).max(50).optional() }),
+    descrever: (a) => `Vendo commits${a.path ? ` de ${aparar(a.path, 80)}` : ""}`,
+    async executar(ctx, a) {
+      const repo = repoDaChamada(ctx, a.repo);
+      const data = await ctx.painel.ler("repo/commits", { repo, ref: a.ref, path: a.path, limit: a.limit });
+      return { data, origem: "ver_commits_repo", resumo: contar((data as { commits?: unknown })?.commits) };
+    },
+  }),
+];
+
+const DADOS_V2: ToolDef[] = [
+  leitura(
+    "listar_colecoes",
+    "collections",
+    "Lista as coleções do painel (tabelas flexíveis para decisões, listas, registros). Devolve slug, título e projeto.",
+    z.strictObject({ slug: slugDeColecao.optional(), project: slug.optional(), limit }),
+    (a) => (a.slug ? `Abrindo a coleção ${a.slug}` : "Listando coleções"),
+  ),
+  definir({
+    name: "consultar_colecao",
+    class: "read",
+    description:
+      "Consulta os registros de uma coleção do painel: por `key`, por `tags` ou por conteúdo (`contains`, um objeto JSON que o registro precisa conter). Paginação por `cursor`.",
+    schema: z.strictObject({
+      collection: slugDeColecao,
+      key: z.string().min(1).max(200).optional(),
+      tags: z.array(z.string().min(1).max(60)).max(10).optional(),
+      contains: z.record(z.string(), z.unknown()).optional(),
+      limit,
+      cursor: z.string().max(300).optional(),
+      order: z.enum(["asc", "desc"]).optional(),
+    }),
+    descrever: (a) => `Consultando a coleção ${a.collection}`,
+    async executar(ctx, a) {
+      const data = await ctx.painel.escrever("collections/query", a, `${ctx.threadId}:${ctx.toolUseId}`);
+      return { data, origem: `consultar_colecao:${a.collection}`, resumo: contar((data as { items?: unknown })?.items) };
+    },
+  }),
+  leitura("listar_conexoes", "connections", "Lista as conexões cadastradas (APIs, MCPs, CLIs, webhooks): tipo, estado registrado, MD de documentação e o NOME do segredo (nunca o valor). O estado é o último registro, não uma checagem feita agora.", z.strictObject({}), () => "Listando conexões"),
+  leitura("ver_pendencias", "pending", "Lista as confirmações que esperam o botão da pessoa (ainda não expiraram): ferramenta, resumo e quando vencem.", z.strictObject({}), () => "Vendo confirmações em aberto"),
+];
+
+const ESCRITAS_V2: ToolDef[] = [
+  definir({
+    name: "gravar_registros",
+    class: "internal_write",
+    description:
+      "Grava registros em uma coleção do painel (só dados do painel; não age fora dele). Cada registro PRECISA de `key` estável: reenviar a mesma chave atualiza em vez de duplicar. Use `auto_create` para criar a coleção se ela não existir. Até 50 registros por chamada.",
+    schema: z.strictObject({
+      collection: slugDeColecao,
+      records: z
+        .array(
+          z.strictObject({
+            key: z.string().min(1).max(200),
+            data: z.record(z.string(), z.unknown()),
+            tags: z.array(z.string().min(1).max(60)).max(10).optional(),
+          }),
+        )
+        .min(1)
+        .max(50),
+      merge: z.boolean().optional().describe("true = junta os campos ao registro existente"),
+      auto_create: z.boolean().optional(),
+    }),
+    descrever: (a) => `Gravando ${a.records.length} ${a.records.length === 1 ? "registro" : "registros"} em ${a.collection}`,
+    async executar(ctx, a) {
+      const data = await ctx.painel.escrever("collections/records", a, `${ctx.threadId}:${ctx.toolUseId}`);
+      return { data, origem: `gravar_registros:${a.collection}`, resumo: `${a.records.length} registro(s) gravado(s)` };
+    },
+  }),
+];
+
+const CONFIRMACOES_V2: ToolDef[] = [
+  definir({
+    name: "apagar_registro",
+    class: "confirm",
+    description:
+      "Pede para apagar um registro de uma coleção do painel (baixa lógica: o registro some das consultas, mas continua no banco). Só acontece se a pessoa aprovar no botão.",
+    schema: z.strictObject({ collection: slugDeColecao, key: z.string().min(1).max(200), reason: z.string().min(1).max(300), summary: resumoDoBotao }),
+    descrever: (a) => `Pedindo confirmação: apagar ${aparar(a.key, 60)} da coleção ${a.collection}`,
+  }),
+];
+
+/** Ordem do contrato 07: as ferramentas originais primeiro e SEM mudança (a ordem importa para o cache de prompt);
+ *  as da B10 entram no fim. */
+export const CATALOGO: readonly ToolDef[] = [
+  ...LEITURAS,
+  ...ESCRITAS,
+  ...CONFIRMACOES,
+  ...REPO_V2,
+  ...DADOS_V2,
+  ...ESCRITAS_V2,
+  ...CONFIRMACOES_V2,
+];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));
 export function obterFerramenta(nome: string): ToolDef | undefined {

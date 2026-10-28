@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@painel/ui';
-import { Button, Input, Badge, DotField, Emblem } from '@painel/ui';
+import { Button, Input, Badge, Emblem } from '@painel/ui';
+import { Play, Pause } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,6 +13,8 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [lockoutSeconds, setLockoutSeconds] = useState(0);
+  const [videoPlaying, setVideoPlaying] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -22,6 +25,29 @@ export default function LoginPage() {
     }
     return () => clearInterval(timer);
   }, [lockoutSeconds]);
+
+  // Respeita prefers-reduced-motion e saveData
+  useEffect(() => {
+    const isReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isSaveData = Boolean((navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData);
+
+    if (isReduced || isSaveData) {
+      setVideoPlaying(false);
+      videoRef.current?.pause();
+    }
+  }, []);
+
+  const toggleVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      video.play();
+      setVideoPlaying(true);
+    } else {
+      video.pause();
+      setVideoPlaying(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,7 +69,7 @@ export default function LoginPage() {
         if (res.status === 429) {
           const waitSecs = data.error?.details?.waitSeconds || 60;
           setLockoutSeconds(waitSecs);
-          setErrorMessage(`Muitas tentativas sem sucesso. Acesso bloqueado temporariamente.`);
+          setErrorMessage('Muitas tentativas sem sucesso. Acesso bloqueado temporariamente.');
         } else {
           setErrorMessage(data.error?.message || 'Falha ao autenticar. Verifique seus dados.');
         }
@@ -51,7 +77,6 @@ export default function LoginPage() {
         return;
       }
 
-      // Sucesso na autenticação
       router.push('/');
       router.refresh();
     } catch {
@@ -61,39 +86,119 @@ export default function LoginPage() {
   };
 
   return (
-    <div
+    <main
+      id="conteudo-principal"
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         position: 'relative',
         background: 'var(--bg-main)',
-        padding: 'var(--pad-md)',
+        padding: 'clamp(var(--pad-sm), 4vw, var(--pad-xl))',
+        overflow: 'hidden',
       }}
     >
-      {/* Cena de fundo: Campo de pontos reativo com aura suave */}
+      {/* 1. Título H1 Semântico Acessível para Leitores de Tela */}
+      <h1 className="sr-only">Painel Sintetica A2A — Acesso ao Centro de Comando</h1>
+
+      {/* 2. Cena de Fundo: Vídeo em Loop da A6 com Poster e Fallback */}
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          opacity: 0.45,
+          zIndex: 0,
+          overflow: 'hidden',
           pointerEvents: 'none',
         }}
       >
-        <DotField spacing={28} />
-      </div>
+        <video
+          ref={videoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster="/painel/login/login-lattice-poster.webp"
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            opacity: 0.42,
+          }}
+          aria-hidden="true"
+        >
+          <source src="/painel/login/login-lattice-loop.webm" type="video/webm" />
+          <source src="/painel/login/login-lattice-loop.mp4" type="video/mp4" />
+        </video>
 
-      {/* Caixa de login centralizada */}
-      <div style={{ position: 'relative', width: '100%', maxWidth: '440px', zIndex: 10 }}>
-        {/* Emblema animado de marca no topo do formulário */}
+        {/* Camada de Aura Púrpura e Grão da A6 */}
         <div
           style={{
-            width: '84px',
-            height: '84px',
-            margin: '0 auto var(--pad-lg)',
-            filter: 'drop-shadow(0 0 24px rgba(168, 85, 247, 0.4))',
+            position: 'absolute',
+            inset: 0,
+            background: 'radial-gradient(circle at 50% 40%, rgba(168, 85, 247, 0.12) 0%, transparent 70%)',
           }}
+          aria-hidden="true"
+        />
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: "url('/painel/textures/grain-subtle.webp')",
+            backgroundRepeat: 'repeat',
+            opacity: 0.4,
+          }}
+          aria-hidden="true"
+        />
+      </div>
+
+      {/* 3. Botão de Controle de Animação do Fundo */}
+      <button
+        type="button"
+        onClick={toggleVideo}
+        aria-label={videoPlaying ? 'Pausar animação de fundo' : 'Reproduzir animação de fundo'}
+        style={{
+          position: 'absolute',
+          bottom: 'var(--pad-md)',
+          right: 'var(--pad-md)',
+          zIndex: 20,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '6px',
+          minHeight: '44px',
+          minWidth: '44px',
+          padding: '0 12px',
+          borderRadius: 'var(--radius-md)',
+          background: 'rgba(10, 10, 12, 0.75)',
+          backdropFilter: 'blur(8px)',
+          border: '1px solid var(--border-color)',
+          color: 'var(--text-soft)',
+          fontSize: '11px',
+          fontFamily: 'var(--font-mono)',
+        }}
+      >
+        {videoPlaying ? <Pause size={14} /> : <Play size={14} />}
+        <span>{videoPlaying ? 'Pausar cena' : 'Animar cena'}</span>
+      </button>
+
+      {/* 4. Caixa Central de Login */}
+      <div
+        style={{
+          position: 'relative',
+          width: '100%',
+          maxWidth: '440px',
+          zIndex: 10,
+        }}
+      >
+        {/* Emblema Oficial da Marca (A6) */}
+        <div
+          style={{
+            width: '80px',
+            height: '80px',
+            margin: '0 auto var(--pad-lg)',
+            filter: 'drop-shadow(0 0 28px rgba(168, 85, 247, 0.45))',
+          }}
+          aria-hidden="true"
         >
           <Emblem />
         </div>
@@ -103,7 +208,7 @@ export default function LoginPage() {
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
               <Badge variant="accent">Autenticação Segura</Badge>
             </div>
-            <CardTitle>Painel Sintetica A2A</CardTitle>
+            <CardTitle as="h2">Painel Sintetica A2A</CardTitle>
             <CardDescription>
               Acesso exclusivo para operação e auditoria da rede multi-agêntica.
             </CardDescription>
@@ -146,6 +251,7 @@ export default function LoginPage() {
                 disabled={loading || lockoutSeconds > 0}
                 required
                 autoFocus
+                autoComplete="username"
               />
 
               <Input
@@ -156,6 +262,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading || lockoutSeconds > 0}
                 required
+                autoComplete="current-password"
               />
 
               <Button
@@ -164,7 +271,7 @@ export default function LoginPage() {
                 size="lg"
                 loading={loading}
                 disabled={lockoutSeconds > 0 || !username.trim() || !password.trim()}
-                style={{ width: '100%', marginTop: 'var(--pad-xs)' }}
+                style={{ width: '100%', marginTop: 'var(--pad-xs)', minHeight: '48px' }}
               >
                 {lockoutSeconds > 0
                   ? `Bloqueado (${lockoutSeconds}s)`
@@ -180,6 +287,6 @@ export default function LoginPage() {
           </span>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

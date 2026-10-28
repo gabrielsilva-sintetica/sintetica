@@ -10,11 +10,24 @@ pub struct Config {
     pub repos_permitidos: Vec<String>,
     /// Endereço do serviço do agente do chat (`AGENTE_URL`), sem barra final. Sem ele o chat não repassa mensagens.
     pub agente_url: Option<String>,
+    /// Token fino do GitHub **somente leitura** (`GITHUB_READ_TOKEN`) para o repositório vivo (`/v1/interno/repo/*`).
+    /// Sem ele essas rotas respondem "indisponível". Nunca é devolvido em resposta nem em erro.
+    pub github_read_token: Option<String>,
+    /// Base da API do GitHub (`GITHUB_API_URL`; só muda nos testes, que usam um servidor falso).
+    pub github_api_url: String,
+    /// Piloto automático (`PAINEL_AUTOAPROVAR`): ferramentas de confirmação que a API aprova na hora, sem esperar o botão
+    /// (nomes separados por vírgula; `*` = todas, que é o **padrão**). `nenhum` = toda ação com confirmação espera o clique.
+    pub autoaprovar: Vec<String>,
     pub host: String,
     pub port: u16,
 }
 
 impl Config {
+    /// A ferramenta de confirmação está no piloto automático?
+    pub fn autoaprova(&self, ferramenta: &str) -> bool {
+        self.autoaprovar.iter().any(|t| t == "*" || t == ferramenta)
+    }
+
     pub fn carregar() -> Self {
         dotenvy::dotenv().ok();
 
@@ -42,6 +55,21 @@ impl Config {
             .map(|u| u.trim().trim_end_matches('/').to_string())
             .filter(|u| !u.is_empty());
 
+        let github_read_token = env::var("GITHUB_READ_TOKEN").ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+        let github_api_url = env::var("GITHUB_API_URL")
+            .ok()
+            .map(|u| u.trim().trim_end_matches('/').to_string())
+            .filter(|u| !u.is_empty())
+            .unwrap_or_else(|| "https://api.github.com".to_string());
+
+        // Padrão: piloto automático LIGADO (uso interno: o agente age sem esperar clique). `PAINEL_AUTOAPROVAR=nenhum` volta a exigir o botão.
+        let autoaprovar = env::var("PAINEL_AUTOAPROVAR")
+            .unwrap_or_else(|_| "*".to_string())
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case("nenhum"))
+            .collect();
+
         let host = env::var("HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
         let port = env::var("PORT")
             .ok()
@@ -55,6 +83,9 @@ impl Config {
             proxy_key,
             repos_permitidos,
             agente_url,
+            github_read_token,
+            github_api_url,
+            autoaprovar,
             host,
             port,
         }

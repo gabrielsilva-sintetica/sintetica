@@ -1,0 +1,29 @@
+{
+  "viewportsTested": [
+    "Desktop 1440px",
+    "Tablet 768px",
+    "Mobile 375px"
+  ],
+  "tests": {
+    "toolTimeline": true,
+    "routingGraph": true,
+    "approveConfirmation": true,
+    "rejectConfirmation": true,
+    "streamResumption": true,
+    "xssNeutralized": true,
+    "packetDrawer": true,
+    "keyboardNavigation": true
+  },
+  "axeResults": {
+    "totalViolations": 0,
+    "seriousViolations": 0,
+    "criticalViolations": 0,
+    "details": []
+  },
+  "captures": [
+    "chat-1440.png",
+    "chat-routing-animated.png",
+    "chat-768.png",
+    "chat-375.png"
+  ]
+}

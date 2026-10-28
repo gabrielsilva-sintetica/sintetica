@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "a2a.colab-job.v1",
+  "title": "a2a.colab-job.v1 — descrição de um job para a VM do Colab",
+  "description": "Arquivo que o agente (Claude Code, Antigravity, Grok, painel) entrega a `a2a-colab executar`. O runner na VM lê este arquivo, executa, grava log em MD e JSON no repositório (ramo logs/colab) e emite eventos conforme painel/contratos/02. Nenhum segredo aqui: tokens vão por ambiente.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "name", "project", "run", "log"],
+  "if": { "required": ["run"], "properties": { "run": { "type": "object", "required": ["script"], "properties": { "script": true } } } },
+  "then": { "required": ["repo"], "properties": { "repo": true } },
+  "properties": {
+    "schema": { "const": "a2a.colab-job.v1" },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,40}$",
+      "description": "Nome da sessão do Colab: uma sessão por frente. Quem cria desliga; quem reaproveita não desliga."
+    },
+    "project": { "type": "string", "description": "slug do projeto (ex.: painel-a2a)" },
+    "task_id": { "type": "string", "format": "uuid" },
+    "requested_by": { "type": "string", "description": "slug do agente que pediu (ex.: grok-bot-1)" },
+    "repo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "ref"],
+      "properties": {
+        "url": { "type": "string", "description": "https://github.com/<dono>/<repo>.git (em teste, caminho local)" },
+        "ref": { "type": "string", "description": "branch ou hash a clonar" }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gpu": { "type": "string", "enum": ["T4", "L4", "G4", "H100", "A100"], "description": "omitido = CPU (mais barato em unidades)" },
+        "high_mem": { "type": "boolean", "default": false }
+      }
+    },
+    "setup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "apt": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.+-]*$" } },
+        "pip": { "type": "array", "items": { "type": "string" }, "description": "pacotes com versão fixa (ex.: pillow==11.3.0)" }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "description": "Arquivos locais enviados para a VM antes de rodar (o wrapper cria a pasta de destino).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["local", "dest"],
+        "properties": {
+          "local": { "type": "string" },
+          "dest": { "type": "string", "pattern": "^/content/" }
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["timeout_minutes"],
+      "oneOf": [ { "required": ["script"], "properties": { "script": true } }, { "required": ["command"], "properties": { "command": true } } ],
+      "properties": {
+        "script": { "type": "string", "description": "caminho de um script Python dentro do repositório clonado" },
+        "command": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "alternativa ao script: comando sem shell (ex.: [\"npm\",\"run\",\"build\"])" },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "cwd": { "type": "string", "description": "pasta relativa à raiz do repositório clonado" },
+        "timeout_minutes": { "type": "integer", "minimum": 1, "maximum": 720 }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "paths": { "type": "array", "items": { "type": "string" }, "description": "globs, relativos a /content/a2a/<name>/saida, dos artefatos pesados (nunca vão ao Git)" },
+        "max_artifact_mb": { "type": "integer", "minimum": 1, "default": 2000 },
+        "drive_copy_to": { "type": "string", "description": "pasta dentro do Drive montado na VM (ex.: /content/drive/MyDrive/painel-a2a/saidas) — [NÃO CONFIRMADO] fora de teste real" }
+      }
+    },
+    "log": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "branch": { "type": "string", "default": "logs/colab", "pattern": "^logs/[a-z0-9._/-]+$" },
+        "path": { "type": "string", "pattern": "^logs/colab/[a-z0-9._/-]+$", "description": "pasta dentro do ramo de logs; estável para a retomada funcionar" },
+        "repo_url": { "type": "string", "description": "repositório que recebe o log; omitido = repo.url" }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "every_minutes": { "type": "integer", "minimum": 1, "default": 10 } }
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "every_minutes": { "type": "integer", "minimum": 1, "default": 5 } }
+    }
+  }
+}

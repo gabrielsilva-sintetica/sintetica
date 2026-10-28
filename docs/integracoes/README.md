@@ -9,7 +9,7 @@
 4. Como testar que está funcionando e como revogar.
 5. Limites e custo (cota, teto) e o que quebra se a conexão cair.
 
-## Arquivos (estado após o merge da onda A)
+## Arquivos (estado após o merge da onda B)
 | Conexão / assunto | MD | Branch que escreveu |
 |---|---|---|
 | Supabase (projeto, chaves por nome, Vault, formato de chamada das funções) | `supabase.md` | A2 |
@@ -19,8 +19,15 @@
 | Interface web (BFF em Next.js, login, tempo real) | `painel-web.md` | A5 |
 | Ativos visuais do painel (`apps/painel/public/painel/`) | `assets-painel.md` | A6 |
 | Grok Bot / CLI `a2a` (direto no Supabase por funções) | `grokbot.md` | A7, P2 |
+| Colab (runner na VM, jobs, logs no GitHub) | `colab.md` | B4 |
+| Cursor Cloud Agents (delegação por packet) | `cursor.md` | B5 |
+| Google Drive (conector, pasta raiz isolada) | `drive.md` | B6 |
+| Chat do painel (interface) | `painel-chat.md` | B1 |
+| Projetos, tarefas, agentes e execuções ao vivo (interface) | `painel-tarefas.md` | B2 |
+| Telas de operação: Colab, continuidade, conexões, custos (interface) | `painel-operacao.md` | B3 |
+| Acabamento visual, componentes novos e estados (interface) | `painel-visual.md` | B7 |
 
-Ainda por escrever (cada branch cria o seu): Colab (B4), Cursor (B5), Google Drive (B6), Fly e Vercel (C1).
+Ainda por escrever: Fly e Vercel (C1).
 
 ## Conexões
 `docs/ambiente/INFRAESTRUTURA.md` (contas), `docs/arquitetura/` (decisões), `painel/contratos/` (formatos).

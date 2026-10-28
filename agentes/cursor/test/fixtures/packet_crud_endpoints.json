@@ -1,0 +1,53 @@
+{
+  "schema": "a2a.packet.v1",
+  "code": "PKT-20261028-001",
+  "project": "painel-a2a",
+  "title": "Implementar rotas CRUD de tarefas no painel-api",
+  "assignee": {
+    "tool": "cursor_cloud",
+    "reason": "Escrita básica de endpoints repetitivos a partir de schema pré-definido"
+  },
+  "repo": "gabrielsilva-sintetica/sintetica",
+  "branch": "feat/api-tarefas-crud",
+  "ref_commit": "fe486c7",
+  "objective_md": "Implementar os endpoints REST GET /v1/tarefas, POST /v1/tarefas e GET /v1/tarefas/{id} no serviço da API, respeitando o schema do contrato 06 e serialização JSON.",
+  "read": [
+    "painel/contratos/06_api_rest_endpoints.md",
+    "painel/contratos/01_schema_supabase_v1.sql"
+  ],
+  "touch": [
+    "services/painel-api/src/routes/tarefas.rs",
+    "services/painel-api/src/models/tarefas.rs",
+    "services/painel-api/tests/tarefas_test.rs"
+  ],
+  "do_not_touch": [
+    "painel/contratos/**",
+    "processo/**",
+    "main"
+  ],
+  "invariants": [
+    "Respostas de API devem seguir exatamente os contratos definidos em painel/contratos/06",
+    "Código deve compilar sem warnings",
+    "Nunca commitar na branch main"
+  ],
+  "acceptance": [
+    {
+      "id": "ACC-01",
+      "check": "Bateria de testes unitários de rotas deve passar com sucesso",
+      "verify": "command",
+      "command": "cargo test --test tarefas_test",
+      "expected": "test result: ok"
+    },
+    {
+      "id": "ACC-02",
+      "check": "Arquivo de rotas implementado",
+      "verify": "file_exists",
+      "command": "services/painel-api/src/routes/tarefas.rs"
+    }
+  ],
+  "budget_hint": {
+    "layer": "worker",
+    "max_minutes": 15,
+    "max_usd": 0.50
+  }
+}

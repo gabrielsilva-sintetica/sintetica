@@ -1,0 +1,43 @@
+{
+  "viewportsTested": [
+    "320x568",
+    "375x812",
+    "667x375_landscape",
+    "768x1024",
+    "1024x768",
+    "1440x900"
+  ],
+  "horizontalOverflows": [],
+  "smallTouchTargets": [],
+  "keyboardNav": {
+    "paletteOpen": true,
+    "paletteEsc": true,
+    "paletteTrap": false,
+    "drawerOpen": true,
+    "drawerEsc": true,
+    "drawerInert": true
+  },
+  "reducedMotion": {
+    "passed": true,
+    "details": "Vídeo pausado: true, Transform: none"
+  },
+  "axeSummary": {
+    "login": {
+      "critical": 0,
+      "serious": 0,
+      "moderate": 0
+    },
+    "comando": {
+      "critical": 0,
+      "serious": 0,
+      "moderate": 1
+    },
+    "vitrine": {
+      "critical": 0,
+      "serious": 0,
+      "moderate": 1
+    }
+  },
+  "clsLogin": 0,
+  "clsComando": 0
+}
