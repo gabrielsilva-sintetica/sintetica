@@ -14,3 +14,4 @@
 
 ## Conexões
 Fechamento de sessão: `processo/04_RITUAL_DE_SESSAO.md` (passo 8). Continuidade: `continuidade/` e a tela Continuidade do painel. Como o Vega usa: `services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md` (seção 7).
+- [2026-10-28 · claude-code · Clientes: peças com GPT e Grok](2026-10-28--claude-code--clientes-pecas-gpt-grok.md) — selos (ChatGPT), vazios (Grok), ícones em código, prompts no método Prompt-Lens, C2c já juntada
