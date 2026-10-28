@@ -6,34 +6,33 @@
 ## 1. Qual gerador para quê
 | Faixa | Gerador | Para quê | Exemplos | Rotas, em ordem |
 |---|---|---|---|---|
-| **Animação complexa e 4K sob pedido** | **Gemini**: Omni (Gemini Omni Flash) ou Veo para vídeo; Nano Banana Pro (`gemini-3-pro-image`) para imagem | vídeo com coreografia, câmera e várias camadas; peça que precisa de 4K de verdade, **só como exceção paga** (abaixo) | animatic de abertura, vídeo de apresentação, loop com várias camadas; fundo de cena em 3840 px quando o Gabriel autorizar | vídeo e imagem comum: (1) Antigravity, com a conta Google, sem chave. 4K: API da Gemini (`GEMINI_API_KEY`, `image_size: "4K"`), com o OK do Gabriel por peça |
+| **Alta resolução (4K) e animação complexa** | **Gemini**: Nano Banana Pro (`gemini-3-pro-image`) para imagem em 4K; Omni (Gemini Omni Flash) ou Veo para vídeo | peça em 4K; vídeo com coreografia, câmera e várias camadas | fundo de cena e céu em 3840 px, campo de luz, animatic de abertura, vídeo de apresentação | (1) Antigravity, com a conta Google, sem chave; (2) app do Gemini ou AI Studio no navegador logado. Sempre pedindo 4K e conferindo o arquivo. API da Gemini (`GEMINI_API_KEY`): documentada |
 | **Elaborado e artístico** | **GPT**: GPT Image, hoje a versão 2.5 (API: `gpt-image-2.5-sunburst`, `quality: "max"`; no ChatGPT: "ChatGPT Images 2.5") | peça de destaque, com o maior cuidado artístico e muito elaborada, mesmo que não seja 4K | ilustração-chave, herói, direção de arte, maquete de tela, objeto de marca com fundo transparente, edição fina | (1) navegador logado no ChatGPT (conta do Gabriel); (2) Codex só se o navegador falhar (limite pequeno). API da OpenAI (`OPENAI_API_KEY`): só documentada |
 | **Simples e em volume** | **Grok**: Grok Imagine, imagem (API `grok-imagine-image`) e vídeo (API `grok-imagine-video`) | peça simples feita em quantidade, para ter componente bom em tudo | séries de texturas, fundos, variações, spots, partículas, estados vazios em série, loops curtos e animações simples | (1) navegador logado no grok.com (Imagine); (2) o Grok Bot, que já usa o Grok. API da xAI (`XAI_API_KEY`): só documentada |
 
 **Qualidade mais alta sempre**, em toda faixa: a maior opção que a interface oferecer; na API, o maior tamanho e a maior qualidade do modelo. O tamanho registrado é o do arquivo: nunca se amplia uma imagem para parecer maior.
 
-**4K é exceção paga** (decisão do Gabriel, 2026-10-28, depois da medição): nenhuma rota sem custo extra entrega 4K nativo. O navegador do GPT e o do Grok e o Antigravity entregam de ~1,3K a ~1,7K no lado maior (seção "O que foi medido"). Peça que precisa de mais que isso:
-- vai pela API da Gemini (`gemini-3-pro-image`, `image_size: "4K"`), que é a rota documentada de 4K;
-- só com o OK do Gabriel **por peça**, com o custo dito antes;
-- o descritor registra a rota `api` e o custo.
-Sem o OK, a peça sai no tamanho real do navegador e o `srcset` para nele.
+**Resolução máxima, sempre, em cada gerador** (decisão do Gabriel, 2026-10-28):
+- **Gemini:** 4K. Peça `4K` e **confira o arquivo**. Na T23, o Antigravity entregou 1376×768 para um pedido "4K": se vier abaixo do pedido, gere de novo pela rota que entrega 4K (o seletor de tamanho do app do Gemini ou do AI Studio, ou `image_size: "4K"`). Nunca amplie;
+- **GPT:** o máximo que o ChatGPT entregar (medido: 1672×941 em 16:9 e 1254×1254 em 1:1). Peça no texto o maior tamanho e não use "Redimensionar";
+- **Grok:** o máximo do plano (medido: imagem 1408×1408; vídeo 720p hoje e 1080p quando o plano subir).
 
 ### Como escolher (nessa ordem)
 1. **Dá para ser código?** Ícone, forma, padrão, gradiente, gráfico com dado, texto, animação de interface: **é código** (SVG, CSS, canvas, componente). Não se gera.
-2. **É vídeo complexo?** Gemini (Omni ou Veo). **Precisa de 4K de verdade?** Gemini pela API, como exceção paga (acima).
+2. **Precisa de 4K ou de vídeo complexo?** Gemini.
 3. **É peça de destaque, que pede gosto artístico e elaboração?** GPT.
 4. **É peça simples, ou vai em série e volume?** Grok.
 - **Direção de arte aberta:** dois geradores lado a lado (GPT e Gemini, por exemplo) e o Gabriel escolhe.
 - **Cota acabou:** passa para o vizinho da faixa (Grok ↔ GPT ↔ Gemini) e registra a troca. Não espera a cota voltar sem avisar.
-- **Custo:** navegador primeiro, porque a assinatura já está paga. As rotas de API do GPT e do Grok ficam só documentadas: saem mais caras e com menos limite que a assinatura (decisão do Gabriel, 2026-10-28). A única API em uso é a da Gemini para 4K, peça por peça, com o OK do Gabriel.
+- **Custo:** navegador e Antigravity primeiro, porque as assinaturas já estão pagas. As rotas de API ficam só documentadas: saem mais caras e com menos limite que a assinatura (decisão do Gabriel, 2026-10-28).
 
 ### O que foi medido (2026-10-28: teste T24 da B8 e prova da B11)
 | | Gemini | GPT | Grok |
 |---|---|---|---|
 | Onde | Antigravity (agente) | `chatgpt.com/images`, esforço de raciocínio Alta | `grok.com/imagine`, modo Qualidade 2.0 |
-| Tamanho real | **1376×768** em 16:9 pelo Antigravity, apesar do pedido "4K". API: 4K (`image_size: "4K"`, K maiúsculo), documentado e não medido | **1672×941** em 16:9 e **1254×1254** em 1:1; sem seletor de tamanho. API (não usada): lado até 3840 px | **1408×1408** em 1:1 |
+| Tamanho real | pedido 4K. Na T23 o Antigravity entregou **1376×768**: conferir sempre e gerar de novo se vier abaixo. API: 4K (`image_size: "4K"`, K maiúsculo) | **1672×941** em 16:9 e **1254×1254** em 1:1; sem seletor de tamanho. API (não usada): lado até 3840 px | **1408×1408** em 1:1 |
 | Fundo transparente | não documentado (fundo sólido e `recortar_fundo.sh`) | **sim**, pedido no texto: PNG `rgba`, cantos com alfa 0 | **não**: JPEG sem alfa (Remover fundo na peça, ou `recortar_fundo.sh`) |
-| Vídeo | Omni e Veo (não medido) | não gera | 1280×720 (**720p é o máximo do plano atual**), 6, 10 ou 15 s, 24 fps, com áudio AAC |
+| Vídeo | Omni e Veo (não medido) | não gera | 1280×720 (720p é o máximo do plano atual; 1080p quando o plano subir), 6, 10 ou 15 s, 24 fps, com áudio AAC |
 | Tempo | — | ≈ 45 s por imagem | ≈ 15 s para 4 imagens; ≈ 50 s por vídeo |
 | Cota | não publicada | sem aviso no teste | janela de 18 h por tipo, além do pool semanal dividido com o Grok Bot |
 | Procedência | SynthID | C2PA (OpenAI). "Redimensionar" amplia e apaga o C2PA: não usar | C2PA (Grok Imagine) e EXIF "Signature" |
