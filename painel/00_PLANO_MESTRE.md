@@ -83,7 +83,7 @@ Já existem: `a2a/`, `contexto/`, `processo/`, `continuidade/`.
 | | B5 | `feat/cursor-delegacao` | **Antigravity** | `agentes/cursor` | A7 |
 | | B6 | `feat/painel-drive` | **Antigravity** | `crates/conector-drive` | autorização Google |
 | | B7 | `feat/painel-polimento-visual` | **Antigravity** | `packages/ui` (só acréscimos), shell, login, ativos aplicados | A5, A6 |
-| | B8 | `feat/painel-vega` | **Antigravity** | `packages/vega`, página Vega, contrato 10 na BASE do agente | A4, A5, contrato 10 |
+| | B8 | `feat/painel-vega` | Claude Code (passada 1, feita) → **Antigravity** (B8-2, alto nível) | `packages/vega`, página Vega, contrato 10 na BASE do agente | A4, A5, contrato 10 |
 | **C** | C1 | `feat/painel-deploy` | Claude Code | `infra/` (**infra viva**) | A e B mergeadas |
 | Merge | 99 | agente de merge (um por onda) | Claude Code | a main | todas da onda |
 **Divisão (decisão do Gabriel, 2026-10-28):** componentes, APIs e estrutura de integrações vão para o **Antigravity** (tokens baratos); decisão de arquitetura, API do Claude, infra viva (Supabase, Fly, Vercel), WSL/Colab e merge ficam no **Claude Code**; código básico repetível vai para o **Cursor Cloud** depois que B5 existir. Agente em nuvem commita e dá push na própria branch de trabalho; agente local não commita até o fim.

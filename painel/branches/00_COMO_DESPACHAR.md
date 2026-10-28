@@ -15,7 +15,8 @@
 | B1 `feat/painel-chat-ui`, B2 `feat/painel-tarefas-ao-vivo`, B3 `feat/painel-telas-operacao` | **Antigravity** | componentes |
 | B5 `feat/cursor-delegacao`, B6 `feat/painel-drive` | **Antigravity** | integrações |
 | B7 `feat/painel-polimento-visual` | **Antigravity** | componentes e acabamento visual (só acrescenta em `packages/ui`) |
-| B8 `feat/painel-vega` | **Antigravity** | o personagem Vega (pacote próprio `packages/vega`) e a linha do contrato 10 na BASE do agente |
+| B8 `feat/painel-vega` (passada 1) | **Claude Code** (feita em 2026-10-28, a pedido do Gabriel) | lógica, estados, reações, voz no agente; aceite B8-1 a B8-10 verde |
+| B8-2 `feat/painel-vega` (passada 2, mesmo worktree) | **Antigravity** | componentes de alto nível: monograma, máscara, abertura, mapa A2A, abas |
 | B4 `feat/colab-runner` | **Claude Code (daqui, WSL)** | a CLI do Colab só roda no WSL |
 | C1 `feat/painel-deploy` | **Claude Code (daqui)** | infra viva (Fly, Vercel, segredos) |
 | Merge de cada onda | **Claude Code (agente separado)** | único que edita a main |
@@ -53,7 +54,8 @@ da resposta é o estado do Git.
 | B5 | `feat/cursor-delegacao` | `B5_feat-cursor-delegacao.md` |
 | B6 | `feat/painel-drive` | `B6_feat-painel-drive.md` |
 | B7 | `feat/painel-polimento-visual` | `B7_feat-painel-polimento-visual.md` |
-| B8 | `feat/painel-vega` | `B8_feat-painel-vega.md` |
+| B8 | `feat/painel-vega` | `B8_feat-painel-vega.md` (passada 1, feita) |
+| B8-2 | `feat/painel-vega` (abra `C:\dev\Sintetica-wt\painel-vega`; não corte worktree novo) | `B8-2_feat-painel-vega-alto-nivel.md` |
 No Antigravity, abra a pasta do worktree (`C:\dev\Sintetica-wt\<slug>`) como workspace depois que o agente a criar; um workspace por branch.
 
 ## Agente em nuvem (Cursor Cloud, VM do Colab)

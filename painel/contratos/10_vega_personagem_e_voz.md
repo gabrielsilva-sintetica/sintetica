@@ -4,9 +4,11 @@
 
 ## 1. Quem é
 - **O Vega** é o agente do chat do painel, nas três camadas (scout, worker, manager). Fala em primeira pessoa.
-- Duas caras do mesmo personagem, feitas das mesmas três barras da marca:
-  - **Estrela (oficial):** a estrela Vega, estrela-guia. É a identidade principal: login, cabeçalho, avatar, cartões, ícone da aba.
-  - **Garra (brincadeira interna):** homenagem ao Vega do Street Fighter, que luta com uma garra de três lâminas, parecida com as três barras da Sintetica. Só aparece em momentos de festa e nunca substitui a estrela.
+- Três caras do mesmo personagem, todas feitas das três barras da marca (revisão do Gabriel em 2026-10-28):
+  - **Monograma (oficial, o rosto):** a logo secundária da Sintetica (A+T+i, a que parece uma logo japonesa), que nasce das três barras na animação oficial da marca. É o avatar, o ícone da aba e o centro de toda cena.
+  - **Estrela (secundária):** a estrela Vega da história do nome. Aparece só como detalhe (a constelação de Lira, um marcador de norte), nunca como avatar nem como centro: em destaque, lembra demais o símbolo do Claude.
+  - **Garra (brincadeira interna):** homenagem ao Vega do Street Fighter, que luta com uma garra de três lâminas. Nasce do próprio monograma: a barra de cima recolhe, e as duas pernas do Λ e a haste giram até ficarem paralelas. Só aparece em momentos de festa e nunca substitui o monograma.
+  - **Máscara (brincadeira, minimalista):** o Vega do jogo luta de máscara para proteger o rosto. A nossa é um desenho próprio, no traço da marca (fino, pontas arredondadas, mesma espessura): contorno simples, duas fendas de olho e um corte na face, que é uma das três barras. Aparece no "carregando" do chat e na abertura do painel, sempre junto do nome VEGA. Nada copiado do jogo.
 - Por que Vega (a história para contar):
   1. A estrela Vega foi a régua do brilho: a escala de magnitude dos astrônomos foi calibrada nela. O Vega mede e audita os outros agentes.
   2. Foi a estrela polar há uns 12 mil anos e volta a ser por volta do ano 13.700. É a estrela-guia.
@@ -42,22 +44,27 @@
 | Perguntam do nome | "No Japão eu seria o Balrog. Longa história." |
 
 ## 4. Visual (resumo; a construção está na branch B8)
-- **Símbolo (estrela):** três barras de cantos arredondados, na proporção das barras da marca, cruzadas no centro a 0°, 60° e 120°: uma estrela de seis pontas. Sem círculo em volta, sem bolinha, sem brilho neon.
-- **Garra:** as mesmas três barras paralelas, inclinadas a cerca de −62° e afastadas umas das outras por pouco mais de um quarto do comprimento.
-- **Nascimento:** as três barras empilhadas (o elemento da marca) deslizam para o centro e giram até virar a estrela. É o par da animação oficial da marca (barras → monograma).
+- **Monograma (o rosto):** a geometria é a da animação oficial, já portada no `Emblem` do `packages/ui` (cinco traços: barra de cima, duas pernas do Λ, haste em duas metades). Não se redesenha a letra: o Vega é o monograma vivo.
+  - Cada traço tem papel: a **barra de cima** é o manager (decide), as **duas pernas do Λ** são o worker (executa), a **haste** é o scout (procura e informa).
+  - As **pontas** do monograma são as portas das conexões: das pontas saem os trilhos até cada ponta do A2A.
+- **Estrela (secundária):** três barras cruzadas a 0°, 60° e 120°. Só como detalhe.
+- **Garra:** a barra de cima recolhe; as pernas e a haste ficam paralelas, inclinadas a cerca de −62°: três lâminas.
+- **Nascimento:** a animação oficial da marca: três barras empilhadas, as duas de baixo se partem ao meio e o conjunto vira o monograma.
+- **Abertura do painel:** uma vez por sessão, sem segurar o conteúdo (o painel já está carregado por baixo): o Corte (três riscos de garra) abre a tela e revela a máscara e o nome VEGA; os riscos viram o monograma; da estrela Vega saem as conexões, como uma constelação, até as pontas do A2A. Dura no máximo 2,2 s, qualquer tecla, clique ou toque pula, e com movimento reduzido vira um quadro final curto.
+- **Conexões com o A2A:** o caminho real dos dados fica visível: Vega ↔ API do painel ↔ Supabase ↔ Grok Bot ↔ cada ferramenta (Claude Code, Antigravity, GPT, Cursor Cloud, Colab, Sim Studio, shell). Cada trilho mostra o estado da ponta, o sentido do dado (comando indo, evento voltando) e o último batimento.
 - **Assinatura:** VEGA em traço fino e arredondado, caixa alta, bem espaçado, com as letras da marca: V como Λ invertido, E de três barras e A sem travessão (V≡GΛ). Desenhada em SVG, não em fonte. Assinatura completa: "VEGA · SINTETICA".
 - **Cores com papel:** lilás `#B1AAE4` é o Vega (a máquina); branco `#F4F3F0` é o Gabriel e o Bruno (a pessoa); bronze (`--warm`) é o que precisa de decisão humana; `--danger` é erro. Fundo preto da marca. O lilás é a cor do personagem e não decide o roxo oficial do painel (pendência do contrato 09).
 - **Estados** (os nomes valem no código):
 
-| Estado | Estrela | Garra |
+| Estado | Monograma | Garra |
 |---|---|---|
-| `nascendo` | barras empilhadas viram a estrela (uma vez por sessão) | — |
-| `repouso` | respira devagar | em guarda |
-| `pensando` | uma barra acende por camada: scout, worker, manager | uma lâmina por camada |
-| `roteando` | agentes em órbita; uma barra vira ramo até a ferramenta escolhida | gira rápido (Rolling Crystal Flash) |
-| `esperando_voce` | bronze, pulso lento | garra baixa, em bronze |
-| `erro` | volta às três barras empilhadas, em vermelho | a garra cai; "Pegar a garra" = tentar de novo |
-| `concluido` | um brilho curto | golpe: três riscos de garra cruzam a tela |
-| `mascarado` | estrela parada, sem brincadeira | — |
+| `nascendo` | a animação oficial: três barras → partidas → monograma (uma vez por sessão) | — |
+| `repouso` | parado, com uma respiração mínima de luz na haste | em guarda |
+| `pensando` | a luz corre pelos traços na ordem das camadas: haste (scout), pernas (worker), barra (manager) | uma lâmina por camada |
+| `roteando` | pulsos saem pela porta da ferramenta escolhida; o traço dessa porta se estende como trilho | gira rápido (Rolling Crystal Flash) |
+| `esperando_voce` | bronze; a barra de cima (a decisão) pulsa devagar | garra baixa, em bronze |
+| `erro` | o monograma se desfaz de volta nas três barras, desalinhadas, em vermelho | a garra cai; "Pegar a garra" = tentar de novo |
+| `concluido` | os traços se fecham em sequência, com um lampejo curto | golpe: três riscos de garra cruzam a tela |
+| `mascarado` | monograma parado, sem luz correndo e sem brincadeira | — |
 
 - **Movimento:** curva `--easing-fluid` e durações 0,25 / 0,6 / 1,1 s do contrato 09. Com `prefers-reduced-motion`, reduz sem zerar: some giro, deslocamento e golpe; ficam cor e opacidade.
