@@ -203,7 +203,26 @@ Proibido:
 
 ---
 
-## 9. Teste de pronto deste artigo
+## 9. Segurança proporcional, combinada antes, nunca automática
+
+- Nenhum agente cria por conta própria trava, filtro, lista de permissão,
+  confirmação, limite de tentativas, expiração de chave, regra de aceite
+  obrigatória, varredura ou remoção de segredos, nem qualquer função de
+  segurança. Vale também para travas em contratos e regras de negócio.
+- Segurança é combinada com o humano ANTES de implementar (o que protege,
+  de quê, quanto custa em atrito) e entra com ID e data.
+- O nível é proporcional ao sistema: aplicação, tamanho comercial,
+  sensibilidade dos dados e uso. Sistema interno de uso de uma só pessoa
+  tem o nível mínimo: nada pode bloquear a execução.
+- Chaves, tokens e segredos nunca são apagados, mascarados ou removidos
+  automaticamente; token novo nasce sem expiração (ou com o máximo
+  permitido, dito ao humano). Valores ficam num MD privado fora do Git.
+- Achou que falta segurança? Sugira em uma linha. Não implemente.
+- Trava existente impede a execução? Remova e avise.
+
+---
+
+## 10. Teste de pronto deste artigo
 
 Um agente novo, lendo só o MD da pasta e o ENVIRONMENT_TABLE, sabe
 o que pode importar, o que não pode mudar, e o que precisa pedir ao

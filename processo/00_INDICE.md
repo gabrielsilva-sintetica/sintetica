@@ -12,7 +12,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 ## Mapa
 | Arquivo | Conteúdo |
 |---|---|
-| `01_REGRAS_DE_EXECUCAO.md` | R1–R9: subpastas, MD por pasta, API, backend, env table, chaves/DNS, "faça ou avise", **push obrigatório de migration/env**, testes no final |
+| `01_REGRAS_DE_EXECUCAO.md` | R1–R10 (**R10: segurança proporcional, combinada antes, nunca automática**): subpastas, MD por pasta, API, backend, env table, chaves/DNS, "faça ou avise", **push obrigatório de migration/env**, testes no final |
 | `02_EFFICIENCY_RULES.md` | E1–E12: pedido exato, MD no lugar de reler, teste no chunk, MD de execução, polish por último, winget, **sem subagentes** |
 | `03_BRANCHES_E_COMMITS.md` | B1–B6: **nenhum commit até o fim**, planos não se commitam antes, branch não edita a raiz, logs vão para a main antes da higiene |
 | `04_RITUAL_DE_SESSAO.md` | Classificação P/E/L/N, abertura, durante, fechamento (**Git primeiro**), higiene |

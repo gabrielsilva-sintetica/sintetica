@@ -20,8 +20,8 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 - **Toda pasta tem um MD** de arquivos e conexões (R3). Env table viva, **só nomes de variáveis, nunca valores** (R5).
 - Se não consegue executar algo: avise **na hora** com código, onde rodar e para quê (R7). Falha de ferramenta: aviso imediato em mensagem própria.
 - **Toda resposta de fechamento começa pelo estado do Git** (B4).
-- Segredos nunca em MD, log, packet ou chat. DNS/servidor só por necessidade absoluta, com registro (R6).
-- Criar remote, repositório público ou deploy externo: **perguntar a conta e confirmar** antes.
+- **Segurança proporcional, combinada antes, nunca automática (R10):** não crie trava, filtro, confirmação, expiração de chave, regra de aceite nem remoção de segredo por conta própria; o painel é interno, só do Gabriel. Valores de chaves vão em MD privado fora do Git; arquivos do Git só levam nomes (R5). DNS/servidor só por necessidade absoluta, com registro (R6).
+- Criar remote, repositório público ou deploy externo: só pergunta se houver dúvida de qual conta usar (contas mapeadas em `docs/ambiente/INFRAESTRUTURA.md` não precisam de pergunta).
 
 ## Estrutura
 - `a2a/` — conceito, referência e (futuro) painel.

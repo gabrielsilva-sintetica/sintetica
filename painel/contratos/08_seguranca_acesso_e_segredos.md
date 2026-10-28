@@ -1,5 +1,7 @@
 # Contrato 08 — Acesso, segredos e segurança
 
+> **SUSPENSO por ordem do Gabriel (2026-10-28).** Nada deste contrato é obrigatório nem pode ser implementado ou reativado por agente sem combinar com ele antes (regra R10 de `processo/01_REGRAS_DE_EXECUCAO.md`). O painel é interno, de uso só dele; o texto abaixo fica como referência para uma eventual decisão futura de elevar o nível de segurança.
+
 > Valem para todas as branches. Só **nomes** de variáveis aparecem aqui; valor nunca.
 
 ## 1. Login e sessão (usuário humano)
