@@ -2,13 +2,10 @@
 
 - **Data:** 2026-10-28 · **Agente:** claude-code (sessão "Clientes e CRM no painel") · **Projeto/branch:** painel-a2a, `feat/painel-clientes-crm` (worktree `C:\dev\Sintetica-wt\clientes-crm`)
 
-## 1. Estado em uma tela
-- **No ar:** banco. Migration `20261028260000_painel_clientes_crm.sql` aplicada no Supabase `sintetica-painel` (tabelas `clients`, `crm_deals`, `client_activities`, `vega_routines`; `projects.client_id`; 9 funções RPC; 2 rotinas do Vega agendadas: `clientes-diario` 07:30 todo dia e `crm-semanal` segunda 08:00). As tabelas estão vazias.
-- **Pronto localmente, NÃO publicado:** API Rust (rotas de clientes, CRM, rotinas, agendador `rotinas.rs`, evento SSE `client`) com 93 testes verdes; 7 ferramentas novas do Vega (122 testes verdes); guia do Vega atualizado (seção 9).
-- **Feito e conferido localmente:** navegação por seções (commit `170ec38`).
-- **Pela metade:** telas de clientes (camada de dados, ganchos, markdown e linha do tempo escritos em `apps/painel/features/clientes/`, sem typecheck ainda; faltam Carteira, Cliente, CRM, rotinas e as páginas).
-- **Não existe ainda:** dados preenchidos; acabamento (MD C2b); publicação; teste no ar.
-- **Drive:** pastas padronizadas criadas (`SINTETICA SOLUTIONS › Clientes › IOCUS`, `ÁUREA CUSTÓDIA`; `› CRM › DOIZ`, `ALL HANDS`, `AZZAS`, `GRUPO COLABOR`, `MERCURE HOTEL`, `PIEMONTE HOTEL`); ids no MD de execução. A pasta da IOCUS foi organizada por uma sessão em segundo plano (atalhos + Doc "00 Contexto IOCUS").
+## 1. Estado em uma tela (atualizado 2026-10-28 ~19h45, sessão "Painel | Clientes e CRM")
+- **No ar:** banco (migration `20261028260000`), **dados** (5 clientes ativos com projeto e 32 tarefas; 7 prospects com pesquisa com fonte e negócio; `INFRA-C2-002`) e **backend no Fly** (rotas de clientes/CRM/rotinas, agendador ligado, 7 ferramentas do Vega; `INFRA-C2-003`). Primeira rotina: 2026-10-29 07:30.
+- **Pronto e testado localmente, NÃO publicado:** telas Carteira, Cliente e CRM (arrastar por ponteiro, gaveta, novo lead), testes 273/273. A interface espera a T5b.
+- **Em paralelo:** `feat/clientes-front-antigravity` (C2c, gráficos e Gemini), `feat/clientes-front-geradores` (C2d, chat do Claude com GPT e Grok; esperava login do Gabriel no ChatGPT e no Grok), `feat/clientes-melhorias-antigravity` (C2e, 21 melhorias do teste completo), chat do Drive organizando as 12 pastas. Esta branch junta tudo + base visual da main, publica a Vercel e testa no ar.
 
 ## 2. Decisões e o porquê
 - **Tabelas de verdade e regra no SQL** — a esteira precisa de etapa validada, ordem e ligação com projetos; o Grok usa as mesmas funções por RPC.
@@ -19,6 +16,10 @@
 - **Gabriel, 2026-10-28 (repetido em caixa alta):** identidade visual aplicada em TUDO; não dizer que front ou backend estão prontos sem estarem aplicados, publicados e testados; não criar arquivos e componentes que não são usados; polimento só conta se mudou posição e elementos; **nenhuma regra de segurança, nunca**.
 
 ## 3. O que aprendi (armadilhas, comandos, caminhos)
+- O modo automático bloqueia leitura/escrita no banco de produção até o Gabriel liberar no chat; pedir antes com o comando pronto.
+- Arraste nativo do HTML5 não funciona no toque nem no navegador automatizado: usar eventos de ponteiro com `setPointerCapture` e `elementFromPoint`.
+- `/v1/interno/*` exige `Authorization: Bearer <PAINEL_INTERNAL_KEY>` **e** `X-Painel-Session`; para conferir rota no ar, 401 (e não 404) já prova que o build novo subiu.
+- No Git Bash, `docker exec ... /tmp/x` precisa de `MSYS_NO_PATHCONV=1`.
 - **Sessão paralela na main** ("Agente A2A: nome e identidade visual", `local_5520dc84-95bb-4f40-838b-d98eff3ba1e7`) remodela o visual de todo o sistema; combinado por mensagem quem mexe em quê (lista no MD de execução). Antes de publicar a interface: `git merge origin/main`.
 - Teste do banco: `bash supabase/tests/run_local.sh` (Docker, Postgres 16; inclui `clientes_crm.sql`). Contagens de `verifica.sql` agora: 26 tabelas, 12 gatilhos `trg_notify_*`, 9 funções novas para `service_role`.
 - Aplicar migration: `set -a; . ~/.sintetica/painel-prod.env; set +a; npx -y supabase@2.121.0 migration list --db-url "$PAINEL_DATABASE_URL"` e `echo y | npx -y supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL"`.
