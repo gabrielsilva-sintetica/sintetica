@@ -325,28 +325,20 @@
   gap: 10px;
 }
 
-.ponto {
-  width: 8px;
-  height: 8px;
+/* Ícone da ferramenta na linha do agente; executando, ele respira como o trilho de luz. */
+.iconeAgente {
+  display: inline-flex;
   flex: none;
-  border-radius: 50%;
-  background: var(--text-faint);
 }
 
-.pontoRodando {
-  background: var(--accent-hi);
-  box-shadow: 0 0 12px var(--accent-glow);
+.iconeRodando {
   animation: respira 1.6s ease-in-out infinite;
 }
 
-.pontoOk {
-  background: var(--ok);
-  box-shadow: 0 0 10px rgba(52, 211, 153, 0.6);
-}
-
-.pontoErro {
-  background: var(--danger);
-  box-shadow: 0 0 10px rgba(248, 113, 113, 0.6);
+@media (prefers-reduced-motion: reduce) {
+  .iconeRodando {
+    animation: none;
+  }
 }
 
 @keyframes respira {

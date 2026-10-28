@@ -9,5 +9,5 @@ Arquivos de animação e posters estáticos para a tela de autenticação do Pai
 - `login-lattice-mobile-poster.webp` / `login-lattice-mobile-poster.avif`: Poster mobile.
 
 ## Conexões
-- Consumido pela rota `/login` do front-end (`apps/painel`).
+- Consumido pela rota `/login` do front-end (`apps/painel/app/login/page.tsx`): até 768 px de largura, o vídeo e o pôster mobile; acima disso, os de desktop.
 - Registro fonte: `assets-src/painel/cena-login.json` e `cena-login-mobile.json`.

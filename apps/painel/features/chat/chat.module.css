@@ -1,11 +1,11 @@
 /* Chat do Vega na linguagem do site: cabeçalho com o Vega vivo, conversas em linhas com trilho roxo, transcrição sem
    balão para o Vega e vidro para quem fala com ele, compositor de vidro com o botão do site. */
 
+/* A altura vem da casca: o main da seção é uma coluna flexível e o chat ocupa o resto (app/(painel)/ambiente.css). */
 .raiz {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 64px);
-  margin: calc(-1 * var(--pad-xl, 34px));
+  min-height: 0;
   background: #000;
   overflow: hidden;
 }

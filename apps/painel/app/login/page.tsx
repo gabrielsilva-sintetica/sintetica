@@ -7,6 +7,8 @@ import { VegaMarca } from '@painel/vega';
 import { ArrowUpRight, Play, Pause } from 'lucide-react';
 import s from './login.module.css';
 
+const CELULAR = '(max-width: 768px)';
+
 export default function LoginPage() {
   const router = useRouter();
   const [username, setUsername] = useState('');
@@ -35,6 +37,10 @@ export default function LoginPage() {
     if (isReduced || isSaveData) {
       setVideoPlaying(false);
       videoRef.current?.pause();
+    }
+    // No celular, o pôster da versão vertical (o vídeo já escolhe pela fonte com media).
+    if (videoRef.current && window.matchMedia(CELULAR).matches) {
+      videoRef.current.poster = '/painel/login/login-lattice-mobile-poster.webp';
     }
   }, []);
 
@@ -100,6 +106,8 @@ export default function LoginPage() {
           playsInline
           poster="/painel/login/login-lattice-poster.webp"
         >
+          <source src="/painel/login/login-lattice-loop-mobile.webm" type="video/webm" media={CELULAR} />
+          <source src="/painel/login/login-lattice-loop-mobile.mp4" type="video/mp4" media={CELULAR} />
           <source src="/painel/login/login-lattice-loop.webm" type="video/webm" />
           <source src="/painel/login/login-lattice-loop.mp4" type="video/mp4" />
         </video>
