@@ -2,6 +2,7 @@
 
 | Arquivo | Para que serve |
 |---|---|
+| `clientes_crm_dados.py` | gera o SQL da carga da seção Clientes (C2, T5): 5 clientes da Carteira com projeto, contexto, escopo e tarefas, e 7 prospects com pesquisa com fonte, negócio e tarefas comerciais. Só chama funções `upsert_*`; idempotente. `python supabase/scripts/clientes_crm_dados.py > dados.sql` e `psql "$PAINEL_DATABASE_URL" -v ON_ERROR_STOP=1 -f dados.sql` |
 | `nova-migration.mjs` | cria `supabase/migrations/<timestamp>_<nome>.sql` com esqueleto seguro (RLS ligada sem policy, `revoke` dos papéis, `grant execute` só para `service_role`). Com `--aplicar`, roda `supabase link` e `supabase db push` (a CLI lista o que vai subir e pergunta antes). `--simular` mostra o que faria sem criar nem executar nada. Sem dependências: só Node |
 
 ## Como usar
