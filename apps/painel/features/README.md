@@ -9,6 +9,7 @@ Este diretório contém os módulos de domínio de negócio e interface da aplic
 - `execucoes/` — Fluxo de eventos em tempo real (SSE), detalhamento de progresso e achados de auditoria (T4).
 - `comando/` — Dados da home: agentes, execuções ativas, confirmações e custo do dia.
 - `colab/`, `continuidade/`, `conexoes/`, `custos/` — Telas de operação (B3): jobs do Colab, documentos de continuidade e rascunho de packet, saúde das conexões e custos de LLM.
+- `clientes/` — Seção Clientes (C2): Carteira, página do Cliente, CRM com esteira de 5 etapas e rotinas do Vega.
 
 ## Regras
 - Identificadores e dados em inglês `snake_case`.

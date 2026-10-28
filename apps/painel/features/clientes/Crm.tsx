@@ -1,12 +1,13 @@
 'use client';
 
-// CRM: esteira Entrada → Em contato → Follow-up → Em proposta → Fechado. Arrastar e soltar move o negócio na hora
-// (sem confirmação) e grava pela função move_crm_deal; Alt+← / Alt+→ fazem o mesmo pelo teclado. Clique abre a gaveta
+// CRM: esteira Entrada → Em contato → Follow-up → Em proposta → Fechado. Arrastar e soltar (eventos de ponteiro: mouse,
+// toque pela alça) move o negócio na hora, sem confirmação, e grava pela função move_crm_deal; Alt+← / Alt+→ fazem o
+// mesmo pelo teclado. Clique abre a gaveta
 // do negócio. "Novo lead" cria o cliente prospect e o negócio de uma vez.
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Dialog, ErrorState, PageHeader, Skeleton, StatTile, useToast } from '@painel/ui';
-import { CalendarClock, ListChecks, Plus, Search, Telescope } from 'lucide-react';
+import { CalendarClock, GripVertical, ListChecks, Plus, Search, Telescope } from 'lucide-react';
 import { NegocioSheet } from './NegocioSheet';
 import { SeloPrioridade, SeloTemperatura, CLASSE_DA_TEMPERATURA } from './Selos';
 import {
@@ -53,46 +54,54 @@ export function colunasDoCrm(deals: NegocioDoCrm[], temperatura: Temperatura | '
   });
 }
 
+interface Ponteiro {
+  onPointerDown: (e: React.PointerEvent<HTMLElement>, d: NegocioDoCrm) => void;
+  onPointerMove: (e: React.PointerEvent<HTMLElement>) => void;
+  onPointerUp: (e: React.PointerEvent<HTMLElement>) => void;
+  onPointerCancel: () => void;
+}
+
 function CartaoDoNegocio({
   d,
-  arrastando,
+  arrastando = false,
+  levantado = false,
   aoAbrir,
-  aoArrastar,
-  aoSoltarSobre,
+  ponteiro,
   aoMoverPeloTeclado,
 }: {
   d: NegocioDoCrm;
-  arrastando: boolean;
-  aoAbrir: () => void;
-  aoArrastar: (id: string | null) => void;
-  aoSoltarSobre: (e: React.DragEvent) => void;
-  aoMoverPeloTeclado: (direcao: -1 | 1) => void;
+  arrastando?: boolean;
+  levantado?: boolean;
+  aoAbrir?: () => void;
+  ponteiro?: Ponteiro;
+  aoMoverPeloTeclado?: (direcao: -1 | 1) => void;
 }) {
   const atrasado = !!d.next_step_at && d.outcome === 'open' && new Date(d.next_step_at).getTime() < Date.now();
   return (
     <button
       type="button"
-      draggable
-      className={`${styles.negocio} ${arrastando ? styles.negocioArrastando : ''} ${d.outcome === 'lost' ? styles.negocioPerdido : ''}`}
+      data-negocio={d.id}
+      tabIndex={levantado ? -1 : undefined}
+      aria-hidden={levantado || undefined}
+      className={`${styles.negocio} ${arrastando ? styles.negocioArrastando : ''} ${levantado ? styles.negocioLevantado : ''} ${d.outcome === 'lost' ? styles.negocioPerdido : ''}`}
       onClick={aoAbrir}
-      onDragStart={(e) => {
-        e.dataTransfer.setData('text/plain', d.id);
-        e.dataTransfer.effectAllowed = 'move';
-        aoArrastar(d.id);
-      }}
-      onDragEnd={() => aoArrastar(null)}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={aoSoltarSobre}
+      onPointerDown={ponteiro ? (e) => ponteiro.onPointerDown(e, d) : undefined}
+      onPointerMove={ponteiro?.onPointerMove}
+      onPointerUp={ponteiro?.onPointerUp}
+      onPointerCancel={ponteiro?.onPointerCancel}
       onKeyDown={(e) => {
-        if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        if (aoMoverPeloTeclado && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
           e.preventDefault();
           aoMoverPeloTeclado(e.key === 'ArrowLeft' ? -1 : 1);
         }
       }}
-      aria-label={`${d.client.name}: ${d.title}. Alt e seta para mudar de etapa.`}
+      aria-label={levantado ? undefined : `${d.client.name}: ${d.title}. Arraste pela alça, ou Alt e seta, para mudar de etapa.`}
     >
       <span className={`${styles.negocioFaixa} ${CLASSE_DA_TEMPERATURA[d.temperature]}`} aria-hidden="true" />
       <span className={styles.negocioLinha}>
+        <span className={styles.alca} data-alca aria-hidden="true">
+          <GripVertical size={14} />
+        </span>
         <span className={styles.negocioEmpresa}>{d.client.name}</span>
         <span className={styles.negocioTicket}>{formatarTicket(d.ticket_cents, d.ticket_kind)}</span>
       </span>
@@ -119,6 +128,21 @@ function CartaoDoNegocio({
       ) : null}
     </button>
   );
+}
+
+/** Onde o ponteiro está soltando: etapa da coluna sob ele e posição (antes ou depois do cartão sob ele). */
+function destinoNoPonto(x: number, y: number, deals: NegocioDoCrm[], arrastado: string): { stage: Etapa; index: number } | null {
+  const el = document.elementFromPoint(x, y);
+  const coluna = el?.closest<HTMLElement>('[data-etapa]');
+  if (!coluna) return null;
+  const stage = coluna.dataset.etapa as Etapa;
+  const itens = deals.filter((d) => d.stage === stage && d.id !== arrastado).sort((a, b) => a.position - b.position);
+  const cartao = el?.closest<HTMLElement>('[data-negocio]');
+  const sob = cartao?.dataset.negocio;
+  if (!cartao || !sob || sob === arrastado) return { stage, index: itens.length };
+  const r = cartao.getBoundingClientRect();
+  const i = itens.findIndex((d) => d.id === sob);
+  return { stage, index: i < 0 ? itens.length : y > r.top + r.height / 2 ? i + 1 : i };
 }
 
 const LEAD_VAZIO = { empresa: '', segmento: '', site: '', titulo: '', temperatura: 'cold' as Temperatura, ticket: '', etapa: 'inbound' as Etapa, passo: '' };
@@ -236,6 +260,9 @@ export function Crm() {
   const [busca, setBusca] = useState('');
   const [arrastado, setArrastado] = useState<string | null>(null);
   const [alvo, setAlvo] = useState<Etapa | null>(null);
+  const [fantasma, setFantasma] = useState<{ x: number; y: number; dx: number; dy: number; w: number } | null>(null);
+  const gesto = useRef<{ d: NegocioDoCrm; x: number; y: number; dx: number; dy: number; w: number; ativo: boolean } | null>(null);
+  const suprimirCliqueAte = useRef(0);
   const [abertoId, setAbertoId] = useState<string | null>(null);
   const [novoLead, setNovoLead] = useState(false);
   const [pesquisando, setPesquisando] = useState(false);
@@ -268,14 +295,52 @@ export function Crm() {
     }
   }
 
-  function soltar(e: React.DragEvent, stage: Etapa, index: number) {
-    e.preventDefault();
-    e.stopPropagation();
-    const id = e.dataTransfer.getData('text/plain') || arrastado;
-    setAlvo(null);
-    setArrastado(null);
-    if (id) void mover(id, stage, index);
+  // Arraste por ponteiro (mouse em qualquer ponto do cartão; toque pela alça, para não brigar com a rolagem).
+  const ponteiro: Ponteiro = {
+    onPointerDown: (e, d) => {
+      if (e.button !== 0) return;
+      if (e.pointerType !== 'mouse' && !(e.target as HTMLElement).closest('[data-alca]')) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      gesto.current = { d, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, ativo: false };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e) => {
+      const g = gesto.current;
+      if (!g) return;
+      if (!g.ativo && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 6) return;
+      if (!g.ativo) {
+        g.ativo = true;
+        setArrastado(g.d.id);
+      }
+      setFantasma({ x: e.clientX, y: e.clientY, dx: g.dx, dy: g.dy, w: g.w });
+      const destino = destinoNoPonto(e.clientX, e.clientY, deals, g.d.id);
+      setAlvo(destino?.stage ?? null);
+    },
+    onPointerUp: (e) => {
+      const g = gesto.current;
+      gesto.current = null;
+      if (!g?.ativo) return;
+      suprimirCliqueAte.current = Date.now() + 250;
+      const destino = destinoNoPonto(e.clientX, e.clientY, deals, g.d.id);
+      setArrastado(null);
+      setAlvo(null);
+      setFantasma(null);
+      if (destino) void mover(g.d.id, destino.stage, destino.index);
+    },
+    onPointerCancel: () => {
+      gesto.current = null;
+      setArrastado(null);
+      setAlvo(null);
+      setFantasma(null);
+    },
+  };
+
+  function abrir(id: string) {
+    if (Date.now() < suprimirCliqueAte.current) return; // clique que fecha um arraste não abre a gaveta
+    setAbertoId(id);
   }
+
+  const levantado = arrastado ? deals.find((d) => d.id === arrastado) ?? null : null;
 
   async function pesquisarTodos() {
     setPesquisando(true);
@@ -365,15 +430,7 @@ export function Crm() {
               aria-label={`${col.nome}: ${col.itens.length} negócios`}
               className={`${styles.coluna} ${alvo === col.id ? styles.colunaAlvo : ''}`}
               style={{ ['--cor-etapa' as string]: col.cor }}
-              onDragOver={(e) => {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-                if (alvo !== col.id) setAlvo(col.id);
-              }}
-              onDragLeave={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setAlvo((a) => (a === col.id ? null : a));
-              }}
-              onDrop={(e) => soltar(e, col.id, col.itens.filter((d) => d.id !== arrastado).length)}
+              data-etapa={col.id}
             >
               <header className={styles.colunaTopo}>
                 <div className={styles.colunaNome}>
@@ -393,9 +450,8 @@ export function Crm() {
                       key={d.id}
                       d={d}
                       arrastando={arrastado === d.id}
-                      aoAbrir={() => setAbertoId(d.id)}
-                      aoArrastar={setArrastado}
-                      aoSoltarSobre={(e) => soltar(e, col.id, col.itens.filter((x) => x.id !== arrastado).findIndex((x) => x.id === d.id))}
+                      aoAbrir={() => abrir(d.id)}
+                      ponteiro={ponteiro}
                       aoMoverPeloTeclado={(dir) => {
                         const i = ETAPAS.findIndex((x) => x.id === d.stage) + dir;
                         if (i >= 0 && i < ETAPAS.length) void mover(d.id, ETAPAS[i].id, 0);
@@ -411,6 +467,12 @@ export function Crm() {
 
       {data && deals.length === 0 ? (
         <div className={styles.vazio}>A esteira está vazia. Crie o primeiro lead ou peça ao Vega para pesquisar uma empresa.</div>
+      ) : null}
+
+      {levantado && fantasma ? (
+        <div className={styles.fantasma} style={{ left: fantasma.x - fantasma.dx, top: fantasma.y - fantasma.dy, width: fantasma.w }} aria-hidden="true">
+          <CartaoDoNegocio d={levantado} levantado />
+        </div>
       ) : null}
 
       <NegocioSheet negocio={aberto} aoFechar={() => setAbertoId(null)} aoMudar={refresh} />

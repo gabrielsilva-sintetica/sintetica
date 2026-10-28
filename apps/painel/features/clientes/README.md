@@ -1,0 +1,25 @@
+# features/clientes — seção Clientes (Carteira, Cliente, CRM)
+
+Telas da seção **Clientes** do painel. Rotas em `app/(painel)/clientes/` (README lá). Dados pelas funções SQL da
+migration `20261028260000` via `services/painel-api` (`/v1/painel/clients`, `/crm`, `/routines`, `/activities`).
+
+## Arquivos
+- `Carteira.tsx` — `/clientes`: clientes atuais (sem prospects), números, busca e filtro, cartões com o andamento das tarefas do Vega, `RotinasDoVega`. Exporta `filtrarCarteira` (testada).
+- `ClienteDetalhe.tsx` — `/clientes/<slug>`: herói, números, abas Andamento/Contexto/Escopo/Pesquisa, negócio e `Atividades`. Exporta `agruparTarefas` (testada).
+- `Crm.tsx` — `/clientes/crm`: esteira de 5 etapas com arrastar e soltar (e Alt+setas), filtros, "Novo lead" (cliente prospect + negócio). Exporta `moverLocal` e `colunasDoCrm` (testadas). Sem confirmação ao mover.
+- `NegocioSheet.tsx` — gaveta do negócio: formulário completo, pesquisa do Vega, atividades, "Pesquisar com o Vega". Exporta `rascunhoDe` e `camposAlterados` (testadas).
+- `RotinasDoVega.tsx` — rotinas agendadas no backend (`painel.vega_routines`): próxima e última execução, rodar agora, ligar/desligar.
+- `Atividades.tsx` — linha do tempo e formulário de tarefa/nota/reunião/ligação; marca o que o Vega registrou.
+- `Selos.tsx` — selos de temperatura, etapa e prioridade (um desenho para todas as telas).
+- `Markdown.tsx` — markdown seguro (gera elementos React, sem HTML cru) do contexto, escopo e pesquisa.
+- `api.ts` — busca, gravação, mapeadores puros e formatação (`formatarTicket`, `lerTicket`, `valorDoNegocio`, `textoDaCadencia`).
+- `hooks.ts` — `useCarteira`, `useCliente`, `useCrm`, `useRotinas`, com atualização ao vivo pelos eventos `client` e `task`.
+- `types.ts` — tipos e rótulos (`ETAPAS`, `TEMPERATURAS`, `NOME_DO_STATUS`, `NOME_DA_ATIVIDADE`).
+- `clientes.module.css` — estilo da seção, só com tokens do contrato 09.
+- `index.ts` — exporta as três telas para as páginas.
+
+## Conexões
+- Testes: `apps/painel/tests/unit/clientes.test.ts`.
+- Ao vivo: `lib/stream-hub.ts` (evento `client`), `lib/use-live-stream.ts`.
+- Vega: ferramentas em `services/agente/src/tools/clientes.ts`; guia `services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md` §9.
+- Branches de front que acabam aqui: `feat/clientes-front-antigravity` (gráficos) e `feat/clientes-front-geradores` (ícones, vazios, marcas).
