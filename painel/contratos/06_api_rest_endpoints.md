@@ -54,6 +54,32 @@ Implementar **depois** de todo o resto, como embrulho fino que chama as mesmas f
 | Custos | `GET /usage?from=&to=&group=layer|model|day` |
 | Drive | `GET /drive/files?folder=` · `POST /drive/upload-url` (só quando a branch do Drive existir) |
 
+## Porta interna `/v1/interno/*` (agente do chat → `painel-api`)
+Fixada em 2026-10-28 a partir da proposta da branch A4 (`docs/integracoes/agente.md` §7). Cabeçalhos: `Authorization: Bearer <PAINEL_INTERNAL_KEY>`, `X-Painel-Session` (sessão do usuário que originou a conversa), JSON UTF-8; escritas com `Idempotency-Key`.
+| Rota | O que faz |
+|---|---|
+| `GET state` | estado dinâmico (projetos ativos, execuções vivas, confirmações pendentes) que o agente põe na mensagem do usuário |
+| `GET projects · demands · tasks · tasks/{id} · agents · accounts · runs · events · continuity · usage` | leituras, com os mesmos filtros de `/v1/painel` |
+| `GET repo-md?repo=&path=` | texto de um MD de repositório (a API é dona da lista de repositórios permitidos e do acesso) |
+| `POST organize` | `classificar_e_organizar` (até 20 operações; só dados do painel) |
+| `POST packets` | `rascunhar_packet`: `{schema, status:"draft", packet}`; a API valida (contrato 04 + regras de `a2a-core`) e atribui o `code` `PKT-…` |
+| `POST pending-actions` | ferramentas `confirm`: `{thread_id, tool, args, summary}` → `{id, expires_at}`. Grava em `pending_actions` (`tool`→`tool_name`); `expires_at` = `created_at` + 30 min (calculado, sem coluna) |
+| `GET pending-actions/{id}` | `{id, status}` |
+| `POST usage` | uma linha em `llm_usage` por chamada ao modelo (`thread_id, layer, model, tokens, cost_usd, request_id, purpose`); idempotente por `request_id` |
+| `POST /v1/chat/turn` (no serviço do agente) | a `painel-api` chama o agente; repassa o SSE ao navegador. No clique do usuário (`approve`), ela executa a ação **e** chama o agente com `action_result` |
+
+### Ferramenta `confirm` → o que a API faz ao aprovar
+Regra geral: o **destinatário** (`target.agent`) é o agente que opera a máquina do agente-alvo (por padrão `grok-bot-1`); `agent_slug` nas ferramentas identifica o agente **observado**, e a API resolve a execução ativa dele (`runs` não finalizadas) para preencher `target.run_id` e `target.tool`.
+| Ferramenta (args) | Resultado ao aprovar |
+|---|---|
+| `despachar_packet {packet_code, agent_slug?}` | packet `draft`→`dispatched`; comando `start_task {packet_code}` com `target.tool` = `packet.assignee.tool`. Se `assignee.tool` = `cursor_cloud`, o comando é `delegate_cursor {packet_code}`; se for `colab`, recusa (use `iniciar_job_colab`) |
+| `enviar_comando_agente {agent_slug, action, message?}` | comando `send_message {text}` / `pause` / `resume` / `stop` |
+| `trocar_conta {agent_slug, account_label}` | comando `switch_account {to_account}` |
+| `iniciar_job_colab {project, session_name, script, repo?, ref?, runtime?, inputs?, log_path?, agent_slug?, summary}` | comando `run_colab_job` com esses campos como `payload` (o payload do contrato 03); destinatário padrão `grok-bot-1`. **Mudança desta data:** antes só tinha `description`, insuficiente para montar o comando |
+| `delegar_cursor {project, packet_code}` | comando `delegate_cursor {packet_code}` |
+| `cancelar_tarefa {task_id, reason}` | `tasks.status = canceled`; se houver execução ativa, comando `stop` |
+| `arquivar_projeto {project}` | `projects.status = archived` |
+
 ### Fluxo ao vivo — `GET /v1/painel/stream` (SSE)
 Eventos nomeados (campo `event:`), com `id:` = `seq` para retomar com `Last-Event-ID`:
 `event` (linha de `events`), `run` (mudança de estado de `runs`), `task` (mudança de `tasks`), `agent` (status/`last_seen_at`), `command` (mudança de estado), `pending_action` (nova confirmação), `ping` a cada 15 s. Implementação: a API mantém uma conexão que faz `LISTEN painel_changes` (gatilhos do contrato `01b`; payload só com tabela, operação e id), busca a linha e repassa ao *broadcast* em memória. É necessário porque os agentes escrevem direto no banco. Usar a conexão **direta ou o pooler em modo sessão** (o modo transação não suporta `LISTEN`); reconectar com recuo se cair e, ao reconectar, reenviar o que veio depois do último `seq`.

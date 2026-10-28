@@ -269,6 +269,8 @@ create table painel.llm_usage (
   cache_read_tokens  integer not null default 0,
   cost_usd           numeric(12,6) not null default 0,
   tool_names         text[] not null default '{}',
+  request_id         text unique,                                         -- id da requisição ao provedor: torna o registro idempotente
+  purpose            text,                                                -- chat | delegar_leitura | plano ...
   created_at         timestamptz not null default now()
 );
 
