@@ -22,6 +22,8 @@
 | `B7_feat-painel-polimento-visual.md` | `feat/painel-polimento-visual` | **Antigravity** | B (acabamento visual e responsivo) |
 | `B8_feat-painel-vega.md` | `feat/painel-vega` | Claude Code (passada 1, feita em 2026-10-28) | B (o personagem Vega: lógica, estados, brincadeira e voz) |
 | `B8-2_feat-painel-vega-alto-nivel.md` | `feat/painel-vega` (mesmo worktree) | **Antigravity** | B (segunda passada: monograma, máscara, abertura, mapa A2A, abas, nível do site) |
+| `B9_feat-painel-ligacao-real.md` | `feat/painel-ligacao-real` | **Antigravity** | B (fecho: chat real, BFF com SSE, telas B2/B3 ligadas à API, sem dado falso) |
+| `B10_feat-painel-agente-v2.md` | `feat/painel-agente-v2` | Claude Code | B (fecho: o agente enxerga código, Supabase, Drive e o painel) |
 | `C1_feat-painel-deploy.md` | `feat/painel-deploy` | Claude Code | C (infra viva) |
 | `99_PROMPT_AGENTE_DE_MERGE.md` | a main | Claude Code (agente separado) | fim de cada onda |
 
