@@ -126,7 +126,19 @@ Variáveis lidas pelo CLI `a2a` (`agentes/grokbot/cli`). `A2A_SUPABASE_URL`, `A2
 As variáveis `GOOGLE_DRIVE_*` estão nas tabelas acima. Desde a F3 (`feat/painel-agente-drive`) a `painel-api` também as lê, para as rotas `/v1/interno/drive/*` e para a verificação de conexão. Sem as três credenciais (`CLIENT_ID`, `CLIENT_SECRET`, `REFRESH_TOKEN`) as rotas do Drive respondem **503** (`service_unavailable`) com os nomes do que falta; nada derruba.
 
 ### C1 — deploy (`infra/`)
-_(sem acréscimos ainda)_
+Valores só em `~/.sintetica/painel-prod.env` (computador do Gabriel) e nos segredos do Fly; cópia legível para o Gabriel em `C:\dev\Sintetica\ACESSOS_E_CHAVES.local.md` (fora do Git).
+
+| Nome | Estado | Onde vive | Quem lê | Para que serve |
+|---|---|---|---|---|
+| `GITHUB_READ_TOKEN` | ativa | `fly secrets` | `painel-api`, terminal do agente (vira `GITHUB_TOKEN`/`GH_TOKEN`) | token OAuth do `gh` da conta gabrielsilva-sintetica: não expira; lê e escreve em `sintetica` e `aprendizado-frontend` |
+| `FLY_API_TOKEN` | ativa | `fly secrets` + arquivo local | `flyctl` no terminal do agente; checagem da conexão `fly` | deploy do backend pelo próprio agente |
+| `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | ativas | arquivo local (`infra/deploy-web.sh`); o agente só os tem se forem copiados para o Fly | deploy da interface; checagem da conexão `vercel` | publicar a interface na Vercel |
+| `PAINEL_LOGIN_USER`, `PAINEL_LOGIN_SENHA` | ativas | arquivo local | testes ponta a ponta | login do painel (usuário `gabriel`) |
+| `PAINEL_SENHA` | ativa (só ao criar usuário) | ambiente do comando | `criar-usuario` | define a senha sem terminal interativo |
+| `AGENTE_WORKDIR` | opcional (padrão `/work`) | env do serviço | ferramenta `terminal` | pasta persistente do terminal do agente |
+| `AGENTE_CACHE_TTL` | ativa (`1h` no Fly) | `infra/fly.toml` | `services/agente` | cache de prompt de 1 hora para a BASE do Vega (cerca de 130 mil tokens) |
+| `AGENTE_MAX_TOOL_ROUNDS` / `AGENTE_COST_CEILING_USD` | ativas (40 / 20 no Fly) | `infra/fly.toml` | `services/agente` | voltas de ferramenta por mensagem e teto de custo por conversa |
+| `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` | ativas no Fly | `fly secrets` | CLI `a2a` dentro da máquina | o agente conversa com o Supabase pela mesma porta do Grok |
 
 ### B11 — geração de mídia (contrato 11)
 Navegador primeiro (decisão do Gabriel, 2026-10-28): as rotas de API saem mais caras e com menos limite que a assinatura, então ficam só documentadas, sem script e sem chave.

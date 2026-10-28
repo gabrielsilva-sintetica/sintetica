@@ -4,7 +4,7 @@
 Atualizado em: 2026-10-28
 Mantido por:   quem mexer na infraestrutura. Toda mudança: linha em MUDANCAS_INFRA.md + este arquivo + commit e push na hora.
 Regra de ouro: este arquivo diz QUEM, ONDE e COMO. Nunca o VALOR de senha, token ou chave.
-Estado hoje:   nenhum recurso do painel foi criado ainda (nem banco, nem app no Fly, nem projeto na Vercel).
+Estado hoje:   painel no ar (2026-10-28): banco no Supabase, backend no Fly, interface na Vercel.
 ```
 
 ## 1. Mapa em uma tela
@@ -37,13 +37,14 @@ Todas as contas do painel são da **Sintetica**. Esta máquina também guarda lo
 Criar qualquer recurso nessas contas exige **perguntar a conta, confirmar o nome e só então criar**; aprovação de um não vale para o próximo.
 
 ## 3. Recursos do painel
-| Recurso | Estado | Quem cria | Observação |
-|---|---|---|---|
-| Repositório GitHub `gabrielsilva-sintetica/sintetica` | existe (privado) | — | a `main` só recebe commit do agente de merge |
-| Projeto Supabase do painel | a criar | A2 | organização, nome, região e custo confirmados pelo Gabriel antes |
-| App Fly do painel (um app, dois processos: API e agente) | a criar | C1 | conta, nome e custo confirmados antes |
-| Projeto Vercel do painel | a criar | C1 | começa em `*.vercel.app`; domínio próprio e DNS só com OK do Gabriel e registro |
-| Workspace Anthropic `Painel A2A` | existe | — | teto de uso mensal definido no Console |
+| Recurso | Estado | Detalhe |
+|---|---|---|
+| Repositório GitHub `gabrielsilva-sintetica/sintetica` | existe (privado) | monorepo do painel; front-end em `gabrielsilva-sintetica/aprendizado-frontend` |
+| Projeto Supabase `sintetica-painel` | no ar | ref `kjybgnhplzzqtutsbcdw`, São Paulo; schema `painel` (22 tabelas, 39 funções); buckets `evidencias-agentes`, `logs-agentes`, `artefatos-painel`, `continuidade-agentes`; 10 conexões cadastradas |
+| App Fly `sintetica-painel` | no ar | organização `personal`, região `gru`, uma máquina `shared-cpu-1x` 512 MB sempre ligada com a API (porta 8080) e o agente (8081); volume `painel_work` (1 GB) em `/work`; https://sintetica-painel.fly.dev |
+| Projeto Vercel `sintetica-painel` | no ar | time `sintetica-solutions`, raiz `apps/painel`; https://sintetica-painel-olive.vercel.app; domínio próprio só com OK do Gabriel |
+| Workspace Anthropic `Painel A2A` | existe | chave `painel-dev` em uso (a chave não expira) |
+| Google Drive | ligado | conta `silva.gab.music539@gmail.com`, projeto Google Cloud `sintetica-painel-a2a`, escopo `drive` |
 
 Quando um recurso nascer, entra aqui com nome, região e data, e em `MUDANCAS_INFRA.md`.
 
@@ -57,11 +58,14 @@ Quando um recurso nascer, entra aqui com nome, região e data, e em `MUDANCAS_IN
 ## 5. Segredos
 Onde cada um vive, quem lê e quando foi trocado: **`ENV_E_CHAVES.md`**. Regras: nada em MD, log, packet, evento, commit, URL ou chat; Vault do Supabase para integrações; `fly secrets` e env sensível da Vercel para a infraestrutura (ADR-007).
 
-## 6. Procedimentos (preencher quando o recurso existir)
-Banco, API, interface e agentes ganham aqui os comandos de deploy e de consulta quando A2 e C1 criarem os recursos. Até lá, nenhum procedimento remoto existe.
+## 6. Procedimentos
+- **Backend (API + agente):** `bash infra/deploy.sh` (lê `~/.sintetica/painel-prod.env`; cria volume, importa segredos, faz o deploy remoto no Fly). Logs: `flyctl logs -a sintetica-painel`. Entrar: `flyctl ssh console -a sintetica-painel`.
+- **Interface:** `bash infra/deploy-web.sh` (token da Vercel do mesmo arquivo; variáveis `PAINEL_API_URL` e `PAINEL_PROXY_KEY` do projeto).
+- **Banco:** `npx supabase@2.121.0 db push --db-url "<pooler>" --include-all` (migrations em `supabase/migrations`).
+- **Criar ou trocar a senha do painel:** `flyctl ssh console -a sintetica-painel -C "env PAINEL_SENHA=... criar-usuario gabriel"`.
+- **Todos os valores (chaves, tokens, logins):** MD privado `C:\dev\Sintetica\ACESSOS_E_CHAVES.local.md`, fora do Git, gerado por `python infra/gerar-acessos.py`.
+- **Alerta de validade das chaves:** tela Conexões e faixa no topo do painel (campo `expires_at` de cada conexão).
 
 ## 7. Pendências de infraestrutura
-1. Criar o projeto Supabase (A2): organização, nome, região, custo.
-2. Criar o app no Fly e o projeto na Vercel (C1): contas, nomes, custos.
-3. Trocar a chave `painel-dev` até 2026-11-20 e criar a `painel-prod` quando o app do Fly existir.
-4. Domínio próprio do painel: decisão do Gabriel; começar em `*.vercel.app`.
+1. Domínio próprio do painel: decisão do Gabriel; hoje em `*.vercel.app`.
+2. Conexão `colab` fica `unknown` na tela (é CLI local, sem endereço para checar).
