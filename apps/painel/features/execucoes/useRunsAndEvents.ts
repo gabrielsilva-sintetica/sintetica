@@ -49,7 +49,7 @@ export function useRunsAndEvents() {
     [],
   );
 
-  useLiveStream({
+  const { status: statusDoFluxo } = useLiveStream({
     enabled: !demoLigada,
     onEvent: (streamEvent) => {
       setData((prev) => (prev ? aplicarEventoNasExecucoes(prev, streamEvent) : prev));
@@ -110,5 +110,6 @@ export function useRunsAndEvents() {
     setSelectedEventId,
     selectedEvent,
     reload: recurso.reload,
+    statusDoFluxo,
   };
 }

@@ -43,75 +43,32 @@ export const Dialog: React.FC<DialogProps> = ({
   if (!open) return null;
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 'var(--pad-md)',
-      }}
-    >
-      {/* Backdrop */}
-      <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(0, 0, 0, 0.75)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-        }}
-        onClick={() => onOpenChange(false)}
-        aria-hidden="true"
-      />
-
-      {/* Modal Card */}
+    <div className="s-dialog">
+      <div className="s-dialog__fundo" onClick={() => onOpenChange(false)} aria-hidden="true" />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
         aria-describedby={description ? 'dialog-desc' : undefined}
-        className={cn('s-card', 's-card--accent-glow')}
-        style={{
-          position: 'relative',
-          width: '100%',
-          maxWidth: '540px',
-          zIndex: 10000,
-          background: 'var(--bg-card)',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(168, 85, 247, 0.15)',
-        }}
+        className={cn('s-card', 's-card--accent-glow', 's-dialog__caixa')}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 'var(--pad-md)' }}>
+        <div className="s-dialog__topo">
           <div>
-            <h2 id="dialog-title" style={{ fontSize: 'var(--step-1)', fontWeight: 600, color: 'var(--text-primary)' }}>
+            <h2 id="dialog-title" className="s-dialog__titulo">
               {title}
             </h2>
             {description ? (
-              <p id="dialog-desc" style={{ fontSize: 'var(--step--1)', color: 'var(--text-soft)', marginTop: '4px' }}>
+              <p id="dialog-desc" className="s-dialog__texto">
                 {description}
               </p>
             ) : null}
           </div>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            aria-label="Fechar diálogo"
-            style={{
-              padding: '6px',
-              borderRadius: 'var(--radius-sm)',
-              color: 'var(--text-muted)',
-              fontSize: '18px',
-              lineHeight: 1,
-            }}
-          >
+          <button type="button" className="s-dialog__fechar" onClick={() => onOpenChange(false)} aria-label="Fechar diálogo">
             ✕
           </button>
         </div>
-
-        <div style={{ marginTop: 'var(--pad-md)' }}>{children}</div>
+        <div className="s-dialog__corpo">{children}</div>
       </div>
     </div>
   );

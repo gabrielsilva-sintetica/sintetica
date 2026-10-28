@@ -4,11 +4,18 @@
 import React from 'react';
 import { ChatLayout } from './ChatLayout';
 import { useChatReal } from './useChatReal';
+import { useVegaDoChat } from '../../components/vega/useVegaDoChat';
 
 const NOME_DA_CAMADA = { scout: 'Scout', worker: 'Worker', manager: 'Manager' } as const;
 
 export default function ChatReal() {
   const c = useChatReal();
+  // O Vega do layout acompanha o turno: pensa, roteia, conclui ou mostra o erro.
+  useVegaDoChat({
+    transmitindo: c.transmitindo,
+    despachando: c.atividade.roteamento.despachando,
+    comErro: c.aviso?.tipo === 'erro' || c.conversas.estado === 'erro',
+  });
   const etiqueta = `${NOME_DA_CAMADA[c.atividade.layer]}${c.atividade.model ? ` (${c.atividade.model})` : ''}`;
 
   return (

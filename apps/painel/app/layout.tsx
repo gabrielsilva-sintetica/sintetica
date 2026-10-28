@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Archivo, JetBrains_Mono } from 'next/font/google';
+import './utilitarios.css';
 import '@painel/ui/globals.css';
 import { AberturaDoSite } from '../features/vega/AberturaDoSite';
 

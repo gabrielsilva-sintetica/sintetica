@@ -3,7 +3,7 @@
 import React from 'react';
 import { cn } from '../../lib/cn';
 import { Card } from './Card';
-import { Badge } from './Badge';
+import { Counter } from '../canvas/Counter';
 
 export interface StatTileProps {
   title: string;
@@ -49,6 +49,7 @@ export const StatTile: React.FC<StatTileProps> = ({
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     }).join(' ');
 
+    const area = `${padding},${height - padding} ${points} ${width - padding},${height - padding}`;
     const strokeColor = delta?.trend === 'down' ? '#f87171' : '#a855f7';
     const gradientId = `spark-grad-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -67,6 +68,7 @@ export const StatTile: React.FC<StatTileProps> = ({
             <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
           </linearGradient>
         </defs>
+        <polygon fill={`url(#${gradientId})`} points={area} />
         <polyline
           fill="none"
           stroke={strokeColor}
@@ -82,16 +84,7 @@ export const StatTile: React.FC<StatTileProps> = ({
   return (
     <Card glass={glass} glow={glow} className={cn('s-stat-tile', className)}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-        <span
-          style={{
-            fontSize: 'var(--step--1)',
-            color: 'var(--text-soft)',
-            fontWeight: 500,
-            textWrap: 'balance',
-          }}
-        >
-          {title}
-        </span>
+        <span className="s-stat-tile__rotulo">{title}</span>
         {badge}
       </div>
 
@@ -109,15 +102,17 @@ export const StatTile: React.FC<StatTileProps> = ({
           <span
             className="s-metric"
             style={{
-              fontSize: 'clamp(var(--step-2), 3vw, var(--step-3))',
-              fontWeight: 700,
+              fontSize: 'clamp(var(--step-1), 2.2vw, var(--step-3))',
+              whiteSpace: 'nowrap',
+              fontWeight: 800,
+              fontStretch: '88%',
               fontFamily: 'var(--font-display)',
               color: '#ffffff',
               lineHeight: 1.1,
               fontVariantNumeric: 'tabular-nums',
             }}
           >
-            {value}
+            <Counter text={String(value)} />
           </span>
 
           {delta && (

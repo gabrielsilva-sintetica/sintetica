@@ -35,73 +35,17 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   const illustrationSrc = type !== 'custom' ? TYPE_ILLUSTRATION_PATHS[type] : undefined;
 
   return (
-    <div
-      className={cn('s-empty-state', className)}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: 'clamp(var(--pad-lg), 5vw, var(--pad-xxl)) var(--pad-md)',
-        border: '1px dashed var(--border-color)',
-        borderRadius: 'var(--radius-lg)',
-        background: 'var(--bg-card)',
-        width: '100%',
-      }}
-      role="status"
-    >
-      {/* Ilustração ou Ícone */}
+    <div className={cn('s-empty-state', className)} role="status">
       {illustrationSrc ? (
-        <div style={{ marginBottom: 'var(--pad-sm)' }}>
-          <img
-            src={illustrationSrc}
-            alt=""
-            width={120}
-            height={120}
-            style={{ width: '120px', height: '120px', opacity: 0.9 }}
-            aria-hidden="true"
-          />
-        </div>
+        <img src={illustrationSrc} alt="" width={120} height={120} className="s-empty-state__arte" aria-hidden="true" />
       ) : icon ? (
-        <div
-          style={{
-            fontSize: '32px',
-            color: 'var(--accent-glow)',
-            marginBottom: 'var(--pad-sm)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-          aria-hidden="true"
-        >
+        <div className="s-empty-state__icone" aria-hidden="true">
           {icon}
         </div>
       ) : null}
 
-      <h3
-        style={{
-          fontSize: 'var(--step-0)',
-          fontWeight: 600,
-          color: 'var(--text-primary)',
-          marginBottom: '6px',
-          textWrap: 'balance',
-        }}
-      >
-        {title}
-      </h3>
-      <p
-        style={{
-          fontSize: 'var(--step--1)',
-          color: 'var(--text-soft)',
-          maxWidth: '420px',
-          marginBottom: actionLabel ? 'var(--pad-md)' : 0,
-          textWrap: 'pretty',
-          lineHeight: 1.5,
-        }}
-      >
-        {description}
-      </p>
+      <h3 className="s-empty-state__titulo">{title}</h3>
+      <p className="s-empty-state__texto">{description}</p>
 
       {actionLabel && onAction ? (
         <Button variant="primary" size="md" onClick={onAction}>

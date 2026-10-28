@@ -241,9 +241,9 @@ describe('Continuidade: retomar com outro agente', () => {
     instalarApiFalsa(rotasBase());
     render(<ContinuityDashboard />);
     await screen.findAllByText('Resumo do documento da API falsa');
-    fireEvent.click(screen.getByRole('button', { name: 'Markdown' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Markdown' }));
     expect(await screen.findByText('# Texto novo')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Diff Versões/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Diff Versões/ }));
     expect(await screen.findByText('Versão Anterior (1)')).toBeTruthy();
   });
 });

@@ -12,13 +12,17 @@ export interface AgentRoleView {
 export const AgentOrbit: React.FC<{
   readonly roles?: readonly AgentRoleView[];
   readonly core?: React.ReactNode;
-}> = ({ roles = [], core }) => {
+  /** Altura da órbita em px; os nós correm numa elipse mais larga que alta, para os nomes não se encostarem. */
+  readonly tamanho?: number;
+}> = ({ roles = [], core, tamanho = 300 }) => {
   const [active, setActive] = useState<number | null>(null);
 
   return (
     <div
       style={{
         position: 'relative',
+        alignSelf: 'stretch',
+        width: '100%',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -29,8 +33,9 @@ export const AgentOrbit: React.FC<{
       <div
         style={{
           position: 'relative',
-          width: '280px',
-          height: '280px',
+          width: '100%',
+          maxWidth: `${Math.round(tamanho * 1.9)}px`,
+          height: `min(${tamanho}px, 62vw)`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -41,19 +46,19 @@ export const AgentOrbit: React.FC<{
         <div
           style={{
             position: 'absolute',
-            inset: 0,
+            inset: '0 12%',
             borderRadius: '50%',
-            border: '1px dashed var(--border-color)',
-            animation: 's-spin 40s linear infinite',
+            border: '1px dashed var(--border-strong)',
+            animation: 's-respirar 6s ease-in-out infinite',
           }}
         />
         <div
           style={{
             position: 'absolute',
-            inset: '30px',
+            inset: '22% 30%',
             borderRadius: '50%',
             border: '1px solid var(--border-accent)',
-            animation: 's-spin-rev 28s linear infinite',
+            animation: 's-respirar 4.5s ease-in-out infinite',
           }}
         />
 
@@ -75,10 +80,11 @@ export const AgentOrbit: React.FC<{
 
         {/* Nós orbitantes */}
         {roles.map((role, index) => {
-          const angle = (index / roles.length) * (Math.PI * 2);
-          const radius = 110;
-          const x = Math.cos(angle) * radius;
-          const y = Math.sin(angle) * radius;
+          const angle = (index / roles.length) * (Math.PI * 2) - Math.PI / 2;
+          // Posição em % da caixa (e não em px do tamanho), para a elipse encolher junto no celular;
+          // o clamp segura os nomes das pontas dentro da caixa.
+          const x = 50 + Math.cos(angle) * 41;
+          const y = 50 + Math.sin(angle) * 40;
           const isActive = index === active;
 
           return (
@@ -86,7 +92,9 @@ export const AgentOrbit: React.FC<{
               key={role.id}
               style={{
                 position: 'absolute',
-                transform: `translate(${x}px, ${y}px)`,
+                left: `clamp(62px, ${x}%, calc(100% - 62px))`,
+                top: `${y}%`,
+                transform: 'translate(-50%, -50%)',
                 zIndex: 20,
               }}
               onPointerEnter={() => setActive(index)}
@@ -109,24 +117,15 @@ export const AgentOrbit: React.FC<{
                   boxShadow: isActive ? '0 0 16px rgba(168, 85, 247, 0.5)' : undefined,
                 }}
               >
-                {role.icon ? <span>{role.icon}</span> : null}
-                <span>{role.roleName}</span>
+                {role.icon ? <span style={{ display: 'inline-flex' }}>{role.icon}</span> : null}
+                <span style={{ maxWidth: 'min(150px, 22vw)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {role.roleName}
+                </span>
               </div>
             </div>
           );
         })}
       </div>
-
-      <style>{`
-        @keyframes s-spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @keyframes s-spin-rev {
-          from { transform: rotate(360deg); }
-          to { transform: rotate(0deg); }
-        }
-      `}</style>
     </div>
   );
 };

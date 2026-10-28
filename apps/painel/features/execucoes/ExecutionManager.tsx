@@ -5,9 +5,21 @@ import { useRunsAndEvents } from './useRunsAndEvents';
 import { LiveEventStream } from './LiveEventStream';
 import { ProgressDetailCard } from './ProgressDetailCard';
 import { AuditFindingsList } from './AuditFindingsList';
-import { Input, Button, Badge, Skeleton, EmptyState } from '@painel/ui';
-import { Activity, RefreshCw, Filter, ShieldAlert } from 'lucide-react';
-import { EventSeverity } from './types';
+import {
+  Button,
+  FilterBar,
+  Skeleton,
+  LiveBadge,
+  Marquee,
+  Tabs,
+  TabsList,
+  TabTrigger,
+  TabContent,
+  type ActiveFilter,
+  type LiveStatus,
+} from '@painel/ui';
+import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
+import { RefreshCw, Search, ShieldAlert } from 'lucide-react';
 
 export const ExecutionManager: React.FC = () => {
   const {
@@ -30,7 +42,12 @@ export const ExecutionManager: React.FC = () => {
     setSelectedEventId,
     selectedEvent,
     reload,
+    statusDoFluxo,
   } = useRunsAndEvents();
+
+  const estadoAoVivo: LiveStatus =
+    statusDoFluxo === 'connected' ? 'connected' : statusDoFluxo === 'error' ? 'error' : statusDoFluxo === 'idle' ? 'offline' : 'reconnecting';
+  const ultimosEventos = allEvents.slice(0, 12).map((e) => `${e.agent || e.reporter.agent} · ${e.summary}`);
 
   const [activeTab, setActiveTab] = useState<'stream' | 'audit'>('stream');
 
@@ -46,215 +63,111 @@ export const ExecutionManager: React.FC = () => {
     { key: 'critical', label: 'Crítico' },
   ];
 
+  const nomeDaSeveridade = severities.find((s) => s.key === selectedSeverity)?.label ?? '';
+  const filtrosAtivos: ActiveFilter[] = [
+    ...(selectedProject !== 'all' ? [{ key: 'projeto', label: 'Projeto', value: selectedProject }] : []),
+    ...(selectedAgent !== 'all' ? [{ key: 'agente', label: 'Agente', value: selectedAgent }] : []),
+    ...(selectedType !== 'all' ? [{ key: 'tipo', label: 'Tipo', value: selectedType }] : []),
+    ...(selectedSeverity !== 'all' ? [{ key: 'severidade', label: 'Severidade', value: selectedSeverity, displayValue: nomeDaSeveridade }] : []),
+    ...(searchQuery.trim() ? [{ key: 'busca', label: 'Busca', value: searchQuery.trim() }] : []),
+  ];
+  const removerFiltro = (chave: string) => {
+    if (chave === 'projeto') setSelectedProject('all');
+    else if (chave === 'agente') setSelectedAgent('all');
+    else if (chave === 'tipo') setSelectedType('all');
+    else if (chave === 'severidade') setSelectedSeverity('all');
+    else setSearchQuery('');
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-md)' }}>
-      {/* Barra Superior de Filtros */}
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 'var(--pad-sm)',
-          background: 'var(--bg-surface)',
-          border: '1px solid var(--border-color)',
-          borderRadius: 'var(--radius-lg)',
-          padding: 'var(--pad-md)',
-        }}
+      {/* Filtros: busca, projeto, agente, tipo e severidade */}
+      <FilterBar
+        activeFilters={filtrosAtivos}
+        onRemoveFilter={removerFiltro}
+        onClearAll={() => filtrosAtivos.forEach((f) => removerFiltro(f.key))}
+        totalResults={loading || error ? undefined : events.length}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-          <div style={{ flex: 1, minWidth: '220px', maxWidth: '380px' }}>
-            <Input
-              placeholder="Buscar no resumo do evento..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Buscar eventos"
-            />
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {/* Filtro de Projeto */}
-            <select
-              value={selectedProject}
-              onChange={(e) => setSelectedProject(e.target.value)}
-              aria-label="Filtrar por projeto"
-              style={{
-                background: 'var(--bg-card)',
-                color: 'var(--text-soft)',
-                border: '1px solid var(--border-color)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '6px 10px',
-                fontSize: '12px',
-                fontFamily: 'var(--font-mono)',
-              }}
-            >
-              <option value="all">Todos os projetos</option>
-              {uniqueProjects.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-
-            {/* Filtro de Agente */}
-            <select
-              value={selectedAgent}
-              onChange={(e) => setSelectedAgent(e.target.value)}
-              aria-label="Filtrar por agente"
-              style={{
-                background: 'var(--bg-card)',
-                color: 'var(--text-soft)',
-                border: '1px solid var(--border-color)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '6px 10px',
-                fontSize: '12px',
-                fontFamily: 'var(--font-mono)',
-              }}
-            >
-              <option value="all">Todos os agentes</option>
-              {uniqueAgents.map((ag) => (
-                <option key={ag} value={ag}>
-                  {ag}
-                </option>
-              ))}
-            </select>
-
-            {/* Filtro de Tipo de Evento */}
-            <select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
-              aria-label="Filtrar por tipo de evento"
-              style={{
-                background: 'var(--bg-card)',
-                color: 'var(--text-soft)',
-                border: '1px solid var(--border-color)',
-                borderRadius: 'var(--radius-sm)',
-                padding: '6px 10px',
-                fontSize: '12px',
-                fontFamily: 'var(--font-mono)',
-              }}
-            >
-              <option value="all">Todos os tipos</option>
-              {uniqueTypes.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={reload}
-              disabled={loading}
-              aria-label="Recarregar eventos"
-            >
-              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            </Button>
-          </div>
-        </div>
-
-        {/* Severidade e Alternador de Abas */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-          {/* Chips de Severidade */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }} role="toolbar" aria-label="Filtro de severidade">
-            <span style={{ fontSize: '12px', color: 'var(--text-soft)', marginRight: '4px' }}>
-              Severidade:
-            </span>
-            {severities.map((s) => {
-              const isActive = selectedSeverity === s.key;
-              return (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={() => setSelectedSeverity(s.key)}
-                  style={{
-                    background: isActive ? 'var(--accent-lo)' : 'rgba(255, 255, 255, 0.05)',
-                    color: isActive ? '#fff' : 'var(--text-soft)',
-                    border: `1px solid ${isActive ? 'var(--accent-lo)' : 'var(--border-color)'}`,
-                    borderRadius: '999px',
-                    padding: '2px 8px',
-                    fontSize: '11px',
-                    cursor: 'pointer',
-                    fontWeight: isActive ? 600 : 400,
-                  }}
-                  aria-pressed={isActive}
-                >
-                  {s.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Abas: Stream vs Auditoria */}
-          <div
-            style={{
-              display: 'flex',
-              background: 'var(--bg-card)',
-              border: '1px solid var(--border-color)',
-              borderRadius: 'var(--radius-sm)',
-              padding: '2px',
-            }}
-            role="tablist"
-            aria-label="Visualização de eventos e auditoria"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'stream'}
-              onClick={() => setActiveTab('stream')}
-              style={{
-                background: activeTab === 'stream' ? 'var(--accent-lo)' : 'transparent',
-                color: activeTab === 'stream' ? '#fff' : 'var(--text-soft)',
-                border: 'none',
-                borderRadius: '4px',
-                padding: '4px 10px',
-                fontSize: '12px',
-                cursor: 'pointer',
-                fontWeight: activeTab === 'stream' ? 600 : 400,
-              }}
-            >
-              Fluxo ao Vivo ({events.length})
+        <label className="s-busca">
+          <Search size={15} aria-hidden="true" />
+          <input
+            type="text"
+            placeholder="Buscar no resumo do evento..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Buscar eventos"
+          />
+        </label>
+        <select className="s-seletor" value={selectedProject} onChange={(e) => setSelectedProject(e.target.value)} aria-label="Filtrar por projeto">
+          <option value="all">Todos os projetos</option>
+          {uniqueProjects.map((p) => (
+            <option key={p} value={p}>
+              {p}
+            </option>
+          ))}
+        </select>
+        <select className="s-seletor" value={selectedAgent} onChange={(e) => setSelectedAgent(e.target.value)} aria-label="Filtrar por agente">
+          <option value="all">Todos os agentes</option>
+          {uniqueAgents.map((ag) => (
+            <option key={ag} value={ag}>
+              {ag}
+            </option>
+          ))}
+        </select>
+        <select className="s-seletor" value={selectedType} onChange={(e) => setSelectedType(e.target.value)} aria-label="Filtrar por tipo de evento">
+          <option value="all">Todos os tipos</option>
+          {uniqueTypes.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </select>
+        <div className="s-segmento" role="toolbar" aria-label="Filtro de severidade">
+          {severities.map((s) => (
+            <button key={s.key} type="button" onClick={() => setSelectedSeverity(s.key)} aria-pressed={selectedSeverity === s.key}>
+              {s.label}
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'audit'}
-              onClick={() => setActiveTab('audit')}
-              style={{
-                background: activeTab === 'audit' ? 'var(--accent-lo)' : 'transparent',
-                color: activeTab === 'audit' ? '#fff' : 'var(--text-soft)',
-                border: 'none',
-                borderRadius: '4px',
-                padding: '4px 10px',
-                fontSize: '12px',
-                cursor: 'pointer',
-                fontWeight: activeTab === 'audit' ? 600 : 400,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              <ShieldAlert size={12} />
-              Auditoria ({auditFindings.length})
-            </button>
-          </div>
+          ))}
         </div>
-      </div>
+        <Button variant="outline" size="sm" onClick={reload} disabled={loading} aria-label="Recarregar eventos">
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+        </Button>
+      </FilterBar>
+
+      {/* Letreiro com os últimos eventos (componente Marquee do kit) */}
+      {!loading && !error && ultimosEventos.length > 0 ? (
+        <div
+          aria-hidden="true"
+          style={{
+            borderTop: '1px solid var(--border-color)',
+            borderBottom: '1px solid var(--border-color)',
+            maskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)',
+            WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)',
+          }}
+        >
+          <Marquee rows={[{ items: ultimosEventos }]} />
+        </div>
+      ) : null}
 
       {/* Conteúdo principal: estados de carregamento, erro, vazio e dados */}
       {loading ? (
         <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />
       ) : error ? (
-        <EmptyState
-          title="Erro ao carregar execuções e eventos"
-          description={error}
-          actionLabel="Tentar de novo"
-          onAction={reload}
+        <VazioDesenhado
+          arte="state-error"
+          titulo="Erro ao carregar execuções e eventos"
+          texto={error}
+          acao={
+            <Button variant="outline" size="sm" onClick={reload}>
+              Tentar de novo
+            </Button>
+          }
         />
       ) : allEvents.length === 0 ? (
-        <EmptyState
-          type="primeiro-uso"
-          title="Nenhum evento registrado"
-          description="A API respondeu e ainda não há eventos de agentes."
+        <VazioDesenhado
+          arte="empty-events"
+          titulo="Nenhum evento registrado"
+          texto="A API respondeu e ainda não há eventos de agentes."
         />
       ) : (
         <div
@@ -265,21 +178,29 @@ export const ExecutionManager: React.FC = () => {
             alignItems: 'start',
           }}
         >
-          {/* Painel Esquerdo: Lista de Eventos ou Achados de Auditoria */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-sm)' }}>
-            {activeTab === 'stream' ? (
+          {/* Painel Esquerdo: fluxo ao vivo e auditoria em abas */}
+          <Tabs value={activeTab} defaultValue="stream" onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+              <TabsList aria-label="Visualização de eventos e auditoria">
+                <TabTrigger value="stream">Fluxo ao Vivo ({events.length})</TabTrigger>
+                <TabTrigger value="audit">
+                  <ShieldAlert size={12} aria-hidden="true" />
+                  Auditoria ({auditFindings.length})
+                </TabTrigger>
+              </TabsList>
+              <LiveBadge status={estadoAoVivo} />
+            </div>
+            <TabContent value="stream">
               <LiveEventStream
                 events={events}
                 selectedEventId={selectedEventId ?? selectedEvent?.id ?? null}
                 onSelectEvent={setSelectedEventId}
               />
-            ) : (
-              <AuditFindingsList
-                findings={auditFindings}
-                onSelectFinding={setSelectedEventId}
-              />
-            )}
-          </div>
+            </TabContent>
+            <TabContent value="audit">
+              <AuditFindingsList findings={auditFindings} onSelectFinding={setSelectedEventId} />
+            </TabContent>
+          </Tabs>
 
           {/* Painel Direito: Detalhe do Progress Selecionado */}
           <div>

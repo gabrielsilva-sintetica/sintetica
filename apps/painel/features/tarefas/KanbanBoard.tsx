@@ -106,6 +106,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                       borderRadius: 'var(--radius-md)',
                     }}
                   >
+                    <img src="/painel/illustrations/empty-tasks.svg" alt="" width={48} height={48} style={{ display: 'block', margin: '0 auto 6px', opacity: 0.8 }} />
                     Nenhuma tarefa
                   </div>
                 ) : (

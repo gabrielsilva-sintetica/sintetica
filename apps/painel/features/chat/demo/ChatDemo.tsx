@@ -14,6 +14,7 @@ import type {
   UsageMetrics,
 } from '../types';
 import { ChatLayout } from '../ChatLayout';
+import { useVegaDoChat } from '../../../components/vega/useVegaDoChat';
 import { DemoScenarioSelector, type DemoScenarioId } from '../components/DemoScenarioSelector';
 import { runScriptedScenario } from './roteiro-de-demonstracao';
 import { DEMO_INITIAL_MESSAGES, DEMO_PACKET_EXAMPLE, INITIAL_THREADS, INITIAL_USAGE } from './demo-scenarios';
@@ -204,6 +205,9 @@ export default function ChatDemo() {
     tools,
     roteamento: { ativo: activeRoutingAgent, ultimo: lastDispatchedAgent, despachando: isDispatching },
   };
+
+  // A demonstração também mexe com o Vega do layout, como o chat real.
+  useVegaDoChat({ transmitindo: isStreaming, despachando: isDispatching, comErro: false });
 
   return (
     <ChatLayout
