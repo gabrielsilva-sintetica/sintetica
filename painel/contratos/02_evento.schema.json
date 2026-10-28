@@ -24,6 +24,7 @@
         "host": { "type": "string" }
       }
     },
+    "agent": { "type": "string", "description": "slug do agente OBSERVADO, o que executa a tarefa (ex.: claude-code-a). Se omitido, é o próprio reporter." },
     "project": { "type": "string", "description": "slug do projeto (ex.: painel-a2a). Omitir só em evento de sistema." },
     "task_id": { "type": "string", "format": "uuid" },
     "run_id": { "type": "string", "format": "uuid", "description": "Gerado pelo reporter ao ver a execução nascer; o mesmo valor em todos os eventos dela." },

@@ -1,10 +1,11 @@
 -- CONTRATO v1 do banco do painel A2A (Supabase / Postgres).
 -- Fonte da branch feat/painel-supabase. Não aplicar em banco nenhum fora dessa branch.
+-- Parte b (funções de ingestão por RPC, gatilhos de aviso e permissões): 01b_funcoes_ingestao_v1.sql.
 --
 -- Convenções
 --   * Tabelas, colunas e VALORES de enum em inglês snake_case; texto humano (title, summary, notes) em PT-BR.
---   * Acesso SOMENTE pelo painel-api (role de serviço). RLS ligada em todas as tabelas e SEM policy:
---     anon e authenticated não leem nem escrevem nada.
+--   * Tabelas: acesso direto SOMENTE pela painel-api. RLS ligada em todas e SEM policy: anon e authenticated não
+--     leem nem escrevem nada. Os agentes externos (Grok) entram só pelas funções da parte b, com a chave de serviço.
 --   * Segredos nunca em coluna comum. O valor fica no Supabase Vault; a tabela guarda só o NOME (secret_name).
 --   * Dado de cliente não mora aqui (o painel é da Sintetica). projects.kind = 'client' guarda só ponteiro e status.
 --   * Datas sempre timestamptz (UTC). IDs uuid, exceto códigos humanos (packets.code).
@@ -140,7 +141,8 @@ create table painel.events (                           -- fluxo append-only; con
   seq               bigint generated always as identity,
   occurred_at       timestamptz not null,
   received_at       timestamptz not null default now(),
-  reporter_agent_id uuid references painel.agents(id) on delete set null,
+  reporter_agent_id uuid references painel.agents(id) on delete set null,   -- quem ENVIOU o evento (ex.: Grok)
+  agent_id          uuid references painel.agents(id) on delete set null,   -- quem EXECUTA (agente observado)
   run_id            uuid references painel.runs(id) on delete set null,
   project_id        uuid references painel.projects(id) on delete set null,
   task_id           uuid references painel.tasks(id) on delete set null,
@@ -164,6 +166,7 @@ create table painel.commands (                         -- caixa de saída painel
   seq                   bigint generated always as identity,
   target_agent_id       uuid not null references painel.agents(id) on delete cascade,
   target_run_id         uuid references painel.runs(id) on delete set null,
+  target_tool           text check (target_tool in ('claude_code','antigravity','gpt','cursor_cloud','colab','shell')),
   kind                  text not null check (kind in
                         ('start_task','send_message','pause','resume','stop','switch_account',
                          'run_colab_job','delegate_cursor','sync_repo','save_continuity')),

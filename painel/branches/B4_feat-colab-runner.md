@@ -26,6 +26,7 @@ Tornar a VM do Colab um recurso de todos os agentes: um runner que executa um jo
 - Toda execução deixa: MD de execução, log em MD e log estruturado em JSON **enviados ao GitHub** durante a execução (não só no fim) e eventos `colab_job` ao painel (início, a cada 5 min, fim).
 - Peso (mídia, datasets, modelos) vai ao Drive com `rclone --tpslimit 8`; no Git só texto e índices em MD.
 - **Nenhum segredo dentro da VM além do mínimo:** a estratégia de credencial do GitHub para a VM é decisão do Gabriel (ver pendências). Sem ela, o runner grava o log no Drive e avisa.
+- **Eventos da VM:** o runner grava os eventos também em `eventos.jsonl` junto do log no repositório. Por padrão quem pediu o job (o Grok) encaminha ao Supabase; só envia direto da VM se o Gabriel puser `A2A_SUPABASE_KEY` como segredo do Colab (decisão dele).
 - Falha ou queda da VM: o último checkpoint e o log já estão no repositório; o runner sabe retomar do checkpoint.
 
 ## Tópicos

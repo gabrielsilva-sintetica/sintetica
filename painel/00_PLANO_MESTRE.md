@@ -18,7 +18,7 @@ Um **centro de comando sempre ligado** onde o Gabriel conversa em linguagem natu
                                           │ SQL
                               Supabase (Postgres + Vault) ── banco principal
                                           ▲
-      eventos a cada 5 min / continuidade │ comandos (long polling, < 1 s)
+      eventos a cada 5 min / continuidade │ comandos (RPC direto, polling 5–10 s)
                                           │
    ┌───────────── Grok Bot (computador compartilhado) ─────────────┐
    │ vê os terminais; roda Claude Code, Antigravity, GPT, Cursor    │
@@ -29,19 +29,19 @@ Um **centro de comando sempre ligado** onde o Gabriel conversa em linguagem natu
    (planejar, difícil, front)   (código básico)          (peso, GPU)
           └─────── tudo vai para o GitHub (MDs, logs) e o peso para o Drive ───────┘
 ```
-Drive: só arquivo grande quando houver necessidade (ID e link; índices em MD no Git). Supabase: chaves (no Vault), rotas, conexões, tarefas, eventos, continuidade.
+Drive: só arquivo grande quando houver necessidade (ID e link; índices em MD no Git). Supabase: o centro de tudo — chaves (no Vault), rotas, conexões, tarefas, eventos, continuidade; os agentes escrevem e leem direto nele.
 
 ## 3. Decisões de arquitetura (D) — o que mudou ou foi escolhido por mim
 | # | Decisão | Por quê | Estado |
 |---|---|---|---|
 | D1 | **Monorepo** neste repositório (`apps/`, `services/`, `crates/`, `packages/`, `agentes/`, `supabase/`, `infra/`, `docs/`) | molde do K2CON; uma frente = pastas disjuntas | seguindo o que você aprovou |
 | D2 | **JSON Schema** é a fonte dos formatos que agentes externos usam (evento, comando, packet, continuidade); **OpenAPI** (gerado do Rust) para a interface | o Grok, o Colab e o Cursor não falam Rust | **minha** |
-| D3 | **O laço do agente roda no Fly** (`services/agente`, TypeScript com o SDK oficial), não em função da Vercel | a Vercel hospeda só a interface; o Fly é o "maquinário sempre ligado"; muda a recomendação "A" anterior | **minha, confirmar** |
-| D4 | Agentes externos enviam **pela API do painel com token próprio** (CLI `a2a`), não direto no Supabase | o computador do Grok é compartilhado entre bots: não pode guardar chave de serviço. O Supabase CLI continua para migrations e deploy | **minha; altera o "via CLI do Supabase"** |
+| D3 | **O laço do agente roda no Fly** (`services/agente`, TypeScript com o SDK oficial), não em função da Vercel; **um app Fly só** com os dois processos (API e agente), de preferência na mesma máquina | a Vercel hospeda só a interface; o Fly é o "maquinário sempre ligado"; um servidor só custa menos | **minha, confirmar** |
+| D4 | **O Grok envia e lê direto no Supabase** com a chave de serviço, por funções (RPC) que só permitem o necessário; a API do painel não fica no caminho | decisão do Gabriel (2026-10-28): fácil, barato, tudo num lugar só. Risco registrado: chave de serviço em computador compartilhado, mitigada porque o papel só executa as funções | **decidido pelo Gabriel** |
 | D5 | **BFF**: o navegador só fala com o domínio da Vercel | cookie seguro, sem CORS, URL do Fly escondida | **minha** |
 | D6 | **Login e senha únicos** (argon2id, sessão por cookie) | você decidiu: sem Google, sem e-mail | seguindo você |
 | D7 | Segredos de integração no **Vault do Supabase**; os da infra em `fly secrets` e env sensível da Vercel | você quer chaves no Supabase; assim ficam cifradas | seguindo você, com Vault |
-| D8 | Tempo real por **SSE** da API (broadcast em memória) e comandos por **long polling** | simples, sem app extra no Grok, entrega em < 1 s | **minha** |
+| D8 | Tempo real por **SSE** da API alimentado por `LISTEN/NOTIFY` do Postgres; comandos por **polling** de 5 a 10 s via função | os agentes escrevem direto no banco; sem app extra no Grok | **minha** |
 | D9 | **Merge por onda**, não por branch | as branches B dependem das A prontas; você disse "merge só no final de tarefas": uma onda é uma tarefa | **minha, confirmar** |
 | D10 | Identificadores e JSON em inglês; interface e docs em PT-BR | tipos gerados e ferramentas externas; leitura humana em português | **minha** |
 | D11 | Nome padrão de ADR/MD: sem códigos internos de regra (por extenso) | você pediu isso | seguindo você |
@@ -95,10 +95,10 @@ Nenhuma pasta aparece em duas branches. Os pontos de **encontro** (arquivos que 
 Workspaces da raiz · schemas canônicos × pacote × API × CLI · API × banco · agente × rotas internas · BFF × API · CLI `a2a` × ingestão · ativos × telas · crate do Drive × rota. Lista com verificação em `99_PROMPT_AGENTE_DE_MERGE.md`.
 
 ## 8. Marco de sucesso
-**O primeiro Task Packet que atravessa ponta a ponta sem a outra IA pedir contexto**: você pede no chat → o agente propõe caminho e plano → você confirma → o painel cria o comando → o Grok recebe em menos de 1 s, roda no Claude Code/Cursor → batimentos de 5 min aparecem no painel → o aceite é verificado → o painel mostra "concluído" com a evidência. Teste: C1-3, C1-4, C1-5 e A7-7.
+**O primeiro Task Packet que atravessa ponta a ponta sem a outra IA pedir contexto**: você pede no chat → o agente propõe caminho e plano → você confirma → o painel cria o comando → o Grok recebe em até ~10 s, roda no Claude Code/Cursor → batimentos de 5 min aparecem no painel → o aceite é verificado → o painel mostra "concluído" com a evidência. Teste: C1-3, C1-4, C1-5 e A7-7.
 
 ## 9. Pendências do Gabriel (resumo; cada prompt traz as suas)
-1. **Confirmar D3, D4 e D9** (seção 3).
+1. **Confirmar D3 e D9** (seção 3). D4 já foi decidido por você.
 2. **Enviar a documentação-base ao GitHub** (4 commits locais da main + a pasta `painel/`): os Cloud Agents do Cursor só leem o que está no GitHub.
 3. Supabase (A2): organização, nome, região, custo. Fly e Vercel (C1): contas, nomes, custos; **domínio próprio e DNS só com seu OK**.
 4. Roxo oficial: `#a855f7` ou `#B1AAE4`.

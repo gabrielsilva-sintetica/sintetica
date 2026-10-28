@@ -5,6 +5,7 @@
 | Arquivo | Conteúdo | Quem consome |
 |---|---|---|
 | `01_schema_supabase_v1.sql` | Banco (20 tabelas, schema `painel`, RLS ligada) | A2 (migration), A3 (testes) |
+| `01b_funcoes_ingestao_v1.sql` | Funções por RPC que o Grok usa direto no Supabase (ingestão, comandos, packets, contas), gatilhos de aviso e permissões | A2, A3, A7 |
 | `02_evento.schema.json` | Evento ao vivo (17 tipos; `progress` a cada 5 min) | A1, A3, A7, B4, B5 |
 | `03_comando.schema.json` | Comando painel → agente (10 tipos) e `ack` | A1, A3, A7, B4, B5 |
 | `04_task_packet.schema.json` | Task Packet | A1, A3, A4, B5 |

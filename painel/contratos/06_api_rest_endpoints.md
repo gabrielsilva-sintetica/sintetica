@@ -2,10 +2,11 @@
 
 > Contrato de comportamento. O Rust é a fonte da verdade: a API gera o OpenAPI (utoipa) e os tipos TypeScript saem dele; os formatos que **agentes externos** usam (evento, comando, packet, continuidade) têm como fonte os JSON Schemas desta pasta (`02` a `05`). Prefixo `/v1`. Corpo e resposta em JSON UTF-8.
 
-## Três portas, três tipos de credencial
+## Quatro portas, quatro tipos de credencial
 | Porta | Quem chama | Credencial | Alcance |
 |---|---|---|---|
-| `/v1/agent/*` e `/v1/ingest/*` | Grok Bot, Colab, Cursor, scripts `a2a` | **Token de agente** (`Authorization: Bearer`), um por agente, escopo mínimo, hash no banco | só o que o escopo permite; nunca lê dado de outro agente |
+| **Supabase direto** — funções `painel.*` por RPC (contrato 01b) | **Grok Bot** (e quem o Gabriel autorizar a guardar a chave) | chave de serviço do projeto, só no ambiente do agente | só executa as funções do contrato 01b: o papel não tem permissão nas tabelas |
+| `/v1/agent/*` e `/v1/ingest/*` — **porta secundária, opcional** | agentes que não devem guardar a chave de serviço (VM do Colab, nuvem) | **Token de agente** (`Authorization: Bearer`), um por agente, escopo mínimo, hash no banco | embrulho fino sobre as mesmas funções SQL |
 | `/v1/painel/*` | o navegador, **sempre via proxy do Next.js** (BFF) | cookie de sessão HttpOnly (login e senha únicos) | tudo que a interface faz |
 | `/v1/interno/*` | `services/agente` (loop do chat) | chave interna (`PAINEL_INTERNAL_KEY`) **mais** o id da sessão do usuário que originou a conversa | ferramentas do agente; ações que alteram algo ficam em `pending_actions` até o usuário confirmar |
 `/healthz` (vivo) e `/readyz` (banco ok) são abertos.
@@ -16,13 +17,17 @@
 ```
 Códigos: `unauthorized`, `forbidden`, `not_found`, `validation_failed`, `conflict`, `rate_limited`, `idempotent_replay` (200 com o recurso já criado), `upstream_failed`, `internal`.
 
-## `/v1/ingest/*` e `/v1/agent/*` (agentes externos)
+## Agentes externos: porta principal = Supabase direto (decisão do Gabriel, 2026-10-28)
+O Grok Bot escreve e lê **direto no Supabase** pelas funções do contrato `01b` (`POST /rest/v1/rpc/<função>` com `Content-Profile: painel`): `register_agent`, `ingest_events` (lote ≤ 50, idempotente), `ingest_continuity`, `pull_commands` (por *polling* de 5 a 10 s, cursor `after_seq`), `ack_command`, `get_packet`, `claim_packet`, `complete_packet`, `fail_packet`, `list_accounts`, `set_account_state`. A `painel-api` **não está no caminho** do Grok: ela lê o mesmo banco, escuta o canal `painel_changes` e mostra tudo ao vivo. Tudo converge num servidor só (o Supabase) e num app só no Fly.
+
+## Porta secundária opcional: `/v1/ingest/*` e `/v1/agent/*`
+Implementar **depois** de todo o resto, como embrulho fino que chama as mesmas funções SQL (nenhuma regra duplicada em Rust). Serve a quem não deve guardar a chave de serviço.
 | Método e rota | Escopo | O que faz |
 |---|---|---|
 | `POST /v1/agent/register` | `agent:register` | Upsert idempotente da identidade do agente (slug, kind, host, capacidades). Atualiza `last_seen_at` |
 | `POST /v1/ingest/events` | `ingest:events` | Lote de até 50 eventos (`02`). Valida cada um; **idempotente** por `idempotency_key`; responde 202 com `{accepted, duplicated, rejected:[{index,reason}]}`. Resolve `project` (slug) e cria/atualiza `runs` a partir de `run_id`. Dispara o fluxo ao vivo |
 | `POST /v1/ingest/continuity` | `ingest:continuity` | Um documento de continuidade (`05`). Idempotente por `(repo, path, content_hash)` |
-| `GET /v1/agent/commands?after_seq=N&wait=25` | `commands:read` | **Long polling**: devolve comandos `pending` do agente com `seq > N` ou espera até `wait` segundos. Marca como `delivered`. Latência de entrega abaixo de 1 s com o Grok conectado; a rotina de 1 min é só reserva |
+| `GET /v1/agent/commands?after_seq=N&wait=25` | `commands:read` | **Long polling**: devolve comandos `pending` do agente com `seq > N` ou espera até `wait` segundos. Marca como `delivered`. Latência de entrega de alguns segundos (polling); a rotina de 1 min é só reserva |
 | `POST /v1/agent/commands/{id}/ack` | `commands:read` | `acked` / `done` / `failed` (`03`, `$defs.ack`) |
 | `GET /v1/agent/packets/{code}` | `packets:claim` | Packet completo (`04`) |
 | `POST /v1/agent/packets/{code}/claim` | `packets:claim` | Reivindica (409 se já reivindicado por outro) |
@@ -51,7 +56,7 @@ Códigos: `unauthorized`, `forbidden`, `not_found`, `validation_failed`, `confli
 
 ### Fluxo ao vivo — `GET /v1/painel/stream` (SSE)
 Eventos nomeados (campo `event:`), com `id:` = `seq` para retomar com `Last-Event-ID`:
-`event` (linha de `events`), `run` (mudança de estado de `runs`), `task` (mudança de `tasks`), `agent` (status/`last_seen_at`), `command` (mudança de estado), `pending_action` (nova confirmação), `ping` a cada 15 s. Implementação inicial: **broadcast em memória** alimentado pelos próprios handlers de escrita (todos os escritores passam pela API). Se um dia houver mais de uma máquina, trocar por LISTEN/NOTIFY.
+`event` (linha de `events`), `run` (mudança de estado de `runs`), `task` (mudança de `tasks`), `agent` (status/`last_seen_at`), `command` (mudança de estado), `pending_action` (nova confirmação), `ping` a cada 15 s. Implementação: a API mantém uma conexão que faz `LISTEN painel_changes` (gatilhos do contrato `01b`; payload só com tabela, operação e id), busca a linha e repassa ao *broadcast* em memória. É necessário porque os agentes escrevem direto no banco. Usar a conexão **direta ou o pooler em modo sessão** (o modo transação não suporta `LISTEN`); reconectar com recuo se cair e, ao reconectar, reenviar o que veio depois do último `seq`.
 
 ### Chat — `POST /v1/painel/chat/threads/{id}/messages`
 Resposta `text/event-stream` com os eventos: `text_delta`, `tool_call` (nome e resumo), `tool_result`, `confirmation_request` (id da `pending_action` e frase para o botão), `layer` (qual camada/modelo está respondendo), `usage` (tokens e custo), `done`, `error`. Quem produz esses eventos é `services/agente`; a API apenas autentica e repassa.

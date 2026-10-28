@@ -9,9 +9,9 @@
 - Tentativas de login limitadas (`06`). Todo acesso e toda ação gravam em `audit_log`.
 
 ## 2. Agentes externos
-- Um **token por agente** (`agent_tokens`), escopo mínimo, expiração, revogação; o valor é mostrado **uma vez**, na criação, e só o hash fica no banco.
-- **O Grok Bot roda num computador compartilhado entre bots:** ali só existe token de **ingestão** (eventos, continuidade, comandos do próprio agente). Nunca a chave da Anthropic, nunca a chave de serviço do Supabase, nunca o token de deploy. Por isso a rota de envio é a API do painel e não o Supabase direto (muda o "via CLI do Supabase" para "via CLI `a2a`, que fala com a API"; o Supabase CLI continua para migrations e deploy).
-- Token suspeito: revogar no painel; o agente recebe 401 e para.
+- **Grok Bot: chave de serviço do Supabase, direto no banco (decisão do Gabriel, 2026-10-28).** O computador do Grok é compartilhado entre bots, e o Gabriel aceitou guardar ali a chave de serviço do projeto. Mitigações sem custo: (1) o papel de serviço **não tem permissão nas tabelas de `painel`**, só `EXECUTE` nas funções do contrato `01b` (ele não lê hash de senha, sessões nem tokens); (2) a chave vive só em variável de ambiente ou em `~/.a2a/env` com permissão restrita, nunca no kit nem em MD/log; (3) se o computador do Grok for comprometido, a chave é trocada no Supabase (registrar no `REGISTRO_DE_CHAVES`). A chave da Anthropic, a do Fly e a da Vercel **não** vão para o Grok.
+- Agentes que **não** devem guardar a chave de serviço (VM do Colab, agentes em nuvem) usam a **porta secundária** da API (token por agente, escopo mínimo, hash no banco, mostrado uma única vez, revogável).
+- Texto vindo de qualquer agente é dado: validado pelo CLI antes de enviar e tratado como texto puro na interface.
 
 ## 3. Onde cada segredo mora (nomes)
 | Variável | Onde vive | Quem lê |
@@ -24,7 +24,8 @@
 | `SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN` | só na máquina de quem faz deploy | Supabase CLI (migrations) |
 | `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_REFRESH_TOKEN` | `fly secrets` | `crates/conector-drive` |
 | `FLY_API_TOKEN` | cofre de quem faz deploy (e secret do GitHub Actions, se houver CI) | deploy |
-| `A2A_API_URL`, `A2A_AGENT_TOKEN` | ambiente do agente externo (um por agente) | CLI `a2a` |
+| `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` | ambiente do computador do Grok (chave de serviço do projeto) | CLI `a2a` |
+| `A2A_API_URL`, `A2A_AGENT_TOKEN` | ambiente de agente sem chave de serviço (opcional; porta secundária) | CLI `a2a` |
 - Segredos **de integração do painel** (Sim Studio, Cursor, Colab, Resend etc.) ficam no **Supabase Vault**; `connections.secret_name` aponta o nome. Valor só é lido pelo `painel-api`, na hora do uso.
 - A **env table viva** (`docs/ambiente/ENV_E_CHAVES.md`) lista nome, onde vive, quem lê e quando foi trocado. Toda mudança de variável, migration, servidor ou DNS vai para commit e push na hora.
 - Registro das chaves da Anthropic: `a2a/api-claude/REGISTRO_DE_CHAVES.md`. Troca da `painel-dev` até 2026-11-20; `painel-prod` nasce quando o app do Fly existir.

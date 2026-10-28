@@ -22,7 +22,7 @@
 | Lote | Quando | Branches | Antes de começar |
 |---|---|---|---|
 | **1** | agora | A1, A4 (daqui) · A3, A5, A6, A7 (Antigravity, uma janela/workspace por branch) | **Ligar o Docker Desktop** (A3 testa contra um Postgres local) |
-| **1b** | quando você responder | A2 (daqui) | Responder as 3 perguntas do Supabase (organização, nome e região, custo) e ligar o Docker |
+| **1b** | já iniciada | A2 (daqui) | Ligar o Docker Desktop; o Supabase já está autorizado (Sintetica, `sintetica-painel`, São Paulo) |
 | — | fim do lote 1 | **merge da onda A** (agente separado) | todas as branches A com aceite colado |
 | **2** | depois do merge A | B1, B2, B3, B5, B6 (Antigravity) · B4 (daqui) | B6 pede seu login no Google; B5 pede saber qual interface o Cursor tem; B4 pede login do Colab no WSL |
 | — | fim do lote 2 | **merge da onda B** | |
