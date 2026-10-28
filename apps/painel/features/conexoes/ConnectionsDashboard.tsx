@@ -16,6 +16,7 @@ import {
 } from '@painel/ui';
 import { ConnectionRecord, ConnectionKind } from './types';
 import { useConnections } from './useConnections';
+import { ValidadeDaChave } from './ValidadeDaChave';
 import {
   Plug,
   Search,
@@ -35,7 +36,19 @@ import {
 } from 'lucide-react';
 
 export function ConnectionsDashboard() {
-  const { connections, loading, error, reload, verificar, verificando, resultados } = useConnections();
+  const {
+    connections,
+    loading,
+    error,
+    reload,
+    verificar,
+    verificando,
+    resultados,
+    salvarExpiracao,
+    salvandoValidade,
+    erroDeValidade,
+    validadeSalva,
+  } = useConnections();
   const [search, setSearch] = useState('');
   const [selectedKind, setSelectedKind] = useState<string>('todos');
 
@@ -312,6 +325,15 @@ export function ConnectionsDashboard() {
                     {conn.has_vault_secret === undefined ? 'cofre: não informado' : conn.has_vault_secret ? 'cofre: existe' : 'cofre: ausente'}
                   </span>
                 </div>
+
+                {/* Validade da chave: selo, data e "sem expiração" */}
+                <ValidadeDaChave
+                  conn={conn}
+                  salvando={!!salvandoValidade[conn.slug]}
+                  erro={erroDeValidade[conn.slug]}
+                  salvo={validadeSalva[conn.slug]}
+                  onSalvar={(valor) => void salvarExpiracao(conn.slug, valor)}
+                />
 
                 {/* Resultado da verificação feita agora */}
                 {resultados[conn.slug] ? (

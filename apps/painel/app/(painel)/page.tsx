@@ -15,6 +15,7 @@ import {
   Skeleton,
 } from '@painel/ui';
 import { useCommandCenter } from '../../features/comando/useCommandCenter';
+import { CartaoDeChavesVencendo } from '../../features/conexoes/ListaDeAlertasDeChaves';
 
 function usd(v: number): string {
   return `US$ ${v.toFixed(2)}`;
@@ -75,6 +76,8 @@ export default function CentroDeComandoPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-xl)' }}>
       {cabecalho}
+
+      <CartaoDeChavesVencendo />
 
       {erroDeAcao ? (
         <div
