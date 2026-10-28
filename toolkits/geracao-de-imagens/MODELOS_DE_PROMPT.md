@@ -117,3 +117,35 @@ Se o diagrama for ficar na página, refaça em SVG ou HTML: o texto precisa ser 
  "evitar": ["new objects", "relighting", "face change", "style change"]}
 ```
 **Uma mudança por vez** (o Prompt-Lens chama isso de *locks*: o que fica fixo vem dito, e a mudança vem isolada).
+
+## 8. GPT e Grok pelo navegador (desde 2026-10-28)
+Os modelos acima valem para os três geradores. O campo `modelo` diz quem gera; a faixa está no [README §0](README.md#0-qual-gerador-para-quê).
+- **Gemini** (Antigravity): como está acima, com `proporcao` e `tamanho` como parâmetro.
+- **GPT** e **Grok** (navegador): o pedido vira um texto só, na ordem dos oito blocos, e **tamanho, proporção, fundo e
+  duração vão no fim do texto** ([navegador.md](navegador.md) §4). Guarde o texto compilado no descritor.
+
+### 8-a. Objeto de marca com fundo transparente (GPT)
+```json
+{"nome": "objeto-[SLOT]", "gerador": "gpt", "modelo": "ChatGPT Images 2.5", "proporcao": "1:1", "fundo": "transparente",
+ "prompt": "Isolated 3D object for a section of a [SLOT_SEGMENTO] site: [objeto] made of [material], three-quarter view, centered with 15% empty margin on every side. Soft studio light from the upper left, short soft shadow inside the object only. Palette [HEX1], [HEX2], neutral [HEX3]. Clean, tactile, precise edges.",
+ "evitar": ["text", "letters", "logos", "watermark", "ground shadow", "background", "frame", "CGI look", "plastic texture"]}
+```
+No fim do texto: `One image, aspect ratio 1:1, the largest size available, highest quality. Transparent background (PNG with alpha), isolated subject, no ground shadow.` Confira o alfa (`pix_fmt` com `a`) antes de aceitar.
+
+### 8-b. Série simples em volume (Grok)
+```json
+{"nome": "serie-[SLOT]-[01..N]", "gerador": "grok", "modelo": "Grok Imagine", "proporcao": "1:1",
+ "prompt": "[BLOCO DE MARCA: paleta [HEX1], [HEX2], [HEX3]; tratamento; sensação]. Variation [n] of [N] of a [textura | fundo | spot | partícula]: [o que muda nesta variação]. Same style, scale and light as the others in the series.",
+ "evitar": ["text", "letters", "logos", "watermark", "focal object", "visible seams", "vignette"]}
+```
+O **bloco de marca é idêntico** em toda a série; muda só a frase da variação. Peça as variações numeradas de uma vez, baixe todas e escolha depois. Textura repetível: confira a emenda no mosaico 2×2.
+
+### 8-c. Loop curto de vídeo (Grok; o vídeo complexo é da Gemini)
+```json
+{"nome": "loop-[SLOT]", "gerador": "grok", "modelo": "Grok Imagine (vídeo)", "proporcao": "16:9", "duracao": "6s",
+ "prompt": "[BLOCO DE MARCA]. Slow ambient motion of [névoa | poeira de luz | partículas], no recognizable shapes, camera locked. Seamless loop: first and last frame identical.",
+ "referencias": ["imagem-escolhida-para-animar.png"],
+ "evitar": ["text", "logos", "camera shake", "cuts", "flicker", "faces"]}
+```
+Animar uma imagem já aprovada segura melhor a direção do que gerar o vídeo só do texto. Sem áudio no fundo de página
+(`-an` no `ffmpeg`).

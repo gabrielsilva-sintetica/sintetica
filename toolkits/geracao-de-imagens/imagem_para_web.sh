@@ -6,17 +6,26 @@
 #   lcp = "lcp" para a imagem da primeira dobra (fetchpriority="high", sem lazy); qualquer outra coisa = lazy.
 # Precisa de ffmpeg com libaom-av1 (AVIF) e libwebp no PATH; roda local ou na VM do Colab (toolkits/estudo-de-videos/vm.sh).
 # Qualidade: AVIF crf 32 e WebP q 78 (ponto de partida; confira o peso contra o orçamento da página).
+# Alfa (2026-10-28): entrada com transparência sai com alfa nos dois formatos. No AVIF o alfa vai numa segunda trilha
+# (sem ela o ffmpeg grava só a cor e o fundo vira uma caixa preta); confira com ffprobe: 2 trilhas no .avif, yuva no .webp.
 set -euo pipefail
-IN="${1:?entrada}"; OUT="${2:?pasta_saida}"; ALT="${3:?alt (use \"\" para decorativa)}"
+IN="${1:?entrada}"; OUT="${2:?pasta_saida}"; ALT="${3?alt (use \"\" para decorativa)}"
 LCP="${4:-}"; LARG="${5:-640 960 1280 1920 2560}"; SIZES="${6:-100vw}"
 mkdir -p "$OUT"
 base="$(basename "${IN%.*}")"
 IFS=x read -r W H < <(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$IN" < /dev/null)
 W="${W//[^0-9]/}"; H="${H//[^0-9]/}"   # o ffprobe do Windows termina a linha com \r
+PIX="$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 "$IN" < /dev/null | tr -d '\r')"
+case "$PIX" in rgba*|bgra|argb|abgr|ya*|yuva*|gbrap*|pal8) ALFA=1 ;; *) ALFA=0 ;; esac
 avif=(); webp=()
 for w in $LARG; do
   [ "$w" -gt "$W" ] && continue
-  ffmpeg -v error -y -i "$IN" -vf "scale=$w:-2" -c:v libaom-av1 -still-picture 1 -crf 32 -b:v 0 "$OUT/$base-$w.avif" < /dev/null
+  if [ "$ALFA" = 1 ]; then
+    ffmpeg -v error -y -i "$IN" -filter_complex "[0:v]scale=$w:-2,format=yuva444p,split[c][a];[c]format=yuv420p[cor];[a]alphaextract[alfa]" \
+      -map "[cor]" -map "[alfa]" -c:v libaom-av1 -still-picture 1 -crf 32 -b:v 0 "$OUT/$base-$w.avif" < /dev/null
+  else
+    ffmpeg -v error -y -i "$IN" -vf "scale=$w:-2" -c:v libaom-av1 -still-picture 1 -crf 32 -b:v 0 "$OUT/$base-$w.avif" < /dev/null
+  fi
   ffmpeg -v error -y -i "$IN" -vf "scale=$w:-2" -c:v libwebp -quality 78 "$OUT/$base-$w.webp" < /dev/null
   avif+=("$base-$w.avif ${w}w"); webp+=("$base-$w.webp ${w}w")
 done

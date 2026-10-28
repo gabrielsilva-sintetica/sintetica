@@ -23,10 +23,15 @@ O "ambiente" é o que este método acrescenta ao Standard Rituals 06. Cada frent
 |---|---|---|
 | **Claude Code** (desktop) | pesquisa, código, testes, Git, MD, integração, medição (axe, LCP, Playwright) | `feat/*`, `fix/*`, `docs/*`, `rodada-0R` |
 | **Antigravity** (com a conta Google, **sem chave de API**) | gerar e editar **imagem, vetor-base, textura, maquete de UI, diagrama** com o Nano Banana (até 4K), direto no agente | `assets/<frente>-<recorte>` |
+| **Navegador logado no ChatGPT e no Grok** (Claude Code, Antigravity ou Grok Bot; desde 2026-10-28) | **GPT** para peça elaborada e artística; **Grok Imagine** para peça simples em volume, imagem e vídeo ([navegador.md](../toolkits/geracao-de-imagens/navegador.md)) | `assets/<frente>-<recorte>` |
 | **VM do Colab** (CLI `colab` no WSL; o Claude Code ou o Antigravity a dirigem) | computação pesada ou de outro IP: legenda bloqueada, quadros de trecho, ASR, medir ou converter imagem em lote | não é frente: é um **recurso** da frente que a chamou, com sessão nomeada |
 | **Drive** | arquivos > 5 MB, capturas, mídia, originais 4K | não é frente: é o destino do peso |
 
-**Regra de ouro:** a frente que gera imagem é uma **branch própria no Antigravity**, separada da branch de código.
+**Regra de ouro:** a frente que gera imagem é uma **branch própria** (`assets/*`), separada da branch de código. Ela
+roda no Antigravity (Gemini) ou num agente com o navegador logado (GPT e Grok). **Qual gerador para quê:**
+[toolkits/geracao-de-imagens/README.md §0](../toolkits/geracao-de-imagens/README.md#0-qual-gerador-para-quê): Gemini
+para 4K e animação complexa, GPT para peça elaborada, Grok para volume simples. Sempre na resolução máxima de cada
+gerador, conferida no arquivo (nunca ampliar).
 Assim, no código chegam só os arquivos finais (AVIF/WebP, SVG limpo) e o registro "com o quê" (`.json`), nunca as
 tentativas.
 
@@ -106,7 +111,7 @@ git status --short
 feat/<frente>-<recorte>          código de produto
 fix/<id>-<recorte>
 docs/<recorte> · rodada-0R       pesquisa e integração (este repositório)
-assets/<frente>-<recorte>        ativos visuais gerados no Antigravity (NOVO)
+assets/<frente>-<recorte>        ativos visuais gerados (Antigravity, ou navegador logado no ChatGPT e no Grok)
 polish/pos-merge-<data>          só depois do merge
 ```
 

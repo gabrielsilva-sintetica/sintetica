@@ -4,6 +4,10 @@
 
 - Gere imagem com o modelo de imagem **só** para: hero, ilustração de seção, estado vazio, textura, Open Graph,
   maquete de direção e diagrama de rascunho. Nunca para logo, ícone de interface, foto de "cliente", preço ou texto corrido.
+- **Escolha a faixa do gerador** (README §0 do kit): Gemini (Nano Banana Pro) para 4K e vídeo complexo,
+  sempre pedindo 4K e conferindo o tamanho do arquivo; GPT para
+  peça elaborada e artística; Grok para peça simples em série. No Antigravity, a Gemini é nativa; GPT e Grok vão pelo
+  navegador logado pelo humano, seguindo `navegador.md` do kit.
 - Antes de gerar, escreva o pedido JSON no formato de `MODELOS_DE_PROMPT.md` do kit (oito blocos, `[SLOT]` para dado de
   cliente, aspas = texto literal). Proporção e tamanho vão como parâmetro.
 - O texto importante da página fica no HTML, nunca dentro da imagem. A imagem reserva o espaço dele.
