@@ -158,7 +158,8 @@ FENSOR: cliente do Gabriel para o serviço de **geração de criativos e gestão
 
 ## Fontes
 - `contexto/06_respostas_do_gabriel_2026-10-27.md`; pasta do Drive. O Vega completa este contexto lendo os Docs na rotina diária.""",
-        "scope_md": "## Escopo\n- Geração de criativos (máquina de criativos da Sintetica).\n- Gestão de tráfego pago e relatório de resultado.",
+        "scope_md": "## Escopo\n- Geração de criativos (máquina de criativos da Sintetica).\n- Gestão de tráfego pago e relatório de resultado.\n- Contrato: R$ 2.000/mês por 12 meses (Doc \"00 Contexto FENSOR\" no Drive).",
+        "deal": {"title": "Criativos e gestão de tráfego (contrato de 12 meses)", "ticket_cents": 200000, "ticket_kind": "monthly"},
         "tasks": [
             ("fensor-onboarding", "Onboarding do cliente (Doc FENSOR OnBoarding)", "done", 2),
             ("fensor-estrategia", "Estratégia de marketing (Doc Fensor | Estratégia MKT)", "done", 2),
@@ -260,12 +261,13 @@ Fontes: `contexto/projetos/doiz-catalogo.md`, `contexto/projetos/zombee-agente.m
         "research_md": """## Contexto lido (2026-10-28)
 - Protótipo "Painel Integrado de Gestão" (artefato Claude) montado com dados reais das planilhas da FAENOL e dados simulados para completar o fluxo: metas, projeção de custos e projeção financeira trimestral por convênio (Saúde e Educação), classificação de comprovantes do WhatsApp com aprovação humana na conciliação, calculadora de folha (INSS, FGTS, PIS, provisões), contratos com alertas, demandas por subsetor e busca por tags.
 - Dores observadas nas planilhas: pagamentos e solicitações chegam por WhatsApp sem rastreio; contratos sem formalização (21 de 29 regularizados); demandas em atraso (de 20 para 9); sem balancete mensal real; erro de fórmula na folha.
-- Proposta comercial no Drive: `Proposta_Gestao_Financeira_Paineis_Controle_Sintetica.docx` (id `14w7uDHSYRi_Oph2AOgVEvG0EQ5qEVByP`). Valor não registrado aqui: confirmar na proposta.
+- Proposta comercial no Drive: `Proposta_Gestao_Financeira_Paineis_Controle_Sintetica.docx` (id `14w7uDHSYRi_Oph2AOgVEvG0EQ5qEVByP`). Valor da proposta (24/08): **R$ 3.500/mês, mínimo de 6 meses** (Doc "00 Contexto FAENOL" no Drive).
 
 Fontes: [protótipo](https://claude.ai/code/artifact/4a03d37e-b42b-44bb-bfac-6b24027cfa9d), pasta CRM › FAENOL no Drive.""",
         "deal": {
             "title": "Gestão financeira e painéis de controle",
             "stage": "proposal", "temperature": "hot", "priority": 1,
+            "ticket_cents": 350000, "ticket_kind": "monthly",
             "pains_md": "- Pagamentos e pedidos por WhatsApp sem rastreio.\n- Contratos sem formalização e demandas atrasadas.\n- Sem balancete mensal; erro de fórmula na folha.",
             "offer_md": "- Painel integrado: metas, projeção por convênio, conciliação de comprovantes do WhatsApp, folha, contratos e demandas.\n- Relatórios exportáveis.",
             "next_step": "Reunião de fechamento da proposta de gestão financeira",
@@ -411,6 +413,14 @@ def sql():
                     "description_md": "Registrado na carga da Carteira (" + HOJE + ") a partir do contexto e do git log do cliente.",
                 }) + ");"
             )
+        if c.get("deal"):
+            out.append(
+                "select painel.upsert_crm_deal(" + j({
+                    "client": c["slug"], "slug": c["slug"], "title": c["deal"]["title"], "stage": "closed",
+                    "outcome": "won", "temperature": "hot", "priority": 2, "ticket_cents": c["deal"]["ticket_cents"],
+                    "ticket_kind": c["deal"]["ticket_kind"], "owner": "Gabriel", "created_by": "panel_agent",
+                }) + ");"
+            )
         out.append(
             "select painel.upsert_client_activity(" + j({
                 "client": c["slug"], "key": "carga-" + c["slug"], "kind": "drive", "title": "Contexto, escopo e tarefas carregados",
@@ -431,7 +441,8 @@ def sql():
         out.append(
             "select painel.upsert_crm_deal(" + j({
                 "client": p["slug"], "slug": p["slug"], "title": d["title"], "stage": d["stage"],
-                "temperature": d["temperature"], "priority": d["priority"], "ticket_cents": None,
+                "temperature": d["temperature"], "priority": d["priority"],
+                "ticket_cents": d.get("ticket_cents"), "ticket_kind": d.get("ticket_kind", "one_off"),
                 "pains_md": d["pains_md"], "offer_md": d["offer_md"], "next_step": d["next_step"],
                 "source": d["source"], "owner": "Gabriel", "created_by": "panel_agent",
             }) + ");"
