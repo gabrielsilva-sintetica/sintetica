@@ -47,7 +47,7 @@ export const AccountRotationWidget: React.FC<AccountRotationWidgetProps> = ({
             </CardTitle>
           </div>
           <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-soft)' }}>
-            Failover automático ativo
+            {accounts.length} contas no rodízio
           </span>
         </div>
         <p style={{ fontSize: '12px', color: 'var(--text-soft)', marginTop: '2px', margin: 0 }}>

@@ -1,103 +1,93 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Project, Demand, ConceptFilter, ProjectHealth } from './types';
-import { INITIAL_PROJECTS, INITIAL_DEMANDS } from './fixtures';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import type { ConceptFilter } from './types';
+import {
+  type ResultadoDeProjetos,
+  aplicarEventoNasTarefasResumo,
+  buscarProjetos,
+  calcularAgregados,
+} from './api';
+import { emDemonstracao } from '../../lib/demo';
 import { useLiveStream } from '../../lib/use-live-stream';
+import { useResource } from '../../lib/use-resource';
+import { useEmDemonstracao } from '../../lib/use-demo';
+
+async function carregarDemo(): Promise<ResultadoDeProjetos> {
+  if (!emDemonstracao()) throw new Error('A demonstração está desligada.');
+  const { carregarDemoProjetos } = await import('./demonstracao');
+  return carregarDemoProjetos();
+}
 
 export function useProjects() {
-  const [projects, setProjects] = useState<Project[]>(INITIAL_PROJECTS);
-  const [demands, setDemands] = useState<Demand[]>(INITIAL_DEMANDS);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const recurso = useResource<ResultadoDeProjetos>({ load: buscarProjetos, demo: carregarDemo });
+  const demoLigada = useEmDemonstracao();
+  const { setData, refresh } = recurso;
+
   const [selectedConcept, setSelectedConcept] = useState<ConceptFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
-  // Busca dados via BFF
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [resProjects, resDemands] = await Promise.all([
-        fetch('/api/projects').catch(() => null),
-        fetch('/api/demands').catch(() => null),
-      ]);
+  const bruto = recurso.data;
+  const tasksRef = useRef(bruto?.tasks);
+  tasksRef.current = bruto?.tasks;
 
-      if (resProjects && resProjects.ok) {
-        const data = await resProjects.json();
-        if (Array.isArray(data) && data.length > 0) {
-          setProjects(data);
-        }
-      }
-
-      if (resDemands && resDemands.ok) {
-        const data = await resDemands.json();
-        if (Array.isArray(data) && data.length > 0) {
-          setDemands(data);
-        }
-      }
-    } catch {
-      // Mantém fixtures iniciais se a API externa não estiver pronta
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  // Tempo real por useLiveStream
-  useLiveStream({
-    onEvent: (event) => {
-      if (event.type === 'run' || event.type === 'task' || event.type === 'event') {
-        const data = event.data as Record<string, unknown> | undefined;
-        const projectSlug = data?.project as string | undefined;
-
-        if (projectSlug) {
-          setProjects((prev) =>
-            prev.map((p) => {
-              if (p.slug === projectSlug) {
-                // Atualização otimista com dados do evento
-                const isBlocked = event.status === 'danger' || event.summary?.toLowerCase().includes('bloque');
-                const newHealth: ProjectHealth = isBlocked ? 'warning' : p.health || 'healthy';
-                return {
-                  ...p,
-                  health: newHealth,
-                  updated_at: new Date().toISOString(),
-                };
-              }
-              return p;
-            })
-          );
-        }
-      }
+  // Tempo real: evento de tarefa recalcula saúde e progresso; tarefa nova ou fluxo que caiu refaz a busca.
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const atualizarEmBreve = useCallback(() => {
+    if (timerRef.current) return;
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      refresh();
+    }, 400);
+  }, [refresh]);
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
     },
+    [],
+  );
+
+  useLiveStream({
+    enabled: !demoLigada,
+    onEvent: (event) => {
+      if (!tasksRef.current) return;
+      const efeito = aplicarEventoNasTarefasResumo(tasksRef.current, event);
+      if (!efeito) return;
+      if (efeito.desconhecida) {
+        atualizarEmBreve();
+        return;
+      }
+      setData((prev) => {
+        if (!prev) return prev;
+        const novo = aplicarEventoNasTarefasResumo(prev.tasks, event);
+        return novo && !novo.desconhecida ? { ...prev, tasks: novo.tasks } : prev;
+      });
+    },
+    onResync: atualizarEmBreve,
   });
 
-  // Projetos filtrados por conceito e busca
+  const { projects, demands } = useMemo(() => {
+    if (!bruto) return { projects: [], demands: [] };
+    // Na demonstração os exemplos já trazem saúde e progresso; com a API, calcula-se das tarefas reais.
+    return recurso.demo ? { projects: bruto.projects, demands: bruto.demands } : calcularAgregados(bruto.projects, bruto.demands, bruto.tasks);
+  }, [bruto, recurso.demo]);
+
   const filteredProjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return projects.filter((project) => {
       const matchesSearch =
-        searchQuery.trim() === '' ||
-        project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (project.summary && project.summary.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        project.slug.toLowerCase().includes(searchQuery.toLowerCase());
-
+        q === '' ||
+        project.name.toLowerCase().includes(q) ||
+        (project.summary && project.summary.toLowerCase().includes(q)) ||
+        project.slug.toLowerCase().includes(q);
       if (!matchesSearch) return false;
-
       if (selectedConcept === 'all') return true;
-
-      // Verifica se o projeto ou alguma de suas demandas pertence ao conceito selecionado
-      const projectDemands = demands.filter((d) => d.project_id === project.id);
-      return projectDemands.some((d) => d.concept === selectedConcept);
+      return demands.some((d) => d.project_id === project.id && d.concept === selectedConcept);
     });
   }, [projects, demands, selectedConcept, searchQuery]);
 
-  const selectedProject = useMemo(() => {
-    return projects.find((p) => p.id === selectedProjectId) || null;
-  }, [projects, selectedProjectId]);
+  const selectedProject = useMemo(() => projects.find((p) => p.id === selectedProjectId) ?? null, [projects, selectedProjectId]);
 
   const selectedProjectDemands = useMemo(() => {
     if (!selectedProjectId) return [];
@@ -108,8 +98,9 @@ export function useProjects() {
     projects: filteredProjects,
     allProjects: projects,
     demands,
-    loading,
-    error,
+    loading: recurso.loading,
+    error: recurso.error,
+    demo: recurso.demo,
     selectedConcept,
     setSelectedConcept,
     searchQuery,
@@ -118,6 +109,6 @@ export function useProjects() {
     setSelectedProjectId,
     selectedProject,
     selectedProjectDemands,
-    reload: loadData,
+    reload: recurso.reload,
   };
 }

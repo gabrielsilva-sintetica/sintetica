@@ -10,6 +10,7 @@ import { Activity, X } from 'lucide-react';
 interface AgentActivityPanelProps {
   currentLayer: AgentLayer;
   currentModel: string;
+  currentEffort?: string;
   isThinking?: boolean;
   delegated?: boolean;
   activeAgent?: AgentTarget | null;
@@ -23,6 +24,7 @@ interface AgentActivityPanelProps {
 export const AgentActivityPanel: React.FC<AgentActivityPanelProps> = ({
   currentLayer,
   currentModel,
+  currentEffort,
   isThinking = false,
   delegated = false,
   activeAgent = null,
@@ -108,6 +110,7 @@ export const AgentActivityPanel: React.FC<AgentActivityPanelProps> = ({
         <AgentLayerIndicator
           layer={currentLayer}
           model={currentModel}
+          effort={currentEffort}
           isThinking={isThinking}
           delegated={delegated}
         />

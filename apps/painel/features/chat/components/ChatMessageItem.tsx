@@ -115,7 +115,9 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
           </div>
 
           {/* Corpo de Texto Formatado Seguro */}
+          {message.content.trim() !== '' && (
           <div
+            data-testid="chat-message-body"
             style={{
               padding: '12px 16px',
               borderRadius: isUser ? '16px 4px 16px 16px' : '4px 16px 16px 16px',
@@ -131,6 +133,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
           >
             <SafeMarkdown content={message.content} />
           </div>
+          )}
 
           {/* Atalho de Packet se houver packet associado */}
           {message.packet && (

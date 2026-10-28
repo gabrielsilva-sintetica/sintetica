@@ -13,6 +13,7 @@ interface ChatMessageListProps {
   onApproveConfirmation: (actionId: string) => Promise<void> | void;
   onRejectConfirmation: (actionId: string) => Promise<void> | void;
   onOpenPacket: (packetCode: string) => void;
+  etiquetaDoCarregando?: string;
 }
 
 export const ChatMessageList: React.FC<ChatMessageListProps> = ({
@@ -22,6 +23,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   onApproveConfirmation,
   onRejectConfirmation,
   onOpenPacket,
+  etiquetaDoCarregando,
 }) => {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -59,7 +61,9 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
           />
         ))}
 
-        {isStreaming && <ChatLoadingState />}
+        {isStreaming && messages[messages.length - 1]?.content.trim() === '' && (
+          <ChatLoadingState etiqueta={etiquetaDoCarregando} />
+        )}
 
         <div ref={bottomRef} style={{ height: '1px' }} />
       </div>

@@ -1,6 +1,12 @@
-import { ConnectionRecord } from './types';
+import type { ConnectionRecord } from './types';
 
-export const MOCK_CONNECTIONS: ConnectionRecord[] = [
+// Dados de exemplo (formato bruto, como a API devolve). Só entram na tela com a chave de demonstração ligada.
+export type MockConexao = Omit<ConnectionRecord, 'last_check_result'> & {
+  last_check_result?: Record<string, unknown>;
+  history?: unknown[];
+};
+
+export const MOCK_CONNECTIONS: MockConexao[] = [
   {
     id: 'conn-01',
     slug: 'api-anthropic',

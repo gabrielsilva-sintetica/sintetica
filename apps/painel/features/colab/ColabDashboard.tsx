@@ -11,20 +11,17 @@ import {
   Button,
   StatusDot,
   Dialog,
+  Skeleton,
+  EmptyState,
 } from '@painel/ui';
-import { ColabJob, ColabSummary } from './types';
+import { ColabJob } from './types';
+import { useColabJobs } from './useColabJobs';
 import { Cpu, HardDrive, FileText, ExternalLink, Clock, CheckCircle2, Search } from 'lucide-react';
 
-interface ColabDashboardProps {
-  initialJobs: ColabJob[];
-  summary: ColabSummary;
-}
-
-export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
-  const [jobs] = useState<ColabJob[]>(initialJobs);
+export function ColabDashboard() {
+  const { jobs, summary, loading, error, reload, selectedJob, selectJob, detalheCarregando, detalheErro } = useColabJobs();
   const [search, setSearch] = useState('');
   const [selectedState, setSelectedState] = useState<string>('todos');
-  const [selectedJob, setSelectedJob] = useState<ColabJob | null>(null);
 
   const filteredJobs = useMemo(() => {
     return jobs.filter((job) => {
@@ -33,9 +30,9 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
       const matchSearch =
         !q ||
         job.session_name.toLowerCase().includes(q) ||
-        job.project_name.toLowerCase().includes(q) ||
+        (job.project_name ?? '').toLowerCase().includes(q) ||
         (job.task_title && job.task_title.toLowerCase().includes(q)) ||
-        job.requested_by_agent.toLowerCase().includes(q);
+        (job.requested_by_agent ?? '').toLowerCase().includes(q);
       return matchState && matchSearch;
     });
   }, [jobs, search, selectedState]);
@@ -128,6 +125,23 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
         </div>
       </div>
 
+      {loading ? (
+        <Skeleton style={{ height: '320px', borderRadius: 'var(--radius-lg)' }} />
+      ) : error || !summary ? (
+        <EmptyState
+          title="Erro ao carregar os jobs do Colab"
+          description={error ?? 'Resposta vazia da API.'}
+          actionLabel="Tentar de novo"
+          onAction={reload}
+        />
+      ) : jobs.length === 0 ? (
+        <EmptyState
+          type="primeiro-uso"
+          title="Nenhum job do Colab ainda"
+          description="A API respondeu e não há sessões do Colab registradas."
+        />
+      ) : (
+      <>
       {/* Cartões de Indicadores (KPIs) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="bg-zinc-900/60 border-zinc-800">
@@ -140,20 +154,26 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
                 {summary.total_cu_used.toFixed(1)}
               </span>
               <span className="text-xs font-mono text-zinc-400">
-                / {summary.cu_budget_monthly} CUs
+                {summary.cu_budget_monthly !== null ? `/ ${summary.cu_budget_monthly} CUs` : 'CUs'}
               </span>
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-0">
-            <div className="w-full bg-zinc-800 rounded-full h-1.5 mt-2 overflow-hidden" role="progressbar" aria-valuenow={summary.total_cu_used} aria-valuemin={0} aria-valuemax={summary.cu_budget_monthly} aria-label="Progresso de CUs">
-              <div
-                className="bg-purple-500 h-1.5 rounded-full"
-                style={{ width: `${Math.min(100, (summary.total_cu_used / summary.cu_budget_monthly) * 100)}%` }}
-              />
-            </div>
-            <p className="text-xs text-zinc-400 mt-2">
-              {((summary.total_cu_used / summary.cu_budget_monthly) * 100).toFixed(0)}% do teto mensal do ciclo
-            </p>
+            {summary.cu_budget_monthly !== null && summary.cu_budget_monthly > 0 ? (
+              <>
+                <div className="w-full bg-zinc-800 rounded-full h-1.5 mt-2 overflow-hidden" role="progressbar" aria-valuenow={summary.total_cu_used} aria-valuemin={0} aria-valuemax={summary.cu_budget_monthly} aria-label="Progresso de CUs">
+                  <div
+                    className="bg-purple-500 h-1.5 rounded-full"
+                    style={{ width: `${Math.min(100, (summary.total_cu_used / summary.cu_budget_monthly) * 100)}%` }}
+                  />
+                </div>
+                <p className="text-xs text-zinc-400 mt-2">
+                  {((summary.total_cu_used / summary.cu_budget_monthly) * 100).toFixed(0)}% do teto mensal do ciclo
+                </p>
+              </>
+            ) : (
+              <p className="text-xs text-zinc-400 mt-2">Soma dos CUs dos jobs listados. Sem teto mensal configurado na API.</p>
+            )}
           </CardContent>
         </Card>
 
@@ -279,14 +299,14 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
                         <span className="font-mono text-xs text-purple-300">{job.session_name}</span>
                       </div>
                       <div className="text-xs text-zinc-400 mt-0.5">
-                        {job.project_name} {job.task_title ? `• ${job.task_title}` : ''}
+                        {job.project_name ?? 'projeto não informado'} {job.task_title ? `• ${job.task_title}` : ''}
                       </div>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       {getRuntimeBadge(job.runtime)}
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap font-mono text-zinc-300">
-                      <span className="font-semibold text-white">{job.cu_used.toFixed(1)}</span> CUs
+                      <span className="font-semibold text-white">{job.cu_used === null ? '—' : job.cu_used.toFixed(1)}</span> CUs
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap font-mono text-xs text-zinc-400">
                       <div className="flex items-center gap-1">
@@ -295,13 +315,13 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
                       </div>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap text-xs font-mono text-zinc-400">
-                      {job.requested_by_agent}
+                      {job.requested_by_agent ?? '—'}
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <Button
                         variant="secondary"
                         size="sm"
-                        onClick={() => setSelectedJob(job)}
+                        onClick={() => selectJob(job.id)}
                         className="text-xs h-8 px-2.5"
                       >
                         Ver detalhes
@@ -315,13 +335,16 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
         </div>
       </Card>
 
+      </>
+      )}
+
       {/* Modal de Detalhes do Job */}
       {selectedJob && (
         <Dialog
           open={!!selectedJob}
-          onOpenChange={(open) => !open && setSelectedJob(null)}
+          onOpenChange={(open) => !open && selectJob(null)}
           title={`Sessão: ${selectedJob.session_name}`}
-          description={`ID: ${selectedJob.id} • Projeto: ${selectedJob.project_name}`}
+          description={`ID: ${selectedJob.id} • Projeto: ${selectedJob.project_name ?? '—'}`}
         >
           <div className="space-y-4 my-2 max-h-[65vh] overflow-y-auto pr-1">
             {/* Metadados */}
@@ -333,7 +356,7 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
               <div>
                 <span className="text-zinc-400 block font-medium">CUs Consumidos</span>
                 <span className="font-mono text-white font-semibold mt-1 block">
-                  {selectedJob.cu_used.toFixed(2)} CUs
+                  {selectedJob.cu_used === null ? '—' : selectedJob.cu_used.toFixed(2)} CUs
                 </span>
               </div>
               <div>
@@ -345,7 +368,7 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
               <div>
                 <span className="text-zinc-400 block font-medium">Solicitante</span>
                 <span className="font-mono text-zinc-300 mt-1 block">
-                  {selectedJob.requested_by_agent}
+                  {selectedJob.requested_by_agent ?? '—'}
                 </span>
               </div>
             </div>
@@ -387,8 +410,11 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
               <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5 mb-2">
                 <HardDrive className="w-4 h-4 text-emerald-400" aria-hidden="true" />
                 Artefatos no Google Drive ({selectedJob.artifacts.length})
+                {detalheCarregando ? ' — carregando…' : ''}
               </span>
-              {selectedJob.artifacts.length === 0 ? (
+              {detalheErro ? (
+                <p role="alert" className="text-xs text-rose-400">Não foi possível carregar os artefatos: {detalheErro}</p>
+              ) : selectedJob.artifacts.length === 0 ? (
                 <p className="text-xs text-zinc-400 italic">Nenhum artefato registrado para este job.</p>
               ) : (
                 <div className="space-y-2">
@@ -410,15 +436,17 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
                           )}
                         </div>
                       </div>
-                      <a
-                        href={art.drive_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-purple-300 bg-purple-950/60 hover:bg-purple-900/80 rounded border border-purple-800/40 transition-colors"
-                      >
-                        Abrir no Drive
-                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                      </a>
+                      {art.drive_url ? (
+                        <a
+                          href={art.drive_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-purple-300 bg-purple-950/60 hover:bg-purple-900/80 rounded border border-purple-800/40 transition-colors"
+                        >
+                          Abrir no Drive
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+                      ) : null}
                     </div>
                   ))}
                 </div>
@@ -427,7 +455,7 @@ export function ColabDashboard({ initialJobs, summary }: ColabDashboardProps) {
           </div>
 
           <div className="flex justify-end pt-3 border-t border-zinc-800">
-            <Button variant="secondary" onClick={() => setSelectedJob(null)}>
+            <Button variant="secondary" onClick={() => selectJob(null)}>
               Fechar
             </Button>
           </div>

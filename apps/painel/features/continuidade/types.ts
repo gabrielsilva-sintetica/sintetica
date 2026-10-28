@@ -18,18 +18,21 @@ export interface ContinuityStructured {
 export interface ContinuityDoc {
   id: string;
   project_id?: string;
-  project_slug: string;
+  /** só conhecido quando o projeto do documento pôde ser resolvido (detalhe + /projects) */
+  project_slug?: string;
   repo: string;
   path: string;
   kind: ContinuityKind;
   commit_sha?: string;
   content_hash: string;
-  saved_by: string;
+  saved_by?: string; // a API de documentos ainda não devolve quem salvou
   authored_by?: string;
   content_md?: string;
   structured: ContinuityStructured;
   created_at: string;
   version?: number;
+  /** id do documento anterior do mesmo repo+path (outro content_hash) */
+  previous_id?: string;
   previous_version_md?: string;
 }
 

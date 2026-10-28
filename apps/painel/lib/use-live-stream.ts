@@ -1,111 +1,60 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { StreamEventPayload } from './api-client';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import type { StreamEventPayload } from './api-client';
+import { getStreamHub, type StreamSnapshot, type StreamStatus } from './stream-hub';
 
 export interface UseLiveStreamOptions {
   url?: string;
+  /** Eventos de exemplo (só a demonstração passa isto). */
   initialEvents?: StreamEventPayload[];
+  /** Chamado uma vez por evento novo (sem repetição). Pode mudar a cada render sem reconectar. */
   onEvent?: (event: StreamEventPayload) => void;
+  /** Chamado quando o fluxo volta depois de uma queda: a tela deve refazer a busca para não perder o que passou. */
+  onResync?: () => void;
   maxEvents?: number;
+  /** false = não abre conexão (ex.: demonstração). */
+  enabled?: boolean;
 }
+
+const SNAPSHOT_DO_SERVIDOR: StreamSnapshot = { events: [], status: 'idle', lastEventId: 0 };
+const ENVIO_VAZIO: StreamEventPayload[] = [];
 
 export function useLiveStream({
   url = '/api/stream',
-  initialEvents = [],
+  initialEvents = ENVIO_VAZIO,
   onEvent,
+  onResync,
   maxEvents = 50,
-}: UseLiveStreamOptions = {}) {
-  const [events, setEvents] = useState<StreamEventPayload[]>(initialEvents);
-  const [status, setStatus] = useState<'connecting' | 'connected' | 'reconnecting' | 'error'>('connecting');
-  const lastEventIdRef = useRef<number>(initialEvents.length > 0 ? initialEvents[0].seq : 0);
-  const reconnectAttemptsRef = useRef(0);
-  const eventSourceRef = useRef<EventSource | null>(null);
+  enabled = true,
+}: UseLiveStreamOptions = {}): { events: StreamEventPayload[]; status: StreamStatus; lastEventId: number } {
+  const hub = getStreamHub(url);
 
-  const connect = useCallback(() => {
-    if (typeof window === 'undefined') return;
-
-    // Constrói URL com parâmetro after_seq ou conta com Last-Event-ID nativo do EventSource
-    const streamUrl = new URL(url, window.location.origin);
-    if (lastEventIdRef.current > 0) {
-      streamUrl.searchParams.set('after_seq', String(lastEventIdRef.current));
-    }
-
-    const es = new EventSource(streamUrl.toString());
-    eventSourceRef.current = es;
-
-    es.onopen = () => {
-      setStatus('connected');
-      reconnectAttemptsRef.current = 0;
-    };
-
-    const handlePayload = (type: StreamEventPayload['type'], e: MessageEvent) => {
-      try {
-        const data = JSON.parse(e.data);
-        const seq = e.lastEventId ? Number(e.lastEventId) : data.seq || lastEventIdRef.current + 1;
-        lastEventIdRef.current = Math.max(lastEventIdRef.current, seq);
-
-        const eventItem: StreamEventPayload = {
-          seq,
-          type,
-          source: data.source || 'painel-api',
-          summary: data.summary || data.message || `Evento ${type} recebido`,
-          timestamp: data.timestamp || new Date().toISOString(),
-          status: data.status || 'accent',
-          data: data.data,
-        };
-
-        setEvents((prev) => [eventItem, ...prev].slice(0, maxEvents));
-        onEvent?.(eventItem);
-      } catch {
-        // Ignora erros de parse pontuais
-      }
-    };
-
-    // Eventos nomeados conforme Contrato 06 §3
-    const eventTypes: StreamEventPayload['type'][] = [
-      'event',
-      'run',
-      'task',
-      'agent',
-      'command',
-      'pending_action',
-      'ping',
-    ];
-
-    eventTypes.forEach((type) => {
-      es.addEventListener(type, (e) => handlePayload(type, e as MessageEvent));
-    });
-
-    // Mensagens padrão
-    es.onmessage = (e) => handlePayload('event', e);
-
-    es.onerror = () => {
-      es.close();
-      setStatus('reconnecting');
-
-      // Backoff exponencial para reconexão: min 1s, max 16s
-      const delay = Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current), 16000);
-      reconnectAttemptsRef.current += 1;
-
-      setTimeout(() => {
-        connect();
-      }, delay);
-    };
-  }, [url, maxEvents, onEvent]);
+  const onEventRef = useRef(onEvent);
+  const onResyncRef = useRef(onResync);
+  useEffect(() => {
+    onEventRef.current = onEvent;
+    onResyncRef.current = onResync;
+  });
 
   useEffect(() => {
-    connect();
+    if (!enabled) return;
+    const offEvento = hub.onEvent((e) => onEventRef.current?.(e));
+    const offResync = hub.onResync(() => onResyncRef.current?.());
+    const liberar = hub.retain();
     return () => {
-      if (eventSourceRef.current) {
-        eventSourceRef.current.close();
-      }
+      offEvento();
+      offResync();
+      liberar();
     };
-  }, [connect]);
+  }, [hub, enabled]);
 
-  return {
-    events,
-    status,
-    lastEventId: lastEventIdRef.current,
-  };
+  const snap = useSyncExternalStore(hub.subscribeChange, hub.getSnapshot, () => SNAPSHOT_DO_SERVIDOR);
+
+  const events = useMemo(
+    () => (initialEvents.length > 0 ? [...snap.events, ...initialEvents] : snap.events).slice(0, maxEvents),
+    [snap.events, initialEvents, maxEvents],
+  );
+
+  return { events, status: enabled ? snap.status : 'idle', lastEventId: snap.lastEventId };
 }

@@ -1,140 +1,62 @@
-import { CostDashboardData } from './types';
+// Dados de exemplo no formato bruto de GET /usage?group=... Só entram na tela com a chave de demonstração ligada.
 
-export const MOCK_COST_DATA: CostDashboardData = {
-  currency: 'BRL',
-  usd_to_brl_rate: 5.85,
-  month_total_brl: 412.80,
-  month_budget_limit_brl: 1200.00,
-  month_consumed_percentage: 34.4,
-  today_total_brl: 28.45,
-  today_conversation_ceiling_brl: 60.00,
-  overall_cache_read_percentage: 72.8,
-  estimated_cache_savings_brl: 318.50,
-  by_layer: [
-    {
-      layer: 'scout',
-      label: 'Scout (Triagem & Leitura Rápida)',
-      model: 'claude-3-5-haiku-20241022',
-      cost_usd: 8.40,
-      cost_brl: 49.14,
-      percentage: 11.9,
-      requests_count: 148,
-    },
-    {
-      layer: 'worker',
-      label: 'Worker (Execução & Código)',
-      model: 'claude-3-7-sonnet-20250219',
-      cost_usd: 48.60,
-      cost_brl: 284.31,
-      percentage: 68.9,
-      requests_count: 92,
-    },
-    {
-      layer: 'manager',
-      label: 'Manager (Arquitetura & Avaliação)',
-      model: 'claude-3-opus-20240229',
-      cost_usd: 13.56,
-      cost_brl: 79.35,
-      percentage: 19.2,
-      requests_count: 14,
-    },
+function dia(deslocamento: number): string {
+  const d = new Date(Date.now() - deslocamento * 24 * 60 * 60 * 1000);
+  return d.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+}
+
+const diarios = [
+  { custo: 4.1, entrada: 380000, saida: 41000, cache: 612000 },
+  { custo: 6.8, entrada: 520000, saida: 66000, cache: 980000 },
+  { custo: 3.2, entrada: 290000, saida: 30000, cache: 400000 },
+  { custo: 8.9, entrada: 710000, saida: 90000, cache: 1250000 },
+  { custo: 5.4, entrada: 450000, saida: 52000, cache: 790000 },
+  { custo: 7.3, entrada: 600000, saida: 74000, cache: 1100000 },
+  { custo: 4.8, entrada: 410000, saida: 47000, cache: 700000 },
+];
+
+const porDia = diarios.map((d, i) => ({
+  key: dia(diarios.length - 1 - i),
+  cost_usd: d.custo,
+  input_tokens: d.entrada,
+  output_tokens: d.saida,
+  cache_write_tokens: Math.round(d.entrada * 0.1),
+  cache_read_tokens: d.cache,
+  calls: 20 + i * 3,
+}));
+
+function somar(itens: typeof porDia) {
+  return itens.reduce(
+    (a, g) => ({
+      cost_usd: a.cost_usd + g.cost_usd,
+      input_tokens: a.input_tokens + g.input_tokens,
+      output_tokens: a.output_tokens + g.output_tokens,
+      cache_write_tokens: a.cache_write_tokens + g.cache_write_tokens,
+      cache_read_tokens: a.cache_read_tokens + g.cache_read_tokens,
+      calls: a.calls + g.calls,
+    }),
+    { cost_usd: 0, input_tokens: 0, output_tokens: 0, cache_write_tokens: 0, cache_read_tokens: 0, calls: 0 },
+  );
+}
+
+const total = somar(porDia);
+
+export const MOCK_USO_POR_DIA = { group: 'day', total, groups: porDia };
+export const MOCK_USO_POR_CAMADA = {
+  group: 'layer',
+  total,
+  groups: [
+    { key: 'scout', cost_usd: total.cost_usd * 0.12, input_tokens: 900000, output_tokens: 90000, cache_write_tokens: 50000, cache_read_tokens: 1500000, calls: 148 },
+    { key: 'worker', cost_usd: total.cost_usd * 0.69, input_tokens: 2400000, output_tokens: 300000, cache_write_tokens: 250000, cache_read_tokens: 4200000, calls: 92 },
+    { key: 'manager', cost_usd: total.cost_usd * 0.19, input_tokens: 500000, output_tokens: 60000, cache_write_tokens: 60000, cache_read_tokens: 600000, calls: 14 },
   ],
-  by_model: [
-    {
-      model: 'claude-3-7-sonnet-20250219',
-      layer: 'worker',
-      cost_usd: 48.60,
-      cost_brl: 284.31,
-      tokens_total: 1850000,
-      percentage: 68.9,
-    },
-    {
-      model: 'claude-3-opus-20240229',
-      layer: 'manager',
-      cost_usd: 13.56,
-      cost_brl: 79.35,
-      tokens_total: 310000,
-      percentage: 19.2,
-    },
-    {
-      model: 'claude-3-5-haiku-20241022',
-      layer: 'scout',
-      cost_usd: 8.40,
-      cost_brl: 49.14,
-      tokens_total: 2420000,
-      percentage: 11.9,
-    },
-  ],
-  daily_series: [
-    {
-      date: '2026-10-22',
-      cost_usd: 8.20,
-      cost_brl: 47.97,
-      input_tokens: 340000,
-      output_tokens: 42000,
-      cache_write_tokens: 58000,
-      cache_read_tokens: 280000,
-      cache_percentage: 68.2,
-    },
-    {
-      date: '2026-10-23',
-      cost_usd: 11.50,
-      cost_brl: 67.27,
-      input_tokens: 480000,
-      output_tokens: 61000,
-      cache_write_tokens: 72000,
-      cache_read_tokens: 410000,
-      cache_percentage: 71.5,
-    },
-    {
-      date: '2026-10-24',
-      cost_usd: 7.80,
-      cost_brl: 45.63,
-      input_tokens: 310000,
-      output_tokens: 38000,
-      cache_write_tokens: 44000,
-      cache_read_tokens: 270000,
-      cache_percentage: 73.1,
-    },
-    {
-      date: '2026-10-25',
-      cost_usd: 9.40,
-      cost_brl: 54.99,
-      input_tokens: 390000,
-      output_tokens: 49000,
-      cache_write_tokens: 61000,
-      cache_read_tokens: 330000,
-      cache_percentage: 72.0,
-    },
-    {
-      date: '2026-10-26',
-      cost_usd: 14.20,
-      cost_brl: 83.07,
-      input_tokens: 620000,
-      output_tokens: 78000,
-      cache_write_tokens: 95000,
-      cache_read_tokens: 540000,
-      cache_percentage: 75.4,
-    },
-    {
-      date: '2026-10-27',
-      cost_usd: 14.60,
-      cost_brl: 85.41,
-      input_tokens: 640000,
-      output_tokens: 81000,
-      cache_write_tokens: 98000,
-      cache_read_tokens: 560000,
-      cache_percentage: 74.8,
-    },
-    {
-      date: '2026-10-28',
-      cost_usd: 4.86,
-      cost_brl: 28.45,
-      input_tokens: 210000,
-      output_tokens: 27000,
-      cache_write_tokens: 34000,
-      cache_read_tokens: 185000,
-      cache_percentage: 76.2,
-    },
+};
+export const MOCK_USO_POR_MODELO = {
+  group: 'model',
+  total,
+  groups: [
+    { key: 'modelo-exemplo-pequeno', cost_usd: total.cost_usd * 0.12, input_tokens: 900000, output_tokens: 90000, cache_write_tokens: 50000, cache_read_tokens: 1500000, calls: 148 },
+    { key: 'modelo-exemplo-medio', cost_usd: total.cost_usd * 0.69, input_tokens: 2400000, output_tokens: 300000, cache_write_tokens: 250000, cache_read_tokens: 4200000, calls: 92 },
+    { key: 'modelo-exemplo-grande', cost_usd: total.cost_usd * 0.19, input_tokens: 500000, output_tokens: 60000, cache_write_tokens: 60000, cache_read_tokens: 600000, calls: 14 },
   ],
 };

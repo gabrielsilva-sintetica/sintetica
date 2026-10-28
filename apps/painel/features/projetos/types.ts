@@ -15,7 +15,7 @@ export interface Project {
   status: ProjectStatus;
   summary: string | null;
   repo_url: string | null;
-  drive_folder_id: string | null;
+  drive_folder_id?: string | null; // a lista da API não traz a pasta do Drive
   created_at: string;
   updated_at: string;
   // Campos calculados agregados
@@ -34,7 +34,7 @@ export interface Demand {
   description_md: string | null;
   status: DemandStatus;
   priority: number; // 1 a 5
-  created_by: string;
+  created_by?: string | null; // a API de demandas não devolve o autor
   created_at: string;
   updated_at: string;
   // Dados agregados opcionais

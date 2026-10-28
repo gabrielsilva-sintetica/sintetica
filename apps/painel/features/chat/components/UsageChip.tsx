@@ -6,11 +6,24 @@ import { Badge } from '@painel/ui';
 import { Coins, Zap, AlertTriangle, Layers, Database } from 'lucide-react';
 
 interface UsageChipProps {
-  usage: UsageMetrics;
+  /** Sem uso ainda (conversa nova ou API fora do ar): o chip mostra traços, nunca números inventados. */
+  usage: UsageMetrics | null;
 }
 
-export const UsageChip: React.FC<UsageChipProps> = ({ usage }) => {
+export const UsageChip: React.FC<UsageChipProps> = ({ usage: usoRecebido }) => {
   const [showDetails, setShowDetails] = useState(false);
+  const semDados = usoRecebido === null;
+  const usage: UsageMetrics = usoRecebido ?? {
+    layer: 'manager',
+    model: '',
+    inputTokens: 0,
+    outputTokens: 0,
+    cacheCreationInputTokens: 0,
+    cacheReadInputTokens: 0,
+    costUsd: 0,
+    threadSpentUsd: 0,
+    ceilingUsd: 0,
+  };
 
   // Calcula a taxa de leitura de cache (meta: >= 90%)
   const totalInputTokens = usage.inputTokens + usage.cacheReadInputTokens;
@@ -21,7 +34,7 @@ export const UsageChip: React.FC<UsageChipProps> = ({ usage }) => {
 
   const costPercent = Math.min(
     100,
-    Math.round((usage.threadSpentUsd / (usage.ceilingUsd || 1.0)) * 100)
+    usage.ceilingUsd > 0 ? Math.round((usage.threadSpentUsd / usage.ceilingUsd) * 100) : 0
   );
 
   const isNearCeiling = usage.warn === 'near_ceiling' || costPercent >= 80;
@@ -58,8 +71,10 @@ export const UsageChip: React.FC<UsageChipProps> = ({ usage }) => {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <Coins size={13} color="var(--accent-hi, #c084fc)" />
-          <span>${usage.threadSpentUsd.toFixed(2)}</span>
-          <span style={{ color: 'var(--text-muted)' }}>/ ${usage.ceilingUsd.toFixed(2)}</span>
+          <span>{semDados ? '—' : `$${usage.threadSpentUsd.toFixed(2)}`}</span>
+          <span style={{ color: 'var(--text-muted)' }}>
+            / {usage.ceilingUsd > 0 ? `$${usage.ceilingUsd.toFixed(2)}` : '—'}
+          </span>
         </div>
 
         <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>|</span>
@@ -67,7 +82,7 @@ export const UsageChip: React.FC<UsageChipProps> = ({ usage }) => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <Zap size={13} color="var(--ok, #34d399)" />
           <span style={{ color: cacheHitPercent >= 90 ? 'var(--ok, #34d399)' : 'var(--text-soft)' }}>
-            {cacheHitPercent}% cache
+            {semDados ? '—' : `${cacheHitPercent}%`} cache
           </span>
         </div>
 
@@ -105,7 +120,7 @@ export const UsageChip: React.FC<UsageChipProps> = ({ usage }) => {
               borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
             }}
           >
-            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>Métricas LLM (Opus 5.5)</span>
+            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>Métricas LLM{usage.model ? ` (${usage.model})` : ''}</span>
             <Badge variant={cacheHitPercent >= 90 ? 'ok' : 'neutral'}>
               Meta ≥ 90%
             </Badge>
