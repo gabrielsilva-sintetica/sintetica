@@ -12,6 +12,7 @@
 - Os testes da home foram adaptados ao texto novo, não apagados (regra do Gabriel).
 
 ## 3. O que aprendi (armadilhas, comandos, caminhos)
+- Depois do merge do irmão, rode `npm install` na main: o Tailwind 4 entrou no `package.json` do painel.
 - Heredoc grande no Bash do Windows com aspas simples no conteúdo quebrou (`unexpected EOF`). Para arquivo inteiro, use a ferramenta Write.
 - A suíte do painel oscila com `findBy`/`waitFor` de 1 s, porque a tela Conexões é pesada com a suíte em paralelo. Solução: `configure({ asyncUtilTimeout: 5000 })` em `apps/painel/tests/unit/setup.ts`.
 - Push e fetch com `https://x-access-token:$(gh auth token -u gabrielsilva-sintetica)@github.com/<repo>.git`. Depois do push, faça um fetch para a `origin/main` local refletir.
@@ -19,10 +20,10 @@
 - A sessão de login do painel **não** passa de um chat para outro no navegador do app. Não peça ao Gabriel para entrar só para o agente tirar print: para ele isso é inútil, porque ele mesmo olha. Nesse caso, entregue com o deploy pronto e diga o que ele deve olhar.
 
 ## 4. Como continuar (próximos passos exatos)
-1. Depois do merge da `feat/painel-vega-em-tudo`, a rede da home passa a usar `IconeDoAgente` (`apps/painel/components/vega/`).
+1. Feito em `acd5d3a`: a rede da home usa `IconeDoAgente`, o login do celular usa o vídeo vertical e o `.raiz` do chat ficou sem altura fixa. Falta só publicar, depois do aviso do irmão.
 
 ## 5. Pendências e riscos
-- Nenhuma além do `IconeDoAgente`, que depende do merge do irmão.
+- Publicar o `acd5d3a`, se o deploy do irmão não o incluir.
 
 ## 6. Ligações
 `docs/diario/execucoes/remodelagem-visual-painel--MD_EXECUCAO.md` (§1 e §8), `[[2026-10-28--claude-code--painel-no-ar-e-vega]]`.

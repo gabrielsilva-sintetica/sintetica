@@ -157,3 +157,13 @@ O servidor de prévia local (`painel-main-merge`, porta 3120, modo de demonstra�
 - §4.2 da home (rede com `IconeDoAgente`): depende do merge da `feat/painel-vega-em-tudo` (o componente está em `apps/painel/components/vega/` daquele worktree, ainda não na main).
 
 **Próximo ato:** depois do merge da `feat/painel-vega-em-tudo`, trocar o ponto da rede da home por `IconeDoAgente`. Se o navegador do app não tiver sessão, não pedir login ao Gabriel só para tirar print: conferir pelo build, pelos testes e pelo deploy pronto, e avisar o que ele deve olhar.
+
+## 9. Depois do merge da `feat/painel-vega-em-tudo` (`7efec91`), 2026-10-28
+- `acd5d3a`, push na main:
+  - Home: `IconeDoAgente` no lugar do ponto de estado; executando, o ícone respira.
+  - Login: até 768 px usa `login-lattice-loop-mobile` e o pôster mobile (conferido no servidor local: celular pega o vertical, desktop o largo).
+  - Chat: `.raiz` sem `calc(100vh - 64px)` nem margem negativa; a altura vem da casca (`app/(painel)/ambiente.css`).
+- tsc, 261 testes e build verdes. `npm install` feito na main (o merge trouxe `tailwindcss` e `@tailwindcss/postcss`).
+- Publicação: esperando o aviso do irmão de que a publicação dele terminou (ele pediu para não publicar em paralelo).
+
+**Próximo ato:** quando o irmão avisar, ver se o deploy dele já tem o `acd5d3a`; se não tiver, `bash infra/deploy-web.sh` e `vercel inspect` no alias. Escopo desta frente na §4.2 encerrado.
