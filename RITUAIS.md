@@ -19,7 +19,8 @@ uma frente = uma branch = um agente = um conjunto de arquivos (touch) = um MD de
 ```
 
 - **Ambiente**: Claude Code (pesquisa, código, Git, integração, medição) · Antigravity (imagem, maquete, vetor-base com
-  Nano Banana; branch `assets/*`) · VM do Colab (computação pesada; recurso da frente, não frente) · Drive (peso).
+  Nano Banana; branch `assets/*`) · navegador logado no ChatGPT e no Grok (GPT para peça elaborada, Grok para volume;
+  branch `assets/*`, rotina `toolkits/geracao-de-imagens/navegador.md`) · VM do Colab (computação pesada; recurso da frente, não frente) · Drive (peso).
 - **Quem commita**: um agente só — o orquestrador (chat dono dos arquivos gerais). Sessões de pesquisa não rodam git
   que mude estado e não trocam de branch.
 - **O repositório é método geral.** Aplicações são para *qualquer* site ou app. Não leia projetos de produto para
@@ -102,7 +103,7 @@ design** e, se couber, **artefato** (script, kit, linha de catálogo). Detalhe: 
 | **Apostila / livro** | só fonte legal (aberta ou gratuita); baixar e extrair na VM → índice capítulo → conceito → ler os capítulos úteis → **conectar** (não reescrever) → tensões com o repositório → atribuição se CC | VM | `design/fontes.md` + conceitos |
 | **Biblioteca de componentes** | site + docs (CLI, registry, MCP) + repositório na VM + leitura dos pacotes de agente (skills, AGENTS, MCP) → o que absorver vira toolkit | VM + local | doc + `mcp/` + `toolkits/` |
 | **MCP / CLI** | versão ≥ 2 semanas (`npm view <p> time --json`) → flags de coleta lidas → aperto de mão (`mcp-aperto-de-mao.mjs`, na VM se precisar baixar) → licença | VM ou local | `mcp/catalogo.md` + `mcp.json.exemplo` |
-| **Geração de imagem** | branch `assets/*` no Antigravity (sem chave) ou API com chave do humano em variável/Colab Secret → `.json` "com o quê" → pós-processo (AVIF/WebP, vetorizar, SVGO, `auditar_svg.py`) | Antigravity / VM | `public/` do projeto ou Drive; nunca tentativas no Git |
+| **Geração de imagem** | faixa do gerador (`toolkits/geracao-de-imagens/README.md` §0: Gemini 4K e animação complexa, GPT elaborado, Grok volume simples; resolução máxima sempre, conferida no arquivo) → branch `assets/*` no Antigravity (sem chave) ou no navegador logado (ChatGPT, Grok) → `.json` "com o quê" → pós-processo (AVIF/WebP, vetorizar, SVGO, `auditar_svg.py`) | Antigravity / navegador / VM | `public/` do projeto ou Drive; nunca tentativas no Git |
 
 **Direitos e ética em todos:** resumo com palavras próprias; nada de transcrição, vídeo, código de site alheio ou texto
 de livro no Git ou no Drive; sites sem login, conta, compra, CAPTCHA ou contorno de antirrobô; cookies só essenciais.

@@ -36,7 +36,7 @@ Detalhes: [ferramentas/README.md](../ferramentas/README.md).
 |---|---|---|---|
 | [direcao-de-design/](direcao-de-design/) | brief de design (princípios ordenados), espinha de tokens, taxonomia de componentes e skill `revisao-de-design` (Claude Code e Antigravity) ligados aos 17 conceitos de [design/](../design/README.md) | modelos escritos; skill não testada em projeto | 33, 34 |
 | [estudo-de-videos/](estudo-de-videos/) | estudo de vídeo com a computação na VM do Colab: busca, legendas, quadros de um trecho, ASR | legendas e quadros medidos; ASR não testado | 31 |
-| [geracao-de-imagens/](geracao-de-imagens/) | Nano Banana (Antigravity ou API) para hero, ilustração, ícone, OG, maquete, textura, diagrama; pós-processo (AVIF/WebP, vetorizar, recortar fundo); notebook de Managed Agents | pós-processo testado; API sem chave = não testada | 30, 31 |
+| [geracao-de-imagens/](geracao-de-imagens/) | três faixas de gerador, sempre na resolução máxima (Gemini 4K e animação complexa, GPT peça elaborada, Grok volume simples): Nano Banana pelo Antigravity ou API, GPT e Grok Imagine pelo navegador ([navegador.md](geracao-de-imagens/navegador.md)); pós-processo (AVIF/WebP, vetorizar, recortar fundo, vídeo); notebook de Managed Agents | pós-processo testado; API sem chave = não testada; navegador: ver `navegador.md` §6 | 30, 31 |
 | [pesquisa-na-vm/](pesquisa-na-vm/) | pesquisa de sites, apps e links na VM: capturas, auditoria de imagem, `llms.txt`, aperto de mão de MCP | medido na rodada 8 | 32 |
 | [sistema-de-ilustracao/](sistema-de-ilustracao/) | auditoria de SVG e prompts de ilustração consistente | medido na rodada 8 | 32 |
 

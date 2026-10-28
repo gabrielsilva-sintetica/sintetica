@@ -1,6 +1,29 @@
-# Geração de imagens, vetores e componentes visuais (Nano Banana, Antigravity, agentes gerenciados)
+# Geração de imagens, vetores e componentes visuais (Gemini, GPT e Grok; Antigravity e navegador)
 
 > Sobe para: [toolkits/](../README.md).
+
+## 0. Qual gerador para quê
+Decisão de 2026-10-28 (contrato 11 do painel A2A, `C:\dev\Sintetica\painel\contratos\11_geracao_de_midia_e_frontend.md`):
+gerar **muito componente** com os melhores modelos e transformar em código onde fizer sentido.
+
+| Faixa | Gerador | Para quê | Rota |
+|---|---|---|---|
+| **Alta resolução (4K) e animação complexa** | **Gemini**: Nano Banana Pro (`gemini-3-pro-image`) em 4K; Omni ou Veo para vídeo | peça em 4K; vídeo com coreografia e várias camadas | Antigravity (este kit, §1 a §3) ou app do Gemini / AI Studio no navegador, sempre pedindo 4K |
+| **Elaborado e artístico** | **GPT**: GPT Image 2.5 ("ChatGPT Images 2.5") | herói, ilustração-chave, direção de arte, maquete, objeto com fundo transparente, edição fina | navegador logado no ChatGPT ([navegador.md](navegador.md) §2) |
+| **Simples e em volume** | **Grok**: Grok Imagine, imagem e vídeo | séries de texturas, fundos, variações, spots, partículas, estados vazios, loops curtos | navegador logado no Grok ([navegador.md](navegador.md) §3) |
+
+**Como escolher, nessa ordem:**
+1. Dá para ser código (ícone, forma, padrão, gradiente, gráfico com dado, texto, animação de interface)? É código.
+2. Precisa de 4K ou de vídeo complexo? Gemini.
+3. É peça de destaque, que pede gosto artístico e elaboração? GPT.
+4. É peça simples, ou vai em série? Grok.
+
+Direção de arte aberta: dois geradores lado a lado e o humano escolhe. Cota acabou: passa para o vizinho e registra.
+**Resolução máxima sempre**, conferida no arquivo: Gemini em 4K (se vier abaixo do pedido, gere de novo pela rota que
+entrega 4K; na T23 o Antigravity entregou 1376×768), GPT no máximo que o ChatGPT entregar, Grok no máximo do plano.
+Nunca amplie. **Navegador e Antigravity primeiro:** as rotas de API do GPT
+(`gpt-image-2.5-sunburst`, `quality: "max"`) e do Grok (`grok-imagine-image`, `grok-imagine-video`) ficam só
+documentadas no contrato 11, sem script, porque saem mais caras e com menos limite que a assinatura.
 
 > Kit criado em 2026-10-24 (rodada 8, [doc 31](../../31_rodada8_videos.md)). Serve para que uma branch do kit de front-end
 > seja executada no **Google Antigravity** (ou por API, num agente gerenciado do Gemini) aproveitando o **Nano Banana**:
@@ -42,6 +65,7 @@
 | Onde | Como | Precisa de |
 |---|---|---|
 | **Antigravity (IDE)** | copie `antigravity/` para a raiz do projeto como `.agents/` (regras, workflow `/gerar-asset`, skill `assets-web`); peça ao agente "rode /gerar-asset para o hero da home" | Antigravity instalado e logado; o agente usa o Nano Banana Pro se a conta tiver acesso, senão o Nano Banana |
+| **Navegador (ChatGPT e Grok Imagine)** | [navegador.md](navegador.md): pedido em texto, download por script ([baixar_gerado.sh](baixar_gerado.sh)), conferência por `ffprobe`, descritor e registro em `componentes` | navegador logado pelo humano (Claude Code, Antigravity ou Grok Bot); `ffmpeg`/`ffprobe` |
 | **API, sem IDE** | `python -I gerar_imagem.py --pedido pedido.json --saida <pasta>` | `GEMINI_API_KEY` no ambiente (nunca em arquivo); `pip install google-genai==2.29.0 Pillow` num venv |
 | **Agente gerenciado (sandbox remota)** | `python -I agente_gerenciado.py --tarefa tarefa.md --saida <pasta>` (manda a tarefa, o kit vai como arquivo inline e o resultado volta num `.tar`) | `GEMINI_API_KEY`; o agente `antigravity-preview-05-2026` (prévia) |
 | **Vetorizar** | `python -I vetorizar.py entrada.png saida.svg` (local num venv, ou na VM do Colab com `toolkits/estudo-de-videos/vm.sh`) | `pip install vtracer==0.6.15` |
@@ -53,7 +77,11 @@
   - `vetorizar.py` na VM do Colab: ilustração plana virou SVG de 5 caminhos;
   - `imagem_para_web.sh` local, ffmpeg 9.0.1: mosaico de 1800 px → AVIF de 14, 38 e 66 KB e WebP de 21, 59 e 106 KB, com o `<picture>`;
   - `recortar_fundo.sh` local: saída `rgba`;
+  - `imagem_para_web.sh` com **alfa** (2026-10-28): antes, o AVIF perdia a transparência (uma trilha só, fundo preto);
+    agora sai com a trilha de alfa. Esfera do GPT 1254×1254 → AVIF de 3, 7 e 13 KB e WebP de 8, 22 e 45 KB; o AVIF
+    decodificado tem alfa 0 nos cantos e 254 no centro;
 - **não testados** (sem chave da API nesta máquina) [NÃO TESTADO]: `gerar_imagem.py` e `agente_gerenciado.py`, escritos a partir da doc e do notebook oficial (`google-gemini/cookbook`, `quickstarts/Get_started_managed_agents.ipynb`).
+- **Navegador (2026-10-28):** rotina escrita; a medição de cada site (tamanho real, alfa, vídeo, download, cota) fica na tabela de [navegador.md](navegador.md) §6.
 
 **Passo manual do humano, uma vez, para liberar as rotas da API:** criar a chave no Google AI Studio e guardá-la como
 variável de ambiente `GEMINI_API_KEY` na máquina, ou no **Colab Secrets** se rodar no Colab. Nunca no chat, no Git nem no
@@ -64,6 +92,8 @@ Drive.
 - **Antigravity:** branches de **ativos visuais** (`assets/<frente>-<tema>`): roda `/gerar-asset`, entrega os arquivos web
   em `public/` (originais 4K e acima de 5 MB no Drive) e o `.json` de cada pedido.
 - **Volta ao Claude Code:** integra o `<picture>`, mede o LCP e o contraste e registra no MD da frente.
+- **Claude Code também gera** (desde 2026-10-28): com o navegador logado no ChatGPT e no Grok, uma branch `assets/*` roda
+  no Claude Code pela [navegador.md](navegador.md). O resto não muda: branch própria, só os finais no Git, um `.json` por peça.
 - **Sem a IDE:** o mesmo trabalho sai por API com `agente_gerenciado.py` (sandbox remota com o kit carregado).
 
 ## 4. O pedido: um JSON por asset

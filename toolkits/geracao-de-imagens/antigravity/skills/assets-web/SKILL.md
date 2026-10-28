@@ -15,6 +15,10 @@ description: Use quando a tarefa pedir imagem, ilustração, vetor, textura, ima
 | maquete de direção | modelo de imagem, com captura atual e tokens como referência; é rascunho, não especificação |
 | gráfico com dado | código (SVG/Canvas/biblioteca), nunca imagem gerada |
 
+**Faixa do gerador** (quando a peça é gerada; README §0 do kit): 4K ou vídeo complexo → Gemini (Nano Banana
+Pro em 4K, Omni ou Veo), conferindo o tamanho do arquivo; peça elaborada e artística → GPT (ChatGPT Images 2.5, pelo navegador); peça simples em série →
+Grok (Grok Imagine, imagem ou vídeo, pelo navegador). Navegador: `navegador.md` do kit.
+
 ## Formato do pedido
 Os oito blocos de `MODELOS_DE_PROMPT.md`: o que é, assunto, composição, cenário, luz pelo comportamento, tratamento
 (paleta em hex), registro e evitar. Proporção e tamanho como parâmetro. Texto entre aspas é literal; texto crítico fica no HTML.
