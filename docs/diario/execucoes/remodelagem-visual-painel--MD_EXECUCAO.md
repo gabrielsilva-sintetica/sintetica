@@ -18,6 +18,8 @@ Regra:      só conta como feito o que está PUBLICADO na Vercel e conferido no 
 | **Home nova:** herói `[01 / Comando]` com título display, placar de números grandes no lugar dos 4 cartões, Vega ao lado, seções numeradas (Rede, Decisões, Execuções, Ao vivo) em linhas de sistema com filete e trilho de luz (`app/(painel)/page.tsx` + `home.module.css`) | commit desta entrega | `dpl_CgavJHzpUgyrhzT3KYw8nvFdkv2P` |
 | **Login novo:** palco do Vega (monograma em luz, "VEGA / COMANDO" display, logo do site) e acesso em vidro à direita com botão do site (`app/login/*`) | idem | idem |
 | **Middleware:** libera `/painel/*` e o manifesto sem login. Antes, o vídeo do login, o grão, a logo e os sprites da abertura viravam redirecionamento para `/login` e nunca carregavam | idem | idem |
+| **Chat remodelado** (publicado; captura no ar pendente do login no navegador do app, ver §8): cabeçalho com o Vega vivo e `[03 / Conversa]`, conversas com trilho roxo, compositor de vidro com o botão do site, Vega sem balão e você em vidro, máscara no carregando, vazio com rosto e sugestões numeradas; transcrição, erro (máscara + `[Erro / Conexão]`), aviso (linha de sistema) e chip de uso (chip do site + detalhe em vidro) sem estilo em linha (`features/chat/chat.module.css`) | `3cd14dd` | `dpl_4kybdQ9Fya54gK9b8qxg8kkB7nCK` |
+| Subseções da home com contagem dentro da tela (`[01 · Decisões]`…`[04 · Ao vivo]`); `[NN / Seção]` fica só para a tela | `a95c1ab` | `dpl_CwU4dzWsFFZRPUh8RXg2QT8vfEtU` |
 
 ## 2. Por que o painel parecia genérico (diagnóstico)
 1. **As fontes nunca foram carregadas.** O `tokens.css` declarava `var(--font-archivo)` e `var(--font-jetbrains)`, mas nenhum
@@ -117,4 +119,41 @@ Publicação: quem publicar junta a `origin/main` antes.
 
 ## 6. Sessões
 - 2026-10-28: Vega no site publicado (`980270e`); diagnóstico das fontes; fontes publicadas (`dpl_2K94dCThPnisASVLx6q8PeCve4YB`); divisão com o Geradores GPT; este MD.
-- Próximo deste chat: home, login e o resto do chat (§5), cada um publicado e com captura.
+- 2026-10-28 (noite): home e login novos publicados (`e40f995`, `dpl_CgavJHzpUgyrhzT3KYw8nvFdkv2P`), com captura conferida no navegador.
+
+## 7. Estado ao parar (limite de uso, 2026-10-28 noite): retomar daqui
+**Chat remodelado: escrito, NÃO publicado e SEM commit.** Os arquivos estão só no disco da main (`C:\dev\Sintetica`):
+- `apps/painel/features/chat/chat.module.css` (novo);
+- `ChatLayout.tsx`: cabeçalho com o Vega vivo (`VegaAoVivo`, `VegaFala`), rótulo `[03 / Conversa]` e classes no lugar do `<style jsx>`;
+- `ChatThreadList.tsx`: linhas com trilho roxo e botão do site;
+- `ChatComposer.tsx`: vidro e botão do site;
+- `ChatMessageItem.tsx`: o Vega sem balão, com filete; quem fala com ele, em vidro;
+- `ChatLoadingState.tsx`: máscara numa cápsula de luz;
+- `EmptyChatState.tsx`: rosto do Vega e título display, sugestões em linhas numeradas.
+
+Conferido: typecheck limpo, build verde, `tests/unit/chat-real.test.tsx` 9/9.
+Falta, nesta ordem:
+1. **Corrigir 2 testes da home** (eles quebraram com a home nova do `e40f995`, que já está no ar). Os testes esperam o texto e a estrutura antigos; ajustar os testes à home nova:
+   - `tests/unit/alerta-de-chaves.test.tsx` › "home: cartão de chaves › nenhuma chave perto de vencer: sem cartão";
+   - `tests/unit/telas.test.tsx` › "tela Centro de comando › mostra vazio só porque a API respondeu vazio".
+2. Conferir o chat no site depois de publicar: lista, mensagem do Vega, mensagem do usuário, carregando e tela vazia. Tirar captura.
+3. `bash infra/deploy-web.sh`, conferir no navegador e fazer commit e push dos arquivos acima.
+   - Antes, juntar a `origin/main`: o Geradores GPT vai publicar a base de `packages/ui` a partir dela.
+   - Ele disse que as assinaturas de ConfirmCard, LiveFeed, Skeleton e EmptyState não mudaram.
+4. Rótulos da home: as subseções usam `[02 / Decisões]`…`[05 / Ao vivo]`. A numeração combinada com o menu do CRM é por tela (01 Comando · 02 Vega · 03 Conversa · … · 13 Custos). Trocar as subseções da home para um rótulo sem número de tela (ex.: `[01 · Rede]`) para não confundir.
+
+**Os outros dois chats** (ver §3 e §5):
+- **Geradores GPT:** juntou a `e40f995` e ia testar e publicar a base de `packages/ui` e as telas dele. Ainda sem commit avisado.
+- **CRM:** estrutura de seções do menu no `170ec38` (branch `feat/painel-clientes-crm`). O visual da casca fica com o Geradores GPT.
+
+O servidor de prévia local (`painel-main-merge`, porta 3120, modo de demonstração) ficou ligado.
+
+## 8. Sessão de 2026-10-28 (noite, chat "Painel | Remodelagem visual (main)")
+- Chat terminado e publicado: `3cd14dd` (chat) e `a95c1ab` (rótulos da home + setup de testes), push na main, `dpl_CwU4dzWsFFZRPUh8RXg2QT8vfEtU`.
+- Testes da home ajustados (texto vazio novo; nome do agente aparece no núcleo e na rede → `findAllByText`). Nenhum teste apagado.
+- Teste da tela Conexões oscilava com a suíte em paralelo (`findBy`/`waitFor` de 1 s): `tests/unit/setup.ts` agora usa `asyncUtilTimeout` 5 s. Suíte 261/261 três vezes seguidas; typecheck e build verdes.
+- Irmão "Vega em todas as telas" avisado do push (pode juntar a main).
+- **Conferência no ar:** o navegador do app desta sessão abriu em `/login` (sessão não salva aqui) e o agente não digita a senha de produção. Falta o Gabriel entrar uma vez no navegador do app e o agente tirar as capturas (chat e home, 1440×900 e 375×812).
+- §4.2 da home (rede com `IconeDoAgente`): depende do merge da `feat/painel-vega-em-tudo` (o componente está em `apps/painel/components/vega/` daquele worktree, ainda não na main).
+
+**Próximo ato:** com o login feito no navegador do app, abrir `/chat` e `/`, tirar as capturas (desktop e celular), enviar ao Gabriel e marcar aqui como conferido. Depois do merge do irmão, trocar o ponto da rede da home por `IconeDoAgente`.

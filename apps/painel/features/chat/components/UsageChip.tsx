@@ -2,14 +2,15 @@
 
 import React, { useState } from 'react';
 import { UsageMetrics } from '../types';
-import { Badge } from '@painel/ui';
-import { Coins, Zap, AlertTriangle, Layers, Database } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
+import c from '../chat.module.css';
 
 interface UsageChipProps {
   /** Sem uso ainda (conversa nova ou API fora do ar): o chip mostra traços, nunca números inventados. */
   usage: UsageMetrics | null;
 }
 
+/** Custo e cache da conversa como o chip do site (mono, ponto de luz); abre o detalhe em vidro com a barra do teto. */
 export const UsageChip: React.FC<UsageChipProps> = ({ usage: usoRecebido }) => {
   const [showDetails, setShowDetails] = useState(false);
   const semDados = usoRecebido === null;
@@ -38,145 +39,57 @@ export const UsageChip: React.FC<UsageChipProps> = ({ usage: usoRecebido }) => {
   );
 
   const isNearCeiling = usage.warn === 'near_ceiling' || costPercent >= 80;
+  const cacheNaMeta = cacheHitPercent >= 90;
 
   return (
-    <div
-      data-testid="usage-chip-container"
-      style={{ position: 'relative' }}
-    >
+    <div data-testid="usage-chip-container" className={c.uso}>
       <button
         type="button"
         data-testid="usage-chip-btn"
         onClick={() => setShowDetails((prev) => !prev)}
         aria-expanded={showDetails}
         aria-label="Indicadores de uso e custo da conversa"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '6px 12px',
-          borderRadius: '20px',
-          backgroundColor: 'var(--bg-card, #111114)',
-          border: `1px solid ${
-            isNearCeiling
-              ? 'rgba(248, 113, 113, 0.4)'
-              : 'var(--border-color, rgba(255, 255, 255, 0.08))'
-          }`,
-          cursor: 'pointer',
-          fontFamily: 'var(--font-mono, monospace)',
-          fontSize: '12px',
-          color: 'var(--text-soft, #c9c9d1)',
-          transition: 'all 0.2s ease',
-        }}
+        className={`${c.usoChip} ${isNearCeiling ? c.usoChipAlerta : ''}`}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <Coins size={13} color="var(--accent-hi, #c084fc)" />
-          <span>{semDados ? '—' : `$${usage.threadSpentUsd.toFixed(2)}`}</span>
-          <span style={{ color: 'var(--text-muted)' }}>
-            / {usage.ceilingUsd > 0 ? `$${usage.ceilingUsd.toFixed(2)}` : '—'}
-          </span>
-        </div>
-
-        <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>|</span>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <Zap size={13} color="var(--ok, #34d399)" />
-          <span style={{ color: cacheHitPercent >= 90 ? 'var(--ok, #34d399)' : 'var(--text-soft)' }}>
-            {semDados ? '—' : `${cacheHitPercent}%`} cache
-          </span>
-        </div>
-
-        {isNearCeiling && (
-          <AlertTriangle size={13} color="var(--danger, #f87171)" />
-        )}
+        <span className={c.usoPonto} aria-hidden="true" />
+        <span>{semDados ? '—' : `$${usage.threadSpentUsd.toFixed(2)}`}</span>
+        <span className={c.usoApagado}>/ {usage.ceilingUsd > 0 ? `$${usage.ceilingUsd.toFixed(2)}` : '—'}</span>
+        <span className={c.usoSeparador} aria-hidden="true" />
+        <span className={cacheNaMeta ? c.usoOk : undefined}>{semDados ? '—' : `${cacheHitPercent}%`} cache</span>
+        {isNearCeiling && <AlertTriangle size={12} color="var(--danger, #f87171)" />}
       </button>
 
-      {/* Popover detalhado */}
       {showDetails && (
-        <div
-          data-testid="usage-details-popover"
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 8px)',
-            right: 0,
-            zIndex: 40,
-            width: '280px',
-            backgroundColor: 'var(--bg-card, #111114)',
-            border: '1px solid var(--border-color, rgba(255, 255, 255, 0.12))',
-            borderRadius: 'var(--radius-sm, 10px)',
-            padding: '14px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6)',
-            fontFamily: 'var(--font-mono, monospace)',
-            fontSize: '11px',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '10px',
-              paddingBottom: '8px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
-            }}
-          >
-            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>Métricas LLM{usage.model ? ` (${usage.model})` : ''}</span>
-            <Badge variant={cacheHitPercent >= 90 ? 'ok' : 'neutral'}>
-              Meta ≥ 90%
-            </Badge>
+        <div data-testid="usage-details-popover" className={c.usoDetalhe}>
+          <div className={c.usoDetalheTopo}>
+            <span className={c.usoDetalheRotulo}>[Uso / LLM]</span>
+            <span className={`${c.usoMeta} ${cacheNaMeta ? c.usoOk : ''}`}>Meta ≥ 90%</span>
           </div>
+          <p className={c.usoModelo}>Métricas LLM{usage.model ? ` (${usage.model})` : ''}</p>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Tokens Entrada:</span>
-              <span style={{ color: 'var(--text-soft)' }}>{usage.inputTokens.toLocaleString()}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Tokens Saída:</span>
-              <span style={{ color: 'var(--text-soft)' }}>{usage.outputTokens.toLocaleString()}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Cache Lido:</span>
-              <span style={{ color: 'var(--ok, #34d399)' }}>
-                {usage.cacheReadInputTokens.toLocaleString()} ({cacheHitPercent}%)
-              </span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Cache Criado:</span>
-              <span style={{ color: 'var(--text-soft)' }}>
-                {usage.cacheCreationInputTokens.toLocaleString()}
-              </span>
-            </div>
+          <dl className={c.usoLinhas}>
+            <dt>Tokens entrada</dt>
+            <dd>{usage.inputTokens.toLocaleString()}</dd>
+            <dt>Tokens saída</dt>
+            <dd>{usage.outputTokens.toLocaleString()}</dd>
+            <dt>Cache lido</dt>
+            <dd className={c.usoOk}>
+              {usage.cacheReadInputTokens.toLocaleString()} ({cacheHitPercent}%)
+            </dd>
+            <dt>Cache criado</dt>
+            <dd>{usage.cacheCreationInputTokens.toLocaleString()}</dd>
+          </dl>
 
-            <div
-              style={{
-                marginTop: '8px',
-                paddingTop: '8px',
-                borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Consumo do Teto:</span>
-                <span style={{ color: isNearCeiling ? 'var(--danger)' : 'var(--text-soft)' }}>
-                  {costPercent}%
-                </span>
-              </div>
+          <div className={c.usoTeto}>
+            <div className={c.usoTetoLinha}>
+              <span>Consumo do teto</span>
+              <span className={isNearCeiling ? c.usoPerigo : undefined}>{costPercent}%</span>
+            </div>
+            <div className={c.usoBarra}>
               <div
-                style={{
-                  height: '4px',
-                  borderRadius: '2px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    height: '100%',
-                    width: `${costPercent}%`,
-                    backgroundColor: isNearCeiling ? 'var(--danger, #f87171)' : 'var(--accent-glow, #a855f7)',
-                  }}
-                />
-              </div>
+                className={`${c.usoBarraLuz} ${isNearCeiling ? c.usoBarraPerigo : ''}`}
+                style={{ width: `${costPercent}%` }}
+              />
             </div>
           </div>
         </div>
