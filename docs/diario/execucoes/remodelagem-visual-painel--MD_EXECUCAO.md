@@ -164,6 +164,6 @@ O servidor de prévia local (`painel-main-merge`, porta 3120, modo de demonstra�
   - Login: até 768 px usa `login-lattice-loop-mobile` e o pôster mobile (conferido no servidor local: celular pega o vertical, desktop o largo).
   - Chat: `.raiz` sem `calc(100vh - 64px)` nem margem negativa; a altura vem da casca (`app/(painel)/ambiente.css`).
 - tsc, 261 testes e build verdes. `npm install` feito na main (o merge trouxe `tailwindcss` e `@tailwindcss/postcss`).
-- Publicação: esperando o aviso do irmão de que a publicação dele terminou (ele pediu para não publicar em paralelo).
+- Publicado depois do aviso do irmão (o deploy dele era do `7efec91`): `dpl_AeawxLPfiPVgBmR3NcypNGR6vBdp`, Ready, no alias. Conferido no ar: login a 375 px carrega `login-lattice-loop-mobile.webm` e o pôster mobile. A home e o chat pedem login; o Gabriel confere.
 
-**Próximo ato:** quando o irmão avisar, ver se o deploy dele já tem o `acd5d3a`; se não tiver, `bash infra/deploy-web.sh` e `vercel inspect` no alias. Escopo desta frente na §4.2 encerrado.
+**Próximo ato:** nenhum nesta frente (§4.2 da home, chat e login encerrados). Novo pedido de tela = novo chat (R12).
