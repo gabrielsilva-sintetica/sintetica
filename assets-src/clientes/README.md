@@ -1,0 +1,11 @@
+# assets-src/clientes — descritores das peças da seção Clientes
+
+Um `.json` por peça, nos campos do contrato 11 §3. Cada peça também está na coleção `componentes` do Supabase com a chave `painel-clientes-<nome>`. Originais fora do Git: `C:\dev\_painel_assets_originais\clientes\`; derivados (≤ 5 MB) em `apps/painel/public/painel/clientes/`.
+
+| Descritor | Gerador | Branch | Destino e uso |
+|---|---|---|---|
+| `heroi-textura-4k.json` | Gemini (Antigravity), 3840×2160 | C2c | ativo: fundo do herói de `ClienteDetalhe.tsx` |
+| `vega-lendo-drive.json` | Gemini / Veo, 1280×720, loop 4 s | C2c | ativo: Vega no estado "atualizando" do botão "Atualizar com o Vega" |
+| `selos-marca-a.json`, `selos-marca-b.json` | GPT (ChatGPT Images), pedido no método Prompt-Lens | C2d | ativo: `public/painel/clientes/marcas/` (`MarcaDoCliente`) |
+| `empty-clients.json`, `empty-pipeline.json`, `empty-activities.json`, `empty-research.json` | Grok Imagine, pedido no método Prompt-Lens | C2d | ativo: `public/painel/clientes/vazios/` (`VazioDaSecao`) |
+| `icones-esteira.json` | Grok Imagine | C2d | código: referência dos SVG de `public/painel/clientes/icones/` |

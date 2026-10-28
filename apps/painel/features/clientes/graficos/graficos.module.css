@@ -1,0 +1,562 @@
+/* graficos.module.css — Estilos dos gráficos e componentes visuais de Clientes
+   Contrato 09: dark-only, Archivo + JetBrains Mono, roxo Sintetica #a855f7, sem biblioteca pesada */
+
+/* ------------------------------------------------------------------ Funil da Esteira */
+.funilCaixa {
+  background: var(--bg-card, #111114);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-lg, 12px);
+  padding: var(--pad-md, 21px);
+  margin-bottom: var(--pad-md, 21px);
+  position: relative;
+  overflow: hidden;
+}
+
+.funilTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--pad-md, 16px);
+  flex-wrap: wrap;
+  gap: var(--pad-xs, 8px);
+}
+
+.funilTituloCaixa {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.funilTitulo {
+  font-family: var(--font-heading, 'Archivo', sans-serif);
+  font-size: var(--step-0, 0.95rem);
+  font-weight: 600;
+  color: var(--text-primary, #ffffff);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.funilSubtitulo {
+  font-size: var(--step--1, 0.8rem);
+  color: var(--text-muted, #8e8e93);
+}
+
+.funilResumoGlobal {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}
+
+.funilValorGlobal {
+  font-size: var(--step-1, 1.15rem);
+  font-weight: 700;
+  color: var(--accent-hi, #c084fc);
+}
+
+.funilTotalLeads {
+  font-size: var(--step--1, 0.8rem);
+  color: var(--text-soft, #c9c9d1);
+}
+
+.funilGrade {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  position: relative;
+}
+
+@media (max-width: 900px) {
+  .funilGrade {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+.funilEtapa {
+  background: var(--bg-surface, #0a0a0c);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.06));
+  border-radius: var(--radius-md, 8px);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  transition: all 0.2s var(--easing-fluid, cubic-bezier(0.16, 1, 0.3, 1));
+  cursor: pointer;
+  text-align: left;
+}
+
+.funilEtapa:hover {
+  background: var(--bg-raised, #17171c);
+  border-color: var(--border-strong, rgba(255, 255, 255, 0.16));
+  transform: translateY(-2px);
+}
+
+.funilEtapaAtiva {
+  border-color: var(--accent-glow, #a855f7);
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.18);
+  background: var(--accent-ink, #1b1027);
+}
+
+.funilEtapaCabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.funilEtapaNome {
+  font-size: var(--step--1, 0.82rem);
+  font-weight: 600;
+  color: var(--text-soft, #c9c9d1);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.funilEtapaNumero {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.72rem;
+  color: var(--accent-hi, #c084fc);
+  background: rgba(168, 85, 247, 0.12);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.funilEtapaQtd {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: var(--step-1, 1.25rem);
+  font-weight: 700;
+  color: var(--text-primary, #ffffff);
+}
+
+.funilEtapaValor {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.75rem;
+  color: var(--text-muted, #8e8e93);
+}
+
+.funilBarraTrilho {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.funilBarraPreenchida {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s var(--easing-fluid, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.funilTaxaConversao {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.7rem;
+  color: var(--text-faint, #5c5c63);
+  margin-top: 2px;
+}
+
+/* ------------------------------------------------------------------ Distribuição por Temperatura */
+.temperaturaCaixa {
+  background: var(--bg-card, #111114);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-lg, 12px);
+  padding: 16px 20px;
+  margin-bottom: var(--pad-md, 21px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.temperaturaTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.temperaturaTitulo {
+  font-family: var(--font-heading, 'Archivo', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-soft, #c9c9d1);
+}
+
+.temperaturaTrilho {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  display: flex;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.temperaturaSegmento {
+  height: 100%;
+  transition: width 0.4s var(--easing-fluid, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.temperaturaSegmentoQuente {
+  background: linear-gradient(90deg, #f87171, #ef4444);
+  box-shadow: 0 0 8px rgba(248, 113, 113, 0.3);
+}
+
+.temperaturaSegmentoMorno {
+  background: linear-gradient(90deg, #c9a38a, #d4af37);
+  box-shadow: 0 0 8px rgba(201, 163, 138, 0.25);
+}
+
+.temperaturaSegmentoFrio {
+  background: linear-gradient(90deg, #60a5fa, #9fb4d9);
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.25);
+}
+
+.temperaturaLegenda {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.temperaturaBotao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm, 6px);
+  color: var(--text-soft, #c9c9d1);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.temperaturaBotao:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.temperaturaBotaoAtivo {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--border-strong, rgba(255, 255, 255, 0.16));
+  color: var(--text-primary, #ffffff);
+}
+
+.temperaturaPonto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pontoQuente {
+  background: #f87171;
+  box-shadow: 0 0 6px rgba(248, 113, 113, 0.6);
+}
+
+.pontoMorno {
+  background: #c9a38a;
+  box-shadow: 0 0 6px rgba(201, 163, 138, 0.5);
+}
+
+.pontoFrio {
+  background: #9fb4d9;
+  box-shadow: 0 0 6px rgba(159, 180, 217, 0.5);
+}
+
+.temperaturaNumeros {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.75rem;
+  color: var(--text-muted, #8e8e93);
+}
+
+/* ------------------------------------------------------------------ Anel de Progresso */
+.anelContainer {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.anelSvgWrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.anelSvg {
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.anelTrilho {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+
+.anelProgresso {
+  stroke: var(--accent-glow, #a855f7);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s var(--easing-fluid, cubic-bezier(0.16, 1, 0.3, 1));
+  filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.45));
+}
+
+.anelProgressoCompleto {
+  stroke: var(--ok, #34d399);
+  filter: drop-shadow(0 0 4px rgba(52, 211, 153, 0.45));
+}
+
+.anelTextoCentral {
+  position: absolute;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-primary, #ffffff);
+  text-align: center;
+  pointer-events: none;
+}
+
+.anelMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.anelRotulo {
+  font-size: 0.75rem;
+  color: var(--text-soft, #c9c9d1);
+}
+
+.anelValores {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.7rem;
+  color: var(--text-muted, #8e8e93);
+}
+
+/* ------------------------------------------------------------------ Sparkline Tarefas por Dia */
+.sparklineCaixa {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.sparklineTopo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.sparklineMetrica {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.75rem;
+  color: var(--accent-hi, #c084fc);
+}
+
+.sparklineSvgWrapper {
+  width: 100%;
+  height: 48px;
+  position: relative;
+}
+
+.sparklineSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sparklineLinha {
+  fill: none;
+  stroke: var(--accent-hi, #c084fc);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.4));
+}
+
+.sparklineArea {
+  fill: url(#gradienteSparkline);
+  opacity: 0.35;
+}
+
+.sparklinePonto {
+  fill: #ffffff;
+  stroke: var(--accent-glow, #a855f7);
+  stroke-width: 2;
+  transition: r 0.15s ease;
+}
+
+.sparklinePonto:hover {
+  r: 5;
+  filter: drop-shadow(0 0 6px #ffffff);
+}
+
+/* ------------------------------------------------------------------ Ritmo do Vega */
+.ritmoCaixa {
+  background: var(--bg-card, #111114);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-lg, 12px);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ritmoTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ritmoTitulo {
+  font-family: var(--font-heading, 'Archivo', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary, #ffffff);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ritmoTagVega {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.7rem;
+  background: rgba(168, 85, 247, 0.15);
+  color: var(--accent-hi, #c084fc);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.ritmoBarrasGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: flex-end;
+  gap: 6px;
+  height: 72px;
+  padding-top: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ritmoColunaDia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 2px;
+  position: relative;
+  cursor: pointer;
+}
+
+.ritmoBarraEmpilhada {
+  width: 100%;
+  max-width: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 3px 3px 0 0;
+  overflow: hidden;
+  transition: opacity 0.15s ease;
+}
+
+.ritmoBarraEmpilhada:hover {
+  opacity: 0.85;
+  filter: brightness(1.2);
+}
+
+.ritmoSegmentoVega {
+  background: var(--accent-glow, #a855f7);
+  box-shadow: 0 0 6px rgba(168, 85, 247, 0.4);
+  width: 100%;
+}
+
+.ritmoSegmentoEquipe {
+  background: rgba(255, 255, 255, 0.25);
+  width: 100%;
+}
+
+.ritmoDiaRotulo {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.65rem;
+  color: var(--text-faint, #5c5c63);
+  margin-top: 4px;
+}
+
+.ritmoLegenda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--text-muted, #8e8e93);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ritmoLegendaItens {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ritmoLegendaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ritmoPontoVega {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent-glow, #a855f7);
+}
+
+.ritmoPontoEquipe {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* ------------------------------------------------------------------ Heroi Textura 4K */
+.heroiTexturaFundo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.heroiTexturaImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top right;
+  opacity: 0.38;
+  mix-blend-mode: screen;
+}
+
+/* ------------------------------------------------------------------ Vega Lendo Drive (Video Loop) */
+.vegaVideoLoopMini {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--accent-hi, #c084fc);
+  box-shadow: 0 0 8px rgba(168, 85, 247, 0.5);
+  display: inline-block;
+  vertical-align: middle;
+}

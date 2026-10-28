@@ -1,0 +1,38 @@
+{
+  "nome": "vega-lendo-drive",
+  "frente": "clientes",
+  "classe": "button-loading-loop",
+  "gerador": "gemini",
+  "rota": "antigravity",
+  "modelo": "veo-2-loop",
+  "data": "2026-10-28",
+  "proporcao": "16:9",
+  "tamanho_real": "1280x720, 24fps, 4.0s seamless loop, VP9 e H.264",
+  "prompt": "Vega autonomous core reading Google Drive documents: concentric rotating purple rings #a855f7 and #c084fc, pulsing glowing nucleus with orbital satellite nodes, scanning laser beam moving down over an isometric perspective matrix of client project folders and document cards, digital data stream particles rising up into Vega, smooth infinite seamless loop.",
+  "evitar": [
+    "text",
+    "letters",
+    "words",
+    "logos",
+    "watermarks",
+    "faces",
+    "human figures",
+    "audio",
+    "cuts",
+    "strobing",
+    "jerky motion"
+  ],
+  "referencias": [
+    "painel/contratos/09_identidade_visual_e_front.md",
+    "painel/contratos/10_vega_personagem_e_voz.md",
+    "painel/contratos/11_geracao_de_midia_e_frontend.md"
+  ],
+  "destino": "ativo",
+  "derivados": [
+    "apps/painel/public/painel/clientes/vega-lendo-drive-loop.webm",
+    "apps/painel/public/painel/clientes/vega-lendo-drive-loop.mp4",
+    "apps/painel/public/painel/clientes/vega-lendo-drive-poster.webp"
+  ],
+  "marca": "SynthID",
+  "original": "C:\\dev\\_painel_assets_originais\\clientes\\vega-lendo-drive-master.mp4"
+}

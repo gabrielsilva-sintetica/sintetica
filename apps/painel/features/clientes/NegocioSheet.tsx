@@ -10,6 +10,8 @@ import { ArrowUpRight, FolderOpen, Save, Telescope } from 'lucide-react';
 import { Atividades } from './Atividades';
 import { Markdown } from './Markdown';
 import { CLASSE_DA_TEMPERATURA } from './Selos';
+import { IconeDaTemperatura } from './pecas/Icones';
+import { MarcaDoCliente } from './pecas/MarcaDoCliente';
 import { formatarTicket, lerTicket, linkDoDrive, salvarNegocio, tempoRelativo, vegaPesquisarNegocio } from './api';
 import { useCliente } from './hooks';
 import { ETAPAS, type Etapa, type NegocioDoCrm, type Resultado, TEMPERATURAS, type Temperatura, type TipoDeTicket } from './types';
@@ -154,7 +156,8 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
 
   return (
     <div className={styles.gaveta}>
-      <div className={styles.linhaDeAcoes} style={{ justifyContent: 'flex-start' }}>
+      <div className={styles.linhaDeAcoes} style={{ justifyContent: 'flex-start', alignItems: 'center' }}>
+        <MarcaDoCliente slug={negocio.client.slug} nome={negocio.client.name} tamanho={40} />
         <Button size="sm" icon={<Telescope size={14} />} loading={pesquisando} onClick={() => void pesquisar()}>
           Pesquisar com o Vega
         </Button>
@@ -209,7 +212,7 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
                   className={`${styles.segmento} ${r.temperature === t.id ? `${styles.segmentoAtivo} ${CLASSE_DA_TEMPERATURA[t.id]}` : ''}`}
                   onClick={() => campo('temperature', t.id)}
                 >
-                  {t.nome}
+                  <IconeDaTemperatura t={t.id} tamanho={14} /> {t.nome}
                 </button>
               ))}
             </div>

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { criarAtividade, dataCurta, salvarAtividade, tempoRelativo } from './api';
 import { Markdown } from './Markdown';
+import { VazioDaSecao } from './pecas/VazioDaSecao';
 import { type Atividade, NOME_DA_ATIVIDADE, type TipoDeAtividade } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
@@ -183,11 +184,15 @@ export function Atividades({
       </div>
 
       {visiveis.length === 0 ? (
-        <div className={styles.vazio}>
-          {filtro === 'vega'
-            ? 'O Vega ainda não registrou nada aqui. A rotina diária e o botão "Atualizar com o Vega" gravam cada leitura.'
-            : 'Nenhuma atividade ainda. Registre a primeira tarefa ou nota acima.'}
-        </div>
+        <VazioDaSecao
+          arte="empty-activities"
+          titulo={filtro === 'vega' ? 'O Vega ainda não registrou nada aqui' : filtro === 'tarefas' ? 'Nenhuma tarefa ainda' : 'Nenhuma atividade ainda'}
+          texto={
+            filtro === 'vega'
+              ? 'A rotina diária e o botão "Atualizar com o Vega" gravam cada leitura.'
+              : 'Registre a primeira tarefa ou nota no formulário acima.'
+          }
+        />
       ) : (
         <ol className={styles.linhaDoTempo} aria-label="Linha do tempo">
           {visiveis.map((a) => {

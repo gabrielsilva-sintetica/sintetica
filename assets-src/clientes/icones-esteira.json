@@ -1,0 +1,48 @@
+{
+  "nome": "icones-esteira",
+  "data": "2026-10-28",
+  "rota": "navegador",
+  "metodo_de_prompt": "Prompt-Lens 4.0: parágrafo de direção na ordem dos blocos + JSON Lock + avoid + até 5 tags (VELUNA/agents/prompt-lens, Gen_Method_4.0 §2-§3, Anatomia_de_prompt, Negativo)",
+  "projeto": "painel-a2a",
+  "frente": "clientes",
+  "gerador": "grok",
+  "modelo": "Grok Imagine (Qualidade 2.0, x4)",
+  "proporcao": "1:1",
+  "tamanho_real": "1408x1408 JPEG",
+  "prompt": "Flat vector icon sheet, square 1:1, on a solid #000000 background: eight line icons in two rows, five in the top row and three centered in the bottom row, each icon centered in an equal square cell with wide empty margin. Every icon is drawn in uniform white strokes one sixteenth of the icon height thick, round caps and round joins, no fill. Top row, a sequence of sales-pipeline stages, all built on the same outer circle: 1 a circle open on the left with an arrow entering through the gap; 2 a circle holding two short horizontal message lines and one dot; 3 a circle holding two curved arrows chasing each other; 4 a circle holding a small document with a folded corner; 5 a circle holding a smaller faint inner circle and a check mark. Bottom row, lead temperatures, drawn without the circle: 6 a flame with a smaller inner flame; 7 a half sun rising over a horizon line with three rays; 8 a six-armed snowflake with chevron tips. Same stroke weight, same optical size and same corner rounding across all eight. {\"output\":{\"type\":\"image\",\"aspect\":\"1:1\",\"background\":\"#000000 solid\"},\"grid\":\"row 1: 5 icons, row 2: 3 icons centered, equal cells\",\"stroke\":{\"color\":\"#FFFFFF\",\"weight\":\"1/16 of icon height\",\"caps\":\"round\",\"joins\":\"round\",\"fill\":\"none\"},\"stages\":[\"open circle + entering arrow\",\"circle + 2 message lines + dot\",\"circle + 2 chasing arrows\",\"circle + folded-corner document\",\"circle + inner circle + check\"],\"temperatures\":[\"flame with inner flame\",\"half sun over horizon, 3 rays\",\"six-armed snowflake, chevron tips\"]}",
+  "pedido_compilado": "Flat vector icon sheet, square 1:1, on a solid #000000 background: eight line icons in two rows, five in the top row and three centered in the bottom row, each icon centered in an equal square cell with wide empty margin. Every icon is drawn in uniform white strokes one sixteenth of the icon height thick, round caps and round joins, no fill. Top row, a sequence of sales-pipeline stages, all built on the same outer circle: 1 a circle open on the left with an arrow entering through the gap; 2 a circle holding two short horizontal message lines and one dot; 3 a circle holding two curved arrows chasing each other; 4 a circle holding a small document with a folded corner; 5 a circle holding a smaller faint inner circle and a check mark. Bottom row, lead temperatures, drawn without the circle: 6 a flame with a smaller inner flame; 7 a half sun rising over a horizon line with three rays; 8 a six-armed snowflake with chevron tips. Same stroke weight, same optical size and same corner rounding across all eight. {\"output\":{\"type\":\"image\",\"aspect\":\"1:1\",\"background\":\"#000000 solid\"},\"grid\":\"row 1: 5 icons, row 2: 3 icons centered, equal cells\",\"stroke\":{\"color\":\"#FFFFFF\",\"weight\":\"1/16 of icon height\",\"caps\":\"round\",\"joins\":\"round\",\"fill\":\"none\"},\"stages\":[\"open circle + entering arrow\",\"circle + 2 message lines + dot\",\"circle + 2 chasing arrows\",\"circle + folded-corner document\",\"circle + inner circle + check\"],\"temperatures\":[\"flame with inner flame\",\"half sun over horizon, 3 rays\",\"six-armed snowflake, chevron tips\"]} Avoid: text, letters, numbers, labels, captions, color, gradients, 3D, shading, glow, filled shapes, uneven stroke weight, perspective, background other than black. line icons, icon set, stroke icons, UI, 24px grid",
+  "evitar": [
+    "text",
+    "letters",
+    "numbers",
+    "labels",
+    "captions",
+    "color",
+    "gradients",
+    "3D",
+    "shading",
+    "glow",
+    "filled shapes",
+    "uneven stroke weight",
+    "perspective",
+    "background other than black"
+  ],
+  "referencias": [
+    "apps/painel/public/painel/icons/*.svg (traço do A6)"
+  ],
+  "variacoes": 4,
+  "destino": "codigo",
+  "uso": "referência: ícone de interface não se gera (contrato 11 §4); os 8 SVG foram escritos à mão e conferidos contra a folha (o morno foi ajustado por ela)",
+  "derivados": [
+    "apps/painel/public/painel/clientes/icones/etapa-entrada.svg",
+    "apps/painel/public/painel/clientes/icones/etapa-em-contato.svg",
+    "apps/painel/public/painel/clientes/icones/etapa-follow-up.svg",
+    "apps/painel/public/painel/clientes/icones/etapa-em-proposta.svg",
+    "apps/painel/public/painel/clientes/icones/etapa-fechado.svg",
+    "apps/painel/public/painel/clientes/icones/temperatura-quente.svg",
+    "apps/painel/public/painel/clientes/icones/temperatura-morno.svg",
+    "apps/painel/public/painel/clientes/icones/temperatura-frio.svg"
+  ],
+  "marca": "C2PA (Grok Imagine) + EXIF Signature",
+  "original": "C:dev_painel_assets_originaisclientesgrokicones-ref-v1..v4.jpg"
+}

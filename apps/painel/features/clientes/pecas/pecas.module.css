@@ -1,0 +1,109 @@
+/* Peças da seção Clientes: ícones da esteira, estados vazios desenhados e marca dos clientes. Só tokens do contrato 09. */
+
+/* ---------------------------------------------------------------- ícones (máscara, cor do texto em volta) */
+.icone {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--icone) center / contain no-repeat;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+/* ---------------------------------------------------------------- estado vazio */
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--pad-lg) var(--pad-md);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(60% 70% at 50% 0%, var(--accent-a10), transparent 70%);
+  text-align: center;
+}
+.vazioArte {
+  margin-bottom: var(--pad-xs);
+  filter: drop-shadow(0 0 18px var(--accent-a20));
+  animation: vazioEntra var(--dur-slow, 0.6s) var(--easing-fluid) both;
+}
+/* Arte gerada em fundo preto: o preto some no fundo escuro da tela, só o traço e o roxo ficam. */
+.vazioArteGerada {
+  mix-blend-mode: screen;
+  filter: none;
+}
+.vazioTitulo {
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.vazioTexto {
+  max-width: 46ch;
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.vazioAcao {
+  margin-top: var(--pad-xs);
+}
+.vazioCompacto {
+  gap: 2px;
+  padding: var(--pad-md) var(--pad-xs);
+  border-radius: var(--radius-md);
+}
+.vazioCompacto .vazioArte {
+  margin-bottom: 2px;
+}
+.vazioCompacto .vazioTitulo {
+  font-family: inherit;
+  font-size: var(--step--2);
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.vazioCompacto .vazioTexto {
+  font-size: var(--step--2);
+}
+@keyframes vazioEntra {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------------------------------------------------------------- marca do cliente (selo gerado + iniciais) */
+.marca {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  box-shadow: 0 0 0 1px var(--border-color), 0 8px 24px -12px var(--accent-a40);
+  overflow: hidden;
+}
+.marca picture,
+.marcaSelo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.marcaSelo {
+  object-fit: cover;
+  transition: transform var(--dur-slow, 0.6s) var(--easing-fluid);
+}
+.marcaIniciais {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--text-primary);
+  text-shadow: 0 1px 8px var(--bg-main), 0 0 2px var(--bg-main);
+}
+:where(a, button, article):hover .marcaSelo {
+  transform: rotate(18deg) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vazioArte { animation-duration: 0.01s; }
+  .marcaSelo { transition-duration: 0.01s; }
+}

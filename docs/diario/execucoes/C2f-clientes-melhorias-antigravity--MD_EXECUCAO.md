@@ -1,4 +1,4 @@
-# C2e — Melhorias da seção Clientes, levantadas no teste completo (MD de Execução)
+# C2f — Melhorias da seção Clientes, levantadas no teste completo (MD de Execução)
 
 > **Branch:** `feat/clientes-melhorias-antigravity` (worktree `C:\dev\Sintetica-wt\clientes-melhorias-antigravity`), cortada de `feat/painel-clientes-crm` depois da publicação do backend e da carga de dados.
 > **Quem executa:** chat do Antigravity. **Data:** 2026-10-28.
@@ -57,7 +57,9 @@ Fica fora daqui o que já está com outras branches:
 ## Onde mexer
 - **Seu território:** `apps/painel/features/clientes/**` (menos `api.ts`, `hooks.ts` e `types.ts`, que são dados) e um `melhorias.module.css` próprio, se precisar.
 - **Não tocar:** `packages/ui` (chat "Vega em todas as telas"); `features/vega/*`, `app/layout.tsx`, login, home e chat (chat da main).
-- **Antes de começar:** `git fetch origin` e `git merge origin/feat/clientes-front-antigravity origin/feat/clientes-front-geradores`, se já tiverem commits, para trabalhar por cima das peças das outras duas branches.
+- **Ordem:** primeiro termine o roteiro `C2e-prompt-antigravity-junto-com-geradores.md` (acabamento conjunto, na branch `feat/clientes-front-antigravity`). Só depois comece este.
+- **Antes de começar:** `git fetch origin`, depois `git merge origin/feat/painel-clientes-crm` (já tem as branches C2c e C2d juntadas) e `git merge origin/feat/clientes-front-antigravity` (o acabamento conjunto). Assim você trabalha por cima de tudo.
+- **Peças que já existem e você deve usar, não recriar:** `pecas/Icones.tsx` (`IconeDaEtapa`, `IconeDaTemperatura`), `pecas/MarcaDoCliente.tsx`, `pecas/VazioDaSecao.tsx`, e os gráficos em `graficos/`.
 
 ## Roteiro
 1. `npm ci` na raiz do worktree. Tela local em `localhost:3143` com `PAINEL_API_URL=http://127.0.0.1:8099`. Sessão local: cookie `sintetica_session` com JSON em base64url (`userId`, `email`, `role`, `createdAt`, `expiresAt`).

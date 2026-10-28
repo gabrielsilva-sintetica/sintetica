@@ -1,0 +1,48 @@
+{
+  "nome": "empty-research",
+  "data": "2026-10-28",
+  "rota": "navegador",
+  "metodo_de_prompt": "Prompt-Lens 4.0: parágrafo de direção na ordem dos blocos + JSON Lock + avoid + até 5 tags (VELUNA/agents/prompt-lens, Gen_Method_4.0 §2-§3, Anatomia_de_prompt, Negativo)",
+  "projeto": "painel-a2a",
+  "frente": "clientes",
+  "gerador": "grok",
+  "modelo": "Grok Imagine (Qualidade 2.0, x4)",
+  "proporcao": "1:1",
+  "tamanho_real": "1408x1408 JPEG yuvj420p; recorte central 1120x1120 e ponto de preto no nível do fundo (curves)",
+  "prompt": "Flat vector line illustration, square 1:1, empty-state graphic for a dark software dashboard, drawn on a solid #000000 background. The empty thing is a research document: a tall rounded page with three short lines at the top and nothing below; a magnifying glass overlaps its bottom-right corner, the lens ringed in violet with a four-point violet spark inside. Drawing system: uniform 2-pixel strokes with round caps; outlines in white at 25% opacity; inner lines in white at 15% opacity; filled shapes in #111114; exactly one element outlined in violet #a855f7; two small solid violet dots placed off the main shape, one upper-right and one lower-left; one faint dashed white circle at 6% opacity behind the whole drawing. Orthographic front view, the drawing centered and occupying the central 60% of the square, with empty black margin all around. Equal spacing between repeated elements. {\"output\":{\"type\":\"image\",\"aspect\":\"1:1\",\"background\":\"#000000 solid\"},\"style\":{\"stroke\":\"2px uniform, round caps\",\"outline\":\"#FFFFFF at 25%\",\"inner_lines\":\"#FFFFFF at 15%\",\"fill\":\"#111114\",\"accent\":\"#a855f7, one element + 2 dots\",\"halo\":\"dashed circle #FFFFFF at 6%\"},\"framing\":\"orthographic, centered, 60% of square\",\"subject\":\"page with 3 short lines, magnifier at bottom-right, violet lens ring and spark\"}",
+  "pedido_compilado": "Flat vector line illustration, square 1:1, empty-state graphic for a dark software dashboard, drawn on a solid #000000 background. The empty thing is a research document: a tall rounded page with three short lines at the top and nothing below; a magnifying glass overlaps its bottom-right corner, the lens ringed in violet with a four-point violet spark inside. Drawing system: uniform 2-pixel strokes with round caps; outlines in white at 25% opacity; inner lines in white at 15% opacity; filled shapes in #111114; exactly one element outlined in violet #a855f7; two small solid violet dots placed off the main shape, one upper-right and one lower-left; one faint dashed white circle at 6% opacity behind the whole drawing. Orthographic front view, the drawing centered and occupying the central 60% of the square, with empty black margin all around. Equal spacing between repeated elements. {\"output\":{\"type\":\"image\",\"aspect\":\"1:1\",\"background\":\"#000000 solid\"},\"style\":{\"stroke\":\"2px uniform, round caps\",\"outline\":\"#FFFFFF at 25%\",\"inner_lines\":\"#FFFFFF at 15%\",\"fill\":\"#111114\",\"accent\":\"#a855f7, one element + 2 dots\",\"halo\":\"dashed circle #FFFFFF at 6%\"},\"framing\":\"orthographic, centered, 60% of square\",\"subject\":\"page with 3 short lines, magnifier at bottom-right, violet lens ring and spark\"} Avoid: text, letters, numbers, logos, watermark, people, hands, 3D, isometric view, perspective, shading, gradients, glow, drop shadow, sketchy or uneven strokes, background color other than black. flat vector, line art, empty state, UI illustration",
+  "evitar": [
+    "text",
+    "letters",
+    "numbers",
+    "logos",
+    "watermark",
+    "people",
+    "hands",
+    "3D",
+    "isometric view",
+    "perspective",
+    "shading",
+    "gradients",
+    "glow",
+    "drop shadow",
+    "sketchy or uneven strokes",
+    "background color other than black"
+  ],
+  "referencias": [
+    "apps/painel/public/painel/illustrations/empty-*.svg (traço do A6)",
+    "MODELOS_DE_PROMPT.md §8-b"
+  ],
+  "variacoes": 4,
+  "escolhida": "v2",
+  "destino": "ativo",
+  "uso": "VazioDaSecao: abas Contexto, Escopo e Pesquisa do Cliente",
+  "derivados": [
+    "apps/painel/public/painel/clientes/vazios/empty-research-240.avif",
+    "apps/painel/public/painel/clientes/vazios/empty-research-240.webp",
+    "apps/painel/public/painel/clientes/vazios/empty-research-480.avif",
+    "apps/painel/public/painel/clientes/vazios/empty-research-480.webp"
+  ],
+  "marca": "C2PA (Grok Imagine) + EXIF Signature",
+  "original": "C:dev_painel_assets_originaisclientesgrok${p}-v1..v4.jpg (tratado em ...grok\tratados${p}.png)"
+}

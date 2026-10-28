@@ -11,7 +11,10 @@ import { FolderOpen, GitBranch, Search, Sparkles } from 'lucide-react';
 import { linkDoDrive, linkDoRepo, rodarRotina, tempoRelativo } from './api';
 import { useCarteira } from './hooks';
 import { RotinasDoVega } from './RotinasDoVega';
+import { MarcaDoCliente } from './pecas/MarcaDoCliente';
+import { VazioDaSecao } from './pecas/VazioDaSecao';
 import { type Cliente, NOME_DO_STATUS, type StatusDoCliente } from './types';
+import { AnelProgresso, VegaLendoDrive } from './graficos';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
 
@@ -48,7 +51,8 @@ function CartaoDoCliente({ c }: { c: Cliente }) {
   return (
     <article className={styles.cartao}>
       <div className={styles.cartaoTopo}>
-        <div style={{ minWidth: 0 }}>
+        <MarcaDoCliente slug={c.slug} nome={c.name} tamanho={48} />
+        <div style={{ minWidth: 0, flex: 1 }}>
           <h3 className={styles.nome}>
             <Link href={`/clientes/${encodeURIComponent(c.slug)}`} className={styles.cartaoLink}>
               {c.name}
@@ -74,21 +78,20 @@ function CartaoDoCliente({ c }: { c: Cliente }) {
       </div>
 
       <div className={styles.progresso}>
-        <div className={styles.progressoLinha}>
-          <span>tarefas do Vega</span>
-          <span className={styles.progressoValor}>
-            {c.tasks.done}/{c.tasks.total} · {pct}%
-          </span>
-        </div>
-        <div
-          className={styles.barra}
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={pct}
-          aria-label={`Tarefas concluídas de ${c.name}`}
-        >
-          <div className={styles.barraPreenchida} style={{ width: `${pct}%` }} />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <AnelProgresso concluidas={c.tasks.done} total={c.tasks.total} tamanho={44} rotulo="tarefas do Vega" />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              className={styles.barra}
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={pct}
+              aria-label={`Tarefas concluídas de ${c.name}`}
+            >
+              <div className={styles.barraPreenchida} style={{ width: `${pct}%` }} />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -157,7 +160,11 @@ export function Carteira() {
         title="Carteira"
         description="Os clientes da Sintetica e o que o Vega está executando para cada um. Ele lê o Drive e os repositórios todo dia às 07:30 e grava o andamento aqui."
         primaryAction={
-          <Button icon={<Sparkles size={15} />} loading={rodando} onClick={() => void atualizarTodos()}>
+          <Button
+            icon={rodando ? <VegaLendoDrive tamanho={16} /> : <Sparkles size={15} />}
+            loading={rodando}
+            onClick={() => void atualizarTodos()}
+          >
             Atualizar com o Vega
           </Button>
         }
@@ -211,11 +218,36 @@ export function Carteira() {
       ) : error && !data ? (
         <ErrorState title="Não consegui abrir a Carteira" message={error} onRetry={reload} />
       ) : visiveis.length === 0 ? (
-        <div className={styles.vazio}>
-          {todos.length === 0
-            ? 'Nenhum cliente cadastrado ainda. Feche um negócio no CRM ou peça ao Vega: "cadastre o cliente…".'
-            : 'Nenhum cliente com esse filtro.'}
-        </div>
+        todos.length === 0 ? (
+          <VazioDaSecao
+            arte="empty-clients"
+            titulo="Nenhum cliente na Carteira"
+            texto='Feche um negócio no CRM ou peça ao Vega: "cadastre o cliente…". Cada ganho entra aqui sozinho.'
+            acao={
+              <Link href="/clientes/crm" className={styles.filtro}>
+                Abrir o CRM
+              </Link>
+            }
+          />
+        ) : (
+          <VazioDaSecao
+            arte="empty-clients"
+            titulo="Nenhum cliente com esse filtro"
+            texto={busca ? `Nada encontrado para "${busca}".` : 'Troque o filtro de estado para ver os outros clientes.'}
+            acao={
+              <button
+                type="button"
+                className={styles.filtro}
+                onClick={() => {
+                  setBusca('');
+                  setFiltro('atuais');
+                }}
+              >
+                Limpar a busca e o filtro
+              </button>
+            }
+          />
+        )
       ) : (
         <div className={styles.grade}>
           {visiveis.map((c) => (

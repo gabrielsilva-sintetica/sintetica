@@ -1,0 +1,36 @@
+{
+  "nome": "heroi-textura-4k",
+  "frente": "clientes",
+  "classe": "hero-background",
+  "gerador": "gemini",
+  "rota": "antigravity",
+  "modelo": "gemini-3-pro-image",
+  "data": "2026-10-28",
+  "proporcao": "16:9",
+  "tamanho_real": "3840x2160",
+  "prompt": "Deep luxury dark tech background texture for client hero banner: deep space black base #000000 with subtle isometric perspective grid lines #17171c, illuminated by atmospheric radial purple glow #a855f7 and soft lilac bloom #c084fc across the top-right corner, delicate photographic fine grain, cinematic lighting, zero text.",
+  "evitar": [
+    "text",
+    "letters",
+    "words",
+    "logos",
+    "watermarks",
+    "characters",
+    "oversaturation",
+    "banding"
+  ],
+  "referencias": [
+    "painel/contratos/09_identidade_visual_e_front.md",
+    "painel/contratos/11_geracao_de_midia_e_frontend.md"
+  ],
+  "destino": "ativo",
+  "derivados": [
+    "apps/painel/public/painel/clientes/heroi-textura-3840.webp",
+    "apps/painel/public/painel/clientes/heroi-textura-1920.webp",
+    "apps/painel/public/painel/clientes/heroi-textura-3840.avif",
+    "apps/painel/public/painel/clientes/heroi-textura-1920.avif"
+  ],
+  "marca": "SynthID",
+  "original": "C:\\dev\\_painel_assets_originais\\clientes\\heroi-cliente-textura-4k.png",
+  "original_gerador_antigravity": "C:\\dev\\_painel_assets_originais\\clientes\\gemini-antigravity-heroi-original.jpg"
+}

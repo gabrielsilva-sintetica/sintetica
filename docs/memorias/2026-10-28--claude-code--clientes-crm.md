@@ -5,7 +5,7 @@
 ## 1. Estado em uma tela (atualizado 2026-10-28 ~19h45, sessão "Painel | Clientes e CRM")
 - **No ar:** banco (migration `20261028260000`), **dados** (5 clientes ativos com projeto e 32 tarefas; 7 prospects com pesquisa com fonte e negócio; `INFRA-C2-002`) e **backend no Fly** (rotas de clientes/CRM/rotinas, agendador ligado, 7 ferramentas do Vega; `INFRA-C2-003`). Primeira rotina: 2026-10-29 07:30.
 - **Pronto e testado localmente, NÃO publicado:** telas Carteira, Cliente e CRM (arrastar por ponteiro, gaveta, novo lead), testes 273/273. A interface espera a T5b.
-- **Em paralelo:** `feat/clientes-front-antigravity` (C2c, gráficos e Gemini), `feat/clientes-front-geradores` (C2d, chat do Claude com GPT e Grok; esperava login do Gabriel no ChatGPT e no Grok), `feat/clientes-melhorias-antigravity` (C2e, 21 melhorias do teste completo), chat do Drive organizando as 12 pastas. Esta branch junta tudo + base visual da main, publica a Vercel e testa no ar.
+- **Em paralelo:** `feat/clientes-front-antigravity` (C2c, gráficos e Gemini), `feat/clientes-front-geradores` (C2d, chat do Claude com GPT e Grok; esperava login do Gabriel no ChatGPT e no Grok), `feat/clientes-melhorias-antigravity` (C2f, 21 melhorias do teste completo), chat do Drive organizando as 12 pastas. Esta branch junta tudo + base visual da main, publica a Vercel e testa no ar.
 
 ## 2. Decisões e o porquê
 - **Tabelas de verdade e regra no SQL** — a esteira precisa de etapa validada, ordem e ligação com projetos; o Grok usa as mesmas funções por RPC.

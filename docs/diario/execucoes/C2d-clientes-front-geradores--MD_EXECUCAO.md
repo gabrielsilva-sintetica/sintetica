@@ -6,8 +6,18 @@
 > **Quem junta:** o chat "Painel | Clientes e CRM" (branch `feat/painel-clientes-crm`) faz o merge desta branch, publica e confere no ar.
 
 ## RETOMADA
-- **Estado:** não começou.
-- **Próximo ato:** passo 1 do roteiro abaixo.
+- **Estado (2026-10-28, ~19h45): FEITO, commitado e com push.** A branch C2c do Antigravity já está juntada nesta (merge `755d81f`). Typecheck limpo; vitest 274/274. Pronta para o merge do chat "Painel | Clientes e CRM".
+- **Entregue e aplicado nas três telas:**
+  - **12 selos de marca** gerados no ChatGPT Images (2 folhas 3×2 com alfa, 1536×1024 rgba; pedidos no método Prompt-Lens), recortados pelo alfa (~480 px), AVIF (2 trilhas) e WebP `yuva420p` de 160 e 320 em `public/painel/clientes/marcas/`. `MarcaDoCliente` (iniciais em HTML; selo pelo slug) nos cartões da Carteira e do CRM, no herói do Cliente e na gaveta do negócio.
+  - **4 vazios** gerados no Grok Imagine (Qualidade 2.0, 4 variações cada, 1408×1408), escolhidas v2/v1/v2/v2, recorte central e preto puro, AVIF/WebP 240 e 480 em `public/painel/clientes/vazios/`. `VazioDaSecao` (com `mix-blend-mode: screen`) na Carteira (sem clientes e filtro sem resultado), CRM (esteira vazia e coluna vazia), Cliente (Andamento com o `empty-tasks` do A6; Contexto, Escopo e Pesquisa) e Atividades.
+  - **8 ícones** em SVG (contrato 11 §4: ícone de interface não se gera; folha de referência do Grok) em `public/painel/clientes/icones/`. `IconeDaEtapa`/`IconeDaTemperatura` em `Selos.tsx`, topo das colunas do CRM (bloco com a cor da etapa), filtro de temperatura, diálogo de lead e gaveta. Azul solto do frio trocado por tokens.
+  - Correções vistas no caminho: cartão do negócio não encolhe mais na coluna cheia (`flex-shrink: 0`); teste B9-3 com a rota `clientes`.
+  - Descritores em `assets-src/clientes/` (7) e registro na coleção `componentes` (`painel-clientes-<peça>`); progresso pelo CLI `a2a` (`tool: gpt`).
+  - Capturas antes e depois (com a C2c junto) em `docs/diario/execucoes/capturas/c2d/`, 1440×900 e 375×812, incluindo os estados vazios.
+  - Testes novos: `apps/painel/tests/unit/clientes-pecas.test.tsx`.
+- **Trabalho conjunto com o Antigravity:** prompt pronto em `docs/diario/execucoes/C2e-prompt-antigravity-junto-com-geradores.md` (ícones das peças nos gráficos dele, herói com selo e textura, loop Veo do vazio da esteira).
+- **Próximo ato:** o chat "Painel | Clientes e CRM" faz `git merge origin/feat/clientes-front-geradores` (traz a C2c junto) e publica.
+- **Memória:** `docs/memorias/2026-10-28--claude-code--clientes-pecas-gpt-grok.md`.
 
 ## O que já existe (não refazer)
 O mesmo de `C2c-clientes-front-antigravity--MD_EXECUCAO.md`, seção "O que já existe": Carteira, Cliente e CRM em `apps/painel/features/clientes/`, com typecheck limpo.
