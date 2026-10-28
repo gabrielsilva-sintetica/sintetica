@@ -44,6 +44,24 @@ A API Rust (`painel-api`, no Fly.io) **não fica no meio do caminho da escrita d
 
 ---
 
+## 2b. Formato das chamadas RPC (corrige o contrato 01b)
+As funções de um único parâmetro `jsonb` chamado `p` (`register_agent`, `ingest_event`, `ingest_events`, `ingest_continuity` e as de uso rápido) recebem o JSON embrulhado em `{"p": ...}` (objeto, ou **array** no `ingest_events`), **sem** o cabeçalho `Prefer: params=single-object`. Com o cabeçalho, o PostgREST responde `PGRST202` (404). Provado contra PostgREST real local: o `simular-sessao.mjs --real` passa os 9 passos e todos os eventos chegam ao banco. O CLI `a2a` já usa o formato certo; o servidor falso dos testes (`cli/test/mock-supabase.js`) recusa o formato antigo como o PostgREST. As funções de parâmetros nomeados (`pull_commands`, `ack_command`, `get_packet`, `claim_packet`, `complete_packet`, `fail_packet`, `list_accounts`, `set_account_state`) recebem os parâmetros soltos no corpo. Exemplos: `agentes/grokbot/exemplos/curls.md`.
+
+## 2c. Organização e dados (uso rápido)
+O Grok também organiza o trabalho e guarda dados pelo CLI, sem DDL. Guia curto: `agentes/grokbot/GUIA_BANCO_DE_DADOS.md`; referência única: `docs/integracoes/supabase-guia-de-uso.md`.
+
+| Comando | Função RPC / API | Para quê |
+|---|---|---|
+| `a2a projeto upsert\|listar` | `upsert_project`, `list_projects` | projetos |
+| `a2a demanda upsert\|listar` | `upsert_demand`, `list_demands` | demandas |
+| `a2a tarefa upsert\|listar` | `upsert_task`, `list_tasks` | tarefas (estado, responsável, tags, progresso, `metadata`) |
+| `a2a colecao criar\|listar` | `upsert_collection`, `list_collections` | "tabelas" flexíveis (`json_schema` leve opcional) |
+| `a2a registro gravar\|consultar\|apagar` | `put_records`, `query_records`, `delete_record` | linhas das coleções (lote até 200; apagado lógico) |
+| `a2a bucket criar\|listar\|enviar\|baixar` | Storage REST (`/storage/v1/bucket`, `/storage/v1/object/...`) | arquivos de agente em bucket **privado** (até 50 MB; mídia pesada vai para o Drive) |
+| `a2a schema nova-migration "<nome>"` | script `supabase/scripts/nova-migration.mjs` | coluna ou tabela de verdade (só cria o arquivo; aplicar exige a senha do banco) |
+
+Saída sempre em JSON. Entrada por flags, `--json`, `--arquivo` ou `--stdin`. Códigos de saída: 0 ok, 1 erro de execução, 2 entrada inválida (nada enviado), 3 Supabase fora do ar (escrita guardada na fila local), 4 algum registro recusado pela regra. A fila local (`~/.a2a/outbox`) agora também guarda as escritas de uso rápido (upserts, registros, apagar); `a2a fila reenviar` entrega. Arquivos de bucket **não** entram na fila. Essas funções só existem no Supabase (chave de serviço); a porta secundária da API (`A2A_API_URL`) ainda não as tem. **Dependem da migration `painel_uso_rapido` aplicada no remoto.**
+
 ## 3. Formato dos Eventos e Schemas
 
 Todos os dados enviados pelo Grok Bot respeitam rigorosamente os contratos oficiais da Sintetica:
@@ -61,7 +79,8 @@ Caso o Supabase esteja temporariamente indisponível ou ocorra interrupção de 
 1. O CLI intercepta a falha de rede (`isOffline = true`).
 2. O payload validado é persistido na pasta local `~/.a2a/outbox/<tipo>_<chave>.json`.
 3. Na próxima iteração de observação ou ao rodar `a2a fila reenviar`, a fila é descarregada em lote.
-4. Graças à chave de idempotência (`idempotency_key` em eventos e `content_hash` em continuidade), reenvios nunca duplicam dados no painel.
+4. Graças à chave de idempotência (`idempotency_key` em eventos, `content_hash` em continuidade, `slug` em projeto, demanda, tarefa e coleção, `key` em registro), reenvios nunca duplicam dados no painel. Registro sem `key` pode duplicar se a primeira tentativa chegou ao banco e só a resposta se perdeu: use sempre `key`.
+5. Só entra na fila quem está **fora do ar** (falha de rede, 408, 429, 502, 503, 504). Erro de regra do banco (HTTP 400, 404 ou 500 de função) **não** entra: o CLI mostra a mensagem em PT-BR e sai com erro.
 
 ---
 

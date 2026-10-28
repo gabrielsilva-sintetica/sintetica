@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 function sanitize(str) {
   return String(str).replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -8,6 +9,27 @@ function sanitize(str) {
 export class OutboxManager {
   constructor(outboxDir) {
     this.outboxDir = outboxDir;
+  }
+
+  /**
+   * Guarda uma escrita de uso rápido (upsert_*, put_records, delete_record) para reenviar depois.
+   * O nome do arquivo vem do conteúdo (hash): repetir a mesma escrita não cria outro arquivo.
+   * Reenvio idempotente: upserts por slug, registros por key. Registro SEM key pode duplicar se a 1ª tentativa tiver
+   * chegado ao banco e só a resposta se perdeu; por isso o guia manda sempre usar key.
+   */
+  saveRpc(fn, payload) {
+    this.ensureDir();
+    const hash = crypto.createHash('sha256').update(JSON.stringify({ fn, payload })).digest('hex').slice(0, 16);
+    const fileName = `rpc_${sanitize(fn)}_${hash}.json`;
+    const filePath = path.join(this.outboxDir, fileName);
+    const envelope = {
+      type: 'rpc',
+      saved_at: new Date().toISOString(),
+      fn,
+      data: payload
+    };
+    fs.writeFileSync(filePath, JSON.stringify(envelope, null, 2), 'utf-8');
+    return { fileName, filePath };
   }
 
   ensureDir() {
@@ -57,6 +79,7 @@ export class OutboxManager {
           fileName: f,
           filePath: fullPath,
           type: parsed.type,
+          ...(parsed.fn ? { fn: parsed.fn } : {}),
           saved_at: parsed.saved_at,
           data: parsed.data
         });
@@ -99,6 +122,15 @@ export class OutboxManager {
             flushed++;
           } else {
             errors.push({ file: item.fileName, error: res.status });
+          }
+        } else if (item.type === 'rpc') {
+          const res = await client._dados(item.fn, item.data);
+          if (Array.isArray(res?.rejected) && res.rejected.length > 0) {
+            // registros recusados pela regra (ex.: json_schema): reenviar não resolve; fica na fila para o agente corrigir
+            errors.push({ file: item.fileName, error: `registros recusados: ${JSON.stringify(res.rejected).slice(0, 300)}` });
+          } else {
+            fs.unlinkSync(item.filePath);
+            flushed++;
           }
         }
       } catch (err) {

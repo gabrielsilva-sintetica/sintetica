@@ -4,14 +4,17 @@ CLI para comunicação entre o Grok Bot (e agentes externos) e o Supabase / Pain
 
 ## Arquivos e Conexões
 
-- `bin/a2a.js`: Executável de linha de comando. Subcomandos: `registrar`, `evento`, `progresso`, `comandos`, `ack`, `packet`, `continuidade`, `conta`/`contas`, `fila`, `versao`, `ajuda`.
+- `bin/a2a.js`: Executável de linha de comando. Subcomandos: `registrar`, `evento`, `progresso`, `comandos`, `ack`, `packet`, `continuidade`, `conta`/`contas`, `fila`, `projeto`, `demanda`, `tarefa`, `colecao`, `registro`, `bucket`, `schema`, `versao`, `ajuda`. O validador (Ajv) só é carregado pelos comandos que validam contrato (a partida cai de 1 s para 0,15 s).
+- `src/comandos-dados.js`: handlers dos comandos de uso rápido (projeto, demanda, tarefa, coleção, registro, bucket, schema), fila local para escritas, `--todos` (paginação) e códigos de saída.
+- `src/dados.js`: monta e valida (em PT-BR) a entrada desses comandos: flags, JSON por `--json`, `--arquivo` ou `--stdin`.
+- `src/storage.js`: cliente do Supabase Storage (buckets privados por padrão, limite de 50 MB, recusa arquivo com cara de segredo).
 - `src/config.js`: Carregamento seguro de configurações a partir de variáveis de ambiente (`A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`) ou do arquivo de credenciais local `~/.a2a/env`.
-- `src/client.js`: Cliente RPC PostgREST para o Supabase (contrato 01b) e fallback opcional para a API REST secundária do painel (contrato 06).
+- `src/client.js`: Cliente RPC PostgREST para o Supabase. Funções de parâmetro `p jsonb` vão como `{"p": ...}` (nunca `Prefer: params=single-object`). Tem as chamadas de uso rápido (`upsertProject`, `putRecords`, ...). Fallback opcional para a API REST secundária do painel (contrato 06), só nas funções antigas.
 - `src/validator.js`: Validador de schemas JSON baseado em Ajv (Draft 2020-12) com relatórios claros em PT-BR para `02_evento`, `03_comando` e `05_continuidade`.
-- `src/outbox.js`: Gerenciador de fila offline resiliente (`~/.a2a/outbox`), garantindo entrega garantida e idempotente mesmo em caso de indisponibilidade de rede.
+- `src/outbox.js`: Gerenciador de fila offline resiliente (`~/.a2a/outbox`) para eventos, continuidade e escritas de uso rápido (`rpc`), com reenvio idempotente.
 - `src/continuity-parser.js`: Extrator de metadados estruturados e cálculo de hash SHA-256 a partir de arquivos Markdown (`a2a.continuity.v1`).
 - `src/schemas/`: Cópias síncronas dos schemas oficiais de contratos (`evento`, `comando`, `continuidade`).
-- `test/`: Testes automatizados com servidor PostgREST mock (`mock-supabase.js`), validação estrita e teste de resiliência offline (A7-3).
+- `test/`: Testes automatizados. `mock-supabase.js` imita o PostgREST (recusa `Prefer: params=single-object` e corpo sem `{"p": ...}`, como o real) e o Storage; `rpc-formato.test.mjs` prova o formato; `comandos-dados.test.mjs` roda o CLI de verdade contra o mock; `bucket.test.mjs` cobre o Storage; `helpers.mjs` roda o CLI como processo; mais validação de contratos e resiliência offline (A7-3).
 
 ## Como Instalar e Rodar
 

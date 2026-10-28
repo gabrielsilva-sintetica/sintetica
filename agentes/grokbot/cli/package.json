@@ -1,6 +1,6 @@
 {
   "name": "@sintetica/a2a-cli",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "CLI a2a para integracao do Grok Bot e agentes externos com o Supabase/painel A2A da Sintetica",
   "type": "module",
   "bin": {

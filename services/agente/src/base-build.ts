@@ -12,14 +12,22 @@ export const ARQUIVOS_DA_BASE = [
   "processo/03_BRANCHES_E_COMMITS.md",
   "contexto/MESTRE_CONTEXTO_SINTETICA.md",
   "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md",
+  "services/agente/instrucoes/GUIA_DO_BANCO.md",
 ] as const;
 
 const CABECALHO =
-  "Você trabalha para a Sintetica Solutions. Abaixo estão as regras de trabalho, o contexto da empresa e o contrato do agente do painel. " +
+  "Você trabalha para a Sintetica Solutions. Abaixo estão as regras de trabalho, o contexto da empresa, o contrato do agente do painel e o guia do banco. " +
   "Siga-os. Responda em português do Brasil.";
 
-/** Seções do contrato 07 que precisam estar na BASE (T5: roteamento e rituais). */
-const SECOES_OBRIGATORIAS = ["## 5. Roteamento", "## 6. Rituais"];
+/**
+ * Seções que precisam estar na BASE, por arquivo. O build falha se faltar alguma.
+ * Contrato 07: roteamento e rituais (T5). Guia do banco: o que o agente não pode fazer e o que ainda não existe
+ * (sem essa seção ele inventaria ferramenta de coleção ou bucket).
+ */
+const SECOES_OBRIGATORIAS: Record<string, { rotulo: string; secoes: string[] }> = {
+  "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md": { rotulo: "do contrato 07", secoes: ["## 5. Roteamento", "## 6. Rituais"] },
+  "services/agente/instrucoes/GUIA_DO_BANCO.md": { rotulo: "do guia do banco", secoes: ["## 5. O que você não pode fazer", "## 6. Ainda não existe"] },
+};
 
 export interface ResultadoDaBase {
   texto: string;
@@ -34,15 +42,19 @@ function sha(t: string): string {
 
 export function montarBase(raiz: string): ResultadoDaBase {
   const arquivos: ResultadoDaBase["arquivos"] = [];
+  const textos = new Map<string, string>();
   const partes = ARQUIVOS_DA_BASE.map((rel) => {
     // Normaliza fim de linha e BOM: o mesmo conteúdo precisa gerar os mesmos bytes em qualquer máquina.
     const txt = readFileSync(path.join(raiz, rel), "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
+    textos.set(rel, txt);
     arquivos.push({ caminho: rel, sha256: sha(txt) });
     return `<arquivo caminho="${rel}">\n${txt}\n</arquivo>`;
   });
   const texto = `${CABECALHO}\n\n${partes.join("\n\n")}`;
-  for (const secao of SECOES_OBRIGATORIAS) {
-    if (!texto.includes(secao)) throw new Error(`BASE sem a seção obrigatória do contrato 07: "${secao}"`);
+  for (const [rel, { rotulo, secoes }] of Object.entries(SECOES_OBRIGATORIAS)) {
+    for (const secao of secoes) {
+      if (!textos.get(rel)?.includes(secao)) throw new Error(`BASE sem a seção obrigatória ${rotulo}: "${secao}"`);
+    }
   }
   return { texto, sha256: sha(texto), caracteres: texto.length, arquivos };
 }

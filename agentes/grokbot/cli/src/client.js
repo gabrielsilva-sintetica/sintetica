@@ -1,3 +1,7 @@
+// Respostas que indicam serviço fora do ar (a escrita vai para a fila local e é reenviada). Um 500 comum é erro de regra
+// (o PostgREST devolve HTTP 500 para códigos SQL que ele não mapeia, como o P0002 do 01b) e NÃO deve entrar na fila.
+const STATUS_FORA_DO_AR = new Set([408, 429, 502, 503, 504]);
+
 export class A2AClient {
   constructor(config = {}) {
     this.supabaseUrl = config.supabaseUrl ? config.supabaseUrl.replace(/\/+$/, '') : '';
@@ -17,7 +21,12 @@ export class A2AClient {
     return 'none';
   }
 
-  async _rpc(functionName, body, singleObject = false) {
+  /**
+   * Chama uma função do schema painel por RPC (PostgREST).
+   * Corpo = objeto com os parâmetros nomeados da função (ex.: {"p_agent": "x"}).
+   * Nunca usa o cabeçalho Prefer: params=single-object (falha com parâmetro nomeado; ver docs/integracoes/supabase.md).
+   */
+  async _rpc(functionName, body) {
     if (!this.supabaseUrl || !this.supabaseKey) {
       throw new Error('Configuração ausente: A2A_SUPABASE_URL e A2A_SUPABASE_KEY são obrigatórios para chamada RPC ao Supabase.');
     }
@@ -30,10 +39,6 @@ export class A2AClient {
       'Content-Profile': 'painel',
       'Accept-Profile': 'painel'
     };
-
-    if (singleObject) {
-      headers['Prefer'] = 'params=single-object';
-    }
 
     let response;
     try {
@@ -59,10 +64,20 @@ export class A2AClient {
       const msg = typeof errBody === 'object' && errBody?.message
         ? errBody.message
         : (typeof errBody === 'string' ? errBody : JSON.stringify(errBody));
-      const rpcErr = new Error(`Erro Supabase RPC (${functionName}, status ${response.status}): ${msg}`);
+      const codigo = typeof errBody === 'object' ? errBody?.code : undefined;
+      let dica = '';
+      if (codigo === 'PGRST202') {
+        dica = ` | Dica: a função não existe com essa forma de chamada. Confira o formato do corpo ({"p": ...}, sem Prefer) e se a migration que cria "${functionName}" já foi aplicada no Supabase.`;
+      } else if (response.status === 401) {
+        dica = ' | Dica: chave ausente ou inválida (A2A_SUPABASE_KEY).';
+      } else if (response.status === 403) {
+        dica = ' | Dica: a chave de serviço só executa funções do schema painel; acesso direto a tabela é negado.';
+      }
+      const rpcErr = new Error(`Erro Supabase RPC (${functionName}, status ${response.status}${codigo ? `, ${codigo}` : ''}): ${msg}${dica}`);
       rpcErr.status = response.status;
+      rpcErr.code = codigo;
       rpcErr.body = errBody;
-      if (response.status >= 500) {
+      if (STATUS_FORA_DO_AR.has(response.status)) {
         rpcErr.isOffline = true;
       }
       throw rpcErr;
@@ -74,6 +89,11 @@ export class A2AClient {
     }
     const text = await response.text();
     return text ? JSON.parse(text) : null;
+  }
+
+  /** Funções de um único parâmetro jsonb chamado `p`: o JSON vai embrulhado em {"p": <json>} (objeto ou array). */
+  async _rpcP(functionName, json) {
+    return await this._rpc(functionName, { p: json });
   }
 
   async _api(method, path, body = null) {
@@ -111,7 +131,7 @@ export class A2AClient {
       const apiErr = new Error(`Erro API A2A (${path}, status ${response.status}): ${JSON.stringify(errBody)}`);
       apiErr.status = response.status;
       apiErr.body = errBody;
-      if (response.status >= 500) {
+      if (STATUS_FORA_DO_AR.has(response.status)) {
         apiErr.isOffline = true;
       }
       throw apiErr;
@@ -130,7 +150,7 @@ export class A2AClient {
     };
 
     if (this.mode === 'supabase') {
-      return await this._rpc('register_agent', payload, true);
+      return await this._rpcP('register_agent', payload);
     }
     return await this._api('POST', '/v1/agent/register', payload);
   }
@@ -144,14 +164,14 @@ export class A2AClient {
       throw new Error('ingestEvents espera um array de eventos.');
     }
     if (this.mode === 'supabase') {
-      return await this._rpc('ingest_events', events, true);
+      return await this._rpcP('ingest_events', events);
     }
     return await this._api('POST', '/v1/ingest/events', events);
   }
 
   async ingestContinuity(doc) {
     if (this.mode === 'supabase') {
-      return await this._rpc('ingest_continuity', doc, true);
+      return await this._rpcP('ingest_continuity', doc);
     }
     return await this._api('POST', '/v1/ingest/continuity', doc);
   }
@@ -163,7 +183,7 @@ export class A2AClient {
         p_agent: targetAgent,
         p_after_seq: Number(afterSeq) || 0,
         p_limit: Number(limit) || 20
-      }, false);
+      });
     }
     return await this._api('GET', `/v1/agent/commands?after_seq=${afterSeq}&wait=10`);
   }
@@ -175,7 +195,7 @@ export class A2AClient {
         p_status: status,
         p_result: result,
         p_error: error
-      }, false);
+      });
     }
     return await this._api('POST', `/v1/agent/commands/${id}/ack`, {
       status,
@@ -187,7 +207,7 @@ export class A2AClient {
 
   async getPacket(code) {
     if (this.mode === 'supabase') {
-      return await this._rpc('get_packet', { p_code: code }, false);
+      return await this._rpc('get_packet', { p_code: code });
     }
     return await this._api('GET', `/v1/agent/packets/${encodeURIComponent(code)}`);
   }
@@ -198,7 +218,7 @@ export class A2AClient {
       return await this._rpc('claim_packet', {
         p_code: code,
         p_agent: assignee
-      }, false);
+      });
     }
     return await this._api('POST', `/v1/agent/packets/${encodeURIComponent(code)}/claim`, { agent: assignee });
   }
@@ -210,7 +230,7 @@ export class A2AClient {
         p_code: code,
         p_agent: assignee,
         p_evidence: evidence
-      }, false);
+      });
     }
     return await this._api('POST', `/v1/agent/packets/${encodeURIComponent(code)}/complete`, {
       agent: assignee,
@@ -225,7 +245,7 @@ export class A2AClient {
         p_code: code,
         p_agent: assignee,
         p_evidence: evidence
-      }, false);
+      });
     }
     return await this._api('POST', `/v1/agent/packets/${encodeURIComponent(code)}/fail`, {
       agent: assignee,
@@ -235,7 +255,7 @@ export class A2AClient {
 
   async listAccounts() {
     if (this.mode === 'supabase') {
-      return await this._rpc('list_accounts', {}, false);
+      return await this._rpc('list_accounts', {});
     }
     return await this._api('GET', '/v1/agent/accounts');
   }
@@ -246,11 +266,37 @@ export class A2AClient {
         p_label: label,
         p_state: state,
         p_resets_at: resetsAt
-      }, false);
+      });
     }
     return await this._api('PUT', `/v1/agent/accounts/${encodeURIComponent(label)}/state`, {
       state,
       resets_at: resetsAt
     });
   }
+
+  // ---------------------------------------------------------------- uso rápido: organização e dados (migration painel_uso_rapido)
+  // Funções de parâmetro p jsonb; só existem pelo Supabase (chave de serviço). A porta secundária da API ainda não as tem.
+
+  _exigirSupabase(nome) {
+    if (this.mode !== 'supabase') {
+      throw new Error(`A função '${nome}' precisa de A2A_SUPABASE_URL e A2A_SUPABASE_KEY (chave de serviço). A porta secundária (A2A_API_URL) ainda não tem essa rota.`);
+    }
+  }
+
+  async _dados(funcao, payload) {
+    this._exigirSupabase(funcao);
+    return await this._rpcP(funcao, payload);
+  }
+
+  upsertProject(p) { return this._dados('upsert_project', p); }
+  listProjects(p = {}) { return this._dados('list_projects', p); }
+  upsertDemand(p) { return this._dados('upsert_demand', p); }
+  listDemands(p = {}) { return this._dados('list_demands', p); }
+  upsertTask(p) { return this._dados('upsert_task', p); }
+  listTasks(p = {}) { return this._dados('list_tasks', p); }
+  upsertCollection(p) { return this._dados('upsert_collection', p); }
+  listCollections(p = {}) { return this._dados('list_collections', p); }
+  putRecords(p) { return this._dados('put_records', p); }
+  queryRecords(p) { return this._dados('query_records', p); }
+  deleteRecord(p) { return this._dados('delete_record', p); }
 }

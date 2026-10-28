@@ -2,6 +2,18 @@
 import { MockSupabaseServer } from '../cli/test/mock-supabase.js';
 import { A2AClient } from '../cli/src/client.js';
 
+// ingest_events não falha o lote inteiro: itens recusados voltam em `rejected`. O simulador trata recusa como erro.
+async function enviarEvento(client, evento) {
+  const res = await client.ingestEvent(evento);
+  if (Array.isArray(res?.rejected) && res.rejected.length > 0) {
+    throw new Error(`evento ${evento.type} recusado pelo banco: ${JSON.stringify(res.rejected)}`);
+  }
+  if ((res?.accepted || 0) + (res?.duplicated || 0) !== 1) {
+    throw new Error(`resposta inesperada de ingest_events para ${evento.type}: ${JSON.stringify(res)}`);
+  }
+  return res;
+}
+
 async function runSimulation() {
   const isReal = process.argv.includes('--real');
   let mockServer = null;
@@ -32,7 +44,8 @@ async function runSimulation() {
   }
 
   const runId = 'b0000000-0000-0000-0000-000000000001';
-  const packetCode = 'A7';
+  const idxPacket = process.argv.indexOf('--packet');
+  const packetCode = idxPacket >= 0 && process.argv[idxPacket + 1] ? process.argv[idxPacket + 1] : 'A7';
   const observedAgent = 'claude-code-a';
 
   try {
@@ -57,7 +70,7 @@ async function runSimulation() {
     console.log(`  ✔ Claude Code registrado: ${JSON.stringify(regClaude)}`);
 
     // 2. Reivindicação do Task Packet
-    console.log('\n[Passo 2/9] Reivindicando Task Packet A7...');
+    console.log(`\n[Passo 2/9] Reivindicando Task Packet ${packetCode}...`);
     if (mockServer) {
       mockServer.packets.set(packetCode, { status: 'dispatched', body: { title: 'Grok Bot Kit' } });
     }
@@ -84,7 +97,7 @@ async function runSimulation() {
         worktree: 'C:\\dev\\Sintetica-wt\\grokbot-kit'
       }
     };
-    await client.ingestEvent(startEvt);
+    await enviarEvento(client, startEvt);
     console.log('  ✔ run_started aceito no Supabase');
 
     // 4. Seis Batimentos de Progresso (Rotina Observar a cada 5 min)
@@ -122,7 +135,7 @@ async function runSimulation() {
           audit: { verdict: 'ok', notes: ['Processo em conformidade'] }
         }
       };
-      await client.ingestEvent(progEvt);
+      await enviarEvento(client, progEvt);
       console.log(`  ✔ Batimento ${i + 1}/6: ${b.pct}% — ${b.step}`);
     }
 
@@ -145,7 +158,7 @@ async function runSimulation() {
         resets_at: new Date(Date.now() + 5 * 3600 * 1000).toISOString()
       }
     };
-    await client.ingestEvent(limitEvt);
+    await enviarEvento(client, limitEvt);
     await client.setAccountState('claude-max-1', 'limit_reached', limitEvt.data.resets_at);
     console.log('  ✔ Evento account_limit_reached registrado e status da conta atualizado');
 
@@ -195,7 +208,7 @@ async function runSimulation() {
         resumed_from: contDoc.path
       }
     };
-    await client.ingestEvent(switchEvt);
+    await enviarEvento(client, switchEvt);
     await client.setAccountState('claude-max-2', 'active');
     console.log('  ✔ Evento account_switched aceito e claude-max-2 marcada como ativa');
 
@@ -224,7 +237,7 @@ async function runSimulation() {
         audit: { verdict: 'ok', notes: ['Todos os aceites cumpridos'] }
       }
     };
-    await client.ingestEvent(resumeEvt);
+    await enviarEvento(client, resumeEvt);
     console.log('  ✔ Batimento pós-troca (100%) aceito');
 
     // 9. Conclusão do Packet e da Execução
@@ -252,7 +265,7 @@ async function runSimulation() {
         exit_code: 0
       }
     };
-    await client.ingestEvent(endEvt);
+    await enviarEvento(client, endEvt);
     console.log('  ✔ run_ended registrado');
 
     console.log('\n========================================================');

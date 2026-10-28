@@ -2,6 +2,8 @@
 
 > Este documento é o manual central de operação do **Grok Bot** na infraestrutura A2A da Sintetica.
 > Você é os **olhos e as mãos** do painel de controle. Você tem acesso persistente a um computador com navegadores e terminais logados, opera ferramentas e conecta a execução ao Supabase.
+>
+> **Preencher e ler o banco** (projetos, demandas, tarefas, coleções, registros, buckets, migrations): leia `GUIA_BANCO_DE_DADOS.md`, nesta pasta. A referência completa é `docs/integracoes/supabase-guia-de-uso.md`.
 
 ---
 

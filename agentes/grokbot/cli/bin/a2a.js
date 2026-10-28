@@ -4,9 +4,13 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { getConfig } from '../src/config.js';
 import { A2AClient } from '../src/client.js';
-import { validateEvent, validateCommand, validateContinuity } from '../src/validator.js';
 import { OutboxManager } from '../src/outbox.js';
 import { parseContinuityMd } from '../src/continuity-parser.js';
+import { executarDados } from '../src/comandos-dados.js';
+import { ErroDeUso } from '../src/dados.js';
+
+// O validador (Ajv) leva cerca de 1 s para carregar: só é importado pelos comandos que validam contrato.
+const carregarValidador = () => import('../src/validator.js');
 
 const config = getConfig();
 const client = new A2AClient(config);
@@ -14,7 +18,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.0.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.1.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -33,8 +37,33 @@ Uso:
   a2a fila reenviar
   a2a versao
   a2a ajuda
+
+Organização e dados (Supabase por RPC; saída em JSON; entrada por flags, --json '<json>', --arquivo <json> ou --stdin):
+  a2a projeto upsert <slug> [--nome <n>] [--tipo internal|product|client] [--status active|paused|archived] [--resumo <t>] [--metadata <json>]
+  a2a projeto listar [--status <s>] [--limite <1-200>] [--cursor <c>] [--todos]
+  a2a demanda upsert --projeto <slug> --titulo <t> [--slug <s>] [--conceito <c>] [--status open|in_progress|blocked|done|canceled] [--prioridade 1-5]
+  a2a demanda listar [--projeto <slug>] [--status <s>] [--todos]
+  a2a tarefa upsert --projeto <slug> --titulo <t> [--slug <s>] [--demanda <slug>] [--pai <slug>] [--status backlog|ready|running|blocked|review|done|failed|canceled]
+                    [--prioridade 1-5] [--responsavel <agente>] [--tags a,b] [--progresso 0-100] [--aceite <json>] [--metadata <json>]
+  a2a tarefa listar [--projeto <slug>] [--demanda <slug>] [--status ready,running] [--responsavel <agente>] [--tag <t>] [--q <texto>] [--todos]
+  a2a colecao criar <slug> [--titulo <t>] [--descricao <t>] [--schema <json|@arquivo>] [--projeto <slug>]
+  a2a colecao listar [<slug>] [--projeto <slug>]
+  a2a registro gravar <colecao> --chave <k> --dados <json|@arquivo> [--tags a,b] [--mesclar] [--criar-colecao]
+  a2a registro gravar <colecao> --arquivo lote.json | --stdin          (lote: array de {key, data, tags}; até 200)
+  a2a registro consultar <colecao> [--chave <k>] [--tag a,b] [--contem <json>] [--ordem asc|desc] [--apagados] [--todos]
+  a2a registro apagar <colecao> --chave <k> | --id <uuid>
+  a2a bucket criar <nome> [--publico] [--limite-mb <n>] [--tipos <mime,mime>]
+  a2a bucket listar [<bucket>] [--prefixo <p>]
+  a2a bucket enviar <bucket> <arquivo-local> [--destino <pasta/arquivo>] [--sobrescrever]
+  a2a bucket baixar <bucket> <caminho> [--saida <arquivo>]
+  a2a schema nova-migration "<nome>" [--aplicar] [--simular]
+Códigos de saída: 0 ok · 1 erro de execução · 2 entrada inválida · 3 Supabase fora do ar (escrita na fila local) · 4 registros recusados pela regra.
+Guia: agentes/grokbot/GUIA_BANCO_DE_DADOS.md
 `);
 }
+
+// Opções que nunca recebem valor (não "engolem" o argumento seguinte)
+const BOOLEANAS = new Set(['esperar', 'stdin', 'mesclar', 'criar-colecao', 'todos', 'apagados', 'publico', 'sobrescrever', 'aplicar', 'simular']);
 
 function parseArgs(args) {
   const flags = {};
@@ -43,7 +72,7 @@ function parseArgs(args) {
     const arg = args[i];
     if (arg.startsWith('--')) {
       const key = arg.slice(2);
-      if (i + 1 < args.length && !args[i + 1].startsWith('--')) {
+      if (!BOOLEANAS.has(key) && i + 1 < args.length && !args[i + 1].startsWith('--')) {
         flags[key] = args[i + 1];
         i++;
       } else {
@@ -129,6 +158,7 @@ async function handleEvento(positional, flags) {
   }
 
   // Validate schema
+  const { validateEvent } = await carregarValidador();
   const validation = validateEvent(event);
   if (!validation.valid) {
     console.error(JSON.stringify({ error: 'validation_failed', message: validation.error, details: validation.details }, null, 2));
@@ -202,6 +232,7 @@ async function handleProgresso(flags) {
     data
   };
 
+  const { validateEvent } = await carregarValidador();
   const validation = validateEvent(event);
   if (!validation.valid) {
     console.error(JSON.stringify({ error: 'validation_failed', message: validation.error, details: validation.details }, null, 2));
@@ -335,6 +366,7 @@ async function handleContinuidade(positional, flags) {
     gitState: flags['git-state']
   });
 
+  const { validateContinuity } = await carregarValidador();
   const validation = validateContinuity(doc);
   if (!validation.valid) {
     console.error(JSON.stringify({ error: 'validation_failed', message: validation.error, details: validation.details }, null, 2));
@@ -397,6 +429,17 @@ async function handleFila(positional) {
   }
 }
 
+/** Comandos de organização e dados (projeto, demanda, tarefa, colecao, registro, bucket, schema). */
+async function handleDados(command, positional, flags) {
+  const r = await executarDados(command, positional, flags, { client, outbox, config });
+  const saida = r.saida;
+  if (r.exit && r.exit !== 0) {
+    (r.exit === 3 ? console.warn : console.log)(JSON.stringify(saida, null, 2));
+    process.exit(r.exit);
+  }
+  console.log(JSON.stringify(saida, null, 2));
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes('--help') || args.includes('-h') || args[0] === 'ajuda') {
@@ -405,7 +448,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.0.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.1.0 (Sintetica A2A)');
     process.exit(0);
   }
 
@@ -444,11 +487,24 @@ async function main() {
       case 'fila':
         await handleFila(positional);
         break;
+      case 'projeto':
+      case 'demanda':
+      case 'tarefa':
+      case 'colecao':
+      case 'registro':
+      case 'bucket':
+      case 'schema':
+        await handleDados(command, positional, flags);
+        break;
       default:
         console.error(JSON.stringify({ error: 'comando_desconhecido', message: `Comando desconhecido: '${command}'. Use 'a2a ajuda' para ver as opções.` }));
         process.exit(1);
     }
   } catch (err) {
+    if (err instanceof ErroDeUso) {
+      console.error(JSON.stringify({ error: 'entrada_invalida', message: err.message }, null, 2));
+      process.exit(2);
+    }
     console.error(JSON.stringify({ error: 'erro_execucao', message: err.message, status: err.status || undefined }));
     process.exit(1);
   }

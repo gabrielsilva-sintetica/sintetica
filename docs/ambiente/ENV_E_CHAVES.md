@@ -101,6 +101,7 @@ Variáveis lidas pelo CLI `a2a` (`agentes/grokbot/cli`). `A2A_SUPABASE_URL`, `A2
 | `A2A_CONFIG_DIR` | ativa (opcional) | ambiente do agente (padrão `~/.a2a`) | CLI `a2a` | pasta de configuração local |
 | `A2A_OUTBOX_DIR` | ativa (opcional) | ambiente do agente (padrão `~/.a2a/outbox`) | CLI `a2a` | fila local de eventos quando o Supabase está fora |
 | `A2A_STATE_PATH` | ativa (opcional) | ambiente do agente (padrão `~/.a2a/state.json`) | CLI `a2a` | estado local do CLI |
+| `A2A_REPO_DIR` | ativa (opcional) | ambiente do agente (caminho do repositório; padrão: acha sozinho) | CLI `a2a` (`schema nova-migration`) | onde está `supabase/scripts/nova-migration.mjs` quando o CLI roda fora do repositório. É um caminho, não é segredo |
 
 ### B6 — Drive (`crates/conector-drive`)
 _(sem acréscimos ainda)_

@@ -13,11 +13,12 @@
 | Conexão / assunto | MD | Branch que escreveu |
 |---|---|---|
 | Supabase (projeto, chaves por nome, Vault, formato de chamada das funções) | `supabase.md` | A2 |
+| **Como preencher e ler o banco** (referência única: tabelas, convenções, coleções, buckets, migrations, erros) | `supabase-guia-de-uso.md` | P2 |
 | API do Claude (agente do chat, cache, teto de custo) | `agente.md` | A4 |
 | API REST e SSE do painel (`painel-api`) | `painel-api.md` | A3 |
 | Interface web (BFF em Next.js, login, tempo real) | `painel-web.md` | A5 |
 | Ativos visuais do painel (`apps/painel/public/painel/`) | `assets-painel.md` | A6 |
-| Grok Bot / CLI `a2a` (direto no Supabase por funções) | `grokbot.md` | A7 |
+| Grok Bot / CLI `a2a` (direto no Supabase por funções) | `grokbot.md` | A7, P2 |
 
 Ainda por escrever (cada branch cria o seu): Colab (B4), Cursor (B5), Google Drive (B6), Fly e Vercel (C1).
 
