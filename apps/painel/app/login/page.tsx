@@ -1,10 +1,11 @@
 'use client';
 
+// Login na linguagem do site da Sintetica: o Vega no palco (monograma em luz, título display) e o acesso em vidro ao lado.
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@painel/ui';
-import { Button, Input, Badge, Emblem } from '@painel/ui';
-import { Play, Pause } from 'lucide-react';
+import { VegaMarca } from '@painel/vega';
+import { ArrowUpRight, Play, Pause } from 'lucide-react';
+import s from './login.module.css';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -69,9 +70,9 @@ export default function LoginPage() {
         if (res.status === 429) {
           const waitSecs = data.error?.details?.waitSeconds || 60;
           setLockoutSeconds(waitSecs);
-          setErrorMessage('Muitas tentativas sem sucesso. Acesso bloqueado temporariamente.');
+          setErrorMessage('Muitas tentativas seguidas. Espere um pouco.');
         } else {
-          setErrorMessage(data.error?.message || 'Falha ao autenticar. Verifique seus dados.');
+          setErrorMessage(data.error?.message || 'Não deu para entrar. Confira o identificador e a senha.');
         }
         setLoading(false);
         return;
@@ -80,213 +81,125 @@ export default function LoginPage() {
       router.push('/');
       router.refresh();
     } catch {
-      setErrorMessage('Erro de comunicação com o servidor de autenticação.');
+      setErrorMessage('Sem resposta do servidor. Tente de novo.');
       setLoading(false);
     }
   };
 
-  return (
-    <main
-      id="conteudo-principal"
-      style={{
-        minHeight: '100dvh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        position: 'relative',
-        background: 'var(--bg-main)',
-        padding: 'clamp(var(--pad-sm), 4vw, var(--pad-xl))',
-        overflow: 'hidden',
-      }}
-    >
-      {/* 1. Título H1 Semântico Acessível para Leitores de Tela */}
-      <h1 className="sr-only">Painel Sintetica A2A — Acesso ao Centro de Comando</h1>
+  const bloqueado = loading || lockoutSeconds > 0;
 
-      {/* 2. Cena de Fundo: Vídeo em Loop da A6 com Poster e Fallback */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          zIndex: 0,
-          overflow: 'hidden',
-          pointerEvents: 'none',
-        }}
-      >
+  return (
+    <main id="conteudo-principal" className={s.pagina}>
+      <div className={s.fundo} aria-hidden="true">
         <video
           ref={videoRef}
+          className={s.video}
           autoPlay
           loop
           muted
           playsInline
           poster="/painel/login/login-lattice-poster.webp"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            opacity: 0.42,
-          }}
-          aria-hidden="true"
         >
           <source src="/painel/login/login-lattice-loop.webm" type="video/webm" />
           <source src="/painel/login/login-lattice-loop.mp4" type="video/mp4" />
         </video>
-
-        {/* Camada de Aura Púrpura e Grão da A6 */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'radial-gradient(circle at 50% 40%, rgba(168, 85, 247, 0.12) 0%, transparent 70%)',
-          }}
-          aria-hidden="true"
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: "url('/painel/textures/grain-subtle.webp')",
-            backgroundRepeat: 'repeat',
-            opacity: 0.4,
-          }}
-          aria-hidden="true"
-        />
+        <div className={s.aura} />
+        <div className={s.grao} />
       </div>
 
-      {/* 3. Botão de Controle de Animação do Fundo */}
-      <button
-        type="button"
-        onClick={toggleVideo}
-        aria-label={videoPlaying ? 'Pausar animação de fundo' : 'Reproduzir animação de fundo'}
-        style={{
-          position: 'absolute',
-          bottom: 'var(--pad-md)',
-          right: 'var(--pad-md)',
-          zIndex: 20,
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          minHeight: '44px',
-          minWidth: '44px',
-          padding: '0 12px',
-          borderRadius: 'var(--radius-md)',
-          background: 'rgba(10, 10, 12, 0.75)',
-          backdropFilter: 'blur(8px)',
-          border: '1px solid var(--border-color)',
-          color: 'var(--text-soft)',
-          fontSize: '11px',
-          fontFamily: 'var(--font-mono)',
-        }}
-      >
-        {videoPlaying ? <Pause size={14} /> : <Play size={14} />}
-        <span>{videoPlaying ? 'Pausar cena' : 'Animar cena'}</span>
-      </button>
-
-      {/* 4. Caixa Central de Login */}
-      <div
-        style={{
-          position: 'relative',
-          width: '100%',
-          maxWidth: '440px',
-          zIndex: 10,
-        }}
-      >
-        {/* Emblema Oficial da Marca (A6) */}
-        <div
-          style={{
-            width: '80px',
-            height: '80px',
-            margin: '0 auto var(--pad-lg)',
-            filter: 'drop-shadow(0 0 28px rgba(168, 85, 247, 0.45))',
-          }}
-          aria-hidden="true"
-        >
-          <Emblem />
+      {/* Palco: a marca e o Vega */}
+      <section className={s.palco} aria-labelledby="titulo-login">
+        <div className={s.marcaTopo}>
+          <img src="/painel/brand/sintetica-branco.svg" alt="Sintetica" width={124} height={18} />
+          <span>Painel A2A</span>
         </div>
 
-        <Card glass glow>
-          <CardHeader style={{ textAlign: 'center' }}>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
-              <Badge variant="accent">Autenticação Segura</Badge>
+        <div className={s.centro}>
+          <div className={s.rosto} aria-hidden="true">
+            <VegaMarca estado="repouso" tamanho={220} decorativo />
+          </div>
+          <div>
+            <p className={s.eyebrow}>[00 / Acesso]</p>
+            <h1 id="titulo-login" className={s.display}>
+              Vega
+              <span className={s.displayContorno}>Comando</span>
+            </h1>
+            <p className={s.lead}>
+              O agente que conduz o A2A da Sintetica: lê os eventos, roteia o trabalho entre os agentes e chama você na
+              hora da decisão.
+            </p>
+          </div>
+        </div>
+
+        <div className={s.rodape}>
+          <span>Sintetica Soluções Inteligentes</span>
+          <button
+            type="button"
+            className={s.botaoCena}
+            onClick={toggleVideo}
+            aria-label={videoPlaying ? 'Pausar animação de fundo' : 'Reproduzir animação de fundo'}
+          >
+            {videoPlaying ? <Pause size={12} /> : <Play size={12} />}
+            {videoPlaying ? 'Pausar cena' : 'Animar cena'}
+          </button>
+        </div>
+      </section>
+
+      {/* Acesso */}
+      <section className={s.lado} aria-labelledby="titulo-acesso">
+        <form onSubmit={handleSubmit} className={s.form}>
+          <h2 id="titulo-acesso" className={s.formTitulo}>
+            Entrar
+          </h2>
+
+          {errorMessage ? (
+            <div role="alert" className={s.erro}>
+              {errorMessage}
+              {lockoutSeconds > 0 ? ` (${lockoutSeconds}s)` : ''}
             </div>
-            <CardTitle as="h2">Painel Sintetica A2A</CardTitle>
-            <CardDescription>
-              Acesso exclusivo para operação e auditoria da rede multi-agêntica.
-            </CardDescription>
-          </CardHeader>
+          ) : null}
 
-          <CardContent>
-            {errorMessage ? (
-              <div
-                role="alert"
-                style={{
-                  background: 'var(--danger-a15)',
-                  border: '1px solid var(--danger)',
-                  color: '#fff',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '10px 14px',
-                  fontSize: 'var(--step--1)',
-                  marginBottom: 'var(--pad-md)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                }}
-              >
-                <span aria-hidden="true" style={{ color: 'var(--danger)', fontWeight: 'bold' }}>
-                  ⚠
-                </span>
-                <span>
-                  {errorMessage}
-                  {lockoutSeconds > 0 ? ` (${lockoutSeconds}s restantes)` : ''}
-                </span>
-              </div>
-            ) : null}
+          <label className={s.campo}>
+            <span className={s.rotulo}>Identificador ou e-mail</span>
+            <input
+              className={s.entrada}
+              placeholder="operador@sintetica.ai"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              disabled={bloqueado}
+              required
+              autoFocus
+              autoComplete="username"
+            />
+          </label>
 
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-md)' }}>
-              <Input
-                label="Identificador ou E-mail"
-                placeholder="operador@sintetica.ai"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                disabled={loading || lockoutSeconds > 0}
-                required
-                autoFocus
-                autoComplete="username"
-              />
+          <label className={s.campo}>
+            <span className={s.rotulo}>Senha</span>
+            <input
+              className={s.entrada}
+              placeholder="••••••••••••"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={bloqueado}
+              required
+              autoComplete="current-password"
+            />
+          </label>
 
-              <Input
-                label="Senha de Acesso"
-                placeholder="••••••••••••"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading || lockoutSeconds > 0}
-                required
-                autoComplete="current-password"
-              />
-
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                loading={loading}
-                disabled={lockoutSeconds > 0 || !username.trim() || !password.trim()}
-                style={{ width: '100%', marginTop: 'var(--pad-xs)', minHeight: '48px' }}
-              >
-                {lockoutSeconds > 0
-                  ? `Bloqueado (${lockoutSeconds}s)`
-                  : 'Acessar centro de comando'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
-
-        <div style={{ textAlign: 'center', marginTop: 'var(--pad-lg)' }}>
-          <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-faint)', fontFamily: 'var(--font-mono)' }}>
-            Sintetica Soluções Inteligentes • Sessão Criptografada
-          </span>
-        </div>
-      </div>
+          <button
+            type="submit"
+            className={s.entrar}
+            disabled={bloqueado || !username.trim() || !password.trim()}
+          >
+            <span>{loading ? 'Entrando…' : lockoutSeconds > 0 ? `Espere ${lockoutSeconds}s` : 'Entrar no comando'}</span>
+            <span className={s.seta} aria-hidden="true">
+              <ArrowUpRight size={16} />
+            </span>
+          </button>
+        </form>
+      </section>
     </main>
   );
 }

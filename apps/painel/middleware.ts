@@ -8,6 +8,8 @@ export function middleware(request: NextRequest) {
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/public') ||
+    pathname.startsWith('/painel/') ||
+    pathname === '/manifest.webmanifest' ||
     pathname === '/favicon.ico' ||
     pathname.startsWith('/api/auth/login') ||
     (pathname === '/_kit' && process.env.NODE_ENV !== 'production')

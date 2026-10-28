@@ -14,7 +14,10 @@ Regra:      só conta como feito o que está PUBLICADO na Vercel e conferido no 
 | Abertura do Vega ao abrir o site (Corte, máscara, VEGA, constelação; 1x por sessão) | `980270e` | `dpl_F461TqPQgafoscwNmxHxUv4fHXaV` |
 | Centro de comando: núcleo do Vega com as pontas reais do A2A ao lado das métricas | `980270e` | idem |
 | Chat: tela vazia com o monograma vivo e o nome Vega, nome Vega nas respostas, máscara no carregando, título "Vega · Chat A2A" | `980270e` | idem |
-| Fontes do site (Archivo com eixo de largura e JetBrains Mono) carregadas de verdade (conferido: `h1` em Archivo, `document.fonts.check` verdadeiro) | commit deste MD | `dpl_2K94dCThPnisASVLx6q8PeCve4YB` |
+| Fontes do site (Archivo com eixo de largura e JetBrains Mono) carregadas de verdade (conferido: `h1` em Archivo, `document.fonts.check` verdadeiro) | `84cbe64` | `dpl_2K94dCThPnisASVLx6q8PeCve4YB` |
+| **Home nova:** herói `[01 / Comando]` com título display, placar de números grandes no lugar dos 4 cartões, Vega ao lado, seções numeradas (Rede, Decisões, Execuções, Ao vivo) em linhas de sistema com filete e trilho de luz (`app/(painel)/page.tsx` + `home.module.css`) | commit desta entrega | `dpl_CgavJHzpUgyrhzT3KYw8nvFdkv2P` |
+| **Login novo:** palco do Vega (monograma em luz, "VEGA / COMANDO" display, logo do site) e acesso em vidro à direita com botão do site (`app/login/*`) | idem | idem |
+| **Middleware:** libera `/painel/*` e o manifesto sem login. Antes, o vídeo do login, o grão, a logo e os sprites da abertura viravam redirecionamento para `/login` e nunca carregavam | idem | idem |
 
 ## 2. Por que o painel parecia genérico (diagnóstico)
 1. **As fontes nunca foram carregadas.** O `tokens.css` declarava `var(--font-archivo)` e `var(--font-jetbrains)`, mas nenhum
