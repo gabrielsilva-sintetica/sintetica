@@ -13,7 +13,7 @@
 | Painel do Supabase | `https://supabase.com/dashboard/project/kjybgnhplzzqtutsbcdw` |
 | Região | São Paulo (`sa-east-1`) |
 | Postgres | 17.11 |
-| Schema do painel | `painel` (20 tabelas, RLS ligada nas 20, nenhuma policy). A migration `painel_uso_rapido` (criada, **ainda não aplicada no remoto**) leva a 22 tabelas, também com RLS e sem policy |
+| Schema do painel | `painel` (20 tabelas, RLS ligada nas 20, nenhuma policy). A migration `painel_uso_rapido` (**aplicada no remoto em 2026-10-28**) leva a 22 tabelas, também com RLS e sem policy |
 | Pasta no repositório | `supabase/` (config, migrations, seed, testes) |
 
 ## Configuração do projeto (estado real do remoto em 2026-10-28)
@@ -59,7 +59,7 @@ Tabela viva (estado, quem lê, troca): `docs/ambiente/ENV_E_CHAVES.md`.
 
 ## Uso rápido pelos agentes (projetos, demandas, tarefas, coleções, buckets)
 Guia completo (referência única): `docs/integracoes/supabase-guia-de-uso.md`. Resumo:
-- A migration `20261028141500_painel_uso_rapido` (**criada e testada só no local; falta aplicar no remoto**) acrescenta `metadata` em `projects`, `demands` e `tasks`, a coluna `slug` em `demands` e `tasks`, as tabelas `collections` e `records` (a "tabela flexível": sem DDL, `json_schema` leve opcional) e 11 funções RPC: `upsert_project`, `list_projects`, `upsert_demand`, `list_demands`, `upsert_task`, `list_tasks`, `upsert_collection`, `list_collections`, `put_records`, `query_records`, `delete_record`. Mesmo padrão de segurança das outras tabelas: `service_role` só executa as funções, nenhum privilégio nas tabelas.
+- A migration `20261028141500_painel_uso_rapido` (**aplicada no remoto em 2026-10-28**, com `supabase db push` pelo pooler em modo sessão; o CLI `a2a` do Grok listou projetos, atualizou `painel-a2a`, criou a coleção `ambiente-do-grok` e gravou e leu um registro no remoto) acrescenta `metadata` em `projects`, `demands` e `tasks`, a coluna `slug` em `demands` e `tasks`, as tabelas `collections` e `records` (a "tabela flexível": sem DDL, `json_schema` leve opcional) e 11 funções RPC: `upsert_project`, `list_projects`, `upsert_demand`, `list_demands`, `upsert_task`, `list_tasks`, `upsert_collection`, `list_collections`, `put_records`, `query_records`, `delete_record`. Mesmo padrão de segurança das outras tabelas: `service_role` só executa as funções, nenhum privilégio nas tabelas.
 - Depois de aplicar no remoto, rodar `bash supabase/tests/rest_remoto.sh` e `npx supabase@2.121.0 db query --linked -f supabase/tests/verifica.sql` (passa a ter 22 tabelas com RLS e 198 verificações).
 - Erros de regra voltam como `<codigo>: <texto em PT-BR>`; "não encontrado" responde HTTP 404 (código `PT404`) e entrada inválida HTTP 400. (Nas funções do contrato 01b o "não encontrado" usa `P0002`, que o PostgREST devolve como HTTP 500.)
 - Coluna ou tabela de verdade: `node supabase/scripts/nova-migration.mjs "<nome>"` (`--aplicar` roda `supabase db push`; precisa de `SUPABASE_PROJECT_REF` e `SUPABASE_DB_PASSWORD` no `.env.local`).
