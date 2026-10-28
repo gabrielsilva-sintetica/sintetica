@@ -11,6 +11,7 @@ use uuid::Uuid;
 
 use a2a_core::{TaskPacket, TaskStatus};
 use crate::{
+    acoes,
     audit::gravar_audit_log,
     erro::AppError,
     AppState,
@@ -903,77 +904,33 @@ async fn obter_packet(
     }
 }
 
+/// Despacho pela interface: o mesmo caminho do clique de `despachar_packet` no chat (`acoes.rs`), sem confirmação
+/// extra porque o próprio clique do usuário é a decisão. Comando `start_task { packet_code }` (ou `delegate_cursor`).
 async fn despachar_packet(
     State(state): State<AppState>,
     Path(code): Path<String>,
 ) -> Result<impl IntoResponse, AppError> {
-    let p_row = sqlx::query("SELECT id, task_id, body, status FROM painel.packets WHERE code = $1")
-        .bind(&code)
-        .fetch_optional(&state.pool)
-        .await
-        .map_err(AppError::Database)?;
+    let origem = acoes::Origem { created_by: "human", thread_id: None };
+    let mut tx = state.pool.begin().await?;
+    let r = acoes::despachar_packet(&mut tx, origem, &code, None).await?;
+    gravar_audit_log_tx(&mut tx, "dispatch_packet", &code, json!({ "command_id": r["command_id"] })).await?;
+    tx.commit().await?;
+    Ok(Json(json!({ "status": "dispatched", "code": code, "command_id": r["command_id"], "target": r["target"] })))
+}
 
-    let p_row = p_row.ok_or_else(|| AppError::NotFound(format!("Packet '{}' não encontrado", code)))?;
-    let packet_id: Uuid = p_row.get("id");
-    let status: String = p_row.get("status");
-    let body: Value = p_row.get("body");
-
-    if status != "draft" {
-        return Err(AppError::Conflict(format!("Packet já despachado ou processado: '{}'", status)));
-    }
-
-    let tool_slug = body.get("assignee").and_then(|a| a.get("tool")).and_then(|t| t.as_str()).unwrap_or("antigravity");
-    let a_row = sqlx::query("SELECT id FROM painel.agents WHERE kind = $1 OR slug = $1 LIMIT 1")
-        .bind(tool_slug)
-        .fetch_optional(&state.pool)
-        .await
-        .map_err(AppError::Database)?;
-
-    let agent_id: Uuid = match a_row {
-        Some(a) => a.get("id"),
-        None => {
-            let row = sqlx::query("INSERT INTO painel.agents (slug, kind, display_name) VALUES ($1, $1, $1) ON CONFLICT (slug) DO UPDATE SET slug = EXCLUDED.slug RETURNING id")
-                .bind(tool_slug)
-                .fetch_one(&state.pool)
-                .await
-                .map_err(AppError::Database)?;
-            row.get("id")
-        }
-    };
-
-    sqlx::query("UPDATE painel.packets SET status = 'dispatched', assignee_agent_id = $2, dispatched_at = now() WHERE id = $1")
-        .bind(packet_id)
-        .bind(agent_id)
-        .execute(&state.pool)
-        .await
-        .map_err(AppError::Database)?;
-
-    let cmd_row = sqlx::query(
-        r#"
-        INSERT INTO painel.commands (target_agent_id, kind, payload, status, requires_confirmation, confirmed_at, created_by)
-        VALUES ($1, 'start_task', $2, 'pending', false, now(), 'human')
-        RETURNING id
-        "#,
-    )
-    .bind(agent_id)
-    .bind(json!({ "packet_code": code, "body": body }))
-    .fetch_one(&state.pool)
-    .await
-    .map_err(AppError::Database)?;
-
-    let cmd_id: Uuid = cmd_row.get("id");
-
-    gravar_audit_log(
-        &state.pool,
-        "human",
-        "dispatch_packet",
-        Some(&code),
-        json!({ "command_id": cmd_id, "agent_id": agent_id }),
-    )
-    .await
-    .ok();
-
-    Ok(Json(json!({ "status": "dispatched", "code": code, "command_id": cmd_id })))
+async fn gravar_audit_log_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    acao: &str,
+    alvo: &str,
+    dados: Value,
+) -> Result<(), AppError> {
+    sqlx::query("INSERT INTO painel.audit_log (actor, action, target, data) VALUES ('human', $1, $2, $3)")
+        .bind(acao)
+        .bind(alvo)
+        .bind(dados)
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
 }
 
 // ================================================================ Agentes e Contas

@@ -335,7 +335,8 @@ async fn test_a3_5_claim_duplicado_packet_409() {
         .unwrap();
     let task_id: Uuid = task_row.get("id");
 
-    let code = format!("PKT-20261028-{}", &Uuid::new_v4().simple().to_string()[..3]);
+    // Código fora do padrão PKT-AAAAMMDD-NNN e único: nunca colide com os códigos que a porta interna atribui.
+    let code = format!("PKT-TESTE-{}", Uuid::new_v4().simple());
     sqlx::query(
         r#"
         INSERT INTO painel.packets (code, task_id, body, status)
@@ -381,24 +382,34 @@ async fn test_a3_6_confirmacao_pending_action_e_comando() {
         .unwrap();
     let thread_id: Uuid = thread_row.get("id");
 
-    // Agente do chat chama /v1/interno/pending-actions com X-Painel-Internal-Key
+    // Grok Bot exclusivo deste teste: recebe o comando sem disputar com outros testes (o contrato 06 manda o
+    // comando ao agente que opera a máquina; um agente do tipo grok_bot é o próprio destinatário).
+    let grok_slug = format!("grok_{}", Uuid::new_v4().simple());
+    sqlx::query("INSERT INTO painel.agents (slug, kind, display_name) VALUES ($1, 'grok_bot', 'Grok Bot A3-6')")
+        .bind(&grok_slug)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    // Agente do chat chama /v1/interno/pending-actions (contrato 06: Bearer + sessão do usuário)
     let action_resp = client
         .post(format!("{}/v1/interno/pending-actions", base_url))
-        .header("X-Painel-Internal-Key", &config.internal_key)
+        .header(AUTHORIZATION, format!("Bearer {}", config.internal_key))
+        .header("X-Painel-Session", "sessao-a3-6")
         .json(&json!({
             "thread_id": thread_id,
-            "tool_name": "enviar_comando_agente",
+            "tool": "enviar_comando_agente",
             "args": {
-                "target_agent": "antigravity",
-                "kind": "pause"
+                "agent_slug": grok_slug,
+                "action": "pause"
             },
-            "summary": "Pausar agente antigravity"
+            "summary": "Pausar o agente de teste"
         }))
         .send()
         .await
         .unwrap();
 
-    assert_eq!(action_resp.status(), reqwest::StatusCode::OK);
+    assert_eq!(action_resp.status(), reqwest::StatusCode::CREATED);
     let action_json: Value = action_resp.json().await.unwrap();
     let action_id = action_json["id"].as_str().unwrap();
 

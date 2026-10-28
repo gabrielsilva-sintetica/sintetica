@@ -10,11 +10,13 @@ API REST e streaming SSE do painel A2A da Sintetica em Rust (axum + sqlx).
 - `src/db.rs` — Pool de conexões PostgreSQL parametrizadas (sqlx) e rotina de healthcheck.
 - `src/erro.rs` — Envelope canônico de erro do contrato 06 (`AppError` -> JSON com `code`, `message`, `request_id`).
 - `src/auth/` — Autenticação de usuário (argon2id, cookie HttpOnly, rate limiting), tokens de agente (hash sha256 + escopos) e chave interna.
+- `src/acoes.rs` — Ferramentas `confirm` do agente do chat: argumentos, mapeamento ferramenta → comando (validado no schema do contrato 03) e o clique `approve`/`reject` (contrato 06).
 - `src/audit.rs` — Gravação estruturada em `painel.audit_log`.
 - `src/stream.rs` — Listener de notificações PostgreSQL (`LISTEN painel_changes`), broadcast e SSE com `Last-Event-ID`.
-- `src/rotas/` — Rotas divididas por portas: saúde, interface (`/v1/painel/*`), agentes secundários (`/v1/agent/*`, `/v1/ingest/*`) e interno (`/v1/interno/*`).
+- `src/rotas/` — Rotas divididas por portas: saúde, interface (`/v1/painel/*`), agentes secundários (`/v1/agent/*`, `/v1/ingest/*`), interno (`/v1/interno/*`, `interno.rs`) e o clique do chat (`chat.rs`).
+- `tests/` — testes de integração e o teste de costura com o agente (ver `tests/README.md`).
 - `src/openapi.rs` — Especificação OpenAPI gerada via `utoipa`.
-- `docker-compose.test.yml` — Ambiente PostgreSQL 16 local de testes com esquemas 01 e 01b aplicados.
+- `docker-compose.test.yml` — Ambiente PostgreSQL 16 local de testes com esquemas 01 e 01b aplicados (versão A3; os testes atuais usam as migrations reais de `supabase/migrations/`, ver `tests/README.md`).
 
 ## Invariantes
 - Acesso ao banco exclusivamente parametrizado.
