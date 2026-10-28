@@ -1,5 +1,7 @@
 # yt-legendas — estudar vídeo pelo texto, com a computação terceirizada para o Colab
 
+> Sobe para: [ferramentas/](../README.md).
+
 ```
 criado em:  2026-10-24, sessão 7B (doc 30), a pedido do humano
 modelo:     VM do Colab do Prompt-Lens (C:\dev\VELUNA\tools\colab, GUIA_VM_COLAB_WSL_E_RETOMADA.md), reduzida ao estudo de vídeo
@@ -69,3 +71,9 @@ wsl -e bash -l /mnt/c/dev/aprendizado_frontend/ferramentas/yt-legendas/colab_fra
   Google com bash, busca, `url_context` e arquivos, que recebe `sources` (inline, GCS ou repositório), tem rede com
   allowlist e injeção de chave, e devolve um snapshot `.tar`. É a terceira rota de terceirização, sem gerir VM; também
   depende de `GEMINI_API_KEY`.
+
+## Scripts da VM não descritos acima
+| Arquivo | O que faz |
+|---|---|
+| `yt_legendas_vm.py` | baixa só o texto da legenda (nada de vídeo nem áudio); chamado por `colab_legendas.sh` |
+| `yt_frames_vm.py` | tira N quadros de um **trecho** marcado (nunca do vídeo inteiro); chamado por `colab_frames.sh` |

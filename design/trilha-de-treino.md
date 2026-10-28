@@ -15,10 +15,10 @@
 ## Nível 2 — Medir
 | # | Exercício | Conceitos | Ferramenta | Entrega |
 |---|---|---|---|---|
-| 2.1 | Rodar o detector em 3 sites e transformar cada achado em conceito violado/atendido | [14](conceitos/14-hierarquia.md), [09](conceitos/09-movimento.md), [08](conceitos/08-enfase-e-ponto-focal.md) | `ferramentas/detectar-pilha.js` | 3 fichas "achado → conceito → correção" |
+| 2.1 | Rodar o detector em 3 sites e transformar cada achado em conceito violado/atendido | [14](conceitos/14-hierarquia.md), [18](conceitos/18-animacao-e-transicao.md), [08](conceitos/08-enfase-e-ponto-focal.md) | `ferramentas/detectar-pilha.js` | 3 fichas "achado → conceito → correção" |
 | 2.2 | Contraste de todos os pares fundo/conteúdo em claro e escuro | [07](conceitos/07-contraste.md), [02](conceitos/02-cor.md) | axe (`repos_ref/axe-core-npm`), DevTools | lista de pares abaixo de 4,5:1 |
-| 2.3 | Inventariar uma biblioteca de componentes | [12](conceitos/12-ritmo-e-repeticao.md) | `ferramentas/inventariar-biblioteca.py` (na VM do Colab) | JSON + 5 linhas de leitura |
-| 2.4 | Medir movimento reduzido de 3 bibliotecas | [09](conceitos/09-movimento.md) | `ferramentas/medir-repo.py` | tabela como a do conceito 09 |
+| 2.3 | Inventariar uma biblioteca de componentes | [46](conceitos/46-sistema-de-design.md) | `ferramentas/inventariar-biblioteca.py` (na VM do Colab) | JSON + 5 linhas de leitura |
+| 2.4 | Medir movimento reduzido de 3 bibliotecas | [18](conceitos/18-animacao-e-transicao.md) | `ferramentas/medir-repo.py` | tabela como a do conceito 18 |
 
 ## Nível 3 — Fazer
 | # | Exercício | Conceitos | Base no repositório | Entrega |
@@ -27,12 +27,12 @@
 | 3.2 | Rampa OKLCH de 11 passos + papéis semânticos com par fundo/conteúdo | [02](conceitos/02-cor.md), [07](conceitos/07-contraste.md) | tópico 02, tweakcn, daisyUI | arquivo de tokens + contraste conferido |
 | 3.3 | Herói axial com imagem gerada (espaço reservado para o título HTML) | [13](conceitos/13-equilibrio.md), [08](conceitos/08-enfase-e-ponto-focal.md), [03](conceitos/03-espaco-negativo.md) | `toolkits/geracao-de-imagens` | herói com LCP < 2,5 s e contraste no pior ponto |
 | 3.4 | Cartões com `subgrid` + `container queries` | [06](conceitos/06-alinhamento.md), [15](conceitos/15-grid-e-sistemas.md) | tópicos 04 e 05, `repos_ref/cq-demos` | demo em 375/768/1440 |
-| 3.5 | Animação de entrada com propósito em CSS (`animation-timeline`) + fallback parado | [09](conceitos/09-movimento.md) | tópicos 07, 09 e 15 | demo com "reduzir movimento" ligado e desligado |
+| 3.5 | Animação de entrada com propósito em CSS (`animation-timeline`) + fallback parado | [18](conceitos/18-animacao-e-transicao.md) | tópicos 07, 09 e 15 | demo com "reduzir movimento" ligado e desligado |
 
 ## Nível 4 — Decidir e documentar
 | # | Exercício | Conceitos | Base | Entrega |
 |---|---|---|---|---|
-| 4.1 | Brief de design com princípios ordenados + espinha de tokens | [16](conceitos/16-processo-e-brief.md), [12](conceitos/12-ritmo-e-repeticao.md) | `toolkits/direcao-de-design` | `brief.md` + `tokens.md` |
+| 4.1 | Brief de design com princípios ordenados + espinha de tokens | [16](conceitos/16-processo-e-brief.md), [46](conceitos/46-sistema-de-design.md) | `toolkits/direcao-de-design` | `brief.md` + `tokens.md` |
 | 4.2 | Revisão de um PR de interface citando conceitos | todos | skill `revisao-de-design` do toolkit | comentário com "achado → conceito → correção" |
 | 4.3 | Três conceitos visuais com metáforas diferentes para a mesma tela | [16](conceitos/16-processo-e-brief.md), [17](conceitos/17-historia-e-direcao-estetica.md) | Nano Banana (Antigravity ou API) | 3 maquetes + justificativa da escolhida |
 

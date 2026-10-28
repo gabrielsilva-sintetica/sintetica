@@ -410,3 +410,14 @@ Regras do orçamento:
 - Speculation Rules (eagerness, limites): developer.chrome.com/blog/speculation-rules-improvements e shopify.dev (best practices de performance).
 - Não clonados por tamanho/relevância: React (referência de peso apenas via npm), tsparticles (medido via npm).
 - Ver também: `04_receitas_e_snippets.md` e `08_repositorios_estudados.md` (Lenis, cobe, motion, react-bits, view transitions).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Velocidade de carga e orçamento de peso (LCP)](design/conceitos/34-velocidade-de-carga.md) — Qualidade e performance de front-end
+- [Resposta à interação (INP) e desempenho percebido](design/conceitos/35-resposta-a-interacao.md) — Qualidade e performance de front-end
+- [Estabilidade visual (CLS)](design/conceitos/36-estabilidade-visual.md) — Qualidade e performance de front-end
+- [Fronteira cliente/servidor e modo de renderização](design/conceitos/37-fronteira-cliente-servidor.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

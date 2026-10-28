@@ -2,7 +2,7 @@
 
 > Estudo de 2026-10-23, sessão de pesquisa 5A. Foco: página de produto (PDP), carrinho e checkout, landing page, prova
 > social, copy de conversão e formulários curtos — sempre perguntando o que disso funciona **sem JS obrigatório e com CSP
-> estrita** (o alvo de aplicação é o Portal de Parceiros da K2CON: `/p/[slug]`, "Seja parceiro", landing pages geridas).
+> estrita** (o alvo de aplicação é um portal de parceiros: página de captação por link, cadastro "Seja parceiro", landing pages geridas).
 >
 > Não repete os docs 10–24: nenhum dos 10 repositórios, links, sites ou apps foi estudado antes (NN/g e Baymard já estavam
 > na base só como home e artigos de busca/CEP; aqui entram artigos novos). O vídeo da rodada fica no doc 26.
@@ -33,7 +33,7 @@
 ## 0. Resumo
 
 ### 0.1 Repositórios (10)
-| # | Item | Para quê | Sem JS / CSP [MEDIDO] | Para a K2CON |
+| # | Item | Para quê | Sem JS / CSP [MEDIDO] | Para um produto com área logada |
 |---|---|---|---|---|
 | 2.1 | Vercel Shop | loja Shopify em Next 16 com agente e "superfície para máquinas" | 57/268 arquivos `'use client'`; 4 `style=`; carrinho por formulário POST | `/llms.txt` e Markdown por página |
 | 2.2 | Hydrogen (SDK) | carrinho, busca e checkout Shopify agnósticos de framework | formulário de carrinho com `method="post"` + **303 para a página de origem** | padrão PRG confirmado |
@@ -511,29 +511,20 @@ todas o mesmo `alt` genérico ("Imagem da captura de tela") [MEDIDO].
   `com.nike.omega`, `com.inditex.zara`, `com.luizalabs.mlapp`, `com.shopify.mobile`, `com.mercadopago.wallet`;
   demo `checkout.stripe.dev`.
 - **Capturas:** `node ferramentas/capturar-telas.mjs --rodada=05` (Chrome headless), 38 PNGs no Drive `capturas/`.
-- **K2CON (só leitura):** `docs/arquitetura/DESIGN_SYSTEM.md` (versão com §6.2 de `d82ef2a`), `arquivo/*--MELHORIAS.md`,
-  `apps/parceiros/app/(publico)/{seja-parceiro,p/[slug]}/page.tsx`, `app/error.tsx`.
+- **Produto real (só leitura):** produto real (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3).
 
 ---
 
-## 8. Aplicações para a K2CON (Portal de Parceiros)
+## 8. Lições gerais para sites públicos com cadastro e área logada (reescrita de 2026-10-28)
 
-> **Já existe e não se repete:**
-> - DESIGN_SYSTEM §6 e §6.2 (main `d82ef2a`): um primário por tela, rótulo verbo + resultado, `disabled` com motivo,
->   filtros/paginação/ordenação na URL, `PaginacaoLinks`, `<select>` nativo, "(opcional)", ordem rótulo → dica → erro,
->   `:user-invalid`, `autocomplete` só para dado próprio, PRG com `Flash`, `role="status"`/`"alert"`, rubrica de
->   mensagem de erro, "Revisado em", assunto de e-mail pela ação, `formnovalidate` em rascunho, código com letras fora
->   de `type="number"`, as seis falhas WebAIM.
-> - Backlog: B1, B2, B4/B16, B5, B7, B8, B15, B19–B22; itens 9, 11, 12, 17 do polimento. Listas dos docs 22 §6, 23 §6 e
->   24 §4 (chrome-devtools-mcp, mrml, ammonia, Typst, Uppy, Vitest, MSW, passkeys, Sentry, Umami, Flags SDK, Pagefind,
->   matriz de acessibilidade por tarefa, catálogo de mensagens do B1, "Em resumo", busca com escopo).
-> - Lido no Portal (só leitura): `/p/[slug]` já é um formulário curto POST ("Quero conhecer o {produto}": nome,
->   WhatsApp, e-mail e cidade opcionais, consentimento, "Enviar meu contato") e já aceita valor vindo da query (`q.nome`);
->   "Seja parceiro" tem 5 etapas numeradas e a página "enviado" explica o que vem depois; `app/error.tsx` não mostra
->   código de referência; não há página de declaração de acessibilidade.
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico e abria com o
+> inventário do que o produto já tinha, o backlog dele e o que foi lido no código dele (só leitura). O MANIFESTO §3
+> proíbe estudo "para um cliente". Abaixo ficam as recomendações, com as marcas, as páginas e as medidas citadas, escritas
+> para qualquer produto com página pública de captação, cadastro e área logada. Antes/depois no MD de execução da
+> frente F (`docs/diario/execucoes/indice-F-ligacao-e-fechamento--MD_EXECUCAO.md`).
 
 ### (a) MCPs e CLIs
-1. **Nenhum MCP novo no `.mcp.json` agora.** Os dois testados só valem se a ferramenta for adotada:
+1. **Nenhum MCP novo no `.mcp.json` por padrão.** Os dois testados só valem se a ferramenta for adotada:
    ```json
    "growthbook": {
      "command": "npx",
@@ -544,30 +535,30 @@ todas o mesmo `alt` genérico ("Imagem da captura de tela") [MEDIDO].
    - GrowthBook: 4 ferramentas genéricas, inclusive **escrita** (`growthbook_api_write`); se entrar, chave só de leitura.
    - `@shopify/dev-mcp@1.16.0` (5 ferramentas, `OPT_OUT_INSTRUMENTATION=true`) só serve a quem desenvolve para Shopify.
    - Landingfolio MCP: **não** — exige conta e a resposta traz `next_steps` que mandam o agente agir.
-2. **Script de QA "superfície pública" (`scripts/qa/publico.mjs`, ~30 linhas):** sobre o build de produção, conferir em
-   `/p/<slug-de-teste>`, `/seja-parceiro`, `/entrar`: (i) todo `<form>` tem `method` e `action` (envio sem JS);
-   (ii) todo campo visível tem rótulo ligado por `id` (o defeito do Medusa); (iii) existe exatamente um `main` e o
-   "Pular para o conteúdo" aponta para um `id` que existe (o defeito da Americanas); (iv) nenhum `h1` vazio.
-   O script de console desta rodada (§3) é o modelo.
+2. **Script de QA "superfície pública" (~30 linhas):** sobre o build de produção, conferir nas páginas públicas
+   (captação, cadastro, entrada): (i) todo `<form>` tem `method` e `action` (envio sem JS); (ii) todo campo visível tem
+   rótulo ligado por `id` (o defeito do Medusa); (iii) existe exatamente um `main` e o "Pular para o conteúdo" aponta
+   para um `id` que existe (o defeito da Americanas); (iv) nenhum `h1` vazio. O script de console desta rodada (§3) é o
+   modelo.
 
 ### (b) Componentes e pacotes
-1. **`/llms.txt` e Markdown para o conteúdo público** (no modelo do Vercel Shop): uma rota `app/llms.txt/route.ts` com
-   o que o Portal é, as páginas públicas e os canais oficiais; e, para manual, novidades e termos, a versão `.md` da
-   mesma página. Sem JS, sem pacote, sem dado de parceiro. Só o conteúdo que já é público.
-2. **Código de referência na página de erro:** o `app/error.tsx` recebe `error.digest` do Next; mostrar "Código para o
+1. **`/llms.txt` e Markdown para o conteúdo público** (no modelo do Vercel Shop): uma rota `llms.txt` com o que o produto
+   é, as páginas públicas e os canais oficiais; e, para manual, novidades e termos, a versão `.md` da mesma página. Sem
+   JS, sem pacote, sem dado de usuário. Só o conteúdo que já é público.
+2. **Código de referência na página de erro:** o tratador de erro do Next recebe `error.digest`; mostrar "Código para o
    suporte: <digest>" ao lado de "abra um chamado" (padrão da Magalu e do Akamai). O mesmo código já fica no log do
    servidor, então o suporte acha o erro sem pedir print.
 3. **Não adotar:** form builder do Payload (sem `autocomplete`, largura por `style`), editor visual do GrowthBook (muda o
    DOM no cliente), widgets do PostHog (102 `style=`), componentes do Saleor Paper (FSL) e do Dawn (licença só-Shopify).
-   Formbricks fica como **modelo** de CSP com nonce, se um dia houver pesquisa no Portal.
+   Formbricks fica como **modelo** de CSP com nonce, se um dia houver pesquisa embutida.
 
-### (c) Regras para o DESIGN_SYSTEM
+### (c) Regras para um sistema de design
 1. **Nome acessível do botão de envio leva o objeto e o valor quando houver valor** (Boticário, Glossier): "Aprovar
    comissão de R$ 1.250,00", "Registrar recebimento de R$ 3.400,00". Texto visível pode ser curto; o nome completo vai no
-   próprio texto ou num trecho `sr-only` dentro do botão. Complementa "verbo + resultado" do §6.
+   próprio texto ou num trecho `sr-only` dentro do botão. Complementa "verbo + resultado".
 2. **Prova com contexto, nunca número solto:** número em página pública diz a base e a data (formato, com números
-   fictícios: "238 parceiros ativos em out./2026", "nota 4,8 de 5 em 120 respostas"). Sem base e data, não publicar (Natura "97% recomendam" mostra a
-   contagem ao lado).
+   fictícios: "238 parceiros ativos em out./2026", "nota 4,8 de 5 em 120 respostas"). Sem base e data, não publicar
+   (Natura "97% recomendam" mostra a contagem ao lado).
 3. **Estimativa diz que é estimativa, perto do número:** simulação de comissão ou prazo leva a frase do tipo "Valor
    estimado; o definitivo aparece em Comissões depois da confirmação da venda" (Boticário, frete "válido só para este
    produto").
@@ -575,45 +566,71 @@ todas o mesmo `alt` genérico ("Imagem da captura de tela") [MEDIDO].
    parceiro, a página aberta pelo link mostra situação e etapas; dado pessoal (telefone, e-mail, documento) só depois de
    login ou de confirmar o e-mail; "não encontrado" e "e-mail não confere" respondem igual.
 5. **Data em vez de prazo relativo** quando o sistema souber a data: "Pagamento previsto para 15/11/2026" em vez de
-   "em até 20 dias" (Amazon, Uniqlo, Netshoes). O DS já usa isso no "próximo passo"; vale também para e-mail e página
-   pública.
+   "em até 20 dias" (Amazon, Uniqlo, Netshoes). Vale também para e-mail e página pública.
 6. **Página pública: um objetivo e as perguntas respondidas antes do botão** (Growth.Design, Copyhackers): quem é, o que
    ganha, o que acontece depois do envio, quanto tempo leva. Sem CTA repetido (a Kiwify repete 6 vezes).
 7. **Pré-preenchimento pela URL só com dado não pessoal e sempre editável** (Cal.diy): produto, origem, cidade sim;
-   nome, telefone, e-mail e documento **nunca** na URL (ficam no histórico, nos logs e no `Referer`). Campo pré-preenchido
-   continua editável no Portal (o Cal trava; aqui não).
-   **Achado [LIDO, só leitura]:** hoje, quando o envio do `/p/[slug]` falha, a API redireciona para
-   `…?o=<origem>&nome=<nome>&telefone=<telefone>` (`services/parceiros-api/src/rotas/publico.rs`, `volta_form`), ou seja,
-   o telefone do contato vai para a URL. Resolver junto do B1 (valores repostos por canal de uso único, não pela query).
+   nome, telefone, e-mail e documento **nunca** na URL (ficam no histórico, nos logs e no `Referer`). Campo
+   pré-preenchido continua editável (o Cal trava; aqui não).
+   **Armadilha comum [INFERÊNCIA: padrão de formulário com redirecionamento após erro; não é medida de mercado]:**
+   quando o envio falha e o servidor redireciona para `…?origem=…&nome=…&telefone=…`, o telefone vai para a URL.
+   Repor os valores por um canal de uso único (cookie de sessão, flash), não pela query; no mínimo, tirar `nome` e
+   `telefone` do redirecionamento de erro (a pessoa redigita; é um formulário curto).
 
-### (d) Padrões de grandes marcas que valem para o Portal de Parceiros (sem JS obrigatório, CSP estrita)
+### (d) Padrões de grandes marcas para páginas públicas e cadastros (sem JS obrigatório, CSP estrita)
 1. **Declaração de acessibilidade** em `/acessibilidade`, linkada no rodapé público e no menu da conta (7 de 20 sites
    têm no topo; ASOS, IKEA, Farfetch): o que foi testado (axe, teclado, 375 px), o que se sabe que falta e **um canal
    para relatar problema** (Mercado Livre "Comentar sobre acessibilidade"). Página estática.
-2. **"O que acontece depois" antes do botão, não só depois** (Gumroad, IKEA, Apple): no "Seja parceiro", ao lado de
-   "Enviar cadastro", uma nota curta "Você recebe um e-mail para confirmar (o link vale 24 h). Depois a K2CON analisa e
-   responde por e-mail." No `/p/[slug]`, "Um consultor fala com você pelo WhatsApp" + o prazo real, se houver.
+2. **"O que acontece depois" antes do botão, não só depois** (Gumroad, IKEA, Apple): no cadastro, ao lado de "Enviar
+   cadastro", uma nota curta "Você recebe um e-mail para confirmar (o link vale 24 h). Depois analisamos e respondemos
+   por e-mail." Na página de captação, "Um consultor fala com você pelo WhatsApp" + o prazo real, se houver.
 3. **Recrutamento de parceiro visível no topo público** (Boticário "Portal do Revendedor" + "Quero Revender"; Natura
    "consultora / afiliado"): nas páginas públicas, o par "Entrar" e "Seja parceiro" lado a lado, como links. Só HTML.
-4. **Escolha única como cartões de rádio** (Uber, Booking, Apple): no "1 de 5 · Parceria pretendida", se os tipos de
-   parceria forem poucos (2–4), `<fieldset>` com `<input type="radio">` estilizado como cartão (nome, para quem é, o
-   que ganha), em vez de `<select>`. Funciona sem JS; `:has(:checked)` destaca o escolhido; foco no `outline`.
-5. **Pergunta como título de etapa** (Apple: "Modelo. Qual é o melhor para você?"): a `legend` numerada do "Seja
-   parceiro" pode levar a pergunta ("2 de 5 · Seus dados — quem vai responder pela parceria?") e um link "Precisa de
-   ajuda para escolher?" para a página de tipos de parceria. Texto apenas.
-6. **Selo de origem perto do formulário público** (Shopee "Lojas Oficiais", Netshoes "Vendido por Netshoes"): o
-   `/p/[slug]` já diz "Indicação de <parceiro>, parceiro K2CON"; falta dizer **como conferir** — um link "Confira nos
-   canais oficiais" para `/canais`, onde a pessoa vê que o link é legítimo antes de deixar o telefone. Texto + link.
-   (O menu do Portal já separa abrir de navegar: o `<summary>` do `GrupoMenu` não é link — confirmado, nada a fazer.)
-7. **Carrossel só com pausa e com salto** (Glossier "Pause Slideshow", IKEA "Skip product categories list"): se alguma
-   landing page de parceiro ganhar carrossel de produtos, ele nasce como lista rolável com `scroll-snap` (sem JS), com
-   link "Pular lista" antes e sem rotação automática.
+4. **Escolha única como cartões de rádio** (Uber, Booking, Apple): numa etapa "1 de 5 · tipo pretendido", se as opções
+   forem poucas (2–4), `<fieldset>` com `<input type="radio">` estilizado como cartão (nome, para quem é, o que ganha),
+   em vez de `<select>`. Funciona sem JS; `:has(:checked)` destaca o escolhido; foco no `outline`.
+5. **Pergunta como título de etapa** (Apple: "Modelo. Qual é o melhor para você?"): a `legend` numerada de um cadastro
+   em etapas pode levar a pergunta ("2 de 5 · Seus dados — quem vai responder pela conta?") e um link "Precisa de ajuda
+   para escolher?" para a página de tipos. Texto apenas.
+6. **Selo de origem perto do formulário público** (Shopee "Lojas Oficiais", Netshoes "Vendido por Netshoes"): dizer
+   "Indicação de <parceiro>" não basta; falta dizer **como conferir** — um link "Confira nos canais oficiais", onde a
+   pessoa vê que o link é legítimo antes de deixar o telefone. Texto + link. (Um menu que separa abrir de navegar, com
+   `<summary>` que não é link, já cumpre o que se pede aqui.)
+7. **Carrossel só com pausa e com salto** (Glossier "Pause Slideshow", IKEA "Skip product categories list"): se uma
+   página ganhar carrossel de produtos, ele nasce como lista rolável com `scroll-snap` (sem JS), com link "Pular lista"
+   antes e sem rotação automática.
 
 **Ordem sugerida:**
-0. O achado de (c)7 (telefone do contato na URL do `/p/[slug]`): mesmo antes do B1, tirar `nome` e `telefone` do
-   redirecionamento de erro já resolve o vazamento (a pessoa redigita; é um formulário de 2 campos obrigatórios).
+0. A armadilha de (c)7 (telefone na URL após erro de envio): mesmo antes de refazer a validação, tirar `nome` e
+   `telefone` do redirecionamento de erro já resolve o vazamento.
 1. (b)2 código de referência no erro e (d)2 "o que acontece depois" — pequenos, só front.
 2. (a)2 script de QA da superfície pública + (d)1 declaração de acessibilidade.
-3. (c)1–(c)3 e (c)5 na revisão de textos já prevista com o B1.
+3. (c)1–(c)3 e (c)5 na revisão de textos.
 4. (b)1 `llms.txt`/Markdown do conteúdo público.
 5. (d)3–(d)7 e (c)4/(c)7 quando a página pública e o link de acompanhamento forem revistos.
+
+Conceitos que generalizam estas lições: [28 — formulários](design/conceitos/28-formularios.md), [57 — prova e confiança](design/conceitos/57-prova-e-confianca.md), [56 — chamada para ação](design/conceitos/56-chamada-para-acao.md), [42 — segurança e terceiros](design/conceitos/42-seguranca-e-terceiros.md), [43 — encontrabilidade](design/conceitos/43-encontrabilidade.md), [39 — semântica e nomes](design/conceitos/39-semantica-e-nomes.md).
+
+---
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Ênfase e ponto focal](design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Hierarquia](design/conceitos/14-hierarquia.md) — Design gráfico
+- [História e direção estética](design/conceitos/17-historia-e-direcao-estetica.md) — Design gráfico
+- [Estrutura e sequência de seções](design/conceitos/20-estrutura-e-sequencia-de-secoes.md) — Layout e composição de página
+- [Carga cognitiva e decisão](design/conceitos/24-carga-cognitiva-e-decisao.md) — UX design
+- [Segurança e terceiros (CSP estrita, cabeçalhos, consentimento)](design/conceitos/42-seguranca-e-terceiros.md) — Qualidade e performance de front-end
+- [Encontrabilidade: SEO técnico e superfície para agentes](design/conceitos/43-encontrabilidade.md) — Qualidade e performance de front-end
+- [Especificidade: número, data, custo](design/conceitos/50-especificidade.md) — Copywriting aplicado
+- [Objeção e resposta](design/conceitos/53-objecao-e-resposta.md) — Copywriting aplicado
+- [Chamada para ação](design/conceitos/56-chamada-para-acao.md) — Conversão e posicionamento
+- [Prova e confiança](design/conceitos/57-prova-e-confianca.md) — Conversão e posicionamento
+- [Preço e ancoragem](design/conceitos/58-preco-e-ancoragem.md) — Conversão e posicionamento
+- [Atrito: pedir pouco](design/conceitos/59-atrito.md) — Conversão e posicionamento
+- [Experimentação (A/B)](design/conceitos/61-experimentacao.md) — Conversão e posicionamento
+- [Benchmarking e repertório](design/conceitos/62-benchmarking-e-repertorio.md) — Processo (transversal)
+<!-- indice:fim -->

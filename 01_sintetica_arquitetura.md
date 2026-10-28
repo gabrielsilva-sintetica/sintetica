@@ -58,3 +58,11 @@ Mobile-last com `max-width`: `1024px` (grids 2→1 coluna, `:775`), `768px` (esc
   pré-render para evitar isso; ver comparativo).
 - `SINTETICA_SOLUTIONS-DS.md` é parcialmente aspiracional (fala de toggle claro/escuro inexistente);
   a verdade dos tokens é `globals.css`.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Fronteira cliente/servidor e modo de renderização](design/conceitos/37-fronteira-cliente-servidor.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

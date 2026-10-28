@@ -1,5 +1,7 @@
 # agente/ — especificação do futuro agente de otimização front-end/UX
 
+> Sobe para: [índice geral](../README.md).
+
 | Arquivo | O que é |
 |---|---|
 | [especificacao.md](especificacao.md) | o que o agente faz (auditar, propor, aplicar com testes), entradas, ferramentas deste repositório, fontes de conhecimento, critérios de qualidade, limites e riscos, formato de saída, próximos passos e histórico |

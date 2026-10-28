@@ -266,12 +266,12 @@ Utiliza `<details>` e `<summary>` nativos do HTML5, garantindo suporte total a l
 2. **Gráficos Complexos Inúteis:** Inserir gráficos de candles japoneses e médias móveis em moedas de colecionador afasta quem tem R$ 1.000 em moedas no gaveteiro e quer apenas segurança e liquidez.
 3. **Contratos Ilegíveis:** Forçar o usuário a ler 20 páginas de termos sem um sumário executivo com os pontos essenciais destacados (como prazos, taxas e cancelamento).
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Contraste](../design/conceitos/07-contraste.md)
-- [Hierarquia](../design/conceitos/14-hierarquia.md)
-- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md)
-<!-- design:fim -->
+- [Contraste](../design/conceitos/07-contraste.md) — Design gráfico
+- [Hierarquia](../design/conceitos/14-hierarquia.md) — Design gráfico
+- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+<!-- indice:fim -->

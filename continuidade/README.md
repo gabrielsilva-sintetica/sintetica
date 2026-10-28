@@ -15,13 +15,13 @@
 
 ---
 
-## 1. Estado em 2026-10-24 (fonte: Git `main` e os índices gerados)
+## 1. Estado em 2026-10-28 (fonte: Git `main` e os índices gerados)
 
 | Peça | Quantidade | Onde |
 |---|---|---|
 | Docs de estudo com evidência | 35 (01–35) | raiz `NN_*.md`; tabela no [README](../README.md) |
 | Guias práticos | 36 tópicos | [topicos/](../topicos/) — índice no tópico 30 |
-| Malha de design | 17 conceitos, 34/36 tópicos ligados, 415 ligações | [design/](../design/README.md) |
+| Índice de conceitos | 64 conceitos em 8 famílias (62 prontos, 2 rascunhos: 06 e 17); 36/36 tópicos, 35/35 docs e 142/142 clones ligados; 1437 ligações; 0 pendências e 0 lacunas de cobertura | [design/](../design/README.md), por família em [design/familias/](../design/familias/README.md) |
 | Repositórios de referência | 142 clones (fora do Git) + 10 estudados só na VM | [repos_ref/MANIFESTO.md](../repos_ref/MANIFESTO.md), doc 33 |
 | Vídeos estudados | 171 | [links/videos-ux.md](../links/videos-ux.md) (gerado) |
 | Links com status | ~320 em 11 arquivos temáticos (fora a lista de vídeos) | [links/](../links/README.md) |
@@ -63,7 +63,7 @@ Dependências locais mínimas: Git, `gh`, Node 20+, Python 3.12+ (sempre `python
 
 **Caminhos que só existem na máquina original** (referência, não dependência): `C:\dev\Standard Process\Standard_Rituals_v2`
 (rituais-base, já resumidos em `RITUAIS.md`), `C:\dev\VELUNA-wt-main\tools\colab` (modelo de VM, já resumido no 03),
-`C:\dev\K2CON` (produto que usou esta base; só leitura, e não é foco daqui).
+o repositório de um produto que usou esta base (só leitura, e não é foco daqui).
 
 ## 3. Próximos atos (em ordem de valor)
 0. **Tarefa nº 1 do MANIFESTO (§5):** revisar o índice `design/` para a melhor leitura por agente e criar as famílias

@@ -49,7 +49,7 @@ Três regras de ouro:
 - **Medir antes de afirmar.** Contagem por grep, aperto de mão de MCP, axe, data de publicação no npm, status Baseline.
   O que não foi medido leva marca de que não foi ([§11](#11-marcas-de-evidência)).
 - **Não repetir.** Antes de escolher um item, procure-o na base ([§4](#4-antes-de-começar)).
-- **Separar estudo de aplicação.** O estudo fica nesta base; num projeto (ex.: K2CON) entra só o resultado aplicável,
+- **Separar estudo de aplicação.** O estudo fica nesta base; num projeto (ex.: um produto do Gabriel) entra só o resultado aplicável,
   com a regra explicada por si mesma (sem "ver doc 18 V22" no código).
 
 ## 2. Papéis e quem escreve onde
@@ -112,7 +112,7 @@ estrita), atividade (último commit), licença, adoção (estrelas é sinal frac
 5. Registre: o que é, canal (npm, registry shadcn, CLI, cópia), compatibilidade, sem JS/`style` [MEDIDO], a11y, peso,
    preço, quando usar/não usar, e o commit lido.
 6. **Quando a ferramenta avalia algo, rode-a no artefato real do projeto** (sem alterar o projeto): na 4ª rodada, o
-   `csp_evaluator` rodou sobre a CSP de verdade da K2CON e devolveu 3 avisos informativos — evidência que nenhuma leitura
+   `csp_evaluator` rodou sobre a CSP de verdade de um produto e devolveu 3 avisos informativos — evidência que nenhuma leitura
    de README daria.
 
 **Clonar e medir na VM do Colab (desde 2026-10-24):** quando a rodada tem muitos repositórios ou repositórios grandes,
@@ -252,7 +252,7 @@ Feita **só pelo orquestrador**, no fim da rodada, com acréscimos (nunca reescr
    "Conceitos de design" de cada tópico; falha se algo ligado não existir).
 
 ## 15. Aplicar num projeto
-(Exemplo vivo: K2CON, branches `feat/ux-parceiros`, `-2`, `-3`.)
+(Exemplo vivo: um produto real, em 3 branches de UX sucessivas.)
 1. Worktree/branch nova a partir do main **atual** do projeto; MD de execução da branch no projeto.
 2. Aplique só o que se sustenta com evidência e respeita as restrições do projeto; o resto vai para um **backlog com
    motivo** (`--MELHORIAS.md`).

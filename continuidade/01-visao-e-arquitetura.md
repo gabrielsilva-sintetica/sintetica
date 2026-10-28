@@ -9,7 +9,7 @@ públicos:
 1. **Qualquer agente ou pessoa** que vai construir ou melhorar um site/app — consulta o guia do problema e aplica.
 2. **Um futuro agente de otimização de front-end/UX** (arquivo 05), que vai usar esta base como memória e critério.
 
-Não é o repositório de um produto. Produtos (K2CON, Sintetica…) leem daqui e escolhem; nada aqui é escrito para um deles.
+Não é o repositório de um produto. Produtos (de qualquer cliente) leem daqui e escolhem; nada aqui é escrito para um deles.
 
 ## 2. As camadas (de baixo para cima)
 
@@ -17,7 +17,7 @@ Não é o repositório de um produto. Produtos (K2CON, Sintetica…) leem daqui 
 6. agente/            especificação do agente de otimização (o que faz, entradas, ferramentas, critérios)
 5. toolkits/ · ferramentas/ · mcp/ · cli/ · apis/
                       o conhecimento virado AÇÃO: scripts, kits, skills, MCPs configurados
-4. design/            a MALHA: 17 conceitos de design gráfico ligando tudo abaixo (mapa, índice reverso, grafo)
+4. design/            a MALHA: 64 conceitos em 8 famílias (design gráfico, layout, UX, qualidade, marca, copy, conversão, processo) ligando tudo abaixo (mapa, índice reverso, grafo)
 3. topicos/           36 guias práticos (receita, parâmetros, armadilhas, checklist) — "como fazer"
 2. NN_*.md (raiz)     35 docs de estudo com evidência — "o que foi visto, medido e lido, e onde"
 1. fontes             repos_ref/ (clones), links/ (massas de links), Drive (capturas), vídeos, apostilas, sites

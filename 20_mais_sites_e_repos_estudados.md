@@ -1,6 +1,6 @@
 # 20 — Mais sites e repositórios estudados: back-office, formulários, tabelas, filtros e painéis
 
-> Estudo de 2026-10-23, segunda rodada do doc 17. Nada aqui repete os docs 15 §1.8, 16 e 17. O foco é a área logada: formulários robustos, tabelas, filtros, painéis, navegação e o que funciona **sem JavaScript ou com melhoria progressiva**. São **10 repositórios**, clonados raso (sparse) em `repos_ref/` e medidos com o mesmo script de grep do doc 17 (`medir.mjs`, no scratchpad), e **10 sites** de design system, galerias e pesquisa, estudados pelo site, pela doc em markdown, pelo `llms.txt` e por WebFetch. O suporte de navegador vem do pacote `web-features` 3.44.0 (dados do Baseline). A seção 6, **"Aplicações para a K2CON"**, só trata do que falta no main `7bd557d` (o doc 17 já foi aplicado) e se liga ao backlog `feat-ux-parceiros--MELHORIAS.md`.
+> Estudo de 2026-10-23, segunda rodada do doc 17. Nada aqui repete os docs 15 §1.8, 16 e 17. O foco é a área logada: formulários robustos, tabelas, filtros, painéis, navegação e o que funciona **sem JavaScript ou com melhoria progressiva**. São **10 repositórios**, clonados raso (sparse) em `repos_ref/` e medidos com o mesmo script de grep do doc 17 (`medir.mjs`, no scratchpad), e **10 sites** de design system, galerias e pesquisa, estudados pelo site, pela doc em markdown, pelo `llms.txt` e por WebFetch. O suporte de navegador vem do pacote `web-features` 3.44.0 (dados do Baseline). A seção 6, **"Lições gerais para back-office sem JS obrigatório"**, traz as recomendações (estudo de caso num produto real, identidade omitida)
 >
 > Marcas: **[LIDO]** = lido no código ou na doc oficial (com arquivo); **[MEDIDO]** = rodado/contado por mim nesta data; **[ESTIMADO]** = ordem de grandeza; **[NÃO CONFIRMADO]** = não verifiquei; **[INFERÊNCIA]** = conclusão minha.
 
@@ -20,7 +20,7 @@
 ## 0. Resumo
 
 ### 0.1 Repositórios (10)
-| # | Item | O que é | Canal | Next 16 · React 19.3 · Tailwind 4 | Sem JS / `style` [MEDIDO] | Para a K2CON |
+| # | Item | O que é | Canal | Next 16 · React 19.3 · Tailwind 4 | Sem JS / `style` [MEDIDO] | Para um produto com área logada |
 |---|---|---|---|---|---|---|
 | 2.1 | GOV.UK Frontend | componentes do governo britânico (HTML + Sass + JS opcional) | npm; macros Nunjucks | não é React; padrões copiáveis | 26/39 sem JS; **0** `style=` | **resumo de erros, erro entre dica e campo** |
 | 2.2 | MOJ Frontend | extensão do GOV.UK para sistemas internos (back-office) | npm; Nunjucks | idem | 23/36 sem JS; 0 `style=` nos templates | **filtros selecionados como links, progress bar, timeline** |
@@ -34,7 +34,7 @@
 | 2.10 | visx 4 | primitivas SVG para gráficos + registry + a11y | npm; registry GitHub | React 18/19 | `@visx/shape`: 0 `style={`; registry: 17/23 `style={` | **painel em SVG renderizado no servidor** |
 
 ### 0.2 Sites (10)
-| # | Item | O que é | Licença · preço | Agentes: MCP · `llms.txt` | Para a K2CON |
+| # | Item | O que é | Licença · preço | Agentes: MCP · `llms.txt` | Para um produto com área logada |
 |---|---|---|---|---|---|
 | 1.1 | Atlassian Design System | DS do Jira/Confluence | pacotes `@atlaskit/*` Apache-2.0 | MCP hospedado + `npx -y @atlaskit/ads-mcp` · 5,8 KB + `llms-full` 576 KB | Lozenge para status não numérico |
 | 1.2 | Shopify Polaris | DS do admin da Shopify, agora em web components | Polaris React **descontinuado** | — · o site devolve HTML | não |
@@ -288,49 +288,49 @@ Pela definição do Baseline, "amplo" chega 30 meses depois do "recente"; para o
   - `designsystem.digital.gov/llms.txt`;
   - `nextjs.org/docs/app/guides/forms.md`.
 - **Dados:** pacote npm `web-features` 3.44.0 (`data.json`, status Baseline); registro npm (`@atlaskit/*`, `@material/web`, `@shopify/polaris`, `@primer/mcp`, `@carbon/web-components`, `@stripe/ui-extension-sdk`, `geist`, `@vercel/geistcn`, `nuqs`); API do GitHub (licença, último push, arquivado/movido).
-- **Estudo de caso K2CON** (só leitura): `docs/diario/execucoes/arquivo/feat-ux-parceiros--MELHORIAS.md`, `arquivo/feat-design-system-polimento--MELHORIAS.md`, `docs/arquitetura/DESIGN_SYSTEM.md` (trechos), lista de `packages/ui/src/components/`, trechos de `campo.tsx` e `tabela-dados.tsx` (grep); `git log -1` = `7bd557d`.
+- **Estudo de caso num produto real** (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3).
 
 ---
 
-## 6. Aplicações para a K2CON
+## 6. Lições gerais para back-office sem JS obrigatório (reescrita de 2026-10-28)
 
-> O que já está no main `7bd557d` e **não** se repete aqui: `input-group`, `GavetaFiltros`, `LimparFiltros`, `estilo.chips`, zona de perigo, `@coss`/`@reui`, `dicasDeCampo`, `NestaPagina`, envio único, e2e que reprova `style=`. Cada recomendação aponta o item do backlog (`feat-ux-parceiros--MELHORIAS.md`). Tudo é [INFERÊNCIA] apoiada na evidência citada.
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico; saíram o commit, os itens do backlog dele (B1…B18), os nomes de componentes, arquivos e linhas internos. Ficam as recomendações e a evidência citada. Tudo é [INFERÊNCIA] apoiada na evidência indicada. Antes/depois no MD de execução da frente F.
 
-### R1 — B1 (P0): erro por campo vindo do servidor, sem JS — por uma Server Action intermediária
-- **Problema:** hoje o formulário faz POST direto para a API (rewrite `/api/*`), que responde com redirecionamento e mensagem no cookie de uso único; o erro só aparece no `Flash`, e o cookie (~4 KB) não comporta campos + valores.
-- **Proposta:** o `<form action={acao}>` aponta para uma **Server Action** do Next. Ela chama a API do lado do servidor (como o `lib/api.ts` já faz nas leituras) e devolve `{ campos: {nome: mensagem}, valores }` por `useActionState`; a página renderiza de novo com erros e valores. A doc do Next diz que Server Functions com `bind` "suportam melhoria progressiva", e os guias do Conform e do TanStack Form usam exatamente esse caminho [LIDO]. **Funcionar sem JS no Portal precisa ser provado** no e2e sem JS que já existe antes de migrar tudo [NÃO TESTADO]. Atenção: a CSRF atual (`<Csrf>`) precisa ser repassada pela action, e a Server Action tem a própria checagem de origem [NÃO CONFIRMADO para a configuração da K2CON].
+### R1 — Erro por campo vindo do servidor, sem JS — por uma Server Action intermediária
+- **Problema comum:** o formulário faz POST direto para a API (rewrite `/api/*`), que responde com redirecionamento e mensagem no cookie de uso único; o erro só aparece num aviso no topo, e o cookie (~4 KB) não comporta campos + valores.
+- **Proposta:** o `<form action={acao}>` aponta para uma **Server Action** do Next. Ela chama a API do lado do servidor e devolve `{ campos: {nome: mensagem}, valores }` por `useActionState`; a página renderiza de novo com erros e valores. A doc do Next diz que Server Functions com `bind` "suportam melhoria progressiva", e os guias do Conform e do TanStack Form usam exatamente esse caminho [LIDO]. **Funcionar sem JS precisa ser provado** num e2e sem JS antes de migrar tudo [NÃO TESTADO]. Atenção: a proteção CSRF existente precisa ser repassada pela action, e a Server Action tem a própria checagem de origem [NÃO CONFIRMADO para a configuração de cada produto].
 - **Contrato de erro (API):** `{"campos": {"cnpj": {"codigo": "digito_verificador", "mensagem": "…"}}}`, com uma mensagem **por regra** (Baymard: 4–7 por campo complexo). No login e na redefinição de senha, mensagem genérica, para não revelar se a conta existe [LIDO Baymard].
 - **Na página (padrão GOV.UK)** [LIDO]:
   - `<title>` começando por "Erro: ";
   - resumo no topo dentro de `role="alert"`, com links `#id-do-campo`;
   - valores repostos, nunca a senha.
-  Com JS (no `public/app.js`, ~30 linhas no modelo do `error-summary.mjs`): foco no resumo ao carregar e, no clique, rolar até o **rótulo** antes de focar o campo.
-- **Biblioteca:** o Conform só vale se a validação passar a existir em TypeScript; com a regra no Rust, adote **o formato** (`reply` com `error` por campo + valores), não o pacote. O TanStack Form não serve aqui (não promete funcionar sem JS).
+  Com JS (~30 linhas no modelo do `error-summary.mjs`): foco no resumo ao carregar e, no clique, rolar até o **rótulo** antes de focar o campo.
+- **Biblioteca:** o Conform só vale se a validação passar a existir em TypeScript; com a regra em outra linguagem (ex.: Rust), adote **o formato** (`reply` com `error` por campo + valores), não o pacote. O TanStack Form não serve aqui (não promete funcionar sem JS).
 
-### R2 — B6: erro **entre a dica e o campo**, em todas as larguras
-- O GOV.UK põe a mensagem de erro **acima** do campo, entre a dica e o input (`input/template.njk`), para todos os tamanhos de tela, e o `aria-describedby` junta dica e erro [LIDO]. Isso resolve o "teclado e autofill cobrem o erro abaixo" do B6 sem regra especial para celular.
-- Mudança em um único lugar: o `campo.tsx` do `@k2con/ui`, cujo `Rodape` hoje renderiza descrição e erro **depois** do controle (linhas 31–36) [LIDO, só leitura]. O teste com pessoas a 375 px que o backlog pede continua sendo bom, mas agora há evidência de um design system testado em escala para começar.
+### R2 — Erro **entre a dica e o campo**, em todas as larguras
+- O GOV.UK põe a mensagem de erro **acima** do campo, entre a dica e o input (`input/template.njk`), para todos os tamanhos de tela, e o `aria-describedby` junta dica e erro [LIDO]. Isso resolve o "teclado e autofill cobrem o erro abaixo" sem regra especial para celular.
+- A mudança fica num único lugar: o componente de campo que hoje renderiza descrição e erro **depois** do controle. O teste com pessoas a 375 px continua sendo bom, mas já há evidência de um design system testado em escala para começar.
 
-### R3 — B15 + B14: contrato de URL com `nuqs/server` e chips por filtro, sem JS no cliente
-- Um módulo `lib/url-lista.ts` define, por lista, os parsers (`pagina` inteiro ≥ 1, `ordem` em lista fechada, `direcao` `asc|desc`, filtros) e um `createSerializer` com **`urlKeys` em português** e `clearOnDefault` (tira da URL o que está no padrão) [LIDO `nuqs/server`].
-  - `TabelaDados`/`PaginacaoLinks` passam a gerar os links por ele.
-  - **"Remover este filtro"** vira `serializar(atual, { situacao: null })`: o B14 sai quase de graça.
+### R3 — Contrato de URL com `nuqs/server` e chips por filtro, sem JS no cliente
+- Um módulo de URL de lista define, por lista, os parsers (`pagina` inteiro ≥ 1, `ordem` em lista fechada, `direcao` `asc|desc`, filtros) e um `createSerializer` com **`urlKeys` em português** e `clearOnDefault` (tira da URL o que está no padrão) [LIDO `nuqs/server`].
+  - tabela e paginação por links passam a gerar os links por ele.
+  - **"Remover este filtro"** vira `serializar(atual, { situacao: null })`: o chip por filtro sai quase de graça.
   - O mesmo arquivo serve depois para `useQueryStates` numa tela com JS, sem quebrar links salvos.
 - **Visual dos chips** [LIDO MOJ, Stripe]:
   - filtros selecionados agrupados por categoria, cada um como `<a>` com texto escondido "Remover filtro: …";
-  - o "Limpar filtros (N)" existente fica ao lado;
+  - o "Limpar filtros (N)" fica ao lado;
   - opcional: chip **sugerido** ("+ Situação") como `<details>` com links das opções (padrão Stripe, sem JS).
 - Custo: o nuqs entra como dependência só do servidor nessas telas [INFERÊNCIA; medir o bundle depois do build].
 
-### R4 — B5: rastreador de status (indicação → venda → comissão → pagamento) e histórico
+### R4 — Rastreador de status (indicação → venda → comissão → pagamento) e histórico
 - **Etapas fixas:** `<ol>` no modelo do **MOJ progress-bar**, com `aria-current="step"` na etapa atual, ícone de concluída e rótulo; texto escondido "concluída"/"não concluída" no modelo do **USWDS step indicator** [LIDO].
 - **Histórico** (quem mudou o quê): o **MOJ timeline**, com título do evento, "por …" e `<time datetime>` [LIDO].
-- **Regras de cor** (Carbon) [LIDO]: cor + ícone ou forma + texto; contraste 3:1 entre os status e contra o fundo; distinguível em cinza; no máximo 5–6 status. O `Selo` já tem texto: falta o ícone ou forma e conferir o 3:1 entre os tons na vitrine (`contraste.ts`).
-- Tudo sem JS e sem `style`; depende das datas por etapa na API (como o backlog diz).
+- **Regras de cor** (Carbon) [LIDO]: cor + ícone ou forma + texto; contraste 3:1 entre os status e contra o fundo; distinguível em cinza; no máximo 5–6 status. Um selo com texto ainda precisa de ícone ou forma e de conferência do 3:1 entre os tons.
+- Tudo sem JS e sem `style`; depende das datas por etapa na API.
 
-### R5 — B4 + B16: painel em SVG renderizado no servidor, com limiares legíveis
+### R5 — Painel em SVG renderizado no servidor, com limiares legíveis
 - **Desenho** (Carbon + Apple) [LIDO]:
-  - o que pede ação no topo (o painel já faz isso);
+  - o que pede ação no topo;
   - poucas métricas e mesma cor por série;
   - **título-resumo em texto** por bloco ("3 comissões vencem esta semana");
   - comparação com o mês anterior como **indicador diferencial**: sinal +/− e seta, cor opcional.
@@ -340,27 +340,26 @@ Pela definição do Baseline, "amplo" chega 30 meses depois do "recente"; para o
   - não instalar os gráficos do registry: medem o contêiner com JS e escrevem `style` [MEDIDO].
 - **Limiares** (crise/ruim/neutro/bom) seguem sendo decisão de negócio; quando vierem, o `threshold-chart` do registry visx é a referência de desenho.
 
-### R6 — B3 + B7: tabela com cabeçalho de linha, ações enxutas e celular por tarefa
-- **Primeira coluna** = identificador legível (nome do parceiro, nº da venda) marcado como `<th scope="row">` (NN/g; contrato da DataTable do Primer) [LIDO]: o leitor de tela anuncia a linha pelo nome. Hoje o `TabelaDados` marca só os cabeçalhos de coluna (`scope="col"`, `tabela-dados.tsx:72`) e não há `scope="row"` no arquivo [LIDO, só leitura].
+### R6 — Tabela com cabeçalho de linha, ações enxutas e celular por tarefa
+- **Primeira coluna** = identificador legível (nome, nº da venda) marcado como `<th scope="row">` (NN/g; contrato da DataTable do Primer) [LIDO]: o leitor de tela anuncia a linha pelo nome. Um componente de tabela que marca só `scope="col"` perde isso [padrão comum; verificar em cada produto].
 - **Ações por linha:** 1–2 visíveis; as demais num `<details>` "Ações" (NN/g) [LIDO]. O `button-menu` do MOJ precisa de JS, por isso fica o `<details>`.
 - **Ações em lote, se o negócio pedir, sem JS:** checkboxes na tabela com o atributo **`form="acoes-lote"`** apontando para um formulário fora da tabela. Assim não há formulário aninhado com os formulários de cada linha [INFERÊNCIA; HTML padrão].
-- **B3** (cartão no celular com 3–4 colunas-chave + `<details>` "Mais dados"): as quatro tarefas da NN/g ajudam a escolher as colunas com quem usa — achar, comparar, ver uma linha e agir.
+- **Cartão no celular** com 3–4 colunas-chave + `<details>` "Mais dados": as quatro tarefas da NN/g ajudam a escolher as colunas com quem usa — achar, comparar, ver uma linha e agir.
 
-### R7 — B8: `popover` e `<dialog>` declarativos — o suporte agora está medido
+### R7 — `popover` e `<dialog>` declarativos — o suporte agora está medido
 - O `<dialog>` é Baseline amplo; o `popover` é recente (2025-01-27); os *invoker commands* (`<button commandfor="d" command="show-modal">`, abrir modal **sem script**) são Baseline recente desde **2025-12-12** (Chrome 135, Firefox 144, Safari 26.2); `<select>` personalizável e *anchor positioning* **não** são Baseline [MEDIDO `web-features` 3.44.0].
-- **Regra proposta:** usar `commandfor`/`popover` só onde existe caminho alternativo (link para página ou `<details>`) até virar Baseline amplo (~2028-06), porque um parceiro com iOS anterior ao 26.2 não abriria o diálogo. Para sanfonas exclusivas, `<details name="…">` já é seguro (desde 2024-09).
-- Atualizar a linha do B8 no backlog: "suporte não reconferido" → medido nesta data.
+- **Regra proposta:** usar `commandfor`/`popover` só onde existe caminho alternativo (link para página ou `<details>`) até virar Baseline amplo (~2028-06), porque quem usa iOS anterior ao 26.2 não abriria o diálogo. Para sanfonas exclusivas, `<details name="…">` já é seguro (desde 2024-09).
 
-### R8 — B18 + mensagens: estado vazio por motivo e toast × banner
-- **Vazio:** os três motivos do backlog (sem dados, filtro sem resultado, sem permissão) se combinam com os tipos do Geist [LIDO]: primeiro uso = *blank slate* com a ação de criar; *informational* com link para o manual (Materiais/Treinamentos já existem); filtro sem resultado = "Limpar filtros (N)".
+### R8 — Estado vazio por motivo e toast × banner
+- **Vazio:** os três motivos (sem dados, filtro sem resultado, sem permissão) se combinam com os tipos do Geist [LIDO]: primeiro uso = *blank slate* com a ação de criar; *informational* com link para o manual; filtro sem resultado = "Limpar filtros (N)".
 - **Mensagens** (Stripe) [LIDO]:
   - **toast** só confirma ação feita pela pessoa, em até 30 caracteres ("Indicação enviada");
   - **banner** persistente para o que exige ação, como pendência de documento ou termos novos;
-  - erro de formulário nunca em toast (o DESIGN_SYSTEM §6 já diz isso; agora com fonte externa).
+  - erro de formulário nunca em toast (agora com fonte externa).
 
 ### R9 — Formulário: detalhes que custam pouco
-- **Obrigatório e opcional:** marcar os dois explicitamente (Baymard: só 14% fazem) — confira se o "aviso de obrigatórios" do F6 também escreve "(opcional)" nos opcionais [LIDO Baymard].
-- **B2 (CNPJ alfanumérico):** a regra do GOV.UK "ignore espaços e pontuação em números e códigos" é a mesma que a API precisa seguir **sem apagar letras**: normalizar pontuação, nunca descartar `[A-Z]` [LIDO GOV.UK].
+- **Obrigatório e opcional:** marcar os dois explicitamente (Baymard: só 14% fazem) — confira se o aviso de obrigatórios também escreve "(opcional)" nos opcionais [LIDO Baymard].
+- **CNPJ alfanumérico:** a regra do GOV.UK "ignore espaços e pontuação em números e códigos" é a mesma que a API precisa seguir **sem apagar letras**: normalizar pontuação, nunca descartar `[A-Z]` [LIDO GOV.UK].
 - **Validação inline** (só com JS, depois de R1): nos campos de tamanho fixo (CPF, CNPJ, CEP, telefone), validar quando o tamanho fecha; nos outros, ao sair do campo; erro some ao corrigir (Baymard) [LIDO].
 - **Lista longa em `<select>`** (administradoras, parceiros), se um dia incomodar: o **combo box do USWDS** mostra como melhorar o `<select>` nativo sem perder o funcionamento sem JS e sem escrever `style` [LIDO/MEDIDO].
 - **CEP → cidade/UF:** só se houver formulário de endereço, e no servidor, numa segunda etapa, para não depender de JS nem de serviço externo no navegador [INFERÊNCIA].
@@ -375,4 +374,17 @@ Pela definição do Baseline, "amplo" chega 30 meses depois do "recente"; para o
 3. R1 (spike com uma tela e o e2e sem JS; depois a API devolve `campos`).
 4. R6 (`scope="row"` e ações).
 5. R4 e R5, quando a API trouxer as datas e o negócio decidir os limiares.
-6. R7, R8 e R9 entram como regras do DESIGN_SYSTEM.
+6. R7, R8 e R9 entram como regras do sistema de design.
+
+Conceitos que generalizam estas lições: [28 — formulários](design/conceitos/28-formularios.md), [30 — erro e recuperação](design/conceitos/30-erro-e-recuperacao.md), [23 — dados densos](design/conceitos/23-dados-densos.md), [32 — busca e filtros](design/conceitos/32-busca-e-filtros.md), [29 — estados e retorno](design/conceitos/29-estados-e-retorno.md).
+
+---
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Dados densos: tabelas, gráficos e painéis](design/conceitos/23-dados-densos.md) — Layout e composição de página
+- [Formulários (como pedir: campo, rótulo, ordem, validação)](design/conceitos/28-formularios.md) — UX design
+<!-- indice:fim -->

@@ -59,3 +59,11 @@ Preloader; sitemap + JSON-LD + canonical; reduced-motion completo (ticker, diagr
 `content-visibility:auto` + `contain-intrinsic-size` realista; View Transitions para navegação; `100svh`;
 consolidar CSS duplicado (hifenização, mockups); `?text=` nos links wa.me.
 **Baixa:** globo cobe se houver narrativa global; AVIF/WebP menores; eslint/testes.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Benchmarking e repertório](design/conceitos/62-benchmarking-e-repertorio.md) — Processo (transversal)
+<!-- indice:fim -->

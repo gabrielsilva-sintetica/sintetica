@@ -1,5 +1,7 @@
 # Pesquisa de sites, apps e links com computação terceirizada (VM do Colab)
 
+> Sobe para: [toolkits/](../README.md).
+
 ```
 criado em:   2026-10-24, rodada 8 (doc 32), a pedido do humano: "estude o modelo [...] do Prompt-Lens, que usa máquina
              virtual do Colab + scripts inteligentes para terceirizar a computação [...] para diminuir ao máximo o uso de
@@ -84,6 +86,7 @@ recebe arquivos por `sources` (inline até 75 KB, GCS, repositório do GitHub), 
 | `vm.sh` | WSL | ações `abre`, `paginas`, `links`, `estado`, `traz`, `para`; o cabeçalho é a ajuda |
 | `vm_paginas.py` | VM | Chromium 1440×900 e 375×812, captura da primeira dobra, `AUDITORIA_JS`, rede de imagens, `_resumo.tsv` |
 | `vm_links.py` | VM | status, URL final, `Last-Modified`, tamanho, `/llms.txt` (descarta HTML servido como 200), `/llms-full.txt`, robôs de IA bloqueados no `robots.txt` |
+| `vm_medir.py` | VM | medidas de layout só por DOM, a partir de `tarefas.json` (`slug`, `url`, `largura`, `modo`): `form` = px rótulo→campo e campo→próximo rótulo (Gestalt, conceito 11); `heroi` = posição do `h1`, da maior mídia e do 1º CTA na 1ª tela (equilíbrio, conceito 13). Sem `vm.sh` próprio: subir com `colab upload` e disparar destacado (ver `docs/diario/execucoes/indice-A-formato--MD_EXECUCAO.md`, auditoria 2) |
 | `agente/tarefa-pesquisa.md` | sandbox do Gemini | a mesma pesquisa como tarefa de agente gerenciado |
 
 Versões fixas, todas com mais de 2 semanas: `playwright` 1.63.0 (PyPI, 2026-09-15), `requests` 2.34.2 (2026-05-14),

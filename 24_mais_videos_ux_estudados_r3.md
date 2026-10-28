@@ -17,7 +17,7 @@
 | Vídeos | **21**: 18 de 2025–2026; 3 de 2024 (Y08 de 2024-12, Y10 de 2024-07 e Y21 de 2024-11), mantidos por cobrir erros, notificações e design system com texto-base claro |
 | Fontes | 4 transcrições oficiais (Apple) · 15 com texto-base oficial · 2 só com a descrição detalhada (Baymard) |
 | Canais | Apple Developer 4 · Baymard 6 · NN/g 6 · Chrome for Developers 2 · Figma (Config 2026, Schema 2025) 2 · GOTO/YOW! (Frank Elavsky) 1 |
-| K2CON | lido o `main` em `00627f7` (redesenho "Cume") e a worktree `feat/ux-parceiros-3` (não commitada), só leitura |
+| Produto real | Estudo de caso num produto real (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3). |
 
 ---
 
@@ -411,7 +411,7 @@ Citação (artigo-base): "Design systems require continuous maintenance and over
 - **Uma matriz de tarefas comuns por recursos de acessibilidade,** e só se declara suporte quando todas as tarefas passam (Y06).
 - **Teclado primeiro** (Y07, Y18). O leitor de tela é testado à parte, porque passa onde o teclado falha e vice-versa (Y18).
 - **Deficiência é contexto,** a lacuna entre a pessoa e o ambiente. Dívida de inclusão se registra; personalização e vários sentidos fecham a lacuna (Y05).
-- Texto a 200% sem truncar; movimento que se **modifica** em vez de sumir (Y06). Isso confirma a regra da `feat/ux-parceiros-3`.
+- Texto a 200% sem truncar; movimento que se **modifica** em vez de sumir (Y06). Isso confirma a regra de movimento reduzido já aplicada num produto real.
 
 ### 2.3 Erros e notificações
 - **Mensagem adaptativa, por sub-regra.** O back-end já sabe o que falhou (Y09).
@@ -473,108 +473,88 @@ Citação (artigo-base): "Design systems require continuous maintenance and over
 
 ---
 
-## 4. Aplicações para a K2CON (Portal de Parceiros)
+## 4. Lições gerais para produtos com área logada (reescrita de 2026-10-28)
 
-> **Já existe e não se repete:**
-> - **`main` `00627f7`:**
->   - redesenho "Cume" (DS §1.1): barra lateral grafite, tela dividida, faixas de abertura, pílulas com ícone, rolagem de tabela focável, "Pular para o conteúdo" (`layout-area.tsx:172`);
->   - das frentes ux-1 e ux-2: rótulos verbo + resultado e glossário de **verbos**, chips de filtro, vazio com motivo, erro antes do campo, jornada da comissão.
-> - **`feat/ux-parceiros-3`** (aguardando merge): `:user-invalid`, reduced motion que reduz, `/novidades`, política de Baseline, regras de IA, raio concêntrico, sem hover, skill `modern-web-guidance`.
-> - **Backlog:** B1, B2, B4/B16, B5, B7, B8, B15, B19, B20–B22; itens 9, 11, 12 e 17 do polimento.
-> - **Doc 22 §6:** chrome-devtools-mcp, mrml, ammonia, Typst, Uppy, `role="status"`, limite de arquivo, foco em `outline`, checagens do WebAIM, e-mail e PDF acessíveis.
->
-> **Lido na K2CON, só leitura:**
-> - não há campo de CEP nem endereço no Portal;
-> - não há WebAuthn nem passkeys;
-> - não há busca global;
-> - os assuntos de e-mail da API começam pela marca, por exemplo "K2CON Parceiros — confirme seu novo e-mail" e "Convite — Portal de Parceiros K2CON" (`services/parceiros-api/src/rotas/parceiro.rs:1101–1173`).
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico e listava o
+> estado de um produto específico (o que já existia, o que estava em ramo aguardando merge e o que foi lido no código
+> dele). O MANIFESTO §3 proíbe estudo "para um cliente". As recomendações abaixo mantêm os fatos e as referências aos
+> vídeos (Y01–Y21) e valem para qualquer produto com cadastro, painel e e-mails transacionais. O antes/depois está em
+> `docs/diario/execucoes/indice-F-ligacao-e-fechamento--MD_EXECUCAO.md`.
 
 ### (a) Ferramentas e rotinas
 
-1. **Matriz de acessibilidade por tarefa comum** (Y06, Y07, Y18). Um arquivo `docs/qa/acessibilidade-tarefas.md` com as tarefas comuns do Portal nas linhas:
-   - entrar com 2FA;
-   - indicar um cliente;
-   - ver e filtrar comissões;
-   - enviar documento;
-   - analisar e aprovar cadastro (gestão);
-   - registrar recebimento (gestão).
+1. **Matriz de acessibilidade por tarefa comum** (Y06, Y07, Y18). Um arquivo de QA com as tarefas mais comuns do produto nas linhas (entrar com 2FA; criar um registro; ver e filtrar uma lista; enviar documento; analisar e aprovar; registrar um recebimento).
+   Nas colunas: teclado (teste de um minuto); NVDA e VoiceOver; zoom de 200% e reflow em 320 px; cores forçadas; movimento reduzido; nada só por cor.
 
-   Nas colunas:
-   - teclado (teste de um minuto);
-   - NVDA e VoiceOver;
-   - zoom de 200% e reflow em 320 px;
-   - cores forçadas;
-   - movimento reduzido;
-   - nada só por cor.
-
-   Cada célula fica passa, falha ou não se aplica, com data e o link do defeito. Uma tarefa só fica "acessível" quando todas as colunas passam. Isso **dá forma** ao antigo B11 (roteiro com leitor de tela) e vira o registro da "dívida de inclusão" (Y05).
-2. **Rotina de desempenho com CPU calibrada** (Y16): uma vez por frente, gravar no DevTools as três telas mais usadas (painel do parceiro, comissões, gestão de indicações) com o preset "celular intermediário" calibrado e Slow 4G. Registrar LCP e INP no MD de execução, e o INP de digitar e enviar nos filtros GET. Complementa o `lighthouse_audit` do doc 22 (a)1, que não usa throttling calibrado [INFERÊNCIA].
-3. **Chartability como critério de aceite do painel gráfico** (B4/B16), aplicado antes de instalar qualquer gráfico. As 14 heurísticas críticas formam o checklist do PR (Y18).
+   Cada célula fica passa, falha ou não se aplica, com data e o link do defeito. Uma tarefa só fica "acessível" quando todas as colunas passam. A matriz dá forma a um roteiro de leitor de tela e vira o registro da "dívida de inclusão" (Y05).
+2. **Rotina de desempenho com CPU calibrada** (Y16): uma vez por ciclo, gravar no DevTools as três telas mais usadas com o preset "celular intermediário" calibrado e Slow 4G. Registrar LCP e INP, e o INP de digitar e enviar nos filtros GET. Complementa uma auditoria de Lighthouse sem throttling calibrado [INFERÊNCIA].
+3. **Chartability como critério de aceite de painel gráfico**, aplicado antes de instalar qualquer gráfico. As 14 heurísticas críticas formam o checklist do PR (Y18).
 
 ### (b) Componentes e padrões
 
-1. **E-mails transacionais com a informação primeiro** (Y10, Y01). Na API (`services/parceiros-api`):
-   - assunto começando pela ação ou fato, com a marca no fim: "Confirme seu novo e-mail — K2CON Parceiros", "Você foi convidado para o Portal de Parceiros K2CON";
-   - primeira linha do corpo dizendo o porquê ("Para continuar acessando o Portal, confirme…");
-   - remetente fixo e reconhecível ("K2CON Parceiros").
+1. **E-mails transacionais com a informação primeiro** (Y10, Y01):
+   - assunto começando pela ação ou fato, com a marca no fim ("Confirme seu novo e-mail — Marca", e não "Marca — confirme seu novo e-mail");
+   - primeira linha do corpo dizendo o porquê ("Para continuar acessando, confirme…");
+   - remetente fixo e reconhecível.
 
-   É texto e não depende do MJML do doc 22 (b)1. Pode ir antes.
-2. **Catálogo de mensagens adaptativas para o B1** (Y09, Y08). Quando a API passar a devolver `campos: {nome: {codigo, mensagem}}`, fixar de 4 a 7 códigos por campo complexo, com o texto em pt-BR no front:
+   É texto e não depende de framework de e-mail (MJML, doc 22 (b)1). Pode ir antes.
+2. **Catálogo de mensagens adaptativas** (Y09, Y08). Quando a API devolver `campos: {nome: {codigo, mensagem}}`, fixar de 4 a 7 códigos por campo complexo, com o texto no front:
    - e-mail: falta o @, falta o domínio, espaço no meio;
    - telefone: faltam dígitos, DDD ausente;
-   - CPF/CNPJ: dígito verificador, tamanho, letras no CNPJ alfanumérico, ligado ao B2;
+   - documento fiscal (CPF/CNPJ no Brasil): dígito verificador, tamanho, letras no CNPJ alfanumérico;
    - senha: cada regra em falta;
-   - valor em R$: formato, limite.
+   - valor monetário: formato, limite.
 
    No login, manter a mensagem genérica, a menos que a API tenha limite por IP e por minuto (verificar antes).
-3. **"Em resumo" no topo de termos, privacidade, segurança e regras de comissão** (Y03). Um bloco de 3 a 5 tópicos com destaque visual antes do texto longo. O `NestaPagina` (sumário) já existe; o resumo é o que falta [INFERÊNCIA: textos não auditados linha a linha].
-4. **Frase de segurança junto das ações com dinheiro ou efeito externo** (Y04). Por exemplo, ao registrar recebimento ou aprovar comissão: "O parceiro só é avisado depois que você confirmar", "Nada é pago agora". Complementa o `ConfirmarEnvio`, que já existe.
-5. **Passkeys como melhoria progressiva no `/entrar`** (Y14), em P3, porque depende da API:
+3. **"Em resumo" no topo de termos, privacidade, segurança e regras de comissão ou preço** (Y03). Um bloco de 3 a 5 tópicos com destaque visual antes do texto longo. O sumário da página ajuda a navegar; o resumo é o que costuma faltar [INFERÊNCIA: não auditei texto de nenhum produto linha a linha].
+4. **Frase de segurança junto das ações com dinheiro ou efeito externo** (Y04). Por exemplo, ao registrar um recebimento ou aprovar um pagamento: "A outra parte só é avisada depois que você confirmar", "Nada é pago agora". Complementa a caixa de confirmação.
+5. **Passkeys como melhoria progressiva na entrada** (Y14), com prioridade baixa porque dependem do servidor:
    - `autocomplete="username webauthn"` no campo de e-mail, inofensivo sem JS;
-   - registro e login por WebAuthn no `app.js`, só como melhoria;
+   - registro e login por WebAuthn no script, só como melhoria;
    - página "Segurança da conta" com as passkeys (nome do provedor, último uso, remover);
    - recuperação por e-mail verificado.
 
-   A crate Rust (ex.: `webauthn-rs`) **não foi conferida** quanto a versão e licença [NÃO CONFIRMADO]. O 2FA por app autenticador continua.
-6. **Busca da gestão com escopo** (Y13, Y11), em P3: um campo único em `/admin/busca?q=…&em=…` (GET, sem JS), cobrindo parceiro, indicação e venda, com o escopo **"Tudo" como padrão**. Quando não houver resultado, sugerir os outros escopos e a lista completa. Depende de uma rota na API.
+   Biblioteca de servidor (ex.: `webauthn-rs`, em Rust) **não conferida** quanto a versão e licença [NÃO CONFIRMADO]. O 2FA por app autenticador continua.
+6. **Busca da área de gestão com escopo** (Y13, Y11), prioridade baixa: um campo único em `/admin/busca?q=…&em=…` (GET, sem JS), cobrindo as entidades principais, com o escopo **"Tudo" como padrão**. Quando não houver resultado, sugerir os outros escopos e a lista completa. Depende de uma rota no servidor.
 
-### (c) Regras para o DESIGN_SYSTEM
+### (c) Regras para um sistema de design
 
-1. **Escrita (§6, junto do glossário de verbos):**
+1. **Escrita (junto de um glossário de verbos):**
    - sem enchimento em mensagens do sistema ("simplesmente", "apenas", "rapidamente", "Ops", "Desculpe", exclamação);
    - instrução e notificação começam pelo benefício;
    - **glossário de substantivos** ao lado do de verbos, com três colunas: termo que usamos, termos que evitamos, definição. Por exemplo: indicação × lead × contato; comissão × repasse; cota × parcela (Y01).
 2. **Rubrica de mensagem de erro no PR** (Y08): toda mensagem nova é avaliada em visibilidade, comunicação e eficiência. Proibido "inválido", "incorreto" e "ilegal". A mensagem diz como resolver e o que foi digitado é preservado.
-3. **Notificações e e-mails** (Y10): só o que é relevante e no momento certo, sem repetir. Assunto com o fato na frente. Cada tipo de aviso pode ser desligado na conta, e o link para isso vai no próprio e-mail [INFERÊNCIA: hoje não há preferências de notificação no Portal, NÃO CONFIRMADO].
-4. **Filtros de seleção múltipla** (Y12): se um dia houver, OU dentro do tipo e E entre tipos, e a lógica aparece no resumo ("Situação: Pendente ou Aprovada · Produto: AutoCollection").
+3. **Notificações e e-mails** (Y10): só o que é relevante e no momento certo, sem repetir. Assunto com o fato na frente. Cada tipo de aviso pode ser desligado na conta, e o link para isso vai no próprio e-mail [INFERÊNCIA: depende de o produto ter preferências de notificação; NÃO CONFIRMADO em qualquer produto específico].
+4. **Filtros de seleção múltipla** (Y12): OU dentro do tipo e E entre tipos, e a lógica aparece no resumo ("Situação: Pendente ou Aprovada · Produto: A").
 5. **Busca** (Y11, Y13): nunca entregar uma lista vazia sem dois caminhos (tirar filtro ou escopo, ir para a lista completa, falar com o suporte). Nenhum escopo pré-selecionado.
-6. **Endereço** (Y15), para quando aparecer: CEP primeiro, cidade e UF **abaixo**, com correção manual. Sem JS, o servidor preenche cidade e UF no retorno do envio e pede confirmação.
+6. **Endereço** (Y15): CEP primeiro, cidade e UF **abaixo**, com correção manual. Sem JS, o servidor preenche cidade e UF no retorno do envio e pede confirmação.
 7. **Desempenho percebido** (Y17, Y16):
    - orçamento por tela de LCP abaixo de 2,5 s e INP abaixo de 200 ms, medido com o preset "intermediário" calibrado [INFERÊNCIA: são os limiares "bons" do Core Web Vitals];
    - nada de animação em respostas abaixo de 100 ms;
-   - processos acima de 1 minuto (o B10 da importação) deixam a pessoa sair e avisam ao terminar.
-8. **Densidade de valor** (Y17): telas de trabalho (gestão) são julgadas por valor dividido por tempo e espaço, não pelo número de elementos. Ao redesenhar, comparar o tempo da tarefa antes e depois, não só a aparência.
+   - processos acima de 1 minuto (importação em lote) deixam a pessoa sair e avisam ao terminar.
+8. **Densidade de valor** (Y17): telas de trabalho são julgadas por valor dividido por tempo e espaço, não pelo número de elementos. Ao redesenhar, comparar o tempo da tarefa antes e depois, não só a aparência.
 9. **Três perguntas por tela na revisão de design** (Y19): onde estou (título da tela, não a marca), o que posso fazer (ações daquela tela) e para onde vou (migalhas, voltar). Menu e abas servem para navegar; ações nunca ficam no menu lateral.
-10. **Conteúdo gerado por IA** (Y02), complementando as regras de IA da ux-3: resposta primeiro, listas de verdade, negrito no essencial, sem tom de vendas, e "ver mais" em vez de um parágrafo longo.
+10. **Conteúdo gerado por IA** (Y02): resposta primeiro, listas de verdade, negrito no essencial, sem tom de vendas, e "ver mais" em vez de um parágrafo longo.
 11. **Gráficos** (Y18): título com a conclusão, tabela ao lado, contraste de 3:1 das marcas contra o fundo e 4,5:1 nos textos, padrão ou rótulo além da cor, e nenhuma interação só por mouse.
-12. **Componentes documentados com todos os estados** (Y21): a vitrine mostra habilitado, hover, foco, desabilitado (com motivo), erro e carregando para cada componente do `@k2con/ui`, com um dono nomeado no README do pacote [INFERÊNCIA: a vitrine existe; a cobertura de estados não foi conferida].
+12. **Componentes documentados com todos os estados** (Y21): a vitrine mostra habilitado, hover, foco, desabilitado (com motivo), erro e carregando para cada componente, com um dono nomeado no README do pacote [INFERÊNCIA: a cobertura de estados de cada biblioteca precisa ser conferida].
 
 ### As 5 recomendações mais fortes
-1. **(b)1 E-mails com a informação primeiro:** hoje todo assunto começa pela marca; é texto puro e barato.
+1. **(b)1 E-mails com a informação primeiro:** assunto que começa pela marca esconde a ação; é texto puro e barato.
 2. **(c)1 Escrita sem enchimento + glossário de substantivos,** completando o de verbos.
-3. **(b)2 + (c)2 Mensagens de erro adaptativas por código e rubrica no PR,** preparando o B1 e o B2 (CNPJ com letras).
-4. **(a)1 Matriz de tarefas comuns × recursos de acessibilidade,** que dá forma ao antigo B11 e à dívida de inclusão.
+3. **(b)2 + (c)2 Mensagens de erro adaptativas por código e rubrica no PR,** preparando a validação de campos fiscais (CNPJ com letras).
+4. **(a)1 Matriz de tarefas comuns × recursos de acessibilidade,** que dá forma ao roteiro de leitor de tela e à dívida de inclusão.
 5. **(a)2 + (c)7 Desempenho medido com CPU calibrada e orçamento de LCP/INP por tela.**
 
 **Ordem sugerida:**
 1. (b)1, (c)1 e (c)2, que são só texto.
 2. (a)1 numa sessão manual.
 3. (a)2 e (c)7 no próximo ciclo de QA.
-4. (b)2 junto do B1.
+4. (b)2 junto da validação de campos.
 5. O resto quando surgir a necessidade (gráficos, busca, endereço, passkeys).
 
----
+Conceitos que generalizam estas lições: [28 — formulários](design/conceitos/28-formularios.md), [30 — erro e recuperação](design/conceitos/30-erro-e-recuperacao.md), [52 — mensagens de erro e de sistema](design/conceitos/52-mensagens-de-erro-e-sistema.md), [34 — velocidade de carga](design/conceitos/34-velocidade-de-carga.md), [39 — semântica e nomes](design/conceitos/39-semantica-e-nomes.md), [32 — busca e filtros](design/conceitos/32-busca-e-filtros.md).
 
+---
 ## 5. Limites
 - **Transcrições do YouTube:** continuaram bloqueadas, e só a Apple publica transcrição oficial. Os outros 17 vídeos foram estudados pelo texto-base do mesmo autor ou instituição. Y04 e Y12 só pela descrição detalhada, porque o artigo da Baymard é pago ou não foi achado. O que só foi dito no vídeo não foi visto [NÃO CONFIRMADO].
 - **Texto-base antigo:** os de Y07 (2014), Y10, Y15, Y09 e Y11 (2023–2025) são anteriores aos vídeos; os vídeos os resumem, segundo a descrição.
@@ -584,7 +564,7 @@ Citação (artigo-base): "Design systems require continuous maintenance and over
   - **Into Design Systems e Clarity:** nenhum vídeo encontrado;
   - **Config 2026:** outras palestras (Notion, Mercury, Norbert Health) ficaram de fora por não ter texto;
   - **agentes além do chat:** só Y02 e Y20; o doc 21 W18 e W19 já cobriram.
-- **K2CON:** nada foi alterado nem testado. Os achados [LIDO] vêm de grep e leitura no `main` `00627f7` e na worktree `feat/ux-parceiros-3`.
+- **Produto real:** nada foi alterado nem testado. Os achados [LIDO] vêm de grep e leitura do código dele (identidade omitida).
 
 ## 6. Fontes (acessadas em 2026-10-23)
 - **Vídeos:** os 21 da §0, com link, canal, data de publicação, duração, descrição e capítulos (via `yt-dlp`).
@@ -597,11 +577,31 @@ Citação (artigo-base): "Design systems require continuous maintenance and over
   - github.com/Chartability/POUR-CAF;
   - figma.com/blog/schema-2025-design-systems-recap/ (via WebFetch).
 - **Busca de apoio:** a convenção E/OU de filtros na documentação de Shopify e WooCommerce (Y12) e o artigo de busca com escopo da NN/g (Y13).
-- **K2CON, só leitura:**
-  - `docs/arquitetura/DESIGN_SYSTEM.md` §1.1 e §6;
-  - `docs/diario/execucoes/arquivo/*--MELHORIAS.md`;
-  - `.claude/worktrees/feat-ux-parceiros-3/docs/diario/execucoes/feat-ux-parceiros-3--MELHORIAS.md`;
-  - `packages/ui/src/components/layout-area.tsx`;
-  - `services/parceiros-api/src/email.rs`, `rotas/parceiro.rs` (assuntos de e-mail);
-  - grep por CEP, WebAuthn/passkey e busca global.
+- **Produto real, só leitura:** documento de sistema de design, registros de melhorias, componente de layout, assuntos de e-mail e grep por CEP, WebAuthn/passkey e busca global (caminhos omitidos, MANIFESTO §3).
 - **Doc 22 §6,** para não repetir as recomendações da outra sessão.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Gestalt (proximidade, similaridade, região comum, continuidade, fechamento, figura/fundo, simetria)](design/conceitos/11-gestalt.md) — Design gráfico
+- [Processo de design e brief](design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+- [Densidade de informação](design/conceitos/21-densidade.md) — Layout e composição de página
+- [Dados densos: tabelas, gráficos e painéis](design/conceitos/23-dados-densos.md) — Layout e composição de página
+- [Carga cognitiva e decisão](design/conceitos/24-carga-cognitiva-e-decisao.md) — UX design
+- [Arquitetura de informação e navegação](design/conceitos/25-arquitetura-de-informacao-e-navegacao.md) — UX design
+- [Fluxo e tarefa](design/conceitos/26-fluxo-e-tarefa.md) — UX design
+- [Formulários (como pedir: campo, rótulo, ordem, validação)](design/conceitos/28-formularios.md) — UX design
+- [Erro e recuperação (prevenir, mostrar, corrigir, desfazer)](design/conceitos/30-erro-e-recuperacao.md) — UX design
+- [Busca e filtros](design/conceitos/32-busca-e-filtros.md) — UX design
+- [Toque e modos de entrada (dedo, mouse, teclado, voz)](design/conceitos/33-toque-e-modos-de-entrada.md) — UX design
+- [Resposta à interação (INP) e desempenho percebido](design/conceitos/35-resposta-a-interacao.md) — Qualidade e performance de front-end
+- [Acessibilidade: teclado e foco](design/conceitos/40-teclado-e-foco.md) — Qualidade e performance de front-end
+- [Voz e tom](design/conceitos/45-voz-e-tom.md) — Branding
+- [Título que diz o trabalho](design/conceitos/49-titulo-que-diz-o-trabalho.md) — Copywriting aplicado
+- [Microcopy de ação e rótulo](design/conceitos/51-microcopy-de-acao.md) — Copywriting aplicado
+- [Mensagens de erro e de sistema](design/conceitos/52-mensagens-de-erro-e-sistema.md) — Copywriting aplicado
+- [Texto escaneável e legível](design/conceitos/54-texto-escaneavel.md) — Copywriting aplicado
+- [Pesquisa e teste com usuários](design/conceitos/63-pesquisa-e-teste-com-usuarios.md) — Processo (transversal)
+<!-- indice:fim -->

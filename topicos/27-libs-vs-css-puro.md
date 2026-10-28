@@ -119,11 +119,13 @@ document.querySelectorAll('[data-island]').forEach(el => io.observe(el));
 Docs: 01, 02, 03 (o que vale adotar), 04, 06 §1/§2, 07 §3, 08 (tabela final), 10 §9/§10.2, 11 §0/§3/§4/§6/§9/§10/§14/§C, 12 §2-§3.
 Repos: `repos_ref/lenis`, `repos_ref/cobe`, `repos_ref/motion`, `repos_ref/react-bits`, `repos_ref/embla-carousel`, `repos_ref/auto-animate`, `repos_ref/next-view-transitions`.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Movimento](../design/conceitos/09-movimento.md)
-- [Ritmo e repetição (consistência e sistema)](../design/conceitos/12-ritmo-e-repeticao.md)
-<!-- design:fim -->
+- [Animação e transição](../design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Resposta à interação (INP) e desempenho percebido](../design/conceitos/35-resposta-a-interacao.md) — Qualidade e performance de front-end
+- [Fronteira cliente/servidor e modo de renderização](../design/conceitos/37-fronteira-cliente-servidor.md) — Qualidade e performance de front-end
+- [Sistema de design: do brandbook aos tokens](../design/conceitos/46-sistema-de-design.md) — Branding
+<!-- indice:fim -->

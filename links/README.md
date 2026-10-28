@@ -1,5 +1,7 @@
 # links/ — massas de links por tema
 
+> Sobe para: [índice geral](../README.md).
+
 Links úteis que a base já estudou, um arquivo por tema, para um agente (ou pessoa) achar a referência certa sem abrir os
 docs. Cada link aparece com o doc que o estudou: **o estudo está lá**; aqui é o catálogo.
 

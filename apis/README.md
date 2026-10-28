@@ -1,5 +1,7 @@
 # apis/ — APIs abertas úteis para o agente
 
+> Sobe para: [índice geral](../README.md).
+
 APIs que um agente de otimização de front-end pode consultar para decidir com dado (suporte de navegador, versão de
 pacote, licença, métrica de campo). **Quem atualiza:** o orquestrador. **Formato:** tabela-resumo + uma seção por API
 com endpoint, autenticação, limite, exemplo `curl` e o doc que usou. Segredos sempre por variável de ambiente.

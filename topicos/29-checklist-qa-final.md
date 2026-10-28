@@ -135,7 +135,7 @@ Rotina: (1) automático no CI (build, size-limit, Lighthouse CI, axe, links queb
 - [ ] Safari iOS e Firefox testados; impressão (se aplicável).
 
 
-**Acréscimo de 2026-10-24 (doc 35, aplicação real na K2CON):**
+**Acréscimo de 2026-10-24 (doc 35, aplicação real num produto):**
 - [ ] `x-vercel-id` (ou equivalente): borda e função na mesma região da API e do banco.
 - [ ] Buscas de Server Component em paralelo (`Promise.all`), série só quando a sessão decide redirect.
 - [ ] Otimização de bundle medida antes **e depois**; `page_client-reference-manifest.js` diz quem puxa cada chunk.
@@ -151,12 +151,16 @@ Docs: 03, 06 §0/§1/§2/§4, 07 §1.1/§1.2/§2.5/§2.6/§3.2/§3.9/§4/§5, 08
 
 Corrigido em 2026-10-01: o teste de overflow horizontal usa `scrollWidth === clientWidth` (não `innerWidth`, por causa da barra de rolagem) e o item de cabeçalhos ganhou a ressalva sobre CSP/nonce e `npm audit` (starter_kit/TESTADO.md, starter_kit/nextjs/TESTADO.md).
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Contraste](../design/conceitos/07-contraste.md)
-- [Hierarquia](../design/conceitos/14-hierarquia.md)
-- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md)
-<!-- design:fim -->
+- [Contraste](../design/conceitos/07-contraste.md) — Design gráfico
+- [Hierarquia](../design/conceitos/14-hierarquia.md) — Design gráfico
+- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+- [Acessibilidade: semântica, estrutura e nomes](../design/conceitos/39-semantica-e-nomes.md) — Qualidade e performance de front-end
+- [Segurança e terceiros (CSP estrita, cabeçalhos, consentimento)](../design/conceitos/42-seguranca-e-terceiros.md) — Qualidade e performance de front-end
+- [Pesquisa e teste com usuários](../design/conceitos/63-pesquisa-e-teste-com-usuarios.md) — Processo (transversal)
+- [Decisão registrada e medição (os pares do treino)](../design/conceitos/64-decisao-registrada-e-medicao.md) — Processo (transversal)
+<!-- indice:fim -->

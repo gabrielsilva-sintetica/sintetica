@@ -1,5 +1,7 @@
 # repos_ref/
 
+> Sobe para: [índice geral](../README.md).
+
 Clones **rasos** (e *sparse* quando o repositório é grande) dos repositórios estudados nos docs numerados. Servem para
 ler código e medir por grep (METODO §5). **Não entram no Git**: cada clone tem o próprio `.git` e a própria licença.
 

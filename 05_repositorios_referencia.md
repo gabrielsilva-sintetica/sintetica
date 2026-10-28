@@ -18,3 +18,11 @@ Encontrados por busca na web (resultados de busca; não clonei nem auditei o có
 2. Clonar `DavidHDev/react-bits` e comparar o componente de pontos/grade com a implementação do Web Star.
 3. Ler a especificação CSS Scroll-driven Animations (MDN: `animation-timeline`) para o caminho "zero libs".
 4. Abrir o Web Star num navegador com DevTools > Performance para medir FPS do canvas e custo do Lenis.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Animação e transição](design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+<!-- indice:fim -->

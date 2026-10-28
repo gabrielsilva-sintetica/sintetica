@@ -151,10 +151,13 @@ Corrigido em 2026-10-01: o trap de Tab manual (circular + `preventDefault` sempr
 ## Fontes
 Docs: 03, 04 §8, 06 §3, 07 §1.2/§2.2/§3.2/§3.5/§3.14, 09. Padrão de skip-link: 07 §2.1.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Gestalt (proximidade, similaridade, continuidade, fechamento, figura/fundo, simetria)](../design/conceitos/11-gestalt.md)
-<!-- design:fim -->
+- [Gestalt (proximidade, similaridade, região comum, continuidade, fechamento, figura/fundo, simetria)](../design/conceitos/11-gestalt.md) — Design gráfico
+- [Arquitetura de informação e navegação](../design/conceitos/25-arquitetura-de-informacao-e-navegacao.md) — UX design
+- [Toque e modos de entrada (dedo, mouse, teclado, voz)](../design/conceitos/33-toque-e-modos-de-entrada.md) — UX design
+- [Acessibilidade: teclado e foco](../design/conceitos/40-teclado-e-foco.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

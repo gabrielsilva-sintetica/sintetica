@@ -139,11 +139,11 @@ Moedas de coleção possuem duas faces indissociáveis:
 - [ ] O layout quebra harmoniosamente em telas estreitas (320px) sem overflow horizontal?
 - [ ] A terminologia respeita as diretrizes de compliance do projeto (sem ambiguidades regulatórias)?
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Alinhamento](../design/conceitos/06-alinhamento.md)
-- [Hierarquia](../design/conceitos/14-hierarquia.md)
-<!-- design:fim -->
+- [Alinhamento](../design/conceitos/06-alinhamento.md) — Design gráfico
+- [Hierarquia](../design/conceitos/14-hierarquia.md) — Design gráfico
+<!-- indice:fim -->

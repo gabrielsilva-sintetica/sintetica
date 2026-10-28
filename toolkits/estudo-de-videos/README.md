@@ -1,5 +1,7 @@
 # Estudo de vídeos com computação terceirizada (VM do Colab, sites de legenda, agente gerenciado)
 
+> Sobe para: [toolkits/](../README.md).
+
 > Criado em 2026-10-24 (rodada 8, [doc 31](../../31_rodada8_videos.md)), a pedido do humano: *estudar o modelo de
 > treino do Prompt-Lens (VM do Colab + scripts) e adaptar para terceirizar a computação; legenda e descrição bastam em
 > 99% dos casos; quadros só do trecho que precisa ser visto.* Modelo de origem: `C:\dev\VELUNA\tools\colab`

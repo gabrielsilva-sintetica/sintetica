@@ -212,12 +212,12 @@
 | `mcp/catalogo.md` + `mcp/mcp.json.exemplo` | Nuxt UI (HTTP), Chakra UI, Flowbite e Eldora acrescentados; Blueprint como pago |
 | `links/componentes.md` | as 10 bibliotecas, com status conferido |
 
-## 4. Aplicações para a K2CON (Portal de Parceiros)
-Sem repetir o DS (main `d82ef2a`), o backlog nem as listas dos docs 22–32.
+## 4. Lições gerais para produtos com sistema de design (reescrita de 2026-10-28)
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico; saíram o inventário e os identificadores dele (MANIFESTO §3). Ficam as recomendações, válidas para qualquer produto com área logada. Antes/depois no MD de execução da frente F.
 
 **(a) Fazer já**
-1. **Pacote de contexto do DS da K2CON** no padrão das bibliotecas: `llms.txt` (mapa do DS), uma skill
-   `k2con-ds` (papéis de cor, escala por papel, variantes de botão, regras de escolha de componente) e o brief em
+1. **Pacote de contexto do sistema de design** no padrão das bibliotecas: `llms.txt` (mapa do sistema), uma skill
+   própria do sistema (papéis de cor, escala por papel, variantes de botão, regras de escolha de componente) e o brief em
    arquivo — para que qualquer branch feita por agente (Claude Code ou Antigravity) repita o sistema.
 2. **Revisão de design por conceito** antes de aceitar branch de interface: skill `revisao-de-design`
    (`toolkits/direcao-de-design`) + detector.
@@ -231,10 +231,10 @@ Sem repetir o DS (main `d82ef2a`), o backlog nem as listas dos docs 22–32.
 **(c) Arquitetura**
 5. Avaliar `popover`, `<dialog>` e anchor positioning em CSS (como a daisyUI) para menus e diálogos **sem JS
    obrigatório**, com fallback; conferir Baseline antes.
-6. Metadados por componente do DS (categoria, tags, complexidade) num JSON gerado — catálogo para agentes sem MCP.
+6. Metadados por componente do sistema (categoria, tags, complexidade) num JSON gerado — catálogo para agentes sem MCP.
 
-**(d) Padrões de grandes marcas para o Portal**
-7. Nenhuma biblioteca de efeito entra no Portal sem passar por tokens e movimento reduzido (Eldora e Flowbite falham;
+**(d) Padrões de grandes marcas para uma área logada**
+7. Nenhuma biblioteca de efeito entra na área logada sem passar por tokens e movimento reduzido (Eldora e Flowbite falham;
    SmoothUI e Kokonut servem de referência de tratamento).
 
 ## 5. Limites
@@ -251,3 +251,26 @@ Sem repetir o DS (main `d82ef2a`), o backlog nem as listas dos docs 22–32.
   daisyui.com/blueprint/ · chakra-ui.com/docs/get-started/ai/mcp-server · intentui.com/docs/getting-started/installation ·
   kokonutui.com/docs · smoothui.dev/docs · eldoraui.site/docs · tweakcn.com.
 - Sondagem por `curl` na VM (`/llms.txt`, `/llms-full.txt`, `/r/registry.json`, páginas de MCP) de cada domínio.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Elementos de forma: ponto, linha, plano](design/conceitos/01-elementos-de-forma.md) — Design gráfico
+- [Cor](design/conceitos/02-cor.md) — Design gráfico
+- [Espaço negativo e figura/fundo](design/conceitos/03-espaco-negativo.md) — Design gráfico
+- [Textura e padrão](design/conceitos/04-textura-e-padrao.md) — Design gráfico
+- [Tipografia](design/conceitos/05-tipografia.md) — Design gráfico
+- [Alinhamento](design/conceitos/06-alinhamento.md) — Design gráfico
+- [Contraste](design/conceitos/07-contraste.md) — Design gráfico
+- [Ênfase e ponto focal](design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Escala e proporção](design/conceitos/10-escala-e-proporcao.md) — Design gráfico
+- [Gestalt (proximidade, similaridade, região comum, continuidade, fechamento, figura/fundo, simetria)](design/conceitos/11-gestalt.md) — Design gráfico
+- [Ritmo e repetição](design/conceitos/12-ritmo-e-repeticao.md) — Design gráfico
+- [Hierarquia](design/conceitos/14-hierarquia.md) — Design gráfico
+- [Grid e sistemas de organização](design/conceitos/15-grid-e-sistemas.md) — Design gráfico
+- [Processo de design e brief](design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+- [Animação e transição](design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Sistema de design: do brandbook aos tokens](design/conceitos/46-sistema-de-design.md) — Branding
+<!-- indice:fim -->

@@ -184,3 +184,11 @@ Busca focada não trouxe um repo melhor que o **DotGrid do React Bits** + o canv
 - Estado inicial do SSR deve ser visível/neutro (evitar `opacity:0` que depende de JS); `initial={false}` ou `@supports` para progressive enhancement.
 - Pesados com `next/dynamic` + IntersectionObserver; reservar tamanho do canvas contra CLS.
 - Reduced-motion em camadas: Lenis (`respectReducedMotion`), `MotionConfig reducedMotion="user"`, `@media (prefers-reduced-motion)` no CSS, e frame estático nos canvas.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Animação e transição](design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+<!-- indice:fim -->

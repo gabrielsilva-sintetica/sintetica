@@ -128,10 +128,12 @@ Corrigido em 2026-10-01: `hover:hover and pointer:fine` descreve só o dispositi
 Docs: 01, 02 §5, 03, 06 §3, 07 §1.4/§2.1/§3.2/§3.5/§3.14, 08 §1, 09 (UI, dívidas), 10 §8, 11 §6.
 Repos: `repos_ref/lenis`, `repos_ref/smolcss` (aviso de scroll hijack), `repos_ref/embla-carousel`.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Movimento](../design/conceitos/09-movimento.md)
-<!-- design:fim -->
+- [Animação e transição](../design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Estados e retorno (vazio, carregando, sucesso, parcial)](../design/conceitos/29-estados-e-retorno.md) — UX design
+- [Toque e modos de entrada (dedo, mouse, teclado, voz)](../design/conceitos/33-toque-e-modos-de-entrada.md) — UX design
+<!-- indice:fim -->

@@ -1,5 +1,7 @@
 # Starter Next.js 15 para landing pages
 
+> Sobe para: [starter_kit/](../README.md).
+
 Template genérico: Next 15 (App Router) + React 19 + TypeScript strict. **Sem Tailwind e sem libs de animação** (só CSS + IntersectionObserver). Lenis é opcional e vem desligado. Conteúdo sempre no HTML do servidor; efeitos são melhoria.
 
 Verificação feita: ver `TESTADO.md`. First Load JS da home: 105 kB.
@@ -94,3 +96,7 @@ styles/                 components.css (ui) e sections.css, ambos em @layer comp
 | 23 formulários | `ContactForm.tsx`, `lib/contact.ts`, `app/api/contact/route.ts` |
 | 28 receita landing | `app/page.tsx` e `components/sections/*` seguem a ordem do passo 1 |
 | 10_repos... §12 CSS base | `app/globals.css` (tokens fluidos, reset, `.container`, `.grid-auto`, `.stack`, `.switcher`, container query no `.card-wrap`) |
+
+**Arquivos de configuração:** `package.json` e `package-lock.json` (dependências travadas), `next.config.ts`
+(configuração do Next), `tsconfig.json` (TypeScript). Pastas: [app/](app/README.md), [components/](components/README.md),
+[lib/](lib/README.md), [styles/](styles/README.md).

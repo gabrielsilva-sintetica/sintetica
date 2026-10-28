@@ -7,7 +7,7 @@
 > - **10 links** de referência;
 > - uma **varredura de MCPs**, cada um com aperto de mão por `ferramentas/mcp-aperto-de-mao.mjs` numa versão com ≥ 2 semanas de publicação (régua do doc 19 §1).
 >
-> A seção 6, **"Aplicações para a K2CON"**, termina em três listas para o chat principal aplicar: (a) MCPs/CLIs, (b) componentes e pacotes, (c) regras para o DESIGN_SYSTEM.
+> A seção 6, **"Lições gerais para back-office…"**, termina em três listas: (a) MCPs/CLIs, (b) componentes e pacotes, (c) regras para o sistema de design.
 >
 > Marcas: **[LIDO]** = lido no código ou na doc oficial (com arquivo); **[MEDIDO]** = rodado/contado por mim nesta data; **[ESTIMADO]** = ordem de grandeza; **[NÃO CONFIRMADO]** = não verifiquei; **[INFERÊNCIA]** = conclusão minha.
 
@@ -27,7 +27,7 @@
 ## 0. Resumo
 
 ### 0.1 Repositórios (10)
-| # | Item | Para quê | Canal | Next 16 · React 19.3 | Sem JS / CSP [MEDIDO] | Para a K2CON |
+| # | Item | Para quê | Canal | Next 16 · React 19.3 | Sem JS / CSP [MEDIDO] | Para um produto com área logada |
 |---|---|---|---|---|---|---|
 | 2.1 | chrome-devtools-mcp | o agente usa o DevTools: traces de desempenho, console, rede, heap, Lighthouse | MCP stdio | qualquer app | ferramenta de dev | **instalar** (com flags de privacidade) |
 | 2.2 | Storybook (+ a11y, + MCP) | catálogo de componentes, testes e docs para agentes | npm; MCP HTTP em `/mcp` | `@storybook/nextjs-vite` aceita Next 15/16 | ferramenta de dev | não (a vitrine cumpre o papel) |
@@ -41,7 +41,7 @@
 | 2.10 | Tiptap 3 | editor de texto rico (ProseMirror) | npm | React 17–19 | precisa de JS; render estático sem editor | só se o admin precisar de texto rico |
 
 ### 0.2 Links (10)
-| # | Link | O que é | Atualização | `llms.txt` | Leva para a K2CON |
+| # | Link | O que é | Atualização | `llms.txt` | Leva para um produto com área logada |
 |---|---|---|---|---|---|
 | 1.1 | Inclusive Components | padrões acessíveis explicados (Heydon Pickering) | 2017–2018 (+ livro) | 404 | notificação: status × alerta; toggletip |
 | 1.2 | The A11Y Project | checklist WCAG AA prática | © 2013–2024; Apache-2.0 | 404 | resumo de erros, texto alinhado à esquerda |
@@ -75,7 +75,7 @@ O link **web.dev/patterns** foi sugerido, mas responde **404** em 2026-10-23 (`/
 ### 1.1 Inclusive Components (inclusive-components.design)
 - **O que é:** 11 artigos de Heydon Pickering, de 2017–2018: botões de alternância, menus e botões de menu, tooltips e toggletips, abas, seções recolhíveis, carrossel, tabelas de dados, notificações, cartões, seletor de tema e lista de tarefas. Há livro com versão "atualizada" [LIDO na página inicial].
 - **Por que ainda vale:** o raciocínio por trás de cada padrão (o que o leitor de tela anuncia, quando usar região viva, quando um `<details>` basta) não envelheceu. As APIs citadas, sim: `popover` e `<dialog>` são de depois [INFERÊNCIA].
-- **Para a K2CON:** o artigo de notificações separa aviso educado (`role="status"`) de alerta que interrompe (`role="alert"`); ver a regra (c)4.
+- **Quando aplicar:** o artigo de notificações separa aviso educado (`role="status"`) de alerta que interrompe (`role="alert"`); ver a regra (c)4.
 
 ### 1.2 The A11Y Project (a11yproject.com/checklist)
 - **O que é:** checklist que aponta para critérios WCAG, mirando o nível AA, em 16 seções (Conteúdo, Código global, Teclado, Imagens, Títulos, Listas, Controles, Tabelas, Formulários, Mídia, Vídeo, Áudio, Aparência, Animação, Contraste, Celular e toque). Rodapé com © 2013–2024 e licença Apache-2.0 [LIDO].
@@ -83,7 +83,7 @@ O link **web.dev/patterns** foi sugerido, mas responde **404** em 2026-10-23 (`/
   - todo campo com `label`;
   - `fieldset`/`legend` para grupos;
   - `autocomplete`;
-  - **erros numa lista acima do formulário depois do envio, com links para cada campo** (o B1 da K2CON);
+  - **erros numa lista acima do formulário depois do envio, com links para cada campo** (o erro por campo do servidor, doc 20 §6 R1);
   - mensagem ligada ao campo;
   - estado que não depende só de cor.
 - **Itens de conteúdo:** linguagem simples; texto de botão e link único e descritivo; **texto alinhado à esquerda** — nada de parágrafo centralizado ou justificado.
@@ -122,7 +122,7 @@ O link **web.dev/patterns** foi sugerido, mas responde **404** em 2026-10-23 (`/
 
 ### 1.8 Deque University (dequeuniversity.com)
 - **O que é:** cursos pagos por assinatura (web, documentos, mobile e preparação para as certificações IAAP CPACC e WAS); recursos de referência (checklist, **guias de atalhos de leitor de tela**, biblioteca de padrões ARIA, explicação das regras do axe); bolsa de um ano para pessoas com deficiência [LIDO]. Preços não publicados [LIDO: ausência].
-- **Use:** os guias de leitor de tela no roteiro de teste com NVDA, que está no backlog B11 da K2CON.
+- **Use:** os guias de leitor de tela no roteiro de teste com NVDA, num roteiro de teste de acessibilidade por tarefa.
 
 ### 1.9 Open UI (open-ui.org)
 - **O que é:** grupo do W3C que pesquisa e propõe controles HTML personalizáveis; de lá saíram `popover` e *invoker commands* (doc 20 §0.3) [LIDO].
@@ -164,7 +164,7 @@ O link **web.dev/patterns** foi sugerido, mas responde **404** em 2026-10-23 (`/
 ### 2.2 Storybook (`storybookjs/storybook`): addon a11y e MCP
 - **O que é:** catálogo isolado de componentes. A main já é 11.0.0-alpha.8 e o npm estável é 10.6.3 [MEDIDO]. `@storybook/nextjs-vite` aceita Next 15/16, React 18/19 e Vite 6–8 [LIDO `package.json`]. O addon a11y usa `axe-core` ^4.2 [LIDO].
 - **MCP:** o repositório separado `storybookjs/mcp` foi **arquivado** e o MCP passou para o monorepo [MEDIDO API do GitHub]. É um **addon que serve MCP por HTTP em `/mcp`** dentro do servidor do Storybook, com ferramentas para escrever stories, ver prévias, ler a documentação dos componentes e rodar testes (exige `addon-vitest`). Coleta telemetria como o resto do Storybook [LIDO `addons/mcp/README.md`, `src/telemetry.ts`].
-- **Use:** num design system **sem** vitrine própria e com várias equipes consumindo. **Não use** na K2CON agora: a vitrine (`packages/ui/vitrine`) já mostra componentes, estados e contraste medido, e o axe roda nas telas reais. Seria uma segunda vitrine para manter [INFERÊNCIA].
+- **Use:** num design system **sem** vitrine própria e com várias equipes consumindo. **Não use** quando o produto já tem vitrine própria: ela já mostra componentes, estados e contraste medido, e o axe roda nas telas reais. Seria uma segunda vitrine para manter [INFERÊNCIA].
 
 ### 2.3 Style Dictionary (`style-dictionary/style-dictionary`)
 - **O que é:** transforma tokens em JSON (inclusive no formato **DTCG**, detectado sozinho) em vários formatos: `css/variables`, `scss/*`, `javascript/esm`, `typescript/module-declarations`, `json/flat`/`json/nested`, Android, iOS, Compose. Versão 5.7.0, Apache-2.0, **Node ≥ 22** [MEDIDO `lib/enums/formats.js`, `package.json`].
@@ -179,12 +179,12 @@ O link **web.dev/patterns** foi sugerido, mas responde **404** em 2026-10-23 (`/
 
 ### 2.5 react-email (`resend/react-email`)
 - **O que é:** componentes React para e-mail + `@react-email/render` (2.1.1), CLI `email` com prévia (6.11.3) e um **editor visual de templates sobre o Tiptap** (`@react-email/editor` 1.7.14); MIT; peer React 18/19 [MEDIDO].
-- **Use:** quando quem envia o e-mail roda Node (Server Action, rota do Next, worker JS). **Não use** na K2CON: a fila de e-mail vive na API Rust (`email.rs`, tabela `email_saida`, `lettre`) [LIDO, só leitura], e renderizar em Node obrigaria uma segunda pilha.
+- **Use:** quando quem envia o e-mail roda Node (Server Action, rota do Next, worker JS). **Não use** quando a fila de e-mail vive numa API não-Node (ex.: Rust, com `lettre`) [LIDO num produto real, só leitura], e renderizar em Node obrigaria uma segunda pilha.
 
 ### 2.6 Uppy (`transloadit/uppy`) e o protocolo tus
 - **O que é:** biblioteca modular de upload: `@uppy/core` 6.3.0, Dashboard, Drag & Drop, `@uppy/tus` (upload **retomável**), `@uppy/xhr-upload`, `@uppy/react`; MIT; tradução `pt_BR` pronta [MEDIDO].
 - **Melhoria progressiva:** o `@uppy/form` lê um `<form>` existente e devolve o resultado para ele [LIDO README]. O formulário com `<input type="file">` continua funcionando sem JS.
-- **CSP:** o Dashboard tem 20 ocorrências de `style`/`.style.` [MEDIDO]. Estilo aplicado por JS via CSSOM não é bloqueado por `style-src`, ao contrário de atributo no HTML do servidor [INFERÊNCIA a partir da especificação de CSP; testar no navegador com a CSP da K2CON].
+- **CSP:** o Dashboard tem 20 ocorrências de `style`/`.style.` [MEDIDO]. Estilo aplicado por JS via CSSOM não é bloqueado por `style-src`, ao contrário de atributo no HTML do servidor [INFERÊNCIA a partir da especificação de CSP; testar no navegador com a CSP do produto].
 - **Destino retomável:** o **Supabase Storage implementa tus**, em blocos de 6 MB fixos (`/storage/v1/upload/resumable`), com exemplos usando `tus-js-client` e `@uppy/tus` [LIDO doc do Supabase]. O `tus-js-client` 4.3.1 não publica versão desde 2025-01-16 [MEDIDO npm].
 - **Limite da Vercel:** 4,5 MB por requisição em Functions, sem configuração que aumente; vale para Server Actions e Route Handlers [LIDO em busca nas páginas da Vercel]. Se vale para `rewrites` a um servidor externo: [NÃO CONFIRMADO].
 - **Use:** para arquivos grandes (vídeo de treinamento, lote de documentos), enviados direto ao Storage com autorização curta emitida pela API. **Não use:** para os uploads pequenos de hoje: o `<form>` multipart para a API (limite `max_upload_mb` = 15 MB) já funciona sem JS [LIDO `config.rs`, só leitura].
@@ -192,7 +192,7 @@ O link **web.dev/patterns** foi sugerido, mas responde **404** em 2026-10-23 (`/
 ### 2.7 Typst (`typst/typst`)
 - **O que é:** sistema de composição de documentos em Rust, alternativa moderna ao LaTeX; crate/CLI 0.15.1, Apache-2.0, Rust ≥ 1.92 [MEDIDO `Cargo.toml`].
 - **Acessibilidade e padrões** [LIDO `typst-pdf/src/format.rs`]: escreve **PDF marcado (tagged) por padrão** e aceita `--pdf-standard` com `1.4`–`2.0`, `a-1b` … `a-4e` (PDF/A, arquivamento) e **`ua-1`** (PDF/UA, acessibilidade). Desligar as marcas impede conformidade com PDF/UA e com os níveis acessíveis de PDF/A.
-- **Use:** quando precisar **gerar o arquivo PDF no servidor** (anexo de e-mail, comprovante oficial, extrato mensal), com modelo versionado e dados da API. **Não use** antes de tentar o caminho sem dependência: uma página HTML imprimível com `@media print` (a K2CON já tem regras de impressão) e "Salvar como PDF" do navegador [INFERÊNCIA]. Embutir o crate pede implementar o `World` da biblioteca; chamar a CLI é mais simples [NÃO CONFIRMADO o esforço].
+- **Use:** quando precisar **gerar o arquivo PDF no servidor** (anexo de e-mail, comprovante oficial, extrato mensal), com modelo versionado e dados da API. **Não use** antes de tentar o caminho sem dependência: uma página HTML imprimível com `@media print` (se o produto já tem regras de impressão) e "Salvar como PDF" do navegador [INFERÊNCIA]. Embutir o crate pede implementar o `World` da biblioteca; chamar a CLI é mais simples [NÃO CONFIRMADO o esforço].
 
 ### 2.8 react-day-picker 10 (`gpbl/react-day-picker`)
 - **O que é:** calendário e seletor de datas e intervalos, base do `calendar` do shadcn; 10.0.2, MIT, peer React ≥ 16.8; dependências `date-fns` 4 e `@date-fns/tz`; locales `pt-BR` e `pt`; calendários budista, etíope, hebraico, hijri e persa em pacotes separados [MEDIDO].
@@ -217,14 +217,14 @@ O link **web.dev/patterns** foi sugerido, mas responde **404** em 2026-10-23 (`/
 
 ## 3. Padrões transversais [INFERÊNCIA, salvo marca]
 1. **Ferramenta de agente vem com telemetria ligada:** chrome-devtools-mcp (estatísticas de uso + URLs para o CrUX) e Storybook. A versão fixa do doc 19 não basta: é preciso **ler as flags de privacidade** antes de pôr no `.mcp.json` [LIDO].
-2. **MCP de terceiros pequeno raramente vale:** a11y-mcp (2 ferramentas, 53 estrelas) e lighthouse-mcp (2) cobrem o que o chrome-devtools-mcp (`lighthouse_audit`) e o axe por script da K2CON já fazem [MEDIDO].
+2. **MCP de terceiros pequeno raramente vale:** a11y-mcp (2 ferramentas, 53 estrelas) e lighthouse-mcp (2) cobrem o que o chrome-devtools-mcp (`lighthouse_audit`) e o axe por script já fazem [MEDIDO].
 3. **Backend em Rust muda as escolhas:** para e-mail, `mrml` em vez de react-email; para sanitizar, `ammonia` em vez de DOMPurify + jsdom; para PDF, Typst — tudo sem acrescentar Node à API [MEDIDO crates.io].
 4. **"Funciona sem JS" tem três graus:**
    - **nativo** (date, file, select, `<details>`);
    - **melhoria de um elemento nativo** (`@uppy/form`, o combo box do USWDS do doc 20, select personalizável);
    - **só com JS** (react-day-picker, Tiptap).
    Escolha o grau mais baixo que resolve.
-5. **A validação nativa divide as referências:** Roselli e GOV.UK (doc 20) mandam evitar os balões; a K2CON acabou de adotar `:user-invalid`. As duas coisas convivem: **com `novalidate`, o `:user-invalid` continua marcando o campo** depois de uma tentativa de envio [MEDIDO, Chrome 155 headless] — só o balão e o bloqueio somem.
+5. **A validação nativa divide as referências:** Roselli e GOV.UK (doc 20) mandam evitar os balões; um produto real acabou de adotar `:user-invalid`. As duas coisas convivem: **com `novalidate`, o `:user-invalid` continua marcando o campo** depois de uma tentativa de envio [MEDIDO, Chrome 155 headless] — só o balão e o bloqueio somem.
 6. **Limites de corpo de requisição definem a arquitetura de upload:** 4,5 MB na Vercel (Functions/Server Actions) e 1 MB por padrão em Server Actions do Next (`serverActions.bodySizeLimit`) [LIDO Vercel; o padrão do Next é NÃO CONFIRMADO nesta data]. Upload nunca passa por Server Action.
 
 ## 4. Erratas, nuances e confirmações (2026-10-23)
@@ -262,25 +262,13 @@ O link **web.dev/patterns** foi sugerido, mas responde **404** em 2026-10-23 (`/
   - `web.dev/patterns` (404).
 - **Outros:** `supabase.com/docs/guides/storage/uploads/resumable-uploads.md`; busca sobre o limite de 4,5 MB da Vercel (páginas `vercel.com/kb/guide/how-to-bypass-vercel-body-size-limit-serverless-functions` e `vercel.com/docs/functions/limitations`).
 - **Teste local:** `puppeteer-core` 24.10.0 instalado no scratchpad + Chrome do sistema (HeadlessChrome 155), script `scratchpad/scripts22/user-invalid.mjs`.
-- **Estudo de caso K2CON** (só leitura):
-  - main `2c05d8a`;
-  - worktree `feat-ux-parceiros-3`: `git status`, `MD_EXECUCAO`, `MELHORIAS`;
-  - `arquivo/feat-ux-parceiros-2--MELHORIAS.md`;
-  - `.mcp.json`;
-  - `services/parceiros-api/src/{email.rs, config.rs}` (trechos);
-  - `packages/ui/src/{styles/tema.css, components/alert.tsx}` (grep);
-  - dependências de `apps/parceiros` e `packages/ui`.
+- **Estudo de caso num produto real** (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3).
 
 ---
 
-## 6. Aplicações para a K2CON
+## 6. Lições gerais para back-office com e-mail, PDF, upload e acessibilidade (reescrita de 2026-10-28)
 
-> **Já existe e não se repete:**
-> - main `2c05d8a`: chips de filtro, erro antes do campo, `th scope="row"`, selo com ícone, "(opcional)", jornada da comissão;
-> - branch `feat/ux-parceiros-3`: `:user-invalid`, reduced motion que reduz, transição de `<details>`, `/novidades`, skill `modern-web-guidance`, política de Baseline no DS §6;
-> - backlog: B1, B2, B4/B16, B5, B7, B8, B15, B19–B22.
->
-> No `.mcp.json` já estão supabase, vercel, fly, shadcn 4.22.1, next-devtools 0.4.0, playwright 0.0.83 e context7 4.3.0.
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico; saíram o commit e os ramos do produto, o inventário "já existe", o backlog (B1…B22), a lista de MCPs já configurados e os nomes de arquivos, tabelas e componentes internos. Ficam as recomendações, as versões e a evidência. Antes/depois no MD de execução da frente F.
 
 ### (a) MCPs e CLIs a instalar
 1. **chrome-devtools-mcp 1.10.1**, com as flags de privacidade. Serve para traces de desempenho (LCP/INP), console, rede e Lighthouse pelo agente; o aperto de mão respondeu com 30 ferramentas [MEDIDO]. Entrada para o `.mcp.json` (vai no patch de raiz, como no doc 19 §1):
@@ -295,37 +283,48 @@ O link **web.dev/patterns** foi sugerido, mas responde **404** em 2026-10-23 (`/
    Usar só contra `localhost` ou preview, nunca contra produção com dados reais.
 2. **Skill `debug-optimize-lcp`** do mesmo repositório (commit `ada7963`, sem nenhuma referência de rede) [MEDIDO], copiada para `.claude/skills/` depois de lida, como foi feito com a `web-design-guidelines` no doc 19 §2. A `a11y-debugging` pode ir junto se a menção ao web.dev (ler `.md.txt`) virar referência local.
 3. **Não instalar, com motivo:**
-   - `a11y-mcp` e `lighthouse-mcp` (2 ferramentas cada; já cobertos pelo axe dos `scripts/qa/` e pelo `lighthouse_audit` acima);
-   - Storybook MCP (exige Storybook; a vitrine cumpre o papel);
+   - `a11y-mcp` e `lighthouse-mcp` (2 ferramentas cada; já cobertos pelo axe dos scripts de QA e pelo `lighthouse_audit` acima);
+   - Storybook MCP (exige Storybook; uma vitrine própria cumpre o papel);
    - `figma-developer-mcp` / MCP do Figma (só se o design passar a viver no Figma; pede token pessoal);
    - `--slim` (3 ferramentas, sem trace).
 
 ### (b) Componentes e pacotes a adotar
-1. **E-mail HTML na API: `mrml` 6.0.1 (crate) + templates MJML** com `<mjml lang="pt-BR">`, título e pré-visualização. A fila em `email.rs` passa a enviar **texto + HTML** (multipart/alternative; o `lettre` tem suporte [NÃO CONFIRMADO na versão usada]). Para prévia e validação em desenvolvimento, `npx mjml@5.4.1`. **Não** react-email (exigiria Node na API).
-2. **Sanitização no servidor: `ammonia` 4.2.4 (crate)** em todo HTML que vier de usuário, integração ou editor, antes de gravar ou de servir. Hoje o único `dangerouslySetInnerHTML` no código é o SVG do logo, gerado do ativo oficial [LIDO, só leitura]; a regra vale para o primeiro texto rico que entrar.
-3. **Comprovante e extrato:** primeiro a **página HTML imprimível** (`@media print`, que já existe, + botão "Imprimir ou salvar em PDF"); **Typst 0.15.1** só quando o PDF precisar ser gerado no servidor (anexo de e-mail, documento oficial), sempre com marcas e `--pdf-standard ua-1` [LIDO; NÃO TESTADO na K2CON].
-4. **Upload grande (se e quando surgir):** `@uppy/core` + `@uppy/tus` + `@uppy/dashboard` 6.x com `pt_BR`, **direto para o Supabase Storage via tus**, com autorização curta emitida pela API, como **melhoria** do `<form>` multipart atual (`@uppy/form`). Antes, medir se um arquivo de 6 MB passa pelo rewrite `/api/*` no ambiente de deploy (o limite de 4,5 MB da Vercel em *rewrite* externo é [NÃO CONFIRMADO]).
+1. **E-mail HTML na API (quando ela não é Node): `mrml` 6.0.1 (crate) + templates MJML** com `<mjml lang="pt-BR">`, título e pré-visualização. A fila de e-mail passa a enviar **texto + HTML** (multipart/alternative; o `lettre` tem suporte [NÃO CONFIRMADO na versão usada]). Para prévia e validação em desenvolvimento, `npx mjml@5.4.1`. **Não** react-email (exigiria Node na API).
+2. **Sanitização no servidor: `ammonia` 4.2.4 (crate)** em todo HTML que vier de usuário, integração ou editor, antes de gravar ou de servir. A regra vale para o primeiro texto rico que entrar; um `dangerouslySetInnerHTML` só com SVG gerado do ativo oficial é o caso aceitável [LIDO num produto real, só leitura].
+3. **Comprovante e extrato:** primeiro a **página HTML imprimível** (`@media print` + botão "Imprimir ou salvar em PDF"); **Typst 0.15.1** só quando o PDF precisar ser gerado no servidor (anexo de e-mail, documento oficial), sempre com marcas e `--pdf-standard ua-1` [LIDO; NÃO TESTADO num produto].
+4. **Upload grande (se e quando surgir):** `@uppy/core` + `@uppy/tus` + `@uppy/dashboard` 6.x com `pt_BR`, **direto para o Supabase Storage via tus**, com autorização curta emitida pela API, como **melhoria** do `<form>` multipart (`@uppy/form`). Antes, medir se um arquivo de 6 MB passa pelo rewrite `/api/*` no ambiente de deploy (o limite de 4,5 MB da Vercel em *rewrite* externo é [NÃO CONFIRMADO]).
 5. **Datas:** manter `<input type="date">`; `react-day-picker` 10.0.2 (locale `pt-BR`) só se uma tela que já exige JS pedir seleção de intervalo, sem passar `styles`/`style` (assim não escreve atributo `style`).
 6. **Texto rico (só se a gestão pedir):** Tiptap 3 no admin, guardando Markdown (`@tiptap/markdown`) ou JSON, renderizando no servidor (`@tiptap/static-renderer`) e sanitizando com `ammonia`; alternativa sem JS = `<textarea>` com Markdown.
-7. **Ícones (decisão 7 do DS §11):** ficar com **Lucide** (`lucide-react` 1.61.0, ISC; sete versões entre 2026-10-09 e 2026-10-21). `@phosphor-icons/react` não publica desde 2025-05-22 [MEDIDO npm].
+7. **Ícones:** ficar com **Lucide** (`lucide-react` 1.61.0, ISC; sete versões entre 2026-10-09 e 2026-10-21). `@phosphor-icons/react` não publica desde 2025-05-22 [MEDIDO npm].
 8. **Tokens:** Style Dictionary 5 **só** no dia em que e-mail ou PDF precisarem das cores da marca — um JSON DTCG gerando `tokens.css` (camada 1) e `tokens.json` para a API. Até lá, o `tokens.css` à mão continua sendo a fonte.
-9. **Formatação:** continuar com `Intl` nativo (`lib/formato.ts`); FormatJS/react-intl não se pagam num app só em pt-BR [INFERÊNCIA].
+9. **Formatação:** continuar com `Intl` nativo; FormatJS/react-intl não se pagam num app só em pt-BR [INFERÊNCIA].
 
-### (c) Aprendizados e regras para o DESIGN_SYSTEM
-1. **Validação nativa × `novalidate`** (B1): quando o erro por campo vier do servidor, pôr `novalidate` nesses formulários. O `:user-invalid` da branch -3 continua funcionando (testado no Chrome 155) e somem só o balão do navegador e o bloqueio do envio. Enquanto não houver B1, manter a validação nativa. Em todo caso, "obrigatório" escrito no rótulo, não só `required` (Roselli).
-2. **Upload fora de Server Action:** formulário com arquivo posta direto na API (multipart), nunca por Server Action — limite de 4,5 MB na Vercel e limite padrão de corpo das Server Actions. Atualizar o desenho do B1 no backlog com essa exceção.
-3. **Limite de arquivo dito antes:** `accept` + texto "PDF ou imagem, até 15 MB" ao lado do campo (o limite vem de `max_upload_mb`), e o erro de tamanho no campo, não só no topo.
-4. **`role="status"` para aviso de sucesso, `role="alert"` só para erro:** hoje o `Alert` do pacote usa sempre `role="alert"` (`alert.tsx:33`), que interrompe o leitor de tela até para "Salvo". As variantes de sucesso e informação devem usar `role="status"` (Inclusive Components, "Notifications") [LIDO; INFERÊNCIA para a K2CON].
-5. **Foco continua em `outline`:** o foco atual (`outline: 3px solid var(--ring)` + halo creme por `box-shadow`) já é o "indicador universal" da Soueidan, porque o `outline` sobrevive às cores forçadas. Regra: nunca trocar o `outline` por `box-shadow` sozinho; tracejado, só com espessura dobrada [LIDO `tema.css:128`, só leitura].
+### (c) Aprendizados e regras para o sistema de design
+1. **Validação nativa × `novalidate`:** quando o erro por campo vier do servidor, pôr `novalidate` nesses formulários. O `:user-invalid` continua funcionando (testado no Chrome 155) e somem só o balão do navegador e o bloqueio do envio. Enquanto não houver erro por campo do servidor, manter a validação nativa. Em todo caso, "obrigatório" escrito no rótulo, não só `required` (Roselli).
+2. **Upload fora de Server Action:** formulário com arquivo posta direto na API (multipart), nunca por Server Action — limite de 4,5 MB na Vercel e limite padrão de corpo das Server Actions. Registrar essa exceção no desenho de erro por campo (doc 20 §6 R1).
+3. **Limite de arquivo dito antes:** `accept` + texto "PDF ou imagem, até 15 MB" ao lado do campo (o limite vem de uma configuração do servidor), e o erro de tamanho no campo, não só no topo.
+4. **`role="status"` para aviso de sucesso, `role="alert"` só para erro:** um componente de alerta que use sempre `role="alert"` interrompe o leitor de tela até para "Salvo". As variantes de sucesso e informação devem usar `role="status"` (Inclusive Components, "Notifications") [LIDO; INFERÊNCIA para qualquer produto específico].
+5. **Foco continua em `outline`:** um foco como `outline: 3px solid var(--ring)` + halo por `box-shadow` já é o "indicador universal" da Soueidan, porque o `outline` sobrevive às cores forçadas. Regra: nunca trocar o `outline` por `box-shadow` sozinho; tracejado, só com espessura dobrada [LIDO num produto real, só leitura].
 6. **Seis checagens do WebAIM Million 2026** em toda tela nova: contraste, texto alternativo, campo com rótulo, link e botão **com nome** (ícone sozinho sempre com `aria-label` ou texto escondido) e `lang` no documento.
 7. **E-mail acessível:** `lang="pt-BR"`, título, parte em texto puro, botão como link com texto que diz a ação, nada de informação só em imagem, tabelas de layout com `role="presentation"` (o MJML já faz).
 8. **PDF acessível:** marcado (tagged), com título e idioma nos metadados; PDF/UA-1 quando for documento oficial.
-9. **Select personalizável** (`appearance: base-select`): permitido só dentro de `@supports`, para melhorar o visual, porque fora do Chromium fica o `<select>` nativo (Open UI). Não resolve o B19 (não filtra).
+9. **Select personalizável** (`appearance: base-select`): permitido só dentro de `@supports`, para melhorar o visual, porque fora do Chromium fica o `<select>` nativo (Open UI). Não resolve lista longa com busca (não filtra).
 10. **Ferramentas de agente com telemetria:** toda entrada nova no `.mcp.json` passa por três passos — versão com ≥ 2 semanas, aperto de mão e **leitura das flags de coleta de dados**, desligando o que mandar URL ou uso para fora.
 
 **Ordem sugerida:**
 1. (c)4 e (c)3 (pequenos, só front).
 2. (a)1 (patch de raiz).
-3. (c)1 e (c)2 junto com o B1.
+3. (c)1 e (c)2 junto com o erro por campo do servidor.
 4. (b)1 e (b)2 numa frente da API: e-mail HTML e sanitização.
 5. O resto quando a necessidade aparecer.
+
+Conceitos que generalizam estas lições: [28 — formulários](design/conceitos/28-formularios.md), [39 — semântica e nomes](design/conceitos/39-semantica-e-nomes.md), [40 — teclado e foco](design/conceitos/40-teclado-e-foco.md), [42 — segurança e terceiros](design/conceitos/42-seguranca-e-terceiros.md), [46 — sistema de design](design/conceitos/46-sistema-de-design.md), [64 — decisão registrada e medição](design/conceitos/64-decisao-registrada-e-medicao.md).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Acessibilidade: semântica, estrutura e nomes](design/conceitos/39-semantica-e-nomes.md) — Qualidade e performance de front-end
+- [Sistema de design: do brandbook aos tokens](design/conceitos/46-sistema-de-design.md) — Branding
+<!-- indice:fim -->

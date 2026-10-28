@@ -24,7 +24,7 @@ bibliotecas do doc 33, Baseline do webstatus.dev, sites medidos no doc 29).
 | Arquivo | O que faz |
 |---|---|
 | [design/README.md](design/README.md) | porta de entrada: os 17 conceitos, como se ligam, regras para acrescentar |
-| [design/conceitos/](design/conceitos/) (17 arquivos) | cada conceito: definição em palavras próprias com a fonte · como vira HTML/CSS · tokens e componentes · onde está no repositório · sites medidos · como medir · treino · tensões · K2CON. Cabeçalho YAML com as ligações |
+| [design/conceitos/](design/conceitos/) (17 arquivos) | cada conceito: definição em palavras próprias com a fonte · como vira HTML/CSS · tokens e componentes · onde está no repositório · sites medidos · como medir · treino · tensões · aplicação num produto real. Cabeçalho YAML com as ligações |
 | [design/mapa.md](design/mapa.md) | **gerado**: conceito × tópicos, docs, repositórios, ferramentas, toolkits, vizinhos |
 | [design/indice-reverso.md](design/indice-reverso.md) | **gerado**: de cada tópico, doc, repositório, ferramenta e toolkit para os conceitos que ele serve |
 | [design/grafo.json](design/grafo.json) | **gerado**: o mesmo grafo para agentes |
@@ -55,14 +55,15 @@ bibliotecas do doc 33, Baseline do webstatus.dev, sites medidos no doc 29).
 5. As **skills das bibliotecas** (daisyUI, Nuxt UI, Chakra, Kokonut) já são design gráfico escrito como regra — por
    isso entram como evidência nos conceitos, ao lado da apostila.
 
-## 5. Aplicações para a K2CON
-Sem repetir o DS nem as listas dos docs 22–33.
-- **(a)** Ler `design/conceitos/14-hierarquia.md` e `08-enfase-e-ponto-focal.md` contra as 52 páginas do Portal:
-  um `h1` real por página e uma ação `primary` por tela.
-- **(b)** Brief de design do Portal em arquivo (`toolkits/direcao-de-design/brief-de-design.md`), com princípios
-  ordenados ("dado certo antes de bonito", "sem JS obrigatório"…).
+## 5. Lições gerais para aplicar a malha em um produto (reescrita de 2026-10-28)
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico; saíram o inventário e os identificadores dele (MANIFESTO §3). Ficam as recomendações, válidas para qualquer produto com área logada. Antes/depois no MD de execução da frente F.
+
+- **(a)** Ler `design/conceitos/14-hierarquia.md` e `08-enfase-e-ponto-focal.md` contra as páginas da área logada de um
+  produto real (52 no caso estudado, [MEDIDO] 2026-10-24): um `h1` real por página e uma ação `primary` por tela.
+- **(b)** Brief de design em arquivo (`toolkits/direcao-de-design/brief-de-design.md`), com princípios ordenados
+  ("dado certo antes de bonito", "sem JS obrigatório"…).
 - **(c)** A skill `revisao-de-design` como passo de revisão antes de aceitar branch de interface feita por agente.
-- **(d)** Vitrine pública com direção editorial contida e Portal logado com linguagem suíça (conceito 17), no mesmo
+- **(d)** Vitrine pública com direção editorial contida e área logada com linguagem suíça (conceito 17), no mesmo
   sistema de tokens.
 
 ## 6. Limites
@@ -73,3 +74,11 @@ Sem repetir o DS nem as listas dos docs 22–33.
 ## 7. Fontes (acessadas em 2026-10-24)
 - https://opentextbc.ca/graphicdesign/ (PDF; CC BY 4.0) · https://practicaltypography.com/ (2.ª ed.).
 - Open Textbook Library (avaliações do BCcampus) · buscas de apostilas abertas recentes (sem resultado melhor).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Decisão registrada e medição (os pares do treino)](design/conceitos/64-decisao-registrada-e-medicao.md) — Processo (transversal)
+<!-- indice:fim -->

@@ -7,7 +7,7 @@ criado em:  2026-10-24, sessão 7B, a pedido do humano ("é importante ter os no
 herda de:   C:\dev\Standard Process\Standard_Rituals_v2 — 02.5 (ritual resumido), 05 (Efficiency Rules E1–E9),
             06 (branch e segmentação), 07 (MD de execução), 08 (higiene); VM do Prompt-Lens
             (C:\dev\VELUNA\agents\prompt-lens\TREINO_PL4.0\_treino\GUIA_VM_COLAB_WSL_E_RETOMADA.md)
-vale para:  este repositório e qualquer projeto que use o kit de front-end daqui (K2CON, Sintetica…)
+vale para:  este repositório e qualquer projeto que use o kit de front-end daqui (qualquer produto)
 integra:    anexo do RITUAIS.md (raiz), que é a versão canônica e obrigatória; aqui fica o detalhe de branches e Antigravity
 ```
 
@@ -94,7 +94,7 @@ git status --short
 | **F1** | **Leve antes de pesado:** metadados → legenda → texto oficial → quadros **de um trecho** → vídeo inteiro (quase nunca). No visual, cada lado faz o que consegue: a VM marca os trechos pela legenda, os quadros saem aqui, e um modelo de visão pequeno na VM com GPU os lê e devolve texto; quem estuda lê o texto e só abre a imagem se precisar (`ferramentas/yt-legendas/README.md` §1) |
 | **F2** | **Um pedido só ao serviço que bloqueia** (YouTube local): se vier `IpBlocked`/429, terceirize para a VM e não insista |
 | **F3** | **O máximo na VM, o mínimo local:** download, ffmpeg, ASR e lote de imagens rodam na VM; local fica a leitura, a escrita e o Git |
-| **F4** | **Um nome de sessão por frente** (`fe-r07-30`, `assets-k2con-hero`); quem cria desliga; quem reaproveita não desliga |
+| **F4** | **Um nome de sessão por frente** (`fe-r07-30`, `assets-hero`); quem cria desliga; quem reaproveita não desliga |
 | **F5** | **Corrigir na raiz e formalizar:** falha de ferramenta que se repete é corrigida no script e vira linha no "Se travar" (memória do Prompt-Lens) |
 | **F6** | **Antes de criar pasta ou kit, perguntar:** as notas compartilhadas e o orquestrador dizem se outra sessão já faz (em 2026-10-24 nasceram dois kits iguais em paralelo) |
 | **F7** | **Imagem gerada vai por branch de ativos**, nunca misturada com o commit de código (§2) |

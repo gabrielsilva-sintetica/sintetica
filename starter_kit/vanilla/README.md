@@ -1,5 +1,7 @@
 # Starter Kit Vanilla (HTML + CSS + JS puros, sem build)
 
+> Sobe para: [starter_kit/](../README.md).
+
 Kit genérico e sem marca para qualquer landing page. Testado no Chromium do painel (ver `../TESTADO.md`, que também lista o que NÃO foi testado).
 
 ## Como usar

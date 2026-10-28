@@ -1,8 +1,8 @@
 # Especificação do agente de otimização de front-end, UX e funcionalidade — rascunho
 
 > **Estado: rascunho honesto (v0, 2026-10-23).** Nada aqui foi construído nem testado como agente. O que existe são as
-> peças (guias, docs com evidência, MCPs testados, scripts de QA) e um caso real aplicado à mão (K2CON, frentes
-> `feat/ux-parceiros`, `-2`, `-3`). Cada rodada acrescenta o que aprendeu na seção "Histórico" no fim.
+> peças (guias, docs com evidência, MCPs testados, scripts de QA) e um caso real aplicado à mão (um produto real, em
+> três frentes de UX). Cada rodada acrescenta o que aprendeu na seção "Histórico" no fim.
 
 ## 1. O que o agente faz
 1. **Audita uma tela** (ou um fluxo) de um app web: estrutura, hierarquia de ações, formulários, celular × desktop,
@@ -15,7 +15,7 @@
 ## 2. Entradas
 | Entrada | Obrigatória | Exemplo |
 |---|---|---|
-| Repositório do projeto (caminho) e branch base | sim | `C:\dev\K2CON`, `main` |
+| Repositório do projeto (caminho) e branch base | sim | `/caminho/do/projeto`, `main` |
 | URL local da tela (servidor de desenvolvimento ou preview) | sim para auditar em runtime | `http://localhost:3000/painel` |
 | Restrições do projeto | sim | "sem JS obrigatório", "CSP sem `unsafe-inline`", "Baseline amplo", stack |
 | Design system do projeto | se houver | `docs/arquitetura/DESIGN_SYSTEM.md` |
@@ -32,7 +32,7 @@
 | Componentes de registry | MCP do `shadcn` | idem |
 | Documentação atual de bibliotecas | `context7` (sem dado do projeto na pergunta) | idem |
 | Auditoria por grep (primários, campos, tabelas largas) | `ferramentas/auditoria-*.py` | [toolkits/](../toolkits/README.md) |
-| Comportamento que o e2e não pega (envio único, `<details>`, `:user-invalid`, reduced motion, WebKit) | `ferramentas/exemplo-k2con-*.mjs` (adaptar) | idem |
+| Comportamento que o e2e não pega (envio único, `<details>`, `:user-invalid`, reduced motion, WebKit) | `ferramentas/exemplo-verificar-*.mjs` e `exemplo-webkit-gaveta.mjs` (genéricos; basta um JSON de configuração) | idem |
 | Suporte de navegador | API do webstatus.dev | [apis/](../apis/README.md) |
 | Versão/licença de pacote | `npm view`, GitHub REST | [cli/](../cli/README.md), [apis/](../apis/README.md) |
 | CSP | `csp_evaluator` 1.1.8 | [cli/](../cli/README.md) |
@@ -89,9 +89,9 @@ Backlog (com motivo): <lista>
 1. Escrever o "playbook" de auditoria como skill local (passos do §1 + critérios do §5), versionada aqui.
 2. Um harness mínimo: subir o app, logar com conta de teste por env, rodar axe + Playwright MCP em 3 telas, gerar o
    relatório do §7.
-3. Testar o harness na K2CON (branch nova) e comparar com o que as frentes manuais acharam.
+3. Testar o harness num produto real (branch nova) e comparar com o que as frentes manuais acharam.
 
 ## Histórico
 - 2026-10-24 — Rodada 6: (i) **roteiro de extração em JS** usado nos 20 sites (landmarks, "pular" e alvo, h1, CTAs, forms, campos sem rótulo, regras reduced-motion, autoplay, cookies, menu e `aria-expanded`, alvos < 24 px) — é a semente da auditoria automática do agente (§8 passo 2); (ii) `ferramentas/medir-repo.py` padroniza a medição de repositórios; (iii) critérios novos (§5): botão de menu com estado, nome acessível único em ações repetidas; (iv) fontes novas: docs 27–28 e tópico 36 §Rodada 6.
 - 2026-10-23 — Rodada 5: (i) auditoria de site de terceiro não é confiável — 15 de 34 alvos bloqueiam navegador automatizado; o agente audita o **próprio** ambiente; (ii) critério novo para páginas públicas (§5); (iii) fonte nova: tópico 36; (iv) tarefa candidata: auditar landing page contra a persona (lacunas, objeções, provas) antes de publicar (doc 26 C14).
-- 2026-10-23 — v0 escrita pelo orquestrador a partir dos docs 16–24, tópicos 34–35 e das três aplicações na K2CON.
+- 2026-10-23 — v0 escrita pelo orquestrador a partir dos docs 16–24, tópicos 34–35 e das três aplicações num caso real.

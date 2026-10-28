@@ -2,7 +2,7 @@
 
 > Estudo de 2026-10-23. Trinta vídeos do YouTube sobre UX, layout, usabilidade, formulários, botões e ações, navegação, dashboards, tabelas, celular × desktop e acessibilidade. **As transcrições foram lidas inteiras** (baixadas num venv do scratchpad com `youtube-transcript-api` 1.2.4; busca e metadados com `yt-dlp` 2026.10.21) e **não foram guardadas nesta base**. Aqui ficam só resumos com palavras minhas, lições e no máximo uma citação curta por vídeo. Complementa o doc 16 (shadcn/ui) e o [tópico 34](topicos/34-design-system-shadcn-movimento-layers.md) no lado de *o que* construir; o doc 17 (sites e repositórios de UI) é de outra sessão.
 >
-> Marcas: **[LIDO]** = transcrição lida inteira (o status diz se a legenda é manual ou automática); **[ESTIMADO]** = ordem de grandeza; **[NÃO CONFIRMADO]** = dito no vídeo e não verificado por mim (sobretudo suporte de navegador, que muda rápido); **[INFERÊNCIA]** = conclusão minha; **[LIDO no código]** = conferido nos arquivos da K2CON (só leitura).
+> Marcas: **[LIDO]** = transcrição lida inteira (o status diz se a legenda é manual ou automática); **[ESTIMADO]** = ordem de grandeza; **[NÃO CONFIRMADO]** = dito no vídeo e não verificado por mim (sobretudo suporte de navegador, que muda rápido); **[INFERÊNCIA]** = conclusão minha; **[LIDO no código]** = conferido nos arquivos de um produto real (só leitura; identidade omitida).
 
 | | |
 |---|---|
@@ -568,7 +568,7 @@ Citação: "see how much JavaScript you can get rid of" (Una Kravets)
 - **Mensagem de erro** junto do campo, com indicadores redundantes e peso conforme a gravidade (V02). Diz a causa e como resolver (V01, V25). Nunca é só um toast (V21, V28).
 - **Não travar quem está certo:** validador agressivo (endereço, documento fiscal, e-mail) causa abandono (V06).
 - **Máscaras** (nenhum vídeo dedicado; síntese de V06, V09 e V24) [INFERÊNCIA]: aceite o formato livre (com ou sem pontuação) e normalize no servidor. Mostre o formato esperado como dica. Agrupe dígitos na exibição (V24). Máscara por JS só como melhoria, sem bloquear colar.
-- **Tensão: onde fica o erro.** NN/g diz "perto do campo" (V02); Vitaly, com testes próprios, diz **acima** do campo, porque abaixo o teclado, o autofill e o autocomplete cobrem a mensagem (V28). O padrão do shadcn/`@k2con/ui` é abaixo. [INFERÊNCIA] Vale testar no celular (375 px) antes de mudar o sistema.
+- **Tensão: onde fica o erro.** NN/g diz "perto do campo" (V02); Vitaly, com testes próprios, diz **acima** do campo, porque abaixo o teclado, o autofill e o autocomplete cobrem a mensagem (V28). O padrão do shadcn é abaixo. [INFERÊNCIA] Vale testar no celular (375 px) antes de mudar o sistema.
 
 ### 2.4 Celular × desktop
 - **Mobile-first não é mobile-only.** O desktop pede mais informação por tela (V16). Com espaço, a navegação fica aberta; no celular, o hambúrguer padrão no canto superior esquerdo (V17).
@@ -674,79 +674,72 @@ Use em revisão de tela. Cada item cita os vídeos de origem.
 
 ---
 
-## 4. Aplicações para a K2CON (Portal de Parceiros)
+## 4. Lições gerais para produtos com área logada, formulários POST e CSP estrita (reescrita de 2026-10-28)
 
-**Contexto** [LIDO em `C:\dev\K2CON\docs\arquitetura\DESIGN_SYSTEM.md` e `apps\parceiros\README.md`, só leitura, 2026-10-23]: Next 16.4.2 e React 19.3, com o design system `@k2con/ui` (shadcn/Base UI e Tailwind 4). Restrições:
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico; saíram o contexto lido no código dele (nomes de pacote, componentes, arquivos, linhas, cookies, contagens de telas e filtros) e o inventário "já alinhado". Ficam as recomendações priorizadas e os vídeos-fonte (V01–V30). Antes/depois no MD de execução da frente F.
+
+**Perfil a que se aplicam** [LIDO num produto real, só leitura, 2026-10-23; dado do produto omitido]: Next 16 e React 19.3, com sistema de design em shadcn/Base UI e Tailwind 4. Restrições:
 - formulários são **POST HTML puro** com CSRF;
 - a navegação funciona **sem JavaScript**;
 - a CSP não tem `'unsafe-inline'`, então nada de atributo `style`;
 - `loading.tsx` e Suspense de streaming não são usados.
 
-### 4.1 O que já está alinhado (não refazer)
-Conferido no DESIGN_SYSTEM §4–§7 e no código [LIDO no código]:
-- **Botões:** um primário por tela (§6, V05).
-- **Tabelas:**
-  - filtros, ordenação e paginação na URL, então a visão se mantém ao voltar (V22);
-  - tabela vira cartão no celular (`TabelaDados`, V24);
-  - legenda nas tabelas (§6).
+### 4.1 O que um produto assim já costuma ter alinhado (conferir antes de refazer)
+- **Botões:** um primário por tela (V05).
+- **Tabelas:** filtros, ordenação e paginação na URL, então a visão se mantém ao voltar (V22); tabela vira cartão no celular (V24); legenda nas tabelas.
 - **Estados e feedback:** estados vazio, erro e carregando (V21, V26); toast nunca é o único canal (V28).
-- **Navegação:** migalhas nas telas de detalhe (V21); menu longo em seções recolhíveis por `<details>` (V21).
+- **Navegação:** migalhas nas telas de detalhe e menu longo em seções recolhíveis por `<details>` (V21).
 - **Painel:** separa "Pede ação agora" de "Em dia" (V23).
-- **Confirmações:** `ConfirmacaoSensivel` e `ConfirmarEnvio` em duas etapas sem JS (V29).
-- **Formulários:**
-  - o `Campo` do `@k2con/ui` já liga rótulo, descrição e erro com `aria-invalid`/`aria-describedby` (`packages/ui/src/components/campo.tsx`);
-  - alvo de 44 px no celular;
-  - checkbox e select nativos;
-  - `autocomplete` correto em entrar, cadastro público, link do parceiro, 2FA e senha (`autocomplete="one-time-code"` + `inputMode="numeric"` no 2FA);
-  - consentimento desmarcado em `/p/[slug]` (V07, V10).
+- **Confirmações:** confirmação em duas etapas sem JS para o que é sensível (V29).
+- **Formulários:** campo que liga rótulo, descrição e erro com `aria-invalid`/`aria-describedby`; alvo de 44 px no celular; checkbox e select nativos; `autocomplete` correto em entrar, cadastro, 2FA (`autocomplete="one-time-code"` + `inputMode="numeric"`) e senha; consentimento desmarcado por padrão (V07, V10).
 
 ### 4.2 Recomendações priorizadas
 
 Esforço [ESTIMADO]: P = horas, M = 1–3 dias, G = uma semana ou mais, incluindo a API.
 
-| # | Prioridade | Recomendação | Onde | Vídeos | Esforço |
+| # | Prioridade | Recomendação | Onde (tipo de peça) | Vídeos | Esforço |
 |---|---|---|---|---|---|
-| 1 | **P0** | **Erros por campo vindos do servidor**, junto do campo, com resumo no topo e valores repostos | `apps/parceiros/components/ui.tsx` (`Campo`), `components/menu.tsx` (`Flash`), API | V01–V03, V28 | M–G |
-| 2 | **P0** | **Fim do botão desabilitado sem explicação** e regra no DS | `app/admin/landing-pages/page.tsx:116`; `DESIGN_SYSTEM.md` §6 | V11 | P |
-| 3 | **P0** | **Rótulos de botão = verbo + resultado**, com glossário de verbos | todas as telas; começar por `/p/[slug]` ("Enviar") | V13, V22, V27 | P–M |
-| 4 | **P0** | **Filtros visíveis:** resumo dos ativos, "Limpar filtros" e contagem de resultados | 13 telas com `form method="get"` + `FiltroPeriodo` (`components/ui.tsx`) | V22 | M |
-| 5 | **P1** | **Validação nativa como base**, mensagens próprias, nada de máscara bloqueante | `Campo`/`CampoProps` e formulários de cadastro | V06, V07, V08, V09 | M |
-| 6 | **P1** | **Tabela no celular por tarefa:** 3–4 campos-chave no cartão, o resto em `<details>` ou no detalhe; colunas por perfil | `packages/ui/src/components/tabela-dados.tsx` | V22, V24 | M |
-| 7 | **P1** | **Painel com limiares** (crise, ruim, neutro, bom) em texto e ícone | painéis parceiro e admin, `CartaoIndicador` | V20, V23 | M |
-| 8 | **P1** | **Rastreador de status** da jornada indicação → venda → comissão → pagamento, e do cadastro de parceiro | `app/parceiro/indicacoes`, `vendas`, `comissoes`; `seja-parceiro/enviado` | V25 | M–G |
-| 9 | **P1** | **Testar o erro acima do campo** no celular antes de mudar o `@k2con/ui` | `campo.tsx` (`Rodape` vem depois do controle) | V28 × V02 | P (teste) |
-| 10 | **P1** | **Ações por linha:** 1–2 visíveis; 3 ou mais secundárias em `<details>` "Ações"; nunca esconder a principal | tabelas da área admin | V14, V22 | P–M |
-| 11 | **P2** | **Popover e dialog declarativos** como próximos componentes sem JS, com fallback | `@k2con/ui` (novo) | V19, V30 | M |
-| 12 | **P2** | **Desktop denso, celular sem dispersão:** grade de KPIs intrínseca e container queries | `GradeIndicadores`, `LayoutArea` | V15, V16, V18 | P–M |
-| 13 | **P2** | **Processos longos** (importação, geração) com página de status, barra de progresso e botão "Atualizar" | `app/admin/importacao` etc. | V26, V25 | M |
-| 14 | **P2** | **Acessibilidade além do axe:** leitor de tela, números legíveis, paleta de gráficos | vitrine `packages/ui/vitrine`, `lib/formato.ts`, `--chart-*` | V24, V28 | M |
+| 1 | **P0** | **Erros por campo vindos do servidor**, junto do campo, com resumo no topo e valores repostos | componente de campo, área de aviso (*flash*), API | V01–V03, V28 | M–G |
+| 2 | **P0** | **Fim do botão desabilitado sem explicação** e regra no sistema de design | telas com botão condicionado a dado | V11 | P |
+| 3 | **P0** | **Rótulos de botão = verbo + resultado**, com glossário de verbos | todas as telas; começar pela página pública de captação ("Enviar") | V13, V22, V27 | P–M |
+| 4 | **P0** | **Filtros visíveis:** resumo dos ativos, "Limpar filtros" e contagem de resultados | telas com `form method="get"` e filtro de período | V22 | M |
+| 5 | **P1** | **Validação nativa como base**, mensagens próprias, nada de máscara bloqueante | componente de campo e formulários de cadastro | V06, V07, V08, V09 | M |
+| 6 | **P1** | **Tabela no celular por tarefa:** 3–4 campos-chave no cartão, o resto em `<details>` ou no detalhe; colunas por perfil | componente de tabela | V22, V24 | M |
+| 7 | **P1** | **Painel com limiares** (crise, ruim, neutro, bom) em texto e ícone | painéis de usuário e de gestão, cartão de indicador | V20, V23 | M |
+| 8 | **P1** | **Rastreador de status** da jornada (indicação → venda → comissão → pagamento) e do cadastro | telas de acompanhamento | V25 | M–G |
+| 9 | **P1** | **Testar o erro acima do campo** no celular antes de mudar o componente de campo | componente de campo (a descrição/erro vem depois do controle) | V28 × V02 | P (teste) |
+| 10 | **P1** | **Ações por linha:** 1–2 visíveis; 3 ou mais secundárias em `<details>` "Ações"; nunca esconder a principal | tabelas da área de gestão | V14, V22 | P–M |
+| 11 | **P2** | **Popover e dialog declarativos** como próximos componentes sem JS, com fallback | biblioteca de UI (novo) | V19, V30 | M |
+| 12 | **P2** | **Desktop denso, celular sem dispersão:** grade de KPIs intrínseca e container queries | grade de indicadores, layout de área | V15, V16, V18 | P–M |
+| 13 | **P2** | **Processos longos** (importação, geração) com página de status, barra de progresso e botão "Atualizar" | telas de importação e relatório | V26, V25 | M |
+| 14 | **P2** | **Acessibilidade além do axe:** leitor de tela, números legíveis, paleta de gráficos | vitrine de componentes, formatação, tokens de gráfico | V24, V28 | M |
 
 #### Detalhes
 
 **1 — Erros por campo vindos do servidor (P0).**
-- *Hoje* [LIDO no código]: o wrapper `Campo` de `apps/parceiros/components/ui.tsx` não recebe nem repassa `erro`. No app inteiro, `erro={` aparece uma única vez (`components/campo-imagem.tsx`). O retorno de validação chega pelo `Flash`: cookie `k2p_flash` com `{tipo, msg}`, mostrado no alto da página. A pessoa lê "algo deu errado" no topo e tem de caçar o campo, que é exatamente o que V02 e V03 mostram que falha.
+- *Padrão frequente* [LIDO no código de um produto real]: o wrapper de campo não recebe nem repassa `erro`; o retorno de validação chega por uma mensagem única (cookie de uso único com `{tipo, msg}`) mostrada no alto da página. A pessoa lê "algo deu errado" no topo e tem de caçar o campo, que é exatamente o que V02 e V03 mostram que falha.
 - *Proposta* [INFERÊNCIA, sem JS e sem `style`]:
   1. A API devolve, no mesmo canal de uso único do flash, `campos: { nome: "mensagem" }` e os valores não sensíveis digitados. Nunca senha nem código.
-  2. O wrapper `Campo` ganha a prop `erro` e a repassa ao `Campo` do `@k2con/ui`, que já faz `aria-invalid` + `aria-describedby`.
+  2. O wrapper de campo ganha a prop `erro` e a repassa ao campo da biblioteca, que já faz `aria-invalid` + `aria-describedby`.
   3. No topo do formulário, um `Alert` "Corrija 2 campos" com links `#id-do-campo`. Assim o resumo e o erro inline coexistem, e o redirect pode apontar para `#erros`.
   4. Os valores voltam preenchidos (V28: "dados que não se perdem").
-- *Cuidado:* um cookie tem ~4 KB, então em formulários grandes guarde o retorno na sessão do servidor. Hoje `/p/[slug]` e `/entrar` repõem `nome`, `telefone` e `email` lidos de `searchParams`. Se essa reposição vier de um redirect de erro, **dado pessoal vai parar na URL** (histórico, logs, Referer). Prefira o canal de uso único. Não confirmei de onde vêm esses parâmetros [NÃO CONFIRMADO].
+- *Cuidado:* um cookie tem ~4 KB, então em formulários grandes guarde o retorno na sessão do servidor. Se a reposição de `nome`, `telefone` e `email` vier de `searchParams` num redirect de erro, **dado pessoal vai parar na URL** (histórico, logs, Referer). Prefira o canal de uso único. A origem desses parâmetros precisa ser conferida em cada produto [NÃO CONFIRMADO].
 
 **2 — Botão desabilitado (P0).**
-- *Hoje* [LIDO no código]: em `app/admin/landing-pages/page.tsx:116`, `<button disabled={!produtosComSigla.length}>Criar (rascunho)</button>` aparece cinza e mudo.
-- *Proposta:* manter o botão habilitado e mostrar, quando não há produto com sigla, uma nota visível com link: "Cadastre a sigla de um produto em Marcas para criar landing pages". Se continuar desabilitado, explicar ao lado e ligar a explicação por `aria-describedby` (V11).
-- *Regra para o `DESIGN_SYSTEM.md` §6:* `disabled` só durante o envio ou para algo indisponível **com motivo escrito**.
+- *Padrão frequente* [LIDO no código de um produto real]: `<button disabled={!lista.length}>Criar (rascunho)</button>` aparece cinza e mudo.
+- *Proposta:* manter o botão habilitado e mostrar, quando falta o pré-requisito, uma nota visível com link: "Cadastre a sigla de um produto em Marcas para criar landing pages". Se continuar desabilitado, explicar ao lado e ligar a explicação por `aria-describedby` (V11).
+- *Regra para o sistema de design:* `disabled` só durante o envio ou para algo indisponível **com motivo escrito**.
 
 **3 — Rótulos de botão (P0).**
 - Fórmula verbo + resultado (V13). Exemplos:
-  - em `/p/[slug]`, "Enviar" vira "Quero ser contatado" ou "Enviar meu contato";
+  - na página pública de captação, "Enviar" vira "Quero ser contatado" ou "Enviar meu contato";
   - "Salvar" vira "Salvar cadastro";
   - "Filtrar" continua (é claro e secundário).
-- Glossário de verbos no DS: Aprovar, Rejeitar, Arquivar, Exportar CSV, Registrar venda, Enviar convite.
+- Glossário de verbos no sistema de design: Aprovar, Rejeitar, Arquivar, Exportar CSV, Registrar venda, Enviar convite.
 - Selos e status vindos da API ganham texto humano (V25: "escreva para humanos").
 
 **4 — Filtros visíveis (P0).**
-- *Hoje* [LIDO no código]: 13 telas têm `form method="get"` próprio, e há ainda o `FiltroPeriodo` de `components/ui.tsx`, usado em outros 5 arquivos. Os filtros ficam na URL, o que é ótimo, mas `Limpar`/`limpar` tem **zero** ocorrências em `apps/parceiros` e não há resumo do filtro aplicado.
+- *Padrão frequente* [MEDIDO num produto real, 2026-10-23; dado do produto omitido]: várias telas têm `form method="get"` próprio e um filtro de período compartilhado. Os filtros ficam na URL, o que é ótimo, mas não há "Limpar" nem resumo do filtro aplicado.
 - *Proposta:*
   - uma linha acima da tabela: "Mostrando 23 vendas · Status: Pendente · Período: out/2026 · Limpar filtros", com o link para a URL sem parâmetros;
   - cada filtro removível por link (sem JS);
@@ -756,29 +749,28 @@ Esforço [ESTIMADO]: P = horas, M = 1–3 dias, G = uma semana ou mais, incluind
 - Atributos nativos funcionam sem JS e o servidor revalida (V08):
   - `type="email"` e `tel`;
   - `inputmode="numeric"` para CPF/CNPJ, CEP e telefone;
-  - `autocomplete` em **todos** os formulários de dados pessoais, inclusive no cadastro do parceiro e no beneficiário;
+  - `autocomplete` em **todos** os formulários de dados pessoais, inclusive no cadastro e no beneficiário;
   - `required`;
   - `pattern` **permissivo**, que aceita com e sem pontuação.
 - Formato esperado como `descricao` ("Ex.: 11 98765-4321"). O servidor normaliza: aceita com ou sem pontuação e não trava endereço ou número fora da base (V06).
 - Se um dia houver JS de validação: `novalidate` + `setCustomValidity`, validação no `blur`, erro que some ao corrigir e nenhum erro ao focar (V03, V06, V08).
-- Máscara só como melhoria, sem bloquear colar. Data distante em texto, `type="date"` só para vigências próximas (V09; hoje o `type="date"` está em vigências, adequado).
+- Máscara só como melhoria, sem bloquear colar. Data distante em texto, `type="date"` só para vigências próximas (V09).
 
 **6 — Tabela no celular por tarefa (P1).**
-- O `TabelaDados` transforma cada linha num cartão "rótulo: valor" com **todas** as colunas.
-- Para tabelas largas (movimentações, comissões, cadastros):
+- Um componente de tabela que transforma cada linha num cartão "rótulo: valor" com **todas** as colunas fica pesado em tabelas largas (movimentações, comissões, cadastros). Alternativa:
   - prop `primaria: true` nas 3–4 colunas que aparecem no cartão;
   - o resto num `<details><summary>Mais dados</summary>` (sem JS) ou no link para o detalhe (V24);
-  - colunas padrão diferentes para parceiro e admin (V22);
+  - colunas padrão diferentes por perfil (V22);
   - cabeçalhos sem sigla de banco e códigos (`VND-…`) explicados na legenda (V22).
 
 **7 — Painel com limiares (P1).**
 - Para métricas como comissões vencidas, recebimentos atrasados e indicações paradas, defina com o negócio os cortes crise / ruim / neutro / bom.
-- Mostre o estado em **texto e ícone** ("Atrasado há 12 dias"), não só pela cor do `Selo` (V23, V28).
+- Mostre o estado em **texto e ícone** ("Atrasado há 12 dias"), não só pela cor do selo (V23, V28).
 - Inclua a comparação ("+12% sobre setembro").
 - Quando os gráficos forem instalados (Recharts via shadcn): só barra e linha, com valores rotulados e a tabela ao lado (V20, V28).
 
 **8 — Rastreador de status (P1).**
-- O parceiro quer saber "onde está minha comissão".
+- Quem indica quer saber "onde está minha comissão".
 - Mostre uma linha do tempo por indicação: Recebida → Em atendimento → Venda confirmada pela administradora → Comissão calculada → Paga.
 - Cada passo com data e frase humana. Erro diagnóstico do tipo "aguardando confirmação da administradora; costuma levar até 30 dias".
 - O link do rastreador vai no e-mail de confirmação e na conta (V25).
@@ -786,22 +778,22 @@ Esforço [ESTIMADO]: P = horas, M = 1–3 dias, G = uma semana ou mais, incluind
 
 **9 — Erro acima do campo (P1, testar antes).**
 - Vitaly (V28) mostrou que, abaixo do campo, o teclado virtual, o autofill e a lista de autocomplete cobrem o erro no celular. NN/g (V02) só exige proximidade.
-- Teste no Playwright a 375 px (o `scripts/qa/` já roda nessa largura) e com uma pessoa usando o celular.
-- Se confirmar, a mudança é uma só no `@k2con/ui`: em `campo.tsx`, o `FieldError` passa para logo depois do `FieldLabel` e antes do controle. A descrição pode continuar abaixo. [INFERÊNCIA]
+- Teste no Playwright a 375 px e com uma pessoa usando o celular.
+- Se confirmar, a mudança é uma só no componente de campo: o `FieldError` passa para logo depois do `FieldLabel` e antes do controle. A descrição pode continuar abaixo. [INFERÊNCIA]
 
 **10 — Ações por linha (P1).**
-- Nas tabelas da administração, mostre como links ou botões as 1–2 ações mais usadas (ex.: "Analisar", "Aprovar").
+- Nas tabelas de gestão, mostre como links ou botões as 1–2 ações mais usadas (ex.: "Analisar", "Aprovar").
 - Com 3 ou mais secundárias, use `<details>` "Ações", sem JS, colado à linha (V14).
-- Destrutivas continuam com `ConfirmacaoSensivel`. A ação principal nunca vai para dentro do menu.
+- Destrutivas continuam com confirmação em duas etapas. A ação principal nunca vai para dentro do menu.
 
 **11 — Popover e dialog declarativos (P2).**
 - `popover` + `popovertarget` e `<dialog>` com `command`/`commandfor` funcionam **sem script** e não precisam de `style`, então são compatíveis com a CSP (V30). [INFERÊNCIA; comportamento sem JS NÃO TESTADO por mim]
-- Num navegador sem suporte a `popover`, o conteúdo aparece no fluxo da página, o que é um fallback aceitável para menus de ações [INFERÊNCIA]. Com `command`, o botão não faz nada; use-o só onde já existe `ConfirmacaoSensivel` como caminho de base.
-- O `<select>` estilizável (`appearance: base-select`) cai no select nativo onde não há suporte. Pode entrar no `CampoSelecao` como melhoria, desde que o visual de fallback seja aceitável (V30).
+- Num navegador sem suporte a `popover`, o conteúdo aparece no fluxo da página, o que é um fallback aceitável para menus de ações [INFERÊNCIA]. Com `command`, o botão não faz nada; use-o só onde já existe confirmação em duas etapas como caminho de base.
+- O `<select>` estilizável (`appearance: base-select`) cai no select nativo onde não há suporte. Pode entrar no campo de seleção como melhoria, desde que o visual de fallback seja aceitável (V30).
 - Suporte fora do Chrome em 2026-10: [NÃO CONFIRMADO]. Confira no web.dev/Baseline antes.
 
 **12 — Desktop denso e grades intrínsecas (P2).**
-- `GradeIndicadores` e grades de cartões com `grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))]` (arbitrary value do Tailwind, sem `style`).
+- Grades de indicadores e de cartões com `grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))]` (arbitrary value do Tailwind, sem `style`).
 - Variantes `@container` do Tailwind 4 para o cartão mudar de layout pelo espaço disponível (V18).
 - No desktop, limitar a largura de leitura só nos textos (`max-w-prose`). Tabelas e painéis usam a largura (V16, V21).
 
@@ -810,18 +802,20 @@ Esforço [ESTIMADO]: P = horas, M = 1–3 dias, G = uma semana ou mais, incluind
 - Evite recarregar a página automaticamente (`meta refresh`), por causa dos critérios de tempo da WCAG [INFERÊNCIA].
 
 **14 — Acessibilidade além do axe (P2).**
-- O axe já está zerado em 45 telas (DESIGN_SYSTEM §10). O próximo passo é:
+- Com o axe já zerado nas telas principais, o próximo passo é:
   - um roteiro com leitor de tela (NVDA ou VoiceOver) nos 5 fluxos principais (V28);
-  - dígitos agrupados na exibição de CPF/CNPJ e telefone em `lib/formato.ts` (V24);
-  - conferir as cores `--chart-1..5` no Who Can Use antes de instalar os gráficos (V28);
-  - garantir que toda situação tenha texto além da cor (o `Selo` já faz isso).
+  - dígitos agrupados na exibição de CPF/CNPJ e telefone (V24);
+  - conferir as cores de gráfico (`--chart-1..5`) no Who Can Use antes de instalar os gráficos (V28);
+  - garantir que toda situação tenha texto além da cor.
 
 ### 4.3 As 5 recomendações mais fortes
-1. **Erro por campo vindo do servidor**, com resumo, links e valores repostos (#1). Hoje o erro só aparece no `Flash` do topo.
+1. **Erro por campo vindo do servidor**, com resumo, links e valores repostos (#1). O erro só no aviso do topo é o padrão a evitar.
 2. **Botões honestos:** nada de desabilitado sem motivo e rótulos com verbo + resultado (#2, #3).
-3. **Filtros visíveis e removíveis** nas telas com filtro GET (13 telas + `FiltroPeriodo`) (#4), mais a tabela no celular por tarefa (#6).
+3. **Filtros visíveis e removíveis** nas telas com filtro GET (#4), mais a tabela no celular por tarefa (#6).
 4. **Painel que gerencia atenção** (limiares em texto e ícone) e **rastreador de status** da jornada até a comissão paga (#7, #8).
 5. **Validação nativa e permissiva como base sem JS**, sem máscara bloqueante. Popover e dialog declarativos ficam como próximos componentes sem script (#5, #11).
+
+Conceitos que generalizam estas lições: [28 — formulários](design/conceitos/28-formularios.md), [30 — erro e recuperação](design/conceitos/30-erro-e-recuperacao.md), [27 — ações e affordance](design/conceitos/27-acoes-e-affordance.md), [32 — busca e filtros](design/conceitos/32-busca-e-filtros.md), [23 — dados densos](design/conceitos/23-dados-densos.md), [38 — melhoria progressiva](design/conceitos/38-melhoria-progressiva.md).
 
 ---
 
@@ -838,9 +832,30 @@ Esforço [ESTIMADO]: P = horas, M = 1–3 dias, G = uma semana ou mais, incluind
   - Josh W. Comeau e Vercel/Next.js Conf: nada encontrado sobre UX de formulários ou dashboards.
 
   Fica como lacuna para um próximo estudo.
-- Nada foi testado na K2CON. Os achados "[LIDO no código]" vêm de leitura e grep em `C:\dev\K2CON` (branch `main`, 2026-10-23), sem alterar nada.
+- Nada foi testado num produto real. Os achados "[LIDO no código]" vêm de leitura e grep do código dele (2026-10-23), sem alterar nada; identidade omitida (MANIFESTO §3).
 
 ## 6. Fontes (acessadas em 2026-10-23)
 - Os 30 vídeos da §0, com link, canal, data de publicação (`upload_date` do YouTube) e duração. As transcrições foram lidas no scratchpad da sessão e apagadas ao final.
 - Ferramentas: `youtube-transcript-api` 1.2.4 e `yt-dlp` 2026.10.21, num venv do scratchpad (Python 3.14.7); nada instalado globalmente.
-- K2CON, só leitura: `docs/arquitetura/DESIGN_SYSTEM.md`, `apps/parceiros/README.md`, `packages/ui/src/components/campo.tsx`, `packages/ui/src/components/tabela-dados.tsx` (cabeçalho), `apps/parceiros/components/ui.tsx` e `menu.tsx` (grep), `apps/parceiros/app/(publico)/p/[slug]/page.tsx`, `app/admin/landing-pages/page.tsx:116`, além de grep de `autoComplete|inputMode|disabled|erro=\{|method="get"|Limpar` em `apps/parceiros`.
+- Produto real, só leitura (2026-10-23): documento de sistema de design, componentes de campo, tabela e menu, e README do app (caminhos omitidos, MANIFESTO §3).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Tipografia](design/conceitos/05-tipografia.md) — Design gráfico
+- [Gestalt (proximidade, similaridade, região comum, continuidade, fechamento, figura/fundo, simetria)](design/conceitos/11-gestalt.md) — Design gráfico
+- [Processo de design e brief](design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+- [Carga cognitiva e decisão](design/conceitos/24-carga-cognitiva-e-decisao.md) — UX design
+- [Arquitetura de informação e navegação](design/conceitos/25-arquitetura-de-informacao-e-navegacao.md) — UX design
+- [Fluxo e tarefa](design/conceitos/26-fluxo-e-tarefa.md) — UX design
+- [Ações e affordance (o que é clicável, o que faz, em que ordem)](design/conceitos/27-acoes-e-affordance.md) — UX design
+- [Formulários (como pedir: campo, rótulo, ordem, validação)](design/conceitos/28-formularios.md) — UX design
+- [Estados e retorno (vazio, carregando, sucesso, parcial)](design/conceitos/29-estados-e-retorno.md) — UX design
+- [Erro e recuperação (prevenir, mostrar, corrigir, desfazer)](design/conceitos/30-erro-e-recuperacao.md) — UX design
+- [Primeiro uso (onboarding sem tour, ajuda puxada)](design/conceitos/31-primeiro-uso.md) — UX design
+- [Busca e filtros](design/conceitos/32-busca-e-filtros.md) — UX design
+- [Toque e modos de entrada (dedo, mouse, teclado, voz)](design/conceitos/33-toque-e-modos-de-entrada.md) — UX design
+- [Pesquisa e teste com usuários](design/conceitos/63-pesquisa-e-teste-com-usuarios.md) — Processo (transversal)
+<!-- indice:fim -->

@@ -20,7 +20,7 @@
 | 1ª expansão | 17 (10 sites + 10 repos) · 18 (30 vídeos) · 19 (MCPs/CLIs/skills) | 2026-10-23 |
 | 2ª expansão | 20 (10 repos + 10 sites de back-office) · 21 (20 vídeos 2025–2026) | 2026-10-23 |
 | 3ª expansão | 22 (10 repos + 10 links; 4 MCPs) | 2026-10-23 |
-| 4ª expansão | 23 (`23_mais_repos_e_links_estudados_r4.md`: 10 repos + 10 links; 3 MCPs; `csp_evaluator` na CSP real da K2CON) · 24 (`24_mais_videos_ux_estudados_r3.md`: 21 vídeos; 4 transcrições oficiais) | 2026-10-23 |
+| 4ª expansão | 23 (`23_mais_repos_e_links_estudados_r4.md`: 10 repos + 10 links; 3 MCPs; `csp_evaluator` na CSP real de um produto) · 24 (`24_mais_videos_ux_estudados_r3.md`: 21 vídeos; 4 transcrições oficiais) | 2026-10-23 |
 | 5 | 25 (`25_rodada5_repos_links_sites_apps.md`: 10 repos, 10 links, 20 sites, 20 apps; 2 MCPs; 38 capturas) · 26 (`26_rodada5_videos.md`: 20 vídeos) — guia novo: tópico 36 | 2026-10-23 |
 | 6 | 27 (`27_rodada6_repos_links_sites_apps.md`: 10 repos, 10 links, 20 sites, 20 apps; Supabase MCP; 40 capturas) · 28 (`28_rodada6_videos.md`: 20 vídeos) — tópico 36 ampliado | 2026-10-24 |
 | 7 | 29 (`29_rodada7_repos_links_sites_apps.md`: 10 repos, 10 links, 20 sites **com pilha detectada**, 20 apps coletados na VM; 26 capturas) · 30 (`30_rodada7_videos.md`: **30** vídeos, a pedido do humano) — tópico 36 ampliado | 2026-10-24 |

@@ -455,28 +455,29 @@ export function FundoHero() {
 ## Estudos de caso
 - **Site estudado A** (doc 02 §2, doc 03): tokens no formato shadcn de Tailwind 3 (canais HSL sem `hsl()`, `hsl(var(--primary)/.16)` para glow). Hoje o shadcn usa oklch completo + `@theme inline`; o alfa sai de `color-mix()` ou `oklch(... / a)` (doc 16 §6).
 - **Starter público do GetLayers** (`repos_ref/getlayers-next16-claude-starter`, Next 16.3.7 + React 19.3.0 + Tailwind 4.3.3): tokens em 3 camadas com regra "literal só na camada 1", movimento só por springs com exceção de `transition-*` por token, `useMotionOff` para não travar a página em reduced-motion, regras do agente por caminho (`.claude/rules/*.md` com `paths:`) e QA por script (Lighthouse, axe, motion, WebKit). É a referência para os passos 2, 7 e 9.
-- **K2CON** (ecossistema em monorepo; só leitura em 2026-10-23): `apps/portal` e `apps/parceiros` em Next 16.4.2 + React 19.3.0 + Tailwind ^4 (a mesma combinação testada no doc 16 §5). O `.mcp.json` da raiz já registra `shadcn` (`npx -y shadcn@latest mcp`), mas **não há `components.json`** em nenhum app; as tools do MCP vão responder "No components.json found". Caminho sugerido: criar o pacote de UI com `npx -y shadcn@4.22.1 init --monorepo` (ou `-c packages/ui`), aplicar os tokens do brandbook pelo passo 2, publicar o `registry:base` da marca (passo 4), declarar `@react-bits` e o registry da marca no `components.json` do pacote e na chave `"registries"` do `package.json` da raiz, e fixar a versão do CLI no `.mcp.json` (passo 9).
-  **Aplicado em 2026-10-23** (branch `feat/design-system-k2con`, ainda sem merge; guia do projeto: `docs/arquitetura/DESIGN_SYSTEM.md` do K2CON) [MEDIDO]:
-  - pacote `@k2con/ui` com 21 componentes shadcn adaptados e 8 componentes próprios sem JS (tabela que ordena e pagina por URL, confirmação com `<details>`, layout com menu `<details>`);
+- **Produto real** (monorepo Next 16.4.2 + React 19.3.0 + Tailwind ^4, a mesma combinação testada no doc 16 §5; só leitura em 2026-10-23; identidade do produto omitida, MANIFESTO §3). O `.mcp.json` da raiz registrava `shadcn` (`npx -y shadcn@latest mcp`), mas **não havia `components.json`** em nenhum app; as tools do MCP respondem "No components.json found". Caminho sugerido: criar o pacote de UI com `npx -y shadcn@4.22.1 init --monorepo` (ou `-c packages/ui`), aplicar os tokens do brandbook pelo passo 2, publicar o `registry:base` da marca (passo 4), declarar `@react-bits` e o registry da marca no `components.json` do pacote e na chave `"registries"` do `package.json` da raiz, e fixar a versão do CLI no `.mcp.json` (passo 9).
+  **Aplicado em 2026-10-23** (num ramo do produto; guia do sistema de design no próprio produto) [MEDIDO]:
+  - pacote de UI com 21 componentes shadcn adaptados e 8 componentes próprios sem JS (tabela que ordena e pagina por URL, confirmação com `<details>`, layout com menu `<details>`);
   - logos por fundo, com os PNG convertidos de 33–758 KB para WebP de 11–58 KB;
-  - vitrine na porta 3104;
-  - no Portal de Parceiros, adoção gradual sem mexer no HTML das telas: o CSS da v1 foi para `@layer legado` entre o base e os utilitários do Tailwind, sem preflight, com as variáveis antigas apontando para os tokens. Ordem de camadas conferida no build; CSS final de 13,8 KB gz;
-  - resultados: e2e 6/6; axe ao longo do tempo com 0 falhas em `/entrar`; `next/font/google` funcionou dentro do pacote transpilado;
+  - vitrine de componentes em uma porta local;
+  - adoção gradual sem mexer no HTML das telas: o CSS da v1 foi para `@layer legado` entre o base e os utilitários do Tailwind, sem preflight, com as variáveis antigas apontando para os tokens. Ordem de camadas conferida no build; CSS final de 13,8 KB gz;
+  - resultados: e2e 6/6; axe ao longo do tempo com 0 falhas na página de entrada; `next/font/google` funcionou dentro do pacote transpilado;
   - pendente: no WebKit (Playwright, Windows) há um aviso de CSP que já existia antes e os pesos da fonte não aparecem — conferir em Safari real.
 
-  Scripts de QA do starter do GetLayers (Unlicense) absorvidos em `scripts/qa/`; a sonda WebKit dele é de canvas e foi trocada por uma prova de fumaça própria.
+  Scripts de QA do starter do GetLayers (Unlicense) absorvidos na pasta de QA do produto; a sonda WebKit dele é de canvas e foi trocada por uma prova de fumaça própria.
 
 ## Fontes
 Doc 16 (todas as seções; lido, contado e testado em 2026-10-23); docs 02 §2, 08 §4, 14 (forms/axe/Playwright), 15 §1.3/§1.7/§1.8. Guias 07, 15, 16, 18, 21, 23, 24, 26, 27, 28, 29.
 Repos: `repos_ref/shadcn-ui` (`apps/v4/content/docs/(root)/{cli,theming,components-json,mcp,skills}.mdx`, `docs/registry/{registry-item-json,examples,github}.mdx`, `docs/components/base/{chart,data-table,empty}.mdx`, `packages/shadcn/src/mcp/index.ts`, `packages/registry/src/registry/{search,api}.ts`), `repos_ref/react-bits` (`LICENSE.md`, `jsrepo.config.ts`, `src/ts-tailwind/**`), `repos_ref/getlayers-next16-claude-starter` (`.claude/rules/{design-tokens,motion}.md`, `src/hooks/use-motion-off.ts`), `repos_ref/getlayers-getlayers-plugin`.
 Sites (2026-10-23): ui.shadcn.com (`/llms.txt`, `/docs/mcp`, `/blocks`, `/r/registries.json`), reactbits.dev (`/llms.txt`, `/get-started/mcp`), getlayers.ai (`/mcp`, `/pricing`, `/docs`, `/terms-of-use`).
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Cor](../design/conceitos/02-cor.md)
-- [Ritmo e repetição (consistência e sistema)](../design/conceitos/12-ritmo-e-repeticao.md)
-- [História e direção estética](../design/conceitos/17-historia-e-direcao-estetica.md)
-<!-- design:fim -->
+- [Cor](../design/conceitos/02-cor.md) — Design gráfico
+- [História e direção estética](../design/conceitos/17-historia-e-direcao-estetica.md) — Design gráfico
+- [Sistema de design: do brandbook aos tokens](../design/conceitos/46-sistema-de-design.md) — Branding
+- [Consistência e arquitetura de marca](../design/conceitos/47-consistencia-e-arquitetura-de-marca.md) — Branding
+<!-- indice:fim -->

@@ -464,3 +464,13 @@ test('home sem violações a11y WCAG AA', async ({ page }) => {
 6. Fonte: self-host variável latin-only, fallback métrico (next/font, Astro Fonts, fontaine).
 7. Imagem: AVIF/WebP no build, `sizes` corretos, só a LCP é eager.
 8. CI: size-limit (bytes de JS) + LHCI (CWV, 3 runs) + Playwright (overflow, screenshot, axe).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Preferências do usuário: movimento, tema, contraste, tamanho e idioma](design/conceitos/41-preferencias-do-usuario.md) — Qualidade e performance de front-end
+- [Segurança e terceiros (CSP estrita, cabeçalhos, consentimento)](design/conceitos/42-seguranca-e-terceiros.md) — Qualidade e performance de front-end
+- [Encontrabilidade: SEO técnico e superfície para agentes](design/conceitos/43-encontrabilidade.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

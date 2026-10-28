@@ -89,13 +89,17 @@ Imagens são o maior peso em bytes e o LCP; fontes bloqueiam texto (FOIT/FOUT). 
 ## Fontes
 01; 02 §2; 06 §1; 07 §1.1, §1.2, §5; 09; 11 §0, §13, A–C; `repos_ref/capsize/packages/core`.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Textura e padrão](../design/conceitos/04-textura-e-padrao.md)
-- [Tipografia](../design/conceitos/05-tipografia.md)
-- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md)
-- [Escala e proporção](../design/conceitos/10-escala-e-proporcao.md)
-<!-- design:fim -->
+- [Textura e padrão](../design/conceitos/04-textura-e-padrao.md) — Design gráfico
+- [Tipografia](../design/conceitos/05-tipografia.md) — Design gráfico
+- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Escala e proporção](../design/conceitos/10-escala-e-proporcao.md) — Design gráfico
+- [Velocidade de carga e orçamento de peso (LCP)](../design/conceitos/34-velocidade-de-carga.md) — Qualidade e performance de front-end
+- [Estabilidade visual (CLS)](../design/conceitos/36-estabilidade-visual.md) — Qualidade e performance de front-end
+- [Identidade e assinatura visual](../design/conceitos/44-identidade-e-assinatura-visual.md) — Branding
+- [Imagem, ilustração e iconografia](../design/conceitos/48-imagem-ilustracao-e-iconografia.md) — Branding
+<!-- indice:fim -->

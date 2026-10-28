@@ -63,3 +63,12 @@ Cada métrica: `initial: reduced ? false : {opacity:0,y:18}`, `whileInView`, `vi
 `landing-page-g1HDVVi7.css` (95 KB), `InsightsSection`, `FaqSection`, `ChatWidget` foram baixados mas não
 destrinchados aqui; o 07 já cobre a estrutura geral. Se for necessário: `grep -o` por `disciplines-outline`,
 `insights__`, `faq__` no CSS.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Velocidade de carga e orçamento de peso (LCP)](design/conceitos/34-velocidade-de-carga.md) — Qualidade e performance de front-end
+- [Fronteira cliente/servidor e modo de renderização](design/conceitos/37-fronteira-cliente-servidor.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

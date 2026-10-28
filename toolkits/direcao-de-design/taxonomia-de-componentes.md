@@ -2,7 +2,7 @@
 
 > Vocabulário comum para pessoas e agentes. Baseado na especificação aberta do components.build (distribuída como skill
 > `building-components` no Kokonut UI, MIT) [LIDO: doc 33], com exemplos deste repositório. Conceito-mãe:
-> [12 — ritmo e repetição](../../design/conceitos/12-ritmo-e-repeticao.md).
+> [46 — sistema de design](../../design/conceitos/46-sistema-de-design.md).
 
 | Nível | O que é | Expectativas | Exemplos no repositório |
 |---|---|---|---|
@@ -27,4 +27,4 @@
   [11 — Gestalt](../../design/conceitos/11-gestalt.md)) e **qual nível de ênfase** ele carrega
   ([08](../../design/conceitos/08-enfase-e-ponto-focal.md)).
 - Componente de vitrine (efeito animado) entra como **bloco**, nunca como primitivo: precisa passar por tokens e por
-  movimento reduzido ([09](../../design/conceitos/09-movimento.md)).
+  movimento reduzido ([18](../../design/conceitos/18-animacao-e-transicao.md)).

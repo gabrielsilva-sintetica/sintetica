@@ -113,10 +113,13 @@ Corrigido em 2026-10-01: (1) `useReducedMotion` do Motion é snapshot de `useSta
 ## Fontes
 01; 03; 06 §4; 07 §2.5, §3.2–§3.4, §3.14; 08 §1, §3, §5; 09; 12 §5; 10 §3.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Movimento](../design/conceitos/09-movimento.md)
-<!-- design:fim -->
+- [Animação e transição](../design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Resposta à interação (INP) e desempenho percebido](../design/conceitos/35-resposta-a-interacao.md) — Qualidade e performance de front-end
+- [Melhoria progressiva (sem JS obrigatório)](../design/conceitos/38-melhoria-progressiva.md) — Qualidade e performance de front-end
+- [Preferências do usuário: movimento, tema, contraste, tamanho e idioma](../design/conceitos/41-preferencias-do-usuario.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

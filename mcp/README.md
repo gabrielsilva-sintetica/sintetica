@@ -1,5 +1,7 @@
 # mcp/ — servidores MCP testados
 
+> Sobe para: [índice geral](../README.md).
+
 MCP (Model Context Protocol) é o protocolo que dá ferramentas a um agente (abrir navegador, ler docs, buscar
 componentes). Esta pasta guarda **só o que foi testado** nesta base, com versão fixa.
 

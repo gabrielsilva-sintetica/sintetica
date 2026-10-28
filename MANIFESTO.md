@@ -19,15 +19,20 @@ benchmarking dos concorrentes e **polir qualquer coisa que criarmos** até o ní
 O índice é a espinha. Hoje ele existe como a malha [design/](design/README.md) (17 conceitos de **design gráfico**).
 O objetivo é que ele cubra **todas** estas famílias, com o mesmo formato e as mesmas ligações:
 
-| Família | Exemplos de conceito | Estado em 2026-10-24 |
+| Família | Exemplos de conceito | Estado em 2026-10-28 |
 |---|---|---|
-| Design gráfico | hierarquia, contraste, cor, tipografia, grid, Gestalt, espaço negativo, movimento | **17 conceitos prontos** |
-| Layout e composição de página | dobra, ritmo de seções, densidade, herói, grade responsiva, área segura | parcial (dentro dos 17 e dos tópicos 04, 05, 28) |
-| UX design | carga cognitiva, fluxo, estados vazios, erro e recuperação, onboarding, formulários, confiança | **a criar** (evidência existe: docs 18, 21, 24, 26, 28, 31; tópicos 23, 35) |
-| Qualidade e performance de front-end | LCP/INP/CLS, peso, fronteira cliente/servidor, acessibilidade, sem JS obrigatório, CSP | **a criar** (evidência: docs 06–14, 35; tópicos 15–20, 26–29) |
-| Branding | identidade, voz, assinatura visual, consistência, arquitetura de marca, brandbook → tokens | **a criar** (sementes: conceitos 12 e 17, `toolkits/direcao-de-design`) |
-| Copywriting aplicado | título que diz o trabalho, prova, objeção, CTA, microcopy, tom, erro sério | **a criar** (evidência: docs 24, 26, 30, 31; tópico 36) |
-| Conversão e posicionamento | ordem de argumento, prova social, preço, ancoragem, posição de elementos | **a criar** (evidência: docs 25, 26; tópico 36) |
+| Design gráfico (`grafico`) | hierarquia, contraste, cor, tipografia, grid, Gestalt, espaço negativo, movimento, animação e transição | **17 conceitos** (15 prontos; 06 e 17 em rascunho) |
+| Layout e composição de página (`layout`) | primeira dobra e herói, sequência de seções, densidade, grade responsiva, dados densos | **5 conceitos prontos** (19–23) |
+| UX design (`ux`) | carga cognitiva, fluxo, formulários, estados e retorno, erro e recuperação, primeiro uso, busca e filtros, toque | **10 conceitos prontos** (24–33) |
+| Qualidade e performance de front-end (`qualidade`) | LCP/INP/CLS, fronteira cliente/servidor, melhoria progressiva, acessibilidade, preferências, CSP, encontrabilidade | **10 conceitos prontos** (34–43) |
+| Branding (`marca`) | identidade e assinatura visual, voz e tom, sistema de design (brandbook → tokens), consistência, imagem e iconografia | **5 conceitos prontos** (44–48) |
+| Copywriting aplicado (`copy`) | título que diz o trabalho, especificidade, microcopy de ação, mensagens de erro e de sistema, objeção, texto escaneável | **6 conceitos prontos** (49–54) |
+| Conversão e posicionamento (`conversao`) | ordem do argumento, chamada para ação, prova e confiança, preço e ancoragem, atrito, coerência de destino, experimentação | **7 conceitos prontos** (55–61) |
+| Processo (`processo`, transversal) | processo e brief, benchmarking e repertório, pesquisa e teste com usuários, decisão registrada e medição | **4 conceitos prontos** (16, 62–64) |
+
+Total: **64 conceitos** (62 prontos, 2 em rascunho), 8 famílias. Os arquivos ficam todos em `design/conceitos/NN-*.md`; a
+família é o campo `familia` do YAML e há um índice por família em `design/familias/`. A tabela acima é conferida pelo
+gerador (`node ferramentas/gerar-mapa-de-design.mjs --conferir`); se divergir dele, vale o gerador.
 
 Cada conceito responde sempre: **o que é** (com fonte), **como vira HTML/CSS/copy**, **qual token e qual componente o
 carregam**, **onde está no repositório**, **como medir**, **como treinar**, **onde aplicar** — e liga, no cabeçalho YAML,
@@ -51,7 +56,7 @@ Eventualmente, um agente lê este repositório e:
 Com o tempo, esse uso gera os pares "situação → decisão → resultado medido" que treinam um modelo próprio de polimento.
 
 ## 3. O que este repositório NÃO é
-- **Não é o repositório de um produto.** Nenhum estudo é feito "para a K2CON" ou para outro cliente. Produtos leem daqui
+- **Não é o repositório de um produto.** Nenhum estudo é feito "para" um cliente ou produto específico. Produtos leem daqui
   e escolhem; os chats de cada produto fazem a ponte.
 - **Não é um arquivo de resumos.** Ler e reescrever é inútil. De toda fonte sai índice, conexão, regra, treino e
   ferramenta.

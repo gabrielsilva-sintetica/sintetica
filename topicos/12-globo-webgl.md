@@ -117,11 +117,11 @@ Lazy por IO (HTML puro/Astro/Vite): observar a seção com `rootMargin:'300px'` 
 ## Fontes
 08 §2; 12 §2–§3, §6; 07 §3.7; 06 §2; 03; `repos_ref/cobe/src/index.d.ts`, `index.js`.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Elementos de forma: ponto, linha, plano](../design/conceitos/01-elementos-de-forma.md)
-- [Movimento](../design/conceitos/09-movimento.md)
-<!-- design:fim -->
+- [Elementos de forma: ponto, linha, plano](../design/conceitos/01-elementos-de-forma.md) — Design gráfico
+- [Animação e transição](../design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+<!-- indice:fim -->

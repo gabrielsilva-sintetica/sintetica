@@ -3,7 +3,7 @@
 > Estudo de 2026-10-24, feito pelo chat orquestrador (sessões paralelas recusadas pelo ambiente neste turno; MD 36).
 > Foco: **herói de imagem, tipografia editorial, movimento (View Transitions, scroll-driven, galerias e carrosséis) e a
 > pilha técnica por trás** de marcas de moda, museus e editoras de arte — sempre perguntando o que serve à vitrine
-> pública da K2CON **sem JS obrigatório e com CSP estrita**.
+> pública de um produto real **sem JS obrigatório e com CSP estrita**.
 >
 > **Novo nesta rodada (pedido do humano):** em cada site foi rodado o detector `ferramentas/detectar-pilha.js`
 > (framework, plataforma, CMS, mídia, movimento, terceiros, componentes, organização de scripts) e cada ferramenta
@@ -191,8 +191,11 @@ Ver §0.3 para os números. Leituras por grupo:
 Gucci, Prada, LV, Chanel, Balenciaga, Aesop e COS **bloquearam a captura headless** (HTTP/2 recusado ou 403 — o
 antirrobô da §3.1); foram observados só no navegador embutido.
 
-## 6. Aplicações para a K2CON (vitrine pública e Portal de Parceiros)
-Sem repetir o DS (main `d82ef2a`), o backlog nem as listas dos docs 22–28.
+## 6. Lições gerais para vitrines públicas e áreas logadas (reescrita de 2026-10-28)
+
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico (vitrine pública e portal logado). O MANIFESTO §3 proíbe estudo "para um cliente"; as nove recomendações abaixo mantêm os fatos e as marcas
+> citadas (Louvre, MoMA, LV, Chanel, Met, A24, Rijksmuseum) e valem para qualquer vitrine de marca com área logada.
+> Antes/depois no MD de execução da frente F.
 
 **(a) Fazer já**
 1. **Herói tratado como LCP**: imagem com `fetchpriority="high"`, sem `loading="lazy"`, `width/height` e `alt` de
@@ -206,15 +209,16 @@ Sem repetir o DS (main `d82ef2a`), o backlog nem as listas dos docs 22–28.
 **(c) Arquitetura**
 5. Transição entre páginas da vitrine com `@view-transition { navigation: auto }` em CSS (MPA, sem JS), condicionada a
    `prefers-reduced-motion` — progressivo enquanto o suporte é "limited".
-6. Galeria de produtos parceiros no modelo PhotoSwipe (reduced motion + `update: slow`) ou só CSS com `scroll-snap`.
+6. Galeria de produtos no modelo PhotoSwipe (reduced motion + `update: slow`) ou só CSS com `scroll-snap`.
 
-**(d) Padrões de grandes marcas para o Portal de Parceiros (sem JS obrigatório, CSP estrita)**
+**(d) Padrões de grandes marcas para vitrine e área logada (sem JS obrigatório, CSP estrita)**
 7. **Orçamento de terceiros**: Met (só GTM) e A24 (só OneTrust) provam que vitrine de marca forte cabe em 1 terceiro;
-   o Portal deve ter **zero** terceiro de marketing na área logada.
-8. **CSS moderno no lugar de JS**: A24 resolve cartões com `@container` e `:has()`; o Portal pode fazer filtros e
-   estados de cartão assim.
+   a área logada deve ter **zero** terceiro de marketing.
+8. **CSS moderno no lugar de JS**: A24 resolve cartões com `@container` e `:has()`; filtros e estados de cartão de uma
+   área logada podem ser feitos assim.
 9. **Movimento reduzido como no Rijksmuseum** (42 regras): toda animação da vitrine com sua regra de redução.
 
+Conceitos que generalizam estas lições: [19 — primeira dobra e herói](design/conceitos/19-primeira-dobra-e-heroi.md), [34 — velocidade de carga](design/conceitos/34-velocidade-de-carga.md), [05 — tipografia](design/conceitos/05-tipografia.md), [18 — animação e transição](design/conceitos/18-animacao-e-transicao.md), [42 — segurança e terceiros](design/conceitos/42-seguranca-e-terceiros.md), [41 — preferências do usuário](design/conceitos/41-preferencias-do-usuario.md).
 ## 7. Limites
 - 375 px: capturas headless (Playwright + Chrome) para 13 sites; **não houve passe interativo de menu no celular**
   nesta rodada (o tempo foi para pilha e malha de design).
@@ -225,3 +229,31 @@ Sem repetir o DS (main `d82ef2a`), o backlog nem as listas dos docs 22–28.
 ## 8. Fontes (2026-10-24)
 Sites acessados no navegador embutido; repositórios no GitHub (commits na §0.1); api.webstatus.dev; Google Play via
 `google-play-scraper` na VM do Colab; links da §0.2.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Cor](design/conceitos/02-cor.md) — Design gráfico
+- [Espaço negativo e figura/fundo](design/conceitos/03-espaco-negativo.md) — Design gráfico
+- [Textura e padrão](design/conceitos/04-textura-e-padrao.md) — Design gráfico
+- [Tipografia](design/conceitos/05-tipografia.md) — Design gráfico
+- [Contraste](design/conceitos/07-contraste.md) — Design gráfico
+- [Ênfase e ponto focal](design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Movimento (direção do olhar)](design/conceitos/09-movimento.md) — Design gráfico
+- [Escala e proporção](design/conceitos/10-escala-e-proporcao.md) — Design gráfico
+- [Ritmo e repetição](design/conceitos/12-ritmo-e-repeticao.md) — Design gráfico
+- [Equilíbrio, simetria e assimetria](design/conceitos/13-equilibrio.md) — Design gráfico
+- [Hierarquia](design/conceitos/14-hierarquia.md) — Design gráfico
+- [Grid e sistemas de organização](design/conceitos/15-grid-e-sistemas.md) — Design gráfico
+- [História e direção estética](design/conceitos/17-historia-e-direcao-estetica.md) — Design gráfico
+- [Animação e transição](design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Primeira dobra e herói](design/conceitos/19-primeira-dobra-e-heroi.md) — Layout e composição de página
+- [Acessibilidade: semântica, estrutura e nomes](design/conceitos/39-semantica-e-nomes.md) — Qualidade e performance de front-end
+- [Preferências do usuário: movimento, tema, contraste, tamanho e idioma](design/conceitos/41-preferencias-do-usuario.md) — Qualidade e performance de front-end
+- [Identidade e assinatura visual](design/conceitos/44-identidade-e-assinatura-visual.md) — Branding
+- [Consistência e arquitetura de marca](design/conceitos/47-consistencia-e-arquitetura-de-marca.md) — Branding
+- [Imagem, ilustração e iconografia](design/conceitos/48-imagem-ilustracao-e-iconografia.md) — Branding
+- [Benchmarking e repertório](design/conceitos/62-benchmarking-e-repertorio.md) — Processo (transversal)
+<!-- indice:fim -->

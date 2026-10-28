@@ -846,3 +846,25 @@ Para tudo o que foi estudado, onde o Nano Banana (embutido no Antigravity, conta
   `quickstarts/Get_started_managed_agents.ipynb`.
 - **Nano Banana / Antigravity:** ai.google.dev/gemini-api/docs/image-generation; antigravity.google/blog/nano-banana-pro
   (2025-11-20); Prompt-Lens `00_bases/{Anatomia_de_prompt,Negativo,Geradores}.md` (só leitura).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Tipografia](design/conceitos/05-tipografia.md) — Design gráfico
+- [Ênfase e ponto focal](design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Movimento (direção do olhar)](design/conceitos/09-movimento.md) — Design gráfico
+- [Equilíbrio, simetria e assimetria](design/conceitos/13-equilibrio.md) — Design gráfico
+- [Grid e sistemas de organização](design/conceitos/15-grid-e-sistemas.md) — Design gráfico
+- [História e direção estética](design/conceitos/17-historia-e-direcao-estetica.md) — Design gráfico
+- [Animação e transição](design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Identidade e assinatura visual](design/conceitos/44-identidade-e-assinatura-visual.md) — Branding
+- [Voz e tom](design/conceitos/45-voz-e-tom.md) — Branding
+- [Imagem, ilustração e iconografia](design/conceitos/48-imagem-ilustracao-e-iconografia.md) — Branding
+- [Título que diz o trabalho](design/conceitos/49-titulo-que-diz-o-trabalho.md) — Copywriting aplicado
+- [Mensagens de erro e de sistema](design/conceitos/52-mensagens-de-erro-e-sistema.md) — Copywriting aplicado
+- [Chamada para ação](design/conceitos/56-chamada-para-acao.md) — Conversão e posicionamento
+- [Benchmarking e repertório](design/conceitos/62-benchmarking-e-repertorio.md) — Processo (transversal)
+- [Pesquisa e teste com usuários](design/conceitos/63-pesquisa-e-teste-com-usuarios.md) — Processo (transversal)
+<!-- indice:fim -->

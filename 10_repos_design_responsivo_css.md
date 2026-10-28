@@ -455,3 +455,12 @@ Escrevi do zero a partir das fontes acima (reset do Piccalilli + Tailwind prefli
 - **Scroll-driven em sticky:** com `html{scroll-padding-top: var(--header-h)}` a faixa de uma `view-timeline` encurta em `--header-h`; use `view-timeline-inset: 0` no pai alto e `animation-range: contain 0% contain 100%` (coincide exato com o pin). `animation-timeline: view()` no filho sticky progride no Chromium 152, mas a faixa acompanha o percurso do filho pela pista, não o trecho preso (ver guia 09).
 - **Menu/DOM:** a ordem do DOM do menu não pode divergir da visual (WCAG 2.4.3). Favicon: sem `<link rel="icon">` o navegador pede `/favicon.ico` (404 no console); use `href="data:,"` ou um ícone real.
 - **Não testado:** Safari/Firefox, reduced-motion real, Lighthouse/FCP/LCP, leitor de tela.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Grid e sistemas de organização](design/conceitos/15-grid-e-sistemas.md) — Design gráfico
+- [Grade responsiva e adaptação](design/conceitos/22-grade-responsiva.md) — Layout e composição de página
+<!-- indice:fim -->

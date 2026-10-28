@@ -1,6 +1,6 @@
 """Tabelas largas e células com muitas ações (grep, só leitura): candidatas a "coluna secundária no celular" e a menu de ações.
 
-Escrita para o Portal de Parceiros da K2CON (tópico 35): supõe `<Tabela … colunas={[{ rotulo: '…', valor: (l) => … }]}`.
+Escrita para um portal Next com app/**/page.tsx (estudo de caso do tópico 35); adapte os padrões. Supõe `<Tabela … colunas={[{ rotulo: '…', valor: (l) => … }]}`.
 Lista tabelas com 7+ colunas ou células com 3+ ações (BotaoPost, <a>, <form>, <button>). Adapte as regex ao seu projeto.
 Uso: python -I auditoria-tabelas-largas.py <pasta-do-app>
 """

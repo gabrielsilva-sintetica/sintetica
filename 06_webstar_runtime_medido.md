@@ -131,3 +131,13 @@ Cliques no menu fazem **navegação SPA** (teste: variável `window.__marker` so
 13. `#work` é uma seção laranja (`section-light`) nos dois temas; texto de `#about` aparece só ao rolar (reveal).
 14. 14 blocos `prefers-reduced-motion` no CSS (hero, anéis, stroke do wordmark, why-webstar, faq…); se o Lenis desliga com a preferência: não medido.
 15. Outras rotas compartilham CSS, nav fixa, footer com CTA de 3 h2, FAQ e chat; só `/contact` tem form, só `/portfolio` usa Supabase com 19 cards filtráveis, `/solucoes` tem a seção `why-webstar` e marquee de stack, `/company` tem manifesto por palavras.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Velocidade de carga e orçamento de peso (LCP)](design/conceitos/34-velocidade-de-carga.md) — Qualidade e performance de front-end
+- [Resposta à interação (INP) e desempenho percebido](design/conceitos/35-resposta-a-interacao.md) — Qualidade e performance de front-end
+- [Estabilidade visual (CLS)](design/conceitos/36-estabilidade-visual.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

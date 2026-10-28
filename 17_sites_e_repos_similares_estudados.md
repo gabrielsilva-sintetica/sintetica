@@ -1,6 +1,6 @@
 # 17 — Sites e repositórios semelhantes a shadcn/ui, React Bits e GetLayers estudados
 
-> Estudo de 2026-10-23. Continua o doc 16 (shadcn/ui, React Bits, GetLayers) e o doc 15 §1.8 (Magic UI), que não são repetidos aqui. **10 sites** foram estudados pelo site, pela documentação, pelo `llms.txt` e pelo JSON do registry: são produtos fechados ou pagos, ou casos em que ler o código não mudaria a decisão. **10 repositórios** foram clonados (clone raso) em `repos_ref/` e medidos com um script de grep que conta arquivos `.ts`/`.tsx`, sem testes nem stories (`medir.mjs`, no scratchpad da sessão). Um 11º clone (Dice UI) entrou só para comparação. Itens de registry de sites foram amostrados por um segundo script (`amostra.mjs`), que baixa N itens em passo fixo ao longo do índice. A seção 6, **"Aplicações para a K2CON"**, é o estudo de caso.
+> Estudo de 2026-10-23. Continua o doc 16 (shadcn/ui, React Bits, GetLayers) e o doc 15 §1.8 (Magic UI), que não são repetidos aqui. **10 sites** foram estudados pelo site, pela documentação, pelo `llms.txt` e pelo JSON do registry: são produtos fechados ou pagos, ou casos em que ler o código não mudaria a decisão. **10 repositórios** foram clonados (clone raso) em `repos_ref/` e medidos com um script de grep que conta arquivos `.ts`/`.tsx`, sem testes nem stories (`medir.mjs`, no scratchpad da sessão). Um 11º clone (Dice UI) entrou só para comparação. Itens de registry de sites foram amostrados por um segundo script (`amostra.mjs`), que baixa N itens em passo fixo ao longo do índice. A seção 6, **"Lições gerais para uma biblioteca de UI em área logada"**, é o estudo de caso (num produto real, identidade omitida).
 >
 > Marcas: **[LIDO]** = lido no código ou na doc oficial (com arquivo); **[MEDIDO]** = rodado/contado por mim nesta data; **[ESTIMADO]** = ordem de grandeza; **[NÃO CONFIRMADO]** = não verifiquei; **[INFERÊNCIA]** = conclusão minha.
 
@@ -24,7 +24,7 @@
 ## 0. Resumo
 
 ### 0.1 Sites (10)
-| # | Item | O que é | Licença · preço | Como chega | Agentes: MCP · `llms.txt` · diretório shadcn | Movimento/CSP medido | Para a K2CON |
+| # | Item | O que é | Licença · preço | Como chega | Agentes: MCP · `llms.txt` · diretório shadcn | Movimento/CSP medido | Para um produto com área logada |
 |---|---|---|---|---|---|---|---|
 | 1.1 | Aceternity UI | ~114 componentes animados grátis + blocos/templates pagos de marketing | uso comercial livre, sem revender; Pro US$ 169 (1 ano) ou 199 (vitalício) | `shadcn add @aceternity/…` | MCP do shadcn · 80 KB · 83,7 *degraded* (401 nos pagos) | amostra 40: 33 Motion, **2** reduced-motion, 23 `style={` | só campanha |
 | 1.2 | Tailark | blocos shadcn de marketing | grátis + US$ 249/299/499 únicos | `shadcn add @tailark/…` | MCP do shadcn · **404** · 74,1 *degraded* (401) | amostra 40: quase nada anima, 0 reduced-motion | referência de landing |
@@ -38,9 +38,9 @@
 | 1.10 | Lovable + Bolt | geradores de app com templates | créditos/tokens | chat → projeto | MCP · 4,7 KB / 26 KB · ausente | gerado | não |
 
 ### 0.2 Repositórios (10)
-| # | Item | O que é | Licença | Como chega | Next 16 · React 19.3 · Tailwind 4 | Medido | Para a K2CON |
+| # | Item | O que é | Licença | Como chega | Next 16 · React 19.3 · Tailwind 4 | Medido | Para um produto com área logada |
 |---|---|---|---|---|---|---|---|
-| 2.1 | Base UI | primitivas sem estilo (equipe MUI); base do `@k2con/ui` | MIT | npm `@base-ui/react` | peer React 17–19; exemplos TW4 | `CSPProvider`; 13 arquivos com input escondido por `style`; reduced-motion fica no CSS | já é a base; usar `CSPProvider` |
+| 2.1 | Base UI | primitivas sem estilo (equipe MUI); base do pacote de UI de um produto real | MIT | npm `@base-ui/react` | peer React 17–19; exemplos TW4 | `CSPProvider`; 13 arquivos com input escondido por `style`; reduced-motion fica no CSS | já é a base; usar `CSPProvider` |
 | 2.2 | React Aria Components | primitivas Adobe; 3ª base do shadcn | Apache-2.0 | npm; registry `@react-aria` | peer React 16.8–19; starter TW4 | starter: 56 componentes, 0 reduced-motion no arquivo | referência de a11y |
 | 2.3 | Ark UI + Park UI | headless multi-framework (Zag.js) + estilos em Panda CSS | MIT | npm; CLI do Park | React ≥ 18; **Park não usa Tailwind** | Park: 202 arquivos importam `styled-system` | não |
 | 2.4 | HeroUI v3 | lib estilizada sobre React Aria + Tailwind 4 | Apache-2.0 | npm (runtime) | peer React ≥ 19, TW ≥ 4 | 53/94 CSS com reduced-motion | não |
@@ -101,7 +101,7 @@
 - **A11y:** herdada das primitivas; os blocos pagos não foram medidos.
 - **Fortes:** Admin Kit e páginas de app prontas, nas três bases.
 - **Riscos:** pago; a11y não verificada; o volume convida a copiar sem critério.
-- **Use:** só para acelerar telas administrativas genéricas, revisando cada bloco contra o design system. **Não use:** agora na K2CON, que já tem as telas.
+- **Use:** só para acelerar telas administrativas genéricas, revisando cada bloco contra o design system. **Não use:** quando o produto já tem as telas.
 
 ### 1.5 shadcn/studio (shadcnstudio.com)
 - **O que é:** 1.000+ blocos, 100+ páginas, 25+ templates, ilustrações animadas, **gerador de tema**, *builder* de arrastar e soltar, plugin Figma → código, extensão de IDE e **MCP** [LIDO `llms.txt`].
@@ -135,7 +135,7 @@
 - **Compatibilidade:** React 19.3, Next 16.3.6, Tailwind 4.3.3, RAC 1.21.1 e Motion 13 no repositório [MEDIDO `package.json`].
 - **A11y e movimento** [MEDIDO; 299 arquivos]: 229 com `'use client'`, **1** com reduced-motion, 30 com `style={`, 4 com Motion. Teclado e foco vêm do React Aria.
 - **Agentes:** `llms.txt` (47 KB), `AGENT.md` (37 KB, convenções para agentes), páginas `.md` e MCP HTTP `https://www.untitledui.com/react/api/mcp` com OAuth 2.1 ou chave; busca semântica multimodal só no PRO [LIDO].
-- **Use:** referência visual de app UI e de estados vazios; Figma. **Não use:** dentro do `@k2con/ui` (outra primitiva).
+- **Use:** referência visual de app UI e de estados vazios; Figma. **Não use:** dentro de um pacote Base UI (outra primitiva).
 
 ### 1.9 v0 (v0.app, Vercel)
 - **O que é:** plataforma que gera apps a partir de prompt, com Next.js + React + TypeScript + Tailwind + shadcn/ui e deploy na Vercel [LIDO na doc].
@@ -149,20 +149,20 @@
 - **Lovable:** gera apps React; o template atual é **TanStack Start** (renderiza no servidor), o antigo era React + Vite [LIDO]. "Design templates" (copia o projeto inteiro) só no Business/Enterprise [LIDO]. **Desde 2026-09-09, dados dos planos Free e Pro podem treinar os modelos** (opt-out por conta; Business e Enterprise ficam fora) [LIDO]. MCP próprio (`mcp.lovable.dev`) e conectores MCP no chat [LIDO]. `llms.txt` de 4,7 KB + docs [MEDIDO].
 - **Bolt (StackBlitz):** roda no navegador em WebContainers; traz design systems pré-carregados (shadcn, Chakra, Material); o seu próprio exige plano Teams; templates de time; MCP como conector [LIDO]. `bolt.new/llms.txt` devolve HTML, mas a central de ajuda tem `llms.txt` [MEDIDO].
 - **Licença do código gerado:** do usuário, no Bolt [LIDO FAQ]; no Lovable [NÃO CONFIRMADO].
-- **Use:** protótipo de produto para validar fluxo com usuários. **Não use:** no Portal de Parceiros: a stack é outra (Vite/TanStack Start, não Next) e o resultado não respeita sem-JS nem CSP [INFERÊNCIA].
+- **Use:** protótipo de produto para validar fluxo com usuários. **Não use:** num produto Next: a stack é outra (Vite/TanStack Start, não Next) e o resultado não respeita sem-JS nem CSP [INFERÊNCIA].
 
 ---
 
 ## 2. Repositórios
 
 ### 2.1 Base UI (`mui/base-ui`)
-- **O que é:** primitivas sem estilo da equipe MUI (autores vindos de Radix e Floating UI). É a **base padrão do shadcn desde 2026-07-02** (doc 16 §1.1) e a base do `@k2con/ui`. Em `packages/react/src` há 47 pastas (componentes e utilitários), entre elas `form`, `field`, `fieldset`, `number-field`, `otp-field`, `drawer`, `toast` e `csp-provider` [MEDIDO].
+- **O que é:** primitivas sem estilo da equipe MUI (autores vindos de Radix e Floating UI). É a **base padrão do shadcn desde 2026-07-02** (doc 16 §1.1) e a base do pacote de UI de um produto real. Em `packages/react/src` há 47 pastas (componentes e utilitários), entre elas `form`, `field`, `fieldset`, `number-field`, `otp-field`, `drawer`, `toast` e `csp-provider` [MEDIDO].
 - **Licença e distribuição:** MIT; npm `@base-ui/react` 1.9.0; peer React 17–19 [MEDIDO].
-- **CSP:** `CSPProvider` recebe `nonce` e `disableStyleElements` e aplica o nonce aos `<style>`/`<script>` que a biblioteca injeta: usado por `ScrollAreaRoot`, `SelectPopup` e `PrehydrationScript` [LIDO `csp-provider/CSPProvider.tsx`; MEDIDO por grep]. **Atributo `style` não aceita nonce**: 13 arquivos aplicam os estilos `visuallyHidden` inline — nos controles de formulário, para esconder o input nativo (`style: name ? visuallyHiddenInput : visuallyHidden`, `checkbox/root/CheckboxRoot.tsx:208`, `select/root/SelectRoot.tsx:592`). São Checkbox, Radio, Switch, Select, Slider, NumberField, Progress, Meter, OTPField, Combobox, Toast e FocusGuard [LIDO + MEDIDO]. É por isso que o `@k2con/ui` usa checkbox e select nativos.
+- **CSP:** `CSPProvider` recebe `nonce` e `disableStyleElements` e aplica o nonce aos `<style>`/`<script>` que a biblioteca injeta: usado por `ScrollAreaRoot`, `SelectPopup` e `PrehydrationScript` [LIDO `csp-provider/CSPProvider.tsx`; MEDIDO por grep]. **Atributo `style` não aceita nonce**: 13 arquivos aplicam os estilos `visuallyHidden` inline — nos controles de formulário, para esconder o input nativo (`style: name ? visuallyHiddenInput : visuallyHidden`, `checkbox/root/CheckboxRoot.tsx:208`, `select/root/SelectRoot.tsx:592`). São Checkbox, Radio, Switch, Select, Slider, NumberField, Progress, Meter, OTPField, Combobox, Toast e FocusGuard [LIDO + MEDIDO]. É por isso que um produto real pode usar checkbox e select nativos.
 - **Movimento:** a animação é por atributos (`data-starting-style`/`data-ending-style`) e CSS do projeto; há uma única ocorrência de reduced-motion (rolagem do Drawer) [MEDIDO]. Ou seja, reduced-motion é responsabilidade do seu CSS.
 - **Agentes:** `llms.txt` (12 KB, exemplos em Tailwind v4); sem MCP próprio [LIDO: ausência].
 - **Peso:** importação por componente [NÃO MEDIDO].
-- **Riscos:** versões menores saem com frequência e cada registry fixa a sua (ReUI usa 1.5.0, coss e K2CON 1.9.0) [MEDIDO]: confira a versão ao instalar item de terceiro.
+- **Riscos:** versões menores saem com frequência e cada registry fixa a sua (ReUI usa 1.5.0, coss e um produto real 1.9.0) [MEDIDO]: confira a versão ao instalar item de terceiro.
 
 ### 2.2 React Aria Components (`adobe/react-spectrum`)
 - **O que é:** hooks e componentes sem estilo, com i18n e a11y de referência; terceira base do shadcn (`init -b aria`, doc 16); por baixo do HeroUI v3 e do Untitled UI [LIDO].
@@ -186,7 +186,7 @@
 - **Compatibilidade:** peer React ≥ 19, Tailwind ≥ 4, RAC ^1.21 [MEDIDO].
 - **A11y e movimento:** React Aria por baixo; **53 de 94 CSS tratam reduced-motion**, e o atributo `data-reduce-motion` tem prioridade sobre a media query [MEDIDO `variants/index.css`]; 14 arquivos com `style={` [MEDIDO].
 - **Agentes:** `llms.txt` (82 KB); MCP de documentação, somente leitura e sem conta; `/.well-known/mcp`; skills `heroui-react`, `heroui-native` e `heroui-migration` no repositório [LIDO + MEDIDO].
-- **Use:** em app novo que prefere uma lib versionada a copiar código. **Não use:** na K2CON (troca a primitiva e o modelo de distribuição).
+- **Use:** em app novo que prefere uma lib versionada a copiar código. **Não use:** num produto já em Base UI (troca a primitiva e o modelo de distribuição).
 
 ### 2.5 Tremor (Tremor Raw, `tremorlabs/tremor`)
 - **O que é:** 35+ componentes de dashboard para copiar: AreaChart, BarChart, DonutChart, SparkChart, BarList, CategoryBar, Tracker, ProgressCircle, DatePicker etc.; Tailwind + Radix + Recharts [LIDO README; MEDIDO lista].
@@ -200,10 +200,10 @@
 - **O que é:** design system oficial do Cal.com, sucessor do Origin UI após a aquisição: **56 componentes sobre Base UI** e **529 "particles"** (exemplos de uso: 40 de botão, 28 de input-group, 24 de select, 22 de group, 18 de field) [MEDIDO].
 - **Licença:** o repositório é **AGPL-3.0**; `apps/ui` (de onde sai o registry) e `apps/origin` (Origin UI legado) são **MIT** [LIDO `LICENSING.md`]. O pacote interno `packages/ui` fica sob AGPL: copie pelo registry, nunca de `packages/ui`.
 - **Como chega:** `npx shadcn add @coss/<nome>` (`https://coss.com/ui/r/{name}.json`; 606 itens; 96,5) [MEDIDO]. Há guia de migração de shadcn/Radix para coss [LIDO].
-- **Compatibilidade:** **Base UI 1.9.0 (a mesma do K2CON)**, Next 16.4.1, React 19.2.6, Tailwind 4.1, Motion 14, TanStack Table 9 [MEDIDO `apps/ui/package.json`].
+- **Compatibilidade:** **Base UI 1.9.0 (a mesma de um produto real estudado)**, Next 16.4.1, React 19.2.6, Tailwind 4.1, Motion 14, TanStack Table 9 [MEDIDO `apps/ui/package.json`].
 - **A11y e CSP** [MEDIDO]: nos 56 componentes, 49 com `'use client'`, 4 com reduced-motion, 6 com `style={`. O `input-group` tem 107 linhas, nenhum `style` e um `onClick` de conveniência (dar foco ao input); `frame` e `empty` não têm `'use client'`. O item `input-group` do registry depende só de `@coss/input` e `@coss/textarea`, sem pacote npm.
 - **Agentes:** `llms.txt` (8 KB); skills `coss` e `coss-particles` em `apps/ui/skills`; `AGENTS.md` com as regras de particles [MEDIDO].
-- **Fortes:** mesma primitiva e mesma versão da K2CON; padrões de formulário densos prontos (input-group, group, frame, field).
+- **Fortes:** mesma primitiva e mesma versão de um produto real estudado; padrões de formulário densos prontos (input-group, group, frame, field).
 - **Riscos:** licença mista (cuidado ao copiar do GitHub); o rumo depende do Cal.com [INFERÊNCIA]; existe um segundo repositório novo, `cosscom/coss` (AGPL, 4 estrelas), além do `cosscom/ui` (10,7 mil) [MEDIDO].
 - **Use:** como **fonte de padrões e de itens pontuais para um design system em Base UI**. **Não use:** instalando em massa por cima de componentes já adaptados.
 
@@ -213,8 +213,8 @@
 - **Como chega:** `@kibo-ui` (41 itens; 96,2) [MEDIDO].
 - **Compatibilidade:** base **Radix** (46 arquivos), Recharts (71), dnd-kit, TanStack [MEDIDO].
 - **A11y e CSP** [MEDIDO]: 1.203 arquivos, 1 com reduced-motion, 27 com `style={`; o item `gantt` tem 1.470 linhas e 19 `style={`, com dependências jotai, dnd-kit e lodash.throttle.
-- **Riscos:** sem commit desde 2026-05-04 [MEDIDO]; primitiva diferente da K2CON.
-- **Use:** em protótipo de tela rica (kanban, gantt) em app que já depende de JS. **Não use:** na K2CON.
+- **Riscos:** sem commit desde 2026-05-04 [MEDIDO]; primitiva diferente da do produto estudado.
+- **Use:** em protótipo de tela rica (kanban, gantt) em app que já depende de JS. **Não use:** em produto Base UI sem JS.
 
 ### 2.8 Animate UI (`imskyleen/animate-ui`)
 - **O que é:** a v2 são "primitivas animadas drop-in" para Base UI, Radix e React Aria, com a mesma API, num pacote de runtime (`@animate-ui/react` 2.2.1), mais um CLI (`npx @animate-ui/cli animate all`) que troca os imports dos seus componentes shadcn; também tem fundos, botões e ícones animados [LIDO README/`llms.txt`; MEDIDO `package.json`].
@@ -223,7 +223,7 @@
 - **A11y e movimento** [MEDIDO]: nas primitivas, 88 de 174 arquivos citam reduced-motion e 89 importam Motion (Base UI 20/54, Radix 18/47, Aria 13/20); no registry v2, 21 de 1.592 arquivos.
 - **Agentes:** `llms.txt` (21,5 KB) e skills próprias [LIDO].
 - **Riscos:** Motion vira dependência de runtime de todas as primitivas; Commons Clause; "animar tudo" contraria a regra de só animar estados na área logada.
-- **Use:** em produto de consumo em que movimento é marca. **Não use:** na área logada da K2CON.
+- **Use:** em produto de consumo em que movimento é marca. **Não use:** em área logada.
 
 ### 2.9 Motion Primitives (`ibelick/motion-primitives`)
 - **O que é:** 33 componentes feitos com Motion (text effect, animated group, carousel, dialog, morphing, magnetic, spotlight, transition panel…), MIT, ainda "beta"; existe um Pro em `pro.motion-primitives.com`, sem preço publicado [LIDO / NÃO CONFIRMADO].
@@ -244,7 +244,7 @@
 
 ### 2.11 Comparação (fora da contagem): Dice UI (`sadmann7/diceui`)
 - MIT; 75 componentes em Base UI e Radix (data-table, kanban, mask-input, tags-input, stepper, action-bar, file-upload…) [MEDIDO]. No diretório, `@diceui` 88,8 *degraded* porque **as duas últimas verificações de instalação (`--dry-run`) falharam**, um problema real [MEDIDO].
-- O `data-table` (19 arquivos, 4.864 linhas, 5 `style={`, deps `@tanstack/react-table`, `nuqs`, `zod`) guarda **página, itens por página, ordenação e filtros na URL** com `nuqs`; com `shallow: false`, a mudança refaz a busca no servidor [LIDO `bases/base/hooks/use-data-table.ts`; MEDIDO via JSON do registry]. É o mesmo contrato "estado na URL" que a K2CON usa sem JS.
+- O `data-table` (19 arquivos, 4.864 linhas, 5 `style={`, deps `@tanstack/react-table`, `nuqs`, `zod`) guarda **página, itens por página, ordenação e filtros na URL** com `nuqs`; com `shallow: false`, a mudança refaz a busca no servidor [LIDO `bases/base/hooks/use-data-table.ts`; MEDIDO via JSON do registry]. É o mesmo contrato "estado na URL" que um produto real usa sem JS.
 
 ---
 
@@ -270,40 +270,40 @@
 - **Sites (`llms.txt` e páginas):** ui.aceternity.com (`/llms.txt`, `/llms-full.txt`); tailark.com (`/pricing`); cult-ui.com (`/`, `/llms.txt`, `/llms-full.txt`); shadcnblocks.com (`/pricing`); shadcnstudio.com (`/llms.txt`, `/pricing`); 21st.dev (`/llms.txt`, `/pricing.md`, `/mcp.md`); tailwindcss.com/plus (busca) e catalyst.tailwindui.com/docs; untitledui.com/react (`/llms.txt`, `/AGENT.md`, `/integrations/mcp.md`); v0.app/docs/llms.txt (seções MCP, Design Systems 2.0, Pricing); lovable.dev/llms.txt e docs.lovable.dev (`/llms.txt`, `design-templates.md`, `data-opt-out.md`, `upgrade-to-tanstack-start.md`, `plans-and-credits.md`); support.bolt.new (`/llms.txt`, `/design-system.md`, `/reference/faq.md`); base-ui.com, react-aria.adobe.com (`/llms.txt`, `/ai.md`), ark-ui.com, heroui.com, coss.com/ui, animate-ui.com e reui.io (`/llms.txt`, `/pricing`); motion-primitives.com (`/`).
 - **GitHub API** (licença, estrelas, último push, redirecionamentos `origin-space/originui` → `cosscom/ui`, `haydenbleasel/kibo` → `shadcnblocks/kibo`, `cschroeter/park-ui` → `chakra-ui/park-ui`).
 - **Repositórios** (commits na tabela do topo): `base-ui/packages/react/src/{csp-provider,checkbox/root,select/root,utils/styles.tsx,drawer}`; `react-spectrum/packages/react-aria-components`, `starters/tailwind`; `ark-ui/packages/react`; `park-ui/{README.md,components/react,packages/cli}`; `heroui/packages/{react,styles}`, `skills/`; `tremor/{README.md,package.json,src/components/{BarList,CategoryBar,ProgressBar,Tracker,ProgressCircle,SparkChart}}`; `coss-ui/{LICENSING.md,README.md,apps/ui/{package.json,registry,AGENTS.md,skills}}`; `kibo-ui/{README.md,license.md,packages}`; `animate-ui/{LICENSE.md,README.md,packages/react}`; `motion-primitives/{README.md,LICENCE.md,components/core}`; `reui/{package.json,LICENSE.md,registry-reui/bases/base/reui/{data-grid,filters}}`; `diceui/docs/registry/bases/base/{ui,hooks/use-data-table.ts}`; `untitledui-react/{package.json,components}`; `shadcn-ui/apps/v4/registry/bases/base/ui/{input-group,button-group,item,kbd,field,empty,spinner,native-select}.tsx`.
-- **Estudo de caso K2CON** (só leitura, 2026-10-23): `C:\dev\K2CON\docs\arquitetura\DESIGN_SYSTEM.md`, `packages/ui/README.md`, `apps/parceiros/README.md`.
+- **Estudo de caso num produto real** (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3).
 
 ---
 
-## 6. Aplicações para a K2CON
+## 6. Lições gerais para uma biblioteca de UI em área logada sem JS obrigatório (reescrita de 2026-10-28)
 
-> Contexto (dos 3 arquivos lidos): Portal de Parceiros em Next 16.4.2 + React 19.3 + Tailwind 4; design system `@k2con/ui` com shadcn (base Base UI, estilo `base-nova`, CLI fixo em `shadcn@4.22.1`); tokens em 3 camadas; marca laranja `#E66F0A` com texto grafite, fundo creme; **formulários POST em HTML puro e navegação por links funcionando sem JavaScript**; **CSP sem `'unsafe-inline'`** (nada de atributo `style`, nem `next/image`); tabela e paginação por links (`TabelaDados`, `PaginacaoLinks`); filtros, ordenação e paginação na URL; `loading.tsx` proibido; `components.json` do pacote já declara `@react-bits`. Tudo abaixo é recomendação [INFERÊNCIA], com a evidência indicada.
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico; saíram o contexto lido no código dele (nomes de pacote, componentes e arquivos internos, cores da marca) e as referências ao documento de sistema de design dele. Ficam as recomendações [INFERÊNCIA, com a evidência indicada], válidas para um produto com este perfil: Next 16 + React 19 + Tailwind 4, shadcn com Base UI, tokens em 3 camadas, **formulários POST em HTML puro e navegação por links sem JavaScript**, **CSP sem `'unsafe-inline'`** (nada de atributo `style`, nem `next/image`), tabela e paginação por links e filtros, ordenação e paginação na URL. Antes/depois no MD de execução da frente F.
 
-### P1 — Instalar do próprio `@shadcn` os 4 componentes "de layout" que faltam (alto valor, risco baixo)
-- **O quê:** `input-group`, `button-group`, `item` e `kbd`. Na base Base UI, nenhum dos quatro escreve `style`; `button-group`, `item` e `kbd` não têm `'use client'`; o `input-group` só tem um `onClick` de conveniência (dar foco ao input ao clicar no adorno) e funciona sem JS [MEDIDO `shadcn-ui/apps/v4/registry/bases/base/ui/*.tsx`]. Nenhum está na lista instalada do DESIGN_SYSTEM §4.1.
-- **Onde no portal:** busca com ícone + botão "Filtrar" dentro do `<form method="get">` (input-group); campos com prefixo/sufixo — "R$", "%", CNPJ, telefone, domínio do link do parceiro (input-group); ações de linha "Ver · Editar · Bloquear" e "Aprovar · Rejeitar" agrupadas (button-group, com `ConfirmarEnvio` dentro); filas do painel "Pede ação agora" e listas de pendências/documentos (item = ícone + título + descrição + ação, que pode ser `<a>` inteiro); atalhos de ajuda (kbd).
-- **Como:** `npx shadcn@4.22.1 add input-group button-group item kbd -c packages/ui -p src/components --dry-run`, depois sem `--dry-run`; reaplicar as adaptações de sempre (`ring-ring/50` → `ring-ring`; `text-primary` em link → `text-link`); botão primário dentro do grupo continua laranja com texto grafite, e só um por tela. Para vários exemplos de uso prontos, as *particles* do coss (28 de input-group, 22 de group) servem de catálogo (P6).
+### P1 — Instalar do próprio `@shadcn` os 4 componentes "de layout" que costumam faltar (alto valor, risco baixo)
+- **O quê:** `input-group`, `button-group`, `item` e `kbd`. Na base Base UI, nenhum dos quatro escreve `style`; `button-group`, `item` e `kbd` não têm `'use client'`; o `input-group` só tem um `onClick` de conveniência (dar foco ao input ao clicar no adorno) e funciona sem JS [MEDIDO `shadcn-ui/apps/v4/registry/bases/base/ui/*.tsx`].
+- **Onde na área logada:** busca com ícone + botão "Filtrar" dentro do `<form method="get">` (input-group); campos com prefixo/sufixo — "R$", "%", CNPJ, telefone, domínio de link (input-group); ações de linha "Ver · Editar · Bloquear" e "Aprovar · Rejeitar" agrupadas (button-group, com confirmação dentro); filas "Pede ação agora" e listas de pendências/documentos (item = ícone + título + descrição + ação, que pode ser `<a>` inteiro); atalhos de ajuda (kbd).
+- **Como:** `npx shadcn@4.22.1 add input-group button-group item kbd -c packages/ui -p src/components --dry-run`, depois sem `--dry-run`; reaplicar as adaptações de sempre (`ring-ring/50` → `ring-ring`; `text-primary` em link → `text-link`); botão primário dentro do grupo continua no estilo do primário, e só um por tela. Para vários exemplos de uso prontos, as *particles* do coss (28 de input-group, 22 de group) servem de catálogo (P6).
 
 ### P2 — Filtros no celular sem JS: `<details>` + chips de filtros ativos como links
 - **Padrão observado:** ReUI (`filters`) e Dice UI (`data-table`) mostram os filtros ativos como **chips** removíveis e um "limpar tudo"; ambos exigem JS (10.165 e 4.864 linhas) [MEDIDO].
-- **Versão K2CON, sem JS:** (1) no celular, o formulário de filtros fica num `<details>` com `<summary>` "Filtros (N ativos)", que o servidor renderiza com `open` quando há filtro aplicado ou erro de validação. A K2CON já usa `<details>` no menu móvel, sem JS (DESIGN_SYSTEM §6). (2) Acima da tabela, cada filtro ativo vira um **chip-link** (`Badge` + `<a href>`) cuja URL é a atual **sem** aquele parâmetro, mais o link "Limpar filtros". (3) No desktop, o formulário fica sempre visível (o `<summary>` some via classe só em telas largas) [INFERÊNCIA; testar no WebKit, como manda o §10 do DESIGN_SYSTEM].
+- **Versão sem JS:** (1) no celular, o formulário de filtros fica num `<details>` com `<summary>` "Filtros (N ativos)", que o servidor renderiza com `open` quando há filtro aplicado ou erro de validação (o mesmo `<details>` serve de menu móvel sem JS). (2) Acima da tabela, cada filtro ativo vira um **chip-link** (`Badge` + `<a href>`) cuja URL é a atual **sem** aquele parâmetro, mais o link "Limpar filtros". (3) No desktop, o formulário fica sempre visível (o `<summary>` some via classe só em telas largas) [INFERÊNCIA; testar no WebKit].
 - **Por quê:** filtrar e desfazer em 1 toque, compartilhável, com botão voltar funcionando — o mesmo ganho do componente com JS, por uma fração do peso.
 
 ### P3 — Fixar agora o "contrato de URL" das tabelas
-- O `use-data-table` do Dice UI (nuqs) usa `page`, `perPage`, `sort` (JSON `[{id, desc}]`) e um parâmetro por filtro; com `shallow: false`, refaz a busca no servidor [LIDO]. A K2CON já guarda o estado na URL; **padronizar os nomes num helper único** (ler/gerar `searchParams` em `TabelaDados`/`PaginacaoLinks`) deixa uma futura tabela com JS (TanStack Table v9 + nuqs, como no coss/ReUI/Dice UI) ler as **mesmas URLs**, sem migração e sem quebrar links salvos [INFERÊNCIA].
+- O `use-data-table` do Dice UI (nuqs) usa `page`, `perPage`, `sort` (JSON `[{id, desc}]`) e um parâmetro por filtro; com `shallow: false`, refaz a busca no servidor [LIDO]. Se o produto já guarda o estado na URL, **padronizar os nomes num helper único** (ler/gerar `searchParams` na tabela e na paginação por links) deixa uma futura tabela com JS (TanStack Table v9 + nuqs, como no coss/ReUI/Dice UI) ler as **mesmas URLs**, sem migração e sem quebrar links salvos [INFERÊNCIA].
 - Recursos do data-grid do ReUI que cabem sem JS: **visibilidade de colunas** (um `<details>` com checkboxes nativos num `form` GET, parâmetro `cols`) e **itens por página** (`<select>` nativo + botão). Seleção de células, arrastar colunas e virtualização ficam de fora.
 
 ### P4 — Dashboards: padrões do Tremor, código próprio em SVG/`<meter>` (sem `style`)
-- **Padrões que valem** [LIDO Tremor]: *BarList* (ranking com barra proporcional: "indicações por parceiro"), *CategoryBar* (composição: "vendas por situação"), *Tracker* (faixa de status por dia: "integrações/importações dos últimos 30 dias"), *ProgressCircle* (meta do mês), *SparkChart* (tendência ao lado do KPI do `CartaoIndicador`).
+- **Padrões que valem** [LIDO Tremor]: *BarList* (ranking com barra proporcional), *CategoryBar* (composição), *Tracker* (faixa de status por dia), *ProgressCircle* (meta do mês), *SparkChart* (tendência ao lado do KPI).
 - **Não instalar o Tremor:** parado desde 2025-10, React 18, Recharts 2, e BarList/ProgressBar/CategoryBar desenham a barra com `style={{width}}` [MEDIDO] — bloqueado pela CSP.
-- **Implementação sugerida:** Server Components que geram **SVG com atributos** (`<rect width="62%">`, `viewBox`, `<title>` para o rótulo acessível), ou os elementos nativos `<meter>`/`<progress>`, que guardam o valor no HTML; **número sempre em texto ao lado** (DESIGN_SYSTEM §6); cores `--chart-1..5`. Nada disso precisa de JS, e o HTML já chega pronto. Gráficos interativos (tooltip, zoom) só em telas que já exigem JS, com o `chart` do shadcn (Recharts 3), como já previsto no DESIGN_SYSTEM §6.
+- **Implementação sugerida:** Server Components que geram **SVG com atributos** (`<rect width="62%">`, `viewBox`, `<title>` para o rótulo acessível), ou os elementos nativos `<meter>`/`<progress>`, que guardam o valor no HTML; **número sempre em texto ao lado**; cores `--chart-1..5`. Nada disso precisa de JS, e o HTML já chega pronto. Gráficos interativos (tooltip, zoom) só em telas que já exigem JS, com o `chart` do shadcn (Recharts 3).
 - **Para conhecer depois:** `@dashboardblocks` (KPIs, funis, heatmaps para Base UI; 98,8 no diretório) — não estudado aqui; revisar com `--view` antes de qualquer adoção.
 
 ### P5 — CSP: `CSPProvider` do Base UI e uma verificação automática de `style=`
-- Envolver as telas que usam componentes Base UI com `<CSPProvider nonce={nonce}>`, pegando o nonce que o `proxy.ts` já gera: isso cobre os `<style>` que `ScrollArea` e `Select` injetam [LIDO `CSPProvider.tsx`]. Alternativa: `disableStyleElements` + a regra `.base-ui-disable-scrollbar` copiada para o `tema.css` [LIDO `utils/styles.tsx`].
-- O nonce **não** resolve atributo `style`: Checkbox, Radio, Switch, Select, Slider, NumberField e OTPField do Base UI escondem o input nativo com `style` inline, e Progress e Meter também aplicam `visuallyHidden` inline [LIDO `CheckboxRoot.tsx:208`; MEDIDO por grep]. Isso **confirma a decisão** do DESIGN_SYSTEM §4.2 (controles nativos no portal) e é o argumento para não trocar `CampoSelecao`/`CampoCheck` por versões Base UI.
-- Acrescentar ao `scripts/qa/` (ou ao e2e) uma checagem simples: buscar no HTML de produção das telas logadas por ` style="` e falhar se achar. Barra regressões trazidas por item novo de registry (coss tem 6/56 componentes com `style={`, ReUI 123/2.704, Kibo 27/1.203) [MEDIDO].
+- Envolver as telas que usam componentes Base UI com `<CSPProvider nonce={nonce}>`, pegando o nonce que o middleware/proxy já gera: isso cobre os `<style>` que `ScrollArea` e `Select` injetam [LIDO `CSPProvider.tsx`]. Alternativa: `disableStyleElements` + a regra `.base-ui-disable-scrollbar` copiada para o tema [LIDO `utils/styles.tsx`].
+- O nonce **não** resolve atributo `style`: Checkbox, Radio, Switch, Select, Slider, NumberField e OTPField do Base UI escondem o input nativo com `style` inline, e Progress e Meter também aplicam `visuallyHidden` inline [LIDO `CheckboxRoot.tsx:208`; MEDIDO por grep]. Isso é o argumento para usar controles nativos na área logada em vez de trocar por versões Base UI.
+- Acrescentar ao e2e uma checagem simples: buscar no HTML de produção das telas logadas por ` style="` e falhar se achar. Barra regressões trazidas por item novo de registry (coss tem 6/56 componentes com `style={`, ReUI 123/2.704, Kibo 27/1.203) [MEDIDO].
 
-### P6 — Registries a declarar no `packages/ui/components.json` (e na chave `"registries"` do `package.json` da raiz, para o MCP — DESIGN_SYSTEM §9)
+### P6 — Registries a declarar no `components.json` do pacote de UI (e na chave `"registries"` do `package.json` da raiz, para o MCP)
 ```json
 "registries": {
   "@react-bits": "https://reactbits.dev/r/{name}.json",
@@ -317,16 +317,33 @@
 - Manter um único MCP (o do shadcn, com versão fixa); os MCPs hospedados de ReUI, 21st.dev e Untitled UI não acrescentam nada que justifique conta e chave [INFERÊNCIA].
 
 ### P7 — Estados vazios por motivo
-- O `EstadoVazio` existe (DESIGN_SYSTEM §4.2). Os kits estudados (Untitled UI, blocos "Empty States" pagos da Aceternity, o `empty` do coss, que não tem `'use client'`) separam o vazio **por causa** [LIDO catálogos]. Sugestão: 3 variantes com textos e ações diferentes — *ainda não há dados* (ação: criar/indicar), *filtro sem resultado* (ação: link "Limpar filtros", ligado ao P2) e *sem permissão/indisponível* (ação: contato/suporte). Cada uma com ícone linear, título, o porquê e uma ação em link, como já pede o §6.
+- Os kits estudados (Untitled UI, blocos "Empty States" pagos da Aceternity, o `empty` do coss, que não tem `'use client'`) separam o vazio **por causa** [LIDO catálogos]. Sugestão: 3 variantes com textos e ações diferentes — *ainda não há dados* (ação: criar/indicar), *filtro sem resultado* (ação: link "Limpar filtros", ligado ao P2) e *sem permissão/indisponível* (ação: contato/suporte). Cada uma com ícone linear, título, o porquê e uma ação em link.
 
 ### P8 — Movimento: nada novo na área logada
-- Continua a regra do DESIGN_SYSTEM §8 (só estados). Para `/p/[slug]` e páginas de campanha, o React Bits (já declarado) basta; se algum dia entrar Aceternity, Motion Primitives ou Cult UI, envolver em `MotionConfig reducedMotion="user"` e conferir `style` contra a CSP, porque eles quase não tratam reduced-motion (2/40, 0/33, 1/30) [MEDIDO].
+- Na área logada, movimento só para estados. Para páginas públicas e de campanha, o React Bits (já declarado) basta; se algum dia entrar Aceternity, Motion Primitives ou Cult UI, envolver em `MotionConfig reducedMotion="user"` e conferir `style` contra a CSP, porque eles quase não tratam reduced-motion (2/40, 0/33, 1/30) [MEDIDO].
 
-### P9 — Geradores (v0, Lovable, Bolt) e marketplaces: só fora do código do portal
-- Não colar código, telas nem dados do portal no v0 Free/Plus nem no Lovable Free/Pro (o primeiro não tem opt-out abaixo do Business; o segundo usa os dados para treino desde 2026-09-09) [LIDO]. Se usar, só para mockup de página pública, em plano com opt-out, e tratando a saída como rascunho: nenhum deles respeita sem-JS nem CSP, e o Lovable nem usa Next [LIDO/INFERÊNCIA].
-- 21st.dev, Tailwind Plus, Untitled UI e shadcn/studio servem como **referência visual**; não comprar licença agora (as telas já existem e a primitiva de vários deles é outra).
+### P9 — Geradores (v0, Lovable, Bolt) e marketplaces: só fora do código do produto
+- Não colar código, telas nem dados do produto no v0 Free/Plus nem no Lovable Free/Pro (o primeiro não tem opt-out abaixo do Business; o segundo usa os dados para treino desde 2026-09-09) [LIDO]. Se usar, só para mockup de página pública, em plano com opt-out, e tratando a saída como rascunho: nenhum deles respeita sem-JS nem CSP, e o Lovable nem usa Next [LIDO/INFERÊNCIA].
+- 21st.dev, Tailwind Plus, Untitled UI e shadcn/studio servem como **referência visual**; não comprar licença se as telas já existem e a primitiva de vários deles é outra.
 
-### P10 — Regras de licença para o `@k2con/ui`
-- Continuar **privado** (pacote interno do monorepo). Não copiar para dentro dele código de React Bits ou Animate UI (Commons Clause), nem de Tailwind Plus, Untitled UI PRO, shadcnblocks, ReUI Pro ou Aceternity Pro (licenças pagas que proíbem redistribuir a fonte) [LIDO]. Do coss, só o que vem pelo registry (`apps/ui`, MIT), nunca de `packages/ui` (AGPL) [LIDO `LICENSING.md`]. Registrar no `packages/ui/README.md` a origem e a licença de cada item instalado de terceiro.
+### P10 — Regras de licença para o pacote de UI interno
+- Continuar **privado** (pacote interno do monorepo). Não copiar para dentro dele código de React Bits ou Animate UI (Commons Clause), nem de Tailwind Plus, Untitled UI PRO, shadcnblocks, ReUI Pro ou Aceternity Pro (licenças pagas que proíbem redistribuir a fonte) [LIDO]. Do coss, só o que vem pelo registry (`apps/ui`, MIT), nunca de `packages/ui` (AGPL) [LIDO `LICENSING.md`]. Registrar no README do pacote a origem e a licença de cada item instalado de terceiro.
 
 **Ordem sugerida:** P1 → P2 → P3 (mesma frente: telas de lista) → P5 (proteção contra regressão) → P4 (painel) → P6 (registries, quando houver busca pelo MCP) → P7. P8–P10 são regras, não tarefas.
+
+Conceitos que generalizam estas lições: [46 — sistema de design](design/conceitos/46-sistema-de-design.md), [32 — busca e filtros](design/conceitos/32-busca-e-filtros.md), [23 — dados densos](design/conceitos/23-dados-densos.md), [38 — melhoria progressiva](design/conceitos/38-melhoria-progressiva.md), [42 — segurança e terceiros](design/conceitos/42-seguranca-e-terceiros.md), [29 — estados e retorno](design/conceitos/29-estados-e-retorno.md).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Elementos de forma: ponto, linha, plano](design/conceitos/01-elementos-de-forma.md) — Design gráfico
+- [Cor](design/conceitos/02-cor.md) — Design gráfico
+- [Alinhamento](design/conceitos/06-alinhamento.md) — Design gráfico
+- [Grid e sistemas de organização](design/conceitos/15-grid-e-sistemas.md) — Design gráfico
+- [Animação e transição](design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Dados densos: tabelas, gráficos e painéis](design/conceitos/23-dados-densos.md) — Layout e composição de página
+- [Segurança e terceiros (CSP estrita, cabeçalhos, consentimento)](design/conceitos/42-seguranca-e-terceiros.md) — Qualidade e performance de front-end
+- [Sistema de design: do brandbook aos tokens](design/conceitos/46-sistema-de-design.md) — Branding
+<!-- indice:fim -->

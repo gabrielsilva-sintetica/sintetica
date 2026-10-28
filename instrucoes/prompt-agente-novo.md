@@ -43,7 +43,7 @@ PILAR 3 — O QUE UM AGENTE ESPECIALIZADO PRECISA PARA DECIDIR SOZINHO:
   conceito e a evidência de cada decisão; medir; iterar. Esse uso vai gerar os pares "situação → decisão → resultado
   medido" que treinam o modelo de polimento.
 
-O que este repositório NÃO é: não é para um cliente (nada de estudar "para a K2CON"); não é arquivo de resumos (ler e
+O que este repositório NÃO é: não é para um cliente (nada de estudar "para" um cliente); não é arquivo de resumos (ler e
 reescrever é inútil — de toda fonte sai índice, conexão, regra, treino e ferramenta); não é galeria de efeitos; não é
 depósito de código de terceiros (clones ficam fora do Git, só como referência).
 

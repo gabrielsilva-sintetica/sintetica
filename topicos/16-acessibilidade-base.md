@@ -126,13 +126,23 @@ Ver 15. Pausar carrossel/marquee (WCAG 2.2.2); carrossel com `role="region" aria
 ## Fontes
 01; 02 §5–§6; 03; 07 §1.2, §2.2, §5; 09.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Cor](../design/conceitos/02-cor.md)
-- [Tipografia](../design/conceitos/05-tipografia.md)
-- [Contraste](../design/conceitos/07-contraste.md)
-- [Hierarquia](../design/conceitos/14-hierarquia.md)
-<!-- design:fim -->
+- [Cor](../design/conceitos/02-cor.md) — Design gráfico
+- [Tipografia](../design/conceitos/05-tipografia.md) — Design gráfico
+- [Contraste](../design/conceitos/07-contraste.md) — Design gráfico
+- [Hierarquia](../design/conceitos/14-hierarquia.md) — Design gráfico
+- [Ações e affordance (o que é clicável, o que faz, em que ordem)](../design/conceitos/27-acoes-e-affordance.md) — UX design
+- [Erro e recuperação (prevenir, mostrar, corrigir, desfazer)](../design/conceitos/30-erro-e-recuperacao.md) — UX design
+- [Toque e modos de entrada (dedo, mouse, teclado, voz)](../design/conceitos/33-toque-e-modos-de-entrada.md) — UX design
+- [Acessibilidade: semântica, estrutura e nomes](../design/conceitos/39-semantica-e-nomes.md) — Qualidade e performance de front-end
+- [Acessibilidade: teclado e foco](../design/conceitos/40-teclado-e-foco.md) — Qualidade e performance de front-end
+- [Preferências do usuário: movimento, tema, contraste, tamanho e idioma](../design/conceitos/41-preferencias-do-usuario.md) — Qualidade e performance de front-end
+- [Encontrabilidade: SEO técnico e superfície para agentes](../design/conceitos/43-encontrabilidade.md) — Qualidade e performance de front-end
+- [Imagem, ilustração e iconografia](../design/conceitos/48-imagem-ilustracao-e-iconografia.md) — Branding
+- [Mensagens de erro e de sistema](../design/conceitos/52-mensagens-de-erro-e-sistema.md) — Copywriting aplicado
+- [Texto escaneável e legível](../design/conceitos/54-texto-escaneavel.md) — Copywriting aplicado
+<!-- indice:fim -->

@@ -104,10 +104,15 @@ Regras: JS é o KB mais caro (parse+execução; 3-10x o custo de imagem em main 
 Docs: 01, 06 §0/§1/§2/§6, 09, 11 §0/§1/§2/§11/§12/§A/§B/§C.
 Repos: `repos_ref/web-vitals/src/{onLCP,onCLS,onINP}.ts`, `repos_ref/lighthouse/core/config/default-config.js`, `repos_ref/unlighthouse`, `repos_ref/size-limit`, `repos_ref/quicklink`, `repos_ref/instant.page`.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md)
-<!-- design:fim -->
+- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Velocidade de carga e orçamento de peso (LCP)](../design/conceitos/34-velocidade-de-carga.md) — Qualidade e performance de front-end
+- [Resposta à interação (INP) e desempenho percebido](../design/conceitos/35-resposta-a-interacao.md) — Qualidade e performance de front-end
+- [Estabilidade visual (CLS)](../design/conceitos/36-estabilidade-visual.md) — Qualidade e performance de front-end
+- [Experimentação (A/B)](../design/conceitos/61-experimentacao.md) — Conversão e posicionamento
+- [Decisão registrada e medição (os pares do treino)](../design/conceitos/64-decisao-registrada-e-medicao.md) — Processo (transversal)
+<!-- indice:fim -->

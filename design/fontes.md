@@ -46,10 +46,10 @@ Download gratuito em http://open.bccampus.ca.
 | 3.3 Alinhamento | [06](conceitos/06-alinhamento.md) | lido |
 | 3.3 Contraste e os 7 contrastes de cor de Itten | [07](conceitos/07-contraste.md), [02](conceitos/02-cor.md) | lido |
 | 3.3 Ênfase | [08](conceitos/08-enfase-e-ponto-focal.md) | lido |
-| 3.3 Movimento | [09](conceitos/09-movimento.md) | lido |
+| 3.3 Movimento | [09](conceitos/09-movimento.md) (olhar), [18](conceitos/18-animacao-e-transicao.md) (animação, desde 2026-10-27) | lido |
 | 3.3 Escala | [10](conceitos/10-escala-e-proporcao.md) | lido |
 | 3.3 Proximidade e Gestalt (6 princípios) | [11](conceitos/11-gestalt.md) | lido |
-| 3.3 Ritmo; Repetição | [12](conceitos/12-ritmo-e-repeticao.md) | lido |
+| 3.3 Ritmo; Repetição | [12](conceitos/12-ritmo-e-repeticao.md); sistemas (§3.1) em [46](conceitos/46-sistema-de-design.md) desde 2026-10-27 | lido |
 | 3.3 Equilíbrio; Simetria e ordem | [13](conceitos/13-equilibrio.md) | lido |
 | 3.3 Hierarquia (3 níveis tipográficos) | [14](conceitos/14-hierarquia.md) | lido |
 | 3.4 Princípios de organização (grades e 8 sistemas) | [15](conceitos/15-grid-e-sistemas.md), [13](conceitos/13-equilibrio.md) | lido |

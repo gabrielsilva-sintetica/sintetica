@@ -23,7 +23,7 @@
 | Vídeos | **20**: 8 de 2025–2026, 1 de 2024, 11 de 2019–2023 |
 | Fontes | 1 transcrição oficial (Apple WWDC25) · 15 com texto-base oficial · 4 só com a descrição |
 | Canais | NNgroup 16 · Apple Developer 1 · Figma (Config 2025) 1 · WaysConf (Kate Moran, NN/g) 1 · Alicja Suska (Outdraw) 1 |
-| K2CON | lido o `main` `d82ef2a` (só leitura): DS §4.2, §6, §6.1, §6.2; painel do parceiro (lista de pendências) |
+| Produto real | Estudo de caso num produto real (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3). |
 
 ---
 
@@ -232,7 +232,7 @@ Base: descrição e resumo da página do vídeo; guia de estudo "Designing AI Pr
 - Comece pelo problema, não pela solução; com IA isso vale mais ainda.
 - Partir da tecnologia dificulta entregar valor real.
 - [INFERÊNCIA] Cada função de IA proposta precisa nomear o problema existente que resolve — alinhado ao "IA em segundo
-  plano" que a K2CON já adota.
+  plano" já adotado num produto real.
 
 #### S17 — Outcome-Oriented Design: The Era of AI Design
 NNgroup · 2026-03-23 · 3:32 · <https://www.youtube.com/watch?v=orvtAMGBgPE> · **[SEM TRANSCRIÇÃO: texto-base]**
@@ -335,65 +335,60 @@ Base: descrição oficial da sessão (Config 2025) e o *Linear Method* (doc 27 �
 
 ---
 
-## 4. Aplicações para a K2CON (Portal de Parceiros)
+## 4. Lições gerais para painéis, avisos e filas de trabalho (reescrita de 2026-10-28)
 
-> **Já existe e não se repete:**
-> - DS (main `d82ef2a`): estados vazio/erro/carregando com motivo; um primário por tela; `disabled` com motivo; filtros na
->   URL; menu em `<details>`; tabela com rolagem focável e coluna secundária no celular; regras de IA §6.1 (IA em segundo
->   plano, sem persona nem nome humano, desfazer); escrita §6.2 (assunto pela ação, "Revisado em", aviso desligável).
-> - Painel do parceiro: lista de pendências no servidor; página `/novidades`.
-> - Listas já repassadas: docs 22–26 e **doc 27** (vazio com tipo e "Limpar filtros", primário duplicado some, nomes
->   únicos por linha, nada direcional, atalhos com WCAG 2.1.4, "Primeiros passos", visões salvas, resumo de dados,
->   selo "Novo", comparação em `<table>`, consentimento honesto).
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico e abria com o
+> inventário do que o produto já tinha. O MANIFESTO §3 proíbe estudo "para um cliente". Ficam as recomendações, com os
+> vídeos-fonte (S01–S20), escritas para qualquer produto com avisos, filas de análise e tabelas largas. Antes/depois no
+> MD de execução da frente F.
 
 ### (a) Ferramentas e rotinas
-1. **Inventário de avisos do Portal** (S05, S14): um MD `docs/qa/avisos.md` com todo aviso, selo, faixa e pendência que o
-   Portal mostra, em três classes — **crítico** (impede receber ou operar), **pede ação**, **informativo** — e a regra de
-   quando cada um some. Critério de aceite em PR que crie aviso novo: classe declarada e condição de saída.
-2. **Mapa das 5 camadas da gestão** (S08): antes de redesenhar a administração (B4/B16, B7), uma página por camada —
-   integrativa (RD Station, Piperun, API Rust), informação (volume por tela), intenção (tarefas não lineares da
-   análise de cadastro), ambiental (onde a equipe usa: escritório × celular), institucional (quem aprova o quê). Com
-   **observação de 2 analistas usando a gestão** antes de mudar.
-3. **Ciclo com correção** (S19, Linear Method): em cada frente da K2CON, reservar parte do ciclo para os defeitos achados
-   nas frentes anteriores (o backlog `--MELHORIAS.md` já existe; a regra é puxar dele a cada ciclo, não só no polimento).
+1. **Inventário de avisos do produto** (S05, S14): um MD de QA com todo aviso, selo, faixa e pendência que o produto
+   mostra, em três classes — **crítico** (impede receber ou operar), **pede ação**, **informativo** — e a regra de quando
+   cada um some. Critério de aceite em PR que crie aviso novo: classe declarada e condição de saída.
+2. **Mapa das 5 camadas da gestão** (S08): antes de redesenhar a administração, uma página por camada — integrativa
+   (CRM e APIs conectadas), informação (volume por tela), intenção (tarefas não lineares da análise de cadastro),
+   ambiental (onde a equipe usa: escritório × celular), institucional (quem aprova o quê). Com **observação de 2
+   analistas usando a gestão** antes de mudar.
+3. **Ciclo com correção** (S19, Linear Method): em cada ciclo de trabalho, reservar parte do tempo para os defeitos
+   achados nos ciclos anteriores (manter um backlog de melhorias e puxar dele a cada ciclo, não só no polimento final).
 
 ### (b) Componentes e padrões
 1. **Ações em lote na gestão sem JS** (S10): nas filas de análise (cadastros, documentos, recebimentos), uma coluna de
    `<input type="checkbox" name="ids" value="…">` dentro do `<form method="post">` e **um** botão por ação em lote
    ("Aprovar 3 selecionados" — o número vem do servidor depois do envio; sem JS, o rótulo diz "Aprovar selecionados").
-   Confirmação em duas etapas (`ConfirmarEnvio`) para o que for irreversível. Complementa o B7 (ações por linha).
+   Confirmação em duas etapas para o que for irreversível. Complementa as ações por linha.
 2. **Tabela larga no celular, só CSS** (S06): primeira coluna `position: sticky; left: 0` com fundo, cabeçalho
-   `position: sticky; top: 0` dentro do contêiner de rolagem que já existe, e a última coluna visível cortada na borda
-   (sem `mask`/sombra animada). Vale para as tabelas da gestão com 5+ colunas.
+   `position: sticky; top: 0` dentro do contêiner de rolagem, e a última coluna visível cortada na borda (sem
+   `mask`/sombra animada). Vale para tabelas com 5+ colunas.
 3. **"Voltar para a lista" com os filtros** (S10 "lembrar a última escolha"): o link de volta das telas de detalhe leva a
    query de origem (`?situacao=…&pagina=…`), sem gravar preferência. É a forma sem armazenamento de "lembrar".
-4. **Retorno depois da ação** (S11): todo POST que muda algo volta com o `Flash` dizendo **o que mudou e onde ver**
-   ("Indicação enviada. Ela aparece em Minhas indicações como 'Em análise'") — o `role="status"` já existe; a regra é o
-   conteúdo.
+4. **Retorno depois da ação** (S11): todo POST que muda algo volta com uma mensagem *flash* dizendo **o que mudou e onde
+   ver** ("Indicação enviada. Ela aparece em Minhas indicações como 'Em análise'"). `role="status"` na região de aviso;
+   a regra é o conteúdo.
 
-### (c) Regras para o DESIGN_SYSTEM
+### (c) Regras para um sistema de design
 1. **Sem tour, sem modal de boas-vindas** (S01, S02): ajuda fica no lugar (`<details>` "Como funciona?" perto do campo ou
    da seção) e na página de novidades. Instrução que precise ser lida antes de usar é sinal de tela a simplificar.
 2. **Vazio nunca durante o carregamento** (S03): a resposta da API distingue "sem dados" de "falhou" e "ainda
-   processando" (ex.: importação do B10); `EstadoVazio` só com "sem dados" confirmado.
+   processando" (ex.: importação em lote); o estado vazio só aparece com "sem dados" confirmado.
 3. **Gráficos do painel** (S04): barras e linhas; nada de pizza, rosca, medidor circular, área ou 3D; cor como reforço de
    categoria, nunca como escala única. Complementa o Chartability (doc 24 (a)3) com o **tipo** de gráfico.
 4. **Um destaque crítico por tela** (S05): só a classe "crítico" do inventário (a)1 usa a cor de erro/alerta forte; as
-   demais usam o estilo neutro do DS.
-5. **Item indisponível no menu** (S12, S20): seção que o tipo de parceiro **nunca** terá não aparece (como hoje, pela
-   matriz de capacidades); ação **temporariamente** indisponível aparece desabilitada com o motivo ("Disponível depois da
-   validação dos dados de recebimento"). Barra lateral sempre com rótulo de texto; item raro no fim.
+   demais usam o estilo neutro do sistema.
+5. **Item indisponível no menu** (S12, S20): seção que o perfil **nunca** terá não aparece (matriz de capacidades por
+   perfil); ação **temporariamente** indisponível aparece desabilitada com o motivo ("Disponível depois da validação dos
+   dados de recebimento"). Barra lateral sempre com rótulo de texto; item raro no fim.
 6. **Pedido de permissão do navegador** (S13): se um dia houver câmera (foto de documento) ou notificação do navegador,
    pedir só no clique da própria função, com uma frase de benefício antes; recusa explicada com o caminho para mudar.
 7. **Notificação com o suficiente para agir** (S14): todo aviso (e-mail ou na tela) traz o que aconteceu, o valor ou item
    afetado e o link para a tela; nunca só um código. Complementa o doc 24 (b)1 (assunto pela ação) e o doc 26 (b)8
    (código + link).
-8. **IA: descoberta honesta** (S15, S17), complementando o DS §6.1: nome descritivo da função ("Resumo da indicação", não
-   um nome próprio), ícone **com** texto (nada de brilhos sozinhos), sugestão de IA com estilo próprio; para qualquer
-   conteúdo gerado, uma lista do que **deve**, **pode** e **nunca** aparecer (ex.: nunca CPF completo, nunca valor de
-   comissão não confirmado).
+8. **IA: descoberta honesta** (S15, S17): nome descritivo da função ("Resumo da indicação", não um nome próprio), ícone
+   **com** texto (nada de brilhos sozinhos), sugestão de IA com estilo próprio; para qualquer conteúdo gerado, uma lista
+   do que **deve**, **pode** e **nunca** aparecer (ex.: nunca CPF completo, nunca valor de comissão não confirmado).
 9. **Ordem de revisão de texto** (S18): clareza → concisão → caráter; título de página (`<title>`) com o nome da tela
-   primeiro e ≤ 60 caracteres ("Comissões · K2CON Parceiros").
+   primeiro e ≤ 60 caracteres ("Comissões · Nome do produto").
 
 ### As 5 recomendações mais fortes
 1. **(b)1 Ações em lote sem JS** nas filas da gestão: maior ganho de tempo para quem analisa, só HTML.
@@ -406,11 +401,12 @@ Base: descrição oficial da sessão (Config 2025) e o *Linear Method* (doc 27 �
 1. (c)1, (c)7, (c)9 e (b)4 — texto.
 2. (b)2 e (c)3 — CSS e regra de gráfico.
 3. (a)1 e (c)4 — inventário de avisos, numa sessão.
-4. (b)1 e (b)3 — junto do B7 (ações por linha).
+4. (b)1 e (b)3 — junto das ações por linha.
 5. (a)2 antes de qualquer redesenho da gestão; (c)6 e (c)8 quando houver câmera, notificação do navegador ou IA.
 
----
+Conceitos que generalizam estas lições: [29 — estados e retorno](design/conceitos/29-estados-e-retorno.md), [23 — dados densos](design/conceitos/23-dados-densos.md), [27 — ações e affordance](design/conceitos/27-acoes-e-affordance.md), [31 — primeiro uso](design/conceitos/31-primeiro-uso.md), [64 — decisão registrada e medição](design/conceitos/64-decisao-registrada-e-medicao.md).
 
+---
 ## 5. Limites
 - **Transcrições do YouTube:** bloqueadas (`IpBlocked`). Só a Apple tem transcrição oficial (S12). 15 vídeos foram
   estudados pelo texto-base do mesmo autor ou instituição; 4 (S05, S16, S19 e, em parte, S09) pela descrição oficial e o
@@ -422,7 +418,7 @@ Base: descrição oficial da sessão (Config 2025) e o *Linear Method* (doc 27 �
   entrou a heurística 7 (S10).
 - **Temas cobertos de leve:** permissões e convites (só permissão de app — convites de equipe sem vídeo com texto-base);
   densidade (o doc 24 Y17 já cobriu; aqui S09 de lado).
-- **K2CON:** nada foi alterado nem testado; leitura no `main` `d82ef2a`.
+- **Produto real:** nada foi alterado nem testado; leitura do código (identidade omitida).
 
 ## 6. Fontes (acessadas em 2026-10-23)
 - **Vídeos:** os 20 da §0, com canal, data, duração, descrição e capítulos via `yt-dlp` 2026.10.21 (venv no scratchpad).
@@ -435,4 +431,19 @@ Base: descrição oficial da sessão (Config 2025) e o *Linear Method* (doc 27 �
   teslers-law,dont-start-with-ai}`; página do curso "Informative Microcopy".
 - **Outros:** outdraw-academy.gitbook.io/ux-patterns/command-palette.md (e `llms.txt`); descrição oficial da sessão do
   Config 2025; linear.app/method.
-- **K2CON, só leitura:** `docs/arquitetura/DESIGN_SYSTEM.md` §4.2, §6, §6.1, §6.2; `apps/parceiros/app/parceiro/page.tsx`.
+- **Produto real, só leitura:** sistema de design do produto e a página do painel com a lista de pendências (caminhos omitidos, MANIFESTO §3).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Gestalt (proximidade, similaridade, região comum, continuidade, fechamento, figura/fundo, simetria)](design/conceitos/11-gestalt.md) — Design gráfico
+- [Processo de design e brief](design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+- [Dados densos: tabelas, gráficos e painéis](design/conceitos/23-dados-densos.md) — Layout e composição de página
+- [Carga cognitiva e decisão](design/conceitos/24-carga-cognitiva-e-decisao.md) — UX design
+- [Arquitetura de informação e navegação](design/conceitos/25-arquitetura-de-informacao-e-navegacao.md) — UX design
+- [Estados e retorno (vazio, carregando, sucesso, parcial)](design/conceitos/29-estados-e-retorno.md) — UX design
+- [Primeiro uso (onboarding sem tour, ajuda puxada)](design/conceitos/31-primeiro-uso.md) — UX design
+- [Pesquisa e teste com usuários](design/conceitos/63-pesquisa-e-teste-com-usuarios.md) — Processo (transversal)
+<!-- indice:fim -->

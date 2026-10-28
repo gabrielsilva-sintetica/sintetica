@@ -154,12 +154,14 @@ React/Next (client component): `const reduced = useReducedMotion(); const [ready
 ## Fontes
 02 §3; 03; 04 §9; 06 §3; 07 §1.2, §2.2, §3.4; 09.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Elementos de forma: ponto, linha, plano](../design/conceitos/01-elementos-de-forma.md)
-- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md)
-- [Equilíbrio, simetria e assimetria](../design/conceitos/13-equilibrio.md)
-<!-- design:fim -->
+- [Elementos de forma: ponto, linha, plano](../design/conceitos/01-elementos-de-forma.md) — Design gráfico
+- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Movimento (direção do olhar)](../design/conceitos/09-movimento.md) — Design gráfico
+- [Equilíbrio, simetria e assimetria](../design/conceitos/13-equilibrio.md) — Design gráfico
+- [Primeira dobra e herói](../design/conceitos/19-primeira-dobra-e-heroi.md) — Layout e composição de página
+<!-- indice:fim -->

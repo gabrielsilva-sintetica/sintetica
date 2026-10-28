@@ -134,10 +134,10 @@ Corrigido em 2026-10-01: (1) `autoRaf` default é `false` no core e `true` no `<
 ## Fontes
 Docs: 03, 04 §1, 06 §2, 07 §2.1/§3.2, 08 §1, 09. Repo: `repos_ref/lenis` (`packages/core/src/lenis.ts`, `packages/react/src/provider.tsx`, `lenis.css`).
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Movimento](../design/conceitos/09-movimento.md)
-<!-- design:fim -->
+- [Animação e transição](../design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+<!-- indice:fim -->

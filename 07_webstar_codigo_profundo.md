@@ -523,3 +523,12 @@ Redirecionamentos (`<Navigate replace>`): `/health→/saude`; `/termsandconditio
 13. i18n caseiro: 2 dicionários de 700 chaves, `localStorage.locale` ou `navigator.language`, sem URL por idioma; tema caseiro (`wss-theme`, padrão dark, anti-flash inline).
 14. Sitemap: 282 URLs (214 `/insights/*`, 15 portfólio, ~20 cidade×serviço), hreflang `en` só em 63 artigos; robots libera 20 bots de IA (inclusive Bytespider/CCBot) e bloqueia `/admin` e `/auth`; manifest laranja `#F76617` sem SW.
 15. Fraquezas observáveis: HTML nasce com `opacity:0` (depende de JS), fonte de terceiro, chunks de seção baixados sem rolar, labels em EN na página PT, carrossel sem pausa por foco/reduced-motion.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Fronteira cliente/servidor e modo de renderização](design/conceitos/37-fronteira-cliente-servidor.md) — Qualidade e performance de front-end
+- [Melhoria progressiva (sem JS obrigatório)](design/conceitos/38-melhoria-progressiva.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

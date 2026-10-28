@@ -139,11 +139,14 @@ Corrigido em 2026-10-01: explicitado que `suppressHydrationWarning` no `<html>` 
 Docs: 01, 02 §2, 03, 04 §7, 06 §0/§3, 07 §3.12-3.13/§4.1, 09 (Footer), 10 §3/§5/§6/§9/§10.1.
 Repos: `repos_ref/open-props/src/extra/theme.*.switch.css`, `repos_ref/pico/scss/themes`, `repos_ref/gui-challenges/theme-switch`; `webstar_raw/index.html` (script de tema).
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Cor](../design/conceitos/02-cor.md)
-- [Contraste](../design/conceitos/07-contraste.md)
-<!-- design:fim -->
+- [Cor](../design/conceitos/02-cor.md) — Design gráfico
+- [Contraste](../design/conceitos/07-contraste.md) — Design gráfico
+- [Preferências do usuário: movimento, tema, contraste, tamanho e idioma](../design/conceitos/41-preferencias-do-usuario.md) — Qualidade e performance de front-end
+- [Identidade e assinatura visual](../design/conceitos/44-identidade-e-assinatura-visual.md) — Branding
+- [Consistência e arquitetura de marca](../design/conceitos/47-consistencia-e-arquitetura-de-marca.md) — Branding
+<!-- indice:fim -->

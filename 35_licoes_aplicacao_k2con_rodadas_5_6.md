@@ -1,8 +1,8 @@
 # 35 — Lições medidas ao aplicar as rodadas 5 e 6 num produto real (Next.js App Router + RSC + Vercel)
 
-> Relato de 2026-10-24 da sessão S1 (`s1-design-estudo`), que aplicou os docs 25–28 na K2CON (branch
-> `feat/ux-parceiros-4`, Next.js App Router + shadcn/Base UI, Vercel). Registrado aqui como **regra geral**; o produto é só a fonte
-> das medidas. O que está marcado [MEDIDO] foi medido pela S1 no build e em produção; não foi reproduzido
+> Relato de 2026-10-24 de uma sessão que aplicou os docs 25–28 num produto real
+> (Next.js App Router + shadcn/Base UI, Vercel; identidade do produto omitida, MANIFESTO §3). Registrado aqui como **regra geral**; o produto é só a fonte
+> das medidas. O que está marcado [MEDIDO] foi medido pela sessão no build e em produção; não foi reproduzido
 > aqui. Vale como **regra de checklist** para qualquer projeto Next + RSC.
 
 ## 1. Infraestrutura antes de código
@@ -40,7 +40,7 @@
   ([tópico 35](topicos/35-ux-acoes-formularios-celular-desktop.md); conceito [06](design/conceitos/06-alinhamento.md)).
 
 ## 6. Nome acessível único — o que o axe não pega
-A S1 escreveu `scripts/qa/estrutura-paginas.mjs` na K2CON, que acusa:
+A sessão escreveu um script de QA de estrutura de páginas (`estrutura-paginas.mjs`, no produto real), que acusa:
 - `form` sem `method`/`action`; `main`/`h1` ausente ou repetido; âncora sem alvo;
 - **mesmo nome** em links/botões com destinos diferentes;
 - texto direcional ("ao lado").
@@ -64,3 +64,19 @@ no Figma, "COMEÇAR" 4× no Slack — tópico 36 passo 13).
 3. Toda otimização de bundle medida antes **e depois** (manifesto de referências de cliente).
 4. Componente de marcação sem `"use client"`; ícone estático sem biblioteca de cliente.
 5. Nome acessível único por destino (script de estrutura, além do axe).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Alinhamento](design/conceitos/06-alinhamento.md) — Design gráfico
+- [Ênfase e ponto focal](design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Hierarquia](design/conceitos/14-hierarquia.md) — Design gráfico
+- [Grid e sistemas de organização](design/conceitos/15-grid-e-sistemas.md) — Design gráfico
+- [Grade responsiva e adaptação](design/conceitos/22-grade-responsiva.md) — Layout e composição de página
+- [Dados densos: tabelas, gráficos e painéis](design/conceitos/23-dados-densos.md) — Layout e composição de página
+- [Velocidade de carga e orçamento de peso (LCP)](design/conceitos/34-velocidade-de-carga.md) — Qualidade e performance de front-end
+- [Fronteira cliente/servidor e modo de renderização](design/conceitos/37-fronteira-cliente-servidor.md) — Qualidade e performance de front-end
+- [Acessibilidade: semântica, estrutura e nomes](design/conceitos/39-semantica-e-nomes.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

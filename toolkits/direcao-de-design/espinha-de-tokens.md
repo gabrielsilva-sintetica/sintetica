@@ -14,7 +14,7 @@
 | Raio (por tipo de elemento, não um só) | | | [01](../../design/conceitos/01-elementos-de-forma.md) |
 | Escala tipográfica por papel | | | [05](../../design/conceitos/05-tipografia.md), [14](../../design/conceitos/14-hierarquia.md) |
 | Sombra / elevação | | | [03](../../design/conceitos/03-espaco-negativo.md) |
-| Movimento (duração e curva) | | | [09](../../design/conceitos/09-movimento.md) |
+| Movimento (duração e curva) | | | [18](../../design/conceitos/18-animacao-e-transicao.md) |
 | Z-index (camadas nomeadas) | | | [11](../../design/conceitos/11-gestalt.md) |
 | Container e grade | | | [15](../../design/conceitos/15-grid-e-sistemas.md) |
 

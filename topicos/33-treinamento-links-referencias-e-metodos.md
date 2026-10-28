@@ -228,11 +228,13 @@ Ao inspecionar e aprimorar cada subpágina da plataforma (`/mercado`, `/vender`,
 4. [ ] **Alinhamento numérico tabular:** Todos os valores em Reais (R$), tiragens e quantidades numéricas utilizam `font-variant-numeric: tabular-nums`.
 5. [ ] **Consistência de marca:** Concordância masculina ("o Real Olímpico"), ausência de jargão de cripto/token para o serviço da custodiante e conformidade regulatória estrita.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md)
-- [História e direção estética](../design/conceitos/17-historia-e-direcao-estetica.md)
-<!-- design:fim -->
+- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+- [História e direção estética](../design/conceitos/17-historia-e-direcao-estetica.md) — Design gráfico
+- [Benchmarking e repertório](../design/conceitos/62-benchmarking-e-repertorio.md) — Processo (transversal)
+- [Pesquisa e teste com usuários](../design/conceitos/63-pesquisa-e-teste-com-usuarios.md) — Processo (transversal)
+<!-- indice:fim -->

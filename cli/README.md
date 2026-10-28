@@ -1,5 +1,7 @@
 # cli/ — linhas de comando úteis para pesquisa e QA de front-end
 
+> Sobe para: [índice geral](../README.md).
+
 CLIs que a base usou de verdade, com o comando que funcionou, a versão e a armadilha encontrada. **Quem atualiza:** o
 orquestrador, a partir dos docs das rodadas. **Formato:** uma seção por CLI, sempre com versão fixa e data.
 Regras: nada instalado globalmente (use `npx <pacote>@<versão>` ou um venv no scratchpad); telemetria desligada.
@@ -73,7 +75,7 @@ python -m venv <scratch>/venv && <scratch>/venv/Scripts/pip install youtube-tran
 npm i --prefix <scratch>/csp csp_evaluator@1.1.8   # no scratchpad
 # script de ~25 linhas: lê o cabeçalho Content-Security-Policy da resposta e roda o avaliador (doc 23 §6 (a)2)
 ```
-- Rodado na CSP real da K2CON: 3 avisos informativos, nada HIGH/MEDIUM [MEDIDO, doc 23].
+- Rodado na CSP real de um produto: 3 avisos informativos, nada HIGH/MEDIUM [MEDIDO, doc 23].
 
 ## esbuild + gzip (peso de biblioteca)
 ```bash

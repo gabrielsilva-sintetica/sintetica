@@ -3,12 +3,12 @@
 > Estudo de 2026-10-23 (as capturas foram gravadas já em 2026-10-24, horário UTC), feito pelo chat orquestrador porque o
 > ambiente recusou abrir sessões paralelas neste turno (MD 36 T5). Foco: **primeiro uso, estados vazios, painéis, tabelas
 > e filtros densos, atalhos e paleta de comandos, notificações e páginas de preço** de produtos de tecnologia — sempre
-> perguntando o que disso funciona **sem JS obrigatório e com CSP estrita** (alvo de aplicação: a área logada do Portal
-> de Parceiros da K2CON).
+> perguntando o que disso funciona **sem JS obrigatório e com CSP estrita** (alvo de aplicação: a área logada de um portal de
+> parceiros).
 >
 > Não repete os docs 10–26: nenhum dos 10 repositórios estava em `repos_ref/`; nenhum dos 10 links estava em `links/`;
 > dos sites do plano, **Linear, Stripe e Vercel saíram** (já estudados no doc 20 como sites/design systems) e entraram
-> **Datadog, Netlify e RD Station** (brasileiro, usado pela K2CON); Salesforce Lightning saiu dos links (a página só
+> **Datadog, Netlify e RD Station** (brasileiro); Salesforce Lightning saiu dos links (a página só
 > carrega com JS) e entrou o **Cloudscape** (AWS).
 >
 > Partes: **10 repositórios** (9 clonados raso/sparse, 1 lido pela API do GitHub) medidos com o script novo
@@ -37,7 +37,7 @@
 ## 0. Resumo
 
 ### 0.1 Repositórios (10) — medição [MEDIDO com `python -I ferramentas/medir-repo.py`]
-| # | Item | Para quê | Arquivos | `use client` | `style=` | reduced motion | Para a K2CON |
+| # | Item | Para quê | Arquivos | `use client` | `style=` | reduced motion | Para um produto com área logada |
 |---|---|---|---|---|---|---|---|
 | 2.1 | Refine | framework de admin "headless" (+ registry shadcn `refine-ui`, + `kbar`) | 316 | 66 | 17 | 0 | padrão de CRUD; não adotar |
 | 2.2 | React Admin | admin SPA em Material UI, com **consultas salvas** | 698 | 0 | 26 | 0 | ideia de "visões salvas" |
@@ -143,7 +143,7 @@ filtros (não há o que filtrar) [LIDO]. **Leva para o projeto:** tipar o `Estad
 Separa **vazio** (nada criado ou tudo apagado) de **zero resultados** (filtro sem correspondência); no zero resultados o
 botão é "Limpar filtro"; o rótulo do botão do vazio é o mesmo do botão da tabela ("Criar…"); **erro nunca vira vazio**
 (usa barra de aviso); descrição só se acrescentar algo [LIDO]. **Leva para o projeto:** confirma o "vazio diz o motivo"
-da K2CON e acrescenta o "Limpar filtro" e a regra do mesmo rótulo.
+de um sistema de design real e acrescenta o "Limpar filtro" e a regra do mesmo rótulo.
 
 ### 1.5 Fluent 2 — Content design (fluent2.microsoft.design/content-design)
 Escrever para quem é e como se sente; tom ajustado ao momento; frases curtas, segunda pessoa, voz ativa; caixa de frase
@@ -153,7 +153,7 @@ direcionais ("acima", "à direita") [LIDO]. **Leva para o projeto:** "nada direc
 ### 1.6 SaaS Pages (saaspages.xyz)
 1.200+ capturas de landing pages SaaS organizadas por bloco (navbar, herói, clientes, CTA, preços, FAQ, depoimentos,
 rodapé, base de conhecimento, roadmap), da Versoly [LIDO]. **Leva para o projeto:** referência visual por bloco quando
-uma página pública da K2CON for revista (o mesmo papel do Lapa Ninja no doc 25, focado em SaaS).
+uma página pública for revista (o mesmo papel do Lapa Ninja no doc 25, focado em SaaS).
 
 ### 1.7 Appcues — padrões de UI de onboarding (2026-06-09)
 Modal de boas-vindas com uma ação; tour de 3–5 passos para um fluxo; **checklist** para produto complexo com várias
@@ -176,65 +176,65 @@ palavras sem ponto, começando por verbo no vazio de criação; **um primário p
 ### 1.10 Intercom blog (intercom.com/blog)
 Em 2026 o blog é quase todo sobre agentes de IA (Fin 4, avaliação antes e depois do lançamento, design de conversa,
 relatório de sentimento sobre IA); não há artigo recente de onboarding ou mensagem no produto [LIDO]. **Leva para o
-projeto:** só se a K2CON tiver agente de atendimento; "avaliar antes de lançar" casa com as regras de IA do DS §6.1.
+projeto:** só se o produto tiver agente de atendimento; "avaliar antes de lançar" casa com as regras de IA do DS §6.1.
 
 ## 2. Repositórios
 
 ### 2.1 Refine (`refinedev/refine`)
 Framework "headless" de CRUD/admin: `@refinedev/core` (dados, roteamento, permissões) + pacotes de UI (Ant, MUI, Mantine,
 Chakra) + **`refine-ui`, um registry shadcn** + integração `kbar` (paleta de comandos). 66 de 316 arquivos `'use client'`
-[MEDIDO]; npm 5.0.12 (abril) atrás do main 5.2.0. **Para a K2CON:** não adotar (o Portal é RSC + Rust); o `refine-ui` é
+[MEDIDO]; npm 5.0.12 (abril) atrás do main 5.2.0. **Quando aplicar:** não adotar em produto RSC com servidor próprio; o `refine-ui` é
 mais um exemplo de registry shadcn (doc 17 §3).
 
 ### 2.2 React Admin (`marmelab/react-admin`)
 Admin SPA em Material UI. Interessa o padrão: `Empty` com mensagem + convite ("ra.page.invite") e botão Criar,
 `ListNoResults` separado do vazio, e **consultas salvas** (`AddSavedQueryDialog`, `SavedQueriesList`) — a pessoa dá nome a
 um conjunto de filtros [LIDO `ra-ui-materialui/src/list`]. 0 `'use client'` (não é RSC), 26 `style=` [MEDIDO].
-**Para a K2CON:** a ideia de visões salvas, feita como lista de URLs com nome guardada no servidor.
+**Quando aplicar:** a ideia de visões salvas, feita como lista de URLs com nome guardada no servidor.
 
 ### 2.3 cmdk (`pacocoursey/cmdk`)
 Paleta de comandos: `role="option"`, `aria-selected`, `aria-disabled`, grupos com `aria-labelledby`, `aria-autocomplete`;
-depende de Radix Dialog [LIDO `cmdk/src/index.tsx`]. Último commit 2025-10-28 e release 2025-03 [MEDIDO]. **Para a K2CON:**
+depende de Radix Dialog [LIDO `cmdk/src/index.tsx`]. Último commit 2025-10-28 e release 2025-03 [MEDIDO]. **Quando aplicar:**
 paleta de comandos exige JS; a versão sem JS é uma **página de busca GET** (doc 24 (b)6).
 
 ### 2.4 Driver.js (`kamranahmedse/driver.js`)
 Tour guiado leve, **MIT**, e — novo na 1.10 — **checklist** com painel, botões `aria-pressed`, `aria-expanded`/`aria-controls`
 no lançador e CSS com `prefers-reduced-motion` em `checklist.css` e `hints.css` [LIDO `packages/driver/src`].
-O concorrente direto, Shepherd.js 15.3.0, é **AGPL-3.0** [MEDIDO `npm view`]. **Para a K2CON:** não agora (tour depende de
+O concorrente direto, Shepherd.js 15.3.0, é **AGPL-3.0** [MEDIDO `npm view`]. **Quando aplicar:** não agora (tour depende de
 JS e cobre o conteúdo); se um dia houver, Driver.js e não Shepherd.
 
 ### 2.5 Novu (`novuhq/novu`) — Inbox
 Central de notificações: `@novu/js` é feito em **Solid.js** e embrulhado em React; abas, preferências por canal,
 conectores Slack/Teams/Telegram [LIDO `packages/js`]. Licença mista (MIT nas pastas abertas, comercial em `enterprise/`).
-**Para a K2CON:** não adotar (JS, serviço externo); ver o padrão de preferências em 4.4.
+**Quando aplicar:** não adotar (JS, serviço externo); ver o padrão de preferências em 4.4.
 
 ### 2.6 Novel (`steven-tey/novel`)
-Editor estilo Notion sobre Tiptap 2 (`/` comandos, IA). Parado desde 2025-01-18 [MEDIDO]. **Para a K2CON:** não (o doc 22
+Editor estilo Notion sobre Tiptap 2 (`/` comandos, IA). Parado desde 2025-01-18 [MEDIDO]. **Quando aplicar:** não (o doc 22
 já indicou Tiptap 3 direto, se houver texto rico).
 
 ### 2.7 Liveblocks (`liveblocks/liveblocks`) — lido pela API
 `@liveblocks/react-ui` 3.24.5 (Apache-2.0): `Thread`, `Comment`, `Composer`, `InboxNotification`, `AvatarStack`,
 `Cursors`, `AiChat`; usa `@floating-ui`, Radix e `frimousse` (emojis) [LIDO API do GitHub]. AGPL só no servidor e no CLI.
-**Clone impossível no Windows:** há um arquivo chamado `docs/pages/get-started/*.prompt.md` [MEDIDO]. **Para a K2CON:**
+**Clone impossível no Windows:** há um arquivo chamado `docs/pages/get-started/*.prompt.md` [MEDIDO]. **Quando aplicar:**
 padrão de "caixa de entrada de notificações" com item lido/não lido; sem adoção.
 
 ### 2.8 Docusaurus (`facebook/docusaurus`)
 Gerador de documentação estática; o tema clássico tem `SkipToContent`, `DocBreadcrumbs`, `TOC`, `LastUpdated`,
 `EditThisPage`, `DocVersionBanner`, `AnnouncementBar`, `BackToTopButton` [LIDO `theme-classic/src/theme`]. 0 `'use client'`,
-13 `style=`, 0 regras de reduced motion no tema [MEDIDO]. **Para a K2CON:** o conjunto "última atualização + editar +
-versão" confirma o "Revisado em" já adotado.
+13 `style=`, 0 regras de reduced motion no tema [MEDIDO]. **Quando aplicar:** o conjunto "última atualização + editar +
+versão" confirma o "Revisado em".
 
 ### 2.9 Grafana UI (`grafana/grafana`, `@grafana/ui`)
 Componentes de painel: `EmptyState` (variantes "call-to-action", sem resultados, concluído), `EmptySearchResult`,
 `FilterPill`, `Table`, `InteractiveTable`, `PanelChrome`, `Toggletip`. Regra da doc do `EmptyState`: **se já houver um
 primário visível no cabeçalho, escondê-lo enquanto o vazio estiver na tela**, para não haver dois primários [LIDO
-`EmptyState.mdx`]. 130 arquivos com `style=` (gráficos) [MEDIDO]. **Para a K2CON:** a regra do primário duplicado.
+`EmptyState.mdx`]. 130 arquivos com `style=` (gráficos) [MEDIDO]. **Quando aplicar:** a regra do primário duplicado.
 
 ### 2.10 Supabase Studio + `ui-patterns`
 UI de admin aberta: `EmptyStatePresentational` (título, descrição, ícone, ações; exemplos "No backups yet / Check again
 tomorrow"), `FilterBar` com **`useAIFilter`** (filtro escrito em linguagem natural vira condição), `CommandMenu`,
 `MetricCard`, `PageHeader` [LIDO `packages/ui-patterns/src`]. 80 de 511 arquivos `'use client'` [MEDIDO]. MCP oficial
-testado (§0.5). **Para a K2CON:** o vazio que diz quando volta a ter conteúdo ("Check again tomorrow") é o mesmo do DS.
+testado (§0.5). **Quando aplicar:** o vazio que diz quando volta a ter conteúdo ("Check again tomorrow") entra na regra "vazio diz o motivo".
 
 ## 3. Sites de grandes marcas (fichas) — [OBSERVADO] 2026-10-23, d = 1440 px, 375 = celular
 
@@ -440,28 +440,20 @@ Docs, Gmail, Trello, Canva, Todoist, Calendly); 10 compartilham alguma categoria
   support.atlassian.com (atalhos do Jira).
 - **Capturas:** `node ferramentas/capturar-telas.mjs --rodada=06` (Chrome headless), 40 PNGs no Drive `capturas/`
   (nenhum bloqueio nesta rodada).
-- **K2CON (só leitura):** main `d82ef2a`; `docs/arquitetura/DESIGN_SYSTEM.md` §4.2, §6, §6.1, §6.2;
-  `apps/parceiros/app/parceiro/page.tsx` (lista de pendências do painel); `(publico)/privacidade/page.tsx`;
-  `docs/diario/execucoes/arquivo/*--MELHORIAS.md` (B7, B13).
+- **Produto real (só leitura):** Estudo de caso num produto real (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3).
 
 ---
 
-## 8. Aplicações para a K2CON (Portal de Parceiros)
+## 8. Lições gerais para painéis e áreas logadas (reescrita de 2026-10-28)
 
-> **Já existe e não se repete:**
-> - DS (main `d82ef2a`): `EstadoVazio`/`EstadoErro`/`EstadoCarregando`, "vazio diz o motivo e quando deixa de estar",
->   filtros e paginação na URL, chips removíveis, um primário por tela, menu em `<details>` (estado nativo, sem
->   `aria-expanded` a manter), regras de IA (§6.1), escrita (§6.2: sem "inválido", "Revisado em", aviso desligável quando
->   houver preferências), reduced motion que reduz.
-> - Painel do parceiro: **lista de pendências calculada no servidor** (cadastro em ativação, documentos, assinatura,
->   comissão aguardando nota, dados de recebimento, treinamentos obrigatórios).
-> - Backlog: B7 (ações por linha), B13 (`kbd` sem uso), B4/B16 (painel), B5, B15, B19–B22; listas dos docs 22–26
->   (busca da gestão com escopo, desfazer em vez de confirmar, script de QA da superfície pública, declaração de
->   acessibilidade, taxa de conversão por link…).
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico e abria com o
+> que o produto já tinha (componentes de estado, lista de pendências, backlog). O MANIFESTO §3 proíbe estudo "para um
+> cliente". Ficam as recomendações, com as marcas e os componentes citados, escritas para qualquer painel com listas,
+> estados vazios, menus e uma área de gestão. Antes/depois no MD de execução da frente F.
 
 ### (a) MCPs e CLIs
-1. **Nenhum MCP novo.** O Supabase MCP só faria sentido se a K2CON usasse Supabase (não usa [LIDO: nenhum
-   `supabase` nos manifestos]). Para registro, a forma segura:
+1. **Nenhum MCP novo por padrão.** O Supabase MCP só faz sentido se o produto usar Supabase (confira nos manifestos de
+   dependências antes). Para registro, a forma segura:
    ```json
    "supabase": {
      "command": "npx",
@@ -469,62 +461,80 @@ Docs, Gmail, Trello, Canva, Todoist, Calendly); 10 compartilham alguma categoria
      "env": { "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}" }
    }
    ```
-2. **Checagem de nomes repetidos no QA** (complementa o `scripts/qa/publico.mjs` do doc 25 (a)2, ~15 linhas a mais):
+2. **Checagem de nomes repetidos no QA** (complementa o script de "superfície pública" do doc 25 (a)2, ~15 linhas a mais):
    em cada tela auditada, listar links e botões **com o mesmo nome acessível e destinos diferentes** (o "Select plan" 3×
-   do Figma, o "Open Dialog" 6× do Webflow). Na K2CON, o alvo são as tabelas com "Ver"/"Abrir" por linha — insumo direto
-   para o B7.
+   do Figma, o "Open Dialog" 6× do Webflow). O alvo típico são as tabelas com "Ver"/"Abrir" por linha — insumo direto
+   para ações por linha com nome único.
 
 ### (b) Componentes e pacotes
-1. **`EstadoVazio` com tipo** (`tipo="primeiro-uso" | "sem-resultados" | "sem-acesso" | "aguardando"`), um ícone fixo por
-   tipo (Lucide: `Sparkles`/`SearchX`/`Lock`/`Clock`), título curto e **uma** ação:
+1. **Componente de estado vazio com tipo** (`tipo="primeiro-uso" | "sem-resultados" | "sem-acesso" | "aguardando"`), um
+   ícone fixo por tipo (Lucide: `Sparkles`/`SearchX`/`Lock`/`Clock`), título curto e **uma** ação:
    - `sem-resultados` traz sempre "Limpar filtros" (link para a URL sem query) — Cloudscape;
-   - `sem-acesso` explica quem pode liberar ("Peça ao gestor da sua parceria") — Pajamas;
-   - erro nunca usa `EstadoVazio` (já é `EstadoErro`).
+   - `sem-acesso` explica quem pode liberar ("Peça ao gestor da sua conta") — Pajamas;
+   - erro nunca usa o estado vazio (já é um componente de erro).
    Sem JS, sem `style`.
 2. **Não adotar:** cmdk (JS, parado), Driver.js/Shepherd (tour exige JS; Shepherd é AGPL), Novu e Liveblocks (serviço
    externo + JS), Refine/React Admin (SPA). Docusaurus fica como modelo, não como pacote.
 
-### (c) Regras para o DESIGN_SYSTEM
+### (c) Regras para um sistema de design
 1. **Primário duplicado some com o vazio** (Grafana): se a página tem "Nova indicação" no cabeçalho e a lista está vazia
    mostrando o mesmo botão, o do cabeçalho não aparece enquanto o vazio estiver na tela. Mantém "um primário por tela".
 2. **O rótulo do botão do vazio é o mesmo do botão normal** (Cloudscape): "Nova indicação" nos dois lugares, nunca
    "Comece agora" num e "Indicar" no outro.
 3. **Nome acessível único em ações repetidas:** botão ou link repetido por linha ou cartão leva o objeto no nome
    ("Ver indicação de Maria Souza", com o objeto em `sr-only` se o visível for só "Ver"). Complementa o doc 25 (c)1 (objeto
-   e valor no botão de envio) e prepara o B7.
+   e valor no botão de envio) e prepara ações por linha.
 4. **Nada direcional no texto** (Fluent 2): nunca "clique no botão abaixo", "à direita", "acima" — no celular a ordem
    muda; diga o nome do botão ou da seção.
 5. **Atalho de teclado, se um dia houver** (Jira, Raycast, VS Code; WCAG 2.1.4): nunca tecla única sem modificador sem
-   opção de desligar; o atalho aparece escrito ao lado da ação (`<kbd>` do B13 ganha uso); `?` não é necessário — a lista
-   fica numa página de ajuda.
+   opção de desligar; o atalho aparece escrito ao lado da ação (com `<kbd>`); `?` não é necessário — a lista fica numa
+   página de ajuda.
 6. **Visões não alteram o trabalho** (Linear): filtro, ordenação e agrupamento ficam na URL e nunca mudam dado; nenhuma
    tela de lista grava preferência sem a pessoa pedir.
 
-### (d) Padrões de grandes marcas que valem para o Portal de Parceiros (sem JS obrigatório, CSP estrita)
+### (d) Padrões de grandes marcas para painéis (sem JS obrigatório, CSP estrita)
 1. **"Primeiros passos" com progresso** (Appcues checklist, Driver.js 1.10, painéis de SaaS): acima da lista de
-   pendências que já existe, um bloco "Primeiros passos · 2 de 5" só enquanto a ativação não terminar — cadastro
-   completo, dados de recebimento validados, treinamento obrigatório, **link copiado ou QR baixado**, primeira indicação.
-   Calculado no servidor; some sozinho quando chega a 5 de 5; "Ocultar" por POST se a pessoa quiser. Diferença das
-   pendências: mostra também o que já foi feito, para a pessoa ver o caminho.
+   pendências, um bloco "Primeiros passos · 2 de 5" só enquanto a ativação não terminar — cadastro completo, dados de
+   recebimento validados, treinamento obrigatório, **link copiado ou QR baixado**, primeira indicação. Calculado no
+   servidor; some sozinho quando chega a 5 de 5; "Ocultar" por POST se a pessoa quiser. Diferença das pendências: mostra
+   também o que já foi feito, para a pessoa ver o caminho.
 2. **Visões salvas da gestão** (React Admin "consultas salvas", Jira filtros, Linear views): na administração, "Salvar
    esta visão" grava nome + URL de filtros (POST); a lista "Minhas visões" vira links no topo da tabela. Sem JS, sem
-   estado no cliente; depende de uma tabela na API.
+   estado no cliente; depende de uma tabela no servidor.
 3. **Resumo de dados no formato de rótulo** (Google Play "Segurança dos dados"; Linear "nenhum dado coletado"): no topo da
    página de Privacidade, quatro linhas fixas — o que coletamos, com quem compartilhamos, como protegemos em trânsito e
    em repouso, como pedir exclusão — com link para o texto completo. Texto apenas; complementa o "Em resumo" do doc 24
    (b)3.
-4. **Novidade marcada no menu** (GitHub "Novo", Framer "New: MCP"): item de menu com selo "Novo" por 30 dias, ligado à
-   página `/novidades` que já existe. Selo é texto (não só cor); some pela data no servidor.
+4. **Novidade marcada no menu** (GitHub "Novo", Framer "New: MCP"): item de menu com selo "Novo" por 30 dias, ligado a uma
+   página de novidades. Selo é texto (não só cor); some pela data no servidor.
 5. **Comparação de modalidades em `<table>` com `<details>` por recurso** (Notion 17 `<details>`, Dropbox e Slack com
-   `<table>`): se a página pública "tipos de parceria" crescer, comparação em tabela real (`th scope`), com a explicação
-   de cada linha num `<details>`, e **um** botão por coluna com nome único ("Quero ser parceiro Indicador").
+   `<table>`): se uma página pública de "tipos" ou "planos" crescer, comparação em tabela real (`th scope`), com a
+   explicação de cada linha num `<details>`, e **um** botão por coluna com nome único ("Quero ser parceiro Indicador").
 6. **Consentimento honesto, se houver cookie não essencial** (Microsoft, Netlify, Atlassian): "Rejeitar" e "Aceitar" no
-   mesmo peso e no mesmo nível, banner que não cobre a dobra no celular. Hoje a K2CON não usa cookie de terceiros [NÃO
-   CONFIRMADO em produção]: a regra vale para o dia em que entrar métrica com cookie.
+   mesmo peso e no mesmo nível, banner que não cobre a dobra no celular. A regra vale para o dia em que entrar métrica
+   com cookie de terceiros [NÃO CONFIRMADO: depende de cada produto estar sem cookie de terceiros em produção].
 
 **Ordem sugerida:**
 1. (c)1–(c)4 e (b)1 — texto e um componente, só front.
-2. (a)2 junto do script do doc 25 e do B7 (nomes únicos por linha).
-3. (d)1 "Primeiros passos" — depende de um campo novo na resposta de `/parceiro/inicio` (link copiado, primeira indicação).
+2. (a)2 junto do script do doc 25 e de ações por linha (nomes únicos por linha).
+3. (d)1 "Primeiros passos" — depende de um campo novo na resposta do painel (link copiado, primeira indicação).
 4. (d)3 resumo de dados na Privacidade e (d)4 selo "Novo".
 5. (d)2 visões salvas e (d)5 comparação, quando a gestão e a página pública forem revistas.
+
+Conceitos que generalizam estas lições: [29 — estados e retorno](design/conceitos/29-estados-e-retorno.md), [31 — primeiro uso](design/conceitos/31-primeiro-uso.md), [32 — busca e filtros](design/conceitos/32-busca-e-filtros.md), [27 — ações e affordance](design/conceitos/27-acoes-e-affordance.md), [23 — dados densos](design/conceitos/23-dados-densos.md), [25 — arquitetura de informação e navegação](design/conceitos/25-arquitetura-de-informacao-e-navegacao.md).
+
+---
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Ênfase e ponto focal](design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Gestalt (proximidade, similaridade, região comum, continuidade, fechamento, figura/fundo, simetria)](design/conceitos/11-gestalt.md) — Design gráfico
+- [Hierarquia](design/conceitos/14-hierarquia.md) — Design gráfico
+- [História e direção estética](design/conceitos/17-historia-e-direcao-estetica.md) — Design gráfico
+- [Estados e retorno (vazio, carregando, sucesso, parcial)](design/conceitos/29-estados-e-retorno.md) — UX design
+- [Primeiro uso (onboarding sem tour, ajuda puxada)](design/conceitos/31-primeiro-uso.md) — UX design
+- [Benchmarking e repertório](design/conceitos/62-benchmarking-e-repertorio.md) — Processo (transversal)
+<!-- indice:fim -->

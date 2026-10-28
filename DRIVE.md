@@ -1,7 +1,7 @@
 # Drive — onde ficam os arquivos pesados deste repositório
 
 Tudo que **não** vai para o Git (mídia, capturas de tela, componentes grandes, pacotes e exportações pesadas) fica no
-Google Drive da conta **silva.gab.music539@gmail.com** (a mesma de "SINTETICA SOLUTIONS", "Processos K2CON"…), na pasta:
+Google Drive da conta **silva.gab.music539@gmail.com** (a mesma de "SINTETICA SOLUTIONS", outras pastas de processos…), na pasta:
 
 **SINTETICA SOLUTIONS › aprendizado-frontend** — https://drive.google.com/drive/folders/1FFylgoETPZpYy5HVm_yUYsW9zlQd8U-V
 

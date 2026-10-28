@@ -175,7 +175,7 @@ Tipos de item: `registry:base` ("design system inteiro"), `registry:style`, `reg
 - **`ai-design-vault`** (Unlicense): o mesmo método sem framework; copia `.claude/`, `obsidian/`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules` para qualquer projeto e roda `/adapt` [LIDO README, `install.sh`]. `install.sh` não sobrescreve arquivos existentes.
 
 ### 3.4 Pontos fortes, riscos, quando usar
-**Fortes:** direção de arte forte e pronta; prompts testados num modelo específico; MCP que planeja estilo + seções + paleta + fontes; starter público de alta qualidade, na mesma stack do K2CON, com lições de movimento e QA que valem por si.
+**Fortes:** direção de arte forte e pronta; prompts testados num modelo específico; MCP que planeja estilo + seções + paleta + fontes; starter público de alta qualidade, na mesma stack de um produto real (Next 16 + React 19 + Tailwind 4), com lições de movimento e QA que valem por si.
 
 **Riscos:**
 - **Pago e preso à conta** (OAuth; MCP só no plano mais caro; termos sob lei polonesa; "lifetime" sem garantia de continuidade).
@@ -196,7 +196,7 @@ Tipos de item: `registry:base` ("design system inteiro"), `registry:style`, `reg
 
 ## 5. Teste de instalação [MEDIDO]
 Ambiente: Windows 11, Node 24.19.0, npm 11.17.0; diretório temporário fora desta pasta (scratchpad da sessão); nada instalado globalmente.
-- `npx -y shadcn@4.22.1 init -d -n app-teste --no-monorepo --no-rtl` → exit 0. Criou o projeto com **Next 16.4.2 + React 19.3.0 + Tailwind ^4** (a mesma linha do K2CON), `components.json` com `style: base-nova`, `base: base` (Base UI), `rsc: true`, `iconLibrary: lucide`, `baseColor: neutral`, `cssVariables: true`; gravou `components/ui/button.tsx` e `lib/utils.ts`, além de `AGENTS.md` e `CLAUDE.md` na raiz.
+- `npx -y shadcn@4.22.1 init -d -n app-teste --no-monorepo --no-rtl` → exit 0. Criou o projeto com **Next 16.4.2 + React 19.3.0 + Tailwind ^4** (a mesma linha de um produto real estudado), `components.json` com `style: base-nova`, `base: base` (Base UI), `rsc: true`, `iconLibrary: lucide`, `baseColor: neutral`, `cssVariables: true`; gravou `components/ui/button.tsx` e `lib/utils.ts`, além de `AGENTS.md` e `CLAUDE.md` na raiz.
 - Dependências após o `add`: `@base-ui/react ^1.9.0`, `cn ^0.5.0`, `class-variance-authority ^0.7.1`, `tw-animate-css ^1.4.0`, `lucide-react ^1.61.0`, `recharts ^3.8.0` e **`shadcn ^4.22.1` como dependência do app** (por causa de `shadcn/tailwind.css`, §1.2).
 - `add button card table empty skeleton badge input field sidebar chart -y` → exit 0.
 - `add @react-bits/SplitText-TS-TW --dry-run` **sem declarar o registry** → exit 0: criaria `components/SplitText.tsx` e instalaria `gsap@^3.13.0` e `@gsap/react@^2.1.2`; nada foi gravado. Isso confirma que registries do diretório funcionam no `add` sem configuração.
@@ -214,4 +214,15 @@ Ambiente: Windows 11, Node 24.19.0, npm 11.17.0; diretório temporário fora des
 - reactbits.dev: `/llms.txt`, `/get-started/mcp`, `/r/SplitText-TS-TW.json`; repositório `DavidHDev/react-bits` @ `e12c221`: `LICENSE.md`, `README.md`, `jsrepo.config.ts`, `src/ts-tailwind/**` (contagens por grep), `Backgrounds/DotGrid/DotGrid.tsx`, `Backgrounds/Aurora/Aurora.tsx`, `TextAnimations/SplitText/SplitText.tsx`.
 - getlayers.ai: `/`, `/mcp`, `/pricing`, `/docs`, `/terms-of-use` (atualizados em 2026-09-30); repositórios `textura-agency/next16-claude-starter` @ `4ce3ade`, `textura-agency/ai-design-vault` @ `f0cdc2b`, `textura-agency/getlayers-plugin` @ `a5224e2`.
 - gsap.com/standard-license (vigente desde 2025-04-30, modificada em 2025-05-30).
-- Estudo de caso K2CON: `C:\dev\K2CON\.mcp.json` e `apps/*/package.json`, só leitura, 2026-10-23 (ver tópico 34, "Estudos de caso").
+- Estudo de caso num produto real (monorepo Next; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3). Ver tópico 34, "Estudos de caso".
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Cor](design/conceitos/02-cor.md) — Design gráfico
+- [Contraste](design/conceitos/07-contraste.md) — Design gráfico
+- [Animação e transição](design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Sistema de design: do brandbook aos tokens](design/conceitos/46-sistema-de-design.md) — Branding
+<!-- indice:fim -->

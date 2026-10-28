@@ -113,3 +113,11 @@ para escalar com o container (`aspect-ratio:1`).
 ## 10. Consent antes de terceiros
 Definir `gtag('consent','default',{analytics_storage:'denied', ad_storage:'denied', ...})` e injetar
 GTM/gtag somente quando o usuário aceitar (guardar escolha versionada em `localStorage`).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Animação e transição](design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+<!-- indice:fim -->

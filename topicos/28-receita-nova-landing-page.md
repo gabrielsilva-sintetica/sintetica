@@ -112,14 +112,30 @@ Docs: 01, 02, 03, 06, 07 §1/§2/§3, 09, 10 §2/§12, 11 §B/§C. Guias: 01-27 
 
 Corrigido em 2026-10-01: o passo 13 dizia "[NÃO CONFIRMADO] CSP"; agora distingue cabeçalhos medidos no kit Next (sem CSP) de CSP completa (exige nonce => renderização dinâmica, doc 14) e cita o aviso de `npm audit` (postcss do Next 15.5.x, correção = Next 16).
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Espaço negativo e figura/fundo](../design/conceitos/03-espaco-negativo.md)
-- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md)
-- [Equilíbrio, simetria e assimetria](../design/conceitos/13-equilibrio.md)
-- [Hierarquia](../design/conceitos/14-hierarquia.md)
-- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md)
-<!-- design:fim -->
+- [Espaço negativo e figura/fundo](../design/conceitos/03-espaco-negativo.md) — Design gráfico
+- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Movimento (direção do olhar)](../design/conceitos/09-movimento.md) — Design gráfico
+- [Ritmo e repetição](../design/conceitos/12-ritmo-e-repeticao.md) — Design gráfico
+- [Equilíbrio, simetria e assimetria](../design/conceitos/13-equilibrio.md) — Design gráfico
+- [Hierarquia](../design/conceitos/14-hierarquia.md) — Design gráfico
+- [Processo de design e brief](../design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+- [Primeira dobra e herói](../design/conceitos/19-primeira-dobra-e-heroi.md) — Layout e composição de página
+- [Estrutura e sequência de seções](../design/conceitos/20-estrutura-e-sequencia-de-secoes.md) — Layout e composição de página
+- [Velocidade de carga e orçamento de peso (LCP)](../design/conceitos/34-velocidade-de-carga.md) — Qualidade e performance de front-end
+- [Voz e tom](../design/conceitos/45-voz-e-tom.md) — Branding
+- [Título que diz o trabalho](../design/conceitos/49-titulo-que-diz-o-trabalho.md) — Copywriting aplicado
+- [Especificidade: número, data, custo](../design/conceitos/50-especificidade.md) — Copywriting aplicado
+- [Objeção e resposta](../design/conceitos/53-objecao-e-resposta.md) — Copywriting aplicado
+- [Texto escaneável e legível](../design/conceitos/54-texto-escaneavel.md) — Copywriting aplicado
+- [Ordem do argumento](../design/conceitos/55-ordem-do-argumento.md) — Conversão e posicionamento
+- [Chamada para ação](../design/conceitos/56-chamada-para-acao.md) — Conversão e posicionamento
+- [Prova e confiança](../design/conceitos/57-prova-e-confianca.md) — Conversão e posicionamento
+- [Preço e ancoragem](../design/conceitos/58-preco-e-ancoragem.md) — Conversão e posicionamento
+- [Coerência de destino (anúncio → página)](../design/conceitos/60-coerencia-de-destino.md) — Conversão e posicionamento
+- [Pesquisa e teste com usuários](../design/conceitos/63-pesquisa-e-teste-com-usuarios.md) — Processo (transversal)
+<!-- indice:fim -->

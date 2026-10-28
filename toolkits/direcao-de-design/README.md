@@ -1,5 +1,7 @@
 # Toolkit — direção de design (brief, espinha de tokens e revisão por conceito)
 
+> Sobe para: [toolkits/](../README.md).
+
 ```
 criado em:  2026-10-24, rodada 7 (docs 33 e 34)
 para quê:   antes de codar uma tela, fixar propósito, princípios e tokens em arquivo; depois, revisar o resultado
@@ -14,8 +16,8 @@ estado:     modelos e skill [ESCRITOS]; skill [NÃO TESTADA] num projeto real ai
 | Arquivo | Para quê | Conceitos |
 |---|---|---|
 | [brief-de-design.md](brief-de-design.md) | modelo de brief: propósito, usuário, **princípios em ordem de desempate**, métrica, fora de escopo, direção visual datada | [16](../../design/conceitos/16-processo-e-brief.md), [17](../../design/conceitos/17-historia-e-direcao-estetica.md) |
-| [espinha-de-tokens.md](espinha-de-tokens.md) | auditoria por camada (neutros, marca, semântica, espaço, raio, tipo, sombra, movimento, z-index) + decisões | [02](../../design/conceitos/02-cor.md), [05](../../design/conceitos/05-tipografia.md), [10](../../design/conceitos/10-escala-e-proporcao.md), [12](../../design/conceitos/12-ritmo-e-repeticao.md) |
-| [taxonomia-de-componentes.md](taxonomia-de-componentes.md) | primitivo → componente → padrão → bloco → página → template, com exemplos do repositório | [12](../../design/conceitos/12-ritmo-e-repeticao.md) |
+| [espinha-de-tokens.md](espinha-de-tokens.md) | auditoria por camada (neutros, marca, semântica, espaço, raio, tipo, sombra, movimento, z-index) + decisões | [02](../../design/conceitos/02-cor.md), [05](../../design/conceitos/05-tipografia.md), [10](../../design/conceitos/10-escala-e-proporcao.md), [46](../../design/conceitos/46-sistema-de-design.md) |
+| [taxonomia-de-componentes.md](taxonomia-de-componentes.md) | primitivo → componente → padrão → bloco → página → template, com exemplos do repositório | [46](../../design/conceitos/46-sistema-de-design.md) |
 | [skills/revisao-de-design/SKILL.md](skills/revisao-de-design/SKILL.md) | skill de agente: revisa uma tela ou PR pelos conceitos, com detector e checklist, e devolve "achado → conceito → correção" | todos |
 
 ## Como usar

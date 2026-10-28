@@ -8,7 +8,7 @@
 //   node ferramentas/capturar-telas.mjs --rodada=05 --saida=<pasta> lista.tsv
 //   lista.tsv: uma linha por página, "<slug>\t<url>" (linhas com # são ignoradas)
 // Depois: copie os PNGs para a pasta sincronizada do Drive (DRIVE.md, subpasta capturas) e registre no inventário.
-// Requer o pacote Playwright (por padrão procura em ~/.cache/k2con-qa; troque com --playwright=<pasta>) e o Google Chrome.
+// Requer o pacote Playwright (por padrão procura em ~/.cache/qa-playwright; troque com --playwright=<pasta>) e o Google Chrome.
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -21,7 +21,7 @@ if (!lista || !opc.rodada || !opc.saida) {
   console.error('uso: node ferramentas/capturar-telas.mjs --rodada=05 --saida=<pasta> lista.tsv');
   process.exit(1);
 }
-const req = createRequire(join(resolve(opc.playwright ?? join(homedir(), '.cache', 'k2con-qa')), 'package.json'));
+const req = createRequire(join(resolve(opc.playwright ?? join(homedir(), '.cache', 'qa-playwright')), 'package.json'));
 const { chromium } = req('playwright');
 
 const hoje = new Date().toISOString().slice(0, 10);

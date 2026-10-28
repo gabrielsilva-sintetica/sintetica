@@ -1,6 +1,6 @@
 """Auditoria de usabilidade por grep (só leitura): botões primários por tela, campos sem dica de teclado/autocomplete.
 
-Escrita para o Portal de Parceiros da K2CON (estudo de caso do tópico 35): supõe páginas em app/**/page.tsx, botões
+Escrita para um portal Next com app/**/page.tsx (estudo de caso do tópico 35); adapte os padrões. Supõe botões
 com `estilo.botao`/`estilo.botaoSec`/`estilo.perigo` e campos `<Campo nome="…" tipo="…" />`. Para outro projeto, troque
 as expressões regulares do topo pelas classes/componentes dele. Uso: python -I auditoria-botoes-campos.py <pasta-do-app>
 """

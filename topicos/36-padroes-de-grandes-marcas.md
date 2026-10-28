@@ -196,7 +196,7 @@ falha** (as ações principais são `<form>`).
   Sephora, Allbirds, Glossier, Uniqlo, H&M, Netshoes, Renner, Patagonia, O Boticário, Shopify, Americanas) e 20 apps
   (Amazon, Mercado Livre, Shopee, iFood, Rappi, Airbnb, Booking, Uber, Nubank, Inter, PicPay, Nike, Zara, Magalu,
   Shopify admin, Stripe Checkout, Mercado Pago, Hotmart, Kiwify, Gumroad) — fichas e capturas no doc 25 §3–§4.
-- **Portal de Parceiros da K2CON** (só leitura): o formulário público `/p/[slug]` já é POST curto; os dois docs da rodada
+- **Produto real com área logada** (só leitura): o formulário público de captação já é POST curto; os dois docs da rodada
   acharam que o redirecionamento de erro levava nome e telefone na URL — exemplo do Passo 6.
 
 - **Rodada 6 (2026-10-23/24):** 20 sites de tecnologia (Apple, Google Store, Microsoft, Samsung, Datadog, Netlify, RD
@@ -210,13 +210,49 @@ Doc 25 (2026-10-23: §0–§8, capturas no Drive `capturas/` com prefixo `r05-`)
 doc 23 §2.9 (Flags SDK), links em [links/grandes-marcas.md](../links/grandes-marcas.md) e
 [links/ecommerce-conversao.md](../links/ecommerce-conversao.md).
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Ritmo e repetição (consistência e sistema)](../design/conceitos/12-ritmo-e-repeticao.md)
-- [Equilíbrio, simetria e assimetria](../design/conceitos/13-equilibrio.md)
-- [Grid e sistemas de organização](../design/conceitos/15-grid-e-sistemas.md)
-- [História e direção estética](../design/conceitos/17-historia-e-direcao-estetica.md)
-<!-- design:fim -->
+- [Alinhamento](../design/conceitos/06-alinhamento.md) — Design gráfico
+- [Movimento (direção do olhar)](../design/conceitos/09-movimento.md) — Design gráfico
+- [Gestalt (proximidade, similaridade, região comum, continuidade, fechamento, figura/fundo, simetria)](../design/conceitos/11-gestalt.md) — Design gráfico
+- [Ritmo e repetição](../design/conceitos/12-ritmo-e-repeticao.md) — Design gráfico
+- [Equilíbrio, simetria e assimetria](../design/conceitos/13-equilibrio.md) — Design gráfico
+- [Grid e sistemas de organização](../design/conceitos/15-grid-e-sistemas.md) — Design gráfico
+- [História e direção estética](../design/conceitos/17-historia-e-direcao-estetica.md) — Design gráfico
+- [Primeira dobra e herói](../design/conceitos/19-primeira-dobra-e-heroi.md) — Layout e composição de página
+- [Estrutura e sequência de seções](../design/conceitos/20-estrutura-e-sequencia-de-secoes.md) — Layout e composição de página
+- [Densidade de informação](../design/conceitos/21-densidade.md) — Layout e composição de página
+- [Dados densos: tabelas, gráficos e painéis](../design/conceitos/23-dados-densos.md) — Layout e composição de página
+- [Carga cognitiva e decisão](../design/conceitos/24-carga-cognitiva-e-decisao.md) — UX design
+- [Arquitetura de informação e navegação](../design/conceitos/25-arquitetura-de-informacao-e-navegacao.md) — UX design
+- [Fluxo e tarefa](../design/conceitos/26-fluxo-e-tarefa.md) — UX design
+- [Ações e affordance (o que é clicável, o que faz, em que ordem)](../design/conceitos/27-acoes-e-affordance.md) — UX design
+- [Formulários (como pedir: campo, rótulo, ordem, validação)](../design/conceitos/28-formularios.md) — UX design
+- [Estados e retorno (vazio, carregando, sucesso, parcial)](../design/conceitos/29-estados-e-retorno.md) — UX design
+- [Primeiro uso (onboarding sem tour, ajuda puxada)](../design/conceitos/31-primeiro-uso.md) — UX design
+- [Busca e filtros](../design/conceitos/32-busca-e-filtros.md) — UX design
+- [Velocidade de carga e orçamento de peso (LCP)](../design/conceitos/34-velocidade-de-carga.md) — Qualidade e performance de front-end
+- [Melhoria progressiva (sem JS obrigatório)](../design/conceitos/38-melhoria-progressiva.md) — Qualidade e performance de front-end
+- [Acessibilidade: semântica, estrutura e nomes](../design/conceitos/39-semantica-e-nomes.md) — Qualidade e performance de front-end
+- [Acessibilidade: teclado e foco](../design/conceitos/40-teclado-e-foco.md) — Qualidade e performance de front-end
+- [Segurança e terceiros (CSP estrita, cabeçalhos, consentimento)](../design/conceitos/42-seguranca-e-terceiros.md) — Qualidade e performance de front-end
+- [Identidade e assinatura visual](../design/conceitos/44-identidade-e-assinatura-visual.md) — Branding
+- [Voz e tom](../design/conceitos/45-voz-e-tom.md) — Branding
+- [Consistência e arquitetura de marca](../design/conceitos/47-consistencia-e-arquitetura-de-marca.md) — Branding
+- [Imagem, ilustração e iconografia](../design/conceitos/48-imagem-ilustracao-e-iconografia.md) — Branding
+- [Título que diz o trabalho](../design/conceitos/49-titulo-que-diz-o-trabalho.md) — Copywriting aplicado
+- [Especificidade: número, data, custo](../design/conceitos/50-especificidade.md) — Copywriting aplicado
+- [Microcopy de ação e rótulo](../design/conceitos/51-microcopy-de-acao.md) — Copywriting aplicado
+- [Objeção e resposta](../design/conceitos/53-objecao-e-resposta.md) — Copywriting aplicado
+- [Ordem do argumento](../design/conceitos/55-ordem-do-argumento.md) — Conversão e posicionamento
+- [Chamada para ação](../design/conceitos/56-chamada-para-acao.md) — Conversão e posicionamento
+- [Prova e confiança](../design/conceitos/57-prova-e-confianca.md) — Conversão e posicionamento
+- [Preço e ancoragem](../design/conceitos/58-preco-e-ancoragem.md) — Conversão e posicionamento
+- [Atrito: pedir pouco](../design/conceitos/59-atrito.md) — Conversão e posicionamento
+- [Coerência de destino (anúncio → página)](../design/conceitos/60-coerencia-de-destino.md) — Conversão e posicionamento
+- [Experimentação (A/B)](../design/conceitos/61-experimentacao.md) — Conversão e posicionamento
+- [Benchmarking e repertório](../design/conceitos/62-benchmarking-e-repertorio.md) — Processo (transversal)
+<!-- indice:fim -->

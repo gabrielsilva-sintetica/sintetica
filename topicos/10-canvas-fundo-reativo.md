@@ -183,11 +183,11 @@ Corrigido em 2026-10-01: `hover:hover and pointer:fine` descreve só o dispositi
 ## Fontes
 Docs: 02 §3, 03, 04 §2, 06 §2, 07 §3.3, 08 §4/§7, 09, 11 §10. Repos: `repos_ref/react-bits` (`Backgrounds/DotGrid`), `webstar_raw/` (bundle principal, apenas estudo; o código acima é original).
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Elementos de forma: ponto, linha, plano](../design/conceitos/01-elementos-de-forma.md)
-- [Textura e padrão](../design/conceitos/04-textura-e-padrao.md)
-<!-- design:fim -->
+- [Elementos de forma: ponto, linha, plano](../design/conceitos/01-elementos-de-forma.md) — Design gráfico
+- [Textura e padrão](../design/conceitos/04-textura-e-padrao.md) — Design gráfico
+<!-- indice:fim -->

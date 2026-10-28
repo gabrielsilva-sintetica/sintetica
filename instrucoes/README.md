@@ -1,5 +1,7 @@
 # instrucoes/ — prompts e briefings para agentes
 
+> Sobe para: [índice geral](../README.md).
+
 | Arquivo | O que é | Quem usa |
 |---|---|---|
 | [../PROMPT_ORQUESTRADOR.md](../PROMPT_ORQUESTRADOR.md) | prompt do chat orquestrador desta pasta (dono dos arquivos gerais; tarefas A–D) | quem abre o orquestrador |

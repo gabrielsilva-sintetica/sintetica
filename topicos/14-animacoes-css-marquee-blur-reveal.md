@@ -130,12 +130,12 @@ Corrigido em 2026-10-01: marquee com `translateX(-50%)` deixava buraco quando ca
 ## Fontes
 02 §3; 04 §3–§4; 07 §1.2-F, §2.1, §2.3, §3.14; 08 §3, §6; 09; 10 §9.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Elementos de forma: ponto, linha, plano](../design/conceitos/01-elementos-de-forma.md)
-- [Textura e padrão](../design/conceitos/04-textura-e-padrao.md)
-- [Movimento](../design/conceitos/09-movimento.md)
-<!-- design:fim -->
+- [Elementos de forma: ponto, linha, plano](../design/conceitos/01-elementos-de-forma.md) — Design gráfico
+- [Textura e padrão](../design/conceitos/04-textura-e-padrao.md) — Design gráfico
+- [Animação e transição](../design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+<!-- indice:fim -->

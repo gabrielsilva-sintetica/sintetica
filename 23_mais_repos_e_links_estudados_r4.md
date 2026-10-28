@@ -7,7 +7,7 @@
 > - **10 links** de referência;
 > - aperto de mão nos **MCPs oficiais** de três dos itens.
 >
-> A seção 6, **"Aplicações para a K2CON"**, traz as três listas de sempre e não repete o doc 22, o main `00627f7` (redesenho "Cume") nem a branch `feat/ux-parceiros-3`.
+> A seção 6, **"Lições gerais para testes, segurança e observabilidade em back-office"**, traz as três listas de sempre e não repete o doc 22.
 >
 > Marcas: **[LIDO]** = lido no código, na especificação ou na doc oficial; **[MEDIDO]** = rodado/contado por mim nesta data; **[ESTIMADO]** = ordem de grandeza; **[NÃO CONFIRMADO]** = não verifiquei; **[INFERÊNCIA]** = conclusão minha.
 
@@ -27,9 +27,9 @@
 ## 0. Resumo
 
 ### 0.1 Repositórios (10)
-| # | Item | Para quê | Sem JS / CSP [MEDIDO] | Para a K2CON |
+| # | Item | Para quê | Sem JS / CSP [MEDIDO] | Para um produto com área logada |
 |---|---|---|---|---|
-| 2.1 | Vitest 5 (browser mode) | testar componentes num navegador real, com snapshot de acessibilidade | ferramenta de teste | **testes do `@k2con/ui`**; RSC `async` continua no e2e |
+| 2.1 | Vitest 5 (browser mode) | testar componentes num navegador real, com snapshot de acessibilidade | ferramenta de teste | **testes do pacote de UI**; RSC `async` continua no e2e |
 | 2.2 | MSW 3 | simular a API em testes (Node e navegador) | só em teste | integração de telas sem subir a API Rust |
 | 2.3 | SimpleWebAuthn 14 (+ `webauthn-rs`) | passkeys | WebAuthn exige JS | passkey **opcional**, com senha + 2FA sem JS |
 | 2.4 | csp-evaluator (+ Trusted Types) | avaliar a CSP | — | CSP atual: **só 3 avisos informativos**; falta relatório de violação |
@@ -116,7 +116,7 @@
   - `rem` nas margens verticais de texto;
   - `min-height` em vez de `height`; `max-width: 100%` em largura fixa.
 - **Teste:** pergunte "isto deve crescer quando a pessoa aumenta a fonte padrão?" — se sim, `rem`. Confira com fonte padrão de **32 px**. Zoom (por site) e fonte padrão (global) são coisas diferentes; nunca bloquear nenhum dos dois.
-- **Use:** para revisar o "Cume" com fonte padrão grande, que nem o axe nem o zoom pegam [INFERÊNCIA].
+- **Use:** para revisar um layout com fonte padrão grande, que nem o axe nem o zoom pegam [INFERÊNCIA].
 
 ### 1.10 W3C WAI Forms Tutorial (w3.org/WAI/tutorials/forms)
 - **O que é:** tutorial em 7 partes (rótulos, agrupamento, instruções, validação, avisos ao usuário, formulário em várias etapas, controles personalizados); índice atualizado em 2026-03-27; a página de validação é de 2019 [LIDO].
@@ -152,7 +152,7 @@
 
 ### 2.4 csp-evaluator (`google/csp-evaluator`) e Trusted Types
 - **O que é:** a biblioteca do Google por trás do "CSP Evaluator" e da auditoria de CSP do Lighthouse; checa *bypasses* conhecidos, `unsafe-inline`, ausência de `object-src`/`base-uri`, *allowlists* fracas etc.; `csp_evaluator` 1.1.8, Apache-2.0 [LIDO `checks/`; MEDIDO npm].
-- **Rodado na CSP da K2CON** (lida em `apps/parceiros/proxy.ts`, só leitura) [MEDIDO, script `scratchpad/scripts22/csp.mjs`]: `default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic'; style-src 'self' 'nonce-…'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'none'` → **3 achados, todos de severidade NONE**: `'self'` em `script-src` é ignorado em navegadores CSP3 por causa do `strict-dynamic` (e serve de reserva nos antigos). Nenhum HIGH ou MEDIUM. Igual com `require-trusted-types-for 'script'` acrescentado.
+- **Rodado na CSP de um produto real** (lida no middleware/proxy dele, só leitura; identidade omitida) [MEDIDO, script `scratchpad/scripts22/csp.mjs`]: `default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic'; style-src 'self' 'nonce-…'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; frame-ancestors 'none'` → **3 achados, todos de severidade NONE**: `'self'` em `script-src` é ignorado em navegadores CSP3 por causa do `strict-dynamic` (e serve de reserva nos antigos). Nenhum HIGH ou MEDIUM. Igual com `require-trusted-types-for 'script'` acrescentado.
 - **O que o avaliador não cobra e falta:** relatório de violação (`report-to` + `Reporting-Endpoints`) e **Trusted Types**. Com Trusted Types, toda escrita em `innerHTML` e afins precisa passar por uma política. O `dangerouslySetInnerHTML` do logo é renderizado no servidor e pode passar; numa navegação no cliente, poderia violar [INFERÊNCIA; testar em Report-Only].
 - **Use:** como check de QA sempre que a CSP mudar. **Não use:** a nota "sem achados" como prova de segurança (o avaliador só olha o texto da política).
 
@@ -204,7 +204,7 @@
 3. **Testes em camadas:**
    - componente (Vitest browser, aria snapshot);
    - integração com API simulada (MSW);
-   - fluxo de ponta a ponta sem JS (Playwright, já na K2CON);
+   - fluxo de ponta a ponta sem JS (Playwright);
    - CSP (avaliador + checagem de `style=` já existente).
    O RSC `async` só se testa ponta a ponta [LIDO Next].
 4. **Privacidade como padrão:** métricas sem cookie, erro sem PII, replay desligado em área com dado pessoal, flags no servidor. Tudo isso reduz o que precisa de consentimento.
@@ -244,18 +244,16 @@
   - `web.dev/learn/{forms,accessibility}`;
   - `joshwcomeau.com/css/surprising-truth-about-pixels-and-accessibility/`;
   - `w3.org/WAI/tutorials/forms/` e `/validation/`.
-- **Estudo de caso K2CON** (só leitura): `git log` do main (`00627f7`); `docs/arquitetura/DESIGN_SYSTEM.md` §1.1; `apps/parceiros/proxy.ts` (linhas da CSP).
+- **Estudo de caso num produto real** (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3).
 
 ---
 
-## 6. Aplicações para a K2CON
+## 6. Lições gerais para testes, segurança e observabilidade em back-office (reescrita de 2026-10-28)
 
-> **Já existe e não se repete:**
-> - main `00627f7`: o redesenho "Cume", com barra lateral grafite, tela dividida, faixa de abertura, `@container` nos KPIs, tabela com contêiner de rolagem focável e axe 0 em 13 telas × 2;
-> - branch `feat/ux-parceiros-3` e as listas do doc 22, já repassadas: chrome-devtools-mcp, `mrml`/MJML, `ammonia`, Typst, Uppy, `role="status"`, upload fora de Server Action, `novalidate` com B1, foco em `outline`, checagens WebAIM.
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico; saíram o commit e o ramo do produto, o inventário "já existe", os itens do backlog (B1…B5), os caminhos de script e nomes de componentes internos. Ficam as recomendações, as versões e a evidência. Antes/depois no MD de execução da frente F.
 
 ### (a) MCPs e CLIs
-1. **Nenhum MCP novo agora.** Os três testados só servem se a ferramenta correspondente for adotada. Se for, fixar a versão e ligar só o necessário:
+1. **Nenhum MCP novo por padrão.** Os três testados só servem se a ferramenta correspondente for adotada. Se for, fixar a versão e ligar só o necessário:
    ```json
    "sentry": {
      "command": "npx",
@@ -271,38 +269,49 @@
    - Sentry: licença FSL; as buscas "com IA" mandam a pergunta para um provedor de LLM, por isso não pôr chave de LLM no ambiente do MCP.
    - Umami: só leitura, 23 ferramentas.
    - O OpenFeature MCP (2 ferramentas de instalação) não acrescenta nada.
-2. **Script de QA da CSP** (`scripts/qa/csp.mjs`, ~25 linhas, no modelo de `scratchpad/scripts22/csp.mjs`): lê o cabeçalho `Content-Security-Policy` da resposta do build de produção e roda `csp_evaluator@1.1.8`; falha em achado HIGH ou MEDIUM. Hoje passaria (3 avisos informativos) [MEDIDO].
+2. **Script de QA da CSP** (~25 linhas): lê o cabeçalho `Content-Security-Policy` da resposta do build de produção e roda `csp_evaluator@1.1.8`; falha em achado HIGH ou MEDIUM. Numa CSP real de um produto, o resultado foram 3 avisos informativos [MEDIDO num produto real, 2026-10-23; dado do produto omitido].
 
 ### (b) Pacotes
-1. **Vitest 5.0.3 + `@vitest/browser-playwright` 5.0.3** (versões com ≥ 2 semanas) para testar os componentes do `@k2con/ui` num Chromium real, com *aria snapshot* dos estados (vazio, erro, carregando) e teclado. Páginas com RSC `async` continuam no e2e [LIDO Next].
-2. **MSW 3.0.3** nesses testes (e em testes de integração de tela) para simular as respostas da API: o 422 com `campos` do B1, o 403 e o 500. Nunca no app.
+1. **Vitest 5.0.3 + `@vitest/browser-playwright` 5.0.3** (versões com ≥ 2 semanas) para testar os componentes do pacote de UI num Chromium real, com *aria snapshot* dos estados (vazio, erro, carregando) e teclado. Páginas com RSC `async` continuam no e2e [LIDO Next].
+2. **MSW 3.0.3** nesses testes (e em testes de integração de tela) para simular as respostas da API: o 422 com `campos` (doc 20 §6 R1), o 403 e o 500. Nunca no app.
 3. **Passkeys (quando o login for revisto):**
    - `@simplewebauthn/browser` 14.0.0 no front, com `autocomplete="username webauthn"` no campo de usuário e UI condicional;
    - `webauthn-rs` 0.5.5 na API Rust;
    - a passkey é **opcional**, oferecida depois do login ("Criar chave de acesso"), e senha + 2FA continuam funcionando sem JS.
 4. **Erros do front:** `@sentry/nextjs` **10.76.2** (não a 11.9.0 de hoje), só erros, sem Session Replay na área logada, com `tunnelRoute` (CSP continua `connect-src 'self'`) e sem PII. Avaliar antes se a API já não registra o suficiente.
-5. **Métricas de uso:** Umami self-hosted, de preferência registrando a visita **no servidor** (o `proxy.ts` chama a API do Umami, sem script nem cookie no navegador) e sem identificar a pessoa. Se for por script: `data-do-not-track="true"`, nonce no `<script>` e o domínio do Umami em `connect-src`.
-6. **Flags:** `flags` 4.3.1 (Flags SDK) avaliado no servidor para a próxima mudança grande (ex.: um redesenho como o "Cume", ou a nova jornada do B5), com desligamento sem deploy. Adaptador OpenFeature só se surgir um provedor externo.
+5. **Métricas de uso:** Umami self-hosted, de preferência registrando a visita **no servidor** (o middleware/proxy chama a API do Umami, sem script nem cookie no navegador) e sem identificar a pessoa. Se for por script: `data-do-not-track="true"`, nonce no `<script>` e o domínio do Umami em `connect-src`.
+6. **Flags:** `flags` 4.3.1 (Flags SDK) avaliado no servidor para a próxima mudança grande (ex.: um redesenho, ou uma nova jornada de acompanhamento), com desligamento sem deploy. Adaptador OpenFeature só se surgir um provedor externo.
 7. **Busca no conteúdo público** (manual, novidades, materiais): Pagefind 1.5.2 no build, com a busca do servidor como alternativa sem JS. Dado da área logada continua buscado pela API.
-8. **Não adotar agora:** Serwist (offline não é requisito; um `manifest.webmanifest` basta para "adicionar à tela inicial"); Observable Plot (`<style>` dentro do SVG + parado desde 2025-02 — ficar com o visx do doc 20).
+8. **Não adotar por padrão:** Serwist (offline não é requisito; um `manifest.webmanifest` basta para "adicionar à tela inicial"); Observable Plot (`<style>` dentro do SVG + parado desde 2025-02 — ficar com o visx do doc 20).
 
-### (c) Regras para o DESIGN_SYSTEM
-1. **`formnovalidate` em "Salvar rascunho"**: em formulário longo (cadastro de parceiro), o botão de salvar parcial pula a validação, e só o "Enviar" valida. Previsto pela especificação para botões de salvar [LIDO WHATWG].
+### (c) Regras para o sistema de design
+1. **`formnovalidate` em "Salvar rascunho"**: em formulário longo (cadastro), o botão de salvar parcial pula a validação, e só o "Enviar" valida. Previsto pela especificação para botões de salvar [LIDO WHATWG].
 2. **`:user-invalid` + `novalidate` é comportamento da especificação** [LIDO WHATWG]: a regra do doc 22 (c)1 vale para todo navegador que siga o padrão, não só o Chrome.
 3. **Relatório de CSP:** acrescentar `report-to` (com `Reporting-Endpoints`) apontando para uma rota da API que grava a violação **sem dado pessoal** (só diretiva, URL sem query, origem do recurso). Depois, testar `require-trusted-types-for 'script'` primeiro em `Content-Security-Policy-Report-Only`, para ver se o `dangerouslySetInnerHTML` do logo ou o próprio Next violam numa navegação no cliente, e só então decidir.
-4. **Fonte padrão grande no QA:** além de zoom 200%, revisar o "Cume" com **fonte padrão do navegador em 32 px**.
+4. **Fonte padrão grande no QA:** além de zoom 200%, revisar o layout com **fonte padrão do navegador em 32 px**.
    - Fonte e *breakpoints* em `rem`, borda em `px`, sem `rem` em padding horizontal, `min-height` em vez de `height` (Josh Comeau).
-   - A faixa de abertura e a barra lateral grafite são os pontos de risco [INFERÊNCIA].
-   - Complementa o guia `respect-os-text-scale` (meta `text-scale`, escala de texto do sistema no celular) da skill `modern-web-guidance`, que entra no main com a `-3` [LIDO, só leitura]. Aquele trata do celular; este, da fonte padrão do navegador.
+   - Faixas de abertura e barras laterais fixas são os pontos de risco [INFERÊNCIA].
+   - Complementa o guia `respect-os-text-scale` (meta `text-scale`, escala de texto do sistema no celular) da skill `modern-web-guidance` [LIDO, só leitura]. Aquele trata do celular; este, da fonte padrão do navegador.
 5. **Data de revisão visível** em material de apoio, treinamento e termos: "Revisado em DD/MM/AAAA" (padrão NHS "know that a page is up to date").
-6. **Desfazer em vez de confirmar**, quando a ação for reversível (arquivar, ocultar): ação imediata + "Desfazer" (link ou botão POST), deixando a confirmação em duas etapas (`ConfirmarEnvio`) para o que é irreversível (WAI Forms) [LIDO; INFERÊNCIA para a K2CON].
-7. **Código com letras nunca em `type="number"`** (WAI): vale para o CNPJ alfanumérico do B2 e para qualquer código de cota, protocolo ou contrato.
+6. **Desfazer em vez de confirmar**, quando a ação for reversível (arquivar, ocultar): ação imediata + "Desfazer" (link ou botão POST), deixando a confirmação em duas etapas para o que é irreversível (WAI Forms) [LIDO; INFERÊNCIA para um produto específico].
+7. **Código com letras nunca em `type="number"`** (WAI): vale para o CNPJ alfanumérico e para qualquer código de cota, protocolo ou contrato.
 8. **Ferramenta nova, três perguntas:** idade da versão (≥ 2 semanas), o que coleta e para onde vai, e licença (FSL, AGPL e "sem licença" pedem aprovação) — e conferir o último release, porque projeto arquivado não entra.
-9. **Privacidade por padrão em monitoramento e métricas:** sem cookie, sem PII, sem gravação de sessão em tela com dado de parceiro, flags e métricas resolvidas no servidor sempre que possível.
+9. **Privacidade por padrão em monitoramento e métricas:** sem cookie, sem PII, sem gravação de sessão em tela com dado de terceiros, flags e métricas resolvidas no servidor sempre que possível.
 
 **Ordem sugerida:**
 1. (c)1, (c)4 e (c)5 — pequenos, só front.
 2. (a)2 + (c)3 — QA e relatório de CSP.
-3. (b)1 + (b)2 — testes do pacote.
+3. (b)1 + (b)2 — testes do pacote de UI.
 4. (b)6 na próxima mudança grande.
 5. O resto quando houver decisão (login, monitoramento, métricas).
+
+Conceitos que generalizam estas lições: [42 — segurança e terceiros](design/conceitos/42-seguranca-e-terceiros.md), [64 — decisão registrada e medição](design/conceitos/64-decisao-registrada-e-medicao.md), [28 — formulários](design/conceitos/28-formularios.md), [38 — melhoria progressiva](design/conceitos/38-melhoria-progressiva.md), [41 — preferências do usuário](design/conceitos/41-preferencias-do-usuario.md).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Formulários (como pedir: campo, rótulo, ordem, validação)](design/conceitos/28-formularios.md) — UX design
+- [Segurança e terceiros (CSP estrita, cabeçalhos, consentimento)](design/conceitos/42-seguranca-e-terceiros.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

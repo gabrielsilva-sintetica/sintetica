@@ -104,10 +104,12 @@ Use prerender por rota (HTML com `data-ssr-route`), `React.lazy` por seção aba
 ## Fontes
 Docs locais: 01, 03, 06 §1, 07 §1.4/§3.1/§5, 08 (resumo Next 15), 09, 11 §0/§4/§14/§C, 12 §3. Repos: `repos_ref/astro` (client/visible.ts, astro-island.ts), `repos_ref/preact`, `repos_ref/solid`, `repos_ref/qwik`.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- Fora do escopo de design visual (escolha de stack e renderização). Mapa completo: [design/](../design/README.md).
-<!-- design:fim -->
+- [Fronteira cliente/servidor e modo de renderização](../design/conceitos/37-fronteira-cliente-servidor.md) — Qualidade e performance de front-end
+- [Melhoria progressiva (sem JS obrigatório)](../design/conceitos/38-melhoria-progressiva.md) — Qualidade e performance de front-end
+- [Encontrabilidade: SEO técnico e superfície para agentes](../design/conceitos/43-encontrabilidade.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

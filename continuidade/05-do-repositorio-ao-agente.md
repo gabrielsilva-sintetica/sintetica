@@ -11,12 +11,12 @@ for seguro numa branch e entregar relatório + backlog.
 ## 2. O que já existe e serve ao agente
 | Capacidade | Peça pronta | Estado |
 |---|---|---|
-| Critério de design (o "porquê") | `design/` — 17 conceitos + `grafo.json` | pronto; gerado e conferido |
+| Critério de design (o "porquê") | `design/` — 64 conceitos em 8 famílias + `grafo.json` | pronto; gerado e conferido |
 | Critério de implementação (o "como") | `topicos/` 36 guias + checklist (tópico 29) | pronto |
 | Evidência de mercado | docs 25–32 (100+ marcas e apps), tópico 36 | pronto |
 | Detectar pilha e sinais de uma página | `ferramentas/detectar-pilha.js` | pronto (pistas por DOM; inferências marcadas) |
 | Auditorias por grep | `ferramentas/auditoria-*.py`, `medir-repo.py` | pronto |
-| Comportamento que o e2e não pega | `ferramentas/exemplo-k2con-*.mjs` (exemplos a adaptar) | exemplos |
+| Comportamento que o e2e não pega | `ferramentas/exemplo-verificar-*.mjs` e `exemplo-webkit-gaveta.mjs` (genéricos, configurados por JSON) | exemplos |
 | Revisão por conceito | skill `toolkits/direcao-de-design/skills/revisao-de-design` | escrita, não testada |
 | Brief e tokens do projeto auditado | `toolkits/direcao-de-design/brief-de-design.md`, `espinha-de-tokens.md` | modelos |
 | Ver a tela, a11y, desempenho | `@playwright/mcp`, `chrome-devtools-mcp` (catálogo, aperto de mão feito) | pronto |

@@ -24,7 +24,7 @@
 | Fonte do conteúdo | 2 transcrições oficiais (Apple) · 18 sem transcrição no YouTube, com texto-base oficial, descrição e capítulos |
 | Canais | Chrome for Developers 5 · NN/g 7 · Baymard 2 · Apple Developer 2 · Android Developers 1 · Vitaly Friedman (George Labs) 1 · Dive Club (Emily Campbell) 1 · Callstack (Aurora Scharff) 1 |
 | Baseline | 34 recursos de CSS/HTML consultados na API do webstatus.dev em **2026-10-23** [MEDIDO] (§2) |
-| K2CON | lido o `main` em `2c05d8a` (2026-10-23 19:04). Já inclui as duas frentes de UX: `feat-ux-parceiros` e `feat-ux-parceiros-2`. As recomendações (§5) não repetem nada do que está feito |
+| Produto real | Estudo de caso num produto real (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3). Já inclui duas frentes de UX; as recomendações (§5) não repetem o que está feito |
 
 ---
 
@@ -359,7 +359,7 @@ Callstack (Aurora Scharff, React Universe Conf 2025) · 2025-09-10 · 26:31 · <
 2. `useTransition` dá o estado pendente da ação, para mostrar um indicador e `aria-busy`. Erros vão para o error boundary.
 3. `useOptimistic` mostra o valor na hora e o reconcilia quando o servidor responde.
 4. Em componentes reutilizáveis, exponha uma prop terminada em `Action` para o pai plugar a lógica. O nome avisa que ela roda dentro de uma transição.
-5. `useActionState` com `<form action>` dá estado pendente e resultado no próprio formulário. A doc do Next 16 diz que formulários que chamam Server Actions são enviados mesmo sem JS (`01-getting-started/07-mutating-data.md`) [LIDO em `node_modules/next/dist/docs` da K2CON, só leitura].
+5. `useActionState` com `<form action>` dá estado pendente e resultado no próprio formulário. A doc do Next 16 diz que formulários que chamam Server Actions são enviados mesmo sem JS (`01-getting-started/07-mutating-data.md`) [LIDO em `node_modules/next/dist/docs` de um produto real, só leitura].
 6. View transitions integradas ao React animam mudanças de estado.
 
 Citação (descrição): "Async operations don't have to mean flickering UIs"
@@ -509,58 +509,53 @@ Fonte: a API pública `api.webstatus.dev/v1/features/<id>`, que é a base de dad
 
 ---
 
-## 5. Aplicações para a K2CON (Portal de Parceiros)
+## 5. Lições gerais para produtos com área logada (reescrita de 2026-10-28)
 
-**Contexto:** lido o `main` em `2c05d8a` (2026-10-23), só leitura. As restrições continuam:
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico; saíram o commit lido, os itens do backlog dele (B1…B19), as horas de merge, os caminhos e nomes internos de arquivos e componentes e o inventário "o que já está feito". Ficam as recomendações novas, a evidência e os vídeos-fonte (W01–W20). Antes/depois no MD de execução da frente F.
+
+**Contexto de um produto real** [LIDO, só leitura, 2026-10-23; identidade omitida]. As restrições continuam:
 - formulários POST HTML puro;
 - navegação sem JS;
 - CSP sem `'unsafe-inline'`, então nada de atributo `style`.
 
-**O que já está feito e não se repete aqui** [LIDO em `docs/diario/execucoes/arquivo/feat-ux-parceiros--MELHORIAS.md` e `feat-ux-parceiros-2--MELHORIAS.md`]:
-- **Ações e botões:** hierarquia de ações; rodapé com Cancelar; rótulos verbo + resultado; botão desabilitado com motivo.
-- **Filtros:** "Limpar filtros (N)"; **chips por filtro aplicado**; gaveta de filtros `<details>`.
-- **Formulários:** dicas de teclado e corretor; envio único; erro e dica **entre o rótulo e o campo**; "(opcional)".
-- **Tabelas:** colunas secundárias em "Mais detalhes" no celular; 1ª coluna como cabeçalho da linha.
-- **Estados e progresso:** vazio com motivo; jornada da comissão; próximo passo em frase humana; selo com ícone.
-- **Layout:** grades intrínsecas.
-- **Regras do DS:** a regra do §6 para `popover`/`dialog` declarativos (*invoker commands* Baseline desde 2025-12).
-
-**Backlog aberto** (não repetido; ganha evidência nova onde couber): B1 (erro do servidor por campo, desenho com Server Action + `useActionState`), B2, B4/B16, B5, B7, B8, B12, B15, B19.
+**O que um produto assim costuma já ter e não se repete aqui:** hierarquia de ações, rodapé com Cancelar, rótulos verbo + resultado, botão desabilitado com motivo; "Limpar filtros (N)", chips por filtro aplicado, gaveta de filtros `<details>`; dicas de teclado, envio único, erro e dica **entre o rótulo e o campo**, "(opcional)"; colunas secundárias em "Mais detalhes" no celular e 1ª coluna como cabeçalho da linha; vazio com motivo, jornada de status, selo com ícone; grades intrínsecas; regra para `popover`/`dialog` declarativos (*invoker commands* Baseline desde 2025-12).
 
 ### 5.1 Recomendações novas, priorizadas
 
 Esforço [ESTIMADO]: P = horas, M = 1–3 dias.
 
-| # | Prioridade | Recomendação | Onde | Por quê (vídeos) | Esforço |
+| # | Prioridade | Recomendação | Onde (tipo de peça) | Por quê (vídeos) | Esforço |
 |---|---|---|---|---|---|
-| N1 | **P1** | **`:user-invalid` no design system:** borda e ícone de erro depois que a pessoa interage, e mensagem estática revelada por CSS. Validação no cliente **sem JS** | `packages/ui/src/components/input.tsx`, `textarea.tsx`, `native-select.tsx`, `campo.tsx` | §2 (*widely* desde 2026-05-02); doc 18 V03/V06 (validar ao sair do campo, não ao focar); W11 | P |
-| N2 | **P1** | **Gaveta de filtros fechada no celular quando há filtro:** hoje ela abre sozinha (`open={ativos > 0}`) e empurra a lista para baixo, quando os chips (fora da gaveta) já dão o contexto | `apps/parceiros/components/ui.tsx` (`GavetaFiltros`) | W13 (filtros empilhados empurram a lista; a visão geral basta); W11 | P |
-| N3 | **P1** | **Mudança gradual e anunciada para quem vinha da v1** ("Legacy"): nota "O que mudou no Portal" depois de cada frente de UX. Em 2026-10-23 entraram três (menu em seções às 17h09, `feat/ux-parceiros` às 18h17, `feat/ux-parceiros-2` às 19h04) [LIDO `git log`]. Conferir se alguma URL ou favorito da v1 mudou e, se sim, redirecionar (hoje não há `redirects` no `next.config.ts`). Próximas reorganizações em etapas | `apps/parceiros` (banner ou página de novidades), `next.config.ts` | W12; doc 18 V23 | P–M |
-| N4 | **P1** | **Política de compatibilidade escrita:** *widely* livre; *newly* com caminho alternativo (a regra atual do §6, ampliada a CSS); *limited* só com `@supports`. Tabela §2 no DS, reconferida a cada trimestre | `docs/arquitetura/DESIGN_SYSTEM.md` §6 | §2; W01, W05 | P |
-| N5 | **P2** | **Reduced motion "reduzir, não zerar":** trocar o zero global por uma regra que remove deslocamento, escala e rolagem suave, mas mantém transições curtas de opacidade e cor | `packages/ui/src/styles/tema.css:142` | W06 (Apple reduz a intensidade), W04/W05; doc 18 V19 | P |
-| N6 | **P2** | **Confirmação onde o olho está, sem JS:** depois de um POST que altera uma linha, o redirect volta com `#item-<id>` e a linha recebe destaque por `:target`, com o `scroll-margin-top` que já existe | listas com ação por linha (admin) | W11 (pôr o novo onde o olhar está; evitar só a mensagem no topo) | P–M |
-| N7 | **P2** | **Barra de ações ao alcance no celular em formulários longos:** `sticky bottom-0` só em `max-sm`, com fundo e borda superior; testar com o teclado virtual aberto | `estilo.barraAcoes` (`packages/ui/src/lib/estilo.ts`) | W08 (ação principal grande e perto do polegar: 4× mais rápido); W07 | P (+ teste) |
-| N8 | **P2** | **Skill Modern Web Guidance para os agentes do repositório,** com o alvo Baseline da N4, para os agentes não reinventarem modal, tooltip e CSP em JS | `.claude/` do K2CON (plugin ou `npx skills add`) | W01, W05 | P |
-| N9 | **P3** | **Abrir e fechar `<details>`** (grupos do menu, gaveta, "Mais detalhes") **com `::details-content`, `@starting-style` e `allow-discrete`,** só sem reduced motion. `interpolate-size` como melhoria | `tema.css` | W04 | P |
-| N10 | **P3** | **Regras do DS para uma futura função de IA:** *AI-second*; sem persona; rótulo "gerado por IA"; plano e confirmação antes de agir; desfazer; nada de chat no lugar da busca ou dos filtros | `DESIGN_SYSTEM.md` (nova seção) | W15–W19 | P |
-| N11 | **P3** | **Raio concêntrico como token:** cartão dentro de cartão usa `calc(var(--radius) - <padding>)`; cápsula só para ação de destaque no desktop | `tokens.css`/`tema.css` | W07 | P |
-| N12 | **P3** | **Regra "sem menu por hover"** na área logada (o portal já abre tudo por clique); se um dia houver hover, atraso de 300–500 ms | `DESIGN_SYSTEM.md` §6 | W14 | P |
+| N1 | **P1** | **`:user-invalid` no design system:** borda e ícone de erro depois que a pessoa interage, e mensagem estática revelada por CSS. Validação no cliente **sem JS** | componentes de input, textarea, select nativo e campo | §2 (*widely* desde 2026-05-02); doc 18 V03/V06 (validar ao sair do campo, não ao focar); W11 | P |
+| N2 | **P1** | **Gaveta de filtros fechada no celular quando há filtro:** se ela abre sozinha (`open={ativos > 0}`), empurra a lista para baixo, quando os chips (fora da gaveta) já dão o contexto | componente de gaveta de filtros | W13 (filtros empilhados empurram a lista; a visão geral basta); W11 | P |
+| N3 | **P1** | **Mudança gradual e anunciada para quem vinha da versão anterior:** nota "O que mudou" depois de cada frente de UX. Num produto real, três frentes entraram no mesmo dia (2026-10-23) [LIDO `git log`]. Conferir se alguma URL ou favorito da versão anterior mudou e, se sim, redirecionar (checar se há `redirects` na configuração do Next). Próximas reorganizações em etapas | banner ou página de novidades; configuração do Next | W12; doc 18 V23 | P–M |
+| N4 | **P1** | **Política de compatibilidade escrita:** *widely* livre; *newly* com caminho alternativo (a regra atual, ampliada a CSS); *limited* só com `@supports`. Tabela §2 no sistema de design, reconferida a cada trimestre | documento do sistema de design | §2; W01, W05 | P |
+| N5 | **P2** | **Reduced motion "reduzir, não zerar":** trocar o zero global por uma regra que remove deslocamento, escala e rolagem suave, mas mantém transições curtas de opacidade e cor | CSS do tema | W06 (Apple reduz a intensidade), W04/W05; doc 18 V19 | P |
+| N6 | **P2** | **Confirmação onde o olho está, sem JS:** depois de um POST que altera uma linha, o redirect volta com `#item-<id>` e a linha recebe destaque por `:target`, com o `scroll-margin-top` correspondente | listas com ação por linha | W11 (pôr o novo onde o olhar está; evitar só a mensagem no topo) | P–M |
+| N7 | **P2** | **Barra de ações ao alcance no celular em formulários longos:** `sticky bottom-0` só em `max-sm`, com fundo e borda superior; testar com o teclado virtual aberto | utilitário de barra de ações | W08 (ação principal grande e perto do polegar: 4× mais rápido); W07 | P (+ teste) |
+| N8 | **P2** | **Skill Modern Web Guidance para os agentes do repositório,** com o alvo Baseline da N4, para os agentes não reinventarem modal, tooltip e CSP em JS | configuração dos agentes (plugin ou `npx skills add`) | W01, W05 | P |
+| N9 | **P3** | **Abrir e fechar `<details>`** (grupos do menu, gaveta, "Mais detalhes") **com `::details-content`, `@starting-style` e `allow-discrete`,** só sem reduced motion. `interpolate-size` como melhoria | CSS do tema | W04 | P |
+| N10 | **P3** | **Regras do sistema de design para uma futura função de IA:** *AI-second*; sem persona; rótulo "gerado por IA"; plano e confirmação antes de agir; desfazer; nada de chat no lugar da busca ou dos filtros | documento do sistema de design (nova seção) | W15–W19 | P |
+| N11 | **P3** | **Raio concêntrico como token:** cartão dentro de cartão usa `calc(var(--radius) - <padding>)`; cápsula só para ação de destaque no desktop | tokens | W07 | P |
+| N12 | **P3** | **Regra "sem menu por hover"** na área logada (abrir tudo por clique); se um dia houver hover, atraso de 300–500 ms | documento do sistema de design | W14 | P |
 
-### 5.2 Evidência nova para o backlog aberto
-- **B1 (erro por campo do servidor, P0):** W11 mostra por que o `Flash` no topo falha: a página recarrega, quase tudo fica igual e a mensagem nova some (cegueira à mudança). O desenho já registrado (Server Action + `useActionState`) tem apoio em W20 e na doc do Next 16 lida na K2CON, que diz que formulários com Server Actions são enviados mesmo sem JS. O teste sem JS e com CSRF continua sendo o critério de aceite, como o próprio backlog diz.
-- **B8 (`popover`/`dialog` declarativos, P2):** a tabela §2 confirma a regra atual do DS.
+### 5.2 Evidência nova para recomendações já conhecidas
+- **Erro por campo do servidor (P0):** W11 mostra por que o aviso no topo falha: a página recarrega, quase tudo fica igual e a mensagem nova some (cegueira à mudança). O desenho com Server Action + `useActionState` (doc 20 §6 R1) tem apoio em W20 e na doc do Next 16 lida em 2026-10-23, que diz que formulários com Server Actions são enviados mesmo sem JS. O teste sem JS e com CSRF continua sendo o critério de aceite.
+- **`popover`/`dialog` declarativos (P2):** a tabela §2 confirma a regra de compatibilidade.
   - Pode entrar: `popover` (*newly* 2025-01) e *invoker commands* (*newly* 2025-12).
   - Fica de fora: `closedby` (sem Safari), `popover="hint"`, `interestfor`, anchor positioning e `<select>` personalizável, todos *limited*.
-  - Primeiro uso candidato: o menu "Ações" do B7, com `<details>` como caminho alternativo. O `popover` fecha ao clicar fora e com Esc, o que o `<details>` não faz [INFERÊNCIA: testar no e2e sem JS e no WebKit].
-- **B19 (lista longa em `<select>` com busca):** o `<select>` personalizável segue *limited* (sem Firefox), então não resolve sozinho. A alternativa sem JS é `<input list>` + `<datalist>`, com a ressalva de que ela envia o texto e não o id: precisa de mapeamento no servidor [INFERÊNCIA; acessibilidade do `datalist` varia por navegador, NÃO TESTADO].
-- **B4/B16 (painel):** W10 recomenda cartões para conteúdo heterogêneo, como os KPIs do painel, e listas para itens do mesmo tipo. Isso confirma o desenho atual. W08 lembra que o destaque vem de tamanho, cor e posição, não de decoração.
+  - Primeiro uso candidato: o menu "Ações" por linha, com `<details>` como caminho alternativo. O `popover` fecha ao clicar fora e com Esc, o que o `<details>` não faz [INFERÊNCIA: testar no e2e sem JS e no WebKit].
+- **Lista longa em `<select>` com busca:** o `<select>` personalizável segue *limited* (sem Firefox), então não resolve sozinho. A alternativa sem JS é `<input list>` + `<datalist>`, com a ressalva de que ela envia o texto e não o id: precisa de mapeamento no servidor [INFERÊNCIA; acessibilidade do `datalist` varia por navegador, NÃO TESTADO].
+- **Painel:** W10 recomenda cartões para conteúdo heterogêneo, como os KPIs do painel, e listas para itens do mesmo tipo. W08 lembra que o destaque vem de tamanho, cor e posição, não de decoração.
 
 ### 5.3 As 5 recomendações mais fortes
-1. **N1 — `:user-invalid` no `@k2con/ui`:** validação visual no cliente sem uma linha de JS, *widely available* desde 2026-05.
+1. **N1 — `:user-invalid` no design system:** validação visual no cliente sem uma linha de JS, *widely available* desde 2026-05.
 2. **N2 — gaveta de filtros fechada no celular quando há chips:** a lista aparece na primeira tela e os chips dão o contexto (Baymard).
-3. **N3 — mudança gradual e anunciada para quem vinha da v1:** três frentes de UX entraram no mesmo dia (2026-10-23). Avisar o que mudou, garantir que URLs e favoritos antigos funcionem e fazer as próximas mudanças em etapas (NN/g).
-4. **B1 com evidência nova:** o erro no topo depois do POST é o caso clássico de cegueira à mudança. Seguir o desenho Server Action + `useActionState`, que a doc do Next 16 dá como funcional sem JS.
+3. **N3 — mudança gradual e anunciada para quem vinha da versão anterior:** várias frentes de UX no mesmo dia pedem aviso do que mudou, URLs e favoritos antigos funcionando e as próximas mudanças em etapas (NN/g).
+4. **Erro por campo do servidor com evidência nova:** o erro no topo depois do POST é o caso clássico de cegueira à mudança. Seguir o desenho Server Action + `useActionState`, que a doc do Next 16 dá como funcional sem JS.
 5. **N4 + N5 — política de Baseline escrita e reduced motion que reduz em vez de zerar.**
+
+Conceitos que generalizam estas lições: [28 — formulários](design/conceitos/28-formularios.md), [41 — preferências do usuário](design/conceitos/41-preferencias-do-usuario.md), [32 — busca e filtros](design/conceitos/32-busca-e-filtros.md), [38 — melhoria progressiva](design/conceitos/38-melhoria-progressiva.md), [29 — estados e retorno](design/conceitos/29-estados-e-retorno.md), [18 — animação e transição](design/conceitos/18-animacao-e-transicao.md).
 
 ---
 
@@ -569,7 +564,7 @@ Esforço [ESTIMADO]: P = horas, M = 1–3 dias.
   - O vídeo pode ter detalhes ou exemplos diferentes do artigo. Os artigos-base de W10 (2016), W16 (2023) e W15 (2024) são anteriores aos vídeos de 2025; os vídeos os resumem, segundo a descrição.
 - **Candidatos deixados de fora:** dois do Config 2025 (Jake Albaugh e Chad Bergman sobre design systems; Elliot Jay Stocks sobre tipografia) e o workshop da Vercel Ship 2025 ("Anatomy of a fast site") ficaram de fora por não ter texto-base oficial. Também saíram duas palestras do axe-con 2025 (Laura Kalbag, Melanie Sumner), cuja transcrição na Deque exige login. O Config segue como lacuna.
 - **Baseline:** consultado numa data só. Recurso *newly* muda de status com o tempo.
-- **K2CON:** nada foi alterado nem testado. Os achados [LIDO] vêm de leitura e grep no `main` `2c05d8a`.
+- **Produto real:** nada foi alterado nem testado. Os achados [LIDO] vêm de leitura e grep do código dele (identidade omitida).
 
 ## 7. Fontes (acessadas em 2026-10-23)
 - **Vídeos:** os 20 da §0, com link, canal, data de publicação (`upload_date` do YouTube via `yt-dlp`), duração, descrição e capítulos.
@@ -584,12 +579,21 @@ Esforço [ESTIMADO]: P = horas, M = 1–3 dias.
   - shapeof.ai;
   - aurorascharff.no/posts/building-reusable-components-with-react19-actions.
 - **Baseline:** api.webstatus.dev/v1/features/{popover, popover-hint, anchor-positioning, customizable-select, details-content, details-name, dialog, dialog-closedby, requestclose, invoker-commands, interest-invokers, view-transitions, cross-document-view-transitions, view-transitions-element-scoped, view-transition-class, container-queries, container-style-queries, container-scroll-state-queries, scroll-driven-animations, scroll-buttons, scroll-markers, contrast-color, light-dark, starting-style, transition-behavior, field-sizing, attr, sibling-count, interpolate-size, text-box, user-pseudos, prefers-reduced-motion, prefers-reduced-transparency, linear-easing}.
-- **K2CON, só leitura:**
-  - `main` `2c05d8a`;
-  - `docs/diario/execucoes/arquivo/feat-ux-parceiros--MELHORIAS.md` e `feat-ux-parceiros-2--MELHORIAS.md`;
-  - `docs/arquitetura/DESIGN_SYSTEM.md` §6;
-  - `apps/parceiros/components/ui.tsx` (`GavetaFiltros`, `LimparFiltros`);
-  - `packages/ui/src/styles/tema.css`, `packages/ui/src/lib/estilo.ts`, `apps/parceiros/public/app.js`;
-  - `node_modules/next/dist/docs/01-app/{01-getting-started/07-mutating-data.md, 02-guides/forms.md}` (Next 16.4.2);
-  - `node_modules/tailwindcss` 4.3.3 (variante `user-invalid`);
-  - grep por `popover=`, `@starting-style`, `user-invalid`, `redirect(` e links GET com verbo de ação em `apps/parceiros` e `packages/ui`.
+- **Produto real, só leitura:** registros de melhorias das duas frentes de UX e o documento de sistema de design (caminhos omitidos, MANIFESTO §3).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Gestalt (proximidade, similaridade, região comum, continuidade, fechamento, figura/fundo, simetria)](design/conceitos/11-gestalt.md) — Design gráfico
+- [Processo de design e brief](design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+- [Arquitetura de informação e navegação](design/conceitos/25-arquitetura-de-informacao-e-navegacao.md) — UX design
+- [Ações e affordance (o que é clicável, o que faz, em que ordem)](design/conceitos/27-acoes-e-affordance.md) — UX design
+- [Estados e retorno (vazio, carregando, sucesso, parcial)](design/conceitos/29-estados-e-retorno.md) — UX design
+- [Erro e recuperação (prevenir, mostrar, corrigir, desfazer)](design/conceitos/30-erro-e-recuperacao.md) — UX design
+- [Primeiro uso (onboarding sem tour, ajuda puxada)](design/conceitos/31-primeiro-uso.md) — UX design
+- [Busca e filtros](design/conceitos/32-busca-e-filtros.md) — UX design
+- [Toque e modos de entrada (dedo, mouse, teclado, voz)](design/conceitos/33-toque-e-modos-de-entrada.md) — UX design
+- [Pesquisa e teste com usuários](design/conceitos/63-pesquisa-e-teste-com-usuarios.md) — Processo (transversal)
+<!-- indice:fim -->

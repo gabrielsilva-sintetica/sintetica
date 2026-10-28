@@ -90,3 +90,11 @@ Server Components por padrão; arrays tipados; `next/image` com `sizes` e `alt`;
 | Sem JSON-LD/sitemap/hreflang | `@graph` Organization+WebSite+Person, sitemap 114 KB | 02 §6 |
 | Reduced-motion incompleto | Regra global `animation-duration:.01ms !important` + por componente | 02 §6 |
 | Preloader fixo | Sem preloader; fade de página 0,6 s | 02 §3 |
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Melhoria progressiva (sem JS obrigatório)](design/conceitos/38-melhoria-progressiva.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

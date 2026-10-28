@@ -3,7 +3,7 @@
 **Resumo em 3 linhas**
 - Receita para botões que se explicam (um primário, ação específica, "Cancelar" como link, destrutivo à parte), filtros visíveis e removíveis, e páginas longas navegáveis no celular — tudo com HTML que funciona sem JavaScript.
 - Formulário "inteligente" sem script = atributos certos: `type`, `inputmode`, `autocomplete` (só para o dado de quem digita), `spellcheck`, `autocapitalize`, `<select>` para lista fechada, `fieldset`/`legend` para grupos e etapas; o JS só acrescenta envio único e aviso de saída.
-- Base: doc 18 (30 vídeos de UX, 2026-10-23), doc 17 (sites e repositórios de componentes), Web Interface Guidelines da Vercel (commit `434b7f9`) e a aplicação medida no Portal de Parceiros da K2CON (branch `feat/ux-parceiros`).
+- Base: doc 18 (30 vídeos de UX, 2026-10-23), doc 17 (sites e repositórios de componentes), Web Interface Guidelines da Vercel (commit `434b7f9`) e a aplicação medida num produto real (identidade omitida, MANIFESTO §3).
 
 ## Quando usar / quando NÃO usar
 - Use em back-office, portal de parceiro/cliente, painel administrativo: muitos formulários POST, listas com filtro, ações sensíveis, uso real no celular.
@@ -199,11 +199,11 @@ addEventListener("beforeunload", (e) => document.querySelector("form[data-avisar
 ## Armadilhas
 - **Desabilitar o botão no `submit`** apaga o `name=value` dele do envio (ex.: `decisao=aprovar`) — use uma marca no formulário.
 - **`autocomplete` de pessoa em cadastro de terceiro** sugere o nome/e-mail do operador.
-- **`inputmode="numeric"` em CNPJ** trava o CNPJ alfanumérico; confira também se o back-end não remove letras (na K2CON, `so_digitos` remove — registrado como risco).
+- **`inputmode="numeric"` em CNPJ** trava o CNPJ alfanumérico; confira também se o back-end não remove letras (num produto real, uma função de limpeza removia as letras — registrado como risco).
 - **Trocar texto livre por `<select>`** sem preservar o valor antigo apaga o dado ao salvar.
 - **Dicas por nome de campo** com nome ambíguo (`valor`, `codigo`): só entre na tabela central o que é inequívoco.
 - **`href="?"`** limpa toda a query string — inclusive parâmetros que não são filtro (aba, conta); ignore-os ou monte a URL.
-- **Redesenho chegou no main enquanto a branch estava aberta** (K2CON, 2026-10-23): sem commit na branch, `git stash -u`
+- **Redesenho chegou no main enquanto a branch estava aberta** (produto real, 2026-10-23): sem commit na branch, `git stash -u`
   → `git merge --ff-only main` → `git stash pop`; nos conflitos de classe, ficar com o lado do redesenho e reaplicar só
   as classes novas da branch (ex.: `user-invalid:*`); revisar também o que mesclou sozinho (a faixa nova precisou da
   linguagem nova; um campo com prefixo ficou com superfície antiga). **Rodar o axe na vitrine de novo**: o fundo novo da
@@ -240,10 +240,10 @@ addEventListener("beforeunload", (e) => document.querySelector("form[data-avisar
 - [ ] JS só para envio único e aviso de saída.
 
 ## Estudos de caso
-- **K2CON — Portal de Parceiros (`feat/ux-parceiros`, 2026-10-23)**: auditoria por script em 82 telas [MEDIDO] (10 telas com mais de um primário, 0 telas de criar/editar com "Cancelar", 230 campos sem dica de teclado, UF em texto livre, "Seja parceiro" com ~20 campos em 448 px). Aplicado: dicas centralizadas no `Campo` (230 campos de uma vez), "Limpar filtros" em 13 telas, 15 rótulos reescritos, "Cancelar" em 6 telas, bloqueio de usuário em zona de perigo, "Nesta página" em 2 páginas longas, envio único e aviso de saída. Também: gaveta de filtros no celular em 13 telas e checagem de `style=` no e2e (doc 17). Resultado [MEDIDO]: e2e 6/6, axe WCAG 2.2 A/AA com 0 violações em 44 telas × 2 tamanhos, WebKit 26.5 igual ao Chrome. Backlog com motivo (erro por campo do servidor, CNPJ alfanumérico na API, rastreador de status): `K2CON/docs/diario/execucoes/feat-ux-parceiros--MELHORIAS.md`.
-- **K2CON — 2ª rodada (`feat/ux-parceiros-2`, 2026-10-23)**: auditoria de tabelas [MEDIDO] (28 com 7–11 colunas, 4 células
+- **Produto real — 1ª aplicação (monorepo Next 16 + React 19 + Tailwind 4; só leitura, 2026-10-23)**: auditoria por script em 82 telas [MEDIDO] (10 telas com mais de um primário, 0 telas de criar/editar com "Cancelar", 230 campos sem dica de teclado, UF em texto livre, cadastro público com ~20 campos em 448 px). Aplicado: dicas centralizadas no componente de campo (230 campos de uma vez), "Limpar filtros" em 13 telas, 15 rótulos reescritos, "Cancelar" em 6 telas, bloqueio de usuário em zona de perigo, "Nesta página" em 2 páginas longas, envio único e aviso de saída. Também: gaveta de filtros no celular em 13 telas e checagem de `style=` no e2e (doc 17). Resultado [MEDIDO]: e2e 6/6, axe WCAG 2.2 A/AA com 0 violações em 44 telas × 2 tamanhos, WebKit 26.5 igual ao Chrome. Backlog com motivo: erro por campo do servidor, CNPJ alfanumérico na API, rastreador de status.
+- **Produto real — 2ª rodada (2026-10-23)**: auditoria de tabelas [MEDIDO] (28 com 7–11 colunas, 4 células
   com 3–4 ações, todas formulários em linha). Aplicado: colunas secundárias em 6 tabelas, chips de filtro em 13 telas
-  sem editá-las, vazio por motivo, jornada da comissão com próximo passo, erro entre dica e campo, "(opcional)", `th
+  sem editá-las, vazio por motivo, jornada de status com próximo passo, erro entre dica e campo, "(opcional)", `th
   scope="row"`, selo com ícone. Ficou no backlog com desenho: erro por campo do servidor via Server Action (precisa da
   API e de prova sem JS), contrato de URL único, rastreador por indicação (precisa das datas na API).
 
@@ -254,14 +254,30 @@ addEventListener("beforeunload", (e) => document.querySelector("form[data-avisar
 - WHATWG HTML — atributos `autocomplete` (tokens), `inputmode`, `enterkeyhint`; WCAG 2.2 (3.3.2 Rótulos ou instruções, 2.5.8 Tamanho do alvo).
 - Receita Federal — CNPJ alfanumérico a partir de julho/2026 [LIDO em notícias oficiais anteriores; NÃO CONFIRMADO nesta sessão a norma exata].
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Espaço negativo e figura/fundo](../design/conceitos/03-espaco-negativo.md)
-- [Alinhamento](../design/conceitos/06-alinhamento.md)
-- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md)
-- [Gestalt (proximidade, similaridade, continuidade, fechamento, figura/fundo, simetria)](../design/conceitos/11-gestalt.md)
-- [Hierarquia](../design/conceitos/14-hierarquia.md)
-<!-- design:fim -->
+- [Espaço negativo e figura/fundo](../design/conceitos/03-espaco-negativo.md) — Design gráfico
+- [Alinhamento](../design/conceitos/06-alinhamento.md) — Design gráfico
+- [Ênfase e ponto focal](../design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Gestalt (proximidade, similaridade, região comum, continuidade, fechamento, figura/fundo, simetria)](../design/conceitos/11-gestalt.md) — Design gráfico
+- [Hierarquia](../design/conceitos/14-hierarquia.md) — Design gráfico
+- [Densidade de informação](../design/conceitos/21-densidade.md) — Layout e composição de página
+- [Dados densos: tabelas, gráficos e painéis](../design/conceitos/23-dados-densos.md) — Layout e composição de página
+- [Carga cognitiva e decisão](../design/conceitos/24-carga-cognitiva-e-decisao.md) — UX design
+- [Arquitetura de informação e navegação](../design/conceitos/25-arquitetura-de-informacao-e-navegacao.md) — UX design
+- [Fluxo e tarefa](../design/conceitos/26-fluxo-e-tarefa.md) — UX design
+- [Ações e affordance (o que é clicável, o que faz, em que ordem)](../design/conceitos/27-acoes-e-affordance.md) — UX design
+- [Formulários (como pedir: campo, rótulo, ordem, validação)](../design/conceitos/28-formularios.md) — UX design
+- [Estados e retorno (vazio, carregando, sucesso, parcial)](../design/conceitos/29-estados-e-retorno.md) — UX design
+- [Erro e recuperação (prevenir, mostrar, corrigir, desfazer)](../design/conceitos/30-erro-e-recuperacao.md) — UX design
+- [Primeiro uso (onboarding sem tour, ajuda puxada)](../design/conceitos/31-primeiro-uso.md) — UX design
+- [Busca e filtros](../design/conceitos/32-busca-e-filtros.md) — UX design
+- [Toque e modos de entrada (dedo, mouse, teclado, voz)](../design/conceitos/33-toque-e-modos-de-entrada.md) — UX design
+- [Microcopy de ação e rótulo](../design/conceitos/51-microcopy-de-acao.md) — Copywriting aplicado
+- [Mensagens de erro e de sistema](../design/conceitos/52-mensagens-de-erro-e-sistema.md) — Copywriting aplicado
+- [Chamada para ação](../design/conceitos/56-chamada-para-acao.md) — Conversão e posicionamento
+- [Atrito: pedir pouco](../design/conceitos/59-atrito.md) — Conversão e posicionamento
+<!-- indice:fim -->

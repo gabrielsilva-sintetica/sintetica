@@ -113,10 +113,11 @@ Corrigido em 2026-10-01: (1) Firefox same-document confirmado a partir do 144 (a
 ## Fontes
 03 (correções); 07 §1.4, §3.2, §3.5; 08 §5; 10 §9, §10.2; `repos_ref/next-view-transitions/src`, `repos_ref/dom-examples/view-transitions`.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Movimento](../design/conceitos/09-movimento.md)
-<!-- design:fim -->
+- [Animação e transição](../design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Acessibilidade: teclado e foco](../design/conceitos/40-teclado-e-foco.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

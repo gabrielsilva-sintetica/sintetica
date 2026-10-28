@@ -1,8 +1,10 @@
 # AGENTS.md — como um agente trabalha neste repositório
 
-**O que é.** Super-repositório de conhecimento de **front-end, UX design e funcionalidade** da Sintetica: estudos
-verificáveis (docs numerados), guias práticos (`topicos/`), método de pesquisa, catálogos de MCPs/CLIs/APIs, massas de
-links, toolkits e a especificação de um futuro **agente de otimização de front-end/UX**. Tudo escrito para ser lido por
+**O que é.** Super-repositório de **design** de sites, apps e plataformas (não é o repositório de um produto nem de um
+cliente — MANIFESTO §3): um **índice de conceitos** em 8 famílias (`design/`), as peças que servem para construir
+(componentes, toolkits, scripts, MCPs, CLIs, links, clones de referência), os estudos verificáveis (docs numerados), os
+guias práticos (`topicos/`), o método de pesquisa e a especificação de um futuro **agente especializado em polir
+interfaces**. Tudo escrito para ser lido por
 máquina (tabelas, marcas de evidência, caminhos, comandos) e por pessoa (português do Brasil, frases curtas).
 
 - GitHub (privado): https://github.com/gabrielsilva-sintetica/aprendizado-frontend — conta `gabrielsilva-sintetica`
@@ -72,7 +74,7 @@ Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numera
   com ler, escrever MD, git e orquestrar.
 - MCP/CLI novo: versão com ≥ 2 semanas, aperto de mão (`ferramentas/mcp-aperto-de-mao.mjs`), flags de coleta desligadas.
 - Nenhum token, senha, `.env` ou dado pessoal real no Git nem no Drive.
-- Projetos de produto (ex.: `C:\dev\K2CON`) são **só leitura** daqui; quem aplica é o chat do projeto.
+- Projetos de produto (ex.: o repositório de um cliente) são **só leitura** daqui; quem aplica é o chat do projeto.
 
 ## Como commitar
 - Um commit por unidade de trabalho terminada (uma rodada, uma tarefa), por um agente só (o orquestrador). Nada de

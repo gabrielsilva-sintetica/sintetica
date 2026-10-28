@@ -145,3 +145,17 @@ Regras extraídas: (a) um CTA primário em todo o fluxo e repetido no hero, meio
 - SEO: `buildMetadata()`, sitemap/robots nativos, JSON-LD encadeado por `@id`, FAQ semântico.
 - Leveza: se o conteúdo é majoritariamente estático, Astro dá 0 KB de JS (medido no Astroship); em Next, mantenha seções como server components e isole os `"use client"`.
 - Formulário e segurança: seguir `14_lacunas_repos_seguranca_seo_tooling.md` (nenhum template estudado resolve isso).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Elementos de forma: ponto, linha, plano](design/conceitos/01-elementos-de-forma.md) — Design gráfico
+- [Espaço negativo e figura/fundo](design/conceitos/03-espaco-negativo.md) — Design gráfico
+- [Escala e proporção](design/conceitos/10-escala-e-proporcao.md) — Design gráfico
+- [Equilíbrio, simetria e assimetria](design/conceitos/13-equilibrio.md) — Design gráfico
+- [Animação e transição](design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Primeira dobra e herói](design/conceitos/19-primeira-dobra-e-heroi.md) — Layout e composição de página
+- [Estrutura e sequência de seções](design/conceitos/20-estrutura-e-sequencia-de-secoes.md) — Layout e composição de página
+<!-- indice:fim -->

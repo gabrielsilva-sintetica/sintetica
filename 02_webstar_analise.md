@@ -97,3 +97,12 @@ medida por `setInterval` de 20 ms (suaviza o efeito); desativado em dispositivos
 Hero (`min-h-screen`) → seção sticky 250vh → globo (`.journey--globe`) → "Seis atos. Uma engenharia."
 (`.disciplines-outline`) → `#work` (`.section-light`, fundo laranja) → bloco de texto grande →
 `#about` → `#expertise` → `#insights` → `#faq`. Alternância escuro/laranja/escuro cria ritmo visual.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Animação e transição](design/conceitos/18-animacao-e-transicao.md) — Design gráfico
+- [Benchmarking e repertório](design/conceitos/62-benchmarking-e-repertorio.md) — Processo (transversal)
+<!-- indice:fim -->

@@ -315,8 +315,8 @@ toda saída tem SynthID; imagem gerada nunca carrega texto que importa nem dado.
 
 ## 8. Aplicações
 
-> **Já existe e não se repete:** DESIGN_SYSTEM da K2CON (Lucide como biblioteca de ícones, logo como Server Component
-> com SVG no HTML, `<img>` simples porque `next/image` escreve `style`, WebP dos logos AutoCollection, seis falhas WebAIM,
+> **Já existe e não se repete:** o sistema de design de um produto real (Lucide como biblioteca de ícones, logo como Server Component
+> com SVG no HTML, `<img>` simples porque `next/image` escreve `style`, WebP dos logos, seis falhas WebAIM,
 > `role="status"`/`"alert"`); kits `geracao-de-imagens/` e `nano-banana-antigravity/` (prompts por tipo, vetorizar,
 > imagem para a web, recorte, agente gerenciado, rules/workflows/skill do Antigravity); listas dos docs 22–25.
 
@@ -343,13 +343,13 @@ toda saída tem SynthID; imagem gerada nunca carrega texto que importa nem dado.
 3. **Não adotar:** fonte de ícone com ligadura (Material Symbols como fonte) num app com CSP e leitor de tela; Lottie ou
    3D em tempo real em área logada.
 
-### (c) Regras para o design system (K2CON e kit de front-end)
+### (c) Regras para o design system (produto real e kit de front-end)
 1. **`width` e `height` em toda `<img>`**, e `fetchpriority="high"` **só na imagem do LCP** (Mailchimp usa 7, Headspace 4).
    Abaixo da dobra, `loading="lazy"`; nunca `lazy` no LCP.
 2. **SVG acessível pelo padrão testado** (Smashing, §1.10): ícone decorativo `aria-hidden="true"` e o nome no botão;
    SVG que informa: `<svg role="img"><title>…</title></svg>` (ou `aria-labelledby` para o `title`); descrição longa com
    `<desc>`. `alt` de ícone diz a função, não "chat icon".
-3. **Ícone nunca por fonte de ligadura** (o nome do glifo vira texto: Itaú, AI Studio). A K2CON já usa Lucide em SVG:
+3. **Ícone nunca por fonte de ligadura** (o nome do glifo vira texto: Itaú, AI Studio). Lucide em SVG resolve:
    registrar a proibição para que ninguém troque por fonte.
 4. **AVIF + WebP por `<picture>`** para foto e ilustração raster (Mailchimp), com arquivo próprio por largura quando o
    recorte muda (Monzo). Nada de imagem do LCP em `data:` base64 (Headspace) nem PNG cru gerado por IA (Midjourney).
@@ -359,14 +359,14 @@ toda saída tem SynthID; imagem gerada nunca carrega texto que importa nem dado.
 7. **Nome de arquivo e texto de teste não vão ao ar** (Coca-Cola `banner-test.jpg`, "Coka", "oficiales"): QA de
    conteúdo confere nomes de mídia e `alt` antes da publicação.
 
-### (d) Padrões de grandes marcas para o Portal de Parceiros (sem JS obrigatório, CSP estrita)
+### (d) Padrões de grandes marcas para uma área logada (sem JS obrigatório, CSP estrita)
 1. **Canal "Relatar um problema de acessibilidade" ao lado do "Pular para o conteúdo"** (LEGO): um link para a página
    de acessibilidade/formulário já previsto na lista (d) do doc 25. Só HTML.
 2. **Atalhos múltiplos de salto** (Vivo e Itaú: conteúdo, menu, rodapé; Vivo ainda "pesquisa"): no Portal, "Pular para
    o conteúdo" + "Ir para o menu" no layout logado, com `id` de destino que existe e um `main` de verdade (a Vivo tem 4
    atalhos e nenhum `main`).
 3. **Selo de confiança como imagem com `alt` que diz o fato** (Monzo "FSCS protected", "Which? Recommended Provider…"):
-   nas páginas públicas, selos de registro/regulação da K2CON como `<img alt="…">` com o texto do selo, nunca imagem muda.
+   nas páginas públicas, selos de registro/regulação do produto como `<img alt="…">` com o texto do selo, nunca imagem muda.
 4. **Ilustração de estado vazio como sistema** (Duolingo, Headspace, Mailchimp): 4–6 spots no mesmo estilo para os
    estados vazio, erro, sucesso e "aguardando aprovação", gerados no Antigravity pelo `serie-de-spots.md`, vetorizados e
    auditados; a mensagem continua no HTML ao lado (`alt=""` na imagem).
@@ -381,3 +381,17 @@ toda saída tem SynthID; imagem gerada nunca carrega texto que importa nem dado.
 
 **Ordem sugerida:** (c)1 e (c)3 (regra e QA, sem custo) → (b)1 no QA → (d)2 e (d)3 → branch `assets/spots-estados`
 quando o humano liberar o Antigravity para o projeto.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Elementos de forma: ponto, linha, plano](design/conceitos/01-elementos-de-forma.md) — Design gráfico
+- [Textura e padrão](design/conceitos/04-textura-e-padrao.md) — Design gráfico
+- [Ênfase e ponto focal](design/conceitos/08-enfase-e-ponto-focal.md) — Design gráfico
+- [Identidade e assinatura visual](design/conceitos/44-identidade-e-assinatura-visual.md) — Branding
+- [Consistência e arquitetura de marca](design/conceitos/47-consistencia-e-arquitetura-de-marca.md) — Branding
+- [Imagem, ilustração e iconografia](design/conceitos/48-imagem-ilustracao-e-iconografia.md) — Branding
+- [Benchmarking e repertório](design/conceitos/62-benchmarking-e-repertorio.md) — Processo (transversal)
+<!-- indice:fim -->

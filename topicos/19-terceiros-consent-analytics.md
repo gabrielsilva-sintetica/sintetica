@@ -110,10 +110,12 @@ Sem consentimento: 0 KB de tags Google. Com: GTM ≈ dezenas de KB + tags. Chat 
 ## Fontes
 02 §4; 04 §10; 07 §1.1, §3.9–§3.10; 09; 11 §3, §13, C; 12 §4; 06 §1, §6.
 
-<!-- design:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## Conceitos de design
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
 
-O que este tópico realiza em termos de design gráfico (malha em [design/](../design/README.md)):
+O que este tópico realiza ou estuda, em conceitos do índice ([design/](../design/README.md)):
 
-- [Espaço negativo e figura/fundo](../design/conceitos/03-espaco-negativo.md)
-<!-- design:fim -->
+- [Espaço negativo e figura/fundo](../design/conceitos/03-espaco-negativo.md) — Design gráfico
+- [Estabilidade visual (CLS)](../design/conceitos/36-estabilidade-visual.md) — Qualidade e performance de front-end
+- [Segurança e terceiros (CSP estrita, cabeçalhos, consentimento)](../design/conceitos/42-seguranca-e-terceiros.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

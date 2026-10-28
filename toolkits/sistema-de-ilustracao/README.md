@@ -1,5 +1,7 @@
 # Sistema de ilustração e ícones — da referência observada ao conjunto gerado (Nano Banana + SVG por código)
 
+> Sobe para: [toolkits/](../README.md).
+
 ```
 criado em:   2026-10-24, rodada 8 (doc 32), a pedido do humano: "para tudo que estudar, veja como você pode usar o
              Google Banana [...] para gerar vetores, imagens, componentes"
@@ -58,7 +60,7 @@ A "cor de assinatura" vem do Prompt-Lens: **uma** cor que atravessa as peças se
 reconhecida mesmo quando o assunto muda. O invariante vai **enumerado** no prompt (lista de itens), nunca como
 "mantenha a consistência" (`Ficha_de_elenco.md` B7.3).
 
-## 4. Regras de entrega na web (valem para o Portal de Parceiros e para o kit de front-end)
+## 4. Regras de entrega na web (valem para uma área logada e para o kit de front-end)
 
 - Ilustração que **informa** (estado vazio que explica o motivo) leva `alt` com a mensagem; a que **decora** leva
   `alt=""` ou `aria-hidden="true"`. O texto que importa fica **no HTML**, ao lado, nunca só na imagem.

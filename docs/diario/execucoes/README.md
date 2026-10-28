@@ -1,5 +1,7 @@
 # docs/diario/execucoes
 
+> Sobe para: [docs/diario](../README.md).
+
 MDs de execução das frentes de trabalho desta base (formato: `C:\dev\Standard Process\Standard_Rituals_v2\07_MD_DE_EXECUCAO_DE_BRANCH.md`). Um arquivo por frente, `<frente>--MD_EXECUCAO.md`. A pasta-raiz não é Git, então "branch" aqui significa frente de trabalho.
 
 | Arquivo | Frente | Produziu |
@@ -23,5 +25,13 @@ MDs de execução das frentes de trabalho desta base (formato: `C:\dev\Standard 
 | `33-34-bibliotecas-e-malha-de-design--MD_EXECUCAO.md` | Orquestrador: 10 bibliotecas com CLI/MCP (VM), 2 apostilas, malha `design/`, `toolkits/direcao-de-design` | `../../../33_bibliotecas_componentes_cli_mcp.md`, `../../../34_apostilas_design_grafico_e_malha.md` |
 | `36-orquestracao--MD_EXECUCAO.md` | Orquestração: integração dos docs 23–24, repositório Git/GitHub, estrutura de super-repositório, rodadas 5–7 | `../../../AGENTS.md`, `../../../repos_ref/MANIFESTO.md`, pastas `mcp/`, `cli/`, `apis/`, `toolkits/`, `links/`, `instrucoes/`, `agente/`, docs 25–30 |
 | `35-ux-acoes-formularios--MD_EXECUCAO.md` | Divisão da pesquisa, tópico 35, doc 19, `ferramentas/` e integração dos docs 17-19 no índice | `../../../topicos/35-ux-acoes-formularios-celular-desktop.md`, `../../../19_mcps_clis_skills_testados.md`, `../../../ferramentas/` |
+| `indice-A-formato--MD_EXECUCAO.md` | Frente A do índice de conceitos (2026-10-27): formato final, gerador, 17 conceitos migrados, 18 e 46, padrão de índice em todas as pastas | `../../../design/`, `../../../ferramentas/gerar-mapa-de-design.mjs`, `../../../ferramentas/conferir-indices.mjs` |
+| `indice-A-formato--SOMAR-NO-MERGE.md` | O que a frente A deixa para o agente do merge escrever nos arquivos gerais da raiz | — |
+| `indice-B-qualidade-layout--MD_EXECUCAO.md` | Frente B do índice: conceitos 19–23 (layout) e 34–43 (qualidade); medição de 14 marcas na VM | `../../../design/conceitos/`, `../../../ferramentas/medir-qualidade-layout.py` |
+| `indice-C-ux--MD_EXECUCAO.md` | Frente C do índice: conceitos 24–33 (UX) | `../../../design/conceitos/` |
+| `indice-D-copy-conversao--MD_EXECUCAO.md` | Frente D do índice: conceitos 49–61 (copy e conversão) e a pasta `copy/` | `../../../design/conceitos/`, `../../../copy/` |
+| `indice-E-marca-processo--MD_EXECUCAO.md` | Frente E do índice: conceitos 44, 45, 47, 48 (marca) e 62–64 (processo) | `../../../design/conceitos/`, `../../../ferramentas/medir-assinatura-de-marca.py` |
+| `indice-F-ligacao-e-fechamento--MD_EXECUCAO.md` | Frente F do índice: ligação de órfãos, 7 exemplos genéricos de QA no lugar dos da K2CON, docs 24–31 sem dados de cliente, fechamento | `../../../ferramentas/`, `../../../docs/`, `../../../MANIFESTO.md` |
+| `merge-final-indice--MD_EXECUCAO.md` | Merge final das frentes A–F: ordem, conflitos, saídas dos testes, pendências | `../../../design/`, `../../../ferramentas/` |
 
 **Conexões:** só lê e cita arquivos da raiz (`README.md`, docs 01-22) e de `topicos/`; nenhum outro arquivo depende desta pasta. Apagar um MD daqui não quebra nenhum guia, mas perde o histórico da frente.

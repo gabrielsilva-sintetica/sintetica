@@ -1,5 +1,7 @@
 # Toolkit — imagens, vetores e maquetes com Nano Banana (no Antigravity ou pela API)
 
+> Sobe para: [toolkits/](../README.md).
+
 > **Situação (2026-10-24, orquestrador):** absorvido por [`toolkits/geracao-de-imagens/`](../geracao-de-imagens/README.md)
 > (use `MODELOS_DE_PROMPT.md` de lá). Esta pasta fica como referência porque os docs 30 e 32 citam os prompts por arquivo.
 

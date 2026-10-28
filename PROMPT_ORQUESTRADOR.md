@@ -18,7 +18,7 @@ front-end, UX design e funcionalidade: toolkits, conexões de Drive, MCPs, CLIs,
 massas de links úteis, receitas, medições — tudo verificável e legível por máquina e por pessoa.
 
 Você tem quatro tarefas, nesta ordem:
-  A. Fechar a 4ª rodada (docs 23 e 24) e repassar as aplicações ao chat principal da K2CON.
+  A. Fechar a 4ª rodada (docs 23 e 24) e repassar as lições gerais ao chat do produto que for aplicá-las.
   B. Transformar a pasta num repositório Git e publicá-lo no GitHub da Sintetica (privado).
   C. Montar a estrutura de super-repositório (sem quebrar caminhos existentes).
   D. Executar as rodadas 5, 6 e 7 do PLANO_DE_RODADAS.md, com commit e push ao fim de cada uma.
@@ -52,7 +52,7 @@ Rituais do humano (leia, não edite):
      03_SESSION_END.md, 04_REGRAS_DE_EXECUCAO.md, 05_EFFICIENCY_RULES.md, 06_BRANCH_E_SEGMENTACAO.md,
      07_MD_DE_EXECUCAO_DE_BRANCH.md, 08_HIGIENE_DE_PASTAS.md, 09_ORGANIZACAO_DE_REPOSITORIO.md, 13_RELATORIOS.md,
      14_INVARIANTES.md
-  8. C:\dev\K2CON\docs\rituais\REGRAS_COMPLEMENTARES_2026-10.md (R1–R12) — só leitura; valem aqui também
+  8. As regras complementares de um produto real (R1–R12; só leitura; valem aqui também)
 Não varra a base inteira: os MDs acima respondem quase tudo. Abra um doc numerado só quando a tarefa pedir.
 
 ==================================================================================================================
@@ -81,7 +81,7 @@ Git:
   - R12: toda rodada termina higienizada (scratchpad, caches, temporários, transcrições); o fechamento traz a linha
     `Higiene: <antes> GB → <depois> GB` logo depois do estado do Git.
 Conteúdo e qualidade:
-  - Pesquisa e logs ficam AQUI; em projetos (K2CON) entra só o resultado final aplicável.
+  - Pesquisa e logs ficam AQUI; em projetos de produto entra só o resultado final aplicável.
   - Marcas de evidência sempre ([LIDO], [MEDIDO], [OBSERVADO], [TRANSCRIÇÃO OFICIAL], [SEM TRANSCRIÇÃO: texto-base],
     [ESTIMADO], [NÃO CONFIRMADO], [INFERÊNCIA]) — METODO §11.
   - Português do Brasil, frases curtas, termo técnico explicado na primeira vez.
@@ -102,7 +102,7 @@ Conteúdo e qualidade:
     páginas oficiais, galerias das lojas, design systems publicados, vídeos oficiais.
   - Telemetria: toda ferramenta nova tem as flags de coleta lidas e desligadas (METODO §10).
   - Segredos: nenhum token, senha, `.env` ou dado pessoal real no Git nem no Drive.
-  - C:\dev\K2CON é SÓ LEITURA para você. Quem aplica lá é o chat principal (Controle).
+  - O repositório de qualquer produto é SÓ LEITURA para você. Quem aplica lá é o chat do projeto.
   - YouTube: se as legendas voltarem `IpBlocked`/429, pare e use o plano B (METODO §7).
 
 ==================================================================================================================
@@ -120,10 +120,8 @@ Conteúdo e qualidade:
   - GitHub: conta ativa do gh deve ser gabrielsilva-sintetica (há outras contas logadas — iocusapp e
     gabrielsilva-aureacustodia — NUNCA use essas). Repositório previsto: gabrielsilva-sintetica/aprendizado-frontend
     (nome livre em 2026-10-23), PRIVADO como os demais da conta. Só público se o humano pedir.
-  - Chat principal da K2CON ("Controle"): sessão local_95af2cbc-7535-439e-a6c8-dfce7ea83cee. Recebe as listas de
-    aplicação de cada rodada por SendMessage. A K2CON está no main 00627f7 (redesenho "Cume") com a branch
-    feat/ux-parceiros-3 aguardando merge; não repita nas listas o que já está lá nem no backlog
-    (C:\dev\K2CON\docs\diario\execucoes\**\*--MELHORIAS.md).
+  - Chat do produto que aplica as lições: recebe as listas de cada rodada por SendMessage (o destinatário é
+    informado pelo humano). Não repita nas listas o que o produto já tem nem o backlog dele.
 
 ==================================================================================================================
 5. TAREFA A — fechar a 4ª rodada
@@ -132,7 +130,7 @@ Conteúdo e qualidade:
       com aceite das Tarefas A–D, e atualize-o a cada passo.
   A2. Integre o doc 23 já (README: tabela de docs e lista de clones em "Material bruto"; tópico 30: lista de docs,
       erratas do §4, mapa problema → guia, tabela de confiança; README das execuções). Só acrescente; não reescreva.
-  A3. Repasse ao Controle (SendMessage para local_95af2cbc-7535-439e-a6c8-dfce7ea83cee) as listas (a) MCPs/CLIs com JSON,
+  A3. Repasse ao chat do produto (SendMessage) as listas (a) MCPs/CLIs com JSON,
       (b) pacotes, (c) regras do §6 do doc 23 — primeira linha da mensagem dizendo o que é.
   A4. Quando o doc 24 terminar: mesma integração e mesmo repasse. Se ainda não terminou quando você chegar ao fim da
       Tarefa C, siga para a D e volte a ele na primeira pausa.
@@ -213,13 +211,13 @@ Para cada rodada R (5, 6, 7), na ordem:
       links §6, vídeos §7 (com o plano B), sites de grandes marcas §8 (desktop e 375 px, grade de observação,
       capturas no Drive `capturas` com o nome padrão e linha no inventário do DRIVE.md), apps §9 (sem instalar), MCPs
       §10 (aperto de mão com ferramentas/mcp-aperto-de-mao.mjs, versão ≥ 2 semanas, flags de coleta).
-  D5. O doc de cada rodada termina com "Aplicações para a K2CON" em três listas (a) MCPs/CLIs com JSON, (b) componentes/
-      pacotes, (c) regras do DESIGN_SYSTEM — e, para sites e apps, uma lista (d) "padrões de grandes marcas que valem
-      para o Portal de Parceiros", com o que é aplicável sem JS e com CSP estrita.
+  D5. O doc de cada rodada termina com "Lições gerais (sem cliente)" em três listas (a) MCPs/CLIs com JSON, (b) componentes/
+      pacotes, (c) regras do sistema de design — e, para sites e apps, uma lista (d) "padrões de grandes marcas que valem
+      para uma área logada", com o que é aplicável sem JS e com CSP estrita.
   D6. Fim da rodada: integração no índice (METODO §14) + tópico-guia novo se houver receita nova (sugestão: um tópico
       "padrões de grandes marcas: e-commerce, SaaS, moda e arte", criado na rodada 5 e ampliado nas 6 e 7) + catálogos
       das pastas novas (mcp/, links/, apis/, toolkits/, agente/) atualizados com o que a rodada trouxe.
-  D7. Repasse ao Controle (SendMessage para local_95af2cbc-7535-439e-a6c8-dfce7ea83cee) das listas (a)–(d).
+  D7. Repasse ao chat do produto (SendMessage) das listas (a)–(d).
   D8. Higiene (R12): apague transcrições, downloads e venvs do scratchpad; meça antes/depois.
   D9. Commit único da rodada ("docs: rodada R — <tema> (docs NN e NN+1)") → `git merge --no-ff rodada-0R` na main →
       `git push`. `git status` limpo antes de declarar a rodada pronta.
@@ -229,7 +227,7 @@ Para cada rodada R (5, 6, 7), na ordem:
 ==================================================================================================================
 9. CRITÉRIO DE PRONTO (da tarefa inteira)
 ==================================================================================================================
-  [ ] Docs 23 e 24 integrados; listas repassadas ao Controle.
+  [ ] Docs 23 e 24 integrados; listas repassadas ao chat do produto.
   [ ] Repositório gabrielsilva-sintetica/aprendizado-frontend criado (privado), main publicada, `git status` limpo.
   [ ] AGENTS.md/CLAUDE.md, README ("Como este repositório funciona", "Mapa do repositório"), repos_ref/MANIFESTO.md e os
       scripts de manifesto/clonagem no Git; DRIVE.md com a URL do repo e o inventário em dia; LEIA-ME no Drive.
@@ -246,6 +244,6 @@ Só nestes casos (e com a pergunta mais curta possível, já com sua recomendaç
   - o gh não está na conta gabrielsilva-sintetica ou não tem permissão de criar repositório;
   - o conector do Drive não está na conta silva.gab.music539@gmail.com ou recusa o upload;
   - um site/app só mostra o que importa depois de login, compra ou instalação;
-  - algo exigiria publicar o repositório como público, licenciar conteúdo de terceiros ou mexer na K2CON.
+  - algo exigiria publicar o repositório como público, licenciar conteúdo de terceiros ou mexer no repositório de um produto.
 Em todo o resto, decida, registre o porquê no MD de execução e siga.
 ```

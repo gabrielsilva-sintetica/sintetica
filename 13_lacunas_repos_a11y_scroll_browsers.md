@@ -357,3 +357,15 @@ Fontes: `gui-challenges/carousel/carousel.css` (usa `scroll-snap-stop: always` e
 ## Arquivos-fonte consultados
 `repos_ref/a11y-dialog/src/{a11y-dialog,dom-utils}.ts`; `repos_ref/focus-trap/index.js`; `repos_ref/aria-practices/content/patterns/{disclosure,menu-button,dialog-modal,carousel}/…`; `repos_ref/lenis/{README.md,packages/core/src/lenis.ts,packages/core/lenis.css,packages/react/README.md,packages/react/src/provider.tsx}`; `repos_ref/gsap/src/{gsap-core,ScrollTrigger}.js`; `repos_ref/motion/packages/framer-motion/src/utils/reduced-motion/*`; `repos_ref/scroll-timeline/{README.md,src/scroll-timeline-base.js}`; `repos_ref/lite-youtube-embed/src/lite-yt-embed.js`; `repos_ref/gui-challenges/carousel/carousel.css`.
 Web: MDN `overflow`; developer.chrome.com/docs/css-ui/scroll-driven-animations; polypane.app e gomakethings.com (sticky/overflow); api.webstatus.dev (tabela §4); web.dev blog "New to the web platform in January" (2026).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Grade responsiva e adaptação](design/conceitos/22-grade-responsiva.md) — Layout e composição de página
+- [Melhoria progressiva (sem JS obrigatório)](design/conceitos/38-melhoria-progressiva.md) — Qualidade e performance de front-end
+- [Acessibilidade: semântica, estrutura e nomes](design/conceitos/39-semantica-e-nomes.md) — Qualidade e performance de front-end
+- [Acessibilidade: teclado e foco](design/conceitos/40-teclado-e-foco.md) — Qualidade e performance de front-end
+- [Preferências do usuário: movimento, tema, contraste, tamanho e idioma](design/conceitos/41-preferencias-do-usuario.md) — Qualidade e performance de front-end
+<!-- indice:fim -->

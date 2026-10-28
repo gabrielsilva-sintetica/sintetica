@@ -1,5 +1,7 @@
 # toolkits/ — índice dos kits, scripts e skills do repositório
 
+> Sobe para: [índice geral](../README.md).
+
 O que já existe de reaproveitável, onde está e o que cada peça faz. Esta pasta **não duplica** nada: aponta para o
 lugar de cada toolkit. **Quem atualiza:** o orquestrador, quando uma rodada traz kit, script ou skill novo.
 
@@ -15,7 +17,7 @@ lugar de cada toolkit. **Quem atualiza:** o orquestrador, quando uma rodada traz
 | `mcp-aperto-de-mao.mjs` | testa um MCP stdio (nome, versão, ferramentas) | `node ferramentas/mcp-aperto-de-mao.mjs "npx -y <pacote>@<versão>"` |
 | `auditoria-botoes-campos.py` | grep de usabilidade: telas com mais de um primário, campos sem `autoComplete`/`inputMode` | `python -I ferramentas/auditoria-botoes-campos.py <app>` |
 | `auditoria-tabelas-largas.py` | tabelas com 7+ colunas e células com 3+ ações | `python -I ferramentas/auditoria-tabelas-largas.py <app>` |
-| `exemplo-k2con-*.mjs` (5) | exemplos de checagem de comportamento com Puppeteer/Playwright (envio único, `<details>`, `:user-invalid`, reduced motion, WebKit) | ver cabeçalho de cada um |
+| `exemplo-verificar-*.mjs`, `exemplo-webkit-gaveta.mjs` (6, genéricos) | exemplos de checagem de comportamento com Playwright, configurados por JSON (envio único, `<details>`, `:user-invalid`, reduced motion, WebKit); apoio em `exemplo-qa-comum.mjs` | ver cabeçalho de cada um e [ferramentas/README.md](../ferramentas/README.md) |
 | `medir-repo.py` | grep padronizado de um repositório (sem JS, CSP, reduced motion, a11y, deps) | `python -I ferramentas/medir-repo.py repos_ref/<nome>` |
 | `gerar-manifesto-repos-ref.mjs` | gera `repos_ref/MANIFESTO.md` | `node ferramentas/gerar-manifesto-repos-ref.mjs` |
 | `clonar-repos-ref.mjs` | reconstrói `repos_ref/` pelo manifesto | `node ferramentas/clonar-repos-ref.mjs [--fixar] [nomes]` |

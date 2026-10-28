@@ -24,7 +24,7 @@
 | Vídeos | **20**: 19 de 2025–2026; 1 de 2024-12 (C04, cartão de crédito), mantido por ser o único sobre erro de pagamento com texto-base claro |
 | Fontes | 2 transcrições oficiais (Apple) · 14 com texto-base oficial · 4 só com a descrição detalhada |
 | Canais | Baymard 12 · NN/g 3 · Apple Developer 2 · Android Developers (Google I/O 2026) 1 · CXL (Andy Crestodina) 1 · Boagworld (Paul Boag) 1 |
-| K2CON | lido o `main` em `d646ff0` (merge da `feat/ux-parceiros-3`), só leitura |
+| Produto real | Estudo de caso num produto real (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3). |
 
 ---
 
@@ -392,67 +392,60 @@ Citação: "Prioritize clarity over cleverness." (Boagworld)
 
 ---
 
-## 4. Aplicações para a K2CON (Portal de Parceiros)
+## 4. Lições gerais para páginas de conversão e cadastros (reescrita de 2026-10-28)
 
-> **Já existe e não se repete:**
-> - **`main` `d646ff0`:** redesenho "Cume" (DS §1.1); frentes ux-1, ux-2 e ux-3 já mescladas (DS §6): rótulo verbo + resultado, "(opcional)", erro antes do campo, `:user-invalid`, envio único, `autocomplete` só para dado de quem digita, campo isca para robôs, aviso "a K2CON nunca pede sua senha", `NestaPagina`, `Jornada`, política de Baseline, regras de IA (§6.1).
-> - **Backlog:** B1 (erro por campo e valores repostos), B2 (CNPJ alfanumérico), B4/B16, B5 (rastreador), B7, B8, B11 (dígitos agrupados), B15, B19, B20–B22; itens 9, 11, **12 (marca em `/entrar` e `/p/[slug]`, [DECISÃO])** e 17 do polimento.
-> - **Listas já repassadas:** doc 22 §6 (e-mail MJML, `role="status"`, limite de arquivo…), doc 23 §6 (Vitest, MSW, Sentry, **Umami no servidor**, **`flags` 4.3.1** para a próxima mudança grande, `formnovalidate`, desfazer…), doc 24 §4 (e-mails com a informação primeiro, glossário, **rubrica de erro sem "inválido"**, **catálogo de mensagens com dígito verificador no servidor**, passkeys, matriz de acessibilidade).
->
-> **Lido na K2CON, só leitura (`main` `d646ff0`):**
-> - a **conversão do Portal** acontece em três lugares: o formulário do link do parceiro `/p/[slug]` (lead de cliente), o `/seja-parceiro` (cadastro de parceiro em 5 etapas) e as **landing pages por parceiro**, publicadas à mão fora do Portal, com código que vira tag no RD Station e no Piperun (`admin/landing-pages/page.tsx`);
-> - a API já conta **cliques** e **leads** por link (`admin/parceiros/[id]/page.tsx:62`, "Cliques (não são leads)"), mas não há taxa de conversão exibida;
-> - `/p/[slug]` mostra só "Quero conhecer o {produto}" e "Indicação de {parceiro}" (`(publico)/p/[slug]/page.tsx:22–23`), pede **WhatsApp obrigatório sem dizer para quê** (`:29`) e não diz quando o contato vem; a página de obrigado diz só "vai entrar em contato" (`obrigado/page.tsx`);
-> - quando o envio de `/p/[slug]` falha, a API devolve a pessoa com **nome e telefone na URL** (`?nome=…&telefone=…`, `services/parceiros-api/src/rotas/publico.rs:345–353`);
-> - no `/seja-parceiro`, a **senha é pedida na etapa 4**, antes da confirmação do e-mail e da análise (`seja-parceiro/page.tsx:64–65`); o **tipo de parceria** é um `<select>` sem comparação entre os tipos (`:34`); para pessoa física, "Nome ou razão social" e "Nome do responsável" são os dois obrigatórios (`:41`, `:43`);
-> - em Meu cadastro, os dados de recebimento pedem **Beneficiário e CPF/CNPJ**, embora a nota diga que o beneficiário "deve ser o próprio parceiro" (`parceiro/cadastro/page.tsx:197–200`).
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico. Abria com o
+> inventário do que o produto já tinha, o backlog e uma leitura do código dele (rotas, linhas de arquivo, campos). O
+> MANIFESTO §3 proíbe estudo "para um cliente". Ficam as recomendações com os vídeos-fonte (C01–C20), escritas para
+> qualquer produto que converta em três lugares: uma página de destino com formulário curto, um cadastro em etapas e
+> páginas de campanha. Antes/depois no MD de execução da frente F.
 
 ### (a) Ferramentas e rotinas
 
-1. **Taxa de conversão por link e por LP** (C15, C14). Na gestão do parceiro, mostrar ao lado de "Cliques (não são leads)" a coluna **"Leads ÷ cliques"** e, quando houver, "Vendas ÷ leads", por origem (link ou QR). É conta sobre dados que a API já tem. Vira o KPI de qualquer mudança nas páginas de conversão.
-2. **Política de experimento antes do primeiro A/B** (C15), um parágrafo no DS. Por link de parceiro o tráfego é baixo [INFERÊNCIA: não medido], então:
-   - **A/B só no agregado** (todas as `/p/[slug]` juntas ou uma LP de produto com tráfego), usando o `flags` do doc 23 (b)6 para dividir;
+1. **Taxa de conversão por link e por página de campanha** (C15, C14). Na gestão do link de cada parceiro, mostrar ao lado dos cliques a coluna **"Leads ÷ cliques"** e, quando houver, "Vendas ÷ leads", por origem (link ou QR). É conta sobre dados que a API costuma já ter. Vira o KPI de qualquer mudança nas páginas de conversão.
+2. **Política de experimento antes do primeiro A/B** (C15), um parágrafo no sistema de design. Por link individual o tráfego é baixo [INFERÊNCIA: não medido], então:
+   - **A/B só no agregado** (todas as páginas de destino juntas ou uma página de produto com tráfego), usando um sistema de flags (doc 23 (b)6) para dividir;
    - hipótese, KPI, amostra e duração **escritos no MD antes** de ligar; sem espiar; conferir SRM no fim;
    - abaixo do tráfego mínimo, nada de A/B: teste de usabilidade com 5 pessoas e comparação antes × depois marcada como tal.
-3. **Auditoria de lacunas das LPs com IA, contra a persona** (C14), como tarefa do agente de otimização antes de publicar uma LP por parceiro: um prompt com o perfil do cliente do produto (consórcio, AutoCollection), as perguntas que ele faz, as objeções e as provas que a K2CON pode mostrar. Saída: lista de lacunas e de frases vagas. A IA não escreve o texto final; a persona é revisada por quem vende [INFERÊNCIA].
-4. **Auditoria de confiança das três páginas de conversão** (C20), numa sessão manual: em cada passo, a pergunta "você daria seus dados aqui?", com o nível da pirâmide que a página pede e o que ela já mostrou antes.
+3. **Auditoria de lacunas de páginas de campanha com IA, contra a persona** (C14), como tarefa do agente de otimização antes de publicar: um prompt com o perfil do cliente do produto, as perguntas que ele faz, as objeções e as provas que a empresa pode mostrar. Saída: lista de lacunas e de frases vagas. A IA não escreve o texto final; a persona é revisada por quem vende [INFERÊNCIA].
+4. **Auditoria de confiança das páginas de conversão** (C20), numa sessão manual: em cada passo, a pergunta "você daria seus dados aqui?", com o nível da pirâmide que a página pede e o que ela já mostrou antes.
 
 ### (b) Componentes e padrões
 
-1. **`/p/[slug]` como página de destino que converte** (C12, C03, C05, C20). Sem JS e sem mudar a API:
+1. **Página de destino que converte** (C12, C03, C05, C20). Sem JS e sem mudar a API:
    - acima do formulário, **3 a 5 tópicos** do que o produto resolve e uma frase curta de contexto (C06), em vez de só o nome do produto;
-   - ao lado do WhatsApp, **para que serve**: por exemplo, "Um especialista responde sua dúvida por aqui." Se não houver uso indevido, dizer isso também (texto a confirmar com a K2CON) [NÃO CONFIRMADO];
+   - ao lado do campo de WhatsApp, **para que serve**: por exemplo, "Um especialista responde sua dúvida por aqui." Se não houver uso indevido, dizer isso também (texto a confirmar com quem opera o canal) [NÃO CONFIRMADO];
    - **quando** o contato vem ("em até 1 dia útil", se for verdade) no formulário e na página de obrigado;
-   - **sem saídas** além de Privacidade e Segurança, que já existem.
+   - **sem saídas** além de Privacidade e Segurança.
 
-   A presença da marca do parceiro (logo, foto) nessa página depende da decisão 12 do polimento; aqui fica o argumento: o parceiro é o rosto que a pessoa conhece (C17, C20).
-2. **Tirar nome e telefone da URL no erro do `/p/[slug]`** (C03, C20). Hoje um envio recusado volta com `?nome=…&telefone=…`, que fica no histórico, nos logs e no `Referer`. Trocar por um cookie *flash* curto (HttpOnly, SameSite=Lax, alguns minutos) ou por uma Server Action que devolve os valores, como já desenhado para o B1. É privacidade e confiança, não só estética. Fica com o B1, mas vale **antes**, porque é página pública.
-3. **Senha só depois da confirmação do e-mail no `/seja-parceiro`** (C01, C20). A etapa 4 (senha e repetição) sai do formulário público. O link de confirmação leva a "Defina sua senha". O formulário cai de 5 para 4 etapas, e ninguém cria senha para um cadastro que ainda pode ser recusado. Depende da rota de confirmação na API [NÃO CONFIRMADO: fluxo da API não conferido].
-4. **Tipo de parceria com comparação** (C16, C13). Trocar o `<select>` sem explicação por opções de rádio (nativas, sem JS), cada uma com uma linha "para quem é" e "o que inclui". Se vier do link de um tipo (`?tipo=`), marcar esse tipo e manter os outros visíveis. O mesmo princípio do StoreKit: mostrar primeiro o plano certo para quem chega.
+   Mostrar a marca do parceiro (logo, foto) nessa página é uma decisão de marca; o argumento a favor: o parceiro é o rosto que a pessoa conhece (C17, C20).
+2. **Tirar nome e telefone da URL no erro do formulário** (C03, C20). Um envio recusado que volta com `?nome=…&telefone=…` deixa o dado no histórico, nos logs e no `Referer`. Trocar por um cookie *flash* curto (HttpOnly, SameSite=Lax, alguns minutos) ou por uma Server Action que devolve os valores. É privacidade e confiança, não só estética, e vale **antes** de qualquer refatoração de erro por campo, porque é página pública.
+3. **Senha só depois da confirmação do e-mail no cadastro público** (C01, C20). A etapa de senha e repetição sai do formulário público. O link de confirmação leva a "Defina sua senha". O formulário cai de 5 para 4 etapas, e ninguém cria senha para um cadastro que ainda pode ser recusado. Depende da rota de confirmação no servidor [NÃO CONFIRMADO: fluxo do servidor depende de cada produto].
+4. **Tipo de parceria (ou de plano) com comparação** (C16, C13). Trocar o `<select>` sem explicação por opções de rádio (nativas, sem JS), cada uma com uma linha "para quem é" e "o que inclui". Se vier do link de um tipo (`?tipo=`), marcar esse tipo e manter os outros visíveis. O mesmo princípio do StoreKit: mostrar primeiro o plano certo para quem chega.
 5. **Não pedir o que o sistema já sabe** (C02):
-   - **pessoa física** no `/seja-parceiro`: "Nome do responsável" vira opcional, com "(se for outra pessoa)"; vazio, o servidor copia o nome;
-   - **dados de recebimento**: como o beneficiário tem de ser o próprio parceiro, mostrar nome e documento já cadastrados como resumo e pedir só banco, agência, conta e Pix [INFERÊNCIA: a regra da API não foi conferida].
-6. **Bloco de dado sensível encapsulado** (C04): o formulário de recebimento ganha borda e fundo próprios, ícone de cadeado (decorativo, `aria-hidden`) e a nota de segurança que já existe dentro do bloco. A sensação de segurança aparece onde o dado é pedido.
-7. **Conferência local do dígito verificador de CPF e CNPJ** (C04), como melhoria no `app.js`, no `blur`, com a mesma mensagem que o servidor daria. Complementa o catálogo do doc 24 (b)2 (servidor) e precisa já aceitar letras no CNPJ (B2).
-8. **E-mails da indicação sempre com o código** (C17): todo e-mail sobre uma indicação, venda ou comissão leva o código (o mesmo da tela) e o link para ela. Prepara o rastreador do B5 e completa o doc 24 (b)1, que tratou só do assunto.
+   - **pessoa física** no cadastro: "Nome do responsável" vira opcional, com "(se for outra pessoa)"; vazio, o servidor copia o nome;
+   - **dados de recebimento**: se o beneficiário tem de ser o próprio titular da conta, mostrar nome e documento já cadastrados como resumo e pedir só banco, agência, conta e Pix [INFERÊNCIA: a regra de negócio precisa ser conferida em cada produto].
+6. **Bloco de dado sensível encapsulado** (C04): o formulário de recebimento ganha borda e fundo próprios, ícone de cadeado (decorativo, `aria-hidden`) e a nota de segurança dentro do bloco. A sensação de segurança aparece onde o dado é pedido.
+7. **Conferência local do dígito verificador de CPF e CNPJ** (C04), como melhoria no script, no `blur`, com a mesma mensagem que o servidor daria. Complementa o catálogo do doc 24 (b)2 (servidor) e precisa já aceitar letras no CNPJ alfanumérico.
+8. **E-mails da indicação sempre com o código** (C17): todo e-mail sobre uma indicação, venda ou comissão leva o código (o mesmo da tela) e o link para ela. Prepara o rastreio por código e completa o doc 24 (b)1, que tratou só do assunto.
 
-### (c) Regras para o DESIGN_SYSTEM
+### (c) Regras para um sistema de design
 
-1. **Dado pessoal diz para que serve** (C03): todo campo obrigatório de dado pessoal (telefone, WhatsApp, documento, data de nascimento) tem uma `ajuda` com o uso. Se o uso não justificar, o campo é opcional ou sai. Complementa o "(opcional)" do §6.
+1. **Dado pessoal diz para que serve** (C03): todo campo obrigatório de dado pessoal (telefone, WhatsApp, documento, data de nascimento) tem uma `ajuda` com o uso. Se o uso não justificar, o campo é opcional ou sai. Complementa o "(opcional)".
 2. **O caso da maioria é o padrão** (C02): se um dado costuma repetir outro, a opção "igual a…" vem marcada e os campos ficam escondidos. Sem JS, o servidor preenche e a tela mostra um resumo com "Alterar".
 3. **Pirâmide de confiança nas telas públicas** (C20): nenhuma página pede dado pessoal antes de dizer o que oferece; nenhuma pede dado financeiro antes da conta confirmada. Na revisão, cada formulário público declara o nível que pede.
 4. **Nada de dado pessoal na URL** (C03, C20): nem em redirect de erro, nem em link de e-mail. Valores repostos vêm por cookie *flash* ou estado do servidor. Vale para toda rota pública e logada.
 5. **Prova social só autêntica** (C09, C11, C20): depoimento com nome e permissão, número com fonte e data, nada de "só restam 3" ou contador inventado. Se um dia houver avaliações, a distribuição vem antes da média, clicável, e some com 5 ou menos.
-6. **Landing page de campanha é página de destino** (C12, C13): uma ação principal, sem menu de navegação, no máximo 3 tamanhos de destaque, rótulo perto do campo. Complementa a regra "um primário por tela" do §6.
-7. **Texto de produto em dois formatos** (C06): tópicos para escanear e parágrafo para entender, nas LPs e em material de apoio.
-8. **Informação de confiança onde as pessoas procuram** (C19): rodapé público com "Privacidade", "Segurança" e o canal oficial, com essas palavras. Se um dia houver regra de cancelamento ou devolução (consórcio), ela entra no rodapé e perto do botão.
+6. **Página de campanha é página de destino** (C12, C13): uma ação principal, sem menu de navegação, no máximo 3 tamanhos de destaque, rótulo perto do campo. Complementa a regra "um primário por tela".
+7. **Texto de produto em dois formatos** (C06): tópicos para escanear e parágrafo para entender, nas páginas de campanha e em material de apoio.
+8. **Informação de confiança onde as pessoas procuram** (C19): rodapé público com "Privacidade", "Segurança" e o canal oficial, com essas palavras. Se houver regra de cancelamento ou devolução, ela entra no rodapé e perto do botão.
 9. **Experimento tem ficha** (C15): hipótese, KPI, amostra, duração e resultado (ganhou, perdeu, inconclusivo) no MD da frente, com SRM conferido. Sem ficha, a mudança não é vendida como "teste".
 10. **Plano e tipo mostrados pelo contexto** (C16): quando houver escolha entre modalidades, a primeira opção é a que serve a quem chega, e a diferença entre elas está escrita.
 
 ### As 5 recomendações mais fortes
-1. **(b)2 + (c)4 Tirar nome e telefone da URL do `/p/[slug]`:** página pública, dado pessoal e correção pequena.
-2. **(b)1 + (c)1 `/p/[slug]` que responde, com "para que serve" no WhatsApp e quando vem o contato:** texto e marcação, sem API.
-3. **(a)1 Taxa de conversão por link:** os dados já existem e é a base para medir qualquer outra coisa.
+1. **(b)2 + (c)4 Tirar nome e telefone da URL do formulário público:** dado pessoal em página pública e correção pequena.
+2. **(b)1 + (c)1 Página de destino que responde, com "para que serve" no WhatsApp e quando vem o contato:** texto e marcação, sem API.
+3. **(a)1 Taxa de conversão por link:** os dados costumam existir e é a base para medir qualquer outra coisa.
 4. **(b)3 Senha depois da confirmação do e-mail:** formulário público mais curto e menos pedido antes da hora.
 5. **(b)5 + (c)2 Não pedir o que o sistema já sabe:** pessoa física e dados de recebimento.
 
@@ -460,12 +453,13 @@ Citação: "Prioritize clarity over cleverness." (Boagworld)
 1. (b)2 e (c)4, que são privacidade.
 2. (b)1, (c)1 e (c)3, que são texto.
 3. (a)1 e (a)2 juntos, para começar a medir antes de mudar mais.
-4. (b)5 e (b)6 na próxima frente de Meu cadastro.
-5. (b)3 e (b)4 numa frente da API com o cadastro público.
-6. O resto quando houver necessidade (avaliações, LP com A/B, pagamento).
+4. (b)5 e (b)6 na próxima revisão do cadastro.
+5. (b)3 e (b)4 numa frente de servidor com o cadastro público.
+6. O resto quando houver necessidade (avaliações, A/B de campanha, pagamento).
+
+Conceitos que generalizam estas lições: [59 — atrito](design/conceitos/59-atrito.md), [57 — prova e confiança](design/conceitos/57-prova-e-confianca.md), [60 — coerência de destino](design/conceitos/60-coerencia-de-destino.md), [61 — experimentação](design/conceitos/61-experimentacao.md), [28 — formulários](design/conceitos/28-formularios.md), [58 — preço e ancoragem](design/conceitos/58-preco-e-ancoragem.md).
 
 ---
-
 ## 5. Limites
 - **Transcrições do YouTube:** continuaram bloqueadas (`IpBlocked` no único pedido). Só a Apple publica transcrição oficial (C16, C17). Os outros 18 vídeos foram estudados pelo texto-base do mesmo autor ou instituição (14) ou só pela descrição detalhada (4: C06, C12, C14, C20). O que só foi dito no vídeo não foi visto [NÃO CONFIRMADO].
 - **Texto-base antigo:** os artigos da Baymard de C01–C04, C07, C08, C09 e C19 são de 2017 a 2023, com dados atualizados em parte (2024–2026). Os vídeos são de 2024-12 a 2026-01 e, pela descrição, resumem esses artigos.
@@ -477,7 +471,7 @@ Citação: "Prioritize clarity over cleverness." (Boagworld)
   - **preço e planos:** só o lado de apresentação de planos da Apple (C16); não achei vídeo de 2025–2026 sobre página de preço com texto-base (os do Boagworld sobre preço são de 2020);
   - **mobile commerce:** espalhado em C01, C02, C07, C08, C10, C17 e C18; nenhum vídeo só sobre isso.
 - **Fora de propósito:** vídeos de agência e de "dicas de Shopify" sem pesquisa por trás; palestras da Baymard de 2014–2020 (CXL, VWO, Segmentify) por serem antigas.
-- **K2CON:** nada foi alterado nem testado. Os achados [LIDO] vêm de leitura e grep no `main` `d646ff0`. O tráfego dos links de parceiro não foi medido.
+- **Produto real:** nada foi alterado nem testado. Os achados [LIDO] vêm de leitura e grep do código dele (identidade omitida). O tráfego dos links de indicação não foi medido.
 
 ## 6. Fontes (acessadas em 2026-10-23)
 - **Vídeos:** os 20 da §0, com link, canal, data de publicação, duração, descrição e capítulos (via `yt-dlp` 2026.8.19, `--write-info-json`).
@@ -487,9 +481,28 @@ Citação: "Prioritize clarity over cleverness." (Boagworld)
   - nngroup.com: `/articles/principles-visual-design/`, `/articles/commitment-levels/`, `/contents/self-paced-courses/ab-testing-a-complete-guide/`, `/videos/destination-pages-vs-transition-pages/` (só resumo), `/articles/web-ux-study-guide/`;
   - developers.googleblog.com/en/the-latest-updates-to-google-pay/.
 - **Busca de apoio (resumos de terceiros, marcados [NÃO CONFIRMADO] quando usados):** WebSearch sobre Andy Crestodina (marketingprofs.com, convinceandconvert.com) e sobre a Baymard (frete, Luhn, distribuição).
-- **K2CON, só leitura (`main` `d646ff0`):**
-  - `docs/arquitetura/DESIGN_SYSTEM.md` (§1.1, §4.2, §6, §6.1, §9, §11);
-  - `docs/diario/execucoes/arquivo/*--MELHORIAS.md` (polimento, ux-1, ux-2, ux-3);
-  - `apps/parceiros/app/(publico)/p/[slug]/page.tsx` e `obrigado/page.tsx`, `(publico)/seja-parceiro/page.tsx`, `admin/landing-pages/page.tsx`, `admin/parceiros/[id]/page.tsx`, `parceiro/cadastro/page.tsx`;
-  - `services/parceiros-api/src/rotas/publico.rs` (envio do link e página de obrigado).
+- **Produto real, só leitura:** documento de sistema de design, registros de melhorias, páginas de captação, cadastro e gestão de links, e o endpoint de envio (caminhos omitidos, MANIFESTO §3).
 - **Para não repetir:** docs 22 §6, 23 §6 e 24 §4; `links/videos-ux.md` (71 IDs).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Processo de design e brief](design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+- [Fluxo e tarefa](design/conceitos/26-fluxo-e-tarefa.md) — UX design
+- [Formulários (como pedir: campo, rótulo, ordem, validação)](design/conceitos/28-formularios.md) — UX design
+- [Erro e recuperação (prevenir, mostrar, corrigir, desfazer)](design/conceitos/30-erro-e-recuperacao.md) — UX design
+- [Especificidade: número, data, custo](design/conceitos/50-especificidade.md) — Copywriting aplicado
+- [Microcopy de ação e rótulo](design/conceitos/51-microcopy-de-acao.md) — Copywriting aplicado
+- [Mensagens de erro e de sistema](design/conceitos/52-mensagens-de-erro-e-sistema.md) — Copywriting aplicado
+- [Objeção e resposta](design/conceitos/53-objecao-e-resposta.md) — Copywriting aplicado
+- [Texto escaneável e legível](design/conceitos/54-texto-escaneavel.md) — Copywriting aplicado
+- [Ordem do argumento](design/conceitos/55-ordem-do-argumento.md) — Conversão e posicionamento
+- [Prova e confiança](design/conceitos/57-prova-e-confianca.md) — Conversão e posicionamento
+- [Preço e ancoragem](design/conceitos/58-preco-e-ancoragem.md) — Conversão e posicionamento
+- [Atrito: pedir pouco](design/conceitos/59-atrito.md) — Conversão e posicionamento
+- [Coerência de destino (anúncio → página)](design/conceitos/60-coerencia-de-destino.md) — Conversão e posicionamento
+- [Experimentação (A/B)](design/conceitos/61-experimentacao.md) — Conversão e posicionamento
+- [Decisão registrada e medição (os pares do treino)](design/conceitos/64-decisao-registrada-e-medicao.md) — Processo (transversal)
+<!-- indice:fim -->

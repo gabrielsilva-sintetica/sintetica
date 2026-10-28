@@ -1,5 +1,7 @@
 # Geração de imagens, vetores e componentes visuais (Nano Banana, Antigravity, agentes gerenciados)
 
+> Sobe para: [toolkits/](../README.md).
+
 > Kit criado em 2026-10-24 (rodada 8, [doc 31](../../31_rodada8_videos.md)). Serve para que uma branch do kit de front-end
 > seja executada no **Google Antigravity** (ou por API, num agente gerenciado do Gemini) aproveitando o **Nano Banana**:
 > imagem de alta resolução (até 4K), texto legível dentro da imagem, edição por conversa e até 14 referências.

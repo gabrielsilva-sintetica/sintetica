@@ -27,7 +27,7 @@
 | Canais | Figma (Config 2025 e 2026, Schema 2025) 6 · NN/g 3 · Chrome for Developers 1 · Kevin Powell 1 · Web Dev Simplified 1 · Joy of Code 1 · Baremetrics 1 · Remy Development 2 · ThrillX 1 · WebAIM (Rob Carr) 1 · Cloudways (Amber Hinds) 1 · AAArdvark 1 · Øredev 1 · JNation 1 · Frontend Nation 1 · Fireship 1 · Jesse Showalter 1 · Eric Tech 1 · Jack Roberts 1 · Lukas Margerie 1 · AI Edge Mastery 1 · Khushi Darbar 1 |
 | Computação | 2 VMs de CPU do Colab (a 1.ª foi bloqueada pelo YouTube depois de 18 vídeos e trocada; ver §5); busca, legendas e quadros na VM; leitura e escrita aqui |
 | Toolkits novos | [`toolkits/estudo-de-videos/`](toolkits/estudo-de-videos/README.md) (terceirização) e [`toolkits/geracao-de-imagens/`](toolkits/geracao-de-imagens/README.md) (Nano Banana, Antigravity, agente gerenciado, vetorização) |
-| K2CON | lido o `main` em `4029529` (já com o DS §6.2 "Escrita" e o dado pessoal fora da URL), só leitura |
+| Produto real | Estudo de caso num produto real (Next + RSC; só leitura, 2026-10-23); detalhes do produto omitidos (MANIFESTO §3). |
 
 ---
 
@@ -323,7 +323,7 @@ Unlearn (Tejas Kumar, DataStax) · 2025-06-24 · 28:16 · <https://www.youtube.c
 4. **Busca em linguagem natural** ("filmes com protagonista feminina forte") acha o que a busca por palavra-chave da Netflix não acha.
 5. **Suporte que entrega a ação, não instruções:** em vez de "clique aqui, depois ali", o próprio formulário de redefinir senha aparece na conversa.
 6. **Tese (opinião dele):** a interface de chat é mais acessível por natureza (voz para quem não vê, texto para quem não ouve), e com MCP "qualquer coisa com API ganha outro front-end". Ele expõe um fluxo do Langflow como servidor MCP e o Claude Desktop marca um workshop na agenda.
-7. [INFERÊNCIA] A conclusão "o site vai acabar" é dele e contraria a linha da base: IA em segundo plano, não troca de tela por chat (doc 28 S15, DS da K2CON §6.1). O que se aproveita: **stream de listas**, **resposta que vira ação** e **API limpa** para que agentes usem o produto.
+7. [INFERÊNCIA] A conclusão "o site vai acabar" é dele e contraria a linha da base: IA em segundo plano, não troca de tela por chat (doc 28 S15, regra de IA do sistema de design de um produto real). O que se aproveita: **stream de listas**, **resposta que vira ação** e **API limpa** para que agentes usem o produto.
 
 ### 1.6 Design systems, tokens e o Figma de 2026
 
@@ -488,7 +488,7 @@ Khushi Darbar · 2025-12-16 · 6:27 · <https://www.youtube.com/watch?v=XcyVnia0
 ## 2. Síntese por tema
 
 ### 2.1 Escrita e landing page
-- **A palavra é material de design**, organizada como o design system: voz e tom → termos e verbos → padrões de conteúdo (R01). Isso confirma o glossário e a rubrica de erro que a K2CON já aplicou (DS §6.2).
+- **A palavra é material de design**, organizada como o design system: voz e tom → termos e verbos → padrões de conteúdo (R01). Isso confirma o glossário e a rubrica de erro que um produto real já aplicou.
 - **O título diz o trabalho, não a visão**, e a imagem do produto confirma; com IA, ela vira o motivo para trocar, não o título (R02, R03). Benefício no título e o "o que é" no subtítulo (R04).
 - **Uma frase igual em todo lugar:** título da página, meta description, JSON-LD, `llms.txt` e cabeçalho. Buscadores e IA montam a descrição a partir dessas fontes (R02, R03).
 - **Primeira dobra:** benefício, o que é, prova, botão, o que tira o medo, imagem (R04). Prova **verificável** (fonte, nome, foto), nunca logo repetido (R04).
@@ -579,82 +579,77 @@ Khushi Darbar · 2025-12-16 · 6:27 · <https://www.youtube.com/watch?v=XcyVnia0
 
 ---
 
-## 4. Aplicações para a K2CON (Portal de Parceiros)
+## 4. Lições gerais para qualidade contínua, agentes de design e telas de espera (reescrita de 2026-10-28)
 
-> **Já existe e não se repete:**
-> - **`main` `4029529`:**
->   - DS §1.1 ("Cume"), §4.2, §6, §6.1 (IA), §6.2 (escrita, rubrica de erro, e-mail pela ação, "Revisado em", `formnovalidate`, **dado pessoal fora da URL**, código com letras fora de `type="number"`);
->   - política de Baseline (anchor positioning "não usar", invoker commands "recente");
->   - scripts de QA: axe, Lighthouse, WebKit, `seo-crawl.mjs` (`llms.txt`, canonical) e `brand-kit.mjs` (favicon e OG a partir da marca).
-> - **Backlog:** B1, B2, B4/B16, B5, B7, B8, B10, B11, B15, B19, B20–B22; polimento 9, 11, 12, 17.
-> - **Listas já repassadas:** docs 22 §6, 23 §6, 24 §4, 25 §8, 26 §4, 27 §8 e 28 §4 (inclusive `llms.txt`, prova com contexto, "o que acontece depois", cartões de rádio, carrossel com pausa, `EstadoVazio` com tipo, inventário de avisos, ações em lote).
->
-> **Lido na K2CON, só leitura:**
-> - há **74** ocorrências de "inválid…/incorret…" em `apps/parceiros/app` e `services/parceiros-api/src` [MEDIDO: `grep -c`], e o DS §6.2 manda reescrevê-las com o B1;
-> - não há embed de vídeo (o "youtube" de `admin/canais` é só um tipo de canal);
-> - o DS §6 justifica os botões empilhados abaixo de 640 px pela "zona do polegar".
+> **Nota de edição (2026-10-28):** esta seção era a aplicação a um produto específico e abria com o
+> inventário do que o produto já tinha, o backlog e uma contagem feita no código dele ("74 ocorrências de
+> 'inválid…/incorret…'", [MEDIDO] só naquele repositório). O MANIFESTO §3 proíbe estudo "para um cliente". Ficam as
+> recomendações, com os vídeos-fonte (R02–R30), escritas para qualquer produto com sistema de design, QA em CI e
+> agentes de design. A contagem do produto foi trocada pelo método (contar por padrão proibido, guardar o número).
+> Antes/depois no MD de execução da frente F.
 
 ### (a) Ferramentas e rotinas
-1. **Catraca de padrões no CI** (R21): `scripts/qa/catraca.mjs` conta, por padrão, as ocorrências que o DS proíbe e guarda os números em `scripts/qa/catraca.json`. Se algum número **subir**, o PR falha; se cair, o arquivo é atualizado no mesmo PR. Primeiros padrões:
-   - "inválid…/incorret…" (hoje 74);
+1. **Catraca de padrões no CI** (R21): um script de QA conta, por padrão, as ocorrências que o sistema de design proíbe e guarda os números num JSON versionado. Se algum número **subir**, o PR falha; se cair, o arquivo é atualizado no mesmo PR. Primeiros padrões:
+   - "inválid…/incorret…" em mensagens de erro (contar com `grep -c` e registrar o número inicial de cada produto);
    - `type="number"` em campo de código;
-   - cor literal fora do `tokens.css`;
+   - cor literal fora do arquivo de tokens;
    - `outline: none` fora dos utilitários.
 
    Vale para pessoas **e** agentes, que contornam aviso mas não contornam teste.
-2. **Avaliação por IA no formato "classifica, não julga"** (R08), para quando um agente revisar telas do Portal (a skill `web-design-guidelines` já existe):
+2. **Avaliação por IA no formato "classifica, não julga"** (R08), para quando um agente revisar telas:
    - o agente só **descreve o padrão** que vê ("erro abaixo do campo", "três primários na tela");
-   - a decisão de certo ou errado vem do **DS escrito**;
+   - a decisão de certo ou errado vem do **sistema de design escrito**;
    - antes de confiar, medir a taxa de acerto do agente em 10 telas já revisadas por gente.
-3. **SEQ e SUS na sessão manual de acessibilidade e usabilidade** (R07), complementando a matriz de tarefas do doc 24 (a)1: depois de cada tarefa (entrar com 2FA, indicar, ver comissões, enviar documento) a pessoa dá a nota de 1 a 7; no fim, o SUS. Os números entram no MD da frente.
-4. **Amostra fixa para avaliar em ciclos** (R09): cada ciclo de QA cobre **um template de cada tipo** (lista, detalhe, formulário, painel, página pública) e **os componentes interativos** (gaveta de filtros, menu `<details>` do celular, `ConfirmarEnvio`, `NestaPagina`), em vez de "todas as telas" de uma vez.
+3. **SEQ e SUS na sessão manual de acessibilidade e usabilidade** (R07), complementando a matriz de tarefas do doc 24 (a)1: depois de cada tarefa (entrar com 2FA, criar um registro, ver uma lista, enviar documento) a pessoa dá a nota de 1 a 7; no fim, o SUS. Os números entram no MD da frente.
+4. **Amostra fixa para avaliar em ciclos** (R09): cada ciclo de QA cobre **um template de cada tipo** (lista, detalhe, formulário, painel, página pública) e **os componentes interativos** (gaveta de filtros, menu `<details>` do celular, confirmação de envio, sumário da página), em vez de "todas as telas" de uma vez.
 
 ### (b) Componentes e padrões
-1. **"Enviando…" só depois de 300 ms** (R16): o envio único do `public/app.js` mostra "Enviando…" no clique (DS §6). Com um `setTimeout` de 300 ms (limpo quando a resposta chega), o envio rápido não pisca. O envio único continua igual.
-2. **Espera longa com progresso que muda** (R16, R17), para o B10 (importação): em vez de um indicador fixo, a página de status mostra a etapa atual ("lendo o arquivo", "conferindo 120 de 480 linhas") e, passado o tempo esperado, "está demorando mais que o normal; você pode sair, avisamos por e-mail".
-3. **Explicação no ponto da decisão** (R05) para os termos que o DS §6.2 já definiu: onde "cota", "parcela da comissão" ou "repasse" aparecem num formulário ou numa coluna, uma dica curta em `<details>` (sem JS) ou o texto de ajuda do `Campo`, e não só o glossário à parte.
-4. **Uma frase única do que o Programa de Parceiros é** (R02, R03), igual no `<title>`, na meta description, no JSON-LD e no `llms.txt` das páginas públicas (`/seja-parceiro`, `/p/[slug]`), conferida pelo `seo-crawl.mjs`.
+1. **"Enviando…" só depois de 300 ms** (R16): o script de envio único mostra "Enviando…" no clique. Com um `setTimeout` de 300 ms (limpo quando a resposta chega), o envio rápido não pisca. O envio único continua igual.
+2. **Espera longa com progresso que muda** (R16, R17), para importações em lote: em vez de um indicador fixo, a página de status mostra a etapa atual ("lendo o arquivo", "conferindo 120 de 480 linhas") e, passado o tempo esperado, "está demorando mais que o normal; você pode sair, avisamos por e-mail".
+3. **Explicação no ponto da decisão** (R05) para os termos que o sistema de design já definiu: onde "cota", "parcela da comissão" ou "repasse" aparecem num formulário ou numa coluna, uma dica curta em `<details>` (sem JS) ou o texto de ajuda do campo, e não só o glossário à parte.
+4. **Uma frase única do que o programa ou produto é** (R02, R03), igual no `<title>`, na meta description, no JSON-LD e no `llms.txt` das páginas públicas, conferida por um rastreador de SEO (crawl) no CI.
 
-### (c) Regras para o DESIGN_SYSTEM
-1. **Regra que importa é inevitável** (R21): toda proibição nova do DS nasce com o jeito de ser checada (lint, teste, catraca do (a)1); documento sozinho é sugestão.
+### (c) Regras para um sistema de design
+1. **Regra que importa é inevitável** (R21): toda proibição nova do sistema de design nasce com o jeito de ser checada (lint, teste, catraca do (a)1); documento sozinho é sugestão.
 2. **"Zona do polegar" revista** (R30): a regra dos botões empilhados em largura total abaixo de 640 px continua (alvo grande, ordem clara), mas o motivo passa a ser **alvo grande e ordem de leitura**, não o arco do polegar. A ação principal fica onde a pessoa já está lendo; ação rara (excluir, configurar) longe dos cantos de toque fácil.
 3. **Atualização otimista só no reversível e sem dinheiro** (R16): marcar como lido, arquivar com "Desfazer" (doc 23 (c)6); nunca em aprovar, pagar, enviar documento ou qualquer coisa que a API possa recusar por regra.
-4. **IA na revisão de telas: hipótese, nunca correção** (R08, R24): sugestão de agente ou de imagem anotada vira item do MELHORIAS com "fonte: IA, não verificado" até alguém conferir no DS e na tela.
+4. **IA na revisão de telas: hipótese, nunca correção** (R08, R24): sugestão de agente ou de imagem anotada vira item da lista de melhorias com "fonte: IA, não verificado" até alguém conferir no sistema de design e na tela.
 5. **Tokens no formato DTCG quando houver arquivo no Figma** (R19): a especificação ficou estável (out./2025) e o Figma importa e exporta nela. Atualiza o doc 22 (b)8 (Style Dictionary só quando e-mail ou PDF precisarem): o gatilho agora também é "um arquivo de design ou ferramenta de IA precisar dos tokens".
 6. **Política de Baseline reconferida** [MEDIDO: webstatus.dev, 2026-10-24]: `sibling-index()`/`sibling-count()` entram como "recente" (desde 2026-08-18). Anchor positioning, select customizável, `popover="hint"`, `closedby`, `text-box`, `corner-shape` e `if()` continuam "limitados": a regra atual vale.
 
-### (d) Branches no Antigravity com o Nano Banana (pedido do humano)
-1. **Kit de contexto para agentes de design** (R22, R23, R26–R28), uma pasta `docs/arquitetura/agentes/` com:
-   - `guidelines.md`: caráter do Portal (densidade, superfícies, grafite e creme, um primário por tela) e a ordem de leitura;
-   - `discovery.md`: onde está cada componente do `@k2con/ui`, a vitrine e os tokens, e **como verificar**;
+### (d) Branches de rascunho com agentes de design e geração de imagem
+1. **Kit de contexto para agentes de design** (R22, R23, R26–R28), uma pasta de arquitetura para agentes com:
+   - `guidelines.md`: caráter do produto (densidade, superfícies, cores base, um primário por tela) e a ordem de leitura;
+   - `discovery.md`: onde está cada componente, a vitrine e os tokens, e **como verificar**;
    - `setup.md`: imports, CSP sem `style`, sem JS obrigatório.
 
-   É o que permite rodar uma branch de rascunho no Antigravity, no Stitch ou no Make **dentro do sistema**, com a skill de conformidade do (d)3. Os três arquivos são **gerados a partir do DS**, não escritos de novo (o DS continua a fonte).
+   É o que permite rodar uma branch de rascunho em uma ferramenta de agente (Antigravity, Stitch, Make) **dentro do sistema**, com a skill de conformidade do (d)3. Os três arquivos são **gerados a partir do sistema de design**, não escritos de novo (o sistema continua a fonte).
 2. **Assets que valem gerar** (kit `toolkits/geracao-de-imagens/`):
-   - **ilustrações do `EstadoVazio` com tipo** (doc 27 (b)1), no estilo linear dos ícones atuais, **vetorizadas** e com `currentColor`;
-   - **variações de direção** para o painel do B4/B16, antes de decidir os gráficos;
-   - **fundo** da imagem de compartilhamento das páginas públicas, com o texto e a marca oficiais por cima, montados pelo `brand-kit.mjs`.
+   - **ilustrações de estado vazio por tipo** (doc 27 (b)1), no estilo linear dos ícones atuais, **vetorizadas** e com `currentColor`;
+   - **variações de direção** para um painel, antes de decidir os gráficos;
+   - **fundo** da imagem de compartilhamento das páginas públicas, com o texto e a marca oficiais por cima, montados por um script de kit de marca (favicon e OG).
 
    **Nunca:** logo (o arquivo oficial é obrigatório), foto de "parceiro" ou de "cliente", número ou texto de produto na imagem.
-3. **Skill de conformidade antes de aceitar uma branch de assets ou de rascunho** (R23): confere se cada elemento usa componente do `@k2con/ui` e token da camada 2, dá nota e só aceita acima do limite combinado. O resultado volta ao Claude Code, que integra, mede LCP e contraste e registra no MD.
-4. **Crítica anotada como triagem semanal** (R24 + (c)4): captura a 375 px e 1440 px de uma tela por semana → o Nano Banana Pro anota → alguém filtra pelo DS → o que sobra vira item do MELHORIAS.
+3. **Skill de conformidade antes de aceitar uma branch de assets ou de rascunho** (R23): confere se cada elemento usa componente da biblioteca e token da camada 2, dá nota e só aceita acima do limite combinado. O resultado volta ao agente de código, que integra, mede LCP e contraste e registra no MD.
+4. **Crítica anotada como triagem semanal** (R24 + (c)4): captura a 375 px e 1440 px de uma tela por semana → o Nano Banana Pro anota → alguém filtra pelo sistema de design → o que sobra vira item da lista de melhorias.
 
 ### As 5 recomendações mais fortes
-1. **(a)1 Catraca no CI**, começando pelas 74 mensagens com "inválido/incorreto": barato, vale para agentes, sustenta o B1.
-2. **(d)1 Kit de contexto para agentes**, gerado do DS: condição para qualquer branch no Antigravity, Stitch ou Make sair "no sistema".
+1. **(a)1 Catraca no CI**, começando pelas mensagens com "inválido/incorreto": barato, vale para agentes, sustenta a validação por campo.
+2. **(d)1 Kit de contexto para agentes**, gerado do sistema de design: condição para qualquer branch de rascunho sair "no sistema".
 3. **(b)1 + (b)2 "Enviando…" com 300 ms e espera longa com progresso**: percepção de velocidade sem mudar a API.
 4. **(a)2 + (c)4 IA que classifica e não julga**, com a saída tratada como hipótese.
-5. **(c)2 Zona do polegar revista**: corrige o motivo de uma regra que já está no DS.
+5. **(c)2 Zona do polegar revista**: corrige o motivo de uma regra comum.
 
 **Ordem sugerida:**
 1. (a)1 e (c)1, num PR de QA.
 2. (b)1, (c)2 e (c)6, que são pequenos.
-3. (d)1 e (d)3, antes da primeira branch no Antigravity.
+3. (d)1 e (d)3, antes da primeira branch de rascunho com agente.
 4. (a)3 e (a)4 na próxima sessão manual de QA.
-5. (b)2 junto do B10; (b)3 e (b)4 na revisão de textos com o B1; (d)2 e (d)4 quando houver branch de assets.
+5. (b)2 junto de uma importação em lote; (b)3 e (b)4 na revisão de textos; (d)2 e (d)4 quando houver branch de assets.
+
+Conceitos que generalizam estas lições: [64 — decisão registrada e medição](design/conceitos/64-decisao-registrada-e-medicao.md), [46 — sistema de design](design/conceitos/46-sistema-de-design.md), [35 — resposta à interação](design/conceitos/35-resposta-a-interacao.md), [29 — estados e retorno](design/conceitos/29-estados-e-retorno.md), [48 — imagem, ilustração e iconografia](design/conceitos/48-imagem-ilustracao-e-iconografia.md), [33 — toque e modos de entrada](design/conceitos/33-toque-e-modos-de-entrada.md).
 
 ---
-
 ## 5. Método desta rodada: computação terceirizada (o que deu certo, o que falhou, o que virou regra)
 
 | Etapa | Onde rodou | Resultado [MEDIDO] |
@@ -684,7 +679,7 @@ Khushi Darbar · 2025-12-16 · 6:27 · <https://www.youtube.com/watch?v=XcyVnia0
 - **Antigravity:** onde a IDE salva as imagens e a cota do Nano Banana não são documentados; as pastas de regra e de workflow (`.agents/`) vêm de fontes de terceiros [NÃO CONFIRMADO].
 - **Vídeos com publicidade ou tom comercial** (R26, R27, R28, R29) foram usados pelo método que mostram; as promessas de ganho não foram verificadas.
 - **Temas pedidos pelo PLANO e cobertos de leve:** formulário multietapa (os candidatos eram tutoriais de código sem pesquisa); mobile (só R30).
-- **K2CON:** nada alterado nem testado; números por `grep` no `main` `4029529`.
+- **Produto real:** nada alterado nem testado; números por `grep` no código dele (identidade omitida).
 
 ## 7. Fontes (acessadas em 2026-10-24)
 - **Vídeos:** os 30 da §0; metadados, descrição, capítulos e legenda pela VM do Colab (`youtube-transcript-api` 1.2.4, `yt-dlp` 2026.8.19); quadros do R24 pelo `vm_quadros.py`.
@@ -694,5 +689,46 @@ Khushi Darbar · 2025-12-16 · 6:27 · <https://www.youtube.com/watch?v=XcyVnia0
 - **Nano Banana e Antigravity:** ai.google.dev/gemini-api/docs/image-generation; antigravity.google/blog/nano-banana-pro; github.com/google-gemini/cookbook `quickstarts/Get_started_managed_agents.ipynb` (link do humano); fontes de terceiros sobre `.agents/rules` e workflows.
 - **Baseline:** api.webstatus.dev/v1/features (anchor-positioning, customizable-select, popover-hint, interestfor, scroll-markers, dialog-closedby, invoker-commands, sibling-count, text-box, corner-shape, if).
 - **Versões no PyPI:** `google-genai` (2.29.0, de 2026-10-07) e `vtracer` (0.6.15).
-- **K2CON, só leitura (`main` `4029529`):** `docs/arquitetura/DESIGN_SYSTEM.md` (§6, §6.2), `scripts/qa/README.md`, `admin/canais/page.tsx`, grep de "inválido/incorreto" e de iframes.
+- **Produto real, só leitura:** sistema de design, README de QA, grep de "inválido/incorreto" e de iframes (caminhos omitidos).
 - **Para não repetir:** `links/videos-ux.md` (111 IDs), notas da sessão 7B (IDs do doc 30), docs 22–28 (listas de aplicação).
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## Conceitos do índice
+
+O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
+
+- [Espaço negativo e figura/fundo](design/conceitos/03-espaco-negativo.md) — Design gráfico
+- [Contraste](design/conceitos/07-contraste.md) — Design gráfico
+- [Gestalt (proximidade, similaridade, região comum, continuidade, fechamento, figura/fundo, simetria)](design/conceitos/11-gestalt.md) — Design gráfico
+- [Ritmo e repetição](design/conceitos/12-ritmo-e-repeticao.md) — Design gráfico
+- [Hierarquia](design/conceitos/14-hierarquia.md) — Design gráfico
+- [Processo de design e brief](design/conceitos/16-processo-e-brief.md) — Processo (transversal)
+- [Primeira dobra e herói](design/conceitos/19-primeira-dobra-e-heroi.md) — Layout e composição de página
+- [Estrutura e sequência de seções](design/conceitos/20-estrutura-e-sequencia-de-secoes.md) — Layout e composição de página
+- [Carga cognitiva e decisão](design/conceitos/24-carga-cognitiva-e-decisao.md) — UX design
+- [Estados e retorno (vazio, carregando, sucesso, parcial)](design/conceitos/29-estados-e-retorno.md) — UX design
+- [Toque e modos de entrada (dedo, mouse, teclado, voz)](design/conceitos/33-toque-e-modos-de-entrada.md) — UX design
+- [Velocidade de carga e orçamento de peso (LCP)](design/conceitos/34-velocidade-de-carga.md) — Qualidade e performance de front-end
+- [Resposta à interação (INP) e desempenho percebido](design/conceitos/35-resposta-a-interacao.md) — Qualidade e performance de front-end
+- [Estabilidade visual (CLS)](design/conceitos/36-estabilidade-visual.md) — Qualidade e performance de front-end
+- [Melhoria progressiva (sem JS obrigatório)](design/conceitos/38-melhoria-progressiva.md) — Qualidade e performance de front-end
+- [Acessibilidade: semântica, estrutura e nomes](design/conceitos/39-semantica-e-nomes.md) — Qualidade e performance de front-end
+- [Acessibilidade: teclado e foco](design/conceitos/40-teclado-e-foco.md) — Qualidade e performance de front-end
+- [Encontrabilidade: SEO técnico e superfície para agentes](design/conceitos/43-encontrabilidade.md) — Qualidade e performance de front-end
+- [Voz e tom](design/conceitos/45-voz-e-tom.md) — Branding
+- [Sistema de design: do brandbook aos tokens](design/conceitos/46-sistema-de-design.md) — Branding
+- [Consistência e arquitetura de marca](design/conceitos/47-consistencia-e-arquitetura-de-marca.md) — Branding
+- [Título que diz o trabalho](design/conceitos/49-titulo-que-diz-o-trabalho.md) — Copywriting aplicado
+- [Especificidade: número, data, custo](design/conceitos/50-especificidade.md) — Copywriting aplicado
+- [Microcopy de ação e rótulo](design/conceitos/51-microcopy-de-acao.md) — Copywriting aplicado
+- [Mensagens de erro e de sistema](design/conceitos/52-mensagens-de-erro-e-sistema.md) — Copywriting aplicado
+- [Objeção e resposta](design/conceitos/53-objecao-e-resposta.md) — Copywriting aplicado
+- [Texto escaneável e legível](design/conceitos/54-texto-escaneavel.md) — Copywriting aplicado
+- [Ordem do argumento](design/conceitos/55-ordem-do-argumento.md) — Conversão e posicionamento
+- [Chamada para ação](design/conceitos/56-chamada-para-acao.md) — Conversão e posicionamento
+- [Prova e confiança](design/conceitos/57-prova-e-confianca.md) — Conversão e posicionamento
+- [Preço e ancoragem](design/conceitos/58-preco-e-ancoragem.md) — Conversão e posicionamento
+- [Coerência de destino (anúncio → página)](design/conceitos/60-coerencia-de-destino.md) — Conversão e posicionamento
+- [Pesquisa e teste com usuários](design/conceitos/63-pesquisa-e-teste-com-usuarios.md) — Processo (transversal)
+- [Decisão registrada e medição (os pares do treino)](design/conceitos/64-decisao-registrada-e-medicao.md) — Processo (transversal)
+<!-- indice:fim -->
