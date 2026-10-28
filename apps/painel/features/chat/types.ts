@@ -108,6 +108,8 @@ export interface ChatMessage {
 export interface ChatThread {
   id: string;
   title: string;
+  /** Descrição de execução (R12): o Vega preenche com renomear_conversa. */
+  description?: string;
   createdAt: string;
   updatedAt: string;
   messageCount: number;

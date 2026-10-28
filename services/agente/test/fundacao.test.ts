@@ -260,7 +260,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
       "listar_pasta_drive", "listar_projetos", "listar_tarefas", "ver_agentes", "ver_commits_repo", "ver_contas", "ver_custos",
       "ver_eventos", "ver_execucoes_ao_vivo", "ver_jobs_colab", "ver_pendencias", "ver_tarefa",
     ].sort());
-    assert.deepEqual(por("internal_write"), ["classificar_e_organizar", "gravar_registros", "rascunhar_packet", "terminal"]);
+    assert.deepEqual(por("internal_write"), ["classificar_e_organizar", "gravar_registros", "rascunhar_packet", "renomear_conversa", "terminal"]);
     assert.deepEqual(por("confirm"), [
       "apagar_registro", "arquivar_projeto", "cancelar_tarefa", "delegar_cursor", "despachar_packet",
       "enviar_comando_agente", "iniciar_job_colab", "trocar_conta", "criar_pasta_drive", "salvar_texto_no_drive",
@@ -277,7 +277,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   it("nomes únicos, esquema de objeto fechado e lista estável byte a byte", () => {
     const nomes = CATALOGO.map((t) => t.name);
     assert.equal(new Set(nomes).size, nomes.length);
-    assert.equal(nomes.length, 38);
+    assert.equal(nomes.length, 39);
     for (const t of ferramentasParaApi()) {
       const s = t.input_schema as { type: string; additionalProperties?: boolean };
       assert.equal(s.type, "object", t.name);

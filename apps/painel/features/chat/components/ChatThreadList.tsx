@@ -145,6 +145,21 @@ export const ChatThreadList: React.FC<ChatThreadListProps> = ({
                   </span>
                 </div>
               </div>
+              {thread.description ? (
+                <div
+                  title={thread.description}
+                  style={{
+                    fontSize: '11px',
+                    color: 'var(--text-muted, #8e8e93)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    width: '100%',
+                  }}
+                >
+                  {thread.description}
+                </div>
+              ) : null}
 
               <div
                 style={{

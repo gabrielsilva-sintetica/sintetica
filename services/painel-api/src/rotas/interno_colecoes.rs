@@ -18,6 +18,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/collections", get(listar))
         .route("/collections/query", post(consultar))
         .route("/collections/records", post(gravar))
+        .route("/threads/rename", post(renomear_conversa))
         .route("/connections", get(conexoes))
         .route("/colab-jobs", get(jobs_colab))
         .route("/pending", get(pendencias))
@@ -208,4 +209,48 @@ async fn pendencias(State(state): State<AppState>, _s: Sessao) -> Result<Json<Va
     .fetch_one(&state.pool)
     .await?;
     Ok(Json(json!({ "pending_actions": v })))
+}
+
+/// Renomeia a conversa do chat (R12): nome e descrição de execução que batem com o que está sendo feito.
+async fn renomear_conversa(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Json(corpo): Json<Value>,
+) -> Result<Json<Value>, AppError> {
+    let p = so_estes(&corpo, &["thread_id", "title", "description"])?;
+    let id = p
+        .get("thread_id")
+        .and_then(Value::as_str)
+        .and_then(|v| v.parse::<uuid::Uuid>().ok())
+        .ok_or_else(|| AppError::ValidationFailed("thread_id deve ser um UUID".to_string()))?;
+    let titulo: String = p
+        .get("title")
+        .and_then(Value::as_str)
+        .map(|t| t.trim().chars().take(60).collect())
+        .filter(|t: &String| !t.is_empty())
+        .ok_or_else(|| AppError::ValidationFailed("title é obrigatório".to_string()))?;
+    let descricao: Option<String> = p
+        .get("description")
+        .and_then(Value::as_str)
+        .map(|t| t.trim().chars().take(300).collect());
+    let linha: Option<Value> = sqlx::query_scalar(
+        "UPDATE painel.chat_threads SET title = $2, description = coalesce($3, description), updated_at = now() WHERE id = $1 \
+         RETURNING jsonb_build_object('id', id, 'title', title, 'description', description)",
+    )
+    .bind(id)
+    .bind(&titulo)
+    .bind(descricao)
+    .fetch_optional(&state.pool)
+    .await?;
+    let v = linha.ok_or_else(|| AppError::NotFound("Conversa não encontrada".to_string()))?;
+    gravar_audit_log(
+        &state.pool,
+        "panel_agent",
+        "rename_thread",
+        Some(&id.to_string()),
+        json!({ "title": titulo }),
+    )
+    .await
+    .ok();
+    Ok(Json(v))
 }

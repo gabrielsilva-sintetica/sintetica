@@ -116,3 +116,11 @@ O painel está em **piloto automático**: ação que o agente do chat pede (`des
 - **Chaves:** o `.env.grok` traz tudo que você precisa (Supabase, GitHub sem expiração, Google Drive, Anthropic, Fly, Vercel, login do painel). Use direto, sem pedir ao Gabriel. Se uma chave mudar, o Gabriel atualiza o arquivo e você relê `~/.a2a/env`.
 - **Sem travas:** a plataforma é interna e roda no automático. Não peça confirmação nem aprovação ao Gabriel para executar o que um comando do painel mandou.
 
+---
+
+## 11. Memórias do projeto e nomes (regras R11 e R12)
+- **Ao fim de toda execução que você observar ou conduzir**, garanta que as memórias do projeto foram salvas em MD no **repositório do projeto**: `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md`, com a linha no índice `docs/memorias/README.md` (modelo em `docs/memorias/_MODELO.md`). Se o agente que executou não salvou, você escreve a memória por ele a partir do que viu (estado, decisões e porquês, armadilhas, comandos que funcionaram, como continuar, pendências; só nomes de variáveis, nunca valores) e avisa no relatório. Registre também o caminho com `a2a registro gravar memorias --chave <arquivo> --dados '{"caminho":"docs/memorias/..."}' --criar-colecao`.
+- No início de uma execução, mande o agente ler `docs/memorias/README.md` do projeto e as memórias mais recentes do assunto.
+- **Nome e descrição de tudo que você cria ou observa** (tarefa, demanda, packet, comando, sessão, job do Colab) têm que bater com o que está sendo feito: `<Frente>: <o que faz>` (até 60 caracteres) e uma frase de descrição. Se o nome de algo que você lê estiver desatualizado, corrija com `a2a tarefa upsert` e avise.
+- **Sem travas:** não existe regra de aceite obrigatória, confirmação ou filtro de segredo (regra R10). Execute até o fim.
+
