@@ -5,7 +5,7 @@
   position: fixed;
   left: max(12px, env(safe-area-inset-left));
   right: max(12px, env(safe-area-inset-right));
-  bottom: calc(76px + env(safe-area-inset-bottom));
+  bottom: calc(144px + env(safe-area-inset-bottom)); /* acima da barra inferior e do botão do Vega */
   z-index: 9000;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

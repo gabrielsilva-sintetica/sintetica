@@ -28,6 +28,7 @@ import { useCrm } from './hooks';
 import { ETAPAS, type Etapa, type NegocioDoCrm, TEMPERATURAS, type Temperatura } from './types';
 import { DistribuicaoTemperatura, FunilEsteira, VegaLendoDrive } from './graficos';
 import { mensagemDeErro } from '../../lib/http';
+import { pedirSom } from '../../lib/sons';
 import styles from './clientes.module.css';
 
 /** Move o negócio no estado local (antes da resposta do servidor): sai da coluna de origem e entra na posição `index`. */
@@ -290,6 +291,7 @@ export function Crm() {
     setData((atual) => (atual ? moverLocal(atual, id, stage, index) : atual));
     try {
       await moverNegocio(id, stage, index);
+      pedirSom('encaixe');
       if (stage === 'closed' && antes.stage !== 'closed') {
         toast.toast({ variant: 'ok', title: `${antes.client.name}: fechado`, description: 'Ganho: o cliente passou para a Carteira.' });
       }

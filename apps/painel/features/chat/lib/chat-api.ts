@@ -1,5 +1,6 @@
 // Chamadas do chat ao BFF (/api/chat/*) e o mapeamento do que a painel-api devolve para os tipos da tela.
 // Nada aqui inventa dado: erro de rede/HTTP vira ApiError e a tela mostra o estado de erro.
+import { textoVisivel } from '../../../lib/foco-do-vega';
 import { API_BASE, ApiError, apiList, apiRequest } from '@/lib/http';
 import { markMock } from '@/lib/mock-flag';
 import type { AcceptanceItem, ChatMessage, ChatThread, ConfirmationRequest, PacketPreview } from '../types';
@@ -51,7 +52,7 @@ export function mapearConversaCompleta(o: Obj): ConversaCarregada {
     messages.push({
       id: str(m.id),
       role,
-      content: texto,
+      content: role === 'user' ? textoVisivel(texto) : texto,
       timestamp: str(m.created_at),
       status: 'done',
       ...(layer === 'scout' || layer === 'worker' || layer === 'manager' ? { layer } : {}),

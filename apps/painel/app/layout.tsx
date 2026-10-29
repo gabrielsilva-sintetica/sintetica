@@ -5,6 +5,7 @@ import './utilitarios.css';
 import '@painel/ui/globals.css';
 import { AberturaDoSite } from '../features/vega/AberturaDoSite';
 import { PwaDoPainel } from '../components/pwa/PwaDoPainel';
+import { SonsDaPlataforma } from '../components/sons/SonsDaPlataforma';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://painel.sintetica.ai'),
@@ -70,6 +71,7 @@ export default function RootLayout({
         <AberturaDoSite />
         {children}
         <PwaDoPainel />
+        <SonsDaPlataforma />
       </body>
     </html>
   );

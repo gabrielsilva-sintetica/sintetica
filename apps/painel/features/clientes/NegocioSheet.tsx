@@ -14,6 +14,7 @@ import { IconeDaTemperatura } from './pecas/Icones';
 import { MarcaDoCliente } from './pecas/MarcaDoCliente';
 import { formatarTicket, lerTicket, linkDoDrive, salvarNegocio, tempoRelativo, vegaPesquisarNegocio } from './api';
 import { useCliente } from './hooks';
+import { useFocoDoVega } from '../../lib/foco-do-vega';
 import { ETAPAS, type Etapa, type NegocioDoCrm, type Resultado, TEMPERATURAS, type Temperatura, type TipoDeTicket } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
@@ -104,6 +105,18 @@ export function NegocioSheet({
 }
 
 function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => void }) {
+  useFocoDoVega({
+    tipo: 'Negócio',
+    titulo: `${negocio.client.name}: ${negocio.title}`,
+    dados: {
+      negocio_id: negocio.id,
+      cliente: negocio.client.slug,
+      etapa: negocio.stage,
+      temperatura: negocio.temperature,
+      prioridade: negocio.priority,
+      proximo_passo: negocio.next_step,
+    },
+  });
   const toast = useToast();
   const cliente = useCliente(negocio.client.slug);
   const [r, setR] = useState<Rascunho>(() => rascunhoDe(negocio));

@@ -27,6 +27,7 @@ import { VazioDaSecao } from './pecas/VazioDaSecao';
 import { HeroiTextura, RitmoVega, TarefasPorDia, VegaLendoDrive } from './graficos';
 import { dataCurta, formatarTicket, linkDoDrive, linkDoRepo, tempoRelativo, vegaAtualizarCliente } from './api';
 import { useCliente } from './hooks';
+import { useFocoDoVega } from '../../lib/foco-do-vega';
 import { type ClienteDetalhe as Detalhe, NOME_DO_STATUS, type TarefaDoCliente } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
@@ -121,6 +122,11 @@ function TextoDoVega({ texto, titulo, vazio }: { texto: string | null; titulo: s
 }
 
 function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
+  useFocoDoVega({
+    tipo: c.status === 'prospect' ? 'Prospect' : 'Cliente',
+    titulo: c.name,
+    dados: { cliente: c.slug, status: c.status, segmento: c.segment, drive_folder_id: c.drive_folder_id },
+  });
   const toast = useToast();
   const [chamando, setChamando] = useState(false);
   const [aba, setAba] = useState('andamento');

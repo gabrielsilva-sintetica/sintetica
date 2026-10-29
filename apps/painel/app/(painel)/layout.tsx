@@ -10,6 +10,7 @@ import { DemoBanner } from './DemoBanner';
 import { useLiveStream } from '../../lib/use-live-stream';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import { VegaNoCabecalho, VegaNoPainel } from './VegaNoPainel';
+import { VegaFlutuante } from '../../components/vega/VegaFlutuante';
 
 /** O monograma do Vega no estado do momento (barra lateral e barra do celular). */
 function MarcaViva({ tamanho }: { tamanho: number }) {
@@ -69,6 +70,7 @@ export default function PainelLayout({
           <AlertaDeChaves oculto={pathname === '/'} />
           {children}
         </AppShell>
+        {pathname === '/chat' || pathname?.startsWith('/chat/') ? null : <VegaFlutuante rota={pathname || '/'} />}
       </VegaProvider>
     </ToastProvider>
   );
