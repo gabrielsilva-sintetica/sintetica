@@ -4,6 +4,7 @@ import React from 'react';
 import { Agent } from './types';
 import { useAgora } from '../../lib/use-agora';
 import { IconeDoAgente, type EstadoDoIcone } from '../../components/vega/IconeDoAgente';
+import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
 import { Card, CardHeader, CardTitle, CardContent, Badge, StatusDot } from '@painel/ui';
 import { Bot, HardDrive, Cpu, ShieldCheck, AlertCircle, Clock } from 'lucide-react';
 
@@ -97,7 +98,7 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, selected }
       <CardHeader style={{ padding: 0, marginBottom: 'var(--pad-sm)' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-          <IconeDoAgente agente={agent.kind} estado={estadoDoIcone(agent.status)} tamanho={42} />
+          <IconeDoAgente agente={agent.kind} estado={estadoDoIcone(agent.status)} tamanho={42} conteudo={<LogoDoAgente tipo={agent.kind} tamanho={22} />} />
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
               <StatusDot

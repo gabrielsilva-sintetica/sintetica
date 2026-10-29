@@ -8,7 +8,7 @@ import { AgentDetailModal } from './AgentDetailModal';
 import { AgentOrbit, Button, Card, Counter, Skeleton } from '@painel/ui';
 import { VegaMarca } from '@painel/vega';
 import { RefreshCw } from 'lucide-react';
-import { Icone, arquivoDoAgente } from '../../components/vega/IconeDoAgente';
+import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import estilos from './agentes.module.css';
 import { useFrota } from './frota/useFrota';
@@ -82,7 +82,7 @@ export const AgentManager: React.FC = () => {
               roles={agents.slice(0, 8).map((a) => ({
                 id: a.id,
                 roleName: a.display_name.replace(/\s*\(.*\)$/, ''),
-                icon: <Icone arquivo={arquivoDoAgente(a.kind)} tamanho={12} />,
+                icon: <LogoDoAgente tipo={a.kind} tamanho={12} />,
               }))}
             />
             <div className={estilos.numeros}>
