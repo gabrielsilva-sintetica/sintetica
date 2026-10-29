@@ -323,6 +323,65 @@ impl StreamBroadcaster {
                     });
                 }
             }
+            // D1: conversa com os agentes da frota (ida e volta) e avisos do VEGA Retro.
+            "agent_messages" => {
+                if let Ok(Some(r)) = sqlx::query(
+                    r#"SELECT m.seq, m.thread_id, m.direction, m.author, left(m.text, 280) AS texto, m.created_at,
+                              b.slug AS bot, f.slug AS foco
+                         FROM painel.agent_messages m
+                         JOIN painel.agents b ON b.id = m.bot_agent_id
+                         LEFT JOIN painel.agents f ON f.id = m.focus_agent_id
+                        WHERE m.id = $1"#,
+                )
+                .bind(id)
+                .fetch_optional(&self.pool)
+                .await
+                {
+                    let thread_id: Option<Uuid> = r.get("thread_id");
+                    let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
+                    self.publish(SsePayload {
+                        event_type: "agent_message".to_string(),
+                        id: None,
+                        data: json!({
+                            "id": id,
+                            "seq": r.get::<i64, _>("seq"),
+                            "thread_id": thread_id,
+                            "direction": r.get::<String, _>("direction"),
+                            "author": r.get::<String, _>("author"),
+                            "text": r.get::<String, _>("texto"),
+                            "bot": r.get::<String, _>("bot"),
+                            "focus": r.get::<Option<String>, _>("foco"),
+                            "created_at": created_at
+                        }),
+                    });
+                }
+            }
+            "system_notices" => {
+                if let Ok(Some(r)) = sqlx::query(
+                    "SELECT kind, title, body, requires_reload, created_by, created_at, ends_at FROM painel.system_notices WHERE id = $1",
+                )
+                .bind(id)
+                .fetch_optional(&self.pool)
+                .await
+                {
+                    let created_at: chrono::DateTime<chrono::Utc> = r.get("created_at");
+                    let ends_at: Option<chrono::DateTime<chrono::Utc>> = r.get("ends_at");
+                    self.publish(SsePayload {
+                        event_type: "notice".to_string(),
+                        id: None,
+                        data: json!({
+                            "id": id,
+                            "kind": r.get::<String, _>("kind"),
+                            "title": r.get::<String, _>("title"),
+                            "body": r.get::<Option<String>, _>("body"),
+                            "requires_reload": r.get::<bool, _>("requires_reload"),
+                            "created_by": r.get::<String, _>("created_by"),
+                            "created_at": created_at,
+                            "ends_at": ends_at
+                        }),
+                    });
+                }
+            }
             // C2: clientes, CRM, atividades e rotinas viram um evento só ("client"); as telas buscam de novo.
             "clients" | "crm_deals" | "client_activities" | "vega_routines" => {
                 let consulta = match tabela {

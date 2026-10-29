@@ -6,6 +6,7 @@ import { AppShell, ToastProvider, inicioDoPerfil, itemDaRota } from '@painel/ui'
 import { VegaMarca, VegaProvider, useVega } from '@painel/vega';
 import './ambiente.css';
 import { AlertaDeChaves } from './AlertaDeChaves';
+import { AvisoDeAtualizacao } from '../../components/avisos/AvisoDeAtualizacao';
 import { DemoBanner } from './DemoBanner';
 import { useLiveStream } from '../../lib/use-live-stream';
 import { useEmDemonstracao } from '../../lib/use-demo';
@@ -83,6 +84,7 @@ export default function PainelLayout({
           iconeDoVega={<MarcaViva tamanho={26} />}
         >
           <DemoBanner />
+          {demonstracao ? null : <AvisoDeAtualizacao />}
           <AlertaDeChaves oculto={pathname === '/'} />
           {children}
         </AppShell>

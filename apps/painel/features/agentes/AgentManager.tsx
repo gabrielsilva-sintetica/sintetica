@@ -11,6 +11,20 @@ import { RefreshCw } from 'lucide-react';
 import { Icone, arquivoDoAgente } from '../../components/vega/IconeDoAgente';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import estilos from './agentes.module.css';
+import { useFrota } from './frota/useFrota';
+import { frotaDosAgentes } from './frota/frota-api';
+import { useEmDemonstracao } from '../../lib/use-demo';
+import { FrotaPorProjeto } from './frota/FrotaPorProjeto';
+import { ConstelacaoDaFrota } from './frota/ConstelacaoDaFrota';
+import frotaEstilos from './frota/frota.module.css';
+
+type Vista = 'projetos' | 'constelacao' | 'cartoes';
+const VISTAS: { valor: Vista; rotulo: string }[] = [
+  { valor: 'projetos', rotulo: 'Por projeto' },
+  { valor: 'constelacao', rotulo: 'Constelação' },
+  { valor: 'cartoes', rotulo: 'Cartões' },
+];
+const CHAVE_DA_VISTA = 'sintetica:agentes:vista';
 
 export const AgentManager: React.FC = () => {
   const {
@@ -25,6 +39,31 @@ export const AgentManager: React.FC = () => {
   } = useAgents();
 
   const [modalOpen, setModalOpen] = useState(false);
+  const demo = useEmDemonstracao();
+  const frota = useFrota(!demo);
+  // a rota da frota manda; na demonstração, ou se ela não responder, a frota sai da lista de agentes de sempre
+  const dadosDaFrota = frota.frota ?? (agents.length > 0 ? frotaDosAgentes(agents) : null);
+  const recarregarTudo = () => {
+    reload();
+    frota.recarregar();
+  };
+  const [vista, setVista] = useState<Vista>('projetos');
+  React.useEffect(() => {
+    try {
+      const v = localStorage.getItem(CHAVE_DA_VISTA) as Vista | null;
+      if (v && VISTAS.some((x) => x.valor === v)) setVista(v);
+    } catch {
+      // sem armazenamento: fica em "Por projeto"
+    }
+  }, []);
+  const trocarVista = (v: Vista) => {
+    setVista(v);
+    try {
+      localStorage.setItem(CHAVE_DA_VISTA, v);
+    } catch {
+      // segue sem lembrar
+    }
+  };
 
   const handleSelectAgent = (id: string) => {
     setSelectedAgentId(id);
@@ -65,77 +104,119 @@ export const AgentManager: React.FC = () => {
         </div>
       ) : null}
 
-      {/* Seção dos Agentes Vivos */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-md)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div>
-            <h3 style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
-              Agentes Conectados ({agents.length})
-            </h3>
-            <span style={{ fontSize: '12px', color: 'var(--text-soft)' }}>
-              Monitoramento de batimento cardíaco, pulso de execução e veredito do auditor.
-            </span>
-          </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={reload}
-            disabled={loading}
-            aria-label="Atualizar agentes"
-          >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} style={{ marginRight: '6px' }} />
-            Atualizar
-          </Button>
+      {/* Frota do Grok (D1): por projeto, constelação ou os cartões de sempre. Clicar num agente abre o Vega focado nele. */}
+      <div className={frotaEstilos.abas}>
+        <div className="s-segmento" role="group" aria-label="Como ver os agentes">
+          {VISTAS.map((v) => (
+            <button key={v.valor} type="button" aria-pressed={vista === v.valor} onClick={() => trocarVista(v.valor)}>
+              {v.rotulo}
+            </button>
+          ))}
         </div>
+        <Button variant="outline" size="sm" onClick={recarregarTudo} disabled={loading} aria-label="Atualizar agentes">
+          <RefreshCw size={14} style={{ marginRight: '6px' }} />
+          Atualizar
+        </Button>
+      </div>
 
-        {loading ? (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-              gap: 'var(--pad-md)',
-            }}
-          >
-            <Skeleton style={{ height: '260px', borderRadius: 'var(--radius-lg)' }} />
-            <Skeleton style={{ height: '260px', borderRadius: 'var(--radius-lg)' }} />
-            <Skeleton style={{ height: '260px', borderRadius: 'var(--radius-lg)' }} />
-          </div>
+      {vista !== 'cartoes' ? (
+        dadosDaFrota && dadosDaFrota.agentes.length > 0 ? (
+          vista === 'projetos' ? (
+            <FrotaPorProjeto frota={dadosDaFrota} />
+          ) : (
+            <ConstelacaoDaFrota frota={dadosDaFrota} />
+          )
+        ) : loading || (frota.carregando && !demo && !frota.erro) ? (
+          <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />
         ) : error ? (
           <VazioDesenhado
             arte="state-error"
             titulo="Erro ao obter agentes"
             texto={error}
             acao={
-              <Button variant="outline" size="sm" onClick={reload}>
+              <Button variant="outline" size="sm" onClick={recarregarTudo}>
                 Tentar de novo
               </Button>
             }
           />
-        ) : agents.length === 0 ? (
-          <VazioDesenhado
-            arte="empty-agents"
-            titulo="Nenhum agente registrado"
-            texto="Nenhum agente reportou presença nas últimas horas."
-          />
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-              gap: 'var(--pad-md)',
-            }}
-          >
-            {agents.map((agent) => (
-              <AgentCard
-                key={agent.id}
-                agent={agent}
-                onClick={() => handleSelectAgent(agent.id)}
-              />
-            ))}
+          <VazioDesenhado arte="empty-agents" titulo="Nenhum agente registrado" texto="Quando os Grok Bots se registrarem, eles aparecem aqui por projeto." />
+        )
+      ) : null}
+
+      {/* Cartões dos agentes (visão de sempre) */}
+      {vista === 'cartoes' ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-md)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div>
+              <h3 style={{ fontSize: 'var(--step-0)', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+                Agentes Conectados ({agents.length})
+              </h3>
+              <span style={{ fontSize: '12px', color: 'var(--text-soft)' }}>
+                Monitoramento de batimento cardíaco, pulso de execução e veredito do auditor.
+              </span>
+            </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={reload}
+              disabled={loading}
+              aria-label="Atualizar agentes"
+            >
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} style={{ marginRight: '6px' }} />
+              Atualizar
+            </Button>
           </div>
-        )}
-      </div>
+
+          {loading ? (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                gap: 'var(--pad-md)',
+              }}
+            >
+              <Skeleton style={{ height: '260px', borderRadius: 'var(--radius-lg)' }} />
+              <Skeleton style={{ height: '260px', borderRadius: 'var(--radius-lg)' }} />
+              <Skeleton style={{ height: '260px', borderRadius: 'var(--radius-lg)' }} />
+            </div>
+          ) : error ? (
+            <VazioDesenhado
+              arte="state-error"
+              titulo="Erro ao obter agentes"
+              texto={error}
+              acao={
+                <Button variant="outline" size="sm" onClick={reload}>
+                  Tentar de novo
+                </Button>
+              }
+            />
+          ) : agents.length === 0 ? (
+            <VazioDesenhado
+              arte="empty-agents"
+              titulo="Nenhum agente registrado"
+              texto="Nenhum agente reportou presença nas últimas horas."
+            />
+          ) : (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                gap: 'var(--pad-md)',
+              }}
+            >
+              {agents.map((agent) => (
+                <AgentCard
+                  key={agent.id}
+                  agent={agent}
+                  onClick={() => handleSelectAgent(agent.id)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
 
       {/* Modal de Detalhes do Agente */}
       <AgentDetailModal

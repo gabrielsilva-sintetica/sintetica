@@ -286,3 +286,76 @@
     animation: none;
   }
 }
+
+/* D1: conversa focada num agente da frota do Grok */
+.topoAgente {
+  background: linear-gradient(100deg, rgba(168, 85, 247, 0.16), transparent 70%);
+}
+.marcaDoAgente {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.iconeDoAgente {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #000;
+  color: var(--accent-hi);
+  box-shadow: 0 0 0 1px rgba(192, 132, 252, 0.5), 0 0 10px -2px var(--accent-glow);
+}
+.doAgente {
+  align-self: flex-start;
+  max-width: 92%;
+  padding: 8px 12px;
+  border: 1px solid rgba(110, 231, 183, 0.22);
+  border-radius: 14px 14px 14px 4px;
+  background: linear-gradient(135deg, rgba(110, 231, 183, 0.08), rgba(5, 5, 7, 0.4));
+  color: var(--text-soft);
+  animation: chegaDoAgente 0.45s var(--easing-fluid) both;
+}
+.doAgente :global(p) {
+  margin: 0.3em 0;
+}
+.autorDoAgente {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+.envioAoAgente {
+  align-self: flex-end;
+  max-width: 92%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--accent-hi);
+}
+.envioAoAgente em {
+  font-style: normal;
+  color: var(--text-muted);
+}
+@keyframes chegaDoAgente {
+  from { opacity: 0; transform: translateX(-10px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .doAgente {
+    animation: none;
+  }
+}

@@ -1,0 +1,430 @@
+/* Frota do Grok (D1): lista por projeto e constelação. Identidade do contrato 09: fundo quase preto, lilás como luz,
+   mono pequeno em caixa alta para rótulos; o estado pinta o ícone (trabalhando pulsa, com erro fica vermelho). */
+
+/* ---------------------------------------------------------------- por projeto */
+.grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+  gap: var(--pad-md);
+}
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(140% 120% at 0% 0%, rgba(168, 85, 247, 0.1), transparent 60%),
+    rgba(5, 5, 7, 0.72);
+  animation: surge 0.5s var(--easing-fluid) both;
+}
+.grupoCentral {
+  grid-column: 1 / -1;
+  border-color: rgba(192, 132, 252, 0.32);
+  background:
+    radial-gradient(90% 140% at 100% 0%, rgba(168, 85, 247, 0.2), transparent 55%),
+    radial-gradient(120% 120% at 0% 100%, rgba(124, 58, 237, 0.12), transparent 60%),
+    rgba(5, 5, 7, 0.8);
+}
+.grupoCentral > .lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 6px;
+}
+.cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+.contagem {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.contagem strong {
+  color: var(--accent-hi);
+  font-weight: 600;
+}
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.filhos {
+  margin-left: 22px;
+  padding-left: 12px;
+  border-left: 1px dashed rgba(192, 132, 252, 0.28);
+}
+.linhaBot,
+.linhaAgente {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.alvo {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-primary);
+  text-align: left;
+  transition: border-color 0.2s, background 0.25s var(--easing-fluid), transform 0.25s var(--easing-fluid);
+}
+.alvo:hover,
+.alvo:focus-visible {
+  outline: none;
+  border-color: rgba(192, 132, 252, 0.45);
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.14), rgba(255, 255, 255, 0.02));
+  transform: translateX(2px);
+}
+.icone {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #000;
+  color: var(--accent-hi);
+  box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.35);
+}
+.linhaAgente .icone {
+  width: 28px;
+  height: 28px;
+}
+.icone[data-status='busy'] {
+  color: #fff;
+  animation: pulsa 2.2s ease-in-out infinite;
+}
+.icone[data-status='offline'] {
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.icone[data-status='error'] {
+  color: var(--danger);
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.45);
+}
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.nome {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  font-size: 13px;
+}
+.linhaAgente .nome {
+  font-weight: 600;
+  font-size: 12.5px;
+}
+.detalhe,
+.visto {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.agora {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  color: var(--text-soft);
+}
+.ultima {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  color: var(--ok);
+  opacity: 0.85;
+}
+.estado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+.ponto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.ponto[data-status='busy'] {
+  background: var(--accent-hi);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.ponto[data-status='online'],
+.ponto[data-status='idle'] {
+  background: var(--ok);
+}
+.ponto[data-status='error'] {
+  background: var(--danger);
+}
+.falar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid rgba(192, 132, 252, 0.3);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.alvo:hover .falar,
+.alvo:focus-visible .falar {
+  opacity: 1;
+}
+.ref {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+.ref:hover,
+.ref:focus-visible {
+  outline: none;
+  color: #fff;
+  background: rgba(168, 85, 247, 0.16);
+}
+
+/* ---------------------------------------------------------------- constelação */
+.constelacao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(60% 60% at 50% 50%, rgba(124, 58, 237, 0.16), transparent 70%),
+    #030305;
+  overflow: hidden;
+}
+.barraDaConstelacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rotulo {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.ceu {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 900 / 620;
+}
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nucleo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.55));
+}
+.orbita {
+  fill: none;
+  stroke: rgba(192, 132, 252, 0.18);
+  stroke-width: 1;
+}
+.orbitaFora {
+  stroke-dasharray: 2 6;
+  stroke: rgba(192, 132, 252, 0.12);
+}
+.traco {
+  stroke: rgba(192, 132, 252, 0.28);
+  stroke-width: 1;
+}
+.traco[data-anel='tarefa'] {
+  stroke-dasharray: 4 5;
+}
+.traco[data-anel='satelite'] {
+  stroke: rgba(192, 132, 252, 0.18);
+}
+.traco[data-status='busy'] {
+  stroke: rgba(216, 180, 254, 0.7);
+  stroke-dasharray: 6 6;
+  animation: corre 1.4s linear infinite;
+}
+.estrela {
+  cursor: pointer;
+  outline: none;
+  animation: acende 0.6s var(--easing-fluid) both;
+}
+.corpo {
+  fill: #050507;
+  stroke: rgba(192, 132, 252, 0.6);
+  stroke-width: 1.5;
+  transition: stroke 0.2s, filter 0.25s;
+}
+.estrela[data-anel='central'] .corpo {
+  stroke: rgba(216, 180, 254, 0.9);
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.6));
+}
+.estrela[data-status='offline'] .corpo {
+  stroke: rgba(255, 255, 255, 0.16);
+  filter: none;
+}
+.estrela[data-status='error'] .corpo {
+  stroke: var(--danger);
+}
+.estrela:hover .corpo,
+.estrela:focus-visible .corpo {
+  stroke: #fff;
+  filter: drop-shadow(0 0 12px rgba(216, 180, 254, 0.9));
+}
+.pulso {
+  fill: none;
+  stroke: rgba(216, 180, 254, 0.55);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: onda 2s ease-out infinite;
+}
+.iconeNaEstrela {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #e9d5ff;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+.estrela[data-status='offline'] .iconeNaEstrela {
+  background: rgba(255, 255, 255, 0.35);
+}
+.nomeDaEstrela {
+  fill: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #030305;
+  stroke-width: 4px;
+}
+.nomeDaEstrela[data-anel='central'] {
+  fill: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.nomeDaEstrela[data-anel='satelite'] {
+  font-size: 9.5px;
+  fill: var(--text-muted);
+}
+.estrela:hover .nomeDaEstrela,
+.estrela:focus-visible .nomeDaEstrela {
+  fill: #fff;
+}
+.legenda {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- abas da tela */
+.abas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@keyframes surge {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pulsa {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.4); }
+  50% { box-shadow: inset 0 0 0 1px #c084fc, 0 0 14px -2px #a855f7; }
+}
+/* só opacidade: um transform no <g> apagaria o translate que posiciona a estrela */
+@keyframes acende {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes onda {
+  from { opacity: 0.8; transform: scale(0.85); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+@keyframes corre {
+  to { stroke-dashoffset: -24; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grupo,
+  .icone[data-status='busy'],
+  .estrela,
+  .pulso,
+  .traco[data-status='busy'] {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .alvo {
+    grid-template-columns: auto 1fr auto;
+  }
+  .falar {
+    display: none;
+  }
+  .filhos {
+    margin-left: 8px;
+  }
+}

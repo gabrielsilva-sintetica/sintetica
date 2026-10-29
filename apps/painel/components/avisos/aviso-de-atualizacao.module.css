@@ -1,0 +1,117 @@
+/* Faixa do VEGA Retro: lilás em andamento (com trilho de luz correndo), verde quando publicou, vermelha quando falhou. */
+.faixa {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: var(--pad-md);
+  padding: 10px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.2), rgba(5, 5, 7, 0.85) 70%);
+  color: var(--text-soft);
+  animation: desce 0.45s var(--easing-fluid) both;
+}
+.faixa[data-tipo='update_done'] {
+  border-color: rgba(110, 231, 183, 0.45);
+  background: linear-gradient(90deg, rgba(110, 231, 183, 0.16), rgba(5, 5, 7, 0.85) 70%);
+}
+.faixa[data-tipo='update_failed'] {
+  border-color: rgba(248, 113, 113, 0.45);
+  background: linear-gradient(90deg, rgba(248, 113, 113, 0.14), rgba(5, 5, 7, 0.85) 70%);
+}
+.icone {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #000;
+  color: var(--accent-hi);
+  box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.45);
+}
+.faixa[data-tipo='update_done'] .icone {
+  color: var(--ok);
+  box-shadow: inset 0 0 0 1px rgba(110, 231, 183, 0.5);
+}
+.faixa[data-tipo='update_failed'] .icone {
+  color: var(--danger);
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.5);
+}
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+.texto strong {
+  color: #fff;
+}
+.corpo {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid rgba(110, 231, 183, 0.5);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(110, 231, 183, 0.12);
+}
+.botao:hover,
+.botao:focus-visible {
+  outline: none;
+  background: rgba(110, 231, 183, 0.24);
+  box-shadow: 0 0 16px -4px var(--ok);
+}
+.contagem {
+  min-width: 2.2ch;
+  color: var(--ok);
+}
+.trilho {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #d8b4fe, transparent);
+  animation: corre 1.6s ease-in-out infinite;
+}
+.gira {
+  animation: gira 1.2s linear infinite;
+}
+@keyframes desce {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes corre {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(340%); }
+}
+@keyframes gira {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faixa,
+  .trilho,
+  .gira {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .faixa {
+    flex-wrap: wrap;
+  }
+}

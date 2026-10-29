@@ -4,26 +4,74 @@
 // abre uma conversa com o Vega já sabendo onde o Gabriel está (tela, seção) e o que está aberto (o negócio da
 // gaveta do CRM, o cliente da página…). O Vega responde ali mesmo e age direto no card aberto com as ferramentas.
 // É a mesma conversa do Chat (POST /chat/threads/{id}/messages); "Abrir no Chat" leva para ela.
+// Frota do Grok (D1): o clique num agente (tela Agentes, constelação ou lista por projeto) abre aqui uma conversa nova
+// focada nele. O Vega manda tudo ao agente pelo Grok Bot que o hospeda, e as respostas do agente aparecem na conversa
+// assim que chegam (canal ao vivo `agent_message`, com uma busca a cada 6 s de reserva).
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { itemDaRota, secaoDaRota } from '@painel/ui';
 import { VegaMarca, useVega } from '@painel/vega';
-import { ExternalLink, Plus, Send, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Plus, Send, Volume2, VolumeX, X } from 'lucide-react';
 import { criarConversa, enviarMensagem, lerConversa } from '../../features/chat/lib/chat-api';
 import { executarTurno } from '../../features/chat/lib/turno';
 import { SafeMarkdown } from '../../features/chat/lib/safe-markdown';
-import { EVENTO_PEDIR_AO_VEGA, montarMensagemComContexto, textoVisivel, useFocoAtual } from '../../lib/foco-do-vega';
+import {
+  EVENTO_FALAR_COM_AGENTE,
+  EVENTO_PEDIR_AO_VEGA,
+  type AgenteEmFoco,
+  focoDoAgente,
+  montarMensagemComContexto,
+  textoVisivel,
+  useFocoAtual,
+} from '../../lib/foco-do-vega';
+import { NOME_DO_TIPO, buscarMensagensDaConversa, iconeDoTipo, linkDoRef, type MensagemDoAgente } from '../../features/agentes/frota/frota-api';
+import { useLiveStream } from '../../lib/use-live-stream';
+import { Icone } from './IconeDoAgente';
 import { definirSons, sonsLigados, tocarSom } from '../../lib/sons';
 import { mensagemDeErro } from '../../lib/http';
 import estilos from './vega-flutuante.module.css';
 
 const CHAVE_DA_CONVERSA = 'sintetica:vega-flutuante:conversa';
+const CHAVE_DO_AGENTE = 'sintetica:vega-flutuante:agente';
+const BUSCA_DO_AGENTE_MS = 6000;
 
 interface Mensagem {
   id: string;
-  papel: 'user' | 'assistant' | 'aviso';
+  papel: 'user' | 'assistant' | 'aviso' | 'agente';
   texto: string;
+  /** só nas mensagens da frota: true = resposta do agente; false = o que foi mandado a ele */
+  volta?: boolean;
+  autor?: string;
+  estado?: string | null;
+}
+
+const ESTADO_DO_ENVIO: Record<string, string> = {
+  pending: 'na fila do bot',
+  delivered: 'o bot pegou',
+  acked: 'em andamento',
+  done: 'feito',
+  failed: 'falhou',
+  expired: 'expirou',
+};
+
+/** Mensagens da frota que ainda não estão na conversa (pelo id), na ordem em que chegaram. */
+export function incorporarDoAgente(atuais: Mensagem[], doAgente: MensagemDoAgente[]): Mensagem[] {
+  const ja = new Map(atuais.map((m, i) => [m.id, i]));
+  const saida = [...atuais];
+  for (const m of [...doAgente].sort((a, b) => a.seq - b.seq)) {
+    const id = `ag-${m.id}`;
+    const nova: Mensagem = { id, papel: 'agente', texto: m.texto, volta: m.volta, autor: m.foco ?? m.autor, estado: m.estadoDoComando };
+    const i = ja.get(id);
+    if (i === undefined) saida.push(nova);
+    else saida[i] = nova; // atualiza o estado do envio (na fila → feito)
+  }
+  return saida;
+}
+
+function sugestoesDoAgente(a: AgenteEmFoco): string[] {
+  if (a.tipo === 'grok_bot') return ['O que você está fazendo agora?', 'Mande o estado de cada agente seu', 'Liste o que falta para terminar'];
+  return [`Pergunte ao ${a.nome.split('·')[0].trim()} em que ponto está`, 'Peça o resultado dos testes', 'Peça um resumo do que mudou'];
 }
 
 function sugestoes(temFoco: boolean, tipo?: string): string[] {
@@ -46,6 +94,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   const [texto, setTexto] = useState('');
   const [rodando, setRodando] = useState(false);
   const [som, setSom] = useState(true);
+  const [agente, setAgente] = useState<AgenteEmFoco | null>(null);
   const controle = useRef<AbortController | null>(null);
   const fim = useRef<HTMLDivElement | null>(null);
 
@@ -59,6 +108,8 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     window.addEventListener('sintetica:sons-mudaram', aoMudar);
     try {
       setConversa(sessionStorage.getItem(CHAVE_DA_CONVERSA));
+      const guardado = sessionStorage.getItem(CHAVE_DO_AGENTE);
+      if (guardado) setAgente(JSON.parse(guardado) as AgenteEmFoco);
     } catch {
       // sem armazenamento: começa conversa nova
     }
@@ -69,17 +120,47 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   useEffect(() => {
     if (!aberto || !conversa || mensagens.length > 0) return;
     const c = new AbortController();
-    lerConversa(conversa, c.signal)
-      .then((r) =>
-        setMensagens(
-          r.messages
-            .filter((m) => m.role === 'user' || m.role === 'assistant')
-            .map((m) => ({ id: m.id, papel: m.role as 'user' | 'assistant', texto: m.role === 'user' ? textoVisivel(m.content) : m.content })),
-        ),
-      )
+    Promise.all([lerConversa(conversa, c.signal), agente ? buscarMensagensDaConversa(conversa, c.signal).catch(() => []) : Promise.resolve([])])
+      .then(([r, doAgente]) => {
+        // a conversa com o Vega e a ida e volta com o agente, na ordem do tempo
+        const doVega = r.messages
+          .filter((m) => m.role === 'user' || m.role === 'assistant')
+          .map((m) => ({ em: m.timestamp, m: { id: m.id, papel: m.role as 'user' | 'assistant', texto: m.role === 'user' ? textoVisivel(m.content) : m.content } as Mensagem }));
+        const daFrota = doAgente.map((x) => ({ em: x.em, m: incorporarDoAgente([], [x])[0]! }));
+        setMensagens([...doVega, ...daFrota].sort((a, b) => Date.parse(a.em) - Date.parse(b.em)).map((x) => x.m));
+      })
       .catch(() => undefined);
     return () => c.abort();
-  }, [aberto, conversa, mensagens.length]);
+  }, [aberto, conversa, mensagens.length, agente]);
+
+  // Conversa focada num agente: as respostas dele entram assim que chegam.
+  const buscarDoAgente = useRef<() => void>(() => undefined);
+  buscarDoAgente.current = () => {
+    if (!agente || !conversa) return;
+    buscarMensagensDaConversa(conversa)
+      .then((lista) => {
+        setMensagens((m) => {
+          const antes = m.filter((x) => x.papel === 'agente' && x.volta).length;
+          const depois = incorporarDoAgente(m, lista);
+          if (depois.filter((x) => x.papel === 'agente' && x.volta).length > antes) tocarSom('resposta');
+          return depois;
+        });
+      })
+      .catch(() => undefined);
+  };
+  useLiveStream({
+    enabled: !!agente && !!conversa,
+    maxEvents: 1,
+    onEvent: (e) => {
+      const d = e.data as { thread_id?: string } | undefined;
+      if (e.type === 'agent_message' && d?.thread_id === conversa) buscarDoAgente.current();
+    },
+  });
+  useEffect(() => {
+    if (!aberto || !agente || !conversa) return;
+    const t = window.setInterval(() => buscarDoAgente.current(), BUSCA_DO_AGENTE_MS);
+    return () => window.clearInterval(t);
+  }, [aberto, agente, conversa]);
 
   useEffect(() => {
     fim.current?.scrollIntoView({ block: 'end' });
@@ -96,8 +177,29 @@ export function VegaFlutuante({ rota }: { rota: string }) {
       setAberto(true);
       enviarAtual.current(pedido);
     };
+    // Clique num agente da frota: conversa nova, focada nele.
+    const aoFalar = (e: Event) => {
+      const a = (e as CustomEvent<AgenteEmFoco>).detail;
+      if (!a?.slug) return;
+      controle.current?.abort();
+      setAgente(a);
+      setConversa(null);
+      setMensagens([]);
+      setAberto(true);
+      tocarSom('abrir');
+      try {
+        sessionStorage.removeItem(CHAVE_DA_CONVERSA);
+        sessionStorage.setItem(CHAVE_DO_AGENTE, JSON.stringify(a));
+      } catch {
+        // segue sem guardar
+      }
+    };
     window.addEventListener(EVENTO_PEDIR_AO_VEGA, aoPedir);
-    return () => window.removeEventListener(EVENTO_PEDIR_AO_VEGA, aoPedir);
+    window.addEventListener(EVENTO_FALAR_COM_AGENTE, aoFalar);
+    return () => {
+      window.removeEventListener(EVENTO_PEDIR_AO_VEGA, aoPedir);
+      window.removeEventListener(EVENTO_FALAR_COM_AGENTE, aoFalar);
+    };
   }, []);
 
   function alternar() {
@@ -109,8 +211,10 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     controle.current?.abort();
     setConversa(null);
     setMensagens([]);
+    setAgente(null);
     try {
       sessionStorage.removeItem(CHAVE_DA_CONVERSA);
+      sessionStorage.removeItem(CHAVE_DO_AGENTE);
     } catch {
       // nada guardado
     }
@@ -132,7 +236,9 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     try {
       let id = conversa;
       if (!id) {
-        id = (await criarConversa(`Vega · ${foco ? `${foco.tipo}: ${foco.titulo}` : tela}`)).id;
+        id = agente
+          ? (await criarConversa(`Agente: ${agente.nome}`, agente.projeto?.slug, agente.slug)).id
+          : (await criarConversa(`Vega · ${foco ? `${foco.tipo}: ${foco.titulo}` : tela}`)).id;
         setConversa(id);
         try {
           sessionStorage.setItem(CHAVE_DA_CONVERSA, id);
@@ -140,7 +246,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
           // segue sem guardar
         }
       }
-      const mensagem = montarMensagemComContexto(limpo, { rota, tela, secao: secao?.label }, foco);
+      const mensagem = montarMensagemComContexto(limpo, { rota, tela, secao: secao?.label }, agente ? focoDoAgente(agente) : foco);
       const desfecho = await executarTurno(
         (sinal) => enviarMensagem(id!, mensagem, sinal),
         (ev) => {
@@ -173,21 +279,40 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     } else {
       vega.sinalizar('concluido', 1600);
       tocarSom(agiu ? 'powerup' : 'resposta');
+      if (agente) buscarDoAgente.current();
     }
   }
 
   enviarAtual.current = (pedido) => void enviar(pedido);
 
-  const contexto = foco ? `${tela} · ${foco.tipo}: ${foco.titulo}` : secao && secao.label !== tela ? `${secao.label} · ${tela}` : tela;
+  const contexto = agente
+    ? [NOME_DO_TIPO[agente.tipo] ?? 'Agente', agente.bot ? `via ${agente.bot.nome}` : null, agente.projeto?.nome].filter(Boolean).join(' · ')
+    : foco
+      ? `${tela} · ${foco.tipo}: ${foco.titulo}`
+      : secao && secao.label !== tela
+        ? `${secao.label} · ${tela}`
+        : tela;
+  const linkDoAgente = agente ? linkDoRef(agente.ref) : null;
 
   return (
     <div className={estilos.raiz} data-sem-som>
       {aberto ? (
         <section className={estilos.painel} role="dialog" aria-label="Conversa rápida com o Vega">
-          <header className={estilos.topo}>
-            <VegaMarca modo="monograma" estado={vega.estado} tamanho={30} decorativo brilho={false} />
+          <header className={`${estilos.topo} ${agente ? estilos.topoAgente : ''}`}>
+            {agente ? (
+              <span className={estilos.marcaDoAgente} aria-hidden="true">
+                <VegaMarca modo="monograma" estado={vega.estado} tamanho={26} decorativo brilho={false} />
+                <span className={estilos.iconeDoAgente}>
+                  <Icone arquivo={iconeDoTipo(agente.tipo)} tamanho={14} />
+                </span>
+              </span>
+            ) : (
+              <VegaMarca modo="monograma" estado={vega.estado} tamanho={30} decorativo brilho={false} />
+            )}
             <div className={estilos.topoTexto}>
-              <p className={estilos.nome}>Vega</p>
+              <p className={estilos.nome} title={agente ? `Vega falando com ${agente.nome}` : undefined}>
+                {agente ? agente.nome : 'Vega'}
+              </p>
               <p className={estilos.contexto} title={contexto}>
                 {contexto}
               </p>
@@ -205,7 +330,12 @@ export function VegaFlutuante({ rota }: { rota: string }) {
             >
               {som ? <Volume2 size={16} /> : <VolumeX size={16} />}
             </button>
-            <button type="button" className={estilos.icone} onClick={novaConversa} aria-label="Nova conversa" title="Nova conversa">
+            {linkDoAgente ? (
+              <a className={estilos.icone} href={linkDoAgente} target="_blank" rel="noreferrer" aria-label={`Abrir ${agente?.nome} onde ele roda`} title="Abrir onde ele roda">
+                <ArrowUpRight size={16} />
+              </a>
+            ) : null}
+            <button type="button" className={estilos.icone} onClick={novaConversa} aria-label="Nova conversa" title={agente ? 'Sair do foco e começar conversa nova' : 'Nova conversa'}>
               <Plus size={16} />
             </button>
             <button type="button" className={estilos.icone} onClick={alternar} aria-label="Fechar o Vega">
@@ -216,11 +346,19 @@ export function VegaFlutuante({ rota }: { rota: string }) {
           <div className={estilos.mensagens} aria-live="polite">
             {mensagens.length === 0 ? (
               <div className={estilos.boasVindas}>
-                <p>
-                  Estou vendo <strong>{contexto}</strong>. Peça qualquer coisa do painel ou mande eu agir {foco ? 'neste card' : 'nesta tela'}.
-                </p>
+                {agente ? (
+                  <p>
+                    Esta conversa fala com <strong>{agente.nome}</strong>
+                    {agente.bot ? <> pelo Grok Bot <strong>{agente.bot.nome}</strong></> : null}. O que você pedir para ele eu levo, e a
+                    resposta dele aparece aqui.
+                  </p>
+                ) : (
+                  <p>
+                    Estou vendo <strong>{contexto}</strong>. Peça qualquer coisa do painel ou mande eu agir {foco ? 'neste card' : 'nesta tela'}.
+                  </p>
+                )}
                 <div className={estilos.sugestoes}>
-                  {sugestoes(!!foco, foco?.tipo).map((s) => (
+                  {(agente ? sugestoesDoAgente(agente) : sugestoes(!!foco, foco?.tipo)).map((s) => (
                     <button key={s} type="button" className={estilos.sugestao} onClick={() => void enviar(s)}>
                       {s}
                     </button>
@@ -229,7 +367,21 @@ export function VegaFlutuante({ rota }: { rota: string }) {
               </div>
             ) : (
               mensagens.map((m) =>
-                m.papel === 'assistant' ? (
+                m.papel === 'agente' ? (
+                  m.volta ? (
+                    <div key={m.id} className={estilos.doAgente}>
+                      <span className={estilos.autorDoAgente}>
+                        <Icone arquivo={iconeDoTipo(agente?.tipo ?? 'grok_bot')} tamanho={11} /> {agente && m.autor === agente.slug ? agente.nome : m.autor}
+                      </span>
+                      <SafeMarkdown content={m.texto} />
+                    </div>
+                  ) : (
+                    <div key={m.id} className={estilos.envioAoAgente} title={m.texto}>
+                      <span aria-hidden="true">↗</span> Levado a {agente && m.autor === agente.slug ? agente.nome : m.autor}
+                      {m.estado ? <em> · {ESTADO_DO_ENVIO[m.estado] ?? m.estado}</em> : null}
+                    </div>
+                  )
+                ) : m.papel === 'assistant' ? (
                   <div key={m.id} className={estilos.doVega}>
                     {m.texto ? <SafeMarkdown content={m.texto} /> : <span className={estilos.digitando}>Vega pensando…</span>}
                   </div>
@@ -260,7 +412,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
                   void enviar(texto);
                 }
               }}
-              placeholder={foco ? `Peça ao Vega sobre este ${foco.tipo.toLowerCase()}…` : `Peça ao Vega sobre ${tela}…`}
+              placeholder={agente ? `Fale com ${agente.nome}…` : foco ? `Peça ao Vega sobre este ${foco.tipo.toLowerCase()}…` : `Peça ao Vega sobre ${tela}…`}
               rows={2}
               aria-label="Mensagem para o Vega"
             />
@@ -287,7 +439,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
         aria-label={aberto ? 'Fechar o Vega' : `Falar com o Vega sobre ${contexto}`}
       >
         <VegaMarca modo="monograma" estado={vega.estado} tamanho={34} decorativo />
-        {!aberto && foco ? <span className={estilos.ponto} aria-hidden="true" /> : null}
+        {!aberto && (foco || agente) ? <span className={estilos.ponto} aria-hidden="true" /> : null}
       </button>
     </div>
   );

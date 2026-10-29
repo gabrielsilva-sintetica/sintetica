@@ -100,10 +100,12 @@ export async function listarConversas(signal?: AbortSignal): Promise<ChatThread[
  * `titulo` opcional (o Vega flutuante nomeia pela tela e pelo card); sem ele, o título vem da primeira mensagem.
  * `projeto` (slug) liga a conversa a um projeto: ela entra na pasta do projeto e o Vega recebe o projeto como contexto.
  */
-export async function criarConversa(titulo?: string, projeto?: string): Promise<ChatThread> {
+export async function criarConversa(titulo?: string, projeto?: string, agenteEmFoco?: string): Promise<ChatThread> {
   const corpo: Record<string, string> = {};
   if (titulo) corpo.title = titulo.slice(0, 60);
   if (projeto) corpo.project = projeto;
+  // D1: conversa focada num agente da frota do Grok (o Vega fala com ele pelo bot que o hospeda)
+  if (agenteEmFoco) corpo.focus_agent = agenteEmFoco;
   const criada = await apiRequest<Obj>('chat/threads', { method: 'POST', json: corpo });
   if (!eObj(criada) || !str(criada.id)) {
     throw new ApiError('A API devolveu uma conversa inválida.', { status: 200, code: 'invalid_response' });

@@ -3,7 +3,7 @@
 //! ChatGPT, Grok e Claude no navegador, terminais). A regra mora no banco (migration `painel_frota_grok`); estas rotas
 //! só repassam para as funções `painel.*`, as mesmas que o Grok chama por RPC.
 //!
-//! Interface (`/v1/painel`): `GET /fleet`, `GET /agents/{slug}/messages`, `POST /agents/{slug}/talk`,
+//! Interface (`/v1/painel`): `GET /fleet`, `GET /agent-messages?thread_id=`, `GET /agents/{slug}/messages`, `POST /agents/{slug}/talk`,
 //! `POST /chat-threads/{id}/focus`, `GET /notices`.
 //! Vega (`/v1/interno`): `GET /fleet`, `GET /agent-messages`, `POST /agents/talk`, `POST /notices`.
 use axum::{
@@ -25,6 +25,7 @@ pub fn rotas() -> Router<AppState> {
     Router::new()
         .route("/fleet", get(frota))
         .route("/agents/{slug}/messages", get(mensagens_do_agente))
+        .route("/agent-messages", get(mensagens_da_tela))
         .route("/agents/{slug}/talk", post(falar_pela_tela))
         .route("/chat-threads/{id}/focus", post(focar_conversa))
         .route("/notices", get(avisos))
@@ -83,6 +84,12 @@ async fn frota(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<
     .await?;
     v["projects"] = projetos;
     Ok(Json(v))
+}
+
+/// Conversa com os agentes numa conversa do Vega (`thread_id`), de todos os agentes dela.
+async fn mensagens_da_tela(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let p = filtros(&q, &["thread_id", "agent", "bot", "after_seq", "limit"]);
+    Ok(Json(chamar(&state, "list_agent_messages", Value::Object(p)).await?))
 }
 
 async fn mensagens_do_agente(

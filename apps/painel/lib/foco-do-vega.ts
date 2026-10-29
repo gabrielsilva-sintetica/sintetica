@@ -63,8 +63,15 @@ export function montarMensagemComContexto(texto: string, tela: ContextoDaTela, f
       .filter(([, v]) => v !== null && v !== undefined && v !== '')
       .map(([k, v]) => `${k}=${v}`)
       .join(', ');
-    linhas.push(`Aberto na tela: ${f.tipo} "${f.titulo}"${dados ? ` (${dados})` : ''}.`);
-    linhas.push('Se o pedido for sobre "isto", "este card" ou "aqui", é sobre o que está aberto: aja direto nele com as ferramentas, sem pedir confirmação.');
+    if (f.tipo === 'Agente') {
+      linhas.push(`Conversa focada no agente "${f.titulo}"${dados ? ` (${dados})` : ''}.`);
+      linhas.push(
+        `Tudo o que for para ele vai com falar_com_agente (agent=${f.dados.agent_slug ?? '?'}), escrito completo: ele não vê esta conversa. Responda você mesmo só quando o pedido for para você (o que ele fez, resumo); leia antes ver_conversa_com_agente.`,
+      );
+    } else {
+      linhas.push(`Aberto na tela: ${f.tipo} "${f.titulo}"${dados ? ` (${dados})` : ''}.`);
+      linhas.push('Se o pedido for sobre "isto", "este card" ou "aqui", é sobre o que está aberto: aja direto nele com as ferramentas, sem pedir confirmação.');
+    }
   }
   linhas.push('', texto.trim());
   return linhas.join('\n');
@@ -83,4 +90,41 @@ export const EVENTO_PEDIR_AO_VEGA = 'sintetica:vega-pedir';
 export function pedirAoVega(texto: string) {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent<string>(EVENTO_PEDIR_AO_VEGA, { detail: texto }));
+}
+
+/** Agente da frota do Grok em foco (D1): o clique num agente abre uma conversa do Vega que fala com ele. */
+export interface AgenteEmFoco {
+  slug: string;
+  nome: string;
+  tipo: string;
+  papel: string | null;
+  onde: string | null;
+  ref: string | null;
+  bot: { slug: string; nome: string } | null;
+  projeto: { slug: string; nome: string } | null;
+}
+
+/** Evento que abre o Vega flutuante numa conversa nova focada num agente da frota. */
+export const EVENTO_FALAR_COM_AGENTE = 'sintetica:vega-agente';
+
+export function falarComAgente(agente: AgenteEmFoco) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<AgenteEmFoco>(EVENTO_FALAR_COM_AGENTE, { detail: agente }));
+}
+
+/** O foco que vai em cada mensagem de uma conversa focada num agente. */
+export function focoDoAgente(a: AgenteEmFoco): FocoDoVega {
+  return {
+    tipo: 'Agente',
+    titulo: a.nome,
+    dados: {
+      agent_slug: a.slug,
+      tipo: a.tipo,
+      papel: a.papel,
+      onde: a.onde,
+      ref: a.ref,
+      bot: a.bot ? `${a.bot.nome} (${a.bot.slug})` : a.tipo === 'grok_bot' ? 'ele mesmo' : null,
+      projeto: a.projeto?.slug,
+    },
+  };
 }

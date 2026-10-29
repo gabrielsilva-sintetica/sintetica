@@ -1,0 +1,137 @@
+// D1: frota do Grok na tela (mapear, agrupar por projeto, constelação, clique abre o Vega focado), conversa focada no
+// Vega flutuante (mensagem com o foco; respostas do agente entram na conversa) e a faixa de atualização do VEGA Retro.
+import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { agruparPorProjeto, haQuanto, iconeDoTipo, linkDoRef, mapearFrota, mapearMensagens } from '../../features/agentes/frota/frota-api';
+import { FrotaPorProjeto, paraFoco } from '../../features/agentes/frota/FrotaPorProjeto';
+import { posicionar } from '../../features/agentes/frota/ConstelacaoDaFrota';
+import { EVENTO_FALAR_COM_AGENTE, focoDoAgente, montarMensagemComContexto, type AgenteEmFoco } from '../../lib/foco-do-vega';
+import { incorporarDoAgente } from '../../components/vega/VegaFlutuante';
+import { avisoDaVez, mapearAvisos } from '../../components/avisos/AvisoDeAtualizacao';
+
+afterEach(() => vi.restoreAllMocks());
+
+const FROTA = mapearFrota({
+  items: [
+    { slug: 'grok-machine', kind: 'grok_bot', name: 'Grok Machine', role: 'machine', surface: 'grok_bot', status: 'online', grok_section: 'Painel de Controle VEGA' },
+    { slug: 'grok-task-giver', kind: 'grok_bot', name: 'Task Giver', role: 'task_giver', surface: 'grok_bot', status: 'online' },
+    { slug: 'grok-bot-1', kind: 'grok_bot', name: 'Grok Bot 1 (antigo)', role: 'legacy', status: 'idle' },
+    {
+      slug: 'k2con-api', kind: 'grok_bot', name: 'K2CON · API de pagamentos', role: 'task_bot', status: 'busy',
+      parent: { slug: 'grok-task-giver', name: 'Task Giver', role: 'task_giver' }, project: { slug: 'k2con', name: 'K2CON' }, children: 2,
+      external_ref: 'https://grok.com/bot/k2',
+    },
+    {
+      slug: 'k2con-api--claude-code--pagamentos', kind: 'claude_code', name: 'Claude Code · K2CON · pagamentos', role: 'hosted', surface: 'cli',
+      provider: 'anthropic', status: 'busy', account_label: 'claude-max-1', external_ref: 'tmux:k2-1',
+      parent: { slug: 'k2con-api', name: 'K2CON · API de pagamentos', role: 'task_bot' }, project: { slug: 'k2con', name: 'K2CON' },
+      current_run: { state: 'working', summary: 'Rodando a suíte de pagamentos' },
+      last_message: { direction: 'from_agent', text: 'Suíte passou: 42 testes', at: '2026-10-29T22:00:00Z' },
+    },
+    {
+      slug: 'k2con-api--gemini-web--imagens', kind: 'gemini_web', name: 'Gemini (navegador) · K2CON · imagens', role: 'hosted', surface: 'browser',
+      status: 'idle', external_ref: 'https://gemini.google.com/app/x', parent: { slug: 'k2con-api', name: 'K2CON · API de pagamentos', role: 'task_bot' },
+    },
+    { slug: 'claude-code-a', kind: 'claude_code', name: 'Claude Code A', role: 'hosted', status: 'offline', parent: { slug: 'grok-bot-1', name: 'Grok Bot 1 (antigo)', role: 'legacy' } },
+  ],
+  projects: [{ slug: 'k2con', name: 'K2CON', kind: 'client' }],
+});
+
+describe('frota: dados', () => {
+  it('mapeia nomes, papel, onde roda, conta, execução e última mensagem', () => {
+    const c = FROTA.agentes.find((a) => a.tipo === 'claude_code' && a.projeto)!;
+    expect(c.pai?.slug).toBe('k2con-api');
+    expect(c.conta).toBe('claude-max-1');
+    expect(c.execucao?.resumo).toBe('Rodando a suíte de pagamentos');
+    expect(c.ultimaMensagem).toEqual({ volta: true, texto: 'Suíte passou: 42 testes', em: '2026-10-29T22:00:00Z' });
+    expect(iconeDoTipo('gemini_web')).toBe('gemini');
+    expect(iconeDoTipo('cloud_vm')).toBe('vm');
+    expect(linkDoRef('tmux:k2-1')).toBeNull();
+    expect(linkDoRef('https://grok.com/bot/k2')).toBe('https://grok.com/bot/k2');
+    expect(haQuanto(null)).toBe('nunca visto');
+    expect(haQuanto('2026-10-29T21:00:00Z', Date.parse('2026-10-29T21:05:00Z'))).toBe('há 5 min');
+  });
+
+  it('agrupa: centrais e o antigo no topo, cada projeto com o bot e os agentes dele', () => {
+    const g = agruparPorProjeto(FROTA);
+    expect(g.map((x) => x.titulo)).toEqual(['Painel de Controle VEGA', 'K2CON']);
+    expect(g[0]!.bots.map((b) => b.bot.slug)).toEqual(['grok-machine', 'grok-task-giver', 'grok-bot-1']);
+    expect(g[0]!.bots.find((b) => b.bot.slug === 'grok-bot-1')!.agentes.map((a) => a.slug)).toEqual(['claude-code-a']);
+    const k2 = g[1]!.bots.find((b) => b.bot.slug === 'k2con-api')!;
+    // o Gemini não tem projeto próprio: vai para o projeto do bot dele
+    expect(k2.agentes.map((a) => a.slug).sort()).toEqual(['k2con-api--claude-code--pagamentos', 'k2con-api--gemini-web--imagens']);
+  });
+
+  it('constelação: centrais no anel 1, bots de tarefa no anel 2, agentes em volta do bot (determinística)', () => {
+    const e = posicionar(FROTA.agentes);
+    const anel = (slug: string) => e.find((x) => x.a.slug === slug)?.anel;
+    expect(anel('grok-machine')).toBe('central');
+    expect(anel('k2con-api')).toBe('tarefa');
+    expect(anel('k2con-api--gemini-web--imagens')).toBe('satelite');
+    expect(posicionar(FROTA.agentes)).toEqual(e);
+    const bot = e.find((x) => x.a.slug === 'k2con-api')!;
+    const sat = e.find((x) => x.a.slug === 'k2con-api--claude-code--pagamentos')!;
+    expect(sat.pai).toEqual({ x: bot.x, y: bot.y });
+  });
+});
+
+describe('frota: clique abre o Vega focado no agente', () => {
+  it('a linha do agente manda o evento com o bot que o hospeda e o projeto', () => {
+    const recebidos: AgenteEmFoco[] = [];
+    const ouvir = (ev: Event) => recebidos.push((ev as CustomEvent<AgenteEmFoco>).detail);
+    window.addEventListener(EVENTO_FALAR_COM_AGENTE, ouvir);
+    render(<FrotaPorProjeto frota={FROTA} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir conversa do Vega com Claude Code · K2CON · pagamentos' }));
+    window.removeEventListener(EVENTO_FALAR_COM_AGENTE, ouvir);
+    expect(recebidos).toHaveLength(1);
+    expect(recebidos[0]).toMatchObject({
+      slug: 'k2con-api--claude-code--pagamentos',
+      bot: { slug: 'k2con-api', nome: 'K2CON · API de pagamentos' },
+      projeto: { slug: 'k2con', nome: 'K2CON' },
+      ref: 'tmux:k2-1',
+    });
+    // o Gemini sem projeto herda o projeto do bot
+    expect(paraFoco(FROTA.agentes.find((a) => a.tipo === 'gemini_web')!, FROTA).projeto).toEqual({ slug: 'k2con', nome: 'K2CON' });
+    // link real abre onde roda
+    expect(screen.getAllByRole('link', { name: /onde ele roda/ }).map((l) => l.getAttribute('href'))).toContain('https://gemini.google.com/app/x');
+  });
+
+  it('a mensagem ao Vega leva o foco e a ordem de usar falar_com_agente', () => {
+    const a = paraFoco(FROTA.agentes.find((x) => x.tipo === 'claude_code' && x.projeto)!, FROTA);
+    const m = montarMensagemComContexto('Rode os testes', { rota: '/agentes', tela: 'Agentes' }, focoDoAgente(a));
+    expect(m).toContain('Conversa focada no agente "Claude Code · K2CON · pagamentos"');
+    expect(m).toContain('falar_com_agente (agent=k2con-api--claude-code--pagamentos)');
+    expect(m).toContain('bot=K2CON · API de pagamentos (k2con-api)');
+    expect(m.endsWith('Rode os testes')).toBe(true);
+  });
+
+  it('as respostas do agente entram uma vez e o estado do envio se atualiza', () => {
+    const lista = mapearMensagens({
+      items: [
+        { id: 'm1', seq: 1, direction: 'to_agent', author: 'vega', text: 'Rode os testes', focus: 'k2c', command_status: 'pending', created_at: '2026-10-29T22:00:00Z' },
+        { id: 'm2', seq: 2, direction: 'from_agent', author: 'k2con-api', text: 'Passou', focus: 'k2c', created_at: '2026-10-29T22:01:00Z' },
+      ],
+    });
+    const uma = incorporarDoAgente([{ id: 'x', papel: 'user', texto: 'oi' }], lista);
+    expect(uma.map((m) => m.id)).toEqual(['x', 'ag-m1', 'ag-m2']);
+    const atualizado = incorporarDoAgente(uma, [{ ...lista[0]!, estadoDoComando: 'done' }]);
+    expect(atualizado).toHaveLength(3);
+    expect(atualizado[1]!.estado).toBe('done');
+  });
+});
+
+describe('faixa de atualização do VEGA Retro', () => {
+  const avisos = mapearAvisos({
+    items: [
+      { id: 'a1', kind: 'update_started', title: 'Atualização em andamento', created_at: '2026-10-29T22:00:00Z', active: false },
+      { id: 'a2', kind: 'update_done', title: 'Publicada', requires_reload: true, created_at: '2026-10-29T22:05:00Z', active: true },
+      { id: 'a3', kind: 'info', title: 'Só para saber', created_at: '2026-10-29T22:06:00Z', active: true },
+    ],
+  });
+  it('mostra o mais novo ativo que não é info, e não manda recarregar duas vezes', () => {
+    expect(avisoDaVez(avisos, null)?.id).toBe('a2');
+    expect(avisoDaVez(avisos, 'a2')).toBeNull();
+    expect(avisoDaVez(avisos.slice(0, 1), null)).toBeNull();
+  });
+});
