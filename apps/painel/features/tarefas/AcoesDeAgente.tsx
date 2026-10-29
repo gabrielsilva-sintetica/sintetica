@@ -97,14 +97,17 @@ export interface EnvioDoPacket {
 const AGENTE_DA_FERRAMENTA: Record<string, AgenteDeAcao> = { cursor_cloud: 'cursor', colab: 'colab', claude_code: 'claude' };
 const ENVIO_EM_CURSO = new Set(['awaiting_confirmation', 'pending', 'delivered', 'acked']);
 const ENVIO_FALHOU = new Set(['failed', 'expired']);
+const PACKET_PEGO = new Set(['claimed', 'completed']);
 
-/** Lê a resposta de GET packets/{code}/command (exportada para teste). */
+/** Lê a resposta de GET packets/{code}/command (exportada para teste). Packet já reivindicado conta como começado,
+ *  mesmo com o comando ainda em `acked` (o Grok nem sempre fecha o comando). */
 export function mapearEnvio(v: unknown): EnvioDoPacket | null {
   const c = (v as { command?: Record<string, unknown> | null } | null)?.command;
   if (!c || typeof c.id !== 'string' || typeof c.status !== 'string') return null;
   const agente = AGENTE_DA_FERRAMENTA[String(c.tool ?? '')] ?? (c.kind === 'delegate_cursor' ? 'cursor' : null);
   if (!agente) return null;
-  return { id: c.id, agente, status: c.status, erro: typeof c.error === 'string' ? c.error : null };
+  const comecou = ENVIO_EM_CURSO.has(c.status) && PACKET_PEGO.has(String(c.packet_status ?? ''));
+  return { id: c.id, agente, status: comecou ? 'done' : c.status, erro: typeof c.error === 'string' ? c.error : null };
 }
 
 /** O motivo da falha em português claro; o caso conhecido (Cursor sem chave no Grok) ganha frase própria. */

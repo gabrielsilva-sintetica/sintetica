@@ -1050,16 +1050,19 @@ async fn mandar_packet(
 
 /// O último envio do packet (`delegate_cursor` ou `start_task`) e como ele terminou: os botões acompanham por aqui
 /// se o Grok recebeu, se o agente começou ou se falhou (com o motivo que o Grok gravou em `result.error`).
+/// `packet_status` vai junto: o Grok pode deixar o comando em `acked` e só reivindicar o packet (`claimed`).
 async fn ultimo_comando_do_packet(
     State(state): State<AppState>,
     Path(code): Path<String>,
 ) -> Result<impl IntoResponse, AppError> {
     let r = sqlx::query(
         r#"
-        SELECT id, seq, kind, target_tool, status, result, created_at, acked_at, finished_at
-          FROM painel.commands
-         WHERE payload->>'packet_code' = $1 AND kind IN ('delegate_cursor', 'start_task')
-         ORDER BY seq DESC
+        SELECT c.id, c.seq, c.kind, c.target_tool, c.status, c.result, c.created_at, c.acked_at, c.finished_at,
+               p.status AS packet_status
+          FROM painel.commands c
+          LEFT JOIN painel.packets p ON p.code = $1
+         WHERE c.payload->>'packet_code' = $1 AND c.kind IN ('delegate_cursor', 'start_task')
+         ORDER BY c.seq DESC
          LIMIT 1
         "#,
     )
@@ -1085,6 +1088,7 @@ async fn ultimo_comando_do_packet(
         "created_at": r.get::<chrono::DateTime<chrono::Utc>, _>("created_at"),
         "acked_at": r.get::<Option<chrono::DateTime<chrono::Utc>>, _>("acked_at"),
         "finished_at": r.get::<Option<chrono::DateTime<chrono::Utc>>, _>("finished_at"),
+        "packet_status": r.get::<Option<String>, _>("packet_status"),
     }})))
 }
 

@@ -60,6 +60,7 @@ describe('AcoesDeAgente', () => {
   it('lê o último envio do packet', () => {
     expect(mapearEnvio({ command: null })).toBeNull();
     expect(mapearEnvio({ command: { id: 'c1', tool: 'claude_code', kind: 'start_task', status: 'acked' } })).toEqual({ id: 'c1', agente: 'claude', status: 'acked', erro: null });
+    expect(mapearEnvio({ command: { id: 'c2', tool: 'claude_code', status: 'acked', packet_status: 'claimed' } })?.status).toBe('done');
     expect(motivoDaFalha({ id: 'c', agente: 'colab', status: 'expired', erro: null })).toMatch(/expirou/);
     expect(motivoDaFalha({ id: 'c', agente: 'colab', status: 'failed', erro: 'sem GPU' })).toBe('sem GPU');
   });

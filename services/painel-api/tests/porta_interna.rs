@@ -1732,6 +1732,7 @@ async fn botoes_mandam_packet_para_o_cursor_e_para_o_colab() {
     assert_eq!(ultimo["command"]["tool"], "claude_code");
     assert_eq!(ultimo["command"]["status"], "failed");
     assert_eq!(ultimo["command"]["error"], "sem Claude no box");
+    assert_eq!(ultimo["command"]["packet_status"], "dispatched");
 
     let (st, _) = mandar(code, "github").await;
     assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
