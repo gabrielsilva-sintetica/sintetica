@@ -34,6 +34,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/packets/{code}", get(obter_packet))
         .route("/packets/{code}/dispatch", post(despachar_packet))
         .route("/packets/{code}/send", post(mandar_packet))
+        .route("/packets/{code}/command", get(ultimo_comando_do_packet))
         // Agentes e contas
         .route("/agents", get(listar_agentes))
         .route("/agents/{slug}", get(obter_agente))
@@ -1045,6 +1046,46 @@ async fn mandar_packet(
     Ok(Json(
         json!({ "status": "dispatched", "code": code, "to": body.to, "command_id": r["command_id"], "target": r["target"] }),
     ))
+}
+
+/// O último envio do packet (`delegate_cursor` ou `start_task`) e como ele terminou: os botões acompanham por aqui
+/// se o Grok recebeu, se o agente começou ou se falhou (com o motivo que o Grok gravou em `result.error`).
+async fn ultimo_comando_do_packet(
+    State(state): State<AppState>,
+    Path(code): Path<String>,
+) -> Result<impl IntoResponse, AppError> {
+    let r = sqlx::query(
+        r#"
+        SELECT id, seq, kind, target_tool, status, result, created_at, acked_at, finished_at
+          FROM painel.commands
+         WHERE payload->>'packet_code' = $1 AND kind IN ('delegate_cursor', 'start_task')
+         ORDER BY seq DESC
+         LIMIT 1
+        "#,
+    )
+    .bind(&code)
+    .fetch_optional(&state.pool)
+    .await?;
+    let Some(r) = r else {
+        return Ok(Json(json!({ "command": null })));
+    };
+    let result: Option<Value> = r.get("result");
+    let erro = result
+        .as_ref()
+        .and_then(|v| v.get("error"))
+        .and_then(Value::as_str)
+        .map(String::from);
+    Ok(Json(json!({ "command": {
+        "id": r.get::<Uuid, _>("id"),
+        "seq": r.get::<i64, _>("seq"),
+        "kind": r.get::<String, _>("kind"),
+        "tool": r.get::<Option<String>, _>("target_tool"),
+        "status": r.get::<String, _>("status"),
+        "error": erro,
+        "created_at": r.get::<chrono::DateTime<chrono::Utc>, _>("created_at"),
+        "acked_at": r.get::<Option<chrono::DateTime<chrono::Utc>>, _>("acked_at"),
+        "finished_at": r.get::<Option<chrono::DateTime<chrono::Utc>>, _>("finished_at"),
+    }})))
 }
 
 async fn gravar_audit_log_tx(

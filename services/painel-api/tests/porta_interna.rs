@@ -1707,6 +1707,32 @@ async fn botoes_mandam_packet_para_o_cursor_e_para_o_colab() {
     assert_eq!(doc["target"]["tool"], "colab");
     assert_eq!(doc["payload"]["packet_code"], json!(code));
 
+    // Claude Code: start_task com a nota; o último envio do packet é o que os botões acompanham.
+    let (st, b) = mandar(code.clone(), "claude").await;
+    assert_eq!(st, StatusCode::OK, "{b}");
+    let id = Uuid::parse_str(b["command_id"].as_str().unwrap()).unwrap();
+    let doc = comando_valido(&api, id).await;
+    assert_eq!(doc["kind"], "start_task");
+    assert_eq!(doc["target"]["tool"], "claude_code");
+    sqlx::query("UPDATE painel.commands SET status = 'failed', finished_at = now(), result = '{\"error\":\"sem Claude no box\"}' WHERE id = $1")
+        .bind(id)
+        .execute(&api.pool)
+        .await
+        .unwrap();
+    let (st, ultimo) = corpo(
+        api.http
+            .get(format!("{}/v1/painel/packets/{code}/command", api.base))
+            .send()
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(ultimo["command"]["id"], json!(id));
+    assert_eq!(ultimo["command"]["tool"], "claude_code");
+    assert_eq!(ultimo["command"]["status"], "failed");
+    assert_eq!(ultimo["command"]["error"], "sem Claude no box");
+
     let (st, _) = mandar(code, "github").await;
     assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
 }

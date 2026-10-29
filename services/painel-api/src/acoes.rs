@@ -447,6 +447,9 @@ fn tool_do_packet(body: &Value) -> Result<String, AppError> {
 /// O Colab nunca é conectado direto à API: quem o opera é o Grok, que depois reporta as execuções com `a2a colab job upsert`.
 pub const NOTA_PACKET_COLAB: &str = "Packet de Colab: rode na VM do Colab pelo runner de agentes/colab (a2a-colab.sh), com o packet como roteiro. Você (Grok) opera o Colab: acompanhe a execução e a cada ciclo envie o estado com `a2a colab job upsert` (session_name, state, runtime, started_at, ended_at, artifacts).";
 
+/// Instrução do `start_task` do botão "Mandar para o Claude Code" (o caminho de código quando o Cursor não está no box).
+pub const NOTA_PACKET_CLAUDE: &str = "Packet para o Claude Code: reivindique o packet, abra a worktree da branch dele e rode o Claude Code (conta da Aurea Custodia) com o packet como roteiro. Acompanhe e emita os eventos de progresso até o PR.";
+
 /// Despacha um packet: `start_task` (ou `delegate_cursor` se `assignee.tool = cursor_cloud`). O packet de Colab
 /// também vira `start_task` para o Grok (`target.tool = colab`), com a instrução de rodar na VM do Colab em `note`.
 /// Usada pelo clique de `despachar_packet` e pela rota `POST /v1/painel/packets/{code}/dispatch`.
@@ -518,7 +521,8 @@ async fn delegar_cursor(
 
 /// Botões "Mandar para o Cursor" e "Rodar no Colab" da interface (`POST /v1/painel/packets/{code}/send`).
 /// Vale para rascunho (vira despachado) e para packet já despachado que ainda não foi pego; o destino escolhido no
-/// clique manda, não o `assignee.tool` do packet. Cursor: `delegate_cursor`; Colab: `start_task` com a nota do Colab.
+/// clique manda, não o `assignee.tool` do packet. Cursor: `delegate_cursor`; Colab e Claude Code: `start_task` com a
+/// nota de cada um.
 pub async fn mandar_packet(
     tx: &mut Transaction<'_, Postgres>,
     origem: Origem,
@@ -528,9 +532,10 @@ pub async fn mandar_packet(
     let (tool, kind) = match para {
         "cursor" => ("cursor_cloud", "delegate_cursor"),
         "colab" => ("colab", "start_task"),
+        "claude" => ("claude_code", "start_task"),
         outro => {
             return Err(AppError::ValidationFailed(format!(
-                "Destino '{outro}' inválido: use cursor ou colab"
+                "Destino '{outro}' inválido: use cursor, colab ou claude"
             )))
         }
     };
@@ -545,10 +550,10 @@ pub async fn mandar_packet(
     }
     let mut destino = resolver_destino(tx, None, false).await?;
     destino.tool = Some(tool.to_string());
-    let payload = if tool == "colab" {
-        json!({ "packet_code": packet_code, "note": NOTA_PACKET_COLAB })
-    } else {
-        json!({ "packet_code": packet_code })
+    let payload = match tool {
+        "colab" => json!({ "packet_code": packet_code, "note": NOTA_PACKET_COLAB }),
+        "claude_code" => json!({ "packet_code": packet_code, "note": NOTA_PACKET_CLAUDE }),
+        _ => json!({ "packet_code": packet_code }),
     };
     let (id, seq) = criar_comando(tx, origem, &destino, kind, payload).await?;
     let mut r = resumo_do_comando(id, seq, kind, &destino);

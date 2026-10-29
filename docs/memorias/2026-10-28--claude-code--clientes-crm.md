@@ -42,7 +42,8 @@
 - Teste do banco: `bash supabase/tests/run_local.sh` (Docker, Postgres 16; inclui `clientes_crm.sql`). Contagens de `verifica.sql` agora: 26 tabelas, 12 gatilhos `trg_notify_*`, 9 funções novas para `service_role`.
 - Aplicar migration: `set -a; . ~/.sintetica/painel-prod.env; set +a; npx -y supabase@2.121.0 migration list --db-url "$PAINEL_DATABASE_URL"` e `echo y | npx -y supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL"`.
 - API: erro de validação da função SQL (`22023`) volta como **HTTP 422**; não encontrado (`PT404`) como 404.
-- Testes da API: contêiner Postgres 16 com as migrations e `PAINEL_DATABASE_URL=postgres://postgres@127.0.0.1:55433/postgres cargo test -p painel-api` (~2 min).
+- Testes da API: a suíte inteira roda no contêiner `painel-api-postgres-test` (porta 5432, banco `painel_test`, senha na env do contêiner: `docker inspect painel-api-postgres-test`), com `CARGO_TARGET_DIR=target-teste cargo test` em `services/painel-api`. O `crm-api-pg` (55433) ficou sem a migration da auditoria: os testes do chat dão 500 nele.
+- Envio de packet (29/10): o Grok **não tem `CURSOR_API_KEY` nem o CLI do Cursor**; `delegate_cursor` volta `failed` com o motivo em `result.error`. Os botões acompanham o envio por `GET /v1/painel/packets/{code}/command` e, na falha do Cursor, recomendam "Mandar para o Claude Code" (`{to: claude}` → `start_task` com `target.tool = claude_code`).
 - Worktree novo não tem `node_modules`: `npm ci` na raiz do worktree (30 s).
 - Comando da API local: `PAINEL_DATABASE_URL=postgres://postgres@127.0.0.1:55433/postgres PAINEL_SESSION_SECRET=<qualquer, 32+ caracteres> PAINEL_INTERNAL_KEY=<qualquer> HOST=127.0.0.1 PORT=8099 PAINEL_ROTINAS=off target/debug/painel-api.exe`.
 - Sessões visuais paralelas: numeração `[NN / Tela]` combinada (04 Carteira, 05 CRM); `PageHeader` com `eyebrow` só depois do merge de `feat/painel-vega-em-tudo`.

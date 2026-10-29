@@ -1,9 +1,10 @@
-// Botões "Mandar para o Cursor" e "Rodar no Colab" (quando aparecem, o que enviam) e o Seletor da identidade.
+// Botões "Mandar para o Cursor", "Rodar no Colab" e "Mandar para o Claude Code" (quando aparecem, o que enviam, como
+// acompanham o envio) e o Seletor da identidade.
 import React, { useState } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Seletor } from '@painel/ui';
-import { AcoesDeAgente, pedidoAoVega, recomendarAgentes } from '../../features/tarefas/AcoesDeAgente';
+import { AcoesDeAgente, mapearEnvio, motivoDaFalha, pedidoAoVega, recomendarAgentes } from '../../features/tarefas/AcoesDeAgente';
 import { EVENTO_PEDIR_AO_VEGA } from '../../lib/foco-do-vega';
 
 afterEach(() => vi.restoreAllMocks());
@@ -15,7 +16,8 @@ describe('recomendarAgentes', () => {
     expect(pesado.colab).toMatch(/pesado/);
     expect(pesado.cursor).toBeNull();
     expect(recomendarAgentes({ tipo: 'packet', titulo: 'Qualquer', ferramenta: 'colab' }).colab).toBe('o packet é do Colab');
-    expect(recomendarAgentes({ tipo: 'tarefa', titulo: 'Ligar para o cliente' })).toEqual({ cursor: null, colab: null, encerrado: false });
+    expect(recomendarAgentes({ tipo: 'packet', titulo: 'Qualquer', ferramenta: 'claude_code' }).claude).toBe('o packet é do Claude Code');
+    expect(recomendarAgentes({ tipo: 'tarefa', titulo: 'Ligar para o cliente' })).toEqual({ cursor: null, colab: null, claude: null, encerrado: false });
   });
 
   it('tarefa encerrada ou packet já pego não mostra nada', () => {
@@ -33,10 +35,33 @@ describe('AcoesDeAgente', () => {
     render(<AcoesDeAgente alvo={{ tipo: 'packet', titulo: 'Rota nova', ferramenta: 'cursor_cloud', packetCode: 'PKT-1', packetStatus: 'draft' }} />);
     expect(screen.queryByTestId('mandar-para-colab')).toBeNull();
     fireEvent.click(screen.getByTestId('mandar-para-cursor'));
-    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('No Cursor'));
-    const [url, init] = f.mock.calls[0] as [string, RequestInit];
-    expect(url).toContain('/api/packets/PKT-1/send');
-    expect(JSON.parse(String(init.body))).toEqual({ to: 'cursor' });
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Enviado ao Grok · Cursor'));
+    const envio = f.mock.calls.find(([u]) => String(u).includes('/send')) as [string, RequestInit];
+    expect(envio[0]).toContain('/api/packets/PKT-1/send');
+    expect(JSON.parse(String(envio[1].body))).toEqual({ to: 'cursor' });
+  });
+
+  it('o Cursor que falhou no Grok aparece com o motivo, e o Claude Code passa a ser o recomendado', async () => {
+    const ultimo = { command: { id: 'c9', kind: 'delegate_cursor', tool: 'cursor_cloud', status: 'failed', error: 'delegate_cursor indisponível: sem CURSOR_API_KEY nem CLI do Cursor no box; packet PKT-2 não despachado (evidência grok/x.txt)' } };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(ultimo), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    );
+    render(<AcoesDeAgente alvo={{ tipo: 'packet', titulo: 'Rotas do Drive', ferramenta: 'cursor_cloud', packetCode: 'PKT-2', packetStatus: 'dispatched' }} />);
+    const alerta = await screen.findByRole('alert');
+    expect(alerta.textContent).toContain('O Cursor não começou');
+    expect(alerta.textContent).toContain('CURSOR_API_KEY');
+    expect(alerta.textContent).not.toContain('evidência');
+    expect(screen.getByTestId('mandar-para-claude').title).toBe('Recomendado: o Cursor não rodou no Grok');
+    expect(screen.queryByTestId('mandar-para-cursor')).toBeNull();
+    fireEvent.click(screen.getByText(/Outro agente/));
+    expect(screen.getByTestId('mandar-para-cursor')).toBeTruthy();
+  });
+
+  it('lê o último envio do packet', () => {
+    expect(mapearEnvio({ command: null })).toBeNull();
+    expect(mapearEnvio({ command: { id: 'c1', tool: 'claude_code', kind: 'start_task', status: 'acked' } })).toEqual({ id: 'c1', agente: 'claude', status: 'acked', erro: null });
+    expect(motivoDaFalha({ id: 'c', agente: 'colab', status: 'expired', erro: null })).toMatch(/expirou/);
+    expect(motivoDaFalha({ id: 'c', agente: 'colab', status: 'failed', erro: 'sem GPU' })).toBe('sem GPU');
   });
 
   it('sem packet, o pedido vai para o Vega flutuante', () => {
