@@ -65,6 +65,9 @@
   padding: 0;
   list-style: none;
 }
+.largo {
+  grid-column: 1 / -1;
+}
 .filhos {
   margin-left: 22px;
   padding-left: 12px;

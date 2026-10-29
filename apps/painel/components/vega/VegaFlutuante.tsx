@@ -25,7 +25,7 @@ import {
   textoVisivel,
   useFocoAtual,
 } from '../../lib/foco-do-vega';
-import { NOME_DO_TIPO, buscarMensagensDaConversa, linkDoRef, type MensagemDoAgente } from '../../features/agentes/frota/frota-api';
+import { FUNCAO_DO_PAPEL, buscarMensagensDaConversa, linkDoRef, type MensagemDoAgente } from '../../features/agentes/frota/frota-api';
 import { useLiveStream } from '../../lib/use-live-stream';
 import { LogoDoAgente } from './LogoDoAgente';
 import { definirSons, sonsLigados, tocarSom } from '../../lib/sons';
@@ -286,7 +286,8 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   enviarAtual.current = (pedido) => void enviar(pedido);
 
   const contexto = agente
-    ? [NOME_DO_TIPO[agente.tipo] ?? 'Agente', agente.bot ? `via ${agente.bot.nome}` : null, agente.projeto?.nome].filter(Boolean).join(' · ')
+    ? // a logo diz a ferramenta; aqui vai por onde a mensagem passa (ou o que o bot faz) e o projeto
+      [agente.bot ? `via ${agente.bot.nome}` : agente.papel ? FUNCAO_DO_PAPEL[agente.papel] : null, agente.projeto?.nome].filter(Boolean).join(' · ') || 'Agente da frota'
     : foco
       ? `${tela} · ${foco.tipo}: ${foco.titulo}`
       : secao && secao.label !== tela
@@ -310,7 +311,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
               <VegaMarca modo="monograma" estado={vega.estado} tamanho={30} decorativo brilho={false} />
             )}
             <div className={estilos.topoTexto}>
-              <p className={estilos.nome} title={agente ? `Vega falando com ${agente.nome}` : undefined}>
+              <p className={`${estilos.nome} ${agente ? estilos.nomeDoAgente : ''}`} title={agente ? `Vega falando com ${agente.nome}` : undefined}>
                 {agente ? agente.nome : 'Vega'}
               </p>
               <p className={estilos.contexto} title={contexto}>

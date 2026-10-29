@@ -43,18 +43,20 @@ export function abrirConversaCom(a: AgenteDaFrota, frota: Frota) {
   falarComAgente(paraFoco(a, frota));
 }
 
-function Linha({ a, frota, nivel }: { a: AgenteDaFrota; frota: Frota; nivel: 'bot' | 'agente' }) {
+function Linha({ a, frota, nivel, largo = false }: { a: AgenteDaFrota; frota: Frota; nivel: 'bot' | 'agente'; largo?: boolean }) {
   const link = linkDoRef(a.ref);
   const papel = a.papel && a.papel !== 'hosted' ? NOME_DO_PAPEL[a.papel] : null;
   const ferramenta = NOME_DO_TIPO[a.tipo] ?? a.tipo;
+  const central = nivel === 'bot' && !!a.papel && a.papel !== 'task_bot';
   const detalhe = [
-    nivel === 'bot' ? papel : null,
+    // central e antigo: o que fazem (o nome já diz quem são); bot de tarefa: o papel e a seção do Grok
+    central ? FUNCAO_DO_PAPEL[a.papel!] ?? papel : nivel === 'bot' ? papel : null,
     a.onde && a.onde !== 'grok_bot' ? NOME_DO_LUGAR[a.onde] ?? a.onde : null,
     a.conta,
-    a.secao && nivel === 'bot' ? `seção ${a.secao}` : null,
+    a.secao && nivel === 'bot' && !central ? `seção ${a.secao}` : null,
   ].filter(Boolean);
   return (
-    <li className={nivel === 'bot' ? estilos.linhaBot : estilos.linhaAgente} data-status={a.status}>
+    <li className={`${nivel === 'bot' ? estilos.linhaBot : estilos.linhaAgente} ${largo ? estilos.largo : ''}`} data-status={a.status}>
       <button
         type="button"
         className={estilos.alvo}
@@ -113,9 +115,9 @@ export function FrotaPorProjeto({ frota }: { frota: Frota }) {
             <ul className={estilos.lista}>
               {g.bots.map(({ bot, agentes }) => (
                 <React.Fragment key={bot.slug}>
-                  <Linha a={bot} frota={frota} nivel="bot" />
+                  <Linha a={bot} frota={frota} nivel="bot" largo={agentes.length > 0} />
                   {agentes.length > 0 ? (
-                    <li className={estilos.filhos}>
+                    <li className={`${estilos.filhos} ${estilos.largo}`}>
                       <ul className={estilos.lista}>
                         {agentes.map((a) => (
                           <Linha key={a.slug} a={a} frota={frota} nivel="agente" />

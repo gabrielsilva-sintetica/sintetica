@@ -56,12 +56,13 @@ export function posicionar(agentes: AgenteDaFrota[]): Estrela[] {
   }
   for (const [paiSlug, filhos] of porPai) {
     const p = lugar.get(paiSlug)!;
-    const raio = filhos.length > 6 ? 70 : 54;
+    // quanto mais satélites, maior o raio e mais aberto o leque (os nomes não se encostam)
+    const raio = Math.min(124, 66 + filhos.length * 9);
+    const leque = Math.min(Math.PI * 1.5, 0.62 * Math.max(filhos.length - 1, 1));
     filhos.forEach((a, i) => {
       // os satélites abrem para fora do centro, num leque
-      const leque = Math.min(Math.PI * 1.4, 0.55 * Math.max(filhos.length - 1, 1));
       const ang = p.angulo - leque / 2 + (filhos.length === 1 ? leque / 2 : (i * leque) / (filhos.length - 1));
-      saida.push({ a, x: p.x + raio * Math.cos(ang), y: p.y + raio * Math.sin(ang), r: 12, pai: { x: p.x, y: p.y }, anel: 'satelite' });
+      saida.push({ a, x: p.x + raio * Math.cos(ang), y: p.y + raio * Math.sin(ang), r: 14, pai: { x: p.x, y: p.y }, anel: 'satelite' });
     });
   }
   return saida;

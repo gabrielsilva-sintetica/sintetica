@@ -288,6 +288,14 @@
 }
 
 /* D1: conversa focada num agente da frota do Grok */
+.nomeDoAgente {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
 .topoAgente {
   background: linear-gradient(100deg, rgba(168, 85, 247, 0.16), transparent 70%);
 }
