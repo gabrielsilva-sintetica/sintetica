@@ -7,6 +7,8 @@
 - **Drive:** as 12 empresas organizadas (chat próprio), ids no banco e na memória `2026-10-28--claude-code--drive-clientes.md`.
 - **Depois:** 24 melhorias em `C2f-…` para o Antigravity (branch `feat/clientes-melhorias-antigravity`), depois do roteiro conjunto `C2e-prompt-antigravity-junto-com-geradores.md`.
 
+- **Depois (2026-10-28 ~21h):** Vega flutuante em todas as telas, menos o Chat (`components/vega/VegaFlutuante.tsx`). Ele usa a mesma conversa e a mesma API do Chat, mandando junto a tela atual e o card aberto (`lib/foco-do-vega.ts`; hoje registram o negócio da gaveta do CRM e o cliente da página). Também entraram os sons de videogame com espaço na plataforma inteira (`lib/sons.ts`, `components/sons/`), ligados por padrão, com mudo no Vega. Testado no ar: o Vega respondeu sobre a FAENOL aberta.
+
 ## 2. Decisões e o porquê
 - **Tabelas de verdade e regra no SQL** — a esteira precisa de etapa validada, ordem e ligação com projetos; o Grok usa as mesmas funções por RPC.
 - **Cliente = empresa; projeto = trabalho** — as tarefas do Vega para um cliente são as tarefas dos projetos ligados (`client_id`); nada duplicado.

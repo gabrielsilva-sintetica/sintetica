@@ -95,8 +95,9 @@ export async function listarConversas(signal?: AbortSignal): Promise<ChatThread[
   return lista.filter(eObj).map(mapearConversaDaLista);
 }
 
-export async function criarConversa(): Promise<ChatThread> {
-  const criada = await apiRequest<Obj>('chat/threads', { method: 'POST', json: {} });
+/** `titulo` opcional (o Vega flutuante nomeia pela tela e pelo card); sem ele, o título vem da primeira mensagem. */
+export async function criarConversa(titulo?: string): Promise<ChatThread> {
+  const criada = await apiRequest<Obj>('chat/threads', { method: 'POST', json: titulo ? { title: titulo.slice(0, 60) } : {} });
   if (!eObj(criada) || !str(criada.id)) {
     throw new ApiError('A API devolveu uma conversa inválida.', { status: 200, code: 'invalid_response' });
   }

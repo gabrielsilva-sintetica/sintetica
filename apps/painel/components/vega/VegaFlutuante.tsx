@@ -117,7 +117,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     try {
       let id = conversa;
       if (!id) {
-        id = (await criarConversa()).id;
+        id = (await criarConversa(`Vega · ${foco ? `${foco.tipo}: ${foco.titulo}` : tela}`)).id;
         setConversa(id);
         try {
           sessionStorage.setItem(CHAVE_DA_CONVERSA, id);
