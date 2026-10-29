@@ -5,7 +5,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { agruparPorProjeto, haQuanto, iconeDoTipo, linkDoRef, mapearFrota, mapearMensagens, nomeDeExibicao } from '../../features/agentes/frota/frota-api';
 import { FrotaPorProjeto, paraFoco } from '../../features/agentes/frota/FrotaPorProjeto';
-import { posicionar } from '../../features/agentes/frota/ConstelacaoDaFrota';
+import { montarGalaxia, PLANETAS_POR_SISTEMA } from '../../features/agentes/frota/galaxia';
+import { mapearAgente } from '../../features/agentes/frota/frota-api';
 import { EVENTO_FALAR_COM_AGENTE, focoDoAgente, montarMensagemComContexto, type AgenteEmFoco } from '../../lib/foco-do-vega';
 import { incorporarDoAgente } from '../../components/vega/VegaFlutuante';
 import { avisoDaVez, mapearAvisos } from '../../components/avisos/AvisoDeAtualizacao';
@@ -63,16 +64,29 @@ describe('frota: dados', () => {
     expect(k2.agentes.map((a) => a.slug).sort()).toEqual(['k2con-api--claude-code--pagamentos', 'k2con-api--gemini-web--imagens']);
   });
 
-  it('constelação: centrais no anel 1, bots de tarefa no anel 2, agentes em volta do bot (determinística)', () => {
-    const e = posicionar(FROTA.agentes);
-    const anel = (slug: string) => e.find((x) => x.a.slug === slug)?.anel;
-    expect(anel('grok-machine')).toBe('central');
-    expect(anel('k2con-api')).toBe('tarefa');
-    expect(anel('k2con-api--gemini-web--imagens')).toBe('satelite');
-    expect(posicionar(FROTA.agentes)).toEqual(e);
-    const bot = e.find((x) => x.a.slug === 'k2con-api')!;
-    const sat = e.find((x) => x.a.slug === 'k2con-api--claude-code--pagamentos')!;
-    expect(sat.pai).toEqual({ x: bot.x, y: bot.y });
+  it('galáxia: centrais e o antigo viram estações de batalha; cada projeto é um planeta com estações e luas (determinística)', () => {
+    const [sistema] = montarGalaxia(FROTA);
+    expect(sistema!.comandos.map((c) => c.a.slug)).toEqual(['grok-machine', 'grok-task-giver', 'grok-bot-1']);
+    expect(sistema!.comandos.find((c) => c.a.slug === 'grok-bot-1')!.antigo).toBe(true);
+    // o agente sem projeto do Grok antigo é lua dele
+    expect(sistema!.comandos.find((c) => c.a.slug === 'grok-bot-1')!.luas.map((l) => l.a.slug)).toEqual(['claude-code-a']);
+    const k2 = sistema!.planetas.find((p) => p.chave === 'k2con')!;
+    expect(k2.nome).toBe('K2CON');
+    expect(k2.ativo).toBe(true);
+    expect(k2.luas.find((l) => l.a.slug === 'k2con-api')!.tipo).toBe('estacao');
+    expect(k2.luas.find((l) => l.a.slug === 'k2con-api--gemini-web--imagens')!.tipo).toBe('lua');
+    expect(montarGalaxia(FROTA)).toEqual(montarGalaxia(FROTA));
+    expect(sistema!.estacoes.flatMap((e) => e.destinos)).toEqual(['k2con']);
+  });
+
+  it('galáxia: muitos projetos se dividem em sistemas solares', () => {
+    const muitos = Array.from({ length: PLANETAS_POR_SISTEMA + 3 }, (_, i) =>
+      mapearAgente({ slug: `bot-${i}`, kind: 'grok_bot', name: `Frente ${i}`, role: 'task_bot', status: 'idle', project: { slug: `p-${i}`, name: `Projeto ${i}` } }),
+    );
+    const sistemas = montarGalaxia({ agentes: [...FROTA.agentes, ...muitos], projetos: FROTA.projetos });
+    expect(sistemas).toHaveLength(2);
+    expect(sistemas[0]!.planetas).toHaveLength(PLANETAS_POR_SISTEMA);
+    expect(sistemas[1]!.comandos).toHaveLength(0);
   });
 });
 

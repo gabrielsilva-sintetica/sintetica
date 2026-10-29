@@ -15,13 +15,13 @@ import { useFrota } from './frota/useFrota';
 import { frotaDosAgentes } from './frota/frota-api';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import { FrotaPorProjeto } from './frota/FrotaPorProjeto';
-import { ConstelacaoDaFrota } from './frota/ConstelacaoDaFrota';
+import { GalaxiaDaFrota } from './frota/GalaxiaDaFrota';
 import frotaEstilos from './frota/frota.module.css';
 
-type Vista = 'projetos' | 'constelacao' | 'cartoes';
+type Vista = 'projetos' | 'galaxia' | 'cartoes';
 const VISTAS: { valor: Vista; rotulo: string }[] = [
   { valor: 'projetos', rotulo: 'Por projeto' },
-  { valor: 'constelacao', rotulo: 'Constelação' },
+  { valor: 'galaxia', rotulo: 'Galáxia' },
   { valor: 'cartoes', rotulo: 'Cartões' },
 ];
 const CHAVE_DA_VISTA = 'sintetica:agentes:vista';
@@ -50,7 +50,9 @@ export const AgentManager: React.FC = () => {
   const [vista, setVista] = useState<Vista>('projetos');
   React.useEffect(() => {
     try {
-      const v = localStorage.getItem(CHAVE_DA_VISTA) as Vista | null;
+      const guardada = localStorage.getItem(CHAVE_DA_VISTA);
+      // a constelação virou a galáxia (D1c)
+      const v = (guardada === 'constelacao' ? 'galaxia' : guardada) as Vista | null;
       if (v && VISTAS.some((x) => x.valor === v)) setVista(v);
     } catch {
       // sem armazenamento: fica em "Por projeto"
@@ -124,7 +126,7 @@ export const AgentManager: React.FC = () => {
           vista === 'projetos' ? (
             <FrotaPorProjeto frota={dadosDaFrota} />
           ) : (
-            <ConstelacaoDaFrota frota={dadosDaFrota} />
+            <GalaxiaDaFrota frota={dadosDaFrota} />
           )
         ) : loading || (frota.carregando && !demo && !frota.erro) ? (
           <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />

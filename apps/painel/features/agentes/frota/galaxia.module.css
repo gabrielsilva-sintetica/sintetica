@@ -1,0 +1,330 @@
+/* Galáxia da frota (D1c). Céu do GPT ao fundo (vega/gpt-ceu-constelacao), peças em public/painel/galaxia.
+   Tudo gira devagar; o que trabalha pulsa; as naves correm nas rotas. Movimento reduzido: parado e sem naves. */
+.galaxia {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(192, 132, 252, 0.28);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(55% 60% at 50% 50%, rgba(124, 58, 237, 0.22), transparent 70%),
+    url('/painel/vega/gpt-ceu-constelacao-1672.webp') center / cover no-repeat,
+    #020203;
+  overflow: hidden;
+}
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.rotulo {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+}
+.limpar {
+  padding: 6px 12px;
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(124, 58, 237, 0.18);
+}
+.limpar:hover,
+.limpar:focus-visible {
+  outline: none;
+  background: rgba(124, 58, 237, 0.34);
+}
+.ceu {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 720;
+}
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nucleo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.65));
+  opacity: 0.92;
+}
+.legenda {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* órbitas e rotas */
+.orbita {
+  fill: none;
+  stroke: rgba(192, 132, 252, 0.16);
+  stroke-width: 1;
+}
+.orbitaDosPlanetas {
+  stroke-dasharray: 2 7;
+  stroke: rgba(192, 132, 252, 0.12);
+}
+.trilhaDaLua {
+  fill: none;
+  stroke: rgba(233, 213, 255, 0.08);
+  stroke-width: 1;
+}
+.rota path {
+  fill: none;
+  stroke: rgba(192, 132, 252, 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+.rotaAtiva path {
+  stroke: rgba(216, 180, 254, 0.5);
+  animation: corre 1.6s linear infinite;
+}
+.nave {
+  opacity: 0.85;
+  filter: drop-shadow(0 0 4px rgba(192, 132, 252, 0.9));
+}
+.feixe {
+  stroke: rgba(192, 132, 252, 0.22);
+  stroke-width: 1;
+}
+.feixe[data-status='busy'],
+.feixe[data-status='online'] {
+  stroke: rgba(216, 180, 254, 0.6);
+  stroke-dasharray: 5 6;
+  animation: corre 1.4s linear infinite;
+}
+
+/* corpos */
+.coroa {
+  animation: respira 5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sol {
+  cursor: pointer;
+  outline: none;
+}
+.sol image {
+  filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.85));
+  transition: filter 0.3s;
+}
+.sol:hover image,
+.sol:focus-visible image {
+  filter: drop-shadow(0 0 34px rgba(216, 180, 254, 1));
+}
+.giraDevagar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gira 120s linear infinite;
+}
+.giraMuitoDevagar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gira 200s linear infinite;
+}
+.estacaoDoVega image {
+  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.6));
+}
+.vegaNaEstacao {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.alvo {
+  cursor: pointer;
+  outline: none;
+}
+.alvo:hover .sprite,
+.alvo:focus-visible .sprite {
+  filter: drop-shadow(0 0 10px rgba(233, 213, 255, 0.95)) brightness(1.15);
+}
+.sprite {
+  transition: filter 0.25s;
+}
+.alvo[data-status='offline'] .sprite {
+  filter: grayscale(0.55) brightness(0.7);
+}
+.alvo[data-status='offline']:hover .sprite,
+.alvo[data-status='offline']:focus-visible .sprite {
+  filter: grayscale(0.2) brightness(1);
+}
+.comando .sprite {
+  filter: drop-shadow(0 0 12px rgba(124, 58, 237, 0.55));
+}
+.antigo {
+  opacity: 0.8;
+}
+.logoNoPrato {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #f5f3ff;
+  filter: drop-shadow(0 0 6px rgba(216, 180, 254, 0.95));
+}
+.logoNaLua {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #f5f3ff;
+  filter: drop-shadow(0 0 3px #000);
+}
+.pulso {
+  fill: none;
+  stroke: rgba(216, 180, 254, 0.6);
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: onda 2.2s ease-out infinite;
+}
+.planeta {
+  transition: opacity 0.35s var(--easing-fluid);
+}
+.apagado {
+  opacity: 0.22;
+}
+.vazio {
+  opacity: 0.55;
+}
+.vazio .nomeDoPlaneta {
+  font-size: 11px;
+  fill: var(--text-soft);
+}
+.corpoDoPlaneta {
+  cursor: pointer;
+  outline: none;
+}
+.corpoDoPlaneta image {
+  filter: drop-shadow(0 0 14px rgba(124, 58, 237, 0.55));
+}
+.corpoDoPlaneta:hover image,
+.corpoDoPlaneta:focus-visible image {
+  filter: drop-shadow(0 0 22px rgba(216, 180, 254, 0.9));
+}
+.halo {
+  fill: none;
+  stroke: rgba(216, 180, 254, 0.45);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: respira 2.6s ease-in-out infinite;
+}
+
+/* órbita das luas: o grupo gira; o conteúdo gira ao contrário (a logo e o nome ficam em pé) */
+.gira {
+  animation: gira 60s linear infinite;
+  transform-origin: 0 0;
+}
+.giraAoContrario {
+  animation: gira 60s linear infinite reverse;
+  transform-origin: 0 0;
+}
+.planeta:hover .gira,
+.planeta:hover .giraAoContrario,
+.gira:focus-within,
+.gira:focus-within .giraAoContrario {
+  animation-play-state: paused;
+}
+
+/* nomes: fonte de títulos, curtos, com contorno escuro para ler sobre o céu */
+.nomeDoComando,
+.nomeDoPlaneta,
+.nomeDaEstacao,
+.nomeDaLua {
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(2, 2, 3, 0.92);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.nomeDoComando {
+  fill: #fff;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.antigo .nomeDoComando {
+  fill: var(--text-soft);
+  font-size: 11px;
+}
+.nomeDoPlaneta {
+  fill: #f5f3ff;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nomeDaEstacao {
+  fill: #e9d5ff;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+}
+.nomeDaLua {
+  fill: var(--text-soft);
+  font-family: var(--font-display);
+  font-size: 9.5px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.planeta:hover .nomeDaLua,
+.alvo:hover .nomeDaLua,
+.alvo:focus-visible .nomeDaLua,
+.planeta:not(.apagado):focus-within .nomeDaLua {
+  opacity: 1;
+}
+
+@keyframes gira {
+  to { transform: rotate(360deg); }
+}
+@keyframes corre {
+  to { stroke-dashoffset: -18; }
+}
+@keyframes respira {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+@keyframes onda {
+  from { opacity: 0.85; transform: scale(0.85); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gira,
+  .giraAoContrario,
+  .giraDevagar,
+  .giraMuitoDevagar,
+  .coroa,
+  .halo,
+  .pulso,
+  .rotaAtiva path,
+  .feixe {
+    animation: none;
+  }
+  .nave {
+    display: none;
+  }
+  .nomeDaLua {
+    opacity: 1;
+  }
+}

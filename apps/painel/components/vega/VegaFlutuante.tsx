@@ -17,6 +17,7 @@ import { criarConversa, enviarMensagem, lerConversa } from '../../features/chat/
 import { executarTurno } from '../../features/chat/lib/turno';
 import { SafeMarkdown } from '../../features/chat/lib/safe-markdown';
 import {
+  EVENTO_ABRIR_VEGA,
   EVENTO_FALAR_COM_AGENTE,
   EVENTO_PEDIR_AO_VEGA,
   type AgenteEmFoco,
@@ -194,11 +195,14 @@ export function VegaFlutuante({ rota }: { rota: string }) {
         // segue sem guardar
       }
     };
+    const aoAbrir = () => setAberto(true);
     window.addEventListener(EVENTO_PEDIR_AO_VEGA, aoPedir);
     window.addEventListener(EVENTO_FALAR_COM_AGENTE, aoFalar);
+    window.addEventListener(EVENTO_ABRIR_VEGA, aoAbrir);
     return () => {
       window.removeEventListener(EVENTO_PEDIR_AO_VEGA, aoPedir);
       window.removeEventListener(EVENTO_FALAR_COM_AGENTE, aoFalar);
+      window.removeEventListener(EVENTO_ABRIR_VEGA, aoAbrir);
     };
   }, []);
 
