@@ -19,6 +19,8 @@
   - `Seletor` em `packages/ui` no lugar de todo `<select>` nativo. Regra do Gabriel: nada de controle padrão do navegador; tudo na identidade.
   - Sugestões vivas no Chat (`GET /v1/painel/chat/suggestions`, `sugestoes.rs`): acontecimentos do painel e pedidos repetidos. O banco local de teste (`painel-api-postgres-test`, `painel_test`) estava sem as migrations de 23h a 26h; foram aplicadas à mão.
 
+- **Depois (2026-10-29 ~00h, `6a81bdb`):** Auditoria só do admin (`/auditoria`), auditoria de toda escrita em `user_activity` (`usuarios.rs`), usuários ativos (`panel_sessions.last_seen_at`/`last_path`), teto do Vega por usuário (Bruno US$ 5/dia, US$ 40/mês; 429) e foco CRM do Bruno (`panel_users.focus`). Para criar outro usuário com foco: `criar-usuario` e depois `update painel.panel_users set focus='crm', vega_limit_day_usd=… where username=…`. O "Mandar para o Cursor" do PKT-20261028-002 foi clicado: o comando `delegate_cursor` (seq 17) foi `acked` pelo Grok em 23 s, mas o Grok não fez claim do packet nem mandou evento em 8 min. O lado do Grok precisa ser conferido no terminal dele.
+
 ## 2. Decisões e o porquê
 - **Tabelas de verdade e regra no SQL** — a esteira precisa de etapa validada, ordem e ligação com projetos; o Grok usa as mesmas funções por RPC.
 - **Cliente = empresa; projeto = trabalho** — as tarefas do Vega para um cliente são as tarefas dos projetos ligados (`client_id`); nada duplicado.
