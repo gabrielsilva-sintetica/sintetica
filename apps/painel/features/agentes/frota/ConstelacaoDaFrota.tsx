@@ -6,7 +6,8 @@
 import React, { useMemo, useState } from 'react';
 import { Seletor } from '@painel/ui';
 import { VegaMarca } from '@painel/vega';
-import { NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, ehBot, ehCentral, iconeDoTipo, type AgenteDaFrota, type Frota } from './frota-api';
+import { NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, ehBot, ehCentral, type AgenteDaFrota, type Frota } from './frota-api';
+import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
 import { abrirConversaCom } from './FrotaPorProjeto';
 import estilos from './frota.module.css';
 
@@ -66,9 +67,9 @@ export function posicionar(agentes: AgenteDaFrota[]): Estrela[] {
   return saida;
 }
 
-function rotuloCurto(a: AgenteDaFrota): string {
-  const nome = a.nome.split('·').map((s) => s.trim());
-  return nome.length > 2 ? nome[nome.length - 1]! : nome[0]!;
+/** Nome na estrela: o nome real do chat ou da tarefa, cortado para caber (o inteiro fica no título). */
+function rotuloCurto(a: AgenteDaFrota, max: number): string {
+  return a.nome.length > max ? `${a.nome.slice(0, max - 1).trimEnd()}…` : a.nome;
 }
 
 export function ConstelacaoDaFrota({ frota }: { frota: Frota }) {
@@ -144,16 +145,12 @@ export function ConstelacaoDaFrota({ frota }: { frota: Frota }) {
               {e.a.status === 'busy' ? <circle r={e.r + 7} className={estilos.pulso} /> : null}
               <circle r={e.r} className={estilos.corpo} />
               <foreignObject x={-e.r * 0.6} y={-e.r * 0.6} width={e.r * 1.2} height={e.r * 1.2} pointerEvents="none">
-                <span
-                  className={estilos.iconeNaEstrela}
-                  style={{
-                    WebkitMaskImage: `url(/painel/icons/${iconeDoTipo(e.a.tipo)}.svg)`,
-                    maskImage: `url(/painel/icons/${iconeDoTipo(e.a.tipo)}.svg)`,
-                  }}
-                />
+                <span className={estilos.iconeNaEstrela}>
+                  <LogoDoAgente tipo={e.a.tipo} provedor={e.a.provedor} tamanho={Math.round(e.r * 1.2)} />
+                </span>
               </foreignObject>
               <text y={e.r + 15} className={estilos.nomeDaEstrela} data-anel={e.anel}>
-                {e.anel === 'satelite' ? rotuloCurto(e.a) : e.a.nome}
+                {rotuloCurto(e.a, e.anel === 'satelite' ? 18 : 26)}
               </text>
             </g>
           ))}

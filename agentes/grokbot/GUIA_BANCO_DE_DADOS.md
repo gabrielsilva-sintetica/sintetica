@@ -129,7 +129,7 @@ As mesmas funções que a tela e o Vega usam. **Cliente = empresa; projeto = tra
 | Comando | Função | Para quê |
 |---|---|---|
 | `a2a bot registrar [--papel task_bot] [--nome ...] [--pai grok-task-giver] [--projeto <slug>] [--secao "<seção>"] [--conversa <thread_id>] [--ref <link>]` | `register_grok_bot` | o bot se registra (slug = `A2A_AGENT_SLUG`); `--conversa` liga a conversa do Vega a ele |
-| `a2a bot agente upsert --tipo <tipo> --nome "<Ferramenta> · <PROJETO> · <o que faz>" [--ref ...] [--conta ...] [--status busy] [--aposentar]` | `upsert_hosted_agent` | registra ou atualiza um chat, sessão, máquina ou aba que o bot opera |
+| `a2a bot agente upsert --tipo <tipo> --nome "<nome exato do chat ou da tarefa>" [--ref ...] [--conta ...] [--status busy] [--aposentar]` | `upsert_hosted_agent` | registra ou atualiza um chat, sessão, máquina ou aba que o bot opera |
 | `a2a frota [--projeto <slug>] [--bot <slug>]` | `list_fleet` | a frota por projeto ou por bot |
 | `a2a responder --comando <id> --texto "..."` | `post_agent_message` | resposta ao painel; cai na conversa do Vega de onde o comando veio |
 | `a2a conversa [--agente <slug>] [--conversa <thread_id>]` | `list_agent_messages` | o que o painel mandou e o que voltou |

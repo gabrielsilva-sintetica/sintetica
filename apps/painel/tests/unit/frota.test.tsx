@@ -82,7 +82,7 @@ describe('frota: clique abre o Vega focado no agente', () => {
     const ouvir = (ev: Event) => recebidos.push((ev as CustomEvent<AgenteEmFoco>).detail);
     window.addEventListener(EVENTO_FALAR_COM_AGENTE, ouvir);
     render(<FrotaPorProjeto frota={FROTA} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir conversa do Vega com Claude Code · K2CON · pagamentos' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir conversa do Vega com Claude Code · K2CON · pagamentos (Claude Code)' }));
     window.removeEventListener(EVENTO_FALAR_COM_AGENTE, ouvir);
     expect(recebidos).toHaveLength(1);
     expect(recebidos[0]).toMatchObject({

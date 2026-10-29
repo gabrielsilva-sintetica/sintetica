@@ -104,17 +104,10 @@ AVISOS: avisar_painel update_started antes de publicar; update_done quando o dep
 ```
 
 ## 5. Nomes (regra R12)
-| O quê | Nome | Slug | Ref (`external_ref`) |
-|---|---|---|---|
-| Bot de tarefa | `<PROJETO> · <frente>` (ex.: `K2CON · API de pagamentos`) | `<projeto>-<frente>` (ex.: `k2con-api-pagamentos`) | link do bot no Grok |
-| Chat do Claude Code | `Claude Code · <PROJETO> · <o que faz>` | automático: `<bot>--claude-code--<nome>` | sessão/aba do terminal (ex.: `tmux:k2con-1`) |
-| Sessão do Antigravity | `Antigravity · <PROJETO> · <o que faz>` | automático | pasta do workspace |
-| Cloud Agent do Cursor | `Cursor Cloud · <PROJETO> · <o que faz>` | automático | id ou link do agente no Cursor |
-| VM do Colab ou da nuvem | `VM Colab · <PROJETO> · <job>` | automático | nome da sessão ou id da VM |
-| Agente de navegador | `<Gemini \| ChatGPT \| Grok \| Claude> (navegador) · <PROJETO> · <o que faz>` | automático | link do chat |
-| Terminal | `Terminal · <PROJETO> · <o que roda>` | automático | janela ou aba |
-
-Se um nome não bater mais com o trabalho, peça ao bot para atualizar (`a2a bot agente upsert` com o mesmo slug). Agente encerrado vai com `retired: true`, sem apagar.
+- **Nome = o nome exato do chat, da tarefa ou da sessão, como aparece na ferramenta** (o título da conversa no ChatGPT, o nome da tarefa no Cursor, o nome da sessão do Colab…). Não ponha o nome da ferramenta no nome: o painel mostra a logo de cada uma (Claude, ChatGPT, Gemini, Grok, Cursor, Colab, Antigravity). Se a ferramenta ainda não deu nome, use o que entra no contexto e faz sentido (ex.: "Rotas de pagamento", "Imagens do site IOCUS").
+- Bot de tarefa: `<PROJETO> · <frente>` (ex.: `K2CON · API de pagamentos`), slug `<projeto>-<frente>`, ref = link do bot no Grok.
+- Agente que um bot opera: o nome real dele (acima). O slug é automático (`<bot>--<tipo>--<nome>`); o ref é o link do chat, o id do Cloud Agent, a sessão do terminal ou o nome da VM; a conta vai em `account_label`.
+- Se um nome não bater mais com o trabalho, peça ao bot para atualizar (`a2a bot agente upsert` com o mesmo slug). Agente encerrado vai com `retired: true`, sem apagar.
 
 ## 6. Como o dado vai e volta (Supabase)
 - **Ida:** `falar_com_agente` e `pedir_ao_bot_central` gravam um comando `send_message` para o bot certo, com o texto (pré-prompt + pedido), `intent`, `focus` (o agente dentro do bot), `reply_to` (esta conversa) e `context`. A mensagem de ida fica em `agent_messages`.

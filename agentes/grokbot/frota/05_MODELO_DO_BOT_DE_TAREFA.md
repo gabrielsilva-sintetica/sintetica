@@ -19,7 +19,7 @@ FIM: <critério de pronto>
 3. Registre-se ligando a conversa do Vega:
    a2a bot registrar --nome "<NOME>" --pai grok-task-giver --projeto <projeto> --secao "<seção>" --conversa <thread_id> --ref <link deste bot>
 4. Abra cada agente da lista e registre-o assim que existir:
-   a2a bot agente upsert --tipo <claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|cloud_vm|terminal> --nome "<Ferramenta> · <PROJETO> · <o que faz>" --projeto <projeto> --ref <sessão, link ou id> --conta <rótulo>
+   a2a bot agente upsert --tipo <claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|cloud_vm|terminal> --nome "<nome exato do chat ou da tarefa na ferramenta>" --projeto <projeto> --ref <sessão, link ou id> --conta <rótulo>
    Em cada coder (Claude Code, Antigravity), cole no começo:
    - o pedido;
    - as regras do repositório (CLAUDE.md);

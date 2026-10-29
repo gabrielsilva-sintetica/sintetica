@@ -66,17 +66,10 @@ Progresso longo vai com `a2a progresso` a cada 5 minutos, como sempre.
 - **update_done:** `a2a fila reenviar` e siga.
 
 ## 5. Nomes (regra R12: nome e descrição batem com o que está sendo feito)
-| O quê | Nome | Slug | `--ref` |
-|---|---|---|---|
-| Bot de tarefa | `<PROJETO> · <frente>` (ex.: `K2CON · API de pagamentos`) | `<projeto>-<frente>` (ex.: `k2con-api-pagamentos`) | link do bot no Grok |
-| Claude Code | `Claude Code · <PROJETO> · <o que faz>` | automático | sessão/aba do terminal (`tmux:k2con-1`, `wt:k2con-api`) |
-| Antigravity | `Antigravity · <PROJETO> · <o que faz>` | automático | pasta do workspace |
-| Cursor Cloud | `Cursor Cloud · <PROJETO> · <o que faz>` | automático | id do agente (`bc-…`) ou link |
-| VM | `VM Colab · <PROJETO> · <job>` / `VM <provedor> · <PROJETO> · <uso>` | automático | nome da sessão / id da VM |
-| Navegador | `<Gemini \| ChatGPT \| Grok \| Claude> (navegador) · <PROJETO> · <o que faz>` | automático | link do chat |
-| Terminal | `Terminal · <PROJETO> · <o que roda>` | automático | janela/aba |
-
-O slug automático é `<slug do bot>--<tipo>--<nome em kebab-case>`. Use `--conta` com o rótulo da conta (`claude-max-1`, `google-sintetica`), nunca senha.
+- **Nome = o nome exato do chat, da tarefa ou da sessão, como aparece na ferramenta** (o título da conversa no ChatGPT, o nome da tarefa no Cursor, o nome da sessão do Colab…). Não ponha o nome da ferramenta no nome: o painel mostra a logo de cada uma (Claude, ChatGPT, Gemini, Grok, Cursor, Colab, Antigravity). Se a ferramenta ainda não deu nome, use o que entra no contexto e faz sentido (ex.: "Rotas de pagamento", "Imagens do site IOCUS").
+- Bot de tarefa: nome `<PROJETO> · <frente>` (ex.: `K2CON · API de pagamentos`), slug `<projeto>-<frente>` (ex.: `k2con-api-pagamentos`), `--ref` = link do bot no Grok.
+- Agente que você opera: `--nome` = o nome real (acima); `--tipo` diz a ferramenta (`claude_code`, `antigravity`, `cursor_cloud`, `colab`, `claude_web`, `chatgpt_web`, `gemini_web`, `grok_web`, `cloud_vm`, `terminal`); `--ref` = link do chat, id do Cloud Agent (`bc-…`), sessão do terminal (`tmux:k2con-1`) ou nome da VM; `--conta` = rótulo da conta (`claude-max-1`, `google-sintetica`), nunca senha.
+- O slug automático é `<slug do bot>--<tipo>--<nome em kebab-case>`. Renomeou na ferramenta? Rode `a2a bot agente upsert` de novo com `--slug` (o mesmo) e o `--nome` novo.
 
 ## 6. Agentes de navegador = computação barata
 O Grok, o Gemini, o ChatGPT e o Claude na web têm cota própria, separada das horas e créditos dos coders. Use-os para:
@@ -85,7 +78,7 @@ O Grok, o Gemini, o ChatGPT e o Claude na web têm cota própria, separada das h
 - pesquisa;
 - texto.
 
-Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|claude_web`), com o link no `--ref`. Arquivo pesado vai para o Drive, só o link no banco.
+Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|claude_web`), com o título do chat no `--nome` e o link no `--ref`. Arquivo pesado vai para o Drive, só o link no banco.
 
 ## 7. Cursor Cloud (VM temporária do Cursor)
 - API v1 em `https://api.cursor.com` com `Authorization: Bearer $CURSOR_API_KEY`:

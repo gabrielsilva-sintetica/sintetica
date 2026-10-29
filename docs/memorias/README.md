@@ -6,6 +6,7 @@
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
 | 2026-10-29 | claude-code | API Rust: rotas do Drive na porta do painel (`drive/files`, `drive/upload-url`); não compilado na VM | `2026-10-29--claude-code--painel-api-drive-rotas.md` |
+| 2026-10-29 | claude-code | Frota do Grok: 4 bots centrais (Grok Machine, Task Giver, VEGA Chat, VEGA Retro), bots de tarefa, agentes por projeto e constelação, conversa do Vega focada em cada agente, avisos do VEGA Retro, Cursor Cloud (chave criada; falta trocar o Privacy Mode) | `2026-10-29--claude-code--frota-do-grok.md` |
 | 2026-10-28 | antigravity | Seção Clientes (C2e): acabamento conjunto com Claude Code, ícones unificados, marca nos gráficos, proteção do selo e loop Veo | `2026-10-28--antigravity--clientes-front-acabamento-conjunto.md` |
 | 2026-10-28 | claude-code | Seção Clientes: selos (ChatGPT), vazios (Grok) e ícones aplicados; prompts no método Prompt-Lens; C2c juntada | `2026-10-28--claude-code--clientes-pecas-gpt-grok.md` |
 | 2026-10-28 | antigravity | Front da seção Clientes: gráficos em código e peças Gemini 4K e Veo aplicadas nas telas | `2026-10-28--antigravity--clientes-front-graficos-e-pecas.md` |

@@ -25,9 +25,9 @@ import {
   textoVisivel,
   useFocoAtual,
 } from '../../lib/foco-do-vega';
-import { NOME_DO_TIPO, buscarMensagensDaConversa, iconeDoTipo, linkDoRef, type MensagemDoAgente } from '../../features/agentes/frota/frota-api';
+import { NOME_DO_TIPO, buscarMensagensDaConversa, linkDoRef, type MensagemDoAgente } from '../../features/agentes/frota/frota-api';
 import { useLiveStream } from '../../lib/use-live-stream';
-import { Icone } from './IconeDoAgente';
+import { LogoDoAgente } from './LogoDoAgente';
 import { definirSons, sonsLigados, tocarSom } from '../../lib/sons';
 import { mensagemDeErro } from '../../lib/http';
 import estilos from './vega-flutuante.module.css';
@@ -303,7 +303,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
               <span className={estilos.marcaDoAgente} aria-hidden="true">
                 <VegaMarca modo="monograma" estado={vega.estado} tamanho={26} decorativo brilho={false} />
                 <span className={estilos.iconeDoAgente}>
-                  <Icone arquivo={iconeDoTipo(agente.tipo)} tamanho={14} />
+                  <LogoDoAgente tipo={agente.tipo} tamanho={12} />
                 </span>
               </span>
             ) : (
@@ -371,7 +371,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
                   m.volta ? (
                     <div key={m.id} className={estilos.doAgente}>
                       <span className={estilos.autorDoAgente}>
-                        <Icone arquivo={iconeDoTipo(agente?.tipo ?? 'grok_bot')} tamanho={11} /> {agente && m.autor === agente.slug ? agente.nome : m.autor}
+                        <LogoDoAgente tipo={agente?.tipo ?? 'grok_bot'} tamanho={12} /> {agente && m.autor === agente.slug ? agente.nome : m.autor}
                       </span>
                       <SafeMarkdown content={m.texto} />
                     </div>

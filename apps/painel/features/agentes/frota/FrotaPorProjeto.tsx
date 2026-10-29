@@ -3,11 +3,12 @@
 // Frota por projeto: cada projeto com os Grok Bots dele e, dentro de cada bot, o que ele opera (chat do Claude Code,
 // sessão do Antigravity, Cloud Agent do Cursor, VM, Gemini/ChatGPT/Grok/Claude no navegador, terminal), com o nome
 // real, onde roda, a conta, o que está fazendo e a última mensagem. Clicar em qualquer um abre o Vega focado nele.
+// A ferramenta aparece pela logo (Claude, ChatGPT, Gemini, Grok, Cursor…); o nome é o do chat ou da tarefa, como está lá.
 import React from 'react';
 import { ArrowUpRight, MessageSquareText } from 'lucide-react';
 import { falarComAgente, type AgenteEmFoco } from '../../../lib/foco-do-vega';
 import { tocarSom } from '../../../lib/sons';
-import { Icone } from '../../../components/vega/IconeDoAgente';
+import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
 import {
   FUNCAO_DO_PAPEL,
   NOME_DO_LUGAR,
@@ -16,7 +17,6 @@ import {
   NOME_DO_TIPO,
   agruparPorProjeto,
   haQuanto,
-  iconeDoTipo,
   linkDoRef,
   type AgenteDaFrota,
   type Frota,
@@ -46,8 +46,9 @@ export function abrirConversaCom(a: AgenteDaFrota, frota: Frota) {
 function Linha({ a, frota, nivel }: { a: AgenteDaFrota; frota: Frota; nivel: 'bot' | 'agente' }) {
   const link = linkDoRef(a.ref);
   const papel = a.papel && a.papel !== 'hosted' ? NOME_DO_PAPEL[a.papel] : null;
+  const ferramenta = NOME_DO_TIPO[a.tipo] ?? a.tipo;
   const detalhe = [
-    nivel === 'agente' ? NOME_DO_TIPO[a.tipo] ?? a.tipo : papel,
+    nivel === 'bot' ? papel : null,
     a.onde && a.onde !== 'grok_bot' ? NOME_DO_LUGAR[a.onde] ?? a.onde : null,
     a.conta,
     a.secao && nivel === 'bot' ? `seção ${a.secao}` : null,
@@ -58,11 +59,11 @@ function Linha({ a, frota, nivel }: { a: AgenteDaFrota; frota: Frota; nivel: 'bo
         type="button"
         className={estilos.alvo}
         onClick={() => abrirConversaCom(a, frota)}
-        aria-label={`Abrir conversa do Vega com ${a.nome}`}
-        title={a.descricao ?? (a.papel ? FUNCAO_DO_PAPEL[a.papel] : undefined) ?? undefined}
+        aria-label={`Abrir conversa do Vega com ${a.nome} (${ferramenta})`}
+        title={[ferramenta, a.descricao ?? (a.papel ? FUNCAO_DO_PAPEL[a.papel] : null)].filter(Boolean).join(' · ')}
       >
         <span className={estilos.icone} data-status={a.status}>
-          <Icone arquivo={iconeDoTipo(a.tipo)} tamanho={nivel === 'bot' ? 18 : 15} />
+          <LogoDoAgente tipo={a.tipo} provedor={a.provedor} tamanho={nivel === 'bot' ? 19 : 16} />
         </span>
         <span className={estilos.texto}>
           <span className={estilos.nome}>{a.nome}</span>
