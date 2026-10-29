@@ -52,17 +52,46 @@ export interface MensagemDoAgente {
 
 const STATUS = ['online', 'idle', 'busy', 'offline', 'error'] as const;
 
+// ---------------------------------------------------------------- nome que aparece
+const FERRAMENTAS =
+  '(claude[ -]?code|claude|chat ?gpt|gpt(-?[0-9.]+)?|openai|google gemini|gemini|grok( bot)?|xai|cursor( cloud)?( agent)?|google colab|vm( do| da| no)? colab|colab|antigravity|vm|m[aá]quina virtual|terminal|navegador|browser|cloud agent)';
+const SEP = '\\s*[·•|:/–—-]\\s*';
+const escapar = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * O nome que aparece na tela: o do chat, da tarefa ou da sessão, sem a ferramenta (a logo já diz) e sem o projeto
+ * quando ele se repete (o grupo, ou planeta, já diz). Mesma regra do banco (`painel._nome_do_agente`, migration
+ * 20261030000000), para nome antigo ou de qualquer caminho sair igual. Bots centrais e o antigo ficam como estão.
+ */
+export function nomeDeExibicao(nome: string, projeto?: string | null, papel?: string | null): string {
+  const original = nome.trim();
+  if (!original || (papel && !['hosted', 'task_bot'].includes(papel))) return original;
+  const daFerramenta = new RegExp(`^${FERRAMENTAS}(\\s*\\([^)]*\\))?${SEP}`, 'i');
+  const doProjeto = projeto && projeto.trim().length > 1 ? new RegExp(`^${escapar(projeto.trim())}${SEP}`, 'i') : null;
+  let n = original;
+  for (;;) {
+    const antes = n;
+    n = n.replace(daFerramenta, '');
+    if (doProjeto) n = n.replace(doProjeto, '');
+    if (n === antes) break;
+  }
+  n = n.replace(/\s+/g, ' ').trim();
+  if (!n) return original;
+  return n.charAt(0).toUpperCase() + n.slice(1);
+}
+
 export function mapearAgente(a: Linha): AgenteDaFrota {
   const pai = ehLinha(a.parent) ? { slug: textoOu(a.parent.slug, ''), nome: textoOu(a.parent.name, ''), papel: texto(a.parent.role) } : null;
   const projeto = ehLinha(a.project) ? { slug: textoOu(a.project.slug, ''), nome: textoOu(a.project.name, '') } : null;
   const run = ehLinha(a.current_run) ? a.current_run : null;
   const ultima = ehLinha(a.last_message) ? a.last_message : null;
   const status = texto(a.status);
+  const papelDoAgente = texto(a.role);
   return {
     slug: textoOu(a.slug, ''),
-    nome: textoOu(a.name, textoOu(a.slug, '(sem nome)')),
+    nome: nomeDeExibicao(textoOu(a.name, textoOu(a.slug, '(sem nome)')), projeto?.nome ?? null, papelDoAgente),
     tipo: textoOu(a.kind, 'other'),
-    papel: texto(a.role),
+    papel: papelDoAgente,
     onde: texto(a.surface),
     provedor: texto(a.provider),
     status: (STATUS as readonly string[]).includes(status ?? '') ? (status as AgenteDaFrota['status']) : 'offline',

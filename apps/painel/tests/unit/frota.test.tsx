@@ -3,7 +3,7 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { agruparPorProjeto, haQuanto, iconeDoTipo, linkDoRef, mapearFrota, mapearMensagens } from '../../features/agentes/frota/frota-api';
+import { agruparPorProjeto, haQuanto, iconeDoTipo, linkDoRef, mapearFrota, mapearMensagens, nomeDeExibicao } from '../../features/agentes/frota/frota-api';
 import { FrotaPorProjeto, paraFoco } from '../../features/agentes/frota/FrotaPorProjeto';
 import { posicionar } from '../../features/agentes/frota/ConstelacaoDaFrota';
 import { EVENTO_FALAR_COM_AGENTE, focoDoAgente, montarMensagemComContexto, type AgenteEmFoco } from '../../lib/foco-do-vega';
@@ -76,18 +76,30 @@ describe('frota: dados', () => {
   });
 });
 
+describe('frota: nomes concisos (mesma regra do banco)', () => {
+  it('tira a ferramenta e o projeto repetido; centrais ficam como estão', () => {
+    expect(nomeDeExibicao('Claude Code · K2CON · API de pagamentos', 'K2CON', 'hosted')).toBe('API de pagamentos');
+    expect(nomeDeExibicao('Gemini (navegador) · K2CON · imagens do site', 'K2CON', 'hosted')).toBe('Imagens do site');
+    expect(nomeDeExibicao('VM Colab — transcrição dos vídeos', null, 'hosted')).toBe('Transcrição dos vídeos');
+    expect(nomeDeExibicao('Cursor Cloud: rotas do Drive', null, 'hosted')).toBe('Rotas do Drive');
+    expect(nomeDeExibicao('k2con - landing nova', 'K2CON', 'task_bot')).toBe('Landing nova');
+    expect(nomeDeExibicao('ChatGPT', null, 'hosted')).toBe('ChatGPT');
+    expect(nomeDeExibicao('Grok Machine', null, 'machine')).toBe('Grok Machine');
+  });
+});
+
 describe('frota: clique abre o Vega focado no agente', () => {
   it('a linha do agente manda o evento com o bot que o hospeda e o projeto', () => {
     const recebidos: AgenteEmFoco[] = [];
     const ouvir = (ev: Event) => recebidos.push((ev as CustomEvent<AgenteEmFoco>).detail);
     window.addEventListener(EVENTO_FALAR_COM_AGENTE, ouvir);
     render(<FrotaPorProjeto frota={FROTA} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir conversa do Vega com Claude Code · K2CON · pagamentos (Claude Code)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir conversa do Vega com Pagamentos (Claude Code)' }));
     window.removeEventListener(EVENTO_FALAR_COM_AGENTE, ouvir);
     expect(recebidos).toHaveLength(1);
     expect(recebidos[0]).toMatchObject({
       slug: 'k2con-api--claude-code--pagamentos',
-      bot: { slug: 'k2con-api', nome: 'K2CON · API de pagamentos' },
+      bot: { slug: 'k2con-api', nome: 'API de pagamentos' },
       projeto: { slug: 'k2con', nome: 'K2CON' },
       ref: 'tmux:k2-1',
     });
@@ -100,9 +112,9 @@ describe('frota: clique abre o Vega focado no agente', () => {
   it('a mensagem ao Vega leva o foco e a ordem de usar falar_com_agente', () => {
     const a = paraFoco(FROTA.agentes.find((x) => x.tipo === 'claude_code' && x.projeto)!, FROTA);
     const m = montarMensagemComContexto('Rode os testes', { rota: '/agentes', tela: 'Agentes' }, focoDoAgente(a));
-    expect(m).toContain('Conversa focada no agente "Claude Code · K2CON · pagamentos"');
+    expect(m).toContain('Conversa focada no agente "Pagamentos"');
     expect(m).toContain('falar_com_agente (agent=k2con-api--claude-code--pagamentos)');
-    expect(m).toContain('bot=K2CON · API de pagamentos (k2con-api)');
+    expect(m).toContain('bot=API de pagamentos (k2con-api)');
     expect(m.endsWith('Rode os testes')).toBe(true);
   });
 
