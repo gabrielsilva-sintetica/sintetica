@@ -141,6 +141,13 @@ Valores só em `~/.sintetica/painel-prod.env` (computador do Gabriel) e nos segr
 | `AGENTE_MAX_TOOL_ROUNDS` / `AGENTE_COST_CEILING_USD` | ativas (40 / 20 no Fly) | `infra/fly.toml` | `services/agente` | voltas de ferramenta por mensagem e teto de custo por conversa |
 | `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` | ativas no Fly | `fly secrets` | CLI `a2a` dentro da máquina | o agente conversa com o Supabase pela mesma porta do Grok |
 
+### D1 — frota do Grok e Cursor Cloud (2026-10-29)
+| Nome | Onde | Para quê |
+|---|---|---|
+| `CURSOR_API_KEY` | `~/.sintetica/painel-prod.env`; Fly `sintetica-painel` (segredo); `agentes/grokbot/.env.grok` e `.env.<slug>` da frota (fora do Git) | Cloud Agents do Cursor (API v1) e checagem da conexão `cursor` em Conexões. Chave `sintetica-painel-cloud-agents`, tipo Cursor, sem expiração |
+| `CURSOR_API_URL` | opcional (padrão `https://api.cursor.com`) | base da API do Cursor |
+| `A2A_AGENT_SLUG` | `.env.<slug>` de cada Grok Bot | slug próprio de cada bot da frota: `grok-machine`, `grok-task-giver`, `grok-vega-chat`, `grok-vega-retro`; os bots de tarefa recebem o deles do Task Giver |
+
 ### B11 — geração de mídia (contrato 11)
 Navegador primeiro (decisão do Gabriel, 2026-10-28): as rotas de API saem mais caras e com menos limite que a assinatura, então ficam só documentadas, sem script e sem chave.
 

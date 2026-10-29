@@ -36,9 +36,9 @@
 | T2 | Códigos de recuperação do GitHub no Vault do Supabase e em `~/.sintetica/` | — | feito |
 | T3 | Banco: frota (bots, agentes hospedados, projeto, seção, conversa por agente, avisos de atualização), funções RPC, contrato 03 | `feat/frota-grok-banco` | feito (`b14abcb`, migration no remoto: INFRA-D1-001) |
 | T4 | API Rust: frota, mensagem focada, avisos, roteamento por papel do bot | `feat/frota-grok-banco` | feito (`b14abcb`; suíte inteira passa) |
-| T5 | Vega: método da frota na BASE, ferramentas novas, contrato 07 | `feat/frota-grok-vega` | pendente |
-| T6 | Kit do Grok: método denso, 4 prompts, modelo de bot de tarefa, CLI `a2a bot`/`frota`/`responder`/`aviso`, env por bot | `feat/frota-grok-kit` | pendente |
-| T7 | Cursor Cloud: API, chave, env, Fly e rotina do Grok Machine | `feat/cursor-cloud` | pendente |
+| T5 | Vega: método da frota na BASE, ferramentas novas, contrato 07 | `feat/frota-grok-vega` | feito (`05eb81d`; 125 testes do agente) |
+| T6 | Kit do Grok: método denso, 4 prompts, modelo de bot de tarefa, CLI `a2a bot`/`frota`/`responder`/`aviso`, env por bot | `feat/frota-grok-kit` | feito (`fbcc641`; CLI 54 testes, exemplos 28) |
+| T7 | Cursor Cloud: API, chave, env, Fly e rotina do Grok Machine | `feat/cursor-cloud` | feito, falta o Gabriel trocar o Privacy Mode (Legacy) para disparar agentes |
 | T8 | Front: agentes por projeto, constelação, chat focado, aviso de atualização | `feat/frota-grok-front` | pendente |
 | T9 | Polimento final, publicação (push na main e Fly) e conferência no ar | `feat/frota-grok-polimento` | pendente |
 | T10 | Registros: MUDANCAS_INFRA, ENV_E_CHAVES, memórias | todas | pendente |

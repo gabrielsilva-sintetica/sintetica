@@ -92,6 +92,7 @@ pub struct ChecagemEnv {
     pub anthropic_api_url: String,
     pub fly_api_url: String,
     pub vercel_api_url: String,
+    pub cursor_api_url: String,
     pub supabase_url: Option<String>,
 }
 
@@ -107,6 +108,7 @@ impl ChecagemEnv {
             anthropic_api_url: url_ou("ANTHROPIC_API_URL", "https://api.anthropic.com"),
             fly_api_url: url_ou("FLY_API_URL", "https://api.fly.io"),
             vercel_api_url: url_ou("VERCEL_API_URL", "https://api.vercel.com"),
+            cursor_api_url: url_ou("CURSOR_API_URL", "https://api.cursor.com"),
             supabase_url: var_opcional("SUPABASE_URL")
                 .or_else(|| var_opcional("A2A_SUPABASE_URL"))
                 .map(|u| u.trim_end_matches('/').to_string()),

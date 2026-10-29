@@ -13,6 +13,36 @@ O Cursor é o **agente de execução de código estrutural e de rotina** no ecos
 
 ---
 
+## 1b. Estado real da conta (conferido em 2026-10-29)
+1. **Conta e painel.** Gabriel Silva, plano **Super**. O painel do Cursor agora é o mesmo do Grok: `grok.com/dashboard`, com Cloud Agents, API keys, Integrations, Usage e Billing. O Cursor faz parte da conta xAI.
+2. **Chave.** `CURSOR_API_KEY`, nome `sintetica-painel-cloud-agents`, tipo **Cursor**, permissões todas, **sem expiração**, criada em API keys. O valor fica em `~/.sintetica/painel-prod.env`, no `.env.grok` (e nos `.env.<slug>` da frota) e nos segredos do Fly (`sintetica-painel`). A mesma tela cria a chave **Grok API** (`xai-…`, inferência dos modelos Grok), que é outra coisa.
+3. **O que a chave faz (API v1, `https://api.cursor.com`, `Authorization: Bearer`).** Respondem 200:
+   - `GET /v1/me` (dono da chave);
+   - `GET /v1/models` (47 modelos: `default`/Auto, `grok-4.7`, `composer-2.5`, `claude-opus-5-5`, `claude-sonnet-5-5`, `gpt-5.6-*`, `gemini-*` e outros);
+   - `GET /v1/repositories`;
+   - `GET /v1/agents`.
+
+   Respondem 403 com esta chave: a API v0 (`/v0/models`, `/v0/repositories`, que pede chave de serviço) e `/v1/secrets` (que pede chave pessoal ou de conta de serviço, não `grok_`).
+4. **Repositórios e GitHub.** A integração do GitHub está ligada nas duas contas (`gabrielsilva-sintetica` e `gabrielsilva-aureacustodia`) e a chave vê 10 repositórios: `sintetica`, `iocus`, `k2con`, `veluna`, `veluna-plataforma`, `zombee-plataforma`, `maquina_de_vendas`, `aprendizado-frontend`, `AureaCustodiaMVP` (nas duas contas). **Não existe chave por repositório:** o Cloud Agent recebe a URL do repositório no `repos[].url` e o acesso vem da integração. Repositório novo entra quando o app do Cursor no GitHub tem acesso a ele.
+5. **Como a máquina funciona.** Cada Cloud Agent sobe uma VM temporária do Cursor. Ela clona o repositório na `startingRef`, trabalha numa branch própria (`autoCreatePR` abre PR) e some no fim, como o Colab.
+   - Continuar a conversa: `POST /v1/agents/{id}/runs`.
+   - Parar: `.../runs/{runId}/cancel`.
+   - Acompanhar: `GET /v1/agents/{id}/runs/{runId}` ou o `stream` (SSE).
+   - **Environments** (Cloud Agents → Environments → "Create Cloud Environment"): uma configuração reutilizável por repositório, com dependências instaladas e snapshot, para a VM já nascer pronta.
+   - **Self-hosted / Personal machines:** os agentes podem rodar numa máquina nossa (`agent worker start` no Cursor CLI). A máquina do Grok poderia ser essa máquina.
+6. **Pendência que só o Gabriel resolve:** a conta está em **"Privacy Mode (Legacy)"**, e a API recusa Cloud Agents nesse modo (`/v1/environments` e criação de agente respondem 400, "Cloud agent is not supported in Privacy Mode (Legacy)").
+   - Onde trocar: `grok.com/dashboard` → menu da conta → Settings → Privacy → Edit → **"Privacy Mode"**, ou o app do Cursor → Settings → General → Privacy Mode.
+   - "Privacy Mode" mantém retenção zero e funciona com Cloud Agents; "Share Data" também funciona, mas deixa treinar com o código.
+7. **Custo.** O plano Super tem uso semanal incluído; depois dele, a conta usa os créditos (US$ 27,32 em 29/10) e, com auto top-up, compra mais.
+   - O **limite mensal de uso adicional** está "Not set" (Overview → Edit).
+   - Sem limite, Cloud Agents em volume podem cobrar além do plano. Vale o Gabriel definir um teto.
+8. **Codebase / Origin (Early Beta).** `cursor.com/codebase` mostra os repositórios no **Origin**, o "GitHub do Cursor": hospedagem git própria (`origin.cursor.com`).
+   - Repositório espelhado do GitHub continua com o GitHub como fonte da verdade. Repositório criado no Origin tem o Origin como fonte.
+   - Promete clones mais rápidos para os Cloud Agents, automações e revisão de PR no navegador do Cursor. Não há número publicado.
+   - Exige o modo de privacidade novo e um nome de "codebase" (o namespace dos endereços), que **não pode ser trocado durante o beta**.
+   - Para a frota, não é necessário: o GitHub já serve os Cloud Agents.
+   - Pode valer depois, para repositórios grandes (clone lento) ou para PRs revisadas dentro do Cursor. Se o Gabriel quiser, o nome sugerido é `sintetica`.
+
 ## 2. As Duas Vias de Execução
 
 Conforme as especificações de B5 e a pesquisa técnica na documentação oficial do Cursor, o sistema implementa uma arquitetura dual:
@@ -24,7 +54,7 @@ Conforme as especificações de B5 e a pesquisa técnica na documentação ofici
   - Endpoint de criação: `POST /v1/agents` com payload contendo `prompt.text`, `repos` (url e `startingRef`), `autoCreatePR: true` e `workOnCurrentBranch: false`.
   - Acompanhamento: `GET /v1/agents/{id}/runs/{runId}` (estados: `CREATING`, `RUNNING`, `FINISHED`, `FAILED`) ou Server-Sent Events (SSE) em `GET /v1/agents/{id}/runs/{runId}/stream`.
   - CLI Oficial: binário `agent` / `cursor-agent` (`irm 'https://cursor.com/install?win32=true' | iex` ou curl no Linux/WSL), com suporte a modo não-interativo: `agent -p "<prompt>"`.
-- **Status da Via A:** `[NÃO CONFIRMADO]` se a assinatura atual da conta da Sintetica possui geração de API Key habilitada no painel web do Cursor (geralmente liberada em planos pagos/Business ou com add-on de Cloud Agents). O código do adaptador (`adapter-cloud-api.js`) já está 100% implementado e testado.
+- **Status da Via A (2026-10-29): CONFIRMADA.** Chave criada e funcionando (seção 1b). Única pendência para disparar Cloud Agents: o modo de privacidade da conta (seção 1b, item 6).
 
 ### Via B: Cursor App Operado pelo Grok Bot (Presumida / Padrão Operacional)
 - **Funcionamento:** O Cursor Desktop está instalado no computador cloud persistente do Grok Bot. O Grok Bot recebe o comando `delegate_cursor`, valida o packet, gera o prompt formatado em `agentes/cursor/tmp/`, alimenta a sessão do Cursor na worktree da branch isolada, acompanha a cada 5 minutos emitindo eventos `cursor_run`, e valida o aceite no encerramento.
