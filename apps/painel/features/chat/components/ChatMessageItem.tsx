@@ -7,6 +7,7 @@ import { SafeMarkdown } from '../lib/safe-markdown';
 import { ConfirmationCard } from './ConfirmationCard';
 import { User, FileCode, AlertCircle } from 'lucide-react';
 import { VegaMarca } from '@painel/vega';
+import { BotaoOuvir, useFalando } from '../../../components/voz/Voz';
 import c from '../chat.module.css';
 
 interface ChatMessageItemProps {
@@ -23,6 +24,7 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
   onOpenPacket,
 }) => {
   const isUser = message.role === 'user';
+  const falandoId = useFalando();
 
   return (
     <div data-testid={`chat-message-${message.id}`} className={`${c.mensagem} ${isUser ? c.mensagemVoce : c.mensagemVega}`}>
@@ -44,6 +46,9 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
             <span className={c.hora}>
               {new Date(message.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
             </span>
+            {!isUser && message.status !== 'streaming' && message.status !== 'sending' ? (
+              <BotaoOuvir id={message.id} texto={message.content} falandoId={falandoId} />
+            ) : null}
           </div>
 
           {message.content.trim() !== '' && (

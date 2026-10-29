@@ -128,3 +128,11 @@ export function focoDoAgente(a: AgenteEmFoco): FocoDoVega {
     },
   };
 }
+
+/** Evento que só abre o Vega flutuante (sem pedido nem foco), por exemplo no clique no sol da galáxia. */
+export const EVENTO_ABRIR_VEGA = 'sintetica:vega-abrir';
+
+export function abrirVega() {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(EVENTO_ABRIR_VEGA));
+}

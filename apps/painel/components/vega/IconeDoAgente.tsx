@@ -37,19 +37,22 @@ export function Icone({ arquivo, tamanho = 18, className }: { arquivo: string; t
   );
 }
 
-/** Ícone da ferramenta numa caixinha com brilho (apagada quando offline, vermelha com erro). */
+/** Ícone da ferramenta numa caixinha com brilho (apagada quando offline, vermelha com erro). `conteudo` troca o
+ *  desenho por outra peça, por exemplo a logo da ferramenta (`LogoDoAgente`, frota do Grok). */
 export function IconeDoAgente({
   agente,
   estado = 'idle',
   tamanho = 34,
+  conteudo,
 }: {
   agente: string;
   estado?: EstadoDoIcone;
   tamanho?: number;
+  conteudo?: React.ReactNode;
 }) {
   return (
     <span className={estilos.iconeCaixa} data-estado={estado} style={{ width: tamanho, height: tamanho }}>
-      <Icone arquivo={arquivoDoAgente(agente)} tamanho={Math.round(tamanho * 0.55)} />
+      {conteudo ?? <Icone arquivo={arquivoDoAgente(agente)} tamanho={Math.round(tamanho * 0.55)} />}
     </span>
   );
 }

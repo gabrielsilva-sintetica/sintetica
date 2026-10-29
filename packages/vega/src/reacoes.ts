@@ -111,6 +111,7 @@ const DESCRICAO_DO_ESTADO: Record<VegaEstado, string> = {
   pensando: 'pensando',
   roteando: 'roteando',
   esperando_voce: 'esperando você',
+  ouvindo: 'ouvindo',
   erro: 'erro',
   concluido: 'concluído',
   mascarado: 'máscara',

@@ -314,3 +314,18 @@ describe('pacote (B8-7)', () => {
     assert.ok(css.includes('@media (prefers-reduced-motion:reduce)'));
   });
 });
+
+describe('estado ouvindo (voz do Vega, 2026-10-29)', () => {
+  it('fica acima de esperando você e de pensando, abaixo do erro, e sai quando o microfone fecha', () => {
+    let m = criarMaquina(0, false);
+    m = sinalizar(m, 'esperando_voce', 0, null);
+    m = sinalizar(m, 'pensando', 0);
+    m = sinalizar(m, 'ouvindo', 0, null);
+    m = resolver(m, 1000);
+    assert.equal(m.visivel, 'ouvindo');
+    m = resolver(sinalizar(m, 'erro', 2000), 3000);
+    assert.equal(m.visivel, 'erro');
+    m = resolver(limpar(limpar(m, 'erro'), 'ouvindo'), 4000);
+    assert.equal(m.visivel, 'esperando_voce');
+  });
+});

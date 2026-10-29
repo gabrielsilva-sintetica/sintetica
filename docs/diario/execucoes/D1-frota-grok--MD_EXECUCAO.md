@@ -40,8 +40,8 @@
 | T6 | Kit do Grok: método denso, 4 prompts, modelo de bot de tarefa, CLI `a2a bot`/`frota`/`responder`/`aviso`, env por bot | `feat/frota-grok-kit` | feito (`fbcc641`; CLI 54 testes, exemplos 28) |
 | T7 | Cursor Cloud: API, chave, env, Fly e rotina do Grok Machine | `feat/cursor-cloud` | feito, falta o Gabriel trocar o Privacy Mode (Legacy) para disparar agentes |
 | T8 | Front: agentes por projeto, constelação, chat focado, aviso de atualização | `feat/frota-grok-front` | feito (suíte 320/320, build ok) |
-| T9 | Polimento final, publicação (push na main e Fly) e conferência no ar | `feat/frota-grok-polimento` | pendente |
-| T10 | Registros: MUDANCAS_INFRA, ENV_E_CHAVES, memórias | todas | pendente |
+| T9 | Polimento final, publicação (push na main e Fly) e conferência no ar | `feat/frota-grok-polimento` | feito (`main` = `70c33e3` + logos na órbita e nos cartões; INFRA-D1-002; conferido no ar) |
+| T10 | Registros: MUDANCAS_INFRA, ENV_E_CHAVES, memórias | todas | feito (INFRA-D1-001/002, tabela D1 do ENV_E_CHAVES, `docs/memorias/2026-10-29--claude-code--frota-do-grok.md`) |
 | T12 | Estudar o "Codebase" do Cursor (`cursor.com/codebase`, Early Beta, repositórios no **Origin**): espelho dos repositórios do GitHub para clones mais rápidos, cloud agents, automações e revisão de PR; ver se ajuda a frota (dentro da T7) | `feat/cursor-cloud` | pendente (pedido 2026-10-29 ~19h) |
 | T11 | **No fim, depois de tudo:** estudar as chaves de API de cada serviço. Claude (API do Vega: cobrança separada, crédito mensal do plano), Cursor/Grok, GPT e Gemini (o Gabriel faz o login). Para cada um: se a chave cobra à parte, se só dá acesso a automações e conexões, e o que o plano já inclui. Explicar ao Gabriel, salvar na BASE do Vega e escrever um documento fácil para ele | — | pendente (pedido 2026-10-29 ~18h45) |
 
@@ -53,4 +53,12 @@
 - Os slugs fixos dos centrais são `grok-machine`, `grok-task-giver`, `grok-vega-chat` e `grok-vega-retro`. O `grok-bot-1` atual vira `legacy` e é o destino reserva enquanto os quatro não se registram.
 
 ## Histórico
+- 2026-10-29 ~19h40: T3 a T9 feitos e no ar.
+  - Pedidos novos do Gabriel no meio do trabalho, todos aplicados:
+    - logo de cada ferramenta e nome real do chat ou da tarefa, também na visão por projeto, na órbita e nos cartões;
+    - os agentes antigos foram renomeados sem a ferramenta;
+    - branch do Antigravity para os componentes de alto nível: `feat/frota-front-antigravity`, roteiro `D1b-frota-front-antigravity--MD_EXECUCAO.md`.
+  - Ida e volta conferida com o `grok-bot-1`.
+  - Falta a T11, que depende do login do Gabriel na OpenAI e no Google AI Studio. O rascunho está em `docs/ambiente/CHAVES_DE_API_POR_SERVICO.md`.
+  - Falta também o Gabriel trocar o Privacy Mode do Cursor.
 - 2026-10-29 ~18h30: T0, T1 e T2 feitos; branch `feat/frota-grok-banco` criada de `c7c3c21`.

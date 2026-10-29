@@ -816,6 +816,13 @@
   color: var(--text-faint);
 }
 
+.compositorAcoes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
 .botaoParar {
   composes: botaoFino;
   color: var(--danger);
@@ -1155,6 +1162,14 @@
 }
 
 @media (max-width: 768px) {
+  /* no celular a dica sai: ficam a voz, o microfone e o enviar */
+  .compositorDica {
+    display: none;
+  }
+  .compositorAcoes {
+    margin-left: auto;
+  }
+
   .conversas {
     display: none;
     position: fixed;

@@ -7,6 +7,7 @@ import type { VegaEstado } from './tipos';
 export const PRIORIDADE: Record<VegaEstado, number> = {
   nascendo: 8,
   erro: 7,
+  ouvindo: 6.5, // o Gabriel está falando com ele: acima de qualquer espera, abaixo do erro
   esperando_voce: 6,
   concluido: 5,
   roteando: 4,
@@ -20,6 +21,7 @@ export const DURACAO_PADRAO_MS: Record<VegaEstado, number | null> = {
   nascendo: 1100,
   erro: 8000,
   esperando_voce: null,
+  ouvindo: 60000,
   concluido: 1600,
   roteando: 45000,
   pensando: 30000,

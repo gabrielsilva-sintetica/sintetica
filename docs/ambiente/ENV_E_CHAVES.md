@@ -23,6 +23,7 @@ Estados atualizados no merge da onda A: `ativa` = algum código já lê (API, ag
 | `PAINEL_ROTINAS` | opcional (não definida = ligado) | `fly secrets` ou env local | `painel-api` (agendador das rotinas do Vega; `off` desliga) | — |
 | `PAINEL_API_URL` | ativa | env da Vercel (sensível) | rotas do Next.js (BFF) | — |
 | `PAINEL_PROXY_KEY` | ativa | env da Vercel (sensível) | rotas do Next.js (BFF) | — |
+| `GEMINI_API_KEY` | ativa (camada gratuita, criada pelo Gabriel em 2026-10-29) | `~/.sintetica/painel-prod.env` · env da Vercel (production e preview, criptografada; posta pela API da Vercel em 2026-10-29) | rota `app/api/voz/transcrever` (BFF): transcreve a voz do Gabriel para o Vega onde o navegador não reconhece fala | — (sem compra de crédito: regra do Gabriel, 2026-10-29) |
 | `SUPABASE_PROJECT_REF` | planejada | só na máquina de quem faz deploy | Supabase CLI (migrations) | — |
 | `SUPABASE_ACCESS_TOKEN` | planejada | só na máquina de quem faz deploy | Supabase CLI (migrations) | — |
 | `GOOGLE_DRIVE_CLIENT_ID` | ativa (F3) | `.env.local` (dev) · `fly secrets` | `crates/conector-drive`, `painel-api` (rotas `/v1/interno/drive/*`, verificação de conexão) | — |
