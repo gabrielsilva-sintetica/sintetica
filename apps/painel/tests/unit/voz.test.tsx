@@ -146,6 +146,13 @@ describe('voz: transcrição pelo Gemini (fallback do ditado)', () => {
     expect(textoDaResposta(null)).toBe('');
   });
 
+  it('áudio sem fala volta vazio, nunca uma frase inventada', () => {
+    const resposta = (text: string) => ({ candidates: [{ content: { parts: [{ text }] } }] });
+    expect(textoDaResposta(resposta('[sem fala]'))).toBe('');
+    expect(textoDaResposta(resposta(' [Sem fala]. '))).toBe('');
+    expect(textoDaResposta(resposta('Sem falar nada, abra o painel.'))).toBe('Sem falar nada, abra o painel.');
+  });
+
   it('modelo leve cheio: cai no segundo modelo, manda a chave só no cabeçalho', async () => {
     const buscar = vi.fn(async (url: string, init?: RequestInit) => {
       void init;

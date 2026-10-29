@@ -10,11 +10,13 @@ export const LIMITE_DO_AUDIO_BYTES = 4 * 1024 * 1024; // a Vercel aceita até 4,
 const PRAZO_POR_MODELO_MS = 25_000;
 const URL_DO_GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models';
 
+// Sem lista de palavras nem contexto de quem fala: com elas, o modelo leve inventava uma frase inteira num áudio
+// sem voz (visto no ar em 2026-10-29 com um tom puro). Sem fala, ele responde a marca e a rota devolve vazio.
+export const MARCA_SEM_FALA = '[sem fala]';
 export const PEDIDO_DE_TRANSCRICAO =
-  'Transcreva fielmente, em português do Brasil, o que é dito neste áudio. Quem fala é o Gabriel, sócio da Sintetica, ' +
-  'conversando com o Vega, o agente do painel A2A (palavras comuns: Vega, painel, Sintetica, Claude, Cursor, Grok, ' +
-  'Colab, packet, branch, CRM, deploy). Responda só com a transcrição, com pontuação, sem comentários nem aspas. ' +
-  'Se não houver fala, responda com nada.';
+  'Transcreva fielmente, em português do Brasil, a fala humana deste áudio. Responda só com as palavras ditas, com ' +
+  'pontuação, sem comentários nem aspas. Não invente nem complete nada: se não houver fala humana clara (silêncio, ' +
+  `ruído, tom, música), responda exatamente ${MARCA_SEM_FALA}.`;
 
 /** Tipo do áudio que o Gemini entende, a partir do Content-Type do navegador (exportado para teste). */
 export function tipoDoAudio(contentType: string | null): string | null {
@@ -28,11 +30,13 @@ export function tipoDoAudio(contentType: string | null): string | null {
 /** Texto da resposta do generateContent (exportado para teste). */
 export function textoDaResposta(corpo: unknown): string {
   const partes = (corpo as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] })?.candidates?.[0]?.content?.parts ?? [];
-  return partes
+  const texto = partes
     .filter((p) => !p.thought && typeof p.text === 'string')
     .map((p) => p.text)
     .join('')
     .trim();
+  const so = (t: string) => t.replace(/[.\s]/g, '').toLowerCase();
+  return so(texto) === so(MARCA_SEM_FALA) ? '' : texto;
 }
 
 interface Opcoes {
