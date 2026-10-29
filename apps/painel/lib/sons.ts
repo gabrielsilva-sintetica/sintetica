@@ -20,7 +20,9 @@ export type SomDaPlataforma =
   | 'laser' // apagar, desfazer, recusar
   | 'agarrar' // pegou um cartão para arrastar
   | 'hiperespaco' // salto longo (abertura de seção)
-  | 'sonar'; // evento ao vivo importante chegando
+  | 'sonar' // evento ao vivo importante chegando
+  | 'ouvir' // o microfone abriu: o Vega está ouvindo
+  | 'ouvido'; // o microfone fechou
 
 const CHAVE = 'sintetica:sons';
 const CHAVE_DO_VOLUME = 'sintetica:sons:volume';
@@ -226,6 +228,19 @@ export function compor(ctx: AudioContext, som: SomDaPlataforma): void {
     case 'sonar': {
       const s = saidaComEco(ctx, 0.28, 0.5);
       tom(ctx, s, { f: 1480, t, dur: 0.5, tipo: 'sine', vol: 0.8 });
+      return;
+    }
+    case 'ouvir': {
+      // sonar subindo em duas notas: o ouvido do Vega abre
+      const s = saidaComEco(ctx, 0.12, 0.35);
+      tom(ctx, s, { f: 740, t, dur: 0.09, tipo: 'sine', vol: 0.7 });
+      tom(ctx, s, { f: 1108.73, f2: 1480, t: t + 0.08, dur: 0.22, tipo: 'sine', vol: 0.7 });
+      return;
+    }
+    case 'ouvido': {
+      // o mesmo sonar descendo, curto: o ouvido fecha
+      tom(ctx, ctx.destination, { f: 1480, f2: 880, t, dur: 0.12, tipo: 'sine', vol: 0.6 });
+      tom(ctx, ctx.destination, { f: 659.25, t: t + 0.1, dur: 0.08, tipo: 'triangle', vol: 0.45 });
       return;
     }
   }

@@ -64,6 +64,7 @@
 | `pensando` | a luz corre pelos traços na ordem das camadas: haste (scout), pernas (worker), barra (manager) | uma lâmina por camada |
 | `roteando` | pulsos saem pela porta da ferramenta escolhida; o traço dessa porta se estende como trilho | gira rápido (Rolling Crystal Flash) |
 | `esperando_voce` | bronze; a barra de cima (a decisão) pulsa devagar | garra baixa, em bronze |
+| `ouvindo` | magenta; halo e brilho pulsam no ritmo de uma voz (microfone aberto no Chat ou no Vega flutuante, 2026-10-29) | as três barras acendem em sequência |
 | `erro` | o monograma se desfaz de volta nas três barras, desalinhadas, em vermelho | a garra cai; "Pegar a garra" = tentar de novo |
 | `concluido` | os traços se fecham em sequência, com um lampejo curto | golpe: três riscos de garra cruzam a tela |
 | `mascarado` | monograma parado, sem luz correndo e sem brincadeira | — |

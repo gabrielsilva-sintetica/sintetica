@@ -3,7 +3,7 @@
 // Página do Vega (02 / Vega): o centro de controle do agente, só com dado real (pedido do Gabriel, 2026-10-28:
 // nada de demonstração). Abas: Visão (núcleo ao vivo, números de consumo e por camada), Conexões (mapa A2A com as
 // conexões cadastradas), Rotinas (horário, ligar/desligar, rodar agora), Conversas (as recentes, abrir no Chat) e
-// Preferências (sons da plataforma e volume, jukebox dos efeitos, som e máscara do Vega, rever a abertura).
+// Preferências (sons da plataforma e volume, jukebox dos efeitos, som e máscara do Vega, a voz do Vega, rever a abertura).
 // ARIA tablist com teclado (setas, Home/End), aba na URL (?aba=…) e lembrada no aparelho.
 
 import React, { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
@@ -35,6 +35,7 @@ import { listarConversas } from '../../../features/chat/lib/chat-api';
 import { useConnections } from '../../../features/conexoes/useConnections';
 import { nosDasConexoes } from '../../../features/conexoes/mapa';
 import { RotinasDoVega } from '../../../features/clientes/RotinasDoVega';
+import { CartaoDaVoz } from '../../../components/voz/CartaoDaVoz';
 import { tempoRelativo } from '../../../features/clientes/api';
 import {
   ANUNCIOS,
@@ -130,6 +131,7 @@ const NOME_DO_ESTADO: Record<VegaEstado, string> = {
   pensando: 'pensando',
   roteando: 'roteando',
   esperando_voce: 'esperando você',
+  ouvindo: 'ouvindo você',
   erro: 'erro',
   concluido: 'concluído',
   mascarado: 'de máscara',
@@ -541,6 +543,8 @@ function VegaPaginaInterna() {
               <VegaFala />
             </div>
           </div>
+
+          <CartaoDaVoz classes={controle} />
         </>,
       )}
     </div>

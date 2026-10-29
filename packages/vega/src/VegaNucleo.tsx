@@ -25,6 +25,7 @@ const LINHA_DO_ESTADO: Record<VegaEstado, string> = {
   pensando: 'pensando…',
   roteando: 'roteando o trabalho…',
   esperando_voce: 'esperando a sua decisão.',
+  ouvindo: 'ouvindo você…',
   erro: 'algo falhou. o detalhe está no fluxo de eventos.',
   concluido: 'concluído.',
   mascarado: 'modo sério.',
