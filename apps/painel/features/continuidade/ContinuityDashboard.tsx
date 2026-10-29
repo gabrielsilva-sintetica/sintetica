@@ -14,6 +14,7 @@ import {
   TabsList,
   TabTrigger,
   TabContent,
+  Seletor,
 } from '@painel/ui';
 import { createPacketFromContinuityDoc, validarPacket } from './packet-generator';
 import { useContinuity } from './useContinuity';
@@ -452,19 +453,13 @@ export function ContinuityDashboard() {
                 <label htmlFor="packet-projeto" className="text-xs font-medium text-zinc-300 block mb-1.5">
                   Projeto do packet:
                 </label>
-                <select
+                <Seletor
                   id="packet-projeto"
-                  value={packetProject}
-                  onChange={(e) => setPacketProject(e.target.value)}
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-md p-2 text-xs text-white focus:outline-none focus:border-purple-500"
-                >
-                  <option value="">Escolha o projeto…</option>
-                  {projetos.map((p) => (
-                    <option key={p.id} value={p.slug}>
-                      {p.name} ({p.slug})
-                    </option>
-                  ))}
-                </select>
+                  valor={packetProject}
+                  placeholder="Escolha o projeto…"
+                  opcoes={projetos.map((p) => ({ valor: p.slug, rotulo: p.name, texto: p.name, detalhe: p.slug }))}
+                  aoMudar={setPacketProject}
+                />
               </div>
               <div>
                 <label htmlFor="packet-commit" className="text-xs font-medium text-zinc-300 block mb-1.5">

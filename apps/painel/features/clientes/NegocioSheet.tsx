@@ -5,7 +5,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button, Sheet, useToast } from '@painel/ui';
+import { Button, Seletor, Sheet, useToast } from '@painel/ui';
 import { ArrowUpRight, FolderOpen, Save, Telescope } from 'lucide-react';
 import { Atividades } from './Atividades';
 import { Markdown } from './Markdown';
@@ -201,21 +201,25 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
           </label>
           <label className={styles.campo}>
             <span className={styles.rotulo}>Etapa</span>
-            <select className={styles.selecao} value={r.stage} onChange={(e) => campo('stage', e.target.value as Etapa)}>
-              {ETAPAS.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.nome}
-                </option>
-              ))}
-            </select>
+            <Seletor
+              className={styles.selecao}
+              valor={r.stage}
+              opcoes={ETAPAS.map((x) => ({ valor: x.id, rotulo: x.nome }))}
+              aoMudar={(v) => campo('stage', v as Etapa)}
+            />
           </label>
           <label className={styles.campo}>
             <span className={styles.rotulo}>Resultado</span>
-            <select className={styles.selecao} value={r.outcome} onChange={(e) => campo('outcome', e.target.value as Resultado)}>
-              <option value="open">Em aberto</option>
-              <option value="won">Ganho</option>
-              <option value="lost">Perdido</option>
-            </select>
+            <Seletor
+              className={styles.selecao}
+              valor={r.outcome}
+              opcoes={[
+                { valor: 'open', rotulo: 'Em aberto' },
+                { valor: 'won', rotulo: 'Ganho' },
+                { valor: 'lost', rotulo: 'Perdido' },
+              ]}
+              aoMudar={(v) => campo('outcome', v as Resultado)}
+            />
           </label>
           <div className={`${styles.campo} ${styles.campoInteiro}`}>
             <span className={styles.rotulo} id="rotulo-temperatura">
@@ -248,21 +252,25 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
           </label>
           <label className={styles.campo}>
             <span className={styles.rotulo}>Cobrança</span>
-            <select className={styles.selecao} value={r.ticket_kind} onChange={(e) => campo('ticket_kind', e.target.value as TipoDeTicket)}>
-              <option value="one_off">Projeto (único)</option>
-              <option value="monthly">Mensal</option>
-              <option value="yearly">Anual</option>
-            </select>
+            <Seletor
+              className={styles.selecao}
+              valor={r.ticket_kind}
+              opcoes={[
+                { valor: 'one_off', rotulo: 'Projeto (único)' },
+                { valor: 'monthly', rotulo: 'Mensal' },
+                { valor: 'yearly', rotulo: 'Anual' },
+              ]}
+              aoMudar={(v) => campo('ticket_kind', v as TipoDeTicket)}
+            />
           </label>
           <label className={styles.campo}>
             <span className={styles.rotulo}>Prioridade (1 = mais alta)</span>
-            <select className={styles.selecao} value={r.priority} onChange={(e) => campo('priority', Number(e.target.value))}>
-              {[1, 2, 3, 4, 5].map((p) => (
-                <option key={p} value={p}>
-                  P{p}
-                </option>
-              ))}
-            </select>
+            <Seletor
+              className={styles.selecao}
+              valor={String(r.priority)}
+              opcoes={[1, 2, 3, 4, 5].map((p) => ({ valor: String(p), rotulo: `P${p}` }))}
+              aoMudar={(v) => campo('priority', Number(v))}
+            />
           </label>
           <label className={styles.campo}>
             <span className={styles.rotulo}>Data do próximo passo</span>

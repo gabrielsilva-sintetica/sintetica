@@ -1,5 +1,6 @@
 //! Chat do painel em `/v1/painel/chat/*` (contrato 06):
 //! - conversas: `GET/POST /threads`, `GET /threads/{id}`;
+//! - `GET /suggestions`: atalhos da tela vazia (acontecimentos do painel e pedidos repetidos, `sugestoes.rs`);
 //! - `POST /threads/{id}/messages`: repassa o SSE do serviço do agente (`POST {AGENTE_URL}/v1/chat/turn`);
 //! - `POST /actions/{id}/approve | reject`: o clique do usuário. Só no `approve` a API executa a ação e cria o
 //!   comando (`acoes.rs`); depois chama o agente com `action_result`.
@@ -27,12 +28,13 @@ use crate::{
     acoes::{self, EXPIRA_EM_MINUTOS},
     auth::COOKIE_SESSION_NAME,
     erro::AppError,
-    AppState,
+    sugestoes, AppState,
 };
 
 pub fn rotas() -> Router<AppState> {
     Router::new()
         .route("/threads", get(listar_threads).post(criar_thread))
+        .route("/suggestions", get(sugestoes))
         .route("/threads/{id}", get(ver_thread))
         .route("/threads/{id}/messages", post(enviar_mensagem))
         .route("/actions/{id}/approve", post(aprovar))
@@ -120,6 +122,74 @@ async fn listar_threads(
     .fetch_one(&state.pool)
     .await?;
     Ok(Json(v))
+}
+
+/// Sugestões da tela vazia do Chat: acontecimentos do painel que pedem atenção e pedidos que o Gabriel repete
+/// (`sugestoes.rs`). `?project=slug` restringe à conversa de um projeto.
+async fn sugestoes(
+    State(state): State<AppState>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Result<Json<Value>, AppError> {
+    let projeto = q.get("project").map(|s| s.trim()).filter(|s| !s.is_empty());
+    let dados: Value = sqlx::query_scalar(
+        r#"
+        WITH proj AS (SELECT id, name FROM painel.projects WHERE slug = $1)
+        SELECT jsonb_build_object(
+          'erros', (SELECT jsonb_build_object('n', count(*), 'ultimo', (array_agg(e.summary ORDER BY e.occurred_at DESC))[1])
+                      FROM painel.events e
+                     WHERE e.severity IN ('error', 'critical') AND e.occurred_at > now() - interval '24 hours'
+                       AND ($1::text IS NULL OR e.project_id = (SELECT id FROM proj))),
+          'travadas', (SELECT jsonb_build_object('n', count(*), 'exemplos', coalesce(jsonb_agg(x.title) FILTER (WHERE x.rn <= 2), '[]'::jsonb))
+                         FROM (SELECT t.title, row_number() OVER (ORDER BY t.updated_at DESC) AS rn FROM painel.tasks t
+                                WHERE t.status IN ('blocked', 'failed') AND t.updated_at > now() - interval '14 days'
+                                  AND ($1::text IS NULL OR t.project_id = (SELECT id FROM proj))) x),
+          'revisao', (SELECT jsonb_build_object('n', count(*), 'exemplos', coalesce(jsonb_agg(x.title) FILTER (WHERE x.rn <= 2), '[]'::jsonb))
+                        FROM (SELECT t.title, row_number() OVER (ORDER BY t.updated_at DESC) AS rn FROM painel.tasks t
+                               WHERE t.status = 'review'
+                                 AND ($1::text IS NULL OR t.project_id = (SELECT id FROM proj))) x),
+          'comandos', (SELECT jsonb_build_object('n', count(*)) FROM painel.commands c
+                        WHERE c.status IN ('pending', 'delivered') AND c.created_at < now() - interval '30 minutes'
+                          AND c.created_at > now() - interval '3 days' AND $1::text IS NULL),
+          'followups', (SELECT jsonb_build_object('n', count(*), 'exemplos', coalesce(jsonb_agg(x.title) FILTER (WHERE x.rn <= 2), '[]'::jsonb))
+                          FROM (SELECT d.title, row_number() OVER (ORDER BY d.next_step_at) AS rn FROM painel.crm_deals d
+                                 WHERE d.archived_at IS NULL AND d.outcome = 'open' AND d.next_step_at <= now()
+                                   AND $1::text IS NULL) x),
+          'execucoes', (SELECT jsonb_build_object('n', count(*)) FROM painel.runs r
+                         WHERE r.ended_at IS NULL AND r.state NOT IN ('finished', 'error')
+                           AND r.last_event_at > now() - interval '2 hours'
+                           AND ($1::text IS NULL OR r.project_id = (SELECT id FROM proj)))
+        )
+        "#,
+    )
+    .bind(projeto)
+    .fetch_one(&state.pool)
+    .await?;
+    let linhas = sqlx::query(
+        r#"
+        SELECT m.content, m.thread_id FROM painel.chat_messages m
+          JOIN painel.chat_threads c ON c.id = m.thread_id
+         WHERE m.role = 'user' AND m.created_at > now() - interval '60 days'
+           AND ($1::text IS NULL OR c.project_id = (SELECT id FROM painel.projects WHERE slug = $1))
+         ORDER BY m.created_at DESC LIMIT 400
+        "#,
+    )
+    .bind(projeto)
+    .fetch_all(&state.pool)
+    .await?;
+    let pedidos: Vec<sugestoes::PedidoGravado> = linhas
+        .iter()
+        .filter_map(|r| {
+            let conteudo: Value = r.get("content");
+            sugestoes::texto_do_pedido(&conteudo).map(|texto| sugestoes::PedidoGravado {
+                texto,
+                conversa: r.get("thread_id"),
+            })
+        })
+        .collect();
+    Ok(Json(json!({
+        "acontecimentos": sugestoes::acontecimentos(&dados, projeto, 3),
+        "fluxos": sugestoes::fluxos_repetidos(&pedidos, 3),
+    })))
 }
 
 async fn ver_thread(

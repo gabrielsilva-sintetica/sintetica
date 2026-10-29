@@ -18,6 +18,8 @@ interface ChatMessageListProps {
   etiquetaDoCarregando?: string;
   /** Nome do projeto da conversa (as sugestões da tela vazia passam a ser sobre ele). */
   projeto?: string;
+  /** Slug do projeto da conversa (sugestões vivas do projeto). */
+  projetoSlug?: string;
 }
 
 export const ChatMessageList: React.FC<ChatMessageListProps> = ({
@@ -29,6 +31,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   onOpenPacket,
   etiquetaDoCarregando,
   projeto,
+  projetoSlug,
 }) => {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +43,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
     // Dentro da área que rola: a tela vazia nunca empurra o compositor para fora da caixa.
     return (
       <div className={c.transcricao}>
-        <EmptyChatState onSelectPrompt={onSelectPrompt} projeto={projeto} />
+        <EmptyChatState onSelectPrompt={onSelectPrompt} projeto={projeto} projetoSlug={projetoSlug} />
       </div>
     );
   }

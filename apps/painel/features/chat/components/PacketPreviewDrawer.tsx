@@ -3,6 +3,7 @@
 import React from 'react';
 import { PacketPreview } from '../types';
 import { Button, Badge } from '@painel/ui';
+import { AcoesDeAgente } from '../../tarefas/AcoesDeAgente';
 import { X, ExternalLink, CheckCircle2, Circle, FileCode, ShieldCheck, ArrowRight } from 'lucide-react';
 
 interface PacketPreviewDrawerProps {
@@ -283,6 +284,21 @@ export const PacketPreviewDrawer: React.FC<PacketPreviewDrawerProps> = ({
               ))}
             </div>
           </div>
+        </div>
+
+        <div style={{ padding: '0 20px 12px' }}>
+          <AcoesDeAgente
+            key={packet.code}
+            alvo={{
+              tipo: 'packet',
+              titulo: packet.title,
+              texto: packet.objective_md,
+              projeto: packet.project,
+              ferramenta: packet.assignee.tool,
+              packetCode: packet.code,
+              packetStatus: packet.status,
+            }}
+          />
         </div>
 
         {/* Rodapé da Gaveta */}

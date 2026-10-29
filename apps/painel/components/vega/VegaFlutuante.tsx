@@ -13,7 +13,7 @@ import { ExternalLink, Plus, Send, Volume2, VolumeX, X } from 'lucide-react';
 import { criarConversa, enviarMensagem, lerConversa } from '../../features/chat/lib/chat-api';
 import { executarTurno } from '../../features/chat/lib/turno';
 import { SafeMarkdown } from '../../features/chat/lib/safe-markdown';
-import { montarMensagemComContexto, textoVisivel, useFocoAtual } from '../../lib/foco-do-vega';
+import { EVENTO_PEDIR_AO_VEGA, montarMensagemComContexto, textoVisivel, useFocoAtual } from '../../lib/foco-do-vega';
 import { definirSons, sonsLigados, tocarSom } from '../../lib/sons';
 import { mensagemDeErro } from '../../lib/http';
 import estilos from './vega-flutuante.module.css';
@@ -86,6 +86,19 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   }, [mensagens, aberto]);
 
   useEffect(() => () => controle.current?.abort(), []);
+
+  // Botões das telas (ex.: "Mandar para o Cursor" numa tarefa sem packet) abrem o Vega e já mandam o pedido.
+  const enviarAtual = useRef<(pedido: string) => void>(() => undefined);
+  useEffect(() => {
+    const aoPedir = (e: Event) => {
+      const pedido = (e as CustomEvent<string>).detail;
+      if (!pedido) return;
+      setAberto(true);
+      enviarAtual.current(pedido);
+    };
+    window.addEventListener(EVENTO_PEDIR_AO_VEGA, aoPedir);
+    return () => window.removeEventListener(EVENTO_PEDIR_AO_VEGA, aoPedir);
+  }, []);
 
   function alternar() {
     setAberto((a) => !a);
@@ -162,6 +175,8 @@ export function VegaFlutuante({ rota }: { rota: string }) {
       tocarSom(agiu ? 'powerup' : 'resposta');
     }
   }
+
+  enviarAtual.current = (pedido) => void enviar(pedido);
 
   const contexto = foco ? `${tela} · ${foco.tipo}: ${foco.titulo}` : secao && secao.label !== tela ? `${secao.label} · ${tela}` : tela;
 

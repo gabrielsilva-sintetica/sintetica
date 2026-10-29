@@ -7,6 +7,7 @@ import React, { useMemo, useState } from 'react';
 import { ChatThread } from '../types';
 import type { ProjetoDoChat } from '../lib/chat-api';
 import { ArrowUpRight, ChevronDown, ChevronRight, Folder, FolderOpen, MessageSquare, Plus } from 'lucide-react';
+import { Seletor } from '@painel/ui';
 import c from '../chat.module.css';
 
 interface ChatThreadListProps {
@@ -81,30 +82,26 @@ export const ChatThreadList: React.FC<ChatThreadListProps> = ({
         </button>
         {projetos.length > 0 ? (
           escolhendo ? (
-            <label className={c.seletorDeProjeto}>
+            <div className={c.seletorDeProjeto}>
               <span>Conversa sobre</span>
-              <select
-                autoFocus
-                defaultValue=""
-                onChange={(e) => {
-                  if (!e.target.value) return;
+              <Seletor
+                abertoAoMontar
+                valor=""
+                placeholder="escolha o projeto…"
+                rotulo="Escolha o projeto da nova conversa"
+                opcoes={projetos.map((p) => ({
+                  valor: p.slug,
+                  rotulo: p.nome,
+                  texto: p.nome,
+                  detalhe: p.tipo === 'client' ? 'cliente' : 'projeto da Sintetica',
+                }))}
+                aoMudar={(v) => {
                   setEscolhendo(false);
-                  onNewThread(e.target.value);
+                  onNewThread(v);
                 }}
-                onBlur={() => setEscolhendo(false)}
-                aria-label="Escolha o projeto da nova conversa"
-              >
-                <option value="" disabled>
-                  escolha o projeto…
-                </option>
-                {projetos.map((p) => (
-                  <option key={p.slug} value={p.slug}>
-                    {p.nome}
-                    {p.tipo === 'client' ? ' (cliente)' : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
+                aoFechar={() => setEscolhendo(false)}
+              />
+            </div>
           ) : (
             <button type="button" className={c.botaoProjeto} onClick={() => setEscolhendo(true)} data-testid="chat-new-project-thread-btn">
               <Folder size={13} aria-hidden="true" /> Sobre um projeto

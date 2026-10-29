@@ -13,6 +13,7 @@ export * from './components/primitives/Tabs';
 export * from './components/primitives/Dialog';
 export * from './components/primitives/Sheet';
 export * from './components/primitives/Tooltip';
+export * from './components/primitives/Seletor';
 export * from './components/primitives/Toast';
 export * from './components/primitives/Skeleton';
 export * from './components/primitives/EmptyState';

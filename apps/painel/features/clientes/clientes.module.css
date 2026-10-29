@@ -619,7 +619,6 @@
   color: var(--text-muted);
 }
 .entrada,
-.selecao,
 .areaTexto {
   width: 100%;
   min-height: 44px;
@@ -636,7 +635,10 @@
   resize: vertical;
   line-height: 1.55;
 }
-.selecao option { background: var(--bg-card); }
+.selecao {
+  min-height: 44px;
+  border-radius: var(--radius-md);
+}
 .segmentado {
   display: flex;
   flex-wrap: wrap;

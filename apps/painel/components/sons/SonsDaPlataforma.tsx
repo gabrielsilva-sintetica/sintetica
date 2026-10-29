@@ -9,7 +9,7 @@ import { usePathname } from 'next/navigation';
 import { secaoDaRota } from '@painel/ui';
 import { type SomDaPlataforma, tocarSom } from '../../lib/sons';
 
-const CLICAVEL = 'button, a[href], [role="button"], [role="tab"], [role="radio"], summary, input[type="checkbox"]';
+const CLICAVEL = 'button, a[href], [role="button"], [role="tab"], [role="radio"], summary, input[type="checkbox"], [role="option"]';
 
 /** Qual som um elemento que acabou de entrar na página pede (exportado para teste). */
 export function somDoElementoNovo(el: Element): SomDaPlataforma | null {
@@ -38,7 +38,7 @@ export function SonsDaPlataforma() {
     const aoClicar = (e: MouseEvent) => {
       const alvo = (e.target as Element | null)?.closest?.(CLICAVEL);
       if (!alvo || (alvo as HTMLButtonElement).disabled || alvo.closest('[data-sem-som]')) return;
-      const menu = alvo.matches('[role="tab"], [role="radio"], [aria-pressed]') || alvo.closest('.s-segmento');
+      const menu = alvo.matches('[role="tab"], [role="radio"], [role="option"], [aria-pressed]') || alvo.closest('.s-segmento');
       tocarSom(menu ? 'selecao' : 'clique');
     };
     const aoPedir = (e: Event) => {

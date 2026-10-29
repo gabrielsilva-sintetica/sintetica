@@ -225,8 +225,7 @@
   text-transform: uppercase;
   color: var(--text-muted);
 }
-.vidaCampo input,
-.vidaCampo select {
+.vidaCampo input {
   min-height: 36px;
   min-width: 7rem;
   padding: 0 10px;
@@ -239,8 +238,7 @@
   text-transform: none;
   color: #ffffff;
 }
-.vidaCampo input:focus-visible,
-.vidaCampo select:focus-visible {
+.vidaCampo input:focus-visible {
   outline: none;
   border-color: var(--accent-hi);
   box-shadow: 0 0 0 3px var(--accent-a20);

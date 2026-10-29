@@ -147,6 +147,7 @@ export function ChatLayout(props: ChatLayoutProps) {
           ) : (
             <ChatMessageList
               projeto={nomeDoProjetoAtivo}
+              projetoSlug={projetoAtivo}
               messages={props.mensagens}
               isStreaming={props.transmitindo}
               etiquetaDoCarregando={props.etiquetaDoCarregando}

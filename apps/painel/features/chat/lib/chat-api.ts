@@ -248,6 +248,33 @@ export async function listarProjetosDoChat(signal?: AbortSignal): Promise<Projet
     .sort((a, b) => (a.tipo === 'client' ? 0 : 1) - (b.tipo === 'client' ? 0 : 1) || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
+export interface SugestaoDoChat {
+  titulo: string;
+  prompt: string;
+  motivo: string;
+}
+
+export interface SugestoesDoChat {
+  /** O que o fluxo do painel guardou e pede atenção agora (erros, travadas, revisão, follow-ups…). */
+  acontecimentos: SugestaoDoChat[];
+  /** Pedidos que o Gabriel repete em conversas diferentes. */
+  fluxos: SugestaoDoChat[];
+}
+
+function sugestoesDe(v: unknown): SugestaoDoChat[] {
+  return (Array.isArray(v) ? v : [])
+    .filter(eObj)
+    .map((x) => ({ titulo: str(x.titulo), prompt: str(x.prompt), motivo: str(x.motivo) }))
+    .filter((x) => x.titulo && x.prompt);
+}
+
+/** Atalhos vivos da tela vazia (GET chat/suggestions): mudam com o que acontece no painel e com o que você repete. */
+export async function buscarSugestoesDoChat(projeto: string | undefined, signal?: AbortSignal): Promise<SugestoesDoChat> {
+  const corpo = await apiRequest<unknown>(`chat/suggestions${projeto ? `?project=${encodeURIComponent(projeto)}` : ''}`, { signal });
+  const o = eObj(corpo) ? corpo : {};
+  return { acontecimentos: sugestoesDe(o.acontecimentos), fluxos: sugestoesDe(o.fluxos) };
+}
+
 /** Mensagem de uma conversa de projeto: o pedido vai com o projeto como contexto (o Chat mostra só o pedido). */
 export function mensagemDoProjeto(texto: string, projeto: { slug: string; nome?: string }): string {
   return [

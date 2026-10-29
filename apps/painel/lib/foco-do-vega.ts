@@ -76,3 +76,11 @@ export function textoVisivel(conteudo: string): string {
   const corte = conteudo.indexOf('\n\n');
   return corte >= 0 ? conteudo.slice(corte + 2) : conteudo;
 }
+
+/** Evento que abre o Vega flutuante e já manda um pedido (botões de ação que precisam do Vega, ex.: montar packet). */
+export const EVENTO_PEDIR_AO_VEGA = 'sintetica:vega-pedir';
+
+export function pedirAoVega(texto: string) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<string>(EVENTO_PEDIR_AO_VEGA, { detail: texto }));
+}

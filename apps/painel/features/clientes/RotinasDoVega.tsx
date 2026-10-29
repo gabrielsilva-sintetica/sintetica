@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Button, Skeleton, useToast } from '@painel/ui';
+import { Button, Seletor, Skeleton, useToast } from '@painel/ui';
 import { CalendarClock, MessageSquare, Play, Power } from 'lucide-react';
 import { ajustarRotina, rodarRotina, tempoRelativo, textoDaCadencia } from './api';
 import { useRotinas } from './hooks';
@@ -131,19 +131,14 @@ export function RotinasDoVega({ titulo = 'Rotinas do Vega' }: { titulo?: string 
                   {r.cadence === 'weekly' ? (
                     <label className={styles.rotinaHorario}>
                       <span>Dia</span>
-                      <select
+                      <Seletor
                         className={styles.selecao}
-                        value={r.weekday ?? 1}
+                        valor={String(r.weekday ?? 1)}
                         disabled={ocupada === r.slug}
-                        onChange={(e) => void ajustar(r, { weekday: Number(e.target.value) })}
-                        aria-label={`Dia da semana da rotina ${r.title}`}
-                      >
-                        {['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].map((d, i) => (
-                          <option key={d} value={i}>
-                            {d}
-                          </option>
-                        ))}
-                      </select>
+                        opcoes={['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].map((d, i) => ({ valor: String(i), rotulo: d }))}
+                        aoMudar={(v) => void ajustar(r, { weekday: Number(v) })}
+                        rotulo={`Dia da semana da rotina ${r.title}`}
+                      />
                     </label>
                   ) : null}
                 </div>

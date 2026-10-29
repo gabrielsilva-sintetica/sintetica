@@ -6,7 +6,7 @@
 // do negócio. "Novo lead" cria o cliente prospect e o negócio de uma vez.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Dialog, ErrorState, PageHeader, Skeleton, StatTile, useToast } from '@painel/ui';
+import { Button, Dialog, ErrorState, PageHeader, Seletor, Skeleton, StatTile, useToast } from '@painel/ui';
 import { CalendarClock, GripVertical, ListChecks, Plus, Search, Telescope } from 'lucide-react';
 import { NegocioSheet } from './NegocioSheet';
 import { SeloPrioridade, SeloTemperatura, CLASSE_DA_TEMPERATURA } from './Selos';
@@ -207,13 +207,12 @@ function NovoLead({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoFechar: ()
           </label>
           <label className={styles.campo}>
             <span className={styles.rotulo}>Etapa</span>
-            <select className={styles.selecao} value={f.etapa} onChange={(e) => setF({ ...f, etapa: e.target.value as Etapa })}>
-              {ETAPAS.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.nome}
-                </option>
-              ))}
-            </select>
+            <Seletor
+              className={styles.selecao}
+              valor={f.etapa}
+              opcoes={ETAPAS.map((x) => ({ valor: x.id, rotulo: x.nome }))}
+              aoMudar={(v) => setF({ ...f, etapa: v as Etapa })}
+            />
           </label>
           <label className={styles.campo}>
             <span className={styles.rotulo}>Ticket (R$)</span>

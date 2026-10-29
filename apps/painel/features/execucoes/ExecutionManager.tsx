@@ -8,6 +8,7 @@ import { AuditFindingsList } from './AuditFindingsList';
 import {
   Button,
   FilterBar,
+  Seletor,
   Skeleton,
   LiveBadge,
   Marquee,
@@ -98,30 +99,27 @@ export const ExecutionManager: React.FC = () => {
             aria-label="Buscar eventos"
           />
         </label>
-        <select className="s-seletor" value={selectedProject} onChange={(e) => setSelectedProject(e.target.value)} aria-label="Filtrar por projeto">
-          <option value="all">Todos os projetos</option>
-          {uniqueProjects.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </select>
-        <select className="s-seletor" value={selectedAgent} onChange={(e) => setSelectedAgent(e.target.value)} aria-label="Filtrar por agente">
-          <option value="all">Todos os agentes</option>
-          {uniqueAgents.map((ag) => (
-            <option key={ag} value={ag}>
-              {ag}
-            </option>
-          ))}
-        </select>
-        <select className="s-seletor" value={selectedType} onChange={(e) => setSelectedType(e.target.value)} aria-label="Filtrar por tipo de evento">
-          <option value="all">Todos os tipos</option>
-          {uniqueTypes.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
+        <Seletor
+          variante="filtro"
+          valor={selectedProject}
+          opcoes={[{ valor: 'all', rotulo: 'Todos os projetos' }, ...uniqueProjects.map((x) => ({ valor: x, rotulo: x }))]}
+          aoMudar={setSelectedProject}
+          rotulo="Filtrar por projeto"
+        />
+        <Seletor
+          variante="filtro"
+          valor={selectedAgent}
+          opcoes={[{ valor: 'all', rotulo: 'Todos os agentes' }, ...uniqueAgents.map((x) => ({ valor: x, rotulo: x }))]}
+          aoMudar={setSelectedAgent}
+          rotulo="Filtrar por agente"
+        />
+        <Seletor
+          variante="filtro"
+          valor={selectedType}
+          opcoes={[{ valor: 'all', rotulo: 'Todos os tipos' }, ...uniqueTypes.map((x) => ({ valor: x, rotulo: x }))]}
+          aoMudar={setSelectedType}
+          rotulo="Filtrar por tipo de evento"
+        />
         <div className="s-segmento" role="toolbar" aria-label="Filtro de severidade">
           {severities.map((s) => (
             <button key={s.key} type="button" onClick={() => setSelectedSeverity(s.key)} aria-pressed={selectedSeverity === s.key}>

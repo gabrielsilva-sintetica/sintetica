@@ -42,7 +42,7 @@ Implementar **depois** de todo o resto, como embrulho fino que chama as mesmas f
 | Projetos | `GET/POST /projects` · `GET/PATCH /projects/{slug}` |
 | Demandas | `GET/POST /demands` · `GET/PATCH /demands/{id}` |
 | Tarefas | `GET/POST /tasks` (filtros: `project`, `demand`, `status`, `assignee`, `tag`, `q`) · `GET/PATCH /tasks/{id}` · `POST /tasks/{id}/move` |
-| Packets | `GET/POST /packets` · `GET /packets/{code}` · `POST /packets/{code}/dispatch` (cria o comando `start_task`) |
+| Packets | `GET/POST /packets` · `GET /packets/{code}` · `POST /packets/{code}/dispatch` (cria o comando `start_task`) · `POST /packets/{code}/send` `{to: cursor|colab}` (botões "Mandar para o Cursor" / "Rodar no Colab": `delegate_cursor` ou `start_task` com `target.tool = colab`; vale para rascunho e para despachado ainda não pego) |
 | Agentes e contas | `GET /agents` · `GET /agents/{slug}` · `GET /accounts` · `PATCH /accounts/{label}` |
 | Execuções | `GET /runs` (ativas, recentes) · `GET /runs/{id}` · `GET /runs/{id}/events` |
 | Eventos | `GET /events` (cursor `after_seq`, filtros) · **`GET /stream` (SSE)** |
@@ -50,7 +50,7 @@ Implementar **depois** de todo o resto, como embrulho fino que chama as mesmas f
 | Colab | `GET /colab/jobs` · `GET /colab/jobs/{id}` |
 | Continuidade | `GET /continuity?project=&q=` · `GET /continuity/{id}` |
 | Conexões | `GET/POST /connections` · `PATCH /connections/{slug}` · `POST /connections/{slug}/check` |
-| Chat | `GET/POST /chat/threads` · `GET /chat/threads/{id}` · `POST /chat/threads/{id}/messages` (**SSE** da resposta) · `POST /chat/actions/{id}/approve` · `POST /chat/actions/{id}/reject` |
+| Chat | `GET/POST /chat/threads` · `GET /chat/suggestions?project=` (atalhos vivos: acontecimentos do painel e pedidos repetidos) · `GET /chat/threads/{id}` · `POST /chat/threads/{id}/messages` (**SSE** da resposta) · `POST /chat/actions/{id}/approve` · `POST /chat/actions/{id}/reject` |
 | Custos | `GET /usage?from=&to=&group=layer|model|day` |
 | Drive | `GET /drive/files?folder=` · `POST /drive/upload-url` (só quando a branch do Drive existir) |
 

@@ -10,6 +10,7 @@ pub mod openapi;
 pub mod rotas;
 pub mod rotinas;
 pub mod stream;
+pub mod sugestoes;
 
 use sqlx::PgPool;
 use std::sync::Arc;

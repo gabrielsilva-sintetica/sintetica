@@ -516,6 +516,46 @@ async fn delegar_cursor(
     Ok(resumo_do_comando(id, seq, "delegate_cursor", &destino))
 }
 
+/// Botões "Mandar para o Cursor" e "Rodar no Colab" da interface (`POST /v1/painel/packets/{code}/send`).
+/// Vale para rascunho (vira despachado) e para packet já despachado que ainda não foi pego; o destino escolhido no
+/// clique manda, não o `assignee.tool` do packet. Cursor: `delegate_cursor`; Colab: `start_task` com a nota do Colab.
+pub async fn mandar_packet(
+    tx: &mut Transaction<'_, Postgres>,
+    origem: Origem,
+    packet_code: &str,
+    para: &str,
+) -> Result<Value, AppError> {
+    let (tool, kind) = match para {
+        "cursor" => ("cursor_cloud", "delegate_cursor"),
+        "colab" => ("colab", "start_task"),
+        outro => {
+            return Err(AppError::ValidationFailed(format!(
+                "Destino '{outro}' inválido: use cursor ou colab"
+            )))
+        }
+    };
+    let p = packet_travado(tx, packet_code).await?;
+    if p.status == "draft" {
+        marcar_despachado(tx, &p, packet_code, None).await?;
+    } else if p.status != "dispatched" {
+        return Err(AppError::Conflict(format!(
+            "Packet '{packet_code}' não pode ser enviado (estado: {})",
+            p.status
+        )));
+    }
+    let mut destino = resolver_destino(tx, None, false).await?;
+    destino.tool = Some(tool.to_string());
+    let payload = if tool == "colab" {
+        json!({ "packet_code": packet_code, "note": NOTA_PACKET_COLAB })
+    } else {
+        json!({ "packet_code": packet_code })
+    };
+    let (id, seq) = criar_comando(tx, origem, &destino, kind, payload).await?;
+    let mut r = resumo_do_comando(id, seq, kind, &destino);
+    r["packet_code"] = json!(packet_code);
+    Ok(r)
+}
+
 // ---------------------------------------------------------------- demais ferramentas
 async fn enviar_comando(
     tx: &mut Transaction<'_, Postgres>,

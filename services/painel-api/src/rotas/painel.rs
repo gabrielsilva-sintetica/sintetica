@@ -33,6 +33,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/packets", get(listar_packets).post(criar_packet))
         .route("/packets/{code}", get(obter_packet))
         .route("/packets/{code}/dispatch", post(despachar_packet))
+        .route("/packets/{code}/send", post(mandar_packet))
         // Agentes e contas
         .route("/agents", get(listar_agentes))
         .route("/agents/{slug}", get(obter_agente))
@@ -1012,6 +1013,37 @@ async fn despachar_packet(
     tx.commit().await?;
     Ok(Json(
         json!({ "status": "dispatched", "code": code, "command_id": r["command_id"], "target": r["target"] }),
+    ))
+}
+
+#[derive(Debug, Deserialize)]
+struct MandarPacket {
+    /// `cursor` ou `colab`.
+    to: String,
+}
+
+/// Botões "Mandar para o Cursor" / "Rodar no Colab": o clique é a decisão, sem confirmação extra.
+async fn mandar_packet(
+    State(state): State<AppState>,
+    Path(code): Path<String>,
+    Json(body): Json<MandarPacket>,
+) -> Result<impl IntoResponse, AppError> {
+    let origem = acoes::Origem {
+        created_by: "human",
+        thread_id: None,
+    };
+    let mut tx = state.pool.begin().await?;
+    let r = acoes::mandar_packet(&mut tx, origem, &code, body.to.trim()).await?;
+    gravar_audit_log_tx(
+        &mut tx,
+        "send_packet",
+        &code,
+        json!({ "command_id": r["command_id"], "to": body.to }),
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(Json(
+        json!({ "status": "dispatched", "code": code, "to": body.to, "command_id": r["command_id"], "target": r["target"] }),
     ))
 }
 

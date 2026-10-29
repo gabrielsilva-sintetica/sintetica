@@ -693,6 +693,66 @@
   transform: translate(2px, -2px);
 }
 
+.grupoDeSugestoes + .grupoDeSugestoes {
+  margin-top: 22px;
+}
+
+.grupoRotulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.grupoVivo .grupoRotulo {
+  color: var(--accent-hi);
+}
+
+.grupoPulso {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-glow);
+  box-shadow: 0 0 0 0 var(--accent-a40);
+  animation: pulsoVivo 2s ease-out infinite;
+}
+
+.sugestaoViva {
+  animation: sugestaoEntra 0.5s var(--easing-fluid) both;
+}
+
+.sugestaoMotivo {
+  margin-left: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+@keyframes pulsoVivo {
+  0% { box-shadow: 0 0 0 0 var(--accent-a40); }
+  70%, 100% { box-shadow: 0 0 0 8px transparent; }
+}
+
+@keyframes sugestaoEntra {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grupoPulso,
+  .sugestaoViva {
+    animation: none;
+  }
+}
+
 /* ---------- compositor ---------- */
 .compositor {
   width: 100%;
@@ -1157,18 +1217,6 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
-}
-.seletorDeProjeto select {
-  min-height: 34px;
-  padding: 0 8px;
-  border: 1px solid var(--border-accent);
-  border-radius: var(--radius-sm);
-  background: #0a0a0c;
-  color: #fff;
-  font-family: var(--font-body, inherit);
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
 }
 .pasta {
   display: flex;
