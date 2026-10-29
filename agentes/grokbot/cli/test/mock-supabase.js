@@ -280,6 +280,20 @@ export class MockSupabaseServer {
       case 'upsert_client_activity':
       case 'upsert_crm_deal':
         return { id: `id-${func}`, slug: body.slug ?? body.client ?? null, action: 'created' };
+      case 'register_grok_bot':
+        return { agent_id: 'id-bot', slug: body.slug, role: body.role ?? 'task_bot', thread_id: body.origin_thread_id ?? null };
+      case 'upsert_hosted_agent':
+        return { agent_id: 'id-agente', slug: body.slug ?? `${body.bot}--${body.kind}--x`, bot: body.bot };
+      case 'post_agent_message':
+        return { id: 'id-msg', seq: 1, thread_id: body.thread_id ?? null };
+      case 'talk_to_agent':
+        return { command_id: 'id-cmd', bot: 'grok-task-giver', focus: body.agent ?? body.role };
+      case 'post_system_notice':
+        return { id: 'id-aviso', kind: body.kind, bots_avisados: 0 };
+      case 'list_fleet':
+      case 'list_agent_messages':
+      case 'list_system_notices':
+        return { items: [] };
       case 'list_clients':
       case 'list_crm':
       case 'get_client':

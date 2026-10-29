@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { executarClientes } from '../src/comandos-clientes.js';
+import { executarFrota } from '../src/comandos-frota.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -19,7 +20,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.2.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.3.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -38,6 +39,16 @@ Uso:
   a2a fila reenviar
   a2a versao
   a2a ajuda
+
+Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/grokbot/frota/00_METODO_DA_FROTA.md):
+  a2a bot registrar [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--nome <n>] [--pai <slug>] [--projeto <slug>] [--secao "<seção no Grok>"] [--conversa <thread_id>] [--ref <link do bot>]
+  a2a bot agente upsert --tipo claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|cloud_vm|terminal|other --nome "<Ferramenta> · <PROJETO> · <o que faz>" [--projeto <slug>] [--ref <link ou id>] [--conta <rótulo>] [--status busy] [--aposentar]
+  a2a frota [--projeto <slug>] [--bot <slug>] [--aposentados]
+  a2a responder --comando <id> --texto "..."   (a resposta cai na conversa do Vega de onde o comando veio)
+  a2a conversa [--agente <slug>] [--bot <slug>] [--conversa <thread_id>] [--depois <seq>]
+  a2a falar (--agente <slug> | --papel machine|task_giver|vega_chat|vega_retro) --texto "..." [--intencao message|ask|create_bot|machine_job|self_update] [--contexto <json>]
+  a2a aviso update_started|update_done|update_failed|info [--titulo "..."] [--corpo "..."] [--sem-broadcast]
+  a2a avisos [--horas 24]
 
 Clientes e CRM (seção Clientes do painel; as mesmas funções da tela e do Vega):
   a2a cliente upsert <slug> [--nome <n>] [--status prospect|active|paused|former] [--segmento <s>] [--resumo <t>] [--contexto <md>] [--pesquisa <md>] [--drive <id>] [--repos a,b] [--projetos slug1,slug2]
@@ -449,6 +460,15 @@ async function handleDados(command, positional, flags) {
   console.log(JSON.stringify(saida, null, 2));
 }
 
+async function handleFrota(command, positional, flags) {
+  const r = await executarFrota(command, positional, flags, { client, outbox, config });
+  if (r.exit && r.exit !== 0) {
+    (r.exit === 3 ? console.warn : console.log)(JSON.stringify(r.saida, null, 2));
+    process.exit(r.exit);
+  }
+  console.log(JSON.stringify(r.saida, null, 2));
+}
+
 async function handleClientes(command, positional, flags) {
   const r = await executarClientes(command, positional, flags, { client, outbox, config });
   if (r.exit && r.exit !== 0) {
@@ -466,7 +486,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.2.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.3.0 (Sintetica A2A)');
     process.exit(0);
   }
 
@@ -518,6 +538,15 @@ async function main() {
       case 'cliente':
       case 'crm':
         await handleClientes(command, positional, flags);
+        break;
+      case 'bot':
+      case 'frota':
+      case 'responder':
+      case 'conversa':
+      case 'falar':
+      case 'aviso':
+      case 'avisos':
+        await handleFrota(command, positional, flags);
         break;
       default:
         console.error(JSON.stringify({ error: 'comando_desconhecido', message: `Comando desconhecido: '${command}'. Use 'a2a ajuda' para ver as opções.` }));

@@ -309,4 +309,14 @@ export class A2AClient {
   upsertClientActivity(p) { return this._dados('upsert_client_activity', p); }
   upsertCrmDeal(p) { return this._dados('upsert_crm_deal', p); }
   listCrm(p = {}) { return this._dados('list_crm', p); }
+
+  // Frota do Grok (D1): bots por papel, agentes hospedados, conversa com agentes e avisos do painel.
+  registerGrokBot(p) { return this._dados('register_grok_bot', p); }
+  upsertHostedAgent(p) { return this._dados('upsert_hosted_agent', p); }
+  listFleet(p = {}) { return this._dados('list_fleet', p); }
+  postAgentMessage(p) { return this._dados('post_agent_message', p); }
+  listAgentMessages(p = {}) { return this._dados('list_agent_messages', p); }
+  talkToAgent(p) { return this._dados('talk_to_agent', p); }
+  postSystemNotice(p) { return this._dados('post_system_notice', p); }
+  listSystemNotices(p = {}) { return this._dados('list_system_notices', p); }
 }

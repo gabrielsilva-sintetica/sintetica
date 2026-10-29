@@ -1,5 +1,7 @@
 # Prompt de ativação do Grok Bot
 
+> **Desde 2026-10-29 a ativação é pela frota:** os 4 bots centrais têm prompt próprio em `frota/01` a `frota/04`, e os bots de tarefa nascem pelo Task Giver (`frota/05`). Este prompt fica para o `grok-bot-1` (antigo, `legacy`).
+
 > **Como usar (Gabriel):** entregue ao Grok **duas coisas**: (1) o texto do bloco abaixo, colado no chat dele; (2) o arquivo `agentes/grokbot/.env.grok` (não vai para o Git; está só na sua máquina). O resto ele pega no repositório. O arquivo já traz as chaves do Supabase, do GitHub (sem expiração), do Google Drive, da Anthropic, do Fly e da Vercel, o endereço do painel no ar e o login: ninguém precisa digitar segredo.
 
 ---

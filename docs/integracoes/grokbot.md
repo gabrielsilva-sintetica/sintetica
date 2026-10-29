@@ -31,6 +31,11 @@ A API Rust (`painel-api`, no Fly.io) **não fica no meio do caminho da escrita d
 
 ---
 
+## 1b. Frota do Grok (D1, 2026-10-29)
+- Vários Grok Bots, cada um com o próprio `A2A_AGENT_SLUG`: 4 centrais (`grok-machine`, `grok-task-giver`, `grok-vega-chat`, `grok-vega-retro`), os bots de tarefa (`task_bot`, criados pelo Task Giver) e o `grok-bot-1` (`legacy`). Cada agente que um bot opera é uma linha em `painel.agents` com `parent_agent_id` = o bot, `surface`, `provider`, `project_id`, `external_ref` e `account_label`.
+- Ida: `talk_to_agent` grava `send_message` para o bot que hospeda o agente, com `intent`, `focus`, `reply_to` e `context` (contrato 03). Volta: `post_agent_message` (`a2a responder`) grava em `agent_messages`, na conversa do Vega. Avisos do VEGA Retro: `post_system_notice`.
+- Método e prompts: `agentes/grokbot/frota/`. CLI: `a2a bot`, `frota`, `responder`, `conversa`, `falar`, `aviso`, `avisos` (v1.3.0). Lado do Vega: `services/agente/instrucoes/FROTA_DO_GROK.md`.
+
 ## 2. Mapeamento das Rotinas: O que Grava e Onde Aparece na Interface
 
 | Rotina | Função RPC Chamada | Tabelas Afetadas | Onde e Como Aparece no Painel Web |

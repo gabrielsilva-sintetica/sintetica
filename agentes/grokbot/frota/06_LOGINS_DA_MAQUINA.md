@@ -1,0 +1,24 @@
+# Logins da máquina do Grok (lista do Grok Machine)
+
+> O Grok Machine copia esta lista para `~/.grok-machine/LOGINS.md` e para a coleção `logins-do-grok` do Supabase, e confere tudo no começo de cada dia. **Só rótulos e nomes de variável, nunca senha nem valor de chave.** Login que caiu e exige o Gabriel (2FA, senha, consentimento) vira aviso na hora.
+
+| Serviço | Conta (rótulo) | Conferir | Religar / trocar |
+|---|---|---|---|
+| GitHub (terminal) | `gabrielsilva-sintetica` (principal) e `gabrielsilva-aureacustodia` | `gh auth status` | `gh auth login`; `gh auth switch -u <conta>`; token em `GITHUB_TOKEN` |
+| GitHub (navegador) | as mesmas | abrir github.com logado | login pelo navegador (2FA é do Gabriel; códigos de recuperação no Vault do Supabase) |
+| Supabase (painel) | projeto `sintetica-painel` | `a2a projeto listar` | `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` em `~/.a2a/env` |
+| Supabase CLI | conta da Sintetica | `npx -y supabase@2.121.0 projects list` | `supabase login` |
+| Vercel | time `sintetica-solutions` | `npx vercel whoami --token "$VERCEL_TOKEN"` | `VERCEL_TOKEN` |
+| Fly | organização `personal` (app `sintetica-painel`) | `flyctl auth whoami` | `FLY_API_TOKEN` |
+| Google (Drive, Colab, Gemini, Antigravity) | conta da Sintetica | Drive: troca do `GOOGLE_DRIVE_REFRESH_TOKEN`; `colab sessions` no WSL; abrir gemini.google.com | login no navegador; `gcloud auth login` |
+| Claude Code | contas do rodízio (`a2a contas`, provider `claude`) | `claude /status` numa sessão | `claude /login` com a conta da vez; estado com `a2a conta estado` |
+| Claude (navegador) | conta da Sintetica | abrir claude.ai logado | login no navegador |
+| Antigravity | conta Google da Sintetica | `agy --version` e abrir o app | login no app |
+| Cursor (app, CLI e Cloud Agents) | conta Gabriel Silva (plano Super, painel em grok.com/dashboard) | `curl -s -H "Authorization: Bearer $CURSOR_API_KEY" https://api.cursor.com/v1/me` | `CURSOR_API_KEY` (chave `sintetica-painel-cloud-agents`, sem expiração); app: login no Cursor |
+| xAI / Grok (navegador e API) | conta Gabriel Silva (SuperGrok) | abrir grok.com logado; API: `XAI_API_KEY` quando existir | login no navegador |
+| ChatGPT (navegador) | conta da Sintetica | abrir chatgpt.com logado | login no navegador |
+| Gemini (navegador) | conta Google da Sintetica | abrir gemini.google.com logado | login no navegador |
+| Anthropic API (Vega) | organização da Sintetica | `curl https://api.anthropic.com/v1/models -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01"` | `ANTHROPIC_API_KEY` |
+| Painel A2A | usuário `gabriel` | abrir https://sintetica-painel-olive.vercel.app | `PAINEL_LOGIN_USER`, `PAINEL_LOGIN_SENHA` |
+
+Serviço novo: quem pede (o Vega ou o Gabriel) manda ao Grok Machine com `machine_job`, e ele acrescenta a linha aqui (pelo VEGA Retro, que muda o repositório) e na coleção.

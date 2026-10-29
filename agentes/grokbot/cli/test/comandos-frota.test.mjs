@@ -1,0 +1,73 @@
+import { test, describe, before, after, beforeEach } from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { MockSupabaseServer } from './mock-supabase.js';
+import { a2a } from './helpers.mjs';
+
+describe('Frota do Grok pelo CLI (e2e contra o servidor falso)', () => {
+  let mock;
+  let url;
+  let home;
+  before(async () => {
+    mock = new MockSupabaseServer(9894);
+    url = await mock.start();
+  });
+  after(async () => { await mock.stop(); });
+  beforeEach(() => {
+    home = fs.mkdtempSync(path.join(os.tmpdir(), 'a2a-frota-'));
+    mock.calls.length = 0;
+  });
+  const ultimo = (func) => mock.calls.filter((c) => c.func === func).at(-1);
+
+  test('bot registrar usa o próprio slug e leva pai, projeto, seção e conversa', async () => {
+    const r = await a2a(['bot', 'registrar', '--nome', 'K2CON · API de pagamentos', '--pai', 'grok-task-giver', '--projeto', 'k2con',
+      '--secao', 'K2CON', '--conversa', '11111111-1111-1111-1111-111111111111'], { url, home, extraEnv: { A2A_AGENT_SLUG: 'k2con-api-pagamentos' } });
+    assert.strictEqual(r.code, 0, r.err);
+    const p = ultimo('register_grok_bot').body.p;
+    assert.strictEqual(p.slug, 'k2con-api-pagamentos');
+    assert.strictEqual(p.parent, 'grok-task-giver');
+    assert.strictEqual(p.section, 'K2CON');
+    assert.strictEqual(p.origin_thread_id, '11111111-1111-1111-1111-111111111111');
+  });
+
+  test('bot agente upsert registra o chat que o bot opera, com ref e conta', async () => {
+    const r = await a2a(['bot', 'agente', 'upsert', '--tipo', 'gemini_web', '--nome', 'Gemini (navegador) · IOCUS · imagens', '--ref', 'https://gemini.google.com/app/x', '--conta', 'google-sintetica'], { url, home, extraEnv: { A2A_AGENT_SLUG: 'iocus-site' } });
+    assert.strictEqual(r.code, 0, r.err);
+    const p = ultimo('upsert_hosted_agent').body.p;
+    assert.strictEqual(p.bot, 'iocus-site');
+    assert.strictEqual(p.kind, 'gemini_web');
+    assert.strictEqual(p.external_ref, 'https://gemini.google.com/app/x');
+    assert.strictEqual(p.account_label, 'google-sintetica');
+  });
+
+  test('bot agente upsert sem nome não envia nada (código 2)', async () => {
+    const r = await a2a(['bot', 'agente', 'upsert', '--tipo', 'claude_code'], { url, home });
+    assert.strictEqual(r.code, 2);
+    assert.strictEqual(mock.calls.filter((c) => c.func === 'upsert_hosted_agent').length, 0);
+  });
+
+  test('responder leva o comando e o bot; falar leva papel, intenção e contexto', async () => {
+    let r = await a2a(['responder', '--comando', 'c-1', '--texto', 'Suíte passou'], { url, home, extraEnv: { A2A_AGENT_SLUG: 'grok-vega-chat' } });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('post_agent_message').body.p, { command: 'c-1', text: 'Suíte passou', bot: 'grok-vega-chat' });
+    r = await a2a(['falar', '--papel', 'machine', '--texto', 'Religue o gh', '--intencao', 'machine_job', '--contexto', '{"conta":"gabrielsilva-sintetica"}'], { url, home, extraEnv: { A2A_AGENT_SLUG: 'grok-task-giver' } });
+    assert.strictEqual(r.code, 0, r.err);
+    const p = ultimo('talk_to_agent').body.p;
+    assert.strictEqual(p.role, 'machine');
+    assert.deepStrictEqual(p.context, { conta: 'gabrielsilva-sintetica' });
+    assert.strictEqual(p.author, 'grok-task-giver');
+  });
+
+  test('aviso e frota', async () => {
+    let r = await a2a(['aviso', 'update_started', '--corpo', 'Botão novo no CRM'], { url, home, extraEnv: { A2A_AGENT_SLUG: 'grok-vega-retro' } });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('post_system_notice').body.p, { kind: 'update_started', body: 'Botão novo no CRM', by: 'grok-vega-retro' });
+    r = await a2a(['aviso', 'festa'], { url, home });
+    assert.strictEqual(r.code, 2);
+    r = await a2a(['frota', '--projeto', 'k2con'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('list_fleet').body.p, { project: 'k2con' });
+  });
+});

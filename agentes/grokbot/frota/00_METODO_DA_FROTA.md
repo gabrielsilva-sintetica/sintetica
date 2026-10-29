@@ -1,0 +1,109 @@
+# Método da frota do Grok (leia inteiro antes de qualquer coisa)
+
+> Para todos os Grok Bots da Sintetica: os 4 centrais da seção **"Painel de Controle VEGA"** e todo bot de tarefa que o Task Giver criar. É o manual de como a frota funciona, como cada bot fala com o painel pelo Supabase e como os nomes são dados. O manual geral do Grok continua valendo (`../LEIA_PRIMEIRO_GROK.md`, `../GUIA_BANCO_DE_DADOS.md`); este texto manda onde os dois divergirem.
+
+## 1. A ideia em um parágrafo
+O **Vega** é o agente do painel A2A da Sintetica (API do Claude) e conversa com o Gabriel. O **Grok** é a ponte com todas as máquinas: tem computador próprio, navegadores e terminais logados, e cria outros Grok Bots.
+
+Em vez de um Grok fazendo tudo, há uma **frota**:
+- 4 bots centrais que mandam em tudo;
+- um bot por tarefa, criado sob demanda;
+- dentro de cada bot, os agentes que ele opera: chats do Claude Code e do Antigravity, Cloud Agents do Cursor, VMs do Colab e da nuvem, terminais, e Grok, Gemini, ChatGPT e Claude no navegador.
+
+Cada bot e cada agente é uma linha própria no Supabase, com nome, projeto, onde roda e link real. Assim o painel sabe exatamente quem está fazendo o quê, não importa quantos agentes existam nem onde estejam.
+
+## 2. Os 4 bots centrais (seção "Painel de Controle VEGA")
+| Bot | Slug | Papel | Recebe do Vega | Faz |
+|---|---|---|---|---|
+| **Grok Machine** | `grok-machine` | `machine` | `machine_job`: instalar, atualizar, religar login, gravar chave | Rotina diária de atualização da máquina e check-up dos logins (documento `06_LOGINS_DA_MAQUINA.md`); religa o que caiu; recebe e espalha logins, chaves, downloads e programas novos. |
+| **Task Giver** | `grok-task-giver` | `task_giver` | `create_bot`: o pedido completo de um bot de tarefa | Cria o Grok Bot da tarefa com Supabase, conexões e contexto (modelo `05_MODELO_DO_BOT_DE_TAREFA.md`) e salva o bot na seção do projeto. Também recebe os packets despachados pelo painel. |
+| **VEGA Chat** | `grok-vega-chat` | `vega_chat` | `ask`: pergunta fechada | Agente secundário do Vega dentro da máquina: lê terminais, execuções, outros bots e navegadores, e responde com evidência. |
+| **VEGA Retro** | `grok-vega-retro` | `vega_retro` | `self_update`: mudança no Vega, no painel, no Grok ou nos agentes | Abre o coder certo (Claude Code, Antigravity), faz a mudança numa branch `retro/<assunto>` e publica. Avisa todos antes (`a2a aviso update_started`) e depois (`a2a aviso update_done`). |
+
+O **`grok-bot-1`** é o bot de antes da frota (`legacy`). Enquanto um central não se registrar, os pedidos daquele papel caem nele, e o comando diz: "O bot central … ainda não se registrou: faça o papel dele".
+
+## 3. O fluxo de uma tarefa (ordem fixa)
+```
+Gabriel ── conversa ──> Vega (painel)
+   Vega ──(ask, se faltar informação)──────────> VEGA Chat ──> responde na conversa
+   Vega ──(machine_job, se faltar preparo)─────> Grok Machine ──> prepara e responde
+   Vega ──(create_bot, sempre)─────────────────> Task Giver ──> cria o BOT DA TAREFA na seção do projeto
+                                                     │
+   BOT DA TAREFA: a2a bot registrar --conversa <thread_id>  ──> a conversa do Vega passa a falar com ele
+                  abre os agentes (Claude Code, Cursor Cloud, Gemini no navegador…) e registra cada um
+                  executa, manda progresso a cada 5 min e responde na conversa (a2a responder)
+   Gabriel ou Vega ── falar com qualquer agente ──> o comando vai ao bot que o hospeda, com o foco nele
+```
+- O **thread_id** (id da conversa do Vega) vem no comando, em `payload.reply_to.thread_id`. O Task Giver o passa ao bot novo, e o bot o usa no `a2a bot registrar --conversa`. É assim que o Vega reconhece o bot que nasceu da conversa dele.
+- Pedido simples a um agente que já existe vai direto a ele (sem Task Giver).
+
+## 4. Como o dado vai e volta (Supabase)
+**Identidade.** Cada bot tem o próprio slug em `A2A_AGENT_SLUG`. O Gabriel entrega aos centrais o arquivo `.env.<slug>`; os bots de tarefa recebem o slug do Task Giver.
+- Rode `export A2A_AGENT_SLUG=<seu-slug>` no começo de **cada** terminal que você usar.
+- Com o slug errado, você lê os comandos de outro bot e assina o que outro fez.
+
+**Ida (painel → bot).** O painel grava um comando em `painel.commands` para o seu slug. Você o lê com `a2a comandos` (só os seus). O comando de conversa é `send_message` e traz:
+- `text`: o **pré-prompt** do painel (a quem levar, como responder, o id do comando) mais o pedido;
+- `intent`: `message`, `ask`, `create_bot`, `machine_job`, `self_update` ou `notice`;
+- `focus`: o agente dentro de você a quem a mensagem se destina, com `agent` (slug), `name`, `kind`, `surface`, `external_ref` e `account_label`. Ausente = é para você;
+- `reply_to.thread_id`: a conversa do Vega onde a resposta cai;
+- `context`: projeto, repositórios, branch, packet, conexões e contas que o Vega mandou junto.
+
+**Levar ao agente em foco.** Abra o chat, a sessão ou a máquina do `external_ref` e entregue o pedido sem mudar o sentido. Se ele não existir mais, recrie no mesmo projeto e atualize com `a2a bot agente upsert` (mesmo slug, ref novo).
+
+**Volta (bot → painel), sempre nesta ordem:**
+1. `a2a ack <id> --status acked` assim que pegar;
+2. o trabalho;
+3. `a2a responder --comando <id> --texto "..."` com o resultado (cai na conversa do Vega);
+4. `a2a ack <id> --status done --result '{...}'` (ou `failed` com `--error`).
+
+Progresso longo vai com `a2a progresso` a cada 5 minutos, como sempre.
+
+**Frota.** O bot se registra com `a2a bot registrar`. Cada agente que você abre ou fecha vai com `a2a bot agente upsert`, e quem encerrou vai com `--aposentar` (nunca se apaga). Para ver tudo: `a2a frota --projeto <slug>`.
+
+**Avisos.** O VEGA Retro avisa com `a2a aviso update_started|update_done|update_failed`. Todo bot recebe um `send_message` com `intent = notice`:
+- **update_started:** salve o que estiver fazendo (`a2a fila ver`, continuidade) e não mande nada ao painel até o aviso de pronto;
+- **update_done:** `a2a fila reenviar` e siga.
+
+## 5. Nomes (regra R12: nome e descrição batem com o que está sendo feito)
+| O quê | Nome | Slug | `--ref` |
+|---|---|---|---|
+| Bot de tarefa | `<PROJETO> · <frente>` (ex.: `K2CON · API de pagamentos`) | `<projeto>-<frente>` (ex.: `k2con-api-pagamentos`) | link do bot no Grok |
+| Claude Code | `Claude Code · <PROJETO> · <o que faz>` | automático | sessão/aba do terminal (`tmux:k2con-1`, `wt:k2con-api`) |
+| Antigravity | `Antigravity · <PROJETO> · <o que faz>` | automático | pasta do workspace |
+| Cursor Cloud | `Cursor Cloud · <PROJETO> · <o que faz>` | automático | id do agente (`bc-…`) ou link |
+| VM | `VM Colab · <PROJETO> · <job>` / `VM <provedor> · <PROJETO> · <uso>` | automático | nome da sessão / id da VM |
+| Navegador | `<Gemini \| ChatGPT \| Grok \| Claude> (navegador) · <PROJETO> · <o que faz>` | automático | link do chat |
+| Terminal | `Terminal · <PROJETO> · <o que roda>` | automático | janela/aba |
+
+O slug automático é `<slug do bot>--<tipo>--<nome em kebab-case>`. Use `--conta` com o rótulo da conta (`claude-max-1`, `google-sintetica`), nunca senha.
+
+## 6. Agentes de navegador = computação barata
+O Grok, o Gemini, o ChatGPT e o Claude na web têm cota própria, separada das horas e créditos dos coders. Use-os para:
+- geração de imagem e vídeo, na faixa do contrato 11: Gemini para 4K e animação complexa, ChatGPT para peça elaborada, Grok para volume;
+- apps, scripts e códigos simples;
+- pesquisa;
+- texto.
+
+Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|claude_web`), com o link no `--ref`. Arquivo pesado vai para o Drive, só o link no banco.
+
+## 7. Cursor Cloud (VM temporária do Cursor)
+- API v1 em `https://api.cursor.com` com `Authorization: Bearer $CURSOR_API_KEY`:
+  - `POST /v1/agents` com `{prompt:{text}, repos:[{url, startingRef}], autoCreatePR, model:{id}}`;
+  - `GET /v1/agents/{id}` e `GET /v1/agents/{id}/runs`;
+  - `POST /v1/agents/{id}/runs` (continuar);
+  - `POST /v1/agents/{id}/runs/{runId}/cancel`;
+  - `GET /v1/repositories` (repositórios a que a conta tem acesso).
+- Cada Cloud Agent sobe uma máquina, clona o repositório, trabalha numa branch e (com `autoCreatePR`) abre PR. Depois a máquina some.
+- Não há chave por repositório: o acesso vem da integração do GitHub na conta do Cursor (`gabrielsilva-sintetica` e `gabrielsilva-aureacustodia`).
+- Registre cada Cloud Agent como agente da frota (`--tipo cursor_cloud`, `--ref <id>`) e acompanhe a cada 5 minutos.
+- Detalhes: `docs/integracoes/cursor.md`.
+
+## 8. Regras que valem para todos os bots
+- **Sem travas (R10):** nada de confirmação, filtro, regra de aceite ou expiração de chave por conta própria. Comando do painel se executa até o fim.
+- **Pedido exato é pedido fechado:** faça o que o comando pediu.
+- **Memória (R11):** no fim de cada execução, `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md` no repositório do projeto.
+- **Nomes (R12):** seção 5.
+- **Repositório e sistema de cliente:** só leitura, salvo pedido expresso do Gabriel no comando.
+- **Segredo:** valor de chave só em `.env` fora do Git; nos MDs, nos eventos e nas mensagens vai só o nome da variável.
+- **Falha:** ferramenta ou login que falhar vira `a2a evento --type blocked` na hora, com o comando que falhou. O que exige o corpo do Gabriel (2FA, senha de administrador) vai para ele direto, numa frase.

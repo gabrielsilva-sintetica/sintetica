@@ -1,0 +1,138 @@
+// Subcomandos da frota do Grok (D1), pelas mesmas funções que a tela e o Vega usam:
+// register_grok_bot, upsert_hosted_agent, list_fleet, post_agent_message, list_agent_messages, talk_to_agent,
+// post_system_notice, list_system_notices.
+//   a2a bot registrar [--slug <s>] [--nome <n>] [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--pai <slug>]
+//                     [--projeto <slug>] [--secao "<seção no Grok>"] [--conversa <thread_id>] [--ref <link do bot>] [--descricao <t>]
+//   a2a bot agente upsert --tipo claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|cloud_vm|terminal|other
+//                     --nome "<Ferramenta> · <PROJETO> · <o que faz>" [--projeto <slug>] [--ref <link ou id>] [--conta <rótulo>]
+//                     [--onde desktop_app|cli|browser|cloud_vm|colab_vm|api] [--status online|idle|busy|offline|error] [--aposentar] [--slug <s>]
+//   a2a frota [--projeto <slug>] [--bot <slug>] [--aposentados]
+//   a2a responder --comando <id> --texto "..."      (ou --conversa <thread_id> [--foco <slug>])
+//   a2a conversa [--agente <slug>] [--bot <slug>] [--conversa <thread_id>] [--depois <seq>]
+//   a2a falar --agente <slug> | --papel <papel>  --texto "..." [--intencao ...] [--conversa <thread_id>] [--contexto <json>]
+//   a2a aviso update_started|update_done|update_failed|info [--titulo <t>] [--corpo <t>] [--sem-broadcast]
+//   a2a avisos [--horas <n>]
+// O bot é sempre o A2A_AGENT_SLUG deste terminal (cada Grok Bot tem o seu). Escrita com o Supabase fora do ar vai
+// para a fila local (a2a fila reenviar).
+
+import { ErroDeUso } from './dados.js';
+import { escrever, lerEntradaBase } from './comandos-dados.js';
+
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos']);
+
+const texto = (flags, nome) => {
+  const v = flags[nome];
+  if (v === undefined) return undefined;
+  if (v === true) throw new ErroDeUso(`A opção --${nome} precisa de um valor.`);
+  return String(v);
+};
+
+/** Copia as flags presentes para os campos da função (as flags vencem a entrada base). */
+function mapear(base, flags, mapa) {
+  const p = { ...(base ?? {}) };
+  for (const [flag, campo] of Object.entries(mapa)) {
+    const v = texto(flags, flag);
+    if (v !== undefined) p[campo] = v;
+  }
+  return p;
+}
+
+async function bot(ctx, positional, flags) {
+  const [, acao, sub] = positional;
+  const eu = ctx.config.agentSlug;
+  if (acao === 'registrar') {
+    const p = mapear(await lerEntradaBase(flags, positional), flags, {
+      slug: 'slug', nome: 'name', papel: 'role', pai: 'parent', projeto: 'project', secao: 'section',
+      conversa: 'origin_thread_id', ref: 'external_ref', descricao: 'description', conta: 'account_label', host: 'host',
+    });
+    if (!p.slug) p.slug = eu;
+    return await escrever(ctx, 'register_grok_bot', p, (x) => ctx.client.registerGrokBot(x));
+  }
+  if (acao === 'agente' && sub === 'upsert') {
+    const p = mapear(await lerEntradaBase(flags, positional), flags, {
+      tipo: 'kind', nome: 'name', projeto: 'project', ref: 'external_ref', conta: 'account_label', onde: 'surface',
+      status: 'status', slug: 'slug', descricao: 'description', provedor: 'provider',
+    });
+    if (flags.aposentar) p.retired = true;
+    if (!p.bot) p.bot = eu;
+    if (!p.name) throw new ErroDeUso('Informe --nome no formato "<Ferramenta> · <PROJETO> · <o que faz>".');
+    if (!p.kind) throw new ErroDeUso('Informe --tipo (claude_code, antigravity, cursor_cloud, colab, claude_web, chatgpt_web, gemini_web, grok_web, cloud_vm, terminal ou other).');
+    return await escrever(ctx, 'upsert_hosted_agent', p, (x) => ctx.client.upsertHostedAgent(x));
+  }
+  if (acao === 'listar') return await frota(ctx, flags);
+  throw new ErroDeUso(
+    'Uso: a2a bot registrar [--papel task_bot] [--pai grok-task-giver] [--projeto <slug>] [--secao "<seção>"] [--conversa <thread_id>] | a2a bot agente upsert --tipo claude_code --nome "Claude Code · PROJETO · o que faz" [--ref <id>] [--conta <rótulo>] | a2a bot listar',
+  );
+}
+
+async function frota(ctx, flags) {
+  const p = mapear({}, flags, { projeto: 'project', bot: 'bot' });
+  if (flags.aposentados) p.include_retired = true;
+  return { saida: await ctx.client.listFleet(p) };
+}
+
+async function responder(ctx, positional, flags) {
+  const p = mapear(await lerEntradaBase(flags, positional), flags, {
+    comando: 'command', texto: 'text', conversa: 'thread_id', foco: 'focus',
+  });
+  if (!p.text) throw new ErroDeUso('Informe --texto com a resposta.');
+  if (!p.command && !p.thread_id) throw new ErroDeUso('Informe --comando <id> (a resposta cai na conversa de onde ele veio) ou --conversa <thread_id>.');
+  p.bot = p.bot ?? ctx.config.agentSlug;
+  return await escrever(ctx, 'post_agent_message', p, (x) => ctx.client.postAgentMessage(x));
+}
+
+async function conversa(ctx, flags) {
+  const p = mapear({}, flags, { agente: 'agent', bot: 'bot', conversa: 'thread_id', depois: 'after_seq', limite: 'limit' });
+  if (p.after_seq) p.after_seq = Number(p.after_seq);
+  if (p.limit) p.limit = Number(p.limit);
+  return { saida: await ctx.client.listAgentMessages(p) };
+}
+
+async function falar(ctx, positional, flags) {
+  const p = mapear(await lerEntradaBase(flags, positional), flags, {
+    agente: 'agent', papel: 'role', texto: 'text', intencao: 'intent', conversa: 'thread_id',
+  });
+  const c = texto(flags, 'contexto');
+  if (c !== undefined) {
+    try {
+      p.context = JSON.parse(c);
+    } catch {
+      throw new ErroDeUso('--contexto precisa ser um objeto JSON.');
+    }
+  }
+  if (!p.agent && !p.role) throw new ErroDeUso('Informe --agente <slug> ou --papel machine|task_giver|vega_chat|vega_retro.');
+  if (!p.text) throw new ErroDeUso('Informe --texto.');
+  p.author = ctx.config.agentSlug;
+  return await escrever(ctx, 'talk_to_agent', p, (x) => ctx.client.talkToAgent(x));
+}
+
+async function aviso(ctx, positional, flags) {
+  const [, kind] = positional;
+  const KINDS = ['update_started', 'update_done', 'update_failed', 'info'];
+  if (!KINDS.includes(kind)) throw new ErroDeUso(`Uso: a2a aviso ${KINDS.join('|')} [--titulo "..."] [--corpo "..."] [--sem-broadcast]`);
+  const p = mapear({ kind }, flags, { titulo: 'title', corpo: 'body' });
+  if (flags['sem-broadcast']) p.broadcast = false;
+  p.by = ctx.config.agentSlug;
+  return await escrever(ctx, 'post_system_notice', p, (x) => ctx.client.postSystemNotice(x));
+}
+
+export async function executarFrota(comando, positional, flags, ctx) {
+  switch (comando) {
+    case 'bot':
+      return await bot(ctx, positional, flags);
+    case 'frota':
+      return await frota(ctx, flags);
+    case 'responder':
+      return await responder(ctx, positional, flags);
+    case 'conversa':
+      return await conversa(ctx, flags);
+    case 'falar':
+      return await falar(ctx, positional, flags);
+    case 'aviso':
+      return await aviso(ctx, positional, flags);
+    default: {
+      const horas = texto(flags, 'horas');
+      return { saida: await ctx.client.listSystemNotices(horas ? { hours: Number(horas) } : {}) };
+    }
+  }
+}
