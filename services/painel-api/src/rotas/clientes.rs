@@ -6,14 +6,20 @@
 use axum::{
     extract::{Path, Query, State},
     routing::{get, patch, post},
-    Json, Router,
+    Extension, Json, Router,
 };
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 
 use super::interno::Sessao;
 use super::interno_colecoes::chamar;
-use crate::{audit::gravar_audit_log, erro::AppError, rotinas, AppState};
+use crate::{
+    audit::gravar_audit_log,
+    erro::AppError,
+    rotinas,
+    usuarios::{self, UsuarioDaSessao},
+    AppState,
+};
 
 type Filtros = Query<HashMap<String, String>>;
 
@@ -165,7 +171,10 @@ async fn atualizar_atividade(
 async fn atualizar_com_o_vega(
     State(state): State<AppState>,
     Path(slug): Path<String>,
+    u: Option<Extension<UsuarioDaSessao>>,
 ) -> Result<Json<Value>, AppError> {
+    let usuario = u.map(|Extension(u)| u);
+    usuarios::checar_limite_do_vega(&state.pool, usuario.as_ref()).await?;
     let c = chamar(&state, "get_client", json!({ "slug": slug })).await?;
     let nome = texto(&c, "name").to_string();
     let pedido = format!(
@@ -190,6 +199,7 @@ async fn atualizar_com_o_vega(
         None,
     )
     .await?;
+    usuarios::atribuir_conversa(&state.pool, thread, usuario.as_ref()).await;
     registrar(
         &state,
         "human",
@@ -258,7 +268,10 @@ async fn mover_negocio(
 async fn pesquisar_com_o_vega(
     State(state): State<AppState>,
     Path(id): Path<String>,
+    u: Option<Extension<UsuarioDaSessao>>,
 ) -> Result<Json<Value>, AppError> {
+    let usuario = u.map(|Extension(u)| u);
+    usuarios::checar_limite_do_vega(&state.pool, usuario.as_ref()).await?;
     let crm = chamar(&state, "list_crm", json!({ "include_archived": true })).await?;
     let negocio = crm["deals"]
         .as_array()
@@ -297,6 +310,7 @@ async fn pesquisar_com_o_vega(
         None,
     )
     .await?;
+    usuarios::atribuir_conversa(&state.pool, thread, usuario.as_ref()).await;
     registrar(
         &state,
         "human",
@@ -335,8 +349,12 @@ async fn atualizar_rotina(
 async fn rodar_rotina(
     State(state): State<AppState>,
     Path(slug): Path<String>,
+    u: Option<Extension<UsuarioDaSessao>>,
 ) -> Result<Json<Value>, AppError> {
+    let usuario = u.map(|Extension(u)| u);
+    usuarios::checar_limite_do_vega(&state.pool, usuario.as_ref()).await?;
     let thread = rotinas::rodar_agora(&state, &slug).await?;
+    usuarios::atribuir_conversa(&state.pool, thread, usuario.as_ref()).await;
     registrar(
         &state,
         "human",

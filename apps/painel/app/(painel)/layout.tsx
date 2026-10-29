@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { AppShell, ToastProvider } from '@painel/ui';
+import { AppShell, ToastProvider, inicioDoPerfil, itemDaRota } from '@painel/ui';
 import { VegaMarca, VegaProvider, useVega } from '@painel/vega';
 import './ambiente.css';
 import { AlertaDeChaves } from './AlertaDeChaves';
@@ -11,6 +11,7 @@ import { useLiveStream } from '../../lib/use-live-stream';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import { VegaNoCabecalho, VegaNoPainel } from './VegaNoPainel';
 import { VegaFlutuante } from '../../components/vega/VegaFlutuante';
+import { avisarVisita, useUsuario } from '../../lib/usuario';
 
 /** O monograma do Vega no estado do momento (barra lateral e barra do celular). */
 function MarcaViva({ tamanho }: { tamanho: number }) {
@@ -26,6 +27,20 @@ export default function PainelLayout({
   const pathname = usePathname();
   const [userEmail, setUserEmail] = useState<string>('carregando…');
   const demonstracao = useEmDemonstracao();
+  // Quem está usando: o menu mostra o que o perfil vê (Auditoria só ao Gabriel; o Bruno abre no CRM).
+  const usuario = useUsuario();
+  const perfil = usuario ? { admin: usuario.admin, foco: usuario.foco } : null;
+  const inicio = inicioDoPerfil(perfil);
+
+  useEffect(() => {
+    if (pathname === '/' && inicio !== '/') router.replace(inicio);
+  }, [pathname, inicio, router]);
+
+  // Cada tela aberta vai para "usuários ativos" e para a auditoria.
+  useEffect(() => {
+    if (!pathname || demonstracao) return;
+    avisarVisita(pathname, itemDaRota(pathname)?.label ?? pathname);
+  }, [pathname, demonstracao]);
 
   // O indicador do fluxo ao vivo mostra o estado real da conexão (a conexão é compartilhada com as telas).
   const { status } = useLiveStream({ enabled: !demonstracao, maxEvents: 1 });
@@ -36,7 +51,7 @@ export default function PainelLayout({
     fetch('/api/auth/me')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        setUserEmail(data?.user?.email ?? 'sessão não identificada');
+        setUserEmail((atual) => (atual === 'carregando…' ? (data?.user?.email ?? 'sessão não identificada') : atual));
       })
       .catch(() => setUserEmail('sessão não identificada'));
   }, []);
@@ -58,7 +73,8 @@ export default function PainelLayout({
       <VegaProvider>
         <VegaNoPainel ativo={foraDoVega} aoVivo={!demonstracao} rota={pathname || '/'} />
         <AppShell
-          userEmail={userEmail}
+          userEmail={usuario?.username || userEmail}
+          perfil={perfil}
           currentPath={pathname || '/'}
           onLogout={handleLogout}
           sseStatus={sseStatus}

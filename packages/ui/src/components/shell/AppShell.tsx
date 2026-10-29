@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
-import { NAV_SECTIONS, itemDaRota, itensDaSecao, secaoDaRota } from '../../lib/nav';
+import { NAV_SECTIONS, inicioDoPerfil, itemDaRota, itensDaSecao, secaoDaRota, type PerfilDoMenu } from '../../lib/nav';
 import { SectionTabs } from './SectionTabs';
 import { Badge } from '../primitives/Badge';
 import { StatusDot, Pulse } from '../primitives/StatusDot';
@@ -28,6 +28,7 @@ import {
   HelpCircle,
   Building2,
   Filter,
+  ShieldCheck,
   FolderKanban,
 } from 'lucide-react';
 
@@ -47,6 +48,8 @@ export interface AppShellProps {
   marca?: React.ReactNode;
   /** Ícone do Vega na barra inferior do celular (o destino do meio). Sem ele, o ícone de brilho. */
   iconeDoVega?: React.ReactNode;
+  /** Quem está usando: o menu mostra só o que o perfil vê (Auditoria só ao admin; o comercial vê o CRM). */
+  perfil?: PerfilDoMenu | null;
 }
 
 const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>> = {
@@ -62,6 +65,7 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   sparkles: Sparkles,
   building: Building2,
   funnel: Filter,
+  shield: ShieldCheck,
   'folder-kanban': FolderKanban,
 };
 
@@ -78,6 +82,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   cabecalhoExtra,
   marca,
   iconeDoVega,
+  perfil,
 }) => {
   // Sem `breadcrumbs`, o nome da tela vem do item de navegação da rota atual (a mais específica).
   const itemAtual = itemDaRota(currentPath);
@@ -195,12 +200,20 @@ export const AppShell: React.FC<AppShellProps> = ({
   }, [mobileDrawerOpen]);
 
   // 4 destinos principais da barra inferior mobile + "Mais"
-  const mobileBottomItems = [
-    { id: 'comando', label: 'Comando', href: '/', icon: LayoutDashboard },
-    { id: 'chat', label: 'Chat', href: '/chat', icon: MessageSquare },
-    { id: 'vega', label: 'Vega', href: '/vega', icon: Sparkles },
-    { id: 'tarefas', label: 'Tarefas', href: '/tarefas', icon: Kanban },
-  ];
+  // O comercial (foco CRM) tem o CRM, a Carteira e a Conversa na barra.
+  const mobileBottomItems =
+    perfil?.foco === 'crm'
+      ? [
+          { id: 'crm', label: 'CRM', href: '/clientes/crm', icon: Filter },
+          { id: 'clientes', label: 'Carteira', href: '/clientes', icon: Building2 },
+          { id: 'chat', label: 'Chat', href: '/chat', icon: MessageSquare },
+        ]
+      : [
+          { id: 'comando', label: 'Comando', href: '/', icon: LayoutDashboard },
+          { id: 'chat', label: 'Chat', href: '/chat', icon: MessageSquare },
+          { id: 'vega', label: 'Vega', href: '/vega', icon: Sparkles },
+          { id: 'tarefas', label: 'Tarefas', href: '/tarefas', icon: Kanban },
+        ];
 
   return (
     <div
@@ -272,7 +285,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           }}
         >
           <a
-            href="/"
+            href={inicioDoPerfil(perfil)}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -342,7 +355,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           }}
           aria-label="Menu principal"
         >
-          {NAV_SECTIONS.map((secao, indiceDaSecao) => (
+          {NAV_SECTIONS.filter((x) => itensDaSecao(x.id, perfil).length > 0).map((secao, indiceDaSecao) => (
             <div
               key={secao.id}
               role="group"
@@ -374,7 +387,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   {secao.label}
                 </span>
               )}
-          {itensDaSecao(secao.id).map((item) => {
+          {itensDaSecao(secao.id, perfil).map((item) => {
             const isActive = itemAtual?.id === item.id;
             const IconComp = ICONS_MAP[item.iconName] || LayoutDashboard;
 
@@ -569,7 +582,7 @@ export const AppShell: React.FC<AppShellProps> = ({
 
             <nav aria-label="Migalhas de pão" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <a
-                href="/"
+                href={inicioDoPerfil(perfil)}
                 style={{
                   fontSize: 'var(--step--1)',
                   color: 'var(--text-soft)',
@@ -585,7 +598,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               {secaoAtual && secaoAtual.id !== 'inicio' && secaoAtual.label !== nomeDaTela ? (
                 <>
                   <a
-                    href={itensDaSecao(secaoAtual.id)[0]?.href ?? '/'}
+                    href={itensDaSecao(secaoAtual.id, perfil)[0]?.href ?? '/'}
                     className="s-search-label"
                     style={{
                       fontSize: 'var(--step--1)',
@@ -706,8 +719,8 @@ export const AppShell: React.FC<AppShellProps> = ({
             outline: 'none',
           }}
         >
-          {secaoAtual && itensDaSecao(secaoAtual.id).length > 1 ? (
-            <SectionTabs secao={secaoAtual} itens={itensDaSecao(secaoAtual.id)} ativo={itemAtual?.id} />
+          {secaoAtual && itensDaSecao(secaoAtual.id, perfil).length > 1 ? (
+            <SectionTabs secao={secaoAtual} itens={itensDaSecao(secaoAtual.id, perfil)} ativo={itemAtual?.id} />
           ) : null}
           {children}
         </main>
@@ -801,7 +814,7 @@ export const AppShell: React.FC<AppShellProps> = ({
       >
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 'var(--pad-md)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            {NAV_SECTIONS.map((secao) => (
+            {NAV_SECTIONS.filter((x) => itensDaSecao(x.id, perfil).length > 0).map((secao) => (
               <div
                 key={secao.id}
                 role="group"
@@ -821,7 +834,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                 >
                   {secao.label}
                 </span>
-            {itensDaSecao(secao.id).map((item) => {
+            {itensDaSecao(secao.id, perfil).map((item) => {
               const isActive = itemAtual?.id === item.id;
               const IconComp = ICONS_MAP[item.iconName] || LayoutDashboard;
 
@@ -908,6 +921,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           isOpen={commandPaletteOpen}
           onClose={() => setCommandPaletteOpen(false)}
           triggerRef={commandButtonRef}
+          perfil={perfil}
         />
       )}
     </div>

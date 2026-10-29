@@ -13,7 +13,7 @@ use axum::{
     http::{header, HeaderMap, StatusCode},
     response::Response,
     routing::{get, post},
-    Json, Router,
+    Extension, Json, Router,
 };
 use futures_util::StreamExt;
 use serde::Deserialize;
@@ -28,7 +28,9 @@ use crate::{
     acoes::{self, EXPIRA_EM_MINUTOS},
     auth::COOKIE_SESSION_NAME,
     erro::AppError,
-    sugestoes, AppState,
+    sugestoes,
+    usuarios::{self, UsuarioDaSessao},
+    AppState,
 };
 
 pub fn rotas() -> Router<AppState> {
@@ -55,6 +57,7 @@ struct NovaConversa {
 
 async fn criar_thread(
     State(state): State<AppState>,
+    u: Option<Extension<UsuarioDaSessao>>,
     corpo: Bytes,
 ) -> Result<(StatusCode, Json<Value>), AppError> {
     let n: NovaConversa = if corpo.iter().all(u8::is_ascii_whitespace) {
@@ -82,7 +85,7 @@ async fn criar_thread(
     let v: Value = sqlx::query_scalar(
         r#"
         WITH nova AS (
-          INSERT INTO painel.chat_threads (title, project_id) VALUES ($1, $2) RETURNING id, title, project_id, created_at, updated_at
+          INSERT INTO painel.chat_threads (title, project_id, user_id) VALUES ($1, $2, $3) RETURNING id, title, project_id, created_at, updated_at
         )
         SELECT jsonb_build_object('id', n.id, 'title', n.title, 'project', p.slug, 'created_at', n.created_at, 'updated_at', n.updated_at)
           FROM nova n LEFT JOIN painel.projects p ON p.id = n.project_id
@@ -90,6 +93,7 @@ async fn criar_thread(
     )
     .bind(titulo)
     .bind(project_id)
+    .bind(u.map(|Extension(u)| u.id))
     .fetch_one(&state.pool)
     .await?;
     Ok((StatusCode::CREATED, Json(v)))
@@ -467,6 +471,7 @@ async fn enviar_mensagem(
     State(state): State<AppState>,
     headers: HeaderMap,
     Path(id): Path<String>,
+    u: Option<Extension<UsuarioDaSessao>>,
     corpo: Bytes,
 ) -> Result<Response, AppError> {
     let uid = id_de(&id, "Conversa")?;
@@ -484,6 +489,9 @@ async fn enviar_mensagem(
             "'mode' deve ser chat ou plan".to_string(),
         ));
     }
+    let usuario = u.map(|Extension(u)| u);
+    // Teto de gasto do Vega por usuário (o Bruno começa com teto; o Gabriel ajusta em Auditoria).
+    usuarios::checar_limite_do_vega(&state.pool, usuario.as_ref()).await?;
     if sqlx::query("SELECT 1 FROM painel.chat_threads WHERE id = $1")
         .bind(uid)
         .fetch_optional(&state.pool)
@@ -522,18 +530,26 @@ async fn enviar_mensagem(
     .fetch_one(&state.pool)
     .await?;
 
+    // Quem tem foco (o Bruno: CRM e comercial) avisa o Vega; o texto gravado na conversa continua só o pedido.
+    let texto_ao_agente = match usuario.as_ref().and_then(UsuarioDaSessao::foco_para_o_vega) {
+        Some(f) => format!("[Contexto do painel] {f}
+
+{texto}"),
+        None => texto.to_string(),
+    };
     let pedido = json!({
-        "thread_id": uid, "message": { "kind": "user_text", "text": texto }, "mode": modo,
+        "thread_id": uid, "message": { "kind": "user_text", "text": texto_ao_agente }, "mode": modo,
         "history": historico, "thread_spent_usd": gasto,
     });
     let resp = chamar_agente(&state, &sessao_do_navegador(&headers), &pedido).await?;
 
     // A mensagem só é guardada depois que o agente aceitou o turno (recusa por conversa ocupada não deixa lixo).
     sqlx::query(
-        "INSERT INTO painel.chat_messages (thread_id, role, content) VALUES ($1, 'user', $2)",
+        "INSERT INTO painel.chat_messages (thread_id, role, content, user_id) VALUES ($1, 'user', $2, $3)",
     )
     .bind(uid)
     .bind(json!([{ "type": "text", "text": texto }]))
+    .bind(usuario.as_ref().map(|u| u.id))
     .execute(&state.pool)
     .await?;
     sqlx::query("UPDATE painel.chat_threads SET updated_at = now(), title = coalesce(title, left($2, 60)) WHERE id = $1")

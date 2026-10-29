@@ -18,6 +18,30 @@ export interface NavItem {
   badge?: string;
   ready: boolean;
   description: string;
+  /** Só aparece para o admin (o Gabriel). */
+  somenteAdmin?: boolean;
+}
+
+/** Quem está usando: decide o que o menu mostra. `foco: 'crm'` = o painel do comercial (CRM, Carteira e Conversa). */
+export interface PerfilDoMenu {
+  admin: boolean;
+  foco?: string | null;
+}
+
+const ITENS_DO_FOCO: Record<string, string[]> = {
+  crm: ['crm', 'clientes', 'chat'],
+};
+
+/** Itens que o perfil vê. Sem perfil (carregando), o menu de quem não é admin, sem foco. */
+export function itemVisivel(item: NavItem, perfil?: PerfilDoMenu | null): boolean {
+  if (item.somenteAdmin && !perfil?.admin) return false;
+  const foco = perfil?.foco ? ITENS_DO_FOCO[perfil.foco] : undefined;
+  return foco ? foco.includes(item.id) : true;
+}
+
+/** Tela inicial do perfil: o CRM para o comercial; o Centro de comando para os outros. */
+export function inicioDoPerfil(perfil?: PerfilDoMenu | null): string {
+  return perfil?.foco === 'crm' ? '/clientes/crm' : '/';
 }
 
 export const NAV_SECTIONS: NavSection[] = [
@@ -146,6 +170,16 @@ export const NAV_ITEMS: NavItem[] = [
     ready: true,
     description: 'Métricas por modelo, teto e economia',
   },
+  {
+    id: 'auditoria',
+    label: 'Auditoria',
+    href: '/auditoria',
+    iconName: 'shield',
+    section: 'operacao',
+    ready: true,
+    description: 'Usuários ativos, o que cada um fez e o limite do Vega por usuário',
+    somenteAdmin: true,
+  },
 ];
 
 /** Item da rota atual: o de href mais específico que casa com o caminho (ex.: /clientes/iocus → Carteira). */
@@ -160,6 +194,6 @@ export function secaoDaRota(path: string): NavSection | undefined {
   return item ? NAV_SECTIONS.find((s) => s.id === item.section) : undefined;
 }
 
-export function itensDaSecao(id: NavSectionId): NavItem[] {
-  return NAV_ITEMS.filter((i) => i.section === id);
+export function itensDaSecao(id: NavSectionId, perfil?: PerfilDoMenu | null): NavItem[] {
+  return NAV_ITEMS.filter((i) => i.section === id && itemVisivel(i, perfil));
 }

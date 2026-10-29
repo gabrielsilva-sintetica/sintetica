@@ -1,3 +1,4 @@
+pub mod admin;
 pub mod agent;
 pub mod auth;
 pub mod chat;
@@ -46,7 +47,10 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(stream::rotas())
         .nest("/chat", chat::rotas())
         .merge(painel::rotas())
-        .merge(clientes::rotas());
+        .merge(clientes::rotas())
+        .merge(admin::rotas())
+        // Quem chama (cookie da sessão), "visto por último" e a auditoria das escritas (`usuarios.rs`).
+        .layer(axum::middleware::from_fn_with_state(state.clone(), crate::usuarios::registrar));
 
     let v1_router = Router::new()
         .nest("/painel", painel_router)

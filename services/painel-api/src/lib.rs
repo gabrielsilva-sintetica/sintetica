@@ -11,6 +11,7 @@ pub mod rotas;
 pub mod rotinas;
 pub mod stream;
 pub mod sugestoes;
+pub mod usuarios;
 
 use sqlx::PgPool;
 use std::sync::Arc;
