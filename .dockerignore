@@ -26,4 +26,5 @@
 !infra/start.sh
 !agentes/grokbot/cli
 **/target
+**/target-*
 **/node_modules
