@@ -1,0 +1,188 @@
+/* Centro de controle do Vega: cartões de vidro, barras de luz por camada, lista de conversas e a jukebox dos
+   efeitos sonoros. Só tokens do contrato 09 e as classes comuns da casa (s-trilho, s-btn). */
+
+.painelDaAba {
+  flex-direction: column;
+  gap: var(--pad-md);
+  margin-top: var(--pad-md);
+}
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--pad-sm);
+}
+@media (max-width: 560px) {
+  .numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-sm);
+  padding: var(--pad-md);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(20, 14, 30, 0.7), rgba(6, 4, 10, 0.85));
+  box-shadow: inset 0 1px 0 rgba(192, 132, 252, 0.14);
+}
+.cartaoTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pad-sm);
+}
+.titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 700;
+  color: #fff;
+}
+.nota {
+  margin: 0;
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+  text-decoration: none;
+}
+.barras {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.barras li {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--pad-sm);
+}
+.barraNome {
+  font-size: var(--step--1);
+  color: var(--text-soft);
+}
+.barraValor {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.conversas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.conversa {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--dur-fast, 180ms) var(--easing-fluid);
+}
+.conversa:hover,
+.conversa:focus-visible {
+  border-color: var(--border-accent);
+  outline: none;
+}
+.conversaTitulo {
+  font-weight: 600;
+  font-size: var(--step--1);
+  color: #fff;
+}
+.conversaDescricao {
+  font-size: var(--step--2);
+  color: var(--text-soft);
+}
+.conversaMeta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pad-sm);
+}
+.volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--step--1);
+  color: var(--text-soft);
+}
+.volume input {
+  width: 180px;
+  accent-color: var(--accent-glow);
+}
+.jukebox {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ficha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(192, 132, 252, 0.25);
+  border-radius: 999px;
+  background: rgba(168, 85, 247, 0.07);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.ficha:hover:not(:disabled),
+.ficha:focus-visible {
+  border-color: var(--accent-glow);
+  background: rgba(168, 85, 247, 0.18);
+  box-shadow: 0 0 16px -6px var(--accent-glow);
+  outline: none;
+}
+.ficha:disabled {
+  opacity: 0.4;
+}
+.opcao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pad-sm);
+  padding: var(--pad-sm) 0;
+  border-top: 1px solid var(--border-color);
+}
+.opcaoNome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 2px;
+  font-weight: 600;
+  color: #fff;
+}
+.falaDoVega:empty {
+  display: none;
+}

@@ -92,6 +92,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   }
 
   function novaConversa() {
+    tocarSom('moeda');
     controle.current?.abort();
     setConversa(null);
     setMensagens([]);
@@ -114,6 +115,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     const c = new AbortController();
     controle.current = c;
     let erro: string | null = null;
+    let agiu = false;
     try {
       let id = conversa;
       if (!id) {
@@ -132,6 +134,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
           if (ev.tipo === 'texto') {
             setMensagens((m) => m.map((x) => (x.id === idDaResposta ? { ...x, texto: x.texto + ev.texto } : x)));
           } else if (ev.tipo === 'tool_call') {
+            agiu = true;
             vega.sinalizar('roteando', 1200);
           } else if (ev.tipo === 'confirmacao') {
             setMensagens((m) => [...m, { id: `c-${ev.actionId}`, papel: 'aviso', texto: `O Vega quer confirmar: ${ev.summary}. Abra no Chat para aprovar.` }]);
@@ -156,7 +159,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
       tocarSom('erro');
     } else {
       vega.sinalizar('concluido', 1600);
-      tocarSom('resposta');
+      tocarSom(agiu ? 'powerup' : 'resposta');
     }
   }
 

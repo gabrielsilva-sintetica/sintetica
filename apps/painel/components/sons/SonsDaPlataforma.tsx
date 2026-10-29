@@ -6,6 +6,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { secaoDaRota } from '@painel/ui';
 import { type SomDaPlataforma, tocarSom } from '../../lib/sons';
 
 const CLICAVEL = 'button, a[href], [role="button"], [role="tab"], [role="radio"], summary, input[type="checkbox"]';
@@ -23,21 +24,22 @@ export function somDoElementoNovo(el: Element): SomDaPlataforma | null {
 
 export function SonsDaPlataforma() {
   const rota = usePathname();
-  const primeira = useRef(true);
+  const anterior = useRef<string | null>(null);
 
   useEffect(() => {
-    if (primeira.current) {
-      primeira.current = false;
-      return;
-    }
-    tocarSom('dobra');
+    const antes = anterior.current;
+    anterior.current = rota;
+    if (antes === null) return;
+    // trocar de seção (Clientes → Trabalho) é um salto longo; dentro da seção, uma dobra curta
+    tocarSom(secaoDaRota(antes)?.id !== secaoDaRota(rota)?.id ? 'hiperespaco' : 'dobra');
   }, [rota]);
 
   useEffect(() => {
     const aoClicar = (e: MouseEvent) => {
       const alvo = (e.target as Element | null)?.closest?.(CLICAVEL);
       if (!alvo || (alvo as HTMLButtonElement).disabled || alvo.closest('[data-sem-som]')) return;
-      tocarSom('clique');
+      const menu = alvo.matches('[role="tab"], [role="radio"], [aria-pressed]') || alvo.closest('.s-segmento');
+      tocarSom(menu ? 'selecao' : 'clique');
     };
     const aoPedir = (e: Event) => {
       const som = (e as CustomEvent<SomDaPlataforma>).detail;

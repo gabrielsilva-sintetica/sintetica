@@ -28,7 +28,7 @@ import { useCrm } from './hooks';
 import { ETAPAS, type Etapa, type NegocioDoCrm, TEMPERATURAS, type Temperatura } from './types';
 import { DistribuicaoTemperatura, FunilEsteira, VegaLendoDrive } from './graficos';
 import { mensagemDeErro } from '../../lib/http';
-import { pedirSom } from '../../lib/sons';
+import { anunciar, anuncioDoMovimento, pedirSom } from '../../lib/sons';
 import styles from './clientes.module.css';
 
 /** Move o negócio no estado local (antes da resposta do servidor): sai da coluna de origem e entra na posição `index`. */
@@ -178,6 +178,7 @@ function NovoLead({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoFechar: ()
         next_step: f.passo.trim() || undefined,
       });
       toast.toast({ variant: 'ok', title: 'Lead criado', description: `${f.empresa.trim()} entrou na esteira.` });
+      anunciar('novo');
       setF(LEAD_VAZIO);
       aoCriar();
       aoFechar();
@@ -290,8 +291,9 @@ export function Crm() {
     if (!antes) return;
     setData((atual) => (atual ? moverLocal(atual, id, stage, index) : atual));
     try {
-      await moverNegocio(id, stage, index);
-      pedirSom('encaixe');
+      const r = await moverNegocio(id, stage, index);
+      const lance = anuncioDoMovimento(ETAPAS.map((e) => e.id), antes.stage, stage, (r as { outcome?: string } | undefined)?.outcome ?? 'won');
+      if (!lance || !anunciar(lance)) pedirSom('encaixe');
       if (stage === 'closed' && antes.stage !== 'closed') {
         toast.toast({ variant: 'ok', title: `${antes.client.name}: fechado`, description: 'Ganho: o cliente passou para a Carteira.' });
       }
@@ -318,6 +320,7 @@ export function Crm() {
       if (!g.ativo) {
         g.ativo = true;
         setArrastado(g.d.id);
+        pedirSom('agarrar');
       }
       setFantasma({ x: e.clientX, y: e.clientY, dx: g.dx, dy: g.dy, w: g.w });
       const destino = destinoNoPonto(e.clientX, e.clientY, deals, g.d.id);

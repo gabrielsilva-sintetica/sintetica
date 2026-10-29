@@ -1,6 +1,8 @@
-// Sons da plataforma (pedido do Gabriel, 2026-10-28): videogame (chip de onda quadrada) misturado com espaço
-// (varreduras, brilho agudo e eco), sintetizados na hora com Web Audio, sem arquivo. Ligados por padrão, com
-// botão de mudo no Vega flutuante. O navegador só libera áudio depois do primeiro gesto; antes disso, ficam mudos.
+// Sons da plataforma (pedido do Gabriel, 2026-10-28): fliperama clássico (chip de onda quadrada: moeda, seleção,
+// power-up, laser) misturado com viagem espacial (hiperespaço, sonar, brilho e eco), sintetizados na hora com Web
+// Audio, sem arquivo, e anúncios de luta falados pela voz do navegador ("YOU WIN", "PERFECT", "K.O."). Nada é
+// gravação de jogo: são composições e vozes sintetizadas no estilo. Ligados por padrão, com mudo e volume no Vega.
+// O navegador só libera áudio depois do primeiro gesto; antes disso, ficam mudos.
 
 export type SomDaPlataforma =
   | 'clique' // botão, link, aba
@@ -11,10 +13,19 @@ export type SomDaPlataforma =
   | 'resposta' // o Vega respondeu
   | 'sucesso' // aviso verde, negócio salvo, tarefa feita
   | 'erro' // aviso vermelho
-  | 'encaixe'; // cartão solto numa coluna da esteira
+  | 'encaixe' // cartão solto numa coluna da esteira
+  | 'moeda' // ficha no fliperama: lead novo, conversa nova
+  | 'selecao' // aba, filtro, segmento (cursor de menu)
+  | 'powerup' // o Vega concluiu algo
+  | 'laser' // apagar, desfazer, recusar
+  | 'agarrar' // pegou um cartão para arrastar
+  | 'hiperespaco' // salto longo (abertura de seção)
+  | 'sonar'; // evento ao vivo importante chegando
 
 const CHAVE = 'sintetica:sons';
-const VOLUME = 0.07;
+const CHAVE_DO_VOLUME = 'sintetica:sons:volume';
+const BASE = 0.07;
+let VOLUME = BASE;
 let contexto: AudioContext | null = null;
 let ultimoClique = 0;
 
@@ -35,8 +46,28 @@ export function definirSons(ligados: boolean): void {
   window.dispatchEvent(new CustomEvent('sintetica:sons-mudaram'));
 }
 
+/** Volume de 0 a 1 (padrão 0,7), guardado no aparelho. */
+export function volumeDosSons(): number {
+  try {
+    const v = Number(localStorage.getItem(CHAVE_DO_VOLUME));
+    return Number.isFinite(v) && localStorage.getItem(CHAVE_DO_VOLUME) !== null ? Math.max(0, Math.min(1, v)) : 0.7;
+  } catch {
+    return 0.7;
+  }
+}
+
+export function definirVolume(v: number): void {
+  try {
+    localStorage.setItem(CHAVE_DO_VOLUME, String(Math.max(0, Math.min(1, v))));
+  } catch {
+    // vale só nesta tela
+  }
+  window.dispatchEvent(new CustomEvent('sintetica:sons-mudaram'));
+}
+
 function obterContexto(): AudioContext | null {
   if (typeof window === 'undefined' || !sonsLigados()) return null;
+  VOLUME = BASE * (volumeDosSons() / 0.7);
   const ativo = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
   if (ativo && !ativo.hasBeenActive) return null;
   try {
@@ -159,6 +190,44 @@ export function compor(ctx: AudioContext, som: SomDaPlataforma): void {
       tom(ctx, s, { f: 1567.98, t: t + 0.02, dur: 0.1, vol: 0.45 });
       return;
     }
+    case 'moeda': {
+      // ficha caindo no fliperama: duas notas quadradas, a segunda segura
+      tom(ctx, ctx.destination, { f: 987.77, t, dur: 0.07, vol: 0.7 });
+      tom(ctx, ctx.destination, { f: 1318.5, t: t + 0.07, dur: 0.38, vol: 0.7 });
+      return;
+    }
+    case 'selecao': {
+      tom(ctx, ctx.destination, { f: 1174.66, t, dur: 0.035, vol: 0.45 });
+      tom(ctx, ctx.destination, { f: 1567.98, t: t + 0.035, dur: 0.05, vol: 0.45 });
+      return;
+    }
+    case 'powerup': {
+      const s = saidaComEco(ctx, 0.09, 0.3);
+      for (let i = 0; i < 10; i++) tom(ctx, s, { f: 392 * Math.pow(2, i / 6), t: t + i * 0.028, dur: 0.05, vol: 0.5 });
+      tom(ctx, s, { f: 3135.96, t: t + 0.3, dur: 0.35, tipo: 'sine', vol: 0.35 });
+      return;
+    }
+    case 'laser': {
+      tom(ctx, ctx.destination, { f: 1800, f2: 120, t, dur: 0.22, tipo: 'sawtooth', vol: 0.45 });
+      return;
+    }
+    case 'agarrar': {
+      sopro(ctx, ctx.destination, t, 0.12, 2500, 600, 0.9);
+      tom(ctx, ctx.destination, { f: 440, f2: 660, t, dur: 0.06, tipo: 'triangle', vol: 0.5 });
+      return;
+    }
+    case 'hiperespaco': {
+      const s = saidaComEco(ctx, 0.16, 0.45);
+      sopro(ctx, s, t, 0.9, 120, 6500, 2);
+      tom(ctx, s, { f: 55, f2: 880, t, dur: 0.85, tipo: 'sawtooth', vol: 0.35 });
+      [1046.5, 1567.98, 2093].forEach((f, i) => tom(ctx, s, { f, t: t + 0.7 + i * 0.06, dur: 0.25, tipo: 'sine', vol: 0.4 }));
+      return;
+    }
+    case 'sonar': {
+      const s = saidaComEco(ctx, 0.28, 0.5);
+      tom(ctx, s, { f: 1480, t, dur: 0.5, tipo: 'sine', vol: 0.8 });
+      return;
+    }
   }
 }
 
@@ -176,6 +245,56 @@ export function tocarSom(som: SomDaPlataforma): boolean {
   } catch {
     return false;
   }
+}
+
+// ---------------------------------------------------------------- anúncios de luta (voz sintetizada)
+
+export type Anuncio = 'avancou' | 'recuou' | 'ganhou' | 'perdeu' | 'novo';
+
+/** O que cada lance da esteira anuncia: texto falado e o som que vem junto (exportado para teste). */
+export const ANUNCIOS: Record<Anuncio, { fala: string; som: SomDaPlataforma }> = {
+  avancou: { fala: 'You win!', som: 'powerup' },
+  recuou: { fala: 'Round two. Fight!', som: 'laser' },
+  ganhou: { fala: 'Perfect!', som: 'moeda' },
+  perdeu: { fala: 'K. O.', som: 'erro' },
+  novo: { fala: 'Here comes a new challenger!', som: 'moeda' },
+};
+
+/** Lance da esteira: avançar de etapa, voltar, fechar ganho ou perdido (exportado para teste). */
+export function anuncioDoMovimento(etapas: readonly string[], de: string, para: string, resultado: string): Anuncio | null {
+  if (para === 'closed' && de !== 'closed') return resultado === 'lost' ? 'perdeu' : 'ganhou';
+  const a = etapas.indexOf(de);
+  const b = etapas.indexOf(para);
+  if (a < 0 || b < 0 || a === b) return null;
+  return b > a ? 'avancou' : 'recuou';
+}
+
+function falar(texto: string): void {
+  try {
+    const voz = window.speechSynthesis;
+    if (!voz) return;
+    voz.cancel();
+    const fala = new SpeechSynthesisUtterance(texto);
+    const ingles = voz.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
+    const grave = ingles.find((v) => /male|david|daniel|fred|alex|guy|george/i.test(v.name)) ?? ingles[0];
+    if (grave) fala.voice = grave;
+    fala.lang = grave?.lang ?? 'en-US';
+    fala.pitch = 0.35; // grave, de anunciador de fliperama
+    fala.rate = 0.85;
+    fala.volume = Math.min(1, volumeDosSons() + 0.2);
+    voz.speak(fala);
+  } catch {
+    // sem voz neste navegador: fica o som
+  }
+}
+
+/** Toca o som do lance e, logo depois, o anúncio falado. */
+export function anunciar(anuncio: Anuncio): boolean {
+  const a = ANUNCIOS[anuncio];
+  const tocou = tocarSom(a.som);
+  if (!tocou) return false;
+  setTimeout(() => falar(a.fala), 220);
+  return true;
 }
 
 /** Para as telas pedirem um som sem importar este módulo direto (ex.: a esteira ao soltar um cartão). */

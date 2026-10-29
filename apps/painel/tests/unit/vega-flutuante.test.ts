@@ -46,7 +46,7 @@ describe('sons da plataforma: o que entrou na página', () => {
 });
 
 describe('sons da plataforma: composição', () => {
-  it('cada um dos 9 sons agenda notas sem erro (videogame + espaço)', async () => {
+  it('cada um dos 16 sons agenda notas sem erro (fliperama + espaço)', async () => {
     const { compor } = await import('../../lib/sons');
     let iniciados = 0;
     const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} });
@@ -62,10 +62,24 @@ describe('sons da plataforma: composição', () => {
       createGain: no,
       createDelay: no,
     } as unknown as AudioContext;
-    for (const som of ['clique', 'dobra', 'abrir', 'fechar', 'enviar', 'resposta', 'sucesso', 'erro', 'encaixe'] as const) {
+    for (const som of ['clique', 'dobra', 'abrir', 'fechar', 'enviar', 'resposta', 'sucesso', 'erro', 'encaixe', 'moeda', 'selecao', 'powerup', 'laser', 'agarrar', 'hiperespaco', 'sonar'] as const) {
       const antes = iniciados;
       compor(ctx, som);
       expect(iniciados).toBeGreaterThan(antes);
     }
+  });
+});
+
+describe('esteira: anúncio de cada lance', () => {
+  it('avançar é "You win!", voltar é "Round two", fechar ganho é "Perfect!", perdido é "K.O.", parado não anuncia', async () => {
+    const { anuncioDoMovimento, ANUNCIOS } = await import('../../lib/sons');
+    const etapas = ['inbound', 'contacted', 'follow_up', 'proposal', 'closed'];
+    expect(anuncioDoMovimento(etapas, 'inbound', 'contacted', 'open')).toBe('avancou');
+    expect(anuncioDoMovimento(etapas, 'proposal', 'contacted', 'open')).toBe('recuou');
+    expect(anuncioDoMovimento(etapas, 'proposal', 'closed', 'won')).toBe('ganhou');
+    expect(anuncioDoMovimento(etapas, 'follow_up', 'closed', 'lost')).toBe('perdeu');
+    expect(anuncioDoMovimento(etapas, 'contacted', 'contacted', 'open')).toBeNull();
+    expect(ANUNCIOS.avancou.fala).toBe('You win!');
+    expect(ANUNCIOS.novo.fala).toBe('Here comes a new challenger!');
   });
 });

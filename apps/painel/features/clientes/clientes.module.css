@@ -876,3 +876,18 @@
   align-items: center;
   gap: 4px;
 }
+.rotinaHorario {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.rotinaHorario .entrada,
+.rotinaHorario .selecao {
+  min-height: 34px;
+  padding: 0 8px;
+}

@@ -7,6 +7,7 @@ import React, { useEffect } from 'react';
 import { VegaAvatar, VegaFala, tituloComPendencias, useVega, useVegaFavicon } from '@painel/vega';
 import { useLiveStream } from '../../lib/use-live-stream';
 import { paraEventoVivo } from '../../lib/vega-ao-vivo';
+import { pedirSom } from '../../lib/sons';
 
 export function VegaNoPainel({ ativo, aoVivo, rota }: { ativo: boolean; aoVivo: boolean; rota: string }) {
   const vega = useVega();
@@ -15,7 +16,12 @@ export function VegaNoPainel({ ativo, aoVivo, rota }: { ativo: boolean; aoVivo: 
     maxEvents: 1,
     onEvent: (e) => {
       const evento = paraEventoVivo(e);
-      if (evento) vega.reagir(evento);
+      if (!evento) return;
+      vega.reagir(evento);
+      // o que pede você soa como sonar: bloqueio, limite de conta, erro crítico
+      if (evento.type === 'blocked' || evento.type === 'account_limit_reached' || (evento.type === 'error' && evento.severity === 'critical')) {
+        pedirSom('sonar');
+      }
     },
   });
   useVegaFavicon(vega.estado, ativo);

@@ -15,6 +15,7 @@ import { MarcaDoCliente } from './pecas/MarcaDoCliente';
 import { formatarTicket, lerTicket, linkDoDrive, salvarNegocio, tempoRelativo, vegaPesquisarNegocio } from './api';
 import { useCliente } from './hooks';
 import { useFocoDoVega } from '../../lib/foco-do-vega';
+import { anunciar, anuncioDoMovimento } from '../../lib/sons';
 import { ETAPAS, type Etapa, type NegocioDoCrm, type Resultado, TEMPERATURAS, type Temperatura, type TipoDeTicket } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
@@ -142,6 +143,11 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
     setSalvando(true);
     try {
       await salvarNegocio(negocio.id, campos);
+      if (campos.stage || campos.outcome) {
+        const para = campos.outcome === 'won' || campos.outcome === 'lost' ? 'closed' : r.stage;
+        const lance = anuncioDoMovimento(ETAPAS.map((e) => e.id), negocio.stage, para, r.outcome);
+        if (lance) anunciar(lance);
+      }
       toast.toast({ variant: 'ok', title: 'Negócio salvo', description: `${negocio.client.name}: ${r.title}` });
       aoMudar();
     } catch (err) {
