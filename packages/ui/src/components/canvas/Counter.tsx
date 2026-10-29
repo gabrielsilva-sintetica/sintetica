@@ -47,6 +47,7 @@ export const Counter: React.FC<{ readonly text: string; readonly className?: str
     }
     const { alvo, formatar } = analisar(numero);
     let raf = 0;
+    let garantia: ReturnType<typeof setTimeout> | undefined;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -62,6 +63,11 @@ export const Counter: React.FC<{ readonly text: string; readonly className?: str
         };
         el.textContent = formatar(0);
         raf = requestAnimationFrame(tick);
+        // Sem quadros de animação (aba em segundo plano, navegador embutido), o valor final entra mesmo assim.
+        garantia = setTimeout(() => {
+          cancelAnimationFrame(raf);
+          el.textContent = numero;
+        }, duration + 300);
       },
       { threshold: 0.5 }
     );
@@ -69,6 +75,7 @@ export const Counter: React.FC<{ readonly text: string; readonly className?: str
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
+      clearTimeout(garantia);
       if (el.textContent !== numero) el.textContent = numero;
     };
   }, [numero]);
