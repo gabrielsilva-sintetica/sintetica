@@ -346,7 +346,7 @@ export function Auditoria() {
       />
 
       {/* Os números só entram com os dados: o contador anima uma vez e não pode nascer no zero de antes da carga. */}
-      {usuarios.data ? (
+      {lista.length > 0 ? (
         <div className={s.numeros}>
           <StatTile
             title="Online agora"
