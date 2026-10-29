@@ -4,8 +4,9 @@ CLI para comunicação entre o Grok Bot (e agentes externos) e o Supabase / Pain
 
 ## Arquivos e Conexões
 
-- `bin/a2a.js`: Executável de linha de comando. Subcomandos: `registrar`, `evento`, `progresso`, `comandos`, `ack`, `packet`, `continuidade`, `conta`/`contas`, `fila`, `projeto`, `demanda`, `tarefa`, `colecao`, `registro`, `bucket`, `schema`, `versao`, `ajuda`. O validador (Ajv) só é carregado pelos comandos que validam contrato (a partida cai de 1 s para 0,15 s).
+- `bin/a2a.js`: Executável de linha de comando. Subcomandos: `registrar`, `evento`, `progresso`, `comandos`, `ack`, `packet`, `continuidade`, `conta`/`contas`, `fila`, `projeto`, `demanda`, `tarefa`, `colecao`, `registro`, `bucket`, `schema`, `cliente`, `crm`, `versao`, `ajuda`. O validador (Ajv) só é carregado pelos comandos que validam contrato (a partida cai de 1 s para 0,15 s).
 - `src/comandos-dados.js`: handlers dos comandos de uso rápido (projeto, demanda, tarefa, coleção, registro, bucket, schema), fila local para escritas, `--todos` (paginação) e códigos de saída.
+- `src/comandos-clientes.js`: comandos da seção Clientes do painel: `cliente upsert|listar|ver|atividade` e `crm listar|negocio upsert` (funções `upsert_client`, `list_clients`, `get_client`, `upsert_client_activity`, `upsert_crm_deal`, `list_crm`), com fila local nas escritas e ticket em reais convertido para centavos. Testes em `test/comandos-clientes.test.mjs`.
 - `src/dados.js`: monta e valida (em PT-BR) a entrada desses comandos: flags, JSON por `--json`, `--arquivo` ou `--stdin`.
 - `src/storage.js`: cliente do Supabase Storage (buckets privados por padrão, limite de 50 MB, recusa arquivo com cara de segredo).
 - `src/config.js`: Carregamento seguro de configurações a partir de variáveis de ambiente (`A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`) ou do arquivo de credenciais local `~/.a2a/env`.

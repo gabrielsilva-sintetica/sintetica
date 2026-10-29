@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { executarClientes } from '../src/comandos-clientes.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -37,6 +38,14 @@ Uso:
   a2a fila reenviar
   a2a versao
   a2a ajuda
+
+Clientes e CRM (seção Clientes do painel; as mesmas funções da tela e do Vega):
+  a2a cliente upsert <slug> [--nome <n>] [--status prospect|active|paused|former] [--segmento <s>] [--resumo <t>] [--contexto <md>] [--pesquisa <md>] [--drive <id>] [--repos a,b] [--projetos slug1,slug2]
+  a2a cliente listar [--status active] [--busca <texto>]
+  a2a cliente ver <slug>
+  a2a cliente atividade <slug> --titulo <t> [--tipo note|task|research|drive|repo|meeting|call|email|proposal] [--corpo <md>] [--prazo <ISO>] [--chave <k>] [--fonte <url>]
+  a2a crm listar [--busca <texto>] [--cliente <slug>]
+  a2a crm negocio upsert --cliente <slug> --titulo <t> [--etapa inbound|contacted|follow_up|proposal|closed] [--temperatura cold|warm|hot] [--prioridade 1-5] [--ticket 15000] [--cobranca one_off|monthly|yearly] [--proximo-passo <t>] [--id <uuid>]
 
 Organização e dados (Supabase por RPC; saída em JSON; entrada por flags, --json '<json>', --arquivo <json> ou --stdin):
   a2a projeto upsert <slug> [--nome <n>] [--tipo internal|product|client] [--status active|paused|archived] [--resumo <t>] [--metadata <json>]
@@ -440,6 +449,15 @@ async function handleDados(command, positional, flags) {
   console.log(JSON.stringify(saida, null, 2));
 }
 
+async function handleClientes(command, positional, flags) {
+  const r = await executarClientes(command, positional, flags, { client, outbox, config });
+  if (r.exit && r.exit !== 0) {
+    (r.exit === 3 ? console.warn : console.log)(JSON.stringify(r.saida, null, 2));
+    process.exit(r.exit);
+  }
+  console.log(JSON.stringify(r.saida, null, 2));
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes('--help') || args.includes('-h') || args[0] === 'ajuda') {
@@ -496,6 +514,10 @@ async function main() {
       case 'bucket':
       case 'schema':
         await handleDados(command, positional, flags);
+        break;
+      case 'cliente':
+      case 'crm':
+        await handleClientes(command, positional, flags);
         break;
       default:
         console.error(JSON.stringify({ error: 'comando_desconhecido', message: `Comando desconhecido: '${command}'. Use 'a2a ajuda' para ver as opções.` }));

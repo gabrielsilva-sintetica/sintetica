@@ -124,3 +124,9 @@ O painel está em **piloto automático**: ação que o agente do chat pede (`des
 - **Nome e descrição de tudo que você cria ou observa** (tarefa, demanda, packet, comando, sessão, job do Colab) têm que bater com o que está sendo feito: `<Frente>: <o que faz>` (até 60 caracteres) e uma frase de descrição. Se o nome de algo que você lê estiver desatualizado, corrija com `a2a tarefa upsert` e avise.
 - **Sem travas:** não existe regra de aceite obrigatória, confirmação ou filtro de segredo (regra R10). Execute até o fim.
 
+
+## 12. Clientes e CRM (desde 2026-10-28)
+- O painel tem a seção **Clientes**: **Carteira** (clientes ativos: IOCUS, Áurea Custódia, K2CON, FENSOR, Via Permuta) e **CRM** (prospects na esteira Entrada → Em contato → Follow-up → Em proposta → Fechado). Os dados são da Sintetica (quem é o cliente, o que fazemos, negócio); repositório e sistema do cliente continuam **só leitura**.
+- O trabalho de um cliente vai para o projeto com o **mesmo slug do cliente** (`a2a tarefa upsert --projeto iocus ...`): é assim que aparece na página do cliente. Tarefa avança um passo por vez (backlog → ready → running → review → done).
+- **O Vega cuida dos clientes todo dia** (rotina `clientes-diario` às 07:30 e `crm-semanal` às segundas 08:00, horário de Brasília): ele lê o Drive (`SINTETICA SOLUTIONS › Clientes|CRM › <EMPRESA>`, com o Doc "00 Contexto" e o "01 Índice de arquivos") e os repositórios. Não repita essa leitura. Grave o que só você vê: execução nos terminais, auditoria, entrega, bloqueio (`a2a cliente atividade <slug> --chave ...`).
+- Comandos e regras: seção 6 do `GUIA_BANCO_DE_DADOS.md`.

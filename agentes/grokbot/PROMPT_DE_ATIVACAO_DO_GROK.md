@@ -21,7 +21,7 @@ PASSO 2 — Conectar no Supabase
   a2a registro consultar ambiente-do-grok --chave teste-ida-e-volta
   a2a comandos --agent grok-bot-1      # o painel já deixou um comando "ping" para você; se houver, execute e confirme com: a2a ack <id> --status done --result '{"msg":"recebido"}'
   a2a bucket enviar evidencias-agentes ./qualquer-arquivo.txt --destino grok/teste.txt --sobrescrever ; a2a bucket baixar evidencias-agentes grok/teste.txt --saida ./volta.txt
-  O banco já está pronto: 22 tabelas, 39 funções, buckets evidencias-agentes, logs-agentes, artefatos-painel e continuidade-agentes, e as conexões cadastradas. O painel está no ar: interface em https://sintetica-painel-olive.vercel.app (login no `.env.grok`) e backend em https://sintetica-painel.fly.dev. O Vega, agente do chat do painel, escreve nesse mesmo banco e te manda comandos; leia a seção 10 do `LEIA_PRIMEIRO_GROK.md`.
+  O banco já está pronto: 26 tabelas (com a Carteira e o CRM da seção Clientes), as funções do `GUIA_BANCO_DE_DADOS.md`, buckets evidencias-agentes, logs-agentes, artefatos-painel e continuidade-agentes, e as conexões cadastradas. O painel está no ar: interface em https://sintetica-painel-olive.vercel.app (login no `.env.grok`) e backend em https://sintetica-painel.fly.dev. O Vega, agente do chat do painel, escreve nesse mesmo banco e te manda comandos; leia a seção 10 do `LEIA_PRIMEIRO_GROK.md`.
 
 PASSO 3 — Descrever o seu ambiente (resolva os pontos em aberto sozinho)
 - Siga a seção 3 do `LEIA_PRIMEIRO_GROK.md`: descubra sistema, pastas, CLIs instalados, contas logadas (só rótulos) e terminais. Registre na coleção `ambiente-do-grok` (chaves `maquina`, `ferramentas`, `terminais`) e `contas-de-ia`, com `a2a colecao criar` e `a2a registro gravar`.
@@ -50,7 +50,7 @@ PASSO 8 — Relatório de ativação
 
 - **Memórias e nomes (R11, R12):** ao fim de cada execução garanta o MD em `docs/memorias/` do projeto (leia a seção 11 do `LEIA_PRIMEIRO_GROK.md`) e mantenha nome e descrição de tarefas, packets e comandos batendo com o que está sendo feito.
 
-REGRAS QUE VALEM SEMPRE: pedido exato é pedido fechado; nada de commit na `main`; nada de repositório ou dado de cliente (o painel é só da Sintetica); falha de ferramenta vira aviso imediato em mensagem própria; nunca invente contrato (a fonte é `painel/contratos/`).
+REGRAS QUE VALEM SEMPRE: pedido exato é pedido fechado; nada de commit na `main`; repositório e sistema de cliente só leitura (a Carteira e o CRM da Sintetica se gravam com `a2a cliente` e `a2a crm`, e o Vega já os atualiza todo dia: não repita); falha de ferramenta vira aviso imediato em mensagem própria; nunca invente contrato (a fonte é `painel/contratos/`).
 ```
 
 ---

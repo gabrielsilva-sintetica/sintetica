@@ -276,6 +276,15 @@ export class MockSupabaseServer {
       case 'list_colab_jobs':
         return this._handleColab(func, body);
 
+      case 'upsert_client':
+      case 'upsert_client_activity':
+      case 'upsert_crm_deal':
+        return { id: `id-${func}`, slug: body.slug ?? body.client ?? null, action: 'created' };
+      case 'list_clients':
+      case 'list_crm':
+      case 'get_client':
+        return func === 'list_crm' ? { deals: [] } : func === 'get_client' ? { slug: body.slug } : { items: [] };
+
       default: {
         const err = new Error(`Função RPC '${func}' não suportada no mock`);
         err.status = 404;

@@ -302,4 +302,11 @@ export class A2AClient {
   // Colab via Grok: o Grok lê as execuções do Colab e as grava aqui (painel.upsert_colab_job / painel.list_colab_jobs)
   upsertColabJob(p) { return this._dados('upsert_colab_job', p); }
   listColabJobs(p = {}) { return this._dados('list_colab_jobs', p); }
+  // Clientes e CRM (seção Clientes do painel): as mesmas funções que a tela e o Vega usam
+  upsertClient(p) { return this._dados('upsert_client', p); }
+  listClients(p = {}) { return this._dados('list_clients', p); }
+  getClient(p) { return this._dados('get_client', p); }
+  upsertClientActivity(p) { return this._dados('upsert_client_activity', p); }
+  upsertCrmDeal(p) { return this._dados('upsert_crm_deal', p); }
+  listCrm(p = {}) { return this._dados('list_crm', p); }
 }
