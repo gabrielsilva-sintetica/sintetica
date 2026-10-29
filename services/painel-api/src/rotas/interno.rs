@@ -51,6 +51,8 @@ pub fn rotas() -> Router<AppState> {
         .merge(super::interno_drive::rotas())
         // Clientes, CRM e rotinas (C2)
         .merge(super::clientes::rotas_internas())
+        // Frota do Grok (D1): bots, agentes hospedados, conversa com agentes e avisos do painel
+        .merge(super::frota::rotas_internas())
 }
 
 // ---------------------------------------------------------------- credencial

@@ -1,0 +1,251 @@
+//! D1: frota do Grok. O Vega fala com um bot central pelo papel, o Task Giver cria um bot de tarefa ligado à conversa
+//! de onde o pedido saiu, o bot registra o chat do Claude que opera, o Gabriel fala com esse chat pela tela (o comando vai
+//! ao bot com o pré-prompt e o foco), a resposta volta para a conversa, e o VEGA Retro avisa o painel inteiro.
+mod comum;
+
+use reqwest::{Method, StatusCode};
+use serde_json::{json, Value};
+use uuid::Uuid;
+
+async fn tela(
+    api: &comum::Api,
+    m: Method,
+    rota: &str,
+    corpo: Option<Value>,
+) -> (StatusCode, Value) {
+    let mut r = api
+        .http
+        .request(m, format!("{}/v1/painel/{rota}", api.base));
+    if let Some(c) = corpo {
+        r = r.json(&c);
+    }
+    comum::corpo(r.send().await.unwrap()).await
+}
+
+/// O Grok chama as funções por RPC; aqui, pelo mesmo SQL.
+async fn rpc(api: &comum::Api, funcao: &str, p: Value) -> Value {
+    sqlx::query_scalar::<_, Value>(&format!("SELECT painel.{funcao}($1::jsonb)"))
+        .bind(p)
+        .fetch_one(&api.pool)
+        .await
+        .unwrap_or_else(|e| panic!("{funcao}: {e}"))
+}
+
+#[tokio::test]
+async fn frota_do_grok_de_ponta_a_ponta() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let projeto = format!("proj-frota-{s}");
+    api.projeto(&projeto).await;
+    let conversa = api.thread().await;
+
+    // 1. O Vega pede ao Task Giver um bot para a tarefa (sem o central registrado, o Grok antigo faz o papel)
+    let (st, ida) = api
+        .post(
+            "agents/talk",
+            json!({ "role": "task_giver", "intent": "create_bot", "text": "Crie o bot da tarefa de pagamentos",
+                    "thread_id": conversa, "context": { "project": projeto, "repos": ["org/repo"] } }),
+            None,
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK, "{ida}");
+    assert_eq!(ida["intent"], "create_bot");
+    let cmd = Uuid::parse_str(ida["command_id"].as_str().unwrap()).unwrap();
+    let doc = comum::comando_valido(&api, cmd).await;
+    let texto = doc["payload"]["text"].as_str().unwrap();
+    assert!(
+        texto.contains("Crie o bot da tarefa de pagamentos"),
+        "{texto}"
+    );
+    assert!(
+        texto.contains(&format!("--comando {cmd}")),
+        "o pré-prompt leva o id do comando: {texto}"
+    );
+    assert_eq!(
+        doc["payload"]["reply_to"]["thread_id"],
+        conversa.to_string()
+    );
+    assert_eq!(doc["payload"]["context"]["project"], projeto.as_str());
+
+    // 2. O Task Giver cria o bot da tarefa: a conversa do Vega passa a falar com ele
+    let bot = format!("bot-pagamentos-{s}");
+    let r = rpc(&api, "register_grok_bot", json!({ "slug": bot, "name": "Pagamentos · API", "parent": "grok-task-giver",
+        "project": projeto, "section": "Projeto teste", "origin_thread_id": conversa, "external_ref": "https://grok.com/bot/x" })).await;
+    assert_eq!(r["role"], "task_bot");
+    let (st, t) = tela(&api, Method::GET, &format!("chat/threads/{conversa}"), None).await;
+    assert_eq!(st, StatusCode::OK, "{t}");
+    assert_eq!(t["focus_agent"]["slug"], bot.as_str());
+    assert_eq!(t["focus_agent"]["parent"]["slug"], "grok-task-giver");
+
+    // 3. O bot registra o chat do Claude que abriu
+    let r = rpc(
+        &api,
+        "upsert_hosted_agent",
+        json!({ "bot": bot, "kind": "claude_code", "name": "Claude Code · pagamentos",
+        "project": projeto, "external_ref": "tmux:pag-1", "account_label": "claude-max-1" }),
+    )
+    .await;
+    let claude = r["slug"].as_str().unwrap().to_string();
+    assert!(
+        claude.starts_with(&format!("{bot}--claude-code--")),
+        "{claude}"
+    );
+
+    // 4. A frota por projeto mostra o bot e o chat dele, com nomes e superfície
+    let (st, f) = tela(&api, Method::GET, &format!("fleet?project={projeto}"), None).await;
+    assert_eq!(st, StatusCode::OK, "{f}");
+    let itens = f["items"].as_array().unwrap();
+    let b = itens
+        .iter()
+        .find(|i| i["slug"] == bot.as_str())
+        .expect("bot na frota");
+    assert_eq!(b["children"], 1);
+    assert_eq!(b["grok_section"], "Projeto teste");
+    let c = itens
+        .iter()
+        .find(|i| i["slug"] == claude.as_str())
+        .expect("chat na frota");
+    assert_eq!(c["parent"]["slug"], bot.as_str());
+    assert_eq!(c["surface"], "cli");
+    assert_eq!(c["provider"], "anthropic");
+    assert!(f["projects"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|p| p["slug"] == projeto.as_str()));
+
+    // 5. O Gabriel fala com o chat do Claude pela tela: o comando vai ao bot, com o foco e o ref
+    let (st, ida) = tela(
+        &api,
+        Method::POST,
+        &format!("agents/{claude}/talk"),
+        Some(json!({ "text": "Rode a suíte de pagamentos", "thread_id": conversa })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{ida}");
+    assert_eq!(ida["bot"], bot.as_str());
+    let cmd = Uuid::parse_str(ida["command_id"].as_str().unwrap()).unwrap();
+    let doc = comum::comando_valido(&api, cmd).await;
+    assert_eq!(doc["target"]["agent"], bot.as_str());
+    assert_eq!(doc["target"]["tool"], "claude_code");
+    assert_eq!(doc["payload"]["focus"]["external_ref"], "tmux:pag-1");
+    assert!(doc["payload"]["text"]
+        .as_str()
+        .unwrap()
+        .contains("Leve esta mensagem ao agente em foco"));
+
+    // 6. O bot responde; a conversa com o chat do Claude mostra a ida e a volta
+    rpc(
+        &api,
+        "post_agent_message",
+        json!({ "bot": bot, "command": cmd, "text": "Suíte passou: 42 testes" }),
+    )
+    .await;
+    let (st, m) = tela(
+        &api,
+        Method::GET,
+        &format!("agents/{claude}/messages?thread_id={conversa}"),
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{m}");
+    let m = m["items"].as_array().unwrap();
+    assert_eq!(m.len(), 2, "{m:?}");
+    assert_eq!(m[0]["direction"], "to_agent");
+    assert_eq!(m[0]["author"], "gabriel");
+    assert_eq!(m[1]["direction"], "from_agent");
+    assert_eq!(m[1]["text"], "Suíte passou: 42 testes");
+    let (_, todas) = api
+        .get(&format!("agent-messages?thread_id={conversa}"))
+        .await;
+    assert_eq!(
+        todas["items"].as_array().unwrap().len(),
+        4,
+        "pedido ao Task Giver, bot criado, ida e volta: {todas}"
+    );
+
+    // 7. Solta o foco da conversa
+    let (st, _) = tela(
+        &api,
+        Method::POST,
+        &format!("chat-threads/{conversa}/focus"),
+        Some(json!({ "agent": null })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    let (_, t) = tela(&api, Method::GET, &format!("chat/threads/{conversa}"), None).await;
+    assert!(t["focus_agent"].is_null(), "{t}");
+
+    // 8. Conversa nova já focada num agente
+    let (st, nova) = tela(
+        &api,
+        Method::POST,
+        "chat/threads",
+        Some(json!({ "title": "Agente: Claude", "focus_agent": claude })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::CREATED, "{nova}");
+    assert_eq!(nova["focus_agent"], claude.as_str());
+
+    // 9. Pedido inválido não grava nada
+    let (st, e) = api
+        .post(
+            "agents/talk",
+            json!({ "role": "faxineiro", "text": "oi" }),
+            None,
+        )
+        .await;
+    assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY, "{e}");
+    let (st, _) = api
+        .post(
+            "agents/talk",
+            json!({ "agent": format!("nao-existe-{s}"), "text": "oi" }),
+            None,
+        )
+        .await;
+    assert_eq!(st, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn aviso_de_atualizacao_do_vega_retro() {
+    let api = comum::iniciar().await;
+    let (st, r) = api
+        .post(
+            "notices",
+            json!({ "kind": "update_started", "body": "Botão novo no CRM" }),
+            None,
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK, "{r}");
+    let id = r["id"].as_str().unwrap().to_string();
+    let (st, l) = tela(&api, Method::GET, "notices", None).await;
+    assert_eq!(st, StatusCode::OK);
+    let aviso = l["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|n| n["id"] == id.as_str())
+        .cloned()
+        .expect("aviso listado");
+    assert_eq!(aviso["kind"], "update_started");
+    assert_eq!(aviso["requires_reload"], false);
+
+    // deploy virou: pede para recarregar e encerra o aviso de "em andamento"
+    let (_, r) = api
+        .post("notices", json!({ "kind": "update_done" }), None)
+        .await;
+    let pronto = r["id"].as_str().unwrap().to_string();
+    let (_, l) = tela(&api, Method::GET, "notices", None).await;
+    let itens = l["items"].as_array().unwrap();
+    assert_eq!(
+        itens.iter().find(|n| n["id"] == pronto.as_str()).unwrap()["requires_reload"],
+        true
+    );
+    assert_eq!(
+        itens.iter().find(|n| n["id"] == id.as_str()).unwrap()["active"],
+        false
+    );
+
+    let (st, _) = api.post("notices", json!({ "kind": "festa" }), None).await;
+    assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
+}

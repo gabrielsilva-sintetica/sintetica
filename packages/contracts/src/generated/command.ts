@@ -24,7 +24,21 @@ export interface CommandV1 {
     /**
      * qual ferramenta, dentro do computador do Grok, executa
      */
-    tool?: "claude_code" | "antigravity" | "gpt" | "cursor_cloud" | "colab" | "shell";
+    tool?:
+      | "claude_code"
+      | "antigravity"
+      | "gpt"
+      | "cursor_cloud"
+      | "colab"
+      | "shell"
+      | "claude_web"
+      | "chatgpt_web"
+      | "gemini_web"
+      | "grok_web"
+      | "cloud_vm"
+      | "terminal"
+      | "grok_bot"
+      | "other";
   };
   kind:
     | "start_task"
@@ -59,7 +73,39 @@ export interface StartTask {
  * via the `definition` "send_message".
  */
 export interface SendMessage {
+  /**
+   * pré-prompt do painel + a mensagem; é o que o bot lê
+   */
   text: string;
+  /**
+   * frota do Grok: message (levar ao agente em foco), ask (VEGA Chat responde), create_bot (Task Giver cria o bot da tarefa), machine_job (Grok Machine prepara a máquina), self_update (VEGA Retro muda o Vega ou o painel), notice (aviso geral)
+   */
+  intent?: "message" | "ask" | "create_bot" | "machine_job" | "self_update" | "notice";
+  /**
+   * agente que o bot deve alcançar dentro dele (chat, sessão, máquina); ausente = o próprio bot
+   */
+  focus?: {
+    agent: string;
+    name?: string;
+    kind?: string;
+    surface?: string;
+    provider?: string;
+    external_ref?: string;
+    account_label?: string;
+    project?: string;
+  };
+  reply_to?: {
+    /**
+     * conversa do Vega onde a resposta cai (a2a responder)
+     */
+    thread_id: string;
+  };
+  /**
+   * dados que o Vega manda junto: projeto, repositórios, conexões, contas, packet
+   */
+  context?: {
+    [k: string]: unknown;
+  };
 }
 /**
  * This interface was referenced by `CommandV1`'s JSON-Schema

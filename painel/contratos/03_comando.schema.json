@@ -19,7 +19,7 @@
       "properties": {
         "agent": { "type": "string", "description": "slug do agente que recebe (ex.: grok-bot-1)" },
         "run_id": { "type": ["string", "null"], "format": "uuid", "description": "execução alvo, quando o comando fala com uma sessão em andamento" },
-        "tool": { "type": "string", "enum": ["claude_code", "antigravity", "gpt", "cursor_cloud", "colab", "shell"], "description": "qual ferramenta, dentro do computador do Grok, executa" }
+        "tool": { "type": "string", "enum": ["claude_code", "antigravity", "gpt", "cursor_cloud", "colab", "shell", "claude_web", "chatgpt_web", "gemini_web", "grok_web", "cloud_vm", "terminal", "grok_bot", "other"], "description": "qual ferramenta, dentro do computador do Grok, executa" }
       }
     },
     "kind": {
@@ -57,7 +57,37 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["text"],
-      "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 8000 } }
+      "properties": {
+        "text": { "type": "string", "minLength": 1, "maxLength": 16000, "description": "pré-prompt do painel + a mensagem; é o que o bot lê" },
+        "intent": {
+          "type": "string",
+          "enum": ["message", "ask", "create_bot", "machine_job", "self_update", "notice"],
+          "description": "frota do Grok: message (levar ao agente em foco), ask (VEGA Chat responde), create_bot (Task Giver cria o bot da tarefa), machine_job (Grok Machine prepara a máquina), self_update (VEGA Retro muda o Vega ou o painel), notice (aviso geral)"
+        },
+        "focus": {
+          "type": "object",
+          "description": "agente que o bot deve alcançar dentro dele (chat, sessão, máquina); ausente = o próprio bot",
+          "additionalProperties": false,
+          "required": ["agent"],
+          "properties": {
+            "agent": { "type": "string" },
+            "name": { "type": "string" },
+            "kind": { "type": "string" },
+            "surface": { "type": "string" },
+            "provider": { "type": "string" },
+            "external_ref": { "type": "string" },
+            "account_label": { "type": "string" },
+            "project": { "type": "string" }
+          }
+        },
+        "reply_to": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["thread_id"],
+          "properties": { "thread_id": { "type": "string", "format": "uuid", "description": "conversa do Vega onde a resposta cai (a2a responder)" } }
+        },
+        "context": { "type": "object", "description": "dados que o Vega manda junto: projeto, repositórios, conexões, contas, packet" }
+      }
     },
     "switch_account": {
       "type": "object",

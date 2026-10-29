@@ -53,6 +53,8 @@ fn id_de(id: &str, o_que: &str) -> Result<Uuid, AppError> {
 struct NovaConversa {
     title: Option<String>,
     project: Option<String>,
+    /// Conversa focada num agente da frota do Grok (slug): o Vega manda tudo a ele pelo bot que o hospeda.
+    focus_agent: Option<String>,
 }
 
 async fn criar_thread(
@@ -82,18 +84,31 @@ async fn criar_thread(
         ),
         None => None,
     };
+    let foco: Option<Uuid> = match n.focus_agent.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+        Some(slug) => Some(
+            sqlx::query_scalar::<_, Uuid>("SELECT id FROM painel.agents WHERE slug = $1")
+                .bind(slug)
+                .fetch_optional(&state.pool)
+                .await?
+                .ok_or_else(|| AppError::NotFound(format!("Agente '{slug}' não encontrado")))?,
+        ),
+        None => None,
+    };
     let v: Value = sqlx::query_scalar(
         r#"
         WITH nova AS (
-          INSERT INTO painel.chat_threads (title, project_id, user_id) VALUES ($1, $2, $3) RETURNING id, title, project_id, created_at, updated_at
+          INSERT INTO painel.chat_threads (title, project_id, user_id, focus_agent_id) VALUES ($1, $2, $3, $4)
+          RETURNING id, title, project_id, focus_agent_id, created_at, updated_at
         )
-        SELECT jsonb_build_object('id', n.id, 'title', n.title, 'project', p.slug, 'created_at', n.created_at, 'updated_at', n.updated_at)
-          FROM nova n LEFT JOIN painel.projects p ON p.id = n.project_id
+        SELECT jsonb_build_object('id', n.id, 'title', n.title, 'project', p.slug, 'focus_agent', a.slug,
+                                  'created_at', n.created_at, 'updated_at', n.updated_at)
+          FROM nova n LEFT JOIN painel.projects p ON p.id = n.project_id LEFT JOIN painel.agents a ON a.id = n.focus_agent_id
         "#,
     )
     .bind(titulo)
     .bind(project_id)
     .bind(u.map(|Extension(u)| u.id))
+    .bind(foco)
     .fetch_one(&state.pool)
     .await?;
     Ok((StatusCode::CREATED, Json(v)))
@@ -205,6 +220,7 @@ async fn ver_thread(
         r#"
         SELECT jsonb_build_object(
           'id', c.id, 'title', c.title, 'description', c.description, 'project', p.slug, 'created_at', c.created_at, 'updated_at', c.updated_at,
+          'focus_agent', (SELECT painel._agent_card(fa) FROM painel.agents fa WHERE fa.id = c.focus_agent_id),
           'spent_usd', (SELECT coalesce(sum(cost_usd), 0) FROM painel.llm_usage u WHERE u.thread_id = c.id),
           'messages', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'role', m.role, 'content', m.content,
                                                   'layer', m.layer, 'model', m.model, 'created_at', m.created_at)

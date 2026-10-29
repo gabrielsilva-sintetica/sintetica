@@ -57,7 +57,7 @@ Linhas do Supabase vindas da branch A2 (projeto `sintetica-painel`, São Paulo, 
 | `A2A_SUPABASE_URL` / `A2A_SUPABASE_KEY` | ativas no `.env.local` da A2; **planejadas** no computador do Grok | `.env.local` da A2 e, depois, o ambiente do computador do Grok Bot (a chave é a `service_role` do projeto; o Gabriel copia do painel do Supabase) | CLI `a2a`; `supabase/tests/rest_remoto.sh` | Grok escreve e lê por funções (RPC) |
 
 - A chave de serviço só executa as funções do contrato `01b`; não tem permissão nas tabelas do `painel`. Se o computador do Grok for comprometido: trocar a chave no painel do Supabase, atualizar `A2A_SUPABASE_KEY` e registrar a troca em `a2a/api-claude/REGISTRO_DE_CHAVES.md`.
-- O inventário completo (para que serve cada chave, onde obter e trocar) está em `docs/integracoes/supabase.md`, seção "Chaves e segredos". Hoje o Vault está vazio.
+- O inventário completo (para que serve cada chave, onde obter e trocar) está em `docs/integracoes/supabase.md`, seção "Chaves e segredos". Em 2026-10-29 o Vault guarda `github_sintetica_recovery_codes` (códigos de recuperação do 2FA do GitHub `gabrielsilva-sintetica`; cópia local em `~/.sintetica/`).
 
 ### A3 — API (`services/painel-api`, `crates/*`)
 Variáveis lidas por `services/painel-api` (`src/config.rs`). As quatro do contrato 08 que ela lê passaram a `ativas` na tabela acima.

@@ -254,8 +254,25 @@ async fn agente_por_slug(
     }
 }
 
+/// Bot que leva o comando, pela frota do Grok (migration `painel_frota_grok`): com agente nomeado, o Grok Bot que o
+/// hospeda (`painel._host_bot`: ele mesmo, o pai ou o Task Giver); sem agente, o Task Giver (`painel._central_bot`).
+/// As duas funções caem no `grok-bot-1` enquanto o bot central não se registrou.
+async fn bot_da_frota(
+    tx: &mut Transaction<'_, Postgres>,
+    observado: Option<Uuid>,
+) -> Result<Option<(Uuid, String)>, AppError> {
+    let row = sqlx::query(
+        r#"SELECT a.id, a.slug FROM painel.agents a
+            WHERE a.id = CASE WHEN $1::uuid IS NULL THEN painel._central_bot('task_giver') ELSE painel._host_bot($1) END"#,
+    )
+    .bind(observado)
+    .fetch_optional(&mut **tx)
+    .await?;
+    Ok(row.map(|r| (r.get("id"), r.get("slug"))))
+}
+
 /// Resolve o destinatário e, quando `com_execucao`, a execução ativa (runs não finalizadas) do agente observado.
-/// O destinatário é o `grok-bot-1`, salvo se o próprio agente nomeado já for um Grok Bot.
+/// O destinatário é o Grok Bot da frota que hospeda o agente (ou o Task Giver); sem frota, o `grok-bot-1`.
 async fn resolver_destino(
     tx: &mut Transaction<'_, Postgres>,
     observado: Option<&str>,
@@ -268,8 +285,10 @@ async fn resolver_destino(
         }
         None => None,
     };
-    let (agente_id, agente_slug) = match &obs {
-        Some((slug, id, kind)) if kind == "grok_bot" => (*id, slug.clone()),
+    let da_frota = bot_da_frota(tx, obs.as_ref().map(|(_, id, _)| *id)).await?;
+    let (agente_id, agente_slug) = match (&obs, da_frota) {
+        (Some((slug, id, kind)), _) if kind == "grok_bot" => (*id, slug.clone()),
+        (_, Some(bot)) => bot,
         _ => {
             let (id, _) = agente_por_slug(tx, DESTINATARIO_PADRAO)
                 .await

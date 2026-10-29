@@ -1752,7 +1752,7 @@ fn o_schema_03_recusa_comando_fora_do_contrato() {
         "project não pertence ao payload de run_colab_job"
     );
     let mut ferramenta = base.clone();
-    ferramenta["target"]["tool"] = json!("grok_bot");
+    ferramenta["target"]["tool"] = json!("telegrafo");
     assert!(validar_json_comando(&ferramenta).is_err());
     let mut vazio = base;
     vazio["kind"] = json!("send_message");

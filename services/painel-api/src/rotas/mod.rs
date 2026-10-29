@@ -3,6 +3,7 @@ pub mod agent;
 pub mod auth;
 pub mod chat;
 pub mod clientes;
+pub mod frota;
 pub mod health;
 pub mod interno;
 pub mod interno_colecoes;
@@ -50,6 +51,7 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(painel::rotas())
         .merge(painel_drive::rotas())
         .merge(clientes::rotas())
+        .merge(frota::rotas())
         .merge(admin::rotas())
         // Quem chama (cookie da sessão), "visto por último" e a auditoria das escritas (`usuarios.rs`).
         .layer(axum::middleware::from_fn_with_state(state.clone(), crate::usuarios::registrar));
