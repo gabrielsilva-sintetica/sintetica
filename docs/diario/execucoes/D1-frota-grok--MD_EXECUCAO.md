@@ -43,7 +43,7 @@
 | T9 | Polimento final, publicação (push na main e Fly) e conferência no ar | `feat/frota-grok-polimento` | feito (`main` = `70c33e3` + logos na órbita e nos cartões; INFRA-D1-002; conferido no ar) |
 | T10 | Registros: MUDANCAS_INFRA, ENV_E_CHAVES, memórias | todas | feito (INFRA-D1-001/002, tabela D1 do ENV_E_CHAVES, `docs/memorias/2026-10-29--claude-code--frota-do-grok.md`) |
 | T12 | Estudar o "Codebase" do Cursor (`cursor.com/codebase`, Early Beta, repositórios no **Origin**): espelho dos repositórios do GitHub para clones mais rápidos, cloud agents, automações e revisão de PR; ver se ajuda a frota (dentro da T7) | `feat/cursor-cloud` | pendente (pedido 2026-10-29 ~19h) |
-| T11 | **No fim, depois de tudo:** estudar as chaves de API de cada serviço. Claude (API do Vega: cobrança separada, crédito mensal do plano), Cursor/Grok, GPT e Gemini (o Gabriel faz o login). Para cada um: se a chave cobra à parte, se só dá acesso a automações e conexões, e o que o plano já inclui. Explicar ao Gabriel, salvar na BASE do Vega e escrever um documento fácil para ele | — | pendente (pedido 2026-10-29 ~18h45) |
+| T11 ✅ | (feito em 2026-10-29 à noite: `docs/ambiente/CHAVES_DE_API_POR_SERVICO.md`, na BASE do Vega; Gemini gratuito configurado; OpenAI criada sem crédito, valor por gravar; nada comprado) **No fim, depois de tudo:** estudar as chaves de API de cada serviço. Claude (API do Vega: cobrança separada, crédito mensal do plano), Cursor/Grok, GPT e Gemini (o Gabriel faz o login). Para cada um: se a chave cobra à parte, se só dá acesso a automações e conexões, e o que o plano já inclui. Explicar ao Gabriel, salvar na BASE do Vega e escrever um documento fácil para ele | — | pendente (pedido 2026-10-29 ~18h45) |
 
 ## Decisões
 - Um Grok Bot = uma linha em `painel.agents` (`kind = grok_bot`) com slug próprio. Cada bot usa o próprio `A2A_AGENT_SLUG` e só puxa os comandos dele (`pull_commands` já filtra por slug). Assim o dado deixa de ser único.
@@ -53,6 +53,11 @@
 - Os slugs fixos dos centrais são `grok-machine`, `grok-task-giver`, `grok-vega-chat` e `grok-vega-retro`. O `grok-bot-1` atual vira `legacy` e é o destino reserva enquanto os quatro não se registram.
 
 ## Histórico
+- 2026-10-29 ~21h: **D1c, galáxia e nomes** (branch `feat/frota-galaxia`).
+  - A Galáxia substitui a constelação: sol = Vega, estações de batalha = bots centrais, estações do Vega com naves, planetas = projetos, estações e luas = bots e agentes. As 13 peças foram geradas no GPT pelo navegador e trazidas sem download (lidas da página).
+  - Nomes concisos garantidos: banco (gatilho `trg_agents_nome_limpo`, INFRA-D1-003) e tela (`nomeDeExibicao`).
+  - Voz do Vega pela sessão D2 (`vega-voz`), já na main.
+  - Roteiro do Antigravity revisto (D1b: vídeos com Veo, zoom, cartão flutuante, mapa de sistemas).
 - 2026-10-29 ~19h40: T3 a T9 feitos e no ar.
   - Pedidos novos do Gabriel no meio do trabalho, todos aplicados:
     - logo de cada ferramenta e nome real do chat ou da tarefa, também na visão por projeto, na órbita e nos cartões;

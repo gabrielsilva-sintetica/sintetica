@@ -37,6 +37,7 @@ export const ARQUIVOS_DA_BASE = [
   "docs/integracoes/frontend.md",
   "docs/ambiente/INFRAESTRUTURA.md",
   "docs/ambiente/ENV_E_CHAVES.md",
+  "docs/ambiente/CHAVES_DE_API_POR_SERVICO.md",
   "services/agente/instrucoes/GUIA_DO_BANCO.md",
   "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
   "services/agente/instrucoes/FROTA_DO_GROK.md",

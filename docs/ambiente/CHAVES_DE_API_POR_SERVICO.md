@@ -1,57 +1,52 @@
 # Chaves de API por serviço: o que cada uma é, o que custa e para que serve
 
-> Para o Gabriel e para o Vega (a seção 5 entra na BASE pelo `ACESSOS_E_CAMINHOS.md`). Só nomes de variável, nunca valores.
->
-> Estudo de 2026-10-29. "Conferido" = visto na conta ou testado; "[não verificado]" = fonte pública, ainda não conferido na conta.
+> Para o Gabriel e para o Vega (entra na BASE). Só nomes de variável, nunca valores.
+> Estudo de 2026-10-29, conferido nas contas pelo navegador. **Regra do Gabriel: nenhuma compra de API nem de crédito. Tudo fica configurado para quando ele decidir faturar.**
 
 ## 1. A regra que vale para quase todos
-Assinatura do app (Claude Max, ChatGPT Plus/Pro, Google AI Pro, SuperGrok) e chave de API são **duas contas diferentes**:
-- **Assinatura** = uso pela interface (site, app, Claude Code interativo), com teto por semana ou por hora.
-- **Chave de API** = uso por programa (o Vega, um script, um bot), **cobrado por token**, à parte.
+**Assinatura e chave de API são duas contas diferentes:**
+- a **assinatura** (Claude Max, ChatGPT Plus, Google AI Pro, SuperGrok, Cursor Super) dá uso pela interface, com teto semanal ou por hora;
+- a **chave de API** dá uso por programa (o Vega, um script, um bot) e é **cobrada por requisição**, em tokens, à parte.
 
-Há duas exceções:
-- Alguns planos dão um **crédito mensal de API** (Claude Max).
-- No Cursor, a "chave de API" serve para **disparar agentes** que gastam o uso do plano.
+Há três tipos de "chave":
+1. **Chave de modelo, paga por requisição:** Anthropic, OpenAI, Gemini (fora do nível gratuito) e xAI. Cada chamada custa.
+2. **Chave que gasta o plano:** Cursor. Dispara agentes que consomem o uso semanal do plano e, depois, os créditos da conta.
+3. **Chave de acesso (conexão), sem custo de modelo:** GitHub, Google Drive, Vercel, Fly e Supabase. Só dá permissão para ler, gravar e publicar.
 
-## 2. Serviço por serviço
-| Serviço | Variável | O que a chave faz | Quem paga | Conferido |
+## 2. Serviço por serviço (conferido nas contas)
+| Serviço | Variável | Tipo | Como funciona a cobrança | Estado em 2026-10-29 |
 |---|---|---|---|---|
-| **Anthropic (Claude)** | `ANTHROPIC_API_KEY` | É a do **Vega** (o agente do painel) e de qualquer automação com a API do Claude ou o Agent SDK | Cobrança por token no **Console da Anthropic**, separada do Claude Max. O Max inclui um **crédito mensal de API**, que vale para app próprio, Agent SDK e `claude -p` com chave do Console ligado. Não vale para o Claude Code interativo nem para o app. O crédito não acumula de um mês para o outro [valor exato não verificado] | chave em uso pelo Vega (Fly); o gasto aparece na tela Custos e no teto por usuário |
-| **Claude Code (assinatura)** | nenhuma (login `claude /login`) | Agente de código no terminal, contas do rodízio | Assinatura Max (limite de 5 h e semanal); não usa a chave de API | sim (rodízio `a2a contas`) |
-| **Cursor** | `CURSOR_API_KEY` | **Não é chave de modelo:** dispara e controla os **Cloud Agents** (VM do Cursor que edita o repositório e abre PR), lista modelos e repositórios | Gasta o **uso incluído do plano Super** (semanal) e, depois, os **créditos** da conta (US$ 27,32 em 29/10, com auto top-up). O limite de uso adicional está "Not set" | sim: `/v1/me`, `/v1/models`, `/v1/repositories` respondem; disparar exige trocar o Privacy Mode (Legacy) |
-| **xAI (Grok API)** | `XAI_API_KEY` (ainda não criada) | Modelos Grok por programa (texto, imagem do Grok Imagine). Criada na mesma tela do Cursor (tipo "Grok API", `xai-…`) ou no console.x.ai | Cobrança por token no console.x.ai, **separada do SuperGrok**. A assinatura dá o uso no grok.com e nos apps, não tokens de API [não verificado no console] | a tela de chaves mostra uma chave "Grok App Preview" (Grok API) criada em 15/09 |
-| **OpenAI (GPT)** | `OPENAI_API_KEY` (não existe ainda) | Modelos GPT por programa | Cobrança por token na **plataforma da OpenAI** (platform.openai.com), pré-paga, **separada do ChatGPT Plus/Pro**. Nenhum plano do ChatGPT inclui API [conferir na conta] | falta o Gabriel entrar na plataforma |
-| **Google (Gemini API)** | `GEMINI_API_KEY` (não existe ainda) | Modelos Gemini por programa (texto, imagem, vídeo) | Chave do Google AI Studio grátis, com limite. O nível grátis pode ser usado para treinar os modelos do Google; o pago, por token, não. O Google AI Pro/Ultra pode dar crédito mensal do Google Developer Program [fontes divergem] | falta o Gabriel entrar no AI Studio |
-| **Google (Drive)** | `GOOGLE_DRIVE_CLIENT_ID`, `_SECRET`, `_REFRESH_TOKEN` | **Acesso**, não modelo: o painel e o Vega leem e gravam no Drive | Grátis | sim |
-| **GitHub** | `GITHUB_TOKEN` / `GITHUB_READ_TOKEN` | **Acesso** aos repositórios (ler, escrever, PR). O 2FA da conta tem códigos de recuperação no Vault (`github_sintetica_recovery_codes`) | Grátis | sim |
-| **Vercel** | `VERCEL_TOKEN` | **Acesso**: publicar e ler os deploys da interface | Plano da Vercel | sim |
-| **Fly** | `FLY_API_TOKEN` | **Acesso**: publicar a API e o Vega | Uso da máquina | sim |
-| **Supabase** | `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `PAINEL_DATABASE_URL` | **Acesso** ao banco do painel (os Grok Bots pelas funções RPC) | Plano do Supabase | sim |
+| **Anthropic (Claude API)** | `ANTHROPIC_API_KEY` | modelo, por requisição | Console da Anthropic, por token, separado do Claude Max. O Max inclui um **crédito mensal de API**: vale para app próprio, Agent SDK e `claude -p`; não vale para o Claude Code interativo nem para o app; não acumula de um mês para o outro [valor exato não conferido no Console] | em uso pelo Vega (Fly). Gasto na tela Custos e no teto por usuário (Bruno: US$ 5/dia, US$ 20/mês) |
+| **Claude Code** (assinatura) | nenhuma (`claude /login`) | assinatura | limite de 5 h e semanal do Max; não usa chave de API | rodízio de contas (`a2a contas`) |
+| **Cursor (Cloud Agents)** | `CURSOR_API_KEY` | gasta o plano | Usa o **uso semanal incluído no plano Super** e depois os **créditos** (US$ 27,32 em 29/10, auto top-up). "Monthly additional usage limit" = Not set. A chave não é de modelo: dispara e controla os agentes (VM do Cursor que edita o repositório e abre PR) | chave `sintetica-painel-cloud-agents` (sem expiração) no env, no Fly e no Grok. Disparar agente exige trocar **Privacy Mode (Legacy)** para **Privacy Mode** |
+| **Google Gemini API** | `GEMINI_API_KEY` | modelo, por requisição; **nível gratuito** | Google AI Studio (conta gabrielsilva@sinteticasolutions.com.br, projeto `gen-lang-client-0846948778`):<br>- **nível gratuito**, com limite por minuto e por dia e sem cobrança;<br>- no gratuito, o Google pode usar os pedidos para treinar os modelos (não mande dado sensível);<br>- **faturamento: nenhuma conta**. Com faturamento, passa a ser **pré-pago**, com limites maiores e modelos exclusivos | chave "Default Gemini API Key" validada (60 modelos: `gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-image`, `gemini-3-flash-preview`…) no env privado, no Fly (staged) e nos `.env` do Grok. **Pronta e grátis** |
+| **OpenAI API** | `OPENAI_API_KEY` | modelo, por requisição, **pré-pago** | Plataforma da OpenAI (organização **Personal**):<br>- crédito **US$ 0,00**, sem forma de pagamento e sem "credit grants";<br>- a própria página diz "API credits are separate from ChatGPT": o ChatGPT Plus não inclui API;<br>- sem crédito, qualquer chamada de modelo falha | chave `sintetica-painel` criada (Default project, sem expiração). **O valor ainda não foi gravado:** a janela "Save your key" ficou aberta para o Gabriel copiar. Existe outra organização, "ASSISTENTE MAXIMO"; não foi aberta |
+| **xAI (Grok API)** | `XAI_API_KEY` (não criada) | modelo, por requisição | console.x.ai, por token, separado do SuperGrok (a assinatura dá o grok.com e os apps, não tokens). A mesma tela de chaves do Cursor (grok.com/dashboard) cria chave do tipo "Grok API" | há uma chave antiga "Grok App Preview"; nenhuma nova criada (a frota usa o Grok pelo app) |
+| **GitHub** | `GITHUB_TOKEN` / `GITHUB_READ_TOKEN` | acesso | grátis | em uso. 2FA ligado; códigos de recuperação no Vault (`github_sintetica_recovery_codes`) |
+| **Google Drive** | `GOOGLE_DRIVE_*` | acesso (OAuth) | grátis | em uso |
+| **Vercel**, **Fly**, **Supabase** | `VERCEL_TOKEN`, `FLY_API_TOKEN`, `A2A_SUPABASE_*`, `PAINEL_DATABASE_URL` | acesso | plano de cada serviço (hospedagem), não por requisição de modelo | em uso |
 
-## 3. Três tipos de "chave", na prática
-1. **Chave de modelo, cobrada por token:** Anthropic, OpenAI, xAI e Gemini. Cada chamada custa. Precisa de teto e de acompanhamento (tela Custos para o Vega).
-2. **Chave que usa o plano:** Cursor. Dispara trabalho que consome o uso semanal do plano e depois os créditos. Precisa de limite de uso adicional definido.
-3. **Chave de acesso:** GitHub, Drive, Vercel, Fly e Supabase. Não gera custo de modelo, só dá permissão para ler, gravar e publicar.
-
-## 4. O que fazer a seguir
+## 3. O que fazer quando quiser ligar (decisão do Gabriel)
+- **OpenAI:** adicionar crédito em Billing da organização Personal (pré-pago, valor que escolher) e definir "Usage limits" (orçamento mensal). A chave já existe.
+- **Gemini:** em AI Studio → Faturamento, "Configurar faturamento", pré-pago. Até lá, o nível gratuito atende teste e uso leve.
 - **Cursor:**
-  - trocar o Privacy Mode (Legacy) para "Privacy Mode", em Settings → Privacy;
-  - definir o limite mensal de uso adicional, em Overview → Edit, para os Cloud Agents não cobrarem além do plano sem aviso.
-- **OpenAI e Gemini:** o Gabriel entra em platform.openai.com e aistudio.google.com no navegador do Claude Code. Eu confiro o saldo e o que a conta inclui, crio a chave (se ele quiser API) e gravo do mesmo jeito que a do Cursor:
-  - env privado;
-  - Fly, se o painel for usar;
-  - Grok Machine, para os bots.
-- **xAI:** criar a `XAI_API_KEY` só quando um bot ou o Vega for chamar o Grok por programa. Hoje a frota usa o Grok pelo app.
+  - trocar o Privacy Mode (Legacy);
+  - definir o limite mensal de uso adicional (Overview → Edit), para os Cloud Agents não cobrarem além do plano sem aviso.
+- **xAI:** criar a `XAI_API_KEY` só quando algo for chamar o Grok por programa.
 
-## 5. Para o Vega (regra de uso)
-- Antes de propor algo que chama modelo por API (OpenAI, Gemini, xAI), confira se a chave existe (`printenv NOME`) e diga o custo provável.
-- Para trabalho barato, prefira os **agentes de navegador**: Grok, Gemini, ChatGPT e Claude na web, pelos bots de tarefa. Eles usam a assinatura, não a API.
-- Cloud Agents do Cursor gastam o plano do Cursor. Em volume, avise o Gabriel do uso semanal.
-- Chave nova vai sempre pelo **Grok Machine** (`pedir_ao_bot_central`, `role = machine`) para chegar a todos os bots. No Git e nos MDs, só o nome.
+## 4. Para o Vega (regra de uso)
+- Antes de propor algo que chama modelo por API, confira se a chave existe e tem saldo (OpenAI sem crédito falha). Diga o custo provável.
+- **Ordem do mais barato para o mais caro:**
+  1. agentes de navegador (Grok, Gemini, ChatGPT e Claude na web), pela assinatura e pelos bots de tarefa;
+  2. Gemini API no nível gratuito;
+  3. Cursor Cloud, que gasta o plano;
+  4. as APIs pagas por requisição.
+- **Nunca compre** crédito, plano ou recarga, nem ligue faturamento: é decisão do Gabriel.
+- Chave nova vai pelo **Grok Machine** (`pedir_ao_bot_central`, `role = machine`) para chegar a todos os bots. No Git e nos MDs, só o nome.
 
 ## Fontes
-- Anthropic, assinatura e API separadas, crédito de API do Max: support.claude.com (artigos de planos e cobrança); smartscope.blog/en/blog/claude-max-monthly-api-credits-uses-2026 [valores não verificados].
-- OpenAI, API separada do ChatGPT: activepieces.com/blog/openai-api-pricing-2026-cost-per-model-compared; krater.ai/blog/chatgpt-pricing.
-- Gemini, AI Studio grátis e créditos do plano: geotoolbox.ai/blog/gemini-pricing; techcabal.com/2026/06/05/google-ai-subscription-plans-explained.
-- xAI, SuperGrok e API separados: radar.apideck.com/blog/how-to-get-your-grok-xai-api-key; saascrmreview.com/grok-pricing.
-- Cursor: conta conferida em grok.com/dashboard e na API v1 (`docs/integracoes/cursor.md`, seção 1b).
+- Contas conferidas no navegador em 2026-10-29:
+  - OpenAI: Billing, Credit grants e API keys;
+  - Google AI Studio: API keys, Faturamento e Limite de taxa;
+  - Cursor/Grok: Overview e API keys.
+- Públicas, para o que não aparece na conta: support.claude.com (planos e cobrança); docs do Cursor (Cloud Agents API, Origin); páginas de preço da OpenAI, do Gemini e da xAI.
