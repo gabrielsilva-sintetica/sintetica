@@ -14,6 +14,11 @@
   - Sons ampliados (ficha, cursor, power-up, laser, hiperespaço, sonar) e anúncios da esteira pela voz do navegador: You win, Round two, Perfect, K.O., New challenger. Não são gravações de jogo.
   - Kit do Grok com `a2a cliente` e `a2a crm` (CLI, 49 testes) e docs sem a regra antiga "nada de cliente".
 
+- **Depois (2026-10-28 ~22h30, `a26bee5`):**
+  - Botões "Mandar para o Cursor" e "Rodar no Colab" (`features/tarefas/AcoesDeAgente.tsx`) na tarefa aberta e na gaveta do packet. Só aparecem quando fazem sentido, com animação. Com packet enviável, `POST /v1/painel/packets/{code}/send {to}`; sem packet, o Vega flutuante recebe o pedido (`pedirAoVega` em `lib/foco-do-vega.ts`). O Cursor Cloud Agent só é acionado pelo Grok ao receber `delegate_cursor`; o botão é o gatilho manual que o Gabriel pediu.
+  - `Seletor` em `packages/ui` no lugar de todo `<select>` nativo. Regra do Gabriel: nada de controle padrão do navegador; tudo na identidade.
+  - Sugestões vivas no Chat (`GET /v1/painel/chat/suggestions`, `sugestoes.rs`): acontecimentos do painel e pedidos repetidos. O banco local de teste (`painel-api-postgres-test`, `painel_test`) estava sem as migrations de 23h a 26h; foram aplicadas à mão.
+
 ## 2. Decisões e o porquê
 - **Tabelas de verdade e regra no SQL** — a esteira precisa de etapa validada, ordem e ligação com projetos; o Grok usa as mesmas funções por RPC.
 - **Cliente = empresa; projeto = trabalho** — as tarefas do Vega para um cliente são as tarefas dos projetos ligados (`client_id`); nada duplicado.
