@@ -17,17 +17,21 @@ use std::sync::{Arc, Mutex};
 const PASTA: &str = "pasta-padrao";
 const FOLDER: &str = "application/vnd.google-apps.folder";
 
+type Cabecalhos = Vec<(String, String)>;
+/// Uma chamada ao Google falso: caminho+consulta, cabeçalhos de interesse e corpo.
+type Chamada = (String, Cabecalhos, Vec<u8>);
+
 #[derive(Default)]
 struct Estado {
     // método, caminho+consulta, cabeçalhos de interesse (origin, x-upload-content-length, x-upload-content-type), corpo
-    chamadas: Vec<(String, String, Vec<(String, String)>, Vec<u8>)>,
+    chamadas: Vec<(String, String, Cabecalhos, Vec<u8>)>,
 }
 
 #[derive(Clone, Default)]
 struct Google(Arc<Mutex<Estado>>);
 
 impl Google {
-    fn chamadas(&self, metodo: &str, prefixo: &str) -> Vec<(String, Vec<(String, String)>, Vec<u8>)> {
+    fn chamadas(&self, metodo: &str, prefixo: &str) -> Vec<Chamada> {
         self.0
             .lock()
             .unwrap()
@@ -60,15 +64,16 @@ async fn google(
     headers: HeaderMap,
     corpo: Bytes,
 ) -> Response {
-    let interesse: Vec<(String, String)> = ["origin", "x-upload-content-length", "x-upload-content-type"]
-        .iter()
-        .filter_map(|h| {
-            headers
-                .get(*h)
-                .and_then(|v| v.to_str().ok())
-                .map(|v| (h.to_string(), v.to_string()))
-        })
-        .collect();
+    let interesse: Vec<(String, String)> =
+        ["origin", "x-upload-content-length", "x-upload-content-type"]
+            .iter()
+            .filter_map(|h| {
+                headers
+                    .get(*h)
+                    .and_then(|v| v.to_str().ok())
+                    .map(|v| (h.to_string(), v.to_string()))
+            })
+            .collect();
     g.0.lock().unwrap().chamadas.push((
         metodo.to_string(),
         uri.to_string(),
@@ -123,12 +128,14 @@ async fn api_com_drive(root: Option<&str>) -> (comum::Api, Google) {
 /// Usuário de teste com login real; devolve (nome, cookie).
 async fn entrar(api: &comum::Api) -> (String, String) {
     let nome = format!("drive-{}", comum::sufixo());
-    sqlx::query("INSERT INTO painel.panel_users (username, password_hash, role) VALUES ($1, $2, 'admin')")
-        .bind(&nome)
-        .bind(hash_senha("senha-de-teste-123").unwrap())
-        .execute(&api.pool)
-        .await
-        .unwrap();
+    sqlx::query(
+        "INSERT INTO painel.panel_users (username, password_hash, role) VALUES ($1, $2, 'admin')",
+    )
+    .bind(&nome)
+    .bind(hash_senha("senha-de-teste-123").unwrap())
+    .execute(&api.pool)
+    .await
+    .unwrap();
     let r = api
         .http
         .post(format!("{}/v1/painel/auth/login", api.base))
@@ -187,10 +194,21 @@ async fn sem_credencial_do_drive_as_duas_rotas_respondem_503_com_os_nomes_que_fa
     assert_eq!(st, StatusCode::SERVICE_UNAVAILABLE, "{v}");
     assert_eq!(v["error"]["code"], "service_unavailable");
     let msg = v["error"]["message"].as_str().unwrap();
-    for nome in ["GOOGLE_DRIVE_CLIENT_ID", "GOOGLE_DRIVE_CLIENT_SECRET", "GOOGLE_DRIVE_REFRESH_TOKEN"] {
+    for nome in [
+        "GOOGLE_DRIVE_CLIENT_ID",
+        "GOOGLE_DRIVE_CLIENT_SECRET",
+        "GOOGLE_DRIVE_REFRESH_TOKEN",
+    ] {
         assert!(msg.contains(nome), "{msg}");
     }
-    let (st, v) = post(&api, Some(&cookie), "drive/upload-url", json!({"name": "a.mp4"}), None).await;
+    let (st, v) = post(
+        &api,
+        Some(&cookie),
+        "drive/upload-url",
+        json!({"name": "a.mp4"}),
+        None,
+    )
+    .await;
     assert_eq!(st, StatusCode::SERVICE_UNAVAILABLE, "{v}");
     assert_eq!(v["error"]["code"], "service_unavailable");
 }
@@ -202,7 +220,14 @@ async fn sem_cookie_de_sessao_as_rotas_respondem_401_e_o_google_nao_e_chamado() 
     let (st, v) = get(&api, None, "drive/files").await;
     assert_eq!(st, StatusCode::UNAUTHORIZED, "{v}");
     assert_eq!(v["error"]["code"], "unauthorized");
-    let (st, _) = post(&api, None, "drive/upload-url", json!({"name": "a.mp4"}), None).await;
+    let (st, _) = post(
+        &api,
+        None,
+        "drive/upload-url",
+        json!({"name": "a.mp4"}),
+        None,
+    )
+    .await;
     assert_eq!(st, StatusCode::UNAUTHORIZED);
     assert_eq!(g.total(), 0);
 }
@@ -212,7 +237,12 @@ async fn sem_cookie_de_sessao_as_rotas_respondem_401_e_o_google_nao_e_chamado() 
 async fn files_lista_a_pasta_pedida_no_formato_da_porta_interna() {
     let (api, g) = api_com_drive(Some(PASTA)).await;
     let (_, cookie) = entrar(&api).await;
-    let (st, v) = get(&api, Some(&cookie), "drive/files?folder=pasta-filha&limit=2&page_token=pag-1").await;
+    let (st, v) = get(
+        &api,
+        Some(&cookie),
+        "drive/files?folder=pasta-filha&limit=2&page_token=pag-1",
+    )
+    .await;
     assert_eq!(st, StatusCode::OK, "{v}");
     assert_eq!(v["folder_id"], "pasta-filha");
     assert_eq!(v["default_folder"], false);
@@ -228,7 +258,11 @@ async fn files_lista_a_pasta_pedida_no_formato_da_porta_interna() {
     assert_eq!(consultas.len(), 1);
     assert!(consultas[0].0.contains("pasta-filha"), "{}", consultas[0].0);
     assert!(consultas[0].0.contains("pageSize=2"), "{}", consultas[0].0);
-    assert!(consultas[0].0.contains("pageToken=pag-1"), "{}", consultas[0].0);
+    assert!(
+        consultas[0].0.contains("pageToken=pag-1"),
+        "{}",
+        consultas[0].0
+    );
 }
 
 #[tokio::test]
@@ -298,7 +332,10 @@ async fn upload_url_abre_a_sessao_retomavel_devolve_so_a_url_e_audita_sem_a_url(
     .unwrap();
     assert_eq!(ator, nome);
     assert_eq!(alvo.as_deref(), Some(arquivo.as_str()));
-    assert!(!dados.to_string().contains("sessao-1"), "a URL da sessão não vai ao audit_log: {dados}");
+    assert!(
+        !dados.to_string().contains("sessao-1"),
+        "a URL da sessão não vai ao audit_log: {dados}"
+    );
     assert_eq!(dados["size"], 52_428_800u64);
 }
 
@@ -306,11 +343,21 @@ async fn upload_url_abre_a_sessao_retomavel_devolve_so_a_url_e_audita_sem_a_url(
 async fn upload_url_sem_pasta_nem_tipo_usa_a_pasta_padrao_e_octet_stream() {
     let (api, g) = api_com_drive(Some(PASTA)).await;
     let (_, cookie) = entrar(&api).await;
-    let (st, v) = post(&api, Some(&cookie), "drive/upload-url", json!({"name": "dados.bin"}), None).await;
+    let (st, v) = post(
+        &api,
+        Some(&cookie),
+        "drive/upload-url",
+        json!({"name": "dados.bin"}),
+        None,
+    )
+    .await;
     assert_eq!(st, StatusCode::CREATED, "{v}");
     assert_eq!(v["folder_id"], PASTA);
     let (_, cab, corpo) = &g.chamadas("POST", "/upload/drive/v3/files?uploadType=resumable")[0];
-    assert!(cab.contains(&("x-upload-content-type".to_string(), "application/octet-stream".to_string())));
+    assert!(cab.contains(&(
+        "x-upload-content-type".to_string(),
+        "application/octet-stream".to_string()
+    )));
     assert!(!cab.iter().any(|(k, _)| k == "x-upload-content-length"));
     let meta: Value = serde_json::from_slice(corpo).unwrap();
     assert_eq!(meta["parents"], json!([PASTA]));

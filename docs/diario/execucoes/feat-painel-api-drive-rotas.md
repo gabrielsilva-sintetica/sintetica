@@ -16,9 +16,9 @@
 - A URL da sessão é credencial de envio: não vai ao `audit_log`.
 - Sem `Idempotency-Key` (é da porta interna); cada chamada abre uma sessão nova.
 
-## Não verificado (ambiente)
-- **Nada compilou nem rodou aqui:** a VM tem rustc 1.85.1 (dependências pedem 1.88/1.89), sem `rustup`, sem `rustfmt` e sem Postgres (`PAINEL_DATABASE_URL`). Rodar onde houver toolchain do `rust-toolchain.toml` e o banco: `cargo test -p painel-api --test painel_drive` e `cargo fmt --check`.
-- Suposições a conferir no teste: o nome do parâmetro `pageToken` no fake e a forma `{error:{code,message}}` do envelope.
+## Verificado (2026-10-29, Claude Code na máquina do Gabriel, rustc 1.98, Postgres de teste `painel-api-postgres-test`)
+- `cargo check --tests` limpo; `cargo test -p painel-api` inteiro passa (os 8 de `painel_drive` e os 12 de `interno_drive` incluídos). As duas suposições (nome `pageToken` e o envelope de erro) estavam certas.
+- `rustfmt` nos dois arquivos novos e o `clippy::type_complexity` do teste resolvido com os apelidos `Cabecalhos` e `Chamada`; `clippy` sem aviso em `painel_drive`.
 
 ## RETOMADA
-Próximo ato: em máquina com Rust ≥ 1.89 e Postgres de teste, rodar `cargo fmt`, `cargo clippy -p painel-api` e `cargo test -p painel-api --test painel_drive --test interno_drive`; corrigir o que aparecer; só então fazer o merge (agente de merge).
+Pronto para o merge na main. Publicar a API depois (`bash infra/deploy.sh`). A interface ainda não chama as duas rotas: a tela do Drive é trabalho à parte.

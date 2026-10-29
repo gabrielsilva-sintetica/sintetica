@@ -14,9 +14,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
-use crate::{
-    audit::gravar_audit_log, drive, erro::AppError, usuarios::UsuarioDaSessao, AppState,
-};
+use crate::{audit::gravar_audit_log, drive, erro::AppError, usuarios::UsuarioDaSessao, AppState};
 
 pub fn rotas() -> Router<AppState> {
     Router::new()
