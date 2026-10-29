@@ -6,8 +6,9 @@
 > **Pedido do Gabriel:** "Agora há material de todos, pesquise qualquer coisa que puder somar para enriquecer a plataforma."
 
 ## RETOMADA (leia isto primeiro)
-- **2026-10-28 ~21h (Brasília): pesquisa gravada em produção e nos 12 Docs "00 Contexto"; MD de oportunidades escrito; branch na main com push. FALTA a conferência na tela:** o navegador do app abriu no login (sessão de produção não salva) e o agente não digita a senha.
-- **Próximo ato:** com o Gabriel logado no navegador do app, abrir `/clientes/crm` (cartões e gaveta da Allhands, Colabor e Piemonte), `/clientes/grupo-colabor` (abas Pesquisa e Atividades) e `/clientes/iocus` (aba Pesquisa); capturas 1440×900 por SendUserFile; marcar T8.
+- **C2g CONCLUÍDA em 2026-10-28 (noite, Brasília), conferida no ar com o login do Gabriel.** Pesquisa em produção e nos 12 Docs "00 Contexto"; MD de oportunidades escrito; main com push. Capturas em `docs/diario/execucoes/capturas/c2g-no-ar/` (6).
+- **Próximo ato (fora desta branch):** o Gabriel decide o que entra de `docs/integracoes/clientes-pesquisa-oportunidades.md`.
+- Antes do login: o navegador do app abriu na tela de login; o Gabriel entrou e a conferência foi feita em seguida.
 
 ## Ler / Touch / Do not touch
 - **Ler:** MD C2 (RETOMADA, D1–D7), memórias `2026-10-28--claude-code--clientes-crm.md` e `--drive-clientes.md`, `supabase/scripts/clientes_crm_dados.py`, `contexto/06_...`, `contexto/projetos/*.md`.
@@ -26,7 +27,10 @@
 - [x] T5. Produção (`INFRA-C2g-001`), conferida por consulta: 12 `research_md`, 11 `context_md` (IOCUS mantida), 7 negócios com dores, oferta e próximo passo, etapas e temperaturas iguais às de antes, 37 atividades novas (12 de pesquisa e 25 tarefas com prazo).
 - [x] T6. Drive: seção "Pesquisa (gerada pelo agente, 28/10/2026)" no fim dos 12 Docs, conferida pelo export (aparece uma vez em cada). Script `drive_pesquisa.py` no scratchpad, idempotente (troca a seção). Armadilha: o export troca "í" por `&iacute;`, por isso o marcador ficou sem acento; a ALL HANDS duplicou na primeira rodada de teste e foi restaurada do backup.
 - [x] T7. `docs/integracoes/clientes-pesquisa-oportunidades.md` (integrações, campos, rotinas do Vega, Allhands como canal); linha no README da pasta; `clientes-crm.md` e `supabase/scripts/README.md` atualizados.
-- [ ] T8. **Conferência no ar com capturas: NÃO FEITA.** O navegador do app abriu no login; falta o Gabriel entrar.
+- [x] T8. Conferido no ar (1440×900, capturas em `capturas/c2g-no-ar/`):
+  - `/clientes/crm`: cartões com os próximos passos novos e 4 tarefas abertas por negócio; etapas e temperaturas iguais às de antes. A gaveta da Allhands mostra o próximo passo e as dores novas.
+  - `/clientes/grupo-colabor`: o resumo novo no herói; a aba Pesquisa com as fontes em link; o contador "Tarefas comerciais 4"; a linha do tempo com as tarefas novas (selo Vega e prazo) e a atividade de pesquisa.
+  - `/clientes/iocus`: a aba Pesquisa com o parque, o mercado, a expansão e os riscos.
 - [x] T9. Memória `docs/memorias/2026-10-28--claude-code--clientes-pesquisa.md`, commit, main por fast-forward e push.
 
 ## Sessões
