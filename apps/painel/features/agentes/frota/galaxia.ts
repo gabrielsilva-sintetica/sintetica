@@ -153,11 +153,21 @@ export function montarGalaxia(f: Frota): Sistema[] {
         vazio: g.membros.length === 0,
       };
     });
-    // estações do Vega: duas, entre o sol e os planetas, cada uma servindo metade dos planetas
-    const estacoes: EstacaoDoVega[] = [
-      { id: 'vega-leste', x: CX + 268, y: CY - 18, destinos: planetas.filter((p) => p.x >= CX && !p.vazio).map((p) => p.chave) },
-      { id: 'vega-oeste', x: CX - 268, y: CY + 18, destinos: planetas.filter((p) => p.x < CX && !p.vazio).map((p) => p.chave) },
-    ];
+    // estações do Vega: duas, nos dois maiores vãos entre as estações de batalha (nada se sobrepõe); cada planeta com
+    // agentes recebe naves da estação mais perto
+    const angulos = comandos.length && s === 0 ? comandos.map((c) => Math.atan2((c.y - CY) / 0.8, c.x - CX)).sort((a, b) => a - b) : [0, Math.PI];
+    const vaos = angulos.map((a, i) => {
+      const prox = i + 1 < angulos.length ? angulos[i + 1]! : angulos[0]! + 2 * Math.PI;
+      return { meio: (a + prox) / 2, tamanho: prox - a };
+    });
+    vaos.sort((a, b) => b.tamanho - a.tamanho);
+    const posicoes = vaos.slice(0, 2).map((v) => ({ x: CX + 272 * Math.cos(v.meio), y: CY + 272 * Math.sin(v.meio) * 0.8 }));
+    const estacoes: EstacaoDoVega[] = posicoes.map((pos, i) => ({ id: `vega-${i + 1}`, ...pos, destinos: [] }));
+    for (const p of planetas) {
+      if (p.vazio) continue;
+      const perto = estacoes.reduce((m, e) => (Math.hypot(e.x - p.x, e.y - p.y) < Math.hypot(m.x - p.x, m.y - p.y) ? e : m), estacoes[0]!);
+      perto.destinos.push(p.chave);
+    }
     sistemas.push({ nome: s === 0 ? 'Sistema Sintetica' : `Sistema ${s + 1}`, comandos: s === 0 ? comandos : [], estacoes, planetas });
   }
   return sistemas;
