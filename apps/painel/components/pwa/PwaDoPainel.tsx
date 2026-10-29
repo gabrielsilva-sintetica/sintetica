@@ -5,6 +5,7 @@
 // Montado no layout raiz para não perder o `beforeinstallprompt`, que o Chrome dispara uma vez por carregamento.
 
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
 import { Button, Dialog } from '@painel/ui';
 import { Download, MoreVertical, Share, SquarePlus, X } from 'lucide-react';
 import {
@@ -54,6 +55,7 @@ export function PwaDoPainel() {
     };
   }, []);
 
+  const rota = usePathname();
   const evento = useSyncExternalStore(assinar, eventoGuardado, () => null);
   const [montado, setMontado] = useState(false);
   const [movel, setMovel] = useState(false);
@@ -89,7 +91,9 @@ export function PwaDoPainel() {
   }, []);
 
   const caminho = caminhoDeInstalacao({ instalado, temEvento: !!evento, ios });
-  if (!montado || !movel || dispensado || caminho === 'installed') return null;
+  // No Chat o cartão cobriria o campo de digitação: lá ele não aparece.
+  const noChat = rota === '/chat' || !!rota?.startsWith('/chat/');
+  if (!montado || !movel || dispensado || noChat || caminho === 'installed') return null;
 
   function instalar() {
     const e = eventoGuardado();

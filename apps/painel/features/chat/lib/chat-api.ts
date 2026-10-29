@@ -26,6 +26,7 @@ export function mapearConversaDaLista(o: Obj): ChatThread {
   return {
     id: str(o.id),
     title: str(o.title).trim() || 'Nova conversa',
+    project: str(o.project).trim() || undefined,
     description: str(o.description).trim() || undefined,
     createdAt: str(o.created_at),
     updatedAt: str(o.updated_at) || str(o.created_at),
@@ -95,9 +96,15 @@ export async function listarConversas(signal?: AbortSignal): Promise<ChatThread[
   return lista.filter(eObj).map(mapearConversaDaLista);
 }
 
-/** `titulo` opcional (o Vega flutuante nomeia pela tela e pelo card); sem ele, o título vem da primeira mensagem. */
-export async function criarConversa(titulo?: string): Promise<ChatThread> {
-  const criada = await apiRequest<Obj>('chat/threads', { method: 'POST', json: titulo ? { title: titulo.slice(0, 60) } : {} });
+/**
+ * `titulo` opcional (o Vega flutuante nomeia pela tela e pelo card); sem ele, o título vem da primeira mensagem.
+ * `projeto` (slug) liga a conversa a um projeto: ela entra na pasta do projeto e o Vega recebe o projeto como contexto.
+ */
+export async function criarConversa(titulo?: string, projeto?: string): Promise<ChatThread> {
+  const corpo: Record<string, string> = {};
+  if (titulo) corpo.title = titulo.slice(0, 60);
+  if (projeto) corpo.project = projeto;
+  const criada = await apiRequest<Obj>('chat/threads', { method: 'POST', json: corpo });
   if (!eObj(criada) || !str(criada.id)) {
     throw new ApiError('A API devolveu uma conversa inválida.', { status: 200, code: 'invalid_response' });
   }
@@ -220,4 +227,33 @@ export async function lerPacket(codigo: string, signal?: AbortSignal): Promise<P
       ...(typeof orcamento.max_usd === 'number' ? { max_usd: orcamento.max_usd } : {}),
     },
   };
+}
+
+// ---------------------------------------------------------------- projetos (seletor e pastas)
+export interface ProjetoDoChat {
+  slug: string;
+  nome: string;
+  tipo: string;
+}
+
+/** Projetos ativos para "Nova conversa sobre um projeto" e para nomear as pastas da lista. */
+export async function listarProjetosDoChat(signal?: AbortSignal): Promise<ProjetoDoChat[]> {
+  const corpo = await apiRequest<unknown>('projects', { signal });
+  const itens = Array.isArray(corpo) ? corpo : eObj(corpo) && Array.isArray(corpo.items) ? corpo.items : [];
+  return itens
+    .filter(eObj)
+    .filter((p) => (str(p.status) || 'active') !== 'archived')
+    .map((p) => ({ slug: str(p.slug), nome: str(p.name) || str(p.slug), tipo: str(p.kind) }))
+    .filter((p) => p.slug)
+    .sort((a, b) => (a.tipo === 'client' ? 0 : 1) - (b.tipo === 'client' ? 0 : 1) || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+/** Mensagem de uma conversa de projeto: o pedido vai com o projeto como contexto (o Chat mostra só o pedido). */
+export function mensagemDoProjeto(texto: string, projeto: { slug: string; nome?: string }): string {
+  return [
+    `[Contexto do painel] Conversa do projeto ${projeto.nome ?? projeto.slug} (slug ${projeto.slug}).`,
+    'Responda com os dados deste projeto: tarefas, demandas, execuções, o cliente ligado a ele (Carteira/CRM) e o Drive e o repositório do cliente quando houver.',
+    '',
+    texto.trim(),
+  ].join('\n');
 }

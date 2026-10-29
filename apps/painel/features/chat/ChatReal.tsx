@@ -5,11 +5,15 @@ import React from 'react';
 import { ChatLayout } from './ChatLayout';
 import { useChatReal } from './useChatReal';
 import { useVegaDoChat } from '../../components/vega/useVegaDoChat';
+import { useResource } from '../../lib/use-resource';
+import { listarProjetosDoChat } from './lib/chat-api';
 
 const NOME_DA_CAMADA = { scout: 'Scout', worker: 'Worker', manager: 'Manager' } as const;
 
 export default function ChatReal() {
-  const c = useChatReal();
+  // Projetos para "Sobre um projeto", para as pastas e para o contexto que vai ao Vega nas conversas de projeto.
+  const projetos = useResource({ load: (signal: AbortSignal) => listarProjetosDoChat(signal) });
+  const c = useChatReal({ nomeDoProjeto: (slug) => projetos.data?.find((p) => p.slug === slug)?.nome });
   // O Vega do layout acompanha o turno: pensa, roteia, conclui ou mostra o erro.
   useVegaDoChat({
     transmitindo: c.transmitindo,
@@ -25,6 +29,7 @@ export default function ChatReal() {
       ativaId={c.ativaId}
       onSelecionar={c.selecionar}
       onNova={c.novaConversa}
+      projetos={projetos.data ?? []}
       mensagens={c.mensagens}
       historico={c.conversas.estado === 'carregando' ? { estado: 'carregando', erro: null } : c.historico}
       onRecarregarHistorico={c.recarregarHistorico}

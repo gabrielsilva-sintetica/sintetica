@@ -16,6 +16,8 @@ interface ChatMessageListProps {
   onRejectConfirmation: (actionId: string) => Promise<void> | void;
   onOpenPacket: (packetCode: string) => void;
   etiquetaDoCarregando?: string;
+  /** Nome do projeto da conversa (as sugestões da tela vazia passam a ser sobre ele). */
+  projeto?: string;
 }
 
 export const ChatMessageList: React.FC<ChatMessageListProps> = ({
@@ -26,6 +28,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   onRejectConfirmation,
   onOpenPacket,
   etiquetaDoCarregando,
+  projeto,
 }) => {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -34,7 +37,12 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   }, [messages, isStreaming]);
 
   if (messages.length === 0 && !isStreaming) {
-    return <EmptyChatState onSelectPrompt={onSelectPrompt} />;
+    // Dentro da área que rola: a tela vazia nunca empurra o compositor para fora da caixa.
+    return (
+      <div className={c.transcricao}>
+        <EmptyChatState onSelectPrompt={onSelectPrompt} projeto={projeto} />
+      </div>
+    );
   }
 
   return (

@@ -107,6 +107,8 @@ export interface ChatMessage {
 
 export interface ChatThread {
   id: string;
+  /** Projeto da conversa (slug), quando a conversa é sobre um projeto: vira pasta na lista e contexto para o Vega. */
+  project?: string;
   title: string;
   /** Descrição de execução (R12): o Vega preenche com renomear_conversa. */
   description?: string;

@@ -13,6 +13,7 @@ import {
   lerConversa,
   lerPacket,
   listarConversas,
+  mensagemDoProjeto,
 } from './lib/chat-api';
 import { ATIVIDADE_VAZIA, codigoDePacketDe, detalheDaAcao, novoTurno, reduzirTurno, statusDaConfirmacao, type EventoChat, type Turno } from './lib/eventos';
 import { executarTurno, servidorGravouSoOUsuario, servidorJaGravou } from './lib/turno';
@@ -47,8 +48,13 @@ function usoInicial(gasto: number, ceilingUsd = 0): UsageMetrics {
   };
 }
 
-export function useChatReal() {
+export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string | undefined } = {}) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
+  // Conversas e nomes de projeto lidos dentro dos callbacks sem recriá-los.
+  const threadsRef = useRef<ChatThread[]>([]);
+  threadsRef.current = threads;
+  const nomeDoProjetoRef = useRef(opcoes.nomeDoProjeto);
+  nomeDoProjetoRef.current = opcoes.nomeDoProjeto;
   const [conversas, setConversas] = useState<Carga>({ estado: 'carregando', erro: null });
   const [ativaId, setAtivaId] = useState<string | null>(null);
   const [mensagens, setMensagens] = useState<Record<string, ChatMessage[]>>({});
@@ -178,11 +184,11 @@ export function useChatReal() {
     };
   }, [carregarConversas, selecionar]);
 
-  const novaConversa = useCallback((): Promise<string | null> => {
+  const novaConversa = useCallback((projeto?: string): Promise<string | null> => {
     if (criando.current) return criando.current;
     const trabalho = (async (): Promise<string | null> => {
       try {
-        const t = await criarConversa();
+        const t = { ...(await criarConversa(undefined, projeto)), ...(projeto ? { project: projeto } : {}) };
         if (!vivo.current) return null;
         setThreads((prev) => [t, ...prev.filter((x) => x.id !== t.id)]);
         atualizarMensagens(t.id, () => []);
@@ -192,7 +198,7 @@ export function useChatReal() {
         setAviso(null);
         return t.id;
       } catch (err) {
-        setAviso({ tipo: 'erro', texto: `Não consegui criar a conversa: ${mensagemDeErro(err)}`, tentarDeNovo: () => void novaConversa() });
+        setAviso({ tipo: 'erro', texto: `Não consegui criar a conversa: ${mensagemDeErro(err)}`, tentarDeNovo: () => void novaConversa(projeto) });
         return null;
       } finally {
         criando.current = null;
@@ -380,7 +386,10 @@ export function useChatReal() {
         ...l,
         { id: usuarioMsgId, role: 'user', content: limpo, timestamp: agora(), status: 'done' },
       ]);
-      await rodarTurno(threadId, (sinal) => enviarMensagem(threadId, limpo, sinal), {
+      // Conversa de projeto: o pedido vai com o projeto como contexto (na tela aparece só o pedido).
+      const projeto = threadsRef.current.find((t) => t.id === threadId)?.project;
+      const paraOVega = projeto ? mensagemDoProjeto(limpo, { slug: projeto, nome: nomeDoProjetoRef.current?.(projeto) }) : limpo;
+      await rodarTurno(threadId, (sinal) => enviarMensagem(threadId, paraOVega, sinal), {
         antes,
         usuarioMsgId,
         reenviar: () => {
@@ -440,7 +449,7 @@ export function useChatReal() {
       if (ativaRef.current) void carregarHistorico(ativaRef.current);
     },
     selecionar,
-    novaConversa: () => void novaConversa(),
+    novaConversa: (projeto?: string) => void novaConversa(projeto),
     enviar,
     aprovar: (actionId: string) => decidir(actionId, 'approve'),
     recusar: (actionId: string) => decidir(actionId, 'reject'),

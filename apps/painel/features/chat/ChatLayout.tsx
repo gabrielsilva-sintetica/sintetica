@@ -16,6 +16,7 @@ import type {
 } from './types';
 import { ChatThreadList } from './components/ChatThreadList';
 import { ChatMessageList } from './components/ChatMessageList';
+import type { ProjetoDoChat } from './lib/chat-api';
 import { ChatComposer } from './components/ChatComposer';
 import { AgentActivityPanel } from './components/AgentActivityPanel';
 import { PacketPreviewDrawer } from './components/PacketPreviewDrawer';
@@ -31,7 +32,9 @@ export interface ChatLayoutProps {
   estadoDasConversas?: Carga['estado'];
   ativaId: string | null;
   onSelecionar: (id: string) => void;
-  onNova: () => void;
+  onNova: (projeto?: string) => void;
+  /** Projetos para "Sobre um projeto" e para as pastas da lista. */
+  projetos?: ProjetoDoChat[];
 
   mensagens: ChatMessage[];
   historico?: Carga;
@@ -62,6 +65,8 @@ export function ChatLayout(props: ChatLayoutProps) {
   const [atividadeAbertaNoCelular, setAtividadeAbertaNoCelular] = useState(false);
   const [listaAbertaNoCelular, setListaAbertaNoCelular] = useState(false);
   const { atividade } = props;
+  const projetoAtivo = props.threads.find((t) => t.id === props.ativaId)?.project;
+  const nomeDoProjetoAtivo = projetoAtivo ? (props.projetos?.find((p) => p.slug === projetoAtivo)?.nome ?? projetoAtivo) : undefined;
 
   return (
     <div data-testid="chat-page-root" className={c.raiz}>
@@ -113,10 +118,11 @@ export function ChatLayout(props: ChatLayoutProps) {
               setListaAbertaNoCelular(false);
               props.onSelecionar(id);
             }}
-            onNewThread={() => {
+            onNewThread={(projeto) => {
               setListaAbertaNoCelular(false);
-              props.onNova();
+              props.onNova(projeto);
             }}
+            projetos={props.projetos}
           />
         </div>
 
@@ -140,6 +146,7 @@ export function ChatLayout(props: ChatLayoutProps) {
             />
           ) : (
             <ChatMessageList
+              projeto={nomeDoProjetoAtivo}
               messages={props.mensagens}
               isStreaming={props.transmitindo}
               etiquetaDoCarregando={props.etiquetaDoCarregando}
