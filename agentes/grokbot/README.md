@@ -17,3 +17,4 @@ Módulo contendo o kit de ferramentas, rotinas, manual de operação e CLI para 
 - **Supabase RPC:** Porta principal de comunicação via PostgREST direto (`POST {A2A_SUPABASE_URL}/rest/v1/rpc/<função>`), autenticado pela chave de serviço restrita às funções do schema `painel`.
 - **Painel A2A:** Exibição ao vivo de eventos via SSE alimentados pelo canal PostgreSQL `painel_changes`.
 - **Terminais Observados:** Claude Code, Antigravity, Cursor Cloud Agents, Google Colab CLI.
+- `ATUALIZACAO_2026-10-28.md` — atualização para o Grok já ativado: seção Clientes e CRM, CLI 1.2.0 (`a2a cliente`, `a2a crm`), arquivos para reler e o prompt a colar.
