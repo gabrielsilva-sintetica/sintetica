@@ -39,7 +39,7 @@
 | T5 | Vega: método da frota na BASE, ferramentas novas, contrato 07 | `feat/frota-grok-vega` | feito (`05eb81d`; 125 testes do agente) |
 | T6 | Kit do Grok: método denso, 4 prompts, modelo de bot de tarefa, CLI `a2a bot`/`frota`/`responder`/`aviso`, env por bot | `feat/frota-grok-kit` | feito (`fbcc641`; CLI 54 testes, exemplos 28) |
 | T7 | Cursor Cloud: API, chave, env, Fly e rotina do Grok Machine | `feat/cursor-cloud` | feito, falta o Gabriel trocar o Privacy Mode (Legacy) para disparar agentes |
-| T8 | Front: agentes por projeto, constelação, chat focado, aviso de atualização | `feat/frota-grok-front` | pendente |
+| T8 | Front: agentes por projeto, constelação, chat focado, aviso de atualização | `feat/frota-grok-front` | feito (suíte 320/320, build ok) |
 | T9 | Polimento final, publicação (push na main e Fly) e conferência no ar | `feat/frota-grok-polimento` | pendente |
 | T10 | Registros: MUDANCAS_INFRA, ENV_E_CHAVES, memórias | todas | pendente |
 | T12 | Estudar o "Codebase" do Cursor (`cursor.com/codebase`, Early Beta, repositórios no **Origin**): espelho dos repositórios do GitHub para clones mais rápidos, cloud agents, automações e revisão de PR; ver se ajuda a frota (dentro da T7) | `feat/cursor-cloud` | pendente (pedido 2026-10-29 ~19h) |

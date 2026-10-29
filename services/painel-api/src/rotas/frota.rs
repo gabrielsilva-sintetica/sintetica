@@ -87,9 +87,14 @@ async fn frota(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<
 }
 
 /// Conversa com os agentes numa conversa do Vega (`thread_id`), de todos os agentes dela.
-async fn mensagens_da_tela(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+async fn mensagens_da_tela(
+    State(state): State<AppState>,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
     let p = filtros(&q, &["thread_id", "agent", "bot", "after_seq", "limit"]);
-    Ok(Json(chamar(&state, "list_agent_messages", Value::Object(p)).await?))
+    Ok(Json(
+        chamar(&state, "list_agent_messages", Value::Object(p)).await?,
+    ))
 }
 
 async fn mensagens_do_agente(
