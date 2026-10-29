@@ -9,6 +9,7 @@ import { rascunhoDePacket, validarRascunho } from "./packet.ts";
 import { repoDaChamada } from "./repo.ts";
 import { CLIENTES } from "./clientes.ts";
 import { CONVERSA } from "./conversa.ts";
+import { FROTA } from "./frota.ts";
 import { TERMINAL } from "./terminal.ts";
 import { ErroDeFerramenta, type ToolCtx, type ToolDef, type ToolOutput } from "./tipos.ts";
 
@@ -613,6 +614,8 @@ export const CATALOGO: readonly ToolDef[] = [
   ...CONVERSA,
   // C2: clientes, CRM e rotinas (no fim, para não mexer na ordem das anteriores)
   ...CLIENTES,
+  // D1: frota do Grok (no fim, para não mexer na ordem das anteriores)
+  ...FROTA,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

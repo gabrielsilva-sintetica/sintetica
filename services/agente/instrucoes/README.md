@@ -2,6 +2,7 @@
 
 | Arquivo | Para quê |
 |---|---|
+| `FROTA_DO_GROK.md` | método da frota do Grok: os 4 bots centrais e os de tarefa, a ordem do fluxo (VEGA Chat → Grok Machine → Task Giver → bot da tarefa), a conversa focada num agente, os modelos do que mandar a cada bot, os nomes (R12), a ida e volta pelo Supabase, o protocolo de atualização do VEGA Retro e o Cursor Cloud. Seções "## 2" e "## 4" obrigatórias no build |
 | `GUIA_DO_BANCO.md` | como o agente do chat lê e preenche o banco com as ferramentas que tem hoje (leituras, `classificar_e_organizar`, `rascunhar_packet`), convenções, o que ele não pode fazer e a seção "Ainda não existe" (coleções e buckets, para ele não inventar ferramenta) |
 
 ## Regras

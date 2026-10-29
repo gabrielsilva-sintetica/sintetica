@@ -34,8 +34,8 @@
 | T0 | Teto mensal do Bruno = US$ 20 (produção) | — | feito |
 | T1 | Levantamento dos dados de teste mandados ao Grok | — | feito |
 | T2 | Códigos de recuperação do GitHub no Vault do Supabase e em `~/.sintetica/` | — | feito |
-| T3 | Banco: frota (bots, agentes hospedados, projeto, seção, conversa por agente, avisos de atualização), funções RPC, contrato 03 | `feat/frota-grok-banco` | em andamento |
-| T4 | API Rust: frota, mensagem focada, avisos, roteamento por papel do bot | `feat/frota-grok-banco` | pendente |
+| T3 | Banco: frota (bots, agentes hospedados, projeto, seção, conversa por agente, avisos de atualização), funções RPC, contrato 03 | `feat/frota-grok-banco` | feito (`b14abcb`, migration no remoto: INFRA-D1-001) |
+| T4 | API Rust: frota, mensagem focada, avisos, roteamento por papel do bot | `feat/frota-grok-banco` | feito (`b14abcb`; suíte inteira passa) |
 | T5 | Vega: método da frota na BASE, ferramentas novas, contrato 07 | `feat/frota-grok-vega` | pendente |
 | T6 | Kit do Grok: método denso, 4 prompts, modelo de bot de tarefa, CLI `a2a bot`/`frota`/`responder`/`aviso`, env por bot | `feat/frota-grok-kit` | pendente |
 | T7 | Cursor Cloud: API, chave, env, Fly e rotina do Grok Machine | `feat/cursor-cloud` | pendente |

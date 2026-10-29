@@ -4,6 +4,7 @@
 |---|---|
 | `catalog.ts` | o catálogo de ferramentas (46, contadas em `test/fundacao.test.ts`) com esquema estrito (zod), descrição em PT-BR e execução via `/v1/interno/*`; `ferramentasParaApi()` gera a lista determinística enviada à API |
 | `clientes.ts` | ferramentas da seção Clientes (C2): `ver_clientes`, `ver_cliente`, `ver_crm`, `gravar_cliente`, `gravar_negocio_crm`, `registrar_atividade_cliente`, `ajustar_rotina`, via `/v1/interno/clients`, `/crm` e `/routines`; registradas no fim do `CATALOGO` |
+| `frota.ts` | frota do Grok (D1): `ver_frota`, `ver_conversa_com_agente`, `falar_com_agente`, `pedir_ao_bot_central`, `avisar_painel`, via `/v1/interno/fleet`, `/agent-messages`, `/agents/talk` e `/notices`; registradas no fim do `CATALOGO`, depois das de clientes. Método em `instrucoes/FROTA_DO_GROK.md` |
 | `delegar.ts` | `delegar_leitura`: busca o material, entrega ao scout (saída estruturada) ou ao worker (resposta curta) |
 | `packet.ts` | espelho em zod do contrato 04 (um teste compara com o JSON Schema real) (aceite, `read`, `touch` e `do_not_touch` opcionais; `acceptance` é texto livre ou lista) |
 | `tipos.ts` | tipos `ToolDef`, `ToolCtx`, `ToolOutput` e `ErroDeFerramenta` |

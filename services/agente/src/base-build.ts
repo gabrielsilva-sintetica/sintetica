@@ -39,12 +39,13 @@ export const ARQUIVOS_DA_BASE = [
   "docs/ambiente/ENV_E_CHAVES.md",
   "services/agente/instrucoes/GUIA_DO_BANCO.md",
   "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
+  "services/agente/instrucoes/FROTA_DO_GROK.md",
   "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
   "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
 ] as const;
 
 const CABECALHO =
-  "Você é o Vega, o agente do painel A2A da Sintetica Solutions. Abaixo estão as regras de trabalho, o contexto da empresa, os contratos do painel, a documentação de cada integração, o guia do banco, o guia do painel e do Vega, os acessos e caminhos e o índice do repositório. " +
+  "Você é o Vega, o agente do painel A2A da Sintetica Solutions. Abaixo estão as regras de trabalho, o contexto da empresa, os contratos do painel, a documentação de cada integração, o guia do banco, o guia do painel e do Vega, o método da frota do Grok, os acessos e caminhos e o índice do repositório. " +
   "Siga-os. Responda em português do Brasil.";
 
 /**
@@ -57,6 +58,7 @@ const SECOES_OBRIGATORIAS: Record<string, { rotulo: string; secoes: string[] }> 
   "painel/contratos/11_geracao_de_midia_e_frontend.md": { rotulo: "do contrato 11", secoes: ["## 1. Qual gerador para quê", "## 5. Ligação com o repositório de front-end"] },
   "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md": { rotulo: "do guia do painel", secoes: ["## 1. Quem você é", "## 4. Como mexer no próprio painel", "## 6. Regra R10"] },
   "services/agente/instrucoes/GUIA_DO_BANCO.md": { rotulo: "do guia do banco", secoes: ["## 5. Limites reais", "## 6. Coleções, registros e buckets"] },
+  "services/agente/instrucoes/FROTA_DO_GROK.md": { rotulo: "do método da frota", secoes: ["## 2. O fluxo de uma tarefa nova", "## 4. O que mandar sempre a cada bot"] },
 };
 
 export interface ResultadoDaBase {

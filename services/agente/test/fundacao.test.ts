@@ -69,6 +69,7 @@ function secoesExigidas(rel: string): string {
   if (rel.includes("11_geracao")) return "\r\n## 1. Qual gerador para quê\r\nx\r\n## 5. Ligação com o repositório de front-end\r\ny\r\n";
   if (rel.includes("GUIA_DO_BANCO")) return "\r\n## 5. Limites reais\r\nx\r\n## 6. Coleções, registros e buckets\r\ny\r\n";
   if (rel.includes("11_geracao")) return "\r\n## 1. Qual gerador para quê\r\nx\r\n## 5. Ligação com o repositório de front-end\r\ny\r\n";
+  if (rel.includes("FROTA_DO_GROK")) return "\r\n## 2. O fluxo de uma tarefa nova\r\nx\r\n## 4. O que mandar sempre a cada bot\r\ny\r\n";
   if (rel.includes("GUIA_DO_PAINEL")) return "\r\n## 1. Quem você é\r\nx\r\n## 4. Como mexer no próprio painel\r\ny\r\n## 6. Regra R10\r\nz\r\n";
   return "";
 }
@@ -113,9 +114,10 @@ describe("BASE cacheável", () => {
 
   it("os guias do agente (banco, painel e Vega, acessos, índice) fecham a BASE, depois dos contratos e das integrações", () => {
     const n = ARQUIVOS_DA_BASE.length;
-    assert.deepEqual(ARQUIVOS_DA_BASE.slice(n - 4), [
+    assert.deepEqual(ARQUIVOS_DA_BASE.slice(n - 5), [
       "services/agente/instrucoes/GUIA_DO_BANCO.md",
       "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
+      "services/agente/instrucoes/FROTA_DO_GROK.md",
       "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
       "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
     ]);
@@ -253,17 +255,17 @@ describe("resultado de ferramenta (sem envelope, sem recusa)", () => {
 
 describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   const por = (c: string) => CATALOGO.filter((t) => t.class === c).map((t) => t.name).sort();
-  it("classificação: as 21 do contrato 07, as 10 da B10, as 5 do Drive, o terminal, ver_jobs_colab e as 7 de clientes e CRM", () => {
+  it("classificação: as 21 do contrato 07, as 10 da B10, as 5 do Drive, o terminal, ver_jobs_colab, as 7 de clientes e CRM e as 5 da frota", () => {
     assert.deepEqual(por("read"), [
       "buscar_continuidade", "buscar_no_drive", "buscar_no_repo", "consultar_colecao", "delegar_leitura", "ler_arquivo_repo",
       "ler_arquivo_drive", "ler_md_repositorio", "listar_arvore_repo", "listar_colecoes", "listar_conexoes", "listar_demandas",
       "listar_pasta_drive", "listar_projetos", "listar_tarefas", "ver_agentes", "ver_commits_repo", "ver_contas", "ver_custos",
       "ver_eventos", "ver_execucoes_ao_vivo", "ver_jobs_colab", "ver_pendencias", "ver_tarefa",
-      "ver_clientes", "ver_cliente", "ver_crm",
+      "ver_clientes", "ver_cliente", "ver_crm", "ver_frota", "ver_conversa_com_agente",
     ].sort());
     assert.deepEqual(por("internal_write"), [
-      "ajustar_rotina", "classificar_e_organizar", "gravar_cliente", "gravar_negocio_crm", "gravar_registros", "rascunhar_packet",
-      "registrar_atividade_cliente", "renomear_conversa", "terminal",
+      "ajustar_rotina", "avisar_painel", "classificar_e_organizar", "falar_com_agente", "gravar_cliente", "gravar_negocio_crm",
+      "gravar_registros", "pedir_ao_bot_central", "rascunhar_packet", "registrar_atividade_cliente", "renomear_conversa", "terminal",
     ]);
     assert.deepEqual(por("confirm"), [
       "apagar_registro", "arquivar_projeto", "cancelar_tarefa", "delegar_cursor", "despachar_packet",
@@ -281,7 +283,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   it("nomes únicos, esquema de objeto fechado e lista estável byte a byte", () => {
     const nomes = CATALOGO.map((t) => t.name);
     assert.equal(new Set(nomes).size, nomes.length);
-    assert.equal(nomes.length, 46);
+    assert.equal(nomes.length, 51);
     for (const t of ferramentasParaApi()) {
       const s = t.input_schema as { type: string; additionalProperties?: boolean };
       assert.equal(s.type, "object", t.name);
