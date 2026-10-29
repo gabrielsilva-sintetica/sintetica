@@ -54,3 +54,15 @@ A interface dispõe de seletor rápido no cabeçalho:
   2. *Recusa de Ação*: Cancelamento seguro solicitado pelo operador.
   3. *Queda e Retomada*: Simulação de queda de conexão SSE e reconexão com preservação de estado.
   4. *Teste XSS*: Verificação de neutralização de payloads maliciosos.
+
+## 7. Voz: falar com o Vega e ouvir as respostas (D2, 2026-10-29)
+Pedido do Gabriel: conversar com o Vega por voz no Chat e no Vega flutuante. **A API do Claude (Messages) não recebe áudio nem transcreve ou fala** (só texto, imagem e documento), então a voz é toda do navegador, com o Gemini gratuito de reserva. Regra do Gabriel: nada de comprar API ou crédito (a OpenAI está sem crédito; Whisper fora).
+
+- **Microfone** (`components/voz/Voz.tsx` → `BotaoDoMicrofone`, no compositor do Chat e no campo do Vega flutuante): toque liga e o quadrado termina; segurar fala enquanto segura. Enquanto ouve: o Vega fica no estado `ouvindo` (magenta, halo no ritmo da voz), toca o som `ouvir` (e `ouvido` ao fechar), a faixa mostra a onda com o nível real do microfone e o texto aparece no campo.
+- **Ao parar**: o texto vai direto ao Vega (padrão) ou fica no campo, pela preferência "Enviar ao parar de falar". O que já estava escrito fica antes do ditado.
+- **Caminhos do ouvido** (`lib/use-ditado.ts`):
+  1. `SpeechRecognition` pt-BR (Chrome, Edge, Chrome do Android). Texto ao vivo. No Android cada toque vale uma fala (o modo contínuo repete frases lá).
+  2. Fora dele (Safari, iPhone, Firefox) ou se ele falhar por rede: `MediaRecorder` grava (até 2 min) e `POST /api/voz/transcrever` (corpo = áudio, `Content-Type: audio/*`) devolve `{ texto, modelo }`. A rota do Next (`lib/bff/transcrever.ts`) chama o Gemini com `GEMINI_API_KEY` (`gemini-flash-lite-latest`, ~2 s; se cheio, `gemini-flash-latest`). Sem chave 503, sem áudio 400, acima de 4 MB 413, falha dos dois modelos 502, sempre no envelope do contrato 06.
+- **Ouvir** (`lib/voz.ts` → `falar`, `speechSynthesis`): botão "Ouvir" em cada resposta do Vega (vira "Parar"); botão "Voz" no compositor do Chat e no topo do Vega flutuante liga a leitura de toda resposta ao fim do turno (não lê se o Gabriel interrompeu a resposta ou trocou de conversa). O markdown vira fala limpa (código e links viram aviso curto) e sai em trechos de frase. Abrir o microfone cala o Vega.
+- **Preferências** (página do Vega → Preferências → "A voz do Vega", `CartaoDaVoz`): voz pt-BR no `Seletor` (a melhor primeiro: neural masculina do Edge, depois Google), amostra no tom do contrato 10, velocidade, ler as respostas e enviar ao parar. Tudo no `localStorage` do aparelho.
+- Testes: `tests/unit/voz.test.tsx` (fala, vozes, ditado no compositor com reconhecimento falso, transcrição com fallback de modelo).

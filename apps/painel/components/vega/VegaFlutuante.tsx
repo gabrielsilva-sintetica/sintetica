@@ -7,6 +7,8 @@
 // Frota do Grok (D1): o clique num agente (tela Agentes, constelação ou lista por projeto) abre aqui uma conversa nova
 // focada nele. O Vega manda tudo ao agente pelo Grok Bot que o hospeda, e as respostas do agente aparecem na conversa
 // assim que chegam (canal ao vivo `agent_message`, com uma busca a cada 6 s de reserva).
+// Voz (2026-10-29): microfone no campo (ditado pt-BR; ao parar, envia ou deixa no campo, pela preferência), "Ouvir"
+// em cada resposta e, no topo, a leitura em voz alta de toda resposta que chegar.
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -31,6 +33,9 @@ import { useLiveStream } from '../../lib/use-live-stream';
 import { LogoDoAgente } from './LogoDoAgente';
 import { definirSons, sonsLigados, tocarSom } from '../../lib/sons';
 import { mensagemDeErro } from '../../lib/http';
+import { juntarTexto, useDitado } from '../../lib/use-ditado';
+import { falar, lerPreferenciasDeVoz } from '../../lib/voz';
+import { BotaoDoMicrofone, BotaoLerTudo, BotaoOuvir, ErroDoDitado, FaixaDoDitado, useFalando, usePreferenciasDeVoz } from '../voz/Voz';
 import estilos from './vega-flutuante.module.css';
 
 const CHAVE_DA_CONVERSA = 'sintetica:vega-flutuante:conversa';
@@ -98,6 +103,25 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   const [agente, setAgente] = useState<AgenteEmFoco | null>(null);
   const controle = useRef<AbortController | null>(null);
   const fim = useRef<HTMLDivElement | null>(null);
+  const voz = usePreferenciasDeVoz();
+  const falandoId = useFalando();
+  // O que já estava escrito quando o microfone abriu; o ditado entra depois dele.
+  const antesDoDitado = useRef('');
+  const ditado = useDitado({
+    aoParcial: (dito) => setTexto(juntarTexto(antesDoDitado.current, dito)),
+    aoTerminar: (dito) => {
+      const tudo = juntarTexto(antesDoDitado.current, dito);
+      if (dito && voz.enviarAoParar) enviarAtual.current(tudo);
+      else setTexto(tudo);
+    },
+  });
+  const microfone = {
+    ...ditado,
+    iniciar: async () => {
+      antesDoDitado.current = texto;
+      await ditado.iniciar();
+    },
+  };
 
   const item = itemDaRota(rota);
   const secao = secaoDaRota(rota);
@@ -226,7 +250,11 @@ export function VegaFlutuante({ rota }: { rota: string }) {
 
   async function enviar(pedido: string) {
     const limpo = pedido.trim();
-    if (!limpo || rodando) return;
+    if (!limpo || rodando) {
+      if (limpo) setTexto(limpo); // o Vega ainda responde: o ditado fica no campo
+      return;
+    }
+    if (ditado.estado === 'ouvindo') ditado.parar();
     setTexto('');
     setRodando(true);
     tocarSom('enviar');
@@ -237,6 +265,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     controle.current = c;
     let erro: string | null = null;
     let agiu = false;
+    let resposta = '';
     try {
       let id = conversa;
       if (!id) {
@@ -255,6 +284,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
         (sinal) => enviarMensagem(id!, mensagem, sinal),
         (ev) => {
           if (ev.tipo === 'texto') {
+            resposta += ev.texto;
             setMensagens((m) => m.map((x) => (x.id === idDaResposta ? { ...x, texto: x.texto + ev.texto } : x)));
           } else if (ev.tipo === 'tool_call') {
             agiu = true;
@@ -284,6 +314,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
       vega.sinalizar('concluido', 1600);
       tocarSom(agiu ? 'powerup' : 'resposta');
       if (agente) buscarDoAgente.current();
+      if (lerPreferenciasDeVoz().lerTudo && resposta.trim()) window.setTimeout(() => falar(idDaResposta, resposta), 350);
     }
   }
 
@@ -335,6 +366,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
             >
               {som ? <Volume2 size={16} /> : <VolumeX size={16} />}
             </button>
+            <BotaoLerTudo ligado={voz.lerTudo} compacto className={estilos.icone} />
             {linkDoAgente ? (
               <a className={estilos.icone} href={linkDoAgente} target="_blank" rel="noreferrer" aria-label={`Abrir ${agente?.nome} onde ele roda`} title="Abrir onde ele roda">
                 <ArrowUpRight size={16} />
@@ -389,6 +421,11 @@ export function VegaFlutuante({ rota }: { rota: string }) {
                 ) : m.papel === 'assistant' ? (
                   <div key={m.id} className={estilos.doVega}>
                     {m.texto ? <SafeMarkdown content={m.texto} /> : <span className={estilos.digitando}>Vega pensando…</span>}
+                    {m.texto && !(rodando && m.id === mensagens[mensagens.length - 1]?.id) ? (
+                      <div className={estilos.ouvirResposta}>
+                        <BotaoOuvir id={m.id} texto={m.texto} falandoId={falandoId} />
+                      </div>
+                    ) : null}
                   </div>
                 ) : (
                   <div key={m.id} className={m.papel === 'user' ? estilos.doGabriel : estilos.aviso}>
@@ -400,6 +437,12 @@ export function VegaFlutuante({ rota }: { rota: string }) {
             <div ref={fim} />
           </div>
 
+          {ditado.estado !== 'parado' || ditado.erro ? (
+            <div className={estilos.faixaDaVoz}>
+              <FaixaDoDitado estado={ditado.estado} niveis={ditado.niveis} enviarAoParar={voz.enviarAoParar} />
+              {ditado.estado === 'parado' ? <ErroDoDitado erro={ditado.erro} /> : null}
+            </div>
+          ) : null}
           <form
             className={estilos.envio}
             onSubmit={(e) => {
@@ -417,10 +460,11 @@ export function VegaFlutuante({ rota }: { rota: string }) {
                   void enviar(texto);
                 }
               }}
-              placeholder={agente ? `Fale com ${agente.nome}…` : foco ? `Peça ao Vega sobre este ${foco.tipo.toLowerCase()}…` : `Peça ao Vega sobre ${tela}…`}
+              placeholder={ditado.estado === 'ouvindo' ? 'Pode falar…' : agente ? `Fale com ${agente.nome}…` : foco ? `Peça ao Vega sobre este ${foco.tipo.toLowerCase()}…` : `Peça ao Vega sobre ${tela}…`}
               rows={2}
               aria-label="Mensagem para o Vega"
             />
+            <BotaoDoMicrofone ditado={microfone} />
             <button type="submit" className={estilos.enviar} disabled={rodando || !texto.trim()} aria-label="Enviar ao Vega">
               <Send size={16} />
             </button>

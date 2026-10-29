@@ -8,6 +8,7 @@ export const ESTADOS = [
   'pensando',
   'roteando',
   'esperando_voce',
+  'ouvindo',
   'erro',
   'concluido',
   'mascarado',

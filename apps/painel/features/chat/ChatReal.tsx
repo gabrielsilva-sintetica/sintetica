@@ -1,12 +1,14 @@
 'use client';
 
 // Chat ligado à API de verdade (via BFF). Sem fixture: sem API, mostra erro com "Tentar de novo".
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ChatLayout } from './ChatLayout';
 import { useChatReal } from './useChatReal';
 import { useVegaDoChat } from '../../components/vega/useVegaDoChat';
 import { useResource } from '../../lib/use-resource';
 import { listarProjetosDoChat } from './lib/chat-api';
+import { usePreferenciasDeVoz } from '../../components/voz/Voz';
+import { falar } from '../../lib/voz';
 
 const NOME_DA_CAMADA = { scout: 'Scout', worker: 'Worker', manager: 'Manager' } as const;
 
@@ -20,6 +22,26 @@ export default function ChatReal() {
     despachando: c.atividade.roteamento.despachando,
     comErro: c.aviso?.tipo === 'erro' || c.conversas.estado === 'erro',
   });
+  // "Voz ligada": quando o turno termina bem, o Vega lê a resposta em voz alta. Não lê se o Gabriel interrompeu
+  // a resposta nem se trocou de conversa no meio do turno.
+  const voz = usePreferenciasDeVoz();
+  const turnoEm = useRef<string | null>(null);
+  const interrompeu = useRef(false);
+  useEffect(() => {
+    if (c.transmitindo) {
+      turnoEm.current ??= c.ativaId;
+      return;
+    }
+    const em = turnoEm.current;
+    turnoEm.current = null;
+    if (!em || em !== c.ativaId || interrompeu.current || !voz.lerTudo) {
+      interrompeu.current = false;
+      return;
+    }
+    const ultima = [...c.mensagens].reverse().find((m) => m.role === 'assistant');
+    if (ultima && ultima.status !== 'error' && ultima.content.trim()) falar(ultima.id, ultima.content);
+  }, [c.transmitindo, c.ativaId, c.mensagens, voz.lerTudo]);
+
   const etiqueta = `${NOME_DA_CAMADA[c.atividade.layer]}${c.atividade.model ? ` (${c.atividade.model})` : ''}`;
 
   return (
@@ -46,7 +68,10 @@ export default function ChatReal() {
       aviso={c.aviso}
       onFecharAviso={c.fecharAviso}
       onEnviar={(texto) => void c.enviar(texto)}
-      onParar={c.parar}
+      onParar={() => {
+        interrompeu.current = true;
+        c.parar();
+      }}
       onAprovar={c.aprovar}
       onRecusar={c.recusar}
       atividade={c.atividade}

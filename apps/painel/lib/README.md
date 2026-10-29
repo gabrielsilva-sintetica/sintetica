@@ -15,6 +15,8 @@
 | `demo.ts`, `use-demo.ts`, `mock-flag.ts`, `mock-data.ts` | Modo de demonstração: chave única, hooks, marca de resposta de exemplo e dados de exemplo (só no ramo de demonstração) |
 | `nav.ts` | Reexporta a navegação de `packages/ui/src/lib/nav.ts` (fonte única) |
 | `foco-do-vega.ts` | O que está aberto na tela (`useFocoDoVega` nas telas, `useFocoAtual` no Vega flutuante) e `montarMensagemComContexto` / `textoVisivel` (a mensagem leva tela e card; o Chat mostra só o pedido) |
-| `sons.ts` | Sons da plataforma (videogame + espaço, Web Audio sem arquivo), ligados por padrão com mudo guardado no aparelho; `tocarSom`, `pedirSom`, `definirSons` |
+| `sons.ts` | Sons da plataforma (videogame + espaço, Web Audio sem arquivo), ligados por padrão com mudo guardado no aparelho; `tocarSom`, `pedirSom`, `definirSons`. `ouvir`/`ouvido` abrem e fecham o microfone do Vega |
+| `voz.ts` | Voz do Vega (D2): preferências no aparelho (ler tudo, enviar ao parar, voz, velocidade), vozes pt-BR em ordem (`ordenarVozes`), markdown para fala (`textoParaFala`, `trechosDaFala`) e a boca única do painel (`falar`, `pararDeFalar`, `aoMudarFala`) com `speechSynthesis` |
+| `use-ditado.ts` | Ditado para o Vega: `useDitado` (SpeechRecognition pt-BR do Chrome/Edge; fora dele, `MediaRecorder` + `/api/voz/transcrever`), níveis da onda ao vivo, estado `ouvindo` do Vega e os sons do microfone |
 | `bff/` | Repasse do BFF para a `painel-api` (`proxy.ts`, `fluxo.ts`, `mock.ts`). Ver `bff/README.md` |
 | `pwa/` | Regras e guarda do evento de instalação do PWA. Ver `pwa/README.md` |

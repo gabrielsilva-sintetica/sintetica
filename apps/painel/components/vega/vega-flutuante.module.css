@@ -367,3 +367,19 @@
     animation: none;
   }
 }
+
+/* Voz: a faixa com a onda enquanto ouve, e o "Ouvir" embaixo de cada resposta */
+.faixaDaVoz {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 14px 0;
+  border-top: 1px solid rgba(192, 132, 252, 0.16);
+}
+.faixaDaVoz + .envio {
+  border-top: 0;
+}
+.ouvirResposta {
+  display: flex;
+  margin: 4px 0 0 -9px;
+}

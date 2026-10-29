@@ -1,0 +1,192 @@
+/* Voz do Vega: microfone com o estado "ouvindo", onda ao vivo, ouvir uma resposta e ler todas. */
+
+/* ---------- microfone ---------- */
+.microfone {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--text-soft);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color var(--dur-fast) var(--easing-fluid), border-color var(--dur-fast) var(--easing-fluid),
+    background var(--dur-fast) var(--easing-fluid), box-shadow var(--dur-fast) var(--easing-fluid);
+}
+.microfone:hover,
+.microfone:focus-visible {
+  color: #fff;
+  border-color: var(--accent-glow);
+  outline: none;
+}
+.microfone:disabled {
+  opacity: 0.4;
+}
+.microfoneCompacto {
+  width: 36px;
+  height: 36px;
+}
+
+/* ouvindo: o mesmo magenta do halo do Vega no estado "ouvindo", com dois anéis saindo como sonar */
+.microfone[data-estado='ouvindo'] {
+  color: #fff;
+  border-color: rgba(217, 70, 239, 0.75);
+  background: radial-gradient(circle at 50% 40%, rgba(217, 70, 239, 0.45), rgba(124, 58, 237, 0.35));
+  box-shadow: 0 0 22px -4px rgba(217, 70, 239, 0.8);
+}
+.microfone[data-estado='ouvindo']::before,
+.microfone[data-estado='ouvindo']::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid rgba(217, 70, 239, 0.6);
+  animation: vz-sonar 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+}
+.microfone[data-estado='ouvindo']::after {
+  animation-delay: 0.8s;
+}
+.microfone[data-estado='transcrevendo'] {
+  color: var(--accent-hi);
+  border-color: var(--border-accent);
+}
+.microfone[data-estado='transcrevendo'] svg {
+  animation: vz-pisca 1s ease-in-out infinite;
+}
+
+@keyframes vz-sonar {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+@keyframes vz-pisca {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- onda ao vivo ---------- */
+.onda {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+}
+.barra {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f0abfc, #a855f7);
+  transform-origin: center;
+  transition: transform 80ms linear;
+}
+
+.faixa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f0abfc;
+}
+.faixa span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.faixaTranscrevendo {
+  color: var(--accent-hi);
+}
+
+.erro {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--danger);
+}
+
+/* ---------- ouvir e ler tudo ---------- */
+.ouvir {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color var(--dur-fast) var(--easing-fluid), border-color var(--dur-fast) var(--easing-fluid);
+}
+.ouvir:hover,
+.ouvir:focus-visible {
+  color: #fff;
+  border-color: var(--border-strong);
+  outline: none;
+}
+.ouvir[data-falando='true'] {
+  color: #f0abfc;
+  border-color: rgba(217, 70, 239, 0.5);
+}
+
+.lerTudo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.lerTudo:hover,
+.lerTudo:focus-visible {
+  color: #fff;
+  border-color: var(--accent-glow);
+  outline: none;
+}
+.lerTudo[aria-pressed='true'] {
+  color: #f0abfc;
+  border-color: rgba(217, 70, 239, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .microfone[data-estado='ouvindo']::before,
+  .microfone[data-estado='ouvindo']::after,
+  .microfone[data-estado='transcrevendo'] svg {
+    animation: none;
+  }
+  .barra {
+    transition: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .lerTudo span {
+    display: none;
+  }
+  .faixa span {
+    max-width: 120px;
+  }
+}
