@@ -9,6 +9,11 @@
 
 - **Depois (2026-10-28 ~21h):** Vega flutuante em todas as telas, menos o Chat (`components/vega/VegaFlutuante.tsx`). Ele usa a mesma conversa e a mesma API do Chat, mandando junto a tela atual e o card aberto (`lib/foco-do-vega.ts`; hoje registram o negócio da gaveta do CRM e o cliente da página). Também entraram os sons de videogame com espaço na plataforma inteira (`lib/sons.ts`, `components/sons/`), ligados por padrão, com mudo no Vega. Testado no ar: o Vega respondeu sobre a FAENOL aberta.
 
+- **Depois (2026-10-28 ~22h):**
+  - A tela do Vega (`app/(painel)/vega/vega-pagina.tsx`) virou centro de controle só com dado real: gasto e cache, consumo por camada, mapa e núcleo com as conexões reais, rotinas com horário editável, conversas e preferências com sons, volume e jukebox. O simulador, os exemplos e o "custo simulado" saíram.
+  - Sons ampliados (ficha, cursor, power-up, laser, hiperespaço, sonar) e anúncios da esteira pela voz do navegador: You win, Round two, Perfect, K.O., New challenger. Não são gravações de jogo.
+  - Kit do Grok com `a2a cliente` e `a2a crm` (CLI, 49 testes) e docs sem a regra antiga "nada de cliente".
+
 ## 2. Decisões e o porquê
 - **Tabelas de verdade e regra no SQL** — a esteira precisa de etapa validada, ordem e ligação com projetos; o Grok usa as mesmas funções por RPC.
 - **Cliente = empresa; projeto = trabalho** — as tarefas do Vega para um cliente são as tarefas dos projetos ligados (`client_id`); nada duplicado.
