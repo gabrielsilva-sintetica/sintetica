@@ -115,13 +115,14 @@ describe("BASE cacheável", () => {
     }
   });
 
-  it("os guias do agente (banco, painel e Vega, acessos, índice) fecham a BASE, depois dos contratos e das integrações", () => {
+  it("os guias do agente (banco, painel e Vega, acessos, método de eficiência, índice) fecham a BASE, depois dos contratos e das integrações", () => {
     const n = ARQUIVOS_DA_BASE.length;
-    assert.deepEqual(ARQUIVOS_DA_BASE.slice(n - 5), [
+    assert.deepEqual(ARQUIVOS_DA_BASE.slice(n - 6), [
       "services/agente/instrucoes/GUIA_DO_BANCO.md",
       "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
       "services/agente/instrucoes/FROTA_DO_GROK.md",
       "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
+      "services/agente/instrucoes/METODO_DE_EFICIENCIA.md",
       "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
     ]);
     const idx = (rel: string) => ARQUIVOS_DA_BASE.indexOf(rel as (typeof ARQUIVOS_DA_BASE)[number]);

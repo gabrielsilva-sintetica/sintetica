@@ -34,6 +34,7 @@ Os MDs da onda A foram copiados para cá no merge, com os caminhos já corrigido
 | `capturas/` | Capturas de tela da A5 (375, 768 e 1440 px) e da B8 (`B8-vega-*`, `site-*` e o vídeo `B8-vega-video.webm`) |
 | `qa-report.json` | Resultado do QA da A5 (axe, viewports, SSE, orçamento de bundle) |
 | `qa-report-B7.json` · `chat-qa-report.json` · `b2-qa-report.json` | QA do B7, do B1 e do B2 |
+| `MET-metodo-eficiencia--MD_EXECUCAO.md` | Método de eficiência (código antes de IA): check-up medido (cache, rotinas, delegação, dados, máquinas, credenciais, processo), MD fundacional `processo/05`, melhorias de código e o Spider (spec, espaço e identidade) |
 
 ## Conexões
 Regras de execução e fechamento: `processo/` e `painel/branches/_REGRAS_COMUNS.md`. Índice geral do diário: `../README.md`.

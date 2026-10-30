@@ -162,6 +162,9 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
     terminar(motivo);
   };
 
+  const nomesDasFerramentas = (m: Anthropic.Message): string[] =>
+    m.content.flatMap((b) => (b.type === "tool_use" || b.type === "server_tool_use" ? [b.name] : []));
+
   const registrarCusto = async (camada: LayerName, msg: Anthropic.Message, delegada: boolean): Promise<number> => {
     const spec = LAYERS[camada];
     const noBanco = camadaNoBanco(camada);
@@ -197,6 +200,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
         model: spec.model,
         ...uso,
         cost_usd: round6(custo),
+        tool_names: nomesDasFerramentas(msg),
         request_id: msg.id,
         purpose: camada === "distilla" || camada === "estrategista" ? camada : delegada ? "delegation" : "chat",
       });
