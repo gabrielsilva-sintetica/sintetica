@@ -11,7 +11,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `a2a/referencia/` | 6 |  |
 | `agentes/colab/` | 42 | agentes/colab — a VM do Colab como recurso de todos os agentes |
 | `agentes/cursor/` | 19 | Módulo de Delegação para o Cursor — Sintetica A2A |
-| `agentes/distilla/` | 47 | Aprendizado de Front-End de Sites |
+| `agentes/distilla/` | 48 | Aprendizado de Front-End de Sites |
 | `agentes/distilla/agente/` | 2 | agente/ — especificação do futuro agente de otimização front-end/UX |
 | `agentes/distilla/apis/` | 1 | apis/ — APIs abertas úteis para o agente |
 | `agentes/distilla/cli/` | 1 | cli/ — linhas de comando úteis para pesquisa e QA de front-end |
@@ -69,13 +69,14 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/public/painel/agent/` | 13 | Núcleo do Agente (Agent Core) |
 | `apps/painel/public/painel/brand/` | 12 | Marca e Compartilhamento |
 | `apps/painel/public/painel/clientes/` | 85 | public/painel/clientes — peças da seção Clientes (branch C2d) |
+| `apps/painel/public/painel/comercial/` | 4 |  |
 | `apps/painel/public/painel/distilla/` | 3 | public/painel/distilla — peças do Distilla (subagente de front-end do Vega) |
-| `apps/painel/public/painel/galaxia/` | 46 | Peças da galáxia da frota (D1, D1b, D1c) |
-| `apps/painel/public/painel/icons/` | 25 | Ícones SVG da Interface |
+| `apps/painel/public/painel/galaxia/` | 111 | Peças da galáxia da frota (D1, D1b, D1c) |
+| `apps/painel/public/painel/icons/` | 26 | Ícones SVG da Interface |
 | `apps/painel/public/painel/illustrations/` | 9 | Ilustrações de Estados Vazios |
 | `apps/painel/public/painel/login/` | 9 | Cena de Entrada (Login) |
-| `apps/painel/public/painel/logos/` | 11 | Logos das ferramentas (frota do Grok, D1) |
-| `apps/painel/public/painel/projetos/` | 4 |  |
+| `apps/painel/public/painel/logos/` | 13 | Logos das ferramentas (frota do Grok, D1) |
+| `apps/painel/public/painel/projetos/` | 13 | Projetos: logos originais para os planetas próprios |
 | `apps/painel/public/painel/som/` | 7 | `public/painel/som/` — trilhas da plataforma |
 | `apps/painel/public/painel/textures/` | 13 | Texturas e Iluminação |
 | `apps/painel/public/painel/vega/` | 61 | public/painel/vega/ — imagens e vídeo de ambiente do Vega |
@@ -92,10 +93,10 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/` | 1 | docs/ |
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
-| `docs/diario/` | 247 | docs/diario/ |
-| `docs/integracoes/` | 25 | docs/integracoes/ |
+| `docs/diario/` | 248 | docs/diario/ |
+| `docs/integracoes/` | 27 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 22 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 23 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -109,7 +110,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `packages/ui/src/styles/` | 2 |  |
 | `packages/vega/` | 5 | packages/vega — o agente Vega (`@painel/vega`) |
 | `packages/vega/docs/` | 1 |  |
-| `packages/vega/src/` | 28 |  |
+| `packages/vega/src/` | 29 |  |
 | `packages/vega/test/` | 6 |  |
 | `painel/` | 2 | painel/ — plano, contratos e prompts de construção do painel A2A |
 | `painel/branches/` | 31 | painel/branches/ — prompts por branch |
@@ -119,14 +120,14 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
 | `services/agente/base/` | 1 | base — BASE cacheável gerada |
 | `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
-| `services/agente/scripts/` | 4 | scripts — build e medição |
-| `services/agente/src/` | 32 | src — código do serviço do agente |
-| `services/agente/test/` | 20 | test — testes do serviço do agente |
+| `services/agente/scripts/` | 5 | scripts — build e medição |
+| `services/agente/src/` | 36 | src — código do serviço do agente |
+| `services/agente/test/` | 23 | test — testes do serviço do agente |
 | `services/painel-api/` | 6 | Serviço `painel-api` |
-| `services/painel-api/src/` | 32 |  |
-| `services/painel-api/tests/` | 16 | Testes da `painel-api` |
+| `services/painel-api/src/` | 39 |  |
+| `services/painel-api/tests/` | 18 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 26 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 33 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 3 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 8 | `supabase/tests/` — testes do banco do painel |
 

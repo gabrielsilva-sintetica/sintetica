@@ -27,3 +27,4 @@
 ## Conexões
 Fechamento de sessão: `processo/04_RITUAL_DE_SESSAO.md` (passo 8). Continuidade: `continuidade/` e a tela Continuidade do painel. Como o Vega usa: `services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md` (seção 7).
 - `2026-10-30--claude-code--galaxia-pagina-inicial.md`: galáxia como página inicial, narrativa real (estações dos bots, workers, naves no sentido dos dados), velocidade, VMs e Workers em paralelo.
+- `2026-10-30--claude-code--whatsapp-comercial.md`: WhatsApp dos sócios (C3): importação por cliente/projeto, ingestão ao vivo pronta (Periskope, Zombee), métricas comerciais, Vega falando do comercial; armadilhas do deploy e do lote SQL.

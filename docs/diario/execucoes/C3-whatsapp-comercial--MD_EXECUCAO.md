@@ -7,8 +7,8 @@ Pedido:     "prepara para ter conexão com o whatsapp dos sócios para absorver 
             vamos eventualmente conectar Periskope, meus agentes do Zombee, etc ... já deixa no jeito e dá opção de fazer
             importação de chats de whatsapp para cada projeto ou cada cliente, para facilitar criação de contexto pra ele
             também, e conversa bem natural por voz com o agente sobre as interações e comercial" (Gabriel, 2026-10-30)
-Estado:     código e testes prontos na branch; falta merge na main, migration remota, deploy e conferência
-Próximo ato: tópico 8
+Estado:     no ar (main 9eaf4d7; migration aplicada; Fly com as rotas novas; conferido em produção)
+Próximo ato: ligar um provedor ao vivo quando o Gabriel decidir (contrato §8); o front é da sessão comercial-front
 ```
 
 ## Ler / Touch / Do not touch
@@ -24,8 +24,8 @@ Próximo ato: tópico 8
 5. **Ingestão ao vivo (feito, desligada até haver provedor).** `POST /v1/ingest/whatsapp/{periskope|zombee|webhook}`, chave `WHATSAPP_INGEST_KEY` (gerada e guardada no env privado; `deploy.sh` leva ao Fly) ou a interna. Evento bruto guardado; Periskope tolerante a nomes de campo (conferir no primeiro evento real); conta nasce sozinha. O que falta para ligar está no contrato §8.
 6. **Leituras (feito).** Conversas, mensagens paginadas, busca, métricas (última interação, quem falou por último, espera de resposta, msgs e dias ativos por semana, 8 semanas, tempo de resposta mediano nosso e deles, negócio e tarefas do CRM), contas; porta interna para o Vega.
 7. **Vega (feito).** Ferramentas `ver_conversas_whatsapp`, `ler_conversa_whatsapp`, `buscar_no_whatsapp`, `resumo_comercial` (leitura, no fim do catálogo: 63 ferramentas); memória aceita fonte `whatsapp`; papel do gerente ganhou o item 16 (comercial por voz: frases faladas, datas relativas, o que importa primeiro, CRM atualizado direto) e o guia a seção 12.
-8. Merge na main, migration remota, deploy no Fly e conferência (rádio, métricas, compute, rotas novas).
-9. Aviso à `comercial-front`, cache e memória do agente, memória do projeto e fechamento.
+8. **Merge, migration, deploy e conferência (feito).** Main por fast-forward em `9eaf4d7` (merge da main na branch antes: só arquivos do front). Migration aplicada com `supabase db push --db-url` (INFRA-C3-001). Deploy `bash infra/deploy.sh` da main: a 1ª tentativa deu `unauthorized` (env carregado no shell trocou o login do flyctl); a 2ª, sem o `FLY_API_TOKEN` do env, subiu. Conferido em produção: `healthz` 200; rádio, `metrics/speed` e `compute` 200; `whatsapp/chats`, `metrics`, `accounts`, `search` 200; ingestão sem chave 401 e com a `WHATSAPP_INGEST_KEY` aceita (422 no corpo vazio de propósito). Importação ponta a ponta com conversa inventada no projeto `painel-a2a`: 3 mensagens, participantes e lados certos, **resumo pelo Gemini**, memória gravada, métricas (espera de resposta, 20 min nosso / 100 min deles); conversa e evento de teste apagados (produção com 0 conversas).
+9. **Fechamento (feito).** Aviso à `comercial-front`; `npm run cache:atualizar` (BASE 345 mil caracteres; índice com `src/whatsapp/`) e `npm run memoria:indexar` (80 pedaços com embedding; o Gemini gratuito recusou o lote 3 por cota: o resto entra na próxima rodada); memória `docs/memorias/2026-10-30--claude-code--whatsapp-comercial.md`.
 
 ## Riscos
 - Formato do webhook da Periskope não conferido com evento real (o bruto fica em `whatsapp_events` para remapear).
@@ -37,4 +37,5 @@ Próximo ato: tópico 8
 - `cargo test -p painel-api --lib whatsapp`: 11/11 (parser, provedores, "nós").
 - `cargo test -p painel-api --test whatsapp`: 2/2 contra Postgres 16 com pgvector e todas as migrations.
 - `services/agente`: `npm test` 147/147; `npm run typecheck` sem erro.
-- Suíte inteira da `painel-api`: (preencher)
+- Suíte inteira da `painel-api` (`--no-fail-fast`, Postgres local com pgvector): tudo passou, exceto `usuarios.rs::teto_do_vega_barra_o_usuario_que_passou_do_limite`, instável (auditoria em `tokio::spawn`; passou na 2ª rodada, falhou na 1ª), sem relação com o C3. `cargo clippy` sem aviso nos arquivos novos.
+- Não testado em automático: webhook real da Periskope (sem conta), front (outra sessão).
