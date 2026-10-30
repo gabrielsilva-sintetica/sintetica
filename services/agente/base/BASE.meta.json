@@ -1,6 +1,6 @@
 {
-  "sha256": "10e2f1847cc605ea01faf1d1e8278550cbb31ca10f6ddb7a061bde411bcf10d2",
-  "caracteres": 349911,
+  "sha256": "5efb7471a27048a36f2d660c8c979d8a2856c24793cabc6db417a1bf56f2ac1e",
+  "caracteres": 353061,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -96,7 +96,7 @@
     },
     {
       "caminho": "docs/integracoes/agente.md",
-      "sha256": "fe6c3baaab8a9ab3404fc9c814b5af8fc3d9ced690bbc1d77ac828fae9a18f6a"
+      "sha256": "39c406cd363dcc5ce548c950733f2736f3a98d4f0a0af92beee088eeb919bbff"
     },
     {
       "caminho": "docs/integracoes/supabase.md",
@@ -140,7 +140,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
-      "sha256": "62e678b025ed65c0e949caa118cc6531e373dad719f927522b2b68dced0b31c2"
+      "sha256": "0b9164bcdf0faa24a11f852b1d8f7ac54264b8ac91c34a548c14a038b99e61cb"
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
@@ -152,7 +152,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "4943cb92b0534f2ea452026b40b94f1b5cacc07b76595febb1b79d0dc0932f82"
+      "sha256": "2489b8bdda019aae53ed132b2516f4eaa9c6b5730bdd0c36682511bdd071931f"
     }
   ]
 }

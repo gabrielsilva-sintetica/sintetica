@@ -1649,6 +1649,19 @@ Cinco ferramentas novas entram **no fim** do catálogo (as 31 anteriores ficam n
 - Ferramentas do servidor por turno: `web_search_20260209` + `web_fetch_20260209` com Web; `code_execution_20260521` com Código ou anexo no contêiner (e então as variantes básicas `web_search_20250305` + `web_fetch_20250910`). Se o histórico já tem bloco de servidor ou `container_upload`, a ferramenta é declarada de novo (a API exige). `pause_turn` já era tratado pelo laço.
 - O esforço da opção substitui o do modo (`esforcoDoManager`); trocar o esforço no meio da conversa invalida o cache das mensagens.
 
+## 16. Cache da BASE: congelada, renovada e retomada (2026-10-30)
+
+Diagnóstico em `painel.llm_usage`: a conversa nova regravava a BASE inteira (~190 mil tokens, ~US$ 1,50) em vez de lê-la do cache. Foram 15 chamadas frias, US$ 16,87 dos US$ 25,96 do dia 30/10.
+
+Causas e correções:
+- **A BASE mudava a cada deploy.** O Dockerfile remontava a BASE dos MDs atuais, e foram 38 deploys em 3 dias. Agora a BASE é versionada e congelada em `services/agente/base/` (ver o README de lá) e só muda com `npm run cache:atualizar` + commit.
+- **O renovador não segurava o cache.**
+  - Ele perdia o estado a cada reinício. Agora guarda em `/work/cache-do-vega.json` (volume) e `retomar()` volta a renovar depois do deploy, se o prefixo é o mesmo e o cache ainda está vivo.
+  - A renovação é sem saída (`max_tokens: 0`), com as ferramentas exatas da chamada real.
+  - A janela de uso passou de 3 h para 6 h: cada renovação custa ~US$ 0,04.
+- **Citações nos anexos.** Ligar citações invalida o cache do system. Os documentos anexados vão sem citações.
+- **O esforço não entra na chave do prefixo.** Testado em 30/10 no Opus 5.5: com `medium`, `high`, `low` e sem esforço, a mesma base foi lida do cache.
+
 </arquivo>
 
 <arquivo caminho="docs/integracoes/supabase.md">
@@ -2866,10 +2879,18 @@ Esta regra (R10 de `processo/01_REGRAS_DE_EXECUCAO.md` e do `CLAUDE.md`) é do G
 ## 9. Clientes, CRM e rotinas (C2, 2026-10-28)
 - **Cliente = empresa** (`clients`): `status` active/paused = Carteira; prospect = CRM; former = ex-cliente. Guarda `summary`, `context_md` (andamento), `scope_md` (escopo de execução), `research_md` (pesquisa), contatos, `drive_folder_id`, `repos` e os projetos ligados (`projects.client_id`). **As tarefas que você executa para um cliente são as tarefas dos projetos ligados a ele**: crie trabalho de cliente sempre no projeto do cliente (`iocus`, `aurea-custodia`, `k2con`, `fensor`, `via-permuta`).
 - **CRM** (`crm_deals`): etapas `inbound` (Entrada), `contacted` (Em contato), `follow_up` (Follow-up), `proposal` (Em proposta), `closed` (Fechado, `outcome` won ou lost); temperatura `cold` (frio), `warm` (morno), `hot` (quente); prioridade 1 a 5; ticket em centavos de real (`ticket_kind` one_off, monthly, yearly); dores, oferta e próximo passo. Fechar como ganho promove o cliente para a Carteira.
+- **Cadastro da empresa (C2h, 2026-10-30)**, campos de verdade em `clients`, para filtrar, somar e alertar (o texto da pesquisa continua em `research_md`):
+  - `legal_name` (razão social) e `cnpj` (texto livre). Quando duas fontes divergem, o `cnpj` guarda os dois separados por " ou ", cada um entra em `sources` com a fonte, e a dúvida fica em `metadata.cnpj_duvida`. **Nunca escolha sozinho**: quem decide é o Gabriel. Casos de 30/10: FAENOL (Doc × cadastro público) e Grupo Colabor (duas empresas de nome parecido).
+  - `city` e `region` (bairro ou região): a Carteira e o CRM filtram por cidade; a região mostra a rota de visitas (Vila da Serra, Lourdes...).
+  - `size` (porte): `{employees, units, revenue}`, cada um `{value, source}`. `value` é texto como a fonte diz ("cerca de 2 mil lojas", "75 quartos", "~100 membros"); `source` é o link ou o nome da fonte.
+  - `competitors`: `[{name, url}]`. `tools`: sistemas que a empresa já usa (Dito, Omnibees, OPERA Cloud, Sim Studio, Piperun, RD Station, Asaas); a Carteira e o CRM filtram por ferramenta, e daqui saem as integrações.
+  - `sources`: `[{label, url}]`, as páginas que você relê (site oficial, notícia, cadastro público, LinkedIn). Listas substituem a lista inteira: mande sempre a lista completa.
+  - `researched_at`: a data da última pesquisa, separada de `vega_synced_at`. Grave `"now"` sempre que reler as fontes.
+- **No negócio** (`crm_deals`): `ticket_ref_min_cents`/`ticket_ref_max_cents` são o **ticket de referência**, uma estimativa (a tela marca "estimativa" e soma por coluna como "potencial"); **nunca** ponha estimativa em `ticket_cents`, que é o valor combinado. `decision_maker` é quem decide (nome e cargo), separado dos contatos; "a confirmar" quando não se sabe. `next_step_at` recebe o prazo da primeira tarefa comercial aberta: o cartão mostra o atraso quando ele vence.
 - **Atividades** (`client_activities`): tarefas comerciais (kind `task`, com `due_at`), notas, reuniões, leituras do Drive (`drive`), do repositório (`repo`), pesquisas e observações suas (`vega`). Use `key` estável (ex.: `drive:<id do arquivo>:<modifiedTime>`) para não duplicar.
 - **Ferramentas:** `ver_clientes`, `ver_cliente`, `ver_crm`, `gravar_cliente`, `gravar_negocio_crm`, `registrar_atividade_cliente`, `ajustar_rotina`. O Grok usa as mesmas funções por RPC (`upsert_client`, `list_clients`, `get_client`, `upsert_crm_deal`, `move_crm_deal`, `list_crm`, `upsert_client_activity`, `upsert_vega_routine`, `list_vega_routines`).
 - **Drive padronizado:** `SINTETICA SOLUTIONS › Clientes › <EMPRESA>` (clientes) e `SINTETICA SOLUTIONS › CRM › <EMPRESA>` (CRM). Pasta de cliente novo nasce ali. FENSOR e Via Permuta ainda ficam na raiz do Drive (pastas antigas, ligadas no cadastro). O Gabriel joga atas e documentos nessas pastas: é a sua fonte principal de contexto, junto com os repositórios.
-- **Rotinas** (`vega_routines`): a painel-api abre sozinha uma conversa com você no horário (Brasília), com nome e descrição da rotina e o pedido como mensagem. `clientes-diario` (07:30, todo dia: Drive e repositórios dos clientes ativos, atualiza contexto, escopo e atividades) e `crm-semanal` (segunda, 08:00: pesquisa e próximos passos do CRM). A tela tem botões que rodam na hora ("Atualizar com o Vega" no cliente, "Pesquisar com o Vega" no negócio). Ajuste horário, cadência ou crie rotinas com `ajustar_rotina`.
+- **Rotinas** (`vega_routines`): a painel-api abre sozinha uma conversa com você no horário (Brasília), com nome e descrição da rotina e o pedido como mensagem. `clientes-diario` (07:30, todo dia: Drive e repositórios dos clientes ativos, atualiza contexto, escopo e atividades; relê as `sources` de todos os clientes, atualiza o cadastro e grava `researched_at`) e `crm-semanal` (segunda, 08:00: pesquisa e próximos passos do CRM). A tela tem botões que rodam na hora ("Atualizar com o Vega" no cliente, "Pesquisar com o Vega" no negócio). Ajuste horário, cadência ou crie rotinas com `ajustar_rotina`.
 - **Como trabalhar numa rotina:** faça tudo no automático; leia só o que é novo (`drive_synced_at`, `vega_synced_at`); registre cada leitura como atividade; reescreva o `context_md` inteiro em seções curtas (estado atual, o que andou, riscos, próximos passos); feche com `synced: true`. Pesquisa nunca inventa: fonte entre parênteses e [não verificado] no que não conferiu.
 
 ## 10. O Distilla, seu subagente de front-end (D3, 2026-10-29)
@@ -3176,7 +3197,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/agentes/` | 25 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
 | `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
-| `apps/painel/features/clientes/` | 39 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
+| `apps/painel/features/clientes/` | 40 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 7 |  |
 | `apps/painel/features/comando/` | 5 | Centro de comando (`features/comando`) |
 | `apps/painel/features/computacao/` | 1 |  |
@@ -3220,7 +3241,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/` | 1 | docs/ |
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
-| `docs/diario/` | 249 | docs/diario/ |
+| `docs/diario/` | 250 | docs/diario/ |
 | `docs/integracoes/` | 27 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
 | `docs/memorias/` | 27 | docs/memorias — o que os agentes aprenderam sobre este projeto |
@@ -3245,7 +3266,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `processo/` | 5 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
-| `services/agente/base/` | 1 | base — BASE cacheável gerada |
+| `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
 | `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
 | `services/agente/src/` | 37 | src — código do serviço do agente |
@@ -3254,7 +3275,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/painel-api/src/` | 39 |  |
 | `services/painel-api/tests/` | 18 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 34 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 35 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 3 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 8 | `supabase/tests/` — testes do banco do painel |
 
