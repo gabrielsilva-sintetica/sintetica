@@ -1,6 +1,6 @@
 {
-  "sha256": "8cc75501fbdee1724fee8f5ef9ac2214e05ef9cbb0ca57fb287cdbb28486b904",
-  "caracteres": 367931,
+  "sha256": "c9f85ee13a5e1253137f72c02013e2123db1f10f133918d21179692e56697989",
+  "caracteres": 371085,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -8,7 +8,7 @@
     },
     {
       "caminho": "processo/03_BRANCHES_E_COMMITS.md",
-      "sha256": "e934d395b682d4cc7c562048f2adc4c87569b6c4e2334d552f45297be0a37097"
+      "sha256": "c0c7fe53a5537bd7843a46c5334cc02dd2dd08696f74253258333feca020bac3"
     },
     {
       "caminho": "processo/04_RITUAL_DE_SESSAO.md",
@@ -136,7 +136,7 @@
     },
     {
       "caminho": "docs/integracoes/manual-de-bordo.md",
-      "sha256": "3d458ddbaab37e533bd536a2e53f5974c9c8a48eaac77b55e257536533819da8"
+      "sha256": "a7cb4ca9acb91417b506a928dd92c6b395bc2a6616701aa7ec37307b21fe6c23"
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_BANCO.md",
@@ -148,7 +148,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
-      "sha256": "2e1081a55014265ab74cbe5b24730875f0a3353c82a0e79c6029f4ddacc44a54"
+      "sha256": "2f5ad942577679b9fb7789d7211de3f6180c8074f07ab543a9831773cac6784e"
     },
     {
       "caminho": "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "4818994c4182cd6bb4a41f071fe751c4f4e17a73b1043ecba175ed33c5021794"
+      "sha256": "2a56d8ea69dbf8fc97d09d17fc74fd9e5796086abbee784493ac8d45e1fc508c"
     }
   ]
 }

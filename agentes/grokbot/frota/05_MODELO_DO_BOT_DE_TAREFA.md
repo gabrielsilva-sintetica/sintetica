@@ -9,6 +9,7 @@ OBJETIVO: <objetivo>
 ENTREGA: <entrega>
 REPOSITÓRIOS E BRANCH: <dono/repo · branch base · branch da tarefa>
 PACKET: <PKT-… ou "nenhum">
+FRENTES: <tabela de frentes com o máximo de segmentação: frente · branch · agente · conta · pastas; cada frente com pastas só suas, todas abertas de uma vez (método 7f)>
 AGENTES A ABRIR: <lista, com o que cada um faz e a conta (a mesma conta serve a vários agentes: um chat ou sessão por agente, em paralelo; troca só no limite de uso); o GPT de desktop (Codex CLI, plano da conta pessoal do ChatGPT do Gabriel, `gpt-pessoal`) serve para arquivos pequenos e transformações, como no método 7c>
 CONTEXTO: <o que o Vega mandou; links do Drive; memórias do projeto em docs/memorias/>
 FIM: <critério de pronto>

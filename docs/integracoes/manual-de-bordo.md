@@ -5,6 +5,8 @@
 > - a tabela **`painel.manual_de_bordo`** no Supabase (`GET /v1/painel/manual-de-bordo`, `a2a manual` e a ferramenta `ver_manual_de_bordo` do Vega);
 > - a coluna **`agents.camada`** de cada agente da frota, que a galáxia e o rádio usam.
 >
+> Princípio que vale acima de tudo: **Sempre o máximo de segmentação** (regra do Gabriel, coração do Standard Process: uma frente = uma branch = um agente = um conjunto de pastas). Todo trabalho se divide no máximo de pedaços independentes, rodando ao mesmo tempo: o máximo de branches e worktrees (uma por conjunto de arquivos), o máximo de Gerentes e Indústrias, e o máximo de Workers para texto, pesquisa, imagem, JSON e revisão. O único limite é o conflito: duas frentes nunca tocam a mesma pasta, e o merge final é de um agente separado. Antes de começar, o Diretor escreve a **tabela de frentes** (frente, branch, agente, conta, pastas) e abre todas de uma vez. Detalhe na seção 3.
+>
 > Regra que vale para todas as camadas: **nenhuma compra** de crédito, plano ou faturamento. Use o que os planos e os níveis gratuitos já dão.
 
 ## 1. As camadas
@@ -38,6 +40,11 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 9. **Mudar o Vega, o painel ou os bots:** VEGA Retro, que só publica a partir da main atualizada.
 
 ## 3. Trabalho simultâneo (como render mais)
+- **Sempre o máximo de segmentação (regra do Gabriel e do Standard Process).** O padrão é dividir, e manter junto só o que mexe nos mesmos arquivos.
+  1. Escreva a tabela de frentes: frente, branch (`feat/<frente>-<recorte>`), agente, conta e pastas (`touch`). Cada frente tem pastas só suas.
+  2. Abra todas de uma vez: uma worktree e um Gerente ou Indústria por branch, e Workers para cada pedaço de texto, pesquisa, imagem, JSON, revisão ou teste de navegador.
+  3. Junte no fim: um agente separado faz o merge de todas as branches, testa e faz um commit completo (B1).
+  Exemplo: tela nova com API e banco = uma branch de migration (Claude Code), uma de API Rust (Indústria Cursor Cloud), uma de front (Antigravity), mais Workers para textos da tela (DeepSeek), peças (Gemini, ChatGPT e Grok) e pesquisa de referência (Kimi e Qwen), todos ao mesmo tempo.
 - **Uma conta, muitas sessões (regra do Gabriel, vale para toda IA).** Toda conta de IA aceita muitos chats ao mesmo tempo: Claude Max, Antigravity, GPT de desktop, Cursor e todos os Workers. Agente novo = chat novo na mesma conta (outra sessão tmux ou terminal, outro chat no navegador, ou, no desktop, outro projeto, repositório ou chat). Conta "em uso" nunca é bloqueio. Conflito só há no mesmo chat ou na mesma pasta e branch, e a saída é chat novo e worktree própria. Troca de conta só com limite de uso atingido.
 - **Cada camada tem cota própria.** Uma tarefa grande se divide em pedaços que rodam ao mesmo tempo:
   - Claude Code na arquitetura;

@@ -72,11 +72,11 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/public/painel/clientes/` | 85 | public/painel/clientes — peças da seção Clientes (branch C2d) |
 | `apps/painel/public/painel/comercial/` | 7 | public/painel/comercial — peças da carta comercial (Clientes → Comercial) |
 | `apps/painel/public/painel/distilla/` | 3 | public/painel/distilla — peças do Distilla (subagente de front-end do Vega) |
-| `apps/painel/public/painel/galaxia/` | 114 | Peças da galáxia da frota (D1, D1b, D1c) |
+| `apps/painel/public/painel/galaxia/` | 120 | Peças da galáxia da frota (D1, D1b, D1c) |
 | `apps/painel/public/painel/icons/` | 26 | Ícones SVG da Interface |
 | `apps/painel/public/painel/illustrations/` | 9 | Ilustrações de Estados Vazios |
 | `apps/painel/public/painel/login/` | 9 | Cena de Entrada (Login) |
-| `apps/painel/public/painel/logos/` | 13 | Logos das ferramentas (frota do Grok, D1) |
+| `apps/painel/public/painel/logos/` | 21 | Logos das ferramentas (frota do Grok, D1) |
 | `apps/painel/public/painel/projetos/` | 13 | Projetos: logos originais para os planetas próprios |
 | `apps/painel/public/painel/som/` | 7 | `public/painel/som/` — trilhas da plataforma |
 | `apps/painel/public/painel/textures/` | 13 | Texturas e Iluminação |
@@ -97,7 +97,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/diario/` | 259 | docs/diario/ |
 | `docs/integracoes/` | 28 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 28 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 30 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -119,8 +119,8 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `processo/` | 5 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
-| `services/agente/base/` | 8 | base — BASE cacheável, versionada e congelada |
-| `services/agente/instrucoes/` | 8 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
+| `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
+| `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
 | `services/agente/src/` | 37 | src — código do serviço do agente |
 | `services/agente/test/` | 24 | test — testes do serviço do agente |

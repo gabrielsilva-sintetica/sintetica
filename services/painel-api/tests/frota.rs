@@ -536,6 +536,10 @@ async fn camadas_origin_e_manual_de_bordo() {
 
     let (st, m) = tela(&api, Method::GET, "manual-de-bordo", None).await;
     assert_eq!(st, StatusCode::OK, "{m}");
+    assert!(m["principios"][0]
+        .as_str()
+        .unwrap()
+        .starts_with("Sempre o máximo de segmentação"));
     let camadas = m["camadas"].as_array().unwrap();
     assert_eq!(camadas.len(), 6);
     assert!(camadas

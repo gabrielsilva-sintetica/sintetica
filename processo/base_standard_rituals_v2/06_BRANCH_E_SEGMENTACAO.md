@@ -65,7 +65,7 @@ agente só escreve um tópico por vez.
 
 ## 4. Quando dividir em outra branch / outro agente
 
-Divida se qualquer um for verdadeiro:
+**Padrão: o máximo de segmentação.** Divida tudo o que puder rodar em paralelo sem tocar as mesmas pastas: o máximo de branches, de agentes e de Workers. Divida também se qualquer um for verdadeiro:
 
 - o aceite não cabe em uma frase
 - `touch` atravessa duas áreas que o Ritual do produto atribui a

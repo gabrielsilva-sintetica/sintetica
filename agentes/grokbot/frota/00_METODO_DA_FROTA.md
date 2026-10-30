@@ -130,6 +130,12 @@ Uma conta de IA aceita muitos chats e sessões ao mesmo tempo. Vale para Gerente
 - Troque de conta só quando a ferramenta mostrar limite de uso atingido (`rotinas/rodizio_contas.md`).
 - Ordem do Gabriel vale como dada: execute, sem pedir que ele confirme de novo.
 
+## 7f. Sempre o máximo de segmentação (regra do Gabriel, parte do Standard Process)
+**Sempre o máximo de segmentação** (regra do Gabriel, coração do Standard Process: uma frente = uma branch = um agente = um conjunto de pastas). Todo trabalho se divide no máximo de pedaços independentes, rodando ao mesmo tempo: o máximo de branches e worktrees (uma por conjunto de arquivos), o máximo de Gerentes e Indústrias, e o máximo de Workers para texto, pesquisa, imagem, JSON e revisão. O único limite é o conflito: duas frentes nunca tocam a mesma pasta, e o merge final é de um agente separado. Antes de começar, o Diretor escreve a **tabela de frentes** (frente, branch, agente, conta, pastas) e abre todas de uma vez.
+- O padrão é dividir. Só fica num agente o que mexe nos mesmos arquivos.
+- Uma conta serve a várias frentes (seção 7e): falta de conta nunca é motivo para juntar frentes.
+- Responda ao Vega com a tabela de frentes, e registre cada agente aberto (`a2a bot agente upsert`) para a galáxia mostrar todos.
+
 ## 7b. Tempo e velocidade (o Grok absorve e calcula)
 O painel mede a velocidade real a partir do que os bots gravam: `GET /v1/painel/metrics/speed`, ou `a2a metricas --dias 7`. Os dados vêm em minutos, com mediana (p50) e p90, e `null` quando não há amostra.
 - **Grave o tempo de tudo:**
