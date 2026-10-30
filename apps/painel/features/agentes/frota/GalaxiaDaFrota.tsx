@@ -20,7 +20,7 @@ import { FiltrosDeGravacao, LogoGravada } from '../../../components/pecas/LogoGr
 import { peca } from '../../../components/pecas/catalogo';
 import { ehBot, ehCentral, NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type AgenteDaFrota, type Frota } from './frota-api';
 import { abrirConversaCom } from './FrotaPorProjeto';
-import { alcanceDasOrbitas, montarGalaxia, todosOsCorpos, type Formato, type Lua, type Planeta } from './galaxia';
+import { alcanceDasOrbitas, montarGalaxia, SERVICOS, todosOsCorpos, type Formato, type Lua, type Planeta, type Sede } from './galaxia';
 import { CartaoFlutuante } from './CartaoFlutuante';
 import { RadioDaGalaxia, ZOOM_DO_RADIO, type CanalDoRadio } from './RadioDaGalaxia';
 import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissaoDoDado, type Transmissao } from '../../../lib/radio';
@@ -242,7 +242,7 @@ function PlanetaDoProjeto({
         className={estilos.corpoDoPlaneta}
         role="button"
         tabIndex={0}
-        aria-label={`Planeta ${p.nome}: ${quantos} agentes. ${foco === p.chave ? 'Mostrar todos' : 'Focar projeto'}`}
+        aria-label={`${p.forma === 'estacao' ? 'Estação' : 'Planeta'} ${p.nome}: ${quantos} agentes. ${foco === p.chave ? 'Mostrar todos' : 'Focar projeto'}`}
         onClick={() => aoFocar(foco === p.chave ? null : p.chave)}
         onMouseEnter={() => aoSobrevoarPlaneta(p.chave)}
         onMouseLeave={() => aoSobrevoarPlaneta(null)}
@@ -278,6 +278,104 @@ function PlanetaDoProjeto({
         className={estilos.nomeDoPlaneta}
       >
         {curto(p.nome, 24)}
+      </text>
+    </g>
+  );
+}
+
+/** A sede como corpo focável (painel lateral e câmera iguais aos dos projetos). */
+function sedeComoPlaneta(sede: Sede): Planeta {
+  return {
+    chave: sede.chave,
+    nome: sede.nome,
+    x: sede.x,
+    y: sede.y,
+    tamanho: sede.tamanho,
+    variacao: 1,
+    luas: sede.luas,
+    ativo: sede.ativo,
+    vazio: false,
+    fluxo: sede.fluxo,
+    peca: 'sede-sintetica' as Planeta['peca'],
+    forma: 'estacao',
+  };
+}
+
+/**
+ * A sede da Sintetica (o Painel A2A), no canto: o feixe até o sol (o Vega mora na API dela), os módulos da
+ * infraestrutura real em órbita (banco, API, tela, código, arquivos), os agentes do painel em volta e o nome.
+ */
+function SedeDaSintetica({
+  sede,
+  frota,
+  sol,
+  foco,
+  aoFocar,
+  aoSobrevoarAgente,
+  aoSairAgente,
+  aoEscolher,
+  aoSobrevoarSede,
+}: {
+  sede: Sede;
+  frota: Frota;
+  sol: { x: number; y: number };
+  foco: string | null;
+  aoFocar: (c: string | null) => void;
+  aoSobrevoarAgente: (a: AgenteDaFrota, e: React.MouseEvent) => void;
+  aoSairAgente: () => void;
+  aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
+  aoSobrevoarSede: (c: string | null) => void;
+}) {
+  const focado = foco === sede.chave;
+  const apagado = foco !== null && !focado;
+  const quantos = todosOsCorpos(sede.luas).length;
+  const alcance = Math.max(sede.orbitaDosServicos + 12, alcanceDasOrbitas(sede.luas));
+  return (
+    <g transform={`translate(${sede.x} ${sede.y})`} className={`${estilos.sede} ${apagado ? estilos.apagado : ''}`} data-ativo={sede.ativo}>
+      <line x1={0} y1={0} x2={sol.x - sede.x} y2={sol.y - sede.y} className={estilos.feixeDaSede} data-fluxo={sede.fluxo ?? undefined} />
+      <circle r={sede.orbitaDosServicos} className={estilos.trilhaDaLua} />
+      <g className={estilos.gira} style={{ animationDuration: '140s' }}>
+        {SERVICOS.map((sv, i) => {
+          const ang = (360 / SERVICOS.length) * i;
+          return (
+            <g key={sv.id} transform={`rotate(${ang}) translate(${sede.orbitaDosServicos} 0) rotate(${-ang})`}>
+              <g className={estilos.giraAoContrario} style={{ animationDuration: '140s' }}>
+                <g className={`${estilos.alvo} ${estilos.servico}`} data-corpo={`servico:${sv.id}`} tabIndex={0} aria-label={`${sv.nome}: ${sv.papel}`}>
+                  <title>{`${sv.nome} · ${sv.papel}`}</title>
+                  <PecaNoSvg id={sv.peca} x={-11} y={-11} largura={22} className={estilos.sprite} parada />
+                  <text y={19} className={estilos.nomeDaLua}>
+                    {sv.nome}
+                  </text>
+                </g>
+              </g>
+            </g>
+          );
+        })}
+      </g>
+      <Orbitas luas={sede.luas} frota={frota} focado={focado} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} aoEscolher={aoEscolher} />
+      <g
+        className={estilos.corpoDoPlaneta}
+        role="button"
+        tabIndex={0}
+        aria-label={`Sede da Sintetica (${sede.nome}): ${quantos} agentes e a infraestrutura. ${focado ? 'Mostrar todos' : 'Focar'}`}
+        onClick={() => aoFocar(focado ? null : sede.chave)}
+        onMouseEnter={() => aoSobrevoarSede(sede.chave)}
+        onMouseLeave={() => aoSobrevoarSede(null)}
+        onFocus={() => aoSobrevoarSede(sede.chave)}
+        onBlur={() => aoSobrevoarSede(null)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            aoFocar(focado ? null : sede.chave);
+          }
+        }}
+      >
+        <title>{`Sede da Sintetica · ${sede.nome} · ${quantos} agentes`}</title>
+        {sede.ativo || focado ? <circle r={sede.tamanho / 2 + 8} className={estilos.halo} /> : null}
+        <PecaNoSvg id="sede-sintetica" x={-sede.tamanho / OCUPA / 2} y={-sede.tamanho / OCUPA / 2} largura={sede.tamanho / OCUPA} parada={!focado && !sede.ativo} />
+      </g>
+      <text y={-(alcance + 10)} className={estilos.nomeDoPlaneta}>
+        Sede da Sintetica
       </text>
     </g>
   );
@@ -382,7 +480,9 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   }, [geo.largura]);
   const visao = useRef({ pan, zoom });
   visao.current = { pan, zoom };
-  const planetaPorChave = useMemo(() => new Map(s.planetas.map((p) => [p.chave, p])), [s.planetas]);
+  const sedeP = useMemo(() => (s.sede ? sedeComoPlaneta(s.sede) : null), [s.sede]);
+  const corposFocaveis = useMemo(() => (sedeP ? [...s.planetas, sedeP] : s.planetas), [s.planetas, sedeP]);
+  const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
   const planetaFocado = foco ? planetaPorChave.get(foco) ?? null : null;
 
   // Zoom no planeta focado (G5)
@@ -567,7 +667,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   // Som da frota de verdade: o ambiente sobe com a proximidade (zoom e foco) e conta só o que está trabalhando à vista;
   // nave partindo quando uma rota ganha tráfego; carga chegando quando um worker acaba de entregar.
   const visiveis = useMemo(() => {
-    const corposDosPlanetas = (planetaFocado ? [planetaFocado] : s.planetas).flatMap((p) => todosOsCorpos(p.luas));
+    const corposDosPlanetas = (planetaFocado ? [planetaFocado] : corposFocaveis).flatMap((p) => todosOsCorpos(p.luas));
     const corposDosCentrais = planetaFocado ? [] : s.comandos.flatMap((c) => todosOsCorpos(c.luas));
     const corpos = [...corposDosPlanetas, ...corposDosCentrais];
     const centraisTrabalhando = planetaFocado ? 0 : s.comandos.filter((c) => c.a.status === 'busy').length;
@@ -578,7 +678,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
       rotas: s.planetas.filter((p) => p.fluxo).map((p) => `${p.chave}:${p.fluxo}`),
       entregas: s.planetas.flatMap((p) => todosOsCorpos(p.luas)).concat(s.comandos.flatMap((c) => todosOsCorpos(c.luas))).filter((l) => l.entregando).map((l) => l.a.slug),
     };
-  }, [s, planetaFocado]);
+  }, [s, planetaFocado, corposFocaveis]);
 
   useEffect(() => {
     ambienteDaGalaxia().atualizar({ zoom, focado: !!planetaFocado, estacoes: visiveis.estacoes, workers: visiveis.workers, trafego: visiveis.trafego });
@@ -787,7 +887,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             )}
 
             {/* Rotas das estações do Vega até os planetas, com as naves (G4) */}
-            {s.estacoes.flatMap((e) =>
+            {[...s.estacoes, ...(s.sede ? [{ id: 'sede', x: s.sede.x, y: s.sede.y, destinos: s.sede.destinos }] : [])].flatMap((e) =>
               e.destinos.map((d, i) => {
                 const p = planetaPorChave.get(d);
                 if (!p) return null;
@@ -923,7 +1023,26 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
               </g>
             ))}
 
-            {/* Planetas dos projetos */}
+            {/* A sede da Sintetica, no canto */}
+            {s.sede ? (
+              <SedeDaSintetica
+                sede={s.sede}
+                frota={frota}
+                sol={{ x: CX, y: CY }}
+                foco={foco}
+                aoFocar={focarPlaneta}
+                aoSobrevoarAgente={aoSobrevoarAgente}
+                aoSairAgente={aoSairAgente}
+                aoEscolher={aoEscolher}
+                aoSobrevoarSede={(c) => {
+                  setPlanetaSobrevoado(c);
+                  if (c) vozDoCorpo('sede', 'pairarVega');
+                  else sairDaVoz();
+                }}
+              />
+            ) : null}
+
+            {/* Planetas dos clientes e estações dos projetos da Sintetica */}
             {s.planetas.map((p) => (
               <PlanetaDoProjeto
                 key={p.chave}
@@ -973,8 +1092,10 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
 
       <p className={estilos.legenda}>
         O sol é o Vega. As estações de batalha são os bots centrais do Grok, ligadas aos planetas onde estão os bots delas; as
-        estações do Vega mandam naves para os projetos com agentes. Cada planeta é um projeto, com os bots de tarefa
-        (estações) e os agentes (luas); os projetos ainda sem agente ficam no cinturão de fora.{' '}
+        estações do Vega mandam naves para os clientes com agentes. Cada planeta é um cliente, com os bots de tarefa
+        (estações) e os agentes (luas). No canto fica a sede da Sintetica (o próprio painel), com os módulos do banco, da
+        API, da tela, do código e dos arquivos em órbita, os agentes do painel em volta e o feixe até o sol; ela manda naves
+        para todos, e as estações perto dela são os projetos da própria Sintetica.{' '}
         {toque
           ? 'Toque num corpo para ver quem é e de novo para falar com ele pelo Vega; toque numa nave para ouvir a conversa da rota; pinça para zoom, arraste para explorar.'
           : 'Passe o mouse para ver quem é (a galáxia para enquanto você lê) e clique para falar com ele pelo Vega; de perto (3x) cada corpo fala no rádio e cada nave conta a conversa da rota; roda para zoom, arraste para explorar, Esc solta o foco.'}{' '}

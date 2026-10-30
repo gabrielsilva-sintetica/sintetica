@@ -222,3 +222,35 @@ describe('faixa de atualização do VEGA Retro', () => {
     expect(avisoDaVez(avisos.slice(0, 1), null)).toBeNull();
   });
 });
+
+describe('galáxia: clientes são planetas, a Sintetica tem estações e a sede', () => {
+  const frota = mapearFrota({
+    items: [
+      { slug: 'grok-task-giver', kind: 'grok_bot', name: 'Task Giver', role: 'task_giver', surface: 'grok_bot', status: 'online' },
+      { slug: 'claude-k2con', kind: 'claude_code', name: 'API de pagamentos', role: 'hosted', surface: 'cli', status: 'busy', project: { slug: 'k2con', name: 'K2CON' }, parent: { slug: 'grok-task-giver', name: 'Task Giver', role: 'task_giver' } },
+      { slug: 'claude-painel', kind: 'claude_code', name: 'Galáxia da frota', role: 'hosted', surface: 'desktop_app', status: 'busy', project: { slug: 'painel-a2a', name: 'Painel A2A' }, parent: { slug: 'grok-task-giver', name: 'Task Giver', role: 'task_giver' } },
+    ],
+    projects: [
+      { slug: 'k2con', name: 'K2CON', kind: 'client' },
+      { slug: 'veluna', name: 'Veluna', kind: 'product' },
+      { slug: 'aprendizado-frontend', name: 'Distilla', kind: 'internal' },
+      { slug: 'painel-a2a', name: 'Painel A2A', kind: 'internal' },
+    ],
+  });
+  const [s] = montarGalaxia(frota);
+
+  it('cliente é planeta com a peça própria; projetos da Sintetica são estações', () => {
+    const forma = Object.fromEntries(s!.planetas.map((p) => [p.chave, p.forma]));
+    expect(forma).toEqual({ k2con: 'planeta', veluna: 'estacao', 'aprendizado-frontend': 'estacao' });
+    expect(s!.planetas.find((p) => p.chave === 'k2con')!.peca).toBe('planeta-k2con');
+    expect(s!.planetas.find((p) => p.chave === 'veluna')!.peca).toBe('estacao-veluna');
+  });
+
+  it('o Painel A2A é a sede, no canto, com os agentes dele e naves para quem tem tráfego', () => {
+    expect(s!.sede?.chave).toBe('painel-a2a');
+    expect(s!.sede!.x).toBeGreaterThan(s!.geo.cx);
+    expect(s!.sede!.y).toBeGreaterThan(s!.geo.cy);
+    expect(s!.sede!.luas.map((l) => l.a.slug)).toContain('claude-painel');
+    expect(s!.planetas.some((p) => p.chave === 'painel-a2a')).toBe(false);
+  });
+});

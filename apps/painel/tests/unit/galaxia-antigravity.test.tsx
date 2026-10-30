@@ -49,13 +49,13 @@ describe('galáxia da frota: componentes de alto nível (D1b)', () => {
     expect(screen.getByRole('button', { name: /Vega, o cérebro do painel/i })).toBeTruthy();
 
     // Planeta do projeto
-    expect(screen.getByRole('button', { name: /Planeta Sintetica/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Estação Sintetica/i })).toBeTruthy();
   });
 
   it('G5: clicar no planeta ativa o foco e abre o painel lateral com a lista dos agentes', () => {
     render(<GalaxiaDaFrota frota={FROTA_TESTE} />);
 
-    const planetaBtn = screen.getByRole('button', { name: /Planeta Sintetica/i });
+    const planetaBtn = screen.getByRole('button', { name: /Estação Sintetica/i });
     fireEvent.click(planetaBtn);
 
     // Painel lateral deve estar aberto
@@ -115,8 +115,8 @@ describe('galáxia da frota: componentes de alto nível (D1b)', () => {
 
   it('G7: MapaDeSistemas exibe constelação estelar e permite navegar entre sistemas', () => {
     const sistemas = [
-      { nome: 'Sistema Sintetica', geo: geometria(), comandos: [], estacoes: [], planetas: [] },
-      { nome: 'Sistema 2', geo: geometria(), comandos: [], estacoes: [], planetas: [] },
+      { nome: 'Sistema Sintetica', geo: geometria(), comandos: [], estacoes: [], planetas: [], sede: null },
+      { nome: 'Sistema 2', geo: geometria(), comandos: [], estacoes: [], planetas: [], sede: null },
     ];
     const aoEscolher = vi.fn();
     const aoFechar = vi.fn();

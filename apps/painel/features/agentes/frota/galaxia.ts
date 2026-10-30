@@ -4,7 +4,10 @@
 // para os planetas onde estão os bots e agentes que ela criou ou hospeda; as estações de comando do Vega nos maiores vãos
 // desse anel, com naves só onde há tráfego de verdade, no sentido dos dados (pedido indo, resultado voltando); a órbita dos
 // projetos com agentes, espalhados por igual em volta do sol; por fora, o cinturão dos projetos ainda sem agente, menores.
-// Cada projeto é um planeta, com os bots de tarefa como estações e os agentes como luas. Muitos projetos se dividem em
+// Cada projeto de cliente é um planeta, com os bots de tarefa como estações e os agentes como luas; os projetos da
+// própria Sintetica (internos e produtos, como Veluna e Distilla) são estações perto da sede; e o Painel A2A é a sede da
+// Sintetica, no canto: os agentes dele em volta, os módulos da infraestrutura real (banco, API, tela, código, arquivos)
+// em órbita, o feixe até o sol e naves para todos os corpos com tráfego (Gabriel, 2026-10-30). Muitos projetos se dividem em
 // sistemas solares (até PLANETAS_POR_SISTEMA cada). Dois formatos: paisagem (computador e tablet) e retrato (celular),
 // a mesma narrativa com as elipses deitadas ou em pé.
 import { ehBot, ehCentral, type AgenteDaFrota, type Frota } from './frota-api';
@@ -51,6 +54,52 @@ export const MINUTOS_DE_TRAFEGO = 30;
 export function pecaDoPlaneta(chave: string, variacao: number): IdDaPeca {
   const propria = `planeta-${chave}`;
   return (propria in PECAS ? propria : `planeta-${variacao}`) as IdDaPeca;
+}
+
+/** A estação de um projeto da Sintetica: a própria (com a logo do projeto) ou a estação genérica. */
+export function pecaDaEstacao(chave: string): IdDaPeca {
+  const propria = `estacao-${chave}`;
+  return (propria in PECAS ? propria : 'estacao') as IdDaPeca;
+}
+
+/** O projeto que é a sede da Sintetica (o próprio painel). */
+export const SEDE = 'painel-a2a';
+const SEDE_TAMANHO = 84;
+
+/** Projeto da própria Sintetica (interno ou produto) vira estação; o resto (clientes) vira planeta. */
+export const ehDaSintetica = (tipo: string | null | undefined): boolean => tipo === 'internal' || tipo === 'product';
+
+/** Os módulos da infraestrutura real em órbita da sede. */
+export interface Servico {
+  id: string;
+  nome: string;
+  papel: string;
+  peca: IdDaPeca;
+}
+const TODOS_OS_SERVICOS: Servico[] = [
+  { id: 'supabase', nome: 'Supabase', papel: 'Banco de dados do painel, da frota e do Vega', peca: 'servico-supabase' as IdDaPeca },
+  { id: 'fly', nome: 'Fly.io', papel: 'API do painel e o Vega rodando', peca: 'servico-flydotio' as IdDaPeca },
+  { id: 'vercel', nome: 'Vercel', papel: 'A tela do painel publicada', peca: 'servico-vercel' as IdDaPeca },
+  { id: 'github', nome: 'GitHub', papel: 'O código do painel e dos agentes', peca: 'servico-github' as IdDaPeca },
+  { id: 'drive', nome: 'Google Drive', papel: 'Pastas e arquivos dos clientes', peca: 'servico-googledrive' as IdDaPeca },
+];
+/** Só os módulos que já têm peça no catálogo. */
+export const SERVICOS: Servico[] = TODOS_OS_SERVICOS.filter((sv) => sv.peca in PECAS);
+
+export interface Sede {
+  chave: string;
+  nome: string;
+  x: number;
+  y: number;
+  tamanho: number;
+  /** os agentes do Painel A2A (as sessões e workers deste trabalho, os bots de tarefa dele) */
+  luas: Lua[];
+  ativo: boolean;
+  fluxo: Planeta['fluxo'];
+  /** órbita dos módulos de serviço */
+  orbitaDosServicos: number;
+  /** planetas e estações com tráfego agora: as naves da sede voam para eles */
+  destinos: string[];
 }
 
 /** Quantas variações de planeta existem em public/painel/galaxia (planeta-1..N). */
@@ -104,6 +153,8 @@ export interface Planeta {
   fluxo: 'ida' | 'volta' | null;
   /** a peça do planeta: a própria do projeto (com a logo da empresa) ou a variação genérica */
   peca: IdDaPeca;
+  /** planeta (cliente) ou estação (projeto da própria Sintetica, perto da sede) */
+  forma: 'planeta' | 'estacao';
 }
 
 export interface EstacaoDoVega {
@@ -119,7 +170,10 @@ export interface Sistema {
   geo: Geometria;
   comandos: Comando[];
   estacoes: EstacaoDoVega[];
+  /** planetas dos clientes e, no primeiro sistema, as estações dos projetos da Sintetica */
   planetas: Planeta[];
+  /** a sede da Sintetica (só no primeiro sistema) */
+  sede: Sede | null;
 }
 
 /** Número estável a partir de um texto (mesma frota, mesmo desenho). */
@@ -268,16 +322,24 @@ export function montarGalaxia(f: Frota, formato: Formato = 'paisagem', agora: nu
     grupos.set(projeto.slug, g);
   }
   const nomeDoProjeto = new Map(f.projetos.map((p) => [p.slug, p.nome]));
-  // todo projeto é planeta (os sem agente ainda ficam menores e apagados); os com agentes vêm primeiro
+  const tipoDoProjeto = new Map(f.projetos.map((p) => [p.slug, p.tipo]));
+  // todo projeto entra (os sem agente ainda ficam menores e apagados); os com agentes vêm primeiro
   for (const p of f.projetos) if (!grupos.has(p.slug)) grupos.set(p.slug, { nome: p.nome, membros: [] });
-  const chaves = [...grupos.keys()].sort(
+  const todasAsChaves = [...grupos.keys()];
+  const temSede = todasAsChaves.includes(SEDE) && f.projetos.some((p) => p.slug === SEDE);
+  const daSintetica = todasAsChaves.filter((c) => c !== SEDE && ehDaSintetica(tipoDoProjeto.get(c))).sort((a, b) =>
+    (nomeDoProjeto.get(a) ?? a).localeCompare(nomeDoProjeto.get(b) ?? b, 'pt-BR'),
+  );
+  const chaves = todasAsChaves.filter((c) => !(temSede && c === SEDE) && !daSintetica.includes(c)).sort(
     (a, b) =>
       Number(grupos.get(b)!.membros.length > 0) - Number(grupos.get(a)!.membros.length > 0) ||
       (nomeDoProjeto.get(a) ?? a).localeCompare(nomeDoProjeto.get(b) ?? b, 'pt-BR'),
   );
 
   const sistemas: Sistema[] = [];
+  let sedeDoSistema: Sede | null = null;
   for (let s = 0; s === 0 || s * PLANETAS_POR_SISTEMA < chaves.length; s++) {
+    sedeDoSistema = null;
     const destes = chaves.slice(s * PLANETAS_POR_SISTEMA, (s + 1) * PLANETAS_POR_SISTEMA);
     const vagaDe = vagasNaOrbita(destes, (c) => grupos.get(c)!.membros.length > 0);
     const n = Math.max(destes.length, 1);
@@ -299,6 +361,7 @@ export function montarGalaxia(f: Frota, formato: Formato = 'paisagem', agora: nu
         vazio,
         fluxo: fluxoDoProjeto(g.membros, agora),
         peca: pecaDoPlaneta(chave, (hash(chave) % VARIACOES_DE_PLANETA) + 1),
+        forma: 'planeta' as const,
       };
     });
     // estações do Vega: duas, nos dois maiores vãos entre as estações de batalha (nada se sobrepõe); cada planeta com
@@ -311,12 +374,79 @@ export function montarGalaxia(f: Frota, formato: Formato = 'paisagem', agora: nu
     vaos.sort((a, b) => b.tamanho - a.tamanho);
     const posicoes = vaos.slice(0, 2).map((v) => ({ x: cx + 272 * kx * Math.cos(v.meio), y: cy + 272 * ky * Math.sin(v.meio) }));
     const estacoes: EstacaoDoVega[] = posicoes.map((pos, i) => ({ id: `vega-${i + 1}`, ...pos, destinos: [] }));
+    if (s === 0) {
+      const sede = temSede ? montarSede(grupos.get(SEDE)!.membros, nomeDoProjeto.get(SEDE) ?? 'Painel A2A', geo, agora) : null;
+      if (sede) {
+        planetas.push(...estacoesDaSintetica(daSintetica, grupos, nomeDoProjeto, sede, geo, agora));
+        sede.destinos = planetas.filter((p) => !p.vazio && p.fluxo).map((p) => p.chave);
+      } else {
+        planetas.push(...estacoesDaSintetica(daSintetica, grupos, nomeDoProjeto, null, geo, agora));
+      }
+      sedeDoSistema = sede;
+    }
     for (const p of planetas) {
-      if (p.vazio || !p.fluxo) continue;
+      if (p.vazio || !p.fluxo || p.forma === 'estacao') continue;
       const perto = estacoes.reduce((m, e) => (Math.hypot(e.x - p.x, e.y - p.y) < Math.hypot(m.x - p.x, m.y - p.y) ? e : m), estacoes[0]!);
       perto.destinos.push(p.chave);
     }
-    sistemas.push({ nome: s === 0 ? 'Sistema Sintetica' : `Sistema ${s + 1}`, geo, comandos: s === 0 ? comandos : [], estacoes, planetas });
+    sistemas.push({ nome: s === 0 ? 'Sistema Sintetica' : `Sistema ${s + 1}`, geo, comandos: s === 0 ? comandos : [], estacoes, planetas, sede: sedeDoSistema });
   }
   return sistemas;
+}
+
+/** A sede no canto de baixo à direita (longe dos planetas): os módulos de serviço perto e os agentes do painel em volta. */
+function montarSede(membros: AgenteDaFrota[], nome: string, geo: Geometria, agora: number): Sede {
+  const x = geo.formato === 'retrato' ? geo.largura - 96 : geo.largura - 104;
+  const y = geo.formato === 'retrato' ? geo.altura - 104 : geo.altura - 96;
+  const orbitaDosServicos = SEDE_TAMANHO / 2 + 16;
+  return {
+    chave: SEDE,
+    nome,
+    x,
+    y,
+    tamanho: SEDE_TAMANHO,
+    luas: luasDe(membros, orbitaDosServicos + 22, agora),
+    ativo: membros.some((m) => m.status === 'busy'),
+    fluxo: fluxoDoProjeto(membros, agora),
+    orbitaDosServicos,
+    destinos: [],
+  };
+}
+
+/** Os projetos da Sintetica como estações num arco entre a sede e o sol, depois das órbitas da sede. */
+function estacoesDaSintetica(
+  chaves: string[],
+  grupos: Map<string, { nome: string; membros: AgenteDaFrota[] }>,
+  nomeDoProjeto: Map<string, string>,
+  sede: Sede | null,
+  geo: Geometria,
+  agora: number,
+): Planeta[] {
+  if (!chaves.length) return [];
+  const ox = sede?.x ?? geo.largura - 104;
+  const oy = sede?.y ?? geo.altura - 96;
+  const rumo = Math.atan2(geo.cy - oy, geo.cx - ox);
+  const alcance = (sede ? Math.max(sede.orbitaDosServicos, alcanceDasOrbitas(sede.luas)) : 40) + 46;
+  const abertura = Math.min(1.25, 0.5 * (chaves.length - 1));
+  return chaves.map((chave, i) => {
+    const g = grupos.get(chave)!;
+    const vazio = g.membros.length === 0;
+    const tamanho = vazio ? 44 : Math.min(64, 48 + g.membros.length * 4);
+    const ang = rumo + (chaves.length === 1 ? 0 : -abertura / 2 + (abertura * i) / (chaves.length - 1));
+    const d = alcance + tamanho / 2 + (i % 2) * 18;
+    return {
+      chave,
+      nome: nomeDoProjeto.get(chave) ?? g.nome,
+      x: ox + d * Math.cos(ang),
+      y: oy + d * Math.sin(ang),
+      tamanho,
+      variacao: 1,
+      luas: luasDe(g.membros, tamanho / 2 + 4, agora),
+      ativo: g.membros.some((m) => m.status === 'busy'),
+      vazio,
+      fluxo: fluxoDoProjeto(g.membros, agora),
+      peca: pecaDaEstacao(chave),
+      forma: 'estacao' as const,
+    };
+  });
 }
