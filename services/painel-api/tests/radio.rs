@@ -1,6 +1,7 @@
-//! Rádio da galáxia (2026-10-30): `GET /v1/painel/radio/{slug}` monta a transmissão dos últimos minutos com os
-//! participantes reais, gera texto e voz pelo Gemini (aqui, falso), grava o WAV no Storage (falso), guarda 5 min de
-//! cache, devolve a última transmissão quando não há novidade e funciona sem IA quando não há chave.
+//! Rádio da galáxia, versão 2 (2026-10-30): o Grok grava diálogos curtos em pt-BR e inglês (`painel.radio_gravar`), o
+//! painel lê o boletim do corpo (`GET radio/{slug}`) e o diálogo da nave do projeto (`GET radio/rota/{projeto}`), e a
+//! voz é gerada uma vez pelo Gemini TTS (aqui, falso) e guardada no Storage (falso). `radio_pendentes` diz ao Grok o
+//! que tem tráfego novo.
 mod comum;
 
 use axum::{body::Bytes, extract::State, http::Uri, response::IntoResponse, Json, Router};
@@ -12,10 +13,8 @@ use std::sync::{Arc, Mutex};
 
 #[derive(Default)]
 struct Falso {
-    texto: Mutex<u32>,
     voz: Mutex<u32>,
     upload: Mutex<Vec<(String, usize)>>,
-    bot: Mutex<String>,
 }
 
 async fn google(State(f): State<Arc<Falso>>, uri: Uri, corpo: Bytes) -> impl IntoResponse {
@@ -24,34 +23,18 @@ async fn google(State(f): State<Arc<Falso>>, uri: Uri, corpo: Bytes) -> impl Int
         f.upload.lock().unwrap().push((caminho, corpo.len()));
         return Json(json!({ "Key": "ok" })).into_response();
     }
+    *f.voz.lock().unwrap() += 1;
     let pedido: Value = serde_json::from_slice(&corpo).unwrap_or(Value::Null);
-    if caminho.contains("tts") {
-        *f.voz.lock().unwrap() += 1;
-        assert!(
-            pedido["generationConfig"]["speechConfig"].is_object(),
-            "{pedido}"
-        );
-        let pcm = base64::engine::general_purpose::STANDARD.encode(vec![0u8; 4800]);
-        return Json(
-            json!({ "candidates": [{ "content": { "parts": [{ "inlineData": {
-            "mimeType": "audio/L16;codec=pcm;rate=24000", "data": pcm } }] } }] }),
-        )
-        .into_response();
-    }
-    *f.texto.lock().unwrap() += 1;
-    let bot = f.bot.lock().unwrap().clone();
-    // o modelo só pode citar participantes reais: o esquema traz os slugs em enum
-    let enum_ = &pedido["generationConfig"]["responseSchema"]["properties"]["falas"]["items"]
-        ["properties"]["quem"]["enum"];
     assert!(
-        enum_.as_array().unwrap().iter().any(|s| s == bot.as_str()),
-        "{enum_}"
+        pedido["generationConfig"]["speechConfig"].is_object(),
+        "{pedido}"
     );
-    let saida = json!({ "resumo": "Testes da frota registrou a VM e respondeu ao Vega.",
-        "falas": [ { "quem": bot, "texto": "Estação Testes da frota para Vega, VM registrada, câmbio." },
-                   { "quem": "vega", "texto": "Vega na escuta, recebido." } ] });
-    Json(json!({ "candidates": [{ "content": { "parts": [{ "text": saida.to_string() }] } }] }))
-        .into_response()
+    let pcm = base64::engine::general_purpose::STANDARD.encode(vec![0u8; 4800]);
+    Json(
+        json!({ "candidates": [{ "content": { "parts": [{ "inlineData": {
+        "mimeType": "audio/L16;codec=pcm;rate=24000", "data": pcm } }] } }] }),
+    )
+    .into_response()
 }
 
 async fn falso() -> (String, Arc<Falso>) {
@@ -63,10 +46,10 @@ async fn falso() -> (String, Arc<Falso>) {
     (format!("http://{addr}"), f)
 }
 
-async fn ouvir(api: &comum::Api, slug: &str, q: &str) -> (StatusCode, Value) {
+async fn ouvir(api: &comum::Api, rota: &str) -> (StatusCode, Value) {
     comum::corpo(
         api.http
-            .get(format!("{}/v1/painel/radio/{slug}{q}", api.base))
+            .get(format!("{}/v1/painel/radio/{rota}", api.base))
             .send()
             .await
             .unwrap(),
@@ -74,29 +57,21 @@ async fn ouvir(api: &comum::Api, slug: &str, q: &str) -> (StatusCode, Value) {
     .await
 }
 
-async fn bot_com_trafego(api: &comum::Api, s: &str) -> String {
-    let bot = format!("bot-radio-{s}");
-    sqlx::query_scalar::<_, Value>("SELECT painel.register_grok_bot($1::jsonb)")
-        .bind(json!({ "slug": bot, "name": "Testes da frota", "parent": "grok-task-giver" }))
+async fn sql(api: &comum::Api, f: &str, p: Value) -> Result<Value, sqlx::Error> {
+    sqlx::query_scalar::<_, Value>(&format!("SELECT painel.{f}($1::jsonb)"))
+        .bind(p)
         .fetch_one(&api.pool)
         .await
-        .unwrap();
-    sqlx::query_scalar::<_, Value>("SELECT painel.post_agent_message($1::jsonb)")
-        .bind(json!({ "bot": bot, "text": "VM registrada com 8 vCPU e 15 GiB." }))
-        .fetch_one(&api.pool)
-        .await
-        .unwrap();
-    bot
 }
 
 #[tokio::test]
-async fn radio_com_gemini_cache_e_sem_novidade() {
+async fn boletim_e_rota_com_voz_guardada() {
     let (url, f) = falso().await;
     let api = comum::iniciar_com(comum::Opcoes {
         radio: Some(RadioEnv {
             gemini_api_key: Some("chave-de-teste".into()),
             gemini_api_url: url.clone(),
-            modelos_texto: vec!["modelo-texto".into()],
+            modelos_texto: vec![],
             modelo_voz: "modelo-tts".into(),
             storage_url: Some(url.clone()),
             storage_key: Some("chave-storage".into()),
@@ -105,86 +80,137 @@ async fn radio_com_gemini_cache_e_sem_novidade() {
     })
     .await;
     let s = comum::sufixo();
-    let bot = bot_com_trafego(&api, &s).await;
-    *f.bot.lock().unwrap() = bot.clone();
+    let projeto = format!("proj-radio-{s}");
+    api.projeto(&projeto).await;
+    let bot = format!("bot-radio-{s}");
+    sql(
+        &api,
+        "register_grok_bot",
+        json!({ "slug": bot, "name": format!("{projeto} · Telas do login"),
+        "parent": "grok-task-giver", "project": projeto }),
+    )
+    .await
+    .unwrap();
 
-    let (st, v) = ouvir(&api, &bot, "?minutes=5").await;
+    // o Grok grava o boletim do corpo: fala comprida, com link, markdown e id, sai enxuta
+    let longa = format!("**Vega**, aqui é a estação Telas do login. Terminei as telas, veja https://x.y/z e o bc-cd7ebcf1-6f95-4267-b4cf-71c78ae360dd, mando agora mesmo para revisão {}", "x".repeat(80));
+    sql(&api, "radio_gravar", json!({ "de": bot, "autor": "grok-vega-chat", "resumo": "Telas do login prontas.",
+        "falas": [ { "quem": bot, "texto": longa, "texto_en": "Vega, login screens are done, sending now." },
+                   { "quem": "vega", "texto": "Recebido, pode mandar.", "texto_en": "Copy that, send it over." } ] }))
+    .await
+    .unwrap();
+    let (st, v) = ouvir(&api, &bot).await;
     assert_eq!(st, StatusCode::OK, "{v}");
     assert_eq!(v["novidade"], true);
-    assert_eq!(v["modelo"], "modelo-texto");
-    assert_eq!(
-        v["resumo"],
-        "Testes da frota registrou a VM e respondeu ao Vega."
-    );
     let falas = v["falas"].as_array().unwrap();
-    assert_eq!(falas.len(), 2);
-    assert_eq!(falas[0]["quem"]["nome"], "Testes da frota");
-    assert_eq!(falas[0]["quem"]["papel"], "task_bot");
-    assert_eq!(falas[1]["quem"]["slug"], "vega");
+    let t = falas[0]["texto"].as_str().unwrap();
+    assert!(t.chars().count() <= 110, "{t}");
+    assert!(
+        !t.contains("http") && !t.contains("**") && !t.contains("bc-cd7"),
+        "{t}"
+    );
+    assert_eq!(
+        falas[0]["quem"]["nome"], "Telas do login",
+        "nome curto, sem o projeto"
+    );
+    assert_eq!(falas[1]["texto_en"], "Copy that, send it over.");
     let audio = v["audio_url"].as_str().unwrap();
     assert!(
         audio.starts_with(&format!("{url}/storage/v1/object/public/radio/{bot}/")),
         "{audio}"
     );
     assert_eq!(v["audio_duracao_s"].as_f64(), Some(0.1));
-    let up = f.upload.lock().unwrap().clone();
-    assert_eq!(up.len(), 1);
-    assert_eq!(up[0].1, 44 + 4800, "WAV = cabeçalho + PCM");
-
-    // cache de 5 min: a mesma transmissão, sem chamar o Gemini de novo
-    let (_, v2) = ouvir(&api, &bot, "").await;
-    assert_eq!(v2["gerado_em"], v["gerado_em"]);
-    assert_eq!(*f.texto.lock().unwrap(), 1);
+    // a voz fica guardada: a segunda leitura não chama o Gemini
+    let (_, v2) = ouvir(&api, &bot).await;
+    assert_eq!(v2["audio_url"], v["audio_url"]);
     assert_eq!(*f.voz.lock().unwrap(), 1);
 
-    // sem novidade (cache vencido, mesmo conteúdo): a última volta com novidade false, sem gerar
-    sqlx::query("UPDATE painel.radio_transmissions SET gerado_em = now() - interval '6 minutes' WHERE slug = $1")
-        .bind(&bot)
-        .execute(&api.pool)
-        .await
-        .unwrap();
-    let (_, v3) = ouvir(&api, &bot, "").await;
-    assert_eq!(v3["novidade"], false);
-    assert_eq!(v3["resumo"], v["resumo"]);
-    assert_eq!(*f.texto.lock().unwrap(), 1);
+    // a nave do projeto: diálogo entre o Vega e o bot
+    sql(&api, "radio_gravar", json!({ "de": "vega", "para": bot, "projeto": projeto, "autor": "grok-vega-chat",
+        "falas": [ { "quem": "vega", "texto": "Telas do login, como estão as telas?", "texto_en": "Login screens, how are they?" },
+                   { "quem": bot, "texto": "Prontas, mando agora.", "texto_en": "Done, sending now." } ] }))
+    .await
+    .unwrap();
+    let (st, r) = ouvir(&api, &format!("rota/{projeto}")).await;
+    assert_eq!(st, StatusCode::OK, "{r}");
+    assert_eq!(r["de"]["slug"], "vega");
+    assert_eq!(r["para"]["slug"], bot.as_str());
+    assert_eq!(r["falas"].as_array().unwrap().len(), 2);
+    assert!(r["audio_url"]
+        .as_str()
+        .unwrap()
+        .contains(&format!("/radio/rota-{projeto}/")));
+    assert_eq!(f.upload.lock().unwrap().len(), 2);
 }
 
 #[tokio::test]
-async fn radio_sem_ia_silencio_vega_e_erros() {
+async fn pendentes_silencio_e_erros() {
     let api = comum::iniciar().await;
     let s = comum::sufixo();
-    let bot = bot_com_trafego(&api, &s).await;
+    let bot = format!("bot-pend-{s}");
+    sql(
+        &api,
+        "register_grok_bot",
+        json!({ "slug": bot, "name": "Pendente", "parent": "grok-task-giver" }),
+    )
+    .await
+    .unwrap();
 
-    // sem chave: montada direto dos dados, sem áudio
-    let (st, v) = ouvir(&api, &bot, "").await;
+    // sem diálogo gravado: 200 com falas vazias
+    let (st, v) = ouvir(&api, &bot).await;
     assert_eq!(st, StatusCode::OK, "{v}");
-    assert_eq!(v["modelo"], "sem_ia");
-    assert!(v["audio_url"].is_null());
-    let fala = v["falas"][0]["texto"].as_str().unwrap();
-    assert!(fala.contains("VM registrada"), "{fala}");
+    assert_eq!(v["novidade"], false);
+    assert_eq!(v["falas"], json!([]));
 
-    // corpo sem tráfego: silêncio, novidade false
-    let quieto = format!("bot-quieto-{s}");
-    sqlx::query("INSERT INTO painel.agents (slug, kind, display_name, role) VALUES ($1, 'grok_bot', 'Quieto', 'task_bot')")
-        .bind(&quieto)
-        .execute(&api.pool)
+    // tráfego novo: o corpo aparece em pendentes, com o contexto real; depois de gravado, sai
+    sql(
+        &api,
+        "post_agent_message",
+        json!({ "bot": bot, "text": "Terminei a primeira tela." }),
+    )
+    .await
+    .unwrap();
+    let p = sql(&api, "radio_pendentes", json!({ "minutos": 5 }))
         .await
         .unwrap();
-    let (st, q) = ouvir(&api, &quieto, "").await;
-    assert_eq!(st, StatusCode::OK, "{q}");
-    assert_eq!(q["novidade"], false);
-    assert!(
-        q["resumo"].as_str().unwrap().starts_with("Sem tráfego"),
-        "{q}"
-    );
+    let meu = |p: &Value| {
+        p["corpos"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["slug"] == bot.as_str())
+    };
+    assert!(meu(&p), "{p}");
+    assert!(p["regras"].as_str().unwrap().contains("texto_en"));
+    sql(&api, "radio_gravar", json!({ "de": bot, "falas": [ { "quem": bot, "texto": "Primeira tela pronta.", "texto_en": "First screen done." } ] }))
+        .await
+        .unwrap();
+    let p = sql(&api, "radio_pendentes", json!({ "minutos": 5 }))
+        .await
+        .unwrap();
+    assert!(!meu(&p), "já gravado não fica pendente");
 
-    // a estação do Vega responde; slug desconhecido = 404; janela fora de 1..60 = 422; porta interna igual
-    let (st, _) = ouvir(&api, "vega", "?minutes=30").await;
-    assert_eq!(st, StatusCode::OK);
-    let (st, _) = ouvir(&api, &format!("ninguem-{s}"), "").await;
+    // sem chave: o boletim volta sem voz, e o front usa a do navegador
+    let (_, v) = ouvir(&api, &bot).await;
+    assert!(v["audio_url"].is_null());
+    assert_eq!(v["falas"][0]["texto_en"], "First screen done.");
+
+    // fala sem inglês é recusada; erros de rota
+    assert!(sql(
+        &api,
+        "radio_gravar",
+        json!({ "de": bot, "falas": [ { "quem": bot, "texto": "só português" } ] })
+    )
+    .await
+    .is_err());
+    let (st, _) = ouvir(&api, &format!("ninguem-{s}")).await;
     assert_eq!(st, StatusCode::NOT_FOUND);
-    let (st, _) = ouvir(&api, &bot, "?minutes=0").await;
+    let (st, _) = ouvir(&api, &format!("rota/sem-projeto-{s}")).await;
+    assert_eq!(st, StatusCode::NOT_FOUND);
+    let (st, _) = ouvir(&api, &format!("{bot}?minutes=0")).await;
     assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
+    let (st, _) = ouvir(&api, "vega").await;
+    assert_eq!(st, StatusCode::OK);
     let (st, vi) = api.get(&format!("radio/{bot}")).await;
     assert_eq!(st, StatusCode::OK, "{vi}");
 }

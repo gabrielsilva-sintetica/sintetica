@@ -1,5 +1,6 @@
-//! Rádio da galáxia: `GET /v1/painel/radio/{slug}?minutes=5` (interface) e `GET /v1/interno/radio/{slug}` (Vega).
-//! `slug` = agente, bot de tarefa, bot central ou `vega` (a estação do Vega). Janela de 1 a 60 minutos (padrão 5).
+//! Rádio da galáxia: `GET /v1/painel/radio/{slug}?minutes=5` (boletim do corpo) e `GET /v1/painel/radio/rota/{projeto}`
+//! (o diálogo da nave do projeto), e as mesmas em `/v1/interno` (Vega). `slug` = agente, bot de tarefa, bot central ou
+//! `vega` (a estação do Vega). Janela de 1 a 60 minutos (padrão 5). Só leitura do banco (o Grok escreve).
 //! A lógica mora em `crate::radio`; contrato em `docs/integracoes/painel-radio.md`.
 use axum::{
     extract::{Path, Query, State},
@@ -13,11 +14,15 @@ use super::interno::Sessao;
 use crate::{erro::AppError, radio, AppState};
 
 pub fn rotas() -> Router<AppState> {
-    Router::new().route("/radio/{slug}", get(ouvir))
+    Router::new()
+        .route("/radio/{slug}", get(ouvir))
+        .route("/radio/rota/{projeto}", get(ouvir_rota))
 }
 
 pub fn rotas_internas() -> Router<AppState> {
-    Router::new().route("/radio/{slug}", get(ouvir_interno))
+    Router::new()
+        .route("/radio/{slug}", get(ouvir_interno))
+        .route("/radio/rota/{projeto}", get(ouvir_rota_interno))
 }
 
 fn entrada(slug: &str, q: &HashMap<String, String>) -> Result<(String, i32), AppError> {
@@ -49,7 +54,9 @@ async fn ouvir(
     Query(q): Query<HashMap<String, String>>,
 ) -> Result<Json<Value>, AppError> {
     let (slug, minutos) = entrada(&slug, &q)?;
-    Ok(Json(radio::transmissao(&state, &slug, minutos).await?))
+    Ok(Json(
+        radio::ouvir(&state, &radio::Alvo::Corpo(slug), minutos).await?,
+    ))
 }
 
 async fn ouvir_interno(
@@ -59,5 +66,30 @@ async fn ouvir_interno(
     Query(q): Query<HashMap<String, String>>,
 ) -> Result<Json<Value>, AppError> {
     let (slug, minutos) = entrada(&slug, &q)?;
-    Ok(Json(radio::transmissao(&state, &slug, minutos).await?))
+    Ok(Json(
+        radio::ouvir(&state, &radio::Alvo::Corpo(slug), minutos).await?,
+    ))
+}
+
+async fn ouvir_rota(
+    State(state): State<AppState>,
+    Path(projeto): Path<String>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Result<Json<Value>, AppError> {
+    let (projeto, minutos) = entrada(&projeto, &q)?;
+    Ok(Json(
+        radio::ouvir(&state, &radio::Alvo::Rota(projeto), minutos).await?,
+    ))
+}
+
+async fn ouvir_rota_interno(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Path(projeto): Path<String>,
+    Query(q): Query<HashMap<String, String>>,
+) -> Result<Json<Value>, AppError> {
+    let (projeto, minutos) = entrada(&projeto, &q)?;
+    Ok(Json(
+        radio::ouvir(&state, &radio::Alvo::Rota(projeto), minutos).await?,
+    ))
 }
