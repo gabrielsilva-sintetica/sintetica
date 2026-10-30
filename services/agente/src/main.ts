@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { RenovadorDeCache } from "./cache.ts";
 import { criarClaude } from "./claude.ts";
+import { criarMemoria } from "./memoria.ts";
 import { carregarConfig } from "./config.ts";
 import { criarLogger, registrarSegredo } from "./log.ts";
 import { montarServidor } from "./wiring.ts";
@@ -33,7 +34,14 @@ const distilla =
 const claude = criarClaude(config.anthropicApiKey);
 // Renovar só faz sentido com TTL de 1 h (com 5 min seria uma chamada a cada 4 minutos).
 const renovador = config.cacheTtl === "1h" ? new RenovadorDeCache({ claude, log }) : undefined;
-const servidor = montarServidor({ config, base, claude, log, distilla, renovador });
+// Memória por projeto: Supabase (painel.memoria) + embeddings do Gemini (gratuito). Sem Supabase, as ferramentas avisam.
+const memoria =
+  config.supabaseUrl && config.supabaseKey
+    ? criarMemoria({ supabaseUrl: config.supabaseUrl, supabaseKey: config.supabaseKey, geminiApiKey: config.geminiApiKey })
+    : undefined;
+if (config.supabaseKey) registrarSegredo(config.supabaseKey);
+if (config.geminiApiKey) registrarSegredo(config.geminiApiKey);
+const servidor = montarServidor({ config, base, claude, log, distilla, renovador, memoria });
 servidor.listen(config.port, "0.0.0.0", () => {
   log.info("agente_no_ar", {
     porta: config.port,

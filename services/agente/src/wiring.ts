@@ -8,6 +8,7 @@ import { PainelApiHttp } from "./painel/client.ts";
 import { criarServidor } from "./server.ts";
 import type { Conhecimento } from "./distilla/base.ts";
 import type { RenovadorDeCache } from "./cache.ts";
+import type { MemoriaPort } from "./memoria.ts";
 
 export function montarServidor(o: {
   config: Config;
@@ -16,6 +17,7 @@ export function montarServidor(o: {
   log: Logger;
   distilla?: { base: string; conhecimento: Conhecimento } | undefined;
   renovador?: RenovadorDeCache | undefined;
+  memoria?: MemoriaPort | undefined;
 }): http.Server {
   return criarServidor({
     claude: o.claude,
@@ -26,6 +28,7 @@ export function montarServidor(o: {
     agora: () => new Date(),
     distilla: o.distilla,
     renovador: o.renovador,
+    memoria: o.memoria,
     painelPara: (sessionId) => new PainelApiHttp({ baseUrl: o.config.painelApiUrl, internalKey: o.config.painelInternalKey, sessionId }),
   });
 }

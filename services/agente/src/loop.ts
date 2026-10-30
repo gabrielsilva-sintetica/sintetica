@@ -17,6 +17,7 @@ import { ArmazemDeConversas, type EstadoDaConversa, type ItemDeHistorico, type P
 import type { Conhecimento } from "./distilla/base.ts";
 import { rodarDistilla } from "./distilla/laco.ts";
 import { NOME_DO_DISTILLA } from "./distilla/nomes.ts";
+import type { MemoriaPort } from "./memoria.ts";
 
 export type EntradaDeMensagem =
   | { kind: "user_text"; text: string }
@@ -44,6 +45,8 @@ export interface Dependencias {
   distilla?: { base: string; conhecimento: Conhecimento } | undefined;
   /** Mantém a BASE do Vega e a do Distilla em cache enquanto houver uso (só com TTL de 1 h). */
   renovador?: RenovadorDeCache | undefined;
+  /** Memória por projeto (painel.memoria): lembrar, memorizar e as execuções do Distilla. */
+  memoria?: MemoriaPort | undefined;
 }
 
 // Lista de ferramentas calculada uma vez: mesma ordem e mesmos bytes em toda chamada (cache de prompt).
@@ -405,7 +408,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
 
       // read ou internal_write
       try {
-        const ctx: ToolCtx = { painel, threadId: pedido.threadId, toolUseId: uso.id, config, delegar };
+        const ctx: ToolCtx = { painel, threadId: pedido.threadId, toolUseId: uso.id, config, delegar, memoria: dep.memoria };
         const distilla = dep.distilla;
         if (distilla) {
           const idDoUso = uso.id;

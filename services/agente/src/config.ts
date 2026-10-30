@@ -15,6 +15,10 @@ export interface Config {
   baseFile: string;
   reposPermitidos: readonly string[];
   logLevel: "debug" | "info" | "warn" | "error";
+  /** Memória por projeto (painel.memoria no Supabase) e embeddings do Gemini. Sem elas, as ferramentas de memória avisam. */
+  supabaseUrl?: string | undefined;
+  supabaseKey?: string | undefined;
+  geminiApiKey?: string | undefined;
 }
 
 const esquemaEnv = z.object({
@@ -28,6 +32,9 @@ const esquemaEnv = z.object({
   AGENTE_BASE_FILE: z.string().min(1).default("base/BASE.txt"),
   AGENTE_REPOS_PERMITIDOS: z.string().default("*"),
   AGENTE_LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  A2A_SUPABASE_URL: z.string().optional(),
+  A2A_SUPABASE_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
 });
 
 export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -49,5 +56,8 @@ export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     baseFile: e.AGENTE_BASE_FILE,
     reposPermitidos: e.AGENTE_REPOS_PERMITIDOS.split(",").map((s) => s.trim()).filter(Boolean),
     logLevel: e.AGENTE_LOG_LEVEL,
+    supabaseUrl: e.A2A_SUPABASE_URL?.replace(/\/+$/, "") || undefined,
+    supabaseKey: e.A2A_SUPABASE_KEY || undefined,
+    geminiApiKey: e.GEMINI_API_KEY || undefined,
   };
 }

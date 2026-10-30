@@ -277,13 +277,13 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
       "listar_pasta_drive", "listar_projetos", "listar_tarefas", "ver_agentes", "ver_commits_repo", "ver_contas", "ver_custos",
       "ver_eventos", "ver_execucoes_ao_vivo", "ver_jobs_colab", "ver_pendencias", "ver_tarefa",
       "ver_clientes", "ver_cliente", "ver_crm", "ver_frota", "ver_conversa_com_agente",
-      "ver_metricas_de_velocidade", "ver_maquinas_e_workers",
+      "ver_metricas_de_velocidade", "ver_maquinas_e_workers", "lembrar", "ver_indice_da_memoria", "ler_por_delegacao",
     ].sort());
     assert.deepEqual(por("internal_write"), [
       "ajustar_rotina", "atribuir_distilla", "avisar_painel", "classificar_e_organizar", "falar_com_agente", "gravar_cliente",
       "gravar_negocio_crm", "gravar_registros", "invocar_distilla", "pedir_ao_bot_central", "rascunhar_packet",
-      "registrar_atividade_cliente", "renomear_conversa", "terminal",
-    ]);
+      "memorizar", "registrar_atividade_cliente", "renomear_conversa", "terminal",
+    ].sort());
     assert.deepEqual(por("confirm"), [
       "apagar_registro", "arquivar_projeto", "cancelar_tarefa", "delegar_cursor", "despachar_packet",
       "enviar_comando_agente", "iniciar_job_colab", "trocar_conta", "criar_pasta_drive", "salvar_texto_no_drive",
@@ -300,7 +300,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   it("nomes únicos, esquema de objeto fechado e lista estável byte a byte", () => {
     const nomes = CATALOGO.map((t) => t.name);
     assert.equal(new Set(nomes).size, nomes.length);
-    assert.equal(nomes.length, 55);
+    assert.equal(nomes.length, 59);
     for (const t of ferramentasParaApi()) {
       const s = t.input_schema as { type: string; additionalProperties?: boolean };
       assert.equal(s.type, "object", t.name);

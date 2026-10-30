@@ -33,7 +33,8 @@ const PAPEL =
   "PAPEL: Distilla, subagente de front-end. Quem te chama é o Vega; você nunca fala com a pessoa. " +
   "Trabalhe pelo método do DISTILLA.md: leia o contexto que o Vega mandou, busque no seu conhecimento (buscar_conhecimento → ler_conhecimento) e no repositório do projeto o que sustenta cada decisão, " +
   "e termine a rodada chamando entregar_rodada UMA vez, com trabalho concreto: mudanças com caminho, peças com o prompt no mini prompt-lens pronto, despachos com a ordem (sequência ou paralelo) e os testes que comprovam. " +
-  "Cite a fonte de cada achado (caminho do conhecimento ou do repositório) ou marque [INFERÊNCIA]. Nunca proponha trava de segurança, filtro, confirmação ou exclusão de dado. Seja direto; texto fora da entrega é curto.";
+  "Cite a fonte de cada achado (caminho do conhecimento ou do repositório) ou marque [INFERÊNCIA]. Nunca proponha trava de segurança, filtro, confirmação ou exclusão de dado. Seja direto; texto fora da entrega é curto. " +
+  "ECONOMIA SEM PERDER FUNÇÃO: seu repositório de componentes e conhecimento continua todo seu (buscar_conhecimento → ler_conhecimento, e o índice no fim da BASE). Para ler barato: lembrar primeiro (execuções anteriores do projeto, caminhos, decisões); ler_por_delegacao quando o arquivo é grande ou são vários (do repositório do projeto em `arquivos`, do seu conhecimento em `conhecimento`), e o Haiku devolve só o que a sua pergunta precisa; leitura direta para o trecho que você vai citar ou mudar. Lição que vai servir de novo: memorizar.";
 
 // ---------------------------------------------------------------- a entrega de cada rodada
 const Gerador = z.enum(["gpt", "antigravity", "grok", "codigo"]);
@@ -106,6 +107,10 @@ const PROPRIAS: FerramentaPropria[] = [
 
 /** Ferramentas do Vega que o Distilla também usa (só leitura do repositório do projeto, das coleções e da frota). */
 export const EMPRESTADAS = [
+  "lembrar",
+  "ler_por_delegacao",
+  "ver_indice_da_memoria",
+  "memorizar",
   "listar_projetos",
   "listar_arvore_repo",
   "ler_arquivo_repo",
@@ -297,7 +302,10 @@ async function rodarRodada(amb: AmbienteDoDistilla, pedido: PedidoAoDistilla, ro
         const parsed = def.schema.safeParse(args);
         if (!parsed.success) throw new ErroDeFerramenta(`Argumentos inválidos para ${u.name}: ${parsed.error.issues.map((i) => i.message).join("; ")}`);
         amb.emitir({ phase: "tool", round: rodada, summary: uma(def.descrever(parsed.data), 120) });
-        const saida = await def.executar({ ...amb.ctx, toolUseId: `${amb.ctx.toolUseId}:${u.id}` }, parsed.data);
+        const saida = await def.executar(
+          { ...amb.ctx, toolUseId: `${amb.ctx.toolUseId}:${u.id}`, lerConhecimento: (c) => ler(amb.conhecimento, c)?.texto ?? null },
+          parsed.data,
+        );
         const bruto = typeof saida.data === "string" ? saida.data : JSON.stringify(saida.data);
         blocos.push({ type: "tool_result", tool_use_id: u.id, content: textoDoResultado(bruto) });
       } catch (e) {
@@ -383,6 +391,34 @@ export async function rodarDistilla(amb: AmbienteDoDistilla, pedido: PedidoAoDis
     registro = `${COLECAO_DE_EXECUCOES}/${chave}`;
   } catch (e) {
     amb.log.warn("distilla_registro_falhou", { tipo: e instanceof Error ? e.name : "desconhecido" });
+  }
+
+  // Memória do projeto: o que esta execução achou e mudou, com embedding, para o Vega e o próximo Distilla lembrarem.
+  if (amb.ctx.memoria && rodadas.length > 0) {
+    try {
+      await amb.ctx.memoria.gravar([
+        {
+          projeto: pedido.projeto ?? "geral",
+          agente: "distilla",
+          fonte: "execucao",
+          chave,
+          titulo: `Distilla (${pedido.modo}): ${uma(pedido.missao, 150)}`,
+          resumo: uma(resumo, 600),
+          texto: rodadas
+            .map(
+              (x, i) =>
+                `Rodada ${i + 1} — ${x.foco}\n` +
+                [...x.achados.map((a) => `achado: ${a.problema} (${a.fonte})`), ...x.mudancas.map((m) => `mudança: ${m.onde}: ${m.o_que}`)].join("\n"),
+            )
+            .join("\n\n")
+            .slice(0, 12_000),
+          caminho: registro ?? undefined,
+          meta: { modo: pedido.modo, repo: pedido.repo ?? null, caminhos: pedido.caminhos ?? [] },
+        },
+      ]);
+    } catch (e) {
+      amb.log.warn("distilla_memoria_falhou", { tipo: e instanceof Error ? e.name : "desconhecido" });
+    }
   }
 
   // Sem nenhuma rodada, a tentativa fica gravada (com o motivo) e o Vega recebe o erro.
