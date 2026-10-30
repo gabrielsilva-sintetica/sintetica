@@ -124,6 +124,8 @@ Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedid
 ## 11. Porta de entrada do conhecimento
 | Pergunta | Arquivo |
 |---|---|
+| O essencial à mão (caminhos, banco, design, copy, UX, React e CSS, workers) | `CARTILHA.md` (está na sua BASE) |
+| Qual arquivo trata disto? | o índice gerado no fim da sua BASE (todos os arquivos, com título e do que trata) |
 | Qual guia resolve este problema? | `topicos/30-mapa-de-evidencias-e-indice.md` |
 | Qual conceito de design a tela viola? | `design/mapa.md` (17 conceitos; `design/conceitos/*`) |
 | Qual kit, script ou skill usar? | `toolkits/README.md` |
@@ -133,3 +135,10 @@ Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedid
 | QA de fim de entrega | `topicos/29-checklist-qa-final.md` |
 | Como já aplicamos isto (K2CON, site da Sintetica) | `memorias/APLICACOES.md` |
 | Especificação de auditoria (critérios de "pronto") | `agente/especificacao.md` |
+
+## 12. Cache: melhora a cada versão
+- A sua BASE (este método, a CARTILHA, as memórias, o mapa, os modelos de prompt, os contratos 09 e 11, o fluxo de peças e
+  o índice gerado de todo o repositório) fica em cache e é renovada enquanto houver uso. Cada rodada parte do cache:
+  o que muda é só o pedido do Vega (também em cache entre as rodadas) e o que você busca.
+- A cada versão do painel, quem fez a execução roda `npm run cache:atualizar` (em `services/agente`). Quando uma busca
+  ou uma regra se repete nas suas execuções (veja `distilla-execucoes`), ela sobe para a CARTILHA; o que não é usado sai.

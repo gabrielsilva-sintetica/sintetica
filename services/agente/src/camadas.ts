@@ -88,6 +88,14 @@ function controleDeCache(ttl: "5m" | "1h"): Anthropic.CacheControlEphemeral {
   return ttl === "1h" ? { type: "ephemeral", ttl: "1h" } : { type: "ephemeral" };
 }
 
+/**
+ * TTL do cache por camada. O scout (Haiku) quase nunca relê a BASE que grava (amortização 0,3x no Console em
+ * 2026-10-30): grava com 5 min, que custa 1,25x em vez de 2x. Manager e worker relêem muito: ficam no TTL configurado.
+ */
+export function ttlDaCamada(camada: LayerName, padrao: "5m" | "1h"): "5m" | "1h" {
+  return camada === "scout" ? "5m" : padrao;
+}
+
 /** `system` = [BASE (ponto de cache), PAPEL da camada (ponto de cache)]. Nada que varia entra aqui. */
 export function blocosDeSistema(base: string, camada: LayerName, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
   const cc = controleDeCache(ttl);

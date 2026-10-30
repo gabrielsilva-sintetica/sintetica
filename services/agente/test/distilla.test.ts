@@ -29,7 +29,7 @@ describe("Distilla: BASE e conhecimento", () => {
     }
     assert.ok(baseReal.texto.includes("## 4. O polimento 5x"));
     // Enxuta: o resto do repositório fica no índice.
-    assert.ok(baseReal.caracteres < 220_000, `BASE do Distilla com ${baseReal.caracteres} caracteres`);
+    assert.ok(baseReal.caracteres < 300_000, `BASE do Distilla com ${baseReal.caracteres} caracteres`);
   });
 
   it("o índice cobre o repositório sem os clones e corta por seção", () => {

@@ -8,6 +8,7 @@ import path from "node:path";
 /** Ordem fixa da BASE do Distilla. Mudar a ordem ou o texto invalida o cache de prompt das invocações. */
 export const ARQUIVOS_DA_BASE_DISTILLA = [
   "agentes/distilla/DISTILLA.md",
+  "agentes/distilla/CARTILHA.md",
   "agentes/distilla/memorias/APLICACOES.md",
   "agentes/distilla/MANIFESTO.md",
   "agentes/distilla/agente/especificacao.md",
@@ -26,7 +27,7 @@ export const ARQUIVOS_DA_BASE_DISTILLA = [
 
 const CABECALHO =
   "Você é o Distilla, o subagente de front-end do Vega (painel A2A da Sintetica Solutions). Abaixo estão o seu método (DISTILLA.md), as memórias de como o seu conhecimento já foi aplicado, o mapa do seu repositório de front-end, os modelos de prompt e o que o painel exige do front. " +
-  "O resto do repositório está no índice: use buscar_conhecimento e ler_conhecimento. Escreva em português do Brasil.";
+  "A CARTILHA traz o essencial (caminhos, acessos ao banco, design, copy, UX, React e CSS, workers). No fim está o índice de todos os arquivos do seu repositório (caminho, título e do que trata): escolha por ele e abra com ler_conhecimento; use buscar_conhecimento quando não souber o arquivo. Escreva em português do Brasil.";
 
 /** Seções que precisam estar na BASE do Distilla. O build falha se faltar alguma. */
 const SECOES_OBRIGATORIAS: Record<string, string[]> = {
@@ -59,8 +60,38 @@ export function montarBaseDoDistilla(raiz: string): ResultadoDaBaseDistilla {
     arquivos.push({ caminho: rel, sha256: sha(txt) });
     return `<arquivo caminho="${rel}">\n${txt}\n</arquivo>`;
   });
-  const texto = `${CABECALHO}\n\n${partes.join("\n\n")}`;
+  // O índice gerado fecha a BASE: só muda quando muda um arquivo do conhecimento (o cache acompanha cada versão).
+  const indice = indiceDoConhecimento(montarConhecimento(raiz));
+  arquivos.push({ caminho: "(gerado) indice-do-conhecimento", sha256: sha(indice) });
+  const texto = `${CABECALHO}\n\n${partes.join("\n\n")}\n\n<arquivo caminho="(gerado) indice-do-conhecimento">\n${indice}\n</arquivo>`;
   return { texto, sha256: sha(texto), caracteres: texto.length, arquivos };
+}
+
+/** Título (1º `#`) e do que trata (1ª linha de texto) de cada MD do conhecimento, por pasta. */
+export function indiceDoConhecimento(c: Conhecimento): string {
+  const grupos = new Map<string, string[]>();
+  for (const [arquivo, texto] of Object.entries(c.arquivos)) {
+    const linhas = texto.split("\n");
+    const titulo = (linhas.find((l) => /^#\s/.test(l)) ?? "").replace(/^#\s+/, "").trim();
+    const resumo = (
+      linhas.find((l) => {
+        const x = l.trim();
+        return x.length > 20 && !x.startsWith("#") && !x.startsWith("|") && !x.startsWith("```");
+      }) ?? ""
+    )
+      .trim()
+      .replace(/^>\s*/, "")
+      .replace(/\*\*/g, "")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+    const curto = resumo.length > 130 ? `${resumo.slice(0, 129)}…` : resumo;
+    const pasta = arquivo.includes("/") ? arquivo.slice(0, arquivo.indexOf("/")) : "(raiz)";
+    const linha = `- \`${arquivo}\` — ${titulo || "(sem título)"}${curto ? `: ${curto}` : ""}`;
+    grupos.set(pasta, [...(grupos.get(pasta) ?? []), linha]);
+  }
+  const partes = [...grupos.entries()]
+    .sort(([a], [b]) => (a === "(raiz)" ? -1 : b === "(raiz)" ? 1 : a.localeCompare(b)))
+    .map(([pasta, ls]) => `### ${pasta === "(raiz)" ? "Raiz: estudos 01–35, método e regras" : `${pasta}/`} (${ls.length})\n${ls.join("\n")}`);
+  return `# Índice do conhecimento do Distilla (gerado no build: ${Object.keys(c.arquivos).length} arquivos de agentes/distilla)\n\n${partes.join("\n\n")}`;
 }
 
 // ---------------------------------------------------------------- índice do conhecimento

@@ -2,6 +2,8 @@
 
 > O Grok Machine copia esta lista para `~/.grok-machine/LOGINS.md` e para a coleção `logins-do-grok` do Supabase, e confere tudo no começo de cada dia. **Só rótulos e nomes de variável, nunca senha nem valor de chave.** Login que caiu e exige o Gabriel (2FA, senha, consentimento) vira aviso na hora.
 
+> **Regra do Gabriel: NUNCA fazer login em janela anônima (incógnito).** Todo login no navegador é feito na janela normal do Chrome e fica salvo; várias contas Google convivem juntas por "Adicionar conta" (https://accounts.google.com/AddSession). Nunca sair (logout) de nenhuma conta: a automação depende de todos os acessos ficarem online.
+
 | Serviço | Conta (rótulo) | Conferir | Religar / trocar |
 |---|---|---|---|
 | GitHub (terminal) | `gabrielsilva-sintetica` (principal) e `gabrielsilva-aureacustodia` | `gh auth status` | `gh auth login`; `gh auth switch -u <conta>`; token em `GITHUB_TOKEN` |
