@@ -58,7 +58,7 @@ Quem cuida dele é o Grok Machine: `a2a ouvinte ligar` no começo da rotina dele
 3. Elas vão ao cofre do painel com o rótulo `webhook-ciclo-<slug>`: `a2a acesso gravar --rotulo webhook-ciclo-<slug> --servico "Grok rotina" --url <URL> --senha <chave>`. Use `--login <cabeçalho>` se a chave não for por `Authorization: Bearer`.
 4. Sem comando de despertar configurado, o ouvinte lê o cofre e faz o POST na hora em que o comando chega.
 
-**Padrão homologado (Gabriel, 30/10/2026):** webhook próprio só nos 4 diretores e no Cobaia; todo o resto usa o ouvinte da fila da máquina. **Bot sem webhook próprio (CLI 1.11.0): o diretor acorda e repassa.** A chave do webhook de uma rotina só aparece na tela do Cursor (cursor.com/automations), e não há API para criá-la ou lê-la. Por isso só os 4 diretores precisam de webhook próprio. Quando chega comando para um bot sem webhook no cofre, o ouvinte chama o webhook do diretor dele:
+**Padrão homologado (Gabriel, 30/10/2026):** webhook próprio só nos 4 diretores e no Cobaia; todo o resto usa o ouvinte da fila da máquina. **Bot sem webhook próprio (CLI 1.11.0): o diretor acorda e repassa.** A URL e a chave do webhook de uma rotina só aparecem no app Grok Bot, na tela da rotina (o bot não as enxerga), e não há API para criá-las ou lê-las. Por isso só os 4 diretores e o Cobaia têm webhook próprio. Quando chega comando para um bot sem webhook no cofre, o ouvinte chama o webhook do diretor dele:
 - bot de tarefa: Task Giver;
 - Cobaia e os demais: Grok Machine.
 
