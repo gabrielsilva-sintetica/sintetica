@@ -60,6 +60,13 @@ function curto(t: string, max: number): string {
   return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
 }
 
+/** Área invisível de clique e toque em volta do corpo (raio fixo na tela, vindo do nível de detalhe). */
+function AreaDeToque({ minimo = 0 }: { minimo?: number }) {
+  const { raioDeToque } = useContext(NivelDeDetalheContexto);
+  const r = Math.max(raioDeToque, minimo);
+  return r > 0 ? <circle r={r} className={estilos.areaDeToque} aria-hidden="true" /> : null;
+}
+
 /** Um corpo clicável (estação, lua, bot): abre o Vega focado no agente. */
 function Alvo({
   a,
@@ -111,6 +118,7 @@ function Alvo({
       onBlur={aoSair}
     >
       <title>{rotulo(a)}</title>
+      <AreaDeToque />
       {children}
     </g>
   );
@@ -258,6 +266,7 @@ function PlanetaDoProjeto({
         }}
       >
         <title>{p.vazio ? `${p.nome} · ainda sem agente` : `${p.nome} · ${quantos} agentes`}</title>
+        <AreaDeToque minimo={p.tamanho / 2} />
         {p.ativo || focado ? <circle r={p.tamanho / 2 + 10} className={estilos.halo} /> : null}
         <PecaNoSvg
           id={p.peca}
@@ -346,6 +355,7 @@ function SedeDaSintetica({
               <g className={estilos.giraAoContrario} style={{ animationDuration: '140s' }}>
                 <g className={`${estilos.alvo} ${estilos.servico}`} data-corpo={`servico:${sv.id}`} tabIndex={0} aria-label={`${sv.nome}: ${sv.papel}`}>
                   <title>{`${sv.nome} · ${sv.papel}`}</title>
+                  <AreaDeToque minimo={13} />
                   <PecaNoSvg id={sv.peca} x={-11} y={-11} largura={22} className={estilos.sprite} parada />
                   <text y={19} className={estilos.nomeDaLua}>
                     {sv.nome}
@@ -375,6 +385,7 @@ function SedeDaSintetica({
         }}
       >
         <title>{`Sede da Sintetica · ${sede.nome} · ${quantos} agentes`}</title>
+        <AreaDeToque minimo={sede.tamanho / 2} />
         {sede.ativo || focado ? <circle r={sede.tamanho / 2 + 8} className={estilos.halo} /> : null}
         <PecaNoSvg id="sede-sintetica" x={-sede.tamanho / OCUPA / 2} y={-sede.tamanho / OCUPA / 2} largura={sede.tamanho / OCUPA} parada={!focado && !sede.ativo} />
       </g>
@@ -505,8 +516,10 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
       pxPorUnidade: escalaTela * zoom * (typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1)),
       // o resto da galáxia só anima de perto; o corpo focado anima (o provedor dele, em PlanetaDoProjeto e na sede)
       videos: zoom >= 2,
+      // área de clique de ~26 px no mouse e ~40 px no toque, do mesmo tamanho na tela em qualquer zoom
+      raioDeToque: (toque ? 20 : 13) / Math.max(0.05, escalaTela * zoom),
     }),
-    [escalaTela, zoom],
+    [escalaTela, zoom, toque],
   );
 
   // Zoom no planeta focado (G5)
@@ -986,6 +999,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                         setNave((n) => (n?.fixa && n.chave === d ? null : { chave: d, fixa: true }));
                       }}
                     >
+                      <AreaDeToque minimo={tamNave / 2 + 4} />
                       {/* Chama de propulsão ionizada no motor traseiro */}
                       <polygon
                         points={`-${tamNave * 0.55},-2.5 -${tamNave * 1.05},0 -${tamNave * 0.55},2.5`}

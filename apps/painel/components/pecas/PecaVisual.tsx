@@ -14,8 +14,10 @@ import { peca, type IdDaPeca } from './catalogo';
 export interface NivelDeDetalhe {
   pxPorUnidade: number;
   videos: boolean;
+  /** raio mínimo da área de clique e toque de cada corpo, em unidades do SVG (fixo na tela, qualquer zoom) */
+  raioDeToque: number;
 }
-export const NivelDeDetalheContexto = createContext<NivelDeDetalhe>({ pxPorUnidade: 4, videos: true });
+export const NivelDeDetalheContexto = createContext<NivelDeDetalhe>({ pxPorUnidade: 4, videos: true, raioDeToque: 0 });
 const MINI_PX = 256;
 const PASTA = '/painel/galaxia/';
 

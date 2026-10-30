@@ -279,7 +279,8 @@
   height: 100%;
   pointer-events: none;
 }
-.videoLoop {
+/* só no vídeo: na imagem parada (<image> do SVG) width/height de CSS esticariam a peça para a tela inteira */
+video.videoLoop {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -1364,4 +1365,11 @@
 .rota path,
 .coroa {
   pointer-events: none;
+}
+
+/* Área invisível de clique e toque de cada corpo (AreaDeToque): pega o clique mesmo sem cor */
+.areaDeToque {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
 }
