@@ -43,7 +43,12 @@ O Cursor é o **agente de execução de código estrutural e de rotina** no ecos
    - Login: CLI `origin` com `origin auth login` (navegador) ou token. O `git clone` HTTPS sem credential helper falha ("could not read Username"). Antes da ativação, o `git ls-remote` respondia 403.
    - Clone medido: **Origin 16,1 s contra GitHub 7,8 s** (o Origin foi mais lento).
    - O seletor de repositórios dos Cloud Agents só lista os do GitHub, e Cloud Agent no Origin não pôde ser testado por causa do incidente.
-   - **Conclusão: o Origin não vira mais uma frente de terceirização de repositório.** É outro lugar para guardar o mesmo código, não outro agente. Com o GitHub como fonte e o clone mais lento, a frota segue no GitHub. Vale rever se um dia o Cursor passar a exigir o Origin para automações ou se o clone dos Cloud Agents pelo Origin ficar mais rápido.
+   - **Conclusão (revista com o Gabriel, 2026-10-30): o Origin vira uma frente, a de navegador para tarefas pontuais de repositório.**
+     - A página de cada repositório (`cursor.com/codebase/sintetica/<repo>`) tem a barra "Ask Cursor to build, fix, explore": um agente já preso àquele repositório, sem clonar nada nem configurar máquina.
+     - Serve para limpeza de repositório, pesquisa no código, reorganização de pastas, merge e revisão de PR.
+     - Quem opera é o bot de tarefa, pelo navegador logado no Cursor. O agente é registrado na frota com `--tipo cursor_cloud` e `--ref` = link do agente.
+     - Não substitui o GitHub como fonte (o repositório no Origin é espelho, e o clone foi mais lento).
+     - Ainda não testado: o agente da barra é um Cloud Agent (pegou o mesmo incidente), e falta provar onde cai o trabalho num repositório espelhado (branch no GitHub ou só no Origin). Isso fica conferido no primeiro uso, com `git fetch` no GitHub.
 
 ## 1c. Testes da frota (2026-10-30): como pôr um agente do Cursor para trabalhar
 Tudo disparado por bot de tarefa criado pelo Task Giver (`painel-a2a-testes-frota`), com registro na frota e conferência pelo `git fetch` + worktree da branch do agente. MD: `docs/diario/execucoes/T1-testes-frota-cursor-vms--MD_EXECUCAO.md`.

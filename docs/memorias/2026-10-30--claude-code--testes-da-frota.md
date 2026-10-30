@@ -11,7 +11,7 @@
 - **Cursor:** conta em "Privacy Mode (no training)".
   - API e navegador criam o agente, mas os Cloud Agents estão em incidente ("Cloud Agent Degradation", `status.x.ai`): `ERROR` em ~15 s.
   - **A CLI local `agent` funcionou** (branch `cursor/teste-frota-cli`).
-  - Origin ativado (codebase `sintetica`, espelho), mas não vira frente: é forge, não executor, e o clone foi mais lento (16,1 s contra 7,8 s).
+  - Origin ativado (codebase `sintetica`, espelho), e vira a frente de navegador para tarefas pontuais de repositório (limpeza, pesquisa, reorganização, merge), pela barra "Ask Cursor" da página do repositório (conclusão revista com o Gabriel). O clone pelo Origin foi mais lento (16,1 s contra 7,8 s), e o GitHub segue fonte.
 - **Máquina:** uma só para a frota toda, `grok-bot-vm-418548245` (contêiner Debian 13, 8 vCPU, 15 GiB, persistente). Todos os bots dividem disco e `~/.a2a`; cada um tem só o próprio desktop e navegador.
 - **Cobaia:** `grok-bot-1` agora se chama Cobaia, o bot de testes e failsafe (slug e papel iguais). Os 6 agentes antigos passaram ao Task Giver.
   - A rotina de limites das contas é do Grok Machine; a do A2A Tester ficou suspensa.

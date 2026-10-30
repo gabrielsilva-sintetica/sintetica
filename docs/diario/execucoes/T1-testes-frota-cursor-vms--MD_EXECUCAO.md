@@ -19,7 +19,7 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 | 6 | VMs | VEGA Chat respondeu (ver "VMs") |
 | 7 | Nomes | **corrigido**: hífen era tratado como separador ("grok-bot-vm-…" virava "Bot-vm-…"); migration `20261030010000` |
 | 8 | Cobaia | `grok-bot-1` = "Cobaia" (testes e failsafe); os 6 agentes antigos passaram ao Task Giver; aviso mandado ao chat do front |
-| 9 | Origin do Cursor | antes 403; ativado pelo navegador (codebase `sintetica`, espelho do GitHub). Clone 16,1 s contra 7,8 s do GitHub. Cloud Agent não lista repo do Origin. **Conclusão: não vira frente de terceirização**: é forge (onde o código mora), não executor. Detalhes em `cursor.md` §1b.8 |
+| 9 | Origin do Cursor | antes 403; ativado pelo navegador (codebase `sintetica`, espelho do GitHub). Clone 16,1 s contra 7,8 s do GitHub. Cloud Agent não lista repo do Origin. **Conclusão (revista com o Gabriel): vira frente de navegador para tarefas pontuais de repositório** (limpeza, pesquisa, reorganização, merge), pela barra "Ask Cursor" da página do repo; o GitHub segue fonte. Detalhes em `cursor.md` §1b.8 |
 | 10 | Rotinas | "Check-up de limites dos agentes" passou do A2A Tester (suspensa) ao Grok Machine; a instrução do "Ciclo A2A grok-bot-1" segue desatualizada (o Gabriel ou o A2A Tester atualiza) |
 
 ## VMs (resposta do VEGA Chat, com evidência)
