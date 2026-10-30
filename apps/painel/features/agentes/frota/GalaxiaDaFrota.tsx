@@ -118,14 +118,14 @@ function Alvo({
 
 /**
  * A logo da ferramenta do agente gravada na placa de vidro do satélite (posição da placa no catálogo). Sem marca
- * (terminal, VM sem provedor conhecido), a placa leva o monograma do Vega.
+ * (terminal, VM sem provedor conhecido), a placa leva a máscara do Vega (o monograma é da Sintetica, não do Vega).
  */
 function LogoNaPlaca({ a, tamanho }: { a: AgenteDaFrota; tamanho: number }) {
   const placa = peca('satelite').placa!;
   const marca = marcaDoAgente(a.tipo, a.provedor);
   return (
     <LogoGravada
-      href={marca ? `/painel/logos/${marca.arquivo}.svg` : '/painel/projetos/sintetica.png'}
+      href={marca ? `/painel/logos/${marca.arquivo}.svg` : '/painel/logos/vega-mascara.svg'}
       cx={(placa.cx - 0.5) * tamanho}
       cy={(placa.cy - 0.5) * tamanho}
       lado={placa.r * 2 * tamanho * 0.62}
@@ -883,7 +883,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             </g>
 
             {/* Estações de comando do Vega com loop de vídeo (G3) */}
-            {/* (o monograma já está no núcleo da peça do GPT) */}
+            {/* (a máscara do Vega já está no núcleo da peça do GPT) */}
             {s.estacoes.map((e) => (
               <g
                 key={e.id}

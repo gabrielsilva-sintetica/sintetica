@@ -26,13 +26,15 @@ describe('IconeDaPeca (D1c - Rodada 2)', () => {
     });
   });
 
-  it('cada peça tem desenho próprio e as com a marca trazem o monograma (4 traços)', () => {
+  it('cada peça tem desenho próprio e as do Vega trazem a máscara (contorno, dois olhos e o corte), nunca o monograma', () => {
     const desenhos = ids.map((id) => render(<IconeDaPeca id={id} />).container.innerHTML);
     expect(new Set(desenhos).size).toBe(ids.length);
     for (const id of ['sol', 'estacao-de-batalha', 'estacao-vega'] as const) {
       const { container } = render(<IconeDaPeca id={id} />);
-      const monograma = [...container.querySelectorAll('g')].find((g) => g.querySelectorAll('line').length === 4);
-      expect(monograma).toBeDefined();
+      const mascara = [...container.querySelectorAll('g')].find(
+        (g) => g.querySelector(':scope > path')?.getAttribute('d')?.startsWith('M 60 18') && g.querySelectorAll(':scope > line').length === 3,
+      );
+      expect(mascara).toBeDefined();
     }
   });
 
