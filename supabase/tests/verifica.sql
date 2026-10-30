@@ -189,7 +189,7 @@ begin
                               'memoria_gravar', 'memoria_buscar', 'memoria_indice', 'whatsapp_ingest', 'whatsapp_metrics',
                               'whatsapp_commercial', 'whatsapp_list_chats', 'whatsapp_get_chat', 'whatsapp_update_chat',
                               'whatsapp_delete_chat', 'whatsapp_search', 'whatsapp_upsert_account', 'whatsapp_list_accounts',
-                              'peek_commands', 'list_manual_de_bordo', 'acesso_ler', 'acesso_listar', 'acesso_gravar',
+                              'peek_commands', 'list_manual_de_bordo', 'manual_gravar', 'acesso_ler', 'acesso_listar', 'acesso_gravar',
                               -- auxiliares que essas migrations deixaram executáveis (conferidas à parte abaixo)
                               '_link_ou_nulo', '_navegador_padrao', '_minutos', '_fala_limpa', '_personagem',
                               '_agente_camada_e_estado', '_camada_do_agente');

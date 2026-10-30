@@ -386,3 +386,86 @@ async fn rodar_rotina_abre_conversa_com_nome_e_grava_a_resposta() {
         .await
         .ok();
 }
+
+#[test]
+fn acoes_do_negocio_tem_conversa_com_nome_e_nao_mandam_nada() {
+    use painel_api::rotas::clientes::{pedido_da_acao, ACOES_DO_NEGOCIO};
+    for acao in ACOES_DO_NEGOCIO {
+        let (conversa, descricao, pedido) =
+            pedido_da_acao(acao, "FAENOL", "Gestão financeira", "d1", "faenol").unwrap();
+        assert!(
+            conversa.starts_with("Vega: ") && conversa.ends_with("FAENOL"),
+            "{conversa}"
+        );
+        assert!(!descricao.is_empty());
+        assert!(pedido.contains("`faenol`"), "{acao}: {pedido}");
+        if acao != "pesquisa" {
+            assert!(pedido.contains("sem mandar mensagem a ninguém"), "{acao}");
+        }
+    }
+    assert!(pedido_da_acao("vender", "X", "Y", "d", "x").is_none());
+}
+
+#[tokio::test]
+async fn acao_do_vega_no_negocio_abre_conversa_com_o_nome_da_acao() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        axum::serve(
+            listener,
+            Router::new().route("/v1/chat/turn", post(turno_falso)),
+        )
+        .await
+        .unwrap();
+    });
+    let api = comum::iniciar_com_agente(&url).await;
+    let s = comum::sufixo();
+    let (st, _) = tela(
+        &api,
+        Method::POST,
+        "clients",
+        Some(json!({ "slug": format!("acao-{s}"), "name": "Ação Teste" })),
+    )
+    .await;
+    assert_eq!(st, Status::OK);
+    let (_, d) = tela(
+        &api,
+        Method::POST,
+        "crm/deals",
+        Some(json!({ "client": format!("acao-{s}"), "title": "Painel" })),
+    )
+    .await;
+    let deal = d["id"].as_str().unwrap().to_string();
+
+    let (st, e) = tela(
+        &api,
+        Method::POST,
+        &format!("crm/deals/{deal}/vega?acao=vender"),
+        None,
+    )
+    .await;
+    assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "{e}");
+    let (st, r) = tela(
+        &api,
+        Method::POST,
+        &format!("crm/deals/{deal}/vega?acao=follow_up"),
+        None,
+    )
+    .await;
+    assert_eq!(st, Status::OK, "{r}");
+    assert_eq!(r["acao"], "follow_up");
+    let thread: uuid::Uuid = r["thread_id"].as_str().unwrap().parse().unwrap();
+    let titulo: String = sqlx::query_scalar("SELECT title FROM painel.chat_threads WHERE id = $1")
+        .bind(thread)
+        .fetch_one(&api.pool)
+        .await
+        .unwrap();
+    assert!(
+        titulo.starts_with("Vega: follow-up CRM Ação Teste"),
+        "{titulo}"
+    );
+    // sem ação = pesquisa, como o botão de antes
+    let (st, r) = tela(&api, Method::POST, &format!("crm/deals/{deal}/vega"), None).await;
+    assert_eq!(st, Status::OK, "{r}");
+    assert_eq!(r["acao"], "pesquisa");
+}
