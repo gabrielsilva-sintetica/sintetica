@@ -25,3 +25,9 @@ Você é o chat do Antigravity do painel A2A da Sintetica. Nova rodada, **D1e: p
 **Onde não mexer:** `apps/painel/features/agentes/frota/**`, `apps/painel/app/(painel)/page.tsx`, `apps/painel/app/(painel)/comando/**`, `apps/painel/app/(painel)/agentes/**`, `apps/painel/components/pecas/**` (só usar), `services/**` e `supabase/**` (backend é da outra sessão), e no `nav.ts` só os itens `colab`/`vms` e `workers`.
 
 **Feito quando:** as duas páginas no ar no seu preview e conferidas em 1440, 768 e 375; `npm run typecheck` e `npx vitest run` limpos em `apps/painel`; commit e push na `feat/vms-e-workers`; MD de execução `docs/diario/execucoes/D1e-vms-e-workers--MD_EXECUCAO.md`; memória em `docs/memorias/`. Avise que terminou: o Claude Code junta na `main`.
+
+---
+
+## Atualização (mandar junto, ou logo depois do bloco acima)
+
+A sessão de backend terminou a parte dela e está na `main` (`aad636b` ou mais nova): use **`GET compute?kind=vms|workers&project=&include_retired=true`** (rota nova da painel-api, `painel.list_compute`) como fonte das duas páginas, no lugar de filtrar `GET fleet` na mão. O contrato, com exemplos reais (provedor, estado, máquina, branch e repositório do Origin, navegador, host, guia, conta, agente comandante), está em `docs/integracoes/painel-vms-e-workers.md`. Workers podem ser comandados por qualquer agente (inclusive a sessão do Claude Code com o navegador embutido), registrados por `painel.upsert_worker`. Faça `git merge origin/main` antes de seguir.
