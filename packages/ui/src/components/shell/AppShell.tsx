@@ -93,7 +93,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const nomeDaTela =
     breadcrumbs?.[0]?.label ||
     itemAtual?.label ||
-    (segmento ? segmento.charAt(0).toUpperCase() + segmento.slice(1) : 'Centro de comando');
+    (segmento ? segmento.charAt(0).toUpperCase() + segmento.slice(1) : 'Galáxia');
   // Desktop sidebar collapsed state com persistência
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     if (typeof propSidebarCollapsed === 'boolean') return propSidebarCollapsed;
@@ -295,7 +295,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               gap: '10px',
               minHeight: '44px',
             }}
-            aria-label="Sintetica A2A Centro de comando"
+            aria-label="Sintetica A2A: início (Galáxia)"
           >
             {marca ? (
               <span className="s-sidebar-marca" aria-hidden="true">
