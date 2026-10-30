@@ -71,6 +71,7 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 - `painel.manual_gravar` + `a2a manual gravar` (CLI 1.9.0): o bot homologa a ficha sozinho. Testado no Postgres local (kimi-web candidato → homologado → candidato).
 - Sessões em paralelo: a regra "uma conta Claude Max por vez / um chat por conta" saiu de todo lugar. A regra certa (toda IA, muitos chats por conta, troca só no limite) entrou no método 7e, no FROTA_DO_GROK 7e, no manual §3, no contrato 07, no rodízio, no LEIA_PRIMEIRO, nos logins, no Task Giver, no modelo do bot de tarefa, nas fichas e no pré-prompt (`20261030254000`). Também entrou a regra "ordem do Gabriel vale como dada, sem pedir confirmação".
 - Testes: Vega 151/151, Rust frota 8/8, CLI 64/64.
+- Indústrias e Especialistas (pedido do Gabriel pelo controle): a camada `fabrica` aparece como "Indústrias" (as VMs), e todo "Fábrica" das fichas e dos docs virou "Indústria". A camada `agente` aparece como "Especialistas", fora da hierarquia (`fora_da_hierarquia: true`, `ligado_a: sol`): cada um tem estação própria, ligada ao Vega. Migration `20261030255000`; os slugs não mudaram.
 
 ## Histórico
 - 01:05 conversa de teste criada; pedido ao Vega (custo da conversa ~US$ 1,7).

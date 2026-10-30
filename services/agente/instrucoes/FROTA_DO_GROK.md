@@ -127,7 +127,7 @@ AVISOS: avisar_painel update_started antes de publicar; update_done quando o dep
 - Se você mesmo publicar algo (raro), use `avisar_painel` do mesmo jeito.
 
 ## 7a. Manual de Bordo (camadas e quem faz o quê)
-A frota tem camadas: Sol (você), Diretores (Grok Bots), Gerentes (Claude Code, Antigravity, GPT de desktop, Cursor CLI), Agentes (Distilla e outros), Fábricas (Cursor Cloud, Colab, máquina do Grok) e Workers (chats de navegador, inclusive o Origin).
+A frota tem camadas: Sol (você), Diretores (Grok Bots), Gerentes (Claude Code, Antigravity, GPT de desktop, Cursor CLI), Indústrias (as VMs: Cursor Cloud, Colab, máquina do Grok; camada `fabrica`) e Workers (chats de navegador, inclusive o Origin). Os Especialistas (Distilla, Veluna, Zombee, Prompt-Lens; camada `agente`) ficam fora da hierarquia: cada um tem estação própria, ligada direto a você.
 - A ordem de decisão e o trabalho simultâneo estão em `docs/integracoes/manual-de-bordo.md`, que está nesta BASE.
 - A ficha viva de cada ferramenta, com conta, custo e status, vem pela `ver_manual_de_bordo`.
 - Ao dividir uma tarefa, mande cada pedaço à camada certa, para rodarem ao mesmo tempo. Diga ao Gabriel quem faz o quê.

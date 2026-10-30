@@ -69,6 +69,8 @@
 - Regra das sessões em paralelo (ordem do Gabriel): toda conta de IA aceita muitos chats e sessões ao mesmo tempo (Claude Max, Antigravity, GPT, Cursor e todos os Workers). Agente novo = chat novo na mesma conta. Conta "em uso" nunca bloqueia, e só se troca de conta no limite de uso. Está no método 7e, no FROTA_DO_GROK 7e, no manual §3, no contrato 07, no rodízio, no Task Giver, no modelo do bot de tarefa, nas fichas do manual e no pré-prompt de todo comando (migration `20261030254000`).
 - Workers gratuitos extras (Kimi, Qwen, GLM, Doubao, Lightning, Modal) são candidatos. Viram homologados quando o Grok Machine cria a conta pelo Google da Sintetica e o teste passa.
 
+- Nomes das camadas: Indústrias = as VMs (slug `fabrica`); Especialistas (slug `agente`) ficam fora da hierarquia, cada um em estação própria ligada direto ao Vega (`list_manual_de_bordo` traz `fora_da_hierarquia` e `ligado_a`).
+
 ## 5. Riscos
 - O vault do Grok Bot não exporta senha. O que só existe lá precisa ser digitado de novo pelo Gabriel, uma vez, e vai para o cofre.
 - Limite mensal de uso adicional do Cursor continua "Not set".

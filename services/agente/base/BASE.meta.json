@@ -1,6 +1,6 @@
 {
-  "sha256": "0a157250e9ac7d1d682f068d8d40935123a8b9bba39a9bbfa9009193399694a5",
-  "caracteres": 365714,
+  "sha256": "0fbb3fa5d7f11ff046914248aa391d3747820a25c1461681e4502d433b16d58b",
+  "caracteres": 366142,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -136,7 +136,7 @@
     },
     {
       "caminho": "docs/integracoes/manual-de-bordo.md",
-      "sha256": "b7824db9fe63b326861ba97b56bbde2f357cdbe13a47badeef86627866057b1f"
+      "sha256": "3d458ddbaab37e533bd536a2e53f5974c9c8a48eaac77b55e257536533819da8"
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_BANCO.md",
@@ -148,7 +148,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
-      "sha256": "0d2c74c34f38e5ab9499a3c980b6f4a75b7d48202a54d03e638f471cfa7875da"
+      "sha256": "2e1081a55014265ab74cbe5b24730875f0a3353c82a0e79c6029f4ddacc44a54"
     },
     {
       "caminho": "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "affeffdcbe1c5bd0f6ba7ba3d0ab12868c504cf132f33bbcc182c31ae8f8e0c5"
+      "sha256": "2790ac0bbfb2b1e4a4e2605b5047bbf3c0461be76bae0162b4d6b318cb43bc95"
     }
   ]
 }
