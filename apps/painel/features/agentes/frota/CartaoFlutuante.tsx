@@ -1,0 +1,134 @@
+'use client';
+
+// G6: Cartão flutuante ao passar o mouse ou focar numa lua, estação ou estação de batalha.
+// Exibe logo, nome real (limpo), projeto, onde roda, conta, estado, há quanto tempo e última mensagem.
+// Tipografia: fonte de título (var(--font-display)), conciso, design dark glass com tokens do contrato 09.
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
+import {
+  FUNCAO_DO_PAPEL,
+  NOME_DO_LUGAR,
+  NOME_DO_PAPEL,
+  NOME_DO_STATUS,
+  NOME_DO_TIPO,
+  haQuanto,
+  type AgenteDaFrota,
+} from './frota-api';
+import estilos from './galaxia.module.css';
+
+export interface PosicaoCartao {
+  x: number;
+  y: number;
+}
+
+export function CartaoFlutuante({
+  agente,
+  posicao,
+  containerRef,
+}: {
+  agente: AgenteDaFrota;
+  posicao: PosicaoCartao;
+  containerRef: React.RefObject<HTMLDivElement | null>;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [coords, setCoords] = useState<{ left: number; top: number }>({ left: posicao.x, top: posicao.y });
+
+  useLayoutEffect(() => {
+    if (!cardRef.current || !containerRef.current) return;
+    const cardRect = cardRef.current.getBoundingClientRect();
+    const contRect = containerRef.current.getBoundingClientRect();
+
+    // Posição padrão: à direita e ligeiramente abaixo do cursor
+    let left = posicao.x + 16;
+    let top = posicao.y + 12;
+
+    // Se ultrapassar a margem direita do container, inverte para a esquerda
+    if (left + cardRect.width > contRect.width - 12) {
+      left = Math.max(12, posicao.x - cardRect.width - 16);
+    }
+    // Se ultrapassar a margem inferior, sobe
+    if (top + cardRect.height > contRect.height - 12) {
+      top = Math.max(12, contRect.height - cardRect.height - 12);
+    }
+
+    setCoords({ left, top });
+  }, [posicao, containerRef]);
+
+  const papel = agente.papel && agente.papel !== 'hosted' ? NOME_DO_PAPEL[agente.papel] : null;
+  const ferramenta = NOME_DO_TIPO[agente.tipo] ?? agente.tipo;
+  const lugar = agente.onde ? (NOME_DO_LUGAR[agente.onde] ?? agente.onde) : null;
+  const funcao = agente.papel ? FUNCAO_DO_PAPEL[agente.papel] : null;
+
+  return (
+    <div
+      ref={cardRef}
+      className={estilos.cartaoFlutuante}
+      style={{ left: `${coords.left}px`, top: `${coords.top}px` }}
+      role="tooltip"
+      aria-live="polite"
+    >
+      <header className={estilos.cartaoCabecalho}>
+        <div className={estilos.cartaoLogo}>
+          <LogoDoAgente tipo={agente.tipo} provedor={agente.provedor} tamanho={18} />
+        </div>
+        <div className={estilos.cartaoTitulos}>
+          <h4 className={estilos.cartaoNome}>{agente.nome}</h4>
+          <span className={estilos.cartaoSubtitulo}>
+            {[ferramenta, papel].filter(Boolean).join(' · ')}
+          </span>
+        </div>
+        <span className={estilos.cartaoBadge} data-status={agente.status}>
+          <span className={estilos.cartaoPonto} data-status={agente.status} aria-hidden="true" />
+          {NOME_DO_STATUS[agente.status]}
+        </span>
+      </header>
+
+      <div className={estilos.cartaoCorpo}>
+        {agente.projeto ? (
+          <div className={estilos.cartaoLinha}>
+            <span className={estilos.cartaoRotulo}>Projeto</span>
+            <span className={estilos.cartaoValor}>{agente.projeto.nome}</span>
+          </div>
+        ) : null}
+
+        {lugar || agente.conta ? (
+          <div className={estilos.cartaoLinha}>
+            <span className={estilos.cartaoRotulo}>Onde roda</span>
+            <span className={estilos.cartaoValor}>
+              {[lugar, agente.conta ? `conta ${agente.conta}` : null].filter(Boolean).join(' · ')}
+            </span>
+          </div>
+        ) : null}
+
+        <div className={estilos.cartaoLinha}>
+          <span className={estilos.cartaoRotulo}>Atividade</span>
+          <span className={estilos.cartaoValor}>{haQuanto(agente.vistoEm)}</span>
+        </div>
+
+        {funcao && !agente.execucao?.resumo ? (
+          <p className={estilos.cartaoDescricao}>{funcao}</p>
+        ) : null}
+
+        {agente.execucao?.resumo ? (
+          <div className={estilos.cartaoExecucao}>
+            <span className={estilos.cartaoRotulo}>Executando agora</span>
+            <span className={estilos.cartaoExecucaoTexto}>{agente.execucao.resumo}</span>
+          </div>
+        ) : null}
+
+        {agente.ultimaMensagem ? (
+          <div className={estilos.cartaoUltimaMensagem}>
+            <span className={estilos.cartaoSeta}>
+              {agente.ultimaMensagem.volta ? '↙' : '↗'}
+            </span>
+            <span className={estilos.cartaoTextoMensagem}>{agente.ultimaMensagem.texto}</span>
+          </div>
+        ) : null}
+      </div>
+
+      <footer className={estilos.cartaoRodape}>
+        <span>Clique para falar com o Vega</span>
+      </footer>
+    </div>
+  );
+}

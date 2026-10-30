@@ -1,0 +1,34 @@
+{
+  "nome": "estacao-de-batalha-loop",
+  "frente": "galaxia",
+  "classe": "estacao-batalha-loop",
+  "gerador": "gemini",
+  "rota": "antigravity",
+  "modelo": "Veo 2 (Gemini Antigravity video pipeline)",
+  "data": "2026-10-29",
+  "proporcao": "1:1",
+  "tamanho_real": "480x480, 24fps, 5.0s seamless loop, VP9 e H.264",
+  "prompt": "Grok battle station living loop on pure #000000 background for screen blend mode: static technological sphere with flickering surface window beacons in white and cyan, focused concave dish in upper quadrant charging concentric rings of energy contracting to center focal point, violet #a855f7 and electric lilac #c084fc pulses, no sphere rotation.",
+  "evitar": [
+    "text",
+    "letters",
+    "logos",
+    "watermarks",
+    "sphere rotation",
+    "camera movement",
+    "background other than black"
+  ],
+  "referencias": [
+    "apps/painel/public/painel/galaxia/estacao-de-batalha.webp",
+    "painel/contratos/09_identidade_visual_e_front.md",
+    "painel/contratos/11_geracao_de_midia_e_frontend.md"
+  ],
+  "destino": "ativo",
+  "derivados": [
+    "apps/painel/public/painel/galaxia/estacao-de-batalha-loop.webm",
+    "apps/painel/public/painel/galaxia/estacao-de-batalha-loop.mp4",
+    "apps/painel/public/painel/galaxia/estacao-de-batalha-poster.webp"
+  ],
+  "marca": "SynthID",
+  "original": "C:\\dev\\_painel_assets_originais\\galaxia\\estacao-de-batalha-master.mp4"
+}

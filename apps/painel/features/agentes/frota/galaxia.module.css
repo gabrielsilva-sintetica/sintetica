@@ -1,9 +1,11 @@
-/* Galáxia da frota (D1c). Céu do GPT ao fundo (vega/gpt-ceu-constelacao), peças em public/painel/galaxia.
-   Tudo gira devagar; o que trabalha pulsa; as naves correm nas rotas. Movimento reduzido: parado e sem naves. */
+/* Galáxia da frota (D1b / D1c). Céu do GPT ao fundo (vega/gpt-ceu-constelacao), peças e vídeos em public/painel/galaxia.
+   Vídeos em loop Veo/Gemini com mix-blend-mode: screen; zoom e arraste suaves; cartão flutuante e painel lateral. */
+
 .galaxia {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   padding: 14px;
   border: 1px solid rgba(192, 132, 252, 0.28);
   border-radius: var(--radius-lg);
@@ -12,21 +14,35 @@
     url('/painel/vega/gpt-ceu-constelacao-1672.webp') center / cover no-repeat,
     #020203;
   overflow: hidden;
+  user-select: none;
 }
+
 .barra {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  z-index: 10;
 }
+
+.barraEsq,
+.barraDir {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .rotulo {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent-hi);
 }
+
 .limpar {
   padding: 6px 12px;
   border: 1px solid rgba(192, 132, 252, 0.4);
@@ -37,17 +53,88 @@
   text-transform: uppercase;
   color: #fff;
   background: rgba(124, 58, 237, 0.18);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
 }
 .limpar:hover,
 .limpar:focus-visible {
   outline: none;
-  background: rgba(124, 58, 237, 0.34);
+  background: rgba(124, 58, 237, 0.38);
+  border-color: rgba(216, 180, 254, 0.6);
 }
+
+/* Controles de navegação (zoom e mapa) */
+.controlesNavegacao {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid rgba(192, 132, 252, 0.25);
+  border-radius: 999px;
+  background: rgba(10, 10, 12, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.botaoControle {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.botaoControle:hover,
+.botaoControle:focus-visible {
+  outline: none;
+  color: #fff;
+  background: rgba(168, 85, 247, 0.2);
+}
+
+.botaoMapa {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  background: rgba(17, 17, 20, 0.75);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.botaoMapa:hover,
+.botaoMapa:focus-visible {
+  outline: none;
+  color: #fff;
+  border-color: var(--accent-hi);
+  background: rgba(124, 58, 237, 0.24);
+}
+
+/* Viewport do espaço */
 .ceu {
   position: relative;
   width: 100%;
   aspect-ratio: 1000 / 720;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  touch-action: none;
 }
+.ceu.arrastando {
+  cursor: grabbing !important;
+}
+.ceu:not(.arrastando) {
+  cursor: grab;
+}
+
 .svg {
   position: absolute;
   inset: 0;
@@ -55,22 +142,30 @@
   height: 100%;
   overflow: visible;
 }
+
+.camadaCorpos {
+  will-change: transform;
+}
+
 .nucleo {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.65));
-  opacity: 0.92;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.7));
+  opacity: 0.95;
+  z-index: 5;
 }
+
 .legenda {
   margin: 0;
   font-size: 12px;
+  line-height: 1.5;
   color: var(--text-muted);
 }
 
-/* órbitas e rotas */
+/* Órbitas e rotas */
 .orbita {
   fill: none;
   stroke: rgba(192, 132, 252, 0.16);
@@ -78,68 +173,89 @@
 }
 .orbitaDosPlanetas {
   stroke-dasharray: 2 7;
-  stroke: rgba(192, 132, 252, 0.12);
+  stroke: rgba(192, 132, 252, 0.14);
 }
 .trilhaDaLua {
   fill: none;
   stroke: rgba(233, 213, 255, 0.08);
   stroke-width: 1;
 }
+
 .rota path {
   fill: none;
-  stroke: rgba(192, 132, 252, 0.14);
-  stroke-width: 1;
-  stroke-dasharray: 3 6;
+  stroke: rgba(192, 132, 252, 0.16);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 8;
+  transition: stroke 0.3s;
 }
 .rotaAtiva path {
-  stroke: rgba(216, 180, 254, 0.5);
-  animation: corre 1.6s linear infinite;
+  stroke: rgba(216, 180, 254, 0.65);
+  stroke-width: 1.5;
+  animation: corre 1.4s linear infinite;
 }
-.nave {
-  opacity: 0.85;
-  filter: drop-shadow(0 0 4px rgba(192, 132, 252, 0.9));
+
+/* Naves e propulsão */
+.naveGrupo {
+  opacity: 0.95;
+  filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.9));
 }
+.naveSprite {
+  display: block;
+}
+.chamaPropulsao {
+  fill: #c084fc;
+  filter: drop-shadow(0 0 6px #a855f7);
+  animation: pulsaChama 0.3s ease-in-out infinite alternate;
+}
+
 .feixe {
   stroke: rgba(192, 132, 252, 0.22);
   stroke-width: 1;
 }
 .feixe[data-status='busy'],
 .feixe[data-status='online'] {
-  stroke: rgba(216, 180, 254, 0.6);
+  stroke: rgba(216, 180, 254, 0.65);
   stroke-dasharray: 5 6;
-  animation: corre 1.4s linear infinite;
+  animation: corre 1.3s linear infinite;
 }
 
-/* corpos */
+/* Vídeos em loop nas peças centrais */
+.videoContainer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.videoLoop {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* Corpos celestes */
 .coroa {
   animation: respira 5s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
+
 .sol {
   cursor: pointer;
   outline: none;
 }
-.sol image {
-  filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.85));
-  transition: filter 0.3s;
+.sol:hover,
+.sol:focus-visible {
+  filter: drop-shadow(0 0 28px rgba(216, 180, 254, 0.9));
 }
-.sol:hover image,
-.sol:focus-visible image {
-  filter: drop-shadow(0 0 34px rgba(216, 180, 254, 1));
+
+.estacaoDoVega {
+  cursor: pointer;
 }
-.giraDevagar {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gira 120s linear infinite;
-}
-.giraMuitoDevagar {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gira 200s linear infinite;
-}
-.estacaoDoVega image {
-  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.6));
+.estacaoDoVega:hover,
+.estacaoDoVega:focus-visible {
+  filter: drop-shadow(0 0 14px rgba(216, 180, 254, 0.95));
 }
 .vegaNaEstacao {
   display: grid;
@@ -147,6 +263,7 @@
   width: 100%;
   height: 100%;
 }
+
 .alvo {
   cursor: pointer;
   outline: none;
@@ -165,12 +282,18 @@
 .alvo[data-status='offline']:focus-visible .sprite {
   filter: grayscale(0.2) brightness(1);
 }
+
+.comando {
+  cursor: pointer;
+  outline: none;
+}
 .comando .sprite {
   filter: drop-shadow(0 0 12px rgba(124, 58, 237, 0.55));
 }
 .antigo {
-  opacity: 0.8;
+  opacity: 0.82;
 }
+
 .logoNoPrato {
   display: grid;
   place-items: center;
@@ -187,19 +310,27 @@
   color: #f5f3ff;
   filter: drop-shadow(0 0 3px #000);
 }
+
 .pulso {
   fill: none;
-  stroke: rgba(216, 180, 254, 0.6);
+  stroke: rgba(216, 180, 254, 0.65);
   stroke-width: 1;
   transform-box: fill-box;
   transform-origin: center;
   animation: onda 2.2s ease-out infinite;
 }
+
 .planeta {
   transition: opacity 0.35s var(--easing-fluid);
 }
 .apagado {
   opacity: 0.22;
+}
+.focado {
+  opacity: 1 !important;
+}
+.focado .corpoDoPlaneta image {
+  filter: drop-shadow(0 0 24px rgba(216, 180, 254, 1));
 }
 .vazio {
   opacity: 0.55;
@@ -208,17 +339,20 @@
   font-size: 11px;
   fill: var(--text-soft);
 }
+
 .corpoDoPlaneta {
   cursor: pointer;
   outline: none;
 }
 .corpoDoPlaneta image {
   filter: drop-shadow(0 0 14px rgba(124, 58, 237, 0.55));
+  transition: filter 0.3s;
 }
 .corpoDoPlaneta:hover image,
 .corpoDoPlaneta:focus-visible image {
   filter: drop-shadow(0 0 22px rgba(216, 180, 254, 0.9));
 }
+
 .halo {
   fill: none;
   stroke: rgba(216, 180, 254, 0.45);
@@ -228,7 +362,7 @@
   animation: respira 2.6s ease-in-out infinite;
 }
 
-/* órbita das luas: o grupo gira; o conteúdo gira ao contrário (a logo e o nome ficam em pé) */
+/* Órbitas das luas */
 .gira {
   animation: gira 60s linear infinite;
   transform-origin: 0 0;
@@ -244,14 +378,14 @@
   animation-play-state: paused;
 }
 
-/* nomes: fonte de títulos, curtos, com contorno escuro para ler sobre o céu */
+/* Nomes de corpos */
 .nomeDoComando,
 .nomeDoPlaneta,
 .nomeDaEstacao,
 .nomeDaLua {
   text-anchor: middle;
   paint-order: stroke;
-  stroke: rgba(2, 2, 3, 0.92);
+  stroke: rgba(2, 2, 3, 0.95);
   stroke-width: 4px;
   stroke-linejoin: round;
 }
@@ -291,40 +425,574 @@
 .planeta:hover .nomeDaLua,
 .alvo:hover .nomeDaLua,
 .alvo:focus-visible .nomeDaLua,
-.planeta:not(.apagado):focus-within .nomeDaLua {
+.planeta:not(.apagado):focus-within .nomeDaLua,
+.planeta.focado .nomeDaLua {
   opacity: 1;
 }
 
+/* ---------------------------------------------------------------- G6: Cartão flutuante */
+.cartaoFlutuante {
+  position: absolute;
+  width: 280px;
+  padding: 12px 14px;
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  border-radius: var(--radius-sm);
+  background: rgba(10, 10, 14, 0.88);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(168, 85, 247, 0.15);
+  pointer-events: none;
+  z-index: 50;
+  animation: surgeTooltip 0.18s var(--easing-fluid) both;
+}
+
+.cartaoCabecalho {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cartaoLogo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.35);
+  flex-shrink: 0;
+}
+.cartaoTitulos {
+  flex: 1;
+  min-width: 0;
+}
+.cartaoNome {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cartaoSubtitulo {
+  display: block;
+  font-size: 10.5px;
+  color: var(--accent-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cartaoBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  flex-shrink: 0;
+}
+.cartaoPonto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.cartaoPonto[data-status='busy'] {
+  background: var(--accent-hi);
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+.cartaoPonto[data-status='online'],
+.cartaoPonto[data-status='idle'] {
+  background: var(--ok);
+}
+.cartaoPonto[data-status='error'] {
+  background: var(--danger);
+}
+
+.cartaoCorpo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+}
+.cartaoLinha {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cartaoRotulo {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.cartaoValor {
+  color: var(--text-soft);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cartaoDescricao {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+.cartaoExecucao {
+  margin-top: 4px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: rgba(168, 85, 247, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cartaoExecucaoTexto {
+  font-size: 10.5px;
+  color: #fff;
+  font-weight: 500;
+}
+.cartaoUltimaMensagem {
+  margin-top: 4px;
+  display: flex;
+  gap: 4px;
+  font-size: 10.5px;
+  color: var(--ok);
+  opacity: 0.9;
+}
+.cartaoSeta {
+  font-weight: bold;
+}
+.cartaoTextoMensagem {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cartaoRodape {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- G5: Painel lateral do projeto */
+.painelLateral {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  width: 320px;
+  max-width: calc(100% - 24px);
+  padding: 14px;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  border-radius: var(--radius-md);
+  background: rgba(10, 10, 14, 0.9);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: entraLateral 0.35s var(--easing-fluid) both;
+}
+
+.painelCabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.painelProjetoBadge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+}
+.painelTitulo {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+.painelContagem {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.painelTrabalhando {
+  color: var(--accent-hi);
+}
+.painelFechar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.painelFechar:hover,
+.painelFechar:focus-visible {
+  outline: none;
+  color: #fff;
+  background: rgba(168, 85, 247, 0.25);
+}
+
+.painelVazio {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.painelLista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.painelItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.painelItemBotao {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.03);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.painelItemBotao:hover,
+.painelItemBotao:focus-visible {
+  outline: none;
+  border-color: rgba(192, 132, 252, 0.4);
+  background: rgba(168, 85, 247, 0.14);
+}
+
+.painelItemIcone {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.35);
+}
+.painelItemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.painelItemNome {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.painelItemSub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.painelItemAgora {
+  font-size: 10px;
+  color: var(--accent-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.painelItemUltima {
+  font-size: 10px;
+  color: var(--ok);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.painelItemStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-soft);
+  text-transform: uppercase;
+}
+.painelItemPonto {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.painelItemPonto[data-status='busy'] {
+  background: var(--accent-hi);
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+.painelItemPonto[data-status='online'],
+.painelItemPonto[data-status='idle'] {
+  background: var(--ok);
+}
+.painelItemPonto[data-status='error'] {
+  background: var(--danger);
+}
+.painelItemVisto {
+  font-size: 8.5px;
+  color: var(--text-muted);
+}
+.painelItemFalar {
+  color: var(--accent-hi);
+  opacity: 0.6;
+}
+.painelItemBotao:hover .painelItemFalar {
+  opacity: 1;
+}
+
+.painelItemLink {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  color: var(--text-muted);
+}
+.painelItemLink:hover,
+.painelItemLink:focus-visible {
+  color: #fff;
+  background: rgba(168, 85, 247, 0.2);
+}
+
+/* ---------------------------------------------------------------- G7: Mapa de Sistemas */
+.mapaSistemas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mapaBarra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mapaTituloArea {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mapaIcone {
+  color: var(--accent-hi);
+}
+.mapaTitulo {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+.mapaSubtitulo {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.mapaVoltar {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.18);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.mapaVoltar:hover,
+.mapaVoltar:focus-visible {
+  outline: none;
+  background: rgba(124, 58, 237, 0.35);
+  border-color: var(--accent-hi);
+}
+.mapaCeu {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1000 / 720;
+}
+.mapaSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mapaLinhaConstelacao {
+  stroke: rgba(192, 132, 252, 0.25);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+}
+.mapaEstrelaGrupo {
+  cursor: pointer;
+  outline: none;
+}
+.mapaEstrelaGrupo:hover .mapaEstrelaNucleo,
+.mapaEstrelaGrupo:focus-visible .mapaEstrelaNucleo {
+  filter: drop-shadow(0 0 20px rgba(216, 180, 254, 1));
+}
+.mapaCoroa {
+  animation: respira 4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mapaEstrelaNucleo {
+  fill: #111114;
+  stroke: var(--accent-hi);
+  stroke-width: 2;
+  transition: filter 0.25s;
+}
+.mapaEstrelaCentro {
+  fill: #fff;
+  opacity: 0.9;
+}
+.mapaPlanetaMini {
+  fill: #c084fc;
+  opacity: 0.8;
+}
+.mapaVegaLogo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.mapaNomeSistema {
+  text-anchor: middle;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  fill: #fff;
+  paint-order: stroke;
+  stroke: rgba(2, 2, 3, 0.9);
+  stroke-width: 3px;
+}
+.mapaDadosSistema {
+  text-anchor: middle;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--accent-hi);
+  paint-order: stroke;
+  stroke: rgba(2, 2, 3, 0.9);
+  stroke-width: 2.5px;
+}
+
+/* Animações chave */
 @keyframes gira {
   to { transform: rotate(360deg); }
 }
 @keyframes corre {
-  to { stroke-dashoffset: -18; }
+  to { stroke-dashoffset: -24; }
 }
 @keyframes respira {
   0%, 100% { opacity: 0.75; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.04); }
+  50% { opacity: 1; transform: scale(1.05); }
 }
 @keyframes onda {
   from { opacity: 0.85; transform: scale(0.85); }
   to { opacity: 0; transform: scale(1.5); }
 }
+@keyframes pulsaChama {
+  from { opacity: 0.75; transform: scaleX(0.85); }
+  to { opacity: 1; transform: scaleX(1.2); }
+}
+@keyframes surgeTooltip {
+  from { opacity: 0; transform: translateY(4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes entraLateral {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Preferência por movimento reduzido */
 @media (prefers-reduced-motion: reduce) {
   .gira,
   .giraAoContrario,
-  .giraDevagar,
-  .giraMuitoDevagar,
   .coroa,
   .halo,
   .pulso,
   .rotaAtiva path,
-  .feixe {
+  .feixe,
+  .chamaPropulsao,
+  .mapaCoroa {
     animation: none;
-  }
-  .nave {
-    display: none;
   }
   .nomeDaLua {
     opacity: 1;
+  }
+}
+
+/* Responsividade mobile (375x812) */
+@media (max-width: 768px) {
+  .galaxia {
+    padding: 10px;
+    gap: 8px;
+  }
+  .barra {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .barraEsq,
+  .barraDir {
+    justify-content: space-between;
+  }
+  .painelLateral {
+    left: 8px;
+    right: 8px;
+    top: auto;
+    bottom: 8px;
+    width: auto;
+    max-height: 48%;
+  }
+  .cartaoFlutuante {
+    display: none; /* No mobile touch, o clique abre direto ou foca no painel */
   }
 }

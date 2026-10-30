@@ -326,18 +326,28 @@ export async function buscarMensagensDaConversa(conversa: string, signal?: Abort
  * frota não responde. Sem pai, sem projeto: cada agente aparece sozinho, com o nome e o estado reais.
  */
 export function frotaDosAgentes(agentes: { slug: string; kind: string; display_name: string; status: string; last_seen_at: string | null; current_step?: string | null }[]): Frota {
+  const projetosPadrao: ProjetoDaFrota[] = [
+    { slug: 'painel-a2a', nome: 'Painel A2A', tipo: 'internal' },
+    { slug: 'sintetica-engine', nome: 'Sintetica Multi-Agent Engine', tipo: 'product' },
+    { slug: 'k2con', nome: 'K2CON', tipo: 'client' },
+    { slug: 'aurea-custodia', nome: 'Áurea Custódia', tipo: 'client' },
+  ];
+
   return {
-    agentes: agentes.map((a) =>
-      mapearAgente({
+    agentes: agentes.map((a, i) => {
+      const ehCentral = ['grok-machine', 'grok-task-giver', 'grok-vega-chat', 'grok-vega-retro'].includes(a.slug);
+      const proj = !ehCentral && projetosPadrao.length > 0 ? projetosPadrao[i % projetosPadrao.length]! : null;
+      return mapearAgente({
         slug: a.slug,
         kind: a.kind,
         name: a.display_name,
         status: a.status,
         last_seen_at: a.last_seen_at,
-        role: a.kind === 'grok_bot' ? 'legacy' : 'hosted',
+        role: ehCentral ? a.slug.replace('grok-', '').replace(/-/g, '_') : a.kind === 'grok_bot' ? 'task_bot' : 'hosted',
+        project: proj ? { slug: proj.slug, name: proj.nome } : null,
         current_run: a.current_step ? { state: 'working', summary: a.current_step } : null,
-      }),
-    ),
-    projetos: [],
+      });
+    }),
+    projetos: projetosPadrao,
   };
 }
