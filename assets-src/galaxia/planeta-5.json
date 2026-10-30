@@ -1,0 +1,33 @@
+{
+  "nome": "planeta-5",
+  "frente": "galaxia",
+  "marcas": [
+    "monograma"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "rota": "ChatGPT Imagem pelo navegador, 6 chats em paralelo, folha da marca anexada",
+    "data": "2026-10-30",
+    "prompt": "1) Ilustração de planeta para ícone de interface de uma galáxia de agentes, quadrado 1:1. 2) Planeta vulcânico escuro com rios de lava magenta e violeta; os rios principais, no hemisfério voltado para a câmera, formam de forma discreta e natural o monograma da folha da marca anexada. 3) Planeta inteiro, centralizado, ocupando 78% do quadro, nada cortado nas bordas. 4) Só o planeta, fundo preto puro #000000, sem estrelas. 5) Luz: sol fora de quadro à esquerda acende a borda esquerda; o lado noturno à direita fica escuro e a marca brilha por dentro. 6) Paleta #030305 #7C3AED #C084FC #E9D5FF #B1AAE4 #F4F3F0. 7) Fotorrealista de ficção científica, cinematográfico, detalhe fino, borda limpa contra o preto. 8) Evitar: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, logo solto, estrelas, halo branco em volta, fundo que não seja preto puro, planeta cortado. Imagem quadrada 1024×1024, fundo preto puro.",
+    "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/planeta-5-gpt.webp",
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> planeta-5 --lado-parada 320",
+    "derivados": [
+      "apps/painel/public/painel/galaxia/planeta-5.webp",
+      "apps/painel/public/painel/galaxia/fontes/planeta-5.jpg (1080 px)"
+    ]
+  },
+  "loop": {
+    "gerador": "grok-imagine",
+    "plano": "xAI Super",
+    "data": "2026-10-30",
+    "modo": "vídeo a partir de imagem, 720p (960x960), 6 s, 1:1, primeiro quadro = último quadro = a fonte",
+    "variacao_escolhida": "variação A",
+    "luz_pedida": "a lava corre devagar ao longo dos traços do monograma e pulsa, fumaça fina sobe",
+    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 384 px) + máscara do corpo (gpt-original/planeta-5-corpo.png)",
+    "derivados": [
+      "apps/painel/public/painel/galaxia/planeta-5-loop.webm"
+    ]
+  },
+  "original": "C:/dev/_painel_assets_originais/galaxia/grok/planeta-5-720p.mp4",
+  "uso": "planeta de um projeto; o loop toca com o projeto trabalhando ou focado"
+}

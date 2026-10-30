@@ -4,7 +4,7 @@
 // de tarefas, execuções, packets e demandas (o Grok registra e lê os mesmos tempos). Contrato em
 // docs/integracoes/painel-api.md (seção metrics/speed). Sem amostra, o valor vem nulo: a tela diz "sem amostra", nunca inventa.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { apiRequest, mensagemDeErro } from '../../lib/http';
+import { ApiError, apiRequest, mensagemDeErro } from '../../lib/http';
 
 export interface Velocidade {
   janelaDias: number;
@@ -92,9 +92,13 @@ export async function buscarVelocidade(dias: number, signal?: AbortSignal): Prom
 const A_CADA_MS = 60_000;
 
 /** A velocidade ao vivo: busca de novo a cada minuto e quando a janela volta ao foco. `ligada = false` na demonstração. */
-export function useVelocidade(dias = 7, ligada = true): { velocidade: Velocidade | null; carregando: boolean; erro: string | null } {
+export function useVelocidade(
+  dias = 7,
+  ligada = true,
+): { velocidade: Velocidade | null; carregando: boolean; erro: string | null; semRota: boolean } {
   const [velocidade, setVelocidade] = useState<Velocidade | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [semRota, setSemRota] = useState(false);
   const [carregando, setCarregando] = useState(ligada);
   const emCurso = useRef<AbortController | null>(null);
 
@@ -106,9 +110,12 @@ export function useVelocidade(dias = 7, ligada = true): { velocidade: Velocidade
       .then((v) => {
         setVelocidade(v);
         setErro(null);
+        setSemRota(false);
       })
       .catch((e) => {
-        if (!c.signal.aborted) setErro(mensagemDeErro(e));
+        if (c.signal.aborted) return;
+        setErro(mensagemDeErro(e));
+        setSemRota(e instanceof ApiError && e.status === 404);
       })
       .finally(() => {
         if (!c.signal.aborted) setCarregando(false);
@@ -128,5 +135,5 @@ export function useVelocidade(dias = 7, ligada = true): { velocidade: Velocidade
     };
   }, [buscar, ligada]);
 
-  return { velocidade, carregando, erro };
+  return { velocidade, carregando, erro, semRota };
 }

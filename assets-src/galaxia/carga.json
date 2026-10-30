@@ -1,0 +1,24 @@
+{
+  "nome": "carga",
+  "frente": "galaxia",
+  "descricao": "Carga: o resultado que um worker acabou de entregar. Contêiner hexagonal com o monograma aceso e dois propulsores.",
+  "marcas": [
+    "monograma"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "data": "2026-10-30",
+    "metodo": "mini prompt-lens, 8 blocos, folha da marca anexada (prompt no histórico do chat de 2026-10-30)",
+    "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/carga-gpt.webp",
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> carga --lado-parada 160"
+  },
+  "loop": {
+    "gerador": "grok-imagine",
+    "data": "2026-10-30",
+    "modo": "vídeo a partir de imagem, 720p, 6 s, 1:1, primeiro = último quadro",
+    "luz_pedida": "os propulsores pulsam, as arestas correm luz, o monograma pisca como selo de entrega",
+    "tratamento": "scripts/pecas/alfa.sh (192 px) + máscara do corpo"
+  },
+  "original": "C:/dev/_painel_assets_originais/galaxia/grok/carga-720p.mp4",
+  "uso": "voa do worker até o centro da órbita dele quando a última mensagem do worker é de volta nos últimos 30 min"
+}

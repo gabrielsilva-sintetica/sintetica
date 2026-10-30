@@ -194,6 +194,7 @@ function PlanetaDoProjeto({
   aoSairAgente,
   aoEscolher,
   aoSobrevoarPlaneta,
+  nomeEmCima = false,
 }: {
   p: Planeta;
   frota: Frota;
@@ -203,6 +204,8 @@ function PlanetaDoProjeto({
   aoSairAgente: () => void;
   aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
   aoSobrevoarPlaneta: (c: string | null) => void;
+  /** o nome vai do lado de fora da órbita (em cima nos planetas da metade de cima), longe do sol e das estações */
+  nomeEmCima?: boolean;
 }) {
   const apagado = foco !== null && foco !== p.chave;
   const focado = foco === p.chave;
@@ -249,7 +252,10 @@ function PlanetaDoProjeto({
         aoSairAgente={aoSairAgente}
         aoEscolher={aoEscolher}
       />
-      <text y={Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 18} className={estilos.nomeDoPlaneta}>
+      <text
+        y={nomeEmCima ? -(Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 10) : Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 18}
+        className={estilos.nomeDoPlaneta}
+      >
         {curto(p.nome, 24)}
       </text>
     </g>
@@ -761,6 +767,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                 aoSairAgente={aoSairAgente}
                 aoEscolher={aoEscolher}
                 aoSobrevoarPlaneta={setPlanetaSobrevoado}
+                nomeEmCima={p.y < CY - 40}
               />
             ))}
           </g>

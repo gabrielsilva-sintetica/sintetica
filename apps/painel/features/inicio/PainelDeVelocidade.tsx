@@ -42,10 +42,13 @@ export function PainelDeVelocidade({
   velocidade,
   carregando,
   erro,
+  semRota = false,
 }: {
   velocidade: Velocidade | null;
   carregando: boolean;
   erro: string | null;
+  /** a painel-api ainda não publicou GET metrics/speed */
+  semRota?: boolean;
 }) {
   if (carregando && !velocidade) {
     return (
@@ -58,7 +61,11 @@ export function PainelDeVelocidade({
     return (
       <section className={e.velocidade}>
         <p className={e.rotulo}>[02 · Velocidade]</p>
-        <p className={e.aviso}>A medição de velocidade não respondeu agora{erro ? `: ${erro}` : ''}. A galáxia segue ao vivo.</p>
+        <p className={e.aviso}>
+          {semRota
+            ? 'A medição de velocidade entra assim que a painel-api publicar a rota metrics/speed (tempos de tarefas, execuções e packets que o Grok registra).'
+            : `A medição de velocidade não respondeu agora${erro ? `: ${erro}` : ''}. A galáxia segue ao vivo.`}
+        </p>
       </section>
     );
   }

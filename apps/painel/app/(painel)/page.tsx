@@ -72,7 +72,7 @@ export default function GalaxiaInicial() {
         <p className={e.aviso}>A frota não respondeu agora{erro ? `: ${erro}` : ''}. Tente de novo em instantes.</p>
       )}
 
-      <PainelDeVelocidade velocidade={velocidade.velocidade} carregando={velocidade.carregando} erro={velocidade.erro} />
+      <PainelDeVelocidade velocidade={velocidade.velocidade} carregando={velocidade.carregando} erro={velocidade.erro} semRota={velocidade.semRota} />
     </div>
   );
 }
