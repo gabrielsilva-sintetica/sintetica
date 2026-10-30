@@ -35,5 +35,9 @@ O backend da sessão whatsapp-backend entrou na main antes deste front (`docs/in
 ## Testes
 - `tests/unit/comercial.test.ts` (19): contato, brilho, atraso, métricas, geometria nos dois formatos, rádio, zip guardado e comprimido, partes, mapeadores, mensagem por voz. Suíte inteira 436/436, `tsc` limpo, `npm run build` ok.
 
-## Estado no ar
-(atualizado ao conferir)
+## Estado no ar (conferido em 2026-10-30, ~04h30 Brasília, login do Gabriel no navegador do app)
+- Commits na main: `29d57ad` (fontes), `5432a16`, `0a7fcd0`, `43510d6`, `37dbbf4`, `cbce2a2`, `493b171`, `c544383` + o fechamento.
+- **1440:** HUD numa linha com dado real (carga R$ 42.000 em 12 meses, porto R$ 24.000, passagem 88/57/50/50%, 3 contatos na semana, WhatsApp "0 conversas"), carta na largura toda com 4 portais em loop (só os que têm nave) e a sede, 8 naves, carteira em órbita; clique na FENSOR abriu o cartão e o rádio falou a tarefa real do Vega.
+- **Voz:** "Conversar com o Vega" abriu o Vega em "Por voz" preso ao negócio; o Vega respondeu curto e falado (já usando as ferramentas do WhatsApp do backend) e, ao terminar de falar, o microfone reabriu sozinho. O painel do app bloqueia microfone, então a fala do Gabriel só se testa no navegador dele.
+- **768 e 375 (retrato):** rota descendo com rótulos do lado oposto, letras legíveis, sem rolagem lateral, sem vídeo no toque; pinça (1× → 3,4× no meio dos dedos), arraste de um dedo e toque curto (5 px) abrindo o cartão e o rádio.
+- **WhatsApp:** página do cliente com "Conversar com o Vega", "Importar WhatsApp" e a lista; modal do projeto com a lista e o botão; diálogo lê o arquivo e mostra as linhas; `POST whatsapp/import` testado no ar com conversa mínima de teste (resposta igual ao mapeador) e apagada em seguida (0 conversas restantes).
