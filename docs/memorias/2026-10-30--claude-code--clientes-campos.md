@@ -3,6 +3,7 @@
 - **Data:** 2026-10-30 · **Agente:** claude-code (chat "Painel | Campos novos do cadastro de clientes", aberto pelo "Painel A2A | Controle") · **Projeto/branch:** painel-a2a, `claude/clientes-campos-702c87` (juntada na `main`)
 
 ## 1. Estado em uma tela
+- **No ar e conferido com o login do Gabriel** (30/10, desktop e celular); capturas em `docs/diario/execucoes/capturas/c2h-no-ar/`. Fly `8946ddb6d209d8`, Vercel `dpl_8qfQHNJJKhAEox58H71FHm6x5Tvt`, main `8a5e432` e seguintes.
 - **Banco de produção:** migration `20261030241500_painel_clientes_campos.sql` (`INFRA-C2h-001`).
   - `clients`: `legal_name`, `cnpj`, `city`, `region`, `size`, `competitors`, `tools`, `sources`, `researched_at`.
   - `crm_deals`: `ticket_ref_min_cents`, `ticket_ref_max_cents`, `decision_maker`.
@@ -27,6 +28,8 @@
 - **`run_local.sh` estava quebrado** desde a memória vetorial. Agora usa a imagem `pgvector/pgvector:pg16`, o `local_roles.sql` cria o schema `extensions`, o seed espera `4/12/9` e o `verifica.sql` foi atualizado ao banco de 30/10 (37 tabelas, 36 com RLS, 15 gatilhos e as funções de frota, rádio, WhatsApp e memória).
 - **Testes da API:** use um contêiner novo com todas as migrations (`campos-api-pg`, porta 55434, imagem pgvector). O `painel-api-postgres-test` antigo está sem as migrations recentes.
 - **Prévia local:** `.claude/launch.json` do worktree (sem commit), com `campos-api` (painel-api.exe com env no scratchpad) e `campos-web` (Next na 3147). A sessão local é o cookie `sintetica_session` em base64url. A prévia trava o `.exe`: pare antes de `cargo test`.
+- **Sessão de produção no navegador do app** não fica salva entre chats: pedir ao Gabriel que entre antes da conferência. Enquanto o backend compila, a tela já mostra os campos novos (a API repassa o JSON das funções SQL).
+- **`memoria:indexar`** em 30/10: o Gemini recusou o lote de embeddings (0 gravados).
 - **Python pelo Bash:** heredoc grande com acentos falha. Escreva o script com a ferramenta Write e rode `python -X utf8`.
 
 ## 4. Como continuar (próximos passos exatos)

@@ -6,8 +6,8 @@
 > **Pedido do Gabriel:** implementar os campos novos do cadastro de clientes da proposta `docs/integracoes/clientes-pesquisa-oportunidades.md`, seção 2, de ponta a ponta (banco, API, Vega, telas, dados das 12 empresas, publicação e conferência no ar).
 
 ## RETOMADA (leia isto primeiro)
-- **Banco, dados, API, Vega e telas prontos; main com tudo (`8a5e432`); interface na Vercel (`dpl_8qfQHNJJKhAEox58H71FHm6x5Tvt`, READY).** Backend no Fly: ver T6.
-- **Falta a conferência no ar com o login do Gabriel:** o navegador do app não tinha a sessão de produção salva (cai em `/login`) e o agente não digita a senha. Conferido no local (1440×900 e 375×812) com os dados reais das 12 empresas.
+- **C2h CONCLUÍDA em 2026-10-30, conferida no ar com o login do Gabriel** (1440×900 e 375×812). Banco, dados, API no Fly, Vega e telas na Vercel; main com tudo. Capturas em `docs/diario/execucoes/capturas/c2h-no-ar/` (9).
+- **Próximo ato (fora desta branch):** o Gabriel confirma os CNPJs; a "Oportunidade de expansão" e as seções 1 e 3 da proposta esperam a escolha dele.
 - **Dúvidas para o Gabriel:** CNPJ da FAENOL (dois) e do Grupo Colabor (só um com fonte, de nome parecido). Ver H3 e a memória.
 
 ## Ler / Touch / Do not touch
@@ -34,8 +34,8 @@
 - [x] T3. Vega: esquemas e descrições em `tools/clientes.ts`, teste C2h (152/152), guia §9, prompt da `clientes-diario` no banco relê `sources` e grava `researched_at`; `cache:atualizar` rodado.
 - [x] T4. Telas: `FichaDaEmpresa.tsx` (nova, abaixo do herói, editável), cidade no herói, painel do negócio com estimativa, quem decide e atraso; CRM com estimativa, quem decide, cidade, atraso e potencial por coluna; gaveta com referência e quem decide; filtros de cidade e ferramenta (`Seletor`) na Carteira e no CRM. Vitest 446/446, typecheck limpo. Conferido no local (edição da ficha e da gaveta gravou no banco; filtro de cidade).
 - [x] T5. Dados: modo `campos` do script, validado no local (duas rodadas, idempotente) e aplicado em produção: 12 com cidade ou CNPJ conforme a fonte, fontes em todos, 7 negócios com referência e quem decide, `next_step_at` preenchido nos 7 abertos.
-- [ ] T6. Publicação: Fly (`infra/deploy.sh`), interface pelo push na main, conferência no ar com capturas (desktop e celular).
-- [ ] T7. Fechamento: READMEs, memória, merge na main e push.
+- [x] T6. Publicação (`INFRA-C2h-002`): push na main `8a5e432` (Vercel `dpl_8qfQ…` READY); `bash infra/deploy.sh` da main (máquina `8946ddb6d209d8`, `readyz` 200). No ar: ficha da FAENOL e do Colabor (dúvida de CNPJ visível), painel do negócio, esteira com estimativa, quem decide, cidade e potencial, filtro por ferramenta (Omnibees → Piemonte), gaveta com referência e quem decide, Carteira com filtros; `GET /api/clients?city=Nova Lima` e `/api/crm?tool=Omnibees` respondem filtrado. A sessão de produção não estava salva no navegador do app: o Gabriel entrou e a conferência foi feita em seguida.
+- [x] T7. Fechamento: READMEs (features/clientes, painel-api, tools, supabase/scripts, migrations, tests), memória `2026-10-30--claude-code--clientes-campos.md`, `cache:atualizar`. `memoria:indexar` rodou, mas o Gemini recusou o lote de embeddings (0 gravados): fica para a próxima rodada de quem indexar.
 
 ## Sessões
 - 2026-10-30: abertura, leitura; banco, API, Vega, telas, dados, publicação.
