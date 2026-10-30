@@ -320,11 +320,11 @@ export function CartaComercial({ carta, etapas, interacoes, canalGeral, pedidoDo
                   <text className={estilos.portalNome}>
                     <tspan className={estilos.portalNumero}>{String(k + 1).padStart(2, '0')}</tspan> {p.nome}
                   </text>
-                  <text y={20} className={estilos.portalDado}>
+                  <text y={24} className={estilos.portalDado}>
                     {m?.quantidade ?? 0} {m?.quantidade === 1 ? 'nave' : 'naves'}
                     {m && m.valor > 0 ? ` · ${formatarValor(m.valor)}` : ''}
                   </text>
-                  <text y={38} className={estilos.portalDado}>
+                  <text y={45} className={estilos.portalDado}>
                     {m?.diasMedios !== null && m?.diasMedios !== undefined ? `parado ${String(m.diasMedios).replace('.', ',')} d` : 'sem nave parada'}
                     {m?.passagem !== null && m?.passagem !== undefined ? ` · passagem ${m.passagem}%` : ''}
                   </text>
@@ -342,7 +342,7 @@ export function CartaComercial({ carta, etapas, interacoes, canalGeral, pedidoDo
               <text className={estilos.portalNome}>
                 <tspan className={estilos.portalNumero}>05</tspan> Fechado · Sede da Sintetica
               </text>
-              <text y={20} className={estilos.portalDado}>
+              <text y={24} className={estilos.portalDado}>
                 {fechado?.quantidade ?? 0} {fechado?.quantidade === 1 ? 'ganho' : 'ganhos'}
                 {fechado && fechado.valor > 0 ? ` · ${formatarValor(fechado.valor)}` : ''}
                 {fechado?.passagem !== null && fechado?.passagem !== undefined ? ` · passagem ${fechado.passagem}%` : ''}
@@ -367,7 +367,7 @@ export function CartaComercial({ carta, etapas, interacoes, canalGeral, pedidoDo
             >
               <circle r={p.tamanho * 0.55} className={estilos.alvo} />
               <PecaNoSvg id={pecaDoPlanetaDaCarteira(p.chaves)} x={-p.tamanho / 2} y={-p.tamanho / 2} largura={p.tamanho} parada />
-              <text y={p.tamanho * 0.5 + 13} className={`${estilos.rotuloNave} ${sobre === p.slug || slugEscolhido === p.slug ? estilos.rotuloForte : ''}`}>
+              <text y={p.tamanho * 0.5 + 16} className={`${estilos.rotuloNave} ${sobre === p.slug || slugEscolhido === p.slug ? estilos.rotuloForte : ''}`}>
                 {p.nome}
               </text>
             </g>
@@ -477,10 +477,10 @@ function NaveDaCarta({
         )}
         <rect x={-L * 0.44} y={-L * 0.16} width={L * 0.9} height={L * 0.32} className={estilos.alvo} />
       </g>
-      <text y={L * 0.24 + 6} className={`${estilos.rotuloNave} ${sobre || escolhida ? estilos.rotuloForte : ''}`}>
+      <text y={L * 0.2 + 12} className={`${estilos.rotuloNave} ${sobre || escolhida ? estilos.rotuloForte : ''}`}>
         {n.nome}
       </text>
-      <text y={L * 0.24 + 20} className={estilos.rotuloValor}>
+      <text y={L * 0.2 + 30} className={estilos.rotuloValor}>
         {perdido ? 'perdido' : n.valor > 0 ? n.ticket : 'sem ticket'}
       </text>
     </g>

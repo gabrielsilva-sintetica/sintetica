@@ -214,7 +214,7 @@ describe('carta comercial: geometria', () => {
     expect(n.e!.brilho).toBe(0.3);
     expect(n.c!.largura).toBeGreaterThan(n.fensor!.largura);
     expect(n.fensor!.largura).toBeGreaterThan(n.a!.largura);
-    expect(n.a!.largura).toBe(74);
+    expect(n.a!.largura).toBe(120);
     expect(n.c!.atrasado).toBe(true);
     // na paisagem a rota anda para a direita: o quente (a) está mais adiante que o frio (b) no mesmo trecho
     expect(n.a!.x).toBeGreaterThan(n.b!.x);
@@ -223,9 +223,9 @@ describe('carta comercial: geometria', () => {
   });
 
   it('largura pelo valor e curva suave', () => {
-    expect(larguraDaNave(0, 100)).toBe(74);
-    expect(larguraDaNave(100, 100)).toBe(154);
-    expect(larguraDaNave(25, 100)).toBe(123);
+    expect(larguraDaNave(0, 100)).toBe(120);
+    expect(larguraDaNave(100, 100)).toBe(230);
+    expect(larguraDaNave(25, 100)).toBe(190);
     expect(caminhoSuave([{ x: 0, y: 0 }, { x: 10, y: 0 }])).toBe('M 0 0 C 1.7 0 8.3 0 10 0');
   });
 

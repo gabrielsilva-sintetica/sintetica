@@ -107,8 +107,8 @@ export function Comercial() {
     <div className={estilos.pagina}>
       <PageHeader
         eyebrow={rotuloDaTela('comercial', 'Comercial')}
-        title="Carta de navegação comercial"
-        description="Cada negócio é um cargueiro na rota do funil: o tamanho é o valor, o brilho é o último contato e o alerta pisca quando um passo venceu. Os portais são as etapas; a sede da Sintetica é o porto, com a carteira em órbita."
+        title="Carta comercial"
+        description="Cada negócio é um cargueiro na rota do funil: tamanho = valor, brilho = último contato, alerta = passo vencido ou cliente esperando resposta. Portais são as etapas; a sede da Sintetica é o porto."
       />
 
       {erro ? (

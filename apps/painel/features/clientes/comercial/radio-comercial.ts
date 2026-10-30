@@ -26,9 +26,13 @@ export interface Interacao {
 }
 
 const AGENTES = new Set(['panel_agent', 'vega', 'agent', 'grok', 'agente']);
+/** O que vai ao rádio: conversa e compromisso com o cliente (o trabalho interno do Vega, Drive, repositório e pesquisa, fica de fora). */
+export const NO_RADIO: readonly TipoDeAtividade[] = ['call', 'meeting', 'email', 'note', 'proposal', 'task'];
 
 export function autorDaAtividade(createdBy: string): string {
   if (AGENTES.has(createdBy.toLowerCase())) return 'Vega';
+  // os bots do Grok gravam como "grok-bot-1", "grok-bot-2"…
+  if (/^grok[-_ ]?bot/i.test(createdBy)) return 'Grok';
   if (createdBy === 'human') return 'Equipe Sintetica';
   return createdBy;
 }
@@ -54,6 +58,7 @@ export function interacoesRecentes(
   atividades.forEach((lista, s) => {
     if (slug && s !== slug) return;
     for (const a of lista) {
+      if (!NO_RADIO.includes(a.kind)) continue;
       const texto = falaDaAtividade(a);
       if (texto && a.created_at) todas.push({ id: a.id, em: a.created_at, slug: s, nome: nomes.get(s) ?? s, quem: autorDaAtividade(a.created_by), tipo: a.kind, texto });
     }

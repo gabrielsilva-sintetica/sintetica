@@ -256,29 +256,29 @@ export interface Carta {
 const GEOMETRIA: Record<Formato, { largura: number; altura: number; pontos: Ponto[]; portal: number; porto: number }> = {
   paisagem: {
     largura: 1600,
-    altura: 900,
+    altura: 860,
     pontos: [
-      { x: 150, y: 470 },
-      { x: 460, y: 380 },
-      { x: 770, y: 500 },
-      { x: 1080, y: 390 },
-      { x: 1350, y: 470 },
+      { x: 150, y: 450 },
+      { x: 465, y: 340 },
+      { x: 780, y: 500 },
+      { x: 1095, y: 360 },
+      { x: 1345, y: 450 },
     ],
-    portal: 176,
-    porto: 230,
+    portal: 220,
+    porto: 270,
   },
   retrato: {
     largura: 900,
-    altura: 1720,
+    altura: 1760,
     pontos: [
-      { x: 430, y: 170 },
-      { x: 560, y: 480 },
-      { x: 340, y: 790 },
-      { x: 560, y: 1100 },
-      { x: 450, y: 1430 },
+      { x: 420, y: 170 },
+      { x: 560, y: 500 },
+      { x: 330, y: 830 },
+      { x: 560, y: 1160 },
+      { x: 450, y: 1470 },
     ],
-    portal: 168,
-    porto: 230,
+    portal: 200,
+    porto: 250,
   },
 };
 
@@ -303,8 +303,8 @@ export function caminhoSuave(p: readonly Ponto[]): string {
 
 /** Largura da nave pelo valor: sem ticket, a menor; com ticket, cresce pela raiz do valor até o maior da carta. */
 export function larguraDaNave(valor: number, maior: number): number {
-  if (valor <= 0 || maior <= 0) return 74;
-  return Math.round(92 + 62 * Math.sqrt(Math.min(1, valor / maior)));
+  if (valor <= 0 || maior <= 0) return 120;
+  return Math.round(150 + 80 * Math.sqrt(Math.min(1, valor / maior)));
 }
 
 const ORDEM_DA_TEMPERATURA: Record<Temperatura, number> = { hot: 0, warm: 1, cold: 2 };
@@ -379,7 +379,7 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
     nela.forEach((d, i) => {
       // ao longo do trecho: de 0,74 (mais quente) a 0,3 (mais frio); de lado, alternando acima e abaixo da rota
       const t = n === 1 ? (d.temperature === 'hot' ? 0.66 : d.temperature === 'warm' ? 0.52 : 0.36) : 0.74 - (0.44 * i) / (n - 1);
-      const lado = n === 1 ? 0 : (i % 2 === 0 ? -1 : 1) * (52 + 26 * Math.floor(i / 2));
+      const lado = n === 1 ? 0 : (i % 2 === 0 ? -1 : 1) * (64 + 48 * Math.floor(i / 2));
       naves.push(nave(d, de.x + (ate.x - de.x) * t + normal.x * lado, de.y + (ate.y - de.y) * t + normal.y * lado, ang, 'aberto'));
     });
   });
@@ -394,8 +394,8 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
   });
   const perdidos = deals.filter((d) => d.outcome === 'lost');
   perdidos.forEach((d, i) => {
-    const x = formato === 'paisagem' ? 1180 + i * 70 : 160 + (i % 3) * 90;
-    const y = formato === 'paisagem' ? 800 - (i % 2) * 40 : 1290 + Math.floor(i / 3) * 70;
+    const x = formato === 'paisagem' ? 1060 + i * 90 : 150 + (i % 3) * 110;
+    const y = formato === 'paisagem' ? 770 - (i % 2) * 44 : 1330 + Math.floor(i / 3) * 80;
     naves.push(nave(d, x, y, chegada + 150 + i * 23, 'perdido'));
   });
 
@@ -413,7 +413,7 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
       chaves: [...c.projects.map((p) => p.slug), c.slug],
       x: Math.round(porto.x + Math.cos(a) * r),
       y: Math.round(porto.y + Math.sin(a) * r),
-      tamanho: 62,
+      tamanho: 74,
       brilho: brilhoDoContato(contato?.em ?? null, agora),
       contato,
     };
