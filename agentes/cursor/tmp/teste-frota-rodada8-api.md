@@ -1,0 +1,1 @@
+Em 30 de outubro de 2026, o README.md da raiz apresenta este repositório como a estrutura multi-agêntica da Sintetica Solutions, reunindo o painel de controle, o contexto da empresa e o método de trabalho.
