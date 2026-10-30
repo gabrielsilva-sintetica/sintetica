@@ -2,6 +2,15 @@
 
 > Pedido do Gabriel em 2026-10-30. O Gabriel escolhe um cliente, um projeto ou uma demanda (ou nada) e grava uma reunião ou um pedido longo (até 1 h), escreve um texto ou anexa arquivos. Um Diretor (Grok Bot) transcreve com Workers. O Edwin planeja e propõe blocos de ação. O Gabriel escolhe os blocos, e o painel e o Vega executam.
 
+## Identidade visual
+O Vega é o roxo; o **Edwin é o cobre**. O mundo dele é o **gravador de bordo**: uma caixa-preta de cobre e latão com fita.
+- **A marca** é um robozinho-gravador: olhos de carretes de fita (giram ao gravar), boca de equalizador, fones nas orelhas e antena com LED de REC.
+- **O deck** (painel de gravação) tem VU de agulha com zona de pico, dois carretes em que a fita passa de um lado para o outro até o limite de 1 h, o Edwin como botão de gravar, mostrador LCD âmbar e lâmpada de estado.
+- **A viagem** do pedido é uma cápsula-cassete que anda por cinco paradas com ícone: microfone, Diretor, Workers, o próprio Edwin e os blocos.
+- **Os blocos** levam a faixa de quem executa: cobre quando o painel faz na hora, roxo quando o Vega delega aos Diretores.
+- **O boletim** do topo mostra o Edwin e três números reais: em viagem, esperando a sua escolha e feitos.
+- **Sons próprios**: `edwinRec` (a fita engata), `edwinParar`, `edwinFita` (a cápsula parte) e `edwinSelo` (blocos aprovados).
+
 ## Onde aparece
 - **Página `/edwin`**, na seção **Painel** (antes "Início"), com a cor cobre:
   - à esquerda, a captura: contexto, título, texto, anexos e o gravador;

@@ -47,7 +47,7 @@ export function BotaoDoEdwin({
       type="button"
       className={styles.atalho}
       onClick={() => {
-        tocarSom('ouvir');
+        tocarSom('edwinRec');
         router.push(linkDoEdwin({ origem, cliente, projeto, negocio, gravar: true }));
       }}
     >
@@ -68,7 +68,7 @@ export function EdwinFlutuante({ rota }: { rota: string }) {
       className={styles.botaoFlutuante}
       aria-label={`Gravar com o Edwin (${sobre})`}
       onClick={() => {
-        tocarSom('ouvir');
+        tocarSom('edwinRec');
         router.push(linkDoEdwin({ ...c, gravar: true }));
       }}
     >

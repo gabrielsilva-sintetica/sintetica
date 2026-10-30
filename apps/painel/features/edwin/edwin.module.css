@@ -1,21 +1,97 @@
-/* Edwin, o gravador de bordo: cobre (derivado do --warm do contrato 09) sobre as superfícies do painel. O Vega é o
-   roxo; o Edwin é o cobre. Só tokens; movimento com --easing-fluid; sem animação com prefers-reduced-motion. */
+/* Edwin, o gravador de bordo: caixa-preta de cobre e latão com carretes de fita, VU de agulha e mostrador LCD.
+   Identidade própria: o Vega é o roxo; o Edwin é o cobre (--edwin), com o latão (--edwin-claro) nos brilhos e o couro
+   escuro (--edwin-fundo) nas peças. Movimento com --easing-fluid; tudo para com prefers-reduced-motion. */
 
 .pagina,
 .botaoFlutuante,
 .marca,
 .atalho {
-  --edwin: var(--warm);
-  --edwin-claro: color-mix(in srgb, var(--warm) 60%, white);
-  --edwin-a20: color-mix(in srgb, var(--warm) 20%, transparent);
-  --edwin-a40: color-mix(in srgb, var(--warm) 40%, transparent);
+  --edwin: #e08a4c;
+  --edwin-claro: #f4bb85;
+  --edwin-fundo: #2b160a;
+  --edwin-rec: #ff5a4d;
+  --edwin-a10: color-mix(in srgb, var(--edwin) 10%, transparent);
+  --edwin-a20: color-mix(in srgb, var(--edwin) 20%, transparent);
+  --edwin-a40: color-mix(in srgb, var(--edwin) 40%, transparent);
 }
 
 .pagina {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--pad-md);
   padding-bottom: var(--pad-xl, 48px);
+}
+.pagina::before {
+  content: '';
+  position: absolute;
+  inset: -40px -24px auto -24px;
+  height: 340px;
+  background: radial-gradient(60% 100% at 20% 0%, var(--edwin-a20), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.pagina > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* boletim: a faixa do topo com o Edwin e os números reais das viagens */
+.boletim {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--pad-md);
+  padding: var(--pad-sm) var(--pad-md);
+  border: 1px solid var(--edwin-a40);
+  border-radius: var(--radius-lg);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 14px, var(--edwin-a10) 14px 15px),
+    linear-gradient(100deg, var(--edwin-a20), transparent 70%),
+    var(--bg-surface);
+  animation: ed-chegada 480ms var(--easing-fluid) both;
+}
+.boletimFala {
+  min-width: 0;
+}
+.boletimTitulo {
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.boletimTexto {
+  font-size: var(--step--1);
+  color: var(--text-soft);
+  line-height: 1.5;
+}
+.boletimNumeros {
+  display: flex;
+  gap: var(--pad-md);
+}
+.numero {
+  display: grid;
+  justify-items: center;
+  min-width: 64px;
+  padding: 6px 10px;
+  border: 1px solid var(--edwin-a40);
+  border-radius: var(--radius-md);
+  background: var(--edwin-fundo);
+}
+.numeroValor {
+  font-family: var(--font-mono);
+  font-size: var(--step-1, 1.2rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--edwin-claro);
+  text-shadow: 0 0 10px var(--edwin-a40);
+}
+.numeroRotulo {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
 }
 .grade {
   display: grid;
@@ -107,7 +183,7 @@ button.chip:hover {
   border-color: var(--edwin);
 }
 
-/* ---------------------------------------------------------------- captura e gravador */
+/* ---------------------------------------------------------------- captura e o deck do gravador */
 .captura {
   position: sticky;
   top: var(--pad-md);
@@ -115,89 +191,162 @@ button.chip:hover {
     radial-gradient(120% 60% at 50% 0%, var(--edwin-a20), transparent 70%),
     var(--bg-surface);
 }
-.orbe {
+.deck {
   display: grid;
   justify-items: center;
-  gap: 10px;
-  padding: var(--pad-sm) 0 var(--pad-md);
-  position: relative;
+  gap: 6px;
+  margin-bottom: var(--pad-md);
+  padding: var(--pad-sm) var(--pad-sm) var(--pad-md);
+  border: 1px solid var(--edwin-a40);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--edwin) 14%, var(--edwin-fundo)), var(--edwin-fundo) 70%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--edwin-claro) 35%, transparent), inset 0 0 0 4px var(--edwin-fundo), 0 20px 44px -26px var(--edwin-a40);
+  transition: box-shadow var(--dur-fast, 180ms) var(--easing-fluid);
 }
-.anel {
-  position: absolute;
-  top: calc(var(--pad-sm) - 14px);
-  width: 152px;
-  height: 152px;
+.deckGravando {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--edwin-claro) 35%, transparent), inset 0 0 0 4px var(--edwin-fundo), 0 0 36px -6px color-mix(in srgb, var(--edwin-rec) 40%, transparent);
+}
+.deckTopo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--edwin-claro);
+}
+.deckMarca {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+.lampada {
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: conic-gradient(var(--edwin) calc(var(--fracao, 0) * 360deg), color-mix(in srgb, var(--border-color) 80%, transparent) 0);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
-  opacity: 0.85;
-  pointer-events: none;
+  background: var(--text-faint);
 }
-.anelGravando {
-  box-shadow: 0 0 calc(18px + var(--nivel, 0) * 40px) calc(var(--nivel, 0) * 8px) var(--edwin-a40);
-  transition: box-shadow 120ms linear;
+.lampada_rec {
+  background: var(--edwin-rec);
+  box-shadow: 0 0 10px var(--edwin-rec);
+  animation: ed-rec 1s steps(2, jump-none) infinite;
+}
+.lampada_pausa {
+  background: var(--edwin-claro);
+  box-shadow: 0 0 8px var(--edwin);
+}
+.lampada_sobe {
+  background: var(--edwin);
+  animation: ed-farol 1.2s var(--easing-fluid) infinite;
+}
+.lampada_espera {
+  background: color-mix(in srgb, var(--edwin) 40%, var(--edwin-fundo));
+}
+.vu {
+  width: min(100%, 240px);
+  margin-top: 2px;
+}
+.vuTique {
+  stroke: var(--edwin-claro);
+  stroke-opacity: 0.7;
+}
+.vuPico {
+  stroke: var(--edwin-rec);
+}
+.vuRotulo {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  fill: var(--edwin);
+  fill-opacity: 0.75;
+}
+.vuAgulha {
+  stroke: var(--edwin-rec);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: transform 90ms linear;
+}
+.carretes {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.carrete {
+  width: min(100%, 76px);
+  height: auto;
+}
+.carreteFita {
+  fill: color-mix(in srgb, var(--edwin) 28%, #120905);
+  stroke: var(--edwin);
+  stroke-opacity: 0.4;
+  stroke-width: 1;
+  transition: r 800ms linear;
+}
+.carreteHub {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.carreteGira {
+  animation: ed-gira 2.2s linear infinite;
 }
 .botaoGravar {
   display: grid;
   place-items: center;
-  width: 124px;
-  height: 124px;
+  width: 118px;
+  height: 118px;
   border-radius: 50%;
   border: 1px solid var(--edwin-a40);
-  background: radial-gradient(circle at 50% 35%, var(--edwin-a40), var(--bg-base, #050307) 72%);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--edwin) 30%, transparent), var(--edwin-fundo) 72%);
   cursor: pointer;
-  box-shadow: 0 18px 48px -18px var(--edwin-a40);
+  box-shadow: 0 14px 34px -14px var(--edwin-a40);
   transition: transform var(--dur-fast, 180ms) var(--easing-fluid), box-shadow var(--dur-fast, 180ms) var(--easing-fluid);
 }
 .botaoGravar:hover,
 .botaoGravar:focus-visible {
-  transform: scale(1.04);
+  transform: scale(1.05);
   outline: none;
-  box-shadow: 0 0 0 3px var(--edwin-a20), 0 18px 48px -12px var(--edwin-a40);
+  box-shadow: 0 0 0 3px var(--edwin-a20), 0 16px 38px -10px var(--edwin-a40);
 }
 .botaoGravar:disabled {
   opacity: 0.6;
   cursor: progress;
 }
-.botaoGravando {
-  animation: ed-pulso 2.4s var(--easing-fluid) infinite;
-}
-.relogio {
+.lcd {
   display: grid;
   justify-items: center;
   gap: 2px;
-  margin-top: 6px;
+  width: min(100%, 250px);
+  padding: 8px 12px;
+  border: 1px solid var(--edwin-a40);
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 2px, rgba(0, 0, 0, 0.28) 2px 3px),
+    #140a04;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.6);
 }
-.relogioTempo {
+.lcdTempo {
   font-family: var(--font-mono);
-  font-size: var(--step-2, 1.6rem);
+  font-size: var(--step-2, 1.7rem);
   font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
+  letter-spacing: 0.08em;
+  color: var(--edwin-claro);
+  text-shadow: 0 0 12px var(--edwin), 0 0 2px var(--edwin-claro);
 }
-.relogioNota {
-  font-size: var(--step--2);
-  color: var(--text-muted);
+.lcdNota {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: color-mix(in srgb, var(--edwin) 80%, var(--text-muted));
   text-align: center;
-}
-.onda {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  height: 28px;
-}
-.onda span {
-  width: 3px;
-  height: calc(4px + var(--nivel, 0) * 24px * var(--peso, 0.5));
-  min-height: 4px;
-  border-radius: 2px;
-  background: var(--edwin);
-  opacity: 0.85;
-  transition: height 110ms linear;
 }
 .controles {
   display: flex;
+  justify-content: center;
   gap: var(--pad-xs);
+  margin-top: 4px;
 }
 
 .campos {
@@ -266,7 +415,7 @@ button.chip:hover {
   position: absolute;
   left: calc(100% / (var(--n) * 2));
   right: calc(100% / (var(--n) * 2));
-  top: 11px;
+  top: 14px;
   height: 2px;
   background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 12px);
 }
@@ -282,12 +431,12 @@ button.chip:hover {
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 1px solid var(--border-strong);
   background: var(--bg-card);
-  color: var(--bg-base, #050307);
+  color: var(--text-faint);
 }
 .paradaNome {
   font-size: var(--step--2);
@@ -297,9 +446,11 @@ button.chip:hover {
 .paradaFeita .paradaPonto {
   border-color: var(--edwin);
   background: var(--edwin);
+  color: var(--edwin-fundo);
 }
 .paradaAtual .paradaPonto {
   border-color: var(--edwin);
+  color: var(--edwin-claro);
   background: var(--edwin-a40);
   box-shadow: 0 0 0 6px var(--edwin-a20);
   animation: ed-farol 1.8s var(--easing-fluid) infinite;
@@ -314,12 +465,16 @@ button.chip:hover {
 }
 .capsula {
   position: absolute;
-  top: 7px;
-  left: calc((var(--parada) + 0.5) * 100% / var(--n) - 5px);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--edwin-claro);
+  top: 8px;
+  left: calc((var(--parada) + 0.5) * 100% / var(--n) + 18px);
+  width: 22px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1.5px solid var(--edwin-claro);
+  background:
+    radial-gradient(circle at 30% 50%, var(--edwin-fundo) 0 2.2px, transparent 2.6px),
+    radial-gradient(circle at 70% 50%, var(--edwin-fundo) 0 2.2px, transparent 2.6px),
+    var(--edwin);
   box-shadow: 0 0 12px var(--edwin);
   animation: ed-viagem 2.2s var(--easing-fluid) infinite;
 }
@@ -327,16 +482,17 @@ button.chip:hover {
   margin: 8px 0 4px;
 }
 .rotaCompacta::before {
-  top: 6px;
+  top: 8px;
 }
 .rotaCompacta .paradaPonto {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
 }
 .rotaCompacta .capsula {
-  top: 3px;
-  width: 8px;
-  height: 8px;
+  top: 4px;
+  left: calc((var(--parada) + 0.5) * 100% / var(--n) + 12px);
+  width: 16px;
+  height: 10px;
 }
 
 /* ---------------------------------------------------------------- viagens */
@@ -480,7 +636,7 @@ button.chip:hover {
 }
 .grupoTitulo {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--pad-xs);
   margin-bottom: var(--pad-xs);
   font-family: var(--font-display);
@@ -516,6 +672,25 @@ button.chip:hover {
 }
 .bloco_erro {
   border-color: rgba(248, 113, 113, 0.35);
+}
+.quemPainel {
+  --acento: var(--edwin);
+}
+.quemVega {
+  --acento: var(--accent-hi, #c084fc);
+}
+.bloco {
+  border-left: 3px solid var(--acento, var(--edwin));
+}
+.blocoIcone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm, 6px);
+  background: color-mix(in srgb, var(--acento, var(--edwin)) 18%, transparent);
+  color: var(--acento, var(--edwin));
 }
 .blocoTopo {
   display: flex;
@@ -561,18 +736,29 @@ button.chip:hover {
 }
 
 /* ---------------------------------------------------------------- marca */
-.marcaArco,
-.marcaArco2 {
-  transform-origin: 32px 32px;
+.marcaLed {
+  fill: var(--edwin-claro);
 }
-.marcaGravando .marcaArco {
-  animation: ed-arco 1.6s var(--easing-fluid) infinite;
+.marcaGravando .marcaLed {
+  fill: var(--edwin-rec);
+  filter: drop-shadow(0 0 3px var(--edwin-rec));
+  animation: ed-rec 1s steps(2, jump-none) infinite;
 }
-.marcaGravando .marcaArco2 {
-  animation: ed-arco 1.6s var(--easing-fluid) 0.4s infinite;
+.marcaRoda {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.marcaGravando .marcaRoda {
+  animation: ed-gira 1.4s linear infinite;
+}
+.botaoFlutuante:hover .marcaRoda,
+.botaoFlutuante:focus-visible .marcaRoda,
+.atalho:hover .marcaRoda,
+.atalho:focus-visible .marcaRoda {
+  animation: ed-gira 2.4s linear infinite;
 }
 .marca rect {
-  transition: width 110ms linear;
+  transition: height 110ms linear, y 110ms linear;
 }
 
 /* ---------------------------------------------------------------- Edwin flutuante e atalhos */
@@ -642,10 +828,6 @@ button.chip:hover {
 }
 
 /* ---------------------------------------------------------------- movimento */
-@keyframes ed-pulso {
-  0%, 100% { box-shadow: 0 0 0 0 var(--edwin-a40), 0 18px 48px -18px var(--edwin-a40); }
-  50% { box-shadow: 0 0 0 14px transparent, 0 18px 48px -12px var(--edwin-a40); }
-}
 @keyframes ed-farol {
   0%, 100% { box-shadow: 0 0 0 4px var(--edwin-a20); }
   50% { box-shadow: 0 0 0 9px transparent; }
@@ -659,14 +841,19 @@ button.chip:hover {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes ed-arco {
-  0%, 100% { opacity: 0.45; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.08); }
+@keyframes ed-gira {
+  to { transform: rotate(360deg); }
+}
+@keyframes ed-rec {
+  0% { opacity: 1; }
+  100% { opacity: 0.25; }
 }
 
 @media (max-width: 1100px) {
   .grade { grid-template-columns: minmax(0, 1fr); }
   .captura { position: static; }
+  .boletim { grid-template-columns: auto minmax(0, 1fr); }
+  .boletimNumeros { grid-column: 1 / -1; }
 }
 @media (max-width: 767px) {
   .botaoFlutuante {
@@ -678,17 +865,24 @@ button.chip:hover {
   .dica { display: none; }
   .paradaNome { font-size: 10px; }
   .barraDosBlocos { position: static; }
+  .boletimNumeros { gap: var(--pad-xs); }
+  .numero { min-width: 0; flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .botaoGravando,
+  .lampada_rec,
+  .lampada_sobe,
+  .carreteGira,
+  .boletim,
+  .marcaGravando .marcaRoda,
+  .botaoFlutuante:hover .marcaRoda,
+  .atalho:hover .marcaRoda,
+  .marcaGravando .marcaLed,
   .paradaAtual .paradaPonto,
   .capsula,
   .viagem,
   .bloco,
   .pedido,
-  .botaoFlutuante,
-  .marcaGravando .marcaArco,
-  .marcaGravando .marcaArco2 {
+  .botaoFlutuante {
     animation: none;
   }
 }

@@ -183,6 +183,28 @@ export function agruparBlocos(blocos: BlocoDoEdwin[]) {
   return TIPOS_DE_BLOCO.map((t) => ({ ...t, itens: blocos.filter((b) => b.kind === t.id) })).filter((g) => g.itens.length > 0);
 }
 
+/** Os números do boletim do topo da página, todos tirados dos pedidos reais. */
+export function boletimDoEdwin(pedidos: Pick<PedidoDoEdwin, 'status' | 'block_counts' | 'audio_ms'>[]) {
+  return {
+    viagens: pedidos.length,
+    andamento: pedidos.filter((p) => p.status !== 'pronto' && p.status !== 'erro').length,
+    esperando: pedidos.reduce((n, p) => n + p.block_counts.proposto, 0),
+    feitos: pedidos.reduce((n, p) => n + p.block_counts.feito, 0),
+    audioMs: pedidos.reduce((n, p) => n + p.audio_ms, 0),
+  };
+}
+
+/** A frase do boletim: o que pede atenção agora. */
+export function fraseDoBoletim(b: ReturnType<typeof boletimDoEdwin>): string {
+  const capsulas = `${b.andamento} ${b.andamento === 1 ? 'cápsula em viagem' : 'cápsulas em viagem'}`;
+  const blocos = `${b.esperando} ${b.esperando === 1 ? 'bloco esperando' : 'blocos esperando'} a sua escolha`;
+  if (b.andamento > 0 && b.esperando > 0) return `${capsulas} e ${blocos}.`;
+  if (b.andamento > 0) return `${capsulas}: o Diretor e os Workers estão trabalhando.`;
+  if (b.esperando > 0) return `${blocos}.`;
+  if (b.viagens > 0) return 'Tudo em dia. Grave o próximo pedido quando quiser.';
+  return 'Nenhuma captura ainda. Grave uma reunião, uma ideia ou um pedido.';
+}
+
 export function duracao(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));
   const h = Math.floor(s / 3600);

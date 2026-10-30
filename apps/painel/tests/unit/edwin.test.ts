@@ -1,6 +1,7 @@
 // Edwin: mapeadores, a viagem do pedido, os grupos de blocos, os links com contexto e o gravador.
 import { describe, expect, it } from 'vitest';
-import { agruparBlocos, duracao, linkDoEdwin, mapearPedido, paradaDoPedido } from '../../features/edwin/api';
+import { agruparBlocos, boletimDoEdwin, duracao, fraseDoBoletim, linkDoEdwin, mapearPedido, paradaDoPedido } from '../../features/edwin/api';
+import { anguloDoVU, lampadaDoDeck, raiosDaFita } from '../../features/edwin/EdwinDeck';
 import { contextoDaUrl, tituloAutomatico } from '../../features/edwin/EdwinPagina';
 import { contextoDoFoco } from '../../features/edwin/EdwinFlutuante';
 import { mimeDoGravador } from '../../features/edwin/gravador';
@@ -72,5 +73,43 @@ describe('Edwin: contexto de onde o Gabriel clicou', () => {
     expect(mimeDoGravador((m) => m.startsWith('audio/webm'))).toBe('audio/webm;codecs=opus');
     expect(mimeDoGravador((m) => m === 'audio/mp4')).toBe('audio/mp4');
     expect(mimeDoGravador(() => false)).toBe('');
+  });
+});
+
+describe('Edwin: o deck do gravador e o boletim', () => {
+  it('a agulha do VU vai de -52 a +52 graus e aguenta valor torto', () => {
+    expect(anguloDoVU(0)).toBe(-52);
+    expect(anguloDoVU(0.5)).toBe(0);
+    expect(anguloDoVU(1)).toBe(52);
+    expect(anguloDoVU(7)).toBe(52);
+    expect(anguloDoVU(-3)).toBe(-52);
+    expect(anguloDoVU(Number.NaN)).toBe(-52);
+  });
+
+  it('a fita passa do carretes da esquerda para o da direita conforme o tempo', () => {
+    expect(raiosDaFita(0)).toEqual({ esquerda: 26, direita: 13 });
+    expect(raiosDaFita(1)).toEqual({ esquerda: 13, direita: 26 });
+    const meio = raiosDaFita(0.5);
+    expect(meio.esquerda).toBe(meio.direita);
+    expect(raiosDaFita(5)).toEqual(raiosDaFita(1));
+  });
+
+  it('a lâmpada do deck por estado do gravador', () => {
+    expect(lampadaDoDeck('gravando')).toEqual({ cor: 'rec', texto: 'REC' });
+    expect(lampadaDoDeck('pausado').cor).toBe('pausa');
+    expect(lampadaDoDeck('fechando').texto).toBe('SUBINDO');
+    expect(lampadaDoDeck('parado')).toEqual({ cor: 'espera', texto: 'PRONTO' });
+  });
+
+  it('o boletim soma só o que é real e a frase diz o que pede atenção', () => {
+    const p = (status: string, proposto: number, feito: number, audio_ms = 0) =>
+      ({ status, audio_ms, block_counts: { total: proposto + feito, proposto, feito, executando: 0 } }) as Parameters<typeof boletimDoEdwin>[0][number];
+    const b = boletimDoEdwin([p('no_diretor', 0, 0, 60000), p('pronto', 3, 1, 1000), p('erro', 0, 0), p('pronto', 2, 4)]);
+    expect(b).toEqual({ viagens: 4, andamento: 1, esperando: 5, feitos: 5, audioMs: 61000 });
+    expect(fraseDoBoletim(b)).toBe('1 cápsula em viagem e 5 blocos esperando a sua escolha.');
+    expect(fraseDoBoletim(boletimDoEdwin([p('planejando', 0, 0), p('transcrevendo', 0, 0)]))).toMatch(/^2 cápsulas em viagem: /);
+    expect(fraseDoBoletim(boletimDoEdwin([p('pronto', 1, 0)]))).toBe('1 bloco esperando a sua escolha.');
+    expect(fraseDoBoletim(boletimDoEdwin([p('pronto', 0, 2)]))).toMatch(/^Tudo em dia/);
+    expect(fraseDoBoletim(boletimDoEdwin([]))).toMatch(/^Nenhuma captura/);
   });
 });
