@@ -8,6 +8,7 @@
 // sistemas solares (até PLANETAS_POR_SISTEMA cada). Dois formatos: paisagem (computador e tablet) e retrato (celular),
 // a mesma narrativa com as elipses deitadas ou em pé.
 import { ehBot, ehCentral, type AgenteDaFrota, type Frota } from './frota-api';
+import { PECAS, type IdDaPeca } from '../../../components/pecas/catalogo';
 
 export const LARGURA = 1000;
 export const ALTURA = 720;
@@ -42,22 +43,15 @@ export const PLANETAS_POR_SISTEMA = 10;
 export const MINUTOS_DE_TRAFEGO = 30;
 
 /**
- * Logo de cada projeto, gravada no planeta dele (máscara branca em public/painel/projetos, feita por
- * scripts/pecas/marca_do_projeto.py a partir da marca real do projeto). Os projetos da própria Sintetica levam o monograma.
- * Projeto sem logo aqui fica com o planeta sem gravação (nada inventado); o VEGA Retro acrescenta quando a marca existir.
+ * O planeta de cada projeto (Gabriel, 2026-10-30): projeto com marca real tem planeta próprio, desenhado no GPT com a
+ * logo da empresa como parte do planeta (nada da marca do Vega), peça `planeta-<slug>` no catálogo. Projeto ainda sem
+ * planeta próprio fica numa das variações genéricas, estável pelo slug, até o VEGA Retro fazer o dele
+ * (docs/integracoes/pecas-visuais.md §5).
  */
-export const LOGO_DO_PROJETO: Record<string, string> = {
-  k2con: '/painel/projetos/k2con.png',
-  'aurea-custodia': '/painel/projetos/aurea-custodia.png',
-  iocus: '/painel/projetos/iocus.png',
-  fensor: '/painel/projetos/fensor.png',
-  'via-permuta': '/painel/projetos/via-permuta.png',
-  veluna: '/painel/projetos/veluna.png',
-  'painel-a2a': '/painel/projetos/sintetica.png',
-  'sintetica-site': '/painel/projetos/sintetica.png',
-  // o Distilla (repositório aprendizado-frontend) tem emblema próprio
-  'aprendizado-frontend': '/painel/projetos/distilla.svg',
-};
+export function pecaDoPlaneta(chave: string, variacao: number): IdDaPeca {
+  const propria = `planeta-${chave}`;
+  return (propria in PECAS ? propria : `planeta-${variacao}`) as IdDaPeca;
+}
 
 /** Quantas variações de planeta existem em public/painel/galaxia (planeta-1..N). */
 export const VARIACOES_DE_PLANETA = 6;
@@ -108,8 +102,8 @@ export interface Planeta {
    * respondeu (nave volta do planeta com o resultado); null = sem tráfego (rota apagada, sem nave).
    */
   fluxo: 'ida' | 'volta' | null;
-  /** logo do projeto gravada na superfície do planeta (public/painel/projetos), quando existe */
-  logo: string | null;
+  /** a peça do planeta: a própria do projeto (com a logo da empresa) ou a variação genérica */
+  peca: IdDaPeca;
 }
 
 export interface EstacaoDoVega {
@@ -304,7 +298,7 @@ export function montarGalaxia(f: Frota, formato: Formato = 'paisagem', agora: nu
         ativo: g.membros.some((m) => m.status === 'busy'),
         vazio,
         fluxo: fluxoDoProjeto(g.membros, agora),
-        logo: LOGO_DO_PROJETO[chave] ?? null,
+        peca: pecaDoPlaneta(chave, (hash(chave) % VARIACOES_DE_PLANETA) + 1),
       };
     });
     // estações do Vega: duas, nos dois maiores vãos entre as estações de batalha (nada se sobrepõe); cada planeta com

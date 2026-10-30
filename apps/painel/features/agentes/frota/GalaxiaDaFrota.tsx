@@ -258,28 +258,12 @@ function PlanetaDoProjeto({
         <title>{p.vazio ? `${p.nome} · ainda sem agente` : `${p.nome} · ${quantos} agentes`}</title>
         {p.ativo || focado ? <circle r={p.tamanho / 2 + 10} className={estilos.halo} /> : null}
         <PecaNoSvg
-          id={`planeta-${p.variacao}` as IdDaPeca}
+          id={p.peca}
           x={-p.tamanho / OCUPA / 2}
           y={-p.tamanho / OCUPA / 2}
           largura={p.tamanho / OCUPA}
           parada={!focado && !p.ativo}
         />
-        {p.logo ? (
-          <>
-            <clipPath id={`disco-${p.chave}`}>
-              <circle r={p.tamanho * 0.47} />
-            </clipPath>
-            {/* o selo do projeto no lado iluminado, fora do centro (onde fica a marca do Vega desenhada no planeta) */}
-            <LogoGravada
-              href={p.logo}
-              cx={-p.tamanho * 0.2}
-              cy={p.tamanho * 0.17}
-              lado={p.tamanho * 0.34}
-              opacidade={0.9}
-              clipPath={`url(#disco-${p.chave})`}
-            />
-          </>
-        ) : null}
       </g>
       <Orbitas
         luas={p.luas}

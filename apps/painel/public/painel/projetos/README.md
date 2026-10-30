@@ -1,14 +1,18 @@
-# Marcas dos projetos (selo gravado nos planetas da galáxia)
+# Projetos: logos originais para os planetas próprios
 
-Cada projeto com marca real tem aqui a forma dela (só a forma conta: a galáxia grava pelo filtro `LogoGravada`, no lado iluminado do planeta). Quem liga projeto e arquivo: `LOGO_DO_PROJETO` em `features/agentes/frota/galaxia.ts`. Nunca inventar marca: sem marca achada, o planeta fica sem selo e a pendência vai para o MD do projeto (processo em `docs/integracoes/pecas-visuais.md` §5, feito pelo VEGA Retro).
+Cada projeto com marca real tem um **planeta próprio** na galáxia, desenhado no GPT com a logo da empresa como parte do planeta (sem a marca do Vega e sem selo por cima). As peças ficam em `../galaxia/planeta-<slug>.webp` / `-loop.webm` e no catálogo (`components/pecas/catalogo.ts`); a galáxia escolhe pelo `pecaDoPlaneta` de `features/agentes/frota/galaxia.ts`. Processo em `docs/integracoes/pecas-visuais.md` §5.
 
-| Arquivo | Projeto (slug) | De onde veio | Como foi feito |
-|---|---|---|---|
-| `k2con.png` | K2CON (`k2con`) | `C:\dev\K2CON\docs\contexto\marca\ativos\k2con-simbolo-creme.png` | `marca_do_projeto.py` |
-| `aurea-custodia.png` | Áurea Custódia (`aurea-custodia`) | `C:\dev\AureaCustodiaMVP\public\brand\logo-aurea.webp` (recorte do símbolo) | `marca_do_projeto.py` |
-| `iocus.png` | IOCUS Park Indoor (`iocus`) | `C:\dev\IOCUS_Park\iocus\.brand\LOGO\ICONE\PNG\ICONE NEGATIVO.png` | `marca_do_projeto.py` |
-| `fensor.png` | FENSOR (`fensor`) | símbolo do site fensorescola.com.br (VEGA Retro) | `marca_do_projeto.py` |
-| `via-permuta.png` | Via Permuta (`via-permuta`) | símbolo do site comprecomvp.com.br (VEGA Retro) | `marca_do_projeto.py` |
-| `veluna.png` | Veluna (`veluna`) | `VELUNA.png` do Drive, achado pelo Grok Machine (caminho e id em `contexto/projetos/veluna.md`, item 11); original em `C:\dev\_painel_assets_originais\projetos\veluna-original.png` | `marca_veluna.py` (as três partes do V em níveis diferentes) |
-| `distilla.svg` | Distilla (`aprendizado-frontend`) | emblema do Distilla (`packages/vega/src/distilla/DistillaMarca.tsx`): funil, gota e corte | vetor |
-| `sintetica.png` | projetos da própria Sintetica (`painel-a2a`, `sintetica-site`) | o monograma da Sintetica (marca da empresa) | `marca_do_projeto.py sintetica` |
+Aqui ficam só as logos originais publicadas para o GPT carregar (`fontes/`), e a origem de cada uma:
+
+| Projeto (slug) | Logo original | De onde veio |
+|---|---|---|
+| K2CON (`k2con`) | `fontes/k2con-logo.png` | `C:\dev\K2CON\docs\contexto\marca\ativos\k2con-logo-principal-positivo.png` |
+| Áurea Custódia (`aurea-custodia`) | `fontes/aurea-custodia-logo.png` | `C:\dev\AureaCustodiaMVP\public\brand\logo-aurea.webp` |
+| IOCUS Park Indoor (`iocus`) | `fontes/iocus-logo.png` | `C:\dev\IOCUS_Park\iocus\.brand\LOGO\ICONE\PNG\ICONE PRINCIPAL.png` |
+| FENSOR (`fensor`) | `fontes/fensor-logo.png` | site fensorescola.com.br (`Cores-vertical.png` do Wix) |
+| Via Permuta (`via-permuta`) | `fontes/via-permuta-logo.svg` | site comprecomvp.com.br (`wp-content/uploads/2023/01/logo1.svg`) |
+| Veluna (`veluna`) | `fontes/veluna-logo.png` | `VELUNA.png` do Drive (caminho e id em `contexto/projetos/veluna.md`, item 11) |
+| Distilla (`aprendizado-frontend`) | `../distilla/distilla-emblema.webp` | emblema do Distilla |
+| Painel A2A (`painel-a2a`) e Site da Sintetica (`sintetica-site`) | `../brand/icon-512.png` | o monograma da Sintetica (marca da empresa) |
+
+Originais do GPT e máscaras do corpo em `C:\dev\_painel_assets_originais\galaxia\gpt-original\projetos\` (fora do Git).

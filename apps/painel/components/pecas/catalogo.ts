@@ -88,6 +88,16 @@ export const PECAS = {
   'planeta-4': { id: 'planeta-4', descricao: 'Planeta: oceânico violeta, o olho da tempestade é a máscara', imagem: `${G}/planeta-4.webp`, loop: `${G}/planeta-4-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['mascara'] },
   'planeta-5': { id: 'planeta-5', descricao: 'Planeta: vulcânico, os rios de lava desenham a máscara e o corte', imagem: `${G}/planeta-5.webp`, loop: `${G}/planeta-5-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['mascara', 'corte'] },
   'planeta-6': { id: 'planeta-6', descricao: 'Planeta: tecnológico, as luzes das cidades formam a máscara e o corte', imagem: `${G}/planeta-6.webp`, loop: `${G}/planeta-6-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['mascara', 'corte'] },
+  // Planetas próprios dos projetos (Gabriel, 2026-10-30): a logo real da empresa como parte do planeta, sem marca do Vega
+  'planeta-k2con': { id: 'planeta-k2con', descricao: 'Planeta do projeto K2CON: a cordilheira laranja ergue os dois picos do símbolo da K2CON', imagem: `${G}/planeta-k2con.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-aurea-custodia': { id: 'planeta-aurea-custodia', descricao: 'Planeta do projeto Áurea Custódia: continentes de ouro desenham o A com colunas do emblema, anel dourado', imagem: `${G}/planeta-aurea-custodia.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-iocus': { id: 'planeta-iocus', descricao: 'Planeta do projeto IOCUS Park Indoor: o anel arco-íris do ícone do IOCUS envolve o planeta', imagem: `${G}/planeta-iocus.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-fensor': { id: 'planeta-fensor', descricao: 'Planeta do projeto FENSOR: a região verde-esmeralda desenha a seta do símbolo da FENSOR', imagem: `${G}/planeta-fensor.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-via-permuta': { id: 'planeta-via-permuta', descricao: 'Planeta do projeto Via Permuta: as rotas laranja e pretas se entrelaçam no hexágono de fitas da Via Permuta', imagem: `${G}/planeta-via-permuta.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-veluna': { id: 'planeta-veluna', descricao: 'Planeta do projeto Veluna: três regiões de nuvens nas cores da Veluna desenham o V', imagem: `${G}/planeta-veluna.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-aprendizado-frontend': { id: 'planeta-aprendizado-frontend', descricao: 'Planeta do projeto Distilla: o funil e a gota do emblema do Distilla em canais de luz num planeta de cristal', imagem: `${G}/planeta-aprendizado-frontend.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-painel-a2a': { id: 'planeta-painel-a2a', descricao: 'Planeta do projeto Painel A2A: o monograma da Sintetica em trilhas de luz, central tecnológica da frota', imagem: `${G}/planeta-painel-a2a.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-sintetica-site': { id: 'planeta-sintetica-site', descricao: 'Planeta do projeto Site da Sintetica: o monograma da Sintetica como megaestrutura branca sobre o continente', imagem: `${G}/planeta-sintetica-site.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
   worker: {
     id: 'worker',
     descricao: 'Worker: um chat aberto numa guia de navegador por um agente; drone de manutenção com a máscara como cabeça e o corte nas asas',
