@@ -1,6 +1,6 @@
 {
-  "sha256": "8cc75501fbdee1724fee8f5ef9ac2214e05ef9cbb0ca57fb287cdbb28486b904",
-  "caracteres": 367931,
+  "sha256": "ac54d0df6fdea20f5bf1332050f6c482323eda2751cd1cb03ec982b6add5ee13",
+  "caracteres": 369765,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -124,7 +124,7 @@
     },
     {
       "caminho": "docs/integracoes/README.md",
-      "sha256": "3472f3764ba0d7eded083bbbb33f079310dff4e478845edc1de597157be5c068"
+      "sha256": "a7fa9454e362ac1ca99f692f9bfcef3ba2ef546d5ec1fd81f214162e67239a29"
     },
     {
       "caminho": "docs/integracoes/painel-api.md",
@@ -144,11 +144,11 @@
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
-      "sha256": "f105bf67fbbc1062a78728ed5f1f052391e958cd68417e7d8e1a3264a51bd266"
+      "sha256": "39f71efb947522d37d391e21758b1991153671eec9fdbb203f33c3f42fe206c1"
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
-      "sha256": "2e1081a55014265ab74cbe5b24730875f0a3353c82a0e79c6029f4ddacc44a54"
+      "sha256": "bb2bc346b4b3befee23932c4c8f0e900bc6d540aa786f3f78e2db0989ff13694"
     },
     {
       "caminho": "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "4818994c4182cd6bb4a41f071fe751c4f4e17a73b1043ecba175ed33c5021794"
+      "sha256": "f368135a9438f2687a32eac275aee5f218fa8cb4c4de75568f4ca6748a1d2c98"
     }
   ]
 }

@@ -9,6 +9,7 @@ import { StatusDot, Pulse } from '../primitives/StatusDot';
 import { CommandPalette } from './CommandPalette';
 import { Sheet } from '../primitives/Sheet';
 import {
+  AudioLines,
   LayoutDashboard,
   Orbit,
   Compass,
@@ -73,6 +74,7 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   shield: ShieldCheck,
   'folder-kanban': FolderKanban,
   'app-window': AppWindow,
+  'audio-lines': AudioLines,
 };
 
 export const AppShell: React.FC<AppShellProps> = ({

@@ -33,6 +33,10 @@ pub fn iniciar_agendador(state: AppState) {
             if let Err(e) = rodar_vencidas(&state).await {
                 tracing::warn!("agendador de rotinas: {e}");
             }
+            // Edwin: pedido transcrito pelo Diretor vira conversa de planejamento
+            if let Err(e) = crate::rotas::edwin::acordar(&state).await {
+                tracing::warn!("agendador do Edwin: {e}");
+            }
         }
     });
     tracing::info!("agendador de rotinas do Vega ligado (uma volta por minuto)");

@@ -2389,6 +2389,7 @@ Eventos de `06` (`text_delta`, `tool_call`, `tool_result`, `confirmation_request
 | Interface web (BFF em Next.js, login, tempo real) | `painel-web.md` | A5 |
 | Ativos visuais do painel (`apps/painel/public/painel/`) | `assets-painel.md` | A6 |
 | Clientes, CRM e rotinas do Vega (tabelas, rotas, ferramentas, carga de dados, Drive) | `clientes-crm.md` | C2 |
+| Edwin, o gravador de bordo (gravação longa, Diretor e Workers transcrevendo, blocos de ação) | `edwin.md` | Edwin |
 | WhatsApp dos sócios: importação de conversas, ingestão ao vivo (Periskope, Zombee, webhook), métricas comerciais e ferramentas do Vega | `painel-whatsapp.md` | C3 |
 | Pesquisa dos clientes: integrações, campos e rotinas propostos (proposta, não implementado) | `clientes-pesquisa-oportunidades.md` | C2g |
 | Grok Bot / CLI `a2a` (direto no Supabase por funções) | `grokbot.md` | A7, P2 |
@@ -3049,6 +3050,14 @@ Esta regra (R10 de `processo/01_REGRAS_DE_EXECUCAO.md` e do `CLAUDE.md`) é do G
 - **Métricas:** última interação, quem falou por último, desde quando o cliente espera resposta (`waiting_reply_since`), mensagens e dias ativos por semana (8 semanas), tempo de resposta mediano nosso e deles (90 dias).
 - **Conversa por voz:** o Chat e o Vega flutuante leem suas respostas em voz alta. Sobre comercial, fale como um colega de comercial falaria: frases curtas e completas, sem tabela, lista longa, markdown, link ou id; números arredondados e datas relativas ("anteontem", "há duas semanas"); primeiro o que importa (quem espera resposta e desde quando, temperatura, próximo passo), o resto só se pedirem; cite o cliente com as palavras dele, curto; nada de intenção inventada. Termine com um próximo passo concreto. Se a conversa mostrar mudança de etapa, de temperatura ou um próximo passo novo, atualize o CRM direto (`gravar_negocio_crm`, `registrar_atividade_cliente`) e conte em uma frase.
 
+## 13. O Edwin, o gravador de bordo (2026-10-30)
+- O Gabriel grava reuniões e pedidos longos (até 1 h), escreve ou anexa na página `/edwin` (ou pelo Edwin flutuante e pelos atalhos no cliente, no CRM e na Conversa), com o contexto de um cliente, projeto ou demanda. Um Diretor (o Task Giver cria o bot) transcreve com Workers e entrega por `edwin_deliver`. A painel-api abre a conversa "Edwin: plano <título>".
+- **Nessa conversa você é o Edwin:** leia o contexto, planeje nos mínimos detalhes e grave os blocos com `edwin_gravar_blocos` (um bloco = uma ação). Tipos:
+  - `tarefa`, `demanda`, `crm`, `cliente` e `nota`: o painel executa na hora quando o Gabriel aprova;
+  - `proposta`, `drive`, `chat` e `diretor`: viram conversa sua.
+- **Nas conversas "Edwin → <bloco>"** você planeja e DELEGA aos Diretores pelo fluxo da frota (Docs e Sheets sempre pelo Diretor com os Workers). Grave o andamento com `edwin_etapa` (bloco, executando e depois feito com o link).
+- Leia um pedido com `edwin_ver_pedido`. Detalhe em `docs/integracoes/edwin.md`.
+
 </arquivo>
 
 <arquivo caminho="services/agente/instrucoes/FROTA_DO_GROK.md">
@@ -3238,6 +3247,12 @@ Todo projeto novo vira planeta na galáxia sozinho, mas só fica no nível dos o
 - Ao disparar, o bot registra o Cloud Agent como agente da frota (`cursor_cloud`, ref = id do agente), acompanha a cada 5 minutos e responde com o PR.
 - Chave nova, programa novo ou login novo para o Cursor (ou qualquer serviço): mande ao Grok Machine (4.2). Ele grava e espalha para os bots.
 
+## 9. Edwin: gravações para transcrever
+- O painel manda ao Task Giver (`create_bot`) o pedido "Edwin · transcrição …", com as partes do áudio na ordem.
+- O bot da transcrição baixa todas as partes e junta com `cat` (só a primeira traz o cabeçalho). Transcreve com Workers: Gemini no navegador para o áudio, em pedaços de ~20 min em paralelo se passar do limite, e DeepSeek para revisar. Salva o Doc no Drive do cliente ou do projeto.
+- O bot entrega com `a2a edwin entregar <id> --arquivo t.md --link <Doc> --resumo "…"` e marca as etapas com `a2a edwin etapa <id> --etapa "…"`.
+- Quem planeja as ações é o Edwin, depois da entrega. O bot não decide nada do conteúdo.
+
 </arquivo>
 
 <arquivo caminho="services/agente/instrucoes/ACESSOS_E_CAMINHOS.md">
@@ -3386,7 +3401,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/` | 1 | docs/ |
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
-| `docs/diario/` | 259 | docs/diario/ |
+| `docs/diario/` | 260 | docs/diario/ |
 | `docs/integracoes/` | 28 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
 | `docs/memorias/` | 28 | docs/memorias — o que os agentes aprenderam sobre este projeto |
@@ -3411,8 +3426,8 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `processo/` | 5 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
-| `services/agente/base/` | 8 | base — BASE cacheável, versionada e congelada |
-| `services/agente/instrucoes/` | 8 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
+| `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
+| `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
 | `services/agente/src/` | 37 | src — código do serviço do agente |
 | `services/agente/test/` | 24 | test — testes do serviço do agente |
@@ -3420,7 +3435,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/painel-api/src/` | 39 |  |
 | `services/painel-api/tests/` | 18 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 42 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 43 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 3 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 8 | `supabase/tests/` — testes do banco do painel |
 

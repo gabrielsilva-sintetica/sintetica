@@ -588,7 +588,7 @@ struct AnexoIn {
     tamanho: i64,
 }
 
-const BUCKET_DE_ANEXOS: &str = "anexos-vega";
+pub(crate) const BUCKET_DE_ANEXOS: &str = "anexos-vega";
 /// Limite de arquivo do Storage no plano gratuito do Supabase.
 const MAX_ANEXO_BYTES: i64 = 50 * 1024 * 1024;
 

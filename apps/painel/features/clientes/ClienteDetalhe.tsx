@@ -40,6 +40,7 @@ import {
 import { useCliente } from './hooks';
 import { conversarPorVoz, useFocoDoVega } from '../../lib/foco-do-vega';
 import { BotaoImportarWhatsApp, ConversasDoWhatsApp } from './ImportarWhatsApp';
+import { BotaoDoEdwin } from '../edwin/EdwinFlutuante';
 import { type ClienteDetalhe as Detalhe, NOME_DO_STATUS, type TarefaDoCliente } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
@@ -238,6 +239,7 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
             Conversar com o Vega
           </Button>
           <BotaoImportarWhatsApp destino={{ kind: 'client', slug: c.slug, nome: c.name }} aoImportar={aoMudar} />
+          <BotaoDoEdwin origem={c.status === 'prospect' ? 'crm' : 'cliente'} cliente={c.slug} negocio={negocio?.id ?? null} />
           <p className={styles.sincronia}>
             Vega leu {tempoRelativo(c.vega_synced_at)}
             <br />

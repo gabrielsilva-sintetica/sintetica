@@ -99,10 +99,10 @@ begin
 
     ---------------------------------------------------------------- estrutura e permissões
     select count(*) into n from pg_tables where schemaname = 'painel';
-    r := pg_temp.chk(r, 'tabelas_40', n = 40, 'tabelas no schema painel = ' || n || ' (26 até a C2 + frota, rádio, workers, WhatsApp, memória, Manual de Bordo e cofre até 30/10)');
+    r := pg_temp.chk(r, 'tabelas_42', n = 42, 'tabelas no schema painel = ' || n || ' (26 até a C2 + frota, rádio, workers, WhatsApp, memória, Manual de Bordo, cofre e Edwin até 30/10)');
 
     select count(*) into n from pg_tables where schemaname = 'painel' and rowsecurity;
-    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_39', n = 39, 'tabelas com RLS ligada = ' || n || ' (painel.memoria, da migration 20261030150000, nasceu sem RLS)');
+    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_41', n = 41, 'tabelas com RLS ligada = ' || n || ' (painel.memoria, da migration 20261030150000, nasceu sem RLS)');
 
     select count(*) into n from pg_policies where schemaname = 'painel';
     r := pg_temp.chk(r, 'rls_sem_policy', n = 0, 'policies no painel = ' || n);
@@ -190,6 +190,7 @@ begin
                               'whatsapp_commercial', 'whatsapp_list_chats', 'whatsapp_get_chat', 'whatsapp_update_chat',
                               'whatsapp_delete_chat', 'whatsapp_search', 'whatsapp_upsert_account', 'whatsapp_list_accounts',
                               'peek_commands', 'list_manual_de_bordo', 'manual_gravar', 'acesso_ler', 'acesso_listar', 'acesso_gravar',
+                              'edwin_upsert', 'edwin_get', 'edwin_list', 'edwin_deliver', 'edwin_step', 'edwin_blocks_put', 'edwin_block_update',
                               -- auxiliares que essas migrations deixaram executáveis (conferidas à parte abaixo)
                               '_link_ou_nulo', '_navegador_padrao', '_minutos', '_fala_limpa', '_personagem',
                               '_agente_camada_e_estado', '_camada_do_agente');

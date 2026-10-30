@@ -20,3 +20,5 @@
 
 Ordem importa: cada uma depende da anterior. Aplicar com `supabase db push` (ver `docs/integracoes/supabase.md`).
 Depois de aplicada no remoto, a migration não se edita mais: mudança vira migration nova.
+| `20261030281500_painel_crm_agentico.sql` | **aditiva** (C2i, CRM agêntico) | `list_crm` com `last_activity_at` e `overdue_tasks` por negócio; rotinas `crm-follow-up` (diária 08:30) e `crm-noticias` (sexta 09:00). Teste: `supabase/tests/clientes_crm.sql` |
+| `20261030291000_painel_edwin.sql` | **aditiva** (Edwin) | tabelas `edwin_requests` e `edwin_blocks` (RLS, sem privilégio de papel); funções `edwin_upsert`, `edwin_get`, `edwin_list`, `edwin_deliver`, `edwin_step`, `edwin_blocks_put`, `edwin_block_update` (só `service_role`). Teste: `supabase/tests/edwin.sql` |

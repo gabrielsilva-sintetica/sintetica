@@ -10,6 +10,7 @@ Este diretório contém os módulos de domínio de negócio e interface da aplic
 - `comando/` — Dados da home: agentes, execuções ativas, confirmações e custo do dia.
 - `colab/`, `continuidade/`, `conexoes/`, `custos/` — Telas de operação (B3): jobs do Colab, documentos de continuidade e rascunho de packet, saúde das conexões e custos de LLM.
 - `clientes/` — Seção Clientes (C2): Carteira, página do Cliente, CRM com esteira de 5 etapas e rotinas do Vega.
+- `edwin/` — O Edwin, gravador de bordo: página `/edwin` (gravação de até 1 h em partes, texto e anexos), viagens até o Diretor, blocos de ação, Edwin flutuante e atalhos.
 
 ## Regras
 - Identificadores e dados em inglês `snake_case`.

@@ -41,7 +41,7 @@ describe("Drive: classes, ordem e esquema", () => {
 
   it("entram no FIM do catálogo, na ordem combinada, sem mexer nas anteriores", () => {
     // as 7 de clientes e CRM (C2) e as 5 da frota (D1) entram depois de renomear_conversa
-    const todas = ferramentasParaApi().map((t) => t.name).slice(0, -28);
+    const todas = ferramentasParaApi().map((t) => t.name).slice(0, -31);
     assert.deepEqual(todas.slice(-8, -3), DRIVE);
     assert.equal(todas.at(-3), "terminal");
     assert.equal(todas.at(-2), "ver_jobs_colab");

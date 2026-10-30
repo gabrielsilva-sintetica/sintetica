@@ -1,0 +1,53 @@
+# Edwin, o gravador de bordo
+
+> Pedido do Gabriel em 2026-10-30. O Gabriel escolhe um cliente, um projeto ou uma demanda (ou nada) e grava uma reunião ou um pedido longo (até 1 h), escreve um texto ou anexa arquivos. Um Diretor (Grok Bot) transcreve com Workers. O Edwin planeja e propõe blocos de ação. O Gabriel escolhe os blocos, e o painel e o Vega executam.
+
+## Onde aparece
+- **Página `/edwin`**, na seção **Painel** (antes "Início"), com a cor cobre:
+  - à esquerda, a captura: contexto, título, texto, anexos e o gravador;
+  - à direita, as viagens e o pedido aberto: a rota da cápsula, o resumo, a transcrição e os blocos.
+- **Edwin flutuante**: botão em cobre acima do Vega, em toda tela menos a dele, inclusive na Conversa. Abre `/edwin?gravar=1&origem=…&cliente=…&projeto=…&negocio=…` com o contexto da tela (o mesmo foco que a tela dá ao Vega) e começa a gravar.
+- **Atalhos "Gravar com o Edwin"**:
+  - no herói da página do cliente;
+  - na gaveta do negócio no CRM;
+  - no cabeçalho da Conversa, com o projeto da conversa aberta.
+
+## O caminho de um pedido
+1. **Gravação.**
+   - O navegador abre o microfone e só então cria o pedido (`POST /v1/painel/edwin`).
+   - O `MediaRecorder` entrega uma parte a cada 20 s. Cada parte sobe direto no Storage (`anexos-vega/edwin/<pedido>/<n>-….webm` ou `.m4a` no iPhone), pela URL assinada de `POST /edwin/{id}/partes`, e é confirmada em `/partes/ok`.
+   - A fila tenta de novo até 6 vezes. A tela fica acesa (Wake Lock). Na marca de 1 h a gravação para sozinha.
+   - As partes só tocam juntas: o Diretor faz `cat` na ordem antes de transcrever.
+2. **Envio** (`POST /edwin/{id}/enviar`).
+   - Abre a conversa "Edwin: <título>" e manda ao Task Giver (`talk_to_agent`, papel `task_giver`, intenção `create_bot`) o pedido no modelo da frota: contexto, partes na ordem e como entregar.
+   - Pedido sem áudio vai direto ao passo 4.
+3. **Diretor e Workers.**
+   - O bot da transcrição abre Workers (Gemini no navegador para o áudio; DeepSeek para revisar), salva a transcrição num Doc do Drive e entrega com `a2a edwin entregar <id> --arquivo t.md --link <Doc> --resumo "…"`. Sem a CLI 1.10, a entrega vai por RPC direto em `edwin_deliver`.
+   - As etapas vão com `a2a edwin etapa`.
+4. **Edwin planeja.**
+   - A cada minuto, o agendador das rotinas (`rotas::edwin::acordar`) pega o pedido "transcrito" e abre a conversa "Edwin: plano <título>", em que o Vega veste o Edwin.
+   - O Edwin lê o contexto e grava os blocos com `edwin_gravar_blocos`. O pedido passa a "pronto".
+   - O botão "replanejar com o Edwin" faz o mesmo na hora.
+5. **Execução** (`POST /edwin/{id}/executar {blocks}`), sem confirmação:
+   - **tarefa, demanda, CRM, cadastro e nota**: o painel executa na hora (`upsert_task`, `upsert_demand`, `upsert_crm_deal` e `upsert_client_activity`, `upsert_client`);
+   - **proposta, Drive (Docs e Sheets), Diretor e conversa**: viram uma conversa do Vega ("Edwin → <bloco>"), que planeja e delega aos Diretores. O andamento volta com `edwin_etapa`.
+
+## Banco (migration `20261030291000_painel_edwin.sql`)
+- `painel.edwin_requests`: o pedido.
+  - Estados: gravando, enviado, no_diretor, transcrevendo, transcrito, planejando, pronto, erro.
+  - Guarda o contexto, o texto, os anexos, as partes do áudio, o Diretor, as duas conversas, a transcrição, o resumo e a linha do tempo.
+- `painel.edwin_blocks`: os blocos.
+  - Tipos: tarefa, demanda, crm, cliente, proposta, drive, chat, diretor, nota.
+  - Estados: proposto, executando, feito, descartado, erro.
+- Funções, só para `service_role`: `edwin_upsert`, `edwin_get`, `edwin_list`, `edwin_deliver`, `edwin_step`, `edwin_blocks_put`, `edwin_block_update`. Teste: `supabase/tests/edwin.sql`.
+
+## Código
+- API: `services/painel-api/src/rotas/edwin.rs`, com testes em `tests/edwin.rs`.
+- Vega: `services/agente/src/tools/edwin.ts` (`edwin_ver_pedido`, `edwin_gravar_blocos`, `edwin_etapa`), com teste em `test/edwin.test.ts`.
+- CLI do Grok 1.10.0: `agentes/grokbot/cli/src/comandos-edwin.js` (`a2a edwin ver|listar|etapa|entregar`).
+- Tela: `apps/painel/features/edwin/` e `app/(painel)/edwin/page.tsx`, com testes em `tests/unit/edwin.test.ts`.
+
+## Depois (proposta)
+- O Edwin como agente próprio pela API: hoje é o Vega vestindo o Edwin numa conversa com nome próprio.
+- Registro do Edwin na frota como Especialista, com estação própria na galáxia.
+- Transcrição ao vivo durante a gravação.

@@ -25,6 +25,7 @@ import {
   vegaPesquisarNegocio,
 } from './api';
 import { useCliente } from './hooks';
+import { BotaoDoEdwin } from '../edwin/EdwinFlutuante';
 import { useFocoDoVega } from '../../lib/foco-do-vega';
 import { anunciar, anuncioDoMovimento } from '../../lib/sons';
 import { ETAPAS, type Etapa, type NegocioDoCrm, type Resultado, TEMPERATURAS, type Temperatura, type TipoDeTicket } from './types';
@@ -202,6 +203,7 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
         <Button size="sm" icon={<Telescope size={14} />} loading={pesquisando} onClick={() => void pesquisar()}>
           Pesquisar com o Vega
         </Button>
+        <BotaoDoEdwin origem="crm" cliente={negocio.client.slug} negocio={negocio.id} rotulo="Edwin" />
         <Link href={`/clientes/${encodeURIComponent(negocio.client.slug)}`} className={styles.filtro}>
           <ArrowUpRight size={13} aria-hidden="true" /> Página do cliente
         </Link>

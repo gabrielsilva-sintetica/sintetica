@@ -14,6 +14,7 @@ import { FROTA, MANUAL } from "./frota.ts";
 import { TERMINAL } from "./terminal.ts";
 import { DISTILLA, DISTILLA_V3 } from "./distilla.ts";
 import { MEMORIA } from "./memoria.ts";
+import { EDWIN } from "./edwin.ts";
 import { ErroDeFerramenta, type ToolCtx, type ToolDef, type ToolOutput } from "./tipos.ts";
 
 // ---------- pedaços de esquema reutilizados ----------
@@ -670,6 +671,8 @@ export const CATALOGO: readonly ToolDef[] = [
   // Modelos por tarefa (Sonnet conversa; Haiku redige; Opus no complexo) e o briefing do Distilla pelo Diretor
   ...MODELOS_V3,
   ...DISTILLA_V3,
+  // Edwin: o agente de captura (pedido, blocos e andamento), no fim pelo mesmo motivo
+  ...EDWIN,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

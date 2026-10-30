@@ -3,6 +3,7 @@ pub mod agent;
 pub mod auth;
 pub mod chat;
 pub mod clientes;
+pub mod edwin;
 pub mod frota;
 pub mod health;
 pub mod interno;
@@ -54,6 +55,7 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(painel::rotas())
         .merge(painel_drive::rotas())
         .merge(clientes::rotas())
+        .merge(edwin::rotas())
         .merge(frota::rotas())
         .merge(metricas::rotas())
         .merge(radio::rotas())
