@@ -163,4 +163,33 @@ export const FROTA: ToolDef[] = [
       return { data, origem: "avisar_painel", resumo: `aviso ${a.kind}` };
     },
   }),
+  ferramenta({
+    name: "ver_metricas_de_velocidade",
+    class: "read",
+    description:
+      "Velocidade real da operação, calculada no banco (minutos, mediana p50 e p90): tempo de entrega das tarefas (lead time = criada → entregue; cycle time = iniciada → entregue) e por dia, duração das execuções por ferramenta (Claude Code, Cursor, Colab…), espera e trabalho dos packets, entrega das demandas e o resumo por projeto. Use para estimar prazo de um pedido novo e para avisar quando algo está mais lento que a mediana. null = sem amostra (não invente).",
+    schema: z.strictObject({ days: z.number().int().min(1).max(90).optional().describe("janela em dias (padrão 7)") }),
+    descrever: (a) => `Vendo a velocidade dos últimos ${a.days ?? 7} dias`,
+    async executar(ctx, a) {
+      const data = await ctx.painel.ler("metrics/speed", a);
+      return { data, origem: "ver_metricas_de_velocidade", resumo: `velocidade de ${a.days ?? 7} dias` };
+    },
+  }),
+  ferramenta({
+    name: "ver_maquinas_e_workers",
+    class: "read",
+    description:
+      "Máquinas que executam código (máquina do Grok, Cloud Agents do Cursor e chats do Origin, VMs do Colab, CLI local) com provedor, estado, máquina, GPU, repositório, branch e última execução; sessões do Colab; e workers (chats em guias de navegador: Claude, ChatGPT, Gemini, Grok) com navegador, host, guia e bot pai. Use para escolher onde rodar um trabalho e para responder o que está ligado agora.",
+    schema: z.strictObject({
+      kind: z.enum(["vms", "workers"]).optional().describe("só máquinas ou só workers (padrão: tudo)"),
+      project: slugProjeto.optional(),
+      include_retired: z.boolean().optional().describe("inclui os aposentados"),
+    }),
+    descrever: (a) => `Vendo ${a.kind === "workers" ? "os workers" : a.kind === "vms" ? "as máquinas" : "máquinas e workers"}${a.project ? ` do projeto ${a.project}` : ""}`,
+    async executar(ctx, a) {
+      const data = (await ctx.painel.ler("compute", a)) as Record<string, unknown>;
+      const n = (k: string) => (Array.isArray(data?.[k]) ? (data[k] as unknown[]).length : 0);
+      return { data, origem: "ver_maquinas_e_workers", resumo: `${n("vms")} máquinas, ${n("workers")} workers` };
+    },
+  }),
 ];

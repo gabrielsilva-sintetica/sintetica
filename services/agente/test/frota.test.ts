@@ -31,7 +31,8 @@ const aceita = (n: string, v: unknown) => ferr(n).schema.safeParse(v).success;
 describe("D1: ferramentas da frota do Grok", () => {
   it("entram no fim do catálogo, na ordem, e nenhuma pede confirmação", () => {
     const todas = ferramentasParaApi().map((t) => t.name);
-    assert.deepEqual(todas.slice(-5), NOVAS);
+    assert.deepEqual(todas.slice(-7, -2), NOVAS);
+    assert.deepEqual(todas.slice(-2), ["ver_metricas_de_velocidade", "ver_maquinas_e_workers"]);
     for (const n of NOVAS) assert.equal(typeof ferr(n).executar, "function", n);
     assert.equal(ferr("ver_frota").class, "read");
     assert.equal(ferr("falar_com_agente").class, "internal_write");
@@ -62,5 +63,16 @@ describe("D1: ferramentas da frota do Grok", () => {
     assert.deepEqual(chamadas[3]!.dados, { agent: "k2con-api--claude-code--x", text: "Rode os testes", thread_id: "thr-1" });
     assert.deepEqual(chamadas[4]!.dados, { role: "machine", text: "Atualize o gh", intent: "machine_job", context: { project: "painel-a2a" }, thread_id: "thr-1" });
     assert.equal(chamadas[3]!.chave, "thr-1:tu-1");
+  });
+  it("métricas e máquinas: leitura, rota certa e janela de 1 a 90 dias", async () => {
+    const { ctx, chamadas } = ctxFalso();
+    assert.equal(ferr("ver_metricas_de_velocidade").class, "read");
+    assert.equal(ferr("ver_maquinas_e_workers").class, "read");
+    assert.ok(aceita("ver_metricas_de_velocidade", { days: 30 }));
+    assert.ok(!aceita("ver_metricas_de_velocidade", { days: 0 }));
+    assert.ok(!aceita("ver_maquinas_e_workers", { kind: "planetas" }));
+    await ferr("ver_metricas_de_velocidade").executar!(ctx, { days: 14 });
+    await ferr("ver_maquinas_e_workers").executar!(ctx, { kind: "vms", project: "painel-a2a" });
+    assert.deepEqual(chamadas.map((c) => [c.caminho, c.dados]), [["metrics/speed", { days: 14 }], ["compute", { kind: "vms", project: "painel-a2a" }]]);
   });
 });

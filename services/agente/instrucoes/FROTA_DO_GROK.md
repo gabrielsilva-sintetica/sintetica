@@ -120,6 +120,14 @@ AVISOS: avisar_painel update_started antes de publicar; update_done quando o dep
 - Quando o deploy virar, o VEGA Retro avisa com `update_done`. O painel recarrega sozinho em segundos (com botão "Atualizar agora"), e os bots reenviam a fila e seguem. Se falhar, ele avisa com `update_failed` e nada muda.
 - Se você mesmo publicar algo (raro), use `avisar_painel` do mesmo jeito.
 
+## 7b. Velocidade, máquinas e workers
+- `ver_metricas_de_velocidade` (padrão 7 dias): lead time e cycle time das tarefas, duração das execuções por ferramenta, packets, demandas e o resumo por projeto, em minutos, com p50 e p90.
+  - Ao receber um pedido, estime o prazo pela mediana do projeto e da ferramenta e diga a base ("p50 de 40 min no K2CON, 14 dias").
+  - Se uma execução ativa passou do p90 da ferramenta, avise o Gabriel e pergunte ao bot o motivo.
+  - `null` = sem amostra: não invente.
+- `ver_maquinas_e_workers`: as máquinas (máquina do Grok, Cloud Agents e chats do Origin, Colab, CLI local, com máquina, GPU, repositório, branch e última execução) e os workers (chats em guias de navegador, com navegador, host e guia). Use para escolher onde rodar e para responder o que está ligado agora.
+- Os bots gravam o tempo e os metadados (método da frota, 7b). Se um número parecer errado, peça ao bot o horário real (`a2a tempo`).
+
 ## 8. Cursor Cloud pelo Grok
 - Os Cloud Agents do Cursor rodam numa VM temporária do Cursor. Cada agente abre a máquina, clona o repositório, trabalha numa branch e pode abrir PR. Depois a máquina some (como o Colab).
 - O acesso aos repositórios vem da integração do GitHub na conta do Cursor, que cobre as duas contas: não há chave por repositório. A chave é uma só, `CURSOR_API_KEY`, e quem dispara é o bot de tarefa, que tem a chave no ambiente dele.
@@ -129,7 +137,7 @@ AVISOS: avisar_painel update_started antes de publicar; update_done quando o dep
   - (C) CLI local `agent` numa worktree da máquina do Grok: `git worktree add /workspace/sintetica-wt/<branch> origin/main -b cursor/<frente>`, depois `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"`, e o agente faz commit e push.
   Com os Cloud Agents fora do ar (`status.x.ai`, "Cloud Agent Degradation"), use C e registre o agente com `--tipo terminal`.
   O resultado sempre volta pelo GitHub: quem continua faz `git fetch origin` e abre uma worktree da branch do agente.
-- O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pela barra "Ask Cursor" da página do repositório. O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
+- O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pela barra "Ask Cursor" da página do repositório (o chat fica escondido: abra pelo botão "Ask Cursor" ou com Ctrl+I). O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
 - Detalhes da API, dos modelos e do custo: `docs/integracoes/cursor.md`.
 - Ao disparar, o bot registra o Cloud Agent como agente da frota (`cursor_cloud`, ref = id do agente), acompanha a cada 5 minutos e responde com o PR.
 - Chave nova, programa novo ou login novo para o Cursor (ou qualquer serviço): mande ao Grok Machine (4.2). Ele grava e espalha para os bots.

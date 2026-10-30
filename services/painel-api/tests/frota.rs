@@ -259,8 +259,13 @@ async fn nomes_da_frota_sem_cortar_hifen() {
     let projeto = format!("proj-nomes-{s}");
     api.projeto(&projeto).await;
     let bot = format!("bot-nomes-{s}");
-    rpc(&api, "register_grok_bot", json!({ "slug": bot, "name": "Testes da frota", "parent": "grok-task-giver",
-        "project": projeto })).await;
+    rpc(
+        &api,
+        "register_grok_bot",
+        json!({ "slug": bot, "name": "Testes da frota", "parent": "grok-task-giver",
+        "project": projeto }),
+    )
+    .await;
 
     let vm = rpc(&api, "upsert_hosted_agent", json!({ "bot": bot, "kind": "cloud_vm",
         "name": "grok-bot-vm-418548245", "project": projeto, "external_ref": "grok-bot-vm-418548245" })).await;
@@ -270,8 +275,177 @@ async fn nomes_da_frota_sem_cortar_hifen() {
     let (st, f) = tela(&api, Method::GET, &format!("fleet?project={projeto}"), None).await;
     assert_eq!(st, StatusCode::OK, "{f}");
     let nome = |slug: &str| {
-        f["items"].as_array().unwrap().iter().find(|i| i["slug"] == slug).map(|i| i["name"].clone()).unwrap()
+        f["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| i["slug"] == slug)
+            .map(|i| i["name"].clone())
+            .unwrap()
     };
     assert_eq!(nome(vm["slug"].as_str().unwrap()), "grok-bot-vm-418548245");
-    assert_eq!(nome(cursor["slug"].as_str().unwrap()), "Readme repository overview");
+    assert_eq!(
+        nome(cursor["slug"].as_str().unwrap()),
+        "Readme repository overview"
+    );
+}
+
+/// Testes da frota (2026-10-30): dois agentes com o mesmo nome e refs diferentes viram dois; o mesmo ref atualiza o mesmo.
+#[tokio::test]
+async fn mesmo_nome_com_outro_ref_nao_sobrescreve() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let bot = format!("bot-slug-{s}");
+    rpc(
+        &api,
+        "register_grok_bot",
+        json!({ "slug": bot, "name": "Testes da frota", "parent": "grok-task-giver" }),
+    )
+    .await;
+    let novo = |r: &str| json!({ "bot": bot, "kind": "cursor_cloud", "name": "Listagem arquivos processo", "external_ref": r });
+
+    let a = rpc(&api, "upsert_hosted_agent", novo("bc-api")).await;
+    let b = rpc(&api, "upsert_hosted_agent", novo("bc-navegador")).await;
+    assert_ne!(
+        a["slug"], b["slug"],
+        "o segundo não pode sobrescrever o primeiro"
+    );
+    let a2 = rpc(&api, "upsert_hosted_agent", novo("bc-api")).await;
+    assert_eq!(a["slug"], a2["slug"], "o mesmo ref atualiza o mesmo agente");
+    let refs: Vec<String> = sqlx::query_scalar(
+        "SELECT external_ref FROM painel.agents WHERE parent_agent_id = (SELECT id FROM painel.agents WHERE slug = $1) ORDER BY external_ref",
+    )
+    .bind(&bot)
+    .fetch_all(&api.pool)
+    .await
+    .unwrap();
+    assert_eq!(refs, vec!["bc-api".to_string(), "bc-navegador".to_string()]);
+}
+
+/// VMs e Workers (2026-10-30): `GET compute` separa máquinas (com máquina, GPU, repositório e última execução) de chats
+/// em guias de navegador (com navegador, host e URL da guia), a partir do que o bot gravou em `metadata`.
+#[tokio::test]
+async fn vms_e_workers_da_frota() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let projeto = format!("proj-comp-{s}");
+    api.projeto(&projeto).await;
+    let bot = format!("bot-comp-{s}");
+    rpc(
+        &api,
+        "register_grok_bot",
+        json!({ "slug": bot, "name": "Testes da frota", "parent": "grok-task-giver",
+                "project": projeto, "host": "grok-bot-vm-418548245" }),
+    )
+    .await;
+    rpc(
+        &api,
+        "upsert_hosted_agent",
+        json!({ "bot": bot, "kind": "cloud_vm", "name": "grok-bot-vm-418548245", "project": projeto,
+                "external_ref": "grok-bot-vm-418548245", "metadata": { "machine": "Debian 13, 8 vCPU, 15 GiB" } }),
+    )
+    .await;
+    rpc(
+        &api,
+        "upsert_hosted_agent",
+        json!({ "bot": bot, "kind": "cursor_cloud", "surface": "browser", "name": "Pastas da raiz", "project": projeto,
+                "external_ref": "https://cursor.com/agents/bc-origin", "status": "busy",
+                "metadata": { "via": "origin", "repo": "sintetica/sintetica" } }),
+    )
+    .await;
+    rpc(
+        &api,
+        "upsert_hosted_agent",
+        json!({ "bot": bot, "kind": "gemini_web", "name": "Imagens do site", "project": projeto,
+                "external_ref": "https://gemini.google.com/app/abc", "account_label": "google-sintetica" }),
+    )
+    .await;
+
+    let (st, v) = tela(
+        &api,
+        Method::GET,
+        &format!("compute?project={projeto}"),
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{v}");
+    let vms = v["vms"].as_array().unwrap();
+    assert_eq!(vms.len(), 2, "{v}");
+    let vm = vms.iter().find(|x| x["kind"] == "cloud_vm").unwrap();
+    assert_eq!(vm["machine"], "Debian 13, 8 vCPU, 15 GiB");
+    assert_eq!(vm["via"], "grok");
+    let origin = vms.iter().find(|x| x["kind"] == "cursor_cloud").unwrap();
+    assert_eq!(origin["via"], "origin");
+    assert_eq!(origin["repo"], "sintetica/sintetica");
+    assert_eq!(origin["link"], "https://cursor.com/agents/bc-origin");
+    let workers = v["workers"].as_array().unwrap();
+    assert_eq!(workers.len(), 1, "o chat do Origin é VM, não worker: {v}");
+    assert_eq!(workers[0]["tab_url"], "https://gemini.google.com/app/abc");
+    assert_eq!(workers[0]["browser"], "navegador do Grok");
+    assert_eq!(workers[0]["host"], "grok-bot-vm-418548245");
+    assert_eq!(workers[0]["parent"]["slug"], bot.as_str());
+
+    let (st, so) = tela(
+        &api,
+        Method::GET,
+        &format!("compute?kind=workers&project={projeto}"),
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{so}");
+    assert_eq!(so["vms"].as_array().unwrap().len(), 0);
+    let (st, _) = tela(&api, Method::GET, "compute?kind=planetas", None).await;
+    assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
+    let (st, vi) = api.get(&format!("compute?project={projeto}")).await;
+    assert_eq!(st, StatusCode::OK, "{vi}");
+}
+
+/// Workers (2026-10-30): chat de IA numa guia de navegador comandado por qualquer agente. Uma sessão do Claude Code se
+/// apresenta junto com o primeiro worker; mesmo título em outra guia vira outro worker; o navegador sai do comandante.
+#[tokio::test]
+async fn workers_comandados_por_qualquer_agente() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let sessao = format!("claude-code-sessao-{s}");
+    let w = |nome: &str, url: &str| {
+        json!({ "commander": sessao, "commander_kind": "claude_code", "commander_name": "Testes da frota: Cursor, Origin e VMs",
+                "host": "pc-do-gabriel", "kind": "grok_web", "name": nome, "tab_url": url })
+    };
+    let a = rpc(
+        &api,
+        "upsert_worker",
+        w("Task Giver", "https://grok.com/bot/tg"),
+    )
+    .await;
+    assert_eq!(a["commander_kind"], "claude_code");
+    let b = rpc(
+        &api,
+        "upsert_worker",
+        w("Task Giver", "https://grok.com/bot/outro"),
+    )
+    .await;
+    assert_ne!(
+        a["slug"], b["slug"],
+        "mesmo título em outra guia não sobrescreve"
+    );
+
+    let (st, v) = tela(&api, Method::GET, "compute?kind=workers", None).await;
+    assert_eq!(st, StatusCode::OK, "{v}");
+    let meu = v["workers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["slug"] == a["slug"])
+        .expect("worker na lista");
+    assert_eq!(meu["browser"], "navegador do Claude");
+    assert_eq!(meu["host"], "pc-do-gabriel");
+    assert_eq!(meu["tab_url"], "https://grok.com/bot/tg");
+    assert_eq!(meu["parent"]["slug"], sessao.as_str());
+
+    // comandante que não existe e sem commander_kind: recusado
+    let erro = sqlx::query_scalar::<_, Value>("SELECT painel.upsert_worker($1::jsonb)")
+        .bind(json!({ "commander": format!("ninguem-{s}"), "kind": "chatgpt_web", "name": "x" }))
+        .fetch_one(&api.pool)
+        .await;
+    assert!(erro.is_err());
 }

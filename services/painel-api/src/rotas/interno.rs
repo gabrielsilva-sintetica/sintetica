@@ -53,6 +53,8 @@ pub fn rotas() -> Router<AppState> {
         .merge(super::clientes::rotas_internas())
         // Frota do Grok (D1): bots, agentes hospedados, conversa com agentes e avisos do painel
         .merge(super::frota::rotas_internas())
+        // Métricas de velocidade (tarefas, execuções, packets, demandas)
+        .merge(super::metricas::rotas_internas())
 }
 
 // ---------------------------------------------------------------- credencial

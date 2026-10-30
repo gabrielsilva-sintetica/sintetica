@@ -70,4 +70,32 @@ describe('Frota do Grok pelo CLI (e2e contra o servidor falso)', () => {
     assert.strictEqual(r.code, 0, r.err);
     assert.deepStrictEqual(ultimo('list_fleet').body.p, { project: 'k2con' });
   });
+  test('metadados no agente, metricas e tempo (1.4.0)', async () => {
+    let r = await a2a(['bot', 'agente', 'upsert', '--tipo', 'cloud_vm', '--nome', 'grok-bot-vm-418548245', '--metadados', '{"machine":"8 vCPU, 15 GiB","gpu":null}'],
+      { url, home, extraEnv: { A2A_AGENT_SLUG: 'grok-machine' } });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('upsert_hosted_agent').body.p.metadata, { machine: '8 vCPU, 15 GiB', gpu: null });
+    r = await a2a(['bot', 'agente', 'upsert', '--tipo', 'cloud_vm', '--nome', 'x', '--metadados', '[1]'], { url, home });
+    assert.strictEqual(r.code, 2);
+    r = await a2a(['metricas', '--dias', '14'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('metricas_de_velocidade').body, { dias: 14 });
+    r = await a2a(['metricas', '--dias', '200'], { url, home });
+    assert.strictEqual(r.code, 2);
+    r = await a2a(['tempo', '--tarefa', 'rotas', '--projeto', 'k2con', '--inicio', '2026-10-30T01:00:00Z', '--fim', '2026-10-30T02:00:00Z'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('record_timing').body.p, { task: 'rotas', project: 'k2con', started_at: '2026-10-30T01:00:00Z', completed_at: '2026-10-30T02:00:00Z' });
+    r = await a2a(['tempo', '--execucao', 'r-1', '--fim', '2026-10-30T02:00:00Z'], { url, home });
+    assert.deepStrictEqual(ultimo('record_timing').body.p, { run_id: 'r-1', ended_at: '2026-10-30T02:00:00Z' });
+    r = await a2a(['tempo', '--tarefa', 'rotas'], { url, home });
+    assert.strictEqual(r.code, 2);
+  });
+  test('worker upsert: comandante é o bot do terminal, guia e navegador vão junto', async () => {
+    let r = await a2a(['worker', 'upsert', '--tipo', 'chatgpt_web', '--nome', 'Roteiro do vídeo', '--url', 'https://chatgpt.com/c/1', '--navegador', 'Chrome do Grok', '--host', 'grok-bot-vm-418548245'],
+      { url, home, extraEnv: { A2A_AGENT_SLUG: 'grok-machine' } });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('upsert_worker').body.p, { kind: 'chatgpt_web', name: 'Roteiro do vídeo', tab_url: 'https://chatgpt.com/c/1', browser: 'Chrome do Grok', host: 'grok-bot-vm-418548245', commander: 'grok-machine' });
+    r = await a2a(['worker', 'upsert', '--tipo', 'grok_web'], { url, home });
+    assert.strictEqual(r.code, 2);
+  });
 });

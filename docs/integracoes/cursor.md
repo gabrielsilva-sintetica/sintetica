@@ -45,6 +45,7 @@ O Cursor é o **agente de execução de código estrutural e de rotina** no ecos
    - O seletor de repositórios dos Cloud Agents só lista os do GitHub, e Cloud Agent no Origin não pôde ser testado por causa do incidente.
    - **Conclusão (revista com o Gabriel, 2026-10-30): o Origin vira uma frente, a de navegador para tarefas pontuais de repositório.**
      - A página de cada repositório (`cursor.com/codebase/sintetica/<repo>`) tem a barra "Ask Cursor to build, fix, explore": um agente já preso àquele repositório, sem clonar nada nem configurar máquina.
+     - **Como abrir o chat:** ele fica escondido. Abra pelo botão "Ask Cursor" da página do repositório ou com Ctrl+I; a barra aparece no rodapé. Quem achou isso foi o Gabriel, guiando o bot de testes.
      - Serve para limpeza de repositório, pesquisa no código, reorganização de pastas, merge e revisão de PR.
      - Quem opera é o bot de tarefa, pelo navegador logado no Cursor. O agente é registrado na frota com `--tipo cursor_cloud` e `--ref` = link do agente.
      - Não substitui o GitHub como fonte (o repositório no Origin é espelho, e o clone foi mais lento).

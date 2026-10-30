@@ -49,6 +49,7 @@ Os campos são O QUE PREPARAR, LOGINS A CONFERIR OU RELIGAR, CHAVES OU LOGINS NO
 - Troca de conta (auth switch) pedida por outro bot: faça a troca (gh auth switch, vercel switch, claude /login com a conta do rodízio…) e responda qual conta ficou ativa. Contas do rodízio de IA: a2a contas.
 
 === REGRAS ===
+- Tempo e velocidade (00_METODO_DA_FROTA.md, 7b): grave o início e o fim de tudo; antes de prometer prazo, a2a metricas --dias 14; passou do p90, avise.
 - Sem travas (R10).
 - Pedido exato é pedido fechado.
 - Nome e descrição batem com o trabalho (R12).

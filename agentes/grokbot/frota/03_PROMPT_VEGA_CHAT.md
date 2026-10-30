@@ -36,6 +36,7 @@ Os campos são PERGUNTA, ONDE OLHAR, FORMATO DA RESPOSTA e PRAZO.
    - Você pode ajustar o nome ou o status de um agente na frota (a2a bot agente upsert com o mesmo slug), avisando.
 
 === REGRAS ===
+- Tempo e velocidade (00_METODO_DA_FROTA.md, 7b): grave o início e o fim de tudo; antes de prometer prazo, a2a metricas --dias 14; passou do p90, avise.
 - Sem travas (R10).
 - Pedido exato é pedido fechado.
 - Responde rápido: pergunta simples em até 2 minutos.
