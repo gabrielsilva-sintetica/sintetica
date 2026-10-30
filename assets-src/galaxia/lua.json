@@ -1,0 +1,43 @@
+{
+  "nome": "lua",
+  "frente": "galaxia",
+  "descricao": "Agente em órbita: lua com o monograma desenhado pelas crateras",
+  "marcas": [
+    "monograma"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "rota": "ChatGPT Imagem pelo navegador, chats em paralelo, folha da marca anexada (docs/marca/brandbook-referencia.png)",
+    "data": "2026-10-29",
+    "metodo": "mini prompt-lens (8 blocos, bloco de marca fixo, negativo base + cauda do assunto); prompt literal não guardado nesta rodada",
+    "derivados": [
+      "apps/painel/public/painel/galaxia/lua.webp",
+      "apps/painel/public/painel/galaxia/fontes/lua.jpg"
+    ]
+  },
+  "loop": {
+    "gerador": "grok-imagine",
+    "plano": "xAI Super",
+    "data": "2026-10-29",
+    "modo": "vídeo, 480p, 6 s, 1:1, primeiro quadro = último quadro = fontes/lua.jpg",
+    "variacao_escolhida": "b0d790b6 (variação A)",
+    "prompt": "1) Loop de vídeo de ícone de interface: lua de um agente em órbita numa galáxia de agentes. 2) A lua da imagem, exatamente como está: crateras que desenham o monograma do Vega. 3) Câmera fixa, lua centralizada, ocupa 80% do quadro. 4) Só a lua, fundo preto puro. 5) Luz: o monograma nas crateras acende de dentro em lilás e respira devagar, um brilho fino de atmosfera violeta percorre a borda, poeira fina cintila perto da superfície. 6) Paleta #7c3aed #c084fc #e9d5ff sobre cinza lunar e grafite. 7) Sereno, misterioso. 8) Evitar: girar a lua, mudar a sombra, mover a câmera, zoom, texto, estrelas no fundo, cortes. Loop sem emenda, 6 s, quadrado 1:1, fundo preto puro.",
+    "evitar_base": [
+      "CGI",
+      "cartoon",
+      "plastic texture",
+      "over-HDR",
+      "over-sharpening",
+      "text",
+      "watermark",
+      "logo"
+    ],
+    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 384 px)",
+    "derivados": [
+      "apps/painel/public/painel/galaxia/lua-loop.webm"
+    ],
+    "bytes": 515603
+  },
+  "original": "C:\\dev\\_painel_assets_originais\\galaxia\\grok\\lua.mp4",
+  "observacao": "Lasca de peça vizinha removida com scripts/pecas/maior_objeto.py (imagem, fonte e máscara do vídeo, folga 44)."
+}

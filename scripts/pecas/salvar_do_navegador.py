@@ -1,5 +1,5 @@
-# Extrai a imagem (data URL base64) que a ferramenta do navegador salvou num arquivo de resultado e grava em disco.
-# Uso: python scripts/pecas/salvar_do_navegador.py <arquivo do resultado> <destino.webp>   (ver docs/integracoes/pecas-visuais.md)
+# Extrai a imagem ou o vídeo (data URL base64) que a ferramenta do navegador salvou num arquivo de resultado e grava em disco.
+# Uso: python scripts/pecas/salvar_do_navegador.py <arquivo do resultado> <destino.webp|.mp4>   (ver docs/integracoes/pecas-visuais.md)
 import base64, json, pathlib, re, sys
 
 origem, nome = pathlib.Path(sys.argv[1]), sys.argv[2]
@@ -9,7 +9,7 @@ try:
     texto = ''.join(p.get('text', '') for p in dados) if isinstance(dados, list) else str(dados)
 except json.JSONDecodeError:
     texto = bruto
-m = re.search(r'data:image/(\w+);base64,([A-Za-z0-9+/=]+)', texto)
+m = re.search(r'data:(?:image|video)/([\w+-]+);base64,([A-Za-z0-9+/=]+)', texto)
 if not m:
     sys.exit('sem data URL no resultado')
 destino = pathlib.Path(nome)

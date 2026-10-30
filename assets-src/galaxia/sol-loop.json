@@ -27,10 +27,9 @@
   ],
   "destino": "ativo",
   "derivados": [
-    "apps/painel/public/painel/galaxia/sol-loop.webm",
-    "apps/painel/public/painel/galaxia/sol-loop.mp4",
-    "apps/painel/public/painel/galaxia/sol-poster.webp"
+    "apps/painel/public/painel/galaxia/sol-loop.webm"
   ],
   "marca": "SynthID",
-  "original": "C:\\dev\\_painel_assets_originais\\galaxia\\sol-master.mp4"
+  "original": "C:\\dev\\_painel_assets_originais\\galaxia\\sol-master.mp4",
+  "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p); pôster = sol.webp (catálogo)"
 }

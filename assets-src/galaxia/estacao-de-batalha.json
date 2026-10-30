@@ -1,0 +1,44 @@
+{
+  "nome": "estacao-de-batalha",
+  "frente": "galaxia",
+  "descricao": "Estação de batalha de um Grok Bot central, estilo Star Wars: o prato do superlaser é o monograma do Vega",
+  "marcas": [
+    "monograma",
+    "mascara",
+    "corte"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "rota": "ChatGPT Imagem pelo navegador, chats em paralelo, folha da marca anexada (docs/marca/brandbook-referencia.png)",
+    "data": "2026-10-29",
+    "metodo": "mini prompt-lens (8 blocos, bloco de marca fixo, negativo base + cauda do assunto); prompt literal não guardado nesta rodada",
+    "derivados": [
+      "apps/painel/public/painel/galaxia/estacao-de-batalha.webp",
+      "apps/painel/public/painel/galaxia/fontes/estacao-de-batalha.jpg"
+    ]
+  },
+  "loop": {
+    "gerador": "grok-imagine",
+    "plano": "xAI Super",
+    "data": "2026-10-29",
+    "modo": "vídeo, 480p, 6 s, 1:1, primeiro quadro = último quadro = fontes/estacao-de-batalha.jpg",
+    "variacao_escolhida": "6c1aa57d (variação A)",
+    "prompt": "1) Loop de vídeo de ícone de interface: estação de batalha de uma galáxia de agentes. 2) A estação esférica da imagem, com o monograma do Vega no prato do superlaser, exatamente como está. 3) Câmera fixa, objeto centralizado, ocupa 80% do quadro. 4) Só a estação, fundo preto puro. 5) Luz: as janelas lilás piscam em ondas lentas, o monograma no prato acende de dentro para fora e pulsa devagar, a trincheira equatorial corre luz da esquerda para a direita. 6) Paleta #7c3aed #c084fc #e9d5ff sobre grafite. 7) Imponente, silencioso, cinematográfico. 8) Evitar: girar a esfera, mover a câmera, zoom, texto, estrelas no fundo, cortes. Loop sem emenda, 6 s, quadrado 1:1, fundo preto puro.",
+    "evitar_base": [
+      "CGI",
+      "cartoon",
+      "plastic texture",
+      "over-HDR",
+      "over-sharpening",
+      "text",
+      "watermark",
+      "logo"
+    ],
+    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 384 px)",
+    "derivados": [
+      "apps/painel/public/painel/galaxia/estacao-de-batalha-loop.webm"
+    ],
+    "bytes": 422376
+  },
+  "original": "C:\\dev\\_painel_assets_originais\\galaxia\\grok\\estacao-de-batalha.mp4"
+}

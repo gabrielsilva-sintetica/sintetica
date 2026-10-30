@@ -78,15 +78,18 @@ function Alvo({
   );
 }
 
-/** Luas e estações em órbita de um corpo (o grupo gira; o conteúdo gira ao contrário para a logo ficar em pé). */
+/** Luas e estações em órbita de um corpo (o grupo gira; o conteúdo gira ao contrário para a logo ficar em pé).
+ * O loop de vídeo só toca no agente trabalhando ou no planeta focado; o resto fica na imagem parada (poucos vídeos por vez). */
 function Orbitas({
   luas,
   frota,
+  focado = false,
   aoSobrevoarAgente,
   aoSairAgente,
 }: {
   luas: Lua[];
   frota: Frota;
+  focado?: boolean;
   aoSobrevoarAgente: (a: AgenteDaFrota, e: React.MouseEvent) => void;
   aoSairAgente: () => void;
 }) {
@@ -115,6 +118,7 @@ function Orbitas({
                     y={-l.tamanho / 2}
                     largura={l.tamanho}
                     className={estilos.sprite}
+                    parada={!focado && l.a.status !== 'busy'}
                   />
                   <foreignObject x={-7} y={-7} width={14} height={14} pointerEvents="none">
                     <span className={estilos.logoNaLua}>
@@ -175,7 +179,7 @@ function PlanetaDoProjeto({
         {p.ativo || focado ? <circle r={p.tamanho / 2 + 10} className={estilos.halo} /> : null}
         <PecaNoSvg id={`planeta-${p.variacao}` as IdDaPeca} x={-p.tamanho / 2} y={-p.tamanho / 2} largura={p.tamanho} />
       </g>
-      <Orbitas luas={p.luas} frota={frota} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} />
+      <Orbitas luas={p.luas} frota={frota} focado={focado} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} />
       <text y={p.tamanho / 2 + (p.luas.length ? 58 : 18)} className={estilos.nomeDoPlaneta}>
         {curto(p.nome, 24)}
       </text>

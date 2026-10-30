@@ -1,0 +1,44 @@
+{
+  "nome": "estacao-vega",
+  "frente": "galaxia",
+  "descricao": "Estação de comando do Vega em forma de máscara (olhos = hangares, corte = ponte), monograma no núcleo",
+  "marcas": [
+    "mascara",
+    "corte",
+    "monograma"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "rota": "ChatGPT Imagem pelo navegador, chats em paralelo, folha da marca anexada (docs/marca/brandbook-referencia.png)",
+    "data": "2026-10-29",
+    "metodo": "mini prompt-lens (8 blocos, bloco de marca fixo, negativo base + cauda do assunto); prompt literal não guardado nesta rodada",
+    "derivados": [
+      "apps/painel/public/painel/galaxia/estacao-vega.webp",
+      "apps/painel/public/painel/galaxia/fontes/estacao-vega.jpg"
+    ]
+  },
+  "loop": {
+    "gerador": "grok-imagine",
+    "plano": "xAI Super",
+    "data": "2026-10-29",
+    "modo": "vídeo, 480p, 6 s, 1:1, primeiro quadro = último quadro = fontes/estacao-vega.jpg",
+    "variacao_escolhida": "113f8e8d (variação A)",
+    "prompt": "1) Loop de vídeo de ícone de interface: estação de comando do Vega numa galáxia de agentes. 2) A estação em forma de máscara da imagem, exatamente como está: os olhos são hangares, o corte lilás é a ponte, o monograma do Vega no núcleo. 3) Câmera fixa, objeto centralizado, ocupa 80% do quadro. 4) Só a estação, fundo preto puro. 5) Luz: os hangares dos olhos acendem e apagam devagar como respiração, o corte lilás corre luz de cima para baixo, o monograma no núcleo pulsa suave, luzes de posição piscam nas bordas. 6) Paleta #7c3aed #c084fc #e9d5ff #b1aae4 sobre grafite e branco #f4f3f0. 7) Calmo, preciso, comando. 8) Evitar: girar a estação, mover a câmera, zoom, naves, texto, estrelas no fundo, cortes. Loop sem emenda, 6 s, quadrado 1:1, fundo preto puro.",
+    "evitar_base": [
+      "CGI",
+      "cartoon",
+      "plastic texture",
+      "over-HDR",
+      "over-sharpening",
+      "text",
+      "watermark",
+      "logo"
+    ],
+    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 384 px)",
+    "derivados": [
+      "apps/painel/public/painel/galaxia/estacao-vega-loop.webm"
+    ],
+    "bytes": 376649
+  },
+  "original": "C:\\dev\\_painel_assets_originais\\galaxia\\grok\\estacao-vega.mp4"
+}
