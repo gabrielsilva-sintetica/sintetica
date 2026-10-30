@@ -54,7 +54,8 @@ export const LOGO_DO_PROJETO: Record<string, string> = {
   'via-permuta': '/painel/projetos/via-permuta.png',
   'painel-a2a': '/painel/projetos/sintetica.png',
   'sintetica-site': '/painel/projetos/sintetica.png',
-  'aprendizado-frontend': '/painel/projetos/sintetica.png',
+  // o Distilla (repositório aprendizado-frontend) tem emblema próprio
+  'aprendizado-frontend': '/painel/projetos/distilla.svg',
 };
 
 /** Quantas variações de planeta existem em public/painel/galaxia (planeta-1..N). */

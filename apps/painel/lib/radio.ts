@@ -297,24 +297,37 @@ export function tocarTransmissao(t: Transmissao, aoFalar: (i: number | null) => 
   if (ctx) squelch(ctx, true);
 
   if (t.audioUrl && ctx) {
-    const el = new Audio(t.audioUrl);
-    el.crossOrigin = 'anonymous';
-    try {
-      cadeiaDeRadio(ctx, el);
-    } catch {
-      // sem a cadeia, toca direto
-    }
+    // o áudio vem para um blob local: a cadeia de rádio só funciona com áudio da mesma origem; sem conseguir baixar,
+    // toca direto (sem o filtro, com o squelch em volta)
+    const el = new Audio();
+    let local: string | null = null;
     const n = Math.max(t.falas.length, 1);
     el.addEventListener('timeupdate', () => {
       if (el.duration) aoFalar(Math.min(n - 1, Math.floor((el.currentTime / el.duration) * n)));
     });
     el.addEventListener('ended', fim);
     el.addEventListener('error', fim);
-    void el.play().catch(fim);
     aoFalar(0);
+    void fetch(t.audioUrl)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => {
+        local = URL.createObjectURL(b);
+        el.src = local;
+        try {
+          cadeiaDeRadio(ctx, el);
+        } catch {
+          // sem a cadeia, toca direto
+        }
+      })
+      .catch(() => {
+        el.src = t.audioUrl!;
+      })
+      .then(() => (parado ? undefined : el.play()))
+      .catch(fim);
     return {
       parar: () => {
         el.pause();
+        if (local) URL.revokeObjectURL(local);
         fim();
       },
     };
