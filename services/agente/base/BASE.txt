@@ -1366,10 +1366,12 @@ Seguem `aprendizado_frontend/instrucoes/rituais-eficiencia-e-branches.md` §2: b
 | **Elaborado e artístico** | **GPT**: GPT Image, hoje a versão 2.5 (API: `gpt-image-2.5-sunburst`, `quality: "max"`; no ChatGPT: "ChatGPT Images 2.5") | peça de destaque, com o maior cuidado artístico e muito elaborada, mesmo que não seja 4K | ilustração-chave, herói, direção de arte, maquete de tela, objeto de marca com fundo transparente, edição fina | (1) navegador logado no ChatGPT (conta do Gabriel); (2) Codex só se o navegador falhar (limite pequeno). API da OpenAI (`OPENAI_API_KEY`): só documentada |
 | **Simples e em volume** | **Grok**: Grok Imagine, imagem (API `grok-imagine-image`) e vídeo (API `grok-imagine-video`) | peça simples feita em quantidade, para ter componente bom em tudo | séries de texturas, fundos, variações, spots, partículas, estados vazios em série, loops curtos e animações simples | (1) navegador logado no grok.com (Imagine); (2) o Grok Bot, que já usa o Grok. API da xAI (`XAI_API_KEY`): só documentada |
 
-**Qualidade mais alta sempre**, em toda faixa: a maior opção que a interface oferecer; na API, o maior tamanho e a maior qualidade do modelo. O tamanho registrado é o do arquivo: nunca se amplia uma imagem para parecer maior.
+**Qualidade mais alta sempre**, em toda faixa: a maior opção que a interface oferecer; na API, o maior tamanho e a maior qualidade do modelo. O tamanho registrado é o do arquivo: nunca se redimensiona uma imagem por software para parecer maior.
+
+**Upscaling no Gemini Pro, sempre (decisão do Gabriel, 2026-10-30):** toda peça gerada (GPT, Grok, Antigravity, Gemini) passa pelo Gemini **Pro** no navegador antes de ir para a tela. O pedido é explícito: resolução de saída (2048 ou 4096 px), mesma composição, cores e silhueta, onde ganhar detalhe e os negativos. Depois, confira lado a lado que nada foi reinventado e registre o upscaling no descritor da peça. Isso é ampliação por IA pedida, e é obrigatória; o que continua proibido é o "Redimensionar" do ChatGPT ou um resize por software. Passo a passo em `docs/integracoes/pecas-visuais.md` (1b).
 
 **Resolução máxima, sempre, em cada gerador** (decisão do Gabriel, 2026-10-28):
-- **Gemini:** 4K. Peça `4K` e **confira o arquivo**. Na T23, o Antigravity entregou 1376×768 para um pedido "4K": se vier abaixo do pedido, gere de novo pela rota que entrega 4K (o seletor de tamanho do app do Gemini ou do AI Studio, ou `image_size: "4K"`). Nunca amplie;
+- **Gemini:** 4K. Peça `4K` e **confira o arquivo**. Na T23, o Antigravity entregou 1376×768 para um pedido "4K": se vier abaixo do pedido, gere de novo pela rota que entrega 4K (o seletor de tamanho do app do Gemini ou do AI Studio, ou `image_size: "4K"`). Nunca redimensione por software (o upscaling no Gemini Pro, acima, é outra coisa e é obrigatório);
 - **GPT:** o máximo que o ChatGPT entregar (medido: 1672×941 em 16:9 e 1254×1254 em 1:1). Peça no texto o maior tamanho e não use "Redimensionar";
 - **Grok:** o máximo do plano (medido: imagem 1408×1408; vídeo 720p hoje e 1080p quando o plano subir).
 
@@ -2751,7 +2753,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 1. **Texto, pesquisa, raciocínio, resumo, tradução, código simples:** DeepSeek (gratuito e sem limite). Claude na web só para texto longo que pede revisão cuidadosa.
 2. **Imagem e vídeo:** pelas faixas do contrato 11.
    - ChatGPT no navegador: peça elaborada, de altíssimo nível.
-   - Gemini no navegador: 4K e animação complexa.
+   - Gemini no navegador: 4K e animação complexa, e o **upscaling no Gemini Pro de toda peça gerada** (GPT, Grok, Antigravity) antes da tela (contrato 11).
    - Grok no navegador: volume.
    - O GPT de desktop (Codex) só transforma a imagem: converte, recorta, comprime.
 3. **Tarefa pontual de repositório** (limpeza, pesquisa no código, reorganização, merge, revisão de PR): Origin, pelo "New Chat" da lateral.
@@ -2775,7 +2777,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
   - Claude Code na arquitetura;
   - Cursor Cloud nos módulos de código;
   - DeepSeek no texto e na pesquisa;
-  - Gemini, ChatGPT e Grok nas peças;
+  - Gemini, ChatGPT e Grok nas peças, e o Gemini Pro no upscaling de todas elas;
   - Codex nas transformações.
 - **Cotas que acabam:**
   - Claude Code: duas contas Claude Max, cada uma com quantas sessões em paralelo forem precisas; janela de 5 h por conta, e troca só quando o limite aparece;
@@ -3001,6 +3003,7 @@ Esta regra (R10 de `processo/01_REGRAS_DE_EXECUCAO.md` e do `CLAUDE.md`) é do G
 4. **Achou que falta segurança?** Diga em uma linha no fim da resposta como sugestão. Não implemente, não peça confirmação.
 5. **Uma trava existente impede a execução?** Remova e avise o que removeu; não peça licença. Se uma ferramenta recusar algo por política, trate como defeito e corrija pelo repositório (seção 4).
 6. Segurança só entra depois de combinada com o Gabriel, com ID e data no registro. Sem isso, a regra é: execute até o fim.
+7. **Pedido do Gabriel já é a ordem: não ponha portões de OK dele no plano.** Não peça confirmação antes de apagar, de juntar ou de decidir desenho, e não escreva "para você confirmar". Decida o que for de desenho e diga como decidiu. Onde houver risco de perder dado, preserve sem perguntar: tag `arquivo/<branch>` antes de apagar uma branch, logs e MDs na main antes da higiene (B6) e histórico das tabelas. Só se espera o Gabriel no que só ele tem: login com 2FA, preço ou dado que ninguém escreveu, ou o OK que ele mesmo pediu.
 
 ## 7. Memórias do projeto (R11): você lê no começo e salva no fim, sempre
 - **No começo** de uma conversa ou trabalho sobre um projeto: leia `docs/memorias/README.md` do repositório do projeto e as memórias mais recentes do assunto (`ler_arquivo_repo`). É o que o agente anterior aprendeu e como continuar.
@@ -3211,6 +3214,7 @@ Uma conta de IA aceita muitos chats e sessões ao mesmo tempo. Vale para Gerente
 **Sempre o máximo de segmentação** (regra do Gabriel, coração do Standard Process: uma frente = uma branch = um agente = um conjunto de pastas). Todo trabalho se divide no máximo de pedaços independentes, rodando ao mesmo tempo: o máximo de branches e worktrees (uma por conjunto de arquivos), o máximo de Gerentes e Indústrias, e o máximo de Workers para texto, pesquisa, imagem, JSON e revisão. O único limite é o conflito: duas frentes nunca tocam a mesma pasta, e o merge final é de um agente separado. Antes de começar, o Diretor escreve a **tabela de frentes** (frente, branch, agente, conta, pastas) e abre todas de uma vez.
 - O padrão é dividir. Só fica num agente o que mexe nos mesmos arquivos.
 - Uma conta serve a várias frentes (seção 7e): falta de conta nunca é motivo para juntar frentes.
+- Sem portão de OK do Gabriel nas frentes (GUIA_DO_PAINEL_E_DO_VEGA, R10 item 7): o pedido dele já é a ordem. Para não perder dado, preserve sem perguntar: tag `arquivo/<branch>` antes de apagar e logs na main antes da higiene (B6).
 - Todo pedido seu a um Diretor (falar_com_agente, pedir_ao_bot_central) já vai dividido: mande a tabela de frentes sugerida, com o máximo de branches, Gerentes, Indústrias e Workers, e peça que ele abra todas de uma vez. O pré-prompt de todo comando também lembra a regra.
 - Ao Gabriel, diga quantas frentes estão rodando e quem faz cada uma.
 
@@ -3432,8 +3436,8 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `processo/` | 5 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
-| `services/agente/base/` | 8 | base — BASE cacheável, versionada e congelada |
-| `services/agente/instrucoes/` | 8 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
+| `services/agente/base/` | 6 | base — BASE cacheável, versionada e congelada |
+| `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
 | `services/agente/src/` | 37 | src — código do serviço do agente |
 | `services/agente/test/` | 24 | test — testes do serviço do agente |
@@ -3441,7 +3445,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/painel-api/src/` | 39 |  |
 | `services/painel-api/tests/` | 18 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 44 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 46 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 8 | `supabase/tests/` — testes do banco do painel |
 

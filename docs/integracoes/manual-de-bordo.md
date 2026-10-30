@@ -26,7 +26,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 1. **Texto, pesquisa, raciocínio, resumo, tradução, código simples:** DeepSeek (gratuito e sem limite). Claude na web só para texto longo que pede revisão cuidadosa.
 2. **Imagem e vídeo:** pelas faixas do contrato 11.
    - ChatGPT no navegador: peça elaborada, de altíssimo nível.
-   - Gemini no navegador: 4K e animação complexa.
+   - Gemini no navegador: 4K e animação complexa, e o **upscaling no Gemini Pro de toda peça gerada** (GPT, Grok, Antigravity) antes da tela (contrato 11).
    - Grok no navegador: volume.
    - O GPT de desktop (Codex) só transforma a imagem: converte, recorta, comprime.
 3. **Tarefa pontual de repositório** (limpeza, pesquisa no código, reorganização, merge, revisão de PR): Origin, pelo "New Chat" da lateral.
@@ -50,7 +50,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
   - Claude Code na arquitetura;
   - Cursor Cloud nos módulos de código;
   - DeepSeek no texto e na pesquisa;
-  - Gemini, ChatGPT e Grok nas peças;
+  - Gemini, ChatGPT e Grok nas peças, e o Gemini Pro no upscaling de todas elas;
   - Codex nas transformações.
 - **Cotas que acabam:**
   - Claude Code: duas contas Claude Max, cada uma com quantas sessões em paralelo forem precisas; janela de 5 h por conta, e troca só quando o limite aparece;

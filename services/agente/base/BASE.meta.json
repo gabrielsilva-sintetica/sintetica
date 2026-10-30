@@ -1,6 +1,6 @@
 {
-  "sha256": "2528047052939822447863dad7ff470c77a9e22a62174bb673c54eb6b349694f",
-  "caracteres": 372519,
+  "sha256": "cbff3795bda8db83ab6dc63a873bd99448f3560f6437bc2211f718ee184c0e55",
+  "caracteres": 374142,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -92,7 +92,7 @@
     },
     {
       "caminho": "painel/contratos/11_geracao_de_midia_e_frontend.md",
-      "sha256": "b022590be3ad6773b0752a6712b434f40b9f9e7ee290b0a07dd8560b93f3c5d1"
+      "sha256": "b1b081650ab1a58ca26292c5cf522baeb6ceb064ff67dc0133884d53884dcee8"
     },
     {
       "caminho": "docs/integracoes/agente.md",
@@ -136,7 +136,7 @@
     },
     {
       "caminho": "docs/integracoes/manual-de-bordo.md",
-      "sha256": "a7cb4ca9acb91417b506a928dd92c6b395bc2a6616701aa7ec37307b21fe6c23"
+      "sha256": "d8b301ff6f17e9f681cb7f4314d3c82a8dcb3ee0a4e305f78b1907729458a377"
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_BANCO.md",
@@ -144,11 +144,11 @@
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
-      "sha256": "2297d5a777611324637349e6e8d6a55ed3bcaa6a76da113a51a0581265405de9"
+      "sha256": "63f089f455d47457bfbaee023c916997422bab44c701fde003c24bc25a47e3db"
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
-      "sha256": "2f5ad942577679b9fb7789d7211de3f6180c8074f07ab543a9831773cac6784e"
+      "sha256": "cf4c7e33bc1c107bbc6a4727639d64d363228ffbaa61050d7576e150d43482db"
     },
     {
       "caminho": "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "ce1ad1e4ffedae56a4ba0ab1789de2cbdb7aa965ff1b071b1fb46efdc95167a4"
+      "sha256": "5e8cfa9b894fc7f7a09a1cf2a89fbeb91fdd43514cffab07950723371967a7a1"
     }
   ]
 }
