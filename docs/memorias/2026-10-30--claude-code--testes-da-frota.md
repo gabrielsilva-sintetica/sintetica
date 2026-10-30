@@ -30,6 +30,11 @@
 
 - **DeepSeek nos Workers:** tipo `deepseek_web` e conta `deepseek-1` no banco; o Vega e os bots o usam primeiro para texto, por ser gratuito e sem limite; a identidade no front já está na main. O login do Grok Machine espera o Gabriel, porque o DeepSeek pediu verificação de idade na conta da Sintetica.
 
+- **Cursor e Origin funcionam (rodada 8, 30/10 à tarde):**
+  - A API (41 s) e o navegador (58 s) entregaram as branches conferidas; o navegador abre PR sozinho (PR #2).
+  - O Origin funcionou pelo "New Chat" da lateral (35 s); o botão "Ask Cursor" saiu da página.
+  - A API volta a ser o padrão.
+
 ## 2. Decisões e o porquê
 - Todo bot cria a própria rotina de 5 min na primeira sessão, sem perguntar. O Grok Bot não escuta entre conversas, e 5 min é o menor intervalo.
 - Cursor de comandos por bot (`~/.a2a/state.<slug>.json`, CLI 1.3.1): os bots dividem o mesmo `~/.a2a`, e com um cursor só um bot pulava os comandos dos outros.

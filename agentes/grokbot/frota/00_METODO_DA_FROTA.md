@@ -109,9 +109,9 @@ Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|
   - (A) API v1;
   - (B) navegador logado em `cursor.com/agents`;
   - (C) CLI local `agent` numa worktree da máquina do Grok: `git worktree add /workspace/sintetica-wt/<branch> origin/main -b cursor/<frente>`, depois `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"`, e o agente faz commit e push.
-  Com os Cloud Agents fora do ar (`status.x.ai`, "Cloud Agent Degradation"), use C e registre o agente com `--tipo terminal`.
+  Padrão: A, que dá id e estado e não abre PR sozinho. Com incidente nos Cloud Agents em `status.x.ai`, use C e registre o agente com `--tipo terminal`. Pelo navegador (B), o Cloud Agent abre PR para a main sozinho: desligue "Create PRs" ou feche o PR. Rodada 8, de 30/10 à tarde: A, B e Origin funcionaram.
   O resultado sempre volta pelo GitHub: quem continua faz `git fetch origin` e abre uma worktree da branch do agente.
-- O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pela barra "Ask Cursor" da página do repositório (o chat fica escondido: abra pelo botão "Ask Cursor" ou com Ctrl+I). O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
+- O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pelo **"New Chat" da lateral do Origin** (abre `cursor.com/agents` com o repositório e a main já escolhidos; o botão "Ask Cursor" e o Ctrl+I saíram da página em 30/10). O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
 - Detalhes: `docs/integracoes/cursor.md`.
 
 ## 7b. Tempo e velocidade (o Grok absorve e calcula)
