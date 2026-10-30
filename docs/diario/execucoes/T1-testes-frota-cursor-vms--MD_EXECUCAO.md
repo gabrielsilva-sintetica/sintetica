@@ -78,6 +78,15 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 - Está em: manual §3 e no aviso de abertura, método 7f, FROTA_DO_GROK 7f (todo pedido do Vega ao Diretor já vai dividido), modelo do bot de tarefa (campo FRENTES), Task Giver, processo/03 e base v2 06.
 - Banco (migration `20261030256000`): o pré-prompt de todo comando, por onde passa todo envio do Vega, ensina a regra ao Diretor; `list_manual_de_bordo` traz `principios`. Testes: Rust frota 8/8, Vega 153/153.
 
+## Frente 7: teste do Vega com o Manual de Bordo (30/10, noite)
+- **Teste 1:** conversa `8087fd32-…`, 3 casos (tela Arsenal, proposta de cliente, limpeza do repositório), US$ 1,32.
+  - Acertou: leu Manual, frota, máquinas, métricas e contas. Montou tabelas de frentes com o máximo de segmentação (8 frentes no caso 1, 12 no caso 2, 10 no caso 3), escolheu Gerente, Indústria, Worker e Especialista com o que não mandar a cada um, usou só ferramentas homologadas (Kimi fica de fora por ser candidato), tratou 4+4 sessões do Claude Max como não-bloqueio, deixou o merge para agente separado e escreveu o texto exato ao Task Giver.
+  - Errou, e foi corrigido:
+    1. "Gemini nunca ampliado": o contrato 11 proibia ampliar. Agora o upscaling no Gemini Pro é obrigatório em toda peça; resize por software continua proibido. Ficha `gemini-web` atualizada.
+    2. Portões de OK do Gabriel no plano ("para você confirmar", "nada se apaga sem OK"). Entrou o item 7 do R10 no guia do Vega, no método 7f e no FROTA_DO_GROK 7f: o pedido já é a ordem, e dado se preserva sem perguntar (tag `arquivo/<branch>`, B6).
+    3. Métricas com retratos: 13 execuções importadas com início igual ao fim davam Claude Code em 0 min. Agora ficam fora e são contadas em `runs.snapshots`. As 6 execuções paradas foram encerradas (migrations `20261030257000` e `20261030258000`).
+- **Teste 2:** conversa `0ac1be80-…`, US$ 0,61. Acertou os 5 itens: upscaling, tag antes de apagar sem pedir OK, homologar sem diálogo, métricas certas, sessão nova na mesma conta.
+
 ## Histórico
 - 01:05 conversa de teste criada; pedido ao Vega (custo da conversa ~US$ 1,7).
 - 01:06 comandos 25–27 `pending`; centrais sem consultar a fila desde ~01:02.
