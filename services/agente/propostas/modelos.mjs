@@ -1,5 +1,5 @@
 // Os dois modelos da SINTETICA. Cada função recebe os dados; sem dados, sai o modelo com [[campos]] a preencher.
-const L = require("./lib");
+import * as L from "./lib.mjs";
 const { P, rotulo, titulo, secao, sub, bullet, clausula, item, alinea, destaque, meta, precos, quadro, cronograma, assinaturas,
   cabecalho, rodape, documento, pageProps, capa, C, F, PageBreak, Paragraph, AlignmentType } = L;
 
@@ -238,4 +238,4 @@ function contrato(x = {}) {
   ], { title: x.docTitle || "Modelo — Contrato de prestação de serviços SINTETICA", subject: "Contrato de prestação de serviços", description: "Modelo de contrato de prestação de serviços da SINTETICA SOLUTIONS" });
 }
 
-module.exports = { proposta, contrato };
+export { proposta, contrato };

@@ -408,10 +408,18 @@ impl StreamBroadcaster {
                 }
             }
             // C2: clientes, CRM, atividades e rotinas viram um evento só ("client"); as telas buscam de novo.
-            "clients" | "crm_deals" | "client_activities" | "vega_routines" => {
+            // C4: a proposta do negócio e as versões geradas pelo Vega também (a gaveta do negócio recarrega).
+            "clients" | "crm_deals" | "client_activities" | "vega_routines" | "crm_proposals"
+            | "crm_proposal_versions" => {
                 let consulta = match tabela {
                     "clients" => "SELECT id AS client_id, updated_at FROM painel.clients WHERE id = $1",
                     "crm_deals" => "SELECT client_id, updated_at FROM painel.crm_deals WHERE id = $1",
+                    "crm_proposals" => "SELECT client_id, updated_at FROM painel.crm_proposals WHERE id = $1",
+                    "crm_proposal_versions" => {
+                        "SELECT p.client_id, coalesce(v.finished_at, v.created_at) AS updated_at
+                           FROM painel.crm_proposal_versions v JOIN painel.crm_proposals p ON p.id = v.proposal_id
+                          WHERE v.id = $1"
+                    }
                     "client_activities" => {
                         "SELECT client_id, updated_at FROM painel.client_activities WHERE id = $1"
                     }

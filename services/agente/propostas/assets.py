@@ -1,6 +1,6 @@
 import pymupdf, re, os
 from PIL import Image, ImageDraw, ImageFont
-S=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+S=os.path.dirname(os.path.abspath(__file__))
 A=os.path.join(S,"assets"); F=os.path.join(S,"fontes")
 SVG=open(r"C:/dev/sintetica_site/public/SINTETICA-PRETO.svg",encoding="utf-8").read()
 PRETO="#0D0F12"; OFF=(243,241,236); LAV=(184,177,232); LAVD=(96,84,156); CHAMP=(167,131,60); GRAF=(26,29,33)

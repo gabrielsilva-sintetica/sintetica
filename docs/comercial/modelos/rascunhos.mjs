@@ -231,4 +231,4 @@ const faenol = {
   atividade: "Minuta do contrato no modelo novo, com as condições da proposta: R$ 3.500/mês com nota, até 8 h semanais, prazo indeterminado e permanência mínima de 6 meses; escopo da versão de gestão financeira e painéis (Fase 1, Fase 2, implantação). Novo em relação às propostas: reajuste anual pelo IPCA, multa e juros por atraso e limite de responsabilidade. Falta: confirmar o CNPJ (no CNES aparece ligado ao Serviço Social Autônomo de Nova Lima), sede e representante. Não enviado.",
 };
 
-module.exports = { doiz, piemonte, allhands, faenol };
+export { doiz, piemonte, allhands, faenol };

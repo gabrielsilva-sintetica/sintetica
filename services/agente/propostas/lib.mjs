@@ -1,8 +1,9 @@
 // Biblioteca dos modelos SINTETICA (proposta facilitada e contrato de serviços).
 // Identidade: Doc "SINTETICA Solutions — Identidade Visual da Marca" (Drive) e contexto/historico/06_identidade_visual.md.
-const fs = require("fs");
-const path = require("path");
-const d = require("docx");
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as d from "docx";
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Header, Footer, Table, TableRow, TableCell, WidthType,
   BorderStyle, ShadingType, AlignmentType, TabStopType, PageNumber, HorizontalPositionRelativeFrom,
@@ -10,7 +11,7 @@ const {
   PageBreak, VerticalAlign, LevelSuffix, TableLayoutType,
 } = d;
 
-const A = path.join(__dirname, "assets");
+const A = path.join(path.dirname(fileURLToPath(import.meta.url)), "assets");
 const img = (f) => fs.readFileSync(path.join(A, f));
 
 // ---------------------------------------------------------------- paleta (80% neutros, 15% lavanda, 5% champagne)
@@ -262,6 +263,7 @@ function capa(c) {
 }
 
 async function salvar(doc, out) { fs.writeFileSync(out, await Packer.toBuffer(doc)); return out; }
+const paraBuffer = (doc) => Packer.toBuffer(doc);
 
-module.exports = { d, C, F, CW, PAGE, runs, P, rotulo, duasListas, quadro2, titulo, secao, sub, bullet, clausula, item, alinea, cell, table, destaque, meta, precos, quadro,
-  cronograma, assinaturas, cabecalho, rodape, documento, pageProps, capa, salvar, PageBreak, Paragraph, TextRun, AlignmentType };
+export { d, C, F, CW, PAGE, runs, P, rotulo, duasListas, quadro2, titulo, secao, sub, bullet, clausula, item, alinea, cell, table, destaque, meta, precos, quadro,
+  cronograma, assinaturas, cabecalho, rodape, documento, pageProps, capa, salvar, PageBreak, Paragraph, TextRun, AlignmentType , paraBuffer };

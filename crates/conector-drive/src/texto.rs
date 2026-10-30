@@ -204,9 +204,23 @@ impl DriveClient {
         mime_type: Option<&str>,
         parent_id: Option<&str>,
     ) -> Result<DriveFile> {
+        self.upload_bytes_as(name, conteudo, mime_type, parent_id, None)
+            .await
+    }
+
+    /// Igual a `upload_bytes`, com conversão: `target_mime` = `application/vnd.google-apps.document` grava um `.docx`
+    /// como Google Doc.
+    pub async fn upload_bytes_as(
+        &self,
+        name: &str,
+        conteudo: &[u8],
+        mime_type: Option<&str>,
+        parent_id: Option<&str>,
+        target_mime: Option<&str>,
+    ) -> Result<DriveFile> {
         let total = conteudo.len() as u64;
         let sessao = self
-            .initiate_resumable_upload(name, total, mime_type, parent_id)
+            .initiate_resumable_upload_as(name, total, mime_type, parent_id, target_mime)
             .await?;
 
         let mut tentativa = 0u32;
