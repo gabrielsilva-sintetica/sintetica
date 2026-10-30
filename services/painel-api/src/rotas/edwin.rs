@@ -32,6 +32,60 @@ type Filtros = Query<HashMap<String, String>>;
 
 /// Diretor que recebe as gravações: o Task Giver cria o bot da transcrição e abre os Workers.
 pub const DIRETOR_DO_EDWIN: &str = "task_giver";
+/// Transcrição maior que isto não vai inteira na mensagem do planejamento (cada volta de ferramenta relê a mensagem):
+/// vai o resumo por tópicos com minutos, o link e o tamanho, e o Edwin lê trechos com `edwin_ver_pedido` (de/ate).
+pub const LIMITE_DA_TRANSCRICAO: usize = 40_000;
+/// Sem resumo, a mensagem leva só o começo da transcrição longa.
+pub const COMECO_SEM_RESUMO: usize = 6_000;
+/// O Edwin lê no máximo isto de uma vez (padrão e teto de um trecho).
+pub const TRECHO_MAXIMO: usize = 30_000;
+pub const TRECHO_PADRAO: usize = 12_000;
+/// Conversas de bloco só delegam aos Diretores: esforço médio corta o pensamento e não invalida o cache da BASE.
+pub fn opcoes_do_bloco() -> Value {
+    json!({ "esforco": "medium" })
+}
+/// Com mais de um bloco para o Vega, o primeiro abre agora e aquece o cache da BASE; os outros esperam isto (com o cache
+/// frio, abrir todos juntos regrava a BASE uma vez por bloco).
+pub const ESPERA_ENTRE_BLOCOS: std::time::Duration = std::time::Duration::from_secs(15);
+
+/// Trecho da transcrição em caracteres, `[de, ate)`, com o teto de `TRECHO_MAXIMO`; devolve o texto e o total.
+pub fn trecho_da_transcricao(t: &str, de: Option<usize>, ate: Option<usize>) -> (String, usize) {
+    let total = t.chars().count();
+    let (de, ate) = match (de, ate) {
+        (None, None) => (0, TRECHO_PADRAO),
+        (d, a) => {
+            let d = d.unwrap_or(0);
+            (d, a.unwrap_or(d + TRECHO_PADRAO))
+        }
+    };
+    let ate = ate.min(de + TRECHO_MAXIMO).min(total);
+    let de = de.min(ate);
+    (t.chars().skip(de).take(ate - de).collect(), total)
+}
+
+/// A transcrição como vai na mensagem do planejamento: inteira se couber, senão resumo + link + como ler os trechos.
+pub fn transcricao_na_mensagem(pedido: &Value) -> String {
+    let t = texto(pedido, "transcript_md");
+    if t.is_empty() {
+        return "(sem áudio: use o texto e os anexos)".to_string();
+    }
+    let total = t.chars().count();
+    if total <= LIMITE_DA_TRANSCRICAO {
+        return t.to_string();
+    }
+    let base = format!(
+        "(transcrição longa: {total} caracteres, não vai inteira aqui. Leia trechos com `edwin_ver_pedido` passando `de` e `ate` \
+         (em caracteres, até {TRECHO_MAXIMO} por vez) só quando precisar de um detalhe; o link acima abre o Doc inteiro.)\n"
+    );
+    let resumo = texto(pedido, "summary_md");
+    if !resumo.is_empty() {
+        format!("{base}RESUMO POR TÓPICOS (do Diretor):\n{resumo}")
+    } else {
+        let comeco: String = t.chars().take(COMECO_SEM_RESUMO).collect();
+        format!("{base}COMEÇO (sem resumo do Diretor):\n{comeco}")
+    }
+}
+
 /// Tipos de bloco que o painel executa na hora (os outros viram conversa do Vega).
 pub const BLOCOS_DO_PAINEL: [&str; 5] = ["tarefa", "demanda", "crm", "cliente", "nota"];
 
@@ -412,35 +466,15 @@ async fn enviar(
 /// O pedido do planejamento: o Vega, como Edwin, lê tudo e grava os blocos.
 pub fn pedido_de_planejamento(pedido: &Value) -> String {
     let id = texto(pedido, "id");
-    let transcricao = if texto(pedido, "transcript_md").is_empty() {
-        "(sem áudio: use o texto e os anexos)".to_string()
-    } else {
-        texto(pedido, "transcript_md").to_string()
-    };
     format!(
-        "Você agora é o EDWIN, o agente de captura da Sintetica (uma faceta sua, Vega). O Gabriel gravou ou escreveu um pedido \
-         e o Diretor já transcreveu. Seu trabalho: planejar nos mínimos detalhes e propor blocos de ação. Você não executa \
-         nada pesado: tudo que for trabalho vai para os Diretores (Grok Bots) quando o Gabriel aprovar o bloco.\n\n\
+        "Você agora é o EDWIN (guia do Edwin, seção 13). Planeje o pedido abaixo e grave os blocos com `edwin_gravar_blocos` \
+         (request `{id}`, replace true, `summary_md` de 5 a 8 linhas). No automático, sem pedir confirmação.\n\n\
          PEDIDO `{id}`: \"{titulo}\"\n{contexto}\n\
-         LINK DA TRANSCRIÇÃO: {link}\n\nTRANSCRIÇÃO:\n{transcricao}\n\n\
-         O QUE FAZER (no automático, sem pedir confirmação):\n\
-         1. Leia o contexto: `ver_cliente` dos clientes, `ver_crm`, e o que precisar dos projetos e do Drive.\n\
-         2. Grave os blocos com `edwin_gravar_blocos` (request `{id}`, replace true) e um `summary_md` de 5 a 8 linhas. Cada \
-         bloco é UMA ação, com título curto que bate com o trabalho e `body_md` com o plano em passos. Tipos:\n\
-         - `tarefa` (payload: project, title, description_md, priority 1-5, demand opcional): o painel cria a tarefa;\n\
-         - `demanda` (payload: project, title, concept, description_md, priority): o painel cria a demanda;\n\
-         - `crm` (payload: client, deal: campos do gravar_negocio_crm, activity opcional {{kind, title, body_md, due_at}}): o painel grava;\n\
-         - `cliente` (payload: client, campos do gravar_cliente: summary, tools, sources, contacts, research_md...): o painel grava;\n\
-         - `nota` (payload: client, title, body_md): o painel registra a atividade;\n\
-         - `proposta`, `drive` (Doc ou Sheet a criar ou preencher: payload com pasta, documento e o conteúdo), `chat` (conversa do \
-         Vega para uma demanda) e `diretor` (payload: role vega_chat|machine|task_giver|vega_retro e o pedido no modelo da frota): \
-         viram conversa do Vega que delega aos Diretores.\n\
-         Prefira muitos blocos pequenos e completos a poucos genéricos. Tudo com a fonte (minuto da gravação) no body_md. \
-         Nada inventado: o que não foi dito fica \"a confirmar\".\n\
-         3. Responda com o resumo e a lista dos blocos.",
+         LINK DA TRANSCRIÇÃO: {link}\n\nTRANSCRIÇÃO:\n{transcricao}",
         titulo = texto(pedido, "title"),
         contexto = contexto_em_texto(pedido),
         link = if texto(pedido, "transcript_url").is_empty() { "(não informado)" } else { texto(pedido, "transcript_url") },
+        transcricao = transcricao_na_mensagem(pedido),
     )
 }
 
@@ -614,12 +648,9 @@ async fn executar_no_painel(
 /// O pedido de uma conversa do Vega a partir de um bloco (proposta, Drive, chat, Diretor).
 pub fn pedido_do_bloco(pedido: &Value, b: &Value) -> String {
     format!(
-        "Bloco aprovado pelo Gabriel na página do Edwin (pedido `{pid}` \"{ptitulo}\", bloco `{bid}`, tipo {kind}).\n\
-         TÍTULO: {titulo}\nPLANO:\n{corpo}\nDADOS: {payload}\n\nCONTEXTO DO PEDIDO:\n{contexto}\nTRANSCRIÇÃO: {link}\n\n\
-         Faça no automático, sem pedir confirmação. Você planeja e DELEGA: o trabalho vai para os Diretores (Grok Bots) pelo \
-         fluxo da frota (`pedir_ao_bot_central` com o modelo certo; Docs e Sheets do Drive sempre pelo Diretor, com os Workers). \
-         Quando o trabalho for registrado, grave o andamento do bloco com `edwin_etapa` (bloco `{bid}`, status executando e, no \
-         fim, feito com o link do resultado).",
+        "Bloco aprovado pelo Gabriel (guia do Edwin, seção 13): pedido `{pid}` \"{ptitulo}\", bloco `{bid}`, tipo {kind}. \
+         Planeje e DELEGUE aos Diretores, no automático, e grave o andamento com `edwin_etapa` (bloco `{bid}`).\n\
+         TÍTULO: {titulo}\nPLANO:\n{corpo}\nDADOS: {payload}\n\nCONTEXTO DO PEDIDO:\n{contexto}\nTRANSCRIÇÃO: {link}",
         pid = texto(pedido, "id"),
         ptitulo = texto(pedido, "title"),
         bid = texto(b, "id"),
@@ -630,6 +661,41 @@ pub fn pedido_do_bloco(pedido: &Value, b: &Value) -> String {
         contexto = contexto_em_texto(pedido),
         link = if texto(pedido, "transcript_url").is_empty() { "(na página do Edwin)" } else { texto(pedido, "transcript_url") },
     )
+}
+
+/// Abre a conversa do Vega de um bloco (esforço médio: só delega) e grava o estado do bloco.
+async fn abrir_bloco_do_vega(
+    state: &AppState,
+    pedido: &Value,
+    b: &Value,
+    usuario: Option<&UsuarioDaSessao>,
+) -> Value {
+    let bid = texto(b, "id").to_string();
+    let titulo = texto(b, "title").to_string();
+    let r = rotinas::disparar_conversa_com(
+        state,
+        &format!("Edwin → {titulo}"),
+        &format!("Bloco \"{titulo}\" aprovado na página do Edwin; o Vega planeja e delega aos Diretores."),
+        &pedido_do_bloco(pedido, b),
+        None,
+        Some(opcoes_do_bloco()),
+    )
+    .await;
+    match r {
+        Ok(thread) => {
+            usuarios::atribuir_conversa(&state.pool, thread, usuario).await;
+            chamar(state, "edwin_block_update", json!({ "id": bid, "status": "executando", "thread_id": thread, "result": { "na_fila": false } }))
+                .await
+                .ok();
+            json!({ "id": bid, "status": "executando", "thread_id": thread })
+        }
+        Err(e) => {
+            chamar(state, "edwin_block_update", json!({ "id": bid, "status": "erro", "result": { "erro": e.to_string(), "na_fila": false } }))
+                .await
+                .ok();
+            json!({ "id": bid, "status": "erro", "error": e.to_string() })
+        }
+    }
 }
 
 async fn executar(
@@ -664,6 +730,7 @@ async fn executar(
         })
         .unwrap_or_default();
     let mut saida = Vec::new();
+    let mut do_vega: Vec<Value> = Vec::new();
     for b in blocos {
         let bid = texto(&b, "id").to_string();
         let kind = texto(&b, "kind").to_string();
@@ -688,28 +755,37 @@ async fn executar(
                     saida.push(json!({ "id": bid, "status": "erro", "error": e.to_string() }));
                 }
             }
-            continue;
+        } else {
+            do_vega.push(b);
         }
+    }
+    if !do_vega.is_empty() {
         usuarios::checar_limite_do_vega(&state.pool, usuario.as_ref()).await?;
-        let titulo = texto(&b, "title").to_string();
-        match rotinas::disparar_conversa(
-            &state,
-            &format!("Edwin → {titulo}"),
-            &format!("Bloco \"{titulo}\" aprovado na página do Edwin; o Vega planeja e delega aos Diretores."),
-            &pedido_do_bloco(&pedido, &b),
-            None,
-        )
-        .await
-        {
-            Ok(thread) => {
-                usuarios::atribuir_conversa(&state.pool, thread, usuario.as_ref()).await;
-                chamar(&state, "edwin_block_update", json!({ "id": bid, "status": "executando", "thread_id": thread })).await?;
-                saida.push(json!({ "id": bid, "status": "executando", "thread_id": thread }));
-            }
-            Err(e) => {
-                chamar(&state, "edwin_block_update", json!({ "id": bid, "status": "erro", "result": { "erro": e.to_string() } })).await?;
-                saida.push(json!({ "id": bid, "status": "erro", "error": e.to_string() }));
-            }
+        let mut resto = do_vega.split_off(1);
+        let primeiro = do_vega.remove(0);
+        saida.push(abrir_bloco_do_vega(&state, &pedido, &primeiro, usuario.as_ref()).await);
+        // os outros ficam na fila e abrem depois que o primeiro aqueceu o cache (com o cache quente nada muda)
+        for b in &resto {
+            let bid = texto(b, "id");
+            chamar(
+                &state,
+                "edwin_block_update",
+                json!({ "id": bid, "status": "executando", "result": { "na_fila": true } }),
+            )
+            .await
+            .ok();
+            saida.push(json!({ "id": bid, "status": "executando", "na_fila": true }));
+        }
+        if !resto.is_empty() {
+            let st = state.clone();
+            let ped = pedido.clone();
+            let usuario = usuario.clone();
+            tokio::spawn(async move {
+                for b in resto.drain(..) {
+                    tokio::time::sleep(ESPERA_ENTRE_BLOCOS).await;
+                    abrir_bloco_do_vega(&st, &ped, &b, usuario.as_ref()).await;
+                }
+            });
         }
     }
     chamar(
@@ -736,15 +812,32 @@ async fn atualizar_bloco(
 }
 
 // ---------------------------------------------------------------- Vega (porta interna)
+/// O Vega lê o pedido; a transcrição vem em trecho (`?de=&ate=` em caracteres; sem os dois, o começo), com o total.
 async fn vega_ver(
     State(state): State<AppState>,
     _s: Sessao,
     Path(id): Path<String>,
+    Query(q): Filtros,
 ) -> Result<Json<Value>, AppError> {
     uuid_de(&id)?;
-    Ok(Json(
-        chamar(&state, "edwin_get", json!({ "id": id })).await?,
-    ))
+    let mut p = chamar(&state, "edwin_get", json!({ "id": id })).await?;
+    if let Some(t) = p["transcript_md"].as_str().map(str::to_string) {
+        let n = |k: &str| q.get(k).and_then(|v| v.parse::<usize>().ok());
+        let (de, ate) = (n("de"), n("ate"));
+        let (trecho, total) = trecho_da_transcricao(&t, de, ate);
+        let ini = de.unwrap_or(0).min(total);
+        p["transcript_md"] = json!(trecho);
+        p["transcript_chars"] = json!(total);
+        p["transcript_trecho"] = json!([ini, ini + trecho_len(&p)]);
+    }
+    Ok(Json(p))
+}
+
+fn trecho_len(p: &Value) -> usize {
+    p["transcript_md"]
+        .as_str()
+        .map(|t| t.chars().count())
+        .unwrap_or(0)
 }
 
 async fn vega_gravar_blocos(

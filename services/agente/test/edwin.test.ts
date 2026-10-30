@@ -41,13 +41,17 @@ describe("Edwin: ferramentas do agente de captura", () => {
     assert.equal(ferr("edwin_gravar_blocos").schema.safeParse({ ...ok, blocks: [{ kind: "vender", title: "x" }] }).success, false);
     assert.equal(ferr("edwin_gravar_blocos").schema.safeParse({ request: "abc", blocks: ok.blocks }).success, false);
     assert.equal(ferr("edwin_etapa").schema.safeParse({ block: ID, status: "feito", result: { link: "https://x" } }).success, true);
+    assert.equal(ferr("edwin_ver_pedido").schema.safeParse({ id: ID, de: 0, ate: 30000 }).success, true);
+    assert.equal(ferr("edwin_ver_pedido").schema.safeParse({ id: ID, de: -1 }).success, false);
   });
 
   it("chamam as rotas da porta interna", async () => {
     const { ctx, chamadas } = ctxFalso();
     await ferr("edwin_ver_pedido").executar!(ctx, { id: ID });
+    await ferr("edwin_ver_pedido").executar!(ctx, { id: ID, de: 40000, ate: 60000 });
     await ferr("edwin_gravar_blocos").executar!(ctx, { request: ID, replace: true, blocks: [{ kind: "nota", title: "n" }] });
     await ferr("edwin_etapa").executar!(ctx, { request: ID, step: "planejado" });
-    assert.deepEqual(chamadas.map((c) => `${c.metodo} ${c.caminho}`), [`ler edwin/${ID}`, "escrever edwin/blocos", "escrever edwin/etapa"]);
+    assert.deepEqual(chamadas[1]!.dados, { de: 40000, ate: 60000 });
+    assert.deepEqual(chamadas.map((c) => `${c.metodo} ${c.caminho}`), [`ler edwin/${ID}`, `ler edwin/${ID}`, "escrever edwin/blocos", "escrever edwin/etapa"]);
   });
 });

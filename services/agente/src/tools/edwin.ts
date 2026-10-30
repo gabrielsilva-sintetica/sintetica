@@ -55,11 +55,16 @@ export const EDWIN: ToolDef[] = [
     name: "edwin_ver_pedido",
     class: "read",
     description:
-      "Abre um pedido do Edwin: título, origem, contexto (clientes, projetos e demandas com resumo e pasta do Drive), texto do Gabriel, anexos, partes do áudio, Diretor, linha do tempo, transcrição e os blocos já propostos.",
-    schema: z.strictObject({ id }),
-    descrever: (a) => `Abrindo o pedido do Edwin ${a.id.slice(0, 8)}`,
+      "Abre um pedido do Edwin: título, origem, contexto (clientes, projetos e demandas com resumo e pasta do Drive), texto do Gabriel, anexos, partes do áudio, Diretor, linha do tempo, transcrição e os blocos já propostos. A transcrição vem em trecho (`transcript_chars` traz o total): sem `de` e `ate` é o começo; passe `de` e `ate` (em caracteres, até 30 mil por vez) para ler o resto só quando precisar de um detalhe.",
+    schema: z.strictObject({
+      id,
+      de: z.number().int().min(0).optional().describe("início do trecho da transcrição, em caracteres"),
+      ate: z.number().int().min(1).optional().describe("fim do trecho (até 30 mil caracteres depois do início)"),
+    }),
+    descrever: (a) => `Abrindo o pedido do Edwin ${a.id.slice(0, 8)}${a.de !== undefined ? ` (trecho ${a.de}-${a.ate ?? "…"})` : ""}`,
     async executar(ctx, a) {
-      const data = await ctx.painel.ler(`edwin/${encodeURIComponent(a.id)}`);
+      const { id: pedido, ...trecho } = a;
+      const data = await ctx.painel.ler(`edwin/${encodeURIComponent(pedido)}`, trecho);
       return { data, origem: `edwin_ver_pedido:${a.id}`, resumo: `pedido ${(data as { status?: string })?.status ?? ""}` };
     },
   }),

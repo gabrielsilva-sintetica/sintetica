@@ -47,6 +47,15 @@
 - CLI do Grok 1.10.0: `agentes/grokbot/cli/src/comandos-edwin.js` (`a2a edwin ver|listar|etapa|entregar`).
 - Tela: `apps/painel/features/edwin/` e `app/(painel)/edwin/page.tsx`, com testes em `tests/unit/edwin.test.ts`.
 
+## Custo da API (estudo do chat "Vega: cache da API do Claude", 30/10)
+- O Edwin é o Vega vestido: a persona vai na mensagem, nunca no `system` nem em papel próprio (outra BASE no cache custaria cerca de US$ 0,84 por regravação; lida do cache, cerca de US$ 0,04).
+- As ferramentas `edwin_*` ficam no fim do catálogo, depois das da `main`. A lista não varia por conversa (as ferramentas vêm antes do `system` no cache).
+- O texto fixo do planejamento e do bloco mora no guia do Vega (§13, na BASE); a mensagem leva só os dados.
+- Conversas de bloco rodam com `options.esforco = "medium"` (só delegam); o planejamento fica em alto.
+- Blocos aprovados juntos: o primeiro abre na hora e aquece o cache, os outros abrem 15 s depois (ficam `na_fila` no bloco). Com o cache quente nada muda.
+- Transcrição acima de 40 mil caracteres não vai inteira: a mensagem traz o resumo por tópicos do Diretor, o link e o total; o Edwin lê trechos com `edwin_ver_pedido` (`de` e `ate`, até 30 mil caracteres por vez).
+- Medir: `llm_usage` das conversas `Edwin:%` e `Edwin →%`; a 1ª chamada de cada conversa nova deve vir com `cache_read_tokens` perto de 210 mil.
+
 ## Depois (proposta)
 - O Edwin como agente próprio pela API: hoje é o Vega vestindo o Edwin numa conversa com nome próprio.
 - Registro do Edwin na frota como Especialista, com estação própria na galáxia.

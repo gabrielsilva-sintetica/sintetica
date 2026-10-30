@@ -468,11 +468,12 @@ impl Acumulador {
 /// Conversa aberta pelo próprio painel (rotina do Vega ou botão "Atualizar com o Vega", C2): cria a conversa com nome e
 /// descrição (R12), chama o agente, grava o pedido como mensagem do usuário e lê o turno até o fim em segundo plano.
 /// Devolve o id da conversa e a tarefa do turno (true = terminou sem erro).
-pub(crate) async fn abrir_conversa_do_vega(
+pub(crate) async fn abrir_conversa_do_vega_com(
     state: &AppState,
     titulo: &str,
     descricao: &str,
     pedido: &str,
+    options: Option<Value>,
 ) -> Result<(Uuid, tokio::task::JoinHandle<bool>), AppError> {
     let thread_id: Uuid = sqlx::query_scalar(
         "INSERT INTO painel.chat_threads (title, description) VALUES ($1, $2) RETURNING id",
@@ -481,10 +482,13 @@ pub(crate) async fn abrir_conversa_do_vega(
     .bind(descricao)
     .fetch_one(&state.pool)
     .await?;
-    let corpo = json!({
+    let mut corpo = json!({
         "thread_id": thread_id, "message": { "kind": "user_text", "text": pedido }, "mode": "chat",
         "history": [], "thread_spent_usd": 0.0,
     });
+    if let Some(o) = options {
+        corpo["options"] = o;
+    }
     let resp = chamar_agente(state, "painel-rotina-do-vega", &corpo).await?;
     sqlx::query(
         "INSERT INTO painel.chat_messages (thread_id, role, content) VALUES ($1, 'user', $2)",
@@ -604,7 +608,13 @@ struct PedidoDeAnexo {
 fn nome_no_storage(nome: &str) -> String {
     let limpo: String = nome
         .chars()
-        .map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '-' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
+                c
+            } else {
+                '-'
+            }
+        })
         .collect();
     let limpo = limpo.trim_matches(|c| c == '-' || c == '.');
     let limpo = if limpo.is_empty() { "arquivo" } else { limpo };
@@ -634,7 +644,8 @@ async fn assinar_anexo(
         state.config.radio.storage_key.as_deref(),
     ) else {
         return Err(AppError::Unavailable(
-            "O Storage dos anexos não está configurado (SUPABASE_URL e SUPABASE_SERVICE_KEY)".to_string(),
+            "O Storage dos anexos não está configurado (SUPABASE_URL e SUPABASE_SERVICE_KEY)"
+                .to_string(),
         ));
     };
     let caminho = format!(
@@ -645,7 +656,9 @@ async fn assinar_anexo(
     );
     let r = state
         .http
-        .post(format!("{base}/storage/v1/object/upload/sign/{BUCKET_DE_ANEXOS}/{caminho}"))
+        .post(format!(
+            "{base}/storage/v1/object/upload/sign/{BUCKET_DE_ANEXOS}/{caminho}"
+        ))
         .bearer_auth(chave)
         .header("apikey", chave)
         .json(&json!({}))
@@ -710,7 +723,11 @@ async fn enviar_mensagem(
     let texto = m.text.trim();
     // mensagem só com anexo: o pedido vira "veja o anexo"
     let texto = if texto.is_empty() && !m.attachments.is_empty() {
-        if m.attachments.len() == 1 { "Veja o anexo." } else { "Veja os anexos." }
+        if m.attachments.len() == 1 {
+            "Veja o anexo."
+        } else {
+            "Veja os anexos."
+        }
     } else {
         texto
     };
@@ -979,7 +996,10 @@ mod testes_dos_anexos {
 
     #[test]
     fn nome_no_storage_limpa_acentos_e_espacos_e_mantem_a_extensao() {
-        assert_eq!(nome_no_storage("Relatório de vendas.xlsx"), "Relat-rio-de-vendas.xlsx");
+        assert_eq!(
+            nome_no_storage("Relatório de vendas.xlsx"),
+            "Relat-rio-de-vendas.xlsx"
+        );
         assert_eq!(nome_no_storage("../../etc/passwd"), "etc-passwd");
         assert_eq!(nome_no_storage("???"), "arquivo");
         let longo = format!("{}.pdf", "a".repeat(200));

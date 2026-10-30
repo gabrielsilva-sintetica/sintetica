@@ -1,6 +1,6 @@
 {
-  "sha256": "d35ffc5b0e31156a1f9e047fccc77e21d3b7a7c1571f18e64dad1cdb74bbc1ae",
-  "caracteres": 376053,
+  "sha256": "e1cf8a9b46b662f3ad70f317edaabbc1b70109806f0893d24606c078af66e83b",
+  "caracteres": 377701,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -144,7 +144,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
-      "sha256": "714fa69753b45140ac704e01996599dc984cf9958cf7b7bddde589864b73c417"
+      "sha256": "29a8cb534d37f9510ef9c4aff0a052cdbfb0405abe311d7024737662f01fdbfe"
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "85910831d29c94834057808a57f12275c62e7bd8858bf9269378f7587dbdd9f1"
+      "sha256": "40369979f7dea34161279085aa0a9e00e5335cec0584dc3f2b3444d2df89d7a6"
     }
   ]
 }
