@@ -449,3 +449,35 @@ async fn workers_comandados_por_qualquer_agente() {
         .await;
     assert!(erro.is_err());
 }
+
+/// DeepSeek no fluxo de Workers (2026-10-30): `deepseek_web` entra como worker, com provedor `deepseek` e nome limpo.
+#[tokio::test]
+async fn deepseek_e_worker() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let bot = format!("bot-deepseek-{s}");
+    rpc(
+        &api,
+        "register_grok_bot",
+        json!({ "slug": bot, "name": "Pesquisa", "parent": "grok-task-giver" }),
+    )
+    .await;
+    let w = rpc(
+        &api,
+        "upsert_worker",
+        json!({ "commander": bot, "kind": "deepseek_web", "name": "DeepSeek · Pesquisa de concorrentes",
+                "tab_url": "https://chat.deepseek.com/a/chat/s/teste", "browser": "Chrome do Grok" }),
+    )
+    .await;
+    let (st, v) = tela(&api, Method::GET, "compute?kind=workers", None).await;
+    assert_eq!(st, StatusCode::OK, "{v}");
+    let meu = v["workers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["slug"] == w["slug"])
+        .expect("worker do DeepSeek na lista");
+    assert_eq!(meu["kind"], "deepseek_web");
+    assert_eq!(meu["provider"], "deepseek");
+    assert_eq!(meu["name"], "Pesquisa de concorrentes");
+}

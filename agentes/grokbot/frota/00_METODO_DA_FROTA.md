@@ -74,13 +74,18 @@ Progresso longo vai com `a2a progresso` a cada 5 minutos, como sempre.
 - O slug automático é `<slug do bot>--<tipo>--<nome em kebab-case>`. Renomeou na ferramenta? Rode `a2a bot agente upsert` de novo com `--slug` (o mesmo) e o `--nome` novo.
 
 ## 6. Agentes de navegador = computação barata
-O Grok, o Gemini, o ChatGPT e o Claude na web têm cota própria, separada das horas e créditos dos coders. Use-os para:
+O Grok, o Gemini, o ChatGPT, o Claude e o **DeepSeek** na web têm cota própria, separada das horas e créditos dos coders. Use-os para:
 - geração de imagem e vídeo, na faixa do contrato 11: Gemini para 4K e animação complexa, ChatGPT para peça elaborada, Grok para volume;
 - apps, scripts e códigos simples;
 - pesquisa;
 - texto.
 
-Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|claude_web`), com o título do chat no `--nome` e o link no `--ref`. Arquivo pesado vai para o Drive, só o link no banco.
+**DeepSeek (chat.deepseek.com) é o worker gratuito e sem limite de uso.** Ele fica logado numa das contas do Grok Machine, na janela normal (conta `deepseek-1` em `a2a contas`).
+- Use-o primeiro para texto, pesquisa, raciocínio longo, revisão, resumo, tradução, e scripts e códigos simples. Tudo que não precise de imagem ou vídeo vai para ele antes dos outros chats.
+- Ele não gera imagem nem vídeo: isso continua com o Gemini, o ChatGPT e o Grok.
+- Registre com `a2a worker upsert --tipo deepseek_web --nome "<título do chat>" --url <link do chat> --navegador "<navegador e desktop>"`.
+
+Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|claude_web|deepseek_web`), com o título do chat no `--nome` e o link no `--ref`. Arquivo pesado vai para o Drive, só o link no banco.
 
 ## 7. Cursor Cloud (VM temporária do Cursor)
 - API v1 em `https://api.cursor.com` com `Authorization: Bearer $CURSOR_API_KEY`:
@@ -114,7 +119,7 @@ O painel mede a velocidade real a partir do que os bots gravam: `GET /v1/painel/
 - **Registre o que as páginas VMs e Workers mostram:** `a2a bot agente upsert … --metadados '{...}'`, com os campos de `docs/integracoes/painel-vms-e-workers.md` §4:
   - máquina: `machine`, `gpu`, `host`;
   - Cursor: `via` (api, navegador, cli ou origin), `repo`, `branch`;
-  - chat no navegador (worker): use `a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|claude_web|other --nome "<título do chat>" --url <guia> --navegador "<navegador e desktop>" --host <máquina>`. O comandante é você (ou `--comandante <slug>`). Mesmo título em outra guia vira outro worker. Feche com `--aposentar`.
+  - chat no navegador (worker): use `a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|deepseek_web|claude_web|other --nome "<título do chat>" --url <guia> --navegador "<navegador e desktop>" --host <máquina>`. O comandante é você (ou `--comandante <slug>`). Mesmo título em outra guia vira outro worker. Feche com `--aposentar`.
 
 ## 7b2. Rádio da galáxia (quem escreve: VEGA Chat)
 O painel toca o "rádio" de cada corpo e de cada nave: falas curtas de gente conversando, em pt-BR e inglês.

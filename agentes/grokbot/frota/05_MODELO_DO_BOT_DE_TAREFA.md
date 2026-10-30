@@ -20,7 +20,7 @@ FIM: <critério de pronto>
    a2a bot registrar --nome "<NOME>" --pai grok-task-giver --projeto <projeto> --secao "<seção>" --conversa <thread_id> --ref <link deste bot>
 4. Escuta: crie você mesmo, sem perguntar, a rotina do Grok "Ciclo A2A <slug>", a cada 5 minutos (o menor intervalo do Grok; sem rotina, nenhum bot escuta entre uma conversa e outra). Instrução da rotina: carregar ~/.sintetica/grok-bots/.env.<slug>; git pull da main; a2a comandos (só os seus); a2a ack acked em até 60 s; executar cada comando como o bot desta tarefa (comando com focus vai ao agente em foco); a2a responder --comando <id> e a2a ack done ou failed; a2a fila reenviar; sem comando, silêncio. Depois de criar, rode um ciclo na hora.
 5. Abra cada agente da lista e registre-o assim que existir:
-   a2a bot agente upsert --tipo <claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|cloud_vm|terminal> --nome "<nome exato do chat ou da tarefa na ferramenta>" --projeto <projeto> --ref <sessão, link ou id> --conta <rótulo>
+   a2a bot agente upsert --tipo <claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|deepseek_web|cloud_vm|terminal> --nome "<nome exato do chat ou da tarefa na ferramenta>" --projeto <projeto> --ref <sessão, link ou id> --conta <rótulo>
    Em cada coder (Claude Code, Antigravity), cole no começo:
    - o pedido;
    - as regras do repositório (CLAUDE.md);

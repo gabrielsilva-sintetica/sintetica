@@ -19,7 +19,7 @@
       "properties": {
         "agent": { "type": "string", "description": "slug do agente que recebe (ex.: grok-bot-1)" },
         "run_id": { "type": ["string", "null"], "format": "uuid", "description": "execução alvo, quando o comando fala com uma sessão em andamento" },
-        "tool": { "type": "string", "enum": ["claude_code", "antigravity", "gpt", "cursor_cloud", "colab", "shell", "claude_web", "chatgpt_web", "gemini_web", "grok_web", "cloud_vm", "terminal", "grok_bot", "other"], "description": "qual ferramenta, dentro do computador do Grok, executa" }
+        "tool": { "type": "string", "enum": ["claude_code", "antigravity", "gpt", "cursor_cloud", "colab", "shell", "claude_web", "chatgpt_web", "gemini_web", "grok_web", "deepseek_web", "cloud_vm", "terminal", "grok_bot", "other"], "description": "qual ferramenta, dentro do computador do Grok, executa" }
       }
     },
     "kind": {

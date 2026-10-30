@@ -97,7 +97,7 @@ export const FROTA: ToolDef[] = [
     name: "ver_frota",
     class: "read",
     description:
-      "Mostra a frota do Grok: os Grok Bots (papel machine, task_giver, vega_chat, vega_retro, task_bot ou legacy; seção no Grok; quando foi visto) e tudo o que cada um opera (chats do Claude e do Antigravity, Cloud Agents do Cursor, VMs, Gemini/ChatGPT/Grok/Claude no navegador, terminais), com projeto, onde roda, provedor, ref real (link ou id), conta, execução atual e última mensagem. Use antes de falar com um agente e para achar o slug certo.",
+      "Mostra a frota do Grok: os Grok Bots (papel machine, task_giver, vega_chat, vega_retro, task_bot ou legacy; seção no Grok; quando foi visto) e tudo o que cada um opera (chats do Claude e do Antigravity, Cloud Agents do Cursor, VMs, Gemini/ChatGPT/Grok/Claude/DeepSeek no navegador, terminais), com projeto, onde roda, provedor, ref real (link ou id), conta, execução atual e última mensagem. Use antes de falar com um agente e para achar o slug certo.",
     schema: esquemaFrota,
     descrever: (a) => `Vendo a frota do Grok${a.project ? ` do projeto ${a.project}` : ""}${a.bot ? ` (bot ${a.bot})` : ""}`,
     async executar(ctx, a) {
@@ -128,7 +128,7 @@ export const FROTA: ToolDef[] = [
     name: "falar_com_agente",
     class: "internal_write",
     description:
-      "Manda uma mensagem a qualquer agente da frota (chat do Claude, do Antigravity, Cloud Agent do Cursor, VM, Gemini/ChatGPT/Grok/Claude no navegador, terminal, ou um Grok Bot). Vai como comando ao Grok Bot que hospeda o agente, com um pré-prompt que diz a quem levar e como responder; a resposta volta para esta conversa (ver_conversa_com_agente). Numa conversa focada num agente, tudo o que o Gabriel pede para ele passa por aqui.",
+      "Manda uma mensagem a qualquer agente da frota (chat do Claude, do Antigravity, Cloud Agent do Cursor, VM, Gemini/ChatGPT/Grok/Claude/DeepSeek no navegador, terminal, ou um Grok Bot). Vai como comando ao Grok Bot que hospeda o agente, com um pré-prompt que diz a quem levar e como responder; a resposta volta para esta conversa (ver_conversa_com_agente). Numa conversa focada num agente, tudo o que o Gabriel pede para ele passa por aqui.",
     schema: esquemaFalar,
     descrever: (a) => `Falando com ${a.agent}: ${a.text}`,
     async executar(ctx, a) {
@@ -179,7 +179,7 @@ export const FROTA: ToolDef[] = [
     name: "ver_maquinas_e_workers",
     class: "read",
     description:
-      "Máquinas que executam código (máquina do Grok, Cloud Agents do Cursor e chats do Origin, VMs do Colab, CLI local) com provedor, estado, máquina, GPU, repositório, branch e última execução; sessões do Colab; e workers (chats em guias de navegador: Claude, ChatGPT, Gemini, Grok) com navegador, host, guia e bot pai. Use para escolher onde rodar um trabalho e para responder o que está ligado agora.",
+      "Máquinas que executam código (máquina do Grok, Cloud Agents do Cursor e chats do Origin, VMs do Colab, CLI local) com provedor, estado, máquina, GPU, repositório, branch e última execução; sessões do Colab; e workers (chats em guias de navegador: Claude, ChatGPT, Gemini, Grok, DeepSeek) com navegador, host, guia e bot pai. Use para escolher onde rodar um trabalho e para responder o que está ligado agora.",
     schema: z.strictObject({
       kind: z.enum(["vms", "workers"]).optional().describe("só máquinas ou só workers (padrão: tudo)"),
       project: slugProjeto.optional(),

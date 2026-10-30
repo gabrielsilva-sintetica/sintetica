@@ -69,7 +69,7 @@ Exemplo real:
 ```
 
 ### 2.3 `workers[]`: chats em guias de navegador
-Entram `claude_web`, `chatgpt_web`, `gemini_web`, `grok_web` e qualquer agente com `surface = browser` que não seja máquina (ex.: o navegador embutido de um agente).
+Entram `claude_web`, `chatgpt_web`, `gemini_web`, `grok_web`, `deepseek_web` (DeepSeek, provedor `deepseek`, desde 2026-10-30) e qualquer agente com `surface = browser` que não seja máquina (ex.: o navegador embutido de um agente).
 
 | Campo | O que é |
 |---|---|

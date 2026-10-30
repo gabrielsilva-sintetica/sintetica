@@ -3,7 +3,7 @@
 // post_system_notice, list_system_notices.
 //   a2a bot registrar [--slug <s>] [--nome <n>] [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--pai <slug>]
 //                     [--projeto <slug>] [--secao "<seção no Grok>"] [--conversa <thread_id>] [--ref <link do bot>] [--descricao <t>]
-//   a2a bot agente upsert --tipo claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|cloud_vm|terminal|other
+//   a2a bot agente upsert --tipo claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|deepseek_web|cloud_vm|terminal|other
 //                     --nome "<nome exato do chat ou da tarefa>" [--projeto <slug>] [--ref <link ou id>] [--conta <rótulo>]
 //                     [--onde desktop_app|cli|browser|cloud_vm|colab_vm|api] [--status online|idle|busy|offline|error] [--aposentar] [--slug <s>]
 //   a2a frota [--projeto <slug>] [--bot <slug>] [--aposentados]
@@ -12,7 +12,7 @@
 //   a2a falar --agente <slug> | --papel <papel>  --texto "..." [--intencao ...] [--conversa <thread_id>] [--contexto <json>]
 //   a2a aviso update_started|update_done|update_failed|info [--titulo <t>] [--corpo <t>] [--sem-broadcast]
 //   a2a avisos [--horas <n>]
-//   a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|claude_web|other --nome "<título do chat>" --url <guia>
+//   a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|claude_web|deepseek_web|other --nome "<título do chat>" --url <guia>
 //             --navegador "<Chrome do Grok…>" [--host <máquina>] [--comandante <slug>] [--conta <rótulo>] [--projeto <slug>] [--aposentar]
 //   a2a radio pendentes [--minutos 5]            (corpos e rotas com tráfego novo, com os dados, para escrever o rádio)
 //   a2a radio gravar --json '{"de":"<slug>","para":"<slug|vazio>","projeto":"<slug>","falas":[{"quem","texto","texto_en"}]}'
@@ -79,7 +79,7 @@ async function bot(ctx, positional, flags) {
     if (flags.aposentar) p.retired = true;
     if (!p.bot) p.bot = eu;
     if (!p.name) throw new ErroDeUso('Informe --nome com o nome exato do chat, da tarefa ou da sessão, como aparece na ferramenta (a ferramenta vai em --tipo).');
-    if (!p.kind) throw new ErroDeUso('Informe --tipo (claude_code, antigravity, cursor_cloud, colab, claude_web, chatgpt_web, gemini_web, grok_web, cloud_vm, terminal ou other).');
+    if (!p.kind) throw new ErroDeUso('Informe --tipo (claude_code, antigravity, cursor_cloud, colab, claude_web, chatgpt_web, gemini_web, grok_web, deepseek_web, cloud_vm, terminal ou other).');
     return await escrever(ctx, 'upsert_hosted_agent', p, (x) => ctx.client.upsertHostedAgent(x));
   }
   if (acao === 'listar') return await frota(ctx, flags);

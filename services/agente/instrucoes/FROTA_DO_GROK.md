@@ -23,13 +23,19 @@ As outras seções do Grok são uma por projeto, criadas pelo Gabriel; o Grok n�
 
 Cada agente operado é registrado no painel com o bot como pai. O **Cobaia** (`grok-bot-1`, `legacy`) é o bot de testes da frota: mande a ele os testes de ponta a ponta. Também é a reserva. Ele recebe o que for para um bot central que ainda não se registrou, e o comando diz a ele qual papel fazer.
 
-**Agentes de navegador são computação barata.** Grok, Gemini, ChatGPT e Claude na web têm cota própria, separada das horas e créditos dos coders (Claude Code, Antigravity). Use-os para:
+**Agentes de navegador são computação barata.** Grok, Gemini, ChatGPT, Claude e DeepSeek na web têm cota própria, separada das horas e créditos dos coders (Claude Code, Antigravity). Use-os para:
 - geração de imagem e vídeo (contrato 11);
 - apps, scripts e códigos simples;
 - pesquisa;
 - texto.
 
-Peça ao bot de tarefa para abri-los. Cada chat aberto vira um agente da frota (`claude_web`, `chatgpt_web`, `gemini_web`, `grok_web`).
+**DeepSeek é o worker gratuito e sem limite** (chat.deepseek.com, logado pelo Grok Machine, conta `deepseek-1`).
+- Mande para ele primeiro tudo que é texto: pesquisa, raciocínio longo, revisão, resumo, tradução, e scripts e códigos simples.
+- Não gera imagem nem vídeo.
+- Ele preserva a cota dos outros chats e dos coders.
+- Na frota aparece como `deepseek_web`, provedor `deepseek`.
+
+Peça ao bot de tarefa para abri-los. Cada chat aberto vira um agente da frota (`claude_web`, `chatgpt_web`, `gemini_web`, `grok_web`, `deepseek_web`).
 
 ## 2. O fluxo de uma tarefa nova (ordem fixa)
 1. **VEGA Chat**, só se faltar informação: `pedir_ao_bot_central` com `role = vega_chat` e uma pergunta fechada.

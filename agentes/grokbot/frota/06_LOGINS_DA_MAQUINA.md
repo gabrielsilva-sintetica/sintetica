@@ -18,6 +18,7 @@
 | Antigravity | conta Google da Sintetica | `agy --version` e abrir o app | login no app |
 | Cursor (app, CLI e Cloud Agents) | conta Gabriel Silva (plano Super, painel em grok.com/dashboard) | `curl -s -H "Authorization: Bearer $CURSOR_API_KEY" https://api.cursor.com/v1/me` | `CURSOR_API_KEY` (chave `sintetica-painel-cloud-agents`, sem expiração); app: login no Cursor |
 | xAI / Grok (navegador e API) | conta Gabriel Silva (SuperGrok) | abrir grok.com logado; API: `XAI_API_KEY` quando existir | login no navegador |
+| DeepSeek (navegador) | `deepseek-1` (uma das contas Google do Grok Machine; gratuito e sem limite) | abrir chat.deepseek.com logado | login pelo Google na janela normal; manter sempre logado |
 | ChatGPT (navegador) | `gpt-pessoal` (conta pessoal do ChatGPT do Gabriel; linha `gpt-plus-1` em `a2a contas`; não é a conta da Sintetica) | abrir chatgpt.com logado | login no navegador, na janela normal |
 | GPT de desktop: Codex CLI | `gpt-pessoal` (conta pessoal do ChatGPT do Gabriel, linha `gpt-plus-1`; plano, não API) | `codex login status` mostra "Logged in using ChatGPT" | `codex login` pelo navegador da máquina, na janela normal (o login por código de dispositivo está desligado nessa conta); rode sempre com `env -u OPENAI_API_KEY` |
 | Gemini (navegador) | conta Google da Sintetica | abrir gemini.google.com logado | login no navegador |
