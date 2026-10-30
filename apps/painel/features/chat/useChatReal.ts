@@ -273,7 +273,7 @@ export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string |
       const publicarAtividade = (t: Turno, pensando: boolean) =>
         setAtividades((prev) => ({
           ...prev,
-          [id]: { layer: t.layer, model: t.model, effort: t.effort, delegated: t.delegated, pensando, tools: t.tools, roteamento: t.roteamento },
+          [id]: { layer: t.layer, model: t.model, effort: t.effort, delegated: t.delegated, pensando, tools: t.tools, subagentes: t.subagentes, roteamento: t.roteamento },
         }));
       publicarAtividade(turno, true);
 
@@ -284,6 +284,7 @@ export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string |
           content: t.texto,
           layer: t.layerDoTexto,
           toolCalls: t.tools,
+          subagentes: t.subagentes,
           confirmation: t.confirmacao ?? m.confirmation,
         }));
         publicarAtividade(t, !t.fim && !t.erro);
@@ -313,7 +314,7 @@ export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string |
       if (!vivo.current) return;
 
       const removerEmBranco = (l: ChatMessage[]) =>
-        l.filter((m) => !(m.id === asstId && m.content.trim() === '' && !m.confirmation && !(m.toolCalls && m.toolCalls.length) && m.status !== 'error'));
+        l.filter((m) => !(m.id === asstId && m.content.trim() === '' && !m.confirmation && !(m.toolCalls && m.toolCalls.length) && !(m.subagentes && m.subagentes.length) && m.status !== 'error'));
 
       switch (desfecho.tipo) {
         case 'concluido': {

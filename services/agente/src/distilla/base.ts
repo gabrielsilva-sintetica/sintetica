@@ -1,0 +1,130 @@
+// BASE do Distilla (subagente de front-end do Vega) e o índice de busca do repositório dele (agentes/distilla).
+// A BASE é pequena e cacheável: o método, as memórias de aplicação, a malha de design e o que o painel exige do front.
+// O resto do repositório (319 MDs, ~4 MB) vira o índice: o Distilla busca só o que precisa (tokens enxutos).
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+
+/** Ordem fixa da BASE do Distilla. Mudar a ordem ou o texto invalida o cache de prompt das invocações. */
+export const ARQUIVOS_DA_BASE_DISTILLA = [
+  "agentes/distilla/DISTILLA.md",
+  "agentes/distilla/memorias/APLICACOES.md",
+  "agentes/distilla/MANIFESTO.md",
+  "agentes/distilla/agente/especificacao.md",
+  "agentes/distilla/topicos/30-mapa-de-evidencias-e-indice.md",
+  "agentes/distilla/design/mapa.md",
+  "agentes/distilla/toolkits/README.md",
+  "agentes/distilla/toolkits/direcao-de-design/brief-de-design.md",
+  "agentes/distilla/toolkits/direcao-de-design/espinha-de-tokens.md",
+  "agentes/distilla/toolkits/direcao-de-design/taxonomia-de-componentes.md",
+  "agentes/distilla/toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md",
+  "agentes/distilla/35_licoes_aplicacao_rodadas_5_6.md",
+  "painel/contratos/09_identidade_visual_e_front.md",
+  "painel/contratos/11_geracao_de_midia_e_frontend.md",
+  "docs/integracoes/pecas-visuais.md",
+] as const;
+
+const CABECALHO =
+  "Você é o Distilla, o subagente de front-end do Vega (painel A2A da Sintetica Solutions). Abaixo estão o seu método (DISTILLA.md), as memórias de como o seu conhecimento já foi aplicado, o mapa do seu repositório de front-end, os modelos de prompt e o que o painel exige do front. " +
+  "O resto do repositório está no índice: use buscar_conhecimento e ler_conhecimento. Escreva em português do Brasil.";
+
+/** Seções que precisam estar na BASE do Distilla. O build falha se faltar alguma. */
+const SECOES_OBRIGATORIAS: Record<string, string[]> = {
+  "agentes/distilla/DISTILLA.md": ["## 4. O polimento 5x", "## 5. Os três geradores ao mesmo tempo", "## 6. Mini prompt-lens", "## 9. Formato de cada rodada", "## 10. Peças de altíssimo nível"],
+};
+
+export interface ResultadoDaBaseDistilla {
+  texto: string;
+  sha256: string;
+  caracteres: number;
+  arquivos: { caminho: string; sha256: string }[];
+}
+
+function sha(t: string): string {
+  return createHash("sha256").update(t, "utf8").digest("hex");
+}
+
+function lerTexto(arquivo: string): string {
+  // Mesmo conteúdo, mesmos bytes em qualquer máquina: sem BOM, fim de linha LF.
+  return readFileSync(arquivo, "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
+}
+
+export function montarBaseDoDistilla(raiz: string): ResultadoDaBaseDistilla {
+  const arquivos: ResultadoDaBaseDistilla["arquivos"] = [];
+  const partes = ARQUIVOS_DA_BASE_DISTILLA.map((rel) => {
+    const txt = lerTexto(path.join(raiz, rel));
+    for (const secao of SECOES_OBRIGATORIAS[rel] ?? []) {
+      if (!txt.includes(secao)) throw new Error(`BASE do Distilla sem a seção obrigatória de ${rel}: "${secao}"`);
+    }
+    arquivos.push({ caminho: rel, sha256: sha(txt) });
+    return `<arquivo caminho="${rel}">\n${txt}\n</arquivo>`;
+  });
+  const texto = `${CABECALHO}\n\n${partes.join("\n\n")}`;
+  return { texto, sha256: sha(texto), caracteres: texto.length, arquivos };
+}
+
+// ---------------------------------------------------------------- índice do conhecimento
+/** Um pedaço de um MD: o arquivo (relativo a agentes/distilla), o título da seção e o texto. */
+export interface Pedaco {
+  arquivo: string;
+  secao: string;
+  texto: string;
+}
+
+export interface Conhecimento {
+  /** Arquivo inteiro por caminho (relativo a agentes/distilla). */
+  arquivos: Record<string, string>;
+  pedacos: Pedaco[];
+}
+
+const PASTAS_FORA = new Set(["node_modules", ".git", "webstar_raw", "repos_ref", ".next", "dist"]);
+const TAMANHO_DO_PEDACO = 3500;
+
+function listarMds(pasta: string, raiz: string, saida: string[]): void {
+  for (const nome of readdirSync(pasta)) {
+    if (PASTAS_FORA.has(nome)) continue;
+    const cheio = path.join(pasta, nome);
+    const st = statSync(cheio);
+    if (st.isDirectory()) listarMds(cheio, raiz, saida);
+    else if (nome.endsWith(".md")) saida.push(path.relative(raiz, cheio).split(path.sep).join("/"));
+  }
+}
+
+/** Corta um MD pelos títulos `#`/`##`/`###`; seção longa vira mais de um pedaço. */
+export function pedacosDe(arquivo: string, texto: string): Pedaco[] {
+  const saida: Pedaco[] = [];
+  let secao = arquivo;
+  let atual: string[] = [];
+  const fechar = (): void => {
+    const corpo = atual.join("\n").trim();
+    atual = [];
+    if (!corpo) return;
+    for (let i = 0; i < corpo.length; i += TAMANHO_DO_PEDACO) saida.push({ arquivo, secao, texto: corpo.slice(i, i + TAMANHO_DO_PEDACO) });
+  };
+  for (const linha of texto.split("\n")) {
+    const t = /^#{1,3}\s+(.+)/.exec(linha);
+    if (t) {
+      fechar();
+      secao = t[1]!.trim();
+    }
+    atual.push(linha);
+  }
+  fechar();
+  return saida;
+}
+
+/** Lê todos os MDs de agentes/distilla (fora clones e material bruto) e monta o índice. */
+export function montarConhecimento(raiz: string): Conhecimento {
+  const pasta = path.join(raiz, "agentes", "distilla");
+  const lista: string[] = [];
+  listarMds(pasta, pasta, lista);
+  lista.sort();
+  const arquivos: Record<string, string> = {};
+  const pedacos: Pedaco[] = [];
+  for (const rel of lista) {
+    const txt = lerTexto(path.join(pasta, rel));
+    arquivos[rel] = txt;
+    pedacos.push(...pedacosDe(rel, txt));
+  }
+  return { arquivos, pedacos };
+}

@@ -21,6 +21,8 @@ COPY painel/contratos/*.md ./painel/contratos/
 COPY docs/integracoes/*.md ./docs/integracoes/
 COPY docs/ambiente/*.md ./docs/ambiente/
 COPY services/agente/instrucoes ./services/agente/instrucoes
+# D3: o Distilla (BASE e índice saem dos MDs de agentes/distilla no base:build)
+COPY agentes/distilla ./agentes/distilla
 COPY package.json package-lock.json ./
 COPY apps/painel/package.json ./apps/painel/
 COPY packages/contracts/package.json ./packages/contracts/
@@ -46,6 +48,7 @@ COPY services/agente/package.json ./services/agente/
 RUN npm ci --omit=dev --workspace=services/agente && npm cache clean --force
 COPY --from=agente /repo/services/agente/dist ./services/agente/dist
 COPY --from=agente /repo/services/agente/base/BASE.txt ./services/agente/base/BASE.txt
+COPY --from=agente /repo/services/agente/base/DISTILLA_BASE.txt /repo/services/agente/base/DISTILLA_CONHECIMENTO.json ./services/agente/base/
 COPY --from=api /src/target/release/painel-api /usr/local/bin/painel-api
 COPY --from=api /src/target/release/criar-usuario /usr/local/bin/criar-usuario
 # flyctl dentro da máquina: o agente publica o próprio painel (FLY_API_TOKEN vem dos segredos).

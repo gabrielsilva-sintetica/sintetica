@@ -11,6 +11,7 @@ import { CLIENTES } from "./clientes.ts";
 import { CONVERSA } from "./conversa.ts";
 import { FROTA } from "./frota.ts";
 import { TERMINAL } from "./terminal.ts";
+import { DISTILLA } from "./distilla.ts";
 import { ErroDeFerramenta, type ToolCtx, type ToolDef, type ToolOutput } from "./tipos.ts";
 
 // ---------- pedaços de esquema reutilizados ----------
@@ -616,6 +617,8 @@ export const CATALOGO: readonly ToolDef[] = [
   ...CLIENTES,
   // D1: frota do Grok (no fim, para não mexer na ordem das anteriores)
   ...FROTA,
+  // D3: o Distilla, subagente de front-end (no fim, pelo mesmo motivo)
+  ...DISTILLA,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

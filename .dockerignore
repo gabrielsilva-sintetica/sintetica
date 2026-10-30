@@ -25,6 +25,8 @@
 !services/painel-api
 !infra/start.sh
 !agentes/grokbot/cli
+# D3: o conhecimento do Distilla (só os MDs; clones e material bruto ficam fora)
+!agentes/distilla/**/*.md
 **/target
 **/target-*
 **/node_modules

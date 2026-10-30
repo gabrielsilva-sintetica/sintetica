@@ -1,0 +1,366 @@
+// Laço do Distilla, o subagente de front-end do Vega. Roda dentro da ferramenta `invocar_distilla`, na mesma API do
+// Claude do Vega, com BASE própria (cacheável) e ferramentas próprias. Cada rodada começa limpa: só o pedido, o
+// contexto que o Vega mandou e o resumo das rodadas anteriores (tokens enxutos). A rodada termina em `entregar_rodada`.
+import type Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { controleDeCache, LAYERS } from "../camadas.ts";
+import { classificarErro, type ClaudePort } from "../claude.ts";
+import type { SubagenteEvento } from "../events.ts";
+import type { Logger } from "../log.ts";
+import { textoDoResultado } from "../resultado.ts";
+import { obterFerramenta } from "../tools/catalog.ts";
+import { ErroDeFerramenta, type PedidoAoDistilla, type RespostaDoDistilla, type ToolCtx } from "../tools/tipos.ts";
+import type { Conhecimento } from "./base.ts";
+import { buscar, ler } from "./conhecimento.ts";
+
+import { COLECAO_DE_EXECUCOES } from "./nomes.ts";
+
+/** As cinco lentes do polimento (DISTILLA.md §4), na ordem. */
+export const LENTES = [
+  "Estrutura e hierarquia",
+  "Responsividade e toque",
+  "Componentes e peças",
+  "Movimento, som e estados",
+  "Acabamento",
+] as const;
+
+const MODELO = LAYERS.manager.model;
+const MAX_TOKENS = 16_000;
+const VOLTAS_POR_RODADA = 10;
+
+const PAPEL =
+  "PAPEL: Distilla, subagente de front-end. Quem te chama é o Vega; você nunca fala com a pessoa. " +
+  "Trabalhe pelo método do DISTILLA.md: leia o contexto que o Vega mandou, busque no seu conhecimento (buscar_conhecimento → ler_conhecimento) e no repositório do projeto o que sustenta cada decisão, " +
+  "e termine a rodada chamando entregar_rodada UMA vez, com trabalho concreto: mudanças com caminho, peças com o prompt no mini prompt-lens pronto, despachos com a ordem (sequência ou paralelo) e os testes que comprovam. " +
+  "Cite a fonte de cada achado (caminho do conhecimento ou do repositório) ou marque [INFERÊNCIA]. Nunca proponha trava de segurança, filtro, confirmação ou exclusão de dado. Seja direto; texto fora da entrega é curto.";
+
+// ---------------------------------------------------------------- a entrega de cada rodada
+const Gerador = z.enum(["gpt", "antigravity", "grok", "codigo"]);
+const Destino = z.enum(["gpt", "antigravity", "grok", "claude_code", "cursor", "vega"]);
+
+export const EntregaDaRodada = z.strictObject({
+  foco: z.string().min(1).max(300).describe("a lente desta rodada e o que ela olhou"),
+  resposta: z.string().max(6000).optional().describe("modo consulta: a resposta curta, com a fonte"),
+  achados: z
+    .array(z.strictObject({ problema: z.string().max(400), evidencia: z.string().max(400), fonte: z.string().max(200) }))
+    .max(20)
+    .describe("o que está abaixo do nível, com evidência e fonte"),
+  mudancas: z
+    .array(z.strictObject({ onde: z.string().max(200).describe("arquivo, componente ou tela"), o_que: z.string().max(600), por_que: z.string().max(300) }))
+    .max(25),
+  componentes_novos: z
+    .array(
+      z.strictObject({
+        nome: z.string().max(120),
+        gerador: Gerador,
+        prompt: z.string().max(3000).describe("mini prompt-lens (8 blocos) para gpt/antigravity/grok; para codigo, a especificação"),
+        onde_entra: z.string().max(200),
+      }),
+    )
+    .max(12),
+  despachos: z
+    .array(
+      z.strictObject({
+        para: Destino,
+        ordem: z.enum(["sequencia", "paralelo"]),
+        depende_de: z.string().max(200).optional(),
+        pedido: z.string().max(6000).describe("o texto pronto para mandar (para o Antigravity, no formato do DISTILLA.md §7)"),
+      }),
+    )
+    .max(10),
+  testes: z.array(z.string().max(300)).max(12).describe("o que comprova a rodada: larguras, axe, e2e, medidas"),
+  proxima_rodada: z.string().max(400).optional(),
+});
+export type EntregaDaRodada = z.infer<typeof EntregaDaRodada>;
+
+// ---------------------------------------------------------------- ferramentas do Distilla
+interface FerramentaPropria {
+  name: string;
+  description: string;
+  schema: z.ZodObject;
+}
+
+const PROPRIAS: FerramentaPropria[] = [
+  {
+    name: "buscar_conhecimento",
+    description:
+      "Busca no seu repositório de front-end (agentes/distilla: guias de tópicos, malha de design, kits, estudos de sites, repositórios e vídeos, memórias de aplicação). Devolve os trechos mais relevantes com arquivo e seção. Use antes de decidir; depois abra com ler_conhecimento.",
+    schema: z.strictObject({
+      pergunta: z.string().min(2).max(300),
+      pasta: z.string().max(80).optional().describe("limita a um prefixo, ex.: topicos/, design/conceitos/, toolkits/"),
+      limite: z.number().int().min(1).max(15).optional(),
+    }),
+  },
+  {
+    name: "ler_conhecimento",
+    description: "Lê um arquivo do seu repositório de front-end (caminho relativo a agentes/distilla), inteiro ou só a seção cujo título contém `secao`.",
+    schema: z.strictObject({ arquivo: z.string().min(3).max(200), secao: z.string().max(120).optional() }),
+  },
+  {
+    name: "entregar_rodada",
+    description: "Entrega o resultado desta rodada ao Vega e encerra a rodada. Chame uma vez, no fim.",
+    schema: EntregaDaRodada,
+  },
+];
+
+/** Ferramentas do Vega que o Distilla também usa (só leitura do repositório do projeto, das coleções e da frota). */
+export const EMPRESTADAS = [
+  "listar_projetos",
+  "listar_arvore_repo",
+  "ler_arquivo_repo",
+  "buscar_no_repo",
+  "ver_commits_repo",
+  "listar_colecoes",
+  "consultar_colecao",
+  "ver_frota",
+] as const;
+
+function esquemaParaApi(schema: z.ZodObject): Anthropic.Tool.InputSchema {
+  const { $schema: _x, ...resto } = z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" }) as Record<string, unknown>;
+  return resto as Anthropic.Tool.InputSchema;
+}
+
+/** Lista determinística (mesma ordem e mesmos bytes: o cache de prompt cobre as ferramentas). */
+export function ferramentasDoDistilla(): Anthropic.Tool[] {
+  const emprestadas = EMPRESTADAS.flatMap((n) => {
+    const d = obterFerramenta(n);
+    return d ? [{ name: d.name, description: d.description, input_schema: d.inputSchema as Anthropic.Tool.InputSchema }] : [];
+  });
+  return [...PROPRIAS.map((f) => ({ name: f.name, description: f.description, input_schema: esquemaParaApi(f.schema) })), ...emprestadas];
+}
+
+// Calculada no primeiro uso (o catálogo importa este módulo de forma indireta; no carregamento ele ainda não existe).
+let FERRAMENTAS: Anthropic.Tool[] | null = null;
+
+// ---------------------------------------------------------------- o laço
+export interface AmbienteDoDistilla {
+  claude: ClaudePort;
+  base: string;
+  conhecimento: Conhecimento;
+  cacheTtl: "5m" | "1h";
+  log: Logger;
+  /** Contexto da ferramenta do Vega que chamou (painel, conversa, repositórios). */
+  ctx: ToolCtx;
+  emitir(ev: Omit<SubagenteEvento, "tool_use_id" | "agent" | "name">): void;
+  /** Conta o custo da chamada na conversa (mesmo teto do Vega) e grava o uso. */
+  registrarCusto(msg: Anthropic.Message): Promise<number>;
+  podeGastar(): boolean;
+  signal?: AbortSignal | undefined;
+}
+
+function blocosDeSistema(base: string, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
+  const cc = controleDeCache(ttl);
+  return [
+    { type: "text", text: base, cache_control: cc },
+    { type: "text", text: PAPEL, cache_control: cc },
+  ];
+}
+
+function uma(t: string, n = 160): string {
+  const s = t.replace(/\s+/g, " ").trim();
+  return s.length > n ? `${s.slice(0, n - 1)}…` : s;
+}
+
+function resumoDaRodada(e: EntregaDaRodada): string {
+  const partes = [
+    e.achados.length ? `${e.achados.length} achado(s)` : "",
+    e.mudancas.length ? `${e.mudancas.length} mudança(s)` : "",
+    e.componentes_novos.length ? `${e.componentes_novos.length} peça(s) nova(s)` : "",
+    e.despachos.length ? `${e.despachos.length} despacho(s)` : "",
+  ].filter(Boolean);
+  return uma(`${e.foco}${partes.length ? ` — ${partes.join(", ")}` : ""}`, 220);
+}
+
+function textoDoPedido(p: PedidoAoDistilla, rodada: number, total: number, anteriores: EntregaDaRodada[]): string {
+  const lente = p.modo === "polimento" ? LENTES[(rodada - 1) % LENTES.length] : null;
+  const alvo = [
+    p.projeto ? `projeto="${p.projeto}"` : "",
+    p.repo ? `repo="${p.repo}"` : "",
+    p.caminhos?.length ? `caminhos="${p.caminhos.join(", ")}"` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const instrucao =
+    p.modo === "polimento"
+      ? `Rodada ${rodada} de ${total} do polimento. Lente desta rodada: ${lente} (DISTILLA.md §4). Parta do que as rodadas anteriores já entregaram e ache o que ainda está abaixo do nível nesta lente.`
+      : p.modo === "plano"
+        ? "Modo plano: o plano de front-end desta criação (direção visual, componentes, ordem dos geradores com os prompts prontos, prompt do Antigravity, aceite)."
+        : "Modo consulta: responda no campo `resposta` de entregar_rodada, curto e com a fonte.";
+  return [
+    `<pedido_do_vega modo="${p.modo}"${alvo ? ` ${alvo}` : ""}>\n${p.missao}\n</pedido_do_vega>`,
+    `<contexto_do_vega>\n${p.contexto || "(o Vega não mandou contexto além do pedido; busque no repositório do projeto)"}\n</contexto_do_vega>`,
+    anteriores.length ? `<rodadas_anteriores>\n${JSON.stringify(anteriores)}\n</rodadas_anteriores>` : "",
+    instrucao,
+    "Termine chamando entregar_rodada.",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+async function executarPropria(amb: AmbienteDoDistilla, nome: string, args: Record<string, unknown>): Promise<{ texto: string; resumo: string }> {
+  if (nome === "buscar_conhecimento") {
+    const a = PROPRIAS[0]!.schema.parse(args) as { pergunta: string; pasta?: string; limite?: number };
+    const achados = buscar(amb.conhecimento, a.pergunta, a.limite ?? 8, a.pasta);
+    return { texto: JSON.stringify({ achados }), resumo: `buscou "${uma(a.pergunta, 60)}": ${achados.length} trecho(s)` };
+  }
+  const a = PROPRIAS[1]!.schema.parse(args) as { arquivo: string; secao?: string };
+  const r = ler(amb.conhecimento, a.arquivo, a.secao);
+  if (!r) throw new ErroDeFerramenta(`Arquivo não encontrado no conhecimento: ${a.arquivo}. Use buscar_conhecimento para achar o caminho.`);
+  return { texto: JSON.stringify(r), resumo: `leu ${uma(r.arquivo, 80)}${a.secao ? ` § ${uma(a.secao, 40)}` : ""}` };
+}
+
+async function rodarRodada(amb: AmbienteDoDistilla, pedido: PedidoAoDistilla, rodada: number, total: number, anteriores: EntregaDaRodada[]): Promise<EntregaDaRodada> {
+  const msgs: Anthropic.MessageParam[] = [{ role: "user", content: textoDoPedido(pedido, rodada, total, anteriores) }];
+  let lembrou = false;
+  for (let volta = 0; volta <= VOLTAS_POR_RODADA; volta++) {
+    if (amb.signal?.aborted) throw new ErroDeFerramenta("A conversa foi interrompida.");
+    if (!amb.podeGastar()) throw new ErroDeFerramenta("O teto de custo da conversa foi atingido no meio do trabalho do Distilla.");
+    let resposta: Anthropic.Message;
+    try {
+      resposta = await amb.claude.stream(
+        {
+          model: MODELO,
+          max_tokens: MAX_TOKENS,
+          system: blocosDeSistema(amb.base, amb.cacheTtl),
+          tools: (FERRAMENTAS ??= ferramentasDoDistilla()),
+          messages: msgs,
+          output_config: { effort: "medium" },
+        },
+        { onText: (t) => amb.emitir({ phase: "text", round: rodada, text: t }) },
+        amb.signal,
+      );
+    } catch (e) {
+      throw new ErroDeFerramenta(`O Distilla não conseguiu falar com a API do Claude: ${classificarErro(e).message}`);
+    }
+    await amb.registrarCusto(resposta);
+    msgs.push({ role: "assistant", content: resposta.content });
+    const usos = resposta.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
+
+    const entrega = usos.find((u) => u.name === "entregar_rodada");
+    if (entrega) {
+      const ok = EntregaDaRodada.safeParse(entrega.input);
+      if (ok.success) return ok.data;
+      // Entrega malformada: devolve o erro uma vez para ele corrigir.
+      msgs.push({
+        role: "user",
+        content: usos.map((u) => ({
+          type: "tool_result" as const,
+          tool_use_id: u.id,
+          content: u.id === entrega.id ? `entregar_rodada inválida: ${ok.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}. Corrija e chame de novo.` : "não executada",
+          is_error: true,
+        })),
+      });
+      continue;
+    }
+
+    if (usos.length === 0) {
+      if (lembrou) break;
+      lembrou = true;
+      msgs.push({ role: "user", content: "Chame entregar_rodada agora com o que você já tem." });
+      continue;
+    }
+
+    const blocos: Anthropic.ToolResultBlockParam[] = [];
+    for (const u of usos) {
+      const args = (u.input ?? {}) as Record<string, unknown>;
+      try {
+        if (u.name === "buscar_conhecimento" || u.name === "ler_conhecimento") {
+          const r = await executarPropria(amb, u.name, args);
+          amb.emitir({ phase: "tool", round: rodada, summary: r.resumo });
+          blocos.push({ type: "tool_result", tool_use_id: u.id, content: r.texto });
+          continue;
+        }
+        const def = (EMPRESTADAS as readonly string[]).includes(u.name) ? obterFerramenta(u.name) : undefined;
+        if (!def?.executar) throw new ErroDeFerramenta(`Ferramenta fora do seu conjunto: ${u.name}.`);
+        const parsed = def.schema.safeParse(args);
+        if (!parsed.success) throw new ErroDeFerramenta(`Argumentos inválidos para ${u.name}: ${parsed.error.issues.map((i) => i.message).join("; ")}`);
+        amb.emitir({ phase: "tool", round: rodada, summary: uma(def.descrever(parsed.data), 120) });
+        const saida = await def.executar({ ...amb.ctx, toolUseId: `${amb.ctx.toolUseId}:${u.id}` }, parsed.data);
+        const bruto = typeof saida.data === "string" ? saida.data : JSON.stringify(saida.data);
+        blocos.push({ type: "tool_result", tool_use_id: u.id, content: textoDoResultado(bruto) });
+      } catch (e) {
+        const m = e instanceof ErroDeFerramenta || e instanceof z.ZodError ? e.message : "a ferramenta falhou por um erro interno";
+        amb.log.warn("distilla_ferramenta_falhou", { ferramenta: u.name, tipo: e instanceof Error ? e.name : "desconhecido" });
+        blocos.push({ type: "tool_result", tool_use_id: u.id, content: uma(m, 400), is_error: true });
+      }
+    }
+    // Modelos novos não aceitam tool_choice forçado: perto do limite, o pedido de entrega vai junto dos resultados.
+    const fim: Anthropic.TextBlockParam[] = volta >= VOLTAS_POR_RODADA - 1 ? [{ type: "text", text: "Limite de voltas desta rodada: chame entregar_rodada agora." }] : [];
+    msgs.push({ role: "user", content: [...blocos, ...fim] });
+  }
+  throw new ErroDeFerramenta(`O Distilla não entregou a rodada ${rodada}.`);
+}
+
+/** Roda o Distilla: 1 rodada (plano, consulta) ou N rodadas de polimento (padrão 5), grava a execução e devolve ao Vega. */
+export async function rodarDistilla(amb: AmbienteDoDistilla, pedido: PedidoAoDistilla): Promise<RespostaDoDistilla> {
+  const total = pedido.modo === "polimento" ? Math.min(Math.max(pedido.rodadas ?? 5, 1), 8) : 1;
+  let custo = 0;
+  const registrar = amb.registrarCusto;
+  const ambContado: AmbienteDoDistilla = {
+    ...amb,
+    registrarCusto: async (m) => {
+      const c = await registrar(m);
+      custo += c;
+      return c;
+    },
+  };
+  amb.emitir({ phase: "start", mode: pedido.modo, total_rounds: total, summary: uma(pedido.missao, 200) });
+  const rodadas: EntregaDaRodada[] = [];
+  try {
+    for (let r = 1; r <= total; r++) {
+      const lente = pedido.modo === "polimento" ? LENTES[(r - 1) % LENTES.length] : pedido.modo === "plano" ? "Plano de front-end" : "Consulta";
+      amb.emitir({ phase: "round_start", round: r, total_rounds: total, summary: lente });
+      const entrega = await rodarRodada(ambContado, pedido, r, total, rodadas);
+      rodadas.push(entrega);
+      amb.emitir({ phase: "round_done", round: r, total_rounds: total, summary: resumoDaRodada(entrega), ok: true });
+    }
+  } catch (e) {
+    const m = e instanceof Error ? e.message : "falha interna";
+    amb.emitir({ phase: "error", summary: uma(m, 200), ok: false, round: rodadas.length + 1, total_rounds: total });
+    if (rodadas.length === 0) throw e instanceof ErroDeFerramenta ? e : new ErroDeFerramenta(m);
+  }
+
+  const resumo =
+    pedido.modo === "consulta"
+      ? uma(rodadas[0]?.resposta ?? rodadas[0]?.foco ?? "", 300)
+      : `${rodadas.length} de ${total} rodada(s): ${rodadas.map((x, i) => `${i + 1}) ${uma(x.foco, 70)}`).join(" · ")}`;
+
+  // Memória da execução (coleção do painel): o Vega, a página do Distilla e as próximas rodadas leem daqui.
+  let registro: string | null = null;
+  const chave = `${amb.ctx.threadId}:${amb.ctx.toolUseId}`;
+  try {
+    await amb.ctx.painel.escrever(
+      "collections/records",
+      {
+        collection: COLECAO_DE_EXECUCOES,
+        auto_create: true,
+        records: [
+          {
+            key: chave,
+            data: {
+              modo: pedido.modo,
+              projeto: pedido.projeto ?? null,
+              repo: pedido.repo ?? null,
+              missao: pedido.missao,
+              rodadas_pedidas: total,
+              rodadas_feitas: rodadas.length,
+              rodadas,
+              resumo,
+              custo_usd: Math.round(custo * 1e6) / 1e6,
+              thread_id: amb.ctx.threadId,
+              quando: new Date().toISOString(),
+            },
+            tags: ["distilla", pedido.modo, ...(pedido.projeto ? [pedido.projeto] : [])],
+          },
+        ],
+      },
+      `distilla:${chave}`,
+    );
+    registro = `${COLECAO_DE_EXECUCOES}/${chave}`;
+  } catch (e) {
+    amb.log.warn("distilla_registro_falhou", { tipo: e instanceof Error ? e.name : "desconhecido" });
+  }
+
+  amb.emitir({ phase: "done", mode: pedido.modo, round: rodadas.length, total_rounds: total, summary: uma(resumo, 240), ok: rodadas.length === total });
+  return { modo: pedido.modo, rodadas, resumo, custo_usd: Math.round(custo * 1e6) / 1e6, registro };
+}

@@ -55,7 +55,7 @@ export interface LinhaDeUso {
   cost_usd: number;
   /** Id da mensagem devolvido pela API do Claude (serve de chave de idempotência). */
   request_id: string;
-  purpose: "chat" | "delegation";
+  purpose: "chat" | "delegation" | "distilla";
 }
 
 /** Porta usada pelas ferramentas e pelo laço. A implementação HTTP e o servidor falso respeitam o mesmo contrato. */

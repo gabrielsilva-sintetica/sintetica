@@ -32,6 +32,7 @@
 | Geração de imagem e vídeo em três faixas (Gemini, GPT, Grok) | `geracao-de-midia.md` | B11 |
 | Peças visuais: ordem GPT → Grok / Antigravity, scripts, catálogo e `PecaNoSvg` | `pecas-visuais.md` | D1c |
 | Ligação com o repositório de front-end (leitura pelo agente, coleções `componentes` e `conhecimento-frontend`) | `frontend.md` | B12 |
+| O Distilla, subagente de front-end do Vega (repositório fundido em `agentes/distilla`, agente, evento `subagent`, cartão no chat, kits) | `distilla.md` | D3 |
 | Guia da ligação real entre interface, BFF, agente e API (SSE no BFF, formato do chat, fim dos dados falsos) | `GUIA_INTEGRACAO_FRONT_BACK_REAL.md` | Antigravity, para a B9 |
 
 Ainda por escrever: Fly e Vercel (C1).

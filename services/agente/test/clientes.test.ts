@@ -31,8 +31,8 @@ const aceita = (n: string, v: unknown) => ferr(n).schema.safeParse(v).success;
 describe("C2: ferramentas de clientes e CRM", () => {
   it("entram no fim do catálogo, na ordem, e têm executar (nenhuma pede confirmação)", () => {
     const todas = ferramentasParaApi().map((t) => t.name);
-    assert.deepEqual(todas.slice(-14, -7), NOVAS);
-    assert.equal(todas.length, 53);
+    assert.deepEqual(todas.slice(-16, -9), NOVAS);
+    assert.equal(todas.length, 55);
     for (const n of NOVAS) assert.equal(typeof ferr(n).executar, "function", n);
     for (const n of ["ver_clientes", "ver_cliente", "ver_crm"]) assert.equal(ferr(n).class, "read");
     for (const n of ["gravar_cliente", "gravar_negocio_crm", "registrar_atividade_cliente", "ajustar_rotina"]) assert.equal(ferr(n).class, "internal_write");

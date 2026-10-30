@@ -31,8 +31,9 @@ const aceita = (n: string, v: unknown) => ferr(n).schema.safeParse(v).success;
 describe("D1: ferramentas da frota do Grok", () => {
   it("entram no fim do catálogo, na ordem, e nenhuma pede confirmação", () => {
     const todas = ferramentasParaApi().map((t) => t.name);
-    assert.deepEqual(todas.slice(-7, -2), NOVAS);
-    assert.deepEqual(todas.slice(-2), ["ver_metricas_de_velocidade", "ver_maquinas_e_workers"]);
+    assert.deepEqual(todas.slice(-9, -4), NOVAS);
+    assert.deepEqual(todas.slice(-4, -2), ["ver_metricas_de_velocidade", "ver_maquinas_e_workers"]);
+    assert.deepEqual(todas.slice(-2), ["invocar_distilla", "atribuir_distilla"]);
     for (const n of NOVAS) assert.equal(typeof ferr(n).executar, "function", n);
     assert.equal(ferr("ver_frota").class, "read");
     assert.equal(ferr("falar_com_agente").class, "internal_write");

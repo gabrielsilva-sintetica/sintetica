@@ -1,0 +1,25 @@
+slug	largura	secoes	principais_mediana	principais_max	bordas_mediana	conforme_mediana	obs
+stripe	desktop	7	2	4	6	0.67	200
+stripe	375	7	1	3	2	1.0	200
+linear	desktop	1	2	2	25	0.52	200
+linear	375	1	1	1	9	0.78	200
+vercel	desktop	1	2	2	4	0.88	200
+vercel	375	1	1	1	1	1.0	200
+apple	desktop	3	0	2	14	0.22	200
+apple	375	3	0	1	11	0.26	200
+airbnb	desktop	5	1	3	1	1.0	200
+airbnb	375	0					200 sem seções
+notion	desktop	4	2.5	5	6.0	0.5	200
+notion	375	4	2.5	3	3.0	0.8	200
+shopify	desktop	12	3.0	6	4.0	0.685	200
+shopify	375	11	2	4	3	0.92	200
+github	desktop	9	1	6	9	0.36	200
+github	375	8	1.0	3	3.5	0.85	200
+figma	desktop	6	2.0	4	2.5	0.875	200
+figma	375	6	1.0	3	1.0	1.0	200
+spotify	desktop	2	2.5	4	7.5	0.52	200
+spotify	375	1	1	1	1	1.0	200
+mailchimp	desktop	6	1.5	4	5.0	0.625	200
+mailchimp	375	5	2	2	3	0.9	200
+slack	desktop	7	3	6	3	0.67	200
+slack	375	5	2	4	2	1.0	200

@@ -20,8 +20,9 @@ ap.add_argument('--sem-disco')
 ap.add_argument('--lado-parada', type=int, default=560)
 ap.add_argument('--lado-fonte', type=int, default=1080)
 ap.add_argument('--ocupa', type=float, default=0.84)
+ap.add_argument('--pasta', default='galaxia', help='subpasta de apps/painel/public/painel (galaxia, distilla...)')
 a = ap.parse_args()
-G = pathlib.Path(__file__).resolve().parents[2] / 'apps/painel/public/painel/galaxia'
+G = pathlib.Path(__file__).resolve().parents[2] / 'apps/painel/public/painel' / a.pasta
 LIMIAR, MINIMO = 14, 3
 CORPO = 5  # o fundo do original é preto puro (0 a 3); a sombra do casco fica acima disso
 

@@ -1,4 +1,6 @@
-# Integração: repositório de front-end (fase 1, ligado)
+# Integração: repositório de front-end (fase 1, ligado → fase 3, absorvido)
+
+> **Fase 3 feita em 2026-10-29 (branch `feat/distilla`):** o repositório entrou no painel em `agentes/distilla/` com o histórico e virou o conhecimento do **Distilla**, o subagente de front-end do Vega (`invocar_distilla`, `atribuir_distilla`). Para ler o front-end, use agora a pasta `agentes/distilla/` do próprio repositório da Sintetica (porta de entrada `agentes/distilla/DISTILLA.md`); a integração nova está em `docs/integracoes/distilla.md`. O texto abaixo é o histórico da fase 1.
 
 > Branch B12, contrato 11 §5. O painel, pelo Vega, vai absorver o repositório de front-end (`gabrielsilva-sintetica/aprendizado-frontend`, local `C:\dev\aprendizado_frontend`) e ganhar um subagente de front-end. Enquanto o repositório treina, ele fica **ligado**: o agente o lê, sabe o que há lá e consulta o mapa de design no Supabase.
 

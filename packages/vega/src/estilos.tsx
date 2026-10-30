@@ -2,6 +2,7 @@
 // o pacote não precisa importar CSS. Movimento: só transform e opacity; reduzido = sem deslocar, girar ou escalar.
 
 import { AFASTAMENTO_DA_GARRA as G, AFASTAMENTO_EMPILHADO as E, INCLINACAO_DA_GARRA as I } from './geometria';
+import { DISTILLA_CSS } from './distilla/DistillaMarca';
 
 const CSS = `
 :root{--vega-cor:#B1AAE4;--vega-humano:#F4F3F0;--vega-decisao:var(--warm,#c9a38a);--vega-erro:var(--danger,#f87171);--vega-curva:var(--easing-fluid,cubic-bezier(.16,1,.3,1));--vega-dur-rapida:var(--dur-fast,.25s);--vega-dur:var(--dur,.6s);--vega-dur-lenta:var(--dur-slow,1.1s)}
@@ -149,5 +150,5 @@ const CSS = `
 `;
 
 export function VegaEstilos() {
-  return <style precedence="vega">{CSS}</style>;
+  return <style precedence="vega">{CSS + DISTILLA_CSS}</style>;
 }

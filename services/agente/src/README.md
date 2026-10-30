@@ -17,3 +17,4 @@
 | `log.ts` | log JSON com redação de segredos | todos |
 | `painel/` | cliente da porta `/v1/interno/*` | `loop`, `tools/` |
 | `tools/` | catálogo de ferramentas do contrato 07 | `loop` |
+| `distilla/` | o Distilla, subagente de front-end: BASE e índice próprios, laço com polimento 5x, evento `subagent` (D3) | `loop`, `tools/distilla` |

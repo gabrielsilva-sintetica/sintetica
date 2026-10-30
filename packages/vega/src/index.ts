@@ -58,3 +58,4 @@ export {
   formatarTituloVega,
   desenharMonogramaFavicon,
 } from './aba';
+export * from './distilla';

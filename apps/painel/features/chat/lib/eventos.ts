@@ -9,6 +9,7 @@ import type {
   ConfirmationRequest,
   ConfirmationStatus,
   Roteamento,
+  SubagenteExecucao,
   ToolCallItem,
   UsageMetrics,
 } from '../types';
@@ -25,7 +26,25 @@ export type EventoChat =
   | { tipo: 'uso'; uso: UsageMetrics }
   | { tipo: 'fim'; stopReason: string; turnCostUsd: number; threadSpentUsd: number; toolRounds: number }
   | { tipo: 'erro'; code: string; message: string }
-  | { tipo: 'acao'; actionId: string; status: string; tool: string; result: Record<string, unknown>; erro?: { code: string; message: string } };
+  | { tipo: 'acao'; actionId: string; status: string; tool: string; result: Record<string, unknown>; erro?: { code: string; message: string } }
+  | {
+      tipo: 'subagente';
+      toolUseId: string;
+      agent: 'distilla';
+      name: string;
+      phase: 'start' | 'round_start' | 'tool' | 'text' | 'round_done' | 'done' | 'error';
+      mode?: SubagenteExecucao['mode'];
+      round?: number;
+      totalRounds?: number;
+      summary?: string;
+      text?: string;
+      ok?: boolean;
+    };
+
+const FASES = ['start', 'round_start', 'tool', 'text', 'round_done', 'done', 'error'] as const;
+const MODOS = ['plano', 'polimento', 'consulta'] as const;
+/** Quanto do texto corrido do subagente fica na tela (o fim; o resto já virou resumo da rodada). */
+export const TEXTO_DO_SUBAGENTE_MAX = 900;
 
 type Obj = Record<string, unknown>;
 const eObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -111,6 +130,25 @@ export function interpretarEvento(ev: EventoSse): EventoChat | null {
       };
     case 'error':
       return { tipo: 'erro', code: str(d.code, 'internal'), message: str(d.message, 'O agente informou um erro.') };
+    case 'subagent': {
+      const phase = str(d.phase) as (typeof FASES)[number];
+      const toolUseId = str(d.tool_use_id);
+      if (!toolUseId || !FASES.includes(phase) || d.agent !== 'distilla') return null;
+      const mode = str(d.mode) as (typeof MODOS)[number];
+      return {
+        tipo: 'subagente',
+        toolUseId,
+        agent: 'distilla',
+        name: str(d.name, 'Distilla'),
+        phase,
+        ...(MODOS.includes(mode) ? { mode } : {}),
+        ...(typeof d.round === 'number' ? { round: d.round } : {}),
+        ...(typeof d.total_rounds === 'number' ? { totalRounds: d.total_rounds } : {}),
+        ...(typeof d.summary === 'string' ? { summary: d.summary } : {}),
+        ...(typeof d.text === 'string' ? { text: d.text } : {}),
+        ...(typeof d.ok === 'boolean' ? { ok: d.ok } : {}),
+      };
+    }
     case 'action': {
       const erro = eObj(d.error) ? { code: str(d.error.code, 'internal'), message: str(d.error.message) } : undefined;
       return {
@@ -138,6 +176,8 @@ export interface Turno {
   /** Camada que escreveu o texto (a do último `layer` não delegado). */
   layerDoTexto: AgentLayer;
   tools: ToolCallItem[];
+  /** Subagentes chamados neste turno (o Distilla), na ordem em que começaram. */
+  subagentes: SubagenteExecucao[];
   confirmacao?: ConfirmationRequest;
   uso?: UsageMetrics;
   roteamento: Roteamento;
@@ -166,8 +206,62 @@ export function novoTurno(inicial?: { roteamento?: Roteamento }): Turno {
     delegated: false,
     layerDoTexto: 'manager',
     tools: [],
+    subagentes: [],
     roteamento: inicial?.roteamento ?? { ativo: null, ultimo: null, despachando: false },
   };
+}
+
+/** Aplica um evento `subagent` ao cartão do subagente (cria no `start` ou no primeiro evento que chegar). */
+export function reduzirSubagente(lista: SubagenteExecucao[], ev: Extract<EventoChat, { tipo: 'subagente' }>): SubagenteExecucao[] {
+  const atual: SubagenteExecucao = lista.find((s) => s.toolUseId === ev.toolUseId) ?? {
+    toolUseId: ev.toolUseId,
+    agent: ev.agent,
+    name: ev.name,
+    rounds: [],
+    texto: '',
+    status: 'running',
+  };
+  let s: SubagenteExecucao = { ...atual };
+  switch (ev.phase) {
+    case 'start':
+      s = {
+        ...s,
+        ...(ev.mode ? { mode: ev.mode } : {}),
+        ...(ev.totalRounds ? { totalRounds: ev.totalRounds } : {}),
+        ...(ev.summary ? { mission: ev.summary } : {}),
+      };
+      break;
+    case 'round_start':
+      if (ev.round !== undefined && !s.rounds.some((r) => r.round === ev.round)) {
+        s = { ...s, rounds: [...s.rounds, { round: ev.round, ...(ev.summary ? { lens: ev.summary } : {}) }], passo: ev.summary, texto: '' };
+      }
+      break;
+    case 'tool':
+      if (ev.summary) s = { ...s, passo: ev.summary };
+      break;
+    case 'text': {
+      const t = s.texto + (ev.text ?? '');
+      s = { ...s, texto: t.length > TEXTO_DO_SUBAGENTE_MAX ? t.slice(t.length - TEXTO_DO_SUBAGENTE_MAX) : t };
+      break;
+    }
+    case 'round_done':
+      s = {
+        ...s,
+        rounds: s.rounds.map((r) => (r.round === ev.round ? { ...r, ...(ev.summary ? { summary: ev.summary } : {}), ok: ev.ok !== false } : r)),
+      };
+      break;
+    case 'done': {
+      const { passo: _p, ...resto } = s;
+      s = { ...resto, status: ev.ok === false ? 'partial' : 'done', ...(ev.summary ? { summary: ev.summary } : {}), texto: '' };
+      break;
+    }
+    case 'error': {
+      const { passo: _p, ...resto } = s;
+      s = { ...resto, status: 'failed', ...(ev.summary ? { summary: ev.summary } : {}) };
+      break;
+    }
+  }
+  return lista.some((x) => x.toolUseId === ev.toolUseId) ? lista.map((x) => (x.toolUseId === ev.toolUseId ? s : x)) : [...lista, s];
 }
 
 /** Para onde a ferramenta de confirmação leva o trabalho (grafo de roteamento). */
@@ -309,6 +403,8 @@ export function reduzirTurno(t: Turno, ev: EventoChat): Turno {
     }
     case 'erro':
       return { ...t, erro: { code: ev.code, message: ev.message } };
+    case 'subagente':
+      return { ...t, subagentes: reduzirSubagente(t.subagentes, ev) };
     case 'acao': {
       const status = statusDaConfirmacao(ev.status);
       const alvoReal = eObj(ev.result.target) && typeof ev.result.target.tool === 'string'
