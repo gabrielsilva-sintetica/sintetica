@@ -37,3 +37,9 @@ O Grok Machine confirmou o ouvinte ligado (pid 754800, 12 entregas, mediana 97 s
 - Conferir no ar, com o Gabriel logado: galáxia (cruzadores, estaleiro, fundição, cinturão dos especialistas), Agentes "Por camada", VMs e Workers com o arsenal, rádio com as cores e o chat sem subir a tela.
 - Upscaling no Gemini Pro das peças antigas (sol, estações, satélite, worker, nave, carga, planetas, sede, serviços) e loops do Grok das peças novas.
 - Webhooks das rotinas do Grok (com o OK do Gabriel).
+
+## 5. Atualização dos 4 Diretores e webhooks (30/10, 21:05 UTC)
+- **Diretores:** os 4 fecharam o checklist (comandos 106 a 109): main atual, CLI 1.10.0, método e prompt relidos, Manual de Bordo conferido, rotina com cron + webhook, registro atualizado, fila vazia. Os prompts 01 a 05 no repositório já pedem a CLI 1.10.0 e o webhook (`2c47e15`).
+- **Webhooks no cofre (testados):** Grok Machine (11 s), Task Giver (10 s), VEGA Retro (11 s).
+- **Faltam no cofre:** `webhook-ciclo-grok-vega-chat`, `-grok-bot-1`, `-painel-a2a-testes-frota`, `-aurea-custodia-balcao-correios`, `-aurea-custodia-polimento-front`. A rotina de cada um já tem o gatilho; a URL e a chave só aparecem no painel da rotina e não estão na máquina do Grok. O Gabriel cola no chat do controle e o controle descobre o dono disparando o webhook (`last_seen_at` do bot muda em ~10 s).
+- **Ouvinte:** mediana de 24 h caiu para 49 s. A rede do box oscilou (falhas de TLS e fetch), resolvida com nova tentativa.
