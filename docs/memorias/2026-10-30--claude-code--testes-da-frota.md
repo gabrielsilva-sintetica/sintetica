@@ -17,6 +17,11 @@
   - A rotina de limites das contas é do Grok Machine; a do A2A Tester ficou suspensa.
 - **Nomes:** hífen dentro do nome não corta mais ("grok-bot-vm-…" fica igual); nome sem prefixo fica exatamente como veio.
 
+- **Métricas, VMs e Workers (branch `claude/metricas-velocidade`):**
+  - `GET metrics/speed` e `GET compute` no ar, alimentados pelo Grok (`a2a tempo`, `a2a worker`, `--metadados`);
+  - o Vega lê as duas pelas ferramentas novas;
+  - contrato para o front em `docs/integracoes/painel-vms-e-workers.md`.
+
 ## 2. Decisões e o porquê
 - Todo bot cria a própria rotina de 5 min na primeira sessão, sem perguntar. O Grok Bot não escuta entre conversas, e 5 min é o menor intervalo.
 - Cursor de comandos por bot (`~/.a2a/state.<slug>.json`, CLI 1.3.1): os bots dividem o mesmo `~/.a2a`, e com um cursor só um bot pulava os comandos dos outros.
@@ -37,6 +42,9 @@
 - Para aplicar migration sem a senha do Supabase: `npx supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL" --yes` (o valor vem de `~/.sintetica/painel-prod.env`).
 - Postgres de teste: `painel-api-postgres-test` usa usuário e senha das variáveis do contêiner (`docker inspect`), banco `painel_test`.
 - O auto mode do Claude Code bloqueia mexer em rotinas e conta sem pedido expresso, até leitura logo depois de uma suspensão: confirme com o Gabriel antes.
+
+- Métrica de entrega não conta tarefa importada já pronta (sem início e com menos de 1 min entre criação e conclusão), e "ativa" é o que teve sinal nas últimas 12 h. Assim o placar mostra trabalho de verdade.
+- Para trocar uma regra de função longa já aplicada, uma migration nova usa `pg_get_functiondef` + `replace` + `execute`, com checagem de que o texto esperado existia (`20261030080000`, `090000`, `100000`).
 
 ## 4. Como continuar (próximos passos exatos)
 1. Quando o incidente do Cursor fechar em `status.x.ai`, pedir de novo ao bot "Testes da frota" (conversa `2e9fae59-…`) a rodada dos caminhos A e B. A rotina dele já existe.
