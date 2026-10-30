@@ -33,7 +33,7 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 | M3 | VMs e Workers: `painel.list_compute` + `GET compute`, contrato `docs/integracoes/painel-vms-e-workers.md` | no ar (721d4fc); Grok Machine registrou a VM com dados reais (Debian 13, 8 vCPU, 15 GiB, 96 GB livres) |
 | M4 | Workers comandados por qualquer agente: `painel.upsert_worker`, `a2a worker` | no ar (9d38c7a); esta sessão registrou a guia do Grok no navegador embutido do Claude |
 | M5 | Vega: `ver_metricas_de_velocidade`, `ver_maquinas_e_workers` | no ar; testado no chat (achou a inconsistência de `active_now`, corrigida) |
-| M6 | Teste de Worker de ponta a ponta (bot abre chat de IA, registra, painel fala com ele) | em andamento (comando 39) |
+| M6 | Teste de Worker de ponta a ponta | **passou** (comandos 39 e 40). O bot abriu um chat do Grok na web, "Definição de lead time em gestão de tarefas", no Chromium do desktop dele, e o registrou com `a2a worker`. O painel mandou uma mensagem focada no worker: ela foi ao bot, o bot levou ao chat e a resposta voltou na conversa focada (`done`). Depois o worker foi aposentado |
 | M7 | Mesmo nome com outro ref não sobrescreve agente (`20261030050000`) | no ar; achado do bot de testes |
 
 ## VMs (resposta do VEGA Chat, com evidência)
@@ -49,5 +49,7 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 - 01:13–01:16 Privacy Mode trocado; rotinas dos centrais criadas (Machine depois do login do GitHub da Áurea).
 - 01:18 Task Giver e VEGA Chat responderam; bot "Testes da frota" registrado com a conversa.
 - 01:20 Cloud Agent criado (201), run em ERROR (incidente do Cursor).
+- 02:13 rodada 5 (sem Cursor): Grok Machine com CLI 1.4.0 e a VM registrada; VEGA Chat leu as métricas; o bot gravou o horário real das 4 rodadas (lead p50 11,7 min).
+- 02:24 rodada 6: Worker de ponta a ponta passou.
 - 01:44 rodada 2: só a CLI local funcionou; Origin espelhado.
 - 01:3x migrations `nomes_hifen`, `cobaia`, `sem_cobaia_no_fluxo` aplicadas; commit `836bc61` com push.
