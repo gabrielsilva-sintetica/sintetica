@@ -44,6 +44,12 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 | R3 | Peças da constelação pelo VEGA Retro: o Vega abre a tarefa a cada projeto novo (FROTA 7c); o prompt 04 tem a seção 5 de `pecas-visuais.md` | feito (d938df7); comando 43 enviado ao VEGA Retro (Veluna, FENSOR, Via Permuta); pelo rádio, o Grok Machine achou a marca da Veluna no Drive |
 | R4 | GPT de desktop: Codex CLI logado com o ChatGPT (cota do plano, sem API) na máquina do Grok; método 7c, Vega 7d, logins | instalado (codex-cli 0.166.0, com geração de imagem); **bloqueado**: o login da OpenAI pede telefone e SMS, que só o Gabriel faz |
 
+## Rodada 8 (30/10 à tarde, incidente encerrado, agentes novos): Cursor e Origin funcionam
+- API: "Teste frota rodada 8 API" `FINISHED` em 41 s; branch `cursor/teste-frota-rodada-8-api-1558` conferida.
+- Navegador: `FINISHED` em 58 s; branch `cursor/teste-frota-rodada8-navegador-a62b` conferida; abriu o PR #2 sozinho (ninguém mexeu).
+- Origin: o chat abre pelo "New Chat" da lateral (o botão "Ask Cursor" saiu). "Pastas raiz do repositório" `FINISHED` em 35 s, só leitura.
+- Método, Vega e `cursor.md` atualizados: A é o padrão, C vale com incidente, e B abre PR sozinho.
+
 ## Frente 4: DeepSeek nos Workers (branch `claude/deepseek-workers`, na main desde 59162dd)
 | # | Tópico | Estado |
 |---|---|---|

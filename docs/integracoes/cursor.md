@@ -45,25 +45,28 @@ O Cursor é o **agente de execução de código estrutural e de rotina** no ecos
    - O seletor de repositórios dos Cloud Agents só lista os do GitHub, e Cloud Agent no Origin não pôde ser testado por causa do incidente.
    - **Conclusão (revista com o Gabriel, 2026-10-30): o Origin vira uma frente, a de navegador para tarefas pontuais de repositório.**
      - A página de cada repositório (`cursor.com/codebase/sintetica/<repo>`) tem a barra "Ask Cursor to build, fix, explore": um agente já preso àquele repositório, sem clonar nada nem configurar máquina.
-     - **Como abrir o chat:** ele fica escondido. Abra pelo botão "Ask Cursor" da página do repositório ou com Ctrl+I; a barra aparece no rodapé. Quem achou isso foi o Gabriel, guiando o bot de testes.
+     - **Como abrir o chat (rodada 8, 30/10 à tarde):**
+       - o botão "Ask Cursor" e o Ctrl+I saíram da página do repositório;
+       - o chat agora sai do **"New Chat" da lateral do Origin**, que abre `cursor.com/agents` com `sintetica/main` já escolhido;
+       - antes, pela manhã, o Gabriel tinha achado o botão escondido; se ele voltar, também serve.
      - Serve para limpeza de repositório, pesquisa no código, reorganização de pastas, merge e revisão de PR.
      - Quem opera é o bot de tarefa, pelo navegador logado no Cursor. O agente é registrado na frota com `--tipo cursor_cloud` e `--ref` = link do agente.
      - Não substitui o GitHub como fonte (o repositório no Origin é espelho, e o clone foi mais lento).
-     - Ainda não testado: o agente da barra é um Cloud Agent (pegou o mesmo incidente), e falta provar onde cai o trabalho num repositório espelhado (branch no GitHub ou só no Origin). Isso fica conferido no primeiro uso, com `git fetch` no GitHub.
+     - **Testado na rodada 8:** "Pastas raiz do repositório" (`bc-b092dde3…`) terminou em 35 s e listou as 15 pastas da raiz, sem branch nem PR. É um Cloud Agent, então segue o estado dos Cloud Agents em `status.x.ai`.
 
 ## 1c. Testes da frota (2026-10-30): como pôr um agente do Cursor para trabalhar
 Tudo disparado por bot de tarefa criado pelo Task Giver (`painel-a2a-testes-frota`), com registro na frota e conferência pelo `git fetch` + worktree da branch do agente. MD: `docs/diario/execucoes/T1-testes-frota-cursor-vms--MD_EXECUCAO.md`.
 
 | Caminho | Como | Resultado |
 |---|---|---|
-| A. API v1 | `POST /v1/agents` com `CURSOR_API_KEY` | conecta (201, agente criado e nomeado pelo Cursor), mas o run termina em `ERROR` em ~15 s |
-| B. Navegador | o bot, logado no Cursor, abre `cursor.com/agents` e inicia o agente pela tela | mesmo resultado: agente criado, run em `ERROR` em ~15 s |
+| A. API v1 | `POST /v1/agents` com `CURSOR_API_KEY` | durante o incidente (manhã de 30/10): agente criado, run em `ERROR` em ~15 s. **Rodada 8, sem incidente: funcionou**, "Teste frota rodada 8 API" `FINISHED` em 41 s, branch `cursor/teste-frota-rodada-8-api-1558` conferida, sem PR (`autoCreatePR: false`) |
+| B. Navegador | o bot, logado no Cursor, abre `cursor.com/agents` e inicia o agente pela tela | durante o incidente: o mesmo `ERROR`. **Rodada 8: funcionou**, `FINISHED` em 58 s, branch `cursor/teste-frota-rodada8-navegador-a62b` conferida. **Pela tela, o Cloud Agent abre PR sozinho** (abriu o PR #2 para a main): desligue "Create PRs" no chat, ou feche o PR se não for para juntar |
 | C. CLI local | `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"` numa worktree da máquina do Grok (CLI `agent 2026.10.22`, instalada pelo Grok Machine) | **funcionou**: branch `cursor/teste-frota-cli`, commit `5e9624c`, push feito pelo próprio agente, ~5 min 37 s; conferido por worktree |
 
-- A falha de A e B é do Cursor: incidente oficial **"Cloud Agent Degradation"** (Automations, Cloud Agents, IDE) em `status.x.ai` desde 29/10 à noite. O caminho de disparo não muda nada.
+- A falha de A e B pela manhã foi do Cursor: incidente oficial **"Cloud Agent Degradation"** em `status.x.ai`, de 29/10 à noite até a tarde de 30/10. O caminho de disparo não mudava nada. Sem incidente, os três funcionam.
 - Regra para a frota:
-  - **C (CLI local) é o caminho que funciona hoje** e não depende dos Cloud Agents. Roda na máquina do Grok, numa worktree por tarefa, e o agente faz push da branch.
-  - A (API) volta a ser o padrão quando o incidente fechar, porque dá id, estado e acompanhamento.
+  - **A (API) é o padrão**: dá id, estado e acompanhamento, e não abre PR sozinho.
+  - **C (CLI local)** é o caminho quando `status.x.ai` mostrar incidente nos Cloud Agents: não depende deles. Roda na máquina do Grok, numa worktree por tarefa, e o agente faz push da branch.
   - B (navegador) é a reserva quando a API recusar autenticação (o `/v1/me` e o follow-up chegaram a responder 503 "Service token authorization is unavailable").
 - Armadilha da CLI: depois do login do Origin, a máquina tem `CURSOR_AUTH_TOKEN`, que vale só para o Origin (`[permission_denied] This session token is scoped to Origin CLI usage`). Rode o `agent` com `env -u CURSOR_AUTH_TOKEN` para ele usar a `CURSOR_API_KEY`.
 - A API v1 não aceita nome de branch: o Cursor cria `cursor/<nome>-<sufixo>`, e o nome vem no `git.branches` do run.
