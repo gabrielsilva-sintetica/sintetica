@@ -2,7 +2,9 @@
 
 > O Grok Machine copia esta lista para `~/.grok-machine/LOGINS.md` e para a coleção `logins-do-grok` do Supabase, e confere tudo no começo de cada dia. **Só rótulos e nomes de variável, nunca senha nem valor de chave.** Login que caiu e exige o Gabriel (2FA, senha, consentimento) vira aviso na hora.
 
-> **Regra do Gabriel: NUNCA fazer login em janela anônima (incógnito).** Todo login no navegador é feito na janela normal do Chrome e fica salvo; várias contas Google convivem juntas por "Adicionar conta" (https://accounts.google.com/AddSession). Nunca sair (logout) de nenhuma conta: a automação depende de todos os acessos ficarem online.
+> **Regra do Gabriel: NUNCA fazer login em janela anônima (incógnito).** Todo login no navegador é feito na janela normal do Chrome e fica salvo; várias contas Google convivem juntas por "Adicionar conta" (https://accounts.google.com/AddSession). Nunca sair (logout) de nenhuma conta: a automação depende de todos os acessos ficarem online. **Nem logout para trocar de conta: use outro perfil normal do Chrome** (ou "Adicionar conta" do Google). A rotina automática do ciclo A2A obedece a isso e não mexe em abas de um login que a conversa principal do Grok Machine esteja fazendo.
+
+> **Perfis do Chrome (normais, nunca anônimos):** "Your Chrome" (original: contas Google da Sintetica e demais) e "Gabriel pessoal" (segundo perfil, para a DeepSeek pessoal; a DeepSeek aceita uma sessão por perfil do navegador). Data de nascimento para checagem de idade em sites de IA: **maio de 2000** (só mês e ano).
 
 | Serviço | Conta (rótulo) | Conferir | Religar / trocar |
 |---|---|---|---|
@@ -18,7 +20,8 @@
 | Antigravity | conta Google da Sintetica | `agy --version` e abrir o app | login no app |
 | Cursor (app, CLI e Cloud Agents) | conta Gabriel Silva (plano Super, painel em grok.com/dashboard) | `curl -s -H "Authorization: Bearer $CURSOR_API_KEY" https://api.cursor.com/v1/me` | `CURSOR_API_KEY` (chave `sintetica-painel-cloud-agents`, sem expiração); app: login no Cursor |
 | xAI / Grok (navegador e API) | conta Gabriel Silva (SuperGrok) | abrir grok.com logado; API: `XAI_API_KEY` quando existir | login no navegador |
-| DeepSeek (navegador) | `deepseek-1` (uma das contas Google do Grok Machine; gratuito e sem limite) | abrir chat.deepseek.com logado | login pelo Google na janela normal; manter sempre logado |
+| DeepSeek (navegador, principal) | `deepseek-pessoal` / conta `deepseek-1`: Google pessoal do Gabriel `silva.gab.music539@gmail.com` (gratuito e sem limite) | abrir chat.deepseek.com no perfil do Chrome "Gabriel pessoal" | "Continue with Google" no perfil "Gabriel pessoal"; manter sempre logado |
+| DeepSeek (navegador, reserva) | DeepSeek da Sintetica: Google `gabrielsilva@sinteticasolutions.com.br` (registro `deepseek-sintetica-reserva`) | abrir chat.deepseek.com no perfil "Your Chrome" | "Continue with Google" no perfil "Your Chrome"; manter sempre logado também |
 | ChatGPT (navegador) | `gpt-pessoal` (conta pessoal do ChatGPT do Gabriel; linha `gpt-plus-1` em `a2a contas`; não é a conta da Sintetica) | abrir chatgpt.com logado | login no navegador, na janela normal |
 | GPT de desktop: Codex CLI | `gpt-pessoal` (conta pessoal do ChatGPT do Gabriel, linha `gpt-plus-1`; plano, não API) | `codex login status` mostra "Logged in using ChatGPT" | `codex login` pelo navegador da máquina, na janela normal (o login por código de dispositivo está desligado nessa conta); rode sempre com `env -u OPENAI_API_KEY` |
 | Gemini (navegador) | conta Google da Sintetica | abrir gemini.google.com logado | login no navegador |

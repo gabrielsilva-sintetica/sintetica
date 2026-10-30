@@ -151,5 +151,6 @@ O GPT entra na suíte de agentes de desktop, junto do Claude Code e do Antigravi
 - **Memória (R11):** no fim de cada execução, `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md` no repositório do projeto.
 - **Nomes (R12):** seção 5.
 - **Repositório e sistema de cliente:** só leitura, salvo pedido expresso do Gabriel no comando.
+- **Logins (regra do Gabriel):** NUNCA janela anônima, nunca logout de nenhuma conta, nem logout para trocar de conta: use outro perfil normal do Chrome (ou "Adicionar conta" do Google). Detalhes em `06_LOGINS_DA_MAQUINA.md`.
 - **Segredo:** valor de chave só em `.env` fora do Git; nos MDs, nos eventos e nas mensagens vai só o nome da variável.
 - **Falha:** ferramenta ou login que falhar vira `a2a evento --type blocked` na hora, com o comando que falhou. O que exige o corpo do Gabriel (2FA, senha de administrador) vai para ele direto, numa frase.
