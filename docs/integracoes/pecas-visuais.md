@@ -10,6 +10,8 @@
 | **Antigravity** (Nano Banana, Omni) | nível médio e **transformação de peça em código** | ícones vetoriais a partir das peças, fundos em camadas, variações e ajustes de peças existentes, componentes |
 | **Grok Imagine** (plano xAI Super, navegador) | **volume**: imagem e vídeo muito rápidos, vários por vez | loops de vídeo de cada peça, variações em lote, peças simples em série |
 
+**Marca nas peças do Vega: a máscara e o corte, nunca o monograma** (Gabriel, 2026-10-30: o Vega vem da logo da Sintetica mas não é ela). O monograma só aparece como marca da empresa (projetos da própria Sintetica, ao lado do nome SINTETICA). Para o GPT, anexar a folha só da máscara (desenhada no canvas da página) e não a folha com o monograma.
+
 Os três rodam **ao mesmo tempo** sempre que uma etapa não depende da outra; a ideia é ir rápido **e** manter toda peça no nível alto (nada genérico, nada mal enquadrado).
 
 ## 2. Ordem
@@ -62,6 +64,7 @@ Todo projeto novo vira planeta sozinho (dado real da frota). O que o VEGA Retro 
 | Logo do projeto sumindo no planeta | selo menor e fora do centro (o centro é da marca do Vega desenhada no planeta), filtro forte, opacidade 0,9 |
 | `next build` recusa seletor no CSS Modules | seletor solto sem classe local (`[data-x='true']`): prender na classe do componente; rodar `npm run build` antes de publicar CSS |
 | `curl` do vídeo do Grok dá 403 | baixar dentro da página (`fetch` com o login) |
+| Peça do Vega com o monograma da Sintetica | refazer no GPT editando a peça publicada (`fontes/<peca>.jpg`) com a folha só da máscara: "mantenha tudo igual e troque só a marca"; se a silhueta inteira é o monograma (a nave antiga), redesenhar mantendo tamanho, posição e direção. Depois loop novo no Grok (720p) e `alfa.sh`; tirar o loop antigo do catálogo até o novo chegar |
 
 ## Conexões
 `geracao-de-midia.md` (contas e limites), `docs/marca/` (marca), `scripts/pecas/README.md`, `apps/painel/components/pecas/README.md`, `apps/painel/public/painel/galaxia/README.md`, `docs/diario/execucoes/D1c-prompt-antigravity-galaxia-rodada-2.md` (rodada do Antigravity).
