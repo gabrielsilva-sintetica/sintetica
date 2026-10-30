@@ -27,8 +27,8 @@ Dono:     Gabriel Silva
 | A | Inventário e check-up medido (a–g) | **feito** |
 | B | `processo/05_METODO_DE_EFICIENCIA.md` + índice + CLAUDE.md + BASE + prompts dos Grok Bots | **feito** (texto); BASE a regenerar depois do merge |
 | C | Scripts de maior ganho, com teste e README | **feito**, testado local; produção depende da migration e do deploy |
-| D | Spider: spec, espaço, identidade, protótipo | pendente |
-| E | Testes, merge, push, deploy (se backend), memória, fechamento | pendente |
+| D | Spider: spec, espaço, identidade, protótipo | **feito** (candidato; nenhuma tela publicada) |
+| E | Testes, merge, push, deploy (se backend), memória, fechamento | testes, merge e memória feitos; deploy aguarda a migration |
 
 ## A. Check-up medido (30/10/2026, leitura no Supabase de produção em modo somente leitura; consultas reproduzíveis em `scripts/eficiencia/`)
 
@@ -99,3 +99,7 @@ Sem acesso direto à máquina do Grok daqui; o que o repositório diz: Debian 13
 - 30/10: MD criado; leituras feitas; check-up A medido e registrado acima.
 - 30/10: C1 a C5 feitas e testadas localmente (SQL, Rust, agente, scripts).
 - 30/10: B feito: `processo/05_METODO_DE_EFICIENCIA.md` (12 seções, regras com origem R13), ponteiros em `processo/00_INDICE.md` e `CLAUDE.md`, guia curto `services/agente/instrucoes/METODO_DE_EFICIENCIA.md` (3,4 mil bytes, ~1,9 mil tokens) na lista `volatil` da BASE (`src/base-build.ts`), seção 7g em `agentes/grokbot/frota/00_METODO_DA_FROTA.md` e item 4 da rotina diária do Grok Machine. **BASE ainda não regenerada** (depende do merge da origin/main, que já trouxe R13, Edwin e Propostas): `npm run cache:atualizar -w @sintetica/agente` depois do merge. BASE antes: 374.142 caracteres, 39 arquivos. Próximo: D (Spider).
+- 30/10: D feito: `docs/integracoes/spider.md` (spec, camada recomendada Especialista, fases), `agentes/spider/` (README, TREINAMENTO com catálogo de falhas e plano de cache, `prompts/pedido-de-conserto.md`, `rotinas/`, `identidade/` com logo SVG, tokens, protótipo animado e sons), migration `300500` (`spider_teia` e ficha `spider` como candidato). Protótipo conferido no navegador (estados tecendo e consertando, faíscas, aranha indo ao nó preso).
+- 30/10: E: merge da origin/main (conflitos só em `verifica.sql` e `run_local.sh`, resolvidos; `verifica.sql` corrigido para 47 tabelas, 46 com RLS, 17 gatilhos e as funções de Propostas, que já estava desatualizado na main). Testes: `bash supabase/tests/run_local.sh` passou inteiro (225 verificações, clientes_crm, eficiencia, edwin, NOTIFY); `cargo test --lib` 35 ok e `cargo check --tests` limpo; agente 161 testes e typecheck limpos; `scripts/eficiencia` 8 testes. BASE: 381.730 → 386.045 caracteres (+4.315, +1,1%).
+- 30/10: o Gabriel pediu, no meio da sessão, a reorganização da Central de Comando em chat separado: aberta a sessão `central-de-comando` (`local_1b06395f-d96e-4bfa-9b94-b17d15208a80`), que lê as funções novas daqui.
+- **Escolhas minhas a conferir:** piso de 3 dias em `clientes-diario`; limiares da varredura (2 h agente preso, 30 min comando parado, 6 h execução); cor prata-aço do Spider.

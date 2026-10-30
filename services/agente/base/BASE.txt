@@ -1068,7 +1068,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 
 ## Leia nesta ordem (e só o que precisar)
 1. `processo/00_INDICE.md` → `processo/04_RITUAL_DE_SESSAO.md` (abertura/fechamento).
-2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md`.
+2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md` e, para custo e uso de IA, `05_METODO_DE_EFICIENCIA.md` (código antes de IA).
 3. `a2a/00_LEIA_PRIMEIRO.md` (o que estamos construindo).
 4. `contexto/README.md` e `contexto/06_respostas_do_gabriel_2026-10-27.md` (empresa, clientes; **vale mais que os outros MDs de contexto**).
 5. MD de execução da branch. **Só depois** logs, e por último o repositório.
@@ -1117,6 +1117,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 | `02_EFFICIENCY_RULES.md` | E1–E12: pedido exato, MD no lugar de reler, teste no chunk, MD de execução, polish por último, winget, **sem subagentes** |
 | `03_BRANCHES_E_COMMITS.md` | B1–B6: **nenhum commit até o fim**, planos não se commitam antes, branch não edita a raiz, logs vão para a main antes da higiene |
 | `04_RITUAL_DE_SESSAO.md` | Classificação P/E/L/N, abertura, durante, fechamento (**Git primeiro**), higiene |
+| `05_METODO_DE_EFICIENCIA.md` | **Fundacional, cresce a cada rodada:** código antes de IA (escada de decisão), cache e custo medidos, dados e índices, rotinas com pré-checagem, delegação por camada, paralelismo, credenciais e continuidade, limpeza, como medir, candidatos e registro de melhorias |
 | `base_standard_rituals_v2/` | Constituição original (Session Start/End, Task Packet, papéis, invariantes, fases F0–F15, templates). Sem os exemplos da Áurea |
 | `../a2a/00_LEIA_PRIMEIRO.md` | A estrutura A2A que estas regras sustentam |
 
@@ -2408,6 +2409,7 @@ Eventos de `06` (`text_delta`, `tool_call`, `tool_result`, `confirmation_request
 | Geração de imagem e vídeo em três faixas (Gemini, GPT, Grok) | `geracao-de-midia.md` | B11 |
 | Peças visuais: ordem GPT → Grok / Antigravity, scripts, catálogo e `PecaNoSvg` | `pecas-visuais.md` | D1c |
 | Ligação com o repositório de front-end (leitura pelo agente, coleções `componentes` e `conhecimento-frontend`) | `frontend.md` | B12 |
+| O Spider, Especialista de teia, debugging e eficiência (varredura sem IA, consertos por código, teia dos agentes, identidade; candidato) | `spider.md` | MET |
 | O Distilla, subagente de front-end do Vega (repositório fundido em `agentes/distilla`, agente, evento `subagent`, cartão no chat, kits) | `distilla.md` | D3 |
 | Guia da ligação real entre interface, BFF, agente e API (SSE no BFF, formato do chat, fim dos dados falsos) | `GUIA_INTEGRACAO_FRONT_BACK_REAL.md` | Antigravity, para a B9 |
 
@@ -3348,6 +3350,47 @@ Todo projeto novo vira planeta na galáxia sozinho, mas só fica no nível dos o
 
 </arquivo>
 
+<arquivo caminho="services/agente/instrucoes/METODO_DE_EFICIENCIA.md">
+# Método de eficiência: código antes de IA (guia do Vega)
+
+> Versão curta de `processo/05_METODO_DE_EFICIENCIA.md` (o texto inteiro, com números e registro de melhorias, está no repositório: `ler_md_repositorio`). Origem: pedido do Gabriel de 2026-10-30. Nada aqui limita o que você pode fazer; é como gastar menos e entregar o mesmo.
+
+## 1. Escada de decisão (pare no primeiro degrau que resolve)
+1. **Consulta** que já tem a resposta: ferramentas `ver_*`, `consultar_colecao`, `ver_manual_de_bordo`, a memória (`ver_indice_da_memoria`, `lembrar`), o índice do repositório. Prefira o resumo do banco ou da memória a reler arquivo ou pasta do Drive.
+2. **Script ou programa salvo** (scripts do repositório, comandos `a2a`, cron e programas da máquina do Grok): quem faz é o Diretor, por um pedido curto.
+3. **Worker gratuito** (DeepSeek, primeiro): texto, pesquisa, resumo, JSON, código simples; pelo Diretor.
+4. **Haiku**: `delegar_leitura` / `ler_por_delegacao` para ler muito, `delegar_redacao` para documento, proposta, e-mail e mensagem.
+5. **Você (Sonnet)**: decidir, conversar, planejar, delegar.
+6. **Opus** (`consultar_opus`): só plano realmente complexo.
+7. **Diretor, Gerente ou Indústria**: trabalho longo de repositório, GPU, imagem; tabela de frentes e tudo ao mesmo tempo.
+
+## 2. Cache (a BASE tem ~214 mil tokens)
+- Conversa nova com a BASE no cache custa ~US$ 0,044; sem cache, US$ 0,84 (Sonnet) a US$ 1,50 (Opus). Medido: 66% do gasto de 28 a 30/10 foram chamadas frias.
+- Prefira **continuar a conversa** a abrir outra para o mesmo assunto. Pedidos que nascem juntos (vários blocos, várias rotinas) saem em sequência curta: o primeiro aquece, os outros leem do cache.
+- A lista de ferramentas e a BASE não mudam no meio do dia (mudar custa uma regravação inteira): o que varia vai na mensagem.
+- Cada ida e volta de ferramenta relê o histórico (do cache, a 10%): prefira uma consulta que traga tudo a cinco pequenas.
+
+## 3. Rotinas e dados
+- As rotinas `clientes-diario` e `crm-follow-up` têm **pré-checagem por código**: sem arquivo novo no Drive (índice `drive_arquivos`), ou com a esteira em dia, a conversa nem abre. Quando uma rotina abre a sua conversa, é porque há o que fazer.
+- Dado consultado mais de duas vezes vira tabela com índice (migration aditiva, feita pelo Claude Code).
+- Estado preso (agente `busy` sem sinal, rotina `running`, execução aberta) o código conserta; você só entra no que o código não resolve.
+
+## 4. Delegação e paralelismo
+- Pedido a Diretor leva ~22 min em média (assíncrono): dispare **todos de uma vez**, em paralelo, com tabela de frentes (frente, branch, agente, conta, pastas). Uma conta aceita muitas sessões.
+- Medir: `ver_metricas_de_velocidade`. Antes de prometer prazo, use a mediana da ferramenta.
+
+## 5. Credenciais e continuidade
+- Login, senha e tutorial estão no cofre do painel; o bot lê o cofre antes de pedir ao Gabriel. Troca de conta só com limite atingido.
+- Ao fim de cada execução, memória em `docs/memorias/` e MD de execução atualizado (R11, E4).
+
+## 6. Quando você achar uma tarefa repetitiva que o código faria
+Diga ao Gabriel em uma linha ("candidato a script: X, ganho aproximado Y") e peça ao Diretor (VEGA Retro) para entrar na lista da seção 11 de `processo/05_METODO_DE_EFICIENCIA.md`.
+
+## 7. Spider (candidato a Especialista)
+Vigia a saúde da frota e conserta por código o estado preso (agente `busy` sem sinal, rotina travada, execução parada). Quando um achado pede IA, abre a conversa "Spider: ...", que é você vestido (mesma BASE; a persona vem na mensagem). Detalhe: `docs/integracoes/spider.md`.
+
+</arquivo>
+
 <arquivo caminho="services/agente/instrucoes/INDICE_DO_REPOSITORIO.md">
 # Índice do repositório (gerado: não edite à mão)
 
@@ -3387,6 +3430,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `agentes/grokbot/frota/` | 8 | `agentes/grokbot/frota/` — frota do Grok (D1) |
 | `agentes/grokbot/rotinas/` | 6 | Rotinas Operacionais do Grok Bot |
 | `agentes/grokbot/scripts/` | 2 | Scripts Operacionais — Grok Bot Kit |
+| `agentes/spider/` | 8 | `agentes/spider/` — o Spider (Especialista: teia, debugging e eficiência) |
 | `apps/painel/` | 9 | apps/painel — Painel Web A2A Sintetica |
 | `apps/painel/app/` | 49 |  |
 | `apps/painel/components/` | 1 | `apps/painel/components/` — peças de interface do painel que não são de uma tela só |
@@ -3401,14 +3445,14 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/agentes/` | 25 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
 | `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
-| `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
+| `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 7 |  |
 | `apps/painel/features/comando/` | 5 | Centro de comando (`features/comando`) |
 | `apps/painel/features/computacao/` | 1 |  |
 | `apps/painel/features/conexoes/` | 12 |  |
 | `apps/painel/features/continuidade/` | 8 |  |
 | `apps/painel/features/custos/` | 9 |  |
-| `apps/painel/features/edwin/` | 7 | features/edwin — o gravador de bordo |
+| `apps/painel/features/edwin/` | 8 | features/edwin — o gravador de bordo |
 | `apps/painel/features/execucoes/` | 11 | Módulo de Execuções e Eventos (`features/execucoes`) |
 | `apps/painel/features/inicio/` | 4 | `features/inicio/` — página inicial (Galáxia) |
 | `apps/painel/features/projetos/` | 11 | Módulo de Projetos e Demandas (`features/projetos`) |
@@ -3443,12 +3487,12 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `continuidade/multi_agent_continuity/` | 9 | Compêndio de execução da conta — VELUNA (leia primeiro) |
 | `crates/a2a-core/` | 8 | Crate `a2a-core` |
 | `crates/conector-drive/` | 21 | conector-drive |
-| `docs/` | 1 | docs/ |
+| `docs/` | 1 | docs/ |
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
-| `docs/comercial/` | 9 | docs/comercial/ |
-| `docs/diario/` | 270 | docs/diario/ |
-| `docs/integracoes/` | 29 | docs/integracoes/ |
+| `docs/comercial/` | 10 | docs/comercial/ |
+| `docs/diario/` | 275 | docs/diario/ |
+| `docs/integracoes/` | 30 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
 | `docs/memorias/` | 33 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
@@ -3469,22 +3513,22 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `painel/` | 2 | painel/ — plano, contratos e prompts de construção do painel A2A |
 | `painel/branches/` | 31 | painel/branches/ — prompts por branch |
 | `painel/contratos/` | 13 | painel/contratos/ — contratos do painel A2A (fonte canônica) |
-| `processo/` | 5 | Processo da Sintetica — índice normativo |
+| `processo/` | 6 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
-| `services/agente/base/` | 8 | base — BASE cacheável, versionada e congelada |
-| `services/agente/instrucoes/` | 8 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
+| `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
+| `services/agente/instrucoes/` | 7 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/propostas/` | 22 | services/agente/propostas/ — gerador dos documentos comerciais |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
 | `services/agente/src/` | 39 | src — código do serviço do agente |
 | `services/agente/test/` | 26 | test — testes do serviço do agente |
-| `services/painel-api/` | 6 | Serviço `painel-api` |
-| `services/painel-api/src/` | 41 |  |
+| `services/painel-api/` | 6 | Serviço `painel-api` |
+| `services/painel-api/src/` | 42 |  |
 | `services/painel-api/tests/` | 20 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 50 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 52 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
-| `supabase/tests/` | 9 | `supabase/tests/` — testes do banco do painel |
+| `supabase/tests/` | 10 | `supabase/tests/` — testes do banco do painel |
 
 Onde começar: `CLAUDE.md` → `processo/00_INDICE.md` → `a2a/00_LEIA_PRIMEIRO.md` → `painel/README.md`. Contratos em `painel/contratos/`; integrações em `docs/integracoes/`; infra e chaves (só nomes) em `docs/ambiente/`.
 
