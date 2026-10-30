@@ -33,6 +33,8 @@ WORKDIR /repo/services/agente
 COPY services/agente/tsconfig.json services/agente/tsconfig.build.json ./
 COPY services/agente/src ./src
 COPY services/agente/scripts ./scripts
+# C4: o gerador dos documentos comerciais e importado por src/tools/propostas.ts (tipos e compilacao)
+COPY services/agente/propostas ./propostas
 # BASEs congeladas (versionadas): o deploy não remonta o prefixo em cache, só o índice do Distilla
 COPY services/agente/base ./base
 RUN npm run build && npm run base:build -- --manter-congelada
