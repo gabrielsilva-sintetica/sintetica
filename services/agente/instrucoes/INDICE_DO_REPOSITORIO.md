@@ -94,10 +94,11 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/` | 1 | docs/ |
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
-| `docs/diario/` | 259 | docs/diario/ |
+| `docs/comercial/` | 27 | docs/comercial/ |
+| `docs/diario/` | 260 | docs/diario/ |
 | `docs/integracoes/` | 28 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 30 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 31 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -128,8 +129,8 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/painel-api/src/` | 39 |  |
 | `services/painel-api/tests/` | 18 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 42 | `supabase/migrations/` — migrations do painel |
-| `supabase/scripts/` | 3 | `supabase/scripts/` — ferramentas de migration |
+| `supabase/migrations/` | 43 | `supabase/migrations/` — migrations do painel |
+| `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 8 | `supabase/tests/` — testes do banco do painel |
 
 Onde começar: `CLAUDE.md` → `processo/00_INDICE.md` → `a2a/00_LEIA_PRIMEIRO.md` → `painel/README.md`. Contratos em `painel/contratos/`; integrações em `docs/integracoes/`; infra e chaves (só nomes) em `docs/ambiente/`.

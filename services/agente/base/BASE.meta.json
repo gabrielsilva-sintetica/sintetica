@@ -1,6 +1,6 @@
 {
-  "sha256": "c9f85ee13a5e1253137f72c02013e2123db1f10f133918d21179692e56697989",
-  "caracteres": 371085,
+  "sha256": "0511a49f44d34496c3ca19c64ef837b37614875aa475292c84ac37ef4cc35ea7",
+  "caracteres": 371130,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "2a56d8ea69dbf8fc97d09d17fc74fd9e5796086abbee784493ac8d45e1fc508c"
+      "sha256": "8650c4563ef87ca852440786d9dfd2158747bcb278421984aab7265e8e671c94"
     }
   ]
 }
