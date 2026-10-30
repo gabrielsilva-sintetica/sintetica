@@ -262,7 +262,7 @@ const GEOMETRIA: Record<Formato, { largura: number; altura: number; pontos: Pont
       { x: 465, y: 340 },
       { x: 780, y: 500 },
       { x: 1095, y: 360 },
-      { x: 1345, y: 450 },
+      { x: 1320, y: 450 },
     ],
     portal: 220,
     porto: 270,
@@ -376,26 +376,30 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
       .filter((d) => d.stage === e.id && d.outcome !== 'lost')
       .sort((a, b) => ORDEM_DA_TEMPERATURA[a.temperature] - ORDEM_DA_TEMPERATURA[b.temperature] || a.position - b.position);
     const n = nela.length;
+    // o último trecho acaba no porto (peça grande): as naves param antes dele
+    const alcance = k === 3 ? 0.62 : 1;
     nela.forEach((d, i) => {
       // ao longo do trecho: de 0,74 (mais quente) a 0,3 (mais frio); de lado, alternando acima e abaixo da rota
-      const t = n === 1 ? (d.temperature === 'hot' ? 0.66 : d.temperature === 'warm' ? 0.52 : 0.36) : 0.74 - (0.44 * i) / (n - 1);
+      const t = alcance * (n === 1 ? (d.temperature === 'hot' ? 0.66 : d.temperature === 'warm' ? 0.52 : 0.36) : 0.74 - (0.44 * i) / (n - 1));
       const lado = n === 1 ? 0 : (i % 2 === 0 ? -1 : 1) * (64 + 48 * Math.floor(i / 2));
       naves.push(nave(d, de.x + (ate.x - de.x) * t + normal.x * lado, de.y + (ate.y - de.y) * t + normal.y * lado, ang, 'aberto'));
     });
   });
 
-  // fechados: ganhos atracados à esquerda do porto (chegando pela rota); perdidos à deriva, abaixo e fora da rota
+  // fechados: ganhos atracados na doca, de lado em relação à chegada da rota (em cima na paisagem, à direita no
+  // retrato); perdidos à deriva, fora da rota
   const chegada = graus(pts[3]!, pts[4]!);
+  const doca = chegada - 90;
   const ganhos = deals.filter((d) => d.outcome === 'won');
   ganhos.forEach((d, i) => {
-    const a = ((chegada + 180 + (i - (ganhos.length - 1) / 2) * 34) * Math.PI) / 180;
-    const r = g.porto * 0.62;
+    const a = ((doca + (i - (ganhos.length - 1) / 2) * 30) * Math.PI) / 180;
+    const r = g.porto * 0.72;
     naves.push(nave(d, porto.x + Math.cos(a) * r, porto.y + Math.sin(a) * r, chegada, 'ganho'));
   });
   const perdidos = deals.filter((d) => d.outcome === 'lost');
   perdidos.forEach((d, i) => {
-    const x = formato === 'paisagem' ? 1060 + i * 90 : 150 + (i % 3) * 110;
-    const y = formato === 'paisagem' ? 770 - (i % 2) * 44 : 1330 + Math.floor(i / 3) * 80;
+    const x = formato === 'paisagem' ? 1000 + i * 90 : 690 + (i % 2) * 110;
+    const y = formato === 'paisagem' ? 770 - (i % 2) * 44 : 1250 - Math.floor(i / 2) * 80;
     naves.push(nave(d, x, y, chegada + 150 + i * 23, 'perdido'));
   });
 
@@ -403,9 +407,9 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
   const ativos = clientes.filter((c) => c.status === 'active');
   const planetas: PlanetaDaCarteira[] = ativos.map((c, i) => {
     const total = Math.max(ativos.length, 1);
-    // a órbita deixa livre a chegada da rota (90° em volta dela), onde os ganhos atracam
-    const a = ((chegada + 225 + (270 * (i + 0.5)) / total) * Math.PI) / 180;
-    const r = g.porto * 0.88;
+    // a órbita deixa livres a chegada da rota e a doca dos ganhos (vai de depois da doca até antes da chegada)
+    const a = ((doca + 50 + (170 * (i + 0.5)) / total) * Math.PI) / 180;
+    const r = g.porto * 0.84;
     const contato = contatoDe(c.slug, c.last_activity ? { em: c.last_activity.created_at, titulo: c.last_activity.title } : { em: c.updated_at, titulo: 'Cliente atualizado' });
     return {
       slug: c.slug,

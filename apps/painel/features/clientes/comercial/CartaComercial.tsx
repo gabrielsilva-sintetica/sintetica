@@ -335,7 +335,7 @@ export function CartaComercial({ carta, etapas, interacoes, canalGeral, pedidoDo
 
           {/* o porto: a sede da Sintetica, com a carteira em órbita */}
           <g data-corpo="porto" transform={`translate(${carta.porto.x} ${carta.porto.y})`}>
-            <circle r={carta.porto.tamanho * 0.88} className={estilos.orbita} />
+            <circle r={carta.porto.tamanho * 0.84} className={estilos.orbita} />
             <circle r={carta.porto.tamanho * 0.5} fill="url(#comercial-halo)" />
             <PecaNoSvg id="sede-sintetica" x={-carta.porto.tamanho / 2} y={-carta.porto.tamanho / 2} largura={carta.porto.tamanho} parada={parado || toque} />
             <g transform={`translate(0 ${carta.porto.tamanho * 0.5 + 8})`}>
