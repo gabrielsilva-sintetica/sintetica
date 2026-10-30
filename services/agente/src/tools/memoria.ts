@@ -27,7 +27,7 @@ function memoriaDe(ctx: ToolCtx) {
 const esquemaLembrar = z.strictObject({
   consulta: z.string().min(2).max(500).describe("o que você quer achar, em linguagem natural ou com o nome do arquivo/componente"),
   projeto: slug.optional().describe("slug do projeto (o 'geral' entra junto); sem ele, busca em todos"),
-  fonte: z.enum(["md", "execucao", "colecao", "conversa", "nota"]).optional(),
+  fonte: z.enum(["md", "execucao", "colecao", "conversa", "nota", "whatsapp"]).optional(),
   k: z.number().int().min(1).max(20).optional().describe("quantos trechos (padrão 8)"),
 });
 

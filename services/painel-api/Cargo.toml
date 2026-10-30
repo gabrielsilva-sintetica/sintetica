@@ -19,7 +19,7 @@ path = "src/lib.rs"
 
 [dependencies]
 a2a-core = { path = "../../crates/a2a-core" }
-axum = { version = "0.8", features = ["macros", "tokio"] }
+axum = { version = "0.8", features = ["macros", "tokio", "multipart"] }
 axum-extra = { version = "0.10", features = ["cookie"] }
 tokio = { version = "1.40", features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
 tower = "0.5"
@@ -48,6 +48,8 @@ rpassword = "7.3"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
 base64 = "0.22"
 conector-drive = { path = "../../crates/conector-drive" }
+regex = "1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream", "cookies"] }

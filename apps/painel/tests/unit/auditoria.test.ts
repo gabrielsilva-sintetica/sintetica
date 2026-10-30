@@ -13,10 +13,10 @@ describe('menu por perfil', () => {
     expect(ids(null)).not.toContain('auditoria');
   });
 
-  it('o comercial (foco CRM) vê CRM, Carteira e Conversa e abre no CRM', () => {
-    expect(ids({ admin: false, foco: 'crm' }).sort()).toEqual(['chat', 'clientes', 'crm']);
+  it('o comercial (foco CRM) vê Comercial, CRM, Carteira e Conversa e abre na carta comercial', () => {
+    expect(ids({ admin: false, foco: 'crm' }).sort()).toEqual(['chat', 'clientes', 'comercial', 'crm']);
     expect(itensDaSecao('operacao', { admin: false, foco: 'crm' })).toEqual([]);
-    expect(inicioDoPerfil({ admin: false, foco: 'crm' })).toBe('/clientes/crm');
+    expect(inicioDoPerfil({ admin: false, foco: 'crm' })).toBe('/clientes/comercial');
     expect(inicioDoPerfil({ admin: true })).toBe('/');
   });
 });

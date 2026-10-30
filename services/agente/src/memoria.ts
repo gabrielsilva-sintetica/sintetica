@@ -10,7 +10,7 @@ const GEMINI = "https://generativelanguage.googleapis.com/v1beta/models";
 export interface ItemDeMemoria {
   projeto?: string | undefined;
   agente?: "vega" | "distilla" | "ambos" | undefined;
-  fonte: "md" | "execucao" | "colecao" | "conversa" | "nota";
+  fonte: "md" | "execucao" | "colecao" | "conversa" | "nota" | "whatsapp";
   chave: string;
   titulo?: string | undefined;
   resumo?: string | undefined;

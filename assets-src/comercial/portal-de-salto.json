@@ -1,0 +1,44 @@
+{
+  "nome": "portal-de-salto",
+  "frente": "comercial",
+  "marcas": [
+    "mascara",
+    "corte"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "rota": "ChatGPT Imagem pelo navegador do app, folha só da máscara desenhada no canvas e anexada",
+    "data": "2026-10-30",
+    "metodo": "mini prompt-lens (8 blocos)",
+    "prompt": "Crie uma imagem. 1) Peça de interface de jogo para um painel comercial: portal de salto hiperespacial, uma das etapas de um funil de vendas desenhado como rota interestelar. 2) Assunto: um anel colossal de salto visto de três quartos (abertura voltada para a direita e um pouco para o observador), feito de segmentos de metal grafite escuro com nervuras, treliças e pequenas luzes de navegação; a máscara do Vega da imagem 1 (escudo oval com as duas fendas dos olhos, exatamente nesse desenho) aparece gravada em relevo e acesa num módulo no topo do anel, e o corte diagonal lilás #B1AAE4 atravessa um dos segmentos como uma fenda luminosa. Dentro do anel, uma membrana de energia em espiral violeta e lilás, translúcida, com estrelas distorcidas no centro. 3) Composição: o portal inteiro centralizado, ocupando 78% do quadro, nada cortado. 4) Só o portal, sem naves, sem planetas, fundo preto puro. 5) Luz: a membrana ilumina de violeta o lado de dentro do anel; um sol fora do quadro à esquerda desenha um contorno quente e fino nas bordas do metal; luzes de navegação pequenas nos segmentos. 6) Paleta #030305 #7C3AED #C084FC #E9D5FF #B1AAE4 #F4F3F0 sobre metal grafite frio. 7) Registro: arte de jogo de ficção científica de altíssimo nível, realista, precisa, escala monumental. 8) Evitar: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, outra logo, monograma, letras, rosto humano, anel deformado, partes cortadas. Imagem quadrada 1:1, fundo preto puro.",
+    "evitar_base": [
+      "CGI",
+      "cartoon",
+      "plastic texture",
+      "over-HDR",
+      "over-sharpening",
+      "text",
+      "watermark",
+      "logo"
+    ],
+    "original": "C:/dev/_painel_assets_originais/comercial/gpt-original/portal-chat.webp",
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> portal-de-salto --pasta comercial --lado-parada 640",
+    "derivados": [
+      "apps/painel/public/painel/comercial/portal-de-salto.webp",
+      "apps/painel/public/painel/comercial/fontes/portal-de-salto.jpg (1080 px)"
+    ]
+  },
+  "loop": {
+    "gerador": "grok-imagine",
+    "plano": "xAI Super",
+    "data": "2026-10-30",
+    "modo": "vídeo a partir de imagem, 720p (960x960), 6 s, fonte como primeiro e último quadro",
+    "variacao_escolhida": "db2673b6",
+    "prompt": "Loop sem emenda do portal de salto da imagem, exatamente como está: câmera fixa, anel parado no mesmo lugar e tamanho. Só a energia se mexe: a espiral violeta e lilás dentro do anel gira devagar e as estrelas do centro escorrem para dentro, as luzes de navegação piscam em sequência, a máscara do topo e o corte lilás pulsam suave. Fundo preto puro. Sem girar o anel, sem zoom, sem texto, sem mudar a máscara.",
+    "original": "C:/dev/_painel_assets_originais/comercial/grok/portal-de-salto-db2673b6.mp4",
+    "tratamento": "bash scripts/pecas/alfa.sh <video> apps/painel/public/painel/comercial/portal-de-salto-loop.webm 640 - <original>/portal-de-salto-corpo.png",
+    "derivados": [
+      "apps/painel/public/painel/comercial/portal-de-salto-loop.webm"
+    ]
+  }
+}

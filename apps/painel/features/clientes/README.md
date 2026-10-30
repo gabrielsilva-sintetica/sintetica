@@ -4,8 +4,12 @@ Telas da seção **Clientes** do painel. Rotas em `app/(painel)/clientes/` (READ
 migration `20261028260000` via `services/painel-api` (`/v1/painel/clients`, `/crm`, `/routines`, `/activities`).
 
 ## Arquivos
+- `comercial/` — `/clientes/comercial`: a carta de navegação comercial (visualização principal da seção), HUD, canal comercial e atrasados. README próprio.
+- `whatsapp.ts` — WhatsApp: mapeadores do contrato, leitor de .zip no navegador, envio em partes, 404 = sem canal (testado).
+- `ImportarWhatsApp.tsx` — diálogo "Importar conversa do WhatsApp" (destino cliente ou projeto, arquivo, progresso, resultado), `BotaoImportarWhatsApp` e `ConversasDoWhatsApp` (lista na página do cliente e no projeto).
+- `whatsapp.module.css` — estilo do diálogo e da lista.
 - `Carteira.tsx` — `/clientes`: clientes atuais (sem prospects), números, busca e filtro, cartões com o andamento das tarefas do Vega, `RotinasDoVega`. Exporta `filtrarCarteira` (testada).
-- `ClienteDetalhe.tsx` — `/clientes/<slug>`: herói, números, abas Andamento/Contexto/Escopo/Pesquisa, negócio e `Atividades`. Exporta `agruparTarefas` (testada).
+- `ClienteDetalhe.tsx` — `/clientes/<slug>`: herói (com "Conversar com o Vega" por voz e "Importar WhatsApp"), números, abas Andamento/Contexto/Escopo/Pesquisa, negócio, conversas do WhatsApp e `Atividades`. Exporta `agruparTarefas` (testada).
 - `Crm.tsx` — `/clientes/crm`: esteira de 5 etapas com arrastar e soltar (e Alt+setas), filtros, "Novo lead" (cliente prospect + negócio). Exporta `moverLocal` e `colunasDoCrm` (testadas). Sem confirmação ao mover.
 - `NegocioSheet.tsx` — gaveta do negócio: formulário completo, pesquisa do Vega, atividades, "Pesquisar com o Vega". Exporta `rascunhoDe` e `camposAlterados` (testadas).
 - `RotinasDoVega.tsx` — rotinas agendadas no backend (`painel.vega_routines`): próxima e última execução, rodar agora, ligar/desligar.

@@ -9,20 +9,26 @@
 // assim que chegam (canal ao vivo `agent_message`, com uma busca a cada 6 s de reserva).
 // Voz (2026-10-29): microfone no campo (ditado pt-BR; ao parar, envia ou deixa no campo, pela preferência), "Ouvir"
 // em cada resposta e, no topo, a leitura em voz alta de toda resposta que chegar.
+// Conversa por voz (2026-10-30): "Conversar com o Vega" num cliente ou numa nave da carta comercial abre uma conversa
+// nova presa àquele foco; o Vega fala cada resposta e o microfone reabre sozinho quando ele termina, e fecha no
+// silêncio (o turno vai sozinho). Encerrar, ou ficar calado, volta ao normal.
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { itemDaRota, secaoDaRota } from '@painel/ui';
 import { VegaMarca, useVega } from '@painel/vega';
-import { ArrowUpRight, ExternalLink, Plus, Send, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowUpRight, AudioLines, ExternalLink, Plus, Send, Volume2, VolumeX, X } from 'lucide-react';
 import { criarConversa, enviarMensagem, lerConversa } from '../../features/chat/lib/chat-api';
 import { executarTurno } from '../../features/chat/lib/turno';
 import { SafeMarkdown } from '../../features/chat/lib/safe-markdown';
 import {
   EVENTO_ABRIR_VEGA,
+  EVENTO_CONVERSAR_POR_VOZ,
   EVENTO_FALAR_COM_AGENTE,
   EVENTO_PEDIR_AO_VEGA,
   type AgenteEmFoco,
+  type ConversaPorVoz,
+  type FocoDoVega,
   focoDoAgente,
   montarMensagemComContexto,
   textoVisivel,
@@ -34,13 +40,15 @@ import { LogoDoAgente } from './LogoDoAgente';
 import { definirSons, sonsLigados, tocarSom } from '../../lib/sons';
 import { mensagemDeErro } from '../../lib/http';
 import { juntarTexto, useDitado } from '../../lib/use-ditado';
-import { falar, lerPreferenciasDeVoz } from '../../lib/voz';
+import { aoMudarFala, falar, lerPreferenciasDeVoz, pararDeFalar } from '../../lib/voz';
 import { BotaoDoMicrofone, BotaoLerTudo, BotaoOuvir, ErroDoDitado, FaixaDoDitado, useFalando, usePreferenciasDeVoz } from '../voz/Voz';
 import estilos from './vega-flutuante.module.css';
 
 const CHAVE_DA_CONVERSA = 'sintetica:vega-flutuante:conversa';
 const CHAVE_DO_AGENTE = 'sintetica:vega-flutuante:agente';
 const BUSCA_DO_AGENTE_MS = 6000;
+/** Silêncio que fecha a fala do Gabriel na conversa por voz (o turno vai sozinho). */
+const SILENCIO_DA_CONVERSA_MS = 1500;
 
 interface Mensagem {
   id: string;
@@ -101,6 +109,13 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   const [rodando, setRodando] = useState(false);
   const [som, setSom] = useState(true);
   const [agente, setAgente] = useState<AgenteEmFoco | null>(null);
+  // conversa por voz: o foco fica preso mesmo que a tela mude; `vozAtiva` liga o vaivém fala ↔ microfone
+  const [focoFixo, setFocoFixo] = useState<FocoDoVega | null>(null);
+  const [vozAtiva, setVozAtiva] = useState(false);
+  const vozAtivaRef = useRef(false);
+  vozAtivaRef.current = vozAtiva;
+  const esperandoFimDaFala = useRef(false);
+  const focoEfetivo = focoFixo ?? foco;
   const controle = useRef<AbortController | null>(null);
   const fim = useRef<HTMLDivElement | null>(null);
   const voz = usePreferenciasDeVoz();
@@ -111,9 +126,16 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     aoParcial: (dito) => setTexto(juntarTexto(antesDoDitado.current, dito)),
     aoTerminar: (dito) => {
       const tudo = juntarTexto(antesDoDitado.current, dito);
+      if (vozAtivaRef.current) {
+        // na conversa por voz o turno vai sempre; silêncio sem nada dito encerra a conversa por voz
+        if (dito) enviarAtual.current(tudo);
+        else setVozAtiva(false);
+        return;
+      }
       if (dito && voz.enviarAoParar) enviarAtual.current(tudo);
       else setTexto(tudo);
     },
+    fimPorSilencioMs: vozAtiva ? SILENCIO_DA_CONVERSA_MS : undefined,
   });
   const microfone = {
     ...ditado,
@@ -122,6 +144,35 @@ export function VegaFlutuante({ rota }: { rota: string }) {
       await ditado.iniciar();
     },
   };
+
+  const iniciarMicrofone = useRef(microfone.iniciar);
+  iniciarMicrofone.current = microfone.iniciar;
+  const estadoDoDitado = useRef(ditado.estado);
+  estadoDoDitado.current = ditado.estado;
+  const rodandoRef = useRef(rodando);
+  rodandoRef.current = rodando;
+
+  // conversa por voz: quando o Vega acaba de falar a resposta, o microfone reabre sozinho
+  useEffect(
+    () =>
+      aoMudarFala((id) => {
+        if (id !== null || !esperandoFimDaFala.current) return;
+        esperandoFimDaFala.current = false;
+        if (vozAtivaRef.current && !rodandoRef.current && estadoDoDitado.current === 'parado') {
+          window.setTimeout(() => {
+            if (vozAtivaRef.current && estadoDoDitado.current === 'parado') void iniciarMicrofone.current();
+          }, 250);
+        }
+      }),
+    [],
+  );
+
+  function encerrarVoz() {
+    setVozAtiva(false);
+    esperandoFimDaFala.current = false;
+    pararDeFalar();
+    if (ditado.estado === 'ouvindo') ditado.parar();
+  }
 
   const item = itemDaRota(rota);
   const secao = secaoDaRota(rota);
@@ -220,11 +271,36 @@ export function VegaFlutuante({ rota }: { rota: string }) {
       }
     };
     const aoAbrir = () => setAberto(true);
+    // "Conversar com o Vega" (cliente, nave da carta comercial): conversa nova presa ao foco, por voz
+    const aoConversar = (e: Event) => {
+      const pedido = (e as CustomEvent<ConversaPorVoz>).detail;
+      if (!pedido?.foco) return;
+      controle.current?.abort();
+      setAgente(null);
+      setConversa(null);
+      setMensagens([]);
+      setFocoFixo(pedido.foco);
+      setVozAtiva(true);
+      vozAtivaRef.current = true;
+      setAberto(true);
+      tocarSom('abrir');
+      try {
+        sessionStorage.removeItem(CHAVE_DA_CONVERSA);
+        sessionStorage.removeItem(CHAVE_DO_AGENTE);
+      } catch {
+        // segue sem guardar
+      }
+      // com abertura, o Vega fala primeiro (e o microfone abre quando ele terminar); sem ela, já começa ouvindo
+      if (pedido.abertura) window.setTimeout(() => enviarAtual.current(pedido.abertura!), 60);
+      else void iniciarMicrofone.current();
+    };
     window.addEventListener(EVENTO_PEDIR_AO_VEGA, aoPedir);
+    window.addEventListener(EVENTO_CONVERSAR_POR_VOZ, aoConversar);
     window.addEventListener(EVENTO_FALAR_COM_AGENTE, aoFalar);
     window.addEventListener(EVENTO_ABRIR_VEGA, aoAbrir);
     return () => {
       window.removeEventListener(EVENTO_PEDIR_AO_VEGA, aoPedir);
+      window.removeEventListener(EVENTO_CONVERSAR_POR_VOZ, aoConversar);
       window.removeEventListener(EVENTO_FALAR_COM_AGENTE, aoFalar);
       window.removeEventListener(EVENTO_ABRIR_VEGA, aoAbrir);
     };
@@ -240,6 +316,8 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     setConversa(null);
     setMensagens([]);
     setAgente(null);
+    setFocoFixo(null);
+    encerrarVoz();
     try {
       sessionStorage.removeItem(CHAVE_DA_CONVERSA);
       sessionStorage.removeItem(CHAVE_DO_AGENTE);
@@ -271,7 +349,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
       if (!id) {
         id = agente
           ? (await criarConversa(`Agente: ${agente.nome}`, agente.projeto?.slug, agente.slug)).id
-          : (await criarConversa(`Vega · ${foco ? `${foco.tipo}: ${foco.titulo}` : tela}`)).id;
+          : (await criarConversa(`Vega · ${focoEfetivo ? `${focoEfetivo.tipo}: ${focoEfetivo.titulo}` : tela}`)).id;
         setConversa(id);
         try {
           sessionStorage.setItem(CHAVE_DA_CONVERSA, id);
@@ -279,7 +357,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
           // segue sem guardar
         }
       }
-      const mensagem = montarMensagemComContexto(limpo, { rota, tela, secao: secao?.label }, agente ? focoDoAgente(agente) : foco);
+      const mensagem = montarMensagemComContexto(limpo, { rota, tela, secao: secao?.label }, agente ? focoDoAgente(agente) : focoEfetivo, vozAtivaRef.current);
       const desfecho = await executarTurno(
         (sinal) => enviarMensagem(id!, mensagem, sinal),
         (ev) => {
@@ -314,7 +392,16 @@ export function VegaFlutuante({ rota }: { rota: string }) {
       vega.sinalizar('concluido', 1600);
       tocarSom(agiu ? 'powerup' : 'resposta');
       if (agente) buscarDoAgente.current();
-      if (lerPreferenciasDeVoz().lerTudo && resposta.trim()) window.setTimeout(() => falar(idDaResposta, resposta), 350);
+      if (vozAtivaRef.current && resposta.trim()) {
+        // conversa por voz: fala a resposta e, quando acabar, o microfone reabre (sem voz no navegador, reabre já)
+        esperandoFimDaFala.current = true;
+        window.setTimeout(() => {
+          if (!falar(idDaResposta, resposta)) {
+            esperandoFimDaFala.current = false;
+            if (vozAtivaRef.current) void iniciarMicrofone.current();
+          }
+        }, 250);
+      } else if (lerPreferenciasDeVoz().lerTudo && resposta.trim()) window.setTimeout(() => falar(idDaResposta, resposta), 350);
     }
   }
 
@@ -323,7 +410,9 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   const contexto = agente
     ? // a logo diz a ferramenta; aqui vai por onde a mensagem passa (ou o que o bot faz) e o projeto
       [agente.bot ? `via ${agente.bot.nome}` : agente.papel ? FUNCAO_DO_PAPEL[agente.papel] : null, agente.projeto?.nome].filter(Boolean).join(' · ') || 'Agente da frota'
-    : foco
+    : focoFixo
+      ? `${vozAtiva ? 'Por voz' : 'Conversa'} · ${focoFixo.tipo}: ${focoFixo.titulo}`
+      : foco
       ? `${tela} · ${foco.tipo}: ${foco.titulo}`
       : secao && secao.label !== tela
         ? `${secao.label} · ${tela}`
@@ -391,11 +480,20 @@ export function VegaFlutuante({ rota }: { rota: string }) {
                   </p>
                 ) : (
                   <p>
-                    Estou vendo <strong>{contexto}</strong>. Peça qualquer coisa do painel ou mande eu agir {foco ? 'neste card' : 'nesta tela'}.
+                    {focoFixo ? (
+                      <>
+                        Conversa sobre <strong>{focoFixo.titulo}</strong>.{' '}
+                        {vozAtiva ? 'Pode falar: eu respondo em voz alta e volto a ouvir quando terminar.' : 'Peça o que quiser sobre ele.'}
+                      </>
+                    ) : (
+                      <>
+                        Estou vendo <strong>{contexto}</strong>. Peça qualquer coisa do painel ou mande eu agir {foco ? 'neste card' : 'nesta tela'}.
+                      </>
+                    )}
                   </p>
                 )}
                 <div className={estilos.sugestoes}>
-                  {(agente ? sugestoesDoAgente(agente) : sugestoes(!!foco, foco?.tipo)).map((s) => (
+                  {(agente ? sugestoesDoAgente(agente) : sugestoes(!!focoEfetivo, focoEfetivo?.tipo)).map((s) => (
                     <button key={s} type="button" className={estilos.sugestao} onClick={() => void enviar(s)}>
                       {s}
                     </button>
@@ -437,6 +535,17 @@ export function VegaFlutuante({ rota }: { rota: string }) {
             <div ref={fim} />
           </div>
 
+          {vozAtiva ? (
+            <div className={estilos.conversaPorVoz} role="status">
+              <AudioLines size={14} aria-hidden="true" />
+              <span>
+                {ditado.estado === 'ouvindo' ? 'Ouvindo você…' : rodando ? 'O Vega está pensando…' : falandoId ? 'O Vega está falando…' : 'Conversa por voz'}
+              </span>
+              <button type="button" className={estilos.encerrarVoz} onClick={encerrarVoz}>
+                Encerrar voz
+              </button>
+            </div>
+          ) : null}
           {ditado.estado !== 'parado' || ditado.erro ? (
             <div className={estilos.faixaDaVoz}>
               <FaixaDoDitado estado={ditado.estado} niveis={ditado.niveis} enviarAoParar={voz.enviarAoParar} />
@@ -460,7 +569,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
                   void enviar(texto);
                 }
               }}
-              placeholder={ditado.estado === 'ouvindo' ? 'Pode falar…' : agente ? `Fale com ${agente.nome}…` : foco ? `Peça ao Vega sobre este ${foco.tipo.toLowerCase()}…` : `Peça ao Vega sobre ${tela}…`}
+              placeholder={ditado.estado === 'ouvindo' ? 'Pode falar…' : agente ? `Fale com ${agente.nome}…` : focoEfetivo ? `Peça ao Vega sobre este ${focoEfetivo.tipo.toLowerCase()}…` : `Peça ao Vega sobre ${tela}…`}
               rows={2}
               aria-label="Mensagem para o Vega"
             />
@@ -488,7 +597,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
         aria-label={aberto ? 'Fechar o Vega' : `Falar com o Vega sobre ${contexto}`}
       >
         <VegaMarca modo="monograma" estado={vega.estado} tamanho={34} decorativo />
-        {!aberto && (foco || agente) ? <span className={estilos.ponto} aria-hidden="true" /> : null}
+        {!aberto && (focoEfetivo || agente) ? <span className={estilos.ponto} aria-hidden="true" /> : null}
       </button>
     </div>
   );

@@ -1,8 +1,8 @@
 'use client';
 
-// Tela de um cliente: herói (estado, resumo, Drive, repositórios, site, "Atualizar com o Vega"), números, abas
-// Andamento (tarefas do Vega por estado e execuções) / Contexto / Escopo / Pesquisa, e a coluna do negócio com a
-// linha do tempo de atividades.
+// Tela de um cliente: herói (estado, resumo, Drive, repositórios, site, "Atualizar com o Vega", "Conversar com o Vega"
+// por voz e "Importar WhatsApp"), números, abas Andamento (tarefas do Vega por estado e execuções) / Contexto / Escopo /
+// Pesquisa, e a coluna do negócio com as conversas do WhatsApp e a linha do tempo de atividades.
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -16,8 +16,9 @@ import {
   Tabs,
   TabsList,
   useToast,
+  rotuloDaTela,
 } from '@painel/ui';
-import { ArrowLeft, ExternalLink, FolderOpen, GitBranch, Globe, Sparkles } from 'lucide-react';
+import { ArrowLeft, AudioLines, ExternalLink, FolderOpen, GitBranch, Globe, Sparkles } from 'lucide-react';
 import { IconeDoAgente } from '../../components/vega/IconeDoAgente';
 import { Atividades } from './Atividades';
 import { Markdown } from './Markdown';
@@ -27,7 +28,8 @@ import { VazioDaSecao } from './pecas/VazioDaSecao';
 import { HeroiTextura, RitmoVega, TarefasPorDia, VegaLendoDrive } from './graficos';
 import { dataCurta, formatarTicket, linkDoDrive, linkDoRepo, tempoRelativo, vegaAtualizarCliente } from './api';
 import { useCliente } from './hooks';
-import { useFocoDoVega } from '../../lib/foco-do-vega';
+import { conversarPorVoz, useFocoDoVega } from '../../lib/foco-do-vega';
+import { BotaoImportarWhatsApp, ConversasDoWhatsApp } from './ImportarWhatsApp';
 import { type ClienteDetalhe as Detalhe, NOME_DO_STATUS, type TarefaDoCliente } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
@@ -161,7 +163,7 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
         <HeroiTextura />
         <div style={{ minWidth: 0, position: 'relative', zIndex: 1 }}>
           <p className="s-rotulo">
-            {c.status === 'prospect' ? '05 / CRM' : '04 / Carteira'} · {NOME_DO_STATUS[c.status]}
+            {rotuloDaTela(c.status === 'prospect' ? 'crm' : 'clientes')} · {NOME_DO_STATUS[c.status]}
           </p>
           <div className={styles.heroiIdentidade}>
             <MarcaDoCliente slug={c.slug} nome={c.name} tamanho={76} />
@@ -202,6 +204,23 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
           >
             Atualizar com o Vega
           </Button>
+          <Button
+            variant="secondary"
+            icon={<AudioLines size={15} />}
+            onClick={() =>
+              conversarPorVoz({
+                foco: {
+                  tipo: c.status === 'prospect' ? 'Prospect' : 'Cliente',
+                  titulo: c.name,
+                  dados: { cliente: c.slug, status: c.status, segmento: c.segment, negocio_id: negocio?.id, etapa: negocio?.stage },
+                },
+                abertura: `Vamos conversar por voz sobre ${c.name}. Leia as atividades, o negócio e as conversas de WhatsApp deste cliente e me conte, curto e falado, como está a relação, o que foi dito por último e qual é o próximo passo.`,
+              })
+            }
+          >
+            Conversar com o Vega
+          </Button>
+          <BotaoImportarWhatsApp destino={{ kind: 'client', slug: c.slug, nome: c.name }} aoImportar={aoMudar} />
           <p className={styles.sincronia}>
             Vega leu {tempoRelativo(c.vega_synced_at)}
             <br />
@@ -272,6 +291,10 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
               {negocio.next_step ? <p className={styles.proximoPasso}>Próximo passo: {negocio.next_step}</p> : null}
             </section>
           ) : null}
+
+          <section className={styles.painel}>
+            <ConversasDoWhatsApp destino={{ kind: 'client', slug: c.slug, nome: c.name }} aoImportar={aoMudar} />
+          </section>
 
           <section className={styles.painel} aria-labelledby="atividades-do-cliente">
             <div className={styles.painelTopo}>

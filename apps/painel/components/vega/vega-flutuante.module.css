@@ -383,3 +383,31 @@
   display: flex;
   margin: 4px 0 0 -9px;
 }
+
+/* Conversa por voz (cliente ou nave da carta comercial): a faixa diz quem está com a palavra e encerra a voz */
+.conversaPorVoz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-top: 1px solid rgba(192, 132, 252, 0.16);
+  color: var(--accent-glow, #c084fc);
+  font-size: 12px;
+}
+.conversaPorVoz span {
+  flex: 1;
+  min-width: 0;
+}
+.encerrarVoz {
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  background: transparent;
+  color: var(--text-primary, #f4f3f0);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.encerrarVoz:hover,
+.encerrarVoz:focus-visible {
+  background: rgba(124, 58, 237, 0.22);
+}

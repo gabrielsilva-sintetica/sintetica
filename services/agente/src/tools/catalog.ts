@@ -8,6 +8,7 @@ import { executarDelegacao } from "./delegar.ts";
 import { rascunhoDePacket, validarRascunho } from "./packet.ts";
 import { repoDaChamada } from "./repo.ts";
 import { CLIENTES } from "./clientes.ts";
+import { WHATSAPP } from "./whatsapp.ts";
 import { CONVERSA } from "./conversa.ts";
 import { FROTA } from "./frota.ts";
 import { TERMINAL } from "./terminal.ts";
@@ -622,6 +623,8 @@ export const CATALOGO: readonly ToolDef[] = [
   ...DISTILLA,
   // D3: memória por projeto e leitura delegada (economia de tokens de entrada)
   ...MEMORIA,
+  // C3: WhatsApp dos sócios e resumo comercial (no fim, pelo mesmo motivo)
+  ...WHATSAPP,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

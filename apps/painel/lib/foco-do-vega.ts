@@ -56,7 +56,7 @@ export function useFocoDoVega(novo: FocoDoVega | null) {
 }
 
 /** Mensagem que vai ao Vega: o pedido do Gabriel com o contexto da tela e do que está aberto. */
-export function montarMensagemComContexto(texto: string, tela: ContextoDaTela, f: FocoDoVega | null): string {
+export function montarMensagemComContexto(texto: string, tela: ContextoDaTela, f: FocoDoVega | null, porVoz = false): string {
   const linhas = [`[Contexto do painel] Tela: ${tela.tela}${tela.secao ? ` (seção ${tela.secao})` : ''}, rota ${tela.rota}.`];
   if (f) {
     const dados = Object.entries(f.dados)
@@ -72,6 +72,11 @@ export function montarMensagemComContexto(texto: string, tela: ContextoDaTela, f
       linhas.push(`Aberto na tela: ${f.tipo} "${f.titulo}"${dados ? ` (${dados})` : ''}.`);
       linhas.push('Se o pedido for sobre "isto", "este card" ou "aqui", é sobre o que está aberto: aja direto nele com as ferramentas, sem pedir confirmação.');
     }
+  }
+  if (porVoz) {
+    linhas.push(
+      'Conversa por voz: a resposta é lida em voz alta. Fale como numa ligação, curto (até 3 frases), natural, sem listas, tabelas, títulos nem markdown; termine com uma pergunta quando fizer sentido.',
+    );
   }
   linhas.push('', texto.trim());
   return linhas.join('\n');
@@ -135,4 +140,22 @@ export const EVENTO_ABRIR_VEGA = 'sintetica:vega-abrir';
 export function abrirVega() {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new Event(EVENTO_ABRIR_VEGA));
+}
+
+/**
+ * Conversa por voz com o Vega sobre algo da tela (pedido do Gabriel, 2026-10-30: "conversa bem natural por voz com o
+ * agente sobre as interações e o comercial"). Abre o Vega flutuante numa conversa nova, presa a este foco mesmo que a
+ * tela mude; o Vega lê cada resposta em voz alta e o microfone reabre sozinho quando ele termina de falar, até o
+ * Gabriel encerrar ou ficar em silêncio. `abertura` é o primeiro pedido (vai junto com o contexto).
+ */
+export interface ConversaPorVoz {
+  foco: FocoDoVega;
+  abertura?: string;
+}
+
+export const EVENTO_CONVERSAR_POR_VOZ = 'sintetica:vega-voz';
+
+export function conversarPorVoz(pedido: ConversaPorVoz) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent<ConversaPorVoz>(EVENTO_CONVERSAR_POR_VOZ, { detail: pedido }));
 }

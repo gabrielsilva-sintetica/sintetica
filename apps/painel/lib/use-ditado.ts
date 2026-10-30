@@ -116,17 +116,27 @@ interface OpcoesDoDitado {
   aoParcial?: (texto: string) => void;
   /** O texto final ao parar (vazio quando nada foi entendido). */
   aoTerminar: (texto: string) => void;
+  /**
+   * Conversa por voz: para sozinho depois deste silêncio (ms) quando o Gabriel já falou, e em 8 s se ninguém falar.
+   * Sem isto, o microfone só para no toque.
+   */
+  fimPorSilencioMs?: number;
 }
 
-export function useDitado({ aoParcial, aoTerminar }: OpcoesDoDitado) {
+/** Nível da onda (0 a 1) acima do qual conta como voz, para o fim por silêncio. */
+const NIVEL_DE_VOZ = 0.14;
+const ESPERA_SEM_FALA_MS = 8000;
+
+export function useDitado({ aoParcial, aoTerminar, fimPorSilencioMs }: OpcoesDoDitado) {
   const vega = useVega();
   const [estado, setEstado] = useState<EstadoDoDitado>('parado');
   const [niveis, setNiveis] = useState<number[]>(() => Array(BARRAS_DA_ONDA).fill(0));
   const [erro, setErro] = useState<string | null>(null);
   const [modo, setModo] = useState<ModoDoDitado | null>(null);
 
-  const callbacks = useRef({ aoParcial, aoTerminar });
-  callbacks.current = { aoParcial, aoTerminar };
+  const callbacks = useRef({ aoParcial, aoTerminar, fimPorSilencioMs });
+  callbacks.current = { aoParcial, aoTerminar, fimPorSilencioMs };
+  const pararRef = useRef<() => void>(() => undefined);
   const vegaRef = useRef(vega);
   vegaRef.current = vega;
 
@@ -138,6 +148,10 @@ export function useDitado({ aoParcial, aoTerminar }: OpcoesDoDitado) {
     quadro?: number;
     limite?: number;
     falando?: boolean;
+    /** fim por silêncio: quando começou, se já ouviu voz e quando foi o último som de voz (performance.now) */
+    inicio?: number;
+    ouviuVoz?: boolean;
+    ultimoSom?: number;
     texto: string;
     terminou: boolean;
   } | null>(null);
@@ -216,6 +230,18 @@ export function useDitado({ aoParcial, aoTerminar }: OpcoesDoDitado) {
           nivel = atual.falando ? 0.25 + Math.random() * 0.6 : 0.04 + Math.random() * 0.05;
         }
         setNiveis((n) => [...n.slice(1), nivel]);
+        const fim = callbacks.current.fimPorSilencioMs;
+        if (fim) {
+          if (analisador && nivel > NIVEL_DE_VOZ) {
+            atual.ouviuVoz = true;
+            atual.ultimoSom = agora;
+          }
+          const calado = atual.ouviuVoz ? agora - (atual.ultimoSom ?? agora) > fim : agora - (atual.inicio ?? agora) > ESPERA_SEM_FALA_MS;
+          if (calado) {
+            pararRef.current();
+            return;
+          }
+        }
       }
       atual.quadro = requestAnimationFrame(passo);
     };
@@ -246,6 +272,9 @@ export function useDitado({ aoParcial, aoTerminar }: OpcoesDoDitado) {
         const atual = sessao.current;
         if (!atual) return;
         atual.falando = true;
+        // sem o nível do microfone (celular), a fala reconhecida conta como voz para o fim por silêncio
+        atual.ouviuVoz = true;
+        atual.ultimoSom = performance.now();
         atual.texto = juntarTexto(fechado, provisorio);
         callbacks.current.aoParcial?.(atual.texto);
       };
@@ -326,7 +355,7 @@ export function useDitado({ aoParcial, aoTerminar }: OpcoesDoDitado) {
     }
     setErro(null);
     pararDeFalar(); // o Vega não fala por cima do Gabriel (nem se ouve)
-    sessao.current = { texto: '', terminou: false };
+    sessao.current = { texto: '', terminou: false, inicio: performance.now() };
     setEstado('ouvindo');
     vegaRef.current.sinalizar('ouvindo', null);
     tocarSom('ouvir');
@@ -358,6 +387,8 @@ export function useDitado({ aoParcial, aoTerminar }: OpcoesDoDitado) {
       terminar(s.texto);
     }
   }, [terminar]);
+
+  pararRef.current = parar;
 
   const alternar = useCallback(() => {
     if (estado === 'ouvindo') parar();
