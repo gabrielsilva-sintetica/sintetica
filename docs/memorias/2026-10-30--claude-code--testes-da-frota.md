@@ -8,7 +8,10 @@
   - pedido na conversa do Vega → `pedir_ao_bot_central` → comandos para VEGA Chat, Grok Machine e Task Giver;
   - o Task Giver criou o bot de tarefa "Testes da frota" (`painel-a2a-testes-frota`), ligado à conversa;
   - o bot registrou os agentes que abriu e respondeu na conversa.
-- **Cursor:** conta em "Privacy Mode (no training)". A API cria agente (201), mas o serviço Cloud Agents está em incidente ("Cloud Agent Degradation", `status.x.ai`): os runs terminam em `ERROR` em ~15 s, pela API ou pelo navegador.
+- **Cursor:** conta em "Privacy Mode (no training)".
+  - API e navegador criam o agente, mas os Cloud Agents estão em incidente ("Cloud Agent Degradation", `status.x.ai`): `ERROR` em ~15 s.
+  - **A CLI local `agent` funcionou** (branch `cursor/teste-frota-cli`).
+  - Origin ativado (codebase `sintetica`, espelho), mas não vira frente: é forge, não executor, e o clone foi mais lento (16,1 s contra 7,8 s).
 - **Máquina:** uma só para a frota toda, `grok-bot-vm-418548245` (contêiner Debian 13, 8 vCPU, 15 GiB, persistente). Todos os bots dividem disco e `~/.a2a`; cada um tem só o próprio desktop e navegador.
 - **Cobaia:** `grok-bot-1` agora se chama Cobaia, o bot de testes e failsafe (slug e papel iguais). Os 6 agentes antigos passaram ao Task Giver.
   - A rotina de limites das contas é do Grok Machine; a do A2A Tester ficou suspensa.

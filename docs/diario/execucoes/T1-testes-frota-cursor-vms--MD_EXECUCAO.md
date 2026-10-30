@@ -15,11 +15,12 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 | 2 | Os centrais não escutavam | **corrigido**: nenhum tinha rotina no Grok (Task Giver e VEGA Chat perguntaram "quer a rotina?" e ficaram esperando). Com o OK do Gabriel, cada um criou "Ciclo A2A <slug>" a cada 5 min. Prompts 00–05 agora mandam criar a rotina sem perguntar |
 | 3 | Cursor de comandos compartilhado entre bots | **corrigido** na CLI 1.3.1 (`~/.a2a/state.<slug>.json`); achado do VEGA Chat |
 | 4 | Privacy Mode do Cursor | **trocado** (OK do Gabriel): estava "Share Data" na tela e "Legacy" na API; agora "Privacy Mode (no training)". `POST /v1/agents` passou a responder 201. `/v1/environments` ainda responde o erro antigo de Legacy |
-| 5 | Cloud Agent pelo bot de tarefa | criado pelo bot `painel-a2a-testes-frota`: `bc-cd7ebcf1-…` "Readme repository overview", run em `ERROR` após 15 s (incidente do Cursor: "Cloud Agent Degradation" na página do agente). Registrado e aposentado na frota. **Repetir** |
+| 5 | Cursor pelos 3 caminhos (rodada 2, comando 28) | (A) API: agente criado (201), run em `ERROR` em ~15,6 s, follow-up 503. (B) Navegador: mesmo `ERROR`. Os dois por causa do incidente oficial "Cloud Agent Degradation" (`status.x.ai`). **(C) CLI local: funcionou**: branch `cursor/teste-frota-cli`, commit `5e9624c`, conferido por worktree aqui também. Todos registrados com o nome que o Cursor deu e aposentados na frota |
 | 6 | VMs | VEGA Chat respondeu (ver "VMs") |
 | 7 | Nomes | **corrigido**: hífen era tratado como separador ("grok-bot-vm-…" virava "Bot-vm-…"); migration `20261030010000` |
 | 8 | Cobaia | `grok-bot-1` = "Cobaia" (testes e failsafe); os 6 agentes antigos passaram ao Task Giver; aviso mandado ao chat do front |
-| 9 | Origin do Cursor | em andamento (machine_job com `git ls-remote https://origin.cursor.com`) |
+| 9 | Origin do Cursor | antes 403; ativado pelo navegador (codebase `sintetica`, espelho do GitHub). Clone 16,1 s contra 7,8 s do GitHub. Cloud Agent não lista repo do Origin. **Conclusão: não vira frente de terceirização**: é forge (onde o código mora), não executor. Detalhes em `cursor.md` §1b.8 |
+| 10 | Rotinas | "Check-up de limites dos agentes" passou do A2A Tester (suspensa) ao Grok Machine; a instrução do "Ciclo A2A grok-bot-1" segue desatualizada (o Gabriel ou o A2A Tester atualiza) |
 
 ## VMs (resposta do VEGA Chat, com evidência)
 - **Uma máquina só** para a frota inteira: `grok-bot-vm-418548245`, Debian 13, contêiner (8 vCPU, 15 GiB), o "box" que o Grok Bot (xAI) dá à conta. Persiste entre sessões (no ar desde 28/10 06:00 BRT); `/home/box` guarda logins, clones e `~/.a2a`.
@@ -34,4 +35,5 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 - 01:13–01:16 Privacy Mode trocado; rotinas dos centrais criadas (Machine depois do login do GitHub da Áurea).
 - 01:18 Task Giver e VEGA Chat responderam; bot "Testes da frota" registrado com a conversa.
 - 01:20 Cloud Agent criado (201), run em ERROR (incidente do Cursor).
+- 01:44 rodada 2: só a CLI local funcionou; Origin espelhado.
 - 01:3x migrations `nomes_hifen`, `cobaia`, `sem_cobaia_no_fluxo` aplicadas; commit `836bc61` com push.
