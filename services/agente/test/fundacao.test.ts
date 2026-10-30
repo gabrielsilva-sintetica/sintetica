@@ -255,7 +255,7 @@ describe("resultado de ferramenta (sem envelope, sem recusa)", () => {
 
 describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   const por = (c: string) => CATALOGO.filter((t) => t.class === c).map((t) => t.name).sort();
-  it("classificação: as 21 do contrato 07, as 10 da B10, as 5 do Drive, o terminal, ver_jobs_colab, as 7 de clientes e CRM e as 7 da frota", () => {
+  it("classificação: as 21 do contrato 07, as 10 da B10, as 5 do Drive, o terminal, ver_jobs_colab, as 7 de clientes e CRM, as 7 da frota e as 2 do Distilla", () => {
     assert.deepEqual(por("read"), [
       "buscar_continuidade", "buscar_no_drive", "buscar_no_repo", "consultar_colecao", "delegar_leitura", "ler_arquivo_repo",
       "ler_arquivo_drive", "ler_md_repositorio", "listar_arvore_repo", "listar_colecoes", "listar_conexoes", "listar_demandas",
@@ -265,8 +265,9 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
       "ver_metricas_de_velocidade", "ver_maquinas_e_workers",
     ].sort());
     assert.deepEqual(por("internal_write"), [
-      "ajustar_rotina", "avisar_painel", "classificar_e_organizar", "falar_com_agente", "gravar_cliente", "gravar_negocio_crm",
-      "gravar_registros", "pedir_ao_bot_central", "rascunhar_packet", "registrar_atividade_cliente", "renomear_conversa", "terminal",
+      "ajustar_rotina", "atribuir_distilla", "avisar_painel", "classificar_e_organizar", "falar_com_agente", "gravar_cliente",
+      "gravar_negocio_crm", "gravar_registros", "invocar_distilla", "pedir_ao_bot_central", "rascunhar_packet",
+      "registrar_atividade_cliente", "renomear_conversa", "terminal",
     ]);
     assert.deepEqual(por("confirm"), [
       "apagar_registro", "arquivar_projeto", "cancelar_tarefa", "delegar_cursor", "despachar_packet",
@@ -284,7 +285,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   it("nomes únicos, esquema de objeto fechado e lista estável byte a byte", () => {
     const nomes = CATALOGO.map((t) => t.name);
     assert.equal(new Set(nomes).size, nomes.length);
-    assert.equal(nomes.length, 53);
+    assert.equal(nomes.length, 55);
     for (const t of ferramentasParaApi()) {
       const s = t.input_schema as { type: string; additionalProperties?: boolean };
       assert.equal(s.type, "object", t.name);

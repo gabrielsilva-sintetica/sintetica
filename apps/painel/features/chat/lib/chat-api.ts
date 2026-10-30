@@ -3,7 +3,7 @@
 import { textoVisivel } from '../../../lib/foco-do-vega';
 import { API_BASE, ApiError, apiList, apiRequest } from '@/lib/http';
 import { markMock } from '@/lib/mock-flag';
-import type { AcceptanceItem, ChatMessage, ChatThread, ConfirmationRequest, PacketPreview } from '../types';
+import type { AcceptanceItem, ChatMessage, ChatThread, ConfirmationRequest, PacketPreview, SubagenteExecucao, ToolCallItem } from '../types';
 import { EXPIRA_EM_MS } from './eventos';
 
 type Obj = Record<string, unknown>;
@@ -41,6 +41,54 @@ export interface ConversaCarregada {
   spentUsd: number;
 }
 
+/**
+ * Execuções gravadas pela painel-api junto da resposta (bloco `{type:'execucoes'}` do `content`): as ferramentas do Vega
+ * e os subagentes (o Distilla) com as rodadas. Assim a conversa reaberta mostra o mesmo que se viu ao vivo.
+ */
+export function execucoesDoConteudo(conteudo: unknown): { toolCalls: ToolCallItem[]; subagentes: SubagenteExecucao[] } {
+  const bloco = Array.isArray(conteudo) ? conteudo.find((b) => eObj(b) && b.type === 'execucoes') : undefined;
+  if (!eObj(bloco)) return { toolCalls: [], subagentes: [] };
+  const classe = (c: string): ToolCallItem['toolClass'] => (c === 'internal_write' || c === 'confirm' ? c : 'read');
+  const toolCalls = (Array.isArray(bloco.ferramentas) ? bloco.ferramentas.filter(eObj) : []).map(
+    (f): ToolCallItem => ({
+      toolUseId: str(f.tool_use_id),
+      name: str(f.name) || 'ferramenta',
+      toolClass: classe(str(f.class)),
+      summary: str(f.summary),
+      status: f.ok === false ? 'failed' : 'completed',
+      ...(typeof f.result === 'string' ? { resultSummary: f.result } : {}),
+      startedAt: 0,
+    }),
+  );
+  const modos = ['plano', 'polimento', 'consulta'] as const;
+  const estados = ['running', 'done', 'partial', 'failed'] as const;
+  const subagentes = (Array.isArray(bloco.subagentes) ? bloco.subagentes.filter(eObj) : [])
+    .filter((x) => x.agent === 'distilla')
+    .map((x): SubagenteExecucao => {
+      const mode = str(x.mode) as (typeof modos)[number];
+      const status = str(x.status) as (typeof estados)[number];
+      return {
+        toolUseId: str(x.tool_use_id),
+        agent: 'distilla',
+        name: str(x.name) || 'Distilla',
+        ...(modos.includes(mode) ? { mode } : {}),
+        ...(typeof x.total_rounds === 'number' ? { totalRounds: x.total_rounds } : {}),
+        ...(typeof x.mission === 'string' ? { mission: x.mission } : {}),
+        rounds: (Array.isArray(x.rounds) ? x.rounds.filter(eObj) : []).map((r) => ({
+          round: typeof r.round === 'number' ? r.round : 0,
+          ...(typeof r.lens === 'string' ? { lens: r.lens } : {}),
+          ...(typeof r.summary === 'string' ? { summary: r.summary } : {}),
+          ...(typeof r.ok === 'boolean' ? { ok: r.ok } : {}),
+        })),
+        texto: '',
+        ...(typeof x.summary === 'string' ? { summary: x.summary } : {}),
+        // Gravado ainda "rodando" = o turno caiu no meio: na conversa reaberta, conta como parcial.
+        status: estados.includes(status) && status !== 'running' ? status : 'partial',
+      };
+    });
+  return { toolCalls, subagentes };
+}
+
 export function mapearConversaCompleta(o: Obj): ConversaCarregada {
   const msgsBrutas = Array.isArray(o.messages) ? o.messages.filter(eObj) : [];
   const messages: ChatMessage[] = [];
@@ -48,7 +96,8 @@ export function mapearConversaCompleta(o: Obj): ConversaCarregada {
     const role = str(m.role);
     if (role !== 'user' && role !== 'assistant' && role !== 'system') continue;
     const texto = textoDeConteudo(m.content);
-    if (!texto.trim()) continue;
+    const exec = role === 'assistant' ? execucoesDoConteudo(m.content) : { toolCalls: [], subagentes: [] };
+    if (!texto.trim() && exec.toolCalls.length === 0 && exec.subagentes.length === 0) continue;
     const layer = str(m.layer);
     messages.push({
       id: str(m.id),
@@ -57,6 +106,8 @@ export function mapearConversaCompleta(o: Obj): ConversaCarregada {
       timestamp: str(m.created_at),
       status: 'done',
       ...(layer === 'scout' || layer === 'worker' || layer === 'manager' ? { layer } : {}),
+      ...(exec.toolCalls.length ? { toolCalls: exec.toolCalls } : {}),
+      ...(exec.subagentes.length ? { subagentes: exec.subagentes } : {}),
     });
   }
 

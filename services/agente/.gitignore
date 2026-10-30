@@ -3,3 +3,5 @@ dist/
 # BASE gerada pelo script `npm run base:build` a partir dos MDs da raiz (não versionada)
 base/BASE.txt
 base/BASE.meta.json
+base/DISTILLA_BASE.txt
+base/DISTILLA_CONHECIMENTO.json

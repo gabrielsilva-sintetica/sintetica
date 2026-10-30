@@ -84,7 +84,12 @@ async fn criar_thread(
         ),
         None => None,
     };
-    let foco: Option<Uuid> = match n.focus_agent.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+    let foco: Option<Uuid> = match n
+        .focus_agent
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
         Some(slug) => Some(
             sqlx::query_scalar::<_, Uuid>("SELECT id FROM painel.agents WHERE slug = $1")
                 .bind(slug)
@@ -305,7 +310,9 @@ async fn chamar_agente(
     })
 }
 
-/// Lê o SSE do agente à medida que passa e junta o texto visível da resposta.
+/// Lê o SSE do agente à medida que passa e junta o texto visível da resposta, mais um resumo das execuções
+/// (ferramentas do Vega e subagentes, como o Distilla) para a conversa reaberta mostrar o que foi feito.
+/// As execuções vão num bloco `{"type":"execucoes"}` do `content`; o histórico mandado ao agente lê só os blocos `text`.
 #[derive(Default)]
 struct Acumulador {
     resto: Vec<u8>,
@@ -313,7 +320,12 @@ struct Acumulador {
     layer: Option<String>,
     model: Option<String>,
     falhou: bool,
+    ferramentas: Vec<Value>,
+    subagentes: Vec<Value>,
 }
+
+const MAX_FERRAMENTAS_GRAVADAS: usize = 60;
+const MAX_RODADAS_GRAVADAS: usize = 8;
 
 impl Acumulador {
     fn alimentar(&mut self, pedaco: &[u8]) {
@@ -346,20 +358,93 @@ impl Acumulador {
                 self.model = d["model"].as_str().map(String::from);
             }
             Some("error") => self.falhou = true,
+            Some("tool_call") => {
+                if self.ferramentas.len() < MAX_FERRAMENTAS_GRAVADAS {
+                    self.ferramentas.push(json!({
+                        "tool_use_id": d["tool_use_id"], "name": d["name"], "class": d["class"],
+                        "summary": d["summary"], "ok": Value::Null, "result": Value::Null,
+                    }));
+                }
+            }
+            Some("tool_result") => {
+                let id = d["tool_use_id"].clone();
+                if let Some(f) = self.ferramentas.iter_mut().find(|f| f["tool_use_id"] == id) {
+                    f["ok"] = d["ok"].clone();
+                    f["result"] = d["summary"].clone();
+                }
+            }
+            Some("subagent") => self.subagente(&d),
+            _ => {}
+        }
+    }
+
+    /// Junta os eventos `subagent` num cartão por chamada (sem o texto corrido: só fases, rodadas e resumo).
+    fn subagente(&mut self, d: &Value) {
+        let id = d["tool_use_id"].clone();
+        let i = match self.subagentes.iter().position(|s| s["tool_use_id"] == id) {
+            Some(i) => i,
+            None => {
+                self.subagentes.push(json!({
+                    "tool_use_id": id, "agent": d["agent"], "name": d["name"], "mode": Value::Null,
+                    "total_rounds": Value::Null, "rounds": [], "summary": Value::Null, "status": "running",
+                }));
+                self.subagentes.len() - 1
+            }
+        };
+        let s = &mut self.subagentes[i];
+        match d["phase"].as_str().unwrap_or_default() {
+            "start" => {
+                s["mode"] = d["mode"].clone();
+                s["total_rounds"] = d["total_rounds"].clone();
+                s["mission"] = d["summary"].clone();
+            }
+            "round_start" => {
+                if let Some(r) = s["rounds"].as_array_mut() {
+                    if r.len() < MAX_RODADAS_GRAVADAS {
+                        r.push(json!({ "round": d["round"], "lens": d["summary"], "summary": Value::Null, "ok": Value::Null }));
+                    }
+                }
+            }
+            "round_done" => {
+                if let Some(r) = s["rounds"]
+                    .as_array_mut()
+                    .and_then(|r| r.iter_mut().find(|x| x["round"] == d["round"]))
+                {
+                    r["summary"] = d["summary"].clone();
+                    r["ok"] = json!(true);
+                }
+            }
+            "done" => {
+                s["summary"] = d["summary"].clone();
+                s["status"] = json!(if d["ok"] == json!(false) {
+                    "partial"
+                } else {
+                    "done"
+                });
+            }
+            "error" => {
+                s["summary"] = d["summary"].clone();
+                s["status"] = json!("failed");
+            }
             _ => {}
         }
     }
 
     /// Grava a resposta visível do agente. Falha de gravação não derruba nada: o texto já foi ao navegador.
     async fn persistir(self, state: &AppState, thread_id: Uuid) {
-        if self.texto.trim().is_empty() {
+        if self.texto.trim().is_empty() && self.ferramentas.is_empty() && self.subagentes.is_empty()
+        {
             return;
+        }
+        let mut blocos = vec![json!({ "type": "text", "text": self.texto })];
+        if !self.ferramentas.is_empty() || !self.subagentes.is_empty() {
+            blocos.push(json!({ "type": "execucoes", "ferramentas": self.ferramentas, "subagentes": self.subagentes }));
         }
         let r = sqlx::query(
             "INSERT INTO painel.chat_messages (thread_id, role, content, layer, model) VALUES ($1, 'assistant', $2, $3, $4)",
         )
         .bind(thread_id)
-        .bind(json!([{ "type": "text", "text": self.texto }]))
+        .bind(Value::Array(blocos))
         .bind(self.layer)
         .bind(self.model)
         .execute(&state.pool)
@@ -548,9 +633,11 @@ async fn enviar_mensagem(
 
     // Quem tem foco (o Bruno: CRM e comercial) avisa o Vega; o texto gravado na conversa continua só o pedido.
     let texto_ao_agente = match usuario.as_ref().and_then(UsuarioDaSessao::foco_para_o_vega) {
-        Some(f) => format!("[Contexto do painel] {f}
+        Some(f) => format!(
+            "[Contexto do painel] {f}
 
-{texto}"),
+{texto}"
+        ),
         None => texto.to_string(),
     };
     let pedido = json!({
@@ -696,4 +783,43 @@ async fn rejeitar(
     Path(id): Path<String>,
 ) -> Result<Response, AppError> {
     decidir_e_responder(state, headers, id, false).await
+}
+
+#[cfg(test)]
+mod testes_do_acumulador {
+    use super::*;
+
+    fn sse(nome: &str, dados: Value) -> Vec<u8> {
+        format!("event: {nome}\ndata: {dados}\n\n").into_bytes()
+    }
+
+    #[test]
+    fn junta_texto_ferramentas_e_o_cartao_do_distilla() {
+        let mut a = Acumulador::default();
+        a.alimentar(&sse("tool_call", json!({"tool_use_id": "t1", "name": "invocar_distilla", "class": "internal_write", "summary": "Distilla (polimento 5x): chat"})));
+        a.alimentar(&sse("subagent", json!({"tool_use_id": "t1", "agent": "distilla", "name": "Distilla", "phase": "start", "mode": "polimento", "total_rounds": 5, "summary": "chat"})));
+        a.alimentar(&sse("subagent", json!({"tool_use_id": "t1", "agent": "distilla", "name": "Distilla", "phase": "round_start", "round": 1, "summary": "Estrutura e hierarquia"})));
+        a.alimentar(&sse("subagent", json!({"tool_use_id": "t1", "agent": "distilla", "name": "Distilla", "phase": "text", "round": 1, "text": "pensando"})));
+        // Evento cortado no meio: só conta quando chega o fim do bloco.
+        let fim = sse(
+            "subagent",
+            json!({"tool_use_id": "t1", "agent": "distilla", "name": "Distilla", "phase": "round_done", "round": 1, "summary": "3 achados"}),
+        );
+        a.alimentar(&fim[..10]);
+        a.alimentar(&fim[10..]);
+        a.alimentar(&sse("subagent", json!({"tool_use_id": "t1", "agent": "distilla", "name": "Distilla", "phase": "done", "ok": true, "summary": "1 de 1"})));
+        a.alimentar(&sse("tool_result", json!({"tool_use_id": "t1", "name": "invocar_distilla", "ok": true, "summary": "Distilla: 1 de 1"})));
+        a.alimentar(&sse("text_delta", json!({"text": "Feito."})));
+
+        assert_eq!(a.texto, "Feito.");
+        assert_eq!(a.ferramentas.len(), 1);
+        assert_eq!(a.ferramentas[0]["ok"], json!(true));
+        assert_eq!(a.subagentes.len(), 1);
+        let s = &a.subagentes[0];
+        assert_eq!(s["mode"], json!("polimento"));
+        assert_eq!(s["status"], json!("done"));
+        assert_eq!(s["rounds"][0]["summary"], json!("3 achados"));
+        // O texto corrido do subagente não entra no cartão gravado.
+        assert!(!s.to_string().contains("pensando"));
+    }
 }

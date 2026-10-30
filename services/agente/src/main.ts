@@ -1,12 +1,13 @@
 // Ponto de entrada do serviço do agente. Lê a configuração do ambiente (a chave nunca é impressa), carrega a BASE
 // gerada pelo `base:build` e sobe o servidor HTTP/SSE.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { criarClaude } from "./claude.ts";
 import { carregarConfig } from "./config.ts";
 import { criarLogger, registrarSegredo } from "./log.ts";
 import { montarServidor } from "./wiring.ts";
+import type { Conhecimento } from "./distilla/base.ts";
 
 const arquivoDeAmbiente = process.env["AGENTE_ENV_FILE"];
 if (arquivoDeAmbiente) process.loadEnvFile(arquivoDeAmbiente); // só desenvolvimento; produção usa fly secrets
@@ -19,9 +20,25 @@ const log = criarLogger(config.logLevel);
 const base = readFileSync(path.resolve(config.baseFile), "utf8");
 const baseSha = createHash("sha256").update(base).digest("hex").slice(0, 12);
 
-const servidor = montarServidor({ config, base, claude: criarClaude(config.anthropicApiKey), log });
+// D3: o Distilla (subagente de front-end) carrega a BASE dele e o índice ao lado da BASE do Vega. Sem eles, o Vega sobe igual.
+const pastaDaBase = path.dirname(path.resolve(config.baseFile));
+const arqBaseD = path.join(pastaDaBase, "DISTILLA_BASE.txt");
+const arqConhecimento = path.join(pastaDaBase, "DISTILLA_CONHECIMENTO.json");
+const distilla =
+  existsSync(arqBaseD) && existsSync(arqConhecimento)
+    ? { base: readFileSync(arqBaseD, "utf8"), conhecimento: JSON.parse(readFileSync(arqConhecimento, "utf8")) as Conhecimento }
+    : undefined;
+
+const servidor = montarServidor({ config, base, claude: criarClaude(config.anthropicApiKey), log, distilla });
 servidor.listen(config.port, "0.0.0.0", () => {
-  log.info("agente_no_ar", { porta: config.port, base_chars: base.length, base_sha: baseSha, teto_usd: config.costCeilingUsd, cache_ttl: config.cacheTtl });
+  log.info("agente_no_ar", {
+    porta: config.port,
+    base_chars: base.length,
+    base_sha: baseSha,
+    teto_usd: config.costCeilingUsd,
+    cache_ttl: config.cacheTtl,
+    distilla: distilla ? { base_chars: distilla.base.length, pedacos: distilla.conhecimento.pedacos.length } : "ausente",
+  });
 });
 
 function encerrar(): void {

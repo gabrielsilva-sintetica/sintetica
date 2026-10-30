@@ -1,5 +1,10 @@
 # Aprendizado de Front-End de Sites
 
+> **Agora é o Distilla (2026-10-29).** Este repositório foi fundido no painel A2A em `agentes/distilla/` (com o histórico) e virou
+> o conhecimento do **Distilla**, o subagente de front-end do Vega. Porta de entrada: [DISTILLA.md](DISTILLA.md) (quem é, polimento 5x,
+> três geradores, mini prompt-lens). Como já foi aplicado: [memorias/APLICACOES.md](memorias/APLICACOES.md). Kits como pacote:
+> [toolkits/](toolkits/README.md). O agente (API do Claude): `services/agente/src/distilla/` do painel.
+
 ## Como este repositório funciona
 > **Objetivo do repositório (leia antes):** [MANIFESTO.md](MANIFESTO.md) — índice de conceitos de design, layout, UX,
 > performance, branding e copywriting; tudo o que serve para construir ligado a ele; e a base de um agente que absorve

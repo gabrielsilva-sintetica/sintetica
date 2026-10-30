@@ -13,6 +13,9 @@ import { textoDoResultado } from "./resultado.ts";
 import { ferramentasParaApi, obterFerramenta } from "./tools/catalog.ts";
 import { ErroDeFerramenta, type ResultadoDeCamada, type ToolCtx } from "./tools/tipos.ts";
 import { ArmazemDeConversas, type EstadoDaConversa, type ItemDeHistorico, type PendenteDoTurno } from "./threads.ts";
+import type { Conhecimento } from "./distilla/base.ts";
+import { rodarDistilla } from "./distilla/laco.ts";
+import { NOME_DO_DISTILLA } from "./distilla/nomes.ts";
 
 export type EntradaDeMensagem =
   | { kind: "user_text"; text: string }
@@ -36,6 +39,8 @@ export interface Dependencias {
   threads: ArmazemDeConversas;
   log: Logger;
   agora(): Date;
+  /** O Distilla (subagente de front-end): BASE dele e índice do repositório. Sem isto, `invocar_distilla` avisa e não roda. */
+  distilla?: { base: string; conhecimento: Conhecimento } | undefined;
 }
 
 // Lista de ferramentas calculada uma vez: mesma ordem e mesmos bytes em toda chamada (cache de prompt).
@@ -159,7 +164,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
     terminar(motivo);
   };
 
-  const registrarCusto = async (camada: LayerName, msg: Anthropic.Message, delegada: boolean): Promise<void> => {
+  const registrarCusto = async (camada: LayerName, msg: Anthropic.Message, delegada: boolean, proposito?: "distilla"): Promise<number> => {
     const spec = LAYERS[camada];
     const custo = custoUsd(spec.model, msg.usage, config.cacheTtl);
     estado.gastoUsd += custo;
@@ -194,11 +199,12 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
         ...uso,
         cost_usd: round6(custo),
         request_id: msg.id,
-        purpose: delegada ? "delegation" : "chat",
+        purpose: proposito ?? (delegada ? "delegation" : "chat"),
       });
     } catch (e) {
       log.warn("falha_ao_registrar_uso", { motivo: e instanceof PainelApiError ? e.code : "desconhecido" });
     }
+    return custo;
   };
 
   const delegar: ToolCtx["delegar"] = async (camada, mensagem, schema?: z.ZodType): Promise<ResultadoDeCamada> => {
@@ -408,6 +414,26 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
       // read ou internal_write
       try {
         const ctx: ToolCtx = { painel, threadId: pedido.threadId, toolUseId: uso.id, config, delegar };
+        const distilla = dep.distilla;
+        if (distilla) {
+          const idDoUso = uso.id;
+          ctx.invocarDistilla = (p) =>
+            rodarDistilla(
+              {
+                claude: dep.claude,
+                base: distilla.base,
+                conhecimento: distilla.conhecimento,
+                cacheTtl: config.cacheTtl,
+                log,
+                ctx,
+                signal,
+                podeGastar: () => estado.gastoUsd < teto,
+                registrarCusto: (m) => registrarCusto("manager", m, true, "distilla"),
+                emitir: (ev) => emit({ event: "subagent", data: { tool_use_id: idDoUso, agent: "distilla", name: NOME_DO_DISTILLA, ...ev } }),
+              },
+              p,
+            );
+        }
         const saida = await def.executar!(ctx, parsed.data);
         const bruto = typeof saida.data === "string" ? saida.data : JSON.stringify(saida.data);
         blocos.push(resultado(uso.id, textoDoResultado(bruto)));

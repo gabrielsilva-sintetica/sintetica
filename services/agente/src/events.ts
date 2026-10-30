@@ -12,7 +12,24 @@ export type SseEvent =
   | { event: "layer"; data: { layer: LayerName; model: string; effort: string; delegated: boolean } }
   | { event: "usage"; data: UsoEvento }
   | { event: "done"; data: DoneEvento }
-  | { event: "error"; data: { code: ErroCodigo; message: string } };
+  | { event: "error"; data: { code: ErroCodigo; message: string } }
+  | { event: "subagent"; data: SubagenteEvento };
+
+/** Um subagente (hoje, o Distilla) trabalhando dentro de uma ferramenta do Vega. `tool_use_id` liga ao tool_call que o chamou. */
+export interface SubagenteEvento {
+  tool_use_id: string;
+  agent: "distilla";
+  name: string;
+  phase: "start" | "round_start" | "tool" | "text" | "round_done" | "done" | "error";
+  mode?: "plano" | "polimento" | "consulta";
+  round?: number;
+  total_rounds?: number;
+  /** Frase curta (PT-BR) do passo: foco da rodada, ferramenta usada, resumo do fim. */
+  summary?: string;
+  /** Pedaço de texto do Distilla (fase `text`). */
+  text?: string;
+  ok?: boolean;
+}
 
 export interface UsoEvento {
   layer: LayerName;

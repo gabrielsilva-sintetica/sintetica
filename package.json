@@ -5,7 +5,8 @@
   "workspaces": [
     "apps/*",
     "packages/*",
-    "services/agente"
+    "services/agente",
+    "agentes/distilla/toolkits"
   ],
   "engines": {
     "node": ">=24"
@@ -26,6 +27,7 @@
     "contracts:sync": "npm run sync-schemas -w packages/contracts",
     "contracts:test": "npm run test -w packages/contracts",
     "rust:test": "cargo test --workspace",
-    "rust:lint": "cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check"
+    "rust:lint": "cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check",
+    "distilla:kit": "node agentes/distilla/toolkits/bin/distilla-kit.mjs"
   }
 }

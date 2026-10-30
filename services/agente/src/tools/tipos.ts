@@ -19,6 +19,26 @@ export interface ToolCtx {
   config: Pick<Config, "reposPermitidos">;
   /** Chama a camada scout/worker (custo e eventos de uso ficam por conta do laço). */
   delegar(camada: "scout" | "worker", mensagem: string, schema?: z.ZodType): Promise<ResultadoDeCamada>;
+  /** Chama o Distilla (subagente de front-end) com o contexto do Vega. Ausente quando a BASE do Distilla não foi carregada. */
+  invocarDistilla?(pedido: PedidoAoDistilla): Promise<RespostaDoDistilla>;
+}
+
+export interface PedidoAoDistilla {
+  modo: "plano" | "polimento" | "consulta";
+  missao: string;
+  contexto: string;
+  projeto?: string | undefined;
+  repo?: string | undefined;
+  caminhos?: string[] | undefined;
+  rodadas?: number | undefined;
+}
+
+export interface RespostaDoDistilla {
+  modo: PedidoAoDistilla["modo"];
+  rodadas: unknown[];
+  resumo: string;
+  custo_usd: number;
+  registro: string | null;
 }
 
 export interface ToolOutput {

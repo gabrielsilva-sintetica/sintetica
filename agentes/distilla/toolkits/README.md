@@ -2,6 +2,12 @@
 
 > Sobe para: [índice geral](../README.md).
 
+> **Pacote do monorepo (2026-10-29, Distilla):** `@sintetica/distilla-toolkits` (workspace `agentes/distilla/toolkits`).
+> `npm run distilla:kit -- listar` mostra todos os kits; `npm run distilla:kit -- <kit>/<script> [args]` roda qualquer um
+> da raiz do painel (Python sempre com `-I`). Além dos kits desta pasta, entram `ferramentas/` (auditoria e QA) e os
+> scripts de peças do painel (`pecas/`: `baixar_link_compartilhado`, `fonte_quadrada`, `alfa`, `trilha`...).
+> Código: `bin/kits.mjs` (mapa e resolução) e `bin/distilla-kit.mjs` (o comando); teste: `test/kits.test.mjs`.
+
 O que já existe de reaproveitável, onde está e o que cada peça faz. Esta pasta **não duplica** nada: aponta para o
 lugar de cada toolkit. **Quem atualiza:** o orquestrador, quando uma rodada traz kit, script ou skill novo.
 

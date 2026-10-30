@@ -1,0 +1,419 @@
+/* Execuções do Vega (máscara) e o cartão do Distilla dentro da resposta. Só transform e opacity no movimento;
+   movimento reduzido = sem pulso. Cores da marca: lilás do corte #B1AAE4, lavanda #E9D5FF, violeta #7C3AED. */
+
+.execucoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 2px 0 4px 16px;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------ o Vega executando */
+.execucoesBloco {
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+  background: rgba(177, 170, 228, 0.035);
+  overflow: hidden;
+}
+
+.execucoesTopo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-soft, #c9c9d1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.execucoesTopo:disabled {
+  cursor: default;
+}
+.execucoesTopo:focus-visible {
+  outline: 2px solid var(--accent-hi, #c084fc);
+  outline-offset: -2px;
+}
+
+.execucoesRotulo {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-hi, #c084fc);
+}
+
+.execucoesConta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-faint, #6e6e76);
+  font-variant-numeric: tabular-nums;
+}
+
+.execucoesSeta {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.25s var(--easing-fluid, ease);
+  opacity: 0.6;
+}
+.execucoesTopo[aria-expanded='true'] .execucoesSeta {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.passos {
+  list-style: none;
+  margin: 0;
+  padding: 2px 12px 10px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.passo {
+  display: grid;
+  grid-template-columns: 8px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-soft, #c9c9d1);
+}
+
+.passoPonto {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--text-faint, #6e6e76);
+  transform: translateY(-1px);
+}
+.passo[data-status='completed'] .passoPonto,
+.passo[data-status='flagged'] .passoPonto {
+  background: #b1aae4;
+}
+.passo[data-status='failed'] .passoPonto {
+  background: var(--danger, #f87171);
+}
+.passo[data-status='running'] .passoPonto {
+  background: #e9d5ff;
+  animation: pulsa 1.2s ease-in-out infinite;
+}
+
+.passoTexto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.passoResultado {
+  color: var(--text-faint, #6e6e76);
+}
+
+/* ------------------------------------------------------------ o Distilla */
+.distilla {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 14px;
+  border: 1px solid rgba(177, 170, 228, 0.28);
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(124, 58, 237, 0.16), transparent 55%),
+    linear-gradient(180deg, rgba(233, 213, 255, 0.03), rgba(3, 3, 5, 0.2));
+  overflow: hidden;
+  isolation: isolate;
+}
+/* filete que corre no topo enquanto destila */
+.distilla::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e9d5ff, transparent);
+  opacity: 0;
+  transform: translateX(-100%);
+}
+.distilla[data-estado='running']::before {
+  opacity: 0.9;
+  animation: corre 2.4s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+.distilla[data-estado='failed'] {
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.distillaTopo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.distillaEmblema {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  background: #030305;
+  box-shadow: 0 0 0 1px rgba(177, 170, 228, 0.22), 0 6px 22px -8px rgba(124, 58, 237, 0.7);
+}
+.distillaVetor {
+  position: absolute;
+}
+.distillaPeca {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+/* Ao vivo, o vetor animado (a gota pingando) fica por cima da peça parada. */
+.distilla[data-estado='running'] .distillaPeca {
+  opacity: 0;
+}
+
+.distillaTitulo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.distillaNome {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-primary, #fff);
+}
+
+.distillaPapel {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b1aae4;
+}
+
+.distillaModo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-soft, #c9c9d1);
+}
+
+.distillaEstado {
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(177, 170, 228, 0.35);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #e9d5ff;
+  font-variant-numeric: tabular-nums;
+}
+.distillaEstado[data-estado='failed'] {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: var(--danger, #f87171);
+}
+.distillaEstado[data-estado='done'] {
+  background: rgba(177, 170, 228, 0.12);
+}
+
+.distillaMissao {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-soft, #c9c9d1);
+}
+
+/* as rodadas: um traço por rodada, que enche como um destilado */
+.rodadas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.rodada {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rodadaTraco {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(177, 170, 228, 0.14);
+  overflow: hidden;
+}
+.rodadaTraco::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7c3aed, #c084fc 60%, #e9d5ff);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.6s var(--easing-fluid, ease);
+}
+.rodada[data-estado='feita'] .rodadaTraco::after {
+  transform: scaleX(1);
+}
+.rodada[data-estado='agora'] .rodadaTraco::after {
+  transform: scaleX(0.45);
+  animation: enche 1.6s ease-in-out infinite;
+}
+
+.rodadaLente {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-faint, #6e6e76);
+  overflow-wrap: anywhere;
+}
+.rodada[data-estado='feita'] .rodadaLente,
+.rodada[data-estado='agora'] .rodadaLente {
+  color: var(--text-soft, #c9c9d1);
+}
+
+.rodadaNumero {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: #b1aae4;
+}
+
+.distillaPasso {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #e9d5ff;
+  overflow-wrap: anywhere;
+}
+.distillaPasso::before {
+  content: '› ';
+  color: #b1aae4;
+}
+
+.distillaTexto {
+  margin: 0;
+  max-height: 4.6em;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-faint, #6e6e76);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%);
+  mask-image: linear-gradient(180deg, transparent, #000 45%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  white-space: pre-wrap;
+}
+
+.distillaEntregas {
+  font-size: 13px;
+  color: var(--text-soft, #c9c9d1);
+}
+.distillaEntregas summary {
+  cursor: pointer;
+  min-height: 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b1aae4;
+}
+.distillaEntregas summary:focus-visible {
+  outline: 2px solid var(--accent-hi, #c084fc);
+  outline-offset: 2px;
+}
+.distillaEntregas ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+.distillaResumo {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(177, 170, 228, 0.14);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-primary, #fff);
+}
+
+@keyframes pulsa {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes corre {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes enche {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 520px) {
+  .execucoes {
+    margin-left: 0;
+  }
+  .distilla {
+    padding: 12px;
+  }
+  .rodadas {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  /* no celular, só o número embaixo do traço; a lente inteira fica para o leitor de tela */
+  .rodadaLente {
+    font-size: 0;
+  }
+  .rodadaLente .rodadaNumero {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passo[data-status='running'] .passoPonto,
+  .distilla[data-estado='running']::before,
+  .rodada[data-estado='agora'] .rodadaTraco::after {
+    animation: none;
+  }
+  .rodadaTraco::after,
+  .execucoesSeta {
+    transition: none;
+  }
+}

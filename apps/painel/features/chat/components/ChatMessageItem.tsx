@@ -5,6 +5,7 @@ import React from 'react';
 import { ChatMessage } from '../types';
 import { SafeMarkdown } from '../lib/safe-markdown';
 import { ConfirmationCard } from './ConfirmationCard';
+import { ExecucoesDoVega } from './ExecucoesDoVega';
 import { User, FileCode, AlertCircle } from 'lucide-react';
 import { VegaMarca } from '@painel/vega';
 import { BotaoOuvir, useFalando } from '../../../components/voz/Voz';
@@ -50,6 +51,14 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
               <BotaoOuvir id={message.id} texto={message.content} falandoId={falandoId} />
             ) : null}
           </div>
+
+          {!isUser && (
+            <ExecucoesDoVega
+              tools={message.toolCalls}
+              subagentes={message.subagentes}
+              aoVivo={message.status === 'streaming' || message.status === 'sending'}
+            />
+          )}
 
           {message.content.trim() !== '' && (
             <div data-testid="chat-message-body" className={isUser ? c.textoVoce : c.textoVega}>
