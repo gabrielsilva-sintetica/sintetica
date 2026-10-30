@@ -329,7 +329,6 @@ function SedeDaSintetica({
   const focado = foco === sede.chave;
   const apagado = foco !== null && !focado;
   const quantos = todosOsCorpos(sede.luas).length;
-  const alcance = Math.max(sede.orbitaDosServicos + 12, alcanceDasOrbitas(sede.luas));
   return (
     <g transform={`translate(${sede.x} ${sede.y})`} className={`${estilos.sede} ${apagado ? estilos.apagado : ''}`} data-ativo={sede.ativo}>
       <line x1={0} y1={0} x2={sol.x - sede.x} y2={sol.y - sede.y} className={estilos.feixeDaSede} data-fluxo={sede.fluxo ?? undefined} />
@@ -374,7 +373,7 @@ function SedeDaSintetica({
         {sede.ativo || focado ? <circle r={sede.tamanho / 2 + 8} className={estilos.halo} /> : null}
         <PecaNoSvg id="sede-sintetica" x={-sede.tamanho / OCUPA / 2} y={-sede.tamanho / OCUPA / 2} largura={sede.tamanho / OCUPA} parada={!focado && !sede.ativo} />
       </g>
-      <text y={-(alcance + 10)} className={estilos.nomeDoPlaneta}>
+      <text y={sede.tamanho / 2 + 26} className={estilos.nomeDoPlaneta}>
         Sede da Sintetica
       </text>
     </g>

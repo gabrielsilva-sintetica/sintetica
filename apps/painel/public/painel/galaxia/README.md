@@ -10,6 +10,10 @@ Peças paradas desenhadas no ChatGPT (GPT Imagem) com a marca do Vega embutida (
 | `estacao.webp` / `-loop.webm` | bot de tarefa em órbita do planeta: módulo com a máscara e painéis em forma de corte; células cintilando | 320 px / 384 px, 6 s |
 | `nave.webp` / `-loop.webm` | nave nas rotas do Vega: caça esguio apontando para a direita, as fendas dos olhos no nariz e o corte na fuselagem; motores pulsando (na galáxia fica parada) | 512 px / 384 px, 6 s |
 | `planeta-1.webp` a `planeta-6.webp` / `-loop.webm` | um planeta por projeto (variação estável pelo slug), cada um com a marca do Vega: anel com o corte, fenda do corte, aurora da máscara, olho da tempestade na máscara, lava e luzes de cidade desenhando a máscara e o corte; loop com o projeto trabalhando ou focado | 1024 px / 720 px, 6 s |
+| `planeta-<slug>.webp` / `-loop.webm` | planeta próprio de cada **cliente** (K2CON, Áurea Custódia, IOCUS, FENSOR, Via Permuta), com a logo da empresa como parte do planeta, sem a marca do Vega | 1024 px / 720 px, 6 s |
+| `sede-sintetica.webp` / `-loop.webm` | a **sede da Sintetica** (o Painel A2A), no canto: estação-quartel-general com o monograma da Sintetica no núcleo | 1024 px / 720 px, 6 s |
+| `estacao-<slug>.webp` / `-loop.webm` | estação de cada **projeto da Sintetica** (Veluna, Distilla, Site), com a logo do projeto | 768 px / 512 px, 6 s |
+| `servico-*.webp` | módulos da infraestrutura real em órbita da sede: Supabase, Fly.io, Vercel, GitHub, Google Drive (paradas) | 384 px |
 | `worker.webp` / `-loop.webm` | worker: agente num chat de navegador; drone com a máscara como cabeça e o corte nas asas, perto de quem o comanda | 192 px / 256 px, 6 s |
 | `carga.webp` / `-loop.webm` | carga: o resultado que um worker acabou de entregar, voando até a estação; contêiner com a máscara na face | 384 px / 192 px, 6 s |
 | `fontes/*.jpg` | fontes 1080 de fundo preto para o Grok Imagine (precisam estar no ar para o Grok carregar) | 1080 px |
