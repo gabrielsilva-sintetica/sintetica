@@ -347,7 +347,7 @@ function NaveNaRota({
     return () => cancelAnimationFrame(quadro);
   }, [de.x, de.y, meio.x, meio.y, para.x, para.y, duracao]);
   return (
-    <g ref={ref} {...resto}>
+    <g ref={ref} transform={`translate(${de.x} ${de.y})`} {...resto}>
       {children}
     </g>
   );

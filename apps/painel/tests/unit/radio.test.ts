@@ -39,7 +39,13 @@ describe('rádio da galáxia', () => {
     expect(
       humanizar('Rodada 5 feita (sem Cursor nem Origin). 1) CLI: a2a-cli v1.4.0, num worktree novo /workspace/sintetica-wt/cli-1.4.0'),
     ).toBe('Rodada 5 feita.');
-    expect(humanizar('**Pronto**: subi `apps/painel` no commit 3c5c474e e abri o PR')).toBe('Pronto: subi no commit e abri o PR');
+    expect(humanizar('**Pronto**: subi `apps/painel` no commit 3c5c474e e abri o PR')).toBe('Subi no commit e abri o PR');
+    expect(
+      humanizar('Rodada 7 — Testes da frota: desde ontem à noite testei Cloud Agents do Cursor pela API, pelo navegador e pela CLI local'),
+    ).toBe('Desde ontem à noite testei Cloud Agents do Cursor pela API, pelo navegador e pela CLI local');
+    expect(humanizar('Rodada 7: desde ontem à noite testei Cloud Agents do Cursor pela API, pelo navegador, pela CLI local e pelo Origin')).toBe(
+      'Desde ontem à noite testei Cloud Agents do Cursor pela API, pelo navegador.',
+    );
     const longa = humanizar('a '.repeat(50) + 'palavra comprida no fim que passa do limite');
     expect(longa.length).toBeLessThanOrEqual(101);
     expect(longa.endsWith('…')).toBe(true);

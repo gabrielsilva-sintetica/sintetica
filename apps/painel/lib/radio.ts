@@ -71,10 +71,18 @@ export function humanizar(texto: string, limite = 100): string {
     .replace(/^\s*(\d+[).]|[-•])\s+/gm, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+  // cabeçalho curto antes de dois-pontos ("Rodada 7 — Testes da frota: ...") não se fala
+  const cabecalho = s.match(/^[^.!?]{3,45}?:\s+/)?.[0];
+  if (cabecalho && s.length - cabecalho.length >= 12) s = s.slice(cabecalho.length);
   const frase = s.match(/^.+?[.!?](\s|$)/)?.[0]?.trim();
   if (frase && frase.length >= 12) s = frase;
   s = s.replace(/\s+([,.;:!?])/g, '$1').replace(/[,;:]$/, '');
-  if (s.length > limite) s = `${s.slice(0, limite).replace(/\s+\S*$/, '').replace(/[,;:]$/, '')}…`;
+  if (s.length > limite) {
+    // corta numa vírgula (a frase fecha); sem vírgula boa, na palavra com reticências
+    const virgula = s.slice(0, limite).lastIndexOf(', ');
+    s = virgula >= 40 ? `${s.slice(0, virgula)}.` : `${s.slice(0, limite).replace(/\s+\S*$/, '').replace(/[,;:]$/, '')}…`;
+  }
+  s = s.charAt(0).toUpperCase() + s.slice(1);
   return s.length >= 4 ? s : '';
 }
 
