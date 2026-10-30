@@ -50,7 +50,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/agentes/` | 25 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
 | `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
-| `apps/painel/features/clientes/` | 40 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
+| `apps/painel/features/clientes/` | 41 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 7 |  |
 | `apps/painel/features/comando/` | 5 | Centro de comando (`features/comando`) |
 | `apps/painel/features/computacao/` | 1 |  |
@@ -95,7 +95,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/comercial/` | 27 | docs/comercial/ |
-| `docs/diario/` | 260 | docs/diario/ |
+| `docs/diario/` | 261 | docs/diario/ |
 | `docs/integracoes/` | 28 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
 | `docs/memorias/` | 31 | docs/memorias — o que os agentes aprenderam sobre este projeto |
@@ -120,7 +120,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `processo/` | 5 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
-| `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
+| `services/agente/base/` | 6 | base — BASE cacheável, versionada e congelada |
 | `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
 | `services/agente/src/` | 37 | src — código do serviço do agente |
@@ -129,7 +129,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/painel-api/src/` | 39 |  |
 | `services/painel-api/tests/` | 18 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 43 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 46 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 8 | `supabase/tests/` — testes do banco do painel |
 

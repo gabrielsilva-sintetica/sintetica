@@ -1102,3 +1102,238 @@ a.fichaFonte:focus-visible { color: var(--accent-hi); }
   min-height: 34px;
   padding: 0 8px;
 }
+
+/* ---------------------------------------------------------------- radar do CRM e ações do Vega (C2i) */
+.radar {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 140% at 0% 0%, var(--accent-a10), transparent 55%),
+    var(--bg-surface);
+  padding: var(--pad-md);
+}
+.radarCabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--pad-sm);
+}
+.radarVarredura {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-accent);
+  color: var(--accent-hi);
+  background: var(--accent-a10);
+}
+.radarVarredura::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, var(--accent-a40) 50deg, transparent 90deg);
+  animation: radarGira 2.8s linear infinite;
+}
+.radarVarreduraAlerta { color: var(--warm); border-color: rgba(201, 163, 138, 0.45); }
+.radarVarreduraAlerta::after { background: conic-gradient(from 0deg, transparent 0deg, var(--warm-a15) 30deg, rgba(201, 163, 138, 0.55) 60deg, transparent 90deg); }
+.radarGrade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: var(--pad-sm);
+}
+.radarCartao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: var(--pad-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  animation: radarEntra 0.5s var(--easing-fluid) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.radarCartaoAlerta { border-color: rgba(201, 163, 138, 0.35); box-shadow: inset 0 1px 0 rgba(201, 163, 138, 0.12); }
+.radarTopo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.radarIcone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  color: var(--text-soft);
+}
+.radarCartaoAlerta .radarIcone { background: var(--warm-a15); color: var(--warm); }
+.radarNumero {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+.radarCartaoAlerta .radarNumero { color: var(--text-primary); }
+.radarTitulo { font-weight: 700; font-size: var(--step--1); color: var(--text-primary); }
+.radarTexto { font-size: var(--step--2); line-height: 1.45; color: var(--text-muted); }
+.radarEmDia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ok);
+}
+.radarLista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.radarItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--easing-fluid), transform var(--dur-fast) var(--easing-fluid);
+}
+.radarItem:hover,
+.radarItem:focus-visible { border-color: var(--border-accent); transform: translateX(2px); outline: none; }
+.radarItemNome {
+  overflow: hidden;
+  font-size: var(--step--2);
+  font-weight: 600;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.radarItemDetalhe {
+  max-width: 120px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--warm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.radarAcao { margin-top: auto; align-self: flex-start; }
+
+.acoesDoVega {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.acoesGrade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.acaoDoVega {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 92px;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: radarEntra 0.45s var(--easing-fluid) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+  transition: border-color var(--dur-fast) var(--easing-fluid), transform var(--dur-fast) var(--easing-fluid),
+    box-shadow var(--dur-fast) var(--easing-fluid);
+}
+.acaoDoVega::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, var(--accent-a20) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.acaoDoVega:hover:not(:disabled),
+.acaoDoVega:focus-visible {
+  border-color: var(--border-accent);
+  box-shadow: 0 10px 28px -18px var(--accent-a40);
+  transform: translateY(-2px);
+  outline: none;
+}
+.acaoDoVega:hover:not(:disabled)::before { animation: brilhoPassa 0.9s var(--easing-fluid); }
+.acaoDoVega:disabled { cursor: progress; opacity: 0.6; }
+.acaoDoVega[aria-busy='true'] { opacity: 1; border-color: var(--border-accent); }
+.acaoDoVega[aria-busy='true']::before { animation: brilhoPassa 1.1s linear infinite; }
+.acaoIcone { color: var(--accent-hi); }
+.acaoNome { font-weight: 700; font-size: var(--step--1); color: var(--text-primary); }
+.acaoResultado { font-size: 11px; line-height: 1.4; color: var(--text-muted); }
+
+/* atraso pulsa; o potencial da coluna ganha um brilho que passa */
+.atraso { animation: pulsoAtraso 2.2s var(--easing-fluid) infinite; }
+.colunaPotencial { position: relative; overflow: hidden; }
+.colunaPotencial::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, var(--accent-a20) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: brilhoPassa 3.6s var(--easing-fluid) 1.2s infinite;
+  pointer-events: none;
+}
+
+@keyframes radarGira { to { transform: rotate(360deg); } }
+@keyframes radarEntra {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes brilhoPassa {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+@keyframes pulsoAtraso {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.18); }
+}
+
+@media (max-width: 760px) {
+  .acoesGrade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .radarItemDetalhe { max-width: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radarVarredura::after,
+  .radarCartao,
+  .acaoDoVega,
+  .acaoDoVega::before,
+  .atraso,
+  .colunaPotencial::after { animation: none; }
+  .radarItem:hover,
+  .acaoDoVega:hover:not(:disabled) { transform: none; }
+}

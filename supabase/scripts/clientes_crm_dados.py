@@ -7,6 +7,7 @@ Uso:
   python supabase/scripts/clientes_crm_dados.py > /tmp/dados.sql            # carga inteira (banco novo)
   python supabase/scripts/clientes_crm_dados.py pesquisa > /tmp/pesquisa.sql  # só a pesquisa C2g (banco em uso)
   python supabase/scripts/clientes_crm_dados.py campos > /tmp/campos.sql      # só os campos do cadastro C2h (banco em uso)
+  python supabase/scripts/clientes_crm_dados.py mercado > /tmp/mercado.sql    # só a pesquisa de mercado C2i (banco em uso)
   psql "$PAINEL_DATABASE_URL" -v ON_ERROR_STOP=1 -f /tmp/dados.sql
 
 O modo "pesquisa" só acrescenta campos de pesquisa e atividades novas: não mexe em etapa, temperatura, prioridade,
@@ -1027,6 +1028,140 @@ def sql_campos():
                       *_campos_stmts(), "commit;"])
 
 
+MERCADO_DIA = "2026-10-30"
+MERCADO_TITULO = "## Mercado e oportunidades (pesquisa de 30/10/2026)"
+
+# Pesquisa de mercado dos 7 prospects (C2i, 2026-10-30): fatos com fonte, leitura marcada como leitura. Vai como uma
+# seção própria no fim de research_md (trocada a cada rodada, nunca duplicada), soma as fontes ao cadastro e abre uma
+# tarefa comercial que sai da pesquisa.
+WHATS = ("Desde 01/10/2026 a Meta cobra também a mensagem de serviço no Brasil: R$ 0,035 por mensagem entregue depois "
+         "de 1.000 por mês por número; marketing custa cerca de R$ 0,32. [ChatMaxima](https://chatmaxima.com/pt-br/whatsapp-api-pricing/brazil/) "
+         "· [Digisac](https://digisac.com.br/blog/preco-whatsapp-api-outubro-2026)")
+FNRH = ("A **FNRH Digital** (ficha de hóspedes, gov.br/Serpro) é obrigatória em todo meio de hospedagem desde **20/04/2026**, "
+        "depois de prorrogação de 60 dias; a adesão era baixa perto do prazo (no RJ, 13% dos regulares; em SP, 80% sem aderir). "
+        "[Panrotas](https://www.panrotas.com.br/hotelaria/mercado/2026/04/ficha-nacional-de-registro-de-hospedes-fnrh-passa-a-ser-obrigatoria-no-brasil_227816.html) "
+        "· [Jornal de Brasília](https://jornaldebrasilia.com.br/estilo-de-vida/turismo/rio-1-900-hoteis-ainda-nao-aderiram-a-ficha-nacional-de-hospedes-digital/)")
+BH_OCUPACAO = ("Ocupação hoteleira de BH: cerca de 70% em média fora de pico (Abih-MG), acima de 90% só em 12 a 15 dias do ano; "
+               "Carnaval 2026 com 83,5% na cidade (PBH). [Diário do Comércio](https://diariodocomercio.com.br/turismo/setor-hoteleiro-preve-avanco-de-4-na-taxa-de-ocupacao/) "
+               "· [PBH](https://prefeitura.pbh.gov.br/noticias/carnaval-de-belo-horizonte-atinge-recordes-historicos-em-2026)")
+
+MERCADO = {
+    "all-hands": {
+        "texto": [
+            "Redes de empresários em MG: o **BNI** tem 1.671 integrantes em 29 cidades e diz ter movimentado mais de R$ 1 bilhão em negócios entre empresários mineiros em dez anos; em BH também há Startup Grind (105 membros) e rodadas como a Connecting BH. [Diário do Comércio](https://diariodocomercio.com.br/negocios/bni-amplia-presenca-minas-gerais/) · [Startup Grind BH](https://www.startupgrind.com/belo-horizonte)",
+            WHATS,
+            "**Leitura:** o BNI é a referência de modelo de indicação com retorno medido; a Allhands pode oferecer aos membros um benefício de IA (diagnóstico + agente) com a comissão por contrato já prevista na oferta. O pacote precisa embutir o custo de mensagem do WhatsApp.",
+        ],
+        "sources": [{"label": "BNI amplia presença em MG (Diário do Comércio)", "url": "https://diariodocomercio.com.br/negocios/bni-amplia-presenca-minas-gerais/"},
+                    {"label": "Preço da API do WhatsApp desde 01/10/2026 (ChatMaxima)", "url": "https://chatmaxima.com/pt-br/whatsapp-api-pricing/brazil/"}],
+        "competitors": [{"name": "BNI Minas Gerais", "url": "https://diariodocomercio.com.br/negocios/bni-amplia-presenca-minas-gerais/"},
+                        {"name": "Startup Grind BH", "url": "https://www.startupgrind.com/belo-horizonte"}],
+        "tarefa": ("Levar ao Tiago o modelo de indicação (benchmark BNI) com o custo de WhatsApp embutido no benefício", 5),
+    },
+    "azzas": {
+        "texto": [
+            "**Cisão:** anunciada em 02/09/2026, em duas etapas (cisão parcial e troca de ações), com a Farm Rio numa holding própria; depende da assembleia da Azzas e da listagem da Soma no Novo Mercado. A S&P cortou a nota nacional depois do anúncio. [Mercado & Consumo](https://mercadoeconsumo.com.br/02/09/2026/mc-capital/azzas-2154-anuncia-separacao-entre-arezzoco-e-soma/) · [Money Times](https://www.moneytimes.com.br/azzas-2154-azza3-sp-corta-nota-nacional-e-acende-sinal-amarelo-apos-anuncio-do-divorcio-lmrs/)",
+            "**Varejo de moda no WhatsApp (2026):** a conversa começa no WhatsApp, passa pelo provador e continua depois da venda; a loja que demora a responder perde a venda; o WhatsApp deixou de ser barato para o varejo. [Mercado & Consumo, 15/09](https://mercadoeconsumo.com.br/15/09/2026/noticias/o-cliente-mudou-o-jeito-de-comprar-sua-loja-mudou-o-jeito-de-vender/) · [28/07](https://mercadoeconsumo.com.br/28/07/2026/artigos/a-loja-nao-fecha-quando-a-porta-baixa-como-vender-mais-pelo-whatsapp-no-varejo-fisico/) · [02/09](https://mercadoeconsumo.com.br/02/09/2026/artigos/o-whatsapp-deixou-de-ser-barato-e-o-varejo-brasileiro-ainda-nao-entendeu-o-que-isso-significa/)",
+            "Não achei registro público de processo de venda condicional (malinha) nas marcas do grupo: segue como processo de loja.",
+            "**Leitura:** enquanto a TI corporativa se reorganiza, a entrada é a loja: piloto do agente da vendedora e do módulo de malas numa unidade que já usa o Dito, com o custo de mensagem na conta do piloto.",
+        ],
+        "sources": [{"label": "Azzas anuncia separação (Mercado & Consumo)", "url": "https://mercadoeconsumo.com.br/02/09/2026/mc-capital/azzas-2154-anuncia-separacao-entre-arezzoco-e-soma/"},
+                    {"label": "WhatsApp deixou de ser barato no varejo (Mercado & Consumo)", "url": "https://mercadoeconsumo.com.br/02/09/2026/artigos/o-whatsapp-deixou-de-ser-barato-e-o-varejo-brasileiro-ainda-nao-entendeu-o-que-isso-significa/"}],
+        "tarefa": ("Montar o caso do piloto de malas numa loja com Dito, já com o custo de WhatsApp de 2026", 7),
+    },
+    "doiz": {
+        "texto": [
+            "O aluguel por temporada no Brasil cresceu cerca de 70% de 2023 a 2026 e o país está entre os 15 maiores mercados do segmento (Noctua Advisory) [metodologia não verificada]; a hospitalidade personalizada pesa no alto padrão. [Portal Tela, 03/06/2026](https://www.portaltela.com/noticias/economia/2026/06/03/mercado-de-aluguel-de-luxo-por-temporada-passa-por-redefinicao/)",
+            "Trancoso: 83% das opções do Booking já indisponíveis para o Réveillon; diária de R$ 35 mil na alta numa villa; valorização acima da inflação. [Paraíba Business](https://paraibabusiness.com.br/trancoso-mantem-imoveis-de-luxo-valorizados-acima-da-inflacao/) · [Forbes, 10/2026](https://forbes.com.br/forbes-life/2026/10/de-olho-no-reveillon-aqui-estao-destinos-de-luxo-para-viver-a-virada/)",
+            WHATS,
+            "**Leitura:** a procura do Réveillon já está alta em outubro; o agente precisa estar no ar antes de dezembro para não perder lead por demora. O custo de mensagem é irrelevante perto de uma reserva.",
+        ],
+        "sources": [{"label": "Aluguel de luxo por temporada (Portal Tela)", "url": "https://www.portaltela.com/noticias/economia/2026/06/03/mercado-de-aluguel-de-luxo-por-temporada-passa-por-redefinicao/"},
+                    {"label": "Destinos de luxo para o Réveillon (Forbes)", "url": "https://forbes.com.br/forbes-life/2026/10/de-olho-no-reveillon-aqui-estao-destinos-de-luxo-para-viver-a-virada/"}],
+        "tarefa": ("Fechar a proposta da DOIZ com o argumento do Réveillon (procura já alta em outubro)", 4),
+    },
+    "faenol": {
+        "texto": [
+            "**MROSC** (Lei 13.019/2014, alterada pela 13.204/2015): a OSC omissa na prestação de contas de parceria anterior fica impedida de celebrar novas; o controle externo é do Tribunal de Contas. O governo federal publicou em maio/2026 a 2ª edição do manual \"Do Planejamento à Prestação de Contas\". [Manual MROSC](https://www.gov.br/secretariageral/pt-br/dialogos/parcerias/publicacoes/manual-mrosc-v2.pdf) · [Enap](https://repositorio.enap.gov.br:443/bitstream/1/7731/1/MROSC%205%20-%20Presta%c3%a7%c3%a3o%20de%20Contas.pdf) · [Migalhas](https://www.migalhas.com.br/depeso/430473/prestacao-de-contas-nas-parcerias-com-organizacoes-da-sociedade-civil)",
+            "TCE-MG: há a Decisão Normativa 3/2023 nas compilações de normas; não confirmei se exige sistema próprio [não verificado]. Também a confirmar se a FAENOL se enquadra como OSC ou como fundação pública municipal.",
+            "**Leitura:** o painel de convênios com trilha de prestação de contas protege a fundação do risco de impedimento; é um argumento novo para destravar a proposta parada desde 24/08.",
+        ],
+        "sources": [{"label": "Manual MROSC, 2ª edição (gov.br)", "url": "https://www.gov.br/secretariageral/pt-br/dialogos/parcerias/publicacoes/manual-mrosc-v2.pdf"}],
+        "tarefa": ("Reenviar a proposta da FAENOL com o argumento da prestação de contas (MROSC e Tribunal de Contas)", 3),
+    },
+    "grupo-colabor": {
+        "texto": [
+            "**NR-1 e riscos psicossociais:** desde **26/05/2026** (Portaria MTE 765/2025) a empresa com empregados precisa mapear, avaliar e controlar fatores psicossociais (sobrecarga, pressão, assédio) no PGR; capacitação é ponto central da norma. Há fonte que fala em 90 dias de adiamento das multas [a confirmar]. [Mattos Filho](https://www.mattosfilho.com.br/unico/riscos-psicossociais-nr1/) · [Contábeis](https://www.contabeis.com.br/noticias/76079/empresas-tem-ate-26-de-maio-para-se-adequar-a-nova-nr-1/) · [AMDJUS](https://amdjus.com.br/nr-1-inicio-da-vigencia-adia-aplicacao-de-multas-por-90-dias/)",
+            "**Leitura:** demanda nova e obrigatória em toda a carteira de mineração e indústria da Colabor: treinamento e consultoria de riscos psicossociais. O agente de agendamento pode abrir com uma régua \"NR-1 psicossocial\" para os clientes antigos, além da reciclagem das NRs técnicas.",
+        ],
+        "sources": [{"label": "Riscos psicossociais na NR-1 (Mattos Filho)", "url": "https://www.mattosfilho.com.br/unico/riscos-psicossociais-nr1/"},
+                    {"label": "Prazo da nova NR-1 (Contábeis)", "url": "https://www.contabeis.com.br/noticias/76079/empresas-tem-ate-26-de-maio-para-se-adequar-a-nova-nr-1/"}],
+        "tarefa": ("Levar à Luciana a régua NR-1 psicossocial para a carteira de clientes (agendamento automático)", 6),
+    },
+    "mercure-hotel": {
+        "texto": [
+            FNRH,
+            BH_OCUPACAO,
+            "Accor: o Mercure BH Lourdes seguia na campanha de Carnaval de fev/2026; o desfecho da disputa do contrato de gestão não apareceu em notícia; franquia responde por 80% dos novos contratos da rede. [Diário do Turismo](https://diariodoturismo.com.br/carnaval-2026-aquece-turismo-em-bh-e-hoteis-accor-oferecem-ate-20-de-desconto/) · [Correio Braziliense](https://www.correiobraziliense.com.br/turismo/2025/03/7086442-modelo-franquia-pode-manter-bandeira-de-importante-hotel-em-belo-horizonte.html)",
+            "**Leitura:** em hotel de rede a FNRH e o PMS vêm da Accor; o espaço da Sintetica continua sendo restaurante, eventos e freelancers. Se a unidade passou a franquia, o decisor local tem mais autonomia: perguntar isso primeiro.",
+        ],
+        "sources": [{"label": "FNRH obrigatória (Panrotas)", "url": "https://www.panrotas.com.br/hotelaria/mercado/2026/04/ficha-nacional-de-registro-de-hospedes-fnrh-passa-a-ser-obrigatoria-no-brasil_227816.html"},
+                    {"label": "Ocupação hoteleira de BH (Diário do Comércio)", "url": "https://diariodocomercio.com.br/turismo/setor-hoteleiro-preve-avanco-de-4-na-taxa-de-ocupacao/"}],
+        "tarefa": ("Perguntar se o Mercure da conversa é gestão Accor ou franquia (muda quem decide)", 4),
+    },
+    "piemonte-hotel": {
+        "texto": [
+            FNRH,
+            "Hotel pequeno pode usar de graça o sistema do Ministério do Turismo, com Cadastur ativo e um responsável pelo envio; a falta de envio gera auto de infração. [Seu Dinheiro](https://www.seudinheiro.com/2026/seu-negocio/hoteis-e-pousadas-serao-obrigados-a-adotar-ficha-digital-dos-hospedes-a-partir-deste-mes-veja-o-que-muda-e-como-se-adequar-cbcb/)",
+            BH_OCUPACAO,
+            "**Leitura:** pré-check-in pelo WhatsApp que já preenche a FNRH é uma entrada concreta e obrigatória; os eventos corporativos da Vila da Serra sustentam a ocupação fora dos picos.",
+        ],
+        "sources": [{"label": "FNRH obrigatória (Panrotas)", "url": "https://www.panrotas.com.br/hotelaria/mercado/2026/04/ficha-nacional-de-registro-de-hospedes-fnrh-passa-a-ser-obrigatoria-no-brasil_227816.html"},
+                    {"label": "Como se adequar à FNRH (Seu Dinheiro)", "url": "https://www.seudinheiro.com/2026/seu-negocio/hoteis-e-pousadas-serao-obrigados-a-adotar-ficha-digital-dos-hospedes-a-partir-deste-mes-veja-o-que-muda-e-como-se-adequar-cbcb/"}],
+        "tarefa": ("Na visita técnica, ver como o Piemonte envia a FNRH hoje e propor o pré-check-in pelo WhatsApp", 5),
+    },
+}
+
+
+def _mercado_stmts():
+    out = []
+    for slug, m in MERCADO.items():
+        secao = MERCADO_TITULO + "\n" + "\n".join("- " + t for t in m["texto"])
+        out.append(
+            "select painel.upsert_client(jsonb_build_object("
+            "'slug', c.slug, 'researched_at', 'now', 'created_by', 'panel_agent', "
+            "'research_md', rtrim(regexp_replace(coalesce(c.research_md, ''), '\\n*" + MERCADO_TITULO.replace("(", "\\(").replace(")", "\\)") + ".*$', '')) || E'\\n\\n' || " + "$m$" + secao + "$m$" + ", "
+            "'sources', c.sources || coalesce((select jsonb_agg(n) from jsonb_array_elements(" + j(m["sources"]) + ") n "
+            "where not exists (select 1 from jsonb_array_elements(c.sources) o where o->>'url' = n->>'url')), '[]'::jsonb)"
+            + (", 'competitors', c.competitors || coalesce((select jsonb_agg(n) from jsonb_array_elements(" + j(m["competitors"]) + ") n "
+               "where not exists (select 1 from jsonb_array_elements(c.competitors) o where o->>'name' = n->>'name')), '[]'::jsonb)"
+               if m.get("competitors") else "")
+            + ")) from painel.clients c where c.slug = '" + slug + "';"
+        )
+        titulo, dias = m["tarefa"]
+        out.append(
+            "select painel.upsert_client_activity(" + j({
+                "client": slug, "key": "tarefa-c2i-" + slug, "kind": "task", "title": titulo,
+                "due_at": (date.fromisoformat(MERCADO_DIA) + timedelta(days=dias)).isoformat() + "T12:00:00-03:00",
+                "created_by": "panel_agent",
+            }) + ");"
+        )
+        out.append(
+            "select painel.upsert_client_activity(" + j({
+                "client": slug, "key": "mercado-c2i-" + slug, "kind": "research",
+                "title": "Pesquisa de mercado: " + m["texto"][0].split(":")[0].replace("*", "")[:80],
+                "body_md": "Seção \"Mercado e oportunidades (pesquisa de 30/10/2026)\" gravada na aba Pesquisa, com fonte em cada fato.",
+                "created_by": "panel_agent",
+            }) + ");"
+        )
+    return out
+
+
+def sql_mercado():
+    return "\n".join(["-- C2i (pesquisa de mercado) gerado por supabase/scripts/clientes_crm_dados.py em " + MERCADO_DIA, "begin;",
+                      *_mercado_stmts(), "commit;"])
+
+
 def _pesquisa_stmts():
     out = []
     for slug, p in PESQUISA.items():
@@ -1149,6 +1284,7 @@ def sql():
             )
     out += _pesquisa_stmts()
     out += _campos_stmts()
+    out += _mercado_stmts()
     out.append("commit;")
     return "\n".join(out)
 
@@ -1158,4 +1294,4 @@ if __name__ == "__main__":
 
     sys.stdout.reconfigure(encoding="utf-8")
     modo = sys.argv[1:2]
-    print(sql_pesquisa() if modo == ["pesquisa"] else sql_campos() if modo == ["campos"] else sql())
+    print(sql_pesquisa() if modo == ["pesquisa"] else sql_campos() if modo == ["campos"] else sql_mercado() if modo == ["mercado"] else sql())

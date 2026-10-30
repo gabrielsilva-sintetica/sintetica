@@ -15,6 +15,9 @@
 //
 // O despertar é um comando de shell. Recebe o comando nas variáveis A2A_CMD_ID, A2A_CMD_AGENTE, A2A_CMD_REF,
 // A2A_CMD_INTENCAO, A2A_CMD_RESUMO e A2A_CMD_CONVERSA, e aceita {agente}, {id}, {ref} e {intencao} no texto.
+// Sem comando configurado, o ouvinte usa o WEBHOOK DA ROTINA do bot guardado no cofre do painel (rótulo
+// `webhook-ciclo-<slug>`: `url` = URL do gatilho webhook da rotina "Ciclo A2A <slug>", `senha` = a chave do remetente,
+// `login` = o nome do cabeçalho da chave quando não for `Authorization: Bearer`). O POST acorda a rotina na hora.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -86,6 +89,45 @@ export function rodarDespertar(modelo, cmd, { timeoutMs = 60_000 } = {}) {
       resolve({ ok: false, codigo: -1, saida: e.message });
     });
   });
+}
+
+/** O webhook da rotina do bot no cofre do painel (`webhook-ciclo-<slug>`), ou null. Lido a cada 5 min no máximo. */
+export function leitorDeWebhooks(lerAcesso, agora = () => Date.now()) {
+  const cache = new Map();
+  return async (slug) => {
+    const c = cache.get(slug);
+    if (c && agora() - c.em < 5 * 60_000) return c.webhook;
+    let webhook = null;
+    try {
+      const r = await lerAcesso({ rotulo: `webhook-ciclo-${slug}` });
+      const item = Array.isArray(r?.itens) ? r.itens[0] : Array.isArray(r) ? r[0] : r;
+      if (item?.url) webhook = { url: item.url, chave: item.senha ?? null, cabecalho: item.login ?? null };
+    } catch {
+      webhook = null;
+    }
+    cache.set(slug, { em: agora(), webhook });
+    return webhook;
+  };
+}
+
+/** Acorda a rotina do bot pelo webhook dela (POST com o comando no corpo). */
+export async function chamarWebhook(webhook, cmd, buscar = fetch) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (webhook.chave) {
+    if (webhook.cabecalho) headers[webhook.cabecalho] = webhook.chave;
+    else headers.Authorization = `Bearer ${webhook.chave}`;
+  }
+  try {
+    const r = await buscar(webhook.url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ origem: 'ouvinte-da-fila', comando: cmd.id, agente: cmd.agent, intencao: cmd.intent ?? null, resumo: cmd.resumo ?? '' }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    return { ok: r.ok, codigo: r.status, saida: r.ok ? 'webhook da rotina chamado' : `webhook respondeu ${r.status}` };
+  } catch (e) {
+    return { ok: false, codigo: -1, saida: `webhook falhou: ${e.message}` };
+  }
 }
 
 const mediana = (l) => {
@@ -209,6 +251,7 @@ export async function rodarOuvinte({ client, config, host = os.hostname() }) {
   fs.writeFileSync(c.pid, String(process.pid));
   const log = (m) => console.log(`${new Date().toISOString()} ${m}`);
   let cfg = lerConfig(config.configDir);
+  const webhookDe = leitorDeWebhooks((p) => client.acessoLer(p));
   const ouvinte = new Ouvinte({
     cfg,
     log,
@@ -219,8 +262,10 @@ export async function rodarOuvinte({ client, config, host = os.hostname() }) {
     anotar: (cmd) => fs.appendFileSync(path.join(c.caixa, `${cmd.agent}.jsonl`), `${JSON.stringify({ ...cmd, visto_em: new Date().toISOString() })}\n`),
     despertar: async (cmd) => {
       const modelo = despertarDo(cfg, cmd.agent);
-      if (!modelo) return { ok: true, codigo: 0, saida: 'sem despertar configurado: só anotado na caixa' };
-      return await rodarDespertar(modelo, cmd);
+      if (modelo) return await rodarDespertar(modelo, cmd);
+      const webhook = await webhookDe(cmd.agent);
+      if (webhook) return await chamarWebhook(webhook, cmd);
+      return { ok: true, codigo: 0, saida: 'sem despertar (nem comando nem webhook no cofre): só anotado na caixa' };
     },
   });
 
