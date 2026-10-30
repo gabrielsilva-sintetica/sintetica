@@ -132,6 +132,9 @@ export function transmissaoDaRota(projeto: string, agentes: AgenteDoRadio[], ago
   return { slug: `rota:${projeto}`, geradoEm: null, proximoEm: null, novidade: true, resumo: falas[falas.length - 1]!.texto, falas, audioUrl: null };
 }
 
+/** Janela pedida à rota: o último boletim da última hora (cada boletim toca uma vez; o Grok grava a cada ciclo com tráfego). */
+export const JANELA_DO_RADIO_MIN = 60;
+
 const cache = new Map<string, { t: Transmissao; ate: number }>();
 const rotaAusente = new Set<string>();
 
@@ -157,12 +160,12 @@ async function buscar(caminho: string, chave: string, reserva: () => Transmissao
 
 /** O boletim do corpo (com cache até o próximo). `null` = nada a dizer. */
 export function buscarTransmissao(slug: string, reserva: () => Transmissao | null): Promise<Transmissao | null> {
-  return buscar(`radio/${encodeURIComponent(slug)}?minutes=5`, slug, reserva);
+  return buscar(`radio/${encodeURIComponent(slug)}?minutes=${JANELA_DO_RADIO_MIN}`, slug, reserva);
 }
 
 /** A conversa da nave na rota do projeto. */
 export function buscarConversaDaRota(projeto: string, reserva: () => Transmissao | null): Promise<Transmissao | null> {
-  return buscar(`radio/rota/${encodeURIComponent(projeto)}?minutes=5`, `rota:${projeto}`, reserva);
+  return buscar(`radio/rota/${encodeURIComponent(projeto)}?minutes=${JANELA_DO_RADIO_MIN}`, `rota:${projeto}`, reserva);
 }
 
 // ---------------------------------------------------------------- o som de rádio

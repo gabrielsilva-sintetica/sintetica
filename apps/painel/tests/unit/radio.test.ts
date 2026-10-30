@@ -64,7 +64,7 @@ describe('rádio da galáxia', () => {
     expect(t1?.falas[0]!.texto).toBe('Câmbio.');
     expect(t2).toBe(t1);
     expect(api.chamadas.filter((c) => c.caminho.startsWith('radio/'))).toHaveLength(1);
-    expect(api.chamadas[0]!.caminho).toBe('radio/bot-galaxia?minutes=5');
+    expect(api.chamadas[0]!.caminho).toBe('radio/bot-galaxia?minutes=60');
   });
 
   it('sem a rota (404), o corpo fala a própria execução, curta', async () => {

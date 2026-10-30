@@ -22,6 +22,16 @@ export interface CanalDoRadio {
   buscar: () => Promise<Transmissao | null>;
 }
 
+const SILENCIO: Transmissao = {
+  slug: '',
+  geradoEm: null,
+  proximoEm: null,
+  novidade: false,
+  resumo: '',
+  falas: [{ quem: { slug: '', nome: 'Canal quieto', papel: null }, texto: 'Ninguém falou por aqui na última hora.', textoEn: null }],
+  audioUrl: null,
+};
+
 // boletins já ouvidos nesta tela (um boletim toca uma vez)
 const ouvidos = new Set<string>();
 const chaveDoBoletim = (t: Transmissao) => `${t.slug}:${t.geradoEm ?? t.falas.map((f) => f.texto).join('|')}`;
@@ -37,6 +47,8 @@ export function RadioDaGalaxia({
   aoTransmitir: (r: { t: Transmissao; noAr: boolean } | null) => void;
 }) {
   const [fala, setFala] = useState<{ t: Transmissao; i: number } | null>(null);
+  // canal sem nada na última hora: um aviso curto no lugar do silêncio
+  const [quieto, setQuieto] = useState(false);
   const canalRef = useRef(canal);
   canalRef.current = canal;
   const aviso = useRef(aoTransmitir);
@@ -52,7 +64,12 @@ export function RadioDaGalaxia({
     let reproducao: Reproducao | null = null;
     const espera = window.setTimeout(async () => {
       const t = await canalRef.current?.buscar();
-      if (!vivo || !t) return;
+      if (!vivo) return;
+      if (!t) {
+        setQuieto(true);
+        window.setTimeout(() => vivo && setQuieto(false), 2600);
+        return;
+      }
       const boletim = chaveDoBoletim(t);
       if (ouvidos.has(boletim)) {
         aviso.current({ t, noAr: false });
@@ -73,10 +90,14 @@ export function RadioDaGalaxia({
       window.clearTimeout(espera);
       reproducao?.parar();
       setFala(null);
+      setQuieto(false);
     };
   }, [chave]);
 
-  return fala && canal ? <BalaoDaFala t={fala.t} i={fala.i} ancora={canal.ancora} containerRef={containerRef} /> : null;
+  if (!canal) return null;
+  if (fala) return <BalaoDaFala t={fala.t} i={fala.i} ancora={canal.ancora} containerRef={containerRef} />;
+  if (quieto) return <BalaoDaFala t={SILENCIO} i={0} ancora={canal.ancora} containerRef={containerRef} />;
+  return null;
 }
 
 /** O balão de quem está falando, preso ao corpo dele na galáxia (segue a órbita e a nave a cada quadro). */
