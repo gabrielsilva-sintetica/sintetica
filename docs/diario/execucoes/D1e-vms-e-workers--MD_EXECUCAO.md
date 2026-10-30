@@ -83,3 +83,8 @@ Criado e executado o script `apps/painel/tests/qa/capturar-vms-workers.mjs` com 
 - `docs/diario/execucoes/capturas/d1e/05-workers-tablet-768x1024.png`
 - `docs/diario/execucoes/capturas/d1e/06-vms-mobile-375x812.png`
 - `docs/diario/execucoes/capturas/d1e/07-workers-mobile-375x812.png`
+
+## Juntada e ajustes (Claude Code, 2026-10-30)
+- `8d33829` juntado na `main` sem conflito. Ajustes na juntada: as duas páginas passaram a ler `GET compute?kind=vms|workers` (módulo `features/computacao/compute-api.ts`), no lugar de filtrar `GET fleet` adivinhando pelo nome (`includes('vm-')`, `includes('worker')`) e de um provedor "origin" que não existe no dado; famílias reais (Grok, Cursor Cloud, Origin pela `via`, Colab, CLI); workers agrupados pelo navegador gravado; aposentados sob demanda; rótulos em português; número da tela pela ordem do menu; testes refeitos com os exemplos reais do contrato.
+- O build do Next recusou `[data-aposentada='true']` solto no CSS Modules (sem classe local): corrigido com a classe do cartão. Typecheck e vitest não pegam isso; rodar `npm run build` antes de publicar mudança de CSS.
+- Conferido no ar: `/workers` com os 2 navegadores reais e o worker do teste de ponta a ponta (guia do Grok no navegador embutido do Claude, conta `grok-gabriel`, host "PC do Gabriel").
