@@ -79,7 +79,7 @@ export function PainelDeVelocidade({
       <div className={e.placar}>
         <Numero icone="planeta-1" rotulo="Entrega de tarefa" valor={duracao(v.tarefas.leadP50)} nota={`mediana do pedido à entrega · 9 em 10 até ${duracao(v.tarefas.leadP90)}`} />
         <Numero icone="estacao" rotulo="Ciclo de trabalho" valor={duracao(v.tarefas.cicloP50)} nota="mediana do início à entrega" />
-        <Numero icone="lua" rotulo="Execução de agente" valor={duracao(v.execucoes.duracaoP50)} nota={`mediana por execução · ${v.execucoes.ativasAgora} rodando agora${v.execucoes.esquecidas ? ` · ${v.execucoes.esquecidas} esquecida${v.execucoes.esquecidas === 1 ? '' : 's'} (sem sinal há 12 h)` : ''}`} />
+        <Numero icone="satelite" rotulo="Execução de agente" valor={duracao(v.execucoes.duracaoP50)} nota={`mediana por execução · ${v.execucoes.ativasAgora} rodando agora${v.execucoes.esquecidas ? ` · ${v.execucoes.esquecidas} esquecida${v.execucoes.esquecidas === 1 ? '' : 's'} (sem sinal há 12 h)` : ''}`} />
         <Numero icone="nave" rotulo="Packet até alguém pegar" valor={duracao(v.packets.despachoAteClaimP50)} nota={`e até terminar: ${duracao(v.packets.claimAteFimP50)}`} />
         <Numero icone="estacao-vega" rotulo="Entrega de demanda" valor={duracao(v.demandas.leadP50)} nota={`${v.demandas.entregues} demanda${v.demandas.entregues === 1 ? '' : 's'} entregue${v.demandas.entregues === 1 ? '' : 's'}`} />
       </div>

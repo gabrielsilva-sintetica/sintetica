@@ -30,7 +30,14 @@ export type SomDaPlataforma =
   | 'afastar' // solta o foco: volta para a vista do sistema
   | 'atracar' // clique numa estação, lua ou worker: acoplagem antes de abrir a conversa
   | 'naveParte' // uma rota ganhou tráfego: nave saindo da estação do Vega
-  | 'cargaEntregue'; // um worker acabou de entregar: a carga chega na estação
+  | 'cargaEntregue' // um worker acabou de entregar: a carga chega na estação
+  // cada corpo da galáxia tem a voz dele quando se passa por cima de perto (zoom)
+  | 'pairarPlaneta' // acorde grave e largo, atmosfera
+  | 'pairarBatalha' // pulsação funda do reator da estação de batalha
+  | 'pairarVega' // sino de cristal da estação do Vega
+  | 'pairarEstacao' // bipes de console do bot de tarefa
+  | 'pairarSatelite' // ping de telemetria do satélite do agente
+  | 'pairarWorker'; // zumbido de asa e servo do drone
 
 const CHAVE = 'sintetica:sons';
 const CHAVE_DO_VOLUME = 'sintetica:sons:volume';
@@ -300,6 +307,37 @@ export function compor(ctx: AudioContext, som: SomDaPlataforma): void {
       tom(ctx, ctx.destination, { f: 180, f2: 90, t, dur: 0.08, tipo: 'triangle', vol: 0.9 });
       const s = saidaComEco(ctx, 0.1, 0.3);
       [783.99, 1046.5, 1567.98].forEach((f, i) => tom(ctx, s, { f, t: t + 0.08 + i * 0.05, dur: 0.07, vol: 0.45 }));
+      return;
+    }
+    case 'pairarPlaneta': {
+      const s = saidaComEco(ctx, 0.22, 0.45);
+      [110, 164.81, 220].forEach((f) => tom(ctx, s, { f, t, dur: 0.9, tipo: 'sine', vol: 0.4 }));
+      sopro(ctx, s, t, 0.9, 200, 900, 0.35);
+      return;
+    }
+    case 'pairarBatalha': {
+      tom(ctx, ctx.destination, { f: 55, f2: 41, t, dur: 0.5, tipo: 'sawtooth', vol: 0.45 });
+      tom(ctx, ctx.destination, { f: 82.4, t: t + 0.12, dur: 0.3, tipo: 'triangle', vol: 0.5 });
+      return;
+    }
+    case 'pairarVega': {
+      const s = saidaComEco(ctx, 0.2, 0.5);
+      tom(ctx, s, { f: 2093, t, dur: 0.45, tipo: 'sine', vol: 0.35 });
+      tom(ctx, s, { f: 3135.96, t: t + 0.04, dur: 0.4, tipo: 'sine', vol: 0.2 });
+      return;
+    }
+    case 'pairarEstacao': {
+      [1318.5, 1567.98, 1174.66].forEach((f, i) => tom(ctx, ctx.destination, { f, t: t + i * 0.06, dur: 0.04, vol: 0.32 }));
+      return;
+    }
+    case 'pairarSatelite': {
+      const s = saidaComEco(ctx, 0.16, 0.4);
+      tom(ctx, s, { f: 1760, f2: 1975.5, t, dur: 0.12, tipo: 'sine', vol: 0.4 });
+      return;
+    }
+    case 'pairarWorker': {
+      tom(ctx, ctx.destination, { f: 180, f2: 240, t, dur: 0.18, tipo: 'sawtooth', vol: 0.18 });
+      tom(ctx, ctx.destination, { f: 900, f2: 1400, t: t + 0.05, dur: 0.07, vol: 0.3 });
       return;
     }
     case 'ouvido': {

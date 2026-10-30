@@ -31,7 +31,7 @@ describe('trilha da plataforma', () => {
 
 describe('ambiente da galáxia', () => {
   it('sem nada trabalhando, silêncio', () => {
-    expect(mistura({ zoom: 2.5, focado: true, estacoes: 0, workers: 0, trafego: 0 })).toEqual({ zumbido: 0, oficina: 0, ronco: 0 });
+    expect(mistura({ zoom: 2.5, focado: true, estacoes: 0, workers: 0, trafego: 0 })).toEqual({ zumbido: 0, oficina: 0, ronco: 0, radio: 0 });
   });
 
   it('de perto se ouve mais as estações e os workers; o ronco das rotas é de longe', () => {
