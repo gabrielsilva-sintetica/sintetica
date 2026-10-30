@@ -75,9 +75,21 @@ def interno(metodo, rota, corpo=None):
 
 def gerar_docx(tipo, dados):
     """Gera o .docx com o mesmo gerador do Vega (Node)."""
-    js = f"import('{RAIZ.replace(chr(92), '/')}/services/agente/propostas/gerar.mjs').then(async m=>{{const d=JSON.parse(process.argv[1]);process.stdout.write((await m.gerarDocx(process.argv[2],d)).toString('base64'))}})"
-    r = subprocess.run(["node", "-e", js, json.dumps(dados), tipo], capture_output=True, text=True, check=True)
+    alvo = os.path.join(RAIZ, "services", "agente", "propostas", "gerar.mjs")
+    js = "import('node:url').then(u=>import(u.pathToFileURL(process.argv[3]).href)).then(async m=>{const d=JSON.parse(process.argv[1]);process.stdout.write((await m.gerarDocx(process.argv[2],d)).toString('base64'))})"
+    r = subprocess.run(["node", "-e", js, json.dumps(dados), tipo, alvo], capture_output=True, text=True, check=True)
     return r.stdout
+
+
+def limpar(contadores):
+    """Apaga o cliente de teste (cascata: negócio, proposta, versões, atividades) e devolve os contadores dos números."""
+    import psycopg
+
+    with psycopg.connect(E["PAINEL_DATABASE_URL"]) as c:
+        c.execute("delete from painel.clients where slug = %s", (SLUG,))
+        for prefixo, ultimo in contadores.items():
+            c.execute("update painel.crm_proposal_counters set last = %s where prefix = %s", (ultimo, prefixo))
+        return c.execute("select count(*) from painel.clients where slug = %s", (SLUG,)).fetchone()[0]
 
 
 def principal():
@@ -85,6 +97,26 @@ def principal():
     ap.add_argument("--pasta-drive", default="")
     ap.add_argument("--manter", action="store_true")
     a = ap.parse_args()
+    import psycopg
+
+    # contadores antes do teste: o teste consome um número SIN-P e a limpeza o devolve (não pula numeração real)
+    with psycopg.connect(E["PAINEL_DATABASE_URL"]) as c:
+        antes = dict(c.execute("select prefix, last from painel.crm_proposal_counters").fetchall())
+        c.execute("delete from painel.clients where slug = %s", (SLUG,))  # sobra de uma rodada que abortou
+    try:
+        corpo(a)
+    finally:
+        if not a.manter:
+            n = limpar(antes)
+            print(("  ok  " if n == 0 else "FALHA ") + "limpeza: cliente de teste apagado e contadores devolvidos (os arquivos do Drive ficam na pasta de teste)")
+    print()
+    if a.manter:
+        print(f"{ok_n} conferências ok. Cliente de teste mantido ({SLUG}).")
+    else:
+        print(f"{ok_n} conferências ok, custo de API: zero.")
+
+
+def corpo(a):
     import psycopg
 
     cookie = login()
@@ -130,16 +162,6 @@ def principal():
     s, cl, _ = http("GET", f"{SITE}/api/clients/{SLUG}", cookie=cookie)
     atividades = [x for x in (cl.get("activities") or []) if x.get("kind") == "proposal"]
     confere(len(atividades) >= 1, "atividade 'proposal' registrada no cliente")
-
-    if a.manter:
-        print(f"\n{ok_n} conferências ok. Cliente de teste mantido ({SLUG}).")
-        return
-    print("5. limpeza do cliente de teste (cascata: negócio, proposta, versões, atividades)")
-    with psycopg.connect(E["PAINEL_DATABASE_URL"]) as c:
-        c.execute("delete from painel.clients where slug = %s", (SLUG,))
-        n = c.execute("select count(*) from painel.crm_proposals p join painel.crm_deals d on d.id = p.deal_id where d.id = %s::uuid", (deal,)).fetchone()[0]
-    confere(n == 0, "nada do teste sobrou no banco (os arquivos do Drive ficam na pasta de teste)")
-    print(f"\n{ok_n} conferências ok, custo de API: zero.")
 
 
 if __name__ == "__main__":
