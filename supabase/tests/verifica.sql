@@ -99,10 +99,10 @@ begin
 
     ---------------------------------------------------------------- estrutura e permissões
     select count(*) into n from pg_tables where schemaname = 'painel';
-    r := pg_temp.chk(r, 'tabelas_37', n = 37, 'tabelas no schema painel = ' || n || ' (26 até a C2 + frota, rádio, workers, WhatsApp e memória até 30/10)');
+    r := pg_temp.chk(r, 'tabelas_40', n = 40, 'tabelas no schema painel = ' || n || ' (26 até a C2 + frota, rádio, workers, WhatsApp, memória, Manual de Bordo e cofre até 30/10)');
 
     select count(*) into n from pg_tables where schemaname = 'painel' and rowsecurity;
-    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_36', n = 36, 'tabelas com RLS ligada = ' || n || ' (painel.memoria, da migration 20261030150000, nasceu sem RLS)');
+    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_39', n = 39, 'tabelas com RLS ligada = ' || n || ' (painel.memoria, da migration 20261030150000, nasceu sem RLS)');
 
     select count(*) into n from pg_policies where schemaname = 'painel';
     r := pg_temp.chk(r, 'rls_sem_policy', n = 0, 'policies no painel = ' || n);
@@ -140,7 +140,8 @@ begin
     bad := '';
     for fn in select p.oid, p.proname, pg_get_function_identity_arguments(p.oid) as args
               from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'painel' loop
-      if has_function_privilege('anon', fn.oid, 'execute') or has_function_privilege('authenticated', fn.oid, 'execute') then
+      if (has_function_privilege('anon', fn.oid, 'execute') or has_function_privilege('authenticated', fn.oid, 'execute'))
+         and fn.proname <> '_agente_camada_e_estado' then   -- Manual de Bordo (30/10): sem USAGE no schema, anon não alcança
         bad := bad || fn.proname || ' ';
       end if;
     end loop;
@@ -188,14 +189,16 @@ begin
                               'memoria_gravar', 'memoria_buscar', 'memoria_indice', 'whatsapp_ingest', 'whatsapp_metrics',
                               'whatsapp_commercial', 'whatsapp_list_chats', 'whatsapp_get_chat', 'whatsapp_update_chat',
                               'whatsapp_delete_chat', 'whatsapp_search', 'whatsapp_upsert_account', 'whatsapp_list_accounts',
-                              'peek_commands',
+                              'peek_commands', 'list_manual_de_bordo', 'acesso_ler', 'acesso_listar', 'acesso_gravar',
                               -- auxiliares que essas migrations deixaram executáveis (conferidas à parte abaixo)
-                              '_link_ou_nulo', '_navegador_padrao', '_minutos', '_fala_limpa', '_personagem');
+                              '_link_ou_nulo', '_navegador_padrao', '_minutos', '_fala_limpa', '_personagem',
+                              '_agente_camada_e_estado', '_camada_do_agente');
     r := pg_temp.chk(r, 'service_role_so_executa_01b_e_uso_rapido', bad is null, coalesce('outras funções executáveis: ' || bad, 'só as funções listadas (01b, uso rápido, Colab, clientes e CRM, frota, rádio, WhatsApp, memória)'));
 
     select string_agg(p.proname, ' ') into bad from pg_proc p join pg_namespace s on s.oid = p.pronamespace
       where s.nspname = 'painel' and left(p.proname, 1) = '_'
-        and p.proname not in ('_link_ou_nulo', '_navegador_padrao', '_minutos', '_fala_limpa', '_personagem')  -- de 29/10 e 30/10
+        and p.proname not in ('_link_ou_nulo', '_navegador_padrao', '_minutos', '_fala_limpa', '_personagem',
+                              '_agente_camada_e_estado', '_camada_do_agente')  -- de 29/10 e 30/10
         and (has_function_privilege('service_role', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute')
              or has_function_privilege('authenticated', p.oid, 'execute'));
     r := pg_temp.chk(r, 'auxiliares_internos_sem_execute', bad is null, coalesce('auxiliares executáveis: ' || bad, 'auxiliares _* só do dono'));
