@@ -1,0 +1,26 @@
+{
+  "nome": "distilla-emblema",
+  "frente": "distilla",
+  "descricao": "Emblema do Distilla, subagente de front-end do Vega: funil (barra do monograma + pernas que convergem) destilando uma única gota, com o corte lilás da máscara cruzando a gota",
+  "marcas": ["monograma", "corte"],
+  "parada": {
+    "gerador": "gpt",
+    "rota": "ChatGPT Imagem pelo navegador, dois chats em paralelo (conceito A funil e conceito B gota com camadas), folha da marca desenhada em canvas e anexada",
+    "data": "2026-10-29",
+    "metodo": "mini prompt-lens (8 blocos, bloco de marca fixo, negativo base + cauda do assunto)",
+    "variacao_escolhida": "conceito A (funil). O B (gota com três camadas) saiu genérico, parecido com ícone de Wi-Fi",
+    "prompt": "1) Peça: emblema da marca do Distilla, o subagente de front-end do Vega (painel da Sintetica). Irmão direto do monograma e da máscara do Vega da folha anexada: mesma família de traço, mesma espessura, mesmas pontas arredondadas. 2) Assunto: o conceito de destilar até sobrar só o suprassumo. Um funil feito de traços grossos de pontas arredondadas: uma barra larga em cima (como a barra do monograma) e duas pernas que CONVERGEM para baixo (o espelho das pernas do monograma, que abrem), quase se tocando num gargalo estreito. Logo abaixo do gargalo, uma única gota luminosa, perfeita, o destilado. Um traço curto diagonal na cor do corte (#B1AAE4), o mesmo corte da máscara, cruza a gota de leve, como assinatura do Vega. 3) Composição: centralizado, simétrico, muito espaço negativo, o emblema ocupa cerca de 60% do quadro; a gota no terço inferior. 4) Cenário: vazio preto puro (#030305); dentro do funil, uma névoa violeta tênue, como vapor se condensando em direção ao gargalo. Nenhum outro objeto. 5) Luz pelo comportamento: os traços emitem luz branca suave (#F4F3F0) com halo violeta; a gota é o ponto mais claro da imagem, núcleo lavanda (#E9D5FF), e a luz dela sobe pelo funil. 6) Tratamento: 3D cinematográfico, traços como tubos de luz com núcleo neon e borda vítrea; paleta #F4F3F0 traços, #7C3AED brilho, #C084FC halo, #E9D5FF núcleo da gota, #B1AAE4 corte. 7) Registro: emblema de marca de tecnologia premium, minimalista, icônico, legível a 32 px, da mesma família visual do monograma e da máscara anexados. 8) Evitar: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, logo com letras, vidraria de laboratório realista, frasco, garrafa, alambique, rosto, traços extras, reflexos no chão. Quadrado 1:1, resolução máxima, fundo preto puro.",
+    "download": "link compartilhado do ChatGPT + python -I scripts/pecas/baixar_link_compartilhado.py <link> <destino> (1254x1254, sem download no navegador)",
+    "original": "C:/dev/_painel_assets_originais/distilla/gpt-original/distilla-a-funil.png",
+    "alternativa": "C:/dev/_painel_assets_originais/distilla/gpt-original/distilla-b-gota.png",
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> distilla-emblema --pasta distilla --lado-parada 512",
+    "derivados": [
+      "apps/painel/public/painel/distilla/distilla-emblema.webp (512 px, transparente)",
+      "apps/painel/public/painel/distilla/fontes/distilla-emblema.jpg (1080 px, fonte do loop do Grok)"
+    ]
+  },
+  "vetor": {
+    "autor": "Claude Code (formas tiradas da peça do GPT, geometria do monograma)",
+    "componente": "packages/vega/src/distilla/DistillaMarca.tsx (16 a 96 px, animado = gota pingando)"
+  }
+}
