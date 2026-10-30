@@ -28,7 +28,7 @@ import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
 import { CeuDaGalaxia } from './CeuDaGalaxia';
 import estilos from './galaxia.module.css';
-import { PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
+import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
@@ -477,12 +477,30 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     const r = svgRef.current?.getBoundingClientRect();
     return r && r.width > 0 ? r.width / geo.largura : 1;
   }, [geo.largura]);
+  // nível de detalhe: px de tela por unidade do desenho (tamanho do svg × zoom × densidade da tela) e vídeos só de perto
+  const [escalaTela, setEscalaTela] = useState(1);
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const medir = () => setEscalaTela(el.getBoundingClientRect().width / geo.largura || 1);
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [geo.largura]);
   const visao = useRef({ pan, zoom });
   visao.current = { pan, zoom };
   const sedeP = useMemo(() => (s.sede ? sedeComoPlaneta(s.sede) : null), [s.sede]);
   const corposFocaveis = useMemo(() => (sedeP ? [...s.planetas, sedeP] : s.planetas), [s.planetas, sedeP]);
   const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
   const planetaFocado = foco ? planetaPorChave.get(foco) ?? null : null;
+  const nivelDeDetalhe = useMemo(
+    () => ({
+      pxPorUnidade: escalaTela * zoom * (typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1)),
+      videos: zoom >= 1.5 || foco !== null,
+    }),
+    [escalaTela, zoom, foco],
+  );
 
   // Zoom no planeta focado (G5)
   const focarPlaneta = useCallback(
@@ -864,6 +882,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         }}
       >
         <CeuDaGalaxia deslocamento={pan} zoom={zoom} />
+        <NivelDeDetalheContexto.Provider value={nivelDeDetalhe}>
         <svg
           ref={svgRef}
           data-sem-som
@@ -1091,6 +1110,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             ))}
           </g>
         </svg>
+        </NivelDeDetalheContexto.Provider>
 
         {/* G5: Painel lateral quando um planeta está focado */}
         {planetaFocado ? (
