@@ -3,7 +3,7 @@
 // O emblema do Distilla, o subagente de front-end do Vega: o funil que destila até sobrar só a gota.
 // Irmão do monograma do Vega: a barra é a mesma e as duas pernas, que no Vega abrem, aqui convergem até o gargalo.
 // O corte lilás da máscara cruza a gota (a assinatura do Vega). Peça de referência: o emblema do GPT
-// (public/painel/distilla/distilla-emblema.webp, descritor em assets-src/distilla/distilla-emblema.json).
+// (a imagem fica no app em public/painel/distilla, descritor em assets-src/distilla/distilla-emblema.json).
 
 import React, { type CSSProperties } from 'react';
 import { useMovimentoReduzido } from '../movimento';

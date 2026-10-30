@@ -298,8 +298,10 @@ describe('pacote (B8-7)', () => {
   });
 
   it('nenhuma referência a arquivo de mídia nem a material do jogo', () => {
-    const texto = readdirSync(path.join(PACOTE, 'src'))
-      .map((n) => readFileSync(path.join(PACOTE, 'src', n), 'utf8'))
+    const texto = readdirSync(path.join(PACOTE, 'src'), { recursive: true, encoding: 'utf8' })
+      .map((n) => path.join(PACOTE, 'src', n))
+      .filter((f) => statSync(f).isFile())
+      .map((f) => readFileSync(f, 'utf8'))
       .join('\n');
     assert.ok(!/\.(png|jpe?g|gif|webp|avif|mp3|wav|ogg|m4a|woff2?|ttf|otf|mp4|webm)\b/i.test(texto));
     assert.ok(!/capcom\.com|sprite|spritesheet/i.test(texto));

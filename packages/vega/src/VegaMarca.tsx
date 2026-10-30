@@ -1,15 +1,20 @@
 'use client';
 
-// VegaMarca: o rosto oficial do Vega (monograma Sintetica A+T+i), contrato 10 revisado.
+// VegaMarca: o rosto oficial do Vega, contrato 10 revisado. O Vega vem da logo da Sintetica (monograma A+T+i) mas não é
+// ela (pedido do Gabriel, 2026-10-30): na primeira aparição de cada página a marca abre como o monograma e se transforma
+// no rosto do Vega (a máscara com as fendas dos olhos e o corte lilás), e é o rosto que vive os estados depois.
 // Visual: núcleo branco luminoso (como a logo principal BW, "branco com brilho suave sobre preto"),
 // brilho lilás e halo violeta difuso; o halo muda de cor pelo estado. Os cinco traços do Emblem se
 // TRANSFORMAM entre poses (nascimento oficial, monograma, garra, erro): a interpolação roda em
 // requestAnimationFrame e escreve direto nos atributos das linhas (sem re-render). Uma linha de luz
 // corre ao longo dos traços no "pensando" (camadas) e no "roteando".
 
-import React, { useEffect, useId, useRef, type CSSProperties } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   SEGMENTS,
+  CONTORNO_DO_ROSTO,
+  POSES_ROSTO,
+  POSES_ROSTO_ERRO,
   type Pose,
   type SegmentId,
   espessuraOptica,
@@ -19,6 +24,7 @@ import {
   CORES,
 } from './geometria-marca';
 import { useLoopPausado, useMovimentoReduzido } from './movimento';
+import { aoTrocarDePagina, primeiraAparicao } from './abertura-da-pagina';
 import { VegaEstilos } from './estilos';
 import type { VegaEstado, VegaModo } from './tipos';
 
@@ -85,10 +91,14 @@ const POSES_GARRA_CAIDA: Poses = {
 
 function alvo(modo: 'monograma' | 'garra', estado: VegaEstado): Poses {
   if (modo === 'garra') return estado === 'erro' ? POSES_GARRA_CAIDA : (POSES_GARRA as Poses);
-  if (estado === 'erro') return POSES_ERRO;
-  if (estado === 'nascendo') return POSES_K0;
-  return POSES_MONOGRAMA;
+  if (estado === 'erro') return POSES_ROSTO_ERRO;
+  return POSES_ROSTO;
 }
+
+// O erro do monograma (as barras desalinhadas) segue exportado para quem desenha o monograma da Sintetica.
+export const POSES_DO_MONOGRAMA_NO_ERRO = POSES_ERRO;
+
+const useEfeitoAntesDaPintura = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 // Enquadramento justo no monograma (caixa original 1254): o desenho ocupa o quadro e o brilho transborda.
 const ENQUADRAMENTO = '177 170 900 900';
@@ -96,6 +106,10 @@ const ENQUADRAMENTO = '177 170 900 900';
 const suave = (t: number) => 1 - Math.pow(1 - t, 4); // aproxima a curva fluida da marca
 const DURACAO_MS = 820;
 const NASCIMENTO_MS = 1500;
+// a abertura da página: o monograma da Sintetica fica um instante e vira o rosto do Vega
+const MONOGRAMA_PARADO_MS = 420;
+const TRANSFORMACAO_MS = 980;
+const CAMADAS_DO_CONTORNO: readonly Camada[] = ['halo', 'brilho', 'seg'];
 
 // Largura de cada camada em relação ao traço (o núcleo branco é o traço).
 const LARGURA: Record<Camada, number> = { halo: 3.4, brilho: 1.7, seg: 1, luz: 0.5 };
@@ -110,6 +124,8 @@ export interface VegaMarcaProps {
   /** Halo e brilho. Desligue em listas densas; nos tamanhos de UI o halo fica discreto sozinho. */
   brilho?: boolean;
   camadaAtiva?: 'scout' | 'worker' | 'manager' | null;
+  /** a marca da empresa (ao lado do nome SINTETICA): fica no monograma e não vira o rosto do Vega */
+  sintetica?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -123,6 +139,7 @@ export const VegaMarca: React.FC<VegaMarcaProps> = ({
   orbita = false,
   brilho = true,
   camadaAtiva = null,
+  sintetica = false,
   className,
   style,
 }) => {
@@ -136,10 +153,27 @@ export const VegaMarca: React.FC<VegaMarcaProps> = ({
   const estrela = modo === 'estrela';
   const modoEfetivo: 'monograma' | 'garra' = estado === 'mascarado' || estado === 'nascendo' || estrela ? 'monograma' : modo;
   const espessura = espessuraOptica(tamanho);
-  const inicial = alvo(modoEfetivo, estado);
+  const doMonograma = sintetica && modoEfetivo === 'monograma';
+  const alvoDaMarca = (e: VegaEstado): Poses => (doMonograma ? (e === 'erro' ? POSES_ERRO : POSES_MONOGRAMA) : alvo(modoEfetivo, e));
+  const inicial = estado === 'nascendo' ? POSES_K0 : alvoDaMarca(estado);
   const pequeno = tamanho <= 32;
 
-  useEffect(() => {
+  // abre como Sintetica na primeira aparição da página (e de novo quando a página troca, para quem já está na tela)
+  const [abrindo] = useState(() => !sintetica && primeiraAparicao());
+  const abrir = useRef(abrindo);
+  const [vez, setVez] = useState(0);
+  useEffect(
+    () =>
+      aoTrocarDePagina(() => {
+        abrir.current = true;
+        setVez((v) => v + 1);
+      }),
+    [],
+  );
+  const contornos = useRef<Partial<Record<Camada, SVGPathElement | null>>>({});
+  const rosto = useRef(abrindo ? 0 : 1);
+
+  useEfeitoAntesDaPintura(() => {
     if (estrela) return;
     const aplicar = (poses: Poses) => {
       for (const id of IDS) {
@@ -158,45 +192,97 @@ export const VegaMarca: React.FC<VegaMarcaProps> = ({
       }
       atual.current = poses;
     };
-    const destino = estado === 'nascendo' ? POSES_MONOGRAMA : alvo(modoEfetivo, estado);
-    if (reduzido) {
-      aplicar(destino);
-      return;
-    }
-    const origem = atual.current ?? (estado === 'nascendo' ? POSES_K0 : destino);
-    const inicio = performance.now();
-    let quadro = 0;
-    const passo = (agora: number) => {
-      if (estado === 'nascendo') {
-        const t = Math.min(1, (agora - inicio) / NASCIMENTO_MS);
-        const p = suave(t);
-        aplicar(Object.fromEntries(SEGMENTS.map((s) => [s.id, poseNascimento(s, p)])) as Poses);
-        if (t < 1) quadro = requestAnimationFrame(passo);
-        return;
+    // o rosto (0 = monograma da Sintetica, 1 = máscara do Vega): o contorno se desenha de cima e o corte fica lilás
+    const aplicarRosto = (k: number) => {
+      rosto.current = k;
+      for (const camada of CAMADAS_DO_CONTORNO) {
+        const el = contornos.current[camada];
+        if (!el) continue;
+        el.style.strokeDashoffset = (100 * (1 - k)).toFixed(2);
+        el.style.visibility = k > 0.005 ? '' : 'hidden';
       }
-      const t = Math.min(1, (agora - inicio) / DURACAO_MS);
-      const k = suave(t);
-      const mistura = Object.fromEntries(
+      ref.current?.toggleAttribute('data-rosto', k >= 0.5);
+    };
+    const mistura = (a: Poses, b: Poses, k: number) =>
+      Object.fromEntries(
         IDS.map((id) => {
-          const a = origem[id];
-          const b = destino[id];
+          const pa = a[id];
+          const pb = b[id];
           return [
             id,
-            { cx: a.cx + (b.cx - a.cx) * k, cy: a.cy + (b.cy - a.cy) * k, angle: a.angle + (b.angle - a.angle) * k, len: a.len + (b.len - a.len) * k },
+            { cx: pa.cx + (pb.cx - pa.cx) * k, cy: pa.cy + (pb.cy - pa.cy) * k, angle: pa.angle + (pb.angle - pa.angle) * k, len: pa.len + (pb.len - pa.len) * k },
           ];
         }),
       ) as Poses;
-      aplicar(mistura);
-      if (t < 1) quadro = requestAnimationFrame(passo);
+
+    const destino = alvoDaMarca(estado === 'nascendo' ? 'repouso' : estado);
+    const rostoNoFim = modoEfetivo === 'garra' || doMonograma ? 0 : 1;
+    const abre = abrir.current && modoEfetivo === 'monograma' && !doMonograma;
+    abrir.current = false;
+    if (reduzido) {
+      aplicar(destino);
+      aplicarRosto(rostoNoFim);
+      return;
+    }
+
+    // a sequência: [nascimento das barras ->] monograma parado -> transformação no rosto; ou só a ida ao estado novo
+    const nasce = estado === 'nascendo';
+    const vaiDoMonograma = nasce || abre;
+    const origem = vaiDoMonograma ? POSES_MONOGRAMA : (atual.current ?? destino);
+    const rostoDeOrigem = vaiDoMonograma ? 0 : rosto.current;
+    const tNascer = nasce ? NASCIMENTO_MS : 0;
+    const tParado = vaiDoMonograma ? MONOGRAMA_PARADO_MS : 0;
+    const tIr = vaiDoMonograma ? TRANSFORMACAO_MS : DURACAO_MS;
+    if (vaiDoMonograma) {
+      aplicar(nasce ? POSES_K0 : POSES_MONOGRAMA);
+      aplicarRosto(0);
+    }
+    const inicio = performance.now();
+    let quadro = 0;
+    const passo = (agora: number) => {
+      const t = agora - inicio;
+      if (t < tNascer) {
+        const p = suave(t / tNascer);
+        aplicar(Object.fromEntries(SEGMENTS.map((s) => [s.id, poseNascimento(s, p)])) as Poses);
+      } else if (t < tNascer + tParado) {
+        aplicar(POSES_MONOGRAMA);
+      } else {
+        const u = Math.min(1, (t - tNascer - tParado) / tIr);
+        const k = suave(u);
+        aplicar(mistura(origem, destino, k));
+        // o contorno vem um pouco depois das barras começarem a andar
+        aplicarRosto(rostoDeOrigem + (rostoNoFim - rostoDeOrigem) * (vaiDoMonograma ? suave(Math.max(0, (u - 0.15) / 0.85)) : k));
+        if (u >= 1) return;
+      }
+      quadro = requestAnimationFrame(passo);
     };
     quadro = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(quadro);
-  }, [modoEfetivo, estado, reduzido, estrela]);
+  }, [modoEfetivo, estado, reduzido, estrela, vez, doMonograma]);
 
   if (estrela) return <VegaEstrelaSvg {...{ estado, tamanho, rotulo, decorativo, className, style }} />;
 
+  const inicioDoDesenho = estado === 'nascendo' ? POSES_K0 : abrindo && modoEfetivo === 'monograma' ? POSES_MONOGRAMA : inicial;
+  const rostoInicial = modoEfetivo === 'monograma' && !doMonograma && !abrindo && estado !== 'nascendo';
+  const contorno = (camada: Camada) => (
+    <path
+      key={`${camada}-contorno`}
+      ref={(el) => {
+        contornos.current[camada] = el;
+      }}
+      className={`vg-marca__${camada} vg-marca__contorno`}
+      d={CONTORNO_DO_ROSTO}
+      fill="none"
+      strokeWidth={espessura * LARGURA[camada] * 0.82}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      pathLength={100}
+      strokeDasharray="100 100"
+      style={{ strokeDashoffset: rostoInicial ? 0 : 100, visibility: rostoInicial ? undefined : 'hidden' }}
+    />
+  );
   const linha = (camada: Camada, id: SegmentId) => {
-    const e = extremidadesPose(inicial[id]);
+    const e = extremidadesPose(inicioDoDesenho[id]);
     const papel = SEGMENTS.find((s) => s.id === id)!.papel;
     const classe = `vg-marca__${camada}`;
     return (
@@ -213,7 +299,7 @@ export const VegaMarca: React.FC<VegaMarcaProps> = ({
         strokeWidth={espessura * LARGURA[camada]}
         strokeLinecap="round"
         pathLength={camada === 'luz' ? 100 : undefined}
-        style={inicial[id].len > 2 ? undefined : { visibility: 'hidden' }}
+        style={inicioDoDesenho[id].len > 2 ? undefined : { visibility: 'hidden' }}
       />
     );
   };
@@ -230,6 +316,7 @@ export const VegaMarca: React.FC<VegaMarcaProps> = ({
         height={tamanho}
         data-modo={modoEfetivo}
         data-estado={estado}
+        data-rosto={rostoInicial ? '' : undefined}
         data-camada={camadaAtiva ?? undefined}
         data-pequeno={pequeno ? '' : undefined}
         data-reduzido={reduzido ? '' : undefined}
@@ -262,14 +349,17 @@ export const VegaMarca: React.FC<VegaMarcaProps> = ({
           {brilho ? (
             <>
               <g className="vg-marca__camada-halo" filter={`url(#${uid}-halo)`}>
+                {contorno('halo')}
                 {IDS.map((id) => linha('halo', id))}
               </g>
               <g className="vg-marca__camada-brilho" filter={`url(#${uid}-brilho)`}>
+                {contorno('brilho')}
                 {IDS.map((id) => linha('brilho', id))}
               </g>
             </>
           ) : null}
           <g className="vg-marca__camada-nucleo" stroke={`url(#${uid}-nucleo)`}>
+            {contorno('seg')}
             {IDS.map((id) => linha('seg', id))}
           </g>
           <g className="vg-marca__camada-luz" filter={`url(#${uid}-luz)`}>

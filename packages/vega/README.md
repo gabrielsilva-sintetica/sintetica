@@ -15,6 +15,7 @@ O rosto do agente do painel: símbolo, assinatura, estados, reações aos evento
 | `src/movimento.ts` | Movimento reduzido (reduce ou economia de dados) e pausa de loop fora da tela |
 | `src/estilos.tsx` | CSS do Vega num `<style precedence>` (quem adota não importa CSS) |
 | `src/VegaGlyph.tsx` | O símbolo (estrela ou garra) nos 8 estados |
+| `src/VegaMarca.tsx` + `src/abertura-da-pagina.ts` | O rosto do Vega: abre como o monograma da Sintetica na primeira aparição de cada página e se transforma na máscara com o corte (`POSES_ROSTO`, `CONTORNO_DO_ROSTO` em `geometria-marca.ts`); `sintetica` deixa no monograma (marca da empresa) |
 | `src/VegaWordmark.tsx` | A assinatura V≡GΛ em traço, com "· SINTETICA" opcional |
 | `src/VegaRouting.tsx` | Ramos da estrela até a ferramenta |
 | `src/contexto.tsx` | `VegaProvider` e `useVega()` |

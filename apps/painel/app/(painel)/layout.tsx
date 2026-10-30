@@ -15,9 +15,9 @@ import { VegaFlutuante } from '../../components/vega/VegaFlutuante';
 import { ControleDaTrilha, TrilhaDaPlataforma } from '../../components/sons/Trilha';
 import { avisarVisita, useUsuario } from '../../lib/usuario';
 
-/** O monograma do Vega no estado do momento (barra lateral e barra do celular). */
-function MarcaViva({ tamanho }: { tamanho: number }) {
-  return <VegaMarca modo="monograma" estado={useVega().estado} tamanho={tamanho} decorativo brilho={false} />;
+/** A marca viva no estado do momento: ao lado do nome SINTETICA fica o monograma da empresa; o ícone do Vega é o rosto dele. */
+function MarcaViva({ tamanho, sintetica = false }: { tamanho: number; sintetica?: boolean }) {
+  return <VegaMarca modo="monograma" estado={useVega().estado} tamanho={tamanho} decorativo brilho={false} sintetica={sintetica} />;
 }
 
 export default function PainelLayout({
@@ -87,7 +87,7 @@ export default function PainelLayout({
               {foraDoVega ? <VegaNoCabecalho /> : null}
             </>
           }
-          marca={<MarcaViva tamanho={30} />}
+          marca={<MarcaViva tamanho={30} sintetica />}
           iconeDoVega={<MarcaViva tamanho={26} />}
         >
           <DemoBanner />
