@@ -528,7 +528,9 @@ function RadioDaCarta({
       const c = caixaRef.current;
       const el = ref.current;
       if (c && el) {
-        const corpo = c.querySelector<SVGGElement>(`[data-corpo="${CSS.escape(f.quem.slug)}"]`);
+        // a nave da empresa primeiro (o planeta da carteira tem o mesmo slug)
+        const slug = CSS.escape(f.quem.slug);
+        const corpo = c.querySelector<SVGGElement>(`[data-nave][data-corpo="${slug}"]`) ?? c.querySelector<SVGGElement>(`[data-corpo="${slug}"]`);
         const rc = c.getBoundingClientRect();
         if (corpo) {
           const r = corpo.getBoundingClientRect();
