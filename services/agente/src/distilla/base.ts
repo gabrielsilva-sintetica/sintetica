@@ -4,26 +4,37 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { CORTE_DE_CACHE } from "../camadas.ts";
 
-/** Ordem fixa da BASE do Distilla. Mudar a ordem ou o texto invalida o cache de prompt das invocações. */
-export const ARQUIVOS_DA_BASE_DISTILLA = [
-  "agentes/distilla/DISTILLA.md",
-  "agentes/distilla/CARTILHA.md",
-  "agentes/distilla/memorias/APLICACOES.md",
-  "agentes/distilla/MANIFESTO.md",
-  "agentes/distilla/agente/especificacao.md",
-  "agentes/distilla/topicos/30-mapa-de-evidencias-e-indice.md",
-  "agentes/distilla/design/mapa.md",
-  "agentes/distilla/toolkits/README.md",
-  "agentes/distilla/toolkits/direcao-de-design/brief-de-design.md",
-  "agentes/distilla/toolkits/direcao-de-design/espinha-de-tokens.md",
-  "agentes/distilla/toolkits/direcao-de-design/taxonomia-de-componentes.md",
-  "agentes/distilla/toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md",
-  "agentes/distilla/35_licoes_aplicacao_rodadas_5_6.md",
-  "painel/contratos/09_identidade_visual_e_front.md",
-  "painel/contratos/11_geracao_de_midia_e_frontend.md",
-  "docs/integracoes/pecas-visuais.md",
-] as const;
+/**
+ * BASE do Distilla em duas camadas de cache: o conhecimento que quase não muda primeiro; o método, a CARTILHA, as
+ * memórias, os contratos e o índice gerado (que mudam a cada versão) depois. Um deploy que só mexe no fim relê o começo.
+ */
+export const CAMADAS_DA_BASE_DISTILLA = {
+  estavel: [
+    "agentes/distilla/MANIFESTO.md",
+    "agentes/distilla/agente/especificacao.md",
+    "agentes/distilla/topicos/30-mapa-de-evidencias-e-indice.md",
+    "agentes/distilla/design/mapa.md",
+    "agentes/distilla/toolkits/README.md",
+    "agentes/distilla/toolkits/direcao-de-design/brief-de-design.md",
+    "agentes/distilla/toolkits/direcao-de-design/espinha-de-tokens.md",
+    "agentes/distilla/toolkits/direcao-de-design/taxonomia-de-componentes.md",
+    "agentes/distilla/toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md",
+    "agentes/distilla/35_licoes_aplicacao_rodadas_5_6.md",
+  ],
+  volatil: [
+    "painel/contratos/09_identidade_visual_e_front.md",
+    "painel/contratos/11_geracao_de_midia_e_frontend.md",
+    "docs/integracoes/pecas-visuais.md",
+    "agentes/distilla/memorias/APLICACOES.md",
+    "agentes/distilla/CARTILHA.md",
+    "agentes/distilla/DISTILLA.md",
+  ],
+} as const;
+
+/** Ordem fixa da BASE do Distilla (as duas camadas em sequência; o índice gerado fecha a volátil). */
+export const ARQUIVOS_DA_BASE_DISTILLA = [...CAMADAS_DA_BASE_DISTILLA.estavel, ...CAMADAS_DA_BASE_DISTILLA.volatil] as const;
 
 const CABECALHO =
   "Você é o Distilla, o subagente de front-end do Vega (painel A2A da Sintetica Solutions). Abaixo estão o seu método (DISTILLA.md), as memórias de como o seu conhecimento já foi aplicado, o mapa do seu repositório de front-end, os modelos de prompt e o que o painel exige do front. " +
@@ -52,18 +63,20 @@ function lerTexto(arquivo: string): string {
 
 export function montarBaseDoDistilla(raiz: string): ResultadoDaBaseDistilla {
   const arquivos: ResultadoDaBaseDistilla["arquivos"] = [];
-  const partes = ARQUIVOS_DA_BASE_DISTILLA.map((rel) => {
+  const ler = (rel: string): string => {
     const txt = lerTexto(path.join(raiz, rel));
     for (const secao of SECOES_OBRIGATORIAS[rel] ?? []) {
       if (!txt.includes(secao)) throw new Error(`BASE do Distilla sem a seção obrigatória de ${rel}: "${secao}"`);
     }
     arquivos.push({ caminho: rel, sha256: sha(txt) });
     return `<arquivo caminho="${rel}">\n${txt}\n</arquivo>`;
-  });
+  };
+  const estavel = CAMADAS_DA_BASE_DISTILLA.estavel.map(ler).join("\n\n");
+  const volatil = CAMADAS_DA_BASE_DISTILLA.volatil.map(ler).join("\n\n");
   // O índice gerado fecha a BASE: só muda quando muda um arquivo do conhecimento (o cache acompanha cada versão).
   const indice = indiceDoConhecimento(montarConhecimento(raiz));
   arquivos.push({ caminho: "(gerado) indice-do-conhecimento", sha256: sha(indice) });
-  const texto = `${CABECALHO}\n\n${partes.join("\n\n")}\n\n<arquivo caminho="(gerado) indice-do-conhecimento">\n${indice}\n</arquivo>`;
+  const texto = `${CABECALHO}\n\n${estavel}${CORTE_DE_CACHE}${volatil}\n\n<arquivo caminho="(gerado) indice-do-conhecimento">\n${indice}\n</arquivo>`;
   return { texto, sha256: sha(texto), caracteres: texto.length, arquivos };
 }
 

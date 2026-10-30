@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { ARQUIVOS_DA_BASE, montarBase } from "../src/base-build.ts";
+import { ARQUIVOS_DA_BASE, CAMADAS_DA_BASE, CORTE_DE_CACHE, montarBase } from "../src/base-build.ts";
 import { blocosDeSistema, custoUsd, esforcoDoManager, LAYERS, precosDoModelo } from "../src/camadas.ts";
 import { carregarConfig } from "../src/config.ts";
 import { redigir, registrarSegredo } from "../src/log.ts";
@@ -122,8 +122,23 @@ describe("BASE cacheável", () => {
       "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
     ]);
     const idx = (rel: string) => ARQUIVOS_DA_BASE.indexOf(rel as (typeof ARQUIVOS_DA_BASE)[number]);
-    assert.ok(idx("painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md") < idx("painel/contratos/10_vega_personagem_e_voz.md"));
     assert.ok(idx("docs/integracoes/agente.md") < idx("services/agente/instrucoes/GUIA_DO_BANCO.md"));
+  });
+
+  it("três camadas de cache (estável, média, volátil), sem arquivo repetido, cortadas no texto pelo marcador", () => {
+    const todos = [...CAMADAS_DA_BASE.estavel, ...CAMADAS_DA_BASE.media, ...CAMADAS_DA_BASE.volatil];
+    assert.equal(new Set(todos).size, todos.length);
+    assert.deepEqual([...ARQUIVOS_DA_BASE], todos);
+    const base = montarBase(RAIZ);
+    const camadas = base.texto.split(CORTE_DE_CACHE);
+    assert.equal(camadas.length, 3);
+    assert.ok(camadas[0]!.startsWith("Você é o Vega"));
+    // o que mais muda (ENV_E_CHAVES, guias) fica na última camada; o processo estável, na primeira
+    assert.ok(camadas[2]!.includes('<arquivo caminho="docs/ambiente/ENV_E_CHAVES.md">'));
+    assert.ok(camadas[0]!.includes('<arquivo caminho="processo/04_RITUAL_DE_SESSAO.md">'));
+    const blocos = blocosDeSistema(base.texto, "manager", "1h");
+    assert.deepEqual(blocos.map((b) => !!b.cache_control), [true, true, false, true]);
+    assert.ok(!blocos.some((b) => b.text.includes("CORTE_DE_CACHE")));
   });
 
   it("falha se o contrato 11 perder a tabela de geradores ou a ligação com o front-end", () => {
@@ -140,7 +155,7 @@ describe("BASE cacheável", () => {
   it("a BASE real traz o contrato 11 com as três faixas e o repositório de front-end", () => {
     const base = montarBase(RAIZ);
     const ini = base.texto.indexOf('<arquivo caminho="painel/contratos/11_geracao_de_midia_e_frontend.md">');
-    assert.ok(ini > base.texto.indexOf('<arquivo caminho="painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md">'));
+    assert.ok(ini > 0);
     const c11 = base.texto.slice(ini, base.texto.indexOf("</arquivo>", ini));
     for (const termo of ["Gemini", "GPT", "Grok", "gabrielsilva-sintetica/aprendizado-frontend", "componentes", "conhecimento-frontend"]) {
       assert.ok(c11.includes(termo), `contrato 11 na BASE sem "${termo}"`);
@@ -175,16 +190,16 @@ describe("BASE cacheável", () => {
     assert.ok(!/gerado em|generated at/i.test(base.texto.slice(0, 400)));
   });
 
-  it("traz o contrato 10 (o Vega) depois do 07 e antes do 11, e a BASE sai igual em duas montagens", () => {
+  it("traz os contratos 07, 10 e 11 (o 10 antes do 11), e a BASE sai igual em duas montagens", () => {
     const lista: readonly string[] = ARQUIVOS_DA_BASE;
     const i07 = lista.indexOf("painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md");
     const i10 = lista.indexOf("painel/contratos/10_vega_personagem_e_voz.md");
     const i11 = lista.indexOf("painel/contratos/11_geracao_de_midia_e_frontend.md");
-    assert.ok(i07 >= 0 && i10 > i07 && i11 > i10, `07 em ${i07}, 10 em ${i10}, 11 em ${i11}`);
+    assert.ok(i07 >= 0 && i10 >= 0 && i11 > i10, `07 em ${i07}, 10 em ${i10}, 11 em ${i11}`);
     const a = montarBase(RAIZ);
     const b = montarBase(RAIZ);
     assert.equal(a.sha256, b.sha256);
-    assert.ok(a.texto.indexOf('<arquivo caminho="painel/contratos/10_vega_personagem_e_voz.md">') > a.texto.indexOf("## 6. Rituais"));
+    assert.ok(a.texto.includes("## 6. Rituais"));
     assert.ok(a.texto.includes("Orçamento de piada"));
   });
 });

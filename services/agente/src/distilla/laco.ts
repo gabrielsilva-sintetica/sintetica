@@ -3,7 +3,7 @@
 // contexto que o Vega mandou e o resumo das rodadas anteriores (tokens enxutos). A rodada termina em `entregar_rodada`.
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { controleDeCache, LAYERS } from "../camadas.ts";
+import { blocosComPapel, controleDeCache, LAYERS } from "../camadas.ts";
 import { comMarcadorDeCache, type RenovadorDeCache } from "../cache.ts";
 import { classificarErro, type ClaudePort } from "../claude.ts";
 import type { SubagenteEvento } from "../events.ts";
@@ -154,12 +154,9 @@ export interface AmbienteDoDistilla {
 /** O histórico das voltas e o contexto da invocação vivem segundos ou minutos: TTL de 5 min (grava a 1,25x, não 2x). */
 const TTL_DA_INVOCACAO = "5m" as const;
 
+/** [estável (ponto), volátil, PAPEL (ponto)]: 2 pontos aqui + o do pedido + o das voltas = 4. */
 function blocosDeSistema(base: string, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
-  const cc = controleDeCache(ttl);
-  return [
-    { type: "text", text: base, cache_control: cc },
-    { type: "text", text: PAPEL, cache_control: cc },
-  ];
+  return blocosComPapel(base, PAPEL, ttl);
 }
 
 function uma(t: string, n = 160): string {

@@ -96,12 +96,26 @@ export function ttlDaCamada(camada: LayerName, padrao: "5m" | "1h"): "5m" | "1h"
   return camada === "scout" ? "5m" : padrao;
 }
 
-/** `system` = [BASE (ponto de cache), PAPEL da camada (ponto de cache)]. Nada que varia entra aqui. */
+/** Mesmo marcador do `base-build.ts` (a BASE em camadas de cache). */
+export const CORTE_DE_CACHE = "\n<<<CORTE_DE_CACHE>>>\n";
+
+/**
+ * `system` = BASE + PAPEL da camada. BASE inteira: [BASE (ponto), PAPEL (ponto)]. BASE em camadas (estável, média,
+ * volátil): [estável (ponto), média (ponto), volátil, PAPEL (ponto)]: 3 pontos aqui + 1 do histórico = o máximo de 4.
+ * Nada que varia entra aqui.
+ */
 export function blocosDeSistema(base: string, camada: LayerName, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
+  return blocosComPapel(base, PAPEIS[camada], ttl);
+}
+
+/** Corta a BASE nas camadas e põe o papel no fim (usado também pelo Distilla). */
+export function blocosComPapel(base: string, papel: string, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
   const cc = controleDeCache(ttl);
+  const camadas = base.split(CORTE_DE_CACHE);
+  const ultima = camadas.length - 1;
   return [
-    { type: "text", text: base, cache_control: cc },
-    { type: "text", text: PAPEIS[camada], cache_control: cc },
+    ...camadas.map((text, i): Anthropic.TextBlockParam => (camadas.length === 1 || i < ultima ? { type: "text", text, cache_control: cc } : { type: "text", text })),
+    { type: "text", text: papel, cache_control: cc },
   ];
 }
 
