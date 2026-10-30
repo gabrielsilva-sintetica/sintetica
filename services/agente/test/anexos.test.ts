@@ -1,7 +1,7 @@
 // Anexos do chat do Vega: cada tipo de arquivo vira o bloco certo do Claude e as opções ligam as ferramentas do servidor.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { blocosDosAnexos, ferramentasDoServidor, tipoDoAnexo } from "../src/anexos.ts";
+import { blocoDeOpcoes, blocosDosAnexos, FERRAMENTAS_DO_SERVIDOR, tipoDoAnexo } from "../src/anexos.ts";
 
 const falsoFetch = (corpos: Record<string, string>): typeof fetch =>
   (async (url: string | URL | Request) => {
@@ -53,10 +53,9 @@ describe("anexos do chat", () => {
     assert.equal(s.precisaCodigo, false);
   });
 
-  it("opções: web com filtragem dinâmica sozinha; com código, código mais a web básica; nada sem opção", () => {
-    assert.deepEqual(ferramentasDoServidor({}, false), []);
-    assert.deepEqual(ferramentasDoServidor({ web: true }, false).map((t) => t.type), ["web_search_20260209", "web_fetch_20260209"]);
-    assert.deepEqual(ferramentasDoServidor({ codigo: true }, false).map((t) => t.type), ["code_execution_20260521"]);
-    assert.deepEqual(ferramentasDoServidor({ web: true }, true).map((t) => t.type), ["code_execution_20260521", "web_search_20250305", "web_fetch_20250910"]);
+  it("ferramentas do servidor fixas (o cache da BASE não depende das opções); as opções viram texto", () => {
+    assert.deepEqual(FERRAMENTAS_DO_SERVIDOR.map((t) => t.type), ["code_execution_20260521", "web_search_20250305", "web_fetch_20250910"]);
+    assert.equal(blocoDeOpcoes({}, false), '<opcoes_da_mensagem web="desligada" codigo="desligado"/>');
+    assert.equal(blocoDeOpcoes({ web: true }, true), '<opcoes_da_mensagem web="ligada" codigo="ligado"/>');
   });
 });

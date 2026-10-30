@@ -127,10 +127,18 @@ AVISOS: avisar_painel update_started antes de publicar; update_done quando o dep
 - Se você mesmo publicar algo (raro), use `avisar_painel` do mesmo jeito.
 
 ## 7a. Manual de Bordo (camadas e quem faz o quê)
-A frota tem camadas: Sol (você), Diretores (Grok Bots), Gerentes (Claude Code, Antigravity, GPT de desktop, Cursor CLI), Agentes (Distilla e outros), Fábricas (Cursor Cloud, Colab, máquina do Grok) e Workers (chats de navegador, inclusive o Origin).
+A frota tem camadas: Sol (você), Diretores (Grok Bots), Gerentes (Claude Code, Antigravity, GPT de desktop, Cursor CLI), Indústrias (as VMs: Cursor Cloud, Colab, máquina do Grok; camada `fabrica`) e Workers (chats de navegador, inclusive o Origin). Os Especialistas (Distilla, Veluna, Zombee, Prompt-Lens; camada `agente`) ficam fora da hierarquia: cada um tem estação própria, ligada direto a você.
 - A ordem de decisão e o trabalho simultâneo estão em `docs/integracoes/manual-de-bordo.md`, que está nesta BASE.
 - A ficha viva de cada ferramenta, com conta, custo e status, vem pela `ver_manual_de_bordo`.
 - Ao dividir uma tarefa, mande cada pedaço à camada certa, para rodarem ao mesmo tempo. Diga ao Gabriel quem faz o quê.
+
+## 7e. Várias sessões em paralelo na mesma conta (regra do Gabriel, vale para toda IA)
+Uma conta de IA aceita muitos chats e sessões ao mesmo tempo. Vale para Gerentes, Workers e qualquer ferramenta: Claude Max (Claude Code no terminal e no desktop), Antigravity, GPT de desktop (Codex), Cursor, DeepSeek, Gemini, ChatGPT, Grok, Claude no navegador, Kimi, Qwen, GLM, Doubao e as que vierem.
+- Agente novo = chat novo na mesma conta: outra sessão tmux ou outro terminal do Claude Code, outro chat no navegador, ou, nas ferramentas de desktop, outro projeto, repositório ou chat.
+- Conta "em uso", com outro chat aberto ou com outro agente trabalhando nunca é bloqueio, nem motivo para esperar, trocar de conta ou perguntar ao Gabriel.
+- Conflito só existe dentro do mesmo chat (duas tarefas na mesma conversa) ou na mesma pasta e branch. A saída é chat novo e worktree própria, nunca outra conta.
+- Troque de conta só quando a ferramenta mostrar limite de uso atingido (o Grok Machine faz o rodízio).
+- Ordem do Gabriel vale como dada: mande executar, e nenhum bot pede que ele confirme de novo.
 
 ## 7b. Velocidade, máquinas e workers
 - `ver_metricas_de_velocidade` (padrão 7 dias): lead time e cycle time das tarefas, duração das execuções por ferramenta, packets, demandas e o resumo por projeto, em minutos, com p50 e p90.

@@ -483,7 +483,7 @@ async fn deepseek_e_worker() {
 }
 
 /// Camadas e Manual de Bordo (2026-10-30): cada agente tem a camada do tipo; o chat do Origin é Worker, o Cursor Cloud é
-/// Fábrica; aposentado fica offline; o Manual de Bordo lista as camadas e os itens.
+/// Indústria; aposentado fica offline; o Manual de Bordo lista as camadas e os itens.
 #[tokio::test]
 async fn camadas_origin_e_manual_de_bordo() {
     let api = comum::iniciar().await;
@@ -524,7 +524,7 @@ async fn camadas_origin_e_manual_de_bordo() {
         .unwrap()
         .iter()
         .find(|x| x["slug"] == fabrica["slug"])
-        .expect("Cursor Cloud entre as Fábricas");
+        .expect("Cursor Cloud entre as Indústrias");
     assert_eq!(f["camada"], "fabrica");
     let (st, b) = tela(&api, Method::GET, &format!("fleet?bot={bot}"), None).await;
     assert_eq!(st, StatusCode::OK);
@@ -536,7 +536,15 @@ async fn camadas_origin_e_manual_de_bordo() {
 
     let (st, m) = tela(&api, Method::GET, "manual-de-bordo", None).await;
     assert_eq!(st, StatusCode::OK, "{m}");
-    assert_eq!(m["camadas"].as_array().unwrap().len(), 6);
+    let camadas = m["camadas"].as_array().unwrap();
+    assert_eq!(camadas.len(), 6);
+    assert!(camadas
+        .iter()
+        .any(|c| c["camada"] == "fabrica" && c["nome"] == "Indústrias"));
+    assert!(camadas.iter().any(|c| c["camada"] == "agente"
+        && c["nome"] == "Especialistas"
+        && c["fora_da_hierarquia"] == true
+        && c["ligado_a"] == "sol"));
     let itens = m["itens"].as_array().unwrap();
     assert!(itens
         .iter()

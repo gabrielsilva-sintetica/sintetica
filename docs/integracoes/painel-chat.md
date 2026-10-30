@@ -3,7 +3,7 @@
 > Branch B1 (`feat/painel-chat-ui`). Contratos de referência: `painel/contratos/06` (rotas e SSE), `07` (camadas, ferramentas, roteamento), `08` (segurança), `04` (packet) e `09` (identidade visual).
 
 ## 1. Visão Geral
-A tela de chat (`/chat`) é o centro de controle e conversa do painel A2A da Sintetica. Permite ao operador humano interagir diretamente com o agente central (camada **Manager**, modelo `claude-opus-5-5`), acompanhar em tempo real as ferramentas e camadas mobilizadas, visualizar o roteamento para agentes especialistas e autorizar formalmente qualquer ação de escrita externa.
+A tela de chat (`/chat`) é o centro de controle e conversa do painel A2A da Sintetica. Permite ao operador humano interagir diretamente com o agente central (camada **Manager**, modelo `claude-sonnet-5-5` em esforço alto; o Opus 5.5 entra só pelo `consultar_opus` e no Distilla), acompanhar em tempo real as ferramentas e camadas mobilizadas, visualizar o roteamento para agentes especialistas e autorizar formalmente qualquer ação de escrita externa.
 
 ## 2. Arquitetura da Interface
 A interface do chat é organizada em 3 colunas responsivas:
@@ -17,7 +17,7 @@ A interface do chat é organizada em 3 colunas responsivas:
    - Cartões de confirmação humana (`ConfirmationCard`) embutidos no fluxo.
    - Composer com auto-expansão de altura, atalhos de teclado (`Enter` envia, `Shift+Enter` quebra de linha) e botão de cancelamento/parada do stream.
 3. **Painel "Trabalho dos Agentes" (`AgentActivityPanel`)**:
-   - **Indicador de Camada**: Exibe a camada pensando (`scout` = Haiku low-effort, `worker` = Sonnet medium-effort, `manager` = Opus high/medium) e se é uma delegação.
+   - **Indicador de Camada**: Exibe a camada pensando (`scout` = Haiku low-effort, `worker` = Haiku medium-effort, `manager` = Sonnet high; o Opus aparece como `manager` com o modelo `claude-opus-5-5`) e se é uma delegação.
    - **Grafo de Roteamento Animado**: Diagrama visual SVG ligando o Painel A2A aos 5 nós especialistas (`Grok Bot`, `Claude Code`, `Cursor Cloud`, `Antigravity`, `Colab Runner`). Arestas acendem e pulsam durante o despacho de tarefas.
    - **Linha do Tempo das Ferramentas**: Registra nome da ferramenta, classe (`leitura`, `escrita interna`, `confirma`), argumentos resumidos, duração em milissegundos e resultado.
    - Em telas menores (≤1024px), acessível via botão `Atividade` na barra de topo.
