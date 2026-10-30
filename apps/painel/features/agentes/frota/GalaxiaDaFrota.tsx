@@ -22,8 +22,8 @@ import { ehBot, ehCentral, NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type Age
 import { abrirConversaCom } from './FrotaPorProjeto';
 import { alcanceDasOrbitas, montarGalaxia, todosOsCorpos, type Formato, type Lua, type Planeta } from './galaxia';
 import { CartaoFlutuante } from './CartaoFlutuante';
-import { RadioDaGalaxia, ZOOM_DO_RADIO } from './RadioDaGalaxia';
-import type { Transmissao } from '../../../lib/radio';
+import { RadioDaGalaxia, ZOOM_DO_RADIO, type CanalDoRadio } from './RadioDaGalaxia';
+import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissaoDoDado, type Transmissao } from '../../../lib/radio';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
 import { CeuDaGalaxia } from './CeuDaGalaxia';
@@ -299,6 +299,60 @@ function PlanetaDoProjeto({
   );
 }
 
+type Ponto = { x: number; y: number };
+
+/**
+ * Uma nave na rota (curva de Bézier quadrática de -> meio -> para), andando por um laço próprio: com o mouse em cima ela
+ * para sozinha (o resto da galáxia segue) e volta de onde parou. Aponta para onde vai; no movimento reduzido fica no meio.
+ */
+function NaveNaRota({
+  de,
+  meio,
+  para,
+  duracao,
+  atraso,
+  parada,
+  children,
+  ...resto
+}: {
+  de: Ponto;
+  meio: Ponto;
+  para: Ponto;
+  duracao: number;
+  atraso: number;
+  parada: boolean;
+  children: React.ReactNode;
+} & Omit<React.SVGProps<SVGGElement>, 'ref'>) {
+  const ref = useRef<SVGGElement>(null);
+  const paradaRef = useRef(parada);
+  paradaRef.current = parada;
+  const tempo = useRef(-atraso);
+  useEffect(() => {
+    let quadro = 0;
+    let ultimo = performance.now();
+    const passo = (agora: number) => {
+      const dt = Math.min(0.1, (agora - ultimo) / 1000);
+      ultimo = agora;
+      if (!paradaRef.current) tempo.current += dt;
+      const u = tempo.current < 0 ? 0 : (tempo.current / duracao) % 1;
+      const v = 1 - u;
+      const x = v * v * de.x + 2 * v * u * meio.x + u * u * para.x;
+      const y = v * v * de.y + 2 * v * u * meio.y + u * u * para.y;
+      const ang = (Math.atan2(2 * v * (meio.y - de.y) + 2 * u * (para.y - meio.y), 2 * v * (meio.x - de.x) + 2 * u * (para.x - meio.x)) * 180) / Math.PI;
+      ref.current?.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+      ref.current?.style.setProperty('visibility', tempo.current < 0 ? 'hidden' : '');
+      quadro = requestAnimationFrame(passo);
+    };
+    quadro = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(quadro);
+  }, [de.x, de.y, meio.x, meio.y, para.x, para.y, duracao]);
+  return (
+    <g ref={ref} transform={`translate(${de.x} ${de.y})`} {...resto}>
+      {children}
+    </g>
+  );
+}
+
 export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   // retrato no celular e no tablet em pé; paisagem no tablet deitado e no computador
   const retrato = useMidia('(max-width: 640px), (orientation: portrait) and (max-width: 1024px)');
@@ -326,6 +380,8 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   const [cartaoAtivo, setCartaoAtivo] = useState<{ a: AgenteDaFrota; pos: { x: number; y: number }; fixo?: boolean } | null>(null);
   // o canal de rádio do corpo sob o cartão, de bem perto (RadioDaGalaxia)
   const [radio, setRadio] = useState<{ t: Transmissao; noAr: boolean } | null>(null);
+  // a nave sob o mouse (ou clicada: fixa) abre a conversa da rota dela
+  const [nave, setNave] = useState<{ chave: string; fixa: boolean } | null>(null);
 
   // Vídeos: cada peça se pausa sozinha fora da tela (components/pecas/PecaVisual); aqui só o movimento reduzido.
   const containerRef = useRef<HTMLDivElement>(null);
@@ -476,12 +532,13 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   useEffect(() => {
     const aoTeclar = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (cartaoAtivo?.fixo) setCartaoAtivo(null);
+      if (nave) setNave(null);
+      else if (cartaoAtivo?.fixo) setCartaoAtivo(null);
       else if (foco) focarPlaneta(null);
     };
     window.addEventListener('keydown', aoTeclar);
     return () => window.removeEventListener('keydown', aoTeclar);
-  }, [cartaoAtivo, foco, focarPlaneta]);
+  }, [cartaoAtivo, foco, focarPlaneta, nave]);
 
   // A voz de cada corpo quando se passa por cima de perto (zoom de 1,4x em diante), uma vez por entrada
   const ultimaVoz = useRef<string | null>(null);
@@ -554,6 +611,25 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     rotasAntes.current = rotas;
     entregasAntes.current = entregas;
   }, [visiveis]);
+
+  // Rádio: a nave aberta fala a conversa da rota; senão, o corpo sob o cartão fala de bem perto
+  const corpoDoRadio = zoom >= ZOOM_DO_RADIO ? (cartaoAtivo?.a ?? null) : null;
+  const canal = useMemo<CanalDoRadio | null>(() => {
+    if (nave) {
+      const p = planetaPorChave.get(nave.chave);
+      const agentes = p ? todosOsCorpos(p.luas).map((l) => l.a) : [];
+      return {
+        chave: `rota:${nave.chave}`,
+        ancora: `nave:${nave.chave}`,
+        buscar: () => buscarConversaDaRota(nave.chave, () => transmissaoDaRota(nave.chave, agentes)),
+      };
+    }
+    if (corpoDoRadio) {
+      const a = corpoDoRadio;
+      return { chave: a.slug, ancora: a.slug, buscar: () => buscarTransmissao(a.slug, () => transmissaoDoDado(a)) };
+    }
+    return null;
+  }, [nave, corpoDoRadio, planetaPorChave]);
 
   // destaque da narrativa: o planeta sob o mouse (ou focado) acende a rota das naves e a linha de comando
   const emDestaque = planetaSobrevoado ?? foco;
@@ -672,6 +748,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             return;
           }
           if (cartaoAtivo?.fixo && !(e.target as Element).closest('[role="button"], button')) setCartaoAtivo(null);
+          if (nave?.fixa && !(e.target as Element).closest('[data-corpo^="nave:"]')) setNave(null);
         }}
       >
         <CeuDaGalaxia deslocamento={pan} zoom={zoom} />
@@ -733,8 +810,8 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                 const mx = (e.x + p.x) / 2 + (p.y - e.y) * 0.18;
                 const my = (e.y + p.y) / 2 - (p.x - e.x) * 0.18;
                 // ida: o pedido sai da estação do Vega para o planeta; volta: o resultado volta do planeta para a estação
-                const caminho =
-                  p.fluxo === 'volta' ? `M ${p.x} ${p.y} Q ${mx} ${my} ${e.x} ${e.y}` : `M ${e.x} ${e.y} Q ${mx} ${my} ${p.x} ${p.y}`;
+                const [de, para] = p.fluxo === 'volta' ? [{ x: p.x, y: p.y }, { x: e.x, y: e.y }] : [{ x: e.x, y: e.y }, { x: p.x, y: p.y }];
+                const caminho = `M ${de.x} ${de.y} Q ${mx} ${my} ${para.x} ${para.y}`;
                 const tamanhosNave = [16, 20, 24];
                 const tamNave = tamanhosNave[i % 3]!;
 
@@ -747,21 +824,37 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                   >
                     <title>{p.fluxo === 'volta' ? `${p.nome} → Vega: resultado voltando` : `Vega → ${p.nome}: pedido indo`}</title>
                     <path d={caminho} />
-                    <g className={estilos.naveGrupo}>
-                      <animateMotion
-                        dur={`${p.ativo ? 5 : 10}s`}
-                        begin={`${i * 1.5}s`}
-                        repeatCount="indefinite"
-                        path={caminho}
-                        rotate="auto"
-                      />
+                    <NaveNaRota
+                      de={de}
+                      meio={{ x: mx, y: my }}
+                      para={para}
+                      duracao={p.ativo ? 5 : 10}
+                      atraso={i * 1.5}
+                      parada={nave?.chave === d || reduzido}
+                      className={estilos.naveGrupo}
+                      data-corpo={`nave:${d}`}
+                      data-aberta={nave?.chave === d || undefined}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Nave da rota ${p.nome}: ouvir a conversa`}
+                      onMouseEnter={() => setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }))}
+                      onMouseLeave={() => setNave((n) => (n?.fixa ? n : null))}
+                      onFocus={() => setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }))}
+                      onBlur={() => setNave((n) => (n?.fixa ? n : null))}
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        if (arrastou.current) return;
+                        tocarSom('selecao');
+                        setNave((n) => (n?.fixa && n.chave === d ? null : { chave: d, fixa: true }));
+                      }}
+                    >
                       {/* Chama de propulsão ionizada no motor traseiro */}
                       <polygon
                         points={`-${tamNave * 0.55},-2.5 -${tamNave * 1.05},0 -${tamNave * 0.55},2.5`}
                         className={estilos.chamaPropulsao}
                       />
                       <PecaNoSvg id="nave" x={-tamNave / 2} y={-tamNave / 2} largura={tamNave} className={estilos.naveSprite} parada />
-                    </g>
+                    </NaveNaRota>
                   </g>
                 );
               })
@@ -891,7 +984,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         ) : null}
 
         {/* Rádio: de bem perto, o canal do corpo abre e quem fala ganha um balão */}
-        <RadioDaGalaxia agente={cartaoAtivo?.a ?? null} zoom={zoom} containerRef={containerRef} aoTransmitir={setRadio} />
+        <RadioDaGalaxia canal={canal} containerRef={containerRef} aoTransmitir={setRadio} />
       </div>
 
       <p className={estilos.legenda}>
@@ -899,8 +992,8 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         estações do Vega mandam naves para os projetos com agentes. Cada planeta é um projeto, com os bots de tarefa
         (estações) e os agentes (luas); os projetos ainda sem agente ficam no cinturão de fora.{' '}
         {toque
-          ? 'Toque num corpo para ver quem é e de novo para falar com ele pelo Vega; pinça para zoom, arraste para explorar.'
-          : 'Passe o mouse para ver quem é e clique para falar com ele pelo Vega; roda para zoom, arraste para explorar, Esc solta o foco.'}{' '}
+          ? 'Toque num corpo para ver quem é e de novo para falar com ele pelo Vega; toque numa nave para ouvir a conversa da rota; pinça para zoom, arraste para explorar.'
+          : 'Passe o mouse para ver quem é (a galáxia para enquanto você lê) e clique para falar com ele pelo Vega; de perto (3x) cada corpo fala no rádio e cada nave conta a conversa da rota; roda para zoom, arraste para explorar, Esc solta o foco.'}{' '}
         Toque ou clique num planeta para focar o projeto.
       </p>
     </div>

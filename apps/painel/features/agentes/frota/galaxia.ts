@@ -50,6 +50,8 @@ export const LOGO_DO_PROJETO: Record<string, string> = {
   k2con: '/painel/projetos/k2con.png',
   'aurea-custodia': '/painel/projetos/aurea-custodia.png',
   iocus: '/painel/projetos/iocus.png',
+  fensor: '/painel/projetos/fensor.png',
+  'via-permuta': '/painel/projetos/via-permuta.png',
   'painel-a2a': '/painel/projetos/sintetica.png',
   'sintetica-site': '/painel/projetos/sintetica.png',
   'aprendizado-frontend': '/painel/projetos/sintetica.png',

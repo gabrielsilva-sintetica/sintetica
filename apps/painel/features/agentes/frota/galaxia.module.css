@@ -436,11 +436,18 @@
   animation: gira 60s linear infinite reverse;
   transform-origin: 0 0;
 }
-.planeta:hover .gira,
-.planeta:hover .giraAoContrario,
-.gira:focus-within,
-.gira:focus-within .giraAoContrario {
+/* só o corpo sob o mouse (ou com o foco) para: as órbitas que o levam, não o planeta inteiro */
+.gira:has(.alvo:hover),
+.giraAoContrario:has(.alvo:hover),
+.gira:has(.alvo:focus-visible),
+.giraAoContrario:has(.alvo:focus-visible) {
   animation-play-state: paused;
+}
+.naveGrupo {
+  cursor: pointer;
+}
+.naveGrupo[data-aberta] {
+  filter: drop-shadow(0 0 8px rgba(94, 234, 212, 0.95));
 }
 
 /* Nomes de corpos */

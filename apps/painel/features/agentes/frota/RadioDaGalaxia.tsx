@@ -1,59 +1,64 @@
 // Rádio da galáxia (pedido do Gabriel, 2026-10-30): de muito perto de um corpo (zoom de 3x em diante, mouse em cima ou
-// corpo escolhido no toque), o canal dele abre — o boletim dos últimos minutos em radio chatter, com os agentes falando
-// como personagens das estações. Cada fala aparece num balão em cima de quem fala (o corpo na galáxia, achado pelo
-// `data-corpo`; quem não está à vista fala do corpo do canal). Um boletim toca uma vez; o próximo vem quando a rota
-// gerar outro (a cada 5 min). O dado vem de lib/radio.ts.
+// corpo escolhido no toque), o canal dele abre; numa nave (clique, ou mouse em cima de perto), abre a conversa da rota.
+// Falas curtas e humanas, cada uma num balão em cima de quem fala (o corpo achado pelo `data-corpo`; quem não está à
+// vista fala de onde o canal está, o corpo ou a nave). Um boletim toca uma vez; o próximo vem quando o Grok gravar outro.
+// O dado e o som vêm de lib/radio.ts.
 import React, { useEffect, useRef, useState } from 'react';
 import { Radio } from 'lucide-react';
-import { buscarTransmissao, tocarTransmissao, transmissaoDoDado, type Reproducao, type Transmissao } from '../../../lib/radio';
-import type { AgenteDaFrota } from './frota-api';
+import { tocarTransmissao, type Reproducao, type Transmissao } from '../../../lib/radio';
 import estilos from './galaxia.module.css';
 
 /** Zoom a partir do qual o rádio de um corpo abre. */
 export const ZOOM_DO_RADIO = 3;
-const ESPERA_MS = 650;
+/** Zoom a partir do qual passar o mouse numa nave abre a conversa da rota (o clique abre em qualquer zoom). */
+export const ZOOM_DA_NAVE = 1.8;
+const ESPERA_MS = 600;
+
+/** Um canal aberto: o corpo ou a nave, onde o balão se ancora e de onde vem a transmissão. */
+export interface CanalDoRadio {
+  chave: string;
+  /** `data-corpo` de onde o canal fala (o corpo ou a nave) */
+  ancora: string;
+  buscar: () => Promise<Transmissao | null>;
+}
 
 // boletins já ouvidos nesta tela (um boletim toca uma vez)
 const ouvidos = new Set<string>();
-const chaveDoBoletim = (t: Transmissao) => `${t.slug}:${t.geradoEm ?? t.resumo}`;
+const chaveDoBoletim = (t: Transmissao) => `${t.slug}:${t.geradoEm ?? t.falas.map((f) => f.texto).join('|')}`;
 
 export function RadioDaGalaxia({
-  agente,
-  zoom,
+  canal,
   containerRef,
   aoTransmitir,
 }: {
-  agente: AgenteDaFrota | null;
-  zoom: number;
+  canal: CanalDoRadio | null;
   containerRef: React.RefObject<HTMLDivElement | null>;
   /** o boletim do canal aberto (para o cartão) e se está no ar */
   aoTransmitir: (r: { t: Transmissao; noAr: boolean } | null) => void;
 }) {
   const [fala, setFala] = useState<{ t: Transmissao; i: number } | null>(null);
-  const perto = zoom >= ZOOM_DO_RADIO;
-  const slug = perto ? agente?.slug ?? null : null;
-  const agenteRef = useRef(agente);
-  agenteRef.current = agente;
+  const canalRef = useRef(canal);
+  canalRef.current = canal;
   const aviso = useRef(aoTransmitir);
   aviso.current = aoTransmitir;
+  const chave = canal?.chave ?? null;
 
   useEffect(() => {
-    if (!slug) {
+    if (!chave) {
       aviso.current(null);
       return;
     }
     let vivo = true;
     let reproducao: Reproducao | null = null;
     const espera = window.setTimeout(async () => {
-      const a = agenteRef.current;
-      const t = await buscarTransmissao(slug, () => (a ? transmissaoDoDado(a) : null));
+      const t = await canalRef.current?.buscar();
       if (!vivo || !t) return;
-      const chave = chaveDoBoletim(t);
-      if (ouvidos.has(chave)) {
+      const boletim = chaveDoBoletim(t);
+      if (ouvidos.has(boletim)) {
         aviso.current({ t, noAr: false });
         return;
       }
-      ouvidos.add(chave);
+      ouvidos.add(boletim);
       aviso.current({ t, noAr: true });
       reproducao = tocarTransmissao(t, (i) => {
         if (!vivo) return;
@@ -69,13 +74,23 @@ export function RadioDaGalaxia({
       reproducao?.parar();
       setFala(null);
     };
-  }, [slug]);
+  }, [chave]);
 
-  return fala ? <BalaoDaFala t={fala.t} i={fala.i} containerRef={containerRef} /> : null;
+  return fala && canal ? <BalaoDaFala t={fala.t} i={fala.i} ancora={canal.ancora} containerRef={containerRef} /> : null;
 }
 
-/** O balão de quem está falando, preso ao corpo dele na galáxia (segue a órbita a cada quadro). */
-function BalaoDaFala({ t, i, containerRef }: { t: Transmissao; i: number; containerRef: React.RefObject<HTMLDivElement | null> }) {
+/** O balão de quem está falando, preso ao corpo dele na galáxia (segue a órbita e a nave a cada quadro). */
+function BalaoDaFala({
+  t,
+  i,
+  ancora,
+  containerRef,
+}: {
+  t: Transmissao;
+  i: number;
+  ancora: string;
+  containerRef: React.RefObject<HTMLDivElement | null>;
+}) {
   const f = t.falas[i];
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -86,7 +101,7 @@ function BalaoDaFala({ t, i, containerRef }: { t: Transmissao; i: number; contai
       if (c && el && f) {
         const corpo =
           c.querySelector<SVGGElement>(`[data-corpo="${CSS.escape(f.quem.slug)}"]`) ??
-          c.querySelector<SVGGElement>(`[data-corpo="${CSS.escape(t.slug)}"]`);
+          c.querySelector<SVGGElement>(`[data-corpo="${CSS.escape(ancora)}"]`);
         const rc = c.getBoundingClientRect();
         if (corpo) {
           const r = corpo.getBoundingClientRect();
@@ -100,14 +115,13 @@ function BalaoDaFala({ t, i, containerRef }: { t: Transmissao; i: number; contai
     };
     seguir();
     return () => cancelAnimationFrame(quadro);
-  }, [containerRef, f, t.slug]);
+  }, [containerRef, f, ancora]);
   if (!f) return null;
   return (
     <div ref={ref} className={estilos.balaoDoRadio} role="status" aria-live="polite" data-balao-do-radio>
       <span className={estilos.balaoQuem}>
         <Radio size={12} aria-hidden="true" />
         {f.quem.nome}
-        {f.quem.papel ? <small>{f.quem.papel}</small> : null}
       </span>
       <span className={estilos.balaoTexto}>{f.texto}</span>
       {t.falas.length > 1 ? (

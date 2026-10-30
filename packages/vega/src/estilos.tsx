@@ -86,6 +86,8 @@ const CSS = `
 .vega-marca[data-estado=ouvindo] .vg-marca__camada-brilho{animation:vg-ouve .9s ease-in-out .2s infinite}
 .vega-marca[data-modo=garra][data-estado=roteando] .vg-marca__corpo{animation:vg-gira 1.1s linear infinite}
 .vega-marca[data-pausado] *{animation-play-state:paused!important}
+.vega-marca[data-rosto] .vg-marca__seg--mid-right{stroke:#b1aae4}
+.vega-marca[data-rosto] .vg-marca__brilho--mid-right{stroke:#c4b5fd}
 .vega-marca[data-reduzido] .vg-marca__corpo{animation:none!important}
 .vega-marca[data-reduzido] .vg-marca__luz{animation:none!important;opacity:0}
 .vega-marca[data-reduzido][data-estado=pensando] .vg-marca__camada-brilho{animation:vg-brilho-pulsa 2.4s ease-in-out infinite}
