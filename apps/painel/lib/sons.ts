@@ -37,7 +37,11 @@ export type SomDaPlataforma =
   | 'pairarVega' // sino de cristal da estação do Vega
   | 'pairarEstacao' // bipes de console do bot de tarefa
   | 'pairarSatelite' // ping de telemetria do satélite do agente
-  | 'pairarWorker'; // zumbido de asa e servo do drone
+  | 'pairarWorker' // zumbido de asa e servo do drone
+  // CRM agêntico (C2i)
+  | 'acaoVega' // uma ação do Vega saiu (follow-up, roteiro, proposta): arpejo subindo com rastro
+  | 'radar' // o radar do CRM achou algo parado ou vencido: dois pings com alerta grave
+  | 'carimbo'; // a ficha da empresa foi salva: batida seca e brilho curto
 
 const CHAVE = 'sintetica:sons';
 const CHAVE_DO_VOLUME = 'sintetica:sons:volume';
@@ -338,6 +342,27 @@ export function compor(ctx: AudioContext, som: SomDaPlataforma): void {
     case 'pairarWorker': {
       tom(ctx, ctx.destination, { f: 180, f2: 240, t, dur: 0.18, tipo: 'sawtooth', vol: 0.18 });
       tom(ctx, ctx.destination, { f: 900, f2: 1400, t: t + 0.05, dur: 0.07, vol: 0.3 });
+      return;
+    }
+    case 'acaoVega': {
+      const s = saidaComEco(ctx, 0.12, 0.38);
+      sopro(ctx, s, t, 0.28, 600, 5200, 0.9);
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tom(ctx, s, { f, t: t + i * 0.045, dur: 0.09, tipo: 'triangle', vol: 0.55 }));
+      tom(ctx, s, { f: 2093, f2: 2637, t: t + 0.24, dur: 0.3, tipo: 'sine', vol: 0.4 });
+      return;
+    }
+    case 'radar': {
+      const s = saidaComEco(ctx, 0.22, 0.45);
+      tom(ctx, s, { f: 1760, t, dur: 0.18, tipo: 'sine', vol: 0.7 });
+      tom(ctx, s, { f: 1760, t: t + 0.26, dur: 0.18, tipo: 'sine', vol: 0.55 });
+      tom(ctx, ctx.destination, { f: 220, f2: 196, t: t + 0.02, dur: 0.32, tipo: 'triangle', vol: 0.6 });
+      return;
+    }
+    case 'carimbo': {
+      tom(ctx, ctx.destination, { f: 140, f2: 70, t, dur: 0.09, tipo: 'triangle', vol: 1 });
+      sopro(ctx, ctx.destination, t, 0.06, 1800, 400, 0.7);
+      const s = saidaComEco(ctx, 0.08, 0.3);
+      tom(ctx, s, { f: 1975.5, t: t + 0.08, dur: 0.16, tipo: 'sine', vol: 0.45 });
       return;
     }
     case 'ouvido': {

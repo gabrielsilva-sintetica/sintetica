@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button, Seletor, Sheet, useToast } from '@painel/ui';
-import { ArrowUpRight, FolderOpen, MapPin, Save, Telescope } from 'lucide-react';
+import { ArrowUpRight, FileSignature, FolderOpen, MapPin, MessageSquareText, Presentation, Save, Scale, Telescope, UserSearch } from 'lucide-react';
 import { Atividades } from './Atividades';
 import { Markdown } from './Markdown';
 import { CLASSE_DA_TEMPERATURA } from './Selos';
@@ -23,13 +23,23 @@ import {
   salvarNegocio,
   tempoRelativo,
   vegaPesquisarNegocio,
+  ACOES_DO_VEGA,
 } from './api';
 import { useCliente } from './hooks';
 import { useFocoDoVega } from '../../lib/foco-do-vega';
-import { anunciar, anuncioDoMovimento } from '../../lib/sons';
-import { ETAPAS, type Etapa, type NegocioDoCrm, type Resultado, TEMPERATURAS, type Temperatura, type TipoDeTicket } from './types';
+import { anunciar, anuncioDoMovimento, pedirSom } from '../../lib/sons';
+import { type AcaoDoVega, ETAPAS, type Etapa, type NegocioDoCrm, type Resultado, TEMPERATURAS, type Temperatura, type TipoDeTicket } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
+
+const ICONE_DA_ACAO: Record<AcaoDoVega, React.ReactNode> = {
+  pesquisa: <Telescope size={16} aria-hidden="true" />,
+  follow_up: <MessageSquareText size={16} aria-hidden="true" />,
+  reuniao: <Presentation size={16} aria-hidden="true" />,
+  proposta: <FileSignature size={16} aria-hidden="true" />,
+  referencia: <Scale size={16} aria-hidden="true" />,
+  decisor: <UserSearch size={16} aria-hidden="true" />,
+};
 
 interface Rascunho {
   title: string;
@@ -142,7 +152,7 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
   const cliente = useCliente(negocio.client.slug);
   const [r, setR] = useState<Rascunho>(() => rascunhoDe(negocio));
   const [salvando, setSalvando] = useState(false);
-  const [pesquisando, setPesquisando] = useState(false);
+  const [acaoRodando, setAcaoRodando] = useState<AcaoDoVega | null>(null);
   const mudou = Object.keys(camposAlterados(negocio, r)).length > 0;
   const drive = linkDoDrive(negocio.client.drive_folder_id);
   const atraso = diasDeAtraso(negocio);
@@ -179,19 +189,21 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
     }
   }
 
-  async function pesquisar() {
-    setPesquisando(true);
+  async function acionar(acao: AcaoDoVega) {
+    setAcaoRodando(acao);
     try {
-      await vegaPesquisarNegocio(negocio.id);
+      const r = await vegaPesquisarNegocio(negocio.id, acao);
+      const a = ACOES_DO_VEGA.find((x) => x.id === acao);
       toast.toast({
         variant: 'ok',
-        title: `Vega: pesquisa CRM ${negocio.client.name}`,
-        description: 'A conversa abriu no Chat. A pesquisa, com fonte, volta para o cliente e para este negócio.',
+        title: r.title ?? `Vega: ${a?.nome ?? acao} ${negocio.client.name}`,
+        description: `A conversa abriu no Chat. Volta para cá: ${a?.resultado ?? 'o resultado'}. Ele só rascunha, não envia nada.`,
       });
+      pedirSom('acaoVega');
     } catch (err) {
       toast.toast({ variant: 'danger', title: 'O Vega não começou', description: mensagemDeErro(err) });
     } finally {
-      setPesquisando(false);
+      setAcaoRodando(null);
     }
   }
 
@@ -199,9 +211,6 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
     <div className={styles.gaveta}>
       <div className={styles.linhaDeAcoes} style={{ justifyContent: 'flex-start', alignItems: 'center' }}>
         <MarcaDoCliente slug={negocio.client.slug} nome={negocio.client.name} tamanho={40} />
-        <Button size="sm" icon={<Telescope size={14} />} loading={pesquisando} onClick={() => void pesquisar()}>
-          Pesquisar com o Vega
-        </Button>
         <Link href={`/clientes/${encodeURIComponent(negocio.client.slug)}`} className={styles.filtro}>
           <ArrowUpRight size={13} aria-hidden="true" /> Página do cliente
         </Link>
@@ -214,6 +223,29 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
           Vega leu {tempoRelativo(negocio.client.vega_synced_at)}
         </span>
       </div>
+
+      <section className={styles.acoesDoVega} aria-labelledby="acoes-do-vega">
+        <h3 id="acoes-do-vega" className={styles.rotulo}>
+          Ações do Vega · ele rascunha, você envia
+        </h3>
+        <div className={styles.acoesGrade}>
+          {ACOES_DO_VEGA.map((a, i) => (
+            <button
+              key={a.id}
+              type="button"
+              className={styles.acaoDoVega}
+              style={{ ['--i' as string]: i }}
+              disabled={acaoRodando !== null}
+              aria-busy={acaoRodando === a.id}
+              onClick={() => void acionar(a.id)}
+            >
+              <span className={styles.acaoIcone}>{ICONE_DA_ACAO[a.id]}</span>
+              <span className={styles.acaoNome}>{acaoRodando === a.id ? 'Abrindo…' : a.nome}</span>
+              <span className={styles.acaoResultado}>{a.resultado}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div className={styles.refNaGaveta} aria-label="Resumo comercial">
         <span className={styles.negocioTicket} style={{ marginLeft: 0 }}>

@@ -24,6 +24,7 @@ import {
 import { salvarCliente, tempoRelativo } from './api';
 import type { Cadastro, DadoDoPorte, Porte } from './types';
 import { mensagemDeErro } from '../../lib/http';
+import { pedirSom } from '../../lib/sons';
 import styles from './clientes.module.css';
 
 type ChaveDoPorte = keyof Porte;
@@ -357,6 +358,7 @@ export function FichaDaEmpresa({ slug, c, aoMudar }: { slug: string; c: Cadastro
     try {
       await salvarCliente(slug, campos);
       toast.toast({ variant: 'ok', title: 'Ficha salva', description: 'O cadastro da empresa foi atualizado.' });
+      pedirSom('carimbo');
       setEditando(false);
       aoMudar();
     } catch (err) {
