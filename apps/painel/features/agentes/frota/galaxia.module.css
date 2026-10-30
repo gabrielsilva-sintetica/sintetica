@@ -185,17 +185,6 @@
   will-change: transform;
 }
 
-.nucleo {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.7));
-  opacity: 0.95;
-  z-index: 5;
-}
-
 .legenda {
   margin: 0;
   font-size: 12px;
@@ -212,6 +201,32 @@
 .orbitaDosPlanetas {
   stroke-dasharray: 2 7;
   stroke: rgba(192, 132, 252, 0.14);
+}
+/* cinturão dos projetos sem agente, por fora */
+.cinturao {
+  stroke-dasharray: 1 10;
+  stroke: rgba(233, 213, 255, 0.07);
+}
+
+/* linha de comando: bot central → planeta onde estão os bots e agentes dele */
+.linhaDeComando {
+  stroke: rgba(192, 132, 252, 0.1);
+  stroke-width: 1;
+  stroke-dasharray: 1 6;
+  transition: stroke 0.25s, stroke-width 0.25s;
+}
+.linhaDeComando[data-status='busy'] {
+  stroke: rgba(192, 132, 252, 0.28);
+}
+.linhaDeComando[data-destaque='true'] {
+  stroke: rgba(233, 213, 255, 0.75);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 5;
+  animation: corre 1.2s linear infinite;
+}
+.rota[data-destaque='true'] path {
+  stroke: rgba(233, 213, 255, 0.85);
+  stroke-width: 1.8;
 }
 .trilhaDaLua {
   fill: none;
@@ -287,18 +302,8 @@
   filter: drop-shadow(0 0 28px rgba(216, 180, 254, 0.9));
 }
 
-.estacaoDoVega {
-  cursor: pointer;
-}
-.estacaoDoVega:hover,
-.estacaoDoVega:focus-visible {
+.estacaoDoVega:hover {
   filter: drop-shadow(0 0 14px rgba(216, 180, 254, 0.95));
-}
-.vegaNaEstacao {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
 }
 
 .alvo {
@@ -1085,7 +1090,50 @@
     width: auto;
     max-height: 48%;
   }
+  /* no toque o cartão só aparece escolhido (primeiro toque), com o botão de conversar */
   .cartaoFlutuante {
-    display: none; /* No mobile touch, o clique abre direto ou foca no painel */
+    display: none;
   }
+  .cartaoFlutuante.cartaoFixo {
+    display: block;
+    width: min(280px, calc(100% - 16px));
+  }
+}
+
+/* cartão escolhido no toque: recebe toque e tem as ações */
+.cartaoFixo {
+  pointer-events: auto;
+}
+.cartaoAcoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cartaoConversar {
+  flex: 1;
+  min-height: 36px;
+  border: 1px solid rgba(192, 132, 252, 0.55);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, rgba(124, 58, 237, 0.55), rgba(124, 58, 237, 0.3));
+  color: #f5f3ff;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cartaoFechar {
+  width: 36px;
+  min-height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-soft);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cartaoConversar:focus-visible,
+.cartaoFechar:focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 2px;
 }

@@ -79,12 +79,12 @@ export const PECAS = {
     loopPor: 'grok-imagine',
     marcas: ['monograma', 'corte'],
   },
-  'planeta-1': { id: 'planeta-1', descricao: 'Planeta: gigante gasoso com anel', imagem: `${G}/planeta-1.webp`, geradoPor: 'gpt' },
-  'planeta-2': { id: 'planeta-2', descricao: 'Planeta: rochoso com rachaduras de luz', imagem: `${G}/planeta-2.webp`, geradoPor: 'gpt' },
-  'planeta-3': { id: 'planeta-3', descricao: 'Planeta: gelo lavanda', imagem: `${G}/planeta-3.webp`, geradoPor: 'gpt' },
-  'planeta-4': { id: 'planeta-4', descricao: 'Planeta: oceânico violeta', imagem: `${G}/planeta-4.webp`, geradoPor: 'gpt' },
-  'planeta-5': { id: 'planeta-5', descricao: 'Planeta: lava magenta', imagem: `${G}/planeta-5.webp`, geradoPor: 'gpt' },
-  'planeta-6': { id: 'planeta-6', descricao: 'Planeta: tecnológico com malha de circuito', imagem: `${G}/planeta-6.webp`, geradoPor: 'gpt' },
+  'planeta-1': { id: 'planeta-1', descricao: 'Planeta: gigante gasoso com o anel atravessado pelo corte', imagem: `${G}/planeta-1.webp`, geradoPor: 'gpt', marcas: ['corte'] },
+  'planeta-2': { id: 'planeta-2', descricao: 'Planeta: rochoso com a maior fenda de luz no desenho do corte', imagem: `${G}/planeta-2.webp`, geradoPor: 'gpt', marcas: ['corte'] },
+  'planeta-3': { id: 'planeta-3', descricao: 'Planeta: gelo lavanda com a aurora do polo na forma da máscara', imagem: `${G}/planeta-3.webp`, geradoPor: 'gpt', marcas: ['mascara'] },
+  'planeta-4': { id: 'planeta-4', descricao: 'Planeta: oceânico violeta, o olho da tempestade é a máscara', imagem: `${G}/planeta-4.webp`, geradoPor: 'gpt', marcas: ['mascara'] },
+  'planeta-5': { id: 'planeta-5', descricao: 'Planeta: vulcânico, os rios de lava desenham o monograma', imagem: `${G}/planeta-5.webp`, geradoPor: 'gpt', marcas: ['monograma'] },
+  'planeta-6': { id: 'planeta-6', descricao: 'Planeta: tecnológico, as luzes das cidades formam o monograma', imagem: `${G}/planeta-6.webp`, geradoPor: 'gpt', marcas: ['monograma'] },
 } as const satisfies Record<string, PecaVisual>;
 
 export type IdDaPeca = keyof typeof PECAS;

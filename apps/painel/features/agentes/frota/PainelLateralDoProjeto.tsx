@@ -15,7 +15,7 @@ import {
   type Frota,
 } from './frota-api';
 import { abrirConversaCom } from './FrotaPorProjeto';
-import type { Planeta } from './galaxia';
+import { todosOsCorpos, type Planeta } from './galaxia';
 import estilos from './galaxia.module.css';
 
 export function PainelLateralDoProjeto({
@@ -27,7 +27,7 @@ export function PainelLateralDoProjeto({
   frota: Frota;
   aoFechar: () => void;
 }) {
-  const agentes = planeta.luas.map((l) => l.a);
+  const agentes = todosOsCorpos(planeta.luas).map((l) => l.a);
 
   return (
     <aside className={estilos.painelLateral} aria-label={`Agentes do projeto ${planeta.nome}`}>

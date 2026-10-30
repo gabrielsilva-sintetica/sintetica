@@ -8,7 +8,7 @@ import { CartaoFlutuante } from '../../features/agentes/frota/CartaoFlutuante';
 import { PainelLateralDoProjeto } from '../../features/agentes/frota/PainelLateralDoProjeto';
 import { MapaDeSistemas } from '../../features/agentes/frota/MapaDeSistemas';
 import { mapearFrota } from '../../features/agentes/frota/frota-api';
-import { montarGalaxia } from '../../features/agentes/frota/galaxia';
+import { geometria, montarGalaxia } from '../../features/agentes/frota/galaxia';
 
 const FROTA_TESTE = mapearFrota({
   items: [
@@ -115,8 +115,8 @@ describe('galáxia da frota: componentes de alto nível (D1b)', () => {
 
   it('G7: MapaDeSistemas exibe constelação estelar e permite navegar entre sistemas', () => {
     const sistemas = [
-      { nome: 'Sistema Sintetica', comandos: [], estacoes: [], planetas: [] },
-      { nome: 'Sistema 2', comandos: [], estacoes: [], planetas: [] },
+      { nome: 'Sistema Sintetica', geo: geometria(), comandos: [], estacoes: [], planetas: [] },
+      { nome: 'Sistema 2', geo: geometria(), comandos: [], estacoes: [], planetas: [] },
     ];
     const aoEscolher = vi.fn();
     const aoFechar = vi.fn();

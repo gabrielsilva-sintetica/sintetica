@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { agruparPorProjeto, haQuanto, iconeDoTipo, linkDoRef, mapearFrota, mapearMensagens, nomeDeExibicao } from '../../features/agentes/frota/frota-api';
 import { FrotaPorProjeto, paraFoco } from '../../features/agentes/frota/FrotaPorProjeto';
-import { montarGalaxia, PLANETAS_POR_SISTEMA } from '../../features/agentes/frota/galaxia';
+import { fluxoDoProjeto, montarGalaxia, PLANETAS_POR_SISTEMA, vagasNaOrbita } from '../../features/agentes/frota/galaxia';
 import { mapearAgente } from '../../features/agentes/frota/frota-api';
 import { EVENTO_FALAR_COM_AGENTE, focoDoAgente, montarMensagemComContexto, type AgenteEmFoco } from '../../lib/foco-do-vega';
 import { incorporarDoAgente } from '../../components/vega/VegaFlutuante';
@@ -73,8 +73,11 @@ describe('frota: dados', () => {
     const k2 = sistema!.planetas.find((p) => p.chave === 'k2con')!;
     expect(k2.nome).toBe('K2CON');
     expect(k2.ativo).toBe(true);
-    expect(k2.luas.find((l) => l.a.slug === 'k2con-api')!.tipo).toBe('estacao');
-    expect(k2.luas.find((l) => l.a.slug === 'k2con-api--gemini-web--imagens')!.tipo).toBe('lua');
+    const estacaoK2 = k2.luas.find((l) => l.a.slug === 'k2con-api')!;
+    expect(estacaoK2.tipo).toBe('estacao');
+    // os agentes que o bot de tarefa hospeda orbitam a estação dele, não o planeta
+    expect(estacaoK2.luas!.map((l) => l.a.slug).sort()).toEqual(['k2con-api--claude-code--pagamentos', 'k2con-api--gemini-web--imagens']);
+    expect(k2.luas.map((l) => l.a.slug)).toEqual(['k2con-api']);
     expect(montarGalaxia(FROTA)).toEqual(montarGalaxia(FROTA));
     expect(sistema!.estacoes.flatMap((e) => e.destinos)).toEqual(['k2con']);
   });
@@ -87,6 +90,46 @@ describe('frota: dados', () => {
     expect(sistemas).toHaveLength(2);
     expect(sistemas[0]!.planetas).toHaveLength(PLANETAS_POR_SISTEMA);
     expect(sistemas[1]!.comandos).toHaveLength(0);
+  });
+
+  it('galáxia: linha de comando do central até o planeta dos bots dele; vazios no cinturão de fora', () => {
+    const vazios = { ...FROTA, projetos: [...FROTA.projetos, { slug: 'veluna', nome: 'Veluna', tipo: 'client' }, { slug: 'fensor', nome: 'Fensor', tipo: 'client' }] };
+    const [s] = montarGalaxia(vazios);
+    expect(s!.comandos.find((c) => c.a.slug === 'grok-task-giver')!.destinos).toEqual(['k2con']);
+    expect(s!.comandos.find((c) => c.a.slug === 'grok-machine')!.destinos).toEqual([]);
+    const raio = (p: { x: number; y: number }) => Math.hypot((p.x - s!.geo.cx) / s!.geo.planetas.rx, (p.y - s!.geo.cy) / s!.geo.planetas.ry);
+    const k2 = s!.planetas.find((p) => p.chave === 'k2con')!;
+    const veluna = s!.planetas.find((p) => p.chave === 'veluna')!;
+    expect(raio(k2)).toBeCloseTo(1, 5);
+    expect(raio(veluna)).toBeGreaterThan(1.05);
+    expect(veluna.tamanho).toBeLessThan(k2.tamanho);
+  });
+
+  it('galáxia: a nave voa no sentido dos dados e some sem tráfego', () => {
+    const msg = (volta: boolean, em: string) => ({ ...FROTA.agentes[3]!, status: 'idle' as const, ultimaMensagem: { volta, texto: 'x', em } });
+    const agora = Date.parse('2026-10-29T22:10:00Z');
+    expect(fluxoDoProjeto([msg(true, '2026-10-29T22:00:00Z')], agora)).toBe('volta');
+    expect(fluxoDoProjeto([msg(false, '2026-10-29T22:05:00Z'), msg(true, '2026-10-29T22:00:00Z')], agora)).toBe('ida');
+    expect(fluxoDoProjeto([msg(true, '2026-10-29T20:00:00Z')], agora)).toBeNull();
+  });
+
+  it('galáxia: projetos com agentes se espalham pela órbita em vez de se amontoar', () => {
+    const chaves = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    const vaga = vagasNaOrbita(chaves, (c) => ['a', 'b', 'c', 'd'].includes(c));
+    expect(['a', 'b', 'c', 'd'].map((c) => vaga.get(c))).toEqual([0, 2, 4, 6]);
+    expect(new Set(vaga.values()).size).toBe(chaves.length);
+  });
+
+  it('galáxia em retrato (celular): tudo dentro do desenho em pé', () => {
+    const [s] = montarGalaxia(FROTA, 'retrato');
+    expect(s!.geo).toMatchObject({ largura: 720, altura: 1000 });
+    const corpos = [...s!.comandos, ...s!.estacoes, ...s!.planetas];
+    for (const c of corpos) {
+      expect(c.x).toBeGreaterThan(40);
+      expect(c.x).toBeLessThan(680);
+      expect(c.y).toBeGreaterThan(40);
+      expect(c.y).toBeLessThan(960);
+    }
   });
 });
 

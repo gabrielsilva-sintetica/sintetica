@@ -1,6 +1,7 @@
 'use client';
 
-// G6: Cartão flutuante ao passar o mouse ou focar numa lua, estação ou estação de batalha.
+// G6: Cartão flutuante ao passar o mouse ou focar numa lua, estação ou estação de batalha. No toque ele fica fixo
+// (escolhido) e ganha o botão de conversar e o de fechar.
 // Exibe logo, nome real (limpo), projeto, onde roda, conta, estado, há quanto tempo e última mensagem.
 // Tipografia: fonte de título (var(--font-display)), conciso, design dark glass com tokens do contrato 09.
 import React, { useLayoutEffect, useRef, useState } from 'react';
@@ -26,11 +27,17 @@ export function CartaoFlutuante({
   agente,
   posicao,
   containerRef,
+  aoConversar,
+  aoFechar,
 }: {
   agente: AgenteDaFrota;
   posicao: PosicaoCartao;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  /** cartão fixo (escolhido no toque): botão que abre a conversa do Vega com o agente */
+  aoConversar?: () => void;
+  aoFechar?: () => void;
 }) {
+  const fixo = !!aoConversar;
   const cardRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState<{ left: number; top: number }>({ left: posicao.x, top: posicao.y });
 
@@ -82,9 +89,10 @@ export function CartaoFlutuante({
   return (
     <div
       ref={cardRef}
-      className={estilos.cartaoFlutuante}
+      className={`${estilos.cartaoFlutuante} ${fixo ? estilos.cartaoFixo : ''}`}
       style={{ left: `${coords.left}px`, top: `${coords.top}px` }}
-      role="tooltip"
+      role={fixo ? 'dialog' : 'tooltip'}
+      aria-label={fixo ? agente.nome : undefined}
       aria-live="polite"
     >
       <header className={estilos.cartaoCabecalho}>
@@ -149,9 +157,20 @@ export function CartaoFlutuante({
         ) : null}
       </div>
 
-      <footer className={estilos.cartaoRodape}>
-        <span>Clique para falar com o Vega</span>
-      </footer>
+      {fixo ? (
+        <footer className={estilos.cartaoAcoes}>
+          <button type="button" className={estilos.cartaoConversar} onClick={aoConversar}>
+            Conversar pelo Vega
+          </button>
+          <button type="button" className={estilos.cartaoFechar} onClick={aoFechar} aria-label="Fechar">
+            ×
+          </button>
+        </footer>
+      ) : (
+        <footer className={estilos.cartaoRodape}>
+          <span>Clique para falar com o Vega</span>
+        </footer>
+      )}
     </div>
   );
 }

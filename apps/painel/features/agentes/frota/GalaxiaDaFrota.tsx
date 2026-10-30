@@ -4,16 +4,19 @@
 // de batalha com a logo do Grok no prato (vídeo em loop nas 4; a do Cobaia, bot de testes, só toca testando, com o anel tracejado de teste); as estações
 // de comando do Vega mandam naves vivas para os planetas; cada planeta é um projeto, com bots de tarefa como estações espaciais
 // e agentes como luas em órbita com a logo da ferramenta.
-// Tópicos G1-G8: vídeos Veo/Gemini leves com screen blend, zoom e arraste suaves, painel lateral do planeta focado, cartão flutuante e mapa de sistemas.
+// Tópicos G1-G8: vídeos com alfa, zoom e arraste suaves, painel lateral do planeta focado, cartão flutuante e mapa de sistemas.
+// Interação: o arraste segue o dedo e o mouse (em unidades do desenho), a roda dá zoom no ponto do cursor sem rolar a
+// página, pinça proporcional, Esc solta o foco. No toque, o primeiro toque num corpo mostra quem é (cartão com o botão de
+// conversar) e o segundo abre a conversa; no mouse, passar mostra e clicar abre. Passar ou focar um planeta acende a rota
+// das naves e a linha de comando dos bots centrais que trabalham nele. No celular o desenho fica em pé (formato retrato).
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
-import { VegaMarca } from '@painel/vega';
 import { abrirVega } from '../../../lib/foco-do-vega';
 import { tocarSom } from '../../../lib/sons';
 import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
 import { NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type AgenteDaFrota, type Frota } from './frota-api';
 import { abrirConversaCom } from './FrotaPorProjeto';
-import { ALTURA, CX, CY, LARGURA, montarGalaxia, type Lua, type Planeta } from './galaxia';
+import { alcanceDasOrbitas, montarGalaxia, todosOsCorpos, type Formato, type Lua, type Planeta } from './galaxia';
 import { CartaoFlutuante } from './CartaoFlutuante';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
@@ -21,6 +24,22 @@ import { CeuDaGalaxia } from './CeuDaGalaxia';
 import estilos from './galaxia.module.css';
 import { PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
+
+/** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
+const OCUPA = 0.84;
+
+function useMidia(consulta: string): boolean {
+  const [bate, setBate] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(consulta);
+    const aplicar = () => setBate(mq.matches);
+    aplicar();
+    mq.addEventListener('change', aplicar);
+    return () => mq.removeEventListener('change', aplicar);
+  }, [consulta]);
+  return bate;
+}
 
 
 function rotulo(a: AgenteDaFrota): string {
@@ -41,6 +60,7 @@ function Alvo({
   className,
   aoSobrevoar,
   aoSair,
+  aoEscolher,
 }: {
   a: AgenteDaFrota;
   frota: Frota;
@@ -48,6 +68,8 @@ function Alvo({
   className?: string;
   aoSobrevoar?: (e: React.MouseEvent) => void;
   aoSair?: () => void;
+  /** no toque: o primeiro toque só mostra quem é (devolve true); o segundo abre a conversa */
+  aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
 }) {
   const abrir = () => abrirConversaCom(a, frota);
   return (
@@ -57,7 +79,10 @@ function Alvo({
       role="button"
       tabIndex={0}
       aria-label={`${rotulo(a)}. Abrir conversa do Vega com ele`}
-      onClick={abrir}
+      onClick={(e) => {
+        if (aoEscolher?.(a, e)) return;
+        abrir();
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -87,12 +112,14 @@ function Orbitas({
   focado = false,
   aoSobrevoarAgente,
   aoSairAgente,
+  aoEscolher,
 }: {
   luas: Lua[];
   frota: Frota;
   focado?: boolean;
   aoSobrevoarAgente: (a: AgenteDaFrota, e: React.MouseEvent) => void;
   aoSairAgente: () => void;
+  aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
 }) {
   const raios = [...new Set(luas.map((l) => l.orbita))];
   return (
@@ -105,12 +132,23 @@ function Orbitas({
           <g className={estilos.gira} style={{ animationDuration: `${l.volta}s` }}>
             <g transform={`translate(${l.orbita} 0) rotate(${-l.angulo})`}>
               <g className={estilos.giraAoContrario} style={{ animationDuration: `${l.volta}s` }}>
+                {l.luas?.length ? (
+                  <Orbitas
+                    luas={l.luas}
+                    frota={frota}
+                    focado={focado}
+                    aoSobrevoarAgente={aoSobrevoarAgente}
+                    aoSairAgente={aoSairAgente}
+                    aoEscolher={aoEscolher}
+                  />
+                ) : null}
                 <Alvo
                   a={l.a}
                   frota={frota}
                   className={l.tipo === 'estacao' ? estilos.estacao : estilos.lua}
                   aoSobrevoar={(e) => aoSobrevoarAgente(l.a, e)}
                   aoSair={aoSairAgente}
+                  aoEscolher={aoEscolher}
                 >
                   {l.a.status === 'busy' ? <circle r={l.tamanho / 2 + 5} className={estilos.pulso} /> : null}
                   <PecaNoSvg
@@ -123,7 +161,7 @@ function Orbitas({
                   />
                   <foreignObject x={-7} y={-7} width={14} height={14} pointerEvents="none">
                     <span className={estilos.logoNaLua}>
-                      <LogoDoAgente tipo={l.a.tipo} provedor={l.a.provedor} tamanho={l.tipo === 'estacao' ? 12 : 11} />
+                      <LogoDoAgente tipo={l.a.tipo} provedor={l.a.provedor} tamanho={l.tipo === 'estacao' ? 12 : l.tamanho < 20 ? 9 : 11} />
                     </span>
                   </foreignObject>
                   <text y={l.tamanho / 2 + 11} className={l.tipo === 'estacao' ? estilos.nomeDaEstacao : estilos.nomeDaLua}>
@@ -146,6 +184,8 @@ function PlanetaDoProjeto({
   aoFocar,
   aoSobrevoarAgente,
   aoSairAgente,
+  aoEscolher,
+  aoSobrevoarPlaneta,
 }: {
   p: Planeta;
   frota: Frota;
@@ -153,9 +193,12 @@ function PlanetaDoProjeto({
   aoFocar: (c: string | null) => void;
   aoSobrevoarAgente: (a: AgenteDaFrota, e: React.MouseEvent) => void;
   aoSairAgente: () => void;
+  aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
+  aoSobrevoarPlaneta: (c: string | null) => void;
 }) {
   const apagado = foco !== null && foco !== p.chave;
   const focado = foco === p.chave;
+  const quantos = todosOsCorpos(p.luas).length;
 
   return (
     <g
@@ -167,8 +210,12 @@ function PlanetaDoProjeto({
         className={estilos.corpoDoPlaneta}
         role="button"
         tabIndex={0}
-        aria-label={`Planeta ${p.nome}: ${p.luas.length} agentes. ${foco === p.chave ? 'Mostrar todos' : 'Focar projeto'}`}
+        aria-label={`Planeta ${p.nome}: ${quantos} agentes. ${foco === p.chave ? 'Mostrar todos' : 'Focar projeto'}`}
         onClick={() => aoFocar(foco === p.chave ? null : p.chave)}
+        onMouseEnter={() => aoSobrevoarPlaneta(p.chave)}
+        onMouseLeave={() => aoSobrevoarPlaneta(null)}
+        onFocus={() => aoSobrevoarPlaneta(p.chave)}
+        onBlur={() => aoSobrevoarPlaneta(null)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -176,12 +223,25 @@ function PlanetaDoProjeto({
           }
         }}
       >
-        <title>{p.vazio ? `${p.nome} · ainda sem agente` : `${p.nome} · ${p.luas.length} agentes`}</title>
+        <title>{p.vazio ? `${p.nome} · ainda sem agente` : `${p.nome} · ${quantos} agentes`}</title>
         {p.ativo || focado ? <circle r={p.tamanho / 2 + 10} className={estilos.halo} /> : null}
-        <PecaNoSvg id={`planeta-${p.variacao}` as IdDaPeca} x={-p.tamanho / 2} y={-p.tamanho / 2} largura={p.tamanho} />
+        <PecaNoSvg
+          id={`planeta-${p.variacao}` as IdDaPeca}
+          x={-p.tamanho / OCUPA / 2}
+          y={-p.tamanho / OCUPA / 2}
+          largura={p.tamanho / OCUPA}
+          parada={!focado && !p.ativo}
+        />
       </g>
-      <Orbitas luas={p.luas} frota={frota} focado={focado} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} />
-      <text y={p.tamanho / 2 + (p.luas.length ? 58 : 18)} className={estilos.nomeDoPlaneta}>
+      <Orbitas
+        luas={p.luas}
+        frota={frota}
+        focado={focado}
+        aoSobrevoarAgente={aoSobrevoarAgente}
+        aoSairAgente={aoSairAgente}
+        aoEscolher={aoEscolher}
+      />
+      <text y={Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 18} className={estilos.nomeDoPlaneta}>
         {curto(p.nome, 24)}
       </text>
     </g>
@@ -189,7 +249,10 @@ function PlanetaDoProjeto({
 }
 
 export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
-  const sistemas = useMemo(() => montarGalaxia(frota), [frota]);
+  const retrato = useMidia('(max-width: 640px)');
+  const toque = useMidia('(pointer: coarse)');
+  const formato: Formato = retrato ? 'retrato' : 'paisagem';
+  const sistemas = useMemo(() => montarGalaxia(frota, formato), [frota, formato]);
   const [indice, setIndice] = useState(0);
   const [foco, setFoco] = useState<string | null>(null);
   const [modoMapa, setModoMapa] = useState(false);
@@ -199,17 +262,31 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   const [zoom, setZoom] = useState(1);
   const [animando, setAnimando] = useState(false);
   const [arrastando, setArrastando] = useState(false);
-  const arrasteInicio = useRef<{ x: number; y: number } | null>(null);
+  const arrasteInicio = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const arrastou = useRef(false);
   const toqueDistancia = useRef<number | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const ceuRef = useRef<HTMLDivElement>(null);
+  const [planetaSobrevoado, setPlanetaSobrevoado] = useState<string | null>(null);
 
-  // G6: Cartão flutuante
-  const [cartaoAtivo, setCartaoAtivo] = useState<{ a: AgenteDaFrota; pos: { x: number; y: number } } | null>(null);
+  // G6: Cartão flutuante (fixo = escolhido no toque, com o botão de conversar)
+  const [cartaoAtivo, setCartaoAtivo] = useState<{ a: AgenteDaFrota; pos: { x: number; y: number }; fixo?: boolean } | null>(null);
 
   // Vídeos: cada peça se pausa sozinha fora da tela (components/pecas/PecaVisual); aqui só o movimento reduzido.
   const containerRef = useRef<HTMLDivElement>(null);
   const reduzido = useMovimentoReduzidoDoNavegador();
 
   const s = sistemas[Math.min(indice, sistemas.length - 1)]!;
+  const geo = s.geo;
+  const { cx: CX, cy: CY } = geo;
+
+  // pixels da tela por unidade do desenho (o arraste e a roda convertem com isto)
+  const escala = useCallback(() => {
+    const r = svgRef.current?.getBoundingClientRect();
+    return r && r.width > 0 ? r.width / geo.largura : 1;
+  }, [geo.largura]);
+  const visao = useRef({ pan, zoom });
+  visao.current = { pan, zoom };
   const planetaPorChave = useMemo(() => new Map(s.planetas.map((p) => [p.chave, p])), [s.planetas]);
   const planetaFocado = foco ? planetaPorChave.get(foco) ?? null : null;
 
@@ -226,7 +303,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         const p = planetaPorChave.get(chave);
         if (p) {
           // Centraliza a câmera no planeta focado
-          const targetScale = 1.6;
+          const targetScale = geo.formato === 'retrato' ? 1.45 : 1.6;
           const targetX = (CX - p.x) * targetScale;
           const targetY = (CY - p.y) * targetScale;
           setPan({ x: targetX, y: targetY });
@@ -235,7 +312,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
       }
       setTimeout(() => setAnimando(false), 500);
     },
-    [planetaPorChave]
+    [planetaPorChave, CX, CY, geo.formato]
   );
 
   const ajustarZoom = useCallback((fator: number) => {
@@ -253,18 +330,27 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   }, []);
 
   // Handlers de arraste (mouse e touch)
-  const onMouseDown = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('button, [role="button"], a')) return;
+  const comecarArraste = (x: number, y: number) => {
+    arrasteInicio.current = { x, y, panX: pan.x, panY: pan.y };
+    arrastou.current = false;
     setArrastando(true);
-    arrasteInicio.current = { x: e.clientX - pan.x, y: e.clientY - pan.y };
+  };
+  const moverArraste = (x: number, y: number) => {
+    const ini = arrasteInicio.current;
+    if (!ini) return;
+    if (Math.hypot(x - ini.x, y - ini.y) > 5) arrastou.current = true;
+    const k = escala();
+    setPan({ x: ini.panX + (x - ini.x) / k, y: ini.panY + (y - ini.y) / k });
+  };
+
+  const onMouseDown = (e: React.MouseEvent) => {
+    if (e.button !== 0) return;
+    comecarArraste(e.clientX, e.clientY);
   };
 
   const onMouseMove = (e: React.MouseEvent) => {
-    if (!arrastando || !arrasteInicio.current) return;
-    setPan({
-      x: e.clientX - arrasteInicio.current.x,
-      y: e.clientY - arrasteInicio.current.y,
-    });
+    if (!arrastando) return;
+    moverArraste(e.clientX, e.clientY);
   };
 
   const onMouseUp = () => {
@@ -272,18 +358,11 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     arrasteInicio.current = null;
   };
 
-  const onWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const fator = e.deltaY < 0 ? 1.08 : 0.92;
-    setZoom((z) => Math.min(2.5, Math.max(0.6, z * fator)));
-  };
-
   // Touch pan e pinch-to-zoom (G8)
   const onTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length === 1) {
       const t = e.touches[0]!;
-      arrasteInicio.current = { x: t.clientX - pan.x, y: t.clientY - pan.y };
-      setArrastando(true);
+      comecarArraste(t.clientX, t.clientY);
     } else if (e.touches.length === 2) {
       const t1 = e.touches[0]!;
       const t2 = e.touches[1]!;
@@ -292,18 +371,16 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   };
 
   const onTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length === 1 && arrastando && arrasteInicio.current) {
+    if (e.touches.length === 1 && arrastando) {
       const t = e.touches[0]!;
-      setPan({
-        x: t.clientX - arrasteInicio.current.x,
-        y: t.clientY - arrasteInicio.current.y,
-      });
+      moverArraste(t.clientX, t.clientY);
     } else if (e.touches.length === 2 && toqueDistancia.current) {
       const t1 = e.touches[0]!;
       const t2 = e.touches[1]!;
       const novaDist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
       const fator = novaDist / toqueDistancia.current;
-      setZoom((z) => Math.min(2.5, Math.max(0.6, z * (fator > 1 ? 1.03 : 0.97))));
+      arrastou.current = true;
+      setZoom((z) => Math.min(2.5, Math.max(0.6, z * fator)));
       toqueDistancia.current = novaDist;
     }
   };
@@ -314,19 +391,65 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     toqueDistancia.current = null;
   };
 
+  // Roda: zoom no ponto do cursor, sem rolar a página (ouvinte nativo não passivo; o do React é passivo)
+  useEffect(() => {
+    const el = ceuRef.current;
+    if (!el) return;
+    const aoRolar = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = svgRef.current?.getBoundingClientRect();
+      if (!r || r.width === 0) return;
+      const k = r.width / geo.largura;
+      const px = (e.clientX - r.left) / k;
+      const py = (e.clientY - r.top) / k;
+      const { pan: p0, zoom: z0 } = visao.current;
+      const z1 = Math.min(2.5, Math.max(0.6, z0 * (e.deltaY < 0 ? 1.1 : 0.9)));
+      setZoom(z1);
+      setPan({ x: px - CX - ((px - CX - p0.x) * z1) / z0, y: py - CY - ((py - CY - p0.y) * z1) / z0 });
+    };
+    el.addEventListener('wheel', aoRolar, { passive: false });
+    return () => el.removeEventListener('wheel', aoRolar);
+  }, [geo.largura, CX, CY]);
+
+  // Esc: fecha o cartão escolhido; depois solta o foco do planeta
+  useEffect(() => {
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (cartaoAtivo?.fixo) setCartaoAtivo(null);
+      else if (foco) focarPlaneta(null);
+    };
+    window.addEventListener('keydown', aoTeclar);
+    return () => window.removeEventListener('keydown', aoTeclar);
+  }, [cartaoAtivo, foco, focarPlaneta]);
+
   // Hover do cartão flutuante (G6)
+  const posicaoNoContainer = (e: { clientX: number; clientY: number }) => {
+    const rect = containerRef.current!.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
   const aoSobrevoarAgente = useCallback((a: AgenteDaFrota, e: React.MouseEvent) => {
     if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    setCartaoAtivo({
-      a,
-      pos: { x: e.clientX - rect.left, y: e.clientY - rect.top },
-    });
+    setCartaoAtivo((atual) => (atual?.fixo ? atual : { a, pos: posicaoNoContainer(e) }));
   }, []);
 
   const aoSairAgente = useCallback(() => {
-    setCartaoAtivo(null);
+    setCartaoAtivo((atual) => (atual?.fixo ? atual : null));
   }, []);
+
+  // Toque: o primeiro toque num corpo mostra quem é; o segundo (no mesmo) abre a conversa
+  const aoEscolher = useCallback(
+    (a: AgenteDaFrota, e: React.MouseEvent) => {
+      if (arrastou.current) return true;
+      if (!toque) return false;
+      if (cartaoAtivo?.fixo && cartaoAtivo.a.slug === a.slug) return false;
+      if (containerRef.current) setCartaoAtivo({ a, pos: posicaoNoContainer(e), fixo: true });
+      return true;
+    },
+    [toque, cartaoAtivo],
+  );
+
+  // destaque da narrativa: o planeta sob o mouse (ou focado) acende a rota das naves e a linha de comando
+  const emDestaque = planetaSobrevoado ?? foco;
 
   // Se o usuário alternou para o Mapa de Sistemas (G7)
   if (modoMapa) {
@@ -423,19 +546,31 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
 
       {/* Viewport do espaço com zoom e arraste */}
       <div
+        ref={ceuRef}
         className={`${estilos.ceu} ${arrastando ? estilos.arrastando : ''}`}
+        style={{ aspectRatio: `${geo.largura} / ${geo.altura}` }}
+        data-formato={geo.formato}
         onMouseDown={onMouseDown}
         onMouseMove={onMouseMove}
         onMouseUp={onMouseUp}
         onMouseLeave={onMouseUp}
-        onWheel={onWheel}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
+        onClickCapture={(e) => {
+          // depois de arrastar, o clique que fecha o gesto não abre ninguém
+          if (arrastou.current) {
+            e.stopPropagation();
+            arrastou.current = false;
+            return;
+          }
+          if (cartaoAtivo?.fixo && !(e.target as Element).closest('[role="button"], button')) setCartaoAtivo(null);
+        }}
       >
         <CeuDaGalaxia deslocamento={pan} zoom={zoom} />
         <svg
-          viewBox={`0 0 ${LARGURA} ${ALTURA}`}
+          ref={svgRef}
+          viewBox={`0 0 ${geo.largura} ${geo.altura}`}
           className={estilos.svg}
           role="group"
           aria-label="Galáxia dos agentes da Sintetica"
@@ -457,8 +592,29 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
               transition: animando ? 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)' : 'none',
             }}
           >
-            <ellipse cx={CX} cy={CY} rx={172} ry={172 * 0.8} className={estilos.orbita} />
-            <ellipse cx={CX} cy={CY} rx={395} ry={285} className={`${estilos.orbita} ${estilos.orbitaDosPlanetas}`} />
+            <ellipse cx={CX} cy={CY} rx={172 * geo.kx} ry={172 * geo.ky} className={estilos.orbita} />
+            <ellipse cx={CX} cy={CY} rx={geo.planetas.rx} ry={geo.planetas.ry} className={`${estilos.orbita} ${estilos.orbitaDosPlanetas}`} />
+            <ellipse cx={CX} cy={CY} rx={geo.cinturao.rx} ry={geo.cinturao.ry} className={`${estilos.orbita} ${estilos.cinturao}`} />
+
+            {/* Linhas de comando: cada bot central até os planetas onde estão os bots e agentes dele */}
+            {s.comandos.flatMap((c) =>
+              c.destinos.map((d) => {
+                const p = planetaPorChave.get(d);
+                if (!p) return null;
+                return (
+                  <line
+                    key={`cmd-${c.a.slug}-${d}`}
+                    x1={c.x}
+                    y1={c.y}
+                    x2={p.x}
+                    y2={p.y}
+                    className={estilos.linhaDeComando}
+                    data-destaque={emDestaque === d}
+                    data-status={c.a.status}
+                  />
+                );
+              })
+            )}
 
             {/* Rotas das estações do Vega até os planetas, com as naves (G4) */}
             {s.estacoes.flatMap((e) =>
@@ -467,12 +623,20 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                 if (!p) return null;
                 const mx = (e.x + p.x) / 2 + (p.y - e.y) * 0.18;
                 const my = (e.y + p.y) / 2 - (p.x - e.x) * 0.18;
-                const caminho = `M ${e.x} ${e.y} Q ${mx} ${my} ${p.x} ${p.y}`;
+                // ida: o pedido sai da estação do Vega para o planeta; volta: o resultado volta do planeta para a estação
+                const caminho =
+                  p.fluxo === 'volta' ? `M ${p.x} ${p.y} Q ${mx} ${my} ${e.x} ${e.y}` : `M ${e.x} ${e.y} Q ${mx} ${my} ${p.x} ${p.y}`;
                 const tamanhosNave = [16, 20, 24];
                 const tamNave = tamanhosNave[i % 3]!;
 
                 return (
-                  <g key={`${e.id}-${d}`} className={`${estilos.rota} ${p.ativo ? estilos.rotaAtiva : ''}`}>
+                  <g
+                    key={`${e.id}-${d}`}
+                    className={`${estilos.rota} ${p.ativo || emDestaque === d ? estilos.rotaAtiva : ''}`}
+                    data-destaque={emDestaque === d}
+                    data-fluxo={p.fluxo ?? undefined}
+                  >
+                    <title>{p.fluxo === 'volta' ? `${p.nome} → Vega: resultado voltando` : `Vega → ${p.nome}: pedido indo`}</title>
                     <path d={caminho} />
                     <g className={estilos.naveGrupo}>
                       <animateMotion
@@ -517,15 +681,11 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             </g>
 
             {/* Estações de comando do Vega com loop de vídeo (G3) */}
+            {/* (o monograma já está no núcleo da peça do GPT) */}
             {s.estacoes.map((e) => (
               <g key={e.id} transform={`translate(${e.x} ${e.y})`} className={estilos.estacaoDoVega}>
-                <title>Estação de comando do Vega</title>
+                <title>{`Estação de comando do Vega · naves para ${e.destinos.length} planeta${e.destinos.length === 1 ? '' : 's'}`}</title>
                 <PecaNoSvg id="estacao-vega" x={-46} y={-46} largura={92} className={estilos.videoLoop} />
-                <foreignObject x={-11} y={-11} width={22} height={22} pointerEvents="none">
-                  <span className={estilos.vegaNaEstacao}>
-                    <VegaMarca modo="monograma" tamanho={20} decorativo brilho={false} />
-                  </span>
-                </foreignObject>
               </g>
             ))}
 
@@ -538,6 +698,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                   frota={frota}
                   aoSobrevoarAgente={aoSobrevoarAgente}
                   aoSairAgente={aoSairAgente}
+                  aoEscolher={aoEscolher}
                 />
                 <Alvo
                   a={c.a}
@@ -545,6 +706,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                   className={estilos.comando}
                   aoSobrevoar={(e) => aoSobrevoarAgente(c.a, e)}
                   aoSair={aoSairAgente}
+                  aoEscolher={aoEscolher}
                 >
                   {c.a.status === 'busy' || c.a.status === 'online' ? (
                     <circle r={c.tamanho / 2 + 6} className={estilos.pulso} />
@@ -589,15 +751,12 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                 aoFocar={focarPlaneta}
                 aoSobrevoarAgente={aoSobrevoarAgente}
                 aoSairAgente={aoSairAgente}
+                aoEscolher={aoEscolher}
+                aoSobrevoarPlaneta={setPlanetaSobrevoado}
               />
             ))}
           </g>
         </svg>
-
-        {/* Monograma central flutuante sobre o sol */}
-        <div className={estilos.nucleo} aria-hidden="true">
-          <VegaMarca modo="monograma" tamanho={44} decorativo />
-        </div>
 
         {/* G5: Painel lateral quando um planeta está focado */}
         {planetaFocado ? (
@@ -614,14 +773,20 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             agente={cartaoAtivo.a}
             posicao={cartaoAtivo.pos}
             containerRef={containerRef}
+            aoConversar={cartaoAtivo.fixo ? () => abrirConversaCom(cartaoAtivo.a, frota) : undefined}
+            aoFechar={cartaoAtivo.fixo ? () => setCartaoAtivo(null) : undefined}
           />
         ) : null}
       </div>
 
       <p className={estilos.legenda}>
-        O sol é o Vega. As estações de batalha são os bots centrais do Grok; cada planeta é um projeto, com os bots da tarefa
-        (estações) e os agentes (luas). Use a roda ou pinça para zoom, arraste para explorar o espaço. Clique em qualquer um
-        para falar com ele pelo Vega; clique num planeta para focar.
+        O sol é o Vega. As estações de batalha são os bots centrais do Grok, ligadas aos planetas onde estão os bots delas; as
+        estações do Vega mandam naves para os projetos com agentes. Cada planeta é um projeto, com os bots de tarefa
+        (estações) e os agentes (luas); os projetos ainda sem agente ficam no cinturão de fora.{' '}
+        {toque
+          ? 'Toque num corpo para ver quem é e de novo para falar com ele pelo Vega; pinça para zoom, arraste para explorar.'
+          : 'Passe o mouse para ver quem é e clique para falar com ele pelo Vega; roda para zoom, arraste para explorar, Esc solta o foco.'}{' '}
+        Toque ou clique num planeta para focar o projeto.
       </p>
     </div>
   );
