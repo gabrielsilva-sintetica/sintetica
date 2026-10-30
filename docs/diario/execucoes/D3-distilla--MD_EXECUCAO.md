@@ -16,9 +16,10 @@
 | T6 | Chat do Vega: `ExecucoesDoVega` (máscara animada ao vivo, passos, recolhe no fim) e `SubagenteCard` (emblema do GPT + vetor pingando, modo, 5 rodadas com a lente, passo, texto ao vivo, entregas); conversa reaberta remonta tudo | feito (painel 391/391, build ok) |
 | T7 | Antigravity em paralelo (D3b): `DistillaDestilando` animado em código | prompt pronto |
 | T8 | Grok Imagine: loop do emblema (depende da fonte publicada) | pendente |
-| T9 | Testes, publicação (push na `main`, Fly e Vercel) e conferência no ar | em andamento (Fly) |
+| T9 | Testes, publicação (push na `main`, Fly e Vercel) e conferência no ar | publicado (`main`, Fly e Vercel); cartão e máscara conferidos ao vivo; as 5 rodadas não terminaram porque a **API do Claude bateu o limite de uso do workspace** (volta em 2026-11-01 00:00 UTC, ou antes se o limite subir no Console) |
 | T10 | Registros: MDs, memórias, `D1` (T14 feita) | pendente |
 
 ## Histórico
+- 2026-10-30 ~00h25: primeira execução real no painel publicado: atribuição ao `painel-a2a`, cartão "Polimento 5x · destilando" com a rodada 1 em andamento, buscas e leituras ao vivo, cache em 86–88%. Na rodada 1 a API respondeu 400 "workspace API usage limits" (o Vega inteiro parou junto). Corrigido o aviso: agora diz o motivo e quando volta. Gasto da conversa de teste: US$ 2,24.
 - 2026-10-30 ~00h15: T3–T6 feitos; `main` juntada (sem conflito); deploy do Fly e push.
 - 2026-10-29 ~23h55: T1 e T2 feitos; pedido ao Cobaia enviado; prompt D3b do Antigravity escrito.

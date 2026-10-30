@@ -50,7 +50,17 @@ export function classificarErro(e: unknown): { code: "rate_limited" | "upstream_
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
     return { code: "upstream_auth", message: "Falha de credencial junto ao provedor de IA. Avise quem administra o painel." };
   }
-  if (e instanceof Anthropic.BadRequestError) return { code: "validation_failed", message: "O provedor de IA recusou a requisição. Avise quem administra o painel." };
+  if (e instanceof Anthropic.BadRequestError) {
+    // Limite de gasto do workspace (Console da Anthropic) vem como 400: dizer o motivo e quando volta, não "recusou".
+    const volta = /usage limits?.*?regain access on ([0-9-]+ at [0-9:]+ UTC)/i.exec(e.message);
+    if (volta || /usage limit|credit balance/i.test(e.message)) {
+      return {
+        code: "rate_limited",
+        message: `A conta da API do Claude chegou ao limite de uso definido no Console da Anthropic${volta ? `; o acesso volta em ${volta[1]}` : ""}. Para seguir antes disso, o limite precisa ser ajustado no Console (Limits do workspace).`,
+      };
+    }
+    return { code: "validation_failed", message: "O provedor de IA recusou a requisição. Avise quem administra o painel." };
+  }
   if (e instanceof Anthropic.APIError) return { code: "upstream_failed", message: "O provedor de IA está indisponível ou falhou. Tente de novo em instantes." };
   if (e instanceof Anthropic.APIUserAbortError) return { code: "internal", message: "A resposta foi interrompida." };
   return { code: "internal", message: "Falha interna do agente. Tente de novo; se repetir, avise quem administra o painel." };
