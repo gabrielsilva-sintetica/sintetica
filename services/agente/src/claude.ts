@@ -1,6 +1,6 @@
 // Porta para a API do Claude. O laço só conhece esta interface; o adaptador real usa o SDK oficial
 // e os testes usam um cliente falso. A chave vem do ambiente e nunca sai deste arquivo.
-import Anthropic from "@anthropic-ai/sdk";
+import Anthropic, { toFile } from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod";
 
@@ -17,6 +17,8 @@ export interface ClaudePort {
     schema?: z.ZodType,
     signal?: AbortSignal,
   ): Promise<{ message: Anthropic.Message; parsed: unknown }>;
+  /** Sobe um anexo na Files API (para o contêiner da execução de código) e devolve o `file_id`. Some nos testes. */
+  enviarArquivo?(dados: Uint8Array, nome: string, tipo: string): Promise<string>;
 }
 
 export function criarClaude(apiKey: string): ClaudePort {
@@ -38,6 +40,11 @@ export function criarClaude(apiKey: string): ClaudePort {
       }
       const message = await client.messages.create(params, opts);
       return { message, parsed: null };
+    },
+    async enviarArquivo(dados, nome, tipo) {
+      // expira em 7 dias: o anexo vale para a conversa, não fica guardado para sempre na conta
+      const f = await client.files.upload({ file: await toFile(Buffer.from(dados), nome, { type: tipo }), expires_in_seconds: 7 * 24 * 3600 });
+      return f.id;
     },
   };
 }

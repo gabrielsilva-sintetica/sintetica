@@ -25,6 +25,7 @@ import { ChatErrorState } from './components/ChatErrorState';
 import { ChatAviso } from './components/ChatAviso';
 import c from './chat.module.css';
 import { rotuloDaTela } from '@painel/ui';
+import type { ExtrasDaMensagem } from './lib/anexos';
 
 export interface ChatLayoutProps {
   /** Controles extras do cabeçalho (ex.: cenários da demonstração). */
@@ -46,7 +47,7 @@ export interface ChatLayoutProps {
   aviso?: AvisoDoChat | null;
   onFecharAviso?: () => void;
 
-  onEnviar: (texto: string) => void;
+  onEnviar: (texto: string, extras?: ExtrasDaMensagem) => void;
   onParar: () => void;
   onAprovar: (actionId: string) => Promise<void> | void;
   onRecusar: (actionId: string) => Promise<void> | void;

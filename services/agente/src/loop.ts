@@ -18,9 +18,10 @@ import type { Conhecimento } from "./distilla/base.ts";
 import { rodarDistilla } from "./distilla/laco.ts";
 import { NOME_DO_DISTILLA } from "./distilla/nomes.ts";
 import type { MemoriaPort } from "./memoria.ts";
+import { blocosDosAnexos, ferramentasDoServidor, type Anexo, type OpcoesDoTurno } from "./anexos.ts";
 
 export type EntradaDeMensagem =
-  | { kind: "user_text"; text: string }
+  | { kind: "user_text"; text: string; attachments?: Anexo[] | undefined }
   | { kind: "action_result"; action_id: string; decision: "approved" | "rejected" | "expired" | "failed"; detail?: string | undefined };
 
 export interface PedidoDeTurno {
@@ -31,6 +32,8 @@ export interface PedidoDeTurno {
   history?: readonly ItemDeHistorico[] | undefined;
   /** Gasto da conversa segundo o painel (fonte da verdade); o laço usa o maior entre este e o que contou. */
   threadSpentUsd?: number | undefined;
+  /** Opções desta mensagem: web, execução de código e esforço (anexos.ts). */
+  options?: OpcoesDoTurno | undefined;
 }
 
 export interface Dependencias {
@@ -54,6 +57,23 @@ const FERRAMENTAS = ferramentasParaApi();
 const AVISO_PERTO_DO_TETO = 0.8;
 
 export class ConversaOcupadaError extends Error {}
+
+/** O que a conversa já usou de ferramenta do servidor (o histórico com esses blocos exige a ferramenta declarada). */
+function ferramentasJaUsadas(trabalho: readonly Anthropic.MessageParam[]): { web: boolean; codigo: boolean } {
+  let web = false;
+  let codigo = false;
+  for (const m of trabalho) {
+    if (!Array.isArray(m.content)) continue;
+    for (const b of m.content) {
+      if (b.type === "container_upload") codigo = true;
+      if (b.type === "server_tool_use") {
+        if (b.name === "web_search" || b.name === "web_fetch") web = true;
+        else codigo = true;
+      }
+    }
+  }
+  return { web, codigo };
+}
 
 type BlocoDeResultado = Anthropic.ToolResultBlockParam;
 
@@ -223,6 +243,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
     }
   };
 
+  let precisaCodigo = false;
   // ---------- 1. mensagem de entrada -> bloco de usuário ----------
   const msg = pedido.message;
   let conteudo: Anthropic.ContentBlockParam[];
@@ -249,12 +270,29 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
     } else {
       conteudo = [{ type: "text", text: texto }];
     }
+    // anexos antes do texto (imagem e documento primeiro, como a API recomenda)
+    if (msg.attachments?.length) {
+      const arquivos = dep.claude.enviarArquivo ? { enviarArquivo: dep.claude.enviarArquivo.bind(dep.claude) } : undefined;
+      const r = await blocosDosAnexos(msg.attachments, arquivos);
+      conteudo = [...r.blocos, ...conteudo];
+      precisaCodigo = r.precisaCodigo;
+    }
   }
   trabalho.push({ role: "user", content: conteudo });
 
+  // Ferramentas do servidor: as opções desta mensagem e as que a conversa já usou (bloco de servidor ou arquivo no
+  // contêiner no histórico exige a ferramenta declarada de novo).
+  const usadas = ferramentasJaUsadas(trabalho);
+  const opcoes: OpcoesDoTurno = {
+    web: !!pedido.options?.web || usadas.web,
+    codigo: !!pedido.options?.codigo || usadas.codigo,
+    esforco: pedido.options?.esforco,
+  };
+  const ferramentasDoTurno: Anthropic.ToolUnion[] = [...FERRAMENTAS, ...ferramentasDoServidor(opcoes, precisaCodigo)];
+
   // ---------- 2. laço do manager ----------
   const manager = LAYERS.manager;
-  const esforco = esforcoDoManager(pedido.mode);
+  const esforco = opcoes.esforco ?? esforcoDoManager(pedido.mode);
   let semFerramentas = false;
 
   for (;;) {
@@ -273,7 +311,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
       model: manager.model,
       max_tokens: manager.maxTokens,
       system: blocosDeSistema(dep.base, "manager", config.cacheTtl),
-      tools: FERRAMENTAS,
+      tools: ferramentasDoTurno,
       ...(semFerramentas ? { tool_choice: { type: "none" as const } } : {}),
       messages: comMarcadorDeCache(trabalho, config.cacheTtl),
       output_config: { effort: esforco },

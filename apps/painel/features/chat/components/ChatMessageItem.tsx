@@ -6,9 +6,10 @@ import { ChatMessage } from '../types';
 import { SafeMarkdown } from '../lib/safe-markdown';
 import { ConfirmationCard } from './ConfirmationCard';
 import { ExecucoesDoVega } from './ExecucoesDoVega';
-import { User, FileCode, AlertCircle } from 'lucide-react';
+import { User, FileCode, AlertCircle, FileText } from 'lucide-react';
 import { VegaMarca } from '@painel/vega';
 import { BotaoOuvir, useFalando } from '../../../components/voz/Voz';
+import { ehImagem, tamanhoLegivel } from '../lib/anexos';
 import c from '../chat.module.css';
 
 interface ChatMessageItemProps {
@@ -59,6 +60,24 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
               aoVivo={message.status === 'streaming' || message.status === 'sending'}
             />
           )}
+
+          {message.anexos?.length ? (
+            <div className={c.anexosDaMensagem} data-testid="chat-message-anexos">
+              {message.anexos.map((a) =>
+                ehImagem(a.tipo) ? (
+                  <a key={a.url} className={c.anexoImagem} href={a.url} target="_blank" rel="noreferrer" title={a.nome}>
+                    <img src={a.url} alt={a.nome} loading="lazy" />
+                  </a>
+                ) : (
+                  <a key={a.url} className={c.anexoArquivo} href={a.url} target="_blank" rel="noreferrer">
+                    <FileText size={15} />
+                    <span>{a.nome}</span>
+                    {a.tamanho ? <span className={c.anexoDetalhe}>{tamanhoLegivel(a.tamanho)}</span> : null}
+                  </a>
+                ),
+              )}
+            </div>
+          ) : null}
 
           {message.content.trim() !== '' && (
             <div data-testid="chat-message-body" className={isUser ? c.textoVoce : c.textoVega}>

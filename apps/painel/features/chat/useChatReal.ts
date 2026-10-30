@@ -17,6 +17,7 @@ import {
 } from './lib/chat-api';
 import { ATIVIDADE_VAZIA, codigoDePacketDe, detalheDaAcao, novoTurno, reduzirTurno, statusDaConfirmacao, type EventoChat, type Turno } from './lib/eventos';
 import { executarTurno, servidorGravouSoOUsuario, servidorJaGravou } from './lib/turno';
+import type { ExtrasDaMensagem } from './lib/anexos';
 
 interface Antes {
   textoEnviado?: string;
@@ -387,8 +388,10 @@ export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string |
 
   // ------------------------------------------------------------ ações da tela
   const enviar = useCallback(
-    async (texto: string) => {
-      const limpo = texto.trim();
+    async (texto: string, extras?: ExtrasDaMensagem) => {
+      const anexos = extras?.anexos ?? [];
+      // só anexo: o pedido vira "veja o anexo" (o mesmo texto que a painel-api grava, para a recuperação achar)
+      const limpo = texto.trim() || (anexos.length === 1 ? 'Veja o anexo.' : anexos.length ? 'Veja os anexos.' : '');
       if (!limpo) return;
       setAviso(null);
       if (criando.current) await criando.current; // "Nova Conversa" acabou de ser clicada: usa a conversa que ela cria
@@ -408,17 +411,17 @@ export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string |
       const threadId = id;
       atualizarMensagens(threadId, (l) => [
         ...l,
-        { id: usuarioMsgId, role: 'user', content: limpo, timestamp: agora(), status: 'done' },
+        { id: usuarioMsgId, role: 'user', content: limpo, timestamp: agora(), status: 'done', ...(anexos.length ? { anexos } : {}) },
       ]);
       // Conversa de projeto: o pedido vai com o projeto como contexto (na tela aparece só o pedido).
       const projeto = threadsRef.current.find((t) => t.id === threadId)?.project;
       const paraOVega = projeto ? mensagemDoProjeto(limpo, { slug: projeto, nome: nomeDoProjetoRef.current?.(projeto) }) : limpo;
-      await rodarTurno(threadId, (sinal) => enviarMensagem(threadId, paraOVega, sinal), {
+      await rodarTurno(threadId, (sinal) => enviarMensagem(threadId, paraOVega, sinal, 'chat', extras), {
         antes,
         usuarioMsgId,
         reenviar: () => {
           atualizarMensagens(threadId, (l) => l.filter((m) => m.id !== usuarioMsgId));
-          void enviar(limpo);
+          void enviar(limpo, extras);
         },
       });
     },

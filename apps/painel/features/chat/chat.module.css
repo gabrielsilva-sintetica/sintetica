@@ -823,6 +823,213 @@
   flex: none;
 }
 
+/* anexos e opções (2026-10-30) */
+.compositorCaixa {
+  position: relative;
+}
+
+.compositorCaixa[data-arrastando] {
+  border-color: var(--accent-hi);
+  box-shadow: 0 0 0 1px var(--accent-hi), 0 18px 60px -16px rgba(168, 85, 247, 0.85);
+}
+
+.soltarAqui {
+  position: absolute;
+  inset: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed var(--accent-hi);
+  border-radius: calc(var(--radius-md) - 4px);
+  background: rgba(20, 8, 36, 0.82);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.anexosDoCampo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px 0;
+  list-style: none;
+}
+
+.anexoChip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  min-height: 44px;
+  padding: 5px 4px 5px 6px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.anexoChip[data-estado='erro'] {
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+.anexoMiniatura {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.anexoIcone {
+  flex: none;
+  margin: 0 4px;
+  color: var(--accent-hi);
+}
+
+.anexoChip[data-estado='erro'] .anexoIcone {
+  color: var(--danger);
+}
+
+.anexoTexto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.anexoNome {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.anexoDetalhe {
+  overflow: hidden;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.anexoChip[data-estado='erro'] .anexoDetalhe {
+  color: var(--danger);
+}
+
+.anexoBarra {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-glow), var(--accent-hi));
+  transform-origin: left;
+  transition: transform 160ms linear;
+}
+
+.anexoRemover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.anexoRemover:hover,
+.anexoRemover:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.compositorOpcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.botaoOpcao {
+  composes: botaoFino;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.botaoOpcao[aria-pressed='true'] {
+  border-color: var(--accent-hi);
+  background: rgba(168, 85, 247, 0.22);
+  color: var(--text-primary);
+  box-shadow: 0 0 14px -4px rgba(168, 85, 247, 0.8);
+}
+
+.botaoOpcao:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.seletorDeEsforco {
+  min-width: 132px;
+}
+
+/* anexos na mensagem enviada */
+.anexosDaMensagem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 4px;
+}
+
+.anexoImagem {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.anexoImagem img {
+  display: block;
+  max-width: 220px;
+  max-height: 180px;
+  object-fit: cover;
+}
+
+.anexoArquivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text-soft);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.anexoArquivo:hover,
+.anexoArquivo:focus-visible {
+  border-color: var(--accent-glow);
+  color: var(--text-primary);
+}
+
 .botaoParar {
   composes: botaoFino;
   color: var(--danger);
@@ -1168,6 +1375,26 @@
   }
   .compositorAcoes {
     margin-left: auto;
+  }
+  /* no celular as opções ficam só com o ícone; a linha quebra se precisar */
+  .compositorRodape {
+    flex-wrap: wrap;
+    padding-left: 10px;
+  }
+  .botaoOpcao span {
+    display: none;
+  }
+  .botaoOpcao {
+    min-width: 36px;
+    min-height: 36px;
+    justify-content: center;
+    padding: 0;
+  }
+  .seletorDeEsforco {
+    min-width: 0;
+  }
+  .anexoChip {
+    max-width: 100%;
   }
 
   .conversas {

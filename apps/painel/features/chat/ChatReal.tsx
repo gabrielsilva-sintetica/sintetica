@@ -67,7 +67,7 @@ export default function ChatReal() {
       transmitindo={c.transmitindo}
       aviso={c.aviso}
       onFecharAviso={c.fecharAviso}
-      onEnviar={(texto) => void c.enviar(texto)}
+      onEnviar={(texto, extras) => void c.enviar(texto, extras)}
       onParar={() => {
         interrompeu.current = true;
         c.parar();

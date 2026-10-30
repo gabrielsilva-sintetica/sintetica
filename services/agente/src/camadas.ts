@@ -4,7 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { PAPEIS } from "./papeis.ts";
 
 export type LayerName = "scout" | "worker" | "manager";
-export type Effort = "low" | "medium" | "high";
+export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 export type Mode = "chat" | "plan";
 
 export interface LayerSpec {

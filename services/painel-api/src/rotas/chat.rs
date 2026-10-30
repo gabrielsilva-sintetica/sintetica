@@ -1,7 +1,10 @@
 //! Chat do painel em `/v1/painel/chat/*` (contrato 06):
 //! - conversas: `GET/POST /threads`, `GET /threads/{id}`;
 //! - `GET /suggestions`: atalhos da tela vazia (acontecimentos do painel e pedidos repetidos, `sugestoes.rs`);
-//! - `POST /threads/{id}/messages`: repassa o SSE do serviço do agente (`POST {AGENTE_URL}/v1/chat/turn`);
+//! - `POST /threads/{id}/messages`: repassa o SSE do serviço do agente (`POST {AGENTE_URL}/v1/chat/turn`), com os
+//!   anexos (`attachments`) e as opções da mensagem (`options`: web, código, esforço);
+//! - `POST /anexos`: cria a URL assinada do Storage para o navegador subir um anexo direto (bucket público
+//!   `anexos-vega`, até 50 MB), sem passar pela Vercel nem pela API;
 //! - `POST /actions/{id}/approve | reject`: o clique do usuário. Só no `approve` a API executa a ação e cria o
 //!   comando (`acoes.rs`); depois chama o agente com `action_result`.
 //!
@@ -39,6 +42,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/suggestions", get(sugestoes))
         .route("/threads/{id}", get(ver_thread))
         .route("/threads/{id}/messages", post(enviar_mensagem))
+        .route("/anexos", post(assinar_anexo))
         .route("/actions/{id}/approve", post(aprovar))
         .route("/actions/{id}/reject", post(rejeitar))
 }
@@ -564,8 +568,111 @@ fn resposta_sse(fluxo: FluxoSse) -> Response {
 
 #[derive(Debug, Deserialize)]
 struct MensagemIn {
+    #[serde(default)]
     text: String,
     mode: Option<String>,
+    /// Anexos já no Storage (o navegador subiu pela URL assinada de `POST /anexos`).
+    #[serde(default)]
+    attachments: Vec<AnexoIn>,
+    /// Opções desta mensagem, repassadas ao agente como vieram (ele valida): web, codigo, esforco.
+    options: Option<Value>,
+}
+
+#[derive(Debug, Deserialize, serde::Serialize)]
+struct AnexoIn {
+    url: String,
+    nome: String,
+    #[serde(default)]
+    tipo: String,
+    #[serde(default)]
+    tamanho: i64,
+}
+
+const BUCKET_DE_ANEXOS: &str = "anexos-vega";
+/// Limite de arquivo do Storage no plano gratuito do Supabase.
+const MAX_ANEXO_BYTES: i64 = 50 * 1024 * 1024;
+
+#[derive(Deserialize)]
+struct PedidoDeAnexo {
+    nome: String,
+    #[serde(default)]
+    tipo: String,
+    tamanho: i64,
+}
+
+/// Nome de arquivo seguro para o caminho no Storage (mantém a extensão; o nome original segue no anexo).
+fn nome_no_storage(nome: &str) -> String {
+    let limpo: String = nome
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') { c } else { '-' })
+        .collect();
+    let limpo = limpo.trim_matches(|c| c == '-' || c == '.');
+    let limpo = if limpo.is_empty() { "arquivo" } else { limpo };
+    let n = limpo.chars().count();
+    limpo.chars().skip(n.saturating_sub(80)).collect()
+}
+
+/// URL assinada para o navegador subir o anexo direto no Storage, e o endereço público que vai na mensagem.
+async fn assinar_anexo(
+    State(state): State<AppState>,
+    Json(p): Json<PedidoDeAnexo>,
+) -> Result<Json<Value>, AppError> {
+    let nome = p.nome.trim();
+    if nome.is_empty() || nome.chars().count() > 300 {
+        return Err(AppError::ValidationFailed(
+            "O nome do anexo deve ter de 1 a 300 caracteres".to_string(),
+        ));
+    }
+    if p.tamanho <= 0 || p.tamanho > MAX_ANEXO_BYTES {
+        return Err(AppError::ValidationFailed(format!(
+            "Cada anexo pode ter até 50 MB (este tem {:.1} MB)",
+            p.tamanho as f64 / 1_048_576.0
+        )));
+    }
+    let (Some(base), Some(chave)) = (
+        state.config.radio.storage_url.as_deref(),
+        state.config.radio.storage_key.as_deref(),
+    ) else {
+        return Err(AppError::Unavailable(
+            "O Storage dos anexos não está configurado (SUPABASE_URL e SUPABASE_SERVICE_KEY)".to_string(),
+        ));
+    };
+    let caminho = format!(
+        "vega/{}/{}-{}",
+        chrono::Utc::now().format("%Y-%m"),
+        Uuid::new_v4().simple(),
+        nome_no_storage(nome)
+    );
+    let r = state
+        .http
+        .post(format!("{base}/storage/v1/object/upload/sign/{BUCKET_DE_ANEXOS}/{caminho}"))
+        .bearer_auth(chave)
+        .header("apikey", chave)
+        .json(&json!({}))
+        .timeout(std::time::Duration::from_secs(15))
+        .send()
+        .await
+        .map_err(|e| AppError::UpstreamFailed(format!("Storage: {e}")))?;
+    if !r.status().is_success() {
+        return Err(AppError::UpstreamFailed(format!(
+            "Storage recusou a URL do anexo (HTTP {})",
+            r.status().as_u16()
+        )));
+    }
+    let v: Value = r
+        .json()
+        .await
+        .map_err(|e| AppError::UpstreamFailed(format!("Storage: {e}")))?;
+    let assinada = v["url"].as_str().ok_or_else(|| {
+        AppError::UpstreamFailed("Storage não devolveu a URL assinada".to_string())
+    })?;
+    Ok(Json(json!({
+        "upload_url": format!("{base}/storage/v1{assinada}"),
+        "url": format!("{base}/storage/v1/object/public/{BUCKET_DE_ANEXOS}/{caminho}"),
+        "nome": nome,
+        "tipo": p.tipo,
+        "tamanho": p.tamanho,
+    })))
 }
 
 async fn enviar_mensagem(
@@ -578,7 +685,35 @@ async fn enviar_mensagem(
     let uid = id_de(&id, "Conversa")?;
     let m: MensagemIn = serde_json::from_slice(&corpo)
         .map_err(|e| AppError::ValidationFailed(format!("Corpo JSON inválido: {e}")))?;
+    if m.attachments.len() > 20 {
+        return Err(AppError::ValidationFailed(
+            "No máximo 20 anexos por mensagem".to_string(),
+        ));
+    }
+    // só anexo do bucket dos anexos (o agente baixa o que estiver aqui)
+    let prefixo_dos_anexos = state
+        .config
+        .radio
+        .storage_url
+        .as_deref()
+        .map(|b| format!("{b}/storage/v1/object/public/{BUCKET_DE_ANEXOS}/"));
+    if m.attachments.iter().any(|a| {
+        a.nome.trim().is_empty()
+            || prefixo_dos_anexos
+                .as_deref()
+                .is_none_or(|p| !a.url.starts_with(p))
+    }) {
+        return Err(AppError::ValidationFailed(
+            "Anexo inválido: suba pelo painel (POST /chat/anexos)".to_string(),
+        ));
+    }
     let texto = m.text.trim();
+    // mensagem só com anexo: o pedido vira "veja o anexo"
+    let texto = if texto.is_empty() && !m.attachments.is_empty() {
+        if m.attachments.len() == 1 { "Veja o anexo." } else { "Veja os anexos." }
+    } else {
+        texto
+    };
     if texto.is_empty() || texto.chars().count() > 20_000 {
         return Err(AppError::ValidationFailed(
             "A mensagem deve ter de 1 a 20000 caracteres".to_string(),
@@ -607,7 +742,8 @@ async fn enviar_mensagem(
     // Texto visível anterior (o agente só usa na partida a frio) e gasto da conversa, antes desta mensagem.
     let linhas = sqlx::query(
         r#"
-        SELECT role, (SELECT string_agg(b->>'text', E'\n') FROM jsonb_array_elements(content) b WHERE b->>'type' = 'text') AS texto
+        SELECT role, (SELECT string_agg(CASE WHEN b->>'type' = 'attachment' THEN '[anexo ' || (b->>'nome') || ': ' || (b->>'url') || ']' ELSE b->>'text' END, E'\n')
+                        FROM jsonb_array_elements(content) b WHERE b->>'type' IN ('text', 'attachment')) AS texto
           FROM painel.chat_messages WHERE thread_id = $1 AND role IN ('user', 'assistant')
          ORDER BY created_at DESC, id DESC LIMIT 40
         "#,
@@ -640,10 +776,17 @@ async fn enviar_mensagem(
         ),
         None => texto.to_string(),
     };
-    let pedido = json!({
-        "thread_id": uid, "message": { "kind": "user_text", "text": texto_ao_agente }, "mode": modo,
+    let mut mensagem = json!({ "kind": "user_text", "text": texto_ao_agente });
+    if !m.attachments.is_empty() {
+        mensagem["attachments"] = json!(m.attachments);
+    }
+    let mut pedido = json!({
+        "thread_id": uid, "message": mensagem, "mode": modo,
         "history": historico, "thread_spent_usd": gasto,
     });
+    if let Some(o) = &m.options {
+        pedido["options"] = o.clone();
+    }
     let resp = chamar_agente(&state, &sessao_do_navegador(&headers), &pedido).await?;
 
     // A mensagem só é guardada depois que o agente aceitou o turno (recusa por conversa ocupada não deixa lixo).
@@ -651,7 +794,13 @@ async fn enviar_mensagem(
         "INSERT INTO painel.chat_messages (thread_id, role, content, user_id) VALUES ($1, 'user', $2, $3)",
     )
     .bind(uid)
-    .bind(json!([{ "type": "text", "text": texto }]))
+    .bind({
+        let mut blocos = vec![json!({ "type": "text", "text": texto })];
+        blocos.extend(m.attachments.iter().map(|a| {
+            json!({ "type": "attachment", "url": a.url, "nome": a.nome, "tipo": a.tipo, "tamanho": a.tamanho })
+        }));
+        Value::Array(blocos)
+    })
     .bind(usuario.as_ref().map(|u| u.id))
     .execute(&state.pool)
     .await?;
@@ -821,5 +970,21 @@ mod testes_do_acumulador {
         assert_eq!(s["rounds"][0]["summary"], json!("3 achados"));
         // O texto corrido do subagente não entra no cartão gravado.
         assert!(!s.to_string().contains("pensando"));
+    }
+}
+
+#[cfg(test)]
+mod testes_dos_anexos {
+    use super::nome_no_storage;
+
+    #[test]
+    fn nome_no_storage_limpa_acentos_e_espacos_e_mantem_a_extensao() {
+        assert_eq!(nome_no_storage("Relatório de vendas.xlsx"), "Relat-rio-de-vendas.xlsx");
+        assert_eq!(nome_no_storage("../../etc/passwd"), "etc-passwd");
+        assert_eq!(nome_no_storage("???"), "arquivo");
+        let longo = format!("{}.pdf", "a".repeat(200));
+        let n = nome_no_storage(&longo);
+        assert_eq!(n.len(), 80);
+        assert!(n.ends_with(".pdf"));
     }
 }

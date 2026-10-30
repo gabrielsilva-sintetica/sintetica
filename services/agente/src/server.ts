@@ -13,7 +13,14 @@ const INTERVALO_PING_MS = 15_000;
 export const esquemaDoTurno = z.strictObject({
   thread_id: z.string().min(1).max(100),
   message: z.discriminatedUnion("kind", [
-    z.strictObject({ kind: z.literal("user_text"), text: z.string().min(1).max(20_000) }),
+    z.strictObject({
+      kind: z.literal("user_text"),
+      text: z.string().min(1).max(20_000),
+      attachments: z
+        .array(z.strictObject({ url: z.string().url().max(2000), nome: z.string().min(1).max(300), tipo: z.string().max(200), tamanho: z.number().int().min(0) }))
+        .max(20)
+        .optional(),
+    }),
     z.strictObject({
       kind: z.literal("action_result"),
       action_id: z.string().min(1).max(100),
@@ -24,6 +31,13 @@ export const esquemaDoTurno = z.strictObject({
   mode: z.enum(["chat", "plan"]).default("chat"),
   history: z.array(z.strictObject({ role: z.enum(["user", "assistant"]), text: z.string().max(20_000) })).max(200).optional(),
   thread_spent_usd: z.number().min(0).optional(),
+  options: z
+    .strictObject({
+      web: z.boolean().optional(),
+      codigo: z.boolean().optional(),
+      esforco: z.enum(["low", "medium", "high", "xhigh", "max"]).optional(),
+    })
+    .optional(),
 });
 
 function iguais(a: string, b: string): boolean {
@@ -140,7 +154,7 @@ export function criarServidor(dep: Dependencias): http.Server {
       const c = corpo.data;
       await executarTurno(
         dep,
-        { threadId: c.thread_id, sessionId, message: c.message, mode: c.mode, history: c.history, threadSpentUsd: c.thread_spent_usd },
+        { threadId: c.thread_id, sessionId, message: c.message, mode: c.mode, history: c.history, threadSpentUsd: c.thread_spent_usd, options: c.options },
         emit,
         ac.signal,
       );

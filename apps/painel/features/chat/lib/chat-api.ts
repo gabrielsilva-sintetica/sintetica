@@ -5,6 +5,7 @@ import { API_BASE, ApiError, apiList, apiRequest } from '@/lib/http';
 import { markMock } from '@/lib/mock-flag';
 import type { AcceptanceItem, ChatMessage, ChatThread, ConfirmationRequest, PacketPreview, SubagenteExecucao, ToolCallItem } from '../types';
 import { EXPIRA_EM_MS } from './eventos';
+import { anexosDoConteudo, opcoesParaAApi, type ExtrasDaMensagem } from './anexos';
 
 type Obj = Record<string, unknown>;
 const eObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -97,7 +98,8 @@ export function mapearConversaCompleta(o: Obj): ConversaCarregada {
     if (role !== 'user' && role !== 'assistant' && role !== 'system') continue;
     const texto = textoDeConteudo(m.content);
     const exec = role === 'assistant' ? execucoesDoConteudo(m.content) : { toolCalls: [], subagentes: [] };
-    if (!texto.trim() && exec.toolCalls.length === 0 && exec.subagentes.length === 0) continue;
+    const anexos = role === 'user' ? anexosDoConteudo(m.content) : [];
+    if (!texto.trim() && exec.toolCalls.length === 0 && exec.subagentes.length === 0 && anexos.length === 0) continue;
     const layer = str(m.layer);
     messages.push({
       id: str(m.id),
@@ -108,6 +110,7 @@ export function mapearConversaCompleta(o: Obj): ConversaCarregada {
       ...(layer === 'scout' || layer === 'worker' || layer === 'manager' ? { layer } : {}),
       ...(exec.toolCalls.length ? { toolCalls: exec.toolCalls } : {}),
       ...(exec.subagentes.length ? { subagentes: exec.subagentes } : {}),
+      ...(anexos.length ? { anexos } : {}),
     });
   }
 
@@ -223,8 +226,14 @@ export function enviarMensagem(
   texto: string,
   signal: AbortSignal,
   modo: 'chat' | 'plan' = 'chat',
+  extras?: ExtrasDaMensagem,
 ) {
-  return abrirSse(`chat/threads/${encodeURIComponent(threadId)}/messages`, { text: texto, mode: modo }, signal);
+  const options = opcoesParaAApi(extras?.opcoes);
+  return abrirSse(
+    `chat/threads/${encodeURIComponent(threadId)}/messages`,
+    { text: texto, mode: modo, ...(extras?.anexos?.length ? { attachments: extras.anexos } : {}), ...(options ? { options } : {}) },
+    signal,
+  );
 }
 
 export function decidirAcao(actionId: string, decisao: 'approve' | 'reject', signal: AbortSignal) {

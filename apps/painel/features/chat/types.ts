@@ -1,3 +1,4 @@
+import type { AnexoEnviado } from './lib/anexos';
 // Tipos da Feature de Chat do Painel A2A
 // Conforme Contratos 04 (packet), 06 (rotas/SSE), 07 (camadas/roteamento) e docs/integracoes/agente.md
 
@@ -133,6 +134,8 @@ export interface ChatMessage {
   subagentes?: SubagenteExecucao[];
   confirmation?: ConfirmationRequest;
   packet?: PacketPreview;
+  /** Arquivos que foram com a mensagem (lib/anexos.ts). */
+  anexos?: AnexoEnviado[];
 }
 
 export interface ChatThread {

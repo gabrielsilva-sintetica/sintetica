@@ -11,12 +11,15 @@
 - Fica no fim da fila, por ordem do Gabriel: as tarefas anteriores vêm antes.
 - Regras do Distilla (texto completo na T14): três geradores ao mesmo tempo (GPT, Antigravity com Banana e Omni, Grok Imagine), sempre o mini prompt-lens, ordem pensada, logos e brandbook no fluxo, download por link compartilhado e script, Antigravity adiantando por prompt, componente aplicado e utilizável, nenhuma trava de segurança sem perguntar.
 
+- Decisões do Gabriel (fechadas): pasta `agentes/distilla/`; agente próprio na API do Claude do Vega, invocado por ele; o Vega passa o contexto e o Distilla busca no próprio repositório; só o útil da BASE do Vega vai para a dele; `toolkits/` vira pacote; o Vega o atribui aos projetos.
+- Escopo novo: polimento 5x ao fim de cada execução, logo no GPT dentro da identidade da Sintetica, máscara do Vega nas execuções do chat e o Distilla aparecendo como subagente.
+
 ## 3. O que aprendi
 - O `C:\dev\aprendizado_frontend` ocupa 1,9 GB no disco, mas o pacote do Git tem ~1,5 MiB: o `git subtree add` traz só o que é rastreado.
 
 ## 4. Como continuar
 1. Terminar o resto da fila do D1.
-2. Antes da T14, decidir com o Gabriel: a pasta, o que sai da BASE geral para a do Distilla e se `toolkits/` vira pacote.
+2. Executar a T14 com as decisões já fechadas (não perguntar de novo).
 
 ## 5. Pendências e riscos
 - Nenhuma além da T14.

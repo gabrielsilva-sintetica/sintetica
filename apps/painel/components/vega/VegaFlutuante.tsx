@@ -12,14 +12,18 @@
 // Conversa por voz (2026-10-30): "Conversar com o Vega" num cliente ou numa nave da carta comercial abre uma conversa
 // nova presa àquele foco; o Vega fala cada resposta e o microfone reabre sozinho quando ele termina, e fecha no
 // silêncio (o turno vai sozinho). Encerrar, ou ficar calado, volta ao normal.
+// Anexos (2026-10-30): clipe, colar e arrastar como no Chat (mesmo hook); as opções (web, código, esforço) são as
+// lembradas no compositor do Chat.
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { itemDaRota, secaoDaRota } from '@painel/ui';
 import { VegaMarca, useVega } from '@painel/vega';
-import { ArrowUpRight, AudioLines, ExternalLink, Plus, Send, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowUpRight, AudioLines, ExternalLink, Paperclip, Plus, Send, Volume2, VolumeX, X } from 'lucide-react';
 import { criarConversa, enviarMensagem, lerConversa } from '../../features/chat/lib/chat-api';
 import { executarTurno } from '../../features/chat/lib/turno';
+import { lerOpcoes, opcoesSaoPadrao, type ExtrasDaMensagem } from '../../features/chat/lib/anexos';
+import { ChipsDeAnexos, colarArquivos, useAnexosDoCampo, useSoltarArquivos } from '../../features/chat/components/AnexosDoCampo';
 import { SafeMarkdown } from '../../features/chat/lib/safe-markdown';
 import {
   EVENTO_ABRIR_VEGA,
@@ -107,6 +111,9 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
   const [texto, setTexto] = useState('');
   const [rodando, setRodando] = useState(false);
+  const anexosDoCampo = useAnexosDoCampo();
+  const soltar = useSoltarArquivos(anexosDoCampo.adicionar);
+  const arquivoRef = useRef<HTMLInputElement | null>(null);
   const [som, setSom] = useState(true);
   const [agente, setAgente] = useState<AgenteEmFoco | null>(null);
   // conversa por voz: o foco fica preso mesmo que a tela mude; `vozAtiva` liga o vaivém fala ↔ microfone
@@ -327,8 +334,10 @@ export function VegaFlutuante({ rota }: { rota: string }) {
   }
 
   async function enviar(pedido: string) {
-    const limpo = pedido.trim();
-    if (!limpo || rodando) {
+    const enviados = anexosDoCampo.subindoAgora() ? [] : anexosDoCampo.enviados();
+    // só anexo: o pedido vira "veja o anexo" (o mesmo texto que a painel-api grava)
+    const limpo = pedido.trim() || (enviados.length === 1 ? 'Veja o anexo.' : enviados.length ? 'Veja os anexos.' : '');
+    if (!limpo || rodando || anexosDoCampo.subindoAgora()) {
       if (limpo) setTexto(limpo); // o Vega ainda responde: o ditado fica no campo
       return;
     }
@@ -338,7 +347,15 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     tocarSom('enviar');
     vega.sinalizar('pensando', null);
     const idDaResposta = `r-${Date.now()}`;
-    setMensagens((m) => [...m, { id: `u-${Date.now()}`, papel: 'user', texto: limpo }, { id: idDaResposta, papel: 'assistant', texto: '' }]);
+    const opcoes = lerOpcoes();
+    const extras: ExtrasDaMensagem | undefined =
+      enviados.length || !opcoesSaoPadrao(opcoes)
+        ? { ...(enviados.length ? { anexos: enviados } : {}), ...(opcoesSaoPadrao(opcoes) ? {} : { opcoes }) }
+        : undefined;
+    anexosDoCampo.limpar();
+    const comAnexos = enviados.length ? `${limpo}
+Anexos: ${enviados.map((a) => a.nome).join(', ')}` : limpo;
+    setMensagens((m) => [...m, { id: `u-${Date.now()}`, papel: 'user', texto: comAnexos }, { id: idDaResposta, papel: 'assistant', texto: '' }]);
     const c = new AbortController();
     controle.current = c;
     let erro: string | null = null;
@@ -359,7 +376,7 @@ export function VegaFlutuante({ rota }: { rota: string }) {
       }
       const mensagem = montarMensagemComContexto(limpo, { rota, tela, secao: secao?.label }, agente ? focoDoAgente(agente) : focoEfetivo, vozAtivaRef.current);
       const desfecho = await executarTurno(
-        (sinal) => enviarMensagem(id!, mensagem, sinal),
+        (sinal) => enviarMensagem(id!, mensagem, sinal, 'chat', extras),
         (ev) => {
           if (ev.tipo === 'texto') {
             resposta += ev.texto;
@@ -552,16 +569,40 @@ export function VegaFlutuante({ rota }: { rota: string }) {
               {ditado.estado === 'parado' ? <ErroDoDitado erro={ditado.erro} /> : null}
             </div>
           ) : null}
+          <ChipsDeAnexos anexos={anexosDoCampo.anexos} aoRemover={anexosDoCampo.remover} />
           <form
             className={estilos.envio}
+            data-arrastando={soltar.arrastando || undefined}
+            {...soltar.props}
             onSubmit={(e) => {
               e.preventDefault();
               void enviar(texto);
             }}
           >
+            <input
+              ref={arquivoRef}
+              type="file"
+              multiple
+              hidden
+              onChange={(e) => {
+                if (e.target.files) anexosDoCampo.adicionar(e.target.files);
+                e.target.value = '';
+              }}
+            />
+            <button
+              type="button"
+              className={estilos.anexar}
+              onClick={() => arquivoRef.current?.click()}
+              disabled={anexosDoCampo.cheio}
+              aria-label="Anexar arquivos (imagem, PDF, texto, código, planilha, documento; até 50 MB cada)"
+              title="Anexar (também dá para arrastar ou colar)"
+            >
+              <Paperclip size={16} />
+            </button>
             <textarea
               className={estilos.campo}
               value={texto}
+              onPaste={(e) => colarArquivos(e, anexosDoCampo.adicionar)}
               onChange={(e) => setTexto(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -574,7 +615,12 @@ export function VegaFlutuante({ rota }: { rota: string }) {
               aria-label="Mensagem para o Vega"
             />
             <BotaoDoMicrofone ditado={microfone} />
-            <button type="submit" className={estilos.enviar} disabled={rodando || !texto.trim()} aria-label="Enviar ao Vega">
+            <button
+              type="submit"
+              className={estilos.enviar}
+              disabled={rodando || anexosDoCampo.subindo || (!texto.trim() && !anexosDoCampo.prontos)}
+              aria-label={anexosDoCampo.subindo ? 'Esperando os anexos subirem' : 'Enviar ao Vega'}
+            >
               <Send size={16} />
             </button>
           </form>

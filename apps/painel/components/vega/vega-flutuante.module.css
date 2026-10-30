@@ -220,6 +220,30 @@
   color: #fff;
   box-shadow: 0 0 18px -6px var(--accent-glow);
 }
+.anexar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+.anexar:hover,
+.anexar:focus-visible {
+  border-color: var(--accent-glow);
+  color: var(--text-primary);
+}
+.anexar:disabled {
+  opacity: 0.4;
+}
+.envio[data-arrastando] {
+  background: rgba(168, 85, 247, 0.14);
+  box-shadow: inset 0 0 0 1px var(--accent-hi);
+}
 .enviar:disabled {
   opacity: 0.4;
   box-shadow: none;
