@@ -104,6 +104,7 @@ Exemplo real (agente antigo, ainda sem guia registrada):
 - **Lead time** da tarefa: criada → entregue (`status = done`). **Cycle time**: iniciada → entregue. **Demanda**: criada → última tarefa entregue dela.
 - Os `0.0` de hoje vêm de tarefas registradas já prontas. Com o Grok gravando o horário real (`a2a tempo`), os números passam a medir trabalho de verdade.
 - Dias no fuso de Brasília.
+- `runs.active_now` segue a regra do "ao vivo" do painel: execução aberta com sinal nas últimas 12 h. As abertas há mais tempo sem sinal vêm em `runs.stale_open`; mostre como "esquecidas", não como ativas.
 
 ## 4. O que cada bot grava (para as páginas terem dado)
 `a2a bot agente upsert … --metadados '{...}'` (CLI 1.4.0):
