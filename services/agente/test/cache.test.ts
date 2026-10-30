@@ -1,6 +1,9 @@
 // Cache de prompt: TTL por camada, marcador do histórico, blocos do Distilla e o renovador da BASE.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { comMarcadorDeCache, RenovadorDeCache } from "../src/cache.ts";
 import { ttlDaCamada } from "../src/camadas.ts";
 import { blocosDoPedido } from "../src/distilla/laco.ts";
@@ -64,16 +67,40 @@ describe("cache: renovador da BASE", () => {
   }
   const prefixo = { model: "claude-opus-5-5", system: [{ type: "text" as const, text: "BASE" }], tools: [] };
 
-  it("renova com chamada mínima no mesmo prefixo e para depois da janela sem uso", async () => {
+  it("renova sem saída no mesmo prefixo e para depois da janela sem uso", async () => {
     const { r, claude, andar } = montar();
     r.usar("vega-manager", prefixo);
-    for (let i = 0; i < 6; i++) await andar(50 * 60 * 1000);
-    // 3 h de janela: renova em 50, 100, 150 min; em 200 min já passou da janela e deixa expirar.
-    assert.equal(r.renovacoes, 3);
+    for (let i = 0; i < 9; i++) await andar(50 * 60 * 1000);
+    // 6 h de janela: renova em 50, 100, ..., 350 min (7 vezes); em 400 min já passou da janela e deixa expirar.
+    assert.equal(r.renovacoes, 7);
     const c = claude.completes[0]!.params as { model: string; max_tokens: number; system: unknown; messages: unknown[] };
     assert.equal(c.model, "claude-opus-5-5");
     assert.deepEqual(c.system, prefixo.system);
-    assert.equal(c.max_tokens, 8);
+    assert.equal(c.max_tokens, 0);
+  });
+
+  it("depois de reiniciar, retoma só o mesmo prefixo e só com o cache ainda vivo", () => {
+    const arquivoDeEstado = path.join(mkdtempSync(path.join(tmpdir(), "cache-")), "estado.json");
+    let agora = 1_000_000;
+    const agendados: number[] = [];
+    const novo = () =>
+      new RenovadorDeCache({
+        claude: new ClaudeFalso(() => ({ content: [], usage: {} })),
+        log: logSilencioso,
+        agora: () => agora,
+        agendar: (_fn, ms) => (agendados.push(ms), 1 as unknown as ReturnType<typeof setTimeout>),
+        cancelar: () => {},
+        arquivoDeEstado,
+      });
+    novo().usar("vega-manager", prefixo);
+    agora += 20 * 60 * 1000; // deploy 20 min depois do uso
+    agendados.length = 0;
+    assert.equal(novo().retomar("vega-manager", prefixo), true);
+    assert.equal(agendados[0], 30 * 60 * 1000, "renova quando completar 50 min do último toque");
+    const outra = { ...prefixo, system: [{ type: "text" as const, text: "BASE NOVA" }] };
+    assert.equal(novo().retomar("vega-manager", outra), false, "prefixo mudou: não renova à toa");
+    agora += 60 * 60 * 1000; // cache já venceu
+    assert.equal(novo().retomar("vega-manager", prefixo), false);
   });
 
   it("uso real adia a renovação (não renova à toa logo depois de uma chamada)", async () => {

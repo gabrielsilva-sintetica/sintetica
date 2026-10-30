@@ -56,5 +56,5 @@ Ordem (não inverter):
 - Completude acima de rapidez; escopo exato; não inventar regra (opinião do agente vai rotulada).
 - Gabriel não digita comandos de terminal: o agente propõe curto, ele confirma, o agente executa (quando R7 permite).
 - Criar recurso ou fazer deploy em provedor externo (Vercel, GitHub, nuvem): **perguntar a conta** e confirmar a ação, mesmo dentro de tarefa aprovada.
-- Segredos nunca em MD, packet, log ou chat; só nomes de variáveis.
+- Acessos e segredos: no cofre do painel (`painel.acessos`, `a2a acesso`) e nos `.env`; nos MDs, o rótulo ou o nome da variável.
 - Dado de cliente nunca no núcleo de um método (`[SLOT]`).

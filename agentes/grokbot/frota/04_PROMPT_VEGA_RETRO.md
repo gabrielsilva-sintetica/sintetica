@@ -16,7 +16,7 @@ O Vega roda no Fly, dentro do painel. Se ele mesmo mudar o próprio código e pu
    - agentes/grokbot/frota/00_METODO_DA_FROTA.md;
    - CLAUDE.md e processo/;
    - services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md, seção 4: como mexer no painel e publicar.
-   Instale ou atualize a CLI (versão 1.3.1 ou maior).
+   Instale ou atualize a CLI (versão 1.8.0 ou maior).
 3. Registre-se: a2a bot registrar --papel vega_retro --nome "VEGA Retro" --secao "Painel de Controle VEGA" --ref <link deste bot>.
 4. Escuta: crie você mesmo, sem perguntar, a rotina do Grok "Ciclo A2A grok-vega-retro", a cada 5 minutos (o menor intervalo do Grok; sem rotina, nenhum bot escuta entre uma conversa e outra). Instrução da rotina: carregar ~/.sintetica/grok-bots/.env.grok-vega-retro; git pull da main; a2a comandos (só os seus); a2a ack acked em até 60 s; executar cada comando como VEGA Retro (self_update, com a2a aviso antes e depois); a2a responder --comando <id> e a2a ack done ou failed; a2a fila reenviar; sem comando, silêncio. Depois de criar, rode um ciclo na hora.
 5. Emita: a2a evento --type run_started --summary "VEGA Retro conectado e escutando".

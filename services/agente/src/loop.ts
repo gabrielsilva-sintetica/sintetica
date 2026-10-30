@@ -54,7 +54,7 @@ export interface Dependencias {
 
 // Lista de ferramentas calculada uma vez, com as do servidor sempre junto: mesma ordem e mesmos bytes em toda chamada
 // de toda conversa (as ferramentas vêm antes do system no prefixo; mudar a lista regravava a BASE inteira).
-const FERRAMENTAS: Anthropic.ToolUnion[] = [...ferramentasParaApi(), ...FERRAMENTAS_DO_SERVIDOR];
+export const FERRAMENTAS: Anthropic.ToolUnion[] = [...ferramentasParaApi(), ...FERRAMENTAS_DO_SERVIDOR];
 const AVISO_PERTO_DO_TETO = 0.8;
 
 export class ConversaOcupadaError extends Error {}
@@ -306,6 +306,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
       return;
     }
     await registrarCusto("manager", resposta, false);
+    // o mesmo prefixo da chamada: a lista de ferramentas é uma só, então há uma só entrada de cache do Vega
     dep.renovador?.usar("vega-manager", { model: manager.model, system: params.system as Anthropic.TextBlockParam[], tools: FERRAMENTAS });
 
     trabalho.push({ role: "assistant", content: resposta.content });

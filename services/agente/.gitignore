@@ -1,7 +1,5 @@
 node_modules/
 dist/
-# BASE gerada pelo script `npm run base:build` a partir dos MDs da raiz (não versionada)
-base/BASE.txt
-base/BASE.meta.json
-base/DISTILLA_BASE.txt
+# As BASEs (base/BASE.txt, base/BASE.meta.json, base/DISTILLA_BASE.txt) são VERSIONADAS e congeladas: o prefixo em
+# cache só muda com `npm run cache:atualizar` + commit. O índice do Distilla é montado no deploy (não vai ao cache).
 base/DISTILLA_CONHECIMENTO.json

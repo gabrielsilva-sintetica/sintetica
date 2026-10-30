@@ -33,7 +33,9 @@ WORKDIR /repo/services/agente
 COPY services/agente/tsconfig.json services/agente/tsconfig.build.json ./
 COPY services/agente/src ./src
 COPY services/agente/scripts ./scripts
-RUN npm run build && npm run base:build
+# BASEs congeladas (versionadas): o deploy não remonta o prefixo em cache, só o índice do Distilla
+COPY services/agente/base ./base
+RUN npm run build && npm run base:build -- --manter-congelada
 
 FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production

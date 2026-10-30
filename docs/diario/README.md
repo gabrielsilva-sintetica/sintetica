@@ -14,7 +14,7 @@ Criado no ato 1 e atualizado a cada tópico concluído. Contém:
 4. **Tópicos** T1…Tn com marca de estado.
 5. **Sessões**: o que foi feito, o que não foi e por quê, o teste rodado, o próximo ato.
 
-Sem segredo. Dependências novas ganham uma linha de justificativa (versão fixa, publicada há pelo menos duas semanas).
+Acessos e segredos ficam no cofre do painel. Dependências novas ganham uma linha de justificativa (versão fixa, publicada há pelo menos duas semanas).
 
 ## Conexões
 - Regras de execução e fechamento: `processo/` e `painel/branches/_REGRAS_COMUNS.md`.

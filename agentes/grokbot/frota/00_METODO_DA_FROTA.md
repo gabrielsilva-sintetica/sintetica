@@ -109,10 +109,18 @@ Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|
   - (A) API v1;
   - (B) navegador logado em `cursor.com/agents`;
   - (C) CLI local `agent` numa worktree da máquina do Grok: `git worktree add /workspace/sintetica-wt/<branch> origin/main -b cursor/<frente>`, depois `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"`, e o agente faz commit e push.
-  Padrão: A, que dá id e estado e não abre PR sozinho. Com incidente nos Cloud Agents em `status.x.ai`, use C e registre o agente com `--tipo terminal`. Pelo navegador (B), o Cloud Agent abre PR para a main sozinho: desligue "Create PRs" ou feche o PR. Rodada 8, de 30/10 à tarde: A, B e Origin funcionaram.
+  Padrão: A, que dá id e estado e não abre PR sozinho. Com incidente nos Cloud Agents em `status.x.ai`, use C e registre o agente com `--tipo terminal`. Pelo navegador (B), o Cloud Agent sempre abre PR para a main: a opção "Create PRs" saiu da tela (rodada 9). Feche o PR depois de conferir a branch, ou prefira a API. Rodadas 8 e 9 (30/10): A, B, C, Origin e DeepSeek funcionaram; na 9, as cinco camadas rodaram em paralelo em 1 min 50 s.
   O resultado sempre volta pelo GitHub: quem continua faz `git fetch origin` e abre uma worktree da branch do agente.
-- O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pelo **"New Chat" da lateral do Origin** (abre `cursor.com/agents` com o repositório e a main já escolhidos; o botão "Ask Cursor" e o Ctrl+I saíram da página em 30/10). O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
+- O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pelo **"New Chat" da lateral do Origin**, ou direto em `cursor.com/agents` com `sintetica/main` (o New Chat leva para lá; o botão "Ask Cursor" e o Ctrl+I saíram da página em 30/10). O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
 - Detalhes: `docs/integracoes/cursor.md`.
+
+## 7a. Manual de Bordo (camadas)
+Todo bot lê `docs/integracoes/manual-de-bordo.md` antes de abrir agentes. Ele traz:
+- as camadas (Diretores, Gerentes, Agentes, Fábricas, Workers);
+- a ordem de decisão (texto vai ao DeepSeek, repositório pontual ao Origin, código em branch à Fábrica Cursor Cloud…);
+- o trabalho simultâneo.
+
+A ficha viva de cada ferramenta: `a2a manual [--camada worker]`. Cada agente registrado já ganha a camada pelo tipo. O chat do Origin é worker `origin_web`; o Cursor Cloud é fábrica.
 
 ## 7b. Tempo e velocidade (o Grok absorve e calcula)
 O painel mede a velocidade real a partir do que os bots gravam: `GET /v1/painel/metrics/speed`, ou `a2a metricas --dias 7`. Os dados vêm em minutos, com mediana (p50) e p90, e `null` quando não há amostra.
@@ -160,5 +168,5 @@ O GPT entra na suíte de agentes de desktop, junto do Claude Code e do Antigravi
 - **Nomes (R12):** seção 5.
 - **Repositório e sistema de cliente:** só leitura, salvo pedido expresso do Gabriel no comando.
 - **Logins (regra do Gabriel):** NUNCA janela anônima, nunca logout de nenhuma conta, nem logout para trocar de conta: use outro perfil normal do Chrome (ou "Adicionar conta" do Google). Detalhes em `06_LOGINS_DA_MAQUINA.md`.
-- **Segredo:** valor de chave só em `.env` fora do Git; nos MDs, nos eventos e nas mensagens vai só o nome da variável.
+- **Acessos:** salve sempre login, senha, 2FA, token e chave no cofre do painel (`a2a acesso gravar`, no Supabase, com o Vault) e no `.env`. Antes de pedir um login ao Gabriel, leia o cofre (`a2a acesso listar`).
 - **Falha:** ferramenta ou login que falhar vira `a2a evento --type blocked` na hora, com o comando que falhou. O que exige o corpo do Gabriel (2FA, senha de administrador) vai para ele direto, numa frase.

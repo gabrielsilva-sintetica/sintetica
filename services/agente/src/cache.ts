@@ -1,7 +1,12 @@
 // Cache de prompt do Vega e do Distilla (as duas "APIs" do painel, na mesma conta do Claude).
 // 1) marcador de histórico: o último bloco da conversa vira ponto de cache (leitura incremental das voltas);
-// 2) renovador: enquanto houver uso, a BASE (ferramentas + system) é renovada antes de expirar com uma chamada mínima,
-//    que custa só a leitura do cache (~1/40 de regravar a BASE com TTL de 1 h). Para depois de `janela` sem uso real.
+// 2) renovador: enquanto houver uso, a BASE (ferramentas + system) é renovada antes de expirar com uma chamada sem
+//    saída (`max_tokens: 0`), que custa só a leitura do cache (~1/40 de regravar a BASE com TTL de 1 h). Para depois de
+//    `janela` sem uso real. Aquece exatamente o prefixo da chamada real (as mesmas ferramentas) e guarda o estado num
+//    arquivo do volume: depois de um deploy (a máquina reinicia), retoma a renovação se o prefixo continua o mesmo.
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import type Anthropic from "@anthropic-ai/sdk";
 import { controleDeCache, custoUsd, normalizarUso } from "./camadas.ts";
 import type { ClaudePort } from "./claude.ts";
@@ -29,8 +34,17 @@ export interface PrefixoDeCache {
 interface Entrada {
   prefixo: PrefixoDeCache;
   ultimoUso: number;
+  /** última vez que o cache foi lido ou gravado (uso real ou renovação): o TTL de 1 h conta daqui */
+  ultimoToque: number;
   timer: ReturnType<typeof setTimeout> | null;
 }
+
+/** Impressão digital do prefixo (modelo, system e ferramentas): retomar só quando é o mesmo de antes do reinício. */
+export function digitalDoPrefixo(p: PrefixoDeCache): string {
+  return createHash("sha256").update(JSON.stringify([p.model, p.system, p.tools ?? null])).digest("hex").slice(0, 16);
+}
+
+type EstadoSalvo = Record<string, { digital: string; ultimoUso: number; ultimoToque: number }>;
 
 export interface OpcoesDoRenovador {
   claude: ClaudePort;
@@ -42,13 +56,19 @@ export interface OpcoesDoRenovador {
   agora?: () => number;
   agendar?: (fn: () => void, ms: number) => ReturnType<typeof setTimeout>;
   cancelar?: (t: ReturnType<typeof setTimeout>) => void;
+  /** Arquivo onde o estado das renovações sobrevive ao reinício da máquina (volume do Fly). Sem ele, não guarda. */
+  arquivoDeEstado?: string | undefined;
 }
 
 export const INTERVALO_DE_RENOVACAO_MS = 50 * 60 * 1000;
-export const JANELA_DE_USO_MS = 3 * 60 * 60 * 1000;
+/** 6 h: cada renovação custa ~US$ 0,04 (leitura da BASE); regravar a BASE custa ~US$ 1,50. */
+export const JANELA_DE_USO_MS = 6 * 60 * 60 * 1000;
+/** TTL do cache longo. */
+const TTL_MS = 60 * 60 * 1000;
 
 export class RenovadorDeCache {
-  readonly #o: Required<Omit<OpcoesDoRenovador, "claude" | "log">> & Pick<OpcoesDoRenovador, "claude" | "log">;
+  readonly #o: Required<Omit<OpcoesDoRenovador, "claude" | "log" | "arquivoDeEstado">> &
+    Pick<OpcoesDoRenovador, "claude" | "log" | "arquivoDeEstado">;
   readonly #entradas = new Map<string, Entrada>();
   /** Renovações feitas (para teste e log). */
   renovacoes = 0;
@@ -72,9 +92,51 @@ export class RenovadorDeCache {
   usar(chave: string, prefixo: PrefixoDeCache): void {
     const e = this.#entradas.get(chave);
     if (e?.timer) this.#o.cancelar(e.timer);
-    const nova: Entrada = { prefixo, ultimoUso: this.#o.agora(), timer: null };
+    const agora = this.#o.agora();
+    const nova: Entrada = { prefixo, ultimoUso: agora, ultimoToque: agora, timer: null };
     this.#entradas.set(chave, nova);
     this.#agendar(chave, nova);
+    this.#salvar();
+  }
+
+  /**
+   * Depois de reiniciar (deploy): se o arquivo de estado diz que este mesmo prefixo foi usado dentro da janela e o
+   * cache ainda não expirou, volta a renová-lo antes de vencer. Prefixo diferente (a BASE ou as ferramentas mudaram)
+   * ou cache já vencido: não faz nada (renovar seria regravar a BASE sem ninguém pedir). Devolve se retomou.
+   */
+  retomar(chave: string, prefixo: PrefixoDeCache): boolean {
+    const salvo = this.#ler()[chave];
+    const agora = this.#o.agora();
+    if (!salvo || salvo.digital !== digitalDoPrefixo(prefixo)) return false;
+    if (agora - salvo.ultimoUso > this.#o.janelaMs || agora - salvo.ultimoToque > TTL_MS - 60_000) return false;
+    const e: Entrada = { prefixo, ultimoUso: salvo.ultimoUso, ultimoToque: salvo.ultimoToque, timer: null };
+    this.#entradas.set(chave, e);
+    const espera = Math.max(30_000, salvo.ultimoToque + this.#o.intervaloMs - agora);
+    e.timer = this.#o.agendar(() => void this.#renovar(chave, e), espera);
+    this.#o.log.info("cache_retomado", { chave, renova_em_s: Math.round(espera / 1000) });
+    return true;
+  }
+
+  #ler(): EstadoSalvo {
+    if (!this.#o.arquivoDeEstado) return {};
+    try {
+      return JSON.parse(readFileSync(this.#o.arquivoDeEstado, "utf8")) as EstadoSalvo;
+    } catch {
+      return {};
+    }
+  }
+
+  #salvar(): void {
+    const arq = this.#o.arquivoDeEstado;
+    if (!arq) return;
+    const estado: EstadoSalvo = { ...this.#ler() };
+    for (const [chave, e] of this.#entradas) estado[chave] = { digital: digitalDoPrefixo(e.prefixo), ultimoUso: e.ultimoUso, ultimoToque: e.ultimoToque };
+    try {
+      mkdirSync(path.dirname(arq), { recursive: true });
+      writeFileSync(arq, JSON.stringify(estado));
+    } catch (err) {
+      this.#o.log.warn("cache_estado_nao_gravado", { tipo: err instanceof Error ? err.name : "desconhecido" });
+    }
   }
 
   parar(): void {
@@ -97,12 +159,15 @@ export class RenovadorDeCache {
     try {
       const r = await this.#o.claude.complete({
         model: e.prefixo.model,
-        max_tokens: 8,
+        // sem saída: só lê (e assim renova) o prefixo em cache
+        max_tokens: 0,
         system: e.prefixo.system,
         ...(e.prefixo.tools ? { tools: e.prefixo.tools } : {}),
         messages: [{ role: "user", content: "." }],
       });
       this.renovacoes++;
+      e.ultimoToque = this.#o.agora();
+      this.#salvar();
       const uso = normalizarUso(r.message.usage);
       this.#o.log.info("cache_renovado", {
         chave,

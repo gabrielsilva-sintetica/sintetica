@@ -32,7 +32,7 @@ Orçamento: JS da rota de login ≤ 90 KB gz; rotas de dados ≤ 170 KB gz de JS
 6. **Execuções / Eventos** — fluxo ao vivo (SSE) com filtro e detalhe do `progress`.
 7. **Colab** — jobs, sessão, CU usados, link do log.
 8. **Continuidade** — MDs estruturados por projeto, com busca; botão "retomar com outro agente".
-9. **Conexões** — APIs, MCPs, CLIs, webhooks: saúde, MD de cada uma, nome do segredo (nunca o valor).
+9. **Conexões** — APIs, MCPs, CLIs, webhooks: saúde, MD de cada uma, nome do segredo (o valor fica no cofre do painel).
 10. **Custos** — por camada, modelo e dia; cache lido; teto da conversa.
 Responsivo (celular lê; desktop opera). Estados vazios, carregando e erro desenhados (não texto cru).
 

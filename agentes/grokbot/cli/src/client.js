@@ -326,4 +326,9 @@ export class A2AClient {
   upsertWorker(p) { return this._dados('upsert_worker', p); }
   radioPendentes(p = {}) { return this._dados('radio_pendentes', p); }
   radioGravar(p) { return this._dados('radio_gravar', p); }
+  manualDeBordo(p = {}) { return this._dados('list_manual_de_bordo', p); }
+  // Cofre de acessos (2026-10-30): logins, senhas (no Vault), 2FA e tutorial de uso de cada serviço.
+  acessoGravar(p) { return this._dados('acesso_gravar', p); }
+  acessoLer(p) { return this._dados('acesso_ler', p); }
+  acessoListar(p = {}) { return this._dados('acesso_listar', p); }
 }

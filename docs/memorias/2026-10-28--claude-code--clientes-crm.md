@@ -37,7 +37,7 @@
 - Vários chats publicando a Vercel: quem publica da main sem a branch do outro tira telas do ar. Levar a main para frente por fast-forward (`git push origin HEAD:main` depois de juntar `origin/main`) logo depois de publicar, e avisar os irmãos para `git pull`.
 - **Publicar a interface = push na main** (integração GitHub da Vercel). O "Ignored Build Step" está em `apps/painel/scripts/vercel-ignorar.sh`: compara com o último deploy bem-sucedido e sempre devolve 0 ou 1. Não usar `infra/deploy-web.sh` sem necessidade (o Gabriel reclamou do processamento à toa).
 - Os testes da API (`cargo test`) gravam conexões de mentira (`github-ruim-exp-…`, vencidas em 2020) no Postgres local `crm-api-pg`, e a faixa "Chave vencida" da tela local lê essas linhas. Produção não tem isso.
-- O navegador do app não guarda a sessão de produção sozinho: pedir ao Gabriel que entre; o agente nunca digita a senha.
+- O navegador do app não guarda a sessão de produção sozinho: o acesso fica no cofre do painel (`a2a acesso`).
 - **Sessão paralela na main** ("Agente A2A: nome e identidade visual", `local_5520dc84-95bb-4f40-838b-d98eff3ba1e7`) remodela o visual de todo o sistema; combinado por mensagem quem mexe em quê (lista no MD de execução). Antes de publicar a interface: `git merge origin/main`.
 - Teste do banco: `bash supabase/tests/run_local.sh` (Docker, Postgres 16; inclui `clientes_crm.sql`). Contagens de `verifica.sql` agora: 26 tabelas, 12 gatilhos `trg_notify_*`, 9 funções novas para `service_role`.
 - Aplicar migration: `set -a; . ~/.sintetica/painel-prod.env; set +a; npx -y supabase@2.121.0 migration list --db-url "$PAINEL_DATABASE_URL"` e `echo y | npx -y supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL"`.

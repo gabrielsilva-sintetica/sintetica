@@ -1,10 +1,10 @@
 # docs/integracoes/
 
-**Toda conexão externa tem um MD aqui.** Um arquivo por conexão (API, MCP ou CLI), escrito pela branch que cria a conexão. Nenhum valor de segredo: só nomes de variáveis (ver `docs/ambiente/ENV_E_CHAVES.md`).
+**Toda conexão externa tem um MD aqui.** Um arquivo por conexão (API, MCP ou CLI), escrito pela branch que cria a conexão. Os valores dos segredos ficam no cofre do painel (`painel.acessos`, `a2a acesso`) e nos `.env`; aqui vão os nomes das variáveis (ver `docs/ambiente/ENV_E_CHAVES.md`).
 
 ## O que cada MD traz
 1. O que é a conexão e para que o painel a usa.
-2. Conta e organização usadas (qual conta, nunca credencial).
+2. Conta e organização usadas (qual conta; o acesso dela fica no cofre do painel).
 3. Variáveis e onde o segredo vive (nome da variável ou `connections.secret_name`).
 4. Como testar que está funcionando e como revogar.
 5. Limites e custo (cota, teto) e o que quebra se a conexão cair.

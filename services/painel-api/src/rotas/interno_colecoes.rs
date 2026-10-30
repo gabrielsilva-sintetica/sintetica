@@ -180,7 +180,7 @@ async fn jobs_colab(
     Ok(Json(v))
 }
 
-/// Conexões cadastradas, só com o que é seguro mostrar: nome, tipo, estado e o NOME do segredo (nunca o valor).
+/// Conexões cadastradas: nome, tipo, estado e o nome do segredo (o valor fica no Vault e no cofre do painel).
 async fn conexoes(State(state): State<AppState>, _s: Sessao) -> Result<Json<Value>, AppError> {
     let v: Value = sqlx::query_scalar(
         r#"
