@@ -29,7 +29,7 @@ Cada agente operado é registrado no painel com o bot como pai. O **Cobaia** (`g
 - pesquisa;
 - texto.
 
-**DeepSeek é o worker gratuito e sem limite** (chat.deepseek.com, logado pelo Grok Machine, conta `deepseek-1`).
+**DeepSeek é o worker gratuito e sem limite** (chat.deepseek.com, logado pelo Grok Machine na conta Google pessoal do Gabriel, `deepseek-1`).
 - Mande para ele primeiro tudo que é texto: pesquisa, raciocínio longo, revisão, resumo, tradução, e scripts e códigos simples.
 - Não gera imagem nem vídeo.
 - Ele preserva a cota dos outros chats e dos coders.

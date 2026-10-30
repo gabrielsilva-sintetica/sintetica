@@ -80,7 +80,7 @@ O Grok, o Gemini, o ChatGPT, o Claude e o **DeepSeek** na web têm cota própria
 - pesquisa;
 - texto.
 
-**DeepSeek (chat.deepseek.com) é o worker gratuito e sem limite de uso.** Ele fica logado numa das contas do Grok Machine, na janela normal (conta `deepseek-1` em `a2a contas`).
+**DeepSeek (chat.deepseek.com) é o worker gratuito e sem limite de uso.** Ele fica logado na **conta Google pessoal do Gabriel**, na janela normal (conta `deepseek-1` em `a2a contas`). A conta da Sintetica não tem DeepSeek.
 - Use-o primeiro para texto, pesquisa, raciocínio longo, revisão, resumo, tradução, e scripts e códigos simples. Tudo que não precise de imagem ou vídeo vai para ele antes dos outros chats.
 - Ele não gera imagem nem vídeo: isso continua com o Gemini, o ChatGPT e o Grok.
 - Registre com `a2a worker upsert --tipo deepseek_web --nome "<título do chat>" --url <link do chat> --navegador "<navegador e desktop>"`.
