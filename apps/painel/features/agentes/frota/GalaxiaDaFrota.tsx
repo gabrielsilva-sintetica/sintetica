@@ -266,7 +266,15 @@ function PlanetaDoProjeto({
             <clipPath id={`disco-${p.chave}`}>
               <circle r={p.tamanho * 0.47} />
             </clipPath>
-            <LogoGravada href={p.logo} cx={0} cy={0} lado={p.tamanho * 0.58} planeta clipPath={`url(#disco-${p.chave})`} />
+            {/* o selo do projeto no lado iluminado, fora do centro (onde fica a marca do Vega desenhada no planeta) */}
+            <LogoGravada
+              href={p.logo}
+              cx={-p.tamanho * 0.2}
+              cy={p.tamanho * 0.17}
+              lado={p.tamanho * 0.34}
+              opacidade={0.9}
+              clipPath={`url(#disco-${p.chave})`}
+            />
           </>
         ) : null}
       </g>
