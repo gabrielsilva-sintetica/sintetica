@@ -12,6 +12,8 @@ Base:        processo/base_standard_rituals_v2/06_BRANCH_E_SEGMENTACAO.md e 07_M
 ## Unidade de isolamento
 `uma frente = uma branch = um agente = um conjunto de pastas (touch)`. Dois agentes na mesma pasta é o conflito mais caro: só aparece no merge.
 
+**Sempre o máximo de segmentação (regra do Gabriel):** o padrão é dividir. Todo trabalho vira o máximo de frentes independentes, rodando ao mesmo tempo: o máximo de branches, de agentes (coders, VMs) e de Workers de navegador. Só fica junto o que mexe nos mesmos arquivos. O limite é o conflito, nunca a quantidade; e uma conta de IA serve a várias frentes ao mesmo tempo.
+
 ---
 
 ## B1 — Nenhum commit até a execução completa

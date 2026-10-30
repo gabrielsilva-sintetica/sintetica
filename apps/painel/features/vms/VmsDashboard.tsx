@@ -11,7 +11,7 @@ import { useFrota } from '../agentes/frota/useFrota';
 import { haQuanto, NOME_DO_STATUS } from '../agentes/frota/frota-api';
 import { abrirConversaCom } from '../agentes/frota/FrotaPorProjeto';
 import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
-import { BotaoDoManual, IconeDaCamada, SeloDaCamada } from '../../components/frota/ManualDeBordo';
+import { ArsenalDaCamada, BotaoDoManual, IconeDaCamada, SeloDaCamada } from '../../components/frota/ManualDeBordo';
 import { narrativaDoTipo, nomeDaCamada, useManualDeBordo, type Camada } from '../../lib/camadas';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import { ColabDashboard } from '../colab/ColabDashboard';
@@ -235,6 +235,7 @@ export function VmsDashboard() {
             </section>
           ))
       )}
+      <ArsenalDaCamada camada="fabrica" />
     </div>
   );
 }

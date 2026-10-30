@@ -73,6 +73,11 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 - Testes: Vega 151/151, Rust frota 8/8, CLI 64/64.
 - Indústrias e Especialistas (pedido do Gabriel pelo controle): a camada `fabrica` aparece como "Indústrias" (as VMs), e todo "Fábrica" das fichas e dos docs virou "Indústria". A camada `agente` aparece como "Especialistas", fora da hierarquia (`fora_da_hierarquia: true`, `ligado_a: sol`): cada um tem estação própria, ligada ao Vega. Migration `20261030255000`; os slugs não mudaram.
 
+## Frente 6: sempre o máximo de segmentação
+- Regra do Gabriel, que é o coração do Standard Process: o máximo de branches, de Gerentes, de Indústrias e de Workers rodando ao mesmo tempo. Só fica junto o que mexe nos mesmos arquivos. A tabela de frentes vem antes, e o merge no fim é de um agente separado.
+- Está em: manual §3 e no aviso de abertura, método 7f, FROTA_DO_GROK 7f (todo pedido do Vega ao Diretor já vai dividido), modelo do bot de tarefa (campo FRENTES), Task Giver, processo/03 e base v2 06.
+- Banco (migration `20261030256000`): o pré-prompt de todo comando, por onde passa todo envio do Vega, ensina a regra ao Diretor; `list_manual_de_bordo` traz `principios`. Testes: Rust frota 8/8, Vega 153/153.
+
 ## Histórico
 - 01:05 conversa de teste criada; pedido ao Vega (custo da conversa ~US$ 1,7).
 - 01:06 comandos 25–27 `pending`; centrais sem consultar a fila desde ~01:02.

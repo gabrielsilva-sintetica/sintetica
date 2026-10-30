@@ -113,6 +113,22 @@ export const PECAS = {
     marcas: ['corte'],
     placa: { cx: 0.826, cy: 0.662, r: 0.068 },
   },
+  fundicao: {
+    id: 'fundicao',
+    descricao: 'Indústria de GPU (Colab, Kaggle, Lightning, Modal): fundição orbital com o cadinho âmbar no núcleo, radiadores em leque e a placa lisa onde a logo da ferramenta é gravada',
+    imagem: `${G}/fundicao.webp`,
+    geradoPor: 'gpt',
+    marcas: ['corte'],
+    placa: { cx: 0.805, cy: 0.566, r: 0.058 },
+  },
+  cruzador: {
+    id: 'cruzador',
+    descricao: 'Gerente (Claude Code, Antigravity, GPT de desktop, Cursor CLI): cruzador em cunha com a ponte elevada, duas naceles violeta e a placa lisa no flanco onde a logo da ferramenta é gravada',
+    imagem: `${G}/cruzador.webp`,
+    geradoPor: 'gpt',
+    marcas: ['corte'],
+    placa: { cx: 0.59, cy: 0.47, r: 0.04 },
+  },
   worker: {
     id: 'worker',
     descricao: 'Worker: um chat aberto numa guia de navegador por um agente; drone de manutenção com a máscara como cabeça e o corte nas asas',

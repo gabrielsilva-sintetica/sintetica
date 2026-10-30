@@ -34,9 +34,22 @@ const DESENHADOS: Record<string, string> = {
 };
 
 /** A marca do tipo (com o provedor, para a VM do Google); `null` = sem marca, vai o ícone desenhado. */
+/** Marca pelo provedor (workers e indústrias candidatos vêm com tipo `other` ou `cloud_vm` e o provedor deles). */
+const POR_PROVEDOR: Record<string, Marca> = {
+  moonshot: { arquivo: 'kimi-color', colorido: true, nome: 'Kimi' },
+  alibaba: { arquivo: 'qwen-color', colorido: true, nome: 'Qwen' },
+  zhipu: { arquivo: 'zhipu-color', colorido: true, nome: 'GLM (Z.ai)' },
+  bytedance: { arquivo: 'doubao-color', colorido: true, nome: 'Doubao' },
+  github: { arquivo: 'github', colorido: false, nome: 'GitHub Codespaces' },
+  kaggle: { arquivo: 'kaggle', colorido: false, nome: 'Kaggle' },
+  lightning: { arquivo: 'lightningai', colorido: true, nome: 'Lightning AI' },
+  modal: { arquivo: 'modal', colorido: false, nome: 'Modal' },
+};
+
 export function marcaDoAgente(tipo: string, provedor?: string | null): Marca | null {
   if (tipo === 'cloud_vm' && provedor === 'google') return { arquivo: 'googlecloud-color', colorido: true, nome: 'Google Cloud' };
   if (provedor === 'deepseek') return MARCAS.deepseek_web!;
+  if (provedor && POR_PROVEDOR[provedor]) return POR_PROVEDOR[provedor]!;
   return MARCAS[tipo] ?? null;
 }
 

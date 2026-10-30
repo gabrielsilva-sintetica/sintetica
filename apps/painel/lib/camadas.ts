@@ -19,7 +19,7 @@ export const CAMADA_PADRAO: Record<Camada, { nome: string; narrativa: string }> 
   diretor: { nome: 'Diretores', narrativa: 'Estações de comando: os Grok Bots que orquestram, criam e operam os outros.' },
   gerente: { nome: 'Gerentes', narrativa: 'Cruzadores: os coders de desktop que tocam o trabalho de código.' },
   agente: { nome: 'Agentes', narrativa: 'Especialistas: agentes de função fixa.' },
-  fabrica: { nome: 'Fábricas', narrativa: 'Estaleiros e fundições: máquinas que sobem, executam e somem.' },
+  fabrica: { nome: 'Indústrias', narrativa: 'Estaleiros e fundições: máquinas que sobem, executam e somem.' },
   worker: { nome: 'Workers', narrativa: 'Drones: chats de navegador para tarefas curtas e baratas.' },
 };
 
