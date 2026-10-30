@@ -6,12 +6,14 @@
 // A voz bate com a língua do texto: português com voz em português; sem ela, inglês (`texto_en`) com voz inglesa; sem
 // nenhuma das duas, fala de droide e a legenda. Tudo passa por um rádio: squelch, chiado e a música abaixa.
 import { ApiError, apiRequest } from './http';
+import { ehCamada, type Camada } from './camadas';
 import { contextoDeAudio, sonsLigados, volumeBase } from './sons';
 import { trilha } from './trilha';
 import { vozesEmPortugues } from './voz';
 
 export interface Fala {
-  quem: { slug: string; nome: string; papel: string | null };
+  /** camada de quem fala (sol, diretor, gerente, agente, fabrica, worker): cor e ícone do balão */
+  quem: { slug: string; nome: string; papel: string | null; camada?: Camada | null };
   texto: string;
   textoEn: string | null;
 }
@@ -44,7 +46,7 @@ export function mapearTransmissao(r: unknown, slug?: string): Transmissao {
         const ff = obj(f);
         const q = obj(ff.quem);
         return {
-          quem: { slug: txt(q.slug) ?? '', nome: txt(q.nome) ?? 'Frota', papel: txt(q.papel) },
+          quem: { slug: txt(q.slug) ?? '', nome: txt(q.nome) ?? 'Frota', papel: txt(q.papel), camada: ehCamada(q.camada) ? q.camada : null },
           texto: txt(ff.texto) ?? '',
           textoEn: txt(ff.texto_en),
         };
@@ -92,6 +94,7 @@ interface AgenteDoRadio {
   slug: string;
   nome: string;
   papel: string | null;
+  camada?: Camada | null;
   execucao: { resumo: string | null } | null;
   ultimaMensagem: { volta: boolean; texto: string; em?: string } | null;
 }
@@ -107,7 +110,7 @@ export function transmissaoDoDado(a: AgenteDoRadio): Transmissao | null {
     proximoEm: null,
     novidade: true,
     resumo: frase,
-    falas: [{ quem: { slug: a.slug, nome: nomeCurto(a.nome), papel: a.papel }, texto: frase, textoEn: null }],
+    falas: [{ quem: { slug: a.slug, nome: nomeCurto(a.nome), papel: a.papel, ...(a.camada ? { camada: a.camada } : {}) }, texto: frase, textoEn: null }],
     audioUrl: null,
   };
 }
@@ -124,7 +127,9 @@ export function transmissaoDaRota(projeto: string, agentes: AgenteDoRadio[], ago
     .slice(-4)
     .map((a) => {
       const m = a.ultimaMensagem!;
-      const quem = m.volta ? { slug: a.slug, nome: nomeCurto(a.nome), papel: a.papel } : { slug: 'vega', nome: 'Vega', papel: null };
+      const quem = m.volta
+        ? { slug: a.slug, nome: nomeCurto(a.nome), papel: a.papel, ...(a.camada ? { camada: a.camada } : {}) }
+        : { slug: 'vega', nome: 'Vega', papel: null, camada: 'sol' as const };
       return { quem, texto: humanizar(m.texto), textoEn: null };
     })
     .filter((f) => f.texto);

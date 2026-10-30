@@ -9,6 +9,8 @@ import { ArrowUpRight, MessageSquareText } from 'lucide-react';
 import { falarComAgente, type AgenteEmFoco } from '../../../lib/foco-do-vega';
 import { tocarSom } from '../../../lib/sons';
 import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
+import { IconeDaCamada, SeloDaCamada } from '../../../components/frota/ManualDeBordo';
+import { CAMADAS, COR_DA_CAMADA, nomeDaCamada, useManualDeBordo } from '../../../lib/camadas';
 import {
   FUNCAO_DO_PAPEL,
   NOME_DO_LUGAR,
@@ -68,7 +70,9 @@ function Linha({ a, frota, nivel, largo = false }: { a: AgenteDaFrota; frota: Fr
           <LogoDoAgente tipo={a.tipo} provedor={a.provedor} tamanho={nivel === 'bot' ? 19 : 16} />
         </span>
         <span className={estilos.texto}>
-          <span className={estilos.nome}>{a.nome}</span>
+          <span className={estilos.nome}>
+            {a.nome} <SeloDaCamada camada={a.camada} compacto={nivel !== 'bot'} />
+          </span>
           <span className={estilos.detalhe}>{detalhe.join(' · ')}</span>
           {a.execucao?.resumo ? <span className={estilos.agora}>{a.execucao.resumo}</span> : null}
           {a.ultimaMensagem ? (
@@ -93,6 +97,49 @@ function Linha({ a, frota, nivel, largo = false }: { a: AgenteDaFrota; frota: Fr
         </a>
       ) : null}
     </li>
+  );
+}
+
+/**
+ * Frota por camada (2026-10-30): Diretores, Gerentes, Especialistas, Fábricas e Workers, cada um com a narrativa da
+ * camada (nomes da API) e os agentes dela; o Sol (Vega) fica de fora, ele é quem despacha.
+ */
+export function FrotaPorCamada({ frota }: { frota: Frota }) {
+  const { manual } = useManualDeBordo();
+  const camadas = CAMADAS.filter((c) => c !== 'sol');
+  return (
+    <div className={estilos.grupos}>
+      {camadas.map((c, i) => {
+        const agentes = frota.agentes.filter((a) => a.camada === c);
+        if (!agentes.length) return null;
+        const trabalhando = agentes.filter((a) => a.status === 'busy').length;
+        const narrativa = manual?.camadas.find((x) => x.camada === c)?.narrativa;
+        return (
+          <section
+            key={c}
+            className={estilos.grupo}
+            style={{ animationDelay: `${i * 70}ms`, borderTopColor: COR_DA_CAMADA[c] }}
+            data-camada={c}
+          >
+            <header className={estilos.cabecalho}>
+              <h3 className={estilos.titulo}>
+                <IconeDaCamada camada={c} tamanho={16} /> {nomeDaCamada(c, manual)}
+              </h3>
+              <span className={estilos.contagem}>
+                {agentes.length} {agentes.length === 1 ? 'agente' : 'agentes'}
+                {trabalhando ? <strong> · {trabalhando} trabalhando</strong> : null}
+              </span>
+            </header>
+            {narrativa ? <p className={estilos.narrativaDaCamada}>{narrativa}</p> : null}
+            <ul className={estilos.lista}>
+              {agentes.map((a) => (
+                <Linha key={a.slug} a={a} frota={frota} nivel={c === 'diretor' ? 'bot' : 'agente'} />
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 

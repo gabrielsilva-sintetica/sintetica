@@ -47,6 +47,37 @@ describe("C2: ferramentas de clientes e CRM", () => {
     assert.equal(aceita("ajustar_rotina", { slug: "clientes-diario", at_time: "25:00" }), false);
   });
 
+  it("C2h: aceitam os campos do cadastro, o ticket de referência, quem decide e os filtros", async () => {
+    const cadastro = {
+      slug: "faenol",
+      legal_name: "Fundação de Apoio",
+      cnpj: "64.269.898/0001-80 ou 12.924.456/0001-27",
+      city: "Nova Lima",
+      region: "Centro",
+      size: { employees: { value: "cerca de 40", source: "https://exemplo.gov.br" }, units: { value: "1 sede" } },
+      competitors: [{ name: "Clube de Permuta", url: "https://clubedepermuta.com.br" }],
+      tools: ["Dito", "RD Station"],
+      sources: [{ label: "Cadastro público", url: "https://exemplo.gov.br" }],
+      researched_at: "now",
+      metadata: { cnpj_duvida: "Doc e cadastro público divergem" },
+    };
+    assert.equal(aceita("gravar_cliente", cadastro), true);
+    assert.equal(aceita("gravar_cliente", { slug: "x", size: { lojas: { value: "3" } } }), false);
+    assert.equal(
+      aceita("gravar_negocio_crm", { client: "faenol", title: "Proposta", ticket_ref_min_cents: 200000, ticket_ref_max_cents: 450000, decision_maker: "Presidente", next_step_at: "2026-11-03T10:00:00-03:00" }),
+      true,
+    );
+    assert.equal(aceita("gravar_negocio_crm", { client: "faenol", ticket_ref_min_cents: "dois mil" }), false);
+    const { ctx, chamadas } = ctxFalso();
+    await ferr("ver_clientes").executar!(ctx, { city: "Nova Lima", tool: "Dito" });
+    await ferr("ver_crm").executar!(ctx, { tool: "Omnibees" });
+    await ferr("gravar_cliente").executar!(ctx, cadastro);
+    assert.deepEqual(chamadas[0]!.dados, { city: "Nova Lima", tool: "Dito" });
+    assert.deepEqual(chamadas[1]!.dados, { tool: "Omnibees" });
+    assert.equal((chamadas[2]!.dados as { cnpj: string }).cnpj, cadastro.cnpj);
+    assert.match(ferr("ver_clientes").descrever({ city: "Nova Lima" }), /em Nova Lima/);
+  });
+
   it("chamam as rotas certas da porta interna", async () => {
     const { ctx, chamadas } = ctxFalso();
     await ferr("ver_clientes").executar!(ctx, { status: "active" });

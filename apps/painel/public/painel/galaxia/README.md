@@ -14,6 +14,7 @@ Peças paradas desenhadas no ChatGPT (GPT Imagem) com a marca do Vega embutida (
 | `sede-sintetica.webp` / `-loop.webm` | a **sede da Sintetica** (o Painel A2A), no canto: estação-quartel-general com o monograma da Sintetica no núcleo | 1024 px / 720 px, 6 s |
 | `estacao-<slug>.webp` / `-loop.webm` | estação de cada **projeto da Sintetica** (Veluna, Distilla, Site), com a logo do projeto | 768 px / 512 px, 6 s |
 | `servico-*.webp` | módulos da infraestrutura real em órbita da sede: Supabase, Fly.io, Vercel, GitHub, Google Drive (paradas) | 384 px |
+| `estaleiro.webp` | fábrica (Cursor Cloud, Colab, VM): estaleiro orbital em U com a nave em construção; a logo da ferramenta é gravada na placa redonda (`placa` no catálogo). GPT + upscaling no Gemini Pro (2048) | 512 px (mini 256) |
 | `worker.webp` / `-loop.webm` | worker: agente num chat de navegador; drone com a máscara como cabeça e o corte nas asas, perto de quem o comanda | 192 px / 256 px, 6 s |
 | `carga.webp` / `-loop.webm` | carga: o resultado que um worker acabou de entregar, voando até a estação; contêiner com a máscara na face | 384 px / 192 px, 6 s |
 | `mini/*.webp` | a mesma imagem parada em 256 px: a galáxia usa de longe (nível de detalhe por zoom, `NivelDeDetalheContexto` em `components/pecas/PecaVisual.tsx`); toda imagem nova da pasta precisa da mini (o teste confere) | 256 px |

@@ -100,6 +100,20 @@ function desenho(id: string) {
           <line x1="15.4" y1="6" x2="16.4" y2="3.2" strokeWidth="1" />
         </>
       );
+    case 'estaleiro':
+      // Estaleiro (fábrica: Cursor Cloud, Colab, VM): doca em U, a nave em construção no meio, o braço de solda em
+      // cima com o ponto aceso e a placa redonda da logo na ponta direita
+      return (
+        <>
+          <path d="M 3 6.4 L 3 17.4 C 3 19 4 20 5.6 20 L 18.4 20 C 20 20 21 19 21 17.4 L 21 6.4" strokeWidth="1.4" />
+          <path d="M 6.4 7.6 L 6.4 16.6 L 17.6 16.6 L 17.6 7.6" strokeWidth="1" />
+          <path d="M 8.4 12.4 L 13.4 10.6 C 15 10.6 15.8 11.6 15.8 12.4 C 15.8 13.2 15 14.2 13.4 14.2 Z" stroke={LILAS} strokeWidth="1.1" />
+          <line x1="12" y1="2.4" x2="12" y2="9" strokeWidth="1.1" />
+          <line x1="9.4" y1="2.4" x2="14.6" y2="2.4" strokeWidth="1.1" />
+          <circle cx="12" cy="9.8" r="0.9" fill="#FFB86B" stroke="none" />
+          <circle cx="19.2" cy="18" r="1.6" stroke={LILAS} strokeWidth="1" />
+        </>
+      );
     case 'nave':
       // Caça esguio apontando para a direita: nariz no perfil da máscara com as fendas dos olhos, o corte lilás em
       // diagonal na fuselagem, asas varridas para trás e dois motores com chama violeta

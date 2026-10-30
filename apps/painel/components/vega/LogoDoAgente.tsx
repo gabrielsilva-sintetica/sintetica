@@ -21,6 +21,7 @@ const MARCAS: Record<string, Marca> = {
   grok_web: { arquivo: 'grok', colorido: false, nome: 'Grok' },
   deepseek_web: { arquivo: 'deepseek-color', colorido: true, nome: 'DeepSeek' },
   cursor_cloud: { arquivo: 'cursor', colorido: false, nome: 'Cursor' },
+  origin_web: { arquivo: 'cursor', colorido: false, nome: 'Origin' },
   colab: { arquivo: 'colab-color', colorido: true, nome: 'Google Colab' },
   antigravity: { arquivo: 'antigravity-color', colorido: true, nome: 'Antigravity' },
 };

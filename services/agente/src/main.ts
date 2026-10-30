@@ -4,6 +4,9 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { RenovadorDeCache } from "./cache.ts";
+import { blocosDeSistema, LAYERS } from "./camadas.ts";
+import { prefixoDoDistilla } from "./distilla/laco.ts";
+import { FERRAMENTAS } from "./loop.ts";
 import { criarClaude } from "./claude.ts";
 import { criarMemoria } from "./memoria.ts";
 import { carregarConfig } from "./config.ts";
@@ -33,7 +36,15 @@ const distilla =
 
 const claude = criarClaude(config.anthropicApiKey);
 // Renovar só faz sentido com TTL de 1 h (com 5 min seria uma chamada a cada 4 minutos).
-const renovador = config.cacheTtl === "1h" ? new RenovadorDeCache({ claude, log }) : undefined;
+// O estado das renovações fica no volume (/work no Fly): depois de um deploy, a renovação continua de onde parou.
+const pastaDeEstado = process.env["AGENTE_ESTADO_DIR"] ?? (existsSync("/work") ? "/work" : undefined);
+const renovador =
+  config.cacheTtl === "1h"
+    ? new RenovadorDeCache({ claude, log, arquivoDeEstado: pastaDeEstado ? path.join(pastaDeEstado, "cache-do-vega.json") : undefined })
+    : undefined;
+// Retoma a BASE do Vega e a do Distilla se o prefixo é o mesmo de antes do reinício (a BASE é congelada e versionada).
+renovador?.retomar("vega-manager", { model: LAYERS.manager.model, system: blocosDeSistema(base, "manager", config.cacheTtl), tools: FERRAMENTAS });
+if (distilla) renovador?.retomar("distilla", prefixoDoDistilla(distilla.base, config.cacheTtl));
 // Memória por projeto: Supabase (painel.memoria) + embeddings do Gemini (gratuito). Sem Supabase, as ferramentas avisam.
 const memoria =
   config.supabaseUrl && config.supabaseKey

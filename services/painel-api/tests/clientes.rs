@@ -181,6 +181,109 @@ async fn vega_le_e_grava_pela_porta_interna() {
         .any(|r| r["slug"] == "clientes-diario"));
 }
 
+#[tokio::test]
+async fn campos_do_cadastro_e_filtros_por_cidade_e_ferramenta() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let cidade = format!("Cidade {s}");
+    let ferramenta = format!("Sistema {s}");
+
+    // tela: cadastro com os campos novos; listas em texto solto são aceitas e normalizadas
+    let (st, c) = tela(&api, Method::POST, "clients", Some(json!({
+        "slug": format!("cad-{s}"), "name": "Cadastro Teste", "legal_name": "Cadastro Teste Ltda",
+        "cnpj": "12.345.678/0001-90 ou 98.765.432/0001-10", "city": cidade, "region": "Vila da Serra",
+        "size": { "employees": { "value": "cerca de 40", "source": "https://exemplo.com/sobre" }, "units": "3 lojas" },
+        "competitors": ["Rival", { "name": "Outro", "url": "https://outro.com" }],
+        "tools": [ferramenta, "Dito"], "sources": ["https://exemplo.com"], "researched_at": "now",
+        "metadata": { "cnpj_duvida": "dois CNPJs com nome parecido" }
+    }))).await;
+    assert_eq!(st, Status::OK, "{c}");
+    let (_, det) = tela(&api, Method::GET, &format!("clients/cad-{s}"), None).await;
+    assert_eq!(det["legal_name"], "Cadastro Teste Ltda");
+    assert_eq!(det["size"]["units"]["value"], "3 lojas");
+    assert_eq!(
+        det["size"]["employees"]["source"],
+        "https://exemplo.com/sobre"
+    );
+    assert_eq!(det["competitors"][0]["name"], "Rival");
+    assert_eq!(det["competitors"][1]["url"], "https://outro.com");
+    assert_eq!(det["sources"][0]["url"], "https://exemplo.com");
+    assert_eq!(
+        det["metadata"]["cnpj_duvida"],
+        "dois CNPJs com nome parecido"
+    );
+    assert!(det["researched_at"].is_string());
+
+    // PATCH muda só o enviado
+    let (st, _) = tela(
+        &api,
+        Method::PATCH,
+        &format!("clients/cad-{s}"),
+        Some(json!({ "region": "Centro" })),
+    )
+    .await;
+    assert_eq!(st, Status::OK);
+    let (_, det) = tela(&api, Method::GET, &format!("clients/cad-{s}"), None).await;
+    assert_eq!(det["region"], "Centro");
+    assert_eq!(det["city"], cidade.as_str());
+
+    // negócio com ticket de referência e quem decide
+    let (st, d) = tela(&api, Method::POST, "crm/deals", Some(json!({
+        "client": format!("cad-{s}"), "title": "Agente", "ticket_ref_min_cents": 200000, "ticket_ref_max_cents": 450000,
+        "decision_maker": "Fulana (sócia)", "next_step_at": "2026-11-03T10:00:00-03:00"
+    }))).await;
+    assert_eq!(st, Status::OK, "{d}");
+
+    // filtros por cidade e ferramenta (sem diferenciar maiúsculas), na tela e na porta do Vega
+    let q = |t: &str| t.replace(' ', "%20").to_lowercase();
+    let (st, l) = tela(
+        &api,
+        Method::GET,
+        &format!("clients?city={}", q(&cidade)),
+        None,
+    )
+    .await;
+    assert_eq!(st, Status::OK);
+    assert_eq!(l["items"].as_array().unwrap().len(), 1, "{l}");
+    assert_eq!(l["items"][0]["deal"]["decision_maker"], "Fulana (sócia)");
+    let (_, l) = tela(
+        &api,
+        Method::GET,
+        &format!("clients?tool={}", q(&ferramenta)),
+        None,
+    )
+    .await;
+    assert_eq!(l["items"].as_array().unwrap().len(), 1, "{l}");
+    let (_, crm) = tela(&api, Method::GET, &format!("crm?city={}", q(&cidade)), None).await;
+    assert_eq!(crm["deals"].as_array().unwrap().len(), 1, "{crm}");
+    assert_eq!(crm["deals"][0]["ticket_ref_max_cents"], 450000);
+    assert_eq!(crm["deals"][0]["client"]["city"], cidade.as_str());
+    assert!(
+        crm["stages"]["inbound"]["ticket_ref_max_cents"]
+            .as_i64()
+            .unwrap()
+            >= 450000
+    );
+    let (st, crm) = api.get(&format!("crm?tool={}", q(&ferramenta))).await;
+    assert_eq!(st, Status::OK);
+    assert_eq!(crm["deals"].as_array().unwrap().len(), 1, "{crm}");
+
+    // Vega grava os campos pela porta interna
+    let (st, _) = api
+        .post(
+            "clients",
+            json!({ "slug": format!("cad-{s}"), "tools": "Omnibees", "researched_at": "now" }),
+            None,
+        )
+        .await;
+    assert_eq!(st, Status::OK);
+    let (_, det) = api.get(&format!("clients/cad-{s}")).await;
+    assert_eq!(det["tools"], json!(["Omnibees"]));
+    let (st, l) = api.get(&format!("clients?tool={}", q(&ferramenta))).await;
+    assert_eq!(st, Status::OK);
+    assert_eq!(l["items"].as_array().unwrap().len(), 0, "{l}");
+}
+
 /// Agente falso: responde ao turno com SSE (layer, texto e done).
 async fn turno_falso(Json(_corpo): Json<Value>) -> Response {
     let eventos = [

@@ -303,3 +303,27 @@
   font-size: 11px;
   color: var(--text-soft);
 }
+
+/* por camada (2026-10-30): título com o ícone e a narrativa da camada */
+.secaoDaCamada {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tituloDaCamada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: var(--text-primary);
+  font-size: var(--step-0);
+  letter-spacing: 0.04em;
+}
+.tituloDaCamada span {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+

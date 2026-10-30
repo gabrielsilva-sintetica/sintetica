@@ -7,6 +7,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Radio } from 'lucide-react';
 import { tocarTransmissao, type Reproducao, type Transmissao } from '../../../lib/radio';
 import estilos from './galaxia.module.css';
+import { IconeDaCamada } from '../../../components/frota/ManualDeBordo';
+import { COR_DA_CAMADA, nomeDaCamada, useManualDeBordo } from '../../../lib/camadas';
 
 /** Zoom a partir do qual o rádio de um corpo abre. */
 export const ZOOM_DO_RADIO = 3;
@@ -114,6 +116,7 @@ function BalaoDaFala({
 }) {
   const f = t.falas[i];
   const ref = useRef<HTMLDivElement>(null);
+  const { manual } = useManualDeBordo();
   useEffect(() => {
     let quadro = 0;
     const seguir = () => {
@@ -139,10 +142,19 @@ function BalaoDaFala({
   }, [containerRef, f, ancora]);
   if (!f) return null;
   return (
-    <div ref={ref} className={estilos.balaoDoRadio} role="status" aria-live="polite" data-balao-do-radio>
+    <div
+      ref={ref}
+      className={estilos.balaoDoRadio}
+      role="status"
+      aria-live="polite"
+      data-balao-do-radio
+      data-camada={f.quem.camada ?? undefined}
+      style={f.quem.camada ? ({ '--cor-da-camada': COR_DA_CAMADA[f.quem.camada] } as React.CSSProperties) : undefined}
+    >
       <span className={estilos.balaoQuem}>
-        <Radio size={12} aria-hidden="true" />
+        {f.quem.camada ? <IconeDaCamada camada={f.quem.camada} tamanho={12} /> : <Radio size={12} aria-hidden="true" />}
         {f.quem.nome}
+        {f.quem.camada ? <small>{nomeDaCamada(f.quem.camada, manual)}</small> : null}
       </span>
       <span className={estilos.balaoTexto}>{f.texto}</span>
       {t.falas.length > 1 ? (

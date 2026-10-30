@@ -4,6 +4,7 @@
 
 import { apiRequest } from '../../../lib/http';
 import { type Linha, ehLinha, texto, textoOu, numero } from '../../../lib/valores';
+import { type Camada, camadaDe } from '../../../lib/camadas';
 
 export type PapelDoBot = 'machine' | 'task_giver' | 'vega_chat' | 'vega_retro' | 'task_bot' | 'legacy';
 
@@ -12,6 +13,8 @@ export interface AgenteDaFrota {
   nome: string;
   tipo: string;
   papel: string | null;
+  /** camada da frota (sol, diretor, gerente, agente, fabrica, worker), do banco ou pelo tipo */
+  camada: Camada;
   onde: string | null;
   provedor: string | null;
   status: 'online' | 'idle' | 'busy' | 'offline' | 'error';
@@ -96,6 +99,7 @@ export function mapearAgente(a: Linha): AgenteDaFrota {
     nome: nomeDeExibicao(textoOu(a.name, textoOu(a.slug, '(sem nome)')), projeto?.nome ?? null, papelDoAgente),
     tipo: textoOu(a.kind, 'other'),
     papel: papelDoAgente,
+    camada: camadaDe(a.camada, textoOu(a.kind, 'other'), texto(a.surface)),
     onde: texto(a.surface),
     provedor: texto(a.provider),
     status: (STATUS as readonly string[]).includes(status ?? '') ? (status as AgenteDaFrota['status']) : 'offline',
@@ -181,6 +185,7 @@ export const NOME_DO_TIPO: Record<string, string> = {
   gemini_web: 'Gemini no navegador',
   grok_web: 'Grok no navegador',
   deepseek_web: 'DeepSeek no navegador',
+  origin_web: 'Origin do Cursor',
   cloud_vm: 'VM na nuvem',
   terminal: 'Terminal',
   other: 'Agente',
@@ -224,6 +229,7 @@ export function iconeDoTipo(tipo: string): string {
     case 'antigravity':
       return 'antigravity';
     case 'cursor_cloud':
+    case 'origin_web':
       return 'cursor';
     case 'colab':
       return 'colab';
