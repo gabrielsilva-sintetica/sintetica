@@ -39,13 +39,13 @@ export function itemVisivel(item: NavItem, perfil?: PerfilDoMenu | null): boolea
   return foco ? foco.includes(item.id) : true;
 }
 
-/** Tela inicial do perfil: o CRM para o comercial; o Centro de comando para os outros. */
+/** Tela inicial do perfil: o CRM para o comercial; a Galáxia da frota para os outros (o Centro de comando vem logo depois). */
 export function inicioDoPerfil(perfil?: PerfilDoMenu | null): string {
   return perfil?.foco === 'crm' ? '/clientes/crm' : '/';
 }
 
 export const NAV_SECTIONS: NavSection[] = [
-  { id: 'inicio', label: 'Início', description: 'Visão geral do sistema' },
+  { id: 'inicio', label: 'Início', description: 'A galáxia da frota e a visão geral do sistema' },
   { id: 'vega', label: 'Vega', description: 'O agente: conversa, rosto e estados' },
   { id: 'clientes', label: 'Clientes', description: 'Carteira de clientes e esteira do CRM' },
   { id: 'trabalho', label: 'Trabalho', description: 'Projetos, tarefas, execuções e continuidade' },
@@ -54,9 +54,18 @@ export const NAV_SECTIONS: NavSection[] = [
 
 export const NAV_ITEMS: NavItem[] = [
   {
+    id: 'galaxia',
+    label: 'Galáxia',
+    href: '/',
+    iconName: 'orbit',
+    section: 'inicio',
+    ready: true,
+    description: 'A frota ao vivo como galáxia, com a velocidade de execução e de entrega',
+  },
+  {
     id: 'comando',
     label: 'Centro de comando',
-    href: '/',
+    href: '/comando',
     iconName: 'layout-dashboard',
     section: 'inicio',
     ready: true,
@@ -141,7 +150,7 @@ export const NAV_ITEMS: NavItem[] = [
     iconName: 'bot',
     section: 'operacao',
     ready: true,
-    description: 'Status, rodízio e batimento dos agentes',
+    description: 'Agentes por projeto e cartões: status, rodízio e batimento',
   },
   {
     id: 'colab',

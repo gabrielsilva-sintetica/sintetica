@@ -10,6 +10,7 @@ import { CommandPalette } from './CommandPalette';
 import { Sheet } from '../primitives/Sheet';
 import {
   LayoutDashboard,
+  Orbit,
   MessageSquare,
   Kanban,
   Bot,
@@ -54,6 +55,7 @@ export interface AppShellProps {
 
 const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>> = {
   'layout-dashboard': LayoutDashboard,
+  orbit: Orbit,
   'message-square': MessageSquare,
   kanban: Kanban,
   bot: Bot,
@@ -156,7 +158,8 @@ export const AppShell: React.FC<AppShellProps> = ({
 
       if (pendingChord === 'g') {
         const destMap: Record<string, string> = {
-          c: '/',
+          i: '/',
+          c: '/comando',
           t: '/chat',
           p: '/projetos',
           a: '/agentes',
@@ -209,7 +212,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           { id: 'chat', label: 'Chat', href: '/chat', icon: MessageSquare },
         ]
       : [
-          { id: 'comando', label: 'Comando', href: '/', icon: LayoutDashboard },
+          { id: 'galaxia', label: 'Galáxia', href: '/', icon: Orbit },
           { id: 'chat', label: 'Chat', href: '/chat', icon: MessageSquare },
           { id: 'vega', label: 'Vega', href: '/vega', icon: Sparkles },
           { id: 'tarefas', label: 'Tarefas', href: '/tarefas', icon: Kanban },

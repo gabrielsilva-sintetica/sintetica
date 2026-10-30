@@ -8,7 +8,7 @@ import { ColabDashboard } from '../../features/colab/ColabDashboard';
 import { ConnectionsDashboard } from '../../features/conexoes/ConnectionsDashboard';
 import { ContinuityDashboard } from '../../features/continuidade/ContinuityDashboard';
 import { CostDashboard } from '../../features/custos/CostDashboard';
-import CentroDeComandoPage from '../../app/(painel)/page';
+import CentroDeComandoPage from '../../app/(painel)/comando/page';
 import { FakeEventSource } from './helpers/fake-event-source';
 import { erroDaApi, falhaDaApi, instalarApiFalsa, lista, type Rota } from './helpers/fake-api';
 import {

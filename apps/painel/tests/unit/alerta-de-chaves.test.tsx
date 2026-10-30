@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AlertaDeChaves } from '../../app/(painel)/AlertaDeChaves';
 import PainelLayout from '../../app/(painel)/layout';
-import CentroDeComandoPage from '../../app/(painel)/page';
+import CentroDeComandoPage from '../../app/(painel)/comando/page';
 import { ConnectionsDashboard } from '../../features/conexoes/ConnectionsDashboard';
 import { calcularAlertas, diaDoVencimento, fraseDoAlerta, statusDaChave, textoDoSelo } from '../../features/conexoes/chaves';
 import { FakeEventSource } from './helpers/fake-event-source';
@@ -169,8 +169,8 @@ describe('faixa global de chaves', () => {
     expect(screen.getByRole('button', { name: 'botão da tela' })).toBeTruthy();
   });
 
-  it('no layout, a rota da home não repete a faixa', async () => {
-    caminho.atual = '/';
+  it('no layout, o Centro de comando (que tem o cartão próprio) não repete a faixa', async () => {
+    caminho.atual = '/comando';
     const api = instalarApiFalsa([{ caminho: 'auth/me', resposta: { user: { email: 'operador@exemplo.test' } } }, lista('connections', [GITHUB_9_DIAS])]);
     render(
       <PainelLayout>

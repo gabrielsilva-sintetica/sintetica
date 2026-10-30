@@ -15,13 +15,12 @@ import { useFrota } from './frota/useFrota';
 import { frotaDosAgentes } from './frota/frota-api';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import { FrotaPorProjeto } from './frota/FrotaPorProjeto';
-import { GalaxiaDaFrota } from './frota/GalaxiaDaFrota';
 import frotaEstilos from './frota/frota.module.css';
 
-type Vista = 'projetos' | 'galaxia' | 'cartoes';
+// A galáxia virou a página inicial (/); aqui ficam as duas vistas de trabalho.
+type Vista = 'projetos' | 'cartoes';
 const VISTAS: { valor: Vista; rotulo: string }[] = [
   { valor: 'projetos', rotulo: 'Por projeto' },
-  { valor: 'galaxia', rotulo: 'Galáxia' },
   { valor: 'cartoes', rotulo: 'Cartões' },
 ];
 const CHAVE_DA_VISTA = 'sintetica:agentes:vista';
@@ -51,8 +50,7 @@ export const AgentManager: React.FC = () => {
   React.useEffect(() => {
     try {
       const guardada = localStorage.getItem(CHAVE_DA_VISTA);
-      // a constelação virou a galáxia (D1c)
-      const v = (guardada === 'constelacao' ? 'galaxia' : guardada) as Vista | null;
+      const v = guardada as Vista | null;
       if (v && VISTAS.some((x) => x.valor === v)) setVista(v);
     } catch {
       // sem armazenamento: fica em "Por projeto"
@@ -123,11 +121,7 @@ export const AgentManager: React.FC = () => {
 
       {vista !== 'cartoes' ? (
         dadosDaFrota && dadosDaFrota.agentes.length > 0 ? (
-          vista === 'projetos' ? (
-            <FrotaPorProjeto frota={dadosDaFrota} />
-          ) : (
-            <GalaxiaDaFrota frota={dadosDaFrota} />
-          )
+          <FrotaPorProjeto frota={dadosDaFrota} />
         ) : loading || (frota.carregando && !demo && !frota.erro) ? (
           <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />
         ) : error ? (

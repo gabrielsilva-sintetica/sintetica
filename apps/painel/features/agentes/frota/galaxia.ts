@@ -53,7 +53,10 @@ export interface Lua {
   /** segundos por volta */
   volta: number;
   tamanho: number;
-  tipo: 'estacao' | 'lua';
+  /** estacao = bot de tarefa; worker = agente num chat de navegador (drone de manutenção); lua = os outros agentes */
+  tipo: 'estacao' | 'lua' | 'worker';
+  /** worker que acabou de entregar (mensagem de volta nos últimos MINUTOS_DE_TRAFEGO): a carga voa até quem o comanda */
+  entregando?: boolean;
   /** estação de um bot de tarefa: os agentes que ele hospeda orbitam a própria estação (que orbita o planeta) */
   luas?: Lua[];
 }
@@ -120,7 +123,21 @@ export function hash(t: string): number {
  * hospeda orbitam a própria estação (a estação orbita o planeta); os agentes sem bot ali ficam como luas do corpo, mais
  * perto dele. Assim cada agente fica junto de quem o comanda.
  */
-function luasDe(filhos: AgenteDaFrota[], raioBase: number): Lua[] {
+/** Um agente vira worker quando trabalha num chat aberto numa guia de navegador. */
+export function ehWorker(a: AgenteDaFrota): boolean {
+  return a.onde === 'browser';
+}
+
+function entregouAgora(a: AgenteDaFrota, agora: number): boolean {
+  const u = a.ultimaMensagem;
+  return !!u && u.volta && Date.parse(u.em) >= agora - MINUTOS_DE_TRAFEGO * 60_000;
+}
+
+function corpoDoAgente(a: AgenteDaFrota, agora: number): Pick<Lua, 'tipo' | 'entregando'> {
+  return ehWorker(a) ? { tipo: 'worker', entregando: entregouAgora(a, agora) } : { tipo: 'lua' };
+}
+
+function luasDe(filhos: AgenteDaFrota[], raioBase: number, agora: number): Lua[] {
   const estacoes = filhos.filter((f) => ehBot(f));
   const slugsDasEstacoes = new Set(estacoes.map((e) => e.slug));
   const soltas = filhos.filter((f) => !ehBot(f) && !(f.pai && slugsDasEstacoes.has(f.pai.slug)));
@@ -132,7 +149,7 @@ function luasDe(filhos: AgenteDaFrota[], raioBase: number): Lua[] {
       angulo: (360 / Math.max(soltas.length, 1)) * i + (hash(a.slug) % 30),
       volta: 50 + (hash(a.slug) % 50),
       tamanho: 22,
-      tipo: 'lua',
+      ...corpoDoAgente(a, agora),
     }),
   );
   const raioDasEstacoes = raioBase + (soltas.length ? 52 : 34);
@@ -151,7 +168,7 @@ function luasDe(filhos: AgenteDaFrota[], raioBase: number): Lua[] {
         angulo: (360 / Math.max(hospedados.length, 1)) * j + (hash(h.slug) % 30),
         volta: 24 + (hash(h.slug) % 18),
         tamanho: 16,
-        tipo: 'lua' as const,
+        ...corpoDoAgente(h, agora),
       })),
     });
   });
@@ -220,7 +237,7 @@ export function montarGalaxia(f: Frota, formato: Formato = 'paisagem', agora: nu
     const filhos = filhosDe(a.slug);
     const semProjeto = filhos.filter((x) => !x.projeto);
     const destinos = [...new Set(filhos.map((x) => x.projeto?.slug).filter((x): x is string => !!x))].sort();
-    return { a, x: cx + r * kx * Math.cos(ang), y: cy + r * ky * Math.sin(ang), tamanho, cobaia, luas: luasDe(semProjeto, tamanho / 2 + 6), destinos };
+    return { a, x: cx + r * kx * Math.cos(ang), y: cy + r * ky * Math.sin(ang), tamanho, cobaia, luas: luasDe(semProjeto, tamanho / 2 + 6, agora), destinos };
   });
 
   // planetas: um por projeto com bot de tarefa ou agente
@@ -263,7 +280,7 @@ export function montarGalaxia(f: Frota, formato: Formato = 'paisagem', agora: nu
         y: cy + anel.ry * Math.sin(ang),
         tamanho,
         variacao: (hash(chave) % VARIACOES_DE_PLANETA) + 1,
-        luas: luasDe(g.membros, tamanho / 2 + 4),
+        luas: luasDe(g.membros, tamanho / 2 + 4, agora),
         ativo: g.membros.some((m) => m.status === 'busy'),
         vazio,
         fluxo: fluxoDoProjeto(g.membros, agora),

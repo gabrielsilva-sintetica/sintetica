@@ -85,7 +85,7 @@ export default function PainelLayout({
         >
           <DemoBanner />
           {demonstracao ? null : <AvisoDeAtualizacao />}
-          <AlertaDeChaves oculto={pathname === '/'} />
+          <AlertaDeChaves oculto={pathname === '/comando'} />
           {children}
         </AppShell>
         {pathname === '/chat' || pathname?.startsWith('/chat/') ? null : <VegaFlutuante rota={pathname || '/'} />}

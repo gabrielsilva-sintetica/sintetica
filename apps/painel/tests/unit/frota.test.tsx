@@ -105,6 +105,17 @@ describe('frota: dados', () => {
     expect(veluna.tamanho).toBeLessThan(k2.tamanho);
   });
 
+  it('galáxia: agente num chat de navegador é worker; a carga voa só quando ele acabou de entregar', () => {
+    const [s] = montarGalaxia(FROTA, 'paisagem', Date.parse('2026-10-29T22:10:00Z'));
+    const k2 = s!.planetas.find((p) => p.chave === 'k2con')!;
+    const doBot = k2.luas.find((l) => l.a.slug === 'k2con-api')!.luas!;
+    const gemini = doBot.find((l) => l.a.slug === 'k2con-api--gemini-web--imagens')!;
+    expect(gemini.tipo).toBe('worker');
+    expect(gemini.entregando).toBe(false);
+    const claude = doBot.find((l) => l.a.slug === 'k2con-api--claude-code--pagamentos')!;
+    expect(claude.tipo).toBe('lua');
+  });
+
   it('galáxia: a nave voa no sentido dos dados e some sem tráfego', () => {
     const msg = (volta: boolean, em: string) => ({ ...FROTA.agentes[3]!, status: 'idle' as const, ultimaMensagem: { volta, texto: 'x', em } });
     const agora = Date.parse('2026-10-29T22:10:00Z');

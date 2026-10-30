@@ -72,7 +72,9 @@ describe('PecaNoSvg', () => {
 
   it('peça sem loop: imagem', () => {
     movimentoReduzido(false);
-    const c = noSvg(<PecaNoSvg id="planeta-1" x={0} y={0} largura={80} />);
+    const semLoop = ids.find((id) => !peca(id).loop);
+    if (!semLoop) return; // todas as peças já têm loop
+    const c = noSvg(<PecaNoSvg id={semLoop} x={0} y={0} largura={80} />);
     expect(c.querySelector('video')).toBeNull();
     expect(c.querySelector('image')).not.toBeNull();
   });

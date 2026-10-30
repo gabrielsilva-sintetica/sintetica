@@ -79,12 +79,26 @@ export const PECAS = {
     loopPor: 'grok-imagine',
     marcas: ['monograma', 'corte'],
   },
-  'planeta-1': { id: 'planeta-1', descricao: 'Planeta: gigante gasoso com o anel atravessado pelo corte', imagem: `${G}/planeta-1.webp`, geradoPor: 'gpt', marcas: ['corte'] },
-  'planeta-2': { id: 'planeta-2', descricao: 'Planeta: rochoso com a maior fenda de luz no desenho do corte', imagem: `${G}/planeta-2.webp`, geradoPor: 'gpt', marcas: ['corte'] },
-  'planeta-3': { id: 'planeta-3', descricao: 'Planeta: gelo lavanda com a aurora do polo na forma da máscara', imagem: `${G}/planeta-3.webp`, geradoPor: 'gpt', marcas: ['mascara'] },
-  'planeta-4': { id: 'planeta-4', descricao: 'Planeta: oceânico violeta, o olho da tempestade é a máscara', imagem: `${G}/planeta-4.webp`, geradoPor: 'gpt', marcas: ['mascara'] },
-  'planeta-5': { id: 'planeta-5', descricao: 'Planeta: vulcânico, os rios de lava desenham o monograma', imagem: `${G}/planeta-5.webp`, geradoPor: 'gpt', marcas: ['monograma'] },
+  'planeta-1': { id: 'planeta-1', descricao: 'Planeta: gigante gasoso com o anel atravessado pelo corte', imagem: `${G}/planeta-1.webp`, loop: `${G}/planeta-1-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['corte'] },
+  'planeta-2': { id: 'planeta-2', descricao: 'Planeta: rochoso com a maior fenda de luz no desenho do corte', imagem: `${G}/planeta-2.webp`, loop: `${G}/planeta-2-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['corte'] },
+  'planeta-3': { id: 'planeta-3', descricao: 'Planeta: gelo lavanda com a aurora do polo na forma da máscara', imagem: `${G}/planeta-3.webp`, loop: `${G}/planeta-3-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['mascara'] },
+  'planeta-4': { id: 'planeta-4', descricao: 'Planeta: oceânico violeta, o olho da tempestade é a máscara', imagem: `${G}/planeta-4.webp`, loop: `${G}/planeta-4-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['mascara'] },
+  'planeta-5': { id: 'planeta-5', descricao: 'Planeta: vulcânico, os rios de lava desenham o monograma', imagem: `${G}/planeta-5.webp`, loop: `${G}/planeta-5-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['monograma'] },
   'planeta-6': { id: 'planeta-6', descricao: 'Planeta: tecnológico, as luzes das cidades formam o monograma', imagem: `${G}/planeta-6.webp`, geradoPor: 'gpt', marcas: ['monograma'] },
+  worker: {
+    id: 'worker',
+    descricao: 'Worker: um chat aberto numa guia de navegador por um agente; drone de manutenção com a máscara como cabeça e o corte nas asas',
+    imagem: `${G}/worker.webp`,
+    geradoPor: 'gpt',
+    marcas: ['mascara', 'corte'],
+  },
+  carga: {
+    id: 'carga',
+    descricao: 'Carga: o resultado que um worker acabou de entregar, voando até a estação de quem o comanda; contêiner com o monograma',
+    imagem: `${G}/carga.webp`,
+    geradoPor: 'gpt',
+    marcas: ['monograma'],
+  },
 } as const satisfies Record<string, PecaVisual>;
 
 export type IdDaPeca = keyof typeof PECAS;

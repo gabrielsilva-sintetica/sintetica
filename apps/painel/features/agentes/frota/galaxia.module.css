@@ -1137,3 +1137,25 @@
   outline: 2px solid var(--accent-hi);
   outline-offset: 2px;
 }
+
+/* worker (chat de navegador): drone que paira perto de quem o comanda; a carga dele voa até lá quando entrega */
+.worker {
+  animation: pairar 2.8s ease-in-out infinite;
+}
+@keyframes pairar {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+.carga {
+  opacity: 0.95;
+  filter: drop-shadow(0 0 4px rgba(192, 132, 252, 0.9));
+}
+@media (prefers-reduced-motion: reduce) {
+  .worker {
+    animation: none;
+  }
+  .carga {
+    display: none;
+  }
+}

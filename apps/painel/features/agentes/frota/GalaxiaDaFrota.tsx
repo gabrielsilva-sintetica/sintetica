@@ -130,6 +130,13 @@ function Orbitas({
       {luas.map((l) => (
         <g key={l.a.slug} transform={`rotate(${l.angulo})`}>
           <g className={estilos.gira} style={{ animationDuration: `${l.volta}s` }}>
+            {l.entregando ? (
+              // a carga do worker voa até quem o comanda (o centro desta órbita), no sentido da entrega
+              <g className={estilos.carga}>
+                <animateMotion dur="2.6s" repeatCount="indefinite" path={`M ${l.orbita} 0 L ${Math.max(8, l.orbita * 0.3)} 0`} rotate="auto-reverse" />
+                <PecaNoSvg id="carga" x={-6} y={-6} largura={12} parada />
+              </g>
+            ) : null}
             <g transform={`translate(${l.orbita} 0) rotate(${-l.angulo})`}>
               <g className={estilos.giraAoContrario} style={{ animationDuration: `${l.volta}s` }}>
                 {l.luas?.length ? (
@@ -145,14 +152,14 @@ function Orbitas({
                 <Alvo
                   a={l.a}
                   frota={frota}
-                  className={l.tipo === 'estacao' ? estilos.estacao : estilos.lua}
+                  className={l.tipo === 'estacao' ? estilos.estacao : l.tipo === 'worker' ? estilos.worker : estilos.lua}
                   aoSobrevoar={(e) => aoSobrevoarAgente(l.a, e)}
                   aoSair={aoSairAgente}
                   aoEscolher={aoEscolher}
                 >
                   {l.a.status === 'busy' ? <circle r={l.tamanho / 2 + 5} className={estilos.pulso} /> : null}
                   <PecaNoSvg
-                    id={l.tipo === 'estacao' ? 'estacao' : 'lua'}
+                    id={l.tipo}
                     x={-l.tamanho / 2}
                     y={-l.tamanho / 2}
                     largura={l.tamanho}
@@ -165,6 +172,7 @@ function Orbitas({
                     </span>
                   </foreignObject>
                   <text y={l.tamanho / 2 + 11} className={l.tipo === 'estacao' ? estilos.nomeDaEstacao : estilos.nomeDaLua}>
+                    {l.tipo === 'worker' ? 'worker · ' : ''}
                     {curto(l.a.nome, 22)}
                   </text>
                 </Alvo>

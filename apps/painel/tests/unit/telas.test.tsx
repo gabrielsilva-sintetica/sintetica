@@ -11,7 +11,7 @@ import { ColabDashboard } from '../../features/colab/ColabDashboard';
 import { ContinuityDashboard } from '../../features/continuidade/ContinuityDashboard';
 import { ConnectionsDashboard } from '../../features/conexoes/ConnectionsDashboard';
 import { CostDashboard } from '../../features/custos/CostDashboard';
-import CentroDeComandoPage from '../../app/(painel)/page';
+import CentroDeComandoPage from '../../app/(painel)/comando/page';
 import { INITIAL_TASKS } from '../../features/tarefas/fixtures';
 import { INITIAL_PROJECTS } from '../../features/projetos/fixtures';
 import { INITIAL_AGENTS } from '../../features/agentes/fixtures';
