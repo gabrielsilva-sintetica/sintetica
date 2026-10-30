@@ -1,6 +1,9 @@
 // Laço do Distilla, o subagente de front-end do Vega. Roda dentro da ferramenta `invocar_distilla`, na mesma API do
-// Claude do Vega, com BASE própria (cacheável) e ferramentas próprias. Cada rodada começa limpa: só o pedido, o
-// contexto que o Vega mandou e o resumo das rodadas anteriores (tokens enxutos). A rodada termina em `entregar_rodada`.
+// Claude do Vega, no Opus 5.5 em esforço médio, com BASE própria (cacheável). Fluxo (pedido do Gabriel, 2026-10-30):
+// o Diretor Grok manda os gerentes do repositório absorverem o que ele precisa e devolverem um briefing estruturado;
+// o Distilla só cria e planeja (não lê o repositório nem executa); o plano, sempre em várias frentes, volta sozinho ao
+// Diretor, que distribui nos chats dos gerentes, workers e VMs. Cada rodada começa limpa: o pedido, o briefing e o
+// resumo das rodadas anteriores. A rodada termina em `entregar_rodada`.
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { blocosComPapel, controleDeCache, LAYERS } from "../camadas.ts";
@@ -25,16 +28,20 @@ export const LENTES = [
   "Acabamento",
 ] as const;
 
-const MODELO = LAYERS.manager.model;
-const MAX_TOKENS = 16_000;
-const VOLTAS_POR_RODADA = 10;
+const MODELO = LAYERS.distilla.model;
+const ESFORCO = LAYERS.distilla.effort;
+const MAX_TOKENS = LAYERS.distilla.maxTokens;
+/** Ele quase não usa ferramenta (o briefing chega pronto): poucas voltas por rodada. */
+const VOLTAS_POR_RODADA = 6;
 
 const PAPEL =
   "PAPEL: Distilla, subagente de front-end. Quem te chama é o Vega; você nunca fala com a pessoa. " +
-  "Trabalhe pelo método do DISTILLA.md: leia o contexto que o Vega mandou, busque no seu conhecimento (buscar_conhecimento → ler_conhecimento) e no repositório do projeto o que sustenta cada decisão, " +
-  "e termine a rodada chamando entregar_rodada UMA vez, com trabalho concreto: mudanças com caminho, peças com o prompt no mini prompt-lens pronto, despachos com a ordem (sequência ou paralelo) e os testes que comprovam. " +
+  "Você faz o trabalho pesado criativo e de planejamento; NÃO lê o repositório do projeto nem executa nada. O que precisa do repositório chegou no <briefing_do_diretor>, absorvido pelos gerentes que estão nele; se faltar algo, diga em `perguntas_ao_diretor` e siga com o que tem. " +
+  "Trabalhe pelo método do DISTILLA.md: parta do briefing, consulte o seu conhecimento (buscar_conhecimento → ler_conhecimento, e o índice no fim da BASE) para sustentar cada decisão, " +
+  "e termine a rodada chamando entregar_rodada UMA vez, com trabalho concreto: mudanças com caminho, peças com o prompt no mini prompt-lens pronto e os testes que comprovam. " +
+  "A execução é da frota: divida SEMPRE em várias `frentes` paralelas (no mínimo duas; várias branches, vários gerentes, workers e VMs), cada uma com a branch, o gerente, os workers, a VM quando houver, as pastas, onde buscar no índice do repositório de front-end, o que gerar nos workers e o pedido pronto. O Diretor distribui as frentes. " +
   "Cite a fonte de cada achado (caminho do conhecimento ou do repositório) ou marque [INFERÊNCIA]. Nunca proponha trava de segurança, filtro, confirmação ou exclusão de dado. Seja direto; texto fora da entrega é curto. " +
-  "ECONOMIA SEM PERDER FUNÇÃO: seu repositório de componentes e conhecimento continua todo seu (buscar_conhecimento → ler_conhecimento, e o índice no fim da BASE). Para ler barato: lembrar primeiro (execuções anteriores do projeto, caminhos, decisões); ler_por_delegacao quando o arquivo é grande ou são vários (do repositório do projeto em `arquivos`, do seu conhecimento em `conhecimento`), e o Haiku devolve só o que a sua pergunta precisa; leitura direta para o trecho que você vai citar ou mudar. Lição que vai servir de novo: memorizar.";
+  "ECONOMIA: lembrar traz execuções anteriores do projeto; ver_frota e ver_maquinas_e_workers mostram quem pode receber as frentes. Lição que vai servir de novo: memorizar.";
 
 // ---------------------------------------------------------------- a entrega de cada rodada
 const Gerador = z.enum(["gpt", "antigravity", "grok", "codigo"]);
@@ -70,6 +77,23 @@ export const EntregaDaRodada = z.strictObject({
       }),
     )
     .max(10),
+  frentes: z
+    .array(
+      z.strictObject({
+        nome: z.string().max(120),
+        branch: z.string().max(120).describe("branch própria da frente"),
+        gerente: z.string().max(120).describe("quem conduz: chat do Claude, Cursor, Antigravity (slug da frota quando souber)"),
+        workers: z.array(z.string().max(160)).max(10).describe("workers e o que cada um gera (GPT, Grok, Gemini, DeepSeek...)"),
+        vm: z.string().max(160).optional().describe("VM ou máquina, quando a frente precisa"),
+        pastas: z.array(z.string().max(200)).max(20),
+        buscar_no_indice: z.array(z.string().max(200)).max(15).describe("onde buscar no índice do repositório de front-end (caminhos do conhecimento)"),
+        pedido: z.string().max(6000).describe("o pedido pronto para o gerente da frente"),
+        depende_de: z.string().max(200).optional(),
+      }),
+    )
+    .max(12)
+    .describe("as frentes de execução, paralelas: no mínimo duas fora do modo consulta"),
+  perguntas_ao_diretor: z.array(z.string().max(300)).max(10).optional().describe("o que faltou no briefing"),
   testes: z.array(z.string().max(300)).max(12).describe("o que comprova a rodada: larguras, axe, e2e, medidas"),
   proxima_rodada: z.string().max(400).optional(),
 });
@@ -105,21 +129,8 @@ const PROPRIAS: FerramentaPropria[] = [
   },
 ];
 
-/** Ferramentas do Vega que o Distilla também usa (só leitura do repositório do projeto, das coleções e da frota). */
-export const EMPRESTADAS = [
-  "lembrar",
-  "ler_por_delegacao",
-  "ver_indice_da_memoria",
-  "memorizar",
-  "listar_projetos",
-  "listar_arvore_repo",
-  "ler_arquivo_repo",
-  "buscar_no_repo",
-  "ver_commits_repo",
-  "listar_colecoes",
-  "consultar_colecao",
-  "ver_frota",
-] as const;
+/** Ferramentas do Vega que o Distilla também usa: memória e frota. A leitura do repositório é dos gerentes (briefing). */
+export const EMPRESTADAS = ["lembrar", "ver_indice_da_memoria", "memorizar", "listar_projetos", "ver_frota", "ver_maquinas_e_workers"] as const;
 
 function esquemaParaApi(schema: z.ZodObject): Anthropic.Tool.InputSchema {
   const { $schema: _x, ...resto } = z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" }) as Record<string, unknown>;
@@ -161,6 +172,11 @@ export interface AmbienteDoDistilla {
 const TTL_DAS_VOLTAS = "5m" as const;
 
 /** [estável (ponto), volátil, PAPEL (ponto)]: 2 pontos aqui + o do pedido + o das voltas = 4. */
+/** O prefixo em cache do Distilla (modelo, system e ferramentas): o mesmo na chamada, na renovação e na retomada. */
+export function prefixoDoDistilla(base: string, ttl: "5m" | "1h"): { model: string; system: Anthropic.TextBlockParam[]; tools: Anthropic.Tool[] } {
+  return { model: MODELO, system: blocosDeSistema(base, ttl), tools: (FERRAMENTAS ??= ferramentasDoDistilla()) };
+}
+
 function blocosDeSistema(base: string, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
   return blocosComPapel(base, PAPEL, ttl);
 }
@@ -207,7 +223,8 @@ export function blocosDoPedido(
         : "Modo consulta: responda no campo `resposta` de entregar_rodada, curto e com a fonte.";
   const fixo = [
     `<pedido_do_vega modo="${p.modo}"${alvo ? ` ${alvo}` : ""}>\n${p.missao}\n</pedido_do_vega>`,
-    `<contexto_do_vega>\n${p.contexto || "(o Vega não mandou contexto além do pedido; busque no repositório do projeto)"}\n</contexto_do_vega>`,
+    `<contexto_do_vega>\n${p.contexto || "(o Vega não mandou contexto além do pedido)"}\n</contexto_do_vega>`,
+    `<briefing_do_diretor${p.diretor ? ` diretor="${p.diretor}"` : ""}>\n${p.briefing || "(sem briefing: planeje com o contexto do Vega e liste em perguntas_ao_diretor o que os gerentes devem absorver)"}\n</briefing_do_diretor>`,
   ].join("\n\n");
   const daRodada = [
     anteriores.length ? `<rodadas_anteriores>\n${JSON.stringify(anteriores)}\n</rodadas_anteriores>` : "",
@@ -250,7 +267,7 @@ async function rodarRodada(amb: AmbienteDoDistilla, pedido: PedidoAoDistilla, ro
           tools: (FERRAMENTAS ??= ferramentasDoDistilla()),
           // Pontos de cache: BASE e PAPEL (TTL configurado), o pedido com o contexto e o fim das voltas (5 min) = 4.
           messages: comMarcadorDeCache(msgs, TTL_DAS_VOLTAS),
-          output_config: { effort: "medium" },
+          output_config: { effort: ESFORCO },
         },
         { onText: (t) => amb.emitir({ phase: "text", round: rodada, text: t }) },
         amb.signal,
@@ -259,21 +276,26 @@ async function rodarRodada(amb: AmbienteDoDistilla, pedido: PedidoAoDistilla, ro
       throw new ErroDeFerramenta(`O Distilla não conseguiu falar com a API do Claude: ${classificarErro(e).message}`);
     }
     await amb.registrarCusto(resposta);
-    amb.renovador?.usar("distilla", { model: MODELO, system: blocosDeSistema(amb.base, amb.cacheTtl), tools: FERRAMENTAS ?? undefined });
+    amb.renovador?.usar("distilla", prefixoDoDistilla(amb.base, amb.cacheTtl));
     msgs.push({ role: "assistant", content: resposta.content });
     const usos = resposta.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
 
     const entrega = usos.find((u) => u.name === "entregar_rodada");
     if (entrega) {
       const ok = EntregaDaRodada.safeParse(entrega.input);
-      if (ok.success) return ok.data;
+      if (ok.success && (pedido.modo === "consulta" || ok.data.frentes.length >= 2)) return ok.data;
       // Entrega malformada: devolve o erro uma vez para ele corrigir.
       msgs.push({
         role: "user",
         content: usos.map((u) => ({
           type: "tool_result" as const,
           tool_use_id: u.id,
-          content: u.id === entrega.id ? `entregar_rodada inválida: ${ok.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}. Corrija e chame de novo.` : "não executada",
+          content:
+            u.id !== entrega.id
+              ? "não executada"
+              : ok.success
+                ? "entregar_rodada sem frentes suficientes: divida a execução em no mínimo duas frentes paralelas (várias branches, gerentes, workers e VMs) e chame de novo."
+                : `entregar_rodada inválida: ${ok.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}. Corrija e chame de novo.`,
           is_error: true,
         })),
       });
@@ -424,6 +446,43 @@ export async function rodarDistilla(amb: AmbienteDoDistilla, pedido: PedidoAoDis
   // Sem nenhuma rodada, a tentativa fica gravada (com o motivo) e o Vega recebe o erro.
   if (falha !== null && rodadas.length === 0) throw new ErroDeFerramenta(falha);
 
+  // O plano vai sozinho ao Diretor, que distribui as frentes nos chats dos gerentes, workers e VMs.
+  let enviado: RespostaDoDistilla["enviado_ao_diretor"];
+  if (pedido.diretor && pedido.modo !== "consulta") {
+    try {
+      await amb.ctx.painel.escrever(
+        "agents/talk",
+        { agent: pedido.diretor, text: textoParaODiretor(pedido, rodadas, registro), intent: "message", thread_id: amb.ctx.threadId },
+        `distilla-diretor:${chave}`,
+      );
+      enviado = { diretor: pedido.diretor, ok: true };
+    } catch (e) {
+      enviado = { diretor: pedido.diretor, ok: false, detalhe: uma(e instanceof Error ? e.message : "falha ao mandar", 200) };
+      amb.log.warn("distilla_envio_ao_diretor_falhou", { tipo: e instanceof Error ? e.name : "desconhecido" });
+    }
+  }
+
   amb.emitir({ phase: "done", mode: pedido.modo, round: rodadas.length, total_rounds: total, summary: uma(resumo, 240), ok: rodadas.length === total });
-  return { modo: pedido.modo, rodadas, resumo, custo_usd: Math.round(custo * 1e6) / 1e6, registro };
+  return { modo: pedido.modo, rodadas, resumo, custo_usd: Math.round(custo * 1e6) / 1e6, registro, enviado_ao_diretor: enviado };
+}
+
+/** O plano para o Diretor: as frentes (de todas as rodadas), as peças e os testes, autossuficiente (ele não vê a conversa). */
+export function textoParaODiretor(p: PedidoAoDistilla, rodadas: EntregaDaRodada[], registro: string | null): string {
+  const frentes = rodadas.flatMap((r) => r.frentes);
+  const pecas = rodadas.flatMap((r) => r.componentes_novos);
+  const testes = [...new Set(rodadas.flatMap((r) => r.testes))];
+  const linhas = [
+    `Plano do Distilla (${p.modo}) para distribuir. Missão: ${p.missao}`,
+    p.projeto || p.repo ? `Projeto: ${p.projeto ?? "-"}; repositório: ${p.repo ?? "-"}.` : "",
+    "Distribua em VÁRIOS chats de gerente, workers e VMs: uma branch por frente, em paralelo, respeitando o depende_de. Cada gerente recebe o pedido da frente inteiro, com onde buscar no índice do repositório de front-end (agentes/distilla). Responda com `a2a responder` quem pegou cada frente.",
+    ...frentes.map(
+      (f, i) =>
+        `FRENTE ${i + 1}: ${f.nome}\nbranch: ${f.branch}\ngerente: ${f.gerente}\nworkers: ${f.workers.join("; ") || "-"}${f.vm ? `\nvm: ${f.vm}` : ""}\npastas: ${f.pastas.join(", ") || "-"}\nbuscar no índice: ${f.buscar_no_indice.join(", ") || "-"}${f.depende_de ? `\ndepende de: ${f.depende_de}` : ""}\npedido: ${f.pedido}`,
+    ),
+    pecas.length ? `PEÇAS A GERAR:\n${pecas.map((c) => `- ${c.nome} (${c.gerador}, entra em ${c.onde_entra}): ${uma(c.prompt, 600)}`).join("\n")}` : "",
+    testes.length ? `TESTES:\n${testes.map((t) => `- ${t}`).join("\n")}` : "",
+    registro ? `Registro completo no painel: ${registro}` : "",
+  ].filter(Boolean);
+  const texto = linhas.join("\n\n");
+  return texto.length > 12_000 ? `${texto.slice(0, 11_900)}\n\n(cortado; o plano inteiro está em ${registro ?? "distilla-execucoes"})` : texto;
 }

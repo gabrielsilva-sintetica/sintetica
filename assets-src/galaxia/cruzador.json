@@ -1,0 +1,26 @@
+{
+  "nome": "cruzador",
+  "frente": "galaxia",
+  "descricao": "Gerente (camada gerente: Claude Code, Antigravity, GPT de desktop, Cursor CLI, terminal): cruzador em cunha com a ponte elevada, duas naceles violeta; placa lisa no flanco onde a logo da ferramenta é gravada.",
+  "marcas": [
+    "corte"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "data": "2026-10-30",
+    "metodo": "mini prompt-lens, 8 blocos, estaleiro e estação da série anexados como referência",
+    "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/cruzador-gpt.webp",
+    "upscaling": {
+      "gerador": "gemini-pro (navegador, ferramenta Create image ligada)",
+      "metodo": "prompt-lens curto de upscaling fiel com as melhorias listadas",
+      "original": "C:/dev/_painel_assets_originais/galaxia/gemini-upscale/cruzador-gemini.jpg",
+      "observacao": "O Gemini girou a nave (aponta para baixo à esquerda) e manteve o desenho; aceito pela definição."
+    },
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <upscale> cruzador --lado-parada 512; mini 256"
+  },
+  "placa": {
+    "cx": 0.59,
+    "cy": 0.47,
+    "r": 0.04
+  }
+}

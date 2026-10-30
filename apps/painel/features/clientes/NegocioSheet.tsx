@@ -1,18 +1,29 @@
 'use client';
 
-// Gaveta do negócio no CRM: formulário completo (título, etapa, resultado, temperatura, prioridade, ticket, próximo
-// passo, dores, oferta, origem, dono), atividades do cliente e "Pesquisar com o Vega". Salva direto, sem confirmação.
+// Gaveta do negócio no CRM: formulário completo (título, etapa, resultado, temperatura, prioridade, ticket combinado,
+// ticket de referência (estimativa), quem decide, próximo passo com prazo e atraso, dores, oferta, origem, dono),
+// atividades do cliente e "Pesquisar com o Vega". Salva direto, sem confirmação.
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button, Seletor, Sheet, useToast } from '@painel/ui';
-import { ArrowUpRight, FolderOpen, Save, Telescope } from 'lucide-react';
+import { ArrowUpRight, FolderOpen, MapPin, Save, Telescope } from 'lucide-react';
 import { Atividades } from './Atividades';
 import { Markdown } from './Markdown';
 import { CLASSE_DA_TEMPERATURA } from './Selos';
 import { IconeDaTemperatura } from './pecas/Icones';
 import { MarcaDoCliente } from './pecas/MarcaDoCliente';
-import { formatarTicket, lerTicket, linkDoDrive, salvarNegocio, tempoRelativo, vegaPesquisarNegocio } from './api';
+import {
+  dataCurta,
+  diasDeAtraso,
+  formatarFaixa,
+  formatarTicket,
+  lerTicket,
+  linkDoDrive,
+  salvarNegocio,
+  tempoRelativo,
+  vegaPesquisarNegocio,
+} from './api';
 import { useCliente } from './hooks';
 import { useFocoDoVega } from '../../lib/foco-do-vega';
 import { anunciar, anuncioDoMovimento } from '../../lib/sons';
@@ -28,6 +39,9 @@ interface Rascunho {
   priority: number;
   ticket: string;
   ticket_kind: TipoDeTicket;
+  ref_min: string;
+  ref_max: string;
+  decision_maker: string;
   next_step: string;
   next_step_at: string;
   pains_md: string;
@@ -49,6 +63,9 @@ export function rascunhoDe(n: NegocioDoCrm): Rascunho {
     priority: n.priority,
     ticket: centavosEmTexto(n.ticket_cents),
     ticket_kind: n.ticket_kind,
+    ref_min: centavosEmTexto(n.ticket_ref_min_cents),
+    ref_max: centavosEmTexto(n.ticket_ref_max_cents),
+    decision_maker: n.decision_maker ?? '',
     next_step: n.next_step ?? '',
     next_step_at: n.next_step_at ? n.next_step_at.slice(0, 10) : '',
     pains_md: n.pains_md ?? '',
@@ -62,7 +79,7 @@ export function rascunhoDe(n: NegocioDoCrm): Rascunho {
 export function camposAlterados(n: NegocioDoCrm, r: Rascunho): Record<string, unknown> {
   const base = rascunhoDe(n);
   const out: Record<string, unknown> = {};
-  const texto = (k: 'title' | 'next_step' | 'pains_md' | 'offer_md' | 'source' | 'owner') => {
+  const texto = (k: 'title' | 'next_step' | 'pains_md' | 'offer_md' | 'source' | 'owner' | 'decision_maker') => {
     if (r[k].trim() !== base[k].trim()) out[k] = r[k].trim() || (k === 'title' ? undefined : null);
   };
   texto('title');
@@ -71,6 +88,7 @@ export function camposAlterados(n: NegocioDoCrm, r: Rascunho): Record<string, un
   texto('offer_md');
   texto('source');
   texto('owner');
+  texto('decision_maker');
   if (out.title === undefined) delete out.title;
   if (r.stage !== base.stage) out.stage = r.stage;
   if (r.outcome !== base.outcome) out.outcome = r.outcome;
@@ -78,6 +96,8 @@ export function camposAlterados(n: NegocioDoCrm, r: Rascunho): Record<string, un
   if (r.priority !== base.priority) out.priority = r.priority;
   if (r.ticket_kind !== base.ticket_kind) out.ticket_kind = r.ticket_kind;
   if (r.ticket.trim() !== base.ticket.trim()) out.ticket_cents = lerTicket(r.ticket);
+  if (r.ref_min.trim() !== base.ref_min.trim()) out.ticket_ref_min_cents = lerTicket(r.ref_min);
+  if (r.ref_max.trim() !== base.ref_max.trim()) out.ticket_ref_max_cents = lerTicket(r.ref_max);
   if (r.next_step_at !== base.next_step_at) {
     out.next_step_at = r.next_step_at ? new Date(`${r.next_step_at}T12:00:00-03:00`).toISOString() : null;
   }
@@ -125,6 +145,8 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
   const [pesquisando, setPesquisando] = useState(false);
   const mudou = Object.keys(camposAlterados(negocio, r)).length > 0;
   const drive = linkDoDrive(negocio.client.drive_folder_id);
+  const atraso = diasDeAtraso(negocio);
+  const referencia = formatarFaixa(lerTicket(r.ref_min), lerTicket(r.ref_max), r.ticket_kind);
 
   // O negócio pode mudar por fora (arrastar no quadro, o Vega gravando): o rascunho acompanha enquanto não há edição.
   useEffect(() => {
@@ -191,6 +213,27 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
         <span className={styles.painelNota} style={{ marginLeft: 'auto' }}>
           Vega leu {tempoRelativo(negocio.client.vega_synced_at)}
         </span>
+      </div>
+
+      <div className={styles.refNaGaveta} aria-label="Resumo comercial">
+        <span className={styles.negocioTicket} style={{ marginLeft: 0 }}>
+          {formatarTicket(negocio.ticket_cents, negocio.ticket_kind)}
+        </span>
+        {referencia ? (
+          <span className={styles.negocioRef}>
+            <span className={styles.negocioRefMarca}>estimativa</span> {referencia}
+          </span>
+        ) : null}
+        {negocio.client.city ? (
+          <span className={styles.negocioOnde}>
+            <MapPin size={10} aria-hidden="true" /> {negocio.client.region ? `${negocio.client.city} · ${negocio.client.region}` : negocio.client.city}
+          </span>
+        ) : null}
+        {negocio.next_step_at ? (
+          <span className={atraso ? styles.atraso : styles.chip} style={atraso ? { marginLeft: 0 } : undefined}>
+            {atraso ? `${atraso} ${atraso === 1 ? 'dia' : 'dias'} de atraso` : `próximo passo ${dataCurta(negocio.next_step_at)}`}
+          </span>
+        ) : null}
       </div>
 
       <form className={styles.formulario} onSubmit={salvar} aria-label="Dados do negócio">
@@ -264,6 +307,23 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
             />
           </label>
           <label className={styles.campo}>
+            <span className={styles.rotulo}>Referência mínima (R$, estimativa)</span>
+            <input className={styles.entrada} inputMode="decimal" value={r.ref_min} onChange={(e) => campo('ref_min', e.target.value)} placeholder="2.000" />
+          </label>
+          <label className={styles.campo}>
+            <span className={styles.rotulo}>Referência máxima (R$, estimativa)</span>
+            <input className={styles.entrada} inputMode="decimal" value={r.ref_max} onChange={(e) => campo('ref_max', e.target.value)} placeholder="4.500" />
+          </label>
+          <label className={`${styles.campo} ${styles.campoInteiro}`}>
+            <span className={styles.rotulo}>Quem decide</span>
+            <input
+              className={styles.entrada}
+              value={r.decision_maker}
+              onChange={(e) => campo('decision_maker', e.target.value)}
+              placeholder="Nome e cargo (ex.: Luciana Aquino, diretora)"
+            />
+          </label>
+          <label className={styles.campo}>
             <span className={styles.rotulo}>Prioridade (1 = mais alta)</span>
             <Seletor
               className={styles.selecao}
@@ -304,7 +364,8 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
         </div>
         <div className={styles.linhaDeAcoes}>
           <span className={styles.painelNota} style={{ marginRight: 'auto' }}>
-            {formatarTicket(lerTicket(r.ticket), r.ticket_kind)}
+            {formatarTicket(lerTicket(r.ticket), r.ticket_kind)} combinado
+            {referencia ? ` · referência ${referencia}` : ''}
           </span>
           <Button type="submit" size="sm" icon={<Save size={14} />} loading={salvando} disabled={!mudou}>
             Salvar

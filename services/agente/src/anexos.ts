@@ -2,8 +2,9 @@
 // todas as opções possíveis da API do Claude"). Cada anexo chega como endereço público do Storage (o navegador sobe o
 // arquivo direto, com URL assinada que a painel-api cria) e vira o bloco que o Claude entende:
 // - imagem (jpeg, png, gif, webp) -> bloco `image` por URL;
-// - PDF -> bloco `document` por URL, com citações;
-// - texto e código (txt, md, csv, json, código...) -> bloco `document` de texto, com citações;
+// - PDF -> bloco `document` por URL;
+// - texto e código (txt, md, csv, json, código...) -> bloco `document` de texto;
+// (sem citações: ligar citações invalida o cache do system e a conversa regravaria a BASE inteira)
 // - qualquer outro (Word, Excel, PowerPoint, zip, áudio, outras imagens...) -> sobe na Files API e entra no contêiner
 //   da execução de código (`container_upload`), onde o Claude abre com Python.
 // As opções ligam as ferramentas do servidor: pesquisa e leitura na web, execução de código e o esforço do pensamento.
@@ -80,7 +81,8 @@ export async function blocosDosAnexos(
       continue;
     }
     if (tipo === "pdf") {
-      blocos.push({ type: "document", source: { type: "url", url: a.url }, title: a.nome, citations: { enabled: true } });
+      // sem citações: ligar citações muda o cache do system e a conversa regravaria a BASE inteira (2026-10-30)
+      blocos.push({ type: "document", source: { type: "url", url: a.url }, title: a.nome });
       continue;
     }
     if (tipo === "texto") {
@@ -93,7 +95,6 @@ export async function blocosDosAnexos(
             type: "document",
             source: { type: "text", media_type: "text/plain", data: texto },
             title: a.nome,
-            citations: { enabled: true },
           });
           continue;
         }
@@ -123,22 +124,19 @@ export async function blocosDosAnexos(
 }
 
 /**
- * As ferramentas do servidor do turno. Web com as variantes de filtragem dinâmica (que já rodam código por baixo);
- * com a execução de código ligada junto, as variantes básicas da web, para não haver dois ambientes de código.
+ * As ferramentas do servidor, SEMPRE as mesmas em toda chamada do Vega. `tools` vem antes do system no prefixo do
+ * cache: ligar a web ou o código só numa mensagem mudava a lista e regravava a BASE inteira (~190 mil tokens, medido em
+ * 2026-10-30). As opções da mensagem viram texto (`blocoDeOpcoes`). Com a execução de código junto, as variantes
+ * básicas da web, para não haver dois ambientes de código.
  */
-export function ferramentasDoServidor(op: OpcoesDoTurno, precisaCodigo: boolean): Anthropic.ToolUnion[] {
+export const FERRAMENTAS_DO_SERVIDOR: readonly Anthropic.ToolUnion[] = [
+  { type: "code_execution_20260521", name: "code_execution" },
+  { type: "web_search_20250305", name: "web_search", max_uses: 8 },
+  { type: "web_fetch_20250910", name: "web_fetch", max_uses: 8 },
+];
+
+/** O que a pessoa ligou nesta mensagem, em texto (depois do ponto de cache da BASE, não mexe nela). */
+export function blocoDeOpcoes(op: OpcoesDoTurno, precisaCodigo: boolean): string {
   const codigo = !!op.codigo || precisaCodigo;
-  const lista: Anthropic.ToolUnion[] = [];
-  if (op.web && !codigo) {
-    lista.push({ type: "web_search_20260209", name: "web_search", max_uses: 8 });
-    lista.push({ type: "web_fetch_20260209", name: "web_fetch", max_uses: 8 });
-  }
-  if (codigo) {
-    lista.push({ type: "code_execution_20260521", name: "code_execution" });
-    if (op.web) {
-      lista.push({ type: "web_search_20250305", name: "web_search", max_uses: 8 });
-      lista.push({ type: "web_fetch_20250910", name: "web_fetch", max_uses: 8 });
-    }
-  }
-  return lista;
+  return `<opcoes_da_mensagem web="${op.web ? "ligada" : "desligada"}" codigo="${codigo ? "ligado" : "desligado"}"/>`;
 }

@@ -93,16 +93,16 @@ describe('frota: dados', () => {
   });
 
   it('galáxia: linha de comando do central até o planeta dos bots dele; vazios no cinturão de fora', () => {
-    const vazios = { ...FROTA, projetos: [...FROTA.projetos, { slug: 'veluna', nome: 'Veluna', tipo: 'client' }, { slug: 'fensor', nome: 'Fensor', tipo: 'client' }] };
+    const vazios = { ...FROTA, projetos: [...FROTA.projetos, { slug: 'iocus', nome: 'IOCUS', tipo: 'client' }, { slug: 'fensor', nome: 'Fensor', tipo: 'client' }] };
     const [s] = montarGalaxia(vazios);
     expect(s!.comandos.find((c) => c.a.slug === 'grok-task-giver')!.destinos).toEqual(['k2con']);
     expect(s!.comandos.find((c) => c.a.slug === 'grok-machine')!.destinos).toEqual([]);
     const raio = (p: { x: number; y: number }) => Math.hypot((p.x - s!.geo.cx) / s!.geo.planetas.rx, (p.y - s!.geo.cy) / s!.geo.planetas.ry);
     const k2 = s!.planetas.find((p) => p.chave === 'k2con')!;
-    const veluna = s!.planetas.find((p) => p.chave === 'veluna')!;
+    const iocus = s!.planetas.find((p) => p.chave === 'iocus')!;
     expect(raio(k2)).toBeCloseTo(1, 5);
-    expect(raio(veluna)).toBeGreaterThan(1.05);
-    expect(veluna.tamanho).toBeLessThan(k2.tamanho);
+    expect(raio(iocus)).toBeGreaterThan(1.05);
+    expect(iocus.tamanho).toBeLessThan(k2.tamanho);
   });
 
   it('galáxia: agente num chat de navegador é worker; a carga voa só quando ele acabou de entregar', () => {
@@ -113,7 +113,7 @@ describe('frota: dados', () => {
     expect(gemini.tipo).toBe('worker');
     expect(gemini.entregando).toBe(false);
     const claude = doBot.find((l) => l.a.slug === 'k2con-api--claude-code--pagamentos')!;
-    expect(claude.tipo).toBe('lua');
+    expect(claude.tipo).toBe('cruzador'); // Claude Code é Gerente: cruzador com a logo na placa
   });
 
   it('galáxia: a nave voa no sentido dos dados e some sem tráfego', () => {
@@ -239,11 +239,28 @@ describe('galáxia: clientes são planetas, a Sintetica tem estações e a sede'
   });
   const [s] = montarGalaxia(frota);
 
-  it('cliente é planeta com a peça própria; projetos da Sintetica são estações', () => {
+  it('cliente é planeta com a peça própria; Veluna e Distilla são especialistas fora da hierarquia', () => {
     const forma = Object.fromEntries(s!.planetas.map((p) => [p.chave, p.forma]));
-    expect(forma).toEqual({ k2con: 'planeta', veluna: 'estacao', 'aprendizado-frontend': 'estacao' });
+    expect(forma).toEqual({ k2con: 'planeta' });
     expect(s!.planetas.find((p) => p.chave === 'k2con')!.peca).toBe('planeta-k2con');
-    expect(s!.planetas.find((p) => p.chave === 'veluna')!.peca).toBe('estacao-veluna');
+    const esp = Object.fromEntries(s!.especialistas.map((e) => [e.slug, e.peca]));
+    expect(esp).toEqual({ distilla: 'estacao-aprendizado-frontend', veluna: 'estacao-veluna' });
+    // no canto oposto à sede (cima, à esquerda)
+    for (const e of s!.especialistas) {
+      expect(e.x).toBeLessThan(s!.geo.cx);
+      expect(e.y).toBeLessThan(s!.geo.cy);
+    }
+  });
+
+  it('especialista candidato sem projeto entra tracejado no cinturão', () => {
+    const [s2] = montarGalaxia(frota, 'paisagem', Date.now(), [
+      { slug: 'distilla', nome: 'Distilla', narrativa: null, status: 'homologado' },
+      { slug: 'zombee', nome: 'Zombee', narrativa: 'Especialista · Vendas', status: 'candidato' },
+    ]);
+    const zombee = s2!.especialistas.find((e) => e.slug === 'zombee')!;
+    expect(zombee.status).toBe('candidato');
+    expect(zombee.projeto).toBeNull();
+    expect(zombee.peca).toBe('estacao');
   });
 
   it('o Painel A2A é a sede, no canto, com os agentes dele e naves para quem tem tráfego', () => {

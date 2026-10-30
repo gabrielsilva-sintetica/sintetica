@@ -2,18 +2,25 @@
 // do Cliente e da esteira do CRM.
 import { describe, expect, it } from 'vitest';
 import {
+  diasDeAtraso,
+  formatarFaixa,
+  formatarPotencial,
   formatarTicket,
   lerTicket,
   mapearCliente,
   mapearClienteDetalhe,
   mapearCrm,
   mapearRotinas,
+  opcoesDeFiltro,
+  passaNoFiltro,
+  potencialDoNegocio,
   tempoRelativo,
   textoDaCadencia,
   valorDoNegocio,
 } from '../../features/clientes/api';
 import { filtrarCarteira } from '../../features/clientes/Carteira';
 import { agruparTarefas } from '../../features/clientes/ClienteDetalhe';
+import { camposDaFicha, nomeDaFonte, rascunhoDaFicha } from '../../features/clientes/FichaDaEmpresa';
 import { colunasDoCrm, moverLocal } from '../../features/clientes/Crm';
 import { camposAlterados, rascunhoDe } from '../../features/clientes/NegocioSheet';
 import type { NegocioDoCrm } from '../../features/clientes/types';
@@ -142,5 +149,111 @@ describe('clientes: esteira do CRM', () => {
     const r = { ...rascunhoDe(n), temperature: 'hot' as const, ticket: '20.000', next_step: 'Ligar' };
     expect(camposAlterados(n, rascunhoDe(n))).toEqual({});
     expect(camposAlterados(n, r)).toEqual({ temperature: 'hot', ticket_cents: 2000000, next_step: 'Ligar' });
+  });
+});
+
+describe('clientes: cadastro, ticket de referência e filtros (C2h)', () => {
+  const cad = mapearCliente({
+    slug: 'faenol',
+    legal_name: 'Fundação',
+    cnpj: '64.269.898/0001-80 ou 12.924.456/0001-27',
+    metadata: { cnpj_duvida: 'Doc e cadastro público divergem' },
+    city: 'Nova Lima',
+    size: { employees: { value: 'cerca de 40', source: 'https://x.gov.br' }, units: { value: '' }, revenue: 'lixo' },
+    competitors: [{ name: 'Rival', url: 'https://rival.com' }, { url: 'https://so-link.com' }, {}],
+    tools: ['Dito', 3],
+    sources: [{ label: 'Site', url: 'https://faenol.org' }, { label: 'sem link' }],
+  });
+
+  it('mapeia o cadastro sem inventar: porte vazio some, lista sem link ou nome some, a dúvida vem do metadata', () => {
+    expect(cad).toMatchObject({ legal_name: 'Fundação', city: 'Nova Lima', region: null, cnpj_duvida: 'Doc e cadastro público divergem' });
+    expect(cad.size).toEqual({ employees: { value: 'cerca de 40', source: 'https://x.gov.br' }, units: null, revenue: null });
+    expect(cad.competitors).toEqual([
+      { name: 'Rival', url: 'https://rival.com' },
+      { name: 'https://so-link.com', url: 'https://so-link.com' },
+    ]);
+    expect(cad.tools).toEqual(['Dito']);
+    expect(cad.sources).toEqual([{ label: 'Site', url: 'https://faenol.org' }]);
+    expect(mapearCliente({ slug: 'x' }).size).toEqual({ employees: null, units: null, revenue: null });
+  });
+
+  it('faixa de referência, potencial em 12 meses e atraso do próximo passo', () => {
+    expect(formatarFaixa(null, null)).toBeNull();
+    expect(formatarFaixa(450000, 200000, 'monthly')).toMatch(/2\.000 a R\$\s?4\.500\/mês/);
+    expect(formatarFaixa(200000, null)).toMatch(/2\.000$/);
+    expect(potencialDoNegocio({ ticket_ref_min_cents: 200000, ticket_ref_max_cents: 400000, ticket_kind: 'monthly' })).toEqual({ min: 2400000, max: 4800000 });
+    expect(potencialDoNegocio({ ticket_ref_min_cents: null, ticket_ref_max_cents: 300000, ticket_kind: 'one_off' })).toEqual({ min: 300000, max: 300000 });
+    expect(formatarPotencial({ min: 3600000, max: 7200000 })).toBe('R$ 36–72 mil');
+    expect(formatarPotencial({ min: 90000000, max: 120000000 })).toBe('R$ 900 mil a R$ 1,2 mi');
+    const agora = new Date('2026-11-05T15:00:00-03:00');
+    expect(diasDeAtraso({ next_step_at: '2026-11-03T10:00:00-03:00', outcome: 'open' }, agora)).toBe(2);
+    expect(diasDeAtraso({ next_step_at: '2026-11-05T09:00:00-03:00', outcome: 'open' }, agora)).toBe(0);
+    expect(diasDeAtraso({ next_step_at: '2026-11-03T10:00:00-03:00', outcome: 'won' }, agora)).toBeNull();
+    expect(diasDeAtraso({ next_step_at: null, outcome: 'open' }, agora)).toBeNull();
+  });
+
+  it('opções de filtro contam cidade e ferramenta sem diferenciar maiúsculas; o filtro passa ou não', () => {
+    const itens = [
+      { city: 'Nova Lima', tools: ['Dito', 'RD Station'] },
+      { city: 'nova lima', tools: ['dito'] },
+      { city: 'Belo Horizonte', tools: [] },
+      { city: null, tools: ['Omnibees'] },
+    ];
+    const o = opcoesDeFiltro(itens);
+    expect(o.cidades).toEqual([
+      { nome: 'Nova Lima', n: 2 },
+      { nome: 'Belo Horizonte', n: 1 },
+    ]);
+    expect(o.ferramentas[0]).toEqual({ nome: 'Dito', n: 2 });
+    expect(passaNoFiltro(itens[1], 'NOVA LIMA', 'Dito')).toBe(true);
+    expect(passaNoFiltro(itens[2], '', 'Dito')).toBe(false);
+    expect(passaNoFiltro(itens[3], '', '')).toBe(true);
+  });
+
+  it('Carteira e CRM filtram por cidade e ferramenta; a coluna soma o potencial estimado ao lado do combinado', () => {
+    const ativo = { ...cad, status: 'active' as const };
+    expect(filtrarCarteira([ativo], 'atuais', '', 'nova lima', 'DITO')).toHaveLength(1);
+    expect(filtrarCarteira([ativo], 'atuais', '', 'Belo Horizonte')).toHaveLength(0);
+    expect(filtrarCarteira([ativo], 'atuais', 'fundação')).toHaveLength(1);
+    const comRef = negocio('r', 'inbound', 0, {
+      ticket_cents: null,
+      ticket_kind: 'monthly',
+      ticket_ref_min_cents: 200000,
+      ticket_ref_max_cents: 400000,
+      client: { ...negocio('r', 'inbound', 0).client, city: 'Nova Lima', tools: ['Dito'] },
+    });
+    const cols = colunasDoCrm([comRef, negocio('s', 'inbound', 1)], 'todas', '');
+    expect(cols[0].soma).toBe(100000);
+    expect(cols[0].potencial).toEqual({ min: 2400000, max: 4800000 });
+    expect(colunasDoCrm([comRef, negocio('s', 'inbound', 1)], 'todas', '', 'Nova Lima')[0].itens.map((d) => d.id)).toEqual(['r']);
+    expect(colunasDoCrm([comRef, negocio('s', 'inbound', 1)], 'todas', '', '', 'dito')[0].itens.map((d) => d.id)).toEqual(['r']);
+  });
+
+  it('gaveta grava ticket de referência e quem decide; a ficha grava só o que mudou', () => {
+    const n = negocio('g', 'proposal', 0);
+    expect(camposAlterados(n, { ...rascunhoDe(n), ref_min: '2.000', ref_max: '4.500', decision_maker: 'Luciana (diretora)' })).toEqual({
+      ticket_ref_min_cents: 200000,
+      ticket_ref_max_cents: 450000,
+      decision_maker: 'Luciana (diretora)',
+    });
+    const r = rascunhoDaFicha(cad);
+    expect(camposDaFicha(cad, r)).toEqual({});
+    expect(
+      camposDaFicha(cad, {
+        ...r,
+        city: '  Belo Horizonte ',
+        cnpj_duvida: '',
+        tools: 'Dito, Omnibees',
+        size: { ...r.size, units: { value: '2 sedes', source: '' } },
+        sources: [...r.sources, { label: '', url: 'https://nova.com' }, { label: 'vazia', url: ' ' }],
+      }),
+    ).toEqual({
+      city: 'Belo Horizonte',
+      metadata: { cnpj_duvida: null },
+      tools: ['Dito', 'Omnibees'],
+      size: { employees: { value: 'cerca de 40', source: 'https://x.gov.br' }, units: { value: '2 sedes' } },
+      sources: [{ label: 'Site', url: 'https://faenol.org' }, { url: 'https://nova.com' }],
+    });
+    expect(nomeDaFonte({ label: null, url: 'https://www.faenol.org/sobre' })).toBe('faenol.org');
   });
 });

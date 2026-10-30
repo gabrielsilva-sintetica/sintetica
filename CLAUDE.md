@@ -17,7 +17,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 - **Se o Gabriel pediu push, faça o push** e informe o que não foi testado (R9).
 - Branch **nunca edita arquivo geral da raiz**; trabalha em cópia e só o merge atualiza a main (B5).
 - MD de execução no ato 1 e atualizado a cada tópico (E4). Plano de branch não se commita antes de executar (B2).
-- **Toda pasta tem um MD** de arquivos e conexões (R3). Env table viva, **só nomes de variáveis, nunca valores** (R5).
+- **Toda pasta tem um MD** de arquivos e conexões (R3). Env table viva com os nomes das variáveis; os valores ficam no cofre do painel (`painel.acessos`) e nos `.env` (R5).
 - Se não consegue executar algo: avise **na hora** com código, onde rodar e para quê (R7). Falha de ferramenta: aviso imediato em mensagem própria.
 - **Todo chat, agente e subagente tem nome e descrição de execução que batem com o que faz (R12):** trabalho novo = agente novo com nome novo, nunca reaproveitar um com nome antigo.
 - **Toda resposta de fechamento começa pelo estado do Git** (B4). **Ao fim de toda execução, salve as memórias do projeto em `docs/memorias/` (R11)**, para o Vega e o próximo agente continuarem sem perguntar.

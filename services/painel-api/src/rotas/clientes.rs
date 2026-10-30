@@ -99,7 +99,12 @@ async fn listar_clientes(
     Query(q): Filtros,
 ) -> Result<Json<Value>, AppError> {
     Ok(Json(
-        chamar(&state, "list_clients", filtros(&q, &["status", "q"])).await?,
+        chamar(
+            &state,
+            "list_clients",
+            filtros(&q, &["status", "q", "city", "tool"]),
+        )
+        .await?,
     ))
 }
 
@@ -186,10 +191,13 @@ async fn atualizar_com_o_vega(
          source_url com o link).\n\
          3. Repositórios do cliente: commits desde `vega_synced_at` (`ver_commits_repo`) e a memória mais recente em \
          `docs/memorias/`; registre o avanço (kind \"repo\").\n\
-         4. `gravar_cliente`: reescreva `context_md` (estado atual, o que andou, riscos, próximos passos), ajuste `scope_md` \
+         4. Fontes: releia as páginas de `sources` do cadastro (`curl` em cada `url`) e, se algo mudou, atualize os campos \
+         do cadastro (`legal_name`, `cnpj`, `city`, `region`, `size` com fonte, `competitors`, `tools`, `sources`) e grave \
+         `researched_at` = \"now\". CNPJ com dúvida em `metadata.cnpj_duvida`: só acrescente a fonte, não escolha.\n\
+         5. `gravar_cliente`: reescreva `context_md` (estado atual, o que andou, riscos, próximos passos), ajuste `scope_md` \
          se o escopo mudou, `drive_synced_at` = \"now\" e `synced` = true.\n\
-         5. Trabalho novo para a Sintetica vira tarefa no projeto do cliente, com nome e descrição que batem com o trabalho.\n\
-         6. Responda com um resumo curto do que mudou."
+         6. Trabalho novo para a Sintetica vira tarefa no projeto do cliente, com nome e descrição que batem com o trabalho.\n\
+         7. Responda com um resumo curto do que mudou."
     );
     let thread = rotinas::disparar_conversa(
         &state,
@@ -217,7 +225,12 @@ async fn listar_crm(
     Query(q): Filtros,
 ) -> Result<Json<Value>, AppError> {
     Ok(Json(
-        chamar(&state, "list_crm", filtros(&q, &["q", "client"])).await?,
+        chamar(
+            &state,
+            "list_crm",
+            filtros(&q, &["q", "client", "city", "tool"]),
+        )
+        .await?,
     ))
 }
 
@@ -294,10 +307,14 @@ async fn pesquisar_com_o_vega(
          texto) e registre cada leitura (`registrar_atividade_cliente`, kind \"drive\", key \"drive:<id>:<modifiedTime>\").\n\
          3. Pesquise a empresa em fontes públicas pelo terminal (`curl` no site oficial, notícias, LinkedIn público, sistemas \
          que usa, porte, unidades, pessoas-chave). Nada inventado: fonte entre parênteses e [não verificado] no que não conferiu.\n\
-         4. `gravar_cliente` com `research_md` (pesquisa organizada em seções curtas), `summary`, `segment`, `website` e \
-         `synced` = true.\n\
-         5. `gravar_negocio_crm` com `pains_md` (dores), `offer_md` (o que a Sintetica oferece para cada dor), `next_step`, \
-         `next_step_at` e a temperatura se houver motivo (registre o motivo numa atividade kind \"vega\").\n\
+         4. `gravar_cliente` com `research_md` (pesquisa organizada em seções curtas), `summary`, `segment`, `website`, os \
+         campos do cadastro (`legal_name`, `cnpj`, `city`, `region`, `size` com fonte, `competitors` com link, `tools`, \
+         `sources` com as páginas que você leu), `researched_at` = \"now\" e `synced` = true. CNPJ com dúvida em \
+         `metadata.cnpj_duvida`: só acrescente a fonte, não escolha.\n\
+         5. `gravar_negocio_crm` com `pains_md` (dores), `offer_md` (o que a Sintetica oferece para cada dor), \
+         `ticket_ref_min_cents`/`ticket_ref_max_cents` (faixa estimada, nunca no `ticket_cents` combinado), `decision_maker`, \
+         `next_step`, `next_step_at` (prazo da primeira tarefa comercial) e a temperatura se houver motivo (registre o \
+         motivo numa atividade kind \"vega\").\n\
          6. Crie as tarefas comerciais que faltarem (kind \"task\", com due_at) e salve \"Pesquisa Vega <data>\" na pasta do \
          Drive do cliente com `salvar_texto_no_drive`.\n\
          7. Responda com um resumo: o que a empresa é, dores, oferta, próximo passo."
@@ -373,7 +390,12 @@ async fn vega_listar_clientes(
     Query(q): Filtros,
 ) -> Result<Json<Value>, AppError> {
     Ok(Json(
-        chamar(&state, "list_clients", filtros(&q, &["status", "q"])).await?,
+        chamar(
+            &state,
+            "list_clients",
+            filtros(&q, &["status", "q", "city", "tool"]),
+        )
+        .await?,
     ))
 }
 
@@ -393,7 +415,12 @@ async fn vega_ver_crm(
     Query(q): Filtros,
 ) -> Result<Json<Value>, AppError> {
     Ok(Json(
-        chamar(&state, "list_crm", filtros(&q, &["q", "client"])).await?,
+        chamar(
+            &state,
+            "list_crm",
+            filtros(&q, &["q", "client", "city", "tool"]),
+        )
+        .await?,
     ))
 }
 

@@ -1,6 +1,6 @@
 # Logins da máquina do Grok (lista do Grok Machine)
 
-> O Grok Machine copia esta lista para `~/.grok-machine/LOGINS.md` e para a coleção `logins-do-grok` do Supabase, e confere tudo no começo de cada dia. **Só rótulos e nomes de variável, nunca senha nem valor de chave.** Login que caiu e exige o Gabriel (2FA, senha, consentimento) vira aviso na hora.
+> O Grok Machine copia esta lista para `~/.grok-machine/LOGINS.md` e para a coleção `logins-do-grok` do Supabase, e confere tudo no começo de cada dia. **Login, senha e 2FA de cada linha ficam no cofre do painel (`a2a acesso gravar` / `a2a acesso ler`) e no vault do Grok Bot.** Login que caiu e exige o Gabriel (2FA, senha, consentimento) vira aviso na hora.
 
 > **Regra do Gabriel: NUNCA fazer login em janela anônima (incógnito).** Todo login no navegador é feito na janela normal do Chrome e fica salvo; várias contas Google convivem juntas por "Adicionar conta" (https://accounts.google.com/AddSession). Nunca sair (logout) de nenhuma conta: a automação depende de todos os acessos ficarem online. **Nem logout para trocar de conta: use outro perfil normal do Chrome** (ou "Adicionar conta" do Google). A rotina automática do ciclo A2A obedece a isso e não mexe em abas de um login que a conversa principal do Grok Machine esteja fazendo.
 
@@ -29,3 +29,35 @@
 | Painel A2A | usuário `gabriel` | abrir https://sintetica-painel-olive.vercel.app | `PAINEL_LOGIN_USER`, `PAINEL_LOGIN_SENHA` |
 
 Serviço novo: quem pede (o Vega ou o Gabriel) manda ao Grok Machine com `machine_job`, e ele acrescenta a linha aqui (pelo VEGA Retro, que muda o repositório) e na coleção.
+
+## Mapa de logins do Gabriel (fonte da verdade, 2026-10-30)
+
+> Rótulos, e-mails, ids do vault do Grok Bot, perfis do Chrome e nomes de variável; a senha, o token e a chave de cada um ficam no cofre do painel (`a2a acesso`). Também gravado em `~/.grok-machine/LOGINS.md`, `~/.grok-machine/AUTENTICACOES.md`, no bloco `# MAPA DE LOGINS` de cada `~/.sintetica/grok-bots/.env.*` e na coleção `logins-do-grok` (chaves `mapa-de-logins` e `claude-max-2`).
+
+| Rótulo | Conta | Vault (id) | Perfil do Chrome | Usado para | Login | Variáveis (só nomes) |
+|---|---|---|---|---|---|---|
+| Google pessoal | `silva.gab.music539@gmail.com` | login 2015277 | "Gabriel pessoal" | DeepSeek (conta principal) e GPT/ChatGPT/Codex (conta principal) | "Continue with Google" no perfil "Gabriel pessoal"; nascimento p/ checagem de idade: maio de 2000 | `LOGIN_GOOGLE_PESSOAL_VAULT_ID` |
+| Google Sintetica | `gabrielsilva@sinteticasolutions.com.br` | login 2126264 | "Your Chrome" | Vercel (time `gabrielsilva-1446`), Supabase, Fly, GitHub principal `gabrielsilva-sintetica` (o GitHub principal é SEMPRE este); DeepSeek reserva (hoje deslogada, religar depois) | "Continue with Google"/GitHub | `LOGIN_GOOGLE_SINTETICA_VAULT_ID`, `VERCEL_TOKEN`, `FLY_API_TOKEN`, `SUPABASE_ACCESS_TOKEN`, `GITHUB_TOKEN` |
+| Google Áurea | `gabriel.silva@aureacustodia.com.br` | login 2126357 | "Áurea" | Vercel da Áurea (login em andamento); depois Fly, Supabase e GitHub `gabrielsilva-aureacustodia` | "Continue with Google" no perfil "Áurea" | `LOGIN_GOOGLE_AUREA_VAULT_ID`, `VERCEL_TOKEN_AUREA`, `VERCEL_ORG_ID_AUREA` (em `~/.sintetica/grok-bots/.env.aurea-custodia-polimento-front`) |
+| Claude Max 1 (`claude-max-1`) | config existente | — | — | Claude Code, em muitas sessões em paralelo | config atual em `~/.claude` | — |
+| Claude Max 2 (`claude-max-2`) | `gabriel@hermesia.ia.br` | contato 2145112 | — | Claude Code, em muitas sessões em paralelo (não é necessário no job de polimento da Áurea) | sem senha: link mágico; o e-mail é redirecionado para a caixa do Gmail da Sintetica | `LOGIN_CLAUDE_MAX_2_EMAIL`, `LOGIN_CLAUDE_MAX_2_VAULT_ID`, `CLAUDE_MAX_2_CONFIG_DIR` (`CLAUDE_CONFIG_DIR=$HOME/.claude-max-2`) |
+
+**Webhook do A2A (acordar o grok-machine):** o segredo fica só em `~/.sintetica/grok-bots/webhooks/grok-machine.env` (chmod 600), usado por `a2a ouvinte configurar --bot grok-machine`. Os outros bots (`painel-a2a-testes-frota`, `aurea-custodia-balcao-correios`, `aurea-custodia-polimento-front`, `grok-vega-chat`) já têm gatilho de webhook; falta o Gabriel passar a URL e a chave de cada um.
+
+**Regras do Gabriel:**
+- Nunca janela anônima.
+- Nunca logout de nenhuma conta, nem para trocar: use outro perfil do Chrome ou "Adicionar conta" do Google.
+- NUNCA apagar senhas nem entradas do vault.
+- Senha que o Gabriel passar vai para o vault (formulário seguro) e fica lá; nunca em arquivo, evento, mensagem ou commit.
+
+## Cofre do painel: fonte única de logins (2026-10-30, CLI a2a 1.8.0)
+
+> A partir de 30/10/2026 a **fonte única de logins** da frota é o **cofre do painel A2A**. As tabelas acima continuam como histórico e referência (nada foi apagado), mas antes de pedir login, senha ou 2FA ao Gabriel, todo bot lê o cofre primeiro.
+
+- Listar: `a2a acesso listar`
+- Ler: `a2a acesso ler --rotulo <rótulo>` ou `a2a acesso ler --servico <serviço>`
+- Gravar acesso novo (na hora em que receber, com o tutorial de uso): `a2a acesso gravar`
+
+Rótulos já gravados no cofre: `google-pessoal`, `google-sintetica`, `google-aurea`, `github-sintetica`, `github-aurea`, `deepseek-1`, `deepseek-sintetica-reserva`, `gpt-pessoal`, `claude-max-1`, `claude-max-2`, `supabase`, `vercel`, `vercel-aurea`, `fly`, `cursor-1`, `gcloud`, `painel-a2a`.
+
+**Pendente:** as senhas ainda não foram migradas para o cofre (aguardando confirmação do Gabriel). Até lá, as senhas seguem no vault do Grok Bot, conforme as regras acima.

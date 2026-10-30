@@ -59,7 +59,7 @@ Nunca vai no descritor nem no registro: link de conversa, e-mail ou outro dado d
 
 ## 4. Regras que não mudam
 - **Nunca se gera:** logo e marca (arquivo oficial), ícone de interface, personagem final (o Vega é código), texto que alguém precise ler, pessoa, produto ou marca real de terceiros, prova social.
-- **Navegadores:** o login é do Gabriel. O agente nunca digita senha, não cria conta, não troca plano, não aceita termo e não compra. Baixa só o que a tarefa gerou.
+- **Navegadores:** os logins ficam no cofre do painel (`a2a acesso`), e o bot entra com eles. Não troca plano, não aceita cobrança e não compra. Baixa só o que a tarefa gerou.
 - **Chaves** só como variável de ambiente (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY`), nunca em arquivo, MD, log ou chat.
 - **Dado de cliente** nunca entra no modelo de prompt guardado (`[SLOT]`).
 - **Imagem gerada vai por branch de ativo**, separada da branch de código. Só os finais e os descritores entram no Git.

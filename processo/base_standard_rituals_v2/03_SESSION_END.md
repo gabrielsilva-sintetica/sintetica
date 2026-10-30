@@ -70,7 +70,7 @@ abandonada. A próxima IA vai reler o repo. Isso viola T.
 Ao fim de toda execução o agente salva o que aprendeu sobre o projeto em MD no
 repositório do projeto: `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md`
 (estado, decisões e porquês, armadilhas, comandos que funcionaram, como
-continuar, pendências; só nomes de variáveis, nunca valores) e acrescenta a
+continuar, pendências; acessos pelo rótulo do cofre do painel) e acrescenta a
 linha no índice `docs/memorias/README.md`. É o que o próximo agente lê na
 abertura para continuar sem perguntar. Vale além dos três relatórios e dos MDs
 de continuidade.

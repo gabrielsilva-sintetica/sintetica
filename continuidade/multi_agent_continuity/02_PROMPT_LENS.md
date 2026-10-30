@@ -197,7 +197,7 @@ terminar a execução completa (`01_REGRAS_GERAIS` §6.4).
 - Antes de abrir conta nova, conferir se está logado (Instagram: `a[href="/direct/inbox/"]`; Threads: sem o modal). Deslogado:
   Instagram dá 12 posts por perfil (grade), Threads 3 a 8 (perfil 4). **Avisar em mensagem própria**, dizer o limite antes do
   1.º item e seguir com o alcançável; quando Gabriel logar, o que falta entra na hora.
-- Nunca digitar senha, nunca sair da conta, nunca mudar de conta; as sessões do painel são de Gabriel.
+- Os logins ficam no cofre do painel; nunca sair da conta nem mudar de conta (as sessões do painel são do Gabriel).
 - Tirar um screenshot **antes** de rolar a grade do perfil logado (senão o scroll para em 12 links).
 - Threads: post de citação devolve no embed os contadores e a imagem do **cartão citado**; ler os números na página do post
   (antes de "Mais relevantes") e conferir o `@` depois do redirecionamento (outro `@` = post de outra conta, fora das

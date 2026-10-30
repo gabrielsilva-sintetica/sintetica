@@ -11,6 +11,8 @@ import { useFrota } from '../agentes/frota/useFrota';
 import { haQuanto, NOME_DO_STATUS } from '../agentes/frota/frota-api';
 import { abrirConversaCom } from '../agentes/frota/FrotaPorProjeto';
 import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
+import { ArsenalDaCamada, BotaoDoManual, IconeDaCamada, SeloDaCamada } from '../../components/frota/ManualDeBordo';
+import { narrativaDoTipo, nomeDaCamada, useManualDeBordo, type Camada } from '../../lib/camadas';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import { ColabDashboard } from '../colab/ColabDashboard';
 import { duracao } from '../inicio/velocidade';
@@ -31,7 +33,9 @@ const VARIANTE: Record<Maquina['status'], 'accent' | 'ok' | 'danger' | 'idle'> =
 function CartaoDaMaquina({ vm, aoFalar }: { vm: Maquina; aoFalar: (() => void) | null }) {
   const familia = familiaDaMaquina(vm);
   const exec = vm.ultimaExecucao;
-  const ferramenta = familia === 'colab' ? 'colab' : familia === 'cursor' || familia === 'origin' ? 'cursor_cloud' : vm.tipo;
+  const ferramenta = familia === 'colab' ? 'colab' : familia === 'origin' ? 'origin_web' : familia === 'cursor' ? 'cursor_cloud' : vm.tipo;
+  const { manual } = useManualDeBordo();
+  const narrativa = narrativaDoTipo(manual, vm.tipo, vm.provedor);
   return (
     <div className={estilos.cartaoVm} data-aposentada={!!vm.aposentadaEm}>
       <div>
@@ -47,6 +51,10 @@ function CartaoDaMaquina({ vm, aoFalar }: { vm: Maquina; aoFalar: (() => void) |
               <span className={estilos.subtituloVm}>
                 {NOME_DA_FAMILIA[familia]}
                 {vm.via ? ` · ${NOME_DA_VIA[vm.via]}` : ''}
+              </span>
+              <span className={estilos.subtituloVm}>
+                <SeloDaCamada camada={vm.camada} />
+                {narrativa ? ` ${narrativa}` : null}
               </span>
             </div>
           </div>
@@ -133,6 +141,7 @@ export function VmsDashboard() {
   const { dados, carregando, erro, recarregar } = useComputacao('vms', { aposentados: aposentadas });
   const { frota } = useFrota();
   const [aba, setAba] = useState<Aba>('todas');
+  const { manual } = useManualDeBordo();
 
   const maquinas = useMemo(() => dados?.maquinas ?? [], [dados]);
   const contagem = useMemo(() => {
@@ -182,6 +191,7 @@ export function VmsDashboard() {
           </div>
         </div>
         <div className={estilos.acoes}>
+          <BotaoDoManual camadaInicial="fabrica" />
           <button type="button" className={estilos.botaoFalar} aria-pressed={aposentadas} onClick={() => setAposentadas((v) => !v)}>
             <Archive size={13} aria-hidden="true" />
             <span>{aposentadas ? 'Esconder aposentadas' : 'Ver aposentadas'}</span>
@@ -206,13 +216,26 @@ export function VmsDashboard() {
           texto="As máquinas aparecem aqui quando um bot do Grok as registra (a2a bot agente upsert) ou quando executam algo."
         />
       ) : (
-        <div className={estilos.gradeVms} role="region" aria-label="Máquinas">
-          {visiveis.map((vm) => {
-            const agente = frota?.agentes.find((a) => a.slug === vm.slug);
-            return <CartaoDaMaquina key={vm.slug} vm={vm} aoFalar={agente && frota ? () => abrirConversaCom(agente, frota) : null} />;
-          })}
-        </div>
+        // por camada (2026-10-30): primeiro as Fábricas (Cursor Cloud, Colab, VMs), depois os Gerentes (CLIs locais)
+        (['fabrica', 'gerente', 'agente', 'worker', 'diretor', 'sol'] as Camada[])
+          .map((c) => [c, visiveis.filter((m) => m.camada === c)] as const)
+          .filter(([, l]) => l.length)
+          .map(([c, lista]) => (
+            <section key={c} aria-label={nomeDaCamada(c, manual)} className={estilos.secaoDaCamada}>
+              <h2 className={estilos.tituloDaCamada}>
+                <IconeDaCamada camada={c} tamanho={15} /> {nomeDaCamada(c, manual)}
+                <span>{manual?.camadas.find((x) => x.camada === c)?.narrativa}</span>
+              </h2>
+              <div className={estilos.gradeVms} role="region" aria-label={`Máquinas: ${nomeDaCamada(c, manual)}`}>
+                {lista.map((vm) => {
+                  const agente = frota?.agentes.find((a) => a.slug === vm.slug);
+                  return <CartaoDaMaquina key={vm.slug} vm={vm} aoFalar={agente && frota ? () => abrirConversaCom(agente, frota) : null} />;
+                })}
+              </div>
+            </section>
+          ))
       )}
+      <ArsenalDaCamada camada="fabrica" />
     </div>
   );
 }

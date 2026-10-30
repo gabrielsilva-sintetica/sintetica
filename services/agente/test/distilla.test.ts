@@ -18,6 +18,10 @@ const entrega = (foco: string) => ({
   mudancas: [{ onde: "apps/painel/features/chat/ChatLayout.tsx", o_que: "um primário só", por_que: "hierarquia" }],
   componentes_novos: [],
   despachos: [{ para: "antigravity", ordem: "paralelo", pedido: "Você é o chat do Antigravity..." }],
+  frentes: [
+    { nome: "Hierarquia do chat", branch: "feat/chat-hierarquia", gerente: "claude-code", workers: [], pastas: ["apps/painel/features/chat"], buscar_no_indice: ["topicos/35-ux-acoes-formularios-celular-desktop.md"], pedido: "Deixe um primário só no ChatLayout." },
+    { nome: "Peças do chat", branch: "feat/chat-pecas", gerente: "antigravity", workers: ["gpt: ícone do envio"], pastas: ["apps/painel/public"], buscar_no_indice: ["toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md"], pedido: "Gere o ícone do envio." },
+  ],
   testes: ["captura em 375, 768 e 1440"],
 });
 
@@ -53,7 +57,9 @@ describe("Distilla: BASE e conhecimento", () => {
   it("as ferramentas dele: as próprias primeiro, depois as emprestadas do Vega, só leitura", () => {
     const nomes = ferramentasDoDistilla().map((t) => t.name);
     assert.deepEqual(nomes.slice(0, 3), ["buscar_conhecimento", "ler_conhecimento", "entregar_rodada"]);
-    assert.ok(nomes.includes("ler_arquivo_repo") && nomes.includes("consultar_colecao"));
+    // o Distilla não lê o repositório (o briefing chega pelo Diretor): memória e frota só
+    assert.ok(nomes.includes("lembrar") && nomes.includes("ver_maquinas_e_workers"));
+    assert.ok(!nomes.includes("ler_arquivo_repo") && !nomes.includes("ler_por_delegacao"));
     assert.ok(!nomes.includes("gravar_registros") && !nomes.includes("invocar_distilla"));
     assert.equal(LENTES.length, 5);
   });

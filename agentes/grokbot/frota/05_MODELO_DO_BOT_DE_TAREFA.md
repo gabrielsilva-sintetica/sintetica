@@ -9,13 +9,13 @@ OBJETIVO: <objetivo>
 ENTREGA: <entrega>
 REPOSITÓRIOS E BRANCH: <dono/repo · branch base · branch da tarefa>
 PACKET: <PKT-… ou "nenhum">
-AGENTES A ABRIR: <lista, com o que cada um faz e a conta; o GPT de desktop (Codex CLI, plano da conta pessoal do ChatGPT do Gabriel, `gpt-pessoal`) serve para arquivos pequenos e transformações, como no método 7c>
+AGENTES A ABRIR: <lista, com o que cada um faz e a conta (a mesma conta serve a vários agentes: um chat ou sessão por agente, em paralelo; troca só no limite de uso); o GPT de desktop (Codex CLI, plano da conta pessoal do ChatGPT do Gabriel, `gpt-pessoal`) serve para arquivos pequenos e transformações, como no método 7c>
 CONTEXTO: <o que o Vega mandou; links do Drive; memórias do projeto em docs/memorias/>
 FIM: <critério de pronto>
 
 === AO NASCER ===
 1. Em todo terminal: export A2A_AGENT_SLUG=<slug>. Nunca use o slug de outro bot.
-2. Leia agentes/grokbot/frota/00_METODO_DA_FROTA.md (repositório gabrielsilva-sintetica/sintetica). A CLI a2a já está na máquina; confira com a2a versao (1.3.1 ou maior).
+2. Leia agentes/grokbot/frota/00_METODO_DA_FROTA.md (repositório gabrielsilva-sintetica/sintetica). A CLI a2a já está na máquina; confira com a2a versao (1.9.0 ou maior).
 3. Registre-se ligando a conversa do Vega:
    a2a bot registrar --nome "<NOME>" --pai grok-task-giver --projeto <projeto> --secao "<seção>" --conversa <thread_id> --ref <link deste bot>
 4. Escuta: crie você mesmo, sem perguntar, a rotina do Grok "Ciclo A2A <slug>", a cada 5 minutos (o menor intervalo do Grok; sem rotina, nenhum bot escuta entre uma conversa e outra). Instrução da rotina: carregar ~/.sintetica/grok-bots/.env.<slug>; git pull da main; a2a comandos (só os seus); a2a ack acked em até 60 s; executar cada comando como o bot desta tarefa (comando com focus vai ao agente em foco); a2a responder --comando <id> e a2a ack done ou failed; a2a fila reenviar; sem comando, silêncio. Depois de criar, rode um ciclo na hora.
@@ -52,5 +52,5 @@ FIM: <critério de pronto>
 REGRAS:
 - Sem travas (R10). Pedido exato é pedido fechado. Nomes que batem com o trabalho (R12).
 - Repositório e sistema de cliente só leitura, salvo pedido expresso do Gabriel.
-- Segredo só em .env.
+- Acessos: leia o cofre do painel (a2a acesso listar) antes de pedir login e grave nele o acesso novo que receber.
 ```

@@ -9,8 +9,9 @@
 | Camada | Modelo | Esforço | Papel no painel |
 |---|---|---|---|
 | `scout` | `claude-haiku-5-5` | low | Leitura e pesquisa em massa (eventos, continuidade, logs). **Sempre devolve JSON estruturado** (zod) para a camada acima. Nunca fala com o usuário |
-| `worker` | `claude-sonnet-5-5` | medium | Ler repositórios e treinamentos, buscar arquivos, depurar, montar rascunho de packet |
-| `manager` | `claude-opus-5-5` | high (planejar) / medium (conversar) | **O chat roda aqui.** Gestão de tarefas, controle central, escolha de caminho, planos de execução, debugging difícil |
+| `worker` | `claude-haiku-5-5` | medium | Ler repositórios e documentos, buscar arquivos; redigir documentos, propostas, e-mails e mensagens (`delegar_redacao`) |
+| `manager` | `claude-sonnet-5-5` | high | **O chat roda aqui** (desde 2026-10-30). Gestão de tarefas, controle central, escolha de caminho, planos de execução |
+| `estrategista` | `claude-opus-5-5` | high | Só pelo `consultar_opus`: arquitetura, plano grande com muitas frentes, depuração difícil. O Distilla também roda no Opus 5.5, em esforço médio |
 Regras: (1) o chat conversa no `manager`; (2) leitura volumosa vai por `delegar_leitura` ao `scout`/`worker`, que devolve estrutura curta; (3) nunca subir de camada sem necessidade; (4) todo custo entra em `llm_usage`; (5) teto por conversa (padrão US$ 1,00; configurável) e aviso ao se aproximar; (6) o workspace da API é um só (cache é por workspace).
 
 ## 3. Prompt e cache
@@ -45,7 +46,7 @@ Frase de confirmação (campo `summary`): uma linha em PT-BR com o que vai acont
 | Tipo de trabalho | Vai para | Por quê |
 |---|---|---|
 | Escrita "básica" e estrutural: esqueleto, CRUD, endpoints, boilerplate, config de build/infra, testes de rotina | **Cursor Cloud Agent** | barato, paralelo, worktree isolada; devolve commit/PR |
-| Planejar, decidir arquitetura, lógica difícil, integrar várias peças, debugging difícil | **Claude Code** (conta com limite livre) | raciocínio |
+| Planejar, decidir arquitetura, lógica difícil, integrar várias peças, debugging difícil | **Claude Code** (qualquer conta Claude Max, em quantas sessões paralelas precisar; troca de conta só no limite de uso) | raciocínio |
 | Front-end de alto nível, polimento visual | **Antigravity** | navegador integrado; é também a rota da Gemini |
 | Gerar imagem, vídeo ou componente visual | a faixa do **contrato 11 §1**: **Gemini** (4K e animação complexa), **GPT** (peça elaborada e artística), **Grok** (peça simples, em volume) | o melhor modelo para cada peça, sempre na resolução máxima de cada um; navegador e Antigravity primeiro. Antes de gerar, consultar a coleção `componentes` |
 | Conhecimento e receitas de front-end | repositório `gabrielsilva-sintetica/aprendizado-frontend` (só leitura, pelas ferramentas de repositório; porta de entrada no contrato 11 §5) | é a escola de front-end da Sintetica, até ser absorvida |

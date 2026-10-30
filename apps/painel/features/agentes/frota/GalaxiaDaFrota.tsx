@@ -20,7 +20,7 @@ import { FiltrosDeGravacao, LogoGravada } from '../../../components/pecas/LogoGr
 import { peca } from '../../../components/pecas/catalogo';
 import { ehBot, ehCentral, NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type AgenteDaFrota, type Frota } from './frota-api';
 import { abrirConversaCom } from './FrotaPorProjeto';
-import { alcanceDasOrbitas, montarGalaxia, SERVICOS, todosOsCorpos, type Formato, type Lua, type Planeta, type Sede } from './galaxia';
+import { alcanceDasOrbitas, ESPECIALISTAS_PADRAO, montarGalaxia, SERVICOS, todosOsCorpos, type Especialista, type FichaDeEspecialista, type Formato, type Lua, type Planeta, type Sede } from './galaxia';
 import { CartaoFlutuante } from './CartaoFlutuante';
 import { RadioDaGalaxia, ZOOM_DO_RADIO, type CanalDoRadio } from './RadioDaGalaxia';
 import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissaoDoDado, type Transmissao } from '../../../lib/radio';
@@ -30,6 +30,8 @@ import { CeuDaGalaxia } from './CeuDaGalaxia';
 import estilos from './galaxia.module.css';
 import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
+import { BotaoDoManual, SeloDaCamada } from '../../../components/frota/ManualDeBordo';
+import { useManualDeBordo } from '../../../lib/camadas';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
 /** Zoom máximo: as peças têm resolução para isso (imagens de 512 a 1024 px, loops de 512 a 720). */
@@ -128,8 +130,8 @@ function Alvo({
  * A logo da ferramenta do agente gravada na placa de vidro do satélite (posição da placa no catálogo). Sem marca
  * (terminal, VM sem provedor conhecido), a placa leva a máscara do Vega (o monograma é da Sintetica, não do Vega).
  */
-function LogoNaPlaca({ a, tamanho }: { a: AgenteDaFrota; tamanho: number }) {
-  const placa = peca('satelite').placa!;
+function LogoNaPlaca({ a, tamanho, pecaId = 'satelite' }: { a: AgenteDaFrota; tamanho: number; pecaId?: 'satelite' | 'estaleiro' | 'fundicao' | 'cruzador' }) {
+  const placa = peca(pecaId).placa!;
   const marca = marcaDoAgente(a.tipo, a.provedor);
   return (
     <LogoGravada
@@ -139,6 +141,13 @@ function LogoNaPlaca({ a, tamanho }: { a: AgenteDaFrota; tamanho: number }) {
       lado={placa.r * 2 * tamanho * 0.62}
     />
   );
+}
+
+/** A peça de cada corpo pela camada: estação (diretor), cruzador (gerente), drone (worker), estaleiro ou fundição (indústria). */
+function pecaDaLua(l: Lua): 'estacao' | 'worker' | 'satelite' | 'cruzador' | 'estaleiro' | 'fundicao' {
+  if (l.tipo === 'fabrica') return l.industria ?? 'estaleiro';
+  if (l.tipo === 'lua') return 'satelite';
+  return l.tipo;
 }
 
 /** Luas e estações em órbita de um corpo (o grupo gira; o conteúdo gira ao contrário para a logo ficar em pé).
@@ -189,14 +198,24 @@ function Orbitas({
                 <Alvo
                   a={l.a}
                   frota={frota}
-                  className={l.tipo === 'estacao' ? estilos.estacao : l.tipo === 'worker' ? estilos.worker : estilos.lua}
+                  className={
+                    l.tipo === 'estacao'
+                      ? estilos.estacao
+                      : l.tipo === 'worker'
+                        ? estilos.worker
+                        : l.tipo === 'fabrica'
+                          ? estilos.fabrica
+                          : l.tipo === 'cruzador'
+                            ? estilos.cruzador
+                            : estilos.lua
+                  }
                   aoSobrevoar={(e) => aoSobrevoarAgente(l.a, e)}
                   aoSair={aoSairAgente}
                   aoEscolher={aoEscolher}
                 >
                   {l.a.status === 'busy' ? <circle r={l.tamanho / 2 + 5} className={estilos.pulso} /> : null}
                   <PecaNoSvg
-                    id={l.tipo === 'lua' ? 'satelite' : l.tipo}
+                    id={pecaDaLua(l)}
                     x={-l.tamanho / 2}
                     y={-l.tamanho / 2}
                     largura={l.tamanho}
@@ -204,6 +223,9 @@ function Orbitas({
                     parada={!focado && l.a.status !== 'busy'}
                   />
                   {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={l.tamanho} /> : null}
+                  {l.tipo === 'fabrica' || l.tipo === 'cruzador' ? (
+                    <LogoNaPlaca a={l.a} tamanho={l.tamanho} pecaId={pecaDaLua(l) as 'estaleiro' | 'fundicao' | 'cruzador'} />
+                  ) : null}
                 </Alvo>
               </g>
             </g>
@@ -211,6 +233,53 @@ function Orbitas({
         </g>
       ))}
     </>
+  );
+}
+
+/** Especialista com projeto: desenhado como a estação do projeto (forma estação, o nome do especialista). */
+function especialistaComoPlaneta(e: Especialista): Planeta {
+  return {
+    chave: e.projeto!,
+    nome: e.nome,
+    x: e.x,
+    y: e.y,
+    tamanho: e.tamanho,
+    variacao: 1,
+    luas: e.luas,
+    ativo: e.ativo,
+    vazio: false,
+    fluxo: null,
+    peca: e.peca,
+    forma: 'estacao',
+  };
+}
+
+/**
+ * Especialista ainda sem projeto no painel (candidato, como Zombee e Prompt-Lens): a estação genérica translúcida, com o
+ * anel tracejado e "em homologação" embaixo. Vira a estação cheia quando o projeto dele existir e o status for homologado.
+ */
+function EstacaoEmHomologacao({ e, apagado }: { e: Especialista; apagado: boolean }) {
+  const candidato = e.status !== 'homologado';
+  return (
+    <g
+      transform={`translate(${e.x} ${e.y})`}
+      className={`${estilos.especialista} ${apagado ? estilos.apagado : ''}`}
+      data-status={e.status}
+      role="img"
+      aria-label={`${e.nome}: ${e.narrativa ?? 'especialista'}${candidato ? ', em homologação' : ''}`}
+    >
+      <title>{`${e.nome}${e.narrativa ? ` · ${e.narrativa}` : ''}${candidato ? ' (em homologação)' : ''}`}</title>
+      <circle r={e.tamanho / 2 + 5} className={estilos.anelDeHomologacao} />
+      <PecaNoSvg id={e.peca} x={-e.tamanho / 2} y={-e.tamanho / 2} largura={e.tamanho} className={estilos.sprite} parada />
+      <text y={e.tamanho / 2 + 14} className={estilos.nomeDaLua}>
+        {e.nome}
+      </text>
+      {candidato ? (
+        <text y={e.tamanho / 2 + 24} className={estilos.emHomologacao}>
+          em homologação
+        </text>
+      ) : null}
+    </g>
   );
 }
 
@@ -456,7 +525,13 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   const retrato = useMidia('(max-width: 640px), (orientation: portrait) and (max-width: 1024px)');
   const toque = useMidia('(pointer: coarse)');
   const formato: Formato = retrato ? 'retrato' : 'paisagem';
-  const sistemas = useMemo(() => montarGalaxia(frota, formato), [frota, formato]);
+  // especialistas do Manual de Bordo (camada agente); sem o manual, os homologados conhecidos
+  const { manual } = useManualDeBordo();
+  const fichasDeEspecialistas = useMemo<FichaDeEspecialista[]>(() => {
+    const doManual = (manual?.itens ?? []).filter((i) => i.camada === 'agente');
+    return doManual.length ? doManual.map((i) => ({ slug: i.slug, nome: i.nome, narrativa: i.narrativa, status: i.status })) : ESPECIALISTAS_PADRAO;
+  }, [manual]);
+  const sistemas = useMemo(() => montarGalaxia(frota, formato, Date.now(), fichasDeEspecialistas), [frota, formato, fichasDeEspecialistas]);
   const [indice, setIndice] = useState(0);
   const [foco, setFoco] = useState<string | null>(null);
   const [modoMapa, setModoMapa] = useState(false);
@@ -508,7 +583,12 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   const visao = useRef({ pan, zoom });
   visao.current = { pan, zoom };
   const sedeP = useMemo(() => (s.sede ? sedeComoPlaneta(s.sede) : null), [s.sede]);
-  const corposFocaveis = useMemo(() => (sedeP ? [...s.planetas, sedeP] : s.planetas), [s.planetas, sedeP]);
+  // os especialistas com projeto viram estações focáveis (o clique foca o projeto deles)
+  const especialistasP = useMemo(() => (s.especialistas ?? []).filter((e) => e.projeto).map(especialistaComoPlaneta), [s.especialistas]);
+  const corposFocaveis = useMemo(
+    () => [...s.planetas, ...especialistasP, ...(sedeP ? [sedeP] : [])],
+    [s.planetas, especialistasP, sedeP],
+  );
   const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
   const planetaFocado = foco ? planetaPorChave.get(foco) ?? null : null;
   const nivelDeDetalhe = useMemo(
@@ -1110,6 +1190,42 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
               />
             ) : null}
 
+            {/* Cinturão dos especialistas: fora da hierarquia, cada um com o feixe direto ao sol (o Vega os chama) */}
+            {(s.especialistas ?? []).map((e) => (
+              <line
+                key={`feixe-${e.slug}`}
+                x1={e.x}
+                y1={e.y}
+                x2={CX}
+                y2={CY}
+                className={estilos.feixeDoEspecialista}
+                data-status={e.status}
+                data-ativo={e.ativo || undefined}
+              />
+            ))}
+            {(s.especialistas ?? []).map((e) =>
+              e.projeto ? (
+                <PlanetaDoProjeto
+                  key={`esp-${e.slug}`}
+                  p={especialistaComoPlaneta(e)}
+                  frota={frota}
+                  foco={foco}
+                  aoFocar={focarPlaneta}
+                  aoSobrevoarAgente={aoSobrevoarAgente}
+                  aoSairAgente={aoSairAgente}
+                  aoEscolher={aoEscolher}
+                  aoSobrevoarPlaneta={(c) => {
+                    setPlanetaSobrevoado(c);
+                    if (c) vozDoCorpo(`planeta:${c}`, 'pairarPlaneta');
+                    else sairDaVoz();
+                  }}
+                  nomeEmCima={false}
+                />
+              ) : (
+                <EstacaoEmHomologacao key={`esp-${e.slug}`} e={e} apagado={foco !== null} />
+              ),
+            )}
+
             {/* Planetas dos clientes e estações dos projetos da Sintetica */}
             {s.planetas.map((p) => (
               <PlanetaDoProjeto
@@ -1159,10 +1275,17 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         <RadioDaGalaxia canal={canal} containerRef={containerRef} aoTransmitir={setRadio} />
       </div>
 
+      <div className={estilos.camadasDaLegenda} aria-label="Camadas da frota">
+        {(['sol', 'diretor', 'gerente', 'agente', 'fabrica', 'worker'] as const).map((c) => (
+          <SeloDaCamada key={c} camada={c} />
+        ))}
+        <BotaoDoManual />
+      </div>
       <p className={estilos.legenda}>
-        O sol é o Vega. As estações de batalha são os bots centrais do Grok, ligadas aos planetas onde estão os bots delas; as
-        estações do Vega mandam naves para os clientes com agentes. Cada planeta é um cliente, com os bots de tarefa
-        (estações) e os agentes (luas). No canto fica a sede da Sintetica (o próprio painel), com os módulos do banco, da
+        O sol é o Vega. As estações de batalha são os bots centrais do Grok (Diretores), ligadas aos planetas onde estão os
+        bots delas; as estações do Vega mandam naves para os clientes com agentes. Cada planeta é um cliente, com os bots de
+        tarefa (estações), os coders e especialistas (satélites com a logo), as fábricas (estaleiros: o Cursor Cloud sobe,
+        constrói e devolve a branch) e os workers (drones dos chats de navegador). No canto fica a sede da Sintetica (o próprio painel), com os módulos do banco, da
         API, da tela, do código e dos arquivos em órbita, os agentes do painel em volta e o feixe até o sol; ela manda naves
         para todos, e as estações perto dela são os projetos da própria Sintetica.{' '}
         {toque

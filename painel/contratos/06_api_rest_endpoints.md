@@ -32,7 +32,7 @@ Implementar **depois** de todo o resto, como embrulho fino que chama as mesmas f
 | `GET /v1/agent/packets/{code}` | `packets:claim` | Packet completo (`04`) |
 | `POST /v1/agent/packets/{code}/claim` | `packets:claim` | Reivindica (409 se já reivindicado por outro) |
 | `POST /v1/agent/packets/{code}/complete` · `/fail` | `packets:claim` | Fecha com `evidence` opcional (sem ela grava `{}`; qualquer forma vale) |
-| `GET /v1/agent/accounts` | `accounts:read` | Contas de IA (rótulo, estado, ordem de rodízio, quando o limite volta). **Nunca credenciais** |
+| `GET /v1/agent/accounts` | `accounts:read` | Contas de IA (rótulo, estado, ordem de rodízio, quando o limite volta). (o acesso fica no cofre `painel.acessos`) |
 | `PUT /v1/agent/accounts/{label}/state` | `accounts:write` | O Grok informa `limit_reached`/`active` e `limit_resets_at` |
 
 ## `/v1/painel/*` (interface)

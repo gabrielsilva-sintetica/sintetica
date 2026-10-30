@@ -481,3 +481,90 @@ async fn deepseek_e_worker() {
     assert_eq!(meu["provider"], "deepseek");
     assert_eq!(meu["name"], "Pesquisa de concorrentes");
 }
+
+/// Camadas e Manual de Bordo (2026-10-30): cada agente tem a camada do tipo; o chat do Origin é Worker, o Cursor Cloud é
+/// Indústria; aposentado fica offline; o Manual de Bordo lista as camadas e os itens.
+#[tokio::test]
+async fn camadas_origin_e_manual_de_bordo() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let bot = format!("bot-camadas-{s}");
+    rpc(
+        &api,
+        "register_grok_bot",
+        json!({ "slug": bot, "name": "Camadas", "parent": "grok-task-giver" }),
+    )
+    .await;
+    let origin = rpc(
+        &api,
+        "upsert_worker",
+        json!({ "commander": bot, "kind": "origin_web", "name": "Pastas raiz do repositório",
+                "tab_url": "https://cursor.com/agents/bc-teste", "retired": true, "status": "online" }),
+    )
+    .await;
+    let fabrica = rpc(
+        &api,
+        "upsert_hosted_agent",
+        json!({ "bot": bot, "kind": "cursor_cloud", "name": "Teste da fábrica", "external_ref": "bc-fab" }),
+    )
+    .await;
+    let (st, v) = tela(&api, Method::GET, "compute?include_retired=true", None).await;
+    assert_eq!(st, StatusCode::OK, "{v}");
+    let w = v["workers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["slug"] == origin["slug"])
+        .expect("Origin entre os Workers");
+    assert_eq!(w["camada"], "worker");
+    assert_eq!(w["provider"], "cursor");
+    assert_eq!(w["status"], "offline", "aposentado fica offline");
+    let f = v["vms"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["slug"] == fabrica["slug"])
+        .expect("Cursor Cloud entre as Indústrias");
+    assert_eq!(f["camada"], "fabrica");
+    let (st, b) = tela(&api, Method::GET, &format!("fleet?bot={bot}"), None).await;
+    assert_eq!(st, StatusCode::OK);
+    assert!(b["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|x| x["slug"] == bot.as_str() && x["camada"] == "diretor"));
+
+    let (st, m) = tela(&api, Method::GET, "manual-de-bordo", None).await;
+    assert_eq!(st, StatusCode::OK, "{m}");
+    let camadas = m["camadas"].as_array().unwrap();
+    assert_eq!(camadas.len(), 6);
+    assert!(camadas
+        .iter()
+        .any(|c| c["camada"] == "fabrica" && c["nome"] == "Indústrias"));
+    assert!(camadas.iter().any(|c| c["camada"] == "agente"
+        && c["nome"] == "Especialistas"
+        && c["fora_da_hierarquia"] == true
+        && c["ligado_a"] == "sol"));
+    let itens = m["itens"].as_array().unwrap();
+    assert!(itens
+        .iter()
+        .any(|i| i["slug"] == "origin" && i["camada"] == "worker"));
+    assert!(itens
+        .iter()
+        .any(|i| i["slug"] == "cursor-cloud" && i["camada"] == "fabrica"));
+    let (st, w) = tela(
+        &api,
+        Method::GET,
+        "manual-de-bordo?camada=worker&status=homologado",
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert!(w["itens"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|i| i["camada"] == "worker" && i["status"] == "homologado"));
+    let (st, _) = api.get("manual-de-bordo").await;
+    assert_eq!(st, StatusCode::OK);
+}

@@ -1,0 +1,26 @@
+{
+  "nome": "fundicao",
+  "frente": "galaxia",
+  "descricao": "Indústria de GPU (camada fabrica: Colab, Kaggle, Lightning AI, Modal): fundição orbital com o cadinho âmbar no núcleo e radiadores em leque; placa lisa à direita para a logo.",
+  "marcas": [
+    "corte"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "data": "2026-10-30",
+    "metodo": "mini prompt-lens, 8 blocos, estaleiro e estação da série anexados como referência",
+    "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/fundicao-gpt.webp",
+    "upscaling": {
+      "gerador": "gemini-pro (navegador, ferramenta Create image ligada)",
+      "metodo": "prompt-lens curto de upscaling fiel com as melhorias listadas",
+      "original": "C:/dev/_painel_assets_originais/galaxia/gemini-upscale/fundicao-gemini.jpg",
+      "observacao": "mesmo enquadramento do original"
+    },
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <upscale> fundicao --lado-parada 512; mini 256"
+  },
+  "placa": {
+    "cx": 0.805,
+    "cy": 0.566,
+    "r": 0.058
+  }
+}

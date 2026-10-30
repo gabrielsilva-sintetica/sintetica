@@ -7,7 +7,11 @@
 // Cada projeto de cliente é um planeta, com os bots de tarefa como estações e os agentes como luas; os projetos da
 // própria Sintetica (internos e produtos, como Veluna e Distilla) são estações perto da sede; e o Painel A2A é a sede da
 // Sintetica, no canto: os agentes dele em volta, os módulos da infraestrutura real (banco, API, tela, código, arquivos)
-// em órbita, o feixe até o sol e naves para todos os corpos com tráfego (Gabriel, 2026-10-30). Muitos projetos se dividem em
+// em órbita, o feixe até o sol e naves para todos os corpos com tráfego (Gabriel, 2026-10-30).
+// Hierarquia da frota (2026-10-30): Diretores (estações de batalha e de tarefa), Gerentes (cruzadores), Workers (drones) e
+// Indústrias (estaleiros e fundições) ficam onde estão; os Especialistas (Distilla, Veluna, Zombee, Prompt-Lens) ficam
+// FORA da hierarquia, no cinturão do canto oposto à sede, cada um com a estação própria e um feixe direto ao sol (é o
+// Vega quem os chama); os ainda em homologação aparecem tracejados. Muitos projetos se dividem em
 // sistemas solares (até PLANETAS_POR_SISTEMA cada). Dois formatos: paisagem (computador e tablet) e retrato (celular),
 // a mesma narrativa com as elipses deitadas ou em pé.
 import { ehBot, ehCentral, type AgenteDaFrota, type Frota } from './frota-api';
@@ -114,9 +118,15 @@ export interface Lua {
   /** segundos por volta */
   volta: number;
   tamanho: number;
-  /** estacao = bot de tarefa; worker = agente num chat de navegador (drone de manutenção); lua = os outros agentes */
-  tipo: 'estacao' | 'lua' | 'worker';
-  /** worker que acabou de entregar (mensagem de volta nos últimos MINUTOS_DE_TRAFEGO): a carga voa até quem o comanda */
+  /**
+   * estacao = bot de tarefa (diretor); worker = chat de navegador (drone); fabrica = máquina que sobe, constrói e
+   * devolve uma branch (estaleiro: Cursor Cloud, Colab, VM); lua = os outros (gerentes e especialistas, satélite com a
+   * logo). Pela camada do banco (2026-10-30).
+   */
+  tipo: 'estacao' | 'lua' | 'worker' | 'fabrica' | 'cruzador';
+  /** indústria: estaleiro (código) ou fundição (GPU) */
+  industria?: 'estaleiro' | 'fundicao';
+  /** worker ou fábrica que acabou de entregar (mensagem de volta nos últimos MINUTOS_DE_TRAFEGO): a carga voa até quem o comanda */
   entregando?: boolean;
   /** estação de um bot de tarefa: os agentes que ele hospeda orbitam a própria estação (que orbita o planeta) */
   luas?: Lua[];
@@ -165,11 +175,52 @@ export interface EstacaoDoVega {
   destinos: string[];
 }
 
+/** Um especialista (camada agente): estação própria fora da hierarquia, ligada direto ao sol. */
+export interface Especialista {
+  slug: string;
+  nome: string;
+  /** o nome na galáxia, do Manual de Bordo ("Especialista · Front-end") */
+  narrativa: string | null;
+  status: 'homologado' | 'candidato' | 'fora';
+  x: number;
+  y: number;
+  tamanho: number;
+  /** a estação própria (Distilla, Veluna) ou a estação genérica */
+  peca: IdDaPeca;
+  /** o projeto do especialista, quando existe: os agentes dele orbitam a estação e o clique foca o projeto */
+  projeto: string | null;
+  luas: Lua[];
+  ativo: boolean;
+}
+
+/** O que a galáxia sabe dos especialistas (do Manual de Bordo; sem ele, os homologados conhecidos). */
+export interface FichaDeEspecialista {
+  slug: string;
+  nome: string;
+  narrativa: string | null;
+  status: 'homologado' | 'candidato' | 'fora';
+}
+
+export const ESPECIALISTAS_PADRAO: FichaDeEspecialista[] = [
+  { slug: 'distilla', nome: 'Distilla', narrativa: 'Especialista · Front-end', status: 'homologado' },
+  { slug: 'veluna', nome: 'Veluna', narrativa: 'Especialista', status: 'homologado' },
+];
+
+/** O projeto de cada especialista que já tem projeto no painel (a estação dele é a do projeto). */
+export const PROJETO_DO_ESPECIALISTA: Record<string, string> = {
+  distilla: 'aprendizado-frontend',
+  veluna: 'veluna',
+  zombee: 'zombee',
+  'prompt-lens': 'prompt-lens',
+};
+
 export interface Sistema {
   nome: string;
   geo: Geometria;
   comandos: Comando[];
   estacoes: EstacaoDoVega[];
+  /** o cinturão dos especialistas (só no primeiro sistema) */
+  especialistas: Especialista[];
   /** planetas dos clientes e, no primeiro sistema, as estações dos projetos da Sintetica */
   planetas: Planeta[];
   /** a sede da Sintetica (só no primeiro sistema) */
@@ -191,9 +242,21 @@ export function hash(t: string): number {
  * hospeda orbitam a própria estação (a estação orbita o planeta); os agentes sem bot ali ficam como luas do corpo, mais
  * perto dele. Assim cada agente fica junto de quem o comanda.
  */
-/** Um agente vira worker quando trabalha num chat aberto numa guia de navegador. */
+/** Um agente vira worker (drone) quando é da camada worker: um chat aberto numa guia de navegador. */
 export function ehWorker(a: AgenteDaFrota): boolean {
-  return a.onde === 'browser';
+  return a.camada === 'worker';
+}
+
+/** Indústria (camada fabrica): máquina que sobe, executa e some (Cursor Cloud, Colab, VM). */
+export const ehFabrica = (a: AgenteDaFrota): boolean => a.camada === 'fabrica';
+
+/** Gerente (cruzador): coder de desktop (Claude Code, Antigravity, GPT de desktop, Cursor CLI, terminal). */
+export const ehGerente = (a: AgenteDaFrota): boolean => a.camada === 'gerente';
+
+const PROVEDORES_DE_GPU = new Set(['kaggle', 'lightning', 'modal', 'colab']);
+/** A indústria de GPU (Colab, Kaggle, Lightning, Modal) é fundição; a de código (Cursor Cloud, Codespaces, VMs) é estaleiro. */
+export function industriaDo(a: Pick<AgenteDaFrota, 'tipo' | 'provedor'>): 'estaleiro' | 'fundicao' {
+  return a.tipo === 'colab' || PROVEDORES_DE_GPU.has(a.provedor ?? '') ? 'fundicao' : 'estaleiro';
 }
 
 function entregouAgora(a: AgenteDaFrota, agora: number): boolean {
@@ -201,8 +264,11 @@ function entregouAgora(a: AgenteDaFrota, agora: number): boolean {
   return !!u && u.volta && Date.parse(u.em) >= agora - MINUTOS_DE_TRAFEGO * 60_000;
 }
 
-function corpoDoAgente(a: AgenteDaFrota, agora: number): Pick<Lua, 'tipo' | 'entregando'> {
-  return ehWorker(a) ? { tipo: 'worker', entregando: entregouAgora(a, agora) } : { tipo: 'lua' };
+function corpoDoAgente(a: AgenteDaFrota, agora: number): Pick<Lua, 'tipo' | 'entregando' | 'industria'> {
+  if (ehWorker(a)) return { tipo: 'worker', entregando: entregouAgora(a, agora) };
+  if (ehFabrica(a)) return { tipo: 'fabrica', industria: industriaDo(a), entregando: entregouAgora(a, agora) };
+  if (ehGerente(a)) return { tipo: 'cruzador' };
+  return { tipo: 'lua' };
 }
 
 function luasDe(filhos: AgenteDaFrota[], raioBase: number, agora: number): Lua[] {
@@ -216,7 +282,7 @@ function luasDe(filhos: AgenteDaFrota[], raioBase: number, agora: number): Lua[]
       orbita: raioBase + 16 + (i % 2) * 12,
       angulo: (360 / Math.max(soltas.length, 1)) * i + (hash(a.slug) % 30),
       volta: 50 + (hash(a.slug) % 50),
-      tamanho: 22,
+      tamanho: ehFabrica(a) ? 28 : ehGerente(a) ? 26 : 22,
       ...corpoDoAgente(a, agora),
     }),
   );
@@ -235,7 +301,7 @@ function luasDe(filhos: AgenteDaFrota[], raioBase: number, agora: number): Lua[]
         orbita: 26 + (j % 2) * 9,
         angulo: (360 / Math.max(hospedados.length, 1)) * j + (hash(h.slug) % 30),
         volta: 24 + (hash(h.slug) % 18),
-        tamanho: 16,
+        tamanho: ehFabrica(h) ? 21 : ehGerente(h) ? 20 : 16,
         ...corpoDoAgente(h, agora),
       })),
     });
@@ -286,7 +352,12 @@ export function vagasNaOrbita(chaves: string[], temAgentes: (c: string) => boole
 }
 
 /** Monta os sistemas solares da frota. O primeiro sistema leva os centrais; os outros, só planetas. */
-export function montarGalaxia(f: Frota, formato: Formato = 'paisagem', agora: number = Date.now()): Sistema[] {
+export function montarGalaxia(
+  f: Frota,
+  formato: Formato = 'paisagem',
+  agora: number = Date.now(),
+  fichas: FichaDeEspecialista[] = ESPECIALISTAS_PADRAO,
+): Sistema[] {
   const geo = geometria(formato);
   const { cx, cy, kx, ky } = geo;
   const porSlug = new Map(f.agentes.map((a) => [a.slug, a]));
@@ -327,10 +398,13 @@ export function montarGalaxia(f: Frota, formato: Formato = 'paisagem', agora: nu
   for (const p of f.projetos) if (!grupos.has(p.slug)) grupos.set(p.slug, { nome: p.nome, membros: [] });
   const todasAsChaves = [...grupos.keys()];
   const temSede = todasAsChaves.includes(SEDE) && f.projetos.some((p) => p.slug === SEDE);
-  const daSintetica = todasAsChaves.filter((c) => c !== SEDE && ehDaSintetica(tipoDoProjeto.get(c))).sort((a, b) =>
+  // os projetos dos especialistas saem das estações da sede: viram o cinturão dos especialistas
+  const fichasVisiveis = fichas.filter((e) => e.status !== 'fora');
+  const projetosDosEspecialistas = new Set(fichasVisiveis.map((e) => PROJETO_DO_ESPECIALISTA[e.slug]).filter((x): x is string => !!x));
+  const daSintetica = todasAsChaves.filter((c) => c !== SEDE && !projetosDosEspecialistas.has(c) && ehDaSintetica(tipoDoProjeto.get(c))).sort((a, b) =>
     (nomeDoProjeto.get(a) ?? a).localeCompare(nomeDoProjeto.get(b) ?? b, 'pt-BR'),
   );
-  const chaves = todasAsChaves.filter((c) => !(temSede && c === SEDE) && !daSintetica.includes(c)).sort(
+  const chaves = todasAsChaves.filter((c) => !(temSede && c === SEDE) && !daSintetica.includes(c) && !projetosDosEspecialistas.has(c)).sort(
     (a, b) =>
       Number(grupos.get(b)!.membros.length > 0) - Number(grupos.get(a)!.membros.length > 0) ||
       (nomeDoProjeto.get(a) ?? a).localeCompare(nomeDoProjeto.get(b) ?? b, 'pt-BR'),
@@ -389,9 +463,49 @@ export function montarGalaxia(f: Frota, formato: Formato = 'paisagem', agora: nu
       const perto = estacoes.reduce((m, e) => (Math.hypot(e.x - p.x, e.y - p.y) < Math.hypot(m.x - p.x, m.y - p.y) ? e : m), estacoes[0]!);
       perto.destinos.push(p.chave);
     }
-    sistemas.push({ nome: s === 0 ? 'Sistema Sintetica' : `Sistema ${s + 1}`, geo, comandos: s === 0 ? comandos : [], estacoes, planetas, sede: sedeDoSistema });
+    const especialistas = s === 0 ? cinturaoDosEspecialistas(fichasVisiveis, grupos, geo, agora) : [];
+    sistemas.push({ nome: s === 0 ? 'Sistema Sintetica' : `Sistema ${s + 1}`, geo, comandos: s === 0 ? comandos : [], estacoes, planetas, sede: sedeDoSistema, especialistas });
   }
   return sistemas;
+}
+
+/**
+ * O cinturão dos especialistas no canto de cima à esquerda (o oposto da sede): fora da hierarquia, em leque a partir do
+ * canto, cada um com a estação própria. Os homologados vêm primeiro; os candidatos, depois (tracejados no desenho).
+ */
+function cinturaoDosEspecialistas(
+  fichas: FichaDeEspecialista[],
+  grupos: Map<string, { nome: string; membros: AgenteDaFrota[] }>,
+  geo: Geometria,
+  agora: number,
+): Especialista[] {
+  if (!fichas.length) return [];
+  const ordenadas = [...fichas].sort((a, b) => Number(a.status !== 'homologado') - Number(b.status !== 'homologado'));
+  const ox = geo.formato === 'retrato' ? 70 : 76;
+  const oy = geo.formato === 'retrato' ? 92 : 70;
+  const rumo = Math.atan2(geo.cy - oy, geo.cx - ox);
+  const abertura = Math.min(1.5, 0.42 * (ordenadas.length - 1));
+  return ordenadas.map((e, i) => {
+    const projeto = PROJETO_DO_ESPECIALISTA[e.slug] ?? null;
+    const membros = (projeto && grupos.get(projeto)?.membros) || [];
+    const tamanho = e.status === 'homologado' ? Math.min(60, 48 + membros.length * 4) : 38;
+    const ang = rumo + (ordenadas.length === 1 ? 0 : -abertura / 2 + (abertura * i) / (ordenadas.length - 1));
+    const d = 34 + tamanho / 2 + (i % 2) * 34;
+    const propria = projeto ? pecaDaEstacao(projeto) : null;
+    return {
+      slug: e.slug,
+      nome: e.nome,
+      narrativa: e.narrativa,
+      status: e.status,
+      x: ox + d * Math.cos(ang),
+      y: oy + d * Math.sin(ang),
+      tamanho,
+      peca: propria ?? ('estacao' as IdDaPeca),
+      projeto: projeto && grupos.has(projeto) ? projeto : null,
+      luas: luasDe(membros, tamanho / 2 + 4, agora),
+      ativo: membros.some((m) => m.status === 'busy'),
+    };
+  });
 }
 
 /** A sede no canto de baixo à direita (longe dos planetas): os módulos de serviço perto e os agentes do painel em volta. */
