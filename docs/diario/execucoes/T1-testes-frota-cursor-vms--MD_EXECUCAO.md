@@ -20,7 +20,21 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 | 7 | Nomes | **corrigido**: hífen era tratado como separador ("grok-bot-vm-…" virava "Bot-vm-…"); migration `20261030010000` |
 | 8 | Cobaia | `grok-bot-1` = "Cobaia" (testes e failsafe); os 6 agentes antigos passaram ao Task Giver; aviso mandado ao chat do front |
 | 9 | Origin do Cursor | antes 403; ativado pelo navegador (codebase `sintetica`, espelho do GitHub). Clone 16,1 s contra 7,8 s do GitHub. Cloud Agent não lista repo do Origin. **Conclusão (revista com o Gabriel): vira frente de navegador para tarefas pontuais de repositório** (limpeza, pesquisa, reorganização, merge), pela barra "Ask Cursor" da página do repo; o GitHub segue fonte. Detalhes em `cursor.md` §1b.8 |
-| 10 | Rotinas | "Check-up de limites dos agentes" passou do A2A Tester (suspensa) ao Grok Machine; a instrução do "Ciclo A2A grok-bot-1" segue desatualizada (o Gabriel ou o A2A Tester atualiza) |
+| 10 | Rotinas | "Check-up de limites dos agentes" passou do A2A Tester (suspensa) ao Grok Machine; o Cobaia atualizou a própria rotina com o papel novo (comando 34) |
+| 11 | Inteligência de uso nos 5 bots | comandos 30–34: cada um guardou nas próprias notas (Task Giver `NOTAS_TASK_GIVER.md`, Grok Machine `~/.grok-machine/INTELIGENCIA_DA_FROTA.md`, VEGA Chat `~/.sintetica/vega-chat/notas.md`, VEGA Retro `~/.sintetica/vega-retro/NOTAS.md`, Cobaia `/workspace/a2a/NOTAS_FROTA.md`) |
+| 12 | Rodada 3 (agente novo) | API `bc-640692a3` e navegador `bc-bf03d21c`, os dois `ERROR` em 15,6 s; a rotina do bot pegou o comando sozinha |
+| 13 | Rodada 4 (Origin pelo navegador) | chat abre pelo "Ask Cursor"/Ctrl+I (achado do Gabriel); agente `bc-1cb2f7c7` "Repository root folders", `ERROR` em 15,7 s (é Cloud Agent); registrado com `via: origin`. Cursor e Origin ficam para o dia seguinte (incidente) |
+
+## Frente 2 (pedido do chat de controle): métricas de velocidade, VMs e Workers — branch `claude/metricas-velocidade`
+| # | Tópico | Estado |
+|---|---|---|
+| M1 | `painel.metricas_de_velocidade` + `GET /v1/painel|interno/metrics/speed` | no ar (dc70972); importadas fora (c820232); ativas = regra do ao vivo, `stale_open` (5dbb89c) |
+| M2 | Grok absorvendo: `painel.record_timing`, CLI 1.4.0 (`a2a metricas`, `a2a tempo`, `--metadados`) | no ar; Grok Machine instalou a 1.4.0 da branch; o bot de testes gravou o horário real das 4 rodadas: lead p50 11,7 min, p90 15 min (f049c87: a criação recua) |
+| M3 | VMs e Workers: `painel.list_compute` + `GET compute`, contrato `docs/integracoes/painel-vms-e-workers.md` | no ar (721d4fc); Grok Machine registrou a VM com dados reais (Debian 13, 8 vCPU, 15 GiB, 96 GB livres) |
+| M4 | Workers comandados por qualquer agente: `painel.upsert_worker`, `a2a worker` | no ar (9d38c7a); esta sessão registrou a guia do Grok no navegador embutido do Claude |
+| M5 | Vega: `ver_metricas_de_velocidade`, `ver_maquinas_e_workers` | no ar; testado no chat (achou a inconsistência de `active_now`, corrigida) |
+| M6 | Teste de Worker de ponta a ponta (bot abre chat de IA, registra, painel fala com ele) | em andamento (comando 39) |
+| M7 | Mesmo nome com outro ref não sobrescreve agente (`20261030050000`) | no ar; achado do bot de testes |
 
 ## VMs (resposta do VEGA Chat, com evidência)
 - **Uma máquina só** para a frota inteira: `grok-bot-vm-418548245`, Debian 13, contêiner (8 vCPU, 15 GiB), o "box" que o Grok Bot (xAI) dá à conta. Persiste entre sessões (no ar desde 28/10 06:00 BRT); `/home/box` guarda logins, clones e `~/.a2a`.
