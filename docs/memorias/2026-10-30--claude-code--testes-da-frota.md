@@ -22,6 +22,8 @@
   - o Vega lê as duas pelas ferramentas novas;
   - contrato para o front em `docs/integracoes/painel-vms-e-workers.md`.
 
+- **Worker testado de ponta a ponta:** chat do Grok na web aberto pelo bot, registrado com `a2a worker`, mensagem focada pelo painel com ida, resposta e volta.
+
 ## 2. Decisões e o porquê
 - Todo bot cria a própria rotina de 5 min na primeira sessão, sem perguntar. O Grok Bot não escuta entre conversas, e 5 min é o menor intervalo.
 - Cursor de comandos por bot (`~/.a2a/state.<slug>.json`, CLI 1.3.1): os bots dividem o mesmo `~/.a2a`, e com um cursor só um bot pulava os comandos dos outros.
@@ -47,6 +49,7 @@
 - Para trocar uma regra de função longa já aplicada, uma migration nova usa `pg_get_functiondef` + `replace` + `execute`, com checagem de que o texto esperado existia (`20261030080000`, `090000`, `100000`).
 
 ## 4. Como continuar (próximos passos exatos)
+1. Amanhã (pedido do Gabriel): quando `status.x.ai` não mostrar mais "Cloud Agent Degradation", repetir os caminhos A, B e Origin com o bot "Testes da frota". A CLI local (C) já funciona.
 1. Quando o incidente do Cursor fechar em `status.x.ai`, pedir de novo ao bot "Testes da frota" (conversa `2e9fae59-…`) a rodada dos caminhos A e B. A rotina dele já existe.
 2. Juntar a branch na `main` (sem conflito com o front em `7fb5d42`). Depois do merge, os bots já pegam a CLI 1.3.1 pelo `git pull` (o Grok Machine já instalou da branch).
 3. A instrução da rotina "Ciclo A2A grok-bot-1" ainda diz que `delegate_cursor` falha por falta de chave: pedir ao A2A Tester que a atualize para o papel de Cobaia.
