@@ -39,7 +39,17 @@ marca (docs/marca) ──► GPT: peça parada ──► fonte_quadrada.py ─�
 
 Sempre na ordem dos 8 blocos, compilada num texto só: 1 o que é a peça · 2 assunto · 3 composição · 4 cenário e objetos · 5 luz pelo comportamento · 6 tratamento com hex · 7 registro · 8 evitar (negativo base `CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, logo` + cauda do assunto). Tamanho, proporção, fundo e duração no fim. Bloco de marca fixo na série, uma mudança por vez. Para loop: câmera fixa, objeto "no mesmo lugar e tamanho da imagem", só luz se mexe, nada gira. Base: `C:\dev\aprendizado_frontend\toolkits\geracao-de-imagens\MODELOS_DE_PROMPT.md`.
 
-## 5. Falhas conhecidas
+## 5. Projeto novo → peças da constelação (quem faz: o bot VEGA Retro, pela própria estrutura A2A)
+
+Todo projeto novo vira planeta sozinho (dado real da frota). O que o VEGA Retro completa, nesta ordem, para o planeta ficar no nível dos outros:
+1. **Logo do projeto:** achar a marca real (pasta do projeto em `C:\dev\<projeto>`, kit de marca, `public/brand`, site oficial; nunca inventar). Preferir o **símbolo** (não o nome escrito). `python scripts/pecas/marca_do_projeto.py <slug> <arquivo> <alfa|claro|escuro> [recorte]` grava a máscara branca em `apps/painel/public/painel/projetos/<slug>.png`; entra no `LOGO_DO_PROJETO` de `features/agentes/frota/galaxia.ts`. A galáxia grava a logo como selo no lado iluminado do planeta (filtro `LogoGravada`). Projeto da própria Sintetica usa `sintetica.png` (o monograma). Sem marca encontrada, o planeta fica sem selo e o VEGA Retro registra a pendência no MD do projeto.
+2. **Planeta próprio (opcional, quando o projeto pedir identidade):** GPT com a folha da marca do Vega anexada e o mini prompt-lens, um elemento do Vega embutido de forma natural (corte, máscara ou monograma), fundo preto, 1024 ou mais; `fonte_quadrada.py` (imagem parada em alta, fonte 1080 e máscara do corpo); loop no Grok Imagine com primeiro = último quadro (720p); `alfa.sh` com a máscara do corpo; entra no catálogo como `planeta-N` (e `VARIACOES_DE_PLANETA` sobe).
+3. **Ferramenta nova na frota:** logo oficial em `apps/painel/public/painel/logos/` e no `MARCAS` do `LogoDoAgente`; o satélite do agente grava a logo na placa sozinho.
+4. **Conferir no ar** (zoom de perto, celular e tablet) e registrar no MD de execução e na memória.
+
+**Resolução e upscaling:** as imagens paradas saem dos originais do GPT (1254 px) em 512 a 1024 px, o que cobre o zoom de 6x em tela retina. Para ir além disso (zoom maior, telão), passar o original pelo **Gemini no navegador (4K, Nano Banana Pro)** antes do `fonte_quadrada.py`, pedindo só a ampliação sem mudar o desenho; conferir lado a lado que nada foi reinventado.
+
+## 6. Falhas conhecidas
 
 | Falha | O que fazer |
 | --- | --- |
@@ -48,6 +58,9 @@ Sempre na ordem dos 8 blocos, compilada num texto só: 1 o que é a peça · 2 a
 | Lasca de peça vizinha | `fonte_quadrada.py` tira; para imagem já pronta, `maior_objeto.py` |
 | Grok deformou a marca (ex.: máscara virando rosto) | usar a outra variação ou reforçar no bloco 8 ("mudar o desenho da máscara, rosto") |
 | Imagem do GPT pequena (640 px) | foi exportada da prévia; refazer pelo `naturalWidth` do `<img>` do chat |
+| Logo chapada por cima da peça (2D, "suja") | gravar com `LogoGravada` (relevo e luz pelo filtro do SVG), nunca `<img>` por cima |
+| Logo do projeto sumindo no planeta | selo menor e fora do centro (o centro é da marca do Vega desenhada no planeta), filtro forte, opacidade 0,9 |
+| `next build` recusa seletor no CSS Modules | seletor solto sem classe local (`[data-x='true']`): prender na classe do componente; rodar `npm run build` antes de publicar CSS |
 | `curl` do vídeo do Grok dá 403 | baixar dentro da página (`fetch` com o login) |
 
 ## Conexões
