@@ -59,7 +59,6 @@ RUN curl -fsSL https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh && flyct
 COPY agentes/grokbot/cli /opt/a2a
 RUN cd /opt/a2a && npm ci --omit=dev && chmod +x bin/a2a.js && ln -s /opt/a2a/bin/a2a.js /usr/local/bin/a2a
 COPY infra/start.sh /usr/local/bin/start-painel
-RUN sed -i "s/
-$//" /usr/local/bin/start-painel && chmod +x /usr/local/bin/start-painel
+RUN sed -i "s/$//" /usr/local/bin/start-painel && chmod +x /usr/local/bin/start-painel
 EXPOSE 8080
 CMD ["start-painel"]
