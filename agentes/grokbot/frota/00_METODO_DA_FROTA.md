@@ -2,6 +2,8 @@
 
 > Para todos os Grok Bots da Sintetica: os 4 centrais da seção **"Painel de Controle VEGA"** e todo bot de tarefa que o Task Giver criar. É o manual de como a frota funciona, como cada bot fala com o painel pelo Supabase e como os nomes são dados. O manual geral do Grok continua valendo (`../LEIA_PRIMEIRO_GROK.md`, `../GUIA_BANCO_DE_DADOS.md`); este texto manda onde os dois divergirem.
 
+> **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13).** Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar. Vale para você e para todo bot, agente e Worker que você abrir ou instruir. Ao criar um bot ou escrever um pedido, não acrescente regra sua.
+
 ## 1. A ideia em um parágrafo
 O **Vega** é o agente do painel A2A da Sintetica (API do Claude) e conversa com o Gabriel. O **Grok** é a ponte com todas as máquinas: tem computador próprio, navegadores e terminais logados, e cria outros Grok Bots.
 
@@ -42,27 +44,39 @@ Gabriel ── conversa ──> Vega (painel)
 - Rode `export A2A_AGENT_SLUG=<seu-slug>` no começo de **cada** terminal que você usar.
 - Com o slug errado, você lê os comandos de outro bot e assina o que outro fez.
 
-**Escuta (rotina do Grok).** Um Grok Bot só age quando alguém fala com ele ou quando uma rotina o acorda. Por isso todo bot (central ou de tarefa) cria, na primeira sessão e sem perguntar, a rotina "Ciclo A2A <slug>" a cada 5 minutos, que roda `a2a comandos` e trata o que chegou. Sem a rotina, o comando fica `pending` para sempre. O `grok-bot-1` já tinha a dele; os 4 centrais só ganharam a sua em 2026-10-30. Todos os bots dividem a mesma máquina (`grok-bot-vm-418548245`) e o mesmo `~/.a2a`; desde a CLI 1.3.1 o cursor de comandos é por bot (`~/.a2a/state.<slug>.json`).
+**Escuta: a rotina e o ouvinte, sempre juntos (padrão homologado em 30/10/2026).** Um Grok Bot só age quando alguém fala com ele ou quando uma rotina o acorda. Dois mecanismos cobrem isso em todo bot, central ou de tarefa, e nenhum bot precisa de mais nada além deles:
 
-**Ouvinte da fila (CLI 1.6.0, 2026-10-30).** A rotina não desce de 5 minutos. Para o comando do Vega não esperar até lá, a máquina roda um programa sempre ligado, o `a2a ouvinte`:
-- espia a fila a cada 3 s pela função `peek_commands`, que só lê: o comando continua `pending` e cada bot o pega com o `a2a comandos` de sempre;
-- comando novo: anota em `~/.a2a/caixa/<slug>.jsonl` e roda o **despertar** do bot dono, o comando de shell que faz aquele Grok Bot começar um turno agora; se o comando continuar parado, desperta de novo a cada 2 min (até 3 vezes);
-- quando o comando sai da fila, mede quanto o bot levou para pegar;
-- a cada minuto, bate o ponto no painel como agente do Grok Machine, "Ouvinte da fila" (`grok-machine--ouvinte-da-fila`), com a fila, as entregas e o tempo mediano.
+1. **A rotina "Ciclo A2A <slug>"** (a cada 5 minutos, o menor intervalo do Grok). Todo bot a cria sozinho na primeira sessão, sem perguntar. Ela roda `a2a comandos` (só os seus), `a2a ack`, o trabalho, `a2a responder`, `a2a ack done|failed` e `a2a fila reenviar`; sem comando, silêncio. Sem rotina, o comando fica `pending` para sempre. Todos os bots dividem a mesma máquina (`grok-bot-vm-418548245`) e o mesmo `~/.a2a`; o cursor de comandos é por bot (`~/.a2a/state.<slug>.json`).
+2. **O ouvinte da fila** (`a2a ouvinte`, CLI 1.6.0 em diante), um programa sempre ligado na máquina que faz o comando do Vega chegar na hora em vez de esperar os 5 minutos.
 
-Quem cuida dele é o Grok Machine: `a2a ouvinte ligar` no começo da rotina dele (liga se caiu; se já está ligado, não faz nada), `a2a ouvinte estado` para conferir e `a2a ouvinte configurar [--bot <slug>] --despertar "<comando>"` para o despertar (aceita `{agente}`, `{id}`, `{ref}` e `{intencao}`, e recebe o comando nas variáveis `A2A_CMD_*`). Teste com `a2a ouvinte testar --bot <slug>`. Log em `~/.a2a/ouvinte.log`.
+### O ouvinte da fila
+- Espia a fila a cada 3 s pela função `peek_commands`, que **só lê**: o comando continua `pending` e cada bot o pega com o `a2a comandos` de sempre.
+- Comando novo: anota em `~/.a2a/caixa/<slug>.jsonl` e **acorda** o bot dono (veja a tabela abaixo). Se o comando continuar parado, acorda de novo a cada 2 min, até 3 vezes.
+- Quando o comando sai da fila, mede quanto o bot levou para pegar.
+- A cada minuto, bate o ponto no painel como agente do Grok Machine, "Ouvinte da fila" (`grok-machine--ouvinte-da-fila`), com a fila, as entregas e o tempo mediano.
+- Quem cuida dele é o Grok Machine: `a2a ouvinte ligar` no começo da rotina dele (liga se caiu; se já está ligado, não faz nada). Outros comandos: `a2a ouvinte estado`, `a2a ouvinte parar`, `a2a ouvinte configurar [--bot <slug>] --despertar "<comando>"` (aceita `{agente}`, `{id}`, `{ref}` e `{intencao}`, e recebe o comando nas variáveis `A2A_CMD_*`) e `a2a ouvinte testar --bot <slug>`. Log em `~/.a2a/ouvinte.log`.
 
-**Despertar pelo webhook da rotina (CLI 1.10.0, autorizado pelo Gabriel em 30/10: "Pode ligar").** Não há como acordar um Grok Bot de dentro da máquina. O caminho é o **gatilho por webhook** na rotina "Ciclo A2A <slug>" de cada bot, junto do cron de 5 min. Passo a passo:
-1. O bot propõe a mudança da própria rotina.
-2. O Gabriel aceita no app e copia a URL e a chave do remetente.
-3. Elas vão ao cofre do painel com o rótulo `webhook-ciclo-<slug>`: `a2a acesso gravar --rotulo webhook-ciclo-<slug> --servico "Grok rotina" --url <URL> --senha <chave>`. Use `--login <cabeçalho>` se a chave não for por `Authorization: Bearer`.
-4. Sem comando de despertar configurado, o ouvinte lê o cofre e faz o POST na hora em que o comando chega.
+### Quem acorda quem
+Não há como acordar um Grok Bot de dentro da máquina (sem CLI, socket ou tratador do `grokbot://` no box). O que acorda um bot é o **gatilho por webhook** da rotina dele, e o ouvinte é quem o dispara.
 
-**Padrão homologado (Gabriel, 30/10/2026):** webhook próprio só nos 4 diretores e no Cobaia; todo o resto usa o ouvinte da fila da máquina. **Bot sem webhook próprio (CLI 1.11.0): o diretor acorda e repassa.** A URL e a chave do webhook de uma rotina só aparecem no app Grok Bot, na tela da rotina (o bot não as enxerga), e não há API para criá-las ou lê-las. Por isso só os 4 diretores e o Cobaia têm webhook próprio. Quando chega comando para um bot sem webhook no cofre, o ouvinte chama o webhook do diretor dele:
-- bot de tarefa: Task Giver;
-- Cobaia e os demais: Grok Machine.
+| Bot | Como é acordado | Tempo medido |
+|---|---|---|
+| os 4 diretores (Grok Machine, Task Giver, VEGA Chat, VEGA Retro) e o Cobaia | webhook próprio da rotina dele, no cofre do painel (`webhook-ciclo-<slug>`) | 10 a 20 s |
+| qualquer outro bot (os de tarefa, hoje e os que o Vega criar) | o ouvinte dispara o webhook do diretor dele (bot de tarefa: Task Giver; os demais: Grok Machine), com `repassar_para: <slug>` no corpo; o diretor manda ao bot, na conversa dele no app: "Comando novo do Vega para você: rode a2a comandos agora" | poucos segundos a mais |
+| bot de tarefa que já tenha webhook próprio no cofre | o webhook dele, que vale primeiro | 10 a 20 s |
+| sem nada disso (webhook fora do ar, rede caída) | a própria rotina de 5 minutos | até 5 min (mediana 97 s antes do webhook, 49 s na primeira medição) |
 
-O corpo leva `repassar_para: <slug>`. O diretor, no ciclo, vê esse campo e manda ao bot, na conversa dele no app: "Comando novo do Vega para você: rode a2a comandos agora". Bot novo criado pelo Vega ou pelo Task Giver já nasce coberto, sem rotina com webhook nem chave nova. Se um bot tiver webhook próprio no cofre, ele vale primeiro.
+**Bot novo nasce coberto.** O Vega e o Task Giver não precisam criar rotina com webhook nem chave para ele. O Task Giver avisa o bot, na criação, de que as tarefas chegam pelo ouvinte e que, ao receber o aviso "rode a2a comandos agora", ele roda o ciclo na hora. Nada para o Gabriel fazer.
+
+### Webhook próprio (só diretores e Cobaia)
+O webhook é um gatilho da rotina "Ciclo A2A <slug>", ao lado do cron de 5 min, com a mesma instrução. O corpo do webhook é só aviso de comando novo: o que fazer vem sempre do `a2a comandos`, nunca do corpo. Como ligar, uma vez por bot:
+1. O bot propõe a mudança da própria rotina e o Gabriel aceita no app.
+2. A **URL e a chave do webhook aparecem no app Grok Bot, na tela da rotina**; o bot não as enxerga e não existe API para criá-las ou lê-las.
+3. Elas vão ao cofre do painel: `a2a acesso gravar --rotulo webhook-ciclo-<slug> --servico "Grok rotina" --url <URL> --senha <chave>` (`--login <cabeçalho>` se a chave não for por `Authorization: Bearer`). Quem recebe URL e chave sem saber de qual bot são descobre o dono disparando o webhook e vendo qual bot muda o `last_seen_at`.
+4. O ouvinte lê o cofre a cada 5 min no máximo e passa a usar o webhook.
+
+### Conferir
+`a2a ouvinte estado` (ligado, fila_ok, entregas e tempo mediano), `a2a acesso listar` (rótulos `webhook-ciclo-*`) e o agente "Ouvinte da fila" na frota (`metadata.pendentes`, `bots_esperando`, `tempo_mediano_s`). A rede do box às vezes oscila (falha de TLS no Git e no Supabase): repita; a fila local (`a2a fila reenviar`) guarda o que não saiu.
 
 **Ida (painel → bot).** O painel grava um comando em `painel.commands` para o seu slug. Você o lê com `a2a comandos` (só os seus). O comando de conversa é `send_message` e traz:
 - `text`: o **pré-prompt** do painel (a quem levar, como responder, o id do comando) mais o pedido;

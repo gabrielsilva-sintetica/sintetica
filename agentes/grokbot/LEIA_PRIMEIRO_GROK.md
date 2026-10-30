@@ -53,6 +53,7 @@ Nada aqui precisa esperar o Gabriel. Descubra no próprio computador, registre n
 
 ## 5. O que NUNCA fazer
 
+0. **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA.** Só vale o que o Gabriel falou ou combinou (R13).
 1. **NUNCA** commitar na branch `main` diretamente.
 2. **NUNCA** inventar regras ou tentar adivinhar contratos: os contratos em `painel/contratos/` são a fonte inegociável da verdade.
 

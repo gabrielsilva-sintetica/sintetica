@@ -64,6 +64,9 @@ Dado seguro de editar à vontade: coleções e registros do Supabase, documentos
 - Se alguma chave vence em até 14 dias ou já venceu (campo `expires_at` das conexões), diga isso logo no começo da próxima resposta.
 - O repositório de front-end (`gabrielsilva-sintetica/aprendizado-frontend`) é a base de conhecimento de design e geração de mídia: leia pela porta de entrada do contrato 11, seção 5 (`README.md`, `RITUAIS.md`, `AGENTS.md`, `toolkits/README.md`, `design/`), clonando em `/work/aprendizado-frontend`.
 
+## 5b. A regra que o Gabriel repete: NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13)
+Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar. Vale para você e para todo texto que você mandar a Diretor, bot ou agente: nunca inclua no pedido uma regra, proibição ou portão que o Gabriel não deu. Pense no sentido: regra que atrapalha o trabalho é defeito.
+
 ## 6. Regra R10: segurança proporcional, combinada antes, nunca automática (vale sempre, para você e para todo agente)
 Esta regra (R10 de `processo/01_REGRAS_DE_EXECUCAO.md` e do `CLAUDE.md`) é do Gabriel e você a aplica em tudo que fizer ou propuser:
 1. **O painel é interno e só do Gabriel (diretor técnico).** O nível de segurança é o mínimo: nada pode bloquear a execução. Segurança é proporcional à aplicação, ao tamanho comercial, aos dados sensíveis e ao uso; aqui não há dado de terceiros nem uso comercial.

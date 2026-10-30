@@ -50,7 +50,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/agentes/` | 25 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
 | `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
-| `apps/painel/features/clientes/` | 47 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
+| `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 7 |  |
 | `apps/painel/features/comando/` | 5 | Centro de comando (`features/comando`) |
 | `apps/painel/features/computacao/` | 1 |  |
@@ -122,16 +122,16 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
 | `services/agente/base/` | 8 | base — BASE cacheável, versionada e congelada |
-| `services/agente/instrucoes/` | 10 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
+| `services/agente/instrucoes/` | 8 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/propostas/` | 22 | services/agente/propostas/ — gerador dos documentos comerciais |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
-| `services/agente/src/` | 41 | src — código do serviço do agente |
-| `services/agente/test/` | 34 | test — testes do serviço do agente |
-| `services/painel-api/` | 8 | Serviço `painel-api` |
-| `services/painel-api/src/` | 47 |  |
+| `services/agente/src/` | 39 | src — código do serviço do agente |
+| `services/agente/test/` | 26 | test — testes do serviço do agente |
+| `services/painel-api/` | 6 | Serviço `painel-api` |
+| `services/painel-api/src/` | 41 |  |
 | `services/painel-api/tests/` | 20 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 49 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 50 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 9 | `supabase/tests/` — testes do banco do painel |
 

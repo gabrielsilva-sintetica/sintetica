@@ -115,6 +115,11 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 - O contrato 08 já estava suspenso por você e não foi mexido.
 - Memória nova: `feedback-nao-inventar-regras`.
 
+## Frente 9: a regra R13, "NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR"
+- Pedido do Gabriel: salvar na memória e no método do painel, e pensar no sentido das regras (exemplo dele: "repositório de cliente só leitura" é absurdo, porque o trabalho é trabalhar nele).
+- Onde entrou: R13 em `processo/01`, primeira linha do `CLAUDE.md`, `painel/README.md`, plano mestre, GUIA_DO_PAINEL_E_DO_VEGA (seção 6), método da frota, LEIA_PRIMEIRO_GROK, REGRAS dos modelos de pedido do FROTA_DO_GROK e pré-prompt de todo comando (migration `20261030260000`).
+- Restos removidos: "somente leitura" do contrato 08 (item 4), do contrato 09 e do `painel/README.md`. Os prompts históricos de branch (`painel/branches/`) ficam como registro.
+
 ## Histórico
 - 01:05 conversa de teste criada; pedido ao Vega (custo da conversa ~US$ 1,7).
 - 01:06 comandos 25–27 `pending`; centrais sem consultar a fila desde ~01:02.
