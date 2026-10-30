@@ -333,6 +333,9 @@ describe('importação de WhatsApp', () => {
     const partes = partesDoTexto(chat, 44);
     expect(partes[0]).toBe('29/10/2026 10:01 - Ana: oi\ncontinua aqui\n');
     expect(partes.join('')).toBe(chat);
+    // iPhone: a marca invisível U+200E antes do colchete também começa mensagem
+    const iphone = '[29/10/2026, 10:01:00] Ana: oi\ncontinua\n‎[29/10/2026, 10:02:00] Bia: <anexado: foto.jpg>\n';
+    expect(partesDoTexto(iphone, 50)[0]).toBe('[29/10/2026, 10:01:00] Ana: oi\ncontinua\n');
   });
 
   it('mapeadores do contrato (painel-whatsapp.md), soma das partes e período', () => {

@@ -230,8 +230,11 @@ export function resumirMetricas(itens: MetricaDoWhatsApp[]): MetricasDoWhatsApp 
 /** Tamanho máximo de cada parte enviada (abaixo do corte de 4,5 MB da Vercel, com folga para o JSON). */
 export const TAMANHO_DA_PARTE = 3_000_000;
 
-/** Começo de mensagem do WhatsApp exportado: a linha abre com a data ("30/10/2026 14:05 - " ou "[30/10/2026, 14:05:00] "). */
-const COMECO_DE_MENSAGEM = /^\[?\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}/;
+/**
+ * Começo de mensagem do WhatsApp exportado: a linha abre com a data ("30/10/2026 14:05 - " no Android ou
+ * "[30/10/2026, 14:05:00] " no iPhone, que às vezes põe a marca invisível U+200E antes do colchete).
+ */
+const COMECO_DE_MENSAGEM = /^‎?\[?\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}/;
 
 /**
  * Corta o texto em partes de até `limite` caracteres, sempre antes de uma linha que começa mensagem (uma mensagem de
