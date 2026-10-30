@@ -1,0 +1,24 @@
+# features/clientes/comercial — Clientes → Comercial (carta de navegação comercial)
+
+A visualização principal da seção Clientes (`/clientes/comercial`, pedido do Gabriel em 2026-10-30): o funil do CRM
+como uma rota interestelar, com o HUD de jogo das métricas, o canal comercial (rádio) e os atrasados. Só dado real.
+
+## Arquivos
+- `Comercial.tsx` — a página: HUD (carga no funil, porto, passagem pelos portais, tempo parado, contatos da semana, WhatsApp 7 dias, atrasados), a carta, o canal comercial e os atrasados; sons de negócio mudando de etapa ao vivo.
+- `CartaComercial.tsx` — o SVG: portais (`portal-de-salto`, loop só com nave no trecho), porto (`sede-sintetica`) com a carteira em órbita (planeta próprio de cada empresa), cargueiros (`cargueiro`, marca gravada na placa); roda, arraste com folga, pinça, Esc; cartão da nave com "Conversar com o Vega" (voz) e o rádio com balão. Exporta `pecaDoPlanetaDaCarteira` (testada).
+- `carta.ts` — puro: último contato, brilho, atraso, métricas (`metricasDoComercial`) e geometria (`montarCarta`), paisagem e retrato.
+- `radio-comercial.ts` — puro: interações recentes (atividades + WhatsApp) e a transmissão no formato do rádio da galáxia (`lib/radio.ts`).
+- `useComercial.ts` — dados: CRM, carteira, atividades de cada empresa da carta (em lotes de 4) e WhatsApp (404 = sem canal), ao vivo pelo evento `client`.
+- `comercial.module.css` — estilo (tokens do contrato 09; rádio no verde-água da galáxia).
+
+## Regras da carta
+- Tamanho da nave = valor em 12 meses (mensal × 12), pela raiz até o maior da carta; sem ticket, a menor.
+- Brilho = último contato (ligação, reunião, e-mail, nota, proposta ou WhatsApp); sem contato, o último movimento. 1 hoje → 0,35 com 30 dias.
+- Alerta piscando = próximo passo vencido ou tarefa comercial vencida e aberta.
+- Posição no trecho: quente mais perto do próximo portal; ganhos atracados no porto; perdidos à deriva, em cinza.
+- Passagem pelo portal = quantos chegaram à etapa ÷ quantos chegaram à anterior (no fechamento, só os ganhos).
+
+## Conexões
+- Testes: `apps/painel/tests/unit/comercial.test.ts`. Peças: `public/painel/comercial/`, `assets-src/comercial/`.
+- WhatsApp: `../whatsapp.ts`, `../ImportarWhatsApp.tsx`; contrato `docs/integracoes/painel-whatsapp.md` (sessão whatsapp-backend).
+- Voz: `lib/foco-do-vega.ts` (`conversarPorVoz`), `components/vega/VegaFlutuante.tsx`, `lib/use-ditado.ts` (fim por silêncio).

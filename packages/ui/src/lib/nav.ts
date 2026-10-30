@@ -22,14 +22,14 @@ export interface NavItem {
   somenteAdmin?: boolean;
 }
 
-/** Quem está usando: decide o que o menu mostra. `foco: 'crm'` = o painel do comercial (CRM, Carteira e Conversa). */
+/** Quem está usando: decide o que o menu mostra. `foco: 'crm'` = o painel do comercial (Comercial, CRM, Carteira e Conversa). */
 export interface PerfilDoMenu {
   admin: boolean;
   foco?: string | null;
 }
 
 const ITENS_DO_FOCO: Record<string, string[]> = {
-  crm: ['crm', 'clientes', 'chat'],
+  crm: ['comercial', 'crm', 'clientes', 'chat'],
 };
 
 /** Itens que o perfil vê. Sem perfil (carregando), o menu de quem não é admin, sem foco. */
@@ -39,15 +39,15 @@ export function itemVisivel(item: NavItem, perfil?: PerfilDoMenu | null): boolea
   return foco ? foco.includes(item.id) : true;
 }
 
-/** Tela inicial do perfil: o CRM para o comercial; a Galáxia da frota para os outros (o Centro de comando vem logo depois). */
+/** Tela inicial do perfil: a carta comercial para o comercial; a Galáxia da frota para os outros (o Centro de comando vem logo depois). */
 export function inicioDoPerfil(perfil?: PerfilDoMenu | null): string {
-  return perfil?.foco === 'crm' ? '/clientes/crm' : '/';
+  return perfil?.foco === 'crm' ? '/clientes/comercial' : '/';
 }
 
 export const NAV_SECTIONS: NavSection[] = [
   { id: 'inicio', label: 'Início', description: 'A galáxia da frota e a visão geral do sistema' },
   { id: 'vega', label: 'Vega', description: 'O agente: conversa, rosto e estados' },
-  { id: 'clientes', label: 'Clientes', description: 'Carteira de clientes e esteira do CRM' },
+  { id: 'clientes', label: 'Clientes', description: 'Carta comercial, carteira de clientes e esteira do CRM' },
   { id: 'trabalho', label: 'Trabalho', description: 'Projetos, tarefas, execuções e continuidade' },
   { id: 'operacao', label: 'Operação', description: 'Agentes, Colab, conexões e custos' },
 ];
@@ -88,6 +88,15 @@ export const NAV_ITEMS: NavItem[] = [
     section: 'vega',
     ready: true,
     description: 'Conversa com o Vega e orquestração',
+  },
+  {
+    id: 'comercial',
+    label: 'Comercial',
+    href: '/clientes/comercial',
+    iconName: 'compass',
+    section: 'clientes',
+    ready: true,
+    description: 'Carta de navegação comercial: as naves dos negócios na rota do funil, o rádio das conversas e as métricas',
   },
   {
     id: 'clientes',

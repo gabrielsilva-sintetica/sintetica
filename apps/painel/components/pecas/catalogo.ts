@@ -26,6 +26,7 @@ export interface PecaVisual {
 }
 
 const G = '/painel/galaxia';
+const C = '/painel/comercial';
 
 export const PECAS = {
   sol: {
@@ -121,6 +122,26 @@ export const PECAS = {
     geradoPor: 'gpt',
     loopPor: 'grok-imagine',
     marcas: ['mascara', 'corte'],
+  },
+  // Carta comercial (Clientes → Comercial): os portais de salto são as etapas do funil; cada negócio é um cargueiro
+  'portal-de-salto': {
+    id: 'portal-de-salto',
+    descricao: 'Portal de salto de uma etapa do funil: anel de metal grafite com a máscara acesa no topo, o corte lilás num segmento e a espiral de energia violeta',
+    imagem: `${C}/portal-de-salto.webp`,
+    loop: `${C}/portal-de-salto-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['mascara', 'corte'],
+  },
+  cargueiro: {
+    id: 'cargueiro',
+    descricao: 'Cargueiro de um negócio na rota comercial: três contêineres lilás, violeta e gelo, as fendas da máscara na cabine, o corte no casco e a placa lisa onde a marca do cliente é gravada',
+    imagem: `${C}/cargueiro.webp`,
+    loop: `${C}/cargueiro-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['mascara', 'corte'],
+    placa: { cx: 0.652, cy: 0.504, r: 0.022 },
   },
 } as const satisfies Record<string, PecaVisual>;
 

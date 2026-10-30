@@ -11,6 +11,7 @@ import { Sheet } from '../primitives/Sheet';
 import {
   LayoutDashboard,
   Orbit,
+  Compass,
   MessageSquare,
   Kanban,
   Bot,
@@ -57,6 +58,7 @@ export interface AppShellProps {
 const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>> = {
   'layout-dashboard': LayoutDashboard,
   orbit: Orbit,
+  compass: Compass,
   'message-square': MessageSquare,
   kanban: Kanban,
   bot: Bot,
