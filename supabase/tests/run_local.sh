@@ -8,13 +8,14 @@ set -euo pipefail
 
 NAME=painel-pg16-teste
 PORT=55432
+IMAGE=${IMAGE:-pgvector/pgvector:pg16}   # Postgres 16 com a extensão vector (migration 20261030150000)
 SQL=supabase
 
 cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 cleanup
 
-docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:$PORT:5432 postgres:16 >/dev/null
+docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:$PORT:5432 "$IMAGE" >/dev/null
 for i in $(seq 1 60); do
   if docker exec "$NAME" pg_isready -U postgres -q 2>/dev/null; then break; fi
   sleep 1
@@ -42,7 +43,7 @@ A=$(psql_in -At -c "$COUNT")
 echo "== seed (2a vez, idempotente)"; psql_in < $SQL/seed.sql
 B=$(psql_in -At -c "$COUNT")
 echo "  projetos/agentes/contas: 1a=$A 2a=$B"
-[ "$A" = "$B" ] && [ "$A" = "4/8/8" ] || { echo "FALHA: seed não é idempotente ou contagem inesperada"; exit 1; }
+[ "$A" = "$B" ] && [ "$A" = "4/12/9" ] || { echo "FALHA: seed não é idempotente ou contagem inesperada"; exit 1; }
 
 echo "== verifica.sql"
 psql_in < $SQL/tests/verifica.sql

@@ -6,10 +6,13 @@ upsert_client, upsert_crm_deal, upsert_client_activity). Idempotente: slug e key
 Uso:
   python supabase/scripts/clientes_crm_dados.py > /tmp/dados.sql            # carga inteira (banco novo)
   python supabase/scripts/clientes_crm_dados.py pesquisa > /tmp/pesquisa.sql  # só a pesquisa C2g (banco em uso)
+  python supabase/scripts/clientes_crm_dados.py campos > /tmp/campos.sql      # só os campos do cadastro C2h (banco em uso)
   psql "$PAINEL_DATABASE_URL" -v ON_ERROR_STOP=1 -f /tmp/dados.sql
 
 O modo "pesquisa" só acrescenta campos de pesquisa e atividades novas: não mexe em etapa, temperatura, prioridade,
-posição nem nas tarefas antigas, para não desfazer o que o Gabriel e o Vega mudaram em produção.
+posição nem nas tarefas antigas, para não desfazer o que o Gabriel e o Vega mudaram em produção. O modo "campos" (C2h,
+migration 20261030241500) grava o cadastro (razão social, CNPJ, cidade, porte, concorrentes, ferramentas, fontes), o
+ticket de referência e quem decide, e põe em next_step_at o prazo da primeira tarefa comercial aberta (só onde está vazio).
 
 Fontes: contexto/projetos/*.md, contexto/06_respostas_do_gabriel_2026-10-27.md, git log dos repositórios (lidos em
 2026-10-28), pastas do Drive (ids no MD C2) e pesquisa na web com link em cada research_md. Nada de ticket inventado:
@@ -840,6 +843,190 @@ K2CON: consultoria de consórcios multiadministradora em Nova Lima/MG. Produto d
 }
 
 
+CAMPOS_DIA = "2026-10-30"
+
+# Campos do cadastro (C2h, 2026-10-30), tirados da pesquisa já gravada (research_md, C2g de 28/10), dos Docs "00 Contexto"
+# do Drive e dos MDs de contexto do repositório. Cada número traz a fonte; nada inventado: o que não apareceu fica vazio.
+# CNPJ em dúvida: os candidatos com a fonte em `sources` e a dúvida em metadata.cnpj_duvida (quem decide é o Gabriel).
+# Ticket de referência (estimativa da Sintetica, da oferta de 28/10) separado do ticket combinado; mensal quando há
+# recorrência (a implantação continua no texto da oferta).
+DOC = "Doc 00 Contexto (pasta do Drive)"
+CAMPOS = {
+    "iocus": {
+        "legal_name": None, "city": "Belo Horizonte", "region": "Buritis (Estoril)",
+        "size": {"units": {"value": "1 parque com 17 atrações; 350 visitantes simultâneos", "source": "https://iocuspark.com.br"}},
+        "tools": ["Pagar.me", "Sim Studio", "Periskope", "Supabase", "Fly.io", "WhatsApp"],
+        "sources": [{"label": "Site do parque", "url": "https://iocuspark.com.br"}],
+    },
+    "aurea-custodia": {
+        "legal_name": "AUREA CUSTODIA LTDA", "cnpj": "68.071.452/0001-06",
+        "tools": ["Mercado Pago", "Supabase", "Vercel", "Correios (CWS)", "NFS-e Nacional", "WhatsApp"],
+        "sources": [{"label": "Real Olímpico (site)", "url": "https://realolimpico.com.br"},
+                    {"label": "Moedas olímpicas: tiragem e valor (NSC Total)", "url": "https://www.nsctotal.com.br/?p=7194533"}],
+    },
+    "k2con": {
+        "city": "Nova Lima",
+        "tools": ["WordPress", "RD Station", "PipeRun", "D4Sign", "Google Drive", "WhatsApp"],
+        "competitors": [{"name": "Corretores de seguro que vendem consórcio",
+                         "url": "https://cqcs.com.br/noticia/do-seguro-ao-consorcio-corretores-ampliam-negocios-e-fortalecem-relacionamento-com-clientes/"}],
+        "sources": [{"label": "ABAC: consórcios no 1º semestre (Estado de Minas)",
+                     "url": "https://www.em.com.br/mundo-corporativo/2026/07/7468539-consorcio-cresce-146-nas-vendas-de-cotas-no-semestre.html"},
+                    {"label": "Consórcios jan-ago/2026 (Paraíba Business)",
+                     "url": "https://paraibabusiness.com.br/consorcios-movimentam-r-3896-bilhoes-no-brasil-em-oito-meses/"}],
+    },
+    "fensor": {
+        "legal_name": "TECNOLOGIA E GESTÃO ESPORTIVA LTDA", "cnpj": "32.397.957/0001-00",
+        "city": "Nova Lima", "region": "Vila da Serra",
+        "size": {"units": {"value": "100 a 150 clientes (escolas esportivas)", "source": "Diagnóstico de ago/2026 (Drive FENSOR)"},
+                 "revenue": {"value": "R$ 60 a 70 mil/mês", "source": "Diagnóstico de ago/2026 (Drive FENSOR)"}},
+        "competitors": [{"name": "AppFUT", "url": "https://apps.apple.com/app/id6760275063"},
+                        {"name": "Vindi", "url": "https://www.b2bstack.com.br/compare/gestao-escolar-vs-vindi"},
+                        {"name": "FaturÁgil", "url": "https://gust.com/companies/faturagil"}],
+        "sources": [{"label": "App Fensor (App Store)", "url": "https://apps.apple.com/cz/app/fensor/id6451216991"},
+                    {"label": "Meninos da Vila adota o Fensor (Máquina do Esporte)",
+                     "url": "https://maquinadoesporte.com.br/futebol/rede-de-escolas-de-futebol-do-santos-passa-por-reestruturacao-e-ganha-nova-identidade-visual"}],
+    },
+    "via-permuta": {
+        "legal_name": "VIA PERMUTA INTERMEDIACAO DE NEGOCIOS LTDA - ME", "cnpj": "26.926.583/0001-70",
+        "city": "Belo Horizonte",
+        "size": {"units": {"value": "4.700 associados ativos; cerca de 80 mil transações por ano", "source": "Escopo Prático: ViaPermuta (Drive)"}},
+        "tools": ["Asaas", "Periskope", "Sim Studio", "WhatsApp", "Planilhas Google"],
+        "competitors": [{"name": "Clube de Permuta",
+                         "url": "https://www.portaldofranchising.com.br/noticias/clube-de-permuta-abre-1-franquia-na-europa/"}],
+        "sources": [{"label": "Clube de Permuta em SP (Tribuna do Sertão)",
+                     "url": "https://www.tribunadosertao.com.br/economia/2026/02/23/861536-permuta-multilateral-chega-a-sao-paulo-e-projeta-movimentar-r-200-milhoes-em-2026"}],
+    },
+    "all-hands": {
+        "legal_name": None, "city": "Belo Horizonte",
+        "size": {"units": {"value": "cerca de 100 membros (empresários)", "source": "https://diariodocomercio.com.br/negocios/rede-apoio-allhands-expansao/"},
+                 "revenue": {"value": "membros somam cerca de R$ 10 bilhões/ano", "source": "https://diariodocomercio.com.br/negocios/rede-apoio-allhands-expansao/"}},
+        "sources": [{"label": "Allhands em expansão (Diário do Comércio)", "url": "https://diariodocomercio.com.br/negocios/rede-apoio-allhands-expansao/"},
+                    {"label": "Tiago Patrício (LinkedIn)", "url": "https://www.linkedin.com/in/tiago-patricio-372039163/"}],
+        "deal": {"decision_maker": "Tiago Patrício (fundador e CEO)", "ticket_kind": "monthly",
+                 "ticket_ref_min_cents": 60000, "ticket_ref_max_cents": 350000},
+    },
+    "azzas": {
+        "legal_name": "Azzas 2154 S.A.",
+        "size": {"units": {"value": "cerca de 34 marcas e mais de 2 mil lojas (próprias e franquias)",
+                           "source": "https://www.nordinvestimentos.com.br/blog/azzas-2154-azza3-resultados-4t25/"},
+                 "revenue": {"value": "receita líquida de cerca de R$ 2,66 bilhões no 2T26",
+                             "source": "https://mercadoeconsumo.com.br/13/08/2026/mc-capital/azzas-tem-lucro-liquido-recorrente-de-r-1065-mi-no-2t-queda-anual-de-625/"}},
+        "tools": ["Dito"],
+        "sources": [{"label": "Relações com investidores", "url": "https://ri.azzas2154.com.br"},
+                    {"label": "Cisão aprovada pelo Cade (Economic News Brasil)", "url": "https://economicnewsbrasil.com.br/2026/10/15/fim-fusao-arezzo-soma-azzas/"},
+                    {"label": "Dito × HubSpot: clientes do Dito (B2B Stack)", "url": "https://www.b2bstack.com.br/compare/dito-vs-hubspot-crm"}],
+        "deal": {"decision_maker": "a confirmar: quem decide sobre CRM na loja-alvo", "ticket_kind": "monthly",
+                 "ticket_ref_min_cents": 300000, "ticket_ref_max_cents": 600000},
+    },
+    "doiz": {
+        "size": {"units": {"value": "234 casas (231 parceiras e 3 exclusivas) no Nordeste", "source": "https://doiz.life"}},
+        "tools": ["WhatsApp", "Instagram"],
+        "competitors": [{"name": "Airbnb", "url": "https://www.airbnb.com.br"},
+                        {"name": "Wimóveis", "url": "https://www.wimoveis.com.br"},
+                        {"name": "Administradoras locais de temporada"}],
+        "sources": [{"label": "Site da DOIZ", "url": "https://doiz.life"},
+                    {"label": "Trancoso: imóveis de luxo (Paraíba Business)", "url": "https://paraibabusiness.com.br/trancoso-mantem-imoveis-de-luxo-valorizados-acima-da-inflacao/"}],
+        "deal": {"decision_maker": "a confirmar (nenhum contato da DOIZ nos MDs nem no Drive)", "ticket_kind": "monthly",
+                 "ticket_ref_min_cents": 100000, "ticket_ref_max_cents": 250000},
+    },
+    "faenol": {
+        "legal_name": "Fundação de Atendimento Especializado de Nova Lima",
+        "cnpj": "64.269.898/0001-80 ou 12.924.456/0001-27",
+        "cnpj_duvida": "O Doc 00 Contexto cita 64.269.898/0001-80; o cadastro público (Empresas do Brasil) mostra 12.924.456/0001-27. "
+                       "Confirmar antes de assinar a minuta.",
+        "city": "Nova Lima", "region": "Campo do Pires",
+        "size": {"units": {"value": "1 sede; mais de 3 mil atendimentos por mês",
+                           "source": "https://www.novalima.mg.gov.br/inicio/noticias/faenol_34_anos_de_dedicacao_a_nova_lima_e_regiao"}},
+        "sources": [{"label": "CNPJ 64.269.898/0001-80: Doc 00 Contexto FAENOL",
+                     "url": "https://docs.google.com/document/d/1qpywMznAG2KfuoP1q_BKmQY9orQ_wCk71eEZKDRL_2g"},
+                    {"label": "CNPJ 12.924.456/0001-27: cadastro público (Empresas do Brasil)",
+                     "url": "https://empresasdobrasil.com/en/empresa/faenol-12924456000127"},
+                    {"label": "FAENOL 34 anos (Prefeitura de Nova Lima)",
+                     "url": "https://www.novalima.mg.gov.br/inicio/noticias/faenol_34_anos_de_dedicacao_a_nova_lima_e_regiao"},
+                    {"label": "LinkedIn", "url": "https://br.linkedin.com/company/faenolnovalima"}],
+        "deal": {"decision_maker": "Diretoria da fundação (nome a confirmar)",
+                 "ticket_ref_min_cents": 250000, "ticket_ref_max_cents": 700000},
+    },
+    "grupo-colabor": {
+        "cnpj": "18.191.419/0001-33 (a confirmar)",
+        "cnpj_duvida": "Só um CNPJ apareceu: 18.191.419/0001-33, de Colabor Consultoria e Treinamento Ltda (Econodata), nome "
+                       "parecido com Grupo Colabor Consultoria e Treinamentos. O CNPJ do Grupo não apareceu no site, no Drive nem na "
+                       "busca de 30/10. Confirmar com a Luciana se é a mesma empresa.",
+        "city": "Nova Lima", "region": "Vila da Serra",
+        "size": {"employees": {"value": "11 a 50", "source": "https://www.linkedin.com/company/grupo-colabor"},
+                 "units": {"value": "atuação em MG, PA, ES, RJ e MA; mais de 40 mil pessoas treinadas", "source": "https://grupocolabor.com.br/"}},
+        "competitors": [{"name": "Integrar Medicina e Segurança do Trabalho",
+                         "url": "https://www.ohub.com.br/empresa/integrar-medicina-e-seguranca-do-trabalho-belo-horizonte-mg-172158"},
+                        {"name": "Provida"}, {"name": "SESI MG"}],
+        "sources": [{"label": "Site do Grupo Colabor", "url": "https://grupocolabor.com.br/"},
+                    {"label": "CNPJ 18.191.419/0001-33: Colabor Consultoria e Treinamento Ltda (Econodata)",
+                     "url": "https://www.econodata.com.br/consulta-empresa/18191419000133-colabor-consultoria-e-treinamento-ltda"},
+                    {"label": "Associação ao IBRAM", "url": "https://ibram.org.br/noticia/grupo-colabor-associa-se-ao-ibram/"},
+                    {"label": "LinkedIn", "url": "https://www.linkedin.com/company/grupo-colabor"}],
+        "deal": {"decision_maker": "Luciana Aquino (cargo a confirmar)", "ticket_kind": "monthly",
+                 "ticket_ref_min_cents": 300000, "ticket_ref_max_cents": 500000},
+    },
+    "mercure-hotel": {
+        "city": "Belo Horizonte", "region": "Lourdes (unidade a confirmar)",
+        "size": {"units": {"value": "cerca de 371 a 379 apartamentos (se for o Lourdes)", "source": "https://all.accor.com/hotel/3575/index.pt-br.shtml"}},
+        "tools": ["Oracle OPERA Cloud", "Inventti (fiscal)"],
+        "sources": [{"label": "Mercure BH Lourdes (Accor)", "url": "https://all.accor.com/hotel/3575/index.pt-br.shtml"},
+                    {"label": "Accor escolhe o OPERA Cloud (Oracle)",
+                     "url": "https://www.oracle.com/br/news/announcement/oracle-hospitality-opera-cloud-selected-by-accor-for-global-pms-2025-09-04/"}],
+        "deal": {"decision_maker": "a confirmar (decisor local da unidade)", "ticket_kind": "monthly",
+                 "ticket_ref_min_cents": 300000, "ticket_ref_max_cents": 600000},
+    },
+    "piemonte-hotel": {
+        "city": "Nova Lima", "region": "Vila da Serra",
+        "size": {"units": {"value": "71 a 75 quartos e 4 salas de eventos (até 150 pessoas)",
+                           "source": "https://www.meetings-conventions.com/Meeting-Event-Venues/Belo-Horizonte-Brazil/Convention-Hotel/Piemonte-Hotel-p9453663"}},
+        "tools": ["Omnibees"],
+        "sources": [{"label": "Reservas (Omnibees)", "url": "https://book.omnibees.com/chain/3179/hotel/5826?lang=en-US"},
+                    {"label": "Trip.com", "url": "https://nz.trip.com/hotels/nova-lima-hotel-detail-3612988/piemonte-hotel"}],
+        "deal": {"decision_maker": "a confirmar (gestão do hotel)", "ticket_kind": "monthly",
+                 "ticket_ref_min_cents": 400000, "ticket_ref_max_cents": 800000},
+    },
+}
+
+
+def _campos_stmts():
+    out = []
+    for slug, c in CAMPOS.items():
+        cliente = {"slug": slug, "researched_at": PESQUISA_DIA + "T12:00:00-03:00", "created_by": "panel_agent"}
+        for k in ("legal_name", "cnpj", "city", "region", "size", "tools", "competitors"):
+            if c.get(k):
+                cliente[k] = c[k]
+        cliente["sources"] = c.get("sources", []) + [{"label": DOC, "url": DRIVE + _drive(slug)}]
+        if c.get("cnpj_duvida"):
+            cliente["metadata"] = {"cnpj_duvida": c["cnpj_duvida"]}
+        out.append("select painel.upsert_client(" + j(cliente) + ");")
+        if c.get("deal"):
+            out.append("select painel.upsert_crm_deal(" + j({"client": slug, "slug": slug, **c["deal"]}) + ");")
+    # next_step_at = prazo da primeira tarefa comercial aberta, só nos negócios abertos que ainda não têm data
+    out.append(
+        "select painel.upsert_crm_deal(jsonb_build_object('id', d.id, 'next_step_at', t.due)) "
+        "from painel.crm_deals d cross join lateral (select min(a.due_at) due from painel.client_activities a "
+        "where a.client_id = d.client_id and a.kind = 'task' and a.done_at is null and a.deleted_at is null) t "
+        "where d.outcome = 'open' and d.archived_at is null and d.next_step_at is null and t.due is not null;"
+    )
+    for slug in CAMPOS:
+        out.append(
+            "select painel.upsert_client_activity(" + j({
+                "client": slug, "key": "campos-c2h-" + slug, "kind": "research",
+                "title": "Cadastro preenchido: razão social, CNPJ, cidade, porte, concorrentes, ferramentas e fontes",
+                "body_md": "Campos tirados da pesquisa de " + PESQUISA_DIA + " e do Doc \"00 Contexto\", com a fonte em cada número"
+                           + (". **CNPJ em dúvida:** " + CAMPOS[slug]["cnpj_duvida"] if CAMPOS[slug].get("cnpj_duvida") else "") + ".",
+                "source_url": DRIVE + _drive(slug), "created_by": "panel_agent",
+            }) + ");"
+        )
+    return out
+
+
+def sql_campos():
+    return "\n".join(["-- C2h (campos do cadastro) gerado por supabase/scripts/clientes_crm_dados.py em " + CAMPOS_DIA, "begin;",
+                      *_campos_stmts(), "commit;"])
+
+
 def _pesquisa_stmts():
     out = []
     for slug, p in PESQUISA.items():
@@ -961,6 +1148,7 @@ def sql():
                 }) + ");"
             )
     out += _pesquisa_stmts()
+    out += _campos_stmts()
     out.append("commit;")
     return "\n".join(out)
 
@@ -969,4 +1157,5 @@ if __name__ == "__main__":
     import sys
 
     sys.stdout.reconfigure(encoding="utf-8")
-    print(sql_pesquisa() if sys.argv[1:] == ["pesquisa"] else sql())
+    modo = sys.argv[1:2]
+    print(sql_pesquisa() if modo == ["pesquisa"] else sql_campos() if modo == ["campos"] else sql())
