@@ -16,6 +16,7 @@
 //             --navegador "<Chrome do Grok…>" [--host <máquina>] [--comandante <slug>] [--conta <rótulo>] [--projeto <slug>] [--aposentar]
 //   a2a radio pendentes [--minutos 5]            (corpos e rotas com tráfego novo, com os dados, para escrever o rádio)
 //   a2a radio gravar --json '{"de":"<slug>","para":"<slug|vazio>","projeto":"<slug>","falas":[{"quem","texto","texto_en"}]}'
+//   a2a manual [--camada diretor|gerente|agente|fabrica|worker] [--status homologado|candidato]   (Manual de Bordo: quem faz o quê)
 //   a2a metricas [--dias 7]                      (velocidade: mediana e p90 de tarefas, execuções, packets e demandas)
 //   a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id>
 //             [--inicio <ISO>] [--pegou <ISO>] [--fim <ISO>]   (horário real de início e fim)
@@ -25,7 +26,7 @@
 import { ErroDeUso } from './dados.js';
 import { escrever, lerEntradaBase } from './comandos-dados.js';
 
-export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio']);
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual']);
 
 const texto = (flags, nome) => {
   const v = flags[nome];
@@ -196,6 +197,8 @@ export async function executarFrota(comando, positional, flags, ctx) {
       return await worker(ctx, positional, flags);
     case 'radio':
       return await radio(ctx, positional, flags);
+    case 'manual':
+      return { saida: await ctx.client.manualDeBordo(mapear({}, flags, { camada: 'camada', status: 'status' })) };
     case 'tempo':
       return await tempo(ctx, positional, flags);
     case 'bot':
