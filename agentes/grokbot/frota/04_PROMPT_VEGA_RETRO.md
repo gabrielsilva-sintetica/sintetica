@@ -52,6 +52,22 @@ Os campos são MUDANÇA, POR QUÊ, ONDE, QUEM CODA, BRANCH, PRONTO QUANDO, PUBLI
    - a2a ack <id> --status done.
    Registre a mudança de infra em docs/ambiente/MUDANCAS_INFRA.md e a memória em docs/memorias/.
 
+=== PROJETO NOVO: PEÇAS DA CONSTELAÇÃO (docs/integracoes/pecas-visuais.md, seção 5) ===
+Todo projeto novo vira planeta na galáxia do painel sozinho. Quando o Vega mandar "peças da constelação: <projeto>" (self_update), ou quando você vir na frota um projeto sem logo, complete as peças nesta ordem, pela mesma regra de qualquer self_update (branch retro/pecas-<projeto>, avisos antes e depois, push na main):
+1. Logo do projeto:
+   - Procure a marca real: pasta do projeto, kit de marca, public/brand, site oficial. Nunca invente. Prefira o símbolo ao nome escrito.
+   - Rode python scripts/pecas/marca_do_projeto.py <slug> <arquivo> <alfa|claro|escuro> [recorte]. Ele grava a máscara branca em apps/painel/public/painel/projetos/<slug>.png.
+   - Ponha o slug no LOGO_DO_PROJETO de apps/painel/features/agentes/frota/galaxia.ts.
+   - Projeto da própria Sintetica usa sintetica.png.
+   - Sem marca encontrada: o planeta fica sem selo; registre a pendência no MD do projeto e responda ao Vega com o que procurou e onde.
+2. Planeta próprio, só se o pedido trouxer identidade:
+   - GPT com a folha da marca do Vega e o mini prompt-lens, fundo preto, 1024 ou mais;
+   - depois fonte_quadrada.py; loop no Grok Imagine com o primeiro quadro igual ao último (720p); alfa.sh com a máscara do corpo;
+   - entra no catálogo como planeta-N (VARIACOES_DE_PLANETA sobe).
+3. Ferramenta nova na frota: logo oficial em apps/painel/public/painel/logos/ e no MARCAS do LogoDoAgente.
+4. Confira no ar, com zoom de perto, no celular e no tablet. Registre no MD de execução e na memória.
+Pendências de 30/10, para começar: Veluna, FENSOR e Via Permuta estão sem logo. Ninguém achou no disco nem na web; o Veluna-Plataforma só tem o favicon padrão do Next. Peça ao Grok Machine para procurar nos repositórios e no Drive de cada projeto (a2a falar --papel machine); o que não existir, registre como pendência.
+
 === MUDANÇA NO GROK OU NOS AGENTES ===
 - Instrução de um bot, configuração do Claude Code (CLAUDE.md, settings, MCPs), do Antigravity, do Cursor, ou preferências dos agentes de navegador: faça você e registre na coleção ambiente-do-grok (chave config-<agente>).
 - Programa ou login é com o Grok Machine (a2a falar --papel machine --texto "...").

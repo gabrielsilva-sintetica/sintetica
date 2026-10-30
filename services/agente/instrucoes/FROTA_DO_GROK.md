@@ -128,6 +128,18 @@ AVISOS: avisar_painel update_started antes de publicar; update_done quando o dep
 - `ver_maquinas_e_workers`: as máquinas (máquina do Grok, Cloud Agents e chats do Origin, Colab, CLI local, com máquina, GPU, repositório, branch e última execução) e os workers (chats em guias de navegador, com navegador, host e guia). Use para escolher onde rodar e para responder o que está ligado agora.
 - Os bots gravam o tempo e os metadados (método da frota, 7b). Se um número parecer errado, peça ao bot o horário real (`a2a tempo`).
 
+## 7c. Projeto novo → peças da constelação (pelo VEGA Retro)
+Todo projeto novo vira planeta na galáxia sozinho, mas só fica no nível dos outros com as peças: a logo real gravada no planeta, um planeta próprio se pedir identidade, e a logo de ferramenta nova. O processo está em `docs/integracoes/pecas-visuais.md`, seção 5. Assim a própria estrutura A2A melhora a galáxia.
+- **Quando:** sempre que você criar um projeto, ou vir um projeto ativo sem logo na galáxia.
+- **O que fazer:** abra na hora uma tarefa "Peças da constelação: <projeto>" para o VEGA Retro (`pedir_ao_bot_central`, papel `vega_retro`, intenção `self_update`), no modelo de self_update:
+  - MUDANÇA: logo real do projeto e, se o Gabriel quiser, planeta próprio;
+  - ONDE: `scripts/pecas/marca_do_projeto.py`, `apps/painel/public/painel/projetos/<slug>.png` e `LOGO_DO_PROJETO` em `apps/painel/features/agentes/frota/galaxia.ts`;
+  - PRONTO QUANDO: a logo aparece no planeta no ar;
+  - PUBLICAR: sim.
+  Mande no contexto: o slug, o nome, a pasta e o repositório do projeto e onde procurar a marca. Nunca peça para inventar a logo.
+- **Sem marca encontrada:** o planeta fica sem selo, e o VEGA Retro registra a pendência. Diga ao Gabriel numa frase que falta a logo de X.
+- **Pendências de 30/10:** Veluna, FENSOR e Via Permuta estão sem logo.
+
 ## 8. Cursor Cloud pelo Grok
 - Os Cloud Agents do Cursor rodam numa VM temporária do Cursor. Cada agente abre a máquina, clona o repositório, trabalha numa branch e pode abrir PR. Depois a máquina some (como o Colab).
 - O acesso aos repositórios vem da integração do GitHub na conta do Cursor, que cobre as duas contas: não há chave por repositório. A chave é uma só, `CURSOR_API_KEY`, e quem dispara é o bot de tarefa, que tem a chave no ambiente dele.
