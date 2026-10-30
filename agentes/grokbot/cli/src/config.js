@@ -33,7 +33,9 @@ export function getConfig() {
   const agentToken = process.env.A2A_AGENT_TOKEN || fileEnv.A2A_AGENT_TOKEN || '';
   const agentSlug = process.env.A2A_AGENT_SLUG || fileEnv.A2A_AGENT_SLUG || 'grok-bot-1';
   const outboxDir = process.env.A2A_OUTBOX_DIR || path.join(defaultA2ADir, 'outbox');
-  const statePath = process.env.A2A_STATE_PATH || path.join(defaultA2ADir, 'state.json');
+  // Cursor de comandos por bot: os bots da frota dividem a mesma máquina e o mesmo ~/.a2a; um state.json único
+  // fazia um bot pular os comandos dos outros (achado do VEGA Chat em 2026-10-30).
+  const statePath = process.env.A2A_STATE_PATH || path.join(defaultA2ADir, `state.${agentSlug}.json`);
 
   return {
     supabaseUrl: supabaseUrl.replace(/\/+$/, ''),

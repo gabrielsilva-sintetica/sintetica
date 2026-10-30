@@ -21,7 +21,7 @@ As outras seções do Grok são uma por projeto, criadas pelo Gabriel; o Grok n�
 - terminais;
 - agentes de navegador: Grok, Gemini, ChatGPT e Claude na web.
 
-Cada agente operado é registrado no painel com o bot como pai. O **`grok-bot-1`** (`legacy`) é o bot de antes da frota. Ele recebe o que for para um bot central que ainda não se registrou, e o comando diz a ele qual papel fazer.
+Cada agente operado é registrado no painel com o bot como pai. O **Cobaia** (`grok-bot-1`, `legacy`) é o bot de testes da frota: mande a ele os testes de ponta a ponta. Também é a reserva. Ele recebe o que for para um bot central que ainda não se registrou, e o comando diz a ele qual papel fazer.
 
 **Agentes de navegador são computação barata.** Grok, Gemini, ChatGPT e Claude na web têm cota própria, separada das horas e créditos dos coders (Claude Code, Antigravity). Use-os para:
 - geração de imagem e vídeo (contrato 11);
@@ -123,6 +123,13 @@ AVISOS: avisar_painel update_started antes de publicar; update_done quando o dep
 ## 8. Cursor Cloud pelo Grok
 - Os Cloud Agents do Cursor rodam numa VM temporária do Cursor. Cada agente abre a máquina, clona o repositório, trabalha numa branch e pode abrir PR. Depois a máquina some (como o Colab).
 - O acesso aos repositórios vem da integração do GitHub na conta do Cursor, que cobre as duas contas: não há chave por repositório. A chave é uma só, `CURSOR_API_KEY`, e quem dispara é o bot de tarefa, que tem a chave no ambiente dele.
+- **Três caminhos (testados em 2026-10-30):**
+  - (A) API v1;
+  - (B) navegador logado em `cursor.com/agents`;
+  - (C) CLI local `agent` numa worktree da máquina do Grok: `git worktree add /workspace/sintetica-wt/<branch> origin/main -b cursor/<frente>`, depois `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"`, e o agente faz commit e push.
+  Com os Cloud Agents fora do ar (`status.x.ai`, "Cloud Agent Degradation"), use C e registre o agente com `--tipo terminal`.
+  O resultado sempre volta pelo GitHub: quem continua faz `git fetch origin` e abre uma worktree da branch do agente.
+- O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pela barra "Ask Cursor" da página do repositório. O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
 - Detalhes da API, dos modelos e do custo: `docs/integracoes/cursor.md`.
 - Ao disparar, o bot registra o Cloud Agent como agente da frota (`cursor_cloud`, ref = id do agente), acompanha a cada 5 minutos e responde com o PR.
 - Chave nova, programa novo ou login novo para o Cursor (ou qualquer serviço): mande ao Grok Machine (4.2). Ele grava e espalha para os bots.

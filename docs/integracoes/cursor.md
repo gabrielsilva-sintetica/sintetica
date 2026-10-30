@@ -30,18 +30,43 @@ O Cursor é o **agente de execução de código estrutural e de rotina** no ecos
    - Acompanhar: `GET /v1/agents/{id}/runs/{runId}` ou o `stream` (SSE).
    - **Environments** (Cloud Agents → Environments → "Create Cloud Environment"): uma configuração reutilizável por repositório, com dependências instaladas e snapshot, para a VM já nascer pronta.
    - **Self-hosted / Personal machines:** os agentes podem rodar numa máquina nossa (`agent worker start` no Cursor CLI). A máquina do Grok poderia ser essa máquina.
-6. **Pendência que só o Gabriel resolve:** a conta está em **"Privacy Mode (Legacy)"**, e a API recusa Cloud Agents nesse modo (`/v1/environments` e criação de agente respondem 400, "Cloud agent is not supported in Privacy Mode (Legacy)").
-   - Onde trocar: `grok.com/dashboard` → menu da conta → Settings → Privacy → Edit → **"Privacy Mode"**, ou o app do Cursor → Settings → General → Privacy Mode.
-   - "Privacy Mode" mantém retenção zero e funciona com Cloud Agents; "Share Data" também funciona, mas deixa treinar com o código.
+6. **Privacidade: resolvido em 2026-10-30.** A conta passou a **"Privacy Mode (no training)"** (OK do Gabriel; INFRA-T1-002). Antes, a tela mostrava "Share Data" e a API respondia "Privacy Mode (Legacy)".
+   - Onde fica: `grok.com/dashboard` → menu da conta → Settings → Privacy → Edit. A troca pede para digitar "Privacy Mode".
+   - Depois da troca, `POST /v1/agents` responde 201. O `GET /v1/environments` continua respondendo o erro antigo de "Legacy" (defeito do Cursor nesse endpoint; nada a fazer do nosso lado).
 7. **Custo.** O plano Super tem uso semanal incluído; depois dele, a conta usa os créditos (US$ 27,32 em 29/10) e, com auto top-up, compra mais.
    - O **limite mensal de uso adicional** está "Not set" (Overview → Edit).
    - Sem limite, Cloud Agents em volume podem cobrar além do plano. Vale o Gabriel definir um teto.
-8. **Codebase / Origin (Early Beta).** `cursor.com/codebase` mostra os repositórios no **Origin**, o "GitHub do Cursor": hospedagem git própria (`origin.cursor.com`).
-   - Repositório espelhado do GitHub continua com o GitHub como fonte da verdade. Repositório criado no Origin tem o Origin como fonte.
-   - Promete clones mais rápidos para os Cloud Agents, automações e revisão de PR no navegador do Cursor. Não há número publicado.
-   - Exige o modo de privacidade novo e um nome de "codebase" (o namespace dos endereços), que **não pode ser trocado durante o beta**.
-   - Para a frota, não é necessário: o GitHub já serve os Cloud Agents.
-   - Pode valer depois, para repositórios grandes (clone lento) ou para PRs revisadas dentro do Cursor. Se o Gabriel quiser, o nome sugerido é `sintetica`.
+8. **Origin (Early Beta), testado em 2026-10-30.** O Origin é o *git forge* do Cursor: hospeda repositórios, espelha do GitHub, tem PR e revisão no navegador (`cursor.com/codebase`, documentação em `cursor.com/docs/origin`). **Não é um executor de código**: quem trabalha continua sendo o agente (Cloud Agent ou CLI).
+   - Ativado pelo bot "Testes da frota", pelo navegador e com o pedido do Gabriel. O codebase name é **`sintetica`**, definitivo durante o beta.
+   - `sintetica/sintetica` é espelho do GitHub (o GitHub continua a fonte da verdade).
+   - Endereços: `https://origin.cursor.com/sintetica/sintetica.git` e `git@origin.cursor.com:sintetica/sintetica.git`.
+   - Login: CLI `origin` com `origin auth login` (navegador) ou token. O `git clone` HTTPS sem credential helper falha ("could not read Username"). Antes da ativação, o `git ls-remote` respondia 403.
+   - Clone medido: **Origin 16,1 s contra GitHub 7,8 s** (o Origin foi mais lento).
+   - O seletor de repositórios dos Cloud Agents só lista os do GitHub, e Cloud Agent no Origin não pôde ser testado por causa do incidente.
+   - **Conclusão (revista com o Gabriel, 2026-10-30): o Origin vira uma frente, a de navegador para tarefas pontuais de repositório.**
+     - A página de cada repositório (`cursor.com/codebase/sintetica/<repo>`) tem a barra "Ask Cursor to build, fix, explore": um agente já preso àquele repositório, sem clonar nada nem configurar máquina.
+     - Serve para limpeza de repositório, pesquisa no código, reorganização de pastas, merge e revisão de PR.
+     - Quem opera é o bot de tarefa, pelo navegador logado no Cursor. O agente é registrado na frota com `--tipo cursor_cloud` e `--ref` = link do agente.
+     - Não substitui o GitHub como fonte (o repositório no Origin é espelho, e o clone foi mais lento).
+     - Ainda não testado: o agente da barra é um Cloud Agent (pegou o mesmo incidente), e falta provar onde cai o trabalho num repositório espelhado (branch no GitHub ou só no Origin). Isso fica conferido no primeiro uso, com `git fetch` no GitHub.
+
+## 1c. Testes da frota (2026-10-30): como pôr um agente do Cursor para trabalhar
+Tudo disparado por bot de tarefa criado pelo Task Giver (`painel-a2a-testes-frota`), com registro na frota e conferência pelo `git fetch` + worktree da branch do agente. MD: `docs/diario/execucoes/T1-testes-frota-cursor-vms--MD_EXECUCAO.md`.
+
+| Caminho | Como | Resultado |
+|---|---|---|
+| A. API v1 | `POST /v1/agents` com `CURSOR_API_KEY` | conecta (201, agente criado e nomeado pelo Cursor), mas o run termina em `ERROR` em ~15 s |
+| B. Navegador | o bot, logado no Cursor, abre `cursor.com/agents` e inicia o agente pela tela | mesmo resultado: agente criado, run em `ERROR` em ~15 s |
+| C. CLI local | `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"` numa worktree da máquina do Grok (CLI `agent 2026.10.22`, instalada pelo Grok Machine) | **funcionou**: branch `cursor/teste-frota-cli`, commit `5e9624c`, push feito pelo próprio agente, ~5 min 37 s; conferido por worktree |
+
+- A falha de A e B é do Cursor: incidente oficial **"Cloud Agent Degradation"** (Automations, Cloud Agents, IDE) em `status.x.ai` desde 29/10 à noite. O caminho de disparo não muda nada.
+- Regra para a frota:
+  - **C (CLI local) é o caminho que funciona hoje** e não depende dos Cloud Agents. Roda na máquina do Grok, numa worktree por tarefa, e o agente faz push da branch.
+  - A (API) volta a ser o padrão quando o incidente fechar, porque dá id, estado e acompanhamento.
+  - B (navegador) é a reserva quando a API recusar autenticação (o `/v1/me` e o follow-up chegaram a responder 503 "Service token authorization is unavailable").
+- Armadilha da CLI: depois do login do Origin, a máquina tem `CURSOR_AUTH_TOKEN`, que vale só para o Origin (`[permission_denied] This session token is scoped to Origin CLI usage`). Rode o `agent` com `env -u CURSOR_AUTH_TOKEN` para ele usar a `CURSOR_API_KEY`.
+- A API v1 não aceita nome de branch: o Cursor cria `cursor/<nome>-<sufixo>`, e o nome vem no `git.branches` do run.
+- Em todos, o trabalho volta pelo GitHub: o agente faz push numa branch `cursor/…`, e quem continua faz `git fetch origin` e abre uma worktree dessa branch.
 
 ## 2. As Duas Vias de Execução
 
@@ -70,6 +95,7 @@ Conforme as especificações de B5 e a pesquisa técnica na documentação ofici
 |---|---|---|---|
 | `CURSOR_API_KEY` | Opcional (Via A) | Supabase Vault / `connections` | Chave de API para chamadas na Cloud Agents API (`api.cursor.com`) |
 | `CURSOR_API_URL` | Opcional (Via A) | `.env` / runtime | URL base da API do Cursor (padrão: `https://api.cursor.com`) |
+| `CURSOR_AUTH_TOKEN` | Não usar no agente | máquina do Grok (criada pelo login do Origin) | Token de sessão do Origin; só vale para a CLI `origin`. Rodar o `agent` com `env -u CURSOR_AUTH_TOKEN` |
 | `A2A_SUPABASE_URL` | Sim (Eventos) | Ambiente / `~/.a2a/env` | URL do projeto Supabase para ingestão de eventos |
 | `A2A_SUPABASE_KEY` | Sim (Eventos) | Ambiente / `~/.a2a/env` | Chave de serviço autenticada do Supabase |
 

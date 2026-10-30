@@ -146,6 +146,7 @@ Valores só em `~/.sintetica/painel-prod.env` (computador do Gabriel) e nos segr
 | Nome | Onde | Para quê |
 |---|---|---|
 | `CURSOR_API_KEY` | `~/.sintetica/painel-prod.env`; Fly `sintetica-painel` (segredo); `agentes/grokbot/.env.grok` e `.env.<slug>` da frota (fora do Git) | Cloud Agents do Cursor (API v1) e checagem da conexão `cursor` em Conexões. Chave `sintetica-painel-cloud-agents`, tipo Cursor, sem expiração |
+| `CURSOR_AUTH_TOKEN` | máquina do Grok (ambiente do terminal, criada pelo `origin auth login` em 2026-10-30) | Sessão da CLI `origin` (Origin, codebase `sintetica`). Atrapalha o `agent` do Cursor: rodar com `env -u CURSOR_AUTH_TOKEN` |
 | `CURSOR_API_URL` | opcional (padrão `https://api.cursor.com`) | base da API do Cursor |
 | `GEMINI_API_KEY` | `~/.sintetica/painel-prod.env`; Fly (segredo, staged; `deploy.sh` importa); `.env` do Grok | Gemini API do Google AI Studio, nível gratuito (sem faturamento). Detalhes em `CHAVES_DE_API_POR_SERVICO.md` |
 | `OPENAI_API_KEY` | `~/.sintetica/painel-prod.env`; Fly (segredo, staged; `deploy.sh` importa); `.env` do Grok | OpenAI API, pré-paga, **sem crédito**: só funciona quando o Gabriel adicionar crédito |
