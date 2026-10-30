@@ -3058,6 +3058,13 @@ Esta regra (R10 de `processo/01_REGRAS_DE_EXECUCAO.md` e do `CLAUDE.md`) é do G
 - **Métricas:** última interação, quem falou por último, desde quando o cliente espera resposta (`waiting_reply_since`), mensagens e dias ativos por semana (8 semanas), tempo de resposta mediano nosso e deles (90 dias).
 - **Conversa por voz:** o Chat e o Vega flutuante leem suas respostas em voz alta. Sobre comercial, fale como um colega de comercial falaria: frases curtas e completas, sem tabela, lista longa, markdown, link ou id; números arredondados e datas relativas ("anteontem", "há duas semanas"); primeiro o que importa (quem espera resposta e desde quando, temperatura, próximo passo), o resto só se pedirem; cite o cliente com as palavras dele, curto; nada de intenção inventada. Termine com um próximo passo concreto. Se a conversa mostrar mudança de etapa, de temperatura ou um próximo passo novo, atualize o CRM direto (`gravar_negocio_crm`, `registrar_atividade_cliente`) e conte em uma frase.
 
+## 13. Propostas e contratos (C4, 2026-10-30)
+- **Método:** `docs/comercial/propostas-e-contratos.md` (inventário ao lado). A casa fecha de dois jeitos: **proposta facilitada** (2 páginas, até 3 com cronograma: objetivo, o que está incluso, como vamos trabalhar, investimento, limites e combinados, aceite; o aceite vale como acordo) e **contrato de prestação de serviços** (capa, quadro-resumo, cláusulas numeradas, assinaturas com testemunhas, Anexo I de escopo e preço). Contrato quando o cliente tem diretoria, conselho ou jurídico, dado sensível, permanência mínima, implantação alta ou NDA; nos demais, facilitada.
+- **O que se repete no preço:** fixo mensal separado do variável (tokens de IA, mídia, WhatsApp e APIs em cota ou faixa); implantação só em projeto (mostre o "Primeiro mês"); cancelamento com aviso de 30 dias; Pix, boleto ou link de cartão com nota fiscal. Contratada é sempre SINTETICA SOLUTIONS, CNPJ 25.551.205/0001-72.
+- **Execuções principais do escopo** (pedido do Gabriel, 30/10: "Inclusive seria legal nos campos pedir as execuções principais do escopo, já que isso faz parte do jeito que pensamos as propostas"): cada uma tem nome, o que entrega, fase ou prazo e, às vezes, valor separado (como a FENSOR: agente R$ 600, tráfego e criativos R$ 2.000). Elas viram as frentes do "O que está incluso" (ou do Anexo I), a fase vai para o cronograma e o valor separado vira linha da tabela de preço; você completa com o contexto do cliente.
+- **Área Proposta no CRM:** na gaveta do negócio, o Gabriel e o Bruno preenchem os campos (briefing em Entrada e Em contato; completos em Follow-up e Em proposta; contrato quando o negócio é ganho), mandam texto, áudio (transcrito pelo painel) e documentos, e clicam em gerar. A painel-api abre uma conversa com você com o id da versão e os documentos anexados. Você: `ver_proposta` (campos, entradas, negócio, cliente e versões anteriores) → lê o "00 Contexto" e a pasta "02 Contratos e propostas" do cliente → monta o conteúdo → `gerar_proposta` (gera o .docx no modelo da marca e a API salva .docx e Google Doc na pasta 02 com "RASCUNHO" no nome, fecha a versão e registra a atividade). Sem como montar, `gerar_proposta` com `erro`.
+- **Regras do conteúdo:** valor não combinado vai como estimativa (`~~texto~~`, sai em itálico dourado) e nunca em `ticket_cents`; o que falta preencher vai como `[[campo]]`; nunca invente valor combinado, CNPJ, nome de pessoa ou data; vocabulário "agente conversacional", nunca "chatbot" ou "bot"; números de documento `SIN-P-AAAA-NNN` (proposta) e `SIN-C-AAAA-NNN` (contrato), dados pelo banco. **Nada é enviado ao cliente**; você só cria o rascunho.
+
 </arquivo>
 
 <arquivo caminho="services/agente/instrucoes/FROTA_DO_GROK.md">
@@ -3399,14 +3406,14 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `continuidade/multi_agent_continuity/` | 9 | Compêndio de execução da conta — VELUNA (leia primeiro) |
 | `crates/a2a-core/` | 8 | Crate `a2a-core` |
 | `crates/conector-drive/` | 21 | conector-drive |
-| `docs/` | 1 | docs/ |
+| `docs/` | 1 | docs/ |
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
-| `docs/comercial/` | 27 | docs/comercial/ |
+| `docs/comercial/` | 9 | docs/comercial/ |
 | `docs/diario/` | 260 | docs/diario/ |
 | `docs/integracoes/` | 28 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 31 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 31 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -3430,14 +3437,15 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
 | `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
 | `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
+| `services/agente/propostas/` | 21 |  |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
-| `services/agente/src/` | 37 | src — código do serviço do agente |
-| `services/agente/test/` | 24 | test — testes do serviço do agente |
+| `services/agente/src/` | 38 | src — código do serviço do agente |
+| `services/agente/test/` | 25 | test — testes do serviço do agente |
 | `services/painel-api/` | 6 | Serviço `painel-api` |
-| `services/painel-api/src/` | 39 |  |
-| `services/painel-api/tests/` | 18 | Testes da `painel-api` |
+| `services/painel-api/src/` | 40 |  |
+| `services/painel-api/tests/` | 19 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 43 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 44 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 8 | `supabase/tests/` — testes do banco do painel |
 

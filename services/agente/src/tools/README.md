@@ -9,6 +9,7 @@
 | `delegar.ts` | `delegar_leitura`: busca o material, entrega ao scout (saída estruturada) ou ao worker (resposta curta) |
 | `packet.ts` | espelho em zod do contrato 04 (um teste compara com o JSON Schema real) (aceite, `read`, `touch` e `do_not_touch` opcionais; `acceptance` é texto livre ou lista) |
 | `whatsapp.ts` | C3: `ver_conversas_whatsapp`, `ler_conversa_whatsapp`, `buscar_no_whatsapp`, `resumo_comercial` (todas leitura, porta interna `/v1/interno/whatsapp/*`; mensagens em linhas curtas) |
+| `propostas.ts` | C4: `ver_proposta` (leitura) e `gerar_proposta` (escrita interna) da área Proposta do CRM: lê a versão pedida (`/v1/interno/crm/proposals/{id}`), monta o .docx com `propostas/gerar.mjs` e entrega em `…/document` (a API salva .docx e Google Doc na pasta 02 do cliente); `erro` vai para `…/fail`. Registradas no fim do `CATALOGO` |
 | `tipos.ts` | tipos `ToolDef`, `ToolCtx`, `ToolOutput` e `ErroDeFerramenta` |
 
 Regra: ferramenta `confirm` **não** tem `executar`; o laço só cria a `pending_action`. Como adicionar: `docs/integracoes/agente.md` (seção 10).

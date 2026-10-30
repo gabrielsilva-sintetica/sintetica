@@ -10,7 +10,7 @@ import { buscarCarteira, buscarCliente, buscarCrm, buscarRotinas } from './api';
 import type { Cliente, ClienteDetalhe, NegocioDoCrm, Rotina } from './types';
 
 /** Refaz a busca em silêncio (sem piscar a tela) quando chega um dos tipos de evento, agrupando rajadas. */
-function useAtualizarAoVivo(refresh: () => void, tipos: string[]) {
+export function useAtualizarAoVivo(refresh: () => void, tipos: string[]) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const agendar = useCallback(() => {
     if (timer.current) return;

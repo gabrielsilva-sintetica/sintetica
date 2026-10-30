@@ -11,7 +11,7 @@ migration `20261028260000` via `services/painel-api` (`/v1/painel/clients`, `/cr
 - `Carteira.tsx` — `/clientes`: clientes atuais (sem prospects), números, busca e filtro, cartões com o andamento das tarefas do Vega, `RotinasDoVega`. Exporta `filtrarCarteira` (testada).
 - `ClienteDetalhe.tsx` — `/clientes/<slug>`: herói (com "Conversar com o Vega" por voz e "Importar WhatsApp"), números, abas Andamento/Contexto/Escopo/Pesquisa, negócio, conversas do WhatsApp e `Atividades`. Exporta `agruparTarefas` (testada).
 - `Crm.tsx` — `/clientes/crm`: esteira de 5 etapas com arrastar e soltar (e Alt+setas), filtros, "Novo lead" (cliente prospect + negócio). Exporta `moverLocal` e `colunasDoCrm` (testadas). Sem confirmação ao mover.
-- `NegocioSheet.tsx` — gaveta do negócio: formulário completo, pesquisa do Vega, atividades, "Pesquisar com o Vega". Exporta `rascunhoDe` e `camposAlterados` (testadas).
+- `NegocioSheet.tsx` — gaveta do negócio: formulário completo, área Proposta (`proposta/`, C4), pesquisa do Vega, atividades, "Pesquisar com o Vega". Exporta `rascunhoDe` e `camposAlterados` (testadas).
 - `FichaDaEmpresa.tsx` — ficha da empresa na página do cliente (C2h): razão social, CNPJ com a dúvida anotada (`metadata.cnpj_duvida`), cidade e região, porte com fonte, ferramentas, concorrentes e fontes que o Vega relê; edita e salva na própria ficha, sem validação que bloqueie. Exporta `rascunhoDaFicha`, `camposDaFicha` e `nomeDaFonte` (testadas). A Carteira e o CRM filtram por cidade e ferramenta (`Seletor`, `opcoesDeFiltro`/`passaNoFiltro` em `api.ts`); o cartão e a gaveta do CRM mostram o ticket de referência (estimativa), quem decide e o atraso do próximo passo; a coluna soma o combinado e o potencial estimado.
 - `RotinasDoVega.tsx` — rotinas agendadas no backend (`painel.vega_routines`): próxima e última execução, rodar agora, ligar/desligar.
 - `Atividades.tsx` — linha do tempo e formulário de tarefa/nota/reunião/ligação; marca o que o Vega registrou.
@@ -28,3 +28,4 @@ migration `20261028260000` via `services/painel-api` (`/v1/painel/clients`, `/cr
 - Ao vivo: `lib/stream-hub.ts` (evento `client`), `lib/use-live-stream.ts`.
 - Vega: ferramentas em `services/agente/src/tools/clientes.ts`; guia `services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md` §9.
 - Branches de front que acabam aqui: `feat/clientes-front-antigravity` (gráficos) e `feat/clientes-front-geradores` (ícones, vazios, marcas).
+- `proposta/` — área Proposta do negócio (C4): campos por etapa, execuções principais, entradas (texto, voz, áudio, documento), geração pelo Vega e versões (ver `proposta/README.md`).

@@ -99,7 +99,8 @@ function tipoDaGravacao(): string | undefined {
   return tipos.find((t) => typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(t));
 }
 
-async function transcreverGravacao(audio: Blob): Promise<string> {
+/** Também usada para arquivo de áudio enviado (área Proposta do CRM): o arquivo é um Blob com Content-Type de áudio. */
+export async function transcreverGravacao(audio: Blob): Promise<string> {
   const r = await fetch('/api/voz/transcrever', {
     method: 'POST',
     headers: { 'Content-Type': audio.type || 'audio/webm' },

@@ -63,6 +63,30 @@ O Real Olímpico usou cláusulas ordinais (1ª a 18ª), critérios de aceite das
 ### Contraproposta de cliente (SJV, "Sugestão de Contrato Jéssica", abr/2026)
 O cliente pediu: sem multa para ele, pagamento depois da prestação com direito a pedir ajustes antes de pagar, foro da comarca dele, contas e canais em nome dele, sem a contratada restringir acessos. **Aceitável:** contas em nome do cliente e acesso livre (já é premissa da casa). **Pedir de volta:** pagamento no início do período, foro de Belo Horizonte e a saída antecipada da permanência mínima.
 
+## 3b. Execuções principais do escopo
+> Pedido do Gabriel (30/10/2026): "Inclusive seria legal nos campos pedir as execuções principais do escopo, já que isso faz parte do jeito que pensamos as propostas."
+
+Como apareceram nas propostas antigas:
+- **FENSOR:** quatro frentes numeradas (2.1 Agente conversacional, 2.2 Produção de criativos, 2.3 Setup e gestão de tráfego, 2.4 Inteligência comercial), cada uma com tópicos do que entrega e volumes ("4 criativos por mês"), mais um bloco "Entregas recorrentes". **Valor separado por frente** como referência (agente R$ 600/mês; tráfego e criativos R$ 2.000/mês) e uma condição integrada.
+- **FAENOL:** oito frentes (3.1 a 3.8: Excel, fluxograma e painel, WhatsApp, relatórios, controles, atendimento, jurídico, IA) e um **cronograma por período** (Dias 1 a 10, 11 a 24, 25 a 30, segundo e terceiro mês) com foco e entregas.
+- **Real Olímpico:** escopo de serviços, cronograma e **critérios de aceite** de cada entrega (site publicado, relatórios gerados).
+- **Áurea (marketing):** três frentes numeradas (tráfego, desenho estratégico, criativos) e o plano **Mês 1 / Mês 2**.
+- **SJV Simplificada:** três itens curtos ("O que está incluso"), cada um com título e uma ou duas linhas.
+
+Estrutura do campo (área Proposta do CRM e gerador): cada execução tem **nome**, **o que entrega**, **fase ou prazo** e, quando houver, **valor separado**. No documento, a execução vira uma frente do "O que está incluso" (ou do Anexo I no contrato), a fase vai para "Como vamos trabalhar" (cronograma) e o valor separado vira uma linha da tabela de preço. O Vega completa cada frente com o contexto do cliente.
+
+## 3c. A área Proposta no CRM
+Na gaveta do negócio (CRM), a área muda com a etapa da esteira:
+
+| Etapa | O que aparece |
+|---|---|
+| Entrada e Em contato | **Briefing:** objetivo, execuções (nome e o que entrega), quando quer começar, orçamento indicado, observações. Sem geração. |
+| Follow-up e Em proposta | **Proposta completa:** tipo (facilitada ou contrato), título, A/C, execuções com fase e valor, implantação, mensalidade, custos variáveis, vigência, permanência mínima, pagamento, início, validade, fora do escopo, o que precisamos, observações; **gerar** e **versões**. |
+| Fechado ganho | **Contrato:** os campos da proposta mais sede, representante, data da assinatura e reajuste; gera o contrato de serviços. |
+| Fechado perdido | Só o histórico das versões. |
+
+Razão social, CNPJ, quem decide e o ticket de referência vêm do cadastro (C2h) e aparecem no topo da área, com o link para a ficha. Entradas extras: **texto**, **ditado** (voz transcrita na hora), **arquivo de áudio** (transcrito pelo painel, até 4 MB) e **documento** (até 50 MB, vai anexado à conversa do Vega). "Gerar" abre uma conversa do Vega que lê tudo (campos, entradas, contexto e pesquisa do cliente, "00 Contexto" e a pasta 02 do Drive) e entrega .docx e Google Doc na pasta "02 Contratos e propostas" com o nome `RASCUNHO — Proposta <Empresa> — <título> (SIN-P-AAAA-NNN vN)`. Cada geração é uma versão (mesmo número, v2, v3…); trocar para contrato abre a série `SIN-C`. Nada é enviado ao cliente.
+
 ## 4. Regras daqui para frente
 1. **Escolha** entre facilitada e contrato pelo critério da seção 1. Na dúvida, facilitada com a linha "Com o aceite, formalizamos pelo contrato de prestação de serviços".
 2. **Contratada é sempre SINTETICA SOLUTIONS**, CNPJ 25.551.205/0001-72. O endereço da sede ainda está vazio em todos os contratos: preencher. Exceção conhecida: contrato de marketing da Áurea é do Gabriel como pessoa física.
@@ -107,7 +131,7 @@ Pasta no Drive: `SINTETICA SOLUTIONS › Modelos comerciais (propostas e contrat
 4. Exporte em PDF e confira as páginas antes de mandar.
 
 ### Como gerar por código
-`docs/comercial/modelos/` (ver o README de lá): `npm install`, `python ferramentas/baixar_fontes.py`, `node gerar.js saida`. Os rascunhos ficam em `rascunhos.js`, um objeto por negócio, com `~~texto~~` para estimativa e `[[campo]]` para o que falta.
+O gerador mora no agente (`services/agente/propostas/`, usado pela ferramenta `gerar_proposta`). Para gerar à mão, da raiz depois de `npm install`: `node docs/comercial/modelos/gerar.mjs saida`. Os rascunhos à mão ficam em `docs/comercial/modelos/rascunhos.mjs`, um objeto por negócio, com `~~texto~~` para estimativa e `[[campo]]` para o que falta. O caminho normal agora é a área Proposta do CRM.
 
 ## 6. Rascunhos de 30/10/2026 (nada enviado)
 | Negócio | Tipo | Arquivos na pasta `02` | Valor |
@@ -119,7 +143,7 @@ Pasta no Drive: `SINTETICA SOLUTIONS › Modelos comerciais (propostas e contrat
 
 Ficaram de fora porque o próximo passo deles ainda não é proposta: **Azzas** (descobrir a loja e o decisor), **Grupo Colabor** (diagnóstico com a Luciana) e **Mercure** (confirmar a unidade e o que é da Accor).
 
-## 7. Sugestão para o Vega (o controle decide; o guia do Vega não foi alterado)
-- Quando o Gabriel ou o Bruno pedirem uma proposta: ler este MD, escolher o tipo pela seção 1, preencher um objeto novo em `docs/comercial/modelos/rascunhos.js` (ou copiar o Google Doc do modelo), salvar como `RASCUNHO — …` na pasta `02` e registrar a atividade `proposal`.
+## 7. O Vega e as propostas (guia do Vega §13, a partir de 30/10)
+- Pelo CRM: a área Proposta abre a conversa e o Vega usa `ver_proposta` e `gerar_proposta` (seção 3c). Pedido solto no Chat: o Vega orienta a preencher a área do negócio, ou monta pelo mesmo caminho.
 - Nunca mandar ao cliente; nunca colocar estimativa em `ticket_cents`.
 - Na rotina `crm-follow-up`: negócio em `proposal` sem atividade `proposal` vira tarefa "montar a proposta".

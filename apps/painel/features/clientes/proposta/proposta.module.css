@@ -1,0 +1,186 @@
+/* Área Proposta da gaveta do negócio (C4). Tokens da identidade do painel; o resto vem de clientes.module.css. */
+.area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-sm);
+  border-color: var(--border-accent);
+  background: linear-gradient(180deg, var(--accent-a10), transparent 140px), var(--bg-card);
+}
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px var(--pad-xs);
+}
+.fase {
+  padding: 2px 8px;
+  border: 1px solid var(--border-accent);
+  border-radius: 999px;
+  background: var(--accent-a20);
+  color: var(--accent-hi);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cadastro {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: var(--pad-xs) var(--pad-sm);
+  margin: 0;
+  padding: var(--pad-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.cadastro dt {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.cadastro dd {
+  margin: 2px 0 0;
+  font-size: var(--step--1);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.falta { color: var(--warm); font-style: italic; }
+.ficha { justify-self: end; white-space: nowrap; }
+.execucoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-xs);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.execucao {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 36px;
+  gap: var(--pad-xs);
+  align-items: center;
+}
+.execucaoCompleta {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 1.1fr) minmax(0, 1.1fr) 36px;
+}
+.tirar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: all var(--dur-fast) var(--easing-fluid);
+}
+.tirar:hover { color: var(--danger); border-color: var(--border-color); }
+.areaCurta { min-height: 72px; }
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-xs);
+}
+.entradas {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.entradaItem {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 36px;
+  align-items: start;
+  gap: var(--pad-xs);
+  padding: 8px 6px 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--accent-hi);
+}
+.entradaTexto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.entradaTipo {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--text-muted);
+}
+.citacao {
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--text-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.link { font-size: var(--step--1); color: var(--accent-hi); }
+.acoesDaEntrada { display: flex; flex-wrap: wrap; gap: var(--pad-xs); }
+.gerar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pad-sm);
+  padding: var(--pad-sm);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-a10);
+}
+.gerar > span { flex: 1 1 260px; }
+.versoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.versao {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent-a40);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.versaoTopo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.numero { font-family: var(--font-mono); font-size: var(--step--1); color: var(--text-primary); }
+.versaoTitulo { font-size: var(--step--1); color: var(--text-primary); }
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+.estado_generating { border-color: var(--border-accent); color: var(--accent-hi); background: var(--accent-a20); }
+.estado_ready { border-color: transparent; color: var(--ok); background: var(--ok-a15); }
+.estado_error { border-color: transparent; color: var(--danger); background: var(--danger-a15); }
+.erro { font-size: var(--step--2); color: var(--danger); }
+.links { display: flex; flex-wrap: wrap; gap: 6px; }
+.girando { animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .girando { animation: none; }
+}
+@media (max-width: 720px) {
+  .cadastro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ficha { grid-column: 1 / -1; justify-self: start; }
+  .execucao,
+  .execucaoCompleta { grid-template-columns: minmax(0, 1fr) 36px; }
+  .execucao > input:not(:first-child) { grid-column: 1 / 2; }
+}
