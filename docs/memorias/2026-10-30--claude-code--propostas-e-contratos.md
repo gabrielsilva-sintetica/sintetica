@@ -34,3 +34,9 @@
 
 ## 6. Ligações
 `[[2026-10-28--claude-code--drive-clientes]]`, `[[2026-10-28--claude-code--clientes-pesquisa]]`, `docs/diario/execucoes/C4-propostas-e-contratos--MD_EXECUCAO.md`, `docs/comercial/README.md`.
+
+## 7. Área Proposta no CRM (fase 2, no ar em 30/10)
+- **O que existe:** gaveta do negócio do CRM com a área Proposta (`apps/painel/features/clientes/proposta/`), API `services/painel-api/src/rotas/propostas.rs`, migration `20261030261000`, ferramentas do Vega `ver_proposta` e `gerar_proposta`, gerador em `services/agente/propostas/`, guia do Vega §14, método em `docs/comercial/propostas-e-contratos.md` (seções 3b e 3c).
+- **Custo da API:** conversa do Vega = US$ 2 a 3 (medido). Teste no ar sem modelo: `docs/comercial/modelos/ferramentas/teste_no_ar.py`. Nunca gerar proposta real só para testar.
+- **Armadilhas:** (1) o `infra/Dockerfile` tem um `sed` que tirava CR; qualquer editor que trate CR literal como quebra de linha (Python em modo texto) parte a linha e o deploy do Fly falha; hoje é `s/$//`. (2) O estágio de compilação do agente precisa de `services/agente/propostas` (o `tsc` importa o gerador). (3) Antes de um deploy, `docker build --check -f infra/Dockerfile .` e `docker build --target agente` pegam o erro em segundos, não em 4 minutos de Rust. (4) A `main` anda a cada poucos minutos (Edwin, frota, cofre): `scripts/painel/publicar.sh` junta e regenera a BASE sozinho. (5) `chat.rs`: `abrir_conversa_do_vega_com_anexos` recebe `options` e anexos. (6) O teste de chat mede tempo entre eventos e oscila com a máquina ocupada.
+- **Próximo ato:** o Gabriel decide se faz uma geração real da DOIZ no ar; preenche razão social e CNPJ da DOIZ no cadastro.
