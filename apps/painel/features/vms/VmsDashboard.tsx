@@ -6,8 +6,7 @@ import {
   StatTile,
   StatusDot,
   Skeleton,
-  ErrorState,
-} from '@painel/ui';
+  ErrorState, rotuloDaTela } from '@painel/ui';
 import {
   Cpu,
   ExternalLink,
@@ -107,7 +106,7 @@ export function VmsDashboard() {
   return (
     <div className={estilos.tela}>
       <PageHeader
-        eyebrow="11 / Infraestrutura"
+        eyebrow={rotuloDaTela('vms')}
         title="Máquinas Virtuais"
         description="Instâncias de computação e VMs operadas pela frota: Google Colab, Cursor Cloud e Origin do Cursor."
       />

@@ -6,8 +6,7 @@ import {
   StatTile,
   StatusDot,
   Skeleton,
-  ErrorState,
-} from '@painel/ui';
+  ErrorState, rotuloDaTela } from '@painel/ui';
 import {
   AppWindow,
   ExternalLink,
@@ -102,7 +101,7 @@ export function WorkersDashboard() {
   return (
     <div className={estilos.tela}>
       <PageHeader
-        eyebrow="12 / Navegador"
+        eyebrow={rotuloDaTela('workers')}
         title="Workers & Sessões Web"
         description="Sessões de navegador e automações web operadas pelo Grok, Claude e agentes conectados."
       />
