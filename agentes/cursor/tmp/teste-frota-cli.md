@@ -1,0 +1,1 @@
+Este repositório é o da estrutura multi-agêntica da Sintetica Solutions: o painel de controle (conversa em linguagem natural, tarefas ao vivo, agentes), o contexto da empresa e o método de trabalho. Data: 2026-10-29.
