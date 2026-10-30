@@ -56,6 +56,7 @@ export const CAMADAS_DA_BASE = {
     "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
     "services/agente/instrucoes/FROTA_DO_GROK.md",
     "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
+    "services/agente/instrucoes/METODO_DE_EFICIENCIA.md",
     "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
   ],
 } as const;

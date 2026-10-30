@@ -4,7 +4,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 
 ## Leia nesta ordem (e só o que precisar)
 1. `processo/00_INDICE.md` → `processo/04_RITUAL_DE_SESSAO.md` (abertura/fechamento).
-2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md`.
+2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md` e, para custo e uso de IA, `05_METODO_DE_EFICIENCIA.md` (código antes de IA).
 3. `a2a/00_LEIA_PRIMEIRO.md` (o que estamos construindo).
 4. `contexto/README.md` e `contexto/06_respostas_do_gabriel_2026-10-27.md` (empresa, clientes; **vale mais que os outros MDs de contexto**).
 5. MD de execução da branch. **Só depois** logs, e por último o repositório.

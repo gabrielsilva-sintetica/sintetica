@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spider: protótipo da teia</title>
+<style>
+  :root {
+    --bg-main:#000; --bg-card:#111114; --text:#fff; --text-muted:#8e8e93; --border:rgba(255,255,255,.08);
+    --spider:#aeb9ca; --spider-hi:#eaf3ff; --spider-lo:#6b7789; --spider-ink:#11151c;
+    --spider-solda:#ffcf70; --danger:#f87171; --accent:#c084fc; --ok:#34d399;
+    --sky:#38bdf8; --teal:#5eead4; --warm:#c9a38a;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg-main); color:var(--text); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .app { max-width:1180px; margin:0 auto; padding:16px; display:grid; gap:12px; }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+  h1 { font-size:18px; margin:0; font-weight:600; letter-spacing:.02em; }
+  h1 small { color:var(--text-muted); font-weight:400; margin-left:8px; }
+  .controles { display:flex; flex-wrap:wrap; gap:8px; }
+  button { background:var(--bg-card); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 14px; font:inherit; cursor:pointer; min-height:40px; }
+  button:hover { border-color:var(--spider-lo); }
+  button[aria-pressed="true"] { border-color:var(--spider); background:rgba(174,185,202,.12); box-shadow:0 0 0 1px rgba(174,185,202,.3) inset; }
+  .palco { position:relative; background:radial-gradient(ellipse at 50% 45%, #10131a 0%, #05060a 70%); border:1px solid var(--border); border-radius:18px; overflow:hidden; }
+  svg.teia { display:block; width:100%; height:auto; }
+  .estado { position:absolute; left:14px; top:12px; display:flex; gap:8px; align-items:center; font-size:13px; color:var(--text-muted); }
+  .ponto { width:9px; height:9px; border-radius:50%; background:var(--spider); box-shadow:0 0 10px var(--spider); }
+  .estado[data-e="alerta"] .ponto { background:var(--danger); box-shadow:0 0 12px var(--danger); }
+  .estado[data-e="consertando"] .ponto { background:var(--spider-solda); box-shadow:0 0 12px var(--spider-solda); }
+  .estado[data-e="dormindo"] .ponto { opacity:.35; box-shadow:none; }
+  .legenda { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--text-muted); }
+  .legenda i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  details { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:10px 14px; }
+  textarea { width:100%; min-height:120px; background:#06070a; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:8px; font:12px ui-monospace,monospace; }
+  .nota { color:var(--text-muted); font-size:12px; }
+  @media (max-width:640px){ .app{padding:12px} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Spider <small>protótipo da teia dos agentes (não é tela do painel)</small></h1>
+    <div class="controles" role="group" aria-label="Estado do Spider">
+      <button data-estado="tecendo" aria-pressed="true">Tecendo</button>
+      <button data-estado="consertando" aria-pressed="false">Consertando</button>
+      <button data-estado="alerta" aria-pressed="false">Alerta</button>
+      <button data-estado="dormindo" aria-pressed="false">Dormindo</button>
+      <button id="som" aria-pressed="false">Som: desligado</button>
+    </div>
+  </header>
+
+  <div class="palco">
+    <div class="estado" id="estado" data-e="tecendo"><span class="ponto"></span><span id="estadoTexto">Tecendo: nenhum achado, a teia está firme</span></div>
+    <svg class="teia" id="teia" viewBox="0 0 1000 720" role="img" aria-label="Teia dos agentes com a aranha Spider"></svg>
+  </div>
+
+  <div class="legenda" id="legenda"></div>
+
+  <details>
+    <summary>Desenhar com dados reais (cole o JSON de <code>painel.spider_teia</code>)</summary>
+    <p class="nota">Rode <code>select painel.spider_teia(24)</code> (ou <code>rpc/spider_teia</code> pelo PostgREST) e cole o resultado. Nós sem sinal há horas aparecem presos (vermelho) e o Spider vai consertá-los no estado "Consertando".</p>
+    <textarea id="json" placeholder='{"nos":[...],"fios":[...]}'></textarea>
+    <p><button id="aplicar">Desenhar com estes dados</button> <button id="amostra">Voltar à amostra</button></p>
+  </details>
+  <p class="nota">Cores das camadas: ilustrativas (a galáxia real define as suas). A cor do Spider é a prata-aço <code>#aeb9ca</code>; faíscas âmbar só no conserto; alerta com o vermelho do sistema.</p>
+</div>
+
+<script>
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const CX = 500, CY = 360;
+const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COR = { sol:'#c084fc', diretor:'#a855f7', gerente:'#38bdf8', fabrica:'#c9a38a', worker:'#5eead4', agente:'#eaf3ff' };
+const NOME_CAMADA = { sol:'Sol (Vega)', diretor:'Diretores', gerente:'Gerentes', fabrica:'Indústrias', worker:'Workers', agente:'Especialistas' };
+// anel por camada: raio x, raio y (elipse deitada como a galáxia) e rotação inicial
+const ANEL = { sol:[0,0,0], diretor:[150,112,0.2], gerente:[255,190,0.9], fabrica:[330,246,0.5], worker:[400,292,1.4], agente:[445,320,2.3] };
+
+const AMOSTRA = (() => {
+  const nos = [{ id:'sol', nome:'Vega', camada:'sol', saude:'ok' }];
+  const add = (camada, nomes, preso = []) => nomes.forEach((n, i) => nos.push({ id:camada + i, nome:n, camada, saude: preso.includes(i) ? 'preso' : 'ok' }));
+  add('diretor', ['Grok Machine','Task Giver','VEGA Chat','VEGA Retro','Cobaia','Bot Áurea']);
+  add('gerente', ['Claude Max 1','Claude Max 2','Antigravity','Codex','Cursor CLI','Claude (galáxia)'], [5]);
+  add('fabrica', ['Cursor Cloud','Colab','Máquina do Grok']);
+  add('worker', ['DeepSeek','Gemini','ChatGPT imagem','Grok Imagine','Origin'], [2,3]);
+  add('agente', ['Distilla','Veluna','Zombee','Prompt-Lens']);
+  const fios = [];
+  nos.filter(n => n.camada === 'diretor').forEach(n => fios.push({ de:'sol', para:n.id, tipo:'comando', n:8 }));
+  const filhos = nos.filter(n => ['gerente','fabrica','worker'].includes(n.camada));
+  filhos.forEach((n, i) => fios.push({ de:'diretor' + (i % 5), para:n.id, tipo:'cria', n:1 + (i % 4) }));
+  nos.filter(n => n.camada === 'agente').forEach(n => fios.push({ de:'sol', para:n.id, tipo:'comando', n:2 }));
+  fios.push({ de:'diretor0', para:'diretor2', tipo:'conversa', n:12 }, { de:'diretor3', para:'gerente0', tipo:'conversa', n:6 }, { de:'diretor1', para:'diretor4', tipo:'conversa', n:3 });
+  return { nos, fios };
+})();
+
+let dados = AMOSTRA, pos = {}, estado = 'tecendo';
+const svg = document.getElementById('teia');
+const el = (tag, attrs = {}, pai) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (pai) pai.appendChild(e); return e; };
+
+// ---------- som: chip de onda quadrada misturado com viagem espacial (padrão de apps/painel/lib/sons.ts) ----------
+let ctx = null, somLigado = false;
+function nota(freq, ini, dur, tipo = 'square', vol = 0.05, fimFreq) {
+  if (!somLigado || !ctx) return;
+  const t = ctx.currentTime + ini, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(freq, t); if (fimFreq) o.frequency.exponentialRampToValueAtTime(fimFreq, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function ruido(ini, dur, vol = 0.04) {
+  if (!somLigado || !ctx) return;
+  const n = ctx.sampleRate * dur, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+  f.type = 'highpass'; f.frequency.value = 3500; g.gain.value = vol; s.buffer = b;
+  s.connect(f).connect(g).connect(ctx.destination); s.start(ctx.currentTime + ini);
+}
+const SOM = {
+  spiderTece:     () => [880, 784, 659, 523].forEach((f, i) => nota(f, i * 0.07, 0.16, 'triangle', 0.05)),
+  spiderConserta: () => { for (let i = 0; i < 9; i++) nota(1800 + (i % 3) * 400, i * 0.045, 0.05, 'square', 0.03); ruido(0, 0.45, 0.05); },
+  spiderAlerta:   () => { nota(196, 0, 0.5, 'sine', 0.09, 170); nota(165, 0.28, 0.7, 'sine', 0.09, 140); },
+  spiderPairar:   () => { nota(110, 0, 0.22, 'sawtooth', 0.025, 150); nota(2600, 0.08, 0.04, 'square', 0.02); },
+};
+
+// ---------- layout: nós em elipses por camada ----------
+function layout() {
+  pos = {};
+  const porCamada = {};
+  dados.nos.forEach(n => (porCamada[n.camada] ||= []).push(n));
+  for (const c in porCamada) {
+    const [rx, ry, rot] = ANEL[c] || ANEL.agente, lista = porCamada[c];
+    lista.forEach((n, i) => {
+      const a = rot + (i / lista.length) * Math.PI * 2;
+      pos[n.id] = c === 'sol' ? { x:CX, y:CY } : { x:CX + rx * Math.cos(a), y:CY + ry * Math.sin(a) };
+    });
+  }
+}
+
+// ---------- desenho ----------
+let gFios, gNos, gPulsos, gFaiscas, aranha, pernas = [], pulsos = [], faiscas = [];
+function desenhar() {
+  svg.replaceChildren();
+  layout();
+  const defs = el('defs', {}, svg);
+  const glow = el('filter', { id:'glow', x:'-50%', y:'-50%', width:'200%', height:'200%' }, defs);
+  el('feGaussianBlur', { stdDeviation:'2.4', result:'b' }, glow);
+  const mg = el('feMerge', {}, glow); el('feMergeNode', { in:'b' }, mg); el('feMergeNode', { in:'SourceGraphic' }, mg);
+  // anéis (teia decorativa: espirais entre vizinhos do mesmo anel)
+  const gAneis = el('g', { fill:'none', stroke:'#aeb9ca', 'stroke-opacity':'.07' }, svg);
+  Object.keys(ANEL).filter(c => c !== 'sol').forEach(c => el('ellipse', { cx:CX, cy:CY, rx:ANEL[c][0], ry:ANEL[c][1] }, gAneis));
+  gFios = el('g', { fill:'none', 'stroke-linecap':'round' }, svg);
+  gPulsos = el('g', {}, svg);
+  gNos = el('g', {}, svg);
+  gFaiscas = el('g', {}, svg);
+  pulsos = []; faiscas = [];
+  dados.fios.forEach(f => {
+    const a = pos[f.de], b = pos[f.para]; if (!a || !b) return;
+    // curva leve para parecer fio puxado, não régua
+    const mx = (a.x + b.x) / 2 + (b.y - a.y) * 0.06, my = (a.y + b.y) / 2 - (b.x - a.x) * 0.06;
+    const d = `M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}`;
+    const largura = 0.9 + Math.min(2.6, Math.log2(1 + (f.n || 1)) * 0.55);
+    const p = el('path', { d, class:'fio', stroke:'#eaf3ff', 'stroke-opacity':f.tipo === 'cria' ? '.28' : '.5', 'stroke-width':largura, 'stroke-dasharray':f.tipo === 'conversa' ? '2 5' : '' }, gFios);
+    f._el = p; f._len = p.getTotalLength(); f._a = a; f._b = b;
+    if (f.tipo !== 'cria') pulsos.push({ fio:f, t:Math.random(), v:0.05 + Math.min(.25, (f.n || 1) / 60) });
+  });
+  dados.nos.forEach(n => {
+    const p = pos[n.id], g = el('g', { transform:`translate(${p.x} ${p.y})`, class:'no', 'data-id':n.id, style:'cursor:pointer' }, gNos);
+    n._g = g;
+    const r = n.camada === 'sol' ? 22 : n.camada === 'diretor' ? 11 : 8;
+    el('circle', { r:r + 7, fill:COR[n.camada] || '#fff', 'fill-opacity':'.08' }, g);
+    n._c = el('circle', { r, fill:'#0a0a0c', stroke:COR[n.camada] || '#fff', 'stroke-width':2 }, g);
+    n._h = el('circle', { r:r + 11, fill:'none', stroke:'#f87171', 'stroke-width':1.5, opacity:0 }, g);
+    const t = el('text', { y:r + 16, 'text-anchor':'middle', fill:'#8e8e93', 'font-size':n.camada === 'sol' ? 13 : 10.5 }, g); t.textContent = n.nome;
+    g.addEventListener('pointerenter', () => SOM.spiderPairar());
+  });
+  // aranha: o mesmo desenho do logo, escalado
+  aranha = el('g', { id:'spider', filter:'url(#glow)' }, svg);
+  const corpo = el('g', { transform:'translate(0 0)' }, aranha);
+  corpo.innerHTML = LOGO;
+  pernas = [...corpo.querySelectorAll('.perna')];
+  const esp = corpo.querySelector('use'); if (esp) esp.setAttribute('href', '#pernas-direita');
+  S.x = CX; S.y = CY - 52; S.ang = 0; S.alvo = null;
+  legenda();
+  aplicarEstado(estado, true);
+}
+const LOGO = `
+<defs>
+ <linearGradient id="aco" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e9f2"/><stop offset=".45" stop-color="#9aa8bb"/><stop offset="1" stop-color="#4b5565"/></linearGradient>
+ <linearGradient id="perna" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdd6e3"/><stop offset="1" stop-color="#6b7789"/></linearGradient>
+ <radialGradient id="nucleo"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#eaf3ff"/><stop offset="1" stop-color="#aeb9ca" stop-opacity="0"/></radialGradient>
+</defs>
+<g id="pernas-direita" fill="none" stroke="url(#perna)" stroke-linecap="round" stroke-linejoin="round">
+ <g class="perna"><path d="M100 92 L124 66 L150 34 L178 52" stroke-width="3.4"/><circle cx="124" cy="66" r="3.4" fill="#2a303a" stroke="#cdd6e3"/><circle cx="150" cy="34" r="3" fill="#2a303a" stroke="#cdd6e3"/></g>
+ <g class="perna"><path d="M100 92 L130 80 L162 52 L192 78" stroke-width="3.4"/><circle cx="130" cy="80" r="3.4" fill="#2a303a" stroke="#cdd6e3"/><circle cx="162" cy="52" r="3" fill="#2a303a" stroke="#cdd6e3"/></g>
+ <g class="perna"><path d="M100 92 L130 98 L164 86 L196 118" stroke-width="3.4"/><circle cx="130" cy="98" r="3.4" fill="#2a303a" stroke="#cdd6e3"/><circle cx="164" cy="86" r="3" fill="#2a303a" stroke="#cdd6e3"/></g>
+ <g class="perna"><path d="M100 92 L124 114 L154 126 L174 162" stroke-width="3.4"/><circle cx="124" cy="114" r="3.4" fill="#2a303a" stroke="#cdd6e3"/><circle cx="154" cy="126" r="3" fill="#2a303a" stroke="#cdd6e3"/></g>
+</g>
+<g id="pernas-esq" transform="translate(200 0) scale(-1 1)" fill="none" stroke="url(#perna)" stroke-linecap="round" stroke-linejoin="round">
+ <g class="perna"><path d="M100 92 L124 66 L150 34 L178 52" stroke-width="3.4"/><circle cx="124" cy="66" r="3.4" fill="#2a303a" stroke="#cdd6e3"/><circle cx="150" cy="34" r="3" fill="#2a303a" stroke="#cdd6e3"/></g>
+ <g class="perna"><path d="M100 92 L130 80 L162 52 L192 78" stroke-width="3.4"/><circle cx="130" cy="80" r="3.4" fill="#2a303a" stroke="#cdd6e3"/><circle cx="162" cy="52" r="3" fill="#2a303a" stroke="#cdd6e3"/></g>
+ <g class="perna"><path d="M100 92 L130 98 L164 86 L196 118" stroke-width="3.4"/><circle cx="130" cy="98" r="3.4" fill="#2a303a" stroke="#cdd6e3"/><circle cx="164" cy="86" r="3" fill="#2a303a" stroke="#cdd6e3"/></g>
+ <g class="perna"><path d="M100 92 L124 114 L154 126 L174 162" stroke-width="3.4"/><circle cx="124" cy="114" r="3.4" fill="#2a303a" stroke="#cdd6e3"/><circle cx="154" cy="126" r="3" fill="#2a303a" stroke="#cdd6e3"/></g>
+</g>
+<polygon points="100,100 118,112 122,132 112,156 100,164 88,156 78,132 82,112" fill="url(#aco)" stroke="#eaf3ff" stroke-opacity=".55" stroke-width="1.2"/>
+<path d="M100 104 L100 162 M86 118 L114 118 M82 136 L118 136 M89 150 L111 150" stroke="#2a303a" stroke-opacity=".55" fill="none"/>
+<circle cx="100" cy="134" r="13" fill="url(#nucleo)"/><circle cx="100" cy="134" r="4.6" fill="#fff"/>
+<polygon points="100,76 113,83 113,98 100,105 87,98 87,83" fill="url(#aco)" stroke="#eaf3ff" stroke-opacity=".65" stroke-width="1.2"/>
+<circle cx="94" cy="86" r="3.4" fill="#eaf3ff"/><circle cx="106" cy="86" r="3.4" fill="#eaf3ff"/>
+<circle cx="90.5" cy="81.5" r="1.5" fill="#eaf3ff"/><circle cx="109.5" cy="81.5" r="1.5" fill="#eaf3ff"/><circle cx="97" cy="80" r="1.3" fill="#eaf3ff"/><circle cx="103" cy="80" r="1.3" fill="#eaf3ff"/>
+<path d="M96 100 L92 112 M104 100 L108 112" stroke="#cdd6e3" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+
+function legenda() {
+  const l = document.getElementById('legenda');
+  l.innerHTML = Object.keys(NOME_CAMADA).filter(c => dados.nos.some(n => n.camada === c)).map(c => `<span><i style="background:${COR[c]}"></i>${NOME_CAMADA[c]}</span>`).join('')
+    + '<span><i style="background:#f87171"></i>nó preso</span><span><i style="background:#ffcf70"></i>solda (conserto)</span>';
+}
+
+// ---------- estados ----------
+const S = { x:CX, y:CY - 52, ang:0, alvo:null, caminho:[], chegou:0, fase:'parada', faseT:0 };
+const TEXTO = {
+  tecendo:'Tecendo: nenhum achado, a teia está firme', consertando:'Consertando: o Spider vai ao nó preso',
+  alerta:'Alerta: nós presos esperando conserto', dormindo:'Dormindo: nada a vigiar agora'
+};
+function presos() { return dados.nos.filter(n => n.saude === 'preso'); }
+function aplicarEstado(e, sem) {
+  estado = e;
+  document.querySelectorAll('[data-estado]').forEach(b => b.setAttribute('aria-pressed', b.dataset.estado === e));
+  const bx = document.getElementById('estado'); bx.dataset.e = e;
+  document.getElementById('estadoTexto').textContent = TEXTO[e];
+  dados.nos.forEach(n => { if (e === 'tecendo' || e === 'dormindo') n._marcarPreso = false; });
+  if (e === 'tecendo') { dados.nos.forEach(n => { if (n.saude === 'preso' && !n._fixo) {} }); }
+  if (e === 'consertando') iniciarConserto();
+  if (e === 'alerta' && !sem) SOM.spiderAlerta();
+  if (e === 'tecendo' && !sem) SOM.spiderTece();
+  S.fase = e === 'consertando' ? 'indo' : 'parada';
+}
+function iniciarConserto() {
+  const alvos = presos();
+  if (!alvos.length) { document.getElementById('estadoTexto').textContent = 'Consertando: nada preso; o Spider só ronda a teia'; S.fila = []; return; }
+  S.fila = alvos.map(n => n.id);
+  proximoAlvo();
+}
+function caminhoAte(id) {
+  // sol -> (diretor que cria o nó, se houver) -> nó
+  const pai = dados.fios.find(f => f.para === id && f.tipo === 'cria');
+  const ponto = k => pos[k];
+  return [ponto('sol'), pai ? ponto(pai.de) : null, ponto(id)].filter(Boolean);
+}
+function proximoAlvo() {
+  const id = S.fila && S.fila.shift();
+  if (!id) { S.fase = 'parada'; aplicarEstado('tecendo'); return; }
+  S.alvo = id; S.caminho = caminhoAte(id); S.passo = 0; S.fase = 'indo';
+  document.getElementById('estadoTexto').textContent = `Consertando: indo até ${dados.nos.find(n => n.id === id).nome}`;
+}
+function faiscar(x, y) {
+  for (let i = 0; i < 3; i++) {
+    const c = el('circle', { r:1.6, fill:'#ffcf70', cx:x, cy:y }, gFaiscas);
+    const a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 60;
+    faiscas.push({ c, x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, vida:0.5 + Math.random() * 0.3 });
+  }
+}
+
+// ---------- laço de animação ----------
+let ult = performance.now();
+function quadro(agora) {
+  const dt = Math.min(0.05, (agora - ult) / 1000); ult = agora;
+  const t = agora / 1000, vivo = estado !== 'dormindo';
+  // fios
+  dados.fios.forEach(f => { if (f._el) f._el.setAttribute('stroke-opacity', String((f.tipo === 'cria' ? .28 : .5) * (estado === 'dormindo' ? .35 : 1) * (0.85 + 0.15 * Math.sin(t * 1.3 + f._len)))); });
+  // nós presos
+  dados.nos.forEach(n => {
+    const preso = n.saude === 'preso';
+    n._c.setAttribute('stroke', preso ? '#f87171' : (COR[n.camada] || '#fff'));
+    n._h.setAttribute('opacity', preso ? (estado === 'alerta' ? 0.5 + 0.5 * Math.sin(t * 5) : 0.35) : 0);
+  });
+  // pulsos de luz nos fios de comando e conversa
+  const gp = gPulsos;
+  while (gp.firstChild) gp.removeChild(gp.firstChild);
+  if (vivo && !reduzir) pulsos.forEach(p => {
+    p.t = (p.t + p.v * dt * (estado === 'alerta' ? 1.8 : 1)) % 1;
+    const f = p.fio, pt = f._el.getPointAtLength(p.t * f._len);
+    el('circle', { cx:pt.x, cy:pt.y, r:2.2, fill:estado === 'alerta' ? '#f87171' : '#eaf3ff', filter:'url(#glow)' }, gp);
+  });
+  // aranha
+  moverAranha(dt, t);
+  // faíscas
+  for (let i = faiscas.length - 1; i >= 0; i--) {
+    const f = faiscas[i]; f.vida -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 90 * dt;
+    f.c.setAttribute('cx', f.x); f.c.setAttribute('cy', f.y); f.c.setAttribute('opacity', Math.max(0, f.vida * 2));
+    if (f.vida <= 0) { f.c.remove(); faiscas.splice(i, 1); }
+  }
+  requestAnimationFrame(quadro);
+}
+function moverAranha(dt, t) {
+  let alvoX = S.x, alvoY = S.y, vel = 0, ergue = 0;
+  if (estado === 'consertando' && S.fase === 'indo' && S.caminho.length) {
+    const p = S.caminho[S.passo]; alvoX = p.x; alvoY = p.y; vel = 190;
+    const d = Math.hypot(p.x - S.x, p.y - S.y);
+    if (d < 6) {
+      if (S.passo < S.caminho.length - 1) S.passo++;
+      else { S.fase = 'soldando'; S.faseT = 0; SOM.spiderConserta(); }
+    }
+  } else if (estado === 'consertando' && S.fase === 'soldando') {
+    S.faseT += dt; faiscar(S.x + (Math.random() - .5) * 10, S.y + (Math.random() - .5) * 10);
+    if (S.faseT > 2.2) {
+      const n = dados.nos.find(n => n.id === S.alvo); if (n) n.saude = 'ok';
+      const f = dados.fios.find(f => f.para === S.alvo && f._el); if (f) { f._el.style.transition = 'none'; }
+      SOM.spiderTece(); proximoAlvo();
+    }
+  } else if (estado === 'tecendo' || estado === 'dormindo') {
+    // ronda calma em volta do Sol
+    const a = t * (estado === 'dormindo' ? 0.05 : 0.18); alvoX = CX + 74 * Math.cos(a); alvoY = CY + 56 * Math.sin(a); vel = estado === 'dormindo' ? 8 : 38;
+  } else if (estado === 'alerta') { alvoX = CX; alvoY = CY - 64; vel = 90; ergue = 1; }
+  const dx = alvoX - S.x, dy = alvoY - S.y, dist = Math.hypot(dx, dy);
+  if (dist > 0.5 && vel) {
+    const passo = Math.min(dist, vel * dt); S.x += dx / dist * passo; S.y += dy / dist * passo;
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90; let da = ((ang - S.ang + 540) % 360) - 180; S.ang += da * Math.min(1, dt * 8);
+  }
+  const andando = dist > 1.5 && vel > 0 && !reduzir;
+  pernas.forEach((p, i) => {
+    const fase = i % 2 ? 0 : Math.PI;
+    const bal = andando ? Math.sin(t * 14 + fase + Math.floor(i / 4) * 3) * 9 : (reduzir ? 0 : Math.sin(t * 1.6 + i) * 2.2);
+    const abre = ergue ? (i % 4 < 2 ? -16 : 12) : 0;   // alerta: pernas da frente erguidas
+    p.setAttribute('transform', `rotate(${(bal + abre) * (i < 4 ? 1 : -1)} 100 92)`);
+  });
+  const k = 0.42;
+  aranha.setAttribute('transform', `translate(${S.x} ${S.y}) rotate(${S.ang}) scale(${k}) translate(-100 -118)`);
+}
+
+// ---------- controles ----------
+document.querySelectorAll('[data-estado]').forEach(b => b.addEventListener('click', () => { if (b.dataset.estado === 'consertando' && !presos().length) dados.nos.filter(n => n.camada === 'worker').slice(0, 1).forEach(n => n.saude = 'preso'); aplicarEstado(b.dataset.estado); }));
+document.getElementById('som').addEventListener('click', e => {
+  somLigado = !somLigado; if (somLigado && !ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx && ctx.state === 'suspended') ctx.resume();
+  e.currentTarget.setAttribute('aria-pressed', somLigado); e.currentTarget.textContent = 'Som: ' + (somLigado ? 'ligado' : 'desligado'); if (somLigado) SOM.spiderTece();
+});
+document.getElementById('aplicar').addEventListener('click', () => {
+  try {
+    const j = JSON.parse(document.getElementById('json').value);
+    const nos = (j.nos || []).map(n => ({ id:n.id, nome:n.nome || n.slug, camada:n.camada || 'agente', saude:n.saude === 'preso' ? 'preso' : 'ok' }));
+    dados = { nos:[{ id:j.sol || 'sol', nome:'Vega', camada:'sol', saude:'ok' }, ...nos.filter(n => n.camada !== 'sol')], fios:(j.fios || []).filter(f => f.de && f.para) };
+    desenhar();
+  } catch (e) { alert('JSON inválido: ' + e.message); }
+});
+document.getElementById('amostra').addEventListener('click', () => { dados = JSON.parse(JSON.stringify(AMOSTRA)); desenhar(); });
+
+desenhar();
+requestAnimationFrame(quadro);
+</script>
+</body>
+</html>

@@ -143,6 +143,13 @@ Uma conta de IA aceita muitos chats e sessões ao mesmo tempo. Vale para Gerente
 - Sem portão de OK do Gabriel nas frentes: o pedido dele já é a ordem (B3). Para não perder dado, preserve sem perguntar: tag `arquivo/<branch>` antes de apagar uma branch e logs na main antes da higiene (B6).
 - Responda ao Vega com a tabela de frentes, e registre cada agente aberto (`a2a bot agente upsert`) para a galáxia mostrar todos.
 
+## 7g. Código antes de IA (método de eficiência; texto inteiro em `processo/05_METODO_DE_EFICIENCIA.md`)
+Origem: pedido do Gabriel de 2026-10-30. Antes de abrir uma conversa de IA ou pedir uma, desça a escada e pare no primeiro degrau que resolve:
+1. **Consulta ao banco** (`a2a acesso ler`, `a2a manual`, `a2a metricas`, `a2a registro listar`): se a resposta já está numa tabela, é grátis.
+2. **Script ou programa salvo** (`scripts/` e o CLI `a2a`; na máquina, cron e tarefa agendada): `node scripts/eficiencia/varredura-de-saude.mjs --consertar --gravar --quieto` a cada 15 min e `node scripts/eficiencia/relatorio-de-custo.mjs` por dia. Programa que você usou duas vezes vira script versionado, não instrução para repetir.
+3. **Worker gratuito** (DeepSeek primeiro) para texto, pesquisa, resumo, JSON e código simples; depois os Gerentes e Indústrias, cada um na sua cota.
+O que a varredura não conserta por código (comando parado, rotina com erro, custo fora do normal) vem para você como aviso; trate ou passe ao Spider. Ao ver uma tarefa que o código faria, registre o candidato (`a2a evento --type note`) para entrar na seção 11 do método.
+
 ## 7b. Tempo e velocidade (o Grok absorve e calcula)
 O painel mede a velocidade real a partir do que os bots gravam: `GET /v1/painel/metrics/speed`, ou `a2a metricas --dias 7`. Os dados vêm em minutos, com mediana (p50) e p90, e `null` quando não há amostra.
 - **Grave o tempo de tudo:**
