@@ -4,6 +4,7 @@ Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 
 | Arquivo | Para quê |
 |---|---|
+| `marca_veluna.py` | máscara do símbolo da Veluna (o círculo em três partes que formam o V): um nível por parte e uma fenda entre elas, para o V aparecer gravado no planeta; serve de modelo para logo de várias cores que o `marca_do_projeto.py` funde num disco |
 | `salvar_do_navegador.py` | grava em disco a imagem ou o vídeo (data URL) que a ferramenta do navegador salvou num arquivo de resultado: é como as peças saem do ChatGPT e do Grok sem download nem confirmação |
 | `fonte_quadrada.py` | original do GPT (fundo preto, resolução cheia) → fonte 1080 para o Grok + imagem parada transparente + máscara do corpo, com o mesmo enquadramento; tira fragmentos soltos; `--disco` / `--sem-disco` separam peças da mesma folha |
 | `alfa.sh` | loop de fundo preto (Grok, Veo) → WebM VP9 com alfa de verdade; máscara de limpeza e máscara do corpo opcionais |

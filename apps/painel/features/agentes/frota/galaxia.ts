@@ -52,6 +52,7 @@ export const LOGO_DO_PROJETO: Record<string, string> = {
   iocus: '/painel/projetos/iocus.png',
   fensor: '/painel/projetos/fensor.png',
   'via-permuta': '/painel/projetos/via-permuta.png',
+  veluna: '/painel/projetos/veluna.png',
   'painel-a2a': '/painel/projetos/sintetica.png',
   'sintetica-site': '/painel/projetos/sintetica.png',
   // o Distilla (repositório aprendizado-frontend) tem emblema próprio
