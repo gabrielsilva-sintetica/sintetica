@@ -331,6 +331,14 @@ export function frotaDosAgentes(agentes: { slug: string; kind: string; display_n
     { slug: 'sintetica-engine', nome: 'Sintetica Multi-Agent Engine', tipo: 'product' },
     { slug: 'k2con', nome: 'K2CON', tipo: 'client' },
     { slug: 'aurea-custodia', nome: 'Áurea Custódia', tipo: 'client' },
+    { slug: 'valida-ai', nome: 'Valida AI', tipo: 'client' },
+    { slug: 'nexus-crm', nome: 'Nexus CRM', tipo: 'product' },
+    { slug: 'oraculo', nome: 'Oráculo Fiscal', tipo: 'client' },
+    { slug: 'sentinela', nome: 'Sentinela Infra', tipo: 'internal' },
+    { slug: 'quantum-mesh', nome: 'Quantum Mesh', tipo: 'product' },
+    { slug: 'atlas-bi', nome: 'Atlas BI', tipo: 'client' },
+    { slug: 'pulsar-pay', nome: 'Pulsar Pay', tipo: 'client' },
+    { slug: 'hyper-flow', nome: 'Hyper Flow', tipo: 'product' },
   ];
 
   return {

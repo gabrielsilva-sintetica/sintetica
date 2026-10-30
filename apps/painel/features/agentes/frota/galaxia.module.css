@@ -127,12 +127,51 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   touch-action: none;
+  background: radial-gradient(55% 60% at 50% 50%, rgba(124, 58, 237, 0.16), transparent 70%), #020203;
 }
 .ceu.arrastando {
   cursor: grabbing !important;
 }
 .ceu:not(.arrastando) {
   cursor: grab;
+}
+
+/* Camadas do céu com paralaxe (D1c - Rodada 2) */
+.ceuCamadas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  z-index: 0;
+}
+
+.ceuCamadaFundo,
+.ceuCamadaNebulosa,
+.ceuCamadaPerto {
+  position: absolute;
+  inset: -600px;
+  background-repeat: repeat;
+  background-size: 2048px 2048px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ceuCamadaFundo {
+  background-image: url('/painel/galaxia/ceu/ceu-fundo.webp');
+  opacity: 0.95;
+}
+
+.ceuCamadaNebulosa {
+  background-image: url('/painel/galaxia/ceu/ceu-nebulosa.webp');
+  opacity: 0.85;
+  mix-blend-mode: screen;
+}
+
+.ceuCamadaPerto {
+  background-image: url('/painel/galaxia/ceu/ceu-perto.webp');
+  opacity: 0.9;
+  mix-blend-mode: screen;
 }
 
 .svg {
@@ -822,6 +861,27 @@
   align-items: center;
   gap: 8px;
 }
+.mapaLegenda {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: rgba(10, 10, 14, 0.75);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(192, 132, 252, 0.2);
+}
+.mapaLegendaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+.mapaLegendaItem svg {
+  color: var(--accent-hi);
+}
 .mapaIcone {
   color: var(--accent-hi);
 }
@@ -971,8 +1031,20 @@
   }
 }
 
+.puxadorGaveta {
+  display: none;
+}
+
 /* Responsividade mobile (375x812) */
 @media (max-width: 768px) {
+  .puxadorGaveta {
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(192, 132, 252, 0.5);
+    margin: 0 auto 6px auto;
+  }
   .galaxia {
     padding: 10px;
     gap: 8px;

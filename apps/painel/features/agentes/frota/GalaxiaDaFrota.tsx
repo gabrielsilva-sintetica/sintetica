@@ -17,6 +17,7 @@ import { ALTURA, CX, CY, LARGURA, montarGalaxia, type Lua, type Planeta } from '
 import { CartaoFlutuante } from './CartaoFlutuante';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
+import { CeuDaGalaxia } from './CeuDaGalaxia';
 import estilos from './galaxia.module.css';
 import { PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
@@ -432,6 +433,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
       >
+        <CeuDaGalaxia deslocamento={pan} zoom={zoom} />
         <svg
           viewBox={`0 0 ${LARGURA} ${ALTURA}`}
           className={estilos.svg}
