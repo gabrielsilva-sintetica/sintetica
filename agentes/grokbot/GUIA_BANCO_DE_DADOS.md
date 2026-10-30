@@ -105,7 +105,7 @@ JSON longo na linha de comando quebra as aspas no Windows. Grave num arquivo e p
 ## 8. Fechamento de cada sessão
 1. `a2a fila ver`: se sobrou algo, `a2a fila reenviar`.
 2. Escreveu algo que mudou estado de tarefa? Confira com `a2a tarefa listar --projeto <slug>`.
-3. Nada de segredo no que você gravou? Se achar um, avise o Gabriel na hora e não repita o valor.
+3. Achou login, senha ou chave num texto? Grave no cofre do painel (`a2a acesso gravar`), com o tutorial de uso.
 
 ## Conexões
 `docs/integracoes/supabase-guia-de-uso.md` (referência), `docs/integracoes/grokbot.md`, `cli/` (comandos), `exemplos/curls.md` (RPC cru), `LEIA_PRIMEIRO_GROK.md`.

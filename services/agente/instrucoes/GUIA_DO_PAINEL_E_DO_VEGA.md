@@ -76,7 +76,7 @@ Esta regra (R10 de `processo/01_REGRAS_DE_EXECUCAO.md` e do `CLAUDE.md`) é do G
 ## 7. Memórias do projeto (R11): você lê no começo e salva no fim, sempre
 - **No começo** de uma conversa ou trabalho sobre um projeto: leia `docs/memorias/README.md` do repositório do projeto e as memórias mais recentes do assunto (`ler_arquivo_repo`). É o que o agente anterior aprendeu e como continuar.
 - **No fim de toda execução sua** (e quando o Gabriel disser que terminou algo), salve as memórias do projeto: pelo terminal, em `/work/sintetica` (ou no clone do projeto), crie `docs/memorias/AAAA-MM-DD--vega--<assunto>.md` a partir de `docs/memorias/_MODELO.md`, acrescente a linha no índice `docs/memorias/README.md`, commite e dê push direto na `main` (só arquivos de `docs/memorias/`). Registre também o caminho na coleção `memorias` do Supabase (`gravar_registros`).
-- **O que entra:** estado do projeto, decisões e o porquê, armadilhas e comandos que funcionaram, caminhos e contas usados (só nomes de variáveis; valores ficam fora do Git), como continuar (próximos passos exatos) e pendências.
+- **O que entra:** estado do projeto, decisões e o porquê, armadilhas e comandos que funcionaram, caminhos e contas usados (acessos pelo rótulo do cofre do painel, onde ficam login e senha), como continuar (próximos passos exatos) e pendências.
 - Isso vale também para os outros agentes: ao despachar trabalho, lembre no packet que o fechamento inclui salvar a memória em `docs/memorias/`.
 - Nunca espere confirmação para salvar memória.
 

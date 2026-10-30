@@ -6,6 +6,7 @@
 //! Interface (`/v1/painel`): `GET /fleet`, `GET /agent-messages?thread_id=`, `GET /agents/{slug}/messages`, `POST /agents/{slug}/talk`,
 //! `POST /chat-threads/{id}/focus`, `GET /notices`.
 //! Vega (`/v1/interno`): `GET /fleet`, `GET /agent-messages`, `POST /agents/talk`, `POST /notices`.
+//! Manual de Bordo (2026-10-30): `GET /manual-de-bordo?camada=&status=` nas duas portas (`painel.list_manual_de_bordo`).
 //! VMs e Workers (2026-10-30): `GET /compute?kind=vms|workers&project=&include_retired=true` nas duas portas
 //! (`painel.list_compute`; contrato em `docs/integracoes/painel-vms-e-workers.md`).
 use axum::{
@@ -32,6 +33,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/chat-threads/{id}/focus", post(focar_conversa))
         .route("/notices", get(avisos))
         .route("/compute", get(computacao))
+        .route("/manual-de-bordo", get(manual))
 }
 
 pub fn rotas_internas() -> Router<AppState> {
@@ -41,6 +43,7 @@ pub fn rotas_internas() -> Router<AppState> {
         .route("/agents/talk", post(falar_pelo_vega))
         .route("/notices", post(avisar))
         .route("/compute", get(computacao_interna))
+        .route("/manual-de-bordo", get(manual_interno))
 }
 
 /// Copia da query só os filtros conhecidos (texto não vazio).
@@ -176,6 +179,33 @@ async fn computacao(
 ) -> Result<Json<Value>, AppError> {
     Ok(Json(
         chamar(&state, "list_compute", filtros_de_computacao(&q)).await?,
+    ))
+}
+
+/// Manual de Bordo (2026-10-30): a inteligência de uso de cada camada da frota (`painel.list_manual_de_bordo`).
+async fn manual(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    Ok(Json(
+        chamar(
+            &state,
+            "list_manual_de_bordo",
+            Value::Object(filtros(&q, &["camada", "status"])),
+        )
+        .await?,
+    ))
+}
+
+async fn manual_interno(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
+    Ok(Json(
+        chamar(
+            &state,
+            "list_manual_de_bordo",
+            Value::Object(filtros(&q, &["camada", "status"])),
+        )
+        .await?,
     ))
 }
 

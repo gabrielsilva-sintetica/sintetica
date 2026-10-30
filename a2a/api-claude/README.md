@@ -8,7 +8,7 @@
 | `camadas.mjs` | Define as camadas (modelo, esforço, limite de saída, papel), monta a base cacheável e faz a chamada padrão com cálculo de custo |
 | `testar-camadas.mjs` | Teste de ponta a ponta: batedor → operário → gerente, mais prova de cache |
 | `resultado-ultimo-teste.json` | Resultado do último teste (tokens, cache, custo, trechos das respostas). Sem segredos |
-| `REGISTRO_DE_CHAVES.md` | Registro de workspace, chaves, limites e onde cada chave vive (nunca o valor) |
+| `REGISTRO_DE_CHAVES.md` | Registro de workspace, chaves, limites e onde cada chave vive (o valor fica no cofre do painel) |
 | `package.json` | SDK oficial `@anthropic-ai/sdk` e `zod` v4 (o auxiliar de saída estruturada do SDK exige zod 4) |
 Conexões: lê `CLAUDE.md`, `processo/01–03` e `contexto/MESTRE_CONTEXTO_SINTETICA.md` da raiz (a base cacheável) e `.env.local` da raiz (chave, ignorada pelo Git).
 

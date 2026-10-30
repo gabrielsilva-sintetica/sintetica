@@ -1,6 +1,6 @@
 # Chaves de API por serviço: o que cada uma é, o que custa e para que serve
 
-> Para o Gabriel e para o Vega (entra na BASE). Só nomes de variável, nunca valores.
+> Para o Gabriel e para o Vega (entra na BASE). Os valores ficam no cofre do painel (`painel.acessos`, `a2a acesso`) e nos `.env`; aqui vão os nomes.
 > Estudo de 2026-10-29, conferido nas contas pelo navegador. **Regra do Gabriel: nenhuma compra de API nem de crédito. Tudo fica configurado para quando ele decidir faturar.**
 
 ## 1. A regra que vale para quase todos

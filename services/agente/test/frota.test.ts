@@ -31,11 +31,13 @@ const aceita = (n: string, v: unknown) => ferr(n).schema.safeParse(v).success;
 describe("D1: ferramentas da frota do Grok", () => {
   it("entram no fim do catálogo, na ordem, e nenhuma pede confirmação", () => {
     const todas = ferramentasParaApi().map((t) => t.name);
-    assert.deepEqual(todas.slice(-17, -12), NOVAS);
-    assert.deepEqual(todas.slice(-12, -10), ["ver_metricas_de_velocidade", "ver_maquinas_e_workers"]);
-    assert.deepEqual(todas.slice(-10, -8), ["invocar_distilla", "atribuir_distilla"]);
-    assert.deepEqual(todas.slice(-8, -4), ["lembrar", "memorizar", "ver_indice_da_memoria", "ler_por_delegacao"]);
-    assert.deepEqual(todas.slice(-4), ["ver_conversas_whatsapp", "ler_conversa_whatsapp", "buscar_no_whatsapp", "resumo_comercial"]);
+    assert.deepEqual(todas.slice(-18, -13), NOVAS);
+    assert.deepEqual(todas.slice(-13, -11), ["ver_metricas_de_velocidade", "ver_maquinas_e_workers"]);
+    assert.deepEqual(todas.slice(-11, -9), ["invocar_distilla", "atribuir_distilla"]);
+    assert.deepEqual(todas.slice(-9, -5), ["lembrar", "memorizar", "ver_indice_da_memoria", "ler_por_delegacao"]);
+    assert.deepEqual(todas.slice(-5, -1), ["ver_conversas_whatsapp", "ler_conversa_whatsapp", "buscar_no_whatsapp", "resumo_comercial"]);
+    assert.equal(todas.at(-1), "ver_manual_de_bordo");
+    assert.equal(ferr("ver_manual_de_bordo").class, "read");
     for (const n of NOVAS) assert.equal(typeof ferr(n).executar, "function", n);
     assert.equal(ferr("ver_frota").class, "read");
     assert.equal(ferr("falar_com_agente").class, "internal_write");
