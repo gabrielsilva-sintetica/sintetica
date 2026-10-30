@@ -24,15 +24,32 @@ impl DriveClient {
         mime_type: Option<&str>,
         parent_id: Option<&str>,
     ) -> Result<String> {
+        self.initiate_resumable_upload_as(name, total_size, mime_type, parent_id, None)
+            .await
+    }
+
+    /// Igual a `initiate_resumable_upload`, com `target_mime`: o Drive converte o arquivo enviado nesse tipo
+    /// (ex.: `.docx` com `application/vnd.google-apps.document` vira Google Doc).
+    pub async fn initiate_resumable_upload_as(
+        &self,
+        name: &str,
+        total_size: u64,
+        mime_type: Option<&str>,
+        parent_id: Option<&str>,
+        target_mime: Option<&str>,
+    ) -> Result<String> {
         let mime = mime_type.unwrap_or("application/octet-stream");
 
         let parent = parent_id.unwrap_or_else(|| self.default_folder());
         crate::seguranca::validate_drive_id(parent)?;
 
-        let metadata = json!({
+        let mut metadata = json!({
             "name": name,
             "parents": [parent],
         });
+        if let Some(alvo) = target_mime {
+            metadata["mimeType"] = json!(alvo);
+        }
 
         let res = self
             .execute_request(|http, _, token| {

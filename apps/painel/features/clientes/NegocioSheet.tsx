@@ -2,13 +2,15 @@
 
 // Gaveta do negócio no CRM: formulário completo (título, etapa, resultado, temperatura, prioridade, ticket combinado,
 // ticket de referência (estimativa), quem decide, próximo passo com prazo e atraso, dores, oferta, origem, dono),
-// atividades do cliente e "Pesquisar com o Vega". Salva direto, sem confirmação.
+// área Proposta (C4: campos por etapa, entradas, geração pelo Vega e versões), atividades do cliente e
+// "Pesquisar com o Vega". Salva direto, sem confirmação.
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button, Seletor, Sheet, useToast } from '@painel/ui';
 import { ArrowUpRight, FileSignature, FolderOpen, MapPin, MessageSquareText, Presentation, Save, Scale, Telescope, UserSearch } from 'lucide-react';
 import { Atividades } from './Atividades';
+import { AreaDaProposta } from './proposta/AreaDaProposta';
 import { Markdown } from './Markdown';
 import { CLASSE_DA_TEMPERATURA } from './Selos';
 import { IconeDaTemperatura } from './pecas/Icones';
@@ -406,6 +408,8 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
           </Button>
         </div>
       </form>
+
+      <AreaDaProposta negocio={negocio} />
 
       {cliente.data?.research_md ? (
         <section className={styles.painel} aria-label="Pesquisa do Vega">

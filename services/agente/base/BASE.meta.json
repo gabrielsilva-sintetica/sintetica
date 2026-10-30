@@ -1,6 +1,6 @@
 {
-  "sha256": "7e6499d74b0a6f4c1da861f855d1ebf82f85747ad9572f83c1a53703ffa12af7",
-  "caracteres": 375709,
+  "sha256": "212c41e552e96055c3398b76b4ce95b035f263bf85963bde2be8ab82afa83b34",
+  "caracteres": 381730,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -72,7 +72,7 @@
     },
     {
       "caminho": "CLAUDE.md",
-      "sha256": "40e6f70a487a86a806f208a61a233c4ef5f190b076987d5ca2db15657e585e82"
+      "sha256": "8382abbc4a7150cfde10dcce7563cc80d43e163e4b7b7b11b93186d52d96c9f8"
     },
     {
       "caminho": "processo/00_INDICE.md",
@@ -80,11 +80,11 @@
     },
     {
       "caminho": "processo/01_REGRAS_DE_EXECUCAO.md",
-      "sha256": "3408c8f4ce06651faeb82d750e0bbcc3035c734b0775c503d3368c76e0a3ec25"
+      "sha256": "70518b4d88bc5f1092baa23256971f1f941cc113bdffd8211db08452daf0b9f1"
     },
     {
       "caminho": "painel/contratos/09_identidade_visual_e_front.md",
-      "sha256": "3a1a9bda0f77c66c05350411e19c5cddb1f329ee5dc30cef1323603f20780430"
+      "sha256": "da1010a3b20daba84b3293ed79f022de6a9adb19ebda7af445161ffd569ae424"
     },
     {
       "caminho": "painel/contratos/10_vega_personagem_e_voz.md",
@@ -108,11 +108,11 @@
     },
     {
       "caminho": "docs/integracoes/grokbot.md",
-      "sha256": "9abf29e428352b5e493f401e8dbe15d93e2c1eb6ad0e2f72c761221076c01a16"
+      "sha256": "79f894c18e1ff6718b901e4d445d87dde11b15dd78791d2ccca4c0267beaeecb"
     },
     {
       "caminho": "painel/00_PLANO_MESTRE.md",
-      "sha256": "20eef0657330edc43d4e01d69cb2760fec4a85de2982cda725db64c010c5b366"
+      "sha256": "8dd4714081bef1015cde4dfc6235b9f81242d36da9e9a9cd1a14b9f8dbc9b31e"
     },
     {
       "caminho": "painel/contratos/06_api_rest_endpoints.md",
@@ -144,11 +144,11 @@
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
-      "sha256": "29a8cb534d37f9510ef9c4aff0a052cdbfb0405abe311d7024737662f01fdbfe"
+      "sha256": "e4acef2cb6af3b474804507656a67616ff2774c2a7c4c80ef3fd1a17a69a588f"
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
-      "sha256": "74a515d8fe5cb42969765ec4ddc981f0c033a9b237074362f9643f4f1136dbfc"
+      "sha256": "c45266f7701ddf615448f9f5d2da984a8826feb69e1d5381b09099c7a1797b60"
     },
     {
       "caminho": "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "946fd215db0c9ec72af6e58ac241ec9e9c2ed1f010add1567d024048f88dba4d"
+      "sha256": "9c8c4bfc6ac9c1d2418a88d9a303f0095316bf69f8e062bfb0946f7227eafae4"
     }
   ]
 }

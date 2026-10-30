@@ -475,6 +475,19 @@ pub(crate) async fn abrir_conversa_do_vega_com(
     pedido: &str,
     options: Option<Value>,
 ) -> Result<(Uuid, tokio::task::JoinHandle<bool>), AppError> {
+    abrir_conversa_do_vega_com_anexos(state, titulo, descricao, pedido, options, &[]).await
+}
+
+/// Igual a `abrir_conversa_do_vega`, com anexos já no Storage (`{url, nome, tipo, tamanho}`, o mesmo formato da mensagem
+/// do Chat): o agente entrega cada um ao Claude e a conversa grava os blocos `attachment` (área Proposta do CRM, C4).
+pub(crate) async fn abrir_conversa_do_vega_com_anexos(
+    state: &AppState,
+    titulo: &str,
+    descricao: &str,
+    pedido: &str,
+    options: Option<Value>,
+    anexos: &[Value],
+) -> Result<(Uuid, tokio::task::JoinHandle<bool>), AppError> {
     let thread_id: Uuid = sqlx::query_scalar(
         "INSERT INTO painel.chat_threads (title, description) VALUES ($1, $2) RETURNING id",
     )
@@ -482,19 +495,27 @@ pub(crate) async fn abrir_conversa_do_vega_com(
     .bind(descricao)
     .fetch_one(&state.pool)
     .await?;
+    let mut mensagem = json!({ "kind": "user_text", "text": pedido });
+    if !anexos.is_empty() {
+        mensagem["attachments"] = json!(anexos);
+    }
     let mut corpo = json!({
-        "thread_id": thread_id, "message": { "kind": "user_text", "text": pedido }, "mode": "chat",
+        "thread_id": thread_id, "message": mensagem, "mode": "chat",
         "history": [], "thread_spent_usd": 0.0,
     });
     if let Some(o) = options {
         corpo["options"] = o;
     }
     let resp = chamar_agente(state, "painel-rotina-do-vega", &corpo).await?;
+    let mut blocos = vec![json!({ "type": "text", "text": pedido })];
+    blocos.extend(anexos.iter().map(|a| {
+        json!({ "type": "attachment", "url": a["url"], "nome": a["nome"], "tipo": a["tipo"], "tamanho": a["tamanho"] })
+    }));
     sqlx::query(
         "INSERT INTO painel.chat_messages (thread_id, role, content) VALUES ($1, 'user', $2)",
     )
     .bind(thread_id)
-    .bind(json!([{ "type": "text", "text": pedido }]))
+    .bind(Value::Array(blocos))
     .execute(&state.pool)
     .await?;
     let st = state.clone();

@@ -49,6 +49,8 @@ COPY packages/ui/package.json ./packages/ui/
 COPY services/agente/package.json ./services/agente/
 RUN npm ci --omit=dev --workspace=services/agente && npm cache clean --force
 COPY --from=agente /repo/services/agente/dist ./services/agente/dist
+# C4: gerador dos documentos comerciais (modelos, imagens da marca e fontes OFL) usado por gerar_proposta
+COPY services/agente/propostas ./services/agente/propostas
 COPY --from=agente /repo/services/agente/base/BASE.txt ./services/agente/base/BASE.txt
 COPY --from=agente /repo/services/agente/base/DISTILLA_BASE.txt /repo/services/agente/base/DISTILLA_CONHECIMENTO.json ./services/agente/base/
 COPY --from=api /src/target/release/painel-api /usr/local/bin/painel-api
@@ -59,6 +61,7 @@ RUN curl -fsSL https://fly.io/install.sh | FLYCTL_INSTALL=/usr/local sh && flyct
 COPY agentes/grokbot/cli /opt/a2a
 RUN cd /opt/a2a && npm ci --omit=dev && chmod +x bin/a2a.js && ln -s /opt/a2a/bin/a2a.js /usr/local/bin/a2a
 COPY infra/start.sh /usr/local/bin/start-painel
-RUN sed -i "s/$//" /usr/local/bin/start-painel && chmod +x /usr/local/bin/start-painel
+RUN sed -i "s/
+$//" /usr/local/bin/start-painel && chmod +x /usr/local/bin/start-painel
 EXPOSE 8080
 CMD ["start-painel"]

@@ -51,6 +51,8 @@ pub fn rotas() -> Router<AppState> {
         .merge(super::interno_drive::rotas())
         // Clientes, CRM e rotinas (C2)
         .merge(super::clientes::rotas_internas())
+        // Área Proposta do CRM (C4): a versão com o contexto e a entrega do .docx
+        .merge(super::propostas::rotas_internas())
         // Edwin: ver o pedido, gravar os blocos e as etapas
         .merge(super::edwin::rotas_internas())
         // WhatsApp dos sócios (C3): conversas, busca, métricas e o pacote do comercial

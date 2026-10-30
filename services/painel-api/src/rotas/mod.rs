@@ -13,6 +13,7 @@ pub mod interno_repo;
 pub mod metricas;
 pub mod painel;
 pub mod painel_drive;
+pub mod propostas;
 pub mod radio;
 pub mod stream;
 pub mod whatsapp;
@@ -55,6 +56,7 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(painel::rotas())
         .merge(painel_drive::rotas())
         .merge(clientes::rotas())
+        .merge(propostas::rotas())
         .merge(edwin::rotas())
         .merge(frota::rotas())
         .merge(metricas::rotas())

@@ -1,6 +1,6 @@
 # Contrato 09 — Identidade visual e padrões de front-end do painel
 
-> Fonte de verdade da marca: `C:\dev\sintetica_site\app\globals.css` (site v2, **somente leitura**). `SINTETICA_SOLUTIONS-DS.md` do site é a versão anterior e está desatualizado. Método: repositório `C:\dev\aprendizado_frontend` (somente leitura; seus guias em `topicos/` são a receita). Nada de cliente entra na interface.
+> Fonte de verdade da marca: `C:\dev\sintetica_site\app\globals.css` (site v2). `SINTETICA_SOLUTIONS-DS.md` do site é a versão anterior e está desatualizado. Método: repositório `C:\dev\aprendizado_frontend` (seus guias em `topicos/` são a receita). Nada de cliente entra na interface.
 
 ## 1. Tokens que o painel herda (nomes e valores do site)
 | Grupo | Tokens |

@@ -1,5 +1,7 @@
 # Plano mestre do painel A2A
 
+> **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA** (R13).
+
 > Escrito em 2026-10-28 a partir da descrição do Gabriel (mensagem desse dia) e dos MDs do repositório. Não é commitado antes de executar; vira log depois do merge. O que o Gabriel disse vale mais que este texto; o que é **decisão minha** está marcado.
 
 ## 1. O que o painel é
