@@ -33,3 +33,28 @@ Você é o chat do Antigravity da galáxia da frota do painel A2A da Sintetica (
 **Onde não mexer:** `components/pecas/catalogo.ts`, `components/pecas/PecaVisual.tsx`, `scripts/pecas/**`, os arquivos da raiz de `public/painel/galaxia/` (peças e loops), `docs/marca/**`, e no `GalaxiaDaFrota.tsx` nada além do ponto do céu. Se precisar de um campo novo no catálogo (por exemplo, apontar o ícone vetorial), escreva no seu MD que o Claude Code liga.
 
 **Feito quando:** itens 1 a 3 aplicados e conferidos no navegador em 1440 × 900 e 375 × 812; `npm run typecheck` e `npx vitest run` limpos em `apps/painel`; commit e push na `feat/frota-front-antigravity`; MD D1b com a seção "Rodada 2"; memória em `docs/memorias/`. Avise que terminou: o Claude Code junta na `main` e manda a rodada 3.
+
+---
+
+## Atualização da rodada 2 (mandar quando o Claude Code publicar os loops: publicado em `8302cd4`)
+
+> O Gabriel cola o bloco abaixo no mesmo chat do Antigravity, sem parar o que ele já está fazendo.
+
+Atualização do Claude Code: a `main` está em `8302cd4` com o lado dele pronto e conferido no ar. Faça `git fetch origin && git merge origin/main` na `feat/frota-front-antigravity` antes de seguir (não deve dar conflito: ele não mexeu nos seus arquivos).
+
+**O que entrou na `main`:**
+- As cinco peças com a marca do Vega refeitas **em resolução cheia** a partir dos originais do GPT, com **casco sólido** (o metal escuro não deixa estrela passar) e loops do Grok Imagine com alfa (`*-loop.webm`, 720p na origem): `estacao-de-batalha`, `estacao-vega`, `estacao`, `lua`, `nave`. Imagem parada e loop têm o **mesmo enquadramento**.
+- `catalogo.ts` com `loop` e `loopPor: 'grok-imagine'` nas cinco; teste `tests/unit/pecas-visuais.test.tsx` (falha se aparecer loop órfão na pasta ou arquivo faltando).
+- Na galáxia, lua e estação só tocam o loop com o agente trabalhando ou o planeta focado; nave fica parada.
+- Fluxo e scripts: `docs/integracoes/pecas-visuais.md`, `scripts/pecas/README.md` (`fonte_quadrada.py`, `alfa.sh` com máscara do corpo, `maior_objeto.py`, `salvar_do_navegador.py`).
+
+**Correção no item 1 (ícones vetoriais):** desenhe a partir das peças **como estão na tela**, abrindo os `.webp` de `public/painel/galaxia/`:
+- `estacao-vega` **não é a máscara**: é um **anel** atravessado na diagonal pelo **corte lilás**, com o **monograma no núcleo** e dois hangares nas pontas da horizontal.
+- `estacao`: módulo octogonal com o contorno da máscara (escudo com o corte) no centro, **dois painéis lilás inclinados** nas laterais e antenas em cima e embaixo.
+- `estacao-de-batalha`: esfera com a trincheira equatorial e o **monograma no prato** (em cima, à esquerda).
+- `lua`: círculo com o monograma desenhado por crateras em fileira.
+- `nave`: monograma deitado apontando para a direita (barra = asa da frente, pernas = asas traseiras com dois motores).
+
+**Regra para tudo que você gerar daqui em diante:** imagem com fundo transparente pelo mesmo método (`python scripts/pecas/fonte_quadrada.py` se partir de um original de fundo preto; vídeo por `bash scripts/pecas/alfa.sh` com a máscara do corpo), resolução máxima do gerador conferida no arquivo, descritor JSON em `assets-src/galaxia/`. Nada entra no `catalogo.ts` por você: escreva no MD e o Claude Code liga.
+
+Os itens 2 (céu em camadas), 3 (conferência no celular) e 4 (prompt-lens) seguem iguais. Feito quando: o mesmo de antes; avise para o Claude Code juntar.
