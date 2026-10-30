@@ -35,6 +35,7 @@ export const ARQUIVOS_DA_BASE = [
   "docs/integracoes/painel-vega.md",
   "docs/integracoes/geracao-de-midia.md",
   "docs/integracoes/frontend.md",
+  "docs/integracoes/distilla.md",
   "docs/ambiente/INFRAESTRUTURA.md",
   "docs/ambiente/ENV_E_CHAVES.md",
   "docs/ambiente/CHAVES_DE_API_POR_SERVICO.md",

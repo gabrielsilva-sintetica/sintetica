@@ -3,7 +3,8 @@
 // emite `confirmation_request` e ENCERRA o turno; a retomada chega como `action_result`.
 import type Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
-import { blocosDeSistema, controleDeCache, custoUsd, esforcoDoManager, LAYERS, normalizarUso, type LayerName, type Mode } from "./camadas.ts";
+import { blocosDeSistema, custoUsd, esforcoDoManager, LAYERS, normalizarUso, ttlDaCamada, type LayerName, type Mode } from "./camadas.ts";
+import { comMarcadorDeCache, type RenovadorDeCache } from "./cache.ts";
 import { classificarErro, type ClaudePort } from "./claude.ts";
 import type { Config } from "./config.ts";
 import type { DoneMotivo, Emit, ErroCodigo } from "./events.ts";
@@ -41,6 +42,8 @@ export interface Dependencias {
   agora(): Date;
   /** O Distilla (subagente de front-end): BASE dele e índice do repositório. Sem isto, `invocar_distilla` avisa e não roda. */
   distilla?: { base: string; conhecimento: Conhecimento } | undefined;
+  /** Mantém a BASE do Vega e a do Distilla em cache enquanto houver uso (só com TTL de 1 h). */
+  renovador?: RenovadorDeCache | undefined;
 }
 
 // Lista de ferramentas calculada uma vez: mesma ordem e mesmos bytes em toda chamada (cache de prompt).
@@ -62,18 +65,6 @@ function umaLinha(t: string, n = 300): string {
 
 function textoDosBlocos(blocos: readonly Anthropic.ContentBlock[]): string {
   return blocos.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-}
-
-/** Marca o último bloco da última mensagem como ponto de cache (histórico cresce, leitura incremental). Não altera o armazenado. */
-function comMarcadorDeCache(mensagens: Anthropic.MessageParam[], ttl: "5m" | "1h"): Anthropic.MessageParam[] {
-  const ultima = mensagens[mensagens.length - 1];
-  if (!ultima) return mensagens;
-  const blocos: Anthropic.ContentBlockParam[] = typeof ultima.content === "string" ? [{ type: "text", text: ultima.content }] : [...ultima.content];
-  const i = blocos.length - 1;
-  const alvo = blocos[i];
-  if (!alvo || alvo.type === "thinking" || alvo.type === "redacted_thinking") return mensagens;
-  blocos[i] = { ...alvo, cache_control: controleDeCache(ttl) } as Anthropic.ContentBlockParam;
-  return [...mensagens.slice(0, -1), { role: ultima.role, content: blocos }];
 }
 
 async function textoDoUsuario(painel: PainelApi, texto: string, agora: Date): Promise<string> {
@@ -214,7 +205,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
     const params: Anthropic.MessageCreateParamsNonStreaming = {
       model: spec.model,
       max_tokens: spec.maxTokens,
-      system: blocosDeSistema(dep.base, camada, config.cacheTtl),
+      system: blocosDeSistema(dep.base, camada, ttlDaCamada(camada, config.cacheTtl)),
       messages: [{ role: "user", content: mensagem }],
       output_config: { effort: spec.effort },
     };
@@ -296,6 +287,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
       return;
     }
     await registrarCusto("manager", resposta, false);
+    dep.renovador?.usar("vega-manager", { model: manager.model, system: params.system as Anthropic.TextBlockParam[], tools: FERRAMENTAS });
 
     trabalho.push({ role: "assistant", content: resposta.content });
     const usos = resposta.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
@@ -429,6 +421,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
                 signal,
                 podeGastar: () => estado.gastoUsd < teto,
                 registrarCusto: (m) => registrarCusto("manager", m, true, "distilla"),
+                renovador: dep.renovador,
                 emitir: (ev) => emit({ event: "subagent", data: { tool_use_id: idDoUso, agent: "distilla", name: NOME_DO_DISTILLA, ...ev } }),
               },
               p,

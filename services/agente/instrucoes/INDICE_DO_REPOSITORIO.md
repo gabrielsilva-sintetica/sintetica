@@ -11,11 +11,77 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `a2a/referencia/` | 6 |  |
 | `agentes/colab/` | 42 | agentes/colab — a VM do Colab como recurso de todos os agentes |
 | `agentes/cursor/` | 19 | Módulo de Delegação para o Cursor — Sintetica A2A |
+| `agentes/distilla/` | 47 | Aprendizado de Front-End de Sites |
+| `agentes/distilla/agente/` | 2 | agente/ — especificação do futuro agente de otimização front-end/UX |
+| `agentes/distilla/apis/` | 1 | apis/ — APIs abertas úteis para o agente |
+| `agentes/distilla/cli/` | 1 | cli/ — linhas de comando úteis para pesquisa e QA de front-end |
+| `agentes/distilla/continuidade/` | 6 | continuidade/ — o método inteiro, para outro agente continuar de outro lugar |
+| `agentes/distilla/copy/` | 37 | copy/ — índice geral de copywriting e conversão |
+| `agentes/distilla/design/` | 82 | design/ — índice de conceitos (o Pilar 1 do repositório) |
+| `agentes/distilla/docs/` | 32 | docs/ — registros de trabalho |
+| `agentes/distilla/ferramentas/` | 34 | ferramentas/ |
+| `agentes/distilla/instrucoes/` | 6 | instrucoes/ — prompts e briefings para agentes |
+| `agentes/distilla/links/` | 13 | links/ — massas de links por tema |
+| `agentes/distilla/mcp/` | 3 | mcp/ — servidores MCP testados |
+| `agentes/distilla/memorias/` | 2 | memorias/ — como o conhecimento do Distilla já foi aplicado |
+| `agentes/distilla/repos_ref/` | 2 | repos_ref/ |
+| `agentes/distilla/starter_kit/` | 64 | starter_kit/ — kits de partida testados |
+| `agentes/distilla/toolkits/` | 60 | toolkits/ — índice dos kits, scripts e skills do repositório |
+| `agentes/distilla/topicos/` | 37 | topicos/ — guias práticos (o "como fazer") |
 | `agentes/frontend/` | 4 | agentes/frontend — ligação do painel com o repositório de front-end |
 | `agentes/geracao/` | 1 | agentes/geracao — geração de imagem e vídeo na A2A (Gemini, GPT e Grok) |
-| `agentes/grokbot/` | 66 | Grok Bot Kit — Sintetica A2A |
-| `apps/painel/` | 336 | apps/painel — Painel Web A2A Sintetica |
-| `contexto/` | 10 | Contexto da Sintetica |
+| `agentes/grokbot/` | 5 | Grok Bot Kit — Sintetica A2A |
+| `agentes/grokbot/cli/` | 28 | CLI a2a — Grok Bot & Agent Interface |
+| `agentes/grokbot/exemplos/` | 31 | Exemplos de Eventos, Comandos e Chamadas cURL |
+| `agentes/grokbot/frota/` | 8 | `agentes/grokbot/frota/` — frota do Grok (D1) |
+| `agentes/grokbot/rotinas/` | 6 | Rotinas Operacionais do Grok Bot |
+| `agentes/grokbot/scripts/` | 2 | Scripts Operacionais — Grok Bot Kit |
+| `apps/painel/` | 9 | apps/painel — Painel Web A2A Sintetica |
+| `apps/painel/app/` | 47 |  |
+| `apps/painel/components/` | 1 | `apps/painel/components/` — peças de interface do painel que não são de uma tela só |
+| `apps/painel/components/avisos/` | 3 | `components/avisos/` — avisos do painel inteiro |
+| `apps/painel/components/pecas/` | 5 | `apps/painel/components/pecas/` — peças visuais geradas por IA, prontas para qualquer tela |
+| `apps/painel/components/pwa/` | 3 | `components/pwa/` — o painel como aplicativo instalado (PWA) |
+| `apps/painel/components/sons/` | 4 | `components/sons/` — som da plataforma |
+| `apps/painel/components/vega/` | 8 |  |
+| `apps/painel/components/voz/` | 4 | `components/voz/` — a voz do Vega |
+| `apps/painel/features/` | 1 | Features do Painel A2A |
+| `apps/painel/features/agentes/` | 25 | Módulo de Agentes e Contas (`features/agentes`) |
+| `apps/painel/features/auditoria/` | 4 | features/auditoria |
+| `apps/painel/features/chat/` | 33 | features/chat — chat do painel (B9: ligado à API de verdade) |
+| `apps/painel/features/clientes/` | 29 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
+| `apps/painel/features/colab/` | 7 |  |
+| `apps/painel/features/comando/` | 5 | Centro de comando (`features/comando`) |
+| `apps/painel/features/computacao/` | 1 |  |
+| `apps/painel/features/conexoes/` | 12 |  |
+| `apps/painel/features/continuidade/` | 8 |  |
+| `apps/painel/features/custos/` | 9 |  |
+| `apps/painel/features/execucoes/` | 11 | Módulo de Execuções e Eventos (`features/execucoes`) |
+| `apps/painel/features/inicio/` | 4 | `features/inicio/` — página inicial (Galáxia) |
+| `apps/painel/features/projetos/` | 11 | Módulo de Projetos e Demandas (`features/projetos`) |
+| `apps/painel/features/tarefas/` | 15 | Módulo de Tarefas e Kanban (`features/tarefas`) |
+| `apps/painel/features/vega/` | 5 |  |
+| `apps/painel/features/vms/` | 2 |  |
+| `apps/painel/features/workers/` | 2 |  |
+| `apps/painel/lib/` | 31 | `apps/painel/lib/` — base compartilhada das telas |
+| `apps/painel/public/` | 3 | public/ — Ativos Estáticos do Painel |
+| `apps/painel/public/painel/` | 2 | Ativos Visuais do Painel A2A (Sintetica) |
+| `apps/painel/public/painel/agent/` | 13 | Núcleo do Agente (Agent Core) |
+| `apps/painel/public/painel/brand/` | 12 | Marca e Compartilhamento |
+| `apps/painel/public/painel/clientes/` | 85 | public/painel/clientes — peças da seção Clientes (branch C2d) |
+| `apps/painel/public/painel/distilla/` | 3 | public/painel/distilla — peças do Distilla (subagente de front-end do Vega) |
+| `apps/painel/public/painel/galaxia/` | 46 | Peças da galáxia da frota (D1, D1b, D1c) |
+| `apps/painel/public/painel/icons/` | 25 | Ícones SVG da Interface |
+| `apps/painel/public/painel/illustrations/` | 9 | Ilustrações de Estados Vazios |
+| `apps/painel/public/painel/login/` | 9 | Cena de Entrada (Login) |
+| `apps/painel/public/painel/logos/` | 11 | Logos das ferramentas (frota do Grok, D1) |
+| `apps/painel/public/painel/projetos/` | 4 |  |
+| `apps/painel/public/painel/som/` | 7 | `public/painel/som/` — trilhas da plataforma |
+| `apps/painel/public/painel/textures/` | 13 | Texturas e Iluminação |
+| `apps/painel/public/painel/vega/` | 61 | public/painel/vega/ — imagens e vídeo de ambiente do Vega |
+| `apps/painel/scripts/` | 2 | `apps/painel/scripts/` |
+| `apps/painel/tests/` | 56 |  |
+| `contexto/` | 10 | Contexto da Sintetica |
 | `contexto/_insumos/` | 1 |  |
 | `contexto/historico/` | 12 |  |
 | `contexto/projetos/` | 14 |  |
@@ -24,25 +90,44 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `crates/a2a-core/` | 8 | Crate `a2a-core` |
 | `crates/conector-drive/` | 21 | conector-drive |
 | `docs/` | 1 | docs/ |
-| `docs/ambiente/` | 4 | docs/ambiente/ |
+| `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
-| `docs/diario/` | 139 | docs/diario/ |
-| `docs/integracoes/` | 20 | docs/integracoes/ |
+| `docs/diario/` | 247 | docs/diario/ |
+| `docs/integracoes/` | 25 | docs/integracoes/ |
+| `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
+| `docs/memorias/` | 22 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
-| `packages/ui/` | 41 | @painel/ui — Sistema de Design Sintetica |
-| `packages/vega/` | 37 | packages/vega — o agente Vega (`@painel/vega`) |
+| `packages/ui/` | 3 | @painel/ui — Sistema de Design Sintetica |
+| `packages/ui/src/` | 1 |  |
+| `packages/ui/src/components/canvas/` | 8 |  |
+| `packages/ui/src/components/kit/` | 1 |  |
+| `packages/ui/src/components/primitives/` | 19 |  |
+| `packages/ui/src/components/shell/` | 6 |  |
+| `packages/ui/src/lib/` | 3 |  |
+| `packages/ui/src/styles/` | 2 |  |
+| `packages/vega/` | 5 | packages/vega — o agente Vega (`@painel/vega`) |
+| `packages/vega/docs/` | 1 |  |
+| `packages/vega/src/` | 28 |  |
+| `packages/vega/test/` | 6 |  |
 | `painel/` | 2 | painel/ — plano, contratos e prompts de construção do painel A2A |
 | `painel/branches/` | 31 | painel/branches/ — prompts por branch |
 | `painel/contratos/` | 13 | painel/contratos/ — contratos do painel A2A (fonte canônica) |
-| `processo/` | 5 | Processo da Sintetica — índice normativo |
+| `processo/` | 5 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
-| `services/agente/` | 57 | services/agente — laço do chat do painel A2A |
-| `services/painel-api/` | 41 | Serviço `painel-api` |
+| `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
+| `services/agente/base/` | 1 | base — BASE cacheável gerada |
+| `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
+| `services/agente/scripts/` | 4 | scripts — build e medição |
+| `services/agente/src/` | 32 | src — código do serviço do agente |
+| `services/agente/test/` | 20 | test — testes do serviço do agente |
+| `services/painel-api/` | 6 | Serviço `painel-api` |
+| `services/painel-api/src/` | 32 |  |
+| `services/painel-api/tests/` | 16 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 8 | `supabase/migrations/` — migrations do painel |
-| `supabase/scripts/` | 2 | `supabase/scripts/` — ferramentas de migration |
-| `supabase/tests/` | 7 | `supabase/tests/` — testes do banco do painel |
+| `supabase/migrations/` | 26 | `supabase/migrations/` — migrations do painel |
+| `supabase/scripts/` | 3 | `supabase/scripts/` — ferramentas de migration |
+| `supabase/tests/` | 8 | `supabase/tests/` — testes do banco do painel |
 
 Onde começar: `CLAUDE.md` → `processo/00_INDICE.md` → `a2a/00_LEIA_PRIMEIRO.md` → `painel/README.md`. Contratos em `painel/contratos/`; integrações em `docs/integracoes/`; infra e chaves (só nomes) em `docs/ambiente/`.

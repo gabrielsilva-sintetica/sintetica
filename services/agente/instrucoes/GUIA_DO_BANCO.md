@@ -54,3 +54,14 @@ Antes de criar demanda ou tarefa, procure se já existe uma igual (`listar_deman
 - Buckets privados já criados: `evidencias-agentes`, `logs-agentes`, `artefatos-painel`, `continuidade-agentes`. Pelo terminal: `a2a bucket criar|listar|enviar|baixar`.
 - Coluna ou tabela de verdade: migration (acima).
 - Arquivo pesado (vídeo, imagem grande, base) vai para o Google Drive, não para o banco.
+
+### 6.1 Coleções que já existem e como consultar (acesso pronto)
+| Coleção | O que tem | Consulta pronta (`consultar_colecao`) |
+|---|---|---|
+| `memorias` | memórias do projeto (R11) | `tags: ["<projeto>"]`, `order: "desc"` |
+| `componentes` | peças geradas e escolhidas (contrato 11 §3) | `tags: ["<frente>"]` |
+| `conhecimento-frontend` | mapa de design (famílias e conceitos) | `key: "conceito:<slug>"` |
+| `distilla-execucoes` | cada invocação do Distilla (rodadas, custo, falha) | `contains: {"projeto": "<slug>"}`, `order: "desc"`, `limit: 5` |
+| `distilla-atribuicoes` | projetos em que o Distilla entra sozinho | `key: "<slug>"` (ou `atribuir_distilla` para gravar) |
+| `memorias-distilla` | 76 documentos de execução (site da Sintetica e K2CON), texto inteiro | `tags: ["k2con-parceiros"]` ou `["sintetica-site"]` |
+Antes de criar uma coleção nova, `listar_colecoes`: a lista acima é a de 2026-10-30.

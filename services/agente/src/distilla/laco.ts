@@ -4,6 +4,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { controleDeCache, LAYERS } from "../camadas.ts";
+import { comMarcadorDeCache, type RenovadorDeCache } from "../cache.ts";
 import { classificarErro, type ClaudePort } from "../claude.ts";
 import type { SubagenteEvento } from "../events.ts";
 import type { Logger } from "../log.ts";
@@ -146,7 +147,12 @@ export interface AmbienteDoDistilla {
   registrarCusto(msg: Anthropic.Message): Promise<number>;
   podeGastar(): boolean;
   signal?: AbortSignal | undefined;
+  /** Mantém a BASE do Distilla em cache enquanto houver uso. */
+  renovador?: RenovadorDeCache | undefined;
 }
+
+/** O histórico das voltas e o contexto da invocação vivem segundos ou minutos: TTL de 5 min (grava a 1,25x, não 2x). */
+const TTL_DA_INVOCACAO = "5m" as const;
 
 function blocosDeSistema(base: string, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
   const cc = controleDeCache(ttl);
@@ -171,7 +177,11 @@ function resumoDaRodada(e: EntregaDaRodada): string {
   return uma(`${e.foco}${partes.length ? ` — ${partes.join(", ")}` : ""}`, 220);
 }
 
-function textoDoPedido(p: PedidoAoDistilla, rodada: number, total: number, anteriores: EntregaDaRodada[]): string {
+/**
+ * O pedido em dois blocos. O 1º (pedido + contexto do Vega) é igual nas 5 rodadas e vira ponto de cache: as rodadas
+ * 2–5 leem o contexto do cache. O 2º (rodadas anteriores + instrução da rodada) muda a cada rodada.
+ */
+export function blocosDoPedido(p: PedidoAoDistilla, rodada: number, total: number, anteriores: EntregaDaRodada[]): Anthropic.TextBlockParam[] {
   const lente = p.modo === "polimento" ? LENTES[(rodada - 1) % LENTES.length] : null;
   const alvo = [
     p.projeto ? `projeto="${p.projeto}"` : "",
@@ -186,15 +196,21 @@ function textoDoPedido(p: PedidoAoDistilla, rodada: number, total: number, anter
       : p.modo === "plano"
         ? "Modo plano: o plano de front-end desta criação (direção visual, componentes, ordem dos geradores com os prompts prontos, prompt do Antigravity, aceite)."
         : "Modo consulta: responda no campo `resposta` de entregar_rodada, curto e com a fonte.";
-  return [
+  const fixo = [
     `<pedido_do_vega modo="${p.modo}"${alvo ? ` ${alvo}` : ""}>\n${p.missao}\n</pedido_do_vega>`,
     `<contexto_do_vega>\n${p.contexto || "(o Vega não mandou contexto além do pedido; busque no repositório do projeto)"}\n</contexto_do_vega>`,
+  ].join("\n\n");
+  const daRodada = [
     anteriores.length ? `<rodadas_anteriores>\n${JSON.stringify(anteriores)}\n</rodadas_anteriores>` : "",
     instrucao,
     "Termine chamando entregar_rodada.",
   ]
     .filter(Boolean)
     .join("\n\n");
+  return [
+    { type: "text", text: fixo, cache_control: controleDeCache(TTL_DA_INVOCACAO) },
+    { type: "text", text: daRodada },
+  ];
 }
 
 async function executarPropria(amb: AmbienteDoDistilla, nome: string, args: Record<string, unknown>): Promise<{ texto: string; resumo: string }> {
@@ -210,7 +226,7 @@ async function executarPropria(amb: AmbienteDoDistilla, nome: string, args: Reco
 }
 
 async function rodarRodada(amb: AmbienteDoDistilla, pedido: PedidoAoDistilla, rodada: number, total: number, anteriores: EntregaDaRodada[]): Promise<EntregaDaRodada> {
-  const msgs: Anthropic.MessageParam[] = [{ role: "user", content: textoDoPedido(pedido, rodada, total, anteriores) }];
+  const msgs: Anthropic.MessageParam[] = [{ role: "user", content: blocosDoPedido(pedido, rodada, total, anteriores) }];
   let lembrou = false;
   for (let volta = 0; volta <= VOLTAS_POR_RODADA; volta++) {
     if (amb.signal?.aborted) throw new ErroDeFerramenta("A conversa foi interrompida.");
@@ -223,7 +239,8 @@ async function rodarRodada(amb: AmbienteDoDistilla, pedido: PedidoAoDistilla, ro
           max_tokens: MAX_TOKENS,
           system: blocosDeSistema(amb.base, amb.cacheTtl),
           tools: (FERRAMENTAS ??= ferramentasDoDistilla()),
-          messages: msgs,
+          // Pontos de cache: BASE e PAPEL (TTL configurado), o pedido com o contexto e o fim das voltas (5 min) = 4.
+          messages: comMarcadorDeCache(msgs, TTL_DA_INVOCACAO),
           output_config: { effort: "medium" },
         },
         { onText: (t) => amb.emitir({ phase: "text", round: rodada, text: t }) },
@@ -233,6 +250,7 @@ async function rodarRodada(amb: AmbienteDoDistilla, pedido: PedidoAoDistilla, ro
       throw new ErroDeFerramenta(`O Distilla não conseguiu falar com a API do Claude: ${classificarErro(e).message}`);
     }
     await amb.registrarCusto(resposta);
+    amb.renovador?.usar("distilla", { model: MODELO, system: blocosDeSistema(amb.base, amb.cacheTtl), tools: FERRAMENTAS ?? undefined });
     msgs.push({ role: "assistant", content: resposta.content });
     const usos = resposta.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
 

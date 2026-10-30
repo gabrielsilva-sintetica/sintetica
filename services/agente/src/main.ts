@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { RenovadorDeCache } from "./cache.ts";
 import { criarClaude } from "./claude.ts";
 import { carregarConfig } from "./config.ts";
 import { criarLogger, registrarSegredo } from "./log.ts";
@@ -29,7 +30,10 @@ const distilla =
     ? { base: readFileSync(arqBaseD, "utf8"), conhecimento: JSON.parse(readFileSync(arqConhecimento, "utf8")) as Conhecimento }
     : undefined;
 
-const servidor = montarServidor({ config, base, claude: criarClaude(config.anthropicApiKey), log, distilla });
+const claude = criarClaude(config.anthropicApiKey);
+// Renovar só faz sentido com TTL de 1 h (com 5 min seria uma chamada a cada 4 minutos).
+const renovador = config.cacheTtl === "1h" ? new RenovadorDeCache({ claude, log }) : undefined;
+const servidor = montarServidor({ config, base, claude, log, distilla, renovador });
 servidor.listen(config.port, "0.0.0.0", () => {
   log.info("agente_no_ar", {
     porta: config.port,
@@ -43,6 +47,7 @@ servidor.listen(config.port, "0.0.0.0", () => {
 
 function encerrar(): void {
   log.info("encerrando");
+  renovador?.parar();
   servidor.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 25_000).unref();
 }
