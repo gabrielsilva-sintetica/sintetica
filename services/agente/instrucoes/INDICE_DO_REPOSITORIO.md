@@ -96,10 +96,10 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/comercial/` | 27 | docs/comercial/ |
-| `docs/diario/` | 266 | docs/diario/ |
+| `docs/diario/` | 267 | docs/diario/ |
 | `docs/integracoes/` | 29 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 32 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 33 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -121,8 +121,8 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `processo/` | 5 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
-| `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
-| `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
+| `services/agente/base/` | 8 | base — BASE cacheável, versionada e congelada |
+| `services/agente/instrucoes/` | 8 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
 | `services/agente/src/` | 38 | src — código do serviço do agente |
 | `services/agente/test/` | 25 | test — testes do serviço do agente |
@@ -130,7 +130,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/painel-api/src/` | 40 |  |
 | `services/painel-api/tests/` | 19 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 47 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 48 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 9 | `supabase/tests/` — testes do banco do painel |
 

@@ -22,7 +22,7 @@
 | Vídeo | não | plano xAI Super: 1080p no vídeo só de texto; **720p (960×960 em 1:1) no vídeo a partir de imagem** com primeiro e último quadro; 6, 10 ou 15 s, com áudio; várias variações por pedido | Omni ou Veo |
 | API (só referência) | até ~US$ 0,21 por imagem em `max` a 1024×1024 | ~US$ 0,02 por imagem; US$ 0,05 por segundo de vídeo | por imagem, doc do Gemini |
 
-**Resolução máxima sempre**, conferida no arquivo: Gemini em 4K, GPT no máximo do ChatGPT, Grok no máximo do plano. Nunca ampliar. A tabela medida fica em `navegador.md` §6 do kit; quem medir atualiza lá e aqui.
+**Resolução máxima sempre**, conferida no arquivo: Gemini em 4K, GPT no máximo do ChatGPT, Grok no máximo do plano. Depois, upscaling de toda peça no Gemini Pro do navegador (regra do Gabriel, 2026-10-30). A tabela medida fica em `navegador.md` §6 do kit; quem medir atualiza lá e aqui.
 
 ## 3. Falhas conhecidas e o que fazer
 - **Download:** sempre por script, sem clique nem confirmação: compartilhar → link público → `toolkits/geracao-de-imagens/baixar_gerado.sh` (método padrão aprovado pelo Gabriel em 2026-10-28). O Baixar manual pede confirmação no app e para o trabalho.

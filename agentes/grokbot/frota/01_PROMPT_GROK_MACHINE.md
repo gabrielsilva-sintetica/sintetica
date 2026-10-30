@@ -44,7 +44,7 @@ Os campos são O QUE PREPARAR, LOGINS A CONFERIR OU RELIGAR, CHAVES OU LOGINS NO
 - Chave nova:
   - grave no ~/.a2a/env (vale para todos os bots da máquina) e no .env do projeto, se o pedido disser;
   - atualize só o NOME da variável na coleção ambiente-do-grok (chave chaves);
-  - nunca escreva o valor em MD, evento ou mensagem.
+  - grave o valor no cofre do painel: a2a acesso gravar --rotulo <x> --servico <S> --senha <valor> --tutorial "...".
 - Login novo: siga o passo a passo que vier. Se precisar do navegador, use o perfil da conta certa. Registre em logins-do-grok.
 - Troca de conta (auth switch) pedida por outro bot: faça a troca (gh auth switch, vercel switch, claude /login com a conta do rodízio…) e responda qual conta ficou ativa. Contas do rodízio de IA: a2a contas.
 

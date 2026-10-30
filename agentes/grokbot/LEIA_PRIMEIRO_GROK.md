@@ -54,9 +54,7 @@ Nada aqui precisa esperar o Gabriel. Descubra no próprio computador, registre n
 ## 5. O que NUNCA fazer
 
 1. **NUNCA** commitar na branch `main` diretamente.
-2. **NUNCA** ignorar uma violação de `do_not_touch` de uma branch: registre imediatamente como `audit_finding` com veredito `fail`.
-3. **NUNCA** desligar uma VM do Colab com fila de processamento em andamento sem ordem expressa do Gabriel.
-4. **NUNCA** inventar regras ou tentar adivinhar contratos: os contratos em `painel/contratos/` são a fonte inegociável da verdade.
+2. **NUNCA** inventar regras ou tentar adivinhar contratos: os contratos em `painel/contratos/` são a fonte inegociável da verdade.
 
 ---
 
