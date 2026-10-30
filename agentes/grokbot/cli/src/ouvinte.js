@@ -110,6 +110,17 @@ export function leitorDeWebhooks(lerAcesso, agora = () => Date.now()) {
   };
 }
 
+/**
+ * Quem acorda um bot sem webhook próprio (2026-10-30): a chave do webhook de cada rotina só aparece na tela do Cursor,
+ * então nem todo bot tem a sua. O diretor que manda nele acorda e repassa: bot de tarefa -> Task Giver; Cobaia e o resto
+ * -> Grok Machine. Os 4 diretores têm webhook próprio.
+ */
+export function diretorDoBot(cmd) {
+  if (cmd.role === 'task_bot') return 'grok-task-giver';
+  if (['machine', 'task_giver', 'vega_chat', 'vega_retro'].includes(cmd.role)) return null;
+  return 'grok-machine';
+}
+
 /** Acorda a rotina do bot pelo webhook dela (POST com o comando no corpo). */
 export async function chamarWebhook(webhook, cmd, buscar = fetch) {
   const headers = { 'Content-Type': 'application/json' };
@@ -121,7 +132,15 @@ export async function chamarWebhook(webhook, cmd, buscar = fetch) {
     const r = await buscar(webhook.url, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ origem: 'ouvinte-da-fila', comando: cmd.id, agente: cmd.agent, intencao: cmd.intent ?? null, resumo: cmd.resumo ?? '' }),
+      body: JSON.stringify({
+        origem: 'ouvinte-da-fila',
+        comando: cmd.id,
+        agente: cmd.agent,
+        // quando o webhook é do diretor, ele repassa ao bot: "o bot <agente> tem comando novo; mande ele rodar a2a comandos"
+        repassar_para: cmd.repassarPara ?? null,
+        intencao: cmd.intent ?? null,
+        resumo: cmd.resumo ?? '',
+      }),
       signal: AbortSignal.timeout(20_000),
     });
     return { ok: r.ok, codigo: r.status, saida: r.ok ? 'webhook da rotina chamado' : `webhook respondeu ${r.status}` };
@@ -265,6 +284,13 @@ export async function rodarOuvinte({ client, config, host = os.hostname() }) {
       if (modelo) return await rodarDespertar(modelo, cmd);
       const webhook = await webhookDe(cmd.agent);
       if (webhook) return await chamarWebhook(webhook, cmd);
+      // sem webhook próprio: acorda o diretor dele, que repassa
+      const diretor = diretorDoBot(cmd);
+      const doDiretor = diretor ? await webhookDe(diretor) : null;
+      if (doDiretor) {
+        const r = await chamarWebhook(doDiretor, { ...cmd, repassarPara: cmd.agent });
+        return { ...r, saida: `${r.saida} (pelo diretor ${diretor}, que repassa a ${cmd.agent})` };
+      }
       return { ok: true, codigo: 0, saida: 'sem despertar (nem comando nem webhook no cofre): só anotado na caixa' };
     },
   });

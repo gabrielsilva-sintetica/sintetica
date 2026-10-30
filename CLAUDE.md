@@ -10,6 +10,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 5. MD de execução da branch. **Só depois** logs, e por último o repositório.
 
 ## Regras que valem sempre (resumo; o texto completo está em `processo/`)
+- **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13).** Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar.
 - **Pedido exato = pedido fechado.** Pergunta simples ou alvo já indicado: faça só isso (E1).
 - **Não releia o repositório** se um MD responde (E2). Não reescreva arquivo para lê-lo (E10).
 - **Subagentes: nunca sem pedido expresso do Gabriel.** Sempre perguntar; sem ordem, presumir que não (E12).

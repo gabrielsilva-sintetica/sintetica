@@ -92,7 +92,8 @@ AGENTES A ABRIR: <Claude Code · conta | Antigravity | GPT de desktop (Codex CLI
 SUPABASE: A2A_SUPABASE_URL, A2A_SUPABASE_KEY; A2A_AGENT_SLUG = <slug do bot>
 CONEXÕES E CONTAS: <nomes das conexões e rótulos das contas>
 CONTEXTO: <o que o bot precisa saber; links do Drive; memórias do projeto em docs/memorias/>
-REGRAS: sem travas nem confirmação (R10); memória em docs/memorias/ no fim (R11); nomes que batem com o trabalho (R12); repositório de cliente só leitura, salvo pedido do Gabriel
+REGRAS: nenhuma regra que o Gabriel não deu (R13); sem travas nem confirmação (R10); memória em docs/memorias/ no fim (R11); nomes que batem com o trabalho (R12)
+CHEGADA NA HORA: você não faz nada para o bot receber a tarefa rápido. O ouvinte da fila da máquina do Grok vê o comando assim que você o grava e acorda o bot (webhook da rotina dele, ou pelo diretor, que repassa); a rotina de 5 minutos fica só de reserva. Todo bot novo já nasce coberto: não peça ao Gabriel rotina com webhook nem chave para ele.
 REGISTRO: a2a bot registrar --pai grok-task-giver --conversa <thread_id> --projeto <slug> --secao "<seção>"; cada agente aberto com a2a bot agente upsert; progresso a cada 5 min; a2a responder no fim de cada etapa
 FIM: <critério de pronto>
 ```
@@ -191,3 +192,9 @@ Todo projeto novo vira planeta na galáxia sozinho, mas só fica no nível dos o
 - Detalhes da API, dos modelos e do custo: `docs/integracoes/cursor.md`.
 - Ao disparar, o bot registra o Cloud Agent como agente da frota (`cursor_cloud`, ref = id do agente), acompanha a cada 5 minutos e responde com o PR.
 - Chave nova, programa novo ou login novo para o Cursor (ou qualquer serviço): mande ao Grok Machine (4.2). Ele grava e espalha para os bots.
+
+## 9. Edwin: gravações para transcrever
+- O painel manda ao Task Giver (`create_bot`) o pedido "Edwin · transcrição …", com as partes do áudio na ordem.
+- O bot da transcrição baixa todas as partes e junta com `cat` (só a primeira traz o cabeçalho). Transcreve com Workers: Gemini no navegador para o áudio, em pedaços de ~20 min em paralelo se passar do limite, e DeepSeek para revisar. Salva o Doc no Drive do cliente ou do projeto.
+- O bot entrega com `a2a edwin entregar <id> --arquivo t.md --link <Doc> --resumo "…"` e marca as etapas com `a2a edwin etapa <id> --etapa "…"`.
+- Quem planeja as ações é o Edwin, depois da entrega. O bot não decide nada do conteúdo.

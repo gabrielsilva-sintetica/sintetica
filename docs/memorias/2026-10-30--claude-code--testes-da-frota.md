@@ -75,6 +75,8 @@
 
 - Teste do Vega com o Manual de Bordo (conversas `8087fd32-…` e `0ac1be80-…`): planeja certo (frentes, camadas, contas em paralelo, só homologados). Correções feitas: upscaling no Gemini Pro (contrato 11), sem portões de OK do Gabriel (R10 item 7) e métricas sem retratos (`runs.snapshots`). Para testar de novo: login em `POST /v1/painel/auth/login` (PAINEL_LOGIN_USER/SENHA), `POST /v1/painel/chat/threads` e `POST .../threads/<id>/messages` com `{"mode":"chat","text":...}`, dizendo que é teste e sem tarefa.
 
+- **R13, a regra mais importante (palavras do Gabriel, 30/10): NUNCA CRIE REGRAS QUE ELE NÃO FALOU PARA CRIAR.** Só entra regra, proibição ou trava que ele falou ou combinou; achado técnico vira fato; pense no sentido (regra que atrapalha o trabalho é defeito). Está no `CLAUDE.md`, em `processo/01` e no pré-prompt de todo comando. A limpeza está nas Frentes 8 e 9 do T1.
+
 ## 5. Riscos
 - O vault do Grok Bot não exporta senha. O que só existe lá precisa ser digitado de novo pelo Gabriel, uma vez, e vai para o cofre.
 - Limite mensal de uso adicional do Cursor continua "Not set".

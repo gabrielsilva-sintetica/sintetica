@@ -12,6 +12,7 @@ import { useLiveStream } from '../../lib/use-live-stream';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import { VegaNoCabecalho, VegaNoPainel } from './VegaNoPainel';
 import { VegaFlutuante } from '../../components/vega/VegaFlutuante';
+import { EdwinFlutuante } from '../../features/edwin/EdwinFlutuante';
 import { ControleDaTrilha, TrilhaDaPlataforma } from '../../components/sons/Trilha';
 import { avisarVisita, useUsuario } from '../../lib/usuario';
 
@@ -95,6 +96,7 @@ export default function PainelLayout({
           <AlertaDeChaves oculto={pathname === '/comando'} />
           {children}
         </AppShell>
+        <EdwinFlutuante rota={pathname || '/'} />
         {pathname === '/chat' || pathname?.startsWith('/chat/') ? null : <VegaFlutuante rota={pathname || '/'} />}
       </VegaProvider>
     </ToastProvider>

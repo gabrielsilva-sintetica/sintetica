@@ -55,7 +55,7 @@ Tabela viva (estado, quem lê, troca): `docs/ambiente/ENV_E_CHAVES.md`.
 ## Onde estão os valores hoje
 - Arquivo `.env.local` na raiz do worktree da A2 (`C:\dev\Sintetica-wt\painel-supabase\.env.local`). Ignorado pelo Git. Tem cinco linhas: `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF`, `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `SUPABASE_ANON_KEY`.
 - **O worktree some quando a onda for mesclada e limpa.** Antes disso, o Gabriel guarda a senha do banco e a chave de serviço no gerenciador de senhas dele. Se perder: a senha se redefine e as chaves se copiam de novo no painel do Supabase (ver tabela acima). Nada se perde de forma irreversível.
-- Nunca em MD, log, commit, packet, chat ou URL.
+- O valor também fica no cofre do painel (`a2a acesso`); no Git, só o nome (R5).
 
 ## Uso rápido pelos agentes (projetos, demandas, tarefas, coleções, buckets)
 Guia completo (referência única): `docs/integracoes/supabase-guia-de-uso.md`. Resumo:

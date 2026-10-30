@@ -34,6 +34,7 @@ A API Rust (`painel-api`, no Fly.io) **não fica no meio do caminho da escrita d
 ## 1b. Frota do Grok (D1, 2026-10-29)
 - Vários Grok Bots, cada um com o próprio `A2A_AGENT_SLUG`: 4 centrais (`grok-machine`, `grok-task-giver`, `grok-vega-chat`, `grok-vega-retro`), os bots de tarefa (`task_bot`, criados pelo Task Giver) e o Cobaia (`grok-bot-1`, `legacy`, bot de testes). Cada agente que um bot opera é uma linha em `painel.agents` com `parent_agent_id` = o bot, `surface`, `provider`, `project_id`, `external_ref` e `account_label`.
 - Ida: `talk_to_agent` grava `send_message` para o bot que hospeda o agente, com `intent`, `focus`, `reply_to` e `context` (contrato 03). Volta: `post_agent_message` (`a2a responder`) grava em `agent_messages`, na conversa do Vega. Avisos do VEGA Retro: `post_system_notice`.
+- Escuta (30/10/2026): toda rotina "Ciclo A2A <slug>" roda a cada 5 min, e o **ouvinte da fila** (`a2a ouvinte`, CLI 1.11.0, sempre ligado na máquina do Grok) acorda o bot na hora em que o comando chega: pelo webhook da rotina no cofre do painel (`webhook-ciclo-<slug>`, só nos 4 centrais e no Cobaia) ou, para os demais bots, pelo webhook do diretor, que repassa. A função de banco `peek_commands` só lê a fila. Entrega medida: 10 a 20 s (antes, mediana de 97 s). Detalhes em `agentes/grokbot/frota/00_METODO_DA_FROTA.md`, seção "Escuta".
 - Método e prompts: `agentes/grokbot/frota/`. CLI: `a2a bot`, `frota`, `responder`, `conversa`, `falar`, `aviso`, `avisos` (v1.3.0). Lado do Vega: `services/agente/instrucoes/FROTA_DO_GROK.md`.
 
 ## 2. Mapeamento das Rotinas: O que Grava e Onde Aparece na Interface
@@ -92,5 +93,4 @@ Caso o Supabase esteja temporariamente indisponível ou ocorra interrupção de 
 ## 5. Segurança e Gestão de Segredos
 
 - A chave `A2A_SUPABASE_KEY` reside exclusivamente nas variáveis de ambiente do computador do Grok ou no arquivo com permissão restrita `~/.a2a/env`.
-- Contas de IA são referenciadas unicamente por rótulos públicos (`claude-max-1`, `claude-max-2`, etc.), nunca por credenciais ou tokens.
-- O Grok Bot nunca processa dados confidenciais nos resumos nem armazena segredos em artefatos versionados.
+- Logins, senhas e chaves das contas ficam no cofre do painel (`a2a acesso`); nos MDs, as contas aparecem pelo rótulo (`claude-max-1`, `claude-max-2`...).

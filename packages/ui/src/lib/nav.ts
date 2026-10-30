@@ -45,7 +45,7 @@ export function inicioDoPerfil(perfil?: PerfilDoMenu | null): string {
 }
 
 export const NAV_SECTIONS: NavSection[] = [
-  { id: 'inicio', label: 'Início', description: 'A galáxia da frota e a visão geral do sistema' },
+  { id: 'inicio', label: 'Painel', description: 'A galáxia da frota, o centro de comando e o Edwin' },
   { id: 'vega', label: 'Vega', description: 'O agente: conversa, rosto e estados' },
   { id: 'clientes', label: 'Clientes', description: 'Carta comercial, carteira de clientes e esteira do CRM' },
   { id: 'trabalho', label: 'Trabalho', description: 'Projetos, tarefas, execuções e continuidade' },
@@ -70,6 +70,15 @@ export const NAV_ITEMS: NavItem[] = [
     section: 'inicio',
     ready: true,
     description: 'Visão geral do sistema e agentes',
+  },
+  {
+    id: 'edwin',
+    label: 'Edwin',
+    href: '/edwin',
+    iconName: 'audio-lines',
+    section: 'inicio',
+    ready: true,
+    description: 'Gravador de bordo: gravações longas, texto e anexos viram tarefas, CRM, propostas e conversas do Vega',
   },
   {
     id: 'vega',

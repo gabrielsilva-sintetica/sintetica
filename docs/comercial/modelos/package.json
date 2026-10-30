@@ -1,7 +1,0 @@
-{
-  "name": "sintetica-modelos-comerciais",
-  "private": true,
-  "description": "Gerador dos modelos de proposta facilitada e contrato de serviços da SINTETICA (docx)",
-  "scripts": { "gerar": "node gerar.js saida" },
-  "dependencies": { "docx": "^9.15.0" }
-}

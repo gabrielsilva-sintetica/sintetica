@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { executarClientes } from '../src/comandos-clientes.js';
+import { executarEdwin } from '../src/comandos-edwin.js';
 import { executarFrota } from '../src/comandos-frota.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,7 +23,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.10.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.11.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -60,6 +61,9 @@ Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/g
   a2a avisos [--horas 24]
 
 Clientes e CRM (seção Clientes do painel; as mesmas funções da tela e do Vega):
+  a2a edwin ver <id> | listar [--status no_diretor]   pedido do Edwin (gravação do Gabriel) com as partes do áudio
+  a2a edwin etapa <id> --etapa "transcrevendo" [--nota <t>] [--status transcrevendo|erro]
+  a2a edwin entregar <id> --arquivo transcricao.md [--link <url do Doc>] [--resumo <t>]   devolve a transcrição ao Edwin
   a2a cliente upsert <slug> [--nome <n>] [--status prospect|active|paused|former] [--segmento <s>] [--resumo <t>] [--contexto <md>] [--pesquisa <md>] [--drive <id>] [--repos a,b] [--projetos slug1,slug2]
   a2a cliente listar [--status active] [--busca <texto>]
   a2a cliente ver <slug>
@@ -539,6 +543,15 @@ async function handleClientes(command, positional, flags) {
   console.log(JSON.stringify(r.saida, null, 2));
 }
 
+async function handleEdwin(command, positional, flags) {
+  const r = await executarEdwin(command, positional, flags, { client, outbox, config });
+  if (r.exit && r.exit !== 0) {
+    (r.exit === 3 ? console.warn : console.log)(JSON.stringify(r.saida, null, 2));
+    process.exit(r.exit);
+  }
+  console.log(JSON.stringify(r.saida, null, 2));
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes('--help') || args.includes('-h') || args[0] === 'ajuda') {
@@ -547,7 +560,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.10.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.11.0 (Sintetica A2A)');
     process.exit(0);
   }
 
@@ -602,6 +615,9 @@ async function main() {
       case 'cliente':
       case 'crm':
         await handleClientes(command, positional, flags);
+        break;
+      case 'edwin':
+        await handleEdwin(command, positional, flags);
         break;
       case 'bot':
       case 'frota':

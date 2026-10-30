@@ -36,6 +36,10 @@ pub fn iniciar_agendador(state: AppState) {
             if let Err(e) = rodar_vencidas(&state).await {
                 tracing::warn!("agendador de rotinas: {e}");
             }
+            // Edwin: pedido transcrito pelo Diretor vira conversa de planejamento
+            if let Err(e) = crate::rotas::edwin::acordar(&state).await {
+                tracing::warn!("agendador do Edwin: {e}");
+            }
         }
     });
     tracing::info!("agendador de rotinas do Vega ligado (uma volta por minuto)");
@@ -141,13 +145,26 @@ pub async fn disparar_conversa(
     pedido: &str,
     rotina: Option<&str>,
 ) -> Result<Uuid, AppError> {
+    disparar_conversa_com(state, titulo, descricao, pedido, rotina, None).await
+}
+
+/// Igual a `disparar_conversa`, com as opções do turno (ex.: esforço médio nas conversas que só delegam).
+pub async fn disparar_conversa_com(
+    state: &AppState,
+    titulo: &str,
+    descricao: &str,
+    pedido: &str,
+    rotina: Option<&str>,
+    options: Option<serde_json::Value>,
+) -> Result<Uuid, AppError> {
     let titulo_do_dia = format!(
         "{titulo} ({})",
         chrono::Utc::now()
             .with_timezone(&chrono::FixedOffset::west_opt(3 * 3600).expect("fuso de Brasília"))
             .format("%d/%m %H:%M")
     );
-    match chat::abrir_conversa_do_vega(state, &titulo_do_dia, descricao, pedido).await {
+    match chat::abrir_conversa_do_vega_com(state, &titulo_do_dia, descricao, pedido, options).await
+    {
         Ok((thread_id, turno)) => {
             if let Some(slug) = rotina {
                 sqlx::query(

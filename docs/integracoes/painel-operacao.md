@@ -43,7 +43,7 @@ Elas operam dentro da casca Next.js (`apps/painel`) sob proteção de sessão au
   - `cli`: Motores de linha de comando (Grok Bot CLI, Colab Runner Bridge).
   - `webhook`: Endpoints de automação e implantação contínua (Fly.io).
 - **Invariante de Segredos (Contrato 08 §1):**
-  - **NUNCA exibir valores de segredos**. A interface exibe apenas o nome da variável no Vault (`secret_name`, ex.: `ANTHROPIC_API_KEY`) e o indicativo de presença no cofre (`has_vault_secret: true/false`).
+  - A interface mostra o nome da variável no Vault (`secret_name`, ex.: `ANTHROPIC_API_KEY`) e se ela está no cofre (`has_vault_secret`); o valor aparece quando o Gabriel pedir (R10).
 - **Probe Manual:**
   - Ação "Verificar agora" com diálogo de confirmação em duas etapas (UX do tópico 35 de aprendizado frontend) para prevenir execuções acidentais.
   - Gravação do histórico de latência e código de status de resposta.

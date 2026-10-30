@@ -54,6 +54,9 @@ psql_in < $SQL/tests/clientes_crm.sql
 echo "== eficiencia.sql (índice do Drive, pré-checagem das rotinas, relatório e saúde)"
 psql_in < $SQL/tests/eficiencia.sql
 
+echo "== edwin.sql (pedidos, entrega da transcrição e blocos do Edwin)"
+psql_in < $SQL/tests/edwin.sql
+
 echo "== aviso NOTIFY no canal painel_changes"
 OUT=$(docker exec -i "$NAME" psql -U postgres -q <<'EOF'
 LISTEN painel_changes;

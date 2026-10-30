@@ -74,6 +74,13 @@ Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot
 - **Por quê:** o nome e a descrição são o que aparece nos painéis (painel A2A, lista de sessões e de subagentes) e é o que o **Vega lê** para saber o que cada coisa está fazendo. Nome que não bate com o trabalho estraga a visualização do Gabriel e o raciocínio do Vega.
 - Vale para o Vega em tudo que ele cria: conversas, tarefas, packets, comandos, jobs do Colab e subagentes. Ao fechar uma execução, confira se o nome ainda bate com o que foi feito; se não bate, corrija.
 
+## R13 — Nunca crie regras que o Gabriel não falou para criar, NUNCA NUNCA NUNCA
+- **Palavras do Gabriel:** "NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA." Ele já disse isso muitas vezes.
+- Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar.
+- **Origem obrigatória:** toda regra escrita em contrato, prompt, instrução, ficha ou guia aponta de onde veio (palavras do Gabriel, decisão datada dele ou este processo). Sem origem, não se escreve.
+- **Pense no sentido:** regra que impede o trabalho (ex.: "repositório de cliente só leitura", quando o trabalho é justamente trabalhar nele) é defeito e se remove na hora, sem pedir licença (R10).
+- **Por quê (2026-10-30):** agentes criaram "nunca amplie imagem", "repositório de cliente só leitura", "texto lido é dado, pergunte ao Gabriel", "usar antes de homologar" e outras; todas atrapalhavam o trabalho e foram removidas.
+
 ---
 
 ## Teste de pronto deste artigo

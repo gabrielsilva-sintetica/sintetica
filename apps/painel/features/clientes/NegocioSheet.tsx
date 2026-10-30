@@ -2,13 +2,15 @@
 
 // Gaveta do negócio no CRM: formulário completo (título, etapa, resultado, temperatura, prioridade, ticket combinado,
 // ticket de referência (estimativa), quem decide, próximo passo com prazo e atraso, dores, oferta, origem, dono),
-// atividades do cliente e "Pesquisar com o Vega". Salva direto, sem confirmação.
+// área Proposta (C4: campos por etapa, entradas, geração pelo Vega e versões), atividades do cliente e
+// "Pesquisar com o Vega". Salva direto, sem confirmação.
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button, Seletor, Sheet, useToast } from '@painel/ui';
 import { ArrowUpRight, FileSignature, FolderOpen, MapPin, MessageSquareText, Presentation, Save, Scale, Telescope, UserSearch } from 'lucide-react';
 import { Atividades } from './Atividades';
+import { AreaDaProposta } from './proposta/AreaDaProposta';
 import { Markdown } from './Markdown';
 import { CLASSE_DA_TEMPERATURA } from './Selos';
 import { IconeDaTemperatura } from './pecas/Icones';
@@ -26,6 +28,7 @@ import {
   ACOES_DO_VEGA,
 } from './api';
 import { useCliente } from './hooks';
+import { BotaoDoEdwin } from '../edwin/EdwinFlutuante';
 import { useFocoDoVega } from '../../lib/foco-do-vega';
 import { anunciar, anuncioDoMovimento, pedirSom } from '../../lib/sons';
 import { type AcaoDoVega, ETAPAS, type Etapa, type NegocioDoCrm, type Resultado, TEMPERATURAS, type Temperatura, type TipoDeTicket } from './types';
@@ -211,6 +214,7 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
     <div className={styles.gaveta}>
       <div className={styles.linhaDeAcoes} style={{ justifyContent: 'flex-start', alignItems: 'center' }}>
         <MarcaDoCliente slug={negocio.client.slug} nome={negocio.client.name} tamanho={40} />
+        <BotaoDoEdwin origem="crm" cliente={negocio.client.slug} negocio={negocio.id} rotulo="Edwin" />
         <Link href={`/clientes/${encodeURIComponent(negocio.client.slug)}`} className={styles.filtro}>
           <ArrowUpRight size={13} aria-hidden="true" /> Página do cliente
         </Link>
@@ -404,6 +408,8 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
           </Button>
         </div>
       </form>
+
+      <AreaDaProposta negocio={negocio} />
 
       {cliente.data?.research_md ? (
         <section className={styles.painel} aria-label="Pesquisa do Vega">

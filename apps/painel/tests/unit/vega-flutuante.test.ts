@@ -62,7 +62,7 @@ describe('sons da plataforma: composição', () => {
       createGain: no,
       createDelay: no,
     } as unknown as AudioContext;
-    for (const som of ['clique', 'dobra', 'abrir', 'fechar', 'enviar', 'resposta', 'sucesso', 'erro', 'encaixe', 'moeda', 'selecao', 'powerup', 'laser', 'agarrar', 'hiperespaco', 'sonar', 'acaoVega', 'radar', 'carimbo'] as const) {
+    for (const som of ['clique', 'dobra', 'abrir', 'fechar', 'enviar', 'resposta', 'sucesso', 'erro', 'encaixe', 'moeda', 'selecao', 'powerup', 'laser', 'agarrar', 'hiperespaco', 'sonar', 'acaoVega', 'radar', 'carimbo', 'edwinRec', 'edwinParar', 'edwinFita', 'edwinSelo'] as const) {
       const antes = iniciados;
       compor(ctx, som);
       expect(iniciados).toBeGreaterThan(antes);

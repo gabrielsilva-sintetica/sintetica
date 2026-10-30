@@ -53,10 +53,9 @@ Nada aqui precisa esperar o Gabriel. Descubra no próprio computador, registre n
 
 ## 5. O que NUNCA fazer
 
+0. **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA.** Só vale o que o Gabriel falou ou combinou (R13).
 1. **NUNCA** commitar na branch `main` diretamente.
-2. **NUNCA** ignorar uma violação de `do_not_touch` de uma branch: registre imediatamente como `audit_finding` com veredito `fail`.
-3. **NUNCA** desligar uma VM do Colab com fila de processamento em andamento sem ordem expressa do Gabriel.
-4. **NUNCA** inventar regras ou tentar adivinhar contratos: os contratos em `painel/contratos/` são a fonte inegociável da verdade.
+2. **NUNCA** inventar regras ou tentar adivinhar contratos: os contratos em `painel/contratos/` são a fonte inegociável da verdade.
 
 ---
 
@@ -136,3 +135,7 @@ O painel está em **piloto automático**: ação que o agente do chat pede (`des
 - **Cada bot tem o próprio `A2A_AGENT_SLUG`** e só puxa os comandos dele. Todo agente que um bot opera (chat do Claude Code, sessão do Antigravity, Cloud Agent do Cursor, VM, Gemini/ChatGPT/Grok/Claude no navegador, terminal) é registrado com `a2a bot agente upsert` e fica pendurado no bot.
 - Comando com `focus` é para o agente em foco dentro do bot: leve sem mudar o sentido e responda com `a2a responder --comando <id> --texto "..."` (a resposta cai na conversa do Vega). Comando com `intent = notice` é aviso do VEGA Retro: em `update_started`, salve e segure os envios; em `update_done`, `a2a fila reenviar` e siga.
 - Os prompts de cada central estão em `frota/01` a `frota/04`; o modelo do bot de tarefa em `frota/05`; a lista de logins em `frota/06`.
+
+## 10. Edwin (gravações do Gabriel)
+- Quando o pedido "Edwin · transcrição" chegar, baixe as partes do áudio e junte com `cat` na ordem. Transcreva com Workers (Gemini no navegador; DeepSeek para revisar). Entregue com `a2a edwin entregar <id> --arquivo t.md --link <Doc> --resumo "…"` (CLI 1.10.0 em diante).
+- Marque as etapas com `a2a edwin etapa <id> --etapa "transcrevendo"`.
