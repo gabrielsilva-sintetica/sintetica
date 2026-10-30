@@ -13,6 +13,8 @@
 - **VMs e Workers** do Antigravity juntados (`/vms`, `/workers`, `/colab` redireciona), ainda lendo `GET fleet`; a troca para `GET compute` foi pedida no D1e e entra quando ele mandar.
 - **Rádio da galáxia (2026-10-30, madrugada):** de 3x de zoom, o corpo sob o mouse (ou escolhido no toque) fala; passar o mouse ou clicar numa nave abre a conversa da rota. Cada fala num balão em cima de quem fala, o boletim no cartão, a trilha abaixa (`lib/radio.ts`, `features/agentes/frota/RadioDaGalaxia.tsx`). Falas curtas e humanas; a voz bate com a língua do texto (pt; inglês só com `texto_en`; senão fala de droide). Só o elemento sob o mouse para (órbitas por `:has(.alvo:hover)`, nave pelo laço próprio `NaveNaRota`). Sem a rota no ar, fala o dado real encurtado (`humanizar`). Backend pedido à sessão de testes da frota: o Grok escreve os diálogos o tempo todo numa tabela própria, `GET radio/{slug}` e `GET radio/rota/{projeto}`, contrato em `docs/integracoes/painel-radio.md`.
 - **Peças do Vega com a máscara (rodada de 2026-10-30):** estação do Vega, estação de batalha, nave (caça novo), carga e planetas 5 e 6 refeitos no GPT a partir das peças publicadas, com a folha só da máscara; loops novos no Grok (720p) e alfa; ícones vetoriais e a placa do satélite sem marca com a máscara (`logos/vega-mascara.svg`). O sol nunca teve marca. Originais em `_painel_assets_originais/galaxia/{gpt-original,grok}/mascara/`.
+- **Selos reais em todos os planetas (2026-10-30):** K2CON, Áurea Custódia, IOCUS, FENSOR, Via Permuta, Veluna (o V em três partes, `VELUNA.png` do Drive, máscara por `scripts/pecas/marca_veluna.py`), Distilla (emblema próprio, `projetos/distilla.svg`) e o monograma da Sintetica nos dois projetos dela. Origem de cada um em `apps/painel/public/painel/projetos/README.md`. O projeto `aprendizado-frontend` se chama Distilla no banco (migration `20261030200000`).
+- **Rádio v2 no ar:** diálogos reais do VEGA Chat (`painel.radio_falas`), voz pt-BR do Gemini TTS; o front pede o último boletim da última hora e mostra "Canal quieto" sem nada. A release v30 do Fly (de outra sessão, de cópia antiga) tinha tirado o rádio; voltou com deploy da `main` (INFRA-D1-004).
 - **Vega com rosto próprio:** o `VegaMarca` abre como o monograma da Sintetica na primeira aparição de cada página e vira a máscara com o corte (`POSES_ROSTO`, `abertura-da-pagina.ts`); o monograma parado fica só ao lado do nome SINTETICA (`sintetica`). Conferido no ar no comando, no cabeçalho, no botão flutuante e no /vega.
 - **Número das telas** sai da ordem do menu (`numeroDaTela` / `rotuloDaTela` em `packages/ui/src/lib/nav.ts`): tela nova no menu renumera todas.
 
@@ -24,6 +26,8 @@
 - Tarefa importada já concluída (created = completed) distorce o lead time: pedido à sessão de backend para separar.
 
 ## 3. O que aprendi
+- Deploy da API só a partir da `main` atualizada: um deploy de cópia antiga apaga rota de outra sessão sem aviso (o rádio sumiu assim). Depois de publicar, conferir rádio e métricas.
+- Logo de várias cores vira disco no `marca_do_projeto.py`; separar as partes em níveis e com fenda (como na Veluna).
 - O service worker do PWA segura o build antigo: `registration.update()` e recarregar antes de conferir no ar.
 - A primeira captura de tela depois de recarregar pode sair vazia (animação de entrada): tirar outra.
 - Na aba de teste em segundo plano o navegador pausa `requestAnimationFrame`: títulos que se escrevem e contadores ficam no começo ("P", "0"); não é defeito da tela.
