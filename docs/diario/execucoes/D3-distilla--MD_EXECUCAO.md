@@ -10,14 +10,15 @@
 |---|---|---|
 | T1 | Fusão: `git subtree add --prefix=agentes/distilla` do `aprendizado_frontend` (`main` em `150579d`), com histórico | feito (`bb986be`) |
 | T2 | Logo: GPT em dois chats paralelos (A funil, B gota), folha da marca em canvas, escolha da A; download pelo link compartilhado (`scripts/pecas/baixar_link_compartilhado.py`, novo); `fonte_quadrada.py --pasta distilla`; vetor `DistillaMarca` | feito |
-| T3 | Memórias de aplicação: pedido ao Cobaia (`grok-bot-1`, comando `a8efcf74`, coleção `memorias-distilla`); leitura local dos MDs da K2CON e do site da Sintetica | em andamento |
-| T4 | Agente Distilla em `services/agente/src/distilla/`: BASE própria, índice de busca do repositório, laço próprio na API do Claude, polimento 5x, ferramenta `invocar_distilla` do Vega, evento SSE `subagent` | em andamento |
-| T5 | `toolkits/` como pacote do monorepo | pendente |
-| T6 | Chat do Vega: máscara do Vega nas execuções, cartão do subagente com o emblema e as rodadas | pendente |
+| T3 | Memórias de aplicação: o Cobaia (`grok-bot-1`, comando `a8efcf74`) gravou 76 documentos em `memorias-distilla` (site da Sintetica e Portal de Parceiros da K2CON); destiladas em `agentes/distilla/memorias/APLICACOES.md` (rodadas, QA, medidas, erros, tempos) | feito |
+| T4 | Agente Distilla em `services/agente/src/distilla/`: BASE própria (154 mil caracteres), índice BM25 (320 MDs, 3.812 pedaços), laço por rodada com `entregar_rodada`, polimento 5x, `invocar_distilla` e `atribuir_distilla` no Vega, evento SSE `subagent`, guia do Vega §10; a painel-api grava o bloco `execucoes` no histórico | feito (agente 132/132, teste Rust do acumulador) |
+| T5 | `toolkits/` como pacote: `@sintetica/distilla-toolkits` (workspace), comando `npm run distilla:kit -- listar` / `<kit>/<script>` com os kits, as ferramentas de QA e os scripts de peças | feito |
+| T6 | Chat do Vega: `ExecucoesDoVega` (máscara animada ao vivo, passos, recolhe no fim) e `SubagenteCard` (emblema do GPT + vetor pingando, modo, 5 rodadas com a lente, passo, texto ao vivo, entregas); conversa reaberta remonta tudo | feito (painel 391/391, build ok) |
 | T7 | Antigravity em paralelo (D3b): `DistillaDestilando` animado em código | prompt pronto |
 | T8 | Grok Imagine: loop do emblema (depende da fonte publicada) | pendente |
-| T9 | Testes, publicação (push na `main`, Fly e Vercel) e conferência no ar | pendente |
+| T9 | Testes, publicação (push na `main`, Fly e Vercel) e conferência no ar | em andamento (Fly) |
 | T10 | Registros: MDs, memórias, `D1` (T14 feita) | pendente |
 
 ## Histórico
+- 2026-10-30 ~00h15: T3–T6 feitos; `main` juntada (sem conflito); deploy do Fly e push.
 - 2026-10-29 ~23h55: T1 e T2 feitos; pedido ao Cobaia enviado; prompt D3b do Antigravity escrito.
