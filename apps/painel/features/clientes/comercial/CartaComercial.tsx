@@ -259,6 +259,8 @@ export function CartaComercial({ carta, etapas, interacoes, canalGeral, pedidoDo
   const transform = `translate(${cx + pan.x} ${cy + pan.y}) scale(${zoom}) translate(${-cx} ${-cy})`;
   const parado = !visivel || reduzido;
   const etapaPorId = new Map(etapas.map((e) => [e.id, e]));
+  // altura da linha dos rótulos (no retrato as letras são maiores: o desenho fica estreito na tela)
+  const lh = carta.formato === 'retrato' ? 30 : 21;
   const fechado = etapaPorId.get('closed');
   const ganhosNoPorto = carta.naves.filter((n) => n.estado === 'ganho');
 
@@ -324,14 +326,18 @@ export function CartaComercial({ carta, etapas, interacoes, canalGeral, pedidoDo
                   <text className={estilos.portalNome}>
                     <tspan className={estilos.portalNumero}>{String(k + 1).padStart(2, '0')}</tspan> {p.nome}
                   </text>
-                  <text y={24} className={estilos.portalDado}>
+                  <text y={lh * 1.15} className={estilos.portalDado}>
                     {m?.quantidade ?? 0} {m?.quantidade === 1 ? 'nave' : 'naves'}
                     {m && m.valor > 0 ? ` · ${formatarValor(m.valor)}` : ''}
                   </text>
-                  <text y={45} className={estilos.portalDado}>
+                  <text y={lh * 2.15} className={estilos.portalDado}>
                     {m?.diasMedios !== null && m?.diasMedios !== undefined ? `parado ${String(m.diasMedios).replace('.', ',')} d` : 'sem nave parada'}
-                    {m?.passagem !== null && m?.passagem !== undefined ? ` · passagem ${m.passagem}%` : ''}
                   </text>
+                  {m?.passagem !== null && m?.passagem !== undefined ? (
+                    <text y={lh * 3.15} className={estilos.portalDado}>
+                      passagem {m.passagem}%
+                    </text>
+                  ) : null}
                 </g>
               </g>
             );
@@ -346,11 +352,15 @@ export function CartaComercial({ carta, etapas, interacoes, canalGeral, pedidoDo
               <text className={estilos.portalNome}>
                 <tspan className={estilos.portalNumero}>05</tspan> Fechado · Sede da Sintetica
               </text>
-              <text y={24} className={estilos.portalDado}>
+              <text y={lh * 1.15} className={estilos.portalDado}>
                 {fechado?.quantidade ?? 0} {fechado?.quantidade === 1 ? 'ganho' : 'ganhos'}
                 {fechado && fechado.valor > 0 ? ` · ${formatarValor(fechado.valor)}` : ''}
-                {fechado?.passagem !== null && fechado?.passagem !== undefined ? ` · passagem ${fechado.passagem}%` : ''}
               </text>
+              {fechado?.passagem !== null && fechado?.passagem !== undefined ? (
+                <text y={lh * 2.15} className={estilos.portalDado}>
+                  passagem {fechado.passagem}%
+                </text>
+              ) : null}
             </g>
           </g>
 
@@ -382,6 +392,7 @@ export function CartaComercial({ carta, etapas, interacoes, canalGeral, pedidoDo
             <NaveDaCarta
               key={n.id}
               n={n}
+              lh={lh}
               escolhida={escolhaAtual?.tipo === 'nave' && escolhaAtual.nave.id === n.id}
               sobre={sobre === n.id}
               parado={parado}
@@ -425,6 +436,7 @@ export function CartaComercial({ carta, etapas, interacoes, canalGeral, pedidoDo
 
 function NaveDaCarta({
   n,
+  lh,
   escolhida,
   sobre,
   parado,
@@ -432,6 +444,7 @@ function NaveDaCarta({
   aoSobrevoar,
 }: {
   n: Nave;
+  lh: number;
   escolhida: boolean;
   sobre: boolean;
   parado: boolean;
@@ -487,7 +500,7 @@ function NaveDaCarta({
       <text y={abaixo} className={`${estilos.rotuloNave} ${sobre || escolhida ? estilos.rotuloForte : ''}`}>
         {n.nome}
       </text>
-      <text y={abaixo + 18} className={estilos.rotuloValor}>
+      <text y={abaixo + lh * 0.86} className={estilos.rotuloValor}>
         {perdido ? 'perdido' : n.valor > 0 ? n.ticket : 'sem ticket'}
       </text>
     </g>

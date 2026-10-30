@@ -404,6 +404,22 @@
 .naveAtrasada .rotuloValor {
   fill: var(--danger);
 }
+/* no retrato o desenho fica estreito na tela: letras maiores para ler sem zoom */
+.cartaRetrato .portalNome {
+  font-size: 30px;
+}
+.cartaRetrato .portalNumero {
+  font-size: 20px;
+}
+.cartaRetrato .portalDado {
+  font-size: 22px;
+}
+.cartaRetrato .rotuloNave {
+  font-size: 24px;
+}
+.cartaRetrato .rotuloValor {
+  font-size: 19px;
+}
 
 /* fora da tela ou movimento reduzido: tudo parado */
 .carta[data-parado] .fluxo,
@@ -462,6 +478,13 @@
   font-size: 11px;
   color: var(--text-muted);
   pointer-events: none;
+}
+@media (max-width: 640px) {
+  .dica {
+    top: 10px;
+    bottom: auto;
+    max-width: calc(100% - 24px);
+  }
 }
 
 /* balão do rádio (mesma frequência do rádio da galáxia) */
