@@ -16,7 +16,8 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "test:live": "node test/live/rodar-teste-vivo.ts",
     "base:contar": "node scripts/contar-tokens.ts",
-    "cache:atualizar": "node scripts/gerar-indice.mjs && node scripts/montar-base.ts"
+    "cache:atualizar": "node scripts/gerar-indice.mjs && node scripts/montar-base.ts",
+    "memoria:indexar": "node scripts/indexar-memoria.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.133.0",
