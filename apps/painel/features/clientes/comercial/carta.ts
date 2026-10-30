@@ -208,6 +208,8 @@ export interface Portal extends Ponto {
   tamanho: number;
   /** ângulo da rota ao passar pelo portal, em graus (o anel se vira para o trecho seguinte) */
   angulo: number;
+  /** onde fica o rótulo: embaixo (paisagem) ou do lado oposto ao trecho seguinte (retrato, onde a rota desce) */
+  rotulo: 'baixo' | 'esquerda' | 'direita';
 }
 
 export interface Nave extends Ponto {
@@ -328,6 +330,7 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
     y: pts[k]!.y,
     tamanho: g.portal,
     angulo: graus(pts[k]!, pts[k + 1]!),
+    rotulo: formato === 'paisagem' ? 'baixo' : pts[k + 1]!.x > pts[k]!.x ? 'esquerda' : 'direita',
   }));
   const porto = { ...pts[4]!, tamanho: g.porto };
   const doWhats = new Map(

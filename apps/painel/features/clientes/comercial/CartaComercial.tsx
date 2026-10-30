@@ -316,7 +316,11 @@ export function CartaComercial({ carta, etapas, interacoes, canalGeral, pedidoDo
               <g key={p.etapa} data-corpo={`portal:${p.etapa}`} className={`${estilos.portal} ${ativo ? '' : estilos.portalVazio}`} transform={`translate(${p.x} ${p.y})`}>
                 <circle r={T * 0.42} fill="url(#comercial-halo)" className={estilos.portalHalo} />
                 <PecaNoSvg id="portal-de-salto" x={-T / 2} y={-T / 2} largura={T} parada={!ativo || parado} />
-                <g className={estilos.portalRotulo} transform={`translate(0 ${T * 0.56})`}>
+                <g
+                  className={estilos.portalRotulo}
+                  data-lado={p.rotulo}
+                  transform={p.rotulo === 'baixo' ? `translate(0 ${T * 0.56})` : `translate(${(p.rotulo === 'esquerda' ? -1 : 1) * T * 0.46} ${-12})`}
+                >
                   <text className={estilos.portalNome}>
                     <tspan className={estilos.portalNumero}>{String(k + 1).padStart(2, '0')}</tspan> {p.nome}
                   </text>
@@ -440,6 +444,9 @@ function NaveDaCarta({
   const py = (placa.cy - 0.5) * L;
   const logo = LOGOS[n.slug];
   const perdido = n.estado === 'perdido';
+  // o nome vai logo abaixo do casco, que fica mais alto quanto mais a nave aponta para baixo (retrato)
+  const rad = (n.angulo * Math.PI) / 180;
+  const abaixo = Math.abs(Math.sin(rad)) * L * 0.4 + Math.abs(Math.cos(rad)) * L * 0.14 + 16;
   const temperatura = TEMPERATURAS.find((t) => t.id === n.temperatura)?.nome ?? '';
   return (
     <g
@@ -477,10 +484,10 @@ function NaveDaCarta({
         )}
         <rect x={-L * 0.44} y={-L * 0.16} width={L * 0.9} height={L * 0.32} className={estilos.alvo} />
       </g>
-      <text y={L * 0.2 + 12} className={`${estilos.rotuloNave} ${sobre || escolhida ? estilos.rotuloForte : ''}`}>
+      <text y={abaixo} className={`${estilos.rotuloNave} ${sobre || escolhida ? estilos.rotuloForte : ''}`}>
         {n.nome}
       </text>
-      <text y={L * 0.2 + 30} className={estilos.rotuloValor}>
+      <text y={abaixo + 18} className={estilos.rotuloValor}>
         {perdido ? 'perdido' : n.valor > 0 ? n.ticket : 'sem ticket'}
       </text>
     </g>

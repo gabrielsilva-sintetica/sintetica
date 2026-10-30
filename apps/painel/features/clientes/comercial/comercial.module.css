@@ -261,6 +261,12 @@
 .portal text {
   text-anchor: middle;
 }
+.portalRotulo[data-lado='esquerda'] text {
+  text-anchor: end;
+}
+.portalRotulo[data-lado='direita'] text {
+  text-anchor: start;
+}
 .portalNome {
   font-family: var(--font-display);
   font-size: 22px;
