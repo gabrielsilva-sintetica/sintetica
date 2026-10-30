@@ -1,351 +1,215 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import {
-  PageHeader,
-  StatTile,
-  StatusDot,
-  Skeleton,
-  ErrorState, rotuloDaTela } from '@painel/ui';
-import {
-  Cpu,
-  ExternalLink,
-  Layers,
-  GitBranch,
-  Clock,
-  Sparkles,
-  Bot,
-  RefreshCw,
-} from 'lucide-react';
+// Página de VMs (D1e): as máquinas que executam código para a frota — as do Grok, os Cloud Agents do Cursor (inclusive
+// o chat do Origin), as VMs do Colab e as CLIs locais —, como o banco calcula em GET compute?kind=vms. Cada uma com
+// como foi acionada, máquina e GPU, host, repositório e branch, a última execução, quem a opera e o projeto. A aba
+// "Sessões do Colab" mantém o painel do Colab (sessões, jobs e CUs). Nada aqui é inventado: campo sem dado não aparece.
+import React, { useMemo, useState } from 'react';
+import { PageHeader, StatTile, StatusDot, Skeleton, ErrorState, rotuloDaTela } from '@painel/ui';
+import { Cpu, ExternalLink, Layers, GitBranch, Clock, Sparkles, Bot, RefreshCw, Server, Archive } from 'lucide-react';
 import { useFrota } from '../agentes/frota/useFrota';
-import {
-  type AgenteDaFrota,
-  haQuanto,
-  linkDoRef,
-  NOME_DO_STATUS,
-} from '../agentes/frota/frota-api';
+import { haQuanto, NOME_DO_STATUS } from '../agentes/frota/frota-api';
 import { abrirConversaCom } from '../agentes/frota/FrotaPorProjeto';
 import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import { ColabDashboard } from '../colab/ColabDashboard';
+import { duracao } from '../inicio/velocidade';
+import { familiaDaMaquina, NOME_DA_FAMILIA, NOME_DA_VIA, useComputacao, type Familia, type Maquina } from '../computacao/compute-api';
 import estilos from './vms.module.css';
 
-export function ehVM(a: AgenteDaFrota): boolean {
-  if (a.onde === 'cloud_vm' || a.onde === 'colab_vm') return true;
-  if (['colab', 'cursor_cloud', 'cloud_vm'].includes(a.tipo)) return true;
-  if (a.provedor === 'cursor' || a.provedor === 'colab' || a.provedor === 'origin') return true;
-  if (a.ref && (a.ref.includes('origin.cursor.com') || a.ref.includes('colab.google') || a.ref.includes('colab.research.google.com'))) return true;
-  if (a.nome.toLowerCase().includes('vm-') || a.slug.toLowerCase().includes('vm-')) return true;
-  return false;
-}
+type Aba = 'todas' | Familia | 'sessoes';
+const FAMILIAS: Familia[] = ['grok', 'cursor', 'origin', 'colab', 'cli'];
 
-export function categoriaDaVM(a: AgenteDaFrota): 'colab' | 'cursor' | 'origin' | 'outros' {
-  if (a.provedor === 'origin' || a.tipo === 'origin' || (a.ref && a.ref.includes('origin.cursor.com'))) {
-    return 'origin';
-  }
-  if (
-    a.tipo === 'colab' ||
-    a.onde === 'colab_vm' ||
-    a.provedor === 'colab' ||
-    (a.ref && (a.ref.includes('colab.google') || a.ref.includes('colab.research.google.com')))
-  ) {
-    return 'colab';
-  }
-  if (
-    a.tipo === 'cursor_cloud' ||
-    a.provedor === 'cursor' ||
-    (a.tipo === 'cloud_vm' && (a.nome.toLowerCase().includes('cursor') || a.slug.toLowerCase().includes('cursor')))
-  ) {
-    return 'cursor';
-  }
-  return 'outros';
-}
-
-const NOME_DO_PROVEDOR: Record<string, string> = {
-  colab: 'Google Colab',
-  cursor: 'Cursor Cloud',
-  origin: 'Origin do Cursor',
-  outros: 'Nuvem Geral',
+const VARIANTE: Record<Maquina['status'], 'accent' | 'ok' | 'danger' | 'idle'> = {
+  busy: 'accent',
+  online: 'ok',
+  error: 'danger',
+  idle: 'idle',
+  offline: 'idle',
 };
 
+function CartaoDaMaquina({ vm, aoFalar }: { vm: Maquina; aoFalar: (() => void) | null }) {
+  const familia = familiaDaMaquina(vm);
+  const exec = vm.ultimaExecucao;
+  const ferramenta = familia === 'colab' ? 'colab' : familia === 'cursor' || familia === 'origin' ? 'cursor_cloud' : vm.tipo;
+  return (
+    <div className={estilos.cartaoVm} data-aposentada={!!vm.aposentadaEm}>
+      <div>
+        <div className={estilos.topoVm}>
+          <div className={estilos.identidadeVm}>
+            <div className={estilos.iconeProvedor} aria-hidden="true">
+              <LogoDoAgente tipo={ferramenta} provedor={vm.provedor} tamanho={20} />
+            </div>
+            <div className={estilos.titulosVm}>
+              <h3 className={estilos.nomeVm} title={vm.nome}>
+                {vm.nome}
+              </h3>
+              <span className={estilos.subtituloVm}>
+                {NOME_DA_FAMILIA[familia]}
+                {vm.via ? ` · ${NOME_DA_VIA[vm.via]}` : ''}
+              </span>
+            </div>
+          </div>
+          <div className={estilos.estado}>
+            <StatusDot status={VARIANTE[vm.status]} pulse={vm.status === 'busy'} />
+            <span>{vm.aposentadaEm ? 'aposentada' : (NOME_DO_STATUS[vm.status] ?? vm.status)}</span>
+          </div>
+        </div>
+
+        <div className={estilos.corpoVm}>
+          {vm.maquina || vm.gpu || vm.host ? (
+            <p className={estilos.ficha}>
+              <Server size={11} aria-hidden="true" />
+              {[vm.maquina, vm.gpu ? `GPU ${vm.gpu}` : null, vm.host].filter(Boolean).join(' · ')}
+            </p>
+          ) : null}
+          {vm.repo || vm.branch ? (
+            <p className={estilos.ficha}>
+              <GitBranch size={11} aria-hidden="true" />
+              {[vm.repo, vm.branch].filter(Boolean).join(' @ ')}
+            </p>
+          ) : null}
+
+          {exec?.resumo || exec?.estado ? (
+            <div className={estilos.blocoExecucao}>
+              <div className={estilos.execucaoTopo}>
+                <Cpu size={12} aria-hidden="true" />
+                <span>Última execução{exec.estado ? ` · ${exec.estado}` : ''}</span>
+                {exec.duracaoMin !== null ? <em>{duracao(exec.duracaoMin)}</em> : null}
+              </div>
+              {exec.resumo ? <p className={estilos.resumoExecucao}>{exec.resumo}</p> : null}
+            </div>
+          ) : null}
+
+          <div className={estilos.metaLinha}>
+            {vm.projeto ? (
+              <span className={estilos.tagProjeto}>
+                <Layers size={10} aria-hidden="true" />
+                {vm.projeto.nome}
+              </span>
+            ) : null}
+            {vm.pai ? (
+              <span className={estilos.metaItem}>
+                <Bot size={11} aria-hidden="true" />
+                <span>
+                  operada por <strong>{vm.pai.nome}</strong>
+                </span>
+              </span>
+            ) : null}
+            <span className={estilos.metaItem}>
+              <Clock size={11} aria-hidden="true" />
+              <span>{haQuanto(vm.vistoEm)}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className={estilos.rodapeVm}>
+        <div>
+          {vm.link ? (
+            <a href={vm.link} target="_blank" rel="noopener noreferrer" className={estilos.linkRef}>
+              <span>Abrir a máquina</span>
+              <ExternalLink size={11} aria-hidden="true" />
+            </a>
+          ) : vm.ref ? (
+            <span className={estilos.refTexto} title={vm.ref}>
+              {vm.ref}
+            </span>
+          ) : null}
+        </div>
+        {aoFalar ? (
+          <button type="button" className={estilos.botaoFalar} onClick={aoFalar} aria-label={`Falar com o Vega sobre ${vm.nome}`}>
+            <Sparkles size={11} aria-hidden="true" />
+            <span>Falar com o Vega</span>
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function VmsDashboard() {
-  const { frota, carregando, erro, recarregar } = useFrota();
-  const [categoriaAtiva, setCategoriaAtiva] = useState<'todas' | 'colab' | 'cursor' | 'origin' | 'jobs'>('todas');
+  const [aposentadas, setAposentadas] = useState(false);
+  const { dados, carregando, erro, recarregar } = useComputacao('vms', { aposentados: aposentadas });
+  const { frota } = useFrota();
+  const [aba, setAba] = useState<Aba>('todas');
 
-  const todasVms = useMemo(() => {
-    if (!frota?.agentes) return [];
-    return frota.agentes.filter(ehVM);
-  }, [frota]);
-
-  const contagens = useMemo(() => {
-    let colab = 0;
-    let cursor = 0;
-    let origin = 0;
-    let ocupadas = 0;
-    let online = 0;
-
-    for (const v of todasVms) {
-      const cat = categoriaDaVM(v);
-      if (cat === 'colab') colab++;
-      else if (cat === 'cursor') cursor++;
-      else if (cat === 'origin') origin++;
-
-      if (v.status === 'busy' || v.execucao?.estado === 'running') ocupadas++;
-      if (v.status === 'online' || v.status === 'busy') online++;
-    }
-
-    return { colab, cursor, origin, ocupadas, online, total: todasVms.length };
-  }, [todasVms]);
-
-  const vmsFiltradas = useMemo(() => {
-    if (categoriaAtiva === 'todas') return todasVms;
-    if (categoriaAtiva === 'jobs') return [];
-    return todasVms.filter((v) => categoriaDaVM(v) === categoriaAtiva);
-  }, [todasVms, categoriaAtiva]);
+  const maquinas = useMemo(() => dados?.maquinas ?? [], [dados]);
+  const contagem = useMemo(() => {
+    const porFamilia = Object.fromEntries(FAMILIAS.map((f) => [f, 0])) as Record<Familia, number>;
+    for (const m of maquinas) porFamilia[familiaDaMaquina(m)]++;
+    const ativas = maquinas.filter((m) => !m.aposentadaEm);
+    return {
+      porFamilia,
+      total: ativas.length,
+      noAr: ativas.filter((m) => m.status === 'online' || m.status === 'busy').length,
+      trabalhando: ativas.filter((m) => m.status === 'busy').length,
+      comGpu: ativas.filter((m) => m.gpu).length,
+    };
+  }, [maquinas]);
+  const visiveis = aba === 'todas' ? maquinas : aba === 'sessoes' ? [] : maquinas.filter((m) => familiaDaMaquina(m) === aba);
+  const sessoes = dados?.sessoesDoColab ?? [];
 
   return (
     <div className={estilos.tela}>
       <PageHeader
         eyebrow={rotuloDaTela('vms')}
-        title="Máquinas Virtuais"
-        description="Instâncias de computação e VMs operadas pela frota: Google Colab, Cursor Cloud e Origin do Cursor."
+        title="Máquinas virtuais"
+        description="As máquinas que executam código para a frota: as do Grok, o Cursor Cloud e o Origin, o Colab e as CLIs locais."
       />
 
-      {/* Hero: Tiles de métricas rápidas */}
-      <section className={estilos.heroi} aria-label="Métricas de VMs">
-        <StatTile
-          title="Total de VMs"
-          value={contagens.total}
-          subtitle={`${contagens.online} no ar`}
-        />
-        <StatTile
-          title="Em Execução"
-          value={contagens.ocupadas}
-          subtitle={contagens.ocupadas > 0 ? 'Processamento ativo' : 'Prontas para carga'}
-        />
-        <StatTile
-          title="Google Colab"
-          value={contagens.colab}
-          subtitle="GPUs & Compute Units"
-        />
-        <StatTile
-          title="Cursor & Origin"
-          value={contagens.cursor + contagens.origin}
-          subtitle={`${contagens.cursor} Cloud · ${contagens.origin} Origin`}
-        />
+      <section className={estilos.heroi} aria-label="Resumo das máquinas">
+        <StatTile title="Máquinas" value={contagem.total} subtitle={`${contagem.noAr} no ar`} />
+        <StatTile title="Trabalhando agora" value={contagem.trabalhando} subtitle={contagem.trabalhando ? 'executando' : 'nenhuma executando'} />
+        <StatTile title="Cursor e Origin" value={contagem.porFamilia.cursor + contagem.porFamilia.origin} subtitle={`${contagem.porFamilia.cursor} Cloud · ${contagem.porFamilia.origin} Origin`} />
+        <StatTile title="Sessões do Colab" value={sessoes.length} subtitle={contagem.comGpu ? `${contagem.comGpu} máquina(s) com GPU` : 'última de cada sessão'} />
       </section>
 
-      {/* Controles de filtro com s-segmento */}
       <div className={estilos.barraControles}>
         <div className={estilos.segmentoContainer}>
-          <div className="s-segmento" role="tablist" aria-label="Filtro de provedor de VM">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={categoriaAtiva === 'todas'}
-              aria-pressed={categoriaAtiva === 'todas'}
-              onClick={() => setCategoriaAtiva('todas')}
-            >
-              Todas ({contagens.total})
+          <div className="s-segmento" role="group" aria-label="Família das máquinas">
+            <button type="button" aria-pressed={aba === 'todas'} onClick={() => setAba('todas')}>
+              Todas ({maquinas.length})
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={categoriaAtiva === 'colab'}
-              aria-pressed={categoriaAtiva === 'colab'}
-              onClick={() => setCategoriaAtiva('colab')}
-            >
-              Google Colab ({contagens.colab})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={categoriaAtiva === 'cursor'}
-              aria-pressed={categoriaAtiva === 'cursor'}
-              onClick={() => setCategoriaAtiva('cursor')}
-            >
-              Cursor Cloud ({contagens.cursor})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={categoriaAtiva === 'origin'}
-              aria-pressed={categoriaAtiva === 'origin'}
-              onClick={() => setCategoriaAtiva('origin')}
-            >
-              Origin ({contagens.origin})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={categoriaAtiva === 'jobs'}
-              aria-pressed={categoriaAtiva === 'jobs'}
-              onClick={() => setCategoriaAtiva('jobs')}
-            >
-              Sessões Colab & CUs
+            {FAMILIAS.filter((f) => contagem.porFamilia[f] > 0).map((f) => (
+              <button key={f} type="button" aria-pressed={aba === f} onClick={() => setAba(f)}>
+                {NOME_DA_FAMILIA[f]} ({contagem.porFamilia[f]})
+              </button>
+            ))}
+            <button type="button" aria-pressed={aba === 'sessoes'} onClick={() => setAba('sessoes')}>
+              Sessões do Colab e CUs
             </button>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={recarregar}
-          className={estilos.botaoFalar}
-          aria-label="Atualizar lista de VMs"
-        >
-          <RefreshCw size={13} aria-hidden="true" />
-          <span>Atualizar</span>
-        </button>
+        <div className={estilos.acoes}>
+          <button type="button" className={estilos.botaoFalar} aria-pressed={aposentadas} onClick={() => setAposentadas((v) => !v)}>
+            <Archive size={13} aria-hidden="true" />
+            <span>{aposentadas ? 'Esconder aposentadas' : 'Ver aposentadas'}</span>
+          </button>
+          <button type="button" onClick={recarregar} className={estilos.botaoFalar} aria-label="Atualizar as máquinas">
+            <RefreshCw size={13} aria-hidden="true" />
+            <span>Atualizar</span>
+          </button>
+        </div>
       </div>
 
-      {/* Conteúdo principal */}
-      {categoriaAtiva === 'jobs' ? (
+      {aba === 'sessoes' ? (
         <ColabDashboard />
-      ) : carregando ? (
+      ) : carregando && !dados ? (
         <Skeleton style={{ height: '320px', borderRadius: 'var(--radius-lg)' }} />
-      ) : erro ? (
-        <ErrorState
-          title="Erro ao carregar a frota de VMs"
-          message={erro}
-          onRetry={recarregar}
-        />
-      ) : todasVms.length === 0 ? (
+      ) : erro && !dados ? (
+        <ErrorState title="As máquinas não responderam" message={erro} onRetry={recarregar} />
+      ) : visiveis.length === 0 ? (
         <VazioDesenhado
           arte="empty-vms"
-          titulo="Nenhuma máquina virtual ativa"
-          texto="As instâncias do Google Colab, Cursor Cloud e Origin aparecerão aqui quando forem iniciadas pela frota."
-        />
-      ) : vmsFiltradas.length === 0 ? (
-        <VazioDesenhado
-          arte="empty-vms"
-          titulo="Nenhuma máquina nesta categoria"
-          texto="Não há instâncias registradas para este filtro no momento."
+          titulo={maquinas.length ? 'Nenhuma máquina nesta família' : 'Nenhuma máquina registrada'}
+          texto="As máquinas aparecem aqui quando um bot do Grok as registra (a2a bot agente upsert) ou quando executam algo."
         />
       ) : (
-        <div className={estilos.gradeVms} role="region" aria-label="Lista de VMs">
-          {vmsFiltradas.map((vm) => {
-            const cat = categoriaDaVM(vm);
-            const link = linkDoRef(vm.ref);
-            const statusLabel = NOME_DO_STATUS[vm.status] ?? vm.status;
-            const statusVariant =
-              vm.status === 'busy'
-                ? 'accent'
-                : vm.status === 'online'
-                  ? 'ok'
-                  : vm.status === 'error'
-                    ? 'danger'
-                    : 'idle';
-
-            return (
-              <div key={vm.slug} className={estilos.cartaoVm}>
-                <div>
-                  <div className={estilos.topoVm}>
-                    <div className={estilos.identidadeVm}>
-                      <div className={estilos.iconeProvedor} aria-hidden="true">
-                        <LogoDoAgente
-                          tipo={cat === 'colab' ? 'colab' : cat === 'cursor' ? 'cursor_cloud' : vm.tipo}
-                          provedor={vm.provedor}
-                          tamanho={20}
-                        />
-                      </div>
-                      <div className={estilos.titulosVm}>
-                        <h3 className={estilos.nomeVm} title={vm.nome}>
-                          {vm.nome}
-                        </h3>
-                        <span className={estilos.subtituloVm}>
-                          {NOME_DO_PROVEDOR[cat] ?? 'VM'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="inline-flex items-center gap-1.5 font-mono text-[11px]">
-                      <StatusDot
-                        status={statusVariant}
-                        pulse={vm.status === 'busy' || vm.execucao?.estado === 'running'}
-                      />
-                      <span className="text-zinc-400">{statusLabel}</span>
-                    </div>
-                  </div>
-
-                  <div className={estilos.corpoVm} style={{ marginTop: '14px' }}>
-                    {vm.execucao?.resumo && (
-                      <div className={estilos.blocoExecucao}>
-                        <div className="flex items-center gap-1.5 text-purple-300 font-semibold mb-1">
-                          <Cpu size={12} aria-hidden="true" />
-                          <span>Execução atual:</span>
-                        </div>
-                        <p className={estilos.resumoExecucao}>
-                          {vm.execucao.resumo}
-                        </p>
-                        {vm.execucao.branch && (
-                          <div className="flex items-center gap-1 mt-1 text-[10px] text-zinc-400">
-                            <GitBranch size={10} aria-hidden="true" />
-                            <span>{vm.execucao.branch}</span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    <div className={estilos.metaLinha}>
-                      {vm.projeto && (
-                        <span className={estilos.tagProjeto}>
-                          <Layers size={10} aria-hidden="true" />
-                          {vm.projeto.nome}
-                        </span>
-                      )}
-
-                      {vm.pai && (
-                        <span className={estilos.metaItem}>
-                          <Bot size={11} className="text-zinc-400" aria-hidden="true" />
-                          <span>operada por <strong>{vm.pai.nome}</strong></span>
-                        </span>
-                      )}
-
-                      <span className={estilos.metaItem}>
-                        <Clock size={11} className="text-zinc-500" aria-hidden="true" />
-                        <span>{haQuanto(vm.vistoEm)}</span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={estilos.rodapeVm}>
-                  <div>
-                    {link ? (
-                      <a
-                        href={link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={estilos.linkRef}
-                      >
-                        <span>Abrir Máquina</span>
-                        <ExternalLink size={11} aria-hidden="true" />
-                      </a>
-                    ) : vm.ref ? (
-                      <span className={estilos.refTexto} title={vm.ref}>
-                        {vm.ref}
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-mono text-zinc-600">
-                        sem ref externa
-                      </span>
-                    )}
-                  </div>
-
-                  {frota && (
-                    <button
-                      type="button"
-                      className={estilos.botaoFalar}
-                      onClick={() => abrirConversaCom(vm, frota)}
-                      aria-label={`Falar com Vega sobre ${vm.nome}`}
-                    >
-                      <Sparkles size={11} aria-hidden="true" />
-                      <span>Falar com Vega</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
+        <div className={estilos.gradeVms} role="region" aria-label="Máquinas">
+          {visiveis.map((vm) => {
+            const agente = frota?.agentes.find((a) => a.slug === vm.slug);
+            return <CartaoDaMaquina key={vm.slug} vm={vm} aoFalar={agente && frota ? () => abrirConversaCom(agente, frota) : null} />;
           })}
         </div>
       )}

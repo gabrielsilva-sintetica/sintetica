@@ -51,11 +51,15 @@ export default function GalaxiaInicial() {
               <strong>{agora.bots}</strong> bot{agora.bots === 1 ? '' : 's'} de tarefa
             </li>
             <li>
-              <strong>{agora.vms}</strong> VM{agora.vms === 1 ? '' : 's'}
-              {agora.vmsAtivas ? ` · ${agora.vmsAtivas} rodando` : ''}
+              <Link href="/vms">
+                <strong>{agora.vms}</strong> VM{agora.vms === 1 ? '' : 's'}
+                {agora.vmsAtivas ? ` · ${agora.vmsAtivas} rodando` : ''}
+              </Link>
             </li>
             <li>
-              <strong>{agora.workers}</strong> worker{agora.workers === 1 ? '' : 's'} no navegador
+              <Link href="/workers">
+                <strong>{agora.workers}</strong> worker{agora.workers === 1 ? '' : 's'} no navegador
+              </Link>
             </li>
             <li>
               <Link href="/comando">Centro de comando →</Link>

@@ -22,6 +22,8 @@ export interface Velocidade {
   execucoes: {
     terminadas: number;
     ativasAgora: number;
+    /** abertas há mais de 12 h sem sinal: esquecidas, não ativas */
+    esquecidas: number;
     duracaoP50: number | null;
     duracaoP90: number | null;
     porFerramenta: { ferramenta: string; terminadas: number; duracaoP50: number | null }[];
@@ -59,6 +61,7 @@ export function mapearVelocidade(r: unknown): Velocidade {
     execucoes: {
       terminadas: num(e.finished),
       ativasAgora: num(e.active_now),
+      esquecidas: num(e.stale_open),
       duracaoP50: minutos(e.duration_p50_min),
       duracaoP90: minutos(e.duration_p90_min),
       porFerramenta: lista(e.per_tool).map((x) => ({ ferramenta: texto(x.tool), terminadas: num(x.finished), duracaoP50: minutos(x.duration_p50_min) })),

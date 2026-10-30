@@ -1,346 +1,203 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import {
-  PageHeader,
-  StatTile,
-  StatusDot,
-  Skeleton,
-  ErrorState, rotuloDaTela } from '@painel/ui';
-import {
-  AppWindow,
-  ExternalLink,
-  Layers,
-  Clock,
-  Sparkles,
-  Bot,
-  RefreshCw,
-  User,
-  MessageSquare,
-} from 'lucide-react';
+// Página de Workers (D1e): os chats abertos em guias de navegador pelos agentes — o navegador do próprio Grok, o
+// navegador embutido do Claude, os navegadores dos outros agentes —, como o banco calcula em GET compute?kind=workers.
+// Agrupados pelo navegador que o bot gravou; cada um com a ferramenta, a conta, a máquina, a guia, quem o comanda, o
+// projeto e a última troca. Na galáxia eles são os drones de manutenção perto de quem os comanda.
+import React, { useMemo, useState } from 'react';
+import { PageHeader, StatTile, StatusDot, Skeleton, ErrorState, rotuloDaTela } from '@painel/ui';
+import { ExternalLink, Layers, Clock, Sparkles, Bot, RefreshCw, User, MessageSquare, AppWindow, Monitor } from 'lucide-react';
 import { useFrota } from '../agentes/frota/useFrota';
-import {
-  type AgenteDaFrota,
-  haQuanto,
-  linkDoRef,
-  NOME_DO_STATUS,
-  NOME_DO_TIPO,
-} from '../agentes/frota/frota-api';
+import { haQuanto, NOME_DO_STATUS, NOME_DO_TIPO } from '../agentes/frota/frota-api';
 import { abrirConversaCom } from '../agentes/frota/FrotaPorProjeto';
 import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
+import { useComputacao, type Worker } from '../computacao/compute-api';
 import estilos from './workers.module.css';
 
-export function ehWorker(a: AgenteDaFrota): boolean {
-  if (a.onde === 'browser') return true;
-  if (['gpt', 'gemini_web', 'claude_web', 'grok_web', 'chatgpt_web'].includes(a.tipo)) return true;
-  if (a.nome.toLowerCase().includes('worker') || a.slug.toLowerCase().includes('worker')) return true;
-  return false;
-}
+const SEM_NAVEGADOR = 'navegador não informado';
 
-export function categoriaDoWorker(a: AgenteDaFrota): 'grok' | 'claude' | 'outros' {
-  if (a.tipo === 'claude_web' || a.provedor === 'anthropic' || a.nome.toLowerCase().includes('claude')) {
-    return 'claude';
-  }
-  if (a.tipo === 'grok_web' || a.secao === 'grok' || a.provedor === 'xai' || a.pai?.papel === 'machine') {
-    return 'grok';
-  }
-  return 'outros';
-}
-
-const NOME_DO_GRUPO: Record<string, string> = {
-  grok: 'Grok Browser',
-  claude: 'Claude Embedded',
-  outros: 'Agentes Web',
+const VARIANTE: Record<Worker['status'], 'accent' | 'ok' | 'danger' | 'idle'> = {
+  busy: 'accent',
+  online: 'ok',
+  error: 'danger',
+  idle: 'idle',
+  offline: 'idle',
 };
 
+function CartaoDoWorker({ w, aoFalar }: { w: Worker; aoFalar: (() => void) | null }) {
+  return (
+    <div className={estilos.cartaoWorker} data-aposentado={!!w.aposentadoEm}>
+      <div>
+        <div className={estilos.topoWorker}>
+          <div className={estilos.identidadeWorker}>
+            <div className={estilos.iconeNavegador} aria-hidden="true">
+              <LogoDoAgente tipo={w.tipo} provedor={w.provedor} tamanho={22} />
+            </div>
+            <div className={estilos.titulosWorker}>
+              <h3 className={estilos.nomeWorker} title={w.nome}>
+                {w.nome}
+              </h3>
+              <span className={estilos.subtituloWorker}>
+                {NOME_DO_TIPO[w.tipo] ?? w.tipo}
+                {w.conta ? (
+                  <span className={estilos.tagConta}>
+                    <User size={10} aria-hidden="true" />
+                    {w.conta}
+                  </span>
+                ) : null}
+              </span>
+            </div>
+          </div>
+          <div className={estilos.estado}>
+            <StatusDot status={VARIANTE[w.status]} pulse={w.status === 'busy'} />
+            <span>{w.aposentadoEm ? 'aposentado' : (NOME_DO_STATUS[w.status] ?? w.status)}</span>
+          </div>
+        </div>
+
+        <div className={estilos.corpoWorker}>
+          {w.navegador || w.host ? (
+            <p className={estilos.ficha}>
+              <Monitor size={11} aria-hidden="true" />
+              {[w.navegador, w.host].filter(Boolean).join(' · ')}
+            </p>
+          ) : null}
+
+          {w.ultimaMensagem ? (
+            <div className={estilos.balaoMensagem}>
+              <div className={estilos.balaoCabecalho}>
+                <span>
+                  <MessageSquare size={10} aria-hidden="true" /> {w.ultimaMensagem.volta ? 'Do worker' : 'Do painel'}
+                </span>
+                <span>{haQuanto(w.ultimaMensagem.em)}</span>
+              </div>
+              <p className={estilos.balaoTexto}>{w.ultimaMensagem.texto}</p>
+            </div>
+          ) : null}
+
+          <div className={estilos.metaLinha}>
+            {w.projeto ? (
+              <span className={estilos.tagProjeto}>
+                <Layers size={10} aria-hidden="true" />
+                {w.projeto.nome}
+              </span>
+            ) : null}
+            {w.pai ? (
+              <span className={estilos.metaItem}>
+                <Bot size={11} aria-hidden="true" />
+                <span>
+                  comandado por <strong>{w.pai.nome}</strong>
+                </span>
+              </span>
+            ) : null}
+            <span className={estilos.metaItem}>
+              <Clock size={11} aria-hidden="true" />
+              <span>{haQuanto(w.vistoEm)}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className={estilos.rodapeWorker}>
+        <div>
+          {w.guia ? (
+            <a href={w.guia} target="_blank" rel="noopener noreferrer" className={estilos.linkRef}>
+              <AppWindow size={11} aria-hidden="true" />
+              <span>Abrir a guia</span>
+              <ExternalLink size={11} aria-hidden="true" />
+            </a>
+          ) : w.ref ? (
+            <span className={estilos.refTexto} title={w.ref}>
+              {w.ref}
+            </span>
+          ) : null}
+        </div>
+        {aoFalar ? (
+          <button type="button" className={estilos.botaoFalar} onClick={aoFalar} aria-label={`Falar com o Vega sobre ${w.nome}`}>
+            <Sparkles size={11} aria-hidden="true" />
+            <span>Falar com o Vega</span>
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function WorkersDashboard() {
-  const { frota, carregando, erro, recarregar } = useFrota();
-  const [categoriaAtiva, setCategoriaAtiva] = useState<'todos' | 'grok' | 'claude' | 'outros'>('todos');
+  const [aposentados, setAposentados] = useState(false);
+  const { dados, carregando, erro, recarregar } = useComputacao('workers', { aposentados });
+  const { frota } = useFrota();
+  const [navegador, setNavegador] = useState<string>('todos');
 
-  const todosWorkers = useMemo(() => {
-    if (!frota?.agentes) return [];
-    return frota.agentes.filter(ehWorker);
-  }, [frota]);
-
-  const contagens = useMemo(() => {
-    let grok = 0;
-    let claude = 0;
-    let outros = 0;
-    let ocupados = 0;
-    let online = 0;
-    const contas = new Set<string>();
-
-    for (const w of todosWorkers) {
-      const cat = categoriaDoWorker(w);
-      if (cat === 'grok') grok++;
-      else if (cat === 'claude') claude++;
-      else outros++;
-
-      if (w.status === 'busy' || w.execucao?.estado === 'running') ocupados++;
-      if (w.status === 'online' || w.status === 'busy') online++;
-      if (w.conta) contas.add(w.conta);
-    }
-
-    return {
-      grok,
-      claude,
-      outros,
-      ocupados,
-      online,
-      contasTotal: contas.size,
-      total: todosWorkers.length,
-    };
-  }, [todosWorkers]);
-
-  const workersFiltrados = useMemo(() => {
-    if (categoriaAtiva === 'todos') return todosWorkers;
-    return todosWorkers.filter((w) => categoriaDoWorker(w) === categoriaAtiva);
-  }, [todosWorkers, categoriaAtiva]);
+  const workers = useMemo(() => dados?.workers ?? [], [dados]);
+  const navegadores = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const w of workers) m.set(w.navegador ?? SEM_NAVEGADOR, (m.get(w.navegador ?? SEM_NAVEGADOR) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }, [workers]);
+  const ativos = workers.filter((w) => !w.aposentadoEm);
+  const resumo = {
+    total: ativos.length,
+    trabalhando: ativos.filter((w) => w.status === 'busy').length,
+    contas: new Set(ativos.map((w) => w.conta).filter(Boolean)).size,
+    comandantes: new Set(ativos.map((w) => w.pai?.slug).filter(Boolean)).size,
+  };
+  const visiveis = navegador === 'todos' ? workers : workers.filter((w) => (w.navegador ?? SEM_NAVEGADOR) === navegador);
 
   return (
     <div className={estilos.tela}>
       <PageHeader
         eyebrow={rotuloDaTela('workers')}
-        title="Workers & Sessões Web"
-        description="Sessões de navegador e automações web operadas pelo Grok, Claude e agentes conectados."
+        title="Workers"
+        description="Os chats abertos em guias de navegador pelos agentes: o navegador do Grok, o embutido do Claude e os dos outros agentes."
       />
 
-      {/* Hero: Tiles de métricas rápidas */}
-      <section className={estilos.heroi} aria-label="Métricas de Workers">
-        <StatTile
-          title="Total de Workers"
-          value={contagens.total}
-          subtitle={`${contagens.online} no ar`}
-        />
-        <StatTile
-          title="Em Execução"
-          value={contagens.ocupados}
-          subtitle={contagens.ocupados > 0 ? 'Sessões ativas' : 'Sessões prontas'}
-        />
-        <StatTile
-          title="Contas Ativas"
-          value={contagens.contasTotal}
-          subtitle="Identidades de IA"
-        />
-        <StatTile
-          title="Grok & Claude"
-          value={contagens.grok + contagens.claude}
-          subtitle={`${contagens.grok} Grok · ${contagens.claude} Claude`}
-        />
+      <section className={estilos.heroi} aria-label="Resumo dos workers">
+        <StatTile title="Workers" value={resumo.total} subtitle={`${navegadores.length} navegador(es)`} />
+        <StatTile title="Trabalhando agora" value={resumo.trabalhando} subtitle={resumo.trabalhando ? 'em conversa' : 'nenhum em conversa'} />
+        <StatTile title="Contas" value={resumo.contas} subtitle="rótulos das contas em uso" />
+        <StatTile title="Comandantes" value={resumo.comandantes} subtitle="bots e sessões que comandam" />
       </section>
 
-      {/* Controles de filtro com s-segmento */}
       <div className={estilos.barraControles}>
         <div className={estilos.segmentoContainer}>
-          <div className="s-segmento" role="tablist" aria-label="Filtro de navegador de Worker">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={categoriaAtiva === 'todos'}
-              aria-pressed={categoriaAtiva === 'todos'}
-              onClick={() => setCategoriaAtiva('todos')}
-            >
-              Todos ({contagens.total})
+          <div className="s-segmento" role="group" aria-label="Navegador dos workers">
+            <button type="button" aria-pressed={navegador === 'todos'} onClick={() => setNavegador('todos')}>
+              Todos ({workers.length})
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={categoriaAtiva === 'grok'}
-              aria-pressed={categoriaAtiva === 'grok'}
-              onClick={() => setCategoriaAtiva('grok')}
-            >
-              Grok Browser ({contagens.grok})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={categoriaAtiva === 'claude'}
-              aria-pressed={categoriaAtiva === 'claude'}
-              onClick={() => setCategoriaAtiva('claude')}
-            >
-              Claude Embedded ({contagens.claude})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={categoriaAtiva === 'outros'}
-              aria-pressed={categoriaAtiva === 'outros'}
-              onClick={() => setCategoriaAtiva('outros')}
-            >
-              Outros Navegadores ({contagens.outros})
-            </button>
+            {navegadores.map(([nome, n]) => (
+              <button key={nome} type="button" aria-pressed={navegador === nome} onClick={() => setNavegador(nome)}>
+                {nome} ({n})
+              </button>
+            ))}
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={recarregar}
-          className={estilos.botaoFalar}
-          aria-label="Atualizar lista de workers"
-        >
-          <RefreshCw size={13} aria-hidden="true" />
-          <span>Atualizar</span>
-        </button>
+        <div className={estilos.acoes}>
+          <button type="button" className={estilos.botaoFalar} aria-pressed={aposentados} onClick={() => setAposentados((v) => !v)}>
+            <span>{aposentados ? 'Esconder aposentados' : 'Ver aposentados'}</span>
+          </button>
+          <button type="button" onClick={recarregar} className={estilos.botaoFalar} aria-label="Atualizar os workers">
+            <RefreshCw size={13} aria-hidden="true" />
+            <span>Atualizar</span>
+          </button>
+        </div>
       </div>
 
-      {/* Conteúdo principal */}
-      {carregando ? (
+      {carregando && !dados ? (
         <Skeleton style={{ height: '320px', borderRadius: 'var(--radius-lg)' }} />
-      ) : erro ? (
-        <ErrorState
-          title="Erro ao carregar a frota de workers"
-          message={erro}
-          onRetry={recarregar}
-        />
-      ) : todosWorkers.length === 0 ? (
+      ) : erro && !dados ? (
+        <ErrorState title="Os workers não responderam" message={erro} onRetry={recarregar} />
+      ) : visiveis.length === 0 ? (
         <VazioDesenhado
           arte="empty-workers"
-          titulo="Nenhum worker de navegador ativo"
-          texto="As sessões de navegador do Grok, Claude e agentes web aparecerão aqui quando forem acionadas."
-        />
-      ) : workersFiltrados.length === 0 ? (
-        <VazioDesenhado
-          arte="empty-workers"
-          titulo="Nenhum worker nesta categoria"
-          texto="Não há sessões de navegador registradas para este filtro no momento."
+          titulo={workers.length ? 'Nenhum worker neste navegador' : 'Nenhum worker registrado'}
+          texto="Um worker aparece quando um agente abre um chat numa guia e o registra (a2a worker upsert)."
         />
       ) : (
-        <div className={estilos.gradeWorkers} role="region" aria-label="Lista de workers">
-          {workersFiltrados.map((worker) => {
-            const cat = categoriaDoWorker(worker);
-            const link = linkDoRef(worker.ref);
-            const statusLabel = NOME_DO_STATUS[worker.status] ?? worker.status;
-            const statusVariant =
-              worker.status === 'busy'
-                ? 'accent'
-                : worker.status === 'online'
-                  ? 'ok'
-                  : worker.status === 'error'
-                    ? 'danger'
-                    : 'idle';
-
-            return (
-              <div key={worker.slug} className={estilos.cartaoWorker}>
-                <div>
-                  <div className={estilos.topoWorker}>
-                    <div className={estilos.identidadeWorker}>
-                      <div className={estilos.iconeNavegador} aria-hidden="true">
-                        <LogoDoAgente
-                          tipo={worker.tipo}
-                          provedor={worker.provedor}
-                          tamanho={22}
-                        />
-                      </div>
-                      <div className={estilos.titulosWorker}>
-                        <h3 className={estilos.nomeWorker} title={worker.nome}>
-                          {worker.nome}
-                        </h3>
-                        {worker.conta ? (
-                          <span className={estilos.tagConta}>
-                            <User size={10} aria-hidden="true" />
-                            <span>{worker.conta}</span>
-                          </span>
-                        ) : (
-                          <span className="font-mono text-[11px] text-zinc-400">
-                            {NOME_DO_GRUPO[cat] ?? NOME_DO_TIPO[worker.tipo] ?? 'Navegador'}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="inline-flex items-center gap-1.5 font-mono text-[11px]">
-                      <StatusDot
-                        status={statusVariant}
-                        pulse={worker.status === 'busy' || worker.execucao?.estado === 'running'}
-                      />
-                      <span className="text-zinc-400">{statusLabel}</span>
-                    </div>
-                  </div>
-
-                  <div className={estilos.corpoWorker} style={{ marginTop: '14px' }}>
-                    {worker.ultimaMensagem && (
-                      <div className={estilos.balaoMensagem}>
-                        <div className={estilos.balaoCabecalho}>
-                          <span className="flex items-center gap-1">
-                            <MessageSquare size={10} aria-hidden="true" />
-                            <span>{worker.ultimaMensagem.volta ? 'Do agente' : 'Do painel'}</span>
-                          </span>
-                          <span>{haQuanto(worker.ultimaMensagem.em)}</span>
-                        </div>
-                        <p className={estilos.balaoTexto}>
-                          {worker.ultimaMensagem.texto}
-                        </p>
-                      </div>
-                    )}
-
-                    {worker.execucao?.resumo && (
-                      <div className={estilos.blocoExecucao}>
-                        <span className="text-sky-300 font-semibold block mb-0.5">Ação em curso:</span>
-                        <p className={estilos.resumoExecucao}>{worker.execucao.resumo}</p>
-                      </div>
-                    )}
-
-                    <div className={estilos.metaLinha}>
-                      {worker.projeto && (
-                        <span className={estilos.tagProjeto}>
-                          <Layers size={10} aria-hidden="true" />
-                          {worker.projeto.nome}
-                        </span>
-                      )}
-
-                      {worker.pai && (
-                        <span className={estilos.metaItem}>
-                          <Bot size={11} className="text-zinc-400" aria-hidden="true" />
-                          <span>operado por <strong>{worker.pai.nome}</strong></span>
-                        </span>
-                      )}
-
-                      <span className={estilos.metaItem}>
-                        <Clock size={11} className="text-zinc-500" aria-hidden="true" />
-                        <span>{haQuanto(worker.vistoEm)}</span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className={estilos.rodapeWorker}>
-                  <div>
-                    {link ? (
-                      <a
-                        href={link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={estilos.linkRef}
-                      >
-                        <span>Abrir Aba</span>
-                        <ExternalLink size={11} aria-hidden="true" />
-                      </a>
-                    ) : worker.ref ? (
-                      <span className={estilos.refTexto} title={worker.ref}>
-                        {worker.ref}
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-mono text-zinc-600">
-                        sessão interna
-                      </span>
-                    )}
-                  </div>
-
-                  {frota && (
-                    <button
-                      type="button"
-                      className={estilos.botaoFalar}
-                      onClick={() => abrirConversaCom(worker, frota)}
-                      aria-label={`Falar com Vega sobre ${worker.nome}`}
-                    >
-                      <Sparkles size={11} aria-hidden="true" />
-                      <span>Falar com Vega</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
+        <div className={estilos.gradeWorkers} role="region" aria-label="Workers">
+          {visiveis.map((w) => {
+            const agente = frota?.agentes.find((a) => a.slug === w.slug);
+            return <CartaoDoWorker key={w.slug} w={w} aoFalar={agente && frota ? () => abrirConversaCom(agente, frota) : null} />;
           })}
         </div>
       )}
