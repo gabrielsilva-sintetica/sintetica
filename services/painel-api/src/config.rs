@@ -116,6 +116,54 @@ impl ChecagemEnv {
     }
 }
 
+/// Rádio da galáxia (`GET /v1/painel/radio/{slug}`): texto e voz pelo Gemini **gratuito** e áudio no Storage do Supabase.
+/// Sem `GEMINI_API_KEY` o rádio monta a transmissão direto dos dados, sem IA e sem áudio (nunca panic).
+#[derive(Clone, Default)]
+pub struct RadioEnv {
+    pub gemini_api_key: Option<String>,
+    /// `GEMINI_API_URL` (só muda nos testes, que usam um Gemini falso).
+    pub gemini_api_url: String,
+    /// `GEMINI_RADIO_MODELOS`: modelos de texto em ordem de tentativa (separados por vírgula).
+    pub modelos_texto: Vec<String>,
+    /// `GEMINI_RADIO_VOZ`: modelo de voz (TTS com até 2 vozes).
+    pub modelo_voz: String,
+    /// Storage do Supabase (`SUPABASE_URL`/`A2A_SUPABASE_URL` e `SUPABASE_SERVICE_KEY`/`A2A_SUPABASE_KEY`). Sem ele, sem áudio.
+    pub storage_url: Option<String>,
+    pub storage_key: Option<String>,
+}
+
+impl std::fmt::Debug for RadioEnv {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RadioEnv")
+            .field("gemini", &self.gemini_api_key.is_some())
+            .field("modelos_texto", &self.modelos_texto)
+            .field("modelo_voz", &self.modelo_voz)
+            .field("storage", &self.storage_url.is_some())
+            .finish()
+    }
+}
+
+impl RadioEnv {
+    pub fn carregar() -> Self {
+        Self {
+            gemini_api_key: var_opcional("GEMINI_API_KEY"),
+            gemini_api_url: url_ou("GEMINI_API_URL", "https://generativelanguage.googleapis.com"),
+            modelos_texto: var_opcional("GEMINI_RADIO_MODELOS")
+                .unwrap_or_else(|| "gemini-3.5-flash-lite,gemini-3.5-flash".to_string())
+                .split(',')
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect(),
+            modelo_voz: var_opcional("GEMINI_RADIO_VOZ")
+                .unwrap_or_else(|| "gemini-2.5-flash-preview-tts".to_string()),
+            storage_url: var_opcional("SUPABASE_URL")
+                .or_else(|| var_opcional("A2A_SUPABASE_URL"))
+                .map(|u| u.trim_end_matches('/').to_string()),
+            storage_key: var_opcional("SUPABASE_SERVICE_KEY").or_else(|| var_opcional("A2A_SUPABASE_KEY")),
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct Config {
     pub database_url: String,
@@ -139,6 +187,8 @@ pub struct Config {
     pub drive: DriveEnv,
     /// Endereços padrão da verificação de conexões (`POST /v1/painel/connections/{slug}/check`).
     pub checagem: ChecagemEnv,
+    /// Rádio da galáxia (Gemini gratuito e Storage).
+    pub radio: RadioEnv,
     pub host: String,
     pub port: u16,
 }
@@ -228,6 +278,7 @@ impl Config {
             autoaprovar,
             drive: DriveEnv::carregar(),
             checagem: ChecagemEnv::carregar(),
+            radio: RadioEnv::carregar(),
             host,
             port,
         }

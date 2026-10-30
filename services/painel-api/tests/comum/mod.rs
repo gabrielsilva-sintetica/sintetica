@@ -53,6 +53,8 @@ pub struct Opcoes {
     /// `PAINEL_REPOS_PERMITIDOS`; sem isso vale o padrão (`*`).
     pub repos: Option<Vec<String>>,
     pub drive: Option<DriveEnv>,
+    /// Rádio: Gemini e Storage falsos. Sem isso o rádio roda sem IA e sem áudio.
+    pub radio: Option<painel_api::config::RadioEnv>,
 }
 
 /// API com o serviço do agente (falso) em `agente_url`.
@@ -119,6 +121,7 @@ async fn montar(trava: Trava, o: Opcoes) -> Api {
         config.repos_permitidos = r;
     }
     config.drive = o.drive.unwrap_or_default();
+    config.radio = o.radio.unwrap_or_default();
     let pool = PgPoolOptions::new()
         .max_connections(4)
         .acquire_timeout(Duration::from_secs(10))

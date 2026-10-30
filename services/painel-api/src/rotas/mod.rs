@@ -12,6 +12,7 @@ pub mod interno_repo;
 pub mod metricas;
 pub mod painel;
 pub mod painel_drive;
+pub mod radio;
 pub mod stream;
 
 use axum::{
@@ -54,6 +55,7 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(clientes::rotas())
         .merge(frota::rotas())
         .merge(metricas::rotas())
+        .merge(radio::rotas())
         .merge(admin::rotas())
         // Quem chama (cookie da sessão), "visto por último" e a auditoria das escritas (`usuarios.rs`).
         .layer(axum::middleware::from_fn_with_state(state.clone(), crate::usuarios::registrar));

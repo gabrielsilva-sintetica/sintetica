@@ -21,7 +21,7 @@ Tudo o que você instala ou religa fica registrado no Supabase.
    - docs/integracoes/cursor.md.
    Instale ou atualize a CLI: cd agentes/grokbot/cli && npm install && npm link (versão 1.3.1 ou maior).
 3. Registre-se: a2a bot registrar --papel machine --nome "Grok Machine" --secao "Painel de Controle VEGA" --ref <link deste bot>.
-4. Inventário da máquina. Sistema, pastas, e versões de node, npm, git, gh, python, uv, wsl, colab, claude (Claude Code), agy (Antigravity), cursor/agent (Cursor CLI), vercel, supabase, flyctl, gcloud, extensões do VS Code e do Cursor, MCPs configurados e navegadores. Grave com:
+4. Inventário da máquina. Sistema, pastas, e versões de node, npm, git, gh, python, uv, wsl, colab, claude (Claude Code), agy (Antigravity), cursor/agent (Cursor CLI), codex (GPT de desktop, logado com o ChatGPT), vercel, supabase, flyctl, gcloud, extensões do VS Code e do Cursor, MCPs configurados e navegadores. Grave com:
    a2a registro gravar ambiente-do-grok --chave ferramentas --dados '{…}' --criar-colecao
 5. Documento de logins. Crie a coleção logins-do-grok no Supabase, uma chave por serviço e conta, a partir da lista do 06_LOGINS_DA_MAQUINA.md. Mantenha também o arquivo local ~/.grok-machine/LOGINS.md, que você lê todo dia. Em cada linha:
    - serviço, rótulo da conta, como conferir (comando) e como religar;

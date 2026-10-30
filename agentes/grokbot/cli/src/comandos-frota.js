@@ -14,6 +14,8 @@
 //   a2a avisos [--horas <n>]
 //   a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|claude_web|other --nome "<título do chat>" --url <guia>
 //             --navegador "<Chrome do Grok…>" [--host <máquina>] [--comandante <slug>] [--conta <rótulo>] [--projeto <slug>] [--aposentar]
+//   a2a radio pendentes [--minutos 5]            (corpos e rotas com tráfego novo, com os dados, para escrever o rádio)
+//   a2a radio gravar --json '{"de":"<slug>","para":"<slug|vazio>","projeto":"<slug>","falas":[{"quem","texto","texto_en"}]}'
 //   a2a metricas [--dias 7]                      (velocidade: mediana e p90 de tarefas, execuções, packets e demandas)
 //   a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id>
 //             [--inicio <ISO>] [--pegou <ISO>] [--fim <ISO>]   (horário real de início e fim)
@@ -23,7 +25,7 @@
 import { ErroDeUso } from './dados.js';
 import { escrever, lerEntradaBase } from './comandos-dados.js';
 
-export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker']);
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio']);
 
 const texto = (flags, nome) => {
   const v = flags[nome];
@@ -152,6 +154,23 @@ async function worker(ctx, positional, flags) {
   return await escrever(ctx, 'upsert_worker', p, (x) => ctx.client.upsertWorker(x));
 }
 
+/** Rádio da galáxia: o que escrever (pendentes) e gravar o diálogo (falas curtas em pt-BR e inglês). */
+async function radio(ctx, positional, flags) {
+  const [, acao] = positional;
+  if (acao === 'pendentes') {
+    const m = texto(flags, 'minutos');
+    return { saida: await ctx.client.radioPendentes(m ? { minutos: Number(m) } : {}) };
+  }
+  if (acao === 'gravar') {
+    const p = mapear(await lerEntradaBase(flags, positional), flags, { de: 'de', para: 'para', projeto: 'projeto', resumo: 'resumo' });
+    if (!p.de) throw new ErroDeUso('Informe "de" (slug do corpo ou de quem chamou).');
+    if (!Array.isArray(p.falas) || p.falas.length === 0) throw new ErroDeUso('Informe "falas": [{"quem","texto","texto_en"}] (1 a 4) no --json ou --arquivo.');
+    p.autor = p.autor ?? ctx.config.agentSlug;
+    return await escrever(ctx, 'radio_gravar', p, (x) => ctx.client.radioGravar(x));
+  }
+  throw new ErroDeUso(`Uso: a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{"de":"<slug>","falas":[{"quem":"<slug>","texto":"...","texto_en":"..."}]}'`);
+}
+
 async function metricas(ctx, flags) {
   const d = texto(flags, 'dias');
   const dias = d === undefined ? 7 : Number(d);
@@ -175,6 +194,8 @@ export async function executarFrota(comando, positional, flags, ctx) {
       return await metricas(ctx, flags);
     case 'worker':
       return await worker(ctx, positional, flags);
+    case 'radio':
+      return await radio(ctx, positional, flags);
     case 'tempo':
       return await tempo(ctx, positional, flags);
     case 'bot':

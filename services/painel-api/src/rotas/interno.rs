@@ -55,6 +55,8 @@ pub fn rotas() -> Router<AppState> {
         .merge(super::frota::rotas_internas())
         // Métricas de velocidade (tarefas, execuções, packets, demandas)
         .merge(super::metricas::rotas_internas())
+        // Rádio da galáxia
+        .merge(super::radio::rotas_internas())
 }
 
 // ---------------------------------------------------------------- credencial

@@ -36,6 +36,14 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 | M6 | Teste de Worker de ponta a ponta | **passou** (comandos 39 e 40). O bot abriu um chat do Grok na web, "Definição de lead time em gestão de tarefas", no Chromium do desktop dele, e o registrou com `a2a worker`. O painel mandou uma mensagem focada no worker: ela foi ao bot, o bot levou ao chat e a resposta voltou na conversa focada (`done`). Depois o worker foi aposentado |
 | M7 | Mesmo nome com outro ref não sobrescreve agente (`20261030050000`) | no ar; achado do bot de testes |
 
+## Frente 3: rádio da galáxia, peças da constelação e GPT de desktop (branch `claude/radio-da-frota`)
+| # | Tópico | Estado |
+|---|---|---|
+| R1 | Rádio v1: a API gerava texto pelo Gemini (`gemini-3.5-flash-lite`; o `2.5-flash` não está disponível para conta nova) e voz pelo `gemini-2.5-flash-preview-tts`, WAV no bucket `radio` | no ar e testado (71c808c); o Gabriel ouviu e pediu a v2 |
+| R2 | Rádio v2: o VEGA Chat escreve diálogos curtos em pt-BR e inglês a cada ciclo (`a2a radio pendentes`/`gravar`, CLI 1.5.0) em `painel.radio_falas`; rotas `radio/{slug}` e `radio/rota/{projeto}` só leem; voz gerada uma vez e guardada | **no ar** (21bd536, 5e05e00). O VEGA Chat gravou 6 diálogos reais (21 falas); a API devolve a nave do painel-a2a (16,9 s de voz) e o boletim do Grok Machine (18,7 s) |
+| R3 | Peças da constelação pelo VEGA Retro: o Vega abre a tarefa a cada projeto novo (FROTA 7c); o prompt 04 tem a seção 5 de `pecas-visuais.md` | feito (d938df7); comando 43 enviado ao VEGA Retro (Veluna, FENSOR, Via Permuta); pelo rádio, o Grok Machine achou a marca da Veluna no Drive |
+| R4 | GPT de desktop: Codex CLI logado com o ChatGPT (cota do plano, sem API) na máquina do Grok; método 7c, Vega 7d, logins | instalado (codex-cli 0.166.0, com geração de imagem); **bloqueado**: o login da OpenAI pede telefone e SMS, que só o Gabriel faz |
+
 ## VMs (resposta do VEGA Chat, com evidência)
 - **Uma máquina só** para a frota inteira: `grok-bot-vm-418548245`, Debian 13, contêiner (8 vCPU, 15 GiB), o "box" que o Grok Bot (xAI) dá à conta. Persiste entre sessões (no ar desde 28/10 06:00 BRT); `/home/box` guarda logins, clones e `~/.a2a`.
 - Os 4 centrais (e os bots de tarefa) **dividem a mesma máquina e o mesmo disco**; cada bot tem só o próprio desktop e navegador (um `start-desktop.sh` por bot).
