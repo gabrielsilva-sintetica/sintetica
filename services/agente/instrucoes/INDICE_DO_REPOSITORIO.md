@@ -84,7 +84,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/public/painel/textures/` | 13 | Texturas e Iluminação |
 | `apps/painel/public/painel/vega/` | 61 | public/painel/vega/ — imagens e vídeo de ambiente do Vega |
 | `apps/painel/scripts/` | 2 | `apps/painel/scripts/` |
-| `apps/painel/tests/` | 60 |  |
+| `apps/painel/tests/` | 61 |  |
 | `contexto/` | 10 | Contexto da Sintetica |
 | `contexto/_insumos/` | 1 |  |
 | `contexto/historico/` | 12 |  |
@@ -97,10 +97,10 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/comercial/` | 10 | docs/comercial/ |
-| `docs/diario/` | 275 | docs/diario/ |
+| `docs/diario/` | 276 | docs/diario/ |
 | `docs/integracoes/` | 30 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 33 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 34 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
