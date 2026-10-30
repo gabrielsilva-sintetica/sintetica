@@ -2,7 +2,7 @@
 // monta o despertar com aspas seguras.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { Ouvinte, PADRAO, chamarWebhook, despertarDo, leitorDeWebhooks, montarDespertar, rodarDespertar } from '../src/ouvinte.js';
+import { Ouvinte, PADRAO, chamarWebhook, despertarDo, diretorDoBot, leitorDeWebhooks, montarDespertar, rodarDespertar } from '../src/ouvinte.js';
 
 function montar(filas, cfg = {}) {
   let t = 0;
@@ -86,6 +86,18 @@ describe('ouvinte da fila', () => {
       return { ok: false, status: 401 };
     });
     assert.equal(comCabecalho.ok, false);
+  });
+
+  it('bot sem webhook próprio: o diretor dele acorda e repassa (tarefa -> Task Giver, resto -> Grok Machine)', async () => {
+    assert.equal(diretorDoBot({ role: 'task_bot' }), 'grok-task-giver');
+    assert.equal(diretorDoBot({ role: 'legacy' }), 'grok-machine');
+    assert.equal(diretorDoBot({ role: 'vega_chat' }), null);
+    let corpo = null;
+    await chamarWebhook({ url: 'https://x', chave: 'k' }, { id: 'c9', agent: 'k2con-api', repassarPara: 'k2con-api' }, async (_u, init) => {
+      corpo = JSON.parse(init.body);
+      return { ok: true, status: 200 };
+    });
+    assert.equal(corpo.repassar_para, 'k2con-api');
   });
 
   it('despertar: o do bot vence o geral, placeholders com aspas e o comando nas variáveis', async () => {

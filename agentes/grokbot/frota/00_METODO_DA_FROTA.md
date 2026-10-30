@@ -58,6 +58,12 @@ Quem cuida dele é o Grok Machine: `a2a ouvinte ligar` no começo da rotina dele
 3. Elas vão ao cofre do painel com o rótulo `webhook-ciclo-<slug>`: `a2a acesso gravar --rotulo webhook-ciclo-<slug> --servico "Grok rotina" --url <URL> --senha <chave>`. Use `--login <cabeçalho>` se a chave não for por `Authorization: Bearer`.
 4. Sem comando de despertar configurado, o ouvinte lê o cofre e faz o POST na hora em que o comando chega.
 
+**Padrão homologado (Gabriel, 30/10/2026):** webhook próprio só nos 4 diretores e no Cobaia; todo o resto usa o ouvinte da fila da máquina. **Bot sem webhook próprio (CLI 1.11.0): o diretor acorda e repassa.** A chave do webhook de uma rotina só aparece na tela do Cursor (cursor.com/automations), e não há API para criá-la ou lê-la. Por isso só os 4 diretores precisam de webhook próprio. Quando chega comando para um bot sem webhook no cofre, o ouvinte chama o webhook do diretor dele:
+- bot de tarefa: Task Giver;
+- Cobaia e os demais: Grok Machine.
+
+O corpo leva `repassar_para: <slug>`. O diretor, no ciclo, vê esse campo e manda ao bot, na conversa dele no app: "Comando novo do Vega para você: rode a2a comandos agora". Bot novo criado pelo Vega ou pelo Task Giver já nasce coberto, sem rotina com webhook nem chave nova. Se um bot tiver webhook próprio no cofre, ele vale primeiro.
+
 **Ida (painel → bot).** O painel grava um comando em `painel.commands` para o seu slug. Você o lê com `a2a comandos` (só os seus). O comando de conversa é `send_message` e traz:
 - `text`: o **pré-prompt** do painel (a quem levar, como responder, o id do comando) mais o pedido;
 - `intent`: `message`, `ask`, `create_bot`, `machine_job`, `self_update` ou `notice`;
