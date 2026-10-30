@@ -329,8 +329,7 @@
   border-color: rgba(192, 132, 252, 0.6);
   color: #f5f3ff;
 }
-[data-aposentada='true'],
-[data-aposentado='true'] {
+.cartaoWorker[data-aposentado='true'] {
   opacity: 0.55;
 }
 .subtituloWorker {
