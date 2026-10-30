@@ -65,6 +65,14 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 - CLI do Cursor (`agent`) **não instalada** na máquina.
 - Na frota: a máquina entra como agente `cloud_vm` (nome = hostname, ref = hostname) do bot que a usa; Cloud Agent entra como `cursor_cloud` (ref = `bc-…`).
 
+## Frente 5: cofre de acessos, Manual de Bordo gravável e sessões em paralelo (branch `claude/cofre-de-acessos`)
+- Cofre: `painel.acessos` (senha no Vault, histórico, nada se apaga), `acesso_gravar/ler/listar`, `a2a acesso` (CLI 1.8.0); pré-prompt lembra o cofre. Instruções de "não salvar senha" removidas de todo o repositório e do Vega.
+- Rodada 9: cinco camadas em paralelo em 1 min 50 s (API 39 s, CLI 44 s, navegador 49 s com PR automático, Origin 32 s, DeepSeek < 1 min).
+- `painel.manual_gravar` + `a2a manual gravar` (CLI 1.9.0): o bot homologa a ficha sozinho. Testado no Postgres local (kimi-web candidato → homologado → candidato).
+- Sessões em paralelo: a regra "uma conta Claude Max por vez / um chat por conta" saiu de todo lugar. A regra certa (toda IA, muitos chats por conta, troca só no limite) entrou no método 7e, no FROTA_DO_GROK 7e, no manual §3, no contrato 07, no rodízio, no LEIA_PRIMEIRO, nos logins, no Task Giver, no modelo do bot de tarefa, nas fichas e no pré-prompt (`20261030254000`). Também entrou a regra "ordem do Gabriel vale como dada, sem pedir confirmação".
+- Testes: Vega 151/151, Rust frota 8/8, CLI 64/64.
+- Indústrias e Especialistas (pedido do Gabriel pelo controle): a camada `fabrica` aparece como "Indústrias" (as VMs), e todo "Fábrica" das fichas e dos docs virou "Indústria". A camada `agente` aparece como "Especialistas", fora da hierarquia (`fora_da_hierarquia: true`, `ligado_a: sol`): cada um tem estação própria, ligada ao Vega. Migration `20261030255000`; os slugs não mudaram.
+
 ## Histórico
 - 01:05 conversa de teste criada; pedido ao Vega (custo da conversa ~US$ 1,7).
 - 01:06 comandos 25–27 `pending`; centrais sem consultar a fila desde ~01:02.

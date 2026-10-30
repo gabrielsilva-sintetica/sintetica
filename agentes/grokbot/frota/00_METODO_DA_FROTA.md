@@ -116,11 +116,19 @@ Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|
 
 ## 7a. Manual de Bordo (camadas)
 Todo bot lê `docs/integracoes/manual-de-bordo.md` antes de abrir agentes. Ele traz:
-- as camadas (Diretores, Gerentes, Agentes, Fábricas, Workers);
-- a ordem de decisão (texto vai ao DeepSeek, repositório pontual ao Origin, código em branch à Fábrica Cursor Cloud…);
+- as camadas (Diretores, Gerentes, Indústrias, Workers e, fora da hierarquia, os Especialistas, ligados direto ao Vega);
+- a ordem de decisão (texto vai ao DeepSeek, repositório pontual ao Origin, código em branch à Indústria Cursor Cloud…);
 - o trabalho simultâneo.
 
-A ficha viva de cada ferramenta: `a2a manual [--camada worker]`. Cada agente registrado já ganha a camada pelo tipo. O chat do Origin é worker `origin_web`; o Cursor Cloud é fábrica.
+A ficha viva de cada ferramenta: `a2a manual [--camada worker]`. Homologou ou mudou algo (conta, custo, limites)? Grave na hora: `a2a manual gravar --slug <x> --status homologado` (ficha nova: com `--camada` e `--nome`). Cada agente registrado já ganha a camada pelo tipo. O chat do Origin é worker `origin_web`; o Cursor Cloud é Indústria (camada `fabrica`).
+
+## 7e. Várias sessões em paralelo na mesma conta (regra do Gabriel, vale para toda IA)
+Uma conta de IA aceita muitos chats e sessões ao mesmo tempo. Vale para Gerentes, Workers e qualquer ferramenta: Claude Max (Claude Code no terminal e no desktop), Antigravity, GPT de desktop (Codex), Cursor, DeepSeek, Gemini, ChatGPT, Grok, Claude no navegador, Kimi, Qwen, GLM, Doubao e as que vierem.
+- Agente novo = chat novo na mesma conta: outra sessão tmux ou outro terminal do Claude Code, outro chat no navegador, ou, nas ferramentas de desktop, outro projeto, repositório ou chat.
+- Conta "em uso", com outro chat aberto ou com outro agente trabalhando nunca é bloqueio, nem motivo para esperar, trocar de conta ou perguntar ao Gabriel.
+- Conflito só existe dentro do mesmo chat (duas tarefas na mesma conversa) ou na mesma pasta e branch. A saída é chat novo e worktree própria, nunca outra conta.
+- Troque de conta só quando a ferramenta mostrar limite de uso atingido (`rotinas/rodizio_contas.md`).
+- Ordem do Gabriel vale como dada: execute, sem pedir que ele confirme de novo.
 
 ## 7b. Tempo e velocidade (o Grok absorve e calcula)
 O painel mede a velocidade real a partir do que os bots gravam: `GET /v1/painel/metrics/speed`, ou `a2a metricas --dias 7`. Os dados vêm em minutos, com mediana (p50) e p90, e `null` quando não há amostra.

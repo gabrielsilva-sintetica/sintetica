@@ -18,6 +18,7 @@
 //   a2a radio gravar --json '{"de":"<slug>","para":"<slug|vazio>","projeto":"<slug>","falas":[{"quem","texto","texto_en"}]}'
 //   a2a acesso gravar --rotulo <x> --servico <S> [--conta] [--login] [--senha] [--dois-fatores] [--vault-grok] [--perfil-chrome] [--url] [--usado-para a,b] [--tutorial "..."]
 //   a2a acesso ler --rotulo <x> | --servico <S> | --busca <texto>      a2a acesso listar      (cofre do painel: logins e senhas)
+//   a2a manual gravar --slug <x> [--status homologado] [--conta ...] [--limites ...]   (homologa ou completa uma ficha)
 //   a2a manual [--camada diretor|gerente|agente|fabrica|worker] [--status homologado|candidato]   (Manual de Bordo: quem faz o quê)
 //   a2a metricas [--dias 7]                      (velocidade: mediana e p90 de tarefas, execuções, packets e demandas)
 //   a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id>
@@ -223,6 +224,14 @@ export async function executarFrota(comando, positional, flags, ctx) {
     case 'acesso':
       return await acesso(ctx, positional, flags);
     case 'manual':
+      if (positional[1] === 'gravar') {
+        const p = mapear(await lerEntradaBase(flags, positional), flags, {
+          slug: 'slug', camada: 'camada', nome: 'nome', narrativa: 'narrativa', tipo: 'tipo', provedor: 'provedor', onde: 'onde',
+          conta: 'conta', custo: 'custo', 'como-chamar': 'como_chamar', limites: 'limites', status: 'status',
+        });
+        if (!p.slug) throw new ErroDeUso('Informe --slug da ficha (ex.: kimi-web).');
+        return await escrever(ctx, 'manual_gravar', p, (x) => ctx.client.manualGravar(x));
+      }
       return { saida: await ctx.client.manualDeBordo(mapear({}, flags, { camada: 'camada', status: 'status' })) };
     case 'tempo':
       return await tempo(ctx, positional, flags);

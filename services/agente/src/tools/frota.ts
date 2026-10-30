@@ -200,7 +200,7 @@ export const MANUAL: ToolDef[] = [
     name: "ver_manual_de_bordo",
     class: "read",
     description:
-      "Manual de Bordo: a inteligência de uso de cada camada da frota — Sol (Vega), Diretores (Grok Bots), Gerentes (Claude Code, Antigravity, GPT de desktop, Cursor CLI), Agentes (Distilla e outros), Fábricas (Cursor Cloud, Colab, máquina do Grok) e Workers (DeepSeek, Gemini, ChatGPT, Grok, Claude e Origin no navegador) — com para que serve, quando não usar, conta, custo, como chamar, limites e se está homologado ou é candidato. Use antes de dividir uma tarefa e escolher quem faz cada parte.",
+      "Manual de Bordo: a inteligência de uso de cada camada da frota — Sol (Vega), Diretores (Grok Bots), Gerentes (Claude Code, Antigravity, GPT de desktop, Cursor CLI), Indústrias (as VMs: Cursor Cloud, Colab, máquina do Grok) e Workers (DeepSeek, Gemini, ChatGPT, Grok, Claude e Origin no navegador), mais os Especialistas fora da hierarquia (Distilla, Veluna, Zombee, Prompt-Lens, ligados direto ao Vega) — com para que serve, quando não usar, conta, custo, como chamar, limites e se está homologado ou é candidato. Use antes de dividir uma tarefa e escolher quem faz cada parte.",
     schema: z.strictObject({
       camada: z.enum(["sol", "diretor", "gerente", "agente", "fabrica", "worker"]).optional().describe("só esta camada"),
       status: z.enum(["homologado", "candidato", "fora"]).optional(),

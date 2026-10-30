@@ -30,6 +30,7 @@
 - **Prévia local:** `.claude/launch.json` do worktree (sem commit), com `campos-api` (painel-api.exe com env no scratchpad) e `campos-web` (Next na 3147). A sessão local é o cookie `sintetica_session` em base64url. A prévia trava o `.exe`: pare antes de `cargo test`.
 - **Sessão de produção no navegador do app** não fica salva entre chats: pedir ao Gabriel que entre antes da conferência. Enquanto o backend compila, a tela já mostra os campos novos (a API repassa o JSON das funções SQL).
 - **`memoria:indexar`** em 30/10: o Gemini recusou o lote de embeddings (0 gravados).
+- **Deploy do Fly tirou o Manual de Bordo do ar (v39, ~20:13 UTC de 30/10):** saiu de `8a5e432`, e os commits do Manual de Bordo chegaram à `main` logo depois. `GET /v1/painel/manual-de-bordo` deu 404 até o controle republicar. Regra: `git fetch origin && git merge origin/main` imediatamente antes do `bash infra/deploy.sh`, não só antes do push. A BASE do Vega agora é versionada em `services/agente/base` e o deploy não a remonta.
 - **Python pelo Bash:** heredoc grande com acentos falha. Escreva o script com a ferramenta Write e rode `python -X utf8`.
 
 ## 4. Como continuar (próximos passos exatos)

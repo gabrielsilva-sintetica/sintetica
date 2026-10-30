@@ -127,4 +127,9 @@ describe('Frota do Grok pelo CLI (e2e contra o servidor falso)', () => {
     r = await a2a(['acesso', 'ler'], { url, home });
     assert.strictEqual(r.code, 2);
   });
+  test('manual gravar homologa uma ficha', async () => {
+    const r = await a2a(['manual', 'gravar', '--slug', 'kimi-web', '--status', 'homologado', '--conta', 'google-sintetica'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('manual_gravar').body.p, { slug: 'kimi-web', status: 'homologado', conta: 'google-sintetica' });
+  });
 });

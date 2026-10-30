@@ -3,6 +3,8 @@
 > **Gatilho:** Detecção de mensagem de limite atingido em qualquer terminal/ferramenta (Claude Code, Cursor, Colab, GPT).
 > **Objetivo:** Registrar o esgotamento da cota atual, persistir o ponto exato de parada, selecionar a próxima conta ativa segundo a ordem de contingência (`failover_order`), alternar a sessão e retomar a execução sem perda de contexto nem retrabalho.
 
+> **Só no limite.** Uma conta aceita muitas sessões e chats em paralelo (Claude Max, Antigravity, GPT, Cursor e todos os Workers). Conta "em uso" ou com outro chat aberto nunca dispara esta rotina: o agente novo abre outro chat ou sessão na mesma conta. O gatilho é só a mensagem de limite de uso.
+
 ---
 
 ## 1. Entrada
