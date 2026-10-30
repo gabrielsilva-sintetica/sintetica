@@ -13,7 +13,7 @@
 O que muda (mensagem do controle): as tarefas 1 a 3 (inventário, método, modelos) viram a base do recurso; a tarefa 4 (rascunhos à mão) passa a sair do recurso novo, como teste no ar. Recurso: área **Proposta** na gaveta do negócio do CRM (`NegocioSheet`), que muda com a etapa da esteira; campos do método (incluindo a lista de **execuções principais do escopo**), usando os campos do cadastro do C2h; entradas extras de texto, áudio transcrito e documento; o Vega monta a proposta com todo o contexto do cliente, gera .docx e Google Doc na pasta `02`, grava a versão no banco (migration aditiva), registra atividade e mostra link e histórico na gaveta. Ponta a ponta: migration (commit e push na hora), API Rust com testes, ferramenta do Vega com testes e guia, tela com a identidade do painel, Fly e Vercel, teste no ar com a DOIZ e mais um prospect, capturas.
 
 ## RETOMADA (leia isto primeiro)
-- **Fase 1 (método, inventário, modelos, rascunhos) CONCLUÍDA em 2026-10-30 ~17h50 e na main (`c5c3343`). Fase 2 (área Proposta no CRM): código pronto, testado e conferido localmente ponta a ponta; **produção aguarda o OK do Gabriel** (o modo automático bloqueou a migration). Ver "Fase 2" abaixo.** Método em `docs/comercial/propostas-e-contratos.md` (cópia em Google Doc), inventário em `docs/comercial/inventario-propostas-e-contratos.md`, gerador em `docs/comercial/modelos/`.
+- **Fase 1 (método, inventário, modelos, rascunhos) CONCLUÍDA em 2026-10-30 ~17h50 e na main (`c5c3343`). Fase 2 (área Proposta no CRM): **no ar desde 30/10** (migration, `main`, Fly v51), testada no ar sem gastar crédito de API. Ver "Fase 2" abaixo.** Método em `docs/comercial/propostas-e-contratos.md` (cópia em Google Doc), inventário em `docs/comercial/inventario-propostas-e-contratos.md`, gerador em `docs/comercial/modelos/`.
 - **Drive:** pasta nova `SINTETICA SOLUTIONS › Modelos comerciais (propostas e contratos)` (`1SHwfLngsuMcJpI-g7HFj9n9KP2LwBehH`) com os dois modelos em .docx e Google Doc, as prévias em PDF e o Doc do método. O modelo de junho (`SINTETICA_modelo_word_marca_dagua`) ficou intocado. Ids na seção 5 do método.
 - **Rascunhos (nada enviado):** DOIZ `SIN-P-2026-001`, Piemonte `SIN-P-2026-002`, All Hands `SIN-P-2026-003` (propostas facilitadas) e FAENOL `SIN-C-2026-001` (contrato), cada um em .docx e Google Doc na pasta `02 Contratos e propostas` da empresa, com linha no "01 Índice de arquivos" dela. Ids na seção 6 do método.
 - **Painel:** 4 atividades `proposal` gravadas em produção (`painel.client_activities`, keys `proposta-c4-doiz`, `contrato-c4-faenol`, `proposta-c4-piemonte-hotel`, `proposta-c4-all-hands`) por `supabase/scripts/propostas_atividades.py`. Conferido no banco; a tela do cliente não foi aberta.
@@ -56,28 +56,22 @@ Ver seção 7 de `docs/comercial/propostas-e-contratos.md`: ao pedir proposta, s
 - Python: `fonttools`, `psycopg[binary]`, `defusedxml`, `lxml` instalados no Python do usuário.
 - Nenhuma variável nova; usados `GOOGLE_DRIVE_*` (`~/.sintetica/painel-drive-b6.env.local`) e `PAINEL_DATABASE_URL` (`~/.sintetica/painel-prod.env`).
 
-## Fase 2 — área Proposta no CRM (código pronto e testado; produção aguarda o OK do Gabriel)
+## Fase 2 — área Proposta no CRM (no ar)
 - [x] F2.1 Execuções principais no método (seção 3b, com a frase do Gabriel) e a área do CRM (seção 3c). Estrutura do campo tirada das propostas antigas: nome, o que entrega, fase/prazo, valor separado (FENSOR, FAENOL, Real Olímpico, Áurea, SJV).
 - [x] F2.2 Migration aditiva `20261030261000_painel_crm_propostas.sql` (`crm_proposals`, `crm_proposal_versions`, `crm_proposal_counters`; funções `get_crm_proposal`, `upsert_crm_proposal`, `start_crm_proposal_version`, `update_crm_proposal_version`, `get_crm_proposal_version`; números SIN-P-2026 a partir de 004 e SIN-C-2026 a partir de 002). Testada no Postgres 16 local; **commit e push na branch na hora (`c437948`)**. **NÃO APLICADA EM PRODUÇÃO: o modo automático bloqueou ("Production Deploy").**
 - [x] F2.3 API Rust `services/painel-api/src/rotas/propostas.rs`: tela (`GET/PATCH /crm/deals/{id}/proposal`, `POST …/generate`) e porta interna (`GET /crm/proposals/{id}`, `POST …/document`, `POST …/fail`); conversa do Vega com os documentos anexados (`chat::abrir_conversa_do_vega_com_anexos`); entrega sobe .docx e Google Doc (conversão pelo `upload_bytes_as` novo do conector) na subpasta "02"; versão vira erro se o turno acabar sem entrega; evento ao vivo `client` para as tabelas novas. Testes: `tests/propostas.rs` (ponta a ponta com agente e Drive falsos) + 3 de unidade; chat, clientes e Drive seguem verdes.
 - [x] F2.4 Vega: gerador em `services/agente/propostas/` (ESM; fontes embutidas em Node com `fflate`), ferramentas `ver_proposta` e `gerar_proposta` (`src/tools/propostas.ts`, fim do catálogo: 69 ferramentas), guia §14, BASE regenerada (`cache:atualizar`). Testes: `test/propostas.test.ts` (5) e a suíte inteira do agente (158 verdes). Imagem do Fly inclui a pasta (`infra/Dockerfile`, `.dockerignore`).
 - [x] F2.5 Tela: `apps/painel/features/clientes/proposta/` na gaveta do negócio. Fase pela etapa (briefing, proposta, contrato, encerrada), cadastro do C2h no topo, execuções em cartões, campos do método, entradas (texto, ditado com `useDitado`, arquivo de áudio transcrito, documento pelo `subirAnexo`), gerar, versões com links. `Seletor` do `packages/ui`, nenhum select nativo. Testes: `tests/unit/proposta-do-crm.test.ts`; suíte do painel 454 verdes; typecheck limpo.
 - [x] F2.6a **Teste local ponta a ponta** (API + agente + Next na máquina, banco local com a DOIZ e a FAENOL copiadas de produção, Drive real numa pasta de teste `SINTETICA SOLUTIONS › Modelos comerciais › _teste local da área Proposta (pode apagar)`): campos e duas execuções preenchidos na tela, texto, documento (Storage) e áudio em português (transcrito pelo Gemini) entraram; "Gerar proposta" → o Vega montou e entregou `SIN-P-2026-006 v1` (número do banco local) com .docx e Google Doc na subpasta 02 de teste e a atividade `proposal`. Capturas em `docs/diario/execucoes/capturas/c4-local/`. Corrigido no teste: "mudanças não salvas" falso na primeira carga, execução sem linha inicial, gaveta estreita (execução em cartão), número repetido no nome da frente ("1. 1.").
-- [ ] F2.6b **Produção (aguarda o OK do Gabriel):** aplicar a migration no Supabase, juntar na `main` e enviar (Vercel publica a tela), `bash infra/deploy.sh` (troca a máquina do Vega por ~1 min, avisar antes), teste no ar com o login do Gabriel gerando a DOIZ e a FAENOL, capturas.
+- [x] F2.6b **Produção, publicada em 30/10 (OK do Gabriel: "Pode publicar")**:
+  - Migration `20261030261000` aplicada no Supabase por `psql` em transação, com a linha em `supabase_migrations.schema_migrations`. Contadores: `SIN-P-2026` em 3 (os 001 a 003 são os rascunhos à mão) e `SIN-C-2026` em 1.
+  - `main` com tudo (Vercel publicou a tela); merges com o Edwin e o CRM agêntico resolvidos (ferramentas do Vega: 72; guia §13 Edwin, §14 Propostas).
+  - Fly: **v51** (API + Vega). Duas tentativas falharam antes, sem tirar nada do ar: (1) o Dockerfile tinha um CR literal no `sed` do `start.sh` que o meu editor em Python partiu; agora é `s/$//`; (2) o estágio de compilação do agente não copiava `services/agente/propostas` (o `tsc` importa o gerador). Corrigido nos dois Dockerfiles e validado com `docker build --check` e com o estágio do agente construído localmente antes do deploy.
+  - Teste no ar **sem gastar crédito da API**: `docs/comercial/modelos/ferramentas/teste_no_ar.py` (12 conferências ok: login, BFF, API, banco, gerador, Drive, atividade, limpeza). Captura da gaveta da DOIZ no ar em `docs/diario/execucoes/capturas/c4-no-ar/`.
+- **Custo medido (llm_usage de 28 a 30/10):** cada conversa do Vega custa em média **US$ 2 a 3** (9 a 11 rodadas de US$ 0,28 a 0,38). Por isso **nenhuma geração real do Vega foi feita no ar**; a única geração real foi a do teste local (conta Anthropic, custo não medido). O pedido ao Vega agora limita a 6 chamadas de ferramenta e 2 leituras do Drive.
+- **Ainda não feito (decisão do Gabriel):** uma geração real da DOIZ no ar (custo esperado de US$ 2 a 3, com o limite novo de rodadas talvez menos) para ver o Vega montar com o contexto de verdade; e os campos de Razão social e CNPJ da DOIZ, que faltam no cadastro.
 
-### Comando pronto (o que roda depois do OK)
-```bash
-# 1. migration no Supabase (transação com a linha em supabase_migrations.schema_migrations, como na C2h)
-python - <<'X'
-import os, psycopg
-env = dict(l.strip().split("=", 1) for l in open(os.path.expanduser("~/.sintetica/painel-prod.env"), encoding="utf-8") if "=" in l and not l.startswith("#"))
-sql = open("supabase/migrations/20261030261000_painel_crm_propostas.sql", encoding="utf-8").read()
-with psycopg.connect(env["PAINEL_DATABASE_URL"].strip('"')) as c, c.transaction():
-    c.execute(sql)
-    c.execute("insert into supabase_migrations.schema_migrations (version, name, statements) values (%s, %s, %s)", ("20261030261000", "painel_crm_propostas", [sql]))
-X
-# 2. main + Vercel
-git fetch origin && git merge origin/main && git push origin HEAD:main
-# 3. Fly (API + agente; a máquina do Vega reinicia ~1 min)
-bash infra/deploy.sh
-```
+### Scripts (sem gastar token)
+- `bash scripts/painel/publicar.sh [--tudo] [--fly] [--sem-push]`: merge da `origin/main` (conflito em arquivo gerado, como a BASE do Vega, é resolvido sozinho), testes, push na `main` e, com `--fly`, deploy e conferência.
+- `bash scripts/painel/testar-local.sh [--sem-rust]`: testes da área Proposta (agente, painel, API Rust), ~12 s.
+- `python docs/comercial/modelos/ferramentas/teste_no_ar.py --pasta-drive 1Ph9KD2KQlzKy7yBfYtDjLHqjPQulLTXL`: teste no ar sem modelo; cria e apaga um cliente de teste e devolve os contadores.
