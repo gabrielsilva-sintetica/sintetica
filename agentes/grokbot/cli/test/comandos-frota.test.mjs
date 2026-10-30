@@ -109,4 +109,9 @@ describe('Frota do Grok pelo CLI (e2e contra o servidor falso)', () => {
     r = await a2a(['radio', 'gravar', '--json', '{"de":"vega"}'], { url, home });
     assert.strictEqual(r.code, 2);
   });
+  test('manual de bordo com filtro de camada', async () => {
+    const r = await a2a(['manual', '--camada', 'worker', '--status', 'homologado'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('list_manual_de_bordo').body.p, { camada: 'worker', status: 'homologado' });
+  });
 });

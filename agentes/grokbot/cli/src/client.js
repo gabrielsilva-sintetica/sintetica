@@ -326,4 +326,5 @@ export class A2AClient {
   upsertWorker(p) { return this._dados('upsert_worker', p); }
   radioPendentes(p = {}) { return this._dados('radio_pendentes', p); }
   radioGravar(p) { return this._dados('radio_gravar', p); }
+  manualDeBordo(p = {}) { return this._dados('list_manual_de_bordo', p); }
 }

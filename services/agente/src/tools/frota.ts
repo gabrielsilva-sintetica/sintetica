@@ -193,3 +193,23 @@ export const FROTA: ToolDef[] = [
     },
   }),
 ];
+
+/** Manual de Bordo (2026-10-30): no fim do catálogo, para não mexer na ordem das anteriores (cache de prompt). */
+export const MANUAL: ToolDef[] = [
+  ferramenta({
+    name: "ver_manual_de_bordo",
+    class: "read",
+    description:
+      "Manual de Bordo: a inteligência de uso de cada camada da frota — Sol (Vega), Diretores (Grok Bots), Gerentes (Claude Code, Antigravity, GPT de desktop, Cursor CLI), Agentes (Distilla e outros), Fábricas (Cursor Cloud, Colab, máquina do Grok) e Workers (DeepSeek, Gemini, ChatGPT, Grok, Claude e Origin no navegador) — com para que serve, quando não usar, conta, custo, como chamar, limites e se está homologado ou é candidato. Use antes de dividir uma tarefa e escolher quem faz cada parte.",
+    schema: z.strictObject({
+      camada: z.enum(["sol", "diretor", "gerente", "agente", "fabrica", "worker"]).optional().describe("só esta camada"),
+      status: z.enum(["homologado", "candidato", "fora"]).optional(),
+    }),
+    descrever: (a) => `Lendo o Manual de Bordo${a.camada ? ` (${a.camada})` : ""}`,
+    async executar(ctx, a) {
+      const data = (await ctx.painel.ler("manual-de-bordo", a)) as Record<string, unknown>;
+      const n = Array.isArray(data?.itens) ? (data.itens as unknown[]).length : 0;
+      return { data, origem: "ver_manual_de_bordo", resumo: `${n} itens do Manual de Bordo` };
+    },
+  }),
+];

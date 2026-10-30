@@ -51,6 +51,7 @@ export const CAMADAS_DA_BASE = {
     "docs/integracoes/README.md",
     "docs/integracoes/painel-api.md",
     "docs/ambiente/ENV_E_CHAVES.md",
+    "docs/integracoes/manual-de-bordo.md",
     "services/agente/instrucoes/GUIA_DO_BANCO.md",
     "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
     "services/agente/instrucoes/FROTA_DO_GROK.md",
@@ -80,6 +81,7 @@ const SECOES_OBRIGATORIAS: Record<string, { rotulo: string; secoes: string[] }> 
   "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md": { rotulo: "do guia do painel", secoes: ["## 1. Quem você é", "## 4. Como mexer no próprio painel", "## 6. Regra R10"] },
   "services/agente/instrucoes/GUIA_DO_BANCO.md": { rotulo: "do guia do banco", secoes: ["## 5. Limites reais", "## 6. Coleções, registros e buckets"] },
   "services/agente/instrucoes/FROTA_DO_GROK.md": { rotulo: "do método da frota", secoes: ["## 2. O fluxo de uma tarefa nova", "## 4. O que mandar sempre a cada bot"] },
+  "docs/integracoes/manual-de-bordo.md": { rotulo: "do Manual de Bordo", secoes: ["## 1. As camadas", "## 2. Para onde mandar cada coisa"] },
 };
 
 export interface ResultadoDaBase {

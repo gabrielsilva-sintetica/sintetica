@@ -1,0 +1,104 @@
+# Manual de Bordo: quem faz o quê na frota da Sintetica
+
+> O pré-treino da inteligência de uso (pedido do Gabriel, 2026-10-30): o que cada camada da frota faz, quando usar e quando não usar, quanto custa e como chamar. A mesma informação fica em três lugares:
+> - **este MD**, que entra na BASE e no cache do Vega;
+> - a tabela **`painel.manual_de_bordo`** no Supabase (`GET /v1/painel/manual-de-bordo`, `a2a manual` e a ferramenta `ver_manual_de_bordo` do Vega);
+> - a coluna **`agents.camada`** de cada agente da frota, que a galáxia e o rádio usam.
+>
+> Regra que vale para todas as camadas: **nenhuma compra** de crédito, plano ou faturamento. Use o que os planos e os níveis gratuitos já dão.
+
+## 1. As camadas
+| Camada | Quem | Nome na galáxia | O que faz |
+|---|---|---|---|
+| **Sol** | Vega | o Sol | decide, conversa com o Gabriel e com o Bruno, despacha e acompanha |
+| **Diretores** | Grok Bots: os 4 centrais, os bots de tarefa e o Cobaia | **Estações de comando** (centrais) e **estações de tarefa** | orquestram: criam e operam os outros, 24 h por rotina de 5 min, pelo Supabase. Não codam pesado |
+| **Gerentes** | Claude Code, Antigravity, GPT de desktop (Codex) e Cursor CLI | **Cruzadores** | tocam o trabalho de código com contexto e repositório, numa worktree e numa branch |
+| **Agentes** | Distilla; depois Zombee, Prompt-Lens e Veluna | **Especialistas** | função fixa e treinada (front-end, vendas, prompts) |
+| **Fábricas** | Cursor Cloud, Colab e a máquina do Grok | **Estaleiros** (código) e **fundições** (GPU) | máquinas que sobem, executam um trabalho inteiro e somem, sem ocupar a máquina do Grok |
+| **Workers** | chats de navegador: DeepSeek, Gemini, ChatGPT, Grok, Claude e Origin | **Drones** | tarefas curtas e baratas em paralelo, com a cota dos chats |
+
+Hierarquia: Sol → Diretores → (Gerentes, Fábricas, Workers, Agentes). Um bot de tarefa abre o que a tarefa pede e responde ao Vega na conversa de onde o pedido saiu.
+
+## 2. Para onde mandar cada coisa (ordem de decisão)
+1. **Texto, pesquisa, raciocínio, resumo, tradução, código simples:** DeepSeek (gratuito e sem limite). Claude na web só para texto longo que pede revisão cuidadosa.
+2. **Imagem e vídeo:** pelas faixas do contrato 11.
+   - ChatGPT no navegador: peça elaborada, de altíssimo nível.
+   - Gemini no navegador: 4K e animação complexa.
+   - Grok no navegador: volume.
+   - O GPT de desktop (Codex) só transforma a imagem: converte, recorta, comprime.
+3. **Tarefa pontual de repositório** (limpeza, pesquisa no código, reorganização, merge, revisão de PR): Origin, pelo "New Chat" da lateral.
+4. **Tarefa de código numa branch própria:** Fábrica Cursor Cloud pela API (`autoCreatePR: false`).
+   - Várias rodam em paralelo.
+   - Com incidente em `status.x.ai`, use o Cursor CLI na máquina do Grok.
+5. **Arquitetura, API, banco, migrations e mudança grande:** Claude Code.
+6. **Interface e front-end:** Antigravity. Peça de alto nível de front: Distilla.
+7. **Transformar arquivos pequenos e scripts simples:** GPT de desktop (Codex), na cota do ChatGPT Plus.
+8. **GPU e processamento pesado:** Fundição Colab. Kaggle é candidato a reserva.
+9. **Mudar o Vega, o painel ou os bots:** VEGA Retro, que só publica a partir da main atualizada.
+
+## 3. Trabalho simultâneo (como render mais)
+- **Cada camada tem cota própria.** Uma tarefa grande se divide em pedaços que rodam ao mesmo tempo:
+  - Claude Code na arquitetura;
+  - Cursor Cloud nos módulos de código;
+  - DeepSeek no texto e na pesquisa;
+  - Gemini, ChatGPT e Grok nas peças;
+  - Codex nas transformações.
+- **Cotas que acabam:**
+  - Claude Code: duas contas em rodízio, com janelas de 5 h;
+  - Antigravity: duas contas;
+  - Cursor: o uso semanal do plano Super;
+  - ChatGPT Plus e Google AI Pro: as cotas do plano;
+  - Colab: as unidades de computação;
+  - **o DeepSeek não acaba**.
+  O Grok Machine faz o rodízio ("Check-up de limites dos agentes", a cada 15 min).
+- **Fábricas não ocupam a máquina do Grok**: prefira-as para trabalho longo de código, para não disputar a CPU e a memória da sede.
+- **Antes de prometer prazo:** `a2a metricas --dias 14`, com a mediana do projeto e da ferramenta. Passou do p90, avise.
+
+## 4. Fichas por ferramenta (resumo; o detalhe vivo está em `painel.manual_de_bordo`)
+### Diretores
+- **Grok Machine:** programas, CLIs, logins e contas da máquina; homologa ferramenta nova. Intenção `machine_job`.
+- **Task Giver:** cria um bot de tarefa por pedido. Intenção `create_bot`.
+- **VEGA Chat:** responde o que acontece na máquina e escreve o rádio da galáxia. Intenção `ask`.
+- **VEGA Retro:** muda o Vega, o painel e os bots e faz as peças da constelação. Intenção `self_update`.
+- **Bot de tarefa:** toca a tarefa até o fim e se aposenta.
+- **Cobaia** (`grok-bot-1`): testes e reserva.
+
+### Gerentes
+- **Claude Code** (`claude-max-1` e `claude-max-2`): arquitetura, Rust, banco, revisão.
+- **Antigravity:** interface.
+- **GPT de desktop** (Codex CLI 0.166, `gpt-pessoal`, modelo `gpt-6.1-sol`): `env -u OPENAI_API_KEY codex exec --sandbox workspace-write --approve-for-me -C <pasta> "<tarefa>"`.
+- **Cursor CLI:** `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"`, só com incidente nas Fábricas do Cursor.
+- **Candidato:** Qwen Code CLI, se a API gratuita se confirmar. O Kimi Code e o ZCode não servem: o Kimi Code é pago, e o ZCode cobra os modelos.
+
+### Agentes
+- **Distilla:** front-end com o repositório de componentes.
+- **A definir:** Zombee (SDR no Sim Studio), Prompt-Lens e Veluna.
+
+### Fábricas
+- **Cursor Cloud** (estaleiro de repositório):
+  - `POST /v1/agents` cria o agente; registrar com `--tipo cursor_cloud`;
+  - pelo navegador ele abre PR sozinho: desligue "Create PRs".
+- **Colab** (fundição de GPU): `run_colab_job`.
+- **Máquina do Grok** (sede): Debian 13, 8 vCPU, 15 GiB, sem GPU.
+- **Candidatas** (gratuitas, sem cartão):
+  - Kaggle Notebooks: cerca de 30 h de GPU por semana;
+  - GitHub Codespaces: 120 horas-núcleo por mês, só CPU;
+  - Lightning AI e Modal: ainda a conferir.
+  A Google Cloud e a Azure pedem cartão: estão fora.
+
+### Workers
+- **DeepSeek** (`deepseek_web`, Google pessoal do Gabriel): o primeiro destino de texto.
+- **Gemini** (`gemini_web`), **ChatGPT** (`chatgpt_web`, `gpt-pessoal`), **Grok** (`grok_web`) e **Claude** (`claude_web`): cada um na sua faixa.
+- **Origin** (`origin_web`, provedor `cursor`): repositório pontual pelo navegador.
+- **Candidatos:** Kimi, Qwen Chat, GLM (z.ai) e Doubao, todos com chat web gratuito.
+
+## 5. Como homologar uma ferramenta nova
+1. Mande ao Grok Machine um `machine_job`: instalar ou logar (na janela normal), fazer um teste inofensivo e registrar o login.
+2. O teste roda pela frota, com o agente registrado (tipo, nome real, `--metadados`) e aposentado no fim.
+3. Mude o `status` em `painel.manual_de_bordo` para `homologado`, com a ficha completa: para que serve, quando não usar, conta, custo, como chamar e limites.
+4. Se for um tipo novo de agente: migration com o tipo (agentes, comandos, execuções), contrato 03, e a identidade no front (logo, nome e o papel visual da camada).
+
+## 6. Estruturas que vale construir a seguir (propostas)
+- **Quadro de lotação:** quem está livre agora em cada camada (cotas, contas em limite, Fábricas rodando), para o Vega dividir uma tarefa sem esperar.
+- **Despachante:** uma função que, dada a tarefa, sugere a camada e a ferramenta pelo Manual de Bordo, pelas métricas e pela lotação, e o Vega confirma.
+- **Torre de controle:** o ouvinte da fila (`a2a ouvinte`) e o rádio juntos numa visão só, mostrando quem fala com quem agora.

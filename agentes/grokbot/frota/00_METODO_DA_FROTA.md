@@ -114,6 +114,14 @@ Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|
 - O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pelo **"New Chat" da lateral do Origin** (abre `cursor.com/agents` com o repositório e a main já escolhidos; o botão "Ask Cursor" e o Ctrl+I saíram da página em 30/10). O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
 - Detalhes: `docs/integracoes/cursor.md`.
 
+## 7a. Manual de Bordo (camadas)
+Todo bot lê `docs/integracoes/manual-de-bordo.md` antes de abrir agentes. Ele traz:
+- as camadas (Diretores, Gerentes, Agentes, Fábricas, Workers);
+- a ordem de decisão (texto vai ao DeepSeek, repositório pontual ao Origin, código em branch à Fábrica Cursor Cloud…);
+- o trabalho simultâneo.
+
+A ficha viva de cada ferramenta: `a2a manual [--camada worker]`. Cada agente registrado já ganha a camada pelo tipo. O chat do Origin é worker `origin_web`; o Cursor Cloud é fábrica.
+
 ## 7b. Tempo e velocidade (o Grok absorve e calcula)
 O painel mede a velocidade real a partir do que os bots gravam: `GET /v1/painel/metrics/speed`, ou `a2a metricas --dias 7`. Os dados vêm em minutos, com mediana (p50) e p90, e `null` quando não há amostra.
 - **Grave o tempo de tudo:**
