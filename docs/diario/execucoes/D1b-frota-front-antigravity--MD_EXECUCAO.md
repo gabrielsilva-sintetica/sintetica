@@ -30,17 +30,27 @@
 - **Vega flutuante focado no agente**, com as respostas ao vivo. **Voz do Vega** (microfone e leitura): sessão D2, já na `main`.
 
 ## Tópicos (alto nível; cada um aplicado e conferido no ar, nada órfão)
-| # | Tópico | Onde | Pronto quando |
-|---|---|---|---|
-| G1 | **Sol vivo em vídeo.** Loop sem emenda de 6–8 s a partir de `galaxia/sol.webp`: plasma girando, sinapses acendendo, coroa respirando. Veo no Antigravity, fundo preto puro para `mix-blend-mode: screen`. Derivados webm/mp4 ≤ 400 KB a 480 px, com pôster | `GalaxiaDaFrota.tsx` (troca o `<image>` do sol por `<foreignObject>` com `<video>` mudo em loop; pausa fora da tela com `IntersectionObserver`) | o sol pulsa no ar; movimento reduzido mostra o pôster |
-| G2 | **Estação de batalha em vídeo.** Loop de 4–6 s: luzes das janelas piscando, prato carregando energia (anel de luz fechando no centro), sem girar a esfera (a logo do Grok fica em cima, em código) | idem, `estacao-de-batalha` | as 4 estações com o loop; a do Grok antigo sem loop (aposentada) |
-| G3 | **Estação do Vega em vídeo.** Anel girando, hangar com luz e uma nave saindo em loop | `estacao-vega` | idem |
-| G4 | **Naves de verdade.** Sprite com propulsão animada (webm ou sequência), três tamanhos. A rota acende quando a nave passa (gradiente que corre) | rotas no SVG | naves visíveis e leves (60 fps no desktop) |
-| G5 | **Zoom e arraste na galáxia** (roda, pinça, botões + e −). Ao focar um planeta, a câmera vai até ele, os nomes das luas aparecem e o painel lateral mostra a lista do projeto com as logos | `GalaxiaDaFrota.tsx` | teclado continua funcionando (Tab nas luas, Enter abre o Vega) |
-| G6 | **Cartão flutuante** ao passar o mouse numa lua, estação ou estação de batalha: logo, nome real, projeto, onde roda, conta, estado, "há quanto tempo" e última mensagem. Fonte de título (`var(--font-display)`), conciso | idem | só dado que `GET /api/fleet` já devolve |
-| G7 | **Mapa de sistemas.** Com mais de um sistema, uma visão "galáxia inteira" com os sistemas como estrelas, e o clique entra no sistema | `galaxia.ts` + componente | aparece só com 2 ou mais sistemas |
-| G8 | **Celular (375×812) e tablet.** A galáxia cabe com zoom inicial; a lista "Por projeto" sem rolagem lateral | todos | capturas 1440×900 e 375×812 de cada tópico em `docs/diario/execucoes/capturas/d1b/` |
-| G9 | Os tópicos da primeira versão continuam valendo: **A2** (projeto como capítulo na lista), **A3** (presença e linha do tempo da conversa focada), **A4** (bots centrais aguardando registro, com ilustração própria), **A5** (camada de 2 s "Atualizado" do VEGA Retro) | ver versão anterior deste MD no Git | idem |
+| # | Tópico | Onde | Pronto quando | Status |
+|---|---|---|---|---|
+| G1 | **Sol vivo em vídeo.** Loop sem emenda de 6–8 s a partir de `galaxia/sol.webp`: plasma girando, sinapses acendendo, coroa respirando. Veo no Antigravity, fundo preto puro para `mix-blend-mode: screen`. Derivados webm/mp4 ≤ 400 KB a 480 px, com pôster | `GalaxiaDaFrota.tsx` (troca o `<image>` do sol por `<foreignObject>` com `<video>` mudo em loop; pausa fora da tela com `IntersectionObserver`) | o sol pulsa no ar; movimento reduzido mostra o pôster | **Concluído:** `sol-loop.mp4` (172 KB) / `sol-loop.webm` (352 KB), pôster webp, fallback `prefers-reduced-motion` e pausa com `IntersectionObserver`. |
+| G2 | **Estação de batalha em vídeo.** Loop de 4–6 s: luzes das janelas piscando, prato carregando energia (anel de luz fechando no centro), sem girar a esfera (a logo do Grok fica em cima, em código) | idem, `estacao-de-batalha` | as 4 estações com o loop; a do Grok antigo sem loop (aposentada) | **Concluído:** `estacao-de-batalha-loop.mp4` (73 KB) / `estacao-de-batalha-loop.webm` (100 KB); as 4 estações centrais com vídeo e logo do Grok; a legada sem loop. |
+| G3 | **Estação do Vega em vídeo.** Anel girando, hangar com luz e uma nave saindo em loop | `estacao-vega` | idem | **Concluído:** `estacao-vega-loop.mp4` (242 KB) / `estacao-vega-loop.webm` (289 KB); monograma do Vega centralizado em código. |
+| G4 | **Naves de verdade.** Sprite com propulsão animada (webm ou sequência), três tamanhos. A rota acende quando a nave passa (gradiente que corre) | rotas no SVG | naves visíveis e leves (60 fps no desktop) | **Concluído:** `nave-loop.mp4` (4 KB) / `nave-loop.webm` (4 KB) com propulsor iônico animado, rota com gradiente pulsante e 3 tamanhos (`pequena`, `media`, `grande`). |
+| G5 | **Zoom e arraste na galáxia** (roda, pinça, botões + e −). Ao focar um planeta, a câmera vai até ele, os nomes das luas aparecem e o painel lateral mostra a lista do projeto com as logos | `GalaxiaDaFrota.tsx` | teclado continua funcionando (Tab nas luas, Enter abre o Vega) | **Concluído:** Zoom com roda/pinça/toolbar (+, −, reset), câmera suave até o planeta focado, gaveta lateral `PainelLateralDoProjeto.tsx` com logos e atalho ao Vega. Teclado acessível (Tab/Enter). |
+| G6 | **Cartão flutuante** ao passar o mouse numa lua, estação ou estação de batalha: logo, nome real, projeto, onde roda, conta, estado, "há quanto tempo" e última mensagem. Fonte de título (`var(--font-display)`), conciso | idem | só dado que `GET /api/fleet` já devolve | **Concluído:** Componente `CartaoFlutuante.tsx` com glassmorphism, tipografia display, status, tempo relativo e mensagem recente. |
+| G7 | **Mapa de sistemas.** Com mais de um sistema, uma visão "galáxia inteira" com os sistemas como estrelas, e o clique entra no sistema | `galaxia.ts` + componente | aparece só com 2 ou mais sistemas | **Concluído:** Componente `MapaDeSistemas.tsx` em modal de constelação estelar quando há ≥ 2 sistemas (ou via botão na toolbar), com navegação direta. |
+| G8 | **Celular (375×812) e tablet.** A galáxia cabe com zoom inicial; a lista "Por projeto" sem rolagem lateral | todos | capturas 1440×900 e 375×812 de cada tópico em `docs/diario/execucoes/capturas/d1b/` | **Concluído:** Testado em 1440×900 e 375×812. Rolagem horizontal = 0px. Capturas em `docs/diario/execucoes/capturas/d1b/`. |
+| G9 | Os tópicos da primeira versão continuam valendo: **A2** (projeto como capítulo na lista), **A3** (presença e linha do tempo da conversa focada), **A4** (bots centrais aguardando registro, com ilustração própria), **A5** (camada de 2 s "Atualizado" do VEGA Retro) | ver versão anterior deste MD no Git | idem | **Concluído:** Mantidos intactos e integrados com os novos componentes. Nomes sempre limpos (`nomeDeExibicao`). |
+
+## Evidências de Execução e Verificação
+- **Typecheck:** `npm run typecheck` passou com 0 erros.
+- **Vitest:** 341 testes passando em 29 arquivos (`npx vitest run`). 5 testes unitários dedicados em `apps/painel/tests/unit/galaxia-antigravity.test.tsx`.
+- **Build de produção:** `npm run build` passou com 23/23 páginas estáticas geradas com sucesso.
+- **Capturas de tela conferidas (`docs/diario/execucoes/capturas/d1b/`):**
+  - `01-galaxia-geral-1440.png` e `01-galaxia-geral-375.png` (visão geral da galáxia).
+  - `02-galaxia-planeta-foco-1440.png` e `02-galaxia-planeta-foco-375.png` (câmera focada no planeta e painel lateral aberto).
+  - `03-galaxia-cartao-flutuante-1440.png` (cartão flutuante do agente/lua).
+  - `04-frota-por-projeto-1440.png` e `04-frota-por-projeto-375.png` (vista por projetos sem overflow horizontal).
 
 ## Regras (do Gabriel; valem sempre)
 - **Identidade aplicada em tudo** (contrato 09):

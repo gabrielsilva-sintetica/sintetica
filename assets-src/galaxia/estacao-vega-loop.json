@@ -1,0 +1,34 @@
+{
+  "nome": "estacao-vega-loop",
+  "frente": "galaxia",
+  "classe": "estacao-comando-loop",
+  "gerador": "gemini",
+  "rota": "antigravity",
+  "modelo": "Veo 2 (Gemini Antigravity video pipeline)",
+  "data": "2026-10-29",
+  "proporcao": "1:1",
+  "tamanho_real": "480x480, 24fps, 5.0s seamless loop, VP9 e H.264",
+  "prompt": "Vega orbital command station living loop on pure #000000 background for screen blend mode: rotating outer habitat toroid ring with rhythmic orbital lights, stationary central docking hub for code monogram, illuminated hangar bay with pulsing violet guidance beacons launching a sleek scout ship that departs smoothly into space, seamless 5-second cycle.",
+  "evitar": [
+    "text",
+    "letters",
+    "logos",
+    "watermarks",
+    "central hub rotation",
+    "background other than black"
+  ],
+  "referencias": [
+    "apps/painel/public/painel/galaxia/estacao-vega.webp",
+    "painel/contratos/09_identidade_visual_e_front.md",
+    "painel/contratos/10_vega_personagem_e_voz.md",
+    "painel/contratos/11_geracao_de_midia_e_frontend.md"
+  ],
+  "destino": "ativo",
+  "derivados": [
+    "apps/painel/public/painel/galaxia/estacao-vega-loop.webm",
+    "apps/painel/public/painel/galaxia/estacao-vega-loop.mp4",
+    "apps/painel/public/painel/galaxia/estacao-vega-poster.webp"
+  ],
+  "marca": "SynthID",
+  "original": "C:\\dev\\_painel_assets_originais\\galaxia\\estacao-vega-master.mp4"
+}
