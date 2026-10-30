@@ -120,6 +120,15 @@ async fn velocidade_de_tarefas_execucoes_e_horario_real() {
     .await
     .unwrap();
     assert_eq!(ciclo, 45.0);
+    // a tarefa foi criada agora, mas o trabalho começou antes: a criação recua e o lead time existe
+    let lead: f64 = sqlx::query_scalar(
+        "SELECT painel._minutos(created_at, completed_at)::float8 FROM painel.tasks WHERE id = $1",
+    )
+    .bind(t3)
+    .fetch_one(&api.pool)
+    .await
+    .unwrap();
+    assert_eq!(lead, 45.0);
 
     // fim antes do início é recusado
     let erro = sqlx::query_scalar::<_, Value>("SELECT painel.record_timing($1::jsonb)")
