@@ -13,6 +13,7 @@ pub mod rotinas;
 pub mod stream;
 pub mod sugestoes;
 pub mod usuarios;
+pub mod whatsapp;
 
 use sqlx::PgPool;
 use std::sync::Arc;

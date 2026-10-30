@@ -14,6 +14,7 @@ pub mod painel;
 pub mod painel_drive;
 pub mod radio;
 pub mod stream;
+pub mod whatsapp;
 
 use axum::{
     http::{header, Method},
@@ -57,18 +58,22 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(metricas::rotas())
         .merge(radio::rotas())
         .merge(admin::rotas())
+        .merge(whatsapp::rotas())
         // Quem chama (cookie da sessão), "visto por último" e a auditoria das escritas (`usuarios.rs`).
         .layer(axum::middleware::from_fn_with_state(state.clone(), crate::usuarios::registrar));
 
     let v1_router = Router::new()
         .nest("/painel", painel_router)
         .nest("/interno", interno::rotas())
-        .merge(agent::rotas());
+        .merge(agent::rotas())
+        .merge(whatsapp::rotas_de_ingestao());
 
     Router::new()
         .merge(health::rotas())
         .nest("/v1", v1_router)
         .layer(RequestBodyLimitLayer::new(2 * 1024 * 1024)) // 2 MB para continuidade / 1 MB demais
+        // importação de conversa do WhatsApp: fora do limite de 2 MB (zip com anexos), com o limite próprio dela
+        .merge(whatsapp::rotas_de_importacao())
         .layer(TraceLayer::new_for_http())
         .layer(cors)
         .with_state(state)

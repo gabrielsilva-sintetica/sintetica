@@ -382,6 +382,31 @@ impl StreamBroadcaster {
                     });
                 }
             }
+            // C3: conversa de WhatsApp (importação, mensagem ao vivo, troca de cliente) vira "whatsapp"; a tela busca de novo.
+            "whatsapp_chats" => {
+                if let Ok(Some(r)) = sqlx::query(
+                    "SELECT client_id, project_id, last_message_at FROM painel.whatsapp_chats WHERE id = $1",
+                )
+                .bind(id)
+                .fetch_optional(&self.pool)
+                .await
+                {
+                    let client_id: Option<Uuid> = r.get("client_id");
+                    let project_id: Option<Uuid> = r.get("project_id");
+                    let ultima: Option<chrono::DateTime<chrono::Utc>> = r.get("last_message_at");
+                    self.publish(SsePayload {
+                        event_type: "whatsapp".to_string(),
+                        id: None,
+                        data: json!({
+                            "id": id,
+                            "op": parsed.get("op").and_then(|v| v.as_str()).unwrap_or("UPDATE"),
+                            "client_id": client_id,
+                            "project_id": project_id,
+                            "last_message_at": ultima
+                        }),
+                    });
+                }
+            }
             // C2: clientes, CRM, atividades e rotinas viram um evento só ("client"); as telas buscam de novo.
             "clients" | "crm_deals" | "client_activities" | "vega_routines" => {
                 let consulta = match tabela {

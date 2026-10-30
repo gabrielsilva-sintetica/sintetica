@@ -8,6 +8,7 @@
 | `distilla.ts` | o Distilla (D3): `invocar_distilla` (plano, polimento 5x, consulta; roda `src/distilla/laco.ts` dentro do turno) e `atribuir_distilla` (coleção `distilla-atribuicoes`); registradas no fim do `CATALOGO` |
 | `delegar.ts` | `delegar_leitura`: busca o material, entrega ao scout (saída estruturada) ou ao worker (resposta curta) |
 | `packet.ts` | espelho em zod do contrato 04 (um teste compara com o JSON Schema real) (aceite, `read`, `touch` e `do_not_touch` opcionais; `acceptance` é texto livre ou lista) |
+| `whatsapp.ts` | C3: `ver_conversas_whatsapp`, `ler_conversa_whatsapp`, `buscar_no_whatsapp`, `resumo_comercial` (todas leitura, porta interna `/v1/interno/whatsapp/*`; mensagens em linhas curtas) |
 | `tipos.ts` | tipos `ToolDef`, `ToolCtx`, `ToolOutput` e `ErroDeFerramenta` |
 
 Regra: ferramenta `confirm` **não** tem `executar`; o laço só cria a `pending_action`. Como adicionar: `docs/integracoes/agente.md` (seção 10).

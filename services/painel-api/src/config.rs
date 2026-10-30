@@ -189,6 +189,9 @@ pub struct Config {
     pub checagem: ChecagemEnv,
     /// Rádio da galáxia (Gemini gratuito e Storage).
     pub radio: RadioEnv,
+    /// Chave da ingestão ao vivo do WhatsApp (`WHATSAPP_INGEST_KEY`): Periskope, agentes do Zombee, webhook.
+    /// Sem ela, `/v1/ingest/whatsapp/*` aceita só a chave interna.
+    pub whatsapp_ingest_key: Option<String>,
     pub host: String,
     pub port: u16,
 }
@@ -279,6 +282,10 @@ impl Config {
             drive: DriveEnv::carregar(),
             checagem: ChecagemEnv::carregar(),
             radio: RadioEnv::carregar(),
+            whatsapp_ingest_key: env::var("WHATSAPP_INGEST_KEY")
+                .ok()
+                .map(|t| t.trim().to_string())
+                .filter(|t| !t.is_empty()),
             host,
             port,
         }

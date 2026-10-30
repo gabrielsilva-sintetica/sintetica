@@ -164,3 +164,9 @@ Navegador primeiro (decisão do Gabriel, 2026-10-28): as rotas de API saem mais 
 
 ## Configurações que não são variáveis
 Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seção 3.
+
+### C3 — WhatsApp dos sócios (2026-10-30)
+| Nome | Onde | Para quê |
+|---|---|---|
+| `WHATSAPP_INGEST_KEY` | `~/.sintetica/painel-prod.env` (gerada em 2026-10-30); Fly `sintetica-painel` (segredo; `deploy.sh` importa) | chave da ingestão ao vivo `POST /v1/ingest/whatsapp/{periskope,zombee,webhook}` (cabeçalho `x-painel-ingest-key`, `Authorization: Bearer` ou `?key=`). Sem custo. A Periskope em si é paga: contratar é decisão do Gabriel |
+| `GEMINI_API_KEY` | (já existia) | também resume as conversas importadas e gera o embedding do resumo na memória (nível gratuito) |

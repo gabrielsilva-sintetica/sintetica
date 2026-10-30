@@ -63,7 +63,7 @@ pub fn token_do_cookie(h: &HeaderMap) -> Option<String> {
         .map(String::from)
 }
 
-async fn usuario_da_sessao(pool: &PgPool, sessao: &str) -> Option<UsuarioDaSessao> {
+pub(crate) async fn usuario_da_sessao(pool: &PgPool, sessao: &str) -> Option<UsuarioDaSessao> {
     let r = sqlx::query(
         r#"
         SELECT u.id, u.username, u.role, u.focus FROM painel.panel_sessions s
