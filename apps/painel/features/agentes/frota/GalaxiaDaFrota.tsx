@@ -18,10 +18,9 @@ import { CartaoFlutuante } from './CartaoFlutuante';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
 import estilos from './galaxia.module.css';
+import { PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
+import type { IdDaPeca } from '../../../components/pecas/catalogo';
 
-const PECA = (nome: string) => `/painel/galaxia/${nome}.webp`;
-const VIDEO_LOOP = (nome: string, ext: 'webm' | 'mp4') => `/painel/galaxia/${nome}-loop.${ext}`;
-const POSTER = (nome: string) => `/painel/galaxia/${nome}-poster.webp`;
 
 function rotulo(a: AgenteDaFrota): string {
   return [a.nome, a.papel && a.papel !== 'hosted' ? NOME_DO_PAPEL[a.papel] : NOME_DO_TIPO[a.tipo], a.projeto?.nome, NOME_DO_STATUS[a.status]]
@@ -110,12 +109,11 @@ function Orbitas({
                   aoSair={aoSairAgente}
                 >
                   {l.a.status === 'busy' ? <circle r={l.tamanho / 2 + 5} className={estilos.pulso} /> : null}
-                  <image
-                    href={PECA(l.tipo === 'estacao' ? 'estacao' : 'lua')}
+                  <PecaNoSvg
+                    id={l.tipo === 'estacao' ? 'estacao' : 'lua'}
                     x={-l.tamanho / 2}
                     y={-l.tamanho / 2}
-                    width={l.tamanho}
-                    height={l.tamanho}
+                    largura={l.tamanho}
                     className={estilos.sprite}
                   />
                   <foreignObject x={-7} y={-7} width={14} height={14} pointerEvents="none">
@@ -175,7 +173,7 @@ function PlanetaDoProjeto({
       >
         <title>{p.vazio ? `${p.nome} · ainda sem agente` : `${p.nome} · ${p.luas.length} agentes`}</title>
         {p.ativo || focado ? <circle r={p.tamanho / 2 + 10} className={estilos.halo} /> : null}
-        <image href={PECA(`planeta-${p.variacao}`)} x={-p.tamanho / 2} y={-p.tamanho / 2} width={p.tamanho} height={p.tamanho} />
+        <PecaNoSvg id={`planeta-${p.variacao}` as IdDaPeca} x={-p.tamanho / 2} y={-p.tamanho / 2} largura={p.tamanho} />
       </g>
       <Orbitas luas={p.luas} frota={frota} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} />
       <text y={p.tamanho / 2 + (p.luas.length ? 58 : 18)} className={estilos.nomeDoPlaneta}>
@@ -202,45 +200,9 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   // G6: Cartão flutuante
   const [cartaoAtivo, setCartaoAtivo] = useState<{ a: AgenteDaFrota; pos: { x: number; y: number } } | null>(null);
 
-  // G1-G3: Detecção de visibilidade e movimento reduzido para vídeos
+  // Vídeos: cada peça se pausa sozinha fora da tela (components/pecas/PecaVisual); aqui só o movimento reduzido.
   const containerRef = useRef<HTMLDivElement>(null);
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const [reduzido, setReduzido] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduzido(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setReduzido(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
-  useEffect(() => {
-    if (!containerRef.current || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            videoRefs.current.forEach((v) => {
-              if (v && !reduzido) v.play().catch(() => {});
-            });
-          } else {
-            videoRefs.current.forEach((v) => v?.pause());
-          }
-        }
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(containerRef.current);
-    return () => observer.disconnect();
-  }, [reduzido]);
-
-  const registrarVideo = useCallback((el: HTMLVideoElement | null) => {
-    if (el && !videoRefs.current.includes(el)) {
-      videoRefs.current.push(el);
-    }
-  }, []);
+  const reduzido = useMovimentoReduzidoDoNavegador();
 
   const s = sistemas[Math.min(indice, sistemas.length - 1)]!;
   const planetaPorChave = useMemo(() => new Map(s.planetas.map((p) => [p.chave, p])), [s.planetas]);
@@ -519,14 +481,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                         points={`-${tamNave * 0.55},-2.5 -${tamNave * 1.05},0 -${tamNave * 0.55},2.5`}
                         className={estilos.chamaPropulsao}
                       />
-                      <image
-                        href={PECA('nave')}
-                        x={-tamNave / 2}
-                        y={-tamNave / 2}
-                        width={tamNave}
-                        height={tamNave}
-                        className={estilos.naveSprite}
-                      />
+                      <PecaNoSvg id="nave" x={-tamNave / 2} y={-tamNave / 2} largura={tamNave} className={estilos.naveSprite} parada />
                     </g>
                   </g>
                 );
@@ -552,62 +507,14 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
               }}
             >
               <title>Vega · cérebro do painel</title>
-              <foreignObject x={CX - 95} y={CY - 95} width={190} height={190} pointerEvents="none">
-                <div className={estilos.videoContainer}>
-                  {reduzido ? (
-                    <img
-                      src={POSTER('sol')}
-                      alt="Sol Vega"
-                      className={`${estilos.videoLoop} ${estilos.giraDevagar}`}
-                    />
-                  ) : (
-                    <video
-                      ref={registrarVideo}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="auto"
-                      poster={POSTER('sol')}
-                      className={estilos.videoLoop}
-                    >
-                      <source src={VIDEO_LOOP('sol', 'webm')} type="video/webm" />
-                      <source src={VIDEO_LOOP('sol', 'mp4')} type="video/mp4" />
-                    </video>
-                  )}
-                </div>
-              </foreignObject>
+              <PecaNoSvg id="sol" x={CX - 95} y={CY - 95} largura={190} className={estilos.videoLoop} />
             </g>
 
             {/* Estações de comando do Vega com loop de vídeo (G3) */}
             {s.estacoes.map((e) => (
               <g key={e.id} transform={`translate(${e.x} ${e.y})`} className={estilos.estacaoDoVega}>
                 <title>Estação de comando do Vega</title>
-                <foreignObject x={-46} y={-46} width={92} height={92} pointerEvents="none">
-                  <div className={estilos.videoContainer}>
-                    {reduzido ? (
-                      <img
-                        src={POSTER('estacao-vega')}
-                        alt="Estação Vega"
-                        className={estilos.videoLoop}
-                      />
-                    ) : (
-                      <video
-                        ref={registrarVideo}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="auto"
-                        poster={POSTER('estacao-vega')}
-                        className={estilos.videoLoop}
-                      >
-                        <source src={VIDEO_LOOP('estacao-vega', 'webm')} type="video/webm" />
-                        <source src={VIDEO_LOOP('estacao-vega', 'mp4')} type="video/mp4" />
-                      </video>
-                    )}
-                  </div>
-                </foreignObject>
+                <PecaNoSvg id="estacao-vega" x={-46} y={-46} largura={92} className={estilos.videoLoop} />
                 <foreignObject x={-11} y={-11} width={22} height={22} pointerEvents="none">
                   <span className={estilos.vegaNaEstacao}>
                     <VegaMarca modo="monograma" tamanho={20} decorativo brilho={false} />
@@ -637,51 +544,25 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                     <circle r={c.tamanho / 2 + 6} className={estilos.pulso} />
                   ) : null}
 
-                  {c.antigo || reduzido ? (
-                    <image
-                      href={PECA('estacao-de-batalha')}
-                      x={-c.tamanho / 2}
-                      y={-c.tamanho / 2}
-                      width={c.tamanho}
-                      height={c.tamanho}
-                      className={estilos.sprite}
-                    />
-                  ) : (
-                    <foreignObject
-                      x={-c.tamanho / 2}
-                      y={-c.tamanho / 2}
-                      width={c.tamanho}
-                      height={c.tamanho}
-                      pointerEvents="none"
-                    >
-                      <div className={estilos.videoContainer}>
-                        <video
-                          ref={registrarVideo}
-                          autoPlay
-                          muted
-                          loop
-                          playsInline
-                          preload="auto"
-                          poster={POSTER('estacao-de-batalha')}
-                          className={estilos.videoLoop}
-                        >
-                          <source src={VIDEO_LOOP('estacao-de-batalha', 'webm')} type="video/webm" />
-                          <source src={VIDEO_LOOP('estacao-de-batalha', 'mp4')} type="video/mp4" />
-                        </video>
-                      </div>
-                    </foreignObject>
-                  )}
+                  <PecaNoSvg
+                    id="estacao-de-batalha"
+                    x={-c.tamanho / 2}
+                    y={-c.tamanho / 2}
+                    largura={c.tamanho}
+                    className={estilos.sprite}
+                    parada={c.antigo}
+                  />
 
-                  {/* O prato fica no quadrante de cima à esquerda da estação */}
+                  {/* O prato do superlaser já é o monograma do Vega (peça do GPT); o Grok vai num selo no canto de baixo */}
                   <foreignObject
-                    x={-c.tamanho * 0.25}
-                    y={-c.tamanho * 0.33}
-                    width={c.tamanho * 0.26}
-                    height={c.tamanho * 0.26}
+                    x={c.tamanho * 0.18}
+                    y={c.tamanho * 0.18}
+                    width={c.tamanho * 0.3}
+                    height={c.tamanho * 0.3}
                     pointerEvents="none"
                   >
                     <span className={estilos.logoNoPrato}>
-                      <LogoDoAgente tipo="grok_bot" tamanho={Math.round(c.tamanho * 0.17)} />
+                      <LogoDoAgente tipo="grok_bot" tamanho={Math.round(c.tamanho * 0.16)} />
                     </span>
                   </foreignObject>
                   <text y={c.tamanho / 2 + 16} className={estilos.nomeDoComando}>

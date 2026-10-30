@@ -1,5 +1,5 @@
 /* Galáxia da frota (D1b / D1c). Céu do GPT ao fundo (vega/gpt-ceu-constelacao), peças e vídeos em public/painel/galaxia.
-   Vídeos em loop Veo/Gemini com mix-blend-mode: screen; zoom e arraste suaves; cartão flutuante e painel lateral. */
+   Vídeos em loop Veo/Gemini em WebM com transparência (alfa) e pôster transparente; zoom e arraste suaves; cartão flutuante e painel lateral. */
 
 .galaxia {
   position: relative;
@@ -230,7 +230,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: screen;
   pointer-events: none;
 }
 
@@ -294,13 +293,16 @@
   opacity: 0.82;
 }
 
+/* selo do Grok no canto da estação de batalha (o prato é o monograma do Vega) */
 .logoNoPrato {
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #1a1130, #050507 70%);
+  box-shadow: inset 0 0 0 1px rgba(216, 180, 254, 0.55), 0 0 10px -2px rgba(168, 85, 247, 0.9);
   color: #f5f3ff;
-  filter: drop-shadow(0 0 6px rgba(216, 180, 254, 0.95));
 }
 .logoNaLua {
   display: grid;

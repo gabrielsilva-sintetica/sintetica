@@ -1,0 +1,84 @@
+// Catálogo das peças visuais do painel (imagens e loops gerados por IA). Uma peça nova entra AQUI e a tela passa a usar
+// sem mudar código de componente. Fluxo de produção (ordem certa, brandbook, scripts): docs/integracoes/pecas-visuais.md.
+//
+// Cada peça tem sempre a imagem parada (WebP com transparência) e, quando existir, o loop em WebM VP9 com alfa
+// (gerado no Grok Imagine ou no Veo a partir da imagem parada e passado por scripts/pecas/alfa.sh). Sem loop, ou com
+// movimento reduzido, a imagem parada aparece no lugar.
+
+export type Gerador = 'gpt' | 'gemini' | 'grok' | 'antigravity';
+export type GeradorDeLoop = 'grok-imagine' | 'veo';
+export type Marca = 'monograma' | 'mascara' | 'corte';
+
+export interface PecaVisual {
+  id: string;
+  /** o que é na tela, em uma frase */
+  descricao: string;
+  /** WebP transparente (sempre existe) */
+  imagem: string;
+  /** WebM VP9 com alfa, em loop sem emenda (opcional) */
+  loop?: string;
+  geradoPor: Gerador;
+  loopPor?: GeradorDeLoop;
+  /** marcas do Vega embutidas no desenho (brandbook em docs/marca) */
+  marcas?: Marca[];
+}
+
+const G = '/painel/galaxia';
+
+export const PECAS = {
+  sol: {
+    id: 'sol',
+    descricao: 'Sol no centro da galáxia: o Vega, cérebro do painel',
+    imagem: `${G}/sol.webp`,
+    loop: `${G}/sol-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'veo',
+  },
+  'estacao-de-batalha': {
+    id: 'estacao-de-batalha',
+    descricao: 'Estação de batalha de um Grok Bot central, estilo Star Wars: o prato do superlaser é o monograma do Vega',
+    imagem: `${G}/estacao-de-batalha.webp`,
+    geradoPor: 'gpt',
+    marcas: ['monograma', 'mascara', 'corte'],
+  },
+  'estacao-vega': {
+    id: 'estacao-vega',
+    descricao: 'Estação de comando do Vega em forma de máscara (olhos = hangares, corte = ponte), monograma no núcleo',
+    imagem: `${G}/estacao-vega.webp`,
+    geradoPor: 'gpt',
+    marcas: ['mascara', 'corte', 'monograma'],
+  },
+  estacao: {
+    id: 'estacao',
+    descricao: 'Bot de tarefa em órbita do planeta: módulo com a máscara e painéis em forma de corte',
+    imagem: `${G}/estacao.webp`,
+    geradoPor: 'gpt',
+    marcas: ['mascara', 'corte'],
+  },
+  lua: {
+    id: 'lua',
+    descricao: 'Agente (chat, sessão, VM, navegador) em órbita: lua com o monograma desenhado pelas crateras',
+    imagem: `${G}/lua.webp`,
+    geradoPor: 'gpt',
+    marcas: ['monograma'],
+  },
+  nave: {
+    id: 'nave',
+    descricao: 'Nave nas rotas do Vega: silhueta do monograma deitado, aponta para a direita',
+    imagem: `${G}/nave.webp`,
+    geradoPor: 'gpt',
+    marcas: ['monograma', 'corte'],
+  },
+  'planeta-1': { id: 'planeta-1', descricao: 'Planeta: gigante gasoso com anel', imagem: `${G}/planeta-1.webp`, geradoPor: 'gpt' },
+  'planeta-2': { id: 'planeta-2', descricao: 'Planeta: rochoso com rachaduras de luz', imagem: `${G}/planeta-2.webp`, geradoPor: 'gpt' },
+  'planeta-3': { id: 'planeta-3', descricao: 'Planeta: gelo lavanda', imagem: `${G}/planeta-3.webp`, geradoPor: 'gpt' },
+  'planeta-4': { id: 'planeta-4', descricao: 'Planeta: oceânico violeta', imagem: `${G}/planeta-4.webp`, geradoPor: 'gpt' },
+  'planeta-5': { id: 'planeta-5', descricao: 'Planeta: lava magenta', imagem: `${G}/planeta-5.webp`, geradoPor: 'gpt' },
+  'planeta-6': { id: 'planeta-6', descricao: 'Planeta: tecnológico com malha de circuito', imagem: `${G}/planeta-6.webp`, geradoPor: 'gpt' },
+} as const satisfies Record<string, PecaVisual>;
+
+export type IdDaPeca = keyof typeof PECAS;
+
+export function peca(id: IdDaPeca): PecaVisual {
+  return PECAS[id];
+}
