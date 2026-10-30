@@ -102,7 +102,7 @@ Exemplo real (agente antigo, ainda sem guia registrada):
 ```
 (números reais da produção em 2026-10-30; `per_day` traz os 7 dias, com zero onde não houve entrega).
 - **Lead time** da tarefa: criada → entregue (`status = done`). **Cycle time**: iniciada → entregue. **Demanda**: criada → última tarefa entregue dela.
-- Os `0.0` de hoje vêm de tarefas registradas já prontas. Com o Grok gravando o horário real (`a2a tempo`), os números passam a medir trabalho de verdade.
+- **Tarefa importada** (concluída sem `started_at`, com menos de 1 min entre criada e concluída) não é entrega: fica fora de `delivered`, do lead time, do cycle time, do `per_day` e do `per_project`, e é contada em `tasks.imported`. Com o Grok gravando o horário real (`a2a tempo`), as entregas passam a medir trabalho de verdade.
 - Dias no fuso de Brasília.
 - `runs.active_now` segue a regra do "ao vivo" do painel: execução aberta com sinal nas últimas 12 h. As abertas há mais tempo sem sinal vêm em `runs.stale_open`; mostre como "esquecidas", não como ativas.
 

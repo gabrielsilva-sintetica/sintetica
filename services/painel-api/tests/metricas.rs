@@ -49,6 +49,16 @@ async fn velocidade_de_tarefas_execucoes_e_horario_real() {
         .await
         .unwrap();
     }
+    // uma tarefa importada já pronta (sem início, criada = concluída): fica fora da entrega e do lead time
+    sqlx::query(
+        "INSERT INTO painel.tasks (project_id, slug, title, status, created_at, completed_at)
+         VALUES ($1, $2, 'Importada', 'done', now() - interval '5 minutes', now() - interval '5 minutes')",
+    )
+    .bind(pid)
+    .bind(format!("imp-{s}"))
+    .execute(&api.pool)
+    .await
+    .unwrap();
     // uma execução encerrada (20 min) e uma ativa
     sqlx::query(
         "INSERT INTO painel.runs (id, agent_id, project_id, tool, state, started_at, ended_at)
@@ -67,6 +77,7 @@ async fn velocidade_de_tarefas_execucoes_e_horario_real() {
     assert_eq!(v["tasks"]["per_day"].as_array().unwrap().len(), 7);
     let p = do_projeto(&v, &projeto);
     assert_eq!(p["delivered"], 2);
+    assert!(v["tasks"]["imported"].as_i64().unwrap() >= 1, "{v}");
     assert_eq!(p["lead_time_p50_min"].as_f64(), Some(80.0));
     assert_eq!(p["active_runs"], 1);
     assert_eq!(p["finished_runs"], 1);
