@@ -25,7 +25,7 @@
 - **Worker testado de ponta a ponta:** chat do Grok na web aberto pelo bot, registrado com `a2a worker`, mensagem focada pelo painel com ida, resposta e volta.
 
 - **Rádio da galáxia v2 no ar:** o VEGA Chat escreve, a cada ciclo, diálogos curtos em pt-BR e inglês em `painel.radio_falas`. O painel lê `radio/{slug}` e `radio/rota/{projeto}`. A voz em pt-BR sai do Gemini TTS gratuito, uma vez por diálogo.
-- **GPT de desktop:** o Codex CLI está instalado na máquina do Grok, mas o login com o ChatGPT espera o Gabriel verificar o telefone na OpenAI.
+- **GPT de desktop homologado:** Codex CLI 0.166 na máquina do Grok, logado com a conta pessoal do ChatGPT do Gabriel (`gpt-pessoal`), modelo `gpt-6.1-sol`. Converteu PNG em WebP em 13 s pela cota do plano. O comando certo é `codex exec --sandbox workspace-write --approve-for-me -C <pasta>`; o `--full-auto` não existe mais. Logins sempre na janela normal, nunca anônima (regra do Gabriel, na main em 390a6cf).
 - **Peças da constelação:** passaram a ser trabalho do VEGA Retro; o Vega abre a tarefa a cada projeto novo.
 
 ## 2. Decisões e o porquê
