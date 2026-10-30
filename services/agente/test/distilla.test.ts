@@ -128,3 +128,16 @@ describe("Distilla: invocado pelo Vega", () => {
     }
   });
 });
+
+describe("erro do provedor: limite de uso do workspace", () => {
+  it("vira aviso claro com a data em que volta, não 'recusou a requisição'", async () => {
+    const { classificarErro, Anthropic } = await import("../src/claude.ts");
+    const corpo = { type: "error", error: { type: "invalid_request_error", message: "You have reached your specified workspace API usage limits. You will regain access on 2026-11-01 at 00:00 UTC." } };
+    const e = Anthropic.APIError.generate(400, corpo, undefined, new Headers());
+    const c = classificarErro(e);
+    assert.equal(c.code, "rate_limited");
+    assert.ok(c.message.includes("2026-11-01 at 00:00 UTC") && c.message.includes("Console"), c.message);
+    const outro = Anthropic.APIError.generate(400, { type: "error", error: { type: "invalid_request_error", message: "messages: bad" } }, undefined, new Headers());
+    assert.equal(classificarErro(outro).code, "validation_failed");
+  });
+});
