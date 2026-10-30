@@ -8,6 +8,8 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Radio } from 'lucide-react';
 import type { Transmissao } from '../../../lib/radio';
 import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
+import { SeloDaCamada } from '../../../components/frota/ManualDeBordo';
+import { narrativaDoTipo, useManualDeBordo } from '../../../lib/camadas';
 import { IconeDaPeca } from '../../../components/pecas/IconeDaPeca';
 import {
   FUNCAO_DO_PAPEL,
@@ -77,6 +79,7 @@ export function CartaoFlutuante({
   }, [posicao, containerRef]);
 
   const papel = agente.papel && agente.papel !== 'hosted' ? NOME_DO_PAPEL[agente.papel] : null;
+  const { manual } = useManualDeBordo();
   const ferramenta = NOME_DO_TIPO[agente.tipo] ?? agente.tipo;
   const lugar = agente.onde ? (NOME_DO_LUGAR[agente.onde] ?? agente.onde) : null;
   const funcao = agente.papel ? FUNCAO_DO_PAPEL[agente.papel] : null;
@@ -100,9 +103,11 @@ export function CartaoFlutuante({
       ? 'estacao-de-batalha'
       : agente.papel === 'task_bot' || agente.papel === 'task'
         ? 'estacao'
-        : agente.onde === 'browser'
+        : agente.camada === 'worker'
           ? 'worker'
-          : 'satelite';
+          : agente.camada === 'fabrica'
+            ? 'estaleiro'
+            : 'satelite';
 
   return (
     <div
@@ -123,7 +128,7 @@ export function CartaoFlutuante({
             {agente.nome}
           </h4>
           <span className={estilos.cartaoSubtitulo}>
-            {[ferramenta, papel].filter(Boolean).join(' · ')}
+            <SeloDaCamada camada={agente.camada} /> {[narrativaDoTipo(manual, agente.tipo, agente.provedor) ?? ferramenta, papel].filter(Boolean).join(' · ')}
           </span>
         </div>
         <span className={estilos.cartaoBadge} data-status={agente.status}>

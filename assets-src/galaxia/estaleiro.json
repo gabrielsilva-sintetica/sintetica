@@ -1,0 +1,21 @@
+{
+  "nome": "estaleiro",
+  "frente": "galaxia",
+  "descricao": "Fábrica da frota (camada fabrica: Cursor Cloud, Colab, VM): estaleiro orbital em U com braços de solda em volta de uma nave em construção; sobe, constrói e devolve a branch. Placa redonda lisa onde a logo da ferramenta é gravada pelo código.",
+  "marcas": ["corte"],
+  "parada": {
+    "gerador": "gpt",
+    "data": "2026-10-30",
+    "metodo": "mini prompt-lens, 8 blocos, com a estação e o worker da série anexados como referência de estilo",
+    "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/estaleiro-gpt.webp",
+    "upscaling": {
+      "gerador": "gemini-pro (3.1 Pro, navegador)",
+      "metodo": "prompt-lens de upscaling fiel: 4K pedido, mesma composição e cores, melhorias listadas (chapas e parafusos, braços e cabos, esqueleto da nave, solda, tubos de luz, placa lisa, silhueta sem halo)",
+      "saida": "2048 x 2048",
+      "original": "C:/dev/_painel_assets_originais/galaxia/gemini-upscale/estaleiro-gemini-2048.jpg"
+    },
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <upscale> estaleiro --lado-parada 512; mini 256"
+  },
+  "placa": { "cx": 0.826, "cy": 0.662, "r": 0.068 },
+  "uso": "orbita quem comanda a fábrica (bot, central ou planeta), com a logo da ferramenta na placa; quando entrega, a carga voa até quem a comanda"
+}

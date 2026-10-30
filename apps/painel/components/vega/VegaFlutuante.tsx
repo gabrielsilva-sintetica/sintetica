@@ -245,8 +245,10 @@ export function VegaFlutuante({ rota }: { rota: string }) {
     return () => window.clearInterval(t);
   }, [aberto, agente, conversa]);
 
+  // rola só a caixa das mensagens (scrollIntoView rolava também a página atrás do painel)
   useEffect(() => {
-    fim.current?.scrollIntoView({ block: 'end' });
+    const caixa = fim.current?.parentElement;
+    if (caixa) caixa.scrollTop = caixa.scrollHeight;
   }, [mensagens, aberto]);
 
   useEffect(() => () => controle.current?.abort(), []);

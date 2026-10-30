@@ -1,7 +1,10 @@
 'use client';
 
 // Transcrição: coluna central de leitura (como o texto do site), sem caixa em volta; rola sozinha até a última fala.
-import React, { useRef, useEffect } from 'react';
+// Rola só a própria caixa (scrollTop), nunca com scrollIntoView: ele rolava também a página e as caixas de fora, o
+// layout inteiro subia durante a resposta e as rolagens suaves empilhadas a cada pedaço de texto travavam a tela
+// (Gabriel, 2026-10-30). Acompanha o fim só quando quem lê já está no fim: dá para subir e ler enquanto o Vega escreve.
+import React, { useRef, useLayoutEffect } from 'react';
 import { ChatMessage } from '../types';
 import { ChatMessageItem } from './ChatMessageItem';
 import { EmptyChatState } from './EmptyChatState';
@@ -33,10 +36,18 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
   projeto,
   projetoSlug,
 }) => {
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const caixaRef = useRef<HTMLDivElement>(null);
+  /** quem lê está no fim (ou perto): a caixa acompanha o texto novo */
+  const noFim = useRef(true);
+  const ultimaQuantidade = useRef(messages.length);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  useLayoutEffect(() => {
+    const el = caixaRef.current;
+    if (!el) return;
+    // mensagem nova (a sua ou o começo da resposta) sempre leva ao fim
+    const nova = messages.length !== ultimaQuantidade.current;
+    ultimaQuantidade.current = messages.length;
+    if (nova || noFim.current) el.scrollTop = el.scrollHeight;
   }, [messages, isStreaming]);
 
   if (messages.length === 0 && !isStreaming) {
@@ -56,6 +67,11 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
       aria-label="Histórico de mensagens da conversa"
       tabIndex={0}
       className={c.transcricao}
+      ref={caixaRef}
+      onScroll={(e) => {
+        const el = e.currentTarget;
+        noFim.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+      }}
     >
       <div className={c.transcricaoColuna}>
         {messages.map((message) => (
@@ -72,7 +88,7 @@ export const ChatMessageList: React.FC<ChatMessageListProps> = ({
           <ChatLoadingState etiqueta={etiquetaDoCarregando} />
         )}
 
-        <div ref={bottomRef} className={c.fimDaTranscricao} />
+        <div className={c.fimDaTranscricao} />
       </div>
     </div>
   );

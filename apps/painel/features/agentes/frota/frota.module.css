@@ -270,3 +270,14 @@
     margin-left: 8px;
   }
 }
+
+/* vista por camada (2026-10-30): a narrativa da camada embaixo do título; a borda de cima na cor dela */
+.grupo[data-camada] {
+  border-top: 2px solid;
+}
+.narrativaDaCamada {
+  margin: -4px 0 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}

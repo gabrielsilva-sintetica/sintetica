@@ -11,6 +11,8 @@ import { useFrota } from '../agentes/frota/useFrota';
 import { haQuanto, NOME_DO_STATUS, NOME_DO_TIPO } from '../agentes/frota/frota-api';
 import { abrirConversaCom } from '../agentes/frota/FrotaPorProjeto';
 import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
+import { BotaoDoManual, SeloDaCamada } from '../../components/frota/ManualDeBordo';
+import { narrativaDoTipo, useManualDeBordo } from '../../lib/camadas';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import { useComputacao, type Worker } from '../computacao/compute-api';
 import estilos from './workers.module.css';
@@ -26,6 +28,8 @@ const VARIANTE: Record<Worker['status'], 'accent' | 'ok' | 'danger' | 'idle'> = 
 };
 
 function CartaoDoWorker({ w, aoFalar }: { w: Worker; aoFalar: (() => void) | null }) {
+  const { manual } = useManualDeBordo();
+  const narrativa = narrativaDoTipo(manual, w.tipo, w.provedor);
   return (
     <div className={estilos.cartaoWorker} data-aposentado={!!w.aposentadoEm}>
       <div>
@@ -39,7 +43,8 @@ function CartaoDoWorker({ w, aoFalar }: { w: Worker; aoFalar: (() => void) | nul
                 {w.nome}
               </h3>
               <span className={estilos.subtituloWorker}>
-                {NOME_DO_TIPO[w.tipo] ?? w.tipo}
+                <SeloDaCamada camada={w.camada} compacto />
+                {narrativa ?? NOME_DO_TIPO[w.tipo] ?? w.tipo}
                 {w.conta ? (
                   <span className={estilos.tagConta}>
                     <User size={10} aria-hidden="true" />
@@ -173,6 +178,7 @@ export function WorkersDashboard() {
           </div>
         </div>
         <div className={estilos.acoes}>
+          <BotaoDoManual camadaInicial="worker" />
           <button type="button" className={estilos.botaoFalar} aria-pressed={aposentados} onClick={() => setAposentados((v) => !v)}>
             <span>{aposentados ? 'Esconder aposentados' : 'Ver aposentados'}</span>
           </button>

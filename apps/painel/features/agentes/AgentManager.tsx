@@ -14,13 +14,15 @@ import estilos from './agentes.module.css';
 import { useFrota } from './frota/useFrota';
 import { frotaDosAgentes } from './frota/frota-api';
 import { useEmDemonstracao } from '../../lib/use-demo';
-import { FrotaPorProjeto } from './frota/FrotaPorProjeto';
+import { FrotaPorCamada, FrotaPorProjeto } from './frota/FrotaPorProjeto';
+import { BotaoDoManual } from '../../components/frota/ManualDeBordo';
 import frotaEstilos from './frota/frota.module.css';
 
 // A galáxia virou a página inicial (/); aqui ficam as duas vistas de trabalho.
-type Vista = 'projetos' | 'cartoes';
+type Vista = 'projetos' | 'camadas' | 'cartoes';
 const VISTAS: { valor: Vista; rotulo: string }[] = [
   { valor: 'projetos', rotulo: 'Por projeto' },
+  { valor: 'camadas', rotulo: 'Por camada' },
   { valor: 'cartoes', rotulo: 'Cartões' },
 ];
 const CHAVE_DA_VISTA = 'sintetica:agentes:vista';
@@ -113,15 +115,18 @@ export const AgentManager: React.FC = () => {
             </button>
           ))}
         </div>
-        <Button variant="outline" size="sm" onClick={recarregarTudo} disabled={loading} aria-label="Atualizar agentes">
-          <RefreshCw size={14} style={{ marginRight: '6px' }} />
-          Atualizar
-        </Button>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <BotaoDoManual />
+          <Button variant="outline" size="sm" onClick={recarregarTudo} disabled={loading} aria-label="Atualizar agentes">
+            <RefreshCw size={14} style={{ marginRight: '6px' }} />
+            Atualizar
+          </Button>
+        </div>
       </div>
 
       {vista !== 'cartoes' ? (
         dadosDaFrota && dadosDaFrota.agentes.length > 0 ? (
-          <FrotaPorProjeto frota={dadosDaFrota} />
+          vista === 'camadas' ? <FrotaPorCamada frota={dadosDaFrota} /> : <FrotaPorProjeto frota={dadosDaFrota} />
         ) : loading || (frota.carregando && !demo && !frota.erro) ? (
           <Skeleton style={{ height: '420px', borderRadius: 'var(--radius-lg)' }} />
         ) : error ? (
