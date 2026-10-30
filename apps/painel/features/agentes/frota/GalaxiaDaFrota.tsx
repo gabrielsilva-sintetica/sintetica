@@ -8,7 +8,8 @@
 // Interação: o arraste segue o dedo e o mouse (em unidades do desenho), a roda dá zoom no ponto do cursor sem rolar a
 // página, pinça proporcional, Esc solta o foco. No toque, o primeiro toque num corpo mostra quem é (cartão com o botão de
 // conversar) e o segundo abre a conversa; no mouse, passar mostra e clicar abre. Passar ou focar um planeta acende a rota
-// das naves e a linha de comando dos bots centrais que trabalham nele. No celular o desenho fica em pé (formato retrato).
+// das naves e a linha de comando dos bots centrais que trabalham nele. No celular e no tablet em pé o desenho fica em pé
+// (formato retrato).
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
 import { abrirVega } from '../../../lib/foco-do-vega';
@@ -263,7 +264,8 @@ function PlanetaDoProjeto({
 }
 
 export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
-  const retrato = useMidia('(max-width: 640px)');
+  // retrato no celular e no tablet em pé; paisagem no tablet deitado e no computador
+  const retrato = useMidia('(max-width: 640px), (orientation: portrait) and (max-width: 1024px)');
   const toque = useMidia('(pointer: coarse)');
   const formato: Formato = retrato ? 'retrato' : 'paisagem';
   const sistemas = useMemo(() => montarGalaxia(frota, formato), [frota, formato]);
