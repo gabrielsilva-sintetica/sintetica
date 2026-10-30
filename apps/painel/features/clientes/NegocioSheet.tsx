@@ -212,13 +212,7 @@ function Conteudo({ negocio, aoMudar }: { negocio: NegocioDoCrm; aoMudar: () => 
     <div className={styles.gaveta}>
       <div className={styles.linhaDeAcoes} style={{ justifyContent: 'flex-start', alignItems: 'center' }}>
         <MarcaDoCliente slug={negocio.client.slug} nome={negocio.client.name} tamanho={40} />
-<<<<<<< HEAD
-        <Button size="sm" icon={<Telescope size={14} />} loading={pesquisando} onClick={() => void pesquisar()}>
-          Pesquisar com o Vega
-        </Button>
         <BotaoDoEdwin origem="crm" cliente={negocio.client.slug} negocio={negocio.id} rotulo="Edwin" />
-=======
->>>>>>> origin/main
         <Link href={`/clientes/${encodeURIComponent(negocio.client.slug)}`} className={styles.filtro}>
           <ArrowUpRight size={13} aria-hidden="true" /> Página do cliente
         </Link>
