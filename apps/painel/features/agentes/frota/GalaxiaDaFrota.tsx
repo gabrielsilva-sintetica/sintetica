@@ -10,7 +10,7 @@
 // conversar) e o segundo abre a conversa; no mouse, passar mostra e clicar abre. Passar ou focar um planeta acende a rota
 // das naves e a linha de comando dos bots centrais que trabalham nele. No celular e no tablet em pé o desenho fica em pé
 // (formato retrato).
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
 import { abrirVega } from '../../../lib/foco-do-vega';
 import { tocarSom, type SomDaPlataforma } from '../../../lib/sons';
@@ -231,8 +231,10 @@ function PlanetaDoProjeto({
   const apagado = foco !== null && foco !== p.chave;
   const focado = foco === p.chave;
   const quantos = todosOsCorpos(p.luas).length;
+  const nivel = useContext(NivelDeDetalheContexto);
 
   return (
+    <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
     <g
       transform={`translate(${p.x} ${p.y})`}
       className={`${estilos.planeta} ${apagado ? estilos.apagado : ''} ${focado ? estilos.focado : ''} ${p.vazio ? estilos.vazio : ''}`}
@@ -280,6 +282,7 @@ function PlanetaDoProjeto({
         {curto(p.nome, 24)}
       </text>
     </g>
+    </NivelDeDetalheContexto.Provider>
   );
 }
 
@@ -329,7 +332,9 @@ function SedeDaSintetica({
   const focado = foco === sede.chave;
   const apagado = foco !== null && !focado;
   const quantos = todosOsCorpos(sede.luas).length;
+  const nivel = useContext(NivelDeDetalheContexto);
   return (
+    <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
     <g transform={`translate(${sede.x} ${sede.y})`} className={`${estilos.sede} ${apagado ? estilos.apagado : ''}`} data-ativo={sede.ativo}>
       <line x1={0} y1={0} x2={sol.x - sede.x} y2={sol.y - sede.y} className={estilos.feixeDaSede} data-fluxo={sede.fluxo ?? undefined} />
       <circle r={sede.orbitaDosServicos} className={estilos.trilhaDaLua} />
@@ -377,6 +382,7 @@ function SedeDaSintetica({
         Sede da Sintetica
       </text>
     </g>
+    </NivelDeDetalheContexto.Provider>
   );
 }
 
@@ -497,9 +503,10 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   const nivelDeDetalhe = useMemo(
     () => ({
       pxPorUnidade: escalaTela * zoom * (typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1)),
-      videos: zoom >= 1.5 || foco !== null,
+      // o resto da galáxia só anima de perto; o corpo focado anima (o provedor dele, em PlanetaDoProjeto e na sede)
+      videos: zoom >= 2,
     }),
-    [escalaTela, zoom, foco],
+    [escalaTela, zoom],
   );
 
   // Zoom no planeta focado (G5)
