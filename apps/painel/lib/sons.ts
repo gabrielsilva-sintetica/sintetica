@@ -41,7 +41,12 @@ export type SomDaPlataforma =
   // CRM agêntico (C2i)
   | 'acaoVega' // uma ação do Vega saiu (follow-up, roteiro, proposta): arpejo subindo com rastro
   | 'radar' // o radar do CRM achou algo parado ou vencido: dois pings com alerta grave
-  | 'carimbo'; // a ficha da empresa foi salva: batida seca e brilho curto
+  | 'carimbo' // a ficha da empresa foi salva: batida seca e brilho curto
+  // Edwin, o gravador de bordo (fita, latão e relé)
+  | 'edwinRec' // a fita engata e a gravação começa: clack, giro curto e bipe quente
+  | 'edwinParar' // a fita solta: giro descendo e clack
+  | 'edwinFita' // a cápsula parte: giro rápido da fita e um tilintar de latão
+  | 'edwinSelo'; // blocos aprovados: relé duplo e selo de latão
 
 const CHAVE = 'sintetica:sons';
 const CHAVE_DO_VOLUME = 'sintetica:sons:volume';
@@ -363,6 +368,36 @@ export function compor(ctx: AudioContext, som: SomDaPlataforma): void {
       sopro(ctx, ctx.destination, t, 0.06, 1800, 400, 0.7);
       const s = saidaComEco(ctx, 0.08, 0.3);
       tom(ctx, s, { f: 1975.5, t: t + 0.08, dur: 0.16, tipo: 'sine', vol: 0.45 });
+      return;
+    }
+    case 'edwinRec': {
+      tom(ctx, ctx.destination, { f: 110, f2: 55, t, dur: 0.06, tipo: 'triangle', vol: 1 }); // clack da tecla
+      sopro(ctx, ctx.destination, t + 0.03, 0.22, 500, 2200, 0.5); // a fita engatando
+      const s = saidaComEco(ctx, 0.07, 0.25);
+      tom(ctx, s, { f: 880, t: t + 0.2, dur: 0.07, tipo: 'sine', vol: 0.7 });
+      tom(ctx, s, { f: 1318.5, t: t + 0.27, dur: 0.14, tipo: 'sine', vol: 0.6 });
+      return;
+    }
+    case 'edwinParar': {
+      sopro(ctx, ctx.destination, t, 0.2, 2200, 400, 0.45); // o giro caindo
+      tom(ctx, ctx.destination, { f: 1318.5, f2: 659.25, t, dur: 0.16, tipo: 'sine', vol: 0.5 });
+      tom(ctx, ctx.destination, { f: 120, f2: 60, t: t + 0.18, dur: 0.07, tipo: 'triangle', vol: 1 }); // clack
+      return;
+    }
+    case 'edwinFita': {
+      sopro(ctx, ctx.destination, t, 0.38, 700, 3600, 0.55); // a fita girando rápido
+      const s = saidaComEco(ctx, 0.09, 0.3);
+      tom(ctx, s, { f: 1760, t: t + 0.32, dur: 0.06, tipo: 'sine', vol: 0.5 });
+      tom(ctx, s, { f: 2349.3, t: t + 0.38, dur: 0.1, tipo: 'sine', vol: 0.45 });
+      tom(ctx, s, { f: 2793, t: t + 0.46, dur: 0.18, tipo: 'sine', vol: 0.4 });
+      return;
+    }
+    case 'edwinSelo': {
+      tom(ctx, ctx.destination, { f: 150, f2: 90, t, dur: 0.05, tipo: 'square', vol: 0.8 }); // relé 1
+      tom(ctx, ctx.destination, { f: 170, f2: 100, t: t + 0.07, dur: 0.05, tipo: 'square', vol: 0.8 }); // relé 2
+      const s = saidaComEco(ctx, 0.08, 0.3);
+      tom(ctx, s, { f: 1046.5, t: t + 0.14, dur: 0.1, tipo: 'sine', vol: 0.6 });
+      tom(ctx, s, { f: 1568, t: t + 0.22, dur: 0.22, tipo: 'sine', vol: 0.55 });
       return;
     }
     case 'ouvido': {

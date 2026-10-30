@@ -6,9 +6,12 @@ Página `/edwin` (seção Painel), Edwin flutuante e atalhos "Gravar com o Edwin
 |---|---|
 | `api.ts` | Tipos, mapeadores puros (`mapearPedido`, `paradaDoPedido`, `agruparBlocos`, `duracao`, `linkDoEdwin`) e chamadas a `/api/edwin/*`. |
 | `gravador.ts` | `useGravadorLongo`: microfone, partes de 20 s subindo direto no Storage (fila com nova tentativa), tela acesa, nível do microfone, limite de 1 h. `mimeDoGravador` escolhe webm (Chrome e Android) ou mp4 (Safari e iPhone). |
-| `EdwinPagina.tsx` | A página: captura (contexto com `Seletor`, título, texto, anexos do Chat, gravador), viagens (rota da cápsula) e o pedido aberto (resumo, transcrição, blocos para escolher e iniciar). |
-| `EdwinMarca.tsx` | A marca do Edwin (um "E" de barras de onda entre arcos de som, em cobre), que dança com o nível do microfone. |
+| `EdwinPagina.tsx` | A página: boletim do topo (o Edwin e os números reais das viagens), captura (deck, contexto com `Seletor`, título, texto, anexos do Chat), viagens (rota da cápsula com ícones) e o pedido aberto (resumo, transcrição, blocos com ícone para escolher e iniciar). |
+| `EdwinMarca.tsx` | A marca: um robozinho-gravador de cobre e latão. Os olhos são carretes de fita que giram quando grava, a boca é um equalizador que sobe com o microfone, as orelhas são fones e a antena tem o LED de REC. |
+| `EdwinDeck.tsx` | O painel de gravação: VU de agulha (zona de pico em vermelho), dois carretes (a fita passa do esquerdo para o direito até o limite de 1 h), o Edwin como botão de gravar, mostrador LCD do tempo e lâmpada de estado (REC, PAUSA, SUBINDO). Peças puras testadas: `anguloDoVU`, `raiosDaFita`, `lampadaDoDeck`. |
 | `EdwinFlutuante.tsx` | O botão flutuante acima do Vega e o `BotaoDoEdwin` (atalho usado em `clientes/ClienteDetalhe.tsx`, `clientes/NegocioSheet.tsx` e `chat/ChatReal.tsx`). |
-| `edwin.module.css` | Estilo: cobre derivado do `--warm`, só tokens, movimento com `--easing-fluid`, sem animação com `prefers-reduced-motion`. |
+| `edwin.module.css` | A identidade: tokens próprios (`--edwin` cobre, `--edwin-claro` latão, `--edwin-fundo` couro, `--edwin-rec`), deck, boletim, rota com cápsula-cassete, blocos com faixa por quem executa (cobre = o painel faz na hora, roxo = o Vega delega). Movimento com `--easing-fluid`; tudo para com `prefers-reduced-motion`. |
 
 Testes: `apps/painel/tests/unit/edwin.test.ts`.
+
+Sons do Edwin em `apps/painel/lib/sons.ts`: `edwinRec` (a fita engata), `edwinParar`, `edwinFita` (a cápsula parte) e `edwinSelo` (blocos aprovados).

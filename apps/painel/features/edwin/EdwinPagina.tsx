@@ -16,34 +16,48 @@ import { Button, ErrorState, PageHeader, Seletor, Skeleton, useToast, rotuloDaTe
 import {
   ArrowUpRight,
   Building2,
-  Check,
   CheckSquare,
+  Cpu,
+  FileSignature,
   FileText,
+  Filter,
   FolderKanban,
+  FolderOpen,
+  Layers,
+  LayoutGrid,
+  ListChecks,
+  MessageSquare,
   Mic,
+  Network,
   Pause,
   Play,
   RefreshCw,
   Send,
   Sparkles,
   Square,
+  StickyNote,
   Trash2,
   X,
 } from 'lucide-react';
+import { EdwinDeck } from './EdwinDeck';
 import { EdwinMarca } from './EdwinMarca';
 import {
   type BlocoDoEdwin,
   type ContextoDoEdwin,
   type OrigemDoEdwin,
   type PedidoDoEdwin,
+  type TipoDeBloco,
   NOME_DO_ESTADO,
   PARADAS,
+  TIPOS_DE_BLOCO,
   agruparBlocos,
+  boletimDoEdwin,
   criarPedido,
   descartarBloco,
   duracao,
   enviarPedido,
   executarBlocos,
+  fraseDoBoletim,
   listarPedidos,
   paradaDoPedido,
   replanejar,
@@ -84,6 +98,26 @@ export function tituloAutomatico(nomes: string[], agora = new Date()): string {
   return nomes.length ? `${nomes.slice(0, 2).join(' e ')} · ${hora}` : `Captura · ${hora}`;
 }
 
+const ICONE_DA_PARADA: Record<string, React.ReactNode> = {
+  gravado: <Mic size={15} aria-hidden="true" />,
+  diretor: <Network size={15} aria-hidden="true" />,
+  worker: <Cpu size={15} aria-hidden="true" />,
+  edwin: <EdwinMarca tamanho={20} />,
+  blocos: <LayoutGrid size={15} aria-hidden="true" />,
+};
+
+const ICONE_DO_BLOCO: Record<TipoDeBloco, React.ReactNode> = {
+  tarefa: <ListChecks size={15} aria-hidden="true" />,
+  demanda: <Layers size={15} aria-hidden="true" />,
+  crm: <Filter size={15} aria-hidden="true" />,
+  cliente: <Building2 size={15} aria-hidden="true" />,
+  proposta: <FileSignature size={15} aria-hidden="true" />,
+  drive: <FolderOpen size={15} aria-hidden="true" />,
+  chat: <MessageSquare size={15} aria-hidden="true" />,
+  diretor: <Network size={15} aria-hidden="true" />,
+  nota: <StickyNote size={15} aria-hidden="true" />,
+};
+
 // ---------------------------------------------------------------- a rota da cápsula
 function Rota({ pedido, compacta = false }: { pedido: Pick<PedidoDoEdwin, 'status' | 'steps'>; compacta?: boolean }) {
   const atual = paradaDoPedido(pedido);
@@ -97,7 +131,7 @@ function Rota({ pedido, compacta = false }: { pedido: Pick<PedidoDoEdwin, 'statu
           aria-current={i === atual ? 'step' : undefined}
         >
           <span className={styles.paradaPonto} aria-hidden="true">
-            {i < atual || (i === atual && pedido.status === 'pronto') ? <Check size={compacta ? 9 : 12} /> : null}
+            {compacta ? null : ICONE_DA_PARADA[p.id]}
           </span>
           {compacta ? null : <span className={styles.paradaNome}>{p.nome}</span>}
         </li>
@@ -186,7 +220,7 @@ function Captura({ aoEnviar }: { aoEnviar: (id: string) => void }) {
 
   const gravar = useCallback(async () => {
     try {
-      tocarSom('ouvir');
+      tocarSom('edwinRec');
       await g.comecar(garantirPedido);
     } catch (err) {
       toast.toast({ variant: 'danger', title: 'Não comecei a gravar', description: mensagemDeErro(err) });
@@ -205,7 +239,7 @@ function Captura({ aoEnviar }: { aoEnviar: (id: string) => void }) {
     setEnviando(true);
     try {
       if (g.estado === 'gravando' || g.estado === 'pausado') {
-        tocarSom('ouvido');
+        tocarSom('edwinParar');
         await g.parar();
       }
       const id = await garantirPedido();
@@ -220,7 +254,7 @@ function Captura({ aoEnviar }: { aoEnviar: (id: string) => void }) {
         },
       });
       const r = await enviarPedido(id);
-      tocarSom('naveParte');
+      tocarSom('edwinFita');
       toast.toast({
         variant: 'ok',
         title: r.status === 'no_diretor' ? 'A cápsula partiu para o Diretor' : 'Foi direto ao Edwin',
@@ -260,51 +294,33 @@ function Captura({ aoEnviar }: { aoEnviar: (id: string) => void }) {
         <span className={styles.nota}>até 1 h de áudio · texto · anexos</span>
       </div>
 
-      <div className={styles.orbe}>
-        <div
-          className={`${styles.anel} ${gravando ? styles.anelGravando : ''}`}
-          style={{ ['--fracao' as string]: fracao, ['--nivel' as string]: g.nivel }}
-          aria-hidden="true"
-        />
-        <button
-          type="button"
-          className={`${styles.botaoGravar} ${gravando ? styles.botaoGravando : ''}`}
-          onClick={() => (gravando ? g.pausar() : pausado ? g.retomar() : void gravar())}
-          disabled={ocupado && !gravando}
-          aria-label={gravando ? 'Pausar a gravação' : pausado ? 'Retomar a gravação' : 'Gravar com o Edwin'}
-        >
-          <EdwinMarca tamanho={96} nivel={g.nivel} gravando={gravando} />
-        </button>
-        <div className={styles.relogio} aria-live="polite">
-          <span className={styles.relogioTempo}>{duracao(g.ms)}</span>
-          <span className={styles.relogioNota}>
-            {gravando ? 'gravando' : pausado ? 'pausado' : g.estado === 'fechando' ? 'subindo o fim' : g.estado === 'pedindo' ? 'abrindo o microfone' : 'toque para gravar'}
-            {g.subidas || g.pendentes ? ` · ${g.subidas} partes no Storage${g.pendentes ? `, ${g.pendentes} subindo` : ''}` : ''}
-          </span>
-        </div>
-        <div className={styles.onda} aria-hidden="true">
-          {Array.from({ length: 24 }, (_, i) => (
-            <span key={i} style={{ ['--peso' as string]: 0.35 + (0.65 * ((i * 7) % 10)) / 10, ['--nivel' as string]: gravando ? g.nivel : 0 }} />
-          ))}
-        </div>
-        <div className={styles.controles}>
-          {gravando || pausado ? (
-            <>
-              <Button variant="secondary" size="sm" icon={pausado ? <Play size={14} /> : <Pause size={14} />} onClick={() => (pausado ? g.retomar() : g.pausar())}>
-                {pausado ? 'Retomar' : 'Pausar'}
-              </Button>
-              <Button size="sm" icon={<Square size={13} />} loading={enviando} onClick={() => void enviar()}>
-                Parar e enviar
-              </Button>
-            </>
-          ) : (
-            <Button size="sm" icon={<Mic size={14} />} onClick={() => void gravar()} loading={g.estado === 'pedindo'}>
-              Gravar
+      <EdwinDeck
+        estado={g.estado}
+        ms={g.ms}
+        nivel={g.nivel}
+        fracao={fracao}
+        subidas={g.subidas}
+        pendentes={g.pendentes}
+        desabilitado={ocupado && !gravando}
+        aoClicar={() => (gravando ? g.pausar() : pausado ? g.retomar() : void gravar())}
+      />
+      <div className={styles.controles}>
+        {gravando || pausado ? (
+          <>
+            <Button variant="secondary" size="sm" icon={pausado ? <Play size={14} /> : <Pause size={14} />} onClick={() => (pausado ? g.retomar() : g.pausar())}>
+              {pausado ? 'Retomar' : 'Pausar'}
             </Button>
-          )}
-        </div>
-        {g.erro ? <p className={styles.erro}>{g.erro}</p> : null}
+            <Button size="sm" icon={<Square size={13} />} loading={enviando} onClick={() => void enviar()}>
+              Parar e enviar
+            </Button>
+          </>
+        ) : (
+          <Button size="sm" icon={<Mic size={14} />} onClick={() => void gravar()} loading={g.estado === 'pedindo'}>
+            Gravar
+          </Button>
+        )}
       </div>
+      {g.erro ? <p className={styles.erro}>{g.erro}</p> : null}
 
       <div className={styles.campos}>
         <div className={styles.campo}>
@@ -441,9 +457,12 @@ function Viagens({ pedidos, aberto, aoAbrir }: { pedidos: PedidoDoEdwin[]; abert
 // ---------------------------------------------------------------- um pedido aberto
 function CartaoDoBloco({ b, marcado, aoMarcar, aoDescartar }: { b: BlocoDoEdwin; marcado: boolean; aoMarcar: () => void; aoDescartar: () => void }) {
   const livre = b.status === 'proposto' || b.status === 'erro';
+  const quem = TIPOS_DE_BLOCO.find((t) => t.id === b.kind)?.quem ?? 'painel';
   const chips = ['project', 'client', 'role'].map((k) => (typeof b.payload[k] === 'string' ? `${k === 'project' ? 'projeto' : k === 'client' ? 'cliente' : 'papel'}: ${b.payload[k]}` : null)).filter(Boolean);
   return (
-    <article className={`${styles.bloco} ${marcado ? styles.blocoMarcado : ''} ${styles[`bloco_${b.status}`] ?? ''}`}>
+    <article
+      className={`${styles.bloco} ${quem === 'vega' ? styles.quemVega : styles.quemPainel} ${marcado ? styles.blocoMarcado : ''} ${styles[`bloco_${b.status}`] ?? ''}`}
+    >
       <header className={styles.blocoTopo}>
         {livre ? (
           <button type="button" role="checkbox" aria-checked={marcado} className={styles.marcar} onClick={aoMarcar} aria-label={`Escolher ${b.title}`}>
@@ -452,6 +471,9 @@ function CartaoDoBloco({ b, marcado, aoMarcar, aoDescartar }: { b: BlocoDoEdwin;
         ) : (
           <span className={`${styles.estado} ${styles[`estado_${b.status}`] ?? ''}`}>{b.status}</span>
         )}
+        <span className={styles.blocoIcone} title={quem === 'vega' ? 'o Vega delega aos Diretores' : 'o painel faz na hora'}>
+          {ICONE_DO_BLOCO[b.kind]}
+        </span>
         <h4 className={styles.blocoTitulo}>{b.title}</h4>
         {livre ? (
           <button type="button" className={styles.descartar} onClick={aoDescartar} aria-label={`Descartar ${b.title}`}>
@@ -538,7 +560,7 @@ function Pedido({ id, aoMudar }: { id: string; aoMudar: () => void }) {
       const feitos = r.items.filter((x) => x.status === 'feito').length;
       const andando = r.items.filter((x) => x.status === 'executando').length;
       const erros = r.items.filter((x) => x.status === 'erro').length;
-      tocarSom(erros ? 'erro' : 'powerup');
+      tocarSom(erros ? 'erro' : 'edwinSelo');
       toast.toast({
         variant: erros ? 'danger' : 'ok',
         title: `${feitos} feitos no painel · ${andando} com o Vega`,
@@ -683,6 +705,34 @@ function Pedido({ id, aoMudar }: { id: string; aoMudar: () => void }) {
   );
 }
 
+// ---------------------------------------------------------------- boletim do topo
+function Boletim({ pedidos }: { pedidos: PedidoDoEdwin[] }) {
+  const b = boletimDoEdwin(pedidos);
+  return (
+    <section className={styles.boletim} aria-label="Boletim do Edwin">
+      <EdwinMarca tamanho={72} nivel={0.4} gravando={b.andamento > 0} />
+      <div className={styles.boletimFala}>
+        <h2 className={styles.boletimTitulo}>Gravador de bordo da frota</h2>
+        <p className={styles.boletimTexto}>{fraseDoBoletim(b)}</p>
+      </div>
+      <div className={styles.boletimNumeros}>
+        <div className={styles.numero}>
+          <span className={styles.numeroValor}>{b.andamento}</span>
+          <span className={styles.numeroRotulo}>em viagem</span>
+        </div>
+        <div className={styles.numero}>
+          <span className={styles.numeroValor}>{b.esperando}</span>
+          <span className={styles.numeroRotulo}>esperando você</span>
+        </div>
+        <div className={styles.numero}>
+          <span className={styles.numeroValor}>{b.feitos}</span>
+          <span className={styles.numeroRotulo}>feitos</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ---------------------------------------------------------------- página
 export function EdwinPagina() {
   const router = useRouter();
@@ -717,8 +767,8 @@ export function EdwinPagina() {
         eyebrow={rotuloDaTela('edwin')}
         title="Edwin"
         description="O gravador de bordo. Grave reuniões e pedidos longos (até 1 h), escreva ou anexe: o Diretor transcreve com os Workers, o Edwin planeja, e você escolhe o que começa."
-        badge={<EdwinMarca tamanho={34} />}
       />
+      {pedidos ? <Boletim pedidos={pedidos} /> : null}
       <div className={styles.grade}>
         <Captura
           aoEnviar={(id) => {
