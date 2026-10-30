@@ -56,6 +56,7 @@ import {
   descartarBloco,
   duracao,
   enviarPedido,
+  estadoEfetivo,
   executarBlocos,
   fraseDoBoletim,
   listarPedidos,
@@ -438,7 +439,7 @@ function Viagens({ pedidos, aberto, aoAbrir }: { pedidos: PedidoDoEdwin[]; abert
           <button type="button" className={`${styles.viagem} ${aberto === p.id ? styles.viagemAberta : ''}`} onClick={() => aoAbrir(p.id)}>
             <span className={styles.viagemTopo}>
               <span className={styles.viagemTitulo}>{p.title}</span>
-              <span className={`${styles.estado} ${styles[`estado_${p.status}`] ?? ''}`}>{NOME_DO_ESTADO[p.status]}</span>
+              <span className={`${styles.estado} ${styles[`estado_${estadoEfetivo(p)}`] ?? ''}`}>{NOME_DO_ESTADO[estadoEfetivo(p)]}</span>
             </span>
             <Rota pedido={p} compacta />
             <span className={styles.viagemMeta}>
@@ -589,7 +590,7 @@ function Pedido({ id, aoMudar }: { id: string; aoMudar: () => void }) {
             {p.director ? ` · Diretor ${p.director}` : ''}
           </p>
         </div>
-        <span className={`${styles.estado} ${styles[`estado_${p.status}`] ?? ''}`}>{NOME_DO_ESTADO[p.status]}</span>
+        <span className={`${styles.estado} ${styles[`estado_${estadoEfetivo(p)}`] ?? ''}`}>{NOME_DO_ESTADO[estadoEfetivo(p)]}</span>
       </div>
 
       <Rota pedido={p} />
@@ -695,7 +696,7 @@ function Pedido({ id, aoMudar }: { id: string; aoMudar: () => void }) {
         <div className={styles.esperando}>
           <EdwinMarca tamanho={44} gravando nivel={0.35} />
           <p>
-            {p.status === 'no_diretor' || p.status === 'transcrevendo'
+            {estadoEfetivo(p) === 'no_diretor' || estadoEfetivo(p) === 'transcrevendo'
               ? 'O Diretor está com a gravação: os Workers transcrevem e devolvem. Pode sair desta tela: os blocos aparecem aqui quando o Edwin terminar.'
               : 'O Edwin está lendo tudo e planejando os blocos.'}
           </p>

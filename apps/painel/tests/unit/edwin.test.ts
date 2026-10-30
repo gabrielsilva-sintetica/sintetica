@@ -1,6 +1,6 @@
 // Edwin: mapeadores, a viagem do pedido, os grupos de blocos, os links com contexto e o gravador.
 import { describe, expect, it } from 'vitest';
-import { agruparBlocos, boletimDoEdwin, duracao, fraseDoBoletim, linkDoEdwin, mapearPedido, paradaDoPedido } from '../../features/edwin/api';
+import { agruparBlocos, boletimDoEdwin, duracao, estadoEfetivo, fraseDoBoletim, linkDoEdwin, mapearPedido, paradaDoPedido } from '../../features/edwin/api';
 import { anguloDoVU, lampadaDoDeck, raiosDaFita } from '../../features/edwin/EdwinDeck';
 import { contextoDaUrl, tituloAutomatico } from '../../features/edwin/EdwinPagina';
 import { contextoDoFoco } from '../../features/edwin/EdwinFlutuante';
@@ -113,3 +113,21 @@ describe('Edwin: o deck do gravador e o boletim', () => {
     expect(fraseDoBoletim(boletimDoEdwin([]))).toMatch(/^Nenhuma captura/);
   });
 });
+
+describe('Edwin: o estado efetivo da viagem', () => {
+  const passo = (step: string) => ({ at: '', step, note: null, by: 'bot' });
+  it('o bot grava só etapas: com o pedido no Diretor, baixando, transcrevendo e revisando já são os Workers', () => {
+    const base = [passo('criado'), passo('no_diretor'), passo('bot criado')];
+    expect(estadoEfetivo({ status: 'no_diretor', steps: base })).toBe('no_diretor');
+    for (const e of ['baixando', 'Transcrevendo', 'revisando o texto']) {
+      const p = { status: 'no_diretor' as const, steps: [...base, passo(e)] };
+      expect(estadoEfetivo(p)).toBe('transcrevendo');
+      expect(paradaDoPedido(p)).toBe(2);
+    }
+    // outros estados não mudam
+    expect(estadoEfetivo({ status: 'transcrito', steps: [passo('revisando')] })).toBe('transcrito');
+    expect(estadoEfetivo({ status: 'pronto', steps: [passo('revisando')] })).toBe('pronto');
+    expect(paradaDoPedido({ status: 'no_diretor', steps: base })).toBe(1);
+  });
+});
+

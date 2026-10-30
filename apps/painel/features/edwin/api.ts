@@ -145,14 +145,28 @@ export const PARADAS: { id: string; nome: string; estados: EstadoDoPedido[] }[] 
   { id: 'blocos', nome: 'Blocos prontos', estados: ['pronto'] },
 ];
 
+/** Etapas que o bot da transcrição grava com `a2a edwin etapa` sem mudar o estado do pedido. */
+const ETAPAS_DO_WORKER = ['baixando', 'transcrevendo', 'revisando'];
+
+/** O estado de verdade: com o pedido "no Diretor" e a última etapa do bot sendo de transcrição, os Workers já trabalham. */
+export function estadoEfetivo(p: Pick<PedidoDoEdwin, 'status' | 'steps'>): EstadoDoPedido {
+  if (p.status !== 'enviado' && p.status !== 'no_diretor') return p.status;
+  const ultima = p.steps[p.steps.length - 1]?.step.toLowerCase() ?? '';
+  return ETAPAS_DO_WORKER.some((e) => ultima.startsWith(e)) ? 'transcrevendo' : p.status;
+}
+
 /** Em que parada o pedido está (0 a 4); erro fica onde parou pela linha do tempo. */
 export function paradaDoPedido(p: Pick<PedidoDoEdwin, 'status' | 'steps'>): number {
+  if (p.status !== 'erro') {
+    const e = estadoEfetivo(p);
+    return Math.max(0, PARADAS.findIndex((x) => x.estados.includes(e)));
+  }
   if (p.status === 'erro') {
     const ultimo = [...p.steps].reverse().find((s) => s.step !== 'erro');
     const pelo = PARADAS.findIndex((x) => x.estados.some((e) => e === ultimo?.step));
     return Math.max(0, pelo);
   }
-  return Math.max(0, PARADAS.findIndex((x) => x.estados.includes(p.status)));
+  return 0;
 }
 
 export const NOME_DO_ESTADO: Record<EstadoDoPedido, string> = {
