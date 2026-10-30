@@ -3,29 +3,49 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { proximaDaFila, TEMA_DA_GALAXIA, TRILHAS } from '../../lib/trilha';
+import { escolherProxima, JANELA_SEM_REPETIR_MS, TEMA_DA_GALAXIA, TRILHAS, type Faixa } from '../../lib/trilha';
 import { mistura } from '../../lib/ambiente-da-galaxia';
 
 const PUBLICO = path.resolve(__dirname, '../../public');
 
 describe('trilha da plataforma', () => {
-  it('todas as faixas e o tema da galáxia existem em public/', () => {
-    for (const f of [...TRILHAS, TEMA_DA_GALAXIA]) expect(fs.existsSync(path.join(PUBLICO, f.arquivo))).toBe(true);
+  it('as faixas locais e o tema da galáxia existem em public/; as geradas vêm do Storage', () => {
+    for (const f of [...TRILHAS, TEMA_DA_GALAXIA].filter((t) => t.arquivo.startsWith('/'))) {
+      expect(fs.existsSync(path.join(PUBLICO, f.arquivo))).toBe(true);
+    }
+    for (const f of TRILHAS.filter((t) => !t.arquivo.startsWith('/'))) expect(f.arquivo).toMatch(/^https:\/\/.+\/storage\/v1\/object\/public\/trilhas\//);
   });
 
-  it('a fila passa por todas as faixas sem repetir a que acabou', () => {
-    let fila: string[] = [];
+  it('nunca repete uma faixa em menos de 4 horas', () => {
+    const faixas: Faixa[] = Array.from({ length: 60 }, (_, i) => ({ id: `f${i}`, nome: `F${i}`, arquivo: `/f${i}.m4a` }));
+    const historico: Record<string, number> = {};
+    let agora = 0;
     let atual: string | null = null;
-    const tocadas: string[] = [];
-    for (let i = 0; i < TRILHAS.length * 3; i++) {
-      const r = proximaDaFila(fila, atual, () => 0.37);
-      expect(r.faixa).not.toBe(atual);
-      tocadas.push(r.faixa);
-      fila = r.fila;
-      atual = r.faixa;
+    const tocouEm = new Map<string, number>();
+    for (let i = 0; i < 300; i++) {
+      const id = escolherProxima(historico, atual, agora, Math.random, faixas);
+      const antes = tocouEm.get(id);
+      if (antes !== undefined) expect(agora - antes).toBeGreaterThanOrEqual(JANELA_SEM_REPETIR_MS);
+      tocouEm.set(id, agora);
+      historico[id] = agora;
+      atual = id;
+      agora += 5 * 60 * 1000; // faixas de 5 min: 60 faixas = 5 horas
     }
-    expect(new Set(tocadas.slice(0, TRILHAS.length - 1)).size).toBe(TRILHAS.length - 1);
-    expect(new Set(tocadas)).toEqual(new Set(TRILHAS.map((t) => t.id)));
+  });
+
+  it('se todas tocaram na janela, volta a que tocou há mais tempo (e nunca a que acabou)', () => {
+    const faixas: Faixa[] = [
+      { id: 'a', nome: 'A', arquivo: '/a' },
+      { id: 'b', nome: 'B', arquivo: '/b' },
+      { id: 'c', nome: 'C', arquivo: '/c' },
+    ];
+    expect(escolherProxima({ a: 100, b: 50, c: 200 }, 'b', 300, () => 0, faixas)).toBe('a');
+  });
+
+  it('com as geradas, a plataforma soma mais de 4 horas de música', async () => {
+    const geradas = (await import('../../lib/trilhas-geradas.json')).default as { duracao: number }[];
+    const minutos = geradas.reduce((s, g) => s + g.duracao, 0) / 60 + 5 * 2.5;
+    expect(minutos).toBeGreaterThanOrEqual(240);
   });
 });
 

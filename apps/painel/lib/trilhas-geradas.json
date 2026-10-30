@@ -1,0 +1,290 @@
+[
+ {
+  "id": "bossa-a",
+  "nome": "Bossa estelar I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/bossa-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "bossa-b",
+  "nome": "Bossa estelar II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/bossa-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "bossa-c",
+  "nome": "Bossa estelar III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/bossa-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "bossa-d",
+  "nome": "Bossa estelar IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/bossa-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "cantina-a",
+  "nome": "Cantina I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/cantina-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "cantina-b",
+  "nome": "Cantina II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/cantina-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "cantina-c",
+  "nome": "Cantina III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/cantina-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "cantina-d",
+  "nome": "Cantina IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/cantina-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "carga-a",
+  "nome": "Porão de carga I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/carga-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "carga-b",
+  "nome": "Porão de carga II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/carga-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "carga-c",
+  "nome": "Porão de carga III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/carga-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "carga-d",
+  "nome": "Porão de carga IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/carga-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "cidade-a",
+  "nome": "Cidade orbital I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/cidade-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "cidade-b",
+  "nome": "Cidade orbital II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/cidade-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "cidade-c",
+  "nome": "Cidade orbital III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/cidade-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "cidade-d",
+  "nome": "Cidade orbital IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/cidade-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "estacao-a",
+  "nome": "Estação dub I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/estacao-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "estacao-b",
+  "nome": "Estação dub II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/estacao-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "estacao-c",
+  "nome": "Estação dub III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/estacao-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "estacao-d",
+  "nome": "Estação dub IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/estacao-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "fliperama-a",
+  "nome": "Fliperama orbital I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/fliperama-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "fliperama-b",
+  "nome": "Fliperama orbital II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/fliperama-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "fliperama-c",
+  "nome": "Fliperama orbital III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/fliperama-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "fliperama-d",
+  "nome": "Fliperama orbital IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/fliperama-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "hangar-a",
+  "nome": "Hangar I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/hangar-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "hangar-b",
+  "nome": "Hangar II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/hangar-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "hangar-c",
+  "nome": "Hangar III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/hangar-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "hangar-d",
+  "nome": "Hangar IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/hangar-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "hiperespaco-a",
+  "nome": "Hiperespaço I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/hiperespaco-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "hiperespaco-b",
+  "nome": "Hiperespaço II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/hiperespaco-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "hiperespaco-c",
+  "nome": "Hiperespaço III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/hiperespaco-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "hiperespaco-d",
+  "nome": "Hiperespaço IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/hiperespaco-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "nebulosa-a",
+  "nome": "Deriva na nebulosa I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/nebulosa-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "nebulosa-b",
+  "nome": "Deriva na nebulosa II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/nebulosa-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "nebulosa-c",
+  "nome": "Deriva na nebulosa III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/nebulosa-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "nebulosa-d",
+  "nome": "Deriva na nebulosa IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/nebulosa-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "ponte-a",
+  "nome": "Ponte de comando I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/ponte-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "ponte-b",
+  "nome": "Ponte de comando II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/ponte-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "ponte-c",
+  "nome": "Ponte de comando III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/ponte-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "ponte-d",
+  "nome": "Ponte de comando IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/ponte-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "vapor-a",
+  "nome": "Lounge de vapor I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/vapor-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "vapor-b",
+  "nome": "Lounge de vapor II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/vapor-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "vapor-c",
+  "nome": "Lounge de vapor III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/vapor-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "vapor-d",
+  "nome": "Lounge de vapor IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/vapor-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "viagem-a",
+  "nome": "Viagem longa I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/viagem-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "viagem-b",
+  "nome": "Viagem longa II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/viagem-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "viagem-c",
+  "nome": "Viagem longa III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/viagem-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "viagem-d",
+  "nome": "Viagem longa IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/viagem-d.m4a",
+  "duracao": 300
+ }
+]

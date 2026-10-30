@@ -2,6 +2,10 @@
 // trilhas geradas no Gemini (Lyria RealTime, scripts/pecas/musica_lyria.py) se revezam em toda a plataforma com
 // transição suave; na Galáxia (/) toca o tema próprio dela. Liga sozinha no primeiro gesto (o navegador não deixa antes),
 // com liga e desliga, próxima e volume guardados no aparelho. Os efeitos sonoros seguem em lib/sons.ts.
+// Nunca repete uma faixa em menos de 4 horas no mesmo aparelho (Gabriel, 2026-10-30): além das cinco primeiras, as
+// faixas geradas em lote (scripts/pecas/musica_em_lote.py, no Supabase Storage, lista em lib/trilhas-geradas.json)
+// somam mais de 4 horas, e o histórico do que tocou fica no aparelho.
+import geradas from './trilhas-geradas.json';
 
 export interface Faixa {
   id: string;
@@ -16,7 +20,12 @@ export const TRILHAS: Faixa[] = [
   { id: 'hiperespaco', nome: 'Cruzeiro no hiperespaço', arquivo: `${P}/hiperespaco.m4a` },
   { id: 'ponte', nome: 'Ponte no turno da noite', arquivo: `${P}/ponte.m4a` },
   { id: 'fliperama', nome: 'Fliperama orbital', arquivo: `${P}/fliperama.m4a` },
+  ...(geradas as { id: string; nome: string; url: string }[]).map((g) => ({ id: g.id, nome: g.nome, arquivo: g.url })),
 ];
+
+/** Janela em que uma faixa não volta a tocar. */
+export const JANELA_SEM_REPETIR_MS = 4 * 60 * 60 * 1000;
+const CHAVE_DO_HISTORICO = 'sintetica:musica:tocadas';
 export const TEMA_DA_GALAXIA: Faixa = { id: 'galaxia', nome: 'Tema da galáxia', arquivo: `${P}/galaxia.m4a` };
 
 export type Cena = 'plataforma' | 'galaxia';
@@ -43,24 +52,51 @@ export function volumeDaMusica(): number {
   }
 }
 
-/** A próxima faixa da plataforma, sem repetir a que acabou (ordem embaralhada que se renova a cada volta). */
-export function proximaDaFila(fila: string[], atual: string | null, sortear: () => number = Math.random): { faixa: string; fila: string[] } {
-  let resto = fila.filter((id) => id !== atual);
-  if (resto.length === 0) {
-    resto = TRILHAS.map((t) => t.id).filter((id) => id !== atual);
-    for (let i = resto.length - 1; i > 0; i--) {
-      const j = Math.floor(sortear() * (i + 1));
-      [resto[i], resto[j]] = [resto[j]!, resto[i]!];
-    }
+/**
+ * A próxima faixa: sorteada entre as que não tocaram nas últimas 4 horas (nem a que acabou); se todas tocaram (só com
+ * menos de 4 horas de música), a que tocou há mais tempo.
+ */
+export function escolherProxima(
+  historico: Record<string, number>,
+  atual: string | null,
+  agora: number = Date.now(),
+  sortear: () => number = Math.random,
+  faixas: readonly Faixa[] = TRILHAS,
+): string {
+  const candidatas = faixas.filter((f) => f.id !== atual);
+  const livres = candidatas.filter((f) => {
+    const quando = historico[f.id];
+    return quando === undefined || agora - quando >= JANELA_SEM_REPETIR_MS;
+  });
+  if (livres.length) return livres[Math.floor(sortear() * livres.length)]!.id;
+  return [...candidatas].sort((a, b) => (historico[a.id] ?? 0) - (historico[b.id] ?? 0))[0]!.id;
+}
+
+function lerHistorico(): Record<string, number> {
+  try {
+    const h = JSON.parse(localStorage.getItem(CHAVE_DO_HISTORICO) ?? '{}') as Record<string, number>;
+    return h && typeof h === 'object' ? h : {};
+  } catch {
+    return {};
   }
-  return { faixa: resto[0]!, fila: resto.slice(1) };
+}
+
+function anotarNoHistorico(id: string, agora: number = Date.now()): void {
+  try {
+    const h = lerHistorico();
+    h[id] = agora;
+    // guarda só o que ainda conta (a janela das 4 horas)
+    for (const k of Object.keys(h)) if (agora - h[k]! > JANELA_SEM_REPETIR_MS) delete h[k];
+    localStorage.setItem(CHAVE_DO_HISTORICO, JSON.stringify(h));
+  } catch {
+    // vale só nesta tela
+  }
 }
 
 class Trilha {
   private tocando: HTMLAudioElement | null = null;
   private faixa: Faixa | null = null;
   private cena: Cena = 'plataforma';
-  private fila: string[] = [];
   private liberada = false;
   /** o rádio da galáxia está falando: a música desce para um terço */
   private abafada = false;
@@ -135,9 +171,9 @@ class Trilha {
   }
 
   private sortear(): Faixa {
-    const { faixa, fila } = proximaDaFila(this.fila, this.faixa?.id ?? null);
-    this.fila = fila;
-    return TRILHAS.find((t) => t.id === faixa)!;
+    const id = escolherProxima(lerHistorico(), this.faixa?.id ?? null);
+    anotarNoHistorico(id);
+    return TRILHAS.find((t) => t.id === id)!;
   }
 
   private aplicar(): void {
