@@ -1994,6 +1994,7 @@ A API Rust (`painel-api`, no Fly.io) **não fica no meio do caminho da escrita d
 ## 1b. Frota do Grok (D1, 2026-10-29)
 - Vários Grok Bots, cada um com o próprio `A2A_AGENT_SLUG`: 4 centrais (`grok-machine`, `grok-task-giver`, `grok-vega-chat`, `grok-vega-retro`), os bots de tarefa (`task_bot`, criados pelo Task Giver) e o Cobaia (`grok-bot-1`, `legacy`, bot de testes). Cada agente que um bot opera é uma linha em `painel.agents` com `parent_agent_id` = o bot, `surface`, `provider`, `project_id`, `external_ref` e `account_label`.
 - Ida: `talk_to_agent` grava `send_message` para o bot que hospeda o agente, com `intent`, `focus`, `reply_to` e `context` (contrato 03). Volta: `post_agent_message` (`a2a responder`) grava em `agent_messages`, na conversa do Vega. Avisos do VEGA Retro: `post_system_notice`.
+- Escuta (30/10/2026): toda rotina "Ciclo A2A <slug>" roda a cada 5 min, e o **ouvinte da fila** (`a2a ouvinte`, CLI 1.11.0, sempre ligado na máquina do Grok) acorda o bot na hora em que o comando chega: pelo webhook da rotina no cofre do painel (`webhook-ciclo-<slug>`, só nos 4 centrais e no Cobaia) ou, para os demais bots, pelo webhook do diretor, que repassa. A função de banco `peek_commands` só lê a fila. Entrega medida: 10 a 20 s (antes, mediana de 97 s). Detalhes em `agentes/grokbot/frota/00_METODO_DA_FROTA.md`, seção "Escuta".
 - Método e prompts: `agentes/grokbot/frota/`. CLI: `a2a bot`, `frota`, `responder`, `conversa`, `falar`, `aviso`, `avisos` (v1.3.0). Lado do Vega: `services/agente/instrucoes/FROTA_DO_GROK.md`.
 
 ## 2. Mapeamento das Rotinas: O que Grava e Onde Aparece na Interface
@@ -3170,6 +3171,7 @@ SUPABASE: A2A_SUPABASE_URL, A2A_SUPABASE_KEY; A2A_AGENT_SLUG = <slug do bot>
 CONEXÕES E CONTAS: <nomes das conexões e rótulos das contas>
 CONTEXTO: <o que o bot precisa saber; links do Drive; memórias do projeto em docs/memorias/>
 REGRAS: sem travas nem confirmação (R10); memória em docs/memorias/ no fim (R11); nomes que batem com o trabalho (R12)
+CHEGADA NA HORA: você não faz nada para o bot receber a tarefa rápido. O ouvinte da fila da máquina do Grok vê o comando assim que você o grava e acorda o bot (webhook da rotina dele, ou pelo diretor, que repassa); a rotina de 5 minutos fica só de reserva. Todo bot novo já nasce coberto: não peça ao Gabriel rotina com webhook nem chave para ele.
 REGISTRO: a2a bot registrar --pai grok-task-giver --conversa <thread_id> --projeto <slug> --secao "<seção>"; cada agente aberto com a2a bot agente upsert; progresso a cada 5 min; a2a responder no fim de cada etapa
 FIM: <critério de pronto>
 ```
@@ -3360,7 +3362,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `agentes/frontend/` | 4 | agentes/frontend — ligação do painel com o repositório de front-end |
 | `agentes/geracao/` | 1 | agentes/geracao — geração de imagem e vídeo na A2A (Gemini, GPT e Grok) |
 | `agentes/grokbot/` | 5 | Grok Bot Kit — Sintetica A2A |
-| `agentes/grokbot/cli/` | 32 | CLI a2a — Grok Bot & Agent Interface |
+| `agentes/grokbot/cli/` | 32 | CLI a2a — Grok Bot & Agent Interface |
 | `agentes/grokbot/exemplos/` | 31 | Exemplos de Eventos, Comandos e Chamadas cURL |
 | `agentes/grokbot/frota/` | 8 | `agentes/grokbot/frota/` — frota do Grok (D1) |
 | `agentes/grokbot/rotinas/` | 6 | Rotinas Operacionais do Grok Bot |
@@ -3378,7 +3380,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/` | 1 | Features do Painel A2A |
 | `apps/painel/features/agentes/` | 25 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
-| `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
+| `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
 | `apps/painel/features/clientes/` | 41 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 7 |  |
 | `apps/painel/features/comando/` | 5 | Centro de comando (`features/comando`) |
@@ -3394,7 +3396,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/vega/` | 5 |  |
 | `apps/painel/features/vms/` | 2 |  |
 | `apps/painel/features/workers/` | 2 |  |
-| `apps/painel/lib/` | 33 | `apps/painel/lib/` — base compartilhada das telas |
+| `apps/painel/lib/` | 33 | `apps/painel/lib/` — base compartilhada das telas |
 | `apps/painel/public/` | 3 | public/ — Ativos Estáticos do Painel |
 | `apps/painel/public/painel/` | 2 | Ativos Visuais do Painel A2A (Sintetica) |
 | `apps/painel/public/painel/agent/` | 13 | Núcleo do Agente (Agent Core) |
@@ -3402,11 +3404,11 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/public/painel/clientes/` | 85 | public/painel/clientes — peças da seção Clientes (branch C2d) |
 | `apps/painel/public/painel/comercial/` | 7 | public/painel/comercial — peças da carta comercial (Clientes → Comercial) |
 | `apps/painel/public/painel/distilla/` | 3 | public/painel/distilla — peças do Distilla (subagente de front-end do Vega) |
-| `apps/painel/public/painel/galaxia/` | 120 | Peças da galáxia da frota (D1, D1b, D1c) |
-| `apps/painel/public/painel/icons/` | 26 | Ícones SVG da Interface |
+| `apps/painel/public/painel/galaxia/` | 120 | Peças da galáxia da frota (D1, D1b, D1c) |
+| `apps/painel/public/painel/icons/` | 26 | Ícones SVG da Interface |
 | `apps/painel/public/painel/illustrations/` | 9 | Ilustrações de Estados Vazios |
 | `apps/painel/public/painel/login/` | 9 | Cena de Entrada (Login) |
-| `apps/painel/public/painel/logos/` | 21 | Logos das ferramentas (frota do Grok, D1) |
+| `apps/painel/public/painel/logos/` | 21 | Logos das ferramentas (frota do Grok, D1) |
 | `apps/painel/public/painel/projetos/` | 13 | Projetos: logos originais para os planetas próprios |
 | `apps/painel/public/painel/som/` | 7 | `public/painel/som/` — trilhas da plataforma |
 | `apps/painel/public/painel/textures/` | 13 | Texturas e Iluminação |
@@ -3427,12 +3429,12 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/comercial/` | 27 | docs/comercial/ |
 | `docs/diario/` | 267 | docs/diario/ |
 | `docs/integracoes/` | 29 | docs/integracoes/ |
-| `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
+| `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
 | `docs/memorias/` | 33 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
-| `packages/ui/` | 3 | @painel/ui — Sistema de Design Sintetica |
+| `packages/ui/` | 3 | @painel/ui — Sistema de Design Sintetica |
 | `packages/ui/src/` | 1 |  |
 | `packages/ui/src/components/canvas/` | 8 |  |
 | `packages/ui/src/components/kit/` | 1 |  |
@@ -3440,7 +3442,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `packages/ui/src/components/shell/` | 6 |  |
 | `packages/ui/src/lib/` | 3 |  |
 | `packages/ui/src/styles/` | 2 |  |
-| `packages/vega/` | 5 | packages/vega — o agente Vega (`@painel/vega`) |
+| `packages/vega/` | 5 | packages/vega — o agente Vega (`@painel/vega`) |
 | `packages/vega/docs/` | 1 |  |
 | `packages/vega/src/` | 29 |  |
 | `packages/vega/test/` | 6 |  |
@@ -3453,7 +3455,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
 | `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
-| `services/agente/src/` | 38 | src — código do serviço do agente |
+| `services/agente/src/` | 38 | src — código do serviço do agente |
 | `services/agente/test/` | 25 | test — testes do serviço do agente |
 | `services/painel-api/` | 6 | Serviço `painel-api` |
 | `services/painel-api/src/` | 40 |  |
