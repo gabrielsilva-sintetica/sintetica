@@ -62,10 +62,25 @@ export interface PecaNoSvgProps {
 }
 
 /** A peça posicionada no sistema de coordenadas do SVG (x, y = canto de cima à esquerda). */
+/** Tela de toque (celular, tablet): vídeo com alfa dentro de SVG pesa e trava; ali as peças ficam paradas, menos o sol. */
+export function useTelaDeToque(): boolean {
+  const [toque, setToque] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(pointer: coarse)');
+    setToque(mq.matches);
+    const aoMudar = (e: MediaQueryListEvent) => setToque(e.matches);
+    mq.addEventListener('change', aoMudar);
+    return () => mq.removeEventListener('change', aoMudar);
+  }, []);
+  return toque;
+}
+
 export function PecaNoSvg({ id, x, y, largura, altura = largura, className, parada = false }: PecaNoSvgProps) {
   const p = peca(id);
   const reduzido = useMovimentoReduzidoDoNavegador();
-  if (!p.loop || parada || reduzido) {
+  const toque = useTelaDeToque();
+  if (!p.loop || parada || reduzido || (toque && id !== 'sol')) {
     return <image href={p.imagem} x={x} y={y} width={largura} height={altura} className={className} data-peca={p.id} />;
   }
   return (

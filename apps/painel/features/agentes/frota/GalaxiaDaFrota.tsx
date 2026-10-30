@@ -531,10 +531,10 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     arrastou.current = false;
     setArrastando(true);
   };
-  const moverArraste = (x: number, y: number) => {
+  const moverArraste = (x: number, y: number, limiar = 5) => {
     const ini = arrasteInicio.current;
     if (!ini) return;
-    if (Math.hypot(x - ini.x, y - ini.y) > 5) arrastou.current = true;
+    if (Math.hypot(x - ini.x, y - ini.y) > limiar) arrastou.current = true;
     const k = escala();
     setPan({ x: ini.panX + (x - ini.x) / k, y: ini.panY + (y - ini.y) / k });
   };
@@ -554,7 +554,9 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     arrasteInicio.current = null;
   };
 
-  // Touch pan e pinch-to-zoom (G8)
+  // Toque: um dedo arrasta (com folga de 12 px, para o toque não virar arraste), dois dedos fazem pinça em volta do meio
+  // deles e arrastam juntos; o cancelamento do sistema solta tudo (nada fica preso)
+  const meioDosDedos = useRef<{ x: number; y: number } | null>(null);
   const onTouchStart = (e: React.TouchEvent) => {
     if (e.touches.length === 1) {
       const t = e.touches[0]!;
@@ -562,29 +564,54 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     } else if (e.touches.length === 2) {
       const t1 = e.touches[0]!;
       const t2 = e.touches[1]!;
+      arrasteInicio.current = null;
       toqueDistancia.current = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+      meioDosDedos.current = { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
     }
   };
 
   const onTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length === 1 && arrastando) {
+    if (e.touches.length === 1 && arrasteInicio.current) {
       const t = e.touches[0]!;
-      moverArraste(t.clientX, t.clientY);
-    } else if (e.touches.length === 2 && toqueDistancia.current) {
+      moverArraste(t.clientX, t.clientY, 12);
+    } else if (e.touches.length === 2 && toqueDistancia.current && meioDosDedos.current) {
       const t1 = e.touches[0]!;
       const t2 = e.touches[1]!;
       const novaDist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
-      const fator = novaDist / toqueDistancia.current;
+      const meio = { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
+      const r = svgRef.current?.getBoundingClientRect();
       arrastou.current = true;
-      setZoom((z) => Math.min(ZOOM_MAXIMO, Math.max(0.6, z * fator)));
+      if (r && r.width > 0) {
+        const k = r.width / geo.largura;
+        const px = (meio.x - r.left) / k;
+        const py = (meio.y - r.top) / k;
+        const { pan: p0, zoom: z0 } = visao.current;
+        const z1 = Math.min(ZOOM_MAXIMO, Math.max(0.6, z0 * (novaDist / toqueDistancia.current)));
+        const dx = (meio.x - meioDosDedos.current.x) / k;
+        const dy = (meio.y - meioDosDedos.current.y) / k;
+        setZoom(z1);
+        setPan({ x: px - CX - ((px - CX - p0.x) * z1) / z0 + dx, y: py - CY - ((py - CY - p0.y) * z1) / z0 + dy });
+        visao.current = { pan: visao.current.pan, zoom: z1 };
+      }
       toqueDistancia.current = novaDist;
+      meioDosDedos.current = meio;
     }
   };
 
-  const onTouchEnd = () => {
+  const onTouchEnd = (e?: React.TouchEvent) => {
+    // tirou um dos dois dedos: o que ficou continua arrastando dali
+    if (e && e.touches.length === 1) {
+      const t = e.touches[0]!;
+      toqueDistancia.current = null;
+      meioDosDedos.current = null;
+      comecarArraste(t.clientX, t.clientY);
+      arrastou.current = true;
+      return;
+    }
     setArrastando(false);
     arrasteInicio.current = null;
     toqueDistancia.current = null;
+    meioDosDedos.current = null;
   };
 
   // Roda: zoom no ponto do cursor, sem rolar a página (ouvinte nativo não passivo; o do React é passivo)
@@ -696,7 +723,8 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   }, [visiveis]);
 
   // Rádio: a nave aberta fala a conversa da rota; senão, o corpo sob o cartão fala de bem perto
-  const corpoDoRadio = zoom >= ZOOM_DO_RADIO ? (cartaoAtivo?.a ?? null) : null;
+  // de perto (3x) com o mouse em cima; no toque, o corpo escolhido (cartão fixo) já abre o canal em qualquer zoom
+  const corpoDoRadio = cartaoAtivo && (zoom >= ZOOM_DO_RADIO || cartaoAtivo.fixo) ? cartaoAtivo.a : null;
   const canal = useMemo<CanalDoRadio | null>(() => {
     if (nave) {
       const p = planetaPorChave.get(nave.chave);
@@ -823,6 +851,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
+        onTouchCancel={() => onTouchEnd()}
         onClickCapture={(e) => {
           // depois de arrastar, o clique que fecha o gesto não abre ninguém
           if (arrastou.current) {

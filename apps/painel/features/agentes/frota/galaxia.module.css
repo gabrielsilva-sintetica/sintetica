@@ -1355,3 +1355,13 @@
     animation: none;
   }
 }
+
+/* Linhas, rotas, trilhas e a coroa do sol são só desenho: o toque e o clique vão para os corpos */
+.linhaDeComando,
+.feixe,
+.feixeDaSede,
+.trilhaDaLua,
+.rota path,
+.coroa {
+  pointer-events: none;
+}
