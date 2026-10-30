@@ -1,5 +1,5 @@
 {
-  "sha256": "923cf0884cfd99309866751479d61d9cebbcf6aa4dd258cb6484fe830bf036ed",
+  "sha256": "7e6499d74b0a6f4c1da861f855d1ebf82f85747ad9572f83c1a53703ffa12af7",
   "caracteres": 375709,
   "arquivos": [
     {
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "a30212f8a71459eadd0dc86ecf3d4e6185277eacca31f258f41dd57d1e9f3f6c"
+      "sha256": "946fd215db0c9ec72af6e58ac241ec9e9c2ed1f010add1567d024048f88dba4d"
     }
   ]
 }

@@ -10,7 +10,7 @@
   - Banco: `20261030291000_painel_edwin.sql`.
   - API: `rotas/edwin.rs`.
   - Vega: 3 ferramentas.
-  - CLI do Grok 1.10.0: `a2a edwin`.
+  - CLI do Grok 1.11.0 (o `a2a edwin` entrou na 1.10.0): `a2a edwin`.
   - Tela: página `/edwin`, Edwin flutuante e atalhos (cliente, gaveta do CRM, Conversa); `/chat?thread=<id>` abre a conversa.
   - Suítes: banco, API (5 do Edwin), Vega 156/156, CLI 67/67, interface 459/459.
 - **Bloqueio:** o modo automático negou a escrita da migration em produção ("Production Deploy"). Falta o Gabriel liberar.

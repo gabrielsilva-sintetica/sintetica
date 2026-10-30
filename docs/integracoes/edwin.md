@@ -22,7 +22,7 @@
    - Abre a conversa "Edwin: <título>" e manda ao Task Giver (`talk_to_agent`, papel `task_giver`, intenção `create_bot`) o pedido no modelo da frota: contexto, partes na ordem e como entregar.
    - Pedido sem áudio vai direto ao passo 4.
 3. **Diretor e Workers.**
-   - O bot da transcrição abre Workers (Gemini no navegador para o áudio; DeepSeek para revisar), salva a transcrição num Doc do Drive e entrega com `a2a edwin entregar <id> --arquivo t.md --link <Doc> --resumo "…"`. Sem a CLI 1.10, a entrega vai por RPC direto em `edwin_deliver`.
+   - O bot da transcrição abre Workers (Gemini no navegador para o áudio; DeepSeek para revisar), salva a transcrição num Doc do Drive e entrega com `a2a edwin entregar <id> --arquivo t.md --link <Doc> --resumo "…"`. Sem a CLI 1.10 ou mais nova, a entrega vai por RPC direto em `edwin_deliver`.
    - As etapas vão com `a2a edwin etapa`.
 4. **Edwin planeja.**
    - A cada minuto, o agendador das rotinas (`rotas::edwin::acordar`) pega o pedido "transcrito" e abre a conversa "Edwin: plano <título>", em que o Vega veste o Edwin.
@@ -44,7 +44,7 @@
 ## Código
 - API: `services/painel-api/src/rotas/edwin.rs`, com testes em `tests/edwin.rs`.
 - Vega: `services/agente/src/tools/edwin.ts` (`edwin_ver_pedido`, `edwin_gravar_blocos`, `edwin_etapa`), com teste em `test/edwin.test.ts`.
-- CLI do Grok 1.10.0: `agentes/grokbot/cli/src/comandos-edwin.js` (`a2a edwin ver|listar|etapa|entregar`).
+- CLI do Grok 1.11.0 (o `a2a edwin` entrou na 1.10.0): `agentes/grokbot/cli/src/comandos-edwin.js` (`a2a edwin ver|listar|etapa|entregar`).
 - Tela: `apps/painel/features/edwin/` e `app/(painel)/edwin/page.tsx`, com testes em `tests/unit/edwin.test.ts`.
 
 ## Custo da API (estudo do chat "Vega: cache da API do Claude", 30/10)

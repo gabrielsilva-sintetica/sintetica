@@ -136,5 +136,5 @@ O painel está em **piloto automático**: ação que o agente do chat pede (`des
 - Os prompts de cada central estão em `frota/01` a `frota/04`; o modelo do bot de tarefa em `frota/05`; a lista de logins em `frota/06`.
 
 ## 10. Edwin (gravações do Gabriel)
-- Quando o pedido "Edwin · transcrição" chegar, baixe as partes do áudio e junte com `cat` na ordem. Transcreva com Workers (Gemini no navegador; DeepSeek para revisar). Entregue com `a2a edwin entregar <id> --arquivo t.md --link <Doc> --resumo "…"` (CLI 1.10.0).
+- Quando o pedido "Edwin · transcrição" chegar, baixe as partes do áudio e junte com `cat` na ordem. Transcreva com Workers (Gemini no navegador; DeepSeek para revisar). Entregue com `a2a edwin entregar <id> --arquivo t.md --link <Doc> --resumo "…"` (CLI 1.10.0 em diante).
 - Marque as etapas com `a2a edwin etapa <id> --etapa "transcrevendo"`.
