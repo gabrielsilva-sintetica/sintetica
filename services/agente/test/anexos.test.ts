@@ -21,7 +21,7 @@ describe("anexos do chat", () => {
     assert.equal(tipoDoAnexo({ nome: "foto.heic", tipo: "image/heic" }), "arquivo");
   });
 
-  it("monta os blocos: imagem e PDF por URL, texto como documento com citações, planilha no contêiner", async () => {
+  it("monta os blocos: imagem e PDF por URL, texto como documento (sem citações), planilha no contêiner", async () => {
     const enviados: string[] = [];
     const r = await blocosDosAnexos(
       [
@@ -35,9 +35,9 @@ describe("anexos do chat", () => {
     );
     const tipos = r.blocos.map((b) => b.type);
     assert.deepEqual(tipos, ["image", "document", "document", "text", "container_upload"]);
-    const pdf = r.blocos[1] as { source: { type: string }; citations: { enabled: boolean } };
+    const pdf = r.blocos[1] as { source: { type: string }; citations?: unknown };
     assert.equal(pdf.source.type, "url");
-    assert.equal(pdf.citations.enabled, true);
+    assert.equal(pdf.citations, undefined, "citações invalidam o cache do system");
     const md = r.blocos[2] as { source: { type: string; data: string } };
     assert.equal(md.source.type, "text");
     assert.equal(md.source.data, "# Olá");

@@ -2,8 +2,9 @@
 // todas as opções possíveis da API do Claude"). Cada anexo chega como endereço público do Storage (o navegador sobe o
 // arquivo direto, com URL assinada que a painel-api cria) e vira o bloco que o Claude entende:
 // - imagem (jpeg, png, gif, webp) -> bloco `image` por URL;
-// - PDF -> bloco `document` por URL, com citações;
-// - texto e código (txt, md, csv, json, código...) -> bloco `document` de texto, com citações;
+// - PDF -> bloco `document` por URL;
+// - texto e código (txt, md, csv, json, código...) -> bloco `document` de texto;
+// (sem citações: ligar citações invalida o cache do system e a conversa regravaria a BASE inteira)
 // - qualquer outro (Word, Excel, PowerPoint, zip, áudio, outras imagens...) -> sobe na Files API e entra no contêiner
 //   da execução de código (`container_upload`), onde o Claude abre com Python.
 // As opções ligam as ferramentas do servidor: pesquisa e leitura na web, execução de código e o esforço do pensamento.
@@ -80,7 +81,8 @@ export async function blocosDosAnexos(
       continue;
     }
     if (tipo === "pdf") {
-      blocos.push({ type: "document", source: { type: "url", url: a.url }, title: a.nome, citations: { enabled: true } });
+      // sem citações: ligar citações muda o cache do system e a conversa regravaria a BASE inteira (2026-10-30)
+      blocos.push({ type: "document", source: { type: "url", url: a.url }, title: a.nome });
       continue;
     }
     if (tipo === "texto") {
@@ -93,7 +95,6 @@ export async function blocosDosAnexos(
             type: "document",
             source: { type: "text", media_type: "text/plain", data: texto },
             title: a.nome,
-            citations: { enabled: true },
           });
           continue;
         }

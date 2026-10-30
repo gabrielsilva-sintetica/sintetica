@@ -1,0 +1,158 @@
+{
+  "sha256": "10e2f1847cc605ea01faf1d1e8278550cbb31ca10f6ddb7a061bde411bcf10d2",
+  "caracteres": 349911,
+  "arquivos": [
+    {
+      "caminho": "processo/02_EFFICIENCY_RULES.md",
+      "sha256": "224f41059fc10abd9355075279235be7d9ee35b2b57bf96d12ccc9bd252e64ff"
+    },
+    {
+      "caminho": "processo/03_BRANCHES_E_COMMITS.md",
+      "sha256": "e934d395b682d4cc7c562048f2adc4c87569b6c4e2334d552f45297be0a37097"
+    },
+    {
+      "caminho": "processo/04_RITUAL_DE_SESSAO.md",
+      "sha256": "979bd417277c1f99c6023fe4ad19bde1c587b9fdca2352d2ac1a8544285f067c"
+    },
+    {
+      "caminho": "contexto/MESTRE_CONTEXTO_SINTETICA.md",
+      "sha256": "f7d91b0c98cdcd06d45417df238beed04f110d9c4a9bff7d6efeaccd6c508db3"
+    },
+    {
+      "caminho": "a2a/00_LEIA_PRIMEIRO.md",
+      "sha256": "9b8aa69d035c771b712b7ecf68fe44768e758725d703e225f673d176df46381a"
+    },
+    {
+      "caminho": "docs/integracoes/drive.md",
+      "sha256": "400500958428f5ea85de2755e5db2c2959bbd42b6ff560818bf0e050b7ced9cd"
+    },
+    {
+      "caminho": "docs/integracoes/colab.md",
+      "sha256": "aa0d32359ba0ccf7a837d3968ab57233bf560417cbea712c0be8ef073e56c75f"
+    },
+    {
+      "caminho": "docs/integracoes/painel-web.md",
+      "sha256": "4456daaf14a5c7ff47454756048689020b2b804fd594a8b88346d938fea9d45a"
+    },
+    {
+      "caminho": "docs/integracoes/painel-chat.md",
+      "sha256": "e21c0240acc6ce5dbcd2d6ca14fe8a8a355945855b7f9fb96f98975392ba2c89"
+    },
+    {
+      "caminho": "docs/integracoes/painel-tarefas.md",
+      "sha256": "2cc2ca0258cf300535f100a09c09b3409f4acf9d083cc72ebbf88f5425618353"
+    },
+    {
+      "caminho": "docs/integracoes/painel-operacao.md",
+      "sha256": "905c55c2ba09a2e90ea87acb52f509a646a8ee22f91bdb31f2d2bdc3537191fb"
+    },
+    {
+      "caminho": "docs/integracoes/painel-vega.md",
+      "sha256": "04d10f6e6a21a93e02af309916ea52cf65bf29ec4358b68385efe1ec08ad7d43"
+    },
+    {
+      "caminho": "docs/integracoes/geracao-de-midia.md",
+      "sha256": "d5c9b0c4c358d8fec942f6a178e919a5867f9117e388d23f56ab62e897d27016"
+    },
+    {
+      "caminho": "docs/integracoes/frontend.md",
+      "sha256": "80892e142d1d1266a6c0221681477a087a7d7d32ce041f477a1a051f8d139460"
+    },
+    {
+      "caminho": "docs/integracoes/distilla.md",
+      "sha256": "59a055033dfa3263bbba4a55620dacd330828a68b855b46cc269fe3b6ab97fdf"
+    },
+    {
+      "caminho": "docs/ambiente/INFRAESTRUTURA.md",
+      "sha256": "4907c68ae4538b288715205080f380c191ce8d52391ca2a0aa7ef99fb935a082"
+    },
+    {
+      "caminho": "docs/ambiente/CHAVES_DE_API_POR_SERVICO.md",
+      "sha256": "d6cbf5c9affc3fef2b2d72be55f96d649e62de8d92a7880e1c03f7e5496c3bda"
+    },
+    {
+      "caminho": "CLAUDE.md",
+      "sha256": "4d59157c72c849c7255e1d4c716f8c8dbcf1c7ec918dc2008d4578cab8077770"
+    },
+    {
+      "caminho": "processo/00_INDICE.md",
+      "sha256": "9eb874c17c94b31a3045c08a5870c2dd76cf7df278dca389ce0557cf8a4a89c0"
+    },
+    {
+      "caminho": "processo/01_REGRAS_DE_EXECUCAO.md",
+      "sha256": "031c414769c0e55afe750ac1642c121e2989c96fbb8277ceb5d47264d5200635"
+    },
+    {
+      "caminho": "painel/contratos/09_identidade_visual_e_front.md",
+      "sha256": "0a8a92931e61f4e132f317fa759ab6853e49e67999be33962d34eb584da12d2e"
+    },
+    {
+      "caminho": "painel/contratos/10_vega_personagem_e_voz.md",
+      "sha256": "a4d60445d742286d7cf47083da6a380472b0313c82f265d1a69f3bdcaa0597d3"
+    },
+    {
+      "caminho": "painel/contratos/11_geracao_de_midia_e_frontend.md",
+      "sha256": "865dfce4a0807eb7966b42dfe68ed65224ec04d7d6bed4f9172412085a4699e5"
+    },
+    {
+      "caminho": "docs/integracoes/agente.md",
+      "sha256": "fe6c3baaab8a9ab3404fc9c814b5af8fc3d9ced690bbc1d77ac828fae9a18f6a"
+    },
+    {
+      "caminho": "docs/integracoes/supabase.md",
+      "sha256": "f958ff96a73063c46b5ce9bc468c7929e2346cf4cc9a75b8a05a53730bf9257d"
+    },
+    {
+      "caminho": "docs/integracoes/cursor.md",
+      "sha256": "dbdd627ae8a1b28dea4b863fbfe7603798fdc69e8d1c7d3f5e244c34c459723b"
+    },
+    {
+      "caminho": "docs/integracoes/grokbot.md",
+      "sha256": "f0b956358c08fcadd44923ad412860ce31b4fbf3b74421dbca5df4edf1e3b84e"
+    },
+    {
+      "caminho": "painel/00_PLANO_MESTRE.md",
+      "sha256": "20eef0657330edc43d4e01d69cb2760fec4a85de2982cda725db64c010c5b366"
+    },
+    {
+      "caminho": "painel/contratos/06_api_rest_endpoints.md",
+      "sha256": "1f585b4eec31ded4f63ded81b6410f8d8a38fcd8fbd5c3cdf155cb5b8c214b11"
+    },
+    {
+      "caminho": "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md",
+      "sha256": "44e248ab874f06b4f27294988cf7446265717520a3f35292c2dd49967f9ba5c5"
+    },
+    {
+      "caminho": "docs/integracoes/README.md",
+      "sha256": "3eb11d2a3bc6b8c47feb9e228b4cdc388930b6ff30cd16ad9c9a0f4489b0128c"
+    },
+    {
+      "caminho": "docs/integracoes/painel-api.md",
+      "sha256": "35f3adaadad55d208d651618bec79189aca8973563bd29f5850c5763a591d8f6"
+    },
+    {
+      "caminho": "docs/ambiente/ENV_E_CHAVES.md",
+      "sha256": "3db0067cad6641671121cc5e9eaabf109057489dd43f0c8ac229040bf62839c6"
+    },
+    {
+      "caminho": "services/agente/instrucoes/GUIA_DO_BANCO.md",
+      "sha256": "e0d999d1eac0552805a80552e218e2f326002085e3a8fd35a202f3f135c04063"
+    },
+    {
+      "caminho": "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
+      "sha256": "62e678b025ed65c0e949caa118cc6531e373dad719f927522b2b68dced0b31c2"
+    },
+    {
+      "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
+      "sha256": "99010d097e996a0c96f502b5b86618ffa05f84d444772f1bd33daeaa3025ca2c"
+    },
+    {
+      "caminho": "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
+      "sha256": "c3f4a177682659c5cebcdb895fcd31b30eba98eb982fa40989e6f629046abe9b"
+    },
+    {
+      "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
+      "sha256": "4943cb92b0534f2ea452026b40b94f1b5cacc07b76595febb1b79d0dc0932f82"
+    }
+  ]
+}
