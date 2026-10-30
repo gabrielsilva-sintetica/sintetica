@@ -45,7 +45,7 @@ Frase de confirmação (campo `summary`): uma linha em PT-BR com o que vai acont
 | Tipo de trabalho | Vai para | Por quê |
 |---|---|---|
 | Escrita "básica" e estrutural: esqueleto, CRUD, endpoints, boilerplate, config de build/infra, testes de rotina | **Cursor Cloud Agent** | barato, paralelo, worktree isolada; devolve commit/PR |
-| Planejar, decidir arquitetura, lógica difícil, integrar várias peças, debugging difícil | **Claude Code** (conta com limite livre) | raciocínio |
+| Planejar, decidir arquitetura, lógica difícil, integrar várias peças, debugging difícil | **Claude Code** (qualquer conta Claude Max, em quantas sessões paralelas precisar; troca de conta só no limite de uso) | raciocínio |
 | Front-end de alto nível, polimento visual | **Antigravity** | navegador integrado; é também a rota da Gemini |
 | Gerar imagem, vídeo ou componente visual | a faixa do **contrato 11 §1**: **Gemini** (4K e animação complexa), **GPT** (peça elaborada e artística), **Grok** (peça simples, em volume) | o melhor modelo para cada peça, sempre na resolução máxima de cada um; navegador e Antigravity primeiro. Antes de gerar, consultar a coleção `componentes` |
 | Conhecimento e receitas de front-end | repositório `gabrielsilva-sintetica/aprendizado-frontend` (só leitura, pelas ferramentas de repositório; porta de entrada no contrato 11 §5) | é a escola de front-end da Sintetica, até ser absorvida |

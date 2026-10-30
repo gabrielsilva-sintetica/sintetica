@@ -62,15 +62,15 @@
 - Texto do rádio pelo próprio Grok, não pela API: custo zero, sai no tom que o Gabriel pediu, e o painel só lê do banco. O `gemini-2.5-flash` não está disponível para conta nova; o `3.5-flash-lite` responde em 1 s.
 - O Codex logado com o ChatGPT usa a cota do plano. Rode sempre com `env -u OPENAI_API_KEY`, porque essa chave está sem crédito.
 
-## 4. Como continuar (próximos passos exatos)
-1. Amanhã (pedido do Gabriel): quando `status.x.ai` não mostrar mais "Cloud Agent Degradation", repetir os caminhos A, B e Origin com o bot "Testes da frota". A CLI local (C) já funciona.
-1. Quando o incidente do Cursor fechar em `status.x.ai`, pedir de novo ao bot "Testes da frota" (conversa `2e9fae59-…`) a rodada dos caminhos A e B. A rotina dele já existe.
-2. Juntar a branch na `main` (sem conflito com o front em `7fb5d42`). Depois do merge, os bots já pegam a CLI 1.3.1 pelo `git pull` (o Grok Machine já instalou da branch).
-3. A instrução da rotina "Ciclo A2A grok-bot-1" ainda diz que `delegate_cursor` falha por falta de chave: pedir ao A2A Tester que a atualize para o papel de Cobaia.
+## 4. Como continuar (estado em 30/10, noite)
+- Cursor Cloud e Origin funcionam desde a rodada 8. Na rodada 9, as cinco camadas rodaram em paralelo em 1 min 50 s. O PR de teste foi fechado e as branches de teste apagadas.
+- Cofre de acessos (`painel.acessos` + Vault; `a2a acesso`): no ar. O Grok Machine migrou 17 rótulos. As senhas que estão só no vault do próprio Grok não saem de lá (o vault só faz preenchimento seguro). Ordem do Gabriel: o Machine grava o que tiver, sem pedir confirmação.
+- `a2a manual gravar` (CLI 1.9.0, `painel.manual_gravar`): o bot homologa e completa a ficha do Manual de Bordo sozinho.
+- Regra das sessões em paralelo (ordem do Gabriel): toda conta de IA aceita muitos chats e sessões ao mesmo tempo (Claude Max, Antigravity, GPT, Cursor e todos os Workers). Agente novo = chat novo na mesma conta. Conta "em uso" nunca bloqueia, e só se troca de conta no limite de uso. Está no método 7e, no FROTA_DO_GROK 7e, no manual §3, no contrato 07, no rodízio, no Task Giver, no modelo do bot de tarefa, nas fichas do manual e no pré-prompt de todo comando (migration `20261030254000`).
+- Workers gratuitos extras (Kimi, Qwen, GLM, Doubao, Lightning, Modal) são candidatos. Viram homologados quando o Grok Machine cria a conta pelo Google da Sintetica e o teste passa.
 
-## 5. Pendências e riscos
-- Seções "Painel A2A" e "Outros" não existem no Grok: o Task Giver criou o bot sem seção (o Gabriel cria).
-- Senhas foram coladas nos chats do Grok Machine e do bot de tarefa (os bots avisaram para trocar).
+## 5. Riscos
+- O vault do Grok Bot não exporta senha. O que só existe lá precisa ser digitado de novo pelo Gabriel, uma vez, e vai para o cofre.
 - Limite mensal de uso adicional do Cursor continua "Not set".
 
 ## 6. Ligações

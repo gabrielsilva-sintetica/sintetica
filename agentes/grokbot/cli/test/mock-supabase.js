@@ -9,7 +9,7 @@ export const P_JSONB = new Set([
   'register_agent', 'ingest_event', 'ingest_events', 'ingest_continuity',
   'upsert_project', 'upsert_demand', 'upsert_task', 'list_projects', 'list_demands', 'list_tasks',
   'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
-  'upsert_colab_job', 'list_colab_jobs', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar'
+  'upsert_colab_job', 'list_colab_jobs', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar'
 ]);
 const NOMEADAS = {
   pull_commands: { obrigatorios: ['p_agent'], opcionais: ['p_after_seq', 'p_limit'] },
@@ -292,6 +292,8 @@ export class MockSupabaseServer {
         return { id: 'id-aviso', kind: body.kind, bots_avisados: 0 };
       case 'metricas_de_velocidade':
         return { window_days: body.dias, tasks: { delivered: 0, lead_time_p50_min: null }, per_project: [] };
+      case 'manual_gravar':
+        return { slug: body.slug, status: body.status ?? 'candidato' };
       case 'acesso_gravar':
         return { rotulo: body.rotulo, senha_guardada: Boolean(body.senha), no_vault: true };
       case 'acesso_ler':

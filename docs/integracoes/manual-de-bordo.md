@@ -37,6 +37,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Fábricas, Workers, Agentes). Um bo
 9. **Mudar o Vega, o painel ou os bots:** VEGA Retro, que só publica a partir da main atualizada.
 
 ## 3. Trabalho simultâneo (como render mais)
+- **Uma conta, muitas sessões (regra do Gabriel, vale para toda IA).** Toda conta de IA aceita muitos chats ao mesmo tempo: Claude Max, Antigravity, GPT de desktop, Cursor e todos os Workers. Agente novo = chat novo na mesma conta (outra sessão tmux ou terminal, outro chat no navegador, ou, no desktop, outro projeto, repositório ou chat). Conta "em uso" nunca é bloqueio. Conflito só há no mesmo chat ou na mesma pasta e branch, e a saída é chat novo e worktree própria. Troca de conta só com limite de uso atingido.
 - **Cada camada tem cota própria.** Uma tarefa grande se divide em pedaços que rodam ao mesmo tempo:
   - Claude Code na arquitetura;
   - Cursor Cloud nos módulos de código;
@@ -44,13 +45,13 @@ Hierarquia: Sol → Diretores → (Gerentes, Fábricas, Workers, Agentes). Um bo
   - Gemini, ChatGPT e Grok nas peças;
   - Codex nas transformações.
 - **Cotas que acabam:**
-  - Claude Code: duas contas em rodízio, com janelas de 5 h;
-  - Antigravity: duas contas;
+  - Claude Code: duas contas Claude Max, cada uma com quantas sessões em paralelo forem precisas; janela de 5 h por conta, e troca só quando o limite aparece;
+  - Antigravity: duas contas, cada uma com vários projetos e chats em paralelo;
   - Cursor: o uso semanal do plano Super;
   - ChatGPT Plus e Google AI Pro: as cotas do plano;
   - Colab: as unidades de computação;
   - **o DeepSeek não acaba**.
-  O Grok Machine faz o rodízio ("Check-up de limites dos agentes", a cada 15 min).
+  O Grok Machine faz o rodízio ("Check-up de limites dos agentes", a cada 15 min), só quando aparece o limite.
 - **Fábricas não ocupam a máquina do Grok**: prefira-as para trabalho longo de código, para não disputar a CPU e a memória da sede.
 - **Antes de prometer prazo:** `a2a metricas --dias 14`, com a mediana do projeto e da ferramenta. Passou do p90, avise.
 
@@ -64,7 +65,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Fábricas, Workers, Agentes). Um bo
 - **Cobaia** (`grok-bot-1`): testes e reserva.
 
 ### Gerentes
-- **Claude Code** (`claude-max-1` e `claude-max-2`): arquitetura, Rust, banco, revisão.
+- **Claude Code** (`claude-max-1` e `claude-max-2`, muitas sessões em paralelo em cada uma): arquitetura, Rust, banco, revisão.
 - **Antigravity:** interface.
 - **GPT de desktop** (Codex CLI 0.166, `gpt-pessoal`, modelo `gpt-6.1-sol`): `env -u OPENAI_API_KEY codex exec --sandbox workspace-write --approve-for-me -C <pasta> "<tarefa>"`.
 - **Cursor CLI:** `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"`, só com incidente nas Fábricas do Cursor.
@@ -111,7 +112,7 @@ Antes de pedir um login ao Gabriel, todo bot lê o cofre; acesso novo vai para o
 ## 6. Como homologar uma ferramenta nova
 1. Mande ao Grok Machine um `machine_job`: instalar ou logar (na janela normal), fazer um teste inofensivo e gravar o acesso no cofre (`a2a acesso gravar`, com o tutorial).
 2. O teste roda pela frota, com o agente registrado (tipo, nome real, `--metadados`) e aposentado no fim.
-3. Mude o `status` em `painel.manual_de_bordo` para `homologado`, com a ficha completa: para que serve, quando não usar, conta, custo, como chamar e limites.
+3. Mude o `status` para `homologado` com a ficha completa (para que serve, quando não usar, conta, custo, como chamar e limites): `a2a manual gravar --slug <x> --status homologado [--conta ...] [--custo ...] [--como-chamar ...] [--limites ...]`. Ficha nova pede também `--camada` e `--nome`; o que não vier fica como estava.
 4. Se for um tipo novo de agente: migration com o tipo (agentes, comandos, execuções), contrato 03, e a identidade no front (logo, nome e o papel visual da camada).
 
 ## 7. Estruturas que vale construir a seguir (propostas)
