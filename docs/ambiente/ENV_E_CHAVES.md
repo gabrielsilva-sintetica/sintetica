@@ -149,6 +149,7 @@ Valores só em `~/.sintetica/painel-prod.env` (computador do Gabriel) e nos segr
 | `CURSOR_AUTH_TOKEN` | máquina do Grok (ambiente do terminal, criada pelo `origin auth login` em 2026-10-30) | Sessão da CLI `origin` (Origin, codebase `sintetica`). Atrapalha o `agent` do Cursor: rodar com `env -u CURSOR_AUTH_TOKEN` |
 | `CURSOR_API_URL` | opcional (padrão `https://api.cursor.com`) | base da API do Cursor |
 | `GEMINI_API_KEY` | `~/.sintetica/painel-prod.env`; Fly (segredo, staged; `deploy.sh` importa); `.env` do Grok | Gemini API do Google AI Studio, nível gratuito (sem faturamento). Detalhes em `CHAVES_DE_API_POR_SERVICO.md` |
+| `GEMINI_RADIO_MODELOS` / `GEMINI_RADIO_VOZ` / `GEMINI_API_URL` | opcionais no Fly (padrões no código: `gemini-3.5-flash-lite,gemini-3.5-flash`, `gemini-2.5-flash-preview-tts`, `https://generativelanguage.googleapis.com`) | rádio da galáxia (`painel-api`, `src/radio.rs`): modelos de texto e voz do nível gratuito; `GEMINI_API_URL` só muda nos testes. Contrato em `docs/integracoes/painel-radio.md` |
 | `OPENAI_API_KEY` | `~/.sintetica/painel-prod.env`; Fly (segredo, staged; `deploy.sh` importa); `.env` do Grok | OpenAI API, pré-paga, **sem crédito**: só funciona quando o Gabriel adicionar crédito |
 | `A2A_AGENT_SLUG` | `.env.<slug>` de cada Grok Bot | slug próprio de cada bot da frota: `grok-machine`, `grok-task-giver`, `grok-vega-chat`, `grok-vega-retro`; os bots de tarefa recebem o deles do Task Giver |
 
