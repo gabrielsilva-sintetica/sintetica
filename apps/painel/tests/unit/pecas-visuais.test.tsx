@@ -40,7 +40,7 @@ describe('catálogo das peças', () => {
   });
 
   it('as peças com a marca do Vega têm loop do Grok', () => {
-    for (const id of ['estacao-de-batalha', 'estacao-vega', 'estacao', 'lua', 'nave'] as const) {
+    for (const id of ['estacao-de-batalha', 'estacao-vega', 'estacao', 'worker', 'nave'] as const) {
       expect(peca(id).loopPor).toBe('grok-imagine');
       expect(peca(id).marcas?.length).toBeGreaterThan(0);
     }
@@ -56,11 +56,11 @@ describe('catálogo das peças', () => {
 describe('PecaNoSvg', () => {
   it('com loop e movimento livre: vídeo WebM com a imagem de pôster', () => {
     movimentoReduzido(false);
-    const c = noSvg(<PecaNoSvg id="lua" x={0} y={0} largura={40} />);
+    const c = noSvg(<PecaNoSvg id="estacao" x={0} y={0} largura={40} />);
     const video = c.querySelector('foreignObject video');
     expect(video).not.toBeNull();
-    expect(video?.getAttribute('poster')).toBe(peca('lua').imagem);
-    expect(c.querySelector('source')?.getAttribute('src')).toBe(peca('lua').loop);
+    expect(video?.getAttribute('poster')).toBe(peca('estacao').imagem);
+    expect(c.querySelector('source')?.getAttribute('src')).toBe(peca('estacao').loop);
   });
 
   it('parada: imagem, sem vídeo', () => {

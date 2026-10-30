@@ -72,6 +72,14 @@ export function CartaoFlutuante({
   const ferramenta = NOME_DO_TIPO[agente.tipo] ?? agente.tipo;
   const lugar = agente.onde ? (NOME_DO_LUGAR[agente.onde] ?? agente.onde) : null;
   const funcao = agente.papel ? FUNCAO_DO_PAPEL[agente.papel] : null;
+  // a tarefa em poucas palavras: o que executa agora; senão, o que ele faz (descrição do registro ou função do bot)
+  const tarefa = agente.execucao?.resumo
+    ? { rotulo: 'Executando agora', texto: agente.execucao.resumo }
+    : agente.descricao
+      ? { rotulo: 'O que faz', texto: agente.descricao }
+      : funcao
+        ? { rotulo: 'Função', texto: funcao }
+        : null;
 
   // Identifica o tipo visual da peça no espaço (estação de batalha, estação ou lua)
   const pecaTipo =
@@ -84,7 +92,9 @@ export function CartaoFlutuante({
       ? 'estacao-de-batalha'
       : agente.papel === 'task_bot' || agente.papel === 'task'
         ? 'estacao'
-        : 'lua';
+        : agente.onde === 'browser'
+          ? 'worker'
+          : 'satelite';
 
   return (
     <div
@@ -115,6 +125,12 @@ export function CartaoFlutuante({
       </header>
 
       <div className={estilos.cartaoCorpo}>
+        {tarefa ? (
+          <p className={estilos.cartaoTarefa}>
+            <strong>{tarefa.rotulo}</strong>
+            {tarefa.texto}
+          </p>
+        ) : null}
         {agente.projeto ? (
           <div className={estilos.cartaoLinha}>
             <span className={estilos.cartaoRotulo}>Projeto</span>
@@ -136,16 +152,6 @@ export function CartaoFlutuante({
           <span className={estilos.cartaoValor}>{haQuanto(agente.vistoEm)}</span>
         </div>
 
-        {funcao && !agente.execucao?.resumo ? (
-          <p className={estilos.cartaoDescricao}>{funcao}</p>
-        ) : null}
-
-        {agente.execucao?.resumo ? (
-          <div className={estilos.cartaoExecucao}>
-            <span className={estilos.cartaoRotulo}>Executando agora</span>
-            <span className={estilos.cartaoExecucaoTexto}>{agente.execucao.resumo}</span>
-          </div>
-        ) : null}
 
         {agente.ultimaMensagem ? (
           <div className={estilos.cartaoUltimaMensagem}>

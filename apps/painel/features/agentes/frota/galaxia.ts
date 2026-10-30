@@ -41,6 +41,20 @@ export const PLANETAS_POR_SISTEMA = 10;
 /** janela em que uma mensagem ainda conta como tráfego na rota (nave voando) */
 export const MINUTOS_DE_TRAFEGO = 30;
 
+/**
+ * Logo de cada projeto, gravada no planeta dele (máscara branca em public/painel/projetos, feita por
+ * scripts/pecas/marca_do_projeto.py a partir da marca real do projeto). Os projetos da própria Sintetica levam o monograma.
+ * Projeto sem logo aqui fica com o planeta sem gravação (nada inventado); o VEGA Retro acrescenta quando a marca existir.
+ */
+export const LOGO_DO_PROJETO: Record<string, string> = {
+  k2con: '/painel/projetos/k2con.png',
+  'aurea-custodia': '/painel/projetos/aurea-custodia.png',
+  iocus: '/painel/projetos/iocus.png',
+  'painel-a2a': '/painel/projetos/sintetica.png',
+  'sintetica-site': '/painel/projetos/sintetica.png',
+  'aprendizado-frontend': '/painel/projetos/sintetica.png',
+};
+
 /** Quantas variações de planeta existem em public/painel/galaxia (planeta-1..N). */
 export const VARIACOES_DE_PLANETA = 6;
 
@@ -90,6 +104,8 @@ export interface Planeta {
    * respondeu (nave volta do planeta com o resultado); null = sem tráfego (rota apagada, sem nave).
    */
   fluxo: 'ida' | 'volta' | null;
+  /** logo do projeto gravada na superfície do planeta (public/painel/projetos), quando existe */
+  logo: string | null;
 }
 
 export interface EstacaoDoVega {
@@ -284,6 +300,7 @@ export function montarGalaxia(f: Frota, formato: Formato = 'paisagem', agora: nu
         ativo: g.membros.some((m) => m.status === 'busy'),
         vazio,
         fluxo: fluxoDoProjeto(g.membros, agora),
+        logo: LOGO_DO_PROJETO[chave] ?? null,
       };
     });
     // estações do Vega: duas, nos dois maiores vãos entre as estações de batalha (nada se sobrepõe); cada planeta com

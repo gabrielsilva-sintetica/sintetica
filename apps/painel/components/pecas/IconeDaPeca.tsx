@@ -105,6 +105,18 @@ function desenho(id: string) {
           <circle cx="12" cy="21.2" r="0.8" fill={LILAS} stroke="none" />
         </>
       );
+    case 'satelite':
+      // Satélite do agente: corpo redondo, a placa onde a logo é gravada e dois painéis com o corte
+      return (
+        <>
+          <circle cx="12" cy="12" r="6.6" />
+          <circle cx="12.6" cy="12.2" r="3.4" stroke={LILAS} strokeWidth="1.2" />
+          <polygon points="1.6,8.6 4.6,7.6 5.4,13.4 2.4,14.4" stroke={LILAS} strokeWidth="1" />
+          <polygon points="22.4,8.6 19.4,7.6 18.6,13.4 21.6,14.4" stroke={LILAS} strokeWidth="1" />
+          <line x1="8.6" y1="6" x2="7.6" y2="3.2" strokeWidth="1" />
+          <line x1="15.4" y1="6" x2="16.4" y2="3.2" strokeWidth="1" />
+        </>
+      );
     case 'lua':
       // Lua com o monograma desenhado por crateras em fileira
       return (

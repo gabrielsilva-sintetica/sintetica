@@ -10,7 +10,7 @@ describe('IconeDaPeca (D1c - Rodada 2)', () => {
     'estacao-de-batalha',
     'estacao-vega',
     'estacao',
-    'lua',
+    'satelite',
     'nave',
   ];
 

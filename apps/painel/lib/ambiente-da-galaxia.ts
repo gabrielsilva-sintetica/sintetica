@@ -18,13 +18,15 @@ export interface CenaSonora {
 }
 
 /** Quanto de cada camada toca (0 a 1), pela proximidade. Exportado para teste. */
-export function mistura(c: CenaSonora): { zumbido: number; oficina: number; ronco: number } {
+export function mistura(c: CenaSonora): { zumbido: number; oficina: number; ronco: number; radio: number } {
   const perto = Math.max(0, Math.min(1, (c.zoom - 0.9) / 1.3)) * (c.focado ? 1 : 0.6) + (c.focado ? 0.35 : 0);
   const k = Math.min(1, perto);
   return {
     zumbido: c.estacoes ? Math.min(1, 0.25 + 0.15 * c.estacoes) * k : 0,
     oficina: c.workers ? Math.min(1, 0.4 + 0.2 * c.workers) * Math.max(0, k - 0.15) : 0,
     ronco: c.trafego ? Math.min(1, 0.2 + 0.1 * c.trafego) * (0.35 + 0.65 * (1 - k)) : 0,
+    // de bem perto (3x em diante) se ouve o rádio das estações trabalhando: bipes de telemetria em frases curtas
+    radio: c.estacoes ? Math.max(0, Math.min(1, (c.zoom - 2.6) / 2.4)) : 0,
   };
 }
 
@@ -33,6 +35,7 @@ class Ambiente {
   private zumbido: GainNode | null = null;
   private ronco: GainNode | null = null;
   private oficina = 0;
+  private radio = 0;
   private relogio: ReturnType<typeof setInterval> | null = null;
 
   private montar(): boolean {
@@ -82,6 +85,7 @@ class Ambiente {
 
   private batida(): void {
     const ctx = this.ctx;
+    if (ctx && this.radio > 0 && Math.random() < this.radio * 0.18) this.radioDaEstacao(ctx);
     if (!ctx || this.oficina <= 0 || Math.random() > this.oficina * 0.6) return;
     const t = ctx.currentTime + 0.01;
     const v = volumeBase() * 0.55 * this.oficina;
@@ -117,6 +121,41 @@ class Ambiente {
     }
   }
 
+  /** Uma frase de rádio: 3 a 6 bipes FM de alturas sorteadas, bem baixos, com eco. */
+  private radioDaEstacao(ctx: AudioContext): void {
+    const v = volumeBase() * 0.35 * this.radio;
+    const eco = ctx.createDelay(1);
+    eco.delayTime.value = 0.18;
+    const volta = ctx.createGain();
+    volta.gain.value = 0.35;
+    eco.connect(volta).connect(eco);
+    volta.connect(ctx.destination);
+    const n = 3 + Math.floor(Math.random() * 4);
+    let t = ctx.currentTime + 0.02;
+    for (let i = 0; i < n; i++) {
+      const o = ctx.createOscillator();
+      const m = ctx.createOscillator();
+      const mg = ctx.createGain();
+      const g = ctx.createGain();
+      const f = [880, 1046.5, 1318.5, 1567.98, 1760][Math.floor(Math.random() * 5)]!;
+      o.frequency.value = f;
+      m.frequency.value = f * 2.01;
+      mg.gain.value = f * 0.6;
+      m.connect(mg).connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      o.connect(g);
+      g.connect(ctx.destination);
+      g.connect(eco);
+      o.start(t);
+      m.start(t);
+      o.stop(t + 0.08);
+      m.stop(t + 0.08);
+      t += 0.07 + Math.random() * 0.05;
+    }
+  }
+
   atualizar(c: CenaSonora): void {
     if (!this.montar() || !this.ctx) return;
     const m = mistura(c);
@@ -125,6 +164,7 @@ class Ambiente {
     this.zumbido!.gain.setTargetAtTime(base * 1.6 * m.zumbido, t, 0.6);
     this.ronco!.gain.setTargetAtTime(base * 2.2 * m.ronco, t, 0.8);
     this.oficina = m.oficina;
+    this.radio = m.radio;
   }
 
   parar(): void {
@@ -133,6 +173,7 @@ class Ambiente {
     this.zumbido?.gain.setTargetAtTime(0, t, 0.3);
     this.ronco?.gain.setTargetAtTime(0, t, 0.3);
     this.oficina = 0;
+    this.radio = 0;
   }
 }
 

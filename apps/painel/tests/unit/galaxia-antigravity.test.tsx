@@ -60,7 +60,7 @@ describe('galáxia da frota: componentes de alto nível (D1b)', () => {
 
     // Painel lateral deve estar aberto
     expect(screen.getByText('Projeto em foco')).toBeTruthy();
-    expect(screen.getAllByText('Frontend').length).toBeGreaterThanOrEqual(2); // no planeta e no painel
+    expect(screen.getAllByText('Frontend').length).toBeGreaterThanOrEqual(1); // no painel (os corpos pequenos não têm nome: o cartão mostra)
 
     // Botão de limpar foco na barra
     const limparBtn = screen.getByRole('button', { name: 'Ver todos os planetas' });

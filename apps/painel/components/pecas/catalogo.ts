@@ -21,6 +21,8 @@ export interface PecaVisual {
   loopPor?: GeradorDeLoop;
   /** marcas do Vega embutidas no desenho (brandbook em docs/marca) */
   marcas?: Marca[];
+  /** placa lisa do casco onde a logo é gravada (centro e raio em fração do quadrado da imagem) */
+  placa?: { cx: number; cy: number; r: number };
 }
 
 const G = '/painel/galaxia';
@@ -61,14 +63,13 @@ export const PECAS = {
     loopPor: 'grok-imagine',
     marcas: ['mascara', 'corte'],
   },
-  lua: {
-    id: 'lua',
-    descricao: 'Agente (chat, sessão, VM, navegador) em órbita: lua com o monograma desenhado pelas crateras',
-    imagem: `${G}/lua.webp`,
-    loop: `${G}/lua-loop.webm`,
+  satelite: {
+    id: 'satelite',
+    descricao: 'Agente (chat, sessão, VM, CLI) em órbita de quem o comanda: satélite com a placa de vidro onde a logo da ferramenta é gravada',
+    imagem: `${G}/satelite.webp`,
     geradoPor: 'gpt',
-    loopPor: 'grok-imagine',
-    marcas: ['monograma'],
+    marcas: ['corte'],
+    placa: { cx: 0.567, cy: 0.514, r: 0.145 },
   },
   nave: {
     id: 'nave',

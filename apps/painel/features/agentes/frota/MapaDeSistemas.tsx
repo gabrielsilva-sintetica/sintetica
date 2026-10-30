@@ -62,8 +62,8 @@ export function MapaDeSistemas({
           <span className={estilos.mapaLegendaItem} title="Estação de Tarefa">
             <IconeDaPeca id="estacao" tamanho={13} /> Estação
           </span>
-          <span className={estilos.mapaLegendaItem} title="Lua de Agente">
-            <IconeDaPeca id="lua" tamanho={13} /> Lua
+          <span className={estilos.mapaLegendaItem} title="Satélite de agente">
+            <IconeDaPeca id="satelite" tamanho={13} /> Satélite
           </span>
           <span className={estilos.mapaLegendaItem} title="Nave de Rota">
             <IconeDaPeca id="nave" tamanho={13} /> Nave

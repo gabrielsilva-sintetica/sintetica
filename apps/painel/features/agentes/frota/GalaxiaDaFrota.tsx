@@ -13,10 +13,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
 import { abrirVega } from '../../../lib/foco-do-vega';
-import { tocarSom } from '../../../lib/sons';
+import { tocarSom, type SomDaPlataforma } from '../../../lib/sons';
 import { ambienteDaGalaxia } from '../../../lib/ambiente-da-galaxia';
-import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
-import { NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type AgenteDaFrota, type Frota } from './frota-api';
+import { marcaDoAgente } from '../../../components/vega/LogoDoAgente';
+import { FiltrosDeGravacao, LogoGravada } from '../../../components/pecas/LogoGravada';
+import { peca } from '../../../components/pecas/catalogo';
+import { ehBot, ehCentral, NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type AgenteDaFrota, type Frota } from './frota-api';
 import { abrirConversaCom } from './FrotaPorProjeto';
 import { alcanceDasOrbitas, montarGalaxia, todosOsCorpos, type Formato, type Lua, type Planeta } from './galaxia';
 import { CartaoFlutuante } from './CartaoFlutuante';
@@ -28,6 +30,8 @@ import { PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
+/** Zoom máximo: as peças têm resolução para isso (imagens de 512 a 1024 px, loops de 512 a 720). */
+const ZOOM_MAXIMO = 6;
 const OCUPA = 0.84;
 
 function useMidia(consulta: string): boolean {
@@ -109,6 +113,23 @@ function Alvo({
   );
 }
 
+/**
+ * A logo da ferramenta do agente gravada na placa de vidro do satélite (posição da placa no catálogo). Sem marca
+ * (terminal, VM sem provedor conhecido), a placa leva o monograma do Vega.
+ */
+function LogoNaPlaca({ a, tamanho }: { a: AgenteDaFrota; tamanho: number }) {
+  const placa = peca('satelite').placa!;
+  const marca = marcaDoAgente(a.tipo, a.provedor);
+  return (
+    <LogoGravada
+      href={marca ? `/painel/logos/${marca.arquivo}.svg` : '/painel/projetos/sintetica.png'}
+      cx={(placa.cx - 0.5) * tamanho}
+      cy={(placa.cy - 0.5) * tamanho}
+      lado={placa.r * 2 * tamanho * 0.62}
+    />
+  );
+}
+
 /** Luas e estações em órbita de um corpo (o grupo gira; o conteúdo gira ao contrário para a logo ficar em pé).
  * O loop de vídeo só toca no agente trabalhando ou no planeta focado; o resto fica na imagem parada (poucos vídeos por vez). */
 function Orbitas({
@@ -164,22 +185,14 @@ function Orbitas({
                 >
                   {l.a.status === 'busy' ? <circle r={l.tamanho / 2 + 5} className={estilos.pulso} /> : null}
                   <PecaNoSvg
-                    id={l.tipo}
+                    id={l.tipo === 'lua' ? 'satelite' : l.tipo}
                     x={-l.tamanho / 2}
                     y={-l.tamanho / 2}
                     largura={l.tamanho}
                     className={estilos.sprite}
                     parada={!focado && l.a.status !== 'busy'}
                   />
-                  <foreignObject x={-7} y={-7} width={14} height={14} pointerEvents="none">
-                    <span className={estilos.logoNaLua}>
-                      <LogoDoAgente tipo={l.a.tipo} provedor={l.a.provedor} tamanho={l.tipo === 'estacao' ? 12 : l.tamanho < 20 ? 9 : 11} />
-                    </span>
-                  </foreignObject>
-                  <text y={l.tamanho / 2 + 11} className={l.tipo === 'estacao' ? estilos.nomeDaEstacao : estilos.nomeDaLua}>
-                    {l.tipo === 'worker' ? 'worker · ' : ''}
-                    {curto(l.a.nome, 22)}
-                  </text>
+                  {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={l.tamanho} /> : null}
                 </Alvo>
               </g>
             </g>
@@ -248,6 +261,14 @@ function PlanetaDoProjeto({
           largura={p.tamanho / OCUPA}
           parada={!focado && !p.ativo}
         />
+        {p.logo ? (
+          <>
+            <clipPath id={`disco-${p.chave}`}>
+              <circle r={p.tamanho * 0.47} />
+            </clipPath>
+            <LogoGravada href={p.logo} cx={0} cy={0} lado={p.tamanho * 0.58} planeta clipPath={`url(#disco-${p.chave})`} />
+          </>
+        ) : null}
       </g>
       <Orbitas
         luas={p.luas}
@@ -340,7 +361,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   const ajustarZoom = useCallback((fator: number) => {
     tocarSom(fator > 1 ? 'zoomEntra' : 'zoomSai');
     setAnimando(true);
-    setZoom((z) => Math.min(2.5, Math.max(0.6, z * fator)));
+    setZoom((z) => Math.min(ZOOM_MAXIMO, Math.max(0.6, z * fator)));
     setTimeout(() => setAnimando(false), 300);
   }, []);
 
@@ -403,7 +424,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
       const novaDist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
       const fator = novaDist / toqueDistancia.current;
       arrastou.current = true;
-      setZoom((z) => Math.min(2.5, Math.max(0.6, z * fator)));
+      setZoom((z) => Math.min(ZOOM_MAXIMO, Math.max(0.6, z * fator)));
       toqueDistancia.current = novaDist;
     }
   };
@@ -426,7 +447,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
       const px = (e.clientX - r.left) / k;
       const py = (e.clientY - r.top) / k;
       const { pan: p0, zoom: z0 } = visao.current;
-      const z1 = Math.min(2.5, Math.max(0.6, z0 * (e.deltaY < 0 ? 1.1 : 0.9)));
+      const z1 = Math.min(ZOOM_MAXIMO, Math.max(0.6, z0 * (e.deltaY < 0 ? 1.12 : 0.89)));
       if (z1 !== z0 && Date.now() - ultimoSomDeZoom.current > 280) {
         ultimoSomDeZoom.current = Date.now();
         tocarSom(z1 > z0 ? 'zoomEntra' : 'zoomSai');
@@ -449,6 +470,17 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     return () => window.removeEventListener('keydown', aoTeclar);
   }, [cartaoAtivo, foco, focarPlaneta]);
 
+  // A voz de cada corpo quando se passa por cima de perto (zoom de 1,4x em diante), uma vez por entrada
+  const ultimaVoz = useRef<string | null>(null);
+  const vozDoCorpo = useCallback((chave: string, som: SomDaPlataforma) => {
+    if (ultimaVoz.current === chave) return;
+    ultimaVoz.current = chave;
+    if (visao.current.zoom >= 1.4) tocarSom(som);
+  }, []);
+  const sairDaVoz = useCallback(() => {
+    ultimaVoz.current = null;
+  }, []);
+
   // Hover do cartão flutuante (G6)
   const posicaoNoContainer = (e: { clientX: number; clientY: number }) => {
     const rect = containerRef.current!.getBoundingClientRect();
@@ -456,12 +488,14 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   };
   const aoSobrevoarAgente = useCallback((a: AgenteDaFrota, e: React.MouseEvent) => {
     if (!containerRef.current) return;
+    vozDoCorpo(a.slug, ehBot(a) && (ehCentral(a) || a.papel === 'legacy') ? 'pairarBatalha' : ehBot(a) ? 'pairarEstacao' : a.onde === 'browser' ? 'pairarWorker' : 'pairarSatelite');
     setCartaoAtivo((atual) => (atual?.fixo ? atual : { a, pos: posicaoNoContainer(e) }));
   }, []);
 
   const aoSairAgente = useCallback(() => {
+    sairDaVoz();
     setCartaoAtivo((atual) => (atual?.fixo ? atual : null));
-  }, []);
+  }, [sairDaVoz]);
 
   // Toque: o primeiro toque num corpo mostra quem é; o segundo (no mesmo) abre a conversa
   const aoEscolher = useCallback(
@@ -637,6 +671,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
           aria-label="Galáxia dos agentes da Sintetica"
         >
           <defs>
+            <FiltrosDeGravacao />
             <radialGradient id="galaxia-coroa" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="rgba(216,180,254,0.65)" />
               <stop offset="55%" stopColor="rgba(124,58,237,0.22)" />
@@ -744,7 +779,13 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             {/* Estações de comando do Vega com loop de vídeo (G3) */}
             {/* (o monograma já está no núcleo da peça do GPT) */}
             {s.estacoes.map((e) => (
-              <g key={e.id} transform={`translate(${e.x} ${e.y})`} className={estilos.estacaoDoVega}>
+              <g
+                key={e.id}
+                transform={`translate(${e.x} ${e.y})`}
+                className={estilos.estacaoDoVega}
+                onMouseEnter={() => vozDoCorpo(e.id, 'pairarVega')}
+                onMouseLeave={sairDaVoz}
+              >
                 <title>{`Estação de comando do Vega · naves para ${e.destinos.length} planeta${e.destinos.length === 1 ? '' : 's'}`}</title>
                 <PecaNoSvg id="estacao-vega" x={-46} y={-46} largura={92} className={estilos.videoLoop} />
               </g>
@@ -783,18 +824,8 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                     parada={c.cobaia && c.a.status !== 'busy'}
                   />
 
-                  {/* O prato do superlaser já é o monograma do Vega (peça do GPT); o Grok vai num selo no canto de baixo */}
-                  <foreignObject
-                    x={c.tamanho * 0.18}
-                    y={c.tamanho * 0.18}
-                    width={c.tamanho * 0.3}
-                    height={c.tamanho * 0.3}
-                    pointerEvents="none"
-                  >
-                    <span className={estilos.logoNoPrato}>
-                      <LogoDoAgente tipo="grok_bot" tamanho={Math.round(c.tamanho * 0.16)} />
-                    </span>
-                  </foreignObject>
+                  {/* O prato do superlaser já é o monograma do Vega (peça do GPT); o Grok vem gravado no casco, embaixo */}
+                  <LogoGravada href="/painel/logos/grok.svg" cx={c.tamanho * 0.16} cy={c.tamanho * 0.2} lado={c.tamanho * 0.2} />
                   <text y={c.tamanho / 2 + 16} className={estilos.nomeDoComando}>
                     {c.a.nome}
                   </text>
@@ -813,7 +844,11 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                 aoSobrevoarAgente={aoSobrevoarAgente}
                 aoSairAgente={aoSairAgente}
                 aoEscolher={aoEscolher}
-                aoSobrevoarPlaneta={setPlanetaSobrevoado}
+                aoSobrevoarPlaneta={(c) => {
+                  setPlanetaSobrevoado(c);
+                  if (c) vozDoCorpo(`planeta:${c}`, 'pairarPlaneta');
+                  else sairDaVoz();
+                }}
                 nomeEmCima={p.y < CY - 40}
               />
             ))}
