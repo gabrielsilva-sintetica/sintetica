@@ -73,6 +73,10 @@
 
 - Sempre o máximo de segmentação (método 7f, manual §3, processo/03): todo envio do Vega ao Diretor ensina a regra pelo pré-prompt, e `list_manual_de_bordo` traz `principios`.
 
+- Teste do Vega com o Manual de Bordo (conversas `8087fd32-…` e `0ac1be80-…`): planeja certo (frentes, camadas, contas em paralelo, só homologados). Correções feitas: upscaling no Gemini Pro (contrato 11), sem portões de OK do Gabriel (R10 item 7) e métricas sem retratos (`runs.snapshots`). Para testar de novo: login em `POST /v1/painel/auth/login` (PAINEL_LOGIN_USER/SENHA), `POST /v1/painel/chat/threads` e `POST .../threads/<id>/messages` com `{"mode":"chat","text":...}`, dizendo que é teste e sem tarefa.
+
+- **Regra de ouro (ordem do Gabriel, 30/10):** só entra regra, proibição ou trava que ele falou ou combinou. Achado técnico vira fato, nunca proibição. A limpeza das regras inventadas está na Frente 8 do T1.
+
 ## 5. Riscos
 - O vault do Grok Bot não exporta senha. O que só existe lá precisa ser digitado de novo pelo Gabriel, uma vez, e vai para o cofre.
 - Limite mensal de uso adicional do Cursor continua "Not set".

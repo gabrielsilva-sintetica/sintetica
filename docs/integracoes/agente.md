@@ -24,7 +24,7 @@ AGENTE_ENV_FILE=<arquivo .env> npm run dev    # sobe o servidor em desenvolvimen
 ```
 Produção: `docker build -f services/agente/Dockerfile -t sintetica-agente .` (contexto = **raiz do repositório**, porque o build lê os MDs da BASE).
 
-## 3. Variáveis de ambiente (só nomes; valores nunca em arquivo)
+## 3. Variáveis de ambiente (só nomes aqui; os valores ficam no cofre do painel e nos `.env`)
 | Variável | Obrigatória | Padrão | Para que serve | Onde vive |
 |---|---|---|---|---|
 | `ANTHROPIC_API_KEY` | sim | — | chave da API do Claude (workspace Painel A2A) | `.env.local` (dev) · `fly secrets` (produção) |
@@ -168,7 +168,7 @@ Acrescentadas em 2026-10-28 depois da auditoria das branches B e do teste ponta 
 | `gravar_registros` | escrita interna | `POST /v1/interno/collections/records` | grava em coleção; cada registro exige `key` (reenviar atualiza) e a API marca `created_by = panel_agent` e audita |
 | `apagar_registro` | **confirma** | no `approve`: `painel.delete_record` | baixa lógica do registro |
 
-Regras que a API aplica (e o agente confere antes): repositório só da lista `PAINEL_REPOS_PERMITIDOS`; caminho sem `..`, sem barra inicial, sem `.env*` (exceto `.env.example`), chaves, `.git`, `node_modules` e nomes com segredo/senha/credencial; arquivo cujo conteúdo casa com padrão de segredo é **recusado** (e trecho de busca com padrão é omitido); o termo de busca não pode ter `:` porque o GitHub aceitaria `repo:outro/privado` e ampliaria a busca para outros repositórios que o token enxerga.
+Como a API lê repositórios: caminho de `.md` relativo; qualquer repositório que o token alcance (`PAINEL_REPOS_PERMITIDOS`, padrão `*`); sem filtro de segredo (decisão do Gabriel, 2026-10-28). O termo de busca não leva `:`, porque o GitHub leria `repo:` como outro filtro.
 
 **Limites conhecidos:** a busca de código do GitHub indexa o ramo padrão e atrasa depois de um push; `listar_conexoes` mostra o resultado da última verificação feita pelo botão "verificar agora" (a rota agora checa de verdade, ver `docs/integracoes/painel-api.md`), mas o agente ainda não tem uma ferramenta para disparar a verificação; o Drive entrou na F3 (§13).
 

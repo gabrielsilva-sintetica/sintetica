@@ -31,7 +31,7 @@ O "ambiente" é o que este método acrescenta ao Standard Rituals 06. Cada frent
 roda no Antigravity (Gemini) ou num agente com o navegador logado (GPT e Grok). **Qual gerador para quê:**
 [toolkits/geracao-de-imagens/README.md §0](../toolkits/geracao-de-imagens/README.md#0-qual-gerador-para-quê): Gemini
 para 4K e animação complexa, GPT para peça elaborada, Grok para volume simples. Sempre na resolução máxima de cada
-gerador, conferida no arquivo (nunca ampliar).
+gerador, conferida no arquivo (depois, upscaling no Gemini Pro depois (regra do Gabriel, 2026-10-30)).
 Assim, no código chegam só os arquivos finais (AVIF/WebP, SVG limpo) e o registro "com o quê" (`.json`), nunca as
 tentativas.
 
