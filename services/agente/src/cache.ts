@@ -23,7 +23,7 @@ export function comMarcadorDeCache(mensagens: Anthropic.MessageParam[], ttl: "5m
 export interface PrefixoDeCache {
   model: string;
   system: Anthropic.TextBlockParam[];
-  tools?: Anthropic.Tool[] | undefined;
+  tools?: Anthropic.ToolUnion[] | undefined;
 }
 
 interface Entrada {

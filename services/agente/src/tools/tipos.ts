@@ -19,7 +19,7 @@ export interface ToolCtx {
   toolUseId: string;
   config: Pick<Config, "reposPermitidos">;
   /** Chama a camada scout/worker (custo e eventos de uso ficam por conta do laço). */
-  delegar(camada: "scout" | "worker", mensagem: string, schema?: z.ZodType): Promise<ResultadoDeCamada>;
+  delegar(camada: "scout" | "worker" | "estrategista", mensagem: string, schema?: z.ZodType): Promise<ResultadoDeCamada>;
   /** Memória por projeto (painel.memoria). Ausente sem Supabase configurado. */
   memoria?: MemoriaPort | undefined;
   /** Só dentro do Distilla: lê um arquivo do conhecimento de front-end (agentes/distilla). */
@@ -36,6 +36,10 @@ export interface PedidoAoDistilla {
   repo?: string | undefined;
   caminhos?: string[] | undefined;
   rodadas?: number | undefined;
+  /** Briefing estruturado que o Diretor Grok trouxe dos gerentes do repositório (o Distilla não lê o repositório). */
+  briefing?: string | undefined;
+  /** Slug do Diretor Grok (o Grok Bot do projeto) que recebe o plano e distribui nas frentes. */
+  diretor?: string | undefined;
 }
 
 export interface RespostaDoDistilla {
@@ -44,6 +48,8 @@ export interface RespostaDoDistilla {
   resumo: string;
   custo_usd: number;
   registro: string | null;
+  /** Para quem o plano foi mandado (o Diretor) e se chegou. */
+  enviado_ao_diretor?: { diretor: string; ok: boolean; detalhe?: string } | undefined;
 }
 
 export interface ToolOutput {

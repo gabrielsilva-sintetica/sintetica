@@ -3,28 +3,43 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { PAPEIS } from "./papeis.ts";
 
-export type LayerName = "scout" | "worker" | "manager";
+/**
+ * Camadas (pedido do Gabriel, 2026-10-30): o Vega conversa no Sonnet 5.5 em esforço alto; o Opus 5.5 fica para o que é
+ * complexo (estrategista, chamado pelo Vega, e o Distilla em esforço médio); o Haiku 5.5 lê e executa (documentos,
+ * propostas, leituras, envios). `estrategista` e `distilla` gravam no banco como `manager` (o modelo e o `purpose`
+ * da linha dizem qual foi).
+ */
+export type LayerName = "scout" | "worker" | "manager" | "estrategista" | "distilla";
+/** Camadas que o banco aceita em `llm_usage.layer`. */
+export type CamadaNoBanco = "scout" | "worker" | "manager";
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 export type Mode = "chat" | "plan";
 
 export interface LayerSpec {
   readonly name: LayerName;
   readonly model: string;
-  /** Esforço padrão da camada. O manager conversa em `medium` e planeja em `high`. */
+  /** Esforço padrão da camada. */
   readonly effort: Effort;
   readonly maxTokens: number;
 }
 
 export const LAYERS: Readonly<Record<LayerName, LayerSpec>> = {
   scout: { name: "scout", model: "claude-haiku-5-5", effort: "low", maxTokens: 4000 },
-  worker: { name: "worker", model: "claude-sonnet-5-5", effort: "medium", maxTokens: 8000 },
+  // Documentos, propostas, textos, leituras e envios: Haiku com folga para um documento inteiro.
+  worker: { name: "worker", model: "claude-haiku-5-5", effort: "medium", maxTokens: 16000 },
   // O pensamento conta no max_tokens; 32000 dá folga para planos longos sem cortar a resposta.
-  manager: { name: "manager", model: "claude-opus-5-5", effort: "medium", maxTokens: 32000 },
+  manager: { name: "manager", model: "claude-sonnet-5-5", effort: "high", maxTokens: 32000 },
+  estrategista: { name: "estrategista", model: "claude-opus-5-5", effort: "high", maxTokens: 16000 },
+  distilla: { name: "distilla", model: "claude-opus-5-5", effort: "medium", maxTokens: 16000 },
 };
 
-/** Esforço do manager: planejar = high; conversar = medium (contrato 07). Mudar o esforço no meio da conversa invalida o cache das mensagens. */
-export function esforcoDoManager(mode: Mode): Effort {
-  return mode === "plan" ? "high" : "medium";
+export function camadaNoBanco(c: LayerName): CamadaNoBanco {
+  return c === "estrategista" || c === "distilla" ? "manager" : c;
+}
+
+/** Esforço do manager: alto em conversa e em plano (o que pede mais vai ao estrategista). O esforço não mexe no cache da BASE (medido em 2026-10-30). */
+export function esforcoDoManager(_mode: Mode): Effort {
+  return "high";
 }
 
 // Preços em US$ por 1 milhão de tokens (referência de 2026-10-06; conferir no Console).
@@ -104,7 +119,7 @@ export const CORTE_DE_CACHE = "\n<<<CORTE_DE_CACHE>>>\n";
  * volátil): [estável (ponto), média (ponto), volátil, PAPEL (ponto)]: 3 pontos aqui + 1 do histórico = o máximo de 4.
  * Nada que varia entra aqui.
  */
-export function blocosDeSistema(base: string, camada: LayerName, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
+export function blocosDeSistema(base: string, camada: Exclude<LayerName, "distilla">, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
   return blocosComPapel(base, PAPEIS[camada], ttl);
 }
 

@@ -117,9 +117,12 @@ Todas levam `summary` (frase do botão). Campos opcionais com `?`.
 | Camada | Modelo | Esforço | Onde |
 |---|---|---|---|
 | `scout` | `claude-haiku-5-5` | low | só via `delegar_leitura`; saída estruturada (JSON validado por zod), nunca fala com o usuário |
-| `worker` | `claude-sonnet-5-5` | medium | só via `delegar_leitura`; resposta curta |
-| `manager` | `claude-opus-5-5` | medium (chat) / high (plan) | o chat roda aqui |
-- Sem `temperature`/`top_p`, sem `tool_choice` forçado, sem orçamento de pensamento (o `effort` controla). Pensamento do Opus 5.5 fica ligado.
+| `worker` | `claude-haiku-5-5` | medium | `delegar_leitura`, `ler_por_delegacao` e `delegar_redacao` (documentos, propostas, e-mails, mensagens); resposta pronta para o manager |
+| `manager` | `claude-sonnet-5-5` | high (chat e plan) | o chat roda aqui (desde 2026-10-30; antes era o Opus) |
+| `estrategista` | `claude-opus-5-5` | high | só via `consultar_opus`, para o que é realmente complexo; grava no `llm_usage` como `manager` com `purpose = estrategista` |
+| `distilla` | `claude-opus-5-5` | medium | o laço do Distilla; grava como `manager` com `purpose = distilla` |
+- Sem `temperature`/`top_p`, sem `tool_choice` forçado, sem orçamento de pensamento (o `effort` controla). O pensamento fica ligado.
+- **Cache da BASE entre conversas (corrigido em 2026-10-30):** as ferramentas vêm antes do system no prefixo do cache. A lista é sempre a mesma em toda chamada do manager: o catálogo mais `code_execution`, `web_search` e `web_fetch` (`FERRAMENTAS_DO_SERVIDOR`, `src/anexos.ts`). As opções do composer (web, código) viram o bloco `<opcoes_da_mensagem>` no fim da mensagem do usuário. Antes, ligar a web ou mandar um anexo mudava a lista e cada conversa nova regravava a BASE inteira (~190 mil tokens). Mudar o esforço não mexe no cache da BASE (medido).
 - `system` = [BASE com ponto de cache, PAPEL da camada com ponto de cache]; `tools` fixas e na mesma ordem em toda chamada; um terceiro ponto de cache móvel fica no último bloco da última mensagem (3 de no máximo 4). O estado dinâmico (hora, projetos ativos) vai **na mensagem do usuário**, nunca na BASE.
 - BASE (ordem fixa): `CLAUDE.md`, `processo/01–03`, `contexto/MESTRE_CONTEXTO_SINTETICA.md`, contrato 07 (inclui o roteamento e os rituais). Gerada por `npm run base:build`; o build falha se faltarem as seções 5 e 6 do contrato 07.
 - **Guia do banco na BASE:** depois do contrato 07 entra `services/agente/instrucoes/GUIA_DO_BANCO.md` (como ler e preencher o banco pelas ferramentas que o agente tem, convenções, o que ele não pode fazer e a seção "Ainda não existe" para coleções e buckets). O build da BASE falha se faltarem as seções "O que você não pode fazer" e "Ainda não existe". Referência única do banco: `docs/integracoes/supabase-guia-de-uso.md`.

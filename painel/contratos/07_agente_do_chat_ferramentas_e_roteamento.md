@@ -9,8 +9,9 @@
 | Camada | Modelo | Esforço | Papel no painel |
 |---|---|---|---|
 | `scout` | `claude-haiku-5-5` | low | Leitura e pesquisa em massa (eventos, continuidade, logs). **Sempre devolve JSON estruturado** (zod) para a camada acima. Nunca fala com o usuário |
-| `worker` | `claude-sonnet-5-5` | medium | Ler repositórios e treinamentos, buscar arquivos, depurar, montar rascunho de packet |
-| `manager` | `claude-opus-5-5` | high (planejar) / medium (conversar) | **O chat roda aqui.** Gestão de tarefas, controle central, escolha de caminho, planos de execução, debugging difícil |
+| `worker` | `claude-haiku-5-5` | medium | Ler repositórios e documentos, buscar arquivos; redigir documentos, propostas, e-mails e mensagens (`delegar_redacao`) |
+| `manager` | `claude-sonnet-5-5` | high | **O chat roda aqui** (desde 2026-10-30). Gestão de tarefas, controle central, escolha de caminho, planos de execução |
+| `estrategista` | `claude-opus-5-5` | high | Só pelo `consultar_opus`: arquitetura, plano grande com muitas frentes, depuração difícil. O Distilla também roda no Opus 5.5, em esforço médio |
 Regras: (1) o chat conversa no `manager`; (2) leitura volumosa vai por `delegar_leitura` ao `scout`/`worker`, que devolve estrutura curta; (3) nunca subir de camada sem necessidade; (4) todo custo entra em `llm_usage`; (5) teto por conversa (padrão US$ 1,00; configurável) e aviso ao se aproximar; (6) o workspace da API é um só (cache é por workspace).
 
 ## 3. Prompt e cache

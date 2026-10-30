@@ -19,9 +19,11 @@ const RAIZ = path.resolve(import.meta.dirname, "..", "..", "..");
 describe("camadas (contrato 07, seção 2)", () => {
   it("modelos e esforços exatamente como no contrato", () => {
     assert.deepEqual([LAYERS.scout.model, LAYERS.scout.effort], ["claude-haiku-5-5", "low"]);
-    assert.deepEqual([LAYERS.worker.model, LAYERS.worker.effort], ["claude-sonnet-5-5", "medium"]);
-    assert.equal(LAYERS.manager.model, "claude-opus-5-5");
-    assert.equal(esforcoDoManager("chat"), "medium");
+    assert.deepEqual([LAYERS.worker.model, LAYERS.worker.effort], ["claude-haiku-5-5", "medium"]);
+    assert.deepEqual([LAYERS.manager.model, LAYERS.manager.effort], ["claude-sonnet-5-5", "high"]);
+    assert.deepEqual([LAYERS.estrategista.model, LAYERS.estrategista.effort], ["claude-opus-5-5", "high"]);
+    assert.deepEqual([LAYERS.distilla.model, LAYERS.distilla.effort], ["claude-opus-5-5", "medium"]);
+    assert.equal(esforcoDoManager("chat"), "high");
     assert.equal(esforcoDoManager("plan"), "high");
   });
 
@@ -279,11 +281,12 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
       "ver_clientes", "ver_cliente", "ver_crm", "ver_frota", "ver_conversa_com_agente",
       "ver_metricas_de_velocidade", "ver_maquinas_e_workers", "lembrar", "ver_indice_da_memoria", "ler_por_delegacao",
       "ver_conversas_whatsapp", "ler_conversa_whatsapp", "buscar_no_whatsapp", "resumo_comercial",
+      "delegar_redacao", "consultar_opus",
     ].sort());
     assert.deepEqual(por("internal_write"), [
       "ajustar_rotina", "atribuir_distilla", "avisar_painel", "classificar_e_organizar", "falar_com_agente", "gravar_cliente",
       "gravar_negocio_crm", "gravar_registros", "invocar_distilla", "pedir_ao_bot_central", "rascunhar_packet",
-      "memorizar", "registrar_atividade_cliente", "renomear_conversa", "terminal",
+      "memorizar", "registrar_atividade_cliente", "renomear_conversa", "terminal", "pedir_briefing_ao_diretor",
     ].sort());
     assert.deepEqual(por("confirm"), [
       "apagar_registro", "arquivar_projeto", "cancelar_tarefa", "delegar_cursor", "despachar_packet",
@@ -301,7 +304,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   it("nomes únicos, esquema de objeto fechado e lista estável byte a byte", () => {
     const nomes = CATALOGO.map((t) => t.name);
     assert.equal(new Set(nomes).size, nomes.length);
-    assert.equal(nomes.length, 63);
+    assert.equal(nomes.length, 66);
     for (const t of ferramentasParaApi()) {
       const s = t.input_schema as { type: string; additionalProperties?: boolean };
       assert.equal(s.type, "object", t.name);

@@ -123,22 +123,19 @@ export async function blocosDosAnexos(
 }
 
 /**
- * As ferramentas do servidor do turno. Web com as variantes de filtragem dinâmica (que já rodam código por baixo);
- * com a execução de código ligada junto, as variantes básicas da web, para não haver dois ambientes de código.
+ * As ferramentas do servidor, SEMPRE as mesmas em toda chamada do Vega. `tools` vem antes do system no prefixo do
+ * cache: ligar a web ou o código só numa mensagem mudava a lista e regravava a BASE inteira (~190 mil tokens, medido em
+ * 2026-10-30). As opções da mensagem viram texto (`blocoDeOpcoes`). Com a execução de código junto, as variantes
+ * básicas da web, para não haver dois ambientes de código.
  */
-export function ferramentasDoServidor(op: OpcoesDoTurno, precisaCodigo: boolean): Anthropic.ToolUnion[] {
+export const FERRAMENTAS_DO_SERVIDOR: readonly Anthropic.ToolUnion[] = [
+  { type: "code_execution_20260521", name: "code_execution" },
+  { type: "web_search_20250305", name: "web_search", max_uses: 8 },
+  { type: "web_fetch_20250910", name: "web_fetch", max_uses: 8 },
+];
+
+/** O que a pessoa ligou nesta mensagem, em texto (depois do ponto de cache da BASE, não mexe nela). */
+export function blocoDeOpcoes(op: OpcoesDoTurno, precisaCodigo: boolean): string {
   const codigo = !!op.codigo || precisaCodigo;
-  const lista: Anthropic.ToolUnion[] = [];
-  if (op.web && !codigo) {
-    lista.push({ type: "web_search_20260209", name: "web_search", max_uses: 8 });
-    lista.push({ type: "web_fetch_20260209", name: "web_fetch", max_uses: 8 });
-  }
-  if (codigo) {
-    lista.push({ type: "code_execution_20260521", name: "code_execution" });
-    if (op.web) {
-      lista.push({ type: "web_search_20250305", name: "web_search", max_uses: 8 });
-      lista.push({ type: "web_fetch_20250910", name: "web_fetch", max_uses: 8 });
-    }
-  }
-  return lista;
+  return `<opcoes_da_mensagem web="${op.web ? "ligada" : "desligada"}" codigo="${codigo ? "ligado" : "desligado"}"/>`;
 }
