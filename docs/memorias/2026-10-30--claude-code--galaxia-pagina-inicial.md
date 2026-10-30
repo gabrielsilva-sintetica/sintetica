@@ -11,9 +11,13 @@
 
 - **Som (2026-10-30, noite):** 6 trilhas geradas no Gemini (Lyria RealTime, plano gratuito, sem faturamento ligado) em `public/painel/som/`, revezando com transição em toda a plataforma e o tema próprio na Galáxia (`lib/trilha.ts`, `components/sons/Trilha.tsx`, controle no cabeçalho). Efeitos da galáxia em `lib/sons.ts` (zoom, aproximar, atracar, nave partindo, carga entregue) e ambiente por proximidade em `lib/ambiente-da-galaxia.ts`, só com o que está trabalhando de verdade. Scripts `scripts/pecas/musica_lyria.py` e `trilha.sh`.
 - **VMs e Workers** do Antigravity juntados (`/vms`, `/workers`, `/colab` redireciona), ainda lendo `GET fleet`; a troca para `GET compute` foi pedida no D1e e entra quando ele mandar.
+- **Rádio da galáxia (2026-10-30, madrugada):** de 3x de zoom, o corpo sob o mouse (ou escolhido no toque) fala; passar o mouse ou clicar numa nave abre a conversa da rota. Cada fala num balão em cima de quem fala, o boletim no cartão, a trilha abaixa (`lib/radio.ts`, `features/agentes/frota/RadioDaGalaxia.tsx`). Falas curtas e humanas; a voz bate com a língua do texto (pt; inglês só com `texto_en`; senão fala de droide). Só o elemento sob o mouse para (órbitas por `:has(.alvo:hover)`, nave pelo laço próprio `NaveNaRota`). Sem a rota no ar, fala o dado real encurtado (`humanizar`). Backend pedido à sessão de testes da frota: o Grok escreve os diálogos o tempo todo numa tabela própria, `GET radio/{slug}` e `GET radio/rota/{projeto}`, contrato em `docs/integracoes/painel-radio.md`.
+- **Vega com rosto próprio:** o `VegaMarca` abre como o monograma da Sintetica na primeira aparição de cada página e vira a máscara com o corte (`POSES_ROSTO`, `abertura-da-pagina.ts`); o monograma parado fica só ao lado do nome SINTETICA (`sintetica`). Conferido no ar no comando, no cabeçalho, no botão flutuante e no /vega.
 - **Número das telas** sai da ordem do menu (`numeroDaTela` / `rotuloDaTela` em `packages/ui/src/lib/nav.ts`): tela nova no menu renumera todas.
 
 ## 2. Decisões e o porquê
+- O Vega vem da logo da Sintetica mas não é ela (Gabriel, 2026-10-30): a máscara e o corte são a identidade dele; peça nova do Vega não leva o monograma.
+- Rádio: falas curtas, gente conversando, conteúdo real; nunca voz numa língua lendo texto de outra.
 - Galáxia antes do Centro de comando (Gabriel, 2026-10-30): a visão da frota é a entrada; tudo que aparece é dado real.
 - Nave sem tráfego não voa: rota apagada é mais honesta que nave decorativa.
 - Tarefa importada já concluída (created = completed) distorce o lead time: pedido à sessão de backend para separar.
@@ -26,11 +30,13 @@
 - ChatGPT: botão de enviar é `aria-label="Enviar"`; um chat pode travar em "Pensando": refazer em chat novo.
 
 ## 4. Como continuar
+0. Quando a sessão de testes da frota avisar que `radio/` e `radio/rota/` estão no ar: conferir uma resposta real, abrir o canal de perto e numa nave, e ver se as falas chegam curtas e com `texto_en`.
 1. Quando a sessão de backend avisar: juntar a branch dela de novo (métricas, Grok, contrato) e conferir o placar.
 2. Quando o Antigravity terminar a D1e: juntar `feat/vms-e-workers`, conferir `/vms` e `/workers` em 1440, 768 e 375, e procurar dado inventado.
 
 ## 5. Pendências e riscos
-- Nada aberto no que está publicado.
+- As peças da galáxia geradas antes (sol e estações do Vega) ainda trazem o monograma desenhado no metal; trocar pela máscara pede GPT e Grok de novo.
+- O teste do pacote Vega (`npm test` em `packages/vega`) quebrava com a pasta `src/distilla`; corrigido para varrer subpastas.
 
 ## 6. Ligações
 `docs/integracoes/pecas-visuais.md`, `docs/diario/execucoes/D1e-prompt-antigravity-vms-e-workers.md`, `[[2026-10-29--claude-code--galaxia-pecas-e-loops]]`, `[[2026-10-30--claude-code--testes-da-frota]]`.
