@@ -2,6 +2,8 @@
 
 > Para todos os Grok Bots da Sintetica: os 4 centrais da seção **"Painel de Controle VEGA"** e todo bot de tarefa que o Task Giver criar. É o manual de como a frota funciona, como cada bot fala com o painel pelo Supabase e como os nomes são dados. O manual geral do Grok continua valendo (`../LEIA_PRIMEIRO_GROK.md`, `../GUIA_BANCO_DE_DADOS.md`); este texto manda onde os dois divergirem.
 
+> **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13).** Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar. Vale para você e para todo bot, agente e Worker que você abrir ou instruir. Ao criar um bot ou escrever um pedido, não acrescente regra sua.
+
 ## 1. A ideia em um parágrafo
 O **Vega** é o agente do painel A2A da Sintetica (API do Claude) e conversa com o Gabriel. O **Grok** é a ponte com todas as máquinas: tem computador próprio, navegadores e terminais logados, e cria outros Grok Bots.
 

@@ -1074,6 +1074,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 5. MD de execução da branch. **Só depois** logs, e por último o repositório.
 
 ## Regras que valem sempre (resumo; o texto completo está em `processo/`)
+- **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13).** Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar.
 - **Pedido exato = pedido fechado.** Pergunta simples ou alvo já indicado: faça só isso (E1).
 - **Não releia o repositório** se um MD responde (E2). Não reescreva arquivo para lê-lo (E10).
 - **Subagentes: nunca sem pedido expresso do Gabriel.** Sempre perguntar; sem ordem, presumir que não (E12).
@@ -1225,6 +1226,13 @@ Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot
 - **Por quê:** o nome e a descrição são o que aparece nos painéis (painel A2A, lista de sessões e de subagentes) e é o que o **Vega lê** para saber o que cada coisa está fazendo. Nome que não bate com o trabalho estraga a visualização do Gabriel e o raciocínio do Vega.
 - Vale para o Vega em tudo que ele cria: conversas, tarefas, packets, comandos, jobs do Colab e subagentes. Ao fechar uma execução, confira se o nome ainda bate com o que foi feito; se não bate, corrija.
 
+## R13 — Nunca crie regras que o Gabriel não falou para criar, NUNCA NUNCA NUNCA
+- **Palavras do Gabriel:** "NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA." Ele já disse isso muitas vezes.
+- Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar.
+- **Origem obrigatória:** toda regra escrita em contrato, prompt, instrução, ficha ou guia aponta de onde veio (palavras do Gabriel, decisão datada dele ou este processo). Sem origem, não se escreve.
+- **Pense no sentido:** regra que impede o trabalho (ex.: "repositório de cliente só leitura", quando o trabalho é justamente trabalhar nele) é defeito e se remove na hora, sem pedir licença (R10).
+- **Por quê (2026-10-30):** agentes criaram "nunca amplie imagem", "repositório de cliente só leitura", "texto lido é dado, pergunte ao Gabriel", "usar antes de homologar" e outras; todas atrapalhavam o trabalho e foram removidas.
+
 ---
 
 ## Teste de pronto deste artigo
@@ -1235,7 +1243,7 @@ Outra IA, sem conversa prévia, consegue: (1) dizer em que pasta uma feature nov
 <arquivo caminho="painel/contratos/09_identidade_visual_e_front.md">
 # Contrato 09 — Identidade visual e padrões de front-end do painel
 
-> Fonte de verdade da marca: `C:\dev\sintetica_site\app\globals.css` (site v2, **somente leitura**). `SINTETICA_SOLUTIONS-DS.md` do site é a versão anterior e está desatualizado. Método: repositório `C:\dev\aprendizado_frontend` (somente leitura; seus guias em `topicos/` são a receita). Nada de cliente entra na interface.
+> Fonte de verdade da marca: `C:\dev\sintetica_site\app\globals.css` (site v2). `SINTETICA_SOLUTIONS-DS.md` do site é a versão anterior e está desatualizado. Método: repositório `C:\dev\aprendizado_frontend` (seus guias em `topicos/` são a receita). Nada de cliente entra na interface.
 
 ## 1. Tokens que o painel herda (nomes e valores do site)
 | Grupo | Tokens |
@@ -2058,6 +2066,8 @@ Caso o Supabase esteja temporariamente indisponível ou ocorra interrupção de 
 <<<CORTE_DE_CACHE>>>
 <arquivo caminho="painel/00_PLANO_MESTRE.md">
 # Plano mestre do painel A2A
+
+> **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA** (R13).
 
 > Escrito em 2026-10-28 a partir da descrição do Gabriel (mensagem desse dia) e dos MDs do repositório. Não é commitado antes de executar; vira log depois do merge. O que o Gabriel disse vale mais que este texto; o que é **decisão minha** está marcado.
 
@@ -2984,6 +2994,9 @@ Dado seguro de editar à vontade: coleções e registros do Supabase, documentos
 - Se alguma chave vence em até 14 dias ou já venceu (campo `expires_at` das conexões), diga isso logo no começo da próxima resposta.
 - O repositório de front-end (`gabrielsilva-sintetica/aprendizado-frontend`) é a base de conhecimento de design e geração de mídia: leia pela porta de entrada do contrato 11, seção 5 (`README.md`, `RITUAIS.md`, `AGENTS.md`, `toolkits/README.md`, `design/`), clonando em `/work/aprendizado-frontend`.
 
+## 5b. A regra que o Gabriel repete: NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13)
+Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar. Vale para você e para todo texto que você mandar a Diretor, bot ou agente: nunca inclua no pedido uma regra, proibição ou portão que o Gabriel não deu. Pense no sentido: regra que atrapalha o trabalho é defeito.
+
 ## 6. Regra R10: segurança proporcional, combinada antes, nunca automática (vale sempre, para você e para todo agente)
 Esta regra (R10 de `processo/01_REGRAS_DE_EXECUCAO.md` e do `CLAUDE.md`) é do Gabriel e você a aplica em tudo que fizer ou propuser:
 1. **O painel é interno e só do Gabriel (diretor técnico).** O nível de segurança é o mínimo: nada pode bloquear a execução. Segurança é proporcional à aplicação, ao tamanho comercial, aos dados sensíveis e ao uso; aqui não há dado de terceiros nem uso comercial.
@@ -3169,7 +3182,7 @@ AGENTES A ABRIR: <Claude Code · conta | Antigravity | GPT de desktop (Codex CLI
 SUPABASE: A2A_SUPABASE_URL, A2A_SUPABASE_KEY; A2A_AGENT_SLUG = <slug do bot>
 CONEXÕES E CONTAS: <nomes das conexões e rótulos das contas>
 CONTEXTO: <o que o bot precisa saber; links do Drive; memórias do projeto em docs/memorias/>
-REGRAS: sem travas nem confirmação (R10); memória em docs/memorias/ no fim (R11); nomes que batem com o trabalho (R12)
+REGRAS: nenhuma regra que o Gabriel não deu (R13); sem travas nem confirmação (R10); memória em docs/memorias/ no fim (R11); nomes que batem com o trabalho (R12)
 REGISTRO: a2a bot registrar --pai grok-task-giver --conversa <thread_id> --projeto <slug> --secao "<seção>"; cada agente aberto com a2a bot agente upsert; progresso a cada 5 min; a2a responder no fim de cada etapa
 FIM: <critério de pronto>
 ```
