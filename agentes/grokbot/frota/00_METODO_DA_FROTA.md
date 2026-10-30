@@ -124,7 +124,7 @@ O painel toca o "rádio" de cada corpo e de cada nave: falas curtas de gente con
 - Contrato: `docs/integracoes/painel-radio.md`.
 
 ## 7c. GPT como agente de desktop (créditos do plano ChatGPT)
-O GPT entra na suíte de agentes de desktop, junto do Claude Code e do Antigravity, porque tem cota própria, o plano ChatGPT Plus da Sintetica. É execução a mais, sem gastar a cota dos outros coders.
+O GPT entra na suíte de agentes de desktop, junto do Claude Code e do Antigravity, porque tem cota própria: o plano da **conta pessoal do ChatGPT do Gabriel** (rótulo `gpt-pessoal`; linha `gpt-plus-1` em `a2a contas`). Não é a conta ChatGPT da Sintetica (`chatgpt-sintetica`): essa não se usa aqui. É execução a mais, sem gastar a cota dos outros coders.
 - **Na máquina do Grok (Linux):** o agente é o **Codex CLI** (`codex`), logado com a **conta pessoal do ChatGPT do Gabriel** (rótulo `gpt-pessoal`; `codex login` pelo navegador da máquina, na janela normal, nunca anônima). Não existe app de desktop do ChatGPT para Linux.
   - Rode sempre numa worktree própria: `env -u OPENAI_API_KEY codex exec --sandbox workspace-write --approve-for-me -C <worktree> "<tarefa>"` (Codex 0.166; a opção antiga `--full-auto` não existe mais; fora de repositório git, acrescente `--skip-git-repo-check`).
   - O `env -u` é obrigatório: a `OPENAI_API_KEY` da máquina está sem crédito, e nada de comprar.
@@ -134,11 +134,11 @@ O GPT entra na suíte de agentes de desktop, junto do Claude Code e do Antigravi
   - transformações de arquivos pequenos (converter, recortar, redimensionar, comprimir imagem, renomear em lote, ajustar JSON, CSV ou SVG);
   - scripts e códigos simples;
   - revisão rápida;
-  - geração de imagem: pelo ChatGPT na web (worker `chatgpt_web`, faixa de peça elaborada do contrato 11), com o resultado trazido sem download (`imagens-do-gpt-sem-download`).
+  - geração de imagem: pelo ChatGPT na web (worker `chatgpt_web`, logado na mesma conta `gpt-pessoal`; faixa de peça elaborada do contrato 11), com o resultado trazido sem download (`imagens-do-gpt-sem-download`).
   Código grande ou de arquitetura continua com o Claude Code.
-- **Registro na frota:** `a2a bot agente upsert --tipo gpt --onde cli --nome "<nome real da tarefa>" --ref <sessão do codex ou caminho da worktree> --conta gpt-pessoal --metadados '{"via":"codex"}'`. No app de desktop, use `--onde desktop_app` e `"via":"desktop"`.
+- **Registro na frota:** `a2a bot agente upsert --tipo gpt --onde cli --nome "<nome real da tarefa>" --ref <sessão do codex ou caminho da worktree> --conta gpt-plus-1 --metadados '{"via":"codex"}'`. No app de desktop, use `--onde desktop_app` e `"via":"desktop"`.
 - **O resultado volta pelo GitHub** (branch própria, como os outros coders) ou como arquivo no Drive ou no bucket, com o link no banco.
-- **Cota acabou:** o Codex avisa o limite do plano. Grave `a2a conta estado gpt-pessoal limit_reached` e siga com outro agente; o Grok Machine faz o rodízio.
+- **Cota acabou:** o Codex avisa o limite do plano. Grave `a2a conta estado gpt-plus-1 limit_reached` (a linha da conta `gpt-pessoal`) e siga com outro agente; o Grok Machine faz o rodízio.
 
 ## 8. Regras que valem para todos os bots
 - **Sem travas (R10):** nada de confirmação, filtro, regra de aceite ou expiração de chave por conta própria. Comando do painel se executa até o fim.
