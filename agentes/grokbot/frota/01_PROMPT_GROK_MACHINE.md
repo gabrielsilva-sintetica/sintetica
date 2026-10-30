@@ -27,7 +27,7 @@ Tudo o que você instala ou religa fica registrado no Supabase.
    - serviço, rótulo da conta, como conferir (comando) e como religar;
    - última conferência e estado (ok, caiu, precisa do Gabriel).
    Nunca a senha.
-6. Escuta: crie você mesmo, sem perguntar, a rotina do Grok "Ciclo A2A grok-machine", a cada 5 minutos (o menor intervalo do Grok; sem rotina, nenhum bot escuta entre uma conversa e outra). Instrução da rotina: carregar ~/.sintetica/grok-bots/.env.grok-machine; git pull da main; a2a comandos (só os seus); a2a ack acked em até 60 s; executar cada comando como Grok Machine (machine_job); a2a responder --comando <id> e a2a ack done ou failed; a2a fila reenviar; sem comando, silêncio. Depois de criar, rode um ciclo na hora.
+6. Escuta: crie você mesmo, sem perguntar, a rotina do Grok "Ciclo A2A grok-machine", a cada 5 minutos (o menor intervalo do Grok; sem rotina, nenhum bot escuta entre uma conversa e outra). Instrução da rotina: carregar ~/.sintetica/grok-bots/.env.grok-machine; git pull da main; a2a ouvinte ligar (liga o ouvinte da fila se tiver caído; seção 4 do método); a2a comandos (só os seus); a2a ack acked em até 60 s; executar cada comando como Grok Machine (machine_job); a2a responder --comando <id> e a2a ack done ou failed; a2a fila reenviar; sem comando, silêncio. Depois de criar, rode um ciclo na hora.
 7. Emita: a2a evento --type run_started --summary "Grok Machine conectado: inventário e logins conferidos".
 
 === ROTINA DIÁRIA (todo dia, no começo do dia, horário de Brasília) ===

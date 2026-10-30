@@ -10,6 +10,8 @@ import { OutboxManager } from '../src/outbox.js';
 import { parseContinuityMd } from '../src/continuity-parser.js';
 import { executarDados } from '../src/comandos-dados.js';
 import { ErroDeUso } from '../src/dados.js';
+import { spawn } from 'node:child_process';
+import { caminhos, gravarConfig, lerConfig, lerPid, pidVivo, rodarDespertar, rodarOuvinte, despertarDo } from '../src/ouvinte.js';
 
 // O validador (Ajv) leva cerca de 1 s para carregar: só é importado pelos comandos que validam contrato.
 const carregarValidador = () => import('../src/validator.js');
@@ -20,13 +22,14 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.5.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.6.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
   a2a evento <arquivo.json | string-json> | [--type <tipo>] [--summary <resumo>] ...
   a2a progresso --current-step <etapa> [--state <estado>] [--tool <ferramenta>] [--percent <0-100>] ...
   a2a comandos [--agent <slug>] [--after-seq <n>] [--limit <n>] [--esperar]
+  a2a ouvinte [ligar|parar|estado|configurar|testar]   (programa sempre ligado: espia a fila e acorda o bot na hora)
   a2a ack <id> [--status <acked|done|failed>] [--result <json>] [--error <texto>]
   a2a packet ver <code>
   a2a packet reivindicar <code> [--agente <slug>]
@@ -325,6 +328,54 @@ async function handleComandos(flags) {
   }
 }
 
+// Ouvinte da fila (src/ouvinte.js): a rotina de 5 min de qualquer bot roda `a2a ouvinte ligar` (liga se caiu).
+async function handleOuvinte(positional, flags) {
+  const acao = positional[1] ?? 'rodar';
+  const c = caminhos(config.configDir);
+  const pid = lerPid(config.configDir);
+  const vivo = pidVivo(pid);
+  const valor = (nome) => (typeof flags[nome] === 'string' ? flags[nome] : undefined);
+  if (acao === 'rodar') return await rodarOuvinte({ client, config });
+  if (acao === 'ligar') {
+    if (vivo) return console.log(JSON.stringify({ status: 'ja_ligado', pid }));
+    fs.mkdirSync(config.configDir, { recursive: true });
+    const log = fs.openSync(c.log, 'a');
+    const filho = spawn(process.execPath, [process.argv[1], 'ouvinte'], { detached: true, stdio: ['ignore', log, log], env: process.env });
+    filho.unref();
+    return console.log(JSON.stringify({ status: 'ligado', pid: filho.pid, log: c.log }));
+  }
+  if (acao === 'parar') {
+    if (vivo) process.kill(pid, 'SIGTERM');
+    return console.log(JSON.stringify({ status: vivo ? 'parado' : 'ja_parado', pid }));
+  }
+  if (acao === 'estado') {
+    let estado = null;
+    try { estado = JSON.parse(fs.readFileSync(c.estado, 'utf8')); } catch { /* ainda sem ponto */ }
+    return console.log(JSON.stringify({ ligado: vivo, pid: vivo ? pid : null, config: lerConfig(config.configDir), estado, log: c.log }, null, 2));
+  }
+  if (acao === 'configurar') {
+    const cfg = lerConfig(config.configDir);
+    const bot = valor('bot');
+    const despertar = valor('despertar');
+    if (despertar !== undefined) {
+      if (bot) cfg.por_bot = { ...cfg.por_bot, [bot]: despertar };
+      else cfg.despertar = despertar;
+    }
+    if (valor('intervalo')) cfg.intervalo_s = Math.max(1, Number(valor('intervalo')));
+    if (valor('bots') !== undefined) cfg.bots = valor('bots').split(',').map((x) => x.trim()).filter(Boolean);
+    gravarConfig(config.configDir, cfg);
+    return console.log(JSON.stringify({ status: 'configurado', config: cfg }, null, 2));
+  }
+  if (acao === 'testar') {
+    const bot = valor('bot') ?? config.agentSlug;
+    const modelo = despertarDo(lerConfig(config.configDir), bot);
+    if (!modelo) throw new ErroDeUso(`Nenhum despertar configurado para ${bot}: a2a ouvinte configurar [--bot ${bot}] --despertar "<comando>"`);
+    const r = await rodarDespertar(modelo, { id: 'teste', agent: bot, agent_ref: valor('ref') ?? '', intent: 'notice', resumo: 'Teste do ouvinte da fila: responda só "ok, acordei".', thread_id: '' });
+    return console.log(JSON.stringify({ bot, ...r }, null, 2));
+  }
+  throw new ErroDeUso('Uso: a2a ouvinte [ligar|parar|estado|configurar [--despertar "<cmd>"] [--bot <slug>] [--intervalo <s>] [--bots a,b]|testar --bot <slug>]');
+}
+
 async function handleAck(positional, flags) {
   const id = positional[1];
   if (!id) {
@@ -494,7 +545,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.5.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.6.0 (Sintetica A2A)');
     process.exit(0);
   }
 
@@ -514,6 +565,9 @@ async function main() {
         break;
       case 'comandos':
         await handleComandos(flags);
+        break;
+      case 'ouvinte':
+        await handleOuvinte(positional, flags);
         break;
       case 'ack':
         await handleAck(positional, flags);

@@ -44,6 +44,14 @@ Gabriel ── conversa ──> Vega (painel)
 
 **Escuta (rotina do Grok).** Um Grok Bot só age quando alguém fala com ele ou quando uma rotina o acorda. Por isso todo bot (central ou de tarefa) cria, na primeira sessão e sem perguntar, a rotina "Ciclo A2A <slug>" a cada 5 minutos, que roda `a2a comandos` e trata o que chegou. Sem a rotina, o comando fica `pending` para sempre. O `grok-bot-1` já tinha a dele; os 4 centrais só ganharam a sua em 2026-10-30. Todos os bots dividem a mesma máquina (`grok-bot-vm-418548245`) e o mesmo `~/.a2a`; desde a CLI 1.3.1 o cursor de comandos é por bot (`~/.a2a/state.<slug>.json`).
 
+**Ouvinte da fila (CLI 1.6.0, 2026-10-30).** A rotina não desce de 5 minutos. Para o comando do Vega não esperar até lá, a máquina roda um programa sempre ligado, o `a2a ouvinte`:
+- espia a fila a cada 3 s pela função `peek_commands`, que só lê: o comando continua `pending` e cada bot o pega com o `a2a comandos` de sempre;
+- comando novo: anota em `~/.a2a/caixa/<slug>.jsonl` e roda o **despertar** do bot dono, o comando de shell que faz aquele Grok Bot começar um turno agora; se o comando continuar parado, desperta de novo a cada 2 min (até 3 vezes);
+- quando o comando sai da fila, mede quanto o bot levou para pegar;
+- a cada minuto, bate o ponto no painel como agente do Grok Machine, "Ouvinte da fila" (`grok-machine--ouvinte-da-fila`), com a fila, as entregas e o tempo mediano.
+
+Quem cuida dele é o Grok Machine: `a2a ouvinte ligar` no começo da rotina dele (liga se caiu; se já está ligado, não faz nada), `a2a ouvinte estado` para conferir e `a2a ouvinte configurar [--bot <slug>] --despertar "<comando>"` para o despertar (aceita `{agente}`, `{id}`, `{ref}` e `{intencao}`, e recebe o comando nas variáveis `A2A_CMD_*`). Teste com `a2a ouvinte testar --bot <slug>`. Log em `~/.a2a/ouvinte.log`.
+
 **Ida (painel → bot).** O painel grava um comando em `painel.commands` para o seu slug. Você o lê com `a2a comandos` (só os seus). O comando de conversa é `send_message` e traz:
 - `text`: o **pré-prompt** do painel (a quem levar, como responder, o id do comando) mais o pedido;
 - `intent`: `message`, `ask`, `create_bot`, `machine_job`, `self_update` ou `notice`;
