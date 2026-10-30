@@ -1,6 +1,6 @@
 {
-  "sha256": "0fbb3fa5d7f11ff046914248aa391d3747820a25c1461681e4502d433b16d58b",
-  "caracteres": 366142,
+  "sha256": "8cc75501fbdee1724fee8f5ef9ac2214e05ef9cbb0ca57fb287cdbb28486b904",
+  "caracteres": 367931,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -36,7 +36,7 @@
     },
     {
       "caminho": "docs/integracoes/painel-chat.md",
-      "sha256": "e21c0240acc6ce5dbcd2d6ca14fe8a8a355945855b7f9fb96f98975392ba2c89"
+      "sha256": "5f23cf1760460cd2e09d78e23b1bc73734103e6166ee80bb39c8369415bfa475"
     },
     {
       "caminho": "docs/integracoes/painel-tarefas.md",
@@ -96,7 +96,7 @@
     },
     {
       "caminho": "docs/integracoes/agente.md",
-      "sha256": "39c406cd363dcc5ce548c950733f2736f3a98d4f0a0af92beee088eeb919bbff"
+      "sha256": "ed60c63cae42593d02935ea545cb9eda11467944f56da55cdf3bf437e1b6e034"
     },
     {
       "caminho": "docs/integracoes/supabase.md",
@@ -120,7 +120,7 @@
     },
     {
       "caminho": "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md",
-      "sha256": "2197788fde5fb4266a627d66d475d05b839f07eeaad3aa4d8778043e24a1b818"
+      "sha256": "4646a9e38b805f6a0355cf37514decf1346f3dc81b4e730e7b26fd5a7c44f659"
     },
     {
       "caminho": "docs/integracoes/README.md",
@@ -144,7 +144,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
-      "sha256": "1c008646684cba987adefd288b32881e552edb8a00e6334d2c62494ed2df0c72"
+      "sha256": "f105bf67fbbc1062a78728ed5f1f052391e958cd68417e7d8e1a3264a51bd266"
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "2790ac0bbfb2b1e4a4e2605b5047bbf3c0461be76bae0162b4d6b318cb43bc95"
+      "sha256": "4818994c4182cd6bb4a41f071fe751c4f4e17a73b1043ecba175ed33c5021794"
     }
   ]
 }

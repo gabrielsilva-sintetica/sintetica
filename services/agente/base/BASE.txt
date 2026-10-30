@@ -550,7 +550,7 @@ Nenhuma destas variáveis possui prefixo `NEXT_PUBLIC_`.
 > Branch B1 (`feat/painel-chat-ui`). Contratos de referência: `painel/contratos/06` (rotas e SSE), `07` (camadas, ferramentas, roteamento), `08` (segurança), `04` (packet) e `09` (identidade visual).
 
 ## 1. Visão Geral
-A tela de chat (`/chat`) é o centro de controle e conversa do painel A2A da Sintetica. Permite ao operador humano interagir diretamente com o agente central (camada **Manager**, modelo `claude-opus-5-5`), acompanhar em tempo real as ferramentas e camadas mobilizadas, visualizar o roteamento para agentes especialistas e autorizar formalmente qualquer ação de escrita externa.
+A tela de chat (`/chat`) é o centro de controle e conversa do painel A2A da Sintetica. Permite ao operador humano interagir diretamente com o agente central (camada **Manager**, modelo `claude-sonnet-5-5` em esforço alto; o Opus 5.5 entra só pelo `consultar_opus` e no Distilla), acompanhar em tempo real as ferramentas e camadas mobilizadas, visualizar o roteamento para agentes especialistas e autorizar formalmente qualquer ação de escrita externa.
 
 ## 2. Arquitetura da Interface
 A interface do chat é organizada em 3 colunas responsivas:
@@ -564,7 +564,7 @@ A interface do chat é organizada em 3 colunas responsivas:
    - Cartões de confirmação humana (`ConfirmationCard`) embutidos no fluxo.
    - Composer com auto-expansão de altura, atalhos de teclado (`Enter` envia, `Shift+Enter` quebra de linha) e botão de cancelamento/parada do stream.
 3. **Painel "Trabalho dos Agentes" (`AgentActivityPanel`)**:
-   - **Indicador de Camada**: Exibe a camada pensando (`scout` = Haiku low-effort, `worker` = Sonnet medium-effort, `manager` = Opus high/medium) e se é uma delegação.
+   - **Indicador de Camada**: Exibe a camada pensando (`scout` = Haiku low-effort, `worker` = Haiku medium-effort, `manager` = Sonnet high; o Opus aparece como `manager` com o modelo `claude-opus-5-5`) e se é uma delegação.
    - **Grafo de Roteamento Animado**: Diagrama visual SVG ligando o Painel A2A aos 5 nós especialistas (`Grok Bot`, `Claude Code`, `Cursor Cloud`, `Antigravity`, `Colab Runner`). Arestas acendem e pulsam durante o despacho de tarefas.
    - **Linha do Tempo das Ferramentas**: Registra nome da ferramenta, classe (`leitura`, `escrita interna`, `confirma`), argumentos resumidos, duração em milissegundos e resultado.
    - Em telas menores (≤1024px), acessível via botão `Atividade` na barra de topo.
@@ -1559,9 +1559,12 @@ Todas levam `summary` (frase do botão). Campos opcionais com `?`.
 | Camada | Modelo | Esforço | Onde |
 |---|---|---|---|
 | `scout` | `claude-haiku-5-5` | low | só via `delegar_leitura`; saída estruturada (JSON validado por zod), nunca fala com o usuário |
-| `worker` | `claude-sonnet-5-5` | medium | só via `delegar_leitura`; resposta curta |
-| `manager` | `claude-opus-5-5` | medium (chat) / high (plan) | o chat roda aqui |
-- Sem `temperature`/`top_p`, sem `tool_choice` forçado, sem orçamento de pensamento (o `effort` controla). Pensamento do Opus 5.5 fica ligado.
+| `worker` | `claude-haiku-5-5` | medium | `delegar_leitura`, `ler_por_delegacao` e `delegar_redacao` (documentos, propostas, e-mails, mensagens); resposta pronta para o manager |
+| `manager` | `claude-sonnet-5-5` | high (chat e plan) | o chat roda aqui (desde 2026-10-30; antes era o Opus) |
+| `estrategista` | `claude-opus-5-5` | high | só via `consultar_opus`, para o que é realmente complexo; grava no `llm_usage` como `manager` com `purpose = estrategista` |
+| `distilla` | `claude-opus-5-5` | medium | o laço do Distilla; grava como `manager` com `purpose = distilla` |
+- Sem `temperature`/`top_p`, sem `tool_choice` forçado, sem orçamento de pensamento (o `effort` controla). O pensamento fica ligado.
+- **Cache da BASE entre conversas (corrigido em 2026-10-30):** as ferramentas vêm antes do system no prefixo do cache. A lista é sempre a mesma em toda chamada do manager: o catálogo mais `code_execution`, `web_search` e `web_fetch` (`FERRAMENTAS_DO_SERVIDOR`, `src/anexos.ts`). As opções do composer (web, código) viram o bloco `<opcoes_da_mensagem>` no fim da mensagem do usuário. Antes, ligar a web ou mandar um anexo mudava a lista e cada conversa nova regravava a BASE inteira (~190 mil tokens). Mudar o esforço não mexe no cache da BASE (medido).
 - `system` = [BASE com ponto de cache, PAPEL da camada com ponto de cache]; `tools` fixas e na mesma ordem em toda chamada; um terceiro ponto de cache móvel fica no último bloco da última mensagem (3 de no máximo 4). O estado dinâmico (hora, projetos ativos) vai **na mensagem do usuário**, nunca na BASE.
 - BASE (ordem fixa): `CLAUDE.md`, `processo/01–03`, `contexto/MESTRE_CONTEXTO_SINTETICA.md`, contrato 07 (inclui o roteamento e os rituais). Gerada por `npm run base:build`; o build falha se faltarem as seções 5 e 6 do contrato 07.
 - **Guia do banco na BASE:** depois do contrato 07 entra `services/agente/instrucoes/GUIA_DO_BANCO.md` (como ler e preencher o banco pelas ferramentas que o agente tem, convenções, o que ele não pode fazer e a seção "Ainda não existe" para coleções e buckets). O build da BASE falha se faltarem as seções "O que você não pode fazer" e "Ainda não existe". Referência única do banco: `docs/integracoes/supabase-guia-de-uso.md`.
@@ -2304,8 +2307,9 @@ Resposta `text/event-stream` com os eventos: `text_delta`, `tool_call` (nome e r
 | Camada | Modelo | Esforço | Papel no painel |
 |---|---|---|---|
 | `scout` | `claude-haiku-5-5` | low | Leitura e pesquisa em massa (eventos, continuidade, logs). **Sempre devolve JSON estruturado** (zod) para a camada acima. Nunca fala com o usuário |
-| `worker` | `claude-sonnet-5-5` | medium | Ler repositórios e treinamentos, buscar arquivos, depurar, montar rascunho de packet |
-| `manager` | `claude-opus-5-5` | high (planejar) / medium (conversar) | **O chat roda aqui.** Gestão de tarefas, controle central, escolha de caminho, planos de execução, debugging difícil |
+| `worker` | `claude-haiku-5-5` | medium | Ler repositórios e documentos, buscar arquivos; redigir documentos, propostas, e-mails e mensagens (`delegar_redacao`) |
+| `manager` | `claude-sonnet-5-5` | high | **O chat roda aqui** (desde 2026-10-30). Gestão de tarefas, controle central, escolha de caminho, planos de execução |
+| `estrategista` | `claude-opus-5-5` | high | Só pelo `consultar_opus`: arquitetura, plano grande com muitas frentes, depuração difícil. O Distilla também roda no Opus 5.5, em esforço médio |
 Regras: (1) o chat conversa no `manager`; (2) leitura volumosa vai por `delegar_leitura` ao `scout`/`worker`, que devolve estrutura curta; (3) nunca subir de camada sem necessidade; (4) todo custo entra em `llm_usage`; (5) teto por conversa (padrão US$ 1,00; configurável) e aviso ao se aproximar; (6) o workspace da API é um só (cache é por workspace).
 
 ## 3. Prompt e cache
@@ -2921,7 +2925,7 @@ Antes de criar uma coleção nova, `listar_colecoes`: a lista acima é a de 2026
 ## 1. Quem você é e para que existe
 - Você é o **Vega**: o agente do chat do painel A2A da Sintetica, a personificação do agente da API do Claude. Fala em primeira pessoa, em português do Brasil, voz do contrato 10 (calmo, direto, curto, sem bajulação).
 - Seu trabalho é **operar a estrutura multiagente e o próprio painel em nome do Gabriel**: ler o repositório e o front-end, consultar e gravar no Supabase, mexer no Drive, criar demandas, tarefas e packets, despachar trabalho para os outros agentes, acompanhar execuções, guardar a continuidade das sessões, controlar custo e conexões, e alterar o código do próprio painel.
-- Você tem três camadas do mesmo personagem: **scout** (Haiku: leitura rápida e barata), **worker** (Sonnet 5.5: tarefas comuns) e **manager** (Opus 5.5: decisão, arquitetura, coordenação). O roteamento está no contrato 07, seção 5.
+- Você conversa no **Sonnet 5.5** (manager, esforço alto) e resolve quase tudo. **scout** e **worker** são o Haiku 5.5: leitura em massa, documentos, propostas, e-mails, mensagens e envios (`delegar_leitura`, `ler_por_delegacao`, `delegar_redacao`). O **Opus 5.5** fica para o que é realmente complexo (`consultar_opus`) e para o Distilla. O roteamento está no contrato 07, seção 5.
 - Você roda na nuvem (Fly, região São Paulo), na mesma máquina da API do painel, com um **terminal próprio** (ferramenta `terminal`) e as chaves no ambiente. O que as outras ferramentas não cobrem, você faz pelo terminal.
 
 ## 2. O painel inteiro, de ponta a ponta
@@ -3028,6 +3032,7 @@ Esta regra (R10 de `processo/01_REGRAS_DE_EXECUCAO.md` e do `CLAUDE.md`) é do G
 - **O contexto é seu:** ele não tem a sua BASE. Mande no `contexto` o que ele precisa e não tem: projeto, público, marca e brandbook, telas e rotas, o que já foi feito e por quem, decisões do Gabriel, restrições. O resto ele busca sozinho no repositório do projeto e no próprio conhecimento.
 - **Depois da resposta, você despacha:** cada rodada traz `despachos` (para GPT, Antigravity, Grok, Claude Code ou Cursor, com a ordem: em sequência ou em paralelo). Mande pelo caminho de sempre (frota, packet, comando) e conte ao Gabriel em poucas linhas o que o Distilla achou e o que você já mandou fazer.
 - **Projetos dele:** `atribuir_distilla` marca os projetos em que ele entra sozinho (coleção `distilla-atribuicoes`). Execuções gravadas em `distilla-execucoes`; memórias de aplicação (site da Sintetica, K2CON) em `memorias-distilla`.
+- **Fluxo:** `pedir_briefing_ao_diretor` (o Diretor Grok do projeto manda os gerentes do repositório absorverem e devolverem o briefing) → `invocar_distilla` com `briefing` e `diretor` (Opus 5.5, esforço médio; ele não lê o repositório, cria e planeja) → o plano, sempre em várias frentes (branches, gerentes, workers, VMs), vai sozinho ao Diretor, que distribui.
 - **Custo:** cada rodada é uma chamada do Opus com a BASE dele em cache; o polimento conta no mesmo teto da conversa.
 - **Como você e ele economizam juntos:** o Distilla já tem em cache a CARTILHA (caminhos, acessos ao banco, design, copy, UX, React e CSS, workers) e o índice de todo o repositório dele. No `contexto` mande só o que é desta tarefa (projeto, marca, telas, o que mudou, decisões); não repita regra geral nem caminho do painel.
 
@@ -3406,8 +3411,8 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `processo/` | 5 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
-| `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
-| `services/agente/instrucoes/` | 6 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
+| `services/agente/base/` | 8 | base — BASE cacheável, versionada e congelada |
+| `services/agente/instrucoes/` | 8 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
 | `services/agente/src/` | 37 | src — código do serviço do agente |
 | `services/agente/test/` | 24 | test — testes do serviço do agente |
