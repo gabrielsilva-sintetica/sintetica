@@ -11,7 +11,7 @@ import { useFrota } from '../agentes/frota/useFrota';
 import { haQuanto, NOME_DO_STATUS, NOME_DO_TIPO } from '../agentes/frota/frota-api';
 import { abrirConversaCom } from '../agentes/frota/FrotaPorProjeto';
 import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
-import { BotaoDoManual, SeloDaCamada } from '../../components/frota/ManualDeBordo';
+import { ArsenalDaCamada, BotaoDoManual, SeloDaCamada } from '../../components/frota/ManualDeBordo';
 import { narrativaDoTipo, useManualDeBordo } from '../../lib/camadas';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import { useComputacao, type Worker } from '../computacao/compute-api';
@@ -207,6 +207,7 @@ export function WorkersDashboard() {
           })}
         </div>
       )}
+      <ArsenalDaCamada camada="worker" />
     </div>
   );
 }

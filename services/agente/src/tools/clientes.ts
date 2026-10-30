@@ -170,7 +170,7 @@ export const CLIENTES: ToolDef[] = [
     name: "ver_crm",
     class: "read",
     description:
-      "Mostra a esteira do CRM: cada negócio com etapa (inbound=Entrada, contacted=Em contato, follow_up=Follow-up, proposal=Em proposta, closed=Fechado), resultado, temperatura (cold/warm/hot), prioridade, ticket combinado, ticket de referência (faixa estimada), quem decide, dores, oferta, próximo passo com prazo, tarefas abertas e o cartão do cliente (cidade e ferramentas); mais as contagens, a soma combinada e o potencial estimado por etapa. Filtra por `city` e `tool`.",
+      "Mostra a esteira do CRM: cada negócio com etapa (inbound=Entrada, contacted=Em contato, follow_up=Follow-up, proposal=Em proposta, closed=Fechado), resultado, temperatura (cold/warm/hot), prioridade, ticket combinado, ticket de referência (faixa estimada), quem decide, dores, oferta, próximo passo com prazo, tarefas abertas e o cartão do cliente (cidade e ferramentas); mais as contagens, a soma combinada e o potencial estimado por etapa; por negócio, `last_activity_at` (última atividade) e `overdue_tasks` (tarefas vencidas), o radar do CRM. Filtra por `city` e `tool`.",
     schema: z.strictObject({
       q: z.string().max(120).optional(),
       client: slugCliente.optional(),
@@ -223,7 +223,7 @@ export const CLIENTES: ToolDef[] = [
     name: "ajustar_rotina",
     class: "internal_write",
     description:
-      "Cria ou ajusta uma rotina sua (o painel abre uma conversa com você no horário marcado, com o `prompt` como pedido): cadência (hourly, daily, weekly), horário de Brasília, dia da semana, ligar/desligar. Rotinas atuais: `clientes-diario` (Drive, repositórios e fontes dos clientes) e `crm-semanal` (pesquisa do CRM). Para ver todas, use sem mudar nada além do `slug`.",
+      "Cria ou ajusta uma rotina sua (o painel abre uma conversa com você no horário marcado, com o `prompt` como pedido): cadência (hourly, daily, weekly), horário de Brasília, dia da semana, ligar/desligar. Rotinas atuais: `clientes-diario` (Drive, repositórios e fontes dos clientes), `crm-semanal` (pesquisa do CRM), `crm-follow-up` (diária: rascunha follow-up dos negócios parados ou vencidos) e `crm-noticias` (sexta: notícias e ganchos de conversa). Para ver todas, use sem mudar nada além do `slug`.",
     schema: esquemaRotina,
     descrever: (a) => `Ajustando a rotina ${a.slug}`,
     async executar(ctx, a) {

@@ -8,8 +8,9 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Dialog, ErrorState, PageHeader, Seletor, Skeleton, StatTile, useToast, rotuloDaTela } from '@painel/ui';
-import { CalendarClock, GripVertical, ListChecks, MapPin, Plus, Search, Telescope, UserRound } from 'lucide-react';
+import { CalendarClock, GripVertical, Hourglass, ListChecks, MapPin, Plus, Search, Telescope, UserRound } from 'lucide-react';
 import { NegocioSheet } from './NegocioSheet';
+import { RadarDoCrm } from './RadarDoCrm';
 import { SeloPrioridade, SeloTemperatura, CLASSE_DA_TEMPERATURA } from './Selos';
 import { IconeDaEtapa, IconeDaTemperatura } from './pecas/Icones';
 import { MarcaDoCliente } from './pecas/MarcaDoCliente';
@@ -19,6 +20,7 @@ import {
   criarNegocio,
   dataCurta,
   diasDeAtraso,
+  diasParado,
   formatarFaixa,
   formatarPotencial,
   formatarTicket,
@@ -113,6 +115,7 @@ function CartaoDoNegocio({
   aoMoverPeloTeclado?: (direcao: -1 | 1) => void;
 }) {
   const atraso = diasDeAtraso(d);
+  const parado = d.outcome === 'open' ? diasParado(d) : 0;
   const referencia = formatarFaixa(d.ticket_ref_min_cents, d.ticket_ref_max_cents, d.ticket_kind);
   return (
     <button
@@ -166,6 +169,11 @@ function CartaoDoNegocio({
         <SeloPrioridade p={d.priority} />
         {d.outcome === 'won' ? <span className={`${styles.chip} ${styles.chipOk}`}>ganho</span> : null}
         {d.outcome === 'lost' ? <span className={styles.chip}>perdido</span> : null}
+        {parado >= 7 ? (
+          <span className={`${styles.chip} ${parado >= 14 ? styles.chipDanger : styles.chipWarm}`} title="Dias sem atividade no cliente">
+            <Hourglass size={11} aria-hidden="true" /> parado há {parado} d
+          </span>
+        ) : null}
         {d.open_tasks > 0 ? (
           <span className={styles.chip}>
             <ListChecks size={11} aria-hidden="true" /> {d.open_tasks}
@@ -445,6 +453,8 @@ export function Crm() {
           </Button>
         }
       />
+
+      {deals.length > 0 ? <RadarDoCrm deals={deals} aoAbrir={abrir} /> : null}
 
       <FunilEsteira
         deals={deals}

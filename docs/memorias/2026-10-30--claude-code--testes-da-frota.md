@@ -71,6 +71,8 @@
 
 - Nomes das camadas: Indústrias = as VMs (slug `fabrica`); Especialistas (slug `agente`) ficam fora da hierarquia, cada um em estação própria ligada direto ao Vega (`list_manual_de_bordo` traz `fora_da_hierarquia` e `ligado_a`).
 
+- Sempre o máximo de segmentação (método 7f, manual §3, processo/03): todo envio do Vega ao Diretor ensina a regra pelo pré-prompt, e `list_manual_de_bordo` traz `principios`.
+
 ## 5. Riscos
 - O vault do Grok Bot não exporta senha. O que só existe lá precisa ser digitado de novo pelo Gabriel, uma vez, e vai para o cofre.
 - Limite mensal de uso adicional do Cursor continua "Not set".

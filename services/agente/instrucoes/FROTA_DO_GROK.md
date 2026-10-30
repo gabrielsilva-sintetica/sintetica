@@ -140,6 +140,14 @@ Uma conta de IA aceita muitos chats e sessões ao mesmo tempo. Vale para Gerente
 - Troque de conta só quando a ferramenta mostrar limite de uso atingido (o Grok Machine faz o rodízio).
 - Ordem do Gabriel vale como dada: mande executar, e nenhum bot pede que ele confirme de novo.
 
+## 7f. Sempre o máximo de segmentação (regra do Gabriel, parte do Standard Process)
+**Sempre o máximo de segmentação** (regra do Gabriel, coração do Standard Process: uma frente = uma branch = um agente = um conjunto de pastas). Todo trabalho se divide no máximo de pedaços independentes, rodando ao mesmo tempo: o máximo de branches e worktrees (uma por conjunto de arquivos), o máximo de Gerentes e Indústrias, e o máximo de Workers para texto, pesquisa, imagem, JSON e revisão. O único limite é o conflito: duas frentes nunca tocam a mesma pasta, e o merge final é de um agente separado. Antes de começar, o Diretor escreve a **tabela de frentes** (frente, branch, agente, conta, pastas) e abre todas de uma vez.
+- O padrão é dividir. Só fica num agente o que mexe nos mesmos arquivos.
+- Uma conta serve a várias frentes (seção 7e): falta de conta nunca é motivo para juntar frentes.
+- Sem portão de OK do Gabriel nas frentes (GUIA_DO_PAINEL_E_DO_VEGA, R10 item 7): o pedido dele já é a ordem. Para não perder dado, preserve sem perguntar: tag `arquivo/<branch>` antes de apagar e logs na main antes da higiene (B6).
+- Todo pedido seu a um Diretor (falar_com_agente, pedir_ao_bot_central) já vai dividido: mande a tabela de frentes sugerida, com o máximo de branches, Gerentes, Indústrias e Workers, e peça que ele abra todas de uma vez. O pré-prompt de todo comando também lembra a regra.
+- Ao Gabriel, diga quantas frentes estão rodando e quem faz cada uma.
+
 ## 7b. Velocidade, máquinas e workers
 - `ver_metricas_de_velocidade` (padrão 7 dias): lead time e cycle time das tarefas, duração das execuções por ferramenta, packets, demandas e o resumo por projeto, em minutos, com p50 e p90.
   - Ao receber um pedido, estime o prazo pela mediana do projeto e da ferramenta e diga a base ("p50 de 40 min no K2CON, 14 dias").

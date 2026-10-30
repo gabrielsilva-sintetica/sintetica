@@ -23,7 +23,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.9.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.10.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -560,7 +560,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.9.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.10.0 (Sintetica A2A)');
     process.exit(0);
   }
 

@@ -1393,3 +1393,58 @@ video.videoLoop {
   gap: 6px;
   margin-top: 12px;
 }
+
+/* cinturão dos especialistas (2026-10-30): feixe direto ao sol; candidatos translúcidos e tracejados */
+.feixeDoEspecialista {
+  stroke: rgba(240, 171, 252, 0.28);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 5;
+  pointer-events: none;
+}
+.feixeDoEspecialista[data-ativo] {
+  stroke: rgba(240, 171, 252, 0.6);
+  animation: feixeCorre 2.4s linear infinite;
+}
+.feixeDoEspecialista[data-status='candidato'] {
+  stroke: rgba(240, 171, 252, 0.14);
+}
+@keyframes feixeCorre {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+.especialista[data-status='candidato'] .sprite,
+.especialista[data-status='fora'] .sprite {
+  opacity: 0.42;
+  filter: grayscale(0.4);
+}
+.anelDeHomologacao {
+  fill: none;
+  stroke: rgba(240, 171, 252, 0.45);
+  stroke-width: 0.9;
+  stroke-dasharray: 3 3;
+}
+.especialista[data-status='homologado'] .anelDeHomologacao {
+  stroke-dasharray: none;
+  stroke: rgba(240, 171, 252, 0.3);
+}
+.emHomologacao {
+  fill: rgba(240, 171, 252, 0.7);
+  font-family: var(--font-mono);
+  font-size: 5px;
+  letter-spacing: 0.12em;
+  text-anchor: middle;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* gerente (cruzador): desliza devagar na órbita, como nave de patrulha */
+.cruzador {
+  animation: patrulha 6s ease-in-out infinite;
+}
+@keyframes patrulha {
+  50% {
+    transform: translateX(1.5px);
+  }
+}
+
