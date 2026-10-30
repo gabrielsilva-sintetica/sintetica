@@ -52,6 +52,12 @@ Gabriel ── conversa ──> Vega (painel)
 
 Quem cuida dele é o Grok Machine: `a2a ouvinte ligar` no começo da rotina dele (liga se caiu; se já está ligado, não faz nada), `a2a ouvinte estado` para conferir e `a2a ouvinte configurar [--bot <slug>] --despertar "<comando>"` para o despertar (aceita `{agente}`, `{id}`, `{ref}` e `{intencao}`, e recebe o comando nas variáveis `A2A_CMD_*`). Teste com `a2a ouvinte testar --bot <slug>`. Log em `~/.a2a/ouvinte.log`.
 
+**Despertar pelo webhook da rotina (CLI 1.10.0, autorizado pelo Gabriel em 30/10: "Pode ligar").** Não há como acordar um Grok Bot de dentro da máquina. O caminho é o **gatilho por webhook** na rotina "Ciclo A2A <slug>" de cada bot, junto do cron de 5 min. Passo a passo:
+1. O bot propõe a mudança da própria rotina.
+2. O Gabriel aceita no app e copia a URL e a chave do remetente.
+3. Elas vão ao cofre do painel com o rótulo `webhook-ciclo-<slug>`: `a2a acesso gravar --rotulo webhook-ciclo-<slug> --servico "Grok rotina" --url <URL> --senha <chave>`. Use `--login <cabeçalho>` se a chave não for por `Authorization: Bearer`.
+4. Sem comando de despertar configurado, o ouvinte lê o cofre e faz o POST na hora em que o comando chega.
+
 **Ida (painel → bot).** O painel grava um comando em `painel.commands` para o seu slug. Você o lê com `a2a comandos` (só os seus). O comando de conversa é `send_message` e traz:
 - `text`: o **pré-prompt** do painel (a quem levar, como responder, o id do comando) mais o pedido;
 - `intent`: `message`, `ask`, `create_bot`, `machine_job`, `self_update` ou `notice`;

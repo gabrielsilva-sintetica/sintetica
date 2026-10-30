@@ -2,7 +2,7 @@
 // monta o despertar com aspas seguras.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { Ouvinte, PADRAO, despertarDo, montarDespertar, rodarDespertar } from '../src/ouvinte.js';
+import { Ouvinte, PADRAO, chamarWebhook, despertarDo, leitorDeWebhooks, montarDespertar, rodarDespertar } from '../src/ouvinte.js';
 
 function montar(filas, cfg = {}) {
   let t = 0;
@@ -60,6 +60,32 @@ describe('ouvinte da fila', () => {
     });
     await o.passo();
     assert.equal(o.batimento().fila_ok, false);
+  });
+
+  it('webhook da rotina pelo cofre: lê webhook-ciclo-<slug>, chama com a chave e guarda por 5 min', async () => {
+    let leituras = 0;
+    const ler = leitorDeWebhooks(async ({ rotulo }) => {
+      leituras++;
+      return rotulo === 'webhook-ciclo-grok-machine' ? { itens: [{ rotulo, url: 'https://exemplo/hook', senha: 'k123' }] } : { itens: [] };
+    });
+    const w = await ler('grok-machine');
+    assert.deepEqual(w, { url: 'https://exemplo/hook', chave: 'k123', cabecalho: null });
+    await ler('grok-machine');
+    assert.equal(leituras, 1, 'segunda leitura vem do cache');
+    assert.equal(await ler('grok-vega-chat'), null);
+    const chamadas = [];
+    const r = await chamarWebhook(w, { id: 'c1', agent: 'grok-machine', intent: 'message', resumo: 'oi' }, async (url, init) => {
+      chamadas.push({ url, init });
+      return { ok: true, status: 200 };
+    });
+    assert.equal(r.ok, true);
+    assert.equal(chamadas[0].init.headers.Authorization, 'Bearer k123');
+    assert.equal(JSON.parse(chamadas[0].init.body).comando, 'c1');
+    const comCabecalho = await chamarWebhook({ url: 'https://x', chave: 'z', cabecalho: 'X-Grok-Key' }, { id: 'c2', agent: 'a' }, async (_u, init) => {
+      assert.equal(init.headers['X-Grok-Key'], 'z');
+      return { ok: false, status: 401 };
+    });
+    assert.equal(comCabecalho.ok, false);
   });
 
   it('despertar: o do bot vence o geral, placeholders com aspas e o comando nas variáveis', async () => {
