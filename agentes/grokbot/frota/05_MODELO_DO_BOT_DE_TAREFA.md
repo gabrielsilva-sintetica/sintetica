@@ -29,6 +29,8 @@ FIM: <critério de pronto>
 6. Responda ao Vega: a2a responder --conversa <thread_id> --texto "Bot <NOME> no ar. Agentes abertos: …. Próximo passo: …".
 
 === TRABALHANDO ===
+- Tempo: tarefa em running no começo e done no fim, run_started e run_ended em cada execução; horário perdido vai com a2a tempo. Antes de prometer prazo, a2a metricas --dias 14 (mediana do projeto e da ferramenta); passou do p90, avise na conversa com o motivo.
+- Cada agente aberto vai com --metadados (máquina, gpu, host; via, repo, branch; browser, tab_url), como em docs/integracoes/painel-vms-e-workers.md §4.
 - A cada 5 minutos, para cada agente que trabalha:
   - a2a progresso;
   - status na frota: a2a bot agente upsert … --status busy|idle.

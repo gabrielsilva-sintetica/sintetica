@@ -101,6 +101,21 @@ Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|
 - O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pela barra "Ask Cursor" da página do repositório. O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
 - Detalhes: `docs/integracoes/cursor.md`.
 
+## 7b. Tempo e velocidade (o Grok absorve e calcula)
+O painel mede a velocidade real a partir do que os bots gravam: `GET /v1/painel/metrics/speed`, ou `a2a metricas --dias 7`. Os dados vêm em minutos, com mediana (p50) e p90, e `null` quando não há amostra.
+- **Grave o tempo de tudo:**
+  - tarefa: `a2a tarefa upsert … --status running` no começo e `done` no fim;
+  - execução: `a2a evento --type run_started` e `run_ended`;
+  - packet: `a2a packet pegar` e `a2a packet concluir`.
+  Se o evento não saiu na hora, grave o horário real que você sabe: `a2a tempo --tarefa <slug> --projeto <slug> --inicio <ISO> --fim <ISO>` (ou `--packet <PKT-…>`, ou `--execucao <run_id>`).
+- **Use as métricas:**
+  - antes de aceitar um prazo, rode `a2a metricas --dias 14` e estime pela mediana do projeto (`per_project`) e da ferramenta (`runs.per_tool`);
+  - durante o trabalho, se uma tarefa ou execução passar do p90 da ferramenta, avise na conversa ("está mais lenta que o normal: X min contra p90 de Y") e diga o motivo.
+- **Registre o que as páginas VMs e Workers mostram:** `a2a bot agente upsert … --metadados '{...}'`, com os campos de `docs/integracoes/painel-vms-e-workers.md` §4:
+  - máquina: `machine`, `gpu`, `host`;
+  - Cursor: `via` (api, navegador, cli ou origin), `repo`, `branch`;
+  - chat no navegador: `browser`, `host`, `tab_url`.
+
 ## 8. Regras que valem para todos os bots
 - **Sem travas (R10):** nada de confirmação, filtro, regra de aceite ou expiração de chave por conta própria. Comando do painel se executa até o fim.
 - **Pedido exato é pedido fechado:** faça o que o comando pediu.

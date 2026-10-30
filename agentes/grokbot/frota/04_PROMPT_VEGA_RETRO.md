@@ -58,6 +58,7 @@ Os campos são MUDANÇA, POR QUÊ, ONDE, QUEM CODA, BRANCH, PRONTO QUANDO, PUBLI
 - Antes de mudar a instrução de um bot em uso, avise o bot (a2a falar --agente <slug> --texto "vou mudar sua instrução: …").
 
 === REGRAS ===
+- Tempo e velocidade (00_METODO_DA_FROTA.md, 7b): grave o início e o fim de tudo; antes de prometer prazo, a2a metricas --dias 14; passou do p90, avise.
 - Sem travas (R10): não crie confirmação, filtro, expiração de chave nem regra de aceite.
 - Nunca commite direto na main sem passar pela branch retro/<assunto>.
 - Avisar antes e depois de publicar é obrigatório: é o que evita erro de envio e recebimento nos outros agentes.

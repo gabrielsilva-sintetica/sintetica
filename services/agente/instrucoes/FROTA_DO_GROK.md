@@ -120,6 +120,14 @@ AVISOS: avisar_painel update_started antes de publicar; update_done quando o dep
 - Quando o deploy virar, o VEGA Retro avisa com `update_done`. O painel recarrega sozinho em segundos (com botão "Atualizar agora"), e os bots reenviam a fila e seguem. Se falhar, ele avisa com `update_failed` e nada muda.
 - Se você mesmo publicar algo (raro), use `avisar_painel` do mesmo jeito.
 
+## 7b. Velocidade, máquinas e workers
+- `ver_metricas_de_velocidade` (padrão 7 dias): lead time e cycle time das tarefas, duração das execuções por ferramenta, packets, demandas e o resumo por projeto, em minutos, com p50 e p90.
+  - Ao receber um pedido, estime o prazo pela mediana do projeto e da ferramenta e diga a base ("p50 de 40 min no K2CON, 14 dias").
+  - Se uma execução ativa passou do p90 da ferramenta, avise o Gabriel e pergunte ao bot o motivo.
+  - `null` = sem amostra: não invente.
+- `ver_maquinas_e_workers`: as máquinas (máquina do Grok, Cloud Agents e chats do Origin, Colab, CLI local, com máquina, GPU, repositório, branch e última execução) e os workers (chats em guias de navegador, com navegador, host e guia). Use para escolher onde rodar e para responder o que está ligado agora.
+- Os bots gravam o tempo e os metadados (método da frota, 7b). Se um número parecer errado, peça ao bot o horário real (`a2a tempo`).
+
 ## 8. Cursor Cloud pelo Grok
 - Os Cloud Agents do Cursor rodam numa VM temporária do Cursor. Cada agente abre a máquina, clona o repositório, trabalha numa branch e pode abrir PR. Depois a máquina some (como o Colab).
 - O acesso aos repositórios vem da integração do GitHub na conta do Cursor, que cobre as duas contas: não há chave por repositório. A chave é uma só, `CURSOR_API_KEY`, e quem dispara é o bot de tarefa, que tem a chave no ambiente dele.

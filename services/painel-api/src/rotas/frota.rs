@@ -6,6 +6,8 @@
 //! Interface (`/v1/painel`): `GET /fleet`, `GET /agent-messages?thread_id=`, `GET /agents/{slug}/messages`, `POST /agents/{slug}/talk`,
 //! `POST /chat-threads/{id}/focus`, `GET /notices`.
 //! Vega (`/v1/interno`): `GET /fleet`, `GET /agent-messages`, `POST /agents/talk`, `POST /notices`.
+//! VMs e Workers (2026-10-30): `GET /compute?kind=vms|workers&project=&include_retired=true` nas duas portas
+//! (`painel.list_compute`; contrato em `docs/integracoes/painel-vms-e-workers.md`).
 use axum::{
     extract::{Path, Query, State},
     routing::{get, post},
@@ -29,6 +31,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/agents/{slug}/talk", post(falar_pela_tela))
         .route("/chat-threads/{id}/focus", post(focar_conversa))
         .route("/notices", get(avisos))
+        .route("/compute", get(computacao))
 }
 
 pub fn rotas_internas() -> Router<AppState> {
@@ -37,6 +40,7 @@ pub fn rotas_internas() -> Router<AppState> {
         .route("/agent-messages", get(mensagens_internas))
         .route("/agents/talk", post(falar_pelo_vega))
         .route("/notices", post(avisar))
+        .route("/compute", get(computacao_interna))
 }
 
 /// Copia da query só os filtros conhecidos (texto não vazio).
@@ -157,7 +161,35 @@ async fn avisos(State(state): State<AppState>, Query(q): Filtros) -> Result<Json
     ))
 }
 
+/// Máquinas (VMs) e chats em guias de navegador (Workers), para as páginas "VMs" e "Workers".
+fn filtros_de_computacao(q: &HashMap<String, String>) -> Value {
+    let mut p = filtros(q, &["kind", "project"]);
+    if q.get("include_retired").is_some_and(|v| v == "true") {
+        p.insert("include_retired".into(), json!(true));
+    }
+    Value::Object(p)
+}
+
+async fn computacao(
+    State(state): State<AppState>,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
+    Ok(Json(
+        chamar(&state, "list_compute", filtros_de_computacao(&q)).await?,
+    ))
+}
+
 // ---------------------------------------------------------------- Vega
+async fn computacao_interna(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
+    Ok(Json(
+        chamar(&state, "list_compute", filtros_de_computacao(&q)).await?,
+    ))
+}
+
 async fn frota_interna(
     State(state): State<AppState>,
     _s: Sessao,

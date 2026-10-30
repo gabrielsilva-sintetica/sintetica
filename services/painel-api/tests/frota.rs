@@ -321,3 +321,81 @@ async fn mesmo_nome_com_outro_ref_nao_sobrescreve() {
     .unwrap();
     assert_eq!(refs, vec!["bc-api".to_string(), "bc-navegador".to_string()]);
 }
+
+/// VMs e Workers (2026-10-30): `GET compute` separa máquinas (com máquina, GPU, repositório e última execução) de chats
+/// em guias de navegador (com navegador, host e URL da guia), a partir do que o bot gravou em `metadata`.
+#[tokio::test]
+async fn vms_e_workers_da_frota() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let projeto = format!("proj-comp-{s}");
+    api.projeto(&projeto).await;
+    let bot = format!("bot-comp-{s}");
+    rpc(
+        &api,
+        "register_grok_bot",
+        json!({ "slug": bot, "name": "Testes da frota", "parent": "grok-task-giver",
+                "project": projeto, "host": "grok-bot-vm-418548245" }),
+    )
+    .await;
+    rpc(
+        &api,
+        "upsert_hosted_agent",
+        json!({ "bot": bot, "kind": "cloud_vm", "name": "grok-bot-vm-418548245", "project": projeto,
+                "external_ref": "grok-bot-vm-418548245", "metadata": { "machine": "Debian 13, 8 vCPU, 15 GiB" } }),
+    )
+    .await;
+    rpc(
+        &api,
+        "upsert_hosted_agent",
+        json!({ "bot": bot, "kind": "cursor_cloud", "surface": "browser", "name": "Pastas da raiz", "project": projeto,
+                "external_ref": "https://cursor.com/agents/bc-origin", "status": "busy",
+                "metadata": { "via": "origin", "repo": "sintetica/sintetica" } }),
+    )
+    .await;
+    rpc(
+        &api,
+        "upsert_hosted_agent",
+        json!({ "bot": bot, "kind": "gemini_web", "name": "Imagens do site", "project": projeto,
+                "external_ref": "https://gemini.google.com/app/abc", "account_label": "google-sintetica" }),
+    )
+    .await;
+
+    let (st, v) = tela(
+        &api,
+        Method::GET,
+        &format!("compute?project={projeto}"),
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{v}");
+    let vms = v["vms"].as_array().unwrap();
+    assert_eq!(vms.len(), 2, "{v}");
+    let vm = vms.iter().find(|x| x["kind"] == "cloud_vm").unwrap();
+    assert_eq!(vm["machine"], "Debian 13, 8 vCPU, 15 GiB");
+    assert_eq!(vm["via"], "grok");
+    let origin = vms.iter().find(|x| x["kind"] == "cursor_cloud").unwrap();
+    assert_eq!(origin["via"], "origin");
+    assert_eq!(origin["repo"], "sintetica/sintetica");
+    assert_eq!(origin["link"], "https://cursor.com/agents/bc-origin");
+    let workers = v["workers"].as_array().unwrap();
+    assert_eq!(workers.len(), 1, "o chat do Origin é VM, não worker: {v}");
+    assert_eq!(workers[0]["tab_url"], "https://gemini.google.com/app/abc");
+    assert_eq!(workers[0]["browser"], "navegador do Grok");
+    assert_eq!(workers[0]["host"], "grok-bot-vm-418548245");
+    assert_eq!(workers[0]["parent"]["slug"], bot.as_str());
+
+    let (st, so) = tela(
+        &api,
+        Method::GET,
+        &format!("compute?kind=workers&project={projeto}"),
+        None,
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK, "{so}");
+    assert_eq!(so["vms"].as_array().unwrap().len(), 0);
+    let (st, _) = tela(&api, Method::GET, "compute?kind=planetas", None).await;
+    assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
+    let (st, vi) = api.get(&format!("compute?project={projeto}")).await;
+    assert_eq!(st, StatusCode::OK, "{vi}");
+}
