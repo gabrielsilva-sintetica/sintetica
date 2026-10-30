@@ -28,6 +28,8 @@
 - **GPT de desktop homologado:** Codex CLI 0.166 na máquina do Grok, logado com a conta pessoal do ChatGPT do Gabriel (`gpt-pessoal`), modelo `gpt-6.1-sol`. Converteu PNG em WebP em 13 s pela cota do plano. O comando certo é `codex exec --sandbox workspace-write --approve-for-me -C <pasta>`; o `--full-auto` não existe mais. Logins sempre na janela normal, nunca anônima (regra do Gabriel, na main em 390a6cf).
 - **Peças da constelação:** passaram a ser trabalho do VEGA Retro; o Vega abre a tarefa a cada projeto novo.
 
+- **DeepSeek nos Workers:** tipo `deepseek_web` e conta `deepseek-1` no banco; o Vega e os bots o usam primeiro para texto, por ser gratuito e sem limite; a identidade no front já está na main. O login do Grok Machine espera o Gabriel, porque o DeepSeek pediu verificação de idade na conta da Sintetica.
+
 ## 2. Decisões e o porquê
 - Todo bot cria a própria rotina de 5 min na primeira sessão, sem perguntar. O Grok Bot não escuta entre conversas, e 5 min é o menor intervalo.
 - Cursor de comandos por bot (`~/.a2a/state.<slug>.json`, CLI 1.3.1): os bots dividem o mesmo `~/.a2a`, e com um cursor só um bot pulava os comandos dos outros.

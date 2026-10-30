@@ -44,6 +44,14 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
 | R3 | Peças da constelação pelo VEGA Retro: o Vega abre a tarefa a cada projeto novo (FROTA 7c); o prompt 04 tem a seção 5 de `pecas-visuais.md` | feito (d938df7); comando 43 enviado ao VEGA Retro (Veluna, FENSOR, Via Permuta); pelo rádio, o Grok Machine achou a marca da Veluna no Drive |
 | R4 | GPT de desktop: Codex CLI logado com o ChatGPT (cota do plano, sem API) na máquina do Grok; método 7c, Vega 7d, logins | instalado (codex-cli 0.166.0, com geração de imagem); **bloqueado**: o login da OpenAI pede telefone e SMS, que só o Gabriel faz |
 
+## Frente 4: DeepSeek nos Workers (branch `claude/deepseek-workers`, na main desde 59162dd)
+| # | Tópico | Estado |
+|---|---|---|
+| S1 | Banco: tipo `deepseek_web` (provedor `deepseek`) em agentes, comandos, execuções e workers; conta `deepseek-1`; nome limpo; contrato 03 | no ar (migration `20261030210000`) |
+| S2 | Vega e bots: o DeepSeek é o primeiro destino de texto, pesquisa, raciocínio e código simples (gratuito e sem limite); logins; chaves por serviço | no ar (deploy a partir da main + branch) |
+| S3 | Front: logo, ícone, "DeepSeek no navegador", drone de navegador | na main (34b4aaa, pelo chat do front) |
+| S4 | Grok Machine: login e worker de teste | **esperando o Gabriel**: o DeepSeek pediu verificação de idade no Google da Sintetica (conta nova); falta o Gabriel dizer qual conta já tem o DeepSeek, ou responder a verificação |
+
 ## VMs (resposta do VEGA Chat, com evidência)
 - **Uma máquina só** para a frota inteira: `grok-bot-vm-418548245`, Debian 13, contêiner (8 vCPU, 15 GiB), o "box" que o Grok Bot (xAI) dá à conta. Persiste entre sessões (no ar desde 28/10 06:00 BRT); `/home/box` guarda logins, clones e `~/.a2a`.
 - Os 4 centrais (e os bots de tarefa) **dividem a mesma máquina e o mesmo disco**; cada bot tem só o próprio desktop e navegador (um `start-desktop.sh` por bot).
