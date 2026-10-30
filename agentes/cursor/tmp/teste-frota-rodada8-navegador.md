@@ -1,0 +1,1 @@
+Em 30 de outubro de 2026, o README.md da raiz descreve este repositório como a estrutura multi-agêntica da Sintetica Solutions: o painel de controle A2A, o contexto da empresa e o método de trabalho, de Gabriel Silva e Bruno Sabino.
