@@ -42,7 +42,7 @@ aquele foco já está no nível mais alto). As cinco lentes, nesta ordem:
 |---|---|---|
 | 1 | **Estrutura e hierarquia** | a tela diz o que importa primeiro? um primário por tela? grid, espaçamento e tipografia seguem a espinha de tokens? algum componente está no lugar errado ou duplicado? |
 | 2 | **Responsividade e toque** | 375, 768 e 1440 sem rolagem lateral? alvos de 24 px ou mais? o celular tem o próprio desenho (não o desktop espremido)? container queries onde a peça muda de lugar? |
-| 3 | **Componentes e peças** | onde uma peça gerada eleva a tela (ilustração, ícone, fundo, loop, textura)? o que vira código? quais componentes reorganizar ou unificar? gerar nas três faixas (seção 5) com o mini prompt-lens |
+| 3 | **Componentes e peças** | onde uma peça gerada eleva a tela (ilustração, ícone, fundo, loop, textura)? o que vira código? quais componentes reorganizar ou unificar? gerar nas três faixas (seção 5) com o mini prompt-lens e o método de peças (seção 10: upscaling, logo gravada, som) |
 | 4 | **Movimento, som e estados** | microinterações, transições de página, estados vazio, carregando, erro e sucesso desenhados; efeitos sonoros e trilha onde o projeto tem som; tudo respeita `prefers-reduced-motion` |
 | 5 | **Acabamento** | axe 0 violações, contraste AA, foco visível, desempenho (LCP, INP, peso de JS e de imagem), copy clara, marca consistente em tudo; nada genérico, nada mal enquadrado |
 
@@ -54,7 +54,7 @@ comprova (captura em 375/768/1440, axe, e2e). O que depende de outro agente vira
 |---|---|---|
 | **GPT** (ChatGPT Imagem, navegador) | altíssimo nível: complexo, muito criativo, muito realista | a peça que define o desenho e a marca; a primeira de uma série vira referência de estilo das outras |
 | **Antigravity** (Nano Banana, Omni) | nível médio e **transformação de peça em código** | ícones vetoriais a partir das peças, fundos em camadas, variações, componentes, animação em código |
-| **Grok Imagine** (plano xAI Super, navegador) | **volume**: imagem e vídeo em 1080p, muito rápidos, vários por vez | loops de vídeo de cada peça, variações em lote, peças simples em série |
+| **Grok Imagine** (plano xAI Super, navegador) | **volume**: imagem e vídeo muito rápidos, vários por vez (1080p sem imagem; **720p** quando usa a peça como primeiro e último quadro) | loops de 6 s de cada peça (primeiro = último quadro, uma aba por peça, todas ao mesmo tempo), variações em lote, peças simples em série |
 
 **Ordem:** marca/brandbook → GPT (peça parada) → em paralelo Grok (loops, uma aba por peça) e Antigravity (código,
 nível médio) → tratamento por script → catálogo → tela → publicação e conferência. Peças independentes saem em paralelo
@@ -96,7 +96,32 @@ quando o resto fica pronto, um prompt de atualização.
 Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedido) · `testes` (o que comprova) ·
 `proxima_rodada` (o que a seguinte deve olhar).
 
-## 10. Porta de entrada do conhecimento
+## 10. Peças de altíssimo nível (método das peças do painel, 2026-10-30)
+> Pedido do Gabriel, vindo do chat de Clientes e CRM: upscaling, melhoria de elementos em altíssimo nível, uso do Gemini e
+> as peças da constelação a cada projeto novo. Fonte e passo a passo: `docs/integracoes/pecas-visuais.md` §1–§6 e
+> `scripts/pecas/README.md` do painel (`npm run distilla:kit -- listar` mostra os scripts como kit `pecas`).
+
+1. **Três geradores ao mesmo tempo, ordem pensada** (§5 acima): GPT define desenho e marca com a folha da marca anexada;
+   Grok faz os loops em várias abas; Antigravity faz o nível médio e o código. Sempre o mini prompt-lens; nada genérico.
+2. **Alta resolução e upscaling:** original do GPT em resolução cheia (1254 px; a prévia sai com 640); imagem parada de
+   512 a 1024 px pelo `fonte_quadrada.py` (mesmo enquadramento da fonte e do loop; casco sólido pela máscara do corpo).
+   Para passar do zoom de 6x, o original vai ao **Gemini no navegador (4K, Nano Banana Pro) só ampliando**, e a
+   conferência é lado a lado: nada pode ter sido reinventado (forma, marca, proporção).
+3. **Logo nunca chapada por cima** (2D, "suja"): gravada no casco pelo filtro de relevo do SVG
+   (`apps/painel/components/pecas/LogoGravada.tsx`). No painel: a ferramenta na placa do satélite do agente, o Grok no
+   casco da estação de batalha, a logo real do projeto como selo no lado iluminado do planeta (fora do centro, onde fica
+   a marca do Vega). Fora do painel, o mesmo princípio: a marca entra no material da peça, não colada nela.
+4. **Projeto novo → peças da constelação** (pecas-visuais §5), feitas pelo **bot VEGA Retro pela estrutura A2A** (o
+   painel melhorando a si mesmo): achar a **marca real** (pasta do projeto, kit de marca, site; nunca inventar) →
+   `scripts/pecas/marca_do_projeto.py` → `LOGO_DO_PROJETO`; planeta próprio quando o projeto pedir identidade; ferramenta
+   nova com a logo oficial; conferir no ar. O Distilla entra no plano e no polimento dessas peças como em qualquer front.
+5. **Som faz parte da peça:** trilhas do Gemini (Lyria RealTime, gratuito) por `scripts/pecas/musica_lyria.py` e
+   `trilha.sh`; efeitos por elemento e ambiente por proximidade ligados ao dado real (`apps/painel/lib/sons.ts`,
+   `lib/ambiente-da-galaxia.ts`). Todo som com controle e volume.
+6. **Entrega:** componente aplicado e conferido no ar em desktop, tablet e celular; `npm run build` antes de publicar CSS
+   (o CSS Modules recusa seletor sem classe local); **nenhuma compra de API** (só nível gratuito ou o que o plano inclui).
+
+## 11. Porta de entrada do conhecimento
 | Pergunta | Arquivo |
 |---|---|
 | Qual guia resolve este problema? | `topicos/30-mapa-de-evidencias-e-indice.md` |

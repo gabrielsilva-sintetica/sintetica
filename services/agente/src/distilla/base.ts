@@ -30,7 +30,7 @@ const CABECALHO =
 
 /** Seções que precisam estar na BASE do Distilla. O build falha se faltar alguma. */
 const SECOES_OBRIGATORIAS: Record<string, string[]> = {
-  "agentes/distilla/DISTILLA.md": ["## 4. O polimento 5x", "## 5. Os três geradores ao mesmo tempo", "## 6. Mini prompt-lens", "## 9. Formato de cada rodada"],
+  "agentes/distilla/DISTILLA.md": ["## 4. O polimento 5x", "## 5. Os três geradores ao mesmo tempo", "## 6. Mini prompt-lens", "## 9. Formato de cada rodada", "## 10. Peças de altíssimo nível"],
 };
 
 export interface ResultadoDaBaseDistilla {
