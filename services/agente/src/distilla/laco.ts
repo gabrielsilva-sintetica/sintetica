@@ -306,6 +306,7 @@ export async function rodarDistilla(amb: AmbienteDoDistilla, pedido: PedidoAoDis
   };
   amb.emitir({ phase: "start", mode: pedido.modo, total_rounds: total, summary: uma(pedido.missao, 200) });
   const rodadas: EntregaDaRodada[] = [];
+  let falha: string | null = null;
   try {
     for (let r = 1; r <= total; r++) {
       const lente = pedido.modo === "polimento" ? LENTES[(r - 1) % LENTES.length] : pedido.modo === "plano" ? "Plano de front-end" : "Consulta";
@@ -317,7 +318,7 @@ export async function rodarDistilla(amb: AmbienteDoDistilla, pedido: PedidoAoDis
   } catch (e) {
     const m = e instanceof Error ? e.message : "falha interna";
     amb.emitir({ phase: "error", summary: uma(m, 200), ok: false, round: rodadas.length + 1, total_rounds: total });
-    if (rodadas.length === 0) throw e instanceof ErroDeFerramenta ? e : new ErroDeFerramenta(m);
+    falha = m;
   }
 
   const resumo =
@@ -347,10 +348,11 @@ export async function rodarDistilla(amb: AmbienteDoDistilla, pedido: PedidoAoDis
               rodadas,
               resumo,
               custo_usd: Math.round(custo * 1e6) / 1e6,
+              falha,
               thread_id: amb.ctx.threadId,
               quando: new Date().toISOString(),
             },
-            tags: ["distilla", pedido.modo, ...(pedido.projeto ? [pedido.projeto] : [])],
+            tags: ["distilla", pedido.modo, ...(falha ? ["falhou"] : []), ...(pedido.projeto ? [pedido.projeto] : [])],
           },
         ],
       },
@@ -360,6 +362,9 @@ export async function rodarDistilla(amb: AmbienteDoDistilla, pedido: PedidoAoDis
   } catch (e) {
     amb.log.warn("distilla_registro_falhou", { tipo: e instanceof Error ? e.name : "desconhecido" });
   }
+
+  // Sem nenhuma rodada, a tentativa fica gravada (com o motivo) e o Vega recebe o erro.
+  if (falha !== null && rodadas.length === 0) throw new ErroDeFerramenta(falha);
 
   amb.emitir({ phase: "done", mode: pedido.modo, round: rodadas.length, total_rounds: total, summary: uma(resumo, 240), ok: rodadas.length === total });
   return { modo: pedido.modo, rodadas, resumo, custo_usd: Math.round(custo * 1e6) / 1e6, registro };
