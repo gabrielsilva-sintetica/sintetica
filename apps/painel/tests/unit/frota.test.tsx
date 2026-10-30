@@ -254,3 +254,18 @@ describe('galáxia: clientes são planetas, a Sintetica tem estações e a sede'
     expect(s!.planetas.some((p) => p.chave === 'painel-a2a')).toBe(false);
   });
 });
+
+describe('DeepSeek na frota (worker de navegador gratuito)', () => {
+  it('tem a baleia como logo e ícone, o nome da ferramenta e o papel de worker (drone perto de quem comanda)', async () => {
+    const { marcaDoAgente } = await import('../../components/vega/LogoDoAgente');
+    const { ehWorker } = await import('../../features/agentes/frota/galaxia');
+    const { NOME_DO_TIPO } = await import('../../features/agentes/frota/frota-api');
+    expect(marcaDoAgente('deepseek_web')?.arquivo).toBe('deepseek-color');
+    expect(marcaDoAgente('other', 'deepseek')?.nome).toBe('DeepSeek');
+    expect(iconeDoTipo('deepseek_web')).toBe('deepseek');
+    expect(NOME_DO_TIPO.deepseek_web).toBe('DeepSeek no navegador');
+    const a = mapearAgente({ slug: 'deepseek-teste', kind: 'deepseek_web', provider: 'deepseek', surface: 'browser', name: 'Resumo de clientes', status: 'busy' });
+    expect(a.tipo).toBe('deepseek_web');
+    expect(ehWorker(a)).toBe(true);
+  });
+});

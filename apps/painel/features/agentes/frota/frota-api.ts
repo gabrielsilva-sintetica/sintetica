@@ -180,6 +180,7 @@ export const NOME_DO_TIPO: Record<string, string> = {
   chatgpt_web: 'ChatGPT no navegador',
   gemini_web: 'Gemini no navegador',
   grok_web: 'Grok no navegador',
+  deepseek_web: 'DeepSeek no navegador',
   cloud_vm: 'VM na nuvem',
   terminal: 'Terminal',
   other: 'Agente',
@@ -218,6 +219,8 @@ export function iconeDoTipo(tipo: string): string {
       return 'gpt';
     case 'gemini_web':
       return 'gemini';
+    case 'deepseek_web':
+      return 'deepseek';
     case 'antigravity':
       return 'antigravity';
     case 'cursor_cloud':

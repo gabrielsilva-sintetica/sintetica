@@ -19,6 +19,7 @@ const MARCAS: Record<string, Marca> = {
   gemini_web: { arquivo: 'gemini-color', colorido: true, nome: 'Gemini' },
   grok_bot: { arquivo: 'grok', colorido: false, nome: 'Grok' },
   grok_web: { arquivo: 'grok', colorido: false, nome: 'Grok' },
+  deepseek_web: { arquivo: 'deepseek-color', colorido: true, nome: 'DeepSeek' },
   cursor_cloud: { arquivo: 'cursor', colorido: false, nome: 'Cursor' },
   colab: { arquivo: 'colab-color', colorido: true, nome: 'Google Colab' },
   antigravity: { arquivo: 'antigravity-color', colorido: true, nome: 'Antigravity' },
@@ -34,6 +35,7 @@ const DESENHADOS: Record<string, string> = {
 /** A marca do tipo (com o provedor, para a VM do Google); `null` = sem marca, vai o ícone desenhado. */
 export function marcaDoAgente(tipo: string, provedor?: string | null): Marca | null {
   if (tipo === 'cloud_vm' && provedor === 'google') return { arquivo: 'googlecloud-color', colorido: true, nome: 'Google Cloud' };
+  if (provedor === 'deepseek') return MARCAS.deepseek_web!;
   return MARCAS[tipo] ?? null;
 }
 
