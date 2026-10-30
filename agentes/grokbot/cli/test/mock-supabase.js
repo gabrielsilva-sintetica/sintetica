@@ -9,7 +9,8 @@ export const P_JSONB = new Set([
   'register_agent', 'ingest_event', 'ingest_events', 'ingest_continuity',
   'upsert_project', 'upsert_demand', 'upsert_task', 'list_projects', 'list_demands', 'list_tasks',
   'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
-  'upsert_colab_job', 'list_colab_jobs', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar'
+  'upsert_colab_job', 'list_colab_jobs', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar',
+  'edwin_get', 'edwin_list', 'edwin_step', 'edwin_deliver'
 ]);
 const NOMEADAS = {
   pull_commands: { obrigatorios: ['p_agent'], opcionais: ['p_after_seq', 'p_limit'] },
@@ -276,6 +277,13 @@ export class MockSupabaseServer {
       case 'list_colab_jobs':
         return this._handleColab(func, body);
 
+      case 'edwin_get':
+        return { id: body.id, status: 'no_diretor', audio_parts: [] };
+      case 'edwin_list':
+        return { items: [] };
+      case 'edwin_step':
+      case 'edwin_deliver':
+        return { id: body.id, status: func === 'edwin_deliver' ? 'transcrito' : 'no_diretor' };
       case 'upsert_client':
       case 'upsert_client_activity':
       case 'upsert_crm_deal':

@@ -21,7 +21,7 @@ gerar **muito componente** com os melhores modelos e transformar em código onde
 Direção de arte aberta: dois geradores lado a lado e o humano escolhe. Cota acabou: passa para o vizinho e registra.
 **Resolução máxima sempre**, conferida no arquivo: Gemini em 4K (se vier abaixo do pedido, gere de novo pela rota que
 entrega 4K; na T23 o Antigravity entregou 1376×768), GPT no máximo que o ChatGPT entregar, Grok no máximo do plano.
-Nunca amplie. **Navegador e Antigravity primeiro:** as rotas de API do GPT
+Depois, upscaling no Gemini Pro depois (regra do Gabriel, 2026-10-30). **Navegador e Antigravity primeiro:** as rotas de API do GPT
 (`gpt-image-2.5-sunburst`, `quality: "max"`) e do Grok (`grok-imagine-image`, `grok-imagine-video`) ficam só
 documentadas no contrato 11, sem script, porque saem mais caras e com menos limite que a assinatura.
 

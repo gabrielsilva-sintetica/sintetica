@@ -2,7 +2,9 @@
 // do Cliente e da esteira do CRM.
 import { describe, expect, it } from 'vitest';
 import {
+  ACOES_DO_VEGA,
   diasDeAtraso,
+  diasParado,
   formatarFaixa,
   formatarPotencial,
   formatarTicket,
@@ -14,6 +16,7 @@ import {
   opcoesDeFiltro,
   passaNoFiltro,
   potencialDoNegocio,
+  radarDoCrm,
   tempoRelativo,
   textoDaCadencia,
   valorDoNegocio,
@@ -255,5 +258,37 @@ describe('clientes: cadastro, ticket de referência e filtros (C2h)', () => {
       sources: [{ label: 'Site', url: 'https://faenol.org' }, { url: 'https://nova.com' }],
     });
     expect(nomeDaFonte({ label: null, url: 'https://www.faenol.org/sobre' })).toBe('faenol.org');
+  });
+});
+
+describe('clientes: radar do CRM e ações do Vega (C2i)', () => {
+  const agora = new Date('2026-11-10T15:00:00-03:00');
+  const base = (id: string, extra: Partial<NegocioDoCrm>) => negocio(id, 'contacted', 0, { stage_changed_at: '2026-11-09T12:00:00Z', ...extra });
+
+  it('dias parado contam da última atividade; sem atividade, da troca de etapa', () => {
+    expect(diasParado({ last_activity_at: '2026-10-20T15:00:00-03:00', stage_changed_at: '2026-11-09T00:00:00Z' }, agora)).toBe(21);
+    expect(diasParado({ last_activity_at: null, stage_changed_at: '2026-11-08T15:00:00-03:00' }, agora)).toBe(2);
+  });
+
+  it('radar separa vencidos, parados, tarefas vencidas e sem quem decide; fechado não entra', () => {
+    const deals = [
+      base('vencido', { next_step_at: '2026-11-05T12:00:00-03:00', last_activity_at: '2026-11-09T12:00:00Z', decision_maker: 'Luciana (diretora)' }),
+      base('parado', { last_activity_at: '2026-10-01T12:00:00Z', decision_maker: 'a confirmar (gestão)' }),
+      base('tarefa', { overdue_tasks: 2, last_activity_at: '2026-11-09T12:00:00Z', decision_maker: 'Tiago' }),
+      base('ganho', { outcome: 'won', stage: 'closed', last_activity_at: '2026-01-01T12:00:00Z', decision_maker: null }),
+    ];
+    const r = radarDoCrm(deals, agora);
+    expect(r.vencidos.map((d) => d.id)).toEqual(['vencido']);
+    expect(r.parados.map((d) => d.id)).toEqual(['parado']);
+    expect(r.tarefas.map((d) => d.id)).toEqual(['tarefa']);
+    expect(r.sem_decisor.map((d) => d.id)).toEqual(['parado']);
+  });
+
+  it('mapeia o radar do list_crm e lista as seis ações na ordem da gaveta', () => {
+    const [d] = mapearCrm({ deals: [{ id: 'x', last_activity_at: '2026-11-01T00:00:00Z', overdue_tasks: '3', client: { name: 'X' } }] }).deals;
+    expect(d.last_activity_at).toBe('2026-11-01T00:00:00Z');
+    expect(d.overdue_tasks).toBe(3);
+    expect(mapearCrm({ deals: [{ id: 'y' }] }).deals[0].overdue_tasks).toBe(0);
+    expect(ACOES_DO_VEGA.map((a) => a.id)).toEqual(['pesquisa', 'follow_up', 'reuniao', 'proposta', 'referencia', 'decisor']);
   });
 });

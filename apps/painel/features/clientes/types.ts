@@ -191,7 +191,14 @@ export interface NegocioDoCrm extends Negocio {
   };
   open_tasks: number;
   next_task: { id: string; title: string; due_at: string | null } | null;
+  /** Última atividade do cliente (radar do CRM, C2i). */
+  last_activity_at: string | null;
+  /** Tarefas comerciais vencidas do cliente. */
+  overdue_tasks: number;
 }
+
+/** Ações do Vega sobre um negócio (rota `/crm/deals/{id}/vega?acao=`): ele só rascunha, nunca envia. */
+export type AcaoDoVega = 'pesquisa' | 'follow_up' | 'reuniao' | 'proposta' | 'referencia' | 'decisor';
 
 export interface Rotina {
   id: string;

@@ -92,5 +92,4 @@ Caso o Supabase esteja temporariamente indisponível ou ocorra interrupção de 
 ## 5. Segurança e Gestão de Segredos
 
 - A chave `A2A_SUPABASE_KEY` reside exclusivamente nas variáveis de ambiente do computador do Grok ou no arquivo com permissão restrita `~/.a2a/env`.
-- Contas de IA são referenciadas unicamente por rótulos públicos (`claude-max-1`, `claude-max-2`, etc.), nunca por credenciais ou tokens.
-- O Grok Bot nunca processa dados confidenciais nos resumos nem armazena segredos em artefatos versionados.
+- Logins, senhas e chaves das contas ficam no cofre do painel (`a2a acesso`); nos MDs, as contas aparecem pelo rótulo (`claude-max-1`, `claude-max-2`...).

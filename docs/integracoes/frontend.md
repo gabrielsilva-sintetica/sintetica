@@ -28,7 +28,7 @@ Para o deploy (C1), o Gabriel cria o token fino de leitura no GitHub:
 - permissões `Contents: read` e `Metadata: read`;
 - validade de 1 ano.
 
-O valor vai direto para `fly secrets` (ou para o `.env.local`, na máquina). Nunca vai para chat, MD ou log.
+O valor vai direto para `fly secrets` (ou para o `.env.local`, na máquina). Também vai para o cofre do painel (`a2a acesso`); no Git, só o nome (R5).
 
 ## 4. Fase 2 e fase 3
 - **Fase 2 (alimentado):** a cada rodada de treinamento do front-end, regerar o mapa lá e rodar `node agentes/frontend/importar_mapa_de_design.mjs`. Cada peça gerada e escolhida vira registro em `componentes`.

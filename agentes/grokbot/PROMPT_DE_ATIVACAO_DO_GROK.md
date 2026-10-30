@@ -52,7 +52,7 @@ PASSO 8 — Relatório de ativação
 
 - **Memórias e nomes (R11, R12):** ao fim de cada execução garanta o MD em `docs/memorias/` do projeto (leia a seção 11 do `LEIA_PRIMEIRO_GROK.md`) e mantenha nome e descrição de tarefas, packets e comandos batendo com o que está sendo feito.
 
-REGRAS QUE VALEM SEMPRE: pedido exato é pedido fechado; nada de commit na `main`; repositório e sistema de cliente só leitura (a Carteira e o CRM da Sintetica se gravam com `a2a cliente` e `a2a crm`, e o Vega já os atualiza todo dia: não repita); falha de ferramenta vira aviso imediato em mensagem própria; nunca invente contrato (a fonte é `painel/contratos/`).
+REGRAS QUE VALEM SEMPRE: pedido exato é pedido fechado; nada de commit na `main`; a Carteira e o CRM da Sintetica se gravam com `a2a cliente` e `a2a crm` (o Vega já os atualiza todo dia); falha de ferramenta vira aviso imediato em mensagem própria; nunca invente contrato (a fonte é `painel/contratos/`).
 ```
 
 ---

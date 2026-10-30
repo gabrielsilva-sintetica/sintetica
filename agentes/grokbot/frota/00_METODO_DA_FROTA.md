@@ -52,6 +52,18 @@ Gabriel ── conversa ──> Vega (painel)
 
 Quem cuida dele é o Grok Machine: `a2a ouvinte ligar` no começo da rotina dele (liga se caiu; se já está ligado, não faz nada), `a2a ouvinte estado` para conferir e `a2a ouvinte configurar [--bot <slug>] --despertar "<comando>"` para o despertar (aceita `{agente}`, `{id}`, `{ref}` e `{intencao}`, e recebe o comando nas variáveis `A2A_CMD_*`). Teste com `a2a ouvinte testar --bot <slug>`. Log em `~/.a2a/ouvinte.log`.
 
+**Despertar pelo webhook da rotina (CLI 1.10.0, autorizado pelo Gabriel em 30/10: "Pode ligar").** Não há como acordar um Grok Bot de dentro da máquina. O caminho é o **gatilho por webhook** na rotina "Ciclo A2A <slug>" de cada bot, junto do cron de 5 min. Passo a passo:
+1. O bot propõe a mudança da própria rotina.
+2. O Gabriel aceita no app e copia a URL e a chave do remetente.
+3. Elas vão ao cofre do painel com o rótulo `webhook-ciclo-<slug>`: `a2a acesso gravar --rotulo webhook-ciclo-<slug> --servico "Grok rotina" --url <URL> --senha <chave>`. Use `--login <cabeçalho>` se a chave não for por `Authorization: Bearer`.
+4. Sem comando de despertar configurado, o ouvinte lê o cofre e faz o POST na hora em que o comando chega.
+
+**Padrão homologado (Gabriel, 30/10/2026):** webhook próprio só nos 4 diretores e no Cobaia; todo o resto usa o ouvinte da fila da máquina. **Bot sem webhook próprio (CLI 1.11.0): o diretor acorda e repassa.** A URL e a chave do webhook de uma rotina só aparecem no app Grok Bot, na tela da rotina (o bot não as enxerga), e não há API para criá-las ou lê-las. Por isso só os 4 diretores e o Cobaia têm webhook próprio. Quando chega comando para um bot sem webhook no cofre, o ouvinte chama o webhook do diretor dele:
+- bot de tarefa: Task Giver;
+- Cobaia e os demais: Grok Machine.
+
+O corpo leva `repassar_para: <slug>`. O diretor, no ciclo, vê esse campo e manda ao bot, na conversa dele no app: "Comando novo do Vega para você: rode a2a comandos agora". Bot novo criado pelo Vega ou pelo Task Giver já nasce coberto, sem rotina com webhook nem chave nova. Se um bot tiver webhook próprio no cofre, ele vale primeiro.
+
 **Ida (painel → bot).** O painel grava um comando em `painel.commands` para o seu slug. Você o lê com `a2a comandos` (só os seus). O comando de conversa é `send_message` e traz:
 - `text`: o **pré-prompt** do painel (a quem levar, como responder, o id do comando) mais o pedido;
 - `intent`: `message`, `ask`, `create_bot`, `machine_job`, `self_update` ou `notice`;
@@ -134,6 +146,7 @@ Uma conta de IA aceita muitos chats e sessões ao mesmo tempo. Vale para Gerente
 **Sempre o máximo de segmentação** (regra do Gabriel, coração do Standard Process: uma frente = uma branch = um agente = um conjunto de pastas). Todo trabalho se divide no máximo de pedaços independentes, rodando ao mesmo tempo: o máximo de branches e worktrees (uma por conjunto de arquivos), o máximo de Gerentes e Indústrias, e o máximo de Workers para texto, pesquisa, imagem, JSON e revisão. O único limite é o conflito: duas frentes nunca tocam a mesma pasta, e o merge final é de um agente separado. Antes de começar, o Diretor escreve a **tabela de frentes** (frente, branch, agente, conta, pastas) e abre todas de uma vez.
 - O padrão é dividir. Só fica num agente o que mexe nos mesmos arquivos.
 - Uma conta serve a várias frentes (seção 7e): falta de conta nunca é motivo para juntar frentes.
+- Sem portão de OK do Gabriel nas frentes: o pedido dele já é a ordem (B3). Para não perder dado, preserve sem perguntar: tag `arquivo/<branch>` antes de apagar uma branch e logs na main antes da higiene (B6).
 - Responda ao Vega com a tabela de frentes, e registre cada agente aberto (`a2a bot agente upsert`) para a galáxia mostrar todos.
 
 ## 7b. Tempo e velocidade (o Grok absorve e calcula)

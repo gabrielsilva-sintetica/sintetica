@@ -1,6 +1,6 @@
 {
-  "sha256": "a58ab7f4542a3805565255f1c05134b77f879e24ba826ead1c453ebd3d23a3bf",
-  "caracteres": 373826,
+  "sha256": "0bc133db8c02bcdf98bce889b322b1659aa170bfaafc080a92187bf0cc5eaa25",
+  "caracteres": 378469,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -24,7 +24,7 @@
     },
     {
       "caminho": "docs/integracoes/drive.md",
-      "sha256": "400500958428f5ea85de2755e5db2c2959bbd42b6ff560818bf0e050b7ced9cd"
+      "sha256": "d09c1dcb9dcc43fd5e658927918624ab6d66dfb37ea8affb81c87e53736db4f9"
     },
     {
       "caminho": "docs/integracoes/colab.md",
@@ -36,7 +36,7 @@
     },
     {
       "caminho": "docs/integracoes/painel-chat.md",
-      "sha256": "5f23cf1760460cd2e09d78e23b1bc73734103e6166ee80bb39c8369415bfa475"
+      "sha256": "ea201d271e2c2892821685089a0cf8cd9f4bc13e0afd91ebdd5d826a4e48fdac"
     },
     {
       "caminho": "docs/integracoes/painel-tarefas.md",
@@ -44,7 +44,7 @@
     },
     {
       "caminho": "docs/integracoes/painel-operacao.md",
-      "sha256": "905c55c2ba09a2e90ea87acb52f509a646a8ee22f91bdb31f2d2bdc3537191fb"
+      "sha256": "7ae9b9219f96b7ad62a09600b44ce574282a2d1cf259359b92adf3789f317c24"
     },
     {
       "caminho": "docs/integracoes/painel-vega.md",
@@ -52,11 +52,11 @@
     },
     {
       "caminho": "docs/integracoes/geracao-de-midia.md",
-      "sha256": "d5c9b0c4c358d8fec942f6a178e919a5867f9117e388d23f56ab62e897d27016"
+      "sha256": "7b795b2c4219132ef9ca6fbb9311700e14b06ca59d2fa02add4385d644e86a03"
     },
     {
       "caminho": "docs/integracoes/frontend.md",
-      "sha256": "80892e142d1d1266a6c0221681477a087a7d7d32ce041f477a1a051f8d139460"
+      "sha256": "88e9449258154388e8f3de86e6e722c62ec0f747b97f2677a5a191ace3ed148b"
     },
     {
       "caminho": "docs/integracoes/distilla.md",
@@ -84,7 +84,7 @@
     },
     {
       "caminho": "painel/contratos/09_identidade_visual_e_front.md",
-      "sha256": "559c0e2a03d1e2778c6c83d350f24cbbf9910b174c95ada1cd35bc40ca1918c8"
+      "sha256": "3a1a9bda0f77c66c05350411e19c5cddb1f329ee5dc30cef1323603f20780430"
     },
     {
       "caminho": "painel/contratos/10_vega_personagem_e_voz.md",
@@ -92,23 +92,23 @@
     },
     {
       "caminho": "painel/contratos/11_geracao_de_midia_e_frontend.md",
-      "sha256": "b022590be3ad6773b0752a6712b434f40b9f9e7ee290b0a07dd8560b93f3c5d1"
+      "sha256": "6c521aa142840effa1111e887e0573e9d75ee5c6d3b9d29c068f0a77fc47f967"
     },
     {
       "caminho": "docs/integracoes/agente.md",
-      "sha256": "ed60c63cae42593d02935ea545cb9eda11467944f56da55cdf3bf437e1b6e034"
+      "sha256": "552f70689275ef12192c5f8a10cfc7cea3f8367204b684d5b224afa4c599820d"
     },
     {
       "caminho": "docs/integracoes/supabase.md",
-      "sha256": "f958ff96a73063c46b5ce9bc468c7929e2346cf4cc9a75b8a05a53730bf9257d"
+      "sha256": "d50bd1740a201f918355a15c364e1552d0f4134ada7116c2b928b79bc783e296"
     },
     {
       "caminho": "docs/integracoes/cursor.md",
-      "sha256": "716dcdb1bedd7956f40e9abb6da24da71732788813a5d906629eac887f2ae5cb"
+      "sha256": "7f5f7576ec95cd73e16065e219ff00b165ae307c3d7e1ae7c2ae53cab26428fd"
     },
     {
       "caminho": "docs/integracoes/grokbot.md",
-      "sha256": "f0b956358c08fcadd44923ad412860ce31b4fbf3b74421dbca5df4edf1e3b84e"
+      "sha256": "9abf29e428352b5e493f401e8dbe15d93e2c1eb6ad0e2f72c761221076c01a16"
     },
     {
       "caminho": "painel/00_PLANO_MESTRE.md",
@@ -120,11 +120,11 @@
     },
     {
       "caminho": "painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md",
-      "sha256": "4646a9e38b805f6a0355cf37514decf1346f3dc81b4e730e7b26fd5a7c44f659"
+      "sha256": "d7ac0c11e88aef97551f1822160b21bde143b0e7864a4f4262cf1159fd965605"
     },
     {
       "caminho": "docs/integracoes/README.md",
-      "sha256": "3472f3764ba0d7eded083bbbb33f079310dff4e478845edc1de597157be5c068"
+      "sha256": "a7fa9454e362ac1ca99f692f9bfcef3ba2ef546d5ec1fd81f214162e67239a29"
     },
     {
       "caminho": "docs/integracoes/painel-api.md",
@@ -136,19 +136,19 @@
     },
     {
       "caminho": "docs/integracoes/manual-de-bordo.md",
-      "sha256": "a7cb4ca9acb91417b506a928dd92c6b395bc2a6616701aa7ec37307b21fe6c23"
+      "sha256": "043086fcf3f752040ed41eb9d6eccffe61ea7cf60ee9304bf79f707575663eef"
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_BANCO.md",
-      "sha256": "884c629e5b5ca0388dbdb3cff194dfde4adf105e108d1e659af4356bbe68426d"
+      "sha256": "6319a567ba8a3347ffe80db2586e06f5b79b4de925023c088e0aef2188236893"
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
-      "sha256": "ac1da1816e999e286a80b6efc5ba5eb7f716881f85778d3623473cd3605f119f"
+      "sha256": "a316a5e01261a90005fe4b0db1f566d43d42f85b64a53f52c146659dec494b22"
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
-      "sha256": "2f5ad942577679b9fb7789d7211de3f6180c8074f07ab543a9831773cac6784e"
+      "sha256": "74a515d8fe5cb42969765ec4ddc981f0c033a9b237074362f9643f4f1136dbfc"
     },
     {
       "caminho": "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "fcf1d377790c217d2c865dd781536292068273b04c82d894fccfe0659d50d16f"
+      "sha256": "dda596f9ba1f8effa5d72681dcee08e308694d1abbd52fc9ca63be7e126bc0d1"
     }
   ]
 }

@@ -31,13 +31,14 @@ const aceita = (n: string, v: unknown) => ferr(n).schema.safeParse(v).success;
 describe("D1: ferramentas da frota do Grok", () => {
   it("entram no fim do catálogo, na ordem, e nenhuma pede confirmação", () => {
     const todas = ferramentasParaApi().map((t) => t.name);
-    assert.deepEqual(todas.slice(-23, -18), NOVAS);
-    assert.deepEqual(todas.slice(-18, -16), ["ver_metricas_de_velocidade", "ver_maquinas_e_workers"]);
-    assert.deepEqual(todas.slice(-16, -14), ["invocar_distilla", "atribuir_distilla"]);
-    assert.deepEqual(todas.slice(-14, -10), ["lembrar", "memorizar", "ver_indice_da_memoria", "ler_por_delegacao"]);
-    assert.deepEqual(todas.slice(-10, -6), ["ver_conversas_whatsapp", "ler_conversa_whatsapp", "buscar_no_whatsapp", "resumo_comercial"]);
-    assert.equal(todas.at(-6), "ver_manual_de_bordo");
-    assert.deepEqual(todas.slice(-5, -2), ["delegar_redacao", "consultar_opus", "pedir_briefing_ao_diretor"]);
+    assert.deepEqual(todas.slice(-26, -21), NOVAS);
+    assert.deepEqual(todas.slice(-21, -19), ["ver_metricas_de_velocidade", "ver_maquinas_e_workers"]);
+    assert.deepEqual(todas.slice(-19, -17), ["invocar_distilla", "atribuir_distilla"]);
+    assert.deepEqual(todas.slice(-17, -13), ["lembrar", "memorizar", "ver_indice_da_memoria", "ler_por_delegacao"]);
+    assert.deepEqual(todas.slice(-13, -9), ["ver_conversas_whatsapp", "ler_conversa_whatsapp", "buscar_no_whatsapp", "resumo_comercial"]);
+    assert.equal(todas.at(-9), "ver_manual_de_bordo");
+    assert.deepEqual(todas.slice(-8, -5), ["delegar_redacao", "consultar_opus", "pedir_briefing_ao_diretor"]);
+    assert.deepEqual(todas.slice(-5, -2), ["edwin_ver_pedido", "edwin_gravar_blocos", "edwin_etapa"]);
     assert.deepEqual(todas.slice(-2), ["ver_proposta", "gerar_proposta"]);
     for (const n of NOVAS) assert.equal(typeof ferr(n).executar, "function", n);
     assert.equal(ferr("ver_frota").class, "read");

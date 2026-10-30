@@ -211,6 +211,7 @@ async fn gerar_proposta(
         ),
         &descricao,
         &pedido,
+        None,
         &anexos,
     )
     .await;

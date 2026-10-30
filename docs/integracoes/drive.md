@@ -33,7 +33,7 @@
      ```
    - O Gabriel faz o login no navegador e autoriza o acesso.
    - O código recebido é trocado pelo `refresh_token` definitivo.
-   - Guarde as credenciais diretamente em `.env.local` na máquina local ou em `fly secrets` em produção. **Nunca no chat nem no Git.**
+   - Guarde as credenciais diretamente em `.env.local` na máquina local ou em `fly secrets` em produção. No Git, só os nomes (R5); os valores também vão para o cofre do painel (`a2a acesso`).
 
 ---
 

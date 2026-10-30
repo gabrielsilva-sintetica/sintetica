@@ -88,7 +88,7 @@ begin
   assert extract(dow from (r->>'next_run_at')::timestamptz at time zone 'America/Sao_Paulo') = 3;
   r := painel.upsert_vega_routine('{"slug":"teste-rotina","cadence":"hourly","at_time":"00:20"}');
   assert extract(minute from (r->>'next_run_at')::timestamptz) = 20 and (r->>'next_run_at')::timestamptz <= now() + interval '1 hour';
-  assert jsonb_array_length(painel.list_vega_routines('{}')->'items') = 3;
+  assert jsonb_array_length(painel.list_vega_routines('{}')->'items') = 5;
 
   -- campos do cadastro (20261030241500): gravados, normalizados sem recusar, preservados, filtrados
   r := painel.upsert_client('{"slug":"acme-teste","legal_name":"Acme Comércio Ltda","cnpj":"12.345.678/0001-90 ou x",
@@ -129,6 +129,13 @@ begin
   exception when sqlstate '22023' then null;
   end;
   assert (select prompt from painel.vega_routines where slug = 'clientes-diario') like '%researched_at%', 'rotina diária relê as fontes';
+
+  -- radar do CRM e rotinas novas (20261030281500)
+  r := painel.upsert_client_activity('{"client":"acme-teste","kind":"task","title":"Vencida","due_at":"2020-01-01T12:00:00Z"}');
+  r := painel.list_crm('{"client":"acme-teste"}');
+  assert (r->'deals'->0->>'overdue_tasks')::int = 1 and r->'deals'->0->>'last_activity_at' is not null, 'radar: ' || r::text;
+  assert (select count(*) from painel.vega_routines where slug in ('crm-follow-up','crm-noticias') and next_run_at > now()) = 2,
+    'rotinas novas do CRM agendadas';
 
   -- limpeza
   delete from painel.vega_routines where slug = 'teste-rotina';

@@ -105,16 +105,10 @@ Conforme as especificações de B5 e a pesquisa técnica na documentação ofici
 
 ---
 
-## 4. Invariantes de Segurança e Isolamento
+## 4. Branch e merge
 
-1. **Nunca Commitar na Branch Main:**
-   O Cursor trabalha estritamente em branch de trabalho dedicada (`feat/...`, `fix/...`) ou em branch isolada criada pelo Cloud Agent (`cursor/...`). O código resultante **só entra na main pelo agente de merge**.
-2. **Proibição de Segredos:**
-   Nunca passe segredos, chaves de API, credenciais ou tokens no prompt de delegação. O validador do packet recusa qualquer packet com indícios de segredos.
-3. **Escopo Estrito de Arquivos:**
-   O Cursor deve respeitar fielmente a lista `touch`. A raiz do repositório, documentação central (`processo/`) e contratos (`painel/contratos/`) são estritamente proibidos (`do_not_touch`).
-4. **Aceite Mecânico Obrigatório:**
-   Nenhum Task Packet é marcado como `packet_completed` sem que 100% das checagens automatizadas de `acceptance` (`command`, `file_exists`, `grep`) passem com retorno de sucesso (código 0).
+- O Cursor trabalha em branch própria (`feat/...`, `fix/...` ou a `cursor/...` do Cloud Agent). O código entra na main pelo agente de merge (processo, B1 e B5).
+- `touch`, `do_not_touch` e `acceptance` são opcionais: ajudam, nunca travam (decisão do Gabriel, 2026-10-28).
 
 ---
 

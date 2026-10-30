@@ -33,7 +33,7 @@ Libera: o Vega pronto para o merge, com toda peça gerada no máximo de cada ger
 - **Prova do fundo transparente no GPT (B11):** o pedido no texto entrega PNG `rgba` de verdade. O "Remover fundo" não é preciso.
 
 ## Regras desta passada
-**Resolução máxima, conferida por `ffprobe` em todo arquivo baixado.** Nunca amplie. O `srcset` vai só até a largura real.
+**Resolução máxima, conferida por `ffprobe` em todo arquivo baixado.** Depois, upscaling no Gemini Pro depois (regra do Gabriel, 2026-10-30). O `srcset` vai só até a largura real.
 
 | Gerador | Máximo esperado | Se vier abaixo |
 |---|---|---|
@@ -93,7 +93,7 @@ Libera: o Vega pronto para o merge, com toda peça gerada no máximo de cada ger
 | id | verificação |
 |---|---|
 | B8-29 | Rota de 4K da Gemini escolhida por medição (tamanho de cada tentativa no MD), ou o aviso de que nenhuma deu 4K |
-| B8-30 | Os quatro fundos em uso com original ≥ 3840 px e `srcset` até a largura real; nenhuma ampliação (`ffprobe` colado) |
+| B8-30 | Os quatro fundos em uso com original ≥ 3840 px e `srcset` até a largura real (`ffprobe` colado) |
 | B8-31 | Cada peça da tabela da T27 gerada na faixa certa, com descritor nos campos do contrato 11 §3, original fora do Git e tamanho real conferido |
 | B8-32 | Sprites com alfa: duas trilhas no `.avif`, `yuva420p` no `.webp`, cantos com alfa 0, cada um ≤ 60 KB |
 | B8-33 | Direções, maquetes, animatic e estudos aprovados pelo Gabriel, registrados no MD |

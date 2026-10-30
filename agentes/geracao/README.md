@@ -11,7 +11,7 @@
 
 Como escolher, nessa ordem: dá para ser código? É código. Precisa de 4K ou vídeo complexo? Gemini. Pede gosto artístico? GPT. É simples ou em série? Grok.
 
-**Resolução máxima sempre**, conferida no arquivo com `ffprobe`: Gemini em 4K (se vier abaixo do pedido, gerar de novo pela rota que entrega 4K), GPT no máximo do ChatGPT, Grok no máximo do plano. Nunca ampliar.
+**Resolução máxima sempre**, conferida no arquivo com `ffprobe`: Gemini em 4K (se vier abaixo do pedido, gerar de novo pela rota que entrega 4K), GPT no máximo do ChatGPT, Grok no máximo do plano. Depois, upscaling no Gemini Pro depois (regra do Gabriel, 2026-10-30).
 
 **Navegador primeiro.** As rotas de API (OpenAI e xAI) ficam só documentadas no contrato 11, sem script e sem chave, porque saem mais caras e com menos limite que as assinaturas (decisão do Gabriel, 2026-10-28).
 

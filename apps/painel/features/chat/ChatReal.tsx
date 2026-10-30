@@ -9,6 +9,7 @@ import { useResource } from '../../lib/use-resource';
 import { listarProjetosDoChat } from './lib/chat-api';
 import { usePreferenciasDeVoz } from '../../components/voz/Voz';
 import { falar } from '../../lib/voz';
+import { BotaoDoEdwin } from '../edwin/EdwinFlutuante';
 
 const NOME_DA_CAMADA = { scout: 'Scout', worker: 'Worker', manager: 'Manager' } as const;
 
@@ -42,6 +43,17 @@ export default function ChatReal() {
     if (ultima && ultima.status !== 'error' && ultima.content.trim()) falar(ultima.id, ultima.content);
   }, [c.transmitindo, c.ativaId, c.mensagens, voz.lerTudo]);
 
+  // /chat?thread=<id> (links do Edwin, das rotinas e dos botões do Vega) abre aquela conversa assim que a lista chega.
+  const pedidaPelaUrl = useRef<string | null>(
+    typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('thread'),
+  );
+  useEffect(() => {
+    const id = pedidaPelaUrl.current;
+    if (!id || c.conversas.estado !== 'pronto') return;
+    pedidaPelaUrl.current = null;
+    if (c.ativaId !== id && c.threads.some((t) => t.id === id)) c.selecionar(id);
+  }, [c.conversas.estado, c.threads, c.ativaId, c.selecionar]);
+
   const etiqueta = `${NOME_DA_CAMADA[c.atividade.layer]}${c.atividade.model ? ` (${c.atividade.model})` : ''}`;
 
   return (
@@ -51,6 +63,7 @@ export default function ChatReal() {
       ativaId={c.ativaId}
       onSelecionar={c.selecionar}
       onNova={c.novaConversa}
+      extraDoCabecalho={<BotaoDoEdwin origem="chat" projeto={c.threads.find((t) => t.id === c.ativaId)?.project ?? null} rotulo="Edwin" />}
       projetos={projetos.data ?? []}
       mensagens={c.mensagens}
       historico={c.conversas.estado === 'carregando' ? { estado: 'carregando', erro: null } : c.historico}

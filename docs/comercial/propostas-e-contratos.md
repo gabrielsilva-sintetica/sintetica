@@ -143,7 +143,7 @@ O gerador mora no agente (`services/agente/propostas/`, usado pela ferramenta `g
 
 Ficaram de fora porque o próximo passo deles ainda não é proposta: **Azzas** (descobrir a loja e o decisor), **Grupo Colabor** (diagnóstico com a Luciana) e **Mercure** (confirmar a unidade e o que é da Accor).
 
-## 7. O Vega e as propostas (guia do Vega §13, a partir de 30/10)
+## 7. O Vega e as propostas (guia do Vega §14, a partir de 30/10)
 - Pelo CRM: a área Proposta abre a conversa e o Vega usa `ver_proposta` e `gerar_proposta` (seção 3c). Pedido solto no Chat: o Vega orienta a preencher a área do negócio, ou monta pelo mesmo caminho.
 - Nunca mandar ao cliente; nunca colocar estimativa em `ticket_cents`.
 - Na rotina `crm-follow-up`: negócio em `proposal` sem atividade `proposal` vira tarefa "montar a proposta".
