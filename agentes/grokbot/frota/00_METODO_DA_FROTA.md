@@ -109,9 +109,9 @@ Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|
   - (A) API v1;
   - (B) navegador logado em `cursor.com/agents`;
   - (C) CLI local `agent` numa worktree da máquina do Grok: `git worktree add /workspace/sintetica-wt/<branch> origin/main -b cursor/<frente>`, depois `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"`, e o agente faz commit e push.
-  Padrão: A, que dá id e estado e não abre PR sozinho. Com incidente nos Cloud Agents em `status.x.ai`, use C e registre o agente com `--tipo terminal`. Pelo navegador (B), o Cloud Agent abre PR para a main sozinho: desligue "Create PRs" ou feche o PR. Rodada 8, de 30/10 à tarde: A, B e Origin funcionaram.
+  Padrão: A, que dá id e estado e não abre PR sozinho. Com incidente nos Cloud Agents em `status.x.ai`, use C e registre o agente com `--tipo terminal`. Pelo navegador (B), o Cloud Agent sempre abre PR para a main: a opção "Create PRs" saiu da tela (rodada 9). Feche o PR depois de conferir a branch, ou prefira a API. Rodadas 8 e 9 (30/10): A, B, C, Origin e DeepSeek funcionaram; na 9, as cinco camadas rodaram em paralelo em 1 min 50 s.
   O resultado sempre volta pelo GitHub: quem continua faz `git fetch origin` e abre uma worktree da branch do agente.
-- O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pelo **"New Chat" da lateral do Origin** (abre `cursor.com/agents` com o repositório e a main já escolhidos; o botão "Ask Cursor" e o Ctrl+I saíram da página em 30/10). O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
+- O Origin do Cursor (codebase `sintetica`, `cursor.com/codebase`) é a frente de navegador para tarefas pontuais de repositório: limpeza, pesquisa, reorganização, merge e revisão de PR, pelo **"New Chat" da lateral do Origin**, ou direto em `cursor.com/agents` com `sintetica/main` (o New Chat leva para lá; o botão "Ask Cursor" e o Ctrl+I saíram da página em 30/10). O GitHub continua a fonte da verdade: confira o resultado com `git fetch` no GitHub. Para trabalho longo de código, use os caminhos A, B ou C.
 - Detalhes: `docs/integracoes/cursor.md`.
 
 ## 7a. Manual de Bordo (camadas)

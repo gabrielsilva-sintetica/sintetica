@@ -77,7 +77,8 @@ Hierarquia: Sol → Diretores → (Gerentes, Fábricas, Workers, Agentes). Um bo
 ### Fábricas
 - **Cursor Cloud** (estaleiro de repositório):
   - `POST /v1/agents` cria o agente; registrar com `--tipo cursor_cloud`;
-  - pelo navegador ele abre PR sozinho: desligue "Create PRs".
+  - pelo navegador ele sempre abre PR para a main (a opção saiu da tela): feche o PR depois de conferir a branch, ou use a API.
+  - Rodada 9 (30/10): Fábrica pela API em 39 s, Cursor CLI em 44 s, navegador em 49 s, Origin em 32 s e DeepSeek em menos de 1 min, os cinco em paralelo em 1 min 50 s.
 - **Colab** (fundição de GPU): `run_colab_job`.
 - **Máquina do Grok** (sede): Debian 13, 8 vCPU, 15 GiB, sem GPU.
 - **Candidatas** (gratuitas, sem cartão):

@@ -60,7 +60,7 @@ Tudo disparado por bot de tarefa criado pelo Task Giver (`painel-a2a-testes-frot
 | Caminho | Como | Resultado |
 |---|---|---|
 | A. API v1 | `POST /v1/agents` com `CURSOR_API_KEY` | durante o incidente (manhã de 30/10): agente criado, run em `ERROR` em ~15 s. **Rodada 8, sem incidente: funcionou**, "Teste frota rodada 8 API" `FINISHED` em 41 s, branch `cursor/teste-frota-rodada-8-api-1558` conferida, sem PR (`autoCreatePR: false`) |
-| B. Navegador | o bot, logado no Cursor, abre `cursor.com/agents` e inicia o agente pela tela | durante o incidente: o mesmo `ERROR`. **Rodada 8: funcionou**, `FINISHED` em 58 s, branch `cursor/teste-frota-rodada8-navegador-a62b` conferida. **Pela tela, o Cloud Agent abre PR sozinho** (abriu o PR #2 para a main): desligue "Create PRs" no chat, ou feche o PR se não for para juntar |
+| B. Navegador | o bot, logado no Cursor, abre `cursor.com/agents` e inicia o agente pela tela | durante o incidente: o mesmo `ERROR`. **Rodada 8: funcionou**, `FINISHED` em 58 s, branch `cursor/teste-frota-rodada8-navegador-a62b` conferida. **Pela tela, o Cloud Agent sempre abre PR para a main** (PR #2 na rodada 8 e PR #3 na rodada 9; a opção "Create PRs" saiu da tela): feche o PR depois de conferir a branch, ou use a API |
 | C. CLI local | `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"` numa worktree da máquina do Grok (CLI `agent 2026.10.22`, instalada pelo Grok Machine) | **funcionou**: branch `cursor/teste-frota-cli`, commit `5e9624c`, push feito pelo próprio agente, ~5 min 37 s; conferido por worktree |
 
 - A falha de A e B pela manhã foi do Cursor: incidente oficial **"Cloud Agent Degradation"** em `status.x.ai`, de 29/10 à noite até a tarde de 30/10. O caminho de disparo não mudava nada. Sem incidente, os três funcionam.
