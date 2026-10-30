@@ -31,6 +31,7 @@ import {
   Filter,
   ShieldCheck,
   FolderKanban,
+  AppWindow,
 } from 'lucide-react';
 
 export interface AppShellProps {
@@ -69,6 +70,7 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   funnel: Filter,
   shield: ShieldCheck,
   'folder-kanban': FolderKanban,
+  'app-window': AppWindow,
 };
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -164,7 +166,8 @@ export const AppShell: React.FC<AppShellProps> = ({
           p: '/projetos',
           a: '/agentes',
           e: '/execucoes',
-          o: '/colab',
+          o: '/vms',
+          w: '/workers',
           m: '/continuidade',
           x: '/conexoes',
           u: '/custos',

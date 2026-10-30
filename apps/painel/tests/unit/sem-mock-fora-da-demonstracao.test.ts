@@ -113,6 +113,6 @@ describe('B9-3: exemplos só no ramo de demonstração', () => {
     const telas = readdirSync(join(RAIZ, 'app/(painel)'))
       .filter((n) => statSync(join(RAIZ, 'app/(painel)', n)).isDirectory())
       .filter((n) => readdirSync(join(RAIZ, 'app/(painel)', n)).some((f) => f === 'page.tsx'));
-    expect(telas.sort()).toEqual(['agentes', 'auditoria', 'chat', 'clientes', 'colab', 'comando', 'conexoes', 'continuidade', 'custos', 'execucoes', 'projetos', 'tarefas', 'vega']);
+    expect(telas.sort()).toEqual(['agentes', 'auditoria', 'chat', 'clientes', 'colab', 'comando', 'conexoes', 'continuidade', 'custos', 'execucoes', 'projetos', 'tarefas', 'vega', 'vms', 'workers']);
   });
 });

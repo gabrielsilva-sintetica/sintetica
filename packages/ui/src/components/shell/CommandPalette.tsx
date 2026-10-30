@@ -131,7 +131,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       item.id === 'projetos' ? 'g p' :
       item.id === 'agentes' ? 'g a' :
       item.id === 'execucoes' ? 'g e' :
-      item.id === 'colab' ? 'g o' :
+      item.id === 'vms' ? 'g o' :
+      item.id === 'workers' ? 'g w' :
       item.id === 'continuidade' ? 'g m' :
       item.id === 'conexoes' ? 'g x' :
       item.id === 'custos' ? 'g u' :

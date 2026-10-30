@@ -1,0 +1,32 @@
+{
+  "nome": "empty-vms",
+  "frente": "vms",
+  "descricao": "Ilustração vetorial para estado vazio de VMs: nós de servidores com órbitas cósmicas, luzes de status e link com o Vega",
+  "classe": "ilustracao-plana-estado-vazio",
+  "proporcao": "1:1",
+  "dimensoes": "200x200",
+  "gerador": "antigravity",
+  "data": "2026-10-30",
+  "direcao_prompt_lens": {
+    "1_o_que_e": "Ilustração vetorial plana SVG para o estado vazio da página de VMs na nuvem.",
+    "2_assunto": "Cluster de nós de máquinas virtuais e servidores empilhados com órbitas concêntricas e link de comunicação.",
+    "3_composicao": "Composição geométrica centralizada, margens generosas, linhas limpas sem gradientes fotorealistas.",
+    "4_cenario_e_objetos": "3 gavetas de rack de servidor com leds de status lilás, trilhas de dados e antena orbital.",
+    "5_luz_comportamento": "Transparência cósmica elegante com destaque luminoso pontual nos leds.",
+    "6_tratamento_hex": "Fundo transparente, contornos #A855F7 e #FFFFFF (opacidade 12-20%), preenchimentos #111114 e destaques #C084FC e #E9D5FF.",
+    "7_registro": "Preciso, infraestrutural, espacial, limpo e direto.",
+    "8_evitar": "Degradês pesados, 3D excessivo, sombras escuras, bordas sujas, ruído ou texto."
+  },
+  "bloco_marca": "Paleta Vega: #020203, #111114, #7C3AED, #A855F7, #C084FC, #E9D5FF, #FFFFFF.",
+  "evitar_base": [
+    "CGI",
+    "cartoon",
+    "plastic texture",
+    "over-HDR",
+    "over-sharpening",
+    "text",
+    "watermark",
+    "logo"
+  ],
+  "arquivo": "apps/painel/public/painel/illustrations/empty-vms.svg"
+}
