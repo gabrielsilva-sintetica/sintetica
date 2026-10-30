@@ -121,7 +121,10 @@ pub fn pedido_ao_vega(
          Google Doc na pasta \"02 Contratos e propostas\" do cliente e registra a atividade. Se não der para montar, chame \
          `gerar_proposta` com `erro` explicando o que faltou.\n\
          5. Responda com 3 a 5 linhas: o que entrou, o que ficou como estimativa ou campo a preencher e o link do Google Doc. \
-         Nada é enviado ao cliente."
+         Nada é enviado ao cliente.\n\
+         Economia (cada rodada de ferramenta custa crédito da API): no máximo 6 chamadas de ferramenta no total, em paralelo \
+         quando der; leia no Drive no máximo 2 arquivos (o \"00 Contexto\" e a proposta ou contrato mais parecido); não \
+         pesquise na web nem use o terminal."
     )
 }
 
@@ -494,5 +497,9 @@ mod testes {
         assert!(p.contains("ver_proposta") && p.contains("gerar_proposta") && p.contains("`abc`"));
         assert!(p.contains("Os 2 documento(s)"));
         assert!(p.contains("proposta facilitada SIN-P-2026-004"));
+        assert!(
+            p.contains("no máximo 6 chamadas de ferramenta"),
+            "limita as rodadas (custo)"
+        );
     }
 }
