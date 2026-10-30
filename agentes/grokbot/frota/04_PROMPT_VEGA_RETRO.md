@@ -37,10 +37,13 @@ Os campos são MUDANÇA, POR QUÊ, ONDE, QUEM CODA, BRANCH, PRONTO QUANDO, PUBLI
       - Todo Grok Bot ativo recebe a ordem de salvar o trabalho e segurar os envios.
    b) Publique:
       - merge da branch na main e git push. A Vercel publica a interface sozinha.
-      - Se mudou API, agente ou BASE: bash infra/deploy.sh (Fly).
+      - Se mudou API, agente ou BASE: bash infra/deploy.sh (Fly), SEMPRE a partir da main atualizada.
+        - Antes: git checkout main, git pull --ff-only e git log -1 para conferir que o seu merge está ali.
+        - Nunca rode o deploy de uma branch, nem de um clone parado: o deploy troca o servidor inteiro, e o que outro chat já publicou some (foi assim que o rádio caiu em 30/10, na v30).
       - Se há migration: npx -y supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL" --include-all, antes do deploy, e commit com push na hora.
    c) Confira no ar:
       - curl -s https://sintetica-painel.fly.dev/readyz responde 200;
+      - as rotas recentes continuam respondendo: curl -s -o /dev/null -w '%{http_code}' https://sintetica-painel.fly.dev/v1/painel/radio/vega e .../metrics/speed (200). Se alguma virou 404, publique de novo a partir da main e avise;
       - a tela mudada abre em https://sintetica-painel-olive.vercel.app.
    d) Se ficou bom: a2a aviso update_done --titulo "Atualização publicada: <assunto>".
       - O painel recarrega sozinho, para todos.
