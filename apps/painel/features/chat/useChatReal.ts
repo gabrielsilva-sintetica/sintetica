@@ -240,6 +240,29 @@ export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string |
         });
         return false;
       }
+      if (motivo === 'queda' && !servidorJaGravou(ultima.messages, antes)) {
+        // O servidor só gravou o pedido: o turno segue lá (o proxy da Vercel corta o ao vivo em 5 min; um polimento do
+        // Distilla passa disso). A tela mantém o que já se viu (execuções, cartão do Distilla) e acompanha até a resposta.
+        setAviso({ tipo: 'info', texto: 'A transmissão ao vivo caiu, mas o Vega segue trabalhando no servidor. A resposta aparece aqui quando terminar.' });
+        void (async () => {
+          for (let i = 0; i < 150 && vivo.current; i += 1) {
+            await esperar(8000);
+            try {
+              const c = await lerConversa(id);
+              if (!vivo.current) return;
+              if (servidorJaGravou(c.messages, antes)) {
+                aplicarServidor(id, c);
+                setAviso({ tipo: 'info', texto: 'O Vega terminou: a resposta chegou do servidor.' });
+                void carregarConversas(true);
+                return;
+              }
+            } catch {
+              /* a API pode estar voltando: tenta de novo */
+            }
+          }
+        })();
+        return true;
+      }
       aplicarServidor(id, ultima);
       setAviso({
         tipo: 'info',
@@ -250,7 +273,7 @@ export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string |
       });
       return true;
     },
-    [aplicarServidor],
+    [aplicarServidor, carregarConversas],
   );
 
   // ------------------------------------------------------------ turno (mensagem ou continuação depois do clique)
