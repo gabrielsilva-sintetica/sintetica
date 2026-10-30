@@ -24,6 +24,10 @@
 
 - **Worker testado de ponta a ponta:** chat do Grok na web aberto pelo bot, registrado com `a2a worker`, mensagem focada pelo painel com ida, resposta e volta.
 
+- **Rádio da galáxia v2 no ar:** o VEGA Chat escreve, a cada ciclo, diálogos curtos em pt-BR e inglês em `painel.radio_falas`. O painel lê `radio/{slug}` e `radio/rota/{projeto}`. A voz em pt-BR sai do Gemini TTS gratuito, uma vez por diálogo.
+- **GPT de desktop:** o Codex CLI está instalado na máquina do Grok, mas o login com o ChatGPT espera o Gabriel verificar o telefone na OpenAI.
+- **Peças da constelação:** passaram a ser trabalho do VEGA Retro; o Vega abre a tarefa a cada projeto novo.
+
 ## 2. Decisões e o porquê
 - Todo bot cria a própria rotina de 5 min na primeira sessão, sem perguntar. O Grok Bot não escuta entre conversas, e 5 min é o menor intervalo.
 - Cursor de comandos por bot (`~/.a2a/state.<slug>.json`, CLI 1.3.1): os bots dividem o mesmo `~/.a2a`, e com um cursor só um bot pulava os comandos dos outros.
@@ -47,6 +51,9 @@
 
 - Métrica de entrega não conta tarefa importada já pronta (sem início e com menos de 1 min entre criação e conclusão), e "ativa" é o que teve sinal nas últimas 12 h. Assim o placar mostra trabalho de verdade.
 - Para trocar uma regra de função longa já aplicada, uma migration nova usa `pg_get_functiondef` + `replace` + `execute`, com checagem de que o texto esperado existia (`20261030080000`, `090000`, `100000`).
+
+- Texto do rádio pelo próprio Grok, não pela API: custo zero, sai no tom que o Gabriel pediu, e o painel só lê do banco. O `gemini-2.5-flash` não está disponível para conta nova; o `3.5-flash-lite` responde em 1 s.
+- O Codex logado com o ChatGPT usa a cota do plano. Rode sempre com `env -u OPENAI_API_KEY`, porque essa chave está sem crédito.
 
 ## 4. Como continuar (próximos passos exatos)
 1. Amanhã (pedido do Gabriel): quando `status.x.ai` não mostrar mais "Cloud Agent Degradation", repetir os caminhos A, B e Origin com o bot "Testes da frota". A CLI local (C) já funciona.
