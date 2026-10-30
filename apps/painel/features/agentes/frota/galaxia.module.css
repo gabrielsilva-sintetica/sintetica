@@ -127,7 +127,6 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   touch-action: none;
-  background: radial-gradient(55% 60% at 50% 50%, rgba(124, 58, 237, 0.16), transparent 70%), #020203;
 }
 .ceu.arrastando {
   cursor: grabbing !important;
@@ -136,7 +135,7 @@
   cursor: grab;
 }
 
-/* Camadas do céu com paralaxe (D1c - Rodada 2) */
+/* Camadas do céu com paralaxe (D1c - Rodada 2), transparentes por cima do céu do GPT do .galaxia (sem fundo próprio) */
 .ceuCamadas {
   position: absolute;
   inset: 0;
@@ -170,7 +169,7 @@
 
 .ceuCamadaPerto {
   background-image: url('/painel/galaxia/ceu/ceu-perto.webp');
-  opacity: 0.9;
+  opacity: 0.55;
   mix-blend-mode: screen;
 }
 
