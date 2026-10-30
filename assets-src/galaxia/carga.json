@@ -1,9 +1,9 @@
 {
   "nome": "carga",
   "frente": "galaxia",
-  "descricao": "Carga: o resultado que um worker acabou de entregar. Contêiner hexagonal com o monograma aceso e dois propulsores.",
   "marcas": [
-    "monograma"
+    "mascara",
+    "corte"
   ],
   "parada": {
     "gerador": "gpt",
@@ -20,5 +20,22 @@
     "tratamento": "scripts/pecas/alfa.sh (192 px) + máscara do corpo"
   },
   "original": "C:/dev/_painel_assets_originais/galaxia/grok/carga-720p.mp4",
-  "uso": "voa do worker até o centro da órbita dele quando a última mensagem do worker é de volta nos últimos 30 min"
+  "uso": "voa do worker até o centro da órbita dele quando a última mensagem do worker é de volta nos últimos 30 min",
+  "rodada_da_mascara": {
+    "data": "2026-10-30",
+    "porque": "O Vega vem da logo da Sintetica mas não é ela (Gabriel): a peça trocou o monograma pela máscara e o corte",
+    "parada": {
+      "gerador": "gpt",
+      "metodo": "edição da peça antiga (fontes/<peca>.jpg publicada) com a folha só da máscara anexada, mini prompt-lens de 8 blocos; a nave foi redesenhada (a silhueta era o monograma)",
+      "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/mascara/carga-gpt.webp",
+      "tratamento": "python scripts/pecas/fonte_quadrada.py <original> carga --lado-parada 384"
+    },
+    "loop": {
+      "gerador": "grok-imagine",
+      "modo": "720p, 1:1, 6 s, primeiro quadro = último quadro = fontes/<peca>.jpg",
+      "post": "095fe0d7",
+      "original": "C:/dev/_painel_assets_originais/galaxia/grok/mascara/carga-720p.mp4",
+      "tratamento": "bash scripts/pecas/alfa.sh <video> public/painel/galaxia/carga-loop.webm 192 - <original>/carga-corpo.png"
+    }
+  }
 }

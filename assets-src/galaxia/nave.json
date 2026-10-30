@@ -1,9 +1,8 @@
 {
   "nome": "nave",
   "frente": "galaxia",
-  "descricao": "Nave nas rotas do Vega: silhueta do monograma deitado, aponta para a direita",
   "marcas": [
-    "monograma",
+    "mascara",
     "corte"
   ],
   "parada": {
@@ -42,5 +41,22 @@
     "bytes": 346447
   },
   "original": "C:/dev/_painel_assets_originais/galaxia/grok/nave-720p.mp4",
-  "observacao": "Na galáxia a nave fica parada (muitas cópias nas rotas); o loop serve às telas com uma nave só."
+  "observacao": "Na galáxia a nave fica parada (muitas cópias nas rotas); o loop serve às telas com uma nave só.",
+  "rodada_da_mascara": {
+    "data": "2026-10-30",
+    "porque": "O Vega vem da logo da Sintetica mas não é ela (Gabriel): a peça trocou o monograma pela máscara e o corte",
+    "parada": {
+      "gerador": "gpt",
+      "metodo": "edição da peça antiga (fontes/<peca>.jpg publicada) com a folha só da máscara anexada, mini prompt-lens de 8 blocos; a nave foi redesenhada (a silhueta era o monograma)",
+      "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/mascara/nave-gpt.webp",
+      "tratamento": "python scripts/pecas/fonte_quadrada.py <original> nave --lado-parada 512"
+    },
+    "loop": {
+      "gerador": "grok-imagine",
+      "modo": "720p, 1:1, 6 s, primeiro quadro = último quadro = fontes/<peca>.jpg",
+      "post": "4330c6d2",
+      "original": "C:/dev/_painel_assets_originais/galaxia/grok/mascara/nave-720p.mp4",
+      "tratamento": "bash scripts/pecas/alfa.sh <video> public/painel/galaxia/nave-loop.webm 384 - <original>/nave-corpo.png"
+    }
+  }
 }

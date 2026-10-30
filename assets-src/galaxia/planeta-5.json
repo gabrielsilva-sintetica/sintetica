@@ -2,7 +2,8 @@
   "nome": "planeta-5",
   "frente": "galaxia",
   "marcas": [
-    "monograma"
+    "mascara",
+    "corte"
   ],
   "parada": {
     "gerador": "gpt",
@@ -29,5 +30,22 @@
     ]
   },
   "original": "C:/dev/_painel_assets_originais/galaxia/grok/planeta-5-720p.mp4",
-  "uso": "planeta de um projeto; o loop toca com o projeto trabalhando ou focado"
+  "uso": "planeta de um projeto; o loop toca com o projeto trabalhando ou focado",
+  "rodada_da_mascara": {
+    "data": "2026-10-30",
+    "porque": "O Vega vem da logo da Sintetica mas não é ela (Gabriel): a peça trocou o monograma pela máscara e o corte",
+    "parada": {
+      "gerador": "gpt",
+      "metodo": "edição da peça antiga (fontes/<peca>.jpg publicada) com a folha só da máscara anexada, mini prompt-lens de 8 blocos; a nave foi redesenhada (a silhueta era o monograma)",
+      "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/mascara/planeta-5-gpt.webp",
+      "tratamento": "python scripts/pecas/fonte_quadrada.py <original> planeta-5 --lado-parada 1024"
+    },
+    "loop": {
+      "gerador": "grok-imagine",
+      "modo": "720p, 1:1, 6 s, primeiro quadro = último quadro = fontes/<peca>.jpg",
+      "post": "1a41fddd",
+      "original": "C:/dev/_painel_assets_originais/galaxia/grok/mascara/planeta-5-720p.mp4",
+      "tratamento": "bash scripts/pecas/alfa.sh <video> public/painel/galaxia/planeta-5-loop.webm 720 - <original>/planeta-5-corpo.png"
+    }
+  }
 }
