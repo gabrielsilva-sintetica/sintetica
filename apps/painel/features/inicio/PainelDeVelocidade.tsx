@@ -87,6 +87,7 @@ export function PainelDeVelocidade({
         <div className={e.bloco}>
           <span className={e.blocoTitulo}>
             {v.tarefas.entregues} tarefa{v.tarefas.entregues === 1 ? '' : 's'} entregue{v.tarefas.entregues === 1 ? '' : 's'} · {v.tarefas.emAndamento} em andamento
+            {v.tarefas.importadas ? ` · ${v.tarefas.importadas} importada${v.tarefas.importadas === 1 ? '' : 's'} já pronta${v.tarefas.importadas === 1 ? '' : 's'} (fora da conta)` : ''}
           </span>
           <Ritmo dias={v.tarefas.porDia} />
         </div>

@@ -11,6 +11,8 @@ export interface Velocidade {
   geradaEm: string | null;
   tarefas: {
     entregues: number;
+    /** importadas já prontas (sem início, criadas = concluídas): fora da entrega e do lead time */
+    importadas: number;
     emAndamento: number;
     leadP50: number | null;
     leadP90: number | null;
@@ -47,6 +49,7 @@ export function mapearVelocidade(r: unknown): Velocidade {
     geradaEm: texto(d.generated_at) || null,
     tarefas: {
       entregues: num(t.delivered),
+      importadas: num(t.imported),
       emAndamento: num(t.in_progress),
       leadP50: minutos(t.lead_time_p50_min),
       leadP90: minutos(t.lead_time_p90_min),
