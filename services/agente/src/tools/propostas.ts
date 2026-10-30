@@ -113,7 +113,8 @@ export function paraOModelo(c: Conteudo, p: Pacote): { tipo: "proposta" | "contr
     rascunho: true,
     docTitle: `RASCUNHO — ${contrato ? "Contrato" : "Proposta"} ${p.client?.name ?? ""} (${numero} v${p.current?.version ?? 1})`,
     titulo: c.titulo,
-    frentes: c.frentes,
+    // o modelo já numera as frentes: tira um "1." ou "2)" que venha no começo do nome
+    frentes: c.frentes.map((f) => ({ ...f, nome: f.nome.replace(/^\s*\d+\s*[.)\-–]\s*/, "") })),
     cronograma: c.cronograma?.length ? c.cronograma.map((l) => [l.etapa, l.quando, l.entrega]) : null,
     precos: c.precos.map((l) => [l.item, l.cobre, l.valor]),
     total: c.total ? [c.total.rotulo, c.total.valor] : null,

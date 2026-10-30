@@ -67,6 +67,8 @@ describe("C4: ferramentas da área Proposta", () => {
     assert.deepEqual(dados.cronograma, [["Teste real", "Semana 2", "Conversas com supervisão"]]);
     assert.equal(dados.validade, "15 dias");
     assert.equal("aceite" in dados, false, "sem aceite: o modelo usa o padrão");
+    const numerada = paraOModelo({ ...CONTEUDO, frentes: [{ nome: "1. Agente", itens: [] }, { nome: "2) Relatório", itens: [] }] }, PACOTE);
+    assert.deepEqual((numerada.dados.frentes as { nome: string }[]).map((f) => f.nome), ["Agente", "Relatório"]);
   });
 
   it("conteúdo → modelo: contrato preenche a qualificação com o cadastro e as condições", () => {

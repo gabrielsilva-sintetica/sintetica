@@ -66,7 +66,7 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
 
   const [kind, setKind] = useState<TipoDeProposta>('facilitada');
   const [textos, setTextos] = useState<Record<string, string>>(() => textosDosCampos({}));
-  const [execucoes, setExecucoes] = useState<Execucao[]>([]);
+  const [execucoes, setExecucoes] = useState<Execucao[]>(() => [{ ...EXECUCAO_VAZIA }]);
   const [base, setBase] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [gerando, setGerando] = useState(false);
@@ -80,7 +80,7 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
 
   // Carrega o que está no banco; enquanto não há edição, acompanha as mudanças (Vega, outra aba).
   useEffect(() => {
-    if (!pacote || mudou) return;
+    if (!pacote || (base !== '' && mudou)) return;
     const k = pacote.proposal.kind;
     const t = textosDosCampos(pacote.proposal.fields);
     const e = lerExecucoes(pacote.proposal.fields);
@@ -255,14 +255,14 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
                   {execucoes.map((ex, i) => (
                     <div key={i} className={`${p.execucao} ${completa ? p.execucaoCompleta : ''}`}>
                       <input
-                        className={styles.entrada}
+                        className={`${styles.entrada} ${p.exNome}`}
                         aria-label={`Execução ${i + 1}: nome`}
                         placeholder="Ex.: Agente de atendimento no WhatsApp"
                         value={ex.nome}
                         onChange={(e) => setExecucoes((l) => l.map((x, j) => (j === i ? { ...x, nome: e.target.value } : x)))}
                       />
                       <input
-                        className={styles.entrada}
+                        className={`${styles.entrada} ${p.exDesc}`}
                         aria-label={`Execução ${i + 1}: o que entrega`}
                         placeholder="O que entrega (ex.: responde 24 h e qualifica)"
                         value={ex.descricao}
@@ -271,14 +271,14 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
                       {completa ? (
                         <>
                           <input
-                            className={styles.entrada}
+                            className={`${styles.entrada} ${p.exFase}`}
                             aria-label={`Execução ${i + 1}: fase ou prazo`}
                             placeholder="Fase/prazo"
                             value={ex.fase}
                             onChange={(e) => setExecucoes((l) => l.map((x, j) => (j === i ? { ...x, fase: e.target.value } : x)))}
                           />
                           <input
-                            className={styles.entrada}
+                            className={`${styles.entrada} ${p.exValor}`}
                             aria-label={`Execução ${i + 1}: valor separado`}
                             placeholder="Valor (opcional)"
                             value={ex.valor}
