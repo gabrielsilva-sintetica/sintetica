@@ -18,8 +18,7 @@
 - **Cookie:** recuse o que não é essencial.
 - **Download:** só o que a tarefa gerou. Nada de outras conversas, histórico ou arquivos da conta.
 - **Nada da conta no Git:** nem link de conversa, nem e-mail, nem captura com dado pessoal.
-- **Qualidade mais alta sempre:** a maior opção de tamanho e qualidade que a interface oferecer. Nunca amplie o arquivo
-  para parecer maior: o tamanho registrado é o real.
+- **Qualidade mais alta sempre:** a maior opção de tamanho e qualidade que a interface oferecer. O tamanho registrado é o real; depois, upscaling no Gemini Pro depois (regra do Gabriel, 2026-10-30).
 - **Navegador compartilhado:** se outra sessão usa o mesmo navegador, trabalhe numa aba sua e não mexa na aba dela.
 - **Download sem clique (método padrão, aprovado pelo Gabriel em 2026-10-28):** nada de Baixar manual nem de parar para
   pedir confirmação. GPT: Compartilhar → Esta imagem → Apenas a imagem → Copiar link; o link público sai da resposta de
@@ -35,7 +34,6 @@
 | Esperar | a imagem **final**. O ChatGPT às vezes mostra uma prévia e refaz; espere a geração terminar |
 | Baixar | **por script**: `bash baixar_gerado.sh gpt <permalink> <saida.png>` (o permalink vem do compartilhamento, ver §1). Escolhe sozinho o PNG original entre as versões da página (a primeira é uma miniatura 1200×630) |
 | Fundo | pedido no texto, o fundo transparente **vem de verdade** (PNG `rgba`, cantos com alfa 0). O visualizador mostra fundo escuro: não se engane, confira o arquivo. **Remover fundo** só se o alfa não vier (na prova, ele deixou mais reflexo que o original) |
-| Não use | **Redimensionar** para "chegar ao 4K": é ampliação, apaga a marca C2PA e o tamanho deixa de ser real |
 | Editar | na **mesma conversa**, uma mudança por vez, dizendo o que fica fixo: `Keep everything exactly. Only change: …` |
 | Cota | a mensagem de limite diz quando volta. Passe para o vizinho da faixa (Gemini ou Grok), registre a troca e siga |
 

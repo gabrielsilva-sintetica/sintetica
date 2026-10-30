@@ -36,7 +36,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 5. **Arquitetura, API, banco, migrations e mudança grande:** Claude Code.
 6. **Interface e front-end:** Antigravity. Peça de alto nível de front: Distilla.
 7. **Transformar arquivos pequenos e scripts simples:** GPT de desktop (Codex), na cota do ChatGPT Plus.
-8. **GPU e processamento pesado:** Fundição Colab. Kaggle é candidato a reserva.
+8. **GPU e processamento pesado:** Fundição Colab, com Kaggle de reserva.
 9. **Mudar o Vega, o painel ou os bots:** VEGA Retro, que só publica a partir da main atualizada.
 
 ## 3. Trabalho simultâneo (como render mais)
@@ -100,8 +100,8 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 - **DeepSeek** (`deepseek_web`, Google pessoal do Gabriel): o primeiro destino de texto.
 - **Gemini** (`gemini_web`), **ChatGPT** (`chatgpt_web`, `gpt-pessoal`), **Grok** (`grok_web`) e **Claude** (`claude_web`): cada um na sua faixa.
 - **Origin** (`origin_web`, provedor `cursor`): repositório pontual pelo navegador.
-- **Candidatos:** Kimi (documentos longos e pesquisa), Qwen Chat (multiuso, inclusive imagem), GLM do z.ai (código e artefatos) e Doubao (imagem rápida), todos com chat web gratuito. Viram homologados quando a conta existir (Google da Sintetica) e o teste passar.
-- **Workers extras, o tempo inteiro.** Os gratuitos (DeepSeek e, depois de homologados, Kimi, Qwen, GLM e Doubao) servem para:
+- **Candidatos:** Kimi (documentos longos e pesquisa), Qwen Chat (multiuso, inclusive imagem), GLM do z.ai (código e artefatos) e Doubao (imagem rápida), todos com chat web gratuito. Já se usam onde for possível (pedido do Gabriel); o status diz só se o Grok Machine já criou a conta e testou.
+- **Workers extras, o tempo inteiro.** Os gratuitos (DeepSeek, Kimi, Qwen, GLM e Doubao) servem para:
   - elementos gráficos básicos;
   - análise de documentos;
   - pesquisas e busca de dados;

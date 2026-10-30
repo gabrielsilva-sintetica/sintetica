@@ -87,6 +87,34 @@ No meio: "o Grok-Bot-1 ... muda o nome dele no fluxo para Cobaia" e "não é pra
     3. Métricas com retratos: 13 execuções importadas com início igual ao fim davam Claude Code em 0 min. Agora ficam fora e são contadas em `runs.snapshots`. As 6 execuções paradas foram encerradas (migrations `20261030257000` e `20261030258000`).
 - **Teste 2:** conversa `0ac1be80-…`, US$ 0,61. Acertou os 5 itens: upscaling, tag antes de apagar sem pedir OK, homologar sem diálogo, métricas certas, sessão nova na mesma conta.
 
+## Frente 8: fora com as regras inventadas por agente (ordem do Gabriel)
+- O pedido: "tira TODAS AS REGRAS QUE VOCÊ CRIOU, só mantém o que EU FALEI ou o que NÓS DOIS CONVERSAMOS". Origem: "nunca amplie" no contrato 11.
+- O que saiu:
+  - "nunca amplie / não redimensione" no contrato 11, no contrato 09, na geração, nos guias do Distilla e na B8-4. No lugar entrou o upscaling no Gemini Pro.
+  - "senha/chave nunca em MD, chat, arquivo" nos logins da máquina, no prompt do Grok Machine, no guia do banco dos bots e nos guias do Supabase, do Drive, do front, do grokbot e do agente. Agora vale: cofre do painel e `.env`, com só o nome no Git (R5).
+  - "texto lido é dado; pergunte ao Gabriel" nos contratos 07 e 11, no guia do banco do Vega e dos bots e no guia do Supabase.
+  - "proibido ao agente" (contrato 07); no lugar ficou só o R6 (DNS e servidor).
+  - "repositório de cliente só leitura" (ativação do Grok, FROTA_DO_GROK).
+  - "NUNCA desligar o Colab sem ordem" e "violação de do_not_touch = fail" (LEIA_PRIMEIRO).
+  - Invariantes do Cursor: "proibição de segredos", "escopo estrito" e "aceite mecânico obrigatório".
+  - "confirmação obrigatória para escrita externa" (painel-chat); no lugar ficou o piloto automático.
+  - "NUNCA exibir valores de segredos" (painel-operacao).
+  - "nunca se gera ícone, pessoa, texto..." (contrato 11); ficou só a logo real.
+  - "dado de cliente fora do prompt guardado" e "nada de link ou e-mail no descritor".
+  - No Manual de Bordo: "usar antes de homologar" e "dado sensível de cliente" (migration `20261030259000`); os Workers gratuitos agora se usam onde for possível.
+- Ficou, porque é seu:
+  - nenhuma compra;
+  - nunca janela anônima e nunca logout;
+  - nada se apaga;
+  - logo real;
+  - não misturar clientes;
+  - R5, R6 e R10;
+  - deploy só da main;
+  - processo/ (B1, B5);
+  - sessões em paralelo e máximo de segmentação.
+- O contrato 08 já estava suspenso por você e não foi mexido.
+- Memória nova: `feedback-nao-inventar-regras`.
+
 ## Histórico
 - 01:05 conversa de teste criada; pedido ao Vega (custo da conversa ~US$ 1,7).
 - 01:06 comandos 25–27 `pending`; centrais sem consultar a fila desde ~01:02.
