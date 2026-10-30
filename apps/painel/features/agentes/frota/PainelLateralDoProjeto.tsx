@@ -31,6 +31,9 @@ export function PainelLateralDoProjeto({
 
   return (
     <aside className={estilos.painelLateral} aria-label={`Agentes do projeto ${planeta.nome}`}>
+      {/* Puxador da gaveta de baixo (visível apenas no celular) */}
+      <div className={estilos.puxadorGaveta} aria-hidden="true" />
+
       <header className={estilos.painelCabecalho}>
         <div>
           <span className={estilos.painelProjetoBadge}>Projeto em foco</span>

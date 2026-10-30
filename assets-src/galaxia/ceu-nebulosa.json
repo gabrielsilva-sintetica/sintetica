@@ -1,0 +1,38 @@
+{
+  "nome": "ceu-nebulosa",
+  "frente": "galaxia",
+  "descricao": "Camada intermediária do céu da galáxia: nebulosa violeta e lavanda em manchas largas, máximo 15% de cobertura, 2048x2048 emendável e transparente",
+  "classe": "textura-fundo-repetivel",
+  "dimensoes": "2048x2048",
+  "proporcao": "1:1",
+  "gerador": "antigravity",
+  "data": "2026-10-29",
+  "direcao_prompt_lens": {
+    "1_o_que_e": "Camada de nebulosa gasosa translúcida repetível sem emenda (seamless tileable) para o plano médio do fundo da galáxia de agentes, 2048x2048 transparente.",
+    "2_assunto": "Filamentos e nuvens gasosas etéreas de plasma cósmico com transição suave, ocupando no máximo 15% da área total.",
+    "3_composicao": "Manchas largas orgânicas distribuídas com periodicidade toroidal contínua, bordas difusas que desvanecem suavemente no vácuo transparente.",
+    "4_cenario_e_objetos": "Gases ionizados de alta dispersão, sem formas geométricas rígidas, 85% de espaço totalmente transparente.",
+    "5_luz_comportamento": "Fluorescência gasosa difusa e suave vinda de dentro da própria névoa cósmica, opacidade máxima de 45% nas cristas mais densas.",
+    "6_tratamento_hex": "Gradiente harmônico da marca Vega: centro lavanda #E9D5FF, corpo médio #C084FC e bordas profundas violeta #7C3AED dissolvendo em alfa zero.",
+    "7_registro": "Místico, cósmico de alto nível, sutil, atmosférico, nunca opaco nem sobrecarregado.",
+    "8_evitar": "Cobertura excessiva acima de 15%, emendas visíveis, cores saturadas fora da paleta (vermelhos, amarelos, verdes), bordas duras, opacidade 100%."
+  },
+  "bloco_marca": "Paleta Vega: #030305, #7C3AED, #C084FC, #E9D5FF, #B1AAE4, #F4F3F0. Tratamento elegante de ficção científica espacial precisa, sem ruído kitsch.",
+  "evitar_base": [
+    "CGI",
+    "cartoon",
+    "plastic texture",
+    "over-HDR",
+    "over-sharpening",
+    "text",
+    "watermark",
+    "logo",
+    "visible seams",
+    "repeated tiles",
+    "focal object",
+    "vignette",
+    "harsh edges",
+    "opaque background"
+  ],
+  "arquivo": "apps/painel/public/painel/galaxia/ceu/ceu-nebulosa.webp"
+}

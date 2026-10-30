@@ -52,6 +52,43 @@
   - `03-galaxia-cartao-flutuante-1440.png` (cartão flutuante do agente/lua).
   - `04-frota-por-projeto-1440.png` e `04-frota-por-projeto-375.png` (vista por projetos sem overflow horizontal).
 
+## Rodada 2 (Execução Paralela: Céu em Camadas, Ícones Vetoriais e Celular Refinado)
+Prompt de referência: `docs/diario/execucoes/D1c-prompt-antigravity-galaxia-rodada-2.md`.
+
+1. **Ícones Vetoriais das Peças (`apps/painel/components/pecas/IconeDaPeca.tsx`):**
+   - Vetores SVG precisos desenhados a partir das coordenadas oficiais de `docs/marca/vega-monograma.svg` e `docs/marca/vega-mascara.svg`:
+     - `sol`: núcleo com coroa cardeal e raios diagonais em lilás `#C084FC`.
+     - `estacao-de-batalha`: esfera com trincheira equatorial e monograma no prato do superlaser.
+     - `estacao-vega`: silhueta fiel da máscara do Vega, olhos/hangares e corte diagonal lilás.
+     - `estacao`: módulo central de máscara com painéis solares laterais em corte.
+     - `lua`: esfera lunar com crateras desenhando os pontos do monograma.
+     - `nave`: monograma do Vega deitado apontando para a direita com jato de propulsão iônica lilás.
+   - API: `<IconeDaPeca id={IdDaPeca} tamanho={number} />` em traço `currentColor` com destaque `#C084FC`.
+   - Aplicado no `MapaDeSistemas.tsx` (nos nós das estrelas e na legenda de peças) e no `CartaoFlutuante.tsx` (ao lado do nome do agente).
+   - Teste unitário aprovado em `apps/painel/tests/unit/icone-da-peca.test.tsx` cobrindo todos os 6 IDs e fallback.
+
+2. **Céu da Galáxia em Camadas com Paralaxe (`CeuDaGalaxia.tsx`):**
+   - 3 camadas WebP 2048×2048 perfeitamente emendáveis (seamless tileable) e transparentes geradas em `public/painel/galaxia/ceu/`:
+     - `ceu-fundo.webp`: poeira estelar fina e esparsa (paralaxe 0.15).
+     - `ceu-nebulosa.webp`: névoa de plasma violeta/lavanda cobrindo no máximo 15% (paralaxe 0.35).
+     - `ceu-perto.webp`: partículas hero pontuais com difração e halo (paralaxe 0.70).
+   - Componente `CeuDaGalaxia.tsx` movendo as camadas de forma desacoplada com GPU `transform: translate3d(...)`, custo zero quando parado.
+   - Integrado no `GalaxiaDaFrota.tsx` com apenas 2 linhas adicionadas. Suporte a `prefers-reduced-motion` com camadas paradas.
+
+3. **Conferência Mobile e Layout Refinado:**
+   - `CartaoFlutuante.tsx`: posicionado com clamp rígido para nunca vazar os limites da tela/container.
+   - `PainelLateralDoProjeto.tsx`: no mobile (375×812) vira bottom sheet drawer suave com puxador tátil (`.puxadorGaveta`).
+   - `MapaDeSistemas.tsx`: posições dos sistemas secundários a raio 280-340px, não sobrepondo o sol nem estações centrais.
+   - Script `capturar-galaxia-d1c.mjs` executado: 1440×900 e 375×812 gerados em `docs/diario/execucoes/capturas/d1c/` (`01-galaxia-geral`, `02-galaxia-planeta-foco`, `03-galaxia-cartao-flutuante`, `04-galaxia-mapa-sistemas`). Rolagem horizontal no mobile = 0px.
+
+4. **Descritores Prompt-Lens (`assets-src/galaxia/`):**
+   - `ceu-fundo.json`, `ceu-nebulosa.json` e `ceu-perto.json` seguindo os 8 blocos anatômicos, bloco de marca fixo e negativo base + cauda.
+
+5. **Verificações Finais:**
+   - Typecheck: 0 erros.
+   - Vitest: 348 testes passando em 30 arquivos.
+   - Build: produção 23/23 páginas estáticas compiladas com sucesso.
+
 ## Regras (do Gabriel; valem sempre)
 - **Identidade aplicada em tudo** (contrato 09):
   - preto, violeta e lilás como luz;

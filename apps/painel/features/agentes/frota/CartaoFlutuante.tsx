@@ -5,6 +5,7 @@
 // Tipografia: fonte de título (var(--font-display)), conciso, design dark glass com tokens do contrato 09.
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
+import { IconeDaPeca } from '../../../components/pecas/IconeDaPeca';
 import {
   FUNCAO_DO_PAPEL,
   NOME_DO_LUGAR,
@@ -44,12 +45,18 @@ export function CartaoFlutuante({
 
     // Se ultrapassar a margem direita do container, inverte para a esquerda
     if (left + cardRect.width > contRect.width - 12) {
-      left = Math.max(12, posicao.x - cardRect.width - 16);
+      left = posicao.x - cardRect.width - 16;
     }
     // Se ultrapassar a margem inferior, sobe
     if (top + cardRect.height > contRect.height - 12) {
-      top = Math.max(12, contRect.height - cardRect.height - 12);
+      top = posicao.y - cardRect.height - 12;
     }
+
+    // Clamp seguro para nunca vazar da tela / container em qualquer resolução (celular e desktop)
+    const maxLeft = Math.max(8, contRect.width - cardRect.width - 8);
+    const maxTop = Math.max(8, contRect.height - cardRect.height - 8);
+    left = Math.max(8, Math.min(left, maxLeft));
+    top = Math.max(8, Math.min(top, maxTop));
 
     setCoords({ left, top });
   }, [posicao, containerRef]);
@@ -58,6 +65,19 @@ export function CartaoFlutuante({
   const ferramenta = NOME_DO_TIPO[agente.tipo] ?? agente.tipo;
   const lugar = agente.onde ? (NOME_DO_LUGAR[agente.onde] ?? agente.onde) : null;
   const funcao = agente.papel ? FUNCAO_DO_PAPEL[agente.papel] : null;
+
+  // Identifica o tipo visual da peça no espaço (estação de batalha, estação ou lua)
+  const pecaTipo =
+    agente.papel === 'machine' ||
+    agente.papel === 'task_giver' ||
+    agente.papel === 'vega_chat' ||
+    agente.papel === 'vega_retro' ||
+    agente.papel === 'legacy' ||
+    (!agente.projeto && agente.tipo === 'grok')
+      ? 'estacao-de-batalha'
+      : agente.papel === 'task_bot' || agente.papel === 'task'
+        ? 'estacao'
+        : 'lua';
 
   return (
     <div
@@ -72,7 +92,10 @@ export function CartaoFlutuante({
           <LogoDoAgente tipo={agente.tipo} provedor={agente.provedor} tamanho={18} />
         </div>
         <div className={estilos.cartaoTitulos}>
-          <h4 className={estilos.cartaoNome}>{agente.nome}</h4>
+          <h4 className={estilos.cartaoNome}>
+            <IconeDaPeca id={pecaTipo} tamanho={14} style={{ marginRight: '6px', opacity: 0.9 }} aria-label={pecaTipo} />
+            {agente.nome}
+          </h4>
           <span className={estilos.cartaoSubtitulo}>
             {[ferramenta, papel].filter(Boolean).join(' · ')}
           </span>

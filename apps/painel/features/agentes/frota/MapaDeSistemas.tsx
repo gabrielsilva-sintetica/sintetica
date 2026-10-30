@@ -5,7 +5,7 @@
 // permitindo entrar em qualquer sistema com um toque.
 import React from 'react';
 import { ArrowLeft, Compass } from 'lucide-react';
-import { VegaMarca } from '@painel/vega';
+import { IconeDaPeca } from '../../../components/pecas/IconeDaPeca';
 import { ALTURA, CX, CY, LARGURA, type Sistema } from './galaxia';
 import estilos from './galaxia.module.css';
 
@@ -19,19 +19,20 @@ export function MapaDeSistemas({
   aoFechar: () => void;
 }) {
   // Posições harmoniosas para os sistemas no mapa da galáxia (1000x720)
+  // O sistema principal (0) fica no centro (CX, CY), e os secundários orbitam a 280-340px,
+  // nunca sobrepondo o sol central nem o raio das estações de batalha (raio 160px).
   const posicoes = React.useMemo(() => {
     const total = sistemas.length;
     return sistemas.map((s, i) => {
       if (i === 0) {
-        // Sistema principal levemente deslocado à esquerda ou centro
-        return { x: CX - 120, y: CY - 30, r: 42 };
+        return { x: CX, y: CY, r: 40 };
       }
-      const ang = ((i - 1) * (2 * Math.PI / Math.max(total - 1, 1))) - Math.PI / 4;
-      const dist = 260 + (i % 2) * 50;
+      const ang = ((i - 1) * (2 * Math.PI / Math.max(total - 1, 1))) - Math.PI / 3;
+      const dist = 280 + (i % 2) * 45;
       return {
         x: CX + dist * Math.cos(ang),
-        y: CY + dist * Math.sin(ang) * 0.75,
-        r: 34,
+        y: CY + dist * Math.sin(ang) * 0.72,
+        r: 32,
       };
     });
   }, [sistemas]);
@@ -46,6 +47,29 @@ export function MapaDeSistemas({
             {sistemas.length} sistemas solares na galáxia
           </span>
         </div>
+
+        {/* Legenda com os ícones vetoriais das peças por tipo */}
+        <div className={estilos.mapaLegenda} aria-label="Legenda das peças da frota">
+          <span className={estilos.mapaLegendaItem} title="Sol Vega (Centro do Sistema)">
+            <IconeDaPeca id="sol" tamanho={13} /> Sol
+          </span>
+          <span className={estilos.mapaLegendaItem} title="Estação de Batalha (Grok Bot central)">
+            <IconeDaPeca id="estacao-de-batalha" tamanho={13} /> Batalha
+          </span>
+          <span className={estilos.mapaLegendaItem} title="Estação Vega de Comando">
+            <IconeDaPeca id="estacao-vega" tamanho={13} /> Comando
+          </span>
+          <span className={estilos.mapaLegendaItem} title="Estação de Tarefa">
+            <IconeDaPeca id="estacao" tamanho={13} /> Estação
+          </span>
+          <span className={estilos.mapaLegendaItem} title="Lua de Agente">
+            <IconeDaPeca id="lua" tamanho={13} /> Lua
+          </span>
+          <span className={estilos.mapaLegendaItem} title="Nave de Rota">
+            <IconeDaPeca id="nave" tamanho={13} /> Nave
+          </span>
+        </div>
+
         <button
           type="button"
           className={estilos.mapaVoltar}
@@ -128,16 +152,12 @@ export function MapaDeSistemas({
                   );
                 })}
 
-                {/* Monograma Vega no sistema principal */}
-                {i === 0 ? (
-                  <foreignObject x={-14} y={-14} width={28} height={28} pointerEvents="none">
-                    <span className={estilos.mapaVegaLogo}>
-                      <VegaMarca modo="monograma" tamanho={24} decorativo brilho={false} />
-                    </span>
-                  </foreignObject>
-                ) : (
-                  <circle r={pos.r * 0.4} className={estilos.mapaEstrelaCentro} />
-                )}
+                {/* Ícones das peças no centro da estrela de cada sistema */}
+                <foreignObject x={-14} y={-14} width={28} height={28} pointerEvents="none">
+                  <span className={estilos.mapaVegaLogo}>
+                    <IconeDaPeca id={i === 0 ? 'sol' : 'planeta-1'} tamanho={i === 0 ? 24 : 18} />
+                  </span>
+                </foreignObject>
 
                 {/* Rótulo do sistema */}
                 <text y={pos.r + 28} className={estilos.mapaNomeSistema}>
