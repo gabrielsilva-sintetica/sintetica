@@ -41,6 +41,8 @@ function ferramenta<S extends z.ZodObject>(spec: {
   };
 }
 
+const porte = z.strictObject({ value: z.string().max(200), source: z.string().max(500).optional() });
+
 const esquemaCliente = z.strictObject({
   slug: slugCliente.optional().describe("chave do cliente; para cliente novo pode faltar se vier `name`"),
   name: z.string().min(1).max(160).optional(),
@@ -62,6 +64,27 @@ const esquemaCliente = z.strictObject({
   metadata: z.record(z.string(), z.unknown()).optional(),
   synced: z.boolean().optional().describe("true = você acabou de revisar o cliente (grava vega_synced_at = agora)"),
   drive_synced_at: dataIso.optional().describe('até quando a pasta do Drive já foi lida; use "now" depois de ler'),
+  legal_name: z.string().max(200).optional().describe("razão social"),
+  cnpj: z.string().max(120).optional().describe('CNPJ como texto livre; com dúvida, os dois separados por " ou " e a dúvida em metadata.cnpj_duvida'),
+  city: z.string().max(120).optional().describe("cidade (ex.: Nova Lima, Belo Horizonte)"),
+  region: z.string().max(120).optional().describe("bairro ou região (ex.: Vila da Serra), para a rota de visitas"),
+  size: z
+    .strictObject({ employees: porte, units: porte, revenue: porte })
+    .partial()
+    .optional()
+    .describe("porte: funcionários, unidades (lojas, quartos, membros) e faturamento público, cada um com a fonte"),
+  competitors: z
+    .array(z.strictObject({ name: z.string().max(160), url: z.string().max(500).optional() }))
+    .max(30)
+    .optional()
+    .describe("concorrentes com link"),
+  tools: z.array(z.string().min(1).max(80)).max(40).optional().describe("sistemas que a empresa já usa (Dito, Omnibees, RD Station...)"),
+  sources: z
+    .array(z.strictObject({ label: z.string().max(200).optional(), url: z.string().max(500) }))
+    .max(40)
+    .optional()
+    .describe("fontes que você relê na rotina diária (site, notícias, cadastro público)"),
+  researched_at: dataIso.optional().describe('data da última pesquisa; use "now" depois de reler as fontes'),
 });
 
 const esquemaNegocio = z.strictObject({
@@ -75,10 +98,13 @@ const esquemaNegocio = z.strictObject({
   priority: z.number().int().min(1).max(5).optional().describe("1 = mais alta"),
   ticket_cents: z.number().int().min(0).nullable().optional().describe("ticket em centavos de real (R$ 15.000,00 = 1500000)"),
   ticket_kind: z.enum(["one_off", "monthly", "yearly"]).optional().describe("projeto fechado, mensal ou anual"),
+  ticket_ref_min_cents: z.number().int().min(0).nullable().optional().describe("ticket de referência mínimo (estimativa), em centavos"),
+  ticket_ref_max_cents: z.number().int().min(0).nullable().optional().describe("ticket de referência máximo (estimativa), em centavos"),
+  decision_maker: z.string().max(200).optional().describe("quem decide (nome e cargo), separado dos contatos"),
   offer_md: md(20_000).optional().describe("o que a Sintetica oferece, por dor"),
   pains_md: md(20_000).optional().describe("dores do cliente"),
   next_step: z.string().max(300).optional(),
-  next_step_at: dataIso.optional(),
+  next_step_at: dataIso.optional().describe("prazo do próximo passo (o da primeira tarefa comercial); o cartão mostra atraso"),
   owner: z.string().max(80).optional(),
   source: z.string().max(160).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
@@ -115,9 +141,14 @@ export const CLIENTES: ToolDef[] = [
     name: "ver_clientes",
     class: "read",
     description:
-      "Lista os clientes da Sintetica (Carteira = status active; CRM = prospect): resumo, pasta do Drive, repositórios, projetos ligados, contagem e progresso das tarefas, tarefas comerciais abertas, última atividade e o negócio principal do CRM.",
-    schema: z.strictObject({ status: z.enum(["prospect", "active", "paused", "former"]).optional(), q: z.string().max(120).optional() }),
-    descrever: (a) => `Vendo clientes${a.status ? ` (${a.status})` : ""}`,
+      "Lista os clientes da Sintetica (Carteira = status active; CRM = prospect): resumo, cadastro (razão social, CNPJ, cidade, porte, concorrentes, ferramentas, fontes, data da pesquisa), pasta do Drive, repositórios, projetos ligados, contagem e progresso das tarefas, tarefas comerciais abertas, última atividade e o negócio principal do CRM. Filtra por cidade (`city`) e por ferramenta que a empresa usa (`tool`).",
+    schema: z.strictObject({
+      status: z.enum(["prospect", "active", "paused", "former"]).optional(),
+      q: z.string().max(120).optional().describe("busca em nome, resumo, setor, razão social e CNPJ"),
+      city: z.string().max(120).optional(),
+      tool: z.string().max(80).optional(),
+    }),
+    descrever: (a) => `Vendo clientes${a.status ? ` (${a.status})` : ""}${a.city ? ` em ${a.city}` : ""}${a.tool ? ` que usam ${a.tool}` : ""}`,
     async executar(ctx, a) {
       const data = await ctx.painel.ler("clients", a);
       return { data, origem: "ver_clientes", resumo: `${itens(data, "items")} cliente(s)` };
@@ -139,8 +170,13 @@ export const CLIENTES: ToolDef[] = [
     name: "ver_crm",
     class: "read",
     description:
-      "Mostra a esteira do CRM: cada negócio com etapa (inbound=Entrada, contacted=Em contato, follow_up=Follow-up, proposal=Em proposta, closed=Fechado), resultado, temperatura (cold/warm/hot), prioridade, ticket, dores, oferta, próximo passo, tarefas abertas e o cartão do cliente; mais as contagens e somas por etapa.",
-    schema: z.strictObject({ q: z.string().max(120).optional(), client: slugCliente.optional() }),
+      "Mostra a esteira do CRM: cada negócio com etapa (inbound=Entrada, contacted=Em contato, follow_up=Follow-up, proposal=Em proposta, closed=Fechado), resultado, temperatura (cold/warm/hot), prioridade, ticket combinado, ticket de referência (faixa estimada), quem decide, dores, oferta, próximo passo com prazo, tarefas abertas e o cartão do cliente (cidade e ferramentas); mais as contagens, a soma combinada e o potencial estimado por etapa. Filtra por `city` e `tool`.",
+    schema: z.strictObject({
+      q: z.string().max(120).optional(),
+      client: slugCliente.optional(),
+      city: z.string().max(120).optional(),
+      tool: z.string().max(80).optional(),
+    }),
     descrever: () => "Vendo a esteira do CRM",
     async executar(ctx, a) {
       const data = await ctx.painel.ler("crm", a);
@@ -151,7 +187,7 @@ export const CLIENTES: ToolDef[] = [
     name: "gravar_cliente",
     class: "internal_write",
     description:
-      "Cria ou atualiza um cliente (só os campos enviados mudam). Use para contexto, escopo e pesquisa em MD, contatos, pasta do Drive, repositórios e para ligar projetos do painel. Ao terminar uma revisão, mande `synced: true`; depois de ler o Drive, `drive_synced_at: \"now\"`.",
+      "Cria ou atualiza um cliente (só os campos enviados mudam). Use para contexto, escopo e pesquisa em MD, contatos, pasta do Drive, repositórios, para ligar projetos do painel e para o cadastro (razão social, CNPJ, cidade, região, porte com fonte, concorrentes, ferramentas, fontes). Ao terminar uma revisão, mande `synced: true`; depois de ler o Drive, `drive_synced_at: \"now\"`; depois de reler as fontes, `researched_at: \"now\"`. Listas (`competitors`, `tools`, `sources`) substituem a lista inteira: mande a lista completa.",
     schema: esquemaCliente,
     descrever: (a) => `Gravando o cliente ${a.slug ?? a.name ?? ""}`,
     async executar(ctx, a) {
@@ -163,7 +199,7 @@ export const CLIENTES: ToolDef[] = [
     name: "gravar_negocio_crm",
     class: "internal_write",
     description:
-      "Cria ou atualiza um negócio do CRM (por `id`, ou por `client` + `slug`/`title`). Etapa, temperatura, prioridade, ticket, dores, oferta e próximo passo. Fechar como ganho (`outcome: won` ou `stage: closed`) promove o cliente para a Carteira.",
+      "Cria ou atualiza um negócio do CRM (por `id`, ou por `client` + `slug`/`title`). Etapa, temperatura, prioridade, ticket combinado (`ticket_cents`), ticket de referência estimado (`ticket_ref_min_cents`/`ticket_ref_max_cents`, nunca misturado ao combinado), quem decide (`decision_maker`), dores, oferta, próximo passo e o prazo dele (`next_step_at`). Fechar como ganho (`outcome: won` ou `stage: closed`) promove o cliente para a Carteira.",
     schema: esquemaNegocio,
     descrever: (a) => `Gravando negócio do CRM${a.title ? `: ${a.title}` : ""}`,
     async executar(ctx, a) {
@@ -187,7 +223,7 @@ export const CLIENTES: ToolDef[] = [
     name: "ajustar_rotina",
     class: "internal_write",
     description:
-      "Cria ou ajusta uma rotina sua (o painel abre uma conversa com você no horário marcado, com o `prompt` como pedido): cadência (hourly, daily, weekly), horário de Brasília, dia da semana, ligar/desligar. Rotinas atuais: `clientes-diario` (Drive e repositórios dos clientes) e `crm-semanal` (pesquisa do CRM). Para ver todas, use sem mudar nada além do `slug`.",
+      "Cria ou ajusta uma rotina sua (o painel abre uma conversa com você no horário marcado, com o `prompt` como pedido): cadência (hourly, daily, weekly), horário de Brasília, dia da semana, ligar/desligar. Rotinas atuais: `clientes-diario` (Drive, repositórios e fontes dos clientes) e `crm-semanal` (pesquisa do CRM). Para ver todas, use sem mudar nada além do `slug`.",
     schema: esquemaRotina,
     descrever: (a) => `Ajustando a rotina ${a.slug}`,
     async executar(ctx, a) {

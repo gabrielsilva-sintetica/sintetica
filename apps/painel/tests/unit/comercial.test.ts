@@ -87,6 +87,16 @@ function cliente(slug: string, status: Cliente['status'], projeto?: string): Cli
     open_tasks: 0,
     last_activity: { id: 'x', kind: 'drive', title: 'Lido o Drive', created_at: dias(1), created_by: 'panel_agent' },
     deal: null,
+    legal_name: null,
+    cnpj: null,
+    cnpj_duvida: null,
+    city: null,
+    region: null,
+    size: { employees: null, units: null, revenue: null },
+    competitors: [],
+    tools: [],
+    sources: [],
+    researched_at: null,
   };
 }
 
