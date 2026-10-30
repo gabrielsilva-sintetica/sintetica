@@ -45,7 +45,7 @@ Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot
 - Modificações de **migrations, registros, env, banco, servidor, environment table** **nunca** deixam de ir para o push: isso pode derrubar sites e plataformas. **Sempre, absolutamente sempre**, push de toda modificação crítica.
 - Única exceção: o usuário **pedir explicitamente o contrário**.
 - Antes de dizer que terminou: `git status` (ver B4).
-- **Nunca** vai segredo no push (R5/R6: só nomes de variáveis).
+- Os valores de segredo ficam no cofre do painel e nos `.env`; o push leva os nomes das variáveis (R5/R6).
 
 ## R9 — Teste no final; push pedido não se recusa por "falta de teste"
 - O método é: executar tudo localmente → **no final das execuções** (pós-merge) rodar os testes (backend, integração, Docker, Fly…) → commit completo → push.
@@ -62,7 +62,7 @@ Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot
 
 ## R11 — Memórias do agente viram MD do projeto no fim de cada execução
 - Ao fim de **toda** execução (sessão, branch, packet, conversa longa), o agente salva **as memórias que aprendeu sobre o projeto** em um MD no **repositório do projeto que está sendo executado**: `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md` (modelo em `docs/memorias/_MODELO.md`) e acrescenta uma linha no índice `docs/memorias/README.md`.
-- Conteúdo: estado do projeto, decisões e o porquê, armadilhas e comandos que funcionaram, caminhos e contas usados (só nomes de variáveis, nunca valores: R5), **como continuar** (próximos passos exatos) e pendências. É o que o próximo agente e o Vega leem para continuar sem perguntar.
+- Conteúdo: estado do projeto, decisões e o porquê, armadilhas e comandos que funcionaram, caminhos e contas usados (acessos pelo rótulo do cofre do painel: R5), **como continuar** (próximos passos exatos) e pendências. É o que o próximo agente e o Vega leem para continuar sem perguntar.
 - Isso vale **além** do MD de execução, do Session End e dos MDs de continuidade: eles contam o que foi feito; a memória conta o que se aprendeu e como seguir.
 - No início de uma execução sobre um projeto, o agente (e o Vega) lê `docs/memorias/README.md` e as memórias mais recentes ligadas ao assunto.
 - **Como o Vega salva:** pelo terminal, no clone `/work/sintetica` (ou do projeto), grava o MD, commita e dá push direto na `main` (só arquivos de `docs/memorias/`) e registra o caminho na coleção `memorias` do Supabase. Memória nunca espera confirmação nem aprovação.

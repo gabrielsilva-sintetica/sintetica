@@ -10,7 +10,7 @@ import { repoDaChamada } from "./repo.ts";
 import { CLIENTES } from "./clientes.ts";
 import { WHATSAPP } from "./whatsapp.ts";
 import { CONVERSA } from "./conversa.ts";
-import { FROTA } from "./frota.ts";
+import { FROTA, MANUAL } from "./frota.ts";
 import { TERMINAL } from "./terminal.ts";
 import { DISTILLA } from "./distilla.ts";
 import { MEMORIA } from "./memoria.ts";
@@ -625,6 +625,8 @@ export const CATALOGO: readonly ToolDef[] = [
   ...MEMORIA,
   // C3: WhatsApp dos sócios e resumo comercial (no fim, pelo mesmo motivo)
   ...WHATSAPP,
+  // Manual de Bordo: camadas e quem faz o quê (no fim, pelo mesmo motivo)
+  ...MANUAL,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

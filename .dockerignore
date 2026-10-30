@@ -14,6 +14,9 @@
 !services/agente/tsconfig.build.json
 !services/agente/src
 !services/agente/scripts
+!services/agente/base/BASE.txt
+!services/agente/base/BASE.meta.json
+!services/agente/base/DISTILLA_BASE.txt
 !package.json
 !package-lock.json
 !apps/painel/package.json

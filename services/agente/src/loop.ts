@@ -53,7 +53,7 @@ export interface Dependencias {
 }
 
 // Lista de ferramentas calculada uma vez: mesma ordem e mesmos bytes em toda chamada (cache de prompt).
-const FERRAMENTAS = ferramentasParaApi();
+export const FERRAMENTAS = ferramentasParaApi();
 const AVISO_PERTO_DO_TETO = 0.8;
 
 export class ConversaOcupadaError extends Error {}
@@ -328,7 +328,12 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
       return;
     }
     await registrarCusto("manager", resposta, false);
-    dep.renovador?.usar("vega-manager", { model: manager.model, system: params.system as Anthropic.TextBlockParam[], tools: FERRAMENTAS });
+    // o mesmo prefixo da chamada (com as ferramentas do servidor quando a mensagem ligou web ou código)
+    dep.renovador?.usar(ferramentasDoTurno.length === FERRAMENTAS.length ? "vega-manager" : "vega-manager-servidor", {
+      model: manager.model,
+      system: params.system as Anthropic.TextBlockParam[],
+      tools: ferramentasDoTurno,
+    });
 
     trabalho.push({ role: "assistant", content: resposta.content });
     const usos = resposta.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");

@@ -109,4 +109,22 @@ describe('Frota do Grok pelo CLI (e2e contra o servidor falso)', () => {
     r = await a2a(['radio', 'gravar', '--json', '{"de":"vega"}'], { url, home });
     assert.strictEqual(r.code, 2);
   });
+  test('manual de bordo com filtro de camada', async () => {
+    const r = await a2a(['manual', '--camada', 'worker', '--status', 'homologado'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('list_manual_de_bordo').body.p, { camada: 'worker', status: 'homologado' });
+  });
+  test('acesso gravar, ler e listar (cofre do painel)', async () => {
+    let r = await a2a(['acesso', 'gravar', '--rotulo', 'deepseek-1', '--servico', 'DeepSeek', '--conta', 'x@y.z', '--senha', 's', '--usado-para', 'texto,pesquisa', '--tutorial', 'entrar pelo Google no perfil Gabriel pessoal'],
+      { url, home, extraEnv: { A2A_AGENT_SLUG: 'grok-machine' } });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('acesso_gravar').body.p, { rotulo: 'deepseek-1', servico: 'DeepSeek', conta: 'x@y.z', senha: 's', usado_para: 'texto,pesquisa', tutorial: 'entrar pelo Google no perfil Gabriel pessoal', por: 'grok-machine' });
+    r = await a2a(['acesso', 'ler', '--servico', 'Google'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('acesso_ler').body.p, { servico: 'Google' });
+    r = await a2a(['acesso', 'listar'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    r = await a2a(['acesso', 'ler'], { url, home });
+    assert.strictEqual(r.code, 2);
+  });
 });

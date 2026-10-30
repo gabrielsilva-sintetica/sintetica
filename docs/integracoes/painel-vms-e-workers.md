@@ -30,7 +30,7 @@ Entram os agentes da frota com `kind` em `cloud_vm` (a máquina do Grok), `curso
 | `host` | texto | onde roda (ex.: `grok-bot-vm-418548245`) |
 | `machine`, `gpu` | texto | máquina e GPU, quando o bot souber (ex.: `"Debian 13, 8 vCPU, 15 GiB"`, `"T4"`) |
 | `repo`, `branch` | texto | repositório (no Origin: `sintetica/sintetica`) e branch em uso (da última execução ou do registro) |
-| `account_label` | texto | rótulo da conta (nunca senha) |
+| `account_label` | texto | rótulo da conta (o acesso fica no cofre do painel) |
 | `parent` | `{slug, name, role}` | bot que opera a máquina |
 | `project` | `{slug, name}` | projeto (planeta) |
 | `last_run` | `{id, tool, state, summary, branch, started_at, ended_at, last_event_at, duration_min}` | última execução |

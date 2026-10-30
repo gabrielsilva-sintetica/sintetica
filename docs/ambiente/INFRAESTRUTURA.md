@@ -3,7 +3,7 @@
 ```
 Atualizado em: 2026-10-28
 Mantido por:   quem mexer na infraestrutura. Toda mudança: linha em MUDANCAS_INFRA.md + este arquivo + commit e push na hora.
-Regra de ouro: este arquivo diz QUEM, ONDE e COMO. Nunca o VALOR de senha, token ou chave.
+Regra de ouro: este arquivo diz QUEM, ONDE e COMO. Os valores de senha, token e chave ficam no cofre do painel (`painel.acessos`, `a2a acesso`) e nos `.env`.
 Estado hoje:   painel no ar (2026-10-28): banco no Supabase, backend no Fly, interface na Vercel.
 ```
 

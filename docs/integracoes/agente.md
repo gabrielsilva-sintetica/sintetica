@@ -206,3 +206,16 @@ Cinco ferramentas novas entram **no fim** do catálogo (as 31 anteriores ficam n
 - `anexos.ts` monta os blocos antes do texto: `image`/`document` por URL, `document` de texto com citações (até 400 mil caracteres; acima disso vai ao contêiner), e o resto pela Files API (`client.files.upload`, `expires_in_seconds` de 7 dias) com `container_upload`. Falha ao baixar ou subir vira `<anexo_indisponivel>` e o turno segue.
 - Ferramentas do servidor por turno: `web_search_20260209` + `web_fetch_20260209` com Web; `code_execution_20260521` com Código ou anexo no contêiner (e então as variantes básicas `web_search_20250305` + `web_fetch_20250910`). Se o histórico já tem bloco de servidor ou `container_upload`, a ferramenta é declarada de novo (a API exige). `pause_turn` já era tratado pelo laço.
 - O esforço da opção substitui o do modo (`esforcoDoManager`); trocar o esforço no meio da conversa invalida o cache das mensagens.
+
+## 16. Cache da BASE: congelada, renovada e retomada (2026-10-30)
+
+Diagnóstico em `painel.llm_usage`: a conversa nova regravava a BASE inteira (~190 mil tokens, ~US$ 1,50) em vez de lê-la do cache. Foram 15 chamadas frias, US$ 16,87 dos US$ 25,96 do dia 30/10.
+
+Causas e correções:
+- **A BASE mudava a cada deploy.** O Dockerfile remontava a BASE dos MDs atuais, e foram 38 deploys em 3 dias. Agora a BASE é versionada e congelada em `services/agente/base/` (ver o README de lá) e só muda com `npm run cache:atualizar` + commit.
+- **O renovador não segurava o cache.**
+  - Ele perdia o estado a cada reinício. Agora guarda em `/work/cache-do-vega.json` (volume) e `retomar()` volta a renovar depois do deploy, se o prefixo é o mesmo e o cache ainda está vivo.
+  - A renovação é sem saída (`max_tokens: 0`), com as ferramentas exatas da chamada real.
+  - A janela de uso passou de 3 h para 6 h: cada renovação custa ~US$ 0,04.
+- **Citações nos anexos.** Ligar citações invalida o cache do system. Os documentos anexados vão sem citações.
+- **O esforço não entra na chave do prefixo.** Testado em 30/10 no Opus 5.5: com `medium`, `high`, `low` e sem esforço, a mesma base foi lida do cache.

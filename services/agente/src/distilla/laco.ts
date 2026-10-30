@@ -161,6 +161,11 @@ export interface AmbienteDoDistilla {
 const TTL_DAS_VOLTAS = "5m" as const;
 
 /** [estável (ponto), volátil, PAPEL (ponto)]: 2 pontos aqui + o do pedido + o das voltas = 4. */
+/** O prefixo em cache do Distilla (modelo, system e ferramentas): o mesmo na chamada, na renovação e na retomada. */
+export function prefixoDoDistilla(base: string, ttl: "5m" | "1h"): { model: string; system: Anthropic.TextBlockParam[]; tools: Anthropic.Tool[] } {
+  return { model: MODELO, system: blocosDeSistema(base, ttl), tools: (FERRAMENTAS ??= ferramentasDoDistilla()) };
+}
+
 function blocosDeSistema(base: string, ttl: "5m" | "1h"): Anthropic.TextBlockParam[] {
   return blocosComPapel(base, PAPEL, ttl);
 }
@@ -259,7 +264,7 @@ async function rodarRodada(amb: AmbienteDoDistilla, pedido: PedidoAoDistilla, ro
       throw new ErroDeFerramenta(`O Distilla não conseguiu falar com a API do Claude: ${classificarErro(e).message}`);
     }
     await amb.registrarCusto(resposta);
-    amb.renovador?.usar("distilla", { model: MODELO, system: blocosDeSistema(amb.base, amb.cacheTtl), tools: FERRAMENTAS ?? undefined });
+    amb.renovador?.usar("distilla", prefixoDoDistilla(amb.base, amb.cacheTtl));
     msgs.push({ role: "assistant", content: resposta.content });
     const usos = resposta.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
 

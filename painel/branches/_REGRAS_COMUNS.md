@@ -31,7 +31,7 @@ Agente em nuvem (Cursor Cloud, VM do Colab): crie a branch a partir de `origin/m
 - Falha de ferramenta ou bloqueio: **avise na hora, em mensagem própria e em destaque**, e pare só aquele item. Se não consegue executar algo, diga o comando, onde rodar e para quê.
 - Ação manual não crítica que simplifica tudo (login, permissão, instalar CLI): peça ao Gabriel, com o passo mais simples.
 - Criar recurso externo (repositório, projeto no Supabase, app no Fly, projeto na Vercel, pasta no Drive): **pergunte a conta, confirme o nome e só então crie.** Aprovação de uma ação não vale para a seguinte.
-- Segredos nunca em MD, log, packet, evento, commit, URL ou chat; só nomes de variáveis. DNS e dados de servidor só por necessidade absoluta, com registro.
+- Acessos e segredos: no cofre do painel (`painel.acessos`) e nos `.env`; nos MDs, logs e commits, o nome da variável. DNS e dados de servidor só por necessidade absoluta, com registro.
 - Repositórios de cliente e de outros projetos (K2CON, Áurea, IOCUS, Veluna, etc.): **somente leitura**, e só quando o prompt mandar. O painel é da Sintetica: nada de cliente na interface, nos dados de exemplo nem nos testes.
 - Escreva em PT-BR, frases curtas, sem códigos internos de regra (diga a regra por extenso).
 - O que você não puder fazer por inteiro: **primeira linha em negrito e caixa alta** dizendo o que NÃO será feito; não faça a parte que sobra sem permissão.

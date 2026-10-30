@@ -36,7 +36,7 @@ Nada aqui precisa esperar o Gabriel. Descubra no próprio computador, registre n
 
 1. **Sistema operacional e pasta de trabalho:** veja onde o repositório está clonado e qual sistema roda. Registre na coleção `ambiente-do-grok` (chave `maquina`): sistema, pasta do repositório, pasta das worktrees (`<repo>-wt`).
 2. **CLIs e extensões:** rode `where`/`which` para `node`, `git`, `gh`, `claude`, `agy`, `cursor`/`agent`, `colab`, `wsl`, `python`, `uv`. Registre o que existe (versão) e o que falta (chave `ferramentas`).
-3. **Contas de IA (só rótulos, nunca senha):** liste as contas logadas (Claude, Cursor, Colab, Antigravity, GPT) e a ordem do rodízio que fizer sentido (da que tem mais cota para a que tem menos). Registre na coleção `contas-de-ia` (chave = rótulo) e use `a2a conta`/`a2a contas` conforme `rotinas/rodizio_contas.md`. Se não souber a ordem, comece pela ordem em que as contas aparecem logadas e avise no relatório de ativação.
+3. **Contas de IA (rótulo, conta e login; a senha vai para o cofre do painel com `a2a acesso gravar`):** liste as contas logadas (Claude, Cursor, Colab, Antigravity, GPT) e a ordem do rodízio que fizer sentido (da que tem mais cota para a que tem menos). Registre na coleção `contas-de-ia` (chave = rótulo) e use `a2a conta`/`a2a contas` conforme `rotinas/rodizio_contas.md`. Se não souber a ordem, comece pela ordem em que as contas aparecem logadas e avise no relatório de ativação.
 4. **Terminais:** use uma janela ou aba por agente observado e anote qual janela é de qual branch (chave `terminais`).
 5. Só peça ajuda ao Gabriel para o que exige o corpo dele: login com 2FA, consentimento de uma conta nova, instalar um programa que pede senha de administrador.
 

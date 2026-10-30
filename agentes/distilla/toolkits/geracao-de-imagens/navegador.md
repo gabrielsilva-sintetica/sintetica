@@ -13,7 +13,7 @@
 4. Compile o pedido num texto só (§3). Guarde o texto: ele vai no descritor.
 
 ## 1. Regras do navegador (valem nos dois sites)
-- **O login é do humano.** O agente nunca digita senha, não cria conta, não troca plano, não aceita termo e não compra.
+- **Logins no cofre do painel** (`a2a acesso`). Não troca plano, não aceita cobrança e não compra.
   Tela de login, verificação, termo ou plano: pare e peça ao humano.
 - **Cookie:** recuse o que não é essencial.
 - **Download:** só o que a tarefa gerou. Nada de outras conversas, histórico ou arquivos da conta.

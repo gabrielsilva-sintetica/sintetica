@@ -33,7 +33,7 @@ cargo test --workspace               # Rust (depois do merge da onda A)
 
 ## Regras que valem sempre
 - Os contratos de `painel/contratos/` são a verdade; mudar um é decisão do Gabriel.
-- **Nenhum segredo** em arquivo, log, commit, URL ou chat. Só nomes de variáveis, em `docs/ambiente/ENV_E_CHAVES.md`.
+- **Acessos e segredos** no cofre do painel (`painel.acessos`, `a2a acesso`) e nos `.env`; os nomes das variáveis em `docs/ambiente/ENV_E_CHAVES.md`.
 - Cada branch trabalha só nas próprias pastas, em um worktree; a `main` só recebe o merge.
 - Identificadores, rotas e JSON em inglês (snake_case); interface e documentos em PT-BR.
 - Texto completo das regras: `processo/` e `painel/branches/_REGRAS_COMUNS.md`.
