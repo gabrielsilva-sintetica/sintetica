@@ -116,6 +116,22 @@ O painel mede a velocidade real a partir do que os bots gravam: `GET /v1/painel/
   - Cursor: `via` (api, navegador, cli ou origin), `repo`, `branch`;
   - chat no navegador (worker): use `a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|claude_web|other --nome "<título do chat>" --url <guia> --navegador "<navegador e desktop>" --host <máquina>`. O comandante é você (ou `--comandante <slug>`). Mesmo título em outra guia vira outro worker. Feche com `--aposentar`.
 
+## 7c. GPT como agente de desktop (créditos do plano ChatGPT)
+O GPT entra na suíte de agentes de desktop, junto do Claude Code e do Antigravity, porque tem cota própria, o plano ChatGPT Plus da Sintetica. É execução a mais, sem gastar a cota dos outros coders.
+- **Na máquina do Grok (Linux):** o agente é o **Codex CLI** (`codex`), logado com a conta do ChatGPT (`codex login`, opção "Sign in with ChatGPT"). Não existe app de desktop do ChatGPT para Linux.
+  - Rode sempre numa worktree própria: `env -u OPENAI_API_KEY codex exec --full-auto "<tarefa>"`.
+  - O `env -u` é obrigatório: a `OPENAI_API_KEY` da máquina está sem crédito, e nada de comprar.
+- **No Windows ou no Mac (PC do Gabriel):** o app ChatGPT de desktop, quando estiver instalado.
+- **Para que usar:**
+  - transformações de arquivos pequenos (converter, recortar, redimensionar, comprimir imagem, renomear em lote, ajustar JSON, CSV ou SVG);
+  - scripts e códigos simples;
+  - revisão rápida;
+  - geração de imagem: pelo ChatGPT na web (worker `chatgpt_web`, faixa de peça elaborada do contrato 11), com o resultado trazido sem download (`imagens-do-gpt-sem-download`).
+  Código grande ou de arquitetura continua com o Claude Code.
+- **Registro na frota:** `a2a bot agente upsert --tipo gpt --onde cli --nome "<nome real da tarefa>" --ref <sessão do codex ou caminho da worktree> --conta chatgpt-sintetica --metadados '{"via":"codex"}'`. No app de desktop, use `--onde desktop_app` e `"via":"desktop"`.
+- **O resultado volta pelo GitHub** (branch própria, como os outros coders) ou como arquivo no Drive ou no bucket, com o link no banco.
+- **Cota acabou:** o Codex avisa o limite do plano. Grave `a2a conta estado chatgpt-sintetica limit_reached` e siga com outro agente; o Grok Machine faz o rodízio.
+
 ## 8. Regras que valem para todos os bots
 - **Sem travas (R10):** nada de confirmação, filtro, regra de aceite ou expiração de chave por conta própria. Comando do painel se executa até o fim.
 - **Pedido exato é pedido fechado:** faça o que o comando pediu.

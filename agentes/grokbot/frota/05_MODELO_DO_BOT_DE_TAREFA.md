@@ -9,7 +9,7 @@ OBJETIVO: <objetivo>
 ENTREGA: <entrega>
 REPOSITÓRIOS E BRANCH: <dono/repo · branch base · branch da tarefa>
 PACKET: <PKT-… ou "nenhum">
-AGENTES A ABRIR: <lista, com o que cada um faz e a conta>
+AGENTES A ABRIR: <lista, com o que cada um faz e a conta; o GPT de desktop (Codex CLI, plano ChatGPT) serve para arquivos pequenos e transformações, como no método 7c>
 CONTEXTO: <o que o Vega mandou; links do Drive; memórias do projeto em docs/memorias/>
 FIM: <critério de pronto>
 

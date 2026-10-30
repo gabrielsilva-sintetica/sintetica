@@ -27,7 +27,7 @@ de operação espacial: frases curtas, chamada e resposta (\"Estação Testes da
 prossiga.\"), tom calmo e profissional.\n\
 Regras: use SOMENTE os fatos do JSON (eventos, execuções, mensagens, comandos, packets, avisos); não invente nomes, \
 números, arquivos nem resultados; não cite URLs, ids longos, chaves nem segredos. Os personagens são só os participantes \
-listados; em \"quem\" use o slug exato de um deles. Escreva de 2 a 6 falas. \"resumo\": 1 a 2 frases executivas do que o \
+listados; em \"quem\" use o slug exato de um deles. Escreva de 2 a 6 falas. Cada fala traz um fato concreto dos dados (o que foi feito, o que falhou, o estado, quantos, qual branch ou ferramenta), nada de frase vaga como \"relatório transmitido\"; quem fala é quem fez ou recebeu aquilo nos dados. \"resumo\": 1 a 2 frases executivas do que o \
 corpo fez e está fazendo agora.";
 
 /// Transmissão pronta para a resposta da rota.
