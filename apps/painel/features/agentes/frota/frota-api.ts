@@ -326,25 +326,9 @@ export async function buscarMensagensDaConversa(conversa: string, signal?: Abort
  * frota não responde. Sem pai, sem projeto: cada agente aparece sozinho, com o nome e o estado reais.
  */
 export function frotaDosAgentes(agentes: { slug: string; kind: string; display_name: string; status: string; last_seen_at: string | null; current_step?: string | null }[]): Frota {
-  const projetosPadrao: ProjetoDaFrota[] = [
-    { slug: 'painel-a2a', nome: 'Painel A2A', tipo: 'internal' },
-    { slug: 'sintetica-engine', nome: 'Sintetica Multi-Agent Engine', tipo: 'product' },
-    { slug: 'k2con', nome: 'K2CON', tipo: 'client' },
-    { slug: 'aurea-custodia', nome: 'Áurea Custódia', tipo: 'client' },
-    { slug: 'valida-ai', nome: 'Valida AI', tipo: 'client' },
-    { slug: 'nexus-crm', nome: 'Nexus CRM', tipo: 'product' },
-    { slug: 'oraculo', nome: 'Oráculo Fiscal', tipo: 'client' },
-    { slug: 'sentinela', nome: 'Sentinela Infra', tipo: 'internal' },
-    { slug: 'quantum-mesh', nome: 'Quantum Mesh', tipo: 'product' },
-    { slug: 'atlas-bi', nome: 'Atlas BI', tipo: 'client' },
-    { slug: 'pulsar-pay', nome: 'Pulsar Pay', tipo: 'client' },
-    { slug: 'hyper-flow', nome: 'Hyper Flow', tipo: 'product' },
-  ];
-
   return {
-    agentes: agentes.map((a, i) => {
+    agentes: agentes.map((a) => {
       const ehCentral = ['grok-machine', 'grok-task-giver', 'grok-vega-chat', 'grok-vega-retro'].includes(a.slug);
-      const proj = !ehCentral && projetosPadrao.length > 0 ? projetosPadrao[i % projetosPadrao.length]! : null;
       return mapearAgente({
         slug: a.slug,
         kind: a.kind,
@@ -352,10 +336,10 @@ export function frotaDosAgentes(agentes: { slug: string; kind: string; display_n
         status: a.status,
         last_seen_at: a.last_seen_at,
         role: ehCentral ? a.slug.replace('grok-', '').replace(/-/g, '_') : a.kind === 'grok_bot' ? 'task_bot' : 'hosted',
-        project: proj ? { slug: proj.slug, name: proj.nome } : null,
+        project: null,
         current_run: a.current_step ? { state: 'working', summary: a.current_step } : null,
       });
     }),
-    projetos: projetosPadrao,
+    projetos: [],
   };
 }

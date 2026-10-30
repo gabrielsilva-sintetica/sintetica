@@ -26,6 +26,16 @@ describe('IconeDaPeca (D1c - Rodada 2)', () => {
     });
   });
 
+  it('cada peça tem desenho próprio e as com a marca trazem o monograma (4 traços)', () => {
+    const desenhos = ids.map((id) => render(<IconeDaPeca id={id} />).container.innerHTML);
+    expect(new Set(desenhos).size).toBe(ids.length);
+    for (const id of ['sol', 'estacao-de-batalha', 'estacao-vega'] as const) {
+      const { container } = render(<IconeDaPeca id={id} />);
+      const monograma = [...container.querySelectorAll('g')].find((g) => g.querySelectorAll('line').length === 4);
+      expect(monograma).toBeDefined();
+    }
+  });
+
   it('renderiza fallback para planetas e ids desconhecidos', () => {
     const { container } = render(<IconeDaPeca id="planeta-1" tamanho={20} />);
     const svg = container.querySelector('svg');

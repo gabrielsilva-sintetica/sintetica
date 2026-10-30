@@ -1,10 +1,12 @@
+# Céu da galáxia em três camadas emendáveis (2048 px, WebP transparente) gerado por código: poeira, nebulosa, partículas.
+# Uso: python scripts/pecas/gerar_ceu_camadas.py  (grava em apps/painel/public/painel/galaxia/ceu/; usado por CeuDaGalaxia.tsx)
 import math
 import os
 import random
 import numpy as np
 from PIL import Image
 
-OUT_DIR = r"C:\dev\Sintetica-wt\frota-antigravity\apps\painel\public\painel\galaxia\ceu"
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'apps', 'painel', 'public', 'painel', 'galaxia', 'ceu')
 os.makedirs(OUT_DIR, exist_ok=True)
 SIZE = 2048
 

@@ -8,6 +8,7 @@ Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 | `fonte_quadrada.py` | original do GPT (fundo preto, resolução cheia) → fonte 1080 para o Grok + imagem parada transparente + máscara do corpo, com o mesmo enquadramento; tira fragmentos soltos; `--disco` / `--sem-disco` separam peças da mesma folha |
 | `alfa.sh` | loop de fundo preto (Grok, Veo) → WebM VP9 com alfa de verdade; máscara de limpeza e máscara do corpo opcionais |
 | `maior_objeto.py` | mantém só o maior objeto de uma imagem já pronta (tira lasca de peça vizinha) e grava a máscara para o vídeo |
+| `gerar_ceu_camadas.py` | céu da galáxia em três camadas emendáveis (poeira, nebulosa, partículas) gerado por código, para a paralaxe do `CeuDaGalaxia` (Antigravity, rodada 2) |
 | `brandbook.py` | desenha a folha da marca do Vega (`docs/marca/brandbook-referencia.png`) que vai anexada nos pedidos ao GPT |
 
 ## Conexões

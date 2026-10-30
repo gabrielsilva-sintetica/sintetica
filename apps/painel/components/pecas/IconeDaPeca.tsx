@@ -7,238 +7,162 @@ export interface IconeDaPecaProps extends React.SVGProps<SVGSVGElement> {
   className?: string;
 }
 
-/**
- * Ícones vetoriais das peças da frota desenhados a partir das coordenadas exatas da marca Vega
- * (docs/marca/vega-monograma.svg e docs/marca/vega-mascara.svg).
- *
- * Traço principal em currentColor com o lilás #C084FC de destaque.
- * Legível e nítido de 12 a 32 px.
- */
-export function IconeDaPeca({
-  id,
-  tamanho = 20,
-  className,
-  style,
-  ...props
-}: IconeDaPecaProps) {
-  const estiloFinal: React.CSSProperties = {
-    display: 'inline-block',
-    verticalAlign: 'middle',
-    flexShrink: 0,
-    ...style,
-  };
+const LILAS = '#C084FC';
 
+// Monograma do Vega normalizado (0 a 1) a partir de docs/marca/vega-monograma.svg (viewBox 177 170 900 900):
+// barra, perna esquerda, perna direita, haste.
+const MONOGRAMA: [number, number, number, number][] = [
+  [0.251, 0.249, 0.748, 0.249],
+  [0.44, 0.33, 0.22, 0.745],
+  [0.559, 0.33, 0.781, 0.744],
+  [0.5, 0.442, 0.5, 0.751],
+];
+
+/** O monograma dentro de um quadrado de lado `l` com o canto em (x, y). */
+function Monograma({ x, y, l, cor = LILAS, traco = 1 }: { x: number; y: number; l: number; cor?: string; traco?: number }) {
+  return (
+    <g stroke={cor} strokeWidth={traco}>
+      {MONOGRAMA.map(([x1, y1, x2, y2], i) => (
+        <line key={i} x1={x + x1 * l} y1={y + y1 * l} x2={x + x2 * l} y2={y + y2 * l} />
+      ))}
+    </g>
+  );
+}
+
+/** Crateras em fileira ao longo de cada traço do monograma (a lua). */
+function MonogramaEmCrateras({ x, y, l }: { x: number; y: number; l: number }) {
+  const pontos = MONOGRAMA.flatMap(([x1, y1, x2, y2]) =>
+    [0, 0.5, 1].map((t) => [x + (x1 + (x2 - x1) * t) * l, y + (y1 + (y2 - y1) * t) * l] as const),
+  );
+  return (
+    <g fill={LILAS} stroke="none">
+      {pontos.map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r={0.75} />
+      ))}
+    </g>
+  );
+}
+
+function desenho(id: string) {
   switch (id) {
     case 'sol':
+      // O sol é o Vega: núcleo com o monograma e a coroa em volta
       return (
-        <svg
-          viewBox="0 0 24 24"
-          width={tamanho}
-          height={tamanho}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={className}
-          style={estiloFinal}
-          aria-hidden={props['aria-label'] ? undefined : true}
-          {...props}
-        >
-          {/* Núcleo do Sol Vega */}
-          <circle cx="12" cy="12" r="4.5" />
-          <circle cx="12" cy="12" r="1.5" fill="#C084FC" stroke="none" />
-          {/* Coroa solar cardeal */}
-          <line x1="12" y1="2.5" x2="12" y2="5" />
-          <line x1="12" y1="19" x2="12" y2="21.5" />
-          <line x1="2.5" y1="12" x2="5" y2="12" />
-          <line x1="19" y1="12" x2="21.5" y2="12" />
-          {/* Sinapses / raios diagonais com destaque lilás */}
-          <line x1="5.3" y1="5.3" x2="7" y2="7" stroke="#C084FC" strokeWidth="1.4" />
-          <line x1="17" y1="7" x2="18.7" y2="5.3" stroke="#C084FC" strokeWidth="1.4" />
-          <line x1="5.3" y1="18.7" x2="7" y2="17" stroke="#C084FC" strokeWidth="1.4" />
-          <line x1="17" y1="17" x2="18.7" y2="18.7" stroke="#C084FC" strokeWidth="1.4" />
-        </svg>
+        <>
+          <circle cx="12" cy="12" r="6.2" />
+          <Monograma x={8.4} y={8.6} l={7.2} traco={1.2} />
+          <g stroke={LILAS} strokeWidth="1.2">
+            <line x1="12" y1="1.8" x2="12" y2="3.8" />
+            <line x1="12" y1="20.2" x2="12" y2="22.2" />
+            <line x1="1.8" y1="12" x2="3.8" y2="12" />
+            <line x1="20.2" y1="12" x2="22.2" y2="12" />
+          </g>
+          <g strokeWidth="1">
+            <line x1="4.8" y1="4.8" x2="6.3" y2="6.3" />
+            <line x1="17.7" y1="6.3" x2="19.2" y2="4.8" />
+            <line x1="4.8" y1="19.2" x2="6.3" y2="17.7" />
+            <line x1="17.7" y1="17.7" x2="19.2" y2="19.2" />
+          </g>
+        </>
       );
-
     case 'estacao-de-batalha':
+      // Esfera com a trincheira equatorial e o monograma no prato do superlaser (em cima, à esquerda)
       return (
-        <svg
-          viewBox="0 0 24 24"
-          width={tamanho}
-          height={tamanho}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={className}
-          style={estiloFinal}
-          aria-hidden={props['aria-label'] ? undefined : true}
-          {...props}
-        >
-          {/* Esfera da Estação de Batalha (Grok Bot central) */}
-          <circle cx="12" cy="12" r="9" />
-          {/* Trincheira equatorial */}
-          <line x1="3.2" y1="12" x2="20.8" y2="12" strokeWidth="1" strokeDasharray="1.5 1.2" />
-          {/* Prato do superlaser com monograma do Vega */}
-          <circle cx="8" cy="8" r="3.2" strokeWidth="1.2" />
-          {/* Monograma do Vega dentro do prato em lilás */}
-          <line x1="6.5" y1="6.8" x2="9.5" y2="6.8" stroke="#C084FC" strokeWidth="0.9" />
-          <line x1="7.3" y1="7.4" x2="6.6" y2="9.3" stroke="#C084FC" strokeWidth="0.8" />
-          <line x1="8.7" y1="7.4" x2="9.4" y2="9.3" stroke="#C084FC" strokeWidth="0.8" />
-          <line x1="8" y1="7.8" x2="8" y2="9.3" stroke="#C084FC" strokeWidth="0.8" />
-        </svg>
+        <>
+          <circle cx="12" cy="12" r="9.2" />
+          <path d="M 2.9 12.8 Q 12 15.2 21.1 12.8" strokeWidth="1.1" stroke={LILAS} />
+          <circle cx="8.6" cy="7.9" r="3.4" strokeWidth="1.2" />
+          <Monograma x={6.3} y={5.7} l={4.6} traco={0.9} />
+          <line x1="15.6" y1="17.6" x2="16.8" y2="15.4" strokeWidth="1" stroke={LILAS} />
+        </>
       );
-
     case 'estacao-vega':
+      // Anel atravessado na diagonal pelo corte lilás, monograma no núcleo, hangares nas pontas da horizontal
       return (
-        <svg
-          viewBox="0 0 24 24"
-          width={tamanho}
-          height={tamanho}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={className}
-          style={estiloFinal}
-          aria-hidden={props['aria-label'] ? undefined : true}
-          {...props}
-        >
-          {/* Contorno da Máscara do Vega (geometria exata de vega-mascara.svg) */}
-          <path d="M 12 3.6 C 16.8 3.6 18.4 8.4 18.4 12 C 18.4 16.4 15.2 19.6 12 20.4 C 8.8 19.6 5.6 16.4 5.6 12 C 5.6 8.4 7.2 3.6 12 3.6 Z" />
-          {/* Fendas dos olhos / hangares */}
-          <line x1="8.4" y1="10.4" x2="10.4" y2="10.6" strokeWidth="1.2" />
-          <line x1="13.6" y1="10.6" x2="15.6" y2="10.4" strokeWidth="1.2" />
-          {/* Corte diagonal lilás da marca */}
-          <line x1="12.4" y1="7.2" x2="15.6" y2="13.6" stroke="#C084FC" strokeWidth="1.5" />
-        </svg>
+        <>
+          <circle cx="12" cy="12" r="8" />
+          <circle cx="12" cy="12" r="3.4" strokeWidth="1.2" />
+          <Monograma x={9.6} y={9.7} l={4.8} cor="currentColor" traco={0.9} />
+          <line x1="6.2" y1="4.4" x2="17.8" y2="19.6" stroke={LILAS} strokeWidth="2.2" />
+          <rect x="1.4" y="10.9" width="2.8" height="2.2" rx="1" strokeWidth="1.1" />
+          <rect x="19.8" y="10.9" width="2.8" height="2.2" rx="1" strokeWidth="1.1" />
+        </>
       );
-
     case 'estacao':
+      // Módulo octogonal com o escudo da máscara e o corte, dois painéis lilás inclinados, antenas
       return (
-        <svg
-          viewBox="0 0 24 24"
-          width={tamanho}
-          height={tamanho}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={className}
-          style={estiloFinal}
-          aria-hidden={props['aria-label'] ? undefined : true}
-          {...props}
-        >
-          {/* Painéis laterais em corte */}
-          <polygon points="2,8 7,10 7,14 2,12" strokeWidth="1.1" />
-          <polygon points="22,8 17,10 17,14 22,12" strokeWidth="1.1" />
-          {/* Conexões modulares */}
-          <line x1="7" y1="12" x2="8.8" y2="12" strokeWidth="1.2" />
-          <line x1="15.2" y1="12" x2="17" y2="12" strokeWidth="1.2" />
-          {/* Módulo central em forma de máscara */}
-          <path d="M 12 5.5 C 14.8 5.5 15.6 8.5 15.6 11.5 C 15.6 15 13.8 17.5 12 18.2 C 10.2 17.5 8.4 15 8.4 11.5 C 8.4 8.5 9.2 5.5 12 5.5 Z" strokeWidth="1.3" />
-          {/* Corte lilás no módulo */}
-          <line x1="12.2" y1="8" x2="14.4" y2="12.5" stroke="#C084FC" strokeWidth="1.3" />
-        </svg>
+        <>
+          <path d="M 9.6 7.6 L 14.4 7.6 L 16.4 9.6 L 16.4 14.4 L 14.4 16.4 L 9.6 16.4 L 7.6 14.4 L 7.6 9.6 Z" strokeWidth="1.3" />
+          <path d="M 12 9.4 C 13.5 9.4 14 10.6 14 11.7 C 14 13.1 13 14.2 12 14.6 C 11 14.2 10 13.1 10 11.7 C 10 10.6 10.5 9.4 12 9.4 Z" strokeWidth="1" />
+          <line x1="11.6" y1="10.6" x2="13" y2="12.6" stroke={LILAS} strokeWidth="1" />
+          <polygon points="1.8,4.6 4.4,4 6,19.4 3.4,20" stroke={LILAS} strokeWidth="1.1" />
+          <polygon points="22.2,4.6 19.6,4 18,19.4 20.6,20" stroke={LILAS} strokeWidth="1.1" />
+          <line x1="5.2" y1="12" x2="7.6" y2="12" strokeWidth="1.1" />
+          <line x1="16.4" y1="12" x2="18.8" y2="12" strokeWidth="1.1" />
+          <line x1="12" y1="7.6" x2="12" y2="3.6" strokeWidth="1" />
+          <line x1="12" y1="16.4" x2="12" y2="20.4" strokeWidth="1" />
+          <circle cx="12" cy="2.8" r="0.8" fill={LILAS} stroke="none" />
+          <circle cx="12" cy="21.2" r="0.8" fill={LILAS} stroke="none" />
+        </>
       );
-
     case 'lua':
+      // Lua com o monograma desenhado por crateras em fileira
       return (
-        <svg
-          viewBox="0 0 24 24"
-          width={tamanho}
-          height={tamanho}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={className}
-          style={estiloFinal}
-          aria-hidden={props['aria-label'] ? undefined : true}
-          {...props}
-        >
-          {/* Silhueta da Lua */}
-          <circle cx="12" cy="12" r="9" />
-          {/* Crateras que formam o monograma do Vega */}
-          {/* Barra superior */}
-          <circle cx="8" cy="8" r="0.9" fill="#C084FC" stroke="none" />
-          <circle cx="12" cy="8" r="0.9" fill="#C084FC" stroke="none" />
-          <circle cx="16" cy="8" r="0.9" fill="#C084FC" stroke="none" />
-          {/* Pernas do monograma em crateras contornadas */}
-          <circle cx="9.5" cy="12" r="1.1" strokeWidth="1" />
-          <circle cx="7.5" cy="15.5" r="1.3" strokeWidth="1" />
-          <circle cx="14.5" cy="12" r="1.1" strokeWidth="1" />
-          <circle cx="16.5" cy="15.5" r="1.3" strokeWidth="1" />
-          {/* Haste central em destaque lilás */}
-          <circle cx="12" cy="12.8" r="0.9" fill="#C084FC" stroke="none" />
-          <circle cx="12" cy="16" r="1" fill="#C084FC" stroke="none" />
-        </svg>
+        <>
+          <circle cx="12" cy="12" r="9.2" />
+          <MonogramaEmCrateras x={4.6} y={4.8} l={14.8} />
+        </>
       );
-
     case 'nave':
+      // Monograma deitado apontando para a direita: barra = asa da frente (vertical, à direita), pernas = asas
+      // traseiras abrindo em V para a esquerda com um motor em cada ponta, haste = fuselagem
       return (
-        <svg
-          viewBox="0 0 24 24"
-          width={tamanho}
-          height={tamanho}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={className}
-          style={estiloFinal}
-          aria-hidden={props['aria-label'] ? undefined : true}
-          {...props}
-        >
-          {/* Monograma do Vega deitado apontando para a direita */}
-          {/* Barra traseira vertical */}
-          <line x1="5" y1="6" x2="5" y2="18" strokeWidth="1.6" />
-          {/* Haste frontal da fuselagem apontando para a direita */}
-          <line x1="8.5" y1="12" x2="20" y2="12" strokeWidth="1.6" />
-          {/* Asas delta com ângulo das pernas do monograma */}
-          <line x1="6.8" y1="10.6" x2="15.5" y2="6.5" strokeWidth="1.4" />
-          <line x1="6.8" y1="13.4" x2="15.5" y2="17.5" strokeWidth="1.4" />
-          {/* Propulsão de plasma traseira em lilás */}
-          <line x1="2.2" y1="12" x2="5" y2="12" stroke="#C084FC" strokeWidth="2" />
-          {/* Corte lilás da cabine */}
-          <line x1="11.5" y1="10.2" x2="13.5" y2="13.8" stroke="#C084FC" strokeWidth="1.3" />
-        </svg>
+        <>
+          <line x1="18.4" y1="4.6" x2="18.4" y2="19.4" strokeWidth="1.6" />
+          <path d="M 6.4 12 L 20.4 12 L 22.4 12" strokeWidth="1.6" />
+          <line x1="15" y1="10.8" x2="6.2" y2="6" strokeWidth="1.4" />
+          <line x1="15" y1="13.2" x2="6.2" y2="18" strokeWidth="1.4" />
+          <g stroke={LILAS} strokeWidth="1.8">
+            <line x1="1.8" y1="6" x2="5" y2="6" />
+            <line x1="1.8" y1="18" x2="5" y2="18" />
+          </g>
+          <line x1="10" y1="12" x2="16" y2="12" stroke={LILAS} strokeWidth="1" />
+        </>
       );
-
     default:
-      // Fallback para planetas ou peças secundárias: esfera com anel
+      // Planetas e peças sem ícone próprio: esfera com anel
       return (
-        <svg
-          viewBox="0 0 24 24"
-          width={tamanho}
-          height={tamanho}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={className}
-          style={estiloFinal}
-          aria-hidden={props['aria-label'] ? undefined : true}
-          {...props}
-        >
+        <>
           <circle cx="12" cy="12" r="6" />
-          <ellipse
-            cx="12"
-            cy="12"
-            rx="10"
-            ry="3.4"
-            transform="rotate(-25 12 12)"
-            stroke="#C084FC"
-            strokeWidth="1.2"
-          />
-        </svg>
+          <ellipse cx="12" cy="12" rx="10" ry="3.4" transform="rotate(-25 12 12)" stroke={LILAS} strokeWidth="1.2" />
+        </>
       );
   }
+}
+
+/**
+ * Ícones vetoriais das peças da frota, desenhados como as peças estão na tela (public/painel/galaxia) e com o
+ * monograma nas coordenadas da marca (docs/marca). Traço em currentColor com o lilás de destaque; nítidos de 12 a 32 px,
+ * onde a imagem raster vira borrão (mapa de sistemas, cartão flutuante, legendas).
+ */
+export function IconeDaPeca({ id, tamanho = 20, className, style, ...props }: IconeDaPecaProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={tamanho}
+      height={tamanho}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0, ...style }}
+      aria-hidden={props['aria-label'] ? undefined : true}
+      data-icone={id}
+      {...props}
+    >
+      {desenho(id)}
+    </svg>
+  );
 }
