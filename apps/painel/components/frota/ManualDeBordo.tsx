@@ -40,7 +40,7 @@ function Ficha({ f }: { f: FichaDoManual }) {
     <article className={estilos.ficha} data-status={f.status} style={{ '--cor-da-camada': COR_DA_CAMADA[f.camada] } as React.CSSProperties}>
       <header className={estilos.fichaTopo}>
         <span className={estilos.fichaLogo}>
-          <LogoDoAgente tipo={f.tipo ?? 'other'} provedor={f.provedor} tamanho={20} />
+          <LogoDoAgente tipo={f.tipo ?? 'other'} provedor={f.slug === 'kaggle' ? 'kaggle' : f.provedor} tamanho={20} />
         </span>
         <span className={estilos.fichaNomes}>
           <strong>{f.nome}</strong>

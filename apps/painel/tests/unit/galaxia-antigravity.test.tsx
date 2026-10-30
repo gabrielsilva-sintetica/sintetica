@@ -115,8 +115,8 @@ describe('galáxia da frota: componentes de alto nível (D1b)', () => {
 
   it('G7: MapaDeSistemas exibe constelação estelar e permite navegar entre sistemas', () => {
     const sistemas = [
-      { nome: 'Sistema Sintetica', geo: geometria(), comandos: [], estacoes: [], planetas: [], sede: null },
-      { nome: 'Sistema 2', geo: geometria(), comandos: [], estacoes: [], planetas: [], sede: null },
+      { nome: 'Sistema Sintetica', geo: geometria(), comandos: [], estacoes: [], planetas: [], sede: null, especialistas: [] },
+      { nome: 'Sistema 2', geo: geometria(), comandos: [], estacoes: [], planetas: [], sede: null, especialistas: [] },
     ];
     const aoEscolher = vi.fn();
     const aoFechar = vi.fn();
