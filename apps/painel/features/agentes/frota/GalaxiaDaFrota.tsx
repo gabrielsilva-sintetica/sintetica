@@ -22,6 +22,8 @@ import { ehBot, ehCentral, NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type Age
 import { abrirConversaCom } from './FrotaPorProjeto';
 import { alcanceDasOrbitas, montarGalaxia, todosOsCorpos, type Formato, type Lua, type Planeta } from './galaxia';
 import { CartaoFlutuante } from './CartaoFlutuante';
+import { RadioDaGalaxia, ZOOM_DO_RADIO } from './RadioDaGalaxia';
+import type { Transmissao } from '../../../lib/radio';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
 import { CeuDaGalaxia } from './CeuDaGalaxia';
@@ -85,6 +87,7 @@ function Alvo({
     <g
       className={`${estilos.alvo} ${className ?? ''}`}
       data-status={a.status}
+      data-corpo={a.slug}
       role="button"
       tabIndex={0}
       aria-label={`${rotulo(a)}. Abrir conversa do Vega com ele`}
@@ -321,6 +324,8 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
 
   // G6: Cartão flutuante (fixo = escolhido no toque, com o botão de conversar)
   const [cartaoAtivo, setCartaoAtivo] = useState<{ a: AgenteDaFrota; pos: { x: number; y: number }; fixo?: boolean } | null>(null);
+  // o canal de rádio do corpo sob o cartão, de bem perto (RadioDaGalaxia)
+  const [radio, setRadio] = useState<{ t: Transmissao; noAr: boolean } | null>(null);
 
   // Vídeos: cada peça se pausa sozinha fora da tela (components/pecas/PecaVisual); aqui só o movimento reduzido.
   const containerRef = useRef<HTMLDivElement>(null);
@@ -880,8 +885,13 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             containerRef={containerRef}
             aoConversar={cartaoAtivo.fixo ? () => abrirConversaCom(cartaoAtivo.a, frota) : undefined}
             aoFechar={cartaoAtivo.fixo ? () => setCartaoAtivo(null) : undefined}
+            radio={radio && radio.t.slug === cartaoAtivo.a.slug ? radio : null}
+            dicaDoRadio={zoom < ZOOM_DO_RADIO ? `Chegue a ${ZOOM_DO_RADIO}x de zoom para ouvir o rádio dele` : null}
           />
         ) : null}
+
+        {/* Rádio: de bem perto, o canal do corpo abre e quem fala ganha um balão */}
+        <RadioDaGalaxia agente={cartaoAtivo?.a ?? null} zoom={zoom} containerRef={containerRef} aoTransmitir={setRadio} />
       </div>
 
       <p className={estilos.legenda}>

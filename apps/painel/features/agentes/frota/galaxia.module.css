@@ -1186,3 +1186,139 @@
     display: none;
   }
 }
+
+/* Rádio da galáxia: o boletim no cartão e o balão de quem fala, preso ao corpo (RadioDaGalaxia) */
+.cartaoRadio {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-left: 2px solid rgba(94, 234, 212, 0.6);
+  border-radius: 0 6px 6px 0;
+  background: rgba(20, 184, 166, 0.1);
+  font-size: 12px;
+  line-height: 1.4;
+  color: #ccfbf1;
+}
+.cartaoRadio strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5eead4;
+}
+.cartaoRadio[data-no-ar] strong svg {
+  animation: radioPisca 1.1s ease-in-out infinite;
+}
+.cartaoDicaRadio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3, rgba(244, 243, 240, 0.55));
+}
+.balaoDoRadio {
+  position: absolute;
+  z-index: 6;
+  max-width: min(300px, 70%);
+  padding: 8px 11px 9px;
+  border: 1px solid rgba(94, 234, 212, 0.45);
+  border-radius: 10px;
+  background: rgba(6, 12, 22, 0.88);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 0 1px rgba(94, 234, 212, 0.08), 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(45, 212, 191, 0.18);
+  color: #e6fffb;
+  font-size: 12.5px;
+  line-height: 1.42;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: balaoEntra 0.22s ease-out;
+}
+.balaoDoRadio[data-lado='direita'] {
+  transform: translate(-88%, -100%);
+}
+.balaoDoRadio[data-lado='esquerda'] {
+  transform: translate(-12%, -100%);
+}
+.balaoDoRadio::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid rgba(94, 234, 212, 0.45);
+  border-bottom: 1px solid rgba(94, 234, 212, 0.45);
+  background: rgba(6, 12, 22, 0.95);
+  transform: translateX(-50%) rotate(45deg);
+}
+.balaoDoRadio[data-lado='direita']::after {
+  left: 88%;
+}
+.balaoDoRadio[data-lado='esquerda']::after {
+  left: 12%;
+}
+.balaoQuem {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5eead4;
+}
+.balaoQuem svg {
+  align-self: center;
+  animation: radioPisca 1.1s ease-in-out infinite;
+}
+.balaoQuem small {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: rgba(204, 251, 241, 0.6);
+  text-transform: none;
+}
+.balaoTexto {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.balaoPassos {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+}
+.balaoPassos i {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(94, 234, 212, 0.25);
+}
+.balaoPassos i[data-no-ar] {
+  background: #5eead4;
+  box-shadow: 0 0 6px #5eead4;
+}
+@keyframes radioPisca {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes balaoEntra {
+  from {
+    opacity: 0;
+    margin-top: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .balaoDoRadio,
+  .balaoQuem svg,
+  .cartaoRadio[data-no-ar] strong svg {
+    animation: none;
+  }
+}
