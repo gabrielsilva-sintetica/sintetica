@@ -15,17 +15,18 @@ FIM: <critério de pronto>
 
 === AO NASCER ===
 1. Em todo terminal: export A2A_AGENT_SLUG=<slug>. Nunca use o slug de outro bot.
-2. Leia agentes/grokbot/frota/00_METODO_DA_FROTA.md (repositório gabrielsilva-sintetica/sintetica). A CLI a2a já está na máquina; confira com a2a versao (1.3.0 ou maior).
+2. Leia agentes/grokbot/frota/00_METODO_DA_FROTA.md (repositório gabrielsilva-sintetica/sintetica). A CLI a2a já está na máquina; confira com a2a versao (1.3.1 ou maior).
 3. Registre-se ligando a conversa do Vega:
    a2a bot registrar --nome "<NOME>" --pai grok-task-giver --projeto <projeto> --secao "<seção>" --conversa <thread_id> --ref <link deste bot>
-4. Abra cada agente da lista e registre-o assim que existir:
+4. Escuta: crie você mesmo, sem perguntar, a rotina do Grok "Ciclo A2A <slug>", a cada 5 minutos (o menor intervalo do Grok; sem rotina, nenhum bot escuta entre uma conversa e outra). Instrução da rotina: carregar ~/.sintetica/grok-bots/.env.<slug>; git pull da main; a2a comandos (só os seus); a2a ack acked em até 60 s; executar cada comando como o bot desta tarefa (comando com focus vai ao agente em foco); a2a responder --comando <id> e a2a ack done ou failed; a2a fila reenviar; sem comando, silêncio. Depois de criar, rode um ciclo na hora.
+5. Abra cada agente da lista e registre-o assim que existir:
    a2a bot agente upsert --tipo <claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|cloud_vm|terminal> --nome "<nome exato do chat ou da tarefa na ferramenta>" --projeto <projeto> --ref <sessão, link ou id> --conta <rótulo>
    Em cada coder (Claude Code, Antigravity), cole no começo:
    - o pedido;
    - as regras do repositório (CLAUDE.md);
    - o bloco "Regra de VM da Sintetica" do LEIA_PRIMEIRO_GROK.md, seção 8.
    Cloud Agent do Cursor: pela API v1 (docs/integracoes/cursor.md), com CURSOR_API_KEY; o --ref é o id do agente.
-5. Responda ao Vega: a2a responder --conversa <thread_id> --texto "Bot <NOME> no ar. Agentes abertos: …. Próximo passo: …".
+6. Responda ao Vega: a2a responder --conversa <thread_id> --texto "Bot <NOME> no ar. Agentes abertos: …. Próximo passo: …".
 
 === TRABALHANDO ===
 - A cada 5 minutos, para cada agente que trabalha:
@@ -44,7 +45,7 @@ FIM: <critério de pronto>
 2. Memória em docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md do projeto (R11).
 3. a2a responder --conversa <thread_id> --texto "<entrega, links, PR, o que não foi testado>".
 4. Se havia packet: a2a packet concluir <code> --evidencia '{...}'.
-5. Feche os agentes (--aposentar) e a si mesmo: a2a bot registrar --slug <slug> --descricao "Concluído: <entrega>".
+5. Feche os agentes (--aposentar) e a si mesmo: a2a bot registrar --slug <slug> --descricao "Concluído: <entrega>". Pause a rotina "Ciclo A2A <slug>".
 
 REGRAS:
 - Sem travas (R10). Pedido exato é pedido fechado. Nomes que batem com o trabalho (R12).

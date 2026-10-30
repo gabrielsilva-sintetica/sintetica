@@ -20,7 +20,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.3.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.3.1)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -280,11 +280,15 @@ async function handleProgresso(flags) {
 }
 
 async function handleComandos(flags) {
-  let afterSeq = flags['after-seq'] !== undefined
-    ? Number(flags['after-seq'])
-    : readCursor(config.statePath);
   const limit = flags.limit ? Number(flags.limit) : 20;
   const targetAgent = flags.agent || config.agentSlug;
+  // Cada bot tem o próprio cursor (state.<slug>.json), inclusive quando lê por outro com --agent.
+  const statePath = targetAgent === config.agentSlug || process.env.A2A_STATE_PATH
+    ? config.statePath
+    : path.join(config.configDir, `state.${targetAgent}.json`);
+  let afterSeq = flags['after-seq'] !== undefined
+    ? Number(flags['after-seq'])
+    : readCursor(statePath);
 
   if (flags.esperar) {
     console.log(`[a2a] Iniciando escuta de comandos para '${targetAgent}' (after_seq=${afterSeq}, intervalo=10s)... Pressione Ctrl+C para parar.`);
@@ -296,7 +300,7 @@ async function handleComandos(flags) {
             console.log(JSON.stringify(cmd, null, 2));
             if (cmd.seq && cmd.seq > afterSeq) {
               afterSeq = cmd.seq;
-              saveCursor(config.statePath, afterSeq);
+              saveCursor(statePath, afterSeq);
             }
           }
         }
@@ -310,7 +314,7 @@ async function handleComandos(flags) {
     if (Array.isArray(commands) && commands.length > 0) {
       const maxSeq = Math.max(...commands.map(c => c.seq || 0));
       if (maxSeq > afterSeq) {
-        saveCursor(config.statePath, maxSeq);
+        saveCursor(statePath, maxSeq);
       }
     }
     console.log(JSON.stringify(commands, null, 2));
@@ -486,7 +490,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.3.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.3.1 (Sintetica A2A)');
     process.exit(0);
   }
 

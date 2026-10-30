@@ -21,7 +21,7 @@ As outras seções do Grok são uma por projeto, criadas pelo Gabriel; o Grok n�
 - terminais;
 - agentes de navegador: Grok, Gemini, ChatGPT e Claude na web.
 
-Cada agente operado é registrado no painel com o bot como pai. O **`grok-bot-1`** (`legacy`) é o bot de antes da frota. Ele recebe o que for para um bot central que ainda não se registrou, e o comando diz a ele qual papel fazer.
+Cada agente operado é registrado no painel com o bot como pai. O **Cobaia** (`grok-bot-1`, `legacy`) é o bot de testes da frota: mande a ele os testes de ponta a ponta. Também é a reserva. Ele recebe o que for para um bot central que ainda não se registrou, e o comando diz a ele qual papel fazer.
 
 **Agentes de navegador são computação barata.** Grok, Gemini, ChatGPT e Claude na web têm cota própria, separada das horas e créditos dos coders (Claude Code, Antigravity). Use-os para:
 - geração de imagem e vídeo (contrato 11);

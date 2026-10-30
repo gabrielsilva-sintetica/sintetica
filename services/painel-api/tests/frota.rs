@@ -249,3 +249,29 @@ async fn aviso_de_atualizacao_do_vega_retro() {
     let (st, _) = api.post("notices", json!({ "kind": "festa" }), None).await;
     assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
 }
+
+/// Testes da frota (2026-10-30): o nome guardado é o nome real. Hífen dentro do nome (hostname da VM) não é separador,
+/// e nome sem prefixo de ferramenta fica exatamente como veio; o prefixo "Cursor · " sai.
+#[tokio::test]
+async fn nomes_da_frota_sem_cortar_hifen() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let projeto = format!("proj-nomes-{s}");
+    api.projeto(&projeto).await;
+    let bot = format!("bot-nomes-{s}");
+    rpc(&api, "register_grok_bot", json!({ "slug": bot, "name": "Testes da frota", "parent": "grok-task-giver",
+        "project": projeto })).await;
+
+    let vm = rpc(&api, "upsert_hosted_agent", json!({ "bot": bot, "kind": "cloud_vm",
+        "name": "grok-bot-vm-418548245", "project": projeto, "external_ref": "grok-bot-vm-418548245" })).await;
+    let cursor = rpc(&api, "upsert_hosted_agent", json!({ "bot": bot, "kind": "cursor_cloud",
+        "name": "Cursor · Readme repository overview", "project": projeto, "external_ref": "bc-teste" })).await;
+
+    let (st, f) = tela(&api, Method::GET, &format!("fleet?project={projeto}"), None).await;
+    assert_eq!(st, StatusCode::OK, "{f}");
+    let nome = |slug: &str| {
+        f["items"].as_array().unwrap().iter().find(|i| i["slug"] == slug).map(|i| i["name"].clone()).unwrap()
+    };
+    assert_eq!(nome(vm["slug"].as_str().unwrap()), "grok-bot-vm-418548245");
+    assert_eq!(nome(cursor["slug"].as_str().unwrap()), "Readme repository overview");
+}

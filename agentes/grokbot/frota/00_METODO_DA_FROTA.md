@@ -20,7 +20,7 @@ Cada bot e cada agente é uma linha própria no Supabase, com nome, projeto, ond
 | **VEGA Chat** | `grok-vega-chat` | `vega_chat` | `ask`: pergunta fechada | Agente secundário do Vega dentro da máquina: lê terminais, execuções, outros bots e navegadores, e responde com evidência. |
 | **VEGA Retro** | `grok-vega-retro` | `vega_retro` | `self_update`: mudança no Vega, no painel, no Grok ou nos agentes | Abre o coder certo (Claude Code, Antigravity), faz a mudança numa branch `retro/<assunto>` e publica. Avisa todos antes (`a2a aviso update_started`) e depois (`a2a aviso update_done`). |
 
-O **`grok-bot-1`** é o bot de antes da frota (`legacy`). Enquanto um central não se registrar, os pedidos daquele papel caem nele, e o comando diz: "O bot central … ainda não se registrou: faça o papel dele".
+O **Cobaia** (`grok-bot-1`, papel `legacy`; no Grok, "A2A Tester") é o bot de testes da frota: recebe os testes de ponta a ponta. Também é a reserva: enquanto um central não se registrar, os pedidos daquele papel caem nele, e o comando diz: "O bot central … ainda não se registrou: faça o papel dele".
 
 ## 3. O fluxo de uma tarefa (ordem fixa)
 ```
@@ -41,6 +41,8 @@ Gabriel ── conversa ──> Vega (painel)
 **Identidade.** Cada bot tem o próprio slug em `A2A_AGENT_SLUG`. O Gabriel entrega aos centrais o arquivo `.env.<slug>`; os bots de tarefa recebem o slug do Task Giver.
 - Rode `export A2A_AGENT_SLUG=<seu-slug>` no começo de **cada** terminal que você usar.
 - Com o slug errado, você lê os comandos de outro bot e assina o que outro fez.
+
+**Escuta (rotina do Grok).** Um Grok Bot só age quando alguém fala com ele ou quando uma rotina o acorda. Por isso todo bot (central ou de tarefa) cria, na primeira sessão e sem perguntar, a rotina "Ciclo A2A <slug>" a cada 5 minutos, que roda `a2a comandos` e trata o que chegou. Sem a rotina, o comando fica `pending` para sempre. O `grok-bot-1` já tinha a dele; os 4 centrais só ganharam a sua em 2026-10-30. Todos os bots dividem a mesma máquina (`grok-bot-vm-418548245`) e o mesmo `~/.a2a`; desde a CLI 1.3.1 o cursor de comandos é por bot (`~/.a2a/state.<slug>.json`).
 
 **Ida (painel → bot).** O painel grava um comando em `painel.commands` para o seu slug. Você o lê com `a2a comandos` (só os seus). O comando de conversa é `send_message` e traz:
 - `text`: o **pré-prompt** do painel (a quem levar, como responder, o id do comando) mais o pedido;
