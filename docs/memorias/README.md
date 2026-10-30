@@ -5,6 +5,7 @@
 ## Índice (mais recente primeiro; uma linha por memória)
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
+| 2026-10-30 | claude-code | Cache da BASE entre conversas (lista de ferramentas fixa), Sonnet 5.5 alto no chat, Haiku para leituras e documentos, Opus só no complexo, Distilla pelo Diretor em várias frentes | `2026-10-30--claude-code--cache-e-modelos-do-vega.md` |
 | 2026-10-30 | claude-code | Distilla: repositório de front-end fundido em `agentes/distilla`, agente na API do Claude com polimento 5x, máscara do Vega e cartão do subagente no chat, logo pelo link compartilhado do GPT, toolkits como pacote | `2026-10-30--claude-code--distilla.md` |
 | 2026-10-30 | claude-code | Testes da frota: centrais escutam por rotina de 5 min, CLI 1.3.1 (cursor por bot), Privacy Mode do Cursor, Cloud Agents em incidente do Cursor, uma máquina só para a frota, Cobaia (grok-bot-1) fora do fluxo, nomes com hífen | `2026-10-30--claude-code--testes-da-frota.md` |
 | 2026-10-29 | claude-code | Distilla (subagente de front-end do Vega): a fusão do `aprendizado-frontend` não foi feita, só a fase 1; vira a T14, último da fila do D1 | `2026-10-29--claude-code--distilla-fusao-pendente.md` |
