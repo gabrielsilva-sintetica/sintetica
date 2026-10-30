@@ -21,6 +21,8 @@ WORKDIR /repo/services/agente
 COPY services/agente/tsconfig.json services/agente/tsconfig.build.json ./
 COPY services/agente/src ./src
 COPY services/agente/scripts ./scripts
+# C4: o gerador dos documentos comerciais e importado por src/tools/propostas.ts (tipos e compilacao)
+COPY services/agente/propostas ./propostas
 RUN npm run build && npm run base:build
 
 FROM node:24-slim AS runtime
