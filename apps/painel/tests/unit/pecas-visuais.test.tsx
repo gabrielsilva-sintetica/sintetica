@@ -67,7 +67,8 @@ describe('PecaNoSvg', () => {
     movimentoReduzido(false);
     const c = noSvg(<PecaNoSvg id="nave" x={0} y={0} largura={20} parada />);
     expect(c.querySelector('video')).toBeNull();
-    expect(c.querySelector('image')?.getAttribute('href')).toBe(peca('nave').imagem);
+    // pequena na tela (20 unidades): a versão de 256 px
+    expect(c.querySelector('image')?.getAttribute('href')).toBe('/painel/galaxia/mini/nave.webp');
   });
 
   it('peça sem loop: imagem', () => {
@@ -84,5 +85,21 @@ describe('PecaNoSvg', () => {
     const c = noSvg(<PecaNoSvg id="estacao-de-batalha" x={0} y={0} largura={100} />);
     expect(c.querySelector('video')).toBeNull();
     expect(c.querySelector('image')?.getAttribute('data-peca')).toBe('estacao-de-batalha');
+  });
+});
+
+describe('nível de detalhe das peças', () => {
+  it('longe usa a imagem pequena da galáxia; de perto, a cheia; fora da galáxia, sempre a cheia', async () => {
+    const { imagemParaOTamanho } = await import('../../components/pecas/PecaVisual');
+    expect(imagemParaOTamanho('/painel/galaxia/planeta-k2con.webp', 90)).toBe('/painel/galaxia/mini/planeta-k2con.webp');
+    expect(imagemParaOTamanho('/painel/galaxia/planeta-k2con.webp', 400)).toBe('/painel/galaxia/planeta-k2con.webp');
+    expect(imagemParaOTamanho('/painel/clientes/x.webp', 50)).toBe('/painel/clientes/x.webp');
+  });
+
+  it('toda imagem da galáxia tem a versão pequena', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const pasta = path.resolve(__dirname, '../../public/painel/galaxia');
+    for (const f of fs.readdirSync(pasta).filter((n) => n.endsWith('.webp'))) expect(fs.existsSync(path.join(pasta, 'mini', f))).toBe(true);
   });
 });

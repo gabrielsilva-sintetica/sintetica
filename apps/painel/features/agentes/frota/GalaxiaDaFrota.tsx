@@ -10,7 +10,7 @@
 // conversar) e o segundo abre a conversa; no mouse, passar mostra e clicar abre. Passar ou focar um planeta acende a rota
 // das naves e a linha de comando dos bots centrais que trabalham nele. No celular e no tablet em pé o desenho fica em pé
 // (formato retrato).
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
 import { abrirVega } from '../../../lib/foco-do-vega';
 import { tocarSom, type SomDaPlataforma } from '../../../lib/sons';
@@ -28,7 +28,7 @@ import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
 import { CeuDaGalaxia } from './CeuDaGalaxia';
 import estilos from './galaxia.module.css';
-import { PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
+import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
@@ -231,8 +231,10 @@ function PlanetaDoProjeto({
   const apagado = foco !== null && foco !== p.chave;
   const focado = foco === p.chave;
   const quantos = todosOsCorpos(p.luas).length;
+  const nivel = useContext(NivelDeDetalheContexto);
 
   return (
+    <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
     <g
       transform={`translate(${p.x} ${p.y})`}
       className={`${estilos.planeta} ${apagado ? estilos.apagado : ''} ${focado ? estilos.focado : ''} ${p.vazio ? estilos.vazio : ''}`}
@@ -280,6 +282,7 @@ function PlanetaDoProjeto({
         {curto(p.nome, 24)}
       </text>
     </g>
+    </NivelDeDetalheContexto.Provider>
   );
 }
 
@@ -329,7 +332,9 @@ function SedeDaSintetica({
   const focado = foco === sede.chave;
   const apagado = foco !== null && !focado;
   const quantos = todosOsCorpos(sede.luas).length;
+  const nivel = useContext(NivelDeDetalheContexto);
   return (
+    <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
     <g transform={`translate(${sede.x} ${sede.y})`} className={`${estilos.sede} ${apagado ? estilos.apagado : ''}`} data-ativo={sede.ativo}>
       <line x1={0} y1={0} x2={sol.x - sede.x} y2={sol.y - sede.y} className={estilos.feixeDaSede} data-fluxo={sede.fluxo ?? undefined} />
       <circle r={sede.orbitaDosServicos} className={estilos.trilhaDaLua} />
@@ -377,6 +382,7 @@ function SedeDaSintetica({
         Sede da Sintetica
       </text>
     </g>
+    </NivelDeDetalheContexto.Provider>
   );
 }
 
@@ -477,12 +483,31 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     const r = svgRef.current?.getBoundingClientRect();
     return r && r.width > 0 ? r.width / geo.largura : 1;
   }, [geo.largura]);
+  // nível de detalhe: px de tela por unidade do desenho (tamanho do svg × zoom × densidade da tela) e vídeos só de perto
+  const [escalaTela, setEscalaTela] = useState(1);
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const medir = () => setEscalaTela(el.getBoundingClientRect().width / geo.largura || 1);
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [geo.largura]);
   const visao = useRef({ pan, zoom });
   visao.current = { pan, zoom };
   const sedeP = useMemo(() => (s.sede ? sedeComoPlaneta(s.sede) : null), [s.sede]);
   const corposFocaveis = useMemo(() => (sedeP ? [...s.planetas, sedeP] : s.planetas), [s.planetas, sedeP]);
   const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
   const planetaFocado = foco ? planetaPorChave.get(foco) ?? null : null;
+  const nivelDeDetalhe = useMemo(
+    () => ({
+      pxPorUnidade: escalaTela * zoom * (typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1)),
+      // o resto da galáxia só anima de perto; o corpo focado anima (o provedor dele, em PlanetaDoProjeto e na sede)
+      videos: zoom >= 2,
+    }),
+    [escalaTela, zoom],
+  );
 
   // Zoom no planeta focado (G5)
   const focarPlaneta = useCallback(
@@ -864,6 +889,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         }}
       >
         <CeuDaGalaxia deslocamento={pan} zoom={zoom} />
+        <NivelDeDetalheContexto.Provider value={nivelDeDetalhe}>
         <svg
           ref={svgRef}
           data-sem-som
@@ -1091,6 +1117,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             ))}
           </g>
         </svg>
+        </NivelDeDetalheContexto.Provider>
 
         {/* G5: Painel lateral quando um planeta está focado */}
         {planetaFocado ? (

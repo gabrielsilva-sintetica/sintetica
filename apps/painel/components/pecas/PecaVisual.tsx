@@ -3,8 +3,27 @@
 // Uma peça visual do catálogo (catalogo.ts) dentro de um SVG: o loop com transparência quando existe e o movimento é
 // permitido; a imagem parada no resto. Cada vídeo se pausa sozinho fora da tela. Usar em qualquer tela; a peça nova
 // entra só no catálogo.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { peca, type IdDaPeca } from './catalogo';
+
+/**
+ * Nível de detalhe de quem desenha as peças (a galáxia passa o zoom): quantos pixels de tela vale uma unidade do SVG e
+ * se os vídeos podem tocar. Longe, cada peça usa a imagem pequena (256 px, em `/painel/galaxia/mini/`) e nenhum vídeo
+ * carrega (menos o sol); de perto ou com o corpo focado, a imagem cheia e o loop. Fora da galáxia: detalhe total.
+ */
+export interface NivelDeDetalhe {
+  pxPorUnidade: number;
+  videos: boolean;
+}
+export const NivelDeDetalheContexto = createContext<NivelDeDetalhe>({ pxPorUnidade: 4, videos: true });
+const MINI_PX = 256;
+const PASTA = '/painel/galaxia/';
+
+/** A imagem certa para o tamanho na tela: a pequena quando basta (com folga de 15% para não piscar). */
+export function imagemParaOTamanho(imagem: string, pixels: number): string {
+  if (pixels > MINI_PX * 0.85 || !imagem.startsWith(PASTA) || imagem.slice(PASTA.length).includes('/')) return imagem;
+  return `${PASTA}mini/${imagem.slice(PASTA.length)}`;
+}
 
 export function useMovimentoReduzidoDoNavegador(): boolean {
   const [reduzido, setReduzido] = useState(false);
@@ -80,8 +99,11 @@ export function PecaNoSvg({ id, x, y, largura, altura = largura, className, para
   const p = peca(id);
   const reduzido = useMovimentoReduzidoDoNavegador();
   const toque = useTelaDeToque();
-  if (!p.loop || parada || reduzido || (toque && id !== 'sol')) {
-    return <image href={p.imagem} x={x} y={y} width={largura} height={altura} className={className} data-peca={p.id} />;
+  const nivel = useContext(NivelDeDetalheContexto);
+  const semVideo = !nivel.videos && id !== 'sol';
+  if (!p.loop || parada || reduzido || semVideo || (toque && id !== 'sol')) {
+    const imagem = imagemParaOTamanho(p.imagem, Math.max(largura, altura) * nivel.pxPorUnidade);
+    return <image href={imagem} x={x} y={y} width={largura} height={altura} className={className} data-peca={p.id} />;
   }
   return (
     <foreignObject x={x} y={y} width={largura} height={altura} pointerEvents="none" data-peca={p.id}>

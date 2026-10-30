@@ -16,6 +16,7 @@ Peças paradas desenhadas no ChatGPT (GPT Imagem) com a marca do Vega embutida (
 | `servico-*.webp` | módulos da infraestrutura real em órbita da sede: Supabase, Fly.io, Vercel, GitHub, Google Drive (paradas) | 384 px |
 | `worker.webp` / `-loop.webm` | worker: agente num chat de navegador; drone com a máscara como cabeça e o corte nas asas, perto de quem o comanda | 192 px / 256 px, 6 s |
 | `carga.webp` / `-loop.webm` | carga: o resultado que um worker acabou de entregar, voando até a estação; contêiner com a máscara na face | 384 px / 192 px, 6 s |
+| `mini/*.webp` | a mesma imagem parada em 256 px: a galáxia usa de longe (nível de detalhe por zoom, `NivelDeDetalheContexto` em `components/pecas/PecaVisual.tsx`); toda imagem nova da pasta precisa da mini (o teste confere) | 256 px |
 | `fontes/*.jpg` | fontes 1080 de fundo preto para o Grok Imagine (precisam estar no ar para o Grok carregar) | 1080 px |
 
 Todos os loops são WebM VP9 com alfa (`yuva420p`), casco sólido pela máscara do corpo; sem MP4 (não tem alfa). O céu ao fundo é `../vega/gpt-ceu-constelacao-1672.webp`. Descritores em `assets-src/galaxia/`. Quem usa: `features/agentes/frota/GalaxiaDaFrota.tsx` por `components/pecas/PecaVisual.tsx`.
