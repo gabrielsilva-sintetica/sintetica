@@ -5,8 +5,15 @@
 > **Data:** 2026-10-30
 > **Pedido do Gabriel (texto dele):** "Se for fazer as propostas facilitadas assim, aproveita e pesquisa no meu Drive todas as propostas que fizemos até hoje para entender como fazemos as facilitadas e as que são em forma de contrato de serviços; e claro, a que montamos padrão da SINTETICA que tá na pasta da SINTETICA e no geral no meu Drive para colocar a marca d'água, mas claro que pode melhorar ela toda e a formatação e etc."
 
+## Ampliação do pedido (2026-10-30, ~18h, vinda do Gabriel pelo chat de controle)
+> "Minha ideia é que tenhamos uma área dentro do CRM, no card do cliente, a depender da fase da esteira que ele estiver, onde preenchemos os campos que precisamos para a proposta, mandamos mais um texto ou áudio ou documento, e aí ele monta a proposta com todo o contexto, escopo, etc."
+>
+> "Inclusive seria legal nos campos pedir as execuções principais do escopo, já que isso faz parte do jeito que pensamos as propostas."
+
+O que muda (mensagem do controle): as tarefas 1 a 3 (inventário, método, modelos) viram a base do recurso; a tarefa 4 (rascunhos à mão) passa a sair do recurso novo, como teste no ar. Recurso: área **Proposta** na gaveta do negócio do CRM (`NegocioSheet`), que muda com a etapa da esteira; campos do método (incluindo a lista de **execuções principais do escopo**), usando os campos do cadastro do C2h; entradas extras de texto, áudio transcrito e documento; o Vega monta a proposta com todo o contexto do cliente, gera .docx e Google Doc na pasta `02`, grava a versão no banco (migration aditiva), registra atividade e mostra link e histórico na gaveta. Ponta a ponta: migration (commit e push na hora), API Rust com testes, ferramenta do Vega com testes e guia, tela com a identidade do painel, Fly e Vercel, teste no ar com a DOIZ e mais um prospect, capturas.
+
 ## RETOMADA (leia isto primeiro)
-- **C4 CONCLUÍDA em 2026-10-30 ~17h50 (Brasília).** Método em `docs/comercial/propostas-e-contratos.md` (cópia em Google Doc), inventário em `docs/comercial/inventario-propostas-e-contratos.md`, gerador em `docs/comercial/modelos/`.
+- **Fase 1 (método, inventário, modelos, rascunhos) CONCLUÍDA em 2026-10-30 ~17h50 e na main (`c5c3343`). Fase 2 (área Proposta no CRM) EM ANDAMENTO — ver "Fase 2" abaixo.** Método em `docs/comercial/propostas-e-contratos.md` (cópia em Google Doc), inventário em `docs/comercial/inventario-propostas-e-contratos.md`, gerador em `docs/comercial/modelos/`.
 - **Drive:** pasta nova `SINTETICA SOLUTIONS › Modelos comerciais (propostas e contratos)` (`1SHwfLngsuMcJpI-g7HFj9n9KP2LwBehH`) com os dois modelos em .docx e Google Doc, as prévias em PDF e o Doc do método. O modelo de junho (`SINTETICA_modelo_word_marca_dagua`) ficou intocado. Ids na seção 5 do método.
 - **Rascunhos (nada enviado):** DOIZ `SIN-P-2026-001`, Piemonte `SIN-P-2026-002`, All Hands `SIN-P-2026-003` (propostas facilitadas) e FAENOL `SIN-C-2026-001` (contrato), cada um em .docx e Google Doc na pasta `02 Contratos e propostas` da empresa, com linha no "01 Índice de arquivos" dela. Ids na seção 6 do método.
 - **Painel:** 4 atividades `proposal` gravadas em produção (`painel.client_activities`, keys `proposta-c4-doiz`, `contrato-c4-faenol`, `proposta-c4-piemonte-hotel`, `proposta-c4-all-hands`) por `supabase/scripts/propostas_atividades.py`. Conferido no banco; a tela do cliente não foi aberta.
@@ -48,3 +55,11 @@ Ver seção 7 de `docs/comercial/propostas-e-contratos.md`: ao pedir proposta, s
 - LibreOffice 26.x instalado pelo `winget` (TheDocumentFoundation.LibreOffice) para as prévias.
 - Python: `fonttools`, `psycopg[binary]`, `defusedxml`, `lxml` instalados no Python do usuário.
 - Nenhuma variável nova; usados `GOOGLE_DRIVE_*` (`~/.sintetica/painel-drive-b6.env.local`) e `PAINEL_DATABASE_URL` (`~/.sintetica/painel-prod.env`).
+
+## Fase 2 — área Proposta no CRM (em andamento)
+- [ ] F2.1 Execuções principais no método (estrutura do campo tirada das propostas antigas).
+- [ ] F2.2 Migration aditiva `painel.crm_proposals` (commit e push na hora).
+- [ ] F2.3 API Rust (rotas de propostas) com testes.
+- [ ] F2.4 Geração (serviço do Vega): contexto do cliente + campos + entradas → .docx e Google Doc na pasta `02`, versão no banco, atividade.
+- [ ] F2.5 Tela: área Proposta na gaveta do negócio, por etapa; entradas de texto, áudio e documento.
+- [ ] F2.6 Publicação (Fly com aviso antes da troca da máquina; Vercel pelo push) e teste no ar com DOIZ e mais um prospect.
