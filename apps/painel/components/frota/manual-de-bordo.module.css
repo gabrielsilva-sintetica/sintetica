@@ -247,3 +247,14 @@
 .vazio {
   color: var(--text-muted);
 }
+
+/* arsenal da camada direto na página (Workers e VMs) */
+.arsenal {
+  margin-top: 8px;
+}
+.gradeDoArsenal {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+

@@ -167,6 +167,37 @@ export function GavetaDoManual({ aberto, aoFechar, camadaInicial = null }: { abe
   );
 }
 
+/**
+ * O arsenal de uma camada direto na página (Workers e VMs): as fichas homologadas e as em homologação, com para que
+ * serve, custo, conta e status. Pedido da sessão de testes da frota (2026-10-30): o Gabriel ver o arsenal inteiro.
+ */
+export function ArsenalDaCamada({ camada }: { camada: Camada }) {
+  const { manual, carregando, erro } = useManualDeBordo();
+  const fichas = (manual?.itens ?? []).filter((i) => i.camada === camada && i.status !== 'fora');
+  const homologados = fichas.filter((f) => f.status === 'homologado').length;
+  const info = manual?.camadas.find((c) => c.camada === camada);
+  if (erro || (!carregando && !fichas.length)) return null;
+  return (
+    <section className={estilos.arsenal} style={{ '--cor-da-camada': COR_DA_CAMADA[camada] } as React.CSSProperties} aria-label={`Arsenal: ${nomeDaCamada(camada, manual)}`}>
+      <header className={estilos.camadaTopo}>
+        <IconeDaCamada camada={camada} tamanho={18} />
+        <div>
+          <h3>Arsenal · {nomeDaCamada(camada, manual)}</h3>
+          <p>
+            {info?.narrativa ? `${info.narrativa} ` : ''}
+            {fichas.length ? `${homologados} homologados e ${fichas.length - homologados} em homologação.` : 'Abrindo o manual…'}
+          </p>
+        </div>
+      </header>
+      <div className={estilos.gradeDoArsenal}>
+        {fichas.map((f) => (
+          <Ficha key={f.slug} f={f} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** Botão que abre o Manual de Bordo (galáxia, Agentes, VMs, Workers). */
 export function BotaoDoManual({ camadaInicial = null, className }: { camadaInicial?: Camada | null; className?: string }) {
   const [aberto, setAberto] = useState(false);
