@@ -1,0 +1,49 @@
+# Testes da frota: Cursor, Origin, VMs e nomes — memória do agente
+
+- **Data:** 2026-10-30 · **Agente:** claude-code · **Projeto/branch:** painel-a2a, `claude/testes-frota-cursor-vms-509970`
+
+## 1. Estado em uma tela
+- **Os 4 centrais escutam de verdade.** Cada um tem a rotina do Grok "Ciclo A2A <slug>" a cada 5 min (Automações). Antes, nenhum tinha, e o comando ficava `pending` para sempre: Task Giver e VEGA Chat tinham perguntado "quer a rotina?" e ficaram esperando.
+- **Fluxo provado de ponta a ponta:**
+  - pedido na conversa do Vega → `pedir_ao_bot_central` → comandos para VEGA Chat, Grok Machine e Task Giver;
+  - o Task Giver criou o bot de tarefa "Testes da frota" (`painel-a2a-testes-frota`), ligado à conversa;
+  - o bot registrou os agentes que abriu e respondeu na conversa.
+- **Cursor:** conta em "Privacy Mode (no training)". A API cria agente (201), mas o serviço Cloud Agents está em incidente ("Cloud Agent Degradation", `status.x.ai`): os runs terminam em `ERROR` em ~15 s, pela API ou pelo navegador.
+- **Máquina:** uma só para a frota toda, `grok-bot-vm-418548245` (contêiner Debian 13, 8 vCPU, 15 GiB, persistente). Todos os bots dividem disco e `~/.a2a`; cada um tem só o próprio desktop e navegador.
+- **Cobaia:** `grok-bot-1` agora se chama Cobaia, o bot de testes e failsafe (slug e papel iguais). Os 6 agentes antigos passaram ao Task Giver.
+  - A rotina de limites das contas é do Grok Machine; a do A2A Tester ficou suspensa.
+- **Nomes:** hífen dentro do nome não corta mais ("grok-bot-vm-…" fica igual); nome sem prefixo fica exatamente como veio.
+
+## 2. Decisões e o porquê
+- Todo bot cria a própria rotina de 5 min na primeira sessão, sem perguntar. O Grok Bot não escuta entre conversas, e 5 min é o menor intervalo.
+- Cursor de comandos por bot (`~/.a2a/state.<slug>.json`, CLI 1.3.1): os bots dividem o mesmo `~/.a2a`, e com um cursor só um bot pulava os comandos dos outros.
+- Cobaia fora do fluxo principal (Gabriel, 2026-10-30): "pode continuar sendo failsafe e cobaia de testes, mas não deve mais ser o principal".
+- Privacy Mode trocado com OK do Gabriel no chat (INFRA-T1-002).
+- Caminhos do Cursor:
+  - API como padrão;
+  - navegador como reserva (o Gabriel deu o login do Cursor ao Grok);
+  - CLI local `agent` quando os Cloud Agents estiverem fora.
+
+  O trabalho sempre volta pelo GitHub, numa branch `cursor/…` lida com `git fetch` e worktree.
+
+## 3. O que aprendi (armadilhas, comandos, caminhos)
+- Página de um bot no Grok: `grok.com/bot/<id>`; o id está no `external_ref` (`grokbot://app/v1/agent?id=…`). Rotinas: `grok.com/automations`, menu "Mais ações de automação" → Editar, Suspender ou excluir.
+- O editor do chat do bot é um tiptap: focar `.tiptap.ProseMirror` por JS e digitar.
+- `status.x.ai` mostra o estado do Cursor (Cloud Agents, CLI, Origin).
+- `GET /v1/environments` do Cursor continua dizendo "Legacy" mesmo depois da troca: é defeito do endpoint, não da conta.
+- Para aplicar migration sem a senha do Supabase: `npx supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL" --yes` (o valor vem de `~/.sintetica/painel-prod.env`).
+- Postgres de teste: `painel-api-postgres-test` usa usuário e senha das variáveis do contêiner (`docker inspect`), banco `painel_test`.
+- O auto mode do Claude Code bloqueia mexer em rotinas e conta sem pedido expresso, até leitura logo depois de uma suspensão: confirme com o Gabriel antes.
+
+## 4. Como continuar (próximos passos exatos)
+1. Quando o incidente do Cursor fechar em `status.x.ai`, pedir de novo ao bot "Testes da frota" (conversa `2e9fae59-…`) a rodada dos caminhos A e B. A rotina dele já existe.
+2. Juntar a branch na `main` (sem conflito com o front em `7fb5d42`). Depois do merge, os bots já pegam a CLI 1.3.1 pelo `git pull` (o Grok Machine já instalou da branch).
+3. A instrução da rotina "Ciclo A2A grok-bot-1" ainda diz que `delegate_cursor` falha por falta de chave: pedir ao A2A Tester que a atualize para o papel de Cobaia.
+
+## 5. Pendências e riscos
+- Seções "Painel A2A" e "Outros" não existem no Grok: o Task Giver criou o bot sem seção (o Gabriel cria).
+- Senhas foram coladas nos chats do Grok Machine e do bot de tarefa (os bots avisaram para trocar).
+- Limite mensal de uso adicional do Cursor continua "Not set".
+
+## 6. Ligações
+`docs/diario/execucoes/T1-testes-frota-cursor-vms--MD_EXECUCAO.md`, `docs/integracoes/cursor.md` (1b, 1c), `agentes/grokbot/frota/`, `[[2026-10-29--claude-code--frota-do-grok]]`, INFRA-T1-001/002.

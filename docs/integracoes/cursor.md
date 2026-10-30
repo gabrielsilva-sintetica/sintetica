@@ -30,9 +30,9 @@ O Cursor é o **agente de execução de código estrutural e de rotina** no ecos
    - Acompanhar: `GET /v1/agents/{id}/runs/{runId}` ou o `stream` (SSE).
    - **Environments** (Cloud Agents → Environments → "Create Cloud Environment"): uma configuração reutilizável por repositório, com dependências instaladas e snapshot, para a VM já nascer pronta.
    - **Self-hosted / Personal machines:** os agentes podem rodar numa máquina nossa (`agent worker start` no Cursor CLI). A máquina do Grok poderia ser essa máquina.
-6. **Pendência que só o Gabriel resolve:** a conta está em **"Privacy Mode (Legacy)"**, e a API recusa Cloud Agents nesse modo (`/v1/environments` e criação de agente respondem 400, "Cloud agent is not supported in Privacy Mode (Legacy)").
-   - Onde trocar: `grok.com/dashboard` → menu da conta → Settings → Privacy → Edit → **"Privacy Mode"**, ou o app do Cursor → Settings → General → Privacy Mode.
-   - "Privacy Mode" mantém retenção zero e funciona com Cloud Agents; "Share Data" também funciona, mas deixa treinar com o código.
+6. **Privacidade: resolvido em 2026-10-30.** A conta passou a **"Privacy Mode (no training)"** (OK do Gabriel; INFRA-T1-002). Antes, a tela mostrava "Share Data" e a API respondia "Privacy Mode (Legacy)".
+   - Onde fica: `grok.com/dashboard` → menu da conta → Settings → Privacy → Edit. A troca pede para digitar "Privacy Mode".
+   - Depois da troca, `POST /v1/agents` responde 201. O `GET /v1/environments` continua respondendo o erro antigo de "Legacy" (defeito do Cursor nesse endpoint; nada a fazer do nosso lado).
 7. **Custo.** O plano Super tem uso semanal incluído; depois dele, a conta usa os créditos (US$ 27,32 em 29/10) e, com auto top-up, compra mais.
    - O **limite mensal de uso adicional** está "Not set" (Overview → Edit).
    - Sem limite, Cloud Agents em volume podem cobrar além do plano. Vale o Gabriel definir um teto.
@@ -42,6 +42,19 @@ O Cursor é o **agente de execução de código estrutural e de rotina** no ecos
    - Exige o modo de privacidade novo e um nome de "codebase" (o namespace dos endereços), que **não pode ser trocado durante o beta**.
    - Para a frota, não é necessário: o GitHub já serve os Cloud Agents.
    - Pode valer depois, para repositórios grandes (clone lento) ou para PRs revisadas dentro do Cursor. Se o Gabriel quiser, o nome sugerido é `sintetica`.
+
+## 1c. Testes da frota (2026-10-30): como pôr um agente do Cursor para trabalhar
+Tudo disparado por bot de tarefa criado pelo Task Giver (`painel-a2a-testes-frota`), com registro na frota e conferência pelo `git fetch` + worktree da branch do agente. MD: `docs/diario/execucoes/T1-testes-frota-cursor-vms--MD_EXECUCAO.md`.
+
+| Caminho | Como | Resultado |
+|---|---|---|
+| A. API v1 | `POST /v1/agents` com `CURSOR_API_KEY` | conecta (201, agente criado e nomeado pelo Cursor), mas o run termina em `ERROR` em ~15 s |
+| B. Navegador | o bot, logado no Cursor, abre `cursor.com/agents` e inicia o agente pela tela | mesmo resultado: agente criado, run em `ERROR` em ~15 s |
+| C. CLI local | `agent -p "<tarefa>"` numa worktree da máquina do Grok (CLI instalada pelo Grok Machine, `agent 2026.10.22`) | ver T1 |
+
+- A falha de A e B é do Cursor: incidente oficial **"Cloud Agent Degradation"** (Automations, Cloud Agents, IDE) em `status.x.ai` desde 29/10 à noite. O caminho de disparo não muda nada.
+- Regra para a frota: A é o padrão (dá id, estado e acompanhamento pela API); B é a reserva quando a API recusar autenticação (o `/v1/me` chegou a responder 503 "Service token authorization is unavailable"); C não depende dos Cloud Agents e serve quando o serviço estiver fora.
+- Em todos, o trabalho volta pelo GitHub: o agente faz push numa branch `cursor/…`, e quem continua faz `git fetch origin` e abre uma worktree dessa branch.
 
 ## 2. As Duas Vias de Execução
 
