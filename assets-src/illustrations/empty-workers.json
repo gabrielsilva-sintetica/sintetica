@@ -1,0 +1,32 @@
+{
+  "nome": "empty-workers",
+  "frente": "workers",
+  "descricao": "Ilustração vetorial para estado vazio de Workers: janelas de navegador flutuantes com nós de automação e conexão orbital com o Vega",
+  "classe": "ilustracao-plana-estado-vazio",
+  "proporcao": "1:1",
+  "dimensoes": "200x200",
+  "gerador": "antigravity",
+  "data": "2026-10-30",
+  "direcao_prompt_lens": {
+    "1_o_que_e": "Ilustração vetorial plana SVG para o estado vazio da página de Workers e sessões de navegador.",
+    "2_assunto": "Janelas de navegador em camadas translúcidas com cursores e nós de automação em execução.",
+    "3_composicao": "Composição geométrica centralizada, perspectiva isométrica sutil de abas de navegador.",
+    "4_cenario_e_objetos": "Janela de browser com barra de abas, pontos de controle, nó de automação pulsando e linhas de sinal.",
+    "5_luz_comportamento": "Transparência cósmica elegante com destaque luminoso sutil em roxo elétrico e lilás.",
+    "6_tratamento_hex": "Fundo transparente, contornos #A855F7 e #FFFFFF (opacidade 12-25%), preenchimentos #111114 e destaques #C084FC e #38BDF8.",
+    "7_registro": "Preciso, navegacional, espacial, leve e direto.",
+    "8_evitar": "Degradês pesados, 3D excessivo, sombras escuras, bordas sujas, ruído ou texto."
+  },
+  "bloco_marca": "Paleta Vega: #020203, #111114, #7C3AED, #A855F7, #C084FC, #38BDF8, #FFFFFF.",
+  "evitar_base": [
+    "CGI",
+    "cartoon",
+    "plastic texture",
+    "over-HDR",
+    "over-sharpening",
+    "text",
+    "watermark",
+    "logo"
+  ],
+  "arquivo": "apps/painel/public/painel/illustrations/empty-workers.svg"
+}
