@@ -32,12 +32,12 @@ function Monograma({ x, y, l, cor = LILAS, traco = 1 }: { x: number; y: number; 
 /** Crateras em fileira ao longo de cada traço do monograma (a lua). */
 function MonogramaEmCrateras({ x, y, l }: { x: number; y: number; l: number }) {
   const pontos = MONOGRAMA.flatMap(([x1, y1, x2, y2]) =>
-    [0, 0.5, 1].map((t) => [x + (x1 + (x2 - x1) * t) * l, y + (y1 + (y2 - y1) * t) * l] as const),
+    [0, 0.25, 0.5, 0.75, 1].map((t) => [x + (x1 + (x2 - x1) * t) * l, y + (y1 + (y2 - y1) * t) * l] as const),
   );
   return (
     <g fill={LILAS} stroke="none">
       {pontos.map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r={0.75} />
+        <circle key={i} cx={cx} cy={cy} r={0.62} />
       ))}
     </g>
   );
@@ -83,7 +83,7 @@ function desenho(id: string) {
           <circle cx="12" cy="12" r="8" />
           <circle cx="12" cy="12" r="3.4" strokeWidth="1.2" />
           <Monograma x={9.6} y={9.7} l={4.8} cor="currentColor" traco={0.9} />
-          <line x1="6.2" y1="4.4" x2="17.8" y2="19.6" stroke={LILAS} strokeWidth="2.2" />
+          <line x1="10.8" y1="3.6" x2="20.6" y2="16.4" stroke={LILAS} strokeWidth="2.2" />
           <rect x="1.4" y="10.9" width="2.8" height="2.2" rx="1" strokeWidth="1.1" />
           <rect x="19.8" y="10.9" width="2.8" height="2.2" rx="1" strokeWidth="1.1" />
         </>
@@ -110,7 +110,7 @@ function desenho(id: string) {
       return (
         <>
           <circle cx="12" cy="12" r="9.2" />
-          <MonogramaEmCrateras x={4.6} y={4.8} l={14.8} />
+          <MonogramaEmCrateras x={3.8} y={3.9} l={16.4} />
         </>
       );
     case 'nave':

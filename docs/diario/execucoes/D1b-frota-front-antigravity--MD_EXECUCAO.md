@@ -129,3 +129,8 @@ Cada peça tem de ficar aplicada na tela e conferida (capturas 1440×900 e 375×
 Antes de entregar: typecheck, vitest e build em apps/painel. Depois um commit único, o MD atualizado e a memória em docs/memorias/.
 Avise quando terminar: a sessão do Claude Code junta, publica e confere no ar.
 ```
+
+## Juntada da rodada 2 na `main` (Claude Code, 2026-10-29)
+- `19accac` juntado na `feat/frota-galaxia` sem conflito e publicado (`5534c4a`, `a4660be` e o ajuste final dos ícones). Typecheck limpo; suíte 367/367.
+- Corrigido na juntada: (1) `frotaDosAgentes` distribuía os agentes em rodízio por projetos inventados (8 novos, como "Valida AI" e "Pulsar Pay", e 4 da rodada 1): agora sem projeto, só dados reais; (2) `.ceu` ganhou fundo sólido que escondia o céu do GPT: tirado, as camadas ficam por cima; partículas próximas a 0,55; (3) `IconeDaPeca` redesenhado como as peças estão na tela e com o monograma oficial (estação do Vega em anel com o corte, nave com a asa da frente à direita, sol com o monograma, lua com o monograma em crateras), sem repetir a moldura em cada caso; teste novo de desenho próprio por peça; (4) `scripts/pecas/gerar_ceu_camadas.py` gravava na pasta de outra worktree: caminho do repositório.
+- Conferido no ar em 1440: céu do GPT com a paralaxe por cima, 8 loops tocando, nenhum arquivo com erro. O mapa de sistemas só aparece com mais de um sistema solar (hoje há um); ícones conferidos numa folha renderizada em 96, 32 e 16 px.
