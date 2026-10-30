@@ -1,6 +1,6 @@
 {
-  "sha256": "87cb32c5ecc7240d2216afc132a556dd8fa6e7ef57d7a5e233898bdfc744a62a",
-  "caracteres": 378083,
+  "sha256": "fdf0769c68e02eb7a7848ad85b3065e34f17bf6cac3207c50de30143c6ef0d33",
+  "caracteres": 378971,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -108,7 +108,7 @@
     },
     {
       "caminho": "docs/integracoes/grokbot.md",
-      "sha256": "9abf29e428352b5e493f401e8dbe15d93e2c1eb6ad0e2f72c761221076c01a16"
+      "sha256": "79f894c18e1ff6718b901e4d445d87dde11b15dd78791d2ccca4c0267beaeecb"
     },
     {
       "caminho": "painel/00_PLANO_MESTRE.md",
@@ -148,7 +148,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/FROTA_DO_GROK.md",
-      "sha256": "e620496de50a30ab42202542f6a02373ed2e6c42f4a896ef11dec79407f45e6f"
+      "sha256": "c45266f7701ddf615448f9f5d2da984a8826feb69e1d5381b09099c7a1797b60"
     },
     {
       "caminho": "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "946fd215db0c9ec72af6e58ac241ec9e9c2ed1f010add1567d024048f88dba4d"
+      "sha256": "15da1e74f33daf013af431fe102f1f2e99bc4d1c289cf4a70ee98a23a3b7a603"
     }
   ]
 }

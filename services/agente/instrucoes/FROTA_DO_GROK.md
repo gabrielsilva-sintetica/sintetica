@@ -93,6 +93,7 @@ SUPABASE: A2A_SUPABASE_URL, A2A_SUPABASE_KEY; A2A_AGENT_SLUG = <slug do bot>
 CONEXÕES E CONTAS: <nomes das conexões e rótulos das contas>
 CONTEXTO: <o que o bot precisa saber; links do Drive; memórias do projeto em docs/memorias/>
 REGRAS: nenhuma regra que o Gabriel não deu (R13); sem travas nem confirmação (R10); memória em docs/memorias/ no fim (R11); nomes que batem com o trabalho (R12)
+CHEGADA NA HORA: você não faz nada para o bot receber a tarefa rápido. O ouvinte da fila da máquina do Grok vê o comando assim que você o grava e acorda o bot (webhook da rotina dele, ou pelo diretor, que repassa); a rotina de 5 minutos fica só de reserva. Todo bot novo já nasce coberto: não peça ao Gabriel rotina com webhook nem chave para ele.
 REGISTRO: a2a bot registrar --pai grok-task-giver --conversa <thread_id> --projeto <slug> --secao "<seção>"; cada agente aberto com a2a bot agente upsert; progresso a cada 5 min; a2a responder no fim de cada etapa
 FIM: <critério de pronto>
 ```
