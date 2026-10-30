@@ -55,13 +55,16 @@ const STATUS = ['online', 'idle', 'busy', 'offline', 'error'] as const;
 // ---------------------------------------------------------------- nome que aparece
 const FERRAMENTAS =
   '(claude[ -]?code|claude|chat ?gpt|gpt(-?[0-9.]+)?|openai|google gemini|gemini|grok( bot)?|xai|cursor( cloud)?( agent)?|google colab|vm( do| da| no)? colab|colab|antigravity|vm|m[aá]quina virtual|terminal|navegador|browser|cloud agent)';
-const SEP = '\\s*[·•|:/–—-]\\s*';
+// `·`, `•`, `|`, `:` com ou sem espaço; `/`, `-`, `–`, `—` só com espaço dos dois lados (hífen colado é do nome:
+// a VM `grok-bot-vm-418548245` não vira "Bot-vm-…")
+const SEP = '(\\s*[·•|:]\\s*|\\s+[/–—-]\\s+)';
 const escapar = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * O nome que aparece na tela: o do chat, da tarefa ou da sessão, sem a ferramenta (a logo já diz) e sem o projeto
  * quando ele se repete (o grupo, ou planeta, já diz). Mesma regra do banco (`painel._nome_do_agente`, migration
- * 20261030000000), para nome antigo ou de qualquer caminho sair igual. Bots centrais e o antigo ficam como estão.
+ * 20261030000000 e 20261030010000), para nome antigo ou de qualquer caminho sair igual. Nome sem prefixo fica
+ * exatamente como veio; só o que perdeu prefixo ganha maiúscula. Bots centrais e o Cobaia ficam como estão.
  */
 export function nomeDeExibicao(nome: string, projeto?: string | null, papel?: string | null): string {
   const original = nome.trim();
@@ -77,6 +80,7 @@ export function nomeDeExibicao(nome: string, projeto?: string | null, papel?: st
   }
   n = n.replace(/\s+/g, ' ').trim();
   if (!n) return original;
+  if (n === original.replace(/\s+/g, ' ')) return n;
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
 
@@ -150,7 +154,7 @@ export const NOME_DO_PAPEL: Record<string, string> = {
   vega_chat: 'VEGA Chat',
   vega_retro: 'VEGA Retro',
   task_bot: 'Bot de tarefa',
-  legacy: 'Grok antigo',
+  legacy: 'Cobaia',
   hosted: 'Agente',
 };
 
@@ -160,7 +164,7 @@ export const FUNCAO_DO_PAPEL: Record<string, string> = {
   vega_chat: 'Olhos do Vega na máquina',
   vega_retro: 'Atualiza o Vega e o painel',
   task_bot: 'Executa uma tarefa',
-  legacy: 'Faz o papel de quem ainda não chegou',
+  legacy: 'Bot de testes; faz o papel de quem ainda não chegou',
 };
 
 export const NOME_DO_TIPO: Record<string, string> = {
@@ -258,7 +262,7 @@ export function haQuanto(iso: string | null, agora: number = Date.now()): string
 
 /**
  * Agrupa a frota por projeto para a tela: cada projeto com os bots dele (e o que cada bot opera); os 4 centrais e o
- * antigo ficam num grupo próprio no topo; agente sem projeto cai em "Sem projeto".
+ * Cobaia (bot de testes) ficam num grupo próprio no topo; agente sem projeto cai em "Sem projeto".
  */
 export interface GrupoDeProjeto {
   chave: string;

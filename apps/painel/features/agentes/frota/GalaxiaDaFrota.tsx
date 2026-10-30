@@ -1,7 +1,7 @@
 'use client';
 
 // Galáxia da frota (D1b / D1c): o sol no centro é o cérebro do painel (clique abre o Vega); os bots centrais são estações
-// de batalha com a logo do Grok no prato (vídeo em loop nas 4 ativas; a do Grok antigo aposentada, sem loop); as estações
+// de batalha com a logo do Grok no prato (vídeo em loop nas 4; a do Cobaia, bot de testes, só toca testando, com o anel tracejado de teste); as estações
 // de comando do Vega mandam naves vivas para os planetas; cada planeta é um projeto, com bots de tarefa como estações espaciais
 // e agentes como luas em órbita com a logo da ferramenta.
 // Tópicos G1-G8: vídeos Veo/Gemini leves com screen blend, zoom e arraste suaves, painel lateral do planeta focado, cartão flutuante e mapa de sistemas.
@@ -531,7 +531,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
 
             {/* Bots centrais: estações de batalha com a logo do Grok no prato (G2) */}
             {s.comandos.map((c) => (
-              <g key={c.a.slug} transform={`translate(${c.x} ${c.y})`} className={c.antigo ? estilos.antigo : undefined}>
+              <g key={c.a.slug} transform={`translate(${c.x} ${c.y})`} className={c.cobaia ? estilos.cobaia : undefined}>
                 <line x1={0} y1={0} x2={CX - c.x} y2={CY - c.y} className={estilos.feixe} data-status={c.a.status} />
                 <Orbitas
                   luas={c.luas}
@@ -549,6 +549,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                   {c.a.status === 'busy' || c.a.status === 'online' ? (
                     <circle r={c.tamanho / 2 + 6} className={estilos.pulso} />
                   ) : null}
+                  {c.cobaia ? <circle r={c.tamanho / 2 + 11} className={estilos.anelDeTeste} /> : null}
 
                   <PecaNoSvg
                     id="estacao-de-batalha"
@@ -556,7 +557,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                     y={-c.tamanho / 2}
                     largura={c.tamanho}
                     className={estilos.sprite}
-                    parada={c.antigo}
+                    parada={c.cobaia && c.a.status !== 'busy'}
                   />
 
                   {/* O prato do superlaser já é o monograma do Vega (peça do GPT); o Grok vai num selo no canto de baixo */}

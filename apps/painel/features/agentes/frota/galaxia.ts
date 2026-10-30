@@ -1,5 +1,5 @@
 // Galáxia da frota (D1c): a disposição dos corpos, separada do desenho para ser testada.
-// Sol no centro (o cérebro do painel); no anel interno, os bots centrais como estações de batalha (o Grok antigo menor);
+// Sol no centro (o cérebro do painel); no anel interno, os bots centrais como estações de batalha (o Cobaia, bot de testes, menor);
 // estações de comando do Vega entre o sol e os planetas, mandando naves; cada projeto é um planeta, com os bots de
 // tarefa como estações espaciais e os agentes como luas em órbita. Quando houver muitos projetos, eles se dividem em
 // sistemas solares (até PLANETAS_POR_SISTEMA cada), e a tela mostra um sistema por vez.
@@ -31,7 +31,8 @@ export interface Comando {
   x: number;
   y: number;
   tamanho: number;
-  antigo: boolean;
+  /** o Cobaia (papel legacy): bot de testes da frota, estação menor e mais afastada */
+  cobaia: boolean;
   luas: Lua[];
 }
 
@@ -98,18 +99,18 @@ export function montarGalaxia(f: Frota): Sistema[] {
   const porSlug = new Map(f.agentes.map((a) => [a.slug, a]));
   const filhosDe = (slug: string) => f.agentes.filter((x) => x.pai?.slug === slug && x.tipo !== 'panel_agent');
 
-  // centrais e o antigo: estações de batalha em volta do sol
+  // centrais e o Cobaia: estações de batalha em volta do sol
   const centrais = f.agentes.filter((a) => ehBot(a) && (ehCentral(a) || a.papel === 'legacy'));
   const ordem = ['machine', 'task_giver', 'vega_chat', 'vega_retro', 'legacy'];
   centrais.sort((a, b) => ordem.indexOf(a.papel ?? '') - ordem.indexOf(b.papel ?? ''));
   const comandos: Comando[] = centrais.map((a, i) => {
-    const antigo = a.papel === 'legacy';
+    const cobaia = a.papel === 'legacy';
     const ang = (-135 + i * (360 / Math.max(centrais.length, 1))) * (Math.PI / 180);
-    const r = antigo ? 205 : 172;
-    const tamanho = antigo ? 62 : 84;
+    const r = cobaia ? 205 : 172;
+    const tamanho = cobaia ? 62 : 84;
     // filhos sem projeto ficam com o bot central; os com projeto vão para o planeta
     const semProjeto = filhosDe(a.slug).filter((x) => !x.projeto);
-    return { a, x: CX + r * Math.cos(ang), y: CY + r * Math.sin(ang) * 0.8, tamanho, antigo, luas: luasDe(semProjeto, tamanho / 2 + 6) };
+    return { a, x: CX + r * Math.cos(ang), y: CY + r * Math.sin(ang) * 0.8, tamanho, cobaia, luas: luasDe(semProjeto, tamanho / 2 + 6) };
   });
 
   // planetas: um por projeto com bot de tarefa ou agente

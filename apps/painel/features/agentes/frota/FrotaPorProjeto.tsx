@@ -49,7 +49,7 @@ function Linha({ a, frota, nivel, largo = false }: { a: AgenteDaFrota; frota: Fr
   const ferramenta = NOME_DO_TIPO[a.tipo] ?? a.tipo;
   const central = nivel === 'bot' && !!a.papel && a.papel !== 'task_bot';
   const detalhe = [
-    // central e antigo: o que fazem (o nome já diz quem são); bot de tarefa: o papel e a seção do Grok
+    // central e Cobaia: o que fazem (o nome já diz quem são); bot de tarefa: o papel e a seção do Grok
     central ? FUNCAO_DO_PAPEL[a.papel!] ?? papel : nivel === 'bot' ? papel : null,
     a.onde && a.onde !== 'grok_bot' ? NOME_DO_LUGAR[a.onde] ?? a.onde : null,
     a.conta,

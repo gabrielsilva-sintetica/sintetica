@@ -17,7 +17,7 @@ const FROTA = mapearFrota({
   items: [
     { slug: 'grok-machine', kind: 'grok_bot', name: 'Grok Machine', role: 'machine', surface: 'grok_bot', status: 'online', grok_section: 'Painel de Controle VEGA' },
     { slug: 'grok-task-giver', kind: 'grok_bot', name: 'Task Giver', role: 'task_giver', surface: 'grok_bot', status: 'online' },
-    { slug: 'grok-bot-1', kind: 'grok_bot', name: 'Grok Bot 1 (antigo)', role: 'legacy', status: 'idle' },
+    { slug: 'grok-bot-1', kind: 'grok_bot', name: 'Cobaia', role: 'legacy', status: 'idle' },
     {
       slug: 'k2con-api', kind: 'grok_bot', name: 'K2CON · API de pagamentos', role: 'task_bot', status: 'busy',
       parent: { slug: 'grok-task-giver', name: 'Task Giver', role: 'task_giver' }, project: { slug: 'k2con', name: 'K2CON' }, children: 2,
@@ -34,7 +34,7 @@ const FROTA = mapearFrota({
       slug: 'k2con-api--gemini-web--imagens', kind: 'gemini_web', name: 'Gemini (navegador) · K2CON · imagens', role: 'hosted', surface: 'browser',
       status: 'idle', external_ref: 'https://gemini.google.com/app/x', parent: { slug: 'k2con-api', name: 'K2CON · API de pagamentos', role: 'task_bot' },
     },
-    { slug: 'claude-code-a', kind: 'claude_code', name: 'Claude Code A', role: 'hosted', status: 'offline', parent: { slug: 'grok-bot-1', name: 'Grok Bot 1 (antigo)', role: 'legacy' } },
+    { slug: 'claude-code-a', kind: 'claude_code', name: 'Claude Code A', role: 'hosted', status: 'offline', parent: { slug: 'grok-bot-1', name: 'Cobaia', role: 'legacy' } },
   ],
   projects: [{ slug: 'k2con', name: 'K2CON', kind: 'client' }],
 });
@@ -54,7 +54,7 @@ describe('frota: dados', () => {
     expect(haQuanto('2026-10-29T21:00:00Z', Date.parse('2026-10-29T21:05:00Z'))).toBe('há 5 min');
   });
 
-  it('agrupa: centrais e o antigo no topo, cada projeto com o bot e os agentes dele', () => {
+  it('agrupa: centrais e o Cobaia no topo, cada projeto com o bot e os agentes dele', () => {
     const g = agruparPorProjeto(FROTA);
     expect(g.map((x) => x.titulo)).toEqual(['Painel de Controle VEGA', 'K2CON']);
     expect(g[0]!.bots.map((b) => b.bot.slug)).toEqual(['grok-machine', 'grok-task-giver', 'grok-bot-1']);
@@ -64,11 +64,11 @@ describe('frota: dados', () => {
     expect(k2.agentes.map((a) => a.slug).sort()).toEqual(['k2con-api--claude-code--pagamentos', 'k2con-api--gemini-web--imagens']);
   });
 
-  it('galáxia: centrais e o antigo viram estações de batalha; cada projeto é um planeta com estações e luas (determinística)', () => {
+  it('galáxia: centrais e o Cobaia viram estações de batalha; cada projeto é um planeta com estações e luas (determinística)', () => {
     const [sistema] = montarGalaxia(FROTA);
     expect(sistema!.comandos.map((c) => c.a.slug)).toEqual(['grok-machine', 'grok-task-giver', 'grok-bot-1']);
-    expect(sistema!.comandos.find((c) => c.a.slug === 'grok-bot-1')!.antigo).toBe(true);
-    // o agente sem projeto do Grok antigo é lua dele
+    expect(sistema!.comandos.find((c) => c.a.slug === 'grok-bot-1')!.cobaia).toBe(true);
+    // o agente sem projeto do Cobaia é lua dele
     expect(sistema!.comandos.find((c) => c.a.slug === 'grok-bot-1')!.luas.map((l) => l.a.slug)).toEqual(['claude-code-a']);
     const k2 = sistema!.planetas.find((p) => p.chave === 'k2con')!;
     expect(k2.nome).toBe('K2CON');
@@ -99,6 +99,13 @@ describe('frota: nomes concisos (mesma regra do banco)', () => {
     expect(nomeDeExibicao('k2con - landing nova', 'K2CON', 'task_bot')).toBe('Landing nova');
     expect(nomeDeExibicao('ChatGPT', null, 'hosted')).toBe('ChatGPT');
     expect(nomeDeExibicao('Grok Machine', null, 'machine')).toBe('Grok Machine');
+  });
+
+  it('hífen colado é do nome e nome sem prefixo fica como veio (migration 20261030010000)', () => {
+    expect(nomeDeExibicao('grok-bot-vm-418548245', null, 'hosted')).toBe('grok-bot-vm-418548245');
+    expect(nomeDeExibicao('cursor-agent-rotas', null, 'hosted')).toBe('cursor-agent-rotas');
+    expect(nomeDeExibicao('Claude Code - Rotas', null, 'hosted')).toBe('Rotas');
+    expect(nomeDeExibicao('Cobaia', null, 'legacy')).toBe('Cobaia');
   });
 });
 

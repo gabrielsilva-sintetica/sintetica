@@ -16,7 +16,7 @@ const FROTA_TESTE = mapearFrota({
     { slug: 'grok-task-giver', kind: 'grok_bot', name: 'Task Giver', role: 'task_giver', surface: 'grok_bot', status: 'online' },
     { slug: 'grok-vega-chat', kind: 'grok_bot', name: 'VEGA Chat', role: 'vega_chat', surface: 'grok_bot', status: 'online' },
     { slug: 'grok-vega-retro', kind: 'grok_bot', name: 'VEGA Retro', role: 'vega_retro', surface: 'grok_bot', status: 'online' },
-    { slug: 'grok-bot-1', kind: 'grok_bot', name: 'Grok Bot 1 (antigo)', role: 'legacy', surface: 'grok_bot', status: 'idle' },
+    { slug: 'grok-bot-1', kind: 'grok_bot', name: 'Cobaia', role: 'legacy', surface: 'grok_bot', status: 'idle' },
     {
       slug: 'bot-sintetica', kind: 'grok_bot', name: 'Sintetica · Bot de tarefa', role: 'task_bot', status: 'busy',
       project: { slug: 'sintetica', name: 'Sintetica' },
