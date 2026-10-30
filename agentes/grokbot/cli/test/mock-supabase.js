@@ -290,6 +290,10 @@ export class MockSupabaseServer {
         return { command_id: 'id-cmd', bot: 'grok-task-giver', focus: body.agent ?? body.role };
       case 'post_system_notice':
         return { id: 'id-aviso', kind: body.kind, bots_avisados: 0 };
+      case 'metricas_de_velocidade':
+        return { window_days: body.dias, tasks: { delivered: 0, lead_time_p50_min: null }, per_project: [] };
+      case 'record_timing':
+        return { target: body.task ? 'task' : body.packet ? 'packet' : 'run', id: 'id-alvo' };
       case 'list_fleet':
       case 'list_agent_messages':
       case 'list_system_notices':

@@ -12,13 +12,16 @@
 //   a2a falar --agente <slug> | --papel <papel>  --texto "..." [--intencao ...] [--conversa <thread_id>] [--contexto <json>]
 //   a2a aviso update_started|update_done|update_failed|info [--titulo <t>] [--corpo <t>] [--sem-broadcast]
 //   a2a avisos [--horas <n>]
+//   a2a metricas [--dias 7]                      (velocidade: mediana e p90 de tarefas, execuções, packets e demandas)
+//   a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id>
+//             [--inicio <ISO>] [--pegou <ISO>] [--fim <ISO>]   (horário real de início e fim)
 // O bot é sempre o A2A_AGENT_SLUG deste terminal (cada Grok Bot tem o seu). Escrita com o Supabase fora do ar vai
 // para a fila local (a2a fila reenviar).
 
 import { ErroDeUso } from './dados.js';
 import { escrever, lerEntradaBase } from './comandos-dados.js';
 
-export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos']);
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo']);
 
 const texto = (flags, nome) => {
   const v = flags[nome];
@@ -26,6 +29,20 @@ const texto = (flags, nome) => {
   if (v === true) throw new ErroDeUso(`A opção --${nome} precisa de um valor.`);
   return String(v);
 };
+
+/** --metadados '{...}': objeto livre que vai em `metadata` (máquina, GPU, repositório, navegador, guia...). */
+function metadados(flags, p) {
+  const m = texto(flags, 'metadados');
+  if (m === undefined) return p;
+  let obj;
+  try {
+    obj = JSON.parse(m);
+  } catch {
+    throw new ErroDeUso('--metadados precisa ser um objeto JSON.');
+  }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new ErroDeUso('--metadados precisa ser um objeto JSON.');
+  return { ...p, metadata: { ...(p.metadata ?? {}), ...obj } };
+}
 
 /** Copia as flags presentes para os campos da função (as flags vencem a entrada base). */
 function mapear(base, flags, mapa) {
@@ -45,6 +62,7 @@ async function bot(ctx, positional, flags) {
       slug: 'slug', nome: 'name', papel: 'role', pai: 'parent', projeto: 'project', secao: 'section',
       conversa: 'origin_thread_id', ref: 'external_ref', descricao: 'description', conta: 'account_label', host: 'host',
     });
+    Object.assign(p, metadados(flags, p));
     if (!p.slug) p.slug = eu;
     return await escrever(ctx, 'register_grok_bot', p, (x) => ctx.client.registerGrokBot(x));
   }
@@ -53,6 +71,7 @@ async function bot(ctx, positional, flags) {
       tipo: 'kind', nome: 'name', projeto: 'project', ref: 'external_ref', conta: 'account_label', onde: 'surface',
       status: 'status', slug: 'slug', descricao: 'description', provedor: 'provider',
     });
+    Object.assign(p, metadados(flags, p));
     if (flags.aposentar) p.retired = true;
     if (!p.bot) p.bot = eu;
     if (!p.name) throw new ErroDeUso('Informe --nome com o nome exato do chat, da tarefa ou da sessão, como aparece na ferramenta (a ferramenta vai em --tipo).');
@@ -116,8 +135,29 @@ async function aviso(ctx, positional, flags) {
   return await escrever(ctx, 'post_system_notice', p, (x) => ctx.client.postSystemNotice(x));
 }
 
+async function metricas(ctx, flags) {
+  const d = texto(flags, 'dias');
+  const dias = d === undefined ? 7 : Number(d);
+  if (!Number.isInteger(dias) || dias < 1 || dias > 90) throw new ErroDeUso('--dias aceita um inteiro de 1 a 90.');
+  return { saida: await ctx.client.speedMetrics(dias) };
+}
+
+async function tempo(ctx, positional, flags) {
+  const p = mapear(await lerEntradaBase(flags, positional), flags, {
+    tarefa: 'task', projeto: 'project', packet: 'packet', execucao: 'run_id', inicio: 'started_at', pegou: 'claimed_at', fim: 'completed_at',
+  });
+  if (p.run_id && p.completed_at) { p.ended_at = p.completed_at; delete p.completed_at; }
+  if (!p.task && !p.task_id && !p.packet && !p.run_id) throw new ErroDeUso('Informe --tarefa <slug> (com --projeto), --packet <PKT-…> ou --execucao <run_id>.');
+  if (!p.started_at && !p.claimed_at && !p.completed_at && !p.ended_at) throw new ErroDeUso('Informe --inicio, --pegou ou --fim (ISO 8601).');
+  return await escrever(ctx, 'record_timing', p, (x) => ctx.client.recordTiming(x));
+}
+
 export async function executarFrota(comando, positional, flags, ctx) {
   switch (comando) {
+    case 'metricas':
+      return await metricas(ctx, flags);
+    case 'tempo':
+      return await tempo(ctx, positional, flags);
     case 'bot':
       return await bot(ctx, positional, flags);
     case 'frota':

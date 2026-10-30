@@ -259,8 +259,13 @@ async fn nomes_da_frota_sem_cortar_hifen() {
     let projeto = format!("proj-nomes-{s}");
     api.projeto(&projeto).await;
     let bot = format!("bot-nomes-{s}");
-    rpc(&api, "register_grok_bot", json!({ "slug": bot, "name": "Testes da frota", "parent": "grok-task-giver",
-        "project": projeto })).await;
+    rpc(
+        &api,
+        "register_grok_bot",
+        json!({ "slug": bot, "name": "Testes da frota", "parent": "grok-task-giver",
+        "project": projeto }),
+    )
+    .await;
 
     let vm = rpc(&api, "upsert_hosted_agent", json!({ "bot": bot, "kind": "cloud_vm",
         "name": "grok-bot-vm-418548245", "project": projeto, "external_ref": "grok-bot-vm-418548245" })).await;
@@ -270,8 +275,49 @@ async fn nomes_da_frota_sem_cortar_hifen() {
     let (st, f) = tela(&api, Method::GET, &format!("fleet?project={projeto}"), None).await;
     assert_eq!(st, StatusCode::OK, "{f}");
     let nome = |slug: &str| {
-        f["items"].as_array().unwrap().iter().find(|i| i["slug"] == slug).map(|i| i["name"].clone()).unwrap()
+        f["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| i["slug"] == slug)
+            .map(|i| i["name"].clone())
+            .unwrap()
     };
     assert_eq!(nome(vm["slug"].as_str().unwrap()), "grok-bot-vm-418548245");
-    assert_eq!(nome(cursor["slug"].as_str().unwrap()), "Readme repository overview");
+    assert_eq!(
+        nome(cursor["slug"].as_str().unwrap()),
+        "Readme repository overview"
+    );
+}
+
+/// Testes da frota (2026-10-30): dois agentes com o mesmo nome e refs diferentes viram dois; o mesmo ref atualiza o mesmo.
+#[tokio::test]
+async fn mesmo_nome_com_outro_ref_nao_sobrescreve() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let bot = format!("bot-slug-{s}");
+    rpc(
+        &api,
+        "register_grok_bot",
+        json!({ "slug": bot, "name": "Testes da frota", "parent": "grok-task-giver" }),
+    )
+    .await;
+    let novo = |r: &str| json!({ "bot": bot, "kind": "cursor_cloud", "name": "Listagem arquivos processo", "external_ref": r });
+
+    let a = rpc(&api, "upsert_hosted_agent", novo("bc-api")).await;
+    let b = rpc(&api, "upsert_hosted_agent", novo("bc-navegador")).await;
+    assert_ne!(
+        a["slug"], b["slug"],
+        "o segundo não pode sobrescrever o primeiro"
+    );
+    let a2 = rpc(&api, "upsert_hosted_agent", novo("bc-api")).await;
+    assert_eq!(a["slug"], a2["slug"], "o mesmo ref atualiza o mesmo agente");
+    let refs: Vec<String> = sqlx::query_scalar(
+        "SELECT external_ref FROM painel.agents WHERE parent_agent_id = (SELECT id FROM painel.agents WHERE slug = $1) ORDER BY external_ref",
+    )
+    .bind(&bot)
+    .fetch_all(&api.pool)
+    .await
+    .unwrap();
+    assert_eq!(refs, vec!["bc-api".to_string(), "bc-navegador".to_string()]);
 }
