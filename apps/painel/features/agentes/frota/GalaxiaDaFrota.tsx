@@ -30,6 +30,7 @@ import { CeuDaGalaxia } from './CeuDaGalaxia';
 import estilos from './galaxia.module.css';
 import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
+import { BotaoDoManual, SeloDaCamada } from '../../../components/frota/ManualDeBordo';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
 /** Zoom máximo: as peças têm resolução para isso (imagens de 512 a 1024 px, loops de 512 a 720). */
@@ -128,8 +129,8 @@ function Alvo({
  * A logo da ferramenta do agente gravada na placa de vidro do satélite (posição da placa no catálogo). Sem marca
  * (terminal, VM sem provedor conhecido), a placa leva a máscara do Vega (o monograma é da Sintetica, não do Vega).
  */
-function LogoNaPlaca({ a, tamanho }: { a: AgenteDaFrota; tamanho: number }) {
-  const placa = peca('satelite').placa!;
+function LogoNaPlaca({ a, tamanho, pecaId = 'satelite' }: { a: AgenteDaFrota; tamanho: number; pecaId?: 'satelite' | 'estaleiro' }) {
+  const placa = peca(pecaId).placa!;
   const marca = marcaDoAgente(a.tipo, a.provedor);
   return (
     <LogoGravada
@@ -189,14 +190,16 @@ function Orbitas({
                 <Alvo
                   a={l.a}
                   frota={frota}
-                  className={l.tipo === 'estacao' ? estilos.estacao : l.tipo === 'worker' ? estilos.worker : estilos.lua}
+                  className={
+                    l.tipo === 'estacao' ? estilos.estacao : l.tipo === 'worker' ? estilos.worker : l.tipo === 'fabrica' ? estilos.fabrica : estilos.lua
+                  }
                   aoSobrevoar={(e) => aoSobrevoarAgente(l.a, e)}
                   aoSair={aoSairAgente}
                   aoEscolher={aoEscolher}
                 >
                   {l.a.status === 'busy' ? <circle r={l.tamanho / 2 + 5} className={estilos.pulso} /> : null}
                   <PecaNoSvg
-                    id={l.tipo === 'lua' ? 'satelite' : l.tipo}
+                    id={l.tipo === 'lua' ? 'satelite' : l.tipo === 'fabrica' ? 'estaleiro' : l.tipo}
                     x={-l.tamanho / 2}
                     y={-l.tamanho / 2}
                     largura={l.tamanho}
@@ -204,6 +207,7 @@ function Orbitas({
                     parada={!focado && l.a.status !== 'busy'}
                   />
                   {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={l.tamanho} /> : null}
+                  {l.tipo === 'fabrica' ? <LogoNaPlaca a={l.a} tamanho={l.tamanho} pecaId="estaleiro" /> : null}
                 </Alvo>
               </g>
             </g>
@@ -1159,10 +1163,17 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         <RadioDaGalaxia canal={canal} containerRef={containerRef} aoTransmitir={setRadio} />
       </div>
 
+      <div className={estilos.camadasDaLegenda} aria-label="Camadas da frota">
+        {(['sol', 'diretor', 'gerente', 'agente', 'fabrica', 'worker'] as const).map((c) => (
+          <SeloDaCamada key={c} camada={c} />
+        ))}
+        <BotaoDoManual />
+      </div>
       <p className={estilos.legenda}>
-        O sol é o Vega. As estações de batalha são os bots centrais do Grok, ligadas aos planetas onde estão os bots delas; as
-        estações do Vega mandam naves para os clientes com agentes. Cada planeta é um cliente, com os bots de tarefa
-        (estações) e os agentes (luas). No canto fica a sede da Sintetica (o próprio painel), com os módulos do banco, da
+        O sol é o Vega. As estações de batalha são os bots centrais do Grok (Diretores), ligadas aos planetas onde estão os
+        bots delas; as estações do Vega mandam naves para os clientes com agentes. Cada planeta é um cliente, com os bots de
+        tarefa (estações), os coders e especialistas (satélites com a logo), as fábricas (estaleiros: o Cursor Cloud sobe,
+        constrói e devolve a branch) e os workers (drones dos chats de navegador). No canto fica a sede da Sintetica (o próprio painel), com os módulos do banco, da
         API, da tela, do código e dos arquivos em órbita, os agentes do painel em volta e o feixe até o sol; ela manda naves
         para todos, e as estações perto dela são os projetos da própria Sintetica.{' '}
         {toque

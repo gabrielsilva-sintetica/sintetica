@@ -114,9 +114,13 @@ export interface Lua {
   /** segundos por volta */
   volta: number;
   tamanho: number;
-  /** estacao = bot de tarefa; worker = agente num chat de navegador (drone de manutenção); lua = os outros agentes */
-  tipo: 'estacao' | 'lua' | 'worker';
-  /** worker que acabou de entregar (mensagem de volta nos últimos MINUTOS_DE_TRAFEGO): a carga voa até quem o comanda */
+  /**
+   * estacao = bot de tarefa (diretor); worker = chat de navegador (drone); fabrica = máquina que sobe, constrói e
+   * devolve uma branch (estaleiro: Cursor Cloud, Colab, VM); lua = os outros (gerentes e especialistas, satélite com a
+   * logo). Pela camada do banco (2026-10-30).
+   */
+  tipo: 'estacao' | 'lua' | 'worker' | 'fabrica';
+  /** worker ou fábrica que acabou de entregar (mensagem de volta nos últimos MINUTOS_DE_TRAFEGO): a carga voa até quem o comanda */
   entregando?: boolean;
   /** estação de um bot de tarefa: os agentes que ele hospeda orbitam a própria estação (que orbita o planeta) */
   luas?: Lua[];
@@ -191,10 +195,13 @@ export function hash(t: string): number {
  * hospeda orbitam a própria estação (a estação orbita o planeta); os agentes sem bot ali ficam como luas do corpo, mais
  * perto dele. Assim cada agente fica junto de quem o comanda.
  */
-/** Um agente vira worker quando trabalha num chat aberto numa guia de navegador. */
+/** Um agente vira worker (drone) quando é da camada worker: um chat aberto numa guia de navegador. */
 export function ehWorker(a: AgenteDaFrota): boolean {
-  return a.onde === 'browser';
+  return a.camada === 'worker';
 }
+
+/** Fábrica (estaleiro): máquina que sobe, executa e some (Cursor Cloud, Colab, VM). */
+export const ehFabrica = (a: AgenteDaFrota): boolean => a.camada === 'fabrica';
 
 function entregouAgora(a: AgenteDaFrota, agora: number): boolean {
   const u = a.ultimaMensagem;
@@ -202,7 +209,9 @@ function entregouAgora(a: AgenteDaFrota, agora: number): boolean {
 }
 
 function corpoDoAgente(a: AgenteDaFrota, agora: number): Pick<Lua, 'tipo' | 'entregando'> {
-  return ehWorker(a) ? { tipo: 'worker', entregando: entregouAgora(a, agora) } : { tipo: 'lua' };
+  if (ehWorker(a)) return { tipo: 'worker', entregando: entregouAgora(a, agora) };
+  if (ehFabrica(a)) return { tipo: 'fabrica', entregando: entregouAgora(a, agora) };
+  return { tipo: 'lua' };
 }
 
 function luasDe(filhos: AgenteDaFrota[], raioBase: number, agora: number): Lua[] {
@@ -216,7 +225,7 @@ function luasDe(filhos: AgenteDaFrota[], raioBase: number, agora: number): Lua[]
       orbita: raioBase + 16 + (i % 2) * 12,
       angulo: (360 / Math.max(soltas.length, 1)) * i + (hash(a.slug) % 30),
       volta: 50 + (hash(a.slug) % 50),
-      tamanho: 22,
+      tamanho: ehFabrica(a) ? 28 : 22,
       ...corpoDoAgente(a, agora),
     }),
   );
@@ -235,7 +244,7 @@ function luasDe(filhos: AgenteDaFrota[], raioBase: number, agora: number): Lua[]
         orbita: 26 + (j % 2) * 9,
         angulo: (360 / Math.max(hospedados.length, 1)) * j + (hash(h.slug) % 30),
         volta: 24 + (hash(h.slug) % 18),
-        tamanho: 16,
+        tamanho: ehFabrica(h) ? 21 : 16,
         ...corpoDoAgente(h, agora),
       })),
     });

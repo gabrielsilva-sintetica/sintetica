@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiRequest, mensagemDeErro } from '../../lib/http';
 import { useLiveStream } from '../../lib/use-live-stream';
+import { type Camada, camadaDe } from '../../lib/camadas';
 
 type Linha = Record<string, unknown>;
 const obj = (v: unknown): Linha => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Linha) : {});
@@ -38,6 +39,8 @@ export interface Maquina {
   slug: string;
   nome: string;
   tipo: string;
+  /** fabrica (Cursor Cloud, Colab, VM) ou gerente (terminal da CLI) */
+  camada: Camada;
   provedor: string | null;
   via: Via | null;
   status: EstadoDoCorpo;
@@ -73,6 +76,7 @@ export interface Worker {
   slug: string;
   nome: string;
   tipo: string;
+  camada: Camada;
   provedor: string | null;
   status: EstadoDoCorpo;
   vistoEm: string | null;
@@ -106,6 +110,7 @@ export function mapearComputacao(r: unknown): Computacao {
         slug: txt(m.slug) ?? '',
         nome: txt(m.name) ?? txt(m.slug) ?? '(sem nome)',
         tipo: txt(m.kind) ?? 'cloud_vm',
+        camada: camadaDe(m.camada, txt(m.kind) ?? 'cloud_vm'),
         provedor: txt(m.provider),
         via: VIAS.includes(String(m.via)) ? (m.via as Via) : null,
         status: estado(m.status),
@@ -144,6 +149,7 @@ export function mapearComputacao(r: unknown): Computacao {
         slug: txt(w.slug) ?? '',
         nome: txt(w.name) ?? txt(w.slug) ?? '(sem nome)',
         tipo: txt(w.kind) ?? 'other',
+        camada: camadaDe(w.camada, txt(w.kind) ?? 'other', 'browser'),
         provedor: txt(w.provider),
         status: estado(w.status),
         vistoEm: txt(w.last_seen_at),
