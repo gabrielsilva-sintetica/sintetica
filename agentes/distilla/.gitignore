@@ -1,0 +1,28 @@
+# Clones de referência: cada um tem o próprio .git e a própria licença. No Git fica só o manifesto
+# (reconstrua com: node ferramentas/clonar-repos-ref.mjs).
+repos_ref/*
+!repos_ref/MANIFESTO.md
+!repos_ref/README.md
+
+# Código de site de terceiros (webstar.studio): só estudo local, não redistribuir.
+webstar_raw/
+
+# Dependências e saídas de build (regeneráveis)
+**/node_modules/
+**/.next/
+**/out/
+**/dist/
+**/.venv/
+**/venv/
+**/__pycache__/
+*.tsbuildinfo
+
+# Sistema e logs
+*.log
+.DS_Store
+Thumbs.db
+
+# Segredos (nunca no Git nem no Drive)
+.env
+.env.*
+!.env.example

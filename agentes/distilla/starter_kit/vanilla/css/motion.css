@@ -1,0 +1,117 @@
+/* ==========================================================================
+   motion.css — reveal, stagger (--i), blur-reveal, marquee, cena sticky
+   (CSS scroll-driven COM fallback JS) e reduced-motion global.
+   Regra de ouro: o estado PADRÃO é o conteúdo visível. Só se esconde quando
+   o JS marcou <html class="js"> E o reveal.js está vivo (ver failsafe).
+   ========================================================================== */
+
+@layer motion {
+
+  /* ---------- REVEAL (opacity + transform; 1 IntersectionObserver em js/reveal.js) ---------- */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(1.75rem);
+    transition: opacity .9s var(--ease-out), transform 1.1s var(--ease-out);
+  }
+  .js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    /* stagger: --i é escrito pelo JS nos filhos de .stagger (ou à mão: style="--i:2").
+       teto de 8 passos para a espera nunca passar de ~0,7 s */
+    transition-delay: calc(min(var(--i, 0), 8) * 90ms);
+  }
+  /* depois de revelado o JS põe .is-done: zera o delay para hover/foco não ficarem "atrasados" */
+  .js .reveal.is-done { transition-delay: 0s; }
+
+  /* blur-reveal: some o desfoque ao entrar (use em 1-3 elementos; blur é caro) */
+  .js .reveal--blur { filter: blur(12px); transition-property: opacity, transform, filter; }
+  .js .reveal--blur.is-visible { filter: blur(0); }
+
+  /* failsafe: reveal.js não carregou (404/bloqueado) -> nada fica escondido */
+  .no-reveal .reveal, .no-reveal .reveal--blur { opacity: 1 !important; transform: none !important; filter: none !important; }
+
+  /* ---------- MARQUEE (CSS puro; conteúdo duplicado no HTML, a cópia é aria-hidden) ---------- */
+  .marquee {
+    --marquee-time: 32s;
+    overflow: hidden;                          /* corta só o próprio trilho */
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .marquee__track { display: flex; inline-size: max-content; animation: marquee var(--marquee-time) linear infinite; }
+  /* min-inline-size:100vw: cada grupo PRECISA ser >= à tela, senão o -50% deixa um buraco à direita (bug encontrado no teste a 1440px) */
+  .marquee__group { display: flex; flex-shrink: 0; justify-content: space-around; gap: var(--space-l); min-inline-size: 100vw; padding-inline-end: var(--space-l); }
+  .marquee:hover .marquee__track,
+  .marquee:focus-within .marquee__track,
+  .marquee[data-paused="true"] .marquee__track { animation-play-state: paused; }
+  @keyframes marquee { to { transform: translateX(-50%); } }   /* 2 grupos iguais => -50% = loop sem salto */
+
+  /* ---------- CENA STICKY ----------
+     Estrutura: .scene (pai alto, "pista") > .scene__stage (filho sticky 100svh).
+     Progresso 0->1 = quanto da pista já passou.
+     Versão A (CSS nativo): timeline NOMEADA no PAI (view-timeline) usada pelos filhos.
+       NÃO use animation-timeline: view() dentro do filho sticky (ver TESTADO.md).
+     Versão B (fallback): js/sticky-scene.js escreve --p (0..1) no .scene e põe
+       <html class="scene-fallback"> quando animation-timeline não existe.
+     Estado padrão (sem JS e sem suporte) = final visível. */
+  .scene { position: relative; block-size: 250vh; view-timeline: --scene block;
+    view-timeline-inset: 0;                    /* IMPORTANTE: sem isto o scroll-padding-top do html (header) encurta a faixa em --header-h px */
+  }
+  .scene__stage {
+    position: sticky; inset-block-start: 0;
+    block-size: 100vh; block-size: 100svh;     /* svh: não pula com a barra do navegador */
+    display: grid; place-items: center; align-content: center; gap: var(--space-s);
+    overflow: clip;                            /* só aqui; ancestrais NÃO podem ter overflow hidden/auto */
+    text-align: center; padding-inline: var(--gutter);
+  }
+  .scene__svg { inline-size: min(100%, 34rem); }
+  .scene__circle { fill: none; stroke: var(--brand-text); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .scene__circle--b { stroke: var(--brand); }
+  .scene__label { font-size: var(--step-3); font-weight: 700; }
+  .scene__note  { color: var(--muted); max-inline-size: 36ch; }
+
+  /* A) nativo — mesmos números do fallback: desenha 10-50%, rótulo 30-55%, nota 50-70% */
+  @keyframes scene-draw  { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes scene-label { from { opacity: 0; filter: blur(12px); } to { opacity: 1; filter: blur(0); } }
+  @keyframes scene-note  { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: none; } }
+  @supports (animation-timeline: view()) {
+    html:not(.scene-fallback) .scene__circle { animation: scene-draw linear both; animation-timeline: --scene; animation-range: contain 10% contain 50%; }
+    html:not(.scene-fallback) .scene__label  { animation: scene-label linear both; animation-timeline: --scene; animation-range: contain 30% contain 55%; }
+    html:not(.scene-fallback) .scene__note   { animation: scene-note linear both; animation-timeline: --scene; animation-range: contain 50% contain 70%; }
+  }
+  /* B) fallback por --p (só com JS e só quando .scene-fallback) */
+  .scene-fallback .scene {
+    --draw: clamp(0, calc((var(--p, 1) - .10) / .40), 1);
+    --lab:  clamp(0, calc((var(--p, 1) - .30) / .25), 1);
+    --note: clamp(0, calc((var(--p, 1) - .50) / .20), 1);
+  }
+  .scene-fallback .scene__circle { stroke-dashoffset: calc(1 - var(--draw)); }
+  .scene-fallback .scene__label  { opacity: var(--lab); filter: blur(calc((1 - var(--lab)) * 12px)); }
+  .scene-fallback .scene__note   { opacity: var(--note); transform: translateY(calc((1 - var(--note)) * 1rem)); }
+
+  /* reduced-motion: sem pista, sem pin, tudo no estado final */
+  @media (prefers-reduced-motion: reduce) {
+    .scene { block-size: auto; }
+    .scene__stage { position: static; block-size: auto; padding-block: var(--space-xl); }
+    .scene__circle, .scene__label, .scene__note { animation: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; filter: none !important; transform: none !important; }
+    .js .reveal, .js .reveal--blur { opacity: 1; transform: none; filter: none; }
+    .marquee__track { animation: none; transform: none; }
+    .marquee { overflow-x: auto; }
+  }
+}
+
+/* ---------- REDUCED-MOTION GLOBAL (rede de segurança; fora de @layer de propósito) ----------
+   Mata loops e reduz transições a ~0. Estados finais explícitos estão acima (camada por componente). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* transição curta do tema, só durante o clique (theme.js põe a classe por 450 ms) */
+html.theme-transition, html.theme-transition *, html.theme-transition *::before, html.theme-transition *::after {
+  transition: background-color .4s ease, color .3s ease, border-color .3s ease, fill .3s ease, stroke .3s ease !important;
+}
