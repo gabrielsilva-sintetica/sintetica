@@ -17,7 +17,7 @@
 | Cursor (app, CLI e Cloud Agents) | conta Gabriel Silva (plano Super, painel em grok.com/dashboard) | `curl -s -H "Authorization: Bearer $CURSOR_API_KEY" https://api.cursor.com/v1/me` | `CURSOR_API_KEY` (chave `sintetica-painel-cloud-agents`, sem expiração); app: login no Cursor |
 | xAI / Grok (navegador e API) | conta Gabriel Silva (SuperGrok) | abrir grok.com logado; API: `XAI_API_KEY` quando existir | login no navegador |
 | ChatGPT (navegador) | conta da Sintetica | abrir chatgpt.com logado | login no navegador |
-| GPT de desktop: Codex CLI | `chatgpt-sintetica` (a mesma conta do ChatGPT; plano, não API) | `codex login status` mostra "Logged in using ChatGPT" | `codex login`, opção Sign in with ChatGPT, pelo navegador; rode sempre com `env -u OPENAI_API_KEY` |
+| GPT de desktop: Codex CLI | `gpt-pessoal` (conta pessoal do ChatGPT do Gabriel; plano, não API) | `codex login status` mostra "Logged in using ChatGPT" | `codex login` pelo navegador da máquina, na janela normal (o login por código de dispositivo está desligado nessa conta); rode sempre com `env -u OPENAI_API_KEY` |
 | Gemini (navegador) | conta Google da Sintetica | abrir gemini.google.com logado | login no navegador |
 | Anthropic API (Vega) | organização da Sintetica | `curl https://api.anthropic.com/v1/models -H "x-api-key: $ANTHROPIC_API_KEY" -H "anthropic-version: 2023-06-01"` | `ANTHROPIC_API_KEY` |
 | Painel A2A | usuário `gabriel` | abrir https://sintetica-painel-olive.vercel.app | `PAINEL_LOGIN_USER`, `PAINEL_LOGIN_SENHA` |
