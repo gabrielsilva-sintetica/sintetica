@@ -13,16 +13,18 @@
     "metodo": "mini prompt-lens (8 blocos, bloco de marca fixo, negativo base + cauda do assunto); prompt literal não guardado nesta rodada",
     "derivados": [
       "apps/painel/public/painel/galaxia/nave.webp",
-      "apps/painel/public/painel/galaxia/fontes/nave.jpg"
-    ]
+      "apps/painel/public/painel/galaxia/fontes/nave.jpg (1080 px)"
+    ],
+    "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/nave-chat.webp",
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> nave --lado-parada 256"
   },
   "loop": {
     "gerador": "grok-imagine",
     "plano": "xAI Super",
     "data": "2026-10-29",
-    "modo": "vídeo, 480p, 6 s, 1:1, primeiro quadro = último quadro = fontes/nave.jpg",
-    "variacao_escolhida": "48d98c16 (variação A)",
-    "prompt": "1) Loop de vídeo de ícone de interface: nave das rotas do Vega numa galáxia de agentes. 2) A nave da imagem, exatamente como está: silhueta do monograma do Vega deitado, apontando para a direita, com o corte lilás. 3) Câmera fixa, nave centralizada, ocupa 75% do quadro. 4) Só a nave, fundo preto puro. 5) Luz: os motores traseiros pulsam em violeta com um rastro curto de luz que some antes da borda, o corte lilás brilha correndo da popa para a proa, a nave flutua muito levemente para cima e para baixo. 6) Paleta #7c3aed #c084fc #e9d5ff #b1aae4 sobre grafite. 7) Ágil, limpo, preciso. 8) Evitar: girar a nave, sair do quadro, mover a câmera, zoom, texto, estrelas no fundo, cortes. Loop sem emenda, 6 s, quadrado 1:1, fundo preto puro.",
+    "modo": "vídeo a partir de imagem, 720p (o máximo com primeiro e último quadro; 1080p só sai em vídeo sem imagem), 960x960, 6 s, 1:1, primeiro quadro = último quadro = fontes/nave.jpg",
+    "variacao_escolhida": "e746bf97, variação A",
+    "prompt": "1) Loop de vídeo de ícone de interface: nave das rotas do Vega numa galáxia de agentes. 2) A nave da imagem, exatamente como está: silhueta do monograma do Vega deitado, apontando para a direita, com o corte lilás. 3) Câmera fixa, nave parada no mesmo lugar e tamanho da imagem. 4) Só a nave, fundo preto puro. 5) Luz: as chamas dos dois motores traseiros pulsam e tremulam em violeta, as faixas lilás do casco correm luz da popa para a proa, a luz da ponta pisca devagar. 6) Paleta #7c3aed #c084fc #e9d5ff #b1aae4 sobre grafite. 7) Ágil, limpo, preciso. 8) Evitar: mover ou girar a nave, sair do quadro, mover a câmera, zoom, texto, estrelas no fundo, cortes. Loop sem emenda, 6 s, quadrado 1:1, fundo preto puro.",
     "evitar_base": [
       "CGI",
       "cartoon",
@@ -33,12 +35,12 @@
       "watermark",
       "logo"
     ],
-    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 384 px)",
+    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 384 px) + máscara do corpo (gpt-original/nave-corpo.png)",
     "derivados": [
       "apps/painel/public/painel/galaxia/nave-loop.webm"
     ],
-    "bytes": 310349
+    "bytes": 346447
   },
-  "original": "C:\\dev\\_painel_assets_originais\\galaxia\\grok\\nave.mp4",
+  "original": "C:/dev/_painel_assets_originais/galaxia/grok/nave-720p.mp4",
   "observacao": "Na galáxia a nave fica parada (muitas cópias nas rotas); o loop serve às telas com uma nave só."
 }

@@ -2,6 +2,9 @@
 
 > Branch B11, contrato 11. Três geradores, cada um na sua faixa, todos pelo **navegador ou pelo Antigravity**, com o login do Gabriel. Método no kit do front-end: `C:\dev\aprendizado_frontend\toolkits\geracao-de-imagens\` (`README.md` §0, `navegador.md`, `MODELOS_DE_PROMPT.md` §8).
 
+## 0. Quem gera o quê (Gabriel, 2026-10-29)
+**GPT** para o altíssimo nível (complexo, muito criativo, muito realista); **Antigravity** (Nano Banana, Omni) para o nível médio e para transformar peças em código; **Grok Imagine** (plano Super) para volume, imagem e vídeo rápidos, vários por vez. Sempre o prompt-lens, sempre pensando a ordem: o que depende do quê vai em sequência, o resto ao mesmo tempo nos três. Fluxo das peças com os scripts: `pecas-visuais.md`.
+
 ## 1. Conexões
 | Conexão | Para quê | Como | Credencial |
 |---|---|---|---|
@@ -16,7 +19,7 @@
 |---|---|---|---|
 | Cota no navegador | não publicada (Plus: ~50 imagens a cada 3 h, por relato) | pool semanal compartilhado com o chat, o Grok Bot e o Cursor/Build | cota do Antigravity, não publicada |
 | Tamanho (medido) | 1672×941 em 16:9, 1254×1254 em 1:1 | 1408×1408 em 1:1 | 4K pedido; conferir o arquivo (na T23 o Antigravity entregou 1376×768) |
-| Vídeo | não | 720p no plano atual (1080p quando o plano subir), 6, 10 ou 15 s, com áudio | Omni ou Veo |
+| Vídeo | não | plano xAI Super: 1080p no vídeo só de texto; **720p (960×960 em 1:1) no vídeo a partir de imagem** com primeiro e último quadro; 6, 10 ou 15 s, com áudio; várias variações por pedido | Omni ou Veo |
 | API (só referência) | até ~US$ 0,21 por imagem em `max` a 1024×1024 | ~US$ 0,02 por imagem; US$ 0,05 por segundo de vídeo | por imagem, doc do Gemini |
 
 **Resolução máxima sempre**, conferida no arquivo: Gemini em 4K, GPT no máximo do ChatGPT, Grok no máximo do plano. Nunca ampliar. A tabela medida fica em `navegador.md` §6 do kit; quem medir atualiza lá e aqui.

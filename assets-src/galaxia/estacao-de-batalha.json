@@ -14,16 +14,18 @@
     "metodo": "mini prompt-lens (8 blocos, bloco de marca fixo, negativo base + cauda do assunto); prompt literal não guardado nesta rodada",
     "derivados": [
       "apps/painel/public/painel/galaxia/estacao-de-batalha.webp",
-      "apps/painel/public/painel/galaxia/fontes/estacao-de-batalha.jpg"
-    ]
+      "apps/painel/public/painel/galaxia/fontes/estacao-de-batalha.jpg (1080 px)"
+    ],
+    "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/sol-chat-4.webp",
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> estacao-de-batalha --lado-parada 560"
   },
   "loop": {
     "gerador": "grok-imagine",
     "plano": "xAI Super",
     "data": "2026-10-29",
-    "modo": "vídeo, 480p, 6 s, 1:1, primeiro quadro = último quadro = fontes/estacao-de-batalha.jpg",
-    "variacao_escolhida": "6c1aa57d (variação A)",
-    "prompt": "1) Loop de vídeo de ícone de interface: estação de batalha de uma galáxia de agentes. 2) A estação esférica da imagem, com o monograma do Vega no prato do superlaser, exatamente como está. 3) Câmera fixa, objeto centralizado, ocupa 80% do quadro. 4) Só a estação, fundo preto puro. 5) Luz: as janelas lilás piscam em ondas lentas, o monograma no prato acende de dentro para fora e pulsa devagar, a trincheira equatorial corre luz da esquerda para a direita. 6) Paleta #7c3aed #c084fc #e9d5ff sobre grafite. 7) Imponente, silencioso, cinematográfico. 8) Evitar: girar a esfera, mover a câmera, zoom, texto, estrelas no fundo, cortes. Loop sem emenda, 6 s, quadrado 1:1, fundo preto puro.",
+    "modo": "vídeo a partir de imagem, 720p (o máximo com primeiro e último quadro; 1080p só sai em vídeo sem imagem), 960x960, 6 s, 1:1, primeiro quadro = último quadro = fontes/estacao-de-batalha.jpg",
+    "variacao_escolhida": "6bd1512d, variação B (1d70aad6); a A riscava o casco com um raio branco e lavava o monograma",
+    "prompt": "1) Loop de vídeo de ícone de interface: estação de batalha de uma galáxia de agentes. 2) A estação esférica da imagem, com o monograma do Vega no prato do superlaser, exatamente como está. 3) Câmera fixa, objeto centralizado no mesmo lugar e tamanho da imagem. 4) Só a estação, fundo preto puro. 5) Luz: as janelas lilás piscam em ondas lentas, o monograma no prato acende de dentro para fora e pulsa devagar, a trincheira equatorial corre luz da esquerda para a direita. 6) Paleta #7c3aed #c084fc #e9d5ff sobre grafite. 7) Imponente, silencioso, cinematográfico. 8) Evitar: girar a esfera, mover a câmera, zoom, texto, estrelas no fundo, cortes. Loop sem emenda, 6 s, quadrado 1:1, 1080p, fundo preto puro.",
     "evitar_base": [
       "CGI",
       "cartoon",
@@ -34,11 +36,11 @@
       "watermark",
       "logo"
     ],
-    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 384 px)",
+    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 480 px) + máscara do corpo (gpt-original/estacao-de-batalha-corpo.png)",
     "derivados": [
       "apps/painel/public/painel/galaxia/estacao-de-batalha-loop.webm"
     ],
-    "bytes": 422376
+    "bytes": 250588
   },
-  "original": "C:\\dev\\_painel_assets_originais\\galaxia\\grok\\estacao-de-batalha.mp4"
+  "original": "C:/dev/_painel_assets_originais/galaxia/grok/estacao-de-batalha-720p-b.mp4"
 }

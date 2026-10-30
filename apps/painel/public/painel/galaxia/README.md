@@ -1,25 +1,16 @@
-# Peças da galáxia da frota (D1c / D1b)
+# Peças da galáxia da frota (D1, D1b, D1c)
 
-Peças paradas geradas no ChatGPT (GPT Image) pelo navegador em 2026-10-29. Vídeos em loop contínuo gerados pelo pipeline de vídeo do Antigravity (Veo / Gemini video pipeline) com fundo preto puro `#000000` para composição transparente com `mix-blend-mode: screen`. Masters em `C:\dev\_painel_assets_originais\galaxia\` (fora do Git); aqui derivados WebP, MP4 e WebM leves (≤ 400 KB).
+Peças paradas desenhadas no ChatGPT (GPT Imagem) com a marca do Vega embutida; loops no Grok Imagine a partir delas (primeiro quadro = último quadro = a fonte); o sol em loop do Veo (Antigravity). Tratamento por `scripts/pecas/` e fluxo em `docs/integracoes/pecas-visuais.md`. A tela lê tudo pelo catálogo `apps/painel/components/pecas/catalogo.ts`. Originais, máscaras e vídeos brutos em `C:\dev\_painel_assets_originais\galaxia\` (fora do Git).
 
-| Arquivo | O que é na tela | Tamanho / Duração |
+| Arquivo | O que é na tela | Tamanho |
 |---|---|---|
-| `sol.webp` | o sol no centro: o Vega, cérebro do painel (pôster / estático) | 720 px |
-| `sol-loop.mp4` / `sol-loop.webm` | sol vivo em vídeo com plasma girando, sinapses acendendo e coroa respirando | 480 px, 6.0s loop @ 24fps |
-| `sol-poster.webp` | pôster do sol vivo para prefers-reduced-motion e carregamento | 480 px |
-| `estacao-de-batalha.webp` | bots centrais do Grok e antigo (estático) | 560 px |
-| `estacao-de-batalha-loop.mp4` / `.webm` | estação de batalha viva: luzes das janelas piscando, prato carregando anéis de energia | 480 px, 5.0s loop @ 24fps |
-| `estacao-de-batalha-poster.webp` | pôster da estação de batalha para prefers-reduced-motion | 480 px |
-| `estacao-vega.webp` | estações de comando do Vega (estático) | 560 px |
-| `estacao-vega-loop.mp4` / `.webm` | estação do Vega viva: anel girando, hangar iluminado e nave saindo em loop | 480 px, 5.0s loop @ 24fps |
-| `estacao-vega-poster.webp` | pôster da estação do Vega | 480 px |
-| `nave.webp` | nave nas rotas do Vega (estático) | 96 px |
-| `nave-loop.mp4` / `nave-loop.webm` | nave com propulsão ativa de plasma ionizado violeta/lilás | 128 px, 2.0s loop @ 24fps |
-| `nave-poster.webp` | pôster da nave com propulsão | 128 px |
-| `planeta-1.webp` a `planeta-6.webp` | um planeta por projeto (variação determinística estável pelo slug) | 320 px |
-| `estacao.webp` | bot de tarefa em órbita do planeta do projeto | 192 px |
-| `lua.webp` | agente em órbita (a logo da ferramenta vai no centro em código) | 160 px |
+| `sol.webp` / `sol-loop.webm` | o sol no centro: o Vega, cérebro do painel (loop Veo com alfa) | 720 px / 384 px |
+| `estacao-de-batalha.webp` / `-loop.webm` | estação de batalha de um Grok Bot central, estilo Star Wars: o prato do superlaser é o monograma do Vega; loop com janelas piscando, monograma pulsando e luz correndo na trincheira | 560 px / 480 px, 6 s |
+| `estacao-vega.webp` / `-loop.webm` | estação de comando do Vega: anel cortado pelo corte lilás, monograma no núcleo; hangares respirando | 560 px / 480 px, 6 s |
+| `estacao.webp` / `-loop.webm` | bot de tarefa em órbita do planeta: módulo com a máscara e painéis em forma de corte; células cintilando | 320 px / 384 px, 6 s |
+| `lua.webp` / `-loop.webm` | agente em órbita: lua com o monograma desenhado pelas crateras, que acendem e respiram | 320 px / 384 px, 6 s |
+| `nave.webp` / `-loop.webm` | nave nas rotas do Vega: monograma deitado; motores pulsando (na galáxia fica parada) | 256 px / 384 px, 6 s |
+| `planeta-1.webp` a `planeta-6.webp` | um planeta por projeto (variação estável pelo slug) | 320 px |
+| `fontes/*.jpg` | fontes 1080 de fundo preto para o Grok Imagine (precisam estar no ar para o Grok carregar) | 1080 px |
 
-O céu ao fundo é `../vega/gpt-ceu-constelacao-1672.webp`.
-Descritores completos em `assets-src/galaxia/`.
-Quem usa: `features/agentes/frota/GalaxiaDaFrota.tsx`.
+Todos os loops são WebM VP9 com alfa (`yuva420p`), casco sólido pela máscara do corpo; sem MP4 (não tem alfa). O céu ao fundo é `../vega/gpt-ceu-constelacao-1672.webp`. Descritores em `assets-src/galaxia/`. Quem usa: `features/agentes/frota/GalaxiaDaFrota.tsx` por `components/pecas/PecaVisual.tsx`.

@@ -1,0 +1,14 @@
+# `scripts/pecas/` — tratamento das peças visuais geradas por IA
+
+Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
+
+| Arquivo | Para quê |
+|---|---|
+| `salvar_do_navegador.py` | grava em disco a imagem ou o vídeo (data URL) que a ferramenta do navegador salvou num arquivo de resultado: é como as peças saem do ChatGPT e do Grok sem download nem confirmação |
+| `fonte_quadrada.py` | original do GPT (fundo preto, resolução cheia) → fonte 1080 para o Grok + imagem parada transparente + máscara do corpo, com o mesmo enquadramento; tira fragmentos soltos; `--disco` / `--sem-disco` separam peças da mesma folha |
+| `alfa.sh` | loop de fundo preto (Grok, Veo) → WebM VP9 com alfa de verdade; máscara de limpeza e máscara do corpo opcionais |
+| `maior_objeto.py` | mantém só o maior objeto de uma imagem já pronta (tira lasca de peça vizinha) e grava a máscara para o vídeo |
+| `brandbook.py` | desenha a folha da marca do Vega (`docs/marca/brandbook-referencia.png`) que vai anexada nos pedidos ao GPT |
+
+## Conexões
+Grava em `apps/painel/public/painel/galaxia/` (e `fontes/`); originais e máscaras em `C:\dev\_painel_assets_originais\` (fora do Git); a tela lê pelo `apps/painel/components/pecas/catalogo.ts`.

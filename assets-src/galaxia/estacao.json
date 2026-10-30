@@ -13,16 +13,18 @@
     "metodo": "mini prompt-lens (8 blocos, bloco de marca fixo, negativo base + cauda do assunto); prompt literal não guardado nesta rodada",
     "derivados": [
       "apps/painel/public/painel/galaxia/estacao.webp",
-      "apps/painel/public/painel/galaxia/fontes/estacao.jpg"
-    ]
+      "apps/painel/public/painel/galaxia/fontes/estacao.jpg (1080 px)"
+    ],
+    "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/vega-chat-0.webp",
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> estacao --sem-disco 1196,498,346 --lado-parada 320"
   },
   "loop": {
     "gerador": "grok-imagine",
     "plano": "xAI Super",
     "data": "2026-10-29",
-    "modo": "vídeo, 480p, 6 s, 1:1, primeiro quadro = último quadro = fontes/estacao.jpg",
-    "variacao_escolhida": "91029068 (variação B; a A deformava a máscara em rosto de alienígena e foi descartada)",
-    "prompt": "1) Loop de vídeo de ícone de interface: estação de um bot de tarefa em órbita de um planeta. 2) A estação da imagem, exatamente como está: módulo com a máscara do Vega e painéis em forma de corte. 3) Câmera fixa, objeto centralizado, ocupa 80% do quadro. 4) Só a estação, fundo preto puro. 5) Luz: os painéis em forma de corte cintilam em sequência como se recebessem energia, a máscara acende os olhos devagar, uma luz de navegação pisca no topo a cada segundo. 6) Paleta #7c3aed #c084fc #e9d5ff #b1aae4 sobre grafite e branco #f4f3f0. 7) Trabalhador, discreto, preciso. 8) Evitar: girar a estação, mover a câmera, zoom, texto, estrelas no fundo, cortes. Loop sem emenda, 6 s, quadrado 1:1, fundo preto puro.",
+    "modo": "vídeo a partir de imagem, 720p (o máximo com primeiro e último quadro; 1080p só sai em vídeo sem imagem), 960x960, 6 s, 1:1, primeiro quadro = último quadro = fontes/estacao.jpg",
+    "variacao_escolhida": "ea278a39, variação A",
+    "prompt": "1) Loop de vídeo de ícone de interface: estação de um bot de tarefa em órbita de um planeta. 2) A estação da imagem, exatamente como está: módulo central com a máscara do Vega e dois painéis lilás em forma de corte. 3) Câmera fixa, objeto no mesmo lugar e tamanho da imagem. 4) Só a estação, fundo preto puro. 5) Luz: as células dos dois painéis cintilam em sequência de baixo para cima como se recebessem energia, o contorno da máscara acende devagar, as luzes das duas antenas piscam a cada segundo. 6) Paleta #7c3aed #c084fc #e9d5ff #b1aae4 sobre grafite e branco #f4f3f0. 7) Trabalhador, discreto, preciso. 8) Evitar: mudar o desenho da máscara, rosto, olhos, girar a estação ou os painéis, mover a câmera, zoom, texto, estrelas no fundo, cortes. Loop sem emenda, 6 s, quadrado 1:1, fundo preto puro.",
     "evitar_base": [
       "CGI",
       "cartoon",
@@ -33,11 +35,11 @@
       "watermark",
       "logo"
     ],
-    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 384 px)",
+    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 384 px) + máscara do corpo (gpt-original/estacao-corpo.png)",
     "derivados": [
       "apps/painel/public/painel/galaxia/estacao-loop.webm"
     ],
-    "bytes": 568023
+    "bytes": 302890
   },
-  "original": "C:\\dev\\_painel_assets_originais\\galaxia\\grok\\estacao.mp4"
+  "original": "C:/dev/_painel_assets_originais/galaxia/grok/estacao-720p.mp4"
 }
