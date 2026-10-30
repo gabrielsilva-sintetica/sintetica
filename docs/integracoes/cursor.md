@@ -93,7 +93,7 @@ Conforme as especificações de B5 e a pesquisa técnica na documentação ofici
 
 ## 3. Variáveis de Ambiente (Env Table)
 
-> **Regra viva de segurança:** Apenas nomes de variáveis, nunca valores ou chaves reais.
+> Os valores ficam no cofre do painel (`painel.acessos`, `a2a acesso`) e nos `.env`; aqui vão os nomes das variáveis.
 
 | Variável | Obrigatória | Onde Fica | Descrição |
 |---|---|---|---|

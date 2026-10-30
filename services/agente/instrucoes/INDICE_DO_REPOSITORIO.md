@@ -94,7 +94,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/diario/` | 249 | docs/diario/ |
-| `docs/integracoes/` | 27 | docs/integracoes/ |
+| `docs/integracoes/` | 28 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
 | `docs/memorias/` | 27 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |

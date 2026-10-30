@@ -1,6 +1,6 @@
 # Logins da máquina do Grok (lista do Grok Machine)
 
-> O Grok Machine copia esta lista para `~/.grok-machine/LOGINS.md` e para a coleção `logins-do-grok` do Supabase, e confere tudo no começo de cada dia. **Só rótulos e nomes de variável, nunca senha nem valor de chave.** Login que caiu e exige o Gabriel (2FA, senha, consentimento) vira aviso na hora.
+> O Grok Machine copia esta lista para `~/.grok-machine/LOGINS.md` e para a coleção `logins-do-grok` do Supabase, e confere tudo no começo de cada dia. **Login, senha e 2FA de cada linha ficam no cofre do painel (`a2a acesso gravar` / `a2a acesso ler`) e no vault do Grok Bot.** Login que caiu e exige o Gabriel (2FA, senha, consentimento) vira aviso na hora.
 
 > **Regra do Gabriel: NUNCA fazer login em janela anônima (incógnito).** Todo login no navegador é feito na janela normal do Chrome e fica salvo; várias contas Google convivem juntas por "Adicionar conta" (https://accounts.google.com/AddSession). Nunca sair (logout) de nenhuma conta: a automação depende de todos os acessos ficarem online. **Nem logout para trocar de conta: use outro perfil normal do Chrome** (ou "Adicionar conta" do Google). A rotina automática do ciclo A2A obedece a isso e não mexe em abas de um login que a conversa principal do Grok Machine esteja fazendo.
 
@@ -32,7 +32,7 @@ Serviço novo: quem pede (o Vega ou o Gabriel) manda ao Grok Machine com `machin
 
 ## Mapa de logins do Gabriel (fonte da verdade, 2026-10-30)
 
-> Só rótulos, e-mails, ids do vault do Grok Bot, perfis do Chrome e **nomes** de variável. **Nunca** valor de senha, token ou chave. Também gravado em `~/.grok-machine/LOGINS.md`, `~/.grok-machine/AUTENTICACOES.md`, no bloco `# MAPA DE LOGINS` de cada `~/.sintetica/grok-bots/.env.*` e na coleção `logins-do-grok` (chaves `mapa-de-logins` e `claude-max-2`).
+> Rótulos, e-mails, ids do vault do Grok Bot, perfis do Chrome e nomes de variável; a senha, o token e a chave de cada um ficam no cofre do painel (`a2a acesso`). Também gravado em `~/.grok-machine/LOGINS.md`, `~/.grok-machine/AUTENTICACOES.md`, no bloco `# MAPA DE LOGINS` de cada `~/.sintetica/grok-bots/.env.*` e na coleção `logins-do-grok` (chaves `mapa-de-logins` e `claude-max-2`).
 
 | Rótulo | Conta | Vault (id) | Perfil do Chrome | Usado para | Login | Variáveis (só nomes) |
 |---|---|---|---|---|---|---|

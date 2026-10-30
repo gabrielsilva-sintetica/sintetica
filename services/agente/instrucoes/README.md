@@ -9,7 +9,7 @@
 - O `GUIA_DO_BANCO.md` entra na **BASE cacheável** (`src/base-build.ts`, lista `ARQUIVOS_DA_BASE`, depois do contrato 07). O build (`npm run base:build`) **falha** se faltarem as seções "## 5. O que você não pode fazer" e "## 6. Ainda não existe".
 - Mudar o texto muda os bytes da BASE e esfria o cache de prompt uma vez. Não ponha data, id ou nome de pessoa.
 - Escreva só o que as ferramentas do catálogo (`src/tools/catalog.ts`) realmente fazem. Quando uma ferramenta nova chegar (por exemplo coleções), atualize este guia **junto** com o catálogo e o contrato 07.
-- Nenhum segredo, nunca.
+- Acessos: o rótulo do cofre do painel (`painel.acessos`); login e senha ficam lá.
 - O Dockerfile copia este arquivo para o build (`services/agente/Dockerfile` e `Dockerfile.dockerignore`).
 
 ## Conexões

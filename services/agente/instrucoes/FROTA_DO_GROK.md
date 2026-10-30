@@ -58,7 +58,7 @@ Passos 1 e 2 são opcionais; não os chame "por garantia". Pedido simples a um a
 ## 4. O que mandar sempre a cada bot (modelos)
 Escreva em português, em blocos curtos e com estes campos, nesta ordem. O que não se aplica, omita.
 
-Ponha em `context` o que for dado estruturado: `project`, `repos`, `branch`, `packet`, `connections`, `accounts`, `drive_folder`, `deadline`. Chave e senha vão só pelo nome da variável, nunca o valor.
+Ponha em `context` o que for dado estruturado: `project`, `repos`, `branch`, `packet`, `connections`, `accounts`, `drive_folder`, `deadline`. Logins e senhas: os bots leem o cofre do painel (`a2a acesso`). Se o Gabriel passar um acesso novo na conversa, mande ao Grok Machine gravar no cofre.
 
 ### 4.1 VEGA Chat (`ask`)
 ```

@@ -1,4 +1,4 @@
-# Registro de chaves e limites da API do Claude (nunca o valor)
+# Registro de chaves e limites da API do Claude (os valores ficam no cofre do painel)
 
 > Atualizado em 2026-10-28. Todo cadastro, criação, troca ou revogação de chave entra aqui, com data.
 

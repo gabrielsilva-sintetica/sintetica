@@ -414,7 +414,7 @@ async fn ler_agents(
 }
 
 async fn ler_accounts(State(state): State<AppState>, _s: Sessao) -> Result<Json<Value>, AppError> {
-    // Nunca credenciais: a tabela só tem rótulo e estado.
+    // Rótulo e estado; o acesso de cada conta fica no cofre (`painel.acessos`).
     let v: Value = sqlx::query_scalar(
         r#"
         SELECT coalesce(jsonb_agg(jsonb_build_object(

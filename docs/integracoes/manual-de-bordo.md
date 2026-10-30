@@ -83,22 +83,37 @@ Hierarquia: Sol → Diretores → (Gerentes, Fábricas, Workers, Agentes). Um bo
 - **Candidatas** (gratuitas, sem cartão):
   - Kaggle Notebooks: cerca de 30 h de GPU por semana;
   - GitHub Codespaces: 120 horas-núcleo por mês, só CPU;
-  - Lightning AI e Modal: ainda a conferir.
+  - Lightning AI e Modal: ainda a conferir. O Modal fica fora se pedir cartão.
   A Google Cloud e a Azure pedem cartão: estão fora.
 
 ### Workers
 - **DeepSeek** (`deepseek_web`, Google pessoal do Gabriel): o primeiro destino de texto.
 - **Gemini** (`gemini_web`), **ChatGPT** (`chatgpt_web`, `gpt-pessoal`), **Grok** (`grok_web`) e **Claude** (`claude_web`): cada um na sua faixa.
 - **Origin** (`origin_web`, provedor `cursor`): repositório pontual pelo navegador.
-- **Candidatos:** Kimi, Qwen Chat, GLM (z.ai) e Doubao, todos com chat web gratuito.
+- **Candidatos:** Kimi (documentos longos e pesquisa), Qwen Chat (multiuso, inclusive imagem), GLM do z.ai (código e artefatos) e Doubao (imagem rápida), todos com chat web gratuito. Viram homologados quando a conta existir (Google da Sintetica) e o teste passar.
+- **Workers extras, o tempo inteiro.** Os gratuitos (DeepSeek e, depois de homologados, Kimi, Qwen, GLM e Doubao) servem para:
+  - elementos gráficos básicos;
+  - análise de documentos;
+  - pesquisas e busca de dados;
+  - código simples, edição de JSON e debugging secundário;
+  - artefatos.
+  Divida esse trabalho entre eles, em paralelo, antes de gastar a cota dos Gerentes ou dos planos pagos.
 
-## 5. Como homologar uma ferramenta nova
-1. Mande ao Grok Machine um `machine_job`: instalar ou logar (na janela normal), fazer um teste inofensivo e registrar o login.
+## 5. Acessos: o cofre do painel
+Todo login, senha, 2FA, perfil do Chrome e o tutorial de uso de cada serviço ficam no cofre do painel:
+- a tabela é `painel.acessos`, e a senha fica no Vault do Supabase;
+- `a2a acesso gravar` grava, `a2a acesso ler --rotulo <x>` lê, e `a2a acesso listar` traz o cofre inteiro;
+- nada se apaga: gravar de novo só completa o que veio, e cada mudança guarda o estado anterior em `painel.acessos_historico`.
+
+Antes de pedir um login ao Gabriel, todo bot lê o cofre; acesso novo vai para o cofre na hora, com o tutorial de uso. O comando que chega a cada bot já traz esse lembrete.
+
+## 6. Como homologar uma ferramenta nova
+1. Mande ao Grok Machine um `machine_job`: instalar ou logar (na janela normal), fazer um teste inofensivo e gravar o acesso no cofre (`a2a acesso gravar`, com o tutorial).
 2. O teste roda pela frota, com o agente registrado (tipo, nome real, `--metadados`) e aposentado no fim.
 3. Mude o `status` em `painel.manual_de_bordo` para `homologado`, com a ficha completa: para que serve, quando não usar, conta, custo, como chamar e limites.
 4. Se for um tipo novo de agente: migration com o tipo (agentes, comandos, execuções), contrato 03, e a identidade no front (logo, nome e o papel visual da camada).
 
-## 6. Estruturas que vale construir a seguir (propostas)
+## 7. Estruturas que vale construir a seguir (propostas)
 - **Quadro de lotação:** quem está livre agora em cada camada (cotas, contas em limite, Fábricas rodando), para o Vega dividir uma tarefa sem esperar.
 - **Despachante:** uma função que, dada a tarefa, sugere a camada e a ferramenta pelo Manual de Bordo, pelas métricas e pela lotação, e o Vega confirma.
 - **Torre de controle:** o ouvinte da fila (`a2a ouvinte`) e o rádio juntos numa visão só, mostrando quem fala com quem agora.

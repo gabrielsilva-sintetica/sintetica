@@ -73,7 +73,7 @@ Datas conferidas com `git log` em 2026-10-20.
 - **Execução pesada:** VM do **Google Colab** comandada por `colab-vm.sh` via **WSL Ubuntu** (CLI `google-colab-cli` e `gh` autenticados lá). Uma VM por branch; limite prático ≈ 5–6 sessões na conta; CPU ≈ 0,08 unidade de computação/h, T4 ≈ 1–2/h. Alternativa: computador Linux na nuvem (Grok Bot) com `setup_nuvem.sh`.
 - **Ambiente local:** Windows 11, PowerShell 5.1 + Git Bash; `core.autocrlf=true` (CRLF quebra `.sh` no WSL).
 - **Sim Studio** (orquestrador de fluxos de agentes): usado pelo Zombee; o fluxo principal do Prompt-Lens e a Veluna-Plataforma (`/chat`) o consomem.
-- **Navegador do app (painel):** logado no Instagram e no Threads pelo Gabriel; o agente nunca digita senha nem troca de conta.
+- **Navegador do app (painel):** logado no Instagram e no Threads pelo Gabriel; os acessos ficam no cofre do painel; o agente não troca de conta.
 - **Segredos:** nada versionado. `.gitignore` bloqueia mídia (jpg/png/mp4/…), `media/`, `frames/`, `*_urls*.txt`, `scratch/`, exports de conversa, `.env`.
 
 ## Estrutura do repositório

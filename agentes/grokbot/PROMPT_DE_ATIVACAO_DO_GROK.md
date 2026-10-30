@@ -26,7 +26,7 @@ PASSO 2 — Conectar no Supabase
   O banco já está pronto: 26 tabelas (com a Carteira e o CRM da seção Clientes), as funções do `GUIA_BANCO_DE_DADOS.md`, buckets evidencias-agentes, logs-agentes, artefatos-painel e continuidade-agentes, e as conexões cadastradas. O painel está no ar: interface em https://sintetica-painel-olive.vercel.app (login no `.env.grok`) e backend em https://sintetica-painel.fly.dev. O Vega, agente do chat do painel, escreve nesse mesmo banco e te manda comandos; leia a seção 10 do `LEIA_PRIMEIRO_GROK.md`.
 
 PASSO 3 — Descrever o seu ambiente (resolva os pontos em aberto sozinho)
-- Siga a seção 3 do `LEIA_PRIMEIRO_GROK.md`: descubra sistema, pastas, CLIs instalados, contas logadas (só rótulos) e terminais. Registre na coleção `ambiente-do-grok` (chaves `maquina`, `ferramentas`, `terminais`) e `contas-de-ia`, com `a2a colecao criar` e `a2a registro gravar`.
+- Siga a seção 3 do `LEIA_PRIMEIRO_GROK.md`: descubra sistema, pastas, CLIs instalados, contas logadas (rótulo e conta; logins e senhas no cofre do painel, `a2a acesso gravar`) e terminais. Registre na coleção `ambiente-do-grok` (chaves `maquina`, `ferramentas`, `terminais`) e `contas-de-ia`, com `a2a colecao criar` e `a2a registro gravar`.
 
 PASSO 4 — Começar a atualizar o banco
 - Projeto `painel-a2a` e as frentes de hoje (repita o comando para atualizar, nunca duplica):

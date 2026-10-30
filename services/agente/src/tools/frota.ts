@@ -16,7 +16,7 @@ const intencao = z
 const contexto = z
   .record(z.string(), z.unknown())
   .optional()
-  .describe("dados que vão junto, estruturados: project, repos, branch, packet, conexões, contas, prazos, arquivos do Drive. Só nomes de variáveis, nunca valores de chave");
+  .describe("dados que vão junto, estruturados: project, repos, branch, packet, conexões, contas, prazos, arquivos do Drive. Acessos pelo rótulo do cofre do painel (os bots leem login e senha com a2a acesso)");
 
 /** Intenção padrão de cada bot central quando o Vega não diz outra. */
 const INTENCAO_DO_PAPEL = { machine: "machine_job", task_giver: "create_bot", vega_chat: "ask", vega_retro: "self_update" } as const;

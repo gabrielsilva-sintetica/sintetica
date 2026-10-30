@@ -44,7 +44,7 @@
        --summary "Segredo detectado no código da branch" \
        --severity critical \
        --data '{
-         "rule": "nenhum segredo em arquivo, log ou commit",
+         "rule": "segredo achado em arquivo, log ou commit vai para o cofre do painel (a2a acesso gravar) e sai do arquivo",
          "verdict": "fail",
          "detail": "Padrão de credencial encontrado em arquivo",
          "evidence": ["caminho/do/arquivo"]

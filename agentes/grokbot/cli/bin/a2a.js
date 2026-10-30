@@ -22,7 +22,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.7.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.8.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -49,6 +49,7 @@ Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/g
   a2a frota [--projeto <slug>] [--bot <slug>] [--aposentados]
   a2a worker upsert --tipo chatgpt_web --nome "<título do chat>" --url <guia> --navegador "<navegador>" [--host <máquina>]
   a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{...}'   (rádio da galáxia: falas curtas em pt-BR e inglês)
+  a2a acesso gravar|ler|listar   (cofre do painel: logins, senhas no Vault, 2FA e tutorial; leia antes de pedir login)
   a2a manual [--camada worker] [--status homologado]   (Manual de Bordo: camadas e quem faz o quê)
   a2a metricas [--dias 7]   (velocidade real: mediana e p90; use para estimar prazo e ver o que está mais lento)
   a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id> [--inicio <ISO>] [--pegou <ISO>] [--fim <ISO>]
@@ -546,7 +547,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.7.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.8.0 (Sintetica A2A)');
     process.exit(0);
   }
 
@@ -614,6 +615,7 @@ async function main() {
       case 'worker':
       case 'radio':
       case 'manual':
+      case 'acesso':
         await handleFrota(command, positional, flags);
         break;
       default:

@@ -16,6 +16,8 @@
 //             --navegador "<Chrome do Grok…>" [--host <máquina>] [--comandante <slug>] [--conta <rótulo>] [--projeto <slug>] [--aposentar]
 //   a2a radio pendentes [--minutos 5]            (corpos e rotas com tráfego novo, com os dados, para escrever o rádio)
 //   a2a radio gravar --json '{"de":"<slug>","para":"<slug|vazio>","projeto":"<slug>","falas":[{"quem","texto","texto_en"}]}'
+//   a2a acesso gravar --rotulo <x> --servico <S> [--conta] [--login] [--senha] [--dois-fatores] [--vault-grok] [--perfil-chrome] [--url] [--usado-para a,b] [--tutorial "..."]
+//   a2a acesso ler --rotulo <x> | --servico <S> | --busca <texto>      a2a acesso listar      (cofre do painel: logins e senhas)
 //   a2a manual [--camada diretor|gerente|agente|fabrica|worker] [--status homologado|candidato]   (Manual de Bordo: quem faz o quê)
 //   a2a metricas [--dias 7]                      (velocidade: mediana e p90 de tarefas, execuções, packets e demandas)
 //   a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id>
@@ -26,7 +28,7 @@
 import { ErroDeUso } from './dados.js';
 import { escrever, lerEntradaBase } from './comandos-dados.js';
 
-export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual']);
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual', 'acesso']);
 
 const texto = (flags, nome) => {
   const v = flags[nome];
@@ -172,6 +174,27 @@ async function radio(ctx, positional, flags) {
   throw new ErroDeUso(`Uso: a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{"de":"<slug>","falas":[{"quem":"<slug>","texto":"...","texto_en":"..."}]}'`);
 }
 
+/** Cofre de acessos: gravar (só completa, nunca apaga), ler e listar, com a senha. */
+async function acesso(ctx, positional, flags) {
+  const [, acao] = positional;
+  if (acao === 'gravar') {
+    const p = mapear(await lerEntradaBase(flags, positional), flags, {
+      rotulo: 'rotulo', servico: 'servico', conta: 'conta', login: 'login', senha: 'senha', 'dois-fatores': 'dois_fatores',
+      'vault-grok': 'vault_grok', 'perfil-chrome': 'perfil_chrome', url: 'url', 'usado-para': 'usado_para', tutorial: 'tutorial', notas: 'notas',
+    });
+    if (!p.rotulo) throw new ErroDeUso('Informe --rotulo (ex.: google-sintetica, github-sintetica, deepseek-1).');
+    p.por = p.por ?? ctx.config.agentSlug;
+    return await escrever(ctx, 'acesso_gravar', p, (x) => ctx.client.acessoGravar(x));
+  }
+  if (acao === 'ler') {
+    const p = mapear({}, flags, { rotulo: 'rotulo', servico: 'servico', busca: 'busca' });
+    if (!p.rotulo && !p.servico && !p.busca) throw new ErroDeUso('Informe --rotulo, --servico ou --busca.');
+    return { saida: await ctx.client.acessoLer(p) };
+  }
+  if (acao === 'listar') return { saida: await ctx.client.acessoListar({}) };
+  throw new ErroDeUso('Uso: a2a acesso gravar --rotulo <x> --servico <S> [--senha ...] [--tutorial "..."] | a2a acesso ler --rotulo <x> | a2a acesso listar');
+}
+
 async function metricas(ctx, flags) {
   const d = texto(flags, 'dias');
   const dias = d === undefined ? 7 : Number(d);
@@ -197,6 +220,8 @@ export async function executarFrota(comando, positional, flags, ctx) {
       return await worker(ctx, positional, flags);
     case 'radio':
       return await radio(ctx, positional, flags);
+    case 'acesso':
+      return await acesso(ctx, positional, flags);
     case 'manual':
       return { saida: await ctx.client.manualDeBordo(mapear({}, flags, { camada: 'camada', status: 'status' })) };
     case 'tempo':
