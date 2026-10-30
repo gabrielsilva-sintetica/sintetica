@@ -4,7 +4,15 @@
 
 import { humanizar, type Transmissao } from '../../../lib/radio';
 import { NOME_DA_ATIVIDADE, type Atividade, type TipoDeAtividade } from '../types';
-import { diaMes, type MensagemDoWhatsApp } from '../whatsapp';
+import { diaMes } from '../whatsapp';
+
+/** A última mensagem de WhatsApp de um cliente (vem das métricas do WhatsApp: uma por cliente). */
+export interface MensagemDoCanal {
+  slug: string;
+  author: string;
+  body: string;
+  sent_at: string;
+}
 
 export interface Interacao {
   id: string;
@@ -37,7 +45,7 @@ export function falaDaAtividade(a: Pick<Atividade, 'kind' | 'title' | 'due_at' |
 /** As interações mais recentes de todas as empresas (ou de uma), da mais nova para a mais antiga. */
 export function interacoesRecentes(
   atividades: ReadonlyMap<string, readonly Atividade[]>,
-  mensagens: readonly MensagemDoWhatsApp[],
+  mensagens: readonly MensagemDoCanal[],
   nomes: ReadonlyMap<string, string>,
   limite = 12,
   slug?: string,
@@ -51,10 +59,9 @@ export function interacoesRecentes(
     }
   });
   for (const m of mensagens) {
-    const s = m.client_slug ?? m.target_slug;
-    if (!s || (slug && s !== slug)) continue;
-    const texto = humanizar(m.text, 110);
-    if (texto) todas.push({ id: `w-${m.id}`, em: m.at, slug: s, nome: nomes.get(s) ?? s, quem: m.author, tipo: 'whatsapp', texto });
+    if (!m.slug || (slug && m.slug !== slug)) continue;
+    const texto = humanizar(m.body, 110);
+    if (texto) todas.push({ id: `w-${m.slug}-${m.sent_at}`, em: m.sent_at, slug: m.slug, nome: nomes.get(m.slug) ?? m.slug, quem: m.author || 'WhatsApp', tipo: 'whatsapp', texto });
   }
   return todas.filter((i) => Number.isFinite(Date.parse(i.em))).sort((a, b) => Date.parse(b.em) - Date.parse(a.em)).slice(0, limite);
 }

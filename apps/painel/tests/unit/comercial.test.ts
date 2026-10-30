@@ -18,11 +18,14 @@ import {
   entradasDoZip,
   escolherTxtDoZip,
   lerConversaExportada,
-  mapearImportacao,
-  mapearMensagem,
-  mapearMetricas,
+  mapearConversa,
+  mapearMetrica,
+  mapearResultado,
   partesDoTexto,
   periodoDaConversa,
+  resumirMetricas,
+  somarResultados,
+  tituloDoArquivo,
 } from '../../features/clientes/whatsapp';
 import { montarMensagemComContexto } from '../../lib/foco-do-vega';
 import type { Atividade, Cliente, NegocioDoCrm } from '../../features/clientes/types';
@@ -157,7 +160,23 @@ describe('carta comercial: métricas do HUD', () => {
     expect(m.movimentosDaSemana).toBe(3);
     expect(m.mensagensDaSemana).toBeNull();
     expect(m.atrasados.map((a) => a.titulo)).toEqual(['Fechar', 'Ligar']);
-    expect(metricasDoComercial(deals, atividades, { messages: 42, conversations: 3, imports: 1, last_message_at: null, by_client: [] }, AGORA).mensagensDaSemana).toBe(42);
+    const whats = resumirMetricas([
+      mapearMetrica({
+        client: { slug: 'b', name: 'B' },
+        chats: 1,
+        messages: 90,
+        last_interaction_at: dias(2),
+        last_from: 'them',
+        last_message: { author: 'Ana', body: 'E a proposta?', sent_at: dias(2), from_us: false },
+        waiting_reply_since: dias(2),
+        weeks: [{ week_start: '2026-10-19', from_us: 5, from_them: 4 }, { week_start: '2026-10-26', from_us: 30, from_them: 12 }],
+        response_time_min: { us: 40, them: 200 },
+      }),
+    ]);
+    const comWhats = metricasDoComercial(deals, atividades, whats, AGORA);
+    expect(comWhats.mensagensDaSemana).toBe(42);
+    // cliente esperando a nossa resposta há mais de um dia entra nos atrasados
+    expect(comWhats.atrasados.some((a) => a.titulo.startsWith('Esperando a nossa resposta no WhatsApp: "E a proposta?"'))).toBe(true);
   });
 });
 
@@ -228,7 +247,7 @@ describe('rádio comercial', () => {
 
   it('interações das atividades e do WhatsApp, mais novas primeiro; transmissão em ordem de conversa', () => {
     const atividades = new Map([['faenol', [atividade({ kind: 'note', title: 'Diretoria pediu a proposta revisada', created_at: dias(2) })]]]);
-    const mensagens = [mapearMensagem({ id: 'm1', at: dias(1), author: 'Carlos', text: 'Recebi, vou ler hoje.', target_kind: 'client', target_slug: 'faenol' })];
+    const mensagens = [{ slug: 'faenol', author: 'Carlos', body: 'Recebi, vou ler hoje.', sent_at: dias(1) }];
     const nomes = new Map([['faenol', 'Faenol']]);
     const lista = interacoesRecentes(atividades, mensagens, nomes);
     expect(lista.map((i) => i.quem)).toEqual(['Carlos', 'Equipe Sintetica']);
@@ -282,6 +301,12 @@ function zip(nome: string, conteudo: string, comprimir: boolean): Uint8Array {
 describe('importação de WhatsApp', () => {
   const conversa = '[29/10/2026, 10:01:22] Ana: Bom dia!\n[29/10/2026, 10:02:00] Gabriel: Bom dia, Ana.\n';
 
+  it('título fixo entre as partes', () => {
+    expect(tituloDoArquivo('Conversa do WhatsApp com Fulano.txt')).toBe('Fulano');
+    expect(tituloDoArquivo('WhatsApp Chat - Ana Paula.zip')).toBe('Ana Paula');
+    expect(tituloDoArquivo('_chat.txt')).toBe('Conversa do WhatsApp');
+  });
+
   it('acha a conversa dentro do .zip exportado', () => {
     expect(escolherTxtDoZip(['foto.jpg', '_chat.txt'])).toBe('_chat.txt');
     expect(escolherTxtDoZip(['Conversa do WhatsApp com Ana.txt', 'outro.txt'])).toBe('Conversa do WhatsApp com Ana.txt');
@@ -292,30 +317,53 @@ describe('importação de WhatsApp', () => {
 
   it('lê o .txt direto e o .zip (guardado e comprimido)', async () => {
     const txt = new File([`﻿${conversa}`], 'conversa.txt', { type: 'text/plain' });
-    expect(await lerConversaExportada(txt)).toEqual({ texto: conversa, nome: 'conversa.txt' });
+    expect(await lerConversaExportada(txt)).toEqual({ texto: conversa, nome: 'conversa.txt', anexos: [] });
     const guardado = new File([zip('WhatsApp Chat - Ana/_chat.txt', conversa, false) as BlobPart], 'a.zip');
-    expect(await lerConversaExportada(guardado)).toEqual({ texto: conversa, nome: '_chat.txt' });
+    expect(await lerConversaExportada(guardado)).toEqual({ texto: conversa, nome: '_chat.txt', anexos: [] });
     const comprimido = new File([zip('_chat.txt', conversa, true) as BlobPart], 'b.zip');
     expect((await lerConversaExportada(comprimido)).texto).toBe(conversa);
   });
 
-  it('corta em partes só em quebra de linha', () => {
+  it('corta em partes antes de uma mensagem nova (a mensagem de várias linhas fica inteira)', () => {
     const texto = 'aaaa\nbbbb\ncccc\n';
     expect(partesDoTexto(texto, 100)).toEqual([texto]);
-    const partes = partesDoTexto(texto, 7);
-    expect(partes).toEqual(['aaaa\n', 'bbbb\n', 'cccc\n']);
-    expect(partes.join('')).toBe(texto);
+    expect(partesDoTexto(texto, 7)).toEqual(['aaaa\n', 'bbbb\n', 'cccc\n']);
     expect(partesDoTexto('x'.repeat(10), 4).join('')).toBe('x'.repeat(10));
+    const chat = '29/10/2026 10:01 - Ana: oi\ncontinua aqui\n29/10/2026 10:02 - Bia: ok\n';
+    const partes = partesDoTexto(chat, 44);
+    expect(partes[0]).toBe('29/10/2026 10:01 - Ana: oi\ncontinua aqui\n');
+    expect(partes.join('')).toBe(chat);
   });
 
-  it('mapeadores do contrato e período', () => {
-    const i = mapearImportacao({ id: 'i1', status: 'done', target_kind: 'project', target_slug: 'k2con', file_name: '_chat.txt', messages: 120, participants: [{ name: 'Ana', messages: 70 }, { name: '', messages: 1 }], first_at: '2026-03-12T12:00:00Z', last_at: '2026-10-29T12:00:00Z', part_total: 1 });
-    expect(i).toMatchObject({ status: 'done', target_kind: 'project', messages: 120, participants: [{ name: 'Ana', messages: 70 }] });
-    expect(mapearImportacao({ status: 'estranho' }).status).toBe('processing');
-    expect(periodoDaConversa(i)).toBe('12 mar 2026 a 29 out 2026');
-    expect(periodoDaConversa({ first_at: null, last_at: null })).toBe('período desconhecido');
-    expect(mapearMensagem({ id: 'm', target_kind: 'client', target_slug: 'faenol', source: 'live' })).toMatchObject({ client_slug: 'faenol', source: 'live', from_partner: false });
-    expect(mapearMetricas({ totals: { messages: 5, conversations: 2 }, by_client: [{ client_slug: 'faenol', messages: 5 }, { messages: 1 }] })).toMatchObject({ messages: 5, conversations: 2, imports: 0, by_client: [{ client_slug: 'faenol' }] });
+  it('mapeadores do contrato (painel-whatsapp.md), soma das partes e período', () => {
+    const a = mapearResultado({
+      chat_id: 'c1',
+      import_id: 'i1',
+      title: 'Fulano',
+      format: 'android',
+      messages: { parsed: 100, inserted: 98, duplicates: 2, system: 1, media: 3 },
+      participants: [{ name: 'Fulano', messages: 60, from_us: false }, { name: 'Bruno Sabino', messages: 40, from_us: true }, { name: '' }],
+      period: { from: '2026-03-12T12:00:00Z', to: '2026-06-01T12:00:00Z' },
+      summary: null,
+      warnings: [],
+    });
+    expect(a.participants).toHaveLength(2);
+    const b = mapearResultado({ chat_id: 'c1', import_id: 'i2', messages: { parsed: 10, inserted: 10 }, participants: [{ name: 'Fulano', messages: 10 }], period: { from: '2026-06-02T12:00:00Z', to: '2026-10-29T12:00:00Z' }, summary: 'Resumo', warnings: ['x'] });
+    const s = somarResultados(a, b);
+    expect(s.messages).toMatchObject({ parsed: 110, inserted: 108, duplicates: 2 });
+    expect(s.participants.find((p) => p.name === 'Fulano')?.messages).toBe(70);
+    expect(s.summary).toBe('Resumo');
+    expect(periodoDaConversa(s.period)).toBe('12 mar 2026 a 29 out 2026');
+    expect(periodoDaConversa({ from: null, to: null })).toBe('período desconhecido');
+    const c = mapearConversa({ id: 'c1', title: 'Fulano', client: { slug: 'k2con', name: 'K2con' }, project: null, message_count: 812, last_from: 'them', last_message: { author: 'Fulano', body: 'fechado', sent_at: '2026-10-30T17:05:00Z', from_us: false }, imports: 2 });
+    expect(c).toMatchObject({ client: { slug: 'k2con' }, project: null, last_from: 'them', message_count: 812 });
+    const r = resumirMetricas([
+      mapearMetrica({ client: { slug: 'a', name: 'A' }, chats: 2, weeks: [{ week_start: '2026-10-26', from_us: 3, from_them: 4 }], waiting_reply_since: '2026-10-29T12:00:00Z', response_time_min: { us: 30, them: null } }),
+      mapearMetrica({ client: { slug: 'b', name: 'B' }, chats: 1, weeks: [], response_time_min: { us: 90, them: 10 } }),
+      mapearMetrica({ client: null }),
+    ]);
+    expect(r).toMatchObject({ mensagensNaSemana: 7, conversas: 3, esperandoResposta: 1, nossaResposta: 60 });
+    expect(r.itens).toHaveLength(2);
   });
 });
 

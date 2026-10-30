@@ -7,8 +7,8 @@
 
 ## RETOMADA (leia isto primeiro)
 - **Feito e publicado:** `/clientes/comercial` (Comercial, primeira tela da seção Clientes e início do perfil comercial), a importação de WhatsApp na página do cliente e no modal do projeto, e "Conversar com o Vega" por voz (cliente, nave da carta, atrasados).
-- **WhatsApp:** o front segue o contrato proposto à sessão `whatsapp-backend` (abaixo). Até as rotas entrarem, o HUD diz "sem canal", a lista diz que a ligação não está no ar e a importação avisa sem enviar nada (404 tratado).
-- **Próximo ato:** quando o backend publicar `docs/integracoes/painel-whatsapp.md`, conferir as rotas contra a seção "Contrato combinado" e ajustar os mapeadores de `features/clientes/whatsapp.ts` se mudou algo; depois, as visualizações das outras seções (Trabalho, Operação) no mesmo método.
+- **WhatsApp:** o front segue o contrato publicado pelo backend (`docs/integracoes/painel-whatsapp.md`, seção abaixo). Se a rota não responder, o HUD diz "sem canal" e a importação avisa sem gravar nada (404 tratado).
+- **Próximo ato:** as visualizações das outras seções (Trabalho, Operação) no mesmo método; quando houver conversa importada de verdade, conferir o brilho, o rádio e o alerta de espera com ela.
 
 ## Lista Ler / Touch / Do not touch
 - Ler: `features/clientes/*`, `lib/foco-do-vega.ts`, `lib/radio.ts`, `components/pecas/*`, `docs/integracoes/pecas-visuais.md`.
@@ -24,16 +24,16 @@
 5. **Conversa por voz com o Vega** — feito: `conversarPorVoz` (foco preso ao cliente ou negócio); o Vega fala a resposta, o microfone reabre quando ele termina e fecha sozinho no silêncio (`useDitado({ fimPorSilencioMs })`); "Encerrar voz" ou silêncio sem fala volta ao normal; a mensagem pede resposta curta e falada.
 6. **Correção vista no caminho:** o rótulo "04 / Carteira" e "05 / CRM" da página do cliente era fixo e ficaria errado com a tela nova; agora sai de `rotuloDaTela`.
 
-## Contrato combinado (proposto à sessão whatsapp-backend em 2026-10-30)
-Sob `/v1/painel` (o BFF chama `/api/...`). O front manda texto em JSON (o zip abre no navegador; partes ≤ 3 MB em quebra de linha).
-1. `POST whatsapp/imports` `{target_kind:'client'|'project', target_slug, file_name, text, part_index, part_total, import_id}` → `{import}`
-2. `GET whatsapp/imports?target_kind=&target_slug=` → `{imports:[import]}`
-3. `GET whatsapp/imports/{id}` → `{import}`; `import = {id, status:'receiving'|'processing'|'done'|'failed', target_kind, target_slug, file_name, parts_received, part_total, messages, participants:[{name, messages}], first_at, last_at, error, created_at}`
-4. `GET whatsapp/messages?target_kind=&target_slug=&limit=` → `{messages:[{id, at, author, text, target_kind, target_slug, client_slug, source:'import'|'live', from_partner}]}`
-5. `GET whatsapp/metrics?days=7` → `{totals:{messages, conversations, imports, last_message_at}, by_client:[{client_slug, messages, last_message_at, last_author}]}`
+## Contrato do WhatsApp (o que o front usa)
+O backend da sessão whatsapp-backend entrou na main antes deste front (`docs/integracoes/painel-whatsapp.md`), com outro desenho do que eu tinha proposto; o front segue o dele:
+- `POST whatsapp/import` `{client|project, filename, text, media_files, title, timezone, summarize}` → resultado síncrono (mensagens lidas, novas, repetidas; participantes com `from_us`; período; resumo; avisos). Conversa acima de 3 MB vai em partes com o mesmo `title` (o backend junta na mesma conversa; só a última pede o resumo).
+- `GET whatsapp/chats?client=|project=` → lista na página do cliente e no modal do projeto.
+- `PATCH whatsapp/chats/{id}` `{our_authors}` → "Salvar quem somos nós" no resultado da importação.
+- `GET whatsapp/metrics` → HUD (mensagens na semana corrente, conversas, esperando resposta, nosso tempo de resposta), brilho das naves (`last_interaction_at`), rádio (`last_message`) e alerta "esperando a nossa resposta" há mais de 1 dia.
+- SSE `whatsapp` → a carta busca de novo.
 
 ## Testes
-- `tests/unit/comercial.test.ts` (18): contato, brilho, atraso, métricas, geometria nos dois formatos, rádio, zip guardado e comprimido, partes, mapeadores, mensagem por voz. Suíte inteira 433/433, `tsc` limpo, `npm run build` ok.
+- `tests/unit/comercial.test.ts` (19): contato, brilho, atraso, métricas, geometria nos dois formatos, rádio, zip guardado e comprimido, partes, mapeadores, mensagem por voz. Suíte inteira 436/436, `tsc` limpo, `npm run build` ok.
 
 ## Estado no ar
 (atualizado ao conferir)

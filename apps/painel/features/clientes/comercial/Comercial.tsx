@@ -203,22 +203,30 @@ function HudComercial({ m, whatsapp, carregandoAtividades }: { m: MetricasDoCome
       </div>
       <div className={estilos.hudPeca}>
         <p className={estilos.hudRotulo}>
-          <MessageCircle size={12} aria-hidden="true" /> WhatsApp (7 dias)
+          <MessageCircle size={12} aria-hidden="true" /> WhatsApp na semana
         </p>
         {whatsapp.ligado === null ? (
           <p className={estilos.hudNumero}>…</p>
         ) : whatsapp.ligado && whatsapp.metricas ? (
-          <>
-            <p className={estilos.hudNumero}>{whatsapp.metricas.messages}</p>
-            <p className={estilos.hudSub}>
-              {whatsapp.metricas.conversations} conversas · {whatsapp.metricas.imports} importações
-              {whatsapp.metricas.last_message_at ? ` · última ${tempoRelativo(whatsapp.metricas.last_message_at)}` : ''}
-            </p>
-          </>
+          whatsapp.metricas.conversas > 0 ? (
+            <>
+              <p className={estilos.hudNumero}>{whatsapp.metricas.mensagensNaSemana}</p>
+              <p className={estilos.hudSub}>
+                {whatsapp.metricas.conversas} {whatsapp.metricas.conversas === 1 ? 'conversa' : 'conversas'}
+                {whatsapp.metricas.esperandoResposta ? ` · ${whatsapp.metricas.esperandoResposta} esperando resposta` : ''}
+                {whatsapp.metricas.nossaResposta !== null ? ` · respondemos em ${tempoDeResposta(whatsapp.metricas.nossaResposta)}` : ''}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className={estilos.hudNumeroApagado}>0 conversas</p>
+              <p className={estilos.hudSub}>Importe a conversa exportada do WhatsApp na página de cada cliente ou projeto.</p>
+            </>
+          )
         ) : (
           <>
             <p className={estilos.hudNumeroApagado}>sem canal</p>
-            <p className={estilos.hudSub}>A ligação do WhatsApp com o painel ainda não está no ar; importe conversas pela página do cliente.</p>
+            <p className={estilos.hudSub}>O WhatsApp não respondeu agora; a carta segue com o CRM.</p>
           </>
         )}
       </div>
@@ -231,6 +239,13 @@ function HudComercial({ m, whatsapp, carregandoAtividades }: { m: MetricasDoCome
       </div>
     </section>
   );
+}
+
+/** "42 min", "3 h", "2 d": a mediana do tempo de resposta. */
+function tempoDeResposta(min: number): string {
+  if (min < 60) return `${Math.max(1, Math.round(min))} min`;
+  if (min < 48 * 60) return `${Math.round(min / 60)} h`;
+  return `${Math.round(min / 1440)} d`;
 }
 
 const ICONE_DO_TIPO = (t: Interacao['tipo']) => (t === 'whatsapp' ? 'WhatsApp' : NOME_DA_ATIVIDADE[t]);
@@ -276,7 +291,7 @@ function CanalComercial({
         </ol>
       )}
       <p className={estilos.rodapeCanal}>
-        {whatsapp.ligado ? 'Atividades do CRM e mensagens do WhatsApp.' : 'Atividades do CRM. O WhatsApp entra aqui quando a ligação estiver no ar.'}
+        {whatsapp.ligado ? 'Atividades do CRM e a última mensagem de WhatsApp de cada cliente.' : 'Atividades do CRM. O WhatsApp entra aqui quando responder.'}
       </p>
     </section>
   );

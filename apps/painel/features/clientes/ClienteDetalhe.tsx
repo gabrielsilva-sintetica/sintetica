@@ -293,7 +293,7 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
           ) : null}
 
           <section className={styles.painel}>
-            <ConversasDoWhatsApp destino={{ kind: 'client', slug: c.slug, nome: c.name }} />
+            <ConversasDoWhatsApp destino={{ kind: 'client', slug: c.slug, nome: c.name }} aoImportar={aoMudar} />
           </section>
 
           <section className={styles.painel} aria-labelledby="atividades-do-cliente">

@@ -9,13 +9,15 @@ import { useLiveStream } from '../../../lib/use-live-stream';
 import { buscarCliente } from '../api';
 import { useCarteira, useCrm } from '../hooks';
 import type { Atividade } from '../types';
-import { buscarMensagensDoWhatsApp, buscarMetricasDoWhatsApp, type MensagemDoWhatsApp, type MetricasDoWhatsApp } from '../whatsapp';
+import { buscarMetricasDoWhatsApp, type MetricasDoWhatsApp } from '../whatsapp';
+import type { MensagemDoCanal } from './radio-comercial';
 
 export interface WhatsAppDoComercial {
-  /** null = ainda buscando; false = a rota não está no ar */
+  /** null = ainda buscando; false = a rota não está no ar (ou não respondeu) */
   ligado: boolean | null;
   metricas: MetricasDoWhatsApp | null;
-  mensagens: MensagemDoWhatsApp[];
+  /** a última mensagem de cada cliente com conversa (para o rádio) */
+  mensagens: MensagemDoCanal[];
 }
 
 /** Busca em lotes pequenos (a API não precisa de 12 pedidos de uma vez). */
@@ -59,11 +61,15 @@ export function useComercial() {
 
   const buscarWhatsapp = useCallback(async () => {
     try {
-      const [m, msgs] = await Promise.all([buscarMetricasDoWhatsApp(7), buscarMensagensDoWhatsApp({ limit: 30 })]);
+      const m = await buscarMetricasDoWhatsApp();
       setWhatsapp({
         ligado: m.ligado,
         metricas: m.ligado ? m.dado : null,
-        mensagens: msgs.ligado ? msgs.dado : [],
+        mensagens: m.ligado
+          ? m.dado.itens
+              .filter((i) => i.last_message?.body && i.last_message.sent_at)
+              .map((i) => ({ slug: i.client_slug, author: i.last_message!.author, body: i.last_message!.body, sent_at: i.last_message!.sent_at }))
+          : [],
       });
     } catch {
       // erro de rede ou 5xx: fica como estava (a tela diz que o WhatsApp não respondeu, sem inventar nada)

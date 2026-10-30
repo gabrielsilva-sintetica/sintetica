@@ -2,7 +2,8 @@
 // um portal de salto (Entrada, Em contato, Follow-up, Em proposta); o fechamento é a sede da Sintetica, o porto onde os
 // negócios ganhos atracam e os clientes da carteira orbitam como planetas. Cada negócio é um cargueiro no trecho da
 // etapa em que está: o tamanho é o valor (12 meses), o brilho é quão recente foi o último contato, o alerta pisca quando
-// o próximo passo ou uma tarefa comercial venceu, e os quentes vão mais perto do próximo portal.
+// o próximo passo ou uma tarefa comercial venceu ou quando o cliente espera a nossa resposta no WhatsApp há mais de um
+// dia, e os quentes vão mais perto do próximo portal.
 // Tudo aqui é puro (testado em tests/unit/comercial.test.ts): a tela só desenha o que sai daqui. Só dado real.
 
 import { valorDoNegocio, formatarTicket } from '../api';
@@ -16,6 +17,8 @@ const DIA = 86_400_000;
 export const CONTATOS: readonly TipoDeAtividade[] = ['call', 'meeting', 'email', 'note', 'proposal'];
 /** Dias sem contato a partir dos quais a nave fica no brilho mínimo. */
 export const DIAS_ATE_APAGAR = 30;
+/** Cliente esperando a nossa resposta no WhatsApp há mais que isto vira alerta. */
+export const ESPERA_MAXIMA_MS = 24 * 3_600_000;
 
 export interface UltimoContato {
   /** quando foi */
@@ -72,10 +75,16 @@ export function tarefasVencidas(atividades: readonly Atividade[], agora: number)
   return atividades.filter((a) => a.kind === 'task' && !a.done_at && (tempo(a.due_at) ?? Infinity) < agora);
 }
 
-/** O negócio está atrasado: o próximo passo venceu, ou alguma tarefa comercial do cliente venceu. */
-export function negocioAtrasado(d: Pick<NegocioDoCrm, 'outcome' | 'next_step_at'>, vencidas: number, agora: number): boolean {
+/** O cliente espera a nossa resposta no WhatsApp há mais de um dia. */
+export function esperaDemais(desde: string | null | undefined, agora: number): boolean {
+  const t = tempo(desde);
+  return t !== null && agora - t > ESPERA_MAXIMA_MS;
+}
+
+/** O negócio está atrasado: o próximo passo venceu, alguma tarefa comercial venceu ou o cliente espera resposta. */
+export function negocioAtrasado(d: Pick<NegocioDoCrm, 'outcome' | 'next_step_at'>, vencidas: number, agora: number, esperandoDesde: string | null = null): boolean {
   if (d.outcome !== 'open') return false;
-  return (tempo(d.next_step_at) ?? Infinity) < agora || vencidas > 0;
+  return (tempo(d.next_step_at) ?? Infinity) < agora || vencidas > 0 || esperaDemais(esperandoDesde, agora);
 }
 
 // ---------------------------------------------------------------- métricas do HUD
@@ -111,7 +120,7 @@ export interface MetricasDoComercial {
   contatosDaSemana: number;
   /** tudo o que se mexeu nos últimos 7 dias (inclui o trabalho do Vega: pesquisa, Drive) */
   movimentosDaSemana: number;
-  /** mensagens de WhatsApp nos últimos 7 dias; nulo enquanto a rota do WhatsApp não está no ar */
+  /** mensagens de WhatsApp na semana corrente; nulo enquanto a rota do WhatsApp não está no ar */
   mensagensDaSemana: number | null;
   atrasados: Atrasado[];
   /** taxa de vitória entre os fechados (ganho / (ganho + perdido)); nula sem nenhum fechado */
@@ -165,6 +174,11 @@ export function metricasDoComercial(
   for (const d of abertos) {
     if ((tempo(d.next_step_at) ?? Infinity) < agora) atrasados.push({ slug: d.client.slug, nome: d.client.name, titulo: d.next_step ?? d.title, venceu: d.next_step_at! });
   }
+  for (const w of whatsapp?.itens ?? []) {
+    if (!esperaDemais(w.waiting_reply_since, agora)) continue;
+    const ultima = w.last_message?.body ? `: "${w.last_message.body.slice(0, 80)}"` : '';
+    atrasados.push({ slug: w.client_slug, nome: w.client_name, titulo: `Esperando a nossa resposta no WhatsApp${ultima}`, venceu: w.waiting_reply_since! });
+  }
   atrasados.sort((a, b) => Date.parse(a.venceu) - Date.parse(b.venceu));
   return {
     valorAberto: abertos.reduce((s, d) => s + valorDoNegocio(d), 0),
@@ -176,7 +190,7 @@ export function metricasDoComercial(
     etapas,
     contatosDaSemana: contatos,
     movimentosDaSemana: movimentos,
-    mensagensDaSemana: whatsapp ? whatsapp.messages : null,
+    mensagensDaSemana: whatsapp ? whatsapp.mensagensNaSemana : null,
     atrasados,
     vitoria: ganhos.length + perdidos.length > 0 ? Math.round((ganhos.length / (ganhos.length + perdidos.length)) * 100) : null,
   };
@@ -316,7 +330,9 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
     angulo: graus(pts[k]!, pts[k + 1]!),
   }));
   const porto = { ...pts[4]!, tamanho: g.porto };
-  const doWhats = new Map((whatsapp?.by_client ?? []).map((c) => [c.client_slug, c]));
+  const doWhats = new Map(
+    (whatsapp?.itens ?? []).map((c) => [c.client_slug, { last_message_at: c.last_interaction_at, last_author: c.last_message?.author ?? null, esperando: c.waiting_reply_since }]),
+  );
   const contatoDe = (slug: string, reserva: { em: string | null; titulo: string } | null) =>
     ultimoContato(atividades.get(slug) ?? [], doWhats.get(slug) ?? null, reserva);
   const maior = Math.max(0, ...deals.map((d) => valorDoNegocio(d)));
@@ -336,7 +352,7 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
       largura: larguraDaNave(valorDoNegocio(d), maior),
       angulo: Math.round(angulo),
       brilho: estado === 'perdido' ? 0.3 : brilhoDoContato(contato?.em ?? null, agora),
-      atrasado: negocioAtrasado(d, vencidas, agora),
+      atrasado: negocioAtrasado(d, vencidas, agora, doWhats.get(d.client.slug)?.esperando ?? null),
       temperatura: d.temperature,
       valor: valorDoNegocio(d),
       ticket: formatarTicket(d.ticket_cents, d.ticket_kind),
