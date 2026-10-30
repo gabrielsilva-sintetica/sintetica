@@ -116,6 +116,13 @@ O painel mede a velocidade real a partir do que os bots gravam: `GET /v1/painel/
   - Cursor: `via` (api, navegador, cli ou origin), `repo`, `branch`;
   - chat no navegador (worker): use `a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|claude_web|other --nome "<título do chat>" --url <guia> --navegador "<navegador e desktop>" --host <máquina>`. O comandante é você (ou `--comandante <slug>`). Mesmo título em outra guia vira outro worker. Feche com `--aposentar`.
 
+## 7b2. Rádio da galáxia (quem escreve: VEGA Chat)
+O painel toca o "rádio" de cada corpo e de cada nave: falas curtas de gente conversando, em pt-BR e inglês.
+- O VEGA Chat escreve a cada ciclo: `a2a radio pendentes` (o que tem tráfego novo, com os dados) e `a2a radio gravar` (2 a 4 falas de no máximo ~100 caracteres, com `texto` e `texto_en`).
+- O painel só lê (`GET radio/{slug}`, `GET radio/rota/{projeto}`). A voz em pt-BR sai do Gemini TTS gratuito, uma vez por diálogo.
+- Todo bot ajuda escrevendo mensagens e eventos claros: o rádio é feito delas.
+- Contrato: `docs/integracoes/painel-radio.md`.
+
 ## 7c. GPT como agente de desktop (créditos do plano ChatGPT)
 O GPT entra na suíte de agentes de desktop, junto do Claude Code e do Antigravity, porque tem cota própria, o plano ChatGPT Plus da Sintetica. É execução a mais, sem gastar a cota dos outros coders.
 - **Na máquina do Grok (Linux):** o agente é o **Codex CLI** (`codex`), logado com a conta do ChatGPT (`codex login`, opção "Sign in with ChatGPT"). Não existe app de desktop do ChatGPT para Linux.

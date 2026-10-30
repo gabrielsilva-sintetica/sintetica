@@ -98,4 +98,15 @@ describe('Frota do Grok pelo CLI (e2e contra o servidor falso)', () => {
     r = await a2a(['worker', 'upsert', '--tipo', 'grok_web'], { url, home });
     assert.strictEqual(r.code, 2);
   });
+  test('radio pendentes e gravar (autor = bot do terminal)', async () => {
+    let r = await a2a(['radio', 'pendentes', '--minutos', '10'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('radio_pendentes').body.p, { minutos: 10 });
+    const dialogo = { de: 'vega', para: 'k2con-telas', projeto: 'k2con', falas: [{ quem: 'vega', texto: 'Como estão as telas?', texto_en: 'How are the screens?' }] };
+    r = await a2a(['radio', 'gravar', '--json', JSON.stringify(dialogo)], { url, home, extraEnv: { A2A_AGENT_SLUG: 'grok-vega-chat' } });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('radio_gravar').body.p, { ...dialogo, autor: 'grok-vega-chat' });
+    r = await a2a(['radio', 'gravar', '--json', '{"de":"vega"}'], { url, home });
+    assert.strictEqual(r.code, 2);
+  });
 });
