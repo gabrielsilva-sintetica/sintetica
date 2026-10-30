@@ -9,36 +9,19 @@ export interface IconeDaPecaProps extends React.SVGProps<SVGSVGElement> {
 
 const LILAS = '#C084FC';
 
-// Monograma do Vega normalizado (0 a 1) a partir de docs/marca/vega-monograma.svg (viewBox 177 170 900 900):
-// barra, perna esquerda, perna direita, haste.
-const MONOGRAMA: [number, number, number, number][] = [
-  [0.251, 0.249, 0.748, 0.249],
-  [0.44, 0.33, 0.22, 0.745],
-  [0.559, 0.33, 0.781, 0.744],
-  [0.5, 0.442, 0.5, 0.751],
-];
+// A máscara do Vega (docs/marca/vega-mascara.svg, caixa 120 × 120): contorno, fendas dos olhos e o corte lilás. O Vega
+// vem da logo da Sintetica mas não é ela: as peças dele levam a máscara, não o monograma.
+const CONTORNO = 'M 60 18 C 84 18 92 42 92 60 C 92 82 76 98 60 102 C 44 98 28 82 28 60 C 28 42 36 18 60 18 Z';
 
-/** O monograma dentro de um quadrado de lado `l` com o canto em (x, y). */
-function Monograma({ x, y, l, cor = LILAS, traco = 1 }: { x: number; y: number; l: number; cor?: string; traco?: number }) {
+/** A máscara centrada em (cx, cy), com altura ~0,7 de `l`. */
+function Mascara({ cx, cy, l, cor = 'currentColor', traco = 1 }: { cx: number; cy: number; l: number; cor?: string; traco?: number }) {
+  const k = l / 120;
   return (
-    <g stroke={cor} strokeWidth={traco}>
-      {MONOGRAMA.map(([x1, y1, x2, y2], i) => (
-        <line key={i} x1={x + x1 * l} y1={y + y1 * l} x2={x + x2 * l} y2={y + y2 * l} />
-      ))}
-    </g>
-  );
-}
-
-/** Crateras em fileira ao longo de cada traço do monograma (a lua). */
-function MonogramaEmCrateras({ x, y, l }: { x: number; y: number; l: number }) {
-  const pontos = MONOGRAMA.flatMap(([x1, y1, x2, y2]) =>
-    [0, 0.25, 0.5, 0.75, 1].map((t) => [x + (x1 + (x2 - x1) * t) * l, y + (y1 + (y2 - y1) * t) * l] as const),
-  );
-  return (
-    <g fill={LILAS} stroke="none">
-      {pontos.map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r={0.62} />
-      ))}
+    <g transform={`translate(${cx - l / 2} ${cy - l / 2}) scale(${k})`} strokeWidth={traco / k}>
+      <path d={CONTORNO} stroke={cor} />
+      <line x1="42" y1="52" x2="52" y2="53" stroke={cor} />
+      <line x1="68" y1="53" x2="78" y2="52" stroke={cor} />
+      <line x1="62" y1="36" x2="78" y2="68" stroke={LILAS} />
     </g>
   );
 }
@@ -46,11 +29,11 @@ function MonogramaEmCrateras({ x, y, l }: { x: number; y: number; l: number }) {
 function desenho(id: string) {
   switch (id) {
     case 'sol':
-      // O sol é o Vega: núcleo com o monograma e a coroa em volta
+      // O sol é o Vega: núcleo com a máscara e a coroa em volta
       return (
         <>
           <circle cx="12" cy="12" r="6.2" />
-          <Monograma x={8.4} y={8.6} l={7.2} traco={1.2} />
+          <Mascara cx={12} cy={12} l={11} traco={1} />
           <g stroke={LILAS} strokeWidth="1.2">
             <line x1="12" y1="1.8" x2="12" y2="3.8" />
             <line x1="12" y1="20.2" x2="12" y2="22.2" />
@@ -66,23 +49,23 @@ function desenho(id: string) {
         </>
       );
     case 'estacao-de-batalha':
-      // Esfera com a trincheira equatorial e o monograma no prato do superlaser (em cima, à esquerda)
+      // Esfera com a trincheira equatorial e a máscara no prato do superlaser (em cima, à esquerda)
       return (
         <>
           <circle cx="12" cy="12" r="9.2" />
           <path d="M 2.9 12.8 Q 12 15.2 21.1 12.8" strokeWidth="1.1" stroke={LILAS} />
           <circle cx="8.6" cy="7.9" r="3.4" strokeWidth="1.2" />
-          <Monograma x={6.3} y={5.7} l={4.6} traco={0.9} />
+          <Mascara cx={8.6} cy={7.9} l={6.4} traco={0.8} />
           <line x1="15.6" y1="17.6" x2="16.8" y2="15.4" strokeWidth="1" stroke={LILAS} />
         </>
       );
     case 'estacao-vega':
-      // Anel atravessado na diagonal pelo corte lilás, monograma no núcleo, hangares nas pontas da horizontal
+      // Anel atravessado na diagonal pelo corte lilás, a máscara no núcleo, hangares nas pontas da horizontal
       return (
         <>
           <circle cx="12" cy="12" r="8" />
           <circle cx="12" cy="12" r="3.4" strokeWidth="1.2" />
-          <Monograma x={9.6} y={9.7} l={4.8} cor="currentColor" traco={0.9} />
+          <Mascara cx={12} cy={12} l={6.4} traco={0.8} />
           <line x1="10.8" y1="3.6" x2="20.6" y2="16.4" stroke={LILAS} strokeWidth="2.2" />
           <rect x="1.4" y="10.9" width="2.8" height="2.2" rx="1" strokeWidth="1.1" />
           <rect x="19.8" y="10.9" width="2.8" height="2.2" rx="1" strokeWidth="1.1" />
@@ -117,28 +100,20 @@ function desenho(id: string) {
           <line x1="15.4" y1="6" x2="16.4" y2="3.2" strokeWidth="1" />
         </>
       );
-    case 'lua':
-      // Lua com o monograma desenhado por crateras em fileira
-      return (
-        <>
-          <circle cx="12" cy="12" r="9.2" />
-          <MonogramaEmCrateras x={3.8} y={3.9} l={16.4} />
-        </>
-      );
     case 'nave':
-      // Monograma deitado apontando para a direita: barra = asa da frente (vertical, à direita), pernas = asas
-      // traseiras abrindo em V para a esquerda com um motor em cada ponta, haste = fuselagem
+      // Caça esguio apontando para a direita: nariz no perfil da máscara com as fendas dos olhos, o corte lilás em
+      // diagonal na fuselagem, asas varridas para trás e dois motores com chama violeta
       return (
         <>
-          <line x1="18.4" y1="4.6" x2="18.4" y2="19.4" strokeWidth="1.6" />
-          <path d="M 6.4 12 L 20.4 12 L 22.4 12" strokeWidth="1.6" />
-          <line x1="15" y1="10.8" x2="6.2" y2="6" strokeWidth="1.4" />
-          <line x1="15" y1="13.2" x2="6.2" y2="18" strokeWidth="1.4" />
+          <path d="M 4.6 10.2 L 15.4 10 C 19.4 10 22.2 11 22.6 12 C 22.2 13 19.4 14 15.4 14 L 4.6 13.8 Z" strokeWidth="1.3" />
+          <path d="M 11 10.1 L 7.2 3.8 L 5.2 4.2 L 7.4 10.2" strokeWidth="1.1" />
+          <path d="M 11 13.9 L 7.2 20.2 L 5.2 19.8 L 7.4 13.8" strokeWidth="1.1" />
+          <line x1="17.2" y1="11.6" x2="19.6" y2="11.6" strokeWidth="0.9" />
+          <line x1="9.6" y1="10.4" x2="12.4" y2="13.6" stroke={LILAS} strokeWidth="1.3" />
           <g stroke={LILAS} strokeWidth="1.8">
-            <line x1="1.8" y1="6" x2="5" y2="6" />
-            <line x1="1.8" y1="18" x2="5" y2="18" />
+            <line x1="1.2" y1="10.9" x2="3.6" y2="10.9" />
+            <line x1="1.2" y1="13.1" x2="3.6" y2="13.1" />
           </g>
-          <line x1="10" y1="12" x2="16" y2="12" stroke={LILAS} strokeWidth="1" />
         </>
       );
     default:
@@ -153,8 +128,8 @@ function desenho(id: string) {
 }
 
 /**
- * Ícones vetoriais das peças da frota, desenhados como as peças estão na tela (public/painel/galaxia) e com o
- * monograma nas coordenadas da marca (docs/marca). Traço em currentColor com o lilás de destaque; nítidos de 12 a 32 px,
+ * Ícones vetoriais das peças da frota, desenhados como as peças estão na tela (public/painel/galaxia) e com a
+ * máscara do Vega nas coordenadas da marca (docs/marca). Traço em currentColor com o lilás de destaque; nítidos de 12 a 32 px,
  * onde a imagem raster vira borrão (mapa de sistemas, cartão flutuante, legendas).
  */
 export function IconeDaPeca({ id, tamanho = 20, className, style, ...props }: IconeDaPecaProps) {

@@ -14,5 +14,6 @@ Marcas de cada agente na tela Agentes (por projeto e constelação) e na convers
 | `antigravity-color.svg` | Antigravity (`antigravity`) | cor própria |
 | `googlecloud-color.svg` | VM na nuvem do Google (`cloud_vm` com provedor google) | cor própria |
 | `xai.svg` | reserva (marca da xAI) | máscara |
+| `vega-mascara.svg` | a máscara do Vega com o corte: gravada na placa do satélite do agente sem marca de ferramenta (galáxia) | só a forma (filtro de gravação) |
 
 Tipos sem marca (terminal, VM de outro provedor, Vega, Sim Studio) usam os ícones desenhados de `../icons/`. Quem escolhe: `components/vega/LogoDoAgente.tsx`.
