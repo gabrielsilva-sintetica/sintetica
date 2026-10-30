@@ -5,7 +5,7 @@
 // execução e de entrega. O Centro de comando fica em /comando, logo depois no menu.
 import React from 'react';
 import Link from 'next/link';
-import { Skeleton } from '@painel/ui';
+import { Skeleton, rotuloDaTela } from '@painel/ui';
 import { GalaxiaDaFrota } from '../../features/agentes/frota/GalaxiaDaFrota';
 import { useFrota } from '../../features/agentes/frota/useFrota';
 import { ehBot, ehCentral, type Frota } from '../../features/agentes/frota/frota-api';
@@ -35,7 +35,7 @@ export default function GalaxiaInicial() {
       <header className={e.topo}>
         <div>
           <p className={e.rotulo}>
-            [01 / Galáxia]<span className={e.rotuloDim}>a frota ao vivo</span>
+            [{rotuloDaTela('galaxia')}]<span className={e.rotuloDim}>a frota ao vivo</span>
           </p>
           <h1 className={e.titulo}>A frota agora</h1>
         </div>

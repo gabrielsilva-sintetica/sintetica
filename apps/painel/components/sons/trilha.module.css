@@ -1,0 +1,89 @@
+/* Controle da trilha no cabeçalho: pílula de vidro com a faixa tocando, ondas vivas, próxima e volume. */
+.controle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 6px;
+  border: 1px solid rgba(192, 132, 252, 0.28);
+  border-radius: 999px;
+  background: rgba(10, 8, 18, 0.62);
+}
+.controle[data-ligada='false'] {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.botao:hover,
+.botao:focus-visible {
+  color: #f5f3ff;
+  background: rgba(124, 58, 237, 0.22);
+}
+.botao:focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 1px;
+}
+.nome {
+  max-width: 150px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ondas {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.ondas i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: #c084fc;
+  animation: onda 1.1s ease-in-out infinite;
+  transform-origin: bottom;
+}
+.ondas i:nth-child(2) {
+  animation-delay: -0.35s;
+}
+.ondas i:nth-child(3) {
+  animation-delay: -0.7s;
+}
+@keyframes onda {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.volume {
+  width: 64px;
+  accent-color: #c084fc;
+}
+@media (max-width: 900px) {
+  .nome,
+  .volume {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ondas i {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+}

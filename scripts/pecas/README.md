@@ -9,6 +9,8 @@ Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 | `alfa.sh` | loop de fundo preto (Grok, Veo) → WebM VP9 com alfa de verdade; máscara de limpeza e máscara do corpo opcionais |
 | `maior_objeto.py` | mantém só o maior objeto de uma imagem já pronta (tira lasca de peça vizinha) e grava a máscara para o vídeo |
 | `gerar_ceu_camadas.py` | céu da galáxia em três camadas emendáveis (poeira, nebulosa, partículas) gerado por código, para a paralaxe do `CeuDaGalaxia` (Antigravity, rodada 2) |
+| `musica_lyria.py` | trilhas da plataforma geradas no Gemini (Lyria RealTime, plano gratuito): `python scripts/pecas/musica_lyria.py <trilha> <saida.wav> [segundos]`, trilhas em `TRILHAS` |
+| `trilha.sh` | WAV gerado → faixa AAC nivelada em −20 LUFS; `--loop` faz o fim se fundir no começo (tema da galáxia) |
 | `brandbook.py` | desenha a folha da marca do Vega (`docs/marca/brandbook-referencia.png`) que vai anexada nos pedidos ao GPT |
 
 ## Conexões

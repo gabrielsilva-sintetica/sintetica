@@ -206,3 +206,17 @@ export function secaoDaRota(path: string): NavSection | undefined {
 export function itensDaSecao(id: NavSectionId, perfil?: PerfilDoMenu | null): NavItem[] {
   return NAV_ITEMS.filter((i) => i.section === id && itemVisivel(i, perfil));
 }
+
+/**
+ * Número da tela no menu ("01", "02"…), na ordem de NAV_ITEMS. O rótulo "[NN / Tela]" de cada página sai daqui, então
+ * entrar uma tela nova no menu renumera todas sem ninguém editar página por página.
+ */
+export function numeroDaTela(id: string): string {
+  const i = NAV_ITEMS.findIndex((x) => x.id === id);
+  return String(i < 0 ? 0 : i + 1).padStart(2, '0');
+}
+
+/** "06 / Projetos": o rótulo da tela no cabeçalho (nome opcional, quando a tela fala de si de outro jeito). */
+export function rotuloDaTela(id: string, nome?: string): string {
+  return `${numeroDaTela(id)} / ${nome ?? NAV_ITEMS.find((x) => x.id === id)?.label ?? id}`;
+}

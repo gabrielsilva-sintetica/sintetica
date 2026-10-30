@@ -1,5 +1,5 @@
 import React from 'react';
-import { PageHeader } from '@painel/ui';
+import { PageHeader, rotuloDaTela } from '@painel/ui';
 import { ProjectList } from '../../../features/projetos';
 
 export const metadata = {
@@ -10,7 +10,7 @@ export const metadata = {
 export default function ProjetosPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-lg)' }}>
-      <PageHeader eyebrow="06 / Projetos" title="Projetos e demandas" description="Acompanhamento da saúde, conceitos e progresso agregado das iniciativas em execução." />
+      <PageHeader eyebrow={rotuloDaTela('projetos')} title="Projetos e demandas" description="Acompanhamento da saúde, conceitos e progresso agregado das iniciativas em execução." />
 
       <ProjectList />
     </div>

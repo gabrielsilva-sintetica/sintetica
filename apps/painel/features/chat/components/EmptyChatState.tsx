@@ -10,6 +10,7 @@ import { VegaAoVivo } from '@painel/vega';
 import { useResource } from '../../../lib/use-resource';
 import { buscarSugestoesDoChat, type SugestaoDoChat } from '../lib/chat-api';
 import c from '../chat.module.css';
+import { rotuloDaTela } from '@painel/ui';
 
 interface EmptyChatStateProps {
   onSelectPrompt: (prompt: string) => void;
@@ -66,7 +67,7 @@ export const EmptyChatState: React.FC<EmptyChatStateProps> = ({ onSelectPrompt, 
       </div>
 
       <div>
-        <p className={c.vazioEyebrow}>[03 / Conversa]{projeto ? ` · ${projeto}` : ''}</p>
+        <p className={c.vazioEyebrow}>[{rotuloDaTela('chat')}]{projeto ? ` · ${projeto}` : ''}</p>
         <h2 className={c.vazioTitulo}>Vega</h2>
         <p className={c.vazioLead}>
           {projeto

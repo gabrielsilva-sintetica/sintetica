@@ -6,7 +6,7 @@
 // do negócio. "Novo lead" cria o cliente prospect e o negócio de uma vez.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Dialog, ErrorState, PageHeader, Seletor, Skeleton, StatTile, useToast } from '@painel/ui';
+import { Button, Dialog, ErrorState, PageHeader, Seletor, Skeleton, StatTile, useToast, rotuloDaTela } from '@painel/ui';
 import { CalendarClock, GripVertical, ListChecks, Plus, Search, Telescope } from 'lucide-react';
 import { NegocioSheet } from './NegocioSheet';
 import { SeloPrioridade, SeloTemperatura, CLASSE_DA_TEMPERATURA } from './Selos';
@@ -366,7 +366,7 @@ export function Crm() {
   return (
     <div className={styles.pagina}>
       <PageHeader
-        eyebrow="05 / CRM"
+        eyebrow={rotuloDaTela('crm')}
         title="CRM"
         description="A esteira comercial da Sintetica. Arraste os cartões entre as etapas; o Vega pesquisa cada empresa e revisa a esteira toda segunda às 08:00."
         primaryAction={

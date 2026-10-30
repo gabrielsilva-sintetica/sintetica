@@ -3,7 +3,7 @@
 // Centro de comando na linguagem do site da Sintetica: herói com título display e placar de números grandes ao lado do
 // Vega (núcleo com as pontas reais), e seções numeradas — decisões, rede de agentes, execuções e fluxo ao vivo.
 import React from 'react';
-import { ConfirmCard, LiveFeed, FeedEvent, Skeleton, EmptyState } from '@painel/ui';
+import { ConfirmCard, LiveFeed, FeedEvent, Skeleton, EmptyState, numeroDaTela } from '@painel/ui';
 import { useCommandCenter } from '../../../features/comando/useCommandCenter';
 import type { CentroAgente } from '../../../features/comando/types';
 import { CartaoDeChavesVencendo } from '../../../features/conexoes/ListaDeAlertasDeChaves';
@@ -22,7 +22,7 @@ const ESTADO_DO_AGENTE: Record<CentroAgente['status'], string> = {
   offline: 'offline',
 };
 
-// Tela: "[01 / Comando]", o número do menu. Subseção: "[01 · Rede]", contagem dentro da tela, para não parecer outra tela.
+// Tela: "[NN / Comando]", o número do menu (numeroDaTela). Subseção: "[01 · Rede]", contagem dentro da tela, para não parecer outra tela.
 function Rotulo({ n, secao, dim, sub }: { n: string; secao: string; dim?: string; sub?: boolean }) {
   return (
     <p className={h.eyebrow}>
@@ -61,7 +61,7 @@ export default function CentroDeComandoPage() {
 
   const titulo = (
     <>
-      <Rotulo n="01" secao="Comando" dim="Painel A2A · Sintetica" />
+      <Rotulo n={numeroDaTela('comando')} secao="Comando" dim="Painel A2A · Sintetica" />
       <h1 className={h.display}>
         Centro de <span className={h.displayAcento}>comando</span>
       </h1>

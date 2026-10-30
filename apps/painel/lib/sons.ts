@@ -22,7 +22,15 @@ export type SomDaPlataforma =
   | 'hiperespaco' // salto longo (abertura de seção)
   | 'sonar' // evento ao vivo importante chegando
   | 'ouvir' // o microfone abriu: o Vega está ouvindo
-  | 'ouvido'; // o microfone fechou
+  | 'ouvido' // o microfone fechou
+  // galáxia (a frota como espaço: chip de fliperama + viagem interestelar)
+  | 'zoomEntra' // a câmera se aproxima
+  | 'zoomSai' // a câmera se afasta
+  | 'aproximar' // foco num planeta: a nave desce até a órbita dele
+  | 'afastar' // solta o foco: volta para a vista do sistema
+  | 'atracar' // clique numa estação, lua ou worker: acoplagem antes de abrir a conversa
+  | 'naveParte' // uma rota ganhou tráfego: nave saindo da estação do Vega
+  | 'cargaEntregue'; // um worker acabou de entregar: a carga chega na estação
 
 const CHAVE = 'sintetica:sons';
 const CHAVE_DO_VOLUME = 'sintetica:sons:volume';
@@ -65,6 +73,16 @@ export function definirVolume(v: number): void {
     // vale só nesta tela
   }
   window.dispatchEvent(new CustomEvent('sintetica:sons-mudaram'));
+}
+
+/** O contexto de áudio da plataforma (null com os sons desligados ou antes do primeiro gesto). Usado pelo ambiente da galáxia. */
+export function contextoDeAudio(): AudioContext | null {
+  return obterContexto();
+}
+
+/** Volume dos efeitos já calibrado (para quem compõe em cima do mesmo contexto). */
+export function volumeBase(): number {
+  return VOLUME;
 }
 
 function obterContexto(): AudioContext | null {
@@ -235,6 +253,53 @@ export function compor(ctx: AudioContext, som: SomDaPlataforma): void {
       const s = saidaComEco(ctx, 0.12, 0.35);
       tom(ctx, s, { f: 740, t, dur: 0.09, tipo: 'sine', vol: 0.7 });
       tom(ctx, s, { f: 1108.73, f2: 1480, t: t + 0.08, dur: 0.22, tipo: 'sine', vol: 0.7 });
+      return;
+    }
+    case 'zoomEntra': {
+      sopro(ctx, ctx.destination, t, 0.22, 500, 2600, 0.7);
+      tom(ctx, ctx.destination, { f: 660, f2: 990, t, dur: 0.12, tipo: 'triangle', vol: 0.35 });
+      return;
+    }
+    case 'zoomSai': {
+      sopro(ctx, ctx.destination, t, 0.22, 2600, 500, 0.7);
+      tom(ctx, ctx.destination, { f: 990, f2: 660, t, dur: 0.12, tipo: 'triangle', vol: 0.35 });
+      return;
+    }
+    case 'aproximar': {
+      // propulsor descendo até a órbita e o bipe de chegada (dois chips)
+      const s = saidaComEco(ctx, 0.14, 0.4);
+      sopro(ctx, s, t, 0.7, 4200, 380, 1.4);
+      tom(ctx, s, { f: 1760, f2: 220, t, dur: 0.6, tipo: 'sine', vol: 0.45 });
+      tom(ctx, s, { f: 1318.5, t: t + 0.62, dur: 0.06, vol: 0.5 });
+      tom(ctx, s, { f: 1760, t: t + 0.69, dur: 0.14, vol: 0.5 });
+      return;
+    }
+    case 'afastar': {
+      const s = saidaComEco(ctx, 0.12, 0.35);
+      sopro(ctx, s, t, 0.55, 380, 4200, 1.2);
+      tom(ctx, s, { f: 220, f2: 1320, t, dur: 0.5, tipo: 'sine', vol: 0.4 });
+      return;
+    }
+    case 'atracar': {
+      // trava de acoplagem: dois estalos graves e o sinal de conexão
+      tom(ctx, ctx.destination, { f: 140, f2: 70, t, dur: 0.07, tipo: 'triangle', vol: 1 });
+      tom(ctx, ctx.destination, { f: 120, f2: 60, t: t + 0.09, dur: 0.07, tipo: 'triangle', vol: 1 });
+      const s = saidaComEco(ctx, 0.09, 0.3);
+      tom(ctx, s, { f: 987.77, t: t + 0.18, dur: 0.05, vol: 0.45 });
+      tom(ctx, s, { f: 1479.98, t: t + 0.23, dur: 0.12, tipo: 'sine', vol: 0.5 });
+      return;
+    }
+    case 'naveParte': {
+      const s = saidaComEco(ctx, 0.18, 0.45);
+      sopro(ctx, s, t, 1.1, 260, 3200, 1.1);
+      tom(ctx, s, { f: 98, f2: 392, t, dur: 1, tipo: 'sawtooth', vol: 0.18 });
+      return;
+    }
+    case 'cargaEntregue': {
+      // a carga encaixa na estação: baque curto e o arpejo de ficha
+      tom(ctx, ctx.destination, { f: 180, f2: 90, t, dur: 0.08, tipo: 'triangle', vol: 0.9 });
+      const s = saidaComEco(ctx, 0.1, 0.3);
+      [783.99, 1046.5, 1567.98].forEach((f, i) => tom(ctx, s, { f, t: t + 0.08 + i * 0.05, dur: 0.07, vol: 0.45 }));
       return;
     }
     case 'ouvido': {

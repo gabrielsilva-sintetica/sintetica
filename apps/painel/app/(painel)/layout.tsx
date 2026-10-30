@@ -12,6 +12,7 @@ import { useLiveStream } from '../../lib/use-live-stream';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import { VegaNoCabecalho, VegaNoPainel } from './VegaNoPainel';
 import { VegaFlutuante } from '../../components/vega/VegaFlutuante';
+import { ControleDaTrilha, TrilhaDaPlataforma } from '../../components/sons/Trilha';
 import { avisarVisita, useUsuario } from '../../lib/usuario';
 
 /** O monograma do Vega no estado do momento (barra lateral e barra do celular). */
@@ -73,13 +74,19 @@ export default function PainelLayout({
     <ToastProvider>
       <VegaProvider>
         <VegaNoPainel ativo={foraDoVega} aoVivo={!demonstracao} rota={pathname || '/'} />
+        <TrilhaDaPlataforma />
         <AppShell
           userEmail={usuario?.username || userEmail}
           perfil={perfil}
           currentPath={pathname || '/'}
           onLogout={handleLogout}
           sseStatus={sseStatus}
-          cabecalhoExtra={foraDoVega ? <VegaNoCabecalho /> : undefined}
+          cabecalhoExtra={
+            <>
+              <ControleDaTrilha />
+              {foraDoVega ? <VegaNoCabecalho /> : null}
+            </>
+          }
           marca={<MarcaViva tamanho={30} />}
           iconeDoVega={<MarcaViva tamanho={26} />}
         >

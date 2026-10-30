@@ -14,8 +14,7 @@ import {
   TabsList,
   TabTrigger,
   TabContent,
-  Seletor,
-} from '@painel/ui';
+  Seletor, rotuloDaTela } from '@painel/ui';
 import { createPacketFromContinuityDoc, validarPacket } from './packet-generator';
 import { useContinuity } from './useContinuity';
 import {
@@ -179,7 +178,7 @@ export function ContinuityDashboard() {
   return (
     <div className={estilos.tela}>
       <PageHeader
-        eyebrow="09 / Continuidade"
+        eyebrow={rotuloDaTela('continuidade')}
         title="Continuidade e retomada"
         description="Espelho estruturado dos documentos de sessão e execução: qualquer agente retoma o trabalho sem perder contexto."
         primaryAction={

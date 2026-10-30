@@ -24,6 +24,7 @@ import { UsageChip } from './components/UsageChip';
 import { ChatErrorState } from './components/ChatErrorState';
 import { ChatAviso } from './components/ChatAviso';
 import c from './chat.module.css';
+import { rotuloDaTela } from '@painel/ui';
 
 export interface ChatLayoutProps {
   /** Controles extras do cabeçalho (ex.: cenários da demonstração). */
@@ -83,7 +84,7 @@ export function ChatLayout(props: ChatLayoutProps) {
           </button>
           <VegaAoVivo tamanho={40} />
           <div className={c.topoTexto}>
-            <span className={c.topoRotulo}>[03 / Conversa]</span>
+            <span className={c.topoRotulo}>[{rotuloDaTela('chat')}]</span>
             <h1 className={c.topoTitulo}>Vega</h1>
             <span className={c.topoFala}>
               <VegaFala />

@@ -9,7 +9,7 @@
 import React, { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { Button, PageHeader, StatTile } from '@painel/ui';
+import { Button, PageHeader, StatTile, rotuloDaTela } from '@painel/ui';
 import {
   VegaAoVivo,
   VegaCarregando,
@@ -303,7 +303,7 @@ function VegaPaginaInterna() {
       )}
 
       <PageHeader
-        eyebrow="02 / Vega"
+        eyebrow={rotuloDaTela('vega')}
         title="Vega"
         description="O agente que conduz o A2A: lê os eventos, roteia o trabalho, cuida dos clientes e do CRM e avisa quando precisa de você."
         primaryAction={

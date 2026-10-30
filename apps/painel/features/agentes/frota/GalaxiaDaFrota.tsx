@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Compass, Minus, Plus, RotateCcw } from 'lucide-react';
 import { abrirVega } from '../../../lib/foco-do-vega';
 import { tocarSom } from '../../../lib/sons';
+import { ambienteDaGalaxia } from '../../../lib/ambiente-da-galaxia';
 import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
 import { NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type AgenteDaFrota, type Frota } from './frota-api';
 import { abrirConversaCom } from './FrotaPorProjeto';
@@ -72,7 +73,10 @@ function Alvo({
   /** no toque: o primeiro toque só mostra quem é (devolve true); o segundo abre a conversa */
   aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
 }) {
-  const abrir = () => abrirConversaCom(a, frota);
+  const abrir = () => {
+    tocarSom('atracar');
+    abrirConversaCom(a, frota);
+  };
   return (
     <g
       className={`${estilos.alvo} ${className ?? ''}`}
@@ -284,6 +288,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const ceuRef = useRef<HTMLDivElement>(null);
   const [planetaSobrevoado, setPlanetaSobrevoado] = useState<string | null>(null);
+  const ultimoSomDeZoom = useRef(0);
 
   // G6: Cartão flutuante (fixo = escolhido no toque, com o botão de conversar)
   const [cartaoAtivo, setCartaoAtivo] = useState<{ a: AgenteDaFrota; pos: { x: number; y: number }; fixo?: boolean } | null>(null);
@@ -309,6 +314,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   // Zoom no planeta focado (G5)
   const focarPlaneta = useCallback(
     (chave: string | null) => {
+      tocarSom(chave ? 'aproximar' : 'afastar');
       setFoco(chave);
       setCartaoAtivo(null);
       setAnimando(true);
@@ -332,6 +338,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
   );
 
   const ajustarZoom = useCallback((fator: number) => {
+    tocarSom(fator > 1 ? 'zoomEntra' : 'zoomSai');
     setAnimando(true);
     setZoom((z) => Math.min(2.5, Math.max(0.6, z * fator)));
     setTimeout(() => setAnimando(false), 300);
@@ -420,6 +427,10 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
       const py = (e.clientY - r.top) / k;
       const { pan: p0, zoom: z0 } = visao.current;
       const z1 = Math.min(2.5, Math.max(0.6, z0 * (e.deltaY < 0 ? 1.1 : 0.9)));
+      if (z1 !== z0 && Date.now() - ultimoSomDeZoom.current > 280) {
+        ultimoSomDeZoom.current = Date.now();
+        tocarSom(z1 > z0 ? 'zoomEntra' : 'zoomSai');
+      }
       setZoom(z1);
       setPan({ x: px - CX - ((px - CX - p0.x) * z1) / z0, y: py - CY - ((py - CY - p0.y) * z1) / z0 });
     };
@@ -459,10 +470,43 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
       if (!toque) return false;
       if (cartaoAtivo?.fixo && cartaoAtivo.a.slug === a.slug) return false;
       if (containerRef.current) setCartaoAtivo({ a, pos: posicaoNoContainer(e), fixo: true });
+      tocarSom('selecao');
       return true;
     },
     [toque, cartaoAtivo],
   );
+
+  // Som da frota de verdade: o ambiente sobe com a proximidade (zoom e foco) e conta só o que está trabalhando à vista;
+  // nave partindo quando uma rota ganha tráfego; carga chegando quando um worker acaba de entregar.
+  const visiveis = useMemo(() => {
+    const corposDosPlanetas = (planetaFocado ? [planetaFocado] : s.planetas).flatMap((p) => todosOsCorpos(p.luas));
+    const corposDosCentrais = planetaFocado ? [] : s.comandos.flatMap((c) => todosOsCorpos(c.luas));
+    const corpos = [...corposDosPlanetas, ...corposDosCentrais];
+    const centraisTrabalhando = planetaFocado ? 0 : s.comandos.filter((c) => c.a.status === 'busy').length;
+    return {
+      estacoes: centraisTrabalhando + corpos.filter((l) => l.tipo === 'estacao' && l.a.status === 'busy').length,
+      workers: corpos.filter((l) => l.tipo === 'worker' && l.a.status === 'busy').length,
+      trafego: (planetaFocado ? [planetaFocado] : s.planetas).filter((p) => p.fluxo).length,
+      rotas: s.planetas.filter((p) => p.fluxo).map((p) => `${p.chave}:${p.fluxo}`),
+      entregas: s.planetas.flatMap((p) => todosOsCorpos(p.luas)).concat(s.comandos.flatMap((c) => todosOsCorpos(c.luas))).filter((l) => l.entregando).map((l) => l.a.slug),
+    };
+  }, [s, planetaFocado]);
+
+  useEffect(() => {
+    ambienteDaGalaxia().atualizar({ zoom, focado: !!planetaFocado, estacoes: visiveis.estacoes, workers: visiveis.workers, trafego: visiveis.trafego });
+  }, [zoom, planetaFocado, visiveis]);
+  useEffect(() => () => ambienteDaGalaxia().parar(), []);
+
+  const rotasAntes = useRef<Set<string> | null>(null);
+  const entregasAntes = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const rotas = new Set(visiveis.rotas);
+    const entregas = new Set(visiveis.entregas);
+    if (rotasAntes.current && [...rotas].some((r) => !rotasAntes.current!.has(r))) tocarSom('naveParte');
+    if (entregasAntes.current && [...entregas].some((e) => !entregasAntes.current!.has(e))) tocarSom('cargaEntregue');
+    rotasAntes.current = rotas;
+    entregasAntes.current = entregas;
+  }, [visiveis]);
 
   // destaque da narrativa: o planeta sob o mouse (ou focado) acende a rota das naves e a linha de comando
   const emDestaque = planetaSobrevoado ?? foco;
@@ -586,6 +630,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         <CeuDaGalaxia deslocamento={pan} zoom={zoom} />
         <svg
           ref={svgRef}
+          data-sem-som
           viewBox={`0 0 ${geo.largura} ${geo.altura}`}
           className={estilos.svg}
           role="group"

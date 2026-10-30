@@ -9,4 +9,4 @@
 | `pwa/` | O painel como aplicativo instalado: `PwaDoPainel` (service worker, evento de instalação e cartão "Instale o Painel A2A" no celular e no tablet). Ver `pwa/README.md` |
 
 Componentes de uma tela só ficam em `features/<tela>/`; primitivos e casca ficam em `packages/ui`.
-| `sons/` | `SonsDaPlataforma` (layout raiz): liga os sons de `lib/sons.ts` (videogame + espaço, sintetizados) a cliques, troca de tela, diálogos, avisos e pedidos das telas (`pedirSom`) |
+| `sons/` | `SonsDaPlataforma` (layout raiz): liga os sons de `lib/sons.ts` (videogame + espaço, sintetizados) a cliques, troca de tela, diálogos, avisos e pedidos das telas (`pedirSom`); `Trilha.tsx`: a música da plataforma (trilhas do Gemini se revezando, tema próprio na galáxia) e o controle no cabeçalho. Ver `sons/README.md` |

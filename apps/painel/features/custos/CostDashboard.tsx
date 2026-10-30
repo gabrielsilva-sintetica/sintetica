@@ -13,8 +13,7 @@ import {
   Tabs,
   TabsList,
   TabTrigger,
-  TabContent,
-} from '@painel/ui';
+  TabContent, rotuloDaTela } from '@painel/ui';
 import type { Column } from '@painel/ui';
 import { PERIODOS_EM_DIAS, percentualDeCache } from './api';
 import { useCosts } from './useCosts';
@@ -67,7 +66,7 @@ export function CostDashboard() {
   return (
     <div className={estilos.tela}>
       <PageHeader
-        eyebrow="13 / Custos"
+        eyebrow={rotuloDaTela('custos')}
         title="Custos e uso"
         description="Consumo registrado pela API, por dia, por camada (scout, worker, manager) e por modelo. Valores em dólar, como o provedor cobra."
         primaryAction={

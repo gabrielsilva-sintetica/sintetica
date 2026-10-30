@@ -6,7 +6,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Button, ErrorState, PageHeader, Skeleton, StatTile, useToast } from '@painel/ui';
+import { Button, ErrorState, PageHeader, Skeleton, StatTile, useToast, rotuloDaTela } from '@painel/ui';
 import { FolderOpen, GitBranch, Search, Sparkles } from 'lucide-react';
 import { linkDoDrive, linkDoRepo, rodarRotina, tempoRelativo } from './api';
 import { useCarteira } from './hooks';
@@ -157,7 +157,7 @@ export function Carteira() {
   return (
     <div className={styles.pagina}>
       <PageHeader
-        eyebrow="04 / Carteira"
+        eyebrow={rotuloDaTela('clientes')}
         title="Carteira"
         description="Os clientes da Sintetica e o que o Vega está executando para cada um. Ele lê o Drive e os repositórios todo dia às 07:30 e grava o andamento aqui."
         primaryAction={

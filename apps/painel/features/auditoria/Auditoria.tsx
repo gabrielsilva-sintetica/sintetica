@@ -27,6 +27,7 @@ import {
   type UsuarioDoPainel,
 } from "./api";
 import s from "./auditoria.module.css";
+import { rotuloDaTela } from '@painel/ui';
 
 const NOME_DO_TIPO = Object.fromEntries(
   TIPOS.map((t) => [t.id, t.nome]),
@@ -328,7 +329,7 @@ export function Auditoria() {
   return (
     <div className={s.raiz}>
       <PageHeader
-        eyebrow="14 / Auditoria"
+        eyebrow={rotuloDaTela('auditoria')}
         title="Auditoria"
         description="Quem está no painel agora, o que cada usuário fez e quanto usou do Vega. Só você vê esta tela."
         primaryAction={
