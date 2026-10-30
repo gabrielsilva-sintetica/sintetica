@@ -6,6 +6,7 @@
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
 | 2026-10-30 | claude-code | Testes da frota: centrais escutam por rotina de 5 min, CLI 1.3.1 (cursor por bot), Privacy Mode do Cursor, Cloud Agents em incidente do Cursor, uma máquina só para a frota, Cobaia (grok-bot-1) fora do fluxo, nomes com hífen | `2026-10-30--claude-code--testes-da-frota.md` |
+| 2026-10-29 | claude-code | Distilla (subagente de front-end do Vega): a fusão do `aprendizado-frontend` não foi feita, só a fase 1; vira a T14, último da fila do D1 | `2026-10-29--claude-code--distilla-fusao-pendente.md` |
 | 2026-10-29 | claude-code | Voz do Vega (D2): microfone no Chat e no Vega flutuante, estado "ouvindo", leitura das respostas; API do Claude sem áudio, voz do navegador e Gemini gratuito de reserva | `2026-10-29--claude-code--vega-voz.md` |
 | 2026-10-29 | claude-code | API Rust: rotas do Drive na porta do painel (`drive/files`, `drive/upload-url`); não compilado na VM | `2026-10-29--claude-code--painel-api-drive-rotas.md` |
 | 2026-10-29 | claude-code | Frota do Grok: 4 bots centrais (Grok Machine, Task Giver, VEGA Chat, VEGA Retro), bots de tarefa, agentes por projeto e constelação, conversa do Vega focada em cada agente, avisos do VEGA Retro, Cursor Cloud (chave criada; falta trocar o Privacy Mode) | `2026-10-29--claude-code--frota-do-grok.md` |

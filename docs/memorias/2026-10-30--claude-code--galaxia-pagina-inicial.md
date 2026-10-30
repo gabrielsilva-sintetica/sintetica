@@ -9,6 +9,10 @@
 - Peças novas: 6 planetas do GPT com a marca (sem o contorno branco antigo), worker e carga; loops no Grok (720p, casco sólido). Descritores em `assets-src/galaxia/`.
 - Em paralelo: sessão de backend (testes da frota) fazendo o Grok absorver os tempos e o contrato de VMs e Workers (`docs/integracoes/painel-vms-e-workers.md`); Antigravity com o prompt D1e (páginas `/vms` e `/workers`).
 
+- **Som (2026-10-30, noite):** 6 trilhas geradas no Gemini (Lyria RealTime, plano gratuito, sem faturamento ligado) em `public/painel/som/`, revezando com transição em toda a plataforma e o tema próprio na Galáxia (`lib/trilha.ts`, `components/sons/Trilha.tsx`, controle no cabeçalho). Efeitos da galáxia em `lib/sons.ts` (zoom, aproximar, atracar, nave partindo, carga entregue) e ambiente por proximidade em `lib/ambiente-da-galaxia.ts`, só com o que está trabalhando de verdade. Scripts `scripts/pecas/musica_lyria.py` e `trilha.sh`.
+- **VMs e Workers** do Antigravity juntados (`/vms`, `/workers`, `/colab` redireciona), ainda lendo `GET fleet`; a troca para `GET compute` foi pedida no D1e e entra quando ele mandar.
+- **Número das telas** sai da ordem do menu (`numeroDaTela` / `rotuloDaTela` em `packages/ui/src/lib/nav.ts`): tela nova no menu renumera todas.
+
 ## 2. Decisões e o porquê
 - Galáxia antes do Centro de comando (Gabriel, 2026-10-30): a visão da frota é a entrada; tudo que aparece é dado real.
 - Nave sem tráfego não voa: rota apagada é mais honesta que nave decorativa.
@@ -17,6 +21,7 @@
 ## 3. O que aprendi
 - O service worker do PWA segura o build antigo: `registration.update()` e recarregar antes de conferir no ar.
 - A primeira captura de tela depois de recarregar pode sair vazia (animação de entrada): tirar outra.
+- Na aba de teste em segundo plano o navegador pausa `requestAnimationFrame`: títulos que se escrevem e contadores ficam no começo ("P", "0"); não é defeito da tela.
 - O teste `bff-proxy` (streaming) pode falhar por tempo com a suíte cheia e o navegador carregado; passa sozinho.
 - ChatGPT: botão de enviar é `aria-label="Enviar"`; um chat pode travar em "Pensando": refazer em chat novo.
 
