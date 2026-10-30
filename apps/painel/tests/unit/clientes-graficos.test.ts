@@ -52,6 +52,8 @@ describe('Gráficos de Clientes — funções puras', () => {
           },
           open_tasks: 0,
           next_task: null,
+          last_activity_at: null,
+          overdue_tasks: 0,
         },
         {
           id: 'd2',
@@ -93,6 +95,8 @@ describe('Gráficos de Clientes — funções puras', () => {
           },
           open_tasks: 0,
           next_task: null,
+          last_activity_at: null,
+          overdue_tasks: 0,
         },
         {
           id: 'd3',
@@ -134,6 +138,8 @@ describe('Gráficos de Clientes — funções puras', () => {
           },
           open_tasks: 0,
           next_task: null,
+          last_activity_at: null,
+          overdue_tasks: 0,
         },
       ];
 
@@ -220,6 +226,8 @@ describe('Gráficos de Clientes — funções puras', () => {
           },
           open_tasks: 0,
           next_task: null,
+          last_activity_at: null,
+          overdue_tasks: 0,
         },
         {
           id: 'd2',
@@ -261,6 +269,8 @@ describe('Gráficos de Clientes — funções puras', () => {
           },
           open_tasks: 0,
           next_task: null,
+          last_activity_at: null,
+          overdue_tasks: 0,
         },
         {
           id: 'd3',
@@ -302,6 +312,8 @@ describe('Gráficos de Clientes — funções puras', () => {
           },
           open_tasks: 0,
           next_task: null,
+          last_activity_at: null,
+          overdue_tasks: 0,
         },
       ];
 

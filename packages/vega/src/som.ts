@@ -163,6 +163,8 @@ export function tocar(som: SomDoVega): boolean {
 // Três pulsos curtos, como as três lâminas (só celular que suporta, e só depois de um gesto).
 export function vibrarGolpe(): void {
   try {
+    // Antes do primeiro toque o navegador recusa e registra erro no console: só vibra depois de um gesto.
+    if ((navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive === false) return;
     navigator.vibrate?.([18, 40, 18, 40, 18]);
   } catch {
     // sem vibração neste aparelho

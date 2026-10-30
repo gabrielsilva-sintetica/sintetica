@@ -14,6 +14,7 @@ import {
   textoOu,
 } from '../../lib/valores';
 import type {
+  AcaoDoVega,
   Atividade,
   Cadastro,
   Cliente,
@@ -229,6 +230,8 @@ export function mapearCrm(v: unknown): { deals: NegocioDoCrm[] } {
         },
         open_tasks: numeroOu(d.open_tasks, 0),
         next_task: prox ? { id: textoOu(prox.id, ''), title: textoOu(prox.title, ''), due_at: texto(prox.due_at) } : null,
+        last_activity_at: texto(d.last_activity_at),
+        overdue_tasks: numeroOu(d.overdue_tasks, 0),
       };
     }),
   };
@@ -434,8 +437,48 @@ export function vegaAtualizarCliente(slug: string) {
   return apiRequest<{ thread_id: string }>(`clients/${encodeURIComponent(slug)}/vega`, { method: 'POST' });
 }
 
-export function vegaPesquisarNegocio(id: string) {
-  return apiRequest<{ thread_id: string }>(`crm/deals/${encodeURIComponent(id)}/vega`, { method: 'POST' });
+/** Ação do Vega num negócio: abre a conversa "Vega: <ação> <Nome>" no Chat (pesquisa é o padrão de antes). */
+export function vegaPesquisarNegocio(id: string, acao: AcaoDoVega = 'pesquisa') {
+  return apiRequest<{ thread_id: string; acao?: string; title?: string }>(
+    `crm/deals/${encodeURIComponent(id)}/vega?acao=${encodeURIComponent(acao)}`,
+    { method: 'POST' },
+  );
+}
+
+/** As ações do Vega na ordem da gaveta, com o texto do botão e o que cada uma deixa pronto. */
+export const ACOES_DO_VEGA: { id: AcaoDoVega; nome: string; resultado: string }[] = [
+  { id: 'pesquisa', nome: 'Pesquisar', resultado: 'pesquisa com fonte, dores, oferta e próximo passo' },
+  { id: 'follow_up', nome: 'Follow-up', resultado: 'duas versões da próxima mensagem e a tarefa de hoje' },
+  { id: 'reuniao', nome: 'Roteiro de reunião', resultado: 'perguntas, objeções e oferta, salvo no Drive' },
+  { id: 'proposta', nome: 'Proposta', resultado: 'rascunho no Drive no formato das propostas da casa' },
+  { id: 'referencia', nome: 'Ticket de referência', resultado: 'faixa estimada revista com os contratos da casa' },
+  { id: 'decisor', nome: 'Quem decide', resultado: 'mapa de quem decide e influencia, com fonte' },
+];
+
+/** Dias sem nenhuma atividade no cliente do negócio (sem atividade: desde a última troca de etapa). */
+export function diasParado(n: { last_activity_at: string | null; stage_changed_at: string }, agora: Date = new Date()): number {
+  const t = new Date(n.last_activity_at ?? n.stage_changed_at).getTime();
+  return Number.isFinite(t) ? Math.max(0, Math.floor((agora.getTime() - t) / 86_400_000)) : 0;
+}
+
+export type FaixaDoRadar = 'vencidos' | 'parados' | 'sem_decisor' | 'tarefas';
+
+/** Radar do CRM: negócios abertos que pedem ação, em quatro faixas (um negócio pode estar em mais de uma). */
+export function radarDoCrm<T extends {
+  outcome: string;
+  next_step_at: string | null;
+  last_activity_at: string | null;
+  stage_changed_at: string;
+  decision_maker: string | null;
+  overdue_tasks: number;
+}>(deals: T[], agora: Date = new Date()): Record<FaixaDoRadar, T[]> {
+  const abertos = deals.filter((d) => d.outcome === 'open');
+  return {
+    vencidos: abertos.filter((d) => (diasDeAtraso(d, agora) ?? 0) > 0),
+    parados: abertos.filter((d) => diasParado(d, agora) >= 14),
+    sem_decisor: abertos.filter((d) => !d.decision_maker || /a confirmar/i.test(d.decision_maker)),
+    tarefas: abertos.filter((d) => d.overdue_tasks > 0),
+  };
 }
 
 export function rodarRotina(slug: string) {
