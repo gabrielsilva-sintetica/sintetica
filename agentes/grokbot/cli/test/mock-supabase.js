@@ -292,6 +292,8 @@ export class MockSupabaseServer {
         return { id: 'id-aviso', kind: body.kind, bots_avisados: 0 };
       case 'metricas_de_velocidade':
         return { window_days: body.dias, tasks: { delivered: 0, lead_time_p50_min: null }, per_project: [] };
+      case 'upsert_worker':
+        return { agent_id: 'id-worker', slug: `${body.commander}--${body.kind}--x`, commander: body.commander };
       case 'record_timing':
         return { target: body.task ? 'task' : body.packet ? 'packet' : 'run', id: 'id-alvo' };
       case 'list_fleet':

@@ -109,7 +109,11 @@ Exemplo real (agente antigo, ainda sem guia registrada):
 `a2a bot agente upsert … --metadados '{...}'` (CLI 1.4.0):
 - **VM / máquina:** `{"machine":"Debian 13, 8 vCPU, 15 GiB","gpu":"T4","host":"<hostname>"}`.
 - **Cursor:** `{"via":"api|navegador|cli|origin","repo":"<dono/repo>","branch":"cursor/…"}`. No Origin, `--onde browser` e `via: origin`.
-- **Worker (chat no navegador):** `{"browser":"Chrome do Grok","host":"<máquina>","tab_url":"https://…"}`; o `--ref` também pode ser a URL do chat.
+- **Worker (chat no navegador):** `a2a worker upsert --tipo chatgpt_web --nome "<título do chat>" --url <guia> --navegador "<navegador>" --host <máquina>` (função `painel.upsert_worker`).
+  - O comandante pode ser qualquer agente: um Grok Bot (padrão: o slug do terminal) ou uma sessão do Claude Code. Quem ainda não existe se apresenta com `commander_kind` e `commander_name` (RPC) ou `--tipo-do-comandante` e `--nome-do-comandante` (CLI).
+  - Exemplo real: a sessão `claude-code-testes-da-frota` registrou a guia do Grok aberta no navegador embutido do Claude (`browser`: "navegador embutido do Claude (app desktop)", `host`: "PC do Gabriel").
+  - Sem `browser` gravado, o navegador sai do comandante: "navegador do Grok", "navegador do Claude" ou "navegador do Antigravity".
+  - Mensagem a um worker vai ao Grok Bot acima dele; sem Grok Bot na linha, ao Task Giver.
 - **Tempo real:** `a2a tempo --tarefa <slug> --projeto <slug> --inicio <ISO> --fim <ISO>` (ou `--packet`, ou `--execucao`), sempre que o evento não tiver saído na hora.
 
 ## Conexões

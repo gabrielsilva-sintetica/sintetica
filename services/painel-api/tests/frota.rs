@@ -399,3 +399,53 @@ async fn vms_e_workers_da_frota() {
     let (st, vi) = api.get(&format!("compute?project={projeto}")).await;
     assert_eq!(st, StatusCode::OK, "{vi}");
 }
+
+/// Workers (2026-10-30): chat de IA numa guia de navegador comandado por qualquer agente. Uma sessão do Claude Code se
+/// apresenta junto com o primeiro worker; mesmo título em outra guia vira outro worker; o navegador sai do comandante.
+#[tokio::test]
+async fn workers_comandados_por_qualquer_agente() {
+    let api = comum::iniciar().await;
+    let s = comum::sufixo();
+    let sessao = format!("claude-code-sessao-{s}");
+    let w = |nome: &str, url: &str| {
+        json!({ "commander": sessao, "commander_kind": "claude_code", "commander_name": "Testes da frota: Cursor, Origin e VMs",
+                "host": "pc-do-gabriel", "kind": "grok_web", "name": nome, "tab_url": url })
+    };
+    let a = rpc(
+        &api,
+        "upsert_worker",
+        w("Task Giver", "https://grok.com/bot/tg"),
+    )
+    .await;
+    assert_eq!(a["commander_kind"], "claude_code");
+    let b = rpc(
+        &api,
+        "upsert_worker",
+        w("Task Giver", "https://grok.com/bot/outro"),
+    )
+    .await;
+    assert_ne!(
+        a["slug"], b["slug"],
+        "mesmo título em outra guia não sobrescreve"
+    );
+
+    let (st, v) = tela(&api, Method::GET, "compute?kind=workers", None).await;
+    assert_eq!(st, StatusCode::OK, "{v}");
+    let meu = v["workers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|x| x["slug"] == a["slug"])
+        .expect("worker na lista");
+    assert_eq!(meu["browser"], "navegador do Claude");
+    assert_eq!(meu["host"], "pc-do-gabriel");
+    assert_eq!(meu["tab_url"], "https://grok.com/bot/tg");
+    assert_eq!(meu["parent"]["slug"], sessao.as_str());
+
+    // comandante que não existe e sem commander_kind: recusado
+    let erro = sqlx::query_scalar::<_, Value>("SELECT painel.upsert_worker($1::jsonb)")
+        .bind(json!({ "commander": format!("ninguem-{s}"), "kind": "chatgpt_web", "name": "x" }))
+        .fetch_one(&api.pool)
+        .await;
+    assert!(erro.is_err());
+}

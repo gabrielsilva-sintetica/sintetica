@@ -90,4 +90,12 @@ describe('Frota do Grok pelo CLI (e2e contra o servidor falso)', () => {
     r = await a2a(['tempo', '--tarefa', 'rotas'], { url, home });
     assert.strictEqual(r.code, 2);
   });
+  test('worker upsert: comandante é o bot do terminal, guia e navegador vão junto', async () => {
+    let r = await a2a(['worker', 'upsert', '--tipo', 'chatgpt_web', '--nome', 'Roteiro do vídeo', '--url', 'https://chatgpt.com/c/1', '--navegador', 'Chrome do Grok', '--host', 'grok-bot-vm-418548245'],
+      { url, home, extraEnv: { A2A_AGENT_SLUG: 'grok-machine' } });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('upsert_worker').body.p, { kind: 'chatgpt_web', name: 'Roteiro do vídeo', tab_url: 'https://chatgpt.com/c/1', browser: 'Chrome do Grok', host: 'grok-bot-vm-418548245', commander: 'grok-machine' });
+    r = await a2a(['worker', 'upsert', '--tipo', 'grok_web'], { url, home });
+    assert.strictEqual(r.code, 2);
+  });
 });

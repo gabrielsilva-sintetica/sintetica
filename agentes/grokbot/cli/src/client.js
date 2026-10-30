@@ -323,4 +323,5 @@ export class A2AClient {
   // Métricas de velocidade (2026-10-30): o banco calcula; o bot grava o horário real do que já sabe.
   speedMetrics(dias = 7) { this._exigirSupabase('metricas_de_velocidade'); return this._rpc('metricas_de_velocidade', { dias }); }
   recordTiming(p) { return this._dados('record_timing', p); }
+  upsertWorker(p) { return this._dados('upsert_worker', p); }
 }

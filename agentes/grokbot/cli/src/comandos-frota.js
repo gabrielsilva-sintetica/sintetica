@@ -12,6 +12,8 @@
 //   a2a falar --agente <slug> | --papel <papel>  --texto "..." [--intencao ...] [--conversa <thread_id>] [--contexto <json>]
 //   a2a aviso update_started|update_done|update_failed|info [--titulo <t>] [--corpo <t>] [--sem-broadcast]
 //   a2a avisos [--horas <n>]
+//   a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|claude_web|other --nome "<título do chat>" --url <guia>
+//             --navegador "<Chrome do Grok…>" [--host <máquina>] [--comandante <slug>] [--conta <rótulo>] [--projeto <slug>] [--aposentar]
 //   a2a metricas [--dias 7]                      (velocidade: mediana e p90 de tarefas, execuções, packets e demandas)
 //   a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id>
 //             [--inicio <ISO>] [--pegou <ISO>] [--fim <ISO>]   (horário real de início e fim)
@@ -21,7 +23,7 @@
 import { ErroDeUso } from './dados.js';
 import { escrever, lerEntradaBase } from './comandos-dados.js';
 
-export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo']);
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker']);
 
 const texto = (flags, nome) => {
   const v = flags[nome];
@@ -135,6 +137,21 @@ async function aviso(ctx, positional, flags) {
   return await escrever(ctx, 'post_system_notice', p, (x) => ctx.client.postSystemNotice(x));
 }
 
+/** Chat de IA numa guia de navegador. Comandante padrão = este bot (A2A_AGENT_SLUG). */
+async function worker(ctx, positional, flags) {
+  const [, acao] = positional;
+  if (acao !== 'upsert') throw new ErroDeUso('Uso: a2a worker upsert --tipo chatgpt_web --nome "<título do chat>" --url <guia> --navegador "<navegador>" [--host <máquina>]');
+  const p = metadados(flags, mapear(await lerEntradaBase(flags, positional), flags, {
+    tipo: 'kind', nome: 'name', url: 'tab_url', navegador: 'browser', host: 'host', comandante: 'commander',
+    conta: 'account_label', projeto: 'project', status: 'status', slug: 'slug', descricao: 'description',
+    'tipo-do-comandante': 'commander_kind', 'nome-do-comandante': 'commander_name',
+  }));
+  if (flags.aposentar) p.retired = true;
+  if (!p.commander) p.commander = ctx.config.agentSlug;
+  if (!p.name) throw new ErroDeUso('Informe --nome com o título real do chat na guia.');
+  return await escrever(ctx, 'upsert_worker', p, (x) => ctx.client.upsertWorker(x));
+}
+
 async function metricas(ctx, flags) {
   const d = texto(flags, 'dias');
   const dias = d === undefined ? 7 : Number(d);
@@ -156,6 +173,8 @@ export async function executarFrota(comando, positional, flags, ctx) {
   switch (comando) {
     case 'metricas':
       return await metricas(ctx, flags);
+    case 'worker':
+      return await worker(ctx, positional, flags);
     case 'tempo':
       return await tempo(ctx, positional, flags);
     case 'bot':

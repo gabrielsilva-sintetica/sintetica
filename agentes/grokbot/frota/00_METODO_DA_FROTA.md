@@ -114,7 +114,7 @@ O painel mede a velocidade real a partir do que os bots gravam: `GET /v1/painel/
 - **Registre o que as páginas VMs e Workers mostram:** `a2a bot agente upsert … --metadados '{...}'`, com os campos de `docs/integracoes/painel-vms-e-workers.md` §4:
   - máquina: `machine`, `gpu`, `host`;
   - Cursor: `via` (api, navegador, cli ou origin), `repo`, `branch`;
-  - chat no navegador: `browser`, `host`, `tab_url`.
+  - chat no navegador (worker): use `a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|claude_web|other --nome "<título do chat>" --url <guia> --navegador "<navegador e desktop>" --host <máquina>`. O comandante é você (ou `--comandante <slug>`). Mesmo título em outra guia vira outro worker. Feche com `--aposentar`.
 
 ## 8. Regras que valem para todos os bots
 - **Sem travas (R10):** nada de confirmação, filtro, regra de aceite ou expiração de chave por conta própria. Comando do painel se executa até o fim.
