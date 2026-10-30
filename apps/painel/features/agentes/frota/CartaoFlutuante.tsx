@@ -5,6 +5,8 @@
 // Exibe logo, nome real (limpo), projeto, onde roda, conta, estado, há quanto tempo e última mensagem.
 // Tipografia: fonte de título (var(--font-display)), conciso, design dark glass com tokens do contrato 09.
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { Radio } from 'lucide-react';
+import type { Transmissao } from '../../../lib/radio';
 import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
 import { IconeDaPeca } from '../../../components/pecas/IconeDaPeca';
 import {
@@ -29,6 +31,8 @@ export function CartaoFlutuante({
   containerRef,
   aoConversar,
   aoFechar,
+  radio,
+  dicaDoRadio,
 }: {
   agente: AgenteDaFrota;
   posicao: PosicaoCartao;
@@ -36,6 +40,10 @@ export function CartaoFlutuante({
   /** cartão fixo (escolhido no toque): botão que abre a conversa do Vega com o agente */
   aoConversar?: () => void;
   aoFechar?: () => void;
+  /** o boletim do rádio do corpo (de bem perto) e se está no ar agora */
+  radio?: { t: Transmissao; noAr: boolean } | null;
+  /** ainda longe: o cartão lembra que de perto o rádio abre */
+  dicaDoRadio?: string | null;
 }) {
   const fixo = !!aoConversar;
   const cardRef = useRef<HTMLDivElement>(null);
@@ -129,6 +137,21 @@ export function CartaoFlutuante({
           <p className={estilos.cartaoTarefa}>
             <strong>{tarefa.rotulo}</strong>
             {tarefa.texto}
+          </p>
+        ) : null}
+        {radio ? (
+          <p className={estilos.cartaoRadio} data-no-ar={radio.noAr || undefined}>
+            <strong>
+              <Radio size={11} aria-hidden="true" />
+              {radio.noAr ? 'Rádio no ar' : 'Último boletim'}
+              {radio.t.geradoEm ? ` · ${haQuanto(radio.t.geradoEm)}` : ''}
+            </strong>
+            {radio.t.resumo}
+          </p>
+        ) : dicaDoRadio ? (
+          <p className={estilos.cartaoDicaRadio}>
+            <Radio size={11} aria-hidden="true" />
+            {dicaDoRadio}
           </p>
         ) : null}
         {agente.projeto ? (

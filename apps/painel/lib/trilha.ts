@@ -62,6 +62,30 @@ class Trilha {
   private cena: Cena = 'plataforma';
   private fila: string[] = [];
   private liberada = false;
+  /** o rádio da galáxia está falando: a música desce para um terço */
+  private abafada = false;
+
+  private alvo(): number {
+    return volumeDaMusica() * (this.abafada ? 0.3 : 1);
+  }
+
+  /** Abaixa (ou devolve) a música enquanto o rádio de um corpo da galáxia fala. */
+  abafar(sim: boolean): void {
+    if (sim === this.abafada) return;
+    this.abafada = sim;
+    const a = this.tocando;
+    if (!a) return;
+    const de = a.volume;
+    const para = this.alvo();
+    const inicio = performance.now();
+    const passo = () => {
+      if (this.tocando !== a) return;
+      const k = Math.min(1, (performance.now() - inicio) / 600);
+      a.volume = de + (para - de) * k;
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
 
   estado(): { ligada: boolean; faixa: Faixa | null; volume: number; tocando: boolean } {
     return { ligada: musicaLigada(), faixa: this.faixa, volume: volumeDaMusica(), tocando: !!this.tocando && !this.tocando.paused };
@@ -101,7 +125,7 @@ class Trilha {
     } catch {
       // vale só nesta tela
     }
-    if (this.tocando) this.tocando.volume = volumeDaMusica();
+    if (this.tocando) this.tocando.volume = this.alvo();
     this.avisar();
   }
 
@@ -157,7 +181,7 @@ class Trilha {
   }
 
   private subir(a: HTMLAudioElement): void {
-    const alvo = volumeDaMusica();
+    const alvo = this.alvo();
     const inicio = performance.now();
     const passo = () => {
       if (this.tocando !== a) return;
