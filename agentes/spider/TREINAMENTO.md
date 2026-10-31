@@ -306,3 +306,9 @@ Kit: `agentes/distilla/toolkits/remodelagem-pela-vps/` (orquestrador bash + brie
 | Provar função | chat Bancada: Supabase e backend locais com semente, Playwright em todas as rotas, `antes` × `depois` | `seed.sql` pode estar quebrado nas migrations novas: cópia corrigida fora do Git |
 | Conferir e entregar | revisar a tela (túnel `-L` + `next dev` na worktree) e o relatório da bancada; push só da branch; link do preview (status do commit no GitHub) | preview da Vercel de time responde 302 (proteção): o dono entra com a conta dele |
 
+
+### 7.x Zoom profundo sem borrar: pirâmide de ladrilhos por corpo (memória `2026-10-31--claude-code--gvi-motor-lod.md`)
+- **Problema:** peça de 512 a 1024 px numa câmera de 400x fica esticada dezenas de vezes. Nenhuma peça maior resolve sozinha (uma estação nítida no zoom máximo teria 73.000 px).
+- **Receita (dos jogos e mapas):** pirâmide quadtree de ladrilhos de 512 px por corpo (`<corpo>/<versao>/<z>/<x>-<y>.webp`, versão na pasta = cache imutável), manifesto por corpo e índice num bucket público (a tela lê sem deploy), ladrilho que falta coberto pelo ancestral pronto, fila pelo centro da tela, LRU com orçamento e Cache API como disco. E **limite de zoom pela peça**: o corpo grande na vista que esgotou a pirâmide segura a câmera; é ali que entra o portal ou o pedido de pedaço 4K à fábrica.
+- **Armadilhas:** o Storage do Supabase responde `Cache-Control: private, no-cache` mesmo com o cabeçalho no envio, então o disco tem de ser a Cache API; o limite "só o corpo do centro" falha com zoom sob o ponteiro (o corpo cresce fora do meio), vale "qualquer corpo grande na vista"; o corpo tem de buscar o manifesto bem antes de precisar (uma rodada de roda dá ~5x), inclusive enquanto ainda toca o loop em vídeo.
+- **Código:** `apps/painel/features/agentes/frota/lod/`; cortador `scripts/pecas/piramide.py` (`cortar`, `enxertar`, `publicar`, `catalogo`).

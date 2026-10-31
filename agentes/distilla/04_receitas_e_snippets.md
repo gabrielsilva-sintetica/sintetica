@@ -190,6 +190,23 @@ gravar a câmera no `<g>` ao soltar; o render do React no meio do gesto usa a c�
 mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
 
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## 16. Pirâmide de ladrilhos por corpo num SVG com câmera (galáxia, GVI, 31/10)
+Quando o zoom passa do que a imagem tem: o corpo vira `<g>` com a peça de sempre por baixo e, por cima, só os ladrilhos do nível que a tela pede e só os da vista.
+```tsx
+// nível: o de cima enquanto estica até 15%
+const z = Math.max(0, Math.min(zMax, Math.ceil(Math.log2(ladoPx / 512) - 0.2)));
+// a vista no sistema do corpo: inverso do getScreenCTM (inclui transform do CSS e das órbitas)
+const inv = g.getScreenCTM()!.inverse();
+const p = new DOMPoint(clientX, clientY).matrixTransform(inv);
+// ladrilho com meio pixel do aparelho de sobra: fecha a fresta do anti-aliasing
+<image href={blob} x={x - s} y={y - s} width={t + 2 * s} height={t + 2 * s} preserveAspectRatio="none" />
+```
+- Ladrilho que ainda não chegou: desenha o ancestral pronto (nunca buraco). Fila pelo centro da tela, 6 juntos, cancela o que saiu.
+- Carregar por `fetch` → Cache API → `URL.createObjectURL` → `img.decode()`; ao descartar no LRU, `revokeObjectURL`.
+- Peça em vídeo (`foreignObject`) só até ~900 px do aparelho; dali, a parada em níveis.
+- Limite de zoom: o corpo grande na vista que esgotou a pirâmide segura a câmera (`Math.max(limite, zoomAtual)`: segura, não empurra).
+- Código: `apps/painel/features/agentes/frota/lod/`; contrato `docs/integracoes/niveis-de-detalhe.md`.
+
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
