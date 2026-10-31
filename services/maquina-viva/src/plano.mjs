@@ -41,7 +41,7 @@ export function desejados(projetos, secoes, catalogo) {
     if (catalogo.has(id)) continue;
     lista.push({
       corpo: `pecas/${id}`, tipo: cliente ? 'planeta' : 'estacao', familia: cliente ? 'planeta' : 'estacao', projeto: p.slug, secao: null,
-      nome: p.name, descricao: p.summary || '', projetoNome: p.name, projetoResumo: p.summary || '', caminhos: [], cliente: cliente ? p.name : null,
+      nome: p.name, descricao: p.summary || '', projetoNome: p.name, projetoResumo: p.summary || '', caminhos: [], cliente: cliente ? p.name : null, repoUrl: p.repo_url || null,
     });
   }
   for (const s of secoes) {
@@ -50,7 +50,7 @@ export function desejados(projetos, secoes, catalogo) {
     lista.push({
       corpo: `secoes/${s.projeto}--${s.secao}`, tipo: 'secao', familia: 'terreno', escala: 'regiao', projeto: s.projeto, secao: s.secao,
       nome: s.nome || s.secao, tipoSecao: s.tipo || null, descricao: s.descricao || '', projetoNome: p?.name || s.projeto, projetoResumo: p?.summary || '',
-      caminhos: (s.caminhos || []).slice(0, 12), cliente: p?.kind === 'client' ? p.name : null, atividade: s.atividade || 0,
+      caminhos: (s.caminhos || []).slice(0, 12), cliente: p?.kind === 'client' ? p.name : null, atividade: s.atividade || 0, repoUrl: s.repoUrl || p?.repo_url || null,
     });
   }
   return lista.map((d) => ({ ...d, impressao: impressao(d) }));

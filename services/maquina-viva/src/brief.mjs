@@ -32,7 +32,7 @@ export function sujeitoPorCodigo(d) {
   const quem = d.tipo === 'secao'
     ? `the living structure of the "${limpar(d.nome, 60)}" section of the ${limpar(d.projetoNome, 60)} project, built on the planet ground (seen from above, edges fading into the surrounding terrain)`
     : d.tipo === 'planeta' ? `the planet of the ${limpar(d.projetoNome, 60)} project` : `the station of the ${limpar(d.projetoNome, 60)} project`;
-  const oQue = limpar(d.descricao || d.projetoResumo, 220);
+  const oQue = limpar(d.leitura || d.descricao || d.projetoResumo, d.leitura ? 420 : 220);
   const forma = d.tipo === 'planeta'
     ? 'a whole planet whose continents and lights draw the shape of what the company does'
     : metaforaDe(d);
@@ -45,7 +45,7 @@ export function promptDoBrief(d, sujeitoBase) {
     'Você é a Distilla escrevendo o bloco SUJEITO de um brief PromptLens (8 blocos, do geral ao particular; os outros 7 blocos já são fixos na fábrica de peças, família `' + d.familia + '`).',
     'Corpo da galáxia do painel: ' + d.corpo + ' (' + d.tipo + ').',
     'Dado real do projeto, tirado do banco e do repositório:',
-    JSON.stringify({ projeto: d.projetoNome, resumo: d.projetoResumo, secao: d.secao, nome: d.nome, descricao: d.descricao, caminhos: d.caminhos }, null, 1),
+    JSON.stringify({ projeto: d.projetoNome, resumo: d.projetoResumo, secao: d.secao, nome: d.nome, descricao: d.descricao, caminhos: d.caminhos, leitura_do_repositorio: d.leitura || null }, null, 1),
     'Sujeito de partida (por código): ' + sujeitoBase,
     'Reescreva o sujeito em inglês, uma linha só, até 450 caracteres: o que é a estação/planeta e uma metáfora visual concreta do que esse projeto/seção faz de verdade (pelo dado acima), reconhecível de longe e com detalhe que recompensa aproximar. Sem texto escrito, sem logo, sem nome próprio na imagem, sem cores (a família já fixa a paleta).',
     'Responda só com a linha, começando por `SUBJECT:`.',
