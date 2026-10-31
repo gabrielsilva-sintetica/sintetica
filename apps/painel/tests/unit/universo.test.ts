@@ -5,6 +5,7 @@ import { IMAGEM_CORPO_DO_PORTAL } from '../../features/universo/Universo';
 import { montarPortais, montarPortaisDaCarta, portaisDoAmbiente, portalDoDado } from '../../lib/universo/portais';
 import type { AmbienteHandle, CorpoNaTela } from '../../lib/universo/tipos';
 import { aproximacaoDoAmbiente, cenaDaViagem, deveSair, devePassar, medir, progressoDaEntrada, RAIO_DE_ENTRADA } from '../../lib/universo/viagem';
+import { urlDoEstado } from '../../lib/universo/url';
 import { aproximar, enquadrar, paraTela, zoomEm } from '../../lib/universo/camera';
 import * as cameraDoSpider from '../../features/spider/mapa/camera';
 
@@ -175,6 +176,32 @@ describe('portais da carta comercial (empresa)', () => {
 
   it('sem empresas, nada muda', () => {
     expect(montarPortais(galaxia, mapa).map((x) => x.id)).toEqual(['projeto:zombee', 'projeto:aurea', 'agente:spider', 'agente:vega-chat']);
+  });
+});
+
+describe('a URL depois da viagem (urlDoEstado)', () => {
+  const base = 'https://painel.test/universo?ambiente=galaxia';
+  const portais = montarPortais(galaxia, mapa);
+
+  it('entrar: grava o ambiente de chegada e o foco do portal, mantendo o resto da query', () => {
+    const u = new URL(urlDoEstado(base + '&x=1', 'spider', 'projeto:aurea'));
+    expect(u.searchParams.get('ambiente')).toBe('spider');
+    expect(u.searchParams.get('foco')).toBe('projeto:aurea');
+    expect(u.searchParams.get('x')).toBe('1');
+  });
+  it('sair: o foco continua sendo o portal, que é o mesmo dado do corpo na galáxia', () => {
+    const u = new URL(urlDoEstado('https://painel.test/universo?ambiente=spider&foco=projeto:aurea', 'galaxia', 'projeto:aurea'));
+    expect(u.searchParams.get('ambiente')).toBe('galaxia');
+    expect(u.searchParams.get('foco')).toBe('projeto:aurea');
+  });
+  it('o foco da volta se resolve de novo no mesmo portal (ida e volta fecham o ciclo)', () => {
+    const foco = new URL(urlDoEstado(base, 'galaxia', 'agente:spider')).searchParams.get('foco')!;
+    expect(portalDoDado(portais, foco)?.a.ambiente).toBe('galaxia');
+  });
+  it('zoom puro, sem portal: o foco sai da URL', () => {
+    const u = new URL(urlDoEstado('https://painel.test/universo?ambiente=spider&foco=projeto:aurea', 'galaxia', null));
+    expect(u.searchParams.get('foco')).toBeNull();
+    expect(u.searchParams.get('ambiente')).toBe('galaxia');
   });
 });
 
