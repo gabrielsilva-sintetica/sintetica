@@ -32,10 +32,10 @@ export function SuperficieDoPlaneta({ p }: { p: Pick<Planeta, 'chave' | 'tamanho
         <clipPath id={`sup-${id}`}>
           <circle r={raio} />
         </clipPath>
-        <radialGradient id={`luz-${id}`} cx="32%" cy="30%" r="85%">
+        <radialGradient id={`luz-${id}`} cx="36%" cy="34%" r="90%">
           <stop offset="0%" stopColor="rgba(2,2,8,0)" />
-          <stop offset="55%" stopColor="rgba(2,2,8,0.18)" />
-          <stop offset="100%" stopColor="rgba(2,2,8,0.82)" />
+          <stop offset="55%" stopColor="rgba(2,2,8,0.08)" />
+          <stop offset="100%" stopColor="rgba(2,2,8,0.58)" />
         </radialGradient>
         <radialGradient id={`ar-${id}`} cx="50%" cy="50%" r="50%">
           <stop offset="88%" stopColor="rgba(192,132,252,0)" />
