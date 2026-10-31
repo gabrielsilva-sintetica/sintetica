@@ -70,3 +70,8 @@ Briefs no método PromptLens (do geral ao particular, fecha com o que evitar). B
 - Feito: tabela "Caminhos de assinatura sem compra" em `apps/desktop/README.md` (seção Assinatura de código). Só pesquisa; build e `package.json` intocados; nada comprado.
 - Limite: a busca na web não estava liberada na sessão; preços e elegibilidade (Azure Artifact Signing no Brasil, taxa da Microsoft Store) estão marcados "a confirmar".
 - Testes: não se aplicam (só documentação); nenhum rodado.
+## Item 2 da VPS: rótulo "Electron" na notificação (31/10, branch vps/win-rotulo-notificacao)
+- Achado no código: `main.js:24` já chama `app.setAppUserModelId('ai.sintetica.painel-a2a')`, igual ao `build.appId` e antes de qualquer `Notification` (primeira em `main.js:153`). Nada a mudar em `main.js`; `appId` intocado.
+- Causa provável do "Electron": rodar sem instalar (`npm start`/`dev`) ou atalho antigo sem AUMID. No Windows o rótulo vem do atalho do Menu Iniciar que o NSIS grava com o `appId`; reinstalar/atualizar pelo instalador recria o atalho. Não conferido num Windows real.
+- Feito: `apps/desktop/tests/identidade.test.js` (ID = appId; ID definido antes de `new Notification`). `npm test` em apps/desktop: ver resultado no commit.
+- Sem versão nova publicada daqui; publicação pelo `spider construir-app` depois do merge.
