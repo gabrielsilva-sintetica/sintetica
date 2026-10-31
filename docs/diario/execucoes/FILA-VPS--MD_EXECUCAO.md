@@ -16,8 +16,19 @@ Branch `claude/fila-vps-executor-ae6205` (chat "Fila e executor da VPS"). Iníci
 - [x] executor `services/executor-vps/` (6 testes, `node --test`), unit `deploy/executor-vps.service` e `deploy/instalar-vps.sh`
 - [x] agente: `invocar_distilla` grava o pedido (nome, descrição e schema iguais: cache), `pedir_a_vps` nova e adiada; 164 testes do agente passam
 - [x] tela `/vps` (`apps/painel/features/vps/`, `Seletor` do `packages/ui`) e item "VPS" na seção Operação
-- [ ] instalação e teste na VPS (migration remota, API, executor, pedido real do Edwin e do Distilla)
+- [ ] instalação e teste na VPS (migration remota, API, executor, pedido real do Edwin e do Distilla): **parado**, o classificador do Claude Code barrou a migration em produção; passos exatos na seção seguinte
 
 ## Achados
 - O `claude -p` do executor roda com `--allowedTools Read,Grep,Glob` (variável `EXECUTOR_FERRAMENTAS`): os três agentes só planejam e diagnosticam. O modo `bypassPermissions` num agente sem supervisão foi barrado pelo classificador do Claude Code nesta sessão; para ampliar, o Gabriel muda a variável.
 - `/tmp/runlocal.log` e o contêiner `painel-pg16-teste` são compartilhados entre sessões: use `NAME` e log próprios.
+
+## Passos na VPS (a rodar com autorização do Gabriel)
+```bash
+ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43
+cd /srv/sintetica/sintetica && git fetch origin claude/fila-vps-executor-ae6205 && git worktree add --detach /srv/sintetica/fila-wt FETCH_HEAD
+set -a; . ~/.sintetica/painel-prod.env; . ~/.sintetica/vps-db-direta.env; set +a
+psql "$PAINEL_DATABASE_URL" -v ON_ERROR_STOP=1 -f /srv/sintetica/fila-wt/supabase/migrations/20261030350000_painel_fila_vps.sql
+cd /srv/sintetica/fila-wt && CARGO_TARGET_DIR=/srv/sintetica/sintetica/target cargo build --release -p painel-api && systemctl --user restart painel-api
+bash /srv/sintetica/fila-wt/services/executor-vps/deploy/instalar-vps.sh
+```
+Depois: `bash infra/deploy-web.sh` (tela /vps) e um pedido pequeno do Edwin e um do Distilla pela tela.
