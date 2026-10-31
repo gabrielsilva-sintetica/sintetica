@@ -42,8 +42,15 @@ Zoom total sem perda de definição em toda a galáxia (Gabriel, 31/10), com est
 - [x] 1. Leitura (plano mestre, universo, POSICOES, GAL, memória do zoom máximo, código da galáxia e das peças).
 - [x] 2. Estudo (acima) e contrato `docs/integracoes/niveis-de-detalhe.md`.
 - [x] 3. Cortador `scripts/pecas/piramide.py` (cortar, enxertar, publicar, catálogo).
-- [ ] 4. Contrato na main e aviso às frentes 2 a 5.
-- [ ] 5. Motor `lod/` + testes.
-- [ ] 6. Planetas, estações, naves, sede, especialistas, workers, cinturão pelo motor; limite de zoom.
-- [ ] 7. Testes e typecheck na VPS; conferência local em 1440 e 375.
-- [ ] 8. Push na main; Spider, Distilla, memória, Supabase.
+- [x] 4. Contrato na main (`805b1326`) e aviso às frentes 2 a 5 (pedido de peças 4K à fábrica, em ordem de prioridade).
+- [x] 5. Motor `lod/` + testes (`tests/unit/galaxia-lod.test.ts`).
+- [x] 6. Toda peça parada de `PecaNoSvg` (estações, naves, sede, especialistas, workers, sol, planetas) e a base da superfície pelo motor; limite de zoom pelos corpos grandes na vista. O cinturão (`CinturaoDeAsteroides`) desenha a própria imagem e as pedras têm pirâmide (`asteroides/<n>`), mas o componente ainda não passa pelo motor: as pedras são pequenas e não seguram zoom.
+- [x] 7. Testes e typecheck na VPS (`~/build/gvi-motor-lod`: `tsc --noEmit` limpo, 7 arquivos da galáxia e das peças com 141/141). Conferido no servidor local (`gvi-motor-lod-web`, porta 3193, dados reais do Fly) em 1440 (estação Vega: a câmera para em ×46 com a estação a ~1536 px e os ladrilhos do nível 1; planeta K2CON até ×412 com a superfície no nível 2 e o close-up) e em 375 (sol no nível 1, sem erro).
+- [x] 8. Push na main; Spider (TREINAMENTO §7.x), Distilla (§16), memória `docs/memorias/2026-10-31--claude-code--gvi-motor-lod.md`, Supabase.
+
+## Estado e o que falta (dito, não escondido)
+- **Peças no bucket** (`galaxia-lod`, versão `2026-10-31a`, 67 corpos): as peças atuais cortadas, sem ganho de resolução (nível 0 a 2). Por isso as estações e naves param cedo (a ~1,5x da peça: estação Vega em ×46). Cada pedaço 4K que a fábrica publicar empurra o limite daquele corpo 4x para frente, sem deploy.
+- **Pedido à fábrica (frente 4):** Real-ESRGAN x4 ou Gemini das estações, naves, sede, worker, satélite, cruzador, fundição, estaleiro e especialistas; depois os planetas e as superfícies em 4096 com pedaços 4K nos nós dos projetos.
+- **Seções (`secoes/<projeto>--<seção>`)**: o formato está no contrato; o componente `CorpoEmNiveis` está pronto para a frente 2/3 usar.
+- **Achado:** o Storage do Supabase devolve `Cache-Control: private, no-cache` mesmo com o cabeçalho no envio; o disco do navegador vem da Cache API do motor.
+- **Ambiente local:** o `node_modules` do checkout principal está incompleto (`@next/env`, `lucide-react`); o worktree usou junções para o `node_modules` do worktree `central-de-comando-c16b94` e `lucide-react` ganhou junção no principal.

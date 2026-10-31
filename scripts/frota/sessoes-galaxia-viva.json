@@ -24,13 +24,14 @@
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
   "sessao": "local_0af2c921-3c94-4930-826f-b2bb930d288a",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "Estudo de renderização de jogo, contrato niveis-de-detalhe e carregador por nível para nenhum corpo borrar.",
   "execucao": {
    "id": "19edb284-1e6f-58aa-b91e-a1ae7d5fdeb3",
-   "resumo": "Estudo de LOD gravado; contrato niveis-de-detalhe.md e cortador piramide.py publicados na main; motor em construção.",
+   "resumo": "Motor de níveis no ar: pirâmide por corpo no bucket galaxia-lod, fila pelo centro, LRU, Cache API e limite de zoom pela peça; conferido em 1440 e 375. Peças 4K pedidas à fábrica.",
    "branch": "claude/gvi-motor-lod-8ec4a4",
-   "versao": 2
+   "versao": 3,
+   "fim": true
   }
  },
  {
