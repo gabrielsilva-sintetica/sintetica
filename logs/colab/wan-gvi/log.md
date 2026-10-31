@@ -1,7 +1,7 @@
 # Log do job `wan-gvi`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `aa1d3479-2fac-4a86-a21d-23223f133ca8`  ·  **Duração:** 20 min 9 s  ·  **Batimentos:** 4
+- **Execução (run_id):** `aa1d3479-2fac-4a86-a21d-23223f133ca8`  ·  **Duração:** 25 min 9 s  ·  **Batimentos:** 5
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `main`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
 - **Itens concluídos agora:** 1
@@ -9,20 +9,6 @@
 
 ## Últimas linhas da saída
 ```text
-
-Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s][A
-
-Loading checkpoint shards:  20%|██        | 1/5 [00:00<00:02,  1.59it/s][A
-
-Loading checkpoint shards:  40%|████      | 2/5 [00:01<00:01,  1.56it/s][A
-
-Loading checkpoint shards:  60%|██████    | 3/5 [00:01<00:01,  1.53it/s][A
-
-Loading checkpoint shards:  80%|████████  | 4/5 [00:02<00:00,  1.43it/s][A
-
-Loading checkpoint shards: 100%|██████████| 5/5 [00:04<00:00,  1.06s/it][A
-Loading checkpoint shards: 100%|██████████| 5/5 [00:04<00:00,  1.13it/s]
-
 Loading pipeline components...:  25%|██▌       | 1/4 [00:04<00:13,  4.66s/it]
 Loading pipeline components...:  50%|█████     | 2/4 [00:06<00:05,  2.91s/it]
 Loading pipeline components...: 100%|██████████| 4/4 [00:06<00:00,  1.61s/it]
@@ -69,4 +55,18 @@ RESULTADO {"nome": "estacao-k2con-parcerias", "modelo": "Wan-AI/Wan2.2-TI2V-5B-D
  40%|████      | 10/25 [03:15<04:46, 19.10s/it]
  44%|████▍     | 11/25 [03:34<04:26, 19.07s/it]
  48%|████▊     | 12/25 [03:53<04:07, 19.07s/it]
+ 52%|█████▏    | 13/25 [04:12<03:48, 19.07s/it]
+ 56%|█████▌    | 14/25 [04:31<03:29, 19.07s/it]
+ 60%|██████    | 15/25 [04:51<03:10, 19.09s/it]
+ 64%|██████▍   | 16/25 [05:10<02:51, 19.09s/it]
+ 68%|██████▊   | 17/25 [05:29<02:32, 19.10s/it]
+ 72%|███████▏  | 18/25 [05:48<02:13, 19.11s/it]
+ 76%|███████▌  | 19/25 [06:07<01:54, 19.11s/it]
+ 80%|████████  | 20/25 [06:26<01:35, 19.12s/it]
+ 84%|████████▍ | 21/25 [06:45<01:16, 19.13s/it]
+ 88%|████████▊ | 22/25 [07:05<00:57, 19.13s/it]
+ 92%|█████████▏| 23/25 [07:24<00:38, 19.13s/it]
+ 96%|█████████▌| 24/25 [07:43<00:19, 19.12s/it]
+100%|██████████| 25/25 [08:02<00:00, 19.11s/it]
+100%|██████████| 25/25 [08:02<00:00, 19.29s/it]
 ```
