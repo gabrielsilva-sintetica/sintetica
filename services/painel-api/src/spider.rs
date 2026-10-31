@@ -4,7 +4,7 @@
 //! - o **agendador**: a cada 15 min roda `spider_ciclo` (consertos por código, casos, histórico) e, quando há caso que
 //!   repetiu e pede IA, abre UMA conversa "Spider: ..." do Vega (Sonnet, esforço médio, mesma BASE: o Spider é o Vega
 //!   vestido, a persona vai na mensagem e nunca no system). `PAINEL_SPIDER=off` desliga o agendador;
-//! - as **rotas** da tela em `/v1/painel/spider/*` (teia, saúde, casos, relatório, consertar, ciclo, rituais, lotação, despachar).
+//! - as **rotas** da tela em `/v1/painel/spider/*` (saúde, casos, relatório, consertar, ciclo, rituais, lotação, despachar).
 use std::{collections::HashMap, time::Duration};
 
 use axum::{
@@ -135,7 +135,6 @@ mesma conta, com worktree e branch próprias quando for código, uma por frente,
 // ---------------------------------------------------------------- rotas da tela
 pub fn rotas() -> Router<AppState> {
     Router::new()
-        .route("/spider/teia", get(teia))
         .route("/spider/saude", get(saude))
         .route("/spider/casos", get(casos))
         .route("/spider/relatorio", get(relatorio))
@@ -153,15 +152,6 @@ fn inteiro(q: &HashMap<String, String>, chave: &str, padrao: i32, min: i32, max:
             AppError::ValidationFailed(format!("'{chave}' deve ser um inteiro de {min} a {max}"))
         }),
     }
-}
-
-async fn teia(State(state): State<AppState>, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, AppError> {
-    let horas = inteiro(&q, "horas", 24, 1, 168)?;
-    let v: Value = sqlx::query_scalar("SELECT painel.spider_teia($1)")
-        .bind(horas)
-        .fetch_one(&state.pool)
-        .await?;
-    Ok(Json(v))
 }
 
 async fn saude(State(state): State<AppState>) -> Result<Json<Value>, AppError> {
