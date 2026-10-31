@@ -14,12 +14,14 @@ import {
   assinar,
   caminhoDeInstalacao,
   ehCelularOuTablet,
+  ehWindows,
   ehIos,
   eventoGuardado,
   guardarEvento,
   marcarInstalado,
   rodandoComoApp,
 } from '../../lib/pwa/instalacao';
+import { DISTRIBUICAO } from '../../lib/app/distribuicao';
 import styles from './pwa.module.css';
 
 const DISPENSADO = 'sintetica:pwa:dispensado';
@@ -60,6 +62,7 @@ export function PwaDoPainel() {
   const [montado, setMontado] = useState(false);
   const [movel, setMovel] = useState(false);
   const [ios, setIos] = useState(false);
+  const [windows, setWindows] = useState(false);
   const [instalado, setInstalado] = useState(false);
   const [dispensado, setDispensado] = useState(true);
   const [ajuda, setAjuda] = useState<CaminhoDeInstalacao | null>(null);
@@ -75,6 +78,7 @@ export function PwaDoPainel() {
         }),
       );
       setIos(ehIos(navigator.userAgent, navigator.maxTouchPoints ?? 0));
+      setWindows(ehWindows(navigator.userAgent));
       setInstalado(rodandoComoApp());
     };
     ler();
@@ -90,12 +94,18 @@ export function PwaDoPainel() {
     };
   }, []);
 
-  const caminho = caminhoDeInstalacao({ instalado, temEvento: !!evento, ios });
+  const noWindows = windows && !movel;
+  const caminho = caminhoDeInstalacao({ instalado, temEvento: !!evento, ios, windows: noWindows });
   // No Chat o cartão cobriria o campo de digitação: lá ele não aparece.
   const noChat = rota === '/chat' || !!rota?.startsWith('/chat/');
-  if (!montado || !movel || dispensado || noChat || caminho === 'installed') return null;
+  if (!montado || !(movel || noWindows) || dispensado || noChat || caminho === 'installed') return null;
 
   function instalar() {
+    if (caminho === 'windows') {
+      // Link direto para o instalador mais novo (GitHub Releases); o navegador baixa sem abrir página.
+      window.location.assign(DISTRIBUICAO.windows.instalador);
+      return;
+    }
     const e = eventoGuardado();
     if (caminho === 'prompt' && e) {
       // Sem await antes do prompt: o Chrome só abre a instalação dentro do gesto.
@@ -120,15 +130,19 @@ export function PwaDoPainel() {
 
   return (
     <>
-      <aside className={styles.cartao} aria-label="Instalar o Painel A2A como aplicativo">
+      <aside className={`${styles.cartao} ${noWindows ? styles.noComputador : ''}`} aria-label={noWindows ? 'Baixar o Painel A2A para Windows' : 'Instalar o Painel A2A como aplicativo'}>
         <img src="/painel/brand/icon-192.png" alt="" width={48} height={48} className={styles.icone} />
         <div className={styles.texto}>
-          <p className={styles.rotulo}>App da Sintetica</p>
+          <p className={styles.rotulo}>{noWindows ? 'Programa para Windows' : 'App da Sintetica'}</p>
           <p className={styles.titulo}>Instale o Painel A2A</p>
-          <p className={styles.descricao}>Abre em tela cheia, direto do ícone, como aplicativo.</p>
+          <p className={styles.descricao}>
+            {noWindows
+              ? 'Janela própria, bandeja, notificações e voz, com atualização automática. O Windows pode pedir confirmação na primeira vez.'
+              : 'Abre em tela cheia, direto do ícone, como aplicativo.'}
+          </p>
         </div>
         <Button size="md" className={styles.botao} icon={<Download size={15} />} onClick={instalar}>
-          Instalar
+          {noWindows ? 'Baixar para Windows' : 'Instalar'}
         </Button>
         <button type="button" className={styles.fechar} onClick={dispensar} aria-label="Agora não">
           <X size={16} />

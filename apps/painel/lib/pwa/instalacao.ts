@@ -10,11 +10,15 @@ export interface EventoDeInstalacao extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-/** installed: já roda como app · prompt: dá para abrir a instalação nativa · ios: passo a passo do Safari · manual: menu do navegador. */
-export type CaminhoDeInstalacao = 'installed' | 'prompt' | 'ios' | 'manual';
+/**
+ * installed: já roda como app · windows: computador com Windows, oferece o programa instalável · prompt: dá para abrir a
+ * instalação nativa · ios: passo a passo do Safari · manual: menu do navegador.
+ */
+export type CaminhoDeInstalacao = 'installed' | 'windows' | 'prompt' | 'ios' | 'manual';
 
-export function caminhoDeInstalacao(s: { instalado: boolean; temEvento: boolean; ios: boolean }): CaminhoDeInstalacao {
+export function caminhoDeInstalacao(s: { instalado: boolean; temEvento: boolean; ios: boolean; windows?: boolean }): CaminhoDeInstalacao {
   if (s.instalado) return 'installed';
+  if (s.windows) return 'windows';
   if (s.temEvento) return 'prompt';
   if (s.ios) return 'ios';
   return 'manual';
@@ -23,6 +27,18 @@ export function caminhoDeInstalacao(s: { instalado: boolean; temEvento: boolean;
 /** iPhone e iPad (o iPadOS se apresenta como Mac, mas tem toque). */
 export function ehIos(userAgent: string, toques: number): boolean {
   return /iphone|ipad|ipod/i.test(userAgent) || (/macintosh/i.test(userAgent) && toques > 1);
+}
+
+/** Computador com Windows (celular e tablet ficam de fora: o Windows Phone não existe mais, mas o teste é explícito). */
+export function ehWindows(userAgent: string): boolean {
+  return /windows nt/i.test(userAgent) && !/windows phone|android|iphone|ipad/i.test(userAgent);
+}
+
+/** Roda dentro do programa nativo do painel (Windows hoje, Android depois): o app injeta `__SINTETICA_APP__` e marca o user agent. */
+export function dentroDoApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  const w = window as Window & { __SINTETICA_APP__?: unknown };
+  return !!w.__SINTETICA_APP__ || /SinteticaApp\//.test(navigator.userAgent);
 }
 
 /** Celular ou tablet: ponteiro de toque e tela até 1366 px de largura (iPad Pro deitado). */
@@ -63,6 +79,7 @@ export function eventoGuardado(): EventoDeInstalacao | null {
 export function rodandoComoApp(): boolean {
   if (instaladoNestaSessao) return true;
   if (typeof window === 'undefined') return false;
+  if (dentroDoApp()) return true;
   const standalone = window.matchMedia?.('(display-mode: standalone)').matches ?? false;
   return standalone || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }

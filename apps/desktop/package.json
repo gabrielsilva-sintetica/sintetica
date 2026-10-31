@@ -1,7 +1,7 @@
 {
   "name": "painel-a2a-desktop",
   "productName": "Painel A2A",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Painel A2A da Sintetica como programa de Windows: janela própria que carrega o painel de produção.",
   "author": "Sintetica <gabriel@sintetica.ai>",
@@ -12,7 +12,7 @@
     "icones": "node scripts/gerar-icones.mjs",
     "test": "node --test \"tests/*.test.js\"",
     "dist": "npm run icones && electron-builder --win nsis --publish never",
-    "publicar": "npm run icones && electron-builder --win nsis --publish always"
+    "publicar": "node scripts/publicar.mjs"
   },
   "dependencies": {
     "electron-updater": "6.8.11"
