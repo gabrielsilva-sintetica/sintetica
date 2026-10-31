@@ -48,6 +48,10 @@
 | Heredoc grande no Bash falha com aspas e acentos | quoting do shell | para arquivos usar a ferramenta de escrita |
 | `GET /v1/environments` do Cursor diz "Legacy" | defeito do endpoint | ignorar |
 | PostgREST responde 500 para erro de regra | códigos SQL que ele não mapeia (ex.: P0002) | ler a mensagem; não é queda do banco |
+| Mensagem do agente recusada: `message.text: Too big` (20.000) mesmo com os dados cortados | `String.replace(texto, json)` interpreta `$&` e `$'` do JSON como padrão de troca e infla o texto | trocar com função: `.replace('{dados}', () => json)`; cortar o pedido final em 19.900 (31/10, revisão diária) |
+| `node --test test/` quebra com `Cannot find module '.../test'` no Node 24 | pasta como argumento é tratada como módulo | `node --test` sem argumento (descobre `test/`) ou o padrão `"test/**/*.test.ts"` (31/10, caça a bugs) |
+| Prompt do Vega com dois itens "14." | item acrescentado sem renumerar (`papeis.ts`, MANAGER) | auditoria de prompts do Spider (`prompt_numeracao`); conserto proposto na branch `spider/prompt-numeracao-*`; mudar o system esfria o cache uma vez: aplicar em lote com outras mudanças de prompt (31/10) |
+| Caso do Spider abre conversa de API toda vez que repete | o ciclo da painel-api abre conversa para todo caso com 2 repetições | achado que o Spider conserta na VPS usa `conserto = 'spider-vps'` (a migration 365000 tira esses casos do filtro): o conserto vai pelo Claude Code da VPS, não pela API (31/10) |
 
 ## 3. Plano de cache do Spider
 - O Spider **não tem system próprio**: é conversa do Vega (mesma BASE, mesmas ferramentas, Sonnet, esforço médio); persona e achado vão na mensagem (`prompts/pedido-de-conserto.md`, ~600 tokens).

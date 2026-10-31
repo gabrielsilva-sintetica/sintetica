@@ -12,3 +12,14 @@ export async function checar({ dossie }) {
 }
 ```
 Depois de acrescentar a checagem, acrescente a linha em `agentes/spider/TREINAMENTO.md` e em `src/playbook.mjs` (R11).
+
+## O que já existe (cada uma nasceu de um incidente)
+| Arquivo | Incidente |
+|---|---|
+| `servicos-da-vps.mjs` | serviço da VPS (painel-api, agente, Diretor, timers) parado sem ninguém ver |
+| `repos-atualizados.mjs` | `atualizar-repos.timer` parado: VPS rodando árvore velha (playbook `deploy-arvore-velha`) |
+| `claude-code-logado.mjs` | login do Claude Code da VPS cair (o modo conserto e os Diretores dependem dele) |
+| `fly-token-no-ambiente.mjs` | `FLY_API_TOKEN` exportado quebrando o flyctl (playbook `fly-unauthorized`) |
+| `migrations-numeracao.mjs` | duas migrations com a mesma versão (aconteceu com a 320000, 30/10) |
+| `worktrees-de-conserto.mjs` | conserto do Spider interrompido deixando worktree parada |
+Cada arquivo exporta também uma função pura (`interpretar`, `avaliar`, `repetidas`, `exportaToken`) testada em `test/auditor.test.mjs`.

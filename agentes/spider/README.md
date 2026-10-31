@@ -11,6 +11,7 @@
 | `identidade/` | logo SVG, tokens de cor, protótipo da teia animada e especificação dos sons (nada disso está em tela publicada) |
 
 ## Como o Spider trabalha (resumo)
+0b. **Auditor constante (31/10):** audita prompts, custo, cache, logs e a máquina sem IA, caça bugs às 04:30 e conserta com `claude -p` na VPS (assinatura), sempre numa branch `spider/*` que o Gabriel decide mesclar (seção 12 de `docs/integracoes/spider.md`).
 0. **Aplicação na VPS (24 h):** lê os logs dos Diretores, pede os que faltam, confere eficiência, fluxo em paralelo e regras sem origem (R13), sonda os serviços e a própria máquina e abre a revisão diária com o agente de API Claude (`services/spider/README.md`).
 1. **Código primeiro:** `scripts/eficiencia/varredura-de-saude.mjs --consertar --gravar --quieto` a cada 15 min; `painel.spider_teia` desenha a teia.
 2. **IA só no resto:** achado que o código não conserta e que se repete vira a conversa "Spider: ..." (Sonnet, esforço médio, mesma BASE do Vega: US$ 0,05 a US$ 0,15).

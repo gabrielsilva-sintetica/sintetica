@@ -339,3 +339,12 @@ test('a pasta checagens carrega e cada checagem exporta nome e checar', async ()
     assert.ok(m.nome, f);
   }
 });
+
+test('revisão diária: `$&` e `$\'` nos dados não inflam o pedido e o teto da mensagem vale', async () => {
+  const { montarPedido } = await import('../src/ia.mjs');
+  const dados = { janela: { horas: 24 }, logs: { agentes: [], mensagens: [{ texto: "custo US$& e $' e $` repetidos ".repeat(200) }] } };
+  const p = montarPedido(dados, mkcfg(), () => 'horas {horas}\n{dados}');
+  assert.ok(p.length <= 19_900);
+  assert.ok(p.startsWith('horas 24'));
+  assert.ok(!p.includes('{dados}'));
+});
