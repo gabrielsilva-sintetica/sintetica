@@ -1,0 +1,9 @@
+# Galáxia: superfícies por projeto e zoom máximo (31/10/2026, Claude Code, conta nova)
+
+- **Pedido:** itens 7 a 9 da `GAL` (já estavam na main) e, com o "sim, seguir" do Gabriel, superfícies por projeto; depois a ordem dele: "não parar enquanto não chegar no nível máximo de zooms e aperfeiçoamentos", usando VPS, Wan e o que precisar.
+- **No ar:** `9368096` na main (Vercel READY). Zoom da galáxia até 400x; cinco superfícies próprias (K2CON, IOCUS, Áurea Custódia, FENSOR, Via Permuta) com o porquê no descritor `assets-src/galaxia/superficies.json`; versão `hd/` de 2048 px; close-up em ladrilho (`perto/`) no zoom máximo, só no planeta sob o centro.
+- **Conferido:** servidor local (`galaxia-polimento-web` no `.claude/launch.json` do checkout principal: `next dev` do worktree com `PAINEL_API_URL` do Fly e o `painel-prod.env`, cookie de sessão de teste) em 1440 e 375, até 412x; peças respondendo 200 no ar. Typecheck e testes da galáxia (88) rodaram na VPS (`~/build/galaxia-polimento`, worktree de `~/build/sintetica`).
+- **Armadilhas que valem para qualquer visualização em SVG com zoom grande:** `<pattern>` borra; `will-change` fixo borra; filtro herdado por imagem cria emendas e pesa; vídeo em `foreignObject` fica por cima de tudo. Detalhe em `agentes/distilla/04_receitas_e_snippets.md` §11 e `agentes/spider/TREINAMENTO.md` §6.
+- **Geradores:** a cota de imagem do Gemini Pro da conta acabou depois de 4 peças; o ChatGPT gerou 7 (até 5 abas em paralelo). Upscaling no Gemini das peças do ChatGPT fica para quando a cota voltar.
+- **Pendente de outros:** loop de nuvens pedido ao chat Estúdio Wan (sem resposta até aqui); DeepSeek precisa do login do Gabriel no navegador do app.
+- **Retomar por:** `docs/diario/execucoes/GAL-galaxia-polimento--MD_EXECUCAO.md` (seção "Para a VPS" tem os próximos itens).

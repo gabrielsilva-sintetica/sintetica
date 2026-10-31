@@ -56,3 +56,20 @@ export function achadosDeCapacidade(maquina, cfg, compute = null) {
     : 'adiar as tarefas pesadas (build de app, testes, mídia) e abrir uma VM do Colab para elas';
   return [{ check: 'capacidade_delegar', gravidade: 'aviso', alvo: maquina.host, conserto: 'nenhum', detalhe: `${maquina.host} sem folga: ${folga.motivos.join('; ')}. Sugestão: ${sugestao}.` }];
 }
+
+/** Texto do pedido ao Grok para rodar uma tarefa pesada na VM do Colab (o Colab é sempre operado pelo Grok: LEIA_PRIMEIRO_COLAB.md). */
+export function pedidoAoColab(tarefa, motivo, ref = 'main') {
+  const comando = tarefa.script ? `bash services/spider/${tarefa.script} --colab` : `(tarefa ${tarefa.tipo}: script a definir por quem pediu)`;
+  return [
+    `Spider: tarefa pesada "${tarefa.tipo}" delegada à VM do Colab (${motivo}).`,
+    `Por quê fora da VPS e do computador do Gabriel: ${tarefa.porque}.`,
+    `Rodar na VM, com o repositório gabrielsilva-sintetica/sintetica em ${ref}: ${comando}`,
+    'Siga agentes/colab/LEIA_PRIMEIRO_COLAB.md (job com nome próprio, log no ramo logs/colab, trazer o resultado e parar a sessão ao terminar) e registre com a2a colab job upsert.',
+  ].join('\n');
+}
+
+/** Entrega a tarefa à VM do Colab escolhida por `escolherDestino` (destino `colab:<slug>`), pelo Grok que opera a VM. */
+export async function delegarAoColab(rpc, decisao, ref = 'main') {
+  const slug = String(decisao.destino).replace(/^colab:/, '');
+  return rpc('talk_to_agent', { p: { agent: slug, intent: 'machine_job', author: 'spider', text: pedidoAoColab(decisao.tarefa, decisao.motivo, ref), context: { origem: 'spider', tarefa: decisao.tarefa.tipo, destino: decisao.destino } } });
+}

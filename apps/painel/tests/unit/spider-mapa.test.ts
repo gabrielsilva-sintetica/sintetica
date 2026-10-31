@@ -288,13 +288,14 @@ describe('o que mudou de verdade manda a aranha', () => {
   it('despachar larga o que fazia e leva a aranha à tarefa pela estrada, e ela solda no ponto da obra', () => {
     const m = montarMundo(entrada);
     const a = reconciliar(new Map(), m, { logs, casos: [] }).get('a1')!;
-    a.estado = 'casa';
+    a.estado = 'casa' as typeof a.estado; // sem estreitar: despachar muda o estado
     expect(despachar(a, m, { tipo: 'tarefa', id: '3' }, 'fechando "Tarefa 3"')).toBe(true);
     expect(a.estado).toBe('indo');
     expect(a.motivo).toMatch(/fechando/);
     const centro = m.clusters.get('projeto:k2con-app')!;
     expect(a.rota.some((p) => Math.hypot(p.x - centro.x, p.y - centro.y) < 1)).toBe(true);
-    for (let i = 0; i < 6000 && a.estado === 'indo'; i++) passoDaAranha(a, m, { logs, casos: [] }, 0.05);
+    // `as string`: depois de `a.estado = 'casa'` o TS estreita o tipo e não vê que despachar() o mudou
+    for (let i = 0; i < 6000 && (a.estado as string) === 'indo'; i++) passoDaAranha(a, m, { logs, casos: [] }, 0.05);
     expect(a.estado).toBe('trabalhando');
     const tf = m.tarefas.get('3')!;
     expect(a.obra).toEqual({ x: tf.x, y: tf.y });

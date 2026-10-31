@@ -41,5 +41,11 @@ sed -i "s/\"publicado\"/\"commit\": \"$SHA\",\n  \"publicado\"/" apps/painel/pub
 
 git add apps/android/versao.properties apps/painel/public/painel/app
 git -c user.name="Sintetica VPS" -c user.email="vps@sintetica.ai" commit -q -m "android: APK build $BUILD publicado pela VPS (de $SHA)"
-git push -q origin main
-echo ">> publicado: build $BUILD"
+# Vários chats empurram na main ao mesmo tempo: reaplica o commit do APK sobre a main nova e tenta de novo.
+for tentativa in 1 2 3 4 5; do
+  git push -q origin main && { echo ">> publicado: build $BUILD"; exit 0; }
+  echo "push recusado (tentativa $tentativa); rebase sobre origin/main"
+  git fetch -q origin main && git rebase -q origin/main || { git rebase --abort; exit 1; }
+  sleep $((tentativa * 5))
+done
+echo "push do APK falhou 5 vezes"; exit 1

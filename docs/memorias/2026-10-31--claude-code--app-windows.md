@@ -21,11 +21,8 @@ Programa de Windows (**Electron**) que carrega o painel de produção, instalado
 3. O programa instalado se atualiza sozinho (confere ao abrir e a cada 4 h; instala quando a janela está escondida, minimizada ou fora de foco, checando a cada 30 s).
 
 ## 4. Pendências (ditas com franqueza)
-- Conferir o cartão "Baixar para Windows" em **375** (a conferência no ar foi só em 1440).
-- Conferir a atualização **0.1.3 → 0.1.4** com a janela escondida (a versão 0.1.1 não instalou quando escondi a janela por `window.close()`; a 0.1.3 troca isso por checagem a cada 30 s e ainda não foi vista funcionando). A máquina do Gabriel está com a 0.1.3 instalada.
 - Rótulo da toast apareceu como "Electron" (provável cache do AppUserModelID de execuções de desenvolvimento): rever depois de reinstalar.
 - App aberto pelo instalador ou pelo atualizador não grava `registro.log`; aberto à mão grava. Causa não achada.
-- O chat do Android propôs `/api/app/versao` e `lib/app/windows.ts`; o que existe é `/app-config.json` (`lib/app/distribuicao.ts`) e o contrato dele em `docs/integracoes/app-android.md`. Não respondi: alinhar com ele se quiser unificar.
 - O token do GitHub vai para a VPS por arquivo temporário; guardar em `/etc/spider/spider.env` fica para o Gabriel decidir.
 - Spider da VPS (`/opt/spider`) ainda é a versão antiga (sem `capacidade`); o `construir-app` roda a partir do clone em `~/build/sintetica`. Atualizar `/opt/spider` exige root (`services/spider/deploy/instalar-vps.sh`).
 
@@ -34,3 +31,9 @@ Programa de Windows (**Electron**) que carrega o painel de produção, instalado
 - Página de erro do Chromium dispara `did-finish-load` com a URL que falhou: não use esse evento para sair do "sem conexão".
 - Cookie de sessão do painel dura 12 h: "o login fica" só por esse tempo.
 - Windows: heredoc com acento falha no Bash; `cmd /c rmdir` é bloqueado (junção: `[System.IO.Directory]::Delete`); `window.close()` por CDP não é o mesmo que o botão de fechar.
+
+## 6. Retomada na conta nova (31/10, ~02:00)
+- **Versões:** release pública chegou a **0.1.5** (VPS, `spider construir-app`). Atualização automática **conferida** 0.1.3 → 0.1.4 nesta máquina (fora de foco, troca sozinha; o diferencial falhou por cache e caiu no download completo, sem erro para o usuário) e 0.1.4 → 0.1.5 (achou em 13 s ao abrir, trocou sozinho). Receita replicável no Spider: `agentes/spider/TREINAMENTO.md`, item 6. Pedidos à VPS e ao Antigravity: seção "Para a VPS" do MD de execução.
+- **Contrato comum fechado** com o App Android em `docs/integracoes/app-desktop-e-mobile.md` (seção 7 = situação de cada lado; o Android cumpriu tudo na 1.1.0). Deep links: tabela do Android (`foco`/`spider` → mapa, `galaxia` → galáxia, `rota` → tela; `abrir` sinônimo). Aviso: título "Nova versão do Painel A2A" nos dois. `/app-config.json` lista o APK (`apps.android`).
+- **Cartão no ar:** "Baixar para Windows" conferido em 1440 e 768 (user agent de Windows); em 375 a ferramenta só emula Android, onde o mesmo cartão vira "Baixar APK" (conferido). Entre 560 e 899 px o texto do Windows virava coluna estreita: corrigido (empilhado). O painel recusa iframe, então 375 com user agent de Windows não dá para emular; abaixo de 560 o layout é o mesmo do APK.
+- **Armadilha nova:** o `gh` desta máquina tem a conta ativa `gabrielsilva-aureacustodia`; o token do build tem de vir de `gh auth token --user gabrielsilva-sintetica`, senão a release não é criada (o `publicar.mjs` agora diz isso).

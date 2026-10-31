@@ -14,7 +14,7 @@ export function carregarConfig(env = process.env) {
     timeoutMin: inteiro(env.EXECUTOR_TIMEOUT_MIN, 60),
     pollS: inteiro(env.EXECUTOR_POLL_S, 5),
     batimentoS: inteiro(env.EXECUTOR_BATIMENTO_S, 30),
-    agentes: (env.EXECUTOR_AGENTES || 'edwin,distilla,spider').split(',').map((s) => s.trim()).filter(Boolean),
+    agentes: (env.EXECUTOR_AGENTES || 'edwin,distilla,spider,gpt').split(',').map((s) => s.trim()).filter(Boolean),
     reposDir: env.EXECUTOR_REPOS_DIR || '/srv/sintetica',
     claudeBin: env.EXECUTOR_CLAUDE_BIN || 'claude',
     // Os três agentes planejam e diagnosticam (entregam texto): leitura dos arquivos basta. Para ampliar, a variável.
@@ -29,9 +29,16 @@ export function carregarConfig(env = process.env) {
     pasta: env.EXECUTOR_PASTA || `${os.homedir()}/.sintetica/executor-vps`,
     agyBin: env.EXECUTOR_AGY_BIN || `${os.homedir()}/.local/bin/agy`,
     ferramentasCodigo: env.EXECUTOR_FERRAMENTAS_CODIGO || 'Read,Grep,Glob,Edit,Write,Bash(git:*)',
+    // agy sem tela nega sozinho todo comando de terminal e devolve SUCCESS vazio (medido em 31/10): estes binários entram em
+    // permissions.allow como `command(<binário>)`; ler e editar arquivo ele já faz sem regra.
+    agyComandos: (env.EXECUTOR_AGY_COMANDOS || 'git,ls,cat,node,npm,npx,python3').split(',').map((s) => s.trim()).filter(Boolean),
+    // modo de permissão do agy sem tela (ex.: always-proceed, liberado pelo Gabriel em 31/10); vazio = padrão do agy
+    agyPermissao: env.EXECUTOR_AGY_PERMISSAO || '',
     worktreesDir: env.EXECUTOR_WORKTREES_DIR || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/pedidos`,
     esperaLimiteMin: inteiro(env.EXECUTOR_ESPERA_LIMITE_MIN, 15),
     tentativasLimite: inteiro(env.EXECUTOR_TENTATIVAS_LIMITE, 8),
+    oficinaGptBin: env.EXECUTOR_OFICINA_GPT_BIN || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/sintetica/services/oficina-gpt/bin/gpt.mjs`,
+    gptTimeoutMin: inteiro(env.EXECUTOR_GPT_TIMEOUT_MIN, 15),
     tipos: tiposDe(env),
   };
 }
@@ -45,7 +52,7 @@ function tiposDe(env) {
     leitura: { motor: 'claude', modelo: 'haiku', voltas: 8 },
     plano: { motor: 'claude', modelo: 'sonnet', voltas: 15 },
     codigo: { motor: 'claude', modelo: 'sonnet', voltas: 40, worktree: true },
-    front: { motor: 'agy', modelo: 'gemini-4-argon-medium', voltas: 20 },
+    front: { motor: 'agy', modelo: 'gemini-4-argon-medium', voltas: 20, worktree: true },
   };
   for (const [k, t] of Object.entries(base)) {
     const K = k.toUpperCase();
@@ -57,6 +64,8 @@ function tiposDe(env) {
 }
 
 export function tipoDoPedido(cfg, pedido) {
+  // agente gpt: `ref.tipo` (documento, edicao, codigo, imagem) é o tipo da Oficina GPT, não o do roteador do Claude
+  if (pedido.agente === 'gpt') return { nome: `gpt-${pedido.ref?.tipo || 'documento'}`, motor: 'gpt', modelo: 'chatgpt-web', voltas: 1 };
   const nome = pedido.ref?.tipo && cfg.tipos[pedido.ref.tipo] ? pedido.ref.tipo : pedido.agente;
   return { nome, ...(cfg.tipos[nome] || cfg.tipos.plano) };
 }

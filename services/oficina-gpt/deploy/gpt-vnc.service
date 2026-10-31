@@ -1,0 +1,14 @@
+[Unit]
+Description=Oficina GPT - tela da VPS no navegador (x11vnc + noVNC em 127.0.0.1:6080; acesso por túnel SSH)
+After=gpt-tela.service
+Requires=gpt-tela.service
+
+[Service]
+Type=simple
+ExecStartPre=/bin/sh -c 'pkill -u %u -x x11vnc || true'
+ExecStart=/bin/sh -c '/usr/bin/x11vnc -display :99 -localhost -rfbport 5900 -forever -shared -nopw -quiet & exec /usr/bin/websockify --web /usr/share/novnc 127.0.0.1:6080 127.0.0.1:5900'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,16 @@
+{
+  "nome": "servico-supabase",
+  "frente": "servicos",
+  "descricao": "Supabase: estação própria (substitui o ícone em órbita da sede), com a marca como parte do casco e uma doca de naves aberta",
+  "marcas": [
+    "Supabase"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "data": "2026-10-31",
+    "metodo": "mini prompt-lens, 8 blocos, ChatGPT Images (navegador, conta do Gabriel)",
+    "prompt": "Create an image. Orbital DATA-VAULT station of SUPABASE, the open-source Postgres backend of a fleet of AI agents; the station is built AROUND the Supabase mark. SUBJECT: a colossal faceted emerald (#3ecf8e) lightning-bolt monolith (the Supabase mark) rising through the middle of the station as a glowing reactor crystal, embedded in a gunmetal armored frame; around its base stacked cylindrical disc decks like database platters and a ring of vault doors with conduit pipes; thin emerald light veins along the hull. ONE clearly visible hangar bay on the lower front of the hull: a wide rectangular dark opening about 12% of the frame wide, its doors retracted into the hull, warm amber guide lights along the frame, a short docking gantry beside it, a few tiny ship silhouettes parked inside. COMPOSITION: the whole station centered, three-quarter view from slightly above and in front, occupying 78% of the frame, pure black background #000000. LIGHT: sun from the left as one hard key light, cold rim light on the right edges, the emissive parts of the station glow; no ambient fill. TREATMENT: emerald (#3ecf8e) emissive core, dark gunmetal (#11151c, #3a4250), pale ice highlights (#eaf3ff), violet rim (#7C3AED); brushed metal, panel lines, small windows lit teal and amber. REGISTER: premium photoreal sci-fi space station concept art, same family as the fleet's stations and planets (gunmetal armored hulls, violet and teal rim lights). AVOID: CGI cartoon look, plastic texture, over-HDR, over-sharpening, text, watermark, letters, planet, nebula, extra logos, flat 2D logo pasted on top. 1:1, highest resolution.",
+    "original": "C:/dev/_painel_assets_originais/servicos/gpt-original/servico-supabase.webp"
+  },
+  "destino": "pendente de geração"
+}
