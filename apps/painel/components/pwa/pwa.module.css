@@ -29,7 +29,7 @@
 @media (min-width: 900px) {
   .cartao.noComputador {
     left: auto;
-    right: 24px;
+    right: 104px; /* ao lado do botão flutuante do Vega, sem cobri-lo */
     bottom: 24px;
     width: 440px;
     margin: 0;
