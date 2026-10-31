@@ -11,6 +11,8 @@ O mapa ao vivo da página `/spider`: zoom de 0,06× a 10×, empresas e projetos 
 | `desenho.ts` | o desenho em canvas, em coordenadas de tela (texto sempre de 11 a 20 px), com nível de detalhe por zoom; pernas por cinemática inversa |
 | `teia-vetorial.ts` | a teia de fundo em VETOR (raios e anéis que cedem para o Sol, gotas de luz): desenhada no canvas a cada quadro, nítida em qualquer zoom; o SVG sai de `scripts/pecas/teia_vetor.mjs` |
 | `Retratil.tsx` | grupo de controles que recolhe (estado lembrado em `localStorage`); todos os controles do mapa usam |
+| `proximidade.ts` | o corpo (ou a estação, ou o cluster) mais perto do centro da tela abre o painel e o rádio sem clique |
+| `viagem-minima.ts` | o hiperespaço mínimo da viagem para a galáxia (o chat Transições entrega o definitivo) |
 | `radio-mapa.ts` | cada fala de uma transmissão vira um pulso entre as aranhas que se falam |
 | `useDadosDoMapa.ts` | `GET tasks` (30 s) e `GET clients` (2 min) |
 | `useRadioDoMapa.ts` | transmissões dos projetos mais ativos e do Vega (`lib/radio.ts`), a cada 90 s |
@@ -21,3 +23,5 @@ Níveis de zoom (0,025× a 14×): constelações → empresas → projetos → a
 Links: `/spider?foco=<slug>` voa até o agente, projeto ou empresa; o inspetor tem "Ver na galáxia" (`/?foco=<slug-do-projeto>`) e mostra a narrativa com porquê do planeta.
 Sons: `spiderZoomEntra`, `spiderZoomSai`, `spiderRadio`, `spiderRadioFim`, `spiderEscolher`, `spiderPairar` (`lib/sons.ts`).
 Testes: `tests/unit/spider-mapa.test.ts`.
+
+**Estação do Spider:** no fim da teia (acima de tudo no mapa) fica a estação do Spider, a mesma peça da galáxia; fios de cada empresa e da frota chegam nela, com pulsos de dados. Clicar (ou aproximar) abre as informações gerais, "Falar com a Spider" (conversa do Vega focada no Spider) e "Viajar para a galáxia" (`/?foco=spider`). É o primeiro portal real entre dois ambientes (ver `docs/diario/execucoes/UNI-universo-visao-e-chats.md`).

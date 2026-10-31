@@ -23,6 +23,8 @@ import { pulsosDaTransmissao } from './radio-mapa';
 import { alvoNoCentro } from './proximidade';
 import { useRadioDoMapa, type TransmissaoDoMapa } from './useRadioDoMapa';
 import { Retratil, lembrado, lembrar } from './Retratil';
+import { falarComAgente } from '../../../lib/foco-do-vega';
+import { viajarParaAGalaxia } from './viagem-minima';
 import estilos from './mapa.module.css';
 
 const PASTA = '/painel/spider';
@@ -72,7 +74,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
   const aranhasRef = useRef<Map<string, Aranha>>(new Map());
   const faiscasRef = useRef<Faisca[]>([]);
   const pulsosRef = useRef<Pulso[]>([]);
-  const spritesRef = useRef<Sprites>({ placaFrota: null, placaEmpresa: null, placaProjeto: null, corpo: null, nos: {} });
+  const spritesRef = useRef<Sprites>({ estacao: null, placaFrota: null, placaEmpresa: null, placaProjeto: null, corpo: null, nos: {} });
   const inicioRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
   const enquadrouRef = useRef(false);
   const enquadrouTudoRef = useRef(false);
@@ -106,6 +108,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
     let vivo = true;
     const pega = (arq: string, chave: 'placaFrota' | 'placaEmpresa' | 'placaProjeto' | 'corpo') => void carregarImagem(`${PASTA}/mapa/${arq}.webp`).then((img) => vivo && img && (spritesRef.current[chave] = img));
     pega('placa-frota', 'placaFrota');
+    void carregarImagem('/painel/galaxia/estacao-spider.webp').then((img) => vivo && img && (spritesRef.current.estacao = img));
     pega('placa-empresa', 'placaEmpresa');
     pega('placa-projeto', 'placaProjeto');
     pega('aranha-corpo', 'corpo');
@@ -725,6 +728,8 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
           mundo={mundo}
           aranhas={aranhasRef.current}
           frota={frota}
+          teia={teia}
+          reduzir={reduzir}
           logs={logs}
           casos={casos}
           transmissoes={transmissoes}
@@ -783,6 +788,7 @@ function CartaoDeFoco({ alvo, mundo, aranhas, detalhes, transmissao, aoOuvir }: 
 }
 
 function descricaoCurta(a: Alvo, m: ReturnType<typeof montarMundo>, aranhas: Map<string, Aranha>): { titulo: string; linha: string } | null {
+  if (a.tipo === 'estacao') return { titulo: 'Estação do Spider', linha: 'o fim da teia · clique para informações, conversa e viagem' };
   if (a.tipo === 'aranha') {
     const ar = aranhas.get(a.id);
     return ar ? { titulo: ar.mestre ? 'Spider' : ar.nome, linha: ar.fazendo } : null;
@@ -833,6 +839,8 @@ function Inspetor({
   mundo,
   aranhas,
   frota,
+  teia,
+  reduzir,
   logs,
   casos,
   transmissoes,
@@ -847,6 +855,8 @@ function Inspetor({
   mundo: ReturnType<typeof montarMundo>;
   aranhas: Map<string, Aranha>;
   frota: Frota | null;
+  teia: Teia | null;
+  reduzir: boolean;
   logs: LogsDoSpider | null;
   casos: CasoDoSpider[] | null;
   transmissoes: TransmissaoDoMapa[];
@@ -872,7 +882,65 @@ function Inspetor({
   let titulo = '';
   let sub = '';
 
-  if (alvo.tipo === 'aranha' || alvo.tipo === 'no') {
+  if (alvo.tipo === 'estacao') {
+    titulo = 'Estação do Spider';
+    sub = 'O fim da teia';
+    const abertos = (casos ?? []).filter((c) => c.estado !== 'resolvido');
+    const presos = [...mundo.nos.values()].filter((n) => n.saude === 'preso').length;
+    const falar = () => falarComAgente({ slug: 'spider', nome: 'Spider', tipo: 'other', papel: null, onde: 'api', ref: null, bot: null, projeto: null });
+    const rondaEm = teia?.ronda?.em ?? null;
+    corpo = (
+      <>
+        <p className={estilos.texto}>
+          Daqui o Spider interconecta os agentes, lê os logs que cada Diretor manda, pede os que faltam, vigia erro e eficiência e conserta o que o código conserta. Os fios que chegam aqui são as empresas e a frota; o que o código não resolve vira conversa com o agente de API Claude.
+        </p>
+        <dl className={estilos.fatos}>
+          <div>
+            <dt>Ronda da VPS</dt>
+            <dd>{rondaEm ? haQuanto(rondaEm) : 'ainda não rodou'}</dd>
+          </div>
+          <div>
+            <dt>Ciclo da API</dt>
+            <dd>{teia?.cicloEm ? haQuanto(teia.cicloEm) : '—'}</dd>
+          </div>
+          <div>
+            <dt>Casos abertos</dt>
+            <dd>{abertos.length}</dd>
+          </div>
+          <div>
+            <dt>Nós presos</dt>
+            <dd>{presos}</dd>
+          </div>
+          <div>
+            <dt>Aranhas ativas</dt>
+            <dd>{aranhas.size}</dd>
+          </div>
+          <div>
+            <dt>Estado da teia</dt>
+            <dd>{teia ? (teia.estado === 'tecendo' ? 'tecendo' : teia.estado === 'atencao' ? 'atenção' : 'alerta') : '—'}</dd>
+          </div>
+        </dl>
+        {abertos.length > 0 ? (
+          <>
+            <h4>Casos abertos agora</h4>
+            <ul className={estilos.log}>
+              {abertos.slice(0, 4).map((x) => (
+                <li key={x.chave}>{x.detalhe || x.check}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        <div className={estilos.acoes}>
+          <button type="button" onClick={falar}>
+            Falar com a Spider
+          </button>
+          <button type="button" onClick={() => viajarParaAGalaxia(() => naGalaxia('spider'), reduzir)}>
+            Viajar para a galáxia
+          </button>
+        </div>
+      </>
+    );
+  } else if (alvo.tipo === 'aranha' || alvo.tipo === 'no') {
     const ar = aranhas.get(alvo.id);
     const no = alvo.tipo === 'no' ? mundo.nos.get(alvo.id) : mundo.nos.get(alvo.id);
     const slug = ar?.mestre ? 'spider' : (no?.slug ?? ar?.slug ?? '');

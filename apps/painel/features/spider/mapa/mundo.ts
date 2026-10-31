@@ -99,6 +99,8 @@ export interface Mundo {
   /** estradas reais: agente → cluster do projeto onde ele tem tarefa (n = quantas) */
   estradas: { agente: string; cluster: string; n: number; emAndamento: number }[];
   sol: string | null;
+  /** a estação do Spider, no fim da teia (a mesma da galáxia): os fios de todas as empresas e da frota chegam nela */
+  estacao: { x: number; y: number; r: number };
   caixa: Caixa;
   /** caixa só da frota e do Sol (o primeiro enquadramento da câmera) */
   caixaDaFrota: Caixa;
@@ -300,13 +302,19 @@ export function montarMundo(e: EntradaDoMundo): Mundo {
     if (t.status === 'running') x.emAndamento++;
     estradas.set(k, x);
   }
+  // a estação do Spider fica no fim da teia: para cima do centro, além de tudo o que existe no mapa
+  let alcance = raioDaFrota;
+  for (const c of clusters.values()) alcance = Math.max(alcance, Math.hypot(c.x, c.y) + c.r);
+  const estacao = { x: 0, y: -(alcance + 1100), r: 380 };
+  cresce(estacao.x, estacao.y, estacao.r * 2.3);
+
   const elos: Elo[] = (e.teia?.fios ?? []).filter((f) => nos.has(f.de) && nos.has(f.para)).map((f) => ({ de: f.de, para: f.para, tipo: f.tipo, n: f.n }));
 
-  return { clusters, nos, tarefas, elos, estradas: [...estradas.values()], sol: e.teia?.sol ?? null, caixa, caixaDaFrota };
+  return { clusters, nos, tarefas, elos, estradas: [...estradas.values()], sol: e.teia?.sol ?? null, estacao, caixa, caixaDaFrota };
 }
 
 /** Quem está sob o ponto do mundo (a tarefa, o agente ou o cluster), do menor para o maior. `folga` em unidades do mundo. */
-export type Alvo = { tipo: 'tarefa'; id: string } | { tipo: 'no'; id: string } | { tipo: 'cluster'; id: string } | { tipo: 'aranha'; id: string };
+export type Alvo = { tipo: 'tarefa'; id: string } | { tipo: 'no'; id: string } | { tipo: 'cluster'; id: string } | { tipo: 'aranha'; id: string } | { tipo: 'estacao'; id: 'spider' };
 
 export function alvoSob(m: Mundo, p: Ponto, folga: number, mostrarTarefas: boolean): Alvo | null {
   let melhor: { alvo: Alvo; d: number } | null = null;
@@ -314,6 +322,7 @@ export function alvoSob(m: Mundo, p: Ponto, folga: number, mostrarTarefas: boole
     const d = Math.hypot(x - p.x, y - p.y);
     if (d <= r + folga && (!melhor || d - r < melhor.d)) melhor = { alvo, d: d - r };
   };
+  tenta({ tipo: 'estacao', id: 'spider' }, m.estacao.x, m.estacao.y, m.estacao.r * 1.05);
   for (const n of m.nos.values()) tenta({ tipo: 'no', id: n.id }, n.x, n.y, n.rm * 1.2);
   if (mostrarTarefas) for (const t of m.tarefas.values()) tenta({ tipo: 'tarefa', id: t.id }, t.x, t.y, t.r);
   if (melhor) return (melhor as { alvo: Alvo }).alvo;
@@ -329,6 +338,7 @@ export function alvoSob(m: Mundo, p: Ponto, folga: number, mostrarTarefas: boole
 /** A caixa de um alvo do mundo (para a câmera voar até ele). */
 export function caixaDoAlvo(m: Mundo, a: Alvo): Caixa | null {
   if (a.tipo === 'aranha') return null; // a aranha anda: quem voa até ela é a câmera, com a posição do momento
+  if (a.tipo === 'estacao') return { x0: m.estacao.x - m.estacao.r * 2.2, y0: m.estacao.y - m.estacao.r * 2.2, x1: m.estacao.x + m.estacao.r * 2.2, y1: m.estacao.y + m.estacao.r * 2.2 };
   if (a.tipo === 'no') {
     const n = m.nos.get(a.id);
     return n ? { x0: n.x - n.rm * 6, y0: n.y - n.rm * 6, x1: n.x + n.rm * 6, y1: n.y + n.rm * 6 } : null;
@@ -352,6 +362,7 @@ export function buscarNoMundo(m: Mundo, texto: string, limite = 8): Achado[] {
   const q = texto.trim().toLowerCase();
   if (q.length < 2) return [];
   const saida: Achado[] = [];
+  if ('estação do spider fim da teia'.includes(q) || 'spider'.includes(q)) saida.push({ alvo: { tipo: 'estacao', id: 'spider' }, titulo: 'Estação do Spider', sub: 'o fim da teia · informações gerais, conversa e viagem' });
   for (const n of m.nos.values()) if (`${n.nome} ${n.slug}`.toLowerCase().includes(q)) saida.push({ alvo: { tipo: 'no', id: n.id }, titulo: n.nome, sub: `agente · ${n.camada}` });
   for (const c of m.clusters.values()) if (c.tipo !== 'frota' && c.nome.toLowerCase().includes(q)) saida.push({ alvo: { tipo: 'cluster', id: c.id }, titulo: c.nome, sub: c.tipo === 'empresa' ? `empresa · ${c.tarefas} tarefas` : `projeto · ${c.abertas} abertas de ${c.tarefas}` });
   for (const t of m.tarefas.values()) if (t.titulo.toLowerCase().includes(q)) saida.push({ alvo: { tipo: 'tarefa', id: t.id }, titulo: t.titulo, sub: `tarefa · ${NOME_DO_STATUS_DE_TAREFA[t.status]}` });

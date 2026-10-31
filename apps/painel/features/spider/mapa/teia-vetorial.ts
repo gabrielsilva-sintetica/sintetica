@@ -19,11 +19,13 @@ export function aneis(ate: number): number[] {
   return r;
 }
 
-export function desenharTeiaVetorial(ctx: CanvasRenderingContext2D, cam: Camera, w: number, h: number, t: number, reduzir: boolean) {
+export function desenharTeiaVetorial(ctx: CanvasRenderingContext2D, cam: Camera, w: number, h: number, t: number, reduzir: boolean, centro: { x: number; y: number } = { x: 0, y: 0 }, forca = 1) {
   const z = cam.zoom;
-  const cx = (0 - cam.x) * z + w / 2;
-  const cy = (0 - cam.y) * z + h / 2;
-  const vis = caixaVisivel(cam, w, h, 0);
+  const cx = (centro.x - cam.x) * z + w / 2;
+  const cy = (centro.y - cam.y) * z + h / 2;
+  const visTotal = caixaVisivel(cam, w, h, 0);
+  // a conta é feita com o centro da teia na origem: desloca a janela
+  const vis = { x0: visTotal.x0 - centro.x, y0: visTotal.y0 - centro.y, x1: visTotal.x1 - centro.x, y1: visTotal.y1 - centro.y };
   // distância do centro do mundo ao ponto da tela mais perto e mais longe
   const nx = Math.max(vis.x0, Math.min(0, vis.x1));
   const ny = Math.max(vis.y0, Math.min(0, vis.y1));
@@ -32,7 +34,7 @@ export function desenharTeiaVetorial(ctx: CanvasRenderingContext2D, cam: Camera,
   const lista = aneis(Math.max(dmax * 1.1, 600));
   // anéis demais por pixel viram mancha: pula alguns quando ficariam a menos de 14 px um do outro
   const passo = (r: number) => Math.max(1, Math.ceil(14 / ((RAZAO_DOS_ANEIS - 1) * r * z)));
-  const brilho = reduzir ? 1 : 0.85 + 0.15 * Math.sin(t * 0.5);
+  const brilho = (reduzir ? 1 : 0.85 + 0.15 * Math.sin(t * 0.5)) * forca;
 
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
