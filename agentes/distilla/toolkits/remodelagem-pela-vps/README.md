@@ -35,7 +35,11 @@ remodelam o visual de um app web inteiro, sem perder função, em três ondas de
    de build com variáveis públicas, onde publica e como voltar.
 3. Linha de base verde antes (`tsc`, testes, build) e anote no MD de execução.
 4. `tmux new-session -d -s <frente> "bash ~/build/<frente>/orquestrador.sh"`; acompanhe `logs/orquestrador.log`.
-5. No fim: revise você mesmo (tela + relatório da bancada), push da branch, link do preview para o dono conferir.
+5. No fim, publique direto, sem esperar OK e **sem PR**. Ordem do Gabriel em 31/10: "Faz merge, push e deploy, não pedi para esperar confirmação minha!" e "se eu quiser PR eu peço!".
+   - O último chat da frota faz `git merge --no-ff` da branch na `main` e `git push origin main` com o usuário do cliente.
+   - Ele acompanha o deploy até `success` e confere a produção.
+   - Depois avisa o dono do que foi publicado e de como voltar.
+   - Modelo: `funcionalidade-nova/eventos-6-paginas/publicacao.md` e `onda3.sh`, que encadeiam check-up, polimento e publicação.
 
 ## Reuso: funcionalidade nova no mesmo produto (`funcionalidade-nova/`)
 O Gabriel aprovou esse jeito em 31/10, na frase dele: "Esse reuso do orquestrador é bem o tipo de coisa que quero".

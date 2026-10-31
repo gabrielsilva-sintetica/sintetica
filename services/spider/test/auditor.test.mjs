@@ -389,3 +389,13 @@ test('receitas-das-frentes: lê memórias recentes do repositório e ignora as a
   const a = await checarReceitas({ cfg: { repo }, agora: Date.parse('2026-10-31T12:00:00Z') });
   assert.deepEqual(a[0].faltam, ['2026-10-31--nova.md']);
 });
+
+import { avaliar as avaliarMaquinaViva } from '../checagens/maquina-viva.mjs';
+
+test('maquina-viva: ciclo parado, corpo com erro e corpo sem família viram achados; ciclo recente e limpo, nada', () => {
+  const agora = Date.parse('2026-10-31T20:00:00Z');
+  assert.deepEqual(avaliarMaquinaViva({ ultimoCiclo: '2026-10-31T19:40:00Z', feitos: [{ corpo: 'secoes/k2con--parceiros', ok: true }] }, agora), []);
+  const a = avaliarMaquinaViva({ ultimoCiclo: '2026-10-31T05:00:00Z', feitos: [{ corpo: 'secoes/iocus--admin', ok: false, erro: 'fábrica tudo: x' }], semFamilia: ['pecas/planeta-novo (planeta)'] }, agora);
+  assert.deepEqual(a.map((x) => x.alvo), ['maquina-viva', 'secoes/iocus--admin', 'fabrica-de-pecas']);
+  assert.deepEqual(avaliarMaquinaViva(null), []);
+});
