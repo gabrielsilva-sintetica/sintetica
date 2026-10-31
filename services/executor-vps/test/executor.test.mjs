@@ -179,6 +179,8 @@ test('frota: alvo, gesto e relato do pedido na galáxia', async () => {
   const pedido = { id: 'p-1', agente: 'distilla', titulo: 'Admin', tentativas: 1, ref: { projeto: 'iocus', secao: 'admin', secao_nome: 'Admin' } };
   assert.deepEqual(alvoDoPedido(pedido), { projeto: 'iocus', secao: 'admin', secaoNome: 'Admin' });
   assert.equal(alvoDoPedido({ ref: { projeto: 'IOCUS!' } }).projeto, null);
+  assert.deepEqual(alvoDoPedido({ ref: { tipo: 'plano', corpo: 'secoes/k2con--sistema-de-parcerias' } }), { projeto: 'k2con', secao: 'sistema-de-parcerias', secaoNome: null });
+  assert.deepEqual(alvoDoPedido({ ref: { tipo: 'front', branch: 'vps/tri-pilula' } }), { projeto: null, secao: null, secaoNome: null });
   assert.equal(slugNaFrota(pedido, 'iocus'), 'vps-distilla-iocus');
   assert.equal(gestoDasMudancas([]), 'repensar');
   assert.equal(gestoDasMudancas(['admin/src/app.css', 'admin/tailwind.config.ts']), 'pintar');

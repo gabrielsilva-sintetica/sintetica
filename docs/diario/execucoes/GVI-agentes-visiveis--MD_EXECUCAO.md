@@ -34,6 +34,7 @@ Início 31/10/2026. Chat `agentes-visiveis` (Claude Code), worktree `gvi-agentes
   ```
 
 ## Achados
+- Fila da VPS (aviso da fábrica, 31/10): 28 pedidos da Distilla nas últimas 24 h, só 2 viraram execução com seção. Conferido pelo `vps_pedidos_listar`: os 2 eram os únicos com `ref.projeto` (Admin do IOCUS); os outros 26 mexem no próprio painel (peças do Antigravity, Wan, desenho das seções, trilha), que é a sede e não tem seções, então não há planeta onde mostrá-los. Os 2 briefs da máquina viva trazem `ref.corpo = secoes/k2con--sistema-de-parcerias`: o executor passa a tirar projeto e seção daí (`alvoDoPedido`, 14 testes). Vale para os próximos pedidos depois que o executor reiniciar com a main na VPS (o mesmo passo da frente 3, com o OK do Gabriel).
 - O banco levou de 17 a 40 s por chamada e devolveu 503 por alguns minutos às 18 h (VPS com carga 12); o script tenta três vezes com 120 s. Um minuto depois respondia em 0,05 s.
 - `/srv/sintetica/sintetica` na VPS estava na branch `perf/cache-teia-frota` de outro chat; por isso o timer usa clone próprio na main.
 - O painel do projeto em foco diz "IOCUS Park Indoor ainda não tem agente trabalhando" enquanto há chat commitando no Admin; o painel é da sessão `secao-abre-projeto` (avisada).
