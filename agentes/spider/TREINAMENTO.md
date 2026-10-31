@@ -336,3 +336,23 @@ Kit: `agentes/distilla/toolkits/remodelagem-pela-vps/` (orquestrador bash + brie
 - Usar o WebView do sistema (`org.chromium.webview_shell`), que é o motor do APK; o Chromium para Android perde a GPU emulada em página pesada.
 - Ligar o modo toque pelo DevTools (`Emulation.setTouchEmulationEnabled`) e arrastar com `adb shell input swipe`; comparar `screencap` (o que o Android mostra) com `Page.captureScreenshot` (o que o navegador pintou). Diferença entre os dois = compositor do Android. O script `scripts/android-na-vps/galaxia-toque.mjs` faz tudo isso.
 - Rodar no Windows do Gabriel nunca: a RAM acaba. Desligar ao fim: `docker stop android-teste`.
+
+## 9. Nenhum agente abre o Vega; estados reais publicados pelo controle (31/10/2026)
+Orientação do Gabriel no painel: `nenhum-agente-usa-o-vega` ("Nenhum agente usa o agente de novo, isso é referência circular… pode matar todos os créditos de API"). Medido antes do conserto: o Spider abria uma conversa do Vega por caso, 75 turnos de Sonnet e ≈US$5,70 em 20 h (`llm_usage.purpose = 'chat'`, títulos "Spider: …").
+
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Caso que o SQL não resolve | `spider.rs` põe na fila da VPS (`vps_pedido_criar`, agente `spider`, `ref.tipo = plano`, `ref.frente = spider:casos`); o caso fica `em_ia` sem `thread_id` | prompt antigo citava ferramentas do Vega (`ver_frota`): o pedido agora manda usar `a2a` e `psql` com `~/.sintetica/vps-db-direta.env` |
+| `POST /v1/interno/spider/conversa` | sempre enfileira (sem `repo` vale `sintetica`) e devolve `{ "fila": "vps", "pedido_id" }` | quem esperava `thread_id` recebe `pedido_id` |
+| Rotinas, Edwin e qualquer `rotinas::disparar_conversa*` | vão para a fila da VPS; a rotina fica `ok` com "Na fila da VPS: pedido <id>" em `last_error` | `last_thread_id` fica vazio de propósito |
+| Botão do Gabriel (Carteira e CRM) | `rotinas::abrir_conversa_pela_tela` exige o usuário do cookie da sessão; agente, rotina ou chave interna recebem 403 | — |
+| Vigiar | `select purpose, model, count(*), sum(cost_usd) from painel.llm_usage where created_at > now() - interval '24 hours' group by 1,2`: `chat` só pode vir de conversa aberta por pessoa | conversa "Spider: …", "Rotina: …" ou "Edwin → …" nova no chat = regressão |
+
+### 9.1 Ronda do controle: o que publicar e testar a cada 20 min
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Pedidos da fila | estado em `painel.vps_pedidos` (tela `/vps`) e `journalctl --user -u executor-vps`; a execução aparece na galáxia pela §8 | reinício do executor mata o pedido em curso (código 143): liberar o worktree (`git worktree remove`) e reenviar |
+| Integração | `git checkout -B vps/integracao-HHMM origin/main`, merge das `vps/*` testadas, MD em conflito soma os dois lados, código em conflito volta à VPS como pedido de merge; `git grep '^<<<<<<< '` vazio e nenhum `node_modules` no índice | a pasta principal `C:\dev\Sintetica` é compartilhada por vários chats: integrar sempre num worktree próprio |
+| Testes no conjunto | na VPS, worktree destacado em `/srv/sintetica/integracao`: `npm ci`, `npx tsc --noEmit`, `npx vitest run`; API com Postgres descartável (`pgvector/pgvector:pg16`, migrations e `seed.sql`) e `CARGO_TARGET_DIR=/srv/sintetica/target-teste` | sem Postgres de teste os testes da API caem em `PoolTimedOut` |
+| Publicar | push na `main` (Vercel), API da VPS: `git pull` no clone, `cargo build --release`, `systemctl --user restart painel-api`, `/healthz`; Fly: `bash infra/deploy.sh` (builder remoto) e `/healthz` | outro chat pode publicar depois: conferir a rota nova de novo |
+| Cache e frota | cache inteligente do Vega (memória `2026-10-30--claude-code--cache-e-modelos-do-vega.md`) e repositório pelo Cloud Cursor (memória `2026-10-31--claude-code--repositorio-pelo-cloud-cursor.md`, `docs/integracoes/cursor.md`) entram na escolha de quem executa, sempre antes de qualquer API paga | — |
