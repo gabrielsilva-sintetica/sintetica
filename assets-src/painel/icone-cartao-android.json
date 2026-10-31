@@ -1,0 +1,34 @@
+{
+  "nome": "icone-cartao-android",
+  "frente": "app-android",
+  "classe": "ui-card-icon",
+  "gerador": "antigravity",
+  "modelo": "gemini-nano-banana-pro",
+  "data": "2026-10-31",
+  "proporcao": "1:1",
+  "tamanho": "2048x2048 -> 256x256, 128x128",
+  "marcas": ["mascara", "corte"],
+  "prompt": "1) Piece: Isolated 3D app icon emblem for the Android APK download card of the Sintetica A2A control panel. 2) Subject: A sleek obsidian-glass rounded-squircle Android app module with a subtle chamfered violet-titanium rim and two minimal micro-antenna nodes on the upper bezel edge, featuring the glowing Vega mask in the center — a smooth vertical oval shield contour in luminous off-white (#F4F3F0), two horizontal slit eyes as uniform rounded-cap neon bars (#F4F3F0), and the signature diagonal lilac slash (#B1AAE4) angled from upper-left to lower-right crossing the right eye. 3) Composition: Centered front-facing symmetrical icon, 1:1 square aspect ratio, occupying 80% of the canvas with a clean 10% margin on every side. 4) Setting and objects: Pure pitch-black background (#030305) with zero background objects, isolated subject ready for alpha extraction. 5) Light behavior: Neon purple core glow (#A855F7 and #7C3AED) radiating from within the dark smoked glass and along the chamfered bezel rim; the Vega mask lines emit crisp warm-white (#F4F3F0) and lavender (#E9D5FF) light, with the diagonal cut glowing in soft lilac (#B1AAE4). 6) Treatment and palette: Cinematic 3D dark glass and neon hardware emblem; palette strictly #030305, #111114, #7C3AED, #A855F7, #C084FC, #B1AAE4, #E9D5FF, #F4F3F0. 7) Register: Premium dark-mode command-center app icon, sharp micro-bevels, legible at 48px, 128px, and 256px. 8) Avoid: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, letters, numbers, watermark, logo text, green cartoon robot, flat clipart, ground shadow, busy background.",
+  "evitar": [
+    "CGI",
+    "cartoon",
+    "plastic texture",
+    "over-HDR",
+    "over-sharpening",
+    "text",
+    "letters",
+    "watermark",
+    "green cartoon robot",
+    "ground shadow"
+  ],
+  "referencias": [
+    "docs/marca/brandbook-referencia.png",
+    "docs/marca/vega-mascara.svg"
+  ],
+  "derivados": [
+    "apps/painel/public/painel/app/icone-android-128.webp",
+    "apps/painel/public/painel/app/icone-android-256.webp",
+    "apps/painel/public/painel/app/icone-android-128.png",
+    "apps/painel/public/painel/app/icone-android-256.png"
+  ]
+}

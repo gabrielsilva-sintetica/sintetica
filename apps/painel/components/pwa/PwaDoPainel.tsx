@@ -143,7 +143,25 @@ export function PwaDoPainel() {
   return (
     <>
       <aside className={`${styles.cartao} ${noWindows ? styles.noComputador : ''}`} aria-label={noWindows ? 'Baixar o Painel A2A para Windows' : 'Instalar o Painel A2A como aplicativo'}>
-        <img src="/painel/brand/icon-192.png" alt="" width={48} height={48} className={styles.icone} />
+        {caminho === 'apk' ? (
+          <picture className={`${styles.icone} ${styles.iconeAndroid}`}>
+            <source
+              type="image/webp"
+              srcSet="/painel/app/icone-android-128.webp 1x, /painel/app/icone-android-256.webp 2x"
+            />
+            <img
+              src="/painel/app/icone-android-128.png"
+              srcSet="/painel/app/icone-android-128.png 1x, /painel/app/icone-android-256.png 2x"
+              alt=""
+              width={48}
+              height={48}
+              decoding="async"
+              className={`${styles.icone} ${styles.iconeAndroid}`}
+            />
+          </picture>
+        ) : (
+          <img src="/painel/brand/icon-192.png" alt="" width={48} height={48} className={styles.icone} />
+        )}
         <div className={styles.texto}>
           <p className={styles.rotulo}>{noWindows ? 'Programa para Windows' : 'App da Sintetica'}</p>
           <p className={styles.titulo}>Instale o Painel A2A</p>

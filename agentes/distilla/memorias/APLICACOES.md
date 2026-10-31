@@ -65,6 +65,7 @@
 | Catraca de mensagens na CI (palavras proibidas na copy) | K2CON `scripts/qa/catraca-mensagens` | copy sem "inválido/ilegal" |
 | Troca de página com `@view-transition` (150 ms, só com movimento permitido) | K2CON `tema.css` | transição barata e acessível |
 | Fluxo GPT → Grok → Antigravity com scripts | painel: `docs/integracoes/pecas-visuais.md`, `scripts/pecas/` | peças de alto nível com loop e alfa de verdade |
+| Ícone de cartão com alfa real (`<picture>` 1x/2x WebP + PNG) | painel: `apps/painel/components/pwa/PwaDoPainel.tsx`, `pwa.module.css` (`.iconeAndroid`), `public/painel/app/icone-android-{128,256}.{webp,png}` | trocar o quadrado preto (`background: #000; box-shadow`) por `background: transparent; filter: drop-shadow(...)` quando a peça tem silhueta própria com canal alfa |
 
 ## 6. Tempo de referência (para planejar)
 - Rodada de polimento com uma lente: **30 a 60 min** (K2CON), **10 a 25 min** num site já no ar.

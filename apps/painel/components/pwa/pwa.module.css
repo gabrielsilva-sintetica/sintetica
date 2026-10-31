@@ -50,6 +50,17 @@
   background: #000;
   box-shadow: 0 0 18px -4px var(--accent-glow);
 }
+.iconeAndroid {
+  display: block;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px var(--accent-a40, rgba(168, 85, 247, 0.45)));
+}
+.iconeAndroid > .iconeAndroid {
+  filter: none;
+}
 .texto {
   grid-area: texto;
   min-width: 0;
