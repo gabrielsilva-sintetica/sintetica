@@ -4,12 +4,13 @@
   "descricao": "Folha 3x3 de nove asteroides para o cinturão da galáxia (rochas soltas, aglomerados e rochas partidas com veios minerais), recortada em nove peças com alfa de verdade",
   "marcas": [],
   "parada": {
-    "gerador": "gpt",
+    "gerador": "gemini-pro",
     "data": "2026-10-31",
-    "metodo": "mini prompt-lens, 8 blocos, ChatGPT Images (navegador, conta do Gabriel), upscaling fiel no Gemini Pro",
-    "prompt": "Create an image. Asteroid belt sprite sheet for the map of a fleet of AI agents, nine separate pieces. SUBJECT: nine tumbling basalt asteroids on a clean 3x3 grid with wide empty gaps: top row three single cratered rocks with different silhouettes; middle row three loose clusters of three to five rocks with small drifting fragments; bottom row three split rocks with cracked plates and teal-glowing mineral veins inside the cracks. COMPOSITION: each piece centered in its own cell, 55% of the cell, nothing touching, nothing cropped, pure black background (#000000) everywhere. LIGHT: single violet-lavender key light from the upper left with a thin rim light, teal glints only inside the cracks. TREATMENT: dark basalt #1c1b22 and #3a3744, rim light #c084fc, mineral glow #5eead4, no other hues. REGISTER: premium sci-fi space concept art, same family as the fleet's stations and planets. AVOID: CGI cartoon look, plastic texture, over-HDR, text, watermark, logo, stars, dust, planet, nebula, frame, border. 1:1, highest resolution.",
+    "metodo": "mini prompt-lens, 8 blocos, Gemini Pro (navegador, Create image), 2048x2048 direto (sem upscaling: já sai em 2048)",
+    "prompt": "Create an image. Asteroid belt sprite sheet for the map of a fleet of AI agents, nine separate pieces. SUBJECT: nine tumbling asteroids of rough volcanic basalt on a clean 3x3 grid with wide empty gaps: top row three single cratered rocks with different silhouettes; middle row three loose clusters of three to five rocks with small drifting fragments; bottom row three split rocks with cracked plates and tiny teal crystal veins inside the cracks. COMPOSITION: each piece centered in its own cell, 55% of the cell, nothing touching, nothing cropped, pure black background (#000000) everywhere. LIGHT: single violet-lavender key light from the upper left with a thin rim light, physically based shading, teal glints only on the crystals. TREATMENT: photoreal macro rock surface with fine grain, pores and micro-cracks, dark basalt #1c1b22 and #3a3744, rim light #c084fc, crystal glow #5eead4, no other hues. REGISTER: premium photoreal sci-fi space concept art, same family as the fleet's stations and planets. AVOID: painted look, illustration, cartoon, CGI cartoon look, plastic texture, over-HDR, smooth surfaces, neon glow, text, watermark, logo, stars, dust, planet, nebula, frame, border. 1:1, highest resolution.",
     "original": "C:/dev/_painel_assets_originais/galaxia/asteroides-folha.jpg",
-    "tratamento": "python -X utf8 -I scripts/pecas/asteroides.py (alfa pela silhueta, nove peças de 512 px e minis de 256 px)"
+    "tratamento": "python -X utf8 -I scripts/pecas/asteroides.py (alfa pela silhueta, nove peças de 512 px e minis de 256 px)",
+    "tamanho_real": "2048x2048"
   },
-  "nota": "A primeira folha desta peça saiu de um pedido fora do método (Gemini direto, sem os 8 blocos) e foi descartada; esta é a do método."
+  "nota": "Rodada 1 (pedido solto, fora do método) descartada a pedido do Gabriel. Rodada 2 (método, com TREATMENT 'basalt' sem 'photoreal') saiu pintada, estilo ilustração: descartada. Rodada 3 (esta) saiu fotorreal e ficou. Também foi gerada uma folha no ChatGPT Images com o mesmo método (1254 px), não usada por ter menos resolução."
 }

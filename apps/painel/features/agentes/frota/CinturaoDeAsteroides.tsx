@@ -24,7 +24,7 @@ const GRAU = Math.PI / 180;
 const unidade = (chave: string) => (hash(chave) % 10000) / 10000;
 
 /** As pedras do cinturão: espalhadas ao longo da elipse com variação de raio e de tamanho, sem cair em cima de nenhum corpo. */
-export function pedrasDoCinturao(geo: Geometria, evitar: { x: number; y: number; raio: number }[], quantas = 90): PedraDoCinturao[] {
+export function pedrasDoCinturao(geo: Geometria, evitar: { x: number; y: number; raio: number }[], quantas = geo.formato === 'retrato' ? 48 : 90): PedraDoCinturao[] {
   const pedras: PedraDoCinturao[] = [];
   for (let k = 0; k < quantas; k++) {
     const ang = ((k + unidade(`ang${k}`) * 0.8) / quantas) * 360 * GRAU;
