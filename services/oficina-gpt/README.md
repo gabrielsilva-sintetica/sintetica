@@ -11,12 +11,12 @@ Por que web e não o app de desktop: o app oficial do ChatGPT só existe para Wi
 | `bin/gpt.mjs` | `estado` (Chrome no ar, logado, captura em `~/.sintetica/oficina-gpt/estado.png`); `rodar` (pedido JSON na entrada, resultado JSON na saída) |
 | `deploy/gpt-tela.service` | Xvfb `:99` (1440×1000) |
 | `deploy/gpt-chrome.service` | Chrome com o perfil `~/.sintetica/oficina-gpt/perfil` (sessão do ChatGPT salva), CDP só em 127.0.0.1 |
-| `deploy/executor-gpt.service` | executor próprio da Oficina: o mesmo `executor-vps` com `EXECUTOR_AGENTES=gpt` e uma vaga, para o navegador não disputar vaga com os pedidos longos do Claude Code |
+| `deploy/executor-gpt.service` | executor próprio da Oficina: o mesmo `executor-vps` com `EXECUTOR_AGENTES=gpt` e três vagas (três abas do mesmo Chrome rodando juntas), para o navegador não disputar vaga com os pedidos longos do Claude Code |
 | `deploy/gpt-vnc.service` | x11vnc + noVNC em 127.0.0.1:6080, para entrar na conta pela tela (túnel SSH) |
 | `test/oficina.test.mjs` | `node --test`: prompt por tipo, blocos de código, tamanho da imagem nos bytes |
 
 ## Conexões
-- Entrada: `services/executor-vps/src/gpt.mjs` (motor `gpt`, uma vaga por vez no navegador).
+- Entrada: `services/executor-vps/src/gpt.mjs` (motor `gpt`; cada pedido abre a própria aba, as vagas rodam juntas).
 - Saída: `~/.sintetica/oficina-gpt/saidas/<id do pedido>/` na VPS; a saída do pedido na fila leva o texto e os caminhos.
 - Conta: Google pessoal do Gabriel (`google-pessoal` / `gpt-pessoal` no cofre `painel.acessos`), a mesma do Worker GPT.
 

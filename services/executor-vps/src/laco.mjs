@@ -152,7 +152,7 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
       }
       return r;
     };
-    const r = tipo.motor === 'gpt' ? await comTrava('gpt', () => rodarGpt(cfg, pedido))
+    const r = tipo.motor === 'gpt' ? await rodarGpt(cfg, pedido) // cada pedido abre a própria aba: as vagas (EXECUTOR_PARALELO) rodam juntas
       : frente ? await comTrava(`frente:${frente}`, rodar) : await rodar();
     sessaoAtual = r.sessao;
     const corpo = {
