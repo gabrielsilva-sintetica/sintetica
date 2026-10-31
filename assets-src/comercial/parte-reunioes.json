@@ -1,0 +1,32 @@
+{
+  "nome": "parte-reunioes",
+  "frente": "comercial",
+  "descricao": "Módulo orbital das Reuniões no interior do negócio (L2): rotunda de metal grafite com anéis giroscópicos de sincronia e mesa holográfica violeta e verde-água",
+  "prompt": "Create an image. 1) Game UI orbital module icon for a sci-fi commercial star chart (interior L2 of a deal): orbital meeting and synchronization chamber module. 2) SUBJECT: a sleek orbital rotunda module of dark gunmetal (#11151c, #262d3d) crowned by two intersecting gyroscopic chronometer rings and an open armored amphitheater bay at the center, where a circular holo-table projects a converging aqua-teal (#5EEAD4) and violet (#C084FC, #7C3AED) light pulse surrounded by six docked comm-pods. 3) COMPOSITION: single isolated module centered, three-quarter isometric view from slightly above, occupying 78% of the square frame, nothing cropped. 4) SETTING: only the module isolated on a pure solid black background #000000, no stars, no planets, no nebula, no ground shadow. 5) LIGHT: hard key light from the upper left on the gunmetal rotunda and gyroscopic rings; the central holo-table illuminates the inner bay with teal (#5EEAD4) and violet (#C084FC) glow; cold rim light on the right. 6) TREATMENT: palette #030305, #11151c, #262d3d, #7C3AED, #C084FC, #5EEAD4, #E9D5FF; brushed gunmetal, precision rings, clean dark edges against black. 7) REGISTER: premium photoreal sci-fi space station module concept art, same family as the port stations, harmonic and high-tech. 8) AVOID: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, logo, letters, numbers, paper calendar, clock numbers, human figures, white outline, white border, background scenery. 1:1 square, highest resolution, pure black background #000000.",
+  "parada": {
+    "gerador": "antigravity",
+    "data": "2026-10-31",
+    "metodo": "mini prompt-lens (8 blocos, linha única)",
+    "prompt": "Create an image. 1) Game UI orbital module icon for a sci-fi commercial star chart (interior L2 of a deal): orbital meeting and synchronization chamber module. 2) SUBJECT: a sleek orbital rotunda module of dark gunmetal (#11151c, #262d3d) crowned by two intersecting gyroscopic chronometer rings and an open armored amphitheater bay at the center, where a circular holo-table projects a converging aqua-teal (#5EEAD4) and violet (#C084FC, #7C3AED) light pulse surrounded by six docked comm-pods. 3) COMPOSITION: single isolated module centered, three-quarter isometric view from slightly above, occupying 78% of the square frame, nothing cropped. 4) SETTING: only the module isolated on a pure solid black background #000000, no stars, no planets, no nebula, no ground shadow. 5) LIGHT: hard key light from the upper left on the gunmetal rotunda and gyroscopic rings; the central holo-table illuminates the inner bay with teal (#5EEAD4) and violet (#C084FC) glow; cold rim light on the right. 6) TREATMENT: palette #030305, #11151c, #262d3d, #7C3AED, #C084FC, #5EEAD4, #E9D5FF; brushed gunmetal, precision rings, clean dark edges against black. 7) REGISTER: premium photoreal sci-fi space station module concept art, same family as the port stations, harmonic and high-tech. 8) AVOID: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, logo, letters, numbers, paper calendar, clock numbers, human figures, white outline, white border, background scenery. 1:1 square, highest resolution, pure black background #000000.",
+    "evitar_base": [
+      "CGI",
+      "cartoon",
+      "plastic texture",
+      "over-HDR",
+      "over-sharpening",
+      "text",
+      "watermark",
+      "logo",
+      "letters",
+      "white outline",
+      "background"
+    ],
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> parte-reunioes --pasta comercial --lado-parada 1024 (+ versão 512 px)",
+    "derivados": [
+      "apps/painel/public/painel/comercial/parte-reunioes.webp (1024 px)",
+      "apps/painel/public/painel/comercial/parte-reunioes-512.webp (512 px)",
+      "apps/painel/public/painel/comercial/parte-reunioes-1024.webp (1024 px)",
+      "apps/painel/public/painel/comercial/fontes/parte-reunioes.jpg (1080 px)"
+    ]
+  }
+}

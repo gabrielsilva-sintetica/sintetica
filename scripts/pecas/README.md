@@ -17,6 +17,7 @@ Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 | `drive_subir.py` | sobe vídeos e imagens das peças a uma pasta do Drive do painel (cria a pasta, substitui o mesmo nome), só biblioteca padrão: é onde fica o peso que não vai ao Git |
 | `wan_colab.sh` + `wan_colab_vm.py` | imagem parada (fundo preto) → loop MP4 pelo **Wan 2.2 TI2V-5B numa T4 do Colab**, tudo por comando pelo CLI `colab` no WSL (cria a sessão, instala, envia, roda, baixa, desliga); depois `alfa.sh`. Teste, tempos e defeitos em `docs/integracoes/videos-gratis-e-wan.md`. Para lote com log e retomada, prefira a receita do runner `agentes/colab/receitas/WAN.md` (fp16, 4x mais rápida) |
 | `brandbook.py` | desenha a folha da marca do Vega (`docs/marca/brandbook-referencia.png`) que vai anexada nos pedidos ao GPT |
+| `partes_comercial.py` | sintetiza os módulos orbitais das partes do interior do Comercial (`parte-{proposta,contrato,contatos,reunioes,whatsapp,atividades,passo}`), no estilo das estações do porto (casco de metal grafite escuro com luz violeta e verde-água e núcleo 3D holográfico), gerando WebP com alfa em 1024 px e 512 px + fontes 1080 px em `apps/painel/public/painel/comercial/` |
 
 ## Vídeo grátis (estudo de 31/10)
 `docs/integracoes/videos-gratis-e-wan.md` diz qual gerador usar para cada tipo de animação (código, Wan no Colab, Grok, Gemini Omni no navegador) e como repetir. Exemplo pequeno: `assets-src/videos-teste/vega-omni-loop.webm`.

@@ -1,7 +1,10 @@
 // Clientes → Comercial: carta de navegação (geometria e métricas), rádio comercial, importação de WhatsApp (zip, partes,
 // mapeadores) e a mensagem da conversa por voz com o Vega.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { PECAS } from '../../components/pecas/catalogo';
 import {
   brilhoDoContato,
   caminhoSuave,
@@ -13,7 +16,8 @@ import {
   ultimoContato,
 } from '../../features/clientes/comercial/carta';
 import { autorDaAtividade, falaDaAtividade, interacoesRecentes, transmissaoDasInteracoes } from '../../features/clientes/comercial/radio-comercial';
-import { PECA_DO_MEMBRO, pecaDoPlanetaDaCarteira } from '../../features/clientes/comercial/CartaComercial';
+import { PECA_DA_PARTE, PECA_DO_MEMBRO, pecaDoPlanetaDaCarteira } from '../../features/clientes/comercial/CartaComercial';
+import type { TipoDeParte } from '../../features/clientes/comercial/mundo';
 import {
   entradasDoZip,
   escolherTxtDoZip,
@@ -243,6 +247,31 @@ describe('carta comercial: geometria', () => {
     expect(pecaDoPlanetaDaCarteira(['fensor', 'fensor'])).toBe('planeta-fensor');
     expect(pecaDoPlanetaDaCarteira(['algum-projeto', 'k2con'])).toBe('planeta-k2con');
     expect(pecaDoPlanetaDaCarteira(['sem-planeta'])).toMatch(/^planeta-[1-6]$/);
+  });
+
+  it('cada parte do interior (L2) usa uma peça com alfa em 512 e 1024 e descritor PromptLens em linha única', () => {
+    const tipos: TipoDeParte[] = ['proposta', 'contrato', 'contatos', 'reunioes', 'whatsapp', 'atividades', 'passo'];
+    const pastaPublic = join(process.cwd(), 'public/painel/comercial');
+    const pastaDescritores = join(process.cwd(), '../../assets-src/comercial');
+    for (const tipo of tipos) {
+      const id = PECA_DA_PARTE[tipo];
+      expect(id).toBe(`parte-${tipo}`);
+      const peca = PECAS[id];
+      expect(peca.imagem).toBe(`/painel/comercial/parte-${tipo}.webp`);
+      expect(existsSync(join(pastaPublic, `parte-${tipo}.webp`))).toBe(true);
+      expect(existsSync(join(pastaPublic, `parte-${tipo}-512.webp`))).toBe(true);
+      expect(existsSync(join(pastaPublic, `parte-${tipo}-1024.webp`))).toBe(true);
+      const descritor = JSON.parse(readFileSync(join(pastaDescritores, `parte-${tipo}.json`), 'utf8')) as {
+        nome: string;
+        prompt: string;
+        parada?: { prompt: string; derivados: string[] };
+      };
+      expect(descritor.nome).toBe(`parte-${tipo}`);
+      expect(descritor.prompt.includes('\n')).toBe(false);
+      expect(descritor.prompt).toContain('#000000');
+      expect(descritor.parada?.derivados.some((d) => d.includes('512'))).toBe(true);
+      expect(descritor.parada?.derivados.some((d) => d.includes('1024'))).toBe(true);
+    }
   });
 
   it('cada membro da equipe no L3 aponta para a peça certa do catálogo', () => {
