@@ -704,12 +704,13 @@ async fn abrir_bloco_do_vega(
     )
     .await;
     match r {
-        Ok(thread) => {
-            usuarios::atribuir_conversa(&state.pool, thread, usuario).await;
-            chamar(state, "edwin_block_update", json!({ "id": bid, "status": "executando", "thread_id": thread, "result": { "na_fila": false } }))
+        // o bloco vai para a fila da VPS (nunca para o Vega): o id é do pedido, não de conversa
+        Ok(pedido_id) => {
+            let _ = usuario;
+            chamar(state, "edwin_block_update", json!({ "id": bid, "status": "executando", "result": { "na_fila": true, "pedido_vps": pedido_id } }))
                 .await
                 .ok();
-            json!({ "id": bid, "status": "executando", "thread_id": thread })
+            json!({ "id": bid, "status": "executando", "pedido_vps": pedido_id })
         }
         Err(e) => {
             chamar(state, "edwin_block_update", json!({ "id": bid, "status": "erro", "result": { "erro": e.to_string(), "na_fila": false } }))
