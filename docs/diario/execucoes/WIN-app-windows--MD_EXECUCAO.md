@@ -65,3 +65,8 @@ Briefs no método PromptLens (do geral ao particular, fecha com o que evitar). B
 3. **Log ausente quando o app abre pelo instalador (Claude da VPS)** — Contexto: aberto pelo instalador/atualizador não grava `registro.log`; aberto à mão grava. Objetivo: achar a causa (caminho de `userData` antes do `app.ready`, ou corrida com o instalador) e corrigir. Arquivos: `apps/desktop/src/main.js` (`registrar`). Evitar: log fora de `%APPDATA%\Painel A2A`.
 4. **Peça: ícone do programa em alta (Antigravity)** — Contexto: o ícone atual (`apps/desktop/build/icon.*`) vem do PWA. Objetivo: ícone do Painel A2A para Windows em 256 px com alfa, mesma marca da Sintetica (vidro escuro, filete roxo), legível em 16 px na bandeja. Saída: PNG com alfa + `.ico` multi-tamanho, upscaling no Gemini. Evitar: texto no ícone, fundo opaco quadrado.
 5. **Cartão de download, acabamento (Antigravity)** — Contexto: `apps/painel/components/pwa/` (cartão "Baixar para Windows" / "Baixar APK"). Objetivo: mostrar versão e tamanho no Windows como já faz o APK, lendo `latest.yml` pela `/app-config.json`. Arquivos: `PwaDoPainel.tsx`, `lib/app/distribuicao.ts`, `app/app-config.json/route.ts`. Evitar: `select` nativo, buscar o GitHub direto do navegador sem cache.
+
+## Pedido VPS 1 (assinatura sem compra) — 31/10, branch `vps/win-assinatura-gratis`
+- Feito: tabela "Caminhos de assinatura sem compra" em `apps/desktop/README.md` (seção Assinatura de código). Só pesquisa; build e `package.json` intocados; nada comprado.
+- Limite: a busca na web não estava liberada na sessão; preços e elegibilidade (Azure Artifact Signing no Brasil, taxa da Microsoft Store) estão marcados "a confirmar".
+- Testes: não se aplicam (só documentação); nenhum rodado.
