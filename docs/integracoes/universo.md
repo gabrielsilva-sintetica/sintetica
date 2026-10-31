@@ -18,7 +18,7 @@ Um ambiente (galáxia, mapa do Spider, os próximos) é um componente com câmer
 | `cameraDeTudo()` | o quadro que mostra o ambiente inteiro |
 | `limites()` | `{min, max}` de zoom |
 
-Props opcionais que o ambiente aceita quando hospedado: `embutida` (sem cabeçalho de página nem tela cheia própria; não lê o `?foco=` da URL) e `aoViajarPara(chave)` (o botão "Ver no outro ambiente" viaja pelo portal em vez de trocar de página).
+Props opcionais que o ambiente pode aceitar quando hospedado (o mapa aceita; a galáxia dispensa): `embutida` (sem cabeçalho de página nem tela cheia própria; não lê o `?foco=` da URL) e `aoViajarPara(chave)` (o botão "Ver no outro ambiente" viaja pelo portal em vez de trocar de página).
 
 **Chave de dado** (`ChaveDeDado`): `projeto:<slug do projeto>` (o planeta, a estação ou a sede da galáxia; o cluster do projeto no mapa), `agente:<slug do agente>` (o corpo do agente; `agente:spider` é a estação do Spider na galáxia e a estação no fim da teia do mapa), `empresa:<slug>` (reservado).
 
@@ -28,7 +28,7 @@ O Universo **lê** `camera()` e `corpo()` a cada quadro (rAF, sem callback). Cad
 | Ambiente | Handle | Onde |
 |---|---|---|
 | Mapa do Spider | feito | `features/spider/mapa/MapaDoSpider.tsx` (`forwardRef`, `embutida`, `aoViajarPara`); `projeto:` é o cluster, `agente:spider` a estação, `agente:<slug>` o nó da frota (raio = a área dos núcleos de processo, `rm × 5`, porque o nó sozinho não enche a tela nem no zoom máximo) |
-| Galáxia | pedido ao chat da galáxia (`GAL`), o dono de `features/agentes/frota/` | `GalaxiaDaFrota` como `forwardRef<AmbienteHandle>` + `embutida` + `aoViajarPara`; o adaptador está em `features/universo/ambientes.tsx` |
+| Galáxia | feito (patch aditivo de ~60 linhas em `GalaxiaDaFrota.tsx`, combinado com o chat da galáxia) | `forwardRef<AmbienteHandle>`; `projeto:` resolve por `planetaPorChave` (planeta, estação, sede, estação de especialista; o raio é 1,5 × o raio do corpo); `agente:` só para especialistas e diretores centrais (as luas giram por CSS e não têm posição fixa, então não são portal). Sem `embutida` nem `aoViajarPara`: os links `/spider?foco=` da galáxia são interceptados pelo Universo (`aoClicarNaGalaxia`) e viram viagem pelo portal |
 
 ## 3. Portal
 Um portal liga dois corpos que representam o MESMO dado (`lib/universo/portais.ts`):

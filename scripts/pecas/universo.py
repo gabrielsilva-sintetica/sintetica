@@ -24,18 +24,18 @@ def com_alfa(im, piso=9, gama=0.85):
     return Image.fromarray(out, 'RGBA')
 
 
-def salvar(im, nome, lado, q=90):
+def salvar(im, nome, lado, q=82):
     if im.width != lado:
         im = im.resize((lado, round(im.height * lado / im.width)), Image.LANCZOS)
     destino = SAIDA / nome
-    im.save(destino, quality=q, method=6, alpha_quality=100)
+    im.save(destino, quality=q, method=4, alpha_quality=100)
     print(f'{nome}: {im.size} -> {destino.stat().st_size} bytes')
 
 
 # peça -> (arquivo original, lado final, piso do alfa)
 PECAS = {
     'portal-anel.webp': ('portal-anel-original.jpg', 1024, 9),
-    'nebulosa-passagem.webp': ('nebulosa-passagem-original.jpg', 1536, 7),
+    'nebulosa-passagem.webp': ('nebulosa-passagem-original.jpg', 1280, 7),
 }
 
 if __name__ == '__main__':

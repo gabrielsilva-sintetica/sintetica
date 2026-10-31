@@ -24,6 +24,9 @@
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(234, 243, 255, 0.04) inset;
   --aproximacao: 0;
   --viagem: 0;
+  --px: 50%;
+  --py: 50%;
+  --pd: 200px;
 }
 
 .cheio .palco {
@@ -54,6 +57,41 @@
 .palco[data-viagem='saltando'] .brilho {
   opacity: 1;
   background: radial-gradient(circle at 50% 50%, rgba(234, 243, 255, 0.18) 0%, transparent 55%);
+}
+
+.anelDoPortal {
+  position: absolute;
+  z-index: 5;
+  left: var(--px);
+  top: var(--py);
+  width: var(--pd);
+  height: var(--pd);
+  transform: translate(-50%, -50%) rotate(calc(var(--aproximacao) * 60deg));
+  background: url('/painel/universo/portal-anel.webp') center / contain no-repeat;
+  mix-blend-mode: screen;
+  opacity: calc(var(--aproximacao) * 1.1);
+  pointer-events: none;
+}
+
+.palco[data-viagem='entrando'] .anelDoPortal,
+.palco[data-viagem='saindo'] .anelDoPortal {
+  opacity: 0;
+}
+
+/* o véu da passagem: a nebulosa gira e cobre a tela no meio da viagem (a parábola de --viagem: 0, 1, 0) */
+.veu {
+  position: absolute;
+  z-index: 6;
+  inset: -12%;
+  background: url('/painel/universo/nebulosa-passagem.webp') center / cover no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(calc(var(--viagem) * 50deg)) scale(calc(1.1 + var(--viagem) * 0.5));
+}
+
+.palco:not([data-viagem='parado']) .veu {
+  opacity: calc(var(--viagem) * (1 - var(--viagem)) * 3.6);
 }
 
 .menu {
@@ -298,5 +336,15 @@
 @media (prefers-reduced-motion: reduce) {
   .brilho {
     transition: none;
+  }
+
+  .veu,
+  .anelDoPortal {
+    transform: translate(-50%, -50%);
+    opacity: 0 !important;
+  }
+
+  .veu {
+    transform: none;
   }
 }

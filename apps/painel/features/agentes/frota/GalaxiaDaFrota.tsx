@@ -10,7 +10,7 @@
 // conversar) e o segundo abre a conversa; no mouse, passar mostra e clicar abre. Passar ou focar um planeta acende a rota
 // das naves e a linha de comando dos bots centrais que trabalham nele. No celular e no tablet em pé o desenho fica em pé
 // (formato retrato).
-import React, { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, Compass, Crosshair, Download, Layers, Maximize2, Minimize2, Minus, Navigation, Plus, RotateCcw, Search as IconeBusca } from 'lucide-react';
 import { abrirVega } from '../../../lib/foco-do-vega';
@@ -32,6 +32,7 @@ import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
 import { corposDoSistema, type Achado } from './busca-galaxia';
 import { aproximar, arrastar, enquadrar, zoomEm, type Camera } from '../../spider/mapa/camera';
+import type { AmbienteHandle, ChaveDeDado } from '../../../lib/universo/tipos';
 import { useTarefasDosClientes } from './useTarefasDosClientes';
 import estilos from './galaxia.module.css';
 import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
@@ -585,7 +586,8 @@ const COR_NO_MINI: Record<Achado['tipo'], string> = {
 const formatarZoom = (z: number) => (z < 10 ? z.toFixed(1) : z.toFixed(0)).replace('.', ',');
 const transformDaCamera = (c: Camera, v: { w: number; h: number }) => `translate(${v.w / 2 - c.x * c.zoom} ${v.h / 2 - c.y * c.zoom}) scale(${c.zoom})`;
 
-export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
+/** A galáxia é um ambiente do /universo (docs/integracoes/universo.md): o `ref` expõe a câmera e a posição dos corpos. */
+export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(function GalaxiaDaFrota({ frota }, ref) {
   // retrato no celular e no tablet em pé; paisagem no tablet deitado e no computador
   const retrato = useMidia('(max-width: 640px), (orientation: portrait) and (max-width: 1024px)');
   const toque = useMidia('(pointer: coarse)');
@@ -836,6 +838,65 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     const zoom = Math.min(max, Math.max(min, Math.min(Math.min(areaW, areaH) / (2 * raio), fitRef.current.zoom * 9)));
     return { x: x + (direitaPx - esquerdaPx) / 2 / k / zoom, y: y + gavetaPx / 2 / k / zoom, zoom };
   }, []);
+
+  // ---- o ambiente do Universo: onde está, na tela, o corpo de cada dado (`projeto:<slug>` e `agente:<slug>`)
+  // Só tem posição fixa o que não gira por CSS: planetas, estações e sede (projeto), os diretores centrais e os
+  // especialistas (agente; `agente:spider` é a estação do Spider). As luas orbitam, então não são portais.
+  const corpoDoDado = useCallback(
+    (chave: ChaveDeDado): { x: number; y: number; r: number } | null => {
+      const aro = (x: number, y: number, tamanho: number) => ({ x, y, r: (tamanho / 2) * 1.5 });
+      if (chave.startsWith('projeto:')) {
+        const p = planetaPorChave.get(chave.slice(8));
+        return p ? aro(p.x, p.y, p.tamanho) : null;
+      }
+      if (chave.startsWith('agente:')) {
+        const slug = chave.slice(7);
+        const e = (s.especialistas ?? []).find((x) => x.slug === slug);
+        if (e) return aro(e.x, e.y, e.tamanho);
+        const c = s.comandos.find((x) => x.a.slug === slug);
+        return c ? aro(c.x, c.y, c.tamanho) : null;
+      }
+      return null;
+    },
+    [planetaPorChave, s],
+  );
+  useImperativeHandle(
+    ref,
+    (): AmbienteHandle => ({
+      camera: () => camRef.current,
+      aplicarCamera: (c, opts) => {
+        const { min, max } = limites();
+        const a = { ...c, zoom: Math.min(max, Math.max(min, c.zoom)) };
+        if (opts?.suave) irPara(a);
+        else {
+          mexeu.current = true;
+          camRef.current = a;
+          alvoRef.current = null;
+          aplicar();
+        }
+      },
+      tamanho: () => palcoRef.current,
+      corpo: (chave) => {
+        const b = corpoDoDado(chave);
+        const p = palcoRef.current;
+        if (!b || p.w < 50) return null;
+        const c = camRef.current;
+        const k = escalaRef.current;
+        return { x: (b.x - c.x) * c.zoom * k + p.w / 2, y: (b.y - c.y) * c.zoom * k + p.h / 2, raio: b.r * c.zoom * k };
+      },
+      cameraDoCorpo: (chave, ocupacao = 0.8) => {
+        const b = corpoDoDado(chave);
+        const p = palcoRef.current;
+        if (!b || p.w < 50) return null;
+        const { min, max } = limites();
+        return { x: b.x, y: b.y, zoom: Math.min(max, Math.max(min, (ocupacao * Math.min(p.w, p.h)) / (2 * b.r * escalaRef.current))) };
+      },
+      cameraDeTudo: () => (palcoRef.current.w < 50 ? null : fitRef.current),
+      limites,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [corpoDoDado, irPara, aplicar],
+  );
 
   // Zoom no planeta focado
   const focarPlaneta = useCallback(
@@ -1599,4 +1660,4 @@ ${e.porque}`}</title>
       </GrupoRetratil>
     </div>
   );
-}
+});

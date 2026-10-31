@@ -88,6 +88,8 @@ export interface Aproximacao {
   progresso: number;
   /** o corpo já ocupa o suficiente e está no centro: a câmera atravessa */
   passa: boolean;
+  /** onde o corpo está agora, em px de tela (o anel do portal desenha em volta dele) */
+  corpo: CorpoNaTela;
 }
 
 /**
@@ -106,7 +108,7 @@ export function aproximacaoDoAmbiente(portais: Portal[], ambiente: IdDoAmbiente,
     const progresso = progressoDaEntrada(m);
     if (progresso <= 0 && !devePassar(m)) continue;
     const passa = devePassar(m);
-    if (!melhor || (passa && !melhor.passa) || (passa === melhor.passa && progresso > melhor.progresso)) melhor = { portal: e.portal, progresso: passa ? 1 : progresso, passa };
+    if (!melhor || (passa && !melhor.passa) || (passa === melhor.passa && progresso > melhor.progresso)) melhor = { portal: e.portal, progresso: passa ? 1 : progresso, passa, corpo: c };
   }
   return melhor;
 }

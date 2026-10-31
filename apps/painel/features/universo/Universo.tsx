@@ -176,6 +176,8 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
           el.style.transformOrigin = '';
         }
       }
+      palcoRef.current?.style.setProperty('--aproximacao', '0');
+      n.aprox = { id: '', q: -1 };
       n.ativo = v.para;
       n.origem = v.direcao === 'entrar' ? v.portal : null;
       n.viagem = null;
@@ -286,12 +288,21 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
         iniciarViagem(n.ativo, forcado.b.ambiente, 'entrar', forcado);
         return;
       }
+      // o anel de luz acompanha o corpo do portal a cada quadro (a variável só existe enquanto há portal perto)
+      const palco = palcoRef.current;
+      if (palco) {
+        if (ap) {
+          palco.style.setProperty('--px', `${ap.corpo.x}px`);
+          palco.style.setProperty('--py', `${ap.corpo.y}px`);
+          palco.style.setProperty('--pd', `${Math.max(60, ap.corpo.raio * 2.5)}px`);
+          palco.style.setProperty('--aproximacao', String(ap.progresso));
+        } else if (n.aprox.id !== '') palco.style.setProperty('--aproximacao', '0');
+      }
       const q = ap ? Math.round(ap.progresso * 20) : -1;
       const id = ap?.portal.id ?? '';
       if (id !== n.aprox.id || q !== n.aprox.q) {
         n.aprox = { id, q };
         setAproximando(ap ? { portal: ap.portal, progresso: ap.progresso } : null);
-        palcoRef.current?.style.setProperty('--aproximacao', String(ap ? ap.progresso : 0));
         if (ap) dispararEvento<DetalheDaAproximacao>(EVENTO_DE_APROXIMACAO, { portal: ap.portal, de: n.ativo, progresso: ap.progresso });
       }
     };
@@ -342,6 +353,26 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
     [entrarPeloPortal],
   );
 
+  /** Os links "Ver no mapa do Spider" da galáxia (`/spider?foco=<slug>`) viram viagem pelo portal do dado, sem trocar de página. */
+  const aoClicarNaGalaxia = useCallback(
+    (e: React.MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.('a[href^="/spider"]') as HTMLAnchorElement | null;
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation();
+      let foco: string | null = null;
+      try {
+        foco = new URL(a.href, window.location.origin).searchParams.get('foco');
+      } catch {
+        foco = null;
+      }
+      const p = foco ? (portalDoDado(nucleo.current.portais, `projeto:${foco}`) ?? portalDoDado(nucleo.current.portais, `agente:${foco}`)) : null;
+      if (p) entrarPeloPortal(p);
+      else irParaAmbiente('spider');
+    },
+    [entrarPeloPortal, irParaAmbiente],
+  );
+
   const voltar = useCallback(() => {
     const n = nucleo.current;
     if (n.origem) iniciarViagem(n.ativo, n.origem.a.ambiente, 'sair', n.origem);
@@ -374,8 +405,8 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
   return (
     <div className={`${estilos.envoltorio} ${cheio ? estilos.cheio : ''}`}>
       <div ref={palcoRef} className={estilos.palco} data-viagem={estadoDoPalco} data-ambiente={ativo} role="application" aria-label="Universo: a galáxia da frota e o mapa do Spider num só mundo. Aproxime o zoom de um portal para atravessar; afaste para voltar.">
-        <div className={estilos.camada} ref={(el) => void (camadas.current.galaxia = el)} style={{ display: visivel('galaxia') ? 'block' : 'none', pointerEvents: ativo === 'galaxia' && !viajando ? 'auto' : 'none' }} data-ambiente="galaxia" aria-hidden={ativo !== 'galaxia'}>
-          {montados.has('galaxia') && frota ? <AmbienteGalaxia ref={handles.galaxia} frota={frota} aoViajarPara={viajarPara} /> : null}
+        <div className={estilos.camada} ref={(el) => void (camadas.current.galaxia = el)} style={{ display: visivel('galaxia') ? 'block' : 'none', pointerEvents: ativo === 'galaxia' && !viajando ? 'auto' : 'none' }} data-ambiente="galaxia" aria-hidden={ativo !== 'galaxia'} onClickCapture={aoClicarNaGalaxia}>
+          {montados.has('galaxia') && frota ? <AmbienteGalaxia ref={handles.galaxia} frota={frota} /> : null}
         </div>
         <div className={estilos.camada} ref={(el) => void (camadas.current.spider = el)} style={{ display: visivel('spider') ? 'block' : 'none', pointerEvents: ativo === 'spider' && !viajando ? 'auto' : 'none' }} data-ambiente="spider" aria-hidden={ativo !== 'spider'}>
           {montados.has('spider') ? (
@@ -384,6 +415,8 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
         </div>
 
         <span className={estilos.brilho} aria-hidden="true" />
+        <span className={estilos.anelDoPortal} aria-hidden="true" />
+        <span className={estilos.veu} aria-hidden="true" />
 
         <Retratil id="ambientes" rotulo="Universo" className={estilos.menu} fechaNoCelular>
           <div className={estilos.ambientes} role="group" aria-label="Ambientes">
