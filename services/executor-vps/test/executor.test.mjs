@@ -161,3 +161,15 @@ test('worktree: branch do ref, sem alteração é erro, com alteração commita 
   assert.deepEqual(ok, { commits: 1, branch: 'vps/teste-arte' });
   assert.equal(g(remoto, 'rev-parse', 'vps/teste-arte'), g(local, 'rev-parse', 'HEAD'));
 });
+
+test('agente gpt vai para a Oficina GPT pelo ref.tipo, nunca para o roteador do Claude', async () => {
+  const { carregarConfig, tipoDoPedido } = await import('../src/config.mjs');
+  const { saidaDaOficina } = await import('../src/gpt.mjs');
+  const cfg = carregarConfig({});
+  const t = tipoDoPedido(cfg, { agente: 'gpt', ref: { tipo: 'codigo' } });
+  assert.equal(t.motor, 'gpt');
+  assert.equal(t.nome, 'gpt-codigo');
+  assert.ok(cfg.agentes.includes('gpt'));
+  const s = saidaDaOficina({ texto: 'ok', pasta: '/p', conversa: 'https://chatgpt.com/c/1', arquivos: [{ caminho: '/p/imagem-1.png', tipo: 'image/png', largura: 1024, altura: 1536 }] });
+  assert.match(s, /1024×1536/);
+});

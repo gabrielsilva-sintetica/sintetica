@@ -25,7 +25,7 @@ Branch `claude/comercial-galaxia-viva-d4d8c6` (worktree `comercial-galaxia-viva-
 - [x] 4. Constelações, propostas, reuniões, follow-ups, WhatsApp, naves e docas, Edwin/Vega/workers (conferido na demo; correções da conferência abaixo)
 - [ ] 5. Ambiente `comercial` no Universo (handle, portais `empresa:`), contrato e testes. O handle já existe na carta (`aoViajarPara`, `empresasComPortal`); falta registrar o ambiente em `lib/universo` e no contrato
 - [ ] 6. Peças: descritores PromptLens, geração (GPT → Gemini → Grok), catálogo. As partes do interior (L2) ainda são ícones em disco; viram peças com alfa nesta etapa
-- [~] 7. README, memória (R11), push na main, conferência no ar 1440/375, aviso ao galaxia-posicoes
+- [~] 7. Memória (R11) e push na main feitos (`6932339`, Vercel READY); falta conferir no ar logado em 1440/375 e avisar o galaxia-posicoes
 
 ## Conferência na tela (31/10, rodada 2, conta nova)
 - Sem compilar no computador do Gabriel: clone de trabalho na VPS (`~/build/cgv`, `git worktree` do `~/build/sintetica`), `npm ci`, `tsc --noEmit` e `vitest` lá; `next dev` na VPS com túnel `ssh -L 3157:127.0.0.1:3157`. Para ver a demo sem login, só no clone da VPS (nunca no Git), `/comercial-demo` entrou na exceção de desenvolvimento do `middleware.ts`.
@@ -40,3 +40,13 @@ Código conferido na demo; publicação na main em seguida. Falta: Universo (tó
 
 ## Para quem continuar
 (a preencher)
+
+## Para a VPS (pedidos que o controle enfileira; cada um numa branch própria a partir da main)
+Briefs no método PromptLens (do geral ao particular, fecha com o que evitar). Código em `apps/painel/features/clientes/comercial/`; contrato de níveis e geometria no topo de `mundo.ts`.
+
+1. **Claude da VPS: ambiente `comercial` no Universo** (branch `claude/cgv-universo-comercial`). Contexto: a carta comercial já expõe `aoViajarPara` e `empresasComPortal`, e `useCartaComercial` monta os dados. Objetivo: registrar a carta como terceiro ambiente em `apps/painel/lib/universo/` e no `/universo`, com portais `empresa:<slug>` só onde o slug existe na galáxia e na carta (negócio ganho = planeta do cliente). Arquivos: `lib/universo/*`, `docs/integracoes/universo.md` §8, testes em `tests/unit/`. Pronto: afastar da carta volta ao Universo e aproximar do planeta de um cliente ganho entra na carta naquela empresa. Evitar: dado de exemplo, portal sem par real, texto fixo.
+2. **Antigravity da VPS: peças das partes do interior (L2)**. Contexto: proposta, contrato, contatos, reuniões, atividades e próximo passo hoje são ícones em disco. Objetivo: seis peças com alfa, no estilo das estações do porto (metal escuro, luz violeta e verde-água), descritor em `assets-src/comercial/<peca>.json` com prompt PromptLens em linha única, saída `public/painel/comercial/parte-<tipo>.webp` (512 e 1024), depois upscaling no Gemini. Trocar `ICONE_DA_PARTE` por `PecaNoSvg`. Evitar: fundo, texto ou letra na peça, contorno branco.
+3. **Antigravity da VPS: membros da equipe no L3**. Comercial humano hoje é um disco com iniciais; Edwin é SVG à mão. Objetivo: peça do humano (astronauta pequeno, sem rosto definido) e do Edwin no mesmo estilo, com alfa, registradas no catálogo de peças. Evitar: rosto realista, texto.
+4. **Claude da VPS: zoom por pinça e roda conferido em toque real** (branch `claude/cgv-toque`). Conferir em 375 e 768 com emulação de toque que a pinça passa por L0→L3 sem saltar, que o cartão não cobre o corpo em foco no retrato (mover para baixo quando o corpo está no topo) e que os rótulos "04 Em proposta" e o nome da nave não se sobrepõem no L1. Evitar: mudar limiares sem refazer a conta de anéis (Distilla, receita 13).
+5. **Claude da VPS: desempenho da carta** (branch `claude/cgv-desempenho`). Medir quadros por segundo com 40 naves no L0 e no L2; se cair abaixo de 50, desligar vídeos fora do foco e usar `content-visibility`/camadas. Evitar: re-render por quadro (a câmera fica em `ref`).
+

@@ -14,7 +14,7 @@ export function carregarConfig(env = process.env) {
     timeoutMin: inteiro(env.EXECUTOR_TIMEOUT_MIN, 60),
     pollS: inteiro(env.EXECUTOR_POLL_S, 5),
     batimentoS: inteiro(env.EXECUTOR_BATIMENTO_S, 30),
-    agentes: (env.EXECUTOR_AGENTES || 'edwin,distilla,spider').split(',').map((s) => s.trim()).filter(Boolean),
+    agentes: (env.EXECUTOR_AGENTES || 'edwin,distilla,spider,gpt').split(',').map((s) => s.trim()).filter(Boolean),
     reposDir: env.EXECUTOR_REPOS_DIR || '/srv/sintetica',
     claudeBin: env.EXECUTOR_CLAUDE_BIN || 'claude',
     // Os três agentes planejam e diagnosticam (entregam texto): leitura dos arquivos basta. Para ampliar, a variável.
@@ -35,6 +35,8 @@ export function carregarConfig(env = process.env) {
     worktreesDir: env.EXECUTOR_WORKTREES_DIR || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/pedidos`,
     esperaLimiteMin: inteiro(env.EXECUTOR_ESPERA_LIMITE_MIN, 15),
     tentativasLimite: inteiro(env.EXECUTOR_TENTATIVAS_LIMITE, 8),
+    oficinaGptBin: env.EXECUTOR_OFICINA_GPT_BIN || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/sintetica/services/oficina-gpt/bin/gpt.mjs`,
+    gptTimeoutMin: inteiro(env.EXECUTOR_GPT_TIMEOUT_MIN, 15),
     tipos: tiposDe(env),
   };
 }
@@ -60,6 +62,8 @@ function tiposDe(env) {
 }
 
 export function tipoDoPedido(cfg, pedido) {
+  // agente gpt: `ref.tipo` (documento, edicao, codigo, imagem) é o tipo da Oficina GPT, não o do roteador do Claude
+  if (pedido.agente === 'gpt') return { nome: `gpt-${pedido.ref?.tipo || 'documento'}`, motor: 'gpt', modelo: 'chatgpt-web', voltas: 1 };
   const nome = pedido.ref?.tipo && cfg.tipos[pedido.ref.tipo] ? pedido.ref.tipo : pedido.agente;
   return { nome, ...(cfg.tipos[nome] || cfg.tipos.plano) };
 }

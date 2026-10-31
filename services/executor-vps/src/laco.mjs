@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ehLimite, pastaDoRepo, rodarClaude } from './claude.mjs';
 import { tipoDoPedido } from './config.mjs';
+import { rodarGpt } from './gpt.mjs';
 import { blocosDoEdwin, promptDoAgente } from './prompts.mjs';
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -121,13 +122,12 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
       if (w && r.ok) {
         const e = await entregarWorktree(w, pedido);
         if (e.erro) Object.assign(r, { ok: false, erro: e.erro });
-        else r.result = `${r.result}
-
-(Branch ${e.branch} no GitHub com ${e.commits} commit(s).)`;
+        else r.result = `${r.result}\n\n(Branch ${e.branch} no GitHub com ${e.commits} commit(s).)`;
       }
       return r;
     };
-    const r = frente ? await comTrava(`frente:${frente}`, rodar) : await rodar();
+    const r = tipo.motor === 'gpt' ? await comTrava('gpt', () => rodarGpt(cfg, pedido))
+      : frente ? await comTrava(`frente:${frente}`, rodar) : await rodar();
     sessaoAtual = r.sessao;
     const corpo = {
       id: pedido.id, sessao: r.sessao, saida: r.result ?? r.parcial ?? '', erro: r.ok ? null : r.erro,

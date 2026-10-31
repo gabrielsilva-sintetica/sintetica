@@ -1,0 +1,11 @@
+{
+  "name": "@sintetica/oficina-gpt",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Oficina GPT da VPS: o ChatGPT web num Chrome persistente (tela virtual), guiado por CDP, como ferramenta da fila painel.vps_pedidos (documento, edição, código simples e imagem).",
+  "type": "module",
+  "bin": { "oficina-gpt": "bin/gpt.mjs" },
+  "scripts": { "test": "node --test test/" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "playwright-core": "1.63.0" }
+}

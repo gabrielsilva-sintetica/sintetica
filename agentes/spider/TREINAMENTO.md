@@ -150,3 +150,40 @@ O `spider_ciclo` roda dentro da `painel-api` que tem o agendador ligado. Fly: `f
 
 ### 7.4 Mudar uma função SQL de produção com prova antes (mesma memória)
 Medir o efeito dentro de transação desfeita na VPS: arquivo `.sql` com `begin; \i /tmp/m.sql; select ...; rollback;` e `psql "$PAINEL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f` (variável em `~/.sintetica/vps-db-direta.env`). Deu o número antes e depois (ruído de `ritual_sem_md_de_execucao`: 6 → 0) sem gravar nada. Aplicar de verdade é o `supabase db push --db-url`, que o modo automático pode negar: pedir o sim do Gabriel com o comando pronto.
+
+### 7.5 Conferir uma branch do painel com dado real, sem compilar no computador do Gabriel (memória `2026-10-31--claude-code--galaxia-posicoes-conexoes.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Clone próprio na VPS | `git clone --depth 1 -b <branch> "$(git -C ~/build/sintetica remote get-url origin)" ~/build/<frente>`; atualizar com `git fetch --depth 1 origin <branch> && git reset --hard FETCH_HEAD` | `git pull` falha em clone raso; não usar o `~/build/sintetica` (o `construir-app` faz `reset --hard` nele) |
+| Instalar e testar | `npm ci` na raiz; em `apps/painel`: `npm run typecheck`, `npx vitest run`, `PAINEL_API_URL=http://127.0.0.1:19400 npx next build` | o repositório é **npm** (`package-lock.json`): `pnpm --frozen-lockfile` falha sem lockfile |
+| Dado real só-leitura | espelho no computador (`api-espelho.mjs` da frente, porta 19400: GET repassado ao Fly com `PAINEL_INTERNAL_KEY` de `~/.sintetica/painel-prod.env`, escrita volta 204, login local aceito) | porta 19400 ocupada = já há um espelho de pé; serve igual |
+| Servir e abrir | `ssh -i ~/.ssh/sintetica_vps -L 3150:127.0.0.1:3150 -R 19400:127.0.0.1:19400 sintetica@187.41.108.43 'cd ~/build/<frente>/apps/painel && PAINEL_API_URL=http://127.0.0.1:19400 npx next start -H 127.0.0.1 -p 3150'`; no navegador do app, `http://localhost:3150`, `fetch('/api/auth/login', …)` com usuário de teste | sem `-R` o Next da VPS não acha o espelho e a galáxia fica vazia |
+| Medir estouro | em 375 e 768: elementos com caixa fora de `clientWidth` sem ancestral com `overflow-x` que os recorte, e `scrollWidth` do documento; esperar os corpos carregarem (`[data-corpo]` > 0) antes de medir | medir cedo dá zero falso (galáxia ainda vazia) |
+| Publicar | `git fetch && git merge origin/main`; se a main mexeu em `apps/painel`, refazer tsc e `next build` na VPS; `git push origin HEAD:main`; Vercel pela API (`/v6/deployments`, `/v13/deployments/<uid>`) até `READY` | build da Vercel com erro trava todos os chats |
+| Encerrar | `pkill -f "next start -H 127.0.0.1 -p 3150"` na VPS | — |
+### 7.x Conferir uma frente de front-end sem compilar no PC do Gabriel (memória `2026-10-31--claude-code--universo-motor.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Tipos e testes | na VPS, clone próprio da branch (nunca o `~/build/sintetica`, que é dos builds): `git clone --depth=1 -b <branch> <url> ~/build/<frente>`, `npm ci`, `cd apps/painel && npx tsc --noEmit` e `npx vitest run <teste>` | o `tsc` acusa um erro antigo em `tests/unit/spider-mapa.test.ts`; ele não é da frente (consertado na main em 31/10 pela frente da galáxia) |
+| Tela local | `preview_start` com uma entrada própria (porta livre) no `.claude/launch.json` **da pasta principal** (a ferramenta só lê esse), apontando `PAINEL_API_URL` para o Fly e `PAINEL_PROXY_KEY` num `.env` do scratchpad; tirar a entrada logo que o servidor sobe | a primeira rota leva até 1 min para compilar no dev; recarregar depois que `/api/fleet` responde |
+| Sessão local | o cookie `sintetica_session` é JSON em base64url (`userId`, `email`, `role`, `expiresAt`): no localhost basta gravar um de teste | — |
+| Animação | antes de concluir que travou, medir `requestAnimationFrame` por 1 s: com o painel em segundo plano roda 1 quadro/s; `tabs_select` na aba destrava | a viagem parecia presa na partida por isso |
+
+### 7.x Oficina GPT: o ChatGPT da VPS como ferramenta que o Spider aciona (memória `oficina-gpt-na-vps.md`)
+Para imagem (acima de tudo), documento, edição e código simples sem gastar o PC do Gabriel nem conversa do Vega. Integração: `docs/integracoes/oficina-gpt.md`.
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Acionar | `POST /v1/interno/vps/pedir` (ou a tela `/vps`) com `{"agente":"gpt","titulo":"...","prompt":"...","ref":{"tipo":"imagem"}}`; tipos `documento`, `edicao`, `codigo`, `imagem`; `ref.arquivos` = caminhos na VPS para anexar. Imagem: prompt PromptLens de 8 blocos em linha única | sem a migration `20261031150000` no banco o pedido volta `agente_invalido`; sem `gpt` em `EXECUTOR_AGENTES` fica parado na fila |
+| Onde roda | Chrome real com perfil salvo na tela virtual `:99` da VPS (`gpt-tela`, `gpt-chrome`, `gpt-vnc`), guiado por CDP em 127.0.0.1:9223 pelo `services/oficina-gpt`; um pedido por vez (trava `gpt` no executor) | o app de desktop do ChatGPT não existe para Linux: não procurar |
+| Resultado | `~/.sintetica/oficina-gpt/saidas/<id>/`: `resposta.md`, um arquivo por bloco de código, `imagem-N.*` na resolução original (largura × altura lidas nos bytes, também na saída do pedido) | — |
+| Conferir | `node services/oficina-gpt/bin/gpt.mjs estado` na VPS → `logado: true` e captura em `~/.sintetica/oficina-gpt/estado.png` | sessão caiu = o Gabriel entra de novo pela tela (túnel `-L 6080:127.0.0.1:6080`, `http://localhost:6080/vnc.html`); o agente não digita senha. Teclado pelo noVNC às vezes não chega: `DISPLAY=:99 xdotool` na VPS |
+/^>>>>>>> origin/main$/d
+### 7.5 Ver a tela de uma frente com o servidor de desenvolvimento na VPS (memória `2026-10-31--claude-code--comercial-galaxia-viva.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Clone | na VPS: `cd ~/build/sintetica && git fetch -q origin <branch> && git worktree add -f ~/build/<frente> FETCH_HEAD`, depois `npm ci --no-audit --no-fund --ignore-scripts` (5 s com cache) | — |
+| Servidor e túnel | do PC, em segundo plano: `ssh -i ~/.ssh/sintetica_vps -L <porta>:127.0.0.1:<porta> sintetica@187.41.108.43 'cd ~/build/<frente>/apps/painel && npx next dev -H 127.0.0.1 -p <porta>'`; abrir `http://localhost:<porta>` no navegador do app | sem login, o `middleware.ts` manda para `/login`: só no clone da VPS, pôr a rota de teste na exceção de desenvolvimento (a do `/_kit`); nunca no Git |
+| Editar e ver | editar no worktree local e mandar o arquivo com `scp` para o mesmo caminho no clone; o HMR recarrega | arquivos `.next/types` da página de teste acusam erro no `tsc` depois que ela sai da branch: são do `.next` local, a Vercel não vê |
+| Limpar | `git worktree remove --force ~/build/<frente>` e encerrar o `ssh` | — |
+
+>>>>>>> origin/main
