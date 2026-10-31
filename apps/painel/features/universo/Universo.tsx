@@ -152,7 +152,7 @@ export function Universo({ frota, comercial = null, spider, aoFalarCom, ambiente
     pausaAte: 0,
     portais,
     forcar: null as { portalId: string; ate: number } | null,
-    aprox: { id: '', q: -1 },
+    aprox: { id: '', q: -1, portal: undefined as Portal | undefined },
     focoPendente: focoInicial,
     reduzido,
   });
@@ -238,7 +238,7 @@ export function Universo({ frota, comercial = null, spider, aoFalarCom, ambiente
       }
       palcoRef.current?.style.setProperty('--aproximacao', '0');
       palcoRef.current?.style.setProperty('--viagem', '0');
-      n.aprox = { id: '', q: -1 };
+      n.aprox = { id: '', q: -1, portal: undefined };
       n.ativo = v.para;
       n.origem = v.direcao === 'entrar' ? v.portal : null;
       n.viagem = null;
@@ -378,9 +378,12 @@ export function Universo({ frota, comercial = null, spider, aoFalarCom, ambiente
       const q = ap ? Math.round(ap.progresso * 20) : -1;
       const id = ap?.portal.id ?? '';
       if (id !== n.aprox.id || q !== n.aprox.q) {
-        n.aprox = { id, q };
+        const anterior = n.aprox.portal;
+        n.aprox = { id, q, portal: ap?.portal };
         setAproximando(ap ? { portal: ap.portal, progresso: ap.progresso } : null);
         if (ap) dispararEvento<DetalheDaAproximacao>(EVENTO_DE_APROXIMACAO, { portal: ap.portal, de: n.ativo, progresso: ap.progresso });
+        // o portal saiu de perto: avisa com progresso 0 para o zumbido e o glifo do HUD se apagarem
+        else if (anterior) dispararEvento<DetalheDaAproximacao>(EVENTO_DE_APROXIMACAO, { portal: anterior, de: n.ativo, progresso: 0 });
       }
     };
     raf = requestAnimationFrame(quadro);

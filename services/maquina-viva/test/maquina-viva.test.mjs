@@ -15,7 +15,7 @@ const PROJETOS = [
 const CATALOGO = new Set(['planeta-k2con', 'estacao-veluna']);
 const SECOES = [{ projeto: 'k2con', secao: 'parceiros', nome: 'Sistema de Parcerias', descricao: 'Portal de parceiros', caminhos: ['apps/parceiros'] }];
 
-test('desejados: planeta para cliente sem peça, nada para quem já tem e para a sede, uma estação por seção', () => {
+test('desejados: planeta para cliente sem peça, nada para quem já tem e para a sede, um corpo por seção', () => {
   const l = desejados(PROJETOS, SECOES, CATALOGO);
   assert.deepEqual(l.map((d) => d.corpo).sort(), ['pecas/planeta-novo-cliente', 'secoes/k2con--parceiros']);
   const s = l.find((d) => d.tipo === 'secao');
@@ -61,8 +61,8 @@ test('semelhança, versão e ids', () => {
 
 test('brief por código: metáfora pelo que a seção faz e sem [CONFIRMAR]', () => {
   const [s] = desejados(PROJETOS, SECOES, CATALOGO).filter((d) => d.tipo === 'secao');
-  assert.match(metaforaDe(s), /docking hub/);
-  assert.match(sujeitoPorCodigo(s), /Sistema de Parcerias.*K2CON.*docking hub/);
+  assert.match(metaforaDe(s), /trade hub city/);
+  assert.match(sujeitoPorCodigo(s), /Sistema de Parcerias.*K2CON.*trade hub city/);
   assert.doesNotMatch(sujeitoPorCodigo({ tipo: 'estacao', projetoNome: 'Veluna', descricao: 'Produto. [CONFIRMAR] descrição e estado.' }), /CONFIRMAR/);
   assert.equal(sujeitoDaResposta('blá\nSUBJECT: the orbital station of the partners portal, a hub with radial arms holding partner ships.'), 'the orbital station of the partners portal, a hub with radial arms holding partner ships.');
   assert.equal(sujeitoDaResposta('ok'), null);
@@ -82,6 +82,6 @@ test('seções no formato do cartão do banco (list_project_sections): projeto a
   ] });
   assert.deepEqual(r, [{ projeto: 'k2con', secao: 'parceiros', nome: 'Sistema de Parcerias', tipo: 'portal', descricao: 'Portal dos parceiros', caminhos: ['apps/parceiros'], status: 'active', atividade: 0 }]);
   const [d] = desejados(PROJETOS, r, CATALOGO).filter((x) => x.tipo === 'secao');
-  assert.match(metaforaDe(d), /docking hub/);
-  assert.match(metaforaDe({ tipoSecao: 'portal', nome: 'Portal' }), /portal station/);
+  assert.match(metaforaDe(d), /trade hub city/);
+  assert.match(metaforaDe({ tipoSecao: 'portal', nome: 'Portal' }), /gate complex/);
 });

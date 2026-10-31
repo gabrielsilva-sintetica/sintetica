@@ -46,9 +46,9 @@
   "descricao": "Seções reais de cada planeta tiradas dos repositórios (Parcerias da K2CON; Admin, WebApp e Site do IOCUS) e execução marcada pela seção.",
   "execucao": {
    "id": "514f2f9d-8263-51d2-b293-cfc3a15214bd",
-   "resumo": "Publicado e conferido em 1440 e 375: 19 seções, varredura por código, rota sections, bases na galáxia.",
+   "resumo": "Rodada 2: seções como estruturas vivas no chão do planeta (região, cidade, complexo, obra), CorpoEmNiveis, brief de recorte do terreno; conferido 1440/375.",
    "branch": "claude/gvi-projetos-dos-planetas-69e02f",
-   "versao": 3,
+   "versao": 4,
    "fim": true
   }
  },

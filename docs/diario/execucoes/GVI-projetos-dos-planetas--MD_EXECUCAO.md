@@ -20,7 +20,14 @@ Início 31/10/2026. Chat "Galáxia viva 2: projetos dentro dos planetas" (`local
 - [x] Contrato `docs/integracoes/secoes-dos-projetos.md`; Spider (`TREINAMENTO.md` 7.x) e Distilla (receita 16); memória `docs/memorias/2026-10-31--claude-code--gvi-projetos-dos-planetas.md`.
 - [x] Publicação: push na `main` (`050a7494`, Vercel) e deploy da API no Fly (`bash infra/deploy.sh`; `GET /sections` = 200 e `fleet.sections` com 19 itens no ar).
 
-## Conferência na tela (31/10, `next dev` na VPS por túnel, API do Fly já com as seções)
+## Rodada 2: estruturas vivas no chão (pedido do Gabriel, 31/10)
+"Deixa a visualização inteira de tudo sempre dentro da nossa identidade visual! ... quero tudo dentro do planeta, dentro da estrutura viva da narrativa, até as cidades ou prédios ou continentes... ALTO NÍVEL SEMPRE!"
+- [x] As seções saíram de cima do planeta e foram para o chão da superfície (giram com ela e recebem a mesma luz). A regra "lado do sol" caiu, porque o chão gira. Agora: núcleo = mais arquivos (região), anel de dentro (cidade ou complexo), borda (obra).
+- [x] Desenho provisório na paleta das superfícies (luzes de cidade, território, avenidas, prédios; teal e lavanda, multidões quentes), dentro do `CorpoEmNiveis` (motor-lod), para a arte da pirâmide cobrir sozinha. Lista do painel na mesma paleta.
+- [x] Brief novo à fábrica (substitui o das bases): img2img do recorte do próprio terreno, com o recorte de cada uma das 19 seções. Avisados a motor-lod, a máquina viva e os agentes-em-acao (que leem a posição dentro do chão que gira).
+- [x] VPS: `tsc` limpo, 76 testes. Tela: IOCUS em 1440 (região do Admin entre os domos); K2CON em 375 (Sistema de Parcerias sobre a cidadela central do terreno, obras tracejadas na borda).
+
+## Conferência na tela, rodada 1 (31/10, `next dev` na VPS por túnel, API do Fly já com as seções)
 - **1440:** IOCUS focado e aproximado mostra as 6 bases (Admin, App e WebApp, Backend, Site, Agente NFC, Admin no Android) e a lista "Seções do projeto" no painel; K2CON mostra o Sistema de Parcerias, Portal e API no lado do sol e as 4 frentes tracejadas no lado da noite.
 - **375:** a lista abre na gaveta, o detalhe de cada seção abre com o porquê; as 6 bases do IOCUS aparecem ao aproximar; sem rolagem lateral (largura 375).
 - Defeito achado e corrigido na conferência: na lista, a cor padrão vencia a cor do tipo (especificidade do CSS).

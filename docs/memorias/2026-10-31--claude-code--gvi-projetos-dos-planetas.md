@@ -5,11 +5,12 @@
 ## 1. Estado em uma tela
 - `painel.project_sections` em produção, com 19 seções dos 5 clientes (IOCUS: Admin, App e WebApp, Site, Backend, Agente NFC, Admin no Android; K2CON: Sistema de Parcerias, Portal, API e 4 frentes do contexto; Áurea: Plataforma, Admin, Estação, Academy; Via Permuta e FENSOR: uma frente cada, do contexto).
 - Agentes, execuções e eventos têm `section_id`; a frota marca por `metadata.section` (agente) ou `data.section` (evento).
-- A galáxia desenha as seções como bases na superfície do planeta (desenho provisório) e lista no painel do projeto focado. A arte vem da fábrica (brief enviado).
+- A galáxia desenha as seções no chão da superfície, como estruturas vivas (desenho provisório em luzes de cidade dentro do `CorpoEmNiveis`), e lista no painel do projeto focado. A arte vem da fábrica (brief de recorte do terreno enviado).
 
 ## 2. Decisões e o porquê
-- Bases **dentro** do planeta, não estações em órbita — o Gabriel pediu "os projetos Admin, WebApp e Site dentro do IOCUS"; as órbitas já são dos agentes.
-- Lado do sol = tem código; lado da noite = só no contexto — mostra o que existe e o que ainda é plano sem inventar.
+- Seções como **estruturas vivas no chão** (região, cidade, complexo, obra), nunca selos ou bolinhas — Gabriel, 31/10: "tudo dentro do planeta, dentro da estrutura viva da narrativa... ALTO NÍVEL SEMPRE", sempre na identidade visual. Elas moram no grupo que gira da superfície; por isso a posição não depende do sol (núcleo = mais arquivos, anéis na ordem fixa dos tipos) e a arte sai por img2img do recorte do próprio terreno.
+- (rodada 1, superada) Bases **dentro** do planeta, não estações em órbita — o Gabriel pediu "os projetos Admin, WebApp e Site dentro do IOCUS"; as órbitas já são dos agentes.
+- (rodada 1, superada) Lado do sol = tem código; lado da noite = só no contexto. Hoje: obra (sem código) no anel da borda.
 - Marcação retrocompatível por gatilho (metadata/data), sem mudar assinatura de função — nenhum agente antigo quebra.
 - Atividade medida nos 30 dias antes do último commit do repositório — o clone local pode estar parado.
 

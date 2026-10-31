@@ -51,26 +51,29 @@ describe('seções dos projetos na galáxia', () => {
     expect(iocus.secoes!.find((b) => b.s.slug === 'admin')!.corpo).toBe('secoes/iocus--admin');
   });
 
-  it('a mais ativa fica de frente para o sol e mais perto do centro; sem código vai para a noite', () => {
+  it('a maior seção é o núcleo; as outras no anel por tipo; a forma vem do tamanho; obra na borda', () => {
     const f = frota();
-    const lista = secoesNoPlaneta('iocus', f.secoes!, f.agentes, 80, 0);
-    const [primeira] = lista;
-    expect(primeira!.s.slug).toBe('app');
-    expect(primeira!.y).toBeCloseTo(0);
-    expect(primeira!.x).toBeGreaterThan(0);
+    const lista = secoesNoPlaneta('iocus', f.secoes!, f.agentes, 80);
+    const de = (slug: string) => lista.find((b) => b.s.slug === slug)!;
     const raio = (b: { x: number; y: number }) => Math.hypot(b.x, b.y);
-    const site = lista.find((b) => b.s.slug === 'site')!;
-    expect(raio(primeira!)).toBeLessThan(raio(site));
-    expect(primeira!.tamanho).toBeGreaterThan(site.tamanho);
-    for (const b of lista) expect(raio(b) + b.tamanho / 2).toBeLessThanOrEqual(40);
-    const k = secoesNoPlaneta('k2con', f.secoes!, [], 80, 0);
+    expect(de('admin').escala).toBe('regiao');
+    expect(raio(de('admin'))).toBeCloseTo(0);
+    expect(de('app').escala).toBe('cidade');
+    expect(de('site').escala).toBe('complexo');
+    // app vem antes de site na ordem dos tipos: começa no alto
+    expect(de('app').x).toBeCloseTo(0);
+    expect(de('app').y).toBeLessThan(0);
+    expect(de('site').y).toBeGreaterThan(0);
+    for (const b of lista) expect(raio(b) + b.tamanho / 2).toBeLessThanOrEqual(40 * 0.97);
+    const k = secoesNoPlaneta('k2con', f.secoes!, [], 80);
+    expect(k.find((b) => b.s.slug === 'sistema-de-parcerias')!.escala).toBe('regiao');
     const mkt = k.find((b) => b.s.slug === 'marketing')!;
-    expect(mkt.lado).toBe('noite');
-    expect(mkt.x).toBeLessThan(0);
-    expect(mkt.porque).toMatch(/noite/);
+    expect(mkt.escala).toBe('obra');
+    expect(raio(mkt)).toBeCloseTo(0.84 * 40);
+    expect(mkt.porque).toMatch(/borda/);
   });
 
-  it('marca a base onde o agente trabalha', () => {
+  it('marca a seção onde o agente trabalha', () => {
     const s = montarGalaxia(frota())[0]!;
     const admin = s.planetas.find((p) => p.chave === 'iocus')!.secoes!.find((b) => b.s.slug === 'admin')!;
     expect(admin.ativo).toBe(true);
