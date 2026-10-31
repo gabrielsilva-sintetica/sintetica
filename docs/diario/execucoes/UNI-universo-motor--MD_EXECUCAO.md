@@ -20,11 +20,14 @@ Branch `claude/universo-motor-2e8d36` (worktree `universo-motor-2e8d36`). Pedido
 - [x] 5. Rota `/universo`, item no menu, menu retrátil, foco por `?foco=` e `?ambiente=`.
 - [x] 6. Peças de arte (anel do portal, nebulosa de passagem).
 - [x] 7. Contrato `docs/integracoes/universo.md`.
-- [ ] 8. Publicar e conferir no ar em 1440 e 375 (ver "Estado").
-- [ ] 9. Memória em `docs/memorias/`.
+- [x] 8. Publicado e conferido no ar em 1440 e 375 (capturas na sessão).
+- [x] 9. Memória em `docs/memorias/2026-10-31--claude-code--universo-motor.md` e no índice de memória.
 
 ## Estado
-(atualizado ao fim)
+No ar em `https://sintetica-painel-olive.vercel.app/universo` (push na `main`, 31/10/2026). Conferido em 1440 e 375:
+- galáxia → mapa do Spider por zoom puro (`?foco=projeto:aprendizado-frontend`, roda no centro: `parado → entrando → parado/spider`), pela lista de portais (voo e travessia) e de volta por zoom para fora (`saindo → parado/galaxia`), com a URL registrando `?ambiente=` e `?foco=`;
+- `?ambiente=spider&foco=agente:spider` abre o mapa na estação do Spider; menu em barra retrátil acima do palco (recolhida no celular); `/` e `/spider` seguem iguais (testes de frota, galáxia e Spider passam: 96).
+Limites honestos: a conferência foi com o navegador do painel (800 px de painel, emulando 1440 e 375); a coreografia da travessia foi vista por estado (data-viagem) e por capturas antes e depois, não por vídeo. O typecheck tem erros que já existiam fora do Universo (ver "Para quem continuar").
 
 ## Para quem continuar
 - Ambiente novo: `docs/integracoes/universo.md` §8.
