@@ -70,3 +70,8 @@ Feito até aqui (2026-10-30):
 
 ## 2026-10-30 (23h30)
 - Antigravity (`agy` 1.4.12) instalado e logado na VPS com a conta do Gabriel; `agy -p` funciona. Não há mais bloqueio.
+
+## 2026-10-30 (23h50)
+- Agente da VPS: cache 1h e estado em disco (pedido do chat do cache, urgente). Backup noturno do banco no Drive (teste ok, 9,9 MB). Ferramentas nativas via apt.
+- NEGADO pelo classificador: `fly secrets set PAINEL_ROTINAS=off PAINEL_SPIDER=off` (mover agendadores do Fly para a VPS). Pendente de decisão do Gabriel; enquanto isso os agendadores seguem no Fly e desligados na VPS.
+- Não instalado ainda do catálogo: Ollama, faster-whisper, SearXNG, Crawl4AI, Uptime Kuma, restic para o Drive (binário instalado, falta repositório), runner do Actions, docling, recebedor de webhooks.

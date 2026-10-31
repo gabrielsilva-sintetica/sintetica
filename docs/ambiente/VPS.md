@@ -23,7 +23,14 @@ Regra: este arquivo diz QUEM, ONDE e COMO. Nunca o valor de senha, token ou chav
 | `varredura-saude.timer` | a cada 15 min: `scripts/eficiencia/varredura-de-saude.mjs --gravar --quieto` (sem IA; código de saída 1 e 2 são avisos, não falha). Log em `~/.a2a/varredura.log` |
 | `relatorio-custo.timer` | 07:00: `relatorio-de-custo.mjs --dias 7` para `~/.a2a/custo-ultimos-7-dias.md` |
 | `memoria-indexar.timer` | 04:00: `npm run memoria:indexar` do agente (embeddings) |
+| `backup-banco.timer` | 02:30: `pg_dump` (container `postgres:17` em rede host, conexão direta) dos schemas `painel` e `public` para `vps-backup/banco/` no Drive, guarda 14 dias. Primeiro teste: 9,9 MB |
 | `backup-drive.timer` | 03:00 Brasília: repositórios para `vps-backup/` no Drive (rclone, remote `sintetica-drive`) |
+
+## Agente do chat
+`painel-agente` com `AGENTE_CACHE_TTL=1h` (corrige o cache de 5 min do primeiro corte: cada conversa nova custava ~US$ 0,57 em vez de ~US$ 0,05) e `AGENTE_ESTADO_DIR=~/.sintetica/estado`; BASEs congeladas mantidas (`npm run base:build -- --manter-congelada`); base_sha igual ao do Fly.
+
+## Ferramentas nativas instaladas (apt)
+restic, prometheus-node-exporter (ativo), tesseract-ocr (+por), poppler-utils, ffmpeg, python3-venv/pip, psql 16 (o servidor é 17: dump pelo container postgres:17).
 
 ## Comando `vps`
 `~sintetica/bin/vps`: `status` (máquina, serviços, painel, Claude, timers, falhas), `logs <unidade>`, `reiniciar <unidade>`, `claude` (entra no tmux do Diretor), `custo`, `timers`. Env das rotinas sem IA: `~sintetica/.a2a/env` (600).
