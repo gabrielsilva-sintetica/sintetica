@@ -162,6 +162,15 @@ Navegador primeiro (decisão do Gabriel, 2026-10-28): as rotas de API saem mais 
 | `XAI_API_KEY` | planejada (sem uso) | — | ninguém hoje | rota de API do Grok Imagine (`grok-imagine-image`, `grok-imagine-video`), para lote muito grande |
 | `GEMINI_API_KEY` | planejada (sem uso no painel) | ambiente de quem roda o kit do front-end | `toolkits/geracao-de-imagens/gerar_imagem.py` | rota de API da Gemini; a rota usada é o Antigravity, sem chave |
 
+### MET — executor da fila da VPS (`services/executor-vps`, 31/10/2026)
+Valores em `~/.sintetica/executor-vps.env` da VPS (600, fora do Git). Só nomes aqui.
+
+| Nome | Estado | Onde vive | Quem lê | Para que serve |
+|---|---|---|---|---|
+| `EXECUTOR_FERRAMENTAS_CODIGO` | ativa; ampliação liberada pelo Gabriel ("Sim, liberar", 31/10) **ainda não aplicada** (o modo automático do Claude Code negou a escrita no env) | env do executor na VPS | `executor-vps` (tipo `codigo`, `--allowedTools`) | ferramentas do `claude -p` nos pedidos de código; a ampliação acrescenta `npm`, `npx`, `node`, `cargo`, `./gradlew`, `bash` e `docker` ao `git` (que já cobre o `git push`) |
+| `EXECUTOR_AGY_COMANDOS` | ativa (padrão no código) | env do executor ou padrão `git,ls,cat,node,npm,npx,python3` | `executor-vps` (tipo `front`) | binários que o agy roda sem tela (`command(<binário>)` em `permissions.allow`) |
+| `EXECUTOR_AGY_PERMISSAO` | planejada; depende do sim do Gabriel | env do executor | `executor-vps` (tipo `front`) | `toolPermission` do agy; `always-proceed` deixa o subagente de imagem gravar no worktree |
+
 ## Configurações que não são variáveis
 Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seção 3.
 
