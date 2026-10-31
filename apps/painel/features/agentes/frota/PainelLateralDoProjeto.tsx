@@ -7,7 +7,7 @@
 // últimas execuções. Pedido do Gabriel (31/10): "Ao clicar numa seção dentro do planeta tem que mostrar aquele projeto!".
 import React from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, ChevronLeft, MessageSquareText, Waypoints, X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, LocateFixed, MessageSquareText, Waypoints, X } from 'lucide-react';
 import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
 import {
   NOME_DO_PAPEL,
@@ -41,6 +41,7 @@ export function PainelLateralDoProjeto({
   aoFechar,
   secao = null,
   aoAbrirSecao,
+  aoIrAteSecao,
 }: {
   planeta: Planeta;
   frota: Frota;
@@ -50,10 +51,22 @@ export function PainelLateralDoProjeto({
   secao?: string | null;
   /** abre uma seção (ou volta ao projeto com null), sem mexer na câmera */
   aoAbrirSecao?: (corpo: string | null) => void;
+  /** "Ir até aqui": abre a seção e voa até a base dela, que chega inteira na tela */
+  aoIrAteSecao?: (corpo: string) => void;
 }) {
   const agentes = todosOsCorpos(planeta.luas).map((l) => l.a);
   const aberta = secao ? planeta.secoes?.find((b) => b.corpo === secao) ?? null : null;
-  if (aberta) return <PainelDaSecao b={aberta} planeta={planeta} frota={frota} aoFechar={aoFechar} aoVoltar={() => aoAbrirSecao?.(null)} />;
+  if (aberta)
+    return (
+      <PainelDaSecao
+        b={aberta}
+        planeta={planeta}
+        frota={frota}
+        aoFechar={aoFechar}
+        aoVoltar={() => aoAbrirSecao?.(null)}
+        aoIrAte={aoIrAteSecao ? () => aoIrAteSecao(aberta.corpo) : undefined}
+      />
+    );
 
   return (
     <aside className={estilos.painelLateral} aria-label={`Agentes do projeto ${planeta.nome}`}>
@@ -99,6 +112,17 @@ export function PainelLateralDoProjeto({
                     {b.s.execucoesAbertas ? ` · ${b.s.execucoesAbertas} em execução` : ''}
                   </span>
                 </button>
+                {aoIrAteSecao ? (
+                  <button
+                    type="button"
+                    className={estilosDasSecoes.irAteAqui}
+                    onClick={() => aoIrAteSecao(b.corpo)}
+                    aria-label={`Ir até a seção ${b.s.nome}`}
+                    title="Ir até aqui"
+                  >
+                    <LocateFixed size={14} aria-hidden="true" />
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -172,12 +196,14 @@ function PainelDaSecao({
   frota,
   aoFechar,
   aoVoltar,
+  aoIrAte,
 }: {
   b: SecaoNoPlaneta;
   planeta: Planeta;
   frota: Frota;
   aoFechar: () => void;
   aoVoltar: () => void;
+  aoIrAte?: () => void;
 }) {
   const s = b.s;
   const estado = estadoDaSecao(b);
@@ -227,6 +253,11 @@ function PainelDaSecao({
       </header>
 
       <div className={estilosDasSecoes.secaoRolagem}>
+        {aoIrAte ? (
+          <button type="button" className={estilosDasSecoes.irAteAquiLargo} onClick={aoIrAte}>
+            <LocateFixed size={14} aria-hidden="true" /> Ir até aqui
+          </button>
+        ) : null}
         <div className={estilos.cartaoTarefa} data-vazio={agora ? undefined : true}>
           <strong>Agora</strong>
           {agora ? (
