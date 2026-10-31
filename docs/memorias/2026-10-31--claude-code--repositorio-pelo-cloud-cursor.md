@@ -43,3 +43,9 @@ MD de execução `docs/diario/execucoes/RCC-repo-via-cloud-cursor--MD_EXECUCAO.m
 - Pool do banco: `painel.cache_leve` nas leituras pesadas (`spider_teia` 1,6 s → 20 ms), painel-api com 6 conexões; o modo transação do pooler quebra o sqlx (comandos preparados): não ligar.
 - Índice: `painel.repo_achar` / `achar_no_repo`, timer `indice-dos-repos` na VPS. BASE: lista `SOB_DEMANDA` em `services/agente/src/base-build.ts`.
 - Origin: codebase `gabriel-silva-sintetica1` na cursor-2 (9 repositórios; o `sintetica` está no Origin da cursor-1).
+
+## 8. Rodada 5
+- Orientação `modelos-por-tarefa`: Haiku lê (inclusive entregas do Cloud Cursor), Sonnet executa, Opus só no difícil. `condensar.ts` no agente.
+- cursor-1 na VPS: login da CLI em `/srv/sintetica/cursor-1-home` (com `.ssh` ligado ao do usuário), workers `vps1-*`; Grok VM: `grok-vm-*` (4 agentes). Não apagar logins: o Gabriel pediu.
+- Bots usam `a2a repo achar` e `a2a cursor ler|alterar`.
+- Comando ao Grok Machine pode ficar `done` sem resultado mesmo tendo sido feito: conferir o efeito.

@@ -3,7 +3,7 @@
 - **Data:** 2026-10-31 · **Agente:** claude-code · **Projeto/branch:** painel-a2a, `claude/gvi-agentes-visiveis-cc8724` (publicado na main)
 
 ## 1. Estado em uma tela
-- No ar: cada seção de planeta de cliente sabe quem trabalhou nela nas últimas 48 h (`project_sections.metadata.rastro`) e as últimas execuções da frota (`recent_runs`). O timer `rastros-das-secoes` (a cada 5 min) ainda não está instalado na VPS: a instalação foi barrada pelo classificador e espera o OK do Gabriel (comando no MD de execução).
+- No ar: cada seção de planeta de cliente sabe quem trabalhou nela nas últimas 48 h (`project_sections.metadata.rastro`) e as últimas execuções da frota (`recent_runs`). Renovado a cada 5 min pelo timer `rastros-das-secoes` da VPS (instalado em 31/10, 18:41, com o OK do Gabriel).
 - Na galáxia de `/`: commit há menos de 20 min = nave agindo na seção (Distilla nas telas, drone do Claude Code no resto); depois, rastro por 12 h (pegada no chão + nave apagada perto da obra, até 4 por seção); o foco diz quem, há quanto tempo e o que mudou.
 - Naves pela fábrica no índice do bucket `galaxia-lod`; só `pecas/nave-distilla-reconstruir` estava publicada em 31/10; as outras caem no catálogo até chegarem.
 

@@ -69,3 +69,13 @@ Próximo ato (atualizado): Gabriel decide o saldo da cursor-2 (nenhuma compra pe
 | 4 | BASE com referência sob demanda (`SOB_DEMANDA` em `base-build.ts`): 419.911 → 281.935 caracteres | no ar (`base_sha` 1ca5986c347f) |
 | — | Grok Machine: pedido de worker do Cursor na máquina dele com a cursor-1 (comando `f62003d6`) | enviado, sem resposta ainda |
 Números e comparativo: `docs/integracoes/cursor.md` §7b, §7c, §7d.
+
+## 6. Rodada 5 (31/10, noite)
+| O quê | Estado |
+|---|---|
+| Orientação `modelos-por-tarefa` gravada (`processo/07` regenerado) | feito |
+| Haiku condensa entregas longas (Cloud Cursor no Vega e no Distilla; `ler_conhecimento` com foco) | publicado |
+| `painel.uso_por_modelo` (migration 20261031235800) + checagem `modelos-por-tarefa` | aplicada, testes 53/53 |
+| Fallback final de `repo_pelo_cursor`: fila da VPS | publicado |
+| Workers da cursor-1 na VPS (`vps1-*`) e agentes do Grok Machine (`grok-vm-*`) | no ar; cofre `cursor-1` e `cursor-2` completados |
+| CLI: `a2a repo achar`, `a2a cursor ler|alterar|resumo` | testado (24 s), 82/82 testes |

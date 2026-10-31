@@ -30,11 +30,12 @@
 // O bot é sempre o A2A_AGENT_SLUG deste terminal (cada Grok Bot tem o seu). Escrita com o Supabase fora do ar vai
 // para a fila local (a2a fila reenviar).
 
+import { executarCursor, executarRepo } from './comandos-cursor.js';
 import fs from 'node:fs';
 import { ErroDeUso } from './dados.js';
 import { escrever, lerEntradaBase } from './comandos-dados.js';
 
-export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual', 'acesso', 'despachar', 'lotacao', 'spider', 'orientacao']);
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual', 'acesso', 'despachar', 'lotacao', 'spider', 'orientacao', 'repo', 'cursor']);
 
 const texto = (flags, nome) => {
   const v = flags[nome];
@@ -220,6 +221,10 @@ async function tempo(ctx, positional, flags) {
 
 export async function executarFrota(comando, positional, flags, ctx) {
   switch (comando) {
+    case 'repo':
+      return await executarRepo(ctx, positional, flags);
+    case 'cursor':
+      return await executarCursor(ctx, positional, flags);
     case 'metricas':
       return await metricas(ctx, flags);
     case 'worker':
