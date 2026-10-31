@@ -43,13 +43,18 @@ async function chamar(conta: ContaDoCursor, metodo: "GET" | "POST", caminho: str
   return { status: r.status, json, texto };
 }
 
-/** O texto que vai ao Cloud Agent: o modo, o método da Sintetica e o pedido. */
-export function promptDoAgente(modo: "ler" | "alterar", pedido: string): string {
+/** O texto que vai ao Cloud Agent: a árvore atual, o modo, o método da Sintetica e o pedido. A VM nasce do snapshot do
+ *  ambiente do Cursor, que pode estar atrás do GitHub (medido em 31/10: o agente leu a main antiga); o fetch traz o ref de verdade. */
+export function promptDoAgente(modo: "ler" | "alterar", pedido: string, ref = "main"): string {
+  const atual =
+    modo === "ler"
+      ? `Antes de tudo, rode: git fetch origin ${ref} && git checkout --detach FETCH_HEAD (a VM pode ter nascido de um snapshot antigo).`
+      : `Antes de tudo, rode: git fetch origin ${ref} && git reset --hard FETCH_HEAD na sua branch (a VM pode ter nascido de um snapshot antigo).`;
   const cabeca =
     modo === "ler"
       ? "SOMENTE LEITURA: não altere nem crie arquivo, não faça commit, branch nem push. Leia o que precisar no repositório (comece pelos MDs de cada pasta e pelo CLAUDE.md) e responda só o que o pedido pede, com caminhos e trechos curtos, em português."
       : "Trabalhe na branch que o Cursor criou para você, faça commit e push dela, sem abrir PR e sem tocar a main. Siga o CLAUDE.md da raiz e o MD da pasta que alterar. No fim, responda em português: o que mudou, arquivos, branch e commit.";
-  return `${cabeca}\n\nPEDIDO:\n${pedido}`;
+  return `${atual}\n${cabeca}\n\nPEDIDO:\n${pedido}`;
 }
 
 const repoUrl = (repo: string) => (/^https?:\/\//.test(repo) ? repo : `https://github.com/${repo}`);
@@ -183,7 +188,7 @@ export const CURSOR_CLOUD: ToolDef[] = [
     async executar(_ctx, a): Promise<ToolOutput> {
       const x = esquemaPedido.parse(a);
       const modo = x.modo ?? "ler";
-      const criado = await criarAgente({ nome: x.nome, repo: x.repo ?? REPO_PADRAO, ref: x.ref ?? "main", texto: promptDoAgente(modo, x.pedido) });
+      const criado = await criarAgente({ nome: x.nome, repo: x.repo ?? REPO_PADRAO, ref: x.ref ?? "main", texto: promptDoAgente(modo, x.pedido, x.ref ?? "main") });
       const fim = await esperar(criado, x.esperar_segundos ?? (modo === "ler" ? 150 : 0));
       const out = saida(fim, `repo_pelo_cursor:${modo}`);
       if (criado.recusas.length) (out.data as Record<string, unknown>).recusas = criado.recusas;

@@ -163,7 +163,8 @@ sequenceDiagram
 - **No painel (Vega, Distilla, Edwin):** `repo_pelo_cursor` e `ver_agente_cursor` (`services/agente/src/tools/cursor.ts`, no núcleo de ferramentas).
   - modo `ler` (padrão): o Cloud Agent recebe "SOMENTE LEITURA" na frente do pedido, lê na VM do Cursor e devolve só a resposta (`result` do run). A ferramenta espera até 150 s; o que passar disso se lê com `ver_agente_cursor`.
   - modo `alterar`: trabalha numa branch `cursor/…` com commit e push, `autoCreatePR: false`.
-  - Medido em 31/10 (cursor-1): "Leitura: pastas de services" `FINISHED` em 16,5 s.
+  - Medido em 31/10 (cursor-1): "Leitura: pastas de services" `FINISHED` em 16,5 s; pela ferramenta dentro do Fly, 21 s.
+  - **Armadilha (31/10):** a VM nasce do snapshot do ambiente do Cursor e pode estar atrás do GitHub (o agente leu a main antiga e disse que o L8 não existia). Por isso a ferramenta começa todo pedido com `git fetch origin <ref> && git checkout --detach FETCH_HEAD` (ler) ou `git reset --hard FETCH_HEAD` (alterar); com isso leu `df1280a7`, a main do momento, em 26 s. Na frota, ponha a mesma linha no começo do pedido.
 - **Contas, na ordem:** `cursor-2` (conta do Grok da Sintetica Solutions, 4x, prioritária; `CURSOR_API_KEY_SINTETICA`) e `cursor-1` (SuperGrok do Gabriel, reserva; `CURSOR_API_KEY`). A ferramenta passa sozinha para a próxima quando a anterior não tem chave ou responde 400 (Privacy Mode Legacy), 401, 402, 403, 429 ou 5xx; a resposta traz `conta` e, se houve, `recusas`.
 - **Na frota:** caminho A (API) ou C (CLI `agent`) da seção 1c, em modo leitura para contexto; Origin para fluxo de navegador.
 - **Spider:** orientação `repositorio-pelo-cloud-cursor` (lembrete em cada comando, detectores em mensagens e eventos, pergunta diária ao Grok Machine) e checagem `services/spider/checagens/repo-pelo-cursor.mjs` (conta, em 24 h, as voltas do Vega que leram repositório direto e as que foram pelo Cloud Cursor, pela função `painel.repo_pelo_cursor_uso`).

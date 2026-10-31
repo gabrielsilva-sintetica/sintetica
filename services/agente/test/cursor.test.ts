@@ -38,7 +38,8 @@ describe("repo pelo Cloud Cursor", () => {
     const corpo = chamadas[1]!.corpo as { autoCreatePR: boolean; repos: { url: string }[]; prompt: { text: string } };
     assert.equal(corpo.autoCreatePR, false);
     assert.equal(corpo.repos[0]!.url, "https://github.com/gabrielsilva-sintetica/sintetica");
-    assert.match(corpo.prompt.text, /^SOMENTE LEITURA/);
+    assert.match(corpo.prompt.text, /^Antes de tudo, rode: git fetch origin main && git checkout --detach FETCH_HEAD/);
+    assert.match(corpo.prompt.text, /SOMENTE LEITURA/);
   });
 
   it("erro que não é de conta (404) não tenta a outra", async () => {
@@ -73,5 +74,6 @@ describe("repo pelo Cloud Cursor", () => {
       assert.ok(NUCLEO_DE_FERRAMENTAS.has(n), n);
     }
     assert.doesNotMatch(promptDoAgente("alterar", "x"), /SOMENTE LEITURA/);
+    assert.match(promptDoAgente("alterar", "x", "feat/y"), /git fetch origin feat\/y && git reset --hard FETCH_HEAD/);
   });
 });
