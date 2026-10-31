@@ -74,3 +74,8 @@ Cada pedido sai de uma branch própria cortada da `main` (`vps/clientes-<nome>`)
 - `clientes.module.css`: classes `fichaBloco*` e `seloFonte`; animação curta de abertura e da seta, desligada em `prefers-reduced-motion`.
 - Testes: `npx tsc --noEmit` limpo; `vitest tests/unit/clientes.test.ts` 21/21.
 - Sem conferir: 1440 e 375 no dev server (a página do cliente precisa de login e API; não subi o dev server nesta passada).
+
+## e2e dos filtros no endereço e da Ficha no celular (branch vps/clientes-e2e-filtros, 31/10/2026)
+- `apps/painel/tests/e2e/clientes-filtros.spec.ts` + `playwright.clientes.config.ts` (`next dev` com `PAINEL_MOCK=1`, porta 19651; `/api/clients` por `page.route`). Caso 1: `/clientes?city=Nova Lima&tool=Omnibees` mostra só o Piemonte com os dois seletores marcados; trocar a ferramenta e depois limpar a cidade muda o endereço (`tool` troca, `city` sai) e a lista. Caso 2: Ficha em 375×812, blocos `<details>` abrem e fecham (ferramentas abre sozinho com até 4 itens, fontes com 6 vêm fechadas) e a dúvida de CNPJ (`role=note`) fica visível o tempo todo; sem rolagem horizontal.
+- Rodar: `cd apps/painel && npx playwright test -c tests/e2e/playwright.clientes.config.ts`. Resultado aqui: 2/2 passando (17,6 s); `npx tsc --noEmit` limpo.
+- Sem conferir: clique em link copiado com o app em produção (o e2e usa respostas simuladas da lista).

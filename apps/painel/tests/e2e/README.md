@@ -20,6 +20,7 @@ Precisa de Docker, Node 24 e do binário da API (`target/debug/painel-api`; se n
 | `apoio.ts` | login real, consulta ao banco da pilha (`sql`), semear projeto/packet, controle da API |
 | `chat-real.spec.ts` | B9-1 e B9-5: texto em pedaços, camada/ferramentas/custo, cartão de confirmação, aprovar e recusar mudam o estado na API, queda e retomada, parar, erro do agente, conversas |
 | `playwright.estouro.config.ts`, `estouro.spec.ts` | medidor de estouro de largura (375 e 768) em `/`, `/spider`, `/vega`, `/vega?aba=conexoes`; só `next dev` com `PAINEL_MOCK=1`, sem Docker nem pilha; `/` ganha uma frota de exemplo por `page.route` |
+| `playwright.clientes.config.ts`, `clientes-filtros.spec.ts` | filtro de cidade/ferramenta no endereço (`/clientes?city=&tool=`: lista, seletor marcado, troca muda a URL) e Ficha em 375 (blocos abrem/fecham, dúvida de CNPJ); `next dev` com `PAINEL_MOCK=1`, `/api/clients` por `page.route`; porta `PAINEL_CLIENTES_PORTA` (19651) |
 | `api-fora.spec.ts` | B9-2: API fora do ar = erro com "Tentar de novo" e nenhuma marca de demonstração (chat e as demais telas) |
 
 ## Conexões
