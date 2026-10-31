@@ -1559,7 +1559,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
             className={estilos.svg}
             data-nivel={nivelDeTexto}
             data-sem={semCamadas || undefined}
-            style={{ ['--inv' as string]: 1 / (escalaTela * Math.max(0.01, camRef.current.zoom)) }}
+            style={{ ['--inv' as string]: 1 / (escalaTela * Math.max(0.01, (toqueBaseRef.current ?? camRef.current).zoom)) }}
             role="group"
             aria-label="Galáxia dos agentes da Sintetica"
           >
@@ -1573,7 +1573,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
             </defs>
 
             {/* Grupo da câmera (a transformação vai direto do quadro de animação) */}
-            <g ref={camadaRef} className={estilos.camadaCorpos} transform={transformDaCamera(camRef.current, vista)}>
+            <g ref={camadaRef} className={estilos.camadaCorpos} transform={transformDaCamera(toqueBaseRef.current ?? camRef.current, vista)}>
               <ellipse cx={CX} cy={CY} rx={geo.aneis.central * geo.kx} ry={geo.aneis.central * geo.ky} className={estilos.orbita} />
               <ellipse cx={CX} cy={CY} rx={geo.planetas.rx} ry={geo.planetas.ry} className={`${estilos.orbita} ${estilos.orbitaDosPlanetas}`} />
               <ellipse cx={CX} cy={CY} rx={geo.cinturao.rx} ry={geo.cinturao.ry} className={`${estilos.orbita} ${estilos.cinturao}`} />
