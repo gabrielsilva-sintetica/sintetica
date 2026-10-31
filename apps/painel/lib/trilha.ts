@@ -34,6 +34,16 @@ export const TEMA_DA_GALAXIA: Faixa = { id: 'galaxia', nome: 'Tema da galáxia',
 /** Todas as faixas que o tocador sorteia: as da plataforma e o tema da galáxia. */
 export const TODAS_AS_FAIXAS: Faixa[] = [...TRILHAS, TEMA_DA_GALAXIA];
 
+/** Corte do passa-baixa: aberto (música plena) e fechado (abafada, como ouvida através do portal). */
+export const CORTE_ABERTO_HZ = 18000;
+export const CORTE_FECHADO_HZ = 400;
+
+/** Frequência de corte para o progresso (0–1) de `universo:aproximando`: cai em escala exponencial, que é como o ouvido sente. */
+export function frequenciaDoFiltro(progresso: number): number {
+  const p = Number.isFinite(progresso) ? Math.max(0, Math.min(1, progresso)) : 0;
+  return CORTE_ABERTO_HZ * Math.pow(CORTE_FECHADO_HZ / CORTE_ABERTO_HZ, p);
+}
+
 const CHAVE = 'sintetica:musica';
 const CHAVE_DO_VOLUME = 'sintetica:musica:volume';
 const TRANSICAO_MS = 3500;
@@ -113,13 +123,79 @@ function anotarNoHistorico(id: string, agora: number = Date.now()): void {
   }
 }
 
+/**
+ * Nível da música (0–1) a partir dos bytes do AnalyserNode (`getByteFrequencyData`), olhando só os graves e médios
+ * baixos, onde mora a batida. `pico` é a referência que se adapta ao volume da faixa (sobe na hora, desce devagar), de
+ * modo que `--batida` use a faixa toda de 0 a 1 mesmo com o volume baixo. Devolve o nível e o novo pico.
+ */
+export function nivelDaBatida(bytes: ArrayLike<number>, pico: number): { nivel: number; pico: number } {
+  const n = Math.min(bytes.length, 24);
+  if (n === 0) return { nivel: 0, pico };
+  let soma = 0;
+  for (let i = 0; i < n; i++) soma += bytes[i]! / 255;
+  const media = soma / n;
+  const novoPico = Math.max(0.12, media, pico * 0.995);
+  return { nivel: Math.max(0, Math.min(1, media / novoPico)), pico: novoPico };
+}
+
+function movimentoReduzido(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function escreverBatida(v: number): void {
+  if (typeof document !== 'undefined') document.documentElement.style.setProperty('--batida', v.toFixed(2));
+}
+
 class Trilha {
+  private analisador: AnalyserNode | null = null;
+  private bytes: Uint8Array<ArrayBuffer> | null = null;
+  private fontes = new WeakMap<HTMLAudioElement, MediaElementAudioSourceNode>();
+  private laco = 0;
+  private pico = 0.3;
   private tocando: HTMLAudioElement | null = null;
   private faixa: Faixa | null = null;
   private area: AreaDaTrilha = AREA_GERAL;
   private liberada = false;
   /** o rádio da galáxia está falando: a música desce para um terço */
   private abafada = false;
+  /** Web Audio: toda faixa passa por um passa-baixa que fecha conforme um portal do /universo se aproxima */
+  private ctx: AudioContext | null = null;
+  private filtro: BiquadFilterNode | null = null;
+
+  /** Fecha (progresso → 1) ou abre (0) o filtro, com suavização; sem Web Audio, nada acontece. */
+  aproximar(progresso: number): void {
+    const f = this.filtro;
+    if (!f || !this.ctx) return;
+    f.frequency.setTargetAtTime(frequenciaDoFiltro(progresso), this.ctx.currentTime, 0.25);
+  }
+
+  /** Cadeia única: faixa → passa-baixa → AnalyserNode (batida) → saída. */
+  private prepararFiltro(): void {
+    if (this.ctx || typeof AudioContext === 'undefined') return;
+    try {
+      this.ctx = new AudioContext();
+      this.filtro = this.ctx.createBiquadFilter();
+      this.filtro.type = 'lowpass';
+      this.filtro.Q.value = 0.8;
+      this.filtro.frequency.value = CORTE_ABERTO_HZ;
+      try {
+        this.analisador = this.ctx.createAnalyser();
+        this.analisador.fftSize = 256;
+        this.analisador.smoothingTimeConstant = 0.6;
+        this.bytes = new Uint8Array(this.analisador.frequencyBinCount);
+        this.filtro.connect(this.analisador);
+        this.analisador.connect(this.ctx.destination);
+      } catch {
+        // sem análise, --batida fica em 0; o filtro segue direto na saída
+        this.analisador = null;
+        this.bytes = null;
+        this.filtro.connect(this.ctx.destination);
+      }
+    } catch {
+      this.ctx = null;
+      this.filtro = null;
+    }
+  }
 
   private alvo(): number {
     return volumeDaMusica() * (this.abafada ? 0.3 : 1);
@@ -151,7 +227,29 @@ class Trilha {
   liberar(): void {
     if (this.liberada) return;
     this.liberada = true;
+    this.prepararFiltro();
+    if (this.ctx?.state === 'suspended') void this.ctx.resume().catch(() => undefined);
     this.aplicar();
+  }
+
+  private iniciarBatida(): void {
+    if (this.laco || !this.analisador || !this.bytes || movimentoReduzido()) return;
+    const analisador = this.analisador;
+    const bytes = this.bytes;
+    const passo = () => {
+      if (movimentoReduzido() || !this.tocando || this.tocando.paused) {
+        this.laco = 0;
+        escreverBatida(0);
+        return;
+      }
+      void this.ctx?.resume();
+      analisador.getByteFrequencyData(bytes);
+      const r = nivelDaBatida(bytes, this.pico);
+      this.pico = r.pico;
+      escreverBatida(r.nivel);
+      this.laco = requestAnimationFrame(passo);
+    };
+    this.laco = requestAnimationFrame(passo);
   }
 
   /** A área da tela mudou: se a faixa tocando não é de uma família dela, entra outra, em transição suave. */
@@ -173,6 +271,7 @@ class Trilha {
       this.desvanecer(this.tocando, () => undefined);
       this.tocando = null;
       this.faixa = null;
+      escreverBatida(0);
     }
     this.avisar();
   }
@@ -208,7 +307,19 @@ class Trilha {
 
   private trocarPara(faixa: Faixa): void {
     const antigo = this.tocando;
-    const novo = new Audio(faixa.arquivo);
+    const novo = new Audio();
+    // o Web Audio só entrega o som de arquivo de outra origem (Storage) se o pedido for CORS
+    if (this.ctx && /^https?:\/\//.test(faixa.arquivo)) novo.crossOrigin = 'anonymous';
+    novo.src = faixa.arquivo;
+    if (this.ctx && this.filtro) {
+      try {
+        const fonte = this.ctx.createMediaElementSource(novo);
+        fonte.connect(this.filtro);
+        this.fontes.set(novo, fonte);
+      } catch {
+        // sem o filtro, a faixa toca direto
+      }
+    }
     novo.preload = 'auto';
     novo.volume = 0;
     novo.addEventListener('ended', () => {
@@ -223,7 +334,10 @@ class Trilha {
     this.tocando = novo;
     this.faixa = faixa;
     void novo.play().then(
-      () => this.subir(novo),
+      () => {
+        this.subir(novo);
+        this.iniciarBatida();
+      },
       () => undefined,
     );
     this.desvanecer(antigo, () => undefined);
@@ -253,6 +367,11 @@ class Trilha {
       else {
         a.pause();
         a.src = '';
+        try {
+          this.fontes.get(a)?.disconnect();
+        } catch {
+          // já solta
+        }
         fim();
       }
     };

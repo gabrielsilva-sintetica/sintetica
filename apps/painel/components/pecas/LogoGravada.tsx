@@ -3,6 +3,7 @@
 // Serve para a logo da ferramenta no satélite do agente, a do Grok no casco da estação de batalha e a do projeto na
 // superfície do planeta. Logo colorida (Claude, Gemini) entra na paleta da galáxia; nítida em qualquer zoom.
 import React from 'react';
+import { DECODIFICAR_NA_HORA } from './decodificar';
 
 export const ID_DO_FILTRO = 'galaxia-gravacao';
 
@@ -47,7 +48,7 @@ export function LogoGravada({
   clipPath?: string;
 }) {
   return (
-    <image
+    <image {...DECODIFICAR_NA_HORA}
       href={href}
       x={cx - lado / 2}
       y={cy - lado / 2}

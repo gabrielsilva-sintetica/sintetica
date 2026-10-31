@@ -34,6 +34,14 @@ export async function escreverSujeito(cfg, sb, d, { log = () => {}, viaFila = cf
   return { sujeito: base, via: 'codigo', pedido };
 }
 
+/** Corpos que a própria fábrica já tem na fila dela (as 19 seções da frente 4): a máquina não duplica. */
+export function corposDaFabrica(cfg) {
+  try {
+    const f = JSON.parse(fs.readFileSync(path.join(cfg.raiz, 'assets-src/galaxia/pecas-gvi.json'), 'utf8'));
+    return new Set((f.pecas || []).map((p) => p.corpo).filter(Boolean));
+  } catch { return new Set(); }
+}
+
 function gravarEstado(cfg, estado) {
   fs.mkdirSync(cfg.pasta, { recursive: true });
   fs.writeFileSync(path.join(cfg.pasta, 'estado.json'), JSON.stringify(estado, null, 1));
@@ -98,7 +106,8 @@ export async function ciclo(cfg, deps, { seco = false, so = null } = {}) {
   const lista = desejados(f.projetos, f.secoes, f.catalogo);
   const cmp = comparar(lista, f.registros, f.indice, { refazerAbaixoDe: cfg.refazerAbaixoDe });
   // primeiro onde há agente trabalhando e mais commits no mês (a seção mais viva aparece antes)
-  const fila = [...cmp.criar, ...cmp.refazer].filter((d) => !so || d.corpo === so).sort((a, b) => (b.atividade || 0) - (a.atividade || 0));
+  const daFabrica = corposDaFabrica(cfg);
+  const fila = [...cmp.criar, ...cmp.refazer].filter((d) => !daFabrica.has(d.corpo)).filter((d) => !so || d.corpo === so).sort((a, b) => (b.atividade || 0) - (a.atividade || 0));
   const semFamilia = fila.filter((d) => !cfg.familias.includes(d.familia));
   const aFazer = fila.filter((d) => cfg.familias.includes(d.familia)).slice(0, cfg.porCiclo);
   const resumo = {

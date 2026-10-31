@@ -5,7 +5,8 @@
 // ao pairar ou focar (title e aria-label). Atalhos de jogo: Alt+1…3 viaja direto; Alt+H abre e recolhe o HUD.
 
 import { useEffect, useState } from 'react';
-import { tocarSom } from '../../lib/sons';
+import { tocarSom, zumbirAproximacao } from '../../lib/sons';
+import { EVENTO_DE_APROXIMACAO, type DetalheDaAproximacao } from '../../lib/universo/tipos';
 import { AMBIENTES, ambienteDaRota, ambienteDe, type AmbienteId } from '../../lib/viagem/ambientes';
 import { anfitriaoDeAmbientes, viagemAtiva, viajar } from '../../lib/viagem/barramento';
 
@@ -72,6 +73,22 @@ export function HudDeAmbientes({ pathname }: { pathname: string }) {
     return () => window.removeEventListener('sintetica:viagem', ao);
   }, []);
 
+  // aproximação de um portal: o glifo do ambiente de destino acende com a intensidade do progresso e o zumbido cresce junto
+  const [aprox, setAprox] = useState<{ id: AmbienteId; p: number } | null>(null);
+  useEffect(() => {
+    const ao = (e: Event) => {
+      const d = (e as CustomEvent<DetalheDaAproximacao>).detail;
+      if (!d) return;
+      zumbirAproximacao(d.progresso);
+      setAprox(d.progresso < 0.05 ? null : { id: d.portal.b.ambiente as AmbienteId, p: d.progresso });
+    };
+    window.addEventListener(EVENTO_DE_APROXIMACAO, ao);
+    return () => {
+      window.removeEventListener(EVENTO_DE_APROXIMACAO, ao);
+      zumbirAproximacao(0);
+    };
+  }, []);
+
   const alternar = () => {
     setAberto((a) => {
       const n = !a;
@@ -117,9 +134,10 @@ export function HudDeAmbientes({ pathname }: { pathname: string }) {
   const luz = atual.cor.join(',');
 
   return (
-    <div className="hud-amb" data-aberto={aberto ? '1' : '0'} data-viajando={viajando ? '1' : '0'} style={{ ['--hud-luz' as string]: luz }}>
+    <div className="hud-amb" data-aberto={aberto ? '1' : '0'} data-viajando={viajando ? '1' : '0'} style={{ ['--hud-luz' as string]: luz }} data-aproximando={aprox ? '1' : '0'}>
       <button type="button" className="hud-amb__disco" onClick={alternar} aria-expanded={aberto} aria-label={aberto ? 'Recolher ambientes' : 'Abrir ambientes (Alt+H)'} title={aberto ? 'Recolher (Alt+H)' : 'Ambientes (Alt+H)'} data-sem-som>
         <Glifo id={atual.id} />
+        {aprox ? <i className="hud-amb__aprox" style={{ ['--item-luz' as string]: ambienteDe(aprox.id)?.cor.join(','), ['--aprox' as string]: aprox.p }} /> : null}
         {foco ? <i className="hud-amb__foco" /> : null}
       </button>
       <div className="hud-amb__lista" role="group" aria-label="Viajar entre ambientes" hidden={!aberto}>
@@ -131,7 +149,8 @@ export function HudDeAmbientes({ pathname }: { pathname: string }) {
             aria-current={a.id === atual.id || a.id === daRota?.id ? 'page' : undefined}
             aria-label={`Viajar para ${a.nome} (Alt+${a.tecla})`}
             title={a.id === atual.id && foco ? `${a.nome}: ${foco}` : `${a.nome} (Alt+${a.tecla})`}
-            style={{ ['--item-luz' as string]: a.cor.join(',') }}
+            data-aproximando={aprox?.id === a.id ? '1' : undefined}
+            style={{ ['--item-luz' as string]: a.cor.join(','), ...(aprox?.id === a.id ? { ['--aprox' as string]: aprox.p } : {}) }}
             onClick={() => ir(a.id)}
             data-sem-som
           >

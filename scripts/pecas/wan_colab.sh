@@ -4,7 +4,8 @@
 #   MSYS_NO_PATHCONV=1 wsl -d Ubuntu -e bash -lc "bash /mnt/c/dev/Sintetica/scripts/pecas/wan_colab.sh <entrada.jpg> <saida.mp4>"
 # Variáveis (todas opcionais): WAN_PROMPT, WAN_LADO (480), WAN_FRAMES (49), WAN_PASSOS (25), WAN_ULTIMO (1), WAN_SEED (7),
 #   SESSAO (nome da sessão, padrão wan-pecas), MANTER=1 (não desliga a VM ao fim: gasta CU parada, use só em lote).
-# Depois: bash scripts/pecas/alfa.sh <saida.mp4> <peca>-loop.webm <lado> [limpeza.png|-] [corpo.png]
+# Depois: bash scripts/pecas/fundo_limpo.sh <saida.mp4> <limpo.mp4> <corpo.png> [limiar=20]
+#         bash scripts/pecas/alfa.sh <limpo.mp4> <peca>-loop.webm <lado> [limpeza.png|-] [corpo.png]
 set -euo pipefail
 ENT="$1"; SAI="$2"
 AQUI="$(cd "$(dirname "$0")" && pwd)"
