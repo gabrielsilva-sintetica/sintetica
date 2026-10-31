@@ -49,3 +49,9 @@ Branch `claude/app-windows-92b274` (chat "App Windows: programa instalável do P
 ## Estado
 - 31/10, ~01:50: T1 a T8 e T10 feitos; T9 falta só o 375. Versão instalada nesta máquina: 0.1.3; publicada: 0.1.4 (feita pela VPS). Pendências e como retomar: `docs/memorias/2026-10-31--claude-code--app-windows.md` (seções 3 e 4).
 - Pendências: cartão em 375; atualização 0.1.3 → 0.1.4 com a janela escondida; rótulo da toast ("Electron"); log ausente quando o app é aberto pelo instalador; alinhar com o chat do Android (`/api/app/versao` x `/app-config.json`).
+
+## Retomada na conta nova (31/10, ~01:40)
+- T11 Versão no ar: release pública `painel-a2a-desktop` = **0.1.4** (`latest.yml` e `latest/download` apontam para v0.1.4). Nesta máquina estava a 0.1.3, aberta escondida desde 01:24 (a checagem das 01:24 foi 18 s antes da 0.1.4 sair; a próxima seria em 4 h).
+- T12 Atualização automática **conferida**: fechei e abri o programa; em 10 s achou a 0.1.4, o diferencial falhou (cache do instalador antigo fora de sincronia com o blockmap) e caiu no download completo, instalou sozinho fora de foco; o `.exe` instalado passou a 0.1.4.
+- T13 Contrato comum com o Android fechado em `docs/integracoes/app-desktop-e-mobile.md` (seção 7 = situação de cada lado). Windows adotou a tabela de deep links do Android (`foco` → mapa, `galaxia`, `rota`; `abrir` sinônimo) e o título "Nova versão do Painel A2A"; `/app-config.json` lista o APK. Versão 0.1.5 para levar isso ao casco (build na VPS). Pedidos ao chat do Android enviados por mensagem.
+- T14 Botão "Baixar para Windows" em 1440 e 375: a conferir no ar depois do push.
