@@ -14,7 +14,7 @@ Regra: este arquivo diz QUEM, ONDE e COMO. Nunca o valor de senha, token ou chav
 ## O que roda (tudo sobe sozinho; unidades em `~sintetica/.config/systemd/user/`)
 | Unidade | O quê |
 |---|---|
-| `painel-api` | API Rust em 127.0.0.1:8080; `PAINEL_ROTINAS=off` e `PAINEL_SPIDER=off` (os agendadores continuam no Fly) |
+| `painel-api` | API Rust em 127.0.0.1:8080; agendadores das rotinas e do Spider ligados (desde 23h48) |
 | `painel-agente` | agente do chat (Node) em 127.0.0.1:8081 |
 | container `painel-proxy` | HTTPS público: https://srv2113244.hstgr.cloud (readyz 200, certificado válido) |
 | `spider.service` (sistema) | aplicação do Spider (`services/spider`), env em `/etc/spider/spider.env` (600) |
@@ -41,7 +41,7 @@ restic, prometheus-node-exporter (ativo), tesseract-ocr (+por), poppler-utils, f
 - Valores de ambiente: `~sintetica/.sintetica/painel-prod.env` (600, cópia do arquivo local fora do Git); nomes em `docs/ambiente/ENV_E_CHAVES.md`.
 
 ## Estado do corte (2026-10-30, 22h40)
-- **A Vercel aponta para a VPS**: `PAINEL_API_URL=https://srv2113244.hstgr.cloud` (publicado com `infra/deploy-web.sh`, alias sintetica-painel-olive.vercel.app). O Fly continua no ar como reserva e **é quem roda os agendadores** (rotinas do Vega e ciclo do Spider), que seguem desligados na VPS. Voltar para o Fly: `bash infra/deploy-web.sh` sem `PAINEL_API_URL`.
+- **A Vercel aponta para a VPS**: `PAINEL_API_URL=https://srv2113244.hstgr.cloud` (publicado com `infra/deploy-web.sh`, alias sintetica-painel-olive.vercel.app). O Fly continua no ar só como reserva (`PAINEL_ROTINAS=off` e `PAINEL_SPIDER=off` nos segredos do Fly desde 2026-10-30 23h47, v68). **Os agendadores (rotinas do Vega e ciclo do Spider) rodam na VPS.** Para devolver ao Fly: ligar de volta lá e pôr `PAINEL_ROTINAS=off PAINEL_SPIDER=off` na unidade `painel-api` da VPS. Voltar para o Fly: `bash infra/deploy-web.sh` sem `PAINEL_API_URL`.
 - **Banco:** a API da VPS usa a conexão **direta** do Postgres (`db.<ref>.supabase.co:5432`, IPv6, limite 60), em `~sintetica/.sintetica/vps-db-direta.env` (600). O pooler em modo sessão do Supabase tem `pool_size: 15` para todo mundo e estourava (`EMAXCONNSESSION`) com duas instâncias da API; a VPS fora do pooler resolveu (0 erros em 90 s).
 - Pool da API da VPS: `PAINEL_DB_POOL=12`. Variável nova na branch `feat/db-pool-env` (padrão 20, não mescla na main ainda; o binário da VPS foi compilado com ela. Se a VPS compilar da main, o pool volta a 20 fixo, o que a conexão direta suporta).
 
