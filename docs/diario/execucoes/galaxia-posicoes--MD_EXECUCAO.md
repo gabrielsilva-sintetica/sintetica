@@ -72,3 +72,10 @@ Cada pedido sai de branch própria cortada da `main` (`vps/galaxia-<nome>`), tes
    - Brief: o medidor de estouro (seção da receita do Spider §7.5) virou rotina manual; transformar em teste Playwright em `apps/painel/tests/e2e/` que abre `/`, `/spider`, `/vega` e `/vega?aba=conexoes` em 375 e 768 com `PAINEL_MOCK=1`, espera `[data-corpo]` quando houver e falha se algum elemento sair da largura sem recorte.
    - Evitar: rodar no computador do Gabriel (só VPS), screenshot como critério.
    - Teste: `npx playwright test tests/e2e/<arquivo>` na VPS.
+
+### Pedido VPS 3 — conexões sem buscar duas vezes (31/10/2026, branch `vps/galaxia-conexoes-cache`)
+- Causa: `useConexoesDosServicos` (galáxia) e `useConnections` (via `useResource`) chamavam `buscarConexoes` cada um por si; `useTarefasDosClientes` não é cache (só um intervalo próprio), então não havia padrão a copiar.
+- Feito: `apps/painel/features/conexoes/cache-de-conexoes.ts` (TTL 20 s, busca única em voo, `invalidarConexoes()`); a galáxia e a tela de Conexões leem por `buscarConexoesEmCache`; a galáxia segue revalidando a cada 60 s; "Verificar agora", salvar validade e "Tentar de novo" invalidam o cache antes de reler. `POST connections/{slug}/check` e o contrato da API intactos. `tests/unit/setup.ts` limpa o cache a cada teste.
+- Testes: `tests/unit/cache-de-conexoes.test.ts` (5 casos, novo). `npx vitest run` em cache-de-conexoes, galaxia-*, fluxos-operacao, alerta-de-chaves, telas: 8 arquivos, 153 testes passando. `npm run typecheck`: sem erros.
+- Sem conferir: suíte completa, navegação real galáxia ↔ `/vega?aba=conexoes`; `useAlertasDeChaves` continua com busca própria (10 min), fora do cache.
+
