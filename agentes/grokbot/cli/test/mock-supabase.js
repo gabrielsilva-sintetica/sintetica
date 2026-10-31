@@ -11,6 +11,7 @@ export const P_JSONB = new Set([
   'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
   'upsert_colab_job', 'list_colab_jobs', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar',
   'edwin_get', 'edwin_list', 'edwin_step', 'edwin_deliver',
+  'central_amostrar', 'central_resumo', 'central_pulso',
   'get_crm_proposal_version', 'step_crm_proposal_version', 'deliver_crm_proposal_content'
 ]);
 const NOMEADAS = {
@@ -278,6 +279,12 @@ export class MockSupabaseServer {
       case 'list_colab_jobs':
         return this._handleColab(func, body);
 
+      case 'central_amostrar':
+        return { amostras: 20, fila: 0, custo_hoje_usd: 0, cache_pct_hoje: 0 };
+      case 'central_resumo':
+        return { gerado_em: 'agora', janela_dias: body.dias, camadas: [{ camada: 'diretor', total: 2, online: 1, trabalhando: 1 }], diretores: [], fila: { na_fila: 1 }, vega: { hoje: { custo_usd: 1 } }, rotinas: [], contas: [], pulsos: [] };
+      case 'central_pulso':
+        return { slug: body.slug, resumo: body.resumo ?? null, execucoes: 1 };
       case 'edwin_get':
         return { id: body.id, status: 'no_diretor', audio_parts: [] };
       case 'edwin_list':

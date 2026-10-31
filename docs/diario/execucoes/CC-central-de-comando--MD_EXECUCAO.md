@@ -1,0 +1,63 @@
+# CC — Central de Comando: hierarquia viva e métricas de eficiência (MD de execução)
+
+```
+Branch:   claude/central-de-comando-c16b94   (worktree central-de-comando-c16b94)
+Chat:     "Central de Comando: hierarquia viva e métricas" (R12: o nome bate com o trabalho)
+Aberto:   2026-10-30, pedido do Gabriel via painel-clientes-crm (local_e41e077b → esta sessão)
+Dono:     Gabriel Silva
+```
+
+## RETOMADA (leia isto primeiro)
+- **Estado (30/10 21h, fim do dia no fuso do Gabriel):** tudo feito e **testado localmente**; branch `claude/central-de-comando-c16b94` commitada, com `origin/main` já mesclada, **e enviada ao GitHub** (só a branch). **Nada em produção ainda**: o modo automático negou `db push` (Production Deploy). Falta, nesta ordem, com a liberação do Gabriel: (1) aplicar a migration, (2) deploy do Fly, (3) push para a main (a Vercel publica), (4) mandar o pedido ao Grok Machine, (5) conferir no ar com captura e fechar.
+- **Comandos prontos** (de `C:\dev\Sintetica\.claude\worktrees\central-de-comando-c16b94`):
+  1. `set -a; . ~/.sintetica/painel-prod.env; set +a; npx supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL" --yes` (a dry-run mostrou só a `20261030320000_painel_central_de_comando.sql` pendente; aditiva e idempotente).
+  2. `git fetch origin && git merge origin/main` e então `unset FLY_API_TOKEN; bash infra/deploy.sh` (painel-api muda: rota `/central`).
+  3. `GH_TOKEN="$(gh auth token -u gabrielsilva-sintetica)" git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin claude/central-de-comando-c16b94:main` (fast-forward, depois do merge de origin/main).
+  4. Pedido ao Grok Machine: `a2a falar --agente grok-machine --intencao machine_job --texto "<instalar a CLI a2a da main e o cron */5 de a2a central amostrar; criar em Automações 'Nota do dia da Central de Comando' a cada 4 h; instruções em agentes/grokbot/rotinas/central_amostra.md e central_nota_do_dia.md>"` (ou pela tela do painel).
+- **Ler:** este MD; `apps/painel/features/comando/README.md`; `agentes/grokbot/rotinas/central_*.md`; `docs/memorias/2026-10-30--claude-code--central-de-comando.md`.
+- **Do not touch:** galáxia e frota, Edwin, CRM agêntico, `processo/05_METODO_DE_EFICIENCIA.md` e as funções do chat do Método de eficiência (a central só lê).
+
+## Pedido (resumo fiel)
+1. Reorganizar `/comando` de forma lógica e viva: agentes pela hierarquia (Sol, Diretores, Gerentes, Indústrias, Workers, Especialistas), métricas de eficiência e velocidade (custo e cache do Vega, latência por Diretor e ferramenta, saúde, rotinas, fila de comandos, cotas), aproveitando todas as conexões que já existem.
+2. Deixá-la viva por terceirização: tarefas recorrentes entregues aos Grok Machines (pelo `a2a` e pela fila `commands`) que atualizam a central e outras partes do painel sem gastar IA do Vega. O código e os Grok Bots fazem; o Vega só decide.
+3. Feito quando: central nova no ar, conferida, com métricas reais e ao menos duas atualizações automáticas feitas por Grok Machine/código funcionando.
+
+## Diagnóstico da página atual (`/comando`, features/comando)
+- Lista **plana** de todos os agentes (sem camada), execuções ativas, fila de decisão, custo do dia e feed ao vivo. Não mostra camada, latência, cache, rotinas, cotas, saúde, nem de onde vêm as atualizações.
+- Os dados da frota por camada já existem (`GET fleet` → `AgenteDaFrota.camada`, `execucao`, `ultimaMensagem`), a velocidade já existe (`GET metrics/speed`), custo por dia já existe (`GET usage?group=day`), rotinas (`GET routines`), contas (`GET accounts`), comandos (`GET commands`). Falta **a latência por Diretor**, **o cache e as chamadas frias por dia e por modelo**, **a fila por estado e idade**, **a série no tempo** (não há histórico de nada: só o agora) e **o registro do que roda sozinho**.
+
+## Desenho da nova página (proposta, implementada em T5)
+Ordem de cima para baixo, uma pergunta por seção (cada uma com rótulo `[NN · Nome]` do padrão da casa):
+0. **Faixa de estado** (herói enxuto): título, chip do fluxo ao vivo, chip de saúde ("sem achados" ou "N achados"), "atualizado há X" e o placar de 5 números: custo do dia, cache, agentes online/total, fila de comandos, decisões pendentes.
+1. **[01 · Decisões]** só aparece com pendência (o aval vem primeiro). Sem pendência, vira uma linha no placar.
+2. **[02 · Hierarquia]** "A cadeia de comando": uma faixa por camada, na ordem Sol → Diretores → Gerentes → Indústrias → Workers, e os Especialistas ao lado (fora da hierarquia). Cada faixa: nome da camada (do Manual de Bordo, com a narrativa), contagem online/trabalhando/offline, **latência mediana** (Diretores: do pedido ao concluído; as outras: tempo desde o último sinal) e os cartões dos agentes (ícone, nome, estado, o que executa agora, "visto há X"). Clique no agente abre a conversa/ficha da galáxia (`/agentes`).
+3. **[03 · Eficiência]** grade de painéis: custo e cache do Vega (7 dias, chamadas frias, modelos), latência por Diretor e por ferramenta (p50 e p90), velocidade de entrega (lead time, ritmo por dia), fila de comandos (por estado, mais antigo parado), rotinas do Vega (próxima, última, status), cotas das contas (ativa/limite/volta quando).
+4. **[04 · Rodando sozinho]** as tarefas recorrentes terceirizadas: nome, quem executa (Grok Machine ou código), de quanto em quanto tempo, última vez (há X, com sucesso ou erro), próxima, e o resumo do último resultado. Mais a **nota do dia** escrita pelo Grok Machine.
+5. **[05 · Execuções e ao vivo]** execuções ativas e o feed de eventos (o que já existia, mantido).
+Celular: as faixas empilham, os painéis viram coluna única.
+
+## Terceirização (desenho)
+- **Tabelas novas** (aditivas): `painel.central_pulsos` (uma linha por tarefa recorrente: slug, título, descrição, executor, intervalo, última e próxima execução, estado, resumo, dados) e `painel.central_amostras` (série no tempo: instante, métrica, chave, valor).
+- **Função SQL `painel.central_amostrar()`**: SQL puro, sem IA. Mede o agora (fila por estado, idade do comando mais antigo parado, agentes por camada e estado, latência p50 por Diretor em 24 h, custo e cache do dia no `llm_usage`, rotinas atrasadas) e grava as amostras e o pulso. **`central_resumo(dias)`** devolve tudo à tela de uma vez (o que é do agora calcula na hora; o histórico vem das amostras).
+- **CLI `a2a central`** (`amostrar`, `ver`, `nota`): chama as funções por RPC, como o resto do CLI. Quem agenda é o **Grok Machine** (rotina `central_*.md`, comando pronto pela fila). O Grok Machine só gasta IA na **nota do dia** (a cota dele, não a do Vega); a amostra é código.
+- O Vega ganha só a leitura (a ferramenta `ver_frota` e afins continuam; a central lê as mesmas tabelas).
+- **Integração com o chat "Método de eficiência"** (sem duplicar): `central_resumo` chama `saude_varredura()` e `spider_teia()` **se existirem** (`to_regprocedure`) e só embute o resultado; nada é recriado aqui.
+
+## Tópicos (marcar a cada conclusão)
+| # | Tópico | Estado |
+|---|---|---|
+| T0 | Ato 1: MD, leitura, proposta | **feito** |
+| T1 | Migration `20261030320000_painel_central_de_comando.sql` + `supabase/tests/central.sql` | **feito local** (central.sql ok; `verifica.sql` ajustado: 47 tabelas, 46 com RLS, 3 funções novas; ainda falham `service_role_so_executa` e `gatilhos_de_aviso_15` por funções/gatilhos de outras branches (Propostas, CRM agêntico), não da central). Não aplicada em produção |
+| T2 | Rota `GET /v1/painel/central` e `/v1/interno/central` (`rotas/central.rs`) + `tests/central.rs` | **feito local** (1 teste de integração passou) |
+| T3 | CLI `a2a central amostrar|ver|nota|pulso` (`comandos-central.js`) + 4 testes e mock | **feito** (73 testes do CLI passam) |
+| T4 | Rotinas `central_amostra.md` (cron por código, instalado e vigiado pelo Grok Machine) e `central_nota_do_dia.md` (Grok, a cada 4 h) | **feito (texto)**; comandos prontos ao Grok Machine depois do deploy |
+| T5 | Front: `features/comando/` (central.ts, Hierarquia, PainelDeEficiencia, RodandoSozinho, CSS) e `comando/page.tsx` reescrita | **feito local**: typecheck limpo, vitest 477/477 (4 testes antigos atualizados ao novo desenho), conferido no navegador em desktop e celular com a API local e dados de teste; **falta conferir no ar** |
+| T6 | Testes da branch, merge, push, deploy (backend muda), captura no ar | **testes feitos** (bateria SQL local inteira, cargo test do painel-api inteiro menos 1 teste antigo de `usage` que depende do horário, CLI 73, vitest 477); merge de `origin/main` feito; **push da branch feito; migration, deploy e main aguardam liberação do Gabriel** |
+| T7 | READMEs e memória `docs/memorias/` | **feito** (READMEs de features/comando, rotinas, CLI, painel-api, supabase/tests, features; contrato em `docs/integracoes/painel-api.md`; memória do dia) |
+
+## Registro de execução
+- 30/10: MD criado; leituras feitas; proposta escrita. Alinhando com o chat "Método de eficiência" (`local_c1a69997`) o que a central lê.
+- 30/10 (noite): T1 a T5 e T7 prontos; bateria local verde. O chat do Edwin respondeu que `saude_varredura`/`spider_teia` não são dele: eram do chat do Método de eficiência, e a migration dele já está na main e **aplicada em produção** (a dry-run do `db push` mostrou só a minha pendente). Integração feita sem recriar: `central_resumo` embute `saude_varredura()` (jsonb `{resumo, achados[]}`) e `spider_teia(24)` quando existem; a amostra conta os achados alerta e aviso; com a varredura, ela é a fonte dos sinais de atenção da tela.
+- 30/10 (noite): `verifica.sql` somou as duas tabelas (49 tabelas, 48 com RLS) e as três funções novas; `run_local.sh` aceita `NAME` e `PORT` (duas sessões rodando juntas se derrubavam).
+- 30/10 (noite): **bloqueio:** o modo automático negou `db push` em produção ("Production Deploy"). Branch enviada ao GitHub; aguardando o Gabriel liberar os passos 1 a 3 da RETOMADA.
+- 31/10 00h (liberação do Gabriel: "Libero tudo"): migration **aplicada em produção** (renumerada para `20261030320000`: a `310000` já era de `painel_pesquisa_pela_frota`; o `db push` pedia o arquivo `20261030301000` de outro chat, resolvido com placeholder local sem commit). Primeira `central_amostrar` real gravou 32 amostras. Registro `INFRA-CC-001`. Próximo: deploy do Fly, push na main, pedido ao Grok Machine, conferir no ar.
