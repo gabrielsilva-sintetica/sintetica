@@ -1,0 +1,37 @@
+# Galáxia: posições com porquê — MD de execução
+
+- **Pedido (Gabriel, 2026-10-30):** "nas constelações, os posicionamentos precisam fazer sentido; os planetas de clientes precisam ter um tipo de localização lógica; as estações de agentes uma localização que faz sentido também; cada lugar tem que ter um porquê, não é pra ser aleatório [...] as naves, os rádios, as interconexões".
+- **Branch:** `claude/galaxia-posicoes-56cfa1` (sessão filha da C4). **Critério escrito:** `apps/painel/features/agentes/frota/POSICOES.md`.
+
+## 1. Como era (mapa do que nascia de onde)
+Tudo em `features/agentes/frota/galaxia.ts` (`montarGalaxia`):
+- Centrais: ordem fixa por papel, a partir de -135°, sem relação com a sede.
+- Planetas: com agente primeiro, depois **ordem alfabética**, espalhados por igual (`vagasNaOrbita`); a sede e os especialistas ocupavam cantos sem que os planetas soubessem.
+- Estações do Vega: nos dois maiores vãos entre centrais (geometria pura).
+- Luas: ângulo inicial = fatia + `hash(slug) % 30` e volta = `50 + hash % 50` (pseudo-sorteio por slug).
+- Nave: tamanho `[16,20,24][i % 3]` por índice da rota.
+- Fixos e coerentes já: sol no centro, sede no canto oposto aos especialistas, especialistas em leque, linhas de comando (pai → projeto), naves só com tráfego e no sentido dos dados.
+
+## 2. O que mudou (cada posição agora vem de um dado e leva o `porque`)
+1. **VEGA Retro de frente para a sede** (atualiza o painel; a sede é o painel): o anel dos centrais gira para isso.
+2. **Planeta com trabalho do lado de quem o comanda** (direção média dos centrais com linha de comando até ele); **sem agente na fila do Task Giver** no cinturão, **mais tarefas em aberto primeiro** (`tasks.open` de `GET clients`, hook novo `useTarefasDosClientes`). Sem o dado, ordem alfabética dita no cartão.
+3. **Cantos reservados**: nenhum planeta de cliente cai onde moram a sede e os especialistas.
+4. **Estações do Vega no vão entre planetas**, onde há tráfego; reserva nos maiores vãos.
+5. **Estações da Sintetica**: interno junto da sede, produto mais perto do Vega, por nome.
+6. **Luas**: começam no alto, ordem por camada e nome, volta pelo peso do corpo (worker 45 s, gerente 75 s, indústria 100 s, estação 130 s), não pelo estado (mudaria o giro no meio da tela) nem por hash.
+7. **Nave** cresce com o nº de agentes do destino.
+8. **Porquê visível**: campo `porque` em cada corpo; "Por que aqui" no cartão, "Por que fica aqui" no painel do projeto e nos `<title>`.
+
+## 3. Achados de dado (ditos, não escondidos)
+- Todos os clientes têm o **mesmo** `created_at` (importação de 2026-10-28 22:31:49): não dá para ordenar por chegada; por isso a fila usa tarefas em aberto.
+- Hoje só a Áurea tem agente trabalhando; os outros 4 clientes ativos ficam no cinturão. Prospects do CRM sem projeto não aparecem (sem trabalho deles na frota).
+- A ordem dos diretores centrais continua fixa por papel (decisão de desenho, não de dado). Está dito no `POSICOES.md`.
+
+## 4. Conferência
+- Tela com dado real (o Fly respondeu 502 durante a sessão; o espelho local serviu a cópia real da frota e dos clientes capturada às ~21h): paisagem 1440 e retrato 375 conferidos, cartão do Task Giver, painel da Áurea e do K2CON, títulos das estações do Vega.
+- Testes: `tests/unit/galaxia-posicoes.test.ts` (13: determinismo sem `Math.random`, Retro×sede, comandante×planeta, fila por tarefas, sem carteira, cantos, relés, interno×produto, porquê em todo corpo, luas, vagas); `frota.test.tsx`, `galaxia-antigravity.test.tsx` e o resto da suíte do painel passam (500). Falham 2 testes do `SubagenteCard` só porque o ambiente local resolve `@painel/vega` da `main` antiga (junção de `node_modules`); não são desta mudança.
+- Não conferido: a tela em produção (sem login no navegador do app).
+
+## 5. Como continuar
+- Quando um cliente novo ganhar agente, o planeta sobe da fila para o anel de trabalho do lado do diretor dele sem mudar código.
+- Se o Gabriel quiser que a ordem dos diretores centrais também venha de dado, dizer qual dado (hoje não há).

@@ -27,6 +27,7 @@ import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissao
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
 import { CeuDaGalaxia } from './CeuDaGalaxia';
+import { useTarefasDosClientes } from './useTarefasDosClientes';
 import estilos from './galaxia.module.css';
 import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
@@ -256,6 +257,7 @@ function especialistaComoPlaneta(e: Especialista): Planeta {
     fluxo: null,
     peca: e.peca,
     forma: 'estacao',
+    porque: e.porque,
   };
 }
 
@@ -273,7 +275,8 @@ function EstacaoEmHomologacao({ e, apagado }: { e: Especialista; apagado: boolea
       role="img"
       aria-label={`${e.nome}: ${e.narrativa ?? 'especialista'}${candidato ? ', em homologação' : ''}`}
     >
-      <title>{`${e.nome}${e.narrativa ? ` · ${e.narrativa}` : ''}${candidato ? ' (em homologação)' : ''}`}</title>
+      <title>{`${e.nome}${e.narrativa ? ` · ${e.narrativa}` : ''}${candidato ? ' (em homologação)' : ''}
+${e.porque}`}</title>
       <circle r={e.tamanho / 2 + 5} className={estilos.anelDeHomologacao} />
       <PecaNoSvg id={e.peca} x={-e.tamanho / 2} y={-e.tamanho / 2} largura={e.tamanho} className={estilos.sprite} parada />
       <text y={e.tamanho / 2 + 14} className={estilos.nomeDaLua}>
@@ -339,7 +342,8 @@ function PlanetaDoProjeto({
           }
         }}
       >
-        <title>{p.vazio ? `${p.nome} · ainda sem agente` : `${p.nome} · ${quantos} agentes`}</title>
+        <title>{`${p.vazio ? `${p.nome} · ainda sem agente` : `${p.nome} · ${quantos} agentes`}
+${p.porque}`}</title>
         <AreaDeToque minimo={p.tamanho / 2} />
         {p.ativo || focado ? <circle r={p.tamanho / 2 + 10} className={estilos.halo} /> : null}
         <PecaNoSvg
@@ -384,6 +388,7 @@ function sedeComoPlaneta(sede: Sede): Planeta {
     fluxo: sede.fluxo,
     peca: 'sede-sintetica' as Planeta['peca'],
     forma: 'estacao',
+    porque: sede.porque,
   };
 }
 
@@ -458,7 +463,8 @@ function SedeDaSintetica({
           }
         }}
       >
-        <title>{`Sede da Sintetica · ${sede.nome} · ${quantos} agentes`}</title>
+        <title>{`Sede da Sintetica · ${sede.nome} · ${quantos} agentes
+${sede.porque}`}</title>
         <AreaDeToque minimo={sede.tamanho / 2} />
         {sede.ativo || focado ? <circle r={sede.tamanho / 2 + 8} className={estilos.halo} /> : null}
         <PecaNoSvg id="sede-sintetica" x={-sede.tamanho / OCUPA / 2} y={-sede.tamanho / OCUPA / 2} largura={sede.tamanho / OCUPA} parada={!focado && !sede.ativo} />
@@ -536,7 +542,9 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     const doManual = (manual?.itens ?? []).filter((i) => i.camada === 'agente');
     return doManual.length ? doManual.map((i) => ({ slug: i.slug, nome: i.nome, narrativa: i.narrativa, status: i.status })) : ESPECIALISTAS_PADRAO;
   }, [manual]);
-  const sistemas = useMemo(() => montarGalaxia(frota, formato, Date.now(), fichasDeEspecialistas), [frota, formato, fichasDeEspecialistas]);
+  // tarefas em aberto de cada cliente (a fila do Task Giver); sem a carteira, a fila segue o nome e o cartão diz isso
+  const tarefasAbertas = useTarefasDosClientes();
+  const sistemas = useMemo(() => montarGalaxia(frota, formato, Date.now(), fichasDeEspecialistas, { tarefasAbertas }), [frota, formato, fichasDeEspecialistas, tarefasAbertas]);
   const [indice, setIndice] = useState(0);
   const [foco, setFoco] = useState<string | null>(null);
   const [modoMapa, setModoMapa] = useState(false);
@@ -612,6 +620,16 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     ];
   }, [spiderNoCinturao, teiaDoSpider, s]);
   const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
+  // o porquê do lugar de cada agente e de cada diretor central (o cartão mostra)
+  const porqueDoAgente = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const c of s.comandos) {
+      m.set(c.a.slug, c.porque);
+      for (const l of todosOsCorpos(c.luas)) m.set(l.a.slug, l.porque);
+    }
+    for (const corpo of [...s.planetas, ...(s.especialistas ?? []), ...(s.sede ? [s.sede] : [])]) for (const l of todosOsCorpos(corpo.luas)) m.set(l.a.slug, l.porque);
+    return m;
+  }, [s]);
   const planetaFocado = foco ? planetaPorChave.get(foco) ?? null : null;
   const nivelDeDetalhe = useMemo(
     () => ({
@@ -1065,8 +1083,8 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                 // ida: o pedido sai da estação do Vega para o planeta; volta: o resultado volta do planeta para a estação
                 const [de, para] = p.fluxo === 'volta' ? [{ x: p.x, y: p.y }, { x: e.x, y: e.y }] : [{ x: e.x, y: e.y }, { x: p.x, y: p.y }];
                 const caminho = `M ${de.x} ${de.y} Q ${mx} ${my} ${para.x} ${para.y}`;
-                const tamanhosNave = [16, 20, 24];
-                const tamNave = tamanhosNave[i % 3]!;
+                // a nave cresce com o que o destino tem de agentes trabalhando (16 a 24), não por sorteio nem por índice
+                const tamNave = 16 + Math.min(8, todosOsCorpos(p.luas).length * 2);
 
                 return (
                   <g
@@ -1146,7 +1164,8 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
                 onMouseEnter={() => vozDoCorpo(e.id, 'pairarVega')}
                 onMouseLeave={sairDaVoz}
               >
-                <title>{`Estação de comando do Vega · naves para ${e.destinos.length} planeta${e.destinos.length === 1 ? '' : 's'}`}</title>
+                <title>{`Estação de comando do Vega · naves para ${e.destinos.length} planeta${e.destinos.length === 1 ? '' : 's'}
+${e.porque}`}</title>
                 <PecaNoSvg id="estacao-vega" x={-46} y={-46} largura={92} className={estilos.videoLoop} />
               </g>
             ))}
@@ -1303,6 +1322,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             containerRef={containerRef}
             aoConversar={cartaoAtivo.fixo ? () => abrirConversaCom(cartaoAtivo.a, frota) : undefined}
             aoFechar={cartaoAtivo.fixo ? () => setCartaoAtivo(null) : undefined}
+            porque={porqueDoAgente.get(cartaoAtivo.a.slug) ?? null}
             radio={radio && radio.t.slug === cartaoAtivo.a.slug ? radio : null}
             dicaDoRadio={zoom < ZOOM_DO_RADIO ? `Chegue a ${ZOOM_DO_RADIO}x de zoom para ouvir o rádio dele` : null}
           />
