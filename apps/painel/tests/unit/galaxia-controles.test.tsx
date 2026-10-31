@@ -8,6 +8,7 @@ import { PainelLateralDoProjeto } from '../../features/agentes/frota/PainelLater
 import { GrupoRetratil } from '../../features/agentes/frota/HudDaGalaxia';
 import { mapearFrota } from '../../features/agentes/frota/frota-api';
 import { montarGalaxia } from '../../features/agentes/frota/galaxia';
+import { buscarNaGalaxia, corposDoSistema } from '../../features/agentes/frota/busca-galaxia';
 
 const FROTA = mapearFrota({
   items: [
@@ -102,5 +103,40 @@ describe('Ver no mapa do Spider', () => {
     render(<PainelLateralDoProjeto planeta={planeta} frota={FROTA} aoFechar={() => undefined} />);
     const link = screen.getByRole('link', { name: /Ver no mapa do Spider/ });
     expect(link.getAttribute('href')).toBe('/spider?foco=sintetica');
+  });
+});
+
+describe('busca das estações de serviço pelo estado da conexão', () => {
+  const FROTA_COM_SEDE = mapearFrota({
+    items: [
+      { slug: 'grok-task-giver', kind: 'grok_bot', name: 'Task Giver', role: 'task_giver', status: 'online' },
+      {
+        slug: 'painel-cc', kind: 'claude_code', name: 'Claude Code · Painel', role: 'hosted', camada: 'gerente', status: 'busy',
+        parent: { slug: 'grok-task-giver', name: 'Task Giver', role: 'task_giver' }, project: { slug: 'painel-a2a', name: 'Painel A2A' },
+      },
+    ],
+    projects: [{ slug: 'painel-a2a', name: 'Painel A2A', kind: 'internal' }],
+  });
+  const [sistema] = montarGalaxia(FROTA_COM_SEDE);
+  const conexoes = new Map([
+    ['supabase', { status: 'ok' as const, latenciaMs: 39, verificadoEm: null }],
+    ['fly', { status: 'down' as const, latenciaMs: null, verificadoEm: null }],
+    ['vercel', { status: 'degraded' as const, latenciaMs: 1200, verificadoEm: null }],
+  ]);
+  const corpos = corposDoSistema(sistema!, conexoes);
+
+  it('o sub leva o estado e a latência', () => {
+    expect(corpos.find((c) => c.id === 'servico:supabase')?.sub).toMatch(/^Estação da sede · ok · 39 ms/);
+  });
+
+  it('"caído" e "degradado" acham a estação com problema', () => {
+    expect(buscarNaGalaxia(corpos, 'caído').map((a) => a.id)).toEqual(['servico:fly']);
+    expect(buscarNaGalaxia(corpos, 'caido').map((a) => a.id)).toEqual(['servico:fly']);
+    expect(buscarNaGalaxia(corpos, 'degradado').map((a) => a.id)).toEqual(['servico:vercel']);
+  });
+
+  it('sem as conexões carregadas, o sub fica como era', () => {
+    const sem = corposDoSistema(sistema!).find((c) => c.id === 'servico:fly');
+    expect(sem?.sub).toMatch(/^Estação da sede · API do painel/);
   });
 });
