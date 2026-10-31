@@ -1,5 +1,6 @@
 // Utilidades pequenas: log em linhas JSON, tempo em Brasília, pausa, hash curto, cliente RPC do schema `painel`.
 import { createHash } from 'node:crypto';
+import { execFile } from 'node:child_process';
 
 /** Uma linha JSON por evento (o systemd e o Docker guardam; `journalctl -u spider -f`). */
 export function log(nivel, mensagem, extra = {}) {
@@ -56,4 +57,21 @@ export function criarRpc(cfg, fetchImpl = fetch) {
     }
     return dados;
   };
+}
+
+/** Roda um programa sem shell e devolve { codigo, saida, erro, ms } (nunca rejeita; estouro de tempo vira codigo 124). */
+export function rodar(cmd, args = [], { cwd, timeoutMs = 120_000, env, entrada } = {}) {
+  return new Promise((resolve) => {
+    const inicio = Date.now();
+    const filho = execFile(cmd, args, { cwd, timeout: timeoutMs, env: env ?? process.env, maxBuffer: 32 * 1024 * 1024, windowsHide: true }, (e, saida, erro) => {
+      const codigo = e ? (e.killed ? 124 : typeof e.code === 'number' ? e.code : 1) : 0;
+      resolve({ codigo, saida: String(saida ?? ''), erro: String(erro ?? (e && !e.killed ? e.message : '')), ms: Date.now() - inicio });
+    });
+    if (entrada !== undefined) { filho.stdin?.end(entrada); }
+  });
+}
+
+/** Texto seguro para nome de branch e de arquivo. */
+export function slugar(texto, max = 48) {
+  return String(texto ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max) || 'achado';
 }

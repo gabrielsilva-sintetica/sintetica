@@ -1,0 +1,16 @@
+{
+  "nome": "servico-vercel",
+  "frente": "servicos",
+  "descricao": "Vercel: estação própria (substitui o ícone em órbita da sede), com a marca como parte do casco e uma doca de naves aberta",
+  "marcas": [
+    "Vercel"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "data": "2026-10-31",
+    "metodo": "mini prompt-lens, 8 blocos, ChatGPT Images (navegador, conta do Gabriel)",
+    "prompt": "Create an image. Orbital PUBLISHING station of VERCEL, where the fleet's panel interface goes live; the station is built AROUND the Vercel mark. SUBJECT: a monolithic matte-black triangle (the Vercel mark) as a towering obelisk-prism with razor-sharp white-lit edges, mounted on a circular deployment platform with radial landing lanes and white beacon lights, minimal and severe. ONE clearly visible hangar bay on the lower front of the hull: a wide rectangular dark opening about 12% of the frame wide, its doors retracted into the hull, warm amber guide lights along the frame, a short docking gantry beside it, a few tiny ship silhouettes parked inside. COMPOSITION: the whole station centered, three-quarter view from slightly above and in front, occupying 78% of the frame, pure black background #000000. LIGHT: sun from the left as one hard key light, cold rim light on the right edges, the emissive parts of the station glow; no ambient fill. TREATMENT: black (#030305) and white (#ffffff) with ice highlights (#eaf3ff), thin violet (#7C3AED) rim light, no other colors; brushed metal, panel lines, small windows lit teal and amber. REGISTER: premium photoreal sci-fi space station concept art, same family as the fleet's stations and planets (gunmetal armored hulls, violet and teal rim lights). AVOID: CGI cartoon look, plastic texture, over-HDR, over-sharpening, text, watermark, letters, planet, nebula, extra logos, flat 2D logo pasted on top. 1:1, highest resolution.",
+    "original": "C:/dev/_painel_assets_originais/servicos/gpt-original/servico-vercel.webp"
+  },
+  "destino": "pendente de geração"
+}

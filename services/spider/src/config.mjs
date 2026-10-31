@@ -91,6 +91,21 @@ export function carregarConfig({ env = process.env, home = os.homedir(), ler } =
       ...sondasExtras,
     ],
     checagensDir: v('SPIDER_CHECAGENS_DIR'),
+    // ---- auditor constante (repositório da frota na VPS, modo conserto, caça a bugs). Todos são padrões de ritmo, em variável.
+    repo: v('SPIDER_REPO', '/srv/sintetica/sintetica'),
+    auditorMin: num('SPIDER_AUDITOR_MIN', 30),
+    /** modo conserto: `claude -p` na VPS (assinatura) numa branch spider/<achado>; o resultado é proposta, nunca merge */
+    consertos: ligado('SPIDER_CONSERTOS', true),
+    consertoDir: v('SPIDER_CONSERTO_DIR', '/srv/sintetica/spider-consertos'),
+    consertoPush: ligado('SPIDER_CONSERTO_PUSH', true),
+    consertoPorDia: num('SPIDER_CONSERTO_POR_DIA', 6),
+    consertoTentativas: num('SPIDER_CONSERTO_TENTATIVAS', 2),
+    consertoMin: num('SPIDER_CONSERTO_MIN', 25),
+    consertoModelo: v('SPIDER_CONSERTO_MODELO'),
+    claudeBin: v('SPIDER_CLAUDE_BIN', 'claude'),
+    /** caça a bugs: hora (Brasília) em que roda testes e linters da frota */
+    cacaHora: String(v('SPIDER_CACA_HORA', '04:30')),
+    caca: ligado('SPIDER_CACA', true),
   };
 }
 

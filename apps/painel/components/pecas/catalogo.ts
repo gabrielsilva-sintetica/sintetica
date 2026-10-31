@@ -23,6 +23,8 @@ export interface PecaVisual {
   marcas?: Marca[];
   /** placa lisa do casco onde a logo é gravada (centro e raio em fração do quadrado da imagem) */
   placa?: { cx: number; cy: number; r: number };
+  /** boca da doca de naves desenhada na peça (centro e largura em fração do quadrado da imagem); a porta animada em código cobre essa boca */
+  doca?: { cx: number; cy: number; largura: number };
 }
 
 const G = '/painel/galaxia';
@@ -106,6 +108,13 @@ export const PECAS = {
   'servico-github': { id: 'servico-github', descricao: 'Módulo do código (GitHub): a forja de repositórios com o gato-polvo', imagem: `${G}/servico-github.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
   'servico-googledrive': { id: 'servico-googledrive', descricao: 'Módulo dos arquivos (Google Drive): o cofre triangular nas três cores', imagem: `${G}/servico-googledrive.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
   'servico-vercel': { id: 'servico-vercel', descricao: 'Módulo da tela publicada (Vercel): a pirâmide-triângulo', imagem: `${G}/servico-vercel.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  // Estações dos serviços reais e porto orbital (31/10/2026, GPT; `assets-src/servicos/`): cada uma com a marca como parte do casco e a doca de naves aberta
+  'estacao-servico-supabase': { id: 'estacao-servico-supabase', descricao: 'Estação do banco (Supabase): cofre de discos sob o monólito esmeralda em forma de raio, com a doca de naves na frente', imagem: `${G}/estacao-servico-supabase.webp`, geradoPor: 'gpt', doca: { cx: 0.46, cy: 0.73, largura: 0.26 } },
+  'estacao-servico-fly': { id: 'estacao-servico-fly', descricao: 'Estação da API (Fly.io): casco em asa com o balão-reator violeta e trilho de lançamento de contêineres, doca na proa', imagem: `${G}/estacao-servico-fly.webp`, geradoPor: 'gpt', doca: { cx: 0.715, cy: 0.73, largura: 0.19 } },
+  'estacao-servico-vercel': { id: 'estacao-servico-vercel', descricao: 'Estação da tela publicada (Vercel): obelisco-prisma negro sobre a plataforma de lançamento, doca sob o prisma', imagem: `${G}/estacao-servico-vercel.webp`, geradoPor: 'gpt', doca: { cx: 0.5, cy: 0.55, largura: 0.27 } },
+  'estacao-servico-github': { id: 'estacao-servico-github', descricao: 'Estação do código (GitHub): disco com o gato-polvo gravado e corredores que se bifurcam como branches, doca na frente', imagem: `${G}/estacao-servico-github.webp`, geradoPor: 'gpt', doca: { cx: 0.51, cy: 0.7, largura: 0.35 } },
+  'estacao-servico-googledrive': { id: 'estacao-servico-googledrive', descricao: 'Estação dos arquivos (Google Drive): o triângulo de braços de carga amarelo, verde e azul, doca no braço azul', imagem: `${G}/estacao-servico-googledrive.webp`, geradoPor: 'gpt', doca: { cx: 0.49, cy: 0.74, largura: 0.34 } },
+  'porto-orbital': { id: 'porto-orbital', descricao: 'Porto orbital: anel de docas com braços de pórtico e duas baias abertas, de onde as naves saem e onde chegam em volta de um planeta', imagem: `${G}/porto-orbital.webp`, geradoPor: 'gpt', doca: { cx: 0.51, cy: 0.56, largura: 0.28 } },
   estaleiro: {
     id: 'estaleiro',
     descricao: 'Fábrica (Cursor Cloud, Colab, VM): estaleiro orbital em U com braços de solda em volta de uma nave em construção; a máquina sobe, constrói e devolve a branch; placa lisa onde a logo da ferramenta é gravada',

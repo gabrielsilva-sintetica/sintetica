@@ -32,3 +32,8 @@ cd /srv/sintetica/fila-wt && CARGO_TARGET_DIR=/srv/sintetica/sintetica/target ca
 bash /srv/sintetica/fila-wt/services/executor-vps/deploy/instalar-vps.sh
 ```
 Depois: `bash infra/deploy-web.sh` (tela /vps) e um pedido pequeno do Edwin e um do Distilla pela tela.
+
+## Conferência de 31/10 (retomada, conta nova)
+- VPS: clone `/srv/sintetica/sintetica` em `dd47e63` = `origin/main` (nada a atualizar); `executor-vps`, `painel-api` ativos; timer `estudo-spider` ativo (próximo 31/10 23:30); `/healthz` ok.
+- Não conferido: (2) tela `/vps` em 1440/375 — o navegador do painel caiu no login e o login não foi feito por mim; (3) pedido de leitura novo pela fila — o insert direto em `painel.vps_pedidos` com o env de produção foi barrado pelo classificador do Claude Code. Os testes reais de 30/10 (Distilla, Edwin, leitura no haiku) seguem como registro. Para fechar: Gabriel loga no painel e cria o pedido pela tela `/vps`, ou autoriza o insert pelo `vps_pedido_criar`.
+- (31/10, com o OK do Gabriel) Pedido de leitura `724f4e03` criado por `vps_pedido_criar`: fila → feito em ~11 s (haiku, 91514 tokens de entrada, 1685 de saída), resposta correta (dono: Gabriel Silva), `llm_usage` gravado com `vps-claude-code:leitura`, `claude-code-vps`, custo 0. Fila e executor conferidos. Tela `/vps` em 1440 e 375 segue sem conferir (precisa de login).
