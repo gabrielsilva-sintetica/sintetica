@@ -41,13 +41,14 @@
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
   "sessao": "local_b8243590-82c6-4fe9-832c-c3c2ce24c31b",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "Seções reais de cada planeta tiradas dos repositórios (Parcerias da K2CON; Admin, WebApp e Site do IOCUS) e execução marcada pela seção.",
   "execucao": {
    "id": "514f2f9d-8263-51d2-b293-cfc3a15214bd",
-   "resumo": "Seções no banco (19, migration 20261031220000), varredura por código, rota sections e bases na galáxia; testes na VPS.",
+   "resumo": "Publicado e conferido em 1440 e 375: 19 seções, varredura por código, rota sections, bases na galáxia.",
    "branch": "claude/gvi-projetos-dos-planetas-69e02f",
-   "versao": 2
+   "versao": 3,
+   "fim": true
   }
  },
  {

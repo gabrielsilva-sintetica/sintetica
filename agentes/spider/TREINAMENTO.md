@@ -298,3 +298,9 @@ Kit: `agentes/distilla/toolkits/remodelagem-pela-vps/` (orquestrador bash + brie
 | Provar função | chat Bancada: Supabase e backend locais com semente, Playwright em todas as rotas, `antes` × `depois` | `seed.sql` pode estar quebrado nas migrations novas: cópia corrigida fora do Git |
 | Conferir e entregar | revisar a tela (túnel `-L` + `next dev` na worktree) e o relatório da bancada; push só da branch; link do preview (status do commit no GitHub) | preview da Vercel de time responde 302 (proteção): o dono entra com a conta dele |
 
+
+### 7.x Varredura por código das seções dos projetos (31/10, galáxia viva frente 2; memória `2026-10-31--claude-code--gvi-projetos-dos-planetas.md`)
+`python scripts/galaxia/varrer_secoes.py [--projeto x] [--buscar] [--simular] [--raiz /srv/repos]`: lê `scripts/galaxia/secoes.json` e o repositório de cada cliente (git `ls-tree`, `rev-list --count`, `log -1`), grava `painel.project_sections` por `upsert_project_section` (idempotente; segunda rodada = só `updated`). Pasta com manifesto nova em `apps/*`, `services/*` ou na raiz vira seção sozinha; sumiu = `archived`.
+- **Clone local atrás do GitHub:** o ref lido é o mais novo entre `HEAD` e `origin/HEAD`; o `fetch` do IOCUS e da K2CON falha com a conta ativa do git (repositórios de outra conta), então os números são os do último fetch. Na VPS, `--raiz` clona com `GITHUB_READ_TOKEN`.
+- **Atividade relativa:** "commits nos 30 dias antes do último commit do repositório" (não de hoje), para um clone parado não zerar tudo.
+- **Número de migration ocupado no remoto:** antes de aplicar, `select version from supabase_migrations.schema_migrations order by 1 desc limit 3`; a `20261031210000` já era de outro chat e a desta frente virou `20261031220000`. Aplicar por `psycopg` numa transação com a linha em `schema_migrations`, depois de um ensaio com `rollback`.

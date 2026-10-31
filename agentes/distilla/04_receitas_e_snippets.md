@@ -187,6 +187,12 @@ tudo dentro do SVG, voltando ao soltar. O emulador do desktop não mostra nenhum
 gravar a câmera no `<g>` ao soltar; o render do React no meio do gesto usa a câmera do começo; `overflow: hidden` no `<svg>`. É o
 mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
 
+## 16. Partes reais de um corpo como bases na superfície, com o porquê do dado (galáxia viva, frente 2; memória `2026-10-31--claude-code--gvi-projetos-dos-planetas.md`)
+Quando um corpo (planeta, cliente) tem partes reais (Admin, App, Site), elas viram **bases dentro do círculo** a partir de ~140 px de diâmetro, sem texto fixo (nome e porquê no `<title>` e no painel do foco).
+- **Posição pelo dado, nunca hash:** lado da luz = tem código; lado da noite = só no contexto. A mais ativa (commits em 30 dias) de frente para a luz e mais perto do centro (raio 0,72 → 0,32); as outras alternam 0, +1, −1, +2… num passo de até 40°; tamanho pela raiz do número de arquivos (8% a 18% do diâmetro). Função pura `secoesNoPlaneta` em `features/agentes/frota/galaxia.ts`, teste em `tests/unit/galaxia-secoes.test.ts`.
+- **Retrocompatível:** campo novo opcional no tipo (`secoes?`, `secaoDoProjeto?`); API antiga sem a lista = corpo sem bases.
+- **Desenho provisório por tipo** até a arte: plataforma + anel tracejado + cúpula com a cor do tipo (`EstacoesDoPlaneta.tsx`, `secoes.module.css`); a chave do corpo já é a do contrato de níveis (`secoes/<projeto>--<seção>`), para a peça entrar sem mexer na tela.
+
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## Conceitos do índice
 

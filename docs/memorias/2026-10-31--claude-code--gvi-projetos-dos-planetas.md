@@ -1,0 +1,28 @@
+# Projetos dentro dos planetas (galáxia viva, frente 2) — memória do agente
+
+- **Data:** 2026-10-31 · **Agente:** claude-code · **Projeto/branch:** painel-a2a / `claude/gvi-projetos-dos-planetas-69e02f`
+
+## 1. Estado em uma tela
+- `painel.project_sections` em produção, com 19 seções dos 5 clientes (IOCUS: Admin, App e WebApp, Site, Backend, Agente NFC, Admin no Android; K2CON: Sistema de Parcerias, Portal, API e 4 frentes do contexto; Áurea: Plataforma, Admin, Estação, Academy; Via Permuta e FENSOR: uma frente cada, do contexto).
+- Agentes, execuções e eventos têm `section_id`; a frota marca por `metadata.section` (agente) ou `data.section` (evento).
+- A galáxia desenha as seções como bases na superfície do planeta (desenho provisório) e lista no painel do projeto focado. A arte vem da fábrica (brief enviado).
+
+## 2. Decisões e o porquê
+- Bases **dentro** do planeta, não estações em órbita — o Gabriel pediu "os projetos Admin, WebApp e Site dentro do IOCUS"; as órbitas já são dos agentes.
+- Lado do sol = tem código; lado da noite = só no contexto — mostra o que existe e o que ainda é plano sem inventar.
+- Marcação retrocompatível por gatilho (metadata/data), sem mudar assinatura de função — nenhum agente antigo quebra.
+- Atividade medida nos 30 dias antes do último commit do repositório — o clone local pode estar parado.
+
+## 3. O que aprendi
+- O número `20261031210000` já estava ocupado no remoto por outro chat; conferir `supabase_migrations.schema_migrations` antes de aplicar.
+- `git fetch` do IOCUS e da K2CON falha com a conta ativa do git (outras contas); o script lê o ref mais novo entre `HEAD` e `origin/HEAD`.
+- Testes na VPS: `git worktree add` a partir de `~/build/sintetica` (o `--reference` não aceita checkout ligado), `npm ci` e `npx tsc` / `npx vitest` em `apps/painel`; `cargo check` com `CARGO_TARGET_DIR=~/build/cache/painel-api-target`.
+- Variáveis (só nomes): `PAINEL_DATABASE_URL`, `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `GITHUB_READ_TOKEN`.
+
+## 4. Como continuar
+1. Projeto ou pasta nova: `python scripts/galaxia/varrer_secoes.py` (a máquina viva chama; `action=created` = encomendar arte).
+2. Arte pronta: trocar o desenho de `EstacoesDoPlaneta.tsx` por `<CorpoEmNiveis corpo={b.corpo} ...>` quando o motor da `motor-lod` estiver na main.
+3. Agente trabalhando numa seção: `"secao": "admin"` no JSON do `registrar_sessoes.py` ou `data.section` no evento.
+
+## 5. Ligações
+`docs/integracoes/secoes-dos-projetos.md`, `docs/diario/execucoes/GVI-projetos-dos-planetas--MD_EXECUCAO.md`, `docs/integracoes/niveis-de-detalhe.md`, `apps/painel/features/agentes/frota/POSICOES.md`.
