@@ -163,7 +163,8 @@ Medir o efeito dentro de transação desfeita na VPS: arquivo `.sql` com `begin;
 | Servir e abrir | `ssh -i ~/.ssh/sintetica_vps -L 3150:127.0.0.1:3150 -R 19400:127.0.0.1:19400 sintetica@187.41.108.43 'cd ~/build/<frente>/apps/painel && PAINEL_API_URL=http://127.0.0.1:19400 npx next start -H 127.0.0.1 -p 3150'`; no navegador do app, `http://localhost:3150`, `fetch('/api/auth/login', …)` com usuário de teste | sem `-R` o Next da VPS não acha o espelho e a galáxia fica vazia |
 | Medir estouro | em 375 e 768: elementos com caixa fora de `clientWidth` sem ancestral com `overflow-x` que os recorte, e `scrollWidth` do documento; esperar os corpos carregarem (`[data-corpo]` > 0) antes de medir | medir cedo dá zero falso (galáxia ainda vazia) |
 | Publicar | `git fetch && git merge origin/main`; se a main mexeu em `apps/painel`, refazer tsc e `next build` na VPS; `git push origin HEAD:main`; Vercel pela API (`/v6/deployments`, `/v13/deployments/<uid>`) até `READY` | build da Vercel com erro trava todos os chats |
-| Encerrar | `pkill -f "next start -H 127.0.0.1 -p 3150"` na VPS | — |
+| Encerrar | na VPS: `kill $(pgrep -f "next-serve[r]")` (o processo se chama `next-server`) | `pkill -f next-server` dentro de `ssh '...'` mata a própria sessão (o padrão está na linha de comando dela); túnel antigo prende a porta local: subir o novo em outra porta (`-L 3153`, `-R 19402:127.0.0.1:19400`) |
+| Bug só no aparelho (GPU, vídeo do Android) | o emulador do desktop não reproduz: conferir por propriedade (ex.: sol `<image>`, `will-change` vazio, filtros 0 no arraste) e pedir o olhar no aparelho; no APK, reabrir o app | memória `2026-10-31--claude-code--galaxia-toque-android.md`; Distilla §15 |
 ### 7.x Conferir uma frente de front-end sem compilar no PC do Gabriel (memória `2026-10-31--claude-code--universo-motor.md`)
 | Passo | Como | Falha conhecida |
 |---|---|---|

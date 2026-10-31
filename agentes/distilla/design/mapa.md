@@ -1,6 +1,6 @@
 # Mapa do índice de conceitos (gerado)
 
-> Gerado por `node ferramentas/gerar-mapa-de-design.mjs` em 2026-10-28. Não edite à mão: mude o cabeçalho YAML do conceito e rode de novo.
+> Gerado por `node ferramentas/gerar-mapa-de-design.mjs` em 2026-10-31. Não edite à mão: mude o cabeçalho YAML do conceito e rode de novo.
 
 ## Design gráfico (`grafico`) — 17 conceito(s)
 
@@ -115,4 +115,4 @@ Nenhuma.
 
 ## Lacunas (a frente F zera; `--estrito` falha com elas)
 
-Nenhuma.
+- toolkit sem conceito (3): bin, package.json, test

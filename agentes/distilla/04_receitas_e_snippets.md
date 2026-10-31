@@ -127,7 +127,6 @@ ladrilho cria emendas e pesa; vídeo em `foreignObject` é pintado por cima: tro
 Textura para máscara redonda: "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere". Ladrilho sem emenda:
 a imagem sobre ela mesma deslocada meio lado, com o peso da original indo a zero nas bordas (`scripts/pecas/superficies.py`).
 
-<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## 12. Transição entre ambientes da mesma rota (dobra + View Transition)
 Quando uma página hospeda vários mundos (o `/universo`: galáxia e mapa do Spider), a troca não navega, mas usa a mesma viagem das páginas. `viajar({de, para, foco, corpo, trocar})` de `lib/viagem`: o shell toca a dobra e os sons, leva o `corpo` (o portal, em px da janela) ao centro e, no cruzeiro, chama `trocar()`. `trocar` espera o destino ficar pronto (câmera já enquadrada no mesmo dado) e **devolve** uma função síncrona de corte; o shell corta dentro de `document.startViewTransition(cortar)`. O corte usa `flushSync`, porque a View Transition congela a tela enquanto a função roda e por isso nunca pode esperar uma animação. Depois, `declararDestino` diz onde o corpo pousa. O HUD sabe o ambiente de dentro por `hospedarAmbientes({atual, hospeda, ir})`. Código: `apps/painel/components/viagem/ViagemDoShell.tsx` (`passar`) e `apps/painel/features/universo/Universo.tsx` (`iniciarViagem`, `cortarPara`). Memória `docs/memorias/2026-10-31--claude-code--universo-motor.md`.
 
@@ -176,6 +175,14 @@ Cada linha cita a memória em `docs/memorias/`. O que é método de fila, banco,
 | Distilla: entrega de peça | download pelo link compartilhado do ChatGPT por script (`scripts/pecas/baixar_link_compartilhado.py`: original em `public_content/enc/<base64>`) | `cargo fmt -p painel-api` reformata arquivo de ninguém: desfazer | `2026-10-30--claude-code--distilla.md` |
 | Transição entre ambientes | `viajar({de,para,foco})` em `lib/viagem/`, dobra em canvas com `tunel.webp` e `moldura.webp`, `ViagemDoShell` com View Transition e prefetch; novo portal chama `viajar` e marca `pronto:true` em `lib/viagem/ambientes.ts` | o navegador de pré-visualização roda a rAF devagar: não é medida de fps | `2026-10-31--claude-code--transicoes-jogo.md` |
 
+## 15. SVG grande com câmera no celular: o que não pôr no toque
+Lição da galáxia (`GalaxiaDaFrota.tsx`, `PecaVisual.tsx`, `galaxia.module.css`): com `pointer: coarse`, (1) nada de `will-change: transform`
+na camada que leva o mundo inteiro (vira uma textura acima do limite da GPU do celular e some, sobrando só o que é canvas);
+(2) nada de `<video>` dentro de `foreignObject` num grupo transformado (no Chrome do Android e no WebView o vídeo é camada própria e
+fica parado enquanto o resto anda): usar o pôster como `<image>`; (3) durante o arraste, `filter: none; transition: none` em
+tudo dentro do SVG, voltando ao soltar. O emulador do desktop não mostra nenhum dos três: conferir por propriedade e no aparelho. Memória `2026-10-31--claude-code--galaxia-toque-android.md`.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
