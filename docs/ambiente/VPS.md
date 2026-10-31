@@ -44,5 +44,5 @@ Regra: este arquivo diz QUEM, ONDE e COMO. Nunca o valor de senha, token ou chav
 - Logs: `journalctl --user -u painel-api -f`.
 - Registrar no painel toda execução que sair da API para a VPS (llm_usage), para o custo continuar visível.
 
-## Antigravity (pendente)
-CLI `agy` (instalador oficial em https://antigravity.google/cli, instala em `~/.local/bin`, checksum SHA512). O modo automático negou rodar o instalador (código externo). Instalar e entrar com a conta Google do Gabriel (silva.gab.music539@gmail.com) é passo dele, uma vez; depois integrar como Worker da frota.
+## Antigravity (instalado e logado)
+CLI `agy` 1.4.12 em `~sintetica/.local/bin`, logado com a conta Google do Gabriel (silva.gab.music539@gmail.com, OAuth, 2026-10-30). Uso sem interface: `agy -p "<prompt>" [--model <id>] [--output-format json] [--mode auto|accept-edits|plan]`; `agy models` lista os modelos (Gemini 4 Argon, Gemini 3.8 Flash, Claude Opus 5.5 e outros). Autoatualiza. Entrou na frota como Worker de média tarefa e código (geradores em três faixas); integração ao executor da fila fica com a branch fila-vps-executor.

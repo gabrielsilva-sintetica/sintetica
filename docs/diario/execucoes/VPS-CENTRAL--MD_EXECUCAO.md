@@ -67,3 +67,6 @@ Feito até aqui (2026-10-30):
 - Sessões abertas: fila painel->VPS (`local_5865cf4c-fd98-4bcd-b359-ce6a6fd91f5b`, branch fila-vps-executor) e Spider auditor (`local_2909b024-cae6-4f51-8ed1-729ed7a26203`, branch spider-auditor-vps).
 - Timers de eficiência sem IA na VPS (varredura 15 min, custo 07:00, memória 04:00) e comando `vps`. Achado da varredura: custo do dia US$ 32,35 vs média US$ 2,31, 22 chamadas frias em 24 h (US$ 22,44).
 - BLOQUEADO: instalar Antigravity (`agy`): classificador negou o instalador oficial (código externo). Passo do Gabriel ou liberação.
+
+## 2026-10-30 (23h30)
+- Antigravity (`agy` 1.4.12) instalado e logado na VPS com a conta do Gabriel; `agy -p` funciona. Não há mais bloqueio.

@@ -26,7 +26,7 @@ VPS Hostinger KVM 8 (187.41.108.43) montada como computador principal 24 h: API 
 
 ## 5. Pendências e riscos
 - Firewall (ufw) inativo e fail2ban ausente: decisão do Gabriel (R10). SSH por senha já está desligado.
-- Atualizar o rclone (instalador externo foi negado).
+- Atualizar o rclone (instalador externo foi negado). Antigravity (agy) instalado e logado na VPS.
 
 ## 6. Ligações
 `docs/diario/execucoes/VPS-CENTRAL--MD_EXECUCAO.md`, `docs/ambiente/VPS.md`, `docs/integracoes/custo-da-api-e-vps.md`.
