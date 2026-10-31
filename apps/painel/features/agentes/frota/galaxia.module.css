@@ -122,11 +122,14 @@
 .ceu:not(.arrastando) {
   cursor: grab;
 }
-/* No toque, o arraste repinta o SVG a cada quadro: sem os filtros (sombras e a gravação das logos) enquanto o dedo mexe,
-   o celular acompanha; ao soltar eles voltam. */
+/* No toque, sem filtros no SVG (sombras e a gravação das logos com iluminação especular): no celular cada quadro da câmera
+   repinta o desenho inteiro e, com eles, a GPU não acaba a tempo; o Chrome do Android mostra o fundo no lugar do que não
+   pintou (só o céu, que é canvas, andava). */
 @media (pointer: coarse) {
-  .ceu.arrastando .svg * {
+  .svg * {
     filter: none !important;
+  }
+  .ceu.arrastando .svg * {
     transition: none !important;
   }
 }

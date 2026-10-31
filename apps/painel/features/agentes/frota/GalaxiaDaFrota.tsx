@@ -821,7 +821,9 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
         camada.style.willChange = 'auto';
       }, 180);
     }
-    svgRef.current?.style.setProperty('--inv', String(1 / (escalaRef.current * c.zoom)));
+    // --inv só quando muda: gravar a variável no <svg> recalcula o estilo de todo o desenho, e no arraste o zoom é o mesmo
+    const inv = String(1 / (escalaRef.current * c.zoom));
+    if (svgRef.current && svgRef.current.style.getPropertyValue('--inv') !== inv) svgRef.current.style.setProperty('--inv', inv);
     ceuVetorialRef.current?.desenhar();
     miniRef.current?.atualizar(c, v);
     const rel = c.zoom / fitRef.current.zoom;
