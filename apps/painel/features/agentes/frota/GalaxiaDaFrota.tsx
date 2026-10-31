@@ -1014,11 +1014,14 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       }),
     [casosDoSpider, corpoDoAgenteNaGalaxia, s.planetas],
   );
+  // a borda que se vê: a arte de cada corpo ocupa ~80% da caixa dela (o resto é halo e folga); a aranha pousa nessa borda
+  const BORDA_DA_PECA = 0.8;
   const destinoDaAranha = useCallback(
     (a: AranhaDoCaso): DestinoDaAranha | null => {
+      const visto = (d: DestinoDaAranha): DestinoDaAranha => ({ ...d, r: d.r * BORDA_DA_PECA });
       const naSecao = (p: Planeta, secao: string | null) => {
         const b = secao ? (p.secoes ?? []).find((x) => x.s.slug === secao || x.s.slug.endsWith(`/${secao}`)) : undefined;
-        return b ? { x: p.x + b.x, y: p.y + b.y, r: Math.max(8, b.tamanho / 2), nome: `${p.nome} · ${b.s.nome}` } : { x: p.x, y: p.y, r: p.tamanho / 2, nome: p.nome };
+        return b ? { x: p.x + b.x, y: p.y + b.y, r: Math.max(8, b.tamanho / 2), nome: `${p.nome} · ${b.s.nome}` } : visto({ x: p.x, y: p.y, r: p.tamanho / 2, nome: p.nome });
       };
       const alvo = a.alvo;
       if (alvo.tipo === 'agente') {
@@ -1028,7 +1031,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
         const ac = acoes.get(alvo.slug);
         const p = ac ? planetaPorChaveDaGalaxia.get(ac.projeto) : c.projeto;
         if (ac && p) return naSecao(p, ac.secao);
-        return { x: c.x, y: c.y, r: c.r, nome: c.nome };
+        return visto({ x: c.x, y: c.y, r: c.r, nome: c.nome });
       }
       if (alvo.tipo === 'projeto') {
         const p = planetaPorChaveDaGalaxia.get(alvo.slug);
@@ -1036,10 +1039,10 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       }
       if (alvo.tipo === 'servico' && s.sede) {
         const sv = posicaoDosServicos(s.sede).find((x) => x.servico.id === alvo.id);
-        return sv ? { x: sv.x, y: sv.y, r: TAMANHO_DO_SERVICO / 2, nome: sv.servico.nome } : null;
+        return sv ? visto({ x: sv.x, y: sv.y, r: TAMANHO_DO_SERVICO / 2, nome: sv.servico.nome }) : null;
       }
-      if (alvo.tipo === 'sede' && s.sede) return { x: s.sede.x, y: s.sede.y, r: s.sede.tamanho / 2, nome: s.sede.nome };
-      return { x: CX, y: CY, r: 95 * 0.8, nome: 'Vega' };
+      if (alvo.tipo === 'sede' && s.sede) return visto({ x: s.sede.x, y: s.sede.y, r: s.sede.tamanho / 2, nome: s.sede.nome });
+      return visto({ x: CX, y: CY, r: 95, nome: 'Vega' });
     },
     [corpoDoAgenteNaGalaxia, acoes, planetaPorChaveDaGalaxia, s, CX, CY],
   );

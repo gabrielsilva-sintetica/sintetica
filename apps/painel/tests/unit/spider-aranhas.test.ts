@@ -6,6 +6,8 @@ import { acaoDoCaso, alvoDoCaso, casosRenovados, moduloDoCheck, tripulacao, MODU
 import { candidatosAAranha, filaDoMestre } from '../../features/spider/aranhas/quem';
 import { CICLO_DA_RONDA_MS, ordemDaRonda, passoDaRonda } from '../../features/spider/aranhas/ronda';
 import { diferencas } from '../../features/spider/aranhas/mudancas';
+import { DESENHO_DO_MODULO } from '../../features/spider/aranhas/desenho';
+import { gestoNoCorpo } from '../../features/spider/aranhas/gestos';
 import { passoDaAranha, reconciliar, vagaNaEstacao } from '../../features/spider/mapa/aranhas';
 import { montarMundo, type EntradaDoMundo } from '../../features/spider/mapa/mundo';
 import { DURACAO_DA_DESCIDA, DURACAO_DA_SUBIDA, fasesDasAranhas, fioAte, pontoDePouso } from '../../features/agentes/frota/AranhasDaGalaxia';
@@ -160,6 +162,37 @@ describe('aranha de caso no mapa da /spider', () => {
     for (let i = 0; i < 2000 && a.estado !== 'casa'; i++) passoDaAranha(a, m, { logs: null, casos: [] }, 0.05);
     expect(a.estado).toBe('casa');
     expect(reconciliar(ar, m, { logs: null, casos: [] }).has(a.id)).toBe(false);
+  });
+});
+
+describe('gesto no corpo (o mesmo na galáxia e no mapa)', () => {
+  const d = { x: 0, y: 0, r: 100 };
+  it('cada programa tem o seu desenho', () => {
+    const equipamentos = new Set(Object.values(DESENHO_DO_MODULO).map((x) => x.equipamento));
+    expect(equipamentos.size).toBe(MODULOS.length);
+  });
+  it('inspecionar: anda pela borda e a lente aponta para a superfície', () => {
+    const a = gestoNoCorpo('inspecionar', d, 0, 1);
+    const b = gestoNoCorpo('inspecionar', d, 0, 3);
+    expect(Math.hypot(a.x, a.y)).toBeCloseTo(100);
+    expect(a.x === b.x && a.y === b.y).toBe(false);
+    expect(a.lente!.ate - a.lente!.de).toBeCloseTo(0.76);
+  });
+  it('soldar: a costura abre enquanto o maçarico corre e depois esfria', () => {
+    const cedo = gestoNoCorpo('soldar', d, 0, 1).costura!;
+    const tarde = gestoNoCorpo('soldar', d, 0, 4.5).costura!;
+    expect(tarde.ate - tarde.de).toBeGreaterThan(cedo.ate - cedo.de);
+    expect(cedo.frio).toBe(0);
+    expect(gestoNoCorpo('soldar', d, 0, 6.5).costura!.frio).toBeGreaterThan(0);
+  });
+  it('tecer: dá a volta e as voltas prontas ficam', () => {
+    expect(gestoNoCorpo('tecer', d, 0, 1).tecido!.voltas).toBe(0);
+    expect(gestoNoCorpo('tecer', d, 0, 25).tecido!.voltas).toBe(1);
+  });
+  it('capturar: persegue, enrola no casulo e leva', () => {
+    expect(gestoNoCorpo('capturar', d, 0, 1).captura!.casulo).toBe(0);
+    expect(gestoNoCorpo('capturar', d, 0, 5.5).captura!.casulo).toBeGreaterThan(0);
+    expect(gestoNoCorpo('capturar', d, 0, 8).captura!.levando).toBe(true);
   });
 });
 

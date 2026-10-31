@@ -54,16 +54,14 @@
 }
 .osso {
   fill: none;
-  stroke: #aeb9ca;
-  stroke-width: 0.036;
+  stroke: #7f8a9c;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 0.02px #000);
 }
 .junta {
-  fill: #eaf3ff;
-  stroke: #5d6777;
-  stroke-width: 0.01;
+  fill: #cfd8e6;
+  stroke: #3b4452;
+  stroke-width: 0.008;
 }
 .pernas[data-pose='andando'] .perna {
   animation: passo 0.42s ease-in-out infinite alternate;
@@ -100,7 +98,6 @@
   stroke-width: 0.04;
 }
 .nucleo {
-  filter: drop-shadow(0 0 0.12px currentColor);
   animation: nucleo 1.8s ease-in-out infinite;
 }
 @keyframes nucleo {
@@ -242,7 +239,6 @@
   stroke: var(--cor);
   stroke-width: 1.6px;
   opacity: 0.9;
-  filter: drop-shadow(0 0 2px var(--cor));
 }
 /* a costura: quente (âmbar, brilhando) enquanto o maçarico passa, esfriando para o aço (--frio de 0 a 1) */
 .costura {
@@ -250,12 +246,10 @@
   stroke: color-mix(in srgb, #ffcf70 calc((1 - var(--frio)) * 100%), #aeb9ca);
   stroke-width: 2.4px;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 calc((1 - var(--frio)) * 4px) #ffcf70);
 }
 .feixeDoMacarico {
   stroke: #fff7e0;
   stroke-width: 1.6px;
-  filter: drop-shadow(0 0 3px #ffcf70);
   animation: nucleo 0.12s steps(2) infinite;
 }
 .fioTecido {
@@ -310,7 +304,6 @@
   }
 }
 .chama {
-  filter: drop-shadow(0 0 0.05px #ffcf70);
   animation: nucleo 0.1s steps(2) infinite;
 }
 .anelDoCiclo {

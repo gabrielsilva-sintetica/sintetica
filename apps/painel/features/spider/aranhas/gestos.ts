@@ -1,46 +1,15 @@
-// O jeito de cada aranha do Spider e o gesto dela no corpo (conta pura; o desenho fica em AranhasDaGalaxia.tsx).
+// O gesto de cada aranha do Spider no corpo que ela audita (conta pura). Fonte única: a galáxia (AranhasDaGalaxia.tsx) e o
+// mapa da /spider (aranhas.ts) põem a aranha onde este gesto manda.
 // Gabriel (31/10): "essas aranhas têm que ter designs diferentes e mais legais, com animações lógicas em cada caso. Se elas
 // estão interagindo com algo, temos que ver de fato interação!"
-//  - DESENHO: cada programa do Spider tem a sua aranha (proporção, cor de destaque e o equipamento no dorso que diz o que
-//    ela faz); a mesma tabela vale para o mapa da /spider;
+//  - DESENHO: cada programa do Spider tem a sua aranha (features/spider/aranhas/desenho.ts, a mesma do mapa da /spider);
 //  - GESTO: onde a aranha está no corpo a cada instante e o que ela está fazendo com ele, pela ação do caso:
 //      inspecionar: anda pela borda de um lado para o outro, a lente varrendo a superfície;
 //      soldar: parada na borda, o maçarico corre pela costura que abre e esfria;
 //      tecer: dá a volta no corpo deixando fio (as voltas prontas ficam);
 //      capturar: o erro (bicho vermelho) corre na superfície; ela persegue, enrola no casulo e o leva pendurado.
 // O relógio só anima; quem está lá, fazendo o quê, é o caso real.
-import type { AcaoDaAranha, ModuloDoSpider } from '../../spider/aranhas/casos';
-
-export type Equipamento = 'olho' | 'antena' | 'lupa' | 'presas' | 'carga' | 'macarico' | 'anel';
-
-export interface DesenhoDaAranha {
-  /** comprimento das pernas (1 = padrão) */
-  perna: number;
-  /** espessura das pernas (unidades do corpo) */
-  grossura: number;
-  /** tamanho do tronco (1 = padrão) */
-  corpo: number;
-  /** cor de destaque (núcleo, pés, equipamento) */
-  destaque: string;
-  equipamento: Equipamento;
-}
-
-export const DESENHO_DO_MODULO: Record<ModuloDoSpider, DesenhoDaAranha> = {
-  // batedora: pernas longas e finas, um olho grande que varre
-  ronda: { perna: 1.28, grossura: 0.028, corpo: 0.82, destaque: '#a5d6ff', equipamento: 'olho' },
-  // sentinela das sondas: pequena, antena parabólica no dorso
-  sondas: { perna: 0.92, grossura: 0.032, corpo: 0.8, destaque: '#5eead4', equipamento: 'antena' },
-  // auditora: lupa na cabeça
-  auditor: { perna: 1.02, grossura: 0.034, corpo: 1, destaque: '#c4b5fd', equipamento: 'lupa' },
-  // caçadora: presas grandes e listras vermelhas
-  caca: { perna: 1.08, grossura: 0.04, corpo: 0.95, destaque: '#f87171', equipamento: 'presas' },
-  // carregadora: módulos de carga no dorso (o que ela delega)
-  capacidade: { perna: 0.96, grossura: 0.038, corpo: 1.1, destaque: '#86efac', equipamento: 'carga' },
-  // soldadora do conserto: braço-maçarico na frente
-  conserto: { perna: 0.9, grossura: 0.046, corpo: 1.1, destaque: '#ffcf70', equipamento: 'macarico' },
-  // blindada do ciclo da painel-api: anel que gira no dorso (a varredura de 15 min)
-  ciclo: { perna: 0.86, grossura: 0.05, corpo: 1.2, destaque: '#eaf3ff', equipamento: 'anel' },
-};
+import type { AcaoDaAranha } from './casos';
 
 /** Quanto dura cada volta de gesto (s). Medidas de desenho. */
 export const CICLO_DA_SOLDA = 7;

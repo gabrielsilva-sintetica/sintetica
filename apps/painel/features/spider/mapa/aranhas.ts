@@ -16,6 +16,8 @@ import { estaAberta } from './mundo';
 import type { Ponto } from './camera';
 import { candidatosAAranha, escalaDaAtividade, filaDoMestre, type SaudeDaAranha } from '../aranhas/quem';
 import { tripulacao, VERBO_DA_ACAO, type AcaoDaAranha, type AranhaDoCaso } from '../aranhas/casos';
+import { DESENHO_DO_MODULO } from '../aranhas/desenho';
+import { gestoNoCorpo } from '../aranhas/gestos';
 
 export type EstadoDaAranha = 'casa' | 'indo' | 'trabalhando' | 'voltando' | 'ronda';
 export type { SaudeDaAranha };
@@ -60,6 +62,9 @@ export interface Aranha {
   encerrada?: boolean;
   /** segundos que ainda faltam do pulso de rádio no fio (a varredura viu o caso de novo) */
   radio?: number;
+  /** aranha de caso no alvo: há quanto tempo age (s) e o ângulo onde chegou (o gesto parte dele) */
+  naObra?: number;
+  base?: number;
 }
 
 /** Quanto dura o pulso de rádio que corre no fio (s). Medida de desenho. */
@@ -194,8 +199,9 @@ function criarDoCaso(c: AranhaDoCaso, m: Mundo): Aranha {
     nome: `Spider · ${c.check}`,
     mestre: false,
     camada: 'sol',
-    cor: '#aeb9ca',
-    escala: c.gravidade === 'alerta' ? 1.25 : 1.05,
+    // o desenho do programa que abriu o caso (a mesma aranha da galáxia): cor de destaque e tamanho do tronco
+    cor: DESENHO_DO_MODULO[c.modulo].destaque,
+    escala: (c.gravidade === 'alerta' ? 1.25 : 1.05) * DESENHO_DO_MODULO[c.modulo].corpo,
     saude: c.gravidade === 'alerta' ? 'preso' : c.gravidade === 'aviso' ? 'aviso' : 'ok',
     x: p.x,
     y: p.y,
@@ -316,6 +322,8 @@ function irPara(a: Aranha, m: Mundo, destino: Ponto, hub: Ponto | null, alvo: Al
 }
 
 function voltar(a: Aranha, m: Mundo) {
+  a.naObra = 0;
+  a.base = undefined;
   if (a.caso) {
     a.rota = curvaAmostrada({ x: a.x, y: a.y }, vagaNaEstacao(m, a.id), `${a.id}:volta`);
     a.andado = 0;
@@ -449,6 +457,22 @@ export function passoDaAranha(a: Aranha, m: Mundo, d: DadosDasAranhas, dt: numbe
   } else if (a.estado === 'trabalhando') {
     a.espera -= dt;
     a.fase += dt * 3;
+    // aranha de caso: o gesto no nó (módulo comum, o mesmo da galáxia): anda pela borda, solda a costura, tece em volta ou caça o erro
+    if (a.caso && a.acao && a.alvo) {
+      const c = pontoDoAlvoNoMundo(m, a.alvo);
+      if (c) {
+        const raio = a.alvo.tipo === 'no' ? (m.nos.get(a.alvo.id)?.rm ?? 20) * 1.5 : (m.clusters.get(a.alvo.id)?.r ?? 60) * 0.9;
+        a.naObra = (a.naObra ?? 0) + dt;
+        if (a.base === undefined) a.base = Math.atan2(a.y - c.y, a.x - c.x);
+        const g = gestoNoCorpo(a.acao, { ...c, r: raio }, a.base, a.naObra, (hashNum(a.id) % 100) / 16);
+        a.x = g.x;
+        a.y = g.y;
+        a.ang = g.ang;
+        if (g.pose === 'andando') a.fase += dt * 8;
+        const meio = g.lente ? (g.lente.de + g.lente.ate) / 2 : 0;
+        a.obra = g.costura ? (g.costura.frio === 0 ? g.costura.ponta : null) : g.captura ? g.captura.erro : g.lente ? { x: c.x + Math.cos(meio) * raio * 0.5, y: c.y + Math.sin(meio) * raio * 0.5 } : { x: c.x, y: c.y };
+      }
+    }
     const solda = a.mestre || a.acao === 'soldar' || (a.alvo?.tipo === 'tarefa' && m.tarefas.get(a.alvo.id)?.status === 'running');
     if ((solda || a.motivo) && Math.random() < dt * 22) {
       const ang = Math.random() * Math.PI * 2;

@@ -17,7 +17,8 @@ import { NivelDeDetalheContexto, PecaNoSvg } from '../../../components/pecas/Pec
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 import { casosRenovados, MODULOS, VERBO_DA_ACAO, type AcaoDaAranha, type AranhaDoCaso, type ModuloDoSpider, type Tripulacao } from '../../spider/aranhas/casos';
 import { ordemDaRonda, passoDaRonda, type PontoDaRonda } from '../../spider/aranhas/ronda';
-import { DESENHO_DO_MODULO, gestoNoCorpo, type DesenhoDaAranha, type GestoNoCorpo } from './aranhas-gestos';
+import { gestoNoCorpo, type GestoNoCorpo } from '../../spider/aranhas/gestos';
+import { DESENHO_DO_MODULO, type DesenhoDaAranha } from '../../spider/aranhas/desenho';
 import { hash } from './galaxia';
 import estilos from './aranhas.module.css';
 
@@ -117,10 +118,10 @@ type Pose = AcaoDaAranha | 'andando' | 'tecendo-em-casa';
 function Pernas({ pose, d }: { pose: Pose; d: DesenhoDaAranha }) {
   // cada perna: ombro no flanco do tórax, coxa para fora e para cima, canela até o pé (duas juntas, como a do mapa)
   const pares = [
-    { y: -0.2, a: -50, k: -12 },
-    { y: -0.1, a: -16, k: 14 },
-    { y: 0.0, a: 18, k: 40 },
-    { y: 0.1, a: 52, k: 70 },
+    { y: -0.2, a: -62, k: -28 },
+    { y: -0.08, a: -24, k: -4 },
+    { y: 0.04, a: 22, k: 46 },
+    { y: 0.14, a: 60, k: 96 },
   ];
   const L = d.perna;
   return (
@@ -131,8 +132,8 @@ function Pernas({ pose, d }: { pose: Pose; d: DesenhoDaAranha }) {
           const a1 = ((90 + p.a + ergue) * Math.PI) / 180;
           const a2 = ((90 + p.k + ergue) * Math.PI) / 180;
           const ombro = { x: 0.12 * d.corpo * s, y: p.y * d.corpo };
-          const joelho = { x: ombro.x + Math.sin(a1) * 0.34 * L * s, y: ombro.y - Math.cos(a1) * 0.34 * L - 0.07 * L };
-          const pe = { x: joelho.x + Math.sin(a2) * 0.42 * L * s, y: joelho.y - Math.cos(a2) * 0.42 * L };
+          const joelho = { x: ombro.x + Math.sin(a1) * 0.36 * L * s, y: ombro.y - Math.cos(a1) * 0.36 * L - 0.1 * L };
+          const pe = { x: joelho.x + Math.sin(a2) * 0.4 * L * s, y: joelho.y - Math.cos(a2) * 0.4 * L };
           return (
             <g key={`${s}${i}`} className={estilos.perna} style={{ '--i': i, '--s': s, transformOrigin: `${ombro.x}px ${ombro.y}px` } as React.CSSProperties}>
               <path d={`M${ombro.x} ${ombro.y} L${joelho.x} ${joelho.y} L${pe.x} ${pe.y}`} className={estilos.osso} style={{ strokeWidth: d.grossura }} />
@@ -240,7 +241,7 @@ function InteracaoNoCorpo({ g, d, cor, perto, cabeca }: { g: GestoNoCorpo; d: De
   const r = d.r;
   return (
     <g className={estilos.acao} style={{ '--cor': cor } as React.CSSProperties}>
-      <circle cx={g.x} cy={g.y} r={TAMANHO_DA_ARANHA} className={estilos.luz} />
+      {perto ? null : <circle cx={g.x} cy={g.y} r={TAMANHO_DA_ARANHA} className={estilos.luz} />}
       {!perto ? null : g.lente ? (
         <>
           {/* a lente: leque de luz da cabeça até a superfície, com a linha de varredura correndo nele */}
@@ -376,14 +377,14 @@ export function AranhasDaGalaxia({
   const comPeca = tamanhoNaTela >= 26;
   const estacaoDePerto = estacao.tamanho * px >= 220;
 
-  // relógio: liso (rAF, ~20 qps) enquanto alguém desce, sobe, recebe rádio ou, de perto, age no corpo; senão 4 qps
+  // relógio: liso (rAF, ~15 qps) enquanto alguém desce, sobe, recebe rádio ou, de perto, age no corpo; senão 4 qps
   const movendo = lista.some((e) => e.fase !== 'agindo') || (perto && lista.length > 0) || [...radios.current.values()].some((t) => agora - t < DURACAO_DO_RADIO);
   useEffect(() => {
     let id = 0;
     let ultimo = 0;
     if (movendo) {
       const passo = (t: number) => {
-        if (t - ultimo > 50) {
+        if (t - ultimo > 66) {
           ultimo = t;
           setAgora(Date.now());
         }
