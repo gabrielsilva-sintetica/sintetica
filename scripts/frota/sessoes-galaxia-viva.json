@@ -94,13 +94,14 @@
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
   "sessao": "local_9e8cd630-0e1a-46fd-a761-37922b094c17",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "Serviço na VPS que percebe projeto novo, gera, corta e publica as peças e grava o manifesto sem deploy.",
   "execucao": {
    "id": "e32c048e-fff3-5d3f-b2ea-87359eb0685c",
-   "resumo": "Máquina viva instalada na VPS (timer a cada 20 min): teste sem modelo passou; primeiro corpo real (K2CON Sistema de Parcerias) em geração.",
+   "resumo": "Máquina viva no ar na VPS (timer 20 min, Spider auditando); teste sem modelo passou; seções aguardam a família secao da fábrica.",
    "branch": "claude/gvi-maquina-viva-0feb59",
-   "versao": 2
+   "versao": 3,
+   "fim": true
   }
  },
  {
