@@ -1255,7 +1255,10 @@ async fn enviar_comando_agente_resolve_a_execucao_ativa() {
             "{acao}"
         );
         match extra {
-            Some(m) => assert_eq!(doc["payload"], json!({ "text": m })),
+            // as orientações do Gabriel vão anexadas ao texto de todo comando (trg_commands_orientacoes)
+            Some(m) => assert!(doc["payload"]["text"].as_str().unwrap().starts_with(&format!("{m}
+
+ORIENTAÇÕES DO GABRIEL")), "{acao}: {doc}"),
             None => assert_eq!(doc["payload"], json!({})),
         }
     }
