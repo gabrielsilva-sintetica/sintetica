@@ -370,7 +370,10 @@ async fn comandos_pendentes_listam_so_os_que_aguardam_confirmacao() {
     assert_eq!(c["status"], "awaiting_confirmation");
     assert_eq!(c["target_agent_slug"], agente.as_str());
     assert_eq!(c["kind"], "send_message");
-    assert_eq!(c["payload"]["text"], "oi");
+    // as orientações do Gabriel vão anexadas ao texto de todo comando (trg_commands_orientacoes)
+    assert!(c["payload"]["text"].as_str().unwrap().starts_with("oi
+
+ORIENTAÇÕES DO GABRIEL"), "{c}");
     assert_eq!(c["created_by"], "panel_agent");
 
     // depois de confirmado, sai da lista; a lista geral continua existindo
