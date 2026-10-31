@@ -78,6 +78,14 @@ FAMILIAS = {
         'evitar': 'planet, stars, nebula, visible sun, lens flare, motion blur, frame, border, people',
         'alfa': 'misto',
     },
+    'planeta': {
+        'composicao': 'one whole planet centered, a perfect sphere filling 82% of the frame, pure black background #000000, nothing touching or cut by the edges, no light source in the frame',
+        'luz': 'one sun from the upper left, soft terminator with the night side showing city lights, thin violet atmosphere rim',
+        'tratamento': 'photoreal planetary surface with continents, seas and cloud bands, the client accent color in the city lights and atmosphere, base palette dark basalt #1c1b22 and #3a3744, glow #c084fc and #5eead4, fine detail that rewards zooming in',
+        'registro': "premium photoreal sci-fi planet concept art, same family as the fleet's planets and stations",
+        'evitar': 'rings, moons, stars, nebula, visible sun, lens flare, frame, border, flat map',
+        'alfa': 'silhueta',
+    },
     'superficie': {
         'composicao': 'camera pointing straight down, orthographic, the image is 100 percent terrain from corner to corner, no globe, no horizon, no curvature, no black margins, evenly detailed so any circular crop works',
         'luz': 'soft violet-lavender key light from the upper left, long ridge shadows, settlement lights glowing teal',
@@ -245,8 +253,12 @@ def esrgan(entrada, saida, lado):
     """Real-ESRGAN x4 na CPU da VPS (~/upscale/up.py) reduzido ao lado pedido; sem ele, Lanczos. Devolve a via usada."""
     up = UPSCALE / 'up.py'
     if up.exists():
-        subprocess.run([str(UPSCALE / 'venv' / 'bin' / 'python'), str(up), str(entrada), str(saida), str(lado)],
-                       cwd=UPSCALE, check=True, stdout=subprocess.DEVNULL)
+        # uma ampliação por vez na VPS (flock), cada uma com os 6 threads: juntas, 4 ao mesmo tempo levavam 15+ min cada
+        trava = pathlib.Path.home() / '.sintetica' / 'upscale.lock'
+        cmd = [str(UPSCALE / 'venv' / 'bin' / 'python'), str(up), str(entrada), str(saida), str(lado)]
+        if shutil.which('flock'):
+            cmd = ['flock', str(trava)] + cmd
+        subprocess.run(cmd, cwd=UPSCALE, check=True, stdout=subprocess.DEVNULL)
         return 'real-esrgan-x4plus'
     Image.open(entrada).convert('RGB').resize((lado, lado), Image.LANCZOS).save(saida)
     return 'lanczos'

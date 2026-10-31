@@ -1303,6 +1303,10 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 * Uma Branch NUNCA edita um arquivo geral do raíz, pois outra pode estar fazendo o mesmo; elas lêem arquivos que precisam; se percebe ser necessário editar um arquivo, ela cria cópia (afinal, se ela já criou branch separada, pra que diabos editar no arquivo geral da raíz ? se for assim, não tem nem porque existir branch). Você crie tudo que precisa dentro da sua branch separada; e SÓ NO FINAL, você realiza merge e soma o que for necessário nos arquivos da main (copiando pra ela arquivos completamente novos ou somando as linhas/edições/etc nos arquivos que você editou na sua branch). A edição na main, SEMPRE ACONTECE NO FINAL, nunca durante a execução da tarefa. NOVAMENTE: o objetivo da Branch é permitir execução fácil, concomitante, eficiente e segura de multi-agentes; se ela edita a main, cria conflitos entre agentes, cria releituras, faz commits, faz incessantes testes,qualquer coisa do tipo: ela se torna problema ao invés de solução.
 * Logs de execução de branches, precisam ser enviados para a main antes da higienização das worktrees e branches; a ideia é que sempre haja alguma forma de rastrear o que aconteceu em sessões, em erros possíveis, rastrear arquivos, rastrear edições, etc assim como o que foi feito na branch e porque. Por isso, é preciso haver um histórico de execução na main onde são salvos logs, MDs, etc. E arquivos importantes que foram modificados nas branches devem sempre ir para a main no final da execução (nunca durante), com referências, links, conexões e citações corrigidas de acordo com o caminho principal.
 
+## Texto do Gabriel (31/10/2026), sem edição
+
+* TODAS as buscas de repositório, leituras, reorganizações, merge, commits, pushes.... tudo que envolve repositório (inclusive a própria leitura que o Distilla tem que fazer sempre do Repo de frontend, que o Edwin precisa fazer de vários para absorver contexto, que o VEGA faz constatemente de dados gigantescos de repositórios, que todos os gerentes e diretores precisam muitas vezes fazer para se contextualizar..). TUDO isso daqui pra frente será através do Cloud Cursor e do Origin, SEMPRE que possível ... Cloud Cursor quando quiser por CLI (que é o mais ideal acima de tudo para os agentes do painel), Origin quando estiver num fluxo natural de navegador. ... Isso é REGRA! Vai baratear muito todos os custos e vai deixar tudo mais rápido.
+
 ## Mapa: onde cada coisa dele é operada (só ponteiros; o texto acima não é alterado)
 | O que o Gabriel nomeou | Onde está o detalhe |
 |---|---|
@@ -1316,6 +1320,7 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 | Segmentação, pedido exato, sem releitura, testes no chunk, MD de execução, branch de melhoria por último, commits em chunks, documento executivo, winget, sem reescrever para ler, ordem de leitura, sem subagentes | `02_EFFICIENCY_RULES.md` (E1 a E12) |
 | Commits só no fim, plano de branch não se commita, sem aprovação de plano, git status, Git primeiro no fechamento, branch não edita a raiz, logs para a main | `03_BRANCHES_E_COMMITS.md` (B1 a B6) |
 | Nunca criar regra que ele não falou | `01_REGRAS_DE_EXECUCAO.md` (R13) |
+| Repositório pelo Cloud Cursor e pelo Origin (31/10) | `05_METODO_DE_EFICIENCIA.md` (L8), `docs/integracoes/cursor.md` §7, orientação `repositorio-pelo-cloud-cursor` (`07`) |
 
 </arquivo>
 
@@ -1323,6 +1328,20 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 # Orientações do Gabriel (documento vivo)
 
 > Gerado do banco (`painel.orientacoes`, `a2a orientacao md`). Cada orientação traz as **palavras do Gabriel**, sem edição, e a origem; nenhuma é regra criada por agente (R13). O Spider soma o que ele fala, lembra os agentes em cada comando e audita se estão seguindo.
+
+## Elementos de Worker: link de compartilhamento, baixar sem pedir e limpar depois
+- **Palavras do Gabriel:** «Toda hora eu falo pros chats dos gerentes baixando coisas dos workers usarem o método de download de compartilhamento, criando um link de compartilhamento e baixando na máquina sem me pedir permissão e depois de usar os elementos, excluir limpando minha máquina (ou a máquina sendo usada em questão), mas eles nunca seguem»
+- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
+- **Lembrete que vai em cada comando:** Elementos de Workers: crie link de compartilhamento, baixe na máquina SEM pedir permissão ao Gabriel e, depois de usar, exclua e limpe a máquina.
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura pedidos de permissão para baixar e pergunta ao Grok Machine, uma vez por dia, se houve download sem limpeza
+- **Pergunta de auditoria:** Algum Gerente baixou elementos de Workers nas últimas 24 h sem usar o link de compartilhamento, pedindo permissão ao Gabriel, ou deixou os arquivos na máquina depois de usar?
+
+## Só pedir ao Gabriel o que realmente não dá para fazer sozinho
+- **Palavras do Gabriel:** «Se um serviço simplesmente precisa de confirmação minha pra login ou algo do tipo, ou envio no terminal , etc etc, e REALMENTE o agente em questão não consegue fazer, é só me avisar pra eu fazer, não tem porque não entregar e falar que acabou a tarefa com aquilo faltante! E tem que pensar se REALMENTE não tem como executar sozinho»
+- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
+- **Lembrete que vai em cada comando:** Se REALMENTE não der para fazer sozinho (login, confirmação, envio no terminal), avise o Gabriel na hora; não diga que terminou com algo faltando. Antes, pense se não dá para executar sozinho.
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura resultados "concluídos" que citam pendência de login ou confirmação e pergunta ao Grok Machine uma vez por dia
+- **Pergunta de auditoria:** Algum agente deu a tarefa como concluída nas últimas 24 h deixando algo faltando por depender de login, confirmação ou envio no terminal, em vez de avisar o Gabriel?
 
 ## Gerente não faz requisição ao Vega
 - **Palavras do Gabriel:** «Não faz sentido um Gerente Claude gerar requisição no VEGA, isso vira referência cíclica infinita e não executa quase nada só de tanto bugar»
@@ -1338,19 +1357,12 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 - **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura comandos de geração sem o fecho "o que evitar" do método e pergunta ao Grok Machine uma vez por dia
 - **Pergunta de auditoria:** Algum prompt de imagem, elemento ou front-end (Distilla incluído) foi enviado nas últimas 24 h sem seguir o método do Prompt-Lens (blocos, do geral ao particular, fecha com o que evitar)?
 
-## Só pedir ao Gabriel o que realmente não dá para fazer sozinho
-- **Palavras do Gabriel:** «Se um serviço simplesmente precisa de confirmação minha pra login ou algo do tipo, ou envio no terminal , etc etc, e REALMENTE o agente em questão não consegue fazer, é só me avisar pra eu fazer, não tem porque não entregar e falar que acabou a tarefa com aquilo faltante! E tem que pensar se REALMENTE não tem como executar sozinho»
-- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
-- **Lembrete que vai em cada comando:** Se REALMENTE não der para fazer sozinho (login, confirmação, envio no terminal), avise o Gabriel na hora; não diga que terminou com algo faltando. Antes, pense se não dá para executar sozinho.
-- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura resultados "concluídos" que citam pendência de login ou confirmação e pergunta ao Grok Machine uma vez por dia
-- **Pergunta de auditoria:** Algum agente deu a tarefa como concluída nas últimas 24 h deixando algo faltando por depender de login, confirmação ou envio no terminal, em vez de avisar o Gabriel?
-
-## Elementos de Worker: link de compartilhamento, baixar sem pedir e limpar depois
-- **Palavras do Gabriel:** «Toda hora eu falo pros chats dos gerentes baixando coisas dos workers usarem o método de download de compartilhamento, criando um link de compartilhamento e baixando na máquina sem me pedir permissão e depois de usar os elementos, excluir limpando minha máquina (ou a máquina sendo usada em questão), mas eles nunca seguem»
-- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
-- **Lembrete que vai em cada comando:** Elementos de Workers: crie link de compartilhamento, baixe na máquina SEM pedir permissão ao Gabriel e, depois de usar, exclua e limpe a máquina.
-- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura pedidos de permissão para baixar e pergunta ao Grok Machine, uma vez por dia, se houve download sem limpeza
-- **Pergunta de auditoria:** Algum Gerente baixou elementos de Workers nas últimas 24 h sem usar o link de compartilhamento, pedindo permissão ao Gabriel, ou deixou os arquivos na máquina depois de usar?
+## Repositório pelo Cloud Cursor e pelo Origin
+- **Palavras do Gabriel:** «TODAS as buscas de repositório, leituras, reorganizações, merge, commits, pushes.... tudo que envolve repositório (inclusive a própria leitura que o Distilla tem que fazer sempre do Repo de frontend, que o Edwin precisa fazer de vários para absorver contexto, que o VEGA faz constatemente de dados gigantescos de repositórios, que todos os gerentes e diretores precisam muitas vezes fazer para se contextualizar..). TUDO isso daqui pra frente será através do Cloud Cursor e do Origin, SEMPRE que possível ... Cloud Cursor quando quiser por CLI (que é o mais ideal acima de tudo para os agentes do painel), Origin quando estiver num fluxo natural de navegador. ... Isso é REGRA! Vai baratear muito todos os custos e vai deixar tudo mais rápido.»
+- **Origem:** Gabriel, pedido ao chat de controle do painel, repassado ao chat "Repositório via Cloud Cursor e Origin", 2026-10-31
+- **Lembrete que vai em cada comando:** Repositório (busca, leitura de contexto, reorganização, merge, commit, push) vai pelo Cloud Cursor (API ou CLI agent; contas cursor-2 e depois cursor-1) ou pelo Origin no navegador, sempre que possível. No painel: repo_pelo_cursor.
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Vega, o Distilla e o Edwin têm repo_pelo_cursor no núcleo; o Spider conta as leituras diretas do Vega (checagem repo-pelo-cursor), varre mensagens e eventos atrás de clone e varredura fora do Cloud Cursor e pergunta ao Grok Machine uma vez por dia
+- **Pergunta de auditoria:** Algum agente (Vega, Distilla, Edwin, Diretor ou Gerente) buscou, leu, reorganizou, fez merge, commit ou push de repositório nas últimas 24 h sem passar pelo Cloud Cursor ou pelo Origin, quando dava para usar?
 
 
 ---
@@ -2082,6 +2094,23 @@ sequenceDiagram
   - Qual o plano contratado exato da conta da Sintetica (Premium, Super ou Ultra) e se a geração de chaves de API para Cloud Agents está ativa no painel do Cursor da empresa.
   - Taxa limite de requisições por minuto (rate limits absolutos) na Cloud Agents API.
 
+---
+
+## 7. Repositório pelo Cloud Cursor e pelo Origin (regra do Gabriel, 31/10/2026)
+- **Palavras dele:** "TUDO isso daqui pra frente será através do Cloud Cursor e do Origin, SEMPRE que possível ... Cloud Cursor quando quiser por CLI (que é o mais ideal acima de tudo para os agentes do painel), Origin quando estiver num fluxo natural de navegador." Texto inteiro em `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` e `processo/05` (L8).
+- **No painel (Vega, Distilla, Edwin):** `repo_pelo_cursor` e `ver_agente_cursor` (`services/agente/src/tools/cursor.ts`, no núcleo de ferramentas).
+  - modo `ler` (padrão): o Cloud Agent recebe "SOMENTE LEITURA" na frente do pedido, lê na VM do Cursor e devolve só a resposta (`result` do run). A ferramenta espera até 150 s; o que passar disso se lê com `ver_agente_cursor`.
+  - modo `alterar`: trabalha numa branch `cursor/…` com commit e push, `autoCreatePR: false`.
+  - Medido em 31/10 (cursor-1): "Leitura: pastas de services" `FINISHED` em 16,5 s.
+- **Contas, na ordem:** `cursor-2` (conta do Grok da Sintetica Solutions, 4x, prioritária; `CURSOR_API_KEY_SINTETICA`) e `cursor-1` (SuperGrok do Gabriel, reserva; `CURSOR_API_KEY`). A ferramenta passa sozinha para a próxima quando a anterior não tem chave ou responde 400 (Privacy Mode Legacy), 401, 402, 403, 429 ou 5xx; a resposta traz `conta` e, se houve, `recusas`.
+- **Na frota:** caminho A (API) ou C (CLI `agent`) da seção 1c, em modo leitura para contexto; Origin para fluxo de navegador.
+- **Spider:** orientação `repositorio-pelo-cloud-cursor` (lembrete em cada comando, detectores em mensagens e eventos, pergunta diária ao Grok Machine) e checagem `services/spider/checagens/repo-pelo-cursor.mjs` (conta, em 24 h, as voltas do Vega que leram repositório direto e as que foram pelo Cloud Cursor, pela função `painel.repo_pelo_cursor_uso`).
+
+| Variável | Onde fica | Para quê |
+|---|---|---|
+| `CURSOR_API_KEY_SINTETICA` | `~/.sintetica/painel-prod.env`, Fly `sintetica-painel`, cofre `cursor-2` | Cloud Agents pela conta cursor-2 (prioritária) |
+| `CURSOR_API_KEY` | `~/.sintetica/painel-prod.env`, Fly, `.env.grok`, cofre `cursor-1` | Cloud Agents pela conta cursor-1 (reserva) |
+
 </arquivo>
 
 <arquivo caminho="docs/integracoes/grokbot.md">
@@ -2533,6 +2562,7 @@ Eventos de `06` (`text_delta`, `tool_call`, `tool_result`, `confirmation_request
 | **Recraft** (SVG nativo, estilos de marca, vectorize; preços, limites, MCP e skill; encaixe na Distilla) | `recraft.md` | pesquisa Claude Code |
 | Ligação com o repositório de front-end (leitura pelo agente, coleções `componentes` e `conhecimento-frontend`) | `frontend.md` | B12 |
 | O Spider, Especialista de teia, debugging e eficiência (varredura sem IA, consertos por código, teia dos agentes, identidade; candidato) | `spider.md` | MET |
+| Oficina GPT: ChatGPT web num Chrome persistente da VPS (documento, edição, código simples, imagem na resolução original), agente `gpt` da fila da VPS | `oficina-gpt.md` | GPT |
 | O Distilla, subagente de front-end do Vega (repositório fundido em `agentes/distilla`, agente, evento `subagent`, cartão no chat, kits) | `distilla.md` | D3 |
 | Guia da ligação real entre interface, BFF, agente e API (SSE no BFF, formato do chat, fim dos dados falsos) | `GUIA_INTEGRACAO_FRONT_BACK_REAL.md` | Antigravity, para a B9 |
 
@@ -2823,6 +2853,7 @@ Valores só em `~/.sintetica/painel-prod.env` (computador do Gabriel) e nos segr
 ### D1 — frota do Grok e Cursor Cloud (2026-10-29)
 | Nome | Onde | Para quê |
 |---|---|---|
+| `CURSOR_API_KEY_SINTETICA` | `~/.sintetica/painel-prod.env`; Fly `sintetica-painel` (segredo); cofre `cursor-2` | Cloud Agents do Cursor pela conta do Grok da Sintetica (`cursor-2`, prioritária). `repo_pelo_cursor` usa esta primeiro e cai para `CURSOR_API_KEY` se ela faltar ou recusar |
 | `CURSOR_API_KEY` | `~/.sintetica/painel-prod.env`; Fly `sintetica-painel` (segredo); `agentes/grokbot/.env.grok` e `.env.<slug>` da frota (fora do Git) | Cloud Agents do Cursor (API v1) e checagem da conexão `cursor` em Conexões. Chave `sintetica-painel-cloud-agents`, tipo Cursor, sem expiração |
 | `CURSOR_AUTH_TOKEN` | máquina do Grok (ambiente do terminal, criada pelo `origin auth login` em 2026-10-30) | Sessão da CLI `origin` (Origin, codebase `sintetica`). Atrapalha o `agent` do Cursor: rodar com `env -u CURSOR_AUTH_TOKEN` |
 | `CURSOR_API_URL` | opcional (padrão `https://api.cursor.com`) | base da API do Cursor |
@@ -2839,6 +2870,16 @@ Navegador primeiro (decisão do Gabriel, 2026-10-28): as rotas de API saem mais 
 | `OPENAI_API_KEY` | planejada (sem uso) | — | ninguém hoje | rota de API do GPT Image (`gpt-image-2.5-sunburst`), se um dia valer a pena |
 | `XAI_API_KEY` | planejada (sem uso) | — | ninguém hoje | rota de API do Grok Imagine (`grok-imagine-image`, `grok-imagine-video`), para lote muito grande |
 | `GEMINI_API_KEY` | planejada (sem uso no painel) | ambiente de quem roda o kit do front-end | `toolkits/geracao-de-imagens/gerar_imagem.py` | rota de API da Gemini; a rota usada é o Antigravity, sem chave |
+
+### MET — executor da fila da VPS (`services/executor-vps`, 31/10/2026)
+Valores em `~/.sintetica/executor-vps.env` da VPS (600, fora do Git). Só nomes aqui.
+
+| Nome | Estado | Onde vive | Quem lê | Para que serve |
+|---|---|---|---|---|
+| `EXECUTOR_FERRAMENTAS_CODIGO` | ativa; ampliada em 31/10 ~02:40 pelo controle ("Sim, liberar" e "SEMPRE LIBERE" do Gabriel); backup do env anterior em `executor-vps.env.bak-0240` | env do executor na VPS | `executor-vps` (tipo `codigo`, `--allowedTools`) | ferramentas do `claude -p` nos pedidos de código: `Read,Grep,Glob,Edit,Write,Bash` (Bash inteiro desde ~02:50: a lista por binário não casava com `VAR=x bash ...` nem com caminho absoluto). (Em 05:52 UTC foi regravada por engano com a lista por binário e voltou a `Bash` inteiro às ~06:00 UTC, com o sim do Gabriel; o processo no ar nunca mudou.) |
+| `PATH` (no env do executor) | ativa, 31/10 ~02:50 | env do executor na VPS | `executor-vps` | inclui `~/.cargo/bin` e `~/.local/bin`, que o serviço do systemd não tinha (`cargo: command not found`) |
+| `EXECUTOR_AGY_PERMISSAO` | ativa (`always-proceed`), 31/10 ~02:40, liberada pelo Gabriel | env do executor na VPS | `executor-vps` (tipo `front`, `toolPermission` no `--settings` do agy) | modo de permissão do agy sem tela; vazio = padrão do agy (`request-review`, que nega a escrita do subagente de imagem) |
+| `EXECUTOR_AGY_COMANDOS` | ativa (padrão no código) | env do executor ou padrão `git,ls,cat,node,npm,npx,python3` | `executor-vps` (tipo `front`) | binários que o agy roda sem tela (`command(<binário>)` em `permissions.allow`) |
 
 ## Configurações que não são variáveis
 Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seção 3.
@@ -2877,13 +2918,15 @@ Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seçã
 Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especialistas ficam fora dela, cada um na própria estação, ligado direto ao Vega. Na camada, o slug continua `agente`, e o das Indústrias continua `fabrica`. Um bot de tarefa abre o que a tarefa pede e responde ao Vega na conversa de onde o pedido saiu.
 
 ## 2. Para onde mandar cada coisa (ordem de decisão)
+**Repositório, em qualquer item abaixo (regra do Gabriel, 31/10):** Tudo que envolve repositório (busca, leitura de contexto, reorganização, merge, commit, push) vai pelo Cloud Cursor (CLI/API, o ideal para os agentes do painel) ou pelo Origin (fluxo de navegador), sempre que possível. Leitura de contexto de Vega, Distilla, Edwin, Diretores e Gerentes também. No painel: `repo_pelo_cursor`; na frota: caminho A (API) ou C (CLI `agent`) da seção 7 do método, contas `cursor-2` e depois `cursor-1`.
+
 1. **Texto, pesquisa, raciocínio, resumo, tradução, código simples:** DeepSeek (gratuito e sem limite). Claude na web só para texto longo que pede revisão cuidadosa. **Documento comercial (proposta, minuta de contrato):** pedido ao Task Giver, Worker DeepSeek redige o JSON e entrega com `a2a proposta entregar` (o painel monta o .docx e salva no Drive); nunca conversa do Vega.
 2. **Imagem e vídeo:** pelas faixas do contrato 11.
    - ChatGPT no navegador: peça elaborada, de altíssimo nível.
    - Gemini no navegador: 4K e animação complexa, e o **upscaling no Gemini Pro de toda peça gerada** (GPT, Grok, Antigravity) antes da tela (contrato 11).
    - Grok no navegador: volume.
    - O GPT de desktop (Codex) só transforma a imagem: converte, recorta, comprime.
-3. **Tarefa pontual de repositório** (limpeza, pesquisa no código, reorganização, merge, revisão de PR): Origin, pelo "New Chat" da lateral.
+3. **Tarefa pontual de repositório** (limpeza, pesquisa no código, reorganização, merge, revisão de PR, leitura para contexto): Cloud Agent do Cursor pela API ou CLI (agentes do painel e bots) ou Origin, pelo "New Chat" da lateral (fluxo de navegador).
 4. **Tarefa de código numa branch própria:** Indústria Cursor Cloud pela API (`autoCreatePR: false`).
    - Várias rodam em paralelo.
    - Com incidente em `status.x.ai`, use o Cursor CLI na máquina do Grok.
@@ -2952,8 +2995,8 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 
 ### Workers
 - **DeepSeek** (`deepseek_web`, Google pessoal do Gabriel): o primeiro destino de texto.
-- **Gemini** (`gemini_web`), **ChatGPT** (`chatgpt_web`, `gpt-pessoal`), **Grok** (`grok_web`) e **Claude** (`claude_web`): cada um na sua faixa.
-- **Origin** (`origin_web`, provedor `cursor`): repositório pontual pelo navegador.
+- **Gemini** (`gemini_web`), **ChatGPT** (`chatgpt_web`, `gpt-pessoal`), **Grok** (`grok_web`; conta `grok-2` da Sintetica primeiro, 4x de uso; `grok-1` de reserva) e **Claude** (`claude_web`): cada um na sua faixa.
+- **Origin** (`origin_web`, provedor `cursor`): repositório pontual pelo navegador (conta `cursor-2` da Sintetica primeiro; `cursor-1` de reserva).
 - **Candidatos:** Kimi (documentos longos e pesquisa), Qwen Chat (multiuso, inclusive imagem), GLM do z.ai (código e artefatos) e Doubao (imagem rápida), todos com chat web gratuito. Já se usam onde for possível (pedido do Gabriel); o status diz só se o Grok Machine já criou a conta e testou.
 - **Workers extras, o tempo inteiro.** Os gratuitos (DeepSeek, Kimi, Qwen, GLM e Doubao) servem para:
   - elementos gráficos básicos;
@@ -3241,7 +3284,7 @@ As outras seções do Grok são uma por projeto, criadas pelo Gabriel; o Grok n�
 
 **Bots de tarefa** (`role = task_bot`) nascem do Task Giver. Cada um cria e opera os agentes que a tarefa pede:
 - chats do Claude Code e do Antigravity;
-- Cloud Agents do Cursor;
+- Cloud Agents do Cursor (por eles, ou pelo Origin no navegador, passa toda busca, leitura, reorganização, merge, commit e push de repositório: regra do Gabriel);
 - VMs do Colab ou da nuvem;
 - terminais;
 - agentes de navegador: Grok, Gemini, ChatGPT e Claude na web.
@@ -3261,6 +3304,8 @@ Cada agente operado é registrado no painel com o bot como pai. O **Cobaia** (`g
 - Na frota aparece como `deepseek_web`, provedor `deepseek`.
 
 Peça ao bot de tarefa para abri-los. Cada chat aberto vira um agente da frota (`claude_web`, `chatgpt_web`, `gemini_web`, `grok_web`, `deepseek_web`).
+
+**Grok como worker: conta `grok-2` primeiro** (pedido do Gabriel, 31/10/2026). É o Grok da Sintetica Solutions (`gabrielsilva@sinteticasolutions.com.br`, 4x de uso), logado no perfil "Your Chrome"; serve ao Grok na web, ao Grok Bot e ao Cursor (`cursor-2`). A `grok-1` (SuperGrok do Gabriel) fica de reserva. Ao registrar o worker: `--conta grok-2`.
 
 ## 2. O fluxo de uma tarefa nova (ordem fixa)
 1. **VEGA Chat**, só se faltar informação: `pedir_ao_bot_central` com `role = vega_chat` e uma pergunta fechada.
@@ -3489,6 +3534,9 @@ Todo projeto novo vira planeta na galáxia sozinho, mas só fica no nível dos o
 6. Opus (`consultar_opus`): plano complexo.
 7. Diretor, Gerente ou Indústria: trabalho longo de repositório, GPU, imagem.
 
+## 1b. Repositório pelo Cloud Cursor (regra do Gabriel)
+Tudo que envolve repositório (busca, leitura de contexto, reorganização, merge, commit, push) vai pelo Cloud Cursor (CLI/API, o ideal para os agentes do painel) ou pelo Origin (fluxo de navegador), sempre que possível. Você usa `repo_pelo_cursor` (ler ou alterar) e `ver_agente_cursor`; a conta cursor-2 vem primeiro e a cursor-1 assume se ela recusar. `ler_arquivo_repo` direto só para um arquivo pequeno que você vai citar. Distilla e Edwin seguem o mesmo caminho; Diretores e Gerentes leem pelo Cloud Cursor ou pelo Origin.
+
 ## 2. Multiplicidade (regra do Gabriel, Manual de Bordo §3)
 Toda conta de IA aceita muitos chats ao mesmo tempo (Claude Max, Antigravity, Codex, Cursor e todos os Workers). Todo Gerente, Worker e Indústria vale para várias frentes ao mesmo tempo, cada uma com chat novo e, em código, branch e worktree próprias. Conta em uso nunca é bloqueio; conflito só no mesmo chat ou na mesma pasta e branch. Pedido a Diretor leva ~22 min em média (medido): as frentes saem todas juntas.
 
@@ -3519,7 +3567,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `a2a/` | 4 | A2A da Sintetica — o que vamos construir (leitura obrigatória) |
 | `a2a/api-claude/` | 7 | api-claude: camadas de modelos com cache de prompt (protótipo de referência) |
 | `a2a/referencia/` | 6 |  |
-| `agentes/colab/` | 42 | agentes/colab — a VM do Colab como recurso de todos os agentes |
+| `agentes/colab/` | 45 | agentes/colab — a VM do Colab como recurso de todos os agentes |
 | `agentes/cursor/` | 19 | Módulo de Delegação para o Cursor — Sintetica A2A |
 | `agentes/distilla/` | 48 | Aprendizado de Front-End de Sites |
 | `agentes/distilla/agente/` | 2 | agente/ — especificação do futuro agente de otimização front-end/UX |
@@ -3536,20 +3584,21 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `agentes/distilla/memorias/` | 2 | memorias/ — como o conhecimento do Distilla já foi aplicado |
 | `agentes/distilla/repos_ref/` | 2 | repos_ref/ |
 | `agentes/distilla/starter_kit/` | 64 | starter_kit/ — kits de partida testados |
-| `agentes/distilla/toolkits/` | 60 | toolkits/ — índice dos kits, scripts e skills do repositório |
+| `agentes/distilla/toolkits/` | 88 | toolkits/ — índice dos kits, scripts e skills do repositório |
 | `agentes/distilla/topicos/` | 37 | topicos/ — guias práticos (o "como fazer") |
 | `agentes/frontend/` | 4 | agentes/frontend — ligação do painel com o repositório de front-end |
 | `agentes/geracao/` | 1 | agentes/geracao — geração de imagem e vídeo na A2A (Gemini, GPT e Grok) |
-| `agentes/grokbot/` | 5 | Grok Bot Kit — Sintetica A2A |
+| `agentes/grokbot/` | 6 | Grok Bot Kit — Sintetica A2A |
 | `agentes/grokbot/cli/` | 36 | CLI a2a — Grok Bot & Agent Interface |
 | `agentes/grokbot/exemplos/` | 31 | Exemplos de Eventos, Comandos e Chamadas cURL |
 | `agentes/grokbot/frota/` | 8 | `agentes/grokbot/frota/` — frota do Grok (D1) |
 | `agentes/grokbot/rotinas/` | 8 | Rotinas Operacionais do Grok Bot |
 | `agentes/grokbot/scripts/` | 2 | Scripts Operacionais — Grok Bot Kit |
 | `agentes/spider/` | 9 | `agentes/spider/` — o Spider (Especialista: teia, debugging e eficiência) |
-| `apps/android/` | 28 | `apps/android/` — APK do Painel A2A |
+| `apps/android/` | 29 | `apps/android/` — APK do Painel A2A |
+| `apps/desktop/` | 20 | `apps/desktop/` — Painel A2A como programa de Windows |
 | `apps/painel/` | 9 | apps/painel — Painel Web A2A Sintetica |
-| `apps/painel/app/` | 52 |  |
+| `apps/painel/app/` | 53 |  |
 | `apps/painel/components/` | 1 | `apps/painel/components/` — peças de interface do painel que não são de uma tela só |
 | `apps/painel/components/avisos/` | 3 | `components/avisos/` — avisos do painel inteiro |
 | `apps/painel/components/frota/` | 3 | components/frota — camadas da frota e Manual de Bordo |
@@ -3561,14 +3610,14 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/components/viagem/` | 4 | `components/viagem/` — transição do shell, dobra e HUD |
 | `apps/painel/components/voz/` | 4 | `components/voz/` — a voz do Vega |
 | `apps/painel/features/` | 1 | Features do Painel A2A |
-| `apps/painel/features/agentes/` | 31 | Módulo de Agentes e Contas (`features/agentes`) |
+| `apps/painel/features/agentes/` | 43 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
 | `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
-| `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
+| `apps/painel/features/clientes/` | 48 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 7 |  |
 | `apps/painel/features/comando/` | 13 | Central de Comando (`features/comando`) |
 | `apps/painel/features/computacao/` | 1 |  |
-| `apps/painel/features/conexoes/` | 12 |  |
+| `apps/painel/features/conexoes/` | 13 |  |
 | `apps/painel/features/continuidade/` | 8 |  |
 | `apps/painel/features/custos/` | 9 |  |
 | `apps/painel/features/edwin/` | 8 | features/edwin — o gravador de bordo |
@@ -3582,16 +3631,16 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/vms/` | 2 |  |
 | `apps/painel/features/vps/` | 3 |  |
 | `apps/painel/features/workers/` | 2 |  |
-| `apps/painel/lib/` | 47 | `apps/painel/lib/` — base compartilhada das telas |
-| `apps/painel/public/` | 3 | public/ — Ativos Estáticos do Painel |
+| `apps/painel/lib/` | 51 | `apps/painel/lib/` — base compartilhada das telas |
+| `apps/painel/public/` | 15 | public/ — Ativos Estáticos do Painel |
 | `apps/painel/public/painel/` | 2 | Ativos Visuais do Painel A2A (Sintetica) |
 | `apps/painel/public/painel/agent/` | 13 | Núcleo do Agente (Agent Core) |
-| `apps/painel/public/painel/app/` | 3 | `public/painel/app/` — downloads do app Android |
+| `apps/painel/public/painel/app/` | 7 | `public/painel/app/` — downloads do app Android |
 | `apps/painel/public/painel/brand/` | 12 | Marca e Compartilhamento |
 | `apps/painel/public/painel/clientes/` | 85 | public/painel/clientes — peças da seção Clientes (branch C2d) |
-| `apps/painel/public/painel/comercial/` | 7 | public/painel/comercial — peças da carta comercial (Clientes → Comercial) |
+| `apps/painel/public/painel/comercial/` | 39 | public/painel/comercial — peças da carta comercial (Clientes → Comercial) |
 | `apps/painel/public/painel/distilla/` | 3 | public/painel/distilla — peças do Distilla (subagente de front-end do Vega) |
-| `apps/painel/public/painel/galaxia/` | 142 | Peças da galáxia da frota (D1, D1b, D1c) |
+| `apps/painel/public/painel/galaxia/` | 188 | Peças da galáxia da frota (D1, D1b, D1c) |
 | `apps/painel/public/painel/icons/` | 26 | Ícones SVG da Interface |
 | `apps/painel/public/painel/illustrations/` | 9 | Ilustrações de Estados Vazios |
 | `apps/painel/public/painel/login/` | 9 | Cena de Entrada (Login) |
@@ -3604,7 +3653,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/public/painel/vega/` | 61 | public/painel/vega/ — imagens e vídeo de ambiente do Vega |
 | `apps/painel/public/painel/viagem/` | 2 |  |
 | `apps/painel/scripts/` | 2 | `apps/painel/scripts/` |
-| `apps/painel/tests/` | 70 |  |
+| `apps/painel/tests/` | 80 |  |
 | `contexto/` | 10 | Contexto da Sintetica |
 | `contexto/_insumos/` | 1 |  |
 | `contexto/historico/` | 12 |  |
@@ -3617,10 +3666,10 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/comercial/` | 11 | docs/comercial/ |
-| `docs/diario/` | 291 | docs/diario/ |
-| `docs/integracoes/` | 37 | docs/integracoes/ |
+| `docs/diario/` | 304 | docs/diario/ |
+| `docs/integracoes/` | 43 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 48 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 71 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -3639,24 +3688,26 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `painel/` | 2 | painel/ — plano, contratos e prompts de construção do painel A2A |
 | `painel/branches/` | 31 | painel/branches/ — prompts por branch |
 | `painel/contratos/` | 13 | painel/contratos/ — contratos do painel A2A (fonte canônica) |
-| `processo/` | 8 | Processo da Sintetica — índice normativo |
+| `processo/` | 8 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
 | `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
 | `services/agente/instrucoes/` | 7 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/propostas/` | 22 | services/agente/propostas/ — gerador dos documentos comerciais |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
-| `services/agente/src/` | 41 | src — código do serviço do agente |
-| `services/agente/test/` | 26 | test — testes do serviço do agente |
-| `services/executor-vps/` | 14 |  |
+| `services/agente/src/` | 42 | src — código do serviço do agente |
+| `services/agente/test/` | 27 | test — testes do serviço do agente |
+| `services/executor-vps/` | 16 |  |
+| `services/maquina-viva/` | 16 | `services/maquina-viva/` — a máquina viva da galáxia (VPS) |
+| `services/oficina-gpt/` | 9 | services/oficina-gpt — Oficina GPT da VPS |
 | `services/painel-api/` | 6 | Serviço `painel-api` |
 | `services/painel-api/src/` | 46 |  |
 | `services/painel-api/tests/` | 21 | Testes da `painel-api` |
-| `services/spider/` | 22 | `services/spider/` — o Spider como aplicação (VPS, 24 h) |
+| `services/spider/` | 42 | `services/spider/` — o Spider como aplicação (VPS, 24 h) |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 60 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 67 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
-| `supabase/tests/` | 15 | `supabase/tests/` — testes do banco do painel |
+| `supabase/tests/` | 14 | `supabase/tests/` — testes do banco do painel |
 
 Onde começar: `CLAUDE.md` → `processo/00_INDICE.md` → `a2a/00_LEIA_PRIMEIRO.md` → `painel/README.md`. Contratos em `painel/contratos/`; integrações em `docs/integracoes/`; infra e chaves (só nomes) em `docs/ambiente/`.
 

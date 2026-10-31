@@ -43,7 +43,7 @@ Início 31/10/2026. Chat de controle desta frente: o chat da galáxia (polimento
 ## Estado
 - 31/10: chats abertos e registrados na frota do Supabase (`upsert_hosted_agent` + `ingest_event`, os seis itens ok): motor-lod `local_0af2c921`, projetos-dos-planetas `local_916f22c0`, agentes-em-acao `local_d2c765c7`, fabrica-de-pecas `local_1b049ad9`, maquina-viva `local_9e8cd630`.
 - [ ] 1 motor-lod
-- [ ] 2 projetos-dos-planetas
+- [x] 2 projetos-dos-planetas: 19 seções no banco (`project_sections`), varredura `scripts/galaxia/varrer_secoes.py`, `GET /sections`, bases na superfície; publicado e conferido em 1440 e 375 (`GVI-projetos-dos-planetas--MD_EXECUCAO.md`)
 - [ ] 3 agentes-em-acao
 - [ ] 4 fabrica-de-pecas
 - [ ] 5 maquina-viva

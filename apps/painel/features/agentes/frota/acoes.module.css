@@ -1,0 +1,261 @@
+/* Agentes agindo sobre o planeta (AcaoNaSecao.tsx). As transformações valem em unidades do planeta (o grupo já está
+   transladado para o lugar); --dx/--dy = do lugar até o porto na borda; --alto = a altura de onde a indústria desce. */
+
+.acoes {
+  pointer-events: none;
+}
+
+.sprite {
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.6));
+}
+
+/* ---- fases: ida da órbita até a obra, partida da obra para fora; a indústria pousa e decola */
+.ida,
+.partida,
+.pouso,
+.decolagem {
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-fill-mode: both;
+}
+.ida {
+  animation-name: ida;
+}
+.partida {
+  animation-name: partida;
+}
+.pouso {
+  animation-name: pouso;
+}
+.decolagem {
+  animation-name: decolagem;
+}
+
+@keyframes ida {
+  from {
+    transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)) scale(0.55);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes partida {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(var(--dx) * 2px), calc(var(--dy) * 2px)) scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes pouso {
+  from {
+    transform: translate(0, calc(var(--alto) * 1px)) scale(1.9);
+    opacity: 0;
+  }
+  70% {
+    transform: translate(0, calc(var(--alto) * 0.08px)) scale(1.05);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes decolagem {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  30% {
+    transform: translate(0, calc(var(--alto) * 0.1px)) scale(1.08);
+    opacity: 1;
+  }
+  to {
+    transform: translate(0, calc(var(--alto) * 1.6px)) scale(2.1);
+    opacity: 0;
+  }
+}
+
+/* ---- a resposta do planeta: luz pulsando e anel de obra */
+.luz {
+  opacity: var(--forca, 0.6);
+  mix-blend-mode: screen;
+  filter: blur(0.6px);
+  animation: luz 2.8s ease-in-out infinite;
+}
+@keyframes luz {
+  50% {
+    opacity: calc(var(--forca, 0.6) * 0.55);
+  }
+}
+.anelDeObra {
+  opacity: 0.85;
+}
+.apagando {
+  animation: apagar 6.5s ease-out both;
+}
+@keyframes apagar {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---- giros (em volta do centro do grupo) */
+.gira,
+.giraLento,
+.giraAoContrario,
+.giraNaves {
+  animation: girar 6s linear infinite;
+}
+.giraLento {
+  animation-duration: 18s;
+}
+.giraAoContrario {
+  animation-duration: 4s;
+  animation-direction: reverse;
+}
+.giraNaves {
+  animation-duration: 9s;
+}
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.varredura {
+  opacity: 0.35;
+}
+
+/* ---- reconstruir: o andaime sobe e desce; os blocos assentam um a um */
+.andaime {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: andaime 6s ease-in-out infinite;
+}
+@keyframes andaime {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.bloco {
+  opacity: 0;
+  animation: bloco 3s ease-out infinite;
+}
+@keyframes bloco {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---- pintar: manchas de tinta acendendo e feixes correndo */
+.tinta {
+  opacity: 0;
+  mix-blend-mode: screen;
+  animation: tinta 3s ease-in-out infinite;
+}
+@keyframes tinta {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.8;
+  }
+}
+.feixe {
+  stroke-linecap: round;
+  opacity: 0.85;
+  animation: feixe 0.9s linear infinite;
+}
+@keyframes feixe {
+  to {
+    stroke-dashoffset: calc(var(--passo, -5) * 1px);
+  }
+}
+.rotaDoEspecialista {
+  stroke-dasharray: 6 8;
+  opacity: 0.45;
+  animation: feixe 1.6s linear infinite;
+  --passo: -14;
+}
+.trilha {
+  stroke-dasharray: 4 6;
+  opacity: 0.5;
+}
+
+/* ---- indústria pousada */
+.sombra {
+  fill: rgba(0, 0, 0, 0.45);
+}
+.guindaste {
+  animation: guindaste 5s ease-in-out infinite;
+}
+@keyframes guindaste {
+  0%,
+  100% {
+    transform: rotate(-35deg);
+  }
+  50% {
+    transform: rotate(55deg);
+  }
+}
+.faisca {
+  opacity: 0;
+  animation: faisca 1s ease-out infinite;
+}
+@keyframes faisca {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-0.6px);
+  }
+}
+
+.carga {
+  opacity: 0.95;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ida,
+  .partida,
+  .pouso,
+  .decolagem,
+  .luz,
+  .gira,
+  .giraLento,
+  .giraAoContrario,
+  .giraNaves,
+  .andaime,
+  .feixe,
+  .guindaste {
+    animation: none;
+  }
+  .bloco,
+  .tinta,
+  .faisca {
+    animation: none;
+    opacity: 0.6;
+  }
+  .partida,
+  .decolagem {
+    opacity: 0;
+  }
+}

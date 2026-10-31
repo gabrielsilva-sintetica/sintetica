@@ -2,6 +2,20 @@
 
 > Gerado do banco (`painel.orientacoes`, `a2a orientacao md`). Cada orientação traz as **palavras do Gabriel**, sem edição, e a origem; nenhuma é regra criada por agente (R13). O Spider soma o que ele fala, lembra os agentes em cada comando e audita se estão seguindo.
 
+## Elementos de Worker: link de compartilhamento, baixar sem pedir e limpar depois
+- **Palavras do Gabriel:** «Toda hora eu falo pros chats dos gerentes baixando coisas dos workers usarem o método de download de compartilhamento, criando um link de compartilhamento e baixando na máquina sem me pedir permissão e depois de usar os elementos, excluir limpando minha máquina (ou a máquina sendo usada em questão), mas eles nunca seguem»
+- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
+- **Lembrete que vai em cada comando:** Elementos de Workers: crie link de compartilhamento, baixe na máquina SEM pedir permissão ao Gabriel e, depois de usar, exclua e limpe a máquina.
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura pedidos de permissão para baixar e pergunta ao Grok Machine, uma vez por dia, se houve download sem limpeza
+- **Pergunta de auditoria:** Algum Gerente baixou elementos de Workers nas últimas 24 h sem usar o link de compartilhamento, pedindo permissão ao Gabriel, ou deixou os arquivos na máquina depois de usar?
+
+## Só pedir ao Gabriel o que realmente não dá para fazer sozinho
+- **Palavras do Gabriel:** «Se um serviço simplesmente precisa de confirmação minha pra login ou algo do tipo, ou envio no terminal , etc etc, e REALMENTE o agente em questão não consegue fazer, é só me avisar pra eu fazer, não tem porque não entregar e falar que acabou a tarefa com aquilo faltante! E tem que pensar se REALMENTE não tem como executar sozinho»
+- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
+- **Lembrete que vai em cada comando:** Se REALMENTE não der para fazer sozinho (login, confirmação, envio no terminal), avise o Gabriel na hora; não diga que terminou com algo faltando. Antes, pense se não dá para executar sozinho.
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura resultados "concluídos" que citam pendência de login ou confirmação e pergunta ao Grok Machine uma vez por dia
+- **Pergunta de auditoria:** Algum agente deu a tarefa como concluída nas últimas 24 h deixando algo faltando por depender de login, confirmação ou envio no terminal, em vez de avisar o Gabriel?
+
 ## Gerente não faz requisição ao Vega
 - **Palavras do Gabriel:** «Não faz sentido um Gerente Claude gerar requisição no VEGA, isso vira referência cíclica infinita e não executa quase nada só de tanto bugar»
 - **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
@@ -16,19 +30,12 @@
 - **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura comandos de geração sem o fecho "o que evitar" do método e pergunta ao Grok Machine uma vez por dia
 - **Pergunta de auditoria:** Algum prompt de imagem, elemento ou front-end (Distilla incluído) foi enviado nas últimas 24 h sem seguir o método do Prompt-Lens (blocos, do geral ao particular, fecha com o que evitar)?
 
-## Só pedir ao Gabriel o que realmente não dá para fazer sozinho
-- **Palavras do Gabriel:** «Se um serviço simplesmente precisa de confirmação minha pra login ou algo do tipo, ou envio no terminal , etc etc, e REALMENTE o agente em questão não consegue fazer, é só me avisar pra eu fazer, não tem porque não entregar e falar que acabou a tarefa com aquilo faltante! E tem que pensar se REALMENTE não tem como executar sozinho»
-- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
-- **Lembrete que vai em cada comando:** Se REALMENTE não der para fazer sozinho (login, confirmação, envio no terminal), avise o Gabriel na hora; não diga que terminou com algo faltando. Antes, pense se não dá para executar sozinho.
-- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura resultados "concluídos" que citam pendência de login ou confirmação e pergunta ao Grok Machine uma vez por dia
-- **Pergunta de auditoria:** Algum agente deu a tarefa como concluída nas últimas 24 h deixando algo faltando por depender de login, confirmação ou envio no terminal, em vez de avisar o Gabriel?
-
-## Elementos de Worker: link de compartilhamento, baixar sem pedir e limpar depois
-- **Palavras do Gabriel:** «Toda hora eu falo pros chats dos gerentes baixando coisas dos workers usarem o método de download de compartilhamento, criando um link de compartilhamento e baixando na máquina sem me pedir permissão e depois de usar os elementos, excluir limpando minha máquina (ou a máquina sendo usada em questão), mas eles nunca seguem»
-- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
-- **Lembrete que vai em cada comando:** Elementos de Workers: crie link de compartilhamento, baixe na máquina SEM pedir permissão ao Gabriel e, depois de usar, exclua e limpe a máquina.
-- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura pedidos de permissão para baixar e pergunta ao Grok Machine, uma vez por dia, se houve download sem limpeza
-- **Pergunta de auditoria:** Algum Gerente baixou elementos de Workers nas últimas 24 h sem usar o link de compartilhamento, pedindo permissão ao Gabriel, ou deixou os arquivos na máquina depois de usar?
+## Repositório pelo Cloud Cursor e pelo Origin
+- **Palavras do Gabriel:** «TODAS as buscas de repositório, leituras, reorganizações, merge, commits, pushes.... tudo que envolve repositório (inclusive a própria leitura que o Distilla tem que fazer sempre do Repo de frontend, que o Edwin precisa fazer de vários para absorver contexto, que o VEGA faz constatemente de dados gigantescos de repositórios, que todos os gerentes e diretores precisam muitas vezes fazer para se contextualizar..). TUDO isso daqui pra frente será através do Cloud Cursor e do Origin, SEMPRE que possível ... Cloud Cursor quando quiser por CLI (que é o mais ideal acima de tudo para os agentes do painel), Origin quando estiver num fluxo natural de navegador. ... Isso é REGRA! Vai baratear muito todos os custos e vai deixar tudo mais rápido.»
+- **Origem:** Gabriel, pedido ao chat de controle do painel, repassado ao chat "Repositório via Cloud Cursor e Origin", 2026-10-31
+- **Lembrete que vai em cada comando:** Repositório (busca, leitura de contexto, reorganização, merge, commit, push) vai pelo Cloud Cursor (API ou CLI agent; contas cursor-2 e depois cursor-1) ou pelo Origin no navegador, sempre que possível. No painel: repo_pelo_cursor.
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Vega, o Distilla e o Edwin têm repo_pelo_cursor no núcleo; o Spider conta as leituras diretas do Vega (checagem repo-pelo-cursor), varre mensagens e eventos atrás de clone e varredura fora do Cloud Cursor e pergunta ao Grok Machine uma vez por dia
+- **Pergunta de auditoria:** Algum agente (Vega, Distilla, Edwin, Diretor ou Gerente) buscou, leu, reorganizou, fez merge, commit ou push de repositório nas últimas 24 h sem passar pelo Cloud Cursor ou pelo Origin, quando dava para usar?
 
 
 ---
