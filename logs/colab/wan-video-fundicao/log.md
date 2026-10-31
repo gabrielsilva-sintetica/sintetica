@@ -1,7 +1,7 @@
 # Log do job `wan-teste`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `b7c5556b-b4f2-48e1-a631-c3fbe6bbb545`  ·  **Duração:** 5 min 7 s  ·  **Batimentos:** 1
+- **Execução (run_id):** `b7c5556b-b4f2-48e1-a631-c3fbe6bbb545`  ·  **Duração:** 10 min 7 s  ·  **Batimentos:** 2
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/videos-gratis-wan-1cdfbf`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
 - **Itens concluídos agora:** 0
@@ -44,4 +44,13 @@ Loading pipeline components...: 100%|██████████| 4/4 [00:14<
  12%|█▏        | 3/25 [01:40<12:11, 33.25s/it]
  16%|█▌        | 4/25 [02:12<11:26, 32.71s/it]
  20%|██        | 5/25 [02:45<10:58, 32.91s/it]
+ 24%|██▍       | 6/25 [03:17<10:20, 32.64s/it]
+ 28%|██▊       | 7/25 [03:50<09:47, 32.64s/it]
+ 32%|███▏      | 8/25 [04:23<09:15, 32.68s/it]
+ 36%|███▌      | 9/25 [04:55<08:41, 32.57s/it]
+ 40%|████      | 10/25 [05:27<08:07, 32.49s/it]
+ 44%|████▍     | 11/25 [06:00<07:34, 32.45s/it]
+ 48%|████▊     | 12/25 [06:32<07:01, 32.44s/it]
+ 52%|█████▏    | 13/25 [07:05<06:29, 32.45s/it]
+ 56%|█████▌    | 14/25 [07:37<05:57, 32.46s/it]
 ```
