@@ -189,6 +189,21 @@ export async function esperar(a: Andamento, segundos: number, f: Fetch = fetch, 
   return atual;
 }
 
+/** Registra a execução em `painel.cursor_execucoes` (migration 20261031233000), para o painel mostrar e o Spider medir.
+ *  Só registra: falha aqui nunca derruba a ferramenta. */
+export async function registrarExecucao(a: Andamento & { onde?: string; maquina?: string | undefined }, meta: Record<string, unknown>, env: NodeJS.ProcessEnv = process.env, f: Fetch = fetch): Promise<void> {
+  const url = env.A2A_SUPABASE_URL?.replace(/\/+$/, "");
+  const chave = env.A2A_SUPABASE_KEY;
+  if (!url || !chave || !a.run) return;
+  const ramo = Array.isArray(a.branches) ? (a.branches as { branch?: string }[]).find((b) => b.branch)?.branch : undefined;
+  await f(`${url}/rest/v1/rpc/cursor_execucao_gravar`, {
+    method: "POST",
+    headers: { apikey: chave, Authorization: `Bearer ${chave}`, "Content-Profile": "painel", "Content-Type": "application/json" },
+    body: JSON.stringify({ p: { run: a.run, agente: a.agente, conta: a.conta, onde: a.onde, maquina: a.maquina, estado: a.estado, segundos: a.segundos, chars_resultado: a.resultado?.length, branch: ramo, ...meta } }),
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => undefined);
+}
+
 const esquemaPedido = z.strictObject({
   pedido: z.string().min(10).max(20_000).describe("o pedido completo e autossuficiente (o Cloud Agent não vê esta conversa): o que procurar, ler, reorganizar ou mudar, e como responder"),
   nome: z.string().min(3).max(120).describe("nome do Cloud Agent, que bate com o trabalho (ex.: 'Leitura: rotas do CRM')"),
@@ -230,7 +245,7 @@ export const CURSOR_CLOUD: ToolDef[] = [
       const x = a as z.infer<typeof esquemaPedido>;
       return `Cloud Cursor (${x.modo ?? "ler"}): ${x.nome}`.slice(0, 140);
     },
-    async executar(_ctx, a): Promise<ToolOutput> {
+    async executar(ctx, a): Promise<ToolOutput> {
       const x = esquemaPedido.parse(a);
       const modo = x.modo ?? "ler";
       const repo = x.repo ?? REPO_PADRAO;
@@ -242,6 +257,8 @@ export const CURSOR_CLOUD: ToolDef[] = [
       const out = saida(fim, `repo_pelo_cursor:${modo}`);
       (out.data as Record<string, unknown>).onde = naVps?.maquina ? `VPS (${naVps.maquina})` : naVps ? "nuvem do Cursor (agente existente)" : "nuvem do Cursor (agente novo pela API)";
       if (criado.recusas.length) (out.data as Record<string, unknown>).recusas = criado.recusas;
+      const onde = naVps?.maquina ? "vps" : naVps ? "nuvem" : "nuvem-nova";
+      await registrarExecucao({ ...fim, onde, maquina: naVps?.maquina }, { modo, repo, nome: x.nome, origem: "painel", thread_id: ctx.threadId, detalhe: criado.recusas.length ? { recusas: criado.recusas } : {} });
       return out;
     },
   },
@@ -254,7 +271,9 @@ export const CURSOR_CLOUD: ToolDef[] = [
     descrever: (a) => `Vendo o Cloud Agent ${(a as z.infer<typeof esquemaVer>).agente}`.slice(0, 140),
     async executar(_ctx, a): Promise<ToolOutput> {
       const x = esquemaVer.parse(a);
-      return saida(await lerAgente(x.agente, x.run, x.conta), "ver_agente_cursor");
+      const lido = await lerAgente(x.agente, x.run, x.conta);
+      await registrarExecucao(lido, {});
+      return saida(lido, "ver_agente_cursor");
     },
   },
 ];

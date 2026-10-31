@@ -106,3 +106,18 @@ describe("repo pelo Cloud Cursor", () => {
     assert.equal(await pedirNaVps({ repo: "a/b", texto: "t" }, DUAS, nada.f, 0), null);
   });
 });
+
+describe("registro das execuções do Cloud Cursor", () => {
+  it("grava pela função cursor_execucao_gravar com run, onde, conta e branch; sem Supabase, não faz nada", async () => {
+    const { registrarExecucao } = await import("../src/tools/cursor.ts");
+    const { f, chamadas } = fetchFalso(() => ({ status: 200, corpo: { id: "x" } }));
+    const a = { conta: "cursor-2" as const, agente: "bc-abc12345", run: "run-1", estado: "FINISHED", resultado: "ok", segundos: 9, branches: [{ branch: "cursor/x-1" }], onde: "vps", maquina: "vps-sintetica" };
+    await registrarExecucao(a, { modo: "ler", origem: "painel" }, { A2A_SUPABASE_URL: "https://s.supabase.co/", A2A_SUPABASE_KEY: "k" }, f);
+    assert.match(chamadas[0]!.url, /\/rest\/v1\/rpc\/cursor_execucao_gravar$/);
+    const p = (chamadas[0]!.corpo as { p: Record<string, unknown> }).p;
+    assert.deepEqual([p.run, p.onde, p.conta, p.branch, p.chars_resultado, p.modo], ["run-1", "vps", "cursor-2", "cursor/x-1", 2, "ler"]);
+    const vazio = fetchFalso(() => ({ status: 200, corpo: {} }));
+    await registrarExecucao(a, {}, {}, vazio.f);
+    assert.equal(vazio.chamadas.length, 0);
+  });
+});

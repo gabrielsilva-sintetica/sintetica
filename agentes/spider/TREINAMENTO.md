@@ -66,6 +66,7 @@ Copiar só a pasta `cli` para fora do repositório dá falso negativo: `schema n
 | `node --test test/` quebra com `Cannot find module '.../test'` no Node 24 | pasta como argumento é tratada como módulo | `node --test` sem argumento (descobre `test/`) ou o padrão `"test/**/*.test.ts"` (31/10, caça a bugs) |
 | Prompt do Vega com dois itens "14." | item acrescentado sem renumerar (`papeis.ts`, MANAGER) | auditoria de prompts do Spider (`prompt_numeracao`); conserto proposto na branch `spider/prompt-numeracao-*`; mudar o system esfria o cache uma vez: aplicar em lote com outras mudanças de prompt (31/10) |
 | Conversa fria depois de deploys em rajada | o boot muda `ferramentas_sha`, `base_sha` ou o `cache_ttl` (a VPS estava em "5m") | checagem `cache-do-agente` lê `agente_no_ar` do journal e atribui a causa; deploys do agente: um por hora, em lote (31/10) |
+| Painel cancelando consultas por tempo, "max clients reached in session mode" | pooler do Supabase em modo sessão (15 vagas) lotado: painel-api do Fly e da VPS com até 20 conexões cada e o mapa do Spider (`spider_teia`, 1,6 s, até 44 s) em rajada | checagem `pool-do-banco` (`painel.saude_conexoes`); leituras pesadas em `painel.cache_leve` (teia 20 ms); painel-api com 6 conexões por instância. O modo transação (6543) quebra os comandos preparados do sqlx (500 em 31/10): não ligar sem trocar isso |
 | Vega, Distilla, Edwin ou bot lendo repositório com o próprio modelo | leitura direta do GitHub ou clone e varredura no chat | checagem `repo-pelo-cursor` (`painel.repo_pelo_cursor_uso`) e orientação `repositorio-pelo-cloud-cursor`: o caminho é `repo_pelo_cursor` ou o Origin (regra do Gabriel, 31/10) |
 | Cloud Agent do Cursor responde sobre uma versão velha do repositório | a VM nasce do snapshot do ambiente do Cursor | começar o pedido com `git fetch origin <ref> && git checkout --detach FETCH_HEAD` (já feito em `repo_pelo_cursor`, 31/10) |
 | Caso do Spider abre conversa de API toda vez que repete | o ciclo da painel-api abre conversa para todo caso com 2 repetições | achado que o Spider conserta na VPS usa `conserto = 'spider-vps'` (a migration 365000 tira esses casos do filtro): o conserto vai pelo Claude Code da VPS, não pela API (31/10) |
@@ -336,6 +337,16 @@ Kit: `agentes/distilla/toolkits/remodelagem-pela-vps/` (orquestrador bash + brie
 - Usar o WebView do sistema (`org.chromium.webview_shell`), que é o motor do APK; o Chromium para Android perde a GPU emulada em página pesada.
 - Ligar o modo toque pelo DevTools (`Emulation.setTouchEmulationEnabled`) e arrastar com `adb shell input swipe`; comparar `screencap` (o que o Android mostra) com `Page.captureScreenshot` (o que o navegador pintou). Diferença entre os dois = compositor do Android. O script `scripts/android-na-vps/galaxia-toque.mjs` faz tudo isso.
 - Rodar no Windows do Gabriel nunca: a RAM acaba. Desligar ao fim: `docker stop android-teste`.
+
+### 7.x As aranhas do Spider na tela: caso aberto = aranha fora (31/10; memória `2026-10-31--claude-code--gvi-spiders-na-galaxia.md`)
+- **O que mostra:** cada caso aberto em `painel.spider_casos` é uma aranha, na galáxia (`/`) e no mapa (`/spider`), pelo módulo comum `apps/painel/features/spider/aranhas/`.
+  - Programa que achou o caso = desenho da aranha.
+  - Ação = gesto: em_ia ou proposta de conserto = soldar; alerta = capturar; aviso = inspecionar; info = tecer.
+  - Alvo = corpo.
+  - Caso resolvido = a aranha recolhe o fio e volta.
+- **Check novo no Spider:** se o nome não bater com nenhum padrão de `CHECKS` em `casos.ts`, a aranha sai como Ciclo. Acrescente o prefixo ao programa certo (ex.: `bug_*` é da Caça).
+- **Alvo novo:** `alvoDoCaso` tenta, nesta ordem: agente (slug ou nome de exibição), projeto ou seção, serviço da sede, sede (máquina `srv<n>`, `host:worktree`, checks de máquina, ritual e sondas) e Vega. Alvo que vai para o corpo errado se corrige ali, com teste em `tests/unit/spider-aranhas.test.ts`.
+- **Conferir na tela:** `document.querySelectorAll('[data-fase]')` lista as aranhas da galáxia (`descendo`, `agindo`, `subindo`); o `<title>` de cada uma diz programa, verbo e corpo.
 
 ## 9. Nenhum agente abre o Vega; estados reais publicados pelo controle (31/10/2026)
 Orientação do Gabriel no painel: `nenhum-agente-usa-o-vega` ("Nenhum agente usa o agente de novo, isso é referência circular… pode matar todos os créditos de API"). Medido antes do conserto: o Spider abria uma conversa do Vega por caso, 75 turnos de Sonnet e ≈US$5,70 em 20 h (`llm_usage.purpose = 'chat'`, títulos "Spider: …").

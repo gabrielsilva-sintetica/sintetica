@@ -1,0 +1,58 @@
+# Galáxia viva 6: spiders na galáxia — MD de execução
+
+Chat: "Galáxia viva 6: spiders na galáxia" (`local_3b7132a0`), worktree `gvi-spiders-na-galaxia-4e0dc1`, branch `claude/gvi-spiders-na-galaxia-4e0dc1`. Controle: `GVI-galaxia-viva--MD_EXECUCAO.md`. Início 31/10/2026.
+
+## Pedido do Gabriel (31/10, palavras dele)
+- "tem que ter os spiders também na galáxia viva! Pensa como fazer isso e conectar eles com a estação de spiders deles."
+- No meio da execução: "aproveita esse nível de melhorias que fará no Spider para aplicar no próprio Mapa do Spider."
+- E: "essas aranhas têm que ter designs diferentes e mais legais, com animações lógicas em cada caso, né? Se elas estão interagindo com algo, temos que ver de fato interação!"
+
+## Feito
+- [x] **Uma fonte só** (`apps/painel/features/spider/aranhas/`, README próprio):
+  - `casos.ts` (tripulação, programa, ação e alvo de cada caso);
+  - `quem.ts` (aranhas de agente e fila do Spider, tirados de `mapa/aranhas.ts`);
+  - `mudancas.ts` (veio de `mapa/mudancas.ts`, que só repassa);
+  - `ronda.ts`, `desenho.ts`, `gestos.ts`, `useCasosDoSpider.ts`.
+  - O mapa da `/spider` e a galáxia leem daqui.
+- [x] **Mapa da `/spider` com as mesmas aranhas:** uma aranha por caso aberto.
+  - Ela sai de um braço da estação do mapa, presa por um fio de teia em vetor, até o nó ou o projeto do alvo.
+  - No alvo, faz o gesto do caso com a cor e o tamanho do programa.
+  - Rádio no fio quando a varredura vê o caso de novo.
+  - Quando o caso fecha, recolhe o fio, volta e some.
+  - O inspetor da aranha de caso tem "Ver na galáxia", que leva ao corpo onde ela age lá.
+  - Os 24 testes antigos do mapa continuam passando.
+- [x] **Aranhas na galáxia** (`features/agentes/frota/AranhasDaGalaxia.tsx` + `aranhas.module.css`):
+  - descem do braço da estação até a seção onde o agente alvo age (hook `useAcoesDaFrota` da frente 3), o planeta, o diretor, o serviço da sede, a sede ou o Vega;
+  - agem no corpo enquanto o caso está aberto e sobem recolhendo o fio quando ele fecha;
+  - Ronda no ritmo da ronda real da VPS, aranhas em casa e a teia da estação de perto, com um ponto por caso aberto;
+  - clique na aranha ou na estação abre o portal `/spider?foco=`.
+- [x] **Desenho por programa e interação de verdade** (segundo pedido):
+  - cada programa tem a sua silhueta: Ronda com olho, Sondas com antena, Auditor com lupa, Caça com presas, Capacidade com carga, Conserto com maçarico, Ciclo com anel;
+  - pernas articuladas de dois tons e o tronco da peça `aranha-corpo`;
+  - o gesto anima a interação no corpo: anda pela borda com a lente varrendo; solda a costura, que abre quente e esfria; dá voltas deixando fio; persegue o erro, enrola no casulo e o leva;
+  - de perto, só as aranhas na tela animam (medição a cada 500 ms).
+- [x] **Critério e porquê:** seção "Aranhas do Spider" no `POSICOES.md`; README da frota e do mapa.
+- [x] **Peças 4K pedidas à fábrica** (frente 4), com brief PromptLens de 8 blocos: os 7 troncos (`aranha-<programa>`) e `estacao-spider-perto`, com alfa e sem texto. Enquanto não chegam, fica a `aranha-corpo` atual (no catálogo).
+- [x] **Combinado com as frentes:** avisos ao `agentes-em-acao` (camada nova, só leio o hook) e ao `motor-lod` (não mexo no motor). Não precisei mexer em arquivo deles.
+- [x] **Testes na VPS** (`~/build/gvi-spiders`): `tsc` limpo; 89 testes (`spider-aranhas` novo com 18, `spider-mapa`, `galaxia-acoes`, `galaxia-posicoes`, `universo`).
+- [x] **Tela local** (`gvi-spiders-web`, porta 3197, API do Fly), com 24 casos reais abertos:
+  - 1440: 25 aranhas descendo e agindo; o Grok Machine com duas soldadoras do Ciclo; Vega com Caça, Auditor e Ciclo na borda; a teia da estação com os casos e uma aranha em casa;
+  - 375: aranhas no Grok Machine, sem rolagem lateral.
+
+## Achados (fatos)
+- Os casos reais trazem alvo em formatos diferentes:
+  - slug de agente;
+  - nome de exibição ("Grok Machine");
+  - `host:worktree`;
+  - `srv<número>` (a VPS);
+  - tabela (`llm_usage`);
+  - arquivo de prompt;
+  - branch `spider/...`.
+  - `alvoDoCaso` cobre todos.
+- Os checks `bug_*` (linter e testes) são da Caça.
+- A arte de um corpo ocupa ~80% da caixa da peça. A aranha pousa nessa borda; sem isso, ficava flutuando fora do corpo.
+- Com o painel do navegador escondido não há quadros (`requestAnimationFrame` parado). A fase da aranha anda por um relógio de reserva.
+- A API do Fly devolveu 500 em `clients` e `spider/casos` por alguns minutos durante a conferência. Os casos voltaram na volta seguinte (30 s).
+
+## Estado
+- Ver a linha da frente 6 no MD mestre.

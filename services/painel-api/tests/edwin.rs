@@ -40,15 +40,23 @@ async fn agente_falso() -> String {
     url
 }
 
-async fn esperar_plano(api: &comum::Api, id: &str) -> Value {
+/// O planejamento do Edwin roda como Claude Code na VPS: espera o pedido entrar na fila (nunca uma conversa do Vega).
+/// Devolve o pedido do Edwin e o título do pedido na fila.
+async fn esperar_plano(api: &comum::Api, id: &str) -> (Value, String) {
     for _ in 0..60 {
-        let (_, p) = tela(api, Method::GET, &format!("edwin/{id}"), None).await;
-        if p["plan_thread_id"].is_string() {
-            return p;
+        let titulo: Option<String> =
+            sqlx::query_scalar("SELECT titulo FROM painel.vps_pedidos WHERE ref->>'edwin_request' = $1 ORDER BY criado_em DESC LIMIT 1")
+                .bind(id)
+                .fetch_optional(&api.pool)
+                .await
+                .unwrap();
+        if let Some(t) = titulo {
+            let (_, p) = tela(api, Method::GET, &format!("edwin/{id}"), None).await;
+            return (p, t);
         }
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
-    panic!("o Edwin não abriu a conversa de planejamento");
+    panic!("o Edwin não pôs o planejamento na fila da VPS");
 }
 
 #[test]
@@ -105,14 +113,9 @@ async fn pedido_so_de_texto_vai_direto_ao_edwin_e_blocos_executam() {
     let (st, e) = tela(&api, Method::POST, &format!("edwin/{id}/enviar"), None).await;
     assert_eq!(st, Status::OK, "{e}");
     assert_eq!(e["status"], "transcrito");
-    let p = esperar_plano(&api, &id).await;
+    let (p, titulo) = esperar_plano(&api, &id).await;
     assert_eq!(p["status"], "planejando");
-    let titulo: String =
-        sqlx::query_scalar("SELECT title FROM painel.chat_threads WHERE id = $1::uuid")
-            .bind(p["plan_thread_id"].as_str().unwrap())
-            .fetch_one(&api.pool)
-            .await
-            .unwrap();
+    assert!(p["plan_thread_id"].is_null(), "o planejamento não abre conversa do Vega: {p}");
     assert!(titulo.starts_with("Edwin: plano Ideias do dia"), "{titulo}");
 
     // o Vega (Edwin) grava os blocos pela porta interna
@@ -196,7 +199,8 @@ async fn pedido_so_de_texto_vai_direto_ao_edwin_e_blocos_executam() {
         .find(|b| b["title"] == "Pesquisar concorrentes")
         .unwrap()
         .clone();
-    assert!(chat["thread_id"].is_string());
+    // bloco de chat vai para a fila da VPS, nunca para uma conversa do Vega
+    assert!(chat["result"]["pedido_vps"].is_string() && chat["thread_id"].is_null(), "{chat}");
 
     // o Vega marca o bloco como feito
     let (st, _) = api
@@ -255,7 +259,7 @@ async fn gravacao_vai_ao_diretor_e_a_entrega_acorda_o_edwin() {
         .unwrap();
     let (st, p) = tela(&api, Method::POST, &format!("edwin/{id}/planejar"), None).await;
     assert_eq!(st, Status::OK, "{p}");
-    let p = esperar_plano(&api, &id).await;
+    let (p, _) = esperar_plano(&api, &id).await;
     assert_eq!(p["transcript_url"], "https://docs/x");
     let steps: Vec<String> = p["steps"]
         .as_array()

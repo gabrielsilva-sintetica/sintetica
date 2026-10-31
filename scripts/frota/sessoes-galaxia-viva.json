@@ -161,9 +161,9 @@
   "descricao": "Aranhas reais do Spider saindo da estação dele por fios de teia até os corpos que auditam ou consertam; fio recolhe quando o caso fecha.",
   "execucao": {
    "id": "2dcd0229-aac9-5df8-9f5f-8c993885b6cb",
-   "resumo": "Começando: fonte única das aranhas para o mapa e a galáxia.",
-   "branch": "gvi-spiders-na-galaxia",
-   "versao": 1
+   "resumo": "Módulo comum das aranhas (mapa e galáxia), uma aranha por caso aberto com desenho por programa e interação no corpo; testes na VPS verdes, conferindo na tela.",
+   "branch": "claude/gvi-spiders-na-galaxia-4e0dc1",
+   "versao": 2
   }
  },
  {

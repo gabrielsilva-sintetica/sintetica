@@ -6,7 +6,6 @@ mod comum;
 use axum::{body::Body, response::Response, routing::post, Json, Router};
 use reqwest::{Method, StatusCode as Status};
 use serde_json::{json, Value};
-use std::time::Duration;
 
 async fn tela(api: &comum::Api, m: Method, rota: &str, corpo: Option<Value>) -> (Status, Value) {
     let mut r = api
