@@ -114,6 +114,14 @@ para escalar com o container (`aspect-ratio:1`).
 Definir `gtag('consent','default',{analytics_storage:'denied', ad_storage:'denied', ...})` e injetar
 GTM/gtag somente quando o usuário aceitar (guardar escolha versionada em `localStorage`).
 
+## 11. Nível de detalhe que se abre dentro de um corpo (superfície do planeta)
+Receita da galáxia (`features/agentes/frota/SuperficieDoPlaneta.tsx`): o corpo continua uma imagem; quando o diâmetro dele na tela
+(`tamanho × pxPorUnidade`) passa de 380 px, uma segunda camada entra com opacidade `(d − 380) / (640 − 380)`, presa a 0 e 1.
+A camada é uma textura plana recortada por `<clipPath><circle/></clipPath>`, com um `radialGradient` de luz (canto claro, borda
+escura) e outro de "ar" na borda. A textura só entra no DOM quando a opacidade passa de 0, então só é baixada quando aparece.
+Escolha da textura por `hash` da chave (estável, nada sorteado) ou por arquivo próprio do projeto. Textura para máscara redonda:
+pedir ao gerador "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere"; senão sai um globo recortado.
+
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## Conceitos do índice
 

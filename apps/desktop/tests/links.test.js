@@ -6,14 +6,16 @@ const { caminhoDoLink, acharLink } = require('../src/lib/links');
 const { origemDoPainel, compararVersoes } = require('../src/lib/configuracao');
 const { posicaoVisivel } = require('../src/lib/janela');
 
-test('foco abre a galáxia; ?em=spider e spider/ abrem o mapa', () => {
-  assert.equal(caminhoDoLink('sintetica://foco/edwin'), '/?foco=edwin');
-  assert.equal(caminhoDoLink('sintetica://foco/edwin?em=spider'), '/spider?foco=edwin');
+test('foco e spider abrem o mapa; galaxia abre a galáxia (igual ao Android)', () => {
+  assert.equal(caminhoDoLink('sintetica://foco/edwin'), '/spider?foco=edwin');
   assert.equal(caminhoDoLink('sintetica://spider/edwin'), '/spider?foco=edwin');
-  assert.equal(caminhoDoLink('SINTETICA://foco/aurea-custodia/'), '/?foco=aurea-custodia');
+  assert.equal(caminhoDoLink('sintetica://galaxia/aurea-custodia'), '/?foco=aurea-custodia');
+  assert.equal(caminhoDoLink('SINTETICA://galaxia/aurea-custodia/'), '/?foco=aurea-custodia');
 });
 
-test('abrir leva a qualquer tela do painel (.. é normalizado e nunca sai do painel)', () => {
+test('rota (e o sinônimo abrir) leva a qualquer tela do painel (.. é normalizado e nunca sai do painel)', () => {
+  assert.equal(caminhoDoLink('sintetica://rota/clientes/comercial'), '/clientes/comercial');
+  assert.equal(caminhoDoLink('sintetica://rota/spider?foco=x'), '/spider?foco=x');
   assert.equal(caminhoDoLink('sintetica://abrir/clientes/comercial'), '/clientes/comercial');
   assert.equal(caminhoDoLink('sintetica://abrir/spider?foco=x'), '/spider?foco=x');
   assert.equal(caminhoDoLink('sintetica://abrir/../etc'), '/etc');

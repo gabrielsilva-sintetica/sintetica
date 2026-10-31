@@ -33,6 +33,17 @@
 | Agente em `busy` sem sinal há horas | sessão importada em lote como retrato (início = fim) ou bot que parou | `saude_varredura` (`agente_preso`) | `--consertar` (marcar offline); retrato < 5 s não conta como execução |
 | Pedido a Diretor demora | latência média 22 min (canal assíncrono) | `a2a metricas --dias 14` | paralelizar, não esperar em fila |
 | Cursor Cloud em incidente | `status.x.ai` | página de status | Cursor CLI na máquina do Grok |
+| `npm test` da CLI falha nas máquinas dos bots ("Could not find", EADDRINUSE 9893/9894, `created_by` errado) | glob `**` não expandido no Node 20/`sh`; e2e em paralelo; `.env` do bot vazando | Node das máquinas (`node --version`, 20.20) | resolvido em 31/10: `--test-concurrency=1 test/*.test.mjs` e `helpers.mjs` sem `A2A_*` herdado; receita abaixo para testar no Node delas |
+| Conferir se um bot recebeu a atualização | a CLI local sem `A2A_SUPABASE_URL`/`KEY` dá "Configuração ausente" | `set -a; . ~/.sintetica/painel-prod.env; set +a` | `a2a conversa --limite 400` e filtrar por `command_id` (o `--bot` não filtra) |
+
+**Receita: testar a CLI no Node das máquinas dos bots, sem compilar no computador do Gabriel (31/10).** A VPS tem Node 24; os bots, Node 20. Rodar num clone raso, dentro de contêiner:
+```bash
+V=sintetica@187.41.108.43; K=~/.ssh/sintetica_vps
+ssh -i $K $V 'rm -rf /tmp/sx && git clone -q --depth 1 file://$HOME/build/sintetica /tmp/sx'
+scp -i $K <arquivos alterados> $V:/tmp/sx/agentes/grokbot/cli/<mesmo caminho>
+ssh -i $K $V 'docker run --rm -v /tmp/sx:/app -e A2A_AGENT_SLUG=grok-machine -w /app/agentes/grokbot/cli node:20 sh -c "npm install --silent; npm test"; docker run --rm -v /tmp:/t alpine rm -rf /t/sx'
+```
+Copiar só a pasta `cli` para fora do repositório dá falso negativo: `schema nova-migration` e o parser de continuidade leem arquivos do repositório por caminho relativo. A limpeza vai por contêiner porque o `node_modules` criado nele é do root.
 ### Rotinas do Vega
 | Sintoma | Causa provável | Checagem | Conserto |
 |---|---|---|---|
@@ -48,6 +59,11 @@
 | Heredoc grande no Bash falha com aspas e acentos | quoting do shell | para arquivos usar a ferramenta de escrita |
 | `GET /v1/environments` do Cursor diz "Legacy" | defeito do endpoint | ignorar |
 | PostgREST responde 500 para erro de regra | códigos SQL que ele não mapeia (ex.: P0002) | ler a mensagem; não é queda do banco |
+| Mensagem do agente recusada: `message.text: Too big` (20.000) mesmo com os dados cortados | `String.replace(texto, json)` interpreta `$&` e `$'` do JSON como padrão de troca e infla o texto | trocar com função: `.replace('{dados}', () => json)`; cortar o pedido final em 19.900 (31/10, revisão diária) |
+| `node --test test/` quebra com `Cannot find module '.../test'` no Node 24 | pasta como argumento é tratada como módulo | `node --test` sem argumento (descobre `test/`) ou o padrão `"test/**/*.test.ts"` (31/10, caça a bugs) |
+| Prompt do Vega com dois itens "14." | item acrescentado sem renumerar (`papeis.ts`, MANAGER) | auditoria de prompts do Spider (`prompt_numeracao`); conserto proposto na branch `spider/prompt-numeracao-*`; mudar o system esfria o cache uma vez: aplicar em lote com outras mudanças de prompt (31/10) |
+| Conversa fria depois de deploys em rajada | o boot muda `ferramentas_sha`, `base_sha` ou o `cache_ttl` (a VPS estava em "5m") | checagem `cache-do-agente` lê `agente_no_ar` do journal e atribui a causa; deploys do agente: um por hora, em lote (31/10) |
+| Caso do Spider abre conversa de API toda vez que repete | o ciclo da painel-api abre conversa para todo caso com 2 repetições | achado que o Spider conserta na VPS usa `conserto = 'spider-vps'` (a migration 365000 tira esses casos do filtro): o conserto vai pelo Claude Code da VPS, não pela API (31/10) |
 
 ## 3. Plano de cache do Spider
 - O Spider **não tem system próprio**: é conversa do Vega (mesma BASE, mesmas ferramentas, Sonnet, esforço médio); persona e achado vão na mensagem (`prompts/pedido-de-conserto.md`, ~600 tokens).
@@ -93,7 +109,7 @@ O Gabriel pediu que gerar aplicativos e executáveis (APK, instalador do Windows
 | Tarefa | Onde roda | Como | Medido |
 |---|---|---|---|
 | APK Android | VPS (KVM 8: 8 vCPU, 31 GB) | `scripts/android/vps-publicar.sh` pelo timer `android-apk` (30 min); só refaz se `apps/android` mudou; `Nice=15`, `CPUQuota=400%`, `MemoryMax=6G`; publica na `main` | primeira compilação na VPS ~3 min; APK idêntico ao do Windows (mesmos bytes) |
-| Executável do Windows | VPS ou VM do Colab quando o empacotador rodar em Linux/Wine; o que exigir Windows de verdade fica na máquina do Gabriel | ver `docs/integracoes/app-desktop-e-mobile.md` (chat App Windows) | a definir pelo chat Windows |
+| Executável do Windows | VPS (Docker `electronuserland/builder:wine`); VM do Colab se a VPS estiver sem folga (`capacidade.mjs`) | `spider construir-app` → `services/spider/deploy/construir-app.sh` → `apps/desktop/scripts/publicar.mjs` (release no repositório público `painel-a2a-desktop`, `latest.yml` por último) | ~3 min por versão; 0.1.2 a 0.1.5 saíram da VPS |
 | Emulador/teste visual do app | máquina local (a VPS não expõe `/dev/kvm` ao usuário) | `painel_pixel` (Android 35, WHPX) | ocupou a máquina local a ponto de o emulador reclamar "system isn't responding" |
 | Jobs pesados e longos sem dependência de GPU (render, lotes de peças, testes) | VMs do Colab ligadas pelo painel (`painel-vms-e-workers.md`) | fila `vps_pedidos` ou Worker do Colab | — |
 
@@ -102,5 +118,16 @@ O Gabriel pediu que gerar aplicativos e executáveis (APK, instalador do Windows
 2. Tempo do build (`journalctl -u android-apk`): se passar de ~10 min ou a memória encostar em 6 GB, registrar aqui e dividir (Gradle com `--no-daemon` já é o padrão).
 3. Falha de build repetida (assinatura, SDK, licença): abrir achado "Spider: android-apk"; causa mais provável é `~/.sintetica/android/keystore.properties` ausente ou SDK desatualizado em `~/android-sdk`.
 4. APK publicado diverge do código (campo `commit` de `android.json` atrás da `main` em `apps/android`): o timer não rodou; ver o timer.
+5. Receita replicável (31/10, chat App Android): mudar o casco → subir `versao` em `apps/android/versao.properties` se mudou o contrato → push na `main` → o timer sobe o `build` sozinho e publica → conferir sem login: `curl <painel>/painel/app/android.json` (build novo), `sha256sum` do APK servido igual ao do JSON, `curl <painel>/app-config.json` (`apps.android`). O botão "Baixar APK" se confere na tela de login com user agent Android (375): o cartão aparece sem sessão. Contrato comum Windows/Android: `docs/integracoes/app-desktop-e-mobile.md` (qualquer mudança de nome ou deep link vale para os dois cascos).
+6. Receita replicável (31/10, chat App Windows): subir `version` em `apps/desktop/package.json` → push na `main` → na VPS (`ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43`): `cd ~/build/sintetica && git fetch --depth=1 origin main && git reset --hard origin/main`, `~/build/.gh.env` com `GH_TOKEN` da conta **gabrielsilva-sintetica** (`gh auth token --user gabrielsilva-sintetica`; a conta ativa do `gh` da máquina do Gabriel é a da Áurea e dá release não criada), `PAINEL_BUILD_DIR` e `PAINEL_BUILD_CACHE`; `node services/spider/bin/spider.mjs construir-app`; apagar o `.gh.env`. Conferir sem login: `curl -sL <releases>/latest/download/latest.yml` (versão nova); o programa instalado acha a versão em 10 s ao abrir e troca sozinho fora de foco. O botão "Baixar para Windows" se confere na tela de login com user agent de Windows (1440 e 768; abaixo de 768 a emulação vira Android e o cartão vira "Baixar APK").
 
 Falhas desta execução (para o catálogo): `sdkmanager --licenses` com `yes |` pelo PowerShell não aceita (a entrada some): usar redirecionamento de arquivo (`< yes.txt`) ou o Bash; `adb install` no emulador dá `INSTALL_FAILED_VERIFICATION_FAILURE` até `settings put global package_verifier_enable 0`; `adb exec-out screencap` pelo PowerShell corrompe o PNG (usar Bash); `ComponentActivity.onRequestPermissionsResult` pede `Array<String>`, não `Array<out String>`.
+
+## 6. Peças de arte pelo navegador: receita da galáxia (31/10/2026)
+Método completo em `docs/integracoes/metodos-pecas-e-visualizacoes.md`; descritor de cada peça em `assets-src/<frente>/*.json`.
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Prompt | mini PromptLens de 8 blocos em linha única; o SUBJECT vem do dado real do projeto (`contexto/projetos/*.md`) e o porquê fica no descritor | textura para máscara redonda saiu globo com a Terra reconhecível: pedir "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere" |
+| Gerar | Gemini Pro no navegador, 2048 px, botão "Download full size image" → `~/Downloads` | conta nova do Claude: o navegador do app abre o Gemini sem login (o Gabriel entra uma vez); Enter não envia, clicar no botão |
+| Tratar | `scripts/pecas/<peça>.py --previa` (WebP 1536 + mini 256; prévia no círculo ou sobre magenta) | originais fora do Git em `C:/dev/_painel_assets_originais/<frente>/` |
+| Conferir | dev server local do worktree em 1440 e 375, depois push na main | build da Vercel com erro trava todos os chats: `tsc --noEmit` antes |
