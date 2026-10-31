@@ -92,7 +92,14 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
   let wAtual = null;
   let gesto = 'repensar';
   let seq = 0;
-  const relatar = (t, extra) => (api.relatar ? api.relatar(pedido, t, { resumo: pedido.titulo, ...extra }).catch(() => false) : Promise.resolve(false));
+  // em fila, um evento por vez: um run_ended que chegasse antes do run_started (que espera o agente) deixava a execução
+  // aberta para sempre (31/10, pedido 0fe1812b: a nave ficou agindo no IOCUS depois da falha)
+  let filaDoRelato = Promise.resolve(false);
+  const relatar = (t, extra) => {
+    if (!api.relatar) return Promise.resolve(false);
+    filaDoRelato = filaDoRelato.then(() => api.relatar(pedido, t, { resumo: pedido.titulo, ...extra })).catch(() => false);
+    return filaDoRelato;
+  };
   relatar('run_started', { gesto });
   const bat = setInterval(() => {
     api.batimento(pedido.id, sessaoAtual).catch((e) => log('batimento falhou:', e.message));

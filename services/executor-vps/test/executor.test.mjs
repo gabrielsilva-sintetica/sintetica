@@ -216,3 +216,17 @@ test('frota: relato tenta de novo quando o RPC falha e registra a falha final', 
   assert.equal(await morto.relatar(pedido, 'run_ended', { resumo: 'fim' }), false);
   assert.match(logs[0], /run_ended p-9.*caiu/);
 });
+
+test('frota: o fim nunca passa na frente do começo (eventos em fila por pedido)', async () => {
+  const ordem = [];
+  const api = {
+    reivindicar: async () => null,
+    batimento: async () => ({}),
+    concluir: async () => { throw new Error('caiu'); },
+    // o começo demora (espera o agente no banco); o fim é instantâneo
+    relatar: async (_p, t) => { if (t === 'run_started') await new Promise((r) => setTimeout(r, 60)); ordem.push(t); return true; },
+  };
+  const pedido = { id: 'p-fila', agente: 'distilla', titulo: 'x', repo: 'nao-existe', tentativas: 1, ref: { tipo: 'codigo', projeto: 'iocus' } };
+  await executarPedido(cfg(), api, pedido, 'v0');
+  assert.deepEqual(ordem, ['run_started', 'run_ended']);
+});
