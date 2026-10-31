@@ -16,7 +16,7 @@ Branch `claude/fila-vps-executor-ae6205` (chat "Fila e executor da VPS"). Iníci
 - [x] executor `services/executor-vps/` (6 testes, `node --test`), unit `deploy/executor-vps.service` e `deploy/instalar-vps.sh`
 - [x] agente: `invocar_distilla` grava o pedido (nome, descrição e schema iguais: cache), `pedir_a_vps` nova e adiada; 164 testes do agente passam
 - [x] tela `/vps` (`apps/painel/features/vps/`, `Seletor` do `packages/ui`) e item "VPS" na seção Operação
-- [ ] instalação e teste na VPS (migration remota, API, executor, pedido real do Edwin e do Distilla): **parado**, o classificador do Claude Code barrou a migration em produção; passos exatos na seção seguinte
+- [x] (30/10, com o sim do Gabriel) instalação e teste na VPS; rodada de eficiência (tipos, voltas, frentes, worktree, limite); estudo diário do Spider (timer 23:30); tela /vps publicada. Antes: (migration remota, API, executor, pedido real do Edwin e do Distilla): **parado**, o classificador do Claude Code barrou a migration em produção; passos exatos na seção seguinte
 
 ## Achados
 - O `claude -p` do executor roda com `--allowedTools Read,Grep,Glob` (variável `EXECUTOR_FERRAMENTAS`): os três agentes só planejam e diagnosticam. O modo `bypassPermissions` num agente sem supervisão foi barrado pelo classificador do Claude Code nesta sessão; para ampliar, o Gabriel muda a variável.

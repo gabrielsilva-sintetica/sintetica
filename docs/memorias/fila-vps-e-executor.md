@@ -6,4 +6,7 @@ Branch `claude/fila-vps-executor-ae6205` (não mesclada na main). MD de execuç�
 - API: `rotas/vps.rs`. Executor: `services/executor-vps/` (Node sem dependências, `claude -p` com `--allowedTools Read,Grep,Glob`, variável `EXECUTOR_FERRAMENTAS` para ampliar). Edwin: `acordar` enfileira e a API grava os blocos que o executor lê da saída.
 - Agente: `invocar_distilla` grava o pedido (descrição e schema iguais, cache preservado); `pedir_a_vps` é nova e adiada. Spider: `POST /v1/interno/spider/conversa` com `repo` enfileira.
 - Tela `/vps` (seção Operação).
-- **Falta**: aplicar a migration no Supabase, compilar e reiniciar a `painel-api` na VPS, instalar o executor e testar com um pedido real do Edwin e do Distilla; o classificador de ações do Claude Code barrou a migration em produção, então o Gabriel roda (ou autoriza) esses passos.
+- **No ar (30/10, 23:55)**: migrations 350000 e 360000 aplicadas; painel-api da VPS compilada do worktree `/srv/sintetica/fila-wt` (branch); executor `executor-vps` (3 vagas) e timer `estudo-spider` (23:30) instalados; tela `/vps` publicada na Vercel (Ready, Production). Testes reais: Distilla, Edwin, leitura no haiku. O primeiro estudo diário do Spider já foi gravado na fila.
+- Roteador por tipo (`leitura` haiku, `plano`/`codigo` sonnet, `distilla` opus, `front` agy/Gemini), sessão por frente, worktree para código, espera no limite da assinatura.
+- O log completo (o quê, como, por quê, falhas) está em `agentes/spider/TREINAMENTO.md` seção 4.
+- Depois do merge na main: reinstalar o executor a partir de `/srv/sintetica/sintetica` e recompilar a API de lá.
