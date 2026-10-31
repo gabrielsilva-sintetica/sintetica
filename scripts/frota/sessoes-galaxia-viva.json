@@ -64,9 +64,9 @@
   "descricao": "Narrativa de gerente, worker, indústria e VM; agentes indo até a seção onde trabalham e indo embora no fim.",
   "execucao": {
    "id": "435f1231-b54c-535a-9f5d-f46ab870887b",
-   "resumo": "Sede e estações também são obra; worker com carga e indústria pousada conferidos com execução real; VM, andaime e anel pela pirâmide (92c1ff6c). Falta repetir o Distilla com as peças.",
+   "resumo": "Ciclo real do Distilla no Admin do IOCUS na tela: chega, repensa, pinta, reconstrói e vai embora; 3 bugs achados e corrigidos (96513c35, 071069db, 5dba13a2). Falta só a imagem com as peças da fábrica.",
    "branch": "claude/gvi-agentes-em-acao-cf1bb7",
-   "versao": 6,
+   "versao": 7,
    "fim": false
   }
  },
