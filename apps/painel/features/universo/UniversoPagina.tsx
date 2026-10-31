@@ -35,9 +35,7 @@ export function UniversoPagina() {
         <p className={h.eyebrow}>
           [{rotuloDaTela('universo')}]<span className={h.eyebrowDim}>os ambientes criativos num só mundo</span>
         </p>
-        <h1 className={h.display}>
-          Universo <span className={h.displayAcento}>sem cortes</span>
-        </h1>
+        <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Universo</h1>
       </header>
       {frota || carregando ? (
         <Universo
