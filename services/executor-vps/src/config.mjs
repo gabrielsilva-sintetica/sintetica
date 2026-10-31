@@ -40,6 +40,9 @@ export function carregarConfig(env = process.env) {
     oficinaGptBin: env.EXECUTOR_OFICINA_GPT_BIN || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/sintetica/services/oficina-gpt/bin/gpt.mjs`,
     gptTimeoutMin: inteiro(env.EXECUTOR_GPT_TIMEOUT_MIN, 15),
     tipos: tiposDe(env),
+    // relato dos pedidos na frota do painel (galáxia): RPC do Supabase; sem as duas, o executor só não relata
+    supabaseUrl: (env.A2A_SUPABASE_URL || '').replace(/\/+$/, ''),
+    supabaseChave: env.A2A_SUPABASE_KEY || '',
   };
 }
 
