@@ -50,3 +50,10 @@ Feito até aqui (2026-10-30):
 - HTTPS público no ar: https://srv2113244.hstgr.cloud (Traefik + Let's Encrypt), readyz 200 de fora.
 - Spider instalado (spider.service); Diretor (Claude Code em tmux) e timer de atualização dos repositórios criados. Documento: docs/ambiente/VPS.md; memória: docs/memorias/2026-10-30--claude-code--vps-central.md.
 - Próximo ato: corte da Vercel (com Gabriel), migration do Spider em produção (com Gabriel), fila de pedidos para Distilla/Edwin.
+
+## Atualização 2026-10-30 (22h40) — corte da Vercel
+- Migration 340000 do Spider: já estava aplicada ("Remote database is up to date"); Spider da VPS lê logs (33 agentes na ronda seca).
+- API e agente da VPS recompilados da main (9ac5533) e a Vercel publicada apontando para a VPS.
+- Problema achado e corrigido: pooler do Supabase (pool_size 15, modo sessão) estourou com duas APIs. API da VPS passou para conexão direta + `PAINEL_DB_POOL=12` (branch feat/db-pool-env, push feito, sem merge). 0 erros depois.
+- NÃO conferido: login e telas pelo navegador depois do corte (não usei a senha do painel). Conferir abrindo https://sintetica-painel-olive.vercel.app.
+- Próximo ato: fila de pedidos painel -> VPS (Distilla, Edwin, Spider com repositório) e mesclar feat/db-pool-env.

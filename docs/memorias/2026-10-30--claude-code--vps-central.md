@@ -3,7 +3,7 @@
 - **Data:** 2026-10-30 · **Agente:** claude-code · **Projeto/branch:** feat/vps-central
 
 ## 1. Estado em uma tela
-VPS Hostinger KVM 8 (187.41.108.43) montada como computador principal 24 h: API Rust, agente do chat, Spider, Claude Code (tmux `diretor`), HTTPS pelo Traefik, rclone/Drive, backup diário e atualização dos repositórios. Detalhe e procedimentos: `docs/ambiente/VPS.md`. Vercel ainda no Fly.
+VPS Hostinger KVM 8 (187.41.108.43) montada como computador principal 24 h: API Rust, agente do chat, Spider, Claude Code (tmux `diretor`), HTTPS pelo Traefik, rclone/Drive, backup diário e atualização dos repositórios. Detalhe e procedimentos: `docs/ambiente/VPS.md`. Vercel aponta para a VPS desde 22h40; Fly fica de reserva e roda os agendadores.
 
 ## 2. Decisões e o porquê
 - Acesso por chave SSH cadastrada no hPanel, nunca senha — pedido do Gabriel: tudo automático, sem pedir segredo todo dia.
@@ -17,9 +17,11 @@ VPS Hostinger KVM 8 (187.41.108.43) montada como computador principal 24 h: API 
 - Traefik da Hostinger usa provider docker: container com labels + `network_mode: host` e socat em 127.0.0.1:18080 funcionou.
 - A conta `gh` ativa na máquina local é a da Áurea: sempre `GH_TOKEN=$(gh auth token --user gabrielsilva-sintetica)` por comando.
 
+- Pooler Supabase (sessão) tem pool_size 15 para todos: duas APIs estouram (`EMAXCONNSESSION`). A VPS usa a conexão direta (IPv6, limite 60) com `PAINEL_DB_POOL`.
+
 ## 4. Como continuar
-1. Decidir com o Gabriel o corte da Vercel (`PAINEL_API_URL` para https://srv2113244.hstgr.cloud) e ligar os agendadores só em um lado.
-2. Migration `20261030340000_painel_spider_logs.sql` em produção (aguarda OK; o Spider da VPS faz só sondas sem ela).
+1. Conferir login e telas no navegador após o corte; mesclar `feat/db-pool-env`.
+2. Decidir quando mover os agendadores (Vega e Spider) do Fly para a VPS.
 3. Fila de pedidos painel -> VPS para Distilla, Edwin e Spider com repositório, registrando em llm_usage.
 
 ## 5. Pendências e riscos

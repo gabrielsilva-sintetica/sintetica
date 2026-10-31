@@ -27,8 +27,10 @@ Regra: este arquivo diz QUEM, ONDE e COMO. Nunca o valor de senha, token ou chav
 - Claude Code (conta Claude logada via claude.ai); `claude -p` serve para execução sem interface.
 - Valores de ambiente: `~sintetica/.sintetica/painel-prod.env` (600, cópia do arquivo local fora do Git); nomes em `docs/ambiente/ENV_E_CHAVES.md`.
 
-## Estado do corte
-A Vercel ainda aponta para o Fly (`PAINEL_API_URL`). A VPS responde em paralelo, pronta. Trocar = decisão do Gabriel; o Fly fica como reserva.
+## Estado do corte (2026-10-30, 22h40)
+- **A Vercel aponta para a VPS**: `PAINEL_API_URL=https://srv2113244.hstgr.cloud` (publicado com `infra/deploy-web.sh`, alias sintetica-painel-olive.vercel.app). O Fly continua no ar como reserva e **é quem roda os agendadores** (rotinas do Vega e ciclo do Spider), que seguem desligados na VPS. Voltar para o Fly: `bash infra/deploy-web.sh` sem `PAINEL_API_URL`.
+- **Banco:** a API da VPS usa a conexão **direta** do Postgres (`db.<ref>.supabase.co:5432`, IPv6, limite 60), em `~sintetica/.sintetica/vps-db-direta.env` (600). O pooler em modo sessão do Supabase tem `pool_size: 15` para todo mundo e estourava (`EMAXCONNSESSION`) com duas instâncias da API; a VPS fora do pooler resolveu (0 erros em 90 s).
+- Pool da API da VPS: `PAINEL_DB_POOL=12`. Variável nova na branch `feat/db-pool-env` (padrão 20, não mescla na main ainda; o binário da VPS foi compilado com ela. Se a VPS compilar da main, o pool volta a 20 fixo, o que a conexão direta suporta).
 
 ## Procedimentos
 - Estado: `ssh ... 'systemctl --user status painel-api painel-agente diretor-vps; sudo systemctl status spider'`.
