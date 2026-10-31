@@ -15,6 +15,7 @@ import { TERMINAL } from "./terminal.ts";
 import { DISTILLA, DISTILLA_V3 } from "./distilla.ts";
 import { MEMORIA } from "./memoria.ts";
 import { EDWIN } from "./edwin.ts";
+import { VPS } from "./vps.ts";
 import { PROPOSTAS } from "./propostas.ts";
 import { ErroDeFerramenta, type ToolCtx, type ToolDef, type ToolOutput } from "./tipos.ts";
 import { NUCLEO_DE_FERRAMENTAS } from "./nucleo.ts";
@@ -677,6 +678,8 @@ export const CATALOGO: readonly ToolDef[] = [
   ...EDWIN,
   // C4: área Proposta do CRM (no fim, pelo mesmo motivo)
   ...PROPOSTAS,
+  // Fila painel -> VPS: o Claude Code da VPS roda Edwin, Distilla e o Spider com repositório (adiada: fora do núcleo)
+  ...VPS,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

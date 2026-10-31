@@ -1,0 +1,69 @@
+/* Página /vps: reaproveita o módulo do Spider (botão, placar, cartões) e acrescenta o formulário e a saída. */
+.form {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+  margin-bottom: 1.6rem;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.campo {
+  width: 100%;
+  padding: 0.7em 0.9em;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-soft);
+  font: inherit;
+  font-size: var(--step--1);
+}
+
+.campo:focus-visible {
+  outline: 2px solid var(--spider-hi, #eaf3ff);
+  outline-offset: 2px;
+}
+
+.filtroLinha {
+  max-width: 280px;
+  margin-bottom: 12px;
+}
+
+.umaColuna {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--spider-hi, #eaf3ff);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.saida {
+  max-height: 360px;
+  margin: 10px 0 0;
+  padding: 0.8rem 1rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: rgba(0, 0, 0, 0.35);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--text-soft);
+}
+
+@media (max-width: 640px) {
+  .linha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

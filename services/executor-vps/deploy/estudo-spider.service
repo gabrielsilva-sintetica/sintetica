@@ -1,0 +1,8 @@
+[Unit]
+Description=Spider: grava na fila da VPS o estudo diário de desenvolvimento (dados do dia do painel)
+After=network-online.target painel-api.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.sintetica/executor-vps.env
+ExecStart=/usr/bin/env node @ORIGEM@/bin/executor.mjs estudo

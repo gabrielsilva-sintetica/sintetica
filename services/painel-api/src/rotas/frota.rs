@@ -340,6 +340,7 @@ impl FromRequestParts<AppState> for ChaveInterna {
 /// O Spider abre a conversa do agente de API Claude (o Vega vestido): mesma BASE e mesmas ferramentas, a persona e o
 /// dossiê vão na mensagem (nunca no system, para não abrir uma segunda BASE no cache). Esforço médio.
 /// Corpo: `{ "titulo": "Spider: ...", "descricao": "...", "pedido": "..." }`. Devolve `{ "thread_id" }`.
+/// Com `"repo": "sintetica"|"aprendizado-frontend"` o pedido vai para a fila da VPS e devolve `{ "pedido_id" }`.
 async fn spider_conversa(
     State(state): State<AppState>,
     _chave: ChaveInterna,
@@ -359,6 +360,11 @@ async fn spider_conversa(
         d => d,
     };
     let titulo: String = titulo.chars().take(120).collect();
+    // Achado que pede o repositório: vai para a fila da VPS (Claude Code na assinatura), não para a API.
+    if let Some(repo) = corpo.get("repo").and_then(Value::as_str).filter(|r| !r.is_empty()) {
+        let v = super::vps::enfileirar(&state, json!({ "agente": "spider", "titulo": titulo, "prompt": pedido, "repo": repo, "pedido_por": "spider" })).await?;
+        return Ok((StatusCode::CREATED, Json(json!({ "pedido_id": v["id"], "fila": "vps" }))));
+    }
     let thread = crate::rotinas::disparar_conversa_com(&state, &titulo, descricao, pedido, None, Some(json!({ "esforco": "medium" }))).await?;
     Ok((StatusCode::CREATED, Json(json!({ "thread_id": thread }))))
 }
