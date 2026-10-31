@@ -8,8 +8,8 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Button, ErrorState, PageHeader, Seletor, Skeleton, StatTile, useToast, rotuloDaTela } from '@painel/ui';
 import { FolderOpen, GitBranch, MapPin, Search, Sparkles } from 'lucide-react';
-import { linkDoDrive, linkDoRepo, opcoesDeFiltro, passaNoFiltro, rodarRotina, tempoRelativo } from './api';
-import { useCarteira } from './hooks';
+import { linkDoDrive, linkDoRepo, passaNoFiltro, rodarRotina, tempoRelativo } from './api';
+import { useCarteira, useFiltrosDaCarteira } from './hooks';
 import { RotinasDoVega } from './RotinasDoVega';
 import { MarcaDoCliente } from './pecas/MarcaDoCliente';
 import { VazioDaSecao } from './pecas/VazioDaSecao';
@@ -141,14 +141,17 @@ export function Carteira() {
   const toast = useToast();
   const [filtro, setFiltro] = useState<Filtro>('atuais');
   const [busca, setBusca] = useState('');
-  const [cidade, setCidade] = useState('');
-  const [ferramenta, setFerramenta] = useState('');
   const [rodando, setRodando] = useState(false);
 
   const todos = useMemo(() => data ?? [], [data]);
+  const carteira = useMemo(() => todos.filter((c) => c.status === 'active' || c.status === 'paused'), [todos]);
+  const filtros = useFiltrosDaCarteira(carteira, {
+    cidade: ['cliente', 'clientes'],
+    ferramenta: ['cliente', 'clientes'],
+    rotuloFerramenta: 'Filtrar por ferramenta que o cliente usa',
+  });
+  const { cidade, ferramenta } = filtros;
   const visiveis = useMemo(() => filtrarCarteira(todos, filtro, busca, cidade, ferramenta), [todos, filtro, busca, cidade, ferramenta]);
-  const carteira = todos.filter((c) => c.status === 'active' || c.status === 'paused');
-  const opcoes = useMemo(() => opcoesDeFiltro(carteira), [carteira]);
   const total = carteira.reduce((s, c) => s + c.tasks.total, 0);
   const feitas = carteira.reduce((s, c) => s + c.tasks.done, 0);
   const emExecucao = carteira.reduce((s, c) => s + c.tasks.running, 0);
@@ -216,28 +219,8 @@ export function Carteira() {
             aria-label="Buscar na Carteira"
           />
         </label>
-        <Seletor
-          variante="filtro"
-          className={styles.seletorFiltro}
-          rotulo="Filtrar por cidade"
-          valor={cidade}
-          opcoes={[
-            { valor: '', rotulo: 'Todas as cidades' },
-            ...opcoes.cidades.map((c) => ({ valor: c.nome, rotulo: c.nome, detalhe: `${c.n} ${c.n === 1 ? 'cliente' : 'clientes'}` })),
-          ]}
-          aoMudar={setCidade}
-        />
-        <Seletor
-          variante="filtro"
-          className={styles.seletorFiltro}
-          rotulo="Filtrar por ferramenta que o cliente usa"
-          valor={ferramenta}
-          opcoes={[
-            { valor: '', rotulo: 'Todas as ferramentas' },
-            ...opcoes.ferramentas.map((f) => ({ valor: f.nome, rotulo: f.nome, detalhe: `${f.n} ${f.n === 1 ? 'cliente' : 'clientes'}` })),
-          ]}
-          aoMudar={setFerramenta}
-        />
+        <Seletor className={styles.seletorFiltro} {...filtros.seletorCidade} />
+        <Seletor className={styles.seletorFiltro} {...filtros.seletorFerramenta} />
         <div className="s-segmento" role="group" aria-label="Filtrar por estado">
           {FILTROS.map((f) => (
             <button
