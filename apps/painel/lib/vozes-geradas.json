@@ -3,48 +3,18 @@
   "id": "area-comando",
   "texto": "Central de comando.",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-comando.m4a",
-  "duracao": 10.3
- },
- {
-  "id": "area-comercial",
-  "texto": "Comercial.",
-  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-comercial.m4a",
-  "duracao": 9.5
- },
- {
-  "id": "area-conversa",
-  "texto": "Canal de conversa.",
-  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-conversa.m4a",
-  "duracao": 10.1
- },
- {
-  "id": "area-frota",
-  "texto": "Frota.",
-  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-frota.m4a",
-  "duracao": 9.1
+  "duracao": 1.97
  },
  {
   "id": "area-galaxia",
   "texto": "Galáxia.",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-galaxia.m4a",
-  "duracao": 10.8
- },
- {
-  "id": "area-spider",
-  "texto": "Mapa do Spider.",
-  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-spider.m4a",
-  "duracao": 9.4
+  "duracao": 1.57
  },
  {
   "id": "area-universo",
   "texto": "Universo.",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-universo.m4a",
-  "duracao": 9.9
- },
- {
-  "id": "area-vega",
-  "texto": "Vega a bordo.",
-  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-vega.m4a",
-  "duracao": 10.1
+  "duracao": 1.45
  }
 ]

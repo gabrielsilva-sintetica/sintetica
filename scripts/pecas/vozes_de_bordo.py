@@ -72,10 +72,10 @@ def duracao_maxima(texto: str) -> float:
     return 1.5 + 0.12 * len(texto)
 
 
-def falar(cliente, voz: str, estilo: str, texto: str, wav: pathlib.Path) -> None:
+def falar(cliente, voz: str, estilo: str, texto: str, wav: pathlib.Path, so_texto: bool = False) -> None:
     r = cliente.models.generate_content(
         model=MODELO,
-        contents=roteiro(estilo, texto),
+        contents=texto if so_texto else roteiro(estilo, texto),
         config=types.GenerateContentConfig(
             response_modalities=['AUDIO'],
             speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voz))),
@@ -120,15 +120,19 @@ def main() -> None:
     pasta = pathlib.Path(a.pasta)
     pasta.mkdir(parents=True, exist_ok=True)
     manifesto = json.loads(MANIFESTO.read_text(encoding='utf-8')) if MANIFESTO.exists() else []
+    # voz mais longa que a frase (leu a direção junto) sai da lista e é refeita: melhor sem voz do que com a errada
+    manifesto = [m for m in manifesto if m['duracao'] <= duracao_maxima(m['texto'])]
+    MANIFESTO.write_text(json.dumps(manifesto, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     feitas = {m['id'] for m in manifesto} if not a.refazer else set()
     cliente = genai.Client(api_key=e['GEMINI_API_KEY'])
     for id_, ((voz, estilo), texto) in FRASES.items():
         if id_ in feitas:
             continue
-        for tentativa in range(4):
+        for tentativa in range(6):
             try:
                 wav, m4a = pasta / f'{id_}.wav', pasta / f'{id_}.m4a'
-                falar(cliente, voz, estilo, texto, wav)
+                # da terceira tentativa em diante, só a frase (a voz fica sem a direção, mas não lê nada a mais)
+                falar(cliente, voz, estilo, texto, wav, so_texto=tentativa >= 2)
                 dur = comprimir(wav, m4a)
                 if dur > duracao_maxima(texto):  # leu mais do que a frase: gera de novo
                     raise ValueError(f'{dur} s para "{texto}"')
@@ -141,7 +145,7 @@ def main() -> None:
                 break
             except Exception as erro:  # noqa: BLE001 (cota por minuto ou rede: espera e tenta de novo)
                 print('falhou', id_, tentativa + 1, repr(erro)[:160], flush=True)
-                time.sleep(15 * (tentativa + 1))
+                time.sleep(65 if '429' in repr(erro) else 10)  # cota gratuita por minuto
     print('total:', len(manifesto), 'vozes')
 
 

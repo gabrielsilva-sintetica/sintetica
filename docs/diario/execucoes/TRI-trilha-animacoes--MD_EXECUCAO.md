@@ -36,3 +36,11 @@ Pedido:      Gabriel, 31/10/2026 — "mais músicas novas na plataforma inteira 
 | Conferência (typecheck/teste pela Vercel e pela VPS) | a fazer |
 | Publicado e conferido no ar em 1440 e 375 | a fazer |
 | Memória + push | a fazer |
+
+## Para a VPS
+Cada pedido em branch própria a partir da main (`vps/tri-<nome>`); a frente TRI não mexe nos mesmos arquivos enquanto o pedido está na fila.
+
+1. **Mais vozes de bordo (Claude da VPS, `vps/tri-vozes`).** Contexto: painel de nave; `scripts/pecas/vozes_de_bordo.py` gera falas curtas no Gemini TTS (roteiro com DIRECTOR'S NOTES e TRANSCRIPT). Tarefa: acrescentar em `FRASES` as falas de eventos reais (tarefa concluída, worker caiu, pedido da VPS terminou, proposta enviada) e ligá-las nos pontos já existentes de `lib/sons.ts`. Estilo: comandante calmo, 1 a 3 palavras. Saída: entradas novas em `lib/vozes-geradas.json`. Evitar: frase longa, voz lendo a nota de direção (o script recusa áudio mais longo que `1,5 + 0,12 × letras` s).
+2. **Trilha que respira com o Universo (Claude da VPS, `vps/tri-aproximacao`).** Contexto: `/universo` emite `universo:aproximando` (progresso 0–1). Tarefa: em `lib/trilha.ts`, um filtro passa-baixa (Web Audio) que fecha conforme o portal se aproxima e abre na chegada. Arquivos: `lib/trilha.ts`, `components/sons/Trilha.tsx`, teste em `tests/unit/trilha.test.ts`. Evitar: mexer em `lib/universo/`.
+3. **Peças perfeccionistas para a pílula da trilha (Antigravity, `vps/tri-pilula`).** Prompt PromptLens: "cápsula de vidro de painel de nave, equalizador de luz interno em 5 barras, tom por área (variável CSS `--cor-da-area`), fundo transparente, alfa real, 512×128, sem texto, estilo HUD limpo; evitar: letras, moldura pesada, brilho estourado". Destino: `public/painel/som/pilula/`, aplicada em `components/sons/trilha.module.css`. Passa por upscaling no Gemini antes da tela.
+4. **Animação por batida (Claude da VPS, `vps/tri-batida`).** Ler o nível da música (AnalyserNode) e expor `--batida` (0–1) no `<html>`; o bloco "ANIMAÇÕES EM TUDO" de `packages/ui/src/styles/globals.css` usa `--batida` no brilho de selos e da pílula. Respeitar movimento reduzido (com ele, `--batida` fica 0).
