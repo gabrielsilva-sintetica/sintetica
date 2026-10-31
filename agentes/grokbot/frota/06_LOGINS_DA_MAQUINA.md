@@ -39,7 +39,7 @@ Serviço novo: quem pede (o Vega ou o Gabriel) manda ao Grok Machine com `machin
 | Rótulo | Conta | Vault (id) | Perfil do Chrome | Usado para | Login | Variáveis (só nomes) |
 |---|---|---|---|---|---|---|
 | Google pessoal | `silva.gab.music539@gmail.com` | login 2015277 | "Gabriel pessoal" | DeepSeek (conta principal) e GPT/ChatGPT/Codex (conta principal) | "Continue with Google" no perfil "Gabriel pessoal"; nascimento p/ checagem de idade: maio de 2000 | `LOGIN_GOOGLE_PESSOAL_VAULT_ID` |
-| Google Sintetica | `gabrielsilva@sinteticasolutions.com.br` | login 2126264 | "Your Chrome" | Grok `grok-2` e Cursor `cursor-2` (prioritárias desde 31/10/2026, 4x de uso), Vercel (time `gabrielsilva-1446`), Supabase, Fly, GitHub principal `gabrielsilva-sintetica` (o GitHub principal é SEMPRE este); DeepSeek reserva (hoje deslogada, religar depois) | "Continue with Google"/GitHub | `LOGIN_GOOGLE_SINTETICA_VAULT_ID`, `VERCEL_TOKEN`, `FLY_API_TOKEN`, `SUPABASE_ACCESS_TOKEN`, `GITHUB_TOKEN` |
+| Google Sintetica | `gabrielsilva@sinteticasolutions.com.br` | login 2126264 | "Sintetica" (Grok/Cursor) e "Your Chrome" | Grok `grok-2` e Cursor `cursor-2` (prioritárias desde 31/10/2026, 4x de uso), Vercel (time `gabrielsilva-1446`), Supabase, Fly, GitHub principal `gabrielsilva-sintetica` (o GitHub principal é SEMPRE este); DeepSeek reserva (hoje deslogada, religar depois) | "Continue with Google"/GitHub | `LOGIN_GOOGLE_SINTETICA_VAULT_ID`, `VERCEL_TOKEN`, `FLY_API_TOKEN`, `SUPABASE_ACCESS_TOKEN`, `GITHUB_TOKEN` |
 | Google Áurea | `gabriel.silva@aureacustodia.com.br` | login 2126357 | "Áurea" | Vercel da Áurea (login em andamento); depois Fly, Supabase e GitHub `gabrielsilva-aureacustodia` | "Continue with Google" no perfil "Áurea" | `LOGIN_GOOGLE_AUREA_VAULT_ID`, `VERCEL_TOKEN_AUREA`, `VERCEL_ORG_ID_AUREA` (em `~/.sintetica/grok-bots/.env.aurea-custodia-polimento-front`) |
 | Claude Max 1 (`claude-max-1`) | config existente | — | — | Claude Code, em muitas sessões em paralelo | config atual em `~/.claude` | — |
 | Claude Max 2 (`claude-max-2`) | `gabriel@hermesia.ia.br` | contato 2145112 | — | Claude Code, em muitas sessões em paralelo (não é necessário no job de polimento da Áurea) | sem senha: link mágico; o e-mail é redirecionado para a caixa do Gmail da Sintetica | `LOGIN_CLAUDE_MAX_2_EMAIL`, `LOGIN_CLAUDE_MAX_2_VAULT_ID`, `CLAUDE_MAX_2_CONFIG_DIR` (`CLAUDE_CONFIG_DIR=$HOME/.claude-max-2`) |
@@ -51,6 +51,12 @@ Serviço novo: quem pede (o Vega ou o Gabriel) manda ao Grok Machine com `machin
 - Nunca logout de nenhuma conta, nem para trocar: use outro perfil do Chrome ou "Adicionar conta" do Google.
 - NUNCA apagar senhas nem entradas do vault.
 - Senha que o Gabriel passar vai para o cofre do painel (`a2a acesso gravar`, com o tutorial) e para o vault do Grok.
+
+### 2026-10-31 16:43 BRT: grok-2 e cursor-2 conferidos (estado ok)
+- Perfil novo do Chrome 'Sintetica': Google gabrielsilva@sinteticasolutions.com.br (vault 2126264, sem 2FA).
+- grok.com (grok-2): plano Premium (painel dizia 4x de uso; só observado), uso semanal 0%, reset 7/nov, créditos $0.00, hash 48397530b862e94cdcf88c15.
+- cursor.com (cursor-2): Google Sintetica, barra 'Gabriel Silva – Premium'; /dashboard redireciona para grok.com/dashboard da mesma conta.
+- Perfil 'Your Chrome' segue com grok-1 (silva.gab.music539@gmail.com, plano Super, 85%, reset 5/nov, $59.32, hash cb5bcdefc5f17fc9e46b4c0c), intocado. Ninguém foi deslogado. grok-2/cursor-2 prioritárias; grok-1/cursor-1 reservas.
 
 ## Cofre do painel: fonte única de logins (2026-10-30, CLI a2a 1.8.0)
 
