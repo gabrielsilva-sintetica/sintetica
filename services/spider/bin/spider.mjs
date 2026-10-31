@@ -9,6 +9,9 @@ import { emMarkdown, lerEstado } from '../src/relatorio.mjs';
 import { escolherPedidos, pedirLogs, textoDoPedido } from '../src/pedidos.mjs';
 import { dicaDoPlaybook, dicaEmTexto } from '../src/playbook.mjs';
 import { criarRpc, log } from '../src/util.mjs';
+import { TAREFAS_PESADAS, escolherDestino } from '../src/capacidade.mjs';
+import { recursosDaMaquina } from '../src/sondas.mjs';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const AJUDA = `Spider: lê os logs dos Diretores, pede o que falta, confere eficiência e fluxo e chama o agente de API Claude só no que o código não resolve.
@@ -21,6 +24,9 @@ const AJUDA = `Spider: lê os logs dos Diretores, pede o que falta, confere efic
   spider pedir-log <slug> [--seco]
                                pede o log de um agente agora (o texto do pedido sai com --seco)
   spider revisao [--seco]      a revisão diária com o agente de API Claude agora (--seco: mostra o tamanho do pedido)
+  spider capacidade [tipo]     onde cada tarefa pesada deve rodar agora (VPS, VM do Colab ou adiar)
+  spider construir-app [--agora]
+                               constrói e publica o instalador do Windows onde há folga (VPS; Colab se a VPS estiver cheia)
   spider playbook <texto>      a linha do playbook que casa com o texto
   spider ajuda
 
@@ -77,6 +83,23 @@ async function main() {
       const r = await revisaoDiaria({ rpc, cfg });
       console.log(r.seco ? `Modo seco: o pedido teria ${r.tamanho} caracteres.\n\n${r.pedido.slice(0, 1500)}…` : `Conversa aberta: ${r.thread} (${r.tamanho} caracteres).`);
       break;
+    }
+    case 'capacidade':
+    case 'construir-app': {
+      const tipo = comando === 'construir-app' ? 'build-app-windows' : args.find((a) => !a.startsWith('--'));
+      const maquina = recursosDaMaquina(cfg);
+      let compute = null;
+      try { compute = await rpc('list_compute', { p: { kind: 'vms' } }); } catch { /* sem credenciais ou sem rede: decide só pela VPS */ }
+      const tipos = tipo ? [tipo] : TAREFAS_PESADAS.map((t) => t.tipo);
+      const decisoes = tipos.map((t) => { const d = escolherDestino(t, { maquina, compute }, cfg); return { tipo: t, destino: d.destino, motivo: d.motivo }; });
+      if (comando === 'capacidade') { console.log(JSON.stringify({ maquina, decisoes }, null, 2)); break; }
+      const d = decisoes[0];
+      if (d.destino !== 'vps' && !args.includes('--agora')) {
+        console.error(`Não construo aqui agora: ${d.motivo}. Destino: ${d.destino}. (--agora força nesta máquina.)`);
+        process.exit(3);
+      }
+      const script = fileURLToPath(new URL('../deploy/construir-app.sh', import.meta.url));
+      process.exit(spawnSync('bash', [script, ...(args.includes('--colab') ? ['--colab'] : [])], { stdio: 'inherit' }).status ?? 1);
     }
     case 'playbook': {
       const dica = dicaDoPlaybook(args.join(' '));

@@ -82,6 +82,8 @@ export function carregarConfig({ env = process.env, home = os.homedir(), ler } =
     pasta: v('SPIDER_PASTA', path.join(home, '.spider')),
     discoPct: num('SPIDER_DISCO_PCT', 90),
     memoriaPct: num('SPIDER_MEMORIA_PCT', 92),
+    cargaDelegar: num('SPIDER_CARGA_DELEGAR', 1.5),
+    memoriaDelegar: num('SPIDER_MEMORIA_DELEGAR', 85),
     sondas: [
       { nome: 'painel-web', url: `${painelWeb}/login` },
       { nome: 'painel-api', url: `${painelApi}/readyz` },

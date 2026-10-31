@@ -255,7 +255,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         web?.onResume()
         web?.resumeTimers()
-        Thread { runCatching { Atualizador.verificar(applicationContext) } }.start()
+        Thread { runCatching { Atualizador.verificar(applicationContext) }.onFailure { android.util.Log.w("SinteticaUpdate", it) } }.start()
     }
 
     override fun onPause() {

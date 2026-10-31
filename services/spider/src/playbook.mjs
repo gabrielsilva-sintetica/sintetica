@@ -12,6 +12,7 @@ export const PLAYBOOK = [
   { nome: 'timeout', padrao: /timeout|timed out|ETIMEDOUT|demorou/i, causa: 'canal assíncrono lento ou serviço sobrecarregado', checagem: 'latência p95 do destino; sondas', conserto: 'paralelizar em vez de esperar em fila; conferir a sonda do serviço' },
   { nome: 'permissao-banco', padrao: /42501|permission denied for (table|schema)/i, causa: 'service_role sem SELECT direto: as tabelas só se leem por função', checagem: 'função painel.* equivalente', conserto: 'usar a RPC (ou criar a função por migration)' },
   { nome: 'rotina-travada', padrao: /rotina .*running|running para sempre/i, causa: 'reinício da máquina durante o turno', checagem: 'last_run_at > 2 h', conserto: 'varredura com --consertar (destravar)' },
+  { nome: 'maquina-sem-folga', padrao: /capacidade_delegar|sem folga|maquina_carga|maquina_memoria|estour(o|ar) (a )?(vps|m[aá]quina)/i, causa: 'tarefa pesada (build de app, teste longo, mídia) rodando na máquina que já está no limite', checagem: 'spider sondas; list_compute (VMs do Colab livres)', conserto: 'delegar: spider construir-app escolhe a VPS ou a VM do Colab livre; a máquina local do Gabriel nunca constrói' },
   { nome: 'agente-preso', padrao: /agente_preso|busy sem sinal|sem sinal h[aá]/i, causa: 'sessão importada como retrato ou bot que parou', checagem: 'saude_varredura (agente_preso)', conserto: 'marcar offline (--consertar)' },
 ];
 

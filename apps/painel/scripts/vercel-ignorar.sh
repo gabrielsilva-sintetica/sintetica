@@ -7,7 +7,7 @@ P="${VERCEL_GIT_PREVIOUS_SHA:-}"
 if [ -n "$P" ] \
   && { git cat-file -e "$P^{commit}" 2>/dev/null || git fetch -q --depth=500 origin "$P" 2>/dev/null; } \
   && git cat-file -e "$P^{commit}" 2>/dev/null \
-  && git diff --quiet "$P" HEAD -- :/apps :/packages :/package.json :/package-lock.json; then
+  && git diff --quiet "$P" HEAD -- :/apps ':(exclude,top)apps/desktop' :/packages :/package.json :/package-lock.json; then
   echo "Nada de código mudou desde $P: deploy pulado."
   exit 0
 fi

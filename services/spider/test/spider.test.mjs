@@ -137,7 +137,7 @@ test('ronda em modo seco não grava, não pede e não entrega', async () => {
   const chamadas = [];
   const rpc = async (f) => { chamadas.push(f); return f === 'spider_logs' ? dossie() : {}; };
   await executarRonda({ cfg: { ...cfg, seco: true }, rpc, agora: AGORA, sondas: [] });
-  assert.deepEqual(chamadas, ['spider_logs']);
+  assert.deepEqual(chamadas.filter((f) => f !== 'list_compute'), ['spider_logs']); // list_compute é só leitura (VPS sem folga)
 });
 
 test('ronda sem a função no banco segue com sondas e avisa que falta a migration', async () => {
@@ -212,4 +212,29 @@ test('playbook e utilidades', () => {
   assert.equal(dicaDoPlaybook('tudo certo'), null);
   assert.equal(Math.round(minutosDesde(minAtras(30), AGORA)), 30);
   assert.equal(minutosDesde(null), null);
+});
+
+// ---- capacidade das máquinas (31/10/2026): delegar tarefa pesada onde há folga
+import { achadosDeCapacidade, escolherDestino, folgaDaMaquina } from '../src/capacidade.mjs';
+const maq = (extra = {}) => ({ host: 'srv2113244', nucleos: 4, memoriaPct: 40, cargaPorNucleo: 0.3, discoPct: 30, ...extra });
+const colab = { vms: [{ kind: 'colab', slug: 'colab-t4', status: 'idle' }, { kind: 'cloud_vm', slug: 'grok-vm', status: 'online' }] };
+
+test('capacidade: VPS com folga recebe o build; sem folga vai para o Colab livre; sem nada, adia', () => {
+  assert.equal(escolherDestino('build-app-windows', { maquina: maq() }, cfg).destino, 'vps');
+  assert.equal(escolherDestino('build-app-windows', { maquina: maq({ cargaPorNucleo: 2.1 }), compute: colab }, cfg).destino, 'colab:colab-t4');
+  assert.equal(escolherDestino('build-app-windows', { maquina: maq({ memoriaPct: 91 }) }, cfg).destino, 'adiar');
+  assert.equal(escolherDestino('nao-existe', { maquina: maq() }, cfg).destino, 'desconhecida');
+});
+
+test('capacidade: achado só quando a VPS está sem folga, e sugere o Colab', () => {
+  assert.equal(folgaDaMaquina(maq(), cfg).lotada, false);
+  assert.deepEqual(achadosDeCapacidade(maq(), cfg), []);
+  const a = achadosDeCapacidade(maq({ cargaPorNucleo: 1.8 }), cfg, colab);
+  assert.equal(a.length, 1);
+  assert.equal(a[0].check, 'capacidade_delegar');
+  assert.match(a[0].detalhe, /colab-t4/);
+});
+
+test('playbook: máquina sem folga aponta a delegação', () => {
+  assert.equal(dicaDoPlaybook('capacidade_delegar srv sem folga')?.nome, 'maquina-sem-folga');
 });
