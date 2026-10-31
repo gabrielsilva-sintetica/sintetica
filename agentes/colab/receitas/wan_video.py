@@ -8,8 +8,10 @@ existir antes do import) não acontece aqui.
 Entrada: --pecas <arquivo.json> com uma lista de peças:
   {"nome": "fundicao-bf16", "imagem": "/content/in/wan/fundicao.jpg", "prompt": "<PromptLens em linha única>",
    "lado": 480, "frames": 49, "passos": 25, "ultimo": true, "seed": 7, "dtype": "bf16"}
+  sem "imagem": gera só do texto (WanPipeline), para nuvens e texturas; "largura" opcional (padrão = lado).
   lado: múltiplo de 32 (704 é o nativo do 5B); frames: 4k+1 (49 = 2 s a 24 fps); ultimo: usa a mesma imagem como
-  último quadro (tenta fechar o loop); dtype: bf16 (padrão) ou fp16 (a T4 não tem bf16 nativo).
+  último quadro (tenta fechar o loop); dtype do transformer: bf16 (padrão) ou fp16 (a T4 não tem bf16 nativo); o
+  codificador de texto fica sempre em bf16. "negativo" opcional substitui o prompt negativo padrão.
 Saída: A2A_OUTPUT_DIR/<nome>.mp4 e resultado.json (tempo de carga e geração, VRAM de pico por peça).
 Peso: o modelo fica no cache do Hugging Face da VM (~32 GB); o vídeo volta por `trazer --saida` e vai ao Drive.
 Aceite: cada peça tem um MP4 com `frames` quadros e uma linha em resultado.json.
@@ -33,20 +35,25 @@ NEGATIVO = (
 )
 
 
-def carregar(dtype_nome, cache):
-    if dtype_nome in cache:
-        return cache[dtype_nome]
+def carregar(dtype_nome, modo, cache):
+    chave = (dtype_nome, modo)
+    if chave in cache:
+        return cache[chave]
     cache.clear()  # um pipeline por vez: libera RAM/VRAM do anterior
     import torch
-    from diffusers import AutoencoderKLWan, WanImageToVideoPipeline
+    from diffusers import AutoencoderKLWan, WanImageToVideoPipeline, WanPipeline
+    from transformers import UMT5EncoderModel
 
     dtype = torch.float16 if dtype_nome == "fp16" else torch.bfloat16
     t0 = time.time()
     vae = AutoencoderKLWan.from_pretrained(MODELO, subfolder="vae", torch_dtype=torch.float32)
-    pipe = WanImageToVideoPipeline.from_pretrained(MODELO, vae=vae, torch_dtype=dtype)
+    # codificador de texto sempre em bf16: em fp16 o UMT5 mantém as camadas `wo` em fp32 e não cabe na T4
+    te = UMT5EncoderModel.from_pretrained(MODELO, subfolder="text_encoder", torch_dtype=torch.bfloat16)
+    classe = WanImageToVideoPipeline if modo == "i2v" else WanPipeline
+    pipe = classe.from_pretrained(MODELO, vae=vae, text_encoder=te, torch_dtype=dtype)
     pipe.enable_model_cpu_offload()
-    cache[dtype_nome] = (pipe, round(time.time() - t0, 1))
-    return cache[dtype_nome]
+    cache[chave] = (pipe, round(time.time() - t0, 1))
+    return cache[chave]
 
 
 def main():
@@ -73,21 +80,26 @@ def main():
         if cp.is_done(nome):
             continue
         progresso(percent=100 * (i - 1) // len(pecas), etapa=f"gerando {nome}", proximo=[nome])
-        pipe, t_carga = carregar(p.get("dtype", "bf16"), cache)
+        modo = "i2v" if p.get("imagem") else "t2v"  # sem imagem: só texto (ex.: nuvens, texturas)
+        pipe, t_carga = carregar(p.get("dtype", "bf16"), modo, cache)
         lado, frames = int(p.get("lado", 480)), int(p.get("frames", 49))
-        img = Image.open(p["imagem"]).convert("RGB").resize((lado, lado), Image.LANCZOS)
+        largura = int(p.get("largura", lado))
+        img = Image.open(p["imagem"]).convert("RGB").resize((largura, lado), Image.LANCZOS) if modo == "i2v" else None
         # T4 (15 GiB): o offload só tira o codificador de texto (11 GiB) da GPU quando o transformer entra, mas o VAE
         # codifica a imagem antes disso e estoura a memória. Codificar o prompt antes e liberar os modelos resolve.
         pe, npe = pipe.encode_prompt(prompt=p["prompt"], negative_prompt=p.get("negativo", NEGATIVO),
-                                     do_classifier_free_guidance=True, max_sequence_length=512, device="cuda")
+                                     do_classifier_free_guidance=True, max_sequence_length=512, device="cuda",
+                                     dtype=pipe.transformer.dtype)
         pipe.maybe_free_model_hooks()
         torch.cuda.empty_cache()
         kw = dict(
-            image=img, prompt_embeds=pe, negative_prompt_embeds=npe, height=lado, width=lado,
+            prompt_embeds=pe, negative_prompt_embeds=npe, height=lado, width=largura,
             num_frames=frames, num_inference_steps=int(p.get("passos", 25)), guidance_scale=float(p.get("cfg", 5.0)),
             generator=torch.Generator("cuda").manual_seed(int(p.get("seed", 7))),
         )
-        if p.get("ultimo", True):
+        if img is not None:
+            kw["image"] = img
+        if img is not None and p.get("ultimo", True):
             kw["last_image"] = img
         torch.cuda.reset_peak_memory_stats()
         t1 = time.time()
@@ -95,7 +107,7 @@ def main():
         t_gera = round(time.time() - t1, 1)
         export_to_video(quadros, str(saida / f"{nome}.mp4"), fps=24)
         linha = {
-            "nome": nome, "modelo": MODELO, "dtype": p.get("dtype", "bf16"), "lado": lado, "frames": frames,
+            "nome": nome, "modelo": MODELO, "modo": modo, "largura": largura, "dtype": p.get("dtype", "bf16"), "lado": lado, "frames": frames,
             "passos": kw["num_inference_steps"], "ultimo_quadro": "last_image" in kw, "carga_s": t_carga,
             "geracao_s": t_gera, "vram_pico_gib": round(torch.cuda.max_memory_allocated() / 2**30, 2),
         }

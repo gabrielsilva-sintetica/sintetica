@@ -1,20 +1,45 @@
 [
  {
+  "nome": "fundicao-bf16-ultimo",
+  "imagem": "/content/in/wan/fundicao.jpg",
+  "dtype": "bf16",
+  "lado": 480,
+  "frames": 49,
+  "passos": 25,
+  "ultimo": true,
+  "seed": 7,
+  "prompt": "Looping animated plate of the attached sci-fi orbital GPU foundry, a calm industrial heartbeat. SUBJECT: the same foundry with its central amber crucible, three chimney stacks, four violet-lit arms and the two robotic manipulators. COMPOSITION: foundry centered at the exact same position and size as the image, fixed locked camera, pure black background #000000 filling the frame, 1:1. LIGHT: only light moves, the molten amber core inside the crucible glows and swirls slowly, faint orange heat shimmer above the stacks, violet panel lights on the arms pulse softly in sequence, the robotic arms make one small slow welding motion with tiny sparks. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #F59E0B. REGISTER: premium photoreal sci-fi space concept art, same family as the fleet's stations and planets, 2 seconds, seamless loop, last frame identical to the first. AVOID: camera movement, zoom, rotation of the structure, morphing, new objects, colored noise or blocks in the black background, text, logo, watermark, cartoon look."
+ },
+ {
   "nome": "fundicao-fp16-ultimo",
   "imagem": "/content/in/wan/fundicao.jpg",
-  "dtype": "fp16", "lado": 480, "frames": 49, "passos": 25, "ultimo": true, "seed": 7,
+  "dtype": "fp16",
+  "lado": 480,
+  "frames": 49,
+  "passos": 25,
+  "ultimo": true,
+  "seed": 7,
   "prompt": "Looping animated plate of the attached sci-fi orbital GPU foundry, a calm industrial heartbeat. SUBJECT: the same foundry with its central amber crucible, three chimney stacks, four violet-lit arms and the two robotic manipulators. COMPOSITION: foundry centered at the exact same position and size as the image, fixed locked camera, pure black background #000000 filling the frame, 1:1. LIGHT: only light moves, the molten amber core inside the crucible glows and swirls slowly, faint orange heat shimmer above the stacks, violet panel lights on the arms pulse softly in sequence, the robotic arms make one small slow welding motion with tiny sparks. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #F59E0B. REGISTER: premium photoreal sci-fi space concept art, same family as the fleet's stations and planets, 2 seconds, seamless loop, last frame identical to the first. AVOID: camera movement, zoom, rotation of the structure, morphing, new objects, colored noise or blocks in the black background, text, logo, watermark, cartoon look."
+ },
+ {
+  "nome": "nuvens-t2v",
+  "dtype": "bf16",
+  "lado": 512,
+  "frames": 73,
+  "passos": 25,
+  "seed": 11,
+  "prompt": "Seamless looping top-down view of thin wispy high-altitude clouds drifting slowly over a pure black background. SUBJECT: sparse soft cloud wisps and faint streaks, no ground visible. COMPOSITION: camera straight down, orthographic, clouds evenly spread corner to corner, first and last frame matching. LIGHT: soft lavender light from upper left. TREATMENT: photoreal, pale lavender #c084fc to white wisps on pure black #000000. REGISTER: premium sci-fi satellite footage. MOTION: slow uniform drift to the right, 3 s. AVOID: ground, terrain, planet edge, stars, text, dense opaque clouds, flicker, camera shake.",
+  "negativo": "ground, terrain, land, ocean, planet edge, horizon, stars, text, watermark, logo, dense opaque clouds, flicker, camera shake, zoom, rotation, colored noise, worst quality, jpeg artifacts"
  },
  {
   "nome": "fundicao-fp16-livre",
   "imagem": "/content/in/wan/fundicao.jpg",
-  "dtype": "fp16", "lado": 480, "frames": 49, "passos": 25, "ultimo": false, "seed": 7,
+  "dtype": "fp16",
+  "lado": 480,
+  "frames": 49,
+  "passos": 25,
+  "ultimo": false,
+  "seed": 7,
   "prompt": "Looping animated plate of the attached sci-fi orbital GPU foundry, a calm industrial heartbeat. SUBJECT: the same foundry with its central amber crucible, three chimney stacks, four violet-lit arms and the two robotic manipulators. COMPOSITION: foundry centered at the exact same position and size as the image, fixed locked camera, pure black background #000000 filling the frame, 1:1. LIGHT: only light moves, the molten amber core inside the crucible glows and swirls slowly, faint orange heat shimmer above the stacks, violet panel lights on the arms pulse softly in sequence, the robotic arms make one small slow welding motion with tiny sparks. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #F59E0B. REGISTER: premium photoreal sci-fi space concept art, same family as the fleet's stations and planets, 2 seconds, gentle motion. AVOID: camera movement, zoom, rotation of the structure, morphing, new objects, colored noise or blocks in the black background, text, logo, watermark, cartoon look."
- },
- {
-  "nome": "fundicao-bf16-ultimo",
-  "imagem": "/content/in/wan/fundicao.jpg",
-  "dtype": "bf16", "lado": 480, "frames": 49, "passos": 25, "ultimo": true, "seed": 7,
-  "prompt": "Looping animated plate of the attached sci-fi orbital GPU foundry, a calm industrial heartbeat. SUBJECT: the same foundry with its central amber crucible, three chimney stacks, four violet-lit arms and the two robotic manipulators. COMPOSITION: foundry centered at the exact same position and size as the image, fixed locked camera, pure black background #000000 filling the frame, 1:1. LIGHT: only light moves, the molten amber core inside the crucible glows and swirls slowly, faint orange heat shimmer above the stacks, violet panel lights on the arms pulse softly in sequence, the robotic arms make one small slow welding motion with tiny sparks. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #F59E0B. REGISTER: premium photoreal sci-fi space concept art, same family as the fleet's stations and planets, 2 seconds, seamless loop, last frame identical to the first. AVOID: camera movement, zoom, rotation of the structure, morphing, new objects, colored noise or blocks in the black background, text, logo, watermark, cartoon look."
  }
 ]
