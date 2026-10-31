@@ -18,3 +18,7 @@
 
 ## Conexões
 Banco: `supabase/migrations/20261030300000_painel_metodo_de_eficiencia.sql`, `...300500_painel_spider.sql`. Programas: `scripts/eficiencia/`. Manual de Bordo: ficha `spider` (candidato). Galáxia (futuro): `apps/painel/features/agentes/frota/`.
+
+
+## Métodos replicáveis (arte e visualizações)
+`docs/integracoes/metodos-pecas-e-visualizacoes.md`: prompt PromptLens, geradores e armadilhas do navegador, alfa por silhueta, câmera em ref com texto de tamanho fixo, céu vetorial, HUD retrátil, teste sem login e checklist de peça nova. Atualizar quando um método novo funcionar.

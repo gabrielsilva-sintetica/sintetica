@@ -1,6 +1,6 @@
 {
-  "sha256": "b39a625c605e3ab762c07915b1f2e3e2692f299971610d255cd057b23dce1f88",
-  "caracteres": 403419,
+  "sha256": "f58ff4f3be0723bfc91451ec2e3ba49d8d63e21ad3210c31a4ad56170f68e6c8",
+  "caracteres": 410843,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -72,11 +72,11 @@
     },
     {
       "caminho": "CLAUDE.md",
-      "sha256": "f8289d6ee0f76e243b7b23a47f3e24e238d868c6db0f8903e0d1031d7747121c"
+      "sha256": "477e3a45ea5e99facf5576fdb189c672fa39a39f59738e25dc194de606f1a01c"
     },
     {
       "caminho": "processo/00_INDICE.md",
-      "sha256": "80e8180999c66ed6bf4e8d44786985ff22cc98905c191dbdf49c135152a5d514"
+      "sha256": "fbca6409c7121ba480bd9c3bdc8a98ad5d21abe4620d38569f38a322b149d517"
     },
     {
       "caminho": "processo/01_REGRAS_DE_EXECUCAO.md",
@@ -85,6 +85,10 @@
     {
       "caminho": "processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md",
       "sha256": "02c97a87f670af556eff789d47b7e4a44797353c1294b9dbb8d1e717101ee861"
+    },
+    {
+      "caminho": "processo/07_ORIENTACOES_DO_GABRIEL.md",
+      "sha256": "ffd5c3c37b2839aaa49de3d1f7bed9ad11cac276b466b829a5ff47e87c4496d9"
     },
     {
       "caminho": "painel/contratos/09_identidade_visual_e_front.md",
@@ -100,7 +104,7 @@
     },
     {
       "caminho": "docs/integracoes/agente.md",
-      "sha256": "552f70689275ef12192c5f8a10cfc7cea3f8367204b684d5b224afa4c599820d"
+      "sha256": "eac036160a92e77187915e3b77fadb5f42ce900b5e333bc85073e879cb9bc94c"
     },
     {
       "caminho": "docs/integracoes/supabase.md",
@@ -128,7 +132,7 @@
     },
     {
       "caminho": "docs/integracoes/README.md",
-      "sha256": "84873ece2e105b01e1eaab2b61a964719e5d6df13bc21785a78162507fe77b0b"
+      "sha256": "0cc3f0a287db116ee0961c4a6039a074e449ec0fbc1c85bb3c903eee12b5bec0"
     },
     {
       "caminho": "docs/integracoes/painel-api.md",
@@ -136,7 +140,7 @@
     },
     {
       "caminho": "docs/ambiente/ENV_E_CHAVES.md",
-      "sha256": "3db0067cad6641671121cc5e9eaabf109057489dd43f0c8ac229040bf62839c6"
+      "sha256": "c6609a54b0550bb28d943bef3bb9ad1804855c63c51e7f1a85e8f3fff782e5fc"
     },
     {
       "caminho": "docs/integracoes/manual-de-bordo.md",
@@ -164,7 +168,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "f91af30fc27a7a1fb79e6c0de258e4e638f909faaa2c9a5f9d851f1db5aab317"
+      "sha256": "9d5963b81fe711ef1cd3738423b79e9ad6aae2d3af706ff4dc2e10d287f38921"
     }
   ]
 }

@@ -4,7 +4,7 @@
 //! - o **agendador**: a cada 15 min roda `spider_ciclo` (consertos por código, casos, histórico) e, quando há caso que
 //!   repetiu e pede IA, abre UMA conversa "Spider: ..." do Vega (Sonnet, esforço médio, mesma BASE: o Spider é o Vega
 //!   vestido, a persona vai na mensagem e nunca no system). `PAINEL_SPIDER=off` desliga o agendador;
-//! - as **rotas** da tela em `/v1/painel/spider/*` (saúde, casos, relatório, consertar, ciclo, rituais, lotação, despachar).
+//! - as **rotas** da tela em `/v1/painel/spider/*` (orientações do Gabriel, saúde, casos, relatório, consertar, ciclo, rituais, lotação, despachar).
 use std::{collections::HashMap, time::Duration};
 
 use axum::{
@@ -43,6 +43,10 @@ pub fn iniciar_agendador(state: AppState) {
 
 /// Um ciclo: SQL faz o trabalho; se houver caso para IA e o agente estiver configurado, abre a conversa. Devolve o resumo.
 pub async fn rodar_ciclo(state: &AppState) -> Result<Value, AppError> {
+    // orientações do Gabriel: lê as respostas, varre os detectores e pergunta o que venceu (os desvios entram na varredura abaixo)
+    if let Err(e) = chamar(state, "orientacoes_ciclo", json!({})).await {
+        tracing::warn!("orientações do Gabriel: {e}");
+    }
     let r = chamar(state, "spider_ciclo", json!({})).await?;
     let casos = r["casos_para_ia"].as_array().cloned().unwrap_or_default();
     let mut conversa = Value::Null;
@@ -143,6 +147,8 @@ pub fn rotas() -> Router<AppState> {
         .route("/spider/rituais", get(rituais))
         .route("/spider/lotacao", get(lotacao))
         .route("/spider/despachar", post(despachar))
+        .route("/spider/orientacoes", get(orientacoes).post(gravar_orientacao))
+        .route("/spider/orientacoes/candidatas", get(orientacoes_candidatas))
 }
 
 fn inteiro(q: &HashMap<String, String>, chave: &str, padrao: i32, min: i32, max: i32) -> Result<i32, AppError> {
@@ -194,6 +200,18 @@ async fn lotacao(State(state): State<AppState>) -> Result<Json<Value>, AppError>
 
 async fn despachar(State(state): State<AppState>, Json(corpo): Json<Value>) -> Result<Json<Value>, AppError> {
     Ok(Json(chamar(&state, "despachar_sugestao", corpo).await?))
+}
+
+async fn orientacoes(State(state): State<AppState>) -> Result<Json<Value>, AppError> {
+    Ok(Json(chamar(&state, "orientacao_listar", json!({})).await?))
+}
+
+async fn gravar_orientacao(State(state): State<AppState>, Json(corpo): Json<Value>) -> Result<Json<Value>, AppError> {
+    Ok(Json(chamar(&state, "orientacao_gravar", corpo).await?))
+}
+
+async fn orientacoes_candidatas(State(state): State<AppState>) -> Result<Json<Value>, AppError> {
+    Ok(Json(chamar(&state, "orientacao_candidatas", json!({})).await?))
 }
 
 #[cfg(test)]

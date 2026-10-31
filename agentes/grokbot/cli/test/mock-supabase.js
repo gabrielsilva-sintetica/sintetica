@@ -11,7 +11,7 @@ export const P_JSONB = new Set([
   'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
   'upsert_colab_job', 'list_colab_jobs', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar',
   'edwin_get', 'edwin_list', 'edwin_step', 'edwin_deliver',
-  'despachar_sugestao', 'lotacao', 'spider_casos', 'spider_ciclo', 'ritual_lista',
+  'despachar_sugestao', 'lotacao', 'spider_casos', 'spider_ciclo', 'ritual_lista', 'orientacao_gravar', 'orientacao_listar', 'orientacoes_md', 'orientacao_candidatas',
   'central_amostrar', 'central_resumo', 'central_pulso',
   'get_crm_proposal_version', 'step_crm_proposal_version', 'deliver_crm_proposal_content'
 ]);
@@ -327,6 +327,13 @@ export class MockSupabaseServer {
       case 'spider_casos':
       case 'ritual_lista':
         return [];
+      case 'orientacao_gravar':
+        return { slug: body.slug, acao: 'criada' };
+      case 'orientacao_listar':
+      case 'orientacao_candidatas':
+        return [];
+      case 'orientacoes_md':
+        return '# Orientações do Gabriel (documento vivo)';
       case 'spider_ciclo':
         return { consertos: [], casos_para_ia: [] };
       case 'list_manual_de_bordo':

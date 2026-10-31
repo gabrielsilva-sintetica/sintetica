@@ -30,6 +30,7 @@ import { MapaDeSistemas } from './MapaDeSistemas';
 import { DocaDeNaves } from './DocaDeNaves';
 import { bocaNoMundo, docaNoBordo, faseDaNave, idDaDoca, pontoDaCurva } from './docas';
 import { LARGURA_DA_DOCA_DO_BORDO, montarRotas, type Emissor } from './rotas';
+import { SuperficieDoPlaneta } from './SuperficieDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
@@ -383,6 +384,7 @@ ${p.porque}`}</title>
           largura={p.tamanho / OCUPA}
           parada={!focado && !p.ativo}
         />
+        <SuperficieDoPlaneta p={p} />
       </g>
       <Orbitas
         luas={p.luas}
