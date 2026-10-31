@@ -1396,7 +1396,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
 
   // Voo até a base de uma seção no chão do planeta (busca e botão "Ir até aqui"): abre o painel da seção, como o clique, e
   // leva a câmera até a base, sem o teto de zoom dos planetas (a seção só aparece com a superfície, planeta grande na tela).
-  // O chão gira até o planeta passar de 1000 px: o voo segue a base a cada quadro (ondeEstaASecao) e chega onde ela está.
+  // O chão gira até o planeta passar de 1000 px: o voo segue a base a cada quadro (ondeEstaASecao) e chega onde ela está,
+  // com a base ocupando ~70% da área livre (Gabriel, 31/10: chegar com a base inteira na tela).
   const irAteSecao = useCallback(
     (chave: string, corpo: string): boolean => {
       const p = planetaPorChave.get(chave);
@@ -1410,7 +1411,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       setFoco(chave);
       setSecaoAberta(corpo);
       const o = ondeEstaASecao(p, b);
-      voarSeguindo(() => ondeEstaASecao(p, b), camaraDoCorpo(o.x, o.y, Math.max(b.tamanho * 0.9, 12), true, true).zoom, true);
+      voarSeguindo(() => ondeEstaASecao(p, b), camaraDoCorpo(o.x, o.y, b.tamanho * 0.72, true, true).zoom, true);
       return true;
     },
     [planetaPorChave, voarSeguindo, camaraDoCorpo, ondeEstaASecao],

@@ -28,9 +28,9 @@
   "descricao": "Estudo de renderização de jogo, contrato niveis-de-detalhe e carregador por nível para nenhum corpo borrar.",
   "execucao": {
    "id": "19edb284-1e6f-58aa-b91e-a1ae7d5fdeb3",
-   "resumo": "Motor de níveis no ar: pirâmide por corpo no bucket galaxia-lod, fila pelo centro, LRU, Cache API e limite de zoom pela peça; conferido em 1440 e 375. Peças 4K pedidas à fábrica.",
+   "resumo": "Zoom do botão, tecla e duplo toque vai ao corpo em foco; Ir até aqui nas seções com voo que segue a base; fila de ladrilhos não trava em aba escondida; conferido em 1440 e 375 (planeta, seção, estação, nave).",
    "branch": "claude/gvi-motor-lod-8ec4a4",
-   "versao": 3,
+   "versao": 4,
    "fim": true
   }
  },
