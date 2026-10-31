@@ -1,7 +1,11 @@
 export { AMBIENTES, ambienteDaRota, ambienteDe, rotaDoAmbiente, type Ambiente, type AmbienteId } from './ambientes';
 export {
+  anfitriaoDeAmbientes,
   aoViajar,
   declararDestino,
+  hospedarAmbientes,
+  viagemEncenada,
+  type AnfitriaoDeAmbientes,
   definirEstado,
   estadoDaViagem,
   registrarViagem,
