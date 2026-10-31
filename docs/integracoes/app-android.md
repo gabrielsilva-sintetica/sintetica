@@ -1,5 +1,7 @@
 # App Android do Painel A2A (APK)
 
+> **Contrato comum com o Windows** (URL, `__SINTETICA_APP__`, cabeçalho, `/app-config.json`, deep links, aviso de versão, botão): `docs/integracoes/app-desktop-e-mobile.md`. Este arquivo só detalha o lado Android.
+
 > Pedido do Gabriel (31/10/2026): "substituiremos o PWA por um APK mesmo (com o mesmo botão de download) para as funções ficarem muito mais alto nível"; "garanta estabilidade e perfeita conexão com tudo do painel no mobile, sem travas, app leve"; "quero meu APK sempre atualizado automaticamente; se não for possível, ao menos notificação do sistema para atualizar, puxando do nosso servidor"; "a VPS gera os aplicativos e executáveis para não sobrecarregar as máquinas". Código: `apps/android/`. Build: `scripts/android/`.
 
 ## 1. Escolha da via: casco nativo mínimo (Kotlin + WebView), sem Capacitor e sem TWA
