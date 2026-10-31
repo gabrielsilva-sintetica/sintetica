@@ -782,6 +782,32 @@
   line-height: 1.45;
 }
 .fichaDuvida svg { flex-shrink: 0; margin-top: 2px; }
+.fichaReceita {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--surface-2, transparent);
+}
+.fichaReceitaTopo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--step--2);
+}
+.fichaSituacao {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.fichaSituacaoOk { background: var(--ok-a15, rgba(120, 190, 140, 0.15)); color: var(--ok, #78be8c); }
+.fichaSituacaoAlerta { background: var(--warm-a15); color: var(--warm); }
 .fichaPorteLinha {
   display: flex;
   flex-wrap: wrap;

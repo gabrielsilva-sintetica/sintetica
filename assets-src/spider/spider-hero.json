@@ -26,5 +26,13 @@
     "original": "C:/dev/_painel_assets_originais/spider/grok/v0.mp4 (variação b: v1.mp4)",
     "tratamento": "bash scripts/pecas/alfa.sh <video> apps/painel/public/painel/spider/spider-hero-loop.webm 720 - spider-hero-corpo.png"
   },
-  "destino": "ativo"
+  "destino": "ativo",
+  "loop_conserta": {
+    "gerador": "grok-imagine",
+    "data": "2026-10-30",
+    "modo": "mesmo fluxo do loop do hero",
+    "prompt": "Seamless loop... it is repairing the web: at the tip of the abdomen where the thread of light starts, a tiny welding arc flashes and showers short bright amber-gold sparks (#ffcf70) that fall and fade, the abdomen core pulses faster... last frame identical to the first.",
+    "original": "C:/dev/_painel_assets_originais/spider/grok/c0.mp4",
+    "tratamento": "bash scripts/pecas/alfa.sh <video> apps/painel/public/painel/spider/spider-hero-conserta-loop.webm 720 - spider-hero-corpo.png"
+  }
 }

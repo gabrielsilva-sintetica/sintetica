@@ -482,17 +482,19 @@ function cinturaoDosEspecialistas(
   agora: number,
 ): Especialista[] {
   if (!fichas.length) return [];
-  const ordenadas = [...fichas].sort((a, b) => Number(a.status !== 'homologado') - Number(b.status !== 'homologado'));
+  // o Spider (a teia que liga todos) abre o leque; depois os homologados e, por fim, os candidatos
+  const ordenadas = [...fichas].sort((a, b) => Number(a.slug !== 'spider') - Number(b.slug !== 'spider') || Number(a.status !== 'homologado') - Number(b.status !== 'homologado'));
   const ox = geo.formato === 'retrato' ? 70 : 76;
   const oy = geo.formato === 'retrato' ? 92 : 70;
   const rumo = Math.atan2(geo.cy - oy, geo.cx - ox);
-  const abertura = Math.min(1.5, 0.42 * (ordenadas.length - 1));
+  const abertura = Math.min(1.6, 0.5 * (ordenadas.length - 1));
   return ordenadas.map((e, i) => {
     const projeto = PROJETO_DO_ESPECIALISTA[e.slug] ?? null;
     const membros = (projeto && grupos.get(projeto)?.membros) || [];
-    const tamanho = e.slug === 'spider' ? 58 : e.status === 'homologado' ? Math.min(60, 48 + membros.length * 4) : 38;
+    const tamanho = e.slug === 'spider' ? 74 : e.status === 'homologado' ? Math.min(60, 48 + membros.length * 4) : 38;
     const ang = rumo + (ordenadas.length === 1 ? 0 : -abertura / 2 + (abertura * i) / (ordenadas.length - 1));
-    const d = 34 + tamanho / 2 + (i % 2) * 34;
+    // o Spider fica mais para dentro da galáxia (a teia sai dele), longe do aperto dos outros especialistas
+    const d = e.slug === 'spider' ? 132 : 34 + tamanho / 2 + (i % 2) * 34;
     const propria = projeto ? pecaDaEstacao(projeto) : null;
     return {
       slug: e.slug,

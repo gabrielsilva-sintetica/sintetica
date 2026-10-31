@@ -238,8 +238,8 @@
 .fio {
   fill: none;
   stroke: var(--spider-a55);
-  stroke-opacity: 0.16;
-  stroke-width: 0.5;
+  stroke-opacity: 0.3;
+  stroke-width: 0.6;
   stroke-dasharray: 1.5 7;
   animation: fioCorre 7s linear infinite;
   animation-delay: var(--atraso, 0s);
@@ -291,4 +291,18 @@
   inset: auto 0 0 0;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--spider-a55), transparent);
+}
+
+.hero[data-estado='alerta'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 22px var(--danger-a15) inset, 0 0 12px var(--danger-a15);
+}
+.hero[data-estado='alerta'] .heroMidia {
+  filter: drop-shadow(0 0 8px rgba(248, 113, 113, 0.45));
+}
+.hero[data-estado='consertando'] {
+  border-color: rgba(255, 207, 112, 0.55);
+}
+.hero[data-estado='dormindo'] .heroMidia {
+  opacity: 0.45;
 }

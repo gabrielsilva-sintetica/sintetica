@@ -21,7 +21,12 @@ export function useSpiderTeia(ligada = true): { teia: Teia | null; estado: Estad
   const emCurso = useRef<AbortController | null>(null);
   const fim = useRef<number | null>(null);
 
+  const ultimaBusca = useRef(0);
   const recarregar = useCallback(() => {
+    // o canal ao vivo pode disparar em rajada ao reconectar: no máximo uma busca a cada 3 s
+    const agora = Date.now();
+    if (agora - ultimaBusca.current < 3_000) return;
+    ultimaBusca.current = agora;
     emCurso.current?.abort();
     const c = new AbortController();
     emCurso.current = c;

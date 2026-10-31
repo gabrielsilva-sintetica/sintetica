@@ -1313,7 +1313,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
       </div>
 
       <Sheet open={teiaAberta} onOpenChange={setTeiaAberta} title="Spider · a teia dos agentes" description="O Especialista que interconecta a teia: vigia erros e eficiência e conserta o que o código conserta. Nós = agentes; fios = quem criou quem, quem conversou e os comandos do Vega.">
-        <HeroDoSpider altura={170} />
+        <HeroDoSpider altura={170} estado={estadoDoSpider} />
         <TeiaDoSpider teia={teiaDoSpider} estado={estadoDoSpider} />
       </Sheet>
 

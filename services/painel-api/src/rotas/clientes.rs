@@ -124,6 +124,7 @@ async fn criar_cliente(
     let mut p = objeto(corpo)?;
     p.insert("created_by".to_string(), json!("human"));
     let r = chamar(&state, "upsert_client", Value::Object(p.clone())).await?;
+    crate::receita::depois_de_gravar(&state, &p, &r);
     registrar(
         &state,
         "human",
@@ -143,6 +144,7 @@ async fn atualizar_cliente(
     let mut p = objeto(corpo)?;
     p.insert("slug".to_string(), json!(slug));
     let r = chamar(&state, "upsert_client", Value::Object(p.clone())).await?;
+    crate::receita::depois_de_gravar(&state, &p, &r);
     registrar(&state, "human", "update_client", &slug, &Value::Object(p)).await;
     Ok(Json(r))
 }
@@ -563,6 +565,9 @@ async fn vega_gravar(
         p.insert("created_by".to_string(), json!("panel_agent"));
     }
     let r = chamar(state, funcao, Value::Object(p.clone())).await?;
+    if funcao == "upsert_client" {
+        crate::receita::depois_de_gravar(state, &p, &r);
+    }
     let alvo = r
         .get("slug")
         .or_else(|| r.get("id"))
