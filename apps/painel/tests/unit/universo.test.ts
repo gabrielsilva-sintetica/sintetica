@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { montarPortais, portaisDoAmbiente, portalDoDado } from '../../lib/universo/portais';
+import { montarPortais, montarPortaisDaCarta, portaisDoAmbiente, portalDoDado } from '../../lib/universo/portais';
 import type { AmbienteHandle, CorpoNaTela } from '../../lib/universo/tipos';
 import { aproximacaoDoAmbiente, cenaDaViagem, deveSair, devePassar, medir, progressoDaEntrada, RAIO_DE_ENTRADA } from '../../lib/universo/viagem';
 import { aproximar, enquadrar, paraTela, zoomEm } from '../../lib/universo/camera';
@@ -145,5 +145,32 @@ describe('a câmera compartilhada', () => {
     expect(depois.x).toBeCloseTo(antes.x);
     expect(depois.y).toBeCloseTo(antes.y);
     expect(p).toBeTruthy();
+  });
+});
+
+describe('portais da carta comercial (empresa)', () => {
+  const empresas = [
+    { slug: 'cliente-a', nome: 'Cliente A', projeto: 'aurea' },
+    { slug: 'sem-planeta', nome: 'Sem planeta', projeto: 'nao-existe' },
+    { slug: 'cliente-a', nome: 'Cliente A (repetido)', projeto: 'aurea' },
+  ];
+
+  it('só nasce portal onde a empresa tem planeta na galáxia, sem repetir', () => {
+    const p = montarPortaisDaCarta(galaxia, empresas);
+    expect(p.map((x) => x.id)).toEqual(['empresa:cliente-a']);
+    expect(p[0].a).toEqual({ ambiente: 'galaxia', chave: 'projeto:aurea' });
+    expect(p[0].b).toEqual({ ambiente: 'comercial', chave: 'empresa:cliente-a' });
+    expect(p[0].porque).toContain('o planeta');
+  });
+
+  it('vêm antes dos portais de projeto e agente, que continuam como eram', () => {
+    const todos = montarPortais(galaxia, mapa, empresas);
+    expect(todos.map((x) => x.id)).toEqual(['empresa:cliente-a', 'projeto:zombee', 'projeto:aurea', 'agente:spider', 'agente:vega-chat']);
+    expect(portalDoDado(todos, 'projeto:aurea')!.b.ambiente).toBe('spider');
+    expect(portaisDoAmbiente(todos, 'comercial').map((e) => e.de.chave)).toEqual(['empresa:cliente-a']);
+  });
+
+  it('sem empresas, nada muda', () => {
+    expect(montarPortais(galaxia, mapa).map((x) => x.id)).toEqual(['projeto:zombee', 'projeto:aurea', 'agente:spider', 'agente:vega-chat']);
   });
 });
