@@ -37,6 +37,22 @@ remodelam o visual de um app web inteiro, sem perder função, em três ondas de
 4. `tmux new-session -d -s <frente> "bash ~/build/<frente>/orquestrador.sh"`; acompanhe `logs/orquestrador.log`.
 5. No fim: revise você mesmo (tela + relatório da bancada), push da branch, link do preview para o dono conferir.
 
+## Reuso: funcionalidade nova no mesmo produto (`funcionalidade-nova/`)
+O Gabriel aprovou esse jeito em 31/10, na frase dele: "Esse reuso do orquestrador é bem o tipo de coisa que quero".
+- **O que é:** o mesmo orquestrador, enxugado para uma frente criativa nova sobre o produto já remodelado. O primeiro uso foi a **Planta dos salões** do Admin IOCUS, a visualização interativa de Salões e Mesas a partir da planta baixa real e dos prints da equipe.
+- **O que se reaproveita sem mudar nada:** as funções do orquestrador original (`worktree`, `estado`, `roda`, `chat`, `verifica`, `repara`, `mescla`), a bancada e o `_comum.md` da remodelagem, que o `_comum.md` da frente cita por seção em vez de copiar.
+- **O que muda por frente:**
+  - pasta própria (`~/build/<produto>/<frente>/`, com `insumos/`, `briefs/`, `logs/` e as worktrees `wt-*`), para não colidir com os logs nem com as sessões da frente anterior;
+  - a branch de integração (`feat/<produto>-<frente>`);
+  - a lista de chats.
+- **As ondas:**
+  - Onda 1, em paralelo: **Motor** (componente visual por props tipadas, sem dado), **Dados** (regras lidas do backend com arquivo e linha, mais hooks por adição) e **Ateliê** (peças e animações).
+  - Onda 2: **Tela**, que monta tudo, encaixa nas seções existentes e confere na bancada.
+- **Insumos do dono:** imagens, plantas e prints vão por `scp` para `insumos/`. O `_comum.md` descreve o que tem em cada um e diz que a regra do código vale mais que a frase do print.
+- **Ajuste do pedido antes de lançar:** mensagens novas do dono entram nos briefs (seção "Onde vive", "toda informação das telas X e Y vai para a visualização"). Ajustar antes custa menos que matar e retomar.
+- **Convívio com outra frota na mesma VPS:** use outra porta para o `next start` (3102) e compartilhe o Supabase e o backend da bancada sem parar nem resetar.
+- **Lançar:** `tmux new-session -d -s <produto>-<frente> "bash ~/build/<produto>/<frente>/orquestrador.sh"`.
+
 ## Falhas conhecidas
 | Sintoma | Causa | Saída |
 |---|---|---|
@@ -45,3 +61,4 @@ remodelam o visual de um app web inteiro, sem perder função, em três ondas de
 | `seed.sql` do repo quebra nas migrations atuais | semente desatualizada | a bancada usa cópia corrigida fora do Git |
 | Ilustração com 0 px | `[&_img]:w-auto` sobre SVG só com `viewBox` | componente de estado respeita `width` |
 | Preview da Vercel responde 302 | proteção de deploy do time | o dono entra com a conta da Vercel do time |
+| `bash: unexpected EOF` ao mandar briefs por heredoc dentro de `ssh ... 'bash -s' <<'EOS'` | aspas e crases do markdown quebram o heredoc aninhado | escrever os briefs localmente e mandar por `scp`; `sed -i 's/\r$//'` na VPS |
