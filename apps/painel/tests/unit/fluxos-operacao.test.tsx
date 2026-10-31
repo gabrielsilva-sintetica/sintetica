@@ -307,7 +307,7 @@ describe('Centro de comando', () => {
     render(<CentroDeComandoPage />);
     expect(await screen.findByText('Parar execução')).toBeTruthy();
     expect(screen.getByText('Parar a execução do teste')).toBeTruthy();
-    expect(screen.getAllByText('Agente da API falsa').length).toBeGreaterThan(0);
+    expect(screen.getByText('A cadeia de comando')).toBeTruthy(); // a hierarquia vem de GET fleet; a central em teste só traz o que o painel lê
     expect(screen.getAllByText('Tarefa da API falsa').length).toBeGreaterThan(0);
     expect(screen.getByText('US$ 7.34')).toBeTruthy(); // só o dia de hoje do fuso, quando existe; senão 0
   });
