@@ -23,7 +23,7 @@
  },
  {
   "nome": "nuvens-t2v",
-  "dtype": "bf16",
+  "dtype": "fp16",
   "lado": 512,
   "frames": 73,
   "passos": 25,

@@ -18,6 +18,7 @@ Aceite: cada peça tem um MP4 com `frames` quadros e uma linha em resultado.json
 --seco: só mostra o plano (não baixa o modelo).
 """
 import argparse
+import gc
 import json
 import os
 import sys
@@ -71,9 +72,12 @@ def carregar(dtype_nome, modo, cache):
     chave = (dtype_nome, modo)
     if chave in cache:
         return cache[chave]
-    cache.clear()  # um pipeline por vez: libera RAM/VRAM do anterior
+    cache.clear()  # um pipeline por vez: dois não cabem nos 50 GiB de RAM (a VM morre com sinal 9)
+    gc.collect()
     import torch
     from diffusers import AutoencoderKLWan, WanImageToVideoPipeline, WanPipeline
+
+    torch.cuda.empty_cache()
 
     dtype = torch.float16 if dtype_nome == "fp16" else torch.bfloat16
     t0 = time.time()
@@ -112,6 +116,7 @@ def main():
             continue
         progresso(percent=100 * (i - 1) // len(pecas), etapa=f"gerando {nome}", proximo=[nome])
         modo = "i2v" if p.get("imagem") else "t2v"  # sem imagem: só texto (ex.: nuvens, texturas)
+        pipe = None  # solta a referência ao pipeline anterior antes de carregar outro
         pipe, t_carga = carregar(p.get("dtype", "bf16"), modo, cache)
         lado, frames = int(p.get("lado", 480)), int(p.get("frames", 49))
         largura = int(p.get("largura", lado))
