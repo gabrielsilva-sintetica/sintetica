@@ -1,0 +1,36 @@
+/* Tokens de cor dos status de Eventos (Admin IOCUS): reserva e check-in.
+   Cada status tem -bg (fundo da pílula/linha) e -fg (texto e ícone sobre o -bg).
+   Contraste -fg sobre -bg medido (WCAG): claro 6,75 a 8,2; escuro 7,7 a 9,75 (todos acima do AA 4,5 e do AAA 7).
+   Claro em :root; escuro em .dark / [data-theme="dark"] (shadcn). Nunca use só a cor: junte ícone ou texto do status. */
+:root {
+  /* reserva */
+  --status-confirmada-bg: #e3f5ea;
+  --status-confirmada-fg: #0f5b2e;
+  --status-pendente-bg: #fff1cc;
+  --status-pendente-fg: #6b4500;
+  --status-cancelada-bg: #fde4e4;
+  --status-cancelada-fg: #9b1c1c;
+  --status-no-show-bg: #edeaf5;
+  --status-no-show-fg: #4a3a86;
+  /* check-in */
+  --status-entrou-bg: #ddf1f7;
+  --status-entrou-fg: #0b5368;
+  --status-aguardando-bg: #e9ecf1;
+  --status-aguardando-fg: #3b4553;
+}
+
+.dark,
+[data-theme="dark"] {
+  --status-confirmada-bg: #10321e;
+  --status-confirmada-fg: #7ee2a1;
+  --status-pendente-bg: #3b2a00;
+  --status-pendente-fg: #ffd36e;
+  --status-cancelada-bg: #431414;
+  --status-cancelada-fg: #ffa3a3;
+  --status-no-show-bg: #2a2347;
+  --status-no-show-fg: #c4b5fd;
+  --status-entrou-bg: #0b2e3a;
+  --status-entrou-fg: #7dd3ea;
+  --status-aguardando-bg: #272d38;
+  --status-aguardando-fg: #b9c2d0;
+}
