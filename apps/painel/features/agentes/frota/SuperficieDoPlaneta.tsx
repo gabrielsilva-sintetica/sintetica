@@ -1,6 +1,6 @@
 // A superfície do planeta (Gabriel, 31/10: "planetas com partes internas, continentes... vai só aumentando o nível de detalhes"):
 // quando o zoom enche a tela com o planeta, a imagem dele se dissolve numa visão orbital de baixa altitude (continentes,
-// mares, redes de cidades luminosas), recortada no círculo do planeta, com a luz de uma estrela só (o lado de baixo à direita
+// mares, redes de cidades luminosas), recortada no círculo do planeta, com a luz de uma estrela só (o sol: o lado oposto a ele
 // escurece) e o ar fino na borda. A textura só é pedida quando o planeta passa de SUPERFICIE_DE pixels na tela; de perto troca
 // para a de 2048 px e, no zoom máximo, ganha uma camada de relevo fino. Cinco projetos têm superfície própria.
 // Imagens do Gemini Pro em 2048 px (prompt PromptLens em assets-src/galaxia/superficies.json), em public/painel/galaxia/.
@@ -95,11 +95,34 @@ export function pousosNaSuperficie(
 export const arquivoDaSuperficie = (chave: string, diametro: number) =>
   `/painel/galaxia/${diametro >= SUPERFICIE_HD ? 'hd/' : ''}superficie-${texturaDoPlaneta(chave)}.webp`;
 
-/** `detalhe`: só o planeta sob o centro da tela (ou focado) ganha as camadas em ladrilho (centenas de imagens cada). */
-export function SuperficieDoPlaneta({ p, detalhe = true }: { p: Pick<Planeta, 'chave' | 'tamanho' | 'forma'>; detalhe?: boolean }) {
+/** Quanto o centro da luz se afasta do centro do planeta, em % do círculo (o gradiente antigo, 36%/34%, ficava a ~21%). */
+export const AFASTAMENTO_DA_LUZ = 21;
+
+/** Ângulo (graus, eixo y para baixo como no SVG) da direção do planeta para o sol no mundo. */
+export const anguloParaOSol = (p: { x: number; y: number }, sol: { x: number; y: number }) => (Math.atan2(sol.y - p.y, sol.x - p.x) * 180) / Math.PI;
+
+/** Centro do gradiente de luz (em %): do lado do planeta que olha para o sol. Sem sol, o canto antigo (36%, 34%). */
+export function centroDaLuz(p: { x: number; y: number }, sol?: { x: number; y: number }): { cx: number; cy: number } {
+  if (!sol || (sol.x === p.x && sol.y === p.y)) return { cx: 36, cy: 34 };
+  const a = (anguloParaOSol(p, sol) * Math.PI) / 180;
+  return { cx: 50 + AFASTAMENTO_DA_LUZ * Math.cos(a), cy: 50 + AFASTAMENTO_DA_LUZ * Math.sin(a) };
+}
+
+/** `detalhe`: só o planeta sob o centro da tela (ou focado) ganha as camadas em ladrilho (centenas de imagens cada).
+ *  `sol`: onde o sol está no mundo; a luz da superfície vem do lado dele. */
+export function SuperficieDoPlaneta({
+  p,
+  detalhe = true,
+  sol,
+}: {
+  p: Pick<Planeta, 'chave' | 'tamanho' | 'forma' | 'x' | 'y'>;
+  detalhe?: boolean;
+  sol?: { x: number; y: number };
+}) {
   const { pxPorUnidade } = useContext(NivelDeDetalheContexto);
   const id = useId().replace(/:/g, '');
   const raio = (p.tamanho / 2) * 0.97;
+  const luz = centroDaLuz(p, sol);
   const diametro = p.tamanho * pxPorUnidade;
   const aparece = opacidadeDaSuperficie(diametro);
   // sem close-up próprio, a camada de perto repete a textura em overlay, mais fraca (relevo, não paisagem nova)
@@ -119,7 +142,7 @@ export function SuperficieDoPlaneta({ p, detalhe = true }: { p: Pick<Planeta, 'c
         <clipPath id={`sup-${id}`}>
           <circle r={raio} />
         </clipPath>
-        <radialGradient id={`luz-${id}`} cx="36%" cy="34%" r="90%">
+        <radialGradient id={`luz-${id}`} cx={`${luz.cx.toFixed(1)}%`} cy={`${luz.cy.toFixed(1)}%`} r="90%">
           <stop offset="0%" stopColor="rgba(2,2,8,0)" />
           <stop offset="55%" stopColor="rgba(2,2,8,0.08)" />
           <stop offset="100%" stopColor="rgba(2,2,8,0.58)" />
