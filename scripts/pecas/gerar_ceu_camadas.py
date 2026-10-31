@@ -1,5 +1,5 @@
 # Céu da galáxia em três camadas emendáveis (2048 px, WebP transparente) gerado por código: poeira, nebulosa, partículas.
-# Uso: python scripts/pecas/gerar_ceu_camadas.py  (grava em apps/painel/public/painel/galaxia/ceu/; usado por CeuDaGalaxia.tsx)
+# Uso: python scripts/pecas/gerar_ceu_camadas.py  (grava em apps/painel/public/painel/galaxia/ceu/; hoje só a tela Comercial usa essas imagens; a galáxia usa o céu em vetor de features/agentes/frota/ceu.ts)
 import math
 import os
 import random
