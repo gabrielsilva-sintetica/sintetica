@@ -233,14 +233,17 @@ export function useCentral(ligada = true, dias = 7) {
   const [dados, setDados] = useState<CentralResumo | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(ligada);
+  const [latenciaMs, setLatenciaMs] = useState<number | null>(null);
   const emCurso = useRef<AbortController | null>(null);
 
   const atualizar = useCallback(() => {
     emCurso.current?.abort();
     const c = new AbortController();
     emCurso.current = c;
+    const inicio = performance.now();
     buscarCentral(dias, c.signal)
       .then((r) => {
+        setLatenciaMs(performance.now() - inicio);
         setDados(r);
         setErro(null);
       })
@@ -270,7 +273,7 @@ export function useCentral(ligada = true, dias = 7) {
     };
   }, [ligada, atualizar]);
 
-  return { central: dados, carregando, erro, atualizar };
+  return { central: dados, carregando, erro, atualizar, latenciaMs };
 }
 
 // ---------------------------------------------------------------- formatação (fica aqui para a tela e os testes usarem a mesma)

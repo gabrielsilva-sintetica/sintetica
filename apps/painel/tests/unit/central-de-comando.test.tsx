@@ -7,6 +7,8 @@ import { ha, mapearCentral, minutos, situacaoDoPulso, type CentralPulso } from '
 import { sinaisDeAtencao } from '../../features/comando/PainelDeEficiencia';
 import { Hierarquia } from '../../features/comando/Hierarquia';
 import { RodandoSozinho } from '../../features/comando/RodandoSozinho';
+import { MapaDaOperacao } from '../../features/comando/MapaDaOperacao';
+import { montarMapa } from '../../features/comando/mapa';
 import type { AgenteDaFrota, Frota } from '../../features/agentes/frota/frota-api';
 
 const AGORA = Date.parse('2026-10-30T15:00:00Z');
@@ -166,5 +168,60 @@ describe('telas', () => {
     const c = mapearCentral({ ...BRUTO, pulsos: [BRUTO.pulsos[0]] });
     render(<RodandoSozinho central={c} agora={AGORA} />);
     expect(screen.getByText(/A nota do dia aparece quando/)).toBeTruthy();
+  });
+});
+
+describe('mapa da operação', () => {
+  const entrada = (extra: Partial<Parameters<typeof montarMapa>[0]> = {}) => ({
+    frota: FROTA,
+    central: mapearCentral(BRUTO),
+    decisoesPendentes: 0,
+    fluxoConectado: true,
+    latenciaApiMs: 180,
+    agora: AGORA,
+    ...extra,
+  });
+
+  it('monta os oito pontos da estrutura e as oito ligações, com o Especialista ligado direto ao Sol', () => {
+    const mapa = montarMapa(entrada());
+    expect(mapa.nos.map((n) => n.id)).toEqual(['voce', 'sol', 'fila', 'diretor', 'gerente', 'fabrica', 'worker', 'agente']);
+    expect(mapa.ligacoes.map((l) => l.id)).toEqual(['voce-sol', 'sol-fila', 'fila-diretor', 'diretor-gerente', 'diretor-fabrica', 'diretor-worker', 'diretor-sol', 'sol-agente']);
+    expect(mapa.ligacoes.find((l) => l.id === 'sol-agente')?.tipo).toBe('direta');
+    expect(mapa.ligacoes.find((l) => l.id === 'diretor-sol')?.tipo).toBe('volta');
+  });
+
+  it('as partículas e os números vêm de contagens reais; sem dado, a ligação fica parada e o valor diz "sem dado"', () => {
+    const vivo = montarMapa(entrada());
+    expect(vivo.ligacoes.find((l) => l.id === 'fila-diretor')?.particulas).toBe(2);
+    expect(vivo.nos.find((n) => n.id === 'fila')?.contagem).toEqual({ valor: '2', sufixo: 'na fila' });
+    expect(vivo.nos.find((n) => n.id === 'sol')?.metricas[0]?.valor).toBe('US$ 3,20');
+    expect(vivo.nos.find((n) => n.id === 'diretor')?.metricas[0]?.valor).toBe('23 min (mediana)');
+    const vazio = montarMapa(entrada({ frota: null, central: null, fluxoConectado: false, latenciaApiMs: null }));
+    expect(vazio.ligacoes.every((l) => l.particulas === 0)).toBe(true);
+    expect(vazio.nos.find((n) => n.id === 'fila')?.contagem?.valor).toBe('—');
+    expect(vazio.nos.find((n) => n.id === 'sol')?.metricas[0]?.valor).toBe('sem dado');
+    expect(vazio.infra.find((i) => i.id === 'api')?.estado).toBe('sem');
+  });
+
+  it('decisão pendente acende a ligação do Painel ao Vega em alerta; fila velha acende a da fila ao Diretor', () => {
+    const mapa = montarMapa(entrada({ decisoesPendentes: 3 }));
+    expect(mapa.ligacoes.find((l) => l.id === 'voce-sol')).toMatchObject({ alerta: true, particulas: 2 });
+    expect(mapa.ligacoes.find((l) => l.id === 'fila-diretor')?.alerta).toBe(true); // mais antigo 45 min
+  });
+
+  it('a infraestrutura lê a latência da API, o resumo e o cron da máquina do Grok', () => {
+    const infra = montarMapa(entrada()).infra;
+    expect(infra.find((i) => i.id === 'api')).toMatchObject({ valor: '180 ms', estado: 'ok' });
+    expect(infra.find((i) => i.id === 'cron')).toMatchObject({ valor: 'em dia', estado: 'ok' });
+    const lenta = montarMapa(entrada({ latenciaApiMs: 4000 })).infra.find((i) => i.id === 'api');
+    expect(lenta?.estado).toBe('atencao');
+  });
+
+  it('a tela mostra os pontos, o aviso da ficha e some a ligação no celular (sem largura para o desenho)', () => {
+    render(<MapaDaOperacao {...entrada()} />);
+    expect(screen.getByLabelText(/^Vega:/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Diretores:/)).toBeTruthy();
+    expect(screen.getByText(/Passe o mouse, ou toque/)).toBeTruthy();
+    expect(screen.getByLabelText('Infraestrutura')).toBeTruthy();
   });
 });

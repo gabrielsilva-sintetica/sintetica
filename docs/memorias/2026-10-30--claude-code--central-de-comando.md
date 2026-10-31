@@ -8,6 +8,8 @@
 - Terceirização: `central-amostra` (a cada 5 min, **código**: cron na máquina do Grok, instalado e vigiado pelo Grok Machine) e `central-nota-do-dia` (a cada 4 h, Grok Machine, cota do Grok). Nada disso usa IA do Vega.
 - **No ar e conferido em 31/10 (main `aa0f08a`, Fly v57, migration `20261030320000` aplicada).** `central-amostra` (cron na máquina do Grok) e `central-nota-do-dia` (Grok Machine) já rodando: a primeira nota e as primeiras amostras apareceram em minutos.
 
+- **31/10:** a constelação do Vega no herói saiu (o Gabriel disse que não fazia sentido). Entrou o **Mapa da operação** (`features/comando/mapa.ts`, `MapaDaOperacao.tsx`): o caminho de um pedido pela estrutura real (Painel → Vega → fila → Diretores na máquina do Grok → Gerentes, Indústrias, Workers; Especialistas ligados direto ao Sol), com a arte da galáxia, partículas de contagens reais, ficha de quem está no ponto e pílulas de infraestrutura viva.
+
 ## 2. Decisões e o porquê
 - **A central lê uma função só (`central_resumo`)**, igual `metricas_de_velocidade`: o cálculo mora no banco, a rota só repassa, o Grok e o Vega leem o mesmo número.
 - **Série no tempo própria (`central_amostras`)**: não havia histórico de nada (só o agora). Guarda 14 dias, uma amostra a cada 5 min.

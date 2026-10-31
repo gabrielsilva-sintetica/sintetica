@@ -363,7 +363,7 @@ describe('home: cartão de chaves', () => {
   it('nenhuma chave perto de vencer: sem cartão', async () => {
     const api = instalarApiFalsa(rotasDaHome([chave('longe', 'Longe', '2027-05-01'), chave('livre', 'Livre', null)]));
     render(<CentroDeComandoPage />);
-    expect((await screen.findAllByText('Agente da API falsa')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Tarefa da API falsa')).length).toBeGreaterThan(0);
     await waitFor(() => expect(api.chamadasPara('connections')).toHaveLength(1));
     expect(screen.queryByTestId('cartao-de-chaves')).toBeNull();
   });

@@ -8,16 +8,17 @@ import { ConfirmCard, LiveFeed, FeedEvent, Skeleton, EmptyState, numeroDaTela } 
 import { useCommandCenter } from '../../../features/comando/useCommandCenter';
 import { useCentral } from '../../../features/comando/central';
 import { Hierarquia } from '../../../features/comando/Hierarquia';
+import { MapaDaOperacao } from '../../../features/comando/MapaDaOperacao';
 import { PainelDeEficiencia, sinaisDeAtencao } from '../../../features/comando/PainelDeEficiencia';
 import { RodandoSozinho } from '../../../features/comando/RodandoSozinho';
 import { useFrota } from '../../../features/agentes/frota/useFrota';
 import { useVelocidade } from '../../../features/inicio/velocidade';
 import { CartaoDeChavesVencendo } from '../../../features/conexoes/ListaDeAlertasDeChaves';
-import { VegaNoComando } from '../../../features/vega/VegaNoComando';
 import { useManualDeBordo } from '../../../lib/camadas';
 import { useAgora } from '../../../lib/use-agora';
 import { useEmDemonstracao } from '../../../lib/use-demo';
 import h from '../home.module.css';
+import c from '../../../features/comando/central.module.css';
 
 function usd(v: number): string {
   return `US$ ${v.toFixed(2)}`;
@@ -51,7 +52,7 @@ export default function CentralDeComandoPage() {
   const demo = useEmDemonstracao();
   const { dados, eventos, statusDoFluxo, loading, error, reload, decidindo, erroDeAcao, aprovar, recusar } = useCommandCenter();
   const { frota } = useFrota(!demo);
-  const { central, atualizar: atualizarCentral } = useCentral(!demo);
+  const { central, atualizar: atualizarCentral, latenciaMs } = useCentral(!demo);
   const velocidade = useVelocidade(7, !demo).velocidade;
   const { manual } = useManualDeBordo(!demo);
   const agora = useAgora(30_000);
@@ -104,12 +105,12 @@ export default function CentralDeComandoPage() {
   const sinais = sinaisDeAtencao(central, frota, agora);
   const cachePct = central && central.vega.hoje.chamadas > 0 ? `${central.vega.hoje.cachePct.toFixed(0)}% de cache` : `${(uso.tokensCacheHoje / 1000).toFixed(0)}k do cache`;
 
-  // Com pendência, a decisão sobe para o topo (01) e as demais seções descem um número; sem ela, fica depois das tarefas que rodam sozinhas (04).
+  // Com pendência, a decisão sobe para o topo (01) e as demais seções descem um número; sem ela, fica depois das tarefas que rodam sozinhas (05).
   const nn = (k: number) => String(k).padStart(2, '0');
   const base = pendentes.length > 0 ? 1 : 0;
   const secaoDecisoes = (
     <section aria-labelledby="heading-confirmacoes">
-      <Rotulo n={nn(pendentes.length > 0 ? 1 : 4)} secao="Decisões" sub dim="comandos que esperam o seu aval" />
+      <Rotulo n={nn(pendentes.length > 0 ? 1 : 5)} secao="Decisões" sub dim="comandos que esperam o seu aval" />
       <div className={h.secaoTopo}>
         <h2 id="heading-confirmacoes" className={h.secaoTitulo}>
           Fila de decisão
@@ -149,7 +150,7 @@ export default function CentralDeComandoPage() {
         </div>
       ) : null}
 
-      {/* Herói: título, estado e placar; o Vega ao lado */}
+      {/* Herói: título e estado à esquerda, o placar de números à direita; o mapa da operação vem logo abaixo */}
       <section className={h.hero} aria-label="Resumo do comando">
         <div className={h.heroTexto}>
           {titulo}
@@ -169,6 +170,8 @@ export default function CentralDeComandoPage() {
               </span>
             ) : null}
           </div>
+        </div>
+        <div className={c.cabecaPlacar}>
           <ul className={h.placar}>
             <li className={h.placarItem}>
               <span className={h.placarRotulo}>Custo do dia</span>
@@ -199,16 +202,24 @@ export default function CentralDeComandoPage() {
             </li>
           </ul>
         </div>
-        <div className={h.heroVega}>
-          <VegaNoComando agentes={agentes} />
-        </div>
       </section>
 
       {/* Decisão pendente vem antes de tudo; sem pendência, a fila de decisão desce para o fim */}
       {pendentes.length > 0 ? secaoDecisoes : null}
 
+      <section aria-labelledby="heading-mapa">
+        <Rotulo n={nn(1 + base)} secao="Mapa" sub dim="o caminho de um pedido, do Painel ao Vega, à fila, aos Diretores e a quem executa" />
+        <div className={h.secaoTopo}>
+          <h2 id="heading-mapa" className={h.secaoTitulo}>
+            A operação agora
+          </h2>
+          <span className={h.secaoNota}>números e movimento reais</span>
+        </div>
+        <MapaDaOperacao frota={frota} central={central} decisoesPendentes={pendentes.length} fluxoConectado={fluxoConectado} latenciaApiMs={latenciaMs} agora={agora} />
+      </section>
+
       <section aria-labelledby="heading-hierarquia">
-        <Rotulo n={nn(1 + base)} secao="Hierarquia" sub dim="Sol, Diretores, Gerentes, Indústrias, Workers e Especialistas" />
+        <Rotulo n={nn(2 + base)} secao="Hierarquia" sub dim="Sol, Diretores, Gerentes, Indústrias, Workers e Especialistas" />
         <div className={h.secaoTopo}>
           <h2 id="heading-hierarquia" className={h.secaoTitulo}>
             A cadeia de comando
@@ -229,7 +240,7 @@ export default function CentralDeComandoPage() {
       </section>
 
       <section aria-labelledby="heading-eficiencia">
-        <Rotulo n={nn(2 + base)} secao="Eficiência" sub dim="custo, cache, latência, velocidade, fila, rotinas e cotas" />
+        <Rotulo n={nn(3 + base)} secao="Eficiência" sub dim="custo, cache, latência, velocidade, fila, rotinas e cotas" />
         <div className={h.secaoTopo}>
           <h2 id="heading-eficiencia" className={h.secaoTitulo}>
             Eficiência e velocidade
@@ -240,7 +251,7 @@ export default function CentralDeComandoPage() {
       </section>
 
       <section aria-labelledby="heading-sozinho">
-        <Rotulo n={nn(3 + base)} secao="Rodando sozinho" sub dim="tarefas recorrentes do código e dos Grok Machines" />
+        <Rotulo n={nn(4 + base)} secao="Rodando sozinho" sub dim="tarefas recorrentes do código e dos Grok Machines" />
         <div className={h.secaoTopo}>
           <h2 id="heading-sozinho" className={h.secaoTitulo}>
             Atualizações automáticas
@@ -255,7 +266,7 @@ export default function CentralDeComandoPage() {
           {pendentes.length === 0 ? secaoDecisoes : null}
 
           <section aria-labelledby="heading-execucoes">
-            <Rotulo n={nn(4 + 1)} secao="Execuções" sub dim="tarefas em andamento" />
+            <Rotulo n={nn(6)} secao="Execuções" sub dim="tarefas em andamento" />
             <div className={h.secaoTopo}>
               <h2 id="heading-execucoes" className={h.secaoTitulo}>
                 Em execução
@@ -289,7 +300,7 @@ export default function CentralDeComandoPage() {
         </div>
 
         <aside className={h.fluxo} aria-label="Eventos em tempo real da rede multi-agêntica">
-          <Rotulo n={nn(6)} secao="Ao vivo" sub dim="eventos da rede" />
+          <Rotulo n={nn(7)} secao="Ao vivo" sub dim="eventos da rede" />
           <div className={h.fluxoCaixa}>
             <LiveFeed events={eventos as FeedEvent[]} maxItems={30} />
           </div>
