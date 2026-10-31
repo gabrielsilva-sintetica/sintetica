@@ -126,6 +126,10 @@
    repinta o desenho inteiro e, com eles, a GPU não acaba a tempo; o Chrome do Android mostra o fundo no lugar do que não
    pintou (só o céu, que é canvas, andava). */
 @media (pointer: coarse) {
+  /* o desenho pinta só a tela (com overflow visível, a camada vai até a borda do mundo, que no zoom passa do limite da GPU) */
+  .svg {
+    overflow: hidden;
+  }
   .svg * {
     filter: none !important;
   }
@@ -141,6 +145,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+  transform-origin: 0 0;
 }
 
 .camadaCorpos {

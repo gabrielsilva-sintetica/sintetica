@@ -711,6 +711,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   const toque = useMidia('(pointer: coarse)');
   const toqueRef = useRef(toque);
   toqueRef.current = toque;
+  /** a câmera no começo do gesto de toque (enquanto ele dura, o SVG anda pelo compositor; ver aplicar) */
+  const toqueBaseRef = useRef<Camera | null>(null);
   const formato: Formato = retrato ? 'retrato' : 'paisagem';
   // especialistas do Manual de Bordo (camada agente); sem o manual, os homologados conhecidos
   const { manual } = useManualDeBordo();
@@ -810,7 +812,20 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     const c = camRef.current;
     const v = vistaRef.current;
     const camada = camadaRef.current;
-    camada?.setAttribute('transform', transformDaCamera(c, v));
+    const svg = svgRef.current;
+    const base = toqueBaseRef.current;
+    if (base && svg) {
+      // Toque: durante o gesto o SVG não se repinta; o desenho já pintado anda inteiro pelo compositor (como o canvas do
+      // céu e o mapa do Spider), e a câmera só entra no SVG ao soltar. Repintar o mundo todo a cada quadro não fecha no celular.
+      const s = c.zoom / base.zoom;
+      const k = escalaRef.current;
+      const tx = (v.w / 2 - c.x * c.zoom - s * (v.w / 2 - base.x * base.zoom)) * k;
+      const ty = (v.h / 2 - c.y * c.zoom - s * (v.h / 2 - base.y * base.zoom)) * k;
+      svg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
+    } else {
+      camada?.setAttribute('transform', transformDaCamera(c, v));
+      if (svg && svg.style.transform) svg.style.transform = '';
+    }
     // will-change só enquanto a câmera mexe: com ele fixo o Chrome guarda o bitmap do zoom em que a camada nasceu e só o
     // estica, e de perto (superfície do planeta, até 400x) tudo borra; parada, a camada é redesenhada nítida.
     // No toque, nunca: a camada do mundo inteiro passa do limite de textura da GPU do celular e some (só o céu andava).
@@ -823,7 +838,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     }
     // --inv só quando muda: gravar a variável no <svg> recalcula o estilo de todo o desenho, e no arraste o zoom é o mesmo
     const inv = String(1 / (escalaRef.current * c.zoom));
-    if (svgRef.current && svgRef.current.style.getPropertyValue('--inv') !== inv) svgRef.current.style.setProperty('--inv', inv);
+    if (svg && !base && svg.style.getPropertyValue('--inv') !== inv) svg.style.setProperty('--inv', inv);
     ceuVetorialRef.current?.desenhar();
     miniRef.current?.atualizar(c, v);
     const rel = c.zoom / fitRef.current.zoom;
@@ -1210,6 +1225,10 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   const aoApertar = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     ponteiros.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (e.pointerType !== 'mouse' && !toqueBaseRef.current) {
+      toqueBaseRef.current = camRef.current;
+      if (svgRef.current) svgRef.current.style.willChange = 'transform';
+    }
     if (ponteiros.current.size === 1) {
       arrastou.current = false;
       gesto.current = { x0: e.clientX, y0: e.clientY, moveu: false, dist: 0 };
@@ -1268,6 +1287,12 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     } else if (ponteiros.current.size === 0) {
       gesto.current = null;
       setArrastando(false);
+      if (toqueBaseRef.current) {
+        // fim do toque: a câmera entra no SVG (uma repintura só) e o desenho volta ao lugar
+        toqueBaseRef.current = null;
+        if (svgRef.current) svgRef.current.style.willChange = '';
+        aplicar();
+      }
     }
   };
 
