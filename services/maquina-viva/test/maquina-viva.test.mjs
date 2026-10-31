@@ -191,3 +191,46 @@ test('textura: o hash é o mesmo do galaxia.ts (extraído do código real) e a e
   assert.match(n, /^[1-9]$/);
   assert.ok(fs.existsSync(`${raiz}/${arquivoDaTextura(n)}`), 'a textura genérica escolhida existe no painel');
 });
+
+import { ampliarNoColab, PEDIDO_AO_COLAB } from '../src/colab.mjs';
+import os from 'node:os';
+import path from 'node:path';
+
+test('colab: sobe a vista ao Drive, pede ao colab-vm e devolve a ampliada quando ela aparece na saída', async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'mv-colab-'));
+  const vista = path.join(pasta, 'vista.png');
+  fs.writeFileSync(vista, 'png-da-vista');
+  const cfg = { pasta, raiz: pasta, python: 'py', driveEnv: {}, colabAgente: 'colab-vm', colabEsperaMin: 1, colabPassoS: 1, slug: 'maquina-viva' };
+  const pedidos = [];
+  const sb = { rpc: async (fn, p) => { pedidos.push([fn, p]); return {}; } };
+  const comandos = [];
+  let rodadas = 0;
+  const executar = async (cmd, args) => {
+    comandos.push(path.basename(args[2]));
+    if (path.basename(args[2]) === 'drive_baixar.py') {
+      rodadas += 1;
+      if (rodadas >= 2) fs.writeFileSync(path.join(args[4], 'secoes__x.png'), 'png-ampliada'); // a saída só aparece na segunda olhada
+    }
+    return { ok: true, out: '', err: '' };
+  };
+  const destino = path.join(pasta, 'ampliada.png');
+  const r = await ampliarNoColab({ cfg, sb, id: 'secoes__x', vista, destino, executar, dormirImpl: async () => {} });
+  assert.equal(r.ok, true);
+  assert.equal(fs.readFileSync(destino, 'utf8'), 'png-ampliada');
+  assert.deepEqual(comandos, ['drive_subir.py', 'drive_baixar.py', 'drive_baixar.py']);
+  assert.equal(pedidos[0][0], 'talk_to_agent');
+  assert.deepEqual([pedidos[0][1].agent, pedidos[0][1].intent, pedidos[0][1].text], ['colab-vm', 'machine_job', PEDIDO_AO_COLAB]);
+});
+
+test('colab: falha do Drive, do pedido ou falta de resposta no prazo devolve erro (a fábrica amplia na CPU)', async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'mv-colab-'));
+  const vista = path.join(pasta, 'v.png');
+  fs.writeFileSync(vista, 'x');
+  const base = { pasta, raiz: pasta, python: 'py', driveEnv: {}, colabAgente: 'colab-vm', colabEsperaMin: 0.0001, colabPassoS: 1, slug: 'mv' };
+  const ok = async () => ({ ok: true, out: '', err: '' });
+  assert.match((await ampliarNoColab({ cfg: base, sb: { rpc: async () => ({}) }, id: 'a', vista, destino: path.join(pasta, 'o.png'), executar: async () => ({ ok: false, out: '', err: 'sem credencial' }) })).erro, /Drive \(subir\).*sem credencial/);
+  assert.match((await ampliarNoColab({ cfg: base, sb: { rpc: async () => { throw new Error('agente_nao_encontrado'); } }, id: 'a', vista, destino: path.join(pasta, 'o.png'), executar: ok })).erro, /pedido ao colab-vm.*agente_nao_encontrado/);
+  const r = await ampliarNoColab({ cfg: base, sb: { rpc: async () => ({}) }, id: 'a', vista, destino: path.join(pasta, 'o.png'), executar: ok, dormirImpl: async () => { await new Promise((r2) => setTimeout(r2, 20)); } });
+  assert.equal(r.ok, false);
+  assert.match(r.erro, /não devolveu a\.png/);
+});
