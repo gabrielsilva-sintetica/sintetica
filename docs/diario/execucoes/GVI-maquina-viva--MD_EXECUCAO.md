@@ -33,8 +33,8 @@ Pedido do chat de acabamento: teste com IA num corpo novo de verdade, conferir n
 ### COMO CONTINUAR o teste (passos exatos)
 1. Ver onde está: `ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43 'journalctl --user -u maquina-viva -n 40 -o cat'` e `select chave,estado,versao,erro from painel.galaxia_pecas`. Esperado: `colab.pedido` e `colab.ampliacao` (ok ou queda para a CPU), `fabrica.tudo`, `piramide.cortar`, `piramide.publicar`.
 2. Quando `secoes/teste-maquina-viva--obra-de-teste` e `pecas/planeta-teste-maquina-viva` estiverem `pronta`: abrir a galáxia local (túnel `ssh -N -L 3150:127.0.0.1:3150 sintetica@187.41.108.43`; `next start` e `espelho-gvi.mjs` já estão na VPS em `~/build`), `fetch('/api/auth/login')` com qualquer usuário (o espelho aceita), buscar o planeta de teste e dar zoom; conferir `data-corpo="secoes/teste-maquina-viva--obra-de-teste"` e os ladrilhos em `galaxia-lod/secoes/...`.
-4. Limpar o teste: apagar o corpo (`galaxia_peca_apagar`, ladrilhos e manifesto no bucket, linha do `indice.json`; o comando `teste-sem-modelo` tem a função `arquivosDoManifesto`), o projeto `teste-maquina-viva` e a seção (arquivar o projeto: `upsert_project {status:'archived'}`), voltar `MAQUINA_DETALHE=gpt` em `~/.sintetica/maquina-viva.env`, parar o `next start`, o espelho e o túnel.
-5. Registrar (`versao` + 1) e avisar o chat de acabamento.
+3. Limpar o teste: apagar o corpo (`galaxia_peca_apagar`, ladrilhos e manifesto no bucket, linha do `indice.json`; o comando `teste-sem-modelo` tem a função `arquivosDoManifesto`), o projeto `teste-maquina-viva` e a seção (arquivar o projeto: `upsert_project {status:'archived'}`), voltar `MAQUINA_DETALHE=gpt` em `~/.sintetica/maquina-viva.env`, parar o `next start`, o espelho e o túnel.
+4. Registrar (`versao` + 1) e avisar o chat de acabamento.
 
 ## Rodada 2 (31/10, noite): revisão, limpeza, Cursor e Colab
 Pedido do Gabriel: ver o que melhorar e onde há erro, documentar todo o processo, revisar o painel, limpar o finalizado (só nos logs), evitar acúmulo de testes, usar o Cloud Cursor e o Origin para repositório e pôr o Colab no fluxo. Documento completo em `docs/integracoes/maquina-viva.md`.
