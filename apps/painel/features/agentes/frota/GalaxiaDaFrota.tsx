@@ -441,6 +441,7 @@ ${p.porque}`}</title>
             largura={p.tamanho / OCUPA}
             parada={(!focado && !p.ativo) || opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) > 0}
             limita={false}
+            corpoProprio={p.peca === `${p.forma}-${p.chave}` ? undefined : `pecas/${p.forma}-${p.chave}`}
           />
         </g>
         <SuperficieDoPlaneta p={p} detalhe={emDetalhe} sol={sol} />
