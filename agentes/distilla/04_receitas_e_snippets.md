@@ -176,7 +176,7 @@ Cada linha cita a memória em `docs/memorias/`. O que é método de fila, banco,
 | Distilla: entrega de peça | download pelo link compartilhado do ChatGPT por script (`scripts/pecas/baixar_link_compartilhado.py`: original em `public_content/enc/<base64>`) | `cargo fmt -p painel-api` reformata arquivo de ninguém: desfazer | `2026-10-30--claude-code--distilla.md` |
 | Transição entre ambientes | `viajar({de,para,foco})` em `lib/viagem/`, dobra em canvas com `tunel.webp` e `moldura.webp`, `ViagemDoShell` com View Transition e prefetch; novo portal chama `viajar` e marca `pronto:true` em `lib/viagem/ambientes.ts` | o navegador de pré-visualização roda a rAF devagar: não é medida de fps | `2026-10-31--claude-code--transicoes-jogo.md` |
 
-**Corpo novo da galáxia sem deploy (máquina viva, 31/10).** Um corpo que nasce de dado novo (seção de projeto, estação de projeto novo) não entra pelo catálogo estático: a máquina da VPS publica a pirâmide no bucket `galaxia-lod` (contrato `docs/integracoes/niveis-de-detalhe.md`) e grava `indice.json`; a tela só precisa desenhar `CorpoEmNiveis corpo="secoes/<projeto>--<secao>"`, que cai no desenho próprio enquanto o manifesto não existe. O brief da peça sai do dado real (metáfora pelo que a seção faz, `services/maquina-viva/src/brief.mjs`) e os outros 7 blocos PromptLens são fixos na família da fábrica. Memória `2026-10-31--claude-code--maquina-viva-galaxia.md`.
+**Corpo novo da galáxia sem deploy (máquina viva, 31/10).** Um corpo que nasce de dado novo (seção de projeto, estação de projeto novo) não entra pelo catálogo estático: a máquina da VPS publica a pirâmide no bucket `galaxia-lod` (contrato `docs/integracoes/niveis-de-detalhe.md`) e grava `indice.json`; a tela só precisa desenhar `CorpoEmNiveis corpo="secoes/<projeto>--<secao>"`, que cai no desenho próprio enquanto o manifesto não existe. O brief da peça sai do dado real (metáfora pelo que a seção faz, `services/maquina-viva/src/brief.mjs`) e os outros 7 blocos PromptLens são fixos na família da fábrica. Memória `2026-10-31--claude-code--maquina-viva-galaxia.md`. O que a seção faz de verdade vem de uma leitura do repositório pelo Cloud Cursor (resumo de até 700 caracteres, em inglês, que entra no SUBJECT), não de arquivos puxados para o prompt. Processo completo: `docs/integracoes/maquina-viva.md`.
 
 ## 15. SVG grande com câmera no celular: o que não pôr no toque
 Lição da galáxia (`GalaxiaDaFrota.tsx`, `PecaVisual.tsx`, `galaxia.module.css`): com `pointer: coarse`, (1) nada de `will-change: transform`
@@ -188,6 +188,9 @@ tudo dentro do SVG, voltando ao soltar. O emulador do desktop não mostra nenhum
 `transform: translate3d(tx,ty,0) scale(s)` (origem `0 0`, `s = zoom/zoomBase`, `t = (centro − x·zoom − s·(centro − xBase·zoomBase))·k`) e só
 gravar a câmera no `<g>` ao soltar; o render do React no meio do gesto usa a câmera do começo; `overflow: hidden` no `<svg>`. É o
 mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
+(5) A causa de fundo, achada no Android de verdade: o Chrome e o WebView do Android decodificam imagem em segundo plano e
+mostram o quadro sem ela; num SVG que muda a cada quadro ela não entra nunca. Todo `<image>` de SVG que se move leva
+`{...DECODIFICAR_NA_HORA}` (`components/pecas/decodificar.ts`, `decoding="sync"`). Conferência: `scripts/android-na-vps/`.
 
 ## 16. Partes reais de um corpo como estruturas vivas no chão (galáxia viva, frente 2; memória `2026-10-31--claude-code--gvi-projetos-dos-planetas.md`)
 Gabriel, 31/10: "tudo dentro do planeta, dentro da estrutura viva da narrativa... ALTO NÍVEL SEMPRE". Nada de selo ou bolinha por cima do corpo.

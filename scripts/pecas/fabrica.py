@@ -12,7 +12,7 @@ Técnica da coesão no 4K (o porquê: peças soltas por ladrilho não combinam e
                  novo) vem do gerador; ladrilho que se afasta demais da vista é recusado; bordas mescladas por rampa na
                  sobra, sem emenda.
   6. alfa      — misto (padrão de estação e nave: silhueta + brilho aditivo fora dela) | luz (só brilho: feixe) |
-                 silhueta (peça escura) | nenhum (superfície recortada em
+                 silhueta (peça escura) | borda (recorte de terreno: some no chão nos 18% de fora) | nenhum (superfície recortada em
                  círculo pela tela).
   7. piramide  — corta pelo contrato docs/integracoes/niveis-de-detalhe.md (frente motor-lod) com scripts/pecas/piramide.py:
                  <corpo>/<versao>/<z>/<x>-<y>.webp, ladrilho 512, manifesto; corpo = secoes/<projeto>--<seção> ou pecas/<id>.
@@ -23,6 +23,7 @@ Fila de peças: assets-src/galaxia/pecas-gvi.json (elemento, níveis, brief Prom
 Uso (VPS ou local; a pasta de trabalho é FABRICA_PASTA, padrão ~/.sintetica/fabrica):
   python scripts/pecas/fabrica.py fila [--estado pendente]
   python scripts/pecas/fabrica.py novo --id estacao-x --elemento estacao --sujeito "..." [--familia estacao] [--porque ...]
+  python scripts/pecas/fabrica.py novo --id secao-p--s --corpo secoes/p--s --familia terreno --projeto p --caixa x0,y0,x1,y1          --escala regiao|cidade|complexo|obra --elemento secao --sujeito "..."   # seção no chão: img2img do recorte
   python scripts/pecas/fabrica.py prompt <id>                     # imprime o brief PromptLens montado
   python scripts/pecas/fabrica.py vista <id> [--gerador gpt|pasta] [--arquivo img]
   python scripts/pecas/fabrica.py ampliar <id> [--lado 4096] [--via esrgan|lanczos]
@@ -85,6 +86,16 @@ FAMILIAS = {
         'registro': "premium photoreal sci-fi planet concept art, same family as the fleet's planets and stations",
         'evitar': 'rings, moons, stars, nebula, visible sun, lens flare, frame, border, flat map',
         'alfa': 'silhueta',
+    },
+    'terreno': {
+        # seção de projeto construída NO chão do planeta (frente 2, 31/10: "tudo dentro do planeta", nada de bolinha):
+        # img2img a partir do recorte da superfície do próprio cliente; a borda some no chão (alfa `borda`)
+        'composicao': 'exactly the attached terrain crop seen from orbit, the same framing, relief, coastlines and light, orthographic top-down, no horizon, the built structure integrated into that relief and centered, square',
+        'luz': 'soft lavender-violet light from the upper left with long shadows, as in the attachment; the structure has its own teal and lavender lights and warm points of light where crowds gather',
+        'tratamento': 'premium photoreal satellite imagery, palette basalt #1c1b22 and #3a3744, sea #0e1a2e, glow #5eead4 and #c084fc, nothing else',
+        'registro': "premium photoreal sci-fi planetary concept art, the same family as the galaxy's planet surfaces, believable scale for its kind (region > city > complex > construction site), detail that rewards zooming in",
+        'evitar': 'visible people, globe, planet edge, sky, frame, border, cartoon, plastic, colors outside the palette',
+        'alfa': 'borda',
     },
     'superficie': {
         'composicao': 'camera pointing straight down, orthographic, the image is 100 percent terrain from corner to corner, no globe, no horizon, no curvature, no black margins, evenly detailed so any circular crop works',
@@ -247,7 +258,17 @@ def e_vista(pid, gerador=None, arquivo=None):
     if arquivo:
         origem = pathlib.Path(arquivo)
     elif gerador == 'gpt':
-        i = pedir_gpt(f'GVI fábrica: vista de {pid}', montar_brief(it), peca=pid)
+        anexos = []
+        if it.get('vista_recorte'):  # img2img: o recorte da superfície do cliente vai anexado (coesão com o terreno)
+            r = it['vista_recorte']
+            fonte = Image.open(RAIZ / r['fonte'] if not pathlib.Path(r['fonte']).is_absolute() else r['fonte']).convert('RGB')
+            w, h = fonte.size
+            x0, y0, x1, y1 = r['caixa']
+            rec = fonte.crop((round(x0 * w), round(y0 * h), round(x1 * w), round(y1 * h)))
+            rec = quadrado(rec).resize((max(1024, rec.size[0]),) * 2, Image.LANCZOS)
+            rec.save(d / 'recorte.png')
+            anexos = [d / 'recorte.png']
+        i = pedir_gpt(f'GVI fábrica: vista de {pid}', montar_brief(it), anexos, peca=pid)
         print(f'  vista de {pid}: pedido {i} na fila da Oficina GPT', flush=True)
         marcar(pid, estado='vista-na-fila', pedido_vista=i)
         origem = esperar_gpt([i])[i]
@@ -477,7 +498,12 @@ def e_alfa(pid, modo=None):
     a = np.asarray(Image.open(d / 'final.png').convert('RGB'), np.float32)
     if modo != 'nenhum' and (d / 'vista-alfa.png').exists():
         modo = 'original'  # o recorte que a peça já tinha, ampliado
-    if modo == 'original':
+    if modo == 'borda':  # recorte de terreno: opaco no meio, some no chão nos 18% de fora (frente 2)
+        n = a.shape[0]
+        t = np.minimum(np.arange(n), np.arange(n)[::-1]) / (n * 0.18)
+        r = np.clip(np.minimum.outer(t, t), 0, 1)
+        al, cor = r * r * (3 - 2 * r), a
+    elif modo == 'original':
         al = np.asarray(Image.open(d / 'vista-alfa.png').resize(a.shape[1::-1], Image.LANCZOS), np.float32) / 255
         cor = a
     elif modo == 'luz':  # luz aditiva sobre preto: alfa = maior canal (com piso), cor = rgb / alfa
@@ -623,7 +649,11 @@ def e_novo(a):
     fila['pecas'].append({'id': a.id, 'corpo': a.corpo, 'elemento': a.elemento, 'familia': a.familia, 'prioridade': a.prioridade,
                           'cliente': a.cliente, 'projeto': a.projeto, 'niveis': None, 'lado': 4096, 'grade': 3,
                           'brief': {'direcao': a.direcao, 'sujeito': a.sujeito}, 'gerador': 'gpt', 'gerador_detalhe': 'gpt',
-                          'estado': 'pendente', 'porque': a.porque, 'pedido_por': a.pedido_por})
+                          'estado': 'pendente', 'porque': a.porque, 'pedido_por': a.pedido_por,
+                          **({'vista_recorte': {'fonte': a.recorte or f'apps/painel/public/painel/galaxia/hd/superficie-{a.projeto}.webp',
+                                                'caixa': [float(x) for x in (a.caixa or '0.372,0.372,0.628,0.628').split(',')]},
+                              'lado': 4096 if a.escala in ('regiao', 'cidade') else 2048, 'grade': 3 if a.escala in ('regiao', 'cidade') else 2}
+                             if a.familia == 'terreno' else {})})
     gravar_fila(fila)
     fim(a.id, 'novo')
 
@@ -640,6 +670,9 @@ def main():
     n.add_argument('--direcao', default='Orbital station of one software project of a client, seen in a living galaxy of AI agents.')
     n.add_argument('--corpo', help='chave do contrato, ex. secoes/iocus--admin (padrão pecas/<id>)')
     n.add_argument('--cliente'); n.add_argument('--projeto'); n.add_argument('--porque', default='')
+    n.add_argument('--caixa', help='família terreno: recorte da superfície em frações x0,y0,x1,y1 (padrão o centro)')
+    n.add_argument('--recorte', help='família terreno: imagem da superfície (padrão hd/superficie-<projeto>.webp do painel)')
+    n.add_argument('--escala', default='regiao', choices=['regiao', 'cidade', 'complexo', 'obra'], help='família terreno: 4096 para região e cidade, 2048 para o resto')
     n.add_argument('--prioridade', type=int, default=1); n.add_argument('--pedido-por', default='maquina-viva')
     for nome in ('prompt', 'vista', 'ampliar', 'ladrilhos', 'detalhar', 'mesclar', 'alfa', 'piramide', 'publicar', 'tudo'):
         s = sp.add_parser(nome); s.add_argument('id')
@@ -647,7 +680,7 @@ def main():
         if nome == 'ampliar': s.add_argument('--lado', type=int); s.add_argument('--via', choices=['esrgan', 'lanczos'])
         if nome == 'ladrilhos': s.add_argument('--grade', type=int); s.add_argument('--sobra', type=int)
         if nome == 'detalhar': s.add_argument('--gerador', choices=['gpt', 'pasta', 'nenhum'])
-        if nome == 'alfa': s.add_argument('--modo', choices=['luz', 'silhueta', 'misto', 'nenhum'])
+        if nome == 'alfa': s.add_argument('--modo', choices=['luz', 'silhueta', 'misto', 'borda', 'nenhum'])
         if nome == 'piramide': s.add_argument('--versao')
         if nome == 'publicar': s.add_argument('--destino')
         if nome == 'tudo': s.add_argument('--ate', default='publicar', choices=ETAPAS); s.add_argument('--gerador'); s.add_argument('--gerador-detalhe')

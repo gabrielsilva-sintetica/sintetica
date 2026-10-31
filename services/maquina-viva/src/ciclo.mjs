@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { comparar, desejados, proximaVersao } from './plano.mjs';
 import { promptDoBrief, sujeitoDaResposta, sujeitoPorCodigo } from './brief.mjs';
+import { lerRepositorio, pedidoDeLeitura, resumoDaLeitura } from './cursor.mjs';
+import { decidirOnde, medirMaquina } from './capacidade.mjs';
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -34,6 +36,28 @@ export async function escreverSujeito(cfg, sb, d, { log = () => {}, viaFila = cf
   return { sujeito: base, via: 'codigo', pedido };
 }
 
+const registrosPorChave = (lista) => new Map((lista || []).map((r) => [r.chave, r]));
+
+/** Arquiva chats e bots finalizados (aposenta, não apaga): o que acabou fica só nos logs de execução (pedido do Gabriel, 31/10). */
+export async function arquivarFinalizados(cfg, sb, log = () => {}, { simular = false } = {}) {
+  try {
+    const r = await sb.rpc('frota_arquivar_finalizados', { horas: cfg.arquivarHoras, simular });
+    log('frota.arquivar', { simulado: r.simulado, total: r.total, slugs: (r.arquivados || []).map((a) => a.slug) });
+    return r;
+  } catch (e) {
+    log('frota.arquivar.falhou', { erro: e.message });
+    return null;
+  }
+}
+
+/** Corpos que a própria fábrica já tem na fila dela (as 19 seções da frente 4): a máquina não duplica. */
+export function corposDaFabrica(cfg) {
+  try {
+    const f = JSON.parse(fs.readFileSync(path.join(cfg.raiz, 'assets-src/galaxia/pecas-gvi.json'), 'utf8'));
+    return new Set((f.pecas || []).map((p) => p.corpo).filter(Boolean));
+  } catch { return new Set(); }
+}
+
 function gravarEstado(cfg, estado) {
   fs.mkdirSync(cfg.pasta, { recursive: true });
   fs.writeFileSync(path.join(cfg.pasta, 'estado.json'), JSON.stringify(estado, null, 1));
@@ -53,10 +77,21 @@ export async function produzir(cfg, { sb, linha, frota, log }, d, opcoes = {}) {
   await sb.rpc('galaxia_peca_gravar', { ...base, estado: 'gerando', erro: null });
   const pedidos = [];
   try {
+    // repositório pelo Cloud Cursor (regra do Gabriel): o que a seção faz de verdade entra no brief; falhou, o brief segue com o dado do banco
+    if (!d.leitura && d.repoUrl && cfg.leituraCursor && !opcoes.semLeitura) {
+      const l = await (opcoes.ler || lerRepositorio)({ repo: d.repoUrl, nome: `Leitura: ${d.corpo}`, pedido: pedidoDeLeitura(d), esperarS: cfg.leituraEsperaS, env: cfg.cursorEnv });
+      log('cursor.leitura', { corpo: d.corpo, ok: l.ok, conta: l.conta || null, segundos: l.segundos || null, erro: l.erro || null });
+      if (l.ok) {
+        d.leitura = resumoDaLeitura(l.texto);
+        descritor.leitura = d.leitura;
+        descritor.leituraPor = `cloud-cursor:${l.conta}:${l.agente}`;
+        await ex.progresso(`Repositório lido pelo Cloud Cursor (${l.conta}) para ${d.corpo}`, { etapa: 'leitura' });
+      }
+    }
     const b = await escreverSujeito(cfg, sb, d, { log, viaFila: opcoes.viaFila ?? cfg.brief === 'fila' });
     if (b.pedido) pedidos.push(b.pedido);
     await ex.progresso(`Brief PromptLens (${b.via}) de ${d.corpo}`, { etapa: 'brief' });
-    await sb.rpc('galaxia_peca_gravar', { ...base, estado: 'gerando', brief: b.sujeito, pedidos });
+    await sb.rpc('galaxia_peca_gravar', { ...base, descritor, estado: 'gerando', brief: b.sujeito, pedidos });
 
     const f = await linha.fabricar(d, b.sujeito, { vistaPronta: opcoes.vistaPronta, detalhe: opcoes.detalhe });
     if (!f.ok) throw new Error(f.erro);
@@ -98,7 +133,8 @@ export async function ciclo(cfg, deps, { seco = false, so = null } = {}) {
   const lista = desejados(f.projetos, f.secoes, f.catalogo);
   const cmp = comparar(lista, f.registros, f.indice, { refazerAbaixoDe: cfg.refazerAbaixoDe });
   // primeiro onde há agente trabalhando e mais commits no mês (a seção mais viva aparece antes)
-  const fila = [...cmp.criar, ...cmp.refazer].filter((d) => !so || d.corpo === so).sort((a, b) => (b.atividade || 0) - (a.atividade || 0));
+  const daFabrica = corposDaFabrica(cfg);
+  const fila = [...cmp.criar, ...cmp.refazer].filter((d) => !daFabrica.has(d.corpo)).filter((d) => !so || d.corpo === so).sort((a, b) => (b.atividade || 0) - (a.atividade || 0));
   const semFamilia = fila.filter((d) => !cfg.familias.includes(d.familia));
   const aFazer = fila.filter((d) => cfg.familias.includes(d.familia)).slice(0, cfg.porCiclo);
   const resumo = {
@@ -117,19 +153,37 @@ export async function ciclo(cfg, deps, { seco = false, so = null } = {}) {
     return estado;
   }
 
+  // folga da VPS (mesma decisão do Spider): sem folga, adia o que é pesado e tenta no próximo ciclo
+  let onde = { destino: 'vps', motivo: 'sem corpo a gerar' };
+  if (aFazer.length) {
+    const compute = await deps.sb.rpc('list_compute', { kind: 'vms' }).catch(() => null);
+    onde = decidirOnde((deps.medir || medirMaquina)(), compute, cfg);
+    log('ciclo.capacidade', onde);
+  }
+  const aGerar = onde.destino === 'vps' ? aFazer : [];
+  // nada a gerar (ou adiado por falta de folga): só estado e arquivamento; execução vazia na frota seria evento sem trabalho
+  if (!aGerar.length) {
+    const arquivados = cfg.arquivar ? await arquivarFinalizados(cfg, deps.sb, log) : null;
+    const estado = { ultimoCiclo: new Date().toISOString(), duracaoS: Math.round((Date.now() - inicio) / 1000), feitos: [], onde, arquivados: arquivados?.total ?? null, ...resumo };
+    gravarEstado(cfg, estado);
+    return estado;
+  }
   await frota.registrarAgente('busy').catch((e) => log('frota.agente.falhou', { erro: e.message }));
-  const ex = frota.execucao({ resumo: `Ciclo da máquina viva: ${aFazer.length} corpo(s) agora, ${fila.length} na fila`, dados: { etapa: 'ciclo' } });
+  const ex = frota.execucao({ resumo: `Ciclo da máquina viva: ${aGerar.length} corpo(s) agora, ${fila.length} na fila`, dados: { etapa: 'ciclo' } });
   await ex.comecar();
   const feitos = [];
-  for (const d of aFazer) {
+  for (const d of aGerar) {
+    const antes = registrosPorChave(f.registros).get(d.corpo)?.descritor;
+    if (antes?.leitura && !d.versaoAnterior) d.leitura = antes.leitura; // leitura já feita numa tentativa anterior: não relê o repositório
     const r = await produzir(cfg, deps, d);
     feitos.push({ corpo: d.corpo, ok: r.ok, erro: r.erro || null });
   }
   const erros = feitos.filter((x) => !x.ok).length;
-  const texto = `Ciclo: ${feitos.length - erros} publicado(s), ${erros} erro(s), ${Math.max(0, fila.length - aFazer.length)} para o próximo; ${cmp.prontos.length} pronto(s)`;
+  const texto = `Ciclo: ${feitos.length - erros} publicado(s), ${erros} erro(s), ${Math.max(0, fila.length - aGerar.length)} para o próximo; ${cmp.prontos.length} pronto(s)`;
   await (erros && !feitos.some((x) => x.ok) ? ex.erro(texto) : ex.fim(texto));
   await frota.registrarAgente('idle').catch(() => {});
-  const estado = { ultimoCiclo: new Date().toISOString(), duracaoS: Math.round((Date.now() - inicio) / 1000), feitos, ...resumo };
+  const arquivados = cfg.arquivar ? await arquivarFinalizados(cfg, deps.sb, log) : null;
+  const estado = { ultimoCiclo: new Date().toISOString(), duracaoS: Math.round((Date.now() - inicio) / 1000), feitos, onde, arquivados: arquivados?.total ?? null, ...resumo };
   gravarEstado(cfg, estado);
   return estado;
 }

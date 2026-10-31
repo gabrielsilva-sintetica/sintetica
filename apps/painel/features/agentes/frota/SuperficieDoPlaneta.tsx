@@ -10,6 +10,7 @@ import { EstacoesDoPlaneta } from './EstacoesDoPlaneta';
 import { NivelDeDetalheContexto, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
 import estilos from './galaxia.module.css';
+import { DECODIFICAR_NA_HORA } from '../../../components/pecas/decodificar';
 
 /** Quantas texturas de superfície existem (superficie-1..N.webp). */
 export const TEXTURAS_DE_SUPERFICIE = 2;
@@ -189,7 +190,7 @@ export function SuperficieDoPlaneta({
           {/* a base pela pirâmide (superficies/<textura>): quando a fábrica publicar níveis de 4096 px ou mais, eles entram
               aqui sem código; as camadas de detalhe abaixo continuam depois do último nível */}
           <CorpoEmNiveis corpo={`superficies/${texturaDoPlaneta(p.chave)}`} x={-lado / 2} y={-lado / 2} largura={lado} limita={false}>
-            <image href={arquivoDaSuperficie(p.chave, diametro)} x={-lado / 2} y={-lado / 2} width={lado} height={lado} preserveAspectRatio="xMidYMid slice" />
+            <image {...DECODIFICAR_NA_HORA} href={arquivoDaSuperficie(p.chave, diametro)} x={-lado / 2} y={-lado / 2} width={lado} height={lado} preserveAspectRatio="xMidYMid slice" />
           </CorpoEmNiveis>
           {camadas.map((c) => {
             const t = lado / c.ladrilhos;
@@ -198,7 +199,7 @@ export function SuperficieDoPlaneta({
               <g key={c.i} className={c.propria ? undefined : estilos.superficieDetalhe} style={{ opacity: c.opacidade }}>
                 {/* 1% de sobra em cada ladrilho: lado a lado, o anti-aliasing das bordas deixava uma fresta escura */}
                 {ladrilhosNoCirculo(lado, c.ladrilhos, raio).map(([x, y]) => (
-                  <image key={`${x},${y}`} href={href} x={x - t * 0.005} y={y - t * 0.005} width={t * 1.01} height={t * 1.01} preserveAspectRatio="none" />
+                  <image {...DECODIFICAR_NA_HORA} key={`${x},${y}`} href={href} x={x - t * 0.005} y={y - t * 0.005} width={t * 1.01} height={t * 1.01} preserveAspectRatio="none" />
                 ))}
               </g>
             );

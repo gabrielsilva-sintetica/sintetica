@@ -52,7 +52,7 @@ Pedido do Gabriel: numa execução o Distilla não aparecia agindo sobre o IOCUS
 
 **O planeta responde:** luz na seção, na cor do gesto (mais fraca enquanto a nave ainda vai, inteira quando age, apagando quando ela parte) e, de perto, o anel de obra girando. De longe só a luz, a nave e a trilha; de perto (planeta com 640 px ou mais na tela, o mesmo limiar do pouso) entram andaime, feixes, tinta, carga, guindaste e faíscas. As peças passam por `PecaNoSvg`, então ganham os níveis da pirâmide (`docs/integracoes/niveis-de-detalhe.md`) quando a fábrica publicar.
 
-**Onde fica a obra:** na base da seção na superfície (`secoesNoPlaneta`, frente 2: `Planeta.secoes`); seção que ainda não tem base no planeta fica num ponto estável pelo nome dela (mesmo nome, mesmo lugar) a 55% do raio; sem seção, o centro do planeta. Vários na mesma obra: o primeiro (especialista e gerente antes de worker e indústria; depois o nome) em cima dela, os outros em volta a cada 72°.
+**Onde fica a obra:** na base da seção na superfície; com a superfície inteira na tela, a ação é desenhada dentro do chão que gira (`SuperficieDoPlaneta` `children`), colada na base; antes disso, por cima do planeta. Posição da base: `secoesNoPlaneta` (frente 2, `Planeta.secoes`); seção que ainda não tem base no planeta fica num ponto estável pelo nome dela (mesmo nome, mesmo lugar) a 55% do raio; sem seção, o centro do planeta. Vários na mesma obra: o primeiro (especialista e gerente antes de worker e indústria; depois o nome) em cima dela, os outros em volta a cada 72°.
 
 **O que não vem de dado (medida de desenho):** as durações da ida (4,2 s) e da partida (6,5 s), as três naves do especialista, as cores dos gestos, os 72° entre vizinhos na obra e o ponto provisório da seção.
 

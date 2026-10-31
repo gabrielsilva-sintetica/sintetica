@@ -7,7 +7,7 @@ import { criarSupabase } from '../src/supabase.mjs';
 import { criarFontes } from '../src/fontes.mjs';
 import { criarFrota } from '../src/frota.mjs';
 import { criarLinha } from '../src/linha.mjs';
-import { ciclo, lerEstado, produzir } from '../src/ciclo.mjs';
+import { arquivarFinalizados, ciclo, lerEstado, produzir } from '../src/ciclo.mjs';
 import { desejados, impressao } from '../src/plano.mjs';
 
 const [cmd = 'ajuda', ...args] = process.argv.slice(2);
@@ -78,6 +78,7 @@ async function principal() {
     console.log(`maquina-viva <comando>
   ciclo [--seco] [--so <corpo>]   um ciclo: percebe, compara, gera e publica o que falta (--seco: só o plano)
   plano                            o mesmo que ciclo --seco
+  limpar [--seco] [--horas N]      arquiva chats e bots finalizados (aposenta, não apaga; o que acabou fica nos logs de execução)
   teste-sem-modelo [--manter] [--vista <img>]   fluxo inteiro sem IA (L7), cria e apaga os próprios dados
   status                           último ciclo (estado.json) e configuração em uso`);
     return;
@@ -91,6 +92,11 @@ async function principal() {
   }
   if (cmd === 'plano' || (cmd === 'ciclo' && seco)) return void (await ciclo(cfg, deps, { seco: true, so: valor('--so') }));
   if (cmd === 'ciclo') return void (await ciclo(cfg, deps, { so: valor('--so') }));
+  if (cmd === 'limpar') {
+    const r = await arquivarFinalizados({ ...cfg, arquivarHoras: Number(valor('--horas')) || cfg.arquivarHoras }, sb, log, { simular: seco });
+    console.log(JSON.stringify({ simulado: seco, total: r?.total ?? null, arquivados: (r?.arquivados || []).map((a) => `${a.slug} (${a.status}, parado desde ${String(a.parado_desde).slice(0, 16)})`) }, null, 1));
+    return;
+  }
   if (cmd === 'teste-sem-modelo') return testeSemModelo();
   throw new Error(`comando desconhecido: ${cmd}`);
 }

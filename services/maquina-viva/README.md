@@ -9,7 +9,7 @@ O pedido do Gabriel: "montar uma máquina viva dentro da VPS que cria os element
 |---|---|---|
 | 1. Percebe | projetos do painel (`painel.list_projects`), seções dos repositórios (varredura da frente `projetos-dos-planetas`: `MAQUINA_SECOES_RPC` ou `MAQUINA_VARREDURA_CMD`), catálogo estático de peças, índice da pirâmide (`galaxia-lod/indice.json`), registro da máquina (`painel.galaxia_pecas`) | `src/fontes.mjs` |
 | 2. Compara | corpos que deveriam existir: cliente sem planeta próprio, gerando `pecas/planeta-<slug>`; projeto da Sintetica sem estação própria, gerando `pecas/estacao-<slug>`; cada seção, gerando `secoes/<projeto>--<secao>`. Corpo que já está no índice sem ter passado pela máquina fica como está. Corpo pronto cujo dado real mudou bastante (semelhança de Jaccard abaixo de `MAQUINA_REFAZER_ABAIXO_DE`) é refeito | `src/plano.mjs` |
-| 2b. Família | cliente → `planeta`; projeto da Sintetica → `estacao`; **seção → `secao`**: estrutura viva no chão do planeta (região, cidade, complexo, obra), vista de cima, nascida do recorte da textura do próprio cliente (img2img) e com borda em alfa (pedido do Gabriel, repassado pela frente projetos-dos-planetas). Corpo de família que a fábrica ainda não tem fica como `semFamilia` no `estado.json` e não é gerado (`MAQUINA_FAMILIAS`, padrão `estacao,planeta`) | `src/plano.mjs`, `src/ciclo.mjs` |
+| 2b. Família | cliente → `planeta`; projeto da Sintetica → `estacao`; **seção → `terreno`**: estrutura viva no chão do planeta (região, cidade, complexo, obra), vista de cima, nascida do recorte da textura do próprio cliente (img2img) e com borda em alfa (pedido do Gabriel, repassado pela frente projetos-dos-planetas). Corpo de família que a fábrica ainda não tem fica como `semFamilia` no `estado.json` e não é gerado (`MAQUINA_FAMILIAS`, padrão `estacao,planeta`) | `src/plano.mjs`, `src/ciclo.mjs` |
 | 3. Brief | sujeito PromptLens pelo dado real: por código (metáfora pelo que a seção faz) e, com `MAQUINA_BRIEF=fila`, reescrito pela Distilla na fila da VPS (`painel.vps_pedidos`, tipo `plano`). Se a fila não responder no prazo, vale o sujeito por código. Os outros 7 blocos são fixos na fábrica | `src/brief.mjs`, `src/ciclo.mjs` |
 | 4. Fábrica | `scripts/pecas/fabrica.py novo` + `tudo --ate alfa`, com fila própria fora do Git (`~/.sintetica/maquina-viva/pecas-maquina.json`). A vista vai à Oficina GPT pela fila; depois vêm o Real-ESRGAN, o detalhe por recorte (`MAQUINA_DETALHE`), a mescla e o alfa | `src/linha.mjs` |
 | 5. Pirâmide | `scripts/pecas/piramide.py cortar` e `publicar` (contrato `docs/integracoes/niveis-de-detalhe.md`): ladrilhos, depois o manifesto do corpo, depois o índice, no bucket público `galaxia-lod`. A galáxia lê sem deploy | `src/linha.mjs` |
@@ -21,6 +21,7 @@ O pedido do Gabriel: "montar uma máquina viva dentro da VPS que cria os element
 ```bash
 node bin/maquina-viva.mjs plano                  # percebe e compara, sem gerar nada
 node bin/maquina-viva.mjs ciclo [--so <corpo>]   # um ciclo agora (o timer faz o mesmo)
+node bin/maquina-viva.mjs limpar [--seco]               # arquiva chats e bots finalizados (aposenta, não apaga)
 node bin/maquina-viva.mjs teste-sem-modelo       # L7: a linha inteira sem IA, com uma vista pronta; cria e apaga os próprios dados
 node bin/maquina-viva.mjs status                 # último ciclo e configuração
 npm test                                         # sem rede e sem modelo
@@ -33,7 +34,7 @@ cd /srv/sintetica/sintetica && git pull --ff-only && bash services/maquina-viva/
 O `atualizar-repos.timer` já faz o `git pull` a cada 10 min, e o ciclo seguinte roda o código novo sem reinstalar. Reinstale só quando a unit mudar.
 
 ## Variáveis (nomes; valores em `~/.sintetica/painel-prod.env` e `~/.sintetica/maquina-viva.env`)
-`A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` (do painel-prod.env); `MAQUINA_SECOES_RPC`, `MAQUINA_VARREDURA_CMD`, `MAQUINA_BRIEF`, `MAQUINA_DETALHE`, `MAQUINA_POR_CICLO`, `MAQUINA_FAMILIAS`, `MAQUINA_REFAZER_ABAIXO_DE`, `MAQUINA_ESPERA_PEDIDO_MIN`, `MAQUINA_FABRICA_TIMEOUT_MIN`, `MAQUINA_BUCKET`, `MAQUINA_PIRAMIDE`, `MAQUINA_FABRICA`, `MAQUINA_PASTA`, `MAQUINA_RAIZ`. Os números são padrões de ritmo e nenhum deles é trava.
+`A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` (do painel-prod.env); `MAQUINA_SECOES_RPC`, `MAQUINA_VARREDURA_CMD`, `MAQUINA_BRIEF`, `MAQUINA_DETALHE`, `MAQUINA_POR_CICLO`, `MAQUINA_FAMILIAS`, `MAQUINA_REFAZER_ABAIXO_DE`, `MAQUINA_ESPERA_PEDIDO_MIN`, `MAQUINA_FABRICA_TIMEOUT_MIN`, `MAQUINA_LEITURA_CURSOR`, `MAQUINA_CARGA_ADIAR`, `MAQUINA_MEMORIA_ADIAR`, `MAQUINA_ARQUIVAR`, `MAQUINA_ARQUIVAR_HORAS`, `CURSOR_API_KEY_SINTETICA`, `CURSOR_API_KEY`, `MAQUINA_BUCKET`, `MAQUINA_PIRAMIDE`, `MAQUINA_FABRICA`, `MAQUINA_PASTA`, `MAQUINA_RAIZ`. Os números são padrões de ritmo e nenhum deles é trava.
 
 ## Arquivos
 | Arquivo | Para quê |
@@ -46,8 +47,12 @@ O `atualizar-repos.timer` já faz o `git pull` a cada 10 min, e o ciclo seguinte
 | `src/linha.mjs` | fábrica e pirâmide por subprocesso |
 | `src/frota.mjs` | agente e execuções na frota |
 | `src/supabase.mjs` | RPC e Storage |
-| `src/ciclo.mjs` | o ciclo e a produção de um corpo |
+| `src/ciclo.mjs` | o ciclo, a produção de um corpo e o arquivamento de finalizados |
+| `src/cursor.mjs` | leitura do repositório pelo Cloud Cursor (regra do Gabriel, 31/10) |
+| `src/capacidade.mjs` | folga da VPS pela decisão do Spider (gera aqui, aponta o Colab ou adia) |
 | `deploy/` | unit, timer e instalador (systemd de usuário) |
 | `test/` | testes do plano, do brief e das leituras |
 
 Banco: `supabase/migrations/20261031200000_painel_galaxia_pecas.sql` (tabela `painel.galaxia_pecas`; funções `galaxia_peca_gravar`, `galaxia_pecas_listar`, `galaxia_peca_ver` e `galaxia_peca_apagar`, só para `service_role`). Aplicada no remoto em 31/10.
+
+Processo de criação, revisão do painel, Cursor e Colab: `docs/integracoes/maquina-viva.md`. Banco: `20261031240000_painel_frota_arquivar_finalizados.sql` (função `frota_arquivar_finalizados`, `simular: true` só lista, `desfazer: [slugs]` traz de volta).

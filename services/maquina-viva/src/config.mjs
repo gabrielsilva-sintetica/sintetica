@@ -61,6 +61,16 @@ export function carregarConfig(env = process.env) {
     refazerAbaixoDe: Number.parseFloat(e.MAQUINA_REFAZER_ABAIXO_DE || '0.55'),
     esperaPedidoMin: inteiro(e.MAQUINA_ESPERA_PEDIDO_MIN, 30, 1),
     fabricaTimeoutMin: inteiro(e.MAQUINA_FABRICA_TIMEOUT_MIN, 300, 1),
+    // folga: mesmos padrões do Spider (carga de 5 min por núcleo e memória em uso)
+    cargaAdiar: Number.parseFloat(e.MAQUINA_CARGA_ADIAR || e.SPIDER_CARGA_DELEGAR || '1.5'),
+    memoriaAdiar: Number.parseFloat(e.MAQUINA_MEMORIA_ADIAR || e.SPIDER_MEMORIA_DELEGAR || '85'),
+    // leitura do repositório pelo Cloud Cursor (regra do Gabriel, 31/10); `off` desliga
+    leituraCursor: (e.MAQUINA_LEITURA_CURSOR || 'on') !== 'off',
+    cursorEnv: { CURSOR_API_KEY_SINTETICA: e.CURSOR_API_KEY_SINTETICA, CURSOR_API_KEY: e.CURSOR_API_KEY, CURSOR_API_URL: e.CURSOR_API_URL },
+    leituraEsperaS: inteiro(e.MAQUINA_LEITURA_ESPERA_S, 240, 10),
+    // arquivar chats e bots finalizados ao fim de cada ciclo (painel.frota_arquivar_finalizados); `off` desliga
+    arquivar: (e.MAQUINA_ARQUIVAR || 'on') !== 'off',
+    arquivarHoras: inteiro(e.MAQUINA_ARQUIVAR_HORAS, 12, 1),
     slug: e.MAQUINA_SLUG || 'maquina-viva',
     bot: e.MAQUINA_BOT || 'grok-machine',
     projetoDaMaquina: e.MAQUINA_PROJETO || 'painel-a2a',

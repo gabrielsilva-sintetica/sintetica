@@ -60,13 +60,14 @@
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
   "sessao": "local_d2c765c7-757c-48a6-b29c-6729ffd022a0",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "Narrativa de gerente, worker, indústria e VM; agentes indo até a seção onde trabalham e indo embora no fim.",
   "execucao": {
    "id": "435f1231-b54c-535a-9f5d-f46ab870887b",
-   "resumo": "Galáxia publicada (1cebb2b3) e executor relata na frota (b47147ab); falta reiniciar o executor na VPS e a execução real do Distilla no IOCUS.",
+   "resumo": "Agentes agindo no ar (1cebb2b3) e teste real do Distilla no Admin do IOCUS conferido; relato do executor corrigido (941a92ad).",
    "branch": "claude/gvi-agentes-em-acao-cf1bb7",
-   "versao": 4
+   "versao": 5,
+   "fim": true
   }
  },
  {
@@ -98,9 +99,9 @@
   "descricao": "Serviço na VPS que percebe projeto novo, gera, corta e publica as peças e grava o manifesto sem deploy.",
   "execucao": {
    "id": "e32c048e-fff3-5d3f-b2ea-87359eb0685c",
-   "resumo": "Máquina viva no ar na VPS (timer 20 min, Spider auditando); teste sem modelo passou; seções aguardam a família secao da fábrica.",
+   "resumo": "Máquina viva revisada: 19 finalizados arquivados, leitura do repositório pelo Cloud Cursor, gate de capacidade, documento completo do processo e achados do painel.",
    "branch": "claude/gvi-maquina-viva-0feb59",
-   "versao": 3,
+   "versao": 4,
    "fim": true
   }
  },
@@ -145,6 +146,23 @@
   "execucao": {
    "resumo": "4 vistas geradas (1024 px) e entregues à linha da fábrica.",
    "fim": true,
+   "versao": 1
+  }
+ },
+ {
+  "slug": "claude-code-gvi-spiders-na-galaxia",
+  "nome": "Galáxia viva 6: spiders na galáxia",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_3b7132a0-ae73-4689-aadf-719ab6b3196b",
+  "estado": "busy",
+  "descricao": "Aranhas reais do Spider saindo da estação dele por fios de teia até os corpos que auditam ou consertam; fio recolhe quando o caso fecha.",
+  "execucao": {
+   "id": "2dcd0229-aac9-5df8-9f5f-8c993885b6cb",
+   "resumo": "Começando: fonte única das aranhas para o mapa e a galáxia.",
+   "branch": "gvi-spiders-na-galaxia",
    "versao": 1
   }
  }

@@ -21,6 +21,7 @@ import {
   type Manifesto,
 } from './piramide';
 import estilos from '../galaxia.module.css';
+import { DECODIFICAR_NA_HORA } from '../../../../components/pecas/decodificar';
 
 /** Abaixo disso (px do aparelho, pelo zoom aproximado do contexto) o corpo nem mede a tela. Bem antes de precisar de
  *  ladrilho: o manifesto tem de chegar antes de a câmera passar do limite do corpo (uma rodada de roda dá ~5x). */
@@ -182,7 +183,7 @@ export function CorpoEmNiveis({
           {desenho.ladrilhos.map((l) => {
             const t = q.lado / 2 ** l.z;
             return (
-              <image
+              <image {...DECODIFICAR_NA_HORA}
                 key={`${l.z}/${l.x}-${l.y}`}
                 className={estilos.ladrilhoLod}
                 href={l.href}

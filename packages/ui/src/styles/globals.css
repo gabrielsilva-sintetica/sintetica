@@ -2203,6 +2203,13 @@
     animation: s-flutuar 7s ease-in-out infinite;
   }
 
+  /* Batida da música: `--batida` (0–1) é escrita no <html> por lib/trilha.ts (AnalyserNode); com movimento reduzido
+     fica 0. Só o brilho (filter) dos selos e da pílula da trilha acompanha. */
+  .s-badge,
+  [data-ligada='true'][data-sem-som] {
+    filter: brightness(calc(1 + var(--batida, 0) * 0.28)) saturate(calc(1 + var(--batida, 0) * 0.2));
+  }
+
   /* Cartão clicável: leve inclinação de luz ao passar (sem mexer no layout) */
   .s-card--interactive:active {
     transform: translateY(0) scale(0.995);

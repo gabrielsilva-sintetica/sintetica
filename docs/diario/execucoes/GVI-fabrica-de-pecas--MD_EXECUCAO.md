@@ -33,7 +33,7 @@ Peças de cada elemento em vários pedaços 4K **coesos** para o zoom total sem 
 
 ## Pedidos das outras frentes (31/10, todos na linha)
 - motor-lod: 25 peças do catálogo que paravam em 1024 px, por Real-ESRGAN x4 com o alfa original (`fabrica_pedidos_gvi.py`), uma ampliação por vez (`flock ~/.sintetica/upscale.lock`).
-- projetos-dos-planetas: as 19 seções do banco (`secoes/<projeto>--<seção>`), as 10 novas com a cor do tipo dela.
+- projetos-dos-planetas: brief **trocado** (o Gabriel reprovou "bolinhas de projeto": tudo dentro do planeta). Cada seção é uma estrutura construída no terreno: família `terreno`, vista por img2img com o recorte (`vista_recorte`) de `hd/superficie-<projeto>.webp` anexado, alfa `borda` (some no chão nos 18% de fora). 19 peças `secao-<projeto>--<seção>`; as estações soltas do primeiro brief ficaram `substituida` e 92 pedidos delas foram cancelados na fila (marcados `erro` com o motivo, pois a fila não tem estado de cancelado). Prioritárias adiantadas na fila da Oficina por `~/fabrica-repo/prio.sh` (só pedidos da fábrica ainda na fila).
 - agentes-em-acao: `acao-andaime`, `acao-drone-de-pintura`, `acao-feixe-de-pintura`, `acao-faiscas-de-fundicao`, `acao-guindaste-de-estaleiro`, `acao-anel-de-obra`.
 - maquina-viva: usa `novo` + `tudo --ate alfa` com fila própria; família `planeta` criada a pedido.
 
