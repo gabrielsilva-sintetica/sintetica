@@ -104,3 +104,15 @@ O Gabriel pediu que gerar aplicativos e executáveis (APK, instalador do Windows
 4. APK publicado diverge do código (campo `commit` de `android.json` atrás da `main` em `apps/android`): o timer não rodou; ver o timer.
 
 Falhas desta execução (para o catálogo): `sdkmanager --licenses` com `yes |` pelo PowerShell não aceita (a entrada some): usar redirecionamento de arquivo (`< yes.txt`) ou o Bash; `adb install` no emulador dá `INSTALL_FAILED_VERIFICATION_FAILURE` até `settings put global package_verifier_enable 0`; `adb exec-out screencap` pelo PowerShell corrompe o PNG (usar Bash); `ComponentActivity.onRequestPermissionsResult` pede `Array<String>`, não `Array<out String>`.
+
+## 6. Vídeos grátis das peças: Wan 2.2 na VM T4 do Colab (chat `videos-gratis-wan`, 31/10/2026)
+Pedido do Gabriel: loops das peças sem comprar crédito; Wan para as animações simples e estáticas, Omni para as complexas. Receita replicável: `agentes/colab/receitas/WAN.md` (script `wan_video.py`, job `jobs/exemplos/wan-video.job.json`).
+
+| Tipo de animação | Onde | Medido |
+|---|---|---|
+| Luz que pulsa, núcleo que brilha, faísca, nuvem que corre (peça parada) | Wan 2.2 TI2V-5B na VM T4 high-mem pelo runner | fp16: 223 s para 480 px e 49 quadros (2 s); bf16: 913 s, mesma qualidade |
+| Ação (nave entra e sai do hangar, câmera) | Gemini Omni no navegador do Gabriel | 1280x720, 10 s, < 2 min |
+| Volume rápido | Grok Imagine | 720p com primeiro e último quadro |
+| Pulso e rotação puros | código (CSS/SVG/canvas) | custo zero |
+
+**O que observar:** saldo de CU (`a2a-colab.sh unidades`) antes de lote longo; sessão desligada ao fim (`parar`); estado `failed` com `exit=-9` = RAM da VM (dois pipelines carregados); `OutOfMemoryError` = GPU (ver armadilhas 2 a 4 da receita). Peso no Drive (`scripts/pecas/drive_subir.py`), nunca no Git.

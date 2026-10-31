@@ -16,7 +16,7 @@
 | Tipo de animação | Caminho | Por quê |
 |---|---|---|
 | Luzes que pulsam, janelas piscando, portas deslizando, rotação simples, partículas | **Código** (CSS/SVG/canvas sobre a imagem parada) | custo zero, leve, loop perfeito, sem WebM |
-| Loop simples e estático (peça parada com luz e movimento pontual), em lote | **Wan 2.2 5B no Colab** (`scripts/pecas/wan_colab.sh`) | grátis (CU que já existem), automatizado por comando |
+| Loop simples e estático (peça parada com luz e movimento pontual), em lote | **Wan 2.2 5B no Colab pelo runner** (`agentes/colab/receitas/WAN.md`, fp16) | grátis (CU que já existem), ~4 min por peça de 2 s a 480 px, automatizado por comando |
 | Volume e rapidez (várias peças por vez) | **Grok Imagine** (como hoje, `pecas-visuais.md` §3 passo 4) | 720p, primeiro e último quadro, vários por vez |
 | Cena complexa (muitas ações, personagens, câmera) | **Gemini Omni** (navegador, aba Create video; ou Antigravity) | modelo mais forte; só 16:9 e 9:16 |
 | Texto de prompt, revisão, notebooks, pós-processamento | **Workers de chat gratuitos** (DeepSeek, Kimi, Qwen) | não geram vídeo; ajudam a escrever |
@@ -60,3 +60,19 @@ Fontes: blogs comparativos de 2026 (`dreamina.capcut.com`, `pixflow.net`, `morph
 | Krea | 100 unidades/dia | exige conta |
 | Hailuo, Luma, Pika, Vidu | cotas diárias/mensais pequenas | sem dado confiável de marca d'água e de primeiro/último quadro |
 | Wan 2.2 aberto (local ou Colab) | sem limite, sem marca d'água | é o caminho deste MD |
+
+### T9. Wan 2.2 pelo runner do Colab (receita `agentes/colab/receitas/WAN.md`): FUNCIONOU
+- Job `agentes/colab/jobs/exemplos/wan-video.job.json` (sessão `wan-teste`, T4 high-mem), log no ramo `logs/colab` em `logs/colab/wan-video-fundicao`, peças em `assets-src/videos-teste/fundicao-wan.pecas.json` (PromptLens).
+- Peça real: **fundição** da galáxia (indústria de GPU). fp16 a 480 px, 49 quadros, 25 passos: **223 s**, 12,54 GiB; bf16: 913 s com a mesma qualidade. Loop com ping-pong + `alfa.sh` → `assets-src/videos-teste/fundicao-wan-loop.webm` (417 KB, alfa de verdade). MP4 no Drive `pecas-videos/wan`.
+- `last_image` não fecha o loop no 5B (SSIM primeiro/último 0,82). Nuvens por texto (t2v, pedido da Galáxia): 369 s, finas, mas apagam ao longo do clipe.
+- Três falhas de memória até estabilizar; armadilhas na receita.
+
+## 10. Comparação dos caminhos grátis (31/10, depois dos testes)
+| Caminho | Qualidade | Tempo por peça | Loop | Ação complexa | Automação | Limite |
+|---|---|---|---|---|---|---|
+| **Wan 2.2 5B, Colab T4, fp16** | boa a 480 px; estrutura fixa, fundo limpo | ~4 min (2 s) | não fecha sozinho: ping-pong | fraca (luz, faísca, brilho) | total, por comando, sem clique | CU da conta (~1,6 CU/h) |
+| **Gemini Omni** (navegador) | a melhor; 1280x720 | < 2 min (10 s) | não fecha: fade cruzado | **forte** (naves entram e saem) | navegador, com upload pelo Drive | cota do plano Pro do Gabriel |
+| **Grok Imagine** | 720p | ~1 min | primeiro e último quadro | média | navegador | cota da conta |
+| Wan Create, Kling, PixVerse, Krea | não testados | — | Wan Create tem First&Last Frame | — | exigem conta nova (fica com o Gabriel) | créditos diários |
+
+Decisão: peça parada com luz e brilho → Wan no Colab em lote (fp16); cena com ação → Omni; volume com primeiro e último quadro → Grok; pulso puro → código.
