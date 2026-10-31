@@ -69,3 +69,10 @@ Ainda é de cada ambiente: a proximidade que abre painel e rádio (`features/spi
 2. Acrescentar o id em `IdDoAmbiente` e a descrição em `AMBIENTES` (`lib/universo/tipos.ts`); o par em `lib/viagem/ambientes.ts` (rota, cor, tecla).
 3. Dizer, em `montarPortais`, quais dados ele compartilha com quem (e de que lado fica: fora ou dentro).
 4. Hospedar em `features/universo/Universo.tsx` (uma camada) e `ambientes.tsx` (o adaptador).
+
+### 8.1 O terceiro ambiente: a carta comercial (`comercial`)
+- Handle: `CartaComercial` (`features/clientes/comercial/`), com `embutida`, `empresasComPortal` e `aoViajarPara`; hospedada em `ambientes.tsx` como `AmbienteComercial`. Dados vêm de `useCartaComercial`, chamado em `UniversoPagina`.
+- Id e descrição: `IdDoAmbiente` e `AMBIENTES` (`lib/universo/tipos.ts`); `?ambiente=comercial` abre nela.
+- Portais `empresa:<slug>` (`montarPortaisDaCarta`, `lib/universo/portais.ts`): fora = planeta do projeto do cliente na galáxia (`projeto:<slug do projeto>`), dentro = a empresa na carta (`empresa:<slug>`). Só nasce onde a empresa é cliente ativo, tem projeto na galáxia (`empresasComPortal`) e existe na carta (`corpoDoPortalDaEmpresa`): negócio ganho = planeta do cliente.
+- Aproximar o planeta de um cliente entra na carta naquela empresa; afastar da carta (ou "↩" ou "Ver na galáxia") volta à galáxia. O portal do projeto para o mapa do Spider continua no menu de portais e nos links "Ver no mapa do Spider"; na aproximação por zoom, o da carta vem primeiro (mesma posição, empate decidido pela ordem).
+- O shell (HUD e dobra) conhece só `galaxia | spider | universo`: a carta viaja com a luz e o som do `universo` (`idNoShell` em `Universo.tsx`).

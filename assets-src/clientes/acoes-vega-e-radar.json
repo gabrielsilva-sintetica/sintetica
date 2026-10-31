@@ -1,0 +1,56 @@
+{
+  "nome": "acoes-vega-e-radar",
+  "frente": "clientes",
+  "classe": "icon-illustration-series",
+  "gerador": "gemini",
+  "rota": "antigravity",
+  "modelo": "gemini-3.1-flash-image (image-generator subagent + passe de refinamento/upscale; complemento em código 2048px -> 512px após 429 RESOURCE_EXHAUSTED da cota de imagem)",
+  "data": "2026-10-31",
+  "proporcao": "1:1",
+  "tamanho_real": "1024x1024 RGB original -> 512x512 RGBA WebP com alfa tratado",
+  "metodo_de_prompt": "PromptLens 8 blocos (1 peça, 2 assunto, 3 composição 78% 1:1 legível em 375 px, 4 cenário #000000 e vidro #111114, 5 luz pelo comportamento, 6 paleta em hex de packages/ui, 7 registro, 8 evitar)",
+  "prompts": {
+    "pesquisa": "1) Peça: ícone-ilustração da ação 'Pesquisar' do Vega na gaveta do CRM (painel espacial interno da Sintetica), no mesmo sistema geométrico de features/clientes/pecas/Icones.tsx. 2) Assunto: uma luneta orbital / lente de varredura inscrita num anel circular aberto à direita, projetando um feixe cônico violeta focado sobre uma estrela de quatro pontas brilhante. 3) Composição: visão frontal ortográfica, perfeitamente centralizada, ocupando 78% do quadro quadrado 1:1 com margem livre ao redor, traços grossos e limpos para leitura nítida mesmo em 375 px de tela. 4) Cenário e objetos: fundo preto absoluto puro (#000000); apenas o anel aberto, o corpo cilíndrico da luneta em vidro escuro fumê (#111114) com bordas iluminadas e a estrela de quatro pontas. 5) Luz pelo comportamento: os traços externos brilham em branco puro (#FFFFFF) e prata suave (#C9C9D1); a lente emite um feixe violeta (#A855F7) com núcleo lilás intenso (#C084FC) na estrela e sombra interna roxa profunda (#7C3AED). 6) Tratamento: ícone-ilustração vetorial-vítreo de alta precisão, traços uniformes de pontas arredondadas, paleta estritamente limitada a #000000, #111114, #FFFFFF, #C9C9D1, #A855F7, #C084FC e #7C3AED. 7) Registro: instrumento óptico espacial minimalista, nítido a 28 px e 512 px. 8) Evitar: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, letters, numbers, watermark, logo, solid background plate, card border, thin hairlines, colors outside the palette.",
+    "follow-up": "1) Peça: ícone-ilustração da ação 'Follow-up' do Vega na gaveta do CRM, irmão direto de etapa-follow-up.svg e etapa-em-contato.svg de Icones.tsx. 2) Assunto: duas setas curvas orbitais perseguindo uma à outra em círculo ao redor de uma cápsula central de mensagem com duas barras horizontais curtas e um ponto luminoso de envio. 3) Composição: visão frontal ortográfica, centralizada, ocupando 78% do quadro 1:1 com margem preta limpa, traços grossos de pontas arredondadas legíveis em 375 px. 4) Cenário e objetos: fundo preto absoluto puro (#000000); apenas as duas setas curvas em órbita e o núcleo com duas barras e um ponto, preenchimento interno escuro (#111114). 5) Luz pelo comportamento: as setas orbitais brilham em branco (#FFFFFF) com rastro violeta (#A855F7); as duas barras e o ponto central emitem luz lilás viva (#C084FC) com halo roxo (#7C3AED). 6) Tratamento: ícone-ilustração geométrico-vítreo, paleta estrita #000000, #111114, #FFFFFF, #C9C9D1, #A855F7, #C084FC e #7C3AED. 7) Registro: telemetria espacial de comunicação contínua. 8) Evitar: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, letters, numbers, watermark, logo, solid background plate, card border, thin hairlines, colors outside the palette.",
+    "reuniao": "1) Peça: ícone-ilustração da ação 'Roteiro de reunião' do Vega na gaveta do CRM. 2) Assunto: quadro tático holográfico de cantos arredondados sobre haste curta, inscrito num anel circular fino, mostrando internamente uma curva ascendente limpa e dois nós luminosos conectados. 3) Composição: visão frontal ortográfica, centralizada, 78% do quadro 1:1, leitura nítida em 375 px. 4) Cenário e objetos: fundo #000000; anel orbital, moldura em vidro escuro (#111114) e linha de trajetória com dois pontos. 5) Luz: moldura #FFFFFF e #C9C9D1; curva e nós em #A855F7 e #C084FC com reflexo #7C3AED. 6) Tratamento: geométrico-vítreo. 7) Registro: console de briefing espacial. 8) Evitar: texto, números, fundo chapado, cores fora da paleta.",
+    "proposta": "1) Peça: ícone-ilustração da ação 'Proposta' do Vega na gaveta do CRM, evolução direta de etapa-em-proposta.svg. 2) Assunto: folha de documento com canto superior direito dobrado dentro de anel orbital circular, duas barras horizontais curtas e traço diagonal lilás cruzando selo circular luminoso na base. 3) Composição: visão frontal ortográfica, 78% do quadro 1:1. 4) Cenário: #000000 e vidro escuro #111114. 5) Luz: contorno #FFFFFF/#C9C9D1; dobra, selo e corte diagonal em #C084FC e #A855F7. 6) Tratamento: geométrico-vítreo. 7) Registro: contrato técnico espacial. 8) Evitar: texto, letras, caligrafia, fundo chapado.",
+    "referencia": "1) Peça: ícone-ilustração da ação 'Ticket de referência' do Vega na gaveta do CRM. 2) Assunto: balança de precisão / calibrador orbital simétrico sob arco graduado sem números, eixo central com agulha luminosa e dois pratos suspensos em equilíbrio. 3) Composição: frontal ortográfica, 78% do quadro 1:1. 4) Cenário: #000000 e pratos em vidro escuro #111114. 5) Luz: trave e pratos em #FFFFFF/#C9C9D1; arco e agulha em #A855F7 e #C084FC. 6) Tratamento: geométrico-vítreo. 7) Registro: calibrador espacial. 8) Evitar: cifrão, números, texto, fundo chapado.",
+    "decisor": "1) Peça: ícone-ilustração da ação 'Quem decide' do Vega na gaveta do CRM. 2) Assunto: silhueta geométrica de busto inscrita num anel de mira orbital com quatro marcas cardeais e estrela de quatro pontas lilás no centro. 3) Composição: frontal ortográfica, 78% do quadro 1:1. 4) Cenário: #000000 e busto em vidro escuro #111114. 5) Luz: busto #FFFFFF/#C9C9D1; mira #A855F7; estrela #C084FC. 6) Tratamento: geométrico-vítreo. 7) Registro: radar de liderança espacial. 8) Evitar: rosto realista, texto, fundo chapado.",
+    "vencido": "1) Peça: ícone-ilustração da faixa 'Próximo passo vencido' do Radar do CRM. 2) Assunto: cronômetro orbital circular com dois ponteiros, alças superiores e arco de alerta pulsante no quadrante superior direito. 3) Composição: frontal ortográfica, 78% do quadro 1:1. 4) Cenário: #000000 e mostrador em vidro escuro #111114. 5) Luz: aro #FFFFFF e cobre #C9A38A; ponteiro e arco de alarme em coral #F87171 com eixo #A855F7. 6) Tratamento: geométrico-vítreo na paleta de packages/ui. 7) Registro: alerta temporal espacial. 8) Evitar: dígitos de relógio, texto, fundo chapado.",
+    "parado": "1) Peça: ícone-ilustração da faixa 'Parados há 14 dias' do Radar do CRM. 2) Assunto: ampulheta espacial cápsula emoldurada por duas barras horizontais e anel orbital interrompido, areia luminosa acumulada no bulbo inferior e gota suspensa no gargalo. 3) Composição: frontal ortográfica, 78% do quadro 1:1. 4) Cenário: #000000 e bulbos em vidro escuro #111114. 5) Luz: contorno #FFFFFF; areia em #C9A38A e #F87171; gota em #C084FC/#A855F7. 6) Tratamento: geométrico-vítreo. 7) Registro: ampulheta de estase espacial. 8) Evitar: madeira, estilo antigo, texto, fundo chapado.",
+    "tarefa-vencida": "1) Peça: ícone-ilustração da faixa 'Tarefas vencidas' do Radar do CRM. 2) Assunto: cartão-módulo arredondado dentro de anel orbital com três linhas horizontais e marcadores circulares à esquerda, a linha superior acesa em alerta coral/cobre e as duas inferiores em branco/violeta. 3) Composição: frontal ortográfica, 78% do quadro 1:1. 4) Cenário: #000000 e módulo em vidro escuro #111114. 5) Luz: linha superior #F87171 e #C9A38A; inferiores #FFFFFF e #A855F7. 6) Tratamento: geométrico-vítreo. 7) Registro: painel de tarefas espacial. 8) Evitar: texto, números, fundo chapado.",
+    "sem-decisor": "1) Peça: ícone-ilustração da faixa 'Sem quem decide' do Radar do CRM. 2) Assunto: silhueta geométrica de busto em segmentos tracejados abertos dentro de anel de radar orbital, com círculo vazio pulsante no peito indicando lacuna de decisor. 3) Composição: frontal ortográfica, 78% do quadro 1:1. 4) Cenário: #000000 e busto em vidro escuro #111114. 5) Luz: anel #A855F7/#C9A38A/#F87171; segmentos #FFFFFF e #C9A38A; núcleo vazio #F87171 e ponto #C084FC. 6) Tratamento: geométrico-vítreo. 7) Registro: radar de lacuna de decisão espacial. 8) Evitar: ponto de interrogação tipográfico, texto, rosto realista, fundo chapado."
+  },
+  "evitar": [
+    "text",
+    "letters",
+    "numbers",
+    "watermark",
+    "logo",
+    "solid background plate",
+    "card border",
+    "thin hairlines",
+    "colors outside packages/ui palette"
+  ],
+  "referencias": [
+    "apps/painel/features/clientes/pecas/Icones.tsx",
+    "packages/ui/src/styles/tokens.css",
+    "agentes/distilla/toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md"
+  ],
+  "destino": "ativo",
+  "uso": "IconeDaAcao em NegocioSheet.tsx e IconeDaFaixaDoRadar em RadarDoCrm.tsx",
+  "derivados": [
+    "apps/painel/public/clientes/acoes/pesquisa.webp",
+    "apps/painel/public/clientes/acoes/follow-up.webp",
+    "apps/painel/public/clientes/acoes/reuniao.webp",
+    "apps/painel/public/clientes/acoes/proposta.webp",
+    "apps/painel/public/clientes/acoes/referencia.webp",
+    "apps/painel/public/clientes/acoes/decisor.webp",
+    "apps/painel/public/clientes/acoes/vencido.webp",
+    "apps/painel/public/clientes/acoes/parado.webp",
+    "apps/painel/public/clientes/acoes/tarefa-vencida.webp",
+    "apps/painel/public/clientes/acoes/sem-decisor.webp"
+  ],
+  "marca": "SynthID (Gemini) + tratamento de alfa em 512x512 RGBA",
+  "original": "/tmp/clientes-acoes-originais/*.jpg (fora do Git)"
+}

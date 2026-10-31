@@ -72,3 +72,8 @@ Cada pedido sai de branch própria cortada da `main` (`vps/galaxia-<nome>`), tes
    - Brief: o medidor de estouro (seção da receita do Spider §7.5) virou rotina manual; transformar em teste Playwright em `apps/painel/tests/e2e/` que abre `/`, `/spider`, `/vega` e `/vega?aba=conexoes` em 375 e 768 com `PAINEL_MOCK=1`, espera `[data-corpo]` quando houver e falha se algum elemento sair da largura sem recorte.
    - Evitar: rodar no computador do Gabriel (só VPS), screenshot como critério.
    - Teste: `npx playwright test tests/e2e/<arquivo>` na VPS.
+
+## 8. Pedido VPS item 2: teste das estações e dos portos (2026-10-31, branch `vps/galaxia-teste-estacoes`)
+- Acrescentados 6 testes em `apps/painel/tests/unit/galaxia-posicoes.test.ts`: `posicaoDosServicos` (começa no alto, horário, raio fixo, parado), `duracaoDoCicloDoServico` (7 s + latência/60, teto 30, 12 s sem latência ou indefinido) e `montarRotas` (um porto por planeta; média das direções; emissor perto puxa o porto para 0,55 da distância; sentido ida/volta). Sem rede, sem `Math.random`, sem relógio.
+- Resultado: `npx vitest run tests/unit/galaxia-posicoes.test.ts` na VPS, 19 de 19 passando (eram 13). Sem mudança de código de produção.
+- Não conferido: typecheck e o resto da suíte (só o arquivo do item foi rodado).
