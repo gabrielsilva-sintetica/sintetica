@@ -6,9 +6,9 @@
 > **Pedido do Gabriel (palavras dele):** "E EU QUERO ESSE SPIDER BONITO PRA CARALHO como os outros. Usa nosso método de usar GPT, Gemini, Grok, criar elementos de altíssimo nível, animações, tudo com upscaling, no nível de qualidade do resto da plataforma, TUDO FODA!"
 
 ## RETOMADA (leia isto primeiro)
-- **Estado (ato 1, 2026-10-30):** leitura feita (processo, contrato 11, `pecas-visuais.md`, `geracao-de-midia.md`, `spider.md`, `agentes/spider/identidade/`). Nada gerado ainda. Dono da galáxia avisado ([painel-clientes-crm], worktree `Sintetica-wt/clientes-crm`, branch `feat/frota-galaxia`).
-- **O que está no ar com a recomendação (aguarda o OK do Gabriel, mas ele quer o Spider bonito agora):** camada **Especialista**, nome **Spider**, cor **prata-aço `#aeb9ca`**. É isso que será aplicado e dito claramente.
-- **Próximo ato:** ver a tabela de frentes e a lista de tópicos abaixo.
+- **Estado (2026-10-30 ~22h):** **NO AR e conferido na galáxia de produção** (login do Gabriel já no navegador do app). Estação do Spider (peça GPT + upscaling Gemini Pro + loop Grok) no cinturão dos Especialistas, fios da teia, janela larga da teia com dado real (`GET /v1/painel/spider/teia`, Fly redeployado), hero (imagem, loop, loop de conserto com faíscas) na janela e na ficha do Manual de Bordo, logo animado vetorial, ícone 16–32 px, sons, tokens. Main em `4d668ff` ou depois.
+- **O que está no ar é a recomendação** (Especialista, Spider, prata-aço `#aeb9ca`), ainda sem o OK do Gabriel.
+- **Falta:** captura em 375 px; ver o conserto ao vivo (varredura `--consertar`); homologar o Spider se o Gabriel aprovar. Memória: `docs/memorias/2026-10-30--claude-code--spider-arte.md`.
 
 ## Ler / Touch / Do not touch
 - **Ler:** `docs/integracoes/spider.md`, `agentes/spider/identidade/*`, `docs/integracoes/pecas-visuais.md`, `apps/painel/components/pecas/*`, `features/agentes/frota/galaxia.ts` e `GalaxiaDaFrota.tsx`.
@@ -32,14 +32,16 @@ Agentes registrados na frota com o **nome real do chat/tarefa e a logo da ferram
 ## Tópicos (marcar a cada um concluído)
 - [x] T1 Leitura e MD de execução
 - [x] T2a F5/F6/F7 em código: tokens, sons (`spiderTece/Conserta/Alerta/Pairar`), `components/spider/` (logo animado vetorial, teia completa, estação, fios), rota `GET /v1/painel/spider/teia` (`cargo check` ok), estação e fios na galáxia, gaveta da teia; testes `tests/unit/spider.test.tsx` e `frota.test.tsx` passam (30). **Não publicado ainda**
-- [ ] T2b Frentes F1/F2 (GPT): **BLOQUEADA, navegador do app deslogado no ChatGPT, Gemini e Grok (agente não digita senha)**
-- [ ] T3 F3 upscaling no Gemini Pro
-- [ ] T4 F4 loops no Grok Imagine
-- [ ] T5 F7 estação na galáxia, sons, ficha do Manual de Bordo
-- [ ] T6 F8 no ar com capturas
-- [ ] T7 READMEs, memória em `docs/memorias/`, merge na main e push
+- [x] T2b F1/F2 GPT: hero e estação (1254²) em `C:\dev\_painel_assets_originais\spider\gpt-original\`
+- [x] T3 F3 upscaling no Gemini Pro (2048², fiel, conferido lado a lado)
+- [x] T4 F4 loops no Grok Imagine: hero (tecendo e consertando) e estação, 960×960, alfa por `alfa.sh`
+- [x] T5 F7 estação na galáxia, sons, ficha do Manual de Bordo
+- [~] T6 F8 no ar: conferido a 1440 (estação, rota, janela); falta 375
+- [x] T7 READMEs, memória, merge e push (main)
 
 ## Log
 - 2026-10-30: MD aberto; dono da galáxia avisado por mensagem (resposta: pode seguir, não está editando `galaxia.ts`, `GalaxiaDaFrota.tsx` nem `catalogo.ts`).
 - 2026-10-30: **bloqueio**: `chatgpt.com/images` e `gemini.google.com/app` abrem com "Entrar" no navegador do app e o Chrome do Gabriel não está conectado. Abas prontas: `seed` (ChatGPT), `tab-1` (Gemini), `tab-2` (Grok). Falta o Gabriel entrar nas três (e no painel em produção para a conferência no ar).
 - 2026-10-30: código do Spider pronto na branch (ver T2a). `tsc` do painel só acusa erros antigos de `@painel/vega` (junção de `node_modules` da main), nenhum nos arquivos do Spider.
+- 2026-10-30 ~21h: login do ChatGPT, Gemini e Grok feito pelo Gabriel; peças geradas, upscaling, fontes publicadas na main, loops do Grok, `infra/deploy.sh` (Fly) e pushes na main; galáxia conferida no ar.
+- 2026-10-30 ~22h: gaveta trocada por janela larga (nomes ilegíveis em 340 px); estação maior e à frente do leque.
