@@ -162,6 +162,10 @@ export function TeiaViva({ teia, estado, camadasAtivas = null, soPresos = false,
     const desenhar = (agora: number) => {
       const dt = Math.min(0.05, (agora - ult) / 1000);
       ult = agora;
+      if (!visivel && !reduzir) {
+        raf = requestAnimationFrame(desenhar);
+        return;
+      }
       const t = agora / 1000;
       const c = cenaRef.current;
       const { estado: est, camadasAtivas: ativas, soPresos: presos, sobre: idSobre, escolhido: idEsc } = vivoRef.current;
@@ -279,12 +283,12 @@ export function TeiaViva({ teia, estado, camadasAtivas = null, soPresos = false,
         const sprite = spritesRef.current.nos[n.camada];
         ctx.globalCompositeOperation = 'lighter';
         // halo
-        const halo = ctx.createRadialGradient(n.x, n.y, r * 0.4, n.x, n.y, r * (n.camada === 'sol' ? 5.2 : 3.4));
-        halo.addColorStop(0, hexA(n.cor, 0.42 * a));
+        const halo = ctx.createRadialGradient(n.x, n.y, r * 0.4, n.x, n.y, r * (n.camada === 'sol' ? 5.2 : 2.7));
+        halo.addColorStop(0, hexA(n.cor, (n.camada === 'sol' ? 0.42 : 0.22) * a));
         halo.addColorStop(1, hexA(n.cor, 0));
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, r * (n.camada === 'sol' ? 5.2 : 3.4), 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, r * (n.camada === 'sol' ? 5.2 : 2.7), 0, Math.PI * 2);
         ctx.fill();
         if (sprite) {
           const s = r * (n.camada === 'sol' ? 5.4 : 4.6);
@@ -420,8 +424,8 @@ export function TeiaViva({ teia, estado, camadasAtivas = null, soPresos = false,
       }
       ctx.globalCompositeOperation = 'source-over';
 
-      if (!reduzir && visivel) raf = requestAnimationFrame(desenhar);
-      else if (!reduzir) raf = requestAnimationFrame(desenhar);
+      // movimento reduzido: um quadro novo a cada meio segundo (acompanha os dados sem animar)
+      raf = reduzir ? window.setTimeout(() => (raf = requestAnimationFrame(desenhar)), 500) as unknown as number : requestAnimationFrame(desenhar);
     };
 
     raf = requestAnimationFrame(desenhar);

@@ -28,6 +28,26 @@ describe('teia viva: geometria', () => {
     expect(distancia('d1')).toBeLessThan(distancia('w1')); // o Diretor orbita mais perto que o Worker
   });
 
+  it('com muitos agentes as joias não se sobrepõem e continuam dentro do quadro', () => {
+    const muitos: NoDaTeia[] = [
+      nos[0]!,
+      ...Array.from({ length: 18 }, (_, i) => ({ id: `d${i}`, slug: `diretor-${i}`, nome: `Diretor ${i}`, camada: 'diretor' as const, saude: 'ok' as const, status: 'idle', ultimoSinal: null })),
+      ...Array.from({ length: 7 }, (_, i) => ({ id: `g${i}`, slug: `gerente-${i}`, nome: `Gerente ${i}`, camada: 'gerente' as const, saude: 'ok' as const, status: 'idle', ultimoSinal: null })),
+      ...Array.from({ length: 6 }, (_, i) => ({ id: `w${i}`, slug: `worker-${i}`, nome: `Worker ${i}`, camada: 'worker' as const, saude: 'ok' as const, status: 'idle', ultimoSinal: null })),
+    ];
+    const lista = [...posicionar(muitos, 'sol', 1000, 620).values()];
+    for (const n of lista) {
+      expect(n.x).toBeGreaterThan(n.r);
+      expect(n.x).toBeLessThan(1000 - n.r);
+      expect(n.y).toBeGreaterThan(n.r);
+      expect(n.y).toBeLessThan(620 - n.r);
+    }
+    let menor = Infinity;
+    for (let i = 0; i < lista.length; i++)
+      for (let j = i + 1; j < lista.length; j++) menor = Math.min(menor, Math.hypot(lista[i]!.x - lista[j]!.x, lista[i]!.y - lista[j]!.y) / Math.max(lista[i]!.r, lista[j]!.r));
+    expect(menor).toBeGreaterThan(2.9); // o anel hexagonal de cada joia tem 1,55 do raio
+  });
+
   it('reconhece o Sol pelo id mesmo que a camada venha diferente, e escala a joia pela largura', () => {
     const m = posicionar([{ ...nos[0]!, camada: 'agente' }], 'sol', 500, 400);
     expect(m.get('sol')!.camada).toBe('sol');

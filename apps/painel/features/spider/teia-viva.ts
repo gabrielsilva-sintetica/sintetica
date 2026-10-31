@@ -30,42 +30,86 @@ export function hashNum(texto: string): number {
   return Math.abs(h);
 }
 
-/** Posiciona os nós em anéis elípticos, com ângulos estáveis (mesma frota, mesmo desenho) e um leve desvio para não parecer régua. */
+/** Ordem das camadas de dentro para fora (o Sol fica no centro). */
+const ORDEM: Camada[] = ['diretor', 'gerente', 'fabrica', 'agente', 'worker'];
+
+/**
+ * Posiciona os nós em anéis elípticos, de dentro para fora por camada. Cada camada ocupa quantos anéis forem precisos para
+ * as joias respirarem (a capacidade de um anel vem do seu comprimento), os ângulos são estáveis (mesma frota, mesmo
+ * desenho) com um leve desvio para não parecer régua, e, se tudo passar da borda, os anéis encolhem juntos.
+ */
 export function posicionar(nos: NoDaTeia[], sol: string | null, w: number, h: number): Map<string, NoPosicionado> {
+  const total = nos.length;
+  let escala = Math.max(0.5, Math.min(1.25, w / 1000)) * (total > 60 ? 0.85 : 1);
+  let resultado = montar(nos, sol, w, h, escala);
+  // passou da borda: as joias encolhem (e os anéis se refazem com o espaço certo) até caber
+  for (let i = 0; i < 6 && resultado.fim > 0.95; i++) {
+    escala *= (0.95 / resultado.fim) * 0.96;
+    resultado = montar(nos, sol, w, h, escala);
+  }
+  return resultado.mapa;
+}
+
+function montar(nos: NoDaTeia[], sol: string | null, w: number, h: number, escala: number): { mapa: Map<string, NoPosicionado>; fim: number } {
   const cx = w / 2;
   const cy = h / 2;
   const rx = w * 0.46;
-  const ry = h * 0.43;
-  const escala = Math.max(0.55, Math.min(1.25, w / 1000));
+  const ry = h * 0.44;
+  const rRadial = Math.min(rx, ry);
   const porCamada = new Map<Camada, NoDaTeia[]>();
   for (const n of nos) {
     const camada: Camada = n.id === sol ? 'sol' : n.camada;
     porCamada.set(camada, [...(porCamada.get(camada) ?? []), { ...n, camada }]);
   }
+
+  const colocar: { n: NoDaTeia; camada: Camada; t: number; ang: number }[] = [];
+  const raioDoSol = RAIO_DO_NO.sol * escala;
+  let cursor = (raioDoSol * 2.6) / rRadial;
+  for (const camada of ORDEM) {
+    const lista = [...(porCamada.get(camada) ?? [])].sort((a, b) => hashNum(a.slug) - hashNum(b.slug));
+    if (!lista.length) continue;
+    const r = RAIO_DO_NO[camada] * escala;
+    const passo = (r * 3.5) / rRadial; // distância radial entre um anel e o seguinte
+    let restantes = lista.length;
+    let indice = 0;
+    let volta = 0;
+    cursor += passo * 0.55;
+    while (restantes > 0) {
+      const t = cursor + passo * 0.5;
+      const capacidade = Math.max(3, Math.floor((2 * Math.PI * rRadial * t) / (r * 3.6)));
+      const neste = Math.min(restantes, capacidade);
+      const giro = (hashNum(camada) % 628) / 100 + volta * 0.55;
+      for (let i = 0; i < neste; i++) {
+        const n = lista[indice + i]!;
+        const desvio = ((hashNum(n.id || n.slug) % 100) / 100 - 0.5) * 0.1;
+        colocar.push({ n, camada, t, ang: giro + (i / neste) * Math.PI * 2 + desvio });
+      }
+      indice += neste;
+      restantes -= neste;
+      volta += 1;
+      cursor = t + passo * 0.5;
+    }
+  }
+  const fim = colocar.reduce((m, c) => Math.max(m, c.t), 0.1);
+
   const mapa = new Map<string, NoPosicionado>();
-  porCamada.forEach((lista, camada) => {
-    const ordenada = [...lista].sort((a, b) => hashNum(a.slug) - hashNum(b.slug));
-    const base = (hashNum(camada) % 628) / 100;
-    ordenada.forEach((n, i) => {
-      const semente = hashNum(n.id || n.slug);
-      const k = ANEL[camada];
-      const desvio = ((semente % 100) / 100 - 0.5) * 0.28;
-      const a = base + (i / ordenada.length) * Math.PI * 2 + desvio;
-      const fator = camada === 'sol' ? 0 : k + (((semente >> 7) % 100) / 100 - 0.5) * 0.05;
-      mapa.set(n.id, {
-        ...n,
-        camada,
-        x: cx + rx * fator * Math.cos(a),
-        y: cy + ry * fator * Math.sin(a),
-        r: RAIO_DO_NO[camada] * escala,
-        cor: COR_DA_CAMADA[camada] ?? '#ffffff',
-        prof: 1 - k * 0.55,
-        grau: 0,
-        semente,
-      });
+  for (const n of porCamada.get('sol') ?? []) {
+    mapa.set(n.id, { ...n, camada: 'sol', x: cx, y: cy, r: raioDoSol, cor: COR_DA_CAMADA.sol, prof: 1, grau: 0, semente: hashNum(n.id || n.slug) });
+  }
+  for (const { n, camada, t, ang } of colocar) {
+    mapa.set(n.id, {
+      ...n,
+      camada,
+      x: cx + (rx / rRadial) * rRadial * t * Math.cos(ang),
+      y: cy + (ry / rRadial) * rRadial * t * Math.sin(ang),
+      r: RAIO_DO_NO[camada] * escala,
+      cor: COR_DA_CAMADA[camada] ?? '#ffffff',
+      prof: 1 - t * 0.5,
+      grau: 0,
+      semente: hashNum(n.id || n.slug),
     });
-  });
-  return mapa;
+  }
+  return { mapa, fim };
 }
 
 /** Quantos fios tocam cada nó. */
