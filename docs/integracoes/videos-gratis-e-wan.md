@@ -21,5 +21,42 @@
 | Cena complexa (muitas ações, personagens, câmera) | **Gemini Omni** (navegador, aba Create video; ou Antigravity) | modelo mais forte; só 16:9 e 9:16 |
 | Texto de prompt, revisão, notebooks, pós-processamento | **Workers de chat gratuitos** (DeepSeek, Kimi, Qwen) | não geram vídeo; ajudam a escrever |
 
-## 9. Diário de testes
-(preenchido abaixo, um bloco por teste: modelo, entrada, prompt, tempo, VRAM, saída, defeitos)
+## 9. Diário de testes (um bloco por teste: modelo, entrada, prompt, tempo, saída, defeitos)
+
+### T1 a T3. Wan 2.2 TI2V-5B no Colab T4: falhas de ambiente (resolvidas)
+- Sessão `wan-teste` criada com `colab new -s wan-teste --gpu T4 --high-mem` (pronta em segundos). Entrada: `fontes/estacao-vega.jpg` (1080, fundo preto).
+- **Erro `NameError: name 'ftfy' is not defined`** em `pipeline_wan_i2v.py`: o diffusers só importa o `ftfy` se ele já existir quando o módulo é carregado. Instalar com `colab install` **não basta**, porque o kernel já importou o diffusers. Correção: instalar e **reiniciar o kernel** (`colab restart-kernel`) antes de rodar. O `wan_colab.sh` faz isso sempre (também libera a VRAM do job anterior).
+- O mesmo vale para qualquer pacote opcional do diffusers (sentencepiece, imageio-ffmpeg): instalar antes do primeiro import ou reiniciar o kernel.
+
+### T5. Gemini Omni no navegador (conta do Gabriel, plano Pro): FUNCIONOU
+- **Entrada:** `estacao-vega.jpg` colocada no centro de um quadro 16:9 de fundo preto (ffmpeg `pad=1920:1080`), enviada ao Drive pela API do painel e anexada em "+" → More uploads → Add from Drive (o botão "Upload files" abre o seletor do sistema, que a ferramenta do navegador não alcança).
+- **Como abrir:** gemini.google.com → "+" → **Create video** ("Create videos with Gemini Omni"). Proporções oferecidas: só **Landscape 16:9** e **Portrait 9:16**.
+- **Prompt PromptLens (linha única, inglês):** `Looping animated plate of the attached sci-fi orbital ring station, SUBJECT: the same station with its two glowing violet hangar bays and the small ships docked at the left and right hangars, COMPOSITION: station centered at the exact same position and size as the image, fixed locked camera, pure black background #000000 filling the whole frame, 1:1 subject in a 16:9 canvas, LIGHT: only lights move, violet window and edge glow pulses softly, one small ship slowly leaves the left hangar and a small ship returns into the right hangar, thruster flicker, TREATMENT: cinematic photoreal, palette #030305 #7C3AED #C084FC #E9D5FF #5eead4, REGISTER: calm, 6 seconds, seamless loop where the last frame equals the first, AVOID: camera movement, zoom, rotation of the station, morphing, text, logo, watermark, CGI cartoon, over-HDR.`
+- **Tempo:** menos de 2 minutos até "Your video is ready". **Saída:** MP4 **1280x720, 24 fps, 10 s** (o prompt pediu 6 s; a duração é decidida pelo Omni), H.264 + AAC, 3,9 MB.
+- **Qualidade:** a estação ficou fixa, as luzes violeta pulsam, as naves **saem e entram pelos hangares** de verdade (ação que o Grok com quadros não faz bem). Fundo praticamente preto (canto = RGB 1,2,1), com estrelas fracas que o Omni acrescentou.
+- **Defeitos:** (1) **não fecha o loop**: o último quadro não é o primeiro (a nave termina fora de cena); fechar com ping-pong ou fade cruzado. (2) As naves saem do quadro e **o recorte quadrado 720x720 as corta** nas bordas: para peça 1:1, ponha a estação a ~60% da altura no quadro 16:9 e recorte 1:1 mais largo, ou use o 16:9 inteiro. (3) Tem trilha de áudio (tirar com `-an`). (4) Estrelas fracas viram pontos no alfa (aceitável sobre o céu da galáxia).
+- **Trazer o arquivo sem download:** `fetch(video.currentSrc, {credentials:'include'})` na própria página (a CSP do Gemini deixa), `FileReader.readAsDataURL`, o resultado cai num arquivo e `python scripts/pecas/salvar_do_navegador.py <resultado> <destino.mp4>`.
+- **Alfa:** `ffmpeg -vf crop=720:720:280:0 -an` e `bash scripts/pecas/alfa.sh vega-omni-1x1.mp4 vega-omni-loop.webm 384` → **WebM VP9 com alfa de verdade** (748 KB, `alpha_mode=1`); conferido sobre fundo verde: sem quadrado preto. Sem a máscara do corpo o metal escuro fica translúcido (usar `<peca>-corpo.png` de `fonte_quadrada.py`).
+- Arquivos: `C:\dev\_painel_assets_originais\videos-teste\vega-omni-16x9.mp4`, `vega-omni-1x1.mp4`, `vega-omni-loop.webm` (fora do Git; amostra pequena em `assets-src/videos-teste/`).
+
+### T6. VPS e Antigravity (`agy`)
+- SSH à VPS (`srv2113244`) funciona com a chave `sintetica_vps`. O `agy` 1.4.12 existe só para o usuário `sintetica` (`su - sintetica -c agy`), logado.
+- `agy models` lista apenas modelos de **texto e código** (Gemini 4 Argon, Gemini 3.8 Flash, Claude Opus/Sonnet 5.5, GPT-OSS 120B): **nenhum modelo de vídeo**. O Omni de vídeo se aciona pelo **navegador** (T5). Não foi gasto prompt do `agy` para tentar vídeo.
+
+### T7. Workers de chat gratuitos
+- **DeepSeek** (`chat.deepseek.com`): no navegador do app pede login; o botão "Log in with Google" fica girando (a janela pop-up do Google não abre no navegador embutido). O Gabriel disse (31/10) que o login é com o mesmo Google dos outros serviços; precisa ser feito uma vez num navegador que abra pop-up, ou usar o Chrome onde o Grok já tem o worker DeepSeek.
+- **Wan Create** (`create.wan.video`, Wan 3.0): pede login ("Log in to grab daily bonus"); sem sessão no navegador do app. Tem Reference to Video, **First&Last Frame**, Video Edit, 720P, 5 s.
+
+### T8. Geradores de navegador com cota gratuita (levantamento; **não testados** porque exigem conta nova)
+Fontes: blogs comparativos de 2026 (`dreamina.capcut.com`, `pixflow.net`, `morphed.app`, `toolchase.com`), todos [terceiro] e divergentes entre si; conferir na página oficial antes de contar com o número. Criar conta nova fica com o Gabriel.
+
+| Gerador | Cota grátis citada | Observação |
+|---|---|---|
+| **Gemini Omni** (conta do Gabriel, Pro) | testado: 1 vídeo sem aviso de limite | 1280x720, 10 s, 16:9 ou 9:16, ver T5 |
+| **Grok Imagine** (conta do Gabriel) | já em uso pelo painel | 720p com primeiro e último quadro, 6/10/15 s (`pecas-visuais.md`) |
+| Wan Create (Wan 3.0) | bônus diário de créditos ao logar | tem First&Last Frame, 720P, 5 s; exige login |
+| Kling | ~66 créditos/dia, 5 s, marca d'água, ~720p | exige conta |
+| PixVerse | ~60 créditos/dia renováveis | blogs divergem sobre marca d'água |
+| Krea | 100 unidades/dia | exige conta |
+| Hailuo, Luma, Pika, Vidu | cotas diárias/mensais pequenas | sem dado confiável de marca d'água e de primeiro/último quadro |
+| Wan 2.2 aberto (local ou Colab) | sem limite, sem marca d'água | é o caminho deste MD |
