@@ -18,3 +18,6 @@ No toque (`pointer: coarse`) a galáxia não liga `will-change` na camada do mun
 
 ## 6. Ligações
 `[[2026-10-31--claude-code--galaxia-posicoes-conexoes]]`, `docs/diario/execucoes/mobile-visualizacoes--MD_EXECUCAO.md`.
+
+## 7. Segunda rodada (Gabriel: "Ainda falha")
+Toque real (CDP) num Chromium de celular na VPS não reproduz: arraste e pinça certos. Hipótese: a pintura do SVG não acompanha no aparelho. No toque: sem filtros no SVG e `--inv` só quando o zoom muda (main `3a19752`). Se ainda falhar, precisa de sinal do aparelho (modelo, Chrome ou APK, um vídeo da tela).

@@ -50,3 +50,8 @@ Relato do Gabriel: "ao tentar movimentar a galáxia, ela só fica movimentando o
   3. 68 filtros CSS e 25 de gravação (`feSpecularLighting`) repintados a cada quadro: no toque saem durante o arraste, sem transição, e voltam ao soltar (`.ceu.arrastando .svg *`).
 - Conferido no build de produção da VPS em 375 (toque emulado: arraste move a câmera, sol `<image>`, nenhum vídeo, `will-change` vazio, 0 filtros no meio do arraste e 68 de volta depois) e em 1440 (sol em vídeo e filtros como antes). Publicado na main `e6c3ee6`, Vercel READY. **Falta o Gabriel olhar no aparelho** (no APK, reabrir o app para buscar a versão nova).
 - Armadilha de conferência: o primeiro print logo depois de navegar sai com a galáxia e o HUD vazios (quadro de entrada); o segundo vem certo.
+
+### Segunda rodada (Gabriel: "Ainda falha")
+- Toque **real** pelo DevTools (`Input.dispatchTouchEvent`) num Chromium de celular na VPS (Playwright, 393×851, DPR 2,75, `isMobile`, `hasTouch`): arraste e pinça movem a câmera e todos os corpos. Não reproduz; o que falha é a pintura no aparelho (o Chrome do Android mostra o fundo onde o desenho não foi rasterizado, e só o céu em canvas segue).
+- Corte de custo de pintura no toque: nenhum filtro no SVG (gravação das logos com `feSpecularLighting` e as sombras), e `--inv` gravado no `<svg>` só quando o zoom muda (antes, a cada quadro, recalculando o estilo do desenho inteiro). Com CPU 6x mais lenta: 17 quadros/s no arraste.
+- Main `3a19752`, Vercel READY. Script do teste: `toque-real.mjs` (receita no Spider §7.5).
