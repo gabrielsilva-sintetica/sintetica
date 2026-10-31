@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Seletor, Skeleton, numeroDaTela } from '@painel/ui';
 import { haQuanto } from '../../components/spider/spider-api';
 import { mensagemDeErro } from '../../lib/http';
-import { tocarSom } from '../../lib/sons';
+import { dizerDeBordo, tocarSom } from '../../lib/sons';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import h from '../../app/(painel)/home.module.css';
 import s from '../spider/spider-pagina.module.css';
@@ -145,7 +145,11 @@ export function VpsPagina() {
     buscarFila(filtro, c.signal)
       .then((d) => {
         if (c.signal.aborted) return;
-        setDados(d);
+        setDados((antes) => {
+          const rodavam = new Set(antes?.pedidos.filter((x) => x.estado === 'rodando').map((x) => x.id));
+          if (d.pedidos.some((x) => x.estado === 'feito' && rodavam.has(x.id))) dizerDeBordo('evento-pedido-vps-pronto');
+          return d;
+        });
         setErro(null);
       })
       .catch((e) => {

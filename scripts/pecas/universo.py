@@ -36,6 +36,7 @@ def salvar(im, nome, lado, q=82):
 PECAS = {
     'portal-anel.webp': ('portal-anel-original.jpg', 1024, 9),
     'nebulosa-passagem.webp': ('nebulosa-passagem-original.jpg', 1280, 7),
+    'corpo-portal.webp': ('corpo-portal-original.jpg', 1024, 9),
 }
 
 if __name__ == '__main__':
