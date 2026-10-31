@@ -33,7 +33,16 @@ export interface AgenteDaFrota {
    * 20261031220000, pelo `data.section` dos eventos) ou, sem ela, a seção do agente (`section.slug`, pelo `metadata.section`).
    * `desde` = último evento.
    */
-  execucao: { id: string | null; estado: string; resumo: string | null; branch: string | null; secao: string | null; desde: string | null } | null;
+  execucao: {
+    id: string | null;
+    estado: string;
+    resumo: string | null;
+    branch: string | null;
+    secao: string | null;
+    desde: string | null;
+    /** a seção não veio marcada (execução de antes da marcação): foi deduzida pela branch e pelo resumo (`secaoPelaPista`) */
+    secaoDeduzida?: boolean;
+  } | null;
   ultimaMensagem: { volta: boolean; texto: string; em: string } | null;
   filhos: number;
 }
@@ -188,15 +197,55 @@ export function mapearAgente(a: Linha): AgenteDaFrota {
   };
 }
 
+/** Texto sem acento, minúsculo, em palavras separadas por hífen: "Sistema de Parcerias" -> "sistema-de-parcerias". */
+function emPalavras(t: string): string {
+  return t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** As chaves de uma seção que uma branch ou um resumo podem trazer: o slug, o nome e o fim de cada pasta. */
+function chavesDaSecao(s: SecaoDoProjeto): string[] {
+  const pastas = s.pastas.map((p) => p.split('/').filter(Boolean).pop() ?? '').filter((p) => p && !p.includes('.'));
+  return [...new Set([s.slug, s.nome, ...pastas].map(emPalavras).filter((k) => k.length >= 3))];
+}
+
+/**
+ * A seção de uma execução que veio sem marca (de antes da migration 20261031220000, ou de quem ainda não manda
+ * `data.section`), pelo que ela diz: a branch e o resumo. Conta só palavra inteira; a chave que cabe dentro de outra
+ * achada não conta ("admin" dentro de "admin-apk"). Duas seções citadas = dúvida = nenhuma. Só as seções do projeto.
+ */
+export function secaoPelaPista(pistas: Array<string | null | undefined>, secoes: SecaoDoProjeto[]): string | null {
+  const texto = `-${pistas.filter(Boolean).map((p) => emPalavras(p!)).join('-')}-`;
+  if (texto === '--') return null;
+  const achadas = secoes.flatMap((s) => chavesDaSecao(s).filter((k) => texto.includes(`-${k}-`)).map((k) => ({ slug: s.slug, k })));
+  const valem = achadas.filter((x) => !achadas.some((y) => y.slug !== x.slug && y.k !== x.k && `-${y.k}-`.includes(`-${x.k}-`)));
+  const slugs = new Set(valem.map((x) => x.slug));
+  return slugs.size === 1 ? [...slugs][0] : null;
+}
+
+/** Execução aberta sem seção: ganha a seção deduzida pela pista, com a marca `secaoDeduzida`. */
+export function comSecaoDeduzida(a: AgenteDaFrota, secoes: SecaoDoProjeto[]): AgenteDaFrota {
+  const ex = a.execucao;
+  if (!ex || ex.secao || !a.projeto) return a;
+  const doProjeto = secoes.filter((s) => s.projeto === a.projeto!.slug && s.estado !== 'archived');
+  const secao = secaoPelaPista([ex.branch, ex.resumo], doProjeto);
+  return secao ? { ...a, execucao: { ...ex, secao, secaoDeduzida: true } } : a;
+}
+
 export function mapearFrota(d: unknown): Frota {
   const o = ehLinha(d) ? d : {};
   const itens = Array.isArray(o.items) ? o.items.filter(ehLinha) : [];
   const projetos = Array.isArray(o.projects) ? o.projects.filter(ehLinha) : [];
   const secoes = Array.isArray(o.sections) ? o.sections.filter(ehLinha) : [];
+  const secoesDaFrota = secoes.map(mapearSecao).filter((s) => s.projeto && s.slug);
   return {
-    agentes: itens.map(mapearAgente),
+    agentes: itens.map(mapearAgente).map((a) => comSecaoDeduzida(a, secoesDaFrota)),
     projetos: projetos.map((p) => ({ slug: textoOu(p.slug, ''), nome: textoOu(p.name, textoOu(p.slug, '')), tipo: texto(p.kind) })),
-    secoes: secoes.map(mapearSecao).filter((s) => s.projeto && s.slug),
+    secoes: secoesDaFrota,
     rastros: rastrosDaFrota(secoes),
   };
 }

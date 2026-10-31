@@ -178,7 +178,9 @@ function ItemDoAgente({ a, frota }: { a: AgenteDaFrota; frota: Frota }) {
         </span>
         <div className={estilos.painelItemInfo}>
           <span className={estilos.painelItemNome}>{a.nome}</span>
-          <span className={estilos.painelItemSub}>{[ferramenta, papel, a.conta].filter(Boolean).join(' · ')}</span>
+          <span className={estilos.painelItemSub}>
+            {[ferramenta, papel, a.conta, a.execucao?.secaoDeduzida ? 'seção pela branch' : null].filter(Boolean).join(' · ')}
+          </span>
           {a.execucao?.resumo ? (
             <span className={estilos.painelItemAgora}>{a.execucao.resumo}</span>
           ) : a.ultimaMensagem ? (

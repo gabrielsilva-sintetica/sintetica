@@ -37,6 +37,14 @@ Início 31/10/2026. Chat "Galáxia viva 2: projetos dentro dos planetas" (`local
 - [x] Tela: 1440 (busca "admin" → Admin do IOCUS, região, painel aberto e câmera centrada; "parcerias" → Sistema de Parcerias como a cidadela central da K2CON, com arte própria) e 375 ("app e web" → App e WebApp, cidade, painel na gaveta, sem rolagem lateral).
 - Arte publicada no bucket até agora: 3 das 19 (k2con--sistema-de-parcerias, iocus--admin, iocus--site); as outras 16 seguem no desenho próprio até a fábrica terminar.
 
+## Rodada 5: marca retroativa da seção (31/10, prioridade "melhorias retroativas no painel")
+- [x] Merge da `origin/main` (47 commits, sem conflito). O `git fetch` com a conta ativa do `GH_TOKEN` (aureacustodia) dá "Repository not found"; com o token de `gabrielsilva-sintetica` (`env -u GH_TOKEN gh auth token --user gabrielsilva-sintetica`) funciona.
+- [x] Execução aberta sem `data.section` e sem `metadata.section` (as de antes da migration e as de quem ainda não marca) ganha a seção pela **branch e pelo resumo**: `secaoPelaPista` e `comSecaoDeduzida` em `frota-api.ts`, aplicados no `mapearFrota`. Chaves: slug, nome e fim de cada pasta da seção; só palavra inteira; a chave contida em outra achada não conta ("admin" dentro de "admin-apk"); duas seções citadas = nenhuma. A marca do banco sempre vence. A execução leva `secaoDeduzida: true`.
+- [x] Herdam sem mudança: a nave voa até a seção (`acoes.ts`), a base acende e lista o agente (`secoesNoPlaneta`), a aranha desce na seção. No painel da seção, o agente mostra "seção pela branch".
+- [x] Testes nesta máquina (Node 24 em `/usr/local/bin`; o Node 20 de `~/.local/bin` quebra o vitest no `undici`): `tsc` limpo; suíte do painel 57 arquivos, 724 testes, com o novo `galaxia-secao-deduzida.test.ts`.
+- Não feito (sem acesso ao banco nesta máquina: sem `~/.sintetica/painel-prod.env` e sem SSH da VPS): gravar a marca no passado do banco (`runs.section_id` das execuções já fechadas, que alimentam "Últimas execuções"). Sugestão em uma linha: a mesma regra em SQL, rodada uma vez na VPS, se o Gabriel quiser.
+- Tela não conferida nesta rodada (sem API de produção aqui); a lógica está coberta pelos testes.
+
 ## Conferência na tela, rodada 1 (31/10, `next dev` na VPS por túnel, API do Fly já com as seções)
 - **1440:** IOCUS focado e aproximado mostra as 6 bases (Admin, App e WebApp, Backend, Site, Agente NFC, Admin no Android) e a lista "Seções do projeto" no painel; K2CON mostra o Sistema de Parcerias, Portal e API no lado do sol e as 4 frentes tracejadas no lado da noite.
 - **375:** a lista abre na gaveta, o detalhe de cada seção abre com o porquê; as 6 bases do IOCUS aparecem ao aproximar; sem rolagem lateral (largura 375).
@@ -44,4 +52,4 @@ Início 31/10/2026. Chat "Galáxia viva 2: projetos dentro dos planetas" (`local
 - A varredura da VPS (máquina viva) já regravou as seções com o clone novo: Admin do IOCUS com 161 commits em 30 dias.
 
 ## Conexões
-`supabase/migrations/20261031220000_painel_secoes_dos_projetos.sql`, `services/painel-api/src/rotas/frota.rs`, `scripts/galaxia/`, `apps/painel/features/agentes/frota/{frota-api.ts,galaxia.ts,EstacoesDoPlaneta.tsx,secoes.module.css,PainelLateralDoProjeto.tsx,POSICOES.md}`, `apps/painel/tests/unit/galaxia-secoes.test.ts`, `docs/integracoes/secoes-dos-projetos.md`.
+`supabase/migrations/20261031220000_painel_secoes_dos_projetos.sql`, `services/painel-api/src/rotas/frota.rs`, `scripts/galaxia/`, `apps/painel/features/agentes/frota/{frota-api.ts,galaxia.ts,EstacoesDoPlaneta.tsx,secoes.module.css,PainelLateralDoProjeto.tsx,POSICOES.md}`, `apps/painel/tests/unit/galaxia-secoes.test.ts`, `apps/painel/tests/unit/galaxia-secao-deduzida.test.ts`, `docs/integracoes/secoes-dos-projetos.md`.

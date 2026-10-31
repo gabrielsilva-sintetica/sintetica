@@ -23,6 +23,7 @@ Colunas novas `section_id` em `agents`, `runs` e `events`.
 ## 3. Como um agente ou uma execução diz onde age (retrocompatível)
 - **Agente:** `metadata.section` no `upsert_hosted_agent` ou no `register_grok_bot` (`"admin"` ou `"iocus/admin"`). `null` limpa.
 - **Execução:** `data.section` em qualquer evento do `ingest_event`. Marca o evento, a execução (`runs.section_id`) e o agente que executa. Evento sem `section` herda a seção da execução.
+- **Execução sem marca (antigas ou de quem ainda não manda):** a galáxia deduz a seção pela branch e pelo resumo (`secaoPelaPista` em `apps/painel/features/agentes/frota/frota-api.ts`: slug, nome ou fim da pasta da seção, palavra inteira, uma seção só). Fica só no cliente, com `secaoDeduzida: true`; a marca do banco vence.
 - **CLI e scripts:** `a2a evento ... --dados '{"section":"admin"}'`; no `scripts/frota/registrar_sessoes.py`, o campo `"secao"` da sessão.
 - Slug sem projeto e sem `/` só resolve quando ele é único no banco. Seção que não existe: fica `null` (nada quebra).
 
