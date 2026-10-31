@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { escolherProxima, JANELA_SEM_REPETIR_MS, TEMA_DA_GALAXIA, TRILHAS, type Faixa } from '../../lib/trilha';
+import { escolherProxima, JANELA_SEM_REPETIR_MS, TEMA_DA_GALAXIA, TODAS_AS_FAIXAS, TRILHAS, type Faixa } from '../../lib/trilha';
+import { AREAS_DA_TRILHA, AREA_GERAL, areaDaRota, familiaDaFaixa } from '../../lib/trilha-areas';
 import { mistura } from '../../lib/ambiente-da-galaxia';
 
 const PUBLICO = path.resolve(__dirname, '../../public');
@@ -33,6 +34,35 @@ describe('trilha da plataforma', () => {
     }
   });
 
+  it('a janela vale pelo menos as 2 horas pedidas (Gabriel, 31/10)', () => {
+    expect(JANELA_SEM_REPETIR_MS).toBeGreaterThanOrEqual(2 * 60 * 60 * 1000);
+  });
+
+  it('com as famílias de cada área, nunca repete em menos de 2 horas, nem trocando de área toda hora', () => {
+    const casa = ['galaxia', 'spider', 'universo', 'comercial', 'comando', 'vega', 'conversa', 'frota', 'ledger', 'turno'];
+    const historico: Record<string, number> = {};
+    const tocouEm = new Map<string, number>();
+    let atual: string | null = null;
+    let agora = 0;
+    for (let i = 0; i < 400; i++) {
+      const area = AREAS_DA_TRILHA.find((a) => a.familias[0] === casa[i % casa.length])!;
+      const id = escolherProxima(historico, atual, agora, Math.random, TODAS_AS_FAIXAS, area.familias);
+      const antes = tocouEm.get(id);
+      if (antes !== undefined) expect(agora - antes).toBeGreaterThanOrEqual(2 * 60 * 60 * 1000);
+      tocouEm.set(id, agora);
+      historico[id] = agora;
+      atual = id;
+      agora += 5 * 60 * 1000;
+    }
+  });
+
+  it('prefere as famílias da área e cai para qualquer livre quando as dela estão na janela', () => {
+    const faixas: Faixa[] = ['spider-a', 'spider-b', 'cantina-a', 'bossa-a'].map((id) => ({ id, nome: id, arquivo: `/${id}` }));
+    for (let i = 0; i < 20; i++) expect(escolherProxima({}, null, 1000, Math.random, faixas, ['spider'])).toMatch(/^spider-/);
+    const historico = { 'spider-a': 900, 'spider-b': 900 };
+    for (let i = 0; i < 20; i++) expect(escolherProxima(historico, null, 1000, Math.random, faixas, ['spider'])).toMatch(/^(cantina|bossa)-/);
+  });
+
   it('se todas tocaram na janela, volta a que tocou há mais tempo (e nunca a que acabou)', () => {
     const faixas: Faixa[] = [
       { id: 'a', nome: 'A', arquivo: '/a' },
@@ -46,6 +76,31 @@ describe('trilha da plataforma', () => {
     const geradas = (await import('../../lib/trilhas-geradas.json')).default as { duracao: number }[];
     const minutos = geradas.reduce((s, g) => s + g.duracao, 0) / 60 + 5 * 2.5;
     expect(minutos).toBeGreaterThanOrEqual(240);
+  });
+});
+
+describe('mapa rota → área da trilha', () => {
+  it('toda família do mapa tem faixas no repertório, e o repertório passa de 8 horas (o dobro da janela)', async () => {
+    const familias = new Set(TODAS_AS_FAIXAS.map((f) => familiaDaFaixa(f.id)));
+    for (const area of AREAS_DA_TRILHA) for (const fam of area.familias) expect(familias.has(fam), `${area.nome}: família ${fam}`).toBe(true);
+    for (const fam of AREA_GERAL.familias) expect(familias.has(fam), `geral: família ${fam}`).toBe(true);
+    const geradas = (await import('../../lib/trilhas-geradas.json')).default as { duracao: number }[];
+    expect(geradas.reduce((t, g) => t + g.duracao, 0) / 3600).toBeGreaterThanOrEqual(8);
+  });
+
+  it('cada rota cai na área certa (a mais específica ganha) e o resto no repertório geral', () => {
+    expect(areaDaRota('/').nome).toBe('galaxia');
+    expect(areaDaRota('/spider').nome).toBe('spider');
+    expect(areaDaRota('/universo').nome).toBe('universo');
+    expect(areaDaRota('/clientes/comercial').nome).toBe('comercial');
+    expect(areaDaRota('/comando/').nome).toBe('comando');
+    expect(areaDaRota('/chat/abc').nome).toBe('conversa');
+    expect(areaDaRota('/login')).toBe(AREA_GERAL);
+  });
+
+  it('a família é o começo do id e o tema da galáxia é da família galaxia', () => {
+    expect(familiaDaFaixa('spider-a')).toBe('spider');
+    expect(familiaDaFaixa(TEMA_DA_GALAXIA.id)).toBe('galaxia');
   });
 });
 

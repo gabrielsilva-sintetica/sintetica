@@ -15,9 +15,10 @@ import { formatarValor, tempoRelativo } from '../api';
 import { ETAPAS, NOME_DA_ATIVIDADE } from '../types';
 import { VazioDaSecao } from '../pecas/VazioDaSecao';
 import { CartaComercial } from './CartaComercial';
-import { metricasDoComercial, montarCarta, type Formato, type MetricasDoComercial } from './carta';
-import { interacoesRecentes, transmissaoDasInteracoes, type Interacao } from './radio-comercial';
-import { useComercial, type WhatsAppDoComercial } from './useComercial';
+import type { Formato, MetricasDoComercial } from './carta';
+import type { Interacao } from './radio-comercial';
+import { type WhatsAppDoComercial } from './useComercial';
+import { useCartaComercial } from './useCartaComercial';
 import estilos from './comercial.module.css';
 
 function useMidia(consulta: string): boolean {
@@ -33,40 +34,10 @@ function useMidia(consulta: string): boolean {
   return bate;
 }
 
-/** Relógio da carta: o brilho e os atrasos andam sozinhos (um passo por minuto). */
-function useMinuto(): number {
-  const [agora, setAgora] = useState(() => Date.now());
-  useEffect(() => {
-    const t = window.setInterval(() => setAgora(Date.now()), 60_000);
-    return () => window.clearInterval(t);
-  }, []);
-  return agora;
-}
-
 export function Comercial() {
   const retrato = useMidia('(max-width: 640px), (orientation: portrait) and (max-width: 1024px)');
   const formato: Formato = retrato ? 'retrato' : 'paisagem';
-  const agora = useMinuto();
-  const { deals, clientes, atividades, whatsapp, carregando, carregandoAtividades, erro, recarregar } = useComercial();
-
-  const metricas = useMemo(() => (deals ? metricasDoComercial(deals, atividades, whatsapp.metricas, agora) : null), [deals, atividades, whatsapp.metricas, agora]);
-  const carta = useMemo(
-    () => (deals && clientes ? montarCarta({ deals, clientes, atividades, whatsapp: whatsapp.metricas, formato, agora }) : null),
-    [deals, clientes, atividades, whatsapp.metricas, formato, agora],
-  );
-  const nomes = useMemo(() => {
-    const m = new Map<string, string>();
-    clientes?.forEach((c) => m.set(c.slug, c.name));
-    deals?.forEach((d) => m.set(d.client.slug, d.client.name));
-    return m;
-  }, [clientes, deals]);
-  const recentes = useMemo(() => interacoesRecentes(atividades, whatsapp.mensagens, nomes, 10), [atividades, whatsapp.mensagens, nomes]);
-  const porEmpresa = useMemo(() => {
-    const m = new Map<string, Interacao[]>();
-    nomes.forEach((_, slug) => m.set(slug, interacoesRecentes(atividades, whatsapp.mensagens, nomes, 6, slug)));
-    return m;
-  }, [atividades, whatsapp.mensagens, nomes]);
-  const canalGeral = useMemo(() => transmissaoDasInteracoes('comercial', recentes), [recentes]);
+  const { deals, whatsapp, carregando, carregandoAtividades, erro, recarregar, metricas, carta, mundo, recentes, porEmpresa, canalGeral } = useCartaComercial(formato);
 
   // som do comercial de verdade: negócio mudando de etapa ao vivo (avanço, recuo, ganho, perda) e o sonar dos atrasos
   const antes = useRef<Map<string, { stage: string; outcome: string }> | null>(null);
@@ -113,7 +84,7 @@ export function Comercial() {
 
       {erro ? (
         <ErrorState title="Não consegui carregar o comercial" message={erro} onRetry={recarregar} />
-      ) : carregando || !carta || !metricas ? (
+      ) : carregando || !carta || !metricas || !mundo ? (
         <div className={estilos.esqueleto}>
           <Skeleton height={120} borderRadius="var(--radius-lg)" />
           <Skeleton height={520} borderRadius="var(--radius-lg)" />
@@ -124,7 +95,7 @@ export function Comercial() {
         <>
           <HudComercial m={metricas} whatsapp={whatsapp} carregandoAtividades={carregandoAtividades} />
           <div className={estilos.grade}>
-            <CartaComercial carta={carta} etapas={metricas.etapas} interacoes={porEmpresa} canalGeral={canalGeral} pedidoDoCanal={pedidoDoCanal} />
+            <CartaComercial carta={carta} etapas={metricas.etapas} mundo={mundo} interacoes={porEmpresa} canalGeral={canalGeral} pedidoDoCanal={pedidoDoCanal} />
             <div className={estilos.lateral}>
               <CanalComercial
                 recentes={recentes}

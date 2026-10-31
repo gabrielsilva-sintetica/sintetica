@@ -133,7 +133,8 @@
 }
 
 .camadaCorpos {
-  will-change: transform;
+  /* will-change entra e sai pela câmera (aplicar em GalaxiaDaFrota.tsx): fixo, borrava o zoom fundo */
+  transform-origin: 0 0;
 }
 
 .legenda {
@@ -1834,10 +1835,34 @@ video.videoLoop {
 .superficie {
   transition: opacity 0.5s;
 }
+/* agentes pousados na superfície: entram com ela, sombra suave no chão (a luz vem de cima à esquerda) */
+.pouso {
+  animation: entraPouso 0.6s ease-out both;
+}
+@keyframes entraPouso {
+  from {
+    opacity: 0;
+  }
+}
+.sombraDoPouso {
+  fill: rgba(2, 2, 8, 0.4);
+}
+.pousado {
+  cursor: pointer;
+}
+/* o brilho das peças (drop-shadow em .corpoDoPlaneta image) não vale para a superfície: em cada ladrilho ele clareava as
+   bordas, deixava emendas e custava um filtro por imagem */
+.planeta .corpoDoPlaneta .superficie image {
+  filter: none;
+  transition: none;
+}
 .superficieImagem {
   transform-box: fill-box;
   transform-origin: center;
   animation: giraSuperficie 900s linear infinite;
+}
+.superficieDetalhe {
+  mix-blend-mode: overlay;
 }
 @keyframes giraSuperficie {
   to {

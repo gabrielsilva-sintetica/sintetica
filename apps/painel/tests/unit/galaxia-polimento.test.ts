@@ -164,17 +164,53 @@ describe('superfície do planeta', () => {
   });
 
   it('a textura do planeta é estável pelo projeto e existe em disco', async () => {
-    const { texturaDoPlaneta, TEXTURAS_DE_SUPERFICIE } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const { texturaDoPlaneta, TEXTURAS_DE_SUPERFICIE, SUPERFICIES_DE_PROJETO } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
     const { existsSync } = await import('node:fs');
-    expect(texturaDoPlaneta('k2con')).toBe(texturaDoPlaneta('k2con'));
-    for (let n = 1; n <= TEXTURAS_DE_SUPERFICIE; n++) {
+    expect(texturaDoPlaneta('k2con')).toBe('k2con');
+    const nomes = [...Array.from({ length: TEXTURAS_DE_SUPERFICIE }, (_, i) => String(i + 1)), ...SUPERFICIES_DE_PROJETO];
+    for (const n of nomes) {
       expect(existsSync(`public/painel/galaxia/superficie-${n}.webp`), `superficie-${n}.webp`).toBe(true);
       expect(existsSync(`public/painel/galaxia/mini/superficie-${n}.webp`), `mini/superficie-${n}.webp`).toBe(true);
     }
     for (const c of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) {
-      const t = texturaDoPlaneta(c);
+      const t = Number(texturaDoPlaneta(c));
       expect(t).toBeGreaterThanOrEqual(1);
       expect(t).toBeLessThanOrEqual(TEXTURAS_DE_SUPERFICIE);
     }
+    for (const n of nomes) expect(existsSync(`public/painel/galaxia/hd/superficie-${n}.webp`), `hd/superficie-${n}.webp`).toBe(true);
+    for (const k of SUPERFICIES_DE_PROJETO) expect(existsSync(`public/painel/galaxia/perto/superficie-${k}.webp`), `perto/superficie-${k}.webp`).toBe(true);
+  });
+
+  it('agentes pousam pela ordem das órbitas: gerente no centro, worker para a borda, tudo dentro do planeta', async () => {
+    const { pousosNaSuperficie } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const ags = [
+      { slug: 'w1', nome: 'Worker A', tipo: 'worker' },
+      { slug: 'g1', nome: 'Gerente B', tipo: 'cruzador' },
+      { slug: 'g0', nome: 'Gerente A', tipo: 'cruzador' },
+      { slug: 'f1', nome: 'Colab', tipo: 'fabrica' },
+    ];
+    const m = pousosNaSuperficie(ags, 50);
+    expect(pousosNaSuperficie([...ags].reverse(), 50)).toEqual(m);
+    const d = (s: string) => Math.hypot(m.get(s)!.x, m.get(s)!.y);
+    expect(d('g0')).toBeLessThan(d('g1'));
+    expect(d('g1')).toBeLessThan(d('w1'));
+    expect(m.get('g0')!.y).toBeLessThan(0);
+    for (const q of m.values()) expect(Math.hypot(q.x, q.y)).toBeLessThanOrEqual(50 * 0.8);
+    expect(m.get('g0')!.tamanho).toBeGreaterThan(m.get('w1')!.tamanho);
+  });
+
+  it('zoom máximo: a versão hd entra de perto e as camadas em ladrilho só cobrem o círculo', async () => {
+    const m = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    expect(m.arquivoDaSuperficie('k2con', m.SUPERFICIE_HD - 1)).toBe('/painel/galaxia/superficie-k2con.webp');
+    expect(m.arquivoDaSuperficie('k2con', m.SUPERFICIE_HD)).toBe('/painel/galaxia/hd/superficie-k2con.webp');
+    const [relevo, perto] = m.CAMADAS_DE_DETALHE;
+    expect(m.opacidadeDoDetalhe(relevo.de, relevo)).toBe(0);
+    expect(m.opacidadeDoDetalhe(relevo.ate * 2, relevo)).toBeCloseTo(relevo.forca);
+    expect(m.ladrilhoDaCamada('via-permuta', perto)).toBe('/painel/galaxia/perto/superficie-via-permuta.webp');
+    expect(m.ladrilhoDaCamada('outro-projeto', perto)).toMatch(/^\/painel\/galaxia\/hd\/superficie-\d\.webp$/);
+    const lado = 100 * m.FOLGA_DA_TEXTURA;
+    const lista = m.ladrilhosNoCirculo(lado, perto.ladrilhos, 50);
+    expect(lista.length).toBeLessThan(perto.ladrilhos ** 2);
+    expect(lista.length).toBeGreaterThan((Math.PI * 50 * 50) / (lado / perto.ladrilhos) ** 2);
   });
 });

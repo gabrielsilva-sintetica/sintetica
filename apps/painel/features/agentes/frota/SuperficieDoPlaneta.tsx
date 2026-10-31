@@ -1,7 +1,8 @@
 // A superfície do planeta (Gabriel, 31/10: "planetas com partes internas, continentes... vai só aumentando o nível de detalhes"):
 // quando o zoom enche a tela com o planeta, a imagem dele se dissolve numa visão orbital de baixa altitude (continentes,
 // mares, redes de cidades luminosas), recortada no círculo do planeta, com a luz de uma estrela só (o sol: o lado oposto a ele
-// escurece) e o ar fino na borda. A textura só é pedida quando o planeta passa de LIMIAR pixels na tela (2048 px de imagem).
+// escurece) e o ar fino na borda. A textura só é pedida quando o planeta passa de SUPERFICIE_DE pixels na tela; de perto troca
+// para a de 2048 px e, no zoom máximo, ganha uma camada de relevo fino. Cinco projetos têm superfície própria.
 // Imagens do Gemini Pro em 2048 px (prompt PromptLens em assets-src/galaxia/superficies.json), em public/painel/galaxia/.
 import React, { useContext, useId } from 'react';
 import { hash, type Planeta } from './galaxia';
@@ -14,11 +15,85 @@ export const TEXTURAS_DE_SUPERFICIE = 2;
 export const SUPERFICIE_DE = 380;
 export const SUPERFICIE_ATE = 640;
 
-/** Qual textura: estável pelo projeto (nada sorteado). */
-export const texturaDoPlaneta = (chave: string) => (hash(`superficie:${chave}`) % TEXTURAS_DE_SUPERFICIE) + 1;
+/** Projetos com superfície própria (superficie-<chave>.webp), desenhada a partir do que o projeto é; o porquê de cada uma
+ *  está em assets-src/galaxia/superficies.json → projetos.porque. */
+export const SUPERFICIES_DE_PROJETO = ['k2con', 'iocus', 'aurea-custodia', 'fensor', 'via-permuta'] as const;
+
+/** Qual textura: a do projeto, se houver; senão uma das genéricas, estável pelo projeto (nada sorteado). */
+export const texturaDoPlaneta = (chave: string): string =>
+  (SUPERFICIES_DE_PROJETO as readonly string[]).includes(chave)
+    ? chave
+    : String((hash(`superficie:${chave}`) % TEXTURAS_DE_SUPERFICIE) + 1);
 
 /** Quanto da superfície aparece (0 a 1) para um planeta de `diametro` pixels na tela. */
 export const opacidadeDaSuperficie = (diametro: number) => Math.min(1, Math.max(0, (diametro - SUPERFICIE_DE) / (SUPERFICIE_ATE - SUPERFICIE_DE)));
+
+/** A textura cobre o círculo com folga para girar (√2 ≈ 1,42); mais folga só desperdiça pixels. */
+export const FOLGA_DA_TEXTURA = 1.45;
+/** Diâmetro na tela a partir do qual a textura troca para a versão de 2048 px (a de 1536 já esticaria). */
+export const SUPERFICIE_HD = 1000;
+/** Zoom máximo (Gabriel, 31/10: "nível máximo de zooms"): a textura de 2048 px esticada borra, então por cima dela entram
+ *  camadas em ladrilho (o detail map dos jogos), cada uma quando a anterior começa a borrar. `ladrilhos` = quantos ladrilhos
+ *  cabem no lado da textura; `de`/`ate` = diâmetro do planeta na tela; `perto` = a camada usa o close-up do projeto
+ *  (perto/superficie-<chave>.webp: a mesma paisagem vista a baixa altitude, ladrilho sem emenda) em vez da própria textura. */
+export const CAMADAS_DE_DETALHE = [
+  { ladrilhos: 5, de: 1300, ate: 2600, forca: 0.38, perto: false },
+  { ladrilhos: 16, de: 3800, ate: 8000, forca: 0.85, perto: true },
+] as const;
+export type CamadaDeDetalhe = (typeof CAMADAS_DE_DETALHE)[number];
+export const opacidadeDoDetalhe = (diametro: number, c: CamadaDeDetalhe = CAMADAS_DE_DETALHE[0]) =>
+  c.forca * Math.min(1, Math.max(0, (diametro - c.de) / (c.ate - c.de)));
+
+/** Os ladrilhos de uma camada que tocam o círculo (x, y do canto). São <image> soltos, não <pattern>: com o zoom de 400x o
+ *  Chrome rasteriza o ladrilho do pattern no tamanho em unidades do SVG (uma fração de unidade) e tudo borra. */
+export function ladrilhosNoCirculo(lado: number, n: number, raio: number): Array<[number, number]> {
+  const t = lado / n;
+  const fora = raio + t * Math.SQRT1_2;
+  const lista: Array<[number, number]> = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      const x = -lado / 2 + i * t;
+      const y = -lado / 2 + j * t;
+      if (Math.hypot(x + t / 2, y + t / 2) <= fora) lista.push([x, y]);
+    }
+  }
+  return lista;
+}
+
+/** O ladrilho de uma camada: o close-up do projeto, se houver; senão a própria textura em 2048 px. */
+export const ladrilhoDaCamada = (chave: string, c: CamadaDeDetalhe) =>
+  c.perto && (SUPERFICIES_DE_PROJETO as readonly string[]).includes(chave)
+    ? `/painel/galaxia/perto/superficie-${chave}.webp`
+    : `/painel/galaxia/hd/superficie-${texturaDoPlaneta(chave)}.webp`;
+
+/** Os agentes do projeto pousados na superfície (Gabriel: "workers no continente trabalhando, gerentes, naves de cada um"):
+ *  aparecem com a superfície inteira. Lugar com porquê, nada de hash (frota/POSICOES.md): a mesma ordem das órbitas
+ *  (gerentes, agentes, workers, indústrias, estações; dentro da camada por nome) numa espiral do ângulo áureo que começa no
+ *  alto e perto do centro: quem comanda fica no meio, quem executa vai para a borda. Tamanho pela camada. */
+export const POUSO_DE = SUPERFICIE_ATE;
+const ORDEM_DO_POUSO: Record<string, number> = { cruzador: 0, lua: 1, worker: 2, fabrica: 3, estacao: 4 };
+const ANGULO_AUREO = Math.PI * (3 - Math.sqrt(5));
+export function pousosNaSuperficie(
+  agentes: Array<{ slug: string; nome: string; tipo: string }>,
+  raio: number,
+): Map<string, { x: number; y: number; tamanho: number }> {
+  const ordem = [...agentes].sort(
+    (a, b) => (ORDEM_DO_POUSO[a.tipo] ?? 9) - (ORDEM_DO_POUSO[b.tipo] ?? 9) || a.nome.localeCompare(b.nome, 'pt-BR') || a.slug.localeCompare(b.slug),
+  );
+  const n = Math.max(ordem.length, 1);
+  return new Map(
+    ordem.map((ag, i) => {
+      const ang = -Math.PI / 2 + i * ANGULO_AUREO;
+      const dist = raio * (0.12 + 0.66 * Math.sqrt((i + 0.5) / n));
+      const fracao = ag.tipo === 'cruzador' || ag.tipo === 'fabrica' ? 0.13 : ag.tipo === 'estacao' ? 0.11 : ag.tipo === 'worker' ? 0.07 : 0.09;
+      return [ag.slug, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, tamanho: raio * fracao }];
+    }),
+  );
+}
+
+/** Arquivo da textura para um diâmetro de tela: a de 1536 px ou, de perto, a de 2048 px. */
+export const arquivoDaSuperficie = (chave: string, diametro: number) =>
+  `/painel/galaxia/${diametro >= SUPERFICIE_HD ? 'hd/' : ''}superficie-${texturaDoPlaneta(chave)}.webp`;
 
 /** Quanto o centro da luz se afasta do centro do planeta, em % do círculo (o gradiente antigo, 36%/34%, ficava a ~21%). */
 export const AFASTAMENTO_DA_LUZ = 21;
@@ -33,12 +108,33 @@ export function centroDaLuz(p: { x: number; y: number }, sol?: { x: number; y: n
   return { cx: 50 + AFASTAMENTO_DA_LUZ * Math.cos(a), cy: 50 + AFASTAMENTO_DA_LUZ * Math.sin(a) };
 }
 
-export function SuperficieDoPlaneta({ p, sol }: { p: Pick<Planeta, 'chave' | 'tamanho' | 'forma' | 'x' | 'y'>; sol?: { x: number; y: number } }) {
+/** `detalhe`: só o planeta sob o centro da tela (ou focado) ganha as camadas em ladrilho (centenas de imagens cada).
+ *  `sol`: onde o sol está no mundo; a luz da superfície vem do lado dele. */
+export function SuperficieDoPlaneta({
+  p,
+  detalhe = true,
+  sol,
+}: {
+  p: Pick<Planeta, 'chave' | 'tamanho' | 'forma' | 'x' | 'y'>;
+  detalhe?: boolean;
+  sol?: { x: number; y: number };
+}) {
   const { pxPorUnidade } = useContext(NivelDeDetalheContexto);
   const id = useId().replace(/:/g, '');
   const raio = (p.tamanho / 2) * 0.97;
   const luz = centroDaLuz(p, sol);
-  const aparece = opacidadeDaSuperficie(p.tamanho * pxPorUnidade);
+  const diametro = p.tamanho * pxPorUnidade;
+  const aparece = opacidadeDaSuperficie(diametro);
+  // sem close-up próprio, a camada de perto repete a textura em overlay, mais fraca (relevo, não paisagem nova)
+  const temPerto = (SUPERFICIES_DE_PROJETO as readonly string[]).includes(p.chave);
+  // com close-up próprio, o relevo repetido (que tem emendas) sai enquanto o close-up entra
+  const entradaDoPerto = temPerto ? opacidadeDoDetalhe(diametro, CAMADAS_DE_DETALHE[1]) / CAMADAS_DE_DETALHE[1].forca : 0;
+  const camadas = CAMADAS_DE_DETALHE.map((c, i) => {
+    const propria = c.perto && temPerto;
+    const fator = c.perto ? (propria ? 1 : 0.35) : 1 - entradaDoPerto;
+    return { ...c, i, propria, opacidade: opacidadeDoDetalhe(diametro, c) * fator };
+  }).filter((c) => detalhe && c.opacidade > 0);
+  const lado = raio * 2 * FOLGA_DA_TEXTURA;
   if (p.forma !== 'planeta' || aparece <= 0) return null;
   return (
     <g className={estilos.superficie} style={{ opacity: aparece }} aria-hidden="true" pointerEvents="none">
@@ -57,15 +153,22 @@ export function SuperficieDoPlaneta({ p, sol }: { p: Pick<Planeta, 'chave' | 'ta
         </radialGradient>
       </defs>
       <g clipPath={`url(#sup-${id})`}>
-        <image
-          href={`/painel/galaxia/superficie-${texturaDoPlaneta(p.chave)}.webp`}
-          x={-raio * 1.35}
-          y={-raio * 1.35}
-          width={raio * 2.7}
-          height={raio * 2.7}
-          className={estilos.superficieImagem}
-          preserveAspectRatio="xMidYMid slice"
-        />
+        {/* base e camadas giram juntas; de perto a rotação pausa (o chão escorregaria e a camada viraria bitmap esticado) */}
+        <g className={estilos.superficieImagem} style={diametro >= SUPERFICIE_HD ? { animationPlayState: 'paused' } : undefined}>
+          <image href={arquivoDaSuperficie(p.chave, diametro)} x={-lado / 2} y={-lado / 2} width={lado} height={lado} preserveAspectRatio="xMidYMid slice" />
+          {camadas.map((c) => {
+            const t = lado / c.ladrilhos;
+            const href = ladrilhoDaCamada(p.chave, c);
+            return (
+              <g key={c.i} className={c.propria ? undefined : estilos.superficieDetalhe} style={{ opacity: c.opacidade }}>
+                {/* 1% de sobra em cada ladrilho: lado a lado, o anti-aliasing das bordas deixava uma fresta escura */}
+                {ladrilhosNoCirculo(lado, c.ladrilhos, raio).map(([x, y]) => (
+                  <image key={`${x},${y}`} href={href} x={x - t * 0.005} y={y - t * 0.005} width={t * 1.01} height={t * 1.01} preserveAspectRatio="none" />
+                ))}
+              </g>
+            );
+          })}
+        </g>
         <circle r={raio} fill={`url(#luz-${id})`} />
       </g>
       <circle r={raio} fill={`url(#ar-${id})`} />

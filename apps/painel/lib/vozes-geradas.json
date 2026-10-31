@@ -1,0 +1,20 @@
+[
+ {
+  "id": "area-comando",
+  "texto": "Central de comando.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-comando.m4a",
+  "duracao": 1.97
+ },
+ {
+  "id": "area-galaxia",
+  "texto": "Galáxia.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-galaxia.m4a",
+  "duracao": 1.57
+ },
+ {
+  "id": "area-universo",
+  "texto": "Universo.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-universo.m4a",
+  "duracao": 1.45
+ }
+]
