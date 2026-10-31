@@ -8,6 +8,7 @@ import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -22,6 +23,7 @@ import java.security.MessageDigest
  * uma notificação do sistema "Nova versão do Painel A2A" que leva direto à tela certa.
  */
 object Atualizador {
+    private const val TAG = "SinteticaUpdate"
     private const val ESPERA_MS = 30 * 60 * 1000L
 
     /** Chamado pelo worker (a cada 15 min) e ao abrir o app. Bloqueante: rode fora da thread principal. */
@@ -31,8 +33,10 @@ object Atualizador {
         if (!forcar && agora - prefs.getLong("ultima", 0) < ESPERA_MS) return
         prefs.edit().putLong("ultima", agora).apply()
 
-        val info = runCatching { JSONObject(ler(BuildConfig.URL_DO_PAINEL + "/painel/app/android.json")) }.getOrNull() ?: return
+        val info = runCatching { JSONObject(ler(BuildConfig.URL_DO_PAINEL + "/painel/app/android.json")) }
+            .onFailure { Log.w(TAG, "android.json: $it") }.getOrNull() ?: return
         val build = info.optInt("build", 0)
+        Log.i(TAG, "publicado=$build instalado=${BuildConfig.VERSION_CODE}")
         if (build <= BuildConfig.VERSION_CODE) return
         val versao = info.optString("versao", "")
         val apk = info.optString("url")
@@ -48,10 +52,12 @@ object Atualizador {
         if (!arquivo.exists() || sha256(arquivo) != sha) {
             baixar(URL(URL(BuildConfig.URL_DO_PAINEL), apk), arquivo)
             if (sha256(arquivo) != sha) {
+                Log.w(TAG, "sha256 diferente: ${sha256(arquivo)}")
                 arquivo.delete()
                 return
             }
         }
+        Log.i(TAG, "instalando build $build")
         instalar(ctx, arquivo, versao)
     }
 
