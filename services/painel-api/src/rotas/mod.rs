@@ -17,6 +17,7 @@ pub mod painel_drive;
 pub mod propostas;
 pub mod radio;
 pub mod stream;
+pub mod vps;
 pub mod whatsapp;
 
 use axum::{
@@ -60,6 +61,7 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(propostas::rotas())
         .merge(edwin::rotas())
         .merge(frota::rotas())
+        .merge(vps::rotas())
         .merge(metricas::rotas())
         .merge(central::rotas())
         .merge(radio::rotas())

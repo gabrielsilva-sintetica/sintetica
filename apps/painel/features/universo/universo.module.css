@@ -1,0 +1,357 @@
+/* O Universo: o palco que hospeda os ambientes, o menu retrátil e o cartão de foco do portal. Sem texto fixo: os nomes só
+   aparecem no menu (retrátil) e no foco, quando um portal se aproxima do centro. */
+.envoltorio {
+  position: relative;
+}
+
+.cheio {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  padding: 0.5rem;
+  background: #03050a;
+}
+
+.palco {
+  position: relative;
+  width: 100%;
+  height: clamp(520px, calc(100dvh - 15rem), 980px);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+  border: 1px solid var(--spider-a30, rgba(174, 185, 202, 0.3));
+  background: radial-gradient(ellipse 80% 70% at 50% 45%, #0e1522 0%, #070a12 55%, #03050a 100%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(234, 243, 255, 0.04) inset;
+  --aproximacao: 0;
+  --viagem: 0;
+  --px: 50%;
+  --py: 50%;
+  --pd: 200px;
+}
+
+.cheio .palco {
+  height: calc(100dvh - 1rem);
+}
+
+/* cada ambiente é uma camada do tamanho do palco; a viagem escala e esmaece as camadas em volta do portal */
+.camada {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+/* o brilho nas bordas cresce com a aproximação de um portal (e some quando não há nenhum perto) */
+.brilho {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: calc(var(--aproximacao) * 0.9);
+  background: radial-gradient(ellipse 70% 70% at 50% 50%, transparent 55%, rgba(103, 232, 249, 0.32) 100%);
+  transition: opacity 0.2s linear;
+}
+
+.palco[data-viagem='entrando'] .brilho,
+.palco[data-viagem='saindo'] .brilho,
+.palco[data-viagem='saltando'] .brilho {
+  opacity: 1;
+  background: radial-gradient(circle at 50% 50%, rgba(234, 243, 255, 0.18) 0%, transparent 55%);
+}
+
+.anelDoPortal {
+  position: absolute;
+  z-index: 5;
+  left: var(--px);
+  top: var(--py);
+  width: var(--pd);
+  height: var(--pd);
+  transform: translate(-50%, -50%) rotate(calc(var(--aproximacao) * 60deg));
+  background: url('/painel/universo/portal-anel.webp') center / contain no-repeat;
+  mix-blend-mode: screen;
+  opacity: calc(var(--aproximacao) * 1.1);
+  pointer-events: none;
+}
+
+.palco[data-viagem='entrando'] .anelDoPortal,
+.palco[data-viagem='saindo'] .anelDoPortal {
+  opacity: 0;
+}
+
+/* o véu da passagem: a nebulosa gira e cobre a tela no meio da viagem (a parábola de --viagem: 0, 1, 0) */
+.veu {
+  position: absolute;
+  z-index: 6;
+  inset: -12%;
+  background: url('/painel/universo/nebulosa-passagem.webp') center / cover no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(calc(var(--viagem) * 50deg)) scale(calc(1.1 + var(--viagem) * 0.5));
+}
+
+.palco:not([data-viagem='parado']) .veu {
+  opacity: calc(var(--viagem) * (1 - var(--viagem)) * 3.6);
+}
+
+.barra {
+  margin-bottom: 0.6rem;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: min(420px, 100%);
+}
+
+.ambientes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ambiente,
+.pequeno {
+  min-height: 34px;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(174, 185, 202, 0.4);
+  background: rgba(6, 10, 18, 0.92);
+  color: #c4d0e2;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.ambiente[aria-pressed='true'] {
+  color: #eaf3ff;
+  border-color: #67e8f9;
+  background: rgba(20, 38, 54, 0.95);
+}
+
+.ambiente:hover:not(:disabled),
+.pequeno:hover,
+.ambiente:focus-visible,
+.pequeno:focus-visible {
+  color: #eaf3ff;
+  border-color: #eaf3ff;
+  outline: none;
+}
+
+.ambiente:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.busca {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 0.8rem;
+  border-radius: 12px;
+  border: 1px solid rgba(174, 185, 202, 0.35);
+  background: rgba(6, 10, 18, 0.92);
+  color: #eaf3ff;
+  font: inherit;
+  font-size: 0.82rem;
+  backdrop-filter: blur(8px);
+}
+
+.busca::placeholder {
+  color: #7c8aa0;
+}
+
+.portais {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: min(30vh, 220px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+}
+
+.portais button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0.4rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(174, 185, 202, 0.25);
+  background: rgba(6, 10, 18, 0.92);
+  color: #eaf3ff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.portais button b {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.portais button span {
+  font-size: 0.74rem;
+  color: #8fa0b8;
+}
+
+.portais button:hover:not(:disabled),
+.portais button:focus-visible {
+  border-color: #67e8f9;
+  outline: none;
+}
+
+.voltar {
+  position: absolute;
+  z-index: 7;
+  top: 0.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 34px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(103, 232, 249, 0.5);
+  background: rgba(6, 18, 28, 0.92);
+  color: #eaf3ff;
+  font-family: var(--font-display, inherit);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-stretch: 108%;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.voltar:hover,
+.voltar:focus-visible {
+  border-color: #eaf3ff;
+  outline: none;
+}
+
+/* o cartão de foco do portal: só existe enquanto o zoom traz um portal para o centro */
+.foco {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: 1.1rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: min(560px, calc(100% - 1.6rem));
+  padding: 0.7rem 0.9rem;
+  border-radius: 16px;
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  background: rgba(5, 8, 14, 0.94);
+  color: #d4deec;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+}
+
+.foco > div {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.foco strong {
+  font-family: var(--font-display, inherit);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: #eaf3ff;
+}
+
+.foco span {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #9fb0c6;
+}
+
+.foco button {
+  min-height: 36px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid #67e8f9;
+  background: rgba(14, 40, 54, 0.95);
+  color: #eaf3ff;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.foco button:hover,
+.foco button:focus-visible {
+  background: rgba(30, 80, 100, 0.95);
+  outline: none;
+}
+
+/* o anel que enche conforme o portal se aproxima */
+.anel {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: conic-gradient(#67e8f9 calc(var(--p) * 360deg), rgba(174, 185, 202, 0.2) 0);
+  -webkit-mask: radial-gradient(circle, transparent 11px, #000 12px);
+  mask: radial-gradient(circle, transparent 11px, #000 12px);
+}
+
+.lendo {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #8fa0b8;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .palco {
+    height: clamp(460px, 74vh, 700px);
+  }
+
+  .voltar {
+    top: auto;
+    bottom: 0.8rem;
+    left: 0.8rem;
+    transform: none;
+  }
+
+  .foco {
+    bottom: 3.6rem;
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brilho {
+    transition: none;
+  }
+
+  .veu,
+  .anelDoPortal {
+    transform: translate(-50%, -50%);
+    opacity: 0 !important;
+  }
+
+  .veu {
+    transform: none;
+  }
+}

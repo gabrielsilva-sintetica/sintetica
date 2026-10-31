@@ -9,7 +9,8 @@ Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 | `fonte_quadrada.py` | original do GPT (fundo preto, resolução cheia) → fonte 1080 para o Grok + imagem parada transparente + máscara do corpo, com o mesmo enquadramento; tira fragmentos soltos; `--disco` / `--sem-disco` separam peças da mesma folha |
 | `alfa.sh` | loop de fundo preto (Grok, Veo) → WebM VP9 com alfa de verdade; máscara de limpeza e máscara do corpo opcionais |
 | `maior_objeto.py` | mantém só o maior objeto de uma imagem já pronta (tira lasca de peça vizinha) e grava a máscara para o vídeo |
-| `gerar_ceu_camadas.py` | céu da galáxia em três camadas emendáveis (poeira, nebulosa, partículas) gerado por código, para a paralaxe do `CeuDaGalaxia` (Antigravity, rodada 2) |
+| `gerar_ceu_camadas.py` | céu da galáxia em três camadas emendáveis (poeira, nebulosa, partículas) gerado por código, (Antigravity, rodada 2; a galáxia agora usa o céu em vetor `features/agentes/frota/ceu.ts`, estas imagens seguem na tela Comercial) |
+| `asteroides.py` | folha 3x3 de asteroides do Gemini Pro (fundo preto) → 9 peças WebP com alfa de verdade (silhueta, não luminância: a rocha é escura) + versões de 256 px, para o cinturão da galáxia (`CinturaoDeAsteroides.tsx`) |
 | `musica_lyria.py` | trilhas da plataforma geradas no Gemini (Lyria RealTime, plano gratuito): `python scripts/pecas/musica_lyria.py <trilha> <saida.wav> [segundos]`, trilhas em `TRILHAS` |
 | `trilha.sh` | WAV gerado → faixa AAC nivelada em −20 LUFS; `--loop` faz o fim se fundir no começo (tema da galáxia) |
 | `brandbook.py` | desenha a folha da marca do Vega (`docs/marca/brandbook-referencia.png`) que vai anexada nos pedidos ao GPT |

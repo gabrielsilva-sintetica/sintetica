@@ -30,7 +30,7 @@ const aceita = (n: string, v: unknown) => ferr(n).schema.safeParse(v).success;
 
 describe("C2: ferramentas de clientes e CRM", () => {
   it("entram no fim do catálogo, na ordem, e têm executar (nenhuma pede confirmação)", () => {
-    const todas = ferramentasParaApi().map((t) => t.name);
+    const todas = ferramentasParaApi().map((t) => t.name).filter((n) => n !== "pedir_a_vps");
     assert.deepEqual(todas.slice(-33, -26), NOVAS);
     assert.equal(todas.length, 72);
     for (const n of NOVAS) assert.equal(typeof ferr(n).executar, "function", n);
