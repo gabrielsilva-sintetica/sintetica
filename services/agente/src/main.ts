@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { RenovadorDeCache } from "./cache.ts";
+import { digitalDoPrefixo, RenovadorDeCache } from "./cache.ts";
 import { blocosDeSistema, LAYERS } from "./camadas.ts";
 import { prefixoDoDistilla } from "./distilla/laco.ts";
 import { FERRAMENTAS } from "./loop.ts";
@@ -58,6 +58,8 @@ servidor.listen(config.port, "0.0.0.0", () => {
     porta: config.port,
     base_chars: base.length,
     base_sha: baseSha,
+    // digital das ferramentas do prefixo (sem as adiadas): mudou entre dois boots = a próxima conversa grava a BASE de novo
+    ferramentas_sha: digitalDoPrefixo({ model: "", system: [], tools: FERRAMENTAS }),
     teto_usd: config.costCeilingUsd,
     cache_ttl: config.cacheTtl,
     distilla: distilla ? { base_chars: distilla.base.length, pedacos: distilla.conhecimento.pedacos.length } : "ausente",
