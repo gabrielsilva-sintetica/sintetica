@@ -52,10 +52,17 @@ Tudo em `features/agentes/frota/galaxia.ts` (`montarGalaxia`):
 ## Para a VPS (pedidos que o controle enfileira para o Claude e o Antigravity da VPS)
 Cada pedido sai de branch própria cortada da `main` (`vps/galaxia-<nome>`), testa na VPS (receita do Spider §7.5) e publica por push na `main` depois de `git merge origin/main`. A arte da galáxia é do chat "Galáxia: acabamento": nenhum pedido aqui reescreve as peças dele. Briefs no PromptLens, do geral ao particular, fechando com o que evitar.
 
-1. **Antigravity: sinal de estado na doca das estações de serviço.**
+1. **Antigravity: sinal de estado na doca das estações de serviço.** *(concluído na branch `vps/galaxia-doca-estado`, 2026-10-31)*
    - Brief: painel espacial interno da Sintetica; galáxia `/`; as 5 estações de serviço em volta da sede; hoje a doca só muda de âmbar para vermelho. Desenhar três estados da luz da doca (ok, degradado, caído) e um pulso curto quando a verificação chega (`verificadoEm` muda), em SVG/CSS no `DocaDeNaves.tsx`; leitura em 375 px; desligado com `prefers-reduced-motion`.
    - Evitar: texto fixo no desenho, mexer nas imagens `estacao-servico-*.webp`, cor fora da paleta de `packages/ui`.
-   - Arquivos: `features/agentes/frota/DocaDeNaves.tsx`, `galaxia.module.css`.
+   - Arquivos: `features/agentes/frota/DocaDeNaves.tsx`, `galaxia.module.css`, `features/agentes/frota/GalaxiaDaFrota.tsx`, `tests/unit/galaxia-antigravity.test.tsx`.
+   - O que foi feito:
+     - `DocaDeNaves.tsx` ganhou `estado` (`'ok' | 'degraded' | 'down' | 'unknown' | 'degradado' | 'caido'`) e `verificadoEm` (`string | null`), mantendo `alerta` compatível (`resolverEstadoDaDoca`).
+     - Três estados desenhados por cor (somente tokens de `packages/ui/src/styles/tokens.css`: `#34d399` `--ok`, `#ffcf70` `--spider-solda` / `#c9a38a` `--warm`, `#f87171` `--danger`, `#eaf3ff` `--spider-hi`, `#6b7789` `--spider-lo`, `#11151c` `--spider-ink`, `#0a0a0c` `--bg-surface`, `#000000` `--bg-main`) e por forma geométrica sem texto fixo: `ok` (barra contínua e faróis circulares com anel duplo estável), `degraded` (barra tracejada e faróis em losango com cadência `.docaLuzDegradada`), `down` (porta trancada em `0`, trava em `X` sobre as folhas e faróis de alerta duplo `.docaLuzCaida`).
+     - Leitura em 375 px (`longe` com raio mínimo em pixels de tela via `1 / nivel.pxPorUnidade`): anel + núcleo circular em `ok`, anel tracejado + losango em `degraded`, anel + `X` em `down`.
+     - Pulso curto (`850 ms`, `.docaPulsoVerificacao` / `.docaPulsoOnda`) disparado quando `verificadoEm` muda, desligado em `prefers-reduced-motion: reduce` (no hook e no CSS).
+     - `GalaxiaDaFrota.tsx` passa `estado={estado?.status}` e `verificadoEm={estado?.verificadoEm}` para a doca de cada uma das 5 estações de serviço da sede.
+   - Resultado dos testes na VPS: `npx vitest run tests/unit/galaxia-antigravity.test.tsx tests/unit/galaxia-posicoes.test.ts tests/unit/galaxia-polimento.test.ts tests/unit/galaxia-controles.test.tsx tests/unit/frota.test.tsx tests/unit/pecas-visuais.test.tsx` (111 testes passando) e `npx tsc --noEmit` (0 erros).
 2. **Claude: teste unitário das estações e dos portos.**
    - Brief: `posicaoDosServicos` (anel parado, começa no alto, sentido horário), `duracaoDoCicloDoServico` (7 s + latência/60, teto 30, 12 s sem latência) e `montarRotas` (um porto por planeta, na média das direções dos emissores; emissor mais perto puxa o porto para ~metade do caminho) ainda não têm teste. Acrescentar em `tests/unit/galaxia-posicoes.test.ts`, sem rede.
    - Evitar: `Math.random`, depender do relógio.

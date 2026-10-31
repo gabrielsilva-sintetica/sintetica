@@ -1890,3 +1890,83 @@ video.videoLoop {
     animation: none;
   }
 }
+
+/* Doca de naves: três estados da luz (ok, degradado, caído) e pulso curto quando a verificação chega (`verificadoEm` muda) */
+.doca {
+  pointer-events: none;
+}
+.docaLuzOk {
+  opacity: 0.96;
+}
+.docaLuzDegradada {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: docaDegradada 1.8s ease-in-out infinite;
+}
+.docaLuzCaida {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: docaCaida 1.1s ease-in-out infinite;
+}
+.docaPulsoVerificacao {
+  pointer-events: none;
+}
+.docaPulsoOnda {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: docaPulsoChegada 0.8s var(--easing-fluid) forwards;
+}
+.docaPulsoOndaInterna {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: docaPulsoInterno 0.65s var(--easing-fluid) forwards;
+}
+@keyframes docaDegradada {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+@keyframes docaCaida {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes docaPulsoChegada {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+@keyframes docaPulsoInterno {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docaLuzDegradada,
+  .docaLuzCaida,
+  .docaPulsoOnda,
+  .docaPulsoOndaInterna {
+    animation: none;
+  }
+  .docaPulsoVerificacao {
+    display: none;
+  }
+}

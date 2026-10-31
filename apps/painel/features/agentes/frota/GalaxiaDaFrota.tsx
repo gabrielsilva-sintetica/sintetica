@@ -545,7 +545,18 @@ function SedeDaSintetica({
                 {sv.nome}
               </Rotulo>
             </g>
-            {boca ? <DocaDeNaves id={idServico} x={boca.x} y={boca.y} largura={boca.largura} ang={90} alerta={caido} /> : null}
+            {boca ? (
+              <DocaDeNaves
+                id={idServico}
+                x={boca.x}
+                y={boca.y}
+                largura={boca.largura}
+                ang={90}
+                alerta={caido}
+                estado={estado?.status}
+                verificadoEm={estado?.verificadoEm}
+              />
+            ) : null}
             <DocaDeNaves id={idSede} x={dockSede.x} y={dockSede.y} largura={LARGURA_DA_DOCA_DO_BORDO} ang={dockSede.ang} />
             {estado && estado.status !== 'down' ? (
               <NaveNaRota
