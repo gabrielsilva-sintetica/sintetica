@@ -1,0 +1,54 @@
+/* O visual padrão do grupo retrátil do motor (o mesmo do mapa do Spider, que passa as próprias classes). */
+.retratil {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.estatico {
+  position: relative;
+  z-index: auto;
+  align-items: stretch;
+}
+
+.retratilCorpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.alca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 32px;
+  padding: 0 0.8rem 0 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(174, 185, 202, 0.4);
+  background: rgba(6, 10, 18, 0.92);
+  color: #c4d0e2;
+  font-family: var(--font-display, inherit);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-stretch: 108%;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.alca:hover,
+.alca:focus-visible {
+  color: #eaf3ff;
+  border-color: #eaf3ff;
+  outline: none;
+}
+
+.seta {
+  font-size: 0.8rem;
+  color: #67e8f9;
+}

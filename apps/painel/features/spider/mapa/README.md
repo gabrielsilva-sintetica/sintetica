@@ -14,7 +14,6 @@ O mapa ao vivo da página `/spider`: zoom de 0,06× a 10×, empresas e projetos 
 | `narrativa.ts` | casa o mapa com a galáxia: a peça da galáxia de cada camada (Sol, estação, cruzador, drone, estaleiro ou fundição, satélite) vai no núcleo do painel circular; cada projeto mostra o planeta que tem na galáxia |
 | `mudancas.ts` | o que MUDOU de verdade entre duas leituras (tarefa que trocou de situação ou andou 10 pontos, nó que ficou preso ou voltou): é o que manda as aranhas |
 | `proximidade.ts` | o corpo (ou a estação, ou o cluster) mais perto do centro da tela abre o painel e o rádio sem clique |
-| `viagem-minima.ts` | o hiperespaço mínimo da viagem para a galáxia (o chat Transições entrega o definitivo) |
 | `radio-mapa.ts` | cada fala de uma transmissão vira um pulso entre as aranhas que se falam |
 | `useDadosDoMapa.ts` | `GET tasks` (30 s) e `GET clients` (2 min) |
 | `useRadioDoMapa.ts` | transmissões dos projetos mais ativos e do Vega (`lib/radio.ts`), a cada 90 s |
