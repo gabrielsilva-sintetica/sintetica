@@ -1,0 +1,30 @@
+# Visualizações criativas no celular — auditoria e correções (2026-10-30)
+
+Pedido do Gabriel: "Garanta que todas as visualizações criativas que temos na plataforma funcionem no mobile também! Vai auditorando elas todas por favor".
+
+Método: painel local (Next dev) lendo a API real em modo só leitura (espelho local), emulação de 375×812 (celular) e 768×1024 (tablet); em cada tela, medidor de estouro horizontal (`scrollWidth`, elementos fora da viewport sem rolagem própria), alvos de toque pequenos, texto miúdo, e capturas rolando até o desenho.
+
+## Quadro das visualizações
+
+| Visualização | Onde | Celular | O que foi feito |
+|---|---|---|---|
+| Galáxia da frota | `/` | retrato próprio (viewBox 720×1000), toque, pinça | **Nome de planeta cortado** (Áurea no topo, IOCUS na borda direita) corrigido: o planeta entra o bastante para o nome caber (`manterONomeNoQuadro`, `galaxia.ts`); testes novos |
+| Mapa do Spider | `/spider` | canvas com HUD sobre o desenho | **Controles cobriam ~40% do mapa** (chips em várias linhas, minimapa sobre a busca, legenda): no celular o minimapa some, as faixas de camadas e de situação viram uma linha que rola de lado, alvos de 36–40 px |
+| Núcleo do Vega | `/vega` | nós da órbita saíam da seção ("Code", "API do…" cortados) | abaixo de 560 px os nós vão para uma fileira sob o logotipo (`VegaNucleo.tsx`) |
+| Mapa A2A | `/vega?aba=conexoes`, `/conexoes` | diagrama de 760 px rolando de lado, começando no canto vazio | abre centralizado no Vega e na infraestrutura (`VegaMapaA2A.tsx`) |
+| Central de comando (mapa da operação) | `/comando` | pilha vertical, sem estouro | rótulos de 8,5 px sobem para 10,5 px |
+| Painel do projeto na galáxia | `/` | gaveta de baixo | idade do agente 8,5 px → 10,5 px |
+| Cabeçalho do painel | todas | "Centro de comando" quebrava em 3 linhas | nome da tela numa linha só, com reticências (`AppShell.tsx`) |
+| Edwin (gravador) | `/edwin` | cabe e funciona | nada |
+| Carta comercial | `/clientes/comercial` | retrato próprio, pinça | sem estouro; os botões de zoom ficam sobre a linha "Fechado" na parte de baixo (não corrigido) |
+| Conversa / roteamento | `/chat` | cabe | nada |
+| Carteira, Workers, VMs, Projetos, Tarefas, Execuções | idem | sem estouro horizontal | nada |
+
+## Achados que não são desta mudança
+- `@painel/vega` não exporta o `DistillaMarca` (a pasta `src/distilla` existe, o `index.ts` não a reexporta): `SubagenteCard` quebra e 2 testes de `chat-distilla` falham.
+- `sem-mock-fora-da-demonstracao.test.ts` não conhece a página `/spider` (lista de telas desatualizada).
+- Avisos de console antigos: `<svg height="auto">` e o atributo `arrastando` passado a um elemento DOM.
+- Botões "Detalhes" de Conexões têm 27 px de altura.
+
+## Como repetir
+Subir `next dev` com `PAINEL_API_URL` apontando para um espelho local só de leitura (GET repassado ao Fly com a chave interna; login local), emular 375 e 768 e rodar o medidor de estouro em cada rota.
