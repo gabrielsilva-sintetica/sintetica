@@ -150,3 +150,14 @@ O `spider_ciclo` roda dentro da `painel-api` que tem o agendador ligado. Fly: `f
 
 ### 7.4 Mudar uma função SQL de produção com prova antes (mesma memória)
 Medir o efeito dentro de transação desfeita na VPS: arquivo `.sql` com `begin; \i /tmp/m.sql; select ...; rollback;` e `psql "$PAINEL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f` (variável em `~/.sintetica/vps-db-direta.env`). Deu o número antes e depois (ruído de `ritual_sem_md_de_execucao`: 6 → 0) sem gravar nada. Aplicar de verdade é o `supabase db push --db-url`, que o modo automático pode negar: pedir o sim do Gabriel com o comando pronto.
+
+### 7.5 Conferir uma branch do painel com dado real, sem compilar no computador do Gabriel (memória `2026-10-31--claude-code--galaxia-posicoes-conexoes.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Clone próprio na VPS | `git clone --depth 1 -b <branch> "$(git -C ~/build/sintetica remote get-url origin)" ~/build/<frente>`; atualizar com `git fetch --depth 1 origin <branch> && git reset --hard FETCH_HEAD` | `git pull` falha em clone raso; não usar o `~/build/sintetica` (o `construir-app` faz `reset --hard` nele) |
+| Instalar e testar | `npm ci` na raiz; em `apps/painel`: `npm run typecheck`, `npx vitest run`, `PAINEL_API_URL=http://127.0.0.1:19400 npx next build` | o repositório é **npm** (`package-lock.json`): `pnpm --frozen-lockfile` falha sem lockfile |
+| Dado real só-leitura | espelho no computador (`api-espelho.mjs` da frente, porta 19400: GET repassado ao Fly com `PAINEL_INTERNAL_KEY` de `~/.sintetica/painel-prod.env`, escrita volta 204, login local aceito) | porta 19400 ocupada = já há um espelho de pé; serve igual |
+| Servir e abrir | `ssh -i ~/.ssh/sintetica_vps -L 3150:127.0.0.1:3150 -R 19400:127.0.0.1:19400 sintetica@187.41.108.43 'cd ~/build/<frente>/apps/painel && PAINEL_API_URL=http://127.0.0.1:19400 npx next start -H 127.0.0.1 -p 3150'`; no navegador do app, `http://localhost:3150`, `fetch('/api/auth/login', …)` com usuário de teste | sem `-R` o Next da VPS não acha o espelho e a galáxia fica vazia |
+| Medir estouro | em 375 e 768: elementos com caixa fora de `clientWidth` sem ancestral com `overflow-x` que os recorte, e `scrollWidth` do documento; esperar os corpos carregarem (`[data-corpo]` > 0) antes de medir | medir cedo dá zero falso (galáxia ainda vazia) |
+| Publicar | `git fetch && git merge origin/main`; se a main mexeu em `apps/painel`, refazer tsc e `next build` na VPS; `git push origin HEAD:main`; Vercel pela API (`/v6/deployments`, `/v13/deployments/<uid>`) até `READY` | build da Vercel com erro trava todos os chats |
+| Encerrar | `pkill -f "next start -H 127.0.0.1 -p 3150"` na VPS | — |

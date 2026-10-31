@@ -122,6 +122,15 @@ escura) e outro de "ar" na borda. A textura só entra no DOM quando a opacidade 
 Escolha da textura por `hash` da chave (estável, nada sorteado) ou por arquivo próprio do projeto. Textura para máscara redonda:
 pedir ao gerador "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere"; senão sai um globo recortado.
 
+## 12. Movimento que conta um dado real (naves das estações de serviço)
+Receita da galáxia (`features/agentes/frota/useConexoesDosServicos.ts` e `SedeDaSintetica` em `GalaxiaDaFrota.tsx`): o hook
+lê o estado de cada serviço (`GET connections`) a cada 60 s e a animação traduz o dado, sem sorteio: existe e não caiu = a nave
+voa; ciclo = `min(30, 7 + latência_ms / 60)` s (resposta lenta = nave lenta); degradado ou caído = a doca acende vermelha;
+sem verificação = porta fechada, nada se move. O `<title>` do corpo diz o porquê em texto ("Conexão ok · 39 ms"), então nada
+de rótulo fixo no desenho. Corpos que têm doca ficam **parados** no anel (posição por índice, começando no alto, sentido horário):
+órbita girando arrastaria doca e nave. Várias naves para o mesmo destino chegam num porto só, posto na média das direções de
+origem, em vez de um porto por rota empilhado. `prefers-reduced-motion` para as naves (`parada`).
+
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## Conceitos do índice
 
