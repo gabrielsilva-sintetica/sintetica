@@ -1,7 +1,7 @@
 # Log do job `wan-teste`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `b7c5556b-b4f2-48e1-a631-c3fbe6bbb545`  ·  **Duração:** 0 min 6 s  ·  **Batimentos:** 0
+- **Execução (run_id):** `b7c5556b-b4f2-48e1-a631-c3fbe6bbb545`  ·  **Duração:** 5 min 7 s  ·  **Batimentos:** 1
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/videos-gratis-wan-1cdfbf`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
 - **Itens concluídos agora:** 0
@@ -9,4 +9,39 @@
 
 ## Últimas linhas da saída
 ```text
+
+Loading weights:   0%|          | 0/242 [00:00<?, ?it/s]
+Loading weights:  21%|██▏       | 52/242 [00:00<00:00, 519.91it/s]
+Loading weights:  43%|████▎     | 104/242 [00:00<00:00, 489.27it/s]
+Loading weights:  64%|██████▎   | 154/242 [00:00<00:00, 457.02it/s]
+Loading weights:  86%|████████▌ | 208/242 [00:00<00:00, 479.22it/s]
+Loading weights: 100%|██████████| 242/242 [00:00<00:00, 501.38it/s]
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+The config attributes {'clip_output': False} were passed to AutoencoderKLWan, but are not expected and will be ignored. Please verify your config.json configuration file.
+
+Loading pipeline components...:   0%|          | 0/4 [00:00<?, ?it/s]
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s][A
+
+Loading checkpoint shards:  20%|██        | 1/5 [00:03<00:15,  3.98s/it][A
+
+Loading checkpoint shards:  40%|████      | 2/5 [00:07<00:11,  3.94s/it][A
+
+Loading checkpoint shards:  60%|██████    | 3/5 [00:08<00:04,  2.44s/it][A
+
+Loading checkpoint shards:  80%|████████  | 4/5 [00:12<00:03,  3.07s/it][A
+Loading checkpoint shards: 100%|██████████| 5/5 [00:12<00:00,  2.53s/it]
+
+Loading pipeline components...:  25%|██▌       | 1/4 [00:12<00:38, 12.78s/it]
+Loading pipeline components...: 100%|██████████| 4/4 [00:14<00:00,  2.93s/it]
+Loading pipeline components...: 100%|██████████| 4/4 [00:14<00:00,  3.67s/it]
+
+  0%|          | 0/25 [00:00<?, ?it/s]
+  4%|▍         | 1/25 [00:33<13:28, 33.69s/it]
+  8%|▊         | 2/25 [01:08<13:10, 34.39s/it]
+ 12%|█▏        | 3/25 [01:40<12:11, 33.25s/it]
+ 16%|█▌        | 4/25 [02:12<11:26, 32.71s/it]
+ 20%|██        | 5/25 [02:45<10:58, 32.91s/it]
 ```
