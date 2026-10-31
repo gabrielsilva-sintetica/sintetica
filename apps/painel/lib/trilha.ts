@@ -123,7 +123,35 @@ function anotarNoHistorico(id: string, agora: number = Date.now()): void {
   }
 }
 
+/**
+ * Nível da música (0–1) a partir dos bytes do AnalyserNode (`getByteFrequencyData`), olhando só os graves e médios
+ * baixos, onde mora a batida. `pico` é a referência que se adapta ao volume da faixa (sobe na hora, desce devagar), de
+ * modo que `--batida` use a faixa toda de 0 a 1 mesmo com o volume baixo. Devolve o nível e o novo pico.
+ */
+export function nivelDaBatida(bytes: ArrayLike<number>, pico: number): { nivel: number; pico: number } {
+  const n = Math.min(bytes.length, 24);
+  if (n === 0) return { nivel: 0, pico };
+  let soma = 0;
+  for (let i = 0; i < n; i++) soma += bytes[i]! / 255;
+  const media = soma / n;
+  const novoPico = Math.max(0.12, media, pico * 0.995);
+  return { nivel: Math.max(0, Math.min(1, media / novoPico)), pico: novoPico };
+}
+
+function movimentoReduzido(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function escreverBatida(v: number): void {
+  if (typeof document !== 'undefined') document.documentElement.style.setProperty('--batida', v.toFixed(2));
+}
+
 class Trilha {
+  private analisador: AnalyserNode | null = null;
+  private bytes: Uint8Array<ArrayBuffer> | null = null;
+  private fontes = new WeakMap<HTMLAudioElement, MediaElementAudioSourceNode>();
+  private laco = 0;
+  private pico = 0.3;
   private tocando: HTMLAudioElement | null = null;
   private faixa: Faixa | null = null;
   private area: AreaDaTrilha = AREA_GERAL;
@@ -141,6 +169,7 @@ class Trilha {
     f.frequency.setTargetAtTime(frequenciaDoFiltro(progresso), this.ctx.currentTime, 0.25);
   }
 
+  /** Cadeia única: faixa → passa-baixa → AnalyserNode (batida) → saída. */
   private prepararFiltro(): void {
     if (this.ctx || typeof AudioContext === 'undefined') return;
     try {
@@ -149,7 +178,19 @@ class Trilha {
       this.filtro.type = 'lowpass';
       this.filtro.Q.value = 0.8;
       this.filtro.frequency.value = CORTE_ABERTO_HZ;
-      this.filtro.connect(this.ctx.destination);
+      try {
+        this.analisador = this.ctx.createAnalyser();
+        this.analisador.fftSize = 256;
+        this.analisador.smoothingTimeConstant = 0.6;
+        this.bytes = new Uint8Array(this.analisador.frequencyBinCount);
+        this.filtro.connect(this.analisador);
+        this.analisador.connect(this.ctx.destination);
+      } catch {
+        // sem análise, --batida fica em 0; o filtro segue direto na saída
+        this.analisador = null;
+        this.bytes = null;
+        this.filtro.connect(this.ctx.destination);
+      }
     } catch {
       this.ctx = null;
       this.filtro = null;
@@ -191,6 +232,26 @@ class Trilha {
     this.aplicar();
   }
 
+  private iniciarBatida(): void {
+    if (this.laco || !this.analisador || !this.bytes || movimentoReduzido()) return;
+    const analisador = this.analisador;
+    const bytes = this.bytes;
+    const passo = () => {
+      if (movimentoReduzido() || !this.tocando || this.tocando.paused) {
+        this.laco = 0;
+        escreverBatida(0);
+        return;
+      }
+      void this.ctx?.resume();
+      analisador.getByteFrequencyData(bytes);
+      const r = nivelDaBatida(bytes, this.pico);
+      this.pico = r.pico;
+      escreverBatida(r.nivel);
+      this.laco = requestAnimationFrame(passo);
+    };
+    this.laco = requestAnimationFrame(passo);
+  }
+
   /** A área da tela mudou: se a faixa tocando não é de uma família dela, entra outra, em transição suave. */
   definirArea(area: AreaDaTrilha): void {
     if (area.nome === this.area.nome && this.faixa) return;
@@ -210,6 +271,7 @@ class Trilha {
       this.desvanecer(this.tocando, () => undefined);
       this.tocando = null;
       this.faixa = null;
+      escreverBatida(0);
     }
     this.avisar();
   }
@@ -251,7 +313,9 @@ class Trilha {
     novo.src = faixa.arquivo;
     if (this.ctx && this.filtro) {
       try {
-        this.ctx.createMediaElementSource(novo).connect(this.filtro);
+        const fonte = this.ctx.createMediaElementSource(novo);
+        fonte.connect(this.filtro);
+        this.fontes.set(novo, fonte);
       } catch {
         // sem o filtro, a faixa toca direto
       }
@@ -270,7 +334,10 @@ class Trilha {
     this.tocando = novo;
     this.faixa = faixa;
     void novo.play().then(
-      () => this.subir(novo),
+      () => {
+        this.subir(novo);
+        this.iniciarBatida();
+      },
       () => undefined,
     );
     this.desvanecer(antigo, () => undefined);
@@ -300,6 +367,11 @@ class Trilha {
       else {
         a.pause();
         a.src = '';
+        try {
+          this.fontes.get(a)?.disconnect();
+        } catch {
+          // já solta
+        }
         fim();
       }
     };
