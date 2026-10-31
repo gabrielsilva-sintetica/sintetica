@@ -105,3 +105,12 @@ O Gabriel pediu que gerar aplicativos e executáveis (APK, instalador do Windows
 5. Receita replicável (31/10, chat App Android): mudar o casco → subir `versao` em `apps/android/versao.properties` se mudou o contrato → push na `main` → o timer sobe o `build` sozinho e publica → conferir sem login: `curl <painel>/painel/app/android.json` (build novo), `sha256sum` do APK servido igual ao do JSON, `curl <painel>/app-config.json` (`apps.android`). O botão "Baixar APK" se confere na tela de login com user agent Android (375): o cartão aparece sem sessão. Contrato comum Windows/Android: `docs/integracoes/app-desktop-e-mobile.md` (qualquer mudança de nome ou deep link vale para os dois cascos).
 
 Falhas desta execução (para o catálogo): `sdkmanager --licenses` com `yes |` pelo PowerShell não aceita (a entrada some): usar redirecionamento de arquivo (`< yes.txt`) ou o Bash; `adb install` no emulador dá `INSTALL_FAILED_VERIFICATION_FAILURE` até `settings put global package_verifier_enable 0`; `adb exec-out screencap` pelo PowerShell corrompe o PNG (usar Bash); `ComponentActivity.onRequestPermissionsResult` pede `Array<String>`, não `Array<out String>`.
+
+## 6. Peças de arte pelo navegador: receita da galáxia (31/10/2026)
+Método completo em `docs/integracoes/metodos-pecas-e-visualizacoes.md`; descritor de cada peça em `assets-src/<frente>/*.json`.
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Prompt | mini PromptLens de 8 blocos em linha única; o SUBJECT vem do dado real do projeto (`contexto/projetos/*.md`) e o porquê fica no descritor | textura para máscara redonda saiu globo com a Terra reconhecível: pedir "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere" |
+| Gerar | Gemini Pro no navegador, 2048 px, botão "Download full size image" → `~/Downloads` | conta nova do Claude: o navegador do app abre o Gemini sem login (o Gabriel entra uma vez); Enter não envia, clicar no botão |
+| Tratar | `scripts/pecas/<peça>.py --previa` (WebP 1536 + mini 256; prévia no círculo ou sobre magenta) | originais fora do Git em `C:/dev/_painel_assets_originais/<frente>/` |
+| Conferir | dev server local do worktree em 1440 e 375, depois push na main | build da Vercel com erro trava todos os chats: `tsc --noEmit` antes |
