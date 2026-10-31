@@ -707,7 +707,7 @@ async fn abrir_bloco_do_vega(
         // o bloco vai para a fila da VPS (nunca para o Vega): o id é do pedido, não de conversa
         Ok(pedido_id) => {
             let _ = usuario;
-            chamar(state, "edwin_block_update", json!({ "id": bid, "status": "executando", "result": { "na_fila": true, "pedido_vps": pedido_id } }))
+            chamar(state, "edwin_block_update", json!({ "id": bid, "status": "executando", "result": { "na_fila": false, "na_vps": true, "pedido_vps": pedido_id } }))
                 .await
                 .ok();
             json!({ "id": bid, "status": "executando", "pedido_vps": pedido_id })
