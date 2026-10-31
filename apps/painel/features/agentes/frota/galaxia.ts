@@ -92,16 +92,28 @@ export interface Servico {
   nome: string;
   papel: string;
   peca: IdDaPeca;
+  /** o `slug` da conexão real deste serviço (GET connections): estado e latência da última verificação */
+  conexao: string;
 }
 const TODOS_OS_SERVICOS: Servico[] = [
-  { id: 'supabase', nome: 'Supabase', papel: 'Banco de dados do painel, da frota e do Vega', peca: 'servico-supabase' as IdDaPeca },
-  { id: 'fly', nome: 'Fly.io', papel: 'API do painel e o Vega rodando', peca: 'servico-flydotio' as IdDaPeca },
-  { id: 'vercel', nome: 'Vercel', papel: 'A tela do painel publicada', peca: 'servico-vercel' as IdDaPeca },
-  { id: 'github', nome: 'GitHub', papel: 'O código do painel e dos agentes', peca: 'servico-github' as IdDaPeca },
-  { id: 'drive', nome: 'Google Drive', papel: 'Pastas e arquivos dos clientes', peca: 'servico-googledrive' as IdDaPeca },
+  { id: 'supabase', nome: 'Supabase', papel: 'Banco de dados do painel, da frota e do Vega', peca: 'estacao-servico-supabase' as IdDaPeca, conexao: 'supabase' },
+  { id: 'fly', nome: 'Fly.io', papel: 'API do painel e o Vega rodando', peca: 'estacao-servico-fly' as IdDaPeca, conexao: 'fly' },
+  { id: 'vercel', nome: 'Vercel', papel: 'A tela do painel publicada', peca: 'estacao-servico-vercel' as IdDaPeca, conexao: 'vercel' },
+  { id: 'github', nome: 'GitHub', papel: 'O código do painel e dos agentes', peca: 'estacao-servico-github' as IdDaPeca, conexao: 'github' },
+  { id: 'drive', nome: 'Google Drive', papel: 'Pastas e arquivos dos clientes', peca: 'estacao-servico-googledrive' as IdDaPeca, conexao: 'google-drive' },
 ];
 /** Só os módulos que já têm peça no catálogo. */
 export const SERVICOS: Servico[] = TODOS_OS_SERVICOS.filter((sv) => sv.peca in PECAS);
+/** Tamanho (do corpo) de cada estação de serviço em volta da sede. */
+export const TAMANHO_DO_SERVICO = 46;
+
+/** Onde cada estação de serviço fica em volta da sede: o anel começa no alto e segue no sentido horário, parado (docas e naves ficam no lugar). */
+export function posicaoDosServicos(sede: { x: number; y: number; orbitaDosServicos: number }): { servico: Servico; x: number; y: number }[] {
+  return SERVICOS.map((servico, i) => {
+    const ang = (-90 + (360 / SERVICOS.length) * i) * GRAU;
+    return { servico, x: sede.x + Math.cos(ang) * sede.orbitaDosServicos, y: sede.y + Math.sin(ang) * sede.orbitaDosServicos };
+  });
+}
 
 export interface Sede {
   chave: string;
@@ -781,19 +793,21 @@ function cinturaoDosEspecialistas(
 /** A sede no canto de baixo à direita (longe dos planetas): os módulos de serviço perto e os agentes do painel em volta. */
 function montarSede(membros: AgenteDaFrota[], nome: string, geo: Geometria, agora: number): Sede {
   const { x, y } = pontaDaSede(geo);
-  const orbitaDosServicos = SEDE_TAMANHO / 2 + 16;
+  // os agentes do painel orbitam perto da sede; as estações dos serviços reais ficam no anel de fora, com folga para a doca de cada uma
+  const luas = luasDe(membros, SEDE_TAMANHO / 2 + 22, agora, nome);
+  const orbitaDosServicos = Math.max(SEDE_TAMANHO / 2 + 40, alcanceDasOrbitas(luas)) + TAMANHO_DO_SERVICO / 2 + 34;
   return {
     chave: SEDE,
     nome,
     x,
     y,
     tamanho: SEDE_TAMANHO,
-    luas: luasDe(membros, orbitaDosServicos + 22, agora, nome),
+    luas,
     ativo: membros.some((m) => m.status === 'busy'),
     fluxo: fluxoDoProjeto(membros, agora),
     orbitaDosServicos,
     destinos: [],
-    porque: `Casa da Sintetica (o próprio painel): fica no canto de baixo à direita, o mais longe dos clientes, com o VEGA Retro de frente. Em órbita só o que o painel usa de verdade (${lista(SERVICOS.map((sv) => sv.nome))}) e, em volta, os agentes do painel.`,
+    porque: `Casa da Sintetica (o próprio painel): fica no canto de baixo à direita, o mais longe dos clientes, com o VEGA Retro de frente. Os agentes do painel orbitam perto dela e, no anel de fora, as estações do que o painel usa de verdade (${lista(SERVICOS.map((sv) => sv.nome))}), cada uma com a doca de naves que leva o pedido e traz a resposta.`,
   };
 }
 

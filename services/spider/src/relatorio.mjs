@@ -13,12 +13,12 @@ export function emMarkdown(r) {
   if (r.maquina) L.push(`- **Máquina (${r.maquina.host}):** memória ${r.maquina.memoriaPct}%, disco ${r.maquina.discoPct ?? '?'}%, carga ${r.maquina.cargaPorNucleo}/núcleo, ligada há ${r.maquina.ativoHoras} h.`);
   L.push(`- **Sondas:** ${r.sondas.map((s) => `${s.nome} ${s.ok ? 'ok' : 'FORA'} (${s.ms} ms)`).join(', ') || 'nenhuma'}.`);
   if (r.dossie) L.push(`- **Logs lidos (${r.dossie.janela?.horas} h):** ${r.dossie.agentes?.length ?? 0} agentes, ${r.dossie.erros_repetidos?.length ?? 0} grupos de erro repetido, ${r.dossie.filas?.length ?? 0} filas, ${r.dossie.mensagens?.length ?? 0} mensagens recentes.`);
-  else L.push(`- **Logs:** não foi possível ler (${r.erroDossie}).`);
+  else if (r.erroDossie) L.push(`- **Logs:** não foi possível ler (${r.erroDossie}).`);
   if (r.pedidos.length) L.push(`- **Logs pedidos:** ${r.pedidos.map((p) => `${p.alvo}${p.ok ? '' : ' (falhou: ' + p.erro + ')'}`).join(', ')}.`);
   if (r.casos != null) L.push(`- **Casos entregues ao ciclo da painel-api:** ${r.casos}.`);
   L.push('');
   if (!r.achados.length) L.push('Nenhum achado: a teia está firme.');
-  for (const a of r.achados) L.push(`- [${ICONE[a.gravidade]}] \`${a.check}\` ${a.alvo ? `(${a.alvo})` : ''}: ${a.detalhe}${a.conserto && a.conserto !== 'nenhum' ? ` → ${a.conserto}` : ''}`);
+  for (const a of r.achados) L.push(`- [${ICONE[a.gravidade]}] \`${a.check}\` ${a.alvo ? `(${a.alvo})` : ''}: ${a.detalhe}${a.conserto && a.conserto !== 'nenhum' ? ` → ${a.conserto}` : ''}${a.causa ? ` Causa provável: ${a.causa}.` : ''}${a.correcao ? ` Correção proposta: ${a.correcao}.` : ''}`);
   L.push('');
   return L.join('\n');
 }

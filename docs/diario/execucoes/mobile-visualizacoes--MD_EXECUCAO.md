@@ -28,3 +28,15 @@ Método: painel local (Next dev) lendo a API real em modo só leitura (espelho l
 
 ## Como repetir
 Subir `next dev` com `PAINEL_API_URL` apontando para um espelho local só de leitura (GET repassado ao Fly com a chave interna; login local), emular 375 e 768 e rodar o medidor de estouro em cada rota.
+
+## Remedição (2026-10-31, conta nova)
+Build de produção do Next na VPS (`~/build/galaxia-posicoes`, `next build` + `next start` em 127.0.0.1:3150, túnel SSH), dado real pelo espelho só-leitura (GET ao Fly; a chave interna fica no computador do Gabriel, a VPS chega ao espelho por túnel reverso). Medidor: elemento com caixa fora da largura e sem ancestral que o recorte, mais `scrollWidth` do documento.
+
+| Tela | 375 | 768 |
+|---|---|---|
+| Galáxia `/` (44 corpos carregados) | 0 fora, scrollWidth 375 | 0 fora, scrollWidth 762 |
+| Mapa do Spider `/spider` | 0 | 0 |
+| Núcleo do Vega `/vega` | 0 | 0 |
+| Mapa A2A `/vega?aba=conexoes` | 0 | 0 |
+
+Visto de passagem (não é estouro): o cartão de instalação (APK no celular, Windows no tablet) abre por cima do desenho até ser fechado; é da frente dos cascos Android/Windows.

@@ -49,6 +49,84 @@ VARIACOES = [
 ]
 AMBIENTE = ('Distant starship engine hum and soft cosmic ambience in the background', 0.35)
 
+# Leva por área (pedido do Gabriel, 2026-10-31: "mais no estilo excêntrico e conectado com cada página"). Uma família por
+# área da plataforma (mapa rota → família em apps/painel/lib/trilha-areas.ts), quatro variações excêntricas cada.
+# família: (nome, bpm base, prompt base, [(sufixo, nome, ajuste de bpm, solista, clima)])
+AREAS = [
+    ('galaxia', 'Galáxia aberta', 70,
+     'Vast ambient space music for a galaxy map, slow orchestral strings blended with warm analog synthesizers, enormous reverb, majestic and calm',
+     [('a', 'I', 0, 'celestial wordless choir pad', 'wondrous and wide'),
+      ('b', 'II', -4, 'glass harmonica melody over a drone', 'serene and eerie'),
+      ('c', 'III', 4, 'distant french horn and harp arpeggios', 'noble and drifting'),
+      ('d', 'IV', -8, 'singing bowl and theremin glide', 'hypnotic and starlit')]),
+    ('spider', 'Fios de vidro', 78,
+     'Cold industrial ambient with glass-like plucked strings, bowed metal and thin crystalline bells, sparse icy percussion, tense and elegant',
+     [('a', 'I', 0, 'plucked glass wire arpeggio', 'cold and precise'),
+      ('b', 'II', -6, 'bowed metal plate and sub drone', 'tense and patient'),
+      ('c', 'III', 6, 'icy kalimba and clockwork ticks', 'delicate and mechanical'),
+      ('d', 'IV', -10, 'detuned music box over frozen pads', 'ghostly and silky')]),
+    ('universo', 'Universo profundo', 66,
+     'Deep evolving pad music built on open fifths, huge slow sine and string layers, subtle tape shimmer, vast and meditative, eccentric and cinematic',
+     [('a', 'I', 0, 'open fifth drone with slow swells', 'immense and calm'),
+      ('b', 'II', -4, 'felt piano single notes over wide pads', 'intimate and cosmic'),
+      ('c', 'III', 4, 'tanpura-like drone and glassy bells', 'ancient and futuristic'),
+      ('d', 'IV', -6, 'granular choir cloud and sub bass', 'floating and awe-struck')]),
+    ('comercial', 'Groove da proposta', 96,
+     'Warm funk soul groove on a starship trading deck, fat round bass, tight drums, congas, smooth electric piano, confident and sunny',
+     [('a', 'I', 0, 'clavinet riff and wah guitar', 'warm and swaggering'),
+      ('b', 'II', -6, 'steel pan melody and shakers', 'tropical and bright'),
+      ('c', 'III', 6, 'analog brass stabs and vibraphone', 'upbeat and polished'),
+      ('d', 'IV', -10, 'talkbox-style synth lead, slow jam', 'smooth and charming')]),
+    ('comando', 'Pulso da ponte', 92,
+     'Pulsing sequenced bass and taut rhythmic synthesizers like the command bridge of a starship, steady heartbeat kick, precise and urgent but calm',
+     [('a', 'I', 0, 'sidechained analog sequence and radar pings', 'focused and driving'),
+      ('b', 'II', -6, 'staccato strings and low brass hits', 'commanding and taut'),
+      ('c', 'III', 6, 'arpeggiated FM synth with radio static', 'alert and stylish'),
+      ('d', 'IV', -10, 'slow tension pad with rim-shot pulse', 'brooding and resolute')]),
+    ('vega', 'Voz da Vega', 74,
+     'Ethereal elegant chamber electronica for a friendly artificial mind, harp, soft wordless female-like pad, glass bells and warm synth, graceful and curious',
+     [('a', 'I', 0, 'harp glissandos and airy vocal pad', 'graceful and luminous'),
+      ('b', 'II', -4, 'celesta and pizzicato strings', 'playful and curious'),
+      ('c', 'III', 4, 'warm marimba and shimmering synth', 'tender and bright'),
+      ('d', 'IV', -8, 'bowed vibraphone and soft piano', 'thoughtful and ethereal')]),
+    ('frota', 'Oficina da frota', 104,
+     'Playful clockwork electro for a fleet of tiny robots working in a space workshop, ticking percussion, bouncy bass, toy piano and bells, whimsical',
+     [('a', 'I', 0, 'toy piano and wind-up music box', 'whimsical and busy'),
+      ('b', 'II', -6, 'marching glockenspiel and servo clicks', 'jaunty and mechanical'),
+      ('c', 'III', 6, 'accordion-like synth and tap-dance percussion', 'quirky and warm'),
+      ('d', 'IV', -10, 'bubbling analog sequence and kazoo-like lead', 'goofy and affectionate')]),
+    ('ledger', 'Livro-caixa noir', 80,
+     'Cool noir jazz in a quiet space station accounting office at night, upright bass walking, brushed drums, muted trumpet, minimal and precise',
+     [('a', 'I', 0, 'muted trumpet and upright bass', 'smoky and exact'),
+      ('b', 'II', -6, 'vibraphone and finger snaps', 'cool and nocturnal'),
+      ('c', 'III', 6, 'baritone sax and brushed snare', 'moody and steady'),
+      ('d', 'IV', -10, 'sparse Rhodes chords and tape hiss', 'lonely and elegant')]),
+    ('turno', 'Turno motorik', 112,
+     'Motorik krautrock-style steady drive with repeating bass sequence, hypnotic hi-hats, bright analog synths, forward momentum, chill and focused',
+     [('a', 'I', 0, 'shimmering analog arpeggio', 'steady and hypnotic'),
+      ('b', 'II', -6, 'chorus guitar drone and tight drums', 'cruising and bright'),
+      ('c', 'III', 6, 'vocoder-free pulsing synth and cowbell', 'cheerful and relentless'),
+      ('d', 'IV', -10, 'slow sweeping filter pad', 'long road and quiet confidence')]),
+    ('servidor', 'Sala dos servidores', 88,
+     'Soft glitchy IDM ambient inside a space data center, fan hums, tiny digital clicks, warm sub bass, gentle chimes, intricate and calm',
+     [('a', 'I', 0, 'micro-glitch marimba patterns', 'intricate and soothing'),
+      ('b', 'II', -6, 'granular bell clusters and deep bass', 'cold and warm at once'),
+      ('c', 'III', 6, 'bit-crushed arpeggio and vinyl-free hiss', 'busy and kind'),
+      ('d', 'IV', -10, 'sine wave melody over fan-noise drone', 'hushed and electric')]),
+    ('conversa', 'Conversa de bordo', 84,
+     'Warm intimate acoustic-electronic music for a late chat on a starship, nylon guitar, soft marimba, light synth bass, relaxed brushed beat, friendly',
+     [('a', 'I', 0, 'nylon guitar fingerpicking', 'cozy and friendly'),
+      ('b', 'II', -6, 'marimba and warm upright bass', 'sunny and chatty'),
+      ('c', 'III', 6, 'ukulele and soft handclaps', 'light and upbeat'),
+      ('d', 'IV', -10, 'felt piano and accordion', 'tender and nostalgic')]),
+    ('arquivo', 'Arquivo de fitas', 68,
+     'Slow cinematic memory music, tape-saturated piano, warped strings, soft analog drones, archive of recordings floating in space, nostalgic',
+     [('a', 'I', 0, 'detuned upright piano', 'nostalgic and hushed'),
+      ('b', 'II', -4, 'warped cello and tape flutter', 'wistful and deep'),
+      ('c', 'III', 4, 'harmonium and music box', 'old and warm'),
+      ('d', 'IV', -6, 'clarinet and slow pad', 'tender and distant')]),
+]
+
 
 def env() -> dict:
     valores = {}
@@ -67,6 +145,14 @@ def faixas():
                 'nome': f'{nome} {num}',
                 'bpm': max(60, bpm + dbpm),
                 'prompts': [(f'{base}, {clima}', 1.0), (f'{solo}, {clima}', 0.6), AMBIENTE],
+            }
+    for fam, nome, bpm, base, variacoes in AREAS:
+        for suf, num, dbpm, solo, clima in variacoes:
+            yield {
+                'id': f'{fam}-{suf}',
+                'nome': f'{nome} {num}',
+                'bpm': max(60, bpm + dbpm),
+                'prompts': [(f'{base}, {clima}', 1.0), (f'{solo}, {clima}', 0.7), AMBIENTE],
             }
 
 

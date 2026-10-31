@@ -8,6 +8,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveStream } from '../../../lib/use-live-stream';
 import { buscarCliente } from '../api';
 import { useCarteira, useCrm } from '../hooks';
+import { listarPedidos, type PedidoDoEdwin } from '../../edwin/api';
+import { buscarProposta, type VersaoDaProposta } from '../proposta/campos';
 import type { Atividade } from '../types';
 import { buscarMetricasDoWhatsApp, type MetricasDoWhatsApp } from '../whatsapp';
 import type { MensagemDoCanal } from './radio-comercial';
@@ -33,6 +35,9 @@ export function useComercial() {
   const [atividades, setAtividades] = useState<Map<string, Atividade[]>>(new Map());
   const [carregandoAtividades, setCarregandoAtividades] = useState(true);
   const [whatsapp, setWhatsapp] = useState<WhatsAppDoComercial>({ ligado: null, metricas: null, mensagens: [] });
+  // versões da proposta (só dos negócios em follow-up, em proposta ou ganhos) e pedidos do Edwin: o interior e a equipe da carta
+  const [versoes, setVersoes] = useState<Map<string, VersaoDaProposta[]>>(new Map());
+  const [pedidos, setPedidos] = useState<PedidoDoEdwin[]>([]);
 
   // empresas da carta: as da rota (negócios) e as da carteira (clientes ativos)
   const slugs = useMemo(() => {
@@ -77,10 +82,41 @@ export function useComercial() {
     }
   }, []);
 
+  // negócios que têm proposta ou contrato por trás
+  const comProposta = useMemo(() => (crm.data ?? []).filter((d) => d.outcome === 'won' || (d.outcome === 'open' && (d.stage === 'follow_up' || d.stage === 'proposal'))).map((d) => d.id).sort(), [crm.data]);
+  const chaveDeProposta = comProposta.join(',');
+  const geracaoDeProposta = useRef(0);
+  const buscarVersoes = useCallback(async () => {
+    const ids = chaveDeProposta ? chaveDeProposta.split(',') : [];
+    const minha = ++geracaoDeProposta.current;
+    const r = await emLotes(ids, 4, (id) => buscarProposta(id).then((p) => [id, p.versions] as const));
+    if (minha !== geracaoDeProposta.current) return;
+    setVersoes((antes) => {
+      const novo = new Map(antes);
+      r.forEach((x) => {
+        if (x.status === 'fulfilled') novo.set(x.value[0], x.value[1]);
+      });
+      return novo;
+    });
+  }, [chaveDeProposta]);
+  const buscarPedidos = useCallback(async () => {
+    try {
+      setPedidos(await listarPedidos());
+    } catch {
+      // sem o Edwin (rota fora do ar): a carta só não mostra o Edwin; nada inventado
+    }
+  }, []);
+
   useEffect(() => {
     if (!crm.data || !carteira.data) return;
     void buscarAtividades();
   }, [buscarAtividades, crm.data, carteira.data]);
+  useEffect(() => {
+    void buscarVersoes();
+  }, [buscarVersoes]);
+  useEffect(() => {
+    void buscarPedidos();
+  }, [buscarPedidos]);
 
   useEffect(() => {
     void buscarWhatsapp();
@@ -98,6 +134,8 @@ export function useComercial() {
         timer.current = null;
         void buscarAtividades();
         void buscarWhatsapp();
+        void buscarVersoes();
+        void buscarPedidos();
       }, 800);
     },
   });
@@ -107,6 +145,8 @@ export function useComercial() {
     clientes: carteira.data,
     atividades,
     whatsapp,
+    versoes,
+    pedidos,
     carregando: crm.loading || carteira.loading,
     carregandoAtividades,
     erro: crm.error ?? carteira.error,

@@ -2,10 +2,13 @@
 // trilhas geradas no Gemini (Lyria RealTime, scripts/pecas/musica_lyria.py) se revezam em toda a plataforma com
 // transição suave; na Galáxia (/) toca o tema próprio dela. Liga sozinha no primeiro gesto (o navegador não deixa antes),
 // com liga e desliga, próxima e volume guardados no aparelho. Os efeitos sonoros seguem em lib/sons.ts.
-// Nunca repete uma faixa em menos de 4 horas no mesmo aparelho (Gabriel, 2026-10-30): além das cinco primeiras, as
-// faixas geradas em lote (scripts/pecas/musica_em_lote.py, no Supabase Storage, lista em lib/trilhas-geradas.json)
-// somam mais de 4 horas, e o histórico do que tocou fica no aparelho.
+// Nunca repete uma faixa em menos de 4 horas no mesmo aparelho (Gabriel, 2026-10-30; em 2026-10-31 ele pediu "menos de
+// 2 horas" e mais música por área, a janela de 4 h cobre os dois): além das cinco primeiras, as faixas geradas em lote
+// (scripts/pecas/musica_em_lote.py, no Supabase Storage, lista em lib/trilhas-geradas.json) somam muito mais que isso,
+// e o histórico do que tocou fica no aparelho. Cada área da plataforma (lib/trilha-areas.ts) toca as famílias de estilo
+// dela; a galáxia também troca de faixa (o tema dela é uma das faixas da família `galaxia`).
 import geradas from './trilhas-geradas.json';
+import { AREA_GERAL, familiaDaFaixa, type AreaDaTrilha } from './trilha-areas';
 
 export interface Faixa {
   id: string;
@@ -28,7 +31,8 @@ export const JANELA_SEM_REPETIR_MS = 4 * 60 * 60 * 1000;
 const CHAVE_DO_HISTORICO = 'sintetica:musica:tocadas';
 export const TEMA_DA_GALAXIA: Faixa = { id: 'galaxia', nome: 'Tema da galáxia', arquivo: `${P}/galaxia.m4a` };
 
-export type Cena = 'plataforma' | 'galaxia';
+/** Todas as faixas que o tocador sorteia: as da plataforma e o tema da galáxia. */
+export const TODAS_AS_FAIXAS: Faixa[] = [...TRILHAS, TEMA_DA_GALAXIA];
 
 const CHAVE = 'sintetica:musica';
 const CHAVE_DO_VOLUME = 'sintetica:musica:volume';
@@ -53,22 +57,38 @@ export function volumeDaMusica(): number {
 }
 
 /**
- * A próxima faixa: sorteada entre as que não tocaram nas últimas 4 horas (nem a que acabou); se todas tocaram (só com
- * menos de 4 horas de música), a que tocou há mais tempo.
+ * A próxima faixa: sorteada entre as que não tocaram nas últimas 4 horas (nem a que acabou), com preferência pelas
+ * famílias da área (a primeira pesa mais); sem nenhuma livre da área, qualquer livre; se todas tocaram (só com menos de
+ * 4 horas de música), a que tocou há mais tempo.
  */
 export function escolherProxima(
   historico: Record<string, number>,
   atual: string | null,
   agora: number = Date.now(),
   sortear: () => number = Math.random,
-  faixas: readonly Faixa[] = TRILHAS,
+  faixas: readonly Faixa[] = TODAS_AS_FAIXAS,
+  familias: readonly string[] = [],
 ): string {
   const candidatas = faixas.filter((f) => f.id !== atual);
   const livres = candidatas.filter((f) => {
     const quando = historico[f.id];
     return quando === undefined || agora - quando >= JANELA_SEM_REPETIR_MS;
   });
-  if (livres.length) return livres[Math.floor(sortear() * livres.length)]!.id;
+  const pesoDe = (f: Faixa) => {
+    const i = familias.indexOf(familiaDaFaixa(f.id));
+    return i < 0 ? 0 : familias.length - i;
+  };
+  const daArea = livres.filter((f) => pesoDe(f) > 0);
+  const lote = daArea.length ? daArea : livres;
+  if (lote.length) {
+    const pesos = lote.map((f) => (daArea.length ? pesoDe(f) : 1));
+    let r = sortear() * pesos.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < lote.length; i++) {
+      r -= pesos[i]!;
+      if (r < 0) return lote[i]!.id;
+    }
+    return lote[lote.length - 1]!.id;
+  }
   return [...candidatas].sort((a, b) => (historico[a.id] ?? 0) - (historico[b.id] ?? 0))[0]!.id;
 }
 
@@ -96,7 +116,7 @@ function anotarNoHistorico(id: string, agora: number = Date.now()): void {
 class Trilha {
   private tocando: HTMLAudioElement | null = null;
   private faixa: Faixa | null = null;
-  private cena: Cena = 'plataforma';
+  private area: AreaDaTrilha = AREA_GERAL;
   private liberada = false;
   /** o rádio da galáxia está falando: a música desce para um terço */
   private abafada = false;
@@ -123,8 +143,8 @@ class Trilha {
     requestAnimationFrame(passo);
   }
 
-  estado(): { ligada: boolean; faixa: Faixa | null; volume: number; tocando: boolean } {
-    return { ligada: musicaLigada(), faixa: this.faixa, volume: volumeDaMusica(), tocando: !!this.tocando && !this.tocando.paused };
+  estado(): { ligada: boolean; faixa: Faixa | null; volume: number; tocando: boolean; area: string } {
+    return { ligada: musicaLigada(), faixa: this.faixa, volume: volumeDaMusica(), tocando: !!this.tocando && !this.tocando.paused, area: this.area.nome };
   }
 
   /** O primeiro gesto libera o áudio no navegador. */
@@ -134,10 +154,12 @@ class Trilha {
     this.aplicar();
   }
 
-  definirCena(cena: Cena): void {
-    if (cena === this.cena && this.faixa) return;
-    this.cena = cena;
+  /** A área da tela mudou: se a faixa tocando não é de uma família dela, entra outra, em transição suave. */
+  definirArea(area: AreaDaTrilha): void {
+    if (area.nome === this.area.nome && this.faixa) return;
+    this.area = area;
     this.aplicar();
+    this.avisar();
   }
 
   ligar(ligada: boolean): void {
@@ -166,25 +188,18 @@ class Trilha {
   }
 
   proxima(): void {
-    if (this.cena === 'galaxia') return;
     this.trocarPara(this.sortear());
   }
 
   private sortear(): Faixa {
-    const id = escolherProxima(lerHistorico(), this.faixa?.id ?? null);
+    const id = escolherProxima(lerHistorico(), this.faixa?.id ?? null, Date.now(), Math.random, TODAS_AS_FAIXAS, this.area.familias);
     anotarNoHistorico(id);
-    return TRILHAS.find((t) => t.id === id)!;
+    return TODAS_AS_FAIXAS.find((t) => t.id === id)!;
   }
 
   private aplicar(): void {
     if (!this.liberada || !musicaLigada() || typeof Audio === 'undefined') return;
-    const naGalaxia = this.faixa?.id === TEMA_DA_GALAXIA.id;
-    if (this.cena === 'galaxia') {
-      if (naGalaxia && this.tocando) void this.tocando.play().catch(() => undefined);
-      else this.trocarPara(TEMA_DA_GALAXIA);
-      return;
-    }
-    if (this.tocando && this.faixa && !naGalaxia) {
+    if (this.tocando && this.faixa && this.area.familias.includes(familiaDaFaixa(this.faixa.id))) {
       if (this.tocando.paused) void this.tocando.play().catch(() => undefined);
       return;
     }
@@ -195,14 +210,13 @@ class Trilha {
     const antigo = this.tocando;
     const novo = new Audio(faixa.arquivo);
     novo.preload = 'auto';
-    novo.loop = this.cena === 'galaxia';
     novo.volume = 0;
     novo.addEventListener('ended', () => {
-      if (this.tocando === novo && this.cena === 'plataforma') this.trocarPara(this.sortear());
+      if (this.tocando === novo) this.trocarPara(this.sortear());
     });
-    // a faixa da plataforma passa para a próxima um pouco antes do fim, em transição
+    // a faixa passa para a próxima um pouco antes do fim, em transição
     novo.addEventListener('timeupdate', () => {
-      if (this.cena === 'plataforma' && this.tocando === novo && novo.duration && novo.duration - novo.currentTime < TRANSICAO_MS / 1000) {
+      if (this.tocando === novo && novo.duration && novo.duration - novo.currentTime < TRANSICAO_MS / 1000) {
         this.trocarPara(this.sortear());
       }
     });

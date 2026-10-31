@@ -210,6 +210,8 @@ export interface Portal extends Ponto {
   angulo: number;
   /** onde fica o rótulo: embaixo (paisagem) ou do lado oposto ao trecho seguinte (retrato, onde a rota desce) */
   rotulo: 'baixo' | 'esquerda' | 'direita';
+  /** o dado que põe o portal neste lugar (campo `porque`, padrão de features/agentes/frota/POSICOES.md) */
+  porque: string;
 }
 
 export interface Nave extends Ponto {
@@ -231,6 +233,8 @@ export interface Nave extends Ponto {
   proximoPasso: string | null;
   proximoEm: string | null;
   estado: 'aberto' | 'ganho' | 'perdido';
+  /** o dado que põe a nave neste lugar e neste tamanho */
+  porque: string;
 }
 
 export interface PlanetaDaCarteira extends Ponto {
@@ -241,6 +245,7 @@ export interface PlanetaDaCarteira extends Ponto {
   tamanho: number;
   brilho: number;
   contato: UltimoContato | null;
+  porque: string;
 }
 
 export interface Carta {
@@ -248,7 +253,7 @@ export interface Carta {
   largura: number;
   altura: number;
   portais: Portal[];
-  porto: Ponto & { tamanho: number };
+  porto: Ponto & { tamanho: number; porque: string };
   /** o caminho da rota (SVG `d`) passando pelos portais até o porto */
   rota: string;
   naves: Nave[];
@@ -331,8 +336,13 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
     tamanho: g.portal,
     angulo: graus(pts[k]!, pts[k + 1]!),
     rotulo: formato === 'paisagem' ? 'baixo' : pts[k + 1]!.x > pts[k]!.x ? 'esquerda' : 'direita',
+    porque: `Portal ${k + 1} de 5 da rota: a etapa "${e.nome}" do CRM. A ordem é a do funil (Entrada, Em contato, Follow-up, Em proposta, Fechado) e a rota liga um portal ao seguinte até o porto.`,
   }));
-  const porto = { ...pts[4]!, tamanho: g.porto };
+  const porto = {
+    ...pts[4]!,
+    tamanho: g.porto,
+    porque: 'O porto é a sede da Sintetica no fim do funil: onde os negócios ganhos atracam e os clientes ativos da carteira orbitam como planetas.',
+  };
   const doWhats = new Map(
     (whatsapp?.itens ?? []).map((c) => [c.client_slug, { last_message_at: c.last_interaction_at, last_author: c.last_message?.author ?? null, esperando: c.waiting_reply_since }]),
   );
@@ -344,6 +354,14 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
     const contato = contatoDe(d.client.slug, { em: d.updated_at, titulo: 'Negócio atualizado' });
     const vencidas = tarefasVencidas(atividades.get(d.client.slug) ?? [], agora).length;
     const desde = tempo(d.stage_changed_at);
+    const etapaNome = ETAPAS.find((e) => e.id === d.stage)?.nome ?? d.stage;
+    const quente = d.temperature === 'hot' ? 'quente' : d.temperature === 'warm' ? 'morno' : 'frio';
+    const porque =
+      estado === 'ganho'
+        ? `Atracada no porto porque o negócio foi ganho${d.closed_at ? ` em ${d.closed_at.slice(0, 10)}` : ''} (resultado do CRM). Tamanho: valor em 12 meses (${formatarTicket(d.ticket_cents, d.ticket_kind)}).`
+        : estado === 'perdido'
+          ? 'À deriva, fora da rota, em cinza: o negócio foi perdido (resultado do CRM).'
+          : `No trecho do portal "${etapaNome}" porque o negócio está nessa etapa${desde !== null ? ` desde ${d.stage_changed_at.slice(0, 10)}` : ''}; mais perto do próximo portal quanto mais quente (temperatura ${quente}). Tamanho: valor em 12 meses (${d.ticket_cents === null ? 'sem ticket: a menor' : formatarTicket(d.ticket_cents, d.ticket_kind)}).`;
     return {
       id: d.id,
       slug: d.client.slug,
@@ -364,6 +382,7 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
       proximoPasso: d.next_step ?? null,
       proximoEm: d.next_step_at ?? null,
       estado,
+      porque,
     };
   };
 
@@ -423,6 +442,7 @@ export function montarCarta({ deals, clientes, atividades, whatsapp, formato, ag
       tamanho: 74,
       brilho: brilhoDoContato(contato?.em ?? null, agora),
       contato,
+      porque: `Em órbita do porto porque ${c.name} é cliente ativo da carteira (status "active" no CRM); o lugar na órbita segue a ordem da carteira. Brilho: último contato.`,
     };
   });
 

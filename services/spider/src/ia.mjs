@@ -10,6 +10,7 @@ import { cortar, emBrasilia } from './util.mjs';
 const PROMPT = fileURLToPath(new URL('../prompts/revisao-diaria.md', import.meta.url));
 // a mensagem do agente aceita até 20.000 caracteres: o prompt (~3 mil) + os dados cabem em 15 mil
 const TETO_DADOS = 15_000;
+const LIMITE_DA_MENSAGEM = 19_900;
 
 /** Já passou da hora da revisão (Brasília) e ainda não houve revisão hoje? */
 export function deveRevisar(estado, cfg, agora = Date.now()) {
@@ -36,7 +37,9 @@ export function compactar(dados, teto = TETO_DADOS) {
 /** Monta o pedido da revisão: o prompt com os dados em JSON compactado para caber. */
 export function montarPedido(dados, cfg, ler = (p) => readFileSync(p, 'utf8')) {
   const json = cortar(JSON.stringify(compactar(dados)), TETO_DADOS);
-  return ler(PROMPT).replaceAll('{horas}', String(dados.janela?.horas ?? 24)).replace('{dados}', json);
+  // função na troca: um padrão `$&` ou `$'` dentro do JSON não pode ser interpretado como substituição (inflava o pedido acima dos 20.000 caracteres)
+  const pedido = ler(PROMPT).replaceAll('{horas}', () => String(dados.janela?.horas ?? 24)).replace('{dados}', () => json);
+  return pedido.length <= LIMITE_DA_MENSAGEM ? pedido : cortar(pedido, LIMITE_DA_MENSAGEM);
 }
 
 /** Abre a conversa do agente de API Claude. Devolve o id da conversa. */
