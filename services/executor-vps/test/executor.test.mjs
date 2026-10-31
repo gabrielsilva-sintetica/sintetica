@@ -97,3 +97,34 @@ test('rodarLaco: várias vagas esvaziam a fila em paralelo', async () => {
   await rodarLaco(cfg(), api, { uma: true });
   assert.equal(api.feitos.length, 4);
 });
+
+import { tipoDoPedido } from '../src/config.mjs';
+import { ehLimite } from '../src/claude.mjs';
+import { comTrava, gravarSessao, lerSessoes } from '../src/laco.mjs';
+
+test('roteador: tipo pelo ref ou pelo agente, modelo e voltas', () => {
+  const c = carregarConfig({ PAINEL_INTERNAL_KEY: 'k', EXECUTOR_VOLTAS_LEITURA: '5' });
+  assert.deepEqual([tipoDoPedido(c, { agente: 'distilla' }).modelo, tipoDoPedido(c, { agente: 'distilla' }).voltas], ['opus', 30]);
+  const l = tipoDoPedido(c, { agente: 'edwin', ref: { tipo: 'leitura' } });
+  assert.deepEqual([l.nome, l.modelo, l.voltas], ['leitura', 'haiku', 5]);
+  assert.equal(tipoDoPedido(c, { agente: 'spider', ref: { tipo: 'front' } }).motor, 'agy');
+  assert.equal(tipoDoPedido(c, { agente: 'spider', ref: { tipo: 'inexistente' } }).nome, 'spider');
+  assert.equal(tipoDoPedido(c, { agente: 'spider', ref: { tipo: 'codigo' } }).worktree, true);
+});
+
+test('lerSaida do agy e detecção de limite', () => {
+  const a = lerSaida(JSON.stringify({ conversation_id: 'c1', status: 'SUCCESS', response: 'ok\n', duration_seconds: 4.2, num_turns: 2, usage: { input_tokens: 10, output_tokens: 5, cache_read_tokens: 90 } }));
+  assert.deepEqual([a.result, a.sessao, a.voltas, a.tokensEntrada, a.tokensSaida, a.erro], ['ok\n', 'c1', 2, 100, 5, null]);
+  assert.equal(ehLimite('Claude AI usage limit reached|1730000000'), true);
+  assert.equal(ehLimite('quebrou'), false);
+});
+
+test('sessões por frente: gravadas em disco e uma por vez', async () => {
+  const c = cfg({ pasta: path.join(pasta, 'estado') });
+  assert.deepEqual(lerSessoes(c), {});
+  gravarSessao(c, 'distilla:painel', 's-9');
+  assert.equal(lerSessoes(c)['distilla:painel'], 's-9');
+  const ordem = [];
+  await Promise.all([1, 2].map((n) => comTrava('f', async () => { ordem.push(`i${n}`); await new Promise((r) => setTimeout(r, 30)); ordem.push(`f${n}`); })));
+  assert.deepEqual(ordem, ['i1', 'f1', 'i2', 'f2']);
+});

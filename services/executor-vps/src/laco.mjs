@@ -1,41 +1,118 @@
-// O laço: `paralelo` vagas, cada uma reivindica um pedido, roda o Claude Code, manda batimento e devolve a saída.
-import { rodarClaude } from './claude.mjs';
+// O laço: `paralelo` vagas, cada uma reivindica um pedido, roda o Claude Code (ou o agy), manda batimento e devolve a saída.
+// Por tipo de pedido: motor, modelo e teto de voltas (config.tipos). Uma sessão por frente (`ref.frente`) com --resume;
+// pedido de código roda num worktree e branch próprios; limite da assinatura = esperar e tentar de novo.
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { ehLimite, pastaDoRepo, rodarClaude } from './claude.mjs';
+import { tipoDoPedido } from './config.mjs';
 import { blocosDoEdwin, promptDoAgente } from './prompts.mjs';
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 export const log = (...a) => console.log(new Date().toISOString(), ...a);
 
+// ---- sessões por frente (arquivo no disco: sobrevive a reinício) e trava por frente (uma sessão não roda em duas vagas)
+const travas = new Map();
+export async function comTrava(chave, fn) {
+  const anterior = travas.get(chave) || Promise.resolve();
+  let soltar;
+  const minha = new Promise((r) => { soltar = r; });
+  travas.set(chave, anterior.then(() => minha));
+  await anterior;
+  try { return await fn(); } finally { soltar(); if (travas.get(chave) === minha) travas.delete(chave); }
+}
+
+const arquivoDeSessoes = (cfg) => path.join(cfg.pasta, 'sessoes.json');
+export function lerSessoes(cfg) {
+  try { return JSON.parse(fs.readFileSync(arquivoDeSessoes(cfg), 'utf8')); } catch { return {}; }
+}
+export function gravarSessao(cfg, frente, sessao) {
+  const m = lerSessoes(cfg);
+  m[frente] = sessao;
+  fs.mkdirSync(cfg.pasta, { recursive: true });
+  fs.writeFileSync(arquivoDeSessoes(cfg), JSON.stringify(m));
+}
+
+const git = (cwd, ...args) => new Promise((res, rej) => execFile('git', args, { cwd }, (e, out, err) => (e ? rej(new Error(err || e.message)) : res(out))));
+
+/** Pedido de código: worktree e branch próprios (`pedido/<id>`), para vários rodarem em paralelo sem se pisar. */
+export async function prepararWorktree(cfg, pedido) {
+  const dir = path.join(cfg.worktreesDir, pedido.id.slice(0, 8));
+  const branch = `pedido/${pedido.id.slice(0, 8)}`;
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(cfg.worktreesDir, { recursive: true });
+    await git(pastaDoRepo(cfg, pedido.repo), 'worktree', 'add', '-q', '-b', branch, dir, 'HEAD');
+  }
+  return { dir, branch };
+}
+
+/** Roda uma vez com a sessão da frente; no limite da assinatura espera e repete (sem cair para a API). */
+async function rodarComEspera(cfg, params) {
+  let r;
+  for (let i = 0; i <= cfg.tentativasLimite; i += 1) {
+    r = await rodarClaude(cfg, params);
+    if (r.ok || !ehLimite(r.erro) || i === cfg.tentativasLimite) break;
+    log(`limite atingido (${String(r.erro).slice(0, 80)}): esperando ${cfg.esperaLimiteMin} min (tentativa ${i + 1}/${cfg.tentativasLimite})`);
+    await dormir(cfg.esperaLimiteMin * 60_000);
+  }
+  return r;
+}
+
 /** Executa um pedido já reivindicado e o conclui na API. Nunca lança: o erro vira conclusão com erro. */
 export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
   const t0 = Date.now();
-  const modelo = cfg.modelos[pedido.agente];
+  const tipo = tipoDoPedido(cfg, pedido);
   let sessaoAtual = pedido.sessao || null;
   const bat = setInterval(() => api.batimento(pedido.id, sessaoAtual).catch((e) => log('batimento falhou:', e.message)), cfg.batimentoS * 1000);
   bat.unref?.();
+  const frente = pedido.ref?.frente ? String(pedido.ref.frente) : null;
   try {
-    let r = null;
-    if (pedido.sessao && pedido.tentativas > 1) {
-      // retomada: continua a sessão que parou; se ela não existir mais, começa limpo
-      r = await rodarClaude(cfg, { prompt: 'Continue de onde parou e entregue o resultado final no formato pedido.', repo: pedido.repo, modelo, retomar: pedido.sessao });
-      if (!r.ok) r = null;
-    }
-    if (!r) r = await rodarClaude(cfg, { prompt: promptDoAgente(pedido), repo: pedido.repo, modelo });
+    const rodar = async () => {
+      const base = { repo: pedido.repo, modelo: tipo.modelo, motor: tipo.motor, voltas: tipo.voltas };
+      let extra = '';
+      if (tipo.worktree) {
+        const w = await prepararWorktree(cfg, pedido);
+        base.cwd = w.dir;
+        base.ferramentas = cfg.ferramentasCodigo;
+        extra = `\n\n(Trabalho no worktree ${w.dir}, branch ${w.branch}: commite lá; o merge é decisão do Gabriel.)`;
+      }
+      const prompt = promptDoAgente(pedido) + extra;
+      let r = null;
+      if (pedido.sessao && pedido.tentativas > 1) {
+        // retomada de um pedido que parou: continua a sessão dele; se não existir mais, começa limpo
+        r = await rodarComEspera(cfg, { ...base, prompt: 'Continue de onde parou e entregue o resultado final no formato pedido.', retomar: pedido.sessao });
+        if (!r.ok) r = null;
+      }
+      if (!r && frente) {
+        const guardada = lerSessoes(cfg)[frente];
+        if (guardada) {
+          r = await rodarComEspera(cfg, { ...base, prompt, retomar: guardada });
+          if (!r.ok && !ehLimite(r.erro)) r = null; // sessão perdida: abre outra
+        }
+      }
+      if (!r) {
+        r = await rodarComEspera(cfg, { ...base, prompt });
+        if (frente && r.ok && r.sessao) gravarSessao(cfg, frente, r.sessao);
+      }
+      return r;
+    };
+    const r = frente ? await comTrava(`frente:${frente}`, rodar) : await rodar();
     sessaoAtual = r.sessao;
     const corpo = {
       id: pedido.id, sessao: r.sessao, saida: r.result ?? r.parcial ?? '', erro: r.ok ? null : r.erro,
       duracao_ms: Date.now() - t0, tokens_entrada: r.tokensEntrada || 0, tokens_saida: r.tokensSaida || 0,
-      custo_estimado_usd: r.custo || 0, modelo: r.modelo || modelo,
+      custo_estimado_usd: r.custo || 0, modelo: r.modelo || tipo.modelo, voltas: r.voltas || 0, tipo: tipo.nome,
     };
     if (pedido.agente === 'edwin' && r.ok) {
       const blocos = blocosDoEdwin(r.result || '');
       if (blocos) corpo.blocos = blocos;
     }
     await api.concluir(corpo);
-    log(`[${vaga}] ${pedido.agente} ${pedido.id.slice(0, 8)} ${r.ok ? 'feito' : 'erro'} em ${Math.round(corpo.duracao_ms / 1000)} s`);
+    log(`[${vaga}] ${tipo.nome} ${pedido.id.slice(0, 8)} ${r.ok ? 'feito' : 'erro'} em ${Math.round(corpo.duracao_ms / 1000)} s, ${corpo.voltas} voltas`);
     return corpo;
   } catch (e) {
     log(`[${vaga}] ${pedido.id.slice(0, 8)} falhou ao concluir:`, e.message);
-    await api.concluir({ id: pedido.id, erro: String(e.message).slice(0, 1500), duracao_ms: Date.now() - t0 }).catch(() => {});
+    await api.concluir({ id: pedido.id, erro: String(e.message).slice(0, 1500), duracao_ms: Date.now() - t0, tipo: tipo.nome }).catch(() => {});
     return null;
   } finally {
     clearInterval(bat);

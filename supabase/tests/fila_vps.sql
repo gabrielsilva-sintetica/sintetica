@@ -34,16 +34,16 @@ begin
   -- conclusão: saída e uma linha em llm_usage (origem vps-claude-code, custo 0)
   assert (painel.vps_pedido_batimento(jsonb_build_object('id', v_b, 'sessao', 's-1'))->>'ok')::boolean;
   r := painel.vps_pedido_concluir(jsonb_build_object('id', v_b, 'saida', 'plano pronto', 'duracao_ms', 90000,
-        'tokens_entrada', 1200, 'tokens_saida', 800, 'custo_estimado_usd', 0.42, 'modelo', 'opus'));
+        'tokens_entrada', 1200, 'tokens_saida', 800, 'custo_estimado_usd', 0.42, 'modelo', 'opus', 'tipo', 'front', 'voltas', 7));
   assert r->>'estado' = 'feito', r::text;
   select count(*) into n from painel.llm_usage
-   where purpose = 'vps-claude-code:distilla' and request_id = 'vps:' || v_b and cost_usd = 0 and output_tokens = 800;
+   where purpose = 'vps-claude-code:front' and request_id = 'vps:' || v_b and cost_usd = 0 and output_tokens = 800;
   assert n = 1, 'llm_usage registrado';
   begin perform painel.vps_pedido_concluir(jsonb_build_object('id', v_b)); assert false, 'concluir duas vezes';
   exception when sqlstate 'PT404' then null; end;
 
   r := painel.vps_pedido_ver(jsonb_build_object('id', v_b));
-  assert r->>'saida' = 'plano pronto' and (r->>'duracao_ms')::int = 90000 and r->>'sessao' = 's-1', r::text;
+  assert (r->>'voltas')::int = 7 and r->>'tipo' = 'front' and r->>'saida' = 'plano pronto' and (r->>'duracao_ms')::int = 90000 and r->>'sessao' = 's-1', r::text;
 
   -- erro
   v_a := (painel.vps_pedido_criar('{"agente":"spider","prompt":"diagnostique"}')->>'id')::uuid;

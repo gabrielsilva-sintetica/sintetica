@@ -102,7 +102,7 @@ export const DISTILLA: ToolDef[] = [
         x.contexto ? `Contexto do Vega:${NL}${x.contexto}` : "",
         x.briefing ? `Briefing do Diretor:${NL}${x.briefing}` : "",
       ].filter(Boolean).join(NL + NL);
-      const r = await gravarPedidoNaVps(ctx, { agente: "distilla", titulo: `Distilla (${x.modo}): ${x.missao}`.slice(0, 160), prompt, repo });
+      const r = await gravarPedidoNaVps(ctx, { agente: "distilla", titulo: `Distilla (${x.modo}): ${x.missao}`.slice(0, 160), prompt, repo, ...(x.projeto ? { ref: { frente: `distilla:${x.projeto}` } } : {}) });
       return {
         data: { pedido: r.id, estado: r.estado, onde: "o Distilla roda como Claude Code na VPS; o resultado aparece na tela /vps e como aviso do painel" },
         origem: `invocar_distilla:${x.modo}`,

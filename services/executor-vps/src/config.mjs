@@ -26,7 +26,39 @@ export function carregarConfig(env = process.env) {
       spider: env.EXECUTOR_MODELO_SPIDER || 'sonnet',
     },
     nome: env.EXECUTOR_NOME || os.hostname(),
+    pasta: env.EXECUTOR_PASTA || `${os.homedir()}/.sintetica/executor-vps`,
+    agyBin: env.EXECUTOR_AGY_BIN || `${os.homedir()}/.local/bin/agy`,
+    ferramentasCodigo: env.EXECUTOR_FERRAMENTAS_CODIGO || 'Read,Grep,Glob,Edit,Write,Bash(git:*)',
+    worktreesDir: env.EXECUTOR_WORKTREES_DIR || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/pedidos`,
+    esperaLimiteMin: inteiro(env.EXECUTOR_ESPERA_LIMITE_MIN, 15),
+    tentativasLimite: inteiro(env.EXECUTOR_TENTATIVAS_LIMITE, 8),
+    tipos: tiposDe(env),
   };
+}
+
+/** Roteador: cada tipo de pedido tem motor, modelo e teto de voltas. `ref.tipo` do pedido escolhe; sem ele vale o agente. */
+function tiposDe(env) {
+  const base = {
+    edwin: { motor: 'claude', modelo: 'sonnet', voltas: 12 },
+    distilla: { motor: 'claude', modelo: 'opus', voltas: 30 },
+    spider: { motor: 'claude', modelo: 'sonnet', voltas: 15 },
+    leitura: { motor: 'claude', modelo: 'haiku', voltas: 8 },
+    plano: { motor: 'claude', modelo: 'sonnet', voltas: 15 },
+    codigo: { motor: 'claude', modelo: 'sonnet', voltas: 40, worktree: true },
+    front: { motor: 'agy', modelo: 'gemini-4-argon-medium', voltas: 20 },
+  };
+  for (const [k, t] of Object.entries(base)) {
+    const K = k.toUpperCase();
+    t.modelo = env[`EXECUTOR_MODELO_${K}`] || t.modelo;
+    t.voltas = inteiro(env[`EXECUTOR_VOLTAS_${K}`], t.voltas);
+    t.motor = env[`EXECUTOR_MOTOR_${K}`] || t.motor;
+  }
+  return base;
+}
+
+export function tipoDoPedido(cfg, pedido) {
+  const nome = pedido.ref?.tipo && cfg.tipos[pedido.ref.tipo] ? pedido.ref.tipo : pedido.agente;
+  return { nome, ...(cfg.tipos[nome] || cfg.tipos.plano) };
 }
 
 export function faltas(cfg) {

@@ -26,6 +26,8 @@ const esquema = z.strictObject({
   titulo: z.string().min(3).max(160).describe("nome do pedido, que bate com o trabalho"),
   prompt: z.string().min(10).max(300_000).describe("o pedido completo e autossuficiente: o Claude Code da VPS não vê esta conversa"),
   repo: z.enum(["sintetica", "aprendizado-frontend"]).optional().describe("pasta em que roda (padrão: sintetica)"),
+  tipo: z.enum(["leitura", "plano", "codigo", "front"]).optional().describe("roteia o pedido: leitura (haiku, ler e redigir), plano (sonnet), codigo (sonnet, worktree e branch próprios) ou front (Antigravity/Gemini); sem tipo vale o do agente (edwin sonnet, distilla opus, spider sonnet)"),
+  frente: z.string().max(80).optional().describe("projeto e frente (ex.: painel-a2a:chat): pedidos da mesma frente continuam a mesma sessão do Claude Code, que reaproveita o próprio cache"),
 });
 
 const inputSchema = (() => {
@@ -44,7 +46,7 @@ export const VPS: ToolDef[] = [
     descrever: (a) => `Pedido para a VPS (${(a as z.infer<typeof esquema>).agente}): ${(a as z.infer<typeof esquema>).titulo}`.slice(0, 140),
     async executar(ctx, a): Promise<ToolOutput> {
       const x = esquema.parse(a);
-      const r = await gravarPedidoNaVps(ctx, { agente: x.agente, titulo: x.titulo, prompt: x.prompt, ...(x.repo ? { repo: x.repo } : {}) });
+      const r = await gravarPedidoNaVps(ctx, { agente: x.agente, titulo: x.titulo, prompt: x.prompt, ...(x.repo ? { repo: x.repo } : {}), ref: { ...(x.tipo ? { tipo: x.tipo } : {}), ...(x.frente ? { frente: x.frente } : {}) } });
       return { data: { pedido: r.id, estado: r.estado, onde: "tela /vps do painel" }, origem: `pedir_a_vps:${x.agente}`, resumo: `pedido ${r.id.slice(0, 8)} na fila da VPS (${x.agente})` };
     },
   },
