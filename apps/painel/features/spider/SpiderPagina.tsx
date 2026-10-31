@@ -80,6 +80,7 @@ export function SpiderPagina() {
   return (
     <div className={h.pagina}>
       <section className={estilos.hero} data-estado={estado} aria-labelledby="titulo-spider">
+        <span className={estilos.heroVetor} aria-hidden="true" />
         {banner ? <span className={estilos.heroFundo} style={{ backgroundImage: `url(${banner})` }} aria-hidden="true" /> : <span className={estilos.heroTeia} aria-hidden="true" />}
         <div className={estilos.heroTexto}>
           <Rotulo n={n} secao="Spider" dim="Especialista · teia, debugging e eficiência" />
