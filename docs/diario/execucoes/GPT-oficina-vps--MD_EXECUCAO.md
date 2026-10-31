@@ -11,11 +11,26 @@ Branch `claude/oficina-gpt-vps-52e9e8` (chat "Oficina GPT na VPS"). Início 2026
 ## Tópicos
 - [x] MD de execução criado
 - [x] sistema da VPS visto (Linux; sem Chrome; sudo disponível)
-- [ ] Chrome + Xvfb + noVNC na VPS (serviços de usuário)
-- [ ] login do ChatGPT (Gabriel, uma vez)
-- [ ] oficina `services/oficina-gpt/` (CDP, envio, espera, coleta de texto e imagem)
-- [ ] migration do agente `gpt` + API + executor
-- [ ] teste real dos quatro tipos pela fila
-- [ ] documentação, memória, commit e push
+- [x] Chrome 156 + Xvfb + x11vnc/noVNC + xdotool instalados na VPS; serviços de usuário `gpt-tela`, `gpt-chrome`, `gpt-vnc` ativos (habilitados no boot). O chatgpt.com abre sem bloqueio do Cloudflare.
+- [ ] **login do ChatGPT: parado no campo de senha do Google** (e-mail já preenchido). Falta o Gabriel digitar a senha pela tela (túnel 6080) e confirmar a verificação, se o Google pedir.
+- [x] oficina `services/oficina-gpt/` (CDP, envio, espera, Markdown pelo botão de copiar, blocos de código, imagem pelos bytes originais); `bin/gpt.mjs estado` roda na VPS (cópia de teste em `/srv/sintetica/oficina-gpt-teste`)
+- [x] migration `20261031150000_painel_fila_vps_gpt.sql` (agente `gpt`, `ref.tipo` obrigatório, uso `vps-gpt:<tipo>`); executor (motor `gpt`, trava `gpt`); API (aviso "Oficina GPT"); tela `/vps` (agente e seletor de tipo). Commit e push da branch (eb6a789).
+- [ ] **migration no banco de produção: barrada pelo classificador do Claude Code** ("Production Deploy"), o mesmo bloqueio da sessão da fila em 30/10. Falta o Gabriel liberar (ou rodar o comando abaixo).
+- [ ] teste real dos quatro tipos pela fila (depende dos dois itens acima)
+- [x] documentação: `docs/integracoes/oficina-gpt.md`, `services/oficina-gpt/README.md`, linha no índice de integrações
 
 ## Achados
+- O DOM do ChatGPT deslogado não tem mais `data-testid` no botão de entrar e a caixa é `textarea#mobile-composer-prompt`; os seletores da oficina (`#prompt-textarea`, `send-button`, `stop-button`, `copy-turn-action-button`) são conferidos e ajustados depois do login, com a página logada.
+- Clique pelo noVNC às vezes só dá foco; teclado pelo noVNC não chegou. Para guiar a tela por fora use `DISPLAY=:99 xdotool` na VPS.
+
+## Para retomar
+```bash
+# 1) migration (com a permissão do Gabriel)
+ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43
+set -a; . ~/.sintetica/painel-prod.env; . ~/.sintetica/vps-db-direta.env; set +a
+cd /srv/sintetica/sintetica && git fetch origin claude/oficina-gpt-vps-52e9e8 && git show FETCH_HEAD:supabase/migrations/20261031150000_painel_fila_vps_gpt.sql | psql "$PAINEL_DATABASE_URL" -v ON_ERROR_STOP=1
+# 2) login: túnel no PC e tela no navegador
+ssh -i ~/.ssh/sintetica_vps -N -L 6080:127.0.0.1:6080 sintetica@187.41.108.43   # http://localhost:6080/vnc.html
+# 3) conferir: node /srv/sintetica/oficina-gpt-teste/bin/gpt.mjs estado  → "logado": true
+```
+Depois: ajustar seletores com a página logada, `gpt` em `EXECUTOR_AGENTES` do `~/.sintetica/executor-vps.env`, executor apontando para a oficina (merge na main ou `EXECUTOR_OFICINA_GPT_BIN`), reiniciar `executor-vps`, um pedido real de cada tipo.
