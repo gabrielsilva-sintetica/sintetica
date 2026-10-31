@@ -3,7 +3,7 @@
 # Método: a rocha é escura, então o alfa por luminância a deixaria translúcida; aqui o alfa é a SILHUETA da peça (fundo
 # preto puro: tudo que passa do piso; o fundo é achado por inundação a partir do canto, então buraco dentro da rocha fica
 # opaco), recuada 1 px e suavizada (sem franja preta). Cada célula da grade vira uma peça, cortada na caixa dela.
-# Entrada: C:\dev\_painel_assets_originais\galaxia\asteroides-folha.jpg ; saída: apps/painel/public/painel/galaxia/asteroide-1..9.webp
+# Entrada: C:\dev\_painel_assets_originais\galaxia\asteroides-folha.jpg ; saída: apps/painel/public/painel/galaxia/asteroide-1..9.webp e mini/
 import os
 import pathlib
 
@@ -14,6 +14,7 @@ RAIZ = pathlib.Path(__file__).resolve().parents[2]
 ENTRADA = pathlib.Path(os.environ.get('GALAXIA_ORIGINAIS', r'C:\dev\_painel_assets_originais\galaxia')) / 'asteroides-folha.jpg'
 SAIDA = RAIZ / 'apps/painel/public/painel/galaxia'
 LADO = 512  # maior lado de cada peça
+MINI = 256  # maior lado da versão pequena
 PISO = 16  # acima disso o pixel é rocha
 
 
@@ -58,6 +59,11 @@ def main():
             destino = SAIDA / f'asteroide-{k}.webp'
             im.save(destino, quality=90, method=6, alpha_quality=100)
             print(f'asteroide-{k}.webp: {im.size} -> {destino.stat().st_size} bytes')
+            # a versão pequena (256 px) que a galáxia usa de longe, como em todas as peças dela
+            esc = MINI / max(im.size)
+            mini = im.resize((max(1, round(im.width * esc)), max(1, round(im.height * esc))), Image.LANCZOS)
+            (SAIDA / 'mini').mkdir(exist_ok=True)
+            mini.save(SAIDA / 'mini' / f'asteroide-{k}.webp', quality=88, method=6, alpha_quality=100)
             k += 1
 
 

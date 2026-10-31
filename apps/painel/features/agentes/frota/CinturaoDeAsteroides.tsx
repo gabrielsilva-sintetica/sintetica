@@ -1,7 +1,8 @@
 // O cinturão de asteroides: enfeite do anel de fora, onde ficam os clientes ainda sem agente. Não é dado (as posições do
 // POSICOES.md são dos planetas): as pedras ficam num lugar fixo tirado do número da pedra (nada sorteado), longe de qualquer
 // corpo, e derivam devagar. As 9 peças vêm da folha do Gemini Pro tratada por scripts/pecas/asteroides.py (alfa de verdade).
-import React from 'react';
+import React, { useContext } from 'react';
+import { imagemParaOTamanho, NivelDeDetalheContexto } from '../../../components/pecas/PecaVisual';
 import { hash, type Geometria } from './galaxia';
 import estilos from './galaxia.module.css';
 
@@ -41,12 +42,13 @@ export function pedrasDoCinturao(geo: Geometria, evitar: { x: number; y: number;
 }
 
 export const CinturaoDeAsteroides = React.memo(function CinturaoDeAsteroides({ pedras }: { pedras: PedraDoCinturao[] }) {
+  const { pxPorUnidade } = useContext(NivelDeDetalheContexto);
   return (
     <g className={estilos.asteroides} aria-hidden="true">
       {pedras.map((p) => (
         <g key={p.id} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.giro.toFixed(0)})`}>
           <image
-            href={`/painel/galaxia/asteroide-${p.peca}.webp`}
+            href={imagemParaOTamanho(`/painel/galaxia/asteroide-${p.peca}.webp`, p.lado * pxPorUnidade)}
             x={-p.lado / 2}
             y={-p.lado / 2}
             width={p.lado}
