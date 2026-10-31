@@ -9,5 +9,5 @@ cd "$(dirname "$0")/../.."
 echo "== agente"; (cd services/agente && node --test test/propostas.test.ts 2>&1 | grep -E "^ℹ (pass|fail)")
 echo "== painel"; (cd apps/painel && npx vitest run tests/unit/proposta-do-crm.test.ts 2>&1 | grep -E "Tests ")
 if [ "${1:-}" != "--sem-rust" ]; then
-  echo "== API Rust"; (cd services/painel-api && PAINEL_DATABASE_URL="${PAINEL_TESTE_DB:-postgres://postgres@127.0.0.1:55437/postgres}" cargo test --test propostas --lib propostas 2>&1 | grep -E "test result|FAILED")
+  echo "== API Rust"; (cd services/painel-api && PAINEL_DATABASE_URL="${PAINEL_TESTE_DB:-postgres://postgres@127.0.0.1:55437/postgres}" cargo test --test propostas --lib 2>&1 | grep -E "test result|FAILED")
 fi

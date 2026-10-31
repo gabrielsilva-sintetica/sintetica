@@ -41,14 +41,22 @@ pub fn iniciar_agendador(state: AppState) {
             if let Err(e) = crate::rotas::edwin::acordar(&state).await {
                 tracing::warn!("agendador do Edwin: {e}");
             }
-            // Receita (CNPJ) dos clientes: de hora em hora, só quem nunca foi consultado ou passou de 7 dias
+            // Propostas: conteúdo entregue pela frota vira .docx e Google Doc no Drive (sem IA)
+            if let Err(e) = crate::rotas::propostas::acordar(&state).await {
+                tracing::warn!("agendador das propostas: {e}");
+            }
+            // Receita (CNPJ) dos clientes: de hora em hora, em segundo plano (até 20 consultas espaçadas),
+            // só quem nunca foi consultado ou passou de 7 dias
             voltas += 1;
             if voltas % 60 == 1 {
-                match crate::receita::atualizar_vencidos(&state).await {
-                    Ok(n) if n > 0 => tracing::info!("receita: {n} cliente(s) atualizado(s)"),
-                    Ok(_) => {}
-                    Err(e) => tracing::warn!("receita dos clientes: {e}"),
-                }
+                let st = state.clone();
+                tokio::spawn(async move {
+                    match crate::receita::atualizar_vencidos(&st).await {
+                        Ok(n) if n > 0 => tracing::info!("receita: {n} cliente(s) atualizado(s)"),
+                        Ok(_) => {}
+                        Err(e) => tracing::warn!("receita dos clientes: {e}"),
+                    }
+                });
             }
         }
     });

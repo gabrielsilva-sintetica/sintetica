@@ -1,0 +1,30 @@
+{
+  "nome": "spider-hero",
+  "frente": "spider",
+  "descricao": "Retrato do Spider: aranha mecânica de aço frio, lentes e núcleo acesos, fio de luz saindo do abdômen",
+  "marcas": [],
+  "parada": {
+    "gerador": "gpt",
+    "data": "2026-10-30",
+    "metodo": "mini prompt-lens, 8 blocos, ChatGPT Images 2.5 (navegador, conta do Gabriel)",
+    "prompt": "Hero portrait of SPIDER, a powerful mechanical spider: the guardian that watches over a web of AI agents. SUBJECT: faceted cold-steel plates (silver-steel #aeb9ca, gunmetal #11151c), hexagonal thorax with six ice-white lenses (#eaf3ff), segmented abdomen with luminous core, eight articulated legs with ball joints and pistons, two fangs; one thread of ice-white light unspools from the abdomen. COMPOSITION: centered, three-quarter front view from slightly above, 78% of frame, pure black background. LIGHT: cold key from upper left, rim light on edges, lenses and core are the light sources. TREATMENT: strictly cold palette. REGISTER: ultra-detailed sci-fi concept art, premium hero render. AVOID: CGI cartoon look, plastic texture, over-HDR, over-sharpening, text, watermark, logo, red eyes, flames, purple glow. 1:1, highest resolution.",
+    "original": "C:/dev/_painel_assets_originais/spider/gpt-original/spider-hero-gpt.webp",
+    "tamanho_real": "1254x1254",
+    "upscaling": {
+      "gerador": "gemini-pro (navegador, Create image)",
+      "metodo": "upscaling fiel 4K pedido; entrega 2048x2048; anexo pelo Drive; conferido lado a lado (mesma composição, silhueta e cores)",
+      "original": "C:/dev/_painel_assets_originais/spider/gemini-upscale/spider-hero-gemini.jpg",
+      "tamanho_real": "2048x2048"
+    },
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <upscale> spider-hero --pasta spider --lado-parada 1024"
+  },
+  "loop": {
+    "gerador": "grok-imagine",
+    "data": "2026-10-30",
+    "modo": "vídeo a partir de imagem, primeiro e último quadro = a fonte publicada, 1:1, 6 s, 720p (960x960)",
+    "prompt": "Seamless loop. Locked camera, the mechanical spider stays exactly in the same place, size and pose as in the image; only subtle life: abdomen core and lens cluster breathe slowly, ice-white pulses of light run down the thread and the faint web filaments, glints slide across the plates, joints settle with a barely visible micro-movement. Cold steel-silver and ice-white only, pure black background. The last frame is identical to the first.",
+    "original": "C:/dev/_painel_assets_originais/spider/grok/v0.mp4 (variação b: v1.mp4)",
+    "tratamento": "bash scripts/pecas/alfa.sh <video> apps/painel/public/painel/spider/spider-hero-loop.webm 720 - spider-hero-corpo.png"
+  },
+  "destino": "ativo"
+}

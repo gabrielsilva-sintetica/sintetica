@@ -30,6 +30,8 @@ pub struct Api {
     pub base: String,
     pub key: String,
     pub pool: PgPool,
+    /// O estado da API em teste (para chamar o que o agendador chama, como `rotas::propostas::acordar`).
+    pub state: AppState,
     pub http: reqwest::Client,
     _trava: Trava,
 }
@@ -133,7 +135,8 @@ async fn montar(trava: Trava, o: Opcoes) -> Api {
         .await
         .unwrap();
     let key = config.internal_key.clone();
-    let app = criar_app(AppState::new(pool.clone(), config));
+    let state = AppState::new(pool.clone(), config);
+    let app = criar_app(state.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(async move {
@@ -148,6 +151,7 @@ async fn montar(trava: Trava, o: Opcoes) -> Api {
         base: format!("http://{addr}"),
         key,
         pool,
+        state,
         http: reqwest::Client::new(),
         _trava: trava,
     }

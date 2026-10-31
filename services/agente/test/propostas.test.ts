@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { strFromU8, unzipSync } from "fflate";
 import { obterFerramenta } from "../src/tools/catalog.ts";
-import { paraOModelo } from "../src/tools/propostas.ts";
+import { ConteudoInvalido, montarDocx, paraOModelo } from "../src/tools/propostas.ts";
+import { criarServidor } from "../src/server.ts";
+import { criarCenario } from "./support/cenario.ts";
+import { CHAVE_INTERNA_FALSA } from "./support/painel-falso.ts";
+import type { AddressInfo } from "node:net";
 import type { ToolCtx } from "../src/tools/tipos.ts";
 
 type Chamada = { metodo: "ler" | "escrever"; caminho: string; dados: unknown; chave?: string };
@@ -111,5 +115,48 @@ describe("C4: ferramentas da área Proposta", () => {
     assert.equal(chamadas[0]!.caminho, `crm/proposals/${ID}/fail`);
     assert.deepEqual(chamadas[0]!.dados, { error: "Faltou o escopo." });
     await assert.rejects(ferr("gerar_proposta").executar!(ctxFalso().ctx, { version_id: ID }), /conteudo/);
+  });
+});
+
+describe("C4: montagem do .docx da frota (código, sem IA)", () => {
+  it("montarDocx aceita chave a mais e texto comprido, e gera o documento com o número", async () => {
+    const longo = "x".repeat(2000);
+    const r = await montarDocx({ ...CONTEUDO, intruso: 1, resumo: longo, frentes: [{ nome: "Agente", itens: ["a"], extra: true }] }, PACOTE);
+    const zip = unzipSync(new Uint8Array(r.docx));
+    assert.equal(r.titulo, CONTEUDO.titulo);
+    assert.ok(zip["word/fonts/font1.odttf"]);
+    assert.match(strFromU8(zip["word/header1.xml"]!), /SIN-P-2026-004/);
+  });
+
+  it("montarDocx recusa o formato errado dizendo o que corrigir", async () => {
+    await assert.rejects(montarDocx({ titulo: "x", frentes: "texto", precos: [] }, PACOTE), (e: unknown) => e instanceof ConteudoInvalido && /frentes/.test((e as Error).message));
+    await assert.rejects(montarDocx({ frentes: [{ nome: "a", itens: [] }], precos: [] }, PACOTE), /titulo/);
+  });
+
+  it("a rota /v1/propostas/docx exige a chave, devolve o .docx e responde 422 com o que corrigir", async () => {
+    const c = await criarCenario(() => ({ content: [] }));
+    const srv = criarServidor(c.dep);
+    await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+    const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/v1/propostas/docx`;
+    const chamar = (corpo: unknown, chave?: string) =>
+      fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(chave ? { Authorization: `Bearer ${chave}` } : {}) }, body: JSON.stringify(corpo) });
+    try {
+      assert.equal((await chamar({ conteudo: CONTEUDO, pacote: PACOTE })).status, 401);
+      assert.equal((await chamar({ conteudo: CONTEUDO, pacote: PACOTE }, "chave-errada-1234567890")).status, 401);
+      const ok = await chamar({ conteudo: CONTEUDO, pacote: PACOTE }, CHAVE_INTERNA_FALSA);
+      assert.equal(ok.status, 200);
+      const corpo = (await ok.json()) as { docx_base64: string; title: string };
+      assert.equal(corpo.title, CONTEUDO.titulo);
+      assert.equal(Buffer.from(corpo.docx_base64, "base64").subarray(0, 2).toString(), "PK");
+      const ruim = await chamar({ conteudo: { titulo: "x" }, pacote: PACOTE }, CHAVE_INTERNA_FALSA);
+      assert.equal(ruim.status, 422);
+      assert.match(((await ruim.json()) as { error: { message: string } }).error.message, /frentes/);
+    } finally {
+      await new Promise<void>((ok) => {
+        srv.closeAllConnections();
+        srv.close(() => ok());
+      });
+      await c.fechar();
+    }
   });
 });
