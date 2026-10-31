@@ -191,3 +191,16 @@ describe('peça do corpo do portal', () => {
     expect(fonte).toContain('imagem: IMAGEM_CORPO_DO_PORTAL');
   });
 });
+
+describe('zumbido da aproximação (lib/sons)', () => {
+  it('desliga abaixo de 0,05 e cresce com o progresso', async () => {
+    const { parametrosDoZumbido } = await import('../../lib/sons');
+    expect(parametrosDoZumbido(0.04, 0.07).ganho).toBe(0);
+    const a = parametrosDoZumbido(0.3, 0.07);
+    const b = parametrosDoZumbido(0.9, 0.07);
+    expect(a.ganho).toBeGreaterThan(0);
+    expect(b.freq).toBeGreaterThan(a.freq);
+    expect(b.ganho).toBeGreaterThan(a.ganho);
+    expect(parametrosDoZumbido(5, 0.07).freq).toBe(parametrosDoZumbido(1, 0.07).freq);
+  });
+});

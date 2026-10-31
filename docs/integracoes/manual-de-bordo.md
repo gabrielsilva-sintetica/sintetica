@@ -23,13 +23,15 @@
 Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especialistas ficam fora dela, cada um na própria estação, ligado direto ao Vega. Na camada, o slug continua `agente`, e o das Indústrias continua `fabrica`. Um bot de tarefa abre o que a tarefa pede e responde ao Vega na conversa de onde o pedido saiu.
 
 ## 2. Para onde mandar cada coisa (ordem de decisão)
+**Repositório, em qualquer item abaixo (regra do Gabriel, 31/10):** Tudo que envolve repositório (busca, leitura de contexto, reorganização, merge, commit, push) vai pelo Cloud Cursor (CLI/API, o ideal para os agentes do painel) ou pelo Origin (fluxo de navegador), sempre que possível. Leitura de contexto de Vega, Distilla, Edwin, Diretores e Gerentes também. No painel: `repo_pelo_cursor`; na frota: caminho A (API) ou C (CLI `agent`) da seção 7 do método, contas `cursor-2` e depois `cursor-1`.
+
 1. **Texto, pesquisa, raciocínio, resumo, tradução, código simples:** DeepSeek (gratuito e sem limite). Claude na web só para texto longo que pede revisão cuidadosa. **Documento comercial (proposta, minuta de contrato):** pedido ao Task Giver, Worker DeepSeek redige o JSON e entrega com `a2a proposta entregar` (o painel monta o .docx e salva no Drive); nunca conversa do Vega.
 2. **Imagem e vídeo:** pelas faixas do contrato 11.
    - ChatGPT no navegador: peça elaborada, de altíssimo nível.
    - Gemini no navegador: 4K e animação complexa, e o **upscaling no Gemini Pro de toda peça gerada** (GPT, Grok, Antigravity) antes da tela (contrato 11).
    - Grok no navegador: volume.
    - O GPT de desktop (Codex) só transforma a imagem: converte, recorta, comprime.
-3. **Tarefa pontual de repositório** (limpeza, pesquisa no código, reorganização, merge, revisão de PR): Origin, pelo "New Chat" da lateral.
+3. **Tarefa pontual de repositório** (limpeza, pesquisa no código, reorganização, merge, revisão de PR, leitura para contexto): Cloud Agent do Cursor pela API ou CLI (agentes do painel e bots) ou Origin, pelo "New Chat" da lateral (fluxo de navegador).
 4. **Tarefa de código numa branch própria:** Indústria Cursor Cloud pela API (`autoCreatePR: false`).
    - Várias rodam em paralelo.
    - Com incidente em `status.x.ai`, use o Cursor CLI na máquina do Grok.

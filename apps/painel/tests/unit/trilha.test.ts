@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { escolherProxima, JANELA_SEM_REPETIR_MS, TEMA_DA_GALAXIA, TODAS_AS_FAIXAS, TRILHAS, type Faixa } from '../../lib/trilha';
+import { CORTE_ABERTO_HZ, CORTE_FECHADO_HZ, escolherProxima, frequenciaDoFiltro, JANELA_SEM_REPETIR_MS, TEMA_DA_GALAXIA, TODAS_AS_FAIXAS, TRILHAS, type Faixa } from '../../lib/trilha';
 import { AREAS_DA_TRILHA, AREA_GERAL, areaDaRota, familiaDaFaixa } from '../../lib/trilha-areas';
 import { mistura } from '../../lib/ambiente-da-galaxia';
 
@@ -76,6 +76,25 @@ describe('trilha da plataforma', () => {
     const geradas = (await import('../../lib/trilhas-geradas.json')).default as { duracao: number }[];
     const minutos = geradas.reduce((s, g) => s + g.duracao, 0) / 60 + 5 * 2.5;
     expect(minutos).toBeGreaterThanOrEqual(240);
+  });
+});
+
+describe('filtro da aproximação (música que respira com o Universo)', () => {
+  it('abre em 0, fecha em 1 e desce sem voltar a subir no caminho', () => {
+    expect(frequenciaDoFiltro(0)).toBe(CORTE_ABERTO_HZ);
+    expect(frequenciaDoFiltro(1)).toBeCloseTo(CORTE_FECHADO_HZ, 5);
+    let antes = Infinity;
+    for (let p = 0; p <= 1.0001; p += 0.05) {
+      const f = frequenciaDoFiltro(p);
+      expect(f).toBeLessThanOrEqual(antes);
+      antes = f;
+    }
+  });
+
+  it('valores fora de 0–1 ou inválidos ficam presos nos extremos', () => {
+    expect(frequenciaDoFiltro(-3)).toBe(CORTE_ABERTO_HZ);
+    expect(frequenciaDoFiltro(9)).toBeCloseTo(CORTE_FECHADO_HZ, 5);
+    expect(frequenciaDoFiltro(NaN)).toBe(CORTE_ABERTO_HZ);
   });
 });
 

@@ -57,8 +57,9 @@ describe("Distilla: BASE e conhecimento", () => {
   it("as ferramentas dele: as próprias primeiro, depois as emprestadas do Vega, só leitura", () => {
     const nomes = ferramentasDoDistilla().map((t) => t.name);
     assert.deepEqual(nomes.slice(0, 3), ["buscar_conhecimento", "ler_conhecimento", "entregar_rodada"]);
-    // o Distilla não lê o repositório (o briefing chega pelo Diretor): memória e frota só
+    // o repositório o Distilla lê só pelo Cloud Cursor (regra do Gabriel, 31/10), nunca puxando arquivos para o contexto
     assert.ok(nomes.includes("lembrar") && nomes.includes("ver_maquinas_e_workers"));
+    assert.ok(nomes.includes("repo_pelo_cursor") && nomes.includes("ver_agente_cursor"));
     assert.ok(!nomes.includes("ler_arquivo_repo") && !nomes.includes("ler_por_delegacao"));
     assert.ok(!nomes.includes("gravar_registros") && !nomes.includes("invocar_distilla"));
     assert.equal(LENTES.length, 5);

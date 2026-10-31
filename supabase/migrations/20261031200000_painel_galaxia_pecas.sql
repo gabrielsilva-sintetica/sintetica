@@ -1,7 +1,9 @@
 -- Galáxia viva, frente 5 (2026-10-31): manifesto das peças que a máquina viva da VPS (services/maquina-viva) gera sozinha
 -- quando aparece projeto ou seção nova. Uma linha por peça (planeta, estação de projeto, estação de seção), com o dado real
 -- que gerou o brief, a impressão digital para saber quando o projeto mudou bastante, e onde a pirâmide de níveis está no
--- Storage (bucket público `galaxia-pecas`). A galáxia lê a cópia `galaxia-pecas/manifesto.json` do Storage, sem deploy.
+-- Storage. A galáxia NÃO lê esta tabela: lê o bucket público `galaxia-lod` (`indice.json` e `<corpo>/manifesto.json`,
+-- contrato docs/integracoes/niveis-de-detalhe.md), onde a máquina publica pelo scripts/pecas/piramide.py. Só comentário
+-- corrigido depois de aplicada (31/10); o SQL é o mesmo.
 -- Aditiva.
 set search_path = painel, public;
 

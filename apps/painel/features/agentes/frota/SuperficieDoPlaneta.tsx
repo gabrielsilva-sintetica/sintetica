@@ -6,6 +6,7 @@
 // Imagens do Gemini Pro em 2048 px (prompt PromptLens em assets-src/galaxia/superficies.json), em public/painel/galaxia/.
 import React, { useContext, useEffect, useId, useState } from 'react';
 import { hash, type Planeta } from './galaxia';
+import { EstacoesDoPlaneta } from './EstacoesDoPlaneta';
 import { NivelDeDetalheContexto, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
 import estilos from './galaxia.module.css';
@@ -139,10 +140,13 @@ export function SuperficieDoPlaneta({
   p,
   detalhe = true,
   sol,
+  children,
 }: {
-  p: Pick<Planeta, 'chave' | 'tamanho' | 'forma' | 'x' | 'y'>;
+  p: Pick<Planeta, 'chave' | 'tamanho' | 'forma' | 'x' | 'y' | 'secoes'>;
   detalhe?: boolean;
   sol?: { x: number; y: number };
+  /** desenhado dentro do grupo que gira, depois das seções (ex.: a ação de um agente sobre uma seção, colada ao chão) */
+  children?: React.ReactNode;
 }) {
   const { pxPorUnidade } = useContext(NivelDeDetalheContexto);
   const id = useId().replace(/:/g, '');
@@ -199,6 +203,9 @@ export function SuperficieDoPlaneta({
               </g>
             );
           })}
+          {/* as seções reais do projeto (Admin, App, Site...) moram no chão: giram com ele e recebem a mesma luz */}
+          {p.secoes?.length ? <EstacoesDoPlaneta secoes={p.secoes} chave={p.chave} /> : null}
+          {children}
         </g>
         {detalhe && !reduzido && !toque && opacidadeDasNuvens(diametro) > 0 ? (
           <foreignObject x={-raio} y={-raio} width={raio * 2} height={raio * 2} style={{ opacity: opacidadeDasNuvens(diametro) }}>
