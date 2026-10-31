@@ -98,11 +98,14 @@ begin
     select id into ag_b from painel.agents where slug = 'claude-code-b';
 
     ---------------------------------------------------------------- estrutura e permissões
-    select count(*) into n from pg_tables where schemaname = 'painel';
-    r := pg_temp.chk(r, 'tabelas_57', n = 57, 'tabelas no schema painel = ' || n || ' (26 até a C2 + frota, rádio, workers, WhatsApp, memória, Manual de Bordo, cofre, Edwin, Propostas, eficiência, Central de Comando, backend do Spider, fila da VPS e orientações do Gabriel até 30/10)');
+    -- sem contagem fixa (cada migration de outro chat mexia no número): confere o que importa
+    select string_agg(x, ' ') into bad from unnest(array['clients', 'crm_deals', 'client_activities', 'vega_routines', 'agents', 'events', 'runs', 'tasks']) x
+      where not exists (select 1 from pg_tables where schemaname = 'painel' and tablename = x);
+    r := pg_temp.chk(r, 'tabelas_essenciais_existem', bad is null, coalesce('faltam tabelas: ' || bad, 'tabelas de Clientes/CRM e do núcleo presentes'));
 
-    select count(*) into n from pg_tables where schemaname = 'painel' and rowsecurity;
-    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_56', n = 56, 'tabelas com RLS ligada = ' || n || ' (painel.memoria, da migration 20261030150000, nasceu sem RLS)');
+    -- toda tabela do painel com RLS ligada; única exceção conhecida: painel.memoria (migration 20261030150000, nasceu sem RLS)
+    select string_agg(tablename, ' ') into bad from pg_tables where schemaname = 'painel' and not rowsecurity and tablename <> 'memoria';
+    r := pg_temp.chk(r, 'A2-1_rls_ligada_em_toda_tabela', bad is null, coalesce('sem RLS: ' || bad, 'toda tabela do painel (exceto memoria) com RLS ligada'));
 
     select count(*) into n from pg_policies where schemaname = 'painel';
     r := pg_temp.chk(r, 'rls_sem_policy', n = 0, 'policies no painel = ' || n);
@@ -165,11 +168,11 @@ begin
         and p.proname in ('upsert_colab_job', 'list_colab_jobs');
     r := pg_temp.chk(r, 'service_role_executa_as_2_funcoes_colab', n = 2, 'funções do Colab via Grok com EXECUTE para service_role = ' || n);
 
-    select count(*) into n from pg_proc p join pg_namespace s on s.oid = p.pronamespace
-      where s.nspname = 'painel' and has_function_privilege('service_role', p.oid, 'execute')
-        and p.proname in ('upsert_client', 'list_clients', 'get_client', 'upsert_crm_deal', 'move_crm_deal', 'list_crm',
-                          'upsert_client_activity', 'upsert_vega_routine', 'list_vega_routines');
-    r := pg_temp.chk(r, 'service_role_executa_as_9_funcoes_clientes_crm', n = 9, 'funções de clientes, CRM e rotinas com EXECUTE para service_role = ' || n);
+    select string_agg(x, ' ') into bad from unnest(array['upsert_client', 'list_clients', 'get_client', 'upsert_crm_deal', 'move_crm_deal', 'list_crm',
+                                                         'upsert_client_activity', 'upsert_vega_routine', 'list_vega_routines']) x
+      where not exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+                        where s.nspname = 'painel' and p.proname = x and has_function_privilege('service_role', p.oid, 'execute'));
+    r := pg_temp.chk(r, 'service_role_executa_as_funcoes_clientes_crm', bad is null, coalesce('ausentes ou sem EXECUTE para service_role: ' || bad, 'funções de clientes, CRM e rotinas presentes com EXECUTE para service_role'));
 
     select string_agg(p.proname, ' ') into bad from pg_proc p join pg_namespace s on s.oid = p.pronamespace
       where s.nspname = 'painel' and has_function_privilege('service_role', p.oid, 'execute')
@@ -221,9 +224,11 @@ begin
     v := pg_temp.run('service_role', 'select count(*)::text from painel.collections');
     r := pg_temp.chk(r, 'service_role_sem_select_em_collections', v like 'ERR:42501%', coalesce(v, 'sem erro'));
 
-    select count(*) into n from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace s on s.oid = c.relnamespace
-      where s.nspname = 'painel' and t.tgname like 'trg\_notify\_%' and not t.tgisinternal;
-    r := pg_temp.chk(r, 'gatilhos_de_aviso_17', n = 17, 'gatilhos trg_notify_* = ' || n || ' (8 + clientes, CRM, atividades, rotinas + frota e WhatsApp; o disparo no canal painel_changes é testado em run_local.sh)');
+    -- sem contagem fixa: as tabelas que a tela escuta têm gatilho de aviso ligado (o disparo no canal painel_changes é testado em run_local.sh)
+    select string_agg(x, ' ') into bad from unnest(array['agents', 'events', 'runs', 'tasks', 'clients', 'crm_deals', 'client_activities', 'vega_routines']) x
+      where not exists (select 1 from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace s on s.oid = c.relnamespace
+                        where s.nspname = 'painel' and c.relname = x and t.tgname like 'trg\_notify\_%' and not t.tgisinternal and t.tgenabled <> 'D');
+    r := pg_temp.chk(r, 'gatilhos_de_aviso_nas_tabelas_escutadas', bad is null, coalesce('sem gatilho trg_notify_* ligado em: ' || bad, 'gatilhos trg_notify_* ligados em agents, events, runs, tasks, clientes, CRM, atividades e rotinas'));
 
     -- as consultas diretas por cada papel precisam ser negadas
     for fn in select unnest(array['anon', 'authenticated', 'service_role']) as role loop

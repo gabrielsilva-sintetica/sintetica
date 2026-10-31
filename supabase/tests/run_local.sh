@@ -43,7 +43,8 @@ A=$(psql_in -At -c "$COUNT")
 echo "== seed (2a vez, idempotente)"; psql_in < $SQL/seed.sql
 B=$(psql_in -At -c "$COUNT")
 echo "  projetos/agentes/contas: 1a=$A 2a=$B"
-[ "$A" = "$B" ] && [ "$A" = "4/12/9" ] || { echo "FALHA: seed não é idempotente ou contagem inesperada"; exit 1; }
+# sem número fixo (o seed cresce a cada chat): idempotente e com os itens que o verifica.sql exige (seed_projetos/agentes/contas)
+[ "$A" = "$B" ] || { echo "FALHA: seed não é idempotente"; exit 1; }
 
 echo "== verifica.sql"
 psql_in < $SQL/tests/verifica.sql
