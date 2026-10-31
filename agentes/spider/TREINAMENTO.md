@@ -149,6 +149,8 @@ O `spider_ciclo` roda dentro da `painel-api` que tem o agendador ligado. Fly: `f
 ### 7.3 Delegar build pesado pela folga (mesma memória)
 `spider capacidade` decide (VPS com folga → VPS; sem folga e com VM do Colab livre → `colab:<slug>`; sem nada → adiar). `spider construir-app` executa: na VPS roda `construir-app.sh`; no Colab manda `talk_to_agent` (`intent machine_job`, `agent` = a VM) ao Grok, que opera o Colab por `agentes/colab/LEIA_PRIMEIRO_COLAB.md`. A máquina do Gabriel nunca entra na escolha.
 
+`spider construir-app android` (31/10, pedido `vps/spider-build-android`) usa a mesma escolha para o APK: roda `scripts/android/vps-publicar.sh` (só refaz se `apps/android` mudou; `--forcar` publica mesmo assim) e grava a decisão e o resultado em `spider_execucoes` (tipo `construir-app`). No Colab o Grok recebe `bash scripts/android/vps-publicar.sh`. O timer `android-apk` continua publicando por conta própria.
+
 ### 7.4 Mudar uma função SQL de produção com prova antes (mesma memória)
 Medir o efeito dentro de transação desfeita na VPS: arquivo `.sql` com `begin; \i /tmp/m.sql; select ...; rollback;` e `psql "$PAINEL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f` (variável em `~/.sintetica/vps-db-direta.env`). Deu o número antes e depois (ruído de `ritual_sem_md_de_execucao`: 6 → 0) sem gravar nada. Aplicar de verdade é o `supabase db push --db-url`, que o modo automático pode negar: pedir o sim do Gabriel com o comando pronto.
 
