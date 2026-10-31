@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ehLimite, pastaDoRepo, rodarClaude } from './claude.mjs';
 import { tipoDoPedido } from './config.mjs';
+import { rodarGpt } from './gpt.mjs';
 import { blocosDoEdwin, promptDoAgente } from './prompts.mjs';
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -96,7 +97,8 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
       }
       return r;
     };
-    const r = frente ? await comTrava(`frente:${frente}`, rodar) : await rodar();
+    const r = tipo.motor === 'gpt' ? await comTrava('gpt', () => rodarGpt(cfg, pedido))
+      : frente ? await comTrava(`frente:${frente}`, rodar) : await rodar();
     sessaoAtual = r.sessao;
     const corpo = {
       id: pedido.id, sessao: r.sessao, saida: r.result ?? r.parcial ?? '', erro: r.ok ? null : r.erro,

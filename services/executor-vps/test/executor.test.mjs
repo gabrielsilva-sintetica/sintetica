@@ -128,3 +128,15 @@ test('sessões por frente: gravadas em disco e uma por vez', async () => {
   await Promise.all([1, 2].map((n) => comTrava('f', async () => { ordem.push(`i${n}`); await new Promise((r) => setTimeout(r, 30)); ordem.push(`f${n}`); })));
   assert.deepEqual(ordem, ['i1', 'f1', 'i2', 'f2']);
 });
+
+test('agente gpt vai para a Oficina GPT pelo ref.tipo, nunca para o roteador do Claude', async () => {
+  const { carregarConfig, tipoDoPedido } = await import('../src/config.mjs');
+  const { saidaDaOficina } = await import('../src/gpt.mjs');
+  const cfg = carregarConfig({});
+  const t = tipoDoPedido(cfg, { agente: 'gpt', ref: { tipo: 'codigo' } });
+  assert.equal(t.motor, 'gpt');
+  assert.equal(t.nome, 'gpt-codigo');
+  assert.ok(cfg.agentes.includes('gpt'));
+  const s = saidaDaOficina({ texto: 'ok', pasta: '/p', conversa: 'https://chatgpt.com/c/1', arquivos: [{ caminho: '/p/imagem-1.png', tipo: 'image/png', largura: 1024, altura: 1536 }] });
+  assert.match(s, /1024×1536/);
+});
