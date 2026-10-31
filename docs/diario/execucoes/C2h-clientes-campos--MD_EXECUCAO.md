@@ -64,3 +64,9 @@ Cada pedido sai de uma branch própria cortada da `main` (`vps/clientes-<nome>`)
    - Brief: `POST /v1/painel/crm/deals/{id}/vega?acao=` hoje tem teste de rota (`services/painel-api/tests/clientes.rs`), mas não confere o nome e a descrição da conversa aberta para cada uma das seis ações. Acrescentar o caso, sem chamar o Vega de verdade.
    - Evitar: gastar Vega no teste.
    - Teste: `cargo test --test clientes` na VPS.
+
+## Item 4 da VPS: Ficha da empresa no celular (branch vps/clientes-ficha-celular, 31/10/2026)
+- `FichaDaEmpresa.tsx`: ferramentas, concorrentes e fontes viram `Bloco` (`<details>` nativo, com total e seta); abre sozinho com até 4 itens, fechado acima disso. Fontes ganham `SeloDaFonte` (novo em `Selos.tsx`, domínio do link). A dúvida de CNPJ não mudou (continua à vista na célula de razão social).
+- `clientes.module.css`: classes `fichaBloco*` e `seloFonte`; animação curta de abertura e da seta, desligada em `prefers-reduced-motion`.
+- Testes: `npx tsc --noEmit` limpo; `vitest tests/unit/clientes.test.ts` 21/21.
+- Sem conferir: 1440 e 375 no dev server (a página do cliente precisa de login e API; não subi o dev server nesta passada).

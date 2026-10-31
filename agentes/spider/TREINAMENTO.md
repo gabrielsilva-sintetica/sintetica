@@ -210,3 +210,5 @@ Falhas da rodada de zoom máximo da galáxia (31/10, para o catálogo):
 | Ladrilhos com emenda clara e lentidão | `filter: drop-shadow` herdado de `.corpoDoPlaneta image` em cada ladrilho | `filter: none` para as imagens da superfície |
 | Captura de tela mostra estado velho | o Chrome só repinta depois de mexer na câmera | mexer a roda uma vez e esperar 1,5 s antes de capturar |
 
+
+- Worktree de pedido sem `node_modules` (e o da `/srv/sintetica/sintetica` também vazio): `npm ci` na raiz do worktree leva ~8 s. Nunca symlink para outro `node_modules` antes do `npm ci` (ele limparia o alvo). Lista longa em celular: `<details>` nativo com total no resumo, aberto só se couber (31/10/2026, vps/clientes-ficha-celular).

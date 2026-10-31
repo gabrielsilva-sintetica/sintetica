@@ -11,6 +11,7 @@ import {
   Boxes,
   Building2,
   Landmark,
+  ChevronDown,
   ExternalLink,
   Link2,
   MapPin,
@@ -23,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { salvarCliente, tempoRelativo } from './api';
+import { SeloDaFonte } from './Selos';
 import type { Cadastro, DadoDoPorte, Porte, Receita } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import { pedirSom } from '../../lib/sons';
@@ -157,6 +159,22 @@ export function ReceitaDaEmpresa({ r }: { r: Receita }) {
   );
 }
 
+/** Bloco que abre e fecha para listas longas (fontes, concorrentes, ferramentas); fecha sozinho quando a lista passa de 4. */
+function Bloco({ icone, titulo, total, children }: { icone: React.ReactNode; titulo: string; total: number; children: React.ReactNode }) {
+  return (
+    <details className={`${styles.fichaCelula} ${styles.fichaBloco}`} open={total > 0 && total <= 4}>
+      <summary className={styles.fichaBlocoTopo}>
+        <span className={styles.fichaRotulo}>
+          {icone} {titulo}
+        </span>
+        <span className={styles.fichaBlocoTotal}>{total}</span>
+        <ChevronDown size={14} className={styles.fichaBlocoSeta} aria-hidden="true" />
+      </summary>
+      <div className={styles.fichaBlocoCorpo}>{children}</div>
+    </details>
+  );
+}
+
 function Leitura({ c }: { c: Cadastro }) {
   return (
     <div className={styles.fichaGrade}>
@@ -197,10 +215,7 @@ function Leitura({ c }: { c: Cadastro }) {
         ))}
       </div>
 
-      <div className={styles.fichaCelula}>
-        <span className={styles.fichaRotulo}>
-          <Boxes size={13} aria-hidden="true" /> Ferramentas que usa
-        </span>
+      <Bloco icone={<Boxes size={13} aria-hidden="true" />} titulo="Ferramentas que usa" total={c.tools.length}>
         {c.tools.length ? (
           <span className={styles.chips}>
             {c.tools.map((t) => (
@@ -212,12 +227,9 @@ function Leitura({ c }: { c: Cadastro }) {
         ) : (
           <Vazio />
         )}
-      </div>
+      </Bloco>
 
-      <div className={styles.fichaCelula}>
-        <span className={styles.fichaRotulo}>
-          <Swords size={13} aria-hidden="true" /> Concorrentes
-        </span>
+      <Bloco icone={<Swords size={13} aria-hidden="true" />} titulo="Concorrentes" total={c.competitors.length}>
         {c.competitors.length ? (
           <span className={styles.chips}>
             {c.competitors.map((x) =>
@@ -235,12 +247,9 @@ function Leitura({ c }: { c: Cadastro }) {
         ) : (
           <Vazio />
         )}
-      </div>
+      </Bloco>
 
-      <div className={styles.fichaCelula}>
-        <span className={styles.fichaRotulo}>
-          <Link2 size={13} aria-hidden="true" /> Fontes que o Vega relê
-        </span>
+      <Bloco icone={<Link2 size={13} aria-hidden="true" />} titulo="Fontes que o Vega relê" total={c.sources.length}>
         {c.sources.length ? (
           <ul className={styles.fichaLista}>
             {c.sources.map((f) => (
@@ -248,13 +257,14 @@ function Leitura({ c }: { c: Cadastro }) {
                 <a href={f.url} target="_blank" rel="noreferrer noopener" className={styles.fichaLink}>
                   <ExternalLink size={11} aria-hidden="true" /> {nomeDaFonte(f)}
                 </a>
+                <SeloDaFonte url={f.url} />
               </li>
             ))}
           </ul>
         ) : (
           <Vazio texto="nenhuma fonte ainda" />
         )}
-      </div>
+      </Bloco>
     </div>
   );
 }

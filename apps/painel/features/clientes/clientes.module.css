@@ -869,6 +869,21 @@ a.fichaFonte:focus-visible { color: var(--accent-hi); }
 }
 .fichaLink:hover,
 .fichaLink:focus-visible { color: var(--accent-hi); }
+.fichaLista li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.seloFonte { font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); }
+.fichaBloco > summary { list-style: none; cursor: pointer; }
+.fichaBloco > summary::-webkit-details-marker { display: none; }
+.fichaBlocoTopo { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.fichaBlocoTotal { margin-left: auto; font-family: var(--font-mono); font-size: var(--step--2); color: var(--text-faint); }
+.fichaBlocoSeta { flex-shrink: 0; color: var(--text-muted); transition: transform var(--dur-fast) var(--easing-fluid); }
+.fichaBloco[open] .fichaBlocoSeta { transform: rotate(180deg); }
+.fichaBlocoCorpo { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+.fichaBloco[open] .fichaBlocoCorpo { animation: fichaBlocoAbre var(--dur-fast) var(--easing-fluid); }
+@keyframes fichaBlocoAbre { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fichaBloco[open] .fichaBlocoCorpo { animation: none; }
+  .fichaBlocoSeta { transition: none; }
+}
 .entradaMono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .linhaDeLista {
   display: grid;

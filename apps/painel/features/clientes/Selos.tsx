@@ -47,3 +47,14 @@ export function SeloPrioridade({ p }: { p: number }) {
     </span>
   );
 }
+
+/** Selo da fonte: o domínio do link, em chip, para a lista de fontes da Ficha da empresa. */
+export function SeloDaFonte({ url }: { url: string }) {
+  let dominio = url;
+  try {
+    dominio = new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    /* link solto: mostra como veio */
+  }
+  return <span className={`${styles.chip} ${styles.seloFonte}`}>{dominio}</span>;
+}
