@@ -1,0 +1,962 @@
+'use client';
+
+// O mapa do Spider: o painel inteiro da operação numa tela com zoom de 0,06× a 10×. Empresas e projetos são clusters, cada
+// tarefa é uma bolinha (todas), os agentes são as joias da frota, e várias aranhas reais andam pelas estradas
+// (agente → projeto → tarefa) representando o que os logs mostram. As aranhas se falam por rádio (transmissões reais
+// do Grok), com som. Mouse: arrastar, roda para o zoom; toque: um dedo arrasta, dois dedos dão zoom; teclado: setas, + e -.
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { COR_DA_CAMADA } from '../../../lib/camadas';
+import { tocarSom } from '../../../lib/sons';
+import { tocarTransmissao, type Reproducao } from '../../../lib/radio';
+import type { EstadoDoSpider, Teia } from '../../../components/spider/spider-api';
+import { haQuanto } from '../../../components/spider/spider-api';
+import { carregarImagem } from '../../../components/spider/pecas-da-teia';
+import type { Frota } from '../../agentes/frota/frota-api';
+import type { CasoDoSpider, LogsDoSpider } from '../api';
+import { aproximar, arrastar, enquadrar, paraMundo, paraTela, zoomEm, ZOOM_MAX, ZOOM_MIN, type Camera } from './camera';
+import { passoDaAranha, reconciliar, tarefasDoAgente, type Aranha, type Faisca } from './aranhas';
+import { desenharMapa, tamanhoDaAranha, type Camadas, type Pulso, type Sprites } from './desenho';
+import { alvoSob, buscarNoMundo, caixaDoAlvo, COR_DA_TAREFA, estaAberta, montarMundo, NOME_DO_STATUS_DE_TAREFA, type Alvo, type EmpresaDeEntrada, type StatusDeTarefa, type TarefaDeEntrada } from './mundo';
+import { pulsosDaTransmissao } from './radio-mapa';
+import { useRadioDoMapa, type TransmissaoDoMapa } from './useRadioDoMapa';
+import estilos from './mapa.module.css';
+
+const PASTA = '/painel/spider';
+const NIVEIS = [0.14, 0.34, 0.55, 1.1, 1.7, 2.6];
+const TODOS_OS_STATUS: StatusDeTarefa[] = ['running', 'review', 'blocked', 'ready', 'backlog', 'failed', 'done', 'canceled'];
+
+export interface MapaDoSpiderProps {
+  teia: Teia | null;
+  estado: EstadoDoSpider;
+  frota: Frota | null;
+  logs: LogsDoSpider | null;
+  casos: CasoDoSpider[] | null;
+  tarefas: TarefaDeEntrada[] | null;
+  empresas: EmpresaDeEntrada[] | null;
+  aoFalarCom?: (slug: string) => void;
+}
+
+const num = (n: number) => n.toLocaleString('pt-BR');
+
+export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empresas, aoFalarCom }: MapaDoSpiderProps) {
+  const palcoRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const miniRef = useRef<HTMLCanvasElement>(null);
+  const [tamanho, setTamanho] = useState({ w: 0, h: 0 });
+  const [selecionado, setSelecionado] = useState<Alvo | null>(null);
+  const [sobre, setSobre] = useState<{ alvo: Alvo; x: number; y: number } | null>(null);
+  const [camadas, setCamadas] = useState<Camadas>({ empresas: true, projetos: true, tarefas: true, frota: true, aranhas: true, radio: true, estradas: true });
+  const [status, setStatus] = useState<ReadonlySet<StatusDeTarefa>>(() => new Set(TODOS_OS_STATUS));
+  const [busca, setBusca] = useState('');
+  const [cheio, setCheio] = useState(false);
+  const [zoomUi, setZoomUi] = useState(1);
+  const [seguindo, setSeguindo] = useState(false);
+  const [legenda, setLegenda] = useState(false);
+  const [falaNoAr, setFalaNoAr] = useState<{ de: string; texto: string } | null>(null);
+  const reproducao = useRef<Reproducao | null>(null);
+
+  const mundo = useMemo(() => montarMundo({ teia, tarefas: tarefas ?? [], empresas: empresas ?? [], projetos: frota?.projetos ?? [] }), [teia, tarefas, empresas, frota]);
+  const reduzir = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+
+  // ---- estado "vivo" que o laço de desenho lê sem recriar o laço
+  const camRef = useRef<Camera>({ x: 0, y: 0, zoom: 0.3 });
+  const alvoCamRef = useRef<Camera | null>(null);
+  const aranhasRef = useRef<Map<string, Aranha>>(new Map());
+  const faiscasRef = useRef<Faisca[]>([]);
+  const pulsosRef = useRef<Pulso[]>([]);
+  const spritesRef = useRef<Sprites>({ fundo: null, placaEmpresa: null, placaProjeto: null, corpo: null, nos: {} });
+  const inicioRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
+  const enquadrouRef = useRef(false);
+  const vivoRef = useRef({ mundo, selecionado, sobre: sobre?.alvo ?? null, camadas, status, seguindo, casos, logs });
+  vivoRef.current = { mundo, selecionado, sobre: sobre?.alvo ?? null, camadas, status, seguindo, casos, logs };
+  const nivelRef = useRef(0);
+
+  // ---- as peças de arte (carregam sozinhas; sem elas, tudo é desenhado em código)
+  useEffect(() => {
+    let vivo = true;
+    const pega = (src: string, chave: 'fundo' | 'placaEmpresa' | 'placaProjeto' | 'corpo') => void carregarImagem(src).then((img) => vivo && img && (spritesRef.current[chave] = img));
+    pega('/painel/spider/teia/teia-fundo.webp', 'fundo');
+    pega(`${PASTA}/mapa/placa-empresa.webp`, 'placaEmpresa');
+    pega(`${PASTA}/mapa/placa-projeto.webp`, 'placaProjeto');
+    pega(`${PASTA}/mapa/aranha-corpo.webp`, 'corpo');
+    (['sol', 'diretor', 'gerente', 'fabrica', 'worker', 'agente'] as const).forEach((c) => {
+      const arq = c === 'fabrica' ? 'no-industria' : c === 'agente' ? 'no-diretor' : `no-${c}`;
+      void carregarImagem(`${PASTA}/teia/${arq}.webp`).then((img) => vivo && img && (spritesRef.current.nos[c] = img));
+    });
+    return () => {
+      vivo = false;
+    };
+  }, []);
+
+  // ---- tamanho do palco
+  useEffect(() => {
+    const el = palcoRef.current;
+    if (!el) return;
+    const medir = () => {
+      const r = el.getBoundingClientRect();
+      setTamanho({ w: Math.round(r.width), h: Math.round(r.height) });
+    };
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [cheio]);
+
+  // ---- primeiro enquadramento: o mundo todo
+  const verTudo = useCallback(() => {
+    if (tamanho.w < 50) return;
+    alvoCamRef.current = enquadrar(mundo.caixa, tamanho.w, tamanho.h, 40);
+    setSeguindo(false);
+  }, [mundo, tamanho]);
+  const verFrota = useCallback(() => {
+    if (tamanho.w < 50) return;
+    alvoCamRef.current = enquadrar(mundo.caixaDaFrota, tamanho.w, tamanho.h, 40);
+    setSeguindo(false);
+  }, [mundo, tamanho]);
+  useEffect(() => {
+    if (enquadrouRef.current || tamanho.w < 50 || mundo.nos.size === 0) return;
+    enquadrouRef.current = true;
+    camRef.current = enquadrar(mundo.caixa, tamanho.w, tamanho.h, 40);
+  }, [mundo, tamanho]);
+
+  // ---- as aranhas reais: refeitas quando os dados mudam
+  useEffect(() => {
+    aranhasRef.current = reconciliar(aranhasRef.current, mundo, { logs, casos });
+  }, [mundo, logs, casos]);
+
+  // ---- rádio: cada transmissão nova vira pulsos e toca o chiado
+  const soltar = useCallback((tr: TransmissaoDoMapa) => {
+    const agora = (performance.now() - inicioRef.current) / 1000;
+    const projeto = tr.origem !== 'vega' ? `cluster:projeto:${tr.origem}` : null;
+    pulsosRef.current = [...pulsosRef.current.filter((p) => p.inicio + p.duracao > agora - 1), ...pulsosDaTransmissao(tr.t, agora + 0.5, projeto)];
+    tocarSom('spiderRadio');
+  }, []);
+  const projetosAtivos = useMemo(
+    () =>
+      [...mundo.clusters.values()]
+        .filter((c) => c.tipo === 'projeto' && c.slug && (c.emAndamento > 0 || c.abertas > 0))
+        .sort((a, b) => b.emAndamento - a.emAndamento || b.abertas - a.abertas)
+        .map((c) => ({ slug: c.slug!, nome: c.nome })),
+    [mundo],
+  );
+  const transmissoes = useRadioDoMapa({ ligada: !!teia, projetos: projetosAtivos, agentes: frota?.agentes ?? [], aoChegar: soltar });
+
+  const ouvir = (tr: TransmissaoDoMapa) => {
+    reproducao.current?.parar();
+    tocarSom('spiderRadio');
+    const falas = tr.t.falas;
+    reproducao.current = tocarTransmissao(tr.t, (i) => {
+      if (i === null) {
+        setFalaNoAr(null);
+        tocarSom('spiderRadioFim');
+      } else setFalaNoAr({ de: falas[i]?.quem.nome ?? '', texto: falas[i]?.texto ?? '' });
+    });
+    const agora = (performance.now() - inicioRef.current) / 1000;
+    pulsosRef.current = [...pulsosRef.current, ...pulsosDaTransmissao(tr.t, agora, tr.origem !== 'vega' ? `cluster:projeto:${tr.origem}` : null)];
+  };
+  useEffect(() => () => reproducao.current?.parar(), []);
+
+  const posicaoDoCorpo = useCallback((slug: string) => {
+    const a = [...aranhasRef.current.values()].find((x) => x.slug === slug);
+    if (a) return { x: a.x, y: a.y };
+    const m = vivoRef.current.mundo;
+    if (slug === 'vega' && m.sol) {
+      const s = m.nos.get(m.sol);
+      if (s) return { x: s.x, y: s.y };
+    }
+    const n = [...m.nos.values()].find((x) => x.slug === slug);
+    if (n) return { x: n.x, y: n.y };
+    if (slug.startsWith('cluster:')) {
+      const c = m.clusters.get(slug.slice(8));
+      if (c) return { x: c.x, y: c.y };
+    }
+    return null;
+  }, []);
+
+  // ---- o laço de desenho e de simulação
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || tamanho.w < 50) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(tamanho.w * dpr);
+    canvas.height = Math.round(tamanho.h * dpr);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let raf = 0;
+    let ult = performance.now();
+    let visivel = true;
+    const io = new IntersectionObserver((e) => (visivel = e[0]?.isIntersecting ?? true), { threshold: 0 });
+    if (palcoRef.current) io.observe(palcoRef.current);
+    let ultimoZoomUi = 0;
+
+    const quadro = (agora: number) => {
+      const dt = Math.min(0.05, (agora - ult) / 1000);
+      ult = agora;
+      if (!visivel && !reduzir) {
+        raf = requestAnimationFrame(quadro);
+        return;
+      }
+      const viv = vivoRef.current;
+      // câmera: voo suave até o alvo, ou seguindo a aranha escolhida
+      if (viv.seguindo && viv.selecionado?.tipo === 'aranha') {
+        const a = aranhasRef.current.get(viv.selecionado.id);
+        if (a) alvoCamRef.current = { x: a.x, y: a.y, zoom: Math.max(1.4, camRef.current.zoom) };
+      }
+      if (alvoCamRef.current) {
+        camRef.current = aproximar(camRef.current, alvoCamRef.current, dt, viv.seguindo ? 9 : 5);
+        if (camRef.current === alvoCamRef.current && !viv.seguindo) alvoCamRef.current = null;
+      }
+      // sons de nível de detalhe e leitura do zoom na interface
+      const z = camRef.current.zoom;
+      const nivel = NIVEIS.filter((n) => z >= n).length;
+      if (nivel !== nivelRef.current) {
+        tocarSom(nivel > nivelRef.current ? 'spiderZoomEntra' : 'spiderZoomSai');
+        nivelRef.current = nivel;
+      }
+      if (Math.abs(z - ultimoZoomUi) / z > 0.02) {
+        ultimoZoomUi = z;
+        setZoomUi(z);
+      }
+      // aranhas andam
+      if (!reduzir) {
+        const dados = { logs: viv.logs, casos: viv.casos };
+        for (const a of aranhasRef.current.values()) faiscasRef.current.push(...passoDaAranha(a, viv.mundo, dados, dt));
+        faiscasRef.current = faiscasRef.current.filter((f) => {
+          f.vida -= dt;
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          f.vy += 90 * dt;
+          return f.vida > 0;
+        });
+      }
+      const t = (agora - inicioRef.current) / 1000;
+      desenharMapa(
+        ctx,
+        viv.mundo,
+        aranhasRef.current.values(),
+        faiscasRef.current,
+        pulsosRef.current,
+        spritesRef.current,
+        { camera: camRef.current, w: tamanho.w, h: tamanho.h, t, selecionado: viv.selecionado, sobre: viv.sobre, camadas: viv.camadas, status: viv.status, reduzir },
+        posicaoDoCorpo,
+      );
+      minimapa(miniRef.current, viv.mundo, aranhasRef.current, camRef.current, tamanho.w, tamanho.h);
+      raf = reduzir ? (window.setTimeout(() => (raf = requestAnimationFrame(quadro)), 400) as unknown as number) : requestAnimationFrame(quadro);
+    };
+    raf = requestAnimationFrame(quadro);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
+  }, [tamanho, reduzir, posicaoDoCorpo]);
+
+  // ---- ponteiro: arrastar, pinça, roda, clique e passar o mouse
+  const ponteiros = useRef(new Map<number, { x: number; y: number }>());
+  const arrasto = useRef<{ moveu: boolean; x0: number; y0: number; dist0: number; zoom0: number } | null>(null);
+
+  const noPalco = (e: { clientX: number; clientY: number }) => {
+    const r = palcoRef.current!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+
+  const achar = useCallback(
+    (p: { x: number; y: number }): Alvo | null => {
+      const cam = camRef.current;
+      const viv = vivoRef.current;
+      if (viv.camadas.aranhas) {
+        let melhor: { id: string; d: number } | null = null;
+        for (const a of aranhasRef.current.values()) {
+          const s = paraTela(cam, a, tamanho.w, tamanho.h);
+          const d = Math.hypot(s.x - p.x, s.y - p.y);
+          if (d <= tamanhoDaAranha(a, cam.zoom) * 0.62 && (!melhor || d < melhor.d)) melhor = { id: a.id, d };
+        }
+        if (melhor) return { tipo: 'aranha', id: melhor.id };
+      }
+      const mundoP = paraMundo(cam, p, tamanho.w, tamanho.h);
+      return alvoSob(viv.mundo, mundoP, 9 / cam.zoom, viv.camadas.tarefas && cam.zoom > 0.3);
+    },
+    [tamanho],
+  );
+
+  const aoApertar = (e: React.PointerEvent) => {
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const p = noPalco(e);
+    ponteiros.current.set(e.pointerId, p);
+    alvoCamRef.current = null;
+    setSeguindo(false);
+    if (ponteiros.current.size === 1) arrasto.current = { moveu: false, x0: p.x, y0: p.y, dist0: 0, zoom0: camRef.current.zoom };
+    else if (ponteiros.current.size === 2) {
+      const [a, b] = [...ponteiros.current.values()];
+      arrasto.current = { moveu: true, x0: 0, y0: 0, dist0: Math.hypot(a!.x - b!.x, a!.y - b!.y), zoom0: camRef.current.zoom };
+    }
+  };
+  const aoMover = (e: React.PointerEvent) => {
+    const p = noPalco(e);
+    const antes = ponteiros.current.get(e.pointerId);
+    if (antes && ponteiros.current.size === 1 && arrasto.current) {
+      const dx = p.x - antes.x;
+      const dy = p.y - antes.y;
+      if (!arrasto.current.moveu && Math.hypot(p.x - arrasto.current.x0, p.y - arrasto.current.y0) > 4) arrasto.current.moveu = true;
+      if (arrasto.current.moveu) camRef.current = arrastar(camRef.current, dx, dy);
+      ponteiros.current.set(e.pointerId, p);
+      return;
+    }
+    if (antes && ponteiros.current.size === 2 && arrasto.current) {
+      ponteiros.current.set(e.pointerId, p);
+      const [a, b] = [...ponteiros.current.values()];
+      const dist = Math.hypot(a!.x - b!.x, a!.y - b!.y);
+      const meio = { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
+      const alvoZoom = arrasto.current.zoom0 * (dist / Math.max(20, arrasto.current.dist0));
+      camRef.current = zoomEm(camRef.current, alvoZoom / camRef.current.zoom, meio, tamanho.w, tamanho.h);
+      return;
+    }
+    // só passando o mouse
+    if (e.pointerType === 'mouse') {
+      const alvo = achar(p);
+      const atual = vivoRef.current.sobre;
+      if ((alvo?.id ?? null) !== (atual?.id ?? null) || alvo?.tipo !== atual?.tipo) {
+        if (alvo && (alvo.tipo === 'aranha' || alvo.tipo === 'no')) tocarSom('spiderPairar');
+        setSobre(alvo ? { alvo, x: p.x, y: p.y } : null);
+      } else if (alvo) setSobre({ alvo, x: p.x, y: p.y });
+    }
+  };
+  const aoSoltar = (e: React.PointerEvent) => {
+    const p = noPalco(e);
+    const g = arrasto.current;
+    ponteiros.current.delete(e.pointerId);
+    if (ponteiros.current.size === 0) {
+      if (g && !g.moveu) {
+        const alvo = achar(p);
+        setSelecionado(alvo);
+        if (alvo) tocarSom('spiderEscolher');
+      }
+      arrasto.current = null;
+    }
+  };
+
+  // a roda precisa de ouvinte nativo (não passivo) para não rolar a página
+  useEffect(() => {
+    const el = palcoRef.current;
+    if (!el) return;
+    const roda = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      const fator = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016));
+      alvoCamRef.current = null;
+      camRef.current = zoomEm(camRef.current, fator, { x: e.clientX - r.left, y: e.clientY - r.top }, r.width, r.height);
+    };
+    el.addEventListener('wheel', roda, { passive: false });
+    return () => el.removeEventListener('wheel', roda);
+  }, []);
+
+  const zoomBotao = (fator: number) => {
+    const base = alvoCamRef.current ?? camRef.current;
+    alvoCamRef.current = zoomEm(base, fator, { x: tamanho.w / 2, y: tamanho.h / 2 }, tamanho.w, tamanho.h);
+  };
+
+  const aoTeclar = (e: React.KeyboardEvent) => {
+    const passo = 80 / camRef.current.zoom;
+    if (e.key === '+' || e.key === '=') zoomBotao(1.5);
+    else if (e.key === '-' || e.key === '_') zoomBotao(1 / 1.5);
+    else if (e.key === '0') verTudo();
+    else if (e.key === 'Escape') {
+      if (selecionado) setSelecionado(null);
+      else setCheio(false);
+    } else if (e.key.startsWith('Arrow')) {
+      const c = camRef.current;
+      camRef.current = { ...c, x: c.x + (e.key === 'ArrowRight' ? passo : e.key === 'ArrowLeft' ? -passo : 0), y: c.y + (e.key === 'ArrowDown' ? passo : e.key === 'ArrowUp' ? -passo : 0) };
+      alvoCamRef.current = null;
+    } else return;
+    e.preventDefault();
+  };
+
+  // ---- voar até alguém
+  const voarPara = useCallback(
+    (a: Alvo) => {
+      setSelecionado(a);
+      tocarSom('spiderEscolher');
+      if (a.tipo === 'aranha') {
+        const ar = aranhasRef.current.get(a.id);
+        if (ar) alvoCamRef.current = { x: ar.x, y: ar.y, zoom: 1.8 };
+        return;
+      }
+      if (a.tipo === 'tarefa') {
+        const t = mundo.tarefas.get(a.id);
+        if (t) alvoCamRef.current = { x: t.x, y: t.y, zoom: 3.4 };
+        return;
+      }
+      const cx = caixaDoAlvo(mundo, a);
+      if (cx) alvoCamRef.current = enquadrar(cx, tamanho.w, tamanho.h, 90);
+    },
+    [mundo, tamanho],
+  );
+
+  const achados = useMemo(() => buscarNoMundo(mundo, busca), [mundo, busca]);
+  const alternarCamada = (k: keyof Camadas) => {
+    tocarSom('selecao');
+    setCamadas((c) => ({ ...c, [k]: !c[k] }));
+  };
+  const alternarStatus = (s: StatusDeTarefa) => {
+    tocarSom('selecao');
+    setStatus((atual) => {
+      const n = new Set(atual);
+      if (n.has(s)) n.delete(s);
+      else n.add(s);
+      return n.size === 0 ? new Set(TODOS_OS_STATUS) : n;
+    });
+  };
+
+  const contagem = useMemo(() => {
+    const c = new Map<StatusDeTarefa, number>();
+    for (const t of mundo.tarefas.values()) c.set(t.status, (c.get(t.status) ?? 0) + 1);
+    return c;
+  }, [mundo]);
+  const empresasN = [...mundo.clusters.values()].filter((c) => c.tipo === 'empresa').length;
+  const projetosN = [...mundo.clusters.values()].filter((c) => c.tipo === 'projeto').length;
+  const abertas = [...mundo.tarefas.values()].filter((t) => estaAberta(t.status)).length;
+
+  const aranhasLista = [...aranhasRef.current.values()];
+  const tipSobre = sobre ? descricaoCurta(sobre.alvo, mundo, aranhasRef.current) : null;
+
+  return (
+    <div className={`${estilos.envoltorio} ${cheio ? estilos.cheio : ''}`}>
+      <div className={estilos.faixa} role="status" aria-live="polite">
+        <span>
+          <b>{num(empresasN)}</b> empresas
+        </span>
+        <span>
+          <b>{num(projetosN)}</b> projetos
+        </span>
+        <span>
+          <b>{num(mundo.tarefas.size)}</b> tarefas · <b>{num(abertas)}</b> abertas · <b className={estilos.verde}>{num(contagem.get('running') ?? 0)}</b> em execução
+          {(contagem.get('blocked') ?? 0) + (contagem.get('failed') ?? 0) > 0 ? <b className={estilos.verm}> · {(contagem.get('blocked') ?? 0) + (contagem.get('failed') ?? 0)} travadas</b> : null}
+        </span>
+        <span>
+          <b>{num(aranhasLista.length)}</b> aranhas ativas
+        </span>
+        <span>
+          <b>{num(mundo.nos.size)}</b> agentes
+        </span>
+      </div>
+
+      <div className={estilos.area}>
+      <div
+        ref={palcoRef}
+        className={estilos.palco}
+        data-estado={estado}
+        tabIndex={0}
+        role="application"
+        aria-label="Mapa do Spider: empresas, projetos, tarefas, agentes e aranhas. Setas movem, mais e menos dão zoom, zero mostra tudo."
+        onKeyDown={aoTeclar}
+        onPointerDown={aoApertar}
+        onPointerMove={aoMover}
+        onPointerUp={aoSoltar}
+        onPointerCancel={aoSoltar}
+        onPointerLeave={() => setSobre(null)}
+        onDoubleClick={(e) => {
+          const p = noPalco(e);
+          alvoCamRef.current = zoomEm(camRef.current, 2.2, p, tamanho.w, tamanho.h);
+        }}
+        style={{ cursor: sobre ? 'pointer' : arrasto.current?.moveu ? 'grabbing' : 'grab' }}
+      >
+        <canvas ref={canvasRef} className={estilos.tela} style={{ width: tamanho.w, height: tamanho.h }} />
+
+        {/* busca e camadas */}
+        <div className={estilos.hudEsq} onPointerDown={(e) => e.stopPropagation()}>
+          <div className={estilos.busca}>
+            <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar tarefa, projeto, empresa ou agente…" aria-label="Buscar no mapa" onKeyDown={(e) => e.stopPropagation()} onKeyUp={(e) => { if (e.key === 'Enter' && achados[0]) { voarPara(achados[0].alvo); setBusca(''); } }} />
+            {achados.length > 0 ? (
+              <ul className={estilos.achados}>
+                {achados.map((a) => (
+                  <li key={`${a.alvo.tipo}:${a.alvo.id}`}>
+                    <button type="button" onClick={() => { voarPara(a.alvo); setBusca(''); }}>
+                      <b>{a.titulo}</b>
+                      <span>{a.sub}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+          <div className={estilos.chips} role="group" aria-label="Camadas do mapa">
+            {(
+              [
+                ['empresas', 'Empresas'],
+                ['projetos', 'Projetos'],
+                ['tarefas', 'Tarefas'],
+                ['frota', 'Frota'],
+                ['aranhas', 'Aranhas'],
+                ['estradas', 'Estradas'],
+                ['radio', 'Rádio'],
+              ] as [keyof Camadas, string][]
+            ).map(([k, nome]) => (
+              <button key={k} type="button" className={estilos.chip} data-ligada={camadas[k]} aria-pressed={camadas[k]} onClick={() => alternarCamada(k)}>
+                {nome}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* zoom */}
+        <div className={estilos.hudDir} onPointerDown={(e) => e.stopPropagation()}>
+          <button type="button" onClick={() => zoomBotao(1.6)} aria-label="Aproximar" disabled={zoomUi >= ZOOM_MAX - 0.01}>
+            +
+          </button>
+          <output className={estilos.zoomNum} aria-label="Zoom atual">
+            ×{zoomUi < 1 ? zoomUi.toFixed(2).replace('.', ',') : zoomUi.toFixed(1).replace('.', ',')}
+          </output>
+          <button type="button" onClick={() => zoomBotao(1 / 1.6)} aria-label="Afastar" disabled={zoomUi <= ZOOM_MIN + 0.005}>
+            −
+          </button>
+          <button type="button" className={estilos.pequeno} onClick={verTudo} title="Mostrar o mapa inteiro (0)">
+            Tudo
+          </button>
+          <button type="button" className={estilos.pequeno} onClick={verFrota} title="Ir para a frota de agentes">
+            Frota
+          </button>
+          <button type="button" className={estilos.pequeno} onClick={() => setCheio((v) => !v)} aria-pressed={cheio} title="Tela cheia (Esc fecha)">
+            {cheio ? 'Sair' : 'Cheia'}
+          </button>
+        </div>
+
+        {/* filtro por situação da tarefa + legenda */}
+        <div className={estilos.hudBaixo} onPointerDown={(e) => e.stopPropagation()}>
+          <button type="button" className={estilos.legendaBotao} onClick={() => setLegenda((v) => !v)} aria-expanded={legenda}>
+            {legenda ? 'Esconder legenda' : 'Legenda'}
+          </button>
+          {legenda ? (
+            <div className={estilos.legenda}>
+              <p>
+                <i style={{ background: '#eaf3ff' }} /> Empresa · cluster grande
+              </p>
+              <p>
+                <i style={{ background: '#aeb9ca' }} /> Projeto · cluster dentro da empresa
+              </p>
+              <p>
+                <i style={{ background: COR_DA_CAMADA.diretor }} /> Agente da frota (joia por camada)
+              </p>
+              <p>
+                <i style={{ background: '#eaf3ff', borderRadius: 3 }} /> Aranha: um agente com atividade nos logs; o Spider é a prata
+              </p>
+              <p>Cada bolinha é uma tarefa; a aranha anda do agente ao projeto e à tarefa dele.</p>
+            </div>
+          ) : null}
+          <div className={estilos.chips} role="group" aria-label="Situação das tarefas">
+            {TODOS_OS_STATUS.map((s) => (
+              <button key={s} type="button" className={estilos.chip} data-ligada={status.has(s)} aria-pressed={status.has(s)} onClick={() => alternarStatus(s)} style={{ ['--cor' as string]: COR_DA_TAREFA[s] }}>
+                <i style={{ background: COR_DA_TAREFA[s] }} />
+                {NOME_DO_STATUS_DE_TAREFA[s]} <span>{contagem.get(s) ?? 0}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* minimapa */}
+        <canvas
+          ref={miniRef}
+          className={estilos.mini}
+          width={176}
+          height={120}
+          aria-label="Minimapa: clique para ir a um ponto"
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            const r = e.currentTarget.getBoundingClientRect();
+            const c = mundo.caixa;
+            const lw = c.x1 - c.x0;
+            const lh = c.y1 - c.y0;
+            const k = Math.min(176 / lw, 120 / lh) * 0.92;
+            const x = (e.clientX - r.left - 88) / k + (c.x0 + c.x1) / 2;
+            const y = (e.clientY - r.top - 60) / k + (c.y0 + c.y1) / 2;
+            alvoCamRef.current = { x, y, zoom: Math.max(camRef.current.zoom, 0.4) };
+          }}
+        />
+
+        {tipSobre && sobre ? (
+          <div className={estilos.dica} style={{ left: Math.min(sobre.x + 16, Math.max(0, tamanho.w - 260)), top: Math.min(sobre.y + 16, Math.max(0, tamanho.h - 90)) }} role="tooltip">
+            <strong>{tipSobre.titulo}</strong>
+            <span>{tipSobre.linha}</span>
+          </div>
+        ) : null}
+
+        {falaNoAr ? (
+          <div className={estilos.legendaDeRadio} role="status" aria-live="polite">
+            <b>{falaNoAr.de}</b> {falaNoAr.texto}
+          </div>
+        ) : null}
+
+        {!teia ? <p className={estilos.lendo}>Lendo o mapa…</p> : null}
+      </div>
+
+      {selecionado ? (
+        <Inspetor
+          alvo={selecionado}
+          mundo={mundo}
+          aranhas={aranhasRef.current}
+          frota={frota}
+          logs={logs}
+          casos={casos}
+          transmissoes={transmissoes}
+          seguindo={seguindo}
+          aoFechar={() => {
+            setSelecionado(null);
+            setSeguindo(false);
+          }}
+          aoVoar={voarPara}
+          aoSeguir={() => setSeguindo((v) => !v)}
+          aoFalar={aoFalarCom}
+          aoOuvir={ouvir}
+        />
+      ) : null}
+      </div>
+
+      <RadioDoMapa lista={transmissoes} aoOuvir={ouvir} aoVoar={voarPara} mundo={mundo} />
+    </div>
+  );
+}
+
+function descricaoCurta(a: Alvo, m: ReturnType<typeof montarMundo>, aranhas: Map<string, Aranha>): { titulo: string; linha: string } | null {
+  if (a.tipo === 'aranha') {
+    const ar = aranhas.get(a.id);
+    return ar ? { titulo: ar.mestre ? 'Spider' : ar.nome, linha: ar.fazendo } : null;
+  }
+  if (a.tipo === 'no') {
+    const n = m.nos.get(a.id);
+    return n ? { titulo: n.nome, linha: `${n.camada} · ${n.saude === 'preso' ? 'preso' : n.status}` } : null;
+  }
+  if (a.tipo === 'tarefa') {
+    const t = m.tarefas.get(a.id);
+    return t ? { titulo: t.titulo, linha: `${NOME_DO_STATUS_DE_TAREFA[t.status]}${t.status === 'running' ? ` · ${t.progresso}%` : ''}${t.responsavel ? ` · ${t.responsavel}` : ''}` } : null;
+  }
+  const c = m.clusters.get(a.id);
+  return c ? { titulo: c.nome, linha: `${c.tarefas} tarefas · ${c.abertas} abertas · ${c.emAndamento} em execução` } : null;
+}
+
+function minimapa(canvas: HTMLCanvasElement | null, m: ReturnType<typeof montarMundo>, aranhas: Map<string, Aranha>, cam: Camera, w: number, h: number) {
+  const ctx = canvas?.getContext('2d');
+  if (!canvas || !ctx) return;
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  const c = m.caixa;
+  const k = Math.min(W / Math.max(1, c.x1 - c.x0), H / Math.max(1, c.y1 - c.y0)) * 0.92;
+  const X = (x: number) => (x - (c.x0 + c.x1) / 2) * k + W / 2;
+  const Y = (y: number) => (y - (c.y0 + c.y1) / 2) * k + H / 2;
+  for (const cl of m.clusters.values()) {
+    ctx.beginPath();
+    ctx.arc(X(cl.x), Y(cl.y), Math.max(1.5, cl.r * k), 0, Math.PI * 2);
+    ctx.fillStyle = cl.tipo === 'frota' ? 'rgba(192,132,252,0.18)' : cl.tipo === 'empresa' ? 'rgba(234,243,255,0.12)' : 'rgba(174,185,202,0.22)';
+    ctx.fill();
+  }
+  for (const a of aranhas.values()) {
+    ctx.fillStyle = a.mestre ? '#eaf3ff' : a.saude === 'preso' ? '#f87171' : '#67e8f9';
+    ctx.fillRect(X(a.x) - 1.5, Y(a.y) - 1.5, 3, 3);
+  }
+  const a = paraMundo(cam, { x: 0, y: 0 }, w, h);
+  const b = paraMundo(cam, { x: w, y: h }, w, h);
+  ctx.strokeStyle = 'rgba(234,243,255,0.9)';
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(X(a.x), Y(a.y), (b.x - a.x) * k, (b.y - a.y) * k);
+}
+
+// ---------------------------------------------------------------- inspetor
+
+function Inspetor({
+  alvo,
+  mundo,
+  aranhas,
+  frota,
+  logs,
+  casos,
+  transmissoes,
+  seguindo,
+  aoFechar,
+  aoVoar,
+  aoSeguir,
+  aoFalar,
+  aoOuvir,
+}: {
+  alvo: Alvo;
+  mundo: ReturnType<typeof montarMundo>;
+  aranhas: Map<string, Aranha>;
+  frota: Frota | null;
+  logs: LogsDoSpider | null;
+  casos: CasoDoSpider[] | null;
+  transmissoes: TransmissaoDoMapa[];
+  seguindo: boolean;
+  aoFechar: () => void;
+  aoVoar: (a: Alvo) => void;
+  aoSeguir: () => void;
+  aoFalar?: (slug: string) => void;
+  aoOuvir: (t: TransmissaoDoMapa) => void;
+}) {
+  const nomeDoSlug = (slug: string | null) => (slug ? ([...mundo.nos.values()].find((n) => n.slug === slug)?.nome ?? slug) : 'sem responsável');
+  const idDoSlug = (slug: string) => [...mundo.nos.values()].find((n) => n.slug === slug)?.id ?? null;
+  let corpo: React.ReactNode = null;
+  let titulo = '';
+  let sub = '';
+
+  if (alvo.tipo === 'aranha' || alvo.tipo === 'no') {
+    const ar = aranhas.get(alvo.id);
+    const no = alvo.tipo === 'no' ? mundo.nos.get(alvo.id) : mundo.nos.get(alvo.id);
+    const slug = ar?.mestre ? 'spider' : (no?.slug ?? ar?.slug ?? '');
+    titulo = ar?.mestre ? 'Spider' : (no?.nome ?? ar?.nome ?? '');
+    sub = ar ? (ar.mestre ? 'Aranha mestre · ronda onde há caso aberto' : `Aranha de ${no?.camada ?? ar.camada}`) : `Agente · ${no?.camada}`;
+    const minhas = slug && slug !== 'spider' ? tarefasDoAgente(mundo, slug) : [];
+    const ag = frota?.agentes.find((a) => a.slug === slug);
+    const ra = transmissoes.find((t) => t.t.falas.some((f) => f.quem.slug === slug));
+    const logsDoAgente = logs?.agentes.find((a) => a.slug === slug);
+    corpo = (
+      <>
+        {ar ? (
+          <p className={estilos.fazendo}>
+            <i className={estilos.pontoVivo} /> {ar.fazendo}
+          </p>
+        ) : null}
+        <dl className={estilos.fatos}>
+          <div>
+            <dt>Estado</dt>
+            <dd>{no ? (no.saude === 'preso' ? 'preso' : no.status) : '—'}</dd>
+          </div>
+          <div>
+            <dt>Último sinal</dt>
+            <dd>{no?.ultimoSinal ? haQuanto(no.ultimoSinal) : '—'}</dd>
+          </div>
+          <div>
+            <dt>Tarefas dele</dt>
+            <dd>{minhas.length} abertas</dd>
+          </div>
+          {logsDoAgente ? (
+            <div>
+              <dt>Nos logs</dt>
+              <dd>
+                {logsDoAgente.eventos.info + logsDoAgente.eventos.aviso + logsDoAgente.eventos.erro + logsDoAgente.eventos.critico} eventos · {logsDoAgente.execucoes.total} execuções
+              </dd>
+            </div>
+          ) : null}
+        </dl>
+        {ar && ar.linhas.length > 0 ? (
+          <>
+            <h4>Log real</h4>
+            <ul className={estilos.log}>
+              {ar.linhas.map((l, i) => (
+                <li key={i}>{l}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {ag?.execucao?.resumo ? (
+          <>
+            <h4>Execução atual</h4>
+            <p className={estilos.texto}>{ag.execucao.resumo}</p>
+          </>
+        ) : null}
+        {minhas.length > 0 ? (
+          <>
+            <h4>Tarefas abertas</h4>
+            <ul className={estilos.lista}>
+              {minhas.slice(0, 8).map((t) => (
+                <li key={t.id}>
+                  <button type="button" onClick={() => aoVoar({ tipo: 'tarefa', id: t.id })}>
+                    <i style={{ background: COR_DA_TAREFA[t.status] }} />
+                    <span>{t.titulo}</span>
+                    <em>{NOME_DO_STATUS_DE_TAREFA[t.status]}</em>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        <div className={estilos.acoes}>
+          {ar ? (
+            <button type="button" onClick={aoSeguir} aria-pressed={seguindo}>
+              {seguindo ? 'Parar de seguir' : 'Seguir a aranha'}
+            </button>
+          ) : null}
+          {slug && slug !== 'spider' && idDoSlug(slug) ? (
+            <button type="button" onClick={() => aoVoar({ tipo: 'no', id: idDoSlug(slug)! })}>
+              Ir ao nó
+            </button>
+          ) : null}
+          {ra ? (
+            <button type="button" onClick={() => aoOuvir(ra)}>
+              Ouvir o rádio
+            </button>
+          ) : null}
+          {aoFalar && slug && slug !== 'spider' ? (
+            <button type="button" onClick={() => aoFalar(slug)}>
+              Falar com ele
+            </button>
+          ) : null}
+        </div>
+      </>
+    );
+  } else if (alvo.tipo === 'tarefa') {
+    const t = mundo.tarefas.get(alvo.id);
+    if (t) {
+      titulo = t.titulo;
+      sub = `Tarefa · ${NOME_DO_STATUS_DE_TAREFA[t.status]}`;
+      const cl = mundo.clusters.get(t.cluster);
+      corpo = (
+        <>
+          <div className={estilos.barra} aria-label={`Progresso ${t.progresso}%`}>
+            <i style={{ width: `${t.progresso}%`, background: COR_DA_TAREFA[t.status] }} />
+          </div>
+          <dl className={estilos.fatos}>
+            <div>
+              <dt>Progresso</dt>
+              <dd>{t.progresso}%</dd>
+            </div>
+            <div>
+              <dt>Prioridade</dt>
+              <dd>P{t.prioridade}</dd>
+            </div>
+            <div>
+              <dt>Responsável</dt>
+              <dd>{nomeDoSlug(t.responsavel)}</dd>
+            </div>
+            <div>
+              <dt>Atualizada</dt>
+              <dd>{t.atualizadoEm ? haQuanto(t.atualizadoEm) : '—'}</dd>
+            </div>
+          </dl>
+          <div className={estilos.acoes}>
+            {t.responsavel && idDoSlug(t.responsavel) ? (
+              <button type="button" onClick={() => aoVoar({ tipo: 'no', id: idDoSlug(t.responsavel!)! })}>
+                Ir ao responsável
+              </button>
+            ) : null}
+            {cl ? (
+              <button type="button" onClick={() => aoVoar({ tipo: 'cluster', id: cl.id })}>
+                Ver o projeto
+              </button>
+            ) : null}
+          </div>
+        </>
+      );
+    }
+  } else {
+    const c = mundo.clusters.get(alvo.id);
+    if (c) {
+      titulo = c.nome;
+      sub = c.tipo === 'empresa' ? 'Empresa' : c.tipo === 'projeto' ? 'Projeto' : 'Frota';
+      const ts = [...mundo.tarefas.values()].filter((t) => (c.tipo === 'empresa' ? c.filhos.includes(t.cluster) : t.cluster === c.id));
+      const por = new Map<StatusDeTarefa, number>();
+      for (const t of ts) por.set(t.status, (por.get(t.status) ?? 0) + 1);
+      const casosDoProjeto = (casos ?? []).filter((x) => x.estado !== 'resolvido' && c.slug && (x.alvo ?? '').includes(c.slug));
+      const ra = transmissoes.find((t) => t.origem === c.slug);
+      corpo = (
+        <>
+          <dl className={estilos.fatos}>
+            <div>
+              <dt>Tarefas</dt>
+              <dd>
+                {c.tarefas} · {c.abertas} abertas
+              </dd>
+            </div>
+            <div>
+              <dt>Em execução</dt>
+              <dd>{c.emAndamento}</dd>
+            </div>
+            <div>
+              <dt>Travadas</dt>
+              <dd>{c.bloqueadas}</dd>
+            </div>
+            {c.tipo === 'empresa' ? (
+              <div>
+                <dt>Projetos</dt>
+                <dd>{c.filhos.length}</dd>
+              </div>
+            ) : null}
+          </dl>
+          <div className={estilos.empilhada} aria-label="Tarefas por situação">
+            {TODOS_OS_STATUS.filter((s) => por.get(s)).map((s) => (
+              <i key={s} style={{ flex: por.get(s), background: COR_DA_TAREFA[s] }} title={`${NOME_DO_STATUS_DE_TAREFA[s]}: ${por.get(s)}`} />
+            ))}
+          </div>
+          {c.tipo === 'empresa' ? (
+            <ul className={estilos.lista}>
+              {c.filhos.map((id) => {
+                const p = mundo.clusters.get(id);
+                return p ? (
+                  <li key={id}>
+                    <button type="button" onClick={() => aoVoar({ tipo: 'cluster', id })}>
+                      <span>{p.nome}</span>
+                      <em>
+                        {p.abertas}/{p.tarefas}
+                      </em>
+                    </button>
+                  </li>
+                ) : null;
+              })}
+            </ul>
+          ) : null}
+          {casosDoProjeto.length > 0 ? (
+            <>
+              <h4>Casos do Spider</h4>
+              <ul className={estilos.log}>
+                {casosDoProjeto.slice(0, 4).map((x) => (
+                  <li key={x.chave}>{x.detalhe || x.check}</li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+          <div className={estilos.acoes}>
+            {ra ? (
+              <button type="button" onClick={() => aoOuvir(ra)}>
+                Ouvir o rádio da rota
+              </button>
+            ) : null}
+          </div>
+        </>
+      );
+    }
+  }
+
+  return (
+    <aside className={estilos.inspetor} aria-label="Detalhes">
+      <header>
+        <div>
+          <span>{sub}</span>
+          <h3>{titulo}</h3>
+        </div>
+        <button type="button" onClick={aoFechar} aria-label="Fechar detalhes">
+          ×
+        </button>
+      </header>
+      {corpo}
+    </aside>
+  );
+}
+
+// ---------------------------------------------------------------- rádio
+
+function RadioDoMapa({ lista, aoOuvir, aoVoar, mundo }: { lista: TransmissaoDoMapa[]; aoOuvir: (t: TransmissaoDoMapa) => void; aoVoar: (a: Alvo) => void; mundo: ReturnType<typeof montarMundo> }) {
+  if (!lista.length) return <p className={estilos.radioVazio}>Rádio: nenhuma transmissão nova ainda. Quando o Grok gravar o próximo boletim, os pulsos saem das aranhas que falam.</p>;
+  return (
+    <section className={estilos.radio} aria-label="Rádio entre as aranhas">
+      <h3>Rádio</h3>
+      <ul>
+        {lista.slice(0, 6).map((tr) => {
+          const cl = mundo.clusters.get(`projeto:${tr.origem}`);
+          return (
+            <li key={tr.chave}>
+              <button type="button" className={estilos.ouvir} onClick={() => aoOuvir(tr)} aria-label={`Ouvir ${tr.rotulo}`}>
+                ▶
+              </button>
+              <div>
+                <b>{tr.rotulo}</b>
+                <span>{tr.t.resumo}</span>
+                <em>{tr.t.falas.map((f) => f.quem.nome).filter((n, i, a) => a.indexOf(n) === i).join(' ↔ ')}</em>
+              </div>
+              {cl ? (
+                <button type="button" className={estilos.ir} onClick={() => aoVoar({ tipo: 'cluster', id: cl.id })}>
+                  Ver
+                </button>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
