@@ -16,6 +16,7 @@ import { ehDaSintetica, PROJETO_DO_ESPECIALISTA, SEDE } from '../agentes/frota/g
 import type { Frota } from '../agentes/frota/frota-api';
 import { useMovimentoReduzidoDoNavegador } from '../../components/pecas/PecaVisual';
 import { tocarSom } from '../../lib/sons';
+import { ambienteDe, definirEstado } from '../../lib/viagem';
 import { montarPortais, portaisDoAmbiente, portalDoDado } from '../../lib/universo/portais';
 import { Retratil } from '../../lib/universo/Retratil';
 import {
@@ -179,6 +180,9 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
       n.origem = v.direcao === 'entrar' ? v.portal : null;
       n.viagem = null;
       n.pausaAte = performance.now() + PAUSA_APOS_VIAGEM;
+      tocarSom(ambienteDe(v.para).som);
+      definirEstado({ fase: 'chegada', de: v.de, para: v.para, foco: v.portal?.id ?? null });
+      window.setTimeout(() => definirEstado({ fase: 'parada', de: null, para: null, foco: null }), 450);
       setAtivo(v.para);
       setOrigem(n.origem);
       setViajando(null);
@@ -213,7 +217,8 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
             dest.aplicarCamera(camera);
             v.fase = 'rodando';
             v.inicio = agora;
-            tocarSom(v.direcao === 'entrar' ? 'aproximar' : v.direcao === 'sair' ? 'afastar' : 'dobra');
+            tocarSom('viagemCruza');
+            definirEstado({ fase: 'cruzeiro', de: v.de, para: v.para, foco: portal?.id ?? null });
             dispararEvento<DetalheDaViagem>(EVENTO_DE_VIAGEM, { fase: 'inicio', direcao: v.direcao, de: v.de, para: v.para, portal, duracaoMs: n.reduzido ? 180 : DURACAO_DA_VIAGEM });
           } else if (agora - v.criadaEm > ESPERA_MAXIMA_DO_DESTINO) {
             // o destino não respondeu (sem dados ou sem o corpo): fica onde está
