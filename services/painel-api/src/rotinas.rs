@@ -77,7 +77,7 @@ async fn rodar_vencidas(state: &AppState) -> Result<(), AppError> {
                            OR last_run_at < now() - make_interval(hours => $1))
                     ORDER BY next_run_at LIMIT 1
                     FOR UPDATE SKIP LOCKED)
-            RETURNING r.slug, r.title, r.description, r.prompt
+            RETURNING r.slug, r.title, r.description, r.prompt, r.precheck, r.sensor
             "#,
         )
         .bind(RUNNING_PERDIDA_HORAS)
