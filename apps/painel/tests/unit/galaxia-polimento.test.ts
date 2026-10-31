@@ -160,6 +160,17 @@ describe('superfície do planeta', () => {
     for (const k of SUPERFICIES_DE_PROJETO) expect(existsSync(`public/painel/galaxia/perto/superficie-${k}.webp`), `perto/superficie-${k}.webp`).toBe(true);
   });
 
+  it('agentes pousam num ponto fixo dentro do planeta, com tamanho pela camada', async () => {
+    const { pousoNaSuperficie } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const a = pousoNaSuperficie('claude-code-a', 50, 'worker');
+    expect(pousoNaSuperficie('claude-code-a', 50, 'worker')).toEqual(a);
+    for (const slug of ['a', 'b', 'gerente-x', 'worker-y', 'colab-vm']) {
+      const q = pousoNaSuperficie(slug, 50, 'cruzador');
+      expect(Math.hypot(q.x, q.y)).toBeLessThanOrEqual(50 * 0.8 + 1e-9);
+    }
+    expect(pousoNaSuperficie('a', 50, 'cruzador').tamanho).toBeGreaterThan(pousoNaSuperficie('a', 50, 'worker').tamanho);
+  });
+
   it('zoom máximo: a versão hd entra de perto e as camadas em ladrilho só cobrem o círculo', async () => {
     const m = await import('../../features/agentes/frota/SuperficieDoPlaneta');
     expect(m.arquivoDaSuperficie('k2con', m.SUPERFICIE_HD - 1)).toBe('/painel/galaxia/superficie-k2con.webp');

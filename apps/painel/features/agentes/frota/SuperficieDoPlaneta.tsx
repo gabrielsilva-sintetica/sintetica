@@ -66,6 +66,17 @@ export const ladrilhoDaCamada = (chave: string, c: CamadaDeDetalhe) =>
     ? `/painel/galaxia/perto/superficie-${chave}.webp`
     : `/painel/galaxia/hd/superficie-${texturaDoPlaneta(chave)}.webp`;
 
+/** Os agentes do projeto pousados na superfície (Gabriel: "workers no continente trabalhando, gerentes, naves de cada um"):
+ *  aparecem com a superfície inteira. Ponto fixo por agente (hash do slug, nada sorteado), dentro de 80% do raio; tamanho
+ *  pela camada, em fração do raio do planeta. */
+export const POUSO_DE = SUPERFICIE_ATE;
+export function pousoNaSuperficie(slug: string, raio: number, tipo: string): { x: number; y: number; tamanho: number } {
+  const ang = ((hash(`pouso:${slug}`) % 3600) / 3600) * Math.PI * 2;
+  const dist = raio * (0.18 + 0.62 * Math.sqrt((hash(`pouso-r:${slug}`) % 1000) / 1000));
+  const fracao = tipo === 'cruzador' || tipo === 'fabrica' ? 0.13 : tipo === 'estacao' ? 0.11 : tipo === 'worker' ? 0.07 : 0.09;
+  return { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, tamanho: raio * fracao };
+}
+
 /** Arquivo da textura para um diâmetro de tela: a de 1536 px ou, de perto, a de 2048 px. */
 export const arquivoDaSuperficie = (chave: string, diametro: number) =>
   `/painel/galaxia/${diametro >= SUPERFICIE_HD ? 'hd/' : ''}superficie-${texturaDoPlaneta(chave)}.webp`;

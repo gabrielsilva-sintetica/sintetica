@@ -30,7 +30,7 @@ import { MapaDeSistemas } from './MapaDeSistemas';
 import { DocaDeNaves } from './DocaDeNaves';
 import { bocaNoMundo, docaNoBordo, faseDaNave, idDaDoca, pontoDaCurva } from './docas';
 import { LARGURA_DA_DOCA_DO_BORDO, montarRotas, type Emissor } from './rotas';
-import { SuperficieDoPlaneta, opacidadeDaSuperficie } from './SuperficieDoPlaneta';
+import { SuperficieDoPlaneta, opacidadeDaSuperficie, pousoNaSuperficie, POUSO_DE } from './SuperficieDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
@@ -272,6 +272,48 @@ function Orbitas({
   );
 }
 
+/** Os agentes do projeto pousados na superfície do planeta (aparecem com a superfície inteira, nome só no foco): o mesmo
+ * alvo, a mesma peça e a mesma logo da órbita, num ponto fixo do chão (pousoNaSuperficie). */
+function PousoNaSuperficie({
+  luas,
+  raio,
+  frota,
+  aoSobrevoarAgente,
+  aoSairAgente,
+  aoEscolher,
+}: {
+  luas: Lua[];
+  raio: number;
+  frota: Frota;
+  aoSobrevoarAgente: (a: AgenteDaFrota, e: React.MouseEvent) => void;
+  aoSairAgente: () => void;
+  aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
+}) {
+  // o pouso fica dentro do botão do planeta: o clique num agente abre a conversa e não alterna o foco do planeta
+  return (
+    <g className={estilos.pouso} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+      {todosOsCorpos(luas).map((l) => {
+        const q = pousoNaSuperficie(l.a.slug, raio, l.tipo);
+        const peca = pecaDaLua(l);
+        return (
+          <g key={`pouso-${l.a.slug}`} transform={`translate(${q.x} ${q.y})`}>
+            <Alvo a={l.a} frota={frota} className={estilos.pousado} aoSobrevoar={(e) => aoSobrevoarAgente(l.a, e)} aoSair={aoSairAgente} aoEscolher={aoEscolher}>
+              <ellipse cx={q.tamanho * 0.08} cy={q.tamanho * 0.12} rx={q.tamanho * 0.46} ry={q.tamanho * 0.4} className={estilos.sombraDoPouso} />
+              {l.a.status === 'busy' ? <circle r={q.tamanho * 0.62} className={estilos.pulso} /> : null}
+              <PecaNoSvg id={peca} x={-q.tamanho / 2} y={-q.tamanho / 2} largura={q.tamanho} className={estilos.sprite} parada={l.a.status !== 'busy'} />
+              {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={q.tamanho} /> : null}
+              {l.tipo === 'fabrica' || l.tipo === 'cruzador' ? <LogoNaPlaca a={l.a} tamanho={q.tamanho} pecaId={peca as 'estaleiro' | 'fundicao' | 'cruzador'} /> : null}
+              <Rotulo y={q.tamanho / 2} gap={11} className={estilos.nomeDaLua}>
+                {curto(l.a.nome, 22)}
+              </Rotulo>
+            </Alvo>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 /** Especialista com projeto: desenhado como a estação do projeto (forma estação, o nome do especialista). */
 function especialistaComoPlaneta(e: Especialista): Planeta {
   return {
@@ -393,6 +435,16 @@ ${p.porque}`}</title>
           />
         </g>
         <SuperficieDoPlaneta p={p} detalhe={emDetalhe} />
+        {p.forma === 'planeta' && p.tamanho * nivel.pxPorUnidade >= POUSO_DE ? (
+          <PousoNaSuperficie
+            luas={p.luas}
+            raio={(p.tamanho / 2) * 0.97}
+            frota={frota}
+            aoSobrevoarAgente={aoSobrevoarAgente}
+            aoSairAgente={aoSairAgente}
+            aoEscolher={aoEscolher}
+          />
+        ) : null}
       </g>
       <Orbitas
         luas={p.luas}

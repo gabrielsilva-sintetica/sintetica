@@ -1835,6 +1835,21 @@ video.videoLoop {
 .superficie {
   transition: opacity 0.5s;
 }
+/* agentes pousados na superfície: entram com ela, sombra suave no chão (a luz vem de cima à esquerda) */
+.pouso {
+  animation: entraPouso 0.6s ease-out both;
+}
+@keyframes entraPouso {
+  from {
+    opacity: 0;
+  }
+}
+.sombraDoPouso {
+  fill: rgba(2, 2, 8, 0.4);
+}
+.pousado {
+  cursor: pointer;
+}
 /* o brilho das peças (drop-shadow em .corpoDoPlaneta image) não vale para a superfície: em cada ladrilho ele clareava as
    bordas, deixava emendas e custava um filtro por imagem */
 .planeta .corpoDoPlaneta .superficie image {
