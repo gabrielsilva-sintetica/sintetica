@@ -46,3 +46,9 @@ Cada item numa branch própria a partir da `main` (`vps/uni-<item>`), publicada 
 4. **Melhoria (Claude da VPS): a URL da volta.** Ao sair de um portal, a URL mantém `?foco=` do portal; conferir se deve virar o foco do corpo na galáxia (hoje é o mesmo dado, então está certo) e cobrir com teste em `tests/unit/universo.test.ts` (`urlDoEstado`).
 5. **Elemento (Antigravity): anel de chegada.** Um anel de luz que se fecha sobre o corpo no instante do pouso (`declararDestino`), como peça com alfa (`chegada-anel.webp`, mesmas regras do item 1, sem texto) desenhada em `pintarCorpo` (`lib/viagem/dobra.ts`) quando `alfa` cai.
 
+
+## Registro: item 3 da VPS, aproximação com som e HUD (vps/uni-aproximacao-som, 31/10/2026)
+- `lib/sons.ts`: `zumbirAproximacao(progresso)` (oscilador dente de serra, frequência 70 a 260 Hz e ganho seguindo o progresso, desligado em < 0,05) e `parametrosDoZumbido` (puro, testado).
+- `components/viagem/HudDeAmbientes.tsx` + `viagem.css`: ouve `universo:aproximando`, acende o glifo do ambiente de destino (`portal.b.ambiente`) com `--aprox` = progresso e também um halo no disco.
+- `features/universo/Universo.tsx`: achado de código: o evento só saía com portal perto; ao se afastar nada avisava e o zumbido ficaria ligado. Agora sai um último evento com `progresso: 0`.
+- Teste: `tests/unit/universo.test.ts` (18 passam); `tsc --noEmit` limpo. Não conferido ao vivo em 1440/375 nem o timbre no ouvido.
