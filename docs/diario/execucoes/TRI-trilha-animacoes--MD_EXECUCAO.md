@@ -56,3 +56,7 @@ Fatos: (1) o Universo só emite `aproximando` quando o passo (1/20) muda e não 
 
 ## Merge `vps/tri-batida` ← main (31/10)
 Conflito em `lib/trilha.ts` e no teste: cadeia de áudio unificada, um só `AudioContext` (`ctx`): faixa → passa-baixa (`filtro`) → `AnalyserNode` (batida) → saída. Uma só `createMediaElementSource` por elemento (a segunda lançaria erro), guardada em `fontes`. Se o analisador falhar, o filtro liga direto à saída e `--batida` fica 0.
+## Registro — item 1, vozes de bordo (31/10/2026)
+- Feito: 4 falas em `FRASES` (`evento-tarefa-concluida`, `evento-worker-caiu`, `evento-pedido-vps-pronto`, `evento-proposta-pronta`), `dizerDeBordo()` em `lib/sons.ts` e ligadas em AcoesDeAgente (concluída/caiu), VpsPagina (pedido da VPS terminou) e EdwinPagina (proposta pronta). Sem voz gerada, `dizerDeBordo` não toca (fica só o som).
+- Pendente: a cota gratuita do Gemini TTS acabou (429 RESOURCE_EXHAUSTED, rodado 31/10). Faltam 10 vozes no `lib/vozes-geradas.json`: as 4 novas + `portal-sair` + 5 `anuncio-*`. Para gerar: `python3 scripts/pecas/vozes_de_bordo.py` (retoma de onde parou) quando a cota voltar.
+- Não rodado: `tsc` (sem node_modules no worktree).
