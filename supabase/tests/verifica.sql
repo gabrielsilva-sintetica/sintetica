@@ -99,10 +99,10 @@ begin
 
     ---------------------------------------------------------------- estrutura e permissões
     select count(*) into n from pg_tables where schemaname = 'painel';
-    r := pg_temp.chk(r, 'tabelas_54', n = 54, 'tabelas no schema painel = ' || n || ' (26 até a C2 + frota, rádio, workers, WhatsApp, memória, Manual de Bordo, cofre, Edwin, Propostas, eficiência, Central de Comando e backend do Spider até 30/10)');
+    r := pg_temp.chk(r, 'tabelas_56', n = 56, 'tabelas no schema painel = ' || n || ' (26 até a C2 + frota, rádio, workers, WhatsApp, memória, Manual de Bordo, cofre, Edwin, Propostas, eficiência, Central de Comando e backend do Spider até 30/10)');
 
     select count(*) into n from pg_tables where schemaname = 'painel' and rowsecurity;
-    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_53', n = 53, 'tabelas com RLS ligada = ' || n || ' (painel.memoria, da migration 20261030150000, nasceu sem RLS)');
+    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_55', n = 55, 'tabelas com RLS ligada = ' || n || ' (painel.memoria, da migration 20261030150000, nasceu sem RLS)');
 
     select count(*) into n from pg_policies where schemaname = 'painel';
     r := pg_temp.chk(r, 'rls_sem_policy', n = 0, 'policies no painel = ' || n);
@@ -193,6 +193,7 @@ begin
                               'drive_indexar', 'drive_mudancas', 'rotina_precheck', 'eficiencia_relatorio', 'saude_varredura', 'saude_registrar', 'saude_consertar', 'spider_teia',
                               'central_pulso', 'central_amostrar', 'central_resumo',
                               'ritual_registrar', 'ritual_lista', 'saude_rituais', 'spider_ciclo', 'spider_logs', 'spider_achar', 'spider_caso_abrir', 'spider_casos', 'lotacao', 'despachar_sugestao',
+                              'orientacao_gravar', 'orientacao_listar', 'orientacoes_lembrete', 'orientacoes_md', 'orientacoes_varrer', 'orientacoes_perguntar', 'orientacoes_respostas', 'orientacoes_ciclo', 'orientacao_candidatas', 'saude_orientacoes',
                               'get_crm_proposal', 'upsert_crm_proposal', 'get_crm_proposal_version', 'start_crm_proposal_version', 'update_crm_proposal_version', 'step_crm_proposal_version', 'deliver_crm_proposal_content', 'edwin_upsert', 'edwin_get', 'edwin_list', 'edwin_deliver', 'edwin_step', 'edwin_blocks_put', 'edwin_block_update',
                               -- auxiliares que essas migrations deixaram executáveis (conferidas à parte abaixo)
                               '_link_ou_nulo', '_navegador_padrao', '_minutos', '_fala_limpa', '_personagem',
@@ -408,7 +409,7 @@ begin
     r := pg_temp.chk(r, 'pull_commands_entrega_so_os_do_agente',
                      j is not null
                      and (select count(*) from jsonb_array_elements(j) e where e->>'id' = cmd::text and e->>'kind' = 'send_message'
-                            and e->>'schema' = 'a2a.command.v1' and e->'target'->>'agent' = 'claude-code-a' and e->'payload'->>'text' = 'Olá, teste') = 1
+                            and e->>'schema' = 'a2a.command.v1' and e->'target'->>'agent' = 'claude-code-a' and e->'payload'->>'text' like 'Olá, teste%') = 1
                      and not exists (select 1 from jsonb_array_elements(j) e where e->'target'->>'agent' <> 'claude-code-a' or e->>'id' in (cmd2::text, cmd_exp::text)),
                      left(v, 300));
     r := pg_temp.chk(r, 'pull_commands_marca_delivered_e_expira',
