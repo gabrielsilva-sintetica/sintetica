@@ -35,3 +35,11 @@ Tudo em `features/agentes/frota/galaxia.ts` (`montarGalaxia`):
 ## 5. Como continuar
 - Quando um cliente novo ganhar agente, o planeta sobe da fila para o anel de trabalho do lado do diretor dele sem mudar código.
 - Se o Gabriel quiser que a ordem dos diretores centrais também venha de dado, dizer qual dado (hoje não há).
+
+## 6. Estações de serviço com conexão real (retomada na conta nova, 2026-10-31)
+- A sede ganhou o anel de fora com as estações dos serviços reais (Supabase, Fly.io, Vercel, GitHub, Google Drive), paradas no lugar (`posicaoDosServicos`, começa no alto, sentido horário), cada uma com a doca de onde sai a nave.
+- **Porquê da nave do serviço:** `useConexoesDosServicos` lê `GET connections` (o mesmo de /conexoes) a cada 60 s; a nave só voa quando a conexão existe e não está caída; o ciclo é 7 s + a latência da última verificação (resposta lenta = nave lenta); degradada ou caída = doca vermelha; sem conexão verificada = porta fechada, sem nave. Os slugs batem com o banco (`supabase`, `fly`, `vercel`, `github`, `google-drive`).
+- Portos: um por planeta com tráfego, do lado médio de onde vêm as naves (antes era um porto por rota, empilhados); emissor sem rota mostra a doca de repouso.
+- Conserto: o `<title>` das estações tinha quebra de linha dentro de aspas simples (quebrava o build).
+- Typecheck e testes rodados na VPS (`~/build/galaxia-posicoes`), não no computador do Gabriel: tsc limpo, 586 testes passando. De quebra: lista de telas do teste B9-3 ganhou `spider`, `universo` e `vps`; teste do mapa do Spider sem estreitamento de tipo.
+- Conferido com dado real (build de produção na VPS + espelho): as 5 estações mostram a conexão real no título (ex.: Supabase ok 39 ms, Fly.io ok 397 ms); sem estouro em 375 e 768 (quadro no `mobile-visualizacoes--MD_EXECUCAO.md`).
