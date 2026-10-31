@@ -15,6 +15,7 @@ export const TAREFAS_PESADAS = [
   { tipo: 'build-app-android', construir: 'android', onde: ['vps', 'colab'], script: '../../scripts/android/vps-publicar.sh', comandoColab: 'bash scripts/android/vps-publicar.sh', porque: 'APK do app Android (Gradle); o chat do Android reaproveita este fluxo' },
   { tipo: 'teste-pesado', onde: ['vps', 'colab'], script: null, porque: 'suíte completa, e2e e varreduras longas' },
   { tipo: 'geracao-de-midia', onde: ['colab', 'grok'], script: null, porque: 'imagem, vídeo e áudio: Workers do navegador, Grok Machine e GPU do Colab' },
+  { tipo: 'pecas-da-galaxia', onde: ['vps', 'colab'], script: '../maquina-viva/bin/maquina-viva.mjs', porque: 'máquina viva da galáxia (services/maquina-viva): Real-ESRGAN na CPU, mescla e corte da pirâmide; o desenho vai à Oficina GPT pela fila e o vídeo ao Wan no Colab' },
 ];
 
 /** Tipo da tarefa de `spider construir-app [windows|android]`; sem alvo vale o Windows (comportamento de antes). Alvo desconhecido volta como `build-app-<alvo>` e `escolherDestino` o recusa. */
