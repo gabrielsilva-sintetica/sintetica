@@ -37,7 +37,7 @@ Gesto pelo resumo da execução: Repensando (nada mudou ainda), Reconstruindo (c
 - [x] Execução real pela fila (repo `sintetica`, só leitura, `ref: {projeto: iocus, secao: admin}`): `6d93c0f5` (revisão das 6 páginas de Eventos, 29 s) e `44fc8563` (acessibilidade e celular, 30 s). Na tela local, com a frota de produção: o agente `vps-distilla-iocus` com `current_run.section = admin`, a nave indo e agindo em "repensar" sobre o Admin (anel violeta, naves da Distilla), o painel do IOCUS com "Admin · 1 agente", e a partida com o fim do run. Em 1440 a 140x; em 375 a ação aparece sem estouro lateral, com os painéis por cima.
 - [x] Achado no teste: o `run_ended` do `44fc8563` não chegou (o RPC levou ~18 s e o relato desistia em 20 s, calado); a nave ficou agindo depois do fim. Corrigido em `941a92ad` (45 s, três tentativas, erro no log; 14 testes). O evento perdido foi reenviado à mão com a mesma chave e a nave partiu. O executor reinicia com a correção quando ficar sem pedido rodando (vigia em `~/.sintetica/executor-vps/reinicio-gvi.log`).
 - [ ] Trocar o vetor pelas peças da fábrica (`nave-distilla-*`, `andaime-orbital`, `nave-gerente`, `nave-worker`, `acao-*`) quando o commit do catálogo chegar.
-- [ ] Ação dentro do grupo que gira da superfície (frente 2 pediu; aguardando o encaixe `children` no componente dela). No IOCUS o Admin é o núcleo e não se move.
+- [x] Ação dentro do chão que gira: com a superfície inteira, `AcaoNaSecao` vai como `children` de `SuperficieDoPlaneta` (encaixe da frente 2, `fe79b975`); conferido na tela local: nave no mesmo grupo da base `secoes/iocus--admin`, a 75 px dela num planeta de 3911 px. Typecheck e 79 testes na VPS.
 
 ## Passos na VPS (barrados para o agente; rodar com o OK do Gabriel)
 ```bash
