@@ -67,6 +67,16 @@
   .botao {
     width: auto;
   }
+  /* O texto do Windows é mais longo: numa linha só ele vira uma coluna estreita; fica o botão embaixo. */
+  .cartao.noComputador {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icone texto fechar'
+      'botao botao botao';
+  }
+  .cartao.noComputador .botao {
+    width: 100%;
+  }
 }
 .rotulo {
   margin: 0;
