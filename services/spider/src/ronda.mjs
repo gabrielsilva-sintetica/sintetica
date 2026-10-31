@@ -6,9 +6,14 @@ import { achadosDasSondas, achadosDosRecursos, recursosDaMaquina, rodarChecagens
 import { analisarDossie, resumir } from './analise.mjs';
 import { achadosDeCapacidade, folgaDaMaquina } from './capacidade.mjs';
 import { escolherPedidos, pedirLogs } from './pedidos.mjs';
+import { enriquecer } from './auditor.mjs';
 import { log } from './util.mjs';
 
-export async function executarRonda({ cfg, rpc, checagens = [], fetchImpl = fetch, agora = Date.now(), sondas = null }) {
+/** O caso no painel guarda só o detalhe: causa provável e correção proposta vão junto no texto. */
+export const paraOCaso = (a) => ({ check: a.check, gravidade: a.gravidade, alvo: a.alvo, conserto: a.conserto,
+  detalhe: [a.detalhe, a.causa && `Causa provável: ${a.causa}.`, a.correcao && `Correção proposta: ${a.correcao}.`].filter(Boolean).join(' ') });
+
+export async function executarRonda({ cfg, rpc, checagens = [], fetchImpl = fetch, agora = Date.now(), sondas = null, extras = [] }) {
   const inicio = Date.now();
   // 1. logs dos agentes (se a migration ainda não está no banco, a ronda segue com sondas e máquina)
   let dossie = null;
@@ -36,8 +41,9 @@ export async function executarRonda({ cfg, rpc, checagens = [], fetchImpl = fetc
     ...achadosDasSondas(resultadosDasSondas),
     ...achadosDosRecursos(maquina, cfg),
     ...achadosDeCapacidade(maquina, cfg, compute),
-    ...(await rodarChecagens(checagens, { cfg, rpc, dossie, sondas: resultadosDasSondas, maquina })),
-  ];
+    ...(await rodarChecagens(checagens, { cfg, rpc, dossie, sondas: resultadosDasSondas, maquina, repo: cfg.repo })),
+    ...extras, // do auditor (prompts, custo, caça a bugs, propostas de conserto): a ronda os renova nos casos a cada 5 min
+  ].map(enriquecer);
   if (!dossie) achados.push({ check: 'spider_sem_logs', gravidade: 'aviso', alvo: 'spider', conserto: 'nenhum', detalhe: `O Spider não conseguiu ler os logs: ${erroDossie}` });
 
   // 4. pedir os logs que faltam
@@ -49,7 +55,7 @@ export async function executarRonda({ cfg, rpc, checagens = [], fetchImpl = fetc
   if (!cfg.seco) {
     try {
       const entregar = achados.filter((a) => (a.gravidade === 'alerta' || a.gravidade === 'aviso') && a.check !== 'spider_sem_logs');
-      if (entregar.length) casos = (await rpc('spider_achar', { p: { achados: entregar } }))?.casos ?? null;
+      if (entregar.length) casos = (await rpc('spider_achar', { p: { achados: entregar.map(paraOCaso) } }))?.casos ?? null;
     } catch (e) {
       log('erro', 'não entregou os achados aos casos', { erro: String(e?.message ?? e) });
     }

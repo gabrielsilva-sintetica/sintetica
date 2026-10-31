@@ -59,6 +59,11 @@ Copiar só a pasta `cli` para fora do repositório dá falso negativo: `schema n
 | Heredoc grande no Bash falha com aspas e acentos | quoting do shell | para arquivos usar a ferramenta de escrita |
 | `GET /v1/environments` do Cursor diz "Legacy" | defeito do endpoint | ignorar |
 | PostgREST responde 500 para erro de regra | códigos SQL que ele não mapeia (ex.: P0002) | ler a mensagem; não é queda do banco |
+| Mensagem do agente recusada: `message.text: Too big` (20.000) mesmo com os dados cortados | `String.replace(texto, json)` interpreta `$&` e `$'` do JSON como padrão de troca e infla o texto | trocar com função: `.replace('{dados}', () => json)`; cortar o pedido final em 19.900 (31/10, revisão diária) |
+| `node --test test/` quebra com `Cannot find module '.../test'` no Node 24 | pasta como argumento é tratada como módulo | `node --test` sem argumento (descobre `test/`) ou o padrão `"test/**/*.test.ts"` (31/10, caça a bugs) |
+| Prompt do Vega com dois itens "14." | item acrescentado sem renumerar (`papeis.ts`, MANAGER) | auditoria de prompts do Spider (`prompt_numeracao`); conserto proposto na branch `spider/prompt-numeracao-*`; mudar o system esfria o cache uma vez: aplicar em lote com outras mudanças de prompt (31/10) |
+| Conversa fria depois de deploys em rajada | o boot muda `ferramentas_sha`, `base_sha` ou o `cache_ttl` (a VPS estava em "5m") | checagem `cache-do-agente` lê `agente_no_ar` do journal e atribui a causa; deploys do agente: um por hora, em lote (31/10) |
+| Caso do Spider abre conversa de API toda vez que repete | o ciclo da painel-api abre conversa para todo caso com 2 repetições | achado que o Spider conserta na VPS usa `conserto = 'spider-vps'` (a migration 365000 tira esses casos do filtro): o conserto vai pelo Claude Code da VPS, não pela API (31/10) |
 
 ## 3. Plano de cache do Spider
 - O Spider **não tem system próprio**: é conversa do Vega (mesma BASE, mesmas ferramentas, Sonnet, esforço médio); persona e achado vão na mensagem (`prompts/pedido-de-conserto.md`, ~600 tokens).
@@ -113,5 +118,15 @@ O Gabriel pediu que gerar aplicativos e executáveis (APK, instalador do Windows
 2. Tempo do build (`journalctl -u android-apk`): se passar de ~10 min ou a memória encostar em 6 GB, registrar aqui e dividir (Gradle com `--no-daemon` já é o padrão).
 3. Falha de build repetida (assinatura, SDK, licença): abrir achado "Spider: android-apk"; causa mais provável é `~/.sintetica/android/keystore.properties` ausente ou SDK desatualizado em `~/android-sdk`.
 4. APK publicado diverge do código (campo `commit` de `android.json` atrás da `main` em `apps/android`): o timer não rodou; ver o timer.
+5. Receita replicável (31/10, chat App Android): mudar o casco → subir `versao` em `apps/android/versao.properties` se mudou o contrato → push na `main` → o timer sobe o `build` sozinho e publica → conferir sem login: `curl <painel>/painel/app/android.json` (build novo), `sha256sum` do APK servido igual ao do JSON, `curl <painel>/app-config.json` (`apps.android`). O botão "Baixar APK" se confere na tela de login com user agent Android (375): o cartão aparece sem sessão. Contrato comum Windows/Android: `docs/integracoes/app-desktop-e-mobile.md` (qualquer mudança de nome ou deep link vale para os dois cascos).
 
 Falhas desta execução (para o catálogo): `sdkmanager --licenses` com `yes |` pelo PowerShell não aceita (a entrada some): usar redirecionamento de arquivo (`< yes.txt`) ou o Bash; `adb install` no emulador dá `INSTALL_FAILED_VERIFICATION_FAILURE` até `settings put global package_verifier_enable 0`; `adb exec-out screencap` pelo PowerShell corrompe o PNG (usar Bash); `ComponentActivity.onRequestPermissionsResult` pede `Array<String>`, não `Array<out String>`.
+
+## 6. Peças de arte pelo navegador: receita da galáxia (31/10/2026)
+Método completo em `docs/integracoes/metodos-pecas-e-visualizacoes.md`; descritor de cada peça em `assets-src/<frente>/*.json`.
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Prompt | mini PromptLens de 8 blocos em linha única; o SUBJECT vem do dado real do projeto (`contexto/projetos/*.md`) e o porquê fica no descritor | textura para máscara redonda saiu globo com a Terra reconhecível: pedir "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere" |
+| Gerar | Gemini Pro no navegador, 2048 px, botão "Download full size image" → `~/Downloads` | conta nova do Claude: o navegador do app abre o Gemini sem login (o Gabriel entra uma vez); Enter não envia, clicar no botão |
+| Tratar | `scripts/pecas/<peça>.py --previa` (WebP 1536 + mini 256; prévia no círculo ou sobre magenta) | originais fora do Git em `C:/dev/_painel_assets_originais/<frente>/` |
+| Conferir | dev server local do worktree em 1440 e 375, depois push na main | build da Vercel com erro trava todos os chats: `tsc --noEmit` antes |
