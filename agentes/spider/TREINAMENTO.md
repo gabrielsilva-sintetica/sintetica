@@ -338,6 +338,16 @@ Kit: `agentes/distilla/toolkits/remodelagem-pela-vps/` (orquestrador bash + brie
 - Ligar o modo toque pelo DevTools (`Emulation.setTouchEmulationEnabled`) e arrastar com `adb shell input swipe`; comparar `screencap` (o que o Android mostra) com `Page.captureScreenshot` (o que o navegador pintou). Diferença entre os dois = compositor do Android. O script `scripts/android-na-vps/galaxia-toque.mjs` faz tudo isso.
 - Rodar no Windows do Gabriel nunca: a RAM acaba. Desligar ao fim: `docker stop android-teste`.
 
+### 7.x As aranhas do Spider na tela: caso aberto = aranha fora (31/10; memória `2026-10-31--claude-code--gvi-spiders-na-galaxia.md`)
+- **O que mostra:** cada caso aberto em `painel.spider_casos` é uma aranha, na galáxia (`/`) e no mapa (`/spider`), pelo módulo comum `apps/painel/features/spider/aranhas/`.
+  - Programa que achou o caso = desenho da aranha.
+  - Ação = gesto: em_ia ou proposta de conserto = soldar; alerta = capturar; aviso = inspecionar; info = tecer.
+  - Alvo = corpo.
+  - Caso resolvido = a aranha recolhe o fio e volta.
+- **Check novo no Spider:** se o nome não bater com nenhum padrão de `CHECKS` em `casos.ts`, a aranha sai como Ciclo. Acrescente o prefixo ao programa certo (ex.: `bug_*` é da Caça).
+- **Alvo novo:** `alvoDoCaso` tenta, nesta ordem: agente (slug ou nome de exibição), projeto ou seção, serviço da sede, sede (máquina `srv<n>`, `host:worktree`, checks de máquina, ritual e sondas) e Vega. Alvo que vai para o corpo errado se corrige ali, com teste em `tests/unit/spider-aranhas.test.ts`.
+- **Conferir na tela:** `document.querySelectorAll('[data-fase]')` lista as aranhas da galáxia (`descendo`, `agindo`, `subindo`); o `<title>` de cada uma diz programa, verbo e corpo.
+
 ## 9. Nenhum agente abre o Vega; estados reais publicados pelo controle (31/10/2026)
 Orientação do Gabriel no painel: `nenhum-agente-usa-o-vega` ("Nenhum agente usa o agente de novo, isso é referência circular… pode matar todos os créditos de API"). Medido antes do conserto: o Spider abria uma conversa do Vega por caso, 75 turnos de Sonnet e ≈US$5,70 em 20 h (`llm_usage.purpose = 'chat'`, títulos "Spider: …").
 
