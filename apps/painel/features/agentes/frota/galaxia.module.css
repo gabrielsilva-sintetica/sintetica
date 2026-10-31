@@ -127,6 +127,7 @@
 @media (pointer: coarse) {
   .ceu.arrastando .svg * {
     filter: none !important;
+    transition: none !important;
   }
 }
 
