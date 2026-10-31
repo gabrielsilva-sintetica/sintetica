@@ -5,7 +5,7 @@
 import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { HeroDoSpider } from './HeroDoSpider';
-import { TeiaDoSpider } from './TeiaDoSpider';
+import { TeiaViva } from '../../features/spider/TeiaViva';
 import { haQuanto, TEXTO_DO_ESTADO, type EstadoDoSpider, type Teia } from './spider-api';
 import estilos from './spider.module.css';
 
@@ -53,7 +53,7 @@ export function JanelaDaTeia({ aberta, aoFechar, teia, estado }: { aberta: boole
             <X size={18} aria-hidden="true" />
           </button>
         </header>
-        <TeiaDoSpider teia={teia} estado={estado} />
+        <TeiaViva teia={teia} estado={estado} />
       </section>
     </div>
   );

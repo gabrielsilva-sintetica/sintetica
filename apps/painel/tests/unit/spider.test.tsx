@@ -35,7 +35,7 @@ describe('Spider: a teia', () => {
 
   it('lê a ronda da VPS e o ciclo da API; sem ronda, null', () => {
     const t = mapearTeia({ ...bruto, ronda: { em: '2026-10-30T20:00:00Z', resumo: { alerta: 1, aviso: 4 } }, ciclo: { em: '2026-10-30T19:50:00Z' } });
-    expect(t.ronda).toEqual({ em: '2026-10-30T20:00:00Z', alerta: 1, aviso: 4 });
+    expect(t.ronda).toMatchObject({ em: '2026-10-30T20:00:00Z', alerta: 1, aviso: 4, sondas: [], maquina: null });
     expect(t.cicloEm).toBe('2026-10-30T19:50:00Z');
     expect(mapearTeia(bruto).ronda).toBeNull();
     expect(haQuanto('2026-10-30T19:57:00Z', Date.parse('2026-10-30T20:00:00Z'))).toBe('há 3 min');

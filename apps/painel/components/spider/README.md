@@ -10,7 +10,7 @@ Identidade em `agentes/spider/identidade/` (tokens `--spider*` já em `packages/
 | `JanelaDaTeia.tsx` | a janela larga que a estação abre: retrato do Spider por estado, resumo e a teia completa; Esc ou o fundo fecham |
 | `HeroDoSpider.tsx` | o retrato (peça do GPT com upscaling no Gemini Pro; loop do Grok; loop de conserto com faíscas) por estado |
 | `SpiderIcone.tsx` | o ícone de 16 a 32 px |
-| `TeiaDoSpider.tsx` | a teia completa (nós por camada nos anéis da galáxia, fios com espessura pela contagem, pulsos de luz, a aranha andando e soldando); aparece na janela da teia |
+| `pecas-da-teia.ts` | os caminhos da arte feita pelos Workers (nós, fundo 4K, loop, banner em `public/painel/spider/teia/`); cada peça é opcional: sem o arquivo a teia desenha em código |
 | `EstacaoDoSpider.tsx` | a estação no cinturão dos Especialistas (usa a peça `estacao-spider` do catálogo quando existe; sem ela, o vetor) e `FiosDaTeia` (um fio até cada corpo, vermelho onde há agente preso) |
 | `spider.module.css` | estados, halo, fios, palco da teia; movimento reduzido respeitado |
 

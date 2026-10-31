@@ -56,6 +56,14 @@ export interface AppShellProps {
   perfil?: PerfilDoMenu | null;
 }
 
+/** O ícone do Spider (aranha de seis pernas grossas, legível em 16 a 24 px), no mesmo traço dos ícones do lucide. */
+const IconeSpider: React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }> = ({ size = 18, className, style }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className} style={style} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 9.5 6.2 6.2 3 9.4M12 11.2l-6.8 1.2L2.8 16M12 12.8l-5.6 4.8L5 21M12 9.5l5.8-3.3L21 9.4M12 11.2l6.8 1.2 2.4 3.6M12 12.8l5.6 4.8L19 21" />
+    <path d="M12 7.2l2.4 1.4v2.6L12 12.6l-2.4-1.4V8.6zM12 12.4l2.6 1.6-.5 3.6-2.1 1.8-2.1-1.8-.5-3.6z" fill="currentColor" fillOpacity="0.35" />
+  </svg>
+);
+
 const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?: string; style?: React.CSSProperties }>> = {
   'layout-dashboard': LayoutDashboard,
   orbit: Orbit,
@@ -75,6 +83,7 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   'folder-kanban': FolderKanban,
   'app-window': AppWindow,
   'audio-lines': AudioLines,
+  spider: IconeSpider,
 };
 
 export const AppShell: React.FC<AppShellProps> = ({
