@@ -27,7 +27,7 @@ import { RadioDaGalaxia, ZOOM_DO_RADIO, type CanalDoRadio } from './RadioDaGalax
 import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissaoDoDado, type Transmissao } from '../../../lib/radio';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
-import { SuperficieDoPlaneta } from './SuperficieDoPlaneta';
+import { SuperficieDoPlaneta, opacidadeDaSuperficie } from './SuperficieDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
@@ -48,11 +48,12 @@ import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
 const OCUPA = 0.84;
 /**
  * Zoom em relação ao quadro que mostra a galáxia inteira (1 = tudo à vista). Gabriel, 2026-10-30: "mais níveis de zoom e um
- * mapa mais extenso": dá para afastar até metade (ver o céu em volta) e chegar 64 vezes mais perto (31/10: "nível máximo de
- * zooms"; o vetor segue nítido e, de perto, o planeta vira superfície de 2048 px com relevo fino: SuperficieDoPlaneta.tsx).
+ * mapa mais extenso": dá para afastar até metade (ver o céu em volta) e chegar 400 vezes mais perto (31/10: "nível máximo de
+ * zooms": o menor planeta tem uns 4 px no quadro inteiro e precisa de ~300x para encher a tela; o vetor segue nítido e, de
+ * perto, o planeta vira superfície de 2048 px com relevo fino: SuperficieDoPlaneta.tsx).
  */
 export const ZOOM_REL_MIN = 0.5;
-export const ZOOM_REL_MAX = 64;
+export const ZOOM_REL_MAX = 400;
 const PASSO_DO_ZOOM = 1.07;
 /** A partir deste zoom o corpo mais perto do centro da tela mostra o nome, abre o painel e fala no rádio. */
 const ZOOM_DA_PROXIMIDADE = 5;
@@ -327,6 +328,7 @@ function PlanetaDoProjeto({
   aoEscolher,
   aoSobrevoarPlaneta,
   nomeEmCima = false,
+  emDetalhe = false,
 }: {
   p: Planeta;
   frota: Frota;
@@ -338,6 +340,8 @@ function PlanetaDoProjeto({
   aoSobrevoarPlaneta: (c: string | null) => void;
   /** o nome vai do lado de fora da órbita (em cima nos planetas da metade de cima), longe do sol e das estações */
   nomeEmCima?: boolean;
+  /** o planeta sob o centro da tela (ou focado): só ele ganha as camadas de detalhe da superfície, que pesam */
+  emDetalhe?: boolean;
 }) {
   const apagado = foco !== null && foco !== p.chave;
   const focado = foco === p.chave;
@@ -373,14 +377,18 @@ function PlanetaDoProjeto({
 ${p.porque}`}</title>
         <AreaDeToque minimo={p.tamanho / 2} />
         {p.ativo || focado ? <circle r={p.tamanho / 2 + 10} className={estilos.halo} /> : null}
-        <PecaNoSvg
-          id={p.peca}
-          x={-p.tamanho / OCUPA / 2}
-          y={-p.tamanho / OCUPA / 2}
-          largura={p.tamanho / OCUPA}
-          parada={!focado && !p.ativo}
-        />
-        <SuperficieDoPlaneta p={p} />
+        {/* com a superfície entrando, a peça do planeta vira imagem parada e se apaga (o vídeo e a imagem eram pintados por
+            cima da superfície) */}
+        <g opacity={1 - opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade)}>
+          <PecaNoSvg
+            id={p.peca}
+            x={-p.tamanho / OCUPA / 2}
+            y={-p.tamanho / OCUPA / 2}
+            largura={p.tamanho / OCUPA}
+            parada={(!focado && !p.ativo) || opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) > 0}
+          />
+        </g>
+        <SuperficieDoPlaneta p={p} detalhe={emDetalhe} />
       </g>
       <Orbitas
         luas={p.luas}
@@ -691,10 +699,21 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   const ultimoQuadro = useRef(0);
 
   const medirRef = useRef<() => void>(() => undefined);
+  const paradaRef = useRef(0);
   const aplicar = useCallback(() => {
     const c = camRef.current;
     const v = vistaRef.current;
-    camadaRef.current?.setAttribute('transform', transformDaCamera(c, v));
+    const camada = camadaRef.current;
+    camada?.setAttribute('transform', transformDaCamera(c, v));
+    // will-change só enquanto a câmera mexe: com ele fixo o Chrome guarda o bitmap do zoom em que a camada nasceu e só o
+    // estica, e de perto (superfície do planeta, até 400x) tudo borra; parada, a camada é redesenhada nítida.
+    if (camada) {
+      camada.style.willChange = 'transform';
+      window.clearTimeout(paradaRef.current);
+      paradaRef.current = window.setTimeout(() => {
+        camada.style.willChange = 'auto';
+      }, 180);
+    }
     svgRef.current?.style.setProperty('--inv', String(1 / (escalaRef.current * c.zoom)));
     ceuVetorialRef.current?.desenhar();
     miniRef.current?.atualizar(c, v);
@@ -1610,6 +1629,7 @@ ${e.porque}`}</title>
                     else sairDaVoz();
                   }}
                   nomeEmCima={p.y < CY - 40}
+                  emDetalhe={planetaProximo?.chave === p.chave || foco === p.chave}
                 />
               ))}
             </g>

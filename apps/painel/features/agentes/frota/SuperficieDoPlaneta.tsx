@@ -32,23 +32,60 @@ export const opacidadeDaSuperficie = (diametro: number) => Math.min(1, Math.max(
 export const FOLGA_DA_TEXTURA = 1.45;
 /** Diâmetro na tela a partir do qual a textura troca para a versão de 2048 px (a de 1536 já esticaria). */
 export const SUPERFICIE_HD = 1000;
-/** Zoom máximo (Gabriel, 31/10: "nível máximo de zooms"): com o planeta maior que a tela, uma segunda cópia da textura,
- *  4 vezes maior e em modo overlay, entra como relevo fino (a mesma ideia do detail map dos jogos): de DETALHE_DE a DETALHE_ATE. */
-export const DETALHE_DE = 1300;
-export const DETALHE_ATE = 2600;
-export const opacidadeDoDetalhe = (diametro: number) => 0.4 * Math.min(1, Math.max(0, (diametro - DETALHE_DE) / (DETALHE_ATE - DETALHE_DE)));
+/** Zoom máximo (Gabriel, 31/10: "nível máximo de zooms"): a textura de 2048 px esticada borra, então por cima dela entram
+ *  camadas em ladrilho (o detail map dos jogos), cada uma quando a anterior começa a borrar. `ladrilhos` = quantos ladrilhos
+ *  cabem no lado da textura; `de`/`ate` = diâmetro do planeta na tela; `perto` = a camada usa o close-up do projeto
+ *  (perto/superficie-<chave>.webp: a mesma paisagem vista a baixa altitude, ladrilho sem emenda) em vez da própria textura. */
+export const CAMADAS_DE_DETALHE = [
+  { ladrilhos: 5, de: 1300, ate: 2600, forca: 0.38, perto: false },
+  { ladrilhos: 16, de: 3800, ate: 8000, forca: 0.85, perto: true },
+] as const;
+export type CamadaDeDetalhe = (typeof CAMADAS_DE_DETALHE)[number];
+export const opacidadeDoDetalhe = (diametro: number, c: CamadaDeDetalhe = CAMADAS_DE_DETALHE[0]) =>
+  c.forca * Math.min(1, Math.max(0, (diametro - c.de) / (c.ate - c.de)));
+
+/** Os ladrilhos de uma camada que tocam o círculo (x, y do canto). São <image> soltos, não <pattern>: com o zoom de 400x o
+ *  Chrome rasteriza o ladrilho do pattern no tamanho em unidades do SVG (uma fração de unidade) e tudo borra. */
+export function ladrilhosNoCirculo(lado: number, n: number, raio: number): Array<[number, number]> {
+  const t = lado / n;
+  const fora = raio + t * Math.SQRT1_2;
+  const lista: Array<[number, number]> = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      const x = -lado / 2 + i * t;
+      const y = -lado / 2 + j * t;
+      if (Math.hypot(x + t / 2, y + t / 2) <= fora) lista.push([x, y]);
+    }
+  }
+  return lista;
+}
+
+/** O ladrilho de uma camada: o close-up do projeto, se houver; senão a própria textura em 2048 px. */
+export const ladrilhoDaCamada = (chave: string, c: CamadaDeDetalhe) =>
+  c.perto && (SUPERFICIES_DE_PROJETO as readonly string[]).includes(chave)
+    ? `/painel/galaxia/perto/superficie-${chave}.webp`
+    : `/painel/galaxia/hd/superficie-${texturaDoPlaneta(chave)}.webp`;
 
 /** Arquivo da textura para um diâmetro de tela: a de 1536 px ou, de perto, a de 2048 px. */
 export const arquivoDaSuperficie = (chave: string, diametro: number) =>
   `/painel/galaxia/${diametro >= SUPERFICIE_HD ? 'hd/' : ''}superficie-${texturaDoPlaneta(chave)}.webp`;
 
-export function SuperficieDoPlaneta({ p }: { p: Pick<Planeta, 'chave' | 'tamanho' | 'forma'> }) {
+/** `detalhe`: só o planeta sob o centro da tela (ou focado) ganha as camadas em ladrilho (centenas de imagens cada). */
+export function SuperficieDoPlaneta({ p, detalhe = true }: { p: Pick<Planeta, 'chave' | 'tamanho' | 'forma'>; detalhe?: boolean }) {
   const { pxPorUnidade } = useContext(NivelDeDetalheContexto);
   const id = useId().replace(/:/g, '');
   const raio = (p.tamanho / 2) * 0.97;
   const diametro = p.tamanho * pxPorUnidade;
   const aparece = opacidadeDaSuperficie(diametro);
-  const detalhe = opacidadeDoDetalhe(diametro);
+  // sem close-up próprio, a camada de perto repete a textura em overlay, mais fraca (relevo, não paisagem nova)
+  const temPerto = (SUPERFICIES_DE_PROJETO as readonly string[]).includes(p.chave);
+  // com close-up próprio, o relevo repetido (que tem emendas) sai enquanto o close-up entra
+  const entradaDoPerto = temPerto ? opacidadeDoDetalhe(diametro, CAMADAS_DE_DETALHE[1]) / CAMADAS_DE_DETALHE[1].forca : 0;
+  const camadas = CAMADAS_DE_DETALHE.map((c, i) => {
+    const propria = c.perto && temPerto;
+    const fator = c.perto ? (propria ? 1 : 0.35) : 1 - entradaDoPerto;
+    return { ...c, i, propria, opacidade: opacidadeDoDetalhe(diametro, c) * fator };
+  }).filter((c) => detalhe && c.opacidade > 0);
   const lado = raio * 2 * FOLGA_DA_TEXTURA;
   if (p.forma !== 'planeta' || aparece <= 0) return null;
   return (
@@ -68,27 +105,22 @@ export function SuperficieDoPlaneta({ p }: { p: Pick<Planeta, 'chave' | 'tamanho
         </radialGradient>
       </defs>
       <g clipPath={`url(#sup-${id})`}>
-        <image
-          href={arquivoDaSuperficie(p.chave, diametro)}
-          x={-lado / 2}
-          y={-lado / 2}
-          width={lado}
-          height={lado}
-          className={estilos.superficieImagem}
-          preserveAspectRatio="xMidYMid slice"
-        />
-        {detalhe > 0 && (
-          <image
-            href={arquivoDaSuperficie(p.chave, SUPERFICIE_HD)}
-            x={-lado * 2}
-            y={-lado * 2}
-            width={lado * 4}
-            height={lado * 4}
-            className={`${estilos.superficieImagem} ${estilos.superficieDetalhe}`}
-            style={{ opacity: detalhe }}
-            preserveAspectRatio="xMidYMid slice"
-          />
-        )}
+        {/* base e camadas giram juntas; de perto a rotação pausa (o chão escorregaria e a camada viraria bitmap esticado) */}
+        <g className={estilos.superficieImagem} style={diametro >= SUPERFICIE_HD ? { animationPlayState: 'paused' } : undefined}>
+          <image href={arquivoDaSuperficie(p.chave, diametro)} x={-lado / 2} y={-lado / 2} width={lado} height={lado} preserveAspectRatio="xMidYMid slice" />
+          {camadas.map((c) => {
+            const t = lado / c.ladrilhos;
+            const href = ladrilhoDaCamada(p.chave, c);
+            return (
+              <g key={c.i} className={c.propria ? undefined : estilos.superficieDetalhe} style={{ opacity: c.opacidade }}>
+                {/* 1% de sobra em cada ladrilho: lado a lado, o anti-aliasing das bordas deixava uma fresta escura */}
+                {ladrilhosNoCirculo(lado, c.ladrilhos, raio).map(([x, y]) => (
+                  <image key={`${x},${y}`} href={href} x={x - t * 0.005} y={y - t * 0.005} width={t * 1.01} height={t * 1.01} preserveAspectRatio="none" />
+                ))}
+              </g>
+            );
+          })}
+        </g>
         <circle r={raio} fill={`url(#luz-${id})`} />
       </g>
       <circle r={raio} fill={`url(#ar-${id})`} />

@@ -156,5 +156,22 @@ describe('superfície do planeta', () => {
       expect(t).toBeGreaterThanOrEqual(1);
       expect(t).toBeLessThanOrEqual(TEXTURAS_DE_SUPERFICIE);
     }
+    for (const n of nomes) expect(existsSync(`public/painel/galaxia/hd/superficie-${n}.webp`), `hd/superficie-${n}.webp`).toBe(true);
+    for (const k of SUPERFICIES_DE_PROJETO) expect(existsSync(`public/painel/galaxia/perto/superficie-${k}.webp`), `perto/superficie-${k}.webp`).toBe(true);
+  });
+
+  it('zoom máximo: a versão hd entra de perto e as camadas em ladrilho só cobrem o círculo', async () => {
+    const m = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    expect(m.arquivoDaSuperficie('k2con', m.SUPERFICIE_HD - 1)).toBe('/painel/galaxia/superficie-k2con.webp');
+    expect(m.arquivoDaSuperficie('k2con', m.SUPERFICIE_HD)).toBe('/painel/galaxia/hd/superficie-k2con.webp');
+    const [relevo, perto] = m.CAMADAS_DE_DETALHE;
+    expect(m.opacidadeDoDetalhe(relevo.de, relevo)).toBe(0);
+    expect(m.opacidadeDoDetalhe(relevo.ate * 2, relevo)).toBeCloseTo(relevo.forca);
+    expect(m.ladrilhoDaCamada('via-permuta', perto)).toBe('/painel/galaxia/perto/superficie-via-permuta.webp');
+    expect(m.ladrilhoDaCamada('outro-projeto', perto)).toMatch(/^\/painel\/galaxia\/hd\/superficie-\d\.webp$/);
+    const lado = 100 * m.FOLGA_DA_TEXTURA;
+    const lista = m.ladrilhosNoCirculo(lado, perto.ladrilhos, 50);
+    expect(lista.length).toBeLessThan(perto.ladrilhos ** 2);
+    expect(lista.length).toBeGreaterThan((Math.PI * 50 * 50) / (lado / perto.ladrilhos) ** 2);
   });
 });

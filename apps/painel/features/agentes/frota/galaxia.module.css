@@ -133,7 +133,8 @@
 }
 
 .camadaCorpos {
-  will-change: transform;
+  /* will-change entra e sai pela câmera (aplicar em GalaxiaDaFrota.tsx): fixo, borrava o zoom fundo */
+  transform-origin: 0 0;
 }
 
 .legenda {
@@ -1833,6 +1834,12 @@ video.videoLoop {
 /* superfície do planeta: a visão orbital que se abre quando o planeta enche a tela (gira devagar, como o planeta) */
 .superficie {
   transition: opacity 0.5s;
+}
+/* o brilho das peças (drop-shadow em .corpoDoPlaneta image) não vale para a superfície: em cada ladrilho ele clareava as
+   bordas, deixava emendas e custava um filtro por imagem */
+.planeta .corpoDoPlaneta .superficie image {
+  filter: none;
+  transition: none;
 }
 .superficieImagem {
   transform-box: fill-box;
