@@ -44,3 +44,12 @@ tudo mais rápido."
 Próximo ato: o Gabriel cria a chave de API da conta cursor-2 (Cursor) e confere o Privacy Mode dela; o agente grava `CURSOR_API_KEY_SINTETICA` no `painel-prod.env`, no Fly e no cofre, e testa um Cloud Agent de leitura nessa conta.
 
 Próximo ato (atualizado): Gabriel decide o saldo da cursor-2 (nenhuma compra pelo agente) e termina a conexão do GitHub nela; então testar `repo_pelo_cursor` com a cursor-2.
+
+## 3. Rodada 2 (31/10, noite): pelo pedido do Gabriel, Cloud Agent na VPS e teste de todos os caminhos
+| # | Tópico | Estado |
+|---|---|---|
+| 11 | GitHub conectado na cursor-2 (Gabriel); "Enable my machines" ligado; CLI do Cursor instalada e logada na VPS (cursor-2) | feito |
+| 12 | Workers `vps-sintetica` e `vps-frontend` como serviço do usuário na VPS (`cursor-worker-*.service`, Restart=always) | feito, ativos |
+| 13 | Comparativo (cursor.md §7b): worker+follow-up 7,8–32 s pelo plano; CLI `-p` 13 s; navegador 15 s; `&` não vai à nuvem; API cria = saldo | feito |
+| 14 | `repo_pelo_cursor` usa primeiro agente livre da VPS; testado daqui: sintetica 26 s e front-end 15 s em paralelo, cursor-2, sem saldo | feito |
+| 15 | Publicar no Fly e testar lá | em andamento |
