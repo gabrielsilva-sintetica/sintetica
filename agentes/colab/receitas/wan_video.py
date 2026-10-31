@@ -17,11 +17,14 @@ Aceite: cada peça tem um MP4 com `frames` quadros e uma linha em resultado.json
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 from a2a_colab import Checkpoint, pasta_de_saida, progresso
+
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")  # antes do import do torch
 
 MODELO = "Wan-AI/Wan2.2-TI2V-5B-Diffusers"
 NEGATIVO = (
@@ -73,8 +76,14 @@ def main():
         pipe, t_carga = carregar(p.get("dtype", "bf16"), cache)
         lado, frames = int(p.get("lado", 480)), int(p.get("frames", 49))
         img = Image.open(p["imagem"]).convert("RGB").resize((lado, lado), Image.LANCZOS)
+        # T4 (15 GiB): o offload só tira o codificador de texto (11 GiB) da GPU quando o transformer entra, mas o VAE
+        # codifica a imagem antes disso e estoura a memória. Codificar o prompt antes e liberar os modelos resolve.
+        pe, npe = pipe.encode_prompt(prompt=p["prompt"], negative_prompt=p.get("negativo", NEGATIVO),
+                                     do_classifier_free_guidance=True, max_sequence_length=512, device="cuda")
+        pipe.maybe_free_model_hooks()
+        torch.cuda.empty_cache()
         kw = dict(
-            image=img, prompt=p["prompt"], negative_prompt=p.get("negativo", NEGATIVO), height=lado, width=lado,
+            image=img, prompt_embeds=pe, negative_prompt_embeds=npe, height=lado, width=lado,
             num_frames=frames, num_inference_steps=int(p.get("passos", 25)), guidance_scale=float(p.get("cfg", 5.0)),
             generator=torch.Generator("cuda").manual_seed(int(p.get("seed", 7))),
         )
