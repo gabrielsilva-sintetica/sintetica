@@ -186,3 +186,11 @@ Para imagem (acima de tudo), documento, edição e código simples sem gastar o 
 | Editar e ver | editar no worktree local e mandar o arquivo com `scp` para o mesmo caminho no clone; o HMR recarrega | arquivos `.next/types` da página de teste acusam erro no `tsc` depois que ela sai da branch: são do `.next` local, a Vercel não vê |
 | Limpar | `git worktree remove --force ~/build/<frente>` e encerrar o `ssh` | — |
 
+
+### 7.5 Antigravity (agy) na fila da VPS: o que ele faz sem tela (memória `2026-10-31--claude-code--spider-unificado-e-capacidade.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Rodar agêntico | `agy -p "<prompt>" --output-format json --model gemini-4-argon-medium --settings '{"permissions":{"allow":["command(git)","command(npm)",...]}}' --add-dir <worktree>`; retomar é `--conversation <id>` (o agy 1.4.12 não tem `--resume`) | sem regra, todo comando de terminal é negado em silêncio: `status SUCCESS`, `response` vazia, `denied_actions: RunCommand`. Foi o "feito em 10 s, 1 volta, saída vazia" dos pedidos 30937413 e e7098372. A regra é pelo binário: `command(git)` vale para `git` com qualquer argumento; `command(git *)` e `command(git:*)` não casam. `--mode auto` não existe nesta VPS (sem sandbox de terminal) |
+| Gerar imagem | o agy tem o subagente `image-generator`: no teste real (pedido 159d7411) gerou `orbe.png` 1024×1024 RGB (890 KB) no worktree a partir de um prompt PromptLens | sem alfa (RGB): peça com transparência ainda passa pelo tratamento (`scripts/pecas/`) ou pelos Workers do navegador. Vídeo/WebM não testado |
+| Escrever arquivo | escrita direta do agente principal dentro do workspace passa sem regra | no modo padrão `toolPermission: request-review`, o monitor do agy marca `write_file` de subagente como "unsupported_tool" e, sem tela, nega (`Print mode: soft-denying tool confirmation "WriteFile"`): o pedido para no meio. A opção da CLI é `toolPermission: always-proceed` (aprova escrita dentro do workspace; fora dele continua negada). Ligar isso no executor depende do sim do Gabriel: o modo automático do Claude Code negou a mudança |
+| Conferir | o executor agora devolve `erro` quando o agy nega ação, termina sem resposta ou não muda nada no worktree; com mudança, commita o que sobrou e empurra a branch (`ref.branch`, ex.: `vps/clientes-acoes-arte`) | — |
