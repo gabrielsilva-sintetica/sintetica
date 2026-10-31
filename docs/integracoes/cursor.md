@@ -197,6 +197,20 @@ Sugestão do Gabriel: "Cloud Cursor quando quiser por CLI (que é o mais ideal a
 - Codebases do Origin: `sintetica` (cursor-1, com `sintetica/sintetica`) e `gabriel-silva-sintetica1` (cursor-2, com os outros 9 repositórios da conta; o `sintetica` já é espelhado na cursor-1). O nome da cursor-2 saiu automático porque `sintetica` já existia; é definitivo no beta.
 - Teste do Origin pela tela (cursor-2): "Teste Origin arquivos md" no `aprendizado-frontend`, 22,7 s; e o follow-up do mesmo agente por código, 15 s.
 
+### 7d. Rodadas de otimização (31/10, à noite) e o que foi medido
+- **Medido pelo chat do Vega antes da ordem de parar** (6 turnos, ~US$ 1,64; depois disso nenhum teste abre conversa do Vega, orientações `gerente-nao-chama-o-vega` e `nenhum-agente-usa-o-vega`):
+  | Pergunta | Caminho | Tempo | Custo | Voltas |
+  |---|---|---|---|---|
+  | onde se monta a BASE (Sintetica) | leitura direta (busca, árvore, arquivo) | 14 s | US$ 0,19 | 2 |
+  | toolkits do front-end | leitura direta (árvore, busca) | 11 s | US$ 0,16 | 2 |
+  | criar arquivo numa branch, commit e push | `repo_pelo_cursor` (VPS, cursor-2) | 103 s (81 s na VPS) | US$ 0,11 | 1 |
+  - Preço medido por token (Sonnet, cache de 1 h): leitura do cache ~US$ 0,20 por milhão, gravação ~US$ 4 por milhão, saída ~US$ 10 por milhão. Cada volta relê a BASE inteira: **o custo de uma pergunta é quase só o número de voltas.**
+  - Achado: com árvore e busca do GitHub no núcleo, o Vega ainda preferia ler direto (2 voltas). Rodada 3 tirou as duas do núcleo e pôs o índice.
+- **Rodada 2, banco:** pooler lotado por `spider_teia` (1,6 s, 89 min de banco no dia) e pela painel-api (20 conexões, 2 presas, no Fly e na VPS). Cache leve (`painel.cache_leve`, 10 a 60 s): teia 20 ms, frota 34 ms. painel-api: 6 conexões, nenhuma presa. O modo transação do pooler (6543) quebra os comandos preparados do sqlx (500 por ~1 min em 31/10, revertido): opcional por `PAINEL_DATABASE_POOL_MODE=transacao`, não usar. Spider: `pool-do-banco`.
+- **Rodada 3, índice:** `painel.repo_achar` (sem IA) contra a busca do GitHub, 4 buscas: 313 a 520 ms × 813 a 884 ms; 340 a 2.369 caracteres × 19,6 mil a 56 mil.
+- **Rodada 4, BASE:** 419.911 → 281.935 caracteres. Por volta: ~US$ 0,047 → ~US$ 0,032. Uma pergunta de repositório que custava 3 voltas lendo direto (US$ 0,19) passa a 2 voltas (índice + uma delegação) numa BASE menor: **~US$ 0,07 a 0,08 (−58%), estimado** pelo preço medido. A conferência real vem das conversas do Gabriel: `painel.leitura_repo_comparativo` e `painel.cursor_execucoes_resumo` em 7 dias.
+- **Tempo:** leitura pelo Cloud Cursor 8 a 30 s (contra 11 a 14 s lendo direto); mais lenta em segundos, mas numa volta só e com a resposta pronta; alterar com push só existe por ele.
+
 | Variável | Onde fica | Para quê |
 |---|---|---|
 | `CURSOR_API_KEY_SINTETICA` | `~/.sintetica/painel-prod.env`, Fly `sintetica-painel`, cofre `cursor-2` | Cloud Agents pela conta cursor-2 (prioritária) |

@@ -53,3 +53,19 @@ Próximo ato (atualizado): Gabriel decide o saldo da cursor-2 (nenhuma compra pe
 | 13 | Comparativo (cursor.md §7b): worker+follow-up 7,8–32 s pelo plano; CLI `-p` 13 s; navegador 15 s; `&` não vai à nuvem; API cria = saldo | feito |
 | 14 | `repo_pelo_cursor` usa primeiro agente livre da VPS; testado daqui: sintetica 26 s e front-end 15 s em paralelo, cursor-2, sem saldo | feito |
 | 15 | Publicado no Fly; teste dentro do Fly: VPS (vps-sintetica), cursor-2, `FINISHED` em 21 s lendo a main `a66706a` | feito |
+
+## 4. Testes pelo chat do Vega: PARADOS (31/10, ~18h40)
+- Rodei 6 turnos de teste falando com o Vega pela rota interna (`/v1/chat/turn` dentro do Fly): W, A1, A2, B1, B2, B3, ~US$ 1,64 na API (o W foi o cache frio, US$ 0,95).
+- **Isso fere duas orientações do Gabriel já gravadas:** `gerente-nao-chama-o-vega` («Não faz sentido um Gerente Claude gerar requisição no VEGA, isso vira referência cíclica infinita...») e `nenhum-agente-usa-o-vega` («NUNCA JAMAIS, algum modelo vai abrir o VEGA...»). A sessão "Retomada Sintetica conta anterior" pediu a parada; a segunda bateria (W2, B1b, B2b, C1, C2) não foi rodada e o script foi apagado.
+- Daqui em diante, medição de antes e depois do Cloud Cursor só por: `painel.leitura_repo_comparativo` e `painel.repo_pelo_cursor_uso` (conversas reais do Gabriel), `painel.cursor_execucoes_resumo` (tempo de cada execução), testes diretos no Cloud Cursor e no índice (sem modelo do painel) e pela fila da VPS.
+- As conversas de teste "Teste RCC ..." ficam no painel como registro; nenhuma nova será aberta.
+
+## 5. Rodadas de otimização (31/10, noite)
+| Rodada | O quê | Estado |
+|---|---|---|
+| 1 | `repo_pelo_cursor` reaproveita agentes da VPS e da nuvem, espera um livre (30 s), resposta curta (6 mil), web e dados do painel pelo mesmo caminho; tabela `painel.cursor_execucoes` (migration 20261031233000) | no ar |
+| 2 | Pool do banco: `painel.cache_leve` (migration 20261031234000), `saude_conexoes` + checagem `pool-do-banco` (20261031235000), painel-api 6 conexões | no ar; incidente de ~1 min com o modo transação, revertido |
+| 3 | Índice dos repositórios (20261031235500, `scripts/eficiencia/indexar-repos.mjs`, timer `indice-dos-repos` na VPS) e `achar_no_repo` no núcleo; árvore e busca do GitHub adiadas | no ar (2.501 + 422 arquivos) |
+| 4 | BASE com referência sob demanda (`SOB_DEMANDA` em `base-build.ts`): 419.911 → 281.935 caracteres | no ar (`base_sha` 1ca5986c347f) |
+| — | Grok Machine: pedido de worker do Cursor na máquina dele com a cursor-1 (comando `f62003d6`) | enviado, sem resposta ainda |
+Números e comparativo: `docs/integracoes/cursor.md` §7b, §7c, §7d.
