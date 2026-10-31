@@ -17,6 +17,7 @@ MSYS_NO_PATHCONV=1 wsl -e bash -l /mnt/c/dev/Sintetica/agentes/colab/a2a-colab.s
 ```
 4. Peso no Drive, não no Git: `python scripts/pecas/drive_subir.py pecas-videos/wan <arquivo.mp4>` (pasta dentro da raiz do Drive do painel).
 5. Fechar o loop e tirar o fundo: `bash scripts/pecas/loop_fechar.sh <in.mp4> <loop.mp4> [pingpong|xfade]` (mede o SSIM antes/depois, CRF ≤ 18) e `bash scripts/pecas/alfa.sh <loop.mp4> <peca>-loop.webm 384`.
+5. Fechar o loop, limpar o ruído colorido do fundo nos quadros finais (sem escurecer o metal dentro de `<peca>-corpo.png`) e tirar o fundo: ping-pong (abaixo), `bash scripts/pecas/fundo_limpo.sh pingpong.mp4 limpo.mp4 <peca>-corpo.png 20` e `bash scripts/pecas/alfa.sh limpo.mp4 <peca>-loop.webm 384 - <peca>-corpo.png`.
 ```bash
 bash scripts/pecas/loop_fechar.sh in.mp4 pingpong.mp4 pingpong
 ```
