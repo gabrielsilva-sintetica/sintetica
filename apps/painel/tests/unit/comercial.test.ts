@@ -16,7 +16,7 @@ import {
   ultimoContato,
 } from '../../features/clientes/comercial/carta';
 import { autorDaAtividade, falaDaAtividade, interacoesRecentes, transmissaoDasInteracoes } from '../../features/clientes/comercial/radio-comercial';
-import { PECA_DA_PARTE, pecaDoPlanetaDaCarteira } from '../../features/clientes/comercial/CartaComercial';
+import { PECA_DA_PARTE, PECA_DO_MEMBRO, pecaDoPlanetaDaCarteira } from '../../features/clientes/comercial/CartaComercial';
 import type { TipoDeParte } from '../../features/clientes/comercial/mundo';
 import {
   entradasDoZip,
@@ -272,6 +272,15 @@ describe('carta comercial: geometria', () => {
       expect(descritor.parada?.derivados.some((d) => d.includes('512'))).toBe(true);
       expect(descritor.parada?.derivados.some((d) => d.includes('1024'))).toBe(true);
     }
+  });
+
+  it('cada membro da equipe no L3 aponta para a peça certa do catálogo', () => {
+    expect(PECA_DO_MEMBRO).toEqual({
+      vega: 'estacao-vega',
+      edwin: 'edwin',
+      worker: 'worker',
+      humano: 'astronauta',
+    });
   });
 });
 

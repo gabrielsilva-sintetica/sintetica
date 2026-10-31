@@ -10,5 +10,8 @@ primeiro e último quadro → `alfa.sh` com a máscara do corpo). Catálogo: `co
 | `cargueiro.webp` / `-loop.webm` | cargueiro de um negócio (512 px); parado nas cópias, o loop toca só na nave escolhida |
 | `parte-{proposta,contrato,contatos,reunioes,whatsapp,atividades,passo}.webp` (+ `-512.webp` e `-1024.webp`) | módulos orbitais das partes do interior do negócio (L2), com alfa real em 512 px e 1024 px, estilo das estações do porto (metal escuro, luz violeta e verde-água) |
 | `fontes/*.jpg` | fontes quadradas 1080 px (fundo preto) que o Grok / Gemini carregam do domínio do painel |
+| `edwin.webp` | drone gravador de bordo Edwin no L3 da equipe (512 px, alfa transparente) |
+| `astronauta.webp` | comercial humano (astronauta sem rosto definido) no L3 da equipe (512 px, alfa transparente) |
+| `fontes/*.jpg` | fontes quadradas 1080 px (fundo preto) que o Grok carrega do domínio do painel |
 
 Originais fora do Git em `C:\dev\_painel_assets_originais\comercial\{gpt-original,grok}\`. Descritores em `assets-src/comercial/`.

@@ -1,6 +1,6 @@
 # Oficina GPT na VPS (31/10/2026)
 
-Branch `claude/oficina-gpt-vps-52e9e8` (não mesclada). MD de execução: `docs/diario/execucoes/GPT-oficina-vps--MD_EXECUCAO.md`. Integração: `docs/integracoes/oficina-gpt.md`.
+Branch `claude/oficina-gpt-vps-52e9e8`, mesclada na main (bf27470). MD de execução: `docs/diario/execucoes/GPT-oficina-vps--MD_EXECUCAO.md`. Integração: `docs/integracoes/oficina-gpt.md`.
 
 - VPS = Ubuntu 24.04; o app de desktop do ChatGPT não existe para Linux. Caminho: ChatGPT web num Chrome real (perfil persistente `~/.sintetica/oficina-gpt/perfil`) na tela virtual `:99`, guiado por CDP (127.0.0.1:9223) pelo `services/oficina-gpt` (playwright-core, sem navegador baixado).
 - Serviços de usuário na VPS, ativos e no boot: `gpt-tela` (Xvfb), `gpt-chrome`, `gpt-vnc` (noVNC 127.0.0.1:6080; túnel SSH para ver a tela). `xdotool` instalado para teclar na tela.
