@@ -101,17 +101,19 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
     return filaDoRelato;
   };
   relatar('run_started', { gesto });
-  const bat = setInterval(() => {
-    api.batimento(pedido.id, sessaoAtual).catch((e) => log('batimento falhou:', e.message));
-    mudancasDoWorktree(wAtual).then((arquivos) => {
-      const novo = gestoDasMudancas(arquivos);
-      if (novo !== gesto) {
-        gesto = novo;
-        relatar('progress', { gesto, seq: ++seq, branch: wAtual?.branch ?? null });
-      }
-    });
-  }, cfg.batimentoS * 1000);
+  // o gesto pelo que mudou no worktree; também logo antes do fim, para o último passo (commit poucos segundos antes de
+  // acabar) não se perder entre duas olhadas (31/10, pedido 69d29f61: o reconstruir final não chegou à galáxia)
+  const olharGesto = async () => {
+    const novo = gestoDasMudancas(await mudancasDoWorktree(wAtual));
+    if (novo !== gesto) {
+      gesto = novo;
+      await relatar('progress', { gesto, seq: ++seq, branch: wAtual?.branch ?? null });
+    }
+  };
+  const bat = setInterval(() => api.batimento(pedido.id, sessaoAtual).catch((e) => log('batimento falhou:', e.message)), cfg.batimentoS * 1000);
   bat.unref?.();
+  const olho = setInterval(() => { olharGesto().catch(() => {}); }, cfg.gestoS * 1000);
+  olho.unref?.();
   const frente = pedido.ref?.frente ? String(pedido.ref.frente) : null;
   try {
     const rodar = async () => {
@@ -163,6 +165,7 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
       if (blocos) corpo.blocos = blocos;
     }
     await api.concluir(corpo);
+    if (r.ok) await olharGesto().catch(() => {});
     await relatar('run_ended', { ok: r.ok, resumo: `${r.ok ? 'Concluído' : 'Parou com erro'}: ${pedido.titulo || pedido.agente}`, branch: wAtual?.branch ?? null });
     log(`[${vaga}] ${tipo.nome} ${pedido.id.slice(0, 8)} ${r.ok ? 'feito' : 'erro'} em ${Math.round(corpo.duracao_ms / 1000)} s, ${corpo.voltas} voltas`);
     return corpo;
@@ -173,6 +176,7 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
     return null;
   } finally {
     clearInterval(bat);
+    clearInterval(olho);
   }
 }
 

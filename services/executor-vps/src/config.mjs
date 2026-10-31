@@ -14,6 +14,8 @@ export function carregarConfig(env = process.env) {
     timeoutMin: inteiro(env.EXECUTOR_TIMEOUT_MIN, 60),
     pollS: inteiro(env.EXECUTOR_POLL_S, 5),
     batimentoS: inteiro(env.EXECUTOR_BATIMENTO_S, 30),
+    // a cada quantos segundos o executor olha o worktree para o gesto da nave na galáxia (repensar, reconstruir, pintar)
+    gestoS: inteiro(env.EXECUTOR_GESTO_S, 10),
     agentes: (env.EXECUTOR_AGENTES || 'edwin,distilla,spider,gpt').split(',').map((s) => s.trim()).filter(Boolean),
     reposDir: env.EXECUTOR_REPOS_DIR || '/srv/sintetica',
     claudeBin: env.EXECUTOR_CLAUDE_BIN || 'claude',
