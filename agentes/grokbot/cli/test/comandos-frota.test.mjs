@@ -127,6 +127,19 @@ describe('Frota do Grok pelo CLI (e2e contra o servidor falso)', () => {
     r = await a2a(['acesso', 'ler'], { url, home });
     assert.strictEqual(r.code, 2);
   });
+  test('despachar manda tipo, tarefa e tamanho; lotacao e spider chamam as funções', async () => {
+    const r = await a2a(['despachar', '--tipo', 'codigo_branch', '--tamanho', 'grande'], { url, home });
+    assert.strictEqual(r.code, 0, r.err);
+    assert.deepStrictEqual(ultimo('despachar_sugestao').body.p, { tipo: 'codigo_branch', tamanho: 'grande' });
+    assert.strictEqual((await a2a(['lotacao'], { url, home })).code, 0);
+    assert.ok(ultimo('lotacao'));
+    const c = await a2a(['spider', 'casos', '--estado', 'aberto'], { url, home });
+    assert.strictEqual(c.code, 0, c.err);
+    assert.deepStrictEqual(ultimo('spider_casos').body.p, { estado: 'aberto' });
+    await a2a(['spider', 'ciclo', '--sem-consertar'], { url, home });
+    assert.deepStrictEqual(ultimo('spider_ciclo').body.p, { consertar: false });
+  });
+
   test('manual gravar homologa uma ficha', async () => {
     const r = await a2a(['manual', 'gravar', '--slug', 'kimi-web', '--status', 'homologado', '--conta', 'google-sintetica'], { url, home });
     assert.strictEqual(r.code, 0, r.err);

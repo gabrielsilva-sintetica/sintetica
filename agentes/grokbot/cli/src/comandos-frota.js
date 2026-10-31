@@ -20,6 +20,9 @@
 //   a2a acesso ler --rotulo <x> | --servico <S> | --busca <texto>      a2a acesso listar      (cofre do painel: logins e senhas)
 //   a2a manual gravar --slug <x> [--status homologado] [--conta ...] [--limites ...]   (homologa ou completa uma ficha)
 //   a2a manual [--camada diretor|gerente|agente|fabrica|worker] [--status homologado|candidato]   (Manual de Bordo: quem faz o quê)
+//   a2a despachar [--tipo texto|pesquisa|codigo_simples|imagem_alto_nivel|imagem_volume|video_animacao|upscaling|transformar_arquivo|repo_pontual|codigo_branch|arquitetura_banco_api|front_end|gpu|mudar_painel|maquina_e_logins|criar_bot] [--tarefa "texto"] [--tamanho pequeno|medio|grande]   (quem usar, por quê e como multiplicar)
+//   a2a lotacao                                  (contas, sessões em andamento e como multiplicar cada ferramenta)
+//   a2a spider casos [--estado aberto|em_ia|resolvido] | ciclo [--sem-consertar] | rituais      (casos, ciclo de varredura e rituais por worktree)
 //   a2a metricas [--dias 7]                      (velocidade: mediana e p90 de tarefas, execuções, packets e demandas)
 //   a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id>
 //             [--inicio <ISO>] [--pegou <ISO>] [--fim <ISO>]   (horário real de início e fim)
@@ -29,7 +32,7 @@
 import { ErroDeUso } from './dados.js';
 import { escrever, lerEntradaBase } from './comandos-dados.js';
 
-export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual', 'acesso']);
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual', 'acesso', 'despachar', 'lotacao', 'spider']);
 
 const texto = (flags, nome) => {
   const v = flags[nome];
@@ -233,6 +236,14 @@ export async function executarFrota(comando, positional, flags, ctx) {
         return await escrever(ctx, 'manual_gravar', p, (x) => ctx.client.manualGravar(x));
       }
       return { saida: await ctx.client.manualDeBordo(mapear({}, flags, { camada: 'camada', status: 'status' })) };
+    case 'despachar':
+      return { saida: await ctx.client.despacharSugestao(mapear({}, flags, { tipo: 'tipo', tarefa: 'tarefa', tamanho: 'tamanho' })) };
+    case 'lotacao':
+      return { saida: await ctx.client.lotacao({}) };
+    case 'spider':
+      if (positional[1] === 'ciclo') return { saida: await ctx.client.spiderCiclo(flags['sem-consertar'] ? { consertar: false } : {}) };
+      if (positional[1] === 'rituais') return { saida: await ctx.client.ritualLista({}) };
+      return { saida: await ctx.client.spiderCasos(mapear({}, flags, { estado: 'estado' })) };
     case 'tempo':
       return await tempo(ctx, positional, flags);
     case 'bot':

@@ -23,7 +23,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.11.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.12.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -52,6 +52,9 @@ Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/g
   a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{...}'   (rádio da galáxia: falas curtas em pt-BR e inglês)
   a2a acesso gravar|ler|listar   (cofre do painel: logins, senhas no Vault, 2FA e tutorial; leia antes de pedir login)
   a2a manual [--camada worker] [--status homologado]   (Manual de Bordo: camadas e quem faz o quê)
+  a2a despachar [--tipo <tipo>] [--tarefa "texto"] [--tamanho pequeno|medio|grande]   (quem usar, por quê e como multiplicar: chat novo, branch e worktree por frente)
+  a2a lotacao                                   (contas, sessões em andamento e como multiplicar cada ferramenta)
+  a2a spider [casos [--estado aberto|em_ia|resolvido] | ciclo [--sem-consertar] | rituais]   (Spider: casos, ciclo de varredura, rituais por worktree)
   a2a metricas [--dias 7]   (velocidade real: mediana e p90; use para estimar prazo e ver o que está mais lento)
   a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id> [--inicio <ISO>] [--pegou <ISO>] [--fim <ISO>]
   a2a responder --comando <id> --texto "..."   (a resposta cai na conversa do Vega de onde o comando veio)
@@ -560,7 +563,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.11.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.12.0 (Sintetica A2A)');
     process.exit(0);
   }
 
@@ -632,6 +635,9 @@ async function main() {
       case 'radio':
       case 'manual':
       case 'acesso':
+      case 'despachar':
+      case 'lotacao':
+      case 'spider':
         await handleFrota(command, positional, flags);
         break;
       default:

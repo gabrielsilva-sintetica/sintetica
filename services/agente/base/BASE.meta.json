@@ -1,6 +1,6 @@
 {
-  "sha256": "81276e560157ad92b8063a44adca9760159e6fb332ee3137c76453f1be4c336f",
-  "caracteres": 386045,
+  "sha256": "9cd9ea1bc167160d12cefce98a0d0e44bd3986a62a20e191f7648821d0930194",
+  "caracteres": 400831,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -72,15 +72,19 @@
     },
     {
       "caminho": "CLAUDE.md",
-      "sha256": "f8a6fed17da509cfeb3a383e02cc8e4f18f0e01d8310cfe04b12bb3548b7d609"
+      "sha256": "d7b0a821ae1456ea747b6c4be119c0767e1822abac2e0140bb2b0e36e1b81cd7"
     },
     {
       "caminho": "processo/00_INDICE.md",
-      "sha256": "3f8d317d200ae54abf6c1b518e3ce98c5850b0848c0cb59de5b4d541be9b5ba2"
+      "sha256": "80e8180999c66ed6bf4e8d44786985ff22cc98905c191dbdf49c135152a5d514"
     },
     {
       "caminho": "processo/01_REGRAS_DE_EXECUCAO.md",
       "sha256": "70518b4d88bc5f1092baa23256971f1f941cc113bdffd8211db08452daf0b9f1"
+    },
+    {
+      "caminho": "processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md",
+      "sha256": "02c97a87f670af556eff789d47b7e4a44797353c1294b9dbb8d1e717101ee861"
     },
     {
       "caminho": "painel/contratos/09_identidade_visual_e_front.md",
@@ -156,11 +160,11 @@
     },
     {
       "caminho": "services/agente/instrucoes/METODO_DE_EFICIENCIA.md",
-      "sha256": "3633ed46d1ebdf4f77e8af2127c9b32756304e116b32d042eb04e0332f1602a2"
+      "sha256": "dff857d3d0e442fae0ca17e9d9f8fbbda0e0eb01e55130532ce9d406eb9f5e9c"
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "d331f6985559d979f8e75563d5ae0a17e6080eb1024902a8200980193310aff1"
+      "sha256": "a2aa50002bae4174d5fd26ce1c1022bc397c48c02c32190bb342c4c95f2ab3db"
     }
   ]
 }

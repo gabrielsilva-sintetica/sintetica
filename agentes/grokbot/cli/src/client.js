@@ -332,4 +332,10 @@ export class A2AClient {
   acessoGravar(p) { return this._dados('acesso_gravar', p); }
   acessoLer(p) { return this._dados('acesso_ler', p); }
   acessoListar(p = {}) { return this._dados('acesso_listar', p); }
+  // Spider e Despachante (MET, 2026-10-30)
+  despacharSugestao(p) { return this._dados('despachar_sugestao', p); }
+  lotacao(p = {}) { return this._dados('lotacao', p); }
+  spiderCasos(p = {}) { return this._dados('spider_casos', p); }
+  spiderCiclo(p = {}) { return this._dados('spider_ciclo', p); }
+  ritualLista(p = {}) { return this._dados('ritual_lista', p); }
 }

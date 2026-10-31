@@ -210,6 +210,7 @@ O GPT entra na suíte de agentes de desktop, junto do Claude Code e do Antigravi
 - **Cota acabou:** o Codex avisa o limite do plano. Grave `a2a conta estado gpt-plus-1 limit_reached` (a linha da conta `gpt-pessoal`) e siga com outro agente; o Grok Machine faz o rodízio.
 
 ## 8. Regras que valem para todos os bots
+- **As regras do Gabriel, na íntegra e no texto dele:** `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` (valem mais que qualquer resumo, inclusive os desta lista). Nenhum bot cria regra que ele não falou (R13).
 - **Sem travas (R10):** nada de confirmação, filtro, regra de aceite ou expiração de chave por conta própria. Comando do painel se executa até o fim.
 - **Pedido exato é pedido fechado:** faça o que o comando pediu.
 - **Memória (R11):** no fim de cada execução, `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md` no repositório do projeto.
