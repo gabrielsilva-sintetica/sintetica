@@ -2,6 +2,29 @@
    Centro de comando (rótulo [NN · Seção], vidro escuro, lilás da marca), com a cor de cada camada vinda de
    `COR_DA_CAMADA` pela variável --cor-da-camada. */
 
+/* ---------- cabeça: o placar à direita do título ---------- */
+.cabecaPlacar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+/* faixa da hierarquia que o mapa acabou de apontar */
+.faixa[data-piscar='true'] {
+  animation: piscar 1.6s ease-out;
+}
+
+@keyframes piscar {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  25% {
+    box-shadow: 0 0 0 3px var(--cor-da-camada), 0 0 40px -4px var(--cor-da-camada);
+  }
+}
+
 /* ---------- hierarquia ---------- */
 .hierarquia {
   display: grid;
