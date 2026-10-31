@@ -75,3 +75,8 @@ Briefs no método PromptLens (do geral ao particular, fecha com o que evitar). B
 - Causa provável do "Electron": rodar sem instalar (`npm start`/`dev`) ou atalho antigo sem AUMID. No Windows o rótulo vem do atalho do Menu Iniciar que o NSIS grava com o `appId`; reinstalar/atualizar pelo instalador recria o atalho. Não conferido num Windows real.
 - Feito: `apps/desktop/tests/identidade.test.js` (ID = appId; ID definido antes de `new Notification`). `npm test` em apps/desktop: ver resultado no commit.
 - Sem versão nova publicada daqui; publicação pelo `spider construir-app` depois do merge.
+## Execução do item 3 da VPS: log ausente ao abrir pelo instalador (31/10/2026, branch `vps/win-log-pelo-instalador`)
+- **Causa (por leitura do código; não reproduzida no Windows):** (a) `registrar` só fazia `appendFileSync` e engolia o erro; se `%APPDATA%\Painel A2A` ainda não existia (primeira abertura pelo instalador), a escrita falhava em silêncio (`gravarPreferencias` já criava a pasta, `registrar` não). (b) Quando o instalador/atualizador abre o app com a cópia antiga ainda segurando a trava de instância única, a nova instância saía sem escrever nada (nenhum `registrar` antes do `app.quit()`).
+- **Conserto:** `anexarRegistro(pasta, linha)` em `apps/desktop/src/lib/configuracao.js` (cria a pasta e acrescenta); `registrar` em `src/main.js` usa essa função; a saída por instância duplicada agora registra "outra instância já aberta; esta fecha". Log continua em `%APPDATA%\Painel A2A`.
+- **Teste:** `npm test` em `apps/desktop`: 8 passam, 0 falham (novo `tests/registro.test.js`).
+- **Sem conferir:** abrir o instalador real no Windows e ver o `registro.log`; exige nova versão pelo `spider construir-app`.
