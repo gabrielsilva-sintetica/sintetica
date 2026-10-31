@@ -219,7 +219,8 @@ function Aranha({ x, y, ang, tamanho, pose, modulo, comPeca }: { x: number; y: n
     <g transform={`translate(${x} ${y}) rotate(${giro}) scale(${tamanho})`} className={estilos.aranha} data-pose={pose} data-modulo={modulo}>
       <Pernas pose={pose} d={d} />
       {comPeca ? (
-        <PecaNoSvg id={'aranha-corpo' as IdDaPeca} x={-0.21 * k} y={-0.5 * k} largura={0.42 * k} altura={k} className={estilos.corpoDaAranha} parada />
+        // o tronco do programa pela pirâmide da fábrica (`aranhas/aranha-<programa>`); até ela existir, a aranha-corpo de sempre
+        <PecaNoSvg id={'aranha-corpo' as IdDaPeca} corpoProprio={`aranhas/aranha-${modulo}`} x={-0.21 * k} y={-0.5 * k} largura={0.42 * k} altura={k} className={estilos.corpoDaAranha} parada />
       ) : (
         <>
           <ellipse cy={0.2 * k} rx={0.17 * k} ry={0.27 * k} className={estilos.abdomen} />
