@@ -70,7 +70,7 @@ test('brief por código: metáfora pelo que a seção faz e sem [CONFIRMAR]', ()
 
 test('seções em vários formatos e última linha JSON', () => {
   assert.deepEqual(normalizarSecoes({ k2con: [{ slug: 'lps', name: 'LPs', path: 'apps/lps' }] }),
-    [{ projeto: 'k2con', secao: 'lps', nome: 'LPs', tipo: null, descricao: '', caminhos: ['apps/lps'], status: 'active', atividade: 0 }]);
+    [{ projeto: 'k2con', secao: 'lps', nome: 'LPs', tipo: null, descricao: '', caminhos: ['apps/lps'], status: 'active', repoUrl: null, atividade: 0 }]);
   assert.equal(normalizarSecoes({ secoes: [{ project: 'iocus', section: 'admin' }] })[0].secao, 'admin');
   assert.deepEqual(ultimoJson('log\n{"ok":true,"etapa":"vista"}\nfim\n{"ok":true,"etapa":"alfa"}\n'), { ok: true, etapa: 'alfa' });
 });
@@ -80,8 +80,83 @@ test('seções no formato do cartão do banco (list_project_sections): projeto a
     { slug: 'parceiros', name: 'Sistema de Parcerias', kind: 'portal', summary: 'Portal dos parceiros', repo_paths: ['apps/parceiros'], project: { slug: 'k2con' }, status: 'active' },
     { slug: 'velho', name: 'Velho', kind: 'module', project: { slug: 'k2con' }, status: 'archived' },
   ] });
-  assert.deepEqual(r, [{ projeto: 'k2con', secao: 'parceiros', nome: 'Sistema de Parcerias', tipo: 'portal', descricao: 'Portal dos parceiros', caminhos: ['apps/parceiros'], status: 'active', atividade: 0 }]);
+  assert.deepEqual(r, [{ projeto: 'k2con', secao: 'parceiros', nome: 'Sistema de Parcerias', tipo: 'portal', descricao: 'Portal dos parceiros', caminhos: ['apps/parceiros'], status: 'active', repoUrl: null, atividade: 0 }]);
   const [d] = desejados(PROJETOS, r, CATALOGO).filter((x) => x.tipo === 'secao');
   assert.match(metaforaDe(d), /trade hub city/);
   assert.match(metaforaDe({ tipoSecao: 'portal', nome: 'Portal' }), /gate complex/);
+});
+
+import { contasDoCursor, lerRepositorio, pedidoDeLeitura, resumoDaLeitura } from '../src/cursor.mjs';
+import { decidirOnde, medirMaquina } from '../src/capacidade.mjs';
+import { arquivarFinalizados, produzir } from '../src/ciclo.mjs';
+
+const resposta = (status, corpo) => ({ status, ok: status < 300, text: async () => (typeof corpo === 'string' ? corpo : JSON.stringify(corpo)) });
+
+test('cursor: contas na ordem (cursor-2 primeiro); cria o Cloud Agent em leitura, espera o run e devolve o resultado', async () => {
+  assert.deepEqual(contasDoCursor({ CURSOR_API_KEY: 'a', CURSOR_API_KEY_SINTETICA: 'b' }).map((c) => c.rotulo), ['cursor-2', 'cursor-1']);
+  const chamadas = [];
+  const f = async (url, o) => {
+    chamadas.push(`${o.method} ${url.replace('https://api.cursor.com', '')}`);
+    if (o.method === 'POST') return resposta(200, { agent: { id: 'bc-123456' }, run: { id: 'run1', status: 'RUNNING' } });
+    return resposta(200, { id: 'run1', status: 'FINISHED', result: 'A trade hub with many roads.', durationMs: 21000 });
+  };
+  const r = await lerRepositorio({ repo: 'gabrielsilva-sintetica/k2con', pedido: 'leia', nome: 'Leitura: x', esperarS: 5, passoMs: 1, env: { CURSOR_API_KEY: 'k' }, fetchImpl: f });
+  assert.deepEqual(r, { ok: true, texto: 'A trade hub with many roads.', conta: 'cursor-1', agente: 'bc-123456', segundos: 21 });
+  assert.deepEqual(chamadas, ['POST /v1/agents', 'GET /v1/agents/bc-123456/runs/run1']);
+});
+
+test('cursor: 402 da primeira conta passa para a próxima; sem chave não chama nada', async () => {
+  const usadas = [];
+  const f = async (url, o) => {
+    usadas.push(o.headers.authorization);
+    return o.method === 'POST' && o.headers.authorization === 'Bearer b' ? resposta(402, 'usage_limit_exceeded') : resposta(200, { agent: { id: 'bc-abcdef' }, run: { id: 'r', status: 'FINISHED', result: 'ok texto' } });
+  };
+  const r = await lerRepositorio({ repo: 'o/r', pedido: 'p', nome: 'n', esperarS: 1, passoMs: 1, env: { CURSOR_API_KEY_SINTETICA: 'b', CURSOR_API_KEY: 'a' }, fetchImpl: f });
+  assert.equal(r.conta, 'cursor-1');
+  assert.deepEqual(usadas, ['Bearer b', 'Bearer a']);
+  assert.equal((await lerRepositorio({ repo: 'o/r', pedido: 'p', nome: 'n', env: {}, fetchImpl: () => assert.fail('não devia chamar') })).ok, false);
+  assert.match(pedidoDeLeitura({ tipo: 'secao', nome: 'Admin', projetoNome: 'IOCUS', caminhos: ['apps/admin'] }), /apps\/admin.*Admin.*IOCUS/);
+  assert.equal(resumoDaLeitura('a\n\n  b'.repeat(400)).length, 700);
+});
+
+test('capacidade: VPS com folga gera aqui; sem folga e com Colab livre aponta o Colab; sem nada adia', () => {
+  const cfg = { cargaAdiar: 1.5, memoriaAdiar: 85 };
+  assert.equal(decidirOnde({ host: 'v', cargaPorNucleo: 0.4, memoriaPct: 40 }, null, cfg).destino, 'vps');
+  const lotada = { host: 'v', cargaPorNucleo: 4.49, memoriaPct: 40 };
+  assert.equal(decidirOnde(lotada, { vms: [{ kind: 'colab', slug: 'colab-t4', status: 'idle' }] }, cfg).destino, 'colab:colab-t4');
+  assert.equal(decidirOnde(lotada, { vms: [] }, cfg).destino, 'adiar');
+  const m = medirMaquina({ cpus: () => [1, 2], loadavg: () => [9, 3, 1], freemem: () => 1, totalmem: () => 4, hostname: () => 'h' }, () => 'MemTotal: 1000 kB\nMemAvailable: 250 kB');
+  assert.deepEqual(m, { host: 'h', cargaPorNucleo: 1.5, memoriaPct: 75 });
+});
+
+test('arquivar: chama a função do banco com as horas; falha do banco não derruba o ciclo', async () => {
+  const chamadas = [];
+  const sb = { rpc: async (fn, p) => { chamadas.push([fn, p]); return { simulado: p.simular, total: 2, arquivados: [{ slug: 'a' }, { slug: 'b' }] }; } };
+  const r = await arquivarFinalizados({ arquivarHoras: 12 }, sb, () => {}, { simular: true });
+  assert.equal(r.total, 2);
+  assert.deepEqual(chamadas[0], ['frota_arquivar_finalizados', { horas: 12, simular: true }]);
+  assert.equal(await arquivarFinalizados({ arquivarHoras: 12 }, { rpc: async () => { throw new Error('x'); } }, () => {}), null);
+});
+
+test('produzir: lê o repositório pelo Cursor, escreve o brief com a leitura, fábrica, pirâmide e registro (tudo simulado)', async () => {
+  const gravados = [];
+  const eventos = [];
+  const sb = { rpc: async (fn, p) => { gravados.push([fn, p]); return {}; } };
+  const frota = { execucao: () => ({ comecar: async () => eventos.push('começo'), progresso: async (t) => eventos.push(t), fim: async (t) => eventos.push(t), erro: async (t) => eventos.push(`ERRO ${t}`) }) };
+  const sujeitos = [];
+  const linha = {
+    fabricar: async (d, sujeito) => { sujeitos.push(sujeito); return { ok: true, arquivo: '/x/final-alfa.png', gerador: 'gpt', ampliador: 'real-esrgan-x4plus', pedidoVista: null }; },
+    publicar: async () => ({ ok: true, manifesto: { versao: '2026-10-31a', zMax: 3, niveis: { 0: 'inteiro' } } }),
+  };
+  const cfg = { leituraCursor: true, leituraEsperaS: 10, cursorEnv: {}, brief: 'codigo', supabaseUrl: 'https://s', bucket: 'galaxia-lod' };
+  const [d] = desejados(PROJETOS, SECOES, CATALOGO).filter((x) => x.tipo === 'secao');
+  d.repoUrl = 'https://github.com/gabrielsilva-sintetica/k2con';
+  const ler = async () => ({ ok: true, texto: 'A partner portal with many small partner offices around one big plaza.', conta: 'cursor-1', agente: 'bc-1' });
+  const r = await produzir(cfg, { sb, linha, frota, log: () => {} }, d, { ler, indice: { corpos: {} } });
+  assert.equal(r.ok, true);
+  assert.match(sujeitos[0], /partner portal with many small partner offices/);
+  const final = gravados.filter(([fn]) => fn === 'galaxia_peca_gravar').at(-1)[1];
+  assert.equal(final.estado, 'pronta');
+  assert.match(final.descritor.leituraPor, /cloud-cursor:cursor-1:bc-1/);
+  assert.ok(eventos.some((e) => /Repositório lido pelo Cloud Cursor/.test(e)));
 });
