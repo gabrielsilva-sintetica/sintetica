@@ -247,8 +247,11 @@ export async function estado() {
     await page.locator('#prompt-textarea').waitFor({ timeout: 30_000 }).catch(() => {});
     const captura = path.join(PASTA, 'estado.png');
     fs.mkdirSync(PASTA, { recursive: true });
-    await page.screenshot({ path: captura });
-    return { chrome: true, logado: await estaLogado(page), url: page.url(), captura };
+    const logado = await estaLogado(page);
+    // aba em segundo plano não pinta: a captura vem da aba da frente e não trava o estado
+    const frente = ctx.pages().find((p) => p.url().startsWith('http')) || page;
+    const ok = await frente.screenshot({ path: captura, timeout: 10_000 }).then(() => true, () => false);
+    return { chrome: true, logado, url: page.url(), abas: ctx.pages().map((p) => p.url().slice(0, 80)), captura: ok ? captura : null };
   } finally {
     await browser.close().catch(() => {});
   }

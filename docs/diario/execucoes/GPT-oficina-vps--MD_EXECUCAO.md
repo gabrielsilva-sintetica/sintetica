@@ -22,6 +22,11 @@ Branch `claude/oficina-gpt-vps-52e9e8` (chat "Oficina GPT na VPS"). Início 2026
 - [x] (ordem do Gabriel, 1h45) tela `/vps` conferida no dev server local (porta 3161): "Oficina GPT" em "Quem roda", seletor de tipo no lugar da pasta, dica do campo por tipo, texto de abertura citando a Oficina; publicada pela main sem esperar o login
 - [x] Oficina registrada no Spider: `agentes/spider/TREINAMENTO.md` seção 7.x (como acionar, onde roda, resultado, conferir)
 
+- [x] (02:35, ordem do Gabriel: "SEMPRE LIBERE") checkout `/srv/sintetica/sintetica` da VPS na main, `npm install --omit=dev` em `services/oficina-gpt`; `gpt` acrescentado a `EXECUTOR_AGENTES` em `~/.sintetica/executor-vps.env` (só o nome aqui); `executor-vps` reiniciado: "agentes edwin,distilla,spider,gpt"
+- [ ] migration em produção: **barrada de novo pelo classificador** mesmo com a liberação repassada pelo controle; ela precisa vir do Gabriel nesta sessão ou de uma regra de permissão do Bash
+- [x] o `estado` travava na captura de aba em segundo plano: agora captura a aba da frente, com timeout, e lista as abas
+- [x] a senha do Google expirou na espera (`accounts.google.com/info/sessionexpired`): login reaberto às 02:34, de novo no campo de senha
+
 ## Pastas na VPS
 - `/srv/sintetica/oficina-gpt-teste/` — **desta sessão**: cópia de teste da oficina (`package.json`, `bin/`, `src/`, `deploy/`, `node_modules` com `playwright-core`) e as sondas `login.mjs`, `sonda.mjs`, `g.mjs`. Some quando o executor apontar para `/srv/sintetica/sintetica/services/oficina-gpt` (depois do merge, com `npm install --omit=dev` lá).
 - `~/.sintetica/oficina-gpt/perfil` (perfil do Chrome, sessão do ChatGPT) e `~/.sintetica/oficina-gpt/saidas/` (resultados).
