@@ -772,6 +772,7 @@ const CHAVE_DAS_CAMADAS = 'sintetica.galaxia.camadas';
 
 /** Cor de cada tipo de corpo no minimapa. */
 const COR_NO_MINI: Record<Achado['tipo'], string> = {
+  secao: '#5eead4',
   sol: '#fbbf24',
   diretor: '#a78bfa',
   planeta: '#5eead4',
@@ -1378,7 +1379,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       focoDaUrl.current = null;
       return;
     }
-    const achado = corpos.find((c) => c.tipo !== 'agente' && (c.foco === f.alvo || c.slug === f.alvo)) ?? corpos.find((c) => c.slug === f.alvo || c.foco === f.alvo);
+    const achado = corpos.find((c) => c.tipo !== 'agente' && c.tipo !== 'secao' && (c.foco === f.alvo || c.slug === f.alvo)) ?? corpos.find((c) => c.slug === f.alvo || c.foco === f.alvo);
     if (!achado || (achado.x === f.x && achado.y === f.y)) return;
     focoDaUrl.current = { ...f, x: achado.x, y: achado.y };
     irAoAchado(achado);
@@ -1457,7 +1458,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     return todos.find((a) => a.status === 'busy') ?? todos[0] ?? null;
   }, [proximo, planetaProximo, s]);
   const pontosDoMini = useMemo<PontoDoMini[]>(
-    () => corpos.filter((c) => c.tipo !== 'agente' && c.tipo !== 'servico').map((c) => ({ x: c.x, y: c.y, r: c.tipo === 'sol' ? 36 : c.tipo === 'planeta' || c.tipo === 'diretor' ? 24 : 16, cor: COR_NO_MINI[c.tipo] })),
+    () => corpos.filter((c) => c.tipo !== 'agente' && c.tipo !== 'servico' && c.tipo !== 'secao').map((c) => ({ x: c.x, y: c.y, r: c.tipo === 'sol' ? 36 : c.tipo === 'planeta' || c.tipo === 'diretor' ? 24 : 16, cor: COR_NO_MINI[c.tipo] })),
     [corpos],
   );
 
