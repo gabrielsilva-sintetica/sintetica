@@ -66,7 +66,7 @@ export function EstacaoDoSpider({
           <CorpoDoSpider prefixo={prefixo} />
         </g>
       )}
-      <text y={r + 15} className={estilos.nome}>
+      <text y={r} className={estilos.nome}>
         {nome}
       </text>
     </g>
