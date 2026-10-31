@@ -665,6 +665,12 @@ export function anunciar(anuncio: Anuncio): boolean {
   return true;
 }
 
+/** Fala de bordo de um evento real (id de lib/vozes-geradas.json). Sem a voz gerada, fica só o som. */
+export function dizerDeBordo(id: string): boolean {
+  if (!sonsLigados() || !temVoz(id)) return false;
+  return tocarVoz(id, Math.min(1, volumeDosSons() + 0.15));
+}
+
 /** Para as telas pedirem um som sem importar este módulo direto (ex.: a esteira ao soltar um cartão). */
 export function pedirSom(som: SomDaPlataforma): void {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent<SomDaPlataforma>('sintetica:som', { detail: som }));
