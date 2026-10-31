@@ -21,3 +21,6 @@ No toque (`pointer: coarse`) a galáxia não liga `will-change` na camada do mun
 
 ## 7. Segunda rodada (Gabriel: "Ainda falha")
 Toque real (CDP) num Chromium de celular na VPS não reproduz: arraste e pinça certos. Hipótese: a pintura do SVG não acompanha no aparelho. No toque: sem filtros no SVG e `--inv` só quando o zoom muda (main `3a19752`). Se ainda falhar, precisa de sinal do aparelho (modelo, Chrome ou APK, um vídeo da tela).
+
+## 8. Terceira rodada: o gesto não repinta o SVG
+Pista do Gabriel: o Spider (canvas) funciona no aparelho. No toque, durante o gesto, o `<svg>` anda inteiro pelo compositor (`toqueBaseRef` + `transform` CSS no `<svg>`) e a câmera só entra no `<g>` ao soltar; `overflow: hidden` no `<svg>` no toque. Main `23896e3`. Se ainda falhar: abrir o celular no `chrome://inspect` (USB) e ver a aba Layers.

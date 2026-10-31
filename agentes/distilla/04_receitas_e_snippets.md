@@ -182,6 +182,10 @@ na camada que leva o mundo inteiro (vira uma textura acima do limite da GPU do c
 (2) nada de `<video>` dentro de `foreignObject` num grupo transformado (no Chrome do Android e no WebView o vídeo é camada própria e
 fica parado enquanto o resto anda): usar o pôster como `<image>`; (3) durante o arraste, `filter: none; transition: none` em
 tudo dentro do SVG, voltando ao soltar. O emulador do desktop não mostra nenhum dos três: conferir por propriedade e no aparelho. Memória `2026-10-31--claude-code--galaxia-toque-android.md`.
+(4) O que resolve de vez: durante o gesto, não repintar o SVG. Guardar a câmera do começo, mover o `<svg>` inteiro com
+`transform: translate3d(tx,ty,0) scale(s)` (origem `0 0`, `s = zoom/zoomBase`, `t = (centro − x·zoom − s·(centro − xBase·zoomBase))·k`) e só
+gravar a câmera no `<g>` ao soltar; o render do React no meio do gesto usa a câmera do começo; `overflow: hidden` no `<svg>`. É o
+mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
 
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## Conceitos do índice
