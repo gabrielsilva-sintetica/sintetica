@@ -3,18 +3,55 @@
 // A trilha da plataforma na tela: `TrilhaDaPlataforma` (montada no layout do painel) escolhe a área pela rota (mapa em
 // lib/trilha-areas.ts: cada área toca as famílias de estilo dela) e libera o áudio no primeiro gesto; `ControleDaTrilha` é o botão
 // do cabeçalho com a faixa tocando, liga e desliga, próxima e volume. A música mora em lib/trilha.ts.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Music2, SkipForward, VolumeX } from 'lucide-react';
 import { EVENTO, trilha, type Faixa } from '../../lib/trilha';
 import { areaDaRota } from '../../lib/trilha-areas';
+import { sonsLigados, tocarSom, volumeDosSons, type SomDaPlataforma } from '../../lib/sons';
+import { temVoz, tocarVoz } from '../../lib/voz-gravada';
+import { viagemAtiva } from '../../lib/viagem/barramento';
+
+/** O efeito de chegada de cada área; galáxia, Spider e universo já têm o da viagem entre ambientes (lib/viagem). */
+const SOM_DE_CHEGADA: Record<string, SomDaPlataforma | null> = {
+  galaxia: null,
+  spider: null,
+  universo: null,
+  comercial: 'chegadaComercial',
+  comando: 'chegadaComando',
+  vega: 'chegadaVega',
+  conversa: 'chegadaConversa',
+  frota: 'chegadaFrota',
+  servidor: 'chegadaServidor',
+  turno: 'chegadaTurno',
+  ledger: 'chegadaLedger',
+  arquivo: 'chegadaArquivo',
+};
 import s from './trilha.module.css';
 
 export function TrilhaDaPlataforma() {
   const rota = usePathname();
 
+  const areaAnterior = useRef<string | null>(null);
+
   useEffect(() => {
-    trilha().definirArea(areaDaRota(rota ?? '/'));
+    const area = areaDaRota(rota ?? '/');
+    trilha().definirArea(area);
+    const antes = areaAnterior.current;
+    areaAnterior.current = area.nome;
+    // área nova (não a primeira tela): a assinatura sonora dela e a voz de bordo, depois do som da dobra e já na tela final
+    if (antes === null || antes === area.nome || area.nome === 'geral') return;
+    const espera = window.setTimeout(() => {
+      const som = SOM_DE_CHEGADA[area.nome];
+      if (som && !viagemAtiva()) tocarSom(som);
+      const voz = `area-${area.nome}`;
+      if (temVoz(voz) && sonsLigados()) {
+        window.setTimeout(() => {
+          tocarVoz(voz, Math.min(1, volumeDosSons() + 0.15), () => trilha().abafar(true), () => trilha().abafar(false));
+        }, som ? 500 : 250);
+      }
+    }, 450);
+    return () => window.clearTimeout(espera);
   }, [rota]);
 
   useEffect(() => {
@@ -43,6 +80,13 @@ function useEstadoDaTrilha() {
 
 export function ControleDaTrilha() {
   const { ligada, faixa, volume, area } = useEstadoDaTrilha();
+  const faixaAntes = useRef<string | null>(null);
+  useEffect(() => {
+    const id = faixa?.id ?? null;
+    // faixa nova no meio do uso: um brilho curto de cristal (a primeira, ao abrir a tela, entra em silêncio)
+    if (id && faixaAntes.current && faixaAntes.current !== id) tocarSom('faixaNova');
+    if (id) faixaAntes.current = id;
+  }, [faixa?.id]);
   return (
     <div className={s.controle} data-ligada={ligada} data-area={area} data-sem-som>
       <button

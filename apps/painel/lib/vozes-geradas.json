@@ -1,0 +1,14 @@
+[
+ {
+  "id": "area-comercial",
+  "texto": "Comercial.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-comercial.m4a",
+  "duracao": 1.07
+ },
+ {
+  "id": "area-spider",
+  "texto": "Mapa do Spider.",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/vozes/area-spider.m4a",
+  "duracao": 1.94
+ }
+]

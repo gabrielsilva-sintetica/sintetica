@@ -1,5 +1,29 @@
 [
  {
+  "id": "arquivo-a",
+  "nome": "Arquivo de fitas I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/arquivo-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "arquivo-b",
+  "nome": "Arquivo de fitas II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/arquivo-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "arquivo-c",
+  "nome": "Arquivo de fitas III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/arquivo-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "arquivo-d",
+  "nome": "Arquivo de fitas IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/arquivo-d.m4a",
+  "duracao": 300
+ },
+ {
   "id": "bossa-a",
   "nome": "Bossa estelar I",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/bossa-a.m4a",
@@ -141,6 +165,30 @@
   "id": "comercial-d",
   "nome": "Groove da proposta IV",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/comercial-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "conversa-a",
+  "nome": "Conversa de bordo I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/conversa-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "conversa-b",
+  "nome": "Conversa de bordo II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/conversa-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "conversa-c",
+  "nome": "Conversa de bordo III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/conversa-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "conversa-d",
+  "nome": "Conversa de bordo IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/conversa-d.m4a",
   "duracao": 300
  },
  {
@@ -300,6 +348,18 @@
   "duracao": 300
  },
  {
+  "id": "ledger-c",
+  "nome": "Livro-caixa noir III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/ledger-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "ledger-d",
+  "nome": "Livro-caixa noir IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/ledger-d.m4a",
+  "duracao": 300
+ },
+ {
   "id": "nebulosa-a",
   "nome": "Deriva na nebulosa I",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/nebulosa-a.m4a",
@@ -348,6 +408,30 @@
   "duracao": 300
  },
  {
+  "id": "servidor-a",
+  "nome": "Sala dos servidores I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/servidor-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "servidor-b",
+  "nome": "Sala dos servidores II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/servidor-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "servidor-c",
+  "nome": "Sala dos servidores III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/servidor-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "servidor-d",
+  "nome": "Sala dos servidores IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/servidor-d.m4a",
+  "duracao": 300
+ },
+ {
   "id": "spider-a",
   "nome": "Fios de vidro I",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/spider-a.m4a",
@@ -369,6 +453,30 @@
   "id": "spider-d",
   "nome": "Fios de vidro IV",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/spider-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "turno-a",
+  "nome": "Turno motorik I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/turno-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "turno-b",
+  "nome": "Turno motorik II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/turno-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "turno-c",
+  "nome": "Turno motorik III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/turno-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "turno-d",
+  "nome": "Turno motorik IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/turno-d.m4a",
   "duracao": 300
  },
  {
