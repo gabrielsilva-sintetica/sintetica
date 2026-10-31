@@ -108,12 +108,12 @@ function GestoNaObra({ gesto, raio, cor }: { gesto: Gesto; raio: number; cor: st
         {/* andaime: montantes e travessas que sobem e descem com a obra */}
         <g className={estilos.andaime} transform={`translate(${-lado / 2} ${lado / 2})`}>
           {passos.map((i) => (
-            <line key={`m${i}`} x1={(lado / 3) * i} y1={0} x2={(lado / 3) * i} y2={-lado} stroke={cor} strokeWidth={r * 0.05} />
+            <line key={`m${i}`} x1={(lado / 3) * i} y1={0} x2={(lado / 3) * i} y2={-lado} stroke={cor} strokeWidth={2} vectorEffect="non-scaling-stroke" />
           ))}
           {passos.map((i) => (
-            <line key={`t${i}`} x1={0} y1={(-lado / 3) * i} x2={lado} y2={(-lado / 3) * i} stroke={cor} strokeWidth={r * 0.04} strokeOpacity={0.7} />
+            <line key={`t${i}`} x1={0} y1={(-lado / 3) * i} x2={lado} y2={(-lado / 3) * i} stroke={cor} strokeWidth={1.5} strokeOpacity={0.7} vectorEffect="non-scaling-stroke" />
           ))}
-          <line x1={0} y1={0} x2={lado} y2={-lado} stroke={cor} strokeWidth={r * 0.03} strokeOpacity={0.5} />
+          <line x1={0} y1={0} x2={lado} y2={-lado} stroke={cor} strokeWidth={1.2} strokeOpacity={0.5} vectorEffect="non-scaling-stroke" />
         </g>
         {/* blocos assentados um a um */}
         {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -191,7 +191,7 @@ function NaveAgindo({
     <g transform={`translate(${lugar.x} ${lugar.y})`} data-acao={acao.slug} data-fase={acao.fase} data-gesto={acao.gesto} data-camada={acao.camada}>
       <title>{`${acao.nome}: ${acao.fase === 'partindo' ? 'terminou e está indo embora' : `${VERBO[acao.gesto]}${acao.secao ? ` em ${acao.secao}` : ''}`}`}</title>
       {/* a trilha da órbita até a obra, enquanto vai */}
-      {acao.fase === 'indo' ? <line x1={porto.x - lugar.x} y1={porto.y - lugar.y} x2={0} y2={0} stroke={cor} strokeWidth={raio * 0.006} className={estilos.trilha} /> : null}
+      {acao.fase === 'indo' ? <line x1={porto.x - lugar.x} y1={porto.y - lugar.y} x2={0} y2={0} stroke={cor} strokeWidth={1.2} vectorEffect="non-scaling-stroke" className={estilos.trilha} /> : null}
       <g className={classeDaFase} style={estiloDaFase}>
         {/* o gesto na obra, de perto */}
         {agindo && perto ? (
@@ -236,7 +236,7 @@ function NaveAgindo({
                 const t = raio * 0.05;
                 return (
                   <g key={i}>
-                    {perto ? <Feixe de={p} ate={{ x: p.x * 0.25, y: p.y * 0.25 }} cor={cor} largura={raio * 0.006} /> : null}
+                    {perto ? <Feixe de={p} ate={{ x: p.x * 0.25, y: p.y * 0.25 }} cor={cor} largura={raio * 0.014} /> : null}
                     <PecaNoSvg id={'nave' as IdDaPeca} x={p.x - t / 2} y={p.y - t / 2} largura={t} parada />
                   </g>
                 );
@@ -319,7 +319,7 @@ export function RotasDosEspecialistas({
         const cor = COR_DO_GESTO[r.gesto];
         return (
           <g key={k} className={r.partindo ? estilos.apagando : undefined} data-rota-do-especialista={k}>
-            <path d={caminho} fill="none" stroke={cor} strokeWidth={0.8} className={estilos.rotaDoEspecialista} />
+            <path d={caminho} fill="none" stroke={cor} strokeWidth={1.4} vectorEffect="non-scaling-stroke" className={estilos.rotaDoEspecialista} />
             {!r.partindo ? (
               <g>
                 <animateMotion dur="5s" repeatCount="indefinite" path={caminho} rotate="auto" />

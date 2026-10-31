@@ -298,3 +298,7 @@ Kit: `agentes/distilla/toolkits/remodelagem-pela-vps/` (orquestrador bash + brie
 | Provar função | chat Bancada: Supabase e backend locais com semente, Playwright em todas as rotas, `antes` × `depois` | `seed.sql` pode estar quebrado nas migrations novas: cópia corrigida fora do Git |
 | Conferir e entregar | revisar a tela (túnel `-L` + `next dev` na worktree) e o relatório da bancada; push só da branch; link do preview (status do commit no GitHub) | preview da Vercel de time responde 302 (proteção): o dono entra com a conta dele |
 
+## 8. Execução da fila da VPS aparece na galáxia (31/10/2026)
+- O executor da VPS (`services/executor-vps/src/frota.mjs`) relata cada pedido com `ref.projeto` como execução do agente `vps-<agente>-<projeto>`: `run_started` ao reivindicar, `progress` quando o gesto muda (pelos arquivos mudados no worktree: nada = Repensando, só aparência = Pintando, código = Reconstruindo), `run_ended` ao concluir, sempre com `data.section` (`ref.secao`). Usa `A2A_SUPABASE_URL` e `A2A_SUPABASE_KEY` no `~/.sintetica/executor-vps.env`; o log de partida diz `relato na frota: ligado` ou `desligado`.
+- Para vigiar: agente `vps-*` com execução aberta e sem batimento há mais de 2 min = executor parado; agente `vps-*` sem execução fica fora da galáxia (só existe enquanto age).
+

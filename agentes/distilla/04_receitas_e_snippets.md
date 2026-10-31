@@ -188,6 +188,15 @@ gravar a câmera no `<g>` ao soltar; o render do React no meio do gesto usa a c�
 mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
 
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## 16. Agente agindo numa visualização: estado puro da execução real + desenho por fase (galáxia viva, 31/10/2026)
+- **Estado separado do desenho.** Uma função pura (`acoesDaFrota(frota, antes, agora)` em `features/agentes/frota/acoes.ts`) recebe o dado real (a execução aberta de cada agente) e o estado anterior e devolve quem age, onde e em que fase (indo → agindo → partindo). Testável sem DOM; o relógio só decide o fim de uma animação, nunca quem entra ou sai.
+- **Saída sem dado**: quem tinha execução e não tem mais vira `partindo` e some depois da duração da partida; o hook (`useAcoesDaFrota`) agenda um único `setTimeout` para a próxima troca de fase, sem `requestAnimationFrame` permanente.
+- **Animação que não recomeça ao remontar**: `animation-delay` negativo = `-(agora - desde)`; a fase continua de onde estaria.
+- **Movimento por variável CSS**: `--dx/--dy` no elemento e `transform: translate(calc(var(--dx) * 1px), …)` nos keyframes; em SVG a unidade CSS vale a unidade do usuário do grupo.
+- **Traço que não engorda no zoom**: `vector-effect="non-scaling-stroke"` em andaime, trilha e rota; sem isso, a 400x um traço de 0,2 unidade vira barra grossa.
+- **Detalhe por tamanho na tela**: de longe só luz, nave e trilha; andaime, feixes e tinta só quando o corpo passa do limiar de pixels (o mesmo do pouso).
+- **Conferir sem sujar o banco**: no navegador local, sobrescrever `window.fetch` só para a rota da frota e acrescentar a execução de teste; nada é gravado e a recarga desfaz.
+
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):

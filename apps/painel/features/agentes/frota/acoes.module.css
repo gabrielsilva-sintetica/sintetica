@@ -188,13 +188,13 @@
   }
 }
 .rotaDoEspecialista {
-  stroke-dasharray: 3 4;
+  stroke-dasharray: 6 8;
   opacity: 0.45;
   animation: feixe 1.6s linear infinite;
-  --passo: -7;
+  --passo: -14;
 }
 .trilha {
-  stroke-dasharray: 2 3;
+  stroke-dasharray: 4 6;
   opacity: 0.5;
 }
 
