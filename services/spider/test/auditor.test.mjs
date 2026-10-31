@@ -398,6 +398,7 @@ test('repo-pelo-cursor: avisa só quando a leitura direta passa do Cloud Cursor'
   assert.equal(a.gravidade, 'aviso');
   assert.match(a.detalhe, /7 vez\(es\) \(2 conversa/);
   assert.deepEqual(await checar({ rpc: async () => { throw new Error('sem função'); } }), []);
+});
 
 import { avaliar as avaliarMaquinaViva } from '../checagens/maquina-viva.mjs';
 
