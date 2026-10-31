@@ -1839,6 +1839,9 @@ video.videoLoop {
   transform-origin: center;
   animation: giraSuperficie 900s linear infinite;
 }
+.superficieDetalhe {
+  mix-blend-mode: overlay;
+}
 @keyframes giraSuperficie {
   to {
     transform: rotate(360deg);

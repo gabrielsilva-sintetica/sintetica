@@ -143,15 +143,16 @@ describe('superfície do planeta', () => {
   });
 
   it('a textura do planeta é estável pelo projeto e existe em disco', async () => {
-    const { texturaDoPlaneta, TEXTURAS_DE_SUPERFICIE } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const { texturaDoPlaneta, TEXTURAS_DE_SUPERFICIE, SUPERFICIES_DE_PROJETO } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
     const { existsSync } = await import('node:fs');
-    expect(texturaDoPlaneta('k2con')).toBe(texturaDoPlaneta('k2con'));
-    for (let n = 1; n <= TEXTURAS_DE_SUPERFICIE; n++) {
+    expect(texturaDoPlaneta('k2con')).toBe('k2con');
+    const nomes = [...Array.from({ length: TEXTURAS_DE_SUPERFICIE }, (_, i) => String(i + 1)), ...SUPERFICIES_DE_PROJETO];
+    for (const n of nomes) {
       expect(existsSync(`public/painel/galaxia/superficie-${n}.webp`), `superficie-${n}.webp`).toBe(true);
       expect(existsSync(`public/painel/galaxia/mini/superficie-${n}.webp`), `mini/superficie-${n}.webp`).toBe(true);
     }
     for (const c of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) {
-      const t = texturaDoPlaneta(c);
+      const t = Number(texturaDoPlaneta(c));
       expect(t).toBeGreaterThanOrEqual(1);
       expect(t).toBeLessThanOrEqual(TEXTURAS_DE_SUPERFICIE);
     }

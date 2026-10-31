@@ -48,11 +48,11 @@ import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
 const OCUPA = 0.84;
 /**
  * Zoom em relação ao quadro que mostra a galáxia inteira (1 = tudo à vista). Gabriel, 2026-10-30: "mais níveis de zoom e um
- * mapa mais extenso": dá para afastar até metade (ver o céu em volta) e chegar 24 vezes mais perto (o vetor segue nítido; as
- * peças em imagem têm de 512 a 1024 px, as novas 2048).
+ * mapa mais extenso": dá para afastar até metade (ver o céu em volta) e chegar 64 vezes mais perto (31/10: "nível máximo de
+ * zooms"; o vetor segue nítido e, de perto, o planeta vira superfície de 2048 px com relevo fino: SuperficieDoPlaneta.tsx).
  */
 export const ZOOM_REL_MIN = 0.5;
-export const ZOOM_REL_MAX = 24;
+export const ZOOM_REL_MAX = 64;
 const PASSO_DO_ZOOM = 1.07;
 /** A partir deste zoom o corpo mais perto do centro da tela mostra o nome, abre o painel e fala no rádio. */
 const ZOOM_DA_PROXIMIDADE = 5;
