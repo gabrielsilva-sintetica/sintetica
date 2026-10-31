@@ -126,6 +126,8 @@ Armadilhas medidas: `<pattern>` borra sob escala grande (use `<image>` soltos, s
 ladrilho cria emendas e pesa; vídeo em `foreignObject` é pintado por cima: troque por imagem parada e apague.
 Textura para máscara redonda: "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere". Ladrilho sem emenda:
 a imagem sobre ela mesma deslocada meio lado, com o peso da original indo a zero nas bordas (`scripts/pecas/superficies.py`).
+4. **Camada atmosférica em loop com paralaxe sobre o círculo (`nuvens-superficie`, memória `2026-10-31--antigravity--galaxia-nuvens-superficie.md`):**
+   véu de nuvens finas (`#c084fc` a 20% de opacidade, cobertura <= 15%) dentro do `<clipPath>` da superfície, abaixo do gradiente de sombra da estrela (`luz`) e do anel atmosférico (`ar`), girando com paralaxe `0,6` da textura (`1500 s` contra `900 s`) e adelgaçando ao entrar no close-up de baixa altitude (`perto`, 3800 px) para não borrar nem esconder as cidades. O ativo (`scripts/pecas/nuvens_superficie.py` + `alfa.sh`) zera o alfa a partir de `r >= 0,94` para nunca mostrar borda quadrada do `<foreignObject>`.
 
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## 12. Transição entre ambientes da mesma rota (dobra + View Transition)

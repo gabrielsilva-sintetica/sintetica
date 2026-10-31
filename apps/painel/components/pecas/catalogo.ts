@@ -6,7 +6,7 @@
 // movimento reduzido, a imagem parada aparece no lugar.
 
 export type Gerador = 'gpt' | 'gemini' | 'grok' | 'antigravity';
-export type GeradorDeLoop = 'grok-imagine' | 'veo';
+export type GeradorDeLoop = 'grok-imagine' | 'veo' | 'antigravity';
 export type Marca = 'monograma' | 'mascara' | 'corte';
 
 export interface PecaVisual {
@@ -201,6 +201,15 @@ export const PECAS = {
     loop: `${G}/estacao-spider-loop.webm`,
     geradoPor: 'gpt',
     loopPor: 'grok-imagine',
+  },
+  // Superfície do planeta (31/10/2026): véu de nuvens finas visto de cima em loop (lavanda #c084fc a 20%, paralaxe 0,6 da textura)
+  'nuvens-superficie': {
+    id: 'nuvens-superficie',
+    descricao: 'Camada de nuvens finas vista de cima sobre a superfície do planeta: véus lavanda #c084fc em deriva lenta com paralaxe 0,6 da textura',
+    imagem: `${G}/nuvens-superficie.webp`,
+    loop: `${G}/nuvens-superficie-loop.webm`,
+    geradoPor: 'antigravity',
+    loopPor: 'antigravity',
   },
 } as const satisfies Record<string, PecaVisual>;
 

@@ -19,6 +19,7 @@ Peças paradas desenhadas no ChatGPT (GPT Imagem) com a marca do Vega embutida (
 | `estaleiro.webp` | fábrica (Cursor Cloud, Colab, VM): estaleiro orbital em U com a nave em construção; a logo da ferramenta é gravada na placa redonda (`placa` no catálogo). GPT + upscaling no Gemini Pro (2048) | 512 px (mini 256) |
 | `worker.webp` / `-loop.webm` | worker: agente num chat de navegador; drone com a máscara como cabeça e o corte nas asas, perto de quem o comanda | 192 px / 256 px, 6 s |
 | `carga.webp` / `-loop.webm` | carga: o resultado que um worker acabou de entregar, voando até a estação; contêiner com a máscara na face | 384 px / 192 px, 6 s |
+| `nuvens-superficie.webp` / `-loop.webm` | camada de nuvens finas vista de cima sobre a superfície do planeta (lavanda `#c084fc` a 20%, paralaxe 0,6 da textura, borda zero) | 512 px (mini 256) / 384 px, 6 s |
 | `mini/*.webp` | a mesma imagem parada em 256 px: a galáxia usa de longe (nível de detalhe por zoom, `NivelDeDetalheContexto` em `components/pecas/PecaVisual.tsx`); toda imagem nova da pasta precisa da mini (o teste confere) | 256 px |
 | `fontes/*.jpg` | fontes 1080 de fundo preto para o Grok Imagine (precisam estar no ar para o Grok carregar) | 1080 px |
 

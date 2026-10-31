@@ -12,6 +12,7 @@ Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 | `gerar_ceu_camadas.py` | céu da galáxia em três camadas emendáveis (poeira, nebulosa, partículas) gerado por código, (Antigravity, rodada 2; a galáxia agora usa o céu em vetor `features/agentes/frota/ceu.ts`, estas imagens seguem na tela Comercial) |
 | `asteroides.py` | folha 3x3 de asteroides do Gemini Pro (fundo preto) → 9 peças WebP com alfa de verdade (silhueta, não luminância: a rocha é escura) + versões de 256 px, para o cinturão da galáxia (`CinturaoDeAsteroides.tsx`) |
 | `superficies.py` | originais da superfície de planeta (Gemini Pro, 2048 px) → `superficie-N.webp` (1536) + mini 256; `--previa` mostra cada peça num círculo (a tela recorta em círculo, sem alfa) |
+| `nuvens_superficie.py` | camada de nuvens finas vista de cima em loop de 6 s (lavanda `#c084fc` a 20%, borda zero, periodicidade temporal exata) → `nuvens-superficie-loop.webm` (via `alfa.sh`), `nuvens-superficie.webp` (512) e `mini/nuvens-superficie.webp` (256); `--wan <mp4>` trata também o vídeo do Wan 2.2 com máscara circular + ping-pong + `alfa.sh` |
 | `musica_lyria.py` | trilhas da plataforma geradas no Gemini (Lyria RealTime, plano gratuito): `python scripts/pecas/musica_lyria.py <trilha> <saida.wav> [segundos]`, trilhas em `TRILHAS` |
 | `trilha.sh` | WAV gerado → faixa AAC nivelada em −20 LUFS; `--loop` faz o fim se fundir no começo (tema da galáxia) |
 | `brandbook.py` | desenha a folha da marca do Vega (`docs/marca/brandbook-referencia.png`) que vai anexada nos pedidos ao GPT |

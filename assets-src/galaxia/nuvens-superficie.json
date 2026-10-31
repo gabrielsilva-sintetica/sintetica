@@ -1,0 +1,29 @@
+{
+  "nome": "nuvens-superficie",
+  "frente": "galaxia",
+  "descricao": "Camada de nuvens finas vista de cima em loop (6 s, 24 fps, alfa real, paleta lavanda #c084fc a 20% de opacidade sobre a superfície), posta sobre a superfície do planeta com deriva lenta (paralaxe 0,6 da textura)",
+  "marcas": [],
+  "parada": {
+    "gerador": "antigravity",
+    "data": "2026-10-31",
+    "metodo": "mini prompt-lens, 8 blocos + síntese harmônica toroidal com domain-warping em 2 estágios (scripts/pecas/nuvens_superficie.py), 512x512 RGBA + mini 256x256",
+    "prompt": "Create an image. Seamless looping top-down orbital cloud layer plate for a fleet-of-AI-agents planetary map, NOT a globe. SUBJECT: sparse high-altitude thin cirrus cloud wisps, delicate jet-stream streaks and subtle cyclonic eddies covering at most 20 percent of the disc, with 80 percent clear gaps so the continents and luminous cities below remain completely visible. COMPOSITION: camera pointing straight down at the atmosphere, orthographic, radial feather tapering smoothly to zero alpha before the circular boundary (r >= 0.94) so all four corners and edges are 100 percent transparent (#000000 with alpha 0) and rotating the layer never reveals a square border. LIGHT: soft lavender key light from the upper left catching the thin cloud crests, translucent veil body at 20 percent opacity. TREATMENT: photoreal orbital atmospheric veil, palette deep violet #7c3aed at the base, lavender #c084fc in the wisp body and pale lilac #e9d5ff on the finest crests, on pure black #000000 for alpha extraction. REGISTER: premium photoreal sci-fi orbital satellite footage, same family as the fleet's stations and planets, 6 seconds, 24 fps, exact periodic seamless loop where frame 144 equals frame 0. AVOID: visible loop border, square edge, temporal jump, opaque dense clouds that hide the city, ground, terrain, planet limb, stars, CGI cartoon look, plastic texture, over-HDR, text, watermark, logo. 1:1, highest resolution.",
+    "arquivo": "apps/painel/public/painel/galaxia/nuvens-superficie.webp",
+    "mini": "apps/painel/public/painel/galaxia/mini/nuvens-superficie.webp",
+    "tratamento": "python3 scripts/pecas/nuvens_superficie.py --previa"
+  },
+  "loop": {
+    "gerador": "antigravity",
+    "metodo": "144 quadros (6,0 s a 24 fps) com frequências espaciais e temporais inteiras no toro (quadro 144 == quadro 0) + envelope radial circular, convertidos em WebM VP9 yuva420p por bash scripts/pecas/alfa.sh",
+    "arquivo": "apps/painel/public/painel/galaxia/nuvens-superficie-loop.webm",
+    "tamanho_real": "384x384, 24 fps, 6.0 s seamless loop, VP9 yuva420p (alpha_mode=1)"
+  },
+  "comparacao_wan": {
+    "gerador": "wan-2.2-colab",
+    "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers (modo t2v, fp16, T4 high-mem)",
+    "arquivo_original": "C:/dev/_painel_assets_originais/galaxia/superficies/nuvens-wan.mp4",
+    "artefato_colab": "nuvens-t2v.mp4 (70.309 bytes, sha256 421f4a50a3ad..., 512x512, 73 quadros = 3,0 s, 25 passos, seed 11, 76 s de carga + 368,6 s de geração, pico de 10,28 GiB VRAM)",
+    "prompt_wan": "Seamless looping top-down view of thin wispy high-altitude clouds drifting slowly over a pure black background. SUBJECT: sparse soft cloud wisps and faint streaks, no ground visible. COMPOSITION: camera straight down, orthographic, clouds evenly spread corner to corner, first and last frame matching. LIGHT: soft lavender light from upper left. TREATMENT: photoreal, pale lavender #c084fc to white wisps on pure black #000000. REGISTER: premium sci-fi satellite footage. MOTION: slow uniform drift to the right, 3 s. AVOID: ground, terrain, planet edge, stars, text, dense opaque clouds, flicker, camera shake.",
+    "diferencas": "O Wan 2.2 em modo t2v gera textura fotorreal orgânica (3 s, 512 px), mas sem controle de último quadro (ultimo_quadro=false no t2v) o quadro 73 não casa com o quadro 0 e as nuvens encostam nas 4 bordas do quadrado (pede ping-pong + máscara circular via python3 scripts/pecas/nuvens_superficie.py --wan). A versão do Antigravity já nasce com 6,0 s exatos (144 quadros), periodicidade temporal fechada (quadro 144 == quadro 0 sem salto nem reversão), alfa zero fora de r=0,94 (zero borda quadrada ao girar) e cobertura controlada (~13-18% em véus finos) que nunca esconde as cidades."
+  }
+}

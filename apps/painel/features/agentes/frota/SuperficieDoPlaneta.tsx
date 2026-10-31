@@ -6,7 +6,7 @@
 // Imagens do Gemini Pro em 2048 px (prompt PromptLens em assets-src/galaxia/superficies.json), em public/painel/galaxia/.
 import React, { useContext, useId } from 'react';
 import { hash, type Planeta } from './galaxia';
-import { NivelDeDetalheContexto } from '../../../components/pecas/PecaVisual';
+import { NivelDeDetalheContexto, PecaNoSvg } from '../../../components/pecas/PecaVisual';
 import estilos from './galaxia.module.css';
 
 /** Quantas texturas de superfície existem (superficie-1..N.webp). */
@@ -95,6 +95,22 @@ export function pousosNaSuperficie(
 export const arquivoDaSuperficie = (chave: string, diametro: number) =>
   `/painel/galaxia/${diametro >= SUPERFICIE_HD ? 'hd/' : ''}superficie-${texturaDoPlaneta(chave)}.webp`;
 
+/** Camada de nuvens finas vista de cima (paleta lavanda #c084fc a 20% de opacidade sobre a superfície), com deriva lenta em
+ *  paralaxe 0,6 da rotação de 900 s da textura (período de 1500 s). Ao descer para o close-up de baixa altitude (`perto`),
+ *  o véu se adelgaça para nunca cobrir nem borrar as cidades. */
+export const PARALAXE_DAS_NUVENS = 0.6;
+export const OPACIDADE_DAS_NUVENS = 0.2;
+export const PERIODO_DA_SUPERFICIE_S = 900;
+export const PERIODO_DAS_NUVENS_S = PERIODO_DA_SUPERFICIE_S / PARALAXE_DAS_NUVENS;
+export const anguloDasNuvens = (chave: string): number => hash(`nuvens:${chave}`) % 360;
+export function opacidadeDasNuvens(diametro: number): number {
+  const base = opacidadeDaSuperficie(diametro) * OPACIDADE_DAS_NUVENS;
+  if (base <= 0) return 0;
+  const [relevo, perto] = CAMADAS_DE_DETALHE;
+  const descida = Math.min(1, Math.max(0, (diametro - relevo.ate) / (perto.de - relevo.ate)));
+  return base * (1 - 0.7 * descida);
+}
+
 /** `detalhe`: só o planeta sob o centro da tela (ou focado) ganha as camadas em ladrilho (centenas de imagens cada). */
 export function SuperficieDoPlaneta({ p, detalhe = true }: { p: Pick<Planeta, 'chave' | 'tamanho' | 'forma'>; detalhe?: boolean }) {
   const { pxPorUnidade } = useContext(NivelDeDetalheContexto);
@@ -102,6 +118,7 @@ export function SuperficieDoPlaneta({ p, detalhe = true }: { p: Pick<Planeta, 'c
   const raio = (p.tamanho / 2) * 0.97;
   const diametro = p.tamanho * pxPorUnidade;
   const aparece = opacidadeDaSuperficie(diametro);
+  const nuvens = opacidadeDasNuvens(diametro);
   // sem close-up próprio, a camada de perto repete a textura em overlay, mais fraca (relevo, não paisagem nova)
   const temPerto = (SUPERFICIES_DE_PROJETO as readonly string[]).includes(p.chave);
   // com close-up próprio, o relevo repetido (que tem emendas) sai enquanto o close-up entra
@@ -146,6 +163,29 @@ export function SuperficieDoPlaneta({ p, detalhe = true }: { p: Pick<Planeta, 'c
             );
           })}
         </g>
+        {nuvens > 0 ? (
+          <g
+            className={estilos.superficieNuvens}
+            style={{
+              opacity: nuvens,
+              animationDuration: `${PERIODO_DAS_NUVENS_S}s`,
+              ...(diametro >= CAMADAS_DE_DETALHE[1].de ? { animationPlayState: 'paused' } : undefined),
+            }}
+            data-nuvens={p.chave}
+            data-paralaxe={PARALAXE_DAS_NUVENS}
+          >
+            <g transform={`rotate(${anguloDasNuvens(p.chave)})`}>
+              <PecaNoSvg
+                id="nuvens-superficie"
+                x={-lado / 2}
+                y={-lado / 2}
+                largura={lado}
+                className={estilos.nuvensLoop}
+                parada={!detalhe || diametro >= CAMADAS_DE_DETALHE[0].ate}
+              />
+            </g>
+          </g>
+        ) : null}
         <circle r={raio} fill={`url(#luz-${id})`} />
       </g>
       <circle r={raio} fill={`url(#ar-${id})`} />

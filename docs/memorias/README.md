@@ -5,6 +5,7 @@
 ## Índice (mais recente primeiro; uma linha por memória)
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
+| 2026-10-31 | antigravity | Galáxia: nuvens finas em loop sobre a superfície do planeta (paralaxe 0,6, lavanda #c084fc a 20%) e comparativo Antigravity × Wan 2.2 Colab | `2026-10-31--antigravity--galaxia-nuvens-superficie.md` |
 | 2026-10-31 | claude-code | Continuidade para a próxima conta: mapa dos chats, trabalho solto e retomada | `2026-10-31--claude-code--continuidade-proxima-conta.md` |
 | 2026-10-30 | claude-code | Compilado de APIs de mídia e Recraft | `2026-10-30--claude-code--apis-de-midia-compilado.md` |
 | 2026-10-30 | claude-code | Fila da VPS e executor | `fila-vps-e-executor.md` |

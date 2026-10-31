@@ -1861,6 +1861,16 @@ video.videoLoop {
   transform-origin: center;
   animation: giraSuperficie 900s linear infinite;
 }
+/* véu de nuvens finas visto de cima: deriva lenta em paralaxe 0,6 da textura (1500 s por volta), recortado em círculo */
+.superficieNuvens {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: giraSuperficie 1500s linear infinite;
+  pointer-events: none;
+}
+.nuvensLoop {
+  border-radius: 50%;
+}
 .superficieDetalhe {
   mix-blend-mode: overlay;
 }
@@ -1870,7 +1880,8 @@ video.videoLoop {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .superficieImagem {
+  .superficieImagem,
+  .superficieNuvens {
     animation: none;
   }
 }

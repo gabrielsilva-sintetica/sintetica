@@ -192,4 +192,23 @@ describe('superfície do planeta', () => {
     expect(lista.length).toBeLessThan(perto.ladrilhos ** 2);
     expect(lista.length).toBeGreaterThan((Math.PI * 50 * 50) / (lado / perto.ladrilhos) ** 2);
   });
+
+  it('nuvens sobre a superfície: loop WebM + mini existem, paralaxe 0,6 da textura, opacidade 20% e adelgaça no close-up', async () => {
+    const m = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const { PECAS } = await import('../../components/pecas/catalogo');
+    const { existsSync } = await import('node:fs');
+    expect(m.PARALAXE_DAS_NUVENS).toBe(0.6);
+    expect(m.OPACIDADE_DAS_NUVENS).toBe(0.2);
+    expect(m.PERIODO_DAS_NUVENS_S).toBeCloseTo(m.PERIODO_DA_SUPERFICIE_S / m.PARALAXE_DAS_NUVENS);
+    expect(m.opacidadeDasNuvens(m.SUPERFICIE_DE)).toBe(0);
+    expect(m.opacidadeDasNuvens((m.SUPERFICIE_DE + m.SUPERFICIE_ATE) / 2)).toBeCloseTo(0.1);
+    expect(m.opacidadeDasNuvens(m.SUPERFICIE_ATE)).toBeCloseTo(0.2);
+    expect(m.opacidadeDasNuvens(m.CAMADAS_DE_DETALHE[0].ate)).toBeCloseTo(0.2);
+    expect(m.opacidadeDasNuvens(m.CAMADAS_DE_DETALHE[1].de)).toBeLessThan(0.1);
+    expect(m.anguloDasNuvens('k2con')).toBe(m.anguloDasNuvens('k2con'));
+    expect(PECAS['nuvens-superficie'].loop).toBe('/painel/galaxia/nuvens-superficie-loop.webm');
+    expect(existsSync('public/painel/galaxia/nuvens-superficie-loop.webm')).toBe(true);
+    expect(existsSync('public/painel/galaxia/nuvens-superficie.webp')).toBe(true);
+    expect(existsSync('public/painel/galaxia/mini/nuvens-superficie.webp')).toBe(true);
+  });
 });

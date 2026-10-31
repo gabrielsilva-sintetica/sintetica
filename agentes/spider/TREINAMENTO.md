@@ -209,4 +209,5 @@ Falhas da rodada de zoom máximo da galáxia (31/10, para o catálogo):
 | SVG com zoom de 400x: superfície borrada | `<pattern>` é rasterizado no tamanho em unidades do SVG (fração de unidade); `will-change: transform` fixo guarda o bitmap do zoom inicial | ladrilhos como `<image>` soltos; `will-change` só enquanto a câmera mexe (180 ms) |
 | Ladrilhos com emenda clara e lentidão | `filter: drop-shadow` herdado de `.corpoDoPlaneta image` em cada ladrilho | `filter: none` para as imagens da superfície |
 | Captura de tela mostra estado velho | o Chrome só repinta depois de mexer na câmera | mexer a roda uma vez e esperar 1,5 s antes de capturar |
+| Loop de nuvens/atmosfera em `foreignObject` marca borda quadrada ao girar ou dá salto no fim (memória `2026-10-31--antigravity--galaxia-nuvens-superficie.md`) | vídeo preenchendo até as 4 bordas do quadrado ou `t2v` sem último quadro igual ao primeiro | zerar o alfa no próprio ativo a partir de `r >= 0,94` (`envelope_radial` em `scripts/pecas/nuvens_superficie.py`) + `border-radius: 50%`; para `t2v` do Wan 2.2, `python3 scripts/pecas/nuvens_superficie.py --wan <mp4>` fecha em ping-pong de 6 s antes do `alfa.sh` |
 
