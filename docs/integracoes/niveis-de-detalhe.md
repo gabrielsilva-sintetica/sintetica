@@ -16,6 +16,7 @@ Um corpo tem uma **chave de corpo**: `<grupo>/<slug>`, só minúsculas, números
 | `superficies` | a superfície de um planeta, pela textura (`texturaDoPlaneta`: a chave do projeto ou `1`, `2`) | `superficies/k2con`, `superficies/1` | `SuperficieDoPlaneta` |
 | `secoes` | estação de um projeto ou seção dentro de um planeta (frente 2) | `secoes/k2con--sistema-de-parcerias`, `secoes/iocus--admin` | o componente da frente 2/3, com `CorpoEmNiveis` |
 | `asteroides` | pedra do cinturão | `asteroides/3` | `CinturaoDeAsteroides` |
+| `aranhas` | aranha do Spider na galáxia, uma por programa (frente 6) | `aranhas/aranha-<programa>` | `AranhasDaGalaxia.tsx` (`PecaNoSvg` com `corpoProprio`) |
 
 O slug de `secoes` é `<projeto>--<seção>` (dois hífens), com os slugs de `painel.project_sections` (frente 2). **Corpo próprio sem deploy**: planeta ou estação de projeto que não tem peça no catálogo procura `pecas/planeta-<projeto>` (ou `pecas/estacao-<projeto>`) no índice; se achar, a pirâmide cobre a peça genérica desde o nível 0 (`PecaNoSvg` com `corpoProprio`, `CorpoEmNiveis` com `desdeZero`).
 

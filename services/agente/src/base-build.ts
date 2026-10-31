@@ -63,6 +63,31 @@ export const CAMADAS_DA_BASE = {
   ],
 } as const;
 
+/**
+ * Referência sob demanda (31/10, rodada de otimização do Cloud Cursor). Medido: cada volta do Vega relê a BASE do cache
+ * (~237 mil tokens, ~US$ 0,07 no Sonnet) e o custo de uma pergunta é quase só o número de voltas. Estes documentos são
+ * referência técnica (rotas, variáveis, contratos, histórico de integração) que o Vega consulta de vez em quando: na BASE
+ * fica só o caminho, o título e os títulos das seções; o texto inteiro ele lê quando precisa (achar_no_repo acha o lugar,
+ * ler_md_repositorio ou repo_pelo_cursor leem). Bônus de cache: mudar o corpo de um deles não muda a BASE, só os títulos.
+ */
+export const SOB_DEMANDA: ReadonlySet<string> = new Set([
+  "docs/integracoes/agente.md",
+  "docs/ambiente/ENV_E_CHAVES.md",
+  "docs/integracoes/cursor.md",
+  "docs/integracoes/painel-api.md",
+  "docs/integracoes/supabase.md",
+  "painel/00_PLANO_MESTRE.md",
+  "painel/contratos/06_api_rest_endpoints.md",
+  "docs/integracoes/grokbot.md",
+]);
+
+/** O que entra na BASE no lugar de um documento sob demanda: título e seções (##), sem o corpo. */
+export function referenciaDe(rel: string, txt: string): string {
+  const titulo = /^#\s+(.+)$/m.exec(txt)?.[1]?.trim() ?? rel;
+  const secoes = [...txt.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]!.trim()).slice(0, 40);
+  return `<referencia caminho="${rel}">\n${titulo}. Texto inteiro sob demanda (ler_md_repositorio com este caminho, ou repo_pelo_cursor para um fato). Seções: ${secoes.join(" · ") || "(sem seções)"}\n</referencia>`;
+}
+
 /** Ordem fixa da BASE (as três camadas em sequência). */
 export const ARQUIVOS_DA_BASE = [...CAMADAS_DA_BASE.estavel, ...CAMADAS_DA_BASE.media, ...CAMADAS_DA_BASE.volatil] as const;
 
@@ -107,6 +132,11 @@ export function montarBase(raiz: string): ResultadoDaBase {
         // Normaliza fim de linha e BOM: o mesmo conteúdo precisa gerar os mesmos bytes em qualquer máquina.
         const txt = readFileSync(path.join(raiz, rel), "utf8").replace(/^﻿/, "").replace(/\r\n/g, "\n");
         textos.set(rel, txt);
+        if (SOB_DEMANDA.has(rel)) {
+          const ref = referenciaDe(rel, txt);
+          arquivos.push({ caminho: rel, sha256: sha(ref) });
+          return ref;
+        }
         arquivos.push({ caminho: rel, sha256: sha(txt) });
         return `<arquivo caminho="${rel}">\n${txt}\n</arquivo>`;
       })
