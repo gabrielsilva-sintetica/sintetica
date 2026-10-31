@@ -1,29 +1,14 @@
 # Log do job `wan-gvi`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `aa1d3479-2fac-4a86-a21d-23223f133ca8`  ·  **Duração:** 15 min 8 s  ·  **Batimentos:** 3
+- **Execução (run_id):** `aa1d3479-2fac-4a86-a21d-23223f133ca8`  ·  **Duração:** 20 min 9 s  ·  **Batimentos:** 4
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `main`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
-- **Itens concluídos agora:** 0
-- **Último passo informado:** gerando estacao-k2con-parcerias  ·  **Percentual:** 0
+- **Itens concluídos agora:** 1
+- **Último passo informado:** gerando estacao-iocus-webapp  ·  **Percentual:** 50
 
 ## Últimas linhas da saída
 ```text
-
-Loading weights:   0%|          | 0/242 [00:00<?, ?it/s]
-Loading weights: 100%|██████████| 242/242 [00:00<00:00, 4249.55it/s]
-/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
-  warnings.warn(
-The config attributes {'clip_output': False} were passed to AutoencoderKLWan, but are not expected and will be ignored. Please verify your config.json configuration file.
-
-Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]
-Fetching 13 files:  62%|██████▏   | 8/13 [00:00<00:00, 78.31it/s]
-Fetching 13 files:  62%|██████▏   | 8/13 [00:14<00:00, 78.31it/s]
-Fetching 13 files:  69%|██████▉   | 9/13 [00:17<00:10,  2.70s/it]
-Fetching 13 files:  77%|███████▋  | 10/13 [00:55<00:26,  8.98s/it]
-Fetching 13 files: 100%|██████████| 13/13 [00:55<00:00,  4.30s/it]
-
-Loading pipeline components...:   0%|          | 0/4 [00:00<?, ?it/s]
 
 Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s][A
 
@@ -69,4 +54,19 @@ Loading pipeline components...: 100%|██████████| 4/4 [00:06<
  96%|█████████▌| 24/25 [07:24<00:18, 19.00s/it]
 100%|██████████| 25/25 [07:43<00:00, 19.00s/it]
 100%|██████████| 25/25 [07:43<00:00, 18.53s/it]
+RESULTADO {"nome": "estacao-k2con-parcerias", "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "modo": "i2v", "largura": 704, "dtype": "fp16", "lado": 704, "frames": 73, "passos": 25, "ultimo_quadro": true, "carga_s": 75.7, "geracao_s": 744.4, "vram_pico_gib": 13.74}
+
+  0%|          | 0/25 [00:00<?, ?it/s]
+  4%|▍         | 1/25 [00:23<09:18, 23.25s/it]
+  8%|▊         | 2/25 [00:43<08:18, 21.68s/it]
+ 12%|█▏        | 3/25 [01:02<07:29, 20.45s/it]
+ 16%|█▌        | 4/25 [01:21<06:53, 19.67s/it]
+ 20%|██        | 5/25 [01:40<06:27, 19.39s/it]
+ 24%|██▍       | 6/25 [01:59<06:08, 19.39s/it]
+ 28%|██▊       | 7/25 [02:18<05:48, 19.33s/it]
+ 32%|███▏      | 8/25 [02:37<05:27, 19.24s/it]
+ 36%|███▌      | 9/25 [02:56<05:06, 19.14s/it]
+ 40%|████      | 10/25 [03:15<04:46, 19.10s/it]
+ 44%|████▍     | 11/25 [03:34<04:26, 19.07s/it]
+ 48%|████▊     | 12/25 [03:53<04:07, 19.07s/it]
 ```
