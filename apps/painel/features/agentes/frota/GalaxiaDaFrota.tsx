@@ -507,7 +507,8 @@ function PlanetaDoProjeto({
         aoSairAgente={aoSairAgente}
         aoEscolher={aoEscolher}
       />
-      {p.forma === 'planeta' && !acaoNoChao ? acaoDoPlaneta : null}
+      {/* de longe a ação fica por cima do planeta, fora do botão dele: o clique nela também abre o projeto */}
+      {p.forma === 'planeta' && !acaoNoChao && acaoDoPlaneta ? <g onClick={() => aoFocar(p.chave)}>{acaoDoPlaneta}</g> : null}
       <Rotulo y={(nomeEmCima ? -1 : 1) * Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas))} gap={nomeEmCima ? -10 : 20} className={estilos.nomeDoPlaneta}>
         {curto(p.nome, 22)}
       </Rotulo>

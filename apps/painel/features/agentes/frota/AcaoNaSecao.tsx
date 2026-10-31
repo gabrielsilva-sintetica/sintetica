@@ -226,7 +226,8 @@ function NaveAgindo({
     `acao:${acao.slug}`,
     acao.passagem && acao.fase !== 'partindo' ? cartaoDaPassagem(acao.passagem, true, acao.secao ?? acao.projeto) : undefined,
   );
-  const abrirASecao = useCliqueQueAbreASecao(acao.projeto, acao.secao);
+  // de longe o clique é do planeta (aproxima); de perto, a nave em cima da seção abre a seção
+  const abrirASecao = useCliqueQueAbreASecao(acao.projeto, perto ? acao.secao : null);
 
   return (
     <g
