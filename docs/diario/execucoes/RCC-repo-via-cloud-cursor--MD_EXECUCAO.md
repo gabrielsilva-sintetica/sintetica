@@ -52,4 +52,4 @@ Próximo ato (atualizado): Gabriel decide o saldo da cursor-2 (nenhuma compra pe
 | 12 | Workers `vps-sintetica` e `vps-frontend` como serviço do usuário na VPS (`cursor-worker-*.service`, Restart=always) | feito, ativos |
 | 13 | Comparativo (cursor.md §7b): worker+follow-up 7,8–32 s pelo plano; CLI `-p` 13 s; navegador 15 s; `&` não vai à nuvem; API cria = saldo | feito |
 | 14 | `repo_pelo_cursor` usa primeiro agente livre da VPS; testado daqui: sintetica 26 s e front-end 15 s em paralelo, cursor-2, sem saldo | feito |
-| 15 | Publicar no Fly e testar lá | em andamento |
+| 15 | Publicado no Fly; teste dentro do Fly: VPS (vps-sintetica), cursor-2, `FINISHED` em 21 s lendo a main `a66706a` | feito |
