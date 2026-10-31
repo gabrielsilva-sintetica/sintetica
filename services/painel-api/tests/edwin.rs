@@ -199,7 +199,8 @@ async fn pedido_so_de_texto_vai_direto_ao_edwin_e_blocos_executam() {
         .find(|b| b["title"] == "Pesquisar concorrentes")
         .unwrap()
         .clone();
-    assert!(chat["thread_id"].is_string());
+    // bloco de chat vai para a fila da VPS, nunca para uma conversa do Vega
+    assert!(chat["result"]["pedido_vps"].is_string() && chat["thread_id"].is_null(), "{chat}");
 
     // o Vega marca o bloco como feito
     let (st, _) = api
