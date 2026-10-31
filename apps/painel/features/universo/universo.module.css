@@ -15,7 +15,7 @@
 .palco {
   position: relative;
   width: 100%;
-  height: clamp(520px, calc(100dvh - 15rem), 980px);
+  height: clamp(520px, calc(100dvh - 13rem), 1000px);
   overflow: hidden;
   isolation: isolate;
   border-radius: 22px;
