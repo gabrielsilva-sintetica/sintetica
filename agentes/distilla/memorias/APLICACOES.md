@@ -65,6 +65,7 @@
 | Catraca de mensagens na CI (palavras proibidas na copy) | K2CON `scripts/qa/catraca-mensagens` | copy sem "inválido/ilegal" |
 | Troca de página com `@view-transition` (150 ms, só com movimento permitido) | K2CON `tema.css` | transição barata e acessível |
 | Fluxo GPT → Grok → Antigravity com scripts | painel: `docs/integracoes/pecas-visuais.md`, `scripts/pecas/` | peças de alto nível com loop e alfa de verdade |
+| Módulos orbitais L2 no lugar de ícones Lucide em disco (`PecaNoSvg` + `PECA_DA_PARTE`) | painel: `features/clientes/comercial/CartaComercial.tsx`, `scripts/pecas/partes_comercial.py` (memória `2026-10-31--antigravity--cgv-pecas-partes.md`) | substituir `<circle>` + ícone vetorial por peça WebP RGBA em 512/1024 px dentro do `<svg>`, mantendo estado (`viva`, `feita`, `alerta`, `espera`) via `drop-shadow` e anel pulsante sem halo branco |
 
 ## 6. Tempo de referência (para planejar)
 - Rodada de polimento com uma lente: **30 a 60 min** (K2CON), **10 a 25 min** num site já no ar.

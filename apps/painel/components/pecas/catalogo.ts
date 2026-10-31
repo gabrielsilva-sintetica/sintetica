@@ -177,6 +177,49 @@ export const PECAS = {
     marcas: ['mascara', 'corte'],
     placa: { cx: 0.652, cy: 0.504, r: 0.022 },
   },
+  // Partes do interior do negócio (L2 da carta comercial): módulos orbitais com alfa no estilo das estações do porto
+  'parte-proposta': {
+    id: 'parte-proposta',
+    descricao: 'Módulo orbital da Proposta no interior do negócio (L2): arquivo hexagonal de metal grafite escuro com garras de atracação e blueprint holográfico violeta e verde-água',
+    imagem: `${C}/parte-proposta.webp`,
+    geradoPor: 'antigravity',
+  },
+  'parte-contrato': {
+    id: 'parte-contrato',
+    descricao: 'Módulo orbital do Contrato no interior do negócio (L2): cofre octogonal blindado de metal grafite com anéis de pacto entrelaçados em verde-água e violeta',
+    imagem: `${C}/parte-contrato.webp`,
+    geradoPor: 'antigravity',
+  },
+  'parte-contatos': {
+    id: 'parte-contatos',
+    descricao: 'Módulo orbital dos Contatos no interior do negócio (L2): anel de comando com três cúpulas de aliança e farol central do decisor em verde-água e violeta',
+    imagem: `${C}/parte-contatos.webp`,
+    geradoPor: 'antigravity',
+  },
+  'parte-reunioes': {
+    id: 'parte-reunioes',
+    descricao: 'Módulo orbital das Reuniões no interior do negócio (L2): rotunda de sincronia com anéis giroscópicos e mesa holográfica rodeada por seis cápsulas',
+    imagem: `${C}/parte-reunioes.webp`,
+    geradoPor: 'antigravity',
+  },
+  'parte-whatsapp': {
+    id: 'parte-whatsapp',
+    descricao: 'Módulo orbital do WhatsApp no interior do negócio (L2): antena parabólica de hipercomunicação com ondas concêntricas verde-água e violeta',
+    imagem: `${C}/parte-whatsapp.webp`,
+    geradoPor: 'antigravity',
+  },
+  'parte-atividades': {
+    id: 'parte-atividades',
+    descricao: 'Módulo orbital das Atividades no interior do negócio (L2): reator de telemetria em metal grafite com câmara de onda de pulso 3D verde-água e violeta',
+    imagem: `${C}/parte-atividades.webp`,
+    geradoPor: 'antigravity',
+  },
+  'parte-passo': {
+    id: 'parte-passo',
+    descricao: 'Módulo orbital do Próximo passo no interior do negócio (L2): farol direcional em chevron com feixe de navegação verde-água e violeta',
+    imagem: `${C}/parte-passo.webp`,
+    geradoPor: 'antigravity',
+  },
   // Spider (2026-10-30): o Especialista da teia. GPT (retrato e estação) com upscaling no Gemini Pro; loop do hero no Grok Imagine
   'spider-hero': {
     id: 'spider-hero',

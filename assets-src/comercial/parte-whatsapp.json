@@ -1,0 +1,32 @@
+{
+  "nome": "parte-whatsapp",
+  "frente": "comercial",
+  "descricao": "Módulo orbital do WhatsApp no interior do negócio (L2): antena parabólica de hipercomunicação em metal grafite com anéis de onda verde-água e violeta",
+  "prompt": "Create an image. 1) Game UI orbital module icon for a sci-fi commercial star chart (interior L2 of a deal): live messaging relay dish module. 2) SUBJECT: a compact orbital communications relay station of dark gunmetal (#11151c, #262d3d) with a deep parabolic transceiver dish and twin signal horns emitting concentric aqua-teal (#5EEAD4) and violet (#C084FC, #7C3AED) wave rings from a glowing central feed horn, mounted on an armored gimbal ring. 3) COMPOSITION: single isolated module centered, three-quarter isometric view from slightly above, occupying 78% of the square frame, nothing cropped. 4) SETTING: only the module isolated on a pure solid black background #000000, no stars, no planets, no nebula, no ground shadow. 5) LIGHT: hard key light from the upper left on the gunmetal dish and gimbal; the feed horn and concentric wave rings glow in bright aqua-teal (#5EEAD4) and violet (#C084FC) inside the dish; cold rim light on the right. 6) TREATMENT: palette #030305, #11151c, #262d3d, #7C3AED, #C084FC, #5EEAD4, #E9D5FF; brushed gunmetal, segmented dish plates, clean dark edges against black. 7) REGISTER: premium photoreal sci-fi space station module concept art, same family as the port stations, crisp silhouette. 8) AVOID: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, logo, letters, numbers, phone handset, speech bubble, white outline, white border, background scenery. 1:1 square, highest resolution, pure black background #000000.",
+  "parada": {
+    "gerador": "antigravity",
+    "data": "2026-10-31",
+    "metodo": "mini prompt-lens (8 blocos, linha única)",
+    "prompt": "Create an image. 1) Game UI orbital module icon for a sci-fi commercial star chart (interior L2 of a deal): live messaging relay dish module. 2) SUBJECT: a compact orbital communications relay station of dark gunmetal (#11151c, #262d3d) with a deep parabolic transceiver dish and twin signal horns emitting concentric aqua-teal (#5EEAD4) and violet (#C084FC, #7C3AED) wave rings from a glowing central feed horn, mounted on an armored gimbal ring. 3) COMPOSITION: single isolated module centered, three-quarter isometric view from slightly above, occupying 78% of the square frame, nothing cropped. 4) SETTING: only the module isolated on a pure solid black background #000000, no stars, no planets, no nebula, no ground shadow. 5) LIGHT: hard key light from the upper left on the gunmetal dish and gimbal; the feed horn and concentric wave rings glow in bright aqua-teal (#5EEAD4) and violet (#C084FC) inside the dish; cold rim light on the right. 6) TREATMENT: palette #030305, #11151c, #262d3d, #7C3AED, #C084FC, #5EEAD4, #E9D5FF; brushed gunmetal, segmented dish plates, clean dark edges against black. 7) REGISTER: premium photoreal sci-fi space station module concept art, same family as the port stations, crisp silhouette. 8) AVOID: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, logo, letters, numbers, phone handset, speech bubble, white outline, white border, background scenery. 1:1 square, highest resolution, pure black background #000000.",
+    "evitar_base": [
+      "CGI",
+      "cartoon",
+      "plastic texture",
+      "over-HDR",
+      "over-sharpening",
+      "text",
+      "watermark",
+      "logo",
+      "letters",
+      "white outline",
+      "background"
+    ],
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> parte-whatsapp --pasta comercial --lado-parada 1024 (+ versão 512 px)",
+    "derivados": [
+      "apps/painel/public/painel/comercial/parte-whatsapp.webp (1024 px)",
+      "apps/painel/public/painel/comercial/parte-whatsapp-512.webp (512 px)",
+      "apps/painel/public/painel/comercial/parte-whatsapp-1024.webp (1024 px)",
+      "apps/painel/public/painel/comercial/fontes/parte-whatsapp.jpg (1080 px)"
+    ]
+  }
+}

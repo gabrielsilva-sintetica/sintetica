@@ -10,7 +10,7 @@
 
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Activity, AudioLines, CalendarClock, CalendarDays, ExternalLink, FileSignature, FileText, Flag, Minus, MessageCircle, Plus, Radio, RotateCcw, Siren, Tag, Users } from 'lucide-react';
+import { Activity, AudioLines, CalendarClock, CalendarDays, ExternalLink, Minus, MessageCircle, Plus, Radio, RotateCcw, Siren, Tag } from 'lucide-react';
 import { PECAS, type IdDaPeca } from '../../../components/pecas/catalogo';
 import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador, useTelaDeToque } from '../../../components/pecas/PecaVisual';
 import { FiltrosDeGravacao, LogoGravada } from '../../../components/pecas/LogoGravada';
@@ -81,14 +81,14 @@ const COR_DA_LIGACAO: Record<Constelacao['tipo'], string> = {
   projeto: '#7dd3fc',
   concorrente: '#fb7185',
 };
-const ICONE_DA_PARTE: Record<TipoDeParte, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
-  proposta: FileText,
-  contrato: FileSignature,
-  contatos: Users,
-  reunioes: CalendarDays,
-  whatsapp: MessageCircle,
-  atividades: Activity,
-  passo: Flag,
+export const PECA_DA_PARTE: Record<TipoDeParte, IdDaPeca> = {
+  proposta: 'parte-proposta',
+  contrato: 'parte-contrato',
+  contatos: 'parte-contatos',
+  reunioes: 'parte-reunioes',
+  whatsapp: 'parte-whatsapp',
+  atividades: 'parte-atividades',
+  passo: 'parte-passo',
 };
 
 const rad = (graus: number) => (graus * Math.PI) / 180;
@@ -947,8 +947,8 @@ function NaveDaCarta({
               const x = Math.cos(rad(p.angulo)) * radio;
               const y = Math.sin(rad(p.angulo)) * radio;
               const k = `parte:${p.chave}`;
-              const Icone = ICONE_DA_PARTE[p.tipo];
               const r = L * 0.085;
+              const lado = r * 2.6;
               return (
                 <g key={p.chave}>
                   <line x1={Math.cos(rad(p.angulo)) * L * 0.24} y1={Math.sin(rad(p.angulo)) * L * 0.24} x2={x} y2={y} className={estilos.espoca} data-estado={p.estado} />
@@ -965,11 +965,9 @@ function NaveDaCarta({
                     onPointerLeave={(e) => e.pointerType === 'mouse' && aoSobrevoar(k, false)}
                   >
                     <circle r={r * 1.35} className={estilos.parteAnel} />
-                    <circle r={r} className={estilos.parteDisco} />
-                    <g transform={`translate(${-r * 0.55} ${-r * 0.55})`} className={estilos.parteIcone}>
-                      <Icone size={r * 1.1} strokeWidth={2.2} />
-                    </g>
-                    <g className={`${estilos.rotulo} ${destaque(k) ? estilos.rotuloVisivel : ''}`} transform={`translate(0 ${r * 1.35})`}>
+                    <circle r={r * 1.25} className={estilos.alvo} />
+                    <PecaNoSvg id={PECA_DA_PARTE[p.tipo]} x={-lado / 2} y={-lado / 2} largura={lado} className={estilos.partePeca} parada />
+                    <g className={`${estilos.rotulo} ${destaque(k) ? estilos.rotuloVisivel : ''}`} transform={`translate(0 ${r * 1.45})`}>
                       <text className={estilos.rotuloNome}>{p.nome}</text>
                     </g>
                   </g>
