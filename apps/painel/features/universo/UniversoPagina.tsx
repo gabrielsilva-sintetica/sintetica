@@ -5,7 +5,7 @@
 // igual às telas isoladas (`/?foco=` e `/spider?foco=`).
 import React from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Skeleton, rotuloDaTela } from '@painel/ui';
+import { Skeleton } from '@painel/ui';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import { useFrota } from '../agentes/frota/useFrota';
 import { abrirConversaCom } from '../agentes/frota/FrotaPorProjeto';
@@ -32,9 +32,6 @@ export function UniversoPagina() {
   return (
     <div className={h.pagina}>
       <header>
-        <p className={h.eyebrow}>
-          [{rotuloDaTela('universo')}]<span className={h.eyebrowDim}>os ambientes criativos num só mundo</span>
-        </p>
         <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Universo</h1>
       </header>
       {frota || carregando ? (

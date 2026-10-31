@@ -498,9 +498,7 @@ video.videoLoop {
 .svg[data-sem~='sem-teia'] .camadaTeia {
   display: none;
 }
-.svg[data-sem~='sem-nomes'] :is(.rotuloTela, .camadaTeia text) {
-  display: none;
-}
+
 
 /* ---------------------------------------------------------------- G6: Cartão flutuante */
 .cartaoFlutuante {
@@ -1771,9 +1769,17 @@ video.videoLoop {
   margin-left: auto;
 }
 @media (max-width: 768px) {
+  /* no celular as cabeças dos grupos ficam numa linha só (menos tela coberta); o grupo aberto ocupa a linha inteira */
   .hudEsq {
     left: 8px;
     top: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    width: calc(100% - 16px);
+  }
+  .hudEsq .hudGrupo[data-aberto='true'] {
+    flex: 1 1 100%;
   }
   .hudBaixo {
     left: 8px;
@@ -1811,4 +1817,15 @@ video.videoLoop {
   .painelItemVisto {
     font-size: 10.5px;
   }
+}
+
+/* Nomes desligados: o nome de um corpo só aparece com o mouse em cima, com o foco, no projeto focado ou no corpo mais perto do centro
+   de perto (data-proximo, posto pela galáxia). O Spider guarda o nome dele em outro módulo, por isso o envelope `estacaoDoSpider`. */
+.svg[data-sem~='sem-nomes'] .rotuloTela,
+.svg[data-sem~='sem-nomes'] .estacaoDoSpider text {
+  opacity: 0;
+}
+.svg[data-sem~='sem-nomes'] :is(.planeta:hover, .alvo:hover, .sol:hover, .estacaoDoVega:hover, .sede:hover, .especialista:hover, .estacaoDoSpider:hover, .focado, [data-proximo]) .rotuloTela,
+.svg[data-sem~='sem-nomes'] :is(.estacaoDoSpider:hover, [data-proximo]) text {
+  opacity: 1;
 }

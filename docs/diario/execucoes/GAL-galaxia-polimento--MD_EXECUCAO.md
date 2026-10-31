@@ -24,9 +24,10 @@ Tamanho legível, nada ilegível; mais níveis de zoom e mapa mais extenso; **na
 - [x] 4. Céu vetorial, busca, minimapa, camadas, tela cheia, grupos retráteis.
 - [x] 5. Links "Ver no mapa do Spider".
 - [x] 6. Testes: `galaxia-polimento.test.ts`, `galaxia-controles.test.tsx`; `frota.test.tsx` ajustado (o mundo passa do quadro de 720×1000 de propósito).
-- [ ] 7. Peças novas de arte (Workers do navegador).
-- [ ] 8. Publicar e conferir em 1440 e 375.
-- [ ] 9. Memória em `docs/memorias/`.
+- [x] 7. Peças novas de arte: folha de asteroides do Gemini Pro (2048 px) no método Prompt-Lens (3 rodadas; `assets-src/galaxia/asteroides.json`), recorte por silhueta (`scripts/pecas/asteroides.py`), `CinturaoDeAsteroides.tsx`.
+- [x] 8. Publicado na main e conferido no ar em 1440 e 375 (a Vercel ficou presa por `loading`/`decoding` em `<image>`: retirado pelo chat do Spider).
+- [x] 9. Memória em `docs/memorias/2026-10-31--claude-code--galaxia-polimento.md`.
+- [x] 10. Pedidos dos chats irmãos (31/10): `/?foco=<slug>` foca o corpo ao abrir (link de volta do mapa do Spider); **nomes desligados por padrão** (nome só com o mouse, o foco, o projeto focado ou o corpo mais perto do centro com zoom de 5x em diante, que também abre o painel e fala no rádio); espaço do mundo 1,6 (retrato 1,45); leque dos especialistas aberto; no celular as cabeças dos grupos ficam numa linha só.
 
 ## Para quem continuar
 - Teste local sem login: API falsa (dados de exemplo) + `next dev` com `PAINEL_API_URL` apontando para ela e cookie `sintetica_session` (base64url de `{userId,email,role,createdAt,expiresAt}`), porque a sessão real vem da API. O `@painel/ui` do `next dev` num worktree resolve pelo `node_modules` do checkout principal (tokens do Spider podem faltar localmente; na Vercel vêm do código publicado).
