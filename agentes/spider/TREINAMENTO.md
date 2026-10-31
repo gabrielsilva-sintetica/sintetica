@@ -367,3 +367,8 @@ Orientação do Gabriel no painel: `nenhum-agente-usa-o-vega` ("Nenhum agente us
 | Testes no conjunto | na VPS, worktree destacado em `/srv/sintetica/integracao`: `npm ci`, `npx tsc --noEmit`, `npx vitest run`; API com Postgres descartável (`pgvector/pgvector:pg16`, migrations e `seed.sql`) e `CARGO_TARGET_DIR=/srv/sintetica/target-teste` | sem Postgres de teste os testes da API caem em `PoolTimedOut` |
 | Publicar | push na `main` (Vercel), API da VPS: `git pull` no clone, `cargo build --release`, `systemctl --user restart painel-api`, `/healthz`; Fly: `bash infra/deploy.sh` (builder remoto) e `/healthz` | outro chat pode publicar depois: conferir a rota nova de novo |
 | Cache e frota | cache inteligente do Vega (memória `2026-10-30--claude-code--cache-e-modelos-do-vega.md`) e repositório pelo Cloud Cursor (memória `2026-10-31--claude-code--repositorio-pelo-cloud-cursor.md`, `docs/integracoes/cursor.md`) entram na escolha de quem executa, sempre antes de qualquer API paga | — |
+
+### 7.x Trabalho feito direto no Git aparece na galáxia (31/10; memória `2026-10-31--claude-code--gvi-agentes-visiveis.md`)
+- Sintoma: "não vejo os workers nem o que tá sendo mudado". Causa: chats do Claude Code commitando direto no repositório do cliente não passam pela fila da VPS nem pelo `ingest_event`; a frota não tem execução com seção.
+- Conferir: `python scripts/galaxia/rastros_das_secoes.py --simular --raiz ~/.sintetica/maquina-viva/repos` na VPS (passagens por seção) e o timer `rastros-das-secoes` (`journalctl --user -u rastros-das-secoes`). Seção sem passagem com commit recente no repositório = `repo_paths` errado ou clone parado.
+- Consertar por código: pasta nova no mapa `scripts/galaxia/secoes.json` + varredura; nunca inventar execução.

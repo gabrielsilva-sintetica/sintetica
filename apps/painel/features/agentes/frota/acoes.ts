@@ -6,11 +6,15 @@
 import type { Camada } from '../../../lib/camadas';
 import type { AgenteDaFrota, Frota } from './frota-api';
 import { hash, industriaDo } from './galaxia';
+import { gestoDoResumo, type Passagem } from './rastros';
+
+export { gestoDoResumo };
 
 /** repensar = lendo e planejando (nada mudou ainda); reconstruir = mudando código; pintar = mudando só a aparência. */
 export type Gesto = 'repensar' | 'reconstruir' | 'pintar';
-/** indo = saiu da órbita e voa até a seção; agindo = na seção; partindo = a execução acabou e ela vai embora. */
-export type FaseDaAcao = 'indo' | 'agindo' | 'partindo';
+/** indo = saiu da órbita e voa até a seção; agindo = na seção; partindo = a execução acabou e ela vai embora;
+ *  rastro = já foi, e fica a marca de quem esteve ali e do que mudou (rastros.ts), apagando com a idade. */
+export type FaseDaAcao = 'indo' | 'agindo' | 'partindo' | 'rastro';
 
 export interface AcaoNaSecao {
   slug: string;
@@ -32,6 +36,8 @@ export interface AcaoNaSecao {
   desde: number;
   /** a execução (run) que a move; a mesma ação segue enquanto o run for o mesmo */
   run: string | null;
+  /** a passagem do Git que a move (rastros.ts), quando quem age é um chat que commita direto no repositório */
+  passagem?: Passagem;
 }
 
 /** Quanto dura a ida da órbita até a seção, e a partida da seção até sumir (ms). Medidas de desenho. */
@@ -54,19 +60,6 @@ export function especialistaDo(a: Pick<AgenteDaFrota, 'slug' | 'pai'>): string |
   const m = /^vps-([a-z-]+?)-[a-z0-9-]+$/.exec(a.slug);
   if (m && ESPECIALISTAS.includes(m[1])) return m[1];
   return a.pai && ESPECIALISTAS.includes(a.pai.slug) ? a.pai.slug : null;
-}
-
-/**
- * O gesto pelo resumo da execução. O executor da VPS abre o resumo com o verbo (Repensando, Reconstruindo, Pintando),
- * tirado do que mudou no worktree; os outros agentes descrevem o que fazem e o verbo é lido do mesmo jeito. Sem verbo:
- * começo de execução (started) é repensar; o resto, reconstruir.
- */
-export function gestoDoResumo(resumo: string | null, estado: string): Gesto {
-  const t = (resumo ?? '').toLowerCase();
-  if (/^repensando|\b(planej|analis|lend|estud|diagn|investig|revis)/.test(t)) return 'repensar';
-  if (/^pintando|\b(pint|cor(es)?\b|css|estilo|tema|visual|arte|peça|imagem|logo)/.test(t)) return 'pintar';
-  if (/^reconstruindo/.test(t)) return 'reconstruir';
-  return estado === 'started' ? 'repensar' : 'reconstruir';
 }
 
 /**
@@ -99,7 +92,7 @@ export function acoesDaFrota(frota: Frota | null, antes: ReadonlyMap<string, Aca
     });
   }
   for (const [slug, ac] of antes) {
-    if (vistos.has(slug)) continue;
+    if (vistos.has(slug) || ac.fase === 'rastro') continue;
     if (ac.fase !== 'partindo') saida.set(slug, { ...ac, fase: 'partindo', desde: agora });
     else if (agora - ac.desde < DURACAO_DA_PARTIDA) saida.set(slug, ac);
   }

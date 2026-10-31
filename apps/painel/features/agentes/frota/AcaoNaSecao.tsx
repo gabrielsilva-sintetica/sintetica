@@ -10,12 +10,17 @@
 // e o planeta responde: luz e anel de obra na seção, pela cor do gesto (repensar, reconstruir, pintar).
 // De longe só a luz, a nave e a trilha; de perto (planeta enchendo a tela) entram andaime, feixes, tinta e carga.
 // Sem texto fixo; o <title> diz quem é e o que faz para o leitor de tela e o mouse.
+// Além da frota, o Git (rastros.ts): o chat que commitou na seção há menos de 20 min trabalha nela agora (Distilla nas
+// telas, drone do Claude Code no resto); quem já foi deixa rastro, a nave apagada perto da obra que some com a idade, e
+// o foco nela diz quem foi, há quanto tempo e o que mudou (resumo, telas, arquivos, branch).
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { NivelDeDetalheContexto, PecaNoSvg } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 import type { Frota } from './frota-api';
 import type { Especialista, Planeta } from './galaxia';
-import { acoesDaFrota, DURACAO_DA_IDA, DURACAO_DA_PARTIDA, lugaresNaObra, type AcaoNaSecao, type Gesto } from './acoes';
+import { acoesDaFrota, DURACAO_DA_IDA, DURACAO_DA_PARTIDA, lugaresNaObra, pontoDaSecao, type AcaoNaSecao, type Gesto } from './acoes';
+import { acoesDoGit, RASTRO_MS, rastrosNaGalaxia, textoDaPassagem } from './rastros';
+import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
 import { POUSO_DE } from './SuperficieDoPlaneta';
 import estilos from './acoes.module.css';
 
@@ -30,6 +35,29 @@ const ESTACAO_DO_ESPECIALISTA: Record<string, IdDaPeca> = {
 };
 /** Quantas naves do especialista giram em volta da obra (medida de desenho, a mesma sempre). */
 const NAVES_DO_ESPECIALISTA = 3;
+/** De quanto em quanto tempo o estado acorda sozinho: o Git vira rastro depois de 20 min e o rastro apaga com a idade. */
+const ENVELHECE_A_CADA = 60_000;
+
+/**
+ * A nave pelo corpo da fábrica de peças (`pecas/<corpo>` no índice do bucket galaxia-lod): entra sem deploy quando a
+ * fábrica publica; até lá, a peça do catálogo (`reserva`).
+ */
+function NaveEmNiveis({ corpo, reserva, x, y, largura, parada, className }: { corpo: string; reserva: IdDaPeca; x: number; y: number; largura: number; parada?: boolean; className?: string }) {
+  return (
+    <CorpoEmNiveis corpo={`pecas/${corpo}`} x={x} y={y} largura={largura} limita={false} desdeZero className={className}>
+      <PecaNoSvg id={reserva} x={x} y={y} largura={largura} className={className} parada={parada} />
+    </CorpoEmNiveis>
+  );
+}
+
+/** A nave de cada um (a da fábrica e a reserva do catálogo): Distilla pela nave do gesto; gerente, worker e pessoa. */
+function naveDe(ac: Pick<AcaoNaSecao, 'especialista' | 'camada' | 'gesto'>): { corpo: string; reserva: IdDaPeca } {
+  if (ac.especialista === 'distilla') return { corpo: ac.gesto === 'pintar' ? 'nave-distilla-pintar' : 'nave-distilla-reconstruir', reserva: 'nave' as IdDaPeca };
+  if (ac.camada === 'worker') return { corpo: 'nave-worker', reserva: 'worker' as IdDaPeca };
+  if (ac.camada === 'agente') return { corpo: 'satelite', reserva: 'satelite' as IdDaPeca };
+  if (ac.camada === 'fabrica') return { corpo: 'industria-orbital', reserva: 'estaleiro' as IdDaPeca };
+  return { corpo: 'nave-gerente', reserva: 'cruzador' as IdDaPeca };
+}
 
 /**
  * O estado das ações ao vivo: recalcula quando a frota muda e acorda sozinho na próxima troca de fase (fim da ida, fim da
@@ -44,6 +72,10 @@ export function useAcoesDaFrota(frota: Frota | null): Map<string, AcaoNaSecao> {
     const passo = () => {
       const agora = Date.now();
       const novo = acoesDaFrota(frota, ref.current, agora);
+      // o Git: quem commitou na seção há pouco trabalha nela agora; quem já foi deixa rastro (rastros.ts)
+      const passagens = frota?.rastros ?? [];
+      for (const ac of acoesDoGit(passagens, agora, ref.current, DURACAO_DA_IDA)) novo.set(ac.slug, ac);
+      for (const ac of rastrosNaGalaxia(passagens, agora)) if (!novo.has(ac.slug)) novo.set(ac.slug, ac);
       ref.current = novo;
       setAcoes(novo);
       // a próxima troca de fase: fim de uma ida ou de uma partida
@@ -51,6 +83,7 @@ export function useAcoesDaFrota(frota: Frota | null): Map<string, AcaoNaSecao> {
       for (const ac of novo.values()) {
         if (ac.fase === 'indo') espera = Math.min(espera, ac.desde + DURACAO_DA_IDA - agora);
         if (ac.fase === 'partindo') espera = Math.min(espera, ac.desde + DURACAO_DA_PARTIDA - agora);
+        if (ac.passagem) espera = Math.min(espera, ENVELHECE_A_CADA);
       }
       if (proxima.current) window.clearTimeout(proxima.current);
       proxima.current = Number.isFinite(espera) ? window.setTimeout(passo, Math.max(50, espera + 20)) : null;
@@ -189,7 +222,7 @@ function NaveAgindo({
 
   return (
     <g transform={`translate(${lugar.x} ${lugar.y})`} data-acao={acao.slug} data-fase={acao.fase} data-gesto={acao.gesto} data-camada={acao.camada}>
-      <title>{`${acao.nome}: ${acao.fase === 'partindo' ? 'terminou e está indo embora' : `${VERBO[acao.gesto]}${acao.secao ? ` em ${acao.secao}` : ''}`}`}</title>
+      <title>{acao.passagem && acao.fase !== 'partindo' ? textoDaPassagem(acao.passagem, agora) : `${acao.nome}: ${acao.fase === 'partindo' ? 'terminou e está indo embora' : `${VERBO[acao.gesto]}${acao.secao ? ` em ${acao.secao}` : ''}`}`}</title>
       {/* a trilha da órbita até a obra, enquanto vai */}
       {acao.fase === 'indo' ? <line x1={porto.x - lugar.x} y1={porto.y - lugar.y} x2={0} y2={0} stroke={cor} strokeWidth={1.2} vectorEffect="non-scaling-stroke" className={estilos.trilha} /> : null}
       <g className={classeDaFase} style={estiloDaFase}>
@@ -225,7 +258,13 @@ function NaveAgindo({
             {perto ? <PecaNoSvg id={'carga' as IdDaPeca} x={-tamanho * 0.45} y={-tamanho * 0.45} largura={tamanho * 0.9} parada /> : <circle r={tamanho * 0.25} fill={cor} />}
           </g>
         ) : null}
-        <PecaNoSvg id={peca} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={!agindo} />
+        <g className={estilos.focavel}>
+          {acao.especialista && ESTACAO_DO_ESPECIALISTA[acao.especialista] ? (
+            <PecaNoSvg id={peca} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={!agindo} />
+          ) : (
+            <NaveEmNiveis corpo={naveDe(acao).corpo} reserva={peca} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={!agindo} />
+          )}
+        </g>
         {/* as naves do especialista giram em volta da obra, cada uma com o feixe dela */}
         {acao.especialista && agindo ? (
           <g transform={`translate(${alvoNaObra.x} ${alvoNaObra.y})`}>
@@ -237,7 +276,7 @@ function NaveAgindo({
                 return (
                   <g key={i}>
                     {perto ? <Feixe de={p} ate={{ x: p.x * 0.25, y: p.y * 0.25 }} cor={cor} largura={raio * 0.014} /> : null}
-                    <PecaNoSvg id={'nave' as IdDaPeca} x={p.x - t / 2} y={p.y - t / 2} largura={t} parada />
+                    <NaveEmNiveis {...naveDe(acao)} x={p.x - t / 2} y={p.y - t / 2} largura={t} parada />
                   </g>
                 );
               })}
@@ -246,6 +285,68 @@ function NaveAgindo({
         ) : null}
       </g>
     </g>
+  );
+}
+
+/**
+ * Quem esteve na seção (fase `rastro`): o chão guarda a pegada na cor do último gesto, mais forte quanto mais nova; de
+ * perto, a nave de cada um fica apagada em volta da obra, com a trilha de saída, e o foco nela diz quem foi, há quanto
+ * tempo e o que mudou. Tudo apaga com a idade até RASTRO_MS.
+ */
+function RastrosNaSecao({
+  rastros,
+  raio,
+  posicoes,
+  perto,
+  agora,
+}: {
+  rastros: AcaoNaSecao[];
+  raio: number;
+  posicoes?: ReadonlyMap<string, { x: number; y: number }>;
+  perto: boolean;
+  agora: number;
+}) {
+  if (!rastros.length) return null;
+  const porSecao = new Map<string, AcaoNaSecao[]>();
+  for (const r of rastros) porSecao.set(r.secao ?? '', [...(porSecao.get(r.secao ?? '') ?? []), r]);
+  const forca = (r: AcaoNaSecao) => Math.max(0, 1 - (agora - r.desde) / RASTRO_MS);
+  return (
+    <>
+      {[...porSecao.entries()].map(([secao, lista]) => {
+        const obra = pontoDaSecao(secao || null, raio, posicoes);
+        const ordem = [...lista].sort((a, b) => b.desde - a.desde);
+        const t = raio * 0.06;
+        return (
+          <g key={`rastro-${secao}`} transform={`translate(${obra.x} ${obra.y})`} data-rastros={ordem.length}>
+            <circle r={raio * 0.2} fill={COR_DO_GESTO[ordem[0].gesto]} className={estilos.pegada} style={{ opacity: 0.05 + 0.15 * forca(ordem[0]) }} />
+            {perto
+              ? ordem.map((r, i) => {
+                  // abaixo da obra, num leque: o mais novo no meio, os mais velhos para as pontas
+                  const ang = ((90 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 34) * Math.PI) / 180;
+                  const p = { x: Math.cos(ang) * raio * 0.27, y: Math.sin(ang) * raio * 0.27 };
+                  const cor = COR_DO_GESTO[r.gesto];
+                  return (
+                    <g key={r.slug} className={estilos.rastro} style={{ opacity: 0.3 + 0.6 * forca(r) }} data-rastro={r.slug} data-gesto={r.gesto}>
+                      <title>{r.passagem ? textoDaPassagem(r.passagem, agora) : r.nome}</title>
+                      <path
+                        d={`M 0 0 Q ${p.x * 0.2 + p.y * 0.3} ${p.y * 0.2 - p.x * 0.3} ${p.x} ${p.y}`}
+                        fill="none"
+                        stroke={cor}
+                        strokeWidth={1}
+                        strokeDasharray="3 4"
+                        vectorEffect="non-scaling-stroke"
+                        className={estilos.trilhaDoRastro}
+                      />
+                      <circle cx={p.x} cy={p.y} r={t * 0.75} fill={cor} className={estilos.halo} />
+                      <NaveEmNiveis {...naveDe(r)} x={p.x - t / 2} y={p.y - t / 2} largura={t} className={estilos.sprite} parada />
+                    </g>
+                  );
+                })
+              : null}
+          </g>
+        );
+      })}
+    </>
   );
 }
 
@@ -266,7 +367,8 @@ export function AcaoNaSecao({
   if (!acoes.length) return null;
   const perto = raio * 2 * nivel.pxPorUnidade >= POUSO_DE;
   const agora = Date.now();
-  const lugares = lugaresNaObra(acoes, raio, posicoes);
+  const rastros = acoes.filter((a) => a.fase === 'rastro');
+  const lugares = lugaresNaObra(acoes.filter((a) => a.fase !== 'rastro'), raio, posicoes);
   // uma resposta por obra (seção), no gesto de quem age nela: o primeiro da ordem manda (especialista e gerente antes)
   const obras = new Map<string, { x: number; y: number; acao: AcaoNaSecao }>();
   for (const l of lugares) {
@@ -275,6 +377,7 @@ export function AcaoNaSecao({
   }
   return (
     <g className={estilos.acoes} pointerEvents="none" data-acoes={acoes.length}>
+      <RastrosNaSecao rastros={rastros} raio={raio} posicoes={posicoes} perto={perto} agora={agora} />
       {[...obras.entries()].map(([k, o]) => (
         <RespostaDoPlaneta key={`obra-${k}`} x={o.x} y={o.y} raio={raio} gesto={o.acao.gesto} fase={o.acao.fase} perto={perto} />
       ))}
@@ -305,7 +408,7 @@ export function RotasDosEspecialistas({
 }) {
   const rotas = new Map<string, { de: Especialista; para: Planeta; gesto: Gesto; partindo: boolean }>();
   for (const ac of acoes.values()) {
-    if (!ac.especialista) continue;
+    if (!ac.especialista || ac.fase === 'rastro') continue;
     const de = especialistas.find((e) => e.slug === ac.especialista);
     const para = planetas.find((p) => p.chave === ac.projeto);
     const k = `${ac.especialista}>${ac.projeto}`;
