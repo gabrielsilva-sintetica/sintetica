@@ -14,3 +14,11 @@ Universo: `AMBIENTES` em `lib/viagem/ambientes.ts` (`universo.pronto` vira true 
 
 ## Estado
 Ver o final deste arquivo para a conferência no ar.
+
+### Conferência no ar (31/10, https://sintetica-painel-olive.vercel.app)
+- HUD no ar na borda direita (a esquerda é da barra lateral); abre e recolhe; 2 ambientes prontos (galáxia e Spider).
+- Viagem Spider → galáxia: fases partida, cruzeiro, chegada, parada; túnel e moldura com alfa visíveis na captura; chegou em `/`. Conferido em 1024 px e 375 px.
+- Troca de página pelo menu (`/` → `/tarefas`): uma View Transition, sem recarregar; o título é o elemento compartilhado.
+- O painel de pré-visualização roda a ~18 quadros por segundo (aba em segundo plano), então a dobra ali parece mais lenta que no aparelho. Fps real do celular não medido.
+- Ocorrência: o build da Vercel estava quebrado por outro chat (`CinturaoDeAsteroides.tsx`); corrigido por ele (6b965f5).
+- Pendente: tunel.webp tem 2,5 MB (carrega só na primeira viagem); sem botão "Viajar para a galáxia" da estação do Spider (do outro chat); `/universo` ainda não existe.
