@@ -8,6 +8,8 @@ import React, { useState } from 'react';
 import { BookOpen, Factory, Plane, RadioTower, Rocket, Sparkles, Sun } from 'lucide-react';
 import { Sheet } from '@painel/ui';
 import { LogoDoAgente } from '../vega/LogoDoAgente';
+import { HeroDoSpider } from '../spider/HeroDoSpider';
+import { SpiderIcone } from '../spider/SpiderIcone';
 import { CAMADAS, COR_DA_CAMADA, ICONE_DA_CAMADA, nomeDaCamada, useManualDeBordo, type Camada, type FichaDoManual } from '../../lib/camadas';
 import estilos from './manual-de-bordo.module.css';
 
@@ -38,9 +40,10 @@ export function SeloDaCamada({ camada, compacto = false, className }: { camada: 
 function Ficha({ f }: { f: FichaDoManual }) {
   return (
     <article className={estilos.ficha} data-status={f.status} style={{ '--cor-da-camada': COR_DA_CAMADA[f.camada] } as React.CSSProperties}>
+      {f.slug === 'spider' ? <HeroDoSpider altura={150} /> : null}
       <header className={estilos.fichaTopo}>
         <span className={estilos.fichaLogo}>
-          <LogoDoAgente tipo={f.tipo ?? 'other'} provedor={f.slug === 'kaggle' ? 'kaggle' : f.provedor} tamanho={20} />
+          {f.slug === 'spider' ? <SpiderIcone tamanho={22} titulo="Spider" /> : <LogoDoAgente tipo={f.tipo ?? 'other'} provedor={f.slug === 'kaggle' ? 'kaggle' : f.provedor} tamanho={20} />}
         </span>
         <span className={estilos.fichaNomes}>
           <strong>{f.nome}</strong>

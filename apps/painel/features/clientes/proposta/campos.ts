@@ -8,7 +8,7 @@ import type { Etapa, Resultado } from '../types';
 export type TipoDeProposta = 'facilitada' | 'contrato';
 export type Fase = 'briefing' | 'completa' | 'contrato' | 'encerrada';
 export type TipoDeEntrada = 'text' | 'audio' | 'document';
-export type EstadoDaVersao = 'generating' | 'ready' | 'error';
+export type EstadoDaVersao = 'generating' | 'drafted' | 'building' | 'ready' | 'error';
 
 /** Execução principal do escopo: uma frente de trabalho que a Sintetica vai executar. */
 export interface Execucao {
@@ -38,6 +38,8 @@ export interface VersaoDaProposta {
   number: string;
   status: EstadoDaVersao;
   stage: string | null;
+  director: string | null;
+  via: 'frota' | 'vega';
   title: string | null;
   summary: string | null;
   gdoc_url: string | null;
@@ -139,7 +141,16 @@ export function textosDosCampos(campos: Record<string, unknown>): Record<string,
   return out;
 }
 
-export const NOME_DO_ESTADO: Record<EstadoDaVersao, string> = { generating: 'montando', ready: 'pronta', error: 'com erro' };
+export const NOME_DO_ESTADO: Record<EstadoDaVersao, string> = {
+  generating: 'na frota',
+  drafted: 'montando o documento',
+  building: 'montando o documento',
+  ready: 'pronta',
+  error: 'com erro',
+};
+
+/** Ainda em andamento: com a frota (Grok e Workers gratuitos) ou na montagem do .docx pelo painel. */
+export const emAndamento = (s: EstadoDaVersao) => s === 'generating' || s === 'drafted' || s === 'building';
 
 // ---------------------------------------------------------------- painel-api
 const rota = (dealId: string) => `crm/deals/${encodeURIComponent(dealId)}/proposal`;
@@ -153,5 +164,5 @@ export function salvarProposta(dealId: string, corpo: { kind?: TipoDeProposta; f
 }
 
 export function gerarProposta(dealId: string) {
-  return apiRequest<{ version_id: string; number: string; version: number; kind: TipoDeProposta; thread_id: string }>(`${rota(dealId)}/generate`, { method: 'POST' });
+  return apiRequest<{ version_id: string; number: string; version: number; kind: TipoDeProposta; thread_id: string; via: string; director: string | null; director_name: string | null }>(`${rota(dealId)}/generate`, { method: 'POST' });
 }

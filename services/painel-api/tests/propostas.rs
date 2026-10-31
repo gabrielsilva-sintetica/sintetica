@@ -1,11 +1,11 @@
-//! C4: área "Proposta" do negócio do CRM. Tela (`/v1/painel/crm/deals/{id}/proposal*`), porta interna do Vega
-//! (`/v1/interno/crm/proposals/{id}*`) contra um agente e um Google Drive falsos no mesmo servidor: campos e entradas,
-//! geração (número SIN-P/C, versão, conversa com os documentos anexados), entrega do .docx (vira .docx e Google Doc na
-//! subpasta "02" do cliente), atividade "proposal" e o erro quando o Vega não entrega.
+//! C4: área "Proposta" do negócio do CRM, com a geração pela FROTA (sem API do Claude). Tela
+//! (`/v1/painel/crm/deals/{id}/proposal*`), pedido ao Task Giver (`talk_to_agent`), entrega do Diretor por RPC
+//! (`deliver_crm_proposal_content`), agendador (`propostas::acordar`) montando o .docx no agente (falso) e salvando
+//! .docx e Google Doc na subpasta "02" do cliente (Drive falso), erro de formato, prazo de 90 minutos e a porta interna do Vega.
 mod comum;
 
 use axum::{
-    body::{Body, Bytes},
+    body::Bytes,
     extract::State,
     http::{header, HeaderMap, Method as M, StatusCode, Uri},
     response::{IntoResponse, Response},
@@ -19,14 +19,13 @@ use serde_json::{json, Value};
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex},
-    time::Duration,
 };
 
 #[derive(Default)]
 struct Falso {
-    turnos: Vec<Value>,
     sessoes: HashMap<String, Value>,
     uploads: Vec<Value>,
+    docx_pedidos: Vec<Value>,
     proximo: u32,
 }
 type Estado = Arc<Mutex<Falso>>;
@@ -34,6 +33,7 @@ type Estado = Arc<Mutex<Falso>>;
 const PASTA_CLIENTE: &str = "pasta-cliente-c4";
 const PASTA_02: &str = "pasta-02-c4";
 
+/// Agente falso (só a rota de código `/v1/propostas/docx`) e Google Drive falso no mesmo servidor.
 async fn falso(
     State(e): State<Estado>,
     metodo: M,
@@ -46,17 +46,20 @@ async fn falso(
         return Json(json!({"access_token": "t", "expires_in": 3600, "token_type": "Bearer"}))
             .into_response();
     }
-    if caminho == "/v1/chat/turn" {
-        e.lock()
-            .unwrap()
-            .turnos
-            .push(serde_json::from_slice(&corpo).unwrap_or(Value::Null));
-        let sse = "event: text_delta\ndata: {\"text\":\"ok\"}\n\nevent: done\ndata: {\"stop_reason\":\"end_turn\",\"turn_cost_usd\":0.01,\"thread_spent_usd\":0.01,\"tool_rounds\":0}\n\n";
-        return Response::builder()
-            .status(200)
-            .header("Content-Type", "text/event-stream")
-            .body(Body::from(sse))
-            .unwrap();
+    if caminho == "/v1/propostas/docx" {
+        let b: Value = serde_json::from_slice(&corpo).unwrap_or(Value::Null);
+        e.lock().unwrap().docx_pedidos.push(b.clone());
+        if b["conteudo"]["frentes"].is_null() {
+            return (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                Json(json!({"error": {"code": "validation_failed", "message": "O conteúdo entregue não está no formato esperado. Corrija e entregue de novo: frentes: Invalid input"}})),
+            )
+                .into_response();
+        }
+        let docx = base64::engine::general_purpose::STANDARD
+            .encode(b"PK\x03\x04 docx montado pelo agente");
+        let titulo = b["conteudo"]["titulo"].as_str().unwrap_or("");
+        return Json(json!({"docx_base64": docx, "title": titulo})).into_response();
     }
     let mut g = e.lock().unwrap();
     match (metodo, caminho.as_str()) {
@@ -145,16 +148,23 @@ async fn tela(api: &comum::Api, m: Method, rota: &str, corpo: Option<Value>) -> 
     comum::corpo(r.send().await.unwrap()).await
 }
 
-async fn status_da_versao(api: &comum::Api, id: &str) -> String {
+/// O que o Diretor faz pela CLI (`a2a proposta ...`): chama a função SQL direto.
+async fn rpc(api: &comum::Api, funcao: &str, p: Value) -> Result<Value, String> {
+    let sql = format!("SELECT painel.{funcao}($1::jsonb)");
+    sqlx::query_scalar::<_, Value>(&sql)
+        .bind(p)
+        .fetch_one(&api.pool)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+async fn versao(api: &comum::Api, id: &str) -> Value {
     let (_, v) = api.get(&format!("crm/proposals/{id}")).await;
-    v["current"]["status"]
-        .as_str()
-        .unwrap_or_default()
-        .to_string()
+    v["current"].clone()
 }
 
 #[tokio::test]
-async fn proposta_do_negocio_ponta_a_ponta() {
+async fn proposta_pela_frota_ponta_a_ponta() {
     let (api, falso) = iniciar().await;
     let s = comum::sufixo();
     let slug = format!("prop-{s}");
@@ -222,10 +232,6 @@ async fn proposta_do_negocio_ponta_a_ponta() {
     .await;
     let entradas = p["proposal"]["inputs"].as_array().unwrap().clone();
     assert_eq!(entradas.len(), 3);
-    assert!(entradas
-        .iter()
-        .all(|e| e["id"].is_string() && e["created_at"].is_string()));
-    // tirar uma entrada
     let (_, p) = tela(
         &api,
         Method::PATCH,
@@ -234,7 +240,6 @@ async fn proposta_do_negocio_ponta_a_ponta() {
     )
     .await;
     assert_eq!(p["proposal"]["inputs"].as_array().unwrap().len(), 2);
-    // tipo inválido não passa
     let (st, _) = tela(
         &api,
         Method::PATCH,
@@ -244,7 +249,7 @@ async fn proposta_do_negocio_ponta_a_ponta() {
     .await;
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY);
 
-    // gerar: número novo, versão 1, conversa com o pedido e o documento anexado
+    // gerar: vai para a FROTA (Task Giver), sem conversa do Vega e sem chamar o agente
     let (st, g) = tela(
         &api,
         Method::POST,
@@ -258,84 +263,106 @@ async fn proposta_do_negocio_ponta_a_ponta() {
         numero.starts_with("SIN-P-") && numero.len() == "SIN-P-2026-004".len(),
         "{numero}"
     );
-    assert_eq!(g["version"], 1);
+    assert_eq!(
+        (g["version"].clone(), g["via"].clone()),
+        (json!(1), json!("frota"))
+    );
     let v1 = g["version_id"].as_str().unwrap().to_string();
-    let turno = falso.lock().unwrap().turnos.last().cloned().unwrap();
-    let texto = turno["message"]["text"].as_str().unwrap();
-    assert!(texto.contains(&v1) && texto.contains("gerar_proposta") && texto.contains(&numero));
-    assert_eq!(turno["message"]["attachments"][0]["nome"], "briefing.pdf");
-    let (titulo,): (String,) =
-        sqlx::query_as("SELECT title FROM painel.chat_threads WHERE id = $1::uuid")
-            .bind(g["thread_id"].as_str().unwrap())
+    let thread = g["thread_id"].as_str().unwrap().to_string();
+    let titulo: String =
+        sqlx::query_scalar("SELECT title FROM painel.chat_threads WHERE id = $1::uuid")
+            .bind(&thread)
             .fetch_one(&api.pool)
             .await
             .unwrap();
+    assert_eq!(titulo, format!("Proposta {numero} v1 · Cliente Proposta"));
+    let ida: String = sqlx::query_scalar("SELECT text FROM painel.agent_messages WHERE thread_id = $1::uuid AND direction = 'to_agent' ORDER BY seq DESC LIMIT 1")
+        .bind(&thread)
+        .fetch_one(&api.pool)
+        .await
+        .unwrap();
+    for trecho in [
+        format!("a2a proposta ver {v1}"),
+        "a2a proposta entregar".into(),
+        "deliver_crm_proposal_content".into(),
+        "https://x.supabase.co/storage/v1/object/public/anexos-vega/briefing.pdf".into(),
+        "DeepSeek".into(),
+    ] {
+        assert!(ida.contains(&trecho), "falta {trecho}: {ida}");
+    }
+    assert!(ida.chars().count() < 12_000);
+    let atual = versao(&api, &v1).await;
+    assert_eq!(
+        (
+            atual["status"].clone(),
+            atual["stage"].clone(),
+            atual["via"].clone()
+        ),
+        (json!("generating"), json!("na frota"), json!("frota"))
+    );
+    assert!(atual["director"].is_string() && atual["command_id"].is_string());
     assert!(
-        titulo.starts_with(&format!("Vega: proposta {numero} v1 Cliente Proposta")),
-        "{titulo}"
+        falso.lock().unwrap().docx_pedidos.is_empty(),
+        "nada de montar antes da entrega"
     );
 
-    // o turno terminou sem entregar: a versão vira erro (não fica "gerando")
-    let mut st_v1 = String::new();
-    for _ in 0..50 {
-        st_v1 = status_da_versao(&api, &v1).await;
-        if st_v1 != "generating" {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(100)).await;
-    }
-    assert_eq!(st_v1, "error");
-
-    // versão 2: mesmo número; o Vega lê a versão com o contexto e entrega o .docx
-    let (_, g2) = tela(
+    // o Diretor conta a etapa e entrega o conteúdo (RPC da CLI); formato que não é objeto é recusado
+    let r = rpc(
         &api,
-        Method::POST,
-        &format!("crm/deals/{deal}/proposal/generate"),
-        None,
+        "step_crm_proposal_version",
+        json!({ "id": v1, "step": "redigindo", "by": "proposta-5d0b6c8e" }),
     )
-    .await;
-    assert_eq!(g2["number"], numero.as_str());
-    assert_eq!(g2["version"], 2);
-    let v2 = g2["version_id"].as_str().unwrap().to_string();
-    let (st, ctx) = api.get(&format!("crm/proposals/{v2}")).await;
-    assert_eq!(st, Status::OK, "{ctx}");
-    assert_eq!(ctx["current"]["fields"]["titulo"], "Agente SDR");
-    assert_eq!(ctx["client"]["slug"], slug.as_str());
-    assert_eq!(ctx["versions"].as_array().unwrap().len(), 2);
+    .await
+    .unwrap();
+    assert_eq!(
+        (r["stage"].clone(), r["director"].clone()),
+        (json!("redigindo"), json!("proposta-5d0b6c8e"))
+    );
+    assert!(rpc(
+        &api,
+        "deliver_crm_proposal_content",
+        json!({ "id": v1, "content": "texto solto" })
+    )
+    .await
+    .is_err());
+    let conteudo = json!({ "titulo": "Agente de WhatsApp", "frentes": [{ "nome": "Agente", "itens": ["responde 24 h"] }], "precos": [] });
+    let r = rpc(&api, "deliver_crm_proposal_content", json!({ "id": v1, "content": conteudo, "summary": "Uma frente; valor estimado.", "by": "proposta-5d0b6c8e" })).await.unwrap();
+    assert_eq!(
+        (r["status"].clone(), r["title"].clone()),
+        (json!("drafted"), json!("Agente de WhatsApp"))
+    );
 
-    let (st, _) = api
-        .post(
-            &format!("crm/proposals/{v2}/document"),
-            json!({ "docx_base64": "bmFvLWUtemlw" }),
-            None,
-        )
-        .await;
-    assert_eq!(st, Status::UNPROCESSABLE_ENTITY);
-    let docx = base64::engine::general_purpose::STANDARD.encode(b"PK\x03\x04 docx de teste");
-    let (st, r) = api.post(&format!("crm/proposals/{v2}/document"), json!({
-        "docx_base64": docx, "title": "Agente de WhatsApp", "summary": "Duas frentes; valores combinados.",
-        "content": { "titulo": "Agente de WhatsApp" }
-    }), None).await;
-    assert_eq!(st, Status::OK, "{r}");
-    assert_eq!(r["status"], "ready");
-    assert_eq!(r["folder_id"], PASTA_02);
-    assert!(r["gdoc_url"]
+    // o agendador monta o .docx (agente falso, código), salva .docx e Google Doc na subpasta 02 e fecha a versão
+    painel_api::rotas::propostas::acordar(&api.state)
+        .await
+        .unwrap();
+    let pronta = versao(&api, &v1).await;
+    assert_eq!(pronta["status"], "ready", "{pronta}");
+    assert_eq!(pronta["folder_id"], PASTA_02);
+    assert!(pronta["gdoc_url"]
         .as_str()
         .unwrap()
         .starts_with("https://docs.google.com/document/d/arq-"));
-    let ups = falso.lock().unwrap().uploads.clone();
-    let nome = format!("RASCUNHO — Proposta Cliente Proposta — Agente de WhatsApp ({numero} v2)");
-    assert!(ups
-        .iter()
-        .any(|u| u["name"] == format!("{nome}.docx").as_str() && u["parents"][0] == PASTA_02));
-    assert!(ups
-        .iter()
-        .any(|u| u["name"] == nome.as_str()
+    assert_eq!(pronta["summary"], "Uma frente; valor estimado.");
+    let nome = format!("RASCUNHO — Proposta Cliente Proposta — Agente de WhatsApp ({numero} v1)");
+    {
+        let g = falso.lock().unwrap();
+        assert!(g
+            .uploads
+            .iter()
+            .any(|u| u["name"] == format!("{nome}.docx").as_str() && u["parents"][0] == PASTA_02));
+        assert!(g.uploads.iter().any(|u| u["name"] == nome.as_str()
             && u["mimeType"] == "application/vnd.google-apps.document"));
-    assert_eq!(status_da_versao(&api, &v2).await, "ready");
+        let pedido = &g.docx_pedidos[0];
+        assert_eq!(pedido["pacote"]["current"]["number"], numero.as_str());
+        assert_eq!(
+            pedido["pacote"]["client"]["legal_name"],
+            "Cliente Proposta Ltda"
+        );
+        assert_eq!(pedido["conteudo"]["titulo"], "Agente de WhatsApp");
+    }
     let (kind, key): (String, String) = sqlx::query_as(
-        "SELECT a.kind, a.key FROM painel.client_activities a JOIN painel.clients c ON c.id = a.client_id
-          WHERE c.slug = $1 AND a.kind = 'proposal'",
+        "SELECT a.kind, a.key FROM painel.client_activities a JOIN painel.clients c ON c.id = a.client_id WHERE c.slug = $1 AND a.kind = 'proposal'",
     )
     .bind(&slug)
     .fetch_one(&api.pool)
@@ -343,10 +370,54 @@ async fn proposta_do_negocio_ponta_a_ponta() {
     .unwrap();
     assert_eq!(
         (kind.as_str(), key),
-        ("proposal", format!("proposta:{numero}:v2"))
+        ("proposal", format!("proposta:{numero}:v1"))
+    );
+    // versão pronta não aceita nova entrega
+    assert!(rpc(
+        &api,
+        "deliver_crm_proposal_content",
+        json!({ "id": v1, "content": conteudo })
+    )
+    .await
+    .is_err());
+    // o agendador de novo não refaz nada
+    let antes = falso.lock().unwrap().uploads.len();
+    painel_api::rotas::propostas::acordar(&api.state)
+        .await
+        .unwrap();
+    assert_eq!(falso.lock().unwrap().uploads.len(), antes);
+
+    // versão 2: mesmo número; conteúdo no formato errado volta como erro com o que corrigir
+    let (_, g2) = tela(
+        &api,
+        Method::POST,
+        &format!("crm/deals/{deal}/proposal/generate"),
+        None,
+    )
+    .await;
+    assert_eq!(
+        (g2["number"].clone(), g2["version"].clone()),
+        (json!(numero), json!(2))
+    );
+    let v2 = g2["version_id"].as_str().unwrap().to_string();
+    rpc(
+        &api,
+        "deliver_crm_proposal_content",
+        json!({ "id": v2, "content": { "titulo": "sem frentes" } }),
+    )
+    .await
+    .unwrap();
+    painel_api::rotas::propostas::acordar(&api.state)
+        .await
+        .unwrap();
+    let erro = versao(&api, &v2).await;
+    assert_eq!(erro["status"], "error");
+    assert!(
+        erro["error"].as_str().unwrap().contains("frentes"),
+        "{erro}"
     );
 
-    // marcar erro pela porta interna
+    // versão 3: a frota não entregou em 90 minutos
     let (_, g3) = tela(
         &api,
         Method::POST,
@@ -355,9 +426,89 @@ async fn proposta_do_negocio_ponta_a_ponta() {
     )
     .await;
     let v3 = g3["version_id"].as_str().unwrap().to_string();
+    sqlx::query("UPDATE painel.crm_proposal_versions SET created_at = now() - interval '91 minutes' WHERE id = $1::uuid")
+        .bind(&v3)
+        .execute(&api.pool)
+        .await
+        .unwrap();
+    painel_api::rotas::propostas::acordar(&api.state)
+        .await
+        .unwrap();
+    let vencida = versao(&api, &v3).await;
+    assert_eq!(vencida["status"], "error");
+    assert!(
+        vencida["error"].as_str().unwrap().contains("90 minutos"),
+        "{vencida}"
+    );
+
+    // montagem travada (processo reiniciado no meio) volta para a fila e fecha
+    let (_, g4) = tela(
+        &api,
+        Method::POST,
+        &format!("crm/deals/{deal}/proposal/generate"),
+        None,
+    )
+    .await;
+    let v4 = g4["version_id"].as_str().unwrap().to_string();
+    rpc(
+        &api,
+        "deliver_crm_proposal_content",
+        json!({ "id": v4, "content": conteudo }),
+    )
+    .await
+    .unwrap();
+    sqlx::query("UPDATE painel.crm_proposal_versions SET status = 'building', claimed_at = now() - interval '20 minutes' WHERE id = $1::uuid")
+        .bind(&v4)
+        .execute(&api.pool)
+        .await
+        .unwrap();
+    painel_api::rotas::propostas::acordar(&api.state)
+        .await
+        .unwrap();
+    assert_eq!(versao(&api, &v4).await["status"], "ready");
+
+    // porta interna do Vega (se o Gabriel pedir a ele): ler a versão e entregar um .docx pronto
+    let (st, ctx) = api.get(&format!("crm/proposals/{v4}")).await;
+    assert_eq!(st, Status::OK, "{ctx}");
+    assert_eq!(ctx["current"]["fields"]["titulo"], "Agente SDR");
+    assert_eq!(ctx["client"]["slug"], slug.as_str());
+    let (st, _) = api
+        .post(
+            &format!("crm/proposals/{v4}/document"),
+            json!({ "docx_base64": "bmFvLWUtemlw" }),
+            None,
+        )
+        .await;
+    assert_eq!(st, Status::UNPROCESSABLE_ENTITY);
+    let (_, g5) = tela(
+        &api,
+        Method::POST,
+        &format!("crm/deals/{deal}/proposal/generate"),
+        None,
+    )
+    .await;
+    let v5 = g5["version_id"].as_str().unwrap().to_string();
+    let docx = base64::engine::general_purpose::STANDARD.encode(b"PK\x03\x04 docx do Vega");
     let (st, r) = api
         .post(
-            &format!("crm/proposals/{v3}/fail"),
+            &format!("crm/proposals/{v5}/document"),
+            json!({ "docx_base64": docx, "title": "Pelo Vega", "summary": "x" }),
+            None,
+        )
+        .await;
+    assert_eq!(st, Status::OK, "{r}");
+    assert_eq!(r["status"], "ready");
+    let (_, g6) = tela(
+        &api,
+        Method::POST,
+        &format!("crm/deals/{deal}/proposal/generate"),
+        None,
+    )
+    .await;
+    let v6 = g6["version_id"].as_str().unwrap().to_string();
+    let (st, r) = api
+        .post(
+            &format!("crm/proposals/{v6}/fail"),
             json!({ "error": "Faltou o escopo." }),
             None,
         )
@@ -366,7 +517,7 @@ async fn proposta_do_negocio_ponta_a_ponta() {
     assert_eq!(r["error"], "Faltou o escopo.");
 
     // fechado como ganho vira contrato: número novo da série C
-    let (_, _) = tela(
+    tela(
         &api,
         Method::PATCH,
         &format!("crm/deals/{deal}/proposal"),
@@ -381,8 +532,10 @@ async fn proposta_do_negocio_ponta_a_ponta() {
     )
     .await;
     assert!(gc["number"].as_str().unwrap().starts_with("SIN-C-"));
-    assert_eq!(gc["kind"], "contrato");
-    assert_eq!(gc["version"], 4);
+    assert_eq!(
+        (gc["kind"].clone(), gc["version"].clone()),
+        (json!("contrato"), json!(7))
+    );
 
     // id ruim
     let (st, _) = tela(&api, Method::GET, "crm/deals/nao-e-uuid/proposal", None).await;

@@ -1075,6 +1075,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 
 ## Regras que valem sempre (resumo; o texto completo está em `processo/`)
 - **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13).** Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar.
+- **Terceirize com a frota (L6, pedido do Gabriel, 30/10: "Tem que terceirizar tudo isso com as Grok Machines e etc uai, seja inteligente! Coloca isso como parte do método sempre").** Redigir, montar, pesquisar, resumir, transcrever e gerar peça vão para a frota (Task Giver → Diretor → Workers gratuitos) e o painel retoma por código; a conversa do Vega custa US$ 2 a 3 e fica para decidir e delegar. Modelo: Edwin e a proposta do CRM. Teste de fluxo com IA roda sem modelo (`processo/05`, L7).
 - **Pedido exato = pedido fechado.** Pergunta simples ou alvo já indicado: faça só isso (E1).
 - **Não releia o repositório** se um MD responde (E2). Não reescreva arquivo para lê-lo (E10).
 - **Subagentes: nunca sem pedido expresso do Gabriel.** Sempre perguntar; sem ordem, presumir que não (E12).
@@ -2753,7 +2754,7 @@ Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seçã
 Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especialistas ficam fora dela, cada um na própria estação, ligado direto ao Vega. Na camada, o slug continua `agente`, e o das Indústrias continua `fabrica`. Um bot de tarefa abre o que a tarefa pede e responde ao Vega na conversa de onde o pedido saiu.
 
 ## 2. Para onde mandar cada coisa (ordem de decisão)
-1. **Texto, pesquisa, raciocínio, resumo, tradução, código simples:** DeepSeek (gratuito e sem limite). Claude na web só para texto longo que pede revisão cuidadosa.
+1. **Texto, pesquisa, raciocínio, resumo, tradução, código simples:** DeepSeek (gratuito e sem limite). Claude na web só para texto longo que pede revisão cuidadosa. **Documento comercial (proposta, minuta de contrato):** pedido ao Task Giver, Worker DeepSeek redige o JSON e entrega com `a2a proposta entregar` (o painel monta o .docx e salva no Drive); nunca conversa do Vega.
 2. **Imagem e vídeo:** pelas faixas do contrato 11.
    - ChatGPT no navegador: peça elaborada, de altíssimo nível.
    - Gemini no navegador: 4K e animação complexa, e o **upscaling no Gemini Pro de toda peça gerada** (GPT, Grok, Antigravity) antes da tela (contrato 11).
@@ -3092,7 +3093,8 @@ Detalhe e caminho completo em `docs/integracoes/edwin.md`.
 - **Método:** `docs/comercial/propostas-e-contratos.md` (inventário ao lado). A casa fecha de dois jeitos: **proposta facilitada** (2 páginas, até 3 com cronograma: objetivo, o que está incluso, como vamos trabalhar, investimento, limites e combinados, aceite; o aceite vale como acordo) e **contrato de prestação de serviços** (capa, quadro-resumo, cláusulas numeradas, assinaturas com testemunhas, Anexo I de escopo e preço). Contrato quando o cliente tem diretoria, conselho ou jurídico, dado sensível, permanência mínima, implantação alta ou NDA; nos demais, facilitada.
 - **O que se repete no preço:** fixo mensal separado do variável (tokens de IA, mídia, WhatsApp e APIs em cota ou faixa); implantação só em projeto (mostre o "Primeiro mês"); cancelamento com aviso de 30 dias; Pix, boleto ou link de cartão com nota fiscal. Contratada é sempre SINTETICA SOLUTIONS, CNPJ 25.551.205/0001-72.
 - **Execuções principais do escopo** (pedido do Gabriel, 30/10: "Inclusive seria legal nos campos pedir as execuções principais do escopo, já que isso faz parte do jeito que pensamos as propostas"): cada uma tem nome, o que entrega, fase ou prazo e, às vezes, valor separado (como a FENSOR: agente R$ 600, tráfego e criativos R$ 2.000). Elas viram as frentes do "O que está incluso" (ou do Anexo I), a fase vai para o cronograma e o valor separado vira linha da tabela de preço; você completa com o contexto do cliente.
-- **Área Proposta no CRM:** na gaveta do negócio, o Gabriel e o Bruno preenchem os campos (briefing em Entrada e Em contato; completos em Follow-up e Em proposta; contrato quando o negócio é ganho), mandam texto, áudio (transcrito pelo painel) e documentos, e clicam em gerar. A painel-api abre uma conversa com você com o id da versão e os documentos anexados. Você: `ver_proposta` (campos, entradas, negócio, cliente e versões anteriores) → lê o "00 Contexto" e a pasta "02 Contratos e propostas" do cliente → monta o conteúdo → `gerar_proposta` (gera o .docx no modelo da marca e a API salva .docx e Google Doc na pasta 02 com "RASCUNHO" no nome, fecha a versão e registra a atividade). Sem como montar, `gerar_proposta` com `erro`.
+- **Área Proposta no CRM (vai pela frota, não por você):** na gaveta do negócio, o Gabriel e o Bruno preenchem os campos (briefing em Entrada e Em contato; completos em Follow-up e Em proposta; contrato quando o negócio é ganho), mandam texto, áudio (transcrito pelo painel) e documentos, e clicam em gerar. **O painel manda o pedido ao Task Giver**; o Diretor usa Workers gratuitos (DeepSeek) e entrega com `a2a proposta entregar`; um passo por código monta o .docx e salva .docx e Google Doc na pasta 02 do cliente. **Você não abre conversa para isso** (cada conversa sua custa US$ 2 a 3). Se o Gabriel pedir a você uma proposta no chat: oriente a preencher a área do negócio ou mande ao Task Giver (`pedir_ao_bot_central`, papel `task_giver`); só monte você mesmo, com `ver_proposta` e `gerar_proposta`, se ele pedir expressamente.
+- **Terceirize com a frota (L6, pedido do Gabriel, 30/10: "Tem que terceirizar tudo isso com as Grok Machines e etc uai, seja inteligente! Coloca isso como parte do método sempre"):** redigir, montar, pesquisar, resumir, transcrever e gerar peça vão para a frota; você decide, conversa e delega. Fluxo novo que usaria você para produzir conteúdo: desenhe como pedido à frota + entrega por `a2a`/RPC + passo por código (modelos: Edwin e a proposta do CRM; `processo/05_METODO_DE_EFICIENCIA.md`).
 - **Regras do conteúdo:** valor não combinado vai como estimativa (`~~texto~~`, sai em itálico dourado) e nunca em `ticket_cents`; o que falta preencher vai como `[[campo]]`; nunca invente valor combinado, CNPJ, nome de pessoa ou data; vocabulário "agente conversacional", nunca "chatbot" ou "bot"; números de documento `SIN-P-AAAA-NNN` (proposta) e `SIN-C-AAAA-NNN` (contrato), dados pelo banco. **Nada é enviado ao cliente**; você só cria o rascunho.
 
 </arquivo>
@@ -3445,7 +3447,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/agentes/` | 25 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
 | `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
-| `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
+| `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 7 |  |
 | `apps/painel/features/comando/` | 5 | Centro de comando (`features/comando`) |
 | `apps/painel/features/computacao/` | 1 |  |
@@ -3487,7 +3489,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `continuidade/multi_agent_continuity/` | 9 | Compêndio de execução da conta — VELUNA (leia primeiro) |
 | `crates/a2a-core/` | 8 | Crate `a2a-core` |
 | `crates/conector-drive/` | 21 | conector-drive |
-| `docs/` | 1 | docs/ |
+| `docs/` | 1 | docs/ |
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/comercial/` | 10 | docs/comercial/ |
@@ -3513,7 +3515,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `painel/` | 2 | painel/ — plano, contratos e prompts de construção do painel A2A |
 | `painel/branches/` | 31 | painel/branches/ — prompts por branch |
 | `painel/contratos/` | 13 | painel/contratos/ — contratos do painel A2A (fonte canônica) |
-| `processo/` | 6 | Processo da Sintetica — índice normativo |
+| `processo/` | 6 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
 | `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |

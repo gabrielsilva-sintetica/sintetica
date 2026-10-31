@@ -40,6 +40,10 @@ pub fn iniciar_agendador(state: AppState) {
             if let Err(e) = crate::rotas::edwin::acordar(&state).await {
                 tracing::warn!("agendador do Edwin: {e}");
             }
+            // Propostas: conteúdo entregue pela frota vira .docx e Google Doc no Drive (sem IA)
+            if let Err(e) = crate::rotas::propostas::acordar(&state).await {
+                tracing::warn!("agendador das propostas: {e}");
+            }
         }
     });
     tracing::info!("agendador de rotinas do Vega ligado (uma volta por minuto)");

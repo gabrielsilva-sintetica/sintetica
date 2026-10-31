@@ -11,7 +11,8 @@ export const P_JSONB = new Set([
   'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
   'upsert_colab_job', 'list_colab_jobs', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar',
   'edwin_get', 'edwin_list', 'edwin_step', 'edwin_deliver',
-  'central_amostrar', 'central_resumo', 'central_pulso'
+  'central_amostrar', 'central_resumo', 'central_pulso',
+  'get_crm_proposal_version', 'step_crm_proposal_version', 'deliver_crm_proposal_content'
 ]);
 const NOMEADAS = {
   pull_commands: { obrigatorios: ['p_agent'], opcionais: ['p_after_seq', 'p_limit'] },
@@ -291,6 +292,11 @@ export class MockSupabaseServer {
       case 'edwin_step':
       case 'edwin_deliver':
         return { id: body.id, status: func === 'edwin_deliver' ? 'transcrito' : 'no_diretor' };
+      case 'get_crm_proposal_version':
+        return { current: { id: body.id, status: 'generating' }, client: {}, deal: {}, versions: [] };
+      case 'step_crm_proposal_version':
+      case 'deliver_crm_proposal_content':
+        return { id: body.id, status: func === 'deliver_crm_proposal_content' ? 'drafted' : 'generating' };
       case 'upsert_client':
       case 'upsert_client_activity':
       case 'upsert_crm_deal':

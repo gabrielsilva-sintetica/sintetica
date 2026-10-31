@@ -56,6 +56,21 @@ Ver seção 7 de `docs/comercial/propostas-e-contratos.md`: ao pedir proposta, s
 - Python: `fonttools`, `psycopg[binary]`, `defusedxml`, `lxml` instalados no Python do usuário.
 - Nenhuma variável nova; usados `GOOGLE_DRIVE_*` (`~/.sintetica/painel-drive-b6.env.local`) e `PAINEL_DATABASE_URL` (`~/.sintetica/painel-prod.env`).
 
+## Ampliação 3 (2026-10-30, noite): a geração vai pela frota, não pelo Vega
+> "Por que caralhos iria gastar 3 dólares só pra isso ??? Tem que terceirizar tudo isso com as Grok Machines e etc uai, seja inteligente! Coloca isso como parte do método sempre"
+
+**O erro:** a Fase 2 gerava a proposta com uma conversa do Vega (API do Claude): medido em `llm_usage` (28 a 30/10), cada conversa custa US$ 2 a 3 (9 a 11 rodadas a US$ 0,28 a 0,38). O método de eficiência (`processo/05`, escada de decisão) já mandava descer para Worker gratuito antes de Haiku e Sonnet, e eu fui direto ao degrau caro.
+
+**O que mudou (Edwin como modelo):**
+- `POST /crm/deals/{id}/proposal/generate` abre a versão e manda o pedido ao **Task Giver** (`talk_to_agent`, `create_bot`), no modelo da frota, com uma conversa "Proposta SIN-P-… vN · Empresa". Sem Vega, sem `checar_limite_do_vega`, sem API paga. O pedido leva só instruções e o formato (limite de 12.000 caracteres do `talk_to_agent`); o contexto inteiro o Diretor lê com `a2a proposta ver <id>`.
+- **CLI `a2a` 1.12.0:** `a2a proposta ver | etapa | entregar` (`comandos-proposta.js`, 4 testes; 73 no total). `entregar` valida o mínimo do JSON antes de gravar (objeto, `titulo`, `frentes`, `precos`, listas) e diz o que corrigir. Sem a CLI nova, RPC `deliver_crm_proposal_content`.
+- **Migration `20261030301000_painel_proposta_pela_frota.sql`** (aditiva): estados `drafted` e `building`, colunas `director`, `command_id`, `via`, `claimed_at`, funções `step_crm_proposal_version` e `deliver_crm_proposal_content`, `update_crm_proposal_version` e o retrato com os campos novos.
+- **Agendador** (`rotas::propostas::acordar`, a cada minuto, junto com o do Edwin): pega a versão `drafted`, pede o .docx à rota de código do agente (`POST /v1/propostas/docx`, `montarDocx`, esquema tolerante: chave a mais é ignorada e texto comprido não corta), salva .docx e Google Doc na subpasta 02 e fecha (`ready` + atividade). Conteúdo fora do formato vira `error` com a lista do que corrigir; sem entrega em 90 minutos vira `error`; montagem travada há 15 min volta para a fila.
+- **Tela:** estados *na frota* → *montando o documento* → *pronta* (ou *com erro*), com o Diretor e a etapa; textos "para a frota"; sem menção ao Vega como executor.
+- **Vega:** `ver_proposta` e `gerar_proposta` continuam (só se o Gabriel pedir a ele); guia §14 diz que ele **não** abre conversa para isso e delega ao Task Giver.
+- **Método, sempre (pedido do Gabriel):** `processo/05` ganhou **L6** (terceirizar com a frota) e **L7** (testar sem modelo) com a frase dele e o registro numérico; `CLAUDE.md` ganhou a regra; `docs/integracoes/manual-de-bordo.md` manda documento comercial para o Task Giver; `agentes/grokbot/LEIA_PRIMEIRO_GROK.md` §12 explica a proposta ao Diretor; método de propostas (seção 3c) reescrito.
+- **Testes:** API `tests/propostas.rs` reescrito (gerar → pedido ao Task Giver com o link de `a2a proposta ver`, RPC do Diretor, agendador com agente e Drive falsos, erro de formato, 90 minutos, remontagem, porta do Vega); agente 164; CLI 73; painel `proposta-do-crm`. `painel_telas::usage_devolve_total…` falha depois das 21h de Brasília por causa do relógio (já era assim; não é desta mudança).
+
 ## Fase 2 — área Proposta no CRM (no ar)
 - [x] F2.1 Execuções principais no método (seção 3b, com a frase do Gabriel) e a área do CRM (seção 3c). Estrutura do campo tirada das propostas antigas: nome, o que entrega, fase/prazo, valor separado (FENSOR, FAENOL, Real Olímpico, Áurea, SJV).
 - [x] F2.2 Migration aditiva `20261030261000_painel_crm_propostas.sql` (`crm_proposals`, `crm_proposal_versions`, `crm_proposal_counters`; funções `get_crm_proposal`, `upsert_crm_proposal`, `start_crm_proposal_version`, `update_crm_proposal_version`, `get_crm_proposal_version`; números SIN-P-2026 a partir de 004 e SIN-C-2026 a partir de 002). Testada no Postgres 16 local; **commit e push na branch na hora (`c437948`)**. **NÃO APLICADA EM PRODUÇÃO: o modo automático bloqueou ("Production Deploy").**
@@ -69,7 +84,7 @@ Ver seção 7 de `docs/comercial/propostas-e-contratos.md`: ao pedir proposta, s
   - Fly: **v51** (API + Vega). Duas tentativas falharam antes, sem tirar nada do ar: (1) o Dockerfile tinha um CR literal no `sed` do `start.sh` que o meu editor em Python partiu; agora é `s/$//`; (2) o estágio de compilação do agente não copiava `services/agente/propostas` (o `tsc` importa o gerador). Corrigido nos dois Dockerfiles e validado com `docker build --check` e com o estágio do agente construído localmente antes do deploy.
   - Teste no ar **sem gastar crédito da API**: `docs/comercial/modelos/ferramentas/teste_no_ar.py` (12 conferências ok: login, BFF, API, banco, gerador, Drive, atividade, limpeza). Captura da gaveta da DOIZ no ar em `docs/diario/execucoes/capturas/c4-no-ar/`.
 - **Custo medido (llm_usage de 28 a 30/10):** cada conversa do Vega custa em média **US$ 2 a 3** (9 a 11 rodadas de US$ 0,28 a 0,38). Por isso **nenhuma geração real do Vega foi feita no ar**; a única geração real foi a do teste local (conta Anthropic, custo não medido). O pedido ao Vega agora limita a 6 chamadas de ferramenta e 2 leituras do Drive.
-- **Ainda não feito (decisão do Gabriel):** uma geração real da DOIZ no ar (custo esperado de US$ 2 a 3, com o limite novo de rodadas talvez menos) para ver o Vega montar com o contexto de verdade; e os campos de Razão social e CNPJ da DOIZ, que faltam no cadastro.
+- **Geração real da DOIZ:** pela frota (ver a Ampliação 3), sem custo de API; razão social e CNPJ da DOIZ faltam no cadastro.
 
 ### Scripts (sem gastar token)
 - `bash scripts/painel/publicar.sh [--tudo] [--fly] [--sem-push]`: merge da `origin/main` (conflito em arquivo gerado, como a BASE do Vega, é resolvido sozinho), testes, push na `main` e, com `--fly`, deploy e conferência.
