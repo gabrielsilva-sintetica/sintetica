@@ -107,6 +107,14 @@ export async function ciclo(cfg, deps, { seco = false, so = null } = {}) {
   };
   log('ciclo.plano', resumo);
   if (seco) return { seco: true, ...resumo };
+  // sem a linha no checkout (fábrica ou pirâmide ainda fora da main), o ciclo só percebe: nada é marcado como erro
+  const semLinha = [cfg.fabrica, cfg.piramide].filter((a) => !fs.existsSync(a));
+  if (semLinha.length) {
+    const estado = { ultimoCiclo: new Date().toISOString(), duracaoS: 0, feitos: [], esperandoLinha: semLinha, ...resumo };
+    log('ciclo.esperando-linha', { faltam: semLinha });
+    gravarEstado(cfg, estado);
+    return estado;
+  }
 
   await frota.registrarAgente('busy').catch((e) => log('frota.agente.falhou', { erro: e.message }));
   const ex = frota.execucao({ resumo: `Ciclo da máquina viva: ${aFazer.length} corpo(s) agora, ${fila.length} na fila`, dados: { etapa: 'ciclo' } });
