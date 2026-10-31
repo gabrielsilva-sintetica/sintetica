@@ -275,3 +275,5 @@ Tabela Passo · Como · Falha conhecida. Cada linha cita a memória em `docs/mem
 | Mídia paga (referência) | `docs/integracoes/apis-de-midia-compilado.md`: preço marcado [oficial] ou [terceiro]; nenhuma chave criada, nenhuma compra | preço de blog diverge; Veo 3.1 sai em 2026-11-17 (fal) | `2026-10-30--claude-code--apis-de-midia-compilado.md` |
 
 **Android: teste unitário JVM sem Robolectric (31/10).** `Uri` do Android devolve nulo em teste JVM. Conserto: extrair a lógica para função pura com `String`/`List` (`Links.montar`) e testar com JUnit 4. Rodar `sh ./gradlew testReleaseUnitTest` em `apps/android` com `ANDROID_HOME=~/android-sdk` (o `gradlew` não tem bit de execução). Fonte: `vps/android-teste-links`.
+
+- Worktree de pedido sem `node_modules` (e o da `/srv/sintetica/sintetica` também vazio): `npm ci` na raiz do worktree leva ~8 s. Nunca symlink para outro `node_modules` antes do `npm ci` (ele limparia o alvo). Lista longa em celular: `<details>` nativo com total no resumo, aberto só se couber (31/10/2026, vps/clientes-ficha-celular).

@@ -68,3 +68,9 @@ Cada pedido sai de uma branch própria cortada da `main` (`vps/clientes-<nome>`)
    - Evitar: gastar Vega no teste.
    - Teste: `cargo test --test clientes` na VPS.
    - Execução (`vps/crm-vega-acoes-teste`, 2026-10-31): `git merge origin/main` feito; caso `as_seis_acoes_do_vega_abrem_conversa_com_nome_e_descricao_de_cada_uma` em `services/painel-api/tests/clientes.rs` (sem chamar o Vega). `cargo test --test clientes` sem banco falha com `PoolTimedOut` (os 6 testes que usam `comum::iniciar`); com Postgres próprio (`pgvector/pgvector:pg16` na porta 55488, `local_roles.sql`, migrations, `seed.sql`, `PAINEL_DATABASE_URL=postgres://postgres@127.0.0.1:55488/postgres`): 7/7 passando. Contêiner apagado no fim.
+
+## Item 4 da VPS: Ficha da empresa no celular (branch vps/clientes-ficha-celular, 31/10/2026)
+- `FichaDaEmpresa.tsx`: ferramentas, concorrentes e fontes viram `Bloco` (`<details>` nativo, com total e seta); abre sozinho com até 4 itens, fechado acima disso. Fontes ganham `SeloDaFonte` (novo em `Selos.tsx`, domínio do link). A dúvida de CNPJ não mudou (continua à vista na célula de razão social).
+- `clientes.module.css`: classes `fichaBloco*` e `seloFonte`; animação curta de abertura e da seta, desligada em `prefers-reduced-motion`.
+- Testes: `npx tsc --noEmit` limpo; `vitest tests/unit/clientes.test.ts` 21/21.
+- Sem conferir: 1440 e 375 no dev server (a página do cliente precisa de login e API; não subi o dev server nesta passada).
