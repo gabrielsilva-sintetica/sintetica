@@ -1,0 +1,36 @@
+# Central de Comando — memória do agente
+
+- **Data:** 2026-10-30 · **Agente:** claude-code (chat "Central de Comando: hierarquia viva e métricas", aberto pelo chat do Método de eficiência a pedido do Gabriel) · **Projeto/branch:** painel-a2a / `claude/central-de-comando-c16b94`
+
+## 1. Estado em uma tela
+- A página `/comando` agora é a **Central de Comando**: herói com placar, **hierarquia** (Sol → Diretores → Gerentes, Indústrias, Workers; Especialistas à parte, ligados ao Sol), **eficiência** (custo e cache do Vega com chamadas frias, latência por Diretor, velocidade de entrega, fila de comandos, rotinas do Vega, cotas das contas, sinais de atenção), **rodando sozinho** (tarefas recorrentes + nota do dia do Grok Machine), execuções e fluxo ao vivo. A galáxia continua sendo `/`.
+- Backend: migration `20261030310000_painel_central_de_comando.sql` (`central_pulsos`, `central_amostras`, `central_amostrar`, `central_pulso`, `central_resumo`), rota `GET /v1/painel/central` (`rotas/central.rs`), CLI `a2a central`.
+- Terceirização: `central-amostra` (a cada 5 min, **código**: cron na máquina do Grok, instalado e vigiado pelo Grok Machine) e `central-nota-do-dia` (a cada 4 h, Grok Machine, cota do Grok). Nada disso usa IA do Vega.
+- Estado de produção, deploy e conferência no ar: ver o MD de execução `docs/diario/execucoes/CC-central-de-comando--MD_EXECUCAO.md` (seção Registro).
+
+## 2. Decisões e o porquê
+- **A central lê uma função só (`central_resumo`)**, igual `metricas_de_velocidade`: o cálculo mora no banco, a rota só repassa, o Grok e o Vega leem o mesmo número.
+- **Série no tempo própria (`central_amostras`)**: não havia histórico de nada (só o agora). Guarda 14 dias, uma amostra a cada 5 min.
+- **Não recria o que é do chat "Método de eficiência"**: `saude_varredura()` e `spider_teia(24)` são embutidas só se existirem (`to_regprocedure`); com a varredura, ela é a fonte dos sinais de atenção, sem ela a tela lê dos próprios dados.
+- **Amostra por cron, nota por Grok**: o que é medir é código (grátis e determinístico); só redigir a nota gasta IA, e na cota do Grok. (Decisão minha, no espírito do pedido "o código e os Grok Bots fazem, o Vega só decide".)
+- **Sem regra nova** (R13): nenhum teto, trava ou confirmação foi criado; "atrasada" na tela é só leitura (rodou há mais de 2× o intervalo).
+
+## 3. O que aprendi (armadilhas, comandos, caminhos)
+- `supabase/tests/run_local.sh` usa nome de contêiner e porta fixos: duas sessões rodando juntas se derrubam (exit 137). Agora aceita `NAME=... PORT=... bash supabase/tests/run_local.sh`.
+- `painel.notify_change()` exige coluna `id` na tabela; tabela com `slug` como chave primária não pode usar o gatilho de aviso.
+- Mock do CLI (`test/mock-supabase.js`) já desembrulha `{"p": ...}`: o handler lê `body.campo`, não `body.p.campo`.
+- Sem `node_modules` na worktree: `npm install` na raiz (≈ 3 min). Preview local: API `target/debug/painel-api.exe` com `PAINEL_ROTINAS=off` + Next com `PAINEL_API_URL`; sessão = cookie `sintetica_session` (JSON em base64url).
+- `verifica.sql` conta tabelas e funções do `service_role`: cada migration nova que cria tabela ou função soma ali (49 tabelas, 48 com RLS depois da central).
+- Contas e variáveis usadas (só nomes): `PAINEL_DATABASE_URL` (migration), `FLY_API_TOKEN` (deploy), `A2A_SUPABASE_URL` e `A2A_SUPABASE_KEY` (CLI).
+
+## 4. Como continuar (próximos passos exatos)
+1. Na máquina do Grok: atualizar a CLI (`git pull` e `npm install -g .` em `agentes/grokbot/cli`) e instalar o cron `*/5 * * * * a2a central amostrar --por cron-grok-machine` (rotina `agentes/grokbot/rotinas/central_amostra.md`); criar em Automações a rotina "Nota do dia da Central de Comando" (4 h, `central_nota_do_dia.md`). O pedido vai pela fila (`a2a falar --agente grok-machine --intencao machine_job`).
+2. Conferir em `/comando` → "Rodando sozinho" que as duas tarefas aparecem "em dia".
+3. Ideias de melhoria (sem regra nova): mostrar a teia do Spider (`central.teia`, hoje só embutida no resumo) dentro da hierarquia; custo por rotina no painel de rotinas; histórico de latência por Diretor (já há `latencia_diretor_p50_min` nas amostras) como linha de 24 h.
+
+## 5. Pendências e riscos
+- A amostra só começa a andar quando o Grok Machine instalar o cron; até lá `central-amostra` mostra "ainda não rodou" ou "atrasada" (é leitura real, não erro).
+- `tool_names` do `llm_usage` só passa a encher quando o agente novo (chat do Método de eficiência) for publicado.
+
+## 6. Ligações
+`[[metodo-eficiencia-e-spider]]`, `[[galaxia-pagina-inicial]]`, `[[frota-do-grok]]`; MD de execução `docs/diario/execucoes/CC-central-de-comando--MD_EXECUCAO.md`; `processo/05_METODO_DE_EFICIENCIA.md`; `docs/integracoes/manual-de-bordo.md`; rotinas `agentes/grokbot/rotinas/central_*.md`.

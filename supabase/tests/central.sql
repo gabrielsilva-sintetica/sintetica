@@ -38,6 +38,17 @@ begin
   assert jsonb_array_length(r->'pulsos') >= 2, 'pulsos no resumo';
   assert (r->'vega'->'hoje') ? 'cache_pct', 'vega.hoje com cache';
 
+  -- varredura de saúde e teia do Spider (chat "Método de eficiência"): embutidas só se as funções existirem
+  if to_regprocedure('painel.saude_varredura()') is not null then
+    assert jsonb_typeof(r->'saude'->'achados') = 'array', 'saude embutida: ' || coalesce((r->'saude')::text, 'nula');
+    assert exists (select 1 from painel.central_amostras where metrica = 'saude_achados'), 'achados de saúde amostrados';
+  else
+    assert r->'saude' = 'null'::jsonb, 'sem a função, saude é nula';
+  end if;
+  if to_regprocedure('painel.spider_teia(integer)') is not null then
+    assert jsonb_typeof(r->'teia') in ('object', 'array'), 'teia embutida: ' || coalesce((r->'teia')::text, 'nula');
+  end if;
+
   -- custo do Vega entra no resumo e na amostra
   insert into painel.llm_usage (layer, model, input_tokens, cache_read_tokens, cache_write_tokens, cost_usd, request_id)
     values ('manager', 'claude-teste', 1000, 9000, 0, 0.5, 'central-teste-1'), ('manager', 'claude-teste', 0, 0, 150000, 1.5, 'central-teste-2');
