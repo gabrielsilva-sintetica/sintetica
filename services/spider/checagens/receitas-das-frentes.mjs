@@ -7,8 +7,8 @@ import path from 'node:path';
 export const nome = 'receitas-das-frentes';
 
 /** Parte pura: memórias recentes (nomes de arquivo) e o texto onde as receitas moram → um achado de info com as que faltam. */
-export function semReceita(memorias, textoDasReceitas) {
-  const faltam = memorias.filter((m) => !textoDasReceitas.includes(m)).sort();
+export function semReceita(memorias, textoDasReceitas, semAplicavel = new Set()) {
+  const faltam = memorias.filter((m) => !semAplicavel.has(m) && !textoDasReceitas.includes(m)).sort();
   if (!faltam.length) return [];
   const lista = faltam.slice(0, 12).join(', ') + (faltam.length > 12 ? ` e mais ${faltam.length - 12}` : '');
   return [{
@@ -17,6 +17,11 @@ export function semReceita(memorias, textoDasReceitas) {
     correcao: 'acrescentar o que funcionou em agentes/spider/TREINAMENTO.md (seção 7, método e rotina) ou em agentes/distilla/ (front-end), citando o nome da memória',
   }];
 }
+
+// A memória que diz não ter receita aplicável tem uma linha "Receita: não se aplica" (ou "nenhuma", "sem receita"; negrito e
+// marcador de lista são aceitos). Ver TREINAMENTO §7.
+const DIZ_SEM_RECEITA = /^[\s>*_-]*receita[\s*_]*:[\s*_]*(n[ãa]o se aplica|nenhuma|sem receita|n[ãa]o h[áa])/im;
+export const dizSemReceita = (texto) => DIZ_SEM_RECEITA.test(texto);
 
 const MEMORIA = /^\d{4}-\d{2}-\d{2}--.+\.md$/;
 
@@ -32,5 +37,6 @@ export async function checar({ cfg, agora = Date.now(), dias = 2 }) {
     ler(path.join(repo, 'agentes', 'spider', 'TREINAMENTO.md')),
     ...(existsSync(distilla) ? readdirSync(distilla).filter((f) => f.endsWith('.md')).map((f) => ler(path.join(distilla, f))) : []),
   ].join('\n');
-  return semReceita(memorias, texto);
+  const semAplicavel = new Set(memorias.filter((m) => dizSemReceita(ler(path.join(pasta, m)))));
+  return semReceita(memorias, texto, semAplicavel);
 }
