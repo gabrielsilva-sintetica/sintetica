@@ -1,7 +1,9 @@
 // Posições da galáxia: cada corpo no lugar que um dado real manda, sem sorteio (critérios em features/agentes/frota/POSICOES.md).
 import { describe, expect, it, vi } from 'vitest';
 import { mapearFrota, type Frota } from '../../features/agentes/frota/frota-api';
-import { distribuirVagas, geometria, montarGalaxia, todosOsCorpos, vagasDoAnel, type Sistema } from '../../features/agentes/frota/galaxia';
+import { distribuirVagas, geometria, montarGalaxia, posicaoDosServicos, SERVICOS, todosOsCorpos, vagasDoAnel, type Planeta, type Sistema } from '../../features/agentes/frota/galaxia';
+import { montarRotas, tamanhoDoPorto, type Emissor } from '../../features/agentes/frota/rotas';
+import { duracaoDoCicloDoServico } from '../../features/agentes/frota/useConexoesDosServicos';
 
 const TG = { slug: 'grok-task-giver', name: 'Task Giver', role: 'task_giver' };
 const bot = (slug: string, projeto: string, nome: string, extra: Record<string, unknown> = {}) => ({
@@ -198,5 +200,68 @@ describe('galáxia: vagas', () => {
     expect(saida.get('a')).toBe(60); // o que tem mais tarefa pega a mais perto
     expect(saida.get('b')).toBe(130); // a 60 já é do A: fica a mais próxima livre
     expect([saida.get('d'), saida.get('c'), saida.get('e')]).toEqual([-80, -20, 200]);
+  });
+});
+
+describe('estações de serviço e portos (sem rede, sem relógio, sem sorteio)', () => {
+  it('posicaoDosServicos: anel parado, começa no alto, sentido horário', () => {
+    const sede = { x: 100, y: 200, orbitaDosServicos: 50 };
+    const a = posicaoDosServicos(sede);
+    expect(a).toHaveLength(SERVICOS.length);
+    expect(a[0].x).toBeCloseTo(100, 6);
+    expect(a[0].y).toBeCloseTo(150, 6); // y cresce para baixo: o alto é y menor
+    if (a.length > 2) expect(a[1].x).toBeGreaterThan(100); // horário: a segunda vai para a direita
+    a.forEach((e) => expect(Math.hypot(e.x - sede.x, e.y - sede.y)).toBeCloseTo(50, 6));
+    expect(posicaoDosServicos(sede)).toEqual(a); // parado: mesma entrada, mesma saída
+  });
+
+  it('duracaoDoCicloDoServico: 7 s + latência/60, teto de 30 s, 12 s sem latência', () => {
+    const e = (latenciaMs: number | null) => ({ status: 'ok' as const, latenciaMs, verificadoEm: null, mensagem: null, detalhe: null }) as never;
+    expect(duracaoDoCicloDoServico(e(600))).toBe(17);
+    expect(duracaoDoCicloDoServico(e(0))).toBe(7);
+    expect(duracaoDoCicloDoServico(e(60_000))).toBe(30);
+    expect(duracaoDoCicloDoServico(e(null))).toBe(12);
+    expect(duracaoDoCicloDoServico(undefined)).toBe(12);
+  });
+
+  const planeta = (chave: string, x: number, y: number, tamanho = 60): Planeta => ({
+    chave, nome: chave, x, y, tamanho, variacao: 1, luas: [], ativo: true, vazio: false, fluxo: 'ida', peca: 'planeta-1' as never, forma: 'planeta', porque: '',
+  });
+  const emissor = (id: string, x: number, y: number, destinos: string[]): Emissor => ({ id, x, y, raio: 40, destinos });
+
+  it('montarRotas: um porto por planeta, mesmo com vários emissores', () => {
+    const p = planeta('p', 0, 0);
+    const r = montarRotas([emissor('a', 1000, 0, ['p']), emissor('b', 0, 1000, ['p', 'inexistente'])], new Map([['p', p]]));
+    expect(r.portos).toHaveLength(1);
+    expect(r.rotas).toHaveLength(2); // destino que não é planeta conhecido não vira rota
+    expect(r.rotas.every((x) => x.porto === r.portos[0])).toBe(true);
+    expect(r.portos[0].tamanho).toBe(tamanhoDoPorto(p));
+  });
+
+  it('montarRotas: o porto fica na média das direções dos emissores, depois das órbitas', () => {
+    const p = planeta('p', 0, 0);
+    const um = montarRotas([emissor('a', 1000, 0, ['p'])], new Map([['p', p]])).portos[0];
+    expect(um.x).toBeCloseTo(48, 6); // tamanho/2 (30) + 18 de folga, no lado do emissor
+    expect(um.y).toBeCloseTo(0, 6);
+    const dois = montarRotas([emissor('a', 1000, 0, ['p']), emissor('b', 0, 1000, ['p'])], new Map([['p', p]])).portos[0];
+    expect(dois.x).toBeCloseTo(48 * Math.SQRT1_2, 6); // diagonal entre os dois
+    expect(dois.y).toBeCloseTo(48 * Math.SQRT1_2, 6);
+  });
+
+  it('montarRotas: emissor mais perto que o alcance puxa o porto para ~metade do caminho', () => {
+    const p = planeta('p', 0, 0);
+    const porto = montarRotas([emissor('a', 60, 0, ['p'])], new Map([['p', p]])).portos[0];
+    expect(porto.x).toBeCloseTo(60 * 0.55, 6); // 33, não 48
+    expect(porto.x).toBeLessThan(60);
+  });
+
+  it('montarRotas: sentido da rota segue o fluxo (ida: doca → porto; volta: porto → doca)', () => {
+    const ida = montarRotas([emissor('a', 1000, 0, ['p'])], new Map([['p', planeta('p', 0, 0)]])).rotas[0];
+    expect(ida.de).toEqual({ x: ida.doca.x, y: ida.doca.y });
+    expect(ida.idDocaDe).toBe(ida.idDocaEmissor);
+    const volta = montarRotas([emissor('a', 1000, 0, ['p'])], new Map([['p', { ...planeta('p', 0, 0), fluxo: 'volta' as const }]])).rotas[0];
+    expect(volta.para).toEqual({ x: volta.doca.x, y: volta.doca.y });
+    expect(volta.idDocaDe).toBe(volta.idDocaPorto);
+    expect(volta.idDocaPara).toBe(volta.idDocaEmissor);
   });
 });

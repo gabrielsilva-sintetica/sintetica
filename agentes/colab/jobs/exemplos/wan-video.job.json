@@ -1,0 +1,21 @@
+{
+  "schema": "a2a.colab-job.v1",
+  "name": "wan-teste",
+  "project": "painel-a2a",
+  "requested_by": "videos-gratis-wan",
+  "repo": { "url": "https://github.com/gabrielsilva-sintetica/sintetica.git", "ref": "claude/videos-gratis-wan-1cdfbf" },
+  "runtime": { "gpu": "T4", "high_mem": true },
+  "setup": { "pip": ["ftfy==6.3.1", "sentencepiece==0.2.1", "imageio-ffmpeg==0.6.0"] },
+  "inputs": [
+    { "local": "C:/dev/Sintetica/.claude/worktrees/videos-gratis-wan-1cdfbf/apps/painel/public/painel/galaxia/fontes/fundicao.jpg", "dest": "/content/in/wan/fundicao.jpg" },
+    { "local": "C:/dev/Sintetica/.claude/worktrees/videos-gratis-wan-1cdfbf/assets-src/videos-teste/fundicao-wan.pecas.json", "dest": "/content/in/wan/pecas.json" }
+  ],
+  "run": {
+    "script": "agentes/colab/receitas/wan_video.py",
+    "args": ["--pecas", "/content/in/wan/pecas.json"],
+    "timeout_minutes": 120
+  },
+  "outputs": { "paths": ["*.mp4", "resultado.json"] },
+  "log": { "path": "logs/colab/wan-video-fundicao" },
+  "checkpoint": { "every_minutes": 5 }
+}

@@ -5,7 +5,7 @@ Componentes que aplicam as peças da branch C2d (`docs/diario/execucoes/C2d-clie
 ## Arquivos
 | Arquivo | O que é | Onde é usado |
 |---|---|---|
-| `Icones.tsx` | `IconeDaEtapa` (5 etapas) e `IconeDaTemperatura` (quente, morno, frio): SVG de `public/painel/clientes/icones/` como máscara, na cor do texto | `Selos.tsx` (selos de etapa e temperatura), `Crm.tsx` (topo das colunas, filtro de temperatura, diálogo de lead), `NegocioSheet.tsx` (temperatura) |
+| `Icones.tsx` | `IconeDaEtapa` (5 etapas) e `IconeDaTemperatura` (quente, morno, frio) em SVG de `public/painel/clientes/icones/` como máscara; `IconeDaAcao` (6 ações do Vega) e `IconeDaFaixaDoRadar` (4 faixas do Radar) em WebP 512 px com alfa de `public/clientes/acoes/` | `Selos.tsx`, `Crm.tsx`, `NegocioSheet.tsx` (temperatura e ações do Vega), `RadarDoCrm.tsx` (faixas e botões de ação) |
 | `VazioDaSecao.tsx` | estado vazio com as artes geradas no Grok de `public/painel/clientes/vazios/` (AVIF/WebP, `mix-blend-mode: screen`) e o `empty-tasks` do A6 | `Carteira.tsx` (sem clientes, filtro sem resultado), `Crm.tsx` (esteira e coluna vazias), `ClienteDetalhe.tsx` (Andamento, Contexto, Escopo, Pesquisa), `Atividades.tsx` (linha do tempo) |
 | `MarcaDoCliente.tsx` | selo abstrato gerado (`public/painel/clientes/marcas/`) com as iniciais em HTML por cima; o selo sai do slug (`seloDoCliente`) | `Carteira.tsx` (cartão), `ClienteDetalhe.tsx` (herói), `Crm.tsx` (cartão do negócio), `NegocioSheet.tsx` (gaveta) |
 | `pecas.module.css` | estilo das três peças | os três componentes |

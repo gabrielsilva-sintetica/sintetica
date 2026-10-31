@@ -83,7 +83,9 @@ export interface PecaNoSvgProps {
 }
 
 /** A peça posicionada no sistema de coordenadas do SVG (x, y = canto de cima à esquerda). */
-/** Tela de toque (celular, tablet): vídeo com alfa dentro de SVG pesa e trava; ali as peças ficam paradas, menos o sol. */
+/** Tela de toque (celular, tablet): vídeo com alfa dentro de SVG pesa e trava; ali as peças ficam paradas, o sol também: no
+ * Chrome do Android e no WebView do APK o vídeo dentro de `foreignObject` vira camada própria que não segue o transform da
+ * câmera (o sol ficava parado no meio enquanto só o céu andava). */
 export function useTelaDeToque(): boolean {
   const [toque, setToque] = useState(false);
   useEffect(() => {
@@ -103,7 +105,7 @@ export function PecaNoSvg({ id, x, y, largura, altura = largura, className, para
   const toque = useTelaDeToque();
   const nivel = useContext(NivelDeDetalheContexto);
   const semVideo = !nivel.videos && id !== 'sol';
-  if (!p.loop || parada || reduzido || semVideo || (toque && id !== 'sol')) {
+  if (!p.loop || parada || reduzido || semVideo || toque) {
     const imagem = imagemParaOTamanho(p.imagem, Math.max(largura, altura) * nivel.pxPorUnidade);
     return <image href={imagem} x={x} y={y} width={largura} height={altura} className={className} data-peca={p.id} />;
   }

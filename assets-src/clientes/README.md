@@ -9,3 +9,4 @@ Um `.json` por peça, nos campos do contrato 11 §3. Cada peça também está na
 | `selos-marca-a.json`, `selos-marca-b.json` | GPT (ChatGPT Images), pedido no método Prompt-Lens | C2d | ativo: `public/painel/clientes/marcas/` (`MarcaDoCliente`) |
 | `empty-clients.json`, `empty-pipeline.json`, `empty-activities.json`, `empty-research.json` | Grok Imagine, pedido no método Prompt-Lens | C2d | ativo: `public/painel/clientes/vazios/` (`VazioDaSecao`) |
 | `icones-esteira.json` | Grok Imagine | C2d | código: referência dos SVG de `public/painel/clientes/icones/` |
+| `acoes-vega-e-radar.json` | Gemini (Antigravity `image-generator` + refinamento 512 px RGBA), PromptLens 8 blocos | `vps/clientes-acoes-arte` | ativo: `public/clientes/acoes/*.webp` (`IconeDaAcao` em `NegocioSheet.tsx` e `IconeDaFaixaDoRadar` em `RadarDoCrm.tsx`) |
