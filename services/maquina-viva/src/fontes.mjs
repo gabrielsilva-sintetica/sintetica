@@ -22,6 +22,9 @@ export function normalizarSecoes(bruto) {
     descricao: s.descricao ?? s.description ?? s.resumo ?? s.summary ?? '',
     caminhos: s.caminhos ?? s.repo_paths ?? s.paths ?? (s.caminho ? [s.caminho] : s.path ? [s.path] : []),
     status: s.status ?? 'active',
+    repoUrl: s.repo_url ?? s.repoUrl ?? null,
+    arquivos: Number(s.files ?? s.arquivos ?? 0),
+    porque: s.porque ?? '',
     atividade: Number(s.agents_busy ?? 0) * 1000 + Number(s.commits_30d ?? s.commits ?? 0),
   })).filter((s) => s.projeto && s.secao && s.status !== 'archived');
 }
@@ -56,6 +59,16 @@ export function criarFontes(cfg, sb, { log = () => {}, fetchImpl = fetch } = {})
     return { secoes: [], avisos };
   }
 
+  /** O que a empresa faz, de `contexto/projetos/<projeto>.md` (trecho do começo): números e fatos reais para o sujeito da peça. */
+  function contextos(projetos) {
+    const m = {};
+    for (const p of projetos) {
+      const arq = path.join(cfg.raiz, 'contexto/projetos', `${p.slug}.md`);
+      if (fs.existsSync(arq)) m[p.slug] = fs.readFileSync(arq, 'utf8').replace(/\s+/g, ' ').trim().slice(0, 1800);
+    }
+    return m;
+  }
+
   function catalogo() {
     const arq = path.join(cfg.raiz, 'apps/painel/components/pecas/catalogo.ts');
     return idsDoCatalogo(fs.existsSync(arq) ? fs.readFileSync(arq, 'utf8') : '');
@@ -74,7 +87,7 @@ export function criarFontes(cfg, sb, { log = () => {}, fetchImpl = fetch } = {})
   async function tudo() {
     const [p, s, i, g] = await Promise.all([projetos(), secoes(), indice(), registros()]);
     for (const a of s.avisos) log('fontes.aviso', { aviso: a });
-    return { projetos: p, secoes: s.secoes, avisos: s.avisos, indice: i, registros: g, catalogo: catalogo() };
+    return { projetos: p, secoes: s.secoes, avisos: s.avisos, indice: i, registros: g, catalogo: catalogo(), contextos: contextos(p) };
   }
 
   return { projetos, secoes, catalogo, indice, registros, tudo };

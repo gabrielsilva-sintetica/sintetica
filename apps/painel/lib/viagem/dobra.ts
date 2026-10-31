@@ -26,6 +26,19 @@ interface Estrela {
 const mistura = (a: CorRGB, b: CorRGB, k: number) =>
   [0, 1, 2].map((i) => Math.round(a[i as 0 | 1 | 2] + (b[i as 0 | 1 | 2] - a[i as 0 | 1 | 2]) * k)) as [number, number, number];
 
+export const IMAGEM_ANEL_DE_CHEGADA = '/painel/universo/chegada-anel.webp';
+
+let anelChegadaPadrao: HTMLImageElement | null = null;
+
+function obterAnelChegada(): HTMLImageElement | null {
+  if (anelChegadaPadrao) return anelChegadaPadrao;
+  if (typeof Image === 'undefined') return null;
+  const img = new Image();
+  img.src = IMAGEM_ANEL_DE_CHEGADA;
+  anelChegadaPadrao = img;
+  return img;
+}
+
 export class Dobra {
   private ctx: CanvasRenderingContext2D;
   private estrelas: Estrela[] = [];
@@ -43,6 +56,7 @@ export class Dobra {
     this.ctx = ctx;
     const n = o.estrelas ?? 360;
     for (let i = 0; i < n; i++) this.estrelas.push(this.nova(true));
+    obterAnelChegada();
   }
 
   private nova(inicial = false): Estrela {
@@ -159,10 +173,19 @@ export class Dobra {
   }
 }
 
-/** O corpo viajante, desenhado por cima do véu: esfera de luz (ou a peça com alfa) com brilho e rastro em direção ao centro. */
+/** O corpo viajante, desenhado por cima do véu: esfera de luz (ou a peça com alfa) com brilho, rastro em direção ao centro e o anel de chegada que se fecha sobre o corpo quando `alfa` cai. */
 export function pintarCorpo(
   canvas: HTMLCanvasElement,
-  c: { x: number; y: number; r: number; cor: [number, number, number]; alfa: number; imagem?: HTMLImageElement | null; rastro?: { x: number; y: number } },
+  c: {
+    x: number;
+    y: number;
+    r: number;
+    cor: [number, number, number];
+    alfa: number;
+    imagem?: HTMLImageElement | null;
+    anel?: HTMLImageElement | null;
+    rastro?: { x: number; y: number };
+  },
 ): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -204,6 +227,21 @@ export function pintarCorpo(
     ctx.beginPath();
     ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
     ctx.fill();
+  }
+  if (c.alfa < 1) {
+    const raioAnel = c.r * (1.15 + 1.35 * c.alfa);
+    const anel = c.anel !== undefined ? c.anel : obterAnelChegada();
+    ctx.globalCompositeOperation = 'lighter';
+    if (anel?.complete && anel.naturalWidth) {
+      ctx.drawImage(anel, c.x - raioAnel, c.y - raioAnel, raioAnel * 2, raioAnel * 2);
+    } else {
+      ctx.strokeStyle = `rgba(${Math.min(255, r + 90)},${Math.min(255, g + 90)},${Math.min(255, b + 90)},${c.alfa})`;
+      ctx.lineWidth = Math.max(1.5, c.r * 0.14 * c.alfa);
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, raioAnel, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
   }
   ctx.globalAlpha = 1;
 }

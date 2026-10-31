@@ -31,7 +31,14 @@ export function semelhanca(a, b) {
  * Corpos que deveriam existir. Projeto de cliente sem planeta próprio no catálogo → `pecas/planeta-<slug>`; projeto da
  * Sintetica (internal, product) sem estação própria → `pecas/estacao-<slug>`; cada seção → `secoes/<projeto>--<secao>`.
  */
-export function desejados(projetos, secoes, catalogo) {
+/** Escala pelo tamanho real (método da fábrica, 31/10): obra (planejada, sem código), região (a maior do projeto), cidade (150 arquivos ou mais), complexo. */
+export function escalaDaSecao(s, maiorDoProjeto) {
+  if (s.status === 'planned' || (!s.arquivos && s.status !== 'active')) return 'obra';
+  if (s.arquivos && s.arquivos >= maiorDoProjeto) return 'regiao';
+  return s.arquivos >= 150 ? 'cidade' : 'complexo';
+}
+
+export function desejados(projetos, secoes, catalogo, contextos = {}) {
   const porSlug = new Map(projetos.map((p) => [p.slug, p]));
   const lista = [];
   for (const p of projetos) {
@@ -41,16 +48,18 @@ export function desejados(projetos, secoes, catalogo) {
     if (catalogo.has(id)) continue;
     lista.push({
       corpo: `pecas/${id}`, tipo: cliente ? 'planeta' : 'estacao', familia: cliente ? 'planeta' : 'estacao', projeto: p.slug, secao: null,
-      nome: p.name, descricao: p.summary || '', projetoNome: p.name, projetoResumo: p.summary || '', caminhos: [], cliente: cliente ? p.name : null,
+      nome: p.name, descricao: p.summary || '', projetoNome: p.name, projetoResumo: p.summary || '', caminhos: [], cliente: cliente ? p.name : null, repoUrl: p.repo_url || null,
     });
   }
+  const maior = {};
+  for (const s of secoes) maior[s.projeto] = Math.max(maior[s.projeto] || 0, s.arquivos || 0);
   for (const s of secoes) {
     if (!slugValido(s.projeto) || !slugValido(s.secao)) continue;
     const p = porSlug.get(s.projeto);
     lista.push({
-      corpo: `secoes/${s.projeto}--${s.secao}`, tipo: 'secao', familia: 'secao', projeto: s.projeto, secao: s.secao,
+      corpo: `secoes/${s.projeto}--${s.secao}`, tipo: 'secao', familia: 'terreno', escala: escalaDaSecao(s, maior[s.projeto]), porque: s.porque || '', contexto: contextos[s.projeto] || '', projeto: s.projeto, secao: s.secao,
       nome: s.nome || s.secao, tipoSecao: s.tipo || null, descricao: s.descricao || '', projetoNome: p?.name || s.projeto, projetoResumo: p?.summary || '',
-      caminhos: (s.caminhos || []).slice(0, 12), cliente: p?.kind === 'client' ? p.name : null, atividade: s.atividade || 0,
+      caminhos: (s.caminhos || []).slice(0, 12), cliente: p?.kind === 'client' ? p.name : null, atividade: s.atividade || 0, repoUrl: s.repoUrl || p?.repo_url || null,
     });
   }
   return lista.map((d) => ({ ...d, impressao: impressao(d) }));

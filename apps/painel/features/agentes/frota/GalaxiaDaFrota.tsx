@@ -21,8 +21,25 @@ import { FiltrosDeGravacao, LogoGravada } from '../../../components/pecas/LogoGr
 import { peca } from '../../../components/pecas/catalogo';
 import { ehBot, ehCentral, NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type AgenteDaFrota, type Frota } from './frota-api';
 import { abrirConversaCom } from './FrotaPorProjeto';
-import { alcanceDasOrbitas, caixaDoSistema, ESPECIALISTAS_PADRAO, montarGalaxia, posicaoDosServicos, SERVICOS, TAMANHO_DO_SERVICO, todosOsCorpos, type Especialista, type FichaDeEspecialista, type Formato, type Lua, type Planeta, type Sede } from './galaxia';
+import { alcanceDasOrbitas, caixaDoSistema, ESPECIALISTAS_PADRAO, montarGalaxia, posicaoDosServicos, SERVICOS, TAMANHO_DO_SERVICO, todosOsCorpos, type Especialista, type FichaDeEspecialista, type Formato, type Lua, type Planeta, type SecaoNoPlaneta, type Sede } from './galaxia';
 import { CartaoFlutuante } from './CartaoFlutuante';
+import {
+  CartaoDoCorpo,
+  CartaoDosCorpos,
+  useEventosDoCartao,
+  cartaoDoAgenteEmAcao,
+  cartaoDaEstacaoDoVega,
+  cartaoDaNave,
+  cartaoDaSecao,
+  cartaoDaSede,
+  cartaoDoEspecialista,
+  cartaoDoPlaneta,
+  cartaoDoServico,
+  cartaoDoSol,
+  NOME_DO_TIPO_DO_PROJETO,
+  type ConteudoDoCartao,
+} from './CartaoDoCorpo';
+import { SecoesContexto, type AcoesDasSecoes } from './EstacoesDoPlaneta';
 import { RadioDaGalaxia, ZOOM_DO_RADIO, type CanalDoRadio } from './RadioDaGalaxia';
 import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissaoDoDado, type Transmissao } from '../../../lib/radio';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
@@ -41,7 +58,7 @@ import { aproximar, arrastar, enquadrar, zoomEm, type Camera } from '../../spide
 import type { AmbienteHandle, ChaveDeDado } from '../../../lib/universo/tipos';
 import { useTarefasDosClientes } from './useTarefasDosClientes';
 import { duracaoDoCicloDoServico, useConexoesDosServicos, type EstadoDoServico } from './useConexoesDosServicos';
-import { AcaoNaSecao, RotasDosEspecialistas, useAcoesDaFrota } from './AcaoNaSecao';
+import { AcaoNaSecao, RotasDosEspecialistas, useAcoesDaFrota, VERBO } from './AcaoNaSecao';
 import { frotaComVisitantes, semOsQueAgem, type AcaoNaSecao as Acao } from './acoes';
 import estilos from './galaxia.module.css';
 import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
@@ -51,6 +68,10 @@ import { useManualDeBordo } from '../../../lib/camadas';
 import { EstacaoDoSpider, FiosDaTeia, type AlvoDoFio } from '../../../components/spider/EstacaoDoSpider';
 import { JanelaDaTeia } from '../../../components/spider/JanelaDaTeia';
 import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
+import { useCasosDoSpider } from '../../spider/aranhas/useCasosDoSpider';
+import { tripulacao, type AranhaDoCaso } from '../../spider/aranhas/casos';
+import { AranhasDaGalaxia, type DestinoDaAranha } from './AranhasDaGalaxia';
+import { viajar } from '../../../lib/viagem';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
 const OCUPA = 0.84;
@@ -156,7 +177,6 @@ function Alvo({
       }}
       onBlur={aoSair}
     >
-      <title>{rotulo(a)}</title>
       <AreaDeToque />
       {children}
     </g>
@@ -345,6 +365,7 @@ function especialistaComoPlaneta(e: Especialista): Planeta {
  */
 function EstacaoEmHomologacao({ e, apagado }: { e: Especialista; apagado: boolean }) {
   const candidato = e.status !== 'homologado';
+  const cartao = useEventosDoCartao(`especialista:${e.slug}`);
   return (
     <g
       transform={`translate(${e.x} ${e.y})`}
@@ -352,10 +373,10 @@ function EstacaoEmHomologacao({ e, apagado }: { e: Especialista; apagado: boolea
       data-id={`especialista:${e.slug}`}
       data-status={e.status}
       role="img"
+      tabIndex={0}
       aria-label={`${e.nome}: ${e.narrativa ?? 'especialista'}${candidato ? ', em homologação' : ''}`}
+      {...cartao}
     >
-      <title>{`${e.nome}${e.narrativa ? ` · ${e.narrativa}` : ''}${candidato ? ' (em homologação)' : ''}
-${e.porque}`}</title>
       <circle r={e.tamanho / 2 + 5} className={estilos.anelDeHomologacao} />
       <PecaNoSvg id={e.peca} x={-e.tamanho / 2} y={-e.tamanho / 2} largura={e.tamanho} className={estilos.sprite} parada />
       <Rotulo y={e.tamanho / 2} gap={16} className={estilos.nomeDaEstacao}>
@@ -405,7 +426,12 @@ function PlanetaDoProjeto({
   const focado = foco === p.chave;
   const quantos = todosOsCorpos(p.luas).length;
   const nivel = useContext(NivelDeDetalheContexto);
+  const cartao = useEventosDoCartao(`planeta:${p.chave}`);
   const luasNaOrbita = useMemo(() => semOsQueAgem(p.luas, new Set(acoes.map((a) => a.slug))), [p.luas, acoes]);
+  const acaoNoChao = p.forma === 'planeta' && opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) >= 1;
+  const acaoDoPlaneta = acoes.length ? (
+    <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y }]))} />
+  ) : null;
 
   return (
     <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
@@ -419,21 +445,30 @@ function PlanetaDoProjeto({
         className={estilos.corpoDoPlaneta}
         role="button"
         tabIndex={0}
-        aria-label={`${p.forma === 'estacao' ? 'Estação' : 'Planeta'} ${p.nome}: ${quantos} agentes. ${foco === p.chave ? 'Mostrar todos' : 'Focar projeto'}`}
-        onClick={() => aoFocar(foco === p.chave ? null : p.chave)}
+        aria-label={`${p.forma === 'estacao' ? 'Estação' : 'Planeta'} ${p.nome}: ${quantos} agentes. Abrir o projeto no painel`}
+        // o clique abre (ou mantém) o projeto no painel; nunca tira o zoom (para ver tudo: "Ver todos os planetas" ou 0)
+        onClick={() => aoFocar(p.chave)}
         onMouseEnter={() => aoSobrevoarPlaneta(p.chave)}
-        onMouseLeave={() => aoSobrevoarPlaneta(null)}
-        onFocus={() => aoSobrevoarPlaneta(p.chave)}
-        onBlur={() => aoSobrevoarPlaneta(null)}
+        onMouseMove={cartao.onMouseMove}
+        onMouseLeave={() => {
+          aoSobrevoarPlaneta(null);
+          cartao.onMouseLeave();
+        }}
+        onFocus={(e) => {
+          aoSobrevoarPlaneta(p.chave);
+          cartao.onFocus(e);
+        }}
+        onBlur={() => {
+          aoSobrevoarPlaneta(null);
+          cartao.onBlur();
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            aoFocar(foco === p.chave ? null : p.chave);
+            aoFocar(p.chave);
           }
         }}
       >
-        <title>{`${p.vazio ? `${p.nome} · ainda sem agente` : `${p.nome} · ${quantos} agentes`}
-${p.porque}`}</title>
         <AreaDeToque minimo={p.tamanho / 2} />
         {p.ativo || focado ? <circle r={p.tamanho / 2 + 10} className={estilos.halo} /> : null}
         {/* com a superfície entrando, a peça do planeta vira imagem parada e se apaga (o vídeo e a imagem eram pintados por
@@ -449,7 +484,10 @@ ${p.porque}`}</title>
             corpoProprio={p.peca === `${p.forma}-${p.chave}` ? undefined : `pecas/${p.forma}-${p.chave}`}
           />
         </g>
-        <SuperficieDoPlaneta p={p} detalhe={emDetalhe} sol={sol} />
+        {/* com a superfície inteira, a ação mora no chão que gira (junto da base da seção); antes disso, por cima do planeta */}
+        <SuperficieDoPlaneta p={p} detalhe={emDetalhe} sol={sol}>
+          {acaoNoChao ? acaoDoPlaneta : null}
+        </SuperficieDoPlaneta>
         {p.forma === 'planeta' && p.tamanho * nivel.pxPorUnidade >= POUSO_DE ? (
           <PousoNaSuperficie
             luas={luasNaOrbita}
@@ -469,9 +507,7 @@ ${p.porque}`}</title>
         aoSairAgente={aoSairAgente}
         aoEscolher={aoEscolher}
       />
-      {p.forma === 'planeta' ? (
-        <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y }]))} />
-      ) : null}
+      {p.forma === 'planeta' && !acaoNoChao ? acaoDoPlaneta : null}
       <Rotulo y={(nomeEmCima ? -1 : 1) * Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas))} gap={nomeEmCima ? -10 : 20} className={estilos.nomeDoPlaneta}>
         {curto(p.nome, 22)}
       </Rotulo>
@@ -531,6 +567,8 @@ function SedeDaSintetica({
   const quantos = todosOsCorpos(sede.luas).length;
   const nivel = useContext(NivelDeDetalheContexto);
   const reduzido = useMovimentoReduzidoDoNavegador();
+  const { mostrar, esconder } = useContext(CartaoDosCorpos);
+  const cartao = useEventosDoCartao('sede');
   return (
     <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
     <g transform={`translate(${sede.x} ${sede.y})`} className={`${estilos.sede} ${apagado ? estilos.apagado : ''}`} data-ativo={sede.ativo} data-id="sede">
@@ -550,8 +588,20 @@ function SedeDaSintetica({
         const meio = { x: (a.x + b.x) / 2 + (b.y - a.y) * 0.16, y: (a.y + b.y) / 2 - (b.x - a.x) * 0.16 };
         return (
           <g key={sv.id}>
-            <g className={`${estilos.alvo} ${estilos.servico}`} data-corpo={`servico:${sv.id}`} data-id={`servico:${sv.id}`} tabIndex={0} aria-label={`${sv.nome}: ${sv.papel}`}>
-              <title>{`${sv.nome} · ${sv.papel}\n${estado ? `Conexão ${estado.status}${estado.latenciaMs != null ? ` · ${estado.latenciaMs} ms na última verificação` : ''}` : 'Sem conexão verificada: porta fechada, sem nave'}`}</title>
+            <g
+              className={`${estilos.alvo} ${estilos.servico}`}
+              data-corpo={`servico:${sv.id}`}
+              data-id={`servico:${sv.id}`}
+              tabIndex={0}
+              aria-label={`${sv.nome}: ${sv.papel}`}
+              onMouseMove={(e) => mostrar(`servico:${sv.id}`, e)}
+              onMouseLeave={esconder}
+              onFocus={(e) => {
+                const q = e.currentTarget.getBoundingClientRect();
+                mostrar(`servico:${sv.id}`, { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 });
+              }}
+              onBlur={esconder}
+            >
               <AreaDeToque minimo={TAMANHO_DO_SERVICO / 2} />
               <PecaNoSvg id={sv.peca} x={sx - lado / 2} y={sy - lado / 2} largura={lado} className={estilos.sprite} parada />
               <Rotulo x={sx} y={sy + TAMANHO_DO_SERVICO / 2} gap={13} className={estilos.nomeDaLua}>
@@ -594,21 +644,29 @@ function SedeDaSintetica({
         className={estilos.corpoDoPlaneta}
         role="button"
         tabIndex={0}
-        aria-label={`Sede da Sintetica (${sede.nome}): ${quantos} agentes e a infraestrutura. ${focado ? 'Mostrar todos' : 'Focar'}`}
-        onClick={() => aoFocar(focado ? null : sede.chave)}
+        aria-label={`Sede da Sintetica (${sede.nome}): ${quantos} agentes e a infraestrutura. Abrir no painel`}
+        onClick={() => aoFocar(sede.chave)}
         onMouseEnter={() => aoSobrevoarSede(sede.chave)}
-        onMouseLeave={() => aoSobrevoarSede(null)}
-        onFocus={() => aoSobrevoarSede(sede.chave)}
-        onBlur={() => aoSobrevoarSede(null)}
+        onMouseMove={cartao.onMouseMove}
+        onMouseLeave={() => {
+          aoSobrevoarSede(null);
+          cartao.onMouseLeave();
+        }}
+        onFocus={(e) => {
+          aoSobrevoarSede(sede.chave);
+          cartao.onFocus(e);
+        }}
+        onBlur={() => {
+          aoSobrevoarSede(null);
+          cartao.onBlur();
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            aoFocar(focado ? null : sede.chave);
+            aoFocar(sede.chave);
           }
         }}
       >
-        <title>{`Sede da Sintetica · ${sede.nome} · ${quantos} agentes
-${sede.porque}`}</title>
         <AreaDeToque minimo={sede.tamanho / 2} />
         {sede.ativo || focado ? <circle r={sede.tamanho / 2 + 8} className={estilos.halo} /> : null}
         <PecaNoSvg id="sede-sintetica" x={-sede.tamanho / OCUPA / 2} y={-sede.tamanho / OCUPA / 2} largura={sede.tamanho / OCUPA} parada={!focado && !sede.ativo} />
@@ -787,6 +845,13 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
 
   const [planetaSobrevoado, setPlanetaSobrevoado] = useState<string | null>(null);
   const ultimoSomDeZoom = useRef(0);
+  // a seção aberta no painel (corpo `secoes/<projeto>--<seção>`): abre e fecha sem mexer na câmera
+  const [secaoAberta, setSecaoAberta] = useState<string | null>(null);
+  // o painel do planeta de perto que a pessoa fechou (não volta sozinho enquanto ela segue no mesmo planeta)
+  const [painelFechado, setPainelFechado] = useState<string | null>(null);
+  // o cartão de quem é dos corpos que não são agentes (CartaoDoCorpo)
+  const [corpoSob, setCorpoSob] = useState<{ chave: string; pos: { x: number; y: number }; conteudo?: ConteudoDoCartao } | null>(null);
+  const esperaDoCorpo = useRef(0);
 
   // G6: Cartão flutuante (fixo = escolhido no toque, com o botão de conversar)
   const [cartaoAtivo, setCartaoAtivo] = useState<{ a: AgenteDaFrota; pos: { x: number; y: number }; fixo?: boolean } | null>(null);
@@ -976,7 +1041,83 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       ...(s.especialistas ?? []).filter((e) => e.slug !== 'spider').map((e) => ({ id: `esp-${e.slug}`, x: e.x, y: e.y, preso: temPreso(e.luas) })),
     ];
   }, [spiderNoCinturao, teiaDoSpider, s]);
-  const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
+  // as aranhas do Spider (frente 6 da galáxia viva): uma por caso aberto, pelo módulo comum que o mapa da /spider também usa
+  const casosDoSpider = useCasosDoSpider(true);
+  const planetaPorChaveDaGalaxia = useMemo(() => new Map(s.planetas.map((p) => [p.chave, p])), [s.planetas]);
+  const corpoDoAgenteNaGalaxia = useMemo(() => {
+    const m = new Map<string, { x: number; y: number; r: number; nome: string; projeto: Planeta | null }>();
+    const pendura = (luas: Lua[], corpo: { x: number; y: number; tamanho: number; nome: string }, projeto: Planeta | null) => {
+      for (const l of todosOsCorpos(luas)) if (!m.has(l.a.slug)) m.set(l.a.slug, { x: corpo.x, y: corpo.y, r: corpo.tamanho / 2, nome: corpo.nome, projeto });
+    };
+    for (const c of s.comandos) {
+      m.set(c.a.slug, { x: c.x, y: c.y, r: c.tamanho / 2, nome: c.a.nome, projeto: null });
+      pendura(c.luas, { ...c, nome: c.a.nome }, null);
+    }
+    for (const p of s.planetas) pendura(p.luas, p, p);
+    for (const e of s.especialistas ?? []) {
+      if (!m.has(e.slug)) m.set(e.slug, { x: e.x, y: e.y, r: e.tamanho / 2, nome: e.nome, projeto: null });
+      pendura(e.luas, e, null);
+    }
+    if (s.sede) pendura(s.sede.luas, s.sede, null);
+    return m;
+  }, [s]);
+  const tripulacaoDoSpider = useMemo(
+    () =>
+      tripulacao(casosDoSpider, {
+        agentes: new Set([...corpoDoAgenteNaGalaxia.keys()]),
+        projetos: new Set(s.planetas.map((p) => p.chave)),
+        servicos: new Set(SERVICOS.map((sv) => sv.id)),
+      }),
+    [casosDoSpider, corpoDoAgenteNaGalaxia, s.planetas],
+  );
+  // a borda que se vê: a arte de cada corpo ocupa ~80% da caixa dela (o resto é halo e folga); a aranha pousa nessa borda
+  const BORDA_DA_PECA = 0.8;
+  const destinoDaAranha = useCallback(
+    (a: AranhaDoCaso): DestinoDaAranha | null => {
+      const visto = (d: DestinoDaAranha): DestinoDaAranha => ({ ...d, r: d.r * BORDA_DA_PECA });
+      const naSecao = (p: Planeta, secao: string | null) => {
+        const b = secao ? (p.secoes ?? []).find((x) => x.s.slug === secao || x.s.slug.endsWith(`/${secao}`)) : undefined;
+        return b ? { x: p.x + b.x, y: p.y + b.y, r: Math.max(8, b.tamanho / 2), nome: `${p.nome} · ${b.s.nome}` } : visto({ x: p.x, y: p.y, r: p.tamanho / 2, nome: p.nome });
+      };
+      const alvo = a.alvo;
+      if (alvo.tipo === 'agente') {
+        const c = corpoDoAgenteNaGalaxia.get(alvo.slug);
+        if (!c) return null;
+        // o agente age numa seção agora (execução real, hook da frente 3): a aranha desce até essa seção
+        const ac = acoes.get(alvo.slug);
+        const p = ac ? planetaPorChaveDaGalaxia.get(ac.projeto) : c.projeto;
+        if (ac && p) return naSecao(p, ac.secao);
+        return visto({ x: c.x, y: c.y, r: c.r, nome: c.nome });
+      }
+      if (alvo.tipo === 'projeto') {
+        const p = planetaPorChaveDaGalaxia.get(alvo.slug);
+        return p ? naSecao(p, alvo.secao) : null;
+      }
+      if (alvo.tipo === 'servico' && s.sede) {
+        const sv = posicaoDosServicos(s.sede).find((x) => x.servico.id === alvo.id);
+        return sv ? visto({ x: sv.x, y: sv.y, r: TAMANHO_DO_SERVICO / 2, nome: sv.servico.nome }) : null;
+      }
+      if (alvo.tipo === 'sede' && s.sede) return visto({ x: s.sede.x, y: s.sede.y, r: s.sede.tamanho / 2, nome: s.sede.nome });
+      return visto({ x: CX, y: CY, r: 95, nome: 'Vega' });
+    },
+    [corpoDoAgenteNaGalaxia, acoes, planetaPorChaveDaGalaxia, s, CX, CY],
+  );
+  const corposDaRonda = useMemo(
+    () => [
+      ...s.comandos.map((c) => ({ id: c.a.nome, x: c.x, y: c.y, r: c.tamanho / 2 })),
+      ...s.planetas.map((p) => ({ id: p.nome, x: p.x, y: p.y, r: p.tamanho / 2 })),
+      ...(s.sede ? [{ id: s.sede.nome, x: s.sede.x, y: s.sede.y, r: s.sede.tamanho / 2 }] : []),
+      ...(s.especialistas ?? []).filter((e) => e.slug !== 'spider').map((e) => ({ id: e.nome, x: e.x, y: e.y, r: e.tamanho / 2 })),
+    ],
+    [s],
+  );
+  const rondaDoSpiderEm = teiaDoSpider?.ronda?.em ? Date.parse(teiaDoSpider.ronda.em) : null;
+  const abrirAranhaNoMapa = useCallback((a: AranhaDoCaso | null) => {
+    tocarSom('spiderEscolher');
+    const foco = a && (a.alvo.tipo === 'agente' || a.alvo.tipo === 'projeto') ? a.alvo.slug : 'spider';
+    void viajar({ de: 'galaxia', para: 'spider', foco });
+  }, []);
+  const planetaPorChave =useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
   // as rotas de doca a doca (rotas.ts): estações do Vega e sede até o porto orbital de cada planeta com tráfego
   const { rotas, portos, emissores } = useMemo(() => {
     const emissores: Emissor[] = s.estacoes.map((e) => ({ id: e.id, x: e.x, y: e.y, raio: 36, destinos: e.destinos }));
@@ -1101,21 +1242,55 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     [corpoDoDado, irPara, aplicar],
   );
 
-  // Zoom no planeta focado
+  // Foco no planeta: abre o painel do projeto. A câmera só chega perto quando está longe; já de perto (na superfície, numa
+  // seção) ela fica onde está. Gabriel, 31/10: "E não tirar o zoom, uai". null = ver todos (a câmera volta ao sistema).
   const focarPlaneta = useCallback(
-    (chave: string | null) => {
-      tocarSom(chave ? 'aproximar' : 'afastar');
-      setFoco(chave);
+    (chave: string | null, voar = false) => {
       setCartaoAtivo(null);
+      setSecaoAberta(null);
+      setPainelFechado(null);
       if (!chave) {
+        tocarSom('afastar');
+        setFoco(null);
         irPara(fitRef.current);
         return;
       }
+      setFoco(chave);
       const p = planetaPorChave.get(chave);
-      if (p) irPara(camaraDoCorpo(p.x, p.y, Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 46, true));
+      if (!p) return;
+      const alvo = camaraDoCorpo(p.x, p.y, Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 46, true);
+      const atual = alvoRef.current ?? camRef.current;
+      if (!voar && atual.zoom >= alvo.zoom * 0.98) {
+        tocarSom('selecao');
+        return;
+      }
+      tocarSom('aproximar');
+      irPara(alvo);
     },
     [planetaPorChave, irPara, camaraDoCorpo],
   );
+
+  // Fechar o painel (X, Esc): solta o foco e a seção; a câmera fica onde está
+  const fecharPainel = useCallback(
+    (chaveDoPainel: string | null) => {
+      tocarSom('selecao');
+      setFoco(null);
+      setSecaoAberta(null);
+      setPainelFechado(chaveDoPainel);
+    },
+    [],
+  );
+
+  // Clique numa seção dentro do planeta: abre o painel dela, com o projeto em foco, sem mexer na câmera
+  const abrirSecao = useCallback((b: SecaoNoPlaneta, chave: string) => {
+    tocarSom('selecao');
+    window.clearTimeout(esperaDoCorpo.current);
+    setCorpoSob(null);
+    setCartaoAtivo(null);
+    setPainelFechado(null);
+    setFoco(chave);
+    setSecaoAberta(b.corpo);
+  }, []);
 
   const zoomBotao = useCallback(
     (fator: number) => {
@@ -1131,6 +1306,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   const resetarVisao = useCallback(() => {
     setFoco(null);
     setCartaoAtivo(null);
+    setSecaoAberta(null);
+    setPainelFechado(null);
     irPara(fitRef.current);
     mexeu.current = false;
   }, [irPara]);
@@ -1139,7 +1316,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     (a: Achado) => {
       tocarSom('selecao');
       if (a.foco && planetaPorChave.has(a.foco)) {
-        focarPlaneta(a.foco);
+        focarPlaneta(a.foco, true);
         return;
       }
       setFoco(null);
@@ -1240,6 +1417,11 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     if (proximo === 'sede') return sedeP;
     return proximo.startsWith('projeto:') ? planetaPorChave.get(proximo.slice('projeto:'.length)) ?? null : null;
   }, [proximo, sedeP, planetaPorChave]);
+  // o painel do lado: o projeto em foco; sem foco, o planeta de perto (até a pessoa fechar o painel dele)
+  const painelDoPlaneta = planetaFocado ?? (planetaProximo && painelFechado !== planetaProximo.chave ? planetaProximo : null);
+  useEffect(() => {
+    if (painelFechado && planetaProximo?.chave !== painelFechado) setPainelFechado(null);
+  }, [planetaProximo, painelFechado]);
   const agenteDoProximo = useMemo<AgenteDaFrota | null>(() => {
     if (!proximo) return null;
     if (proximo.startsWith('diretor:')) return s.comandos.find((c) => `diretor:${c.a.slug}` === proximo)?.a ?? null;
@@ -1407,12 +1589,13 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       if (e.key !== 'Escape') return;
       if (nave) setNave(null);
       else if (cartaoAtivo?.fixo) setCartaoAtivo(null);
-      else if (foco) focarPlaneta(null);
+      else if (secaoAberta) setSecaoAberta(null);
+      else if (painelDoPlaneta) fecharPainel(painelDoPlaneta.chave);
       else if (cheia) setCheia(false);
     };
     window.addEventListener('keydown', aoTeclarEsc);
     return () => window.removeEventListener('keydown', aoTeclarEsc);
-  }, [cartaoAtivo, foco, focarPlaneta, nave, cheia]);
+  }, [cartaoAtivo, secaoAberta, painelDoPlaneta, fecharPainel, nave, cheia]);
 
   // tela cheia: a página não rola por trás
   useEffect(() => {
@@ -1455,6 +1638,77 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     esperaDoCartao.current = window.setTimeout(() => setCartaoAtivo((atual) => (atual?.fixo ? atual : null)), 260);
   }, [sairDaVoz]);
   useEffect(() => () => window.clearTimeout(esperaDoCartao.current), []);
+
+  // O cartão dos corpos (planeta, sede, seção, nave, estação, serviço): abre no ponto em que o mouse entrou e só muda quando
+  // o corpo muda (o mouse andando por cima não renderiza a galáxia de novo); some com uma pequena espera, para não piscar
+  // ao passar de uma seção para o chão do planeta.
+  const mostrarCorpo = useCallback((chave: string, e: { clientX: number; clientY: number }, conteudo?: ConteudoDoCartao) => {
+    if (!containerRef.current) return;
+    window.clearTimeout(esperaDoCorpo.current);
+    const rect = containerRef.current.getBoundingClientRect();
+    setCorpoSob((atual) => (atual?.chave === chave ? atual : { chave, conteudo, pos: { x: e.clientX - rect.left, y: e.clientY - rect.top } }));
+  }, []);
+  const esconderCorpo = useCallback(() => {
+    window.clearTimeout(esperaDoCorpo.current);
+    esperaDoCorpo.current = window.setTimeout(() => setCorpoSob(null), 140);
+  }, []);
+  useEffect(() => () => window.clearTimeout(esperaDoCorpo.current), []);
+  const eventosDosCorpos = useMemo(() => ({ mostrar: mostrarCorpo, esconder: esconderCorpo }), [mostrarCorpo, esconderCorpo]);
+  const acoesDasSecoes = useMemo<AcoesDasSecoes>(
+    () => ({
+      aberta: secaoAberta,
+      aoAbrir: abrirSecao,
+      aoSobrevoar: (b, _chave, e) => mostrarCorpo(`secao:${b.corpo}`, e),
+      aoSair: esconderCorpo,
+    }),
+    [secaoAberta, abrirSecao, mostrarCorpo, esconderCorpo],
+  );
+  const conteudoDoCorpo = useMemo<ConteudoDoCartao | null>(() => {
+    if (!corpoSob) return null;
+    if (corpoSob.conteudo) return corpoSob.conteudo;
+    const k = corpoSob.chave;
+    const depois = (prefixo: string) => k.slice(prefixo.length);
+    if (k.startsWith('secao:')) {
+      const corpo = depois('secao:');
+      for (const p of [...planetaPorChave.values()]) {
+        const b = p.secoes?.find((x) => x.corpo === corpo);
+        if (b) return cartaoDaSecao(b, p.nome, frota.agentes);
+      }
+      return null;
+    }
+    if (k.startsWith('planeta:')) {
+      const p = planetaPorChave.get(depois('planeta:'));
+      const projeto = p ? frota.projetos.find((x) => x.slug === p.chave) : null;
+      return p ? cartaoDoPlaneta(p, projeto?.tipo ? NOME_DO_TIPO_DO_PROJETO[projeto.tipo] ?? null : null) : null;
+    }
+    if (k === 'sede') return s.sede ? cartaoDaSede(s.sede) : null;
+    if (k.startsWith('nave:')) {
+      const p = planetaPorChave.get(depois('nave:'));
+      return p ? cartaoDaNave(p) : null;
+    }
+    if (k.startsWith('vega:')) {
+      const e = s.estacoes.find((x) => x.id === depois('vega:'));
+      return e ? cartaoDaEstacaoDoVega(e, (c) => planetaPorChave.get(c)?.nome ?? c) : null;
+    }
+    if (k === 'sol') return cartaoDoSol(frota.agentes);
+    if (k.startsWith('acao:')) {
+      const ac = acoes.get(depois('acao:'));
+      if (!ac) return null;
+      const p = planetaPorChave.get(ac.projeto);
+      const secao = ac.secao ? p?.secoes?.find((b) => b.s.slug === ac.secao)?.s.nome ?? ac.secao : null;
+      const a = frotaDaGalaxia.agentes.find((x) => x.slug === ac.slug) ?? null;
+      return cartaoDoAgenteEmAcao(ac, a, VERBO[ac.gesto], p?.nome ?? ac.projeto, secao);
+    }
+    if (k.startsWith('especialista:')) {
+      const e = (s.especialistas ?? []).find((x) => x.slug === depois('especialista:'));
+      return e ? cartaoDoEspecialista(e) : null;
+    }
+    if (k.startsWith('servico:')) {
+      const sv = SERVICOS.find((x) => x.id === depois('servico:'));
+      return sv ? cartaoDoServico(sv, conexoes?.get(sv.conexao)) : null;
+    }
+    return null;
+  }, [corpoSob, planetaPorChave, frota, frotaDaGalaxia, acoes, s, conexoes]);
 
   // Toque: o primeiro toque num corpo mostra quem é; o segundo (no mesmo) abre a conversa
   const aoEscolher = useCallback(
@@ -1597,6 +1851,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
           }}
         />
         <NivelDeDetalheContexto.Provider value={nivelDeDetalhe}>
+          <CartaoDosCorpos.Provider value={eventosDosCorpos}>
+          <SecoesContexto.Provider value={acoesDasSecoes}>
           <svg
             ref={svgRef}
             data-sem-som
@@ -1652,7 +1908,6 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
                   data-destaque={emDestaque === r.planeta.chave}
                   data-fluxo={r.planeta.fluxo ?? undefined}
                 >
-                  <title>{r.planeta.fluxo === 'volta' ? `${r.planeta.nome} → Vega: resultado voltando` : `Vega → ${r.planeta.nome}: pedido indo`}</title>
                   <path d={`M ${r.de.x} ${r.de.y} Q ${r.meio.x} ${r.meio.y} ${r.para.x} ${r.para.y}`} />
                 </g>
               ))}
@@ -1675,8 +1930,14 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
                     abrirVega();
                   }
                 }}
+                onMouseMove={(e) => mostrarCorpo('sol', e)}
+                onMouseLeave={esconderCorpo}
+                onFocus={(e) => {
+                  const q = e.currentTarget.getBoundingClientRect();
+                  mostrarCorpo('sol', { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 });
+                }}
+                onBlur={esconderCorpo}
               >
-                <title>Vega · cérebro do painel</title>
                 <PecaNoSvg id="sol" x={CX - 95} y={CY - 95} largura={190} className={estilos.videoLoop} />
                 <Rotulo x={CX} y={CY + 95} gap={20} className={estilos.nomeDoSol}>
                   Vega
@@ -1686,9 +1947,25 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
               {/* Estações de comando do Vega com loop de vídeo (G3) */}
               {/* (a máscara do Vega já está no núcleo da peça do GPT) */}
               {s.estacoes.map((e) => (
-                <g key={e.id} transform={`translate(${e.x} ${e.y})`} className={estilos.estacaoDoVega} data-id={e.id} onMouseEnter={() => vozDoCorpo(e.id, 'pairarVega')} onMouseLeave={sairDaVoz}>
-                  <title>{`Estação de comando do Vega · naves para ${e.destinos.length} planeta${e.destinos.length === 1 ? '' : 's'}
-${e.porque}`}</title>
+                <g
+                  key={e.id}
+                  transform={`translate(${e.x} ${e.y})`}
+                  className={estilos.estacaoDoVega}
+                  data-id={e.id}
+                  tabIndex={0}
+                  aria-label={`Estação de comando do Vega: naves para ${e.destinos.length} planeta${e.destinos.length === 1 ? '' : 's'}`}
+                  onMouseEnter={() => vozDoCorpo(e.id, 'pairarVega')}
+                  onMouseMove={(ev) => mostrarCorpo(`vega:${e.id}`, ev)}
+                  onMouseLeave={() => {
+                    sairDaVoz();
+                    esconderCorpo();
+                  }}
+                  onFocus={(ev) => {
+                    const q = ev.currentTarget.getBoundingClientRect();
+                    mostrarCorpo(`vega:${e.id}`, { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 });
+                  }}
+                  onBlur={esconderCorpo}
+                >
                   <PecaNoSvg id="estacao-vega" x={-46} y={-46} largura={92} className={estilos.videoLoop} />
                   <Rotulo y={46} gap={14} className={estilos.nomeDaEstacao}>
                     Estação do Vega
@@ -1754,7 +2031,7 @@ ${e.porque}`}</title>
                     narrativa={e.narrativa}
                     estado={estadoDoSpider}
                     apagado={foco !== null}
-                    aoAbrir={() => setTeiaAberta(true)}
+                    aoAbrir={() => abrirAranhaNoMapa(null)}
                     aoSobrevoar={() => vozDoCorpo('spider', 'spiderPairar')}
                     aoSair={sairDaVoz}
                   />
@@ -1804,6 +2081,21 @@ ${e.porque}`}</title>
                 />
               ))}
 
+              {/* As aranhas do Spider: da estação, pelo fio de teia, até o corpo de cada caso aberto; a ronda e a casa delas */}
+              {spiderNoCinturao ? (
+                <g className={estilos.camadaTeia}>
+                  <AranhasDaGalaxia
+                    estacao={spiderNoCinturao}
+                    trip={tripulacaoDoSpider}
+                    destino={destinoDaAranha}
+                    corposDaRonda={corposDaRonda}
+                    rondaEm={rondaDoSpiderEm}
+                    apagado={foco !== null}
+                    aoAbrir={abrirAranhaNoMapa}
+                  />
+                </g>
+              ) : null}
+
               {/* A rota de cada especialista até o planeta onde a execução dele age (Distilla → IOCUS) */}
               <RotasDosEspecialistas acoes={acoes} especialistas={s.especialistas} planetas={s.planetas} />
 
@@ -1846,9 +2138,20 @@ ${e.porque}`}</title>
                       tabIndex={0}
                       aria-label={`Nave da rota ${r.planeta.nome}: ouvir a conversa`}
                       onMouseEnter={() => setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }))}
-                      onMouseLeave={() => setNave((n) => (n?.fixa ? n : null))}
-                      onFocus={() => setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }))}
-                      onBlur={() => setNave((n) => (n?.fixa ? n : null))}
+                      onMouseMove={(ev) => mostrarCorpo(`nave:${d}`, ev)}
+                      onMouseLeave={() => {
+                        setNave((n) => (n?.fixa ? n : null));
+                        esconderCorpo();
+                      }}
+                      onFocus={(ev) => {
+                        setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }));
+                        const q = ev.currentTarget.getBoundingClientRect();
+                        mostrarCorpo(`nave:${d}`, { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 });
+                      }}
+                      onBlur={() => {
+                        setNave((n) => (n?.fixa ? n : null));
+                        esconderCorpo();
+                      }}
                       onClick={(ev) => {
                         ev.stopPropagation();
                         if (arrastou.current) return;
@@ -1866,6 +2169,8 @@ ${e.porque}`}</title>
               })}
             </g>
           </svg>
+          </SecoesContexto.Provider>
+          </CartaoDosCorpos.Provider>
         </NivelDeDetalheContexto.Provider>
 
         {/* Controles: tudo em grupos que recolhem (o estado fica lembrado) */}
@@ -1949,7 +2254,22 @@ ${e.porque}`}</title>
         </div>
 
         {/* G5: Painel lateral quando um planeta está focado */}
-        {planetaFocado ?? planetaProximo ? <PainelLateralDoProjeto planeta={(planetaFocado ?? planetaProximo)!} frota={frota} aoFechar={() => focarPlaneta(null)} /> : null}
+        {painelDoPlaneta ? (
+          <PainelLateralDoProjeto
+            planeta={painelDoPlaneta}
+            frota={frota}
+            aoFechar={() => fecharPainel(painelDoPlaneta.chave)}
+            secao={secaoAberta}
+            aoAbrirSecao={(corpo) => {
+              tocarSom('selecao');
+              if (corpo) setFoco(painelDoPlaneta.chave);
+              setSecaoAberta(corpo);
+            }}
+          />
+        ) : null}
+
+        {/* O cartão de quem é dos corpos que não são agentes (o do agente tem a vez quando os dois estão abertos) */}
+        {conteudoDoCorpo && corpoSob && !cartaoAtivo ? <CartaoDoCorpo conteudo={conteudoDoCorpo} posicao={corpoSob.pos} containerRef={containerRef} /> : null}
 
         {/* G6: Cartão flutuante ao passar o mouse numa lua ou estação */}
         {cartaoAtivo ? (

@@ -179,6 +179,8 @@ test('frota: alvo, gesto e relato do pedido na galáxia', async () => {
   const pedido = { id: 'p-1', agente: 'distilla', titulo: 'Admin', tentativas: 1, ref: { projeto: 'iocus', secao: 'admin', secao_nome: 'Admin' } };
   assert.deepEqual(alvoDoPedido(pedido), { projeto: 'iocus', secao: 'admin', secaoNome: 'Admin' });
   assert.equal(alvoDoPedido({ ref: { projeto: 'IOCUS!' } }).projeto, null);
+  assert.deepEqual(alvoDoPedido({ ref: { tipo: 'plano', corpo: 'secoes/k2con--sistema-de-parcerias' } }), { projeto: 'k2con', secao: 'sistema-de-parcerias', secaoNome: null });
+  assert.deepEqual(alvoDoPedido({ ref: { tipo: 'front', branch: 'vps/tri-pilula' } }), { projeto: null, secao: null, secaoNome: null });
   assert.equal(slugNaFrota(pedido, 'iocus'), 'vps-distilla-iocus');
   assert.equal(gestoDasMudancas([]), 'repensar');
   assert.equal(gestoDasMudancas(['admin/src/app.css', 'admin/tailwind.config.ts']), 'pintar');
@@ -199,4 +201,18 @@ test('frota: alvo, gesto e relato do pedido na galáxia', async () => {
   assert.equal(chamadas.at(-1).p.type, 'run_ended');
   assert.equal(chamadas.at(-1).p.summary, 'Concluído: Admin');
   assert.equal(await r.relatar({ ...pedido, ref: {} }, 'progress', {}), false);
+});
+
+test('frota: relato tenta de novo quando o RPC falha e registra a falha final', async () => {
+  const { criarRelato } = await import('../src/frota.mjs');
+  const pedido = { id: 'p-9', agente: 'distilla', titulo: 'Admin', tentativas: 1, ref: { projeto: 'iocus', secao: 'admin' } };
+  let n = 0;
+  const instavel = async () => { n += 1; if (n === 1) throw new Error('timeout'); return { ok: true, text: async () => '' }; };
+  const r = criarRelato({ supabaseUrl: 'https://x', supabaseChave: 'k' }, instavel, { esperaMs: 1 });
+  assert.equal(await r.relatar(pedido, 'run_ended', { resumo: 'fim' }), true);
+  assert.equal(n, 2);
+  const logs = [];
+  const morto = criarRelato({ supabaseUrl: 'https://x', supabaseChave: 'k' }, async () => { throw new Error('caiu'); }, { esperaMs: 1, log: (m) => logs.push(m) });
+  assert.equal(await morto.relatar(pedido, 'run_ended', { resumo: 'fim' }), false);
+  assert.match(logs[0], /run_ended p-9.*caiu/);
 });

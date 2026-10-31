@@ -220,6 +220,7 @@ async fn computacao(
 /// A teia do Spider: nós, fios e estado (`painel.spider_teia`). `horas` limita a janela dos fios (1 a 168, padrão 24).
 async fn teia_do_spider(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
     let horas = q.get("horas").and_then(|h| h.trim().parse::<i32>().ok()).unwrap_or(24).clamp(1, 168);
+    // o cache fica no banco (`painel.cache_leve`, 20261031234000): spider_teia caiu de 1,6 s para ~20 ms
     let mut teia = sqlx::query_scalar::<_, Value>("SELECT painel.spider_teia($1::int)")
         .bind(horas)
         .fetch_one(&state.pool)
@@ -387,11 +388,13 @@ async fn spider_conversa(
         d => d,
     };
     let titulo: String = titulo.chars().take(120).collect();
-    // Achado que pede o repositório: vai para a fila da VPS (Claude Code na assinatura), não para a API.
-    if let Some(repo) = corpo.get("repo").and_then(Value::as_str).filter(|r| !r.is_empty()) {
-        let v = super::vps::enfileirar(&state, json!({ "agente": "spider", "titulo": titulo, "prompt": pedido, "repo": repo, "pedido_por": "spider" })).await?;
-        return Ok((StatusCode::CREATED, Json(json!({ "pedido_id": v["id"], "fila": "vps" }))));
-    }
-    let thread = crate::rotinas::disparar_conversa_com(&state, &titulo, descricao, pedido, None, Some(json!({ "esforco": "medium" }))).await?;
-    Ok((StatusCode::CREATED, Json(json!({ "thread_id": thread }))))
+    // Tudo do Spider vai para a fila da VPS (Claude Code na assinatura, custo 0), nunca para o chat do Vega na API
+    // (Gabriel, 31/10). Sem `repo`, vale o repositório da Sintetica.
+    let _ = descricao;
+    let repo = corpo.get("repo").and_then(Value::as_str).filter(|r| !r.is_empty()).unwrap_or("sintetica");
+    let v = super::vps::enfileirar(&state, json!({
+        "agente": "spider", "titulo": titulo, "prompt": pedido, "repo": repo, "pedido_por": "spider",
+        "ref": { "tipo": "plano", "frente": "spider:conversa" },
+    })).await?;
+    Ok((StatusCode::CREATED, Json(json!({ "pedido_id": v["id"], "fila": "vps" }))))
 }

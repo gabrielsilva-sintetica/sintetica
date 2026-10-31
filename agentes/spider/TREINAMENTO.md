@@ -66,6 +66,7 @@ Copiar só a pasta `cli` para fora do repositório dá falso negativo: `schema n
 | `node --test test/` quebra com `Cannot find module '.../test'` no Node 24 | pasta como argumento é tratada como módulo | `node --test` sem argumento (descobre `test/`) ou o padrão `"test/**/*.test.ts"` (31/10, caça a bugs) |
 | Prompt do Vega com dois itens "14." | item acrescentado sem renumerar (`papeis.ts`, MANAGER) | auditoria de prompts do Spider (`prompt_numeracao`); conserto proposto na branch `spider/prompt-numeracao-*`; mudar o system esfria o cache uma vez: aplicar em lote com outras mudanças de prompt (31/10) |
 | Conversa fria depois de deploys em rajada | o boot muda `ferramentas_sha`, `base_sha` ou o `cache_ttl` (a VPS estava em "5m") | checagem `cache-do-agente` lê `agente_no_ar` do journal e atribui a causa; deploys do agente: um por hora, em lote (31/10) |
+| Painel cancelando consultas por tempo, "max clients reached in session mode" | pooler do Supabase em modo sessão (15 vagas) lotado: painel-api do Fly e da VPS com até 20 conexões cada e o mapa do Spider (`spider_teia`, 1,6 s, até 44 s) em rajada | checagem `pool-do-banco` (`painel.saude_conexoes`); leituras pesadas em `painel.cache_leve` (teia 20 ms); painel-api com 6 conexões por instância. O modo transação (6543) quebra os comandos preparados do sqlx (500 em 31/10): não ligar sem trocar isso |
 | Vega, Distilla, Edwin ou bot lendo repositório com o próprio modelo | leitura direta do GitHub ou clone e varredura no chat | checagem `repo-pelo-cursor` (`painel.repo_pelo_cursor_uso`) e orientação `repositorio-pelo-cloud-cursor`: o caminho é `repo_pelo_cursor` ou o Origin (regra do Gabriel, 31/10) |
 | Cloud Agent do Cursor responde sobre uma versão velha do repositório | a VM nasce do snapshot do ambiente do Cursor | começar o pedido com `git fetch origin <ref> && git checkout --detach FETCH_HEAD` (já feito em `repo_pelo_cursor`, 31/10) |
 | Caso do Spider abre conversa de API toda vez que repete | o ciclo da painel-api abre conversa para todo caso com 2 repetições | achado que o Spider conserta na VPS usa `conserto = 'spider-vps'` (a migration 365000 tira esses casos do filtro): o conserto vai pelo Claude Code da VPS, não pela API (31/10) |
@@ -166,6 +167,8 @@ Medir o efeito dentro de transação desfeita na VPS: arquivo `.sql` com `begin;
 | Testar a linha sem IA (L7) | `maquina-viva teste-sem-modelo`: vista pronta, Real-ESRGAN, alfa, pirâmide publicada e conferida, depois apaga os próprios dados | `ingest_event` devolve `agente_desconhecido` se o evento sai antes do `upsert_hosted_agent` (corrigido em `frota.mjs`) |
 | Um corpo agora | `maquina-viva ciclo --so secoes/<projeto>--<secao>` | o ciclo só percebe (`esperandoLinha` no estado.json) enquanto `fabrica.py` ou `piramide.py` não estão no checkout |
 | Auditar | checagem `maquina-viva.mjs` (ciclo parado há mais de 10 h, corpo com erro, corpo sem família); timer em `servicos-da-vps.mjs`; capacidade `pecas-da-galaxia` | várias ampliações do Real-ESRGAN ao mesmo tempo deixam a carga em 27 nos 8 núcleos: uma por vez |
+
+**Limpeza de finalizados e leitura pelo Cursor (rodada 2, mesma memória).** `maquina-viva limpar --seco` lista o que `painel.frota_arquivar_finalizados` aposentaria (chat ou bot de tarefa parado há mais de 12 h e sem execução aberta; nunca bots centrais nem infraestrutura); sem `--seco` arquiva, sem apagar, e o ciclo faz isso sozinho. Desfazer: `frota_arquivar_finalizados({desfazer:[slug]})`. Armadilha: depois de criar função nova por `psql`, o PostgREST não a vê até `notify pgrst, 'reload schema'`. Armadilha: `psql` direto pode falhar com `EMAXCONNSESSION` (pool de 15); usar RPC pela REST. A máquina lê repositório pelo Cloud Cursor (`src/cursor.mjs`), não por arquivo no contexto. Painel e achados: `docs/integracoes/maquina-viva.md` §4.
 
 ### 7.5 Conferir uma branch do painel com dado real, sem compilar no computador do Gabriel (memória `2026-10-31--claude-code--galaxia-posicoes-conexoes.md`)
 | Passo | Como | Falha conhecida |
@@ -329,3 +332,48 @@ Kit: `agentes/distilla/toolkits/remodelagem-pela-vps/` (orquestrador bash + brie
 - **Receita (`scripts/pecas/fabrica.py tudo <id>`):** vista geral 1:1 → base 4096 → grade 3×3 de recortes quadrados com sobra de 160 px → cada recorte **anexado** à Oficina GPT com o brief de detalhe ("o mesmo recorte, quatro vezes o detalhe, nada muda de lugar") → mescla: baixa frequência da vista (raio lado/512) + alta frequência do detalhe, desvio grande = ladrilho recusado (fica o ESRGAN só daquele recorte), rampa na sobra → alfa `misto` → `piramide.py cortar` → bucket `galaxia-lod`. Várias peças juntas: `fabrica_lote.sh`; a Oficina atende uma imagem por vez (~50 s), então todos os ladrilhos entram na fila de uma vez.
 - **Armadilhas:** com anexo, a Oficina devolve o anexo como `imagem-1` (a gerada é a última); ESRGAN x4 na CPU leva 15–30 min por peça (só onde falta detalhe); alfa por luminância deixa casco grafite translúcido e por inundação enche o miolo do andaime: modo `misto`; processo Python em segundo plano precisa de `-u` para o log aparecer; `pkill -f` com o mesmo texto do comando derruba a própria sessão SSH (rodar por script).
 
+### 7.x Android de verdade na VPS para tela que só falha no celular (31/10; memória `2026-10-31--claude-code--galaxia-toque-android.md`)
+- Quando o desktop (inclusive emulação de celular e toque pelo DevTools) não reproduz, subir o Android 15 em Docker na VPS: `bash scripts/android-na-vps/subir-android.sh 3155` (redroid; sem KVM; binder pelos módulos extras do kernel; teto de 8 GB).
+- Usar o WebView do sistema (`org.chromium.webview_shell`), que é o motor do APK; o Chromium para Android perde a GPU emulada em página pesada.
+- Ligar o modo toque pelo DevTools (`Emulation.setTouchEmulationEnabled`) e arrastar com `adb shell input swipe`; comparar `screencap` (o que o Android mostra) com `Page.captureScreenshot` (o que o navegador pintou). Diferença entre os dois = compositor do Android. O script `scripts/android-na-vps/galaxia-toque.mjs` faz tudo isso.
+- Rodar no Windows do Gabriel nunca: a RAM acaba. Desligar ao fim: `docker stop android-teste`.
+
+### 7.x As aranhas do Spider na tela: caso aberto = aranha fora (31/10; memória `2026-10-31--claude-code--gvi-spiders-na-galaxia.md`)
+- **O que mostra:** cada caso aberto em `painel.spider_casos` é uma aranha, na galáxia (`/`) e no mapa (`/spider`), pelo módulo comum `apps/painel/features/spider/aranhas/`.
+  - Programa que achou o caso = desenho da aranha.
+  - Ação = gesto: em_ia ou proposta de conserto = soldar; alerta = capturar; aviso = inspecionar; info = tecer.
+  - Alvo = corpo.
+  - Caso resolvido = a aranha recolhe o fio e volta.
+- **Check novo no Spider:** se o nome não bater com nenhum padrão de `CHECKS` em `casos.ts`, a aranha sai como Ciclo. Acrescente o prefixo ao programa certo (ex.: `bug_*` é da Caça).
+- **Alvo novo:** `alvoDoCaso` tenta, nesta ordem: agente (slug ou nome de exibição), projeto ou seção, serviço da sede, sede (máquina `srv<n>`, `host:worktree`, checks de máquina, ritual e sondas) e Vega. Alvo que vai para o corpo errado se corrige ali, com teste em `tests/unit/spider-aranhas.test.ts`.
+- **Conferir na tela:** `document.querySelectorAll('[data-fase]')` lista as aranhas da galáxia (`descendo`, `agindo`, `subindo`); o `<title>` de cada uma diz programa, verbo e corpo.
+
+## 9. Nenhum agente abre o Vega; estados reais publicados pelo controle (31/10/2026)
+Orientação do Gabriel no painel: `nenhum-agente-usa-o-vega` ("Nenhum agente usa o agente de novo, isso é referência circular… pode matar todos os créditos de API"). Medido antes do conserto: o Spider abria uma conversa do Vega por caso, 75 turnos de Sonnet e ≈US$5,70 em 20 h (`llm_usage.purpose = 'chat'`, títulos "Spider: …").
+
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Caso que o SQL não resolve | `spider.rs` põe na fila da VPS (`vps_pedido_criar`, agente `spider`, `ref.tipo = plano`, `ref.frente = spider:casos`); o caso fica `em_ia` sem `thread_id` | prompt antigo citava ferramentas do Vega (`ver_frota`): o pedido agora manda usar `a2a` e `psql` com `~/.sintetica/vps-db-direta.env` |
+| `POST /v1/interno/spider/conversa` | sempre enfileira (sem `repo` vale `sintetica`) e devolve `{ "fila": "vps", "pedido_id" }` | quem esperava `thread_id` recebe `pedido_id` |
+| Rotinas, Edwin e qualquer `rotinas::disparar_conversa*` | vão para a fila da VPS; a rotina fica `ok` com "Na fila da VPS: pedido <id>" em `last_error` | `last_thread_id` fica vazio de propósito |
+| Botão do Gabriel (Carteira e CRM) | `rotinas::abrir_conversa_pela_tela` exige o usuário do cookie da sessão; agente, rotina ou chave interna recebem 403 | — |
+| Vigiar | `select purpose, model, count(*), sum(cost_usd) from painel.llm_usage where created_at > now() - interval '24 hours' group by 1,2`: `chat` só pode vir de conversa aberta por pessoa | conversa "Spider: …", "Rotina: …" ou "Edwin → …" nova no chat = regressão |
+
+### 9.1 Ronda do controle: o que publicar e testar a cada 20 min
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Pedidos da fila | estado em `painel.vps_pedidos` (tela `/vps`) e `journalctl --user -u executor-vps`; a execução aparece na galáxia pela §8 | reinício do executor mata o pedido em curso (código 143): liberar o worktree (`git worktree remove`) e reenviar |
+| Integração | `git checkout -B vps/integracao-HHMM origin/main`, merge das `vps/*` testadas, MD em conflito soma os dois lados, código em conflito volta à VPS como pedido de merge; `git grep '^<<<<<<< '` vazio e nenhum `node_modules` no índice | a pasta principal `C:\dev\Sintetica` é compartilhada por vários chats: integrar sempre num worktree próprio |
+| Testes no conjunto | na VPS, worktree destacado em `/srv/sintetica/integracao`: `npm ci`, `npx tsc --noEmit`, `npx vitest run`; API com Postgres descartável (`pgvector/pgvector:pg16`, migrations e `seed.sql`) e `CARGO_TARGET_DIR=/srv/sintetica/target-teste` | sem Postgres de teste os testes da API caem em `PoolTimedOut` |
+| Publicar | push na `main` (Vercel), API da VPS: `git pull` no clone, `cargo build --release`, `systemctl --user restart painel-api`, `/healthz`; Fly: `bash infra/deploy.sh` (builder remoto) e `/healthz` | outro chat pode publicar depois: conferir a rota nova de novo |
+| Cache e frota | cache inteligente do Vega (memória `2026-10-30--claude-code--cache-e-modelos-do-vega.md`) e repositório pelo Cloud Cursor (memória `2026-10-31--claude-code--repositorio-pelo-cloud-cursor.md`, `docs/integracoes/cursor.md`) entram na escolha de quem executa, sempre antes de qualquer API paga | — |
+
+### 7.x Trabalho feito direto no Git aparece na galáxia (31/10; memória `2026-10-31--claude-code--gvi-agentes-visiveis.md`)
+- Sintoma: "não vejo os workers nem o que tá sendo mudado". Causa: chats do Claude Code commitando direto no repositório do cliente não passam pela fila da VPS nem pelo `ingest_event`; a frota não tem execução com seção.
+- Conferir: `python scripts/galaxia/rastros_das_secoes.py --simular --raiz ~/.sintetica/maquina-viva/repos` na VPS (passagens por seção) e o timer `rastros-das-secoes` (`journalctl --user -u rastros-das-secoes`). Seção sem passagem com commit recente no repositório = `repo_paths` errado ou clone parado.
+- Consertar por código: pasta nova no mapa `scripts/galaxia/secoes.json` + varredura; nunca inventar execução.
+### 7.x Clique em parte de um corpo abre o painel dela sem mexer na câmera; cartão de quem é em todo corpo (31/10; memória `2026-10-31--claude-code--gvi-secao-abre-projeto.md`)
+- **Pedido do Gabriel:** "Ao clicar numa seção dentro do planeta tem que mostrar aquele projeto! E não tirar o zoom, uai" e "passo o mouse e não tenho ainda o painel na nossa identidade visual".
+- **Receita:** a parte clicável dentro de um corpo clicável para o evento (`stopPropagation`) e chama a ação dela por contexto (`SecoesContexto`), não por prop atravessando cinco componentes; foco de projeto separado da câmera (o foco só voa quando a câmera está longe; fechar painel e Esc só soltam o foco); o cartão de quem é sai de um estado `{chave, ponto}` que só muda quando o corpo muda (o mouse andando por cima não renderiza a galáxia), com espera de 140 ms para não piscar entre parte e corpo; o conteúdo é montado na hora a partir do dado vivo.
+- **Armadilha:** o painel do browser do app não desenha com a janela da sessão escondida (o `requestAnimationFrame` para e a câmera congela); conferir com Chromium headless do Playwright apontado para o `next dev` local, com o cookie `sintetica_session`. No teste de 375, a roda do mouse precisa de contexto sem `isMobile`.
+- **Código:** `apps/painel/features/agentes/frota/CartaoDoCorpo.tsx`, `EstacoesDoPlaneta.tsx`, `PainelLateralDoProjeto.tsx`; dado `recent_runs` no cartão da seção (migration `20261031250000`).

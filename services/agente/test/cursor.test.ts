@@ -1,7 +1,7 @@
 // Repositório pelo Cloud Cursor (regra do Gabriel, 31/10): ordem das contas, troca de conta quando uma recusa, espera e leitura.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { contasDoCursor, criarAgente, esperar, lerAgente, promptDoAgente, PASSA_PARA_A_PROXIMA } from "../src/tools/cursor.ts";
+import { branchDoPedido, contasDoCursor, criarAgente, esperar, lerAgente, pedirNaVps, promptDoAgente, PASSA_PARA_A_PROXIMA } from "../src/tools/cursor.ts";
 import { obterFerramenta } from "../src/tools/catalog.ts";
 import { NUCLEO_DE_FERRAMENTAS } from "../src/tools/nucleo.ts";
 
@@ -69,11 +69,69 @@ describe("repo pelo Cloud Cursor", () => {
   });
 
   it("as duas ferramentas existem, no núcleo, e o modo alterar não lê como somente leitura", () => {
-    for (const n of ["repo_pelo_cursor", "ver_agente_cursor"]) {
+    for (const n of ["repo_pelo_cursor", "ver_agente_cursor", "achar_no_repo"]) {
       assert.ok(obterFerramenta(n)?.executar, n);
       assert.ok(NUCLEO_DE_FERRAMENTAS.has(n), n);
     }
     assert.doesNotMatch(promptDoAgente("alterar", "x"), /SOMENTE LEITURA/);
-    assert.match(promptDoAgente("alterar", "x", "feat/y"), /git fetch origin feat\/y && git reset --hard FETCH_HEAD/);
+    assert.match(promptDoAgente("alterar", "x", "feat/y", "cursor/z-1"), /git fetch origin feat\/y && git checkout -B cursor\/z-1 FETCH_HEAD/);
+    assert.match(promptDoAgente("alterar", "x", "main", "cursor/z-1"), /se o PEDIDO nomear outra branch/);
+    assert.equal(branchDoPedido("Leitura: Rotas do CRM", "ab12"), "cursor/leitura-rotas-do-crm-ab12");
+  });
+
+  it("usa primeiro um agente livre da VPS (follow-up), depois um da nuvem, nunca os ocupados nem os de outro repositório", async () => {
+    const lista = { items: [
+      { id: "bc-nuvem0001", status: "IDLE", env: { type: "cloud" }, repos: [{ url: "github.com/gabrielsilva-sintetica/sintetica" }] },
+      { id: "bc-ocupado01", status: "RUNNING", env: { type: "machine", name: "vps-sintetica" }, repos: [{ url: "github.com/gabrielsilva-sintetica/sintetica" }] },
+      { id: "bc-front0001", status: "IDLE", env: { type: "machine", name: "vps-frontend" }, repos: [{ url: "github-front/gabrielsilva-sintetica/aprendizado-frontend" }] },
+      { id: "bc-livre0001", status: "IDLE", env: { type: "machine", name: "vps-sintetica" }, repos: [{ url: "github.com/gabrielsilva-sintetica/sintetica" }] },
+    ] };
+    const { f, chamadas } = fetchFalso((u, init) =>
+      init.method === "GET" ? { status: 200, corpo: lista } : { status: 201, corpo: { run: { id: "run-7", status: "CREATING" } } },
+    );
+    const a = await pedirNaVps({ repo: "gabrielsilva-sintetica/sintetica", texto: "t" }, DUAS, f, 0);
+    assert.equal(a?.agente, "bc-livre0001");
+    assert.equal(a?.maquina, "vps-sintetica");
+    assert.equal(a?.conta, "cursor-2");
+    assert.match(chamadas.at(-1)!.url, /\/v1\/agents\/bc-livre0001\/runs$/);
+    const front = await pedirNaVps({ repo: "gabrielsilva-sintetica/aprendizado-frontend", texto: "t" }, DUAS, f, 0);
+    assert.equal(front?.agente, "bc-front0001");
+    const soNuvem = fetchFalso((u, init) =>
+      init.method === "GET" ? { status: 200, corpo: { items: [lista.items[0], lista.items[1]] } } : { status: 201, corpo: { run: { id: "run-8", status: "CREATING" } } },
+    );
+    const n = await pedirNaVps({ repo: "gabrielsilva-sintetica/sintetica", texto: "t" }, DUAS, soNuvem.f, 0);
+    assert.equal(n?.agente, "bc-nuvem0001");
+    assert.equal(n?.maquina, undefined);
+    const nada = fetchFalso(() => ({ status: 200, corpo: { items: [] } }));
+    assert.equal(await pedirNaVps({ repo: "a/b", texto: "t" }, DUAS, nada.f, 0), null);
+  });
+});
+
+describe("registro das execuções do Cloud Cursor", () => {
+  it("grava pela função cursor_execucao_gravar com run, onde, conta e branch; sem Supabase, não faz nada", async () => {
+    const { registrarExecucao } = await import("../src/tools/cursor.ts");
+    const { f, chamadas } = fetchFalso(() => ({ status: 200, corpo: { id: "x" } }));
+    const a = { conta: "cursor-2" as const, agente: "bc-abc12345", run: "run-1", estado: "FINISHED", resultado: "ok", segundos: 9, branches: [{ branch: "cursor/x-1" }], onde: "vps", maquina: "vps-sintetica" };
+    await registrarExecucao(a, { modo: "ler", origem: "painel" }, { A2A_SUPABASE_URL: "https://s.supabase.co/", A2A_SUPABASE_KEY: "k" }, f);
+    assert.match(chamadas[0]!.url, /\/rest\/v1\/rpc\/cursor_execucao_gravar$/);
+    const p = (chamadas[0]!.corpo as { p: Record<string, unknown> }).p;
+    assert.deepEqual([p.run, p.onde, p.conta, p.branch, p.chars_resultado, p.modo], ["run-1", "vps", "cursor-2", "cursor/x-1", 2, "ler"]);
+    const vazio = fetchFalso(() => ({ status: 200, corpo: {} }));
+    await registrarExecucao(a, {}, {}, vazio.f);
+    assert.equal(vazio.chamadas.length, 0);
+  });
+});
+
+describe("índice dos repositórios", () => {
+  it("achar_no_repo consulta repo_achar e o núcleo troca árvore e busca do GitHub pelo índice", async () => {
+    const { acharNoRepo } = await import("../src/tools/indice.ts");
+    const { f, chamadas } = fetchFalso(() => ({ status: 200, corpo: { q: "spider_teia", resultados: [{ caminho: "x.sql" }] } }));
+    const r = (await acharNoRepo({ q: "spider_teia" }, { A2A_SUPABASE_URL: "https://s.supabase.co", A2A_SUPABASE_KEY: "k" }, f)) as { resultados: unknown[] };
+    assert.equal(r.resultados.length, 1);
+    assert.match(chamadas[0]!.url, /\/rest\/v1\/rpc\/repo_achar$/);
+    assert.deepEqual((chamadas[0]!.corpo as { p: { q: string; limite: number } }).p, { q: "spider_teia", limite: 12 });
+    assert.ok(NUCLEO_DE_FERRAMENTAS.has("achar_no_repo"));
+    assert.ok(!NUCLEO_DE_FERRAMENTAS.has("listar_arvore_repo") && !NUCLEO_DE_FERRAMENTAS.has("buscar_no_repo"));
+    assert.ok(obterFerramenta("listar_arvore_repo") && obterFerramenta("buscar_no_repo"), "continuam no catálogo, adiadas");
   });
 });

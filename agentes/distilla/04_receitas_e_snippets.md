@@ -176,7 +176,7 @@ Cada linha cita a memória em `docs/memorias/`. O que é método de fila, banco,
 | Distilla: entrega de peça | download pelo link compartilhado do ChatGPT por script (`scripts/pecas/baixar_link_compartilhado.py`: original em `public_content/enc/<base64>`) | `cargo fmt -p painel-api` reformata arquivo de ninguém: desfazer | `2026-10-30--claude-code--distilla.md` |
 | Transição entre ambientes | `viajar({de,para,foco})` em `lib/viagem/`, dobra em canvas com `tunel.webp` e `moldura.webp`, `ViagemDoShell` com View Transition e prefetch; novo portal chama `viajar` e marca `pronto:true` em `lib/viagem/ambientes.ts` | o navegador de pré-visualização roda a rAF devagar: não é medida de fps | `2026-10-31--claude-code--transicoes-jogo.md` |
 
-**Corpo novo da galáxia sem deploy (máquina viva, 31/10).** Um corpo que nasce de dado novo (seção de projeto, estação de projeto novo) não entra pelo catálogo estático: a máquina da VPS publica a pirâmide no bucket `galaxia-lod` (contrato `docs/integracoes/niveis-de-detalhe.md`) e grava `indice.json`; a tela só precisa desenhar `CorpoEmNiveis corpo="secoes/<projeto>--<secao>"`, que cai no desenho próprio enquanto o manifesto não existe. O brief da peça sai do dado real (metáfora pelo que a seção faz, `services/maquina-viva/src/brief.mjs`) e os outros 7 blocos PromptLens são fixos na família da fábrica. Memória `2026-10-31--claude-code--maquina-viva-galaxia.md`.
+**Corpo novo da galáxia sem deploy (máquina viva, 31/10).** Um corpo que nasce de dado novo (seção de projeto, estação de projeto novo) não entra pelo catálogo estático: a máquina da VPS publica a pirâmide no bucket `galaxia-lod` (contrato `docs/integracoes/niveis-de-detalhe.md`) e grava `indice.json`; a tela só precisa desenhar `CorpoEmNiveis corpo="secoes/<projeto>--<secao>"`, que cai no desenho próprio enquanto o manifesto não existe. O brief da peça sai do dado real (metáfora pelo que a seção faz, `services/maquina-viva/src/brief.mjs`) e os outros 7 blocos PromptLens são fixos na família da fábrica. Memória `2026-10-31--claude-code--maquina-viva-galaxia.md`. O que a seção faz de verdade vem de uma leitura do repositório pelo Cloud Cursor (resumo de até 700 caracteres, em inglês, que entra no SUBJECT), não de arquivos puxados para o prompt. Processo completo: `docs/integracoes/maquina-viva.md`.
 
 ## 15. SVG grande com câmera no celular: o que não pôr no toque
 Lição da galáxia (`GalaxiaDaFrota.tsx`, `PecaVisual.tsx`, `galaxia.module.css`): com `pointer: coarse`, (1) nada de `will-change: transform`
@@ -188,6 +188,9 @@ tudo dentro do SVG, voltando ao soltar. O emulador do desktop não mostra nenhum
 `transform: translate3d(tx,ty,0) scale(s)` (origem `0 0`, `s = zoom/zoomBase`, `t = (centro − x·zoom − s·(centro − xBase·zoomBase))·k`) e só
 gravar a câmera no `<g>` ao soltar; o render do React no meio do gesto usa a câmera do começo; `overflow: hidden` no `<svg>`. É o
 mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
+(5) A causa de fundo, achada no Android de verdade: o Chrome e o WebView do Android decodificam imagem em segundo plano e
+mostram o quadro sem ela; num SVG que muda a cada quadro ela não entra nunca. Todo `<image>` de SVG que se move leva
+`{...DECODIFICAR_NA_HORA}` (`components/pecas/decodificar.ts`, `decoding="sync"`). Conferência: `scripts/android-na-vps/`.
 
 ## 16. Partes reais de um corpo como estruturas vivas no chão (galáxia viva, frente 2; memória `2026-10-31--claude-code--gvi-projetos-dos-planetas.md`)
 Gabriel, 31/10: "tudo dentro do planeta, dentro da estrutura viva da narrativa... ALTO NÍVEL SEMPRE". Nada de selo ou bolinha por cima do corpo.
@@ -207,6 +210,22 @@ python3 scripts/pecas/fabrica.py tudo estacao-x        # vista → ladrilhos →
 - Coesão: baixa frequência da vista + alta frequência do detalhe (`e_mesclar`); recusa o ladrilho que muda a forma.
 - Alfa de estação/nave: modo `misto` (conferir sobre magenta: `conferir-magenta.jpg` na pasta da peça).
 - A tela não muda: o corpo entra pelo manifesto do contrato (`docs/integracoes/niveis-de-detalhe.md`).
+
+## 20. Personagem que age sobre um corpo: fio, gesto e desenho por papel (galáxia viva, frente 6; memória `2026-10-31--claude-code--gvi-spiders-na-galaxia.md`)
+Gabriel, 31/10: "se elas estão interagindo com algo, temos que ver de fato interação!".
+- **Uma fonte para as duas telas:** quem existe, o que faz e onde vêm de um módulo puro (`features/spider/aranhas/`). O canvas do mapa e o SVG da galáxia só desenham, então mostram o mesmo personagem pelo mesmo dado.
+- **Gesto puro e testável:** `gestoNoCorpo(acao, corpo, base, t)` devolve a posição, a direção, a pose e o efeito (lente, costura, tecido, casulo). O efeito é desenhado no corpo, não na aranha: assim a interação aparece no alvo.
+- **Ligação visível:** o fio de teia em vetor (`vector-effect: non-scaling-stroke`) vai da casa até o personagem e o segue enquanto ele anda. O fio diz de onde ele veio e enquanto o caso estiver aberto.
+- **Desenho por papel:** tabela com proporção, cor de destaque e um equipamento que diz a função (olho, antena, lupa, presas, carga, maçarico, anel). A peça raster (tronco) leva o detalhe; as pernas são vetor animado por CSS (`transform-box: view-box` e `transform-origin` em unidades do corpo).
+- **Pousar na borda que se vê:** a arte ocupa ~80% da caixa da peça; use esse raio, senão o personagem flutua.
+- **Custo:** animação contínua só de perto e só para quem está na tela (medição de `getBoundingClientRect` a cada 500 ms). De longe fica um ponto e a luz. Relógio de reserva com `setInterval` para quando `requestAnimationFrame` para.
+
+## 21. Cartão de quem é e painel da parte, sem mexer na câmera (galáxia viva, 31/10; memória `2026-10-31--claude-code--gvi-secao-abre-projeto.md`)
+Visualização com corpos dentro de corpos (seção no planeta, agente na seção):
+- **Nada de `<title>` nativo nem caixa genérica**: um cartão só (`CartaoDoCorpo`) no vidro do painel, com quatro faixas fixas: cabeça (ícone, nome, o que é e de quem é, estado), **Agora** (teal/violeta; "Nada em execução agora" apagado), **Por último** (luz quente `#ffd9a8`, com "há quanto"), porquê e linhas de dado.
+- **Clique na parte** abre o painel dela no mesmo lugar do painel do projeto, com voltar (`ChevronLeft`) e fechar; a câmera não anda. A lista de partes no painel também abre cada uma (botão, não `<details>`).
+- **Rolagem dentro do painel lateral**: filhos com `flex-shrink: 0`, senão as faixas com `-webkit-line-clamp` encolhem até sumir o texto.
+- Ícone por tipo de parte (lucide): admin `LayoutDashboard`, app `Smartphone`, site `Globe`, API `Server`, portal `DoorOpen`, agente `Bot`, pacote `Package`, infra `Cpu`, obra `Construction`.
 
 ## Conceitos do índice
 

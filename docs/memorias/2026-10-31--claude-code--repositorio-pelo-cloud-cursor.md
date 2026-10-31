@@ -17,6 +17,7 @@
 - Critério do aviso do Spider (meu, ajustável): leitura direta maior que pelo Cloud Cursor em 24 h.
 
 ## 3. O que aprendi
+- **Caminho sem saldo (cursor-2):** worker do Cursor na VPS (`agent worker`, "Enable my machines" ligado na conta, CLI logada por `agent login` e sem `CURSOR_API_KEY` no ambiente) + agentes criados na tela + follow-up `POST /v1/agents/{id}/runs`. Criar agente pela API cobra saldo pré-pago, mesmo com `env: {type: "machine", name: "vps-sintetica"}`. `agent -p "& …"` não vai à nuvem.
 - O run do Cloud Agent traz a resposta final em `result` (`GET /v1/agents/{id}/runs/{runId}`); `GET /v1/agents/{id}` dá `latestRunId`. Não existe `/conversation`.
 - Mesmo em modo leitura o Cursor cria um nome de branch `cursor/…` no run; sem commit, nada sobe.
 - **A VM do Cloud Agent nasce do snapshot do ambiente do Cursor e pode estar atrás do GitHub**: leu a main antiga. A ferramenta agora começa com `git fetch origin <ref> && git checkout --detach FETCH_HEAD` (testado: leu a main atual em 26 s).
@@ -35,3 +36,10 @@
 
 ## 6. Ligações
 MD de execução `docs/diario/execucoes/RCC-repo-via-cloud-cursor--MD_EXECUCAO.md`; `docs/integracoes/cursor.md` §7; `[[frota-do-grok]]`, `[[metodo-eficiencia-e-spider]]`.
+
+## 7. Rodadas de otimização (31/10, noite)
+- **Não testar pelo chat do Vega:** orientações `gerente-nao-chama-o-vega` e `nenhum-agente-usa-o-vega`. Medir por `painel.leitura_repo_comparativo`, `painel.cursor_execucoes_resumo`, Cloud Cursor direto e índice.
+- O custo de uma pergunta ao Vega é o número de voltas (cada volta relê a BASE: ~US$ 0,047 com 420 mil caracteres, ~US$ 0,032 com 282 mil).
+- Pool do banco: `painel.cache_leve` nas leituras pesadas (`spider_teia` 1,6 s → 20 ms), painel-api com 6 conexões; o modo transação do pooler quebra o sqlx (comandos preparados): não ligar.
+- Índice: `painel.repo_achar` / `achar_no_repo`, timer `indice-dos-repos` na VPS. BASE: lista `SOB_DEMANDA` em `services/agente/src/base-build.ts`.
+- Origin: codebase `gabriel-silva-sintetica1` na cursor-2 (9 repositórios; o `sintetica` está no Origin da cursor-1).

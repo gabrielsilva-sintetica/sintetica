@@ -243,6 +243,13 @@ export const PECAS = {
     geradoPor: 'gpt',
     loopPor: 'grok-imagine',
   },
+  // as aranhas do Spider (mapa da /spider e galáxia viva, 31/10): o tronco visto de cima, com alfa (Gemini Pro, 2048 px)
+  'aranha-corpo': {
+    id: 'aranha-corpo',
+    descricao: 'Tronco da aranha do Spider visto de cima: placas de aço frio, lentes na cabeça e o núcleo aceso no tórax, sem as pernas (as pernas são vetor)',
+    imagem: `${SP}/mapa/aranha-corpo.webp`,
+    geradoPor: 'gemini',
+  },
   'spider-hero-conserta': {
     id: 'spider-hero-conserta',
     descricao: 'Spider consertando: o arco de solda na ponta do fio solta faíscas âmbar e o núcleo pulsa mais rápido',

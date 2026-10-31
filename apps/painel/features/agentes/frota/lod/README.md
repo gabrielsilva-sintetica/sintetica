@@ -9,6 +9,9 @@ Contrato (formato da pirâmide, manifesto, índice, limiares, corpo novo): `docs
 | `motor.ts` | índice e manifestos (sem deploy), `avisarCamera` (a galáxia chama no `aplicar`), `registrarMedida`/`limiteDaVista` (o maior zoom que os corpos grandes na vista aguentam) |
 | `CorpoEmNiveis.tsx` | o corpo na tela: a peça de sempre por baixo e, quando ela já esticaria, os ladrilhos do nível pedido, só os da vista; `limita={false}` no planeta e na superfície (eles têm o detalhe procedural); `ladrilhos={false}` só mede (o loop em vídeo ainda toca) |
 
+## Achados
+- Todo `<image>` que a câmera move leva `{...DECODIFICAR_NA_HORA}` (`components/pecas/decodificar.ts`, `decoding="sync"`): sem isso o Chrome e o WebView do Android 15 mostram o quadro sem a imagem depois do arraste (chat Galáxia no celular, `877c50d`).
+
 ## Conexões
 - `components/pecas/PecaVisual.tsx`: `PecaNoSvg` usa o `Corpo` do `NivelDeDetalheContexto` (sem ele, fora da galáxia, nada muda).
 - `GalaxiaDaFrota.tsx`: põe `Corpo: CorpoEmNiveis` no contexto, chama `avisarCamera` e usa `limiteDaVista` em `limites()`.

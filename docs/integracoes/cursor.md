@@ -160,7 +160,7 @@ sequenceDiagram
 
 ## 7. Repositório pelo Cloud Cursor e pelo Origin (regra do Gabriel, 31/10/2026)
 - **Palavras dele:** "TUDO isso daqui pra frente será através do Cloud Cursor e do Origin, SEMPRE que possível ... Cloud Cursor quando quiser por CLI (que é o mais ideal acima de tudo para os agentes do painel), Origin quando estiver num fluxo natural de navegador." Texto inteiro em `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` e `processo/05` (L8).
-- **No painel (Vega, Distilla, Edwin):** `repo_pelo_cursor` e `ver_agente_cursor` (`services/agente/src/tools/cursor.ts`, no núcleo de ferramentas).
+- **No painel (Vega, Distilla, Edwin):** `repo_pelo_cursor` e `ver_agente_cursor`. Ordem: agente livre da cursor-2 no worker da VPS (follow-up, pelo plano); sem nenhum livre, Cloud Agent novo pela API (cursor-2 e depois cursor-1). Comparativo em §7b (`services/agente/src/tools/cursor.ts`, no núcleo de ferramentas).
   - modo `ler` (padrão): o Cloud Agent recebe "SOMENTE LEITURA" na frente do pedido, lê na VM do Cursor e devolve só a resposta (`result` do run). A ferramenta espera até 150 s; o que passar disso se lê com `ver_agente_cursor`.
   - modo `alterar`: trabalha numa branch `cursor/…` com commit e push, `autoCreatePR: false`.
   - Medido em 31/10 (cursor-1): "Leitura: pastas de services" `FINISHED` em 16,5 s; pela ferramenta dentro do Fly, 21 s.
@@ -169,6 +169,47 @@ sequenceDiagram
 - **Conta cursor-2 (31/10, à noite):** chave `sintetica-painel-cloud-agents-2` criada pelo navegador do app (grok.com/dashboard → API keys → Create API key → tipo Cursor, "Never expires", "All permissions"); `/v1/me` confirma gabrielsilva@sinteticasolutions.com.br. Salva em `~/.sintetica/painel-prod.env` (PC e VPS), segredos do Fly (`Deployed`), cofre `cursor-2` (senha no Vault) e nos `.env` da frota (`agentes/grokbot/.env.grok*`, `~/.sintetica/grok-bots/.env.*`). Fatos medidos: plano Premium; `POST /v1/agents` responde **HTTP 400 `usage_limit_exceeded`** ("prepaid balance is used up"): nessa conta os Cloud Agents cobram do saldo pré-pago, que está em US$ 0; e `GET /v1/repositories` volta vazio (GitHub ainda com "Connect" em Integrations). Enquanto isso, `repo_pelo_cursor` tenta a cursor-2 e passa sozinha para a cursor-1 (o 400 está entre os que trocam de conta).
 - **Na frota:** caminho A (API) ou C (CLI `agent`) da seção 1c, em modo leitura para contexto; Origin para fluxo de navegador.
 - **Spider:** orientação `repositorio-pelo-cloud-cursor` (lembrete em cada comando, detectores em mensagens e eventos, pergunta diária ao Grok Machine) e checagem `services/spider/checagens/repo-pelo-cursor.mjs` (conta, em 24 h, as voltas do Vega que leram repositório direto e as que foram pelo Cloud Cursor, pela função `painel.repo_pelo_cursor_uso`).
+
+### 7b. Comparativo medido em 31/10 (conta cursor-2, a pedido do Gabriel: "testa todas ... o que fizer sentido CLI, usa, o que fizer sentido navegador com Origin, usa")
+| Caminho | Como | Resultado | Serve para |
+|---|---|---|---|
+| **Worker da VPS + follow-up pela API** (padrão do painel) | worker `agent worker` na VPS como serviço (`cursor-worker-sintetica`, `cursor-worker-aprendizado-frontend`, máquinas `vps-sintetica` e `vps-frontend`, My Machines ligado na conta); agentes criados uma vez na tela e reaproveitados com `POST /v1/agents/{id}/runs` | leitura 7,8 a 26 s; alterar com branch, commit e push em 32 s (`cursor/teste-worker-vps`, `82b78cb`); **pelo plano, sem saldo**; dois em paralelo (sintetica 26 s e front-end 15 s) | Vega, Distilla, Edwin e bots: leitura, contexto, reorganização, commit e push |
+| CLI local na VPS (`agent -p --trust`, chave da cursor-2) | numa worktree descartável | leitura em 13 s, pelo plano | scripts da VPS e bots com terminal |
+| Navegador (`cursor.com/agents`, o "New Chat" do Origin) com a máquina da VPS | escolher `sintetica · vps-sintetica` | 15 s, pelo plano | quem já está no navegador; criar agentes novos para o worker |
+| CLI com `& tarefa` | prefixo de handoff | **não cria Cloud Agent em `-p`**: roda local, 86 s e ~10x mais tokens | não usar em script |
+| API criando agente (`POST /v1/agents`), nuvem ou `env: {type: "machine", name}` | | cursor-2: **400 `usage_limit_exceeded`** (a API cobra saldo pré-pago, US$ 0); cursor-1: funciona (créditos dela) | reserva, quando não houver agente livre na VPS |
+
+- O Origin (codebase) está ativo só na cursor-1 (`sintetica`). Na cursor-2 a página pede "Get Started", que cria um nome de codebase definitivo: não ativado sem o Gabriel.
+- Mais agentes na VPS = mais leituras em paralelo: abrir `cursor.com/agents#workerId=<id do worker>` (recarregar a página para a máquina vir escolhida), mandar um pedido curto de leitura; o agente fica `IDLE` e a ferramenta passa a usá-lo. Ids dos workers: `journalctl --user -u cursor-worker-<repo>` na VPS.
+- Login da CLI na VPS: `agent login` (link aprovado no navegador logado na cursor-2); o worker roda sem `CURSOR_API_KEY` no ambiente (com ela, a validação da conta falha com "liveness 404").
+
+### 7c. CLI (Cloud Agent por código) × Origin (navegador): quem faz o quê (31/10, conferido com as sugestões do Gabriel)
+Sugestão do Gabriel: "Cloud Cursor quando quiser por CLI (que é o mais ideal acima de tudo para os agentes do painel), Origin quando estiver num fluxo natural de navegador" e "Origin imagino também ser legal pra isso em fluxos dos Workers". Medido, faz sentido:
+| Trabalho | Melhor caminho | Por quê (medido) |
+|---|---|---|
+| Vega, Distilla e Edwin lendo, buscando, juntando contexto | Cloud Agent por código: `repo_pelo_cursor` (agentes da VPS por follow-up) | 8 a 30 s, só a resposta entra no modelo, paralelo pelos agentes livres, registrado em `painel.cursor_execucoes` |
+| Bots (Diretores, Grok Machine, Task Giver) com terminal | CLI `agent -p` numa worktree da máquina, ou follow-up num agente da VPS | 13 s numa leitura; não depende de navegador |
+| Reorganização, commit e push numa branch | Cloud Agent da VPS (modo alterar) | 32 s com push conferido no GitHub |
+| Ler dados do painel, varrer tabelas, pesquisar na web | Cloud Agent da VPS (roda `a2a` e `psql`) ou da nuvem (web) | 9 a 14 s; nada disso entra no Vega |
+| Workers no navegador (Grok, Gemini, ChatGPT) que precisam de um trecho de código ou de um repositório | Origin: página do repositório (`cursor.com/codebase/<codebase>/<repo>`) e o "New Chat" com o repositório escolhido | quem já está no navegador não precisa de terminal; o Origin navega pastas, histórico, PRs |
+| Revisar e mesclar PR, olhar histórico, achar arquivo à mão | Origin (Pull Requests, History, Go to file) | tela pronta, sem clonar |
+| Criar agentes novos para a VPS | tela (`cursor.com/agents#workerId=…`) | criar agente pela API não usa o plano |
+- Codebases do Origin: `sintetica` (cursor-1, com `sintetica/sintetica`) e `gabriel-silva-sintetica1` (cursor-2, com os outros 9 repositórios da conta; o `sintetica` já é espelhado na cursor-1). O nome da cursor-2 saiu automático porque `sintetica` já existia; é definitivo no beta.
+- Teste do Origin pela tela (cursor-2): "Teste Origin arquivos md" no `aprendizado-frontend`, 22,7 s; e o follow-up do mesmo agente por código, 15 s.
+
+### 7d. Rodadas de otimização (31/10, à noite) e o que foi medido
+- **Medido pelo chat do Vega antes da ordem de parar** (6 turnos, ~US$ 1,64; depois disso nenhum teste abre conversa do Vega, orientações `gerente-nao-chama-o-vega` e `nenhum-agente-usa-o-vega`):
+  | Pergunta | Caminho | Tempo | Custo | Voltas |
+  |---|---|---|---|---|
+  | onde se monta a BASE (Sintetica) | leitura direta (busca, árvore, arquivo) | 14 s | US$ 0,19 | 2 |
+  | toolkits do front-end | leitura direta (árvore, busca) | 11 s | US$ 0,16 | 2 |
+  | criar arquivo numa branch, commit e push | `repo_pelo_cursor` (VPS, cursor-2) | 103 s (81 s na VPS) | US$ 0,11 | 1 |
+  - Preço medido por token (Sonnet, cache de 1 h): leitura do cache ~US$ 0,20 por milhão, gravação ~US$ 4 por milhão, saída ~US$ 10 por milhão. Cada volta relê a BASE inteira: **o custo de uma pergunta é quase só o número de voltas.**
+  - Achado: com árvore e busca do GitHub no núcleo, o Vega ainda preferia ler direto (2 voltas). Rodada 3 tirou as duas do núcleo e pôs o índice.
+- **Rodada 2, banco:** pooler lotado por `spider_teia` (1,6 s, 89 min de banco no dia) e pela painel-api (20 conexões, 2 presas, no Fly e na VPS). Cache leve (`painel.cache_leve`, 10 a 60 s): teia 20 ms, frota 34 ms. painel-api: 6 conexões, nenhuma presa. O modo transação do pooler (6543) quebra os comandos preparados do sqlx (500 por ~1 min em 31/10, revertido): opcional por `PAINEL_DATABASE_POOL_MODE=transacao`, não usar. Spider: `pool-do-banco`.
+- **Rodada 3, índice:** `painel.repo_achar` (sem IA) contra a busca do GitHub, 4 buscas: 313 a 520 ms × 813 a 884 ms; 340 a 2.369 caracteres × 19,6 mil a 56 mil.
+- **Rodada 4, BASE:** 419.911 → 281.935 caracteres. Por volta: ~US$ 0,047 → ~US$ 0,032. Uma pergunta de repositório que custava 3 voltas lendo direto (US$ 0,19) passa a 2 voltas (índice + uma delegação) numa BASE menor: **~US$ 0,07 a 0,08 (−58%), estimado** pelo preço medido. A conferência real vem das conversas do Gabriel: `painel.leitura_repo_comparativo` e `painel.cursor_execucoes_resumo` em 7 dias.
+- **Tempo:** leitura pelo Cloud Cursor 8 a 30 s (contra 11 a 14 s lendo direto); mais lenta em segundos, mas numa volta só e com a resposta pronta; alterar com push só existe por ele.
 
 | Variável | Onde fica | Para quê |
 |---|---|---|

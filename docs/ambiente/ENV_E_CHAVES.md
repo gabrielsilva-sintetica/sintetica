@@ -145,6 +145,7 @@ Valores só em `~/.sintetica/painel-prod.env` (computador do Gabriel) e nos segr
 ### D1 — frota do Grok e Cursor Cloud (2026-10-29)
 | Nome | Onde | Para quê |
 |---|---|---|
+| `PAINEL_DATABASE_POOL_MODE` | Fly `sintetica-painel` (opcional) | `transacao` põe o pool da painel-api no pooler em modo transação (porta 6543); sem ela, modo sessão com até 6 conexões por instância. Em 31/10 o modo transação deu 500 (comandos preparados do sqlx): não usar até a painel-api trocar os comandos preparados |
 | `CURSOR_API_KEY_SINTETICA` | `~/.sintetica/painel-prod.env`; Fly `sintetica-painel` (segredo); cofre `cursor-2` | Cloud Agents do Cursor pela conta do Grok da Sintetica (`cursor-2`, prioritária). `repo_pelo_cursor` usa esta primeiro e cai para `CURSOR_API_KEY` se ela faltar ou recusar |
 | `CURSOR_API_KEY` | `~/.sintetica/painel-prod.env`; Fly `sintetica-painel` (segredo); `agentes/grokbot/.env.grok` e `.env.<slug>` da frota (fora do Git) | Cloud Agents do Cursor (API v1) e checagem da conexão `cursor` em Conexões. Chave `sintetica-painel-cloud-agents`, tipo Cursor, sem expiração |
 | `CURSOR_AUTH_TOKEN` | máquina do Grok (ambiente do terminal, criada pelo `origin auth login` em 2026-10-30) | Sessão da CLI `origin` (Origin, codebase `sintetica`). Atrapalha o `agent` do Cursor: rodar com `env -u CURSOR_AUTH_TOKEN` |

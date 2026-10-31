@@ -4,6 +4,7 @@
 import React, { useContext } from 'react';
 import { imagemParaOTamanho, NivelDeDetalheContexto } from '../../../components/pecas/PecaVisual';
 import { hash, type Geometria } from './galaxia';
+import { DECODIFICAR_NA_HORA } from '../../../components/pecas/decodificar';
 import estilos from './galaxia.module.css';
 
 export interface PedraDoCinturao {
@@ -47,7 +48,7 @@ export const CinturaoDeAsteroides = React.memo(function CinturaoDeAsteroides({ p
     <g className={estilos.asteroides} aria-hidden="true">
       {pedras.map((p) => (
         <g key={p.id} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.giro.toFixed(0)})`}>
-          <image
+          <image {...DECODIFICAR_NA_HORA}
             href={imagemParaOTamanho(`/painel/galaxia/asteroide-${p.peca}.webp`, p.lado * pxPorUnidade)}
             x={-p.lado / 2}
             y={-p.lado / 2}

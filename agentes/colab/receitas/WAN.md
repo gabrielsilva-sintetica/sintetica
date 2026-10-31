@@ -16,11 +16,15 @@ MSYS_NO_PATHCONV=1 wsl -e bash -l /mnt/c/dev/Sintetica/agentes/colab/a2a-colab.s
 MSYS_NO_PATHCONV=1 wsl -e bash -l /mnt/c/dev/Sintetica/agentes/colab/a2a-colab.sh parar <sessao>
 ```
 4. Peso no Drive, não no Git: `python scripts/pecas/drive_subir.py pecas-videos/wan <arquivo.mp4>` (pasta dentro da raiz do Drive do painel).
-5. Fechar o loop e tirar o fundo: ping-pong (abaixo), máscara do corpo no mesmo enquadramento da original (`python scripts/pecas/corpo_mascara.py <original> <peca>-corpo.png 704`) e `bash scripts/pecas/alfa.sh <loop.mp4> <peca>-loop.webm 704 - <peca>-corpo.png`. Sem a máscara o metal escuro fica translúcido.
+5. Fechar o loop, limpar o fundo e tirar o fundo:
+   - loop: `bash scripts/pecas/loop_fechar.sh <in.mp4> <loop.mp4> [pingpong|xfade]` (mede o SSIM antes/depois, CRF ≤ 18);
+   - máscara do corpo no mesmo enquadramento da original (o Wan anima a imagem inteira): `python scripts/pecas/corpo_mascara.py <original> <peca>-corpo.png <lado>`;
+   - ruído colorido do fundo nos quadros finais: `bash scripts/pecas/fundo_limpo.sh <loop.mp4> limpo.mp4 <peca>-corpo.png 20`;
+   - alfa: `bash scripts/pecas/alfa.sh limpo.mp4 <peca>-loop.webm <lado> - <peca>-corpo.png` (sem a máscara o metal escuro fica translúcido).
 ```bash
-ffmpeg -i in.mp4 -filter_complex "[0:v]split[a][b];[b]reverse,trim=start_frame=1:end_frame=47,setpts=PTS-STARTPTS[r];[a][r]concat=n=2:v=1[v]" -map "[v]" -an -c:v libx264 -crf 16 -pix_fmt yuv420p pingpong.mp4
+bash scripts/pecas/loop_fechar.sh in.mp4 pingpong.mp4 pingpong
 ```
-(`end_frame` = número de quadros − 2: tira as pontas repetidas.)
+(`trim=start_frame=1:end_frame=$((QUADROS - 1))`: em `trim` o `end_frame` é exclusivo, tirando o quadro 0 e o último do trecho invertido sem repetir as pontas.)
 
 ## Números medidos (T4 15 GiB, 50 GiB de RAM, diffusers 0.42.1, torch 2.11)
 | Peça | Modo | Tamanho | Quadros | Passos | Geração | VRAM de pico |

@@ -409,3 +409,12 @@ test('maquina-viva: ciclo parado, corpo com erro e corpo sem família viram acha
   assert.deepEqual(a.map((x) => x.alvo), ['maquina-viva', 'secoes/iocus--admin', 'fabrica-de-pecas']);
   assert.deepEqual(avaliarMaquinaViva(null), []);
 });
+
+test('pool-do-banco: avisa perto de lotar, alerta lotado e aponta transação parada', async () => {
+  const { avaliar } = await import('../checagens/pool-do-banco.mjs');
+  assert.deepEqual(avaliar({ pooler: 5, transacoes_paradas: 0 }), []);
+  assert.equal(avaliar({ pooler: 12 })[0].gravidade, 'aviso');
+  assert.equal(avaliar({ pooler: 15 })[0].gravidade, 'alerta');
+  assert.equal(avaliar({ pooler: 2, transacoes_paradas: 4 })[0].alvo, 'transacoes_paradas');
+  assert.deepEqual(avaliar(null), []);
+});
