@@ -1978,3 +1978,23 @@ video.videoLoop {
     display: none;
   }
 }
+
+/* Motor de níveis (lod/CorpoEmNiveis.tsx): os ladrilhos da pirâmide entram por cima da peça com um fade curto; o brilho
+   das peças (drop-shadow em .corpoDoPlaneta image) não vale para eles, que emendariam claros um a um. */
+.lod image,
+.corpoDoPlaneta .lod image {
+  filter: none;
+}
+.ladrilhoLod {
+  animation: ladrilhoEntra 0.22s ease-out both;
+}
+@keyframes ladrilhoEntra {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ladrilhoLod {
+    animation: none;
+  }
+}
