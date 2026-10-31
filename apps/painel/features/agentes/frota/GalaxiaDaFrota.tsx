@@ -27,6 +27,7 @@ import { RadioDaGalaxia, ZOOM_DO_RADIO, type CanalDoRadio } from './RadioDaGalax
 import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissaoDoDado, type Transmissao } from '../../../lib/radio';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
+import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
 import { corposDoSistema, type Achado } from './busca-galaxia';
@@ -790,6 +791,19 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     return m;
   }, [s]);
   const planetaFocado = foco ? planetaPorChave.get(foco) ?? null : null;
+  // as pedras do cinturão: enfeite, sempre longe de qualquer corpo
+  const pedras = useMemo(
+    () =>
+      pedrasDoCinturao(geo, [
+        { x: CX, y: CY, raio: 130 },
+        ...s.comandos.map((c) => ({ x: c.x, y: c.y, raio: Math.max(c.tamanho / 2, alcanceDasOrbitas(c.luas)) + 24 })),
+        ...s.planetas.map((p) => ({ x: p.x, y: p.y, raio: Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 30 })),
+        ...s.estacoes.map((e) => ({ x: e.x, y: e.y, raio: 50 })),
+        ...(s.sede ? [{ x: s.sede.x, y: s.sede.y, raio: Math.max(s.sede.orbitaDosServicos, alcanceDasOrbitas(s.sede.luas)) + 40 }] : []),
+        ...(s.especialistas ?? []).map((e) => ({ x: e.x, y: e.y, raio: Math.max(e.tamanho / 2, alcanceDasOrbitas(e.luas)) + 34 })),
+      ]),
+    [s, geo, CX, CY],
+  );
 
   const zoomAbs = zoomRel * fit.zoom;
   const pxDeTela = escalaTela * zoomAbs;
@@ -1237,6 +1251,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
               <ellipse cx={CX} cy={CY} rx={geo.aneis.central * geo.kx} ry={geo.aneis.central * geo.ky} className={estilos.orbita} />
               <ellipse cx={CX} cy={CY} rx={geo.planetas.rx} ry={geo.planetas.ry} className={`${estilos.orbita} ${estilos.orbitaDosPlanetas}`} />
               <ellipse cx={CX} cy={CY} rx={geo.cinturao.rx} ry={geo.cinturao.ry} className={`${estilos.orbita} ${estilos.cinturao}`} />
+              <CinturaoDeAsteroides pedras={pedras} />
 
               {/* Linhas de comando: cada bot central até os planetas onde estão os bots e agentes dele */}
               {s.comandos.flatMap((c) =>

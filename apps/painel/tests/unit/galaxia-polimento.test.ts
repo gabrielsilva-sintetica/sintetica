@@ -115,3 +115,19 @@ describe('busca na galáxia', () => {
     }
   });
 });
+
+describe('cinturão de asteroides', () => {
+  it('as pedras ficam fixas (nada sorteado), no anel de fora e longe de qualquer corpo', async () => {
+    const { pedrasDoCinturao } = await import('../../features/agentes/frota/CinturaoDeAsteroides');
+    const s = monta();
+    const evitar = [{ x: s.geo.cx, y: s.geo.cy, raio: 130 }, ...s.planetas.map((p) => ({ x: p.x, y: p.y, raio: 120 }))];
+    const a = pedrasDoCinturao(s.geo, evitar);
+    expect(pedrasDoCinturao(s.geo, evitar)).toEqual(a);
+    expect(a.length).toBeGreaterThan(20);
+    for (const p of a) {
+      expect(p.peca).toBeGreaterThanOrEqual(1);
+      expect(p.peca).toBeLessThanOrEqual(9);
+      for (const e of evitar) expect(Math.hypot(e.x - p.x, e.y - p.y)).toBeGreaterThanOrEqual(e.raio);
+    }
+  });
+});

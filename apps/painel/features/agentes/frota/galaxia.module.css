@@ -486,7 +486,7 @@ video.videoLoop {
 }
 
 /* camadas que o visitante desliga (data-sem no <svg>) */
-.svg[data-sem~='sem-orbitas'] :is(.orbita, .trilhaDaLua) {
+.svg[data-sem~='sem-orbitas'] :is(.orbita, .trilhaDaLua, .asteroides) {
   display: none;
 }
 .svg[data-sem~='sem-rotas'] .rota {
@@ -1785,5 +1785,24 @@ video.videoLoop {
   }
   .ceu {
     min-height: 460px;
+  }
+}
+
+/* cinturão de asteroides: pedras que derivam devagar (enfeite do anel de fora) */
+.asteroide {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.92;
+  animation: deriva 400s linear infinite;
+  pointer-events: none;
+}
+@keyframes deriva {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asteroide {
+    animation: none;
   }
 }
