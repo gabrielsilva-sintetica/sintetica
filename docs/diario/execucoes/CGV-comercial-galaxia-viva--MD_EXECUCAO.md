@@ -59,3 +59,9 @@ Briefs no método PromptLens (do geral ao particular, fecha com o que evitar). C
 
 ## Merge origin/main em vps/cgv-pecas-partes (2026-10-31)
 - Conflitos: catalogo.ts e comercial.test.ts (mantidas as 7 peças `parte-*` e `edwin`/`astronauta`; testes das partes e de `PECA_DO_MEMBRO`) e MDs/READMEs (somados os dois lados).
+## Registro da VPS: item 5 (desempenho da carta), branch `vps/cgv-desempenho`
+- Medição: `apps/painel/tests/e2e/medir-carta.mjs` (Playwright, `PAINEL_MOCK=1`, login do mock, `/api/crm` e `/api/clients` respondidos com 40 negócios; 1440x900, Chromium headless sem GPU, 5 s por nível, ~1013 nós SVG). Uso: `PAINEL_MOCK=1 npx next dev -p 3111` e `node tests/e2e/medir-carta.mjs`.
+- Antes: L0 52,4 a 59,4 qps; **L2 30,9 qps** (5 vídeos montados, 1 tocando: portais e sede).
+- Otimização única: portal de salto e sede ficam em imagem parada quando `nivel >= 2` (`CartaComercial.tsx`, duas linhas); só o cargueiro escolhido segue com vídeo.
+- Depois: L0 55,3 qps; **L2 36,9 qps** (0 vídeos). Continua abaixo de 50 neste navegador sem GPU; ganho de ~6 qps, com variação de alguns qps entre rodadas. Sem GPU o custo parece vir do SVG (1013 nós, filtros), não dos vídeos; `content-visibility`/camadas não foram aplicados (fora do pedido). Conferir em navegador com GPU.
+- `tsc --noEmit` em `apps/painel` passa; `git grep '^<<<<<<< '` vazio.

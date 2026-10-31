@@ -620,7 +620,7 @@ export const CartaComercial = forwardRef<AmbienteHandle, CartaComercialProps>(fu
                   transform={`translate(${p.x} ${p.y})`}
                 >
                   <circle r={T * 0.42} fill="url(#comercial-halo)" className={estilos.portalHalo} />
-                  <PecaNoSvg id="portal-de-salto" x={-T / 2} y={-T / 2} largura={T} parada={!ativo || parado} />
+                  <PecaNoSvg id="portal-de-salto" x={-T / 2} y={-T / 2} largura={T} parada={!ativo || parado || nivel >= 2} />
                   <EstacaoDoPortal T={T} angulo={p.angulo} doca={doca} naves={naEtapa} />
                   <circle r={T * 0.5} className={estilos.alvoPortal} onClick={() => escolher(chave)} onPointerEnter={(e) => e.pointerType === 'mouse' && aoSobrevoar(chave, true)} onPointerLeave={(e) => e.pointerType === 'mouse' && aoSobrevoar(chave, false)} />
                   <g className={`${estilos.rotulo} ${destacado(chave) ? estilos.rotuloVisivel : ''}`} transform={`translate(0 ${T * 0.56})`}>
@@ -640,7 +640,7 @@ export const CartaComercial = forwardRef<AmbienteHandle, CartaComercialProps>(fu
             <g data-corpo="porto" className={`${destacado('porto') ? estilos.focado : ''}`} transform={`translate(${carta.porto.x} ${carta.porto.y})`}>
               <circle r={carta.porto.tamanho * 0.84} className={estilos.orbita} />
               <circle r={carta.porto.tamanho * 0.5} fill="url(#comercial-halo)" />
-              <PecaNoSvg id="sede-sintetica" x={-carta.porto.tamanho / 2} y={-carta.porto.tamanho / 2} largura={carta.porto.tamanho} parada={parado || toque} />
+              <PecaNoSvg id="sede-sintetica" x={-carta.porto.tamanho / 2} y={-carta.porto.tamanho / 2} largura={carta.porto.tamanho} parada={parado || toque || nivel >= 2} />
               <EstacaoDoPortal T={carta.porto.tamanho} angulo={carta.portais[3]!.angulo + 180} doca={docaDoPorto} naves={ganhosNoPorto} porto />
               <circle r={carta.porto.tamanho * 0.5} className={estilos.alvoPortal} onClick={() => escolher('porto')} onPointerEnter={(e) => e.pointerType === 'mouse' && aoSobrevoar('porto', true)} onPointerLeave={(e) => e.pointerType === 'mouse' && aoSobrevoar('porto', false)} />
               <g className={`${estilos.rotulo} ${destacado('porto') ? estilos.rotuloVisivel : ''}`} transform={`translate(0 ${carta.porto.tamanho * 0.52})`}>
