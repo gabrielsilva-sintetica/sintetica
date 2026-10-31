@@ -177,6 +177,18 @@ export const PECAS = {
     marcas: ['mascara', 'corte'],
     placa: { cx: 0.652, cy: 0.504, r: 0.022 },
   },
+  edwin: {
+    id: 'edwin',
+    descricao: 'Edwin no L3 da carta comercial: drone gravador de bordo de cobre e latão com dois carretes de fita acesos nos olhos, equalizador na boca, fones laterais e antena com LED vermelho de gravação',
+    imagem: `${C}/edwin.webp`,
+    geradoPor: 'gpt',
+  },
+  astronauta: {
+    id: 'astronauta',
+    descricao: 'Comercial humano no L3 da carta comercial: astronauta compacto em traje espacial grafite escuro com viseira espelhada sem rosto definido, telemetria em verde-água e violeta no peito e mochila propulsora',
+    imagem: `${C}/astronauta.webp`,
+    geradoPor: 'gpt',
+  },
   // Spider (2026-10-30): o Especialista da teia. GPT (retrato e estação) com upscaling no Gemini Pro; loop do hero no Grok Imagine
   'spider-hero': {
     id: 'spider-hero',

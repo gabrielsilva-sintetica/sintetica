@@ -15,7 +15,12 @@ Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 | `nuvens_superficie.py` | camada de nuvens finas vista de cima em loop de 6 s (lavanda `#c084fc` a 20%, borda zero, periodicidade temporal exata) → `nuvens-superficie-loop.webm` (via `alfa.sh`), `nuvens-superficie.webp` (512) e `mini/nuvens-superficie.webp` (256); `--wan <mp4>` trata também o vídeo do Wan 2.2 com máscara circular + ping-pong + `alfa.sh` |
 | `musica_lyria.py` | trilhas da plataforma geradas no Gemini (Lyria RealTime, plano gratuito): `python scripts/pecas/musica_lyria.py <trilha> <saida.wav> [segundos]`, trilhas em `TRILHAS` |
 | `trilha.sh` | WAV gerado → faixa AAC nivelada em −20 LUFS; `--loop` faz o fim se fundir no começo (tema da galáxia) |
+| `drive_subir.py` | sobe vídeos e imagens das peças a uma pasta do Drive do painel (cria a pasta, substitui o mesmo nome), só biblioteca padrão: é onde fica o peso que não vai ao Git |
+| `wan_colab.sh` + `wan_colab_vm.py` | imagem parada (fundo preto) → loop MP4 pelo **Wan 2.2 TI2V-5B numa T4 do Colab**, tudo por comando pelo CLI `colab` no WSL (cria a sessão, instala, envia, roda, baixa, desliga); depois `alfa.sh`. Teste, tempos e defeitos em `docs/integracoes/videos-gratis-e-wan.md`. Para lote com log e retomada, prefira a receita do runner `agentes/colab/receitas/WAN.md` (fp16, 4x mais rápida) |
 | `brandbook.py` | desenha a folha da marca do Vega (`docs/marca/brandbook-referencia.png`) que vai anexada nos pedidos ao GPT |
+
+## Vídeo grátis (estudo de 31/10)
+`docs/integracoes/videos-gratis-e-wan.md` diz qual gerador usar para cada tipo de animação (código, Wan no Colab, Grok, Gemini Omni no navegador) e como repetir. Exemplo pequeno: `assets-src/videos-teste/vega-omni-loop.webm`.
 
 ## Conexões
 Grava em `apps/painel/public/painel/galaxia/` (e `fontes/`); originais e máscaras em `C:\dev\_painel_assets_originais\` (fora do Git); a tela lê pelo `apps/painel/components/pecas/catalogo.ts`.

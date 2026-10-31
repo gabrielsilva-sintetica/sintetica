@@ -122,6 +122,17 @@
 .ceu:not(.arrastando) {
   cursor: grab;
 }
+/* No toque, sem filtros no SVG (sombras e a gravação das logos com iluminação especular): no celular cada quadro da câmera
+   repinta o desenho inteiro e, com eles, a GPU não acaba a tempo; o Chrome do Android mostra o fundo no lugar do que não
+   pintou (só o céu, que é canvas, andava). */
+@media (pointer: coarse) {
+  .svg * {
+    filter: none !important;
+  }
+  .ceu.arrastando .svg * {
+    transition: none !important;
+  }
+}
 
 
 .svg {
@@ -1834,6 +1845,14 @@ video.videoLoop {
 /* superfície do planeta: a visão orbital que se abre quando o planeta enche a tela (gira devagar, como o planeta) */
 .superficie {
   transition: opacity 0.5s;
+}
+/* nuvens sobre a superfície: o vídeo cobre o quadrado do planeta, o círculo recorta */
+.nuvens {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
 }
 /* agentes pousados na superfície: entram com ela, sombra suave no chão (a luz vem de cima à esquerda) */
 .pouso {

@@ -10,7 +10,7 @@ import { resumir } from '../src/analise.mjs';
 import { escolherPedidos, pedirLogs, textoDoPedido } from '../src/pedidos.mjs';
 import { dicaDoPlaybook, dicaEmTexto } from '../src/playbook.mjs';
 import { criarRpc, log } from '../src/util.mjs';
-import { TAREFAS_PESADAS, delegarAoColab, escolherDestino } from '../src/capacidade.mjs';
+import { TAREFAS_PESADAS, argsDoScript, delegarAoColab, escolherDestino, tipoDeConstruir } from '../src/capacidade.mjs';
 import { recursosDaMaquina } from '../src/sondas.mjs';
 import { spawnSync } from 'node:child_process';
 import { executarAuditor } from '../src/auditor.mjs';
@@ -18,6 +18,7 @@ import { cacarBugs } from '../src/caca.mjs';
 import { lerConsertos } from '../src/conserto.mjs';
 import { auditarPrompts } from '../src/auditoria-prompts.mjs';
 import { fileURLToPath } from 'node:url';
+import { execucaoDeClaude, registrarExecucao } from '../src/execucoes.mjs';
 
 const AJUDA = `Spider: lê os logs dos Diretores, pede o que falta, confere eficiência e fluxo e chama o agente de API Claude só no que o código não resolve.
 
@@ -30,8 +31,8 @@ const AJUDA = `Spider: lê os logs dos Diretores, pede o que falta, confere efic
                                pede o log de um agente agora (o texto do pedido sai com --seco)
   spider revisao [--seco]      a revisão diária com o agente de API Claude agora (--seco: mostra o tamanho do pedido)
   spider capacidade [tipo]     onde cada tarefa pesada deve rodar agora (VPS, VM do Colab ou adiar)
-  spider construir-app [--agora]
-                               constrói e publica o instalador do Windows onde há folga (VPS; Colab se a VPS estiver cheia)
+  spider construir-app [windows|android] [--agora]
+                               constrói e publica o instalador do Windows (padrão) ou o APK do Android onde há folga (VPS; Colab se a VPS estiver cheia)
   spider auditar [--seco] [--json]
                                um ciclo do auditor agora: prompts, BASE, custo, caça; sem --seco abre UM conserto (claude -p, branch spider/*)
   spider prompts               só a auditoria de prompts (sem rede, sem conserto)
@@ -97,7 +98,7 @@ async function main() {
     }
     case 'capacidade':
     case 'construir-app': {
-      const tipo = comando === 'construir-app' ? 'build-app-windows' : args.find((a) => !a.startsWith('--'));
+      const tipo = comando === 'construir-app' ? tipoDeConstruir(args) : args.find((a) => !a.startsWith('--'));
       const maquina = recursosDaMaquina(cfg);
       let compute = null;
       try { compute = await rpc('list_compute', { p: { kind: 'vms' } }); } catch { /* sem credenciais ou sem rede: decide só pela VPS */ }
@@ -106,17 +107,26 @@ async function main() {
       const decisoes = escolhas.map((d, i) => ({ tipo: tipos[i], destino: d.destino, motivo: d.motivo }));
       if (comando === 'capacidade') { console.log(JSON.stringify({ maquina, decisoes }, null, 2)); break; }
       const d = decisoes[0];
+      const inicio = Date.now();
+      // Decisão e execução ficam em painel.spider_execucoes (tipo `construir-app`, achado = tarefa, alvo = destino).
+      const registrar = (resultado, detalhe) => registrarExecucao(rpc, cfg, execucaoDeClaude({ tipo: 'construir-app', achado: d.tipo, alvo: d.destino, inicio, ms: Date.now() - inicio, resultado, detalhe }));
       if (d.destino.startsWith('colab:') && !args.includes('--agora')) {
         const r = await delegarAoColab(rpc, escolhas[0]);
+        await registrar('delegado', d.motivo);
         console.log(`Delegado à VM do Colab (${d.destino}): ${d.motivo}. Comando ${r?.command_id ?? r?.id ?? JSON.stringify(r)}.`);
         break;
       }
       if (d.destino !== 'vps' && !args.includes('--agora')) {
+        await registrar('adiado', d.motivo);
         console.error(`Não construo aqui agora: ${d.motivo}. Destino: ${d.destino}. (--agora força nesta máquina.)`);
         process.exit(3);
       }
-      const script = fileURLToPath(new URL('../deploy/construir-app.sh', import.meta.url));
-      process.exit(spawnSync('bash', [script, ...(args.includes('--colab') ? ['--colab'] : [])], { stdio: 'inherit' }).status ?? 1);
+      const tarefa = escolhas[0].tarefa;
+      if (!tarefa?.script) { console.error(`Sem script de build para ${d.tipo}.`); process.exit(2); }
+      const script = fileURLToPath(new URL(`../${tarefa.script}`, import.meta.url));
+      const status = spawnSync('bash', [script, ...argsDoScript(tarefa, args)], { stdio: 'inherit' }).status ?? 1;
+      await registrar(status === 0 ? 'ok' : 'falhou', `${d.motivo}; saída ${status}`);
+      process.exit(status);
     }
     case 'auditar': {
       const r = await executarAuditor({ cfg, rpc });

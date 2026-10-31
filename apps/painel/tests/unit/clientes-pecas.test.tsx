@@ -1,8 +1,19 @@
-// Peças da seção Clientes (branch C2d): marca do cliente (selo pelo slug e iniciais), ícones da esteira e estado vazio.
+// Peças da seção Clientes (branch C2d + C2h ações/radar): marca do cliente (selo pelo slug e iniciais), ícones da esteira,
+// ícones-ilustração das seis ações do Vega e das quatro faixas do Radar do CRM, e estado vazio.
+import fs from 'node:fs';
+import path from 'node:path';
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { IconeDaEtapa, IconeDaTemperatura } from '../../features/clientes/pecas/Icones';
+import { ACOES_DO_VEGA } from '../../features/clientes/api';
+import {
+  ARQUIVO_DA_ACAO,
+  ARQUIVO_DA_FAIXA,
+  IconeDaAcao,
+  IconeDaEtapa,
+  IconeDaFaixaDoRadar,
+  IconeDaTemperatura,
+} from '../../features/clientes/pecas/Icones';
 import { MarcaDoCliente, TOTAL_DE_SELOS, iniciais, seloDoCliente } from '../../features/clientes/pecas/MarcaDoCliente';
 import { VazioDaSecao } from '../../features/clientes/pecas/VazioDaSecao';
 import { SeloEtapa, SeloTemperatura } from '../../features/clientes/Selos';
@@ -64,6 +75,28 @@ describe('ícones da esteira', () => {
     expect(screen.getByText(/Quente/)).toBeTruthy();
     expect(container.innerHTML).toContain('etapa-em-proposta.svg');
     expect(container.innerHTML).toContain('temperatura-quente.svg');
+  });
+
+  it('as seis ações do Vega e as quatro faixas do Radar apontam para as artes WebP 512 px com alfa em /clientes/acoes/', () => {
+    const pasta = path.resolve(__dirname, '../../public/clientes/acoes');
+    for (const a of ACOES_DO_VEGA) {
+      const { container } = render(<IconeDaAcao acao={a.id} />);
+      const img = container.querySelector('img');
+      expect(img?.getAttribute('src')).toBe(`/clientes/acoes/${ARQUIVO_DA_ACAO[a.id]}.webp`);
+      expect(img?.getAttribute('aria-hidden')).toBe('true');
+      const arquivo = path.join(pasta, `${ARQUIVO_DA_ACAO[a.id]}.webp`);
+      expect(fs.existsSync(arquivo)).toBe(true);
+      expect(fs.statSync(arquivo).size).toBeGreaterThan(10_000);
+    }
+    for (const faixa of ['vencidos', 'parados', 'tarefas', 'sem_decisor'] as const) {
+      const { container } = render(<IconeDaFaixaDoRadar faixa={faixa} />);
+      const img = container.querySelector('img');
+      expect(img?.getAttribute('src')).toBe(`/clientes/acoes/${ARQUIVO_DA_FAIXA[faixa]}.webp`);
+      expect(img?.getAttribute('aria-hidden')).toBe('true');
+      const arquivo = path.join(pasta, `${ARQUIVO_DA_FAIXA[faixa]}.webp`);
+      expect(fs.existsSync(arquivo)).toBe(true);
+      expect(fs.statSync(arquivo).size).toBeGreaterThan(10_000);
+    }
   });
 });
 

@@ -24,9 +24,9 @@ O custo do Electron é o tamanho; para este uso (painel interno, páginas de vis
 | `src/offline.html` | "Sem conexão com o painel": tenta a cada 4 s e volta sozinha; botão "Tentar agora" |
 | `src/lib/links.js` | mesma tabela do Android: `sintetica://foco/<slug>` e `spider/<slug>` → `/spider?foco=`; `galaxia/<chave>` → `/?foco=`; `rota/<caminho>` (ou `abrir/`) → qualquer tela |
 | `src/lib/janela.js`, `src/lib/configuracao.js` | Janela lembrada; origem do painel (`--url=`, `SINTETICA_PAINEL_URL`), preferências da bandeja, comparação de versões |
-| `src/assets/icone.png`, `build/icon.png` | Ícone da marca (copiado de `apps/painel/public/painel/brand/icon-512.png` por `npm run icones`) |
-| `scripts/gerar-icones.mjs`, `scripts/publicar.mjs` | Ícones; build e publicação da release (API do GitHub, sem `gh`) |
-| `tests/links.test.js` | Testes sem Electron (`npm test`) |
+| `src/assets/icone.png`, `build/icon.png`, `build/icon-512.png`, `build/icon.ico` | Ícone da marca em vidro escuro (`#030305`) e filete roxo (`#7C3AED` → `#C084FC` → `#E9D5FF`) com alfa (PNG 256 px, master 512 px e `.ico` multi-tamanho 16/24/32/48/64/128/256 px com ajuste óptico para leitura nítida em 16 px na bandeja) |
+| `scripts/gerar-icones.mjs`, `scripts/publicar.mjs` | Gerador SDF/supersampled dos ícones PNG + `.ico` multi-tamanho (zero dependências externas); build e publicação da release (API do GitHub, sem `gh`) |
+| `tests/links.test.js`, `tests/icones.test.js` | Testes sem Electron (`npm test`): deep links, configuração, janela e integridade/legibilidade do PNG 256 RGBA e das 7 camadas do `.ico` |
 | `package.json` → `build` | Configuração do electron-builder (NSIS por usuário, sem administrador, atalho na área de trabalho e no menu) |
 
 ## Comandos
@@ -47,6 +47,23 @@ npm run publicar                     # dist + release no GitHub (suba "version" 
 
 ## Assinatura de código (não comprada)
 O instalador sai **sem assinatura**: o Windows pode pedir confirmação na primeira vez (SmartScreen: "Mais informações → Executar assim mesmo"), e o botão do painel avisa isso. O ponto de assinatura está pronto: com `CSC_LINK` (caminho ou base64 do `.pfx`) e `CSC_KEY_PASSWORD` no ambiente, `npm run dist` assina sozinho. Nenhum certificado foi comprado; é decisão do Gabriel.
+
+### Caminhos de assinatura sem compra, e o custo dos pagos (levantamento de 31/10/2026, só pesquisa)
+Nada foi comprado nem alterado no build (`build.win` e `CSC_*` ficam como estão). Os valores abaixo vêm do conhecimento do agente, **sem consulta à web nesta sessão** (a busca não estava liberada): confirmar nas páginas dos fornecedores antes de decidir.
+
+| Caminho | Custo | Tira o SmartScreen? | Observação |
+|---|---|---|---|
+| Sem assinatura (hoje) | 0 | Não: "Mais informações → Executar assim mesmo" | A reputação do arquivo se forma por downloads, mas cada versão nova é um hash novo; o instalador muda a cada release e recomeça do zero |
+| Reputação por download (esperar) | 0 | Só com o tempo e volume; sem assinatura não acumula entre versões | Para 2 pessoas que usam o painel, praticamente nunca chega lá |
+| Certificado autoassinado (`New-SelfSignedCertificate` + `CSC_LINK`) | 0 | Não, exceto nas máquinas em que o `.cer` for instalado em "Autoridades de Certificação Raiz Confiáveis" | Serve para **teste** e para as máquinas do Gabriel e do Bruno (importar uma vez); o electron-updater passa a validar o publicador da assinatura |
+| SignPath Foundation (assinatura grátis) | 0 | Sim (certificado real) | Exige projeto de **código aberto** com licença OSI e build verificável; o código aqui é privado, então não serve sem abrir o repositório (decisão do Gabriel, não sugerida) |
+| Microsoft Store (pacote MSIX; a Microsoft assina) | taxa única de registro de desenvolvedor (valor a confirmar; costumou ser ~US$ 19 pessoa física e ~US$ 99 empresa) | Sim, sem aviso | Muda o formato (MSIX), a atualização passa a ser da loja e some o `electron-updater`; envolve revisão da loja |
+| Azure Artifact Signing (antes Trusted Signing) | ~US$ 10/mês (plano básico), a confirmar | Sim (reputação da Microsoft) | Só para organizações/indivíduos de países habilitados (EUA, Canadá, e outros por ondas): **verificar se o Brasil entrou**; o `electron-builder` tem suporte por `azureSignOptions` |
+| Certificado OV (Sectigo, SSL.com, Certum etc.) | ~US$ 200 a 400/ano (Certum "open source" e revendas ficam abaixo disso) | Reputação cresce com os downloads; desde 2024 EV e OV se comportam parecido no SmartScreen | Chave obrigatoriamente em HSM/token ou serviço de nuvem (regra do CA/B Forum desde 2023): não há mais `.pfx` solto, o que complica assinar na VPS (precisa assinatura em nuvem ou token USB) |
+| Certificado EV | ~US$ 250 a 700/ano | Sem bypass instantâneo desde 2024, mas reputação inicial melhor | Mesmo requisito de HSM; validação de empresa (CNPJ) |
+| Assinatura em nuvem de revendedor (SSL.com eSigner, DigiCert KeyLocker) | assinatura mensal ou anual embutida no preço do certificado | idem ao certificado | Único formato pago que combina com build automático na VPS |
+
+**Leitura para o Gabriel (sem recomendar compra):** o que dá para fazer hoje por código é (1) autoassinar para teste e importar o `.cer` nos dois computadores que usam o programa, o que tira o aviso só ali, e (2) deixar o build pronto para receber `CSC_LINK`/`CSC_KEY_PASSWORD` ou `azureSignOptions` quando houver decisão; o ponto já existe. O caminho gratuito para o público geral (SignPath) pede abrir o código; os demais custam de ~US$ 10/mês (Azure, se disponível no Brasil) a ~US$ 200-700/ano.
 
 ## Armadilhas
 - A página de erro do Chromium também dispara `did-finish-load` com a URL que falhou: o estado "sem conexão" só se desfaz ao tentar de novo, nunca por esse evento.

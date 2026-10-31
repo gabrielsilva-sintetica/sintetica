@@ -142,6 +142,27 @@ describe('superfície do planeta', () => {
     expect(opacidadeDaSuperficie(5000)).toBe(1);
   });
 
+  it('a luz vem do lado do sol: o centro do gradiente segue o ângulo planeta→sol', async () => {
+    const { centroDaLuz, anguloParaOSol, AFASTAMENTO_DA_LUZ } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const sol = { x: 500, y: 360 };
+    expect(anguloParaOSol({ x: 0, y: 360 }, sol)).toBeCloseTo(0); // sol à direita
+    expect(anguloParaOSol({ x: 500, y: 0 }, sol)).toBeCloseTo(90); // sol embaixo (y do SVG cresce para baixo)
+    const direita = centroDaLuz({ x: 0, y: 360 }, sol);
+    expect(direita.cx).toBeCloseTo(50 + AFASTAMENTO_DA_LUZ);
+    expect(direita.cy).toBeCloseTo(50);
+    const acima = centroDaLuz({ x: 500, y: 700 }, sol); // planeta embaixo: o sol está acima
+    expect(acima.cx).toBeCloseTo(50);
+    expect(acima.cy).toBeCloseTo(50 - AFASTAMENTO_DA_LUZ);
+    // a distância do centro da luz ao centro do planeta é sempre a mesma, em qualquer direção
+    for (const q of [{ x: 10, y: 10 }, { x: 900, y: 100 }, { x: 300, y: 650 }]) {
+      const c = centroDaLuz(q, sol);
+      expect(Math.hypot(c.cx - 50, c.cy - 50)).toBeCloseTo(AFASTAMENTO_DA_LUZ);
+    }
+    // sem sol (ou planeta em cima dele) cai no canto antigo
+    expect(centroDaLuz({ x: 1, y: 1 })).toEqual({ cx: 36, cy: 34 });
+    expect(centroDaLuz(sol, sol)).toEqual({ cx: 36, cy: 34 });
+  });
+
   it('a textura do planeta é estável pelo projeto e existe em disco', async () => {
     const { texturaDoPlaneta, TEXTURAS_DE_SUPERFICIE, SUPERFICIES_DE_PROJETO } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
     const { existsSync } = await import('node:fs');
@@ -176,6 +197,15 @@ describe('superfície do planeta', () => {
     expect(m.get('g0')!.y).toBeLessThan(0);
     for (const q of m.values()) expect(Math.hypot(q.x, q.y)).toBeLessThanOrEqual(50 * 0.8);
     expect(m.get('g0')!.tamanho).toBeGreaterThan(m.get('w1')!.tamanho);
+  });
+
+  it('nuvens: entram com a superfície inteira e somem antes do close-up', async () => {
+    const { opacidadeDasNuvensVideo: opacidadeDasNuvens, NUVENS_VIDEO: NUVENS, SUPERFICIE_ATE } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const { existsSync } = await import('node:fs');
+    expect(opacidadeDasNuvens(SUPERFICIE_ATE)).toBe(0);
+    expect(opacidadeDasNuvens(1200)).toBeCloseTo(NUVENS.forca);
+    expect(opacidadeDasNuvens(NUVENS.sai[1])).toBe(0);
+    expect(existsSync('public/painel/galaxia/perto/nuvens.webm')).toBe(true);
   });
 
   it('zoom máximo: a versão hd entra de perto e as camadas em ladrilho só cobrem o círculo', async () => {
