@@ -12,8 +12,9 @@ export const DISTRIBUICAO = {
     versaoMinima: '0.1.0',
   },
   android: {
-    instalador: null as string | null,
-    notas: null as string | null,
+    /** APK publicado pela VPS na própria Vercel; versão, build e sha256 em /painel/app/android.json (lib/app/android.ts). */
+    instalador: 'https://sintetica-painel-olive.vercel.app/painel/app/sintetica-painel.apk' as string | null,
+    notas: 'https://sintetica-painel-olive.vercel.app/painel/app/android.json' as string | null,
     versaoMinima: null as string | null,
   },
 } as const;
