@@ -344,3 +344,9 @@
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
+
+/* "Agora" no painel do projeto: quem trabalha de fato (frota e chats commitando nas seções) */
+.painelAgora {
+  margin: 0;
+  flex-shrink: 0;
+}

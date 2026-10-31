@@ -1672,19 +1672,19 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       const corpo = depois('secao:');
       for (const p of [...planetaPorChave.values()]) {
         const b = p.secoes?.find((x) => x.corpo === corpo);
-        if (b) return cartaoDaSecao(b, p.nome, frota.agentes);
+        if (b) return cartaoDaSecao(b, p.nome, frota.agentes, frota.rastros);
       }
       return null;
     }
     if (k.startsWith('planeta:')) {
       const p = planetaPorChave.get(depois('planeta:'));
       const projeto = p ? frota.projetos.find((x) => x.slug === p.chave) : null;
-      return p ? cartaoDoPlaneta(p, projeto?.tipo ? NOME_DO_TIPO_DO_PROJETO[projeto.tipo] ?? null : null) : null;
+      return p ? cartaoDoPlaneta(p, projeto?.tipo ? NOME_DO_TIPO_DO_PROJETO[projeto.tipo] ?? null : null, frota.rastros) : null;
     }
     if (k === 'sede') return s.sede ? cartaoDaSede(s.sede) : null;
     if (k.startsWith('nave:')) {
       const p = planetaPorChave.get(depois('nave:'));
-      return p ? cartaoDaNave(p) : null;
+      return p ? cartaoDaNave(p, frota.rastros) : null;
     }
     if (k.startsWith('vega:')) {
       const e = s.estacoes.find((x) => x.id === depois('vega:'));
