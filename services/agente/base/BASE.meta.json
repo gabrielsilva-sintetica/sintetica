@@ -1,6 +1,6 @@
 {
-  "sha256": "ae1116a693383fc9f2b65fba7f51a639558e725922a93c2473da25baa01665c0",
-  "caracteres": 402419,
+  "sha256": "b39a625c605e3ab762c07915b1f2e3e2692f299971610d255cd057b23dce1f88",
+  "caracteres": 403419,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -132,7 +132,7 @@
     },
     {
       "caminho": "docs/integracoes/painel-api.md",
-      "sha256": "35f3adaadad55d208d651618bec79189aca8973563bd29f5850c5763a591d8f6"
+      "sha256": "907f83ea20c223adf2787ad1488c0dd3d093dba6c2c190995164d1bb6ffb4a0f"
     },
     {
       "caminho": "docs/ambiente/ENV_E_CHAVES.md",
@@ -164,7 +164,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "daa133c77a23c3cb99e617c7df40b5ab549f4670591925f515213968c40d817c"
+      "sha256": "f91af30fc27a7a1fb79e6c0de258e4e638f909faaa2c9a5f9d851f1db5aab317"
     }
   ]
 }
