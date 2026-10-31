@@ -1088,7 +1088,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     [planetaPorChave, focarPlaneta, irPara, camaraDoCorpo],
   );
 
-  const corpos = useMemo(() => corposDoSistema(s), [s]);
+  const corpos = useMemo(() => corposDoSistema(s, conexoes), [s, conexoes]);
 
   // O foco que vem da URL (`/?foco=<slug>`, o link de volta do mapa do Spider): ao abrir, foca esse projeto, estação ou agente.
   // A frota chega antes da fila do cinturão (tarefas em aberto de cada cliente), que muda o lugar dos planetas: nos primeiros
