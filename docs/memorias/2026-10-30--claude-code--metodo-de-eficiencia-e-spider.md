@@ -4,7 +4,9 @@
 
 ## 1. Estado em uma tela
 - **Feito e testado local, ainda não no ar:** `processo/05_METODO_DE_EFICIENCIA.md` (fundacional, 12 seções); guia curto na BASE (`services/agente/instrucoes/METODO_DE_EFICIENCIA.md`, +4,3 mil caracteres: 381.730 → 386.045); migrations `20261030300000_painel_metodo_de_eficiencia.sql` e `...300500_painel_spider.sql`; sensor do Drive e pré-checagem das rotinas na painel-api (`sensor.rs`, `rotinas.rs`); `tool_names` no uso do agente; `scripts/eficiencia/` (relatório de custo e varredura de saúde); Spider em `agentes/spider/` e `docs/integracoes/spider.md` (candidato).
-- **Depende do Gabriel:** aplicar as duas migrations em produção ANTES do deploy do Fly (o agendador novo lê `precheck` e `sensor`); deploy do Fly (agente e painel-api); aprovar camada, nome e cor do Spider; instalar o cron na máquina do Grok.
+- **No ar (30/10, Fly v60, INFRA-MET-001 e 002):** migrations `300000`, `300500`, `330000`; pré-checagem das rotinas, sensor do Drive, varredura, relatório, Spider rodando sozinho (ciclo de 15 min, conversa "Spider: ..." para casos que repetem), rituais por worktree, Despachante (`despachar_sugestao`, `lotacao`, multiplicidade), CLI a2a 1.13.0. O chat `spider-arte` pôs a identidade e a teia na galáxia.
+- **Depende do Gabriel:** aprovar camada, nome e cor do Spider (está no ar com a recomendação); instalar o cron na máquina do Grok (opcional: o Spider já roda dentro da `painel-api`); higiene das 12 worktrees candidatas.
+- **Regras:** as do Gabriel estão na íntegra em `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`; `processo/05` e o guia do Vega não criam regra (só medidas, como está montado e propostas).
 - **Não existe ainda:** tela do Spider, gatilho de IA do Spider (fase 2), componente de teia na galáxia.
 
 ## 2. Medido em 30/10 (produção, só leitura)
@@ -31,3 +33,4 @@ US$ 46,07 em 3 dias; 28 chamadas frias = US$ 30,58 (66%); Opus 89% do gasto; BAS
 
 ## 6. Ligações
 `processo/05_METODO_DE_EFICIENCIA.md`, `docs/integracoes/spider.md`, `agentes/spider/`, `scripts/eficiencia/`, [[2026-10-30--claude-code--cache-e-modelos-do-vega]].
+- **Lição do deploy:** `Overlapping method route` só aparece na subida (panic), não no `cargo test`: antes de deploy, procurar rota igual em `rotas/*.rs` (outro chat criou `/spider/teia`); e conferir `git log HEAD..origin/main` imediatamente antes.
