@@ -21,15 +21,15 @@ import { FiltrosDeGravacao, LogoGravada } from '../../../components/pecas/LogoGr
 import { peca } from '../../../components/pecas/catalogo';
 import { ehBot, ehCentral, NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type AgenteDaFrota, type Frota } from './frota-api';
 import { abrirConversaCom } from './FrotaPorProjeto';
-import { alcanceDasOrbitas, caixaDoSistema, ESPECIALISTAS_PADRAO, montarGalaxia, SERVICOS, todosOsCorpos, type Especialista, type FichaDeEspecialista, type Formato, type Lua, type Planeta, type Sede } from './galaxia';
+import { alcanceDasOrbitas, caixaDoSistema, ESPECIALISTAS_PADRAO, montarGalaxia, posicaoDosServicos, SERVICOS, TAMANHO_DO_SERVICO, todosOsCorpos, type Especialista, type FichaDeEspecialista, type Formato, type Lua, type Planeta, type Sede } from './galaxia';
 import { CartaoFlutuante } from './CartaoFlutuante';
 import { RadioDaGalaxia, ZOOM_DO_RADIO, type CanalDoRadio } from './RadioDaGalaxia';
 import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissaoDoDado, type Transmissao } from '../../../lib/radio';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
 import { DocaDeNaves } from './DocaDeNaves';
-import { faseDaNave, pontoDaCurva } from './docas';
-import { montarRotas, type Emissor, type RotaDaGalaxia } from './rotas';
+import { bocaNoMundo, docaNoBordo, faseDaNave, idDaDoca, pontoDaCurva } from './docas';
+import { LARGURA_DA_DOCA_DO_BORDO, montarRotas, type Emissor } from './rotas';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
@@ -37,6 +37,7 @@ import { corposDoSistema, type Achado } from './busca-galaxia';
 import { aproximar, arrastar, enquadrar, zoomEm, type Camera } from '../../spider/mapa/camera';
 import type { AmbienteHandle, ChaveDeDado } from '../../../lib/universo/tipos';
 import { useTarefasDosClientes } from './useTarefasDosClientes';
+import { duracaoDoCicloDoServico, useConexoesDosServicos, type EstadoDoServico } from './useConexoesDosServicos';
 import estilos from './galaxia.module.css';
 import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
@@ -432,6 +433,7 @@ function SedeDaSintetica({
   aoSairAgente,
   aoEscolher,
   aoSobrevoarSede,
+  conexoes,
 }: {
   sede: Sede;
   frota: Frota;
@@ -442,35 +444,62 @@ function SedeDaSintetica({
   aoSairAgente: () => void;
   aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
   aoSobrevoarSede: (c: string | null) => void;
+  conexoes?: Map<string, EstadoDoServico>;
 }) {
   const focado = foco === sede.chave;
   const apagado = foco !== null && !focado;
   const quantos = todosOsCorpos(sede.luas).length;
   const nivel = useContext(NivelDeDetalheContexto);
+  const reduzido = useMovimentoReduzidoDoNavegador();
   return (
     <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
     <g transform={`translate(${sede.x} ${sede.y})`} className={`${estilos.sede} ${apagado ? estilos.apagado : ''}`} data-ativo={sede.ativo} data-id="sede">
       <line x1={0} y1={0} x2={sol.x - sede.x} y2={sol.y - sede.y} className={estilos.feixeDaSede} data-fluxo={sede.fluxo ?? undefined} />
       <circle r={sede.orbitaDosServicos} className={estilos.trilhaDaLua} />
-      <g className={estilos.gira} style={{ animationDuration: '140s' }}>
-        {SERVICOS.map((sv, i) => {
-          const ang = (360 / SERVICOS.length) * i;
-          return (
-            <g key={sv.id} transform={`rotate(${ang}) translate(${sede.orbitaDosServicos} 0) rotate(${-ang})`}>
-              <g className={estilos.giraAoContrario} style={{ animationDuration: '140s' }}>
-                <g className={`${estilos.alvo} ${estilos.servico}`} data-corpo={`servico:${sv.id}`} tabIndex={0} aria-label={`${sv.nome}: ${sv.papel}`}>
-                  <title>{`${sv.nome} · ${sv.papel}`}</title>
-                  <AreaDeToque minimo={13} />
-                  <PecaNoSvg id={sv.peca} x={-11} y={-11} largura={22} className={estilos.sprite} parada />
-                  <Rotulo y={11} gap={13} className={estilos.nomeDaLua}>
-                    {sv.nome}
-                  </Rotulo>
-                </g>
-              </g>
+      {/* as estações dos serviços reais, no anel de fora: cada uma com a doca de onde sai a nave que leva o pedido e traz a resposta */}
+      {posicaoDosServicos({ x: 0, y: 0, orbitaDosServicos: sede.orbitaDosServicos }).map(({ servico: sv, x: sx, y: sy }) => {
+        const estado = conexoes?.get(sv.conexao);
+        const caido = estado?.status === 'down' || estado?.status === 'degraded';
+        const lado = TAMANHO_DO_SERVICO / 0.84;
+        const boca = bocaNoMundo(sv.peca, { x: sx, y: sy }, TAMANHO_DO_SERVICO);
+        const dockSede = docaNoBordo({ x: 0, y: 0 }, sede.tamanho / 2, { x: sx, y: sy });
+        const idServico = idDaDoca(`servico:${sv.id}`);
+        const idSede = idDaDoca(`sede>${sv.id}`);
+        const a = boca ? { x: boca.x, y: boca.y } : { x: sx, y: sy };
+        const b = { x: dockSede.x, y: dockSede.y };
+        const meio = { x: (a.x + b.x) / 2 + (b.y - a.y) * 0.16, y: (a.y + b.y) / 2 - (b.x - a.x) * 0.16 };
+        return (
+          <g key={sv.id}>
+            <g className={`${estilos.alvo} ${estilos.servico}`} data-corpo={`servico:${sv.id}`} data-id={`servico:${sv.id}`} tabIndex={0} aria-label={`${sv.nome}: ${sv.papel}`}>
+              <title>{`${sv.nome} · ${sv.papel}${estado ? `
+Conexão ${estado.status}${estado.latenciaMs != null ? ` · ${estado.latenciaMs} ms na última verificação` : ''}` : '
+Sem conexão verificada: porta fechada, sem nave'}`}</title>
+              <AreaDeToque minimo={TAMANHO_DO_SERVICO / 2} />
+              <PecaNoSvg id={sv.peca} x={sx - lado / 2} y={sy - lado / 2} largura={lado} className={estilos.sprite} parada />
+              <Rotulo x={sx} y={sy + TAMANHO_DO_SERVICO / 2} gap={13} className={estilos.nomeDaLua}>
+                {sv.nome}
+              </Rotulo>
             </g>
-          );
-        })}
-      </g>
+            {boca ? <DocaDeNaves id={idServico} x={boca.x} y={boca.y} largura={boca.largura} ang={90} alerta={caido} /> : null}
+            <DocaDeNaves id={idSede} x={dockSede.x} y={dockSede.y} largura={LARGURA_DA_DOCA_DO_BORDO} ang={dockSede.ang} />
+            {estado && estado.status !== 'down' ? (
+              <NaveNaRota
+                de={a}
+                meio={meio}
+                para={b}
+                duracao={duracaoDoCicloDoServico(estado)}
+                atraso={SERVICOS.findIndex((x) => x.id === sv.id) * 1.7}
+                parada={reduzido}
+                idDocaDe={idServico}
+                idDocaPara={idSede}
+              >
+                <polygon points="-9,-2.2 -15,0 -9,2.2" className={estilos.chamaPropulsao} />
+                <PecaNoSvg id="nave" x={-8} y={-8} largura={16} className={estilos.naveSprite} parada />
+              </NaveNaRota>
+            ) : null}
+          </g>
+        );
+      })}
       <Orbitas luas={sede.luas} frota={frota} focado={focado} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} aoEscolher={aoEscolher} />
       <g
         className={estilos.corpoDoPlaneta}
@@ -624,6 +653,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   }, [manual]);
   // tarefas em aberto de cada cliente (a fila do Task Giver); sem a carteira, a fila segue o nome e o cartão diz isso
   const tarefasAbertas = useTarefasDosClientes();
+  const conexoes = useConexoesDosServicos();
   const sistemas = useMemo(() => montarGalaxia(frota, formato, Date.now(), fichasDeEspecialistas, { tarefasAbertas }), [frota, formato, fichasDeEspecialistas, tarefasAbertas]);
   const [indice, setIndice] = useState(0);
   const [foco, setFoco] = useState<string | null>(null);
@@ -809,10 +839,10 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   }, [spiderNoCinturao, teiaDoSpider, s]);
   const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
   // as rotas de doca a doca (rotas.ts): estações do Vega e sede até o porto orbital de cada planeta com tráfego
-  const rotas = useMemo<RotaDaGalaxia[]>(() => {
+  const { rotas, portos, emissores } = useMemo(() => {
     const emissores: Emissor[] = s.estacoes.map((e) => ({ id: e.id, x: e.x, y: e.y, raio: 36, destinos: e.destinos }));
     if (s.sede) emissores.push({ id: 'sede', x: s.sede.x, y: s.sede.y, raio: s.sede.tamanho / 2, destinos: s.sede.destinos });
-    return montarRotas(emissores, planetaPorChave);
+    return { ...montarRotas(emissores, planetaPorChave), emissores };
   }, [s.estacoes, s.sede, planetaPorChave]);
   // o porquê do lugar de cada agente e de cada diretor central (o cartão mostra)
   const porqueDoAgente = useMemo(() => {
@@ -1515,6 +1545,7 @@ ${e.porque}`}</title>
                   sede={s.sede}
                   frota={frota}
                   sol={{ x: CX, y: CY }}
+                  conexoes={conexoes}
                   foco={foco}
                   aoFocar={focarPlaneta}
                   aoSobrevoarAgente={aoSobrevoarAgente}
@@ -1594,16 +1625,28 @@ ${e.porque}`}</title>
               ))}
 
               {/* Portos, docas e naves por cima dos corpos: a nave nasce da doca (porta abrindo) e entra no porto do planeta */}
+              {portos.map((po) => {
+                const lado = po.tamanho / 0.84;
+                return (
+                  <g key={`porto-${po.chave}`} className={estilos.rota}>
+                    <PecaNoSvg id="porto-orbital" x={po.x - lado / 2} y={po.y - lado / 2} largura={lado} className={estilos.sprite} parada />
+                    <DocaDeNaves id={po.idDoca} x={po.boca.x} y={po.boca.y} largura={po.boca.largura} ang={90} />
+                  </g>
+                );
+              })}
+              {emissores.map((e) =>
+                // emissor sem rota agora: a doca de repouso (porta fechada, luzes acesas), virada para baixo
+                e.destinos.some((d) => planetaPorChave.has(d)) ? null : (
+                  <DocaDeNaves key={`repouso-${e.id}`} id={idDaDoca(`${e.id}>repouso`)} x={e.x} y={e.y + e.raio} largura={LARGURA_DA_DOCA_DO_BORDO} ang={90} />
+                ),
+              )}
               {rotas.map((r) => {
                 const d = r.planeta.chave;
                 // a nave cresce com o que o destino tem de agentes trabalhando (16 a 24), não por sorteio nem por índice
                 const tamNave = 16 + Math.min(8, todosOsCorpos(r.planeta.luas).length * 2);
-                const lado = r.porto.tamanho / 0.84;
                 return (
                   <g key={`top-${r.chave}`} className={estilos.rota} data-fluxo={r.planeta.fluxo ?? undefined}>
-                    <PecaNoSvg id="porto-orbital" x={r.porto.x - lado / 2} y={r.porto.y - lado / 2} largura={lado} className={estilos.sprite} parada />
                     <DocaDeNaves id={r.idDocaEmissor} x={r.doca.x} y={r.doca.y} largura={r.doca.largura} ang={r.doca.ang} />
-                    <DocaDeNaves id={r.idDocaPorto} x={r.porto.boca.x} y={r.porto.boca.y} largura={r.porto.boca.largura} ang={90} />
                     <NaveNaRota
                       de={r.de}
                       meio={r.meio}

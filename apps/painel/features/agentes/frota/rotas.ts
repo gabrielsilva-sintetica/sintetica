@@ -45,24 +45,50 @@ export interface RotaDaGalaxia {
 export const tamanhoDoPorto = (p: Planeta) => Math.round(30 + Math.min(10, p.tamanho / 12));
 export const LARGURA_DA_DOCA_DO_BORDO = 12;
 
-export function montarRotas(emissores: Emissor[], planetaPorChave: Map<string, Planeta>): RotaDaGalaxia[] {
+/** Um porto por planeta com tráfego (as naves de todos os emissores chegam nele). */
+export interface PortoComId extends PortoDoPlaneta {
+  chave: string;
+  idDoca: string;
+}
+
+export interface Rotas {
+  rotas: RotaDaGalaxia[];
+  portos: PortoComId[];
+}
+
+export function montarRotas(emissores: Emissor[], planetaPorChave: Map<string, Planeta>): Rotas {
+  // o porto do planeta: depois das órbitas dos agentes, do lado de onde vêm as naves (média das direções dos emissores);
+  // se o emissor está mais perto que isso, o porto fica a mais ou menos metade do caminho
+  const porPlaneta = new Map<string, Emissor[]>();
+  for (const e of emissores) for (const d of e.destinos) if (planetaPorChave.has(d)) porPlaneta.set(d, [...(porPlaneta.get(d) ?? []), e]);
+  const portos = new Map<string, PortoComId>();
+  for (const [d, es] of porPlaneta) {
+    const p = planetaPorChave.get(d)!;
+    const dir = es.reduce((s, e) => {
+      const dx = e.x - p.x;
+      const dy = e.y - p.y;
+      const m = Math.hypot(dx, dy) || 1;
+      return { x: s.x + dx / m, y: s.y + dy / m };
+    }, { x: 0, y: 0 });
+    const alvo = { x: p.x + dir.x * 100, y: p.y + dir.y * 100 };
+    const maisPerto = Math.min(...es.map((e) => Math.hypot(e.x - p.x, e.y - p.y)));
+    const alcance = Math.min(Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 18, maisPerto * 0.55);
+    const tamanho = tamanhoDoPorto(p);
+    const centro = docaNoBordo(p, alcance, alvo);
+    const boca = bocaNoMundo('porto-orbital', centro, tamanho) ?? { x: centro.x, y: centro.y, largura: tamanho * 0.3 };
+    portos.set(d, { chave: d, idDoca: idDaDoca(`porto:${d}`), x: centro.x, y: centro.y, tamanho, boca });
+  }
   const rotas: RotaDaGalaxia[] = [];
   for (const e of emissores) {
     e.destinos.forEach((d, i) => {
       const p = planetaPorChave.get(d);
-      if (!p) return;
-      const doca = { ...docaNoBordo(e, e.raio, p), largura: LARGURA_DA_DOCA_DO_BORDO };
-      // o porto do planeta fica depois das órbitas dos agentes, do lado da origem
-      const alcance = Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 18;
-      const tamanho = tamanhoDoPorto(p);
-      const centro = docaNoBordo(p, alcance, e);
-      const boca = bocaNoMundo('porto-orbital', centro, tamanho) ?? { x: centro.x, y: centro.y, largura: tamanho * 0.3 };
-      const porto: PortoDoPlaneta = { x: centro.x, y: centro.y, tamanho, boca };
+      const porto = portos.get(d);
+      if (!p || !porto) return;
+      const doca = { ...docaNoBordo(e, e.raio, porto.boca), largura: LARGURA_DA_DOCA_DO_BORDO };
       const idDoca = `${e.id}>${d}`;
-      const idPorto = `porto:${d}:${e.id}`;
       const ida = p.fluxo !== 'volta';
-      const a = ida ? { x: doca.x, y: doca.y } : { x: boca.x, y: boca.y };
-      const b = ida ? { x: boca.x, y: boca.y } : { x: doca.x, y: doca.y };
+      const a = ida ? { x: doca.x, y: doca.y } : { x: porto.boca.x, y: porto.boca.y };
+      const b = ida ? { x: porto.boca.x, y: porto.boca.y } : { x: doca.x, y: doca.y };
       rotas.push({
         chave: `${e.id}-${d}`,
         indice: i,
@@ -74,11 +100,11 @@ export function montarRotas(emissores: Emissor[], planetaPorChave: Map<string, P
         meio: { x: (a.x + b.x) / 2 + (b.y - a.y) * 0.18, y: (a.y + b.y) / 2 - (b.x - a.x) * 0.18 },
         para: b,
         idDocaEmissor: idDaDoca(idDoca),
-        idDocaPorto: idDaDoca(idPorto),
-        idDocaDe: ida ? idDaDoca(idDoca) : idDaDoca(idPorto),
-        idDocaPara: ida ? idDaDoca(idPorto) : idDaDoca(idDoca),
+        idDocaPorto: porto.idDoca,
+        idDocaDe: ida ? idDaDoca(idDoca) : porto.idDoca,
+        idDocaPara: ida ? porto.idDoca : idDaDoca(idDoca),
       });
     });
   }
-  return rotas;
+  return { rotas, portos: [...portos.values()] };
 }
