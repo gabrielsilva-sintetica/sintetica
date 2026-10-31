@@ -96,6 +96,54 @@
   "duracao": 300
  },
  {
+  "id": "comando-a",
+  "nome": "Pulso da ponte I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/comando-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "comando-b",
+  "nome": "Pulso da ponte II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/comando-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "comando-c",
+  "nome": "Pulso da ponte III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/comando-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "comando-d",
+  "nome": "Pulso da ponte IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/comando-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "comercial-a",
+  "nome": "Groove da proposta I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/comercial-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "comercial-b",
+  "nome": "Groove da proposta II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/comercial-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "comercial-c",
+  "nome": "Groove da proposta III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/comercial-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "comercial-d",
+  "nome": "Groove da proposta IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/comercial-d.m4a",
+  "duracao": 300
+ },
+ {
   "id": "estacao-a",
   "nome": "Estação dub I",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/estacao-a.m4a",
@@ -141,6 +189,54 @@
   "id": "fliperama-d",
   "nome": "Fliperama orbital IV",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/fliperama-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "frota-a",
+  "nome": "Oficina da frota I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/frota-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "frota-b",
+  "nome": "Oficina da frota II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/frota-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "frota-c",
+  "nome": "Oficina da frota III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/frota-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "frota-d",
+  "nome": "Oficina da frota IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/frota-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "galaxia-a",
+  "nome": "Galáxia aberta I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/galaxia-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "galaxia-b",
+  "nome": "Galáxia aberta II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/galaxia-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "galaxia-c",
+  "nome": "Galáxia aberta III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/galaxia-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "galaxia-d",
+  "nome": "Galáxia aberta IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/galaxia-d.m4a",
   "duracao": 300
  },
  {
@@ -192,6 +288,18 @@
   "duracao": 300
  },
  {
+  "id": "ledger-a",
+  "nome": "Livro-caixa noir I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/ledger-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "ledger-b",
+  "nome": "Livro-caixa noir II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/ledger-b.m4a",
+  "duracao": 300
+ },
+ {
   "id": "nebulosa-a",
   "nome": "Deriva na nebulosa I",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/nebulosa-a.m4a",
@@ -240,6 +348,54 @@
   "duracao": 300
  },
  {
+  "id": "spider-a",
+  "nome": "Fios de vidro I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/spider-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "spider-b",
+  "nome": "Fios de vidro II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/spider-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "spider-c",
+  "nome": "Fios de vidro III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/spider-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "spider-d",
+  "nome": "Fios de vidro IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/spider-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "universo-a",
+  "nome": "Universo profundo I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/universo-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "universo-b",
+  "nome": "Universo profundo II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/universo-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "universo-c",
+  "nome": "Universo profundo III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/universo-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "universo-d",
+  "nome": "Universo profundo IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/universo-d.m4a",
+  "duracao": 300
+ },
+ {
   "id": "vapor-a",
   "nome": "Lounge de vapor I",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/vapor-a.m4a",
@@ -261,6 +417,30 @@
   "id": "vapor-d",
   "nome": "Lounge de vapor IV",
   "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/vapor-d.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "vega-a",
+  "nome": "Voz da Vega I",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/vega-a.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "vega-b",
+  "nome": "Voz da Vega II",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/vega-b.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "vega-c",
+  "nome": "Voz da Vega III",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/vega-c.m4a",
+  "duracao": 300
+ },
+ {
+  "id": "vega-d",
+  "nome": "Voz da Vega IV",
+  "url": "https://kjybgnhplzzqtutsbcdw.supabase.co/storage/v1/object/public/trilhas/vega-d.m4a",
   "duracao": 300
  },
  {

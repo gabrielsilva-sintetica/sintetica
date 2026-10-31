@@ -80,6 +80,14 @@ describe('trilha da plataforma', () => {
 });
 
 describe('mapa rota → área da trilha', () => {
+  it('toda família do mapa tem faixas no repertório, e o repertório passa de 8 horas (o dobro da janela)', async () => {
+    const familias = new Set(TODAS_AS_FAIXAS.map((f) => familiaDaFaixa(f.id)));
+    for (const area of AREAS_DA_TRILHA) for (const fam of area.familias) expect(familias.has(fam), `${area.nome}: família ${fam}`).toBe(true);
+    for (const fam of AREA_GERAL.familias) expect(familias.has(fam), `geral: família ${fam}`).toBe(true);
+    const geradas = (await import('../../lib/trilhas-geradas.json')).default as { duracao: number }[];
+    expect(geradas.reduce((t, g) => t + g.duracao, 0) / 3600).toBeGreaterThanOrEqual(8);
+  });
+
   it('cada rota cai na área certa (a mais específica ganha) e o resto no repertório geral', () => {
     expect(areaDaRota('/').nome).toBe('galaxia');
     expect(areaDaRota('/spider').nome).toBe('spider');

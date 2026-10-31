@@ -31,7 +31,7 @@ export function TrilhaDaPlataforma() {
 }
 
 function useEstadoDaTrilha() {
-  const [estado, setEstado] = useState<{ ligada: boolean; faixa: Faixa | null; volume: number }>({ ligada: true, faixa: null, volume: 0.32 });
+  const [estado, setEstado] = useState<{ ligada: boolean; faixa: Faixa | null; volume: number; area: string }>({ ligada: true, faixa: null, volume: 0.32, area: 'geral' });
   useEffect(() => {
     const ler = () => setEstado(trilha().estado());
     ler();
@@ -42,9 +42,9 @@ function useEstadoDaTrilha() {
 }
 
 export function ControleDaTrilha() {
-  const { ligada, faixa, volume } = useEstadoDaTrilha();
+  const { ligada, faixa, volume, area } = useEstadoDaTrilha();
   return (
-    <div className={s.controle} data-ligada={ligada} data-sem-som>
+    <div className={s.controle} data-ligada={ligada} data-area={area} data-sem-som>
       <button
         type="button"
         className={s.botao}
@@ -54,7 +54,9 @@ export function ControleDaTrilha() {
         title={ligada ? `${faixa?.nome ?? 'Música'} · desligar` : 'Ligar a música'}
       >
         {ligada ? <Music2 size={14} /> : <VolumeX size={14} />}
-        <span className={s.nome}>{ligada ? (faixa?.nome ?? 'Música') : 'Música desligada'}</span>
+        <span className={s.nome} key={ligada ? (faixa?.id ?? 'ligada') : 'desligada'}>
+          {ligada ? (faixa?.nome ?? 'Música') : 'Música desligada'}
+        </span>
         {ligada ? (
           <span className={s.ondas} aria-hidden="true">
             <i />

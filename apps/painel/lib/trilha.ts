@@ -143,8 +143,8 @@ class Trilha {
     requestAnimationFrame(passo);
   }
 
-  estado(): { ligada: boolean; faixa: Faixa | null; volume: number; tocando: boolean } {
-    return { ligada: musicaLigada(), faixa: this.faixa, volume: volumeDaMusica(), tocando: !!this.tocando && !this.tocando.paused };
+  estado(): { ligada: boolean; faixa: Faixa | null; volume: number; tocando: boolean; area: string } {
+    return { ligada: musicaLigada(), faixa: this.faixa, volume: volumeDaMusica(), tocando: !!this.tocando && !this.tocando.paused, area: this.area.nome };
   }
 
   /** O primeiro gesto libera o áudio no navegador. */
@@ -159,6 +159,7 @@ class Trilha {
     if (area.nome === this.area.nome && this.faixa) return;
     this.area = area;
     this.aplicar();
+    this.avisar();
   }
 
   ligar(ligada: boolean): void {

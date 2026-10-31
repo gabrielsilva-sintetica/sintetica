@@ -4,7 +4,7 @@ Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 
 | Arquivo | Para quê |
 |---|---|
-| `musica_em_lote.py` | trilhas em lote no Lyria (12 famílias de estilo × 4 variações, 5 min cada, várias sessões juntas), AAC 80k nivelado, enviadas ao bucket público `trilhas` do Supabase Storage (cache de 1 ano) e listadas em `apps/painel/lib/trilhas-geradas.json`; roda em partes (pula o que já está na lista) |
+| `musica_em_lote.py` | trilhas em lote no Lyria (12 famílias gerais + 12 famílias por área da plataforma, `AREAS`, × 4 variações; mapa rota → família em `apps/painel/lib/trilha-areas.ts`, 5 min cada, várias sessões juntas), AAC 80k nivelado, enviadas ao bucket público `trilhas` do Supabase Storage (cache de 1 ano) e listadas em `apps/painel/lib/trilhas-geradas.json`; roda em partes (pula o que já está na lista) |
 | `salvar_do_navegador.py` | grava em disco a imagem ou o vídeo (data URL) que a ferramenta do navegador salvou num arquivo de resultado: é como as peças saem do ChatGPT e do Grok sem download nem confirmação |
 | `fonte_quadrada.py` | original do GPT (fundo preto, resolução cheia) → fonte 1080 para o Grok + imagem parada transparente + máscara do corpo, com o mesmo enquadramento; tira fragmentos soltos; `--disco` / `--sem-disco` separam peças da mesma folha |
 | `alfa.sh` | loop de fundo preto (Grok, Veo) → WebM VP9 com alfa de verdade; máscara de limpeza e máscara do corpo opcionais |
