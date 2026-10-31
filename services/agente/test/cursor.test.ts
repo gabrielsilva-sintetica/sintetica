@@ -135,3 +135,24 @@ describe("índice dos repositórios", () => {
     assert.ok(obterFerramenta("listar_arvore_repo") && obterFerramenta("buscar_no_repo"), "continuam no catálogo, adiadas");
   });
 });
+
+describe("Haiku lê, Sonnet executa (orientação modelos-por-tarefa)", () => {
+  it("entrega curta passa direto; longa vai ao scout (Haiku) com o foco; falha do Haiku devolve a entrega inteira", async () => {
+    const { condensarPeloHaiku, LIMITE_PARA_CONDENSAR } = await import("../src/tools/condensar.ts");
+    const pedidos: { camada: string; msg: string }[] = [];
+    const ctx = { delegar: async (camada: "scout" | "worker" | "estrategista", msg: string) => { pedidos.push({ camada, msg }); return { texto: "só o essencial", parsed: null }; } };
+    const curto = await condensarPeloHaiku(ctx, "foco", "abc");
+    assert.equal(curto.condensado, false);
+    assert.equal(pedidos.length, 0);
+    const longo = "x".repeat(LIMITE_PARA_CONDENSAR + 10);
+    const c = await condensarPeloHaiku(ctx, "onde fica a BASE", longo);
+    assert.equal(c.condensado, true);
+    assert.equal(c.texto, "só o essencial");
+    assert.equal(pedidos[0]!.camada, "scout");
+    assert.match(pedidos[0]!.msg, /Foco de quem vai usar: onde fica a BASE/);
+    const quebrado = { delegar: async () => { throw new Error("haiku fora"); } };
+    const f = await condensarPeloHaiku(quebrado, "foco", longo);
+    assert.equal(f.condensado, false);
+    assert.equal(f.texto, longo);
+  });
+});

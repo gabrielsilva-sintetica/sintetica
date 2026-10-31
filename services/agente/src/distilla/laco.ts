@@ -12,6 +12,7 @@ import { classificarErro, type ClaudePort } from "../claude.ts";
 import type { SubagenteEvento } from "../events.ts";
 import type { Logger } from "../log.ts";
 import { textoDoResultado } from "../resultado.ts";
+import { condensarPeloHaiku } from "../tools/condensar.ts";
 import { obterFerramenta } from "../tools/catalog.ts";
 import { ErroDeFerramenta, type PedidoAoDistilla, type RespostaDoDistilla, type ToolCtx } from "../tools/tipos.ts";
 import type { Conhecimento } from "./base.ts";
@@ -120,7 +121,11 @@ const PROPRIAS: FerramentaPropria[] = [
   {
     name: "ler_conhecimento",
     description: "Lê um arquivo do seu repositório de front-end (caminho relativo a agentes/distilla), inteiro ou só a seção cujo título contém `secao`.",
-    schema: z.strictObject({ arquivo: z.string().min(3).max(200), secao: z.string().max(120).optional() }),
+    schema: z.strictObject({
+      arquivo: z.string().min(3).max(200),
+      secao: z.string().max(120).optional(),
+      foco: z.string().max(300).optional().describe("o que você procura nesta leitura: com foco, texto longo chega resumido pelo Haiku; sem foco, inteiro"),
+    }),
   },
   {
     name: "entregar_rodada",
@@ -128,6 +133,9 @@ const PROPRIAS: FerramentaPropria[] = [
     schema: EntregaDaRodada,
   },
 ];
+
+/** Seção do conhecimento acima disto (caracteres), com foco, chega resumida pelo Haiku. */
+const LIMITE_LEITURA_DO_DISTILLA = 4_000;
 
 /** Ferramentas do Vega que o Distilla também usa: memória, frota e o repositório pelo Cloud Cursor (regra do Gabriel, 31/10:
  *  a leitura do repositório de front-end vai a um Cloud Agent do Cursor, que devolve só o resultado). */
@@ -248,9 +256,17 @@ async function executarPropria(amb: AmbienteDoDistilla, nome: string, args: Reco
     const achados = buscar(amb.conhecimento, a.pergunta, a.limite ?? 8, a.pasta);
     return { texto: JSON.stringify({ achados }), resumo: `buscou "${uma(a.pergunta, 60)}": ${achados.length} trecho(s)` };
   }
-  const a = PROPRIAS[1]!.schema.parse(args) as { arquivo: string; secao?: string };
+  const a = PROPRIAS[1]!.schema.parse(args) as { arquivo: string; secao?: string; foco?: string };
   const r = ler(amb.conhecimento, a.arquivo, a.secao);
   if (!r) throw new ErroDeFerramenta(`Arquivo não encontrado no conhecimento: ${a.arquivo}. Use buscar_conhecimento para achar o caminho.`);
+  // Haiku lê, Opus decide (orientação `modelos-por-tarefa`): seção longa chega resumida pelo foco; `inteiro` pula o resumo.
+  const t = (r as { texto?: string }).texto ?? "";
+  if (a.foco && t.length > LIMITE_LEITURA_DO_DISTILLA) {
+    const c = await condensarPeloHaiku(amb.ctx, a.foco, t, LIMITE_LEITURA_DO_DISTILLA);
+    if (c.condensado) {
+      return { texto: JSON.stringify({ ...r, texto: c.texto, condensado_pelo_haiku: `de ${c.caracteres_originais} caracteres; para o texto inteiro, leia sem foco` }), resumo: `leu ${uma(r.arquivo, 80)} (resumo do Haiku)` };
+    }
+  }
   return { texto: JSON.stringify(r), resumo: `leu ${uma(r.arquivo, 80)}${a.secao ? ` § ${uma(a.secao, 40)}` : ""}` };
 }
 
