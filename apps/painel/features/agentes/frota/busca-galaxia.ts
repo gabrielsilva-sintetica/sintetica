@@ -2,6 +2,7 @@
 // câmera voa até ali. Agentes orbitam, então a câmera vai ao corpo que eles orbitam (o planeta, a sede, o diretor).
 import { posicaoDosServicos, todosOsCorpos, type Lua, type Sistema } from './galaxia';
 import { NOME_DO_PAPEL, NOME_DO_TIPO } from './frota-api';
+import type { EstadoDoServico } from './useConexoesDosServicos';
 
 export interface Achado {
   id: string;
@@ -21,8 +22,13 @@ export interface Achado {
 
 const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-/** Todos os corpos do sistema que dá para achar, em ordem estável. */
-export function corposDoSistema(s: Sistema): Achado[] {
+const ROTULO_DO_ESTADO: Record<EstadoDoServico['status'], string> = { ok: 'ok', degraded: 'degradado', down: 'caído', unknown: 'sem verificação' };
+
+/** O estado da conexão como texto do resultado da busca ("ok · 39 ms"); sem a conexão carregada, fica sem estado. */
+const textoDoEstado = (e: EstadoDoServico | undefined): string | null => (e ? `${ROTULO_DO_ESTADO[e.status]}${e.latenciaMs != null ? ` · ${Math.round(e.latenciaMs)} ms` : ''}` : null);
+
+/** Todos os corpos do sistema que dá para achar, em ordem estável. `conexoes` (GET connections, por slug) põe o estado das estações de serviço no `sub`. */
+export function corposDoSistema(s: Sistema, conexoes?: Map<string, EstadoDoServico>): Achado[] {
   const lista: Achado[] = [{ id: 'sol', titulo: 'Vega', sub: 'O sol: o cérebro do painel', x: s.geo.cx, y: s.geo.cy, raio: 190, foco: null, slug: null, tipo: 'sol' }];
   const agentesDe = (dono: Pick<Achado, 'x' | 'y' | 'foco' | 'titulo'>, luas: Lua[], raio: number) => {
     for (const l of todosOsCorpos(luas)) {
@@ -64,7 +70,7 @@ export function corposDoSistema(s: Sistema): Achado[] {
     const base = { id: 'sede', titulo: s.sede.nome, sub: 'Sede da Sintetica · o próprio painel', x: s.sede.x, y: s.sede.y, raio: 160, foco: s.sede.chave, slug: s.sede.chave, tipo: 'sede' as const };
     lista.push(base);
     agentesDe(base, s.sede.luas, 160);
-    for (const { servico: sv, x, y } of posicaoDosServicos(s.sede)) lista.push({ id: `servico:${sv.id}`, titulo: sv.nome, sub: `Estação da sede · ${sv.papel}`, x, y, raio: 40, foco: s.sede.chave, slug: null, tipo: 'servico' });
+    for (const { servico: sv, x, y } of posicaoDosServicos(s.sede)) lista.push({ id: `servico:${sv.id}`, titulo: sv.nome, sub: ['Estação da sede', textoDoEstado(conexoes?.get(sv.conexao)), sv.papel].filter(Boolean).join(' · '), x, y, raio: 40, foco: s.sede.chave, slug: null, tipo: 'servico' });
   }
   for (const e of s.especialistas) {
     const base = { id: `especialista:${e.slug}`, titulo: e.nome, sub: e.narrativa ?? 'Especialista', x: e.x, y: e.y, raio: 130, foco: e.projeto, slug: e.slug, tipo: 'especialista' as const };

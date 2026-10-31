@@ -4,7 +4,7 @@
 // existe a conexão e ela respondeu; o ciclo da nave acompanha a latência da última verificação e a doca fica vermelha
 // quando a conexão está caída ou degradada. Sem a conexão (erro ou ainda carregando), a estação fica de porta fechada, sem nave.
 import { useEffect, useState } from 'react';
-import { buscarConexoes } from '../../conexoes/api';
+import { buscarConexoesEmCache } from '../../conexoes/cache-de-conexoes';
 
 export interface EstadoDoServico {
   status: 'ok' | 'degraded' | 'down' | 'unknown';
@@ -25,7 +25,7 @@ export function useConexoesDosServicos(ligada = true): Map<string, EstadoDoServi
       corrente?.abort();
       const c = new AbortController();
       corrente = c;
-      buscarConexoes(c.signal)
+      buscarConexoesEmCache(c.signal)
         .then((conexoes) => {
           if (!vivo) return;
           const m = new Map<string, EstadoDoServico>();

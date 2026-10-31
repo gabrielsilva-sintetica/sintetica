@@ -1,14 +1,22 @@
 // Testes de alto nível da Galáxia da Frota (D1b):
-// Vídeos do sol e estações, zoom e arraste, painel lateral do planeta focado, cartão flutuante e mapa de sistemas.
+// Vídeos do sol e estações, zoom e arraste, painel lateral do planeta focado, cartão flutuante, mapa de sistemas e doca de naves.
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GalaxiaDaFrota } from '../../features/agentes/frota/GalaxiaDaFrota';
 import { CartaoFlutuante } from '../../features/agentes/frota/CartaoFlutuante';
 import { PainelLateralDoProjeto } from '../../features/agentes/frota/PainelLateralDoProjeto';
 import { MapaDeSistemas } from '../../features/agentes/frota/MapaDeSistemas';
+import { DocaDeNaves, resolverEstadoDaDoca } from '../../features/agentes/frota/DocaDeNaves';
+import { NivelDeDetalheContexto } from '../../components/pecas/PecaVisual';
 import { mapearFrota } from '../../features/agentes/frota/frota-api';
 import { geometria, montarGalaxia } from '../../features/agentes/frota/galaxia';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 const FROTA_TESTE = mapearFrota({
   items: [
@@ -140,5 +148,98 @@ describe('galáxia da frota: componentes de alto nível (D1b)', () => {
     // Botão voltar
     fireEvent.click(screen.getByRole('button', { name: /Voltar ao Sistema/i }));
     expect(aoFechar).toHaveBeenCalledOnce();
+  });
+
+  it('DocaDeNaves: desenha os três estados (ok, degradado, caído) na paleta de packages/ui, legíveis em 375 px e sem texto fixo', () => {
+    expect(resolverEstadoDaDoca('ok')).toBe('ok');
+    expect(resolverEstadoDaDoca('degraded')).toBe('degraded');
+    expect(resolverEstadoDaDoca('degradado')).toBe('degraded');
+    expect(resolverEstadoDaDoca('down')).toBe('down');
+    expect(resolverEstadoDaDoca('caido')).toBe('down');
+    expect(resolverEstadoDaDoca(undefined, true)).toBe('down');
+    expect(resolverEstadoDaDoca(undefined, false)).toBe('padrao');
+
+    // De perto (detalhe completo) e de longe (375 px visão geral, pxPorUnidade = 0.35)
+    for (const pxPorUnidade of [4, 0.35]) {
+      const { container } = render(
+        <NivelDeDetalheContexto.Provider value={{ pxPorUnidade, videos: false, raioDeToque: 12 }}>
+          <svg>
+            <DocaDeNaves id="servico:supabase:unica" x={10} y={20} largura={12} estado="ok" />
+            <DocaDeNaves id="servico:fly:unica" x={30} y={20} largura={12} estado="degraded" />
+            <DocaDeNaves id="servico:vercel:unica" x={50} y={20} largura={12} estado="down" />
+          </svg>
+        </NivelDeDetalheContexto.Provider>,
+      );
+
+      const ok = container.querySelector('[data-doca="servico:supabase:unica"]')!;
+      const deg = container.querySelector('[data-doca="servico:fly:unica"]')!;
+      const down = container.querySelector('[data-doca="servico:vercel:unica"]')!;
+
+      expect(ok.getAttribute('data-estado')).toBe('ok');
+      expect(ok.querySelector('[data-sinal="ok"]')).not.toBeNull();
+      expect(ok.innerHTML).toContain('#34d399');
+
+      expect(deg.getAttribute('data-estado')).toBe('degraded');
+      expect(deg.querySelector('[data-sinal="degraded"]')).not.toBeNull();
+      expect(deg.innerHTML).toContain('#ffcf70');
+      expect(deg.querySelector('polygon')).not.toBeNull();
+
+      expect(down.getAttribute('data-estado')).toBe('down');
+      expect(down.querySelector('[data-sinal="down"]')).not.toBeNull();
+      expect(down.innerHTML).toContain('#f87171');
+      expect(down.querySelector('path')).not.toBeNull();
+
+      // Nenhum texto fixo no desenho da doca
+      expect(container.querySelectorAll('text').length).toBe(0);
+    }
+  });
+
+  it('DocaDeNaves: dispara pulso curto quando verificadoEm muda e desliga em prefers-reduced-motion', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(
+      <svg>
+        <DocaDeNaves id="servico:supabase:unica" x={0} y={0} largura={14} estado="ok" verificadoEm="2026-10-31T03:00:00Z" />
+      </svg>,
+    );
+
+    const doca = container.querySelector('[data-doca="servico:supabase:unica"]')!;
+    expect(doca.getAttribute('data-pulso')).toBeNull();
+    expect(doca.querySelector('[data-pulso-verificacao="true"]')).toBeNull();
+
+    // Nova verificação chega: verificadoEm muda -> pulso curto entra
+    rerender(
+      <svg>
+        <DocaDeNaves id="servico:supabase:unica" x={0} y={0} largura={14} estado="ok" verificadoEm="2026-10-31T03:01:00Z" />
+      </svg>,
+    );
+    expect(doca.getAttribute('data-pulso')).toBe('true');
+    expect(doca.querySelector('[data-pulso-verificacao="true"]')).not.toBeNull();
+
+    // Passado o pulso curto (~850 ms), ele se apaga
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(doca.getAttribute('data-pulso')).toBeNull();
+    expect(doca.querySelector('[data-pulso-verificacao="true"]')).toBeNull();
+
+    // Com prefers-reduced-motion ativo, o pulso não dispara
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('reduce'),
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+
+    const { container: cReduzido, rerender: rerenderReduzido } = render(
+      <svg>
+        <DocaDeNaves id="servico:fly:unica" x={0} y={0} largura={14} estado="degraded" verificadoEm="2026-10-31T03:00:00Z" />
+      </svg>,
+    );
+    rerenderReduzido(
+      <svg>
+        <DocaDeNaves id="servico:fly:unica" x={0} y={0} largura={14} estado="degraded" verificadoEm="2026-10-31T03:02:00Z" />
+      </svg>,
+    );
+    expect(cReduzido.querySelector('[data-pulso-verificacao="true"]')).toBeNull();
   });
 });

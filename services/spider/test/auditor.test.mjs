@@ -363,7 +363,7 @@ test('cache-do-agente: TTL fora de 1h, mudança entre boots e rajada com convers
 });
 
 // ---- receitas das frentes (31/10/2026): memória recente sem receita no Spider nem na Distilla
-import { checar as checarReceitas, semReceita } from '../checagens/receitas-das-frentes.mjs';
+import { checar as checarReceitas, semReceita, dizSemReceita } from '../checagens/receitas-das-frentes.mjs';
 
 test('receitas-das-frentes: só aponta a memória que nenhum dos dois cita', () => {
   const a = semReceita(['2026-10-31--a.md', '2026-10-31--b.md'], 'receita citando 2026-10-31--a.md');
@@ -371,6 +371,11 @@ test('receitas-das-frentes: só aponta a memória que nenhum dos dois cita', () 
   assert.deepEqual(a[0].faltam, ['2026-10-31--b.md']);
   assert.equal(a[0].gravidade, 'info');
   assert.deepEqual(semReceita(['2026-10-31--a.md'], '2026-10-31--a.md'), []);
+  assert.deepEqual(semReceita(['2026-10-31--a.md'], '', new Set(['2026-10-31--a.md'])), []);
+  assert.equal(dizSemReceita('# x\n\n- **Receita:** não se aplica (só correção)'), true);
+  assert.equal(dizSemReceita('# x\n\nReceita: não se aplica'), true);
+  assert.equal(dizSemReceita('# x\n\n**Receita**: nenhuma'), true);
+  assert.equal(dizSemReceita('o passo tem receita: sim'), false);
 });
 
 test('receitas-das-frentes: lê memórias recentes do repositório e ignora as antigas', async () => {

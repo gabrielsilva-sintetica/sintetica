@@ -545,7 +545,18 @@ function SedeDaSintetica({
                 {sv.nome}
               </Rotulo>
             </g>
-            {boca ? <DocaDeNaves id={idServico} x={boca.x} y={boca.y} largura={boca.largura} ang={90} alerta={caido} /> : null}
+            {boca ? (
+              <DocaDeNaves
+                id={idServico}
+                x={boca.x}
+                y={boca.y}
+                largura={boca.largura}
+                ang={90}
+                alerta={caido}
+                estado={estado?.status}
+                verificadoEm={estado?.verificadoEm}
+              />
+            ) : null}
             <DocaDeNaves id={idSede} x={dockSede.x} y={dockSede.y} largura={LARGURA_DA_DOCA_DO_BORDO} ang={dockSede.ang} />
             {estado && estado.status !== 'down' ? (
               <NaveNaRota
@@ -1103,7 +1114,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     [planetaPorChave, focarPlaneta, irPara, camaraDoCorpo],
   );
 
-  const corpos = useMemo(() => corposDoSistema(s), [s]);
+  const corpos = useMemo(() => corposDoSistema(s, conexoes), [s, conexoes]);
 
   // O foco que vem da URL (`/?foco=<slug>`, o link de volta do mapa do Spider): ao abrir, foca esse projeto, estação ou agente.
   // A frota chega antes da fila do cinturão (tarefas em aberto de cada cliente), que muda o lugar dos planetas: nos primeiros

@@ -85,3 +85,9 @@ Briefs no método PromptLens (do geral ao particular, fecha com o que evitar). B
 - `app/app-config.json/route.ts`: `apps.windows.versao` e `.tamanho` (null se o feed falhar; campos antigos intactos).
 - `PwaDoPainel.tsx`: no Windows lê `/app-config.json` (mesma origem) e mostra "· vX · N MB" como o APK; sem feed, o texto antigo.
 - Teste: `tests/unit/app-android.test.ts` (+1 caso) e `pwa-instalacao.test.ts`: 9 passam (vitest). Sem conferir: `tsc` completo (worktree sem `lucide-react`) e o feed real no GitHub.
+## Publicar a 0.1.6 (31/10/2026, branch `vps/win-0-1-6`)
+- Feito: `version` de `apps/desktop/package.json` 0.1.5 → 0.1.6 (o `package-lock.json` guarda 0.1.0 na raiz desde o início; não é lido pelo build). `npm test` em `apps/desktop`: 12 passam, 0 falham.
+- Já na main e entram na 0.1.6: ícone alto (`build/icon.*`), rótulo da notificação (AUMID = `appId`, teste `identidade.test.js`), log pelo instalador (`anexarRegistro`).
+- **Não publicado:** falta `GH_TOKEN` (conta `gabrielsilva-sintetica`, escrita em `painel-a2a-desktop`). Esta VPS não tem `gh`, nem `GH_TOKEN`/`GITHUB_TOKEN` no ambiente, nem `~/build/.gh.env` (`construir-app.sh:21` exige a variável).
+- Para publicar, depois do merge na main: seção 3 de `docs/memorias/2026-10-31--claude-code--app-windows.md` (criar `~/build/.gh.env` com `GH_TOKEN`, `PAINEL_BUILD_DIR`, `PAINEL_BUILD_CACHE`; `. ~/build/.gh.env && node services/spider/bin/spider.mjs construir-app`; apagar o arquivo). O token vem de `gh auth token --user gabrielsilva-sintetica`.
+- Sem conferir: o rótulo da toast e o `registro.log` num Windows real (reinstalar pela 0.1.6).
