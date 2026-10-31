@@ -37,3 +37,6 @@ O que mantém o cache nos dois lados: **mesma BASE, mesma lista de ferramentas**
 - Conversa nova do Vega: a 1ª chamada deve vir com `cache_read_tokens` perto de 230 mil. `cache_read = 0` com `cache_write` alto = conferir a linha do Spider no `TREINAMENTO.md`.
 - O Spider já acusa "3 ou mais chamadas frias em 24 h" na varredura.
 - O que for para a VPS sai do `llm_usage` (assinatura): o painel deve registrar a execução (comando, tempo) para a conta continuar visível.
+
+## 5. 2ª rodada (31/10)
+Achado: o agente da VPS (que atende o chat desde o corte da Vercel) estava com cache de 5 min e sem renovador. O padrão do agente passou a `1h`. A rodada inteira e o catálogo de softwares da VPS: `vps-catalogo-de-softwares.md`.

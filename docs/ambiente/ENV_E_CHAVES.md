@@ -95,7 +95,7 @@ Variáveis lidas por `services/agente` (`src/config.ts`; molde em `services/agen
 | `AGENTE_PORT` | ativa | env do serviço (padrão 8081) | `services/agente` | porta do servidor de chat |
 | `AGENTE_COST_CEILING_USD` | ativa | env do serviço (**padrão 20**) | `services/agente` | teto de custo por conversa, em US$ |
 | `AGENTE_MAX_TOOL_ROUNDS` | ativa | env do serviço (**padrão 40, máximo 60**) | `services/agente` | voltas de ferramenta por mensagem |
-| `AGENTE_CACHE_TTL` | ativa | env do serviço (`5m` ou `1h`; padrão `5m`) | `services/agente` | duração do cache de prompt |
+| `AGENTE_CACHE_TTL` | ativa | env do serviço (`5m` ou `1h`; padrão `1h` desde 31/10) | `services/agente` | duração do cache de prompt |
 | `AGENTE_BASE_FILE` | ativa | env do serviço (padrão `base/BASE.txt`) | `services/agente` | arquivo da BASE cacheável (gerado por `npm run base:build`) |
 | `AGENTE_REPOS_PERMITIDOS` | ativa | env do serviço (**padrão `*`**) | `services/agente` | só escolhe o repositório padrão quando a chamada não diz qual; **não recusa** (quem limita, se houver lista, é a `painel-api` por `PAINEL_REPOS_PERMITIDOS`) |
 | `AGENTE_LOG_LEVEL` | ativa | env do serviço (padrão `info`) | `services/agente` | nível de log |
