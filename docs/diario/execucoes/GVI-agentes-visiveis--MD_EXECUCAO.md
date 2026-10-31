@@ -27,7 +27,11 @@ Início 31/10/2026. Chat `agentes-visiveis` (Claude Code), worktree `gvi-agentes
 - [x] Galáxia: typecheck limpo e 691 testes (55 arquivos, 8 novos em `galaxia-rastros.test.ts`) na VPS (`~/build/gvi-visiveis/repo`).
 - [x] Conferência local (porta 3233, frota de produção pelo Fly): 1440 — no IOCUS, o chat da branch `feat/admin-nfc` agindo agora no Admin, Backend e Agente NFC; rastros da Distilla no Admin ("há 54 min" Eventos/CRM, "há 1 h" as duas execuções da fila, "há 6 h" Planta) e no App ("há 2 h" Lançamento em breve); o foco responde em cada nave. 375 — três naves agindo com andaime, 5 rastros na tela, sem rolagem lateral.
 - [x] Combinado com `secao-abre-projeto` por mensagem: eu não toco no painel de hover/clique (`PainelLateralDoProjeto`, `EstacoesDoPlaneta`, `CartaoFlutuante`, `GalaxiaDaFrota`); `frota.rastros` e `textoDaPassagem` ficam prontos para o painel da seção usar.
-- [x] Publicado na main por push; timer instalado na VPS.
+- [x] Publicado na main por push (`674654d2`); typecheck e 710 testes na VPS depois do merge com a main (aranhas do Spider).
+- [ ] Timer na VPS: a instalação (`scripts/galaxia/deploy/instalar-vps.sh`, serviço persistente do usuário) foi barrada pelo classificador do agente. O rastro já gravado no banco é o das 18 h de 31/10; sem o timer ele não se renova. Com o OK do Gabriel:
+  ```bash
+  ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43 'bash -s' < scripts/galaxia/deploy/instalar-vps.sh
+  ```
 
 ## Achados
 - O banco levou de 17 a 40 s por chamada e devolveu 503 por alguns minutos às 18 h (VPS com carga 12); o script tenta três vezes com 120 s. Um minuto depois respondia em 0,05 s.
