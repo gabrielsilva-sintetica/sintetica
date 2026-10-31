@@ -1,7 +1,7 @@
 // Repositório pelo Cloud Cursor (regra do Gabriel, 31/10): ordem das contas, troca de conta quando uma recusa, espera e leitura.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { contasDoCursor, criarAgente, esperar, lerAgente, promptDoAgente, PASSA_PARA_A_PROXIMA } from "../src/tools/cursor.ts";
+import { branchDoPedido, contasDoCursor, criarAgente, esperar, lerAgente, pedirNaVps, promptDoAgente, PASSA_PARA_A_PROXIMA } from "../src/tools/cursor.ts";
 import { obterFerramenta } from "../src/tools/catalog.ts";
 import { NUCLEO_DE_FERRAMENTAS } from "../src/tools/nucleo.ts";
 
@@ -74,6 +74,29 @@ describe("repo pelo Cloud Cursor", () => {
       assert.ok(NUCLEO_DE_FERRAMENTAS.has(n), n);
     }
     assert.doesNotMatch(promptDoAgente("alterar", "x"), /SOMENTE LEITURA/);
-    assert.match(promptDoAgente("alterar", "x", "feat/y"), /git fetch origin feat\/y && git reset --hard FETCH_HEAD/);
+    assert.match(promptDoAgente("alterar", "x", "feat/y", "cursor/z-1"), /git fetch origin feat\/y && git checkout -B cursor\/z-1 FETCH_HEAD/);
+    assert.match(promptDoAgente("alterar", "x", "main", "cursor/z-1"), /git push -u origin cursor\/z-1/);
+    assert.equal(branchDoPedido("Leitura: Rotas do CRM", "ab12"), "cursor/leitura-rotas-do-crm-ab12");
+  });
+
+  it("usa primeiro um agente livre da VPS (follow-up), ignorando os da nuvem, os ocupados e os de outro repositório", async () => {
+    const lista = { items: [
+      { id: "bc-nuvem0001", status: "IDLE", env: { type: "cloud" }, repos: [{ url: "github.com/gabrielsilva-sintetica/sintetica" }] },
+      { id: "bc-ocupado01", status: "RUNNING", env: { type: "machine", name: "vps-sintetica" }, repos: [{ url: "github.com/gabrielsilva-sintetica/sintetica" }] },
+      { id: "bc-front0001", status: "IDLE", env: { type: "machine", name: "vps-frontend" }, repos: [{ url: "github-front/gabrielsilva-sintetica/aprendizado-frontend" }] },
+      { id: "bc-livre0001", status: "IDLE", env: { type: "machine", name: "vps-sintetica" }, repos: [{ url: "github.com/gabrielsilva-sintetica/sintetica" }] },
+    ] };
+    const { f, chamadas } = fetchFalso((u, init) =>
+      init.method === "GET" ? { status: 200, corpo: lista } : { status: 201, corpo: { run: { id: "run-7", status: "CREATING" } } },
+    );
+    const a = await pedirNaVps({ repo: "gabrielsilva-sintetica/sintetica", texto: "t" }, DUAS, f);
+    assert.equal(a?.agente, "bc-livre0001");
+    assert.equal(a?.maquina, "vps-sintetica");
+    assert.equal(a?.conta, "cursor-2");
+    assert.match(chamadas.at(-1)!.url, /\/v1\/agents\/bc-livre0001\/runs$/);
+    const front = await pedirNaVps({ repo: "gabrielsilva-sintetica/aprendizado-frontend", texto: "t" }, DUAS, f);
+    assert.equal(front?.agente, "bc-front0001");
+    const nada = fetchFalso(() => ({ status: 200, corpo: { items: [] } }));
+    assert.equal(await pedirNaVps({ repo: "a/b", texto: "t" }, DUAS, nada.f), null);
   });
 });

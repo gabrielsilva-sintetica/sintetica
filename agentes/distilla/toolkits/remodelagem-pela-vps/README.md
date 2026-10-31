@@ -73,6 +73,12 @@ O Gabriel pediu, em 31/10: "Garanta também o envio para o VEGA dessa execução
   - `a2a registrar --slug claude-code-vps --kind claude_code`.
 - **Formato do progresso:** o campo `state` aceita `working|waiting|blocked|idle|limit_reached|error` e o campo `tool` aceita `claude_code`. Um `evento` solto sem esses campos é recusado.
 
+## Onda 3 e frentes paralelas (Eventos IOCUS, 31/10)
+- **Cadeia da onda 3** (`eventos-6-paginas/onda3.sh`): Check-up completo → Polimento imersivo (animações com sentido e conexões entre páginas) → **Regressão de integrações** (contrato Admin × backend, pagamentos por webhook simulado, totem de Avatar, NFC com agente fictício) → Publicação direta. A regressão é um chat próprio que prova que nada quebrou, em vez de confiar só no polimento.
+- **Agente fictício de NFC** (`eventos-6-paginas/nfc/`): servidor WebSocket que fala o contrato do NFC, para testar leitura, gravação e erro sem leitor físico na VPS. O que exige leitor real vai para a lista "conferir no balcão".
+- **Frente NFC paralela** (`nfc/nfc.sh`, `nfc.md`): worktree própria a partir da `main`, uma só sessão, termina na verificação verde e deixa a publicação (e a migration aditiva aplicada antes, se houver) para o controle. Pede pesquisa antes de codar, aceleração sem mudar contrato, trilha, aparelho de origem na auditoria e catálogo de estações.
+- **Carga da VPS:** várias compilações em paralelo mataram sessões com "Exit code 137". O monitor de vida avisa quando a memória livre cai abaixo de 3 GB.
+
 ## Falhas conhecidas
 | Sintoma | Causa | Saída |
 |---|---|---|

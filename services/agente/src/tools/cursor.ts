@@ -45,16 +45,53 @@ async function chamar(conta: ContaDoCursor, metodo: "GET" | "POST", caminho: str
 
 /** O texto que vai ao Cloud Agent: a árvore atual, o modo, o método da Sintetica e o pedido. A VM nasce do snapshot do
  *  ambiente do Cursor, que pode estar atrás do GitHub (medido em 31/10: o agente leu a main antiga); o fetch traz o ref de verdade. */
-export function promptDoAgente(modo: "ler" | "alterar", pedido: string, ref = "main"): string {
+export function promptDoAgente(modo: "ler" | "alterar", pedido: string, ref = "main", branch = "cursor/painel"): string {
   const atual =
     modo === "ler"
-      ? `Antes de tudo, rode: git fetch origin ${ref} && git checkout --detach FETCH_HEAD (a VM pode ter nascido de um snapshot antigo).`
-      : `Antes de tudo, rode: git fetch origin ${ref} && git reset --hard FETCH_HEAD na sua branch (a VM pode ter nascido de um snapshot antigo).`;
+      ? `Antes de tudo, rode: git fetch origin ${ref} && git checkout --detach FETCH_HEAD (a máquina pode estar numa versão antiga).`
+      : `Antes de tudo, rode: git fetch origin ${ref} && git checkout -B ${branch} FETCH_HEAD (a máquina pode estar numa versão antiga).`;
   const cabeca =
     modo === "ler"
       ? "SOMENTE LEITURA: não altere nem crie arquivo, não faça commit, branch nem push. Leia o que precisar no repositório (comece pelos MDs de cada pasta e pelo CLAUDE.md) e responda só o que o pedido pede, com caminhos e trechos curtos, em português."
-      : "Trabalhe na branch que o Cursor criou para você, faça commit e push dela, sem abrir PR e sem tocar a main. Siga o CLAUDE.md da raiz e o MD da pasta que alterar. No fim, responda em português: o que mudou, arquivos, branch e commit.";
+      : `Trabalhe na branch ${branch}, faça commit e git push -u origin ${branch}, sem abrir PR e sem tocar a main. Siga o CLAUDE.md da raiz e o MD da pasta que alterar. No fim, responda em português: o que mudou, arquivos, branch e commit.`;
   return `${atual}\n${cabeca}\n\nPEDIDO:\n${pedido}`;
+}
+
+/** Nome de branch a partir do nome do agente: cursor/<slug>-<sufixo>. */
+export function branchDoPedido(nome: string, sufixo = Date.now().toString(36).slice(-4)): string {
+  const slug = nome.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  return `cursor/${slug || "painel"}-${sufixo}`;
+}
+
+/** dono/nome do repositório, qualquer que seja o endereço (https, github.com/…, apelido SSH da VPS como github-front/…). */
+const semEsquema = (u: string) => u.replace(/\.git$/, "").split(/[/:]/).filter(Boolean).slice(-2).join("/").toLowerCase();
+
+interface AgenteDaLista { id: string; status?: string; env?: { type?: string; name?: string }; repos?: { url?: string }[]; url?: string }
+
+/** Agentes da conta que rodam numa máquina nossa (worker da VPS, "My Machines") para o repositório, livres agora.
+ *  Medido em 31/10: o follow-up (POST /runs) num agente desses roda na VPS pelo plano, sem saldo pré-pago, em 8 a 32 s;
+ *  criar agente pela API cobra o saldo pré-pago, mesmo apontando para a VPS. Os agentes da VPS são criados na tela. */
+export async function agentesDaVps(conta: ContaDoCursor, repo: string, f: Fetch = fetch): Promise<AgenteDaLista[]> {
+  const r = await chamar(conta, "GET", "/v1/agents?limit=100", undefined, f).catch(() => null);
+  const itens = ((r?.json as { items?: AgenteDaLista[] } | null)?.items ?? []);
+  const alvo = semEsquema(repoUrl(repo));
+  return itens.filter((a) => a.env?.type === "machine" && (a.status ?? "").toUpperCase() === "IDLE" && (a.repos ?? []).some((x) => semEsquema(x.url ?? "") === alvo));
+}
+
+/** Manda o pedido a um agente livre da VPS (follow-up). Devolve null se nenhum aceitar. */
+export async function pedirNaVps(
+  p: { repo: string; texto: string },
+  contas: ContaDoCursor[] = contasDoCursor(),
+  f: Fetch = fetch,
+): Promise<(Andamento & { maquina?: string | undefined }) | null> {
+  for (const conta of contas) {
+    for (const a of await agentesDaVps(conta, p.repo, f)) {
+      const r = await chamar(conta, "POST", `/v1/agents/${encodeURIComponent(a.id)}/runs`, { prompt: { text: p.texto } }, f).catch(() => null);
+      const run = (r?.json as { run?: Record<string, unknown> } | null)?.run;
+      if (r && r.status < 300 && run) return { ...lerRun(conta.rotulo, a.id, run, a.url ?? `https://cursor.com/agents/${a.id}`), maquina: a.env?.name };
+    }
+  }
+  return null;
 }
 
 const repoUrl = (repo: string) => (/^https?:\/\//.test(repo) ? repo : `https://github.com/${repo}`);
@@ -178,7 +215,7 @@ export const CURSOR_CLOUD: ToolDef[] = [
     name: "repo_pelo_cursor",
     class: "internal_write",
     description:
-      "Caminho padrão para tudo que envolve repositório (regra do Gabriel, 31/10): busca, leitura de contexto, varredura, reorganização, merge, commit e push vão a um Cloud Agent do Cursor, que clona o repositório na VM dele e devolve só o resultado. Modo ler (padrão) responde a pergunta sem alterar nada (~40 a 90 s); modo alterar trabalha numa branch cursor/… com push, sem PR. Usa a conta cursor-2 e cai para a cursor-1 se ela recusar. ler_arquivo_repo direto fica para um arquivo pequeno que você vai citar.",
+      "Caminho padrão para tudo que envolve repositório (regra do Gabriel, 31/10): busca, leitura de contexto, varredura, reorganização, merge, commit e push vão a um Cloud Agent do Cursor, que lê o repositório e devolve só o resultado. Primeiro um agente da conta cursor-2 que roda na nossa VPS (pelo plano, 8 a 32 s); sem nenhum livre, um Cloud Agent novo na nuvem do Cursor (a cursor-1 assume se a cursor-2 recusar). Modo ler (padrão) responde sem alterar nada; modo alterar trabalha numa branch cursor/… com push, sem PR. ler_arquivo_repo direto fica para um arquivo pequeno que você vai citar.",
     schema: esquemaPedido,
     inputSchema: inputSchema(esquemaPedido),
     descrever: (a) => {
@@ -188,9 +225,14 @@ export const CURSOR_CLOUD: ToolDef[] = [
     async executar(_ctx, a): Promise<ToolOutput> {
       const x = esquemaPedido.parse(a);
       const modo = x.modo ?? "ler";
-      const criado = await criarAgente({ nome: x.nome, repo: x.repo ?? REPO_PADRAO, ref: x.ref ?? "main", texto: promptDoAgente(modo, x.pedido, x.ref ?? "main") });
+      const repo = x.repo ?? REPO_PADRAO;
+      const ref = x.ref ?? "main";
+      const texto = promptDoAgente(modo, x.pedido, ref, branchDoPedido(x.nome));
+      const naVps = await pedirNaVps({ repo, texto });
+      const criado = naVps ? { ...naVps, recusas: [] as string[] } : await criarAgente({ nome: x.nome, repo, ref, texto });
       const fim = await esperar(criado, x.esperar_segundos ?? (modo === "ler" ? 150 : 0));
       const out = saida(fim, `repo_pelo_cursor:${modo}`);
+      (out.data as Record<string, unknown>).onde = naVps ? `VPS (${naVps.maquina ?? "worker"})` : "nuvem do Cursor";
       if (criado.recusas.length) (out.data as Record<string, unknown>).recusas = criado.recusas;
       return out;
     },

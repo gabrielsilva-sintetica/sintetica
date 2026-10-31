@@ -161,8 +161,15 @@ export async function ciclo(cfg, deps, { seco = false, so = null } = {}) {
     log('ciclo.capacidade', onde);
   }
   const aGerar = onde.destino === 'vps' ? aFazer : [];
+  // nada a gerar (ou adiado por falta de folga): só estado e arquivamento; execução vazia na frota seria evento sem trabalho
+  if (!aGerar.length) {
+    const arquivados = cfg.arquivar ? await arquivarFinalizados(cfg, deps.sb, log) : null;
+    const estado = { ultimoCiclo: new Date().toISOString(), duracaoS: Math.round((Date.now() - inicio) / 1000), feitos: [], onde, arquivados: arquivados?.total ?? null, ...resumo };
+    gravarEstado(cfg, estado);
+    return estado;
+  }
   await frota.registrarAgente('busy').catch((e) => log('frota.agente.falhou', { erro: e.message }));
-  const ex = frota.execucao({ resumo: `Ciclo da máquina viva: ${aGerar.length} corpo(s) agora${aGerar.length < aFazer.length ? ` (adiado: ${onde.motivo})` : ''}, ${fila.length} na fila`, dados: { etapa: 'ciclo' } });
+  const ex = frota.execucao({ resumo: `Ciclo da máquina viva: ${aGerar.length} corpo(s) agora, ${fila.length} na fila`, dados: { etapa: 'ciclo' } });
   await ex.comecar();
   const feitos = [];
   for (const d of aGerar) {
