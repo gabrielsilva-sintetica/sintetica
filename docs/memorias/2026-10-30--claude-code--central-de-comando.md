@@ -6,7 +6,7 @@
 - A página `/comando` agora é a **Central de Comando**: herói com placar, **hierarquia** (Sol → Diretores → Gerentes, Indústrias, Workers; Especialistas à parte, ligados ao Sol), **eficiência** (custo e cache do Vega com chamadas frias, latência por Diretor, velocidade de entrega, fila de comandos, rotinas do Vega, cotas das contas, sinais de atenção), **rodando sozinho** (tarefas recorrentes + nota do dia do Grok Machine), execuções e fluxo ao vivo. A galáxia continua sendo `/`.
 - Backend: migration `20261030320000_painel_central_de_comando.sql` (`central_pulsos`, `central_amostras`, `central_amostrar`, `central_pulso`, `central_resumo`), rota `GET /v1/painel/central` (`rotas/central.rs`), CLI `a2a central`.
 - Terceirização: `central-amostra` (a cada 5 min, **código**: cron na máquina do Grok, instalado e vigiado pelo Grok Machine) e `central-nota-do-dia` (a cada 4 h, Grok Machine, cota do Grok). Nada disso usa IA do Vega.
-- Estado de produção, deploy e conferência no ar: ver o MD de execução `docs/diario/execucoes/CC-central-de-comando--MD_EXECUCAO.md` (seção Registro).
+- **No ar e conferido em 31/10 (main `aa0f08a`, Fly v57, migration `20261030320000` aplicada).** `central-amostra` (cron na máquina do Grok) e `central-nota-do-dia` (Grok Machine) já rodando: a primeira nota e as primeiras amostras apareceram em minutos.
 
 ## 2. Decisões e o porquê
 - **A central lê uma função só (`central_resumo`)**, igual `metricas_de_velocidade`: o cálculo mora no banco, a rota só repassa, o Grok e o Vega leem o mesmo número.
@@ -24,12 +24,13 @@
 - Contas e variáveis usadas (só nomes): `PAINEL_DATABASE_URL` (migration), `FLY_API_TOKEN` (deploy), `A2A_SUPABASE_URL` e `A2A_SUPABASE_KEY` (CLI).
 
 ## 4. Como continuar (próximos passos exatos)
-1. Na máquina do Grok: atualizar a CLI (`git pull` e `npm install -g .` em `agentes/grokbot/cli`) e instalar o cron `*/5 * * * * a2a central amostrar --por cron-grok-machine` (rotina `agentes/grokbot/rotinas/central_amostra.md`); criar em Automações a rotina "Nota do dia da Central de Comando" (4 h, `central_nota_do_dia.md`). O pedido vai pela fila (`a2a falar --agente grok-machine --intencao machine_job`).
-2. Conferir em `/comando` → "Rodando sozinho" que as duas tarefas aparecem "em dia".
-3. Ideias de melhoria (sem regra nova): mostrar a teia do Spider (`central.teia`, hoje só embutida no resumo) dentro da hierarquia; custo por rotina no painel de rotinas; histórico de latência por Diretor (já há `latencia_diretor_p50_min` nas amostras) como linha de 24 h.
+1. (feito) O Grok Machine instalou o cron e a rotina por pedido da fila. Se parar, `/comando` → "Rodando sozinho" mostra "atrasada" e a rotina `central_amostra.md` diz como religar.
+2. Ideias de melhoria (sem regra nova): mostrar a teia do Spider (`central.teia`, hoje só embutida no resumo) dentro da hierarquia; custo por rotina no painel de rotinas; histórico de latência por Diretor (já há `latencia_diretor_p50_min` nas amostras) como linha de 24 h.
 
 ## 5. Pendências e riscos
-- A amostra só começa a andar quando o Grok Machine instalar o cron; até lá `central-amostra` mostra "ainda não rodou" ou "atrasada" (é leitura real, não erro).
+- Vários chats fazem deploy do Fly: o último vence. Antes de deployar, `git fetch origin && git merge origin/main`; se a rota `/central` der 404 no painel, alguém deployou sem ela.
+- O service worker do PWA pode segurar a página antiga depois de um deploy: recarregar duas vezes (ou desregistrar o SW).
+- Migration: o número da versão precisa ser único em produção (a `310000` já era de outro chat; a minha ficou `320000`).
 - `tool_names` do `llm_usage` só passa a encher quando o agente novo (chat do Método de eficiência) for publicado.
 
 ## 6. Ligações
