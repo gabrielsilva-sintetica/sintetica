@@ -1,5 +1,5 @@
 //! Receita Federal por código (BrasilAPI, grátis e sem chave): dado público do CNPJ guardado no cadastro do cliente.
-//! Sem tela nem módulo: roda dentro de Clientes e CRM. Quando um cliente é gravado com `cnpj`, e uma vez por semana
+//! Sem tela nem módulo: roda dentro de Clientes e CRM. Quando um cliente é gravado com `cnpj`, e a cada 10 minutos
 //! para quem já tem CNPJ, consulta `https://brasilapi.com.br/api/cnpj/v1/<14 dígitos>` e grava o resumo em
 //! `clients.metadata.receita` (+ `receita_em`); `legal_name` e `city` só são preenchidos quando estão vazios. O CNPJ
 //! digitado nunca é trocado (dúvida de CNPJ continua sendo decisão do Gabriel). O agente lê o resumo pronto em
@@ -19,7 +19,7 @@ const SOCIOS_NO_RESUMO: usize = 12;
 const CNAES_NO_RESUMO: usize = 5;
 const TENTATIVAS_NO_429: u32 = 2;
 const ESPERA_NO_429: Duration = Duration::from_secs(8);
-const ESPERA_ENTRE_CLIENTES: Duration = Duration::from_secs(4);
+const ESPERA_ENTRE_CLIENTES: Duration = Duration::from_secs(10);
 
 /// Os 14 dígitos de um CNPJ escrito de qualquer jeito ("18.191.419/0001-33 (a confirmar)"). `None` se não forem 14.
 pub fn so_digitos(texto: &str) -> Option<String> {
@@ -232,7 +232,7 @@ pub async fn atualizar_vencidos(state: &AppState) -> Result<usize, AppError> {
             Err(e) => {
                 tracing::warn!("receita de {slug}: {e}");
                 if e.to_string().contains("429") {
-                    break; // a API pediu calma: o resto fica para a próxima hora
+                    break; // a API pediu calma: o resto fica para a próxima rodada
                 }
             }
         }
