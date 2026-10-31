@@ -25,3 +25,4 @@ Depois de acrescentar a checagem, acrescente a linha em `agentes/spider/TREINAME
 Cada arquivo exporta também uma função pura (`interpretar`, `avaliar`, `repetidas`, `exportaToken`) testada em `test/auditor.test.mjs`.
 | `cache-do-agente.mjs` | agente da VPS com `cache_ttl` "5m" (BASE expirava e a conversa seguinte pagava ~US$ 0,57); mudança de `base_sha`/`ferramentas_sha` entre boots; deploys em rajada com conversa fria, com a causa atribuída (31/10) |
 | `receitas-das-frentes.mjs` | pedido do Gabriel (31/10): o que funciona em cada frente vai para o Spider ou a Distilla; aponta memória recente que nenhum dos dois cita (função pura `semReceita`) |
+| `maquina-viva.mjs` | máquina viva da galáxia (31/10): ciclo parado há mais de 10 h, corpo que não saiu (fábrica, Oficina GPT, pirâmide) e corpo sem família na fábrica; lê `~/.sintetica/maquina-viva/estado.json` (função pura `avaliar`) |

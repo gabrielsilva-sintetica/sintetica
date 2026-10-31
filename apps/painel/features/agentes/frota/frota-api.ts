@@ -25,7 +25,9 @@ export interface AgenteDaFrota {
   descricao: string | null;
   pai: { slug: string; nome: string; papel: string | null } | null;
   projeto: { slug: string; nome: string } | null;
-  execucao: { estado: string; resumo: string | null; branch: string | null } | null;
+  /** a seção do projeto em que ele age agora (painel.project_sections; `metadata.section` ou `data.section` do evento) */
+  secaoDoProjeto?: { slug: string; nome: string; tipo: string } | null;
+  execucao: { estado: string; resumo: string | null; branch: string | null; secao?: string | null } | null;
   ultimaMensagem: { volta: boolean; texto: string; em: string } | null;
   filhos: number;
 }
@@ -36,9 +38,32 @@ export interface ProjetoDaFrota {
   tipo: string | null;
 }
 
+/** Uma seção real de um projeto (Admin, App e WebApp, Site do IOCUS; Sistema de Parcerias da K2CON), tirada do
+ *  repositório pela varredura (scripts/galaxia/varrer_secoes.py). Contrato: docs/integracoes/secoes-dos-projetos.md. */
+export interface SecaoDoProjeto {
+  projeto: string;
+  slug: string;
+  nome: string;
+  tipo: 'admin' | 'app' | 'site' | 'api' | 'portal' | 'module' | 'agent' | 'package' | 'infra';
+  estado: 'active' | 'idle' | 'planned' | 'archived';
+  resumo: string | null;
+  /** por que a seção existe (o dado do repositório ou o MD de contexto) */
+  porque: string;
+  origem: 'repo' | 'context';
+  pastas: string[];
+  arquivos: number | null;
+  commits: number | null;
+  commits30d: number | null;
+  ultimoCommit: string | null;
+  agentes: number;
+  agentesTrabalhando: number;
+}
+
 export interface Frota {
   agentes: AgenteDaFrota[];
   projetos: ProjetoDaFrota[];
+  /** seções de cada projeto (vem junto do GET fleet; API antiga sem elas = lista vazia) */
+  secoes?: SecaoDoProjeto[];
 }
 
 export interface MensagemDoAgente {
@@ -110,7 +135,10 @@ export function mapearAgente(a: Linha): AgenteDaFrota {
     descricao: texto(a.description),
     pai,
     projeto,
-    execucao: run ? { estado: textoOu(run.state, ''), resumo: texto(run.summary), branch: texto(run.branch) } : null,
+    secaoDoProjeto: ehLinha(a.section)
+      ? { slug: textoOu(a.section.slug, ''), nome: textoOu(a.section.name, textoOu(a.section.slug, '')), tipo: textoOu(a.section.kind, 'module') }
+      : null,
+    execucao: run ? { estado: textoOu(run.state, ''), resumo: texto(run.summary), branch: texto(run.branch), secao: texto(run.section) } : null,
     ultimaMensagem: ultima ? { volta: texto(ultima.direction) === 'from_agent', texto: textoOu(ultima.text, ''), em: textoOu(ultima.at, '') } : null,
     filhos: numero(a.children) ?? 0,
   };
@@ -120,9 +148,36 @@ export function mapearFrota(d: unknown): Frota {
   const o = ehLinha(d) ? d : {};
   const itens = Array.isArray(o.items) ? o.items.filter(ehLinha) : [];
   const projetos = Array.isArray(o.projects) ? o.projects.filter(ehLinha) : [];
+  const secoes = Array.isArray(o.sections) ? o.sections.filter(ehLinha) : [];
   return {
     agentes: itens.map(mapearAgente),
     projetos: projetos.map((p) => ({ slug: textoOu(p.slug, ''), nome: textoOu(p.name, textoOu(p.slug, '')), tipo: texto(p.kind) })),
+    secoes: secoes.map(mapearSecao).filter((s) => s.projeto && s.slug),
+  };
+}
+
+const TIPOS_DE_SECAO = ['admin', 'app', 'site', 'api', 'portal', 'module', 'agent', 'package', 'infra'] as const;
+const ESTADOS_DE_SECAO = ['active', 'idle', 'planned', 'archived'] as const;
+
+export function mapearSecao(s: Linha): SecaoDoProjeto {
+  const tipo = textoOu(s.kind, 'module');
+  const estado = textoOu(s.status, 'active');
+  return {
+    projeto: ehLinha(s.project) ? textoOu(s.project.slug, '') : '',
+    slug: textoOu(s.slug, ''),
+    nome: textoOu(s.name, textoOu(s.slug, '')),
+    tipo: (TIPOS_DE_SECAO as readonly string[]).includes(tipo) ? (tipo as SecaoDoProjeto['tipo']) : 'module',
+    estado: (ESTADOS_DE_SECAO as readonly string[]).includes(estado) ? (estado as SecaoDoProjeto['estado']) : 'active',
+    resumo: texto(s.summary),
+    porque: textoOu(s.porque, ''),
+    origem: texto(s.source_kind) === 'context' ? 'context' : 'repo',
+    pastas: Array.isArray(s.repo_paths) ? s.repo_paths.filter((x): x is string => typeof x === 'string') : [],
+    arquivos: numero(s.files),
+    commits: numero(s.commits),
+    commits30d: numero(s.commits_30d),
+    ultimoCommit: texto(s.last_commit_at),
+    agentes: numero(s.agents) ?? 0,
+    agentesTrabalhando: numero(s.agents_busy) ?? 0,
   };
 }
 

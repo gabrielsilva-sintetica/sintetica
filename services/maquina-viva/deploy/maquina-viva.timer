@@ -1,0 +1,10 @@
+[Unit]
+Description=Máquina viva da galáxia: um ciclo a cada 20 min (o próximo só começa quando o anterior termina)
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

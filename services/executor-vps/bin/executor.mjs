@@ -2,6 +2,7 @@
 // Executor da VPS: `executor-vps rodar` fica no ar reivindicando pedidos da fila do painel e rodando Claude Code.
 import { carregarConfig, faltas } from '../src/config.mjs';
 import { criarApi } from '../src/api.mjs';
+import { criarRelato } from '../src/frota.mjs';
 import { log, rodarLaco } from '../src/laco.mjs';
 import { gravarEstudo } from '../src/estudo.mjs';
 
@@ -15,7 +16,7 @@ const AJUDA = `Executor da VPS (fila painel -> Claude Code na assinatura).
 
 Variáveis: PAINEL_API_URL, PAINEL_INTERNAL_KEY, EXECUTOR_PARALELO, EXECUTOR_TIMEOUT_MIN, EXECUTOR_POLL_S, EXECUTOR_BATIMENTO_S,
 EXECUTOR_AGENTES, EXECUTOR_REPOS_DIR, EXECUTOR_CLAUDE_BIN, EXECUTOR_FERRAMENTAS, EXECUTOR_CLAUDE_ARGS,
-EXECUTOR_MODELO_EDWIN|DISTILLA|SPIDER, EXECUTOR_NOME.`;
+EXECUTOR_MODELO_EDWIN|DISTILLA|SPIDER, EXECUTOR_NOME, A2A_SUPABASE_URL e A2A_SUPABASE_KEY (relato na frota).`;
 
 const cmd = process.argv[2] || 'ajuda';
 const cfg = carregarConfig();
@@ -35,7 +36,9 @@ if (cmd === 'status') {
     });
   }
   log(`executor no ar: ${cfg.paralelo} vagas, agentes ${cfg.agentes.join(',')}, API ${cfg.apiUrl}`);
-  await rodarLaco(cfg, criarApi(cfg), { parar, uma: cmd === 'uma' });
+  const relato = criarRelato(cfg);
+  log(`relato na frota: ${relato.ligado ? 'ligado' : 'desligado (faltam A2A_SUPABASE_URL e A2A_SUPABASE_KEY)'}`);
+  await rodarLaco(cfg, { ...criarApi(cfg), relatar: relato.relatar }, { parar, uma: cmd === 'uma' });
 } else {
   console.log(AJUDA);
 }

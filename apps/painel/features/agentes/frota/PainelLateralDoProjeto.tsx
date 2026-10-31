@@ -18,6 +18,7 @@ import {
 import { abrirConversaCom } from './FrotaPorProjeto';
 import { todosOsCorpos, type Planeta } from './galaxia';
 import estilos from './galaxia.module.css';
+import estilosDasSecoes from './secoes.module.css';
 
 export function PainelLateralDoProjeto({
   planeta,
@@ -59,6 +60,30 @@ export function PainelLateralDoProjeto({
         <strong>Por que fica aqui</strong>
         {planeta.porque}
       </p>
+
+      {planeta.secoes?.length ? (
+        <section className={estilosDasSecoes.painelSecoes} aria-label={`Seções de ${planeta.nome}`}>
+          <strong className={estilosDasSecoes.painelSecoesTitulo}>Seções do projeto</strong>
+          <ul>
+            {planeta.secoes.map((b) => (
+              <li key={b.corpo} className={`${estilosDasSecoes[`tipo_${b.s.tipo}`] ?? ''} ${b.lado === 'noite' ? estilosDasSecoes.noite : ''}`}>
+                <details>
+                  <summary>
+                    <span className={estilosDasSecoes.painelSecaoPonto} data-ativa={b.ativo} aria-hidden="true" />
+                    <span className={estilosDasSecoes.painelSecaoNome}>{b.s.nome}</span>
+                    <span className={estilosDasSecoes.painelSecaoSub}>
+                      {b.s.origem === 'repo' ? `${b.s.commits30d ?? 0} commits em 30 dias` : b.s.estado === 'planned' ? 'sem código ainda' : 'fora do repositório'}
+                      {b.agentes.length ? ` · ${b.agentes.length} agente${b.agentes.length > 1 ? 's' : ''}` : ''}
+                    </span>
+                  </summary>
+                  {b.s.resumo ? <p>{b.s.resumo}</p> : null}
+                  <p className={estilosDasSecoes.painelSecaoPorque}>{b.porque}</p>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <Link href={`/spider?foco=${encodeURIComponent(planeta.chave)}`} className={`${estilos.verNoSpider} ${estilos.verNoSpiderPainel}`}>
         <Waypoints size={13} aria-hidden="true" /> Ver no mapa do Spider
