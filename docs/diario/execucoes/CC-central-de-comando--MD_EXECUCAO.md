@@ -8,12 +8,14 @@ Dono:     Gabriel Silva
 ```
 
 ## RETOMADA (leia isto primeiro)
-- **Estado:** ato 1. MD criado, leitura de processo/, Manual de Bordo, `/comando` atual, API e CLI feita. Proposta de organização abaixo.
-- **Próximo ato:** T1 migration `central` (tabelas + `central_resumo` + `central_amostrar`) → T2 rota `GET /central` na painel-api → T3 CLI `a2a central` → T4 rotinas dos Grok Machines → T5 front → T6 testes, merge, push, deploy, captura → T7 READMEs e memória.
-- **Ler:** `processo/00_INDICE.md`, `04_RITUAL_DE_SESSAO.md`, `docs/integracoes/manual-de-bordo.md`, `apps/painel/features/comando/`, `apps/painel/app/(painel)/comando/page.tsx`, `services/painel-api/src/rotas/metricas.rs` (molde), `agentes/grokbot/rotinas/`.
-- **Touch:** `apps/painel/features/comando/**`, `apps/painel/app/(painel)/comando/page.tsx` e CSS próprio da central, `supabase/migrations/2026103xx_painel_central.sql` (nova, aditiva), `services/painel-api/src/rotas/central.rs` (novo) e uma linha em `rotas/mod.rs`, `agentes/grokbot/cli/src/comandos-central.js` (novo) e registro no `bin/a2a.js`, `agentes/grokbot/rotinas/central_*.md` (novos), READMEs das pastas tocadas, `docs/memorias/`.
-- **Do not touch:** galáxia e frota (`features/agentes/frota`, `features/inicio`), Edwin, CRM agêntico, `processo/05_METODO_DE_EFICIENCIA.md` e as funções `eficiencia_relatorio`, `saude_*`, `spider_teia`, `drive_arquivos` (são do chat "Método de eficiência"; a central só **lê** delas, se existirem).
-- **Regras do pedido:** R10 e R13 (nenhuma trava, regra ou confirmação nova), sem subagentes, nenhuma compra, só dizer pronto o que estiver no ar e conferido com captura, componente nunca órfão, sem select nativo (Seletor do `packages/ui`).
+- **Estado (30/10 21h, fim do dia no fuso do Gabriel):** tudo feito e **testado localmente**; branch `claude/central-de-comando-c16b94` commitada, com `origin/main` já mesclada, **e enviada ao GitHub** (só a branch). **Nada em produção ainda**: o modo automático negou `db push` (Production Deploy). Falta, nesta ordem, com a liberação do Gabriel: (1) aplicar a migration, (2) deploy do Fly, (3) push para a main (a Vercel publica), (4) mandar o pedido ao Grok Machine, (5) conferir no ar com captura e fechar.
+- **Comandos prontos** (de `C:\dev\Sintetica\.claude\worktrees\central-de-comando-c16b94`):
+  1. `set -a; . ~/.sintetica/painel-prod.env; set +a; npx supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL" --yes` (a dry-run mostrou só a `20261030310000_painel_central_de_comando.sql` pendente; aditiva e idempotente).
+  2. `git fetch origin && git merge origin/main` e então `unset FLY_API_TOKEN; bash infra/deploy.sh` (painel-api muda: rota `/central`).
+  3. `GH_TOKEN="$(gh auth token -u gabrielsilva-sintetica)" git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin claude/central-de-comando-c16b94:main` (fast-forward, depois do merge de origin/main).
+  4. Pedido ao Grok Machine: `a2a falar --agente grok-machine --intencao machine_job --texto "<instalar a CLI a2a da main e o cron */5 de a2a central amostrar; criar em Automações 'Nota do dia da Central de Comando' a cada 4 h; instruções em agentes/grokbot/rotinas/central_amostra.md e central_nota_do_dia.md>"` (ou pela tela do painel).
+- **Ler:** este MD; `apps/painel/features/comando/README.md`; `agentes/grokbot/rotinas/central_*.md`; `docs/memorias/2026-10-30--claude-code--central-de-comando.md`.
+- **Do not touch:** galáxia e frota, Edwin, CRM agêntico, `processo/05_METODO_DE_EFICIENCIA.md` e as funções do chat do Método de eficiência (a central só lê).
 
 ## Pedido (resumo fiel)
 1. Reorganizar `/comando` de forma lógica e viva: agentes pela hierarquia (Sol, Diretores, Gerentes, Indústrias, Workers, Especialistas), métricas de eficiência e velocidade (custo e cache do Vega, latência por Diretor e ferramenta, saúde, rotinas, fila de comandos, cotas), aproveitando todas as conexões que já existem.
@@ -49,9 +51,12 @@ Celular: as faixas empilham, os painéis viram coluna única.
 | T2 | Rota `GET /v1/painel/central` e `/v1/interno/central` (`rotas/central.rs`) + `tests/central.rs` | **feito local** (1 teste de integração passou) |
 | T3 | CLI `a2a central amostrar|ver|nota|pulso` (`comandos-central.js`) + 4 testes e mock | **feito** (73 testes do CLI passam) |
 | T4 | Rotinas `central_amostra.md` (cron por código, instalado e vigiado pelo Grok Machine) e `central_nota_do_dia.md` (Grok, a cada 4 h) | **feito (texto)**; comandos prontos ao Grok Machine depois do deploy |
-| T5 | Front: `features/comando/` (central.ts, Hierarquia, PainelDeEficiencia, RodandoSozinho, CSS) e `comando/page.tsx` reescrita | **escrito**; falta typecheck, teste de unidade e conferir no ar |
-| T6 | Testes da branch, merge, push, deploy (backend muda), captura no ar | pendente |
-| T7 | READMEs e memória `docs/memorias/` | pendente |
+| T5 | Front: `features/comando/` (central.ts, Hierarquia, PainelDeEficiencia, RodandoSozinho, CSS) e `comando/page.tsx` reescrita | **feito local**: typecheck limpo, vitest 477/477 (4 testes antigos atualizados ao novo desenho), conferido no navegador em desktop e celular com a API local e dados de teste; **falta conferir no ar** |
+| T6 | Testes da branch, merge, push, deploy (backend muda), captura no ar | **testes feitos** (bateria SQL local inteira, cargo test do painel-api inteiro menos 1 teste antigo de `usage` que depende do horário, CLI 73, vitest 477); merge de `origin/main` feito; **push da branch feito; migration, deploy e main aguardam liberação do Gabriel** |
+| T7 | READMEs e memória `docs/memorias/` | **feito** (READMEs de features/comando, rotinas, CLI, painel-api, supabase/tests, features; contrato em `docs/integracoes/painel-api.md`; memória do dia) |
 
 ## Registro de execução
 - 30/10: MD criado; leituras feitas; proposta escrita. Alinhando com o chat "Método de eficiência" (`local_c1a69997`) o que a central lê.
+- 30/10 (noite): T1 a T5 e T7 prontos; bateria local verde. O chat do Edwin respondeu que `saude_varredura`/`spider_teia` não são dele: eram do chat do Método de eficiência, e a migration dele já está na main e **aplicada em produção** (a dry-run do `db push` mostrou só a minha pendente). Integração feita sem recriar: `central_resumo` embute `saude_varredura()` (jsonb `{resumo, achados[]}`) e `spider_teia(24)` quando existem; a amostra conta os achados alerta e aviso; com a varredura, ela é a fonte dos sinais de atenção da tela.
+- 30/10 (noite): `verifica.sql` somou as duas tabelas (49 tabelas, 48 com RLS) e as três funções novas; `run_local.sh` aceita `NAME` e `PORT` (duas sessões rodando juntas se derrubavam).
+- 30/10 (noite): **bloqueio:** o modo automático negou `db push` em produção ("Production Deploy"). Branch enviada ao GitHub; aguardando o Gabriel liberar os passos 1 a 3 da RETOMADA.
