@@ -7,7 +7,7 @@
 - Ciclo: lê projetos (`list_projects`) e seções (`list_project_sections`, depois de rodar `scripts/galaxia/varrer_secoes.py` quando ele existe), compara com o catálogo estático, com o `galaxia-lod/indice.json` e com `painel.galaxia_pecas`, escreve o brief (código e Distilla pela fila, tipo `plano`), chama `scripts/pecas/fabrica.py` (`novo` + `tudo --ate alfa`), corta e publica com `scripts/pecas/piramide.py` e grava o registro. São 2 corpos por ciclo.
 - O plano real de 31/10 tem 19 seções e 19 corpos `secoes/<projeto>--<secao>` a criar (K2CON Sistema de Parcerias, IOCUS Admin, App e Site…).
 - O teste sem modelo (L7) passou: ampliação a 4096 pelo Real-ESRGAN, 72 ladrilhos z0..3 publicados, manifesto e índice conferidos com 200, e tudo apagado no fim (73 arquivos, a linha e a fila).
-- A fábrica (`fabrica.py`) ainda não estava na main quando a máquina foi instalada. Enquanto isso, o ciclo só percebe e grava `esperandoLinha` no `estado.json`, sem marcar erro.
+- Conceito novo (frente 2): seção = estrutura viva no chão do planeta, arte do recorte da textura do cliente. A máquina marca a seção com a família `secao`; sem essa família na fábrica, as 19 seções ficam em `semFamilia` e nada é gerado. Hoje o ciclo não produz nada sozinho.
 - Spider: checagem `maquina-viva.mjs` (lê `~/.sintetica/maquina-viva/estado.json`), o timer em `servicos-da-vps.mjs`, a tarefa `pecas-da-galaxia` em `capacidade.mjs` e a entrada no playbook. Instalado em `/opt/spider`.
 
 ## 2. Decisões e o porquê
@@ -27,12 +27,13 @@
 
 ## 4. Como continuar (próximos passos exatos)
 1. Ver o estado: `ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43 'node /srv/sintetica/sintetica/services/maquina-viva/bin/maquina-viva.mjs status'` e `journalctl --user -u maquina-viva -n 50`.
-2. Quando `scripts/pecas/fabrica.py` estiver na main, o timer produz sozinho. Para forçar um corpo: `systemd-run --user --unit mv-um node .../bin/maquina-viva.mjs ciclo --so secoes/k2con--sistema-de-parcerias`.
+2. Com a família `secao` na fábrica e `MAQUINA_FAMILIAS=estacao,planeta,secao`, o timer produz sozinho. Para forçar um corpo: `systemd-run --user --unit mv-um node .../bin/maquina-viva.mjs ciclo --so secoes/k2con--sistema-de-parcerias`.
 3. A galáxia mostra o corpo `secoes/...` pelo `CorpoEmNiveis` (frente motor-lod) nas estações de seção (frentes projetos-dos-planetas e agentes-em-acao). Conferir em 1440 e 375.
 4. Planeta novo de cliente (`pecas/planeta-<slug>`) só sai quando a fábrica tiver a família `planeta`: acrescentar `planeta` em `MAQUINA_FAMILIAS`.
 
 ## 5. Pendências e riscos
-- A galáxia achar `pecas/planeta-<slug>` e `pecas/estacao-<slug>` novos pelo índice, sem estarem no catálogo estático: pedido mandado à frente motor-lod.
+- Teste com IA em projeto real e conferência em 1440 e 375 não feitos: dependem da família `secao` da fábrica (frente 4).
+- O pool de sessões do Supabase (15) enche às vezes e o `psql` direto falha com EMAXCONNSESSION: usar a RPC pela REST.
 
 ## 6. Ligações
 MD de execução `docs/diario/execucoes/GVI-maquina-viva--MD_EXECUCAO.md`; plano mestre `GVI-galaxia-viva--MD_EXECUCAO.md`; contrato `docs/integracoes/niveis-de-detalhe.md`; `[[fila-vps-e-executor]]`, `[[oficina-gpt-na-vps]]`; Spider `agentes/spider/TREINAMENTO.md` §7.6.

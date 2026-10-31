@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 import { Music2, SkipForward, VolumeX } from 'lucide-react';
 import { EVENTO, trilha, type Faixa } from '../../lib/trilha';
 import { AREAS_DA_TRILHA, areaDaRota } from '../../lib/trilha-areas';
-import { EVENTO_DE_VIAGEM, type DetalheDaViagem } from '../../lib/universo/tipos';
+import { EVENTO_DE_APROXIMACAO, EVENTO_DE_VIAGEM, type DetalheDaAproximacao, type DetalheDaViagem } from '../../lib/universo/tipos';
 import { sonsLigados, tocarSom, volumeDosSons, type SomDaPlataforma } from '../../lib/sons';
 import { temVoz, tocarVoz } from '../../lib/voz-gravada';
 import { viagemAtiva } from '../../lib/viagem/barramento';
@@ -60,7 +60,9 @@ export function TrilhaDaPlataforma() {
     if (areaDaRota(rota ?? '/').nome !== 'universo') return;
     const aoViajar = (e: Event) => {
       const v = (e as CustomEvent<DetalheDaViagem>).detail;
+      if (v.fase === 'inicio') trilha().aproximar(1);
       if (v.fase === 'fim') {
+        trilha().aproximar(0);
         const area = AREAS_DA_TRILHA.find((a) => a.nome === v.para);
         if (area) trilha().definirArea(area);
         return;
@@ -69,8 +71,15 @@ export function TrilhaDaPlataforma() {
       const voz = v.direcao === 'entrar' ? 'portal-entrar' : 'portal-sair';
       if (temVoz(voz)) tocarVoz(voz, Math.min(1, volumeDosSons() + 0.15), () => trilha().abafar(true), () => trilha().abafar(false));
     };
+    // a música respira com o Universo: o filtro fecha conforme o portal chega ao centro (abre ao fim da viagem e ao sair da tela)
+    const aoAproximar = (e: Event) => trilha().aproximar((e as CustomEvent<DetalheDaAproximacao>).detail.progresso);
     window.addEventListener(EVENTO_DE_VIAGEM, aoViajar);
-    return () => window.removeEventListener(EVENTO_DE_VIAGEM, aoViajar);
+    window.addEventListener(EVENTO_DE_APROXIMACAO, aoAproximar);
+    return () => {
+      window.removeEventListener(EVENTO_DE_VIAGEM, aoViajar);
+      window.removeEventListener(EVENTO_DE_APROXIMACAO, aoAproximar);
+      trilha().aproximar(0);
+    };
   }, [rota]);
 
   useEffect(() => {

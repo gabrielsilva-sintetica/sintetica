@@ -46,9 +46,9 @@
   "descricao": "Seções reais de cada planeta tiradas dos repositórios (Parcerias da K2CON; Admin, WebApp e Site do IOCUS) e execução marcada pela seção.",
   "execucao": {
    "id": "514f2f9d-8263-51d2-b293-cfc3a15214bd",
-   "resumo": "Publicado e conferido em 1440 e 375: 19 seções, varredura por código, rota sections, bases na galáxia.",
+   "resumo": "Rodada 2: seções como estruturas vivas no chão do planeta (região, cidade, complexo, obra), CorpoEmNiveis, brief de recorte do terreno; conferido 1440/375.",
    "branch": "claude/gvi-projetos-dos-planetas-69e02f",
-   "versao": 3,
+   "versao": 4,
    "fim": true
   }
  },
@@ -76,14 +76,14 @@
   "projeto": "painel-a2a",
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
-  "sessao": "local_1b049ad9-f3dd-4ef8-bd9c-aeefa9a3f666",
+  "sessao": "local_b8243590-82c6-4fe9-832c-c3c2ce24c31b",
   "estado": "busy",
   "descricao": "Peças 4K coesas por ladrilho com Wan 2.2 no Colab, Oficina GPT, Gemini, Grok e Antigravity; upscaling e alfa.",
   "execucao": {
    "id": "a6bd0aa1-d4c3-5977-bf09-0421ced84c0a",
-   "resumo": "Começando: fila de peças e vistas gerais das estações dos projetos.",
-   "branch": "gvi-fabrica-de-pecas",
-   "versao": 1
+   "resumo": "fabrica.py na main (3502c785); 66 peças na linha: seções das frentes 2, ações da frente 3, catálogo da motor-lod por ESRGAN; publicação no galaxia-lod conforme terminam.",
+   "branch": "claude/gvi-fabrica-de-pecas-d8b06c",
+   "versao": 3
   }
  },
  {
@@ -94,13 +94,58 @@
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
   "sessao": "local_9e8cd630-0e1a-46fd-a761-37922b094c17",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "Serviço na VPS que percebe projeto novo, gera, corta e publica as peças e grava o manifesto sem deploy.",
   "execucao": {
    "id": "e32c048e-fff3-5d3f-b2ea-87359eb0685c",
-   "resumo": "Máquina viva instalada na VPS (timer a cada 20 min): teste sem modelo passou; primeiro corpo real (K2CON Sistema de Parcerias) em geração.",
+   "resumo": "Máquina viva no ar na VPS (timer 20 min, Spider auditando); teste sem modelo passou; seções aguardam a família secao da fábrica.",
    "branch": "claude/gvi-maquina-viva-0feb59",
+   "versao": 3,
+   "fim": true
+  }
+ },
+ {
+  "slug": "vps-fabrica-de-pecas-gvi",
+  "nome": "Fábrica de peças 4K · linha na VPS",
+  "tipo": "cloud_vm",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "cli",
+  "estado": "busy",
+  "descricao": "scripts/pecas/fabrica.py na VPS: vista, ampliar, ladrilhos, detalhe img2img guiado, mescla, alfa, pirâmide do contrato e bucket galaxia-lod.",
+  "execucao": {
+   "resumo": "66 peças na linha da VPS (fabrica_lote.sh), ESRGAN uma por vez (flock).",
+   "branch": "claude/gvi-fabrica-de-pecas-d8b06c",
    "versao": 2
+  }
+ },
+ {
+  "slug": "chatgpt-web-oficina-ladrilhos-4k",
+  "nome": "Oficina GPT · vistas e ladrilhos 4K",
+  "tipo": "chatgpt_web",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "cli",
+  "estado": "busy",
+  "descricao": "ChatGPT web da VPS (agente gpt da fila vps_pedidos): vistas gerais das estações e detalhe de cada ladrilho a partir do recorte da vista.",
+  "execucao": {
+   "resumo": "Vistas de 13 peças e ~200 ladrilhos de detalhe, ~50 s cada.",
+   "versao": 1
+  }
+ },
+ {
+  "slug": "gemini-web-pecas-galaxia-viva",
+  "nome": "Gemini · peças de ação do Distilla",
+  "tipo": "gemini_web",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "browser",
+  "estado": "idle",
+  "descricao": "Worker do navegador (Gemini) que gerou as vistas do drone pintor, da nave de obra, do andaime e da nave gerente.",
+  "execucao": {
+   "resumo": "4 vistas geradas (1024 px) e entregues à linha da fábrica.",
+   "fim": true,
+   "versao": 1
   }
  }
 ]
