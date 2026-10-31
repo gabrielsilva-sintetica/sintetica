@@ -3,15 +3,26 @@
  "name": "ampliar-pecas",
  "project": "painel-a2a",
  "run_id": "45aeba16-9b25-42b5-978c-9aff20fd8620",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 9,
+ "duration_seconds": 47,
  "heartbeats": 0,
  "resumed_items": 3,
- "items_done": 3,
- "artifacts": [],
- "updated_at": "2026-10-31T23:50:02Z",
- "log_pushed": false
+ "items_done": 4,
+ "artifacts": [
+  {
+   "name": "pecas__planeta-teste-maquina-viva.png",
+   "size": 15834950,
+   "sha256": "7afae697728a5658849922f911123a4e71f3c9ae9bb89445b5c75294fbe29baa"
+  },
+  {
+   "name": "resultado.json",
+   "size": 114,
+   "sha256": "b8675be3311b59869c372dfa5f2b3e40aea37f21b31f86db46cd06efb10ee41b"
+  }
+ ],
+ "updated_at": "2026-10-31T23:50:40Z",
+ "log_pushed": true
 }
