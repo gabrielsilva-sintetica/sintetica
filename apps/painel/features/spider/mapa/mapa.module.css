@@ -959,3 +959,20 @@
     animation: none;
   }
 }
+
+/* ---------- dentro do /universo: o palco ocupa o ambiente inteiro, sem moldura ---------- */
+.embutido {
+  height: 100%;
+  gap: 0;
+}
+
+.embutido .area {
+  height: 100%;
+}
+
+.embutido .palco {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}

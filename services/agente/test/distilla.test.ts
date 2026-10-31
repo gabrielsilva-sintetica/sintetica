@@ -66,69 +66,25 @@ describe("Distilla: BASE e conhecimento", () => {
 });
 
 describe("Distilla: invocado pelo Vega", () => {
-  it("polimento em 2 rodadas: busca, entrega, eventos de subagente, custo na conversa e registro da execução", async () => {
-    const c = await criarCenario((params, i) => {
-      const sistema = JSON.stringify(params.system);
-      const eDistilla = sistema.includes("PAPEL: Distilla");
-      if (!eDistilla) {
-        if (i === 0)
-          return {
-            content: [
-              texto("Vou chamar o Distilla."),
-              usarFerramenta("tu_d", "invocar_distilla", { modo: "polimento", missao: "polir o chat", contexto: "chat do Vega", projeto: "painel-a2a", rodadas: 2 }),
-            ],
-          };
-        return { content: [texto("O Distilla terminou as 2 rodadas.")] };
-      }
-      // Distilla: rodada 1 busca e entrega; rodada 2 entrega direto.
-      const msgs = JSON.stringify((params as { messages: unknown[] }).messages);
-      if (msgs.includes("Rodada 1 de 2") && !msgs.includes("tool_result"))
-        return { content: [texto("Buscando."), usarFerramenta("d1", "buscar_conhecimento", { pergunta: "hierarquia de ações" })] };
-      if (msgs.includes("Rodada 1 de 2")) return { content: [usarFerramenta("d2", "entregar_rodada", entrega("Estrutura e hierarquia"))] };
-      return { content: [usarFerramenta("d3", "entregar_rodada", entrega("Responsividade e toque"))] };
-    });
-    c.dep.distilla = { base: baseReal.texto, conhecimento };
+  it("grava o pedido na fila da VPS (Claude Code na assinatura) e não chama a API do Distilla", async () => {
+    const c = await criarCenario((_p, i) =>
+      i === 0
+        ? { content: [usarFerramenta("tu_d", "invocar_distilla", { modo: "polimento", missao: "polir o chat", contexto: "chat do Vega", projeto: "painel-a2a", rodadas: 2, repo: "gabrielsilva-sintetica/aprendizado-frontend" })] }
+        : { content: [texto("O Distilla está na fila da VPS.")] },
+    );
+    c.painel.estado.respostas.set("vps/pedir", { id: "11111111-2222-3333-4444-555555555555", estado: "fila" });
     try {
       const ev = await c.turno("polir o chat");
-      const sub = achar(ev, "subagent").map((e) => e.data);
-      assert.ok(sub.every((s) => s.tool_use_id === "tu_d" && s.agent === "distilla" && s.name === "Distilla"));
-      assert.deepEqual(
-        sub.filter((s) => s.phase !== "text").map((s) => s.phase),
-        ["start", "round_start", "tool", "round_done", "round_start", "round_done", "done"],
-      );
-      assert.equal(sub.find((s) => s.phase === "round_start")?.summary, "Estrutura e hierarquia");
-      assert.ok(sub.some((s) => s.phase === "text" && s.text?.includes("Busc")));
-      // O Distilla usa a BASE dele, não a do Vega.
-      const chamadasD = c.claude.streams.filter((x) => JSON.stringify(x.params.system).includes("PAPEL: Distilla"));
-      assert.equal(chamadasD.length, 3);
-      assert.ok(JSON.stringify(chamadasD[0]!.params.system).includes("Você é o Distilla"));
-      // Custo conta na conversa, com o propósito próprio.
-      const usos = c.painel.estado.usos as { purpose: string }[];
-      assert.equal(usos.filter((u) => u.purpose === "distilla").length, 3);
-      // Execução gravada na coleção.
-      const reg = c.painel.escritas().find((r) => r.caminho.endsWith("/collections/records"));
-      const corpo = reg?.corpo as { collection: string; records: { key: string; data: { rodadas_feitas: number } }[] };
-      assert.equal(corpo.collection, "distilla-execucoes");
-      assert.equal(corpo.records[0]!.key, "thread-1:tu_d");
-      assert.equal(corpo.records[0]!.data.rodadas_feitas, 2);
-      // O Vega recebeu as rodadas no resultado da ferramenta.
       const res = achar(ev, "tool_result").find((r) => r.data.name === "invocar_distilla");
       assert.equal(res?.data.ok, true);
-      assert.ok(res?.data.summary.includes("2 de 2"));
-    } finally {
-      await c.fechar();
-    }
-  });
-
-  it("sem a BASE do Distilla, a ferramenta avisa e o turno segue", async () => {
-    const c = await criarCenario((_p, i) =>
-      i === 0 ? { content: [usarFerramenta("tu_x", "invocar_distilla", { modo: "consulta", missao: "qual grid?", contexto: "" })] } : { content: [texto("ok")] },
-    );
-    try {
-      const ev = await c.turno("oi");
-      const res = achar(ev, "tool_result").find((r) => r.data.name === "invocar_distilla");
-      assert.equal(res?.data.ok, false);
-      assert.ok(res?.data.summary.includes("não está carregado"));
+      assert.ok(res?.data.summary.includes("fila da VPS"), res?.data.summary);
+      const w = c.painel.escritas().find((r) => r.caminho === "/v1/interno/vps/pedir");
+      const corpo = w?.corpo as { agente: string; repo: string; prompt: string; titulo: string; thread_id: string };
+      assert.equal(corpo.agente, "distilla");
+      assert.equal(corpo.repo, "aprendizado-frontend");
+      assert.ok(corpo.prompt.includes("polir o chat") && corpo.prompt.includes("polimento (2 rodadas)") && corpo.prompt.includes("chat do Vega"));
+      assert.equal(corpo.thread_id, "thread-1");
+      assert.equal(c.claude.streams.filter((x) => JSON.stringify(x.params.system).includes("PAPEL: Distilla")).length, 0);
     } finally {
       await c.fechar();
     }
@@ -145,31 +101,5 @@ describe("erro do provedor: limite de uso do workspace", () => {
     assert.ok(c.message.includes("2026-11-01 at 00:00 UTC") && c.message.includes("Console"), c.message);
     const outro = Anthropic.APIError.generate(400, { type: "error", error: { type: "invalid_request_error", message: "messages: bad" } }, undefined, new Headers());
     assert.equal(classificarErro(outro).code, "validation_failed");
-  });
-});
-
-describe("Distilla: tentativa que falha antes da primeira rodada", () => {
-  it("fica gravada em distilla-execucoes com o motivo, e o Vega recebe o erro", async () => {
-    const { Anthropic } = await import("../src/claude.ts");
-    const c = await criarCenario((params, i) => {
-      if (JSON.stringify(params.system).includes("PAPEL: Distilla")) {
-        throw Anthropic.APIError.generate(400, { type: "error", error: { type: "invalid_request_error", message: "You have reached your specified workspace API usage limits. You will regain access on 2026-11-01 at 00:00 UTC." } }, undefined, new Headers());
-      }
-      return i === 0 ? { content: [usarFerramenta("tu_f", "invocar_distilla", { modo: "plano", missao: "plano do site", contexto: "" })] } : { content: [texto("ok")] };
-    });
-    c.dep.distilla = { base: baseReal.texto, conhecimento };
-    try {
-      const ev = await c.turno("plano");
-      const res = achar(ev, "tool_result").find((r) => r.data.name === "invocar_distilla");
-      assert.equal(res?.data.ok, false);
-      assert.ok(res?.data.summary.includes("limite de uso"), res?.data.summary);
-      const reg = c.painel.escritas().find((r) => r.caminho.endsWith("/collections/records"));
-      const rec = (reg?.corpo as { records: { data: { falha: string; rodadas_feitas: number }; tags: string[] }[] }).records[0]!;
-      assert.equal(rec.data.rodadas_feitas, 0);
-      assert.ok(rec.data.falha.includes("limite de uso"));
-      assert.ok(rec.tags.includes("falhou"));
-    } finally {
-      await c.fechar();
-    }
   });
 });

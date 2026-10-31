@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="galaxia"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/atalho_galaxia">
+        <intent android:action="android.intent.action.VIEW" android:data="sintetica://rota/" android:targetPackage="ai.sintetica.painel" android:targetClass="ai.sintetica.painel.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="spider"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/atalho_spider">
+        <intent android:action="android.intent.action.VIEW" android:data="sintetica://rota/spider" android:targetPackage="ai.sintetica.painel" android:targetClass="ai.sintetica.painel.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="chat"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/atalho_chat">
+        <intent android:action="android.intent.action.VIEW" android:data="sintetica://rota/chat" android:targetPackage="ai.sintetica.painel" android:targetClass="ai.sintetica.painel.MainActivity" />
+    </shortcut>
+</shortcuts>

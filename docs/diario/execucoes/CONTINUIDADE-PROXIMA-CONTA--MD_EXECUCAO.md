@@ -34,6 +34,25 @@ Id de sessão = Claude Code desta conta (só serve nesta conta; na próxima cont
 | Painel A2A Controle (`local_3965e441`, parado) | Chat de controle original | — | `CONTROLE-PAINEL--MD_EXECUCAO.md` | Ordem de junção e histórico até 30/10 |
 | APIs de mídia e upscaling (`local_700b8e55`, parado) | Compilado de APIs e Recraft escritos | `docs/integracoes/` | `apis-de-midia-compilado.md`, `recraft.md` | Nenhuma compra de API; decisões de ferramenta ficam com o Gabriel |
 
+## 2b. Atualização (31/10, ~00h20, segunda rodada, "tem coisa nova executando")
+Chats rodando agora: app-windows, spider-arte, fila-vps-executor, galaxia-polimento, transicoes-jogo, metodo-eficiencia (voltou a rodar), universo-motor, app-android.
+- **Transições (`claude/transicoes-jogo-1f1f5a`):** TRN no ar na main (`f3134b5`, `663c12c`): View Transition, dobra, viajar, sons, HUD de ambientes na borda direita. MD: `TRN-transicoes-jogo--MD_EXECUCAO.md`. Contrato: `AMBIENTES` em `lib/viagem/ambientes.ts`.
+- **Fila da VPS:** a branch passou a `1755197` ("memória e MD da fila da VPS no ar"); conferir no `FILA-VPS--MD_EXECUCAO.md` o que já foi instalado antes de repetir os passos.
+- **Build da Vercel:** estava falhando desde 00:00 por `loading`/`decoding` no `<image>` do cinturão; corrigido em `6b965f5` (main). Se a publicação travar de novo, olhar o build primeiro.
+- **Universo (`claude/universo-motor-2e8d36`):** WIP commitado e empurrado (`40ff092`): `lib/universo`, mapa como ambiente, rota `/universo`, `docs/integracoes/universo.md`, `scripts/pecas/universo.py`. Ainda **sem MD de execução próprio**: criar `UNI-universo-motor--MD_EXECUCAO.md`.
+- **App Windows (`claude/app-windows-92b274`):** WIP commitado e empurrado (`59be871`): `apps/desktop/` e `package.json`. Sem MD próprio ainda.
+- **App Android (`claude/app-android-e200d3`):** WIP commitado e empurrado (`7f0684b`): `apps/android/` (Gradle, `MainActivity.kt`, `versao.properties`). Entrou também `apps/android/.gradle` e `local.properties` (só `sdk.dir`); tirar do Git e pôr no `.gitignore` ao retomar. Sem MD próprio ainda.
+- **Galáxia polimento:** WIP empurrado (`c15b7bf`, inclui `assets-src/galaxia/asteroides.json`). Galáxia posições já commitou tudo (`6b965f5`).
+- Todos os WIP foram commitados por este chat, a pedido do Gabriel ("Sim, commitar"), só nas branches de cada chat, sem tocar na main.
+- **Higiene:** removidos `target` (Rust) e `apps/painel/.next` de 8 worktrees parados; 46 → 73 GB livres. Worktrees ainda existentes sem chat (podem ser removidos quando a main os contiver): `clientes-pesquisa-26c849` (6 arquivos soltos, ver `git status`), `clientes-front-geradores`, `painel-vega-em-tudo`, `vps-central`.
+
+## 2c. Atualização (31/10, ~00h30, terceira rodada)
+- **Novo chat: "Trilha e animações: mais música e movimento"** (`local_798524b0`, `claude/trilha-animacoes-0c3ba8`, aberto pelo Universo). Sem MD próprio no momento do registro; criar `TRA-trilha-animacoes--MD_EXECUCAO.md`. Retomar: sim, junto com o Universo e as Transições.
+- **Fila da VPS:** `8f71c22 docs: fila da VPS mesclada e rodando da main`: já está na main e rodando; conferir `FILA-VPS--MD_EXECUCAO.md` antes de repetir qualquer passo.
+- **Backup:** todas as branches dos worktrees estão no GitHub (as que não tinham remoto foram empurradas: `metodo-eficiencia-spider`, `nervous-feynman`, `spider-arte`, `transicoes-jogo`, `trilha-animacoes`, `universo-motor`, `feat/edwin`). **Edições em andamento neste instante** (arquivos que os chats mexem agora) só entram no backup na próxima rodada: `galaxia-polimento` (peças `asteroide-*.webp` e `scripts/pecas/asteroides.py`), `spider-arte` (`aranhas.ts`, `mudancas.ts`, `narrativa.ts` em `features/spider/mapa/`).
+- **App Android:** `.gradle` e `local.properties` saíram do Git e `apps/android/.gitignore` passou a ignorar `.gradle/`, `local.properties`, `build/`, `*.apk`, chaves de assinatura (`a2e28e5`).
+- **Vercel:** token do projeto fica em `painel-prod.env` (só o nome da variável aqui); build com erro trava todos os chats e o site fica no deploy antigo. Memória do Gabriel: "Deploys da Vercel pela API".
+
 ## 3. Trabalho sem commit (risco de perda) — o que fiz e o que fica
 - Antes de qualquer limpeza: `galaxia-polimento-9049e4` (sem commit): `CinturaoDeAsteroides.tsx`, `asteroide-6.webp`, `scripts/pecas/asteroides.py`, e 5 minis em `public/painel/galaxia/mini/`.
 - `galaxia-posicoes-56cfa1` (staged, sem commit): `galaxia.module.css`, `galaxia.ts`, `mapa.module.css` (comando e spider), `frota.test.tsx`, `galaxia-posicoes.test.ts`, `AppShell.tsx`, `VegaMapaA2A.tsx`, `VegaNucleo.tsx`, e o MD mobile.

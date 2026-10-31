@@ -67,6 +67,14 @@ describe('controles que recolhem', () => {
     }
   });
 
+  it('os nomes ficam desligados por padrão (só aparecem com o mouse, o foco ou a proximidade)', () => {
+    render(<GalaxiaDaFrota frota={FROTA} />);
+    fireEvent.click(screen.getAllByRole('button', { name: /Camadas/ }).find((b) => b.hasAttribute('aria-expanded'))!);
+    expect(screen.getByRole('button', { name: 'Nomes' }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('button', { name: 'Órbitas' }).getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('svg[data-sem~="sem-nomes"]')).toBeTruthy();
+  });
+
   it('a galáxia tem todos os grupos de controles retráteis', () => {
     render(<GalaxiaDaFrota frota={FROTA} />);
     for (const nome of [/Navegação/, /Buscar/, /Camadas/, /Minimapa/, /Como ler a galáxia/]) {

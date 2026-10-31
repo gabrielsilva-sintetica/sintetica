@@ -1,0 +1,13 @@
+[Unit]
+Description=Compila e publica o APK do Painel A2A quando o app Android mudou
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=sintetica
+# Carga baixa de propósito: o build não pode competir com a API e o executor da fila.
+Nice=15
+IOSchedulingClass=idle
+CPUQuota=400%
+MemoryMax=6G
+ExecStart=/bin/bash /home/sintetica/android-build/repo/scripts/android/vps-publicar.sh

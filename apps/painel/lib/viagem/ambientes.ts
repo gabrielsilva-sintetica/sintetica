@@ -19,7 +19,7 @@ export interface Ambiente {
 export const AMBIENTES: readonly Ambiente[] = [
   { id: 'galaxia', nome: 'Galáxia', rota: '/', cor: [168, 120, 255], tecla: '1', pronto: true, som: 'ambienteGalaxia' },
   { id: 'spider', nome: 'Mapa do Spider', rota: '/spider', cor: [90, 230, 255], tecla: '2', pronto: true, som: 'ambienteSpider' },
-  { id: 'universo', nome: 'Universo', rota: '/universo', cor: [255, 190, 110], tecla: '3', pronto: false, som: 'ambienteUniverso' },
+  { id: 'universo', nome: 'Universo', rota: '/universo', cor: [255, 190, 110], tecla: '3', pronto: true, som: 'ambienteUniverso' },
 ];
 
 export function ambienteDe(id: AmbienteId): Ambiente {

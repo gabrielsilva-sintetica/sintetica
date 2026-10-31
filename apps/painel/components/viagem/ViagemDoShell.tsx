@@ -10,9 +10,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { tocarSom } from '../../lib/sons';
-import { Dobra } from '../../lib/viagem/dobra';
-import { ambienteDe, type AmbienteId } from '../../lib/viagem/ambientes';
-import { definirEstado, registrarViagem, viagemAtiva, type PedidoDeViagem } from '../../lib/viagem/barramento';
+import { Dobra, pintarCorpo } from '../../lib/viagem/dobra';
+import { ambienteDaRota, ambienteDe, type AmbienteId } from '../../lib/viagem/ambientes';
+import { definirEstado, destinoDeclarado, limparDestino, registrarViagem, viagemAtiva, viajar, type PedidoDeViagem } from '../../lib/viagem/barramento';
 import { HudDeAmbientes } from './HudDeAmbientes';
 import './viagem.css';
 
@@ -50,6 +50,7 @@ export function ViagemDoShell() {
   const pathname = usePathname() || '/';
   const canvas = useRef<HTMLCanvasElement>(null);
   const veu = useRef<HTMLDivElement>(null);
+  const canvasCorpo = useRef<HTMLCanvasElement>(null);
   const dobra = useRef<Dobra | null>(null);
   const arte = useRef<{ tunel: HTMLImageElement | null; moldura: HTMLImageElement | null } | null>(null);
   const [carga, setCarga] = useState<'parada' | 'indo' | 'fim'>('parada');
@@ -109,6 +110,14 @@ export function ViagemDoShell() {
       const dpr = Math.min(window.devicePixelRatio || 1, pequena ? 1.5 : 2);
       d.ajustar(window.innerWidth, window.innerHeight, dpr);
       elVeu.style.display = 'block';
+      limparDestino();
+      const elCorpo = p.corpo ? canvasCorpo.current : null;
+      const imgCorpo = p.corpo?.imagem ? await carregar(p.corpo.imagem) : null;
+      if (elCorpo) {
+        elCorpo.width = Math.round(window.innerWidth * dpr);
+        elCorpo.height = Math.round(window.innerHeight * dpr);
+      }
+      const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
       const T_PARTIDA = 760;
       const T_CHEGADA = 780;
@@ -164,11 +173,44 @@ export function ViagemDoShell() {
           if (tClarao >= 0) clarao = Math.max(0, 1 - (agora - tClarao) / 520);
           elVeu.style.opacity = String(opac);
           d.desenhar(agora, v, progresso, clarao);
+          if (p.corpo && elCorpo) {
+            const o = p.corpo;
+            const mx = window.innerWidth / 2;
+            const my = window.innerHeight / 2;
+            let x = o.x;
+            let y = o.y;
+            let r = o.r;
+            let alfa = 1;
+            let rastro: { x: number; y: number } | undefined;
+            if (fase === 'partida') {
+              const q = Math.min(1, dt / T_PARTIDA);
+              const k = suave(Math.max(0, (q - 0.2) / 0.8));
+              x = mix(o.x, mx, k);
+              y = mix(o.y, my, k);
+              r = o.r * (1 + 0.35 * Math.sin(q * Math.PI)) * (1 - 0.4 * k);
+              rastro = { x: mix(o.x, x, 0.4), y: mix(o.y, y, 0.4) };
+            } else if (fase === 'cruzeiro') {
+              x = mx;
+              y = my;
+              r = o.r * 0.6 * (1 + 0.08 * Math.sin(dt / 90));
+            } else {
+              const dst = destinoDeclarado() ?? { x: mx, y: my, r: o.r * 1.2 };
+              const q = Math.min(1, dt / T_CHEGADA);
+              const k = suave(Math.min(1, q / 0.8));
+              x = mix(mx, dst.x, k);
+              y = mix(my, dst.y, k);
+              r = mix(o.r * 0.6, dst.r, k);
+              alfa = q > 0.75 ? 1 - (q - 0.75) / 0.25 : 1;
+              rastro = { x: mix(mx, x, 0.5), y: mix(my, y, 0.5) };
+            }
+            pintarCorpo(elCorpo, { x, y, r, cor: o.cor ?? de?.cor ?? para.cor, alfa, imagem: imgCorpo, rastro });
+          }
           requestAnimationFrame(passo);
         };
         requestAnimationFrame(passo);
       });
       await navegado;
+      if (elCorpo) elCorpo.getContext('2d')?.clearRect(0, 0, elCorpo.width, elCorpo.height);
       elVeu.style.display = 'none';
       elVeu.style.opacity = '0';
       dobra.current = null;
@@ -245,6 +287,29 @@ export function ViagemDoShell() {
       if (alvo.origin !== window.location.origin || SEM_PAGINA.test(alvo.pathname)) return;
       if (alvo.pathname === window.location.pathname) return; // só filtro ou busca: a tela cuida
       e.preventDefault();
+      const dono = a.closest<HTMLElement>('[data-viagem-corpo]');
+      const ambienteAlvo = ambienteDaRota(alvo.pathname);
+      const ambienteAtual = ambienteDaRota(window.location.pathname);
+      if (ambienteAlvo && (dono || (ambienteAtual && ambienteAtual.id !== ambienteAlvo.id))) {
+        // o item clicado (linha de tabela, cartão, agente…) é o mesmo corpo da tela seguinte: sai dali, cruza a dobra e pousa lá
+        const b = dono?.getBoundingClientRect();
+        const cor = dono?.getAttribute('data-viagem-cor')?.split(',').map(Number);
+        void viajar({
+          para: ambienteAlvo.id,
+          foco: new URLSearchParams(alvo.search).get('foco'),
+          rota: alvo.pathname + alvo.search,
+          corpo: dono && b
+            ? {
+                x: b.left + b.width / 2,
+                y: b.top + b.height / 2,
+                r: Math.max(10, Math.min(b.width, b.height) / 2),
+                cor: cor && cor.length === 3 && cor.every((n) => Number.isFinite(n)) ? (cor as [number, number, number]) : undefined,
+                imagem: dono.getAttribute('data-viagem-imagem') ?? undefined,
+              }
+            : undefined,
+        });
+        return;
+      }
       void irPelaPagina(alvo.pathname + alvo.search, a);
     };
     const aoPairar = (e: Event) => {
@@ -272,6 +337,7 @@ export function ViagemDoShell() {
       </div>
       <div ref={veu} className="viagem-veu" aria-hidden="true" data-de={partida ?? ''} data-para={destino ?? ''}>
         <canvas ref={canvas} />
+        <canvas ref={canvasCorpo} className="viagem-corpo" />
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {aviso}

@@ -57,6 +57,9 @@ psql_in < $SQL/tests/eficiencia.sql
 echo "== edwin.sql (pedidos, entrega da transcrição e blocos do Edwin)"
 psql_in < $SQL/tests/edwin.sql
 
+echo "== fila_vps.sql (fila painel -> VPS: reivindicar, retomar, concluir e llm_usage)"
+psql_in < $SQL/tests/fila_vps.sql
+
 echo "== central.sql (Central de Comando: pulsos, amostras e resumo)"
 psql_in < $SQL/tests/central.sql
 
