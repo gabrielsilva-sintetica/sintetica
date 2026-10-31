@@ -107,7 +107,7 @@ function Faixa({
               <strong>{comErro}</strong> com erro
             </li>
           ) : null}
-          <li>{camada === 'diretor' ? `pedido concluído em ${minutos(p50)}` : `último sinal ${ha(ultimo, agora)}`}</li>
+          <li>{camada === 'diretor' ? (p50 === null ? 'pedido concluído: sem amostra' : `pedido concluído em ${minutos(p50)}`) : `último sinal ${ha(ultimo, agora)}`}</li>
         </ul>
       </header>
       {lista.length === 0 ? (

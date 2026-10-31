@@ -1068,7 +1068,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 
 ## Leia nesta ordem (e só o que precisar)
 1. `processo/00_INDICE.md` → `processo/04_RITUAL_DE_SESSAO.md` (abertura/fechamento).
-2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md` e, para custo e uso de IA, `05_METODO_DE_EFICIENCIA.md` (código antes de IA).
+2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md` `05_METODO_DE_EFICIENCIA.md` (código antes de IA). **As regras dele, na íntegra: `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`.**
 3. `a2a/00_LEIA_PRIMEIRO.md` (o que estamos construindo).
 4. `contexto/README.md` e `contexto/06_respostas_do_gabriel_2026-10-27.md` (empresa, clientes; **vale mais que os outros MDs de contexto**).
 5. MD de execução da branch. **Só depois** logs, e por último o repositório.
@@ -1118,6 +1118,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 | `02_EFFICIENCY_RULES.md` | E1–E12: pedido exato, MD no lugar de reler, teste no chunk, MD de execução, polish por último, winget, **sem subagentes** |
 | `03_BRANCHES_E_COMMITS.md` | B1–B6: **nenhum commit até o fim**, planos não se commitam antes, branch não edita a raiz, logs vão para a main antes da higiene |
 | `04_RITUAL_DE_SESSAO.md` | Classificação P/E/L/N, abertura, durante, fechamento (**Git primeiro**), higiene |
+| `06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` | **Fonte primária:** todas as regras do Gabriel, no texto dele, sem edição (rituais, relatórios, higiene, organização, backend, push, segmentação, testes, commits, branches). Vale mais que `01` a `05` |
 | `05_METODO_DE_EFICIENCIA.md` | **Fundacional, cresce a cada rodada:** código antes de IA (escada de decisão), cache e custo medidos, dados e índices, rotinas com pré-checagem, delegação por camada, paralelismo, credenciais e continuidade, limpeza, como medir, candidatos e registro de melhorias |
 | `base_standard_rituals_v2/` | Constituição original (Session Start/End, Task Packet, papéis, invariantes, fases F0–F15, templates). Sem os exemplos da Áurea |
 | `../a2a/00_LEIA_PRIMEIRO.md` | A estrutura A2A que estas regras sustentam |
@@ -1126,7 +1127,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 1. `../CLAUDE.md` · 2. este índice · 3. `04_RITUAL_DE_SESSAO.md` · 4. o artigo da tarefa (01/02/03) · 5. MD de execução da branch · 6. só então o repositório.
 
 ## Precedência (quando duas fontes discordam)
-1. **O que o Gabriel diz agora** (ou `contexto/06_respostas_do_gabriel_*.md`).
+1. **O que o Gabriel diz agora** (ou `06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` e `contexto/06_respostas_do_gabriel_*.md`).
 2. Estes MDs (`01`–`04`).
 3. `base_standard_rituals_v2/`.
 4. Memória do agente (nunca vence um arquivo).
@@ -1239,6 +1240,81 @@ Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot
 
 ## Teste de pronto deste artigo
 Outra IA, sem conversa prévia, consegue: (1) dizer em que pasta uma feature nova pode mexer e o que ela liga; (2) encontrar o MD que explica uma variável de ambiente; (3) saber que migration/env mexidos vão para o push; (4) saber o que fazer quando não consegue executar sozinha.
+
+</arquivo>
+
+<arquivo caminho="processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md">
+# As regras do Gabriel, na íntegra
+
+```
+Projeto:     Sintetica (estrutura multi-agêntica / A2A)
+Família:     Execução (fonte primária)
+Origem:      texto do Gabriel Silva, enviado de novo em 2026-10-30, copiado sem edição
+Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, qualquer guia e qualquer memória de agente
+```
+
+> **Estas são as regras do Gabriel, e só dele.** Nenhum agente cria regra, proibição, trava ou portão de OK que ele não tenha falado (R13). Achado técnico é fato, não proibição. Os artigos `01` a `04` organizam estas regras por assunto; **em caso de diferença, vale o texto abaixo**. Abaixo do texto dele há só um mapa de onde cada ritual detalhado mora.
+
+## Texto do Gabriel (30/10/2026), sem edição
+
+#REGRAS TODAS QUE USO
+
+* Ritual de Sessão
+* Version Comparison Daily
+* Critical Debugs
+* Primeiras Ações do Dia
+
+* Relatório de Execuções Detalhado e Resumido
+* Relatório de Modificações Detalhado e Resumido (modificações estruturais, críticas ou criações de novas pastas na raíz, novas integrações, etc, em comparação à versão anterior)
+* Relatório de Features/Correções (prático, focado no negócio, nos clientes finais, na prática, menos técnico)
+* Higiene de Pastas: após merge de branches e testes tanto aqui no ambiente, como testes manuais da minha parte, você deve me perguntar se está tudo ok (e me avisar de erros encontrados ou se está tudo bem) e então, higienizar as pastas criadas, excluindo o que não precisa mais e colocando tudo na pasta Main. Haverão situações onde faz sentido manter as pastas das Branches, mas no geral, após merge, é importante limpar o excesso de pastas.
+
+* Todo repositório deve ser feito de forma melindrosamente organizada em subpastas para possibilitar edição de diversas features concomitantes sem afetar demais partes do repositório
+* Conexões de API devem ser muito bem pensadas, desenhadas e organizadas, com documentos próprios de MD em todas as pastas, para evitar edições indesejadas e erros de referências
+* Cada pasta deve ter um MD explicativo de todos os arquivos e caminhos dela; assim como todas as conexões que ela tem com as demais pastas do repositório. Isso impede também edições acidentais de uma pasta, numa feature nova por exemplo, que derrube outra pasta ou cause erros de referência, de arquivos essenciais, etc.
+* Tudo que envolve o backend ou servidores deve ser explícito e ser modificado com cuidado; deve haver MD explicativo do que foi modificado e o porquê;
+* Deve haver um MD atualizado constantemente, que explica cada environment table que foi criada e toda variável, entrada, etc etc de supabase, postgres, google cloud, etc, explicando para que serve, como funciona, o que afeta, se pode ou não mudar, etc
+* Registrar toda modificação ou cadastro ou criação de chaves, envrionment tables, registros de DNS, etc para garantir controle dessas edições críticas. JAMAIS editar registros DNS ou dados de servidores sem absoluta necessidade.
+* Se você pode você mesmo fazer uma execução, faça; se não conseguir, ME AVISE IMEDIATAMENTE e me dê o código e onde executar e para que serve.
+* Modificações de migrations, registros, env, etc, NUNCA podem não ir pro Push; isso pode derrubar sites, plataformas, etc; sempre , SEMPRE ABSOLUTAMENTE SEMPRE, faça push de toda modificação que fez, NÃO FAZ NENHUM SENTIDO JAMAIS você não fazer push de algo tão essencial (como em toda exceção de regra, a não ser que o usuário EXPLICITAMENTE PEÇA o contrário)
+* É importante rodar os testes de execução no backend e integração e etc; mas se for pedido pra fazer push, não há permissão pra não fazer push de algo que foi pedido só porque não testou no servidor do backend, no docker, no fly, seja o que for; afinal, o nosso método de trabalho sempre testa tudo localmente pós merge para depois fazer commit completo; então mesmo que sim, APENAS NO FINAL DE EXECUÇÕES, devemos fazer os testes todos (pós merge) para depois commitar e fazer push, se eu te pedi push, você não deverá ter o direito de simplesmente decidir não fazer push do que acha que não testou.
+
+* Sempre divida tudo em branches e subtópicos de execução (concomitantes quando possível)
+* Sempre que uma tarefa se tornar árdua em análise, divida em mais passos (sempre que possível concomitantes) para agentes separados delegarem tarefas diferentes
+* Tudo deve ser segmentado ao máximo, sempre, para focalizar um agente em cada sub entrega
+* Sempre que eu pedir uma execução exata e direta, fizer uma pergunta simples ou pedir uma informação já dizendo onde procurar, NÃO EXECUTE MAIS NADA ALÉM DO QUE PEDI. Não analise, diffs, commits, etc. Você está realizando uma quantidade obscena de leituras e releituras em cada execução.
+* Se existe um arquivo, documento ou informação minha que já respondem com certeza alguma dúvida sua, NÃO REALIZE RELEITURA DO REPOSITÓRIO. Por exemplo, a EXATA RAZÃO de eu ter criado um método com escrita de tantos relatórios e MDs constantes, é para NÃO PRECISAR LER O REPOSITÓRIO TODA HORA. De que porra adianta você ter os MDs, ignorar eles e reler o repositório a cada mini execução ?
+* Typecheck, lint, suíte, isso deve rodar ao final de cada execução do branch (ou, se uma branch for grande, ao final de grandes tópicos e rodadas). Você NÃO DEVE RODAR testes infinitos em cada escrita de código! Até porque isso não garante nada, já que pedaços de código sem contexto, quando testados, não garantem funcionalidade de um bloco total de modificações (por exemplo, não é porque um script que escreveu, em tese, executou sem erro, que quer dizer que quando modificar migrations e documentos do repositório, que vai continuar funcionando). Você deve testar features, conceitos, debuggs inteiros; e não cada script que escreve; e não rodar um lint inteiro em cada escrita que faz. SEJA EFICIENTE.
+* Ao invés de rodar testes incessantes em partes desnecessárias do processo, a cada parte da execução, preencha o que foi feito num MD. Ou seja, faça a criação de um MD de execução logo no início da sessão de uma branch; para cada parágrafo de código que cria função completa, cada modificação de arquivos, tudo que significa a finalização de um tópico de execução da Branch: atualize o arquivo MD. Esse arquivo poderá ser usado a qualquer momento para transferir a execução para outro agente; ou também para mudanças no meio da execução sem perder o caminho e sem realizar erros de contexto. E aí, quando terminei um pedaço grande da execução ou a Branch inteira (DE PREFERÊNCIA A BRANCH INTEIRA) você pode testar retroativamente de acordo com esse MD que registrou cada segmento de execução, e de acordo também com o MD de relatório de execução que você faz no final.
+* Branches com objetivo de "revisar, testar e melhorar" (que não sejam debugs pré-definidos e sim busca de melhorias) NUNCA devem ser executados no meio dos outros. De que adianta executar isso antes das branches todas finalizarem ? Não fez NENHUM sentido isso ser executado concomitantemente aos demais agentes e branches. Deveria ser a execução final, fazendo revisão, teste e melhoria de TODAS AS BRANCHES já após o merge. E mais: isso só deve ser feito após merge e commit.
+* Não realize commit de cada edição de código o tempo inteiro. Os commits devem ser enviados em chunks funcionais; esse excesso de lints, commits, leituras de repositório, criam consumo desenfreado de tokens e o pior: tiram o foco da execução e muitas vezes, no final da execução, não entregam o que foi pedido porque o agente ficou prolixo de tanto realizar tarefas desnecessárias.
+* Todo documento executivo de branches deve dizer EXATAMENTE quais pastas, arquivos e MDs devem ser lidos e analisados para possibilitar a execução; entregar contexto suficiente da execução; entregar a prioridade exata de execução para impedir uma sessão prolixa; focar em criar features que funcionam e são commitadas e não, criar preciosismo. A fase de melhorias, perfeccionismo, é SEMPRE DEPOIS DE EXECUTAR, CRIAR FEATURE COMMITADA E TESTAR E DEBUGAR.
+* SE EXISTE UM CAMINHO FÁCIL DE SIMPLESMENTE FAZER WINGET, PORQUE DIABOS VOCÊ USARIA O JEITO MAIS DIFÍCIL ? Entendeu ? Você pode simplesmente me pedir pra baixar o que precisar de plugins, não complica ! Sempre pense assim, nessa rota de ação! Ou seja, fora apenas desse exemplo: sempre que houver uma solução simples que depende de uma tarefa manual, como fazer um winget, baixar uma extensão, modificar uma variável de Vercel, etc… nada que for crítico, NÃO INVENTE TURNAROUNDS, simplesmente me diga o que fazer antes de você continuar.
+* NUNCA reescreva um arquivo para depois ler ele, nunca faça transcrição de arquivo que já consegue ler, nunca reescreva arquivos em vários lugares para depois cruzar; tome conclusões de arquivos e o que é útil em cada, não copie sem parar, lendo, relendo, reescrevendo, isso é um desperdício obsceno de tokens
+* Sempre leia MDs de execução (e demais MDs dos rituais de sessão), DEPOIS leia logs SE NECESSÁRIO e só depois, leia os repositórios, arquivos, etc. Você lê no repositório o que PRECISA LER, você não varre e procura tudo zero em cada execução! Eu não te mando escrever logs e MDs e fazer rituais de sessão atoa! 
+* Evite o uso de subagentes numa tarefa; o mais inteligente é separar as tarefas em branches e executar em agentes separados, pois o uso de subagentes demanda um micromanagement que não vai dar certo na execução, resultando não só em perdas de informação, mas também em desperdícios obscenos de processamento e tempo.
+
+* Nenhum commit deve ser realizado antes de finalizar finalizar features, análises, escritas, etc e execução completa. Não serve de literalmente NADA realizar commit de pedaço por pedaço de execução, é simplesmente ridículo. Cada branch simplesmente confirma finalização da tarefa; no fim, eu realizo merge e commit num agente só, de todas as branches. Esquece esse tipo de execução de ficar fazendo mil commits em cada etapa. Temos repositório local não é atoa poxa, é pra poder fazer tudo aqui, testar NO FINAL de execuções e aí se der tudo certo, realizar merge e commit; pra que ficar fazendo commit de tudo se vamos ter que editar arquivo local do mesmo jeito ? Faz sentido nenhum! Só deve fazer commit em pedaços de algo que REALMENTE precise, como alguma modificação de servidor, modificação de environment table do Vercel, etc etc, coisas que afetam a próxima execução mesmo local; se não afeta, SÓ FAZ COMMIT APÓS MERGE, num agente separado. Tudo fica sendo executado localmente até o merge. Até porque , não adianta de porra nenhuma commitar pedaços de código sem merge!
+* Nenhum commit de MD de plano executivo de Branches deve ser feito, nem lint, nem typecheck, nem nenhum teste, nem nada do tipo, antes de executar de fato o plano. É COMPLETAMENTE INÚTIL realizar commit de plano de branches ou planos executivos, para que isso estaria no GitHub se esses arquivos só servem para a execução dos agentes ? Isso serve para colocar no github APÓS a execução completa e commit (para servir como log do que foi feito principalmente para resolução de bugs e demais modificações posteriores). A mesma lógica se aplica a testes de lint, typecheck, etc. Isso se aplica tanto à criação dos documentos das branches, como à execução de cada agente de cada branch
+* A branch não deve pedir aprovação de plano de execução, deve executar imediatamente, afinal, já foi criado plano de execução para ela antes no MD!
+* Rodar git status antes de dizer que terminou, sempre que a tarefa tiver tocado migration, .env, script de banco ou configuração — não confiar na memória do que editou apenas, sempre realizar o commit de qualquer modificação em servidor, em banco, em registro, em environment table, etc etc.
+* Começar toda resposta de fechamento pelo estado do Git, em vez de enterrar isso no meio do relatório.
+* Uma Branch NUNCA edita um arquivo geral do raíz, pois outra pode estar fazendo o mesmo; elas lêem arquivos que precisam; se percebe ser necessário editar um arquivo, ela cria cópia (afinal, se ela já criou branch separada, pra que diabos editar no arquivo geral da raíz ? se for assim, não tem nem porque existir branch). Você crie tudo que precisa dentro da sua branch separada; e SÓ NO FINAL, você realiza merge e soma o que for necessário nos arquivos da main (copiando pra ela arquivos completamente novos ou somando as linhas/edições/etc nos arquivos que você editou na sua branch). A edição na main, SEMPRE ACONTECE NO FINAL, nunca durante a execução da tarefa. NOVAMENTE: o objetivo da Branch é permitir execução fácil, concomitante, eficiente e segura de multi-agentes; se ela edita a main, cria conflitos entre agentes, cria releituras, faz commits, faz incessantes testes,qualquer coisa do tipo: ela se torna problema ao invés de solução.
+* Logs de execução de branches, precisam ser enviados para a main antes da higienização das worktrees e branches; a ideia é que sempre haja alguma forma de rastrear o que aconteceu em sessões, em erros possíveis, rastrear arquivos, rastrear edições, etc assim como o que foi feito na branch e porque. Por isso, é preciso haver um histórico de execução na main onde são salvos logs, MDs, etc. E arquivos importantes que foram modificados nas branches devem sempre ir para a main no final da execução (nunca durante), com referências, links, conexões e citações corrigidas de acordo com o caminho principal.
+
+## Mapa: onde cada coisa dele é operada (só ponteiros; o texto acima não é alterado)
+| O que o Gabriel nomeou | Onde está o detalhe |
+|---|---|
+| Ritual de Sessão | `04_RITUAL_DE_SESSAO.md` e, na base v2, `base_standard_rituals_v2/02.4_RITUAL_DE_SESSAO.md` (completo) e `02.5_RITUAL_DE_SESSAO_RESUMO.md` |
+| Version Comparison Daily | `base_standard_rituals_v2/02.8_VERSION_COMPARISON_DAILY.md` e `02.9_VERSION_COMPARISON_RESUMO.md` |
+| Critical Debugs | `base_standard_rituals_v2/02.10_CRITICAL_DEBUGS.md` |
+| Primeiras Ações do Dia | `base_standard_rituals_v2/02.11_PRIMEIRAS_ACOES_DO_DIA.md` |
+| Relatórios (execuções, modificações, features e correções) | `base_standard_rituals_v2/13_RELATORIOS.md` e `04_RITUAL_DE_SESSAO.md` §4 |
+| Higiene de Pastas | `04_RITUAL_DE_SESSAO.md` §5 e `base_standard_rituals_v2/08_HIGIENE_DE_PASTAS.md` |
+| Organização em subpastas, MD por pasta, conexões de API, backend e servidores, environment table, registro de chaves e DNS, "faça ou avise", push de migration/env, push pedido, testes no final | `01_REGRAS_DE_EXECUCAO.md` (R1 a R9) e `base_standard_rituals_v2/09_ORGANIZACAO_DE_REPOSITORIO.md`, `10_API_AMBIENTE_E_INFRA.md` |
+| Segmentação, pedido exato, sem releitura, testes no chunk, MD de execução, branch de melhoria por último, commits em chunks, documento executivo, winget, sem reescrever para ler, ordem de leitura, sem subagentes | `02_EFFICIENCY_RULES.md` (E1 a E12) |
+| Commits só no fim, plano de branch não se commita, sem aprovação de plano, git status, Git primeiro no fechamento, branch não edita a raiz, logs para a main | `03_BRANCHES_E_COMMITS.md` (B1 a B6) |
+| Nunca criar regra que ele não falou | `01_REGRAS_DE_EXECUCAO.md` (R13) |
 
 </arquivo>
 
@@ -2395,6 +2471,7 @@ Eventos de `06` (`text_delta`, `tool_call`, `tool_result`, `confirmation_request
 | Interface web (BFF em Next.js, login, tempo real) | `painel-web.md` | A5 |
 | Ativos visuais do painel (`apps/painel/public/painel/`) | `assets-painel.md` | A6 |
 | Clientes, CRM e rotinas do Vega (tabelas, rotas, ferramentas, carga de dados, Drive) | `clientes-crm.md` | C2 |
+| BrasilAPI, Receita Federal por CNPJ (grátis, sem chave; roda dentro de Clientes e CRM) | `brasilapi.md` | Clientes |
 | Edwin, o gravador de bordo (gravação longa, Diretor e Workers transcrevendo, blocos de ação) | `edwin.md` | Edwin |
 | WhatsApp dos sócios: importação de conversas, ingestão ao vivo (Periskope, Zombee, webhook), métricas comerciais e ferramentas do Vega | `painel-whatsapp.md` | C3 |
 | Pesquisa dos clientes: integrações, campos e rotinas propostos (proposta, não implementado) | `clientes-pesquisa-oportunidades.md` | C2g |
@@ -2463,6 +2540,7 @@ Conforme o Contrato 08, somente nomes de variáveis são documentados aqui:
 - `GET/POST /v1/painel/packets`, `GET /v1/painel/packets/{code}`, `POST /v1/painel/packets/{code}/dispatch` — Despacho de pacotes de trabalho criando comandos. `POST /v1/painel/packets/{code}/send` `{to: cursor|colab|claude}` — botões da tarefa e da gaveta do packet (`acoes::mandar_packet`): o destino do clique manda, não o `assignee.tool`. `GET /v1/painel/packets/{code}/command` — último envio do packet e como o Grok o deixou (`status`, `error` vindo de `result.error`, `packet_status`; packet `claimed` conta como começado); a interface acompanha a cada 4 s até `done`/`failed`.
 - **Frota do Grok (D1, `src/rotas/frota.rs`):** `GET /v1/painel/fleet` (bots por papel e agentes hospedados, com projeto, superfície, provedor, ref real, conta, execução atual e última mensagem), `GET /v1/painel/agents/{slug}/messages`, `POST /v1/painel/agents/{slug}/talk` (comando `send_message` ao Grok Bot que hospeda o agente, com pré-prompt, `focus` e `reply_to`), `POST /v1/painel/chat-threads/{id}/focus`, `GET /v1/painel/notices`. Interno: `GET /v1/interno/fleet`, `GET /v1/interno/agent-messages`, `POST /v1/interno/agents/talk`, `POST /v1/interno/notices`. Destino dos comandos (`acoes::resolver_destino`): o bot que hospeda o agente (`painel._host_bot`) ou, sem agente, o Task Giver (`painel._central_bot`); os dois caem no `grok-bot-1` enquanto o central não se registrou.
 - **Velocidade, VMs e Workers (2026-10-30, `src/rotas/metricas.rs` e `frota.rs`):** `GET /v1/painel/metrics/speed?days=1..90` (`painel.metricas_de_velocidade`: tarefas, execuções por ferramenta, packets, demandas, por dia e por projeto, em minutos com p50 e p90) e `GET /v1/painel/compute?kind=vms|workers&project=&include_retired=true` (`painel.list_compute`). Interno: as mesmas em `/v1/interno/…`. Contrato: `painel-vms-e-workers.md`.
+- **Central de Comando (2026-10-30, `src/rotas/central.rs`):** `GET /v1/painel/central?days=1..30` (padrão 7; fora disso 422) devolve de uma vez `{gerado_em, janela_dias, camadas[], diretores[], fila, vega{hoje,dias[],modelos[]}, rotinas[], contas[], pulsos[], series{metrica:[{em,valor}]}, saude, teia}`. `camadas`: total, online, trabalhando, offline, erro e último sinal por camada (`sol|diretor|gerente|fabrica|worker|agente`). `diretores`: pedidos, concluídos, falhos, pendentes e p50/p90 do pedido ao concluído, em minutos. `vega`: custo, tokens, % de cache e chamadas frias (as que regravaram mais de 100 mil tokens) por dia e por modelo. `pulsos`: as tarefas recorrentes (nome, descrição, executor `codigo|grok_machine|vega`, intervalo, última vez, resultado). `saude` e `teia` vêm de `painel.saude_varredura()` e `painel.spider_teia(24)` quando existem, senão `null`. Interno: `/v1/interno/central`. Escrita (só por RPC, `a2a central`): `painel.central_amostrar`, `painel.central_pulso`.
 - **Rádio da galáxia (2026-10-30, `src/radio.rs`, `src/rotas/radio.rs`):** `GET /v1/painel/radio/{slug}?minutes=1..60` e `GET /v1/interno/radio/{slug}`. Resumo e falas dos personagens reais da janela, com texto e voz pelo Gemini gratuito e WAV no bucket `radio`. Cache de 5 min; sem novidade, volta a última transmissão. Contrato: `painel-radio.md`.
 - `GET /v1/painel/agents`, `GET /v1/painel/agents/{slug}`, `GET /v1/painel/accounts`, `PATCH /v1/painel/accounts/{label}` — Agentes e rodízio de contas.
 - `GET /v1/painel/runs`, `GET /v1/painel/runs/{id}`, `GET /v1/painel/runs/{id}/events` — Sessões de execução ao vivo.
@@ -3355,41 +3433,31 @@ Todo projeto novo vira planeta na galáxia sozinho, mas só fica no nível dos o
 <arquivo caminho="services/agente/instrucoes/METODO_DE_EFICIENCIA.md">
 # Método de eficiência: código antes de IA (guia do Vega)
 
-> Versão curta de `processo/05_METODO_DE_EFICIENCIA.md` (o texto inteiro, com números e registro de melhorias, está no repositório: `ler_md_repositorio`). Origem: pedido do Gabriel de 2026-10-30. Nada aqui limita o que você pode fazer; é como gastar menos e entregar o mesmo.
+> Versão curta de `processo/05_METODO_DE_EFICIENCIA.md`. **Não cria regra.** As regras são as do Gabriel, na íntegra em `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`. Aqui: o objetivo dele (30/10/2026: o que puder ser script, programa, dado no Supabase ou consulta com índice não deve ser feito por IA), o que foi medido e como a estrutura está montada.
 
-## 1. Escada de decisão (pare no primeiro degrau que resolve)
-1. **Consulta** que já tem a resposta: ferramentas `ver_*`, `consultar_colecao`, `ver_manual_de_bordo`, a memória (`ver_indice_da_memoria`, `lembrar`), o índice do repositório. Prefira o resumo do banco ou da memória a reler arquivo ou pasta do Drive.
-2. **Script ou programa salvo** (scripts do repositório, comandos `a2a`, cron e programas da máquina do Grok): quem faz é o Diretor, por um pedido curto.
-3. **Worker gratuito** (DeepSeek, primeiro): texto, pesquisa, resumo, JSON, código simples; pelo Diretor.
-4. **Haiku**: `delegar_leitura` / `ler_por_delegacao` para ler muito, `delegar_redacao` para documento, proposta, e-mail e mensagem.
-5. **Você (Sonnet)**: decidir, conversar, planejar, delegar.
-6. **Opus** (`consultar_opus`): só plano realmente complexo.
-7. **Diretor, Gerente ou Indústria**: trabalho longo de repositório, GPU, imagem; tabela de frentes e tudo ao mesmo tempo.
+## 1. Ordem de custo (do mais barato ao mais caro)
+1. Consulta que já tem a resposta: ferramentas `ver_*`, `consultar_colecao`, `ver_manual_de_bordo`, memória (`ver_indice_da_memoria`, `lembrar`).
+2. Script ou programa salvo (scripts do repositório, comandos `a2a`, cron, programas da máquina do Grok), pedido por um Diretor.
+3. Worker gratuito (DeepSeek primeiro) pelo Diretor: texto, pesquisa, resumo, JSON, código simples (Manual de Bordo §2).
+4. Haiku: `delegar_leitura` / `ler_por_delegacao`, `delegar_redacao`.
+5. Você (Sonnet): decidir, conversar, planejar, delegar.
+6. Opus (`consultar_opus`): plano complexo.
+7. Diretor, Gerente ou Indústria: trabalho longo de repositório, GPU, imagem.
 
-## 2. Cache (a BASE tem ~214 mil tokens)
-- Conversa nova com a BASE no cache custa ~US$ 0,044; sem cache, US$ 0,84 (Sonnet) a US$ 1,50 (Opus). Medido: 66% do gasto de 28 a 30/10 foram chamadas frias.
-- Prefira **continuar a conversa** a abrir outra para o mesmo assunto. Pedidos que nascem juntos (vários blocos, várias rotinas) saem em sequência curta: o primeiro aquece, os outros leem do cache.
-- A lista de ferramentas e a BASE não mudam no meio do dia (mudar custa uma regravação inteira): o que varia vai na mensagem.
-- Cada ida e volta de ferramenta relê o histórico (do cache, a 10%): prefira uma consulta que traga tudo a cinco pequenas.
+## 2. Multiplicidade (regra do Gabriel, Manual de Bordo §3)
+Toda conta de IA aceita muitos chats ao mesmo tempo (Claude Max, Antigravity, Codex, Cursor e todos os Workers). Todo Gerente, Worker e Indústria vale para várias frentes ao mesmo tempo, cada uma com chat novo e, em código, branch e worktree próprias. Conta em uso nunca é bloqueio; conflito só no mesmo chat ou na mesma pasta e branch. Pedido a Diretor leva ~22 min em média (medido): as frentes saem todas juntas.
 
-## 3. Rotinas e dados
-- As rotinas `clientes-diario` e `crm-follow-up` têm **pré-checagem por código**: sem arquivo novo no Drive (índice `drive_arquivos`), ou com a esteira em dia, a conversa nem abre. Quando uma rotina abre a sua conversa, é porque há o que fazer.
-- Dado consultado mais de duas vezes vira tabela com índice (migration aditiva, feita pelo Claude Code).
-- Estado preso (agente `busy` sem sinal, rotina `running`, execução aberta) o código conserta; você só entra no que o código não resolve.
+## 3. Medido (28 a 30/10)
+- US$ 46,07 em 3 dias; 66% em 28 chamadas frias; Opus 89% do gasto. Conversa nova com a BASE no cache custa ~US$ 0,044; fria, US$ 0,84 (Sonnet) a US$ 1,50 (Opus). A BASE tem ~214 mil tokens.
+- Chamadas e custo por conversa: `painel.llm_usage` (agora com `tool_names`).
 
-## 4. Delegação e paralelismo
-- Pedido a Diretor leva ~22 min em média (assíncrono): dispare **todos de uma vez**, em paralelo, com tabela de frentes (frente, branch, agente, conta, pastas). Uma conta aceita muitas sessões.
-- Medir: `ver_metricas_de_velocidade`. Antes de prometer prazo, use a mediana da ferramenta.
+## 4. Como está montado
+- As rotinas `clientes-diario` e `crm-follow-up` têm pré-checagem por código: sem arquivo novo no Drive (índice `drive_arquivos`) ou com a esteira em dia, a conversa não abre. Quando uma rotina abre a sua conversa, é porque há o que fazer.
+- O Spider (Especialista, candidato) roda a varredura de saúde a cada 15 min, conserta por código o estado preso (agente `busy` sem sinal, rotina travada, execução parada), mostra o estado dos rituais por worktree e, quando um achado repete e pede IA, abre a conversa "Spider: ..." (é você vestido, mesma BASE, persona na mensagem). Detalhe: `docs/integracoes/spider.md`.
+- O Despachante (`painel.despachar_sugestao`, `painel.lotacao`) diz, por tipo de trabalho, quem usar, por quê e como multiplicar.
 
-## 5. Credenciais e continuidade
-- Login, senha e tutorial estão no cofre do painel; o bot lê o cofre antes de pedir ao Gabriel. Troca de conta só com limite atingido.
-- Ao fim de cada execução, memória em `docs/memorias/` e MD de execução atualizado (R11, E4).
-
-## 6. Quando você achar uma tarefa repetitiva que o código faria
-Diga ao Gabriel em uma linha ("candidato a script: X, ganho aproximado Y") e peça ao Diretor (VEGA Retro) para entrar na lista da seção 11 de `processo/05_METODO_DE_EFICIENCIA.md`.
-
-## 7. Spider (candidato a Especialista)
-Vigia a saúde da frota e conserta por código o estado preso (agente `busy` sem sinal, rotina travada, execução parada). Quando um achado pede IA, abre a conversa "Spider: ...", que é você vestido (mesma BASE; a persona vem na mensagem). Detalhe: `docs/integracoes/spider.md`.
+## 5. Ideia de tarefa repetitiva que o código faria
+Sugira ao Gabriel em uma linha ("candidato a script: X, ganho aproximado Y"), sem implementar (R13); a lista de candidatos fica na seção 10 de `processo/05_METODO_DE_EFICIENCIA.md`.
 
 </arquivo>
 
@@ -3427,10 +3495,10 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `agentes/frontend/` | 4 | agentes/frontend — ligação do painel com o repositório de front-end |
 | `agentes/geracao/` | 1 | agentes/geracao — geração de imagem e vídeo na A2A (Gemini, GPT e Grok) |
 | `agentes/grokbot/` | 5 | Grok Bot Kit — Sintetica A2A |
-| `agentes/grokbot/cli/` | 32 | CLI a2a — Grok Bot & Agent Interface |
+| `agentes/grokbot/cli/` | 38 | CLI a2a — Grok Bot & Agent Interface |
 | `agentes/grokbot/exemplos/` | 31 | Exemplos de Eventos, Comandos e Chamadas cURL |
 | `agentes/grokbot/frota/` | 8 | `agentes/grokbot/frota/` — frota do Grok (D1) |
-| `agentes/grokbot/rotinas/` | 6 | Rotinas Operacionais do Grok Bot |
+| `agentes/grokbot/rotinas/` | 8 | Rotinas Operacionais do Grok Bot |
 | `agentes/grokbot/scripts/` | 2 | Scripts Operacionais — Grok Bot Kit |
 | `agentes/spider/` | 8 | `agentes/spider/` — o Spider (Especialista: teia, debugging e eficiência) |
 | `apps/painel/` | 9 | apps/painel — Painel Web A2A Sintetica |
@@ -3441,15 +3509,16 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/components/pecas/` | 5 | `apps/painel/components/pecas/` — peças visuais geradas por IA, prontas para qualquer tela |
 | `apps/painel/components/pwa/` | 3 | `components/pwa/` — o painel como aplicativo instalado (PWA) |
 | `apps/painel/components/sons/` | 4 | `components/sons/` — som da plataforma |
+| `apps/painel/components/spider/` | 10 | `apps/painel/components/spider/` — o Spider na tela (teia, estação, logo animado) |
 | `apps/painel/components/vega/` | 8 |  |
 | `apps/painel/components/voz/` | 4 | `components/voz/` — a voz do Vega |
 | `apps/painel/features/` | 1 | Features do Painel A2A |
 | `apps/painel/features/agentes/` | 25 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
 | `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
-| `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
+| `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 7 |  |
-| `apps/painel/features/comando/` | 5 | Centro de comando (`features/comando`) |
+| `apps/painel/features/comando/` | 10 | Central de Comando (`features/comando`) |
 | `apps/painel/features/computacao/` | 1 |  |
 | `apps/painel/features/conexoes/` | 12 |  |
 | `apps/painel/features/continuidade/` | 8 |  |
@@ -3470,17 +3539,18 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/public/painel/clientes/` | 85 | public/painel/clientes — peças da seção Clientes (branch C2d) |
 | `apps/painel/public/painel/comercial/` | 7 | public/painel/comercial — peças da carta comercial (Clientes → Comercial) |
 | `apps/painel/public/painel/distilla/` | 3 | public/painel/distilla — peças do Distilla (subagente de front-end do Vega) |
-| `apps/painel/public/painel/galaxia/` | 120 | Peças da galáxia da frota (D1, D1b, D1c) |
+| `apps/painel/public/painel/galaxia/` | 124 | Peças da galáxia da frota (D1, D1b, D1c) |
 | `apps/painel/public/painel/icons/` | 26 | Ícones SVG da Interface |
 | `apps/painel/public/painel/illustrations/` | 9 | Ilustrações de Estados Vazios |
 | `apps/painel/public/painel/login/` | 9 | Cena de Entrada (Login) |
 | `apps/painel/public/painel/logos/` | 21 | Logos das ferramentas (frota do Grok, D1) |
 | `apps/painel/public/painel/projetos/` | 13 | Projetos: logos originais para os planetas próprios |
 | `apps/painel/public/painel/som/` | 7 | `public/painel/som/` — trilhas da plataforma |
+| `apps/painel/public/painel/spider/` | 5 | `public/painel/spider/` — peças do Spider |
 | `apps/painel/public/painel/textures/` | 13 | Texturas e Iluminação |
 | `apps/painel/public/painel/vega/` | 61 | public/painel/vega/ — imagens e vídeo de ambiente do Vega |
 | `apps/painel/scripts/` | 2 | `apps/painel/scripts/` |
-| `apps/painel/tests/` | 61 |  |
+| `apps/painel/tests/` | 63 |  |
 | `contexto/` | 10 | Contexto da Sintetica |
 | `contexto/_insumos/` | 1 |  |
 | `contexto/historico/` | 12 |  |
@@ -3489,14 +3559,14 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `continuidade/multi_agent_continuity/` | 9 | Compêndio de execução da conta — VELUNA (leia primeiro) |
 | `crates/a2a-core/` | 8 | Crate `a2a-core` |
 | `crates/conector-drive/` | 21 | conector-drive |
-| `docs/` | 1 | docs/ |
+| `docs/` | 1 | docs/ |
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/comercial/` | 10 | docs/comercial/ |
-| `docs/diario/` | 276 | docs/diario/ |
-| `docs/integracoes/` | 30 | docs/integracoes/ |
+| `docs/diario/` | 278 | docs/diario/ |
+| `docs/integracoes/` | 31 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 34 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 38 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -3515,7 +3585,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `painel/` | 2 | painel/ — plano, contratos e prompts de construção do painel A2A |
 | `painel/branches/` | 31 | painel/branches/ — prompts por branch |
 | `painel/contratos/` | 13 | painel/contratos/ — contratos do painel A2A (fonte canônica) |
-| `processo/` | 6 | Processo da Sintetica — índice normativo |
+| `processo/` | 7 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
 | `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
@@ -3525,12 +3595,12 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/agente/src/` | 39 | src — código do serviço do agente |
 | `services/agente/test/` | 26 | test — testes do serviço do agente |
 | `services/painel-api/` | 6 | Serviço `painel-api` |
-| `services/painel-api/src/` | 42 |  |
-| `services/painel-api/tests/` | 20 | Testes da `painel-api` |
+| `services/painel-api/src/` | 45 |  |
+| `services/painel-api/tests/` | 21 | Testes da `painel-api` |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 52 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 56 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
-| `supabase/tests/` | 10 | `supabase/tests/` — testes do banco do painel |
+| `supabase/tests/` | 15 | `supabase/tests/` — testes do banco do painel |
 
 Onde começar: `CLAUDE.md` → `processo/00_INDICE.md` → `a2a/00_LEIA_PRIMEIRO.md` → `painel/README.md`. Contratos em `painel/contratos/`; integrações em `docs/integracoes/`; infra e chaves (só nomes) em `docs/ambiente/`.
 

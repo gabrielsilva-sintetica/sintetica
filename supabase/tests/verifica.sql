@@ -99,10 +99,10 @@ begin
 
     ---------------------------------------------------------------- estrutura e permissões
     select count(*) into n from pg_tables where schemaname = 'painel';
-    r := pg_temp.chk(r, 'tabelas_49', n = 49, 'tabelas no schema painel = ' || n || ' (26 até a C2 + frota, rádio, workers, WhatsApp, memória, Manual de Bordo, cofre, Edwin, Propostas, eficiência e Central de Comando até 30/10)');
+    r := pg_temp.chk(r, 'tabelas_54', n = 54, 'tabelas no schema painel = ' || n || ' (26 até a C2 + frota, rádio, workers, WhatsApp, memória, Manual de Bordo, cofre, Edwin, Propostas, eficiência, Central de Comando e backend do Spider até 30/10)');
 
     select count(*) into n from pg_tables where schemaname = 'painel' and rowsecurity;
-    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_48', n = 48, 'tabelas com RLS ligada = ' || n || ' (painel.memoria, da migration 20261030150000, nasceu sem RLS)');
+    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_53', n = 53, 'tabelas com RLS ligada = ' || n || ' (painel.memoria, da migration 20261030150000, nasceu sem RLS)');
 
     select count(*) into n from pg_policies where schemaname = 'painel';
     r := pg_temp.chk(r, 'rls_sem_policy', n = 0, 'policies no painel = ' || n);
@@ -192,7 +192,8 @@ begin
                               'peek_commands', 'list_manual_de_bordo', 'manual_gravar', 'acesso_ler', 'acesso_listar', 'acesso_gravar',
                               'drive_indexar', 'drive_mudancas', 'rotina_precheck', 'eficiencia_relatorio', 'saude_varredura', 'saude_registrar', 'saude_consertar', 'spider_teia',
                               'central_pulso', 'central_amostrar', 'central_resumo',
-                              'get_crm_proposal', 'upsert_crm_proposal', 'get_crm_proposal_version', 'start_crm_proposal_version', 'update_crm_proposal_version', 'edwin_upsert', 'edwin_get', 'edwin_list', 'edwin_deliver', 'edwin_step', 'edwin_blocks_put', 'edwin_block_update',
+                              'ritual_registrar', 'ritual_lista', 'saude_rituais', 'spider_ciclo', 'spider_caso_abrir', 'spider_casos', 'lotacao', 'despachar_sugestao',
+                              'get_crm_proposal', 'upsert_crm_proposal', 'get_crm_proposal_version', 'start_crm_proposal_version', 'update_crm_proposal_version', 'step_crm_proposal_version', 'deliver_crm_proposal_content', 'edwin_upsert', 'edwin_get', 'edwin_list', 'edwin_deliver', 'edwin_step', 'edwin_blocks_put', 'edwin_block_update',
                               -- auxiliares que essas migrations deixaram executáveis (conferidas à parte abaixo)
                               '_link_ou_nulo', '_navegador_padrao', '_minutos', '_fala_limpa', '_personagem',
                               '_agente_camada_e_estado', '_camada_do_agente');

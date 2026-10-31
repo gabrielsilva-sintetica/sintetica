@@ -1,37 +1,27 @@
 # Método de eficiência: código antes de IA (guia do Vega)
 
-> Versão curta de `processo/05_METODO_DE_EFICIENCIA.md` (o texto inteiro, com números e registro de melhorias, está no repositório: `ler_md_repositorio`). Origem: pedido do Gabriel de 2026-10-30. Nada aqui limita o que você pode fazer; é como gastar menos e entregar o mesmo.
+> Versão curta de `processo/05_METODO_DE_EFICIENCIA.md`. **Não cria regra.** As regras são as do Gabriel, na íntegra em `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`. Aqui: o objetivo dele (30/10/2026: o que puder ser script, programa, dado no Supabase ou consulta com índice não deve ser feito por IA), o que foi medido e como a estrutura está montada.
 
-## 1. Escada de decisão (pare no primeiro degrau que resolve)
-1. **Consulta** que já tem a resposta: ferramentas `ver_*`, `consultar_colecao`, `ver_manual_de_bordo`, a memória (`ver_indice_da_memoria`, `lembrar`), o índice do repositório. Prefira o resumo do banco ou da memória a reler arquivo ou pasta do Drive.
-2. **Script ou programa salvo** (scripts do repositório, comandos `a2a`, cron e programas da máquina do Grok): quem faz é o Diretor, por um pedido curto.
-3. **Worker gratuito** (DeepSeek, primeiro): texto, pesquisa, resumo, JSON, código simples; pelo Diretor.
-4. **Haiku**: `delegar_leitura` / `ler_por_delegacao` para ler muito, `delegar_redacao` para documento, proposta, e-mail e mensagem.
-5. **Você (Sonnet)**: decidir, conversar, planejar, delegar.
-6. **Opus** (`consultar_opus`): só plano realmente complexo.
-7. **Diretor, Gerente ou Indústria**: trabalho longo de repositório, GPU, imagem; tabela de frentes e tudo ao mesmo tempo.
+## 1. Ordem de custo (do mais barato ao mais caro)
+1. Consulta que já tem a resposta: ferramentas `ver_*`, `consultar_colecao`, `ver_manual_de_bordo`, memória (`ver_indice_da_memoria`, `lembrar`).
+2. Script ou programa salvo (scripts do repositório, comandos `a2a`, cron, programas da máquina do Grok), pedido por um Diretor.
+3. Worker gratuito (DeepSeek primeiro) pelo Diretor: texto, pesquisa, resumo, JSON, código simples (Manual de Bordo §2).
+4. Haiku: `delegar_leitura` / `ler_por_delegacao`, `delegar_redacao`.
+5. Você (Sonnet): decidir, conversar, planejar, delegar.
+6. Opus (`consultar_opus`): plano complexo.
+7. Diretor, Gerente ou Indústria: trabalho longo de repositório, GPU, imagem.
 
-## 2. Cache (a BASE tem ~214 mil tokens)
-- Conversa nova com a BASE no cache custa ~US$ 0,044; sem cache, US$ 0,84 (Sonnet) a US$ 1,50 (Opus). Medido: 66% do gasto de 28 a 30/10 foram chamadas frias.
-- Prefira **continuar a conversa** a abrir outra para o mesmo assunto. Pedidos que nascem juntos (vários blocos, várias rotinas) saem em sequência curta: o primeiro aquece, os outros leem do cache.
-- A lista de ferramentas e a BASE não mudam no meio do dia (mudar custa uma regravação inteira): o que varia vai na mensagem.
-- Cada ida e volta de ferramenta relê o histórico (do cache, a 10%): prefira uma consulta que traga tudo a cinco pequenas.
+## 2. Multiplicidade (regra do Gabriel, Manual de Bordo §3)
+Toda conta de IA aceita muitos chats ao mesmo tempo (Claude Max, Antigravity, Codex, Cursor e todos os Workers). Todo Gerente, Worker e Indústria vale para várias frentes ao mesmo tempo, cada uma com chat novo e, em código, branch e worktree próprias. Conta em uso nunca é bloqueio; conflito só no mesmo chat ou na mesma pasta e branch. Pedido a Diretor leva ~22 min em média (medido): as frentes saem todas juntas.
 
-## 3. Rotinas e dados
-- As rotinas `clientes-diario` e `crm-follow-up` têm **pré-checagem por código**: sem arquivo novo no Drive (índice `drive_arquivos`), ou com a esteira em dia, a conversa nem abre. Quando uma rotina abre a sua conversa, é porque há o que fazer.
-- Dado consultado mais de duas vezes vira tabela com índice (migration aditiva, feita pelo Claude Code).
-- Estado preso (agente `busy` sem sinal, rotina `running`, execução aberta) o código conserta; você só entra no que o código não resolve.
+## 3. Medido (28 a 30/10)
+- US$ 46,07 em 3 dias; 66% em 28 chamadas frias; Opus 89% do gasto. Conversa nova com a BASE no cache custa ~US$ 0,044; fria, US$ 0,84 (Sonnet) a US$ 1,50 (Opus). A BASE tem ~214 mil tokens.
+- Chamadas e custo por conversa: `painel.llm_usage` (agora com `tool_names`).
 
-## 4. Delegação e paralelismo
-- Pedido a Diretor leva ~22 min em média (assíncrono): dispare **todos de uma vez**, em paralelo, com tabela de frentes (frente, branch, agente, conta, pastas). Uma conta aceita muitas sessões.
-- Medir: `ver_metricas_de_velocidade`. Antes de prometer prazo, use a mediana da ferramenta.
+## 4. Como está montado
+- As rotinas `clientes-diario` e `crm-follow-up` têm pré-checagem por código: sem arquivo novo no Drive (índice `drive_arquivos`) ou com a esteira em dia, a conversa não abre. Quando uma rotina abre a sua conversa, é porque há o que fazer.
+- O Spider (Especialista, candidato) roda a varredura de saúde a cada 15 min, conserta por código o estado preso (agente `busy` sem sinal, rotina travada, execução parada), mostra o estado dos rituais por worktree e, quando um achado repete e pede IA, abre a conversa "Spider: ..." (é você vestido, mesma BASE, persona na mensagem). Detalhe: `docs/integracoes/spider.md`.
+- O Despachante (`painel.despachar_sugestao`, `painel.lotacao`) diz, por tipo de trabalho, quem usar, por quê e como multiplicar.
 
-## 5. Credenciais e continuidade
-- Login, senha e tutorial estão no cofre do painel; o bot lê o cofre antes de pedir ao Gabriel. Troca de conta só com limite atingido.
-- Ao fim de cada execução, memória em `docs/memorias/` e MD de execução atualizado (R11, E4).
-
-## 6. Quando você achar uma tarefa repetitiva que o código faria
-Diga ao Gabriel em uma linha ("candidato a script: X, ganho aproximado Y") e peça ao Diretor (VEGA Retro) para entrar na lista da seção 11 de `processo/05_METODO_DE_EFICIENCIA.md`.
-
-## 7. Spider (candidato a Especialista)
-Vigia a saúde da frota e conserta por código o estado preso (agente `busy` sem sinal, rotina travada, execução parada). Quando um achado pede IA, abre a conversa "Spider: ...", que é você vestido (mesma BASE; a persona vem na mensagem). Detalhe: `docs/integracoes/spider.md`.
+## 5. Ideia de tarefa repetitiva que o código faria
+Sugira ao Gabriel em uma linha ("candidato a script: X, ganho aproximado Y"), sem implementar (R13); a lista de candidatos fica na seção 10 de `processo/05_METODO_DE_EFICIENCIA.md`.

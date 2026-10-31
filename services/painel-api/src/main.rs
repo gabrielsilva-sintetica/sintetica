@@ -28,6 +28,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let state = AppState::new(pool, config.clone());
     // Rotinas do Vega (C2): abre as conversas agendadas (rotinas.rs)
     painel_api::rotinas::iniciar_agendador(state.clone());
+    painel_api::spider::iniciar_agendador(state.clone());
 
     let app = criar_app(state);
 

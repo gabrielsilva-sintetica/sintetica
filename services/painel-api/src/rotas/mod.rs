@@ -63,6 +63,7 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(metricas::rotas())
         .merge(central::rotas())
         .merge(radio::rotas())
+        .merge(crate::spider::rotas())
         .merge(admin::rotas())
         .merge(whatsapp::rotas())
         // Quem chama (cookie da sessão), "visto por último" e a auditoria das escritas (`usuarios.rs`).

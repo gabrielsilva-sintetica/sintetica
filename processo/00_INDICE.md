@@ -16,6 +16,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 | `02_EFFICIENCY_RULES.md` | E1–E12: pedido exato, MD no lugar de reler, teste no chunk, MD de execução, polish por último, winget, **sem subagentes** |
 | `03_BRANCHES_E_COMMITS.md` | B1–B6: **nenhum commit até o fim**, planos não se commitam antes, branch não edita a raiz, logs vão para a main antes da higiene |
 | `04_RITUAL_DE_SESSAO.md` | Classificação P/E/L/N, abertura, durante, fechamento (**Git primeiro**), higiene |
+| `06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` | **Fonte primária:** todas as regras do Gabriel, no texto dele, sem edição (rituais, relatórios, higiene, organização, backend, push, segmentação, testes, commits, branches). Vale mais que `01` a `05` |
 | `05_METODO_DE_EFICIENCIA.md` | **Fundacional, cresce a cada rodada:** código antes de IA (escada de decisão), cache e custo medidos, dados e índices, rotinas com pré-checagem, delegação por camada, paralelismo, credenciais e continuidade, limpeza, como medir, candidatos e registro de melhorias |
 | `base_standard_rituals_v2/` | Constituição original (Session Start/End, Task Packet, papéis, invariantes, fases F0–F15, templates). Sem os exemplos da Áurea |
 | `../a2a/00_LEIA_PRIMEIRO.md` | A estrutura A2A que estas regras sustentam |
@@ -24,7 +25,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 1. `../CLAUDE.md` · 2. este índice · 3. `04_RITUAL_DE_SESSAO.md` · 4. o artigo da tarefa (01/02/03) · 5. MD de execução da branch · 6. só então o repositório.
 
 ## Precedência (quando duas fontes discordam)
-1. **O que o Gabriel diz agora** (ou `contexto/06_respostas_do_gabriel_*.md`).
+1. **O que o Gabriel diz agora** (ou `06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` e `contexto/06_respostas_do_gabriel_*.md`).
 2. Estes MDs (`01`–`04`).
 3. `base_standard_rituals_v2/`.
 4. Memória do agente (nunca vence um arquivo).

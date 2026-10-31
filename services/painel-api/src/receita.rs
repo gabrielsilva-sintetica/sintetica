@@ -1,5 +1,5 @@
 //! Receita Federal por código (BrasilAPI, grátis e sem chave): dado público do CNPJ guardado no cadastro do cliente.
-//! Sem tela nem módulo: roda dentro de Clientes e CRM. Quando um cliente é gravado com `cnpj`, e uma vez por semana
+//! Sem tela nem módulo: roda dentro de Clientes e CRM. Quando um cliente é gravado com `cnpj`, e a cada 10 minutos
 //! para quem já tem CNPJ, consulta `https://brasilapi.com.br/api/cnpj/v1/<14 dígitos>` e grava o resumo em
 //! `clients.metadata.receita` (+ `receita_em`); `legal_name` e `city` só são preenchidos quando estão vazios. O CNPJ
 //! digitado nunca é trocado (dúvida de CNPJ continua sendo decisão do Gabriel). O agente lê o resumo pronto em
@@ -17,6 +17,9 @@ const DIAS_ENTRE_CONSULTAS: i32 = 7;
 const CLIENTES_POR_VOLTA: i64 = 20;
 const SOCIOS_NO_RESUMO: usize = 12;
 const CNAES_NO_RESUMO: usize = 5;
+const TENTATIVAS_NO_429: u32 = 2;
+const ESPERA_NO_429: Duration = Duration::from_secs(8);
+const ESPERA_ENTRE_CLIENTES: Duration = Duration::from_secs(10);
 
 /// Os 14 dígitos de um CNPJ escrito de qualquer jeito ("18.191.419/0001-33 (a confirmar)"). `None` se não forem 14.
 pub fn so_digitos(texto: &str) -> Option<String> {
@@ -125,13 +128,23 @@ pub fn resumo(v: &Value) -> Value {
 /// Consulta um CNPJ (qualquer formato) e devolve o resumo. 404 da Receita vira `NotFound`.
 pub async fn consultar(state: &AppState, cnpj: &str) -> Result<Value, AppError> {
     let digitos = so_digitos(cnpj).ok_or_else(|| AppError::ValidationFailed("CNPJ precisa ter 14 dígitos".into()))?;
-    let r = state
-        .http
-        .get(format!("{URL_DA_RECEITA}/{digitos}"))
-        .timeout(PRAZO)
-        .send()
-        .await
-        .map_err(|e| AppError::UpstreamFailed(format!("BrasilAPI: {e}")))?;
+    // a BrasilAPI responde 429 quando há rajada: espera e tenta de novo uma vez antes de desistir
+    let mut tentativa = 0;
+    let r = loop {
+        let r = state
+            .http
+            .get(format!("{URL_DA_RECEITA}/{digitos}"))
+            .timeout(PRAZO)
+            .send()
+            .await
+            .map_err(|e| AppError::UpstreamFailed(format!("BrasilAPI: {e}")))?;
+        if r.status().as_u16() == 429 && tentativa < TENTATIVAS_NO_429 {
+            tentativa += 1;
+            tokio::time::sleep(ESPERA_NO_429 * tentativa).await;
+            continue;
+        }
+        break r;
+    };
     let status = r.status();
     if status.as_u16() == 404 {
         return Err(AppError::NotFound(format!("CNPJ {} não está na Receita", formatar(&digitos))));
@@ -216,9 +229,14 @@ pub async fn atualizar_vencidos(state: &AppState) -> Result<usize, AppError> {
         }
         match atualizar_cliente(state, &slug, &cnpj).await {
             Ok(_) => feitos += 1,
-            Err(e) => tracing::warn!("receita de {slug}: {e}"),
+            Err(e) => {
+                tracing::warn!("receita de {slug}: {e}");
+                if e.to_string().contains("429") {
+                    break; // a API pediu calma: o resto fica para a próxima rodada
+                }
+            }
         }
-        tokio::time::sleep(Duration::from_secs(1)).await;
+        tokio::time::sleep(ESPERA_ENTRE_CLIENTES).await;
     }
     Ok(feitos)
 }

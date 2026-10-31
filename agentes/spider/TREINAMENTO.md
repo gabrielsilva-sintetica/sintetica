@@ -5,7 +5,7 @@
 ## 1. Como diagnosticar (ordem)
 1. `node scripts/eficiencia/varredura-de-saude.mjs` (SQL, segundos): o que está preso, atrasado, frio ou fora do normal.
 2. Cada achado tem `conserto`: `codigo:*` o script aplica com `--consertar`; `ia` vem para quem está lendo.
-3. Antes de mexer em produção, ler o estado (`a2a ...`, SQL de leitura). Escrita em produção (migration, dado): o modo automático costuma negar ("Production Deploy"): pedir a liberação ao Gabriel com o comando pronto, sem contornar.
+3. Ler o estado antes de mexer (`a2a ...`, SQL de leitura). Fato medido: o modo automático costuma negar escrita em produção ("Production Deploy"); quando acontecer, avisar o Gabriel na hora com o comando pronto (R7).
 4. Registrar o que resolveu aqui e em `docs/memorias/` (R11).
 
 ## 2. Catálogo de falhas conhecidas
