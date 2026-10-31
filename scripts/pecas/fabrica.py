@@ -48,6 +48,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 import numpy as np
@@ -193,8 +194,14 @@ def rpc(funcao, p):
     req = urllib.request.Request(f"{e['A2A_SUPABASE_URL']}/rest/v1/rpc/{funcao}", data=json.dumps({'p': p}).encode(),
                                  headers={'apikey': e['A2A_SUPABASE_KEY'], 'Authorization': f"Bearer {e['A2A_SUPABASE_KEY']}",
                                           'Content-Profile': 'painel', 'Content-Type': 'application/json'}, method='POST')
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read())
+    for tentativa in range(5):  # banco lento ou 5xx passageiro: espera e tenta de novo
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read())
+        except (urllib.error.URLError, TimeoutError) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code < 500 or tentativa == 4:
+                raise
+            time.sleep(15 * (tentativa + 1))
 
 
 def pedir_gpt(titulo, prompt, arquivos=(), peca=None):
