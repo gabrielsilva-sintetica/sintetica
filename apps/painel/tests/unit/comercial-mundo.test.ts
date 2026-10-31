@@ -98,13 +98,13 @@ function versao(p: Partial<VersaoDaProposta>): VersaoDaProposta {
   return { id: 'v', version: 1, kind: 'facilitada', number: '1', status: 'ready', stage: null, director: null, via: 'frota', title: null, summary: null, gdoc_url: null, docx_url: null, thread_id: null, error: null, created_at: dias(1), finished_at: dias(1), ...p };
 }
 
-function pedido(p: Partial<PedidoDoEdwin> & { clients: string[] }): PedidoDoEdwin {
+function pedido({ clients, ...p }: Omit<Partial<PedidoDoEdwin>, 'clients'> & { clients: string[] }): PedidoDoEdwin {
   return {
     id: 'p1',
     title: 'Reunião',
     status: 'pronto',
     origin: 'cliente',
-    context: { clients: p.clients, projects: [], demands: [] },
+    context: { clients, projects: [], demands: [] },
     text_md: null,
     attachments: [],
     audio_count: 1,
@@ -119,7 +119,7 @@ function pedido(p: Partial<PedidoDoEdwin> & { clients: string[] }): PedidoDoEdwi
     error: null,
     created_at: dias(1),
     updated_at: dias(0.1),
-    clients: p.clients.map((slug) => ({ slug, name: slug })),
+    clients: clients.map((slug) => ({ slug, name: slug })),
     projects: [],
     blocks: [],
     block_counts: { total: 0, proposto: 0, feito: 0, executando: 0 },
