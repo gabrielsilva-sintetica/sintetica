@@ -225,6 +225,15 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'Métricas por modelo, teto e economia',
   },
   {
+    id: 'vps',
+    label: 'VPS',
+    href: '/vps',
+    iconName: 'cpu',
+    section: 'operacao',
+    ready: true,
+    description: 'A fila de pedidos para o Claude Code da VPS: Edwin, Distilla e o Spider, com o uso da assinatura',
+  },
+  {
     id: 'auditoria',
     label: 'Auditoria',
     href: '/auditoria',

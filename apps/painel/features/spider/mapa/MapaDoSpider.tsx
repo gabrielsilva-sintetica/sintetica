@@ -49,6 +49,13 @@ export interface MapaDoSpiderProps {
 
 const num = (n: number) => n.toLocaleString('pt-BR');
 
+/** Enquadra deixando uma faixa livre no topo: os controles (busca, zoom, camadas) ficam por cima e não podem esconder nada. */
+function enquadrarComFolga(caixa: Parameters<typeof enquadrar>[0], w: number, h: number): Camera {
+  const folga = Math.min(150, h * 0.22);
+  const c = enquadrar(caixa, w, h - folga, 36);
+  return { ...c, y: c.y - folga / 2 / c.zoom };
+}
+
 export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empresas, aoFalarCom, embutida = false, aoViajarPara }, ref) {
   const palcoRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -153,12 +160,12 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
   // ---- primeiro enquadramento: o mundo todo
   const verTudo = useCallback(() => {
     if (tamanho.w < 50) return;
-    alvoCamRef.current = enquadrar(mundo.caixa, tamanho.w, tamanho.h, 40);
+    alvoCamRef.current = enquadrarComFolga(mundo.caixa, tamanho.w, tamanho.h);
     setSeguindo(false);
   }, [mundo, tamanho]);
   const verFrota = useCallback(() => {
     if (tamanho.w < 50) return;
-    alvoCamRef.current = enquadrar(mundo.caixaDaFrota, tamanho.w, tamanho.h, 40);
+    alvoCamRef.current = enquadrarComFolga(mundo.caixaDaFrota, tamanho.w, tamanho.h);
     setSeguindo(false);
   }, [mundo, tamanho]);
   useEffect(() => {
@@ -166,11 +173,11 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
     // primeiro a frota; quando as tarefas e empresas chegam, o mundo todo (se a pessoa ainda não mexeu na câmera)
     if (!enquadrouRef.current) {
       enquadrouRef.current = true;
-      camRef.current = enquadrar(mundo.caixa, tamanho.w, tamanho.h, 40);
+      camRef.current = enquadrarComFolga(mundo.caixa, tamanho.w, tamanho.h);
     }
     if (!enquadrouTudoRef.current && mundo.tarefas.size > 0) {
       enquadrouTudoRef.current = true;
-      if (!mexeuRef.current) alvoCamRef.current = enquadrar(mundo.caixa, tamanho.w, tamanho.h, 40);
+      if (!mexeuRef.current) alvoCamRef.current = enquadrarComFolga(mundo.caixa, tamanho.w, tamanho.h);
     }
   }, [mundo, tamanho]);
 
@@ -563,7 +570,7 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
       limites: () => ({ min: ZOOM_MIN, max: ZOOM_MAX }),
       cameraDeTudo: () => {
         const { w, h } = tamanhoRef.current;
-        return w < 50 || vivoRef.current.mundo.nos.size === 0 ? null : enquadrar(vivoRef.current.mundo.caixa, w, h, 40);
+        return w < 50 || vivoRef.current.mundo.nos.size === 0 ? null : enquadrarComFolga(vivoRef.current.mundo.caixa, w, h);
       },
     }),
     [corpoDoDado],
