@@ -502,6 +502,10 @@
   .cartao {
     top: auto;
     bottom: 64px;
+    /* o corpo em foco fica no centro do palco: o cartão ocupa só a metade de baixo (medido em 375: 369 px de cartão cobriam o centro e
+       engoliam os dedos da pinça, que ficava em L2) */
+    max-height: calc(50% - 80px);
+    overflow-y: auto;
   }
 }
 .cartaoTopo {

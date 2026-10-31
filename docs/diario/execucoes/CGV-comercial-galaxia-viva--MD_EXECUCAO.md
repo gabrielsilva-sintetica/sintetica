@@ -65,3 +65,10 @@ Briefs no método PromptLens (do geral ao particular, fecha com o que evitar). C
 - Otimização única: portal de salto e sede ficam em imagem parada quando `nivel >= 2` (`CartaComercial.tsx`, duas linhas); só o cargueiro escolhido segue com vídeo.
 - Depois: L0 55,3 qps; **L2 36,9 qps** (0 vídeos). Continua abaixo de 50 neste navegador sem GPU; ganho de ~6 qps, com variação de alguns qps entre rodadas. Sem GPU o custo parece vir do SVG (1013 nós, filtros), não dos vídeos; `content-visibility`/camadas não foram aplicados (fora do pedido). Conferir em navegador com GPU.
 - `tsc --noEmit` em `apps/painel` passa; `git grep '^<<<<<<< '` vazio.
+
+### Toque conferido (vps/cgv-toque, 31/10/2026)
+Teste: `apps/painel/tests/e2e/toque-carta.mjs` (Playwright `hasTouch` + CDP `Input.dispatchTouchEvent`, mock de CRM com 40 negócios; uso no topo do arquivo). Pinça de dois dedos em volta de uma nave, abrindo de 60 a 330 px em passos de 4 px, depois arrasto de um dedo que leva o corpo ao centro (onde o foco é escolhido).
+- 375 e 768: a pinça passa L0→L1→L2→L3 um a um (sequência 0→1→2→3, sem salto), em duas pinças seguidas.
+- Achado em 375 (retrato): o cartão (369 px de altura, `bottom: 64px`) cobria o centro do palco, o corpo em foco, e engolia os dedos (`onPointerDown` com `stopPropagation`): a pinça parava em L2. Conserto só em `comercial.module.css`: abaixo de 640 px o cartão tem `max-height: calc(50% - 80px)` e rolagem própria, na metade de baixo (260 px; sobreposição com o corpo 10%, centro livre).
+- 768: cartão no canto superior esquerdo (340×352), centro livre (sobreposição 4%).
+- Não feito (fora do escopo enxuto): rótulos "04 Em proposta" × nome da nave no L1. Limiares não mexidos.
