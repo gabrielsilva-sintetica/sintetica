@@ -60,14 +60,14 @@
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
   "sessao": "local_d2c765c7-757c-48a6-b29c-6729ffd022a0",
-  "estado": "idle",
+  "estado": "busy",
   "descricao": "Narrativa de gerente, worker, indústria e VM; agentes indo até a seção onde trabalham e indo embora no fim.",
   "execucao": {
    "id": "435f1231-b54c-535a-9f5d-f46ab870887b",
-   "resumo": "Agentes agindo no ar (1cebb2b3) e teste real do Distilla no Admin do IOCUS conferido; relato do executor corrigido (941a92ad).",
+   "resumo": "Sede e estações também são obra; worker com carga e indústria pousada conferidos com execução real; VM, andaime e anel pela pirâmide (92c1ff6c). Falta repetir o Distilla com as peças.",
    "branch": "claude/gvi-agentes-em-acao-cf1bb7",
-   "versao": 5,
-   "fim": true
+   "versao": 6,
+   "fim": false
   }
  },
  {
