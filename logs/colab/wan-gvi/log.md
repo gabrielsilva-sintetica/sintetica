@@ -1,7 +1,7 @@
 # Log do job `wan-gvi`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `aa1d3479-2fac-4a86-a21d-23223f133ca8`  ·  **Duração:** 10 min 8 s  ·  **Batimentos:** 2
+- **Execução (run_id):** `aa1d3479-2fac-4a86-a21d-23223f133ca8`  ·  **Duração:** 15 min 8 s  ·  **Batimentos:** 3
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `main`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
 - **Itens concluídos agora:** 0
@@ -9,12 +9,6 @@
 
 ## Últimas linhas da saída
 ```text
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-
-Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]
-Fetching 3 files:  33%|███▎      | 1/3 [00:16<00:32, 16.23s/it]
-Fetching 3 files:  67%|██████▋   | 2/3 [00:32<00:16, 16.14s/it]
-Fetching 3 files: 100%|██████████| 3/3 [00:32<00:00, 10.77s/it]
 
 Loading weights:   0%|          | 0/242 [00:00<?, ?it/s]
 Loading weights: 100%|██████████| 242/242 [00:00<00:00, 4249.55it/s]
@@ -69,4 +63,10 @@ Loading pipeline components...: 100%|██████████| 4/4 [00:06<
  72%|███████▏  | 18/25 [05:30<02:13, 19.11s/it]
  76%|███████▌  | 19/25 [05:49<01:54, 19.10s/it]
  80%|████████  | 20/25 [06:08<01:35, 19.08s/it]
+ 84%|████████▍ | 21/25 [06:27<01:16, 19.08s/it]
+ 88%|████████▊ | 22/25 [06:46<00:57, 19.04s/it]
+ 92%|█████████▏| 23/25 [07:05<00:38, 19.01s/it]
+ 96%|█████████▌| 24/25 [07:24<00:18, 19.00s/it]
+100%|██████████| 25/25 [07:43<00:00, 19.00s/it]
+100%|██████████| 25/25 [07:43<00:00, 18.53s/it]
 ```
