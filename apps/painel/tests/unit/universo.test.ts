@@ -180,31 +180,6 @@ describe('portais da carta comercial (empresa)', () => {
   });
 });
 
-<<<<<<< HEAD
-describe('a URL depois da viagem (urlDoEstado)', () => {
-  const base = 'https://painel.test/universo?ambiente=galaxia';
-  const portais = montarPortais(galaxia, mapa);
-
-  it('entrar: grava o ambiente de chegada e o foco do portal, mantendo o resto da query', () => {
-    const u = new URL(urlDoEstado(base + '&x=1', 'spider', 'projeto:aurea'));
-    expect(u.searchParams.get('ambiente')).toBe('spider');
-    expect(u.searchParams.get('foco')).toBe('projeto:aurea');
-    expect(u.searchParams.get('x')).toBe('1');
-  });
-  it('sair: o foco continua sendo o portal, que é o mesmo dado do corpo na galáxia', () => {
-    const u = new URL(urlDoEstado('https://painel.test/universo?ambiente=spider&foco=projeto:aurea', 'galaxia', 'projeto:aurea'));
-    expect(u.searchParams.get('ambiente')).toBe('galaxia');
-    expect(u.searchParams.get('foco')).toBe('projeto:aurea');
-  });
-  it('o foco da volta se resolve de novo no mesmo portal (ida e volta fecham o ciclo)', () => {
-    const foco = new URL(urlDoEstado(base, 'galaxia', 'agente:spider')).searchParams.get('foco')!;
-    expect(portalDoDado(portais, foco)?.a.ambiente).toBe('galaxia');
-  });
-  it('zoom puro, sem portal: o foco sai da URL', () => {
-    const u = new URL(urlDoEstado('https://painel.test/universo?ambiente=spider&foco=projeto:aurea', 'galaxia', null));
-    expect(u.searchParams.get('foco')).toBeNull();
-    expect(u.searchParams.get('ambiente')).toBe('galaxia');
-=======
 describe('anel de chegada no pouso (pintarCorpo)', () => {
   it('aponta para chegada-anel.webp com canal alfa real (VP8X + ALPH)', () => {
     expect(IMAGEM_ANEL_DE_CHEGADA).toBe('/painel/universo/chegada-anel.webp');
@@ -262,7 +237,6 @@ describe('anel de chegada no pouso (pintarCorpo)', () => {
 
     expect(ladoInicio).toBeGreaterThan(ladoFim);
     expect(ladoFim).toBeGreaterThan(40 * 2);
->>>>>>> origin/vps/uni-anel-chegada
   });
 });
 
@@ -290,5 +264,31 @@ describe('zumbido da aproximação (lib/sons)', () => {
     expect(b.freq).toBeGreaterThan(a.freq);
     expect(b.ganho).toBeGreaterThan(a.ganho);
     expect(parametrosDoZumbido(5, 0.07).freq).toBe(parametrosDoZumbido(1, 0.07).freq);
+  });
+});
+
+describe('a URL depois da viagem (urlDoEstado)', () => {
+  const base = 'https://painel.test/universo?ambiente=galaxia';
+  const portais = montarPortais(galaxia, mapa);
+
+  it('entrar: grava o ambiente de chegada e o foco do portal, mantendo o resto da query', () => {
+    const u = new URL(urlDoEstado(base + '&x=1', 'spider', 'projeto:aurea'));
+    expect(u.searchParams.get('ambiente')).toBe('spider');
+    expect(u.searchParams.get('foco')).toBe('projeto:aurea');
+    expect(u.searchParams.get('x')).toBe('1');
+  });
+  it('sair: o foco continua sendo o portal, que é o mesmo dado do corpo na galáxia', () => {
+    const u = new URL(urlDoEstado('https://painel.test/universo?ambiente=spider&foco=projeto:aurea', 'galaxia', 'projeto:aurea'));
+    expect(u.searchParams.get('ambiente')).toBe('galaxia');
+    expect(u.searchParams.get('foco')).toBe('projeto:aurea');
+  });
+  it('o foco da volta se resolve de novo no mesmo portal (ida e volta fecham o ciclo)', () => {
+    const foco = new URL(urlDoEstado(base, 'galaxia', 'agente:spider')).searchParams.get('foco')!;
+    expect(portalDoDado(portais, foco)?.a.ambiente).toBe('galaxia');
+  });
+  it('zoom puro, sem portal: o foco sai da URL', () => {
+    const u = new URL(urlDoEstado('https://painel.test/universo?ambiente=spider&foco=projeto:aurea', 'galaxia', null));
+    expect(u.searchParams.get('foco')).toBeNull();
+    expect(u.searchParams.get('ambiente')).toBe('galaxia');
   });
 });
