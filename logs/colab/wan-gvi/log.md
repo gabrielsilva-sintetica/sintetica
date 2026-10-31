@@ -1,16 +1,20 @@
 # Log do job `wan-gvi`
 
-- **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `aa1d3479-2fac-4a86-a21d-23223f133ca8`  ·  **Duração:** 25 min 9 s  ·  **Batimentos:** 5
+- **Projeto:** painel-a2a  ·  **Estado:** succeeded  ·  **Fase:** finalizando
+- **Execução (run_id):** `aa1d3479-2fac-4a86-a21d-23223f133ca8`  ·  **Duração:** 28 min 35 s  ·  **Batimentos:** 5
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `main`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
-- **Itens concluídos agora:** 1
-- **Último passo informado:** gerando estacao-iocus-webapp  ·  **Percentual:** 50
+- **Itens concluídos agora:** 2
+- **Último passo informado:** pronto estacao-iocus-webapp  ·  **Percentual:** 100
+- **Código de saída:** 0  ·  **Motivo:** -
+
+## Artefatos (peso fica fora do Git)
+- `estacao-iocus-webapp.mp4` — 682962 bytes · sha256 `f39c0c295761…`
+- `estacao-k2con-parcerias.mp4` — 427977 bytes · sha256 `89a9bd0fd3a1…`
+- `resultado.json` — 565 bytes · sha256 `0bbe65edee24…`
 
 ## Últimas linhas da saída
 ```text
-Loading pipeline components...:  25%|██▌       | 1/4 [00:04<00:13,  4.66s/it]
-Loading pipeline components...:  50%|█████     | 2/4 [00:06<00:05,  2.91s/it]
 Loading pipeline components...: 100%|██████████| 4/4 [00:06<00:00,  1.61s/it]
 
   0%|          | 0/25 [00:00<?, ?it/s]
@@ -69,4 +73,6 @@ RESULTADO {"nome": "estacao-k2con-parcerias", "modelo": "Wan-AI/Wan2.2-TI2V-5B-D
  96%|█████████▌| 24/25 [07:43<00:19, 19.12s/it]
 100%|██████████| 25/25 [08:02<00:00, 19.11s/it]
 100%|██████████| 25/25 [08:02<00:00, 19.29s/it]
+RESULTADO {"nome": "estacao-iocus-webapp", "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "modo": "i2v", "largura": 704, "dtype": "fp16", "lado": 704, "frames": 73, "passos": 25, "ultimo_quadro": true, "carga_s": 75.7, "geracao_s": 750.5, "vram_pico_gib": 13.74}
+WAN_OK pecas=2
 ```

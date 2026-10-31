@@ -3,15 +3,31 @@
  "name": "wan-gvi",
  "project": "painel-a2a",
  "run_id": "aa1d3479-2fac-4a86-a21d-23223f133ca8",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 1509,
+ "duration_seconds": 1715,
  "heartbeats": 5,
  "resumed_items": 0,
- "items_done": 1,
- "artifacts": [],
- "updated_at": "2026-10-31T20:06:08Z",
+ "items_done": 2,
+ "artifacts": [
+  {
+   "name": "estacao-iocus-webapp.mp4",
+   "size": 682962,
+   "sha256": "f39c0c2957611bf853467f963a02321a046b5632f157bc4b76cbd8841c57ed49"
+  },
+  {
+   "name": "estacao-k2con-parcerias.mp4",
+   "size": 427977,
+   "sha256": "89a9bd0fd3a15ffae4fb2052c46c31c32f2751446ba5aaf6269b0c80aa7d73cc"
+  },
+  {
+   "name": "resultado.json",
+   "size": 565,
+   "sha256": "0bbe65edee240c38cfb00a3f895745a7a33aade4c81e85ab0fbfe7242b4464e0"
+  }
+ ],
+ "updated_at": "2026-10-31T20:09:34Z",
  "log_pushed": true
 }

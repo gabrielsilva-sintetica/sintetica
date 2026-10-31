@@ -1,5 +1,6 @@
 {
  "done": [
+  "estacao-iocus-webapp",
   "estacao-k2con-parcerias"
  ],
  "meta": {
@@ -15,6 +16,20 @@
    "ultimo_quadro": true,
    "carga_s": 75.7,
    "geracao_s": 744.4,
+   "vram_pico_gib": 13.74
+  },
+  "estacao-iocus-webapp": {
+   "nome": "estacao-iocus-webapp",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "i2v",
+   "largura": 704,
+   "dtype": "fp16",
+   "lado": 704,
+   "frames": 73,
+   "passos": 25,
+   "ultimo_quadro": true,
+   "carga_s": 75.7,
+   "geracao_s": 750.5,
    "vram_pico_gib": 13.74
   }
  }

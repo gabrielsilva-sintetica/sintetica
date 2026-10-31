@@ -93,3 +93,5 @@ RESULTADO {"nome": "estacao-k2con-parcerias", "modelo": "Wan-AI/Wan2.2-TI2V-5B-D
  96%|█████████▌| 24/25 [07:43<00:19, 19.12s/it]
 100%|██████████| 25/25 [08:02<00:00, 19.11s/it]
 100%|██████████| 25/25 [08:02<00:00, 19.29s/it]
+RESULTADO {"nome": "estacao-iocus-webapp", "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "modo": "i2v", "largura": 704, "dtype": "fp16", "lado": 704, "frames": 73, "passos": 25, "ultimo_quadro": true, "carga_s": 75.7, "geracao_s": 750.5, "vram_pico_gib": 13.74}
+WAN_OK pecas=2
