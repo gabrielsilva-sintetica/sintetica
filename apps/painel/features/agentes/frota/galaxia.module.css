@@ -122,6 +122,13 @@
 .ceu:not(.arrastando) {
   cursor: grab;
 }
+/* No toque, o arraste repinta o SVG a cada quadro: sem os filtros (sombras e a gravação das logos) enquanto o dedo mexe,
+   o celular acompanha; ao soltar eles voltam. */
+@media (pointer: coarse) {
+  .ceu.arrastando .svg * {
+    filter: none !important;
+  }
+}
 
 
 .svg {

@@ -709,6 +709,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   // retrato no celular e no tablet em pé; paisagem no tablet deitado e no computador
   const retrato = useMidia('(max-width: 640px), (orientation: portrait) and (max-width: 1024px)');
   const toque = useMidia('(pointer: coarse)');
+  const toqueRef = useRef(toque);
+  toqueRef.current = toque;
   const formato: Formato = retrato ? 'retrato' : 'paisagem';
   // especialistas do Manual de Bordo (camada agente); sem o manual, os homologados conhecidos
   const { manual } = useManualDeBordo();
@@ -811,7 +813,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     camada?.setAttribute('transform', transformDaCamera(c, v));
     // will-change só enquanto a câmera mexe: com ele fixo o Chrome guarda o bitmap do zoom em que a camada nasceu e só o
     // estica, e de perto (superfície do planeta, até 400x) tudo borra; parada, a camada é redesenhada nítida.
-    if (camada) {
+    // No toque, nunca: a camada do mundo inteiro passa do limite de textura da GPU do celular e some (só o céu andava).
+    if (camada && !toqueRef.current) {
       camada.style.willChange = 'transform';
       window.clearTimeout(paradaRef.current);
       paradaRef.current = window.setTimeout(() => {
