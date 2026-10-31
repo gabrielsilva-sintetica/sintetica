@@ -178,6 +178,7 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
         }
       }
       palcoRef.current?.style.setProperty('--aproximacao', '0');
+      palcoRef.current?.style.setProperty('--viagem', '0');
       n.aprox = { id: '', q: -1 };
       n.ativo = v.para;
       n.origem = v.direcao === 'entrar' ? v.portal : null;
