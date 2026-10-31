@@ -194,7 +194,7 @@ export function SpiderPagina() {
           </h2>
         </div>
         {logs.indisponivel ? (
-          <p className={h.vazio}>O dossiê de logs ainda não está no ar (falta a rota `spider/logs` no servidor).</p>
+          <p className={h.vazio}>O dossiê de logs ainda não está no ar (falta a rota `spider/dossie` no servidor).</p>
         ) : logs.dados ? (
           <QuemMandaLog logs={logs.dados} />
         ) : logs.erro ? (

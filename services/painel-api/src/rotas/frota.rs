@@ -7,7 +7,7 @@
 //! `POST /chat-threads/{id}/focus`, `GET /notices`.
 //! Vega (`/v1/interno`): `GET /fleet`, `GET /agent-messages`, `POST /agents/talk`, `POST /notices`.
 //! Spider (2026-10-30): `POST /spider/conversa` (só a porta interna, chave interna sem sessão de usuário) abre a conversa "Spider: <achado>" do agente de API Claude (a aplicação `services/spider` na VPS chama);
-//! `GET /spider/logs?horas=6` (o dossiê de logs da página /spider); `GET /spider/teia?horas=24` (só interface) devolve `painel.spider_teia`: nós (agentes com a saúde), fios e o estado da teia.
+//! `GET /spider/dossie?horas=6` (o dossiê de logs da página /spider; `/spider/logs` é o mesmo, mas um filtro entre a Vercel e o Fly devolvia 404 para esse nome); `GET /spider/teia?horas=24` (só interface) devolve `painel.spider_teia`: nós (agentes com a saúde), fios e o estado da teia.
 //! Manual de Bordo (2026-10-30): `GET /manual-de-bordo?camada=&status=` nas duas portas (`painel.list_manual_de_bordo`).
 //! VMs e Workers (2026-10-30): `GET /compute?kind=vms|workers&project=&include_retired=true` nas duas portas
 //! (`painel.list_compute`; contrato em `docs/integracoes/painel-vms-e-workers.md`).
@@ -40,6 +40,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/manual-de-bordo", get(manual))
         .route("/spider/teia", get(teia_do_spider))
         .route("/spider/logs", get(logs_do_spider))
+        .route("/spider/dossie", get(logs_do_spider))
 }
 
 pub fn rotas_internas() -> Router<AppState> {

@@ -1,5 +1,5 @@
 // Dados da página /spider: os casos (`GET spider/casos`, tabela `spider_casos` do ciclo da painel-api) e o dossiê de logs
-// (`GET spider/logs`, `painel.spider_logs`). A teia (`GET spider/teia`) vem de components/spider/spider-api.ts.
+// (`GET spider/dossie`, `painel.spider_logs`). A teia (`GET spider/teia`) vem de components/spider/spider-api.ts.
 import { apiRequest } from '../../lib/http';
 import { type Linha, ehLinha, numero, texto, textoOu } from '../../lib/valores';
 
@@ -160,7 +160,7 @@ export async function buscarCasos(signal?: AbortSignal): Promise<CasoDoSpider[]>
 }
 
 export async function buscarLogs(horas = 6, signal?: AbortSignal): Promise<LogsDoSpider> {
-  return mapearLogs(await apiRequest<unknown>(`spider/logs?horas=${horas}`, { signal }));
+  return mapearLogs(await apiRequest<unknown>(`spider/dossie?horas=${horas}`, { signal }));
 }
 
 /** O que o botão "Rodar o ciclo agora" devolve (consertos feitos e casos abertos). */
