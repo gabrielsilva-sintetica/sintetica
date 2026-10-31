@@ -18,6 +18,7 @@ import { EDWIN } from "./edwin.ts";
 import { VPS } from "./vps.ts";
 import { PROPOSTAS } from "./propostas.ts";
 import { CURSOR_CLOUD } from "./cursor.ts";
+import { INDICE } from "./indice.ts";
 import { ErroDeFerramenta, type ToolCtx, type ToolDef, type ToolOutput } from "./tipos.ts";
 import { NUCLEO_DE_FERRAMENTAS } from "./nucleo.ts";
 
@@ -683,6 +684,8 @@ export const CATALOGO: readonly ToolDef[] = [
   ...VPS,
   // Regra do Gabriel (31/10): tudo que envolve repositório vai pelo Cloud Cursor (núcleo: entrou junto do cache:atualizar)
   ...CURSOR_CLOUD,
+  // Índice leve dos repositórios (31/10): achar o lugar por SQL antes de mandar ler
+  ...INDICE,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));

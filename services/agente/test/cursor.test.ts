@@ -69,13 +69,13 @@ describe("repo pelo Cloud Cursor", () => {
   });
 
   it("as duas ferramentas existem, no núcleo, e o modo alterar não lê como somente leitura", () => {
-    for (const n of ["repo_pelo_cursor", "ver_agente_cursor"]) {
+    for (const n of ["repo_pelo_cursor", "ver_agente_cursor", "achar_no_repo"]) {
       assert.ok(obterFerramenta(n)?.executar, n);
       assert.ok(NUCLEO_DE_FERRAMENTAS.has(n), n);
     }
     assert.doesNotMatch(promptDoAgente("alterar", "x"), /SOMENTE LEITURA/);
     assert.match(promptDoAgente("alterar", "x", "feat/y", "cursor/z-1"), /git fetch origin feat\/y && git checkout -B cursor\/z-1 FETCH_HEAD/);
-    assert.match(promptDoAgente("alterar", "x", "main", "cursor/z-1"), /git push -u origin cursor\/z-1/);
+    assert.match(promptDoAgente("alterar", "x", "main", "cursor/z-1"), /se o PEDIDO nomear outra branch/);
     assert.equal(branchDoPedido("Leitura: Rotas do CRM", "ab12"), "cursor/leitura-rotas-do-crm-ab12");
   });
 
@@ -119,5 +119,19 @@ describe("registro das execuções do Cloud Cursor", () => {
     const vazio = fetchFalso(() => ({ status: 200, corpo: {} }));
     await registrarExecucao(a, {}, {}, vazio.f);
     assert.equal(vazio.chamadas.length, 0);
+  });
+});
+
+describe("índice dos repositórios", () => {
+  it("achar_no_repo consulta repo_achar e o núcleo troca árvore e busca do GitHub pelo índice", async () => {
+    const { acharNoRepo } = await import("../src/tools/indice.ts");
+    const { f, chamadas } = fetchFalso(() => ({ status: 200, corpo: { q: "spider_teia", resultados: [{ caminho: "x.sql" }] } }));
+    const r = (await acharNoRepo({ q: "spider_teia" }, { A2A_SUPABASE_URL: "https://s.supabase.co", A2A_SUPABASE_KEY: "k" }, f)) as { resultados: unknown[] };
+    assert.equal(r.resultados.length, 1);
+    assert.match(chamadas[0]!.url, /\/rest\/v1\/rpc\/repo_achar$/);
+    assert.deepEqual((chamadas[0]!.corpo as { p: { q: string; limite: number } }).p, { q: "spider_teia", limite: 12 });
+    assert.ok(NUCLEO_DE_FERRAMENTAS.has("achar_no_repo"));
+    assert.ok(!NUCLEO_DE_FERRAMENTAS.has("listar_arvore_repo") && !NUCLEO_DE_FERRAMENTAS.has("buscar_no_repo"));
+    assert.ok(obterFerramenta("listar_arvore_repo") && obterFerramenta("buscar_no_repo"), "continuam no catálogo, adiadas");
   });
 });

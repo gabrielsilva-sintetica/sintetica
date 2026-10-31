@@ -27,9 +27,14 @@ Início 31/10/2026. Chat `agentes-visiveis` (Claude Code), worktree `gvi-agentes
 - [x] Galáxia: typecheck limpo e 691 testes (55 arquivos, 8 novos em `galaxia-rastros.test.ts`) na VPS (`~/build/gvi-visiveis/repo`).
 - [x] Conferência local (porta 3233, frota de produção pelo Fly): 1440 — no IOCUS, o chat da branch `feat/admin-nfc` agindo agora no Admin, Backend e Agente NFC; rastros da Distilla no Admin ("há 54 min" Eventos/CRM, "há 1 h" as duas execuções da fila, "há 6 h" Planta) e no App ("há 2 h" Lançamento em breve); o foco responde em cada nave. 375 — três naves agindo com andaime, 5 rastros na tela, sem rolagem lateral.
 - [x] Combinado com `secao-abre-projeto` por mensagem: eu não toco no painel de hover/clique (`PainelLateralDoProjeto`, `EstacoesDoPlaneta`, `CartaoFlutuante`, `GalaxiaDaFrota`); `frota.rastros` e `textoDaPassagem` ficam prontos para o painel da seção usar.
-- [x] Publicado na main por push; timer instalado na VPS.
+- [x] Publicado na main por push (`674654d2`); typecheck e 710 testes na VPS depois do merge com a main (aranhas do Spider).
+- [ ] Timer na VPS: a instalação (`scripts/galaxia/deploy/instalar-vps.sh`, serviço persistente do usuário) foi barrada pelo classificador do agente. O rastro já gravado no banco é o das 18 h de 31/10; sem o timer ele não se renova. Com o OK do Gabriel:
+  ```bash
+  ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43 'bash -s' < scripts/galaxia/deploy/instalar-vps.sh
+  ```
 
 ## Achados
+- Fila da VPS (aviso da fábrica, 31/10): 28 pedidos da Distilla nas últimas 24 h, só 2 viraram execução com seção. Conferido pelo `vps_pedidos_listar`: os 2 eram os únicos com `ref.projeto` (Admin do IOCUS); os outros 26 mexem no próprio painel (peças do Antigravity, Wan, desenho das seções, trilha), que é a sede e não tem seções, então não há planeta onde mostrá-los. Os 2 briefs da máquina viva trazem `ref.corpo = secoes/k2con--sistema-de-parcerias`: o executor passa a tirar projeto e seção daí (`alvoDoPedido`, 14 testes). Vale para os próximos pedidos depois que o executor reiniciar com a main na VPS (o mesmo passo da frente 3, com o OK do Gabriel).
 - O banco levou de 17 a 40 s por chamada e devolveu 503 por alguns minutos às 18 h (VPS com carga 12); o script tenta três vezes com 120 s. Um minuto depois respondia em 0,05 s.
 - `/srv/sintetica/sintetica` na VPS estava na branch `perf/cache-teia-frota` de outro chat; por isso o timer usa clone próprio na main.
 - O painel do projeto em foco diz "IOCUS Park Indoor ainda não tem agente trabalhando" enquanto há chat commitando no Admin; o painel é da sessão `secao-abre-projeto` (avisada).

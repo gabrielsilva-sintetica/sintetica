@@ -21,6 +21,7 @@ import { useMovimentoReduzidoDoNavegador } from '../../components/pecas/PecaVisu
 import { tocarSom } from '../../lib/sons';
 import { ambienteDe, declararDestino, definirEstado, hospedarAmbientes, viagemAtiva, viagemEncenada, viajar, type AmbienteId } from '../../lib/viagem';
 import { montarPortais, portaisDoAmbiente, portalDoDado } from '../../lib/universo/portais';
+import { urlDoEstado } from '../../lib/universo/url';
 import { Retratil } from '../../lib/universo/Retratil';
 import {
   AMBIENTES,
@@ -163,13 +164,10 @@ export function Universo({ frota, comercial = null, spider, aoFalarCom, ambiente
   const lado = (p: Portal, ambiente: IdDoAmbiente) => (p.a.ambiente === ambiente ? p.a : p.b);
   const handleDe = (id: IdDoAmbiente) => handles[id].current;
 
-  const urlDoEstado = useCallback((id: IdDoAmbiente, portal: Portal | null) => {
+  const mudarUrl = useCallback((id: IdDoAmbiente, portal: Portal | null) => {
     try {
-      const u = new URL(window.location.href);
-      u.searchParams.set('ambiente', id);
-      if (portal) u.searchParams.set('foco', portal.id);
-      else u.searchParams.delete('foco');
-      window.history.replaceState(window.history.state, '', u.toString());
+      const url = urlDoEstado(window.location.href, id, portal?.id ?? null);
+      window.history.replaceState(window.history.state, '', url);
     } catch {
       /* sem history: a URL fica como está */
     }
@@ -262,10 +260,10 @@ export function Universo({ frota, comercial = null, spider, aoFalarCom, ambiente
       setAtivo(v.para);
       setOrigem(n.origem);
       setViajando(null);
-      urlDoEstado(v.para, v.portal);
+      mudarUrl(v.para, v.portal);
       dispararEvento<DetalheDaViagem>(EVENTO_DE_VIAGEM, { fase: 'fim', direcao: v.direcao, de: v.de, para: v.para, portal: v.portal, duracaoMs: n.reduzido ? 180 : DURACAO_DA_VIAGEM });
     },
-    [urlDoEstado],
+    [mudarUrl],
   );
   const terminarRef = useRef(terminarViagem);
   terminarRef.current = terminarViagem;

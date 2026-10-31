@@ -36,3 +36,10 @@
 
 ## 6. Ligações
 MD de execução `docs/diario/execucoes/RCC-repo-via-cloud-cursor--MD_EXECUCAO.md`; `docs/integracoes/cursor.md` §7; `[[frota-do-grok]]`, `[[metodo-eficiencia-e-spider]]`.
+
+## 7. Rodadas de otimização (31/10, noite)
+- **Não testar pelo chat do Vega:** orientações `gerente-nao-chama-o-vega` e `nenhum-agente-usa-o-vega`. Medir por `painel.leitura_repo_comparativo`, `painel.cursor_execucoes_resumo`, Cloud Cursor direto e índice.
+- O custo de uma pergunta ao Vega é o número de voltas (cada volta relê a BASE: ~US$ 0,047 com 420 mil caracteres, ~US$ 0,032 com 282 mil).
+- Pool do banco: `painel.cache_leve` nas leituras pesadas (`spider_teia` 1,6 s → 20 ms), painel-api com 6 conexões; o modo transação do pooler quebra o sqlx (comandos preparados): não ligar.
+- Índice: `painel.repo_achar` / `achar_no_repo`, timer `indice-dos-repos` na VPS. BASE: lista `SOB_DEMANDA` em `services/agente/src/base-build.ts`.
+- Origin: codebase `gabriel-silva-sintetica1` na cursor-2 (9 repositórios; o `sintetica` está no Origin da cursor-1).

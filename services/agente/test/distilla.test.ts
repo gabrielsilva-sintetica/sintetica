@@ -59,7 +59,7 @@ describe("Distilla: BASE e conhecimento", () => {
     assert.deepEqual(nomes.slice(0, 3), ["buscar_conhecimento", "ler_conhecimento", "entregar_rodada"]);
     // o repositório o Distilla lê só pelo Cloud Cursor (regra do Gabriel, 31/10), nunca puxando arquivos para o contexto
     assert.ok(nomes.includes("lembrar") && nomes.includes("ver_maquinas_e_workers"));
-    assert.ok(nomes.includes("repo_pelo_cursor") && nomes.includes("ver_agente_cursor"));
+    assert.ok(nomes.includes("repo_pelo_cursor") && nomes.includes("ver_agente_cursor") && nomes.includes("achar_no_repo"));
     assert.ok(!nomes.includes("ler_arquivo_repo") && !nomes.includes("ler_por_delegacao"));
     assert.ok(!nomes.includes("gravar_registros") && !nomes.includes("invocar_distilla"));
     assert.equal(LENTES.length, 5);

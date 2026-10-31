@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { IMAGEM_CORPO_DO_PORTAL } from '../../features/universo/Universo';
 import { montarPortais, montarPortaisDaCarta, portaisDoAmbiente, portalDoDado } from '../../lib/universo/portais';
 import type { AmbienteHandle, CorpoNaTela } from '../../lib/universo/tipos';
 import { aproximacaoDoAmbiente, cenaDaViagem, deveSair, devePassar, medir, progressoDaEntrada, RAIO_DE_ENTRADA } from '../../lib/universo/viagem';
+import { urlDoEstado } from '../../lib/universo/url';
 import { aproximar, enquadrar, paraTela, zoomEm } from '../../lib/universo/camera';
+import { IMAGEM_ANEL_DE_CHEGADA, pintarCorpo } from '../../lib/viagem/dobra';
 import * as cameraDoSpider from '../../features/spider/mapa/camera';
 
 const galaxia = {
@@ -178,6 +180,66 @@ describe('portais da carta comercial (empresa)', () => {
   });
 });
 
+describe('anel de chegada no pouso (pintarCorpo)', () => {
+  it('aponta para chegada-anel.webp com canal alfa real (VP8X + ALPH)', () => {
+    expect(IMAGEM_ANEL_DE_CHEGADA).toBe('/painel/universo/chegada-anel.webp');
+    const arquivo = path.resolve(__dirname, '../../public', IMAGEM_ANEL_DE_CHEGADA.slice(1));
+    expect(fs.existsSync(arquivo)).toBe(true);
+    const bytes = fs.readFileSync(arquivo);
+    expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
+    expect(bytes.subarray(8, 16).toString('ascii')).toBe('WEBPVP8X');
+    expect((bytes[20]! & 0x10) !== 0).toBe(true);
+  });
+
+  it('desenha chegada-anel.webp fechando-se sobre o corpo somente quando alfa cai (< 1)', () => {
+    const drawImage = vi.fn();
+    const grad = { addColorStop: vi.fn() };
+    const ctx = {
+      setTransform: vi.fn(),
+      clearRect: vi.fn(),
+      createLinearGradient: () => grad,
+      createRadialGradient: () => grad,
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      stroke: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      drawImage,
+      globalAlpha: 1,
+      globalCompositeOperation: 'source-over',
+      strokeStyle: '',
+      fillStyle: '',
+      lineWidth: 1,
+      lineCap: 'butt',
+    };
+    const canvas = {
+      width: 800,
+      height: 600,
+      clientWidth: 800,
+      clientHeight: 600,
+      getContext: () => ctx,
+    } as unknown as HTMLCanvasElement;
+    const anel = { complete: true, naturalWidth: 1024 } as unknown as HTMLImageElement;
+
+    // Durante partida/cruzeiro (alfa = 1), o anel de chegada não é desenhado.
+    pintarCorpo(canvas, { x: 400, y: 300, r: 40, cor: [90, 230, 255], alfa: 1, anel });
+    expect(drawImage).not.toHaveBeenCalled();
+
+    // No instante do pouso (alfa cai de 0.8 para 0.2), o anel é desenhado e seu diâmetro fecha sobre o corpo.
+    pintarCorpo(canvas, { x: 400, y: 300, r: 40, cor: [90, 230, 255], alfa: 0.8, anel });
+    expect(drawImage).toHaveBeenCalledTimes(1);
+    const [, , , ladoInicio] = drawImage.mock.calls[0]!;
+
+    pintarCorpo(canvas, { x: 400, y: 300, r: 40, cor: [90, 230, 255], alfa: 0.2, anel });
+    expect(drawImage).toHaveBeenCalledTimes(2);
+    const [, , , ladoFim] = drawImage.mock.calls[1]!;
+
+    expect(ladoInicio).toBeGreaterThan(ladoFim);
+    expect(ladoFim).toBeGreaterThan(40 * 2);
+  });
+});
+
 describe('peça do corpo do portal', () => {
   it('aponta para corpo-portal.webp com canal alfa real (VP8X + ALPH) e está ligada em iniciarViagem', () => {
     expect(IMAGEM_CORPO_DO_PORTAL).toBe('/painel/universo/corpo-portal.webp');
@@ -202,5 +264,31 @@ describe('zumbido da aproximação (lib/sons)', () => {
     expect(b.freq).toBeGreaterThan(a.freq);
     expect(b.ganho).toBeGreaterThan(a.ganho);
     expect(parametrosDoZumbido(5, 0.07).freq).toBe(parametrosDoZumbido(1, 0.07).freq);
+  });
+});
+
+describe('a URL depois da viagem (urlDoEstado)', () => {
+  const base = 'https://painel.test/universo?ambiente=galaxia';
+  const portais = montarPortais(galaxia, mapa);
+
+  it('entrar: grava o ambiente de chegada e o foco do portal, mantendo o resto da query', () => {
+    const u = new URL(urlDoEstado(base + '&x=1', 'spider', 'projeto:aurea'));
+    expect(u.searchParams.get('ambiente')).toBe('spider');
+    expect(u.searchParams.get('foco')).toBe('projeto:aurea');
+    expect(u.searchParams.get('x')).toBe('1');
+  });
+  it('sair: o foco continua sendo o portal, que é o mesmo dado do corpo na galáxia', () => {
+    const u = new URL(urlDoEstado('https://painel.test/universo?ambiente=spider&foco=projeto:aurea', 'galaxia', 'projeto:aurea'));
+    expect(u.searchParams.get('ambiente')).toBe('galaxia');
+    expect(u.searchParams.get('foco')).toBe('projeto:aurea');
+  });
+  it('o foco da volta se resolve de novo no mesmo portal (ida e volta fecham o ciclo)', () => {
+    const foco = new URL(urlDoEstado(base, 'galaxia', 'agente:spider')).searchParams.get('foco')!;
+    expect(portalDoDado(portais, foco)?.a.ambiente).toBe('galaxia');
+  });
+  it('zoom puro, sem portal: o foco sai da URL', () => {
+    const u = new URL(urlDoEstado('https://painel.test/universo?ambiente=spider&foco=projeto:aurea', 'galaxia', null));
+    expect(u.searchParams.get('foco')).toBeNull();
+    expect(u.searchParams.get('ambiente')).toBe('galaxia');
   });
 });
