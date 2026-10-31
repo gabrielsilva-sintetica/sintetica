@@ -13,9 +13,11 @@ import { criarMemoria, type ItemDeMemoria } from "../src/memoria.ts";
 const RAIZ = path.resolve(import.meta.dirname, "..", "..", "..");
 const PREVIA = process.argv.includes("--previa");
 const TAMANHO = 2500;
-// Nível gratuito do Gemini: ~30 mil tokens e 100 pedidos por minuto, ~1.000 pedidos por dia. Lotes de 40 a cada
+// Nível gratuito do Gemini: ~30 mil tokens e 100 pedidos por minuto, ~1.000 pedidos por dia. Lotes de 20 a cada
 // ~62 s e uma cota diária: o resto entra já pela busca por palavra e ganha embedding nas próximas rodadas.
-const LOTE = 40;
+// Cada pedaço conta como um pedido na cota diária (1.000). O 429 "Embed content requests per day limit exceeded" é a
+// cota do dia gasta (por outra rodada ou outro chat): volta em ~24 h; lote menor aproveita melhor a sobra do dia.
+const LOTE = 20;
 const PAUSA_MS = 62_000;
 const idx = process.argv.indexOf("--cota");
 const COTA = idx >= 0 ? Number(process.argv[idx + 1]) : 900;
