@@ -116,7 +116,7 @@ function NovoPedido({ aoCriar }: { aoCriar: () => void }) {
         )}
       </div>
       <input className={v.campo} value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Título do pedido" maxLength={160} aria-label="Título do pedido" required />
-      <textarea className={v.campo} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="O pedido completo: o Claude Code da VPS não vê outra conversa" rows={5} aria-label="Pedido" required />
+      <textarea className={v.campo} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={agente === 'gpt' ? (tipoGpt === 'imagem' ? 'O prompt da imagem, no método PromptLens' : 'O pedido completo: o ChatGPT da VPS abre conversa nova') : 'O pedido completo: o Claude Code da VPS não vê outra conversa'} rows={5} aria-label="Pedido" required />
       <div className={s.acoes}>
         <button type="submit" className={s.botao} disabled={enviando || titulo.trim().length < 3 || prompt.trim().length < 10}>
           {enviando ? 'Gravando…' : 'Gravar na fila'}
@@ -174,7 +174,7 @@ export function VpsPagina() {
         VPS <span className={h.displayAcento}>a fila</span>
       </h1>
       <p className={h.lead}>
-        Edwin, Distilla e o diagnóstico do Spider que pede repositório rodam como Claude Code no computador 24 h. O painel só grava o pedido aqui; o executor da VPS pega, roda e devolve a saída. Cada execução fica registrada no uso do painel.
+        Edwin, Distilla e o diagnóstico do Spider que pede repositório rodam como Claude Code no computador 24 h; a Oficina GPT (ChatGPT no navegador da VPS) faz imagem, documento, edição e código simples. O painel só grava o pedido aqui; o executor da VPS pega, roda e devolve a saída. Cada execução fica registrada no uso do painel.
       </p>
       <ul className={s.placar}>
         <li>
