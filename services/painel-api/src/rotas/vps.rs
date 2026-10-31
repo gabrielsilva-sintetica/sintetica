@@ -81,7 +81,13 @@ async fn criar_do_agente(State(state): State<AppState>, _s: Sessao, Json(corpo):
 }
 
 async fn reivindicar(State(state): State<AppState>, _c: ChaveInterna, Json(corpo): Json<Value>) -> Result<Json<Value>, AppError> {
-    Ok(Json(chamar(&state, "vps_pedido_reivindicar", corpo).await?))
+    // fila vazia = a função devolve NULL (corpo `null`), que não cabe em `Value`
+    let r = sqlx::query_scalar::<_, Option<Value>>("SELECT painel.vps_pedido_reivindicar($1::jsonb)")
+        .bind(corpo)
+        .fetch_one(&state.pool)
+        .await
+        .map_err(super::interno_colecoes::erro_da_funcao)?;
+    Ok(Json(r.unwrap_or(Value::Null)))
 }
 
 async fn batimento(State(state): State<AppState>, _c: ChaveInterna, Json(corpo): Json<Value>) -> Result<Json<Value>, AppError> {
