@@ -57,7 +57,16 @@ export type SomDaPlataforma =
   | 'spiderZoomSai' // servo descendo: a câmera se afasta
   | 'spiderRadio' // chiado de rádio e bipe de abertura: uma aranha chamou outra
   | 'spiderRadioFim' // bipe de fecho do rádio (roger)
-  | 'spiderEscolher'; // tique de vidro agudo e pouso grave: um corpo foi escolhido no mapa
+  | 'spiderEscolher' // tique de vidro agudo e pouso grave: um corpo foi escolhido no mapa
+  // viagem entre ambientes e páginas (lib/viagem)
+  | 'viagemParte' // o reator carrega: varredura subindo até o salto
+  | 'viagemCruza' // dentro do túnel: rajada larga e grave de vento estelar
+  | 'viagemChega' // sai da dobra: varredura descendo e acorde de pouso
+  | 'ambienteGalaxia' // chegada na galáxia: pad largo e aberto, com eco longo
+  | 'ambienteSpider' // chegada no mapa do Spider: metal frio, fio de luz e pings de vidro
+  | 'ambienteUniverso' // chegada no universo: pad profundo com quinta aberta
+  | 'hudAbre' // o HUD de ambientes abre: dois cliques subindo
+  | 'hudFecha'; // o HUD recolhe: dois cliques descendo
 
 const CHAVE = 'sintetica:sons';
 const CHAVE_DO_VOLUME = 'sintetica:sons:volume';
@@ -268,6 +277,52 @@ export function compor(ctx: AudioContext, som: SomDaPlataforma): void {
       sopro(ctx, s, t, 0.9, 120, 6500, 2);
       tom(ctx, s, { f: 55, f2: 880, t, dur: 0.85, tipo: 'sawtooth', vol: 0.35 });
       [1046.5, 1567.98, 2093].forEach((f, i) => tom(ctx, s, { f, t: t + 0.7 + i * 0.06, dur: 0.25, tipo: 'sine', vol: 0.4 }));
+      return;
+    }
+    case 'viagemParte': {
+      const s = saidaComEco(ctx, 0.13, 0.4);
+      sopro(ctx, s, t, 0.8, 90, 5200, 1.7);
+      tom(ctx, s, { f: 48, f2: 620, t, dur: 0.8, tipo: 'sawtooth', vol: 0.3 });
+      tom(ctx, s, { f: 220, f2: 1760, t: t + 0.1, dur: 0.7, tipo: 'sine', vol: 0.5 });
+      return;
+    }
+    case 'viagemCruza': {
+      const s = saidaComEco(ctx, 0.2, 0.5);
+      sopro(ctx, s, t, 1.1, 700, 260, 1.5);
+      tom(ctx, s, { f: 62, f2: 55, t, dur: 1.1, tipo: 'triangle', vol: 0.35 });
+      return;
+    }
+    case 'viagemChega': {
+      const s = saidaComEco(ctx, 0.18, 0.5);
+      sopro(ctx, s, t, 0.7, 5200, 220, 1.5);
+      tom(ctx, s, { f: 1480, f2: 110, t, dur: 0.65, tipo: 'sine', vol: 0.4 });
+      [523.25, 783.99, 1046.5].forEach((f, i) => tom(ctx, s, { f, t: t + 0.55 + i * 0.07, dur: 0.5, tipo: 'sine', vol: 0.4 }));
+      return;
+    }
+    case 'ambienteGalaxia': {
+      const s = saidaComEco(ctx, 0.34, 0.55);
+      [130.81, 196, 293.66, 392].forEach((f, i) => tom(ctx, s, { f, t: t + i * 0.12, dur: 1.9, tipo: 'sine', vol: 0.3 }));
+      return;
+    }
+    case 'ambienteSpider': {
+      const s = saidaComEco(ctx, 0.22, 0.45);
+      tom(ctx, s, { f: 82.41, t, dur: 1.4, tipo: 'triangle', vol: 0.35 });
+      [2093, 3135.96, 2637].forEach((f, i) => tom(ctx, s, { f, t: t + 0.15 + i * 0.18, dur: 0.22, tipo: 'sine', vol: 0.3 }));
+      return;
+    }
+    case 'ambienteUniverso': {
+      const s = saidaComEco(ctx, 0.4, 0.6);
+      [65.41, 98, 196, 293.66, 440].forEach((f, i) => tom(ctx, s, { f, t: t + i * 0.1, dur: 2.2, tipo: 'sine', vol: 0.27 }));
+      return;
+    }
+    case 'hudAbre': {
+      tom(ctx, ctx.destination, { f: 1318.5, t, dur: 0.05, vol: 0.4 });
+      tom(ctx, ctx.destination, { f: 1976, t: t + 0.06, dur: 0.07, vol: 0.4 });
+      return;
+    }
+    case 'hudFecha': {
+      tom(ctx, ctx.destination, { f: 1976, t, dur: 0.05, vol: 0.4 });
+      tom(ctx, ctx.destination, { f: 1318.5, t: t + 0.06, dur: 0.07, vol: 0.4 });
       return;
     }
     case 'sonar': {

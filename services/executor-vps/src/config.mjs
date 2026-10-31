@@ -1,0 +1,66 @@
+// Configuração do executor (só variáveis de ambiente; nenhum valor fica no Git).
+import os from 'node:os';
+
+const inteiro = (v, padrao, min = 1) => {
+  const n = Number.parseInt(v ?? '', 10);
+  return Number.isFinite(n) && n >= min ? n : padrao;
+};
+
+export function carregarConfig(env = process.env) {
+  return {
+    apiUrl: (env.PAINEL_API_URL || 'http://127.0.0.1:8080').replace(/\/+$/, ''),
+    chave: env.PAINEL_INTERNAL_KEY || '',
+    paralelo: inteiro(env.EXECUTOR_PARALELO, 3),
+    timeoutMin: inteiro(env.EXECUTOR_TIMEOUT_MIN, 60),
+    pollS: inteiro(env.EXECUTOR_POLL_S, 5),
+    batimentoS: inteiro(env.EXECUTOR_BATIMENTO_S, 30),
+    agentes: (env.EXECUTOR_AGENTES || 'edwin,distilla,spider').split(',').map((s) => s.trim()).filter(Boolean),
+    reposDir: env.EXECUTOR_REPOS_DIR || '/srv/sintetica',
+    claudeBin: env.EXECUTOR_CLAUDE_BIN || 'claude',
+    // Os três agentes planejam e diagnosticam (entregam texto): leitura dos arquivos basta. Para ampliar, a variável.
+    ferramentas: env.EXECUTOR_FERRAMENTAS || 'Read,Grep,Glob',
+    claudeArgsExtras: (env.EXECUTOR_CLAUDE_ARGS || '').split(' ').filter(Boolean),
+    modelos: {
+      edwin: env.EXECUTOR_MODELO_EDWIN || 'sonnet',
+      distilla: env.EXECUTOR_MODELO_DISTILLA || 'opus',
+      spider: env.EXECUTOR_MODELO_SPIDER || 'sonnet',
+    },
+    nome: env.EXECUTOR_NOME || os.hostname(),
+    pasta: env.EXECUTOR_PASTA || `${os.homedir()}/.sintetica/executor-vps`,
+    agyBin: env.EXECUTOR_AGY_BIN || `${os.homedir()}/.local/bin/agy`,
+    ferramentasCodigo: env.EXECUTOR_FERRAMENTAS_CODIGO || 'Read,Grep,Glob,Edit,Write,Bash(git:*)',
+    worktreesDir: env.EXECUTOR_WORKTREES_DIR || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/pedidos`,
+    esperaLimiteMin: inteiro(env.EXECUTOR_ESPERA_LIMITE_MIN, 15),
+    tentativasLimite: inteiro(env.EXECUTOR_TENTATIVAS_LIMITE, 8),
+    tipos: tiposDe(env),
+  };
+}
+
+/** Roteador: cada tipo de pedido tem motor, modelo e teto de voltas. `ref.tipo` do pedido escolhe; sem ele vale o agente. */
+function tiposDe(env) {
+  const base = {
+    edwin: { motor: 'claude', modelo: 'sonnet', voltas: 12 },
+    distilla: { motor: 'claude', modelo: 'opus', voltas: 30 },
+    spider: { motor: 'claude', modelo: 'sonnet', voltas: 15 },
+    leitura: { motor: 'claude', modelo: 'haiku', voltas: 8 },
+    plano: { motor: 'claude', modelo: 'sonnet', voltas: 15 },
+    codigo: { motor: 'claude', modelo: 'sonnet', voltas: 40, worktree: true },
+    front: { motor: 'agy', modelo: 'gemini-4-argon-medium', voltas: 20 },
+  };
+  for (const [k, t] of Object.entries(base)) {
+    const K = k.toUpperCase();
+    t.modelo = env[`EXECUTOR_MODELO_${K}`] || t.modelo;
+    t.voltas = inteiro(env[`EXECUTOR_VOLTAS_${K}`], t.voltas);
+    t.motor = env[`EXECUTOR_MOTOR_${K}`] || t.motor;
+  }
+  return base;
+}
+
+export function tipoDoPedido(cfg, pedido) {
+  const nome = pedido.ref?.tipo && cfg.tipos[pedido.ref.tipo] ? pedido.ref.tipo : pedido.agente;
+  return { nome, ...(cfg.tipos[nome] || cfg.tipos.plano) };
+}
+
+export function faltas(cfg) {
+  return cfg.chave ? [] : ['PAINEL_INTERNAL_KEY'];
+}

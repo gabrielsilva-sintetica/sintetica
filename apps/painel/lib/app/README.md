@@ -1,10 +1,8 @@
-# `lib/app/` — onde estão os programas do painel
+# `lib/app/` — o painel dentro de um app nativo e a distribuição dos apps
 
-| Arquivo | Para quê |
+| Arquivo | O que é |
 |---|---|
-| `distribuicao.ts` | Constantes de distribuição: link direto do instalador do Windows (release mais nova do repositório público `gabrielsilva-sintetica/painel-a2a-desktop`), versão mínima de cada app. O Android entra aqui quando existir |
+| `android.ts` | Detecta o app (`window.__SINTETICA_APP__` ou sufixo `SinteticaApp/<plataforma>/<versão>` no user agent), lê `/painel/app/android.json` (versão do APK), formata o tamanho. Testes: `tests/unit/app-android.test.ts` |
+| `distribuicao.ts` | Link direto do instalador do Windows (release mais nova do repositório público `gabrielsilva-sintetica/painel-a2a-desktop`) e versão mínima de cada app; serve também `/app-config.json` (`app/app-config.json/route.ts`, público: `middleware.ts`) |
 
-## Conexões
-- Botão "Baixar para Windows": `components/pwa/PwaDoPainel.tsx`.
-- `app/app-config.json/route.ts` serve `/app-config.json` (público, sem sessão: `middleware.ts`) com estas mesmas constantes, para os apps nativos lerem.
-- Programa de Windows: `apps/desktop/` (README lá). Contrato para Windows e Android: `docs/integracoes/app-desktop-e-mobile.md`.
+Usado por `components/pwa/PwaDoPainel.tsx` e `lib/pwa/instalacao.ts` (dentro do app não se oferece "Instalar"; em computador com Windows o cartão vira "Baixar para Windows"). Contratos: `docs/integracoes/app-android.md` (Android) e `docs/integracoes/app-desktop-e-mobile.md` (Windows e o que os dois compartilham). Programa de Windows: `apps/desktop/`.

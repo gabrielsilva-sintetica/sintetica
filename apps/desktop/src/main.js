@@ -32,7 +32,7 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 // Identidade para o painel e para o servidor: o user agent do Chrome, sem a palavra Electron, com a marca do app.
 app.userAgentFallback =
-  app.userAgentFallback.replace(/\s(Electron|painel-a2a-desktop|PainelA2A)\/\S+/g, '') + ` SinteticaApp/${VERSAO} (windows)`;
+  app.userAgentFallback.replace(/\s(Electron|painel-a2a-desktop|PainelA2A)\/\S+/g, '') + ` SinteticaApp/windows/${VERSAO}`;
 
 // ---------------------------------------------------------------- registro em arquivo (para saber o que houve)
 let pastaDeDados = null;

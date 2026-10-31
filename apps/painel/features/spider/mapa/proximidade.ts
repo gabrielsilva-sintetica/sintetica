@@ -30,6 +30,8 @@ export function alvoNoCentro(m: Mundo, aranhas: Iterable<Aranha>, cam: Camera, w
   }
   if (z >= ZOOM_DOS_CLUSTERS) {
     const c0 = paraMundo(cam, { x: cx, y: cy }, w, h);
+    // a estação do Spider, no fim da teia
+    if (Math.hypot(m.estacao.x - c0.x, m.estacao.y - c0.y) <= m.estacao.r * 1.3) return { tipo: 'estacao', id: 'spider' };
     let menor: { id: string; r: number } | null = null;
     for (const c of m.clusters.values()) {
       if (c.tipo === 'frota') continue;

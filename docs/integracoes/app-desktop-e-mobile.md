@@ -1,6 +1,6 @@
 # Contrato: o painel dentro de um app nativo (Windows hoje; Android a seguir)
 
-> Escrito pelo chat **App Windows** (31/10/2026) para o chat **App Android** reaproveitar. O app nativo é um **casco**: carrega o painel de produção por WebView/Chromium. Nenhuma tela é reescrita; a Vercel continua sendo a fonte da verdade.
+> Escrito pelo chat **App Windows** (31/10/2026); o chat **App Android** reaproveitou e escreveu o dele em `docs/integracoes/app-android.md` (ponte e user agent no mesmo formato). O app nativo é um **casco**: carrega o painel de produção por WebView/Chromium. Nenhuma tela é reescrita; a Vercel continua sendo a fonte da verdade.
 
 ## 1. Como o app carrega o painel
 | Item | Valor |
@@ -26,9 +26,9 @@
    | `abrirExterno(url)` | `Promise<boolean>` | navegador do sistema |
    | `tentarAgora()` | — | só na tela local de sem conexão |
    O Android implementa os campos que fizerem sentido e **mantém os nomes**; o que não existir deve estar ausente (a página testa `typeof __SINTETICA_APP__?.notificar === 'function'`).
-2. **User agent** — termina com ` SinteticaApp/<versao> (<plataforma>)` (ex.: `... Safari/537.36 SinteticaApp/0.1.1 (windows)`), sem a palavra `Electron`/`wv` quando possível. Serve onde o objeto ainda não existe (SSR, middleware).
+2. **User agent** — termina com ` SinteticaApp/<plataforma>/<versao>` (ex.: `... Safari/537.36 SinteticaApp/windows/0.1.2`; no Android `SinteticaApp/android/<versão>`), sem a palavra `Electron` quando possível. É o formato que `infoDoApp()` (`apps/painel/lib/app/android.ts`) lê. Serve onde o objeto ainda não existe (SSR, middleware).
 3. **Cabeçalho** em toda requisição à origem do painel: `X-Sintetica-App: <plataforma>/<versao>` (ex.: `windows/0.1.1`). O servidor pode registrar e decidir pela versão.
-No painel: `dentroDoApp()` em `apps/painel/lib/pwa/instalacao.ts` (objeto ou user agent); dentro do app o cartão de instalação **não aparece** (`rodandoComoApp()` devolve `true`).
+No painel: `dentroDoApp()` em `apps/painel/lib/app/android.ts` (objeto ou user agent); dentro do app o cartão de instalação **não aparece** (`rodandoComoApp()` devolve `true`).
 
 ## 3. O que muda de versão para versão
 - **URL, versão mínima e instalador** vêm de **`GET /app-config.json`** (público, sem sessão, cache de 5 min; `apps/painel/app/app-config.json/route.ts`, constantes em `apps/painel/lib/app/distribuicao.ts`):

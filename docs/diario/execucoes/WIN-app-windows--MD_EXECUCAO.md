@@ -1,0 +1,51 @@
+# WIN — Programa de Windows do Painel A2A: MD de execução
+
+Branch `claude/app-windows-92b274` (chat "App Windows: programa instalável do Painel"). Início 31/10/2026. Pedido: `docs/diario/execucoes/UNI-universo-visao-e-chats.md` (frente 3) e a tarefa do chat de controle. Código: `apps/desktop/` (README lá). Contrato: `docs/integracoes/app-desktop-e-mobile.md`.
+
+## Pedidos do Gabriel durante a execução (31/10, palavras dele)
+- "Tudo que você tá fazendo aqui, depois ensine a VPS a fazer, pois ela que vai gastar processamento para coisas como essa, de gerar aplicativos e executáveis, para não sobrecarregar a máquina local nem as demais máquinas; e claro, atrelar VMs do Colab junto onde for útil."
+- "E claro, ensina pra Spider que ela deve observar a eficiência disso para nunca estourar o uso das máquinas e delegar essas tarefas onde precisam ser delegadas."
+- "Como tá sobrecarregado, já manda tudo isso aqui pra VPS executar, do programa de windows."
+- "E não deixa de ir fazendo os MDs de continuidade, de como tá fazendo, etc."
+
+## Decisões
+- **Electron, não Tauri** (tabela em `apps/desktop/README.md`): motor Chromium fixo (WebGL igual em toda máquina), permissões de microfone/notificação/autoplay por API simples, `electron-updater` pronto, build em Node que roda na VPS e no Colab. Custo: instalador de 113 MB (311 MB instalado).
+- O programa **carrega o painel de produção**; nada de tela reescrita. Contrato igual ao do Android (o chat do Android já reaproveitou: `window.__SINTETICA_APP__` e `SinteticaApp/<plataforma>/<versão>`).
+- **Hospedagem gratuita:** releases do repositório **público** `gabrielsilva-sintetica/painel-a2a-desktop` (o repositório do código é privado e release privada não baixa sem login). Só binários lá. Link do botão: `.../releases/latest/download/Painel-A2A-Setup.exe` (nome sem versão).
+- **Sem assinatura** (nada comprado). Ponto pronto: `CSC_LINK` e `CSC_KEY_PASSWORD`. O botão avisa do SmartScreen.
+- `apps/desktop` fica **fora dos workspaces** (`"!apps/desktop"`), com lockfile próprio; `vercel-ignorar.sh` ignora mudanças só nessa pasta.
+- Fechar a janela leva à bandeja (opção no menu da bandeja), para notificações e atualização continuarem; "Abrir junto com o Windows" também é opção da bandeja.
+
+## Tópicos
+- [x] T1 Ler UNI, achar PWA e o cartão
+- [x] T2 Escolha Electron × Tauri (README)
+- [x] T3 `apps/desktop`: janela, instância única, `sintetica://`, bandeja, notificações, microfone, janela lembrada, tela de sem conexão, atualizador
+- [x] T4 Instalador NSIS por script (`npm run dist`) e publicação por API do GitHub (`npm run publicar`)
+- [x] T5 Botão "Baixar para Windows" no cartão do PWA (computador Windows), `/app-config.json`, `lib/app/distribuicao.ts`
+- [x] T6 Contrato `docs/integracoes/app-desktop-e-mobile.md`
+- [x] T7 Spider: `src/capacidade.mjs` (delegar tarefa pesada à VPS ou VM do Colab livre), `spider capacidade` e `spider construir-app`, achado `capacidade_delegar` na ronda, linha no playbook; `deploy/construir-app.sh`
+- [ ] T8 Rodar o build **na VPS** (acesso: ver "VPS" abaixo)
+- [ ] T9 Publicar na `main` e conferir o botão em 1440 e 375
+- [ ] T10 Memória em `docs/memorias/`
+
+## Conferido de verdade nesta máquina (Windows 11)
+- Instalador baixado da release pública (`curl` do link `latest/download`), instalado (por usuário, sem administrador), atalhos na área de trabalho e no menu Iniciar, entrada em "Aplicativos instalados", `sintetica://` registrado em HKCU apontando para o programa instalado.
+- Aberto com o painel de produção, logado ("Operador gabriel") e **sessão persistente** entre aberturas; WebGL2 na GPU Intel (ANGLE/D3D11) e galáxia renderizando.
+- **Microfone:** `getUserMedia({audio:true})` ok pela política de permissão (log `permissão media liberada`). **Notificação:** toast do Windows pela ponte `__SINTETICA_APP__.notificar` (captura em `scratchpad`; o rótulo da toast mostrou "Electron" por cache do AppUserModelID de execuções de desenvolvimento: conferir de novo depois da reinstalação).
+- **Deep link e instância única:** com o programa aberto, `sintetica://spider/edwin` levou a janela a `/spider?foco=edwin` e `sintetica://foco/spider` a `/?foco=spider`.
+- **Sem conexão:** com `--url=http://localhost:3999` sem servidor, a tela "Sem conexão com o painel"; ao subir o servidor, voltou sozinha em ~4 s. Defeito achado e corrigido no caminho: a página de erro do Chromium disparava `did-finish-load` com a URL que falhou e zerava o estado.
+- **Atualização automática:** com a 0.1.0 instalada, publicada a 0.1.1 no GitHub; `buscarAtualizacao()` → baixou, reiniciou sozinha e o `.exe` instalado passou a 0.1.1.
+
+## VPS
+- Pedido: a VPS constrói e publica (`services/spider/deploy/construir-app.sh`; Docker `electronuserland/builder:wine`). O Spider vigia a carga e decide VPS ou VM do Colab (`services/spider/src/capacidade.mjs`; limiares `SPIDER_CARGA_DELEGAR` 1,5 por núcleo e `SPIDER_MEMORIA_DELEGAR` 85 %, padrões de ritmo).
+- Esta máquina local estava com 95 % de memória (medido pelo próprio `spider capacidade`), por isso os builds de teste 0.1.0 e 0.1.1 foram os únicos feitos aqui.
+- Acesso: `docs/diario/execucoes/FILA-VPS--MD_EXECUCAO.md` registra `ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43` (usuário sem root, `/srv/sintetica/`). Estado do envio: ver "Estado".
+
+## Armadilhas (também no README do app)
+- npm 11 bloqueia o postinstall do Electron: `node node_modules/electron/install.js`.
+- Publicar com `electron-builder --publish always` cria duas releases ao mesmo tempo e dá 422; por isso o `publicar.mjs` usa a API (release, depois arquivos, `latest.yml` por último).
+- Heredoc com acento falha no Bash do Windows; nada de `cmd /c rmdir` (bloqueado), junção se remove com `[System.IO.Directory]::Delete`.
+
+## Estado
+(atualizado ao fim de cada tópico; veja a última linha)
+- 31/10, 01:05: T1 a T7 feitos e conferidos; merge com a `main` (o chat do Android já tinha integrado `dentroDoApp` e o contrato dele) resolvido; falta VPS, publicação e conferência do botão no ar.

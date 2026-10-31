@@ -5,7 +5,8 @@
 // Exibe logo, nome real (limpo), projeto, onde roda, conta, estado, há quanto tempo e última mensagem.
 // Tipografia: fonte de título (var(--font-display)), conciso, design dark glass com tokens do contrato 09.
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Radio } from 'lucide-react';
+import Link from 'next/link';
+import { Radio, Waypoints } from 'lucide-react';
 import type { Transmissao } from '../../../lib/radio';
 import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
 import { SeloDaCamada } from '../../../components/frota/ManualDeBordo';
@@ -36,6 +37,9 @@ export function CartaoFlutuante({
   radio,
   dicaDoRadio,
   porque,
+  hrefDoSpider,
+  aoEntrar,
+  aoSair,
 }: {
   agente: AgenteDaFrota;
   posicao: PosicaoCartao;
@@ -49,6 +53,11 @@ export function CartaoFlutuante({
   dicaDoRadio?: string | null;
   /** por que ele está neste lugar da galáxia (dado real que justifica a posição) */
   porque?: string | null;
+  /** "Ver no mapa do Spider": a rota `/spider?foco=<slug>` (o mapa do Spider faz o link de volta para a galáxia) */
+  hrefDoSpider?: string | null;
+  /** o mouse entrou ou saiu do cartão (ele espera um instante para dar tempo de chegar ao link) */
+  aoEntrar?: () => void;
+  aoSair?: () => void;
 }) {
   const fixo = !!aoConversar;
   const cardRef = useRef<HTMLDivElement>(null);
@@ -116,6 +125,9 @@ export function CartaoFlutuante({
     <div
       ref={cardRef}
       className={`${estilos.cartaoFlutuante} ${fixo ? estilos.cartaoFixo : ''}`}
+      data-interativo={hrefDoSpider ? true : undefined}
+      onMouseEnter={aoEntrar}
+      onMouseLeave={aoSair}
       style={{ left: `${coords.left}px`, top: `${coords.top}px` }}
       role={fixo ? 'dialog' : 'tooltip'}
       aria-label={fixo ? agente.nome : undefined}
@@ -205,6 +217,11 @@ export function CartaoFlutuante({
           <button type="button" className={estilos.cartaoConversar} onClick={aoConversar}>
             Conversar pelo Vega
           </button>
+          {hrefDoSpider ? (
+            <Link href={hrefDoSpider} className={estilos.verNoSpider}>
+              <Waypoints size={12} aria-hidden="true" /> Ver no mapa do Spider
+            </Link>
+          ) : null}
           <button type="button" className={estilos.cartaoFechar} onClick={aoFechar} aria-label="Fechar">
             ×
           </button>
@@ -212,6 +229,11 @@ export function CartaoFlutuante({
       ) : (
         <footer className={estilos.cartaoRodape}>
           <span>Clique para falar com o Vega</span>
+          {hrefDoSpider ? (
+            <Link href={hrefDoSpider} className={estilos.verNoSpider}>
+              <Waypoints size={12} aria-hidden="true" /> Ver no mapa do Spider
+            </Link>
+          ) : null}
         </footer>
       )}
     </div>

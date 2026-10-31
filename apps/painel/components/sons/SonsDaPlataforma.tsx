@@ -8,6 +8,7 @@ import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { secaoDaRota } from '@painel/ui';
 import { type SomDaPlataforma, tocarSom } from '../../lib/sons';
+import { viagemAtiva } from '../../lib/viagem/barramento';
 
 const CLICAVEL = 'button, a[href], [role="button"], [role="tab"], [role="radio"], summary, input[type="checkbox"], [role="option"]';
 
@@ -29,7 +30,7 @@ export function SonsDaPlataforma() {
   useEffect(() => {
     const antes = anterior.current;
     anterior.current = rota;
-    if (antes === null) return;
+    if (antes === null || viagemAtiva()) return; // a viagem entre ambientes toca os próprios sons
     // trocar de seção (Clientes → Trabalho) é um salto longo; dentro da seção, uma dobra curta
     tocarSom(secaoDaRota(antes)?.id !== secaoDaRota(rota)?.id ? 'hiperespaco' : 'dobra');
   }, [rota]);

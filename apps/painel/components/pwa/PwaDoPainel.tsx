@@ -7,7 +7,8 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import { Button, Dialog } from '@painel/ui';
-import { Download, MoreVertical, Share, SquarePlus, X } from 'lucide-react';
+import { Download, MoreVertical, ShieldCheck, Share, SquarePlus, X } from 'lucide-react';
+import { type VersaoDoApk, buscarVersaoDoApk, ehAndroid, formatarTamanho } from '../../lib/app/android';
 import {
   type CaminhoDeInstalacao,
   type EventoDeInstalacao,
@@ -66,6 +67,13 @@ export function PwaDoPainel() {
   const [instalado, setInstalado] = useState(false);
   const [dispensado, setDispensado] = useState(true);
   const [ajuda, setAjuda] = useState<CaminhoDeInstalacao | null>(null);
+  const [apk, setApk] = useState<VersaoDoApk | null>(null);
+
+  // Android no navegador: o APK publicado é o caminho principal (o PWA fica como reserva no passo a passo).
+  useEffect(() => {
+    if (!ehAndroid(navigator.userAgent)) return;
+    void buscarVersaoDoApk().then(setApk);
+  }, []);
 
   useEffect(() => {
     const ler = () => {
@@ -95,18 +103,22 @@ export function PwaDoPainel() {
   }, []);
 
   const noWindows = windows && !movel;
-  const caminho = caminhoDeInstalacao({ instalado, temEvento: !!evento, ios, windows: noWindows });
+  const caminho = caminhoDeInstalacao({ instalado, temEvento: !!evento, ios, apk: !!apk, windows: noWindows });
   // No Chat o cartão cobriria o campo de digitação: lá ele não aparece.
   const noChat = rota === '/chat' || !!rota?.startsWith('/chat/');
   if (!montado || !(movel || noWindows) || dispensado || noChat || caminho === 'installed') return null;
 
   function instalar() {
     if (caminho === 'windows') {
-      // Link direto para o instalador mais novo (GitHub Releases); o navegador baixa sem abrir página.
+      // Link direto ao instalador mais novo (GitHub Releases); o navegador baixa sem abrir página.
       window.location.assign(DISTRIBUICAO.windows.instalador);
       return;
     }
     const e = eventoGuardado();
+    if (caminho === 'apk') {
+      setAjuda('apk');
+      return;
+    }
     if (caminho === 'prompt' && e) {
       // Sem await antes do prompt: o Chrome só abre a instalação dentro do gesto.
       void e.prompt();
@@ -138,11 +150,13 @@ export function PwaDoPainel() {
           <p className={styles.descricao}>
             {noWindows
               ? 'Janela própria, bandeja, notificações e voz, com atualização automática. O Windows pode pedir confirmação na primeira vez.'
+              : caminho === 'apk' && apk
+              ? `Aplicativo Android com voz e avisos · v${apk.versao} · ${formatarTamanho(apk.tamanho)}`
               : 'Abre em tela cheia, direto do ícone, como aplicativo.'}
           </p>
         </div>
         <Button size="md" className={styles.botao} icon={<Download size={15} />} onClick={instalar}>
-          {noWindows ? 'Baixar para Windows' : 'Instalar'}
+          {caminho === 'windows' ? 'Baixar para Windows' : caminho === 'apk' ? 'Baixar APK' : 'Instalar'}
         </Button>
         <button type="button" className={styles.fechar} onClick={dispensar} aria-label="Agora não">
           <X size={16} />
@@ -153,10 +167,31 @@ export function PwaDoPainel() {
         open={ajuda !== null}
         onOpenChange={(aberto) => (aberto ? undefined : setAjuda(null))}
         title="Instalar o Painel A2A"
-        description={ajuda === 'ios' ? 'No iPhone e no iPad, a instalação é pelo Safari.' : 'Pelo menu do navegador.'}
+        description={
+          ajuda === 'apk'
+            ? 'Aplicativo Android da Sintetica, fora da loja.'
+            : ajuda === 'ios'
+              ? 'No iPhone e no iPad, a instalação é pelo Safari.'
+              : 'Pelo menu do navegador.'
+        }
       >
         <ol className={styles.passos}>
-          {ajuda === 'ios' ? (
+          {ajuda === 'apk' && apk ? (
+            <>
+              <li>
+                <Download size={16} aria-hidden="true" />
+                <span>Toque em <strong>Baixar APK</strong> abaixo e abra o arquivo quando o download terminar.</span>
+              </li>
+              <li>
+                <ShieldCheck size={16} aria-hidden="true" />
+                <span>Na primeira vez o Android pede <strong>permitir a instalação de fontes desconhecidas</strong> para o navegador: libere e volte.</span>
+              </li>
+              <li>
+                <SquarePlus size={16} aria-hidden="true" />
+                <span>Toque em <strong>Instalar</strong>. Depois o app se atualiza sozinho (ou avisa pela notificação).</span>
+              </li>
+            </>
+          ) : ajuda === 'ios' ? (
             <>
               <li>
                 <Share size={16} aria-hidden="true" />
@@ -189,9 +224,20 @@ export function PwaDoPainel() {
           )}
         </ol>
         <div className={styles.acoesDoDialogo}>
-          <Button size="sm" variant="secondary" onClick={() => setAjuda(null)}>
-            Entendi
-          </Button>
+          {ajuda === 'apk' && apk ? (
+            <>
+              <Button size="sm" variant="secondary" onClick={() => setAjuda('manual')}>
+                Instalar pelo navegador (PWA)
+              </Button>
+              <Button size="sm" icon={<Download size={15} />} onClick={() => window.location.assign(apk.url)}>
+                Baixar APK
+              </Button>
+            </>
+          ) : (
+            <Button size="sm" variant="secondary" onClick={() => setAjuda(null)}>
+              Entendi
+            </Button>
+          )}
         </div>
       </Dialog>
     </>
