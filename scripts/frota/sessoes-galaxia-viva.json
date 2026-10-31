@@ -1,0 +1,104 @@
+[
+ {
+  "slug": "claude-code-gvi-controle",
+  "nome": "Galáxia viva | Controle",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_f0a33879-931f-4719-84d1-db42f44d7eff",
+  "estado": "busy",
+  "descricao": "Plano mestre da galáxia viva: divide as cinco frentes e junta tudo na main.",
+  "execucao": {
+   "id": "6b91e981-bbf1-581a-8896-d75c353fb650",
+   "resumo": "Plano mestre GVI publicado (9c0002f) e cinco chats abertos.",
+   "branch": null,
+   "versao": 1
+  }
+ },
+ {
+  "slug": "claude-code-gvi-motor-lod",
+  "nome": "Galáxia viva 1: motor de níveis de detalhe",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_0af2c921-3c94-4930-826f-b2bb930d288a",
+  "estado": "busy",
+  "descricao": "Estudo de renderização de jogo, contrato niveis-de-detalhe e carregador por nível para nenhum corpo borrar.",
+  "execucao": {
+   "id": "19edb284-1e6f-58aa-b91e-a1ae7d5fdeb3",
+   "resumo": "Começando: estudo de LOD, ladrilhos e cache; contrato primeiro.",
+   "branch": "gvi-motor-lod",
+   "versao": 1
+  }
+ },
+ {
+  "slug": "claude-code-gvi-projetos-dos-planetas",
+  "nome": "Galáxia viva 2: projetos dentro dos planetas",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_916f22c0-cf6d-4139-b673-818a6fef8d1b",
+  "estado": "busy",
+  "descricao": "Seções reais de cada planeta tiradas dos repositórios (Parcerias da K2CON; Admin, WebApp e Site do IOCUS) e execução marcada pela seção.",
+  "execucao": {
+   "id": "514f2f9d-8263-51d2-b293-cfc3a15214bd",
+   "resumo": "Começando: varredura dos repositórios dos clientes.",
+   "branch": "gvi-projetos-dos-planetas",
+   "versao": 1
+  }
+ },
+ {
+  "slug": "claude-code-gvi-agentes-em-acao",
+  "nome": "Galáxia viva 3: agentes agindo nos planetas",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_d2c765c7-757c-48a6-b29c-6729ffd022a0",
+  "estado": "busy",
+  "descricao": "Narrativa de gerente, worker, indústria e VM; agentes indo até a seção onde trabalham e indo embora no fim.",
+  "execucao": {
+   "id": "435f1231-b54c-535a-9f5d-f46ab870887b",
+   "resumo": "Começando: narrativa por camada e ligação com a execução real.",
+   "branch": "gvi-agentes-em-acao",
+   "versao": 1
+  }
+ },
+ {
+  "slug": "claude-code-gvi-fabrica-de-pecas",
+  "nome": "Galáxia viva 4: fábrica de peças 4K",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_1b049ad9-f3dd-4ef8-bd9c-aeefa9a3f666",
+  "estado": "busy",
+  "descricao": "Peças 4K coesas por ladrilho com Wan 2.2 no Colab, Oficina GPT, Gemini, Grok e Antigravity; upscaling e alfa.",
+  "execucao": {
+   "id": "a6bd0aa1-d4c3-5977-bf09-0421ced84c0a",
+   "resumo": "Começando: fila de peças e vistas gerais das estações dos projetos.",
+   "branch": "gvi-fabrica-de-pecas",
+   "versao": 1
+  }
+ },
+ {
+  "slug": "claude-code-gvi-maquina-viva",
+  "nome": "Galáxia viva 5: máquina viva na VPS",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_9e8cd630-0e1a-46fd-a761-37922b094c17",
+  "estado": "busy",
+  "descricao": "Serviço na VPS que percebe projeto novo, gera, corta e publica as peças e grava o manifesto sem deploy.",
+  "execucao": {
+   "id": "e32c048e-fff3-5d3f-b2ea-87359eb0685c",
+   "resumo": "Começando: desenho do ciclo e leitura da fila e do Spider.",
+   "branch": "gvi-maquina-viva",
+   "versao": 1
+  }
+ }
+]
