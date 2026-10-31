@@ -352,7 +352,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
       e.preventDefault();
       mexeuRef.current = true;
       const r = el.getBoundingClientRect();
-      const fator = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016));
+      const fator = Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0026));
       alvoCamRef.current = null;
       camRef.current = zoomEm(camRef.current, fator, { x: e.clientX - r.left, y: e.clientY - r.top }, r.width, r.height);
     };

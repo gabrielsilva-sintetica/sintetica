@@ -336,6 +336,8 @@ export function desenharMapa(ctx: CanvasRenderingContext2D, m: Mundo, aranhas: I
       const s = P(c.x, c.y);
       const r = c.r * z;
       if (nivelProjeto < 0.08 || r < 34) continue;
+      const dono = c.pai ? m.clusters.get(c.pai) : null;
+      if (dono && dono.filhos.length === 1 && dono.nome.toLowerCase() === c.nome.toLowerCase()) continue; // empresa de um projeto só com o mesmo nome: o nome da empresa basta
       marca(rotulo(ctx, ocupados, curto(c.nome, 28), s.x, s.y - r - 8, 12, 'rgba(210,222,238,0.97)'));
       if (r > 70) marca(rotulo(ctx, ocupados, `${c.abertas} abertas · ${c.emAndamento} em execução`, s.x, s.y - r + 8, 11, c.bloqueadas ? `rgba(${DANGER},0.95)` : 'rgba(150,196,255,0.9)', { peso: 500 }));
     }

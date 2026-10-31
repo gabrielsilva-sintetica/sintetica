@@ -186,7 +186,8 @@ export function montarMundo(e: EntradaDoMundo): Mundo {
   const nos = new Map<string, NoDoMapa>();
   if (e.teia) {
     const p = posicionar(e.teia.nos, e.teia.sol, L, L);
-    for (const n of p.values()) nos.set(n.id, { ...n, x: n.x - L / 2, y: n.y - L / 2, rm: n.r * 1.3 });
+    // as posições abrem 1,75× (as joias mantêm o tamanho): com 40 agentes a frota precisa de ar para cada nome ser legível
+    for (const n of p.values()) nos.set(n.id, { ...n, x: (n.x - L / 2) * 1.75, y: (n.y - L / 2) * 1.75, rm: n.r * 1.3 });
   }
   let raioDaFrota = 260;
   for (const n of nos.values()) raioDaFrota = Math.max(raioDaFrota, Math.hypot(n.x, n.y) + n.rm * 3.4);

@@ -57,7 +57,7 @@ describe('câmera', () => {
     expect(depois.y).toBeCloseTo(antes.y);
   });
   it('limita o zoom e arrasta no sentido do dedo', () => {
-    expect(zoomEm({ x: 0, y: 0, zoom: 9 }, 100, { x: 0, y: 0 }, w, h).zoom).toBe(10);
+    expect(zoomEm({ x: 0, y: 0, zoom: 5 }, 100, { x: 0, y: 0 }, w, h).zoom).toBe(6);
     expect(zoomEm({ x: 0, y: 0, zoom: 0.07 }, 0.001, { x: 0, y: 0 }, w, h).zoom).toBe(0.06);
     expect(arrastar({ x: 0, y: 0, zoom: 2 }, 100, 0).x).toBe(-50);
   });

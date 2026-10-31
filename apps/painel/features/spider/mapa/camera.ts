@@ -22,7 +22,7 @@ export interface Caixa {
 }
 
 export const ZOOM_MIN = 0.06;
-export const ZOOM_MAX = 10;
+export const ZOOM_MAX = 6;
 
 export const limitarZoom = (z: number, min = ZOOM_MIN, max = ZOOM_MAX) => Math.min(max, Math.max(min, z));
 
