@@ -23,7 +23,7 @@ from google.genai import types
 RAIZ = pathlib.Path(__file__).resolve().parents[2]
 MANIFESTO = RAIZ / 'apps' / 'painel' / 'lib' / 'vozes-geradas.json'
 BUCKET = 'vozes'
-MODELO = 'gemini-2.5-flash-preview-tts'
+MODELO = 'gemini-3.8-flash-tts'  # o 2.5 esgota a cota gratuita; o 3.8 tem a própria
 
 COMANDANTE = ('Charon', 'Say calmly and clearly, like a starship commander announcing arrival, low and warm voice, unhurried')
 ANUNCIADOR = ('Algenib', 'Say like a deep, gravelly arcade fighting game announcer, dramatic and punchy')
