@@ -57,3 +57,8 @@ Feito até aqui (2026-10-30):
 - Problema achado e corrigido: pooler do Supabase (pool_size 15, modo sessão) estourou com duas APIs. API da VPS passou para conexão direta + `PAINEL_DB_POOL=12` (branch feat/db-pool-env, push feito, sem merge). 0 erros depois.
 - NÃO conferido: login e telas pelo navegador depois do corte (não usei a senha do painel). Conferir abrindo https://sintetica-painel-olive.vercel.app.
 - Próximo ato: fila de pedidos painel -> VPS (Distilla, Edwin, Spider com repositório) e mesclar feat/db-pool-env.
+
+## Conferência no navegador (2026-10-30, 22h50) — feita com o Gabriel logado
+- https://sintetica-painel-olive.vercel.app: galáxia (frota ao vivo), Carteira (5 clientes) e Central de Comando (US$ 32,31 no dia, 31/65 agentes conectados) carregaram com dados reais, "Ao vivo" aceso.
+- painel-api da VPS: 0 erros em 10 min; conexões chegando pelo HTTPS da VPS.
+- Não testado: envio de mensagem no chat do Vega (gasta API) e demais telas.
