@@ -100,8 +100,8 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 
 ### Workers
 - **DeepSeek** (`deepseek_web`, Google pessoal do Gabriel): o primeiro destino de texto.
-- **Gemini** (`gemini_web`), **ChatGPT** (`chatgpt_web`, `gpt-pessoal`), **Grok** (`grok_web`) e **Claude** (`claude_web`): cada um na sua faixa.
-- **Origin** (`origin_web`, provedor `cursor`): repositório pontual pelo navegador.
+- **Gemini** (`gemini_web`), **ChatGPT** (`chatgpt_web`, `gpt-pessoal`), **Grok** (`grok_web`; conta `grok-2` da Sintetica primeiro, 4x de uso; `grok-1` de reserva) e **Claude** (`claude_web`): cada um na sua faixa.
+- **Origin** (`origin_web`, provedor `cursor`): repositório pontual pelo navegador (conta `cursor-2` da Sintetica primeiro; `cursor-1` de reserva).
 - **Candidatos:** Kimi (documentos longos e pesquisa), Qwen Chat (multiuso, inclusive imagem), GLM do z.ai (código e artefatos) e Doubao (imagem rápida), todos com chat web gratuito. Já se usam onde for possível (pedido do Gabriel); o status diz só se o Grok Machine já criou a conta e testou.
 - **Workers extras, o tempo inteiro.** Os gratuitos (DeepSeek, Kimi, Qwen, GLM e Doubao) servem para:
   - elementos gráficos básicos;

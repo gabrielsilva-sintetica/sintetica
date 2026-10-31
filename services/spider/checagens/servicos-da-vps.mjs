@@ -4,7 +4,7 @@ import { rodar } from '../src/util.mjs';
 
 export const nome = 'servicos-da-vps';
 const SERVICOS = ['painel-api', 'painel-agente', 'diretor-vps'];
-const TIMERS = ['atualizar-repos.timer', 'backup-drive.timer', 'memoria-indexar.timer', 'varredura-saude.timer'];
+const TIMERS = ['atualizar-repos.timer', 'backup-drive.timer', 'memoria-indexar.timer', 'varredura-saude.timer', 'maquina-viva.timer'];
 
 /** Parte pura: o texto de `systemctl --user is-active a b c` (um estado por linha) → achados. */
 export function interpretar(unidades, saida) {

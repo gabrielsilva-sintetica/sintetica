@@ -398,4 +398,13 @@ test('repo-pelo-cursor: avisa só quando a leitura direta passa do Cloud Cursor'
   assert.equal(a.gravidade, 'aviso');
   assert.match(a.detalhe, /7 vez\(es\) \(2 conversa/);
   assert.deepEqual(await checar({ rpc: async () => { throw new Error('sem função'); } }), []);
+
+import { avaliar as avaliarMaquinaViva } from '../checagens/maquina-viva.mjs';
+
+test('maquina-viva: ciclo parado, corpo com erro e corpo sem família viram achados; ciclo recente e limpo, nada', () => {
+  const agora = Date.parse('2026-10-31T20:00:00Z');
+  assert.deepEqual(avaliarMaquinaViva({ ultimoCiclo: '2026-10-31T19:40:00Z', feitos: [{ corpo: 'secoes/k2con--parceiros', ok: true }] }, agora), []);
+  const a = avaliarMaquinaViva({ ultimoCiclo: '2026-10-31T05:00:00Z', feitos: [{ corpo: 'secoes/iocus--admin', ok: false, erro: 'fábrica tudo: x' }], semFamilia: ['pecas/planeta-novo (planeta)'] }, agora);
+  assert.deepEqual(a.map((x) => x.alvo), ['maquina-viva', 'secoes/iocus--admin', 'fabrica-de-pecas']);
+  assert.deepEqual(avaliarMaquinaViva(null), []);
 });

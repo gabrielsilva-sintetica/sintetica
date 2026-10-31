@@ -7,6 +7,7 @@
 import React, { useContext, useEffect, useId, useState } from 'react';
 import { hash, type Planeta } from './galaxia';
 import { NivelDeDetalheContexto, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
+import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
 import estilos from './galaxia.module.css';
 
 /** Quantas texturas de superfície existem (superficie-1..N.webp). */
@@ -181,7 +182,11 @@ export function SuperficieDoPlaneta({
       <g clipPath={`url(#sup-${id})`}>
         {/* base e camadas giram juntas; de perto a rotação pausa (o chão escorregaria e a camada viraria bitmap esticado) */}
         <g className={estilos.superficieImagem} style={diametro >= SUPERFICIE_HD ? { animationPlayState: 'paused' } : undefined}>
-          <image href={arquivoDaSuperficie(p.chave, diametro)} x={-lado / 2} y={-lado / 2} width={lado} height={lado} preserveAspectRatio="xMidYMid slice" />
+          {/* a base pela pirâmide (superficies/<textura>): quando a fábrica publicar níveis de 4096 px ou mais, eles entram
+              aqui sem código; as camadas de detalhe abaixo continuam depois do último nível */}
+          <CorpoEmNiveis corpo={`superficies/${texturaDoPlaneta(p.chave)}`} x={-lado / 2} y={-lado / 2} largura={lado} limita={false}>
+            <image href={arquivoDaSuperficie(p.chave, diametro)} x={-lado / 2} y={-lado / 2} width={lado} height={lado} preserveAspectRatio="xMidYMid slice" />
+          </CorpoEmNiveis>
           {camadas.map((c) => {
             const t = lado / c.ladrilhos;
             const href = ladrilhoDaCamada(p.chave, c);

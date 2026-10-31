@@ -158,6 +158,14 @@ O `spider_ciclo` roda dentro da `painel-api` que tem o agendador ligado. Fly: `f
 ### 7.4 Mudar uma função SQL de produção com prova antes (mesma memória)
 Medir o efeito dentro de transação desfeita na VPS: arquivo `.sql` com `begin; \i /tmp/m.sql; select ...; rollback;` e `psql "$PAINEL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f` (variável em `~/.sintetica/vps-db-direta.env`). Deu o número antes e depois (ruído de `ritual_sem_md_de_execucao`: 6 → 0) sem gravar nada. Aplicar de verdade é o `supabase db push --db-url`, que o modo automático pode negar: pedir o sim do Gabriel com o comando pronto.
 
+### 7.6 Máquina viva da galáxia: corpo novo sem deploy (memória `2026-10-31--claude-code--maquina-viva-galaxia.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Ver o que falta | na VPS: `node /srv/sintetica/sintetica/services/maquina-viva/bin/maquina-viva.mjs plano` (projetos, seções, índice `galaxia-lod`, registro `painel.galaxia_pecas`) | sem fonte de seções, o plano sai vazio com o aviso "nenhuma fonte configurada" |
+| Testar a linha sem IA (L7) | `maquina-viva teste-sem-modelo`: vista pronta, Real-ESRGAN, alfa, pirâmide publicada e conferida, depois apaga os próprios dados | `ingest_event` devolve `agente_desconhecido` se o evento sai antes do `upsert_hosted_agent` (corrigido em `frota.mjs`) |
+| Um corpo agora | `maquina-viva ciclo --so secoes/<projeto>--<secao>` | o ciclo só percebe (`esperandoLinha` no estado.json) enquanto `fabrica.py` ou `piramide.py` não estão no checkout |
+| Auditar | checagem `maquina-viva.mjs` (ciclo parado há mais de 10 h, corpo com erro, corpo sem família); timer em `servicos-da-vps.mjs`; capacidade `pecas-da-galaxia` | várias ampliações do Real-ESRGAN ao mesmo tempo deixam a carga em 27 nos 8 núcleos: uma por vez |
+
 ### 7.5 Conferir uma branch do painel com dado real, sem compilar no computador do Gabriel (memória `2026-10-31--claude-code--galaxia-posicoes-conexoes.md`)
 | Passo | Como | Falha conhecida |
 |---|---|---|
@@ -299,3 +307,9 @@ Kit: `agentes/distilla/toolkits/remodelagem-pela-vps/` (orquestrador bash + brie
 | Provar função | chat Bancada: Supabase e backend locais com semente, Playwright em todas as rotas, `antes` × `depois` | `seed.sql` pode estar quebrado nas migrations novas: cópia corrigida fora do Git |
 | Conferir e entregar | revisar a tela (túnel `-L` + `next dev` na worktree) e o relatório da bancada; push só da branch; link do preview (status do commit no GitHub) | preview da Vercel de time responde 302 (proteção): o dono entra com a conta dele |
 
+
+### 7.x Zoom profundo sem borrar: pirâmide de ladrilhos por corpo (memória `2026-10-31--claude-code--gvi-motor-lod.md`)
+- **Problema:** peça de 512 a 1024 px numa câmera de 400x fica esticada dezenas de vezes. Nenhuma peça maior resolve sozinha (uma estação nítida no zoom máximo teria 73.000 px).
+- **Receita (dos jogos e mapas):** pirâmide quadtree de ladrilhos de 512 px por corpo (`<corpo>/<versao>/<z>/<x>-<y>.webp`, versão na pasta = cache imutável), manifesto por corpo e índice num bucket público (a tela lê sem deploy), ladrilho que falta coberto pelo ancestral pronto, fila pelo centro da tela, LRU com orçamento e Cache API como disco. E **limite de zoom pela peça**: o corpo grande na vista que esgotou a pirâmide segura a câmera; é ali que entra o portal ou o pedido de pedaço 4K à fábrica.
+- **Armadilhas:** o Storage do Supabase responde `Cache-Control: private, no-cache` mesmo com o cabeçalho no envio, então o disco tem de ser a Cache API; o limite "só o corpo do centro" falha com zoom sob o ponteiro (o corpo cresce fora do meio), vale "qualquer corpo grande na vista"; o corpo tem de buscar o manifesto bem antes de precisar (uma rodada de roda dá ~5x), inclusive enquanto ainda toca o loop em vídeo.
+- **Código:** `apps/painel/features/agentes/frota/lod/`; cortador `scripts/pecas/piramide.py` (`cortar`, `enxertar`, `publicar`, `catalogo`).

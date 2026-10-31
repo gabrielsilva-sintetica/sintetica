@@ -37,6 +37,8 @@ Cada agente operado é registrado no painel com o bot como pai. O **Cobaia** (`g
 
 Peça ao bot de tarefa para abri-los. Cada chat aberto vira um agente da frota (`claude_web`, `chatgpt_web`, `gemini_web`, `grok_web`, `deepseek_web`).
 
+**Grok como worker: conta `grok-2` primeiro** (pedido do Gabriel, 31/10/2026). É o Grok da Sintetica Solutions (`gabrielsilva@sinteticasolutions.com.br`, 4x de uso), logado no perfil "Your Chrome"; serve ao Grok na web, ao Grok Bot e ao Cursor (`cursor-2`). A `grok-1` (SuperGrok do Gabriel) fica de reserva. Ao registrar o worker: `--conta grok-2`.
+
 ## 2. O fluxo de uma tarefa nova (ordem fixa)
 1. **VEGA Chat**, só se faltar informação: `pedir_ao_bot_central` com `role = vega_chat` e uma pergunta fechada.
 2. **Grok Machine**, só se faltar preparo: `role = machine` com a lista do que instalar, atualizar, religar ou gravar.
