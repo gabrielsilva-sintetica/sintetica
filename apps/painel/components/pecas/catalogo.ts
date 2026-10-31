@@ -6,7 +6,7 @@
 // movimento reduzido, a imagem parada aparece no lugar.
 
 export type Gerador = 'gpt' | 'gemini' | 'grok' | 'antigravity';
-export type GeradorDeLoop = 'grok-imagine' | 'veo';
+export type GeradorDeLoop = 'grok-imagine' | 'veo' | 'wan';
 export type Marca = 'monograma' | 'mascara' | 'corte';
 
 export interface PecaVisual {
@@ -127,7 +127,9 @@ export const PECAS = {
     id: 'fundicao',
     descricao: 'Indústria de GPU (Colab, Kaggle, Lightning, Modal): fundição orbital com o cadinho âmbar no núcleo, radiadores em leque e a placa lisa onde a logo da ferramenta é gravada',
     imagem: `${G}/fundicao.webp`,
+    loop: `${G}/fundicao-loop.webm`,
     geradoPor: 'gpt',
+    loopPor: 'wan',
     marcas: ['corte'],
     placa: { cx: 0.805, cy: 0.566, r: 0.058 },
   },
