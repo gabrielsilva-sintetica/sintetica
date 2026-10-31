@@ -48,3 +48,4 @@ Início 31/10/2026. Chat de controle desta frente: o chat da galáxia (polimento
 - [ ] 3 agentes-em-acao
 - [ ] 4 fabrica-de-pecas
 - [ ] 5 maquina-viva
+- [x] 6 spiders-na-galaxia: módulo comum `features/spider/aranhas/` (mapa e galáxia com as mesmas aranhas), uma aranha por caso aberto com desenho por programa e interação no corpo (inspecionar, soldar, tecer, capturar), fio de teia da estação até o alvo e recolhido quando o caso fecha, ronda e rádio; peças 4K pedidas à fábrica; conferido em 1440 e 375 (`GVI-spiders-na-galaxia--MD_EXECUCAO.md`)

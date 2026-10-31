@@ -1,0 +1,329 @@
+/* As aranhas do Spider na galáxia (AranhasDaGalaxia.tsx). Prata-aço frio do Spider (#aeb9ca, fio #eaf3ff); a cor da ação
+   (inspecionar azul-gelo, soldar âmbar, tecer branco-fio, capturar vermelho) só na luz, no núcleo e no gesto. */
+.camada {
+  transition: opacity 0.4s ease;
+}
+.apagada {
+  opacity: 0.25;
+}
+
+/* o fio de teia: vetor, largura fixa na tela (non-scaling-stroke), nítido em qualquer zoom */
+.fio,
+.fioDaRonda {
+  fill: none;
+  stroke: #eaf3ff;
+  stroke-width: 0.9px;
+  stroke-linecap: round;
+  opacity: 0.62;
+}
+.fioBrilho {
+  fill: none;
+  stroke: rgba(174, 185, 202, 0.12);
+  stroke-width: 3px;
+  stroke-linecap: round;
+}
+.daCaso[data-gravidade='alerta'] .fio {
+  stroke: #fca5a5;
+}
+.daCaso[data-fase='subindo'] .fio {
+  opacity: 0.55;
+}
+.fioDaRonda {
+  stroke-dasharray: 3 4;
+  opacity: 0.55;
+}
+.radio {
+  fill: #fff;
+  filter: drop-shadow(0 0 3px #eaf3ff);
+}
+
+.daCaso,
+.ronda {
+  cursor: pointer;
+}
+.daCaso:focus-visible {
+  outline: none;
+}
+.daCaso:focus-visible .fio {
+  stroke-width: 2.2px;
+}
+
+/* a aranha */
+.perna {
+  transform-box: view-box;
+}
+.osso {
+  fill: none;
+  stroke: #6b7686;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.filete {
+  fill: none;
+  stroke: #dfe7f2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+.junta {
+  fill: #232a35;
+  stroke: #aeb9ca;
+}
+.pernas[data-pose='andando'] .perna {
+  animation: passo 0.42s ease-in-out infinite alternate;
+  animation-delay: calc((var(--i) + (var(--s) + 1) * 0.5) * -0.105s);
+}
+.pernas[data-pose='tecendo-em-casa'] .perna {
+  animation: passo 2.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.6s);
+}
+.pernas:is([data-pose='soldar'], [data-pose='tecer']) .perna {
+  animation: passo 0.9s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.22s);
+}
+.pernas:is([data-pose='inspecionar'], [data-pose='capturar']) .perna {
+  animation: passo 1.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.4s);
+}
+@keyframes passo {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+.abdomen {
+  fill: #5d6777;
+  stroke: #d7e0ec;
+  stroke-width: 0.04;
+}
+.torax {
+  fill: #8893a5;
+  stroke: #eaf3ff;
+  stroke-width: 0.04;
+}
+.nucleo {
+  animation: nucleo 1.8s ease-in-out infinite;
+}
+@keyframes nucleo {
+  50% {
+    opacity: 0.45;
+  }
+}
+.pontoDeLonge {
+  fill: var(--cor);
+  stroke: #eaf3ff;
+  stroke-width: 0.8px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* a ação no corpo */
+.luz {
+  fill: var(--cor);
+  opacity: 0.1;
+  animation: luz 2.4s ease-in-out infinite;
+}
+@keyframes luz {
+  50% {
+    opacity: 0.2;
+  }
+}
+.varredura {
+  fill: none;
+  stroke: var(--cor);
+  stroke-width: 1.4px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 0.32 0.68;
+  animation: gira 2.2s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.contra {
+  animation-direction: reverse;
+  animation-duration: 3.4s;
+  opacity: 0.6;
+}
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.teia line,
+.espiral,
+.casulo ellipse {
+  fill: none;
+  stroke: #eaf3ff;
+  stroke-width: 0.9px;
+  opacity: 0.75;
+}
+.espiral {
+  stroke-dasharray: 1 1;
+  animation: tece 4s linear infinite;
+}
+@keyframes tece {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.erro {
+  fill: #f87171;
+  filter: drop-shadow(0 0 2px #f87171);
+}
+.casulo {
+  animation: aperta 1.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes aperta {
+  50% {
+    transform: scale(0.8);
+  }
+}
+.arco {
+  fill: #fff7e0;
+  filter: drop-shadow(0 0 3px #ffcf70);
+  animation: nucleo 0.18s steps(2) infinite;
+}
+.faisca {
+  fill: #fff3c4;
+  animation: faisca 0.9s ease-out infinite;
+  animation-delay: var(--t);
+}
+@keyframes faisca {
+  from {
+    transform: rotate(var(--a)) translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateX(var(--d));
+    opacity: 0;
+  }
+}
+
+/* a teia da estação de perto */
+.teiaDaEstacao line,
+.teiaDaEstacao circle:not(.casoNaTeia) {
+  fill: none;
+  stroke: rgba(234, 243, 255, 0.35);
+  stroke-width: 0.8px;
+}
+.casoNaTeia {
+  fill: #a5d6ff;
+  filter: drop-shadow(0 0 2px currentColor);
+}
+.casoNaTeia[data-gravidade='alerta'] {
+  fill: #f87171;
+}
+.casoNaTeia[data-gravidade='info'] {
+  fill: #eaf3ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perna,
+  .nucleo,
+  .luz,
+  .varredura,
+  .espiral,
+  .casulo,
+  .arco,
+  .faisca {
+    animation: none;
+  }
+}
+
+/* ---- a interação no corpo (aranhas-gestos.ts) ---- */
+.lente {
+  fill: var(--cor);
+  opacity: 0.16;
+}
+.varreduraNaLente {
+  fill: none;
+  stroke: var(--cor);
+  stroke-width: 1.6px;
+  opacity: 0.9;
+}
+/* a costura: quente (âmbar, brilhando) enquanto o maçarico passa, esfriando para o aço (--frio de 0 a 1) */
+.costura {
+  fill: none;
+  stroke: color-mix(in srgb, #ffcf70 calc((1 - var(--frio)) * 100%), #aeb9ca);
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+}
+.feixeDoMacarico {
+  stroke: #fff7e0;
+  stroke-width: 1.6px;
+  animation: nucleo 0.12s steps(2) infinite;
+}
+.fioTecido {
+  fill: none;
+  stroke: #eaf3ff;
+  stroke-width: 0.9px;
+  opacity: 0.7;
+  stroke-dasharray: 5 2;
+}
+.bicho {
+  animation: treme 0.18s steps(2) infinite;
+}
+@keyframes treme {
+  50% {
+    transform: translate(0.6px, -0.4px);
+  }
+}
+.perninha {
+  stroke: #f87171;
+  stroke-width: 1px;
+}
+.casuloFio {
+  fill: rgba(234, 243, 255, 0.08);
+  stroke: #eaf3ff;
+  stroke-width: 0.8px;
+}
+
+/* ---- o equipamento de cada programa ---- */
+.antena {
+  animation: antena 3s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes antena {
+  50% {
+    transform: rotate(25deg);
+  }
+}
+.presa {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.equipamento[data-pose='capturar'] .presa {
+  animation: morde 0.35s ease-in-out infinite alternate;
+}
+.equipamento[data-pose='capturar'] .presaDireita {
+  animation-direction: alternate-reverse;
+}
+@keyframes morde {
+  to {
+    transform: rotate(18deg);
+  }
+}
+.chama {
+  animation: nucleo 0.1s steps(2) infinite;
+}
+.anelDoCiclo {
+  animation: gira 6s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .feixeDoMacarico,
+  .bicho,
+  .antena,
+  .presa,
+  .chama,
+  .anelDoCiclo {
+    animation: none;
+  }
+}

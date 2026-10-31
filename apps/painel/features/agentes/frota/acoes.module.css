@@ -259,3 +259,30 @@
     opacity: 0;
   }
 }
+
+/* ---- rastro (rastros.ts): quem esteve na seção. A pegada no chão e, de perto, a nave apagada com a trilha de saída;
+   a opacidade vem da idade (inline). O foco (mouse, toque) diz quem foi e o que mudou pelo <title>. */
+.pegada {
+  filter: blur(1.5px);
+}
+.rastro {
+  pointer-events: visiblePainted;
+  cursor: help;
+  transition: opacity 0.6s ease;
+}
+.rastro:hover {
+  opacity: 1 !important;
+}
+.rastro .sprite {
+  filter: grayscale(0.55) drop-shadow(0 0 2px rgba(0, 0, 0, 0.6));
+}
+.trilhaDoRastro {
+  stroke-opacity: 0.55;
+}
+.halo {
+  opacity: 0.18;
+}
+.focavel {
+  pointer-events: visiblePainted;
+  cursor: help;
+}

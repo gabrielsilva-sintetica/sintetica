@@ -51,6 +51,10 @@ import { useManualDeBordo } from '../../../lib/camadas';
 import { EstacaoDoSpider, FiosDaTeia, type AlvoDoFio } from '../../../components/spider/EstacaoDoSpider';
 import { JanelaDaTeia } from '../../../components/spider/JanelaDaTeia';
 import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
+import { useCasosDoSpider } from '../../spider/aranhas/useCasosDoSpider';
+import { tripulacao, type AranhaDoCaso } from '../../spider/aranhas/casos';
+import { AranhasDaGalaxia, type DestinoDaAranha } from './AranhasDaGalaxia';
+import { viajar } from '../../../lib/viagem';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
 const OCUPA = 0.84;
@@ -981,7 +985,83 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       ...(s.especialistas ?? []).filter((e) => e.slug !== 'spider').map((e) => ({ id: `esp-${e.slug}`, x: e.x, y: e.y, preso: temPreso(e.luas) })),
     ];
   }, [spiderNoCinturao, teiaDoSpider, s]);
-  const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
+  // as aranhas do Spider (frente 6 da galáxia viva): uma por caso aberto, pelo módulo comum que o mapa da /spider também usa
+  const casosDoSpider = useCasosDoSpider(true);
+  const planetaPorChaveDaGalaxia = useMemo(() => new Map(s.planetas.map((p) => [p.chave, p])), [s.planetas]);
+  const corpoDoAgenteNaGalaxia = useMemo(() => {
+    const m = new Map<string, { x: number; y: number; r: number; nome: string; projeto: Planeta | null }>();
+    const pendura = (luas: Lua[], corpo: { x: number; y: number; tamanho: number; nome: string }, projeto: Planeta | null) => {
+      for (const l of todosOsCorpos(luas)) if (!m.has(l.a.slug)) m.set(l.a.slug, { x: corpo.x, y: corpo.y, r: corpo.tamanho / 2, nome: corpo.nome, projeto });
+    };
+    for (const c of s.comandos) {
+      m.set(c.a.slug, { x: c.x, y: c.y, r: c.tamanho / 2, nome: c.a.nome, projeto: null });
+      pendura(c.luas, { ...c, nome: c.a.nome }, null);
+    }
+    for (const p of s.planetas) pendura(p.luas, p, p);
+    for (const e of s.especialistas ?? []) {
+      if (!m.has(e.slug)) m.set(e.slug, { x: e.x, y: e.y, r: e.tamanho / 2, nome: e.nome, projeto: null });
+      pendura(e.luas, e, null);
+    }
+    if (s.sede) pendura(s.sede.luas, s.sede, null);
+    return m;
+  }, [s]);
+  const tripulacaoDoSpider = useMemo(
+    () =>
+      tripulacao(casosDoSpider, {
+        agentes: new Set([...corpoDoAgenteNaGalaxia.keys()]),
+        projetos: new Set(s.planetas.map((p) => p.chave)),
+        servicos: new Set(SERVICOS.map((sv) => sv.id)),
+      }),
+    [casosDoSpider, corpoDoAgenteNaGalaxia, s.planetas],
+  );
+  // a borda que se vê: a arte de cada corpo ocupa ~80% da caixa dela (o resto é halo e folga); a aranha pousa nessa borda
+  const BORDA_DA_PECA = 0.8;
+  const destinoDaAranha = useCallback(
+    (a: AranhaDoCaso): DestinoDaAranha | null => {
+      const visto = (d: DestinoDaAranha): DestinoDaAranha => ({ ...d, r: d.r * BORDA_DA_PECA });
+      const naSecao = (p: Planeta, secao: string | null) => {
+        const b = secao ? (p.secoes ?? []).find((x) => x.s.slug === secao || x.s.slug.endsWith(`/${secao}`)) : undefined;
+        return b ? { x: p.x + b.x, y: p.y + b.y, r: Math.max(8, b.tamanho / 2), nome: `${p.nome} · ${b.s.nome}` } : visto({ x: p.x, y: p.y, r: p.tamanho / 2, nome: p.nome });
+      };
+      const alvo = a.alvo;
+      if (alvo.tipo === 'agente') {
+        const c = corpoDoAgenteNaGalaxia.get(alvo.slug);
+        if (!c) return null;
+        // o agente age numa seção agora (execução real, hook da frente 3): a aranha desce até essa seção
+        const ac = acoes.get(alvo.slug);
+        const p = ac ? planetaPorChaveDaGalaxia.get(ac.projeto) : c.projeto;
+        if (ac && p) return naSecao(p, ac.secao);
+        return visto({ x: c.x, y: c.y, r: c.r, nome: c.nome });
+      }
+      if (alvo.tipo === 'projeto') {
+        const p = planetaPorChaveDaGalaxia.get(alvo.slug);
+        return p ? naSecao(p, alvo.secao) : null;
+      }
+      if (alvo.tipo === 'servico' && s.sede) {
+        const sv = posicaoDosServicos(s.sede).find((x) => x.servico.id === alvo.id);
+        return sv ? visto({ x: sv.x, y: sv.y, r: TAMANHO_DO_SERVICO / 2, nome: sv.servico.nome }) : null;
+      }
+      if (alvo.tipo === 'sede' && s.sede) return visto({ x: s.sede.x, y: s.sede.y, r: s.sede.tamanho / 2, nome: s.sede.nome });
+      return visto({ x: CX, y: CY, r: 95, nome: 'Vega' });
+    },
+    [corpoDoAgenteNaGalaxia, acoes, planetaPorChaveDaGalaxia, s, CX, CY],
+  );
+  const corposDaRonda = useMemo(
+    () => [
+      ...s.comandos.map((c) => ({ id: c.a.nome, x: c.x, y: c.y, r: c.tamanho / 2 })),
+      ...s.planetas.map((p) => ({ id: p.nome, x: p.x, y: p.y, r: p.tamanho / 2 })),
+      ...(s.sede ? [{ id: s.sede.nome, x: s.sede.x, y: s.sede.y, r: s.sede.tamanho / 2 }] : []),
+      ...(s.especialistas ?? []).filter((e) => e.slug !== 'spider').map((e) => ({ id: e.nome, x: e.x, y: e.y, r: e.tamanho / 2 })),
+    ],
+    [s],
+  );
+  const rondaDoSpiderEm = teiaDoSpider?.ronda?.em ? Date.parse(teiaDoSpider.ronda.em) : null;
+  const abrirAranhaNoMapa = useCallback((a: AranhaDoCaso | null) => {
+    tocarSom('spiderEscolher');
+    const foco = a && (a.alvo.tipo === 'agente' || a.alvo.tipo === 'projeto') ? a.alvo.slug : 'spider';
+    void viajar({ de: 'galaxia', para: 'spider', foco });
+  }, []);
+  const planetaPorChave =useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
   // as rotas de doca a doca (rotas.ts): estações do Vega e sede até o porto orbital de cada planeta com tráfego
   const { rotas, portos, emissores } = useMemo(() => {
     const emissores: Emissor[] = s.estacoes.map((e) => ({ id: e.id, x: e.x, y: e.y, raio: 36, destinos: e.destinos }));
@@ -1759,7 +1839,7 @@ ${e.porque}`}</title>
                     narrativa={e.narrativa}
                     estado={estadoDoSpider}
                     apagado={foco !== null}
-                    aoAbrir={() => setTeiaAberta(true)}
+                    aoAbrir={() => abrirAranhaNoMapa(null)}
                     aoSobrevoar={() => vozDoCorpo('spider', 'spiderPairar')}
                     aoSair={sairDaVoz}
                   />
@@ -1808,6 +1888,21 @@ ${e.porque}`}</title>
                   acoes={acoesPorProjeto.get(p.chave)}
                 />
               ))}
+
+              {/* As aranhas do Spider: da estação, pelo fio de teia, até o corpo de cada caso aberto; a ronda e a casa delas */}
+              {spiderNoCinturao ? (
+                <g className={estilos.camadaTeia}>
+                  <AranhasDaGalaxia
+                    estacao={spiderNoCinturao}
+                    trip={tripulacaoDoSpider}
+                    destino={destinoDaAranha}
+                    corposDaRonda={corposDaRonda}
+                    rondaEm={rondaDoSpiderEm}
+                    apagado={foco !== null}
+                    aoAbrir={abrirAranhaNoMapa}
+                  />
+                </g>
+              ) : null}
 
               {/* A rota de cada especialista até o planeta onde a execução dele age (Distilla → IOCUS) */}
               <RotasDosEspecialistas acoes={acoes} especialistas={s.especialistas} planetas={s.planetas} />

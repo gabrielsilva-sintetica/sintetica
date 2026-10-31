@@ -1,0 +1,10 @@
+[Unit]
+Description=Rastro das seções da galáxia a cada 5 min (o próximo só começa quando o anterior termina)
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -18,6 +18,7 @@ import type { CasoDoSpider, LogsDoSpider } from '../api';
 import { aproximar, arrastar, enquadrar, paraMundo, paraTela, zoomEm, ZOOM_MAX, ZOOM_MIN, type Camera } from './camera';
 import { despachar, passoDaAranha, reconciliar, tarefasDoAgente, type Aranha, type Faisca } from './aranhas';
 import { diferencas, falaDaObra } from './mudancas';
+import { VERBO_DA_ACAO } from '../aranhas/casos';
 import { PECAS_DOS_NOS, imagemDaPeca, pecasDosNos, planetaDoCluster } from './narrativa';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 import { criarJoiaEmCodigo, definirFontes, desenharMapa, tamanhoDaAranha, type Camadas, type DetalheDoNo, type ObraEmCurso, type Pulso, type Sprites } from './desenho';
@@ -239,8 +240,8 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
     for (const [k, o] of obrasRef.current) if (agora - o.t0 > o.dur + 2) obrasRef.current.delete(k);
     const ocupadas = new Set<string>();
     for (const mu of mudancas) {
-      const de = mu.tipo === 'tarefa' ? COR_DA_TAREFA[mu.de] : mu.de === 'preso' ? '#f87171' : '#67e8f9';
-      const para = mu.tipo === 'tarefa' ? COR_DA_TAREFA[mu.para] : mu.para === 'preso' ? '#f87171' : '#67e8f9';
+      const de = mu.tipo === 'tarefa' ? COR_DA_TAREFA[mu.de as keyof typeof COR_DA_TAREFA] : mu.de === 'preso' ? '#f87171' : '#67e8f9';
+      const para = mu.tipo === 'tarefa' ? COR_DA_TAREFA[mu.para as keyof typeof COR_DA_TAREFA] : mu.para === 'preso' ? '#f87171' : '#67e8f9';
       obrasRef.current.set(`${mu.tipo}:${mu.id}`, { t0: agora, dur: 9, de, para });
       const todas = [...aranhasRef.current.values()];
       const dona = mu.tipo === 'tarefa' && mu.responsavel ? todas.find((a) => a.slug === mu.responsavel && !ocupadas.has(a.id)) : undefined;
@@ -1087,7 +1088,9 @@ function Inspetor({
     const no = alvo.tipo === 'no' ? mundo.nos.get(alvo.id) : mundo.nos.get(alvo.id);
     const slug = ar?.mestre ? 'spider' : (no?.slug ?? ar?.slug ?? '');
     titulo = ar?.mestre ? 'Spider' : (no?.nome ?? ar?.nome ?? '');
-    sub = ar ? (ar.mestre ? 'Aranha mestre · ronda onde há caso aberto' : `Aranha de ${no?.camada ?? ar.camada}`) : `Agente · ${no?.camada}`;
+    sub = ar ? (ar.mestre ? 'Aranha mestre · ronda onde há caso aberto' : ar.caso ? `Aranha do Spider · ${VERBO_DA_ACAO[ar.acao ?? 'inspecionar']} · caso ${ar.caso.gravidade}` : `Aranha de ${no?.camada ?? ar.camada}`) : `Agente · ${no?.camada}`;
+    // a aranha de caso fora da estação: "Ver na galáxia" leva ao corpo onde ela age lá (o mesmo caso, a mesma aranha)
+    const alvoDoCasoNaGalaxia = ar?.caso && !ar.encerrada ? (ar.caso.alvo.tipo === 'agente' || ar.caso.alvo.tipo === 'projeto' ? ar.caso.alvo.slug : 'spider') : null;
     const minhas = slug && slug !== 'spider' ? tarefasDoAgente(mundo, slug) : [];
     const ag = frota?.agentes.find((a) => a.slug === slug);
     const ra = transmissoes.find((t) => t.t.falas.some((f) => f.quem.slug === slug));
@@ -1174,7 +1177,14 @@ function Inspetor({
               Falar com ele
             </button>
           ) : null}
-          <button type="button" onClick={() => naGalaxia(ag?.projeto?.slug ?? null, slug ? (`agente:${slug}` as ChaveDeDado) : undefined)}>
+          <button
+            type="button"
+            onClick={() =>
+              alvoDoCasoNaGalaxia
+                ? naGalaxia(alvoDoCasoNaGalaxia, ar?.caso?.alvo.tipo === 'projeto' ? (`projeto:${alvoDoCasoNaGalaxia}` as ChaveDeDado) : (`agente:${alvoDoCasoNaGalaxia}` as ChaveDeDado))
+                : naGalaxia(ag?.projeto?.slug ?? null, slug ? (`agente:${slug}` as ChaveDeDado) : undefined)
+            }
+          >
             Ver na galáxia
           </button>
         </div>

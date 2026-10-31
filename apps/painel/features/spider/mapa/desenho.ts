@@ -6,7 +6,7 @@ import { COR_DA_CAMADA } from '../../../lib/camadas';
 import type { Aranha, Faisca } from './aranhas';
 import { caixaVisivel, dentro, paraTela, rampa, type Camera, type Ponto } from './camera';
 import { COR_DA_TAREFA, estaAberta, type Alvo, type Cluster, type Mundo, type NoDoMapa, type StatusDeTarefa, type TarefaNoMapa } from './mundo';
-import { curvaAmostrada, pontoNaRota } from './aranhas';
+import { curvaAmostrada, DURACAO_DO_RADIO, pontoNaRota, vagaNaEstacao } from './aranhas';
 import { desenharTeiaVetorial } from './teia-vetorial';
 import type { PecaDoNo } from './narrativa';
 
@@ -514,9 +514,12 @@ export function desenharMapa(ctx: CanvasRenderingContext2D, m: Mundo, aranhas: I
   ctx.globalCompositeOperation = 'source-over';
   if (v.camadas.aranhas) {
     const lista = [...listaDeAranhas].sort((a, b) => a.y - b.y);
+    // os fios da tripulação do Spider: da estação até cada aranha de caso (desenhados antes, ficam por baixo)
+    for (const a of lista) if (a.caso) fioDaEstacao(ctx, m, a, P, z, t, v.reduzir);
     for (const a of lista) {
       if (!dentro(vis, a, 160)) continue;
-      if (a.estado === 'trabalhando' && a.obra) feixeDeSolda(ctx, a, P, z, t, v.reduzir);
+      if (a.estado === 'trabalhando' && a.obra && a.caso && a.acao !== 'soldar') acaoDaAranha(ctx, a, P, z, t, v.reduzir);
+      else if (a.estado === 'trabalhando' && a.obra) feixeDeSolda(ctx, a, P, z, t, v.reduzir);
       desenharAranha(ctx, a, P, z, t, sprites, idDoFoco === a.id || (foco?.tipo === 'no' && a.casa === foco.id), v.reduzir);
     }
   }
@@ -928,6 +931,121 @@ export function tamanhoDaAranha(a: Aranha, z: number): number {
 
 const RAIZES = [-0.135, -0.045, 0.045, 0.135];
 const ANG_REPOUSO = [-52, -16, 20, 56];
+
+/**
+ * O fio de teia da estação do Spider até a aranha de um caso: vetor (nítido em qualquer zoom), com a barriga de quem pende
+ * e, quando a varredura vê o caso de novo, um pulso de rádio que desce da estação até ela.
+ */
+function fioDaEstacao(ctx: CanvasRenderingContext2D, m: Mundo, a: Aranha, P: (x: number, y: number) => Ponto, z: number, t: number, reduzir: boolean) {
+  const v0 = vagaNaEstacao(m, a.id);
+  const d = Math.hypot(a.x - v0.x, a.y - v0.y);
+  if (d < 2) return;
+  const meio = { x: (v0.x + a.x) / 2, y: (v0.y + a.y) / 2 + d * 0.06 };
+  const de = P(v0.x, v0.y);
+  const c = P(meio.x, meio.y);
+  const ate = P(a.x, a.y);
+  const preso = a.caso?.gravidade === 'alerta';
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = preso ? `rgba(${DANGER},0.16)` : 'rgba(174,185,202,0.14)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(de.x, de.y);
+  ctx.quadraticCurveTo(c.x, c.y, ate.x, ate.y);
+  ctx.stroke();
+  ctx.strokeStyle = preso ? `rgba(${DANGER},0.75)` : 'rgba(234,243,255,0.7)';
+  ctx.lineWidth = Math.min(1.8, 0.7 + z * 0.5);
+  ctx.stroke();
+  // rádio: o pulso desce pelo fio
+  if (a.radio && !reduzir) {
+    const k = 1 - a.radio / DURACAO_DO_RADIO;
+    const u = 1 - k;
+    const px = u * u * de.x + 2 * u * k * c.x + k * k * ate.x;
+    const py = u * u * de.y + 2 * u * k * c.y + k * k * ate.y;
+    const g = ctx.createRadialGradient(px, py, 0, px, py, 9);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)');
+    g.addColorStop(1, 'rgba(234,243,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(px, py, 9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  void t;
+  ctx.restore();
+}
+
+/**
+ * A ação reconhecível da aranha de caso no alvo (a solda usa o feixe de sempre):
+ *  - inspecionar (aviso): dois anéis de varredura girando em volta do ponto, com a lente apontada;
+ *  - tecer (info): uma espiral de teia que se monta em volta do ponto;
+ *  - capturar (alerta): o erro (ponto vermelho) preso num casulo de fios que aperta e solta.
+ */
+function acaoDaAranha(ctx: CanvasRenderingContext2D, a: Aranha, P: (x: number, y: number) => Ponto, z: number, t: number, reduzir: boolean) {
+  if (!a.obra) return;
+  const o = P(a.obra.x, a.obra.y);
+  const R = Math.max(10, tamanhoDaAranha(a, z) * 0.9);
+  const tt = reduzir ? 0 : t;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  if (a.acao === 'inspecionar') {
+    for (let i = 0; i < 2; i++) {
+      const ang = tt * (1.4 - i * 0.6) + i * Math.PI;
+      ctx.strokeStyle = `rgba(165,214,255,${0.7 - i * 0.25})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, R * (1 + i * 0.45), ang, ang + Math.PI * 1.2);
+      ctx.stroke();
+    }
+    const s = P(a.x, a.y);
+    ctx.strokeStyle = 'rgba(165,214,255,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(o.x, o.y);
+    ctx.stroke();
+  } else if (a.acao === 'tecer') {
+    const voltas = 3.2;
+    const feito = reduzir ? 1 : (tt * 0.25) % 1;
+    ctx.strokeStyle = 'rgba(234,243,255,0.65)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const n = Math.max(2, Math.round(80 * feito));
+    for (let i = 0; i <= n; i++) {
+      const k = i / 80;
+      const ang = k * voltas * Math.PI * 2;
+      const r = R * 1.5 * (1 - k * 0.8);
+      const x = o.x + Math.cos(ang) * r;
+      const y = o.y + Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y);
+      ctx.lineTo(o.x + Math.cos(ang) * R * 1.5, o.y + Math.sin(ang) * R * 1.5);
+      ctx.stroke();
+    }
+  } else {
+    const aperta = reduzir ? 0.8 : 0.75 + 0.2 * Math.sin(tt * 4);
+    ctx.fillStyle = `rgba(${DANGER},0.95)`;
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, Math.max(3, R * 0.28), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(234,243,255,0.75)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 7; i++) {
+      const ang = (i / 7) * Math.PI + tt * 0.3;
+      ctx.beginPath();
+      ctx.ellipse(o.x, o.y, R * 0.75 * aperta, R * 0.32 * aperta, ang, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
 
 /** O feixe de solda da aranha ao ponto da obra: filete que tremula, ponto de arco no fim e halo. */
 function feixeDeSolda(ctx: CanvasRenderingContext2D, a: Aranha, P: (x: number, y: number) => Ponto, z: number, t: number, reduzir: boolean) {

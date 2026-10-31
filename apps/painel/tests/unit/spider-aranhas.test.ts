@@ -1,0 +1,222 @@
+// Módulo comum das aranhas (features/spider/aranhas/): quem sai, o que faz, onde, a ronda; e as duas telas que o usam —
+// a aranha de caso no mapa da /spider (sai da estação, age enquanto o caso está aberto, volta quando fecha) e as fases da
+// aranha na galáxia (desce pelo fio, age, sobe). Conta pura.
+import { describe, expect, it } from 'vitest';
+import { acaoDoCaso, alvoDoCaso, casosRenovados, moduloDoCheck, tripulacao, MODULOS, type Conhecidos } from '../../features/spider/aranhas/casos';
+import { candidatosAAranha, filaDoMestre } from '../../features/spider/aranhas/quem';
+import { CICLO_DA_RONDA_MS, ordemDaRonda, passoDaRonda } from '../../features/spider/aranhas/ronda';
+import { diferencas } from '../../features/spider/aranhas/mudancas';
+import { DESENHO_DO_MODULO } from '../../features/spider/aranhas/desenho';
+import { gestoNoCorpo } from '../../features/spider/aranhas/gestos';
+import { passoDaAranha, reconciliar, vagaNaEstacao } from '../../features/spider/mapa/aranhas';
+import { montarMundo, type EntradaDoMundo } from '../../features/spider/mapa/mundo';
+import { DURACAO_DA_DESCIDA, DURACAO_DA_SUBIDA, fasesDasAranhas, fioAte, pontoDePouso } from '../../features/agentes/frota/AranhasDaGalaxia';
+import type { CasoDoSpider } from '../../features/spider/api';
+import type { Teia } from '../../components/spider/spider-api';
+
+const caso = (chave: string, over: Partial<CasoDoSpider> = {}): CasoDoSpider => ({
+  chave,
+  check: chave.split('|')[0]!,
+  gravidade: 'aviso',
+  alvo: chave.split('|')[1] ?? null,
+  detalhe: `detalhe ${chave}`,
+  conserto: null,
+  repeticoes: 1,
+  estado: 'aberto',
+  primeiraVez: null,
+  ultimaVez: '2026-10-31T10:00:00Z',
+  threadId: null,
+  resolvidoEm: null,
+  ...over,
+});
+
+const k: Conhecidos = { agentes: new Set(['task-giver', 'grok-machine']), projetos: new Set(['iocus', 'k2con']), servicos: new Set(['fly', 'vercel', 'supabase']) };
+
+describe('tripulação do Spider', () => {
+  it('o programa vem do nome do check, como está no código do Spider', () => {
+    expect(moduloDoCheck('prompt_numeracao')).toBe('auditor');
+    expect(moduloDoCheck('custo_conversa_fria')).toBe('auditor');
+    expect(moduloDoCheck('servico_fora')).toBe('sondas');
+    expect(moduloDoCheck('spider_proposta_de_conserto')).toBe('conserto');
+    expect(moduloDoCheck('capacidade_delegar')).toBe('capacidade');
+    expect(moduloDoCheck('erro_repetido')).toBe('ronda');
+    expect(moduloDoCheck('agente_preso')).toBe('ciclo');
+    expect(MODULOS.map((m) => m.id)).toHaveLength(7);
+  });
+
+  it('a ação: conserto em curso solda, alerta captura, aviso inspeciona, info tece', () => {
+    expect(acaoDoCaso(caso('x', { estado: 'em_ia' }))).toBe('soldar');
+    expect(acaoDoCaso(caso('spider_proposta_de_conserto|a'))).toBe('soldar');
+    expect(acaoDoCaso(caso('x', { gravidade: 'alerta' }))).toBe('capturar');
+    expect(acaoDoCaso(caso('x'))).toBe('inspecionar');
+    expect(acaoDoCaso(caso('x', { gravidade: 'info' }))).toBe('tecer');
+  });
+
+  it('o alvo vira o corpo certo: agente, projeto com seção, serviço, sede ou Vega', () => {
+    expect(alvoDoCaso(caso('agente_preso|grok-machine'), k)).toEqual({ tipo: 'agente', slug: 'grok-machine' });
+    expect(alvoDoCaso(caso('erro_repetido|task-giver:run'), k)).toEqual({ tipo: 'agente', slug: 'task-giver' });
+    expect(alvoDoCaso(caso('x|iocus/admin'), k)).toEqual({ tipo: 'projeto', slug: 'iocus', secao: 'admin' });
+    expect(alvoDoCaso(caso('servico_lento|fly'), k)).toEqual({ tipo: 'servico', id: 'fly' });
+    expect(alvoDoCaso(caso('ritual_sem_memoria|srv1:gvi-x'), k)).toEqual({ tipo: 'sede' });
+    expect(alvoDoCaso(caso('maquina_disco|vps'), k)).toEqual({ tipo: 'sede' });
+    expect(alvoDoCaso(caso('cache_frio_recorrente|llm_usage'), k)).toEqual({ tipo: 'vega' });
+    expect(alvoDoCaso(caso('prompt_numeracao|services/agente/src/papeis.ts#MANAGER'), k)).toEqual({ tipo: 'vega' });
+  });
+
+  it('uma aranha por caso aberto, a mais grave primeiro; resolvido não sai; programas sem caso ficam em casa', () => {
+    const t = tripulacao(
+      [caso('erro_repetido|task-giver', { repeticoes: 3 }), caso('agente_preso|grok-machine', { gravidade: 'alerta' }), caso('prompt_grande|x', { estado: 'resolvido' }), caso('capacidade_delegar|k2con', { gravidade: 'info' })],
+      k,
+    );
+    expect(t.abertos).toBe(3);
+    expect(t.fora.map((a) => a.chave)).toEqual(['agente_preso|grok-machine', 'erro_repetido|task-giver', 'capacidade_delegar|k2con']);
+    expect(t.fora[0]!.porque).toMatch(/Ciclo abriu o caso "agente_preso"/);
+    expect(t.ociosos).toEqual(['sondas', 'auditor', 'caca', 'conserto']);
+    expect(tripulacao([caso('a|b'), caso('c|d')], k, 1).fora).toHaveLength(1);
+  });
+
+  it('rádio: só pulsa quando a varredura vê o caso de novo', () => {
+    const a = tripulacao([caso('a|task-giver'), caso('b|task-giver')], k).fora;
+    const b = tripulacao([caso('a|task-giver', { ultimaVez: '2026-10-31T10:15:00Z' }), caso('b|task-giver'), caso('c|task-giver')], k).fora;
+    expect(casosRenovados(a, b)).toEqual(['caso:a|task-giver']);
+  });
+});
+
+describe('quem vira aranha e a fila do Spider', () => {
+  const nos = [
+    { id: 'sol', slug: 'vega', saude: 'ok', status: 'online' },
+    { id: 'a1', slug: 'task-giver', saude: 'ok', status: 'busy' },
+    { id: 'a2', slug: 'grok-machine', saude: 'preso', status: 'idle' },
+    { id: 'a3', slug: 'quieto', saude: 'ok', status: 'idle' },
+  ];
+  it('só quem tem atividade real (ocupado, tarefa rodando ou logs); o sol nunca', () => {
+    const c = candidatosAAranha(nos, 'sol', null, (s) => s === 'grok-machine');
+    expect(c.map((x) => x.no.slug)).toEqual(['grok-machine', 'task-giver']);
+    expect(c[0]!.saude).toBe('preso');
+  });
+  it('casos abertos primeiro, depois nós presos', () => {
+    expect(filaDoMestre([caso('erro|task-giver:x')], nos, null)).toEqual([
+      { slug: 'task-giver', motivo: 'caso aberto' },
+      { slug: 'grok-machine', motivo: 'nó preso' },
+    ]);
+  });
+  it('mudanças: a primeira leitura não muda nada; status trocado conta', () => {
+    const l = (status: string) => ({ tarefas: new Map([['1', { id: '1', titulo: 'T', responsavel: null, status, progresso: 0 }]]), nos: new Map([['a', { id: 'a', nome: 'A', saude: 'ok' }]]) });
+    expect(diferencas(null, l('ready'))).toEqual([]);
+    expect(diferencas(l('ready'), l('running'))).toHaveLength(1);
+  });
+});
+
+describe('ronda de auditoria', () => {
+  const corpos = [
+    { id: 'baixo', x: 0, y: 100 },
+    { id: 'cima', x: 0, y: -100 },
+    { id: 'direita', x: 100, y: 0 },
+  ];
+  it('volta em sentido horário a partir do alto da estação', () => {
+    expect(ordemDaRonda(corpos, { x: 0, y: 0 }).map((c) => c.id)).toEqual(['cima', 'direita', 'baixo']);
+  });
+  it('anda no ritmo da última ronda real; sem ronda, não anda', () => {
+    const ordem = ordemDaRonda(corpos, { x: 0, y: 0 });
+    expect(passoDaRonda(ordem, null, 1000)).toBeNull();
+    expect(passoDaRonda(ordem, 0, 0)!.para.id).toBe('cima');
+    expect(passoDaRonda(ordem, 0, CICLO_DA_RONDA_MS / 2)!.para.id).toBe('direita');
+    expect(passoDaRonda(ordem, 0, CICLO_DA_RONDA_MS + 1)!.volta).toBe(1);
+  });
+});
+
+describe('aranha de caso no mapa da /spider', () => {
+  const teia: Teia = {
+    estado: 'tecendo',
+    sol: 'sol',
+    presos: 0,
+    geradoEm: null,
+    ronda: null,
+    cicloEm: null,
+    nos: [
+      { id: 'sol', slug: 'vega', nome: 'Vega', camada: 'sol', saude: 'ok', status: 'online', ultimoSinal: null },
+      { id: 'a1', slug: 'task-giver', nome: 'Task Giver', camada: 'diretor', saude: 'ok', status: 'busy', ultimoSinal: null },
+    ],
+    fios: [{ de: 'sol', para: 'a1', tipo: 'comando', n: 1 }],
+  };
+  const entrada: EntradaDoMundo = { teia, tarefas: [], empresas: [], projetos: [] };
+  it('sai da estação até o alvo, age enquanto o caso está aberto e volta quando fecha', () => {
+    const m = montarMundo(entrada);
+    const aberto = [caso('erro_repetido|task-giver')];
+    let ar = reconciliar(new Map(), m, { logs: null, casos: aberto });
+    const a = ar.get('caso:erro_repetido|task-giver')!;
+    expect(a).toBeDefined();
+    expect({ x: a.x, y: a.y }).toEqual(vagaNaEstacao(m, a.id));
+    for (let i = 0; i < 2000 && a.estado !== 'trabalhando'; i++) passoDaAranha(a, m, { logs: null, casos: aberto }, 0.05);
+    expect(a.estado).toBe('trabalhando');
+    expect(a.fazendo).toMatch(/^inspecionando/);
+    for (let i = 0; i < 200; i++) passoDaAranha(a, m, { logs: null, casos: aberto }, 0.05);
+    expect(a.estado).toBe('trabalhando');
+    // varredura viu de novo: rádio no fio
+    ar = reconciliar(ar, m, { logs: null, casos: [caso('erro_repetido|task-giver', { ultimaVez: '2026-10-31T10:15:00Z' })] });
+    expect(a.radio).toBeGreaterThan(0);
+    // o caso fecha: recolhe e volta
+    ar = reconciliar(ar, m, { logs: null, casos: [] });
+    expect(a.encerrada).toBe(true);
+    expect(a.estado).toBe('voltando');
+    for (let i = 0; i < 2000 && a.estado !== 'casa'; i++) passoDaAranha(a, m, { logs: null, casos: [] }, 0.05);
+    expect(a.estado).toBe('casa');
+    expect(reconciliar(ar, m, { logs: null, casos: [] }).has(a.id)).toBe(false);
+  });
+});
+
+describe('gesto no corpo (o mesmo na galáxia e no mapa)', () => {
+  const d = { x: 0, y: 0, r: 100 };
+  it('cada programa tem o seu desenho', () => {
+    const equipamentos = new Set(Object.values(DESENHO_DO_MODULO).map((x) => x.equipamento));
+    expect(equipamentos.size).toBe(MODULOS.length);
+  });
+  it('inspecionar: anda pela borda e a lente aponta para a superfície', () => {
+    const a = gestoNoCorpo('inspecionar', d, 0, 1);
+    const b = gestoNoCorpo('inspecionar', d, 0, 3);
+    expect(Math.hypot(a.x, a.y)).toBeCloseTo(100);
+    expect(a.x === b.x && a.y === b.y).toBe(false);
+    expect(a.lente!.ate - a.lente!.de).toBeCloseTo(0.76);
+  });
+  it('soldar: a costura abre enquanto o maçarico corre e depois esfria', () => {
+    const cedo = gestoNoCorpo('soldar', d, 0, 1).costura!;
+    const tarde = gestoNoCorpo('soldar', d, 0, 4.5).costura!;
+    expect(tarde.ate - tarde.de).toBeGreaterThan(cedo.ate - cedo.de);
+    expect(cedo.frio).toBe(0);
+    expect(gestoNoCorpo('soldar', d, 0, 6.5).costura!.frio).toBeGreaterThan(0);
+  });
+  it('tecer: dá a volta e as voltas prontas ficam', () => {
+    expect(gestoNoCorpo('tecer', d, 0, 1).tecido!.voltas).toBe(0);
+    expect(gestoNoCorpo('tecer', d, 0, 25).tecido!.voltas).toBe(1);
+  });
+  it('capturar: persegue, enrola no casulo e leva', () => {
+    expect(gestoNoCorpo('capturar', d, 0, 1).captura!.casulo).toBe(0);
+    expect(gestoNoCorpo('capturar', d, 0, 5.5).captura!.casulo).toBeGreaterThan(0);
+    expect(gestoNoCorpo('capturar', d, 0, 8).captura!.levando).toBe(true);
+  });
+});
+
+describe('aranha na galáxia', () => {
+  const t = tripulacao([caso('erro_repetido|task-giver')], k).fora[0]!;
+  const d = { x: 500, y: 300, r: 40, nome: 'Task Giver' };
+  it('desce pelo fio, age e, quando o caso fecha, sobe e some', () => {
+    let e = fasesDasAranhas([{ a: t, d }], new Map(), 0);
+    expect(e.get(t.id)!.fase).toBe('descendo');
+    e = fasesDasAranhas([{ a: t, d }], e, DURACAO_DA_DESCIDA + 1);
+    expect(e.get(t.id)!.fase).toBe('agindo');
+    e = fasesDasAranhas([], e, 10_000);
+    expect(e.get(t.id)!.fase).toBe('subindo');
+    e = fasesDasAranhas([], e, 10_000 + DURACAO_DA_SUBIDA / 2);
+    expect(e.has(t.id)).toBe(true);
+    e = fasesDasAranhas([], e, 10_000 + DURACAO_DA_SUBIDA + 1);
+    expect(e.has(t.id)).toBe(false);
+  });
+  it('o fio vai da estação ao ponto de pouso na borda do corpo, do lado da estação', () => {
+    const de = { x: 0, y: 300 };
+    const p = pontoDePouso(de, d);
+    expect(p).toEqual({ x: 468, y: 300 });
+    const f = fioAte(de, { x: 234, y: 320 }, p, 1);
+    expect(f.p.x).toBeCloseTo(468);
+    expect(f.d.startsWith('M0 300 Q')).toBe(true);
+  });
+});
