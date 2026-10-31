@@ -24,9 +24,9 @@ O custo do Electron é o tamanho; para este uso (painel interno, páginas de vis
 | `src/offline.html` | "Sem conexão com o painel": tenta a cada 4 s e volta sozinha; botão "Tentar agora" |
 | `src/lib/links.js` | mesma tabela do Android: `sintetica://foco/<slug>` e `spider/<slug>` → `/spider?foco=`; `galaxia/<chave>` → `/?foco=`; `rota/<caminho>` (ou `abrir/`) → qualquer tela |
 | `src/lib/janela.js`, `src/lib/configuracao.js` | Janela lembrada; origem do painel (`--url=`, `SINTETICA_PAINEL_URL`), preferências da bandeja, comparação de versões |
-| `src/assets/icone.png`, `build/icon.png` | Ícone da marca (copiado de `apps/painel/public/painel/brand/icon-512.png` por `npm run icones`) |
-| `scripts/gerar-icones.mjs`, `scripts/publicar.mjs` | Ícones; build e publicação da release (API do GitHub, sem `gh`) |
-| `tests/links.test.js` | Testes sem Electron (`npm test`) |
+| `src/assets/icone.png`, `build/icon.png`, `build/icon-512.png`, `build/icon.ico` | Ícone da marca em vidro escuro (`#030305`) e filete roxo (`#7C3AED` → `#C084FC` → `#E9D5FF`) com alfa (PNG 256 px, master 512 px e `.ico` multi-tamanho 16/24/32/48/64/128/256 px com ajuste óptico para leitura nítida em 16 px na bandeja) |
+| `scripts/gerar-icones.mjs`, `scripts/publicar.mjs` | Gerador SDF/supersampled dos ícones PNG + `.ico` multi-tamanho (zero dependências externas); build e publicação da release (API do GitHub, sem `gh`) |
+| `tests/links.test.js`, `tests/icones.test.js` | Testes sem Electron (`npm test`): deep links, configuração, janela e integridade/legibilidade do PNG 256 RGBA e das 7 camadas do `.ico` |
 | `package.json` → `build` | Configuração do electron-builder (NSIS por usuário, sem administrador, atalho na área de trabalho e no menu) |
 
 ## Comandos
