@@ -158,7 +158,7 @@ test('sondas: no ar, fora e lento; recursos da máquina', async () => {
   const so = { totalmem: () => 100, freemem: () => 3, cpus: () => [1, 2], loadavg: () => [5, 0, 0], hostname: () => 'vps', platform: () => 'linux', uptime: () => 7200 };
   const r = recursosDaMaquina(cfg, so, () => ({ blocks: 100, bavail: 5 }));
   assert.deepEqual([r.memoriaPct, r.discoPct, r.cargaPorNucleo], [97, 95, 2.5]);
-  assert.deepEqual(achadosDosRecursos(r, cfg).map((x) => x.check).sort(), ['vps_carga', 'vps_disco', 'vps_memoria']);
+  assert.deepEqual(achadosDosRecursos(r, cfg).map((x) => x.check).sort(), ['maquina_carga', 'maquina_disco', 'maquina_memoria']);
 });
 
 test('checagens: uma que quebra vira info e não derruba as outras', async () => {

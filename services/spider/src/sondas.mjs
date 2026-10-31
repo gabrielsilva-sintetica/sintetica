@@ -58,9 +58,9 @@ export function recursosDaMaquina(cfg, so = os, fsMedir = (p) => statfsSync(p)) 
 
 export function achadosDosRecursos(r, cfg) {
   const achados = [];
-  if (r.memoriaPct >= cfg.memoriaPct) achados.push({ check: 'vps_memoria', gravidade: 'aviso', alvo: r.host, conserto: 'nenhum', detalhe: `${r.host}: memória em ${r.memoriaPct}%` });
-  if (r.discoPct !== null && r.discoPct >= cfg.discoPct) achados.push({ check: 'vps_disco', gravidade: 'aviso', alvo: r.host, conserto: 'nenhum', detalhe: `${r.host}: disco em ${r.discoPct}%` });
-  if (r.cargaPorNucleo >= 2) achados.push({ check: 'vps_carga', gravidade: 'aviso', alvo: r.host, conserto: 'nenhum', detalhe: `${r.host}: carga de ${r.cargaPorNucleo} por núcleo` });
+  if (r.memoriaPct >= cfg.memoriaPct) achados.push({ check: 'maquina_memoria', gravidade: 'aviso', alvo: r.host, conserto: 'nenhum', detalhe: `${r.host}: memória em ${r.memoriaPct}%` });
+  if (r.discoPct !== null && r.discoPct >= cfg.discoPct) achados.push({ check: 'maquina_disco', gravidade: 'aviso', alvo: r.host, conserto: 'nenhum', detalhe: `${r.host}: disco em ${r.discoPct}%` });
+  if (r.cargaPorNucleo >= 2) achados.push({ check: 'maquina_carga', gravidade: 'aviso', alvo: r.host, conserto: 'nenhum', detalhe: `${r.host}: carga de ${r.cargaPorNucleo} por núcleo` });
   return achados;
 }
 
