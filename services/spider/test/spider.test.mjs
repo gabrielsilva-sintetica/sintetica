@@ -1,0 +1,201 @@
+// Testes do Spider (node --test): analisadores, pedidos de log, ronda com RPC falso, sondas, IA e configuração. Sem rede.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { carregarConfig, lerSondas, lerVariavel } from '../src/config.mjs';
+import { analisarDossie, erros, execucoes, fluxo, regras, repetidos, resumir, silencio } from '../src/analise.mjs';
+import { escolherPedidos, pedirLogs, textoDoPedido } from '../src/pedidos.mjs';
+import { executarRonda } from '../src/ronda.mjs';
+import { achadosDasSondas, achadosDosRecursos, recursosDaMaquina, rodarChecagens, sondar } from '../src/sondas.mjs';
+import { abrirConversa, deveRevisar, montarPedido } from '../src/ia.mjs';
+import { dicaDoPlaybook } from '../src/playbook.mjs';
+import { emBrasilia, minutosDesde } from '../src/util.mjs';
+
+const AGORA = Date.parse('2026-10-30T18:00:00Z');
+const minAtras = (m) => new Date(AGORA - m * 60000).toISOString();
+const cfg = carregarConfig({ env: { A2A_SUPABASE_URL: 'https://x.supabase.co', A2A_SUPABASE_KEY: 'k', PAINEL_INTERNAL_KEY: 'i', SPIDER_PASTA: '/tmp/spider-teste' }, home: '/nao-existe', ler: () => null });
+
+const dossie = () => ({
+  janela: { horas: 6 },
+  agentes: [
+    { slug: 'task-giver', nome: 'Task Giver', camada: 'diretor', status: 'busy', ultimo_sinal: minAtras(3), ultimo_evento_em: minAtras(120), ultima_mensagem_em: minAtras(100), execucoes: { total: 5, erro: 3, bloqueadas: 0, limite: 0 }, pedidos_do_spider_24h: 0 },
+    { slug: 'grok-machine', nome: 'Grok Machine', camada: 'diretor', status: 'online', ultimo_sinal: minAtras(2), ultimo_evento_em: minAtras(5), execucoes: { total: 2, erro: 0, bloqueadas: 0, limite: 2 } },
+    { slug: 'vega-chat', nome: 'VEGA Chat', camada: 'diretor', status: 'online', ultimo_sinal: minAtras(1), execucoes: { total: 0, erro: 0, bloqueadas: 0, limite: 0 } },
+    { slug: 'worker-x', nome: 'Worker X', camada: 'worker', status: 'busy', ultimo_sinal: minAtras(2), execucoes: { total: 0, erro: 0, bloqueadas: 0, limite: 0 } },
+  ],
+  erros_repetidos: [
+    { agente: 'task-giver', chave: 'limit_reached na conta N', n: 12, primeira: minAtras(300), ultima: minAtras(10), exemplo: 'limit_reached na conta 2' },
+    { agente: 'grok-machine', chave: 'timeout ao baixar', n: 2, primeira: minAtras(60), ultima: minAtras(10), exemplo: 'timeout ao baixar' },
+  ],
+  filas: [
+    { alvo: 'task-giver', nome: 'Task Giver', abertos: 2, aceitos: 0, feitos: 5, falhos: 3, conclusao_p50_s: 600, conclusao_p95_s: 4200 },
+    { alvo: 'vega-chat', nome: 'VEGA Chat', abertos: 1, aceitos: 0, feitos: 0, falhos: 0 },
+  ],
+  repetidos: [{ agente: 'grok-machine', n: 3, autor: 'vega', trecho: 'gere a peça X', ultimo_em: minAtras(5) }],
+  paralelismo: [{ bot: 'vega-retro', nome: 'VEGA Retro', abertos: 4, agentes: 5, ociosos: 3, ocupados: 2 }],
+  regras_suspeitas: [{ fonte: 'memoria:nota', chave: 'nota#1', titulo: 'Nota', trecho: 'é proibido rodar testes sem OK' }],
+});
+
+test('silencio: quem trabalha ou tem fila sem log vira pedido; quem mandou log há pouco não', () => {
+  const a = silencio(dossie(), cfg, AGORA);
+  // grok-machine mandou evento há 5 min: fora. vega-chat tem fila aberta e nenhum log: dentro.
+  assert.deepEqual(a.map((x) => x.alvo).sort(), ['task-giver', 'vega-chat', 'worker-x']);
+  const tg = a.find((x) => x.alvo === 'task-giver');
+  assert.equal(tg.conserto, 'pedir_log');
+  assert.equal(a.find((x) => x.alvo === 'worker-x').conserto, 'nenhum'); // worker não está em pedirLogCamadas
+});
+
+test('silencio: sem fila e sem trabalho, o Diretor online e quieto não entra', () => {
+  const d = dossie();
+  d.filas = d.filas.filter((f) => f.alvo !== 'vega-chat');
+  assert.equal(silencio(d, cfg, AGORA).find((x) => x.alvo === 'vega-chat'), undefined);
+});
+
+test('erros: n >= 3 vira achado, com dica do playbook; n >= 10 é alerta', () => {
+  const a = erros(dossie());
+  assert.equal(a.length, 1);
+  assert.equal(a[0].gravidade, 'alerta');
+  assert.equal(a[0].dica, 'limite-de-conta');
+  assert.match(a[0].detalhe, /Causa provável/);
+});
+
+test('execucoes: erro >= 50%, limite e bloqueio', () => {
+  const a = execucoes(dossie());
+  assert.ok(a.find((x) => x.check === 'execucoes_falhando' && x.alvo === 'task-giver'));
+  assert.ok(a.find((x) => x.check === 'limite_de_conta' && x.alvo === 'grok-machine'));
+});
+
+test('fluxo: fila aberta com agentes parados, cauda longa e comandos falhando', () => {
+  const a = fluxo(dossie());
+  const f = a.find((x) => x.check === 'fluxo_sequencial');
+  assert.equal(f.gravidade, 'aviso');
+  assert.match(f.detalhe, /distribuir em paralelo/);
+  assert.ok(a.find((x) => x.check === 'latencia_alta'));
+  assert.ok(a.find((x) => x.check === 'comandos_falhando'));
+});
+
+test('repetidos e regras sem origem', () => {
+  assert.equal(repetidos(dossie())[0].gravidade, 'aviso');
+  const r = regras(dossie())[0];
+  assert.equal(r.gravidade, 'info');
+  assert.match(r.detalhe, /R13/);
+});
+
+test('analisarDossie ordena por gravidade e resumir conta', () => {
+  const a = analisarDossie(dossie(), cfg, AGORA);
+  assert.equal(a[0].gravidade, 'alerta');
+  const r = resumir(a);
+  assert.equal(r.total, a.length);
+  assert.equal(r.alerta + r.aviso + r.info, a.length);
+});
+
+test('pedidos: respeita o intervalo por agente, o máximo por ronda e o desligamento', () => {
+  const d = dossie();
+  d.agentes[0].ultimo_pedido_do_spider_em = minAtras(30); // pedido há 30 min: ainda no intervalo de 120
+  const achados = [{ check: 'log_ausente', conserto: 'pedir_log', alvo: 'task-giver', detalhe: 'x' }, { check: 'log_ausente', conserto: 'pedir_log', alvo: 'grok-machine', detalhe: 'y' }];
+  assert.deepEqual(escolherPedidos(achados, d, cfg, AGORA).map((a) => a.alvo), ['grok-machine']);
+  assert.deepEqual(escolherPedidos(achados, d, { ...cfg, pedirLogs: false }, AGORA), []);
+  assert.deepEqual(escolherPedidos(achados, d, { ...cfg, pedirLogPorRonda: 1 }, AGORA).length, 1);
+  assert.match(textoDoPedido(achados[0]), /em paralelo/);
+});
+
+test('pedirLogs: chama talk_to_agent com author spider; no modo seco não chama', async () => {
+  const chamadas = [];
+  const rpc = async (f, c) => { chamadas.push([f, c]); return { bot: 'grok-machine', command_id: 'c1' }; };
+  const a = [{ check: 'log_ausente', conserto: 'pedir_log', alvo: 'task-giver', detalhe: 'd' }];
+  const r = await pedirLogs(a, rpc, cfg);
+  assert.equal(chamadas[0][0], 'talk_to_agent');
+  assert.equal(chamadas[0][1].p.author, 'spider');
+  assert.equal(chamadas[0][1].p.intent, 'ask');
+  assert.equal(r[0].ok, true);
+  chamadas.length = 0;
+  await pedirLogs(a, rpc, { ...cfg, seco: true });
+  assert.equal(chamadas.length, 0);
+});
+
+test('ronda: lê o dossiê, entrega só aviso e alerta aos casos, pede log, grava o histórico', async () => {
+  const chamadas = [];
+  const rpc = async (f, c) => {
+    chamadas.push([f, c]);
+    if (f === 'spider_logs') return dossie();
+    if (f === 'spider_achar') return { casos: c.p.achados.length };
+    return { ok: true };
+  };
+  const sondas = [{ nome: 'painel-api', url: 'u', ok: true, status: 200, ms: 120 }];
+  const r = await executarRonda({ cfg, rpc, agora: AGORA, sondas });
+  const nomes = chamadas.map((c) => c[0]);
+  assert.ok(nomes.includes('spider_logs') && nomes.includes('spider_achar') && nomes.includes('saude_registrar') && nomes.includes('talk_to_agent'));
+  const entregues = chamadas.find((c) => c[0] === 'spider_achar')[1].p.achados;
+  assert.ok(entregues.every((a) => a.gravidade !== 'info'));
+  assert.equal(chamadas.find((c) => c[0] === 'saude_registrar')[1].p.origem, 'spider-vps');
+  assert.ok(r.resumo.alerta >= 1 && r.pedidos.length >= 1);
+});
+
+test('ronda em modo seco não grava, não pede e não entrega', async () => {
+  const chamadas = [];
+  const rpc = async (f) => { chamadas.push(f); return f === 'spider_logs' ? dossie() : {}; };
+  await executarRonda({ cfg: { ...cfg, seco: true }, rpc, agora: AGORA, sondas: [] });
+  assert.deepEqual(chamadas, ['spider_logs']);
+});
+
+test('ronda sem a função no banco segue com sondas e avisa que falta a migration', async () => {
+  const rpc = async () => { const e = new Error('404'); e.status = 404; throw e; };
+  const r = await executarRonda({ cfg: { ...cfg, seco: true }, rpc, agora: AGORA, sondas: [{ nome: 'a', url: 'u', ok: false, status: 503, ms: 10 }] });
+  assert.match(r.erroDossie, /migration 20261030340000/);
+  assert.ok(r.achados.find((a) => a.check === 'spider_sem_logs'));
+  assert.ok(r.achados.find((a) => a.check === 'servico_fora' && a.gravidade === 'alerta'));
+});
+
+test('sondas: no ar, fora e lento; recursos da máquina', async () => {
+  const ok = await sondar({ nome: 'a', url: 'u' }, cfg, async () => ({ status: 200 }), (() => { let t = 0; return () => (t += 50); })());
+  assert.equal(ok.ok, true);
+  const fora = await sondar({ nome: 'b', url: 'u' }, cfg, async () => { throw new Error('caiu'); });
+  assert.equal(fora.ok, false);
+  const a = achadosDasSondas([fora, { nome: 'c', url: 'u', ok: true, ms: 5000 }]);
+  assert.deepEqual(a.map((x) => x.check), ['servico_fora', 'servico_lento']);
+  const so = { totalmem: () => 100, freemem: () => 3, cpus: () => [1, 2], loadavg: () => [5, 0, 0], hostname: () => 'vps', platform: () => 'linux', uptime: () => 7200 };
+  const r = recursosDaMaquina(cfg, so, () => ({ blocks: 100, bavail: 5 }));
+  assert.deepEqual([r.memoriaPct, r.discoPct, r.cargaPorNucleo], [97, 95, 2.5]);
+  assert.deepEqual(achadosDosRecursos(r, cfg).map((x) => x.check).sort(), ['vps_carga', 'vps_disco', 'vps_memoria']);
+});
+
+test('checagens: uma que quebra vira info e não derruba as outras', async () => {
+  const a = await rodarChecagens([{ nome: 'boa', checar: async () => [{ gravidade: 'aviso', alvo: 'x', detalhe: 'd' }] }, { nome: 'ruim', checar: async () => { throw new Error('boom'); } }], {});
+  assert.equal(a[0].check, 'checagem_boa');
+  assert.equal(a[1].check, 'checagem_quebrou');
+});
+
+test('IA: pedido com os dados, hora da revisão em Brasília e chamada à painel-api', async () => {
+  const p = montarPedido({ janela: { horas: 24 }, logs: { x: 1 } }, cfg);
+  assert.match(p, /revisão diária/);
+  assert.match(p, /"logs":\{"x":1\}/);
+  assert.doesNotMatch(p, /\{dados\}|\{horas\}/);
+  // 18:00 UTC = 15:00 em Brasília
+  assert.equal(deveRevisar({}, cfg, AGORA), true);
+  assert.equal(deveRevisar({ ultimaRevisaoDia: emBrasilia(AGORA).dia }, cfg, AGORA), false);
+  assert.equal(deveRevisar({}, cfg, Date.parse('2026-10-30T09:00:00Z')), false); // 06:00 em Brasília: ainda não
+  assert.equal(deveRevisar({}, { ...cfg, ia: false }, AGORA), false);
+  let visto;
+  const id = await abrirConversa({ titulo: 'Spider: t', descricao: 'd', pedido: 'p' }, cfg, async (url, init) => { visto = { url, init }; return { ok: true, status: 201, text: async () => JSON.stringify({ thread_id: 'abc' }) }; });
+  assert.equal(id, 'abc');
+  assert.equal(visto.url, 'https://sintetica-painel.fly.dev/v1/interno/spider/conversa');
+  assert.equal(visto.init.headers.Authorization, 'Bearer i');
+  await assert.rejects(abrirConversa({ titulo: 't', pedido: 'p' }, { ...cfg, chaveInterna: undefined }), /PAINEL_INTERNAL_KEY/);
+});
+
+test('config: lê do ambiente, depois dos arquivos; sondas extras; padrões', () => {
+  assert.equal(lerVariavel('X', { env: { X: 'a' }, home: '/h', ler: () => null }), 'a');
+  assert.equal(lerVariavel('X', { env: {}, home: '/h', ler: (arq) => (arq.endsWith('env') && arq.includes('.spider') ? 'X="b"\n' : null) }), 'b');
+  assert.deepEqual(lerSondas('a=http://a, b=http://b'), [{ nome: 'a', url: 'http://a' }, { nome: 'b', url: 'http://b' }]);
+  assert.equal(cfg.rondaMin, 5);
+  assert.equal(cfg.pedirLogMin, 120);
+  assert.deepEqual(cfg.pedirLogCamadas, ['diretor']);
+  assert.ok(cfg.sondas.find((s) => s.nome === 'supabase'));
+  assert.equal(carregarConfig({ env: { SPIDER_RONDA_MIN: '2', SPIDER_SECO: 'on' }, home: '/h', ler: () => null }).rondaMin, 2);
+});
+
+test('playbook e utilidades', () => {
+  assert.equal(dicaDoPlaybook('erro 42501 permission denied for table events').nome, 'permissao-banco');
+  assert.equal(dicaDoPlaybook('tudo certo'), null);
+  assert.equal(Math.round(minutosDesde(minAtras(30), AGORA)), 30);
+  assert.equal(minutosDesde(null), null);
+});

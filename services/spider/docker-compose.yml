@@ -1,0 +1,11 @@
+# Spider em contêiner na VPS: copie .env.example para .env, preencha os valores e rode `docker compose up -d --build`.
+services:
+  spider:
+    build: .
+    container_name: spider
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - spider-data:/data
+volumes:
+  spider-data:

@@ -416,3 +416,13 @@
     right: 6px;
   }
 }
+
+.janelaRonda {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #8e8e93);
+}
+.janelaRonda[data-ligada='sim'] {
+  color: var(--spider);
+}

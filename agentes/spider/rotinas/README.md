@@ -11,3 +11,7 @@ Linhas de cron prontas e o passo a passo para o Windows: `scripts/eficiencia/REA
 
 ## Conexões
 `docs/integracoes/spider.md` (especificação), `agentes/grokbot/rotinas/` (as rotinas em MD dos Grok Bots, que são instruções para IA: estas aqui são programas).
+
+
+## Aplicação na VPS (desde 30/10/2026)
+O que antes era `cron` na máquina do Grok passa a ser a aplicação `services/spider/`, em serviço do systemd na VPS (sondas a cada 60 s, ronda de logs a cada 5 min, revisão diária às 07:15 de Brasília). O ciclo de saúde (conserto por código, casos, conversa de IA quando repete) continua na painel-api, a cada 15 min (`PAINEL_SPIDER=off` desliga). Instalação e comandos: `services/spider/README.md`.

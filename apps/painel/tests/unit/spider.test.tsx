@@ -2,7 +2,7 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { mapearTeia } from '../../components/spider/spider-api';
+import { haQuanto, mapearTeia } from '../../components/spider/spider-api';
 import { SpiderLogo } from '../../components/spider/SpiderLogo';
 import { EstacaoDoSpider, FiosDaTeia } from '../../components/spider/EstacaoDoSpider';
 import { compor } from '../../lib/sons';
@@ -31,6 +31,15 @@ describe('Spider: a teia', () => {
     expect(t.presos).toBe(1);
     expect(t.fios).toHaveLength(2);
     expect(t.nos[2]!.saude).toBe('offline');
+  });
+
+  it('lê a ronda da VPS e o ciclo da API; sem ronda, null', () => {
+    const t = mapearTeia({ ...bruto, ronda: { em: '2026-10-30T20:00:00Z', resumo: { alerta: 1, aviso: 4 } }, ciclo: { em: '2026-10-30T19:50:00Z' } });
+    expect(t.ronda).toEqual({ em: '2026-10-30T20:00:00Z', alerta: 1, aviso: 4 });
+    expect(t.cicloEm).toBe('2026-10-30T19:50:00Z');
+    expect(mapearTeia(bruto).ronda).toBeNull();
+    expect(haQuanto('2026-10-30T19:57:00Z', Date.parse('2026-10-30T20:00:00Z'))).toBe('há 3 min');
+    expect(haQuanto(null)).toBe('nunca');
   });
 
   it('resposta vazia vira teia tecendo sem nada', () => {

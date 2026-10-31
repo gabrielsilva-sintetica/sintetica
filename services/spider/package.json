@@ -1,0 +1,14 @@
+{
+  "name": "@sintetica/spider",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spider: aplicação que roda 24 h (VPS), lê os logs dos Diretores, pede o que falta, confere eficiência e fluxo e chama o agente de API Claude só no que o código não resolve",
+  "type": "module",
+  "bin": { "spider": "bin/spider.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node bin/spider.mjs rodar",
+    "ronda": "node bin/spider.mjs ronda --seco",
+    "test": "node --test"
+  }
+}
