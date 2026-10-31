@@ -5,7 +5,7 @@
 // Destinos: GitHub e Drive.
 // Hover/foco destaca o trilho; clique abre gaveta; versão celular em lista vertical; tabela acessível completa.
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { CORES } from './geometria';
 import { useMovimentoReduzido } from './movimento';
 import type { EstadoDeProgresso } from './tipos';
@@ -24,6 +24,10 @@ export const VegaMapaA2A: React.FC<VegaMapaA2AProps> = ({ nos = DADOS_DEMO_NOS, 
   const [noHover, setNoHover] = useState<string | null>(null);
   const [noSelecionado, setNoSelecionado] = useState<NoA2A | null>(null);
   const [modoAcessivel, setModoAcessivel] = useState(false);
+  // celular: o diagrama é mais largo que a tela (rola de lado); começa no meio, onde estão o Vega e a infraestrutura
+  const centralizar = useCallback((el: HTMLDivElement | null) => {
+    if (el && el.scrollWidth > el.clientWidth) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, []);
   const reduzido = useMovimentoReduzido();
 
   const corPorEstado = (st: EstadoDeProgresso) => {
@@ -96,6 +100,7 @@ export const VegaMapaA2A: React.FC<VegaMapaA2AProps> = ({ nos = DADOS_DEMO_NOS, 
       {!modoAcessivel && (
         <div
           className="vega-mapa__grafico-wrapper"
+          ref={centralizar}
           style={{
             position: 'relative',
             width: '100%',

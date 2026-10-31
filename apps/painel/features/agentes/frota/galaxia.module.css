@@ -1806,3 +1806,9 @@ video.videoLoop {
     animation: none;
   }
 }
+
+@media (max-width: 640px) {
+  .painelItemVisto {
+    font-size: 10.5px;
+  }
+}

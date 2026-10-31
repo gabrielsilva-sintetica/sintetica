@@ -8,8 +8,8 @@ Método: painel local (Next dev) lendo a API real em modo só leitura (espelho l
 
 | Visualização | Onde | Celular | O que foi feito |
 |---|---|---|---|
-| Galáxia da frota | `/` | retrato próprio (viewBox 720×1000), toque, pinça | **Nome de planeta cortado** (Áurea no topo, IOCUS na borda direita) corrigido: o planeta entra o bastante para o nome caber (`manterONomeNoQuadro`, `galaxia.ts`); testes novos |
-| Mapa do Spider | `/spider` | canvas com HUD sobre o desenho | **Controles cobriam ~40% do mapa** (chips em várias linhas, minimapa sobre a busca, legenda): no celular o minimapa some, as faixas de camadas e de situação viram uma linha que rola de lado, alvos de 36–40 px |
+| Galáxia da frota | `/` | retrato próprio (viewBox 720×1000), toque, pinça | Antes do polimento da outra sessão (câmera com voo, mundo esticado, controles retráteis) o nome de planeta saía do quadro no retrato; a correção própria (`manterONomeNoQuadro`) foi retirada porque o mundo agora passa do quadro e a câmera enquadra. **No celular os três grupos de controles (Navegação, Buscar, Camadas) empilham sobre o topo do desenho e cobrem o planeta de cima (Áurea) e o Spider**: aviso enviado à sessão da galáxia, que é dona do HUD |
+| Mapa do Spider | `/spider` | canvas com HUD sobre o desenho | **Controles cobriam ~40% do mapa**: auditado antes da sessão do Spider recolher os controles em grupos ("Busca e camadas", "Zoom", "Minimapa", "Situação e legenda"); mesclado por cima do layout dela: filtros numa linha que rola de lado, alvos de 36 px e o "Limpar/Ocultar controles" acima da linha da legenda (cobria o botão dela) |
 | Núcleo do Vega | `/vega` | nós da órbita saíam da seção ("Code", "API do…" cortados) | abaixo de 560 px os nós vão para uma fileira sob o logotipo (`VegaNucleo.tsx`) |
 | Mapa A2A | `/vega?aba=conexoes`, `/conexoes` | diagrama de 760 px rolando de lado, começando no canto vazio | abre centralizado no Vega e na infraestrutura (`VegaMapaA2A.tsx`) |
 | Central de comando (mapa da operação) | `/comando` | pilha vertical, sem estouro | rótulos de 8,5 px sobem para 10,5 px |

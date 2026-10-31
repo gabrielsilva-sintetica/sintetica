@@ -636,6 +636,7 @@ export function montarGalaxia(
       const anel = vazio ? geo.cinturao : geo.planetas;
       const tamanho = vazio ? 40 : Math.min(88, 56 + g.membros.length * 5);
       const nome = nomeDe(chave);
+      const luas = luasDe(g.membros, tamanho / 2 + 4, agora, nome);
       return {
         chave,
         nome,
@@ -643,7 +644,7 @@ export function montarGalaxia(
         y: cy + anel.ry * Math.sin(ang),
         tamanho,
         variacao: (hash(chave) % VARIACOES_DE_PLANETA) + 1,
-        luas: luasDe(g.membros, tamanho / 2 + 4, agora, nome),
+        luas,
         ativo: g.membros.some((m) => m.status === 'busy'),
         vazio,
         fluxo: fluxoDoProjeto(g.membros, agora),

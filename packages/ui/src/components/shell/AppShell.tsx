@@ -431,7 +431,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <IconComp size={18} style={{ color: isActive ? 'var(--accent-hi)' : 'var(--text-soft)' }} />
-                      {!sidebarCollapsed && <span style={{ fontWeight: isActive ? 600 : 400 }}>{item.label}</span>}
+                      {!sidebarCollapsed && <span data-viagem-compartilha="titulo" style={{ fontWeight: isActive ? 600 : 400 }}>{item.label}</span>}
                     </div>
                     {!sidebarCollapsed && item.id === 'vega' ? <span className="s-nav-selo">agente</span> : null}
                   </a>
@@ -599,7 +599,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <Menu size={22} />
             </button>
 
-            <nav aria-label="Migalhas de pão" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <nav aria-label="Migalhas de pão" style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
               <a
                 href={inicioDoPerfil(perfil)}
                 style={{
@@ -634,7 +634,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   </span>
                 </>
               ) : null}
-              <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-primary)', fontWeight: 600 }}>
+              <span data-viagem-destino="titulo" style={{ fontSize: 'var(--step--1)', color: 'var(--text-primary)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>
                 {nomeDaTela}
               </span>
             </nav>

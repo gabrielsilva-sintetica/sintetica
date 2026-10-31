@@ -54,3 +54,35 @@
 - Nada do Spider entra na BASE além da menção no guia `METODO_DE_EFICIENCIA.md`. Este playbook vai na mensagem **só quando o assunto é erro** e só a seção pertinente.
 - Meça: `painel.llm_usage` das conversas `Spider:%`: a 1ª chamada deve ler ~210 mil do cache. Se gravar, algo antes do system mudou.
 - Achados parecidos na mesma hora entram na mesma conversa.
+
+## 4. Estudo diário de desenvolvimento (pedido do Gabriel, 30/10/2026)
+Uma vez por dia (timer `estudo-spider` na VPS, 23:30 Brasília) o executor da VPS junta o dia (dossiê de logs de 24 h pela rota interna `GET /v1/interno/vps/dia`, a fila da VPS e os commits dos dois repositórios) e grava um pedido na fila (`executor-vps estudo`, tipo `plano`, frente `spider:estudo-diario`). O Spider roda como Claude Code na VPS com o prompt fixo `prompts/estudo-diario.md` e devolve: o que rodou, o que desenvolver (programas, apps, CLIs, conexões, bancos, cache, terceirização, rotinas por software), pedidos prontos para a fila e linhas novas para este treinamento. O resultado aparece na tela `/vps`.
+
+### Exemplo completo: a fila painel → VPS (chat "Fila e executor da VPS", 30/10)
+**Por quê.** A medição de `custo-da-api-e-vps.md` mostrou Distilla (US$ 8,24/semana no Opus), Edwin e diagnóstico com repositório como maior gasto de API. Na VPS o Claude Code roda na assinatura e lê arquivos localmente: o painel só precisa gravar o pedido.
+
+**O que foi construído, como e por quê.**
+| Peça | Como | Por quê |
+|---|---|---|
+| `painel.vps_pedidos` (migrations 350000 e 360000) | funções `vps_pedido_*` só do `service_role`; reivindicar com `FOR UPDATE SKIP LOCKED`; pedido rodando sem batimento por 10 min volta à fila, na 3ª vez vira erro | várias vagas sem pegar o mesmo pedido; retomada se o executor cair |
+| Uso no `llm_usage` | cada conclusão grava `purpose vps-claude-code:<tipo>`, `cost_usd 0`, tokens e voltas; o estimado da API vai em `custo_estimado_usd` | custo visível sem inflar o gasto real da API; número de execuções na tela, sem trava |
+| Rotas `rotas/vps.rs` | tela (sessão), agente (`/interno/vps/pedir`) e executor (chave interna: reivindicar, batimento, concluir, dia) | mesmo padrão do `spider/conversa` |
+| Edwin | `acordar` grava o pedido na fila; o executor lê o bloco JSON da saída e a API grava os blocos (`edwin_blocks_put`) | planejamento sai da API |
+| Distilla | `invocar_distilla` grava o pedido com nome, descrição e schema iguais | mudar a ferramenta esfriaria o cache do Vega (núcleo congelado) |
+| `pedir_a_vps` | ferramenta nova, adiada (fora do núcleo), com `tipo` e `frente` | ferramenta nova no núcleo regrava ~230 mil tokens |
+| Executor `services/executor-vps` | Node sem dependências; vagas em paralelo; roteador por tipo (claude/agy, modelo, `--max-turns`); sessão por frente com `--resume`; worktree e branch por pedido de código; limite da assinatura = espera 15 min e tenta de novo, sem cair para a API | assinatura no lugar do token; cache do próprio Claude Code reaproveitado |
+| Tela `/vps` | `Seletor` do `packages/ui`, placar de uso, saída de cada pedido, pedido à mão | ver a fila e o número de uso |
+
+**Medido no teste real.** Distilla 3 s, Edwin 4 s (bloco JSON lido), leitura no haiku 10 s e 3 voltas, sessão da frente gravada em `~/.sintetica/executor-vps/sessoes.json`.
+
+### Falhas desta execução (para o catálogo)
+| Sintoma | Causa | Conserto |
+|---|---|---|
+| Executor dá HTTP 500 em `reivindicar` com a fila vazia | a função SQL devolve NULL e `query_scalar::<Value>` não aceita NULL | ler como `Option<Value>` (rotas/vps.rs, 30/10) |
+| `agy: command not found` por SSH | o agy fica em `~/.local/bin`, fora do PATH não interativo | caminho completo (`EXECUTOR_AGY_BIN`) |
+| `agy --mode auto` avisa que não há sandbox | a VPS não tem o sandbox de terminal do Antigravity | rodar sem `--mode` |
+| `claude -p --permission-mode bypassPermissions` negado pelo modo automático | classificador ("Create Unsafe Agents") | `--allowedTools` por tipo (`EXECUTOR_FERRAMENTAS`, `EXECUTOR_FERRAMENTAS_CODIGO`) |
+| Migration e `cargo build` na VPS negados ("Production Deploy") | classificador do modo automático; a autorização de outro chat não vale | pedir o sim do Gabriel no chat com o comando pronto |
+| `/tmp/runlocal.log` e o contêiner do `run_local.sh` misturam sessões | nomes fixos | `NAME=` e `PORT=` próprios, log na pasta da sessão |
+| `$$` dentro de comando por SSH vira o PID | expansão do shell remoto | aspas simples no SQL ou arquivo `.sql` |
+| `git checkout --detach FETCH_HEAD` em worktree falha | o FETCH_HEAD é do repositório principal | `git rev-parse FETCH_HEAD` e checkout do SHA |

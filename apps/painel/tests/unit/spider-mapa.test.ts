@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { aproximar, arrastar, enquadrar, paraMundo, paraTela, zoomEm } from '../../features/spider/mapa/camera';
 import { alvoSob, buscarNoMundo, empacotar, girassol, montarMundo, raioDoProjeto, type EntradaDoMundo, type TarefaDeEntrada } from '../../features/spider/mapa/mundo';
-import { comprimentoDaRota, curvaAmostrada, passoDaAranha, pontoNaRota, reconciliar, tarefasDoAgente } from '../../features/spider/mapa/aranhas';
+import { comprimentoDaRota, curvaAmostrada, despachar, passoDaAranha, pontoNaRota, reconciliar, tarefasDoAgente } from '../../features/spider/mapa/aranhas';
 import { pulsosDaTransmissao } from '../../features/spider/mapa/radio-mapa';
 import { aneis, RAIO_INICIAL, RAZAO_DOS_ANEIS } from '../../features/spider/mapa/teia-vetorial';
 import type { LogsDoSpider } from '../../features/spider/api';
@@ -245,5 +245,66 @@ describe('estação do Spider (o fim da teia)', () => {
     expect(alvoSob(m, { x: m.estacao.x, y: m.estacao.y }, 4, true)).toEqual({ tipo: 'estacao', id: 'spider' });
     expect(buscarNoMundo(m, 'spider')[0]!.alvo).toEqual({ tipo: 'estacao', id: 'spider' });
     expect(alvoNoCentro(m, [], { x: m.estacao.x, y: m.estacao.y, zoom: 0.3 }, 1000, 600)).toEqual({ tipo: 'estacao', id: 'spider' });
+  });
+});
+
+describe('narrativa casada com a galáxia', () => {
+  it('cada camada usa a mesma peça da galáxia (sol, estação, cruzador, drone, estaleiro ou fundição, satélite)', async () => {
+    const { pecaDaCamada } = await import('../../features/spider/mapa/narrativa');
+    expect(pecaDaCamada('sol')).toBe('sol');
+    expect(pecaDaCamada('diretor')).toBe('estacao');
+    expect(pecaDaCamada('gerente')).toBe('cruzador');
+    expect(pecaDaCamada('worker')).toBe('worker');
+    expect(pecaDaCamada('fabrica')).toBe('estaleiro');
+    expect(pecaDaCamada('fabrica', 'fundicao')).toBe('fundicao');
+    expect(pecaDaCamada('agente')).toBe('satelite');
+  });
+  it('o projeto mostra o planeta que tem na galáxia e o grupo interno mostra a sede', async () => {
+    const { planetaDoCluster } = await import('../../features/spider/mapa/narrativa');
+    const m = montarMundo(entrada);
+    expect(planetaDoCluster(m.clusters.get('projeto:painel')!, m)).toMatch(/^(planeta-|estacao|sede)/);
+    expect(planetaDoCluster(m.clusters.get('grupo:internal')!, m)).toBe('sede-sintetica');
+    // empresa de projetos: o planeta do maior projeto
+    expect(planetaDoCluster(m.clusters.get('empresa:k2con')!, m)).toBeTruthy();
+  });
+});
+
+describe('o que mudou de verdade manda a aranha', () => {
+  it('só tarefa que trocou de situação ou andou 10 pontos e nó que ficou preso ou voltou contam; a primeira leitura não conta', async () => {
+    const { diferencas, falaDaObra } = await import('../../features/spider/mapa/mudancas');
+    const antes = montarMundo(entrada);
+    expect(diferencas(null, antes)).toEqual([]);
+    const depoisEntrada: EntradaDoMundo = {
+      ...entrada,
+      tarefas: entrada.tarefas.map((x) => (x.id === '1' ? { ...x, progresso: 70 } : x.id === '3' ? { ...x, status: 'done' as const } : x.id === '2' ? { ...x, progresso: 5 } : x)),
+      teia: { ...teia, nos: teia.nos.map((n) => (n.id === 'a2' ? { ...n, saude: 'ok' as const } : n)) },
+    };
+    const mud = diferencas(antes, montarMundo(depoisEntrada));
+    expect(mud.map((x) => `${x.tipo}:${x.id}`).sort()).toEqual(['no:a2', 'tarefa:1', 'tarefa:3']);
+    expect(falaDaObra(mud.find((x) => x.id === '3')!)).toMatch(/fechando/);
+    expect(falaDaObra(mud.find((x) => x.id === '1')!)).toMatch(/40% → 70%/);
+    expect(falaDaObra(mud.find((x) => x.id === 'a2')!)).toMatch(/soldando/);
+  });
+  it('despachar larga o que fazia e leva a aranha à tarefa pela estrada, e ela solda no ponto da obra', () => {
+    const m = montarMundo(entrada);
+    const a = reconciliar(new Map(), m, { logs, casos: [] }).get('a1')!;
+    a.estado = 'casa';
+    expect(despachar(a, m, { tipo: 'tarefa', id: '3' }, 'fechando "Tarefa 3"')).toBe(true);
+    expect(a.estado).toBe('indo');
+    expect(a.motivo).toMatch(/fechando/);
+    const centro = m.clusters.get('projeto:k2con-app')!;
+    expect(a.rota.some((p) => Math.hypot(p.x - centro.x, p.y - centro.y) < 1)).toBe(true);
+    for (let i = 0; i < 6000 && a.estado === 'indo'; i++) passoDaAranha(a, m, { logs, casos: [] }, 0.05);
+    expect(a.estado).toBe('trabalhando');
+    const tf = m.tarefas.get('3')!;
+    expect(a.obra).toEqual({ x: tf.x, y: tf.y });
+    expect(despachar(a, m, { tipo: 'tarefa', id: 'nao-existe' }, 'x')).toBe(false);
+  });
+  it('a aranha tem tamanho do mundo: cresce com o zoom e é maior que uma tarefa', async () => {
+    const { tamanhoDaAranha } = await import('../../features/spider/mapa/desenho');
+    const a = reconciliar(new Map(), montarMundo(entrada), { logs, casos: [] }).get('a1')!;
+    expect(tamanhoDaAranha(a, 2)).toBeGreaterThan(tamanhoDaAranha(a, 1));
+    expect(tamanhoDaAranha(a, 1)).toBeGreaterThan(15);
+    expect(tamanhoDaAranha(a, 0.01)).toBe(11);
   });
 });

@@ -9,4 +9,4 @@ Branch `claude/fila-vps-executor-ae6205` (não mesclada na main). MD de execuç�
 - **No ar (30/10, 23:55)**: migrations 350000 e 360000 aplicadas; painel-api da VPS compilada do worktree `/srv/sintetica/fila-wt` (branch); executor `executor-vps` (3 vagas) e timer `estudo-spider` (23:30) instalados; tela `/vps` publicada na Vercel (Ready, Production). Testes reais: Distilla, Edwin, leitura no haiku. O primeiro estudo diário do Spider já foi gravado na fila.
 - Roteador por tipo (`leitura` haiku, `plano`/`codigo` sonnet, `distilla` opus, `front` agy/Gemini), sessão por frente, worktree para código, espera no limite da assinatura.
 - O log completo (o quê, como, por quê, falhas) está em `agentes/spider/TREINAMENTO.md` seção 4.
-- Depois do merge na main: reinstalar o executor a partir de `/srv/sintetica/sintetica` e recompilar a API de lá.
+- Mesclada na main em 31/10 (35bbeaa): API e executor da VPS rodam de `/srv/sintetica/sintetica` (worktree `fila-wt` removido).

@@ -56,8 +56,6 @@ export const CinturaoDeAsteroides = React.memo(function CinturaoDeAsteroides({ p
             preserveAspectRatio="xMidYMid meet"
             className={estilos.asteroide}
             style={{ animationDuration: `${p.volta.toFixed(0)}s` }}
-            loading="lazy"
-            decoding="async"
           />
         </g>
       ))}

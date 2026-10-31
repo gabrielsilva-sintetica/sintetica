@@ -703,3 +703,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* celular: os rótulos miúdos (8,5 px) sobem para 10,5 px para ler sem esforço */
+@media (max-width: 640px) {
+  .onde,
+  .metricas dt {
+    font-size: 10.5px;
+  }
+}
