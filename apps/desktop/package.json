@@ -1,7 +1,7 @@
 {
   "name": "painel-a2a-desktop",
   "productName": "Painel A2A",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Painel A2A da Sintetica como programa de Windows: janela própria que carrega o painel de produção.",
   "author": "Sintetica <gabriel@sintetica.ai>",
