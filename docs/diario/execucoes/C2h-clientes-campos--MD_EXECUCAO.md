@@ -65,3 +65,4 @@ Cada pedido sai de uma branch própria cortada da `main` (`vps/clientes-<nome>`)
    - Brief: `POST /v1/painel/crm/deals/{id}/vega?acao=` hoje tem teste de rota (`services/painel-api/tests/clientes.rs`), mas não confere o nome e a descrição da conversa aberta para cada uma das seis ações. Acrescentar o caso, sem chamar o Vega de verdade.
    - Evitar: gastar Vega no teste.
    - Teste: `cargo test --test clientes` na VPS.
+   - Execução (`vps/crm-vega-acoes-teste`, 2026-10-31): `git merge origin/main` feito; caso `as_seis_acoes_do_vega_abrem_conversa_com_nome_e_descricao_de_cada_uma` em `services/painel-api/tests/clientes.rs` (sem chamar o Vega). `cargo test --test clientes` sem banco falha com `PoolTimedOut` (os 6 testes que usam `comum::iniciar`); com Postgres próprio (`pgvector/pgvector:pg16` na porta 55488, `local_roles.sql`, migrations, `seed.sql`, `PAINEL_DATABASE_URL=postgres://postgres@127.0.0.1:55488/postgres`): 7/7 passando. Contêiner apagado no fim.
