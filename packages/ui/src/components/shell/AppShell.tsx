@@ -599,7 +599,7 @@ export const AppShell: React.FC<AppShellProps> = ({
               <Menu size={22} />
             </button>
 
-            <nav aria-label="Migalhas de pão" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <nav aria-label="Migalhas de pão" style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
               <a
                 href={inicioDoPerfil(perfil)}
                 style={{
@@ -634,7 +634,7 @@ export const AppShell: React.FC<AppShellProps> = ({
                   </span>
                 </>
               ) : null}
-              <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-primary)', fontWeight: 600 }}>
+              <span style={{ fontSize: 'var(--step--1)', color: 'var(--text-primary)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>
                 {nomeDaTela}
               </span>
             </nav>

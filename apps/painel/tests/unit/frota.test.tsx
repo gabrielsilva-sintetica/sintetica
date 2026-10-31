@@ -100,7 +100,9 @@ describe('frota: dados', () => {
     const raio = (p: { x: number; y: number }) => Math.hypot((p.x - s!.geo.cx) / s!.geo.planetas.rx, (p.y - s!.geo.cy) / s!.geo.planetas.ry);
     const k2 = s!.planetas.find((p) => p.chave === 'k2con')!;
     const iocus = s!.planetas.find((p) => p.chave === 'iocus')!;
-    expect(raio(k2)).toBeCloseTo(1, 5);
+    // no anel de trabalho; entra um pouco só quando o nome não caberia no desenho (ver manterONomeNoQuadro)
+    expect(raio(k2)).toBeGreaterThan(0.85);
+    expect(raio(k2)).toBeLessThanOrEqual(1.0001);
     expect(raio(iocus)).toBeGreaterThan(1.05);
     expect(iocus.tamanho).toBeLessThan(k2.tamanho);
   });

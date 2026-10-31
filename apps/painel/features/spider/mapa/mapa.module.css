@@ -719,8 +719,46 @@
     height: 66px;
   }
 
+  /* o minimapa cobria a busca; no celular o desenho fica livre e as faixas de filtro rolam de lado numa linha só */
+  .mini {
+    display: none;
+  }
+
   .hudEsq {
-    max-width: calc(100% - 9rem);
+    max-width: calc(100% - 4.4rem);
+  }
+
+  .hudBaixo {
+    left: 0.6rem;
+    right: 0.6rem;
+    max-width: calc(100% - 1.2rem);
+  }
+
+  .hudEsq .chips,
+  .hudBaixo .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .hudEsq .chips::-webkit-scrollbar,
+  .hudBaixo .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex: none;
+    min-height: 36px;
+  }
+
+  .legendaBotao {
+    min-height: 36px;
+  }
+
+  .hudDir button {
+    min-height: 40px;
   }
 
   .inspetor {

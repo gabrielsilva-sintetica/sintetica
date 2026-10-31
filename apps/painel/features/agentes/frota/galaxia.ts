@@ -448,6 +448,21 @@ export function vagasDoAnel(n: number, zonas: Zona[] = []): number[] {
   });
 }
 
+/**
+ * O nome do planeta fica em cima (planetas da metade de cima) ou embaixo, depois das órbitas dos agentes; se o nome
+ * sairia do desenho (acontece no retrato, em que o anel encosta nas bordas), o planeta entra o bastante para o nome caber.
+ */
+function manterONomeNoQuadro(geo: Geometria, x: number, y: number, alcance: number, nome: string): { x: number; y: number } {
+  const meiaLargura = (nome.length * 7.8 + 14) / 2; // nome em caixa alta com espaçamento
+  const emCima = y < geo.cy - 40;
+  const yMin = emCima ? alcance + 10 + 18 : 8;
+  const yMax = emCima ? geo.altura - 8 : geo.altura - (alcance + 18 + 12);
+  return {
+    x: Math.min(geo.largura - meiaLargura - 6, Math.max(meiaLargura + 6, x)),
+    y: Math.min(yMax, Math.max(yMin, y)),
+  };
+}
+
 /** Um planeta pedindo vaga: de quem é comandado (direção), quando virou cliente e se há trabalho nele agora. */
 export interface PretendenteAVaga {
   chave: string;
@@ -623,14 +638,16 @@ export function montarGalaxia(
       const anel = vazio ? geo.cinturao : geo.planetas;
       const tamanho = vazio ? 40 : Math.min(88, 56 + g.membros.length * 5);
       const nome = nomeDe(chave);
+      const luas = luasDe(g.membros, tamanho / 2 + 4, agora, nome);
+      const { x, y } = manterONomeNoQuadro(geo, cx + anel.rx * Math.cos(ang), cy + anel.ry * Math.sin(ang), Math.max(tamanho / 2, alcanceDasOrbitas(luas)), nome);
       return {
         chave,
         nome,
-        x: cx + anel.rx * Math.cos(ang),
-        y: cy + anel.ry * Math.sin(ang),
+        x,
+        y,
         tamanho,
         variacao: (hash(chave) % VARIACOES_DE_PLANETA) + 1,
-        luas: luasDe(g.membros, tamanho / 2 + 4, agora, nome),
+        luas,
         ativo: g.membros.some((m) => m.status === 'busy'),
         vazio,
         fluxo: fluxoDoProjeto(g.membros, agora),

@@ -1480,3 +1480,9 @@ video.videoLoop {
   line-height: 1.45;
   color: #d5f5ef;
 }
+
+@media (max-width: 640px) {
+  .painelItemVisto {
+    font-size: 10.5px;
+  }
+}
