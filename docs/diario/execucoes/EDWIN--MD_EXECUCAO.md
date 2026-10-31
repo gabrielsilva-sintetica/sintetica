@@ -30,7 +30,7 @@
 - [x] Banco, API, Vega, CLI, tela, atalhos, flutuante, testes, docs e regras de custo.
 - [x] Migration em produção, publicação e conferência no ar (com texto).
 - [x] Identidade própria do Edwin (gravador de bordo).
-- [ ] Primeiro pedido com áudio real de ponta a ponta.
+- [x] Primeiro pedido com áudio real de ponta a ponta (30/10, pedido ea61d063: 13 s, transcrito pelos Workers, 1 bloco de nota proposto, viagem exibida certa).
 
 ## Sessões
 - 2026-10-30 (noite): tudo acima; o Gabriel liberou a migration; publicado e conferido no ar; identidade reforçada a pedido dele.
