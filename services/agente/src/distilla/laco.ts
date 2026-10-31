@@ -132,7 +132,7 @@ const PROPRIAS: FerramentaPropria[] = [
 /** Ferramentas do Vega que o Distilla também usa: memória, frota e o repositório pelo Cloud Cursor (regra do Gabriel, 31/10:
  *  a leitura do repositório de front-end vai a um Cloud Agent do Cursor, que devolve só o resultado). */
 export const EMPRESTADAS = [
-  "lembrar", "ver_indice_da_memoria", "memorizar", "listar_projetos", "ver_frota", "ver_maquinas_e_workers", "repo_pelo_cursor", "ver_agente_cursor",
+  "lembrar", "ver_indice_da_memoria", "memorizar", "listar_projetos", "ver_frota", "ver_maquinas_e_workers", "repo_pelo_cursor", "ver_agente_cursor", "achar_no_repo",
 ] as const;
 
 function esquemaParaApi(schema: z.ZodObject): Anthropic.Tool.InputSchema {

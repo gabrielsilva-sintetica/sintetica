@@ -1602,7 +1602,7 @@ Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedid
 </arquivo>
 
 <arquivo caminho="(gerado) indice-do-conhecimento">
-# Índice do conhecimento do Distilla (gerado no build: 343 arquivos de agentes/distilla)
+# Índice do conhecimento do Distilla (gerado no build: 345 arquivos de agentes/distilla)
 
 ### Raiz: estudos 01–35, método e regras (46)
 - `01_sintetica_arquitetura.md` — 01 — Arquitetura de front-end do site Sintetica (resumo aprendido): Fontes lidas: `_execucao/ARQUITETURA_FRONTEND_ANALISE.md`, `CONVERSION_PLAN.md`, `app/globals.css`
@@ -1877,7 +1877,7 @@ Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedid
 - `starter_kit/vanilla/css/README.md` — starter_kit/vanilla/css — estilos do kit sem framework: Sobe para: kit vanilla.
 - `starter_kit/vanilla/js/README.md` — starter_kit/vanilla/js — comportamento opcional do kit sem framework: Sobe para: kit vanilla. Tudo aqui é melhoria: a página funciona sem JS.
 
-### toolkits/ (61)
+### toolkits/ (63)
 - `toolkits/README.md` — toolkits/ — índice dos kits, scripts e skills do repositório: Sobe para: índice geral.
 - `toolkits/direcao-de-design/README.md` — Toolkit — direção de design (brief, espinha de tokens e revisão por conceito): Sobe para: toolkits/.
 - `toolkits/direcao-de-design/brief-de-design.md` — Brief de design — <produto / superfície>: Modelo (toolkits/direcao-de-design). Superfície: <qual parte: vitrine pública, painel, app>. Criado em <AAAA-MM-DD>.
@@ -1929,9 +1929,11 @@ Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedid
 - `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/crm.md` — Chat "IOCUS Eventos · CRM de festas" (onda 1, porta 3115): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo.
 - `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/faturamentos.md` — Chat "IOCUS Eventos · Faturamentos" (onda 1, porta 3114): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo.
 - `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/integracao.md` — Chat "IOCUS Eventos · Navegação, redirecionamentos e conferência" (onda 2, porta 3116): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo. Sua branch já tem mescladas as entregas da …
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/nfc/nfc.md` — Chat "IOCUS NFC · Pesquisa, velocidade, registros, aparelho de origem e mapa de estações": Você é um chat do Claude Code na VPS da Sintetica. O NFC da IOCUS Park (pulseiras dos visitantes) é o coração da operação no balc…
 - `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/parametros.md` — Chat "IOCUS Eventos · Parâmetros" (onda 1, porta 3112): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo.
-- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/polimento.md` — Chat "IOCUS Admin · Polimento final de Eventos e do Admin" (onda 3, porta 3123): Você é um chat do Claude Code na VPS da Sintetica. Na branch `feat/admin-eventos` (worktree `/home/sintetica/build/iocus-admin/ev…
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/polimento.md` — Chat "IOCUS Admin · Polimento imersivo, animações e conexões entre páginas" (onda 3, porta 3123): Você é um chat do Claude Code na VPS da Sintetica. Na branch `feat/admin-eventos` (worktree `/home/sintetica/build/iocus-admin/ev…
 - `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/publicacao.md` — Chat "IOCUS Admin · Publicação de Eventos em produção" (onda 3): Você é um chat do Claude Code na VPS da Sintetica. A branch `feat/admin-eventos` do `iocusapp/iocus` (worktree `/home/sintetica/b…
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/regressao.md` — Chat "IOCUS Admin · Regressão de integrações (pagamento, telas × APIs, totem Avatar, NFC)" (onda 3, porta 3124): Você é um chat do Claude Code na VPS da Sintetica. Na branch `feat/admin-eventos` (worktree `/home/sintetica/build/iocus-admin/ev…
 - `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/reservas-mapa.md` — Chat "IOCUS Eventos · Reservas e Mapa" (onda 1, porta 3111): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo.
 - `toolkits/sistema-de-ilustracao/README.md` — Sistema de ilustração e ícones — da referência observada ao conjunto gerado (Nano Banana + SVG por código): Sobe para: toolkits/.
 - `toolkits/sistema-de-ilustracao/prompts/README.md` — sistema-de-ilustracao/prompts — pedidos de ilustração e ícone: Sobe para: sistema de ilustração.
