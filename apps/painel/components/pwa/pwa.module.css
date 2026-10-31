@@ -27,12 +27,19 @@
 }
 /* No computador não há barra inferior: o cartão desce e fica à direita, sem cobrir o conteúdo. */
 @media (min-width: 900px) {
-  .noComputador {
+  .cartao.noComputador {
     left: auto;
     right: 24px;
     bottom: 24px;
-    width: 460px;
+    width: 440px;
     margin: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icone texto fechar'
+      'botao botao botao';
+  }
+  .cartao.noComputador .botao {
+    width: 100%;
   }
 }
 .icone {
