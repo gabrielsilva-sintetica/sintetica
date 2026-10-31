@@ -24,8 +24,8 @@
 .apagada .brilhoMeio { stop-color: rgba(192, 132, 252, 0.06); }
 .apagada .brilhoBorda { stop-color: rgba(192, 132, 252, 0); }
 .territorio {
-  fill: rgba(94, 234, 212, 0.05);
-  stroke: rgba(94, 234, 212, 0.32);
+  fill: rgba(94, 234, 212, 0.04);
+  stroke: rgba(94, 234, 212, 0.4);
   stroke-width: 0.8;
   vector-effect: non-scaling-stroke;
 }
@@ -47,7 +47,7 @@
   stroke-width: 0.6;
   vector-effect: non-scaling-stroke;
 }
-.luz { fill: #a7f3e6; }
+.luz { fill: #a7f3e6; opacity: 0.85; }
 .luzQuente { fill: #ffd9a8; }
 .apagada .avenida,
 .apagada .territorio,

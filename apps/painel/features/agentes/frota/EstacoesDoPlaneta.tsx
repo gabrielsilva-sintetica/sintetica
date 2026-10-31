@@ -47,10 +47,10 @@ const sorteioDoDesenho = (chave: string, i: number) => (hash(`${chave}:${i}`) % 
 
 /** Quantas luzes e quantas avenidas cada forma tem. */
 const DESENHO = {
-  regiao: { luzes: 120, avenidas: 5 },
-  cidade: { luzes: 60, avenidas: 3 },
-  complexo: { luzes: 18, avenidas: 1 },
-  obra: { luzes: 6, avenidas: 0 },
+  regiao: { luzes: 260, avenidas: 6 },
+  cidade: { luzes: 120, avenidas: 3 },
+  complexo: { luzes: 36, avenidas: 1 },
+  obra: { luzes: 8, avenidas: 0 },
 } as const;
 
 /** O contorno irregular do território (região e obra), em volta de um raio r. */
@@ -74,10 +74,10 @@ function DesenhoDaSecao({ b, r }: { b: SecaoNoPlaneta; r: number }) {
     const u = sorteioDoDesenho(k, i);
     const v = sorteioDoDesenho(k, 500 + i);
     // um terço das luzes corre pelas avenidas; o resto se adensa no centro (cidade vista da órbita)
-    const naAvenida = avenidas.length > 0 && i % 3 === 0;
+    const naAvenida = avenidas.length > 0 && i % 5 < 2;
     const ang = naAvenida ? avenidas[i % avenidas.length]! + (v - 0.5) * 0.08 : v * Math.PI * 2;
     const dist = (naAvenida ? u : Math.pow(u, 1.6)) * r * 0.88;
-    return { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, t: r * (0.012 + 0.02 * sorteioDoDesenho(k, 1500 + i)), quente: i % 4 === 0 };
+    return { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, t: r * (b.escala === 'regiao' ? 0.004 : 0.007) * (1 + 1.6 * sorteioDoDesenho(k, 1500 + i) ** 3), quente: i % 6 === 0 };
   });
   const predios =
     b.escala === 'complexo'
