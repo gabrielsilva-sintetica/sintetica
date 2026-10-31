@@ -574,7 +574,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
 
         {!limpo ? (
           <>
-            <Retratil id="busca" rotulo="Busca e camadas" className={estilos.hudEsq}>
+            <Retratil id="busca" rotulo="Busca e camadas" className={estilos.hudEsq} fechaNoCelular>
               <div className={estilos.busca}>
                 <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar tarefa, projeto, empresa ou agente…" aria-label="Buscar no mapa" onKeyDown={(e) => e.stopPropagation()} onKeyUp={(e) => { if (e.key === 'Enter' && achados[0]) { voarPara(achados[0].alvo); setBusca(''); } }} />
                 {achados.length > 0 ? (
@@ -631,7 +631,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
               </button>
             </Retratil>
 
-            <Retratil id="situacao" rotulo="Situação e legenda" className={estilos.hudBaixo}>
+            <Retratil id="situacao" rotulo="Situação e legenda" className={estilos.hudBaixo} fechaNoCelular>
               <button type="button" className={estilos.legendaBotao} onClick={() => setLegenda((v) => !v)} aria-expanded={legenda}>
                 {legenda ? 'Esconder legenda' : 'Legenda'}
               </button>
@@ -662,7 +662,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
               </div>
             </Retratil>
 
-            <Retratil id="mini" rotulo="Minimapa" className={estilos.miniCaixa}>
+            <Retratil id="mini" rotulo="Minimapa" className={estilos.miniCaixa} fechaNoCelular>
               <canvas
                 ref={miniRef}
                 className={estilos.mini}

@@ -311,7 +311,7 @@
   gap: 0.35rem;
 }
 
-.hudDir button {
+.hudDir .retratilCorpo button {
   min-height: 44px;
   border-radius: 12px;
   border: 1px solid rgba(174, 185, 202, 0.35);
@@ -324,19 +324,19 @@
   backdrop-filter: blur(8px);
 }
 
-.hudDir button.pequeno {
+.hudDir .retratilCorpo button.pequeno {
   min-height: 36px;
   font-size: 0.78rem;
 }
 
-.hudDir button:hover:not(:disabled),
-.hudDir button:focus-visible {
+.hudDir .retratilCorpo button:hover:not(:disabled),
+.hudDir .retratilCorpo button:focus-visible {
   background: rgba(40, 56, 80, 0.95);
   outline: none;
   border-color: #eaf3ff;
 }
 
-.hudDir button:disabled {
+.hudDir .retratilCorpo button:disabled {
   opacity: 0.35;
   cursor: default;
 }
@@ -359,6 +359,7 @@
 }
 
 .legendaBotao {
+  align-self: flex-start;
   min-height: 32px;
   padding: 0 0.8rem;
   border-radius: 999px;
@@ -407,10 +408,9 @@
 .cartaoFoco {
   position: absolute;
   z-index: 4;
-  left: 50%;
-  bottom: 4.4rem;
-  transform: translateX(-50%);
-  width: min(560px, calc(100% - 22rem));
+  left: 0.8rem;
+  bottom: 9.2rem;
+  width: min(500px, calc(100% - 6rem));
   padding: 0.8rem 1rem 0.9rem;
   border-radius: 16px;
   border: 1px solid rgba(234, 243, 255, 0.4);
@@ -424,7 +424,7 @@
 @keyframes entra {
   from {
     opacity: 0;
-    transform: translate(-50%, 8px);
+    transform: translateY(8px);
   }
 }
 
@@ -909,7 +909,7 @@
 
   .cartaoFoco {
     width: calc(100% - 1.6rem);
-    bottom: 3.6rem;
+    bottom: 7.4rem;
   }
 
   .limpo {

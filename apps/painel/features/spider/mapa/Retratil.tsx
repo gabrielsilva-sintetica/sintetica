@@ -24,9 +24,10 @@ export function lembrar(id: string, aberto: boolean): void {
   }
 }
 
-export function Retratil({ id, rotulo, className, padrao = true, estatico = false, children }: { id: string; rotulo: string; className?: string; padrao?: boolean; estatico?: boolean; children: React.ReactNode }) {
+export function Retratil({ id, rotulo, className, padrao = true, estatico = false, fechaNoCelular = false, children }: { id: string; rotulo: string; className?: string; padrao?: boolean; estatico?: boolean; fechaNoCelular?: boolean; children: React.ReactNode }) {
   const [aberto, setAberto] = useState(padrao);
-  useEffect(() => setAberto(lembrado(id, padrao)), [id, padrao]);
+  // em tela pequena os grupos marcados começam recolhidos (o mapa fica livre); o que a pessoa abrir ou fechar fica lembrado
+  useEffect(() => setAberto(lembrado(id, padrao && !(fechaNoCelular && window.innerWidth < 720))), [id, padrao, fechaNoCelular]);
   const alternar = () => {
     setAberto((v) => {
       lembrar(id, !v);
