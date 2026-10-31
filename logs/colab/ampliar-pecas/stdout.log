@@ -1,1 +1,3 @@
-
+RESULTADO {"nome": "estaleiro.jpg", "lado": 4096, "segundos": 13.3, "carga_s": 10.5}
+RESULTADO {"nome": "fundicao.jpg", "lado": 4096, "segundos": 11.8, "carga_s": 10.5}
+AMPLIAR_OK imagens=2

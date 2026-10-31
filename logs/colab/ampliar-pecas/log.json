@@ -3,15 +3,31 @@
  "name": "ampliar-pecas",
  "project": "painel-a2a",
  "run_id": "fdcdbb1c-f975-43b7-aa5e-9393fa80daa8",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 11,
+ "duration_seconds": 51,
  "heartbeats": 0,
  "resumed_items": 0,
- "items_done": 0,
- "artifacts": [],
- "updated_at": "2026-10-31T21:51:30Z",
- "log_pushed": false
+ "items_done": 2,
+ "artifacts": [
+  {
+   "name": "estaleiro.png",
+   "size": 10730499,
+   "sha256": "7d713ca72f2b32a0b5fad726bbc22e13539cb44d5984d41d94b4fa37db052104"
+  },
+  {
+   "name": "fundicao.png",
+   "size": 11233207,
+   "sha256": "b691535bfbf8128763e7779b80b2caabfa23ce6bb63cdc60677609e86c867a31"
+  },
+  {
+   "name": "resultado.json",
+   "size": 177,
+   "sha256": "75e1d39b06293171de11a1d32b4329df5d51905bd27891b52a17b199fecf15c2"
+  }
+ ],
+ "updated_at": "2026-10-31T21:52:10Z",
+ "log_pushed": true
 }
