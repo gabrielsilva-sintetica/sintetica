@@ -1,0 +1,13 @@
+{
+  "name": "@sintetica/maquina-viva",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Máquina viva da galáxia: percebe projeto ou seção nova e cria o corpo (brief PromptLens, fábrica de peças, pirâmide, manifesto no Supabase)",
+  "type": "module",
+  "bin": { "maquina-viva": "bin/maquina-viva.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "ciclo": "node bin/maquina-viva.mjs ciclo",
+    "test": "node --test"
+  }
+}

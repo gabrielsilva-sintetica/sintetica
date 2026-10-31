@@ -25,6 +25,7 @@ Geometria: o Vega (sol) no centro; as direções são ângulos em volta dele (o 
 | **Linha de comando** | Do diretor central ao planeta onde estão os bots dele | `pai` → `projeto` dos filhos diretos do diretor. |
 | **Feixes** (diretor, especialista, sede → sol) | Reta até o sol | O Vega é quem comanda e chama. |
 | **Carga do worker** | Voa até quem o comanda quando ele entregou (mensagem de volta nos últimos 30 min) | Entrega real. |
+| **Seções dos projetos** (bases na superfície do planeta: Admin, App e WebApp, Site do IOCUS; Sistema de Parcerias da K2CON) | Dentro do círculo do planeta, a partir de ~140 px de diâmetro na tela. **Lado do sol** = tem código no repositório (ou está em produção); **lado da noite** = frente que só existe no contexto do cliente. No lado do sol, a seção com mais commits nos 30 dias fica de frente para o sol e as outras se alternam para os dois lados (passo de até 40°), em ordem de commits | Dados da varredura dos repositórios (`scripts/galaxia/varrer_secoes.py` → `painel.project_sections`): **raio** = mais ativa (commits nos 30 dias antes do último commit do repositório), mais perto do centro (de 0,72 a 0,32 do raio); **tamanho** = número de arquivos (raiz quadrada, de 8% a 18% do diâmetro do planeta); sem medida, 0,6 do raio e 7%. Base acesa e pulsando = agente trabalhando nela (`section_id` do agente ou da execução). Arquivada não aparece. O `porque` de cada base junta o lugar e o dado do repositório (`secoesNoPlaneta` em `galaxia.ts`) |
 | **Rádio** | O balão aparece em cima de quem fala (`data-corpo`), seguindo a órbita ou a nave; a fala da nave é a conversa da rota | Falas escritas pelo Grok a partir do que aconteceu naquele corpo ou rota (`radio_falas`); sem fala, o dado real encurtado. |
 
 ## Mais espaço entre os corpos (2026-10-30)
@@ -51,7 +52,7 @@ Pedido do Gabriel: numa execução o Distilla não aparecia agindo sobre o IOCUS
 
 **O planeta responde:** luz na seção, na cor do gesto (mais fraca enquanto a nave ainda vai, inteira quando age, apagando quando ela parte) e, de perto, o anel de obra girando. De longe só a luz, a nave e a trilha; de perto (planeta com 640 px ou mais na tela, o mesmo limiar do pouso) entram andaime, feixes, tinta, carga, guindaste e faíscas. As peças passam por `PecaNoSvg`, então ganham os níveis da pirâmide (`docs/integracoes/niveis-de-detalhe.md`) quando a fábrica publicar.
 
-**Onde fica a obra:** a posição da seção no planeta vem da frente 2 (estações das seções); enquanto ela não publica a geometria, um ponto estável pelo nome da seção (mesmo nome, mesmo lugar) a 55% do raio; sem seção, o centro do planeta. Vários na mesma obra: o primeiro (especialista e gerente antes de worker e indústria; depois o nome) em cima dela, os outros em volta a cada 72°.
+**Onde fica a obra:** na base da seção na superfície (`secoesNoPlaneta`, frente 2: `Planeta.secoes`); seção que ainda não tem base no planeta fica num ponto estável pelo nome dela (mesmo nome, mesmo lugar) a 55% do raio; sem seção, o centro do planeta. Vários na mesma obra: o primeiro (especialista e gerente antes de worker e indústria; depois o nome) em cima dela, os outros em volta a cada 72°.
 
 **O que não vem de dado (medida de desenho):** as durações da ida (4,2 s) e da partida (6,5 s), as três naves do especialista, as cores dos gestos, os 72° entre vizinhos na obra e o ponto provisório da seção.
 
@@ -64,4 +65,4 @@ Pedido do Gabriel: numa execução o Distilla não aparecia agindo sobre o IOCUS
 - A data em que o cliente entrou **não serve** para ordenar hoje: todos os clientes foram importados no mesmo instante (2026-10-28 22:31:49), por isso a fila usa tarefas em aberto.
 
 ## Arquivos
-`galaxia.ts` (posições e `porque`), `useTarefasDosClientes.ts` (tarefas em aberto da Carteira), `CartaoFlutuante.tsx` e `PainelLateralDoProjeto.tsx` (mostram o porquê), `GalaxiaDaFrota.tsx` (títulos, tamanho da nave), teste `tests/unit/galaxia-posicoes.test.ts`.
+`galaxia.ts` (posições e `porque`), `EstacoesDoPlaneta.tsx` (bases das seções; teste `tests/unit/galaxia-secoes.test.ts`), `useTarefasDosClientes.ts` (tarefas em aberto da Carteira), `CartaoFlutuante.tsx` e `PainelLateralDoProjeto.tsx` (mostram o porquê), `GalaxiaDaFrota.tsx` (títulos, tamanho da nave), teste `tests/unit/galaxia-posicoes.test.ts`.

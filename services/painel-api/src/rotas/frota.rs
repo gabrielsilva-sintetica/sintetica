@@ -9,6 +9,8 @@
 //! Spider (2026-10-30): `POST /spider/conversa` (só a porta interna, chave interna sem sessão de usuário) abre a conversa "Spider: <achado>" do agente de API Claude (a aplicação `services/spider` na VPS chama);
 //! `GET /spider/dossie?horas=6` (o dossiê de logs da página /spider; `/spider/logs` é o mesmo, mas um filtro entre a Vercel e o Fly devolvia 404 para esse nome); `GET /spider/teia?horas=24` (só interface) devolve `painel.spider_teia`: nós (agentes com a saúde), fios e o estado da teia.
 //! Manual de Bordo (2026-10-30): `GET /manual-de-bordo?camada=&status=` nas duas portas (`painel.list_manual_de_bordo`).
+//! Seções dos projetos (galáxia viva, 2026-10-31): `GET /sections?project=&kind=&status=&include_archived=true` nas duas
+//! portas (`painel.list_project_sections`; contrato em `docs/integracoes/secoes-dos-projetos.md`); o `GET /fleet` traz `sections`.
 //! VMs e Workers (2026-10-30): `GET /compute?kind=vms|workers&project=&include_retired=true` nas duas portas
 //! (`painel.list_compute`; contrato em `docs/integracoes/painel-vms-e-workers.md`).
 use axum::{
@@ -38,6 +40,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/notices", get(avisos))
         .route("/compute", get(computacao))
         .route("/manual-de-bordo", get(manual))
+        .route("/sections", get(secoes))
         .route("/spider/teia", get(teia_do_spider))
         .route("/spider/logs", get(logs_do_spider))
         .route("/spider/dossie", get(logs_do_spider))
@@ -51,6 +54,7 @@ pub fn rotas_internas() -> Router<AppState> {
         .route("/notices", post(avisar))
         .route("/compute", get(computacao_interna))
         .route("/manual-de-bordo", get(manual_interno))
+        .route("/sections", get(secoes_internas))
         .route("/spider/conversa", post(spider_conversa))
 }
 
@@ -98,7 +102,30 @@ async fn frota(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<
     .fetch_one(&state.pool)
     .await?;
     v["projects"] = projetos;
+    // Seções de cada projeto (estações dos planetas na galáxia), na mesma resposta.
+    let mut secoes = chamar(&state, "list_project_sections", json!({})).await?;
+    v["sections"] = secoes["items"].take();
     Ok(Json(v))
+}
+
+fn filtros_de_secao(q: &HashMap<String, String>) -> Value {
+    let mut p = filtros(q, &["project", "kind", "status"]);
+    if q.get("include_archived").is_some_and(|v| v == "true") {
+        p.insert("include_archived".into(), json!(true));
+    }
+    Value::Object(p)
+}
+
+async fn secoes(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    Ok(Json(chamar(&state, "list_project_sections", filtros_de_secao(&q)).await?))
+}
+
+async fn secoes_internas(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Query(q): Filtros,
+) -> Result<Json<Value>, AppError> {
+    Ok(Json(chamar(&state, "list_project_sections", filtros_de_secao(&q)).await?))
 }
 
 /// Conversa com os agentes numa conversa do Vega (`thread_id`), de todos os agentes dela.

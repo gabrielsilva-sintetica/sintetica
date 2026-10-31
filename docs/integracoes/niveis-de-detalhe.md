@@ -14,10 +14,10 @@ Um corpo tem uma **chave de corpo**: `<grupo>/<slug>`, só minúsculas, números
 |---|---|---|---|
 | `pecas` | uma peça do catálogo (`components/pecas/catalogo.ts`), pelo `id` dela | `pecas/estacao`, `pecas/nave`, `pecas/worker`, `pecas/sede-sintetica`, `pecas/estacao-aprendizado-frontend` | `PecaNoSvg` (toda peça parada do catálogo passa pelo motor) |
 | `superficies` | a superfície de um planeta, pela textura (`texturaDoPlaneta`: a chave do projeto ou `1`, `2`) | `superficies/k2con`, `superficies/1` | `SuperficieDoPlaneta` |
-| `secoes` | estação de um projeto ou seção dentro de um planeta (frente 2) | `secoes/k2con--parceiros`, `secoes/iocus--admin` | o componente da frente 2/3, com `CorpoEmNiveis` |
+| `secoes` | estação de um projeto ou seção dentro de um planeta (frente 2) | `secoes/k2con--sistema-de-parcerias`, `secoes/iocus--admin` | o componente da frente 2/3, com `CorpoEmNiveis` |
 | `asteroides` | pedra do cinturão | `asteroides/3` | `CinturaoDeAsteroides` |
 
-O slug de `secoes` é `<projeto>--<seção>` (dois hífens), com os slugs que a frente 2 publicar.
+O slug de `secoes` é `<projeto>--<seção>` (dois hífens), com os slugs de `painel.project_sections` (frente 2). **Corpo próprio sem deploy**: planeta ou estação de projeto que não tem peça no catálogo procura `pecas/planeta-<projeto>` (ou `pecas/estacao-<projeto>`) no índice; se achar, a pirâmide cobre a peça genérica desde o nível 0 (`PecaNoSvg` com `corpoProprio`, `CorpoEmNiveis` com `desdeZero`).
 
 ## 3. A pirâmide
 - **Ladrilho**: quadrado de **512 px**, WebP com alfa (qualidade 82; `-alpha_q 90`). Sem sobra nas bordas: o motor sobrepõe meio pixel de tela para fechar a fresta.
@@ -84,7 +84,7 @@ Corpo sem manifesto: a galáxia desenha a peça como hoje (a imagem do catálogo
 2. **Imagem**: gerar no método PromptLens, com alfa se for peça solta, o maior lado possível (2048 px ou mais), upscaling (Gemini do navegador ou Real-ESRGAN na VPS). Original fora do Git (§4).
 3. **Cortar**: `python scripts/pecas/piramide.py cortar <imagem> --corpo <grupo/slug> [--porque "..."] [--saida <pasta>]` → pasta com os níveis e o `manifesto.json`. Pedaço 4K de um nó: `python scripts/pecas/piramide.py enxertar <imagem-4k> --corpo <grupo/slug> --no z/x/y --pasta <pasta>`.
 4. **Publicar**: `python scripts/pecas/piramide.py publicar <pasta>` (ladrilhos, depois o manifesto, depois o índice).
-5. **Desenhar**: corpo de `pecas/` não precisa de código (entrou no catálogo, o motor acha). Corpo novo de `secoes/` usa `<CorpoEmNiveis corpo="secoes/..." x y largura />` (em `features/agentes/frota/lod/`), que cai num desenho próprio enquanto o manifesto não existe.
+5. **Desenhar**: corpo de `pecas/` não precisa de código (entrou no catálogo, o motor acha; `pecas/planeta-<projeto>` e `pecas/estacao-<projeto>` valem mesmo fora do catálogo, lidos do índice ao abrir a página). Corpo novo de `secoes/` usa `<CorpoEmNiveis corpo="secoes/..." x y largura />` (em `features/agentes/frota/lod/`), que cai num desenho próprio enquanto o manifesto não existe (com `desdeZero` a pirâmide cobre o desenho desde o nível 0).
 6. **Registrar**: o pedido e a execução na frota (`scripts/frota/registrar_sessoes.py`) e, se veio da fila, o fim do `painel.vps_pedidos`.
 
 ## 8. O que não vem de dado (dito, não escondido)

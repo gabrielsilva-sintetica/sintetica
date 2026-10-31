@@ -31,7 +31,10 @@ import { DocaDeNaves } from './DocaDeNaves';
 import { bocaNoMundo, docaNoBordo, faseDaNave, idDaDoca, pontoDaCurva } from './docas';
 import { LARGURA_DA_DOCA_DO_BORDO, montarRotas, type Emissor } from './rotas';
 import { SuperficieDoPlaneta, opacidadeDaSuperficie, pousosNaSuperficie, POUSO_DE } from './SuperficieDoPlaneta';
+import { EstacoesDoPlaneta } from './EstacoesDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
+import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
+import { avisarCamera, limiteDaVista } from './lod/motor';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
 import { corposDoSistema, type Achado } from './busca-galaxia';
@@ -443,9 +446,12 @@ ${p.porque}`}</title>
             y={-p.tamanho / OCUPA / 2}
             largura={p.tamanho / OCUPA}
             parada={(!focado && !p.ativo) || opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) > 0}
+            limita={false}
+            corpoProprio={p.peca === `${p.forma}-${p.chave}` ? undefined : `pecas/${p.forma}-${p.chave}`}
           />
         </g>
         <SuperficieDoPlaneta p={p} detalhe={emDetalhe} sol={sol} />
+        {p.forma === 'planeta' ? <EstacoesDoPlaneta p={p} /> : null}
         {p.forma === 'planeta' && p.tamanho * nivel.pxPorUnidade >= POUSO_DE ? (
           <PousoNaSuperficie
             luas={luasNaOrbita}
@@ -465,7 +471,9 @@ ${p.porque}`}</title>
         aoSairAgente={aoSairAgente}
         aoEscolher={aoEscolher}
       />
-      {p.forma === 'planeta' ? <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} /> : null}
+      {p.forma === 'planeta' ? (
+        <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y }]))} />
+      ) : null}
       <Rotulo y={(nomeEmCima ? -1 : 1) * Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas))} gap={nomeEmCima ? -10 : 20} className={estilos.nomeDoPlaneta}>
         {curto(p.nome, 22)}
       </Rotulo>
@@ -825,7 +833,14 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   }, [caixa, vista.w, vista.h, reservaDosControles, escalaTela]);
   const fitRef = useRef(fit);
   fitRef.current = fit;
-  const limites = () => ({ min: fitRef.current.zoom * ZOOM_REL_MIN, max: fitRef.current.zoom * ZOOM_REL_MAX });
+  // o máximo é o do zoom da galáxia ou, antes dele, o do corpo do centro que esgotou a própria pirâmide (lod/motor.ts:
+  // nenhum corpo é esticado além do que a peça dele tem; ali entra o portal ou o pedido de peça à fábrica)
+  const limites = () => {
+    const min = fitRef.current.zoom * ZOOM_REL_MIN;
+    const r = svgRef.current?.getBoundingClientRect();
+    const doCentro = r && r.width > 0 ? limiteDaVista({ x: r.left, y: r.top, w: r.width, h: r.height }) : Infinity;
+    return { min, max: Math.max(min, Math.min(fitRef.current.zoom * ZOOM_REL_MAX, doCentro)) };
+  };
   const camRef = useRef<Camera>({ x: CX, y: CY, zoom: 1 });
   const alvoRef = useRef<Camera | null>(null);
   const mexeu = useRef(false);
@@ -869,6 +884,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     const inv = String(1 / (escalaRef.current * c.zoom));
     if (svg && !base && svg.style.getPropertyValue('--inv') !== inv) svg.style.setProperty('--inv', inv);
     ceuVetorialRef.current?.desenhar();
+    avisarCamera(c.zoom);
     miniRef.current?.atualizar(c, v);
     const rel = c.zoom / fitRef.current.zoom;
     zoomRelRef.current = rel;
@@ -1003,6 +1019,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       videos: zoomRel >= 2,
       // área de clique de ~26 px no mouse e ~40 px no toque, do mesmo tamanho na tela em qualquer zoom
       raioDeToque: (toque ? 20 : 13) / Math.max(0.05, pxDeTela),
+      // toda peça parada passa pela pirâmide de ladrilhos (contrato docs/integracoes/niveis-de-detalhe.md)
+      Corpo: CorpoEmNiveis,
     }),
     [pxDeTela, zoomRel, toque],
   );

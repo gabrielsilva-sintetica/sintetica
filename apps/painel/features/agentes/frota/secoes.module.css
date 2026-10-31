@@ -1,0 +1,170 @@
+/* Bases das seções na superfície dos planetas (EstacoesDoPlaneta.tsx). Desenho próprio até a arte da fábrica de peças. */
+.secoes {
+  transition: opacity 0.3s ease;
+}
+.secao {
+  cursor: pointer;
+  outline: none;
+  --cor-da-secao: #9fd3ff;
+}
+.secao:hover .plataforma,
+.secao:focus-visible .plataforma {
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+.base {
+  vector-effect: non-scaling-stroke;
+}
+.sombra {
+  fill: rgba(0, 0, 0, 0.45);
+}
+.plataforma {
+  fill: rgba(14, 20, 34, 0.86);
+  stroke: var(--cor-da-secao);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.anel {
+  fill: none;
+  stroke: var(--cor-da-secao);
+  stroke-opacity: 0.45;
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.cupula {
+  fill: color-mix(in srgb, var(--cor-da-secao) 38%, #0b1020);
+  stroke: var(--cor-da-secao);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.antena {
+  stroke: var(--cor-da-secao);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.luz {
+  fill: var(--cor-da-secao);
+}
+/* cor pelo tipo da seção */
+.tipo_admin { --cor-da-secao: #f5c26b; }
+.tipo_app { --cor-da-secao: #7ee0b5; }
+.tipo_site { --cor-da-secao: #9fd3ff; }
+.tipo_portal { --cor-da-secao: #c9a7ff; }
+.tipo_api { --cor-da-secao: #ff9f7a; }
+.tipo_agent { --cor-da-secao: #ffe27a; }
+.tipo_module { --cor-da-secao: #b8c4d6; }
+.tipo_package,
+.tipo_infra { --cor-da-secao: #8fa3b8; }
+
+/* sem código ainda (lado da noite): tracejada e apagada */
+.noite .plataforma {
+  fill: rgba(14, 20, 34, 0.55);
+  stroke-dasharray: 4 3;
+}
+.noite .cupula,
+.noite .luz {
+  opacity: 0.45;
+}
+.ativa .luz {
+  animation: piscaLuz 1.4s ease-in-out infinite;
+}
+.pulso {
+  fill: none;
+  stroke: rgba(255, 226, 122, 0.7);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ondaDaSecao 2.2s ease-out infinite;
+}
+@keyframes piscaLuz {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+@keyframes ondaDaSecao {
+  from { opacity: 0.85; transform: scale(0.85); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ativa .luz,
+  .pulso {
+    animation: none;
+  }
+}
+
+/* lista das seções no painel do projeto focado (PainelLateralDoProjeto.tsx) */
+.painelSecoes {
+  margin: 0 16px 12px;
+}
+.painelSecoesTitulo {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.painelSecoes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.painelSecoes li {
+  --cor-da-secao: #9fd3ff;
+}
+.painelSecoes summary {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  padding: 5px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+.painelSecoes summary::-webkit-details-marker {
+  display: none;
+}
+.painelSecoes summary:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.painelSecaoPonto {
+  grid-row: span 2;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-da-secao);
+}
+.painelSecaoPonto[data-ativa='true'] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-da-secao) 35%, transparent);
+}
+.noite .painelSecaoPonto {
+  background: transparent;
+  border: 1px dashed var(--cor-da-secao);
+}
+.painelSecaoNome {
+  font-size: 12.5px;
+  color: var(--text-soft, #e6ebf5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.painelSecaoSub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.painelSecoes details p {
+  margin: 2px 6px 6px 24px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-soft, #cfd6e4);
+}
+.painelSecaoPorque {
+  border-left: 2px solid var(--cor-da-secao);
+  padding-left: 8px;
+}

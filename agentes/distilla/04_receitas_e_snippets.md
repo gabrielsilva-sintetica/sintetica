@@ -176,6 +176,8 @@ Cada linha cita a memória em `docs/memorias/`. O que é método de fila, banco,
 | Distilla: entrega de peça | download pelo link compartilhado do ChatGPT por script (`scripts/pecas/baixar_link_compartilhado.py`: original em `public_content/enc/<base64>`) | `cargo fmt -p painel-api` reformata arquivo de ninguém: desfazer | `2026-10-30--claude-code--distilla.md` |
 | Transição entre ambientes | `viajar({de,para,foco})` em `lib/viagem/`, dobra em canvas com `tunel.webp` e `moldura.webp`, `ViagemDoShell` com View Transition e prefetch; novo portal chama `viajar` e marca `pronto:true` em `lib/viagem/ambientes.ts` | o navegador de pré-visualização roda a rAF devagar: não é medida de fps | `2026-10-31--claude-code--transicoes-jogo.md` |
 
+**Corpo novo da galáxia sem deploy (máquina viva, 31/10).** Um corpo que nasce de dado novo (seção de projeto, estação de projeto novo) não entra pelo catálogo estático: a máquina da VPS publica a pirâmide no bucket `galaxia-lod` (contrato `docs/integracoes/niveis-de-detalhe.md`) e grava `indice.json`; a tela só precisa desenhar `CorpoEmNiveis corpo="secoes/<projeto>--<secao>"`, que cai no desenho próprio enquanto o manifesto não existe. O brief da peça sai do dado real (metáfora pelo que a seção faz, `services/maquina-viva/src/brief.mjs`) e os outros 7 blocos PromptLens são fixos na família da fábrica. Memória `2026-10-31--claude-code--maquina-viva-galaxia.md`.
+
 ## 15. SVG grande com câmera no celular: o que não pôr no toque
 Lição da galáxia (`GalaxiaDaFrota.tsx`, `PecaVisual.tsx`, `galaxia.module.css`): com `pointer: coarse`, (1) nada de `will-change: transform`
 na camada que leva o mundo inteiro (vira uma textura acima do limite da GPU do celular e some, sobrando só o que é canvas);
@@ -187,8 +189,24 @@ tudo dentro do SVG, voltando ao soltar. O emulador do desktop não mostra nenhum
 gravar a câmera no `<g>` ao soltar; o render do React no meio do gesto usa a câmera do começo; `overflow: hidden` no `<svg>`. É o
 mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
 
-<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## 16. Agente agindo numa visualização: estado puro da execução real + desenho por fase (galáxia viva, 31/10/2026)
+## 16. Pirâmide de ladrilhos por corpo num SVG com câmera (galáxia, GVI, 31/10)
+Quando o zoom passa do que a imagem tem: o corpo vira `<g>` com a peça de sempre por baixo e, por cima, só os ladrilhos do nível que a tela pede e só os da vista.
+```tsx
+// nível: o de cima enquanto estica até 15%
+const z = Math.max(0, Math.min(zMax, Math.ceil(Math.log2(ladoPx / 512) - 0.2)));
+// a vista no sistema do corpo: inverso do getScreenCTM (inclui transform do CSS e das órbitas)
+const inv = g.getScreenCTM()!.inverse();
+const p = new DOMPoint(clientX, clientY).matrixTransform(inv);
+// ladrilho com meio pixel do aparelho de sobra: fecha a fresta do anti-aliasing
+<image href={blob} x={x - s} y={y - s} width={t + 2 * s} height={t + 2 * s} preserveAspectRatio="none" />
+```
+- Ladrilho que ainda não chegou: desenha o ancestral pronto (nunca buraco). Fila pelo centro da tela, 6 juntos, cancela o que saiu.
+- Carregar por `fetch` → Cache API → `URL.createObjectURL` → `img.decode()`; ao descartar no LRU, `revokeObjectURL`.
+- Peça em vídeo (`foreignObject`) só até ~900 px do aparelho; dali, a parada em níveis.
+- Limite de zoom: o corpo grande na vista que esgotou a pirâmide segura a câmera (`Math.max(limite, zoomAtual)`: segura, não empurra).
+- Código: `apps/painel/features/agentes/frota/lod/`; contrato `docs/integracoes/niveis-de-detalhe.md`.
+
+## 17. Agente agindo numa visualização: estado puro da execução real + desenho por fase (galáxia viva, 31/10/2026)
 - **Estado separado do desenho.** Uma função pura (`acoesDaFrota(frota, antes, agora)` em `features/agentes/frota/acoes.ts`) recebe o dado real (a execução aberta de cada agente) e o estado anterior e devolve quem age, onde e em que fase (indo → agindo → partindo). Testável sem DOM; o relógio só decide o fim de uma animação, nunca quem entra ou sai.
 - **Saída sem dado**: quem tinha execução e não tem mais vira `partindo` e some depois da duração da partida; o hook (`useAcoesDaFrota`) agenda um único `setTimeout` para a próxima troca de fase, sem `requestAnimationFrame` permanente.
 - **Animação que não recomeça ao remontar**: `animation-delay` negativo = `-(agora - desde)`; a fase continua de onde estaria.
@@ -197,6 +215,7 @@ mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
 - **Detalhe por tamanho na tela**: de longe só luz, nave e trilha; andaime, feixes e tinta só quando o corpo passa do limiar de pixels (o mesmo do pouso).
 - **Conferir sem sujar o banco**: no navegador local, sobrescrever `window.fetch` só para a rota da frota e acrescentar a execução de teste; nada é gravado e a recarga desfaz.
 
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
