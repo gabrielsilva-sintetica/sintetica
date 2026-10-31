@@ -90,6 +90,15 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'A teia dos agentes ao vivo: logs dos Diretores, casos, filas, fluxo em paralelo e as sondas da máquina',
   },
   {
+    id: 'universo',
+    label: 'Universo',
+    href: '/universo',
+    iconName: 'orbit',
+    section: 'inicio',
+    ready: true,
+    description: 'Os ambientes criativos num só mundo: a galáxia da frota e o mapa do Spider ligados por portais reais',
+  },
+  {
     id: 'vega',
     label: 'Vega',
     href: '/vega',
