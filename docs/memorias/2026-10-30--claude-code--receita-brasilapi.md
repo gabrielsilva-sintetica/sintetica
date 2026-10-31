@@ -19,7 +19,7 @@
 Os 7 clientes sem CNPJ (All Hands, DOIZ, IOCUS, K2CON, Mercure, Piemonte; Azzas foi achado e confere: 16.590.234/0001-76) dependem do número vir do Doc 00, de um contrato ou da frota; ao gravar o `cnpj`, a Receita entra sozinha.
 
 ## 5. Pendências e riscos
-- Limite de uso da BrasilAPI não medido; o painel espaça 1 s e faz no máximo 20 por hora.
+- Limite de uso da BrasilAPI não medido; o painel espaça 4 s, trata o 429 (visto de verdade em 30/10) e faz no máximo 20 por hora.
 
 ## 6. Ligações
 `[[2026-10-30--claude-code--clientes-campos]]`, `[[feedback-terceirizar-com-a-frota]]`, `docs/integracoes/brasilapi.md`.

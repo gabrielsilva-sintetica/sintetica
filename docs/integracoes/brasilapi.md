@@ -31,7 +31,7 @@ Em Python (para scripts e bots): `requests.get(f"https://brasilapi.com.br/api/cn
 ## Como o painel usa (sem tela nova)
 Roda **dentro de Clientes e CRM**, em `services/painel-api/src/receita.rs`:
 1. **Ao gravar um cliente com `cnpj`** (pela ficha, pelo Vega com `gravar_cliente`, pelo Edwin ou por script), a API consulta a Receita em segundo plano e guarda o resumo em `clients.metadata.receita` (com `receita_em`).
-2. **De hora em hora**, o agendador pega até 20 clientes com CNPJ cuja Receita nunca foi consultada ou tem mais de 7 dias (1 segundo entre um e outro).
+2. **De hora em hora**, o agendador pega até 20 clientes com CNPJ cuja Receita nunca foi consultada ou tem mais de 7 dias (4 segundos entre um e outro; se a API responder 429, espera e tenta de novo, e se insistir a rodada para e o resto fica para a hora seguinte).
 3. **Preenche só o que está vazio:** `legal_name` (razão social) e `city`. O CNPJ digitado nunca é trocado, e a dúvida de CNPJ (`metadata.cnpj_duvida`) continua com o Gabriel. CNPJ com dois números ("A ou B") não é consultado.
 4. **Mostra na ficha da empresa** (página do cliente): situação com cor, natureza, abertura, capital, atividade, endereço e sócios, logo abaixo do CNPJ.
 5. **O agente aproveita:** `ver_cliente` já devolve `metadata.receita`; o Vega e os bots partem desse dado pronto e só pesquisam a fundo (notícias, concorrentes, ferramentas, porte real) o que a Receita não diz.
@@ -43,7 +43,7 @@ Roda **dentro de Clientes e CRM**, em `services/painel-api/src/receita.rs`:
 - **Custo:** zero. **Se cair:** a ficha fica sem o bloco da Receita e o cadastro segue como está; a rodada seguinte tenta de novo.
 
 ## Mais endpoints da mesma API (para usos futuros)
-Mesma base `https://brasilapi.com.br/api`, sem chave: `cep/v2/<cep>` (endereço), `banks/v1` (bancos), `feriados/v1/<ano>` (feriados nacionais), `ddd/v1/<ddd>` (cidades do DDD), `ibge/municipios/v1/<uf>` (municípios), `registrobr/v1/<dominio>` (disponibilidade de domínio .br). Documentação: https://brasilapi.com.br/docs. O limite de uso não está fixado na documentação nem foi medido por nós; por isso o painel consulta devagar.
+Mesma base `https://brasilapi.com.br/api`, sem chave: `cep/v2/<cep>` (endereço), `banks/v1` (bancos), `feriados/v1/<ano>` (feriados nacionais), `ddd/v1/<ddd>` (cidades do DDD), `ibge/municipios/v1/<uf>` (municípios), `registrobr/v1/<dominio>` (disponibilidade de domínio .br). Documentação: https://brasilapi.com.br/docs. O limite de uso não está fixado na documentação; medido em 30/10/2026: uma rajada de 4 consultas em 1 segundo a partir do Fly levou 429 (Too Many Requests), e uma consulta isolada logo depois passou. Por isso o painel espaça as consultas e trata o 429.
 
 ## Conferido em produção em 30/10/2026
 Azzas 2154 S.A. (16.590.234/0001-76, ativa, Belo Horizonte); FAENOL: Serviço Social Autônomo (64.269.898/0001-80, ativa) e a Fundação (12.924.456/0001-27, suspensa); Colabor Consultoria e Treinamento Ltda (18.191.419/0001-33, ativa, Nova Lima).
