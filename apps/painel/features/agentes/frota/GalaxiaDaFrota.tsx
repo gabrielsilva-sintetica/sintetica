@@ -507,7 +507,8 @@ function PlanetaDoProjeto({
         aoSairAgente={aoSairAgente}
         aoEscolher={aoEscolher}
       />
-      {p.forma === 'planeta' && !acaoNoChao ? acaoDoPlaneta : null}
+      {/* de longe a ação fica por cima do planeta, fora do botão dele: o clique nela também abre o projeto */}
+      {p.forma === 'planeta' && !acaoNoChao && acaoDoPlaneta ? <g onClick={() => aoFocar(p.chave)}>{acaoDoPlaneta}</g> : null}
       <Rotulo y={(nomeEmCima ? -1 : 1) * Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas))} gap={nomeEmCima ? -10 : 20} className={estilos.nomeDoPlaneta}>
         {curto(p.nome, 22)}
       </Rotulo>
@@ -1689,8 +1690,12 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       aoAbrir: abrirSecao,
       aoSobrevoar: (b, _chave, e) => mostrarCorpo(`secao:${b.corpo}`, e),
       aoSair: esconderCorpo,
+      aoAbrirPorSlug: (projeto, secao) => {
+        const b = planetaPorChave.get(projeto)?.secoes?.find((x) => x.s.slug === secao);
+        if (b) abrirSecao(b, projeto);
+      },
     }),
-    [secaoAberta, abrirSecao, mostrarCorpo, esconderCorpo],
+    [secaoAberta, abrirSecao, mostrarCorpo, esconderCorpo, planetaPorChave],
   );
   const conteudoDoCorpo = useMemo<ConteudoDoCartao | null>(() => {
     if (!corpoSob) return null;
@@ -1701,19 +1706,19 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       const corpo = depois('secao:');
       for (const p of [...planetaPorChave.values()]) {
         const b = p.secoes?.find((x) => x.corpo === corpo);
-        if (b) return cartaoDaSecao(b, p.nome, frota.agentes);
+        if (b) return cartaoDaSecao(b, p.nome, frota.agentes, frota.rastros);
       }
       return null;
     }
     if (k.startsWith('planeta:')) {
       const p = planetaPorChave.get(depois('planeta:'));
       const projeto = p ? frota.projetos.find((x) => x.slug === p.chave) : null;
-      return p ? cartaoDoPlaneta(p, projeto?.tipo ? NOME_DO_TIPO_DO_PROJETO[projeto.tipo] ?? null : null) : null;
+      return p ? cartaoDoPlaneta(p, projeto?.tipo ? NOME_DO_TIPO_DO_PROJETO[projeto.tipo] ?? null : null, frota.rastros) : null;
     }
     if (k === 'sede') return s.sede ? cartaoDaSede(s.sede) : null;
     if (k.startsWith('nave:')) {
       const p = planetaPorChave.get(depois('nave:'));
-      return p ? cartaoDaNave(p) : null;
+      return p ? cartaoDaNave(p, frota.rastros) : null;
     }
     if (k.startsWith('vega:')) {
       const e = s.estacoes.find((x) => x.id === depois('vega:'));
