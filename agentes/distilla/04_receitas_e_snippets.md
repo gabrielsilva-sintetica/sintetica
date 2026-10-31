@@ -207,6 +207,16 @@ const p = new DOMPoint(clientX, clientY).matrixTransform(inv);
 - Limite de zoom: o corpo grande na vista que esgotou a pirâmide segura a câmera (`Math.max(limite, zoomAtual)`: segura, não empurra).
 - Código: `apps/painel/features/agentes/frota/lod/`; contrato `docs/integracoes/niveis-de-detalhe.md`.
 
+## 17. Peça 4K coesa para o zoom (fábrica de peças, GVI, 31/10)
+Quando uma tela precisa de arte que aguenta zoom: não peça a peça grande, nem ladrilho por prompt solto. Peça a vista, amplie e detalhe cada recorte **a partir dele**:
+```bash
+python3 scripts/pecas/fabrica.py novo --id estacao-x --corpo secoes/projeto--secao --sujeito "<SUBJECT do PromptLens>" --porque "<dado real>"
+python3 scripts/pecas/fabrica.py tudo estacao-x        # vista → ladrilhos → detalhe guiado → mescla → alfa → pirâmide → bucket
+```
+- Coesão: baixa frequência da vista + alta frequência do detalhe (`e_mesclar`); recusa o ladrilho que muda a forma.
+- Alfa de estação/nave: modo `misto` (conferir sobre magenta: `conferir-magenta.jpg` na pasta da peça).
+- A tela não muda: o corpo entra pelo manifesto do contrato (`docs/integracoes/niveis-de-detalhe.md`).
+
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
