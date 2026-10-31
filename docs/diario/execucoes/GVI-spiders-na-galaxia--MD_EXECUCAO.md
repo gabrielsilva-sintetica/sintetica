@@ -55,4 +55,5 @@ Chat: "Galáxia viva 6: spiders na galáxia" (`local_3b7132a0`), worktree `gvi-s
 - A API do Fly devolveu 500 em `clients` e `spider/casos` por alguns minutos durante a conferência. Os casos voltaram na volta seguinte (30 s).
 
 ## Estado
-- Ver a linha da frente 6 no MD mestre.
+- Publicado na main (`65b37a9b`, Vercel READY em produção). Registrado no Supabase (versão 3, fim).
+- **Não conferido no Android da VPS:** o roteiro `scripts/android-na-vps/galaxia-toque.mjs` entra com o usuário `teste-local`, que não existe na API da VPS (`127.0.0.1:8080` devolveu 401); ele vive num banco descartável do chat que criou o roteiro. Para rodar: subir o painel com essa API de teste, depois `bash scripts/android-na-vps/subir-android.sh <porta>` e `BASE=http://localhost:<porta> node scripts/android-na-vps/galaxia-toque.mjs`, na VPS. As peças da aranha passam por `PecaNoSvg` (`decoding="sync"`), o mesmo caminho já corrigido para o Android.

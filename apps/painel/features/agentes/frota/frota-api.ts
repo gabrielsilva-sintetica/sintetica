@@ -5,6 +5,7 @@
 import { apiRequest } from '../../../lib/http';
 import { type Linha, ehLinha, texto, textoOu, numero } from '../../../lib/valores';
 import { type Camada, camadaDe } from '../../../lib/camadas';
+import { type Passagem, rastrosDaFrota } from './rastros';
 
 export type PapelDoBot = 'machine' | 'task_giver' | 'vega_chat' | 'vega_retro' | 'task_bot' | 'legacy';
 
@@ -87,6 +88,8 @@ export interface Frota {
   projetos: ProjetoDaFrota[];
   /** seções de cada projeto (vem junto do GET fleet; API antiga sem elas = lista vazia) */
   secoes?: SecaoDoProjeto[];
+  /** quem trabalhou e trabalha em cada seção: commits das últimas 48 h e execuções marcadas (rastros.ts) */
+  rastros?: Passagem[];
 }
 
 export interface MensagemDoAgente {
@@ -194,6 +197,7 @@ export function mapearFrota(d: unknown): Frota {
     agentes: itens.map(mapearAgente),
     projetos: projetos.map((p) => ({ slug: textoOu(p.slug, ''), nome: textoOu(p.name, textoOu(p.slug, '')), tipo: texto(p.kind) })),
     secoes: secoes.map(mapearSecao).filter((s) => s.projeto && s.slug),
+    rastros: rastrosDaFrota(secoes),
   };
 }
 

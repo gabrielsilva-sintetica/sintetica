@@ -157,13 +157,32 @@
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
   "sessao": "local_3b7132a0-ae73-4689-aadf-719ab6b3196b",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "Aranhas reais do Spider saindo da estação dele por fios de teia até os corpos que auditam ou consertam; fio recolhe quando o caso fecha.",
   "execucao": {
    "id": "2dcd0229-aac9-5df8-9f5f-8c993885b6cb",
-   "resumo": "Módulo comum das aranhas (mapa e galáxia), uma aranha por caso aberto com desenho por programa e interação no corpo; testes na VPS verdes, conferindo na tela.",
+   "resumo": "Publicado na main (65b37a9b, Vercel READY): aranhas do Spider por caso aberto na galáxia e no mapa, desenho por programa, interação no corpo, fio recolhe no fim do caso; conferido 1440/375; Android pendente (sem login de teste na API da VPS).",
    "branch": "claude/gvi-spiders-na-galaxia-4e0dc1",
-   "versao": 2
+   "versao": 3,
+   "fim": true
+  }
+ },
+ {
+  "slug": "claude-code-gvi-agentes-visiveis",
+  "nome": "Galáxia viva: agentes visíveis nas seções",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_f92a3af3-bea9-46a2-af60-db89fd016400",
+  "estado": "idle",
+  "descricao": "Quem trabalha e trabalhou em cada seção: commits do dia ligados à seção por código, naves agindo e rastro com o que mudou.",
+  "execucao": {
+   "id": "7c1e6a3e-5b0d-5c8e-9a51-6a1f2b4c9d10",
+   "resumo": "Rastro das seções no ar: commits de 48 h por seção (timer de 5 min na VPS), Distilla e workers agindo onde commitam e rastro com telas e arquivos; conferido 1440/375.",
+   "branch": "claude/gvi-agentes-visiveis-cc8724",
+   "versao": 1,
+   "fim": true
   }
  },
  {

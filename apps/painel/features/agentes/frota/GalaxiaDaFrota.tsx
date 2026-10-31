@@ -850,7 +850,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   // o painel do planeta de perto que a pessoa fechou (não volta sozinho enquanto ela segue no mesmo planeta)
   const [painelFechado, setPainelFechado] = useState<string | null>(null);
   // o cartão de quem é dos corpos que não são agentes (CartaoDoCorpo)
-  const [corpoSob, setCorpoSob] = useState<{ chave: string; pos: { x: number; y: number } } | null>(null);
+  const [corpoSob, setCorpoSob] = useState<{ chave: string; pos: { x: number; y: number }; conteudo?: ConteudoDoCartao } | null>(null);
   const esperaDoCorpo = useRef(0);
 
   // G6: Cartão flutuante (fixo = escolhido no toque, com o botão de conversar)
@@ -1642,11 +1642,11 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   // O cartão dos corpos (planeta, sede, seção, nave, estação, serviço): abre no ponto em que o mouse entrou e só muda quando
   // o corpo muda (o mouse andando por cima não renderiza a galáxia de novo); some com uma pequena espera, para não piscar
   // ao passar de uma seção para o chão do planeta.
-  const mostrarCorpo = useCallback((chave: string, e: { clientX: number; clientY: number }) => {
+  const mostrarCorpo = useCallback((chave: string, e: { clientX: number; clientY: number }, conteudo?: ConteudoDoCartao) => {
     if (!containerRef.current) return;
     window.clearTimeout(esperaDoCorpo.current);
     const rect = containerRef.current.getBoundingClientRect();
-    setCorpoSob((atual) => (atual?.chave === chave ? atual : { chave, pos: { x: e.clientX - rect.left, y: e.clientY - rect.top } }));
+    setCorpoSob((atual) => (atual?.chave === chave ? atual : { chave, conteudo, pos: { x: e.clientX - rect.left, y: e.clientY - rect.top } }));
   }, []);
   const esconderCorpo = useCallback(() => {
     window.clearTimeout(esperaDoCorpo.current);
@@ -1665,6 +1665,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   );
   const conteudoDoCorpo = useMemo<ConteudoDoCartao | null>(() => {
     if (!corpoSob) return null;
+    if (corpoSob.conteudo) return corpoSob.conteudo;
     const k = corpoSob.chave;
     const depois = (prefixo: string) => k.slice(prefixo.length);
     if (k.startsWith('secao:')) {

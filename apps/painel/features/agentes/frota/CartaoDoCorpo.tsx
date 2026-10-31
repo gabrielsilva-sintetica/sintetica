@@ -12,28 +12,61 @@ import { usePosicaoDoCartao, type PosicaoCartao } from './CartaoFlutuante';
 import { NOME_DO_TIPO, haQuanto, type AgenteDaFrota, type SecaoDoProjeto } from './frota-api';
 import { todosOsCorpos, type Especialista, type EstacaoDoVega, type Planeta, type SecaoNoPlaneta, type Sede, type Servico } from './galaxia';
 import type { EstadoDoServico } from './useConexoesDosServicos';
+import type { Passagem } from './rastros';
 import estilos from './galaxia.module.css';
 
 type Status = AgenteDaFrota['status'];
 
 /** Quem mostra o cartão (GalaxiaDaFrota): `mostrar` recebe a chave do corpo (`planeta:<chave>`, `secao:<corpo>`,
  *  `nave:<chave>`, `acao:<slug>`, `servico:<id>`...) e o ponto do ponteiro. Sem provedor, nada acontece. */
-export const CartaoDosCorpos = createContext<{ mostrar: (chave: string, e: { clientX: number; clientY: number }) => void; esconder: () => void }>({
+export const CartaoDosCorpos = createContext<{
+  /** `conteudo`: o cartão já montado por quem tem o dado (o rastro do Git); sem ele, a galáxia monta pela chave */
+  mostrar: (chave: string, e: { clientX: number; clientY: number }, conteudo?: ConteudoDoCartao) => void;
+  esconder: () => void;
+}>({
   mostrar: () => {},
   esconder: () => {},
 });
 
 /** Os eventos de mouse e foco que mostram e escondem o cartão de um corpo. */
-export function useEventosDoCartao(chave: string) {
+export function useEventosDoCartao(chave: string, conteudo?: ConteudoDoCartao) {
   const { mostrar, esconder } = useContext(CartaoDosCorpos);
+  // o corpo de dentro ganha do de fora (o agente agindo no chão do planeta, não o planeta)
   return {
-    onMouseMove: (e: React.MouseEvent) => mostrar(chave, e),
+    onMouseMove: (e: React.MouseEvent) => {
+      e.stopPropagation();
+      mostrar(chave, e, conteudo);
+    },
     onMouseLeave: () => esconder(),
     onFocus: (e: React.FocusEvent<Element>) => {
+      e.stopPropagation();
       const q = e.currentTarget.getBoundingClientRect();
-      mostrar(chave, { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 });
+      mostrar(chave, { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 }, conteudo);
     },
     onBlur: () => esconder(),
+  };
+}
+
+const VERBO_PASSADO: Record<Passagem['gesto'], string> = { repensar: 'repensou', reconstruir: 'reconstruiu', pintar: 'pintou' };
+const VERBO_AGORA: Record<Passagem['gesto'], string> = { repensar: 'repensando', reconstruir: 'reconstruindo', pintar: 'pintando' };
+
+/** A passagem do Git ou de uma execução numa seção (rastros.ts): quem, o que fez, quando, telas, arquivos e branch. */
+export function cartaoDaPassagem(p: Passagem, agoraMesmo: boolean, secao: string): ConteudoDoCartao {
+  const linhas: Array<[string, string]> = [];
+  if (p.telas.length) linhas.push(['Telas', p.telas.join(', ')]);
+  if (p.commits) linhas.push(['Commits', `${p.commits} · ${plural(p.nArquivos, 'arquivo', 'arquivos')}`]);
+  if (p.arquivos.length) linhas.push(['Arquivos', p.arquivos.slice(0, 4).join(', ')]);
+  if (p.branch) linhas.push(['Branch', `${p.branch}${p.sha ? ` · ${p.sha.slice(0, 8)}` : ''}`]);
+  const feito = [p.resumo, ...p.assuntos.filter((x) => x !== p.resumo)].slice(0, 2).join(' · ');
+  return {
+    chave: `passagem:${p.id}`,
+    icone: <IconeDaPeca id={p.camada === 'worker' ? 'worker' : p.especialista ? 'satelite' : 'cruzador'} tamanho={16} />,
+    nome: p.quem,
+    subtitulo: `${p.origem === 'commit' ? 'Pelo Git' : 'Execução'} em ${secao}${p.especialista ? ` · ${p.especialista}` : ''}`,
+    estado: agoraMesmo ? { rotulo: VERBO_AGORA[p.gesto], status: 'busy' } : { rotulo: VERBO_PASSADO[p.gesto], status: 'idle' },
+    agora: agoraMesmo ? [feito || `${VERBO_AGORA[p.gesto]} ${secao}`] : null,
+    ultimo: { texto: feito || `${p.quem} ${VERBO_PASSADO[p.gesto]} ${secao}`, quando: new Date(p.fim).toISOString() },
+    linhas,
   };
 }
 

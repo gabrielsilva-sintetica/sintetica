@@ -1,0 +1,8 @@
+[Unit]
+Description=Rastro das seções da galáxia: commits das últimas 48 h de cada repositório de cliente na seção que tocaram
+
+[Service]
+Type=oneshot
+ExecStartPre=-/usr/bin/git -C %h/rastros-repo pull -q --ff-only
+ExecStart=/usr/bin/python3 -X utf8 %h/rastros-repo/scripts/galaxia/rastros_das_secoes.py --raiz %h/.sintetica/maquina-viva/repos
+TimeoutStartSec=10min
