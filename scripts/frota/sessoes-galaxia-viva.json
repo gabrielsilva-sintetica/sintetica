@@ -64,9 +64,9 @@
   "descricao": "Narrativa de gerente, worker, indústria e VM; agentes indo até a seção onde trabalham e indo embora no fim.",
   "execucao": {
    "id": "435f1231-b54c-535a-9f5d-f46ab870887b",
-   "resumo": "Começando: narrativa por camada e ligação com a execução real.",
-   "branch": "gvi-agentes-em-acao",
-   "versao": 1
+   "resumo": "Galáxia publicada (1cebb2b3) e executor relata na frota (b47147ab); falta reiniciar o executor na VPS e a execução real do Distilla no IOCUS.",
+   "branch": "claude/gvi-agentes-em-acao-cf1bb7",
+   "versao": 4
   }
  },
  {
