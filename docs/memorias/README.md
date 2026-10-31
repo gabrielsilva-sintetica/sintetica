@@ -17,3 +17,4 @@
 
 ## Conexões
 Fechamento de sessão: `processo/04_RITUAL_DE_SESSAO.md` (passo 8). Continuidade: `continuidade/` e a tela Continuidade do painel. Como o Vega usa: `services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md` (seção 7).
+- [2026-10-30 · claude-code · VPS central](2026-10-30--claude-code--vps-central.md) — VPS KVM 8 como computador principal 24 h
