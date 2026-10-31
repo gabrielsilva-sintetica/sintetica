@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ehAndroid, formatarTamanho, infoDoApp, lerVersaoDoApk } from '../../lib/app/android';
+import { lerLatestYml } from '../../lib/app/distribuicao';
 import { caminhoDeInstalacao } from '../../lib/pwa/instalacao';
 
 describe('app Android', () => {
@@ -23,5 +24,11 @@ describe('app Android', () => {
     expect(caminhoDeInstalacao({ instalado: false, temEvento: true, ios: false, apk: true })).toBe('apk');
     expect(caminhoDeInstalacao({ instalado: true, temEvento: true, ios: false, apk: true })).toBe('installed');
     expect(caminhoDeInstalacao({ instalado: false, temEvento: true, ios: false })).toBe('prompt');
+  });
+  it('lê versão e tamanho do latest.yml do Windows', () => {
+    const yml = "version: 0.1.3\nfiles:\n  - url: Painel-A2A-Setup.exe\n    sha512: abc==\n    size: 87654321\npath: Painel-A2A-Setup.exe\nsha512: abc==\nreleaseDate: '2026-10-31T10:00:00.000Z'\n";
+    expect(lerLatestYml(yml)).toEqual({ versao: '0.1.3', tamanho: 87654321 });
+    expect(lerLatestYml('version: 0.2.0\n')).toEqual({ versao: '0.2.0', tamanho: 0 });
+    expect(lerLatestYml('<html>404</html>')).toBeNull();
   });
 });

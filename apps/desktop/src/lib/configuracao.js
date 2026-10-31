@@ -30,6 +30,17 @@ function lerPreferencias(pasta) {
   }
 }
 
+// Acrescenta uma linha ao registro.log, criando a pasta se ainda não existir (instalação nova, aberta pelo instalador).
+function anexarRegistro(pasta, linha) {
+  try {
+    fs.mkdirSync(pasta, { recursive: true });
+    fs.appendFileSync(path.join(pasta, 'registro.log'), linha);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function gravarPreferencias(pasta, prefs) {
   try {
     fs.mkdirSync(pasta, { recursive: true });
@@ -50,4 +61,4 @@ function compararVersoes(a, b) {
   return 0;
 }
 
-module.exports = { PAINEL_PADRAO, origemDoPainel, lerPreferencias, gravarPreferencias, compararVersoes };
+module.exports = { PAINEL_PADRAO, origemDoPainel, lerPreferencias, anexarRegistro, gravarPreferencias, compararVersoes };
