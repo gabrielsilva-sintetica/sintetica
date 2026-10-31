@@ -338,4 +338,9 @@ export class A2AClient {
   spiderCasos(p = {}) { return this._dados('spider_casos', p); }
   spiderCiclo(p = {}) { return this._dados('spider_ciclo', p); }
   ritualLista(p = {}) { return this._dados('ritual_lista', p); }
+  // Orientações do Gabriel (MET, 2026-10-31)
+  orientacaoGravar(p) { return this._dados('orientacao_gravar', p); }
+  orientacaoListar(p = {}) { return this._dados('orientacao_listar', p); }
+  orientacoesMd(p = {}) { return this._dados('orientacoes_md', p); }
+  orientacaoCandidatas(p = {}) { return this._dados('orientacao_candidatas', p); }
 }

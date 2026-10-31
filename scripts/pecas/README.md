@@ -11,6 +11,7 @@ Fluxo completo e ordem dos geradores: `docs/integracoes/pecas-visuais.md`.
 | `maior_objeto.py` | mantém só o maior objeto de uma imagem já pronta (tira lasca de peça vizinha) e grava a máscara para o vídeo |
 | `gerar_ceu_camadas.py` | céu da galáxia em três camadas emendáveis (poeira, nebulosa, partículas) gerado por código, (Antigravity, rodada 2; a galáxia agora usa o céu em vetor `features/agentes/frota/ceu.ts`, estas imagens seguem na tela Comercial) |
 | `asteroides.py` | folha 3x3 de asteroides do Gemini Pro (fundo preto) → 9 peças WebP com alfa de verdade (silhueta, não luminância: a rocha é escura) + versões de 256 px, para o cinturão da galáxia (`CinturaoDeAsteroides.tsx`) |
+| `superficies.py` | originais da superfície de planeta (Gemini Pro, 2048 px) → `superficie-N.webp` (1536) + mini 256; `--previa` mostra cada peça num círculo (a tela recorta em círculo, sem alfa) |
 | `musica_lyria.py` | trilhas da plataforma geradas no Gemini (Lyria RealTime, plano gratuito): `python scripts/pecas/musica_lyria.py <trilha> <saida.wav> [segundos]`, trilhas em `TRILHAS` |
 | `trilha.sh` | WAV gerado → faixa AAC nivelada em −20 LUFS; `--loop` faz o fim se fundir no começo (tema da galáxia) |
 | `wan_colab.sh` + `wan_colab_vm.py` | imagem parada (fundo preto) → loop MP4 pelo **Wan 2.2 TI2V-5B numa T4 do Colab**, tudo por comando pelo CLI `colab` no WSL (cria a sessão, instala, envia, roda, baixa, desliga); depois `alfa.sh`. Teste, tempos e defeitos em `docs/integracoes/videos-gratis-e-wan.md` |

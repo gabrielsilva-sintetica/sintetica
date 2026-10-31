@@ -17,6 +17,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 | `03_BRANCHES_E_COMMITS.md` | B1–B6: **nenhum commit até o fim**, planos não se commitam antes, branch não edita a raiz, logs vão para a main antes da higiene |
 | `04_RITUAL_DE_SESSAO.md` | Classificação P/E/L/N, abertura, durante, fechamento (**Git primeiro**), higiene |
 | `06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` | **Fonte primária:** todas as regras do Gabriel, no texto dele, sem edição (rituais, relatórios, higiene, organização, backend, push, segmentação, testes, commits, branches). Vale mais que `01` a `05` |
+| `07_ORIENTACOES_DO_GABRIEL.md` | **Documento vivo:** as orientações que o Gabriel repete aos chats (cada uma com a frase dele e a origem), mantidas pelo Spider, que lembra os agentes em cada comando e audita se seguem. Gerado de `painel.orientacoes` |
 | `05_METODO_DE_EFICIENCIA.md` | **Fundacional, cresce a cada rodada:** código antes de IA (escada de decisão), cache e custo medidos, dados e índices, rotinas com pré-checagem, delegação por camada, paralelismo, credenciais e continuidade, limpeza, como medir, candidatos e registro de melhorias |
 | `base_standard_rituals_v2/` | Constituição original (Session Start/End, Task Packet, papéis, invariantes, fases F0–F15, templates). Sem os exemplos da Áurea |
 | `../a2a/00_LEIA_PRIMEIRO.md` | A estrutura A2A que estas regras sustentam |

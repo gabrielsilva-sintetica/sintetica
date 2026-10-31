@@ -4,6 +4,7 @@
 // (`spider_ciclo`, a cada 15 min, por código). A ronda é a camada que enxerga o que o estado não mostra: os logs.
 import { achadosDasSondas, achadosDosRecursos, recursosDaMaquina, rodarChecagens, sondarTudo } from './sondas.mjs';
 import { analisarDossie, resumir } from './analise.mjs';
+import { achadosDeCapacidade, folgaDaMaquina } from './capacidade.mjs';
 import { escolherPedidos, pedirLogs } from './pedidos.mjs';
 import { log } from './util.mjs';
 
@@ -23,11 +24,18 @@ export async function executarRonda({ cfg, rpc, checagens = [], fetchImpl = fetc
   const resultadosDasSondas = sondas ?? (await sondarTudo(cfg, fetchImpl));
   const maquina = recursosDaMaquina(cfg);
 
+  // 2b. sem folga na VPS: olha as VMs do Colab para sugerir o destino das tarefas pesadas
+  let compute = null;
+  if (folgaDaMaquina(maquina, cfg).lotada) {
+    try { compute = await rpc('list_compute', { p: { kind: 'vms' } }); } catch (e) { log('erro', 'não leu as VMs do Colab', { erro: String(e?.message ?? e) }); }
+  }
+
   // 3. achados
   const achados = [
     ...(dossie ? analisarDossie(dossie, cfg, agora) : []),
     ...achadosDasSondas(resultadosDasSondas),
     ...achadosDosRecursos(maquina, cfg),
+    ...achadosDeCapacidade(maquina, cfg, compute),
     ...(await rodarChecagens(checagens, { cfg, rpc, dossie, sondas: resultadosDasSondas, maquina })),
   ];
   if (!dossie) achados.push({ check: 'spider_sem_logs', gravidade: 'aviso', alvo: 'spider', conserto: 'nenhum', detalhe: `O Spider não conseguiu ler os logs: ${erroDossie}` });
