@@ -34,7 +34,7 @@ import {
   passagensDaSecao,
   ultimoNaSecao,
 } from './CartaoDoCorpo';
-import { haQuanto as haQuantoMs } from './rastros';
+import { haQuanto as haQuantoMs, RASTRO_MS } from './rastros';
 import { IconeDaPeca } from '../../../components/pecas/IconeDaPeca';
 import estilos from './galaxia.module.css';
 import estilosDasSecoes from './secoes.module.css';
@@ -200,7 +200,11 @@ function PainelDaSecao({
   const estado = estadoDaSecao(b, frota.rastros);
   const agora = agoraNaSecao(b, frota.agentes, frota.rastros);
   const ultimo = ultimoNaSecao(b, frota.rastros);
-  const passagens = passagensDaSecao(b, frota.rastros).slice(0, 6);
+  const instante = Date.now();
+  const passagens = passagensDaSecao(b, frota.rastros)
+    // só os commits: as execuções já estão em "Últimas execuções"
+    .filter((p) => p.origem === 'commit' && !agoraNaPassagem(p, instante) && instante - p.fim < RASTRO_MS)
+    .slice(0, 6);
   const agentesAqui = frota.agentes.filter((a) => b.agentes.includes(a.slug));
   const dados: Array<[string, string]> = [];
   if (s.origem === 'repo') {
@@ -304,34 +308,35 @@ function PainelDaSecao({
           <p className={estilosDasSecoes.secaoVazio}>Nenhuma execução marcada nesta seção ainda.</p>
         )}
 
+        {/* quem commita agora fica no "Agora"; aqui, quem passou nas últimas 12 h (RASTRO_MS) */}
+        <strong className={estilosDasSecoes.painelSecoesTitulo}>Esteve aqui</strong>
         {passagens.length ? (
-          <>
-            <strong className={estilosDasSecoes.painelSecoesTitulo}>Quem passou por aqui</strong>
-            <ol className={estilosDasSecoes.secaoExecucoes}>
-              {passagens.map((p) => (
-                <li key={p.id} data-estado={agoraNaPassagem(p) ? 'working' : 'finished'}>
-                  <span className={estilosDasSecoes.execLogo} aria-hidden="true">
-                    <IconeDaPeca id={p.camada === 'worker' ? 'worker' : p.especialista ? 'satelite' : 'cruzador'} tamanho={14} />
+          <ol className={estilosDasSecoes.secaoExecucoes}>
+            {passagens.map((p) => (
+              <li key={p.id} data-estado="finished" data-gesto={p.gesto}>
+                <span className={estilosDasSecoes.execLogo} aria-hidden="true">
+                  <IconeDaPeca id={p.camada === 'worker' ? 'worker' : p.especialista ? 'satelite' : 'cruzador'} tamanho={14} />
+                </span>
+                <span className={estilosDasSecoes.execTexto}>
+                  <span className={estilosDasSecoes.execResumo}>{p.resumo || p.assuntos[0] || p.quem}</span>
+                  <span className={estilosDasSecoes.execSub}>
+                    {[
+                      p.quem,
+                      haQuantoMs(Date.now() - p.fim),
+                      p.telas.length ? `telas: ${p.telas.slice(0, 3).join(', ')}` : null,
+                      p.commits ? `${p.commits} commit${p.commits === 1 ? '' : 's'} · ${p.nArquivos} arquivo${p.nArquivos === 1 ? '' : 's'}` : null,
+                      p.branch,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
-                  <span className={estilosDasSecoes.execTexto}>
-                    <span className={estilosDasSecoes.execResumo}>{p.resumo || p.assuntos[0] || p.quem}</span>
-                    <span className={estilosDasSecoes.execSub}>
-                      {[
-                        p.quem,
-                        agoraNaPassagem(p) ? 'trabalhando agora' : haQuantoMs(Date.now() - p.fim),
-                        p.telas.length ? `telas: ${p.telas.slice(0, 3).join(', ')}` : null,
-                        p.nArquivos ? `${p.nArquivos} ${p.nArquivos === 1 ? 'arquivo' : 'arquivos'}` : null,
-                        p.branch,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </>
-        ) : null}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className={estilosDasSecoes.secaoVazio}>Ninguém passou por esta seção nas últimas 12 h.</p>
+        )}
 
         <Link href={`/spider?foco=${encodeURIComponent(planeta.chave)}`} className={`${estilos.verNoSpider} ${estilos.verNoSpiderPainel}`}>
           <Waypoints size={13} aria-hidden="true" /> Ver {planeta.nome} no mapa do Spider
