@@ -9,6 +9,8 @@ import {
   faseDoNegocio,
   lerExecucoes,
   textosDosCampos,
+  emAndamento,
+  NOME_DO_ESTADO,
 } from '../../features/clientes/proposta/campos';
 
 describe('área Proposta do CRM', () => {
@@ -43,6 +45,14 @@ describe('área Proposta do CRM', () => {
       { nome: '', descricao: '', fase: 'x', valor: '' },
     ]);
     expect(g).toEqual({ objetivo: 'Atender todo lead', execucoes: [{ nome: 'Agente', descricao: 'responde 24 h', fase: 'Semana 1' }] });
+  });
+
+  it('a versão fica em andamento com a frota e na montagem; pronta e erro encerram', () => {
+    expect(['generating', 'drafted', 'building'].map((s) => emAndamento(s as never))).toEqual([true, true, true]);
+    expect(emAndamento('ready')).toBe(false);
+    expect(emAndamento('error')).toBe(false);
+    expect(NOME_DO_ESTADO.generating).toBe('na frota');
+    expect(NOME_DO_ESTADO.drafted).toBe('montando o documento');
   });
 
   it('lê de volta o que está no banco, tolerando formato solto', () => {

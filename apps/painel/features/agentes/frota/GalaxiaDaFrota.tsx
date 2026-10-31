@@ -32,6 +32,11 @@ import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } fr
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 import { BotaoDoManual, SeloDaCamada } from '../../../components/frota/ManualDeBordo';
 import { useManualDeBordo } from '../../../lib/camadas';
+import { Sheet } from '@painel/ui';
+import { EstacaoDoSpider, FiosDaTeia, type AlvoDoFio } from '../../../components/spider/EstacaoDoSpider';
+import { TeiaDoSpider } from '../../../components/spider/TeiaDoSpider';
+import { HeroDoSpider } from '../../../components/spider/HeroDoSpider';
+import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
 /** Zoom máximo: as peças têm resolução para isso (imagens de 512 a 1024 px, loops de 512 a 720). */
@@ -589,6 +594,23 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
     () => [...s.planetas, ...especialistasP, ...(sedeP ? [sedeP] : [])],
     [s.planetas, especialistasP, sedeP],
   );
+  // o Spider (Especialista da teia): a teia ao vivo, a estação no cinturão e os fios dele até todos os corpos
+  const { teia: teiaDoSpider, estado: estadoDoSpider } = useSpiderTeia(true);
+  const [teiaAberta, setTeiaAberta] = useState(false);
+  const spiderNoCinturao = (s.especialistas ?? []).find((e) => e.slug === 'spider') ?? null;
+  const alvosDoSpider = useMemo<AlvoDoFio[]>(() => {
+    if (!spiderNoCinturao) return [];
+    const presos = new Set((teiaDoSpider?.nos ?? []).filter((n) => n.saude === 'preso').map((n) => n.slug));
+    const temPreso = (luas: Lua[], extra?: string) => (extra ? presos.has(extra) : false) || todosOsCorpos(luas).some((l) => presos.has(l.a.slug));
+    return [
+      { id: 'sol', x: CX, y: CY, preso: false },
+      ...s.comandos.map((c) => ({ id: c.a.slug, x: c.x, y: c.y, preso: temPreso(c.luas, c.a.slug) })),
+      ...s.planetas.map((p) => ({ id: p.chave, x: p.x, y: p.y, preso: temPreso(p.luas) })),
+      ...s.estacoes.map((e) => ({ id: e.id, x: e.x, y: e.y, preso: false })),
+      ...(s.sede ? [{ id: 'sede', x: s.sede.x, y: s.sede.y, preso: temPreso(s.sede.luas) }] : []),
+      ...(s.especialistas ?? []).filter((e) => e.slug !== 'spider').map((e) => ({ id: `esp-${e.slug}`, x: e.x, y: e.y, preso: temPreso(e.luas) })),
+    ];
+  }, [spiderNoCinturao, teiaDoSpider, s]);
   const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
   const planetaFocado = foco ? planetaPorChave.get(foco) ?? null : null;
   const nivelDeDetalhe = useMemo(
@@ -1191,7 +1213,8 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
             ) : null}
 
             {/* Cinturão dos especialistas: fora da hierarquia, cada um com o feixe direto ao sol (o Vega os chama) */}
-            {(s.especialistas ?? []).map((e) => (
+            {spiderNoCinturao ? <FiosDaTeia de={spiderNoCinturao} alvos={alvosDoSpider} estado={estadoDoSpider} /> : null}
+            {(s.especialistas ?? []).filter((e) => e.slug !== 'spider').map((e) => (
               <line
                 key={`feixe-${e.slug}`}
                 x1={e.x}
@@ -1204,7 +1227,21 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
               />
             ))}
             {(s.especialistas ?? []).map((e) =>
-              e.projeto ? (
+              e.slug === 'spider' ? (
+                <EstacaoDoSpider
+                  key="esp-spider"
+                  x={e.x}
+                  y={e.y}
+                  tamanho={e.tamanho}
+                  nome={e.nome}
+                  narrativa={e.narrativa}
+                  estado={estadoDoSpider}
+                  apagado={foco !== null}
+                  aoAbrir={() => setTeiaAberta(true)}
+                  aoSobrevoar={() => vozDoCorpo('spider', 'spiderPairar')}
+                  aoSair={sairDaVoz}
+                />
+              ) : e.projeto ? (
                 <PlanetaDoProjeto
                   key={`esp-${e.slug}`}
                   p={especialistaComoPlaneta(e)}
@@ -1274,6 +1311,11 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         {/* Rádio: de bem perto, o canal do corpo abre e quem fala ganha um balão */}
         <RadioDaGalaxia canal={canal} containerRef={containerRef} aoTransmitir={setRadio} />
       </div>
+
+      <Sheet open={teiaAberta} onOpenChange={setTeiaAberta} title="Spider · a teia dos agentes" description="O Especialista que interconecta a teia: vigia erros e eficiência e conserta o que o código conserta. Nós = agentes; fios = quem criou quem, quem conversou e os comandos do Vega.">
+        <HeroDoSpider altura={170} estado={estadoDoSpider} />
+        <TeiaDoSpider teia={teiaDoSpider} estado={estadoDoSpider} />
+      </Sheet>
 
       <div className={estilos.camadasDaLegenda} aria-label="Camadas da frota">
         {(['sol', 'diretor', 'gerente', 'agente', 'fabrica', 'worker'] as const).map((c) => (

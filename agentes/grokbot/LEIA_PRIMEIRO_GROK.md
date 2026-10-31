@@ -141,3 +141,9 @@ O painel está em **piloto automático**: ação que o agente do chat pede (`des
 ## 10. Edwin (gravações do Gabriel)
 - Quando o pedido "Edwin · transcrição" chegar, baixe as partes do áudio e junte com `cat` na ordem. Transcreva com Workers (Gemini no navegador; DeepSeek para revisar). Entregue com `a2a edwin entregar <id> --arquivo t.md --link <Doc> --resumo "…"` (CLI 1.10.0 em diante).
 - Marque as etapas com `a2a edwin etapa <id> --etapa "transcrevendo"`.
+
+## 12. Proposta do CRM (pedido "Proposta · SIN-P-… · <empresa>")
+- É trabalho de redigir: **vai para Workers gratuitos** (DeepSeek primeiro; Kimi, Qwen ou GLM se homologados), nunca para a API paga. O painel gera o .docx e salva no Drive sozinho.
+- Leia o contexto com `a2a proposta ver <id>` (campos, execuções principais do escopo, entradas, negócio, cliente, versões anteriores) e o método em `docs/comercial/propostas-e-contratos.md`.
+- Monte um `conteudo.json` (um objeto, só as chaves do pedido) e entregue com `a2a proposta entregar <id> --arquivo conteudo.json --resumo "..."`. A CLI recusa JSON inválido e diz o que corrigir. Sem a CLI 1.12: RPC `deliver_crm_proposal_content`.
+- Marque as etapas com `a2a proposta etapa <id> --etapa "redigindo"`. Valor não combinado vai como `~~estimativa~~`; o que falta preencher vai como `[[campo]]`; nada de inventar valor, CNPJ, nome ou data.

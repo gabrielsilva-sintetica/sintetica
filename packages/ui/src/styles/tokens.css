@@ -40,6 +40,16 @@
     --warm: #c9a38a;
     --warm-a15: rgba(201, 163, 138, 0.15);
 
+    /* Spider (Especialista da teia): prata-aço frio, a única cor dessaturada da casa; solda âmbar só no conserto, alerta no --danger */
+    --spider: #aeb9ca;
+    --spider-hi: #eaf3ff;
+    --spider-lo: #6b7789;
+    --spider-ink: #11151c;
+    --spider-a12: rgba(174, 185, 202, 0.12);
+    --spider-a30: rgba(174, 185, 202, 0.3);
+    --spider-a55: rgba(234, 243, 255, 0.55);
+    --spider-solda: #ffcf70;
+
     /* Linhas */
     --border-color: rgba(255, 255, 255, 0.08);
     --border-strong: rgba(255, 255, 255, 0.16);

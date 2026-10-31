@@ -11,6 +11,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 
 ## Regras que valem sempre (resumo; o texto completo está em `processo/`)
 - **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13).** Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar.
+- **Terceirize com a frota (L6, pedido do Gabriel, 30/10: "Tem que terceirizar tudo isso com as Grok Machines e etc uai, seja inteligente! Coloca isso como parte do método sempre").** Redigir, montar, pesquisar, resumir, transcrever e gerar peça vão para a frota (Task Giver → Diretor → Workers gratuitos) e o painel retoma por código; a conversa do Vega custa US$ 2 a 3 e fica para decidir e delegar. Modelo: Edwin e a proposta do CRM. Teste de fluxo com IA roda sem modelo (`processo/05`, L7).
 - **Pedido exato = pedido fechado.** Pergunta simples ou alvo já indicado: faça só isso (E1).
 - **Não releia o repositório** se um MD responde (E2). Não reescreva arquivo para lê-lo (E10).
 - **Subagentes: nunca sem pedido expresso do Gabriel.** Sempre perguntar; sem ordem, presumir que não (E12).

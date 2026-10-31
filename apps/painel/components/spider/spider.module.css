@@ -1,0 +1,308 @@
+/* O Spider: pernas, fio de luz, faíscas de solda e núcleo por estado (data-estado no <svg>). Movimento reduzido: tudo parado. */
+.logo {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px var(--spider-a30, rgba(174, 185, 202, 0.3)));
+}
+
+.perna {
+  transform-origin: 100px 92px;
+  animation: respira 4.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.7s);
+}
+.logo[data-estado='consertando'] .perna {
+  animation: corre 0.34s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.09s);
+}
+.logo[data-estado='alerta'] .perna {
+  animation: ergue 1.3s ease-in-out infinite;
+}
+.logo[data-estado='alerta'] .perna:nth-child(-n + 2) {
+  animation-name: ergueFrente;
+}
+.logo[data-estado='dormindo'] .perna {
+  animation: none;
+}
+.logo[data-estado='dormindo'] {
+  opacity: 0.42;
+  filter: none;
+}
+
+.fioDeLuz {
+  animation: pulsaFio 3.2s ease-in-out infinite;
+}
+.logo[data-estado='dormindo'] .fioDeLuz {
+  animation: none;
+  opacity: 0.35;
+}
+
+.nucleo {
+  fill: #ffffff;
+  animation: nucleoPulsa 3.2s ease-in-out infinite;
+}
+.logo[data-estado='alerta'] .nucleo {
+  fill: var(--danger, #f87171);
+  animation-duration: 0.9s;
+}
+.logo[data-estado='alerta'] .nucleoLuz {
+  filter: hue-rotate(160deg) saturate(3);
+}
+.logo[data-estado='consertando'] .nucleo {
+  fill: var(--spider-solda, #ffcf70);
+  animation-duration: 0.5s;
+}
+
+.solda {
+  opacity: 0;
+}
+.logo[data-estado='consertando'] .solda {
+  opacity: 1;
+}
+.faisca {
+  fill: var(--spider-solda, #ffcf70);
+  animation: faisca 0.7s ease-out infinite;
+  animation-delay: calc(var(--i) * -0.14s);
+  transform-origin: 100px 188px;
+}
+
+@keyframes respira {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.6deg); }
+}
+@keyframes corre {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes ergue {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-4deg); }
+}
+@keyframes ergueFrente {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(-20deg); }
+}
+@keyframes pulsaFio {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+@keyframes nucleoPulsa {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+@keyframes faisca {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(calc((var(--i) - 2) * 14px), -18px) scale(0.2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perna,
+  .fioDeLuz,
+  .nucleo,
+  .faisca {
+    animation: none !important;
+  }
+}
+
+/* Palco da teia completa */
+.palco {
+  position: relative;
+  background: radial-gradient(ellipse at 50% 45%, #10131a 0%, #05060a 70%);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.teia {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.estado {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-muted, #8e8e93);
+  z-index: 1;
+}
+.ponto {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--spider);
+  box-shadow: 0 0 10px var(--spider);
+}
+.estado[data-estado='alerta'] .ponto {
+  background: var(--danger);
+  box-shadow: 0 0 12px var(--danger);
+}
+.estado[data-estado='consertando'] .ponto {
+  background: var(--spider-solda);
+  box-shadow: 0 0 12px var(--spider-solda);
+}
+.estado[data-estado='dormindo'] .ponto {
+  opacity: 0.35;
+  box-shadow: none;
+}
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 10px 14px 12px;
+  font-size: 12px;
+  color: var(--text-muted, #8e8e93);
+}
+.legenda i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+.lendo {
+  margin: 0;
+  padding: 10px 14px 12px;
+  font-size: 12px;
+  color: var(--text-muted, #8e8e93);
+}
+
+/* Estação do Spider na galáxia */
+.estacao {
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+.estacao:focus-visible {
+  outline: none;
+}
+.estacao:focus-visible .haloFino {
+  stroke: var(--spider-hi);
+  stroke-width: 1.4;
+}
+.apagada {
+  opacity: 0.25;
+}
+.halo {
+  fill: var(--spider-a12);
+  animation: haloRespira 4.4s ease-in-out infinite;
+}
+.haloFino {
+  fill: none;
+  stroke: var(--spider-a30);
+  stroke-width: 0.8;
+  stroke-dasharray: 1 4;
+}
+.estacao[data-estado='alerta'] .halo {
+  fill: var(--danger-a15);
+  animation-duration: 1.1s;
+}
+.estacao[data-estado='alerta'] .haloFino {
+  stroke: var(--danger);
+}
+.estacao[data-estado='consertando'] .halo {
+  fill: rgba(255, 207, 112, 0.14);
+  animation-duration: 0.6s;
+}
+.estacao[data-estado='dormindo'] .halo {
+  animation: none;
+  opacity: 0.4;
+}
+.areaDeToque {
+  pointer-events: all;
+}
+.pecaDaEstacao {
+  pointer-events: none;
+}
+.nome {
+  fill: var(--spider-hi);
+  font-family: var(--font-mono);
+  font-size: 5.5px;
+  letter-spacing: 0.14em;
+  text-anchor: middle;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+@keyframes haloRespira {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* Fios da teia: prata fria, quase invisíveis; o pulso corre devagar quando a teia está viva */
+.fios {
+  pointer-events: none;
+}
+.fio {
+  fill: none;
+  stroke: var(--spider-a55);
+  stroke-opacity: 0.3;
+  stroke-width: 0.6;
+  stroke-dasharray: 1.5 7;
+  animation: fioCorre 7s linear infinite;
+  animation-delay: var(--atraso, 0s);
+}
+.fio[data-preso] {
+  stroke: var(--danger);
+  stroke-opacity: 0.7;
+  stroke-width: 0.9;
+  stroke-dasharray: 3 4;
+  animation-duration: 1.6s;
+}
+.fios[data-estado='dormindo'] .fio {
+  animation: none;
+  stroke-opacity: 0.06;
+}
+.fios[data-estado='consertando'] .fio {
+  stroke: var(--spider-solda);
+  stroke-opacity: 0.4;
+  animation-duration: 1.4s;
+}
+@keyframes fioCorre {
+  to { stroke-dashoffset: -34; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .fio {
+    animation: none !important;
+  }
+}
+
+/* Hero (retrato) do Spider */
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--spider-a30);
+  background: radial-gradient(ellipse at 50% 40%, #10131a 0%, #05060a 75%);
+}
+.heroMidia {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.heroFio {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--spider-a55), transparent);
+}
+
+.hero[data-estado='alerta'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 22px var(--danger-a15) inset, 0 0 12px var(--danger-a15);
+}
+.hero[data-estado='alerta'] .heroMidia {
+  filter: drop-shadow(0 0 8px rgba(248, 113, 113, 0.45));
+}
+.hero[data-estado='consertando'] {
+  border-color: rgba(255, 207, 112, 0.55);
+}
+.hero[data-estado='dormindo'] .heroMidia {
+  opacity: 0.45;
+}

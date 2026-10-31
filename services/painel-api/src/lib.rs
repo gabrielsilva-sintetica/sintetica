@@ -10,6 +10,7 @@ pub mod openapi;
 pub mod radio;
 pub mod rotas;
 pub mod rotinas;
+pub mod receita;
 pub mod sensor;
 pub mod spider;
 pub mod stream;

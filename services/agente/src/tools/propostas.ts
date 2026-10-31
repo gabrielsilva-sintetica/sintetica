@@ -31,10 +31,18 @@ function ferramenta<S extends z.ZodObject>(spec: {
 }
 
 const t = (n: number) => z.string().max(n);
-const lista = (n: number, m = 12) => z.array(t(n)).max(m);
 const versaoId = z.uuid().describe("id da versão da proposta (vem no pedido da área Proposta)");
 
-const esquemaConteudo = z.strictObject({
+/**
+ * O esquema do conteúdo. `estrito` (ferramenta do Vega): limites de tamanho e chave a mais é erro, para o modelo corrigir.
+ * Tolerante (conteúdo que a frota entrega por RPC, sem passar pelo modelo): chave a mais é ignorada e o tamanho não corta,
+ * para não perder uma proposta inteira por causa de um texto comprido; o formato (tipos e campos obrigatórios) continua valendo.
+ */
+function criarEsquema(estrito: boolean) {
+  const O = (estrito ? z.strictObject : z.object) as typeof z.strictObject;
+  const t = (n: number) => (estrito ? z.string().max(n) : z.string());
+  const lista = (n: number, m = 12) => (estrito ? z.array(t(n)).max(m) : z.array(z.string()));
+  return O({
   titulo: t(160).describe("nome da solução em uma linha (vira o título do documento e do arquivo)"),
   para: t(200).optional().describe('proposta: "Empresa · A/C contato"; sem isso usa o nome do cliente e [[contato]]'),
   data: t(40).optional().describe("dd/mm/aaaa (proposta) ou [[data da assinatura]] (contrato)"),
@@ -42,22 +50,22 @@ const esquemaConteudo = z.strictObject({
   resumo: t(500).optional().describe("proposta: a frase do destaque, com o problema e o resultado"),
   problema: lista(700, 3).optional().describe('proposta: 1 parágrafo (no máximo 2) para "O que resolvemos"'),
   frentes: z
-    .array(z.strictObject({ nome: t(160), itens: lista(400, 6) }))
+    .array(O({ nome: t(160), itens: lista(400, 6) }))
     .min(1)
     .max(6)
     .describe("as execuções principais do escopo, cada uma com o que entrega (proposta: O que está incluso; contrato: Anexo I)"),
   cronograma: z
-    .array(z.strictObject({ etapa: t(120), quando: t(80), entrega: t(240) }))
+    .array(O({ etapa: t(120), quando: t(80), entrega: t(240) }))
     .max(8)
     .optional()
     .describe("fase ou prazo de cada execução; omita se não houver"),
   precos: z
-    .array(z.strictObject({ item: t(120), cobre: t(240), valor: t(80) }))
+    .array(O({ item: t(120), cobre: t(240), valor: t(80) }))
     .max(8)
     .describe("tabela de preço: implantação, mensalidade, tokens, terceiros, mídia; estimativa em ~~texto~~"),
-  total: z.strictObject({ rotulo: t(120), valor: t(80) }).optional().describe('ex.: "Primeiro mês" e o valor; omita se for faixa ou se não somar'),
+  total: O({ rotulo: t(120), valor: t(80) }).optional().describe('ex.: "Primeiro mês" e o valor; omita se for faixa ou se não somar'),
   condicoes: z
-    .array(z.strictObject({ rotulo: t(40), texto: t(400) }))
+    .array(O({ rotulo: t(40), texto: t(400) }))
     .max(6)
     .optional()
     .describe("proposta: Pagamento, Vigência, Início, Reajuste (e Formalização se preciso)"),
@@ -84,11 +92,14 @@ const esquemaConteudo = z.strictObject({
   considerandos: lista(500, 6).optional().describe("contrato"),
   objetivo: t(700).optional().describe("contrato: objetivo do Anexo I"),
   responsaveis: z
-    .array(z.strictObject({ rotulo: t(60), texto: t(300) }))
+    .array(O({ rotulo: t(60), texto: t(300) }))
     .max(4)
     .optional()
     .describe("contrato: responsáveis pela CONTRATANTE e pela CONTRATADA"),
 });
+}
+const esquemaConteudo = criarEsquema(true);
+const esquemaTolerante = criarEsquema(false);
 type Conteudo = z.infer<typeof esquemaConteudo>;
 
 interface Pacote {
@@ -162,6 +173,22 @@ export function paraOModelo(c: Conteudo, p: Pacote): { tipo: "proposta" | "contr
       responsaveis: c.responsaveis?.map((x) => [x.rotulo, x.texto]),
     }),
   };
+}
+
+export class ConteudoInvalido extends Error {}
+
+/**
+ * Monta o .docx do conteúdo entregue pela frota (ou pelo Vega): valida o formato (tolerante), aplica os padrões do cadastro
+ * e gera o documento no modelo da marca. Código puro, sem IA: é o que a rota `/v1/propostas/docx` chama a cada entrega.
+ */
+export async function montarDocx(conteudo: unknown, pacote: Pacote): Promise<{ docx: Buffer; titulo: string }> {
+  const r = esquemaTolerante.safeParse(conteudo);
+  if (!r.success) {
+    const itens = r.error.issues.slice(0, 6).map((i) => `${i.path.join(".") || "(raiz)"}: ${i.message}`);
+    throw new ConteudoInvalido(`O conteúdo entregue não está no formato esperado. Corrija e entregue de novo: ${itens.join("; ")}`);
+  }
+  const { tipo, dados } = paraOModelo(r.data as Conteudo, pacote);
+  return { docx: await gerarDocx(tipo, dados), titulo: r.data.titulo };
 }
 
 export const PROPOSTAS: ToolDef[] = [

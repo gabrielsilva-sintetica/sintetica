@@ -6,6 +6,7 @@
 //! Interface (`/v1/painel`): `GET /fleet`, `GET /agent-messages?thread_id=`, `GET /agents/{slug}/messages`, `POST /agents/{slug}/talk`,
 //! `POST /chat-threads/{id}/focus`, `GET /notices`.
 //! Vega (`/v1/interno`): `GET /fleet`, `GET /agent-messages`, `POST /agents/talk`, `POST /notices`.
+//! Spider (2026-10-30): `GET /spider/teia?horas=24` (só interface) devolve `painel.spider_teia`: nós (agentes com a saúde), fios e o estado da teia.
 //! Manual de Bordo (2026-10-30): `GET /manual-de-bordo?camada=&status=` nas duas portas (`painel.list_manual_de_bordo`).
 //! VMs e Workers (2026-10-30): `GET /compute?kind=vms|workers&project=&include_retired=true` nas duas portas
 //! (`painel.list_compute`; contrato em `docs/integracoes/painel-vms-e-workers.md`).
@@ -34,6 +35,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/notices", get(avisos))
         .route("/compute", get(computacao))
         .route("/manual-de-bordo", get(manual))
+        .route("/spider/teia", get(teia_do_spider))
 }
 
 pub fn rotas_internas() -> Router<AppState> {
@@ -183,6 +185,17 @@ async fn computacao(
 }
 
 /// Manual de Bordo (2026-10-30): a inteligência de uso de cada camada da frota (`painel.list_manual_de_bordo`).
+/// A teia do Spider: nós, fios e estado (`painel.spider_teia`). `horas` limita a janela dos fios (1 a 168, padrão 24).
+async fn teia_do_spider(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let horas = q.get("horas").and_then(|h| h.trim().parse::<i32>().ok()).unwrap_or(24).clamp(1, 168);
+    let teia = sqlx::query_scalar::<_, Value>("SELECT painel.spider_teia($1::int)")
+        .bind(horas)
+        .fetch_one(&state.pool)
+        .await
+        .map_err(super::interno_colecoes::erro_da_funcao)?;
+    Ok(Json(teia))
+}
+
 async fn manual(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
     Ok(Json(
         chamar(

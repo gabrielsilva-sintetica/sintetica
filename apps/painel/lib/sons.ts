@@ -46,7 +46,12 @@ export type SomDaPlataforma =
   | 'edwinRec' // a fita engata e a gravação começa: clack, giro curto e bipe quente
   | 'edwinParar' // a fita solta: giro descendo e clack
   | 'edwinFita' // a cápsula parte: giro rápido da fita e um tilintar de latão
-  | 'edwinSelo'; // blocos aprovados: relé duplo e selo de latão
+  | 'edwinSelo' // blocos aprovados: relé duplo e selo de latão
+  // Spider, a aranha mecânica da teia (metal frio, fio de luz e solda)
+  | 'spiderTece' // fio sendo puxado: arpejo curto e suave descendo
+  | 'spiderConserta' // solda: rajada de bipes agudos e ruído curto
+  | 'spiderAlerta' // dois pings graves com cauda
+  | 'spiderPairar'; // servo baixo e tique de vidro ao passar num nó
 
 const CHAVE = 'sintetica:sons';
 const CHAVE_DO_VOLUME = 'sintetica:sons:volume';
@@ -398,6 +403,27 @@ export function compor(ctx: AudioContext, som: SomDaPlataforma): void {
       const s = saidaComEco(ctx, 0.08, 0.3);
       tom(ctx, s, { f: 1046.5, t: t + 0.14, dur: 0.1, tipo: 'sine', vol: 0.6 });
       tom(ctx, s, { f: 1568, t: t + 0.22, dur: 0.22, tipo: 'sine', vol: 0.55 });
+      return;
+    }
+    case 'spiderTece': {
+      const s = saidaComEco(ctx, 0.1, 0.3);
+      [880, 784, 659.25, 523.25].forEach((f, i) => tom(ctx, s, { f, t: t + i * 0.07, dur: 0.16, tipo: 'triangle', vol: 0.7 }));
+      return;
+    }
+    case 'spiderConserta': {
+      for (let i = 0; i < 9; i++) tom(ctx, ctx.destination, { f: 1800 + (i % 3) * 400, t: t + i * 0.045, dur: 0.05, vol: 0.45 });
+      sopro(ctx, ctx.destination, t, 0.45, 3500, 7000, 0.6);
+      return;
+    }
+    case 'spiderAlerta': {
+      const s = saidaComEco(ctx, 0.2, 0.4);
+      tom(ctx, s, { f: 196, f2: 170, t, dur: 0.5, tipo: 'sine', vol: 1 });
+      tom(ctx, s, { f: 165, f2: 140, t: t + 0.28, dur: 0.7, tipo: 'sine', vol: 1 });
+      return;
+    }
+    case 'spiderPairar': {
+      tom(ctx, ctx.destination, { f: 110, f2: 150, t, dur: 0.22, tipo: 'sawtooth', vol: 0.3 });
+      tom(ctx, ctx.destination, { f: 2600, t: t + 0.08, dur: 0.04, vol: 0.3 });
       return;
     }
     case 'ouvido': {
