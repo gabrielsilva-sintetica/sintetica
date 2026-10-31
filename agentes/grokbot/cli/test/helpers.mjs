@@ -8,8 +8,10 @@ export const bin = path.resolve(aqui, '..', 'bin', 'a2a.js');
 
 export function a2a(args, { url, input, home, extraEnv = {} }) {
   return new Promise((resolve) => {
+    // o .env real de um bot (A2A_AGENT_SLUG, tokens) não pode vazar para o teste
+    const herdado = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('A2A_')));
     const env = {
-      ...process.env,
+      ...herdado,
       A2A_SUPABASE_URL: url,
       A2A_SUPABASE_KEY: 'chave-de-teste',
       A2A_CONFIG_DIR: home,
@@ -17,8 +19,6 @@ export function a2a(args, { url, input, home, extraEnv = {} }) {
       A2A_STATE_PATH: path.join(home, 'state.json'),
       ...extraEnv
     };
-    delete env.A2A_API_URL;
-    delete env.A2A_AGENT_TOKEN;
     const filho = spawn(process.execPath, [bin, ...args], { env, stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '';
     let err = '';

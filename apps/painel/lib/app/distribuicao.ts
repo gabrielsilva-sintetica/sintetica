@@ -1,6 +1,7 @@
-// Onde estão os programas do painel (Windows hoje; o APK do Android entra aqui). Fonte única: o botão de instalar e o
+// Onde estão os programas do painel (Windows e o APK do Android). Fonte única: o botão de instalar e o
 // /app-config.json (que os apps nativos leem) usam estas constantes. Contrato em docs/integracoes/app-desktop-e-mobile.md.
 
+const PAINEL = 'https://sintetica-painel-olive.vercel.app';
 const RELEASES_WINDOWS = 'https://github.com/gabrielsilva-sintetica/painel-a2a-desktop/releases';
 
 export const DISTRIBUICAO = {
@@ -12,9 +13,10 @@ export const DISTRIBUICAO = {
     versaoMinima: '0.1.0',
   },
   android: {
-    /** APK publicado pela VPS na própria Vercel; versão, build e sha256 em /painel/app/android.json (lib/app/android.ts). */
-    instalador: 'https://sintetica-painel-olive.vercel.app/painel/app/sintetica-painel.apk' as string | null,
-    notas: 'https://sintetica-painel-olive.vercel.app/painel/app/android.json' as string | null,
-    versaoMinima: null as string | null,
+    /** APK que a VPS publica a cada mudança do casco (versão, build e sha256 em /painel/app/android.json). */
+    instalador: `${PAINEL}/painel/app/sintetica-painel.apk` as string | null,
+    notas: `${PAINEL}/painel/app/android.json` as string | null,
+    /** O app instalado abaixo desta versão procura o APK novo na hora, sem esperar o intervalo. */
+    versaoMinima: '1.0.0' as string | null,
   },
 } as const;

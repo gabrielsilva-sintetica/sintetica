@@ -215,7 +215,7 @@ test('playbook e utilidades', () => {
 });
 
 // ---- capacidade das máquinas (31/10/2026): delegar tarefa pesada onde há folga
-import { achadosDeCapacidade, escolherDestino, folgaDaMaquina } from '../src/capacidade.mjs';
+import { achadosDeCapacidade, delegarAoColab, escolherDestino, folgaDaMaquina } from '../src/capacidade.mjs';
 const maq = (extra = {}) => ({ host: 'srv2113244', nucleos: 4, memoriaPct: 40, cargaPorNucleo: 0.3, discoPct: 30, ...extra });
 const colab = { vms: [{ kind: 'colab', slug: 'colab-t4', status: 'idle' }, { kind: 'cloud_vm', slug: 'grok-vm', status: 'online' }] };
 
@@ -233,6 +233,17 @@ test('capacidade: achado só quando a VPS está sem folga, e sugere o Colab', ()
   assert.equal(a.length, 1);
   assert.equal(a[0].check, 'capacidade_delegar');
   assert.match(a[0].detalhe, /colab-t4/);
+});
+
+test('capacidade: sem folga na VPS, o build vai ao Grok com a VM do Colab como foco (machine_job)', async () => {
+  const d = escolherDestino('build-app-windows', { maquina: maq({ cargaPorNucleo: 2.1 }), compute: colab }, cfg);
+  const chamadas = [];
+  await delegarAoColab(async (f, corpo) => { chamadas.push([f, corpo]); return { command_id: 'c1' }; }, d);
+  assert.equal(chamadas.length, 1);
+  assert.equal(chamadas[0][0], 'talk_to_agent');
+  assert.equal(chamadas[0][1].p.agent, 'colab-t4');
+  assert.equal(chamadas[0][1].p.intent, 'machine_job');
+  assert.match(chamadas[0][1].p.text, /construir-app\.sh --colab/);
 });
 
 test('playbook: máquina sem folga aponta a delegação', () => {

@@ -40,7 +40,7 @@
     "painel": { "url": "https://sintetica-painel-olive.vercel.app", "entrada": "/" },
     "apps": {
       "windows": { "versaoMinima": "0.1.0", "instalador": "https://github.com/gabrielsilva-sintetica/painel-a2a-desktop/releases/latest/download/Painel-A2A-Setup.exe", "notas": "https://github.com/gabrielsilva-sintetica/painel-a2a-desktop/releases/latest" },
-      "android": { "versaoMinima": null, "instalador": "https://sintetica-painel-olive.vercel.app/painel/app/sintetica-painel.apk", "notas": "https://sintetica-painel-olive.vercel.app/painel/app/android.json" } },
+      "android": { "versaoMinima": "1.0.0", "instalador": "https://sintetica-painel-olive.vercel.app/painel/app/sintetica-painel.apk", "notas": "https://sintetica-painel-olive.vercel.app/painel/app/android.json" } },
     "cabecalhos": { "app": "X-Sintetica-App", "formato": "<plataforma>/<versao>" } }
   ```
   `versaoMinima`: abaixo dela o app procura a atualização na hora, sem esperar o relógio. Sem rede, segue com a versão que tem.
@@ -81,9 +81,9 @@
 | Ponto | Windows | Android |
 |---|---|---|
 | URL e sessão (1) | cumpre | cumpre |
-| User agent e cabeçalho (2.1, 2.2) | cumpre | user agent cumpre; cabeçalho `X-Sintetica-App` a conferir pelo chat do Android |
-| `__SINTETICA_APP__` com os nomes da tabela (2.3) | cumpre (`apps/desktop/src/preload.js`) | hoje injeta `{plataforma, versao, build, nativo}`; falta `contrato: 1` e embrulhar `notificar`, `telaCheia`, `abrirExterno`, `buscarAtualizacao` sobre `SinteticaNativo` |
-| `/app-config.json` (3) | lê `apps.windows` | entrada `apps.android` preenchida no painel; ler `versaoMinima` é opcional enquanto for `null` |
-| Aviso "Nova versão do Painel A2A" (3) | 0.1.5 | já usa esse título |
-| Deep links (4) | 0.1.5 (`foco` passou a abrir o mapa, como no Android; `galaxia` e `rota` novos) | cumpre; aceitar `abrir/` como sinônimo de `rota/` |
+| User agent e cabeçalho (2.1, 2.2) | cumpre | user agent em todas as requisições; `X-Sintetica-App` nas cargas que o app faz (o WebView não deixa pôr cabeçalho em toda sub-requisição) — 1.1.0 |
+| `__SINTETICA_APP__` com os nomes da tabela (2.3) | cumpre (`apps/desktop/src/preload.js`) | cumpre desde a 1.1.0 (`PonteDoApp.scriptDeIdentidade`: `contrato: 1`, `notificar`, `telaCheia`, `abrirExterno`, `buscarAtualizacao` sobre `SinteticaNativo`; `tentarAgora` ausente, a tela offline tem o botão) |
+| `/app-config.json` (3) | lê `apps.windows` | lê `apps.android.versaoMinima` (`Atualizador.verificar`; mínima `1.0.0`) — 1.1.0 |
+| Aviso "Nova versão do Painel A2A" (3) | 0.1.5 | título e corpo iguais desde a 1.1.0 |
+| Deep links (4) | 0.1.5 (`foco` passou a abrir o mapa, como no Android; `galaxia` e `rota` novos) | cumpre (1.1.0 aceita `abrir/` como sinônimo de `rota/` e valida o slug) |
 | Botão de download (5) | cumpre | cumpre |
