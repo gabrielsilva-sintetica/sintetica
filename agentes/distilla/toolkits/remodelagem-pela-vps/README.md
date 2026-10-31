@@ -52,6 +52,22 @@ O Gabriel aprovou esse jeito em 31/10, na frase dele: "Esse reuso do orquestrado
 - **Ajuste do pedido antes de lançar:** mensagens novas do dono entram nos briefs (seção "Onde vive", "toda informação das telas X e Y vai para a visualização"). Ajustar antes custa menos que matar e retomar.
 - **Convívio com outra frota na mesma VPS:** use outra porta para o `next start` (3102) e compartilhe o Supabase e o backend da bancada sem parar nem resetar.
 - **Lançar:** `tmux new-session -d -s <produto>-<frente> "bash ~/build/<produto>/<frente>/orquestrador.sh"`.
+- **Segundo uso, a reorganização de Eventos do Admin IOCUS** (`eventos-6-paginas/`): 11 páginas viraram 6, com 5 chats em paralelo, um por página nova, e a Integração no fim. Cada chat é dono das rotas antigas que junta e as transforma em redirecionamento. A barra lateral e a conferência antes × depois ficam com a Integração.
+- **O orquestrador se monta por código, a partir do anterior.** Ao recortar o texto, procure o marcador numa linha sozinha (`\n# Onda 1\n`), nunca a primeira ocorrência. No primeiro uso, o comentário do cabeçalho também tinha "# Onda 1", e as funções sumiram: deu `worktree: command not found` e a sessão morreu em silêncio. Depois de lançar, confira `tmux ls` e o `orquestrador.log`.
+
+## Painel e Vega: o relator (`funcionalidade-nova/relator-vega.mjs`)
+O Gabriel pediu, em 31/10: "Garanta também o envio para o VEGA dessa execução e todos os detalhes, devidamente no Supabase, para que eu possa ver por lá a execução e ir testando".
+- **Como roda:** em tmux ao lado do orquestrador: `node relator-vega.mjs <pasta-da-frente> <config.json>` (exemplo em `relator.exemplo.json`).
+- **O que faz a cada 2 minutos, pelo CLI `a2a`:**
+  - grava a demanda do projeto do cliente, com status, link do preview e quantos chats concluíram;
+  - grava uma tarefa por chat, com status, progresso, branch, sessão, commits, o brief como descrição e "fazendo agora", que é a última fala do chat tirada do stream-json;
+  - grava um `progresso` por linha nova do orquestrador;
+  - envia a branch de integração ao GitHub quando ela anda e pega o link do preview na API de deployments do GitHub;
+  - no `FIM`, envia os MDs de entrega como continuidade.
+- **Na VPS, antes do primeiro uso:**
+  - `npm ci` em `agentes/grokbot/cli`; sem isso falta o `ajv`.
+  - `a2a registrar --slug claude-code-vps --kind claude_code`.
+- **Formato do progresso:** o campo `state` aceita `working|waiting|blocked|idle|limit_reached|error` e o campo `tool` aceita `claude_code`. Um `evento` solto sem esses campos é recusado.
 
 ## Falhas conhecidas
 | Sintoma | Causa | Saída |
