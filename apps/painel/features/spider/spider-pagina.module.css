@@ -33,6 +33,17 @@
   mask-image: radial-gradient(ellipse 62% 78% at 76% 46%, #000 0%, transparent 78%);
 }
 
+.heroVetor {
+  position: absolute;
+  inset: -30% -8% -30% 34%;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/painel/spider/mapa/teia-vetor.svg') center / contain no-repeat;
+  opacity: 0.55;
+  -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 0%, transparent 75%);
+}
+
 .heroFundo {
   position: absolute;
   inset: 0;
