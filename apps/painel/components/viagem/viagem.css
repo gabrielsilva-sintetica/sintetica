@@ -55,3 +55,5 @@ html[data-vt] .s-mobile-bottom-nav { view-transition-name: shell-base; }
 }
 @keyframes vt-calmo-sai { to { opacity: 0; } }
 @keyframes vt-calmo-entra { from { opacity: 0; } }
+
+.viagem-corpo { z-index: 1; }

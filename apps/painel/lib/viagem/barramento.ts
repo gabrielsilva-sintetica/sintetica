@@ -3,7 +3,20 @@
 
 import { type AmbienteId, ambienteDaRota, rotaDoAmbiente } from './ambientes';
 
+/** O corpo que viaja: o que foi clicado (planeta, estação, agente, tarefa, cartão). Posição em pixels da tela de partida. */
+export interface CorpoViajante {
+  x: number;
+  y: number;
+  /** Raio visível em px. */
+  r: number;
+  cor?: [number, number, number];
+  /** Peça com alfa (ex.: o planeta); sem ela, vai a esfera de luz na cor do corpo. */
+  imagem?: string;
+}
+
 export interface PedidoDeViagem {
+  /** O corpo clicado: sai do ponto clicado, atravessa a dobra e pousa no mesmo corpo da tela seguinte. */
+  corpo?: CorpoViajante;
   /** Ambiente de origem; omitido, vem da rota atual. */
   de?: AmbienteId;
   para: AmbienteId;
@@ -29,6 +42,21 @@ let estado: EstadoDaViagem = PARADA;
 let navegador: Navegador | null = null;
 let cena: ((p: Omit<PedidoDeViagem, 'de'> & { rota: string; de: AmbienteId | null }) => Promise<void>) | null = null;
 const ouvintes = new Set<Ouvinte>();
+
+let destino: { x: number; y: number; r: number } | null = null;
+
+/** A tela de chegada diz onde o mesmo corpo está (px da janela) assim que a câmera pousa; sem isso, o corpo pousa no centro, para onde a câmera voa. */
+export function declararDestino(d: { x: number; y: number; r: number }): void {
+  destino = d;
+}
+
+export function destinoDeclarado(): { x: number; y: number; r: number } | null {
+  return destino;
+}
+
+export function limparDestino(): void {
+  destino = null;
+}
 
 export function estadoDaViagem(): EstadoDaViagem {
   return estado;
