@@ -46,9 +46,9 @@
   "descricao": "Seções reais de cada planeta tiradas dos repositórios (Parcerias da K2CON; Admin, WebApp e Site do IOCUS) e execução marcada pela seção.",
   "execucao": {
    "id": "514f2f9d-8263-51d2-b293-cfc3a15214bd",
-   "resumo": "Rodada 2: seções como estruturas vivas no chão do planeta (região, cidade, complexo, obra), CorpoEmNiveis, brief de recorte do terreno; conferido 1440/375.",
+   "resumo": "Rodada 4: busca acha as seções e voa até a base (irAteSecao); conferido 1440/375; arte da fábrica 3 de 19.",
    "branch": "claude/gvi-projetos-dos-planetas-69e02f",
-   "versao": 4,
+   "versao": 5,
    "fim": true
   }
  },
@@ -82,9 +82,9 @@
   "descricao": "Peças 4K coesas por ladrilho com Wan 2.2 no Colab, Oficina GPT, Gemini, Grok e Antigravity; upscaling e alfa.",
   "execucao": {
    "id": "a6bd0aa1-d4c3-5977-bf09-0421ced84c0a",
-   "resumo": "fabrica.py na main (3502c785); 66 peças na linha: seções das frentes 2, ações da frente 3, catálogo da motor-lod por ESRGAN; publicação no galaxia-lod conforme terminam.",
+   "resumo": "93 peças na linha (26 publicadas, 19 substituídas, 48 em vista/detalhe): seções com o dado real do projeto, ações, camadas, aranhas e estação do Spider, catálogo por ESRGAN. Oficina GPT ~1 imagem/min.",
    "branch": "claude/gvi-fabrica-de-pecas-d8b06c",
-   "versao": 3
+   "versao": 4
   }
  },
  {
@@ -115,9 +115,9 @@
   "estado": "busy",
   "descricao": "scripts/pecas/fabrica.py na VPS: vista, ampliar, ladrilhos, detalhe img2img guiado, mescla, alfa, pirâmide do contrato e bucket galaxia-lod.",
   "execucao": {
-   "resumo": "66 peças na linha da VPS (fabrica_lote.sh), ESRGAN uma por vez (flock).",
+   "resumo": "Linha da fábrica na VPS: 93 peças, ESRGAN um por vez, vigias de erro e de seção publicada.",
    "branch": "claude/gvi-fabrica-de-pecas-d8b06c",
-   "versao": 2
+   "versao": 3
   }
  },
  {
@@ -130,8 +130,8 @@
   "estado": "busy",
   "descricao": "ChatGPT web da VPS (agente gpt da fila vps_pedidos): vistas gerais das estações e detalhe de cada ladrilho a partir do recorte da vista.",
   "execucao": {
-   "resumo": "Vistas de 13 peças e ~200 ladrilhos de detalhe, ~50 s cada.",
-   "versao": 1
+   "resumo": "Oficina GPT: ~1 imagem por minuto; vistas e ladrilhos de detalhe das 48 peças restantes.",
+   "versao": 2
   }
  },
  {

@@ -15,6 +15,7 @@
 // o foco nela diz quem foi, há quanto tempo e o que mudou (resumo, telas, arquivos, branch).
 import React, { useContext, useEffect, useRef, useState } from 'react';
 import { cartaoDaPassagem, useEventosDoCartao } from './CartaoDoCorpo';
+import { useCliqueQueAbreASecao } from './EstacoesDoPlaneta';
 import { NivelDeDetalheContexto, PecaNoSvg } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 import type { Frota } from './frota-api';
@@ -225,6 +226,8 @@ function NaveAgindo({
     `acao:${acao.slug}`,
     acao.passagem && acao.fase !== 'partindo' ? cartaoDaPassagem(acao.passagem, true, acao.secao ?? acao.projeto) : undefined,
   );
+  // de longe o clique é do planeta (aproxima); de perto, a nave em cima da seção abre a seção
+  const abrirASecao = useCliqueQueAbreASecao(acao.projeto, perto ? acao.secao : null);
 
   return (
     <g
@@ -236,6 +239,7 @@ function NaveAgindo({
       tabIndex={0}
       aria-label={acao.passagem && acao.fase !== 'partindo' ? textoDaPassagem(acao.passagem, agora) : `${acao.nome}: ${acao.fase === 'partindo' ? 'terminou e está indo embora' : `${VERBO[acao.gesto]}${acao.secao ? ` em ${acao.secao}` : ''}`}`}
       {...cartao}
+      onClick={abrirASecao}
     >
       {/* a trilha da órbita até a obra, enquanto vai */}
       {acao.fase === 'indo' ? <line x1={porto.x - lugar.x} y1={porto.y - lugar.y} x2={0} y2={0} stroke={cor} strokeWidth={1.2} vectorEffect="non-scaling-stroke" className={estilos.trilha} /> : null}
@@ -324,6 +328,7 @@ function RastroComCartao({
   children: React.ReactNode;
 }) {
   const cartao = useEventosDoCartao(`rastro:${r.slug}`, r.passagem ? cartaoDaPassagem(r.passagem, false, secao || r.projeto) : undefined);
+  const abrirASecao = useCliqueQueAbreASecao(r.projeto, r.secao);
   return (
     <g
       className={className}
@@ -333,6 +338,7 @@ function RastroComCartao({
       tabIndex={0}
       aria-label={r.passagem ? textoDaPassagem(r.passagem, agora) : r.nome}
       {...cartao}
+      onClick={abrirASecao}
     >
       {children}
     </g>

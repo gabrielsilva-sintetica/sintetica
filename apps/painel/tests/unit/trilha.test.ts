@@ -151,3 +151,30 @@ describe('batida da trilha', () => {
     expect(meio.nivel).toBeLessThan(0.6);
   });
 });
+
+describe('pílula da trilha por código (SVG + CSS)', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../../components/sons/trilha.module.css'), 'utf8');
+  const tsx = fs.readFileSync(path.resolve(__dirname, '../../components/sons/Trilha.tsx'), 'utf8');
+
+  it('cápsula de vidro em SVG inline, sem imagem raster e sem texto', () => {
+    expect(css).not.toContain('/painel/som/pilula');
+    const svg = tsx.split('<svg className={s.vidro}')[1]?.split('</svg>')[0] ?? '';
+    expect(svg.length).toBeGreaterThan(0);
+    expect(svg).not.toContain('<text');
+  });
+
+  it('5 barras no equalizador, altura por --batida e tom por --cor-da-area em todas as áreas', () => {
+    const blocoOndas = tsx.split('className={s.ondas}')[1]?.split('</span>')[0] ?? '';
+    expect((blocoOndas.match(/<i\s*\/>/g) ?? []).length).toBe(5);
+    expect(css).toContain('var(--batida, 0)');
+    expect(css).toContain('.ondas i:nth-child(5)');
+    expect(css).toContain('--cor-da-area');
+    for (const area of AREAS_DA_TRILHA) expect(css).toContain(`data-area='${area.nome}'`);
+  });
+
+  it('movimento reduzido desliga a animação e a transição das barras', () => {
+    const reduzido = css.split('@media (prefers-reduced-motion: reduce)')[1] ?? '';
+    expect(reduzido).toMatch(/\.ondas i \{[^}]*animation: none/);
+    expect(reduzido).toMatch(/\.ondas i \{[^}]*transition: none/);
+  });
+});

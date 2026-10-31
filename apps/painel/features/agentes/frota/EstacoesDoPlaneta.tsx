@@ -22,8 +22,20 @@ export interface AcoesDasSecoes {
   aoAbrir: (b: SecaoNoPlaneta, chave: string) => void;
   aoSobrevoar: (b: SecaoNoPlaneta, chave: string, e: { clientX: number; clientY: number }) => void;
   aoSair: () => void;
+  /** abre a seção pelo projeto e pelo slug (o rastro do Git e a nave agindo moram em cima da seção) */
+  aoAbrirPorSlug: (projeto: string, secao: string) => void;
 }
 export const SecoesContexto = createContext<AcoesDasSecoes | null>(null);
+
+/** O clique num corpo que mora em cima de uma seção (rastro, nave agindo) abre a seção, não o planeta. */
+export function useCliqueQueAbreASecao(projeto: string, secao: string | null) {
+  const acoes = useContext(SecoesContexto);
+  if (!acoes || !secao) return undefined;
+  return (e: React.MouseEvent) => {
+    e.stopPropagation();
+    acoes.aoAbrirPorSlug(projeto, secao);
+  };
+}
 
 const rotuloDaSecao = (b: SecaoNoPlaneta) =>
   `${b.s.nome}, ${NOME_DO_TIPO_DA_SECAO[b.s.tipo]} (${NOME_DA_ESCALA[b.escala]})${b.ativo ? ', agente trabalhando' : ''}. Abrir a seção no painel`;

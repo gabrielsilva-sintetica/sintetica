@@ -388,3 +388,9 @@
   outline: none;
   background: color-mix(in srgb, var(--cor-da-secao, #5eead4) 20%, transparent);
 }
+
+/* "Agora" no painel do projeto: quem trabalha de fato (frota e chats commitando nas seções) */
+.painelAgora {
+  margin: 0;
+  flex-shrink: 0;
+}
