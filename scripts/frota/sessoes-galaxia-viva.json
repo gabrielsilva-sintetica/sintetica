@@ -148,5 +148,22 @@
    "fim": true,
    "versao": 1
   }
+ },
+ {
+  "slug": "claude-code-gvi-spiders-na-galaxia",
+  "nome": "Galáxia viva 6: spiders na galáxia",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_3b7132a0-ae73-4689-aadf-719ab6b3196b",
+  "estado": "busy",
+  "descricao": "Aranhas reais do Spider saindo da estação dele por fios de teia até os corpos que auditam ou consertam; fio recolhe quando o caso fecha.",
+  "execucao": {
+   "id": "2dcd0229-aac9-5df8-9f5f-8c993885b6cb",
+   "resumo": "Começando: fonte única das aranhas para o mapa e a galáxia.",
+   "branch": "gvi-spiders-na-galaxia",
+   "versao": 1
+  }
  }
 ]
