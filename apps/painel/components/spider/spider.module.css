@@ -238,8 +238,8 @@
 .fio {
   fill: none;
   stroke: var(--spider-a55);
-  stroke-opacity: 0.16;
-  stroke-width: 0.5;
+  stroke-opacity: 0.3;
+  stroke-width: 0.6;
   stroke-dasharray: 1.5 7;
   animation: fioCorre 7s linear infinite;
   animation-delay: var(--atraso, 0s);
@@ -282,8 +282,7 @@
 }
 .heroMidia {
   height: 100%;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   object-fit: contain;
 }
 .heroFio {
@@ -291,4 +290,129 @@
   inset: auto 0 0 0;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--spider-a55), transparent);
+}
+
+.hero[data-estado='alerta'] {
+  border-color: var(--danger);
+  box-shadow: 0 0 22px var(--danger-a15) inset, 0 0 12px var(--danger-a15);
+}
+.hero[data-estado='alerta'] .heroMidia {
+  filter: drop-shadow(0 0 8px rgba(248, 113, 113, 0.45));
+}
+.hero[data-estado='consertando'] {
+  border-color: rgba(255, 207, 112, 0.55);
+}
+.hero[data-estado='dormindo'] .heroMidia {
+  opacity: 0.45;
+}
+
+/* Janela larga da teia */
+.janelaFundo {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(2, 3, 6, 0.78);
+  backdrop-filter: blur(6px);
+}
+.janela {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(1120px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--spider-a30);
+  background: #07080c;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(234, 243, 255, 0.04) inset;
+}
+.janelaTopo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.janelaHero {
+  flex: none;
+  width: 132px;
+}
+.janelaTitulo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.janelaTitulo h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.01em;
+  color: var(--spider-hi);
+}
+.janelaTitulo p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted, #8e8e93);
+  max-width: 62ch;
+}
+.janelaRotulo {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--spider);
+}
+.janelaEstado {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--spider);
+  background: var(--spider-a12);
+  border: 1px solid var(--spider-a30);
+}
+.janelaEstado[data-estado='alerta'] {
+  color: var(--danger);
+  background: var(--danger-a15);
+  border-color: var(--danger);
+}
+.janelaEstado[data-estado='consertando'] {
+  color: var(--spider-solda);
+  border-color: rgba(255, 207, 112, 0.5);
+  background: rgba(255, 207, 112, 0.1);
+}
+.janelaFechar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary, #fff);
+  cursor: pointer;
+}
+.janelaFechar:hover,
+.janelaFechar:focus-visible {
+  border-color: var(--spider);
+  outline: none;
+}
+@media (max-width: 640px) {
+  .janelaTopo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .janelaHero {
+    width: 100%;
+  }
+  .janelaFechar {
+    top: 6px;
+    right: 6px;
+  }
 }

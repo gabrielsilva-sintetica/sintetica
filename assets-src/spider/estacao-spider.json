@@ -20,7 +20,11 @@
   },
   "destino": "ativo",
   "loop": {
-    "estado": "pendente",
-    "observacao": "o Grok devolveu 2:3 (784x1168) quando a proporção do composer não estava em 1:1; refazer pela home do Imagine com 1:1, primeiro e último quadro (arquivos distintos: o Grok recusa o mesmo arquivo duas vezes)"
+    "gerador": "grok-imagine",
+    "data": "2026-10-30",
+    "modo": "vídeo a partir de imagem, primeiro e último quadro = a fonte publicada, 1:1, 6 s, 720p (960x960); a proporção 1:1 se ajusta na home do Imagine (na página do vídeo o Grok usa 2:3); o último quadro precisa de arquivo distinto do primeiro",
+    "prompt": "Seamless loop. Locked camera, the station stays exactly in the same place, size and orientation as in the image; only the light moves: pulses of ice-white light along the web threads and between the eight docking nodes, reactor core and lens cluster breathe, node lights blink in sequence, faint sparks drift along the long thread at the top. The last frame is identical to the first.",
+    "original": "C:/dev/_painel_assets_originais/spider/grok/e0.mp4 (variação b: e1.mp4)",
+    "tratamento": "bash scripts/pecas/alfa.sh <video> apps/painel/public/painel/galaxia/estacao-spider-loop.webm 512 - estacao-spider-corpo.png"
   }
 }

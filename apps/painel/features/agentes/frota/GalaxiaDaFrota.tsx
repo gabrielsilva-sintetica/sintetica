@@ -32,10 +32,8 @@ import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } fr
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 import { BotaoDoManual, SeloDaCamada } from '../../../components/frota/ManualDeBordo';
 import { useManualDeBordo } from '../../../lib/camadas';
-import { Sheet } from '@painel/ui';
 import { EstacaoDoSpider, FiosDaTeia, type AlvoDoFio } from '../../../components/spider/EstacaoDoSpider';
-import { TeiaDoSpider } from '../../../components/spider/TeiaDoSpider';
-import { HeroDoSpider } from '../../../components/spider/HeroDoSpider';
+import { JanelaDaTeia } from '../../../components/spider/JanelaDaTeia';
 import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
@@ -1312,10 +1310,7 @@ export function GalaxiaDaFrota({ frota }: { frota: Frota }) {
         <RadioDaGalaxia canal={canal} containerRef={containerRef} aoTransmitir={setRadio} />
       </div>
 
-      <Sheet open={teiaAberta} onOpenChange={setTeiaAberta} title="Spider · a teia dos agentes" description="O Especialista que interconecta a teia: vigia erros e eficiência e conserta o que o código conserta. Nós = agentes; fios = quem criou quem, quem conversou e os comandos do Vega.">
-        <HeroDoSpider altura={170} />
-        <TeiaDoSpider teia={teiaDoSpider} estado={estadoDoSpider} />
-      </Sheet>
+      <JanelaDaTeia aberta={teiaAberta} aoFechar={() => setTeiaAberta(false)} teia={teiaDoSpider} estado={estadoDoSpider} />
 
       <div className={estilos.camadasDaLegenda} aria-label="Camadas da frota">
         {(['sol', 'diretor', 'gerente', 'agente', 'fabrica', 'worker'] as const).map((c) => (
