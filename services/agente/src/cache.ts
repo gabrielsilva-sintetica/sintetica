@@ -41,7 +41,9 @@ interface Entrada {
 
 /** Impressão digital do prefixo (modelo, system e ferramentas): retomar só quando é o mesmo de antes do reinício. */
 export function digitalDoPrefixo(p: PrefixoDeCache): string {
-  return createHash("sha256").update(JSON.stringify([p.model, p.system, p.tools ?? null])).digest("hex").slice(0, 16);
+  // Ferramenta adiada não entra no prefixo do cache (medido): criar ou mudar uma delas não impede a retomada.
+  const tools = p.tools?.filter((t) => !(t as { defer_loading?: boolean | null }).defer_loading) ?? null;
+  return createHash("sha256").update(JSON.stringify([p.model, p.system, tools])).digest("hex").slice(0, 16);
 }
 
 type EstadoSalvo = Record<string, { digital: string; ultimoUso: number; ultimoToque: number }>;

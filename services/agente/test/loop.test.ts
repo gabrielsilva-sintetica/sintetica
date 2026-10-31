@@ -36,7 +36,7 @@ describe("conversa simples", () => {
     assert.ok(Array.isArray(p.system) && p.system.length === 2 && p.system.every((b) => b.cache_control?.type === "ephemeral"));
     assert.deepEqual(p.output_config, { effort: "high" });
     // As ferramentas do servidor estão sempre na lista (o prefixo do cache não muda com as opções); as opções vão em texto.
-    assert.deepEqual(p.tools!.slice(-3).map((t) => (t as { type?: string }).type), ["code_execution_20260521", "web_search_20250305", "web_fetch_20250910"]);
+    assert.deepEqual(p.tools!.slice(-4).map((t) => (t as { type?: string }).type), ["code_execution_20260521", "web_search_20250305", "web_fetch_20250910", "tool_search_tool_regex_20251119"]);
     assert.match((p.messages[0]!.content as { text: string }[]).at(-1)!.text, /<opcoes_da_mensagem web="desligada"/);
     // Modelos novos: nada de amostragem, pensamento manual nem ferramenta forçada.
     for (const proibido of ["temperature", "top_p", "top_k", "thinking", "tool_choice"]) assert.ok(!(proibido in p), proibido);
