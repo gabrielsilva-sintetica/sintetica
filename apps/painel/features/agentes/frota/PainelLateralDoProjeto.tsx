@@ -3,7 +3,8 @@
 // G5: Painel lateral do projeto focado na galáxia.
 // Mostra a lista dos agentes do projeto com logos, estado, última mensagem e botão para falar com o Vega.
 import React from 'react';
-import { ArrowUpRight, MessageSquareText, X } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowUpRight, MessageSquareText, Waypoints, X } from 'lucide-react';
 import { LogoDoAgente } from '../../../components/vega/LogoDoAgente';
 import {
   NOME_DO_PAPEL,
@@ -58,6 +59,10 @@ export function PainelLateralDoProjeto({
         <strong>Por que fica aqui</strong>
         {planeta.porque}
       </p>
+
+      <Link href={`/spider?foco=${encodeURIComponent(planeta.chave)}`} className={`${estilos.verNoSpider} ${estilos.verNoSpiderPainel}`}>
+        <Waypoints size={13} aria-hidden="true" /> Ver no mapa do Spider
+      </Link>
 
       {agentes.length === 0 ? (
         <div className={estilos.painelVazio}>
