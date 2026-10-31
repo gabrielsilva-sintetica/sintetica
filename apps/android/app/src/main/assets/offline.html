@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel A2A — sem conexão</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #000; color: #f5f5f7; font-family: system-ui, sans-serif; }
+  main { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+  .anel { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #b05cff55; border-top-color: #b05cff; animation: gira 1.2s linear infinite; }
+  h1 { font-size: 20px; font-weight: 600; margin: 4px 0 0; }
+  p { margin: 0; color: #a1a1aa; font-size: 14px; max-width: 28ch; line-height: 1.45; }
+  button { margin-top: 8px; padding: 12px 22px; border-radius: 12px; border: 1px solid #b05cff; background: #b05cff22; color: #f5f5f7; font-size: 15px; }
+  button:active { background: #b05cff55; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<main>
+  <div class="anel" aria-hidden="true"></div>
+  <h1>Sem conexão com o painel</h1>
+  <p>O painel mostra dado vivo, então ele precisa de internet. Volto sozinho assim que a rede voltar.</p>
+  <button id="de-novo" type="button">Tentar de novo</button>
+</main>
+<script>
+  var destino = new URLSearchParams(location.search).get('destino') || '/';
+  document.getElementById('de-novo').onclick = function () { location.href = destino; };
+</script>
+</body>
+</html>
