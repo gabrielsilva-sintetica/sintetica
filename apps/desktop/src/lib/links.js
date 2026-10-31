@@ -2,10 +2,12 @@
 
 // Deep links do programa: sintetica://... vira um caminho dentro do painel. Funções puras (testadas em tests/links.test.js).
 //
-//   sintetica://foco/<slug>            → /?foco=<slug>            (galáxia: planeta ou estação)
-//   sintetica://foco/<slug>?em=spider  → /spider?foco=<slug>      (mapa do Spider: agente, projeto ou empresa)
+// Mesma tabela do Android (contrato em docs/integracoes/app-desktop-e-mobile.md, seção 4):
+//   sintetica://foco/<slug>            → /spider?foco=<slug>      (mapa do Spider: agente, projeto ou empresa)
 //   sintetica://spider/<slug>          → /spider?foco=<slug>
-//   sintetica://abrir/<caminho>        → /<caminho>               (qualquer tela do painel, ex.: abrir/clientes/comercial)
+//   sintetica://galaxia/<chave>        → /?foco=<chave>           (galáxia: planeta ou estação)
+//   sintetica://rota/<caminho>         → /<caminho>               (qualquer tela do painel, ex.: rota/clientes/comercial)
+//   sintetica://abrir/<caminho>        → /<caminho>               (sinônimo de rota, da primeira versão)
 
 const PROTOCOLO = 'sintetica';
 const SLUG = /^[a-z0-9][a-z0-9._~-]{0,119}$/i;
@@ -32,12 +34,11 @@ function caminhoDoLink(link) {
   const comando = url.hostname.toLowerCase();
   const resto = decodeURIComponent(url.pathname || '').replace(/^\/+|\/+$/g, '');
 
-  if (comando === 'foco' || comando === 'spider') {
+  if (comando === 'foco' || comando === 'spider' || comando === 'galaxia') {
     if (!SLUG.test(resto)) return null;
-    const noSpider = comando === 'spider' || url.searchParams.get('em') === 'spider';
-    return `${noSpider ? '/spider' : '/'}?foco=${encodeURIComponent(resto)}`;
+    return `${comando === 'galaxia' ? '/' : '/spider'}?foco=${encodeURIComponent(resto)}`;
   }
-  if (comando === 'abrir') {
+  if (comando === 'rota' || comando === 'abrir') {
     const partes = resto.split('/').filter(Boolean);
     if (partes.some((p) => p === '..' || p === '.')) return null;
     const caminho = '/' + partes.map(encodeURIComponent).join('/');

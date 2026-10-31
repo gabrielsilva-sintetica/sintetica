@@ -129,7 +129,7 @@ class MainActivity : ComponentActivity() {
             val uri = request.url
             if (uri.host == Uri.parse(BuildConfig.URL_DO_PAINEL).host) return false
             if (uri.scheme == "sintetica") {
-                view.loadUrl(Links.paraUrl(uri))
+                view.loadUrl(Links.paraUrl(uri), PonteDoApp.CABECALHOS)
                 return true
             }
             if (uri.scheme == "file") return false // a página offline do app
@@ -160,7 +160,7 @@ class MainActivity : ComponentActivity() {
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             val url = view.url?.takeUnless { it.startsWith("file:") } ?: BuildConfig.URL_DO_PAINEL
             criarWebView()
-            web?.loadUrl(url)
+            web?.loadUrl(url, PonteDoApp.CABECALHOS)
             return true
         }
     }
@@ -209,7 +209,7 @@ class MainActivity : ComponentActivity() {
         val alvo = i?.data?.takeIf { it.scheme == "sintetica" }?.let { Links.paraUrl(it) }
             ?: i?.getStringExtra(EXTRA_ROTA)?.let { BuildConfig.URL_DO_PAINEL + it }
             ?: BuildConfig.URL_DO_PAINEL
-        web?.loadUrl(alvo)
+        web?.loadUrl(alvo, PonteDoApp.CABECALHOS)
     }
 
     private fun mostrarOffline() {
@@ -229,7 +229,7 @@ class MainActivity : ComponentActivity() {
                     if (offline && atual.startsWith("file:")) {
                         val destino = Uri.parse(atual).getQueryParameter("destino") ?: BuildConfig.URL_DO_PAINEL
                         offline = false
-                        web?.loadUrl(destino)
+                        web?.loadUrl(destino, PonteDoApp.CABECALHOS)
                     }
                 }
             }
@@ -287,6 +287,11 @@ class MainActivity : ComponentActivity() {
         } else {
             c.show(WindowInsetsCompat.Type.systemBars())
         }
+    }
+
+    /** Resposta assíncrona da ponte para a página (promessas de window.__SINTETICA_APP__). */
+    fun executarJs(js: String) {
+        runOnUiThread { web?.evaluateJavascript(js, null) }
     }
 
     companion object {

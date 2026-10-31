@@ -24,18 +24,18 @@ O painel já é o produto; o que falta é a casca com o que o navegador não dá
 - **Voltar:** volta no histórico do painel; na primeira tela vai para a tela inicial do Android (não mata a sessão).
 - **Voz do Vega:** permissão de microfone pedida uma vez, concedida só ao painel.
 - **Notificações:** canal "Avisos do painel"; `AvisosWorker` lê `GET /api/notices` com a sessão do app a cada 15 min e notifica o que for novo (sem despejar o histórico na primeira leitura); o painel também pode chamar `SinteticaNativo.notificar(titulo, corpo, rota)`.
-- **Deep links:** `sintetica://foco/<slug>` e `sintetica://spider/<slug>` → `/spider?foco=<slug>`; `sintetica://galaxia/<chave>` → `/?foco=<chave>`; `sintetica://rota/<caminho>` → `/<caminho>`. Atalhos do ícone: Galáxia, Mapa do Spider, Chat com o Vega.
-- **Identidade para o painel:** `window.__SINTETICA_APP__ = { plataforma: 'android', versao, build, nativo: true }` e user agent com sufixo ` SinteticaApp/android/<versão>` (mesmo contrato do app de desktop; o painel não oferece "Instalar" dentro do app).
+- **Deep links (mesma tabela do Windows, contrato `app-desktop-e-mobile.md` §4):** `sintetica://foco/<slug>` e `sintetica://spider/<slug>` → `/spider?foco=<slug>`; `sintetica://galaxia/<chave>` → `/?foco=<chave>`; `sintetica://rota/<caminho>[?query]` (e o sinônimo `abrir/`) → `/<caminho>`. Slug inválido abre a tela sem foco. Atalhos do ícone: Galáxia, Mapa do Spider, Chat com o Vega.
+- **Identidade para o painel (contrato `app-desktop-e-mobile.md` §2, desde a 1.1.0):** `window.__SINTETICA_APP__` com `contrato: 1`, `plataforma: 'android'`, `versao`, `notificar({titulo, corpo, rota})`, `telaCheia(ligar)`, `buscarAtualizacao()` → `{estado}` e `abrirExterno(url)`, mais `build` e `nativo`; `tentarAgora` fica ausente (a tela offline tem o botão). User agent com sufixo ` SinteticaApp/android/<versão>` e cabeçalho `X-Sintetica-App: android/<versão>` nas cargas que o app faz (o WebView não deixa pôr o cabeçalho em toda sub-requisição; o user agent vai em todas). O painel não oferece "Instalar" dentro do app.
 
 ## 3. Ponte JS (`window.SinteticaNativo`)
-`notificar(titulo, corpo, rota)`, `imersivo(ligado)`, `abrirNoNavegador(url)`, `versao()`. Só o painel de produção roda na WebView.
+`notificar(titulo, corpo, rota)`, `imersivo(ligado)`, `abrirNoNavegador(url)`, `versao()`, `buscarAtualizacao(id)`. É a camada de baixo: a página usa `window.__SINTETICA_APP__` (mesmos nomes do Windows), montado sobre ela. Só o painel de produção roda na WebView.
 
 ## 4. Botão de download no painel
 `components/pwa/PwaDoPainel.tsx` (mesmo cartão "Instale o Painel A2A"): em **Android no navegador** lê `/painel/app/android.json` e oferece **Baixar APK** (versão e tamanho), com o passo a passo de "instalar de fontes desconhecidas"; o PWA continua à mão em "Instalar pelo navegador". Dentro do app o cartão não aparece. iPhone e iPad seguem no PWA.
 
 ## 5. Atualização sem loja
 1. A VPS (timer `android-apk`, 30 em 30 min) recompila e publica o APK na `main` quando `apps/android` muda; `vps-publicar.sh` sobe o `build` (o Android só aceita `versionCode` maior, assinado com a mesma chave).
-2. O app lê `/painel/app/android.json` ao abrir e a cada 15 min (WorkManager). Se o `build` publicado é maior: baixa o APK, confere o **sha256** e instala pelo `PackageInstaller` (Android 12+: sem perguntar quando o app é o instalador de origem; senão o sistema pede um toque).
+2. O app lê `/painel/app/android.json` ao abrir e a cada 15 min (WorkManager), e na hora quando a página chama `__SINTETICA_APP__.buscarAtualizacao()` ou quando a versão instalada está abaixo de `apps.android.versaoMinima` do `/app-config.json` (mesma regra do Windows; constantes em `apps/painel/lib/app/distribuicao.ts`). Se o `build` publicado é maior: baixa o APK, confere o **sha256** e instala pelo `PackageInstaller` (Android 12+: sem perguntar quando o app é o instalador de origem; senão o sistema pede um toque).
 3. Se falta a permissão "instalar apps desconhecidos" para o próprio app, ou o Android pede confirmação, aparece **notificação do sistema** "Nova versão do Painel A2A" que leva direto à tela certa.
 4. Mudanças do **painel** (web, inclusive as do app Windows) chegam ao APK **na hora**, porque o app carrega a produção. O APK só precisa ser refeito quando o casco muda; isso é automático na VPS.
 
