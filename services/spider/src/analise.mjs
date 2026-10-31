@@ -114,7 +114,8 @@ export function repetidos(d) {
 
 /** Frases restritivas em notas e fichas sem o Gabriel como origem (R13). Só informa: quem decide é ele. */
 export function regras(d) {
-  return (d.regras_suspeitas ?? []).map((r) => ({
+  // as fichas do Manual de Bordo já passaram pela limpeza de regras sem origem (migration 259000): só as notas dos agentes entram
+  return (d.regras_suspeitas ?? []).filter((r) => String(r.fonte).startsWith('memoria:')).map((r) => ({
     check: 'regra_sem_origem', gravidade: 'info', alvo: `${r.fonte}:${hashCurto(r.chave ?? r.trecho)}`, conserto: 'nenhum',
     detalhe: `${r.fonte} ("${cortar(r.titulo ?? r.chave, 60)}") tem uma frase restritiva sem o Gabriel como origem: "${cortar(r.trecho, 160)}". Conferir com ele se foi combinada (R13)`,
   }));

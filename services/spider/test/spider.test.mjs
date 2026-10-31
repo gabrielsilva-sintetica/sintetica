@@ -75,7 +75,10 @@ test('fluxo: fila aberta com agentes parados, cauda longa e comandos falhando', 
 
 test('repetidos e regras sem origem', () => {
   assert.equal(repetidos(dossie())[0].gravidade, 'aviso');
-  const r = regras(dossie())[0];
+  const d = dossie();
+  d.regras_suspeitas.push({ fonte: 'manual:vega', chave: 'vega', titulo: 'Vega', trecho: 'executar código pesado' });
+  assert.equal(regras(d).length, 1); // a ficha do Manual não entra
+  const r = regras(d)[0];
   assert.equal(r.gravidade, 'info');
   assert.match(r.detalhe, /R13/);
 });
