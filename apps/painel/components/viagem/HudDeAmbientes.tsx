@@ -6,8 +6,8 @@
 
 import { useEffect, useState } from 'react';
 import { tocarSom } from '../../lib/sons';
-import { AMBIENTES, ambienteDaRota, type AmbienteId } from '../../lib/viagem/ambientes';
-import { viagemAtiva, viajar } from '../../lib/viagem/barramento';
+import { AMBIENTES, ambienteDaRota, ambienteDe, type AmbienteId } from '../../lib/viagem/ambientes';
+import { anfitriaoDeAmbientes, viagemAtiva, viajar } from '../../lib/viagem/barramento';
 
 const CHAVE = 'sintetica:hud-viagem';
 
@@ -38,10 +38,13 @@ function Glifo({ id }: { id: AmbienteId }) {
 }
 
 export function HudDeAmbientes({ pathname }: { pathname: string }) {
-  const atual = ambienteDaRota(pathname);
+  const daRota = ambienteDaRota(pathname);
   const [aberto, setAberto] = useState(false);
   const [foco, setFoco] = useState<string | null>(null);
   const [viajando, setViajando] = useState(false);
+  // numa rota que hospeda vários ambientes (o /universo), o atual é o de dentro
+  const [interno, setInterno] = useState<AmbienteId | null>(null);
+  const atual = interno ? ambienteDe(interno) : daRota;
 
   useEffect(() => {
     try {
@@ -50,11 +53,21 @@ export function HudDeAmbientes({ pathname }: { pathname: string }) {
   }, []);
 
   useEffect(() => {
-    setFoco(new URLSearchParams(window.location.search).get('foco'));
+    const ler = () => {
+      setFoco(new URLSearchParams(window.location.search).get('foco'));
+      setInterno(anfitriaoDeAmbientes()?.atual() ?? null);
+    };
+    ler();
+    const quadro = requestAnimationFrame(ler); // o anfitrião se registra no efeito da página, depois deste
+    return () => cancelAnimationFrame(quadro);
   }, [pathname]);
 
   useEffect(() => {
-    const ao = () => setViajando(viagemAtiva());
+    const ao = () => {
+      setViajando(viagemAtiva());
+      setInterno(anfitriaoDeAmbientes()?.atual() ?? null);
+      setFoco(new URLSearchParams(window.location.search).get('foco'));
+    };
     window.addEventListener('sintetica:viagem', ao);
     return () => window.removeEventListener('sintetica:viagem', ao);
   }, []);
@@ -72,6 +85,9 @@ export function HudDeAmbientes({ pathname }: { pathname: string }) {
 
   const ir = (id: AmbienteId) => {
     if (viagemAtiva() || atual?.id === id) return;
+    const anf = anfitriaoDeAmbientes();
+    if (anf?.hospeda(id)) return anf.ir(id);
+    if (daRota?.id === id) return;
     void viajar({ de: atual?.id, para: id });
   };
 
@@ -112,7 +128,7 @@ export function HudDeAmbientes({ pathname }: { pathname: string }) {
             key={a.id}
             type="button"
             className="hud-amb__item"
-            aria-current={a.id === atual.id ? 'page' : undefined}
+            aria-current={a.id === atual.id || a.id === daRota?.id ? 'page' : undefined}
             aria-label={`Viajar para ${a.nome} (Alt+${a.tecla})`}
             title={a.id === atual.id && foco ? `${a.nome}: ${foco}` : `${a.nome} (Alt+${a.tecla})`}
             style={{ ['--item-luz' as string]: a.cor.join(',') }}

@@ -22,6 +22,8 @@ Branch `claude/universo-motor-2e8d36` (worktree `universo-motor-2e8d36`). Pedido
 - [x] 7. Contrato `docs/integracoes/universo.md`.
 - [x] 8. Publicado e conferido no ar em 1440 e 375 (capturas na sessão).
 - [x] 9. Memória em `docs/memorias/2026-10-31--claude-code--universo-motor.md` e no índice de memória.
+- [x] 10. Portais ligados às Transições (31/10, 71fa9a8 na main, deploy READY): entrar, sair e saltar passam por `viajar` com `trocar` (dobra, sons, corpo do portal viajando, corte em View Transition no cruzeiro, `declararDestino`); HUD mostra o ambiente de dentro (`hospedarAmbientes`). Sem shell, a cena própria. Tipos conferidos na VPS (`~/build/universo-motor`, só o erro antigo de `spider-mapa.test.ts`), 14 testes do Universo passam.
+- [ ] 11. Conferência no ar em 1440 e 375 da travessia com a dobra (o navegador da sessão pediu login; aguardando o Gabriel entrar).
 
 ## Estado
 No ar em `https://sintetica-painel-olive.vercel.app/universo` (push na `main`, 31/10/2026). Conferido em 1440 e 375:

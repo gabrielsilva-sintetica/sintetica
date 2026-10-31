@@ -28,3 +28,5 @@ Com `prefers-reduced-motion`, a dobra vira cortina que esmaece e as páginas só
 `viajar({ ..., corpo: { x, y, r, cor?, imagem? } })`: o corpo clicado (posição em px da janela) sai do lugar em que está, atravessa a dobra como um cometa e **pousa no mesmo corpo da tela seguinte**. A tela de chegada pode dizer onde ele está com `declararDestino({ x, y, r })`; sem isso, ele pousa no centro, para onde a câmera de `?foco=` voa. O mapa do Spider já declara o centro do mapa; a estação do Spider parte do lugar dela na tela com a peça `estacao-spider.webp`.
 
 Qualquer link (`<a>`/`Link`) para outro ambiente vira viagem com dobra sozinho. Para o item clicado ser o corpo (linha de tabela, cartão, agente), ponha no contêiner `data-viagem-corpo` (e, se quiser, `data-viagem-cor="r,g,b"` e `data-viagem-imagem="/caminho.webp"`): o centro do contêiner é a partida.
+
+Rotas que hospedam vários ambientes (o `/universo`): `viajar({..., trocar})` troca a tela sem navegar (o shell corta dentro de uma View Transition no cruzeiro da dobra) e `hospedarAmbientes({atual, hospeda, ir})` faz o HUD mostrar e viajar pelo ambiente de dentro. `viagemEncenada()` diz se o shell está montado.
