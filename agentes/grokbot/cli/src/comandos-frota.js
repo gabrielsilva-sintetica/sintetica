@@ -21,6 +21,7 @@
 //   a2a manual gravar --slug <x> [--status homologado] [--conta ...] [--limites ...]   (homologa ou completa uma ficha)
 //   a2a manual [--camada diretor|gerente|agente|fabrica|worker] [--status homologado|candidato]   (Manual de Bordo: quem faz o quê)
 //   a2a despachar [--tipo texto|pesquisa|codigo_simples|imagem_alto_nivel|imagem_volume|video_animacao|upscaling|transformar_arquivo|repo_pontual|codigo_branch|arquitetura_banco_api|front_end|gpu|mudar_painel|maquina_e_logins|criar_bot] [--tarefa "texto"] [--tamanho pequeno|medio|grande]   (quem usar, por quê e como multiplicar)
+//   a2a orientacao gravar --slug <x> --titulo "..." --palavras "<frase do Gabriel, sem edição>" --origem "<onde e quando ele falou>" --lembrete "<frase curta que vai em cada comando>" [--prevencao ...] [--pergunta ...] [--escopo diretor,gerente] [--deteccao <json>] | listar | candidatas | md [--saida <arquivo>]   (orientações do Gabriel: só com a frase dele e a origem)
 //   a2a lotacao                                  (contas, sessões em andamento e como multiplicar cada ferramenta)
 //   a2a spider casos [--estado aberto|em_ia|resolvido] | ciclo [--sem-consertar] | rituais      (casos, ciclo de varredura e rituais por worktree)
 //   a2a metricas [--dias 7]                      (velocidade: mediana e p90 de tarefas, execuções, packets e demandas)
@@ -29,10 +30,11 @@
 // O bot é sempre o A2A_AGENT_SLUG deste terminal (cada Grok Bot tem o seu). Escrita com o Supabase fora do ar vai
 // para a fila local (a2a fila reenviar).
 
+import fs from 'node:fs';
 import { ErroDeUso } from './dados.js';
 import { escrever, lerEntradaBase } from './comandos-dados.js';
 
-export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual', 'acesso', 'despachar', 'lotacao', 'spider']);
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual', 'acesso', 'despachar', 'lotacao', 'spider', 'orientacao']);
 
 const texto = (flags, nome) => {
   const v = flags[nome];
@@ -236,6 +238,26 @@ export async function executarFrota(comando, positional, flags, ctx) {
         return await escrever(ctx, 'manual_gravar', p, (x) => ctx.client.manualGravar(x));
       }
       return { saida: await ctx.client.manualDeBordo(mapear({}, flags, { camada: 'camada', status: 'status' })) };
+    case 'orientacao': {
+      if (positional[1] === 'gravar') {
+        const p = mapear({}, flags, { slug: 'slug', titulo: 'titulo', palavras: 'palavras_do_gabriel', origem: 'origem', lembrete: 'lembrete', prevencao: 'prevencao', pergunta: 'pergunta' });
+        if (typeof flags.escopo === 'string') p.escopo = flags.escopo.split(',').map((x) => x.trim()).filter(Boolean);
+        if (typeof flags.deteccao === 'string') p.deteccao = JSON.parse(flags.deteccao);
+        if (!p.slug) throw new ErroDeUso('Informe --slug da orientação.');
+        return { saida: await ctx.client.orientacaoGravar(p) };
+      }
+      if (positional[1] === 'candidatas') return { saida: await ctx.client.orientacaoCandidatas({}) };
+      if (positional[1] === 'md') {
+        const texto = await ctx.client.orientacoesMd({});
+        if (typeof flags.saida === 'string') {
+          fs.writeFileSync(flags.saida, `${texto}
+`, 'utf8');
+          return { saida: { escrito: flags.saida, caracteres: String(texto).length } };
+        }
+        return { saida: { md: texto } };
+      }
+      return { saida: await ctx.client.orientacaoListar(flags.todas ? { todas: true } : {}) };
+    }
     case 'despachar':
       return { saida: await ctx.client.despacharSugestao(mapear({}, flags, { tipo: 'tipo', tarefa: 'tarefa', tamanho: 'tamanho' })) };
     case 'lotacao':
