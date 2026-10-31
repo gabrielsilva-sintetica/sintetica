@@ -97,9 +97,9 @@
   "descricao": "Serviço na VPS que percebe projeto novo, gera, corta e publica as peças e grava o manifesto sem deploy.",
   "execucao": {
    "id": "e32c048e-fff3-5d3f-b2ea-87359eb0685c",
-   "resumo": "Começando: desenho do ciclo e leitura da fila e do Spider.",
-   "branch": "gvi-maquina-viva",
-   "versao": 1
+   "resumo": "Máquina viva instalada na VPS (timer a cada 20 min): teste sem modelo passou; primeiro corpo real (K2CON Sistema de Parcerias) em geração.",
+   "branch": "claude/gvi-maquina-viva-0feb59",
+   "versao": 2
   }
  }
 ]
