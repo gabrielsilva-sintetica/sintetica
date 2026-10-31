@@ -14,8 +14,10 @@ const DE_PINTURA = /\.(css|scss|sass|less|svg|png|webp|jpe?g)$|(^|\/)(tailwind\.
 /** O projeto e a seção do pedido (`ref.projeto`, `ref.secao`); sem projeto não há planeta, e o pedido não aparece. */
 export function alvoDoPedido(pedido) {
   const ref = pedido.ref || {};
-  const projeto = typeof ref.projeto === 'string' && /^[a-z0-9-]+$/.test(ref.projeto) ? ref.projeto : null;
-  const secao = typeof ref.secao === 'string' && /^[a-z0-9-]+$/.test(ref.secao) ? ref.secao : null;
+  // pedido sobre um corpo de seção (`ref.corpo = secoes/<projeto>--<seção>`, os briefs da máquina viva) age nessa seção
+  const corpo = typeof ref.corpo === 'string' ? /^secoes\/([a-z0-9-]+?)--([a-z0-9-]+)$/.exec(ref.corpo) : null;
+  const projeto = typeof ref.projeto === 'string' && /^[a-z0-9-]+$/.test(ref.projeto) ? ref.projeto : corpo?.[1] ?? null;
+  const secao = typeof ref.secao === 'string' && /^[a-z0-9-]+$/.test(ref.secao) ? ref.secao : projeto === corpo?.[1] ? corpo?.[2] ?? null : null;
   return { projeto, secao, secaoNome: typeof ref.secao_nome === 'string' ? ref.secao_nome.slice(0, 60) : null };
 }
 
