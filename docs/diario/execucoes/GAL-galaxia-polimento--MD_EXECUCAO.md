@@ -39,3 +39,8 @@ Tamanho legível, nada ilegível; mais níveis de zoom e mapa mais extenso; **na
 - **Lição de prompt**: para textura que vai numa máscara circular, "planet limb" no AVOID não basta (saiu globo, com a Ásia reconhecível); funcionou pedir "flat top-down terrain map texture, NOT a globe, camera straight down, orthographic" e proibir "globe, sphere, space".
 - **Métodos replicáveis para o Spider**: `docs/integracoes/metodos-pecas-e-visualizacoes.md` (prompt PromptLens, geradores e armadilhas do navegador, alfa por silhueta, câmera em ref e texto fixo, céu vetorial, HUD retrátil, teste sem login, checklist de peça).
 - Próximo (não feito): superfícies específicas por projeto (K2CON com o sistema de parcerias como continentes), workers e gerentes sobre a superfície (depende do contrato de níveis do outro chat), loops do Grok Imagine sobre a superfície.
+
+## Rodada 3 (31/10, retomada na conta nova)
+- Conferido pelo Git: itens 7 a 9 e a superfície do planeta (`0fe209c`, `bed425b`) já estão na `origin/main`; o deploy de produção da Vercel está `READY` em `dd47e63`, que contém os dois. A linha "faltam itens 7 a 9" do `CONTINUIDADE-PROXIMA-CONTA--MD_EXECUCAO.md` estava desatualizada.
+- A conferência visual no ar desta rodada parou na tela de login (o navegador da sessão nova não tem a sessão do painel); quem tiver a sessão aberta confere `/?v=N` em 1440 e 375.
+- Próximo de verdade continua o da rodada 2: superfícies por projeto, workers e gerentes sobre a superfície, loops do Grok Imagine sobre a superfície.
