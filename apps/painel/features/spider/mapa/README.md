@@ -12,7 +12,6 @@ O mapa ao vivo da página `/spider`: zoom de 0,06× a 10×, empresas e projetos 
 | `teia-vetorial.ts` | a teia de fundo em VETOR (raios e anéis que cedem para o Sol, gotas de luz): desenhada no canvas a cada quadro, nítida em qualquer zoom; o SVG sai de `scripts/pecas/teia_vetor.mjs` |
 | `Retratil.tsx` | grupo de controles que recolhe (estado lembrado em `localStorage`); todos os controles do mapa usam |
 | `proximidade.ts` | o corpo (ou a estação, ou o cluster) mais perto do centro da tela abre o painel e o rádio sem clique |
-| `viagem-minima.ts` | o hiperespaço mínimo da viagem para a galáxia (o chat Transições entrega o definitivo) |
 | `radio-mapa.ts` | cada fala de uma transmissão vira um pulso entre as aranhas que se falam |
 | `useDadosDoMapa.ts` | `GET tasks` (30 s) e `GET clients` (2 min) |
 | `useRadioDoMapa.ts` | transmissões dos projetos mais ativos e do Vega (`lib/radio.ts`), a cada 90 s |

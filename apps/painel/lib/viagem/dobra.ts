@@ -158,3 +158,52 @@ export class Dobra {
     ctx.globalCompositeOperation = 'source-over';
   }
 }
+
+/** O corpo viajante, desenhado por cima do véu: esfera de luz (ou a peça com alfa) com brilho e rastro em direção ao centro. */
+export function pintarCorpo(
+  canvas: HTMLCanvasElement,
+  c: { x: number; y: number; r: number; cor: [number, number, number]; alfa: number; imagem?: HTMLImageElement | null; rastro?: { x: number; y: number } },
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = canvas.width / Math.max(1, canvas.clientWidth);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  if (c.alfa <= 0.01) return;
+  const [r, g, b] = c.cor;
+  ctx.globalAlpha = c.alfa;
+  ctx.globalCompositeOperation = 'lighter';
+  if (c.rastro) {
+    const l = ctx.createLinearGradient(c.x, c.y, c.rastro.x, c.rastro.y);
+    l.addColorStop(0, `rgba(${r},${g},${b},0.55)`);
+    l.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    ctx.strokeStyle = l;
+    ctx.lineWidth = c.r * 0.9;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y);
+    ctx.lineTo(c.rastro.x, c.rastro.y);
+    ctx.stroke();
+  }
+  const halo = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.r * 3);
+  halo.addColorStop(0, `rgba(${r},${g},${b},0.55)`);
+  halo.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(c.x, c.y, c.r * 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  if (c.imagem?.complete && c.imagem.naturalWidth) {
+    ctx.drawImage(c.imagem, c.x - c.r, c.y - c.r, c.r * 2, c.r * 2);
+  } else {
+    const n = ctx.createRadialGradient(c.x - c.r * 0.3, c.y - c.r * 0.3, 0, c.x, c.y, c.r);
+    n.addColorStop(0, '#ffffff');
+    n.addColorStop(0.45, `rgb(${Math.min(255, r + 70)},${Math.min(255, g + 70)},${Math.min(255, b + 70)})`);
+    n.addColorStop(1, `rgb(${r},${g},${b})`);
+    ctx.fillStyle = n;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}

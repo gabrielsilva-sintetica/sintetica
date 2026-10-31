@@ -5,7 +5,7 @@
 // (agente → projeto → tarefa) representando o que os logs mostram. As aranhas se falam por rádio (transmissões reais
 // do Grok), com som. Mouse: arrastar, roda para o zoom; toque: um dedo arrasta, dois dedos dão zoom; teclado: setas, + e -.
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { viajar } from '../../../lib/viagem';
+import { declararDestino, viajar, type CorpoViajante } from '../../../lib/viagem';
 import { montarGalaxia } from '../../agentes/frota/galaxia';
 import { COR_DA_CAMADA } from '../../../lib/camadas';
 import { tocarSom } from '../../../lib/sons';
@@ -25,7 +25,6 @@ import { useRadioDoMapa, type TransmissaoDoMapa } from './useRadioDoMapa';
 import { Retratil, lembrado, lembrar } from './Retratil';
 import type { AmbienteHandle, ChaveDeDado } from '../../../lib/universo/tipos';
 import { falarComAgente } from '../../../lib/foco-do-vega';
-import { viajarParaAGalaxia } from './viagem-minima';
 import estilos from './mapa.module.css';
 
 const PASTA = '/painel/spider';
@@ -190,7 +189,11 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
     if (!foco) return;
     const no = [...mundo.nos.values()].find((n) => n.slug === foco);
     const alvo: Alvo | null = no ? { tipo: 'no', id: no.id } : mundo.clusters.has(`projeto:${foco}`) ? { tipo: 'cluster', id: `projeto:${foco}` } : mundo.clusters.has(`empresa:${foco}`) ? { tipo: 'cluster', id: `empresa:${foco}` } : null;
-    if (alvo) window.setTimeout(() => voarParaRef.current(alvo), 600);
+    if (alvo) {
+      const q = canvasRef.current?.getBoundingClientRect();
+      declararDestino({ x: (q?.left ?? 0) + tamanho.w / 2, y: (q?.top ?? 0) + tamanho.h / 2, r: 46 });
+      window.setTimeout(() => voarParaRef.current(alvo), 600);
+    }
   }, [mundo, tamanho, embutida]);
 
   // ---- as aranhas reais: refeitas quando os dados mudam
@@ -819,6 +822,14 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
           aoSeguir={() => setSeguindo((v) => !v)}
           aoFalar={aoFalarCom}
           aoOuvir={ouvir}
+          corpoDeSaida={(a) => {
+            // o corpo que viaja: a estação no lugar em que está na tela agora
+            const centro = a.tipo === 'estacao' ? mundo.estacao : null;
+            if (!centro) return undefined;
+            const q = canvasRef.current?.getBoundingClientRect();
+            const s = paraTela(camRef.current, centro, tamanho.w, tamanho.h);
+            return { x: s.x + (q?.left ?? 0), y: s.y + (q?.top ?? 0), r: Math.max(18, Math.min(120, centro.r * camRef.current.zoom)), cor: [90, 230, 255], imagem: '/painel/galaxia/estacao-spider.webp' };
+          }}
           aoViajarPara={aoViajarPara}
         />
       ) : null}
@@ -928,6 +939,7 @@ function Inspetor({
   aoSeguir,
   aoFalar,
   aoOuvir,
+  corpoDeSaida,
   aoViajarPara,
 }: {
   alvo: Alvo;
@@ -945,6 +957,7 @@ function Inspetor({
   aoSeguir: () => void;
   aoFalar?: (slug: string) => void;
   aoOuvir: (t: TransmissaoDoMapa) => void;
+  corpoDeSaida?: (a: Alvo) => CorpoViajante | undefined;
   aoViajarPara?: (chave: ChaveDeDado) => void;
 }) {
   const planetas = useMemo(() => {
@@ -955,7 +968,7 @@ function Inspetor({
     }
   }, [frota]);
   // no /universo o botão viaja pelo portal do dado (o mesmo agente ou projeto); fora dele, é a viagem de página para a galáxia
-  const naGalaxia = (chave: string | null, dado?: ChaveDeDado) => (aoViajarPara && dado ? aoViajarPara(dado) : void viajar({ de: 'spider', para: 'galaxia', foco: chave }));
+  const naGalaxia = (chave: string | null, dado?: ChaveDeDado, corpo?: CorpoViajante) => (aoViajarPara && dado ? aoViajarPara(dado) : void viajar({ de: 'spider', para: 'galaxia', foco: chave, corpo }));
   const nomeDoSlug = (slug: string | null) => (slug ? ([...mundo.nos.values()].find((n) => n.slug === slug)?.nome ?? slug) : 'sem responsável');
   const idDoSlug = (slug: string) => [...mundo.nos.values()].find((n) => n.slug === slug)?.id ?? null;
   let corpo: React.ReactNode = null;
@@ -1014,7 +1027,7 @@ function Inspetor({
           <button type="button" onClick={falar}>
             Falar com a Spider
           </button>
-          <button type="button" onClick={() => (aoViajarPara ? aoViajarPara('agente:spider') : viajarParaAGalaxia(() => naGalaxia('spider'), reduzir))}>
+          <button type="button" onClick={() => naGalaxia('spider', 'agente:spider', corpoDeSaida?.(alvo))}>
             Viajar para a galáxia
           </button>
         </div>
