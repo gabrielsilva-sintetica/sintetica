@@ -16,8 +16,11 @@ import { carregarImagem } from '../../../components/spider/pecas-da-teia';
 import type { Frota } from '../../agentes/frota/frota-api';
 import type { CasoDoSpider, LogsDoSpider } from '../api';
 import { aproximar, arrastar, enquadrar, paraMundo, paraTela, zoomEm, ZOOM_MAX, ZOOM_MIN, type Camera } from './camera';
-import { passoDaAranha, reconciliar, tarefasDoAgente, type Aranha, type Faisca } from './aranhas';
-import { definirFontes, desenharMapa, tamanhoDaAranha, type Camadas, type DetalheDoNo, type Pulso, type Sprites } from './desenho';
+import { despachar, passoDaAranha, reconciliar, tarefasDoAgente, type Aranha, type Faisca } from './aranhas';
+import { diferencas, falaDaObra } from './mudancas';
+import { PECAS_DOS_NOS, imagemDaPeca, pecasDosNos, planetaDoCluster } from './narrativa';
+import type { IdDaPeca } from '../../../components/pecas/catalogo';
+import { criarJoiaEmCodigo, definirFontes, desenharMapa, tamanhoDaAranha, type Camadas, type DetalheDoNo, type ObraEmCurso, type Pulso, type Sprites } from './desenho';
 import { alvoSob, buscarNoMundo, caixaDoAlvo, COR_DA_TAREFA, estaAberta, montarMundo, NOME_DO_STATUS_DE_TAREFA, type Alvo, type EmpresaDeEntrada, type StatusDeTarefa, type TarefaDeEntrada } from './mundo';
 import { pulsosDaTransmissao } from './radio-mapa';
 import { alvoNoCentro } from './proximidade';
@@ -85,7 +88,7 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
   const aranhasRef = useRef<Map<string, Aranha>>(new Map());
   const faiscasRef = useRef<Faisca[]>([]);
   const pulsosRef = useRef<Pulso[]>([]);
-  const spritesRef = useRef<Sprites>({ estacao: null, placaFrota: null, placaEmpresa: null, placaProjeto: null, corpo: null, nos: {} });
+  const spritesRef = useRef<Sprites>({ pecasNo: {}, planetas: new Map(), joia: null, estacao: null, placaFrota: null, placaEmpresa: null, placaProjeto: null, corpo: null, nos: {} });
   const inicioRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
   const enquadrouRef = useRef(false);
   const enquadrouTudoRef = useRef(false);
@@ -117,8 +120,13 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
   // ---- as peças de arte (alfa de verdade, 1024 a 1536 px; carregam sozinhas; sem elas, tudo é desenhado em código)
   useEffect(() => {
     let vivo = true;
-    const pega = (arq: string, chave: 'placaFrota' | 'placaEmpresa' | 'placaProjeto' | 'corpo') => void carregarImagem(`${PASTA}/mapa/${arq}.webp`).then((img) => vivo && img && (spritesRef.current[chave] = img));
+    const pega = (arq: string, chave: 'placaFrota' | 'placaEmpresa' | 'placaProjeto' | 'corpo' | 'joia') => void carregarImagem(`${PASTA}/mapa/${arq}.webp`).then((img) => vivo && img && (spritesRef.current[chave] = img));
     pega('placa-frota', 'placaFrota');
+    // a joia da tarefa: em código de imediato; a arte do Gemini (tarefa-joia.webp), se existir, assume
+    spritesRef.current.joia = criarJoiaEmCodigo();
+    pega('tarefa-joia', 'joia');
+    // as peças da galáxia que vão no núcleo de cada painel circular
+    for (const id of PECAS_DOS_NOS) void carregarImagem(imagemDaPeca(id as IdDaPeca)).then((img) => vivo && img && (spritesRef.current.pecasNo[id] = img));
     void carregarImagem('/painel/galaxia/estacao-spider.webp').then((img) => vivo && img && (spritesRef.current.estacao = img));
     pega('placa-empresa', 'placaEmpresa');
     pega('placa-projeto', 'placaProjeto');
@@ -200,6 +208,47 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
   useEffect(() => {
     aranhasRef.current = reconciliar(aranhasRef.current, mundo, { logs, casos });
   }, [mundo, logs, casos]);
+
+  // ---- a narrativa da galáxia: a peça de cada nó e o planeta de cada projeto (os mesmos da galáxia)
+  const pecaDoNo = useMemo(() => pecasDosNos(mundo, frota), [mundo, frota]);
+  const planetaDosClusters = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const c of mundo.clusters.values()) {
+      if (c.tipo === 'frota') continue;
+      const id = planetaDoCluster(c, mundo);
+      if (id) m.set(c.id, imagemDaPeca(id));
+    }
+    return m;
+  }, [mundo]);
+  const narrativaRef = useRef({ pecaDoNo, planetaDosClusters });
+  narrativaRef.current = { pecaDoNo, planetaDosClusters };
+  useEffect(() => {
+    for (const url of new Set(planetaDosClusters.values())) {
+      if (!spritesRef.current.planetas.has(url)) void carregarImagem(url).then((img) => img && spritesRef.current.planetas.set(url, img));
+    }
+  }, [planetaDosClusters]);
+
+  // ---- obras: o que MUDOU de verdade nos dados (tarefa que avançou ou fechou, nó que ficou preso ou voltou) manda uma aranha ao lugar
+  const mundoAnterior = useRef<ReturnType<typeof montarMundo> | null>(null);
+  const obrasRef = useRef(new Map<string, ObraEmCurso>());
+  useEffect(() => {
+    const mudancas = diferencas(mundoAnterior.current, mundo);
+    mundoAnterior.current = mundo;
+    if (!mudancas.length) return;
+    const agora = (performance.now() - inicioRef.current) / 1000;
+    for (const [k, o] of obrasRef.current) if (agora - o.t0 > o.dur + 2) obrasRef.current.delete(k);
+    const ocupadas = new Set<string>();
+    for (const mu of mudancas) {
+      const de = mu.tipo === 'tarefa' ? COR_DA_TAREFA[mu.de] : mu.de === 'preso' ? '#f87171' : '#67e8f9';
+      const para = mu.tipo === 'tarefa' ? COR_DA_TAREFA[mu.para] : mu.para === 'preso' ? '#f87171' : '#67e8f9';
+      obrasRef.current.set(`${mu.tipo}:${mu.id}`, { t0: agora, dur: 9, de, para });
+      const todas = [...aranhasRef.current.values()];
+      const dona = mu.tipo === 'tarefa' && mu.responsavel ? todas.find((a) => a.slug === mu.responsavel && !ocupadas.has(a.id)) : undefined;
+      const aranha = dona ?? aranhasRef.current.get('spider');
+      if (aranha && !ocupadas.has(aranha.id) && despachar(aranha, mundo, mu.tipo === 'tarefa' ? { tipo: 'tarefa', id: mu.id } : { tipo: 'no', id: mu.id }, falaDaObra(mu))) ocupadas.add(aranha.id);
+    }
+    tocarSom('spiderConserta');
+  }, [mundo]);
 
   // ---- rádio: cada transmissão nova vira pulsos e toca o chiado
   const soltar = useCallback((tr: TransmissaoDoMapa) => {
@@ -355,7 +404,7 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
         faiscasRef.current,
         pulsosRef.current,
         spritesRef.current,
-        { camera: camRef.current, w: tamanho.w, h: tamanho.h, t, selecionado: viv.selecionado, sobre: viv.sobre, camadas: viv.camadas, status: viv.status, reduzir, detalhes: detalhesRef.current, proximo: viv.proximo },
+        { camera: camRef.current, w: tamanho.w, h: tamanho.h, t, selecionado: viv.selecionado, sobre: viv.sobre, camadas: viv.camadas, status: viv.status, reduzir, detalhes: detalhesRef.current, proximo: viv.proximo, pecaDoNo: narrativaRef.current.pecaDoNo, planetaDoCluster: narrativaRef.current.planetaDosClusters, obras: obrasRef.current },
         posicaoDoCorpo,
       );
       minimapa(miniRef.current, viv.mundo, aranhasRef.current, camRef.current, tamanho.w, tamanho.h);
