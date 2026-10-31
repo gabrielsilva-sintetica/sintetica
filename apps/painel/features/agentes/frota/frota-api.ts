@@ -62,6 +62,24 @@ export interface SecaoDoProjeto {
   ultimoCommit: string | null;
   agentes: number;
   agentesTrabalhando: number;
+  /** onde a seção sobe (`deploy.targets` da varredura: vercel, fly, docker, expo, android, instalador_windows) */
+  deploy: string[];
+  /** execuções abertas marcadas nesta seção (`runs_open`) */
+  execucoesAbertas: number;
+  /** as últimas execuções da seção, da mais recente (`recent_runs`, migration 20261031250000) */
+  ultimasExecucoes: ExecucaoDaSecao[];
+}
+
+export interface ExecucaoDaSecao {
+  id: string;
+  estado: string;
+  resumo: string | null;
+  branch: string | null;
+  ferramenta: string | null;
+  inicio: string | null;
+  fim: string | null;
+  visto: string | null;
+  agente: { slug: string; nome: string; tipo: string } | null;
 }
 
 export interface Frota {
@@ -201,6 +219,21 @@ export function mapearSecao(s: Linha): SecaoDoProjeto {
     ultimoCommit: texto(s.last_commit_at),
     agentes: numero(s.agents) ?? 0,
     agentesTrabalhando: numero(s.agents_busy) ?? 0,
+    deploy: ehLinha(s.deploy) && Array.isArray(s.deploy.targets) ? s.deploy.targets.filter((x): x is string => typeof x === 'string') : [],
+    execucoesAbertas: numero(s.runs_open) ?? 0,
+    ultimasExecucoes: Array.isArray(s.recent_runs)
+      ? s.recent_runs.filter(ehLinha).map((r) => ({
+          id: textoOu(r.id, ''),
+          estado: textoOu(r.state, ''),
+          resumo: texto(r.summary),
+          branch: texto(r.branch),
+          ferramenta: texto(r.tool),
+          inicio: texto(r.started_at),
+          fim: texto(r.ended_at),
+          visto: texto(r.last_event_at),
+          agente: ehLinha(r.agent) ? { slug: textoOu(r.agent.slug, ''), nome: nomeDeExibicao(textoOu(r.agent.name, textoOu(r.agent.slug, ''))), tipo: textoOu(r.agent.kind, 'other') } : null,
+        }))
+      : [],
   };
 }
 

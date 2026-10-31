@@ -3,44 +3,30 @@
 // O Admin, o App e WebApp e o Site do IOCUS; o Sistema de Parcerias da K2CON: cada um é uma região, uma cidade, um
 // complexo de prédios ou uma obra, pelo tamanho real (secoesNoPlaneta em galaxia.ts; critério em POSICOES.md). Moram no
 // chão da superfície (SuperficieDoPlaneta), giram com ele e recebem a mesma luz; só aparecem quando a superfície aparece.
-// Sem texto fixo: nome, números e porquê no <title> (mouse) e na lista do painel do projeto focado.
+// Sem texto fixo: nome, números e porquê no cartão (mouse, toque, foco: CartaoDoCorpo); o clique abre o painel da seção
+// (PainelLateralDoProjeto) sem mexer na câmera. Pedido do Gabriel, 31/10: "Ao clicar numa seção dentro do planeta tem
+// que mostrar aquele projeto! E não tirar o zoom, uai".
 // A arte de cada seção é um corpo da pirâmide (`secoes/<projeto>--<seção>`, docs/integracoes/niveis-de-detalhe.md), gerada
 // pela fábrica a partir do próprio terreno do planeta; enquanto o manifesto não existe, vale o desenho abaixo: luzes de
 // cidade vistas da órbita, na paleta das superfícies (basalto, teal #5eead4, lavanda #c084fc, multidões em luz quente).
-import React, { useId } from 'react';
+import React, { createContext, useContext, useId } from 'react';
+import { NOME_DA_ESCALA, NOME_DO_TIPO_DA_SECAO } from './CartaoDoCorpo';
 import { hash, type SecaoNoPlaneta } from './galaxia';
 import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
 import estilos from './secoes.module.css';
 
-const NOME_DO_TIPO: Record<string, string> = {
-  admin: 'Admin',
-  app: 'App',
-  site: 'Site',
-  api: 'API',
-  portal: 'Portal',
-  module: 'Módulo',
-  agent: 'Agente',
-  package: 'Pacote',
-  infra: 'Infraestrutura',
-};
-const NOME_DA_ESCALA: Record<SecaoNoPlaneta['escala'], string> = { regiao: 'região', cidade: 'cidade', complexo: 'complexo', obra: 'obra' };
-
-const dataBr = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : null);
-
-function tituloDaSecao(b: SecaoNoPlaneta): string {
-  const s = b.s;
-  return [
-    `${s.nome} · ${NOME_DO_TIPO[s.tipo] ?? s.tipo} · ${NOME_DA_ESCALA[b.escala]}${b.ativo ? ' · agente trabalhando' : ''}`,
-    s.resumo,
-    s.origem === 'repo'
-      ? `${s.pastas.join(' + ')} · ${s.commits ?? 0} commits · ${s.arquivos ?? 0} arquivos${dataBr(s.ultimoCommit) ? ` · último ${dataBr(s.ultimoCommit)}` : ''}`
-      : null,
-    b.agentes.length ? `Agentes aqui: ${b.agentes.join(', ')}` : null,
-    `Por que aqui: ${b.porque}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
+/** O que a galáxia faz com a seção: o clique abre o painel dela (sem mexer na câmera) e o mouse ou o foco mostra o cartão
+ *  (CartaoDoCorpo). Vem de GalaxiaDaFrota; sem provedor, a seção só se desenha. */
+export interface AcoesDasSecoes {
+  aberta: string | null;
+  aoAbrir: (b: SecaoNoPlaneta, chave: string) => void;
+  aoSobrevoar: (b: SecaoNoPlaneta, chave: string, e: { clientX: number; clientY: number }) => void;
+  aoSair: () => void;
 }
+export const SecoesContexto = createContext<AcoesDasSecoes | null>(null);
+
+const rotuloDaSecao = (b: SecaoNoPlaneta) =>
+  `${b.s.nome}, ${NOME_DO_TIPO_DA_SECAO[b.s.tipo]} (${NOME_DA_ESCALA[b.escala]})${b.ativo ? ', agente trabalhando' : ''}. Abrir a seção no painel`;
 
 /** Número de 0 a 1 estável por seção e índice: só escolhe o desenho das luzes (nunca posição de corpo; POSICOES.md). */
 const sorteioDoDesenho = (chave: string, i: number) => (hash(`${chave}:${i}`) % 10007) / 10007;
@@ -333,23 +319,56 @@ function DesenhoDaSecao({ b, r }: { b: SecaoNoPlaneta; r: number }) {
 
 /** As seções no chão do planeta. Vai dentro do grupo da superfície que gira (SuperficieDoPlaneta). */
 export function EstacoesDoPlaneta({ secoes, chave }: { secoes: SecaoNoPlaneta[]; chave: string }) {
+  const acoes = useContext(SecoesContexto);
   if (!secoes.length) return null;
   return (
     <g className={estilos.secoes} data-secoes={chave}>
       {secoes.map((b) => {
         const r = b.tamanho / 2;
+        const ponto = (e: React.FocusEvent<SVGGElement>) => {
+          const q = e.currentTarget.getBoundingClientRect();
+          return { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 };
+        };
         return (
           <g
             key={b.corpo}
             transform={`translate(${b.x.toFixed(3)} ${b.y.toFixed(3)})`}
-            className={`${estilos.secao} ${b.ativo ? estilos.ativa : ''}`}
+            className={`${estilos.secao} ${b.ativo ? estilos.ativa : ''} ${acoes?.aberta === b.corpo ? estilos.aberta : ''}`}
             data-corpo={b.corpo}
             data-secao={b.s.slug}
             data-escala={b.escala}
             pointerEvents="visiblePainted"
+            role={acoes ? 'button' : undefined}
+            tabIndex={acoes ? 0 : undefined}
+            aria-label={rotuloDaSecao(b)}
+            aria-pressed={acoes ? acoes.aberta === b.corpo : undefined}
+            // a seção mora dentro do botão do planeta: nada sobe até ele (o clique não alterna o foco nem move a câmera)
+            onClick={(e) => {
+              e.stopPropagation();
+              acoes?.aoAbrir(b, chave);
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' && e.key !== ' ') return;
+              e.preventDefault();
+              e.stopPropagation();
+              acoes?.aoAbrir(b, chave);
+            }}
+            onMouseMove={(e) => {
+              e.stopPropagation();
+              acoes?.aoSobrevoar(b, chave, e);
+            }}
+            onMouseLeave={() => acoes?.aoSair()}
+            onFocus={(e) => {
+              e.stopPropagation();
+              acoes?.aoSobrevoar(b, chave, ponto(e));
+            }}
+            onBlur={(e) => {
+              e.stopPropagation();
+              acoes?.aoSair();
+            }}
           >
-            <title>{tituloDaSecao(b)}</title>
             <circle r={r} className={estilos.alvo} />
+            {acoes?.aberta === b.corpo ? <circle r={r * 1.04} className={estilos.anelAberta} /> : null}
             <CorpoEmNiveis corpo={b.corpo} x={-r} y={-r} largura={r * 2} desdeZero limita={false}>
               <DesenhoDaSecao b={b} r={r} />
             </CorpoEmNiveis>

@@ -9,8 +9,9 @@
 // - indústria (estaleiro, fundição): pousa na obra, trabalha (guindaste ou faíscas) e decola;
 // e o planeta responde: luz e anel de obra na seção, pela cor do gesto (repensar, reconstruir, pintar).
 // De longe só a luz, a nave e a trilha; de perto (planeta enchendo a tela) entram andaime, feixes, tinta e carga.
-// Sem texto fixo; o <title> diz quem é e o que faz para o leitor de tela e o mouse.
+// Sem texto fixo; quem é e o que faz vai no cartão de quem é (mouse, toque, foco: CartaoDoCorpo) e no aria-label.
 import React, { useContext, useEffect, useRef, useState } from 'react';
+import { useEventosDoCartao } from './CartaoDoCorpo';
 import { NivelDeDetalheContexto, PecaNoSvg } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 import type { Frota } from './frota-api';
@@ -21,7 +22,7 @@ import estilos from './acoes.module.css';
 
 /** Cor da luz e dos feixes de cada gesto (tons da marca: violeta pensa, âmbar constrói, rosa pinta). */
 export const COR_DO_GESTO: Record<Gesto, string> = { repensar: '#a5b4fc', reconstruir: '#fdba74', pintar: '#f0abfc' };
-const VERBO: Record<Gesto, string> = { repensar: 'repensando', reconstruir: 'reconstruindo', pintar: 'pintando' };
+export const VERBO: Record<Gesto, string> = { repensar: 'repensando', reconstruir: 'reconstruindo', pintar: 'pintando' };
 
 /** A estação de cada especialista (quando a peça existe); o resto vai de cruzador. */
 const ESTACAO_DO_ESPECIALISTA: Record<string, IdDaPeca> = {
@@ -186,10 +187,19 @@ function NaveAgindo({
     ((acao.camada === 'worker' ? 'worker' : acao.camada === 'fabrica' ? (acao.industria ?? 'estaleiro') : acao.camada === 'agente' ? 'satelite' : 'cruzador') as IdDaPeca);
   const agindo = acao.fase === 'agindo';
   const alvoNaObra = { x: obra.x - lugar.x, y: obra.y - lugar.y };
+  const cartao = useEventosDoCartao(`acao:${acao.slug}`);
 
   return (
-    <g transform={`translate(${lugar.x} ${lugar.y})`} data-acao={acao.slug} data-fase={acao.fase} data-gesto={acao.gesto} data-camada={acao.camada}>
-      <title>{`${acao.nome}: ${acao.fase === 'partindo' ? 'terminou e está indo embora' : `${VERBO[acao.gesto]}${acao.secao ? ` em ${acao.secao}` : ''}`}`}</title>
+    <g
+      transform={`translate(${lugar.x} ${lugar.y})`}
+      data-acao={acao.slug}
+      data-fase={acao.fase}
+      data-gesto={acao.gesto}
+      data-camada={acao.camada}
+      tabIndex={0}
+      aria-label={`${acao.nome}: ${acao.fase === 'partindo' ? 'terminou e está indo embora' : `${VERBO[acao.gesto]}${acao.secao ? ` em ${acao.secao}` : ''}`}`}
+      {...cartao}
+    >
       {/* a trilha da órbita até a obra, enquanto vai */}
       {acao.fase === 'indo' ? <line x1={porto.x - lugar.x} y1={porto.y - lugar.y} x2={0} y2={0} stroke={cor} strokeWidth={1.2} vectorEffect="non-scaling-stroke" className={estilos.trilha} /> : null}
       <g className={classeDaFase} style={estiloDaFase}>

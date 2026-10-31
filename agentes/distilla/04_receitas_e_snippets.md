@@ -220,6 +220,13 @@ Gabriel, 31/10: "se elas estão interagindo com algo, temos que ver de fato inte
 - **Pousar na borda que se vê:** a arte ocupa ~80% da caixa da peça; use esse raio, senão o personagem flutua.
 - **Custo:** animação contínua só de perto e só para quem está na tela (medição de `getBoundingClientRect` a cada 500 ms). De longe fica um ponto e a luz. Relógio de reserva com `setInterval` para quando `requestAnimationFrame` para.
 
+## 21. Cartão de quem é e painel da parte, sem mexer na câmera (galáxia viva, 31/10; memória `2026-10-31--claude-code--gvi-secao-abre-projeto.md`)
+Visualização com corpos dentro de corpos (seção no planeta, agente na seção):
+- **Nada de `<title>` nativo nem caixa genérica**: um cartão só (`CartaoDoCorpo`) no vidro do painel, com quatro faixas fixas: cabeça (ícone, nome, o que é e de quem é, estado), **Agora** (teal/violeta; "Nada em execução agora" apagado), **Por último** (luz quente `#ffd9a8`, com "há quanto"), porquê e linhas de dado.
+- **Clique na parte** abre o painel dela no mesmo lugar do painel do projeto, com voltar (`ChevronLeft`) e fechar; a câmera não anda. A lista de partes no painel também abre cada uma (botão, não `<details>`).
+- **Rolagem dentro do painel lateral**: filhos com `flex-shrink: 0`, senão as faixas com `-webkit-line-clamp` encolhem até sumir o texto.
+- Ícone por tipo de parte (lucide): admin `LayoutDashboard`, app `Smartphone`, site `Globe`, API `Server`, portal `DoorOpen`, agente `Bot`, pacote `Package`, infra `Cpu`, obra `Construction`.
+
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):

@@ -165,5 +165,23 @@
    "branch": "claude/gvi-spiders-na-galaxia-4e0dc1",
    "versao": 2
   }
+ },
+ {
+  "slug": "claude-code-gvi-secao-abre-projeto",
+  "nome": "Galáxia viva: a seção abre o projeto",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_1b049ad9-f3dd-4ef8-bd9c-aeefa9a3f666",
+  "estado": "idle",
+  "descricao": "Clique na seção dentro do planeta abre o painel dela sem mexer na câmera; cartão de quem é na identidade do painel em todo corpo.",
+  "execucao": {
+   "id": "e4576bde-3ad6-51df-bd81-c99ddbd32573",
+   "resumo": "Seção abre o projeto sem tirar o zoom e cartão de quem é em todo corpo; conferido em 1440 e 375, publicado na main.",
+   "branch": "claude/gvi-secao-abre-projeto-be7e2f",
+   "versao": 1,
+   "fim": true
+  }
  }
 ]

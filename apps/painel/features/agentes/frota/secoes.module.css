@@ -133,22 +133,6 @@
   display: grid;
   gap: 2px;
 }
-.painelSecoes summary {
-  display: grid;
-  grid-template-columns: 10px minmax(0, 1fr);
-  column-gap: 8px;
-  align-items: center;
-  padding: 5px 6px;
-  border-radius: 6px;
-  cursor: pointer;
-  list-style: none;
-}
-.painelSecoes summary::-webkit-details-marker {
-  display: none;
-}
-.painelSecoes summary:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
 .painelSecaoPonto {
   grid-row: span 2;
   width: 8px;
@@ -175,13 +159,188 @@
   font-size: 10px;
   color: var(--text-muted);
 }
-.painelSecoes details p {
-  margin: 2px 6px 6px 24px;
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--text-soft, #cfd6e4);
-}
 .painelSecaoPorque {
   border-left: 2px solid var(--cor-da-secao);
   padding-left: 8px;
+}
+
+/* a seção aberta no painel (clique) e a do foco do teclado: anel teal fino, sem texto */
+.anelAberta {
+  fill: none;
+  stroke: #5eead4;
+  stroke-width: 1.4;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px rgba(94, 234, 212, 0.8));
+  pointer-events: none;
+}
+.aberta .desenho,
+.secao:focus-visible .desenho {
+  filter: brightness(1.45);
+}
+
+/* cada seção da lista abre o painel dela (sem mexer na câmera) */
+.painelSecaoBotao {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.painelSecaoBotao:hover,
+.painelSecaoBotao:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--cor-da-secao) 12%, transparent);
+}
+
+/* ---------------------------------------------------------------- o painel da seção aberta (PainelDaSecao) */
+.painelDaSecao {
+  --cor-da-secao: #5eead4;
+  border-color: rgba(94, 234, 212, 0.35);
+}
+.painelDaSecao .painelSecoesTitulo {
+  margin-top: 4px;
+}
+.secaoIcone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #000;
+  color: #5eead4;
+  box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.4), 0 0 12px rgba(94, 234, 212, 0.18);
+}
+.secaoIcone[data-status='busy'] {
+  color: var(--accent-hi);
+  box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.55), 0 0 14px var(--accent-glow);
+}
+.secaoIcone[data-status='offline'],
+.secaoIcone[data-status='idle'] {
+  color: #c084fc;
+  box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.35);
+}
+.secaoTitulos {
+  flex: 1;
+  min-width: 0;
+}
+.secaoTitulos > * {
+  display: block;
+}
+.secaoRolagem {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+.secaoRolagem > * {
+  flex-shrink: 0;
+}
+.secaoRolagem > p {
+  margin: 0;
+}
+.secaoResumo {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-soft, #e6ebf5);
+}
+.secaoDados {
+  margin: 0;
+  display: grid;
+  gap: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.secaoDados > div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.secaoDados dt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.secaoDados dd {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-soft, #e6ebf5);
+  overflow-wrap: anywhere;
+}
+.secaoAgentes {
+  flex: none;
+  overflow: visible;
+}
+.secaoVazio {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.secaoExecucoes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.secaoExecucoes li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding: 6px 8px;
+  border-left: 2px solid rgba(94, 234, 212, 0.5);
+  border-radius: 0 6px 6px 0;
+  background: rgba(94, 234, 212, 0.05);
+}
+.secaoExecucoes li[data-estado='finished'] {
+  border-left-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.025);
+}
+.secaoExecucoes li[data-estado='error'],
+.secaoExecucoes li[data-estado='blocked'] {
+  border-left-color: var(--danger);
+}
+.execLogo {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.3);
+}
+.execTexto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.execResumo {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.execSub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
 }

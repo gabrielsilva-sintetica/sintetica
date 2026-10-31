@@ -28,6 +28,26 @@ export interface PosicaoCartao {
   y: number;
 }
 
+/** O lugar do cartão perto do ponteiro, sem vazar do palco (celular e desktop); vale para o cartão do agente e o do corpo. */
+export function usePosicaoDoCartao(posicao: PosicaoCartao, containerRef: React.RefObject<HTMLDivElement | null>) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [coords, setCoords] = useState<{ left: number; top: number }>({ left: posicao.x, top: posicao.y });
+  useLayoutEffect(() => {
+    if (!cardRef.current || !containerRef.current) return;
+    const cardRect = cardRef.current.getBoundingClientRect();
+    const contRect = containerRef.current.getBoundingClientRect();
+    // à direita e um pouco abaixo do ponteiro; perto da borda, vira para a esquerda ou sobe
+    let left = posicao.x + 16;
+    let top = posicao.y + 12;
+    if (left + cardRect.width > contRect.width - 12) left = posicao.x - cardRect.width - 16;
+    if (top + cardRect.height > contRect.height - 12) top = posicao.y - cardRect.height - 12;
+    left = Math.max(8, Math.min(left, Math.max(8, contRect.width - cardRect.width - 8)));
+    top = Math.max(8, Math.min(top, Math.max(8, contRect.height - cardRect.height - 8)));
+    setCoords({ left, top });
+  }, [posicao, containerRef]);
+  return { cardRef, coords };
+}
+
 export function CartaoFlutuante({
   agente,
   posicao,
@@ -60,35 +80,7 @@ export function CartaoFlutuante({
   aoSair?: () => void;
 }) {
   const fixo = !!aoConversar;
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState<{ left: number; top: number }>({ left: posicao.x, top: posicao.y });
-
-  useLayoutEffect(() => {
-    if (!cardRef.current || !containerRef.current) return;
-    const cardRect = cardRef.current.getBoundingClientRect();
-    const contRect = containerRef.current.getBoundingClientRect();
-
-    // Posição padrão: à direita e ligeiramente abaixo do cursor
-    let left = posicao.x + 16;
-    let top = posicao.y + 12;
-
-    // Se ultrapassar a margem direita do container, inverte para a esquerda
-    if (left + cardRect.width > contRect.width - 12) {
-      left = posicao.x - cardRect.width - 16;
-    }
-    // Se ultrapassar a margem inferior, sobe
-    if (top + cardRect.height > contRect.height - 12) {
-      top = posicao.y - cardRect.height - 12;
-    }
-
-    // Clamp seguro para nunca vazar da tela / container em qualquer resolução (celular e desktop)
-    const maxLeft = Math.max(8, contRect.width - cardRect.width - 8);
-    const maxTop = Math.max(8, contRect.height - cardRect.height - 8);
-    left = Math.max(8, Math.min(left, maxLeft));
-    top = Math.max(8, Math.min(top, maxTop));
-
-    setCoords({ left, top });
-  }, [posicao, containerRef]);
+  const { cardRef, coords } = usePosicaoDoCartao(posicao, containerRef);
 
   const papel = agente.papel && agente.papel !== 'hosted' ? NOME_DO_PAPEL[agente.papel] : null;
   const { manual } = useManualDeBordo();
