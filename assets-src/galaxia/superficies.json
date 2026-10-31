@@ -36,5 +36,10 @@
     "gerado": "k2con, iocus, fensor: Gemini Pro 2048 px; via-permuta e aurea-custodia: ChatGPT 1254 px (cota do Gemini acabou), ampliadas por Lanczos; aurea refeita no ChatGPT com o ouro dominante (a do Gemini ficou sem ouro: aurea-gemini-1-descartada.jpg)",
     "perto": "close-ups em ladrilho para o zoom máximo, ChatGPT 1254 px -> perto-<chave>.png nos originais -> perto/superficie-<chave>.webp 1024 px sem emenda; prompt = o mesmo mini PromptLens com 'Seamless tileable top-down close-up terrain detail texture' e SUBJECT de baixa altitude (distrito de parceiros, interior do domo, chão do cofre com moedas, campo de antenas, porto com barcos)"
   },
+  "nuvens": {
+    "gerador": "wan-2.2 (Colab T4, chat Estúdio Wan), texto puro com o prompt PromptLens de nuvens finas vistas de cima",
+    "original": "C:/dev/_painel_assets_originais/galaxia/superficies/nuvens-wan.mp4 (512 px, 73 quadros, 3 s); Drive pecas-videos/wan/nuvens-t2v.mp4",
+    "tratamento": "na VPS: ffmpeg ida e volta dos 40 primeiros quadros (os fios somem no fim do original), setpts 2x -> 6,4 s; scripts/pecas/alfa.sh 512 -> perto/nuvens.webm (alfa por brilho)"
+  },
   "nota": "Rodada 1 saiu um GLOBO com a Ásia reconhecível (a Índia) e o limbo do planeta no canto: descartada (guardada como descartada-terra-1.jpg nos originais). Rodada 2 (mundo alienígena, 'no planet limb') saiu de novo um globo recortado. Rodada 3 mudou o enquadramento para 'flat terrain map texture, NOT a globe, camera straight down, orthographic' e o AVOID para 'globe, sphere, space': saiu plana e sem curvatura. Lição: para textura recortável em máscara, pedir 'textura de terreno de jogo' e proibir 'globe/sphere', não 'planet limb'."
 }

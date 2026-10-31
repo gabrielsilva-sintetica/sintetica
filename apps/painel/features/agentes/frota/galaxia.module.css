@@ -1835,6 +1835,14 @@ video.videoLoop {
 .superficie {
   transition: opacity 0.5s;
 }
+/* nuvens sobre a superfície: o vídeo cobre o quadrado do planeta, o círculo recorta */
+.nuvens {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
 /* agentes pousados na superfície: entram com ela, sombra suave no chão (a luz vem de cima à esquerda) */
 .pouso {
   animation: entraPouso 0.6s ease-out both;
