@@ -113,7 +113,36 @@ function anotarNoHistorico(id: string, agora: number = Date.now()): void {
   }
 }
 
+/**
+ * Nível da música (0–1) a partir dos bytes do AnalyserNode (`getByteFrequencyData`), olhando só os graves e médios
+ * baixos, onde mora a batida. `pico` é a referência que se adapta ao volume da faixa (sobe na hora, desce devagar), de
+ * modo que `--batida` use a faixa toda de 0 a 1 mesmo com o volume baixo. Devolve o nível e o novo pico.
+ */
+export function nivelDaBatida(bytes: ArrayLike<number>, pico: number): { nivel: number; pico: number } {
+  const n = Math.min(bytes.length, 24);
+  if (n === 0) return { nivel: 0, pico };
+  let soma = 0;
+  for (let i = 0; i < n; i++) soma += bytes[i]! / 255;
+  const media = soma / n;
+  const novoPico = Math.max(0.12, media, pico * 0.995);
+  return { nivel: Math.max(0, Math.min(1, media / novoPico)), pico: novoPico };
+}
+
+function movimentoReduzido(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function escreverBatida(v: number): void {
+  if (typeof document !== 'undefined') document.documentElement.style.setProperty('--batida', v.toFixed(2));
+}
+
 class Trilha {
+  private contexto: AudioContext | null = null;
+  private analisador: AnalyserNode | null = null;
+  private bytes: Uint8Array<ArrayBuffer> | null = null;
+  private fontes = new WeakMap<HTMLAudioElement, MediaElementAudioSourceNode>();
+  private laco = 0;
+  private pico = 0.3;
   private tocando: HTMLAudioElement | null = null;
   private faixa: Faixa | null = null;
   private area: AreaDaTrilha = AREA_GERAL;
@@ -151,7 +180,58 @@ class Trilha {
   liberar(): void {
     if (this.liberada) return;
     this.liberada = true;
+    this.prepararAnalisador();
     this.aplicar();
+  }
+
+  /** Cria o AnalyserNode (precisa de gesto do usuário); sem Web Audio, `--batida` fica em 0. */
+  private prepararAnalisador(): void {
+    if (this.contexto || typeof window === 'undefined') return;
+    try {
+      const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      this.contexto = new Ctx();
+      this.analisador = this.contexto.createAnalyser();
+      this.analisador.fftSize = 256;
+      this.analisador.smoothingTimeConstant = 0.6;
+      this.analisador.connect(this.contexto.destination);
+      this.bytes = new Uint8Array(this.analisador.frequencyBinCount);
+    } catch {
+      this.contexto = null;
+      this.analisador = null;
+    }
+  }
+
+  /** Liga o elemento ao analisador (uma vez por elemento); devolve se deu certo. */
+  private ligarAoAnalisador(a: HTMLAudioElement): void {
+    if (!this.contexto || !this.analisador || this.fontes.has(a)) return;
+    try {
+      const fonte = this.contexto.createMediaElementSource(a);
+      fonte.connect(this.analisador);
+      this.fontes.set(a, fonte);
+    } catch {
+      // sem análise: a música segue tocando e --batida fica em 0
+    }
+  }
+
+  private iniciarBatida(): void {
+    if (this.laco || !this.analisador || !this.bytes || movimentoReduzido()) return;
+    const analisador = this.analisador;
+    const bytes = this.bytes;
+    const passo = () => {
+      if (movimentoReduzido() || !this.tocando || this.tocando.paused) {
+        this.laco = 0;
+        escreverBatida(0);
+        return;
+      }
+      void this.contexto?.resume();
+      analisador.getByteFrequencyData(bytes);
+      const r = nivelDaBatida(bytes, this.pico);
+      this.pico = r.pico;
+      escreverBatida(r.nivel);
+      this.laco = requestAnimationFrame(passo);
+    };
+    this.laco = requestAnimationFrame(passo);
   }
 
   /** A área da tela mudou: se a faixa tocando não é de uma família dela, entra outra, em transição suave. */
@@ -173,6 +253,7 @@ class Trilha {
       this.desvanecer(this.tocando, () => undefined);
       this.tocando = null;
       this.faixa = null;
+      escreverBatida(0);
     }
     this.avisar();
   }
@@ -210,6 +291,9 @@ class Trilha {
     const antigo = this.tocando;
     const novo = new Audio(faixa.arquivo);
     novo.preload = 'auto';
+    // a análise de áudio de arquivo de outra origem (Storage) exige CORS; as faixas locais não precisam
+    if (/^https?:/.test(faixa.arquivo)) novo.crossOrigin = 'anonymous';
+    this.ligarAoAnalisador(novo);
     novo.volume = 0;
     novo.addEventListener('ended', () => {
       if (this.tocando === novo) this.trocarPara(this.sortear());
@@ -223,7 +307,10 @@ class Trilha {
     this.tocando = novo;
     this.faixa = faixa;
     void novo.play().then(
-      () => this.subir(novo),
+      () => {
+        this.subir(novo);
+        this.iniciarBatida();
+      },
       () => undefined,
     );
     this.desvanecer(antigo, () => undefined);
@@ -253,6 +340,11 @@ class Trilha {
       else {
         a.pause();
         a.src = '';
+        try {
+          this.fontes.get(a)?.disconnect();
+        } catch {
+          // já solta
+        }
         fim();
       }
     };

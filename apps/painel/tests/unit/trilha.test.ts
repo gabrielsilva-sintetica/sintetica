@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { escolherProxima, JANELA_SEM_REPETIR_MS, TEMA_DA_GALAXIA, TODAS_AS_FAIXAS, TRILHAS, type Faixa } from '../../lib/trilha';
+import { escolherProxima, nivelDaBatida, JANELA_SEM_REPETIR_MS, TEMA_DA_GALAXIA, TODAS_AS_FAIXAS, TRILHAS, type Faixa } from '../../lib/trilha';
 import { AREAS_DA_TRILHA, AREA_GERAL, areaDaRota, familiaDaFaixa } from '../../lib/trilha-areas';
 import { mistura } from '../../lib/ambiente-da-galaxia';
 
@@ -115,5 +115,20 @@ describe('ambiente da galáxia', () => {
     expect(perto.zumbido).toBeGreaterThan(longe.zumbido);
     expect(perto.oficina).toBeGreaterThan(longe.oficina);
     expect(longe.ronco).toBeGreaterThan(perto.ronco);
+  });
+});
+
+describe('batida da trilha', () => {
+  it('silêncio dá 0; o nível fica entre 0 e 1 e se adapta ao volume', () => {
+    expect(nivelDaBatida(new Uint8Array(128), 0.3).nivel).toBe(0);
+    expect(nivelDaBatida([], 0.3).nivel).toBe(0);
+    const baixo = nivelDaBatida(new Uint8Array(128).fill(30), 0.12);
+    expect(baixo.nivel).toBeGreaterThan(0.9);
+    const forte = nivelDaBatida(new Uint8Array(128).fill(255), 0.5);
+    expect(forte.nivel).toBe(1);
+    expect(forte.pico).toBe(1);
+    const meio = nivelDaBatida(new Uint8Array(128).fill(128), forte.pico);
+    expect(meio.nivel).toBeGreaterThan(0.4);
+    expect(meio.nivel).toBeLessThan(0.6);
   });
 });
