@@ -91,3 +91,9 @@ Cada pedido sai de branch própria cortada da `main` (`vps/galaxia-<nome>`), tes
 - Testes: `tests/unit/cache-de-conexoes.test.ts` (5 casos, novo). `npx vitest run` em cache-de-conexoes, galaxia-*, fluxos-operacao, alerta-de-chaves, telas: 8 arquivos, 153 testes passando. `npm run typecheck`: sem erros.
 - Sem conferir: suíte completa, navegação real galáxia ↔ `/vega?aba=conexoes`; `useAlertasDeChaves` continua com busca própria (10 min), fora do cache.
 
+## 9. Pedido VPS item 5: medição de estouro como teste e2e (2026-10-31, branch `vps/galaxia-estouro-e2e`)
+- Novos: `apps/painel/tests/e2e/estouro.spec.ts` e `playwright.estouro.config.ts` (config própria: sobe `next dev` com `PAINEL_MOCK=1`, sem Docker nem o global-setup da pilha). 4 telas (`/`, `/spider`, `/vega`, `/vega?aba=conexoes`) × 375 e 768 = 8 testes. Falha se elemento com caixa fora de `clientWidth` não tem ancestral com `overflow-x` hidden/clip/auto/scroll, ou se `scrollWidth` do documento passa de `clientWidth`. Sem screenshot.
+- Achado: com `PAINEL_MOCK=1` o BFF não serve `fleet` (404) e o cliente não entra em demonstração, então `/` mostrava "A frota não respondeu" e `[data-corpo]` ficava em 0 (o zero falso da receita). O teste dá uma frota de exemplo a `/` por `page.route('**/api/fleet')` e espera `[data-corpo]` > 0 ali; nas outras telas espera até 5 s se houver.
+- Resultado na VPS: `npx playwright test -c tests/e2e/playwright.estouro.config.ts` → 8 de 8 passando (54 s). Sem mudança de código de produção; nenhum estouro encontrado.
+- Não conferido: o teste nunca foi visto falhando de propósito (sem estouro injetado); `typecheck` e vitest não rodados; `/spider`, `/vega` e a aba de conexões em mock não têm `[data-corpo]`/dados reais (conexões sem API respondem 404 em mock), então medem a casca da tela.
+
