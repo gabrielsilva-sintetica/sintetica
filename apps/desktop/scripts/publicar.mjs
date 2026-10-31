@@ -52,6 +52,8 @@ if (achada.status === 404) {
 } else {
   release = await achada.json();
 }
+// 404 na criação = token de outra conta (sem acesso ao repositório de binários).
+if (!release.upload_url) throw new Error(`release ${tag} não criada: confira se o GH_TOKEN é da conta ${owner}`);
 
 async function enviar(arquivo) {
   const nome = basename(arquivo);
