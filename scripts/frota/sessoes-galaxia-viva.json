@@ -165,5 +165,23 @@
    "branch": "gvi-spiders-na-galaxia",
    "versao": 1
   }
+ },
+ {
+  "slug": "claude-code-gvi-agentes-visiveis",
+  "nome": "Galáxia viva: agentes visíveis nas seções",
+  "tipo": "claude_code",
+  "projeto": "painel-a2a",
+  "bot": "grok-task-giver",
+  "superficie": "desktop_app",
+  "sessao": "local_f92a3af3-bea9-46a2-af60-db89fd016400",
+  "estado": "idle",
+  "descricao": "Quem trabalha e trabalhou em cada seção: commits do dia ligados à seção por código, naves agindo e rastro com o que mudou.",
+  "execucao": {
+   "id": "7c1e6a3e-5b0d-5c8e-9a51-6a1f2b4c9d10",
+   "resumo": "Rastro das seções no ar: commits de 48 h por seção (timer de 5 min na VPS), Distilla e workers agindo onde commitam e rastro com telas e arquivos; conferido 1440/375.",
+   "branch": "claude/gvi-agentes-visiveis-cc8724",
+   "versao": 1,
+   "fim": true
+  }
  }
 ]

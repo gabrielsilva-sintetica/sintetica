@@ -56,6 +56,25 @@ Pedido do Gabriel: numa execução o Distilla não aparecia agindo sobre o IOCUS
 
 **O que não vem de dado (medida de desenho):** as durações da ida (4,2 s) e da partida (6,5 s), as três naves do especialista, as cores dos gestos, os 72° entre vizinhos na obra e o ponto provisório da seção.
 
+## Rastro na seção: quem trabalha e quem trabalhou (galáxia viva, agentes visíveis, 2026-10-31)
+Pedido do Gabriel: "ainda não vejo os workers, o que tá sendo mudado, as naves da Distilla que estiveram ali logo antes porque fiz mudanças de frontend hoje ... Precisa fazer sentido de verdade". **Por que nada aparecia:** o trabalho de hoje nos projetos dos clientes (143 commits no IOCUS, Admin e App; a Áurea) foi feito por chats do Claude Code commitando direto no Git; eles não passam pela fila da VPS nem pelo `ingest_event`, então a frota não tinha execução com seção, e quem terminava sumia sem deixar marca. Código: `scripts/galaxia/rastros_das_secoes.py` (dado), `rastros.ts` (estado), `AcaoNaSecao.tsx` (desenho); teste `tests/unit/galaxia-rastros.test.ts`.
+
+**O dado:** a cada 5 min a VPS lê os commits das últimas 48 h de todas as branches de cada repositório e grava na seção cujas pastas eles tocaram (`project_sections.metadata.rastro`); o cartão da seção traz junto as últimas execuções marcadas nela (`recent_runs`, migration `20261031250000`). Os dois chegam por GET fleet → `sections`.
+
+| Critério | Regra | Por quê |
+|---|---|---|
+| seção do commit | a de `repo_paths` que contém o arquivo; um commit pode passar por várias | é a pasta que diz que parte do projeto mudou |
+| passagem | commits seguidos da mesma branch, até 90 min entre um e outro | um chat trabalha numa branch; 90 min separa duas sessões |
+| quem | coautoria ou autor Claude = chat do Claude Code; se mexe em tela (tsx, jsx, css, svg, imagem, fora de teste) numa seção de front-end (admin, app, site, portal) = **Distilla**; o resto do chat = **worker** (drone); sem Claude = a pessoa (satélite) | a Distilla é o subagente e o método de front-end que esses chats seguem (IOCUS: "5 passadas da Distilla", `remodelagem-pela-vps`) |
+| gesto | só MD = repensar; só aparência = pintar; resto = reconstruir | o mesmo critério do executor da VPS |
+| telas | rota do Next/Expo pelo caminho (`app/(grupo)/parties/crm/page.tsx` → `/parties/crm`) | é o que o Gabriel reconhece na tela |
+| trabalhando agora | commit há menos de 20 min: a nave vai à seção e age como na execução da frota (Distilla com a estação e as naves dela; drone do Claude Code) | o rastro é refeito a cada 5 min e um chat commita a cada poucos minutos |
+| rastro | terminou há menos de 12 h; até 4 por seção, os mais novos | a obra não vira cemitério de naves |
+
+**Desenho:** depois de partir, fica a **pegada** no chão da seção (luz na cor do último gesto, mais forte quanto mais nova) e, de perto, a **nave apagada** de cada um num leque abaixo da obra, com a trilha de saída; a opacidade cai com a idade. O foco (mouse, toque) diz quem foi, há quanto tempo, o que fez (assuntos dos commits ou resumo da execução), as telas, os arquivos e a branch. Sem texto fixo. As naves vêm da fábrica pelo índice do bucket (`pecas/nave-distilla-reconstruir`, `nave-distilla-pintar`, `nave-worker`, `nave-gerente`, `industria-orbital`), e até a fábrica publicar, a peça do catálogo (nave, worker, cruzador, estaleiro).
+
+**Medida de desenho, não dado:** os 20 min, as 12 h, os 4 por seção, os 90 min, o leque de 34° e a opacidade pela idade.
+
 ## O que não vem de dado (dito, não escondido)
 - A **ordem dos diretores centrais** em volta do sol é fixa por papel no código.
 - Os **raios** dos anéis (172, 272, 380, 430, vezes o `ESPACO`), os tamanhos e a **abertura** dos cantos reservados são medidas de desenho.
