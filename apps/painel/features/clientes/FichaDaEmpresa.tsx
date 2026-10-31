@@ -10,6 +10,7 @@ import {
   AlertTriangle,
   Boxes,
   Building2,
+  Landmark,
   ExternalLink,
   Link2,
   MapPin,
@@ -22,7 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { salvarCliente, tempoRelativo } from './api';
-import type { Cadastro, DadoDoPorte, Porte } from './types';
+import type { Cadastro, DadoDoPorte, Porte, Receita } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import { pedirSom } from '../../lib/sons';
 import styles from './clientes.module.css';
@@ -118,6 +119,44 @@ function Vazio({ texto = 'a pesquisar' }: { texto?: string }) {
   return <span className={styles.fichaVazio}>{texto}</span>;
 }
 
+const dataBR = (iso: string | null) => {
+  const m = iso?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+};
+const dinheiro = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+
+/** Receita Federal por código: situação e o que o CNPJ diz, logo abaixo do número. */
+export function ReceitaDaEmpresa({ r }: { r: Receita }) {
+  const ativa = r.situacao.toUpperCase() === 'ATIVA';
+  return (
+    <div className={styles.fichaReceita}>
+      <span className={styles.fichaReceitaTopo}>
+        <Landmark size={13} aria-hidden="true" /> Receita Federal
+        <span className={`${styles.fichaSituacao} ${ativa ? styles.fichaSituacaoOk : styles.fichaSituacaoAlerta}`}>
+          {r.situacao}
+          {r.situacao_desde ? ` desde ${dataBR(r.situacao_desde)}` : ''}
+        </span>
+      </span>
+      <span className={styles.fichaDetalhe}>
+        {[r.natureza_juridica, r.abertura ? `aberta em ${dataBR(r.abertura)}` : '', r.capital_social ? `capital ${dinheiro(r.capital_social)}` : '']
+          .filter(Boolean)
+          .join(' · ')}
+      </span>
+      {r.atividade ? <span className={styles.fichaDetalhe}>{r.atividade}</span> : null}
+      {r.endereco ? <span className={styles.fichaDetalhe}>{r.endereco}</span> : null}
+      {r.socios.length ? (
+        <span className={styles.chips}>
+          {r.socios.map((s) => (
+            <span key={s.nome} className={styles.chip} title={s.qualificacao}>
+              {s.nome}
+            </span>
+          ))}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function Leitura({ c }: { c: Cadastro }) {
   return (
     <div className={styles.fichaGrade}>
@@ -127,6 +166,7 @@ function Leitura({ c }: { c: Cadastro }) {
         </span>
         <span className={styles.fichaValor}>{c.legal_name ?? <Vazio />}</span>
         {c.cnpj ? <span className={styles.fichaCnpj}>{c.cnpj}</span> : null}
+        {c.receita ? <ReceitaDaEmpresa r={c.receita} /> : null}
         {c.cnpj_duvida ? (
           <span className={styles.fichaDuvida} role="note">
             <AlertTriangle size={13} aria-hidden="true" /> {c.cnpj_duvida}

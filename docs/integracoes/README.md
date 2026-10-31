@@ -19,6 +19,7 @@
 | Interface web (BFF em Next.js, login, tempo real) | `painel-web.md` | A5 |
 | Ativos visuais do painel (`apps/painel/public/painel/`) | `assets-painel.md` | A6 |
 | Clientes, CRM e rotinas do Vega (tabelas, rotas, ferramentas, carga de dados, Drive) | `clientes-crm.md` | C2 |
+| BrasilAPI, Receita Federal por CNPJ (grátis, sem chave; roda dentro de Clientes e CRM) | `brasilapi.md` | Clientes |
 | Edwin, o gravador de bordo (gravação longa, Diretor e Workers transcrevendo, blocos de ação) | `edwin.md` | Edwin |
 | WhatsApp dos sócios: importação de conversas, ingestão ao vivo (Periskope, Zombee, webhook), métricas comerciais e ferramentas do Vega | `painel-whatsapp.md` | C3 |
 | Pesquisa dos clientes: integrações, campos e rotinas propostos (proposta, não implementado) | `clientes-pesquisa-oportunidades.md` | C2g |

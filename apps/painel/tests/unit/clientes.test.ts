@@ -12,6 +12,7 @@ import {
   mapearCliente,
   mapearClienteDetalhe,
   mapearCrm,
+  mapearReceita,
   mapearRotinas,
   opcoesDeFiltro,
   passaNoFiltro,
@@ -292,3 +293,22 @@ describe('clientes: radar do CRM e ações do Vega (C2i)', () => {
     expect(ACOES_DO_VEGA.map((a) => a.id)).toEqual(['pesquisa', 'follow_up', 'reuniao', 'proposta', 'referencia', 'decisor']);
   });
 });
+
+describe('Receita Federal no cadastro', () => {
+  it('lê o resumo guardado em metadata.receita sem inventar e some quando não há situação', () => {
+    const r = mapearReceita(
+      {
+        situacao: 'ATIVA', situacao_desde: '2005-11-03', abertura: '1972-09-14', natureza_juridica: 'Sociedade Anônima Aberta',
+        cnae: { codigo: 4643501, descricao: 'Comércio atacadista de calçados' }, capital_social: 2317182500,
+        endereco: 'RUA X, 1', socios: [{ nome: 'Fulana', qualificacao: 'Presidente' }, { qualificacao: 'sem nome' }],
+      },
+      '2026-10-30T22:00:00Z',
+    );
+    expect(r).toMatchObject({ situacao: 'ATIVA', atividade: 'Comércio atacadista de calçados', capital_social: 2317182500, consultado_em: '2026-10-30T22:00:00Z' });
+    expect(r?.socios).toEqual([{ nome: 'Fulana', qualificacao: 'Presidente' }]);
+    expect(mapearReceita({}, null)).toBeNull();
+    expect(mapearReceita('lixo', null)).toBeNull();
+    expect(mapearCliente({ slug: 'x', metadata: { receita: { situacao: 'SUSPENSA' } } }).receita?.situacao).toBe('SUSPENSA');
+  });
+});
+

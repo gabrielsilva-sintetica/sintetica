@@ -21,6 +21,7 @@ import type {
   ClienteDetalhe,
   ContagemDeTarefas,
   DadoDoPorte,
+  Receita,
   Etapa,
   Negocio,
   NegocioDoCrm,
@@ -79,6 +80,25 @@ function dadoDoPorte(v: unknown): DadoDoPorte | null {
   return valor ? { value: valor, source: texto(v.source) } : null;
 }
 
+export function mapearReceita(v: unknown, consultado_em: unknown): Receita | null {
+  if (!ehLinha(v) || !texto(v.situacao)) return null;
+  const cnae = ehLinha(v.cnae) ? texto(v.cnae.descricao) : '';
+  const capital = typeof v.capital_social === 'number' && Number.isFinite(v.capital_social) ? v.capital_social : null;
+  return {
+    situacao: texto(v.situacao) ?? '',
+    situacao_desde: texto(v.situacao_desde),
+    abertura: texto(v.abertura),
+    natureza_juridica: texto(v.natureza_juridica) ?? '',
+    atividade: cnae ?? '',
+    capital_social: capital,
+    endereco: texto(v.endereco) ?? '',
+    socios: linhas(v.socios)
+      .map((s) => ({ nome: texto(s.nome) ?? '', qualificacao: texto(s.qualificacao) ?? '' }))
+      .filter((s) => s.nome),
+    consultado_em: texto(consultado_em),
+  };
+}
+
 export function mapearCadastro(v: Linha): Cadastro {
   const porte = ehLinha(v.size) ? v.size : {};
   const meta = ehLinha(v.metadata) ? v.metadata : {};
@@ -86,6 +106,7 @@ export function mapearCadastro(v: Linha): Cadastro {
     legal_name: texto(v.legal_name),
     cnpj: texto(v.cnpj),
     cnpj_duvida: texto(meta.cnpj_duvida),
+    receita: mapearReceita(meta.receita, meta.receita_em),
     city: texto(v.city),
     region: texto(v.region),
     size: { employees: dadoDoPorte(porte.employees), units: dadoDoPorte(porte.units), revenue: dadoDoPorte(porte.revenue) },

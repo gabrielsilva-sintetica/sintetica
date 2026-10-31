@@ -626,7 +626,9 @@ async fn executar_no_painel(
             p.remove("client");
             p.insert("slug".into(), json!(cliente));
             p.insert("created_by".into(), json!("panel_agent"));
-            chamar(state, "upsert_client", Value::Object(p)).await
+            let r = chamar(state, "upsert_client", Value::Object(p.clone())).await?;
+            crate::receita::depois_de_gravar(state, &p, &r);
+            Ok(r)
         }
         _ => {
             // nota: atividade no cliente; sem cliente, fica só como feita no Edwin

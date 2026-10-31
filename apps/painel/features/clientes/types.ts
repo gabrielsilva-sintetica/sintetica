@@ -77,12 +77,27 @@ export interface Fonte {
   url: string;
 }
 
+/** O que a Receita Federal diz do CNPJ (BrasilAPI, guardado em metadata.receita pela API; ninguém digita). */
+export interface Receita {
+  situacao: string;
+  situacao_desde: string | null;
+  abertura: string | null;
+  natureza_juridica: string;
+  atividade: string;
+  capital_social: number | null;
+  endereco: string;
+  socios: { nome: string; qualificacao: string }[];
+  consultado_em: string | null;
+}
+
 /** Cadastro da empresa (C2h): campos de verdade para filtrar, somar e alertar. */
 export interface Cadastro {
   legal_name: string | null;
   cnpj: string | null;
   /** Dúvida anotada quando duas fontes divergem (metadata.cnpj_duvida); quem decide é o Gabriel. */
   cnpj_duvida: string | null;
+  /** Dados públicos da Receita; `undefined`/`null` enquanto o CNPJ não foi consultado. */
+  receita?: Receita | null;
   city: string | null;
   region: string | null;
   size: Porte;
