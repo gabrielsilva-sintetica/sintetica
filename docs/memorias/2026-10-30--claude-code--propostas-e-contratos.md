@@ -46,3 +46,8 @@
 - **Como é agora:** gerar → pedido ao Task Giver → Diretor lê com `a2a proposta ver`, redige com DeepSeek e entrega com `a2a proposta entregar` (CLI 1.12.0) → o agendador do painel monta o .docx por código e salva no Drive. Custo de API: zero. Vega só se o Gabriel pedir.
 - **Lição para o próximo agente:** antes de usar o Vega ou a API do Claude para produzir conteúdo, abra `processo/05` (escada de decisão) e `docs/integracoes/edwin.md` (o desenho a copiar). O padrão: pedido à frota (`talk_to_agent`, até 12.000 caracteres, só instruções e formato; o contexto o Diretor busca por `a2a`), entrega por RPC, passo por código no agendador (`rotinas.rs`), estados na tela, prazo para erro.
 - **Armadilhas:** o Python lê CR literal como quebra de linha (já quebrou o `sed` do Dockerfile); `painel_telas` falha depois das 21h de Brasília (relógio); `docker build --check` antes do deploy.
+
+## 9. No ar (30/10, noite)
+- Migration `20261030301000` aplicada, `main` em `f4da3a1`, **Fly v53**; `teste_no_ar.py` com 13 conferências ok (custo zero).
+- DOIZ pedida pela frota às ~21h45 (SIN-P-2026-004 v1, bot `proposta-94c92c28` criado pelo Task Giver); depois de 35+ min a versão seguia em "lendo o contexto" com a frota ocupada. Retomar olhando a versão `94c92c28-fc20-4641-8c07-97e4a6a52b81` na gaveta do negócio DOIZ: se entregou, o agendador já montou o documento; se virou erro (90 min), clicar Gerar de novo ou ver o bot na frota.
+- Pool de sessão do Supabase (15) satura com muitos chats; acompanhar pela tela (BFF) em vez de abrir conexão.
