@@ -3,6 +3,7 @@
 // Audio, sem arquivo, e anúncios de luta falados pela voz do navegador ("YOU WIN", "PERFECT", "K.O."). Nada é
 // gravação de jogo: são composições e vozes sintetizadas no estilo. Ligados por padrão, com mudo e volume no Vega.
 // O navegador só libera áudio depois do primeiro gesto; antes disso, ficam mudos.
+import { temVoz, tocarVoz } from './voz-gravada';
 
 export type SomDaPlataforma =
   | 'clique' // botão, link, aba
@@ -66,7 +67,18 @@ export type SomDaPlataforma =
   | 'ambienteSpider' // chegada no mapa do Spider: metal frio, fio de luz e pings de vidro
   | 'ambienteUniverso' // chegada no universo: pad profundo com quinta aberta
   | 'hudAbre' // o HUD de ambientes abre: dois cliques subindo
-  | 'hudFecha'; // o HUD recolhe: dois cliques descendo
+  | 'hudFecha' // o HUD recolhe: dois cliques descendo
+  // chegada em cada área da plataforma (trilha e animações, 31/10): uma assinatura curta por vibe, dita junto com a voz de bordo
+  | 'chegadaComercial' // groove quente: baixo redondo e dois estalos de conga
+  | 'chegadaComando' // ponte de nave: pulso de coração e dois pings de radar
+  | 'chegadaVega' // harpa de cristal subindo, com eco longo
+  | 'chegadaConversa' // marimba: duas notas amigas
+  | 'chegadaFrota' // oficina: tique de relógio e piano de brinquedo
+  | 'chegadaServidor' // sala dos servidores: zumbido de ventoinha e tique digital
+  | 'chegadaTurno' // motorik: quatro batidas e uma nota brilhante
+  | 'chegadaLedger' // noir: baixo de contrabaixo e estalo de dedos
+  | 'chegadaArquivo' // fita: acorde de harmônio com ruído de fita
+  | 'faixaNova'; // a trilha trocou de faixa: brilho curto de cristal
 
 const CHAVE = 'sintetica:sons';
 const CHAVE_DO_VOLUME = 'sintetica:sons:volume';
@@ -323,6 +335,68 @@ export function compor(ctx: AudioContext, som: SomDaPlataforma): void {
     case 'hudFecha': {
       tom(ctx, ctx.destination, { f: 1976, t, dur: 0.05, vol: 0.4 });
       tom(ctx, ctx.destination, { f: 1318.5, t: t + 0.06, dur: 0.07, vol: 0.4 });
+      return;
+    }
+    case 'chegadaComercial': {
+      tom(ctx, ctx.destination, { f: 110, f2: 98, t, dur: 0.32, tipo: 'sine', vol: 1 });
+      tom(ctx, ctx.destination, { f: 880, f2: 520, t: t + 0.18, dur: 0.07, tipo: 'triangle', vol: 0.5 });
+      tom(ctx, ctx.destination, { f: 1040, f2: 620, t: t + 0.3, dur: 0.07, tipo: 'triangle', vol: 0.5 });
+      tom(ctx, ctx.destination, { f: 659.25, t: t + 0.42, dur: 0.3, tipo: 'sine', vol: 0.4 });
+      return;
+    }
+    case 'chegadaComando': {
+      const s = saidaComEco(ctx, 0.24, 0.35);
+      tom(ctx, ctx.destination, { f: 62, f2: 48, t, dur: 0.2, tipo: 'sine', vol: 1 });
+      tom(ctx, ctx.destination, { f: 62, f2: 48, t: t + 0.26, dur: 0.2, tipo: 'sine', vol: 0.8 });
+      tom(ctx, s, { f: 1568, t: t + 0.55, dur: 0.12, tipo: 'sine', vol: 0.5 });
+      tom(ctx, s, { f: 2093, t: t + 0.7, dur: 0.12, tipo: 'sine', vol: 0.4 });
+      return;
+    }
+    case 'chegadaVega': {
+      const s = saidaComEco(ctx, 0.3, 0.55);
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tom(ctx, s, { f, t: t + i * 0.09, dur: 0.9, tipo: 'sine', vol: 0.4 }));
+      return;
+    }
+    case 'chegadaConversa': {
+      tom(ctx, ctx.destination, { f: 392, f2: 380, t, dur: 0.22, tipo: 'sine', vol: 0.7 });
+      tom(ctx, ctx.destination, { f: 523.25, f2: 510, t: t + 0.14, dur: 0.3, tipo: 'sine', vol: 0.7 });
+      tom(ctx, ctx.destination, { f: 1568, t: t + 0.14, dur: 0.05, tipo: 'triangle', vol: 0.25 });
+      return;
+    }
+    case 'chegadaFrota': {
+      tom(ctx, ctx.destination, { f: 3000, t, dur: 0.025, vol: 0.4 });
+      tom(ctx, ctx.destination, { f: 3000, t: t + 0.1, dur: 0.025, vol: 0.3 });
+      [784, 988, 1175, 1568].forEach((f, i) => tom(ctx, ctx.destination, { f, t: t + 0.22 + i * 0.08, dur: 0.12, tipo: 'triangle', vol: 0.45 }));
+      return;
+    }
+    case 'chegadaServidor': {
+      sopro(ctx, ctx.destination, t, 0.7, 300, 900, 0.35);
+      tom(ctx, ctx.destination, { f: 4200, t: t + 0.3, dur: 0.02, vol: 0.3 });
+      tom(ctx, ctx.destination, { f: 3300, t: t + 0.4, dur: 0.02, vol: 0.3 });
+      tom(ctx, ctx.destination, { f: 2500, t: t + 0.5, dur: 0.02, vol: 0.3 });
+      return;
+    }
+    case 'chegadaTurno': {
+      [0, 0.12, 0.24, 0.36].forEach((d) => tom(ctx, ctx.destination, { f: 150, f2: 90, t: t + d, dur: 0.08, tipo: 'sine', vol: 0.8 }));
+      tom(ctx, ctx.destination, { f: 880, t: t + 0.48, dur: 0.35, tipo: 'sawtooth', vol: 0.18 });
+      return;
+    }
+    case 'chegadaLedger': {
+      const s = saidaComEco(ctx, 0.18, 0.3);
+      tom(ctx, s, { f: 98, f2: 92, t, dur: 0.45, tipo: 'triangle', vol: 0.9 });
+      sopro(ctx, ctx.destination, t + 0.35, 0.05, 5200, 3000, 0.4);
+      sopro(ctx, ctx.destination, t + 0.5, 0.05, 5200, 3000, 0.4);
+      return;
+    }
+    case 'chegadaArquivo': {
+      sopro(ctx, ctx.destination, t, 0.9, 6000, 2500, 0.18);
+      const s = saidaComEco(ctx, 0.28, 0.45);
+      [220, 277.18, 329.63, 440].forEach((f, i) => tom(ctx, s, { f: f * (1 + i * 0.002), t: t + i * 0.05, dur: 1.1, tipo: 'sawtooth', vol: 0.1 }));
+      return;
+    }
+    case 'faixaNova': {
+      const s = saidaComEco(ctx, 0.22, 0.4);
+      [1568, 2093, 2637].forEach((f, i) => tom(ctx, s, { f, t: t + i * 0.07, dur: 0.35, tipo: 'sine', vol: 0.22 }));
       return;
     }
     case 'sonar': {
@@ -584,7 +658,10 @@ export function anunciar(anuncio: Anuncio): boolean {
   const a = ANUNCIOS[anuncio];
   const tocou = tocarSom(a.som);
   if (!tocou) return false;
-  setTimeout(() => falar(a.fala), 220);
+  // a voz gravada (Gemini TTS, anunciador grave) tem prioridade; sem ela, a voz sintetizada do navegador
+  setTimeout(() => {
+    if (!(temVoz(`anuncio-${anuncio}`) && tocarVoz(`anuncio-${anuncio}`, Math.min(1, volumeDosSons() + 0.2)))) falar(a.fala);
+  }, 220);
   return true;
 }
 

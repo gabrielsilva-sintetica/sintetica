@@ -115,21 +115,17 @@ Definir `gtag('consent','default',{analytics_storage:'denied', ad_storage:'denie
 GTM/gtag somente quando o usuário aceitar (guardar escolha versionada em `localStorage`).
 
 ## 11. Nível de detalhe que se abre dentro de um corpo (superfície do planeta)
-Receita da galáxia (`features/agentes/frota/SuperficieDoPlaneta.tsx`): o corpo continua uma imagem; quando o diâmetro dele na tela
-(`tamanho × pxPorUnidade`) passa de 380 px, uma segunda camada entra com opacidade `(d − 380) / (640 − 380)`, presa a 0 e 1.
-A camada é uma textura plana recortada por `<clipPath><circle/></clipPath>`, com um `radialGradient` de luz (canto claro, borda
-escura) e outro de "ar" na borda. A textura só entra no DOM quando a opacidade passa de 0, então só é baixada quando aparece.
-Escolha da textura por `hash` da chave (estável, nada sorteado) ou por arquivo próprio do projeto. Textura para máscara redonda:
-pedir ao gerador "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere"; senão sai um globo recortado.
-
-## 12. Movimento que conta um dado real (naves das estações de serviço)
-Receita da galáxia (`features/agentes/frota/useConexoesDosServicos.ts` e `SedeDaSintetica` em `GalaxiaDaFrota.tsx`): o hook
-lê o estado de cada serviço (`GET connections`) a cada 60 s e a animação traduz o dado, sem sorteio: existe e não caiu = a nave
-voa; ciclo = `min(30, 7 + latência_ms / 60)` s (resposta lenta = nave lenta); degradado ou caído = a doca acende vermelha;
-sem verificação = porta fechada, nada se move. O `<title>` do corpo diz o porquê em texto ("Conexão ok · 39 ms"), então nada
-de rótulo fixo no desenho. Corpos que têm doca ficam **parados** no anel (posição por índice, começando no alto, sentido horário):
-órbita girando arrastaria doca e nave. Várias naves para o mesmo destino chegam num porto só, posto na média das direções de
-origem, em vez de um porto por rota empilhado. `prefers-reduced-motion` para as naves (`parada`).
+Receita da galáxia (`features/agentes/frota/SuperficieDoPlaneta.tsx`), três degraus pelo diâmetro do corpo na tela
+(`tamanho × pxPorUnidade`):
+1. de 380 a 640 px a peça do corpo se apaga e entra a superfície: textura plana recortada por `<clipPath><circle/>`, com um
+   `radialGradient` de luz e outro de "ar" na borda; a textura só entra no DOM quando aparece;
+2. de 1000 px troca para a versão de 2048 px (`hd/`);
+3. no zoom máximo entram camadas em ladrilho (detail map): o close-up do projeto, sem emenda, só no corpo sob o centro da tela.
+Armadilhas medidas: `<pattern>` borra sob escala grande (use `<image>` soltos, só os que tocam o círculo, com 1% de sobra);
+`will-change: transform` fixo borra o zoom fundo (ligue só enquanto a câmera mexe); filtro herdado (`drop-shadow`) em cada
+ladrilho cria emendas e pesa; vídeo em `foreignObject` é pintado por cima: troque por imagem parada e apague.
+Textura para máscara redonda: "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere". Ladrilho sem emenda:
+a imagem sobre ela mesma deslocada meio lado, com o peso da original indo a zero nas bordas (`scripts/pecas/superficies.py`).
 
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## 12. Transição entre ambientes da mesma rota (dobra + View Transition)

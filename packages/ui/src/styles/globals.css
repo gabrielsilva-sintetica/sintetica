@@ -2099,3 +2099,112 @@
     background-size: 400% 100%;
   }
 }
+
+/* ==========================================================================
+   ANIMAÇÕES EM TUDO (2026-10-31, chat Trilha e animações): entradas escalonadas de cartões, linhas, selos e abas;
+   resposta ao toque nos botões e na navegação; ícones que reagem; ilustrações que flutuam. Só opacidade e transform
+   com o mesmo easing do painel; com movimento reduzido o bloco global do começo do arquivo zera tudo.
+   Nada aqui anima um contêiner de diálogo ou gaveta fixa: as entradas terminam em `transform: none`.
+   ========================================================================== */
+@layer components {
+  @keyframes s-pop {
+    0% { opacity: 0; transform: scale(0.86); }
+    60% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 1; transform: none; }
+  }
+  @keyframes s-linha-entra {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes s-flutuar {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes s-traco-entra {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* Cartões: sobem em cascata dentro de cada grade (o 1º irmão primeiro) */
+  .s-conteudo .s-card {
+    animation: s-subir 0.55s var(--easing-fluid) backwards;
+  }
+  .s-conteudo .s-card:nth-child(2) { animation-delay: 60ms; }
+  .s-conteudo .s-card:nth-child(3) { animation-delay: 120ms; }
+  .s-conteudo .s-card:nth-child(4) { animation-delay: 180ms; }
+  .s-conteudo .s-card:nth-child(5) { animation-delay: 240ms; }
+  .s-conteudo .s-card:nth-child(6) { animation-delay: 300ms; }
+  .s-conteudo .s-card:nth-child(n + 7) { animation-delay: 360ms; }
+
+  /* Tabelas: as linhas entram da esquerda, uma depois da outra */
+  .s-table tbody tr {
+    animation: s-linha-entra 0.42s var(--easing-fluid) backwards;
+  }
+  .s-table tbody tr:nth-child(2) { animation-delay: 30ms; }
+  .s-table tbody tr:nth-child(3) { animation-delay: 60ms; }
+  .s-table tbody tr:nth-child(4) { animation-delay: 90ms; }
+  .s-table tbody tr:nth-child(5) { animation-delay: 120ms; }
+  .s-table tbody tr:nth-child(6) { animation-delay: 150ms; }
+  .s-table tbody tr:nth-child(7) { animation-delay: 180ms; }
+  .s-table tbody tr:nth-child(8) { animation-delay: 210ms; }
+  .s-table tbody tr:nth-child(n + 9) { animation-delay: 240ms; }
+
+  /* Selos nascem com um pulinho */
+  .s-badge {
+    animation: s-pop 0.4s var(--easing-fluid) backwards;
+  }
+
+  /* Abas: o conteúdo novo sobe com desfoque leve */
+  .s-tab-content {
+    animation: s-fade-in 0.4s var(--easing-fluid) backwards;
+  }
+
+  /* Cabeçalho da página: marca, título e texto entram em sequência */
+  .s-page-eyebrow {
+    animation: s-linha-entra 0.55s var(--easing-fluid) backwards;
+  }
+  .s-page-lead {
+    animation: s-fade-in 0.7s var(--easing-fluid) 0.18s backwards;
+  }
+  .s-page-header__acoes {
+    animation: s-subir 0.55s var(--easing-fluid) 0.25s backwards;
+  }
+
+  /* Botões: respondem ao toque (o primário já tem o preenchimento que sobe ao pairar) */
+  .s-btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.972);
+  }
+  /* Navegação: o ícone chega perto ao pairar; a marca da página atual cresce do centro */
+  .s-nav-item svg {
+    transition: transform var(--dur-fast) var(--easing-fluid), color var(--dur-fast) var(--easing-fluid);
+  }
+  .s-nav-item:hover svg {
+    transform: translateX(2px) scale(1.12);
+  }
+  .s-nav-item[aria-current='page']::before {
+    transform-origin: center;
+    animation: s-marca-cresce 0.5s var(--easing-fluid) backwards;
+  }
+  @keyframes s-marca-cresce {
+    from { transform: scaleY(0); opacity: 0; }
+    to { transform: scaleY(1); opacity: 1; }
+  }
+  .s-mobile-bottom-nav a,
+  .s-mobile-bottom-nav button {
+    transition: transform var(--dur-fast) var(--easing-fluid);
+  }
+  .s-mobile-bottom-nav a:active,
+  .s-mobile-bottom-nav button:active {
+    transform: scale(0.9);
+  }
+
+  /* Ilustração de estado vazio flutua devagar */
+  .s-empty-state__arte {
+    animation: s-flutuar 7s ease-in-out infinite;
+  }
+
+  /* Cartão clicável: leve inclinação de luz ao passar (sem mexer no layout) */
+  .s-card--interactive:active {
+    transform: translateY(0) scale(0.995);
+  }
+}

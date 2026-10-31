@@ -29,6 +29,9 @@ export function carregarConfig(env = process.env) {
     pasta: env.EXECUTOR_PASTA || `${os.homedir()}/.sintetica/executor-vps`,
     agyBin: env.EXECUTOR_AGY_BIN || `${os.homedir()}/.local/bin/agy`,
     ferramentasCodigo: env.EXECUTOR_FERRAMENTAS_CODIGO || 'Read,Grep,Glob,Edit,Write,Bash(git:*)',
+    // agy sem tela nega sozinho todo comando de terminal e devolve SUCCESS vazio (medido em 31/10): estes binários entram em
+    // permissions.allow como `command(<binário>)`; ler e editar arquivo ele já faz sem regra.
+    agyComandos: (env.EXECUTOR_AGY_COMANDOS || 'git,ls,cat,node,npm,npx,python3').split(',').map((s) => s.trim()).filter(Boolean),
     worktreesDir: env.EXECUTOR_WORKTREES_DIR || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/pedidos`,
     esperaLimiteMin: inteiro(env.EXECUTOR_ESPERA_LIMITE_MIN, 15),
     tentativasLimite: inteiro(env.EXECUTOR_TENTATIVAS_LIMITE, 8),
@@ -47,7 +50,7 @@ function tiposDe(env) {
     leitura: { motor: 'claude', modelo: 'haiku', voltas: 8 },
     plano: { motor: 'claude', modelo: 'sonnet', voltas: 15 },
     codigo: { motor: 'claude', modelo: 'sonnet', voltas: 40, worktree: true },
-    front: { motor: 'agy', modelo: 'gemini-4-argon-medium', voltas: 20 },
+    front: { motor: 'agy', modelo: 'gemini-4-argon-medium', voltas: 20, worktree: true },
   };
   for (const [k, t] of Object.entries(base)) {
     const K = k.toUpperCase();

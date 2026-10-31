@@ -186,3 +186,27 @@ Para imagem (acima de tudo), documento, edição e código simples sem gastar o 
 | Editar e ver | editar no worktree local e mandar o arquivo com `scp` para o mesmo caminho no clone; o HMR recarrega | arquivos `.next/types` da página de teste acusam erro no `tsc` depois que ela sai da branch: são do `.next` local, a Vercel não vê |
 | Limpar | `git worktree remove --force ~/build/<frente>` e encerrar o `ssh` | — |
 
+
+### 7.5 Antigravity (agy) na fila da VPS: o que ele faz sem tela (memória `2026-10-31--claude-code--spider-unificado-e-capacidade.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Rodar agêntico | `agy -p "<prompt>" --output-format json --model gemini-4-argon-medium --settings '{"permissions":{"allow":["command(git)","command(npm)",...]}}' --add-dir <worktree>`; retomar é `--conversation <id>` (o agy 1.4.12 não tem `--resume`) | sem regra, todo comando de terminal é negado em silêncio: `status SUCCESS`, `response` vazia, `denied_actions: RunCommand`. Foi o "feito em 10 s, 1 volta, saída vazia" dos pedidos 30937413 e e7098372. A regra é pelo binário: `command(git)` vale para `git` com qualquer argumento; `command(git *)` e `command(git:*)` não casam. `--mode auto` não existe nesta VPS (sem sandbox de terminal) |
+| Gerar imagem | o agy tem o subagente `image-generator`: no teste real (pedido 159d7411) gerou `orbe.png` 1024×1024 RGB (890 KB) no worktree a partir de um prompt PromptLens | sem alfa (RGB): peça com transparência ainda passa pelo tratamento (`scripts/pecas/`) ou pelos Workers do navegador. Vídeo/WebM não testado |
+| Escrever arquivo | escrita direta do agente principal dentro do workspace passa sem regra | no modo padrão `toolPermission: request-review`, o monitor do agy marca `write_file` de subagente como "unsupported_tool" e, sem tela, nega (`Print mode: soft-denying tool confirmation "WriteFile"`): o pedido para no meio. A opção da CLI é `toolPermission: always-proceed` (aprova escrita dentro do workspace; fora dele continua negada). Ligar isso no executor depende do sim do Gabriel: o modo automático do Claude Code negou a mudança |
+| Conferir | o executor agora devolve `erro` quando o agy nega ação, termina sem resposta ou não muda nada no worktree; com mudança, commita o que sobrou e empurra a branch (`ref.branch`, ex.: `vps/clientes-acoes-arte`) | — |
+
+### 7.x Vozes geradas no Gemini TTS e conferência de código na VPS (memória `2026-10-31--claude-code--trilha-e-animacoes.md`)
+**Vozes curtas no Gemini TTS (`scripts/pecas/vozes_de_bordo.py`):** no formato "estilo: texto" o modelo lia o estilo em voz alta (≈10 s para uma palavra). Receita que funciona: roteiro `### DIRECTOR'S NOTES\n<estilo> Speak only the transcript below, nothing else, then stop.\n\n### TRANSCRIPT\n<frase>`; depois `ffmpeg` corta o silêncio no começo e no fim (`silenceremove`, `areverse`, `silenceremove`, `areverse`) e nivela (`loudnorm`); o script recusa e refaz áudio mais longo que `1,5 + 0,12 × letras` s. Conferir sem ouvir: `ffmpeg -af silencedetect=n=-40dB:d=0.4` (várias falas = leu demais). Modelos de 31/10: TTS `gemini-3.8-flash-tts`; para texto e transcrição `gemini-3.8-flash` (o 2.5 não aceita conta nova). Cota gratuita: ~1 voz a cada poucos minutos com as novas tentativas.
+
+**Typecheck e teste fora do PC:** worktree próprio na VPS (`git -C ~/build/sintetica worktree add --detach ../<nome> origin/main`), `npm ci --no-audit --no-fund --ignore-scripts`, `git fetch origin <branch>` e checkout do SHA, depois `cd apps/painel && npx tsc --noEmit` e `npx vitest run <teste>`. Não usar o clone `~/build/sintetica` (é do `construir-app`).
+
+Falhas da rodada de zoom máximo da galáxia (31/10, para o catálogo):
+| Sintoma | Causa | Saída |
+|---|---|---|
+| Gemini do navegador do app pede login | conta nova do Claude, navegador sem sessão Google | o Gabriel entra uma vez no painel do navegador |
+| Gemini cai para Flash-Lite e não gera imagem ("Failed ... Generation Limit") | cota diária de imagem do Gemini Pro da conta | seguir no ChatGPT (outra aba), várias abas em paralelo; ampliar 1254 → 2048 por Lanczos e anotar o upscaling do Gemini para quando a cota voltar |
+| Download do Gemini fica como `.tmp` em `~/Downloads` | o navegador do app não renomeia | conferir se o `.tmp` já é JPEG inteiro (PIL) e mover; outros chats baixam na mesma pasta: pegar só o arquivo dos últimos 90 s |
+| SVG com zoom de 400x: superfície borrada | `<pattern>` é rasterizado no tamanho em unidades do SVG (fração de unidade); `will-change: transform` fixo guarda o bitmap do zoom inicial | ladrilhos como `<image>` soltos; `will-change` só enquanto a câmera mexe (180 ms) |
+| Ladrilhos com emenda clara e lentidão | `filter: drop-shadow` herdado de `.corpoDoPlaneta image` em cada ladrilho | `filter: none` para as imagens da superfície |
+| Captura de tela mostra estado velho | o Chrome só repinta depois de mexer na câmera | mexer a roda uma vez e esperar 1,5 s antes de capturar |
+

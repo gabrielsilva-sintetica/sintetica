@@ -17,10 +17,13 @@ export function lerSaida(texto) {
   const u = fim.usage || {};
   if (typeof fim.response === 'string') {
     // agy: { conversation_id, status, response, duration_seconds, num_turns, usage: {input_tokens, output_tokens, cache_read_tokens} }
-    const falhou = fim.status && fim.status !== 'SUCCESS';
+    // SUCCESS com resposta vazia acontece quando o agy nega uma ferramenta sem poder perguntar (`denied_actions`): é erro.
+    const negadas = Array.isArray(fim.denied_actions) ? fim.denied_actions.map((a) => a?.display_name || a?.action).filter(Boolean) : [];
+    const falhou = (fim.status && fim.status !== 'SUCCESS') || negadas.length > 0 || !fim.response.trim();
+    const motivo = negadas.length ? `agy negou ${negadas.join(', ')} (sem regra em permissions.allow)` : !fim.response.trim() ? 'agy terminou sem resposta' : fim.response || fim.status;
     return {
       result: fim.response,
-      erro: falhou ? String(fim.response || fim.status) : null,
+      erro: falhou ? String(motivo) : null,
       sessao: fim.conversation_id || null,
       custo: 0,
       duracaoMs: Number(fim.duration_seconds) ? Math.round(fim.duration_seconds * 1000) : null,
@@ -59,9 +62,10 @@ export function rodarClaude(cfg, { prompt, repo, modelo, retomar, novaSessao, mo
   let args;
   if (motor === 'agy') {
     bin = cfg.agyBin;
-    args = ['-p', prompt, '--output-format', 'json'];
+    args = ['-p', prompt, '--output-format', 'json', '--settings', JSON.stringify({ permissions: { allow: (cfg.agyComandos || []).map((c) => `command(${c})`) } })];
     if (modelo) args.push('--model', modelo);
-    if (retomar) args.push('--resume', retomar);
+    if (retomar) args.push('--conversation', retomar); // o agy 1.4 não tem --resume
+    if (cwd) args.push('--add-dir', cwd);
   } else {
     bin = cfg.claudeBin;
     args = ['-p', '--output-format', 'json', '--allowedTools', ferramentas || cfg.ferramentas, ...cfg.claudeArgsExtras];
@@ -86,6 +90,8 @@ export function rodarClaude(cfg, { prompt, repo, modelo, retomar, novaSessao, mo
       clearTimeout(t);
       if (estourou) return resolve({ ok: false, erro: `timeout de ${cfg.timeoutMin} min`, sessao: sid, parcial: out.slice(-4000) });
       const s = lerSaida(out);
+      const vazia = codigo === 0 && !s.erro && !String(s.result ?? '').trim();
+      if (vazia) s.erro = `${motor} terminou sem saída`;
       const falhou = codigo !== 0 || s.erro;
       resolve({ ...s, ok: !falhou, sessao: s.sessao || sid, erro: falhou ? s.erro || err.trim().slice(-1500) || `saiu com código ${codigo}` : null });
     });

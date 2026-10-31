@@ -129,6 +129,39 @@ test('sessões por frente: gravadas em disco e uma por vez', async () => {
   assert.deepEqual(ordem, ['i1', 'f1', 'i2', 'f2']);
 });
 
+// ---- 31/10: o agy devolvia "feito" em 10 s, 1 volta, saída vazia (ferramenta negada sem tela) e nada mudado
+import { execFileSync } from 'node:child_process';
+import { branchDoPedido, entregarWorktree } from '../src/laco.mjs';
+
+test('lerSaida do agy: ação negada ou resposta vazia é erro', () => {
+  const negada = lerSaida(JSON.stringify({ conversation_id: 'c', status: 'SUCCESS', response: '', num_turns: 1, usage: { output_tokens: 266 }, denied_actions: [{ action: 'command', display_name: 'RunCommand' }] }));
+  assert.match(negada.erro, /negou RunCommand/);
+  assert.match(lerSaida(JSON.stringify({ conversation_id: 'c', status: 'SUCCESS', response: '  ' })).erro, /sem resposta/);
+});
+
+test('worktree: branch do ref, sem alteração é erro, com alteração commita e empurra', async () => {
+  const g = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8' }).trim();
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'wt-'));
+  const remoto = path.join(raiz, 'remoto.git');
+  const local = path.join(raiz, 'local');
+  g(raiz, 'init', '-q', '--bare', remoto);
+  g(raiz, 'clone', '-q', remoto, local);
+  fs.writeFileSync(path.join(local, 'a.txt'), 'a');
+  g(local, 'add', '.');
+  g(local, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'i');
+  const base = g(local, 'rev-parse', 'HEAD');
+  const pedido = { id: 'f'.repeat(32), titulo: 'arte', ref: { branch: 'vps/teste-arte' } };
+  assert.equal(branchDoPedido(pedido), 'vps/teste-arte');
+  assert.equal(branchDoPedido({ id: 'e'.repeat(32), ref: { branch: '../x' } }), 'pedido/eeeeeeee');
+  g(local, 'checkout', '-qb', 'vps/teste-arte');
+  const w = { dir: local, branch: 'vps/teste-arte', base };
+  assert.match((await entregarWorktree(w, pedido)).erro, /nenhuma alteração/);
+  fs.writeFileSync(path.join(local, 'peca.txt'), 'nova');
+  const ok = await entregarWorktree(w, pedido);
+  assert.deepEqual(ok, { commits: 1, branch: 'vps/teste-arte' });
+  assert.equal(g(remoto, 'rev-parse', 'vps/teste-arte'), g(local, 'rev-parse', 'HEAD'));
+});
+
 test('agente gpt vai para a Oficina GPT pelo ref.tipo, nunca para o roteador do Claude', async () => {
   const { carregarConfig, tipoDoPedido } = await import('../src/config.mjs');
   const { saidaDaOficina } = await import('../src/gpt.mjs');
