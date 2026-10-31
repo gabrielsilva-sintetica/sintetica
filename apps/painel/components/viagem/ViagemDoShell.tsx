@@ -68,6 +68,22 @@ export function ViagemDoShell() {
   );
 
   // ------------------------------------------------------------------ viagem entre ambientes (dobra)
+  /** O ponto de maior velocidade: navega ou, num ambiente de dentro da mesma rota, corta para o destino numa View Transition. */
+  const passar = useCallback(
+    async (p: Pick<PedidoDeViagem, 'trocar'> & { rota: string }) => {
+      if (!p.trocar) return navegar(p.rota);
+      const cortar = await p.trocar();
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => { updateCallbackDone: Promise<void>; finished: Promise<void> } };
+      if (typeof doc.startViewTransition !== 'function' || reduzirMovimento()) return cortar();
+      const raiz = document.documentElement;
+      raiz.dataset.vt = '1';
+      const t = doc.startViewTransition(cortar);
+      await t.updateCallbackDone.catch(() => undefined);
+      void t.finished.catch(() => undefined).then(() => delete raiz.dataset.vt);
+    },
+    [navegar],
+  );
+
   const encenar = useCallback(
     async (p: Omit<PedidoDeViagem, 'de'> & { rota: string; de: AmbienteId | null }) => {
       const para = ambienteDe(p.para);
@@ -86,7 +102,7 @@ export function ViagemDoShell() {
         elVeu?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, fill: 'forwards' });
         await dormir(220);
         definirEstado({ fase: 'cruzeiro', de: de?.id ?? null, para: para.id, foco: p.foco ?? null });
-        await navegar(p.rota);
+        await passar(p);
         tocarSom('viagemChega');
         tocarSom(para.som);
         definirEstado({ fase: 'chegada', de: de?.id ?? null, para: para.id, foco: p.foco ?? null });
@@ -145,7 +161,7 @@ export function ViagemDoShell() {
               tClarao = agora;
               tocarSom('viagemCruza');
               definirEstado({ fase: 'cruzeiro', de: de?.id ?? null, para: para.id, foco: p.foco ?? null });
-              navegado = navegar(p.rota).then(() => {
+              navegado = passar(p).then(() => {
                 pronto = true;
               });
             }
@@ -219,7 +235,7 @@ export function ViagemDoShell() {
       setPartida(null);
       setDestino(null);
     },
-    [navegar],
+    [passar],
   );
 
   useEffect(() => registrarViagem(navegar, encenar), [navegar, encenar]);

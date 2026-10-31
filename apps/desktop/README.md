@@ -22,7 +22,7 @@ O custo do Electron é o tamanho; para este uso (painel interno, páginas de vis
 | `src/main.js` | Processo principal: instância única, `sintetica://`, janela (tamanho, posição, maximizada e tela cheia lembrados em `janela.json`), bandeja, menu, permissões, cabeçalho `X-Sintetica-App`, tela de sem conexão, atualizador |
 | `src/preload.js` | Injeta `window.__SINTETICA_APP__` (contrato 1) só na origem do painel e na tela local de sem conexão |
 | `src/offline.html` | "Sem conexão com o painel": tenta a cada 4 s e volta sozinha; botão "Tentar agora" |
-| `src/lib/links.js` | `sintetica://foco/<slug>` → `/?foco=`; `?em=spider` ou `sintetica://spider/<slug>` → `/spider?foco=`; `sintetica://abrir/<caminho>` |
+| `src/lib/links.js` | mesma tabela do Android: `sintetica://foco/<slug>` e `spider/<slug>` → `/spider?foco=`; `galaxia/<chave>` → `/?foco=`; `rota/<caminho>` (ou `abrir/`) → qualquer tela |
 | `src/lib/janela.js`, `src/lib/configuracao.js` | Janela lembrada; origem do painel (`--url=`, `SINTETICA_PAINEL_URL`), preferências da bandeja, comparação de versões |
 | `src/assets/icone.png`, `build/icon.png` | Ícone da marca (copiado de `apps/painel/public/painel/brand/icon-512.png` por `npm run icones`) |
 | `scripts/gerar-icones.mjs`, `scripts/publicar.mjs` | Ícones; build e publicação da release (API do GitHub, sem `gh`) |
