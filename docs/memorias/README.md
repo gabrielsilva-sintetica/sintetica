@@ -5,6 +5,9 @@
 ## Índice (mais recente primeiro; uma linha por memória)
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
+| 2026-10-31 | claude-code | Continuidade para a próxima conta: mapa dos chats, trabalho solto e retomada | `2026-10-31--claude-code--continuidade-proxima-conta.md` |
+| 2026-10-30 | claude-code | Compilado de APIs de mídia e Recraft | `2026-10-30--claude-code--apis-de-midia-compilado.md` |
+| 2026-10-30 | claude-code | Fila da VPS e executor | `fila-vps-e-executor.md` |
 | 2026-10-30 | claude-code | Cache da BASE entre conversas (lista de ferramentas fixa), Sonnet 5.5 alto no chat, Haiku para leituras e documentos, Opus só no complexo, Distilla pelo Diretor em várias frentes | `2026-10-30--claude-code--cache-e-modelos-do-vega.md` |
 | 2026-10-30 | claude-code | Distilla: repositório de front-end fundido em `agentes/distilla`, agente na API do Claude com polimento 5x, máscara do Vega e cartão do subagente no chat, logo pelo link compartilhado do GPT, toolkits como pacote | `2026-10-30--claude-code--distilla.md` |
 | 2026-10-30 | claude-code | Testes da frota: centrais escutam por rotina de 5 min, CLI 1.3.1 (cursor por bot), Privacy Mode do Cursor, Cloud Agents em incidente do Cursor, uma máquina só para a frota, Cobaia (grok-bot-1) fora do fluxo, nomes com hífen | `2026-10-30--claude-code--testes-da-frota.md` |
@@ -39,3 +42,4 @@ Fechamento de sessão: `processo/04_RITUAL_DE_SESSAO.md` (passo 8). Continuidade
 - `2026-10-30--claude-code--central-de-comando.md`: Central de Comando (`/comando`): hierarquia por camada, eficiência e velocidade (custo e cache do Vega, latência por Diretor, fila, rotinas, cotas), tarefas recorrentes por código e Grok Machine (`central_amostrar`, `a2a central`, nota do dia); lê `saude_varredura` e `spider_teia` sem recriá-las.
 - `2026-10-30--claude-code--spider-arte.md`: Spider com identidade de altíssimo nível (hero e estação do GPT com upscaling no Gemini Pro, loops do Grok, teia, estação e fios na galáxia, janela da teia, sons, rota `spider/teia`); fluxo do Grok em 1:1 e armadilhas do navegador oculto.
 - `2026-10-30--claude-code--spider-vps.md`: Spider homologado e aplicação executável 24 h para a VPS (sondas, ronda de logs, pedido de logs aos Diretores, revisão diária com o agente de API Claude); migration 340000 e rota `spider/conversa` no ar e conferidas; falta instalar na VPS (IP/SSH).
+- `2026-10-30--claude-code--spider-mapa.md`: mapa ao vivo da página /spider (zoom, clusters por empresa e projeto, todas as tarefas, aranhas reais pelas estradas, rádio com som); arte gerada no Gemini Pro da própria sessão.

@@ -14,6 +14,7 @@ import { VegaNoCabecalho, VegaNoPainel } from './VegaNoPainel';
 import { VegaFlutuante } from '../../components/vega/VegaFlutuante';
 import { EdwinFlutuante } from '../../features/edwin/EdwinFlutuante';
 import { ControleDaTrilha, TrilhaDaPlataforma } from '../../components/sons/Trilha';
+import { ViagemDoShell } from '../../components/viagem/ViagemDoShell';
 import { avisarVisita, useUsuario } from '../../lib/usuario';
 
 /** A marca viva no estado do momento: ao lado do nome SINTETICA fica o monograma da empresa; o ícone do Vega é o rosto dele. */
@@ -76,6 +77,7 @@ export default function PainelLayout({
       <VegaProvider>
         <VegaNoPainel ativo={foraDoVega} aoVivo={!demonstracao} rota={pathname || '/'} />
         <TrilhaDaPlataforma />
+        <ViagemDoShell />
         <AppShell
           userEmail={usuario?.username || userEmail}
           perfil={perfil}

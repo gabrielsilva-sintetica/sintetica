@@ -1,5 +1,5 @@
-// As peças de arte da teia (feitas pelos Workers da frota: ChatGPT para os nós e o banner, Gemini para o fundo 4K e o
-// upscaling, Grok Imagine para o loop). Cada uma é opcional: a teia desenha em código o que ainda não chegou e passa a
+// As peças de arte da teia (feitas pelos Workers da frota: Gemini Pro para os nós, o fundo e o banner, Grok Imagine para o
+// loop; o ChatGPT estava sem login na hora, o manifesto em assets-src/spider/teia.json conta a troca). Cada uma é opcional: a teia desenha em código o que ainda não chegou e passa a
 // usar a arte assim que o arquivo existe em `public/painel/spider/teia/` (sem mudar componente).
 import type { Camada } from '../../lib/camadas';
 

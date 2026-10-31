@@ -211,12 +211,12 @@ describe("BASE cacheável", () => {
 
 describe("configuração", () => {
   const ok = { ANTHROPIC_API_KEY: "x".repeat(20), PAINEL_API_URL: "http://painel.interno:8080/", PAINEL_INTERNAL_KEY: "k".repeat(24) };
-  it("aplica padrões (teto US$ 20, 40 voltas, cache 5m, qualquer repositório)", () => {
+  it("aplica padrões (teto US$ 20, 40 voltas, cache 1h, qualquer repositório)", () => {
     const c = carregarConfig(ok);
     assert.equal(c.costCeilingUsd, 20);
     assert.equal(c.maxToolRounds, 40);
     assert.deepEqual(c.reposPermitidos, ["*"]);
-    assert.equal(c.cacheTtl, "5m");
+    assert.equal(c.cacheTtl, "1h");
     assert.equal(c.painelApiUrl, "http://painel.interno:8080");
   });
   it("aceita até 60 voltas, recusa 61 e não ecoa valores no erro", () => {

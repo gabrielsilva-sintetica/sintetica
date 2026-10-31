@@ -2,12 +2,11 @@
 
 // A página do Spider (/spider): o retrato dele por estado, a teia ao vivo (o criativo), os casos, o que ele lê dos logs dos
 // Diretores, o fluxo em paralelo e as sondas da máquina. Linguagem do site: rótulo [NN / Tela], título display, chips.
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Skeleton, numeroDaTela } from '@painel/ui';
 import { HeroDoSpider } from '../../components/spider/HeroDoSpider';
 import { PECAS_DA_TEIA, carregarImagem } from '../../components/spider/pecas-da-teia';
 import { haQuanto, TEXTO_DO_ESTADO } from '../../components/spider/spider-api';
-import { COR_DA_CAMADA, type Camada } from '../../lib/camadas';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import { mensagemDeErro } from '../../lib/http';
 import { tocarSom } from '../../lib/sons';
@@ -18,11 +17,10 @@ import { rodarCiclo } from './api';
 import { Casos } from './Casos';
 import { Filas, FluxoEmParalelo, QuemMandaLog, RegrasSemOrigem, RepetidosEErros } from './LogsEFluxo';
 import { SondasEMaquina } from './SondasEMaquina';
-import { TeiaViva } from './TeiaViva';
+import { MapaDoSpider } from './mapa/MapaDoSpider';
+import { useDadosDoMapa } from './mapa/useDadosDoMapa';
 import { useSpider } from './useSpider';
 import estilos from './spider-pagina.module.css';
-
-const NOME_DA_CAMADA: Record<Camada, string> = { sol: 'Sol', diretor: 'Diretores', gerente: 'Gerentes', fabrica: 'Indústrias', worker: 'Workers', agente: 'Especialistas' };
 
 function Rotulo({ n, secao, dim, sub }: { n: string; secao: string; dim?: string; sub?: boolean }) {
   return (
@@ -32,7 +30,7 @@ function Rotulo({ n, secao, dim, sub }: { n: string; secao: string; dim?: string
   );
 }
 
-/** O banner da página (peça do ChatGPT feita pelos Workers): só aparece quando o arquivo existe. */
+/** O banner da página (peça feita pelos Workers): só aparece quando o arquivo existe. */
 function usarBanner(): string | null {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
@@ -51,29 +49,11 @@ export function SpiderPagina() {
   const demo = useEmDemonstracao();
   const { teia, estado, consertos, casos, logs } = useSpider(!demo);
   const { frota } = useFrota(!demo);
+  const dadosDoMapa = useDadosDoMapa(!demo);
   const banner = usarBanner();
-  const [camadas, setCamadas] = useState<ReadonlySet<Camada> | null>(null);
-  const [soPresos, setSoPresos] = useState(false);
   const [ciclo, setCiclo] = useState<{ rodando: boolean; texto: string | null }>({ rodando: false, texto: null });
 
-  const contagem = useMemo(() => {
-    const c = new Map<Camada, number>();
-    for (const n of teia?.nos ?? []) c.set(n.camada, (c.get(n.camada) ?? 0) + 1);
-    return c;
-  }, [teia]);
-  const camadasPresentes = (Object.keys(NOME_DA_CAMADA) as Camada[]).filter((c) => contagem.has(c));
   const casosAbertos = casos.dados?.filter((c) => c.estado !== 'resolvido').length ?? null;
-
-  const alternar = (c: Camada) => {
-    tocarSom('selecao');
-    setCamadas((atual) => {
-      const todas = new Set(camadasPresentes);
-      const base = atual ? new Set(atual) : new Set(todas);
-      if (base.has(c)) base.delete(c);
-      else base.add(c);
-      return base.size === 0 || base.size === todas.size ? null : base;
-    });
-  };
 
   const escolher = useCallback(
     (slug: string) => {
@@ -100,6 +80,7 @@ export function SpiderPagina() {
   return (
     <div className={h.pagina}>
       <section className={estilos.hero} data-estado={estado} aria-labelledby="titulo-spider">
+        <span className={estilos.heroVetor} aria-hidden="true" />
         {banner ? <span className={estilos.heroFundo} style={{ backgroundImage: `url(${banner})` }} aria-hidden="true" /> : <span className={estilos.heroTeia} aria-hidden="true" />}
         <div className={estilos.heroTexto}>
           <Rotulo n={n} secao="Spider" dim="Especialista · teia, debugging e eficiência" />
@@ -152,28 +133,13 @@ export function SpiderPagina() {
       </section>
 
       <section aria-labelledby="titulo-teia">
-        <Rotulo n={nn(1)} secao="A teia ao vivo" sub dim="nós são agentes; fios, quem criou, conversou e comandou" />
+        <Rotulo n={nn(1)} secao="O mapa ao vivo" sub dim="empresas, projetos, todas as tarefas, agentes e aranhas reais" />
         <div className={h.secaoTopo}>
           <h2 id="titulo-teia" className={h.secaoTitulo}>
-            A teia
+            O mapa
           </h2>
-          <div className={estilos.filtros} role="group" aria-label="Camadas da teia">
-            {camadasPresentes.map((c) => {
-              const ligada = !camadas || camadas.has(c);
-              return (
-                <button key={c} type="button" className={estilos.filtro} data-ligada={ligada} aria-pressed={ligada} onClick={() => alternar(c)} style={{ ['--cor' as string]: COR_DA_CAMADA[c] }}>
-                  <i aria-hidden="true" />
-                  {NOME_DA_CAMADA[c]} <span>{contagem.get(c)}</span>
-                </button>
-              );
-            })}
-            <button type="button" className={estilos.filtro} data-ligada={soPresos} aria-pressed={soPresos} onClick={() => setSoPresos((v) => !v)} style={{ ['--cor' as string]: '#f87171' }}>
-              <i aria-hidden="true" />
-              Só os presos
-            </button>
-          </div>
         </div>
-        <TeiaViva teia={teia} estado={estado} camadasAtivas={camadas} soPresos={soPresos} aoEscolher={escolher} />
+        <MapaDoSpider teia={teia} estado={estado} frota={frota} logs={logs.dados} casos={casos.dados} tarefas={dadosDoMapa.tarefas} empresas={dadosDoMapa.empresas} aoFalarCom={escolher} />
       </section>
 
       <section aria-labelledby="titulo-casos">

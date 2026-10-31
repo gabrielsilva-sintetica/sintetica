@@ -16,6 +16,7 @@
 | **Como preencher e ler o banco** (referência única: tabelas, convenções, coleções, buckets, migrations, erros) | `supabase-guia-de-uso.md` | P2 |
 | API do Claude (agente do chat, cache, teto de custo) | `agente.md` | A4 |
 | Custo da API do Claude: causas de conversa fria, núcleo de ferramentas e o que vai para a VPS | `custo-da-api-e-vps.md` | MET |
+| VPS: 2ª rodada de eficiência e catálogo de softwares para criar ou instalar (com o chat responsável de cada um) | `vps-catalogo-de-softwares.md` | MET |
 | API REST e SSE do painel (`painel-api`) | `painel-api.md` | A3 |
 | Interface web (BFF em Next.js, login, tempo real) | `painel-web.md` | A5 |
 | Ativos visuais do painel (`apps/painel/public/painel/`) | `assets-painel.md` | A6 |
@@ -35,6 +36,8 @@
 | O Vega, personagem do agente (pacote `@painel/vega`, tabela de reações, adoção por tela) | `painel-vega.md` | B8 |
 | Geração de imagem e vídeo em três faixas (Gemini, GPT, Grok) | `geracao-de-midia.md` | B11 |
 | Peças visuais: ordem GPT → Grok / Antigravity, scripts, catálogo e `PecaNoSvg` | `pecas-visuais.md` | D1c |
+| **Compilado de APIs de mídia** (vídeo, imagem, upscaling, áudio; Higgsfield API, fal, Runway, preços e acesso, 2026-10-30) | `apis-de-midia-compilado.md` | pesquisa Claude Code |
+| **Recraft** (SVG nativo, estilos de marca, vectorize; preços, limites, MCP e skill; encaixe na Distilla) | `recraft.md` | pesquisa Claude Code |
 | Ligação com o repositório de front-end (leitura pelo agente, coleções `componentes` e `conhecimento-frontend`) | `frontend.md` | B12 |
 | O Spider, Especialista de teia, debugging e eficiência (varredura sem IA, consertos por código, teia dos agentes, identidade; candidato) | `spider.md` | MET |
 | O Distilla, subagente de front-end do Vega (repositório fundido em `agentes/distilla`, agente, evento `subagent`, cartão no chat, kits) | `distilla.md` | D3 |
