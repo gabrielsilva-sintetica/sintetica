@@ -10,6 +10,7 @@ Monitoramento dos agentes conectados, batimento cardíaco, pulso de execução, 
 - `AccountRotationWidget.tsx` — Widget com ordem de failover, limite atingido e previsão de reativação das contas.
 - `AgentDetailModal.tsx` — Visão detalhada de capacidades e notas da auditoria.
 - `AgentManager.tsx` — Painel consolidado de gestão dos agentes.
+- `frota/` — **frota do Grok (D1)**: visão por projeto e galáxia dos Grok Bots e do que cada um opera; clique abre o Vega focado no agente (ver `frota/README.md`). O `AgentManager` abre em "Por projeto" e lembra a última aba.
 - `index.ts` — Ponto de exportação do módulo.
 
 ## Invariantes

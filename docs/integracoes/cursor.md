@@ -13,6 +13,65 @@ O Cursor é o **agente de execução de código estrutural e de rotina** no ecos
 
 ---
 
+## 1b. Estado real da conta (conferido em 2026-10-29)
+1. **Conta e painel.** Gabriel Silva, plano **Super**. O painel do Cursor agora é o mesmo do Grok: `grok.com/dashboard`, com Cloud Agents, API keys, Integrations, Usage e Billing. O Cursor faz parte da conta xAI.
+2. **Chave.** `CURSOR_API_KEY`, nome `sintetica-painel-cloud-agents`, tipo **Cursor**, permissões todas, **sem expiração**, criada em API keys. O valor fica em `~/.sintetica/painel-prod.env`, no `.env.grok` (e nos `.env.<slug>` da frota) e nos segredos do Fly (`sintetica-painel`). A mesma tela cria a chave **Grok API** (`xai-…`, inferência dos modelos Grok), que é outra coisa.
+3. **O que a chave faz (API v1, `https://api.cursor.com`, `Authorization: Bearer`).** Respondem 200:
+   - `GET /v1/me` (dono da chave);
+   - `GET /v1/models` (47 modelos: `default`/Auto, `grok-4.7`, `composer-2.5`, `claude-opus-5-5`, `claude-sonnet-5-5`, `gpt-5.6-*`, `gemini-*` e outros);
+   - `GET /v1/repositories`;
+   - `GET /v1/agents`.
+
+   Respondem 403 com esta chave: a API v0 (`/v0/models`, `/v0/repositories`, que pede chave de serviço) e `/v1/secrets` (que pede chave pessoal ou de conta de serviço, não `grok_`).
+4. **Repositórios e GitHub.** A integração do GitHub está ligada nas duas contas (`gabrielsilva-sintetica` e `gabrielsilva-aureacustodia`) e a chave vê 10 repositórios: `sintetica`, `iocus`, `k2con`, `veluna`, `veluna-plataforma`, `zombee-plataforma`, `maquina_de_vendas`, `aprendizado-frontend`, `AureaCustodiaMVP` (nas duas contas). **Não existe chave por repositório:** o Cloud Agent recebe a URL do repositório no `repos[].url` e o acesso vem da integração. Repositório novo entra quando o app do Cursor no GitHub tem acesso a ele.
+5. **Como a máquina funciona.** Cada Cloud Agent sobe uma VM temporária do Cursor. Ela clona o repositório na `startingRef`, trabalha numa branch própria (`autoCreatePR` abre PR) e some no fim, como o Colab.
+   - Continuar a conversa: `POST /v1/agents/{id}/runs`.
+   - Parar: `.../runs/{runId}/cancel`.
+   - Acompanhar: `GET /v1/agents/{id}/runs/{runId}` ou o `stream` (SSE).
+   - **Environments** (Cloud Agents → Environments → "Create Cloud Environment"): uma configuração reutilizável por repositório, com dependências instaladas e snapshot, para a VM já nascer pronta.
+   - **Self-hosted / Personal machines:** os agentes podem rodar numa máquina nossa (`agent worker start` no Cursor CLI). A máquina do Grok poderia ser essa máquina.
+6. **Privacidade: resolvido em 2026-10-30.** A conta passou a **"Privacy Mode (no training)"** (OK do Gabriel; INFRA-T1-002). Antes, a tela mostrava "Share Data" e a API respondia "Privacy Mode (Legacy)".
+   - Onde fica: `grok.com/dashboard` → menu da conta → Settings → Privacy → Edit. A troca pede para digitar "Privacy Mode".
+   - Depois da troca, `POST /v1/agents` responde 201. O `GET /v1/environments` continua respondendo o erro antigo de "Legacy" (defeito do Cursor nesse endpoint; nada a fazer do nosso lado).
+7. **Custo.** O plano Super tem uso semanal incluído; depois dele, a conta usa os créditos (US$ 27,32 em 29/10) e, com auto top-up, compra mais.
+   - O **limite mensal de uso adicional** está "Not set" (Overview → Edit).
+   - Sem limite, Cloud Agents em volume podem cobrar além do plano. Vale o Gabriel definir um teto.
+8. **Origin (Early Beta), testado em 2026-10-30.** O Origin é o *git forge* do Cursor: hospeda repositórios, espelha do GitHub, tem PR e revisão no navegador (`cursor.com/codebase`, documentação em `cursor.com/docs/origin`). **Não é um executor de código**: quem trabalha continua sendo o agente (Cloud Agent ou CLI).
+   - Ativado pelo bot "Testes da frota", pelo navegador e com o pedido do Gabriel. O codebase name é **`sintetica`**, definitivo durante o beta.
+   - `sintetica/sintetica` é espelho do GitHub (o GitHub continua a fonte da verdade).
+   - Endereços: `https://origin.cursor.com/sintetica/sintetica.git` e `git@origin.cursor.com:sintetica/sintetica.git`.
+   - Login: CLI `origin` com `origin auth login` (navegador) ou token. O `git clone` HTTPS sem credential helper falha ("could not read Username"). Antes da ativação, o `git ls-remote` respondia 403.
+   - Clone medido: **Origin 16,1 s contra GitHub 7,8 s** (o Origin foi mais lento).
+   - O seletor de repositórios dos Cloud Agents só lista os do GitHub, e Cloud Agent no Origin não pôde ser testado por causa do incidente.
+   - **Conclusão (revista com o Gabriel, 2026-10-30): o Origin vira uma frente, a de navegador para tarefas pontuais de repositório.**
+     - A página de cada repositório (`cursor.com/codebase/sintetica/<repo>`) tem a barra "Ask Cursor to build, fix, explore": um agente já preso àquele repositório, sem clonar nada nem configurar máquina.
+     - **Como abrir o chat (rodada 8, 30/10 à tarde):**
+       - o botão "Ask Cursor" e o Ctrl+I saíram da página do repositório;
+       - o chat agora sai do **"New Chat" da lateral do Origin**, que abre `cursor.com/agents` com `sintetica/main` já escolhido;
+       - antes, pela manhã, o Gabriel tinha achado o botão escondido; se ele voltar, também serve.
+     - Serve para limpeza de repositório, pesquisa no código, reorganização de pastas, merge e revisão de PR.
+     - Quem opera é o bot de tarefa, pelo navegador logado no Cursor. O agente é registrado na frota com `--tipo cursor_cloud` e `--ref` = link do agente.
+     - Não substitui o GitHub como fonte (o repositório no Origin é espelho, e o clone foi mais lento).
+     - **Testado na rodada 8:** "Pastas raiz do repositório" (`bc-b092dde3…`) terminou em 35 s e listou as 15 pastas da raiz, sem branch nem PR. É um Cloud Agent, então segue o estado dos Cloud Agents em `status.x.ai`.
+
+## 1c. Testes da frota (2026-10-30): como pôr um agente do Cursor para trabalhar
+Tudo disparado por bot de tarefa criado pelo Task Giver (`painel-a2a-testes-frota`), com registro na frota e conferência pelo `git fetch` + worktree da branch do agente. MD: `docs/diario/execucoes/T1-testes-frota-cursor-vms--MD_EXECUCAO.md`.
+
+| Caminho | Como | Resultado |
+|---|---|---|
+| A. API v1 | `POST /v1/agents` com `CURSOR_API_KEY` | durante o incidente (manhã de 30/10): agente criado, run em `ERROR` em ~15 s. **Rodada 8, sem incidente: funcionou**, "Teste frota rodada 8 API" `FINISHED` em 41 s, branch `cursor/teste-frota-rodada-8-api-1558` conferida, sem PR (`autoCreatePR: false`) |
+| B. Navegador | o bot, logado no Cursor, abre `cursor.com/agents` e inicia o agente pela tela | durante o incidente: o mesmo `ERROR`. **Rodada 8: funcionou**, `FINISHED` em 58 s, branch `cursor/teste-frota-rodada8-navegador-a62b` conferida. **Pela tela, o Cloud Agent sempre abre PR para a main** (PR #2 na rodada 8 e PR #3 na rodada 9; a opção "Create PRs" saiu da tela): feche o PR depois de conferir a branch, ou use a API |
+| C. CLI local | `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"` numa worktree da máquina do Grok (CLI `agent 2026.10.22`, instalada pelo Grok Machine) | **funcionou**: branch `cursor/teste-frota-cli`, commit `5e9624c`, push feito pelo próprio agente, ~5 min 37 s; conferido por worktree |
+
+- A falha de A e B pela manhã foi do Cursor: incidente oficial **"Cloud Agent Degradation"** em `status.x.ai`, de 29/10 à noite até a tarde de 30/10. O caminho de disparo não mudava nada. Sem incidente, os três funcionam.
+- Regra para a frota:
+  - **A (API) é o padrão**: dá id, estado e acompanhamento, e não abre PR sozinho.
+  - **C (CLI local)** é o caminho quando `status.x.ai` mostrar incidente nos Cloud Agents: não depende deles. Roda na máquina do Grok, numa worktree por tarefa, e o agente faz push da branch.
+  - B (navegador) é a reserva quando a API recusar autenticação (o `/v1/me` e o follow-up chegaram a responder 503 "Service token authorization is unavailable").
+- Armadilha da CLI: depois do login do Origin, a máquina tem `CURSOR_AUTH_TOKEN`, que vale só para o Origin (`[permission_denied] This session token is scoped to Origin CLI usage`). Rode o `agent` com `env -u CURSOR_AUTH_TOKEN` para ele usar a `CURSOR_API_KEY`.
+- A API v1 não aceita nome de branch: o Cursor cria `cursor/<nome>-<sufixo>`, e o nome vem no `git.branches` do run.
+- Em todos, o trabalho volta pelo GitHub: o agente faz push numa branch `cursor/…`, e quem continua faz `git fetch origin` e abre uma worktree dessa branch.
+
 ## 2. As Duas Vias de Execução
 
 Conforme as especificações de B5 e a pesquisa técnica na documentação oficial do Cursor, o sistema implementa uma arquitetura dual:
@@ -24,7 +83,7 @@ Conforme as especificações de B5 e a pesquisa técnica na documentação ofici
   - Endpoint de criação: `POST /v1/agents` com payload contendo `prompt.text`, `repos` (url e `startingRef`), `autoCreatePR: true` e `workOnCurrentBranch: false`.
   - Acompanhamento: `GET /v1/agents/{id}/runs/{runId}` (estados: `CREATING`, `RUNNING`, `FINISHED`, `FAILED`) ou Server-Sent Events (SSE) em `GET /v1/agents/{id}/runs/{runId}/stream`.
   - CLI Oficial: binário `agent` / `cursor-agent` (`irm 'https://cursor.com/install?win32=true' | iex` ou curl no Linux/WSL), com suporte a modo não-interativo: `agent -p "<prompt>"`.
-- **Status da Via A:** `[NÃO CONFIRMADO]` se a assinatura atual da conta da Sintetica possui geração de API Key habilitada no painel web do Cursor (geralmente liberada em planos pagos/Business ou com add-on de Cloud Agents). O código do adaptador (`adapter-cloud-api.js`) já está 100% implementado e testado.
+- **Status da Via A (2026-10-29): CONFIRMADA.** Chave criada e funcionando (seção 1b). Única pendência para disparar Cloud Agents: o modo de privacidade da conta (seção 1b, item 6).
 
 ### Via B: Cursor App Operado pelo Grok Bot (Presumida / Padrão Operacional)
 - **Funcionamento:** O Cursor Desktop está instalado no computador cloud persistente do Grok Bot. O Grok Bot recebe o comando `delegate_cursor`, valida o packet, gera o prompt formatado em `agentes/cursor/tmp/`, alimenta a sessão do Cursor na worktree da branch isolada, acompanha a cada 5 minutos emitindo eventos `cursor_run`, e valida o aceite no encerramento.
@@ -34,27 +93,22 @@ Conforme as especificações de B5 e a pesquisa técnica na documentação ofici
 
 ## 3. Variáveis de Ambiente (Env Table)
 
-> **Regra viva de segurança:** Apenas nomes de variáveis, nunca valores ou chaves reais.
+> Os valores ficam no cofre do painel (`painel.acessos`, `a2a acesso`) e nos `.env`; aqui vão os nomes das variáveis.
 
 | Variável | Obrigatória | Onde Fica | Descrição |
 |---|---|---|---|
 | `CURSOR_API_KEY` | Opcional (Via A) | Supabase Vault / `connections` | Chave de API para chamadas na Cloud Agents API (`api.cursor.com`) |
 | `CURSOR_API_URL` | Opcional (Via A) | `.env` / runtime | URL base da API do Cursor (padrão: `https://api.cursor.com`) |
+| `CURSOR_AUTH_TOKEN` | Não usar no agente | máquina do Grok (criada pelo login do Origin) | Token de sessão do Origin; só vale para a CLI `origin`. Rodar o `agent` com `env -u CURSOR_AUTH_TOKEN` |
 | `A2A_SUPABASE_URL` | Sim (Eventos) | Ambiente / `~/.a2a/env` | URL do projeto Supabase para ingestão de eventos |
 | `A2A_SUPABASE_KEY` | Sim (Eventos) | Ambiente / `~/.a2a/env` | Chave de serviço autenticada do Supabase |
 
 ---
 
-## 4. Invariantes de Segurança e Isolamento
+## 4. Branch e merge
 
-1. **Nunca Commitar na Branch Main:**
-   O Cursor trabalha estritamente em branch de trabalho dedicada (`feat/...`, `fix/...`) ou em branch isolada criada pelo Cloud Agent (`cursor/...`). O código resultante **só entra na main pelo agente de merge**.
-2. **Proibição de Segredos:**
-   Nunca passe segredos, chaves de API, credenciais ou tokens no prompt de delegação. O validador do packet recusa qualquer packet com indícios de segredos.
-3. **Escopo Estrito de Arquivos:**
-   O Cursor deve respeitar fielmente a lista `touch`. A raiz do repositório, documentação central (`processo/`) e contratos (`painel/contratos/`) são estritamente proibidos (`do_not_touch`).
-4. **Aceite Mecânico Obrigatório:**
-   Nenhum Task Packet é marcado como `packet_completed` sem que 100% das checagens automatizadas de `acceptance` (`command`, `file_exists`, `grep`) passem com retorno de sucesso (código 0).
+- O Cursor trabalha em branch própria (`feat/...`, `fix/...` ou a `cursor/...` do Cloud Agent). O código entra na main pelo agente de merge (processo, B1 e B5).
+- `touch`, `do_not_touch` e `acceptance` são opcionais: ajudam, nunca travam (decisão do Gabriel, 2026-10-28).
 
 ---
 

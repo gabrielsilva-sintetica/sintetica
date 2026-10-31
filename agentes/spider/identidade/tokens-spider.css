@@ -1,0 +1,16 @@
+/* Tokens do Spider (PROPOSTA, ainda não aplicada ao design system; aplicar em packages/ui/src/styles/tokens.css só depois da aprovação).
+   Cor própria: prata-aço frio, a única dessaturada e fria da galáxia. Não colide com:
+   roxo do Vega (--accent-glow #a855f7), cobre do Edwin (--warm #c9a38a), verde de sucesso (--ok #34d399),
+   verde-água (#5eead4) e azul-céu (#38bdf8) já usados nas estações e drones. */
+:root {
+  --spider: #aeb9ca;          /* identidade: prata-aço */
+  --spider-hi: #eaf3ff;       /* fios de luz, lentes, núcleo */
+  --spider-lo: #6b7789;       /* sombras do metal, pernas ao fundo */
+  --spider-ink: #11151c;      /* fundo do cartão do Spider */
+  --spider-a12: rgba(174, 185, 202, 0.12);
+  --spider-a30: rgba(174, 185, 202, 0.3);
+  --spider-a55: rgba(234, 243, 255, 0.55);   /* brilho do fio */
+  --spider-solda: #ffcf70;    /* faíscas, só durante o conserto */
+  --spider-alerta: var(--danger, #f87171);   /* alerta usa o vermelho do sistema */
+  --spider-fio-largura: 1.2px; /* espessura base do fio; sobe com a contagem de mensagens */
+}

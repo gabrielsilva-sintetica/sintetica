@@ -18,10 +18,24 @@ function titulo(dir) {
   return "";
 }
 
+// Onde o Vega e o Distilla mais trabalham, o índice desce um nível a mais (pastas de tela, componentes, kits).
+const FUNDAS = [
+  ["apps/painel/features/", 4],
+  ["apps/painel/components/", 4],
+  ["apps/painel/public/painel/", 5],
+  ["packages/ui/src/", 5],
+  ["apps/painel/", 3],
+  ["packages/vega/", 3],
+  ["services/agente/", 3],
+  ["services/painel-api/", 3],
+  ["agentes/distilla/", 3],
+  ["agentes/grokbot/", 3],
+];
 const grupos = new Map();
 for (const f of arquivos) {
   const partes = f.split("/");
-  const chave = partes.length === 1 ? "(raiz)" : partes.length === 2 ? partes[0] : `${partes[0]}/${partes[1]}`;
+  const niveis = FUNDAS.find(([p]) => f.startsWith(p))?.[1] ?? 2;
+  const chave = partes.length === 1 ? "(raiz)" : partes.length === 2 ? partes[0] : partes.slice(0, Math.min(niveis, partes.length - 1)).join("/");
   grupos.set(chave, (grupos.get(chave) ?? 0) + 1);
 }
 const profundas = ["apps", "packages", "services", "crates", "agentes", "docs", "painel", "processo", "contexto", "a2a", "continuidade", "supabase", "infra"];

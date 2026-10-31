@@ -1669,6 +1669,75 @@ async fn despacho_pela_interface_gera_comando_valido_no_schema_03() {
     assert_eq!(r.status(), StatusCode::CONFLICT, "só despacha rascunho");
 }
 
+#[tokio::test]
+async fn botoes_mandam_packet_para_o_cursor_e_para_o_colab() {
+    let api = iniciar().await;
+    let s = sufixo();
+    let p = format!("proj-{s}");
+    api.projeto(&p).await;
+    let mandar = |code: String, para: &'static str| {
+        let http = api.http.clone();
+        let base = api.base.clone();
+        async move {
+            corpo(
+                http.post(format!("{base}/v1/painel/packets/{code}/send"))
+                    .json(&json!({ "to": para }))
+                    .send()
+                    .await
+                    .unwrap(),
+            )
+            .await
+        }
+    };
+
+    // Rascunho de outra ferramenta vai para o Cursor: o clique escolhe o destino.
+    let code = api.rascunho(&p, "antigravity").await;
+    let (st, b) = mandar(code.clone(), "cursor").await;
+    assert_eq!(st, StatusCode::OK, "{b}");
+    let doc = comando_valido(&api, Uuid::parse_str(b["command_id"].as_str().unwrap()).unwrap()).await;
+    assert_eq!(doc["kind"], "delegate_cursor");
+    assert_eq!(doc["payload"], json!({ "packet_code": code }));
+    assert_eq!(doc["target"]["tool"], "cursor_cloud");
+
+    // Já despachado e ainda não pego: pode ir também para o Colab.
+    let (st, b) = mandar(code.clone(), "colab").await;
+    assert_eq!(st, StatusCode::OK, "{b}");
+    let doc = comando_valido(&api, Uuid::parse_str(b["command_id"].as_str().unwrap()).unwrap()).await;
+    assert_eq!(doc["kind"], "start_task");
+    assert_eq!(doc["target"]["tool"], "colab");
+    assert_eq!(doc["payload"]["packet_code"], json!(code));
+
+    // Claude Code: start_task com a nota; o último envio do packet é o que os botões acompanham.
+    let (st, b) = mandar(code.clone(), "claude").await;
+    assert_eq!(st, StatusCode::OK, "{b}");
+    let id = Uuid::parse_str(b["command_id"].as_str().unwrap()).unwrap();
+    let doc = comando_valido(&api, id).await;
+    assert_eq!(doc["kind"], "start_task");
+    assert_eq!(doc["target"]["tool"], "claude_code");
+    sqlx::query("UPDATE painel.commands SET status = 'failed', finished_at = now(), result = '{\"error\":\"sem Claude no box\"}' WHERE id = $1")
+        .bind(id)
+        .execute(&api.pool)
+        .await
+        .unwrap();
+    let (st, ultimo) = corpo(
+        api.http
+            .get(format!("{}/v1/painel/packets/{code}/command", api.base))
+            .send()
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    assert_eq!(ultimo["command"]["id"], json!(id));
+    assert_eq!(ultimo["command"]["tool"], "claude_code");
+    assert_eq!(ultimo["command"]["status"], "failed");
+    assert_eq!(ultimo["command"]["error"], "sem Claude no box");
+    assert_eq!(ultimo["command"]["packet_status"], "dispatched");
+
+    let (st, _) = mandar(code, "github").await;
+    assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY);
+}
+
 #[test]
 fn o_schema_03_recusa_comando_fora_do_contrato() {
     // Prova de que `validar_json_comando` não é vacuoso: payload com campo a mais e ferramenta inventada falham.
@@ -1683,7 +1752,7 @@ fn o_schema_03_recusa_comando_fora_do_contrato() {
         "project não pertence ao payload de run_colab_job"
     );
     let mut ferramenta = base.clone();
-    ferramenta["target"]["tool"] = json!("grok_bot");
+    ferramenta["target"]["tool"] = json!("telegrafo");
     assert!(validar_json_comando(&ferramenta).is_err());
     let mut vazio = base;
     vazio["kind"] = json!("send_message");

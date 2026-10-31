@@ -6,8 +6,19 @@ import type { Logger } from "./log.ts";
 import { ArmazemDeConversas } from "./threads.ts";
 import { PainelApiHttp } from "./painel/client.ts";
 import { criarServidor } from "./server.ts";
+import type { Conhecimento } from "./distilla/base.ts";
+import type { RenovadorDeCache } from "./cache.ts";
+import type { MemoriaPort } from "./memoria.ts";
 
-export function montarServidor(o: { config: Config; base: string; claude: ClaudePort; log: Logger }): http.Server {
+export function montarServidor(o: {
+  config: Config;
+  base: string;
+  claude: ClaudePort;
+  log: Logger;
+  distilla?: { base: string; conhecimento: Conhecimento } | undefined;
+  renovador?: RenovadorDeCache | undefined;
+  memoria?: MemoriaPort | undefined;
+}): http.Server {
   return criarServidor({
     claude: o.claude,
     config: o.config,
@@ -15,6 +26,9 @@ export function montarServidor(o: { config: Config; base: string; claude: Claude
     log: o.log,
     threads: new ArmazemDeConversas(),
     agora: () => new Date(),
+    distilla: o.distilla,
+    renovador: o.renovador,
+    memoria: o.memoria,
     painelPara: (sessionId) => new PainelApiHttp({ baseUrl: o.config.painelApiUrl, internalKey: o.config.painelInternalKey, sessionId }),
   });
 }

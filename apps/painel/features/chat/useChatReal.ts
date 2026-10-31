@@ -13,9 +13,11 @@ import {
   lerConversa,
   lerPacket,
   listarConversas,
+  mensagemDoProjeto,
 } from './lib/chat-api';
 import { ATIVIDADE_VAZIA, codigoDePacketDe, detalheDaAcao, novoTurno, reduzirTurno, statusDaConfirmacao, type EventoChat, type Turno } from './lib/eventos';
 import { executarTurno, servidorGravouSoOUsuario, servidorJaGravou } from './lib/turno';
+import type { ExtrasDaMensagem } from './lib/anexos';
 
 interface Antes {
   textoEnviado?: string;
@@ -47,8 +49,13 @@ function usoInicial(gasto: number, ceilingUsd = 0): UsageMetrics {
   };
 }
 
-export function useChatReal() {
+export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string | undefined } = {}) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
+  // Conversas e nomes de projeto lidos dentro dos callbacks sem recriá-los.
+  const threadsRef = useRef<ChatThread[]>([]);
+  threadsRef.current = threads;
+  const nomeDoProjetoRef = useRef(opcoes.nomeDoProjeto);
+  nomeDoProjetoRef.current = opcoes.nomeDoProjeto;
   const [conversas, setConversas] = useState<Carga>({ estado: 'carregando', erro: null });
   const [ativaId, setAtivaId] = useState<string | null>(null);
   const [mensagens, setMensagens] = useState<Record<string, ChatMessage[]>>({});
@@ -178,11 +185,11 @@ export function useChatReal() {
     };
   }, [carregarConversas, selecionar]);
 
-  const novaConversa = useCallback((): Promise<string | null> => {
+  const novaConversa = useCallback((projeto?: string): Promise<string | null> => {
     if (criando.current) return criando.current;
     const trabalho = (async (): Promise<string | null> => {
       try {
-        const t = await criarConversa();
+        const t = { ...(await criarConversa(undefined, projeto)), ...(projeto ? { project: projeto } : {}) };
         if (!vivo.current) return null;
         setThreads((prev) => [t, ...prev.filter((x) => x.id !== t.id)]);
         atualizarMensagens(t.id, () => []);
@@ -192,7 +199,7 @@ export function useChatReal() {
         setAviso(null);
         return t.id;
       } catch (err) {
-        setAviso({ tipo: 'erro', texto: `Não consegui criar a conversa: ${mensagemDeErro(err)}`, tentarDeNovo: () => void novaConversa() });
+        setAviso({ tipo: 'erro', texto: `Não consegui criar a conversa: ${mensagemDeErro(err)}`, tentarDeNovo: () => void novaConversa(projeto) });
         return null;
       } finally {
         criando.current = null;
@@ -234,6 +241,29 @@ export function useChatReal() {
         });
         return false;
       }
+      if (motivo === 'queda' && !servidorJaGravou(ultima.messages, antes)) {
+        // O servidor só gravou o pedido: o turno segue lá (o proxy da Vercel corta o ao vivo em 5 min; um polimento do
+        // Distilla passa disso). A tela mantém o que já se viu (execuções, cartão do Distilla) e acompanha até a resposta.
+        setAviso({ tipo: 'info', texto: 'A transmissão ao vivo caiu, mas o Vega segue trabalhando no servidor. A resposta aparece aqui quando terminar.' });
+        void (async () => {
+          for (let i = 0; i < 150 && vivo.current; i += 1) {
+            await esperar(8000);
+            try {
+              const c = await lerConversa(id);
+              if (!vivo.current) return;
+              if (servidorJaGravou(c.messages, antes)) {
+                aplicarServidor(id, c);
+                setAviso({ tipo: 'info', texto: 'O Vega terminou: a resposta chegou do servidor.' });
+                void carregarConversas(true);
+                return;
+              }
+            } catch {
+              /* a API pode estar voltando: tenta de novo */
+            }
+          }
+        })();
+        return true;
+      }
       aplicarServidor(id, ultima);
       setAviso({
         tipo: 'info',
@@ -244,7 +274,7 @@ export function useChatReal() {
       });
       return true;
     },
-    [aplicarServidor],
+    [aplicarServidor, carregarConversas],
   );
 
   // ------------------------------------------------------------ turno (mensagem ou continuação depois do clique)
@@ -267,7 +297,7 @@ export function useChatReal() {
       const publicarAtividade = (t: Turno, pensando: boolean) =>
         setAtividades((prev) => ({
           ...prev,
-          [id]: { layer: t.layer, model: t.model, effort: t.effort, delegated: t.delegated, pensando, tools: t.tools, roteamento: t.roteamento },
+          [id]: { layer: t.layer, model: t.model, effort: t.effort, delegated: t.delegated, pensando, tools: t.tools, subagentes: t.subagentes, roteamento: t.roteamento },
         }));
       publicarAtividade(turno, true);
 
@@ -278,6 +308,7 @@ export function useChatReal() {
           content: t.texto,
           layer: t.layerDoTexto,
           toolCalls: t.tools,
+          subagentes: t.subagentes,
           confirmation: t.confirmacao ?? m.confirmation,
         }));
         publicarAtividade(t, !t.fim && !t.erro);
@@ -307,7 +338,7 @@ export function useChatReal() {
       if (!vivo.current) return;
 
       const removerEmBranco = (l: ChatMessage[]) =>
-        l.filter((m) => !(m.id === asstId && m.content.trim() === '' && !m.confirmation && !(m.toolCalls && m.toolCalls.length) && m.status !== 'error'));
+        l.filter((m) => !(m.id === asstId && m.content.trim() === '' && !m.confirmation && !(m.toolCalls && m.toolCalls.length) && !(m.subagentes && m.subagentes.length) && m.status !== 'error'));
 
       switch (desfecho.tipo) {
         case 'concluido': {
@@ -357,8 +388,10 @@ export function useChatReal() {
 
   // ------------------------------------------------------------ ações da tela
   const enviar = useCallback(
-    async (texto: string) => {
-      const limpo = texto.trim();
+    async (texto: string, extras?: ExtrasDaMensagem) => {
+      const anexos = extras?.anexos ?? [];
+      // só anexo: o pedido vira "veja o anexo" (o mesmo texto que a painel-api grava, para a recuperação achar)
+      const limpo = texto.trim() || (anexos.length === 1 ? 'Veja o anexo.' : anexos.length ? 'Veja os anexos.' : '');
       if (!limpo) return;
       setAviso(null);
       if (criando.current) await criando.current; // "Nova Conversa" acabou de ser clicada: usa a conversa que ela cria
@@ -378,14 +411,17 @@ export function useChatReal() {
       const threadId = id;
       atualizarMensagens(threadId, (l) => [
         ...l,
-        { id: usuarioMsgId, role: 'user', content: limpo, timestamp: agora(), status: 'done' },
+        { id: usuarioMsgId, role: 'user', content: limpo, timestamp: agora(), status: 'done', ...(anexos.length ? { anexos } : {}) },
       ]);
-      await rodarTurno(threadId, (sinal) => enviarMensagem(threadId, limpo, sinal), {
+      // Conversa de projeto: o pedido vai com o projeto como contexto (na tela aparece só o pedido).
+      const projeto = threadsRef.current.find((t) => t.id === threadId)?.project;
+      const paraOVega = projeto ? mensagemDoProjeto(limpo, { slug: projeto, nome: nomeDoProjetoRef.current?.(projeto) }) : limpo;
+      await rodarTurno(threadId, (sinal) => enviarMensagem(threadId, paraOVega, sinal, 'chat', extras), {
         antes,
         usuarioMsgId,
         reenviar: () => {
           atualizarMensagens(threadId, (l) => l.filter((m) => m.id !== usuarioMsgId));
-          void enviar(limpo);
+          void enviar(limpo, extras);
         },
       });
     },
@@ -440,7 +476,7 @@ export function useChatReal() {
       if (ativaRef.current) void carregarHistorico(ativaRef.current);
     },
     selecionar,
-    novaConversa: () => void novaConversa(),
+    novaConversa: (projeto?: string) => void novaConversa(projeto),
     enviar,
     aprovar: (actionId: string) => decidir(actionId, 'approve'),
     recusar: (actionId: string) => decidir(actionId, 'reject'),

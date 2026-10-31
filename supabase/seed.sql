@@ -5,7 +5,7 @@ set search_path = painel, public;
 insert into painel.projects (slug, name, kind, summary) values
   ('painel-a2a',           'Painel A2A',           'internal', 'Painel de controle da estrutura multi-agêntica da Sintetica.'),
   ('veluna',               'Veluna',               'product',  'Produto da Sintetica. [CONFIRMAR] descrição e estado.'),
-  ('aprendizado-frontend', 'Aprendizado de front', 'internal', 'Estudo e referência de front-end da Sintetica. [CONFIRMAR] descrição.'),
+  ('aprendizado-frontend', 'Distilla', 'internal', 'Distilla: subagente de front-end do Vega (design, geração de mídia e componentes), com a base de conhecimento do repositório aprendizado-frontend.'),
   ('sintetica-site',       'Site da Sintetica',    'internal', 'Site institucional da Sintetica. [CONFIRMAR] descrição.')
 on conflict do nothing;
 

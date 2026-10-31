@@ -1,0 +1,259 @@
+// Trilha da plataforma (pedido do Gabriel, 2026-10-30): o futuro de um mundo de videogame no meio do espaço. Várias
+// trilhas geradas no Gemini (Lyria RealTime, scripts/pecas/musica_lyria.py) se revezam em toda a plataforma com
+// transição suave; na Galáxia (/) toca o tema próprio dela. Liga sozinha no primeiro gesto (o navegador não deixa antes),
+// com liga e desliga, próxima e volume guardados no aparelho. Os efeitos sonoros seguem em lib/sons.ts.
+// Nunca repete uma faixa em menos de 4 horas no mesmo aparelho (Gabriel, 2026-10-30): além das cinco primeiras, as
+// faixas geradas em lote (scripts/pecas/musica_em_lote.py, no Supabase Storage, lista em lib/trilhas-geradas.json)
+// somam mais de 4 horas, e o histórico do que tocou fica no aparelho.
+import geradas from './trilhas-geradas.json';
+
+export interface Faixa {
+  id: string;
+  nome: string;
+  arquivo: string;
+}
+
+const P = '/painel/som';
+export const TRILHAS: Faixa[] = [
+  { id: 'cantina', nome: 'Cantina da nave', arquivo: `${P}/cantina.m4a` },
+  { id: 'hangar', nome: 'Hangar lo-fi', arquivo: `${P}/hangar.m4a` },
+  { id: 'hiperespaco', nome: 'Cruzeiro no hiperespaço', arquivo: `${P}/hiperespaco.m4a` },
+  { id: 'ponte', nome: 'Ponte no turno da noite', arquivo: `${P}/ponte.m4a` },
+  { id: 'fliperama', nome: 'Fliperama orbital', arquivo: `${P}/fliperama.m4a` },
+  ...(geradas as { id: string; nome: string; url: string }[]).map((g) => ({ id: g.id, nome: g.nome, arquivo: g.url })),
+];
+
+/** Janela em que uma faixa não volta a tocar. */
+export const JANELA_SEM_REPETIR_MS = 4 * 60 * 60 * 1000;
+const CHAVE_DO_HISTORICO = 'sintetica:musica:tocadas';
+export const TEMA_DA_GALAXIA: Faixa = { id: 'galaxia', nome: 'Tema da galáxia', arquivo: `${P}/galaxia.m4a` };
+
+export type Cena = 'plataforma' | 'galaxia';
+
+const CHAVE = 'sintetica:musica';
+const CHAVE_DO_VOLUME = 'sintetica:musica:volume';
+const TRANSICAO_MS = 3500;
+export const EVENTO = 'sintetica:musica-mudou';
+
+export function musicaLigada(): boolean {
+  try {
+    return localStorage.getItem(CHAVE) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+export function volumeDaMusica(): number {
+  try {
+    const v = localStorage.getItem(CHAVE_DO_VOLUME);
+    return v === null ? 0.32 : Math.max(0, Math.min(1, Number(v) || 0));
+  } catch {
+    return 0.32;
+  }
+}
+
+/**
+ * A próxima faixa: sorteada entre as que não tocaram nas últimas 4 horas (nem a que acabou); se todas tocaram (só com
+ * menos de 4 horas de música), a que tocou há mais tempo.
+ */
+export function escolherProxima(
+  historico: Record<string, number>,
+  atual: string | null,
+  agora: number = Date.now(),
+  sortear: () => number = Math.random,
+  faixas: readonly Faixa[] = TRILHAS,
+): string {
+  const candidatas = faixas.filter((f) => f.id !== atual);
+  const livres = candidatas.filter((f) => {
+    const quando = historico[f.id];
+    return quando === undefined || agora - quando >= JANELA_SEM_REPETIR_MS;
+  });
+  if (livres.length) return livres[Math.floor(sortear() * livres.length)]!.id;
+  return [...candidatas].sort((a, b) => (historico[a.id] ?? 0) - (historico[b.id] ?? 0))[0]!.id;
+}
+
+function lerHistorico(): Record<string, number> {
+  try {
+    const h = JSON.parse(localStorage.getItem(CHAVE_DO_HISTORICO) ?? '{}') as Record<string, number>;
+    return h && typeof h === 'object' ? h : {};
+  } catch {
+    return {};
+  }
+}
+
+function anotarNoHistorico(id: string, agora: number = Date.now()): void {
+  try {
+    const h = lerHistorico();
+    h[id] = agora;
+    // guarda só o que ainda conta (a janela das 4 horas)
+    for (const k of Object.keys(h)) if (agora - h[k]! > JANELA_SEM_REPETIR_MS) delete h[k];
+    localStorage.setItem(CHAVE_DO_HISTORICO, JSON.stringify(h));
+  } catch {
+    // vale só nesta tela
+  }
+}
+
+class Trilha {
+  private tocando: HTMLAudioElement | null = null;
+  private faixa: Faixa | null = null;
+  private cena: Cena = 'plataforma';
+  private liberada = false;
+  /** o rádio da galáxia está falando: a música desce para um terço */
+  private abafada = false;
+
+  private alvo(): number {
+    return volumeDaMusica() * (this.abafada ? 0.3 : 1);
+  }
+
+  /** Abaixa (ou devolve) a música enquanto o rádio de um corpo da galáxia fala. */
+  abafar(sim: boolean): void {
+    if (sim === this.abafada) return;
+    this.abafada = sim;
+    const a = this.tocando;
+    if (!a) return;
+    const de = a.volume;
+    const para = this.alvo();
+    const inicio = performance.now();
+    const passo = () => {
+      if (this.tocando !== a) return;
+      const k = Math.min(1, (performance.now() - inicio) / 600);
+      a.volume = de + (para - de) * k;
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
+
+  estado(): { ligada: boolean; faixa: Faixa | null; volume: number; tocando: boolean } {
+    return { ligada: musicaLigada(), faixa: this.faixa, volume: volumeDaMusica(), tocando: !!this.tocando && !this.tocando.paused };
+  }
+
+  /** O primeiro gesto libera o áudio no navegador. */
+  liberar(): void {
+    if (this.liberada) return;
+    this.liberada = true;
+    this.aplicar();
+  }
+
+  definirCena(cena: Cena): void {
+    if (cena === this.cena && this.faixa) return;
+    this.cena = cena;
+    this.aplicar();
+  }
+
+  ligar(ligada: boolean): void {
+    try {
+      localStorage.setItem(CHAVE, ligada ? 'on' : 'off');
+    } catch {
+      // vale só nesta tela
+    }
+    if (ligada) this.aplicar();
+    else {
+      this.desvanecer(this.tocando, () => undefined);
+      this.tocando = null;
+      this.faixa = null;
+    }
+    this.avisar();
+  }
+
+  volume(v: number): void {
+    try {
+      localStorage.setItem(CHAVE_DO_VOLUME, String(Math.max(0, Math.min(1, v))));
+    } catch {
+      // vale só nesta tela
+    }
+    if (this.tocando) this.tocando.volume = this.alvo();
+    this.avisar();
+  }
+
+  proxima(): void {
+    if (this.cena === 'galaxia') return;
+    this.trocarPara(this.sortear());
+  }
+
+  private sortear(): Faixa {
+    const id = escolherProxima(lerHistorico(), this.faixa?.id ?? null);
+    anotarNoHistorico(id);
+    return TRILHAS.find((t) => t.id === id)!;
+  }
+
+  private aplicar(): void {
+    if (!this.liberada || !musicaLigada() || typeof Audio === 'undefined') return;
+    const naGalaxia = this.faixa?.id === TEMA_DA_GALAXIA.id;
+    if (this.cena === 'galaxia') {
+      if (naGalaxia && this.tocando) void this.tocando.play().catch(() => undefined);
+      else this.trocarPara(TEMA_DA_GALAXIA);
+      return;
+    }
+    if (this.tocando && this.faixa && !naGalaxia) {
+      if (this.tocando.paused) void this.tocando.play().catch(() => undefined);
+      return;
+    }
+    this.trocarPara(this.sortear());
+  }
+
+  private trocarPara(faixa: Faixa): void {
+    const antigo = this.tocando;
+    const novo = new Audio(faixa.arquivo);
+    novo.preload = 'auto';
+    novo.loop = this.cena === 'galaxia';
+    novo.volume = 0;
+    novo.addEventListener('ended', () => {
+      if (this.tocando === novo && this.cena === 'plataforma') this.trocarPara(this.sortear());
+    });
+    // a faixa da plataforma passa para a próxima um pouco antes do fim, em transição
+    novo.addEventListener('timeupdate', () => {
+      if (this.cena === 'plataforma' && this.tocando === novo && novo.duration && novo.duration - novo.currentTime < TRANSICAO_MS / 1000) {
+        this.trocarPara(this.sortear());
+      }
+    });
+    this.tocando = novo;
+    this.faixa = faixa;
+    void novo.play().then(
+      () => this.subir(novo),
+      () => undefined,
+    );
+    this.desvanecer(antigo, () => undefined);
+    this.avisar();
+  }
+
+  private subir(a: HTMLAudioElement): void {
+    const alvo = this.alvo();
+    const inicio = performance.now();
+    const passo = () => {
+      if (this.tocando !== a) return;
+      const k = Math.min(1, (performance.now() - inicio) / TRANSICAO_MS);
+      a.volume = alvo * k;
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
+
+  private desvanecer(a: HTMLAudioElement | null, fim: () => void): void {
+    if (!a) return fim();
+    const de = a.volume;
+    const inicio = performance.now();
+    const passo = () => {
+      const k = Math.min(1, (performance.now() - inicio) / TRANSICAO_MS);
+      a.volume = Math.max(0, de * (1 - k));
+      if (k < 1) requestAnimationFrame(passo);
+      else {
+        a.pause();
+        a.src = '';
+        fim();
+      }
+    };
+    requestAnimationFrame(passo);
+  }
+
+  private avisar(): void {
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENTO));
+  }
+}
+
+let unica: Trilha | null = null;
+
+/** A trilha única da plataforma (uma só, seguindo de tela em tela). */
+export function trilha(): Trilha {
+  unica ??= new Trilha();
+  return unica;
+}

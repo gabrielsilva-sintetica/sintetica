@@ -1,5 +1,5 @@
 import React from 'react';
-import { PageHeader } from '@painel/ui';
+import { PageHeader, rotuloDaTela } from '@painel/ui';
 import { ExecutionManager } from '../../../features/execucoes';
 
 export const metadata = {
@@ -10,7 +10,7 @@ export const metadata = {
 export default function ExecucoesPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-lg)' }}>
-      <PageHeader eyebrow="08 / Execuções" title="Execuções e eventos" description="Fluxo ao vivo dos eventos dos agentes, detalhe do progresso de cada execução e veredito da auditoria." />
+      <PageHeader eyebrow={rotuloDaTela('execucoes')} title="Execuções e eventos" description="Fluxo ao vivo dos eventos dos agentes, detalhe do progresso de cada execução e veredito da auditoria." />
 
       <ExecutionManager />
     </div>

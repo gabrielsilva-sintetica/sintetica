@@ -24,7 +24,7 @@ AGENTE_ENV_FILE=<arquivo .env> npm run dev    # sobe o servidor em desenvolvimen
 ```
 Produção: `docker build -f services/agente/Dockerfile -t sintetica-agente .` (contexto = **raiz do repositório**, porque o build lê os MDs da BASE).
 
-## 3. Variáveis de ambiente (só nomes; valores nunca em arquivo)
+## 3. Variáveis de ambiente (só nomes aqui; os valores ficam no cofre do painel e nos `.env`)
 | Variável | Obrigatória | Padrão | Para que serve | Onde vive |
 |---|---|---|---|---|
 | `ANTHROPIC_API_KEY` | sim | — | chave da API do Claude (workspace Painel A2A) | `.env.local` (dev) · `fly secrets` (produção) |
@@ -117,9 +117,13 @@ Todas levam `summary` (frase do botão). Campos opcionais com `?`.
 | Camada | Modelo | Esforço | Onde |
 |---|---|---|---|
 | `scout` | `claude-haiku-5-5` | low | só via `delegar_leitura`; saída estruturada (JSON validado por zod), nunca fala com o usuário |
-| `worker` | `claude-sonnet-5-5` | medium | só via `delegar_leitura`; resposta curta |
-| `manager` | `claude-opus-5-5` | medium (chat) / high (plan) | o chat roda aqui |
-- Sem `temperature`/`top_p`, sem `tool_choice` forçado, sem orçamento de pensamento (o `effort` controla). Pensamento do Opus 5.5 fica ligado.
+| `worker` | `claude-haiku-5-5` | medium | `delegar_leitura`, `ler_por_delegacao` e `delegar_redacao` (documentos, propostas, e-mails, mensagens); resposta pronta para o manager |
+| `manager` | `claude-sonnet-5-5` | high (chat e plan) | o chat roda aqui (desde 2026-10-30; antes era o Opus) |
+| `estrategista` | `claude-opus-5-5` | high | só via `consultar_opus`, para o que é realmente complexo; grava no `llm_usage` como `manager` com `purpose = estrategista` |
+| `distilla` | `claude-opus-5-5` | medium | o laço do Distilla; grava como `manager` com `purpose = distilla` |
+- Sem `temperature`/`top_p`, sem `tool_choice` forçado, sem orçamento de pensamento (o `effort` controla). O pensamento fica ligado.
+- **Cache da BASE entre conversas (corrigido em 2026-10-30):** as ferramentas vêm antes do system no prefixo do cache. A lista é sempre a mesma em toda chamada do manager: o catálogo mais `code_execution`, `web_search` e `web_fetch` (`FERRAMENTAS_DO_SERVIDOR`, `src/anexos.ts`). As opções do composer (web, código) viram o bloco `<opcoes_da_mensagem>` no fim da mensagem do usuário. Antes, ligar a web ou mandar um anexo mudava a lista e cada conversa nova regravava a BASE inteira (~190 mil tokens). Mudar o esforço não mexe no cache da BASE (medido).
+- **Núcleo congelado de ferramentas (2026-10-30, noite):** a lista `NUCLEO_DE_FERRAMENTAS` (`src/tools/nucleo.ts`, as 67 de então) vai inteira; toda ferramenta fora dela vai com `defer_loading: true`, e o Vega acha pela busca (`tool_search_tool_regex`, em `FERRAMENTAS_DO_SERVIDOR`). Medido: ferramenta adiada nova ou com a descrição mudada não entra no prefixo do cache; ferramenta normal nova regrava a BASE. Antes disso, cada deploy de outra sessão que criava ferramenta (Manual, Edwin, propostas...) deixava a próxima conversa fria (~US$ 0,90 no Sonnet). Conferido ao vivo: o Sonnet acha uma ferramenta adiada (`edwin_etapa`) numa chamada só. O renovador ignora as adiadas na impressão digital do prefixo.
 - `system` = [BASE com ponto de cache, PAPEL da camada com ponto de cache]; `tools` fixas e na mesma ordem em toda chamada; um terceiro ponto de cache móvel fica no último bloco da última mensagem (3 de no máximo 4). O estado dinâmico (hora, projetos ativos) vai **na mensagem do usuário**, nunca na BASE.
 - BASE (ordem fixa): `CLAUDE.md`, `processo/01–03`, `contexto/MESTRE_CONTEXTO_SINTETICA.md`, contrato 07 (inclui o roteamento e os rituais). Gerada por `npm run base:build`; o build falha se faltarem as seções 5 e 6 do contrato 07.
 - **Guia do banco na BASE:** depois do contrato 07 entra `services/agente/instrucoes/GUIA_DO_BANCO.md` (como ler e preencher o banco pelas ferramentas que o agente tem, convenções, o que ele não pode fazer e a seção "Ainda não existe" para coleções e buckets). O build da BASE falha se faltarem as seções "O que você não pode fazer" e "Ainda não existe". Referência única do banco: `docs/integracoes/supabase-guia-de-uso.md`.
@@ -165,7 +169,7 @@ Acrescentadas em 2026-10-28 depois da auditoria das branches B e do teste ponta 
 | `gravar_registros` | escrita interna | `POST /v1/interno/collections/records` | grava em coleção; cada registro exige `key` (reenviar atualiza) e a API marca `created_by = panel_agent` e audita |
 | `apagar_registro` | **confirma** | no `approve`: `painel.delete_record` | baixa lógica do registro |
 
-Regras que a API aplica (e o agente confere antes): repositório só da lista `PAINEL_REPOS_PERMITIDOS`; caminho sem `..`, sem barra inicial, sem `.env*` (exceto `.env.example`), chaves, `.git`, `node_modules` e nomes com segredo/senha/credencial; arquivo cujo conteúdo casa com padrão de segredo é **recusado** (e trecho de busca com padrão é omitido); o termo de busca não pode ter `:` porque o GitHub aceitaria `repo:outro/privado` e ampliaria a busca para outros repositórios que o token enxerga.
+Como a API lê repositórios: caminho de `.md` relativo; qualquer repositório que o token alcance (`PAINEL_REPOS_PERMITIDOS`, padrão `*`); sem filtro de segredo (decisão do Gabriel, 2026-10-28). O termo de busca não leva `:`, porque o GitHub leria `repo:` como outro filtro.
 
 **Limites conhecidos:** a busca de código do GitHub indexa o ramo padrão e atrasa depois de um push; `listar_conexoes` mostra o resultado da última verificação feita pelo botão "verificar agora" (a rota agora checa de verdade, ver `docs/integracoes/painel-api.md`), mas o agente ainda não tem uma ferramenta para disparar a verificação; o Drive entrou na F3 (§13).
 
@@ -199,3 +203,23 @@ Cinco ferramentas novas entram **no fim** do catálogo (as 31 anteriores ficam n
 - **Colab é do Grok.** O Colab nunca é conectado direto ao painel nem ao Vega. O Grok lê as execuções (log no ramo `logs/colab`, saída dos runners em `agentes/colab`, ou o que outros agentes do computador dele receberam do Colab) e as manda ao banco a cada ciclo com `a2a colab job upsert` (`painel.upsert_colab_job`, tabela `colab_jobs`). A ferramenta nova **`ver_jobs_colab`** (leitura, `GET /v1/interno/colab-jobs`, no fim do catálogo: **38 ferramentas**) lista esses jobs. Para rodar algo no Colab o Vega pede ao Grok: `despachar_packet` com `assignee.tool = colab` (vira `start_task {packet_code, note}` para o `grok-bot-1`, `target.tool = colab`, `note` = rodar na VM do Colab e reportar com `a2a colab job upsert`) ou `enviar_comando_agente`. `iniciar_job_colab` continua existindo, mas o caminho normal é o comando ao Grok. A regra está no PAPEL do gerente (item 14) e no guia `GUIA_DO_PAINEL_E_DO_VEGA.md`.
 - **Conexão `colab`:** `POST /v1/painel/connections/{slug}/check` não chama o Colab: lê os dados do Grok. Job ou evento `colab_job` nas últimas 24 h → `ok` ("Grok reportou o Colab há N min (job X, estado Y)"); último job falhou → `degraded`; relato com mais de 24 h → `degraded`; nunca houve dado → `unknown` ("Aguardando o Grok enviar execuções do Colab"), o único caso de `unknown` do Colab.
 - **Aceite é só dado.** `acceptance`, `read`, `touch` e `do_not_touch` são opcionais no packet (contrato 04); `acceptance` aceita texto livre ou lista de qualquer forma; vazio vale. `rascunhar_packet` só confere o formato. O gerente não exige nem inventa critério de aceite, e nenhum código confere aceite ou evidência antes de despachar, mover ou concluir tarefa ou packet (`complete_packet` sem evidência conclui com `{}`; o verificador do Cursor só registra o resultado).
+
+## 15. Anexos e opções da mensagem (2026-10-30)
+
+- `POST /v1/chat/turn`: `message.attachments` (opcional, até 20: `{url, nome, tipo, tamanho}`) e `options` (opcional: `web`, `codigo`, `esforco` em `low|medium|high|xhigh|max`).
+- `anexos.ts` monta os blocos antes do texto: `image`/`document` por URL, `document` de texto com citações (até 400 mil caracteres; acima disso vai ao contêiner), e o resto pela Files API (`client.files.upload`, `expires_in_seconds` de 7 dias) com `container_upload`. Falha ao baixar ou subir vira `<anexo_indisponivel>` e o turno segue.
+- Ferramentas do servidor por turno: `web_search_20260209` + `web_fetch_20260209` com Web; `code_execution_20260521` com Código ou anexo no contêiner (e então as variantes básicas `web_search_20250305` + `web_fetch_20250910`). Se o histórico já tem bloco de servidor ou `container_upload`, a ferramenta é declarada de novo (a API exige). `pause_turn` já era tratado pelo laço.
+- O esforço da opção substitui o do modo (`esforcoDoManager`); trocar o esforço no meio da conversa invalida o cache das mensagens.
+
+## 16. Cache da BASE: congelada, renovada e retomada (2026-10-30)
+
+Diagnóstico em `painel.llm_usage`: a conversa nova regravava a BASE inteira (~190 mil tokens, ~US$ 1,50) em vez de lê-la do cache. Foram 15 chamadas frias, US$ 16,87 dos US$ 25,96 do dia 30/10.
+
+Causas e correções:
+- **A BASE mudava a cada deploy.** O Dockerfile remontava a BASE dos MDs atuais, e foram 38 deploys em 3 dias. Agora a BASE é versionada e congelada em `services/agente/base/` (ver o README de lá) e só muda com `npm run cache:atualizar` + commit.
+- **O renovador não segurava o cache.**
+  - Ele perdia o estado a cada reinício. Agora guarda em `/work/cache-do-vega.json` (volume) e `retomar()` volta a renovar depois do deploy, se o prefixo é o mesmo e o cache ainda está vivo.
+  - A renovação é sem saída (`max_tokens: 0`), com as ferramentas exatas da chamada real.
+  - A janela de uso passou de 3 h para 6 h: cada renovação custa ~US$ 0,04.
+- **Citações nos anexos.** Ligar citações invalida o cache do system. Os documentos anexados vão sem citações.
+- **O esforço não entra na chave do prefixo.** Testado em 30/10 no Opus 5.5: com `medium`, `high`, `low` e sem esforço, a mesma base foi lida do cache.

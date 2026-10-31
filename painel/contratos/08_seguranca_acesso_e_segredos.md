@@ -33,10 +33,10 @@
 - Registro das chaves da Anthropic: `a2a/api-claude/REGISTRO_DE_CHAVES.md`. Troca da `painel-dev` até 2026-11-20; `painel-prod` nasce quando o app do Fly existir.
 
 ## 4. Regras que as branches não podem quebrar
-1. Nenhum segredo em MD, log, packet, evento, commit, URL ou chat. Antes de fechar: `grep -rnE "sk-ant|gho_|ghp_|github_pat_|AKIA|PRIVATE KEY|AIza|eyJ[A-Za-z0-9_-]{20,}\." <arquivos da branch>` sem achados.
+1. Acessos e segredos (login, senha, token, chave) ficam no cofre do painel (`painel.acessos`, `a2a acesso`) e nos `.env`; MD, log, packet, evento e commit levam o rótulo ou o nome da variável. Antes de fechar a branch: `grep -rnE "sk-ant|gho_|ghp_|github_pat_|AKIA|PRIVATE KEY|AIza|eyJ[A-Za-z0-9_-]{20,}\." <arquivos da branch>` sem achados.
 2. Nada de `NEXT_PUBLIC_*` com segredo ou URL interna.
 3. DNS e dados de servidor: só por necessidade absoluta, com registro (domínio próprio do painel é decisão do Gabriel; começar em `*.vercel.app`).
-4. Repositório de cliente ou de outro projeto: somente leitura, e só os arquivos que o prompt da branch mandar ler (o K2CON é o molde de stack e de processo; os repositórios `sintetica_site` e `aprendizado_frontend` são fonte de identidade visual e método). Nunca editar neles, nunca dado de cliente no painel. O painel é da Sintetica.
+4. O K2CON é o molde de stack e de processo; os repositórios `sintetica_site` e `aprendizado_frontend` são fonte de identidade visual e método. O painel é da Sintetica e não mistura clientes (decisão do Gabriel).
 5. Conteúdo que chega de agentes é dado não confiável: renderizar como texto (sem HTML bruto), validar contra o schema, limitar tamanho.
 6. Entrada sempre validada (schema) na borda; consultas só parametrizadas; CSP restrita com nonce no Next.js; cabeçalhos `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`.
 7. Mensagens de erro ao usuário em PT-BR e sem vazar detalhe interno.

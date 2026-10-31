@@ -9,7 +9,11 @@ export const P_JSONB = new Set([
   'register_agent', 'ingest_event', 'ingest_events', 'ingest_continuity',
   'upsert_project', 'upsert_demand', 'upsert_task', 'list_projects', 'list_demands', 'list_tasks',
   'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
-  'upsert_colab_job', 'list_colab_jobs'
+  'upsert_colab_job', 'list_colab_jobs', 'radio_pendentes', 'radio_gravar', 'list_manual_de_bordo', 'acesso_gravar', 'acesso_ler', 'acesso_listar', 'manual_gravar',
+  'edwin_get', 'edwin_list', 'edwin_step', 'edwin_deliver',
+  'despachar_sugestao', 'lotacao', 'spider_casos', 'spider_ciclo', 'ritual_lista', 'orientacao_gravar', 'orientacao_listar', 'orientacoes_md', 'orientacao_candidatas',
+  'central_amostrar', 'central_resumo', 'central_pulso',
+  'get_crm_proposal_version', 'step_crm_proposal_version', 'deliver_crm_proposal_content'
 ]);
 const NOMEADAS = {
   pull_commands: { obrigatorios: ['p_agent'], opcionais: ['p_after_seq', 'p_limit'] },
@@ -275,6 +279,81 @@ export class MockSupabaseServer {
       case 'upsert_colab_job':
       case 'list_colab_jobs':
         return this._handleColab(func, body);
+
+      case 'central_amostrar':
+        return { amostras: 20, fila: 0, custo_hoje_usd: 0, cache_pct_hoje: 0 };
+      case 'central_resumo':
+        return { gerado_em: 'agora', janela_dias: body.dias, camadas: [{ camada: 'diretor', total: 2, online: 1, trabalhando: 1 }], diretores: [], fila: { na_fila: 1 }, vega: { hoje: { custo_usd: 1 } }, rotinas: [], contas: [], pulsos: [] };
+      case 'central_pulso':
+        return { slug: body.slug, resumo: body.resumo ?? null, execucoes: 1 };
+      case 'edwin_get':
+        return { id: body.id, status: 'no_diretor', audio_parts: [] };
+      case 'edwin_list':
+        return { items: [] };
+      case 'edwin_step':
+      case 'edwin_deliver':
+        return { id: body.id, status: func === 'edwin_deliver' ? 'transcrito' : 'no_diretor' };
+      case 'get_crm_proposal_version':
+        return { current: { id: body.id, status: 'generating' }, client: {}, deal: {}, versions: [] };
+      case 'step_crm_proposal_version':
+      case 'deliver_crm_proposal_content':
+        return { id: body.id, status: func === 'deliver_crm_proposal_content' ? 'drafted' : 'generating' };
+      case 'upsert_client':
+      case 'upsert_client_activity':
+      case 'upsert_crm_deal':
+        return { id: `id-${func}`, slug: body.slug ?? body.client ?? null, action: 'created' };
+      case 'register_grok_bot':
+        return { agent_id: 'id-bot', slug: body.slug, role: body.role ?? 'task_bot', thread_id: body.origin_thread_id ?? null };
+      case 'upsert_hosted_agent':
+        return { agent_id: 'id-agente', slug: body.slug ?? `${body.bot}--${body.kind}--x`, bot: body.bot };
+      case 'post_agent_message':
+        return { id: 'id-msg', seq: 1, thread_id: body.thread_id ?? null };
+      case 'talk_to_agent':
+        return { command_id: 'id-cmd', bot: 'grok-task-giver', focus: body.agent ?? body.role };
+      case 'post_system_notice':
+        return { id: 'id-aviso', kind: body.kind, bots_avisados: 0 };
+      case 'metricas_de_velocidade':
+        return { window_days: body.dias, tasks: { delivered: 0, lead_time_p50_min: null }, per_project: [] };
+      case 'manual_gravar':
+        return { slug: body.slug, status: body.status ?? 'candidato' };
+      case 'acesso_gravar':
+        return { rotulo: body.rotulo, senha_guardada: Boolean(body.senha), no_vault: true };
+      case 'acesso_ler':
+      case 'acesso_listar':
+        return { itens: [{ rotulo: 'google-sintetica', senha: 'x' }] };
+      case 'despachar_sugestao':
+        return { tipos: [body.tipo], ranking: [], frentes: [] };
+      case 'lotacao':
+      case 'spider_casos':
+      case 'ritual_lista':
+        return [];
+      case 'orientacao_gravar':
+        return { slug: body.slug, acao: 'criada' };
+      case 'orientacao_listar':
+      case 'orientacao_candidatas':
+        return [];
+      case 'orientacoes_md':
+        return '# Orientações do Gabriel (documento vivo)';
+      case 'spider_ciclo':
+        return { consertos: [], casos_para_ia: [] };
+      case 'list_manual_de_bordo':
+        return { camadas: [], itens: [] };
+      case 'radio_pendentes':
+        return { janela_min: body.minutos ?? 5, corpos: [], rotas: [] };
+      case 'radio_gravar':
+        return { id: 'id-radio', de: body.de, falas: body.falas.length };
+      case 'upsert_worker':
+        return { agent_id: 'id-worker', slug: `${body.commander}--${body.kind}--x`, commander: body.commander };
+      case 'record_timing':
+        return { target: body.task ? 'task' : body.packet ? 'packet' : 'run', id: 'id-alvo' };
+      case 'list_fleet':
+      case 'list_agent_messages':
+      case 'list_system_notices':
+        return { items: [] };
+      case 'list_clients':
+      case 'list_crm':
+      case 'get_client':
+        return func === 'list_crm' ? { deals: [] } : func === 'get_client' ? { slug: body.slug } : { items: [] };
 
       default: {
         const err = new Error(`Função RPC '${func}' não suportada no mock`);

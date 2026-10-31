@@ -45,6 +45,7 @@ pub struct LoginResponse {
 
 async fn login(
     State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
     jar: CookieJar,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
     Json(payload): Json<LoginPayload>,
@@ -102,13 +103,20 @@ async fn login(
 
     sqlx::query(
         r#"
-        INSERT INTO painel.panel_sessions (id, user_id, expires_at)
-        VALUES ($1, $2, $3)
+        INSERT INTO painel.panel_sessions (id, user_id, expires_at, ip, user_agent, last_seen_at)
+        VALUES ($1, $2, $3, $4::inet, $5, now())
         "#,
     )
     .bind(&token_hash)
     .bind(user_id)
     .bind(expires_at)
+    .bind(ip_do_navegador(&headers).unwrap_or_else(|| addr.ip().to_string()))
+    .bind(
+        headers
+            .get(axum::http::header::USER_AGENT)
+            .and_then(|v| v.to_str().ok())
+            .map(|v| v.chars().take(300).collect::<String>()),
+    )
     .execute(&state.pool)
     .await
     .map_err(AppError::Database)?;
@@ -146,6 +154,16 @@ async fn login(
             message: "Login realizado com sucesso".to_string(),
         }),
     ))
+}
+
+/// IP do navegador: o BFF repassa `x-forwarded-for` (o primeiro da lista); só vale se for um IP de verdade.
+fn ip_do_navegador(h: &axum::http::HeaderMap) -> Option<String> {
+    h.get("x-forwarded-for")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.split(',').next())
+        .map(str::trim)
+        .filter(|v| v.parse::<std::net::IpAddr>().is_ok())
+        .map(String::from)
 }
 
 async fn logout(

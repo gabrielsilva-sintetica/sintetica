@@ -1,9 +1,11 @@
 import type { NextRequest } from 'next/server';
 import { emDemonstracao } from '../../../lib/demo';
 import { erroApiNaoConfigurada, proxyParaApi } from '../../../lib/bff/proxy';
+import { encerrarNoPrazo } from '../../../lib/bff/fluxo';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
+export const maxDuration = 300;
 
 // Fluxo ao vivo (`GET /v1/painel/stream`): repasse sem buffer, com Last-Event-ID / after_seq para retomar.
 // Sem API configurada e sem chave de demonstração: erro claro (nunca eventos inventados).
@@ -17,5 +19,5 @@ export async function GET(request: NextRequest): Promise<Response> {
   const apiUrl = process.env.PAINEL_API_URL;
   if (!apiUrl) return erroApiNaoConfigurada();
 
-  return proxyParaApi(request, 'stream', { apiUrl, proxyKey: process.env.PAINEL_PROXY_KEY, method: 'GET' });
+  return encerrarNoPrazo(await proxyParaApi(request, 'stream', { apiUrl, proxyKey: process.env.PAINEL_PROXY_KEY, method: 'GET' }));
 }

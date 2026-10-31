@@ -33,7 +33,7 @@
      ```
    - O Gabriel faz o login no navegador e autoriza o acesso.
    - O código recebido é trocado pelo `refresh_token` definitivo.
-   - Guarde as credenciais diretamente em `.env.local` na máquina local ou em `fly secrets` em produção. **Nunca no chat nem no Git.**
+   - Guarde as credenciais diretamente em `.env.local` na máquina local ou em `fly secrets` em produção. No Git, só os nomes (R5); os valores também vão para o cofre do painel (`a2a acesso`).
 
 ---
 
@@ -112,7 +112,7 @@ cargo run --bin drive-cli -- indexar --folder <FOLDER_ID> --out INDICE.md
 ### Integração com a `painel-api`:
 - **Agente do chat (F3, porta interna `/v1/interno/drive/*`):** `GET drive/list`, `drive/search`, `drive/file` (texto até 200 KB; Docs/Slides como texto, Planilhas como CSV) e `POST drive/upload-text`, `drive/mkdir`. A `painel-api` lê as `GOOGLE_DRIVE_*` do ambiente; sem credencial responde 503. Detalhes em `docs/integracoes/agente.md` §13.
 - **Verificação de conexão:** `POST /v1/painel/connections/{slug}/check` usa o conector (lista a pasta padrão) para as conexões do Drive.
-- Planejado (contrato 06): `GET /v1/painel/drive/files?folder=...` e `POST /v1/painel/drive/upload-url` (URL de upload direto para o navegador).
+- **Porta do painel (contrato 06, cookie de sessão):** `GET /v1/painel/drive/files?folder=&limit=&page_token=` lista a pasta (sem `folder`, a pasta padrão; mesma forma de `drive/list`) e `POST /v1/painel/drive/upload-url` `{name, folder_id?, mime?, size?}` abre a sessão de upload retomável no Google e devolve `{upload_url, expires_hint, folder_id}`: o navegador envia direto ao Google e a mídia nunca passa pela API. O `Origin` do pedido é repassado ao Google (libera o CORS da URL). Sem credencial: 503. O `upload-url` grava em `audit_log` (`painel.drive.upload-url`, sem a URL da sessão). Código: `services/painel-api/src/rotas/painel_drive.rs`.
 
 ## 6. Regras de segurança do conector (atualizado em 2026-10-28)
 - **Sem isolamento por pasta (2026-10-28):** `assert_within_root` e `assert_not_root` foram removidos. Qualquer ID da conta pode ser listado, lido, criado, renomeado, movido ou mandado para a lixeira, inclusive a pasta padrão.

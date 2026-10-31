@@ -13,8 +13,7 @@ import {
   ErrorState,
   FilterBar,
   PageHeader,
-  StatTile,
-} from '@painel/ui';
+  StatTile, rotuloDaTela } from '@painel/ui';
 import type { ActiveFilter } from '@painel/ui';
 import { ColabJob } from './types';
 import { useColabJobs } from './useColabJobs';
@@ -136,7 +135,7 @@ export function ColabDashboard() {
   return (
     <div className={estilos.tela}>
       <PageHeader
-        eyebrow="11 / Colab"
+        eyebrow={rotuloDaTela('colab')}
         title="Google Colab"
         description="Instâncias remotas, consumo de Compute Units, logs e artefatos gerados no Google Drive."
       />

@@ -2,6 +2,7 @@
 // o pacote não precisa importar CSS. Movimento: só transform e opacity; reduzido = sem deslocar, girar ou escalar.
 
 import { AFASTAMENTO_DA_GARRA as G, AFASTAMENTO_EMPILHADO as E, INCLINACAO_DA_GARRA as I } from './geometria';
+import { DISTILLA_CSS } from './distilla/DistillaMarca';
 
 const CSS = `
 :root{--vega-cor:#B1AAE4;--vega-humano:#F4F3F0;--vega-decisao:var(--warm,#c9a38a);--vega-erro:var(--danger,#f87171);--vega-curva:var(--easing-fluid,cubic-bezier(.16,1,.3,1));--vega-dur-rapida:var(--dur-fast,.25s);--vega-dur:var(--dur,.6s);--vega-dur-lenta:var(--dur-slow,1.1s)}
@@ -37,6 +38,9 @@ const CSS = `
 .vega[data-modo=estrela][data-estado=roteando] .vg-corpo{animation:vg-gira 14s linear infinite}
 .vega[data-modo=garra][data-estado=roteando] .vg-corpo{animation:vg-gira 1.1s linear infinite}
 .vega[data-estado=esperando_voce] .vg-corpo{animation:vg-pulsa 2.4s ease-in-out infinite}
+.vega[data-estado=ouvindo] .vg-b{animation:vg-ouve .9s ease-in-out infinite}
+.vega[data-estado=ouvindo] .vg-b2{animation-delay:.15s}
+.vega[data-estado=ouvindo] .vg-b3{animation-delay:.3s}
 .vega[data-modo=estrela][data-estado=concluido] .vg-b{animation:vg-brilho .9s ease-out both}
 .vega[data-modo=garra][data-estado=concluido] .vg-corpo{animation:vg-investida .6s var(--vega-curva) both}
 .vega[data-pausado] .vg-corpo,.vega[data-pausado] .vg-b{animation-play-state:paused!important}
@@ -60,6 +64,7 @@ const CSS = `
 .vega-marca{--vm-centro:#ffffff;--vm-meio:#f4f1ff;--vm-borda:#cfc8f5;--vm-brilho:#c4b5fd;--vm-halo:#a855f7;--vm-forca-halo:.55;--vm-forca-brilho:.7}
 .vega-marca[data-estado=esperando_voce]{--vm-meio:#fbf3ec;--vm-borda:#e3c7b2;--vm-brilho:#e2c2aa;--vm-halo:#c9a38a}
 .vega-marca[data-estado=erro]{--vm-meio:#ffecec;--vm-borda:#fcb4b4;--vm-brilho:#fca5a5;--vm-halo:#f87171;--vm-forca-halo:.6}
+.vega-marca[data-estado=ouvindo]{--vm-brilho:#e9d5ff;--vm-halo:#d946ef;--vm-forca-halo:.75;--vm-forca-brilho:.9}
 .vega-marca[data-modo=garra]{--vm-borda:#ddd6fe;--vm-brilho:#d8b4fe;--vm-halo:#9333ea}
 .vega-marca[data-estado=mascarado]{--vm-forca-halo:.18;--vm-forca-brilho:.3}
 .vega-marca[data-pequeno]{--vm-forca-halo:.45}
@@ -77,8 +82,12 @@ const CSS = `
 .vega-marca[data-estado=roteando] .vg-marca__luz--top{animation-delay:.5s}
 .vega-marca[data-estado=esperando_voce] .vg-marca__halo--top,.vega-marca[data-estado=esperando_voce] .vg-marca__brilho--top{animation:vg-decisao-pulsa 2.2s ease-in-out infinite}
 .vega-marca[data-estado=concluido] .vg-marca__camada-halo,.vega-marca[data-estado=concluido] .vg-marca__camada-brilho{animation:vg-conclui-lampejo .9s ease-out both}
+.vega-marca[data-estado=ouvindo] .vg-marca__camada-halo{animation:vg-ouve .9s ease-in-out infinite}
+.vega-marca[data-estado=ouvindo] .vg-marca__camada-brilho{animation:vg-ouve .9s ease-in-out .2s infinite}
 .vega-marca[data-modo=garra][data-estado=roteando] .vg-marca__corpo{animation:vg-gira 1.1s linear infinite}
 .vega-marca[data-pausado] *{animation-play-state:paused!important}
+.vega-marca[data-rosto] .vg-marca__seg--mid-right{stroke:#b1aae4}
+.vega-marca[data-rosto] .vg-marca__brilho--mid-right{stroke:#c4b5fd}
 .vega-marca[data-reduzido] .vg-marca__corpo{animation:none!important}
 .vega-marca[data-reduzido] .vg-marca__luz{animation:none!important;opacity:0}
 .vega-marca[data-reduzido][data-estado=pensando] .vg-marca__camada-brilho{animation:vg-brilho-pulsa 2.4s ease-in-out infinite}
@@ -87,6 +96,7 @@ const CSS = `
 @keyframes vg-halo-respira{0%,100%{opacity:1}50%{opacity:.72}}
 @keyframes vg-brilho-pulsa{0%,100%{opacity:1}50%{opacity:.6}}
 @keyframes vg-decisao-pulsa{50%{opacity:.25}}
+@keyframes vg-ouve{0%,100%{opacity:1}35%{opacity:.45}60%{opacity:.9}80%{opacity:.6}}
 @keyframes vg-conclui-lampejo{0%{opacity:1}25%{opacity:1;filter:brightness(1.8)}100%{opacity:1}}
 
 /* Máscara, Carregando e Lockup */
@@ -142,5 +152,5 @@ const CSS = `
 `;
 
 export function VegaEstilos() {
-  return <style precedence="vega">{CSS}</style>;
+  return <style precedence="vega">{CSS + DISTILLA_CSS}</style>;
 }

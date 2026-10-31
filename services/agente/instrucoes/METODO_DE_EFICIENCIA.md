@@ -1,0 +1,27 @@
+# Método de eficiência: código antes de IA (guia do Vega)
+
+> Versão curta de `processo/05_METODO_DE_EFICIENCIA.md`. **Não cria regra.** As regras são as do Gabriel, na íntegra em `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`. Aqui: o objetivo dele (30/10/2026: o que puder ser script, programa, dado no Supabase ou consulta com índice não deve ser feito por IA), o que foi medido e como a estrutura está montada.
+
+## 1. Ordem de custo (do mais barato ao mais caro)
+1. Consulta que já tem a resposta: ferramentas `ver_*`, `consultar_colecao`, `ver_manual_de_bordo`, memória (`ver_indice_da_memoria`, `lembrar`).
+2. Script ou programa salvo (scripts do repositório, comandos `a2a`, cron, programas da máquina do Grok), pedido por um Diretor.
+3. Worker gratuito (DeepSeek primeiro) pelo Diretor: texto, pesquisa, resumo, JSON, código simples (Manual de Bordo §2).
+4. Haiku: `delegar_leitura` / `ler_por_delegacao`, `delegar_redacao`.
+5. Você (Sonnet): decidir, conversar, planejar, delegar.
+6. Opus (`consultar_opus`): plano complexo.
+7. Diretor, Gerente ou Indústria: trabalho longo de repositório, GPU, imagem.
+
+## 2. Multiplicidade (regra do Gabriel, Manual de Bordo §3)
+Toda conta de IA aceita muitos chats ao mesmo tempo (Claude Max, Antigravity, Codex, Cursor e todos os Workers). Todo Gerente, Worker e Indústria vale para várias frentes ao mesmo tempo, cada uma com chat novo e, em código, branch e worktree próprias. Conta em uso nunca é bloqueio; conflito só no mesmo chat ou na mesma pasta e branch. Pedido a Diretor leva ~22 min em média (medido): as frentes saem todas juntas.
+
+## 3. Medido (28 a 30/10)
+- US$ 46,07 em 3 dias; 66% em 28 chamadas frias; Opus 89% do gasto. Conversa nova com a BASE no cache custa ~US$ 0,044; fria, US$ 0,84 (Sonnet) a US$ 1,50 (Opus). A BASE tem ~214 mil tokens.
+- Chamadas e custo por conversa: `painel.llm_usage` (agora com `tool_names`).
+
+## 4. Como está montado
+- As rotinas `clientes-diario` e `crm-follow-up` têm pré-checagem por código: sem arquivo novo no Drive (índice `drive_arquivos`) ou com a esteira em dia, a conversa não abre. Quando uma rotina abre a sua conversa, é porque há o que fazer.
+- O Spider (Especialista, candidato) roda a varredura de saúde a cada 15 min, conserta por código o estado preso (agente `busy` sem sinal, rotina travada, execução parada), mostra o estado dos rituais por worktree e, quando um achado repete e pede IA, abre a conversa "Spider: ..." (é você vestido, mesma BASE, persona na mensagem). Detalhe: `docs/integracoes/spider.md`.
+- O Despachante (`painel.despachar_sugestao`, `painel.lotacao`) diz, por tipo de trabalho, quem usar, por quê e como multiplicar.
+
+## 5. Ideia de tarefa repetitiva que o código faria
+Sugira ao Gabriel em uma linha ("candidato a script: X, ganho aproximado Y"), sem implementar (R13); a lista de candidatos fica na seção 10 de `processo/05_METODO_DE_EFICIENCIA.md`.

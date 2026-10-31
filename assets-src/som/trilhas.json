@@ -1,0 +1,130 @@
+{
+  "gerador": "gemini",
+  "modelo": "models/lyria-realtime-exp (Lyria RealTime)",
+  "plano": "nível gratuito da GEMINI_API_KEY, sem faturamento",
+  "data": "2026-10-30",
+  "pedido": "\"chill vibes futuristic star wars style cantina in a huge spaceship in the middle of space\" + várias trilhas o tempo inteiro + tema da galáxia (Gabriel); o prompt não cita franquia",
+  "config": {
+    "temperature": 1.0,
+    "guidance": 4.0,
+    "density": 0.45,
+    "brightness": 0.45
+  },
+  "trilhas": {
+    "cantina": {
+      "bpm": 88,
+      "prompts": [
+        {
+          "texto": "Chill lounge groove in a futuristic cantina aboard a huge starship drifting through deep space, mellow jazz-funk, warm Rhodes electric piano, soft brushed drums, round upright bass, laid-back and smoky",
+          "peso": 1.0
+        },
+        {
+          "texto": "Retro analog synth pads, gentle arpeggios, distant spaceship engine hum, airy cosmic ambience",
+          "peso": 0.6
+        },
+        {
+          "texto": "Exotic alien hand percussion and muted vibraphone accents, relaxed night-club atmosphere",
+          "peso": 0.4
+        }
+      ],
+      "arquivo": "apps/painel/public/painel/som/cantina.m4a",
+      "original": "C:/dev/_painel_assets_originais/som/cantina-lyria.wav"
+    },
+    "hangar": {
+      "bpm": 80,
+      "prompts": [
+        {
+          "texto": "Lo-fi chillhop beat in a starship hangar, dusty drums, warm sub bass, mellow jazz chords",
+          "peso": 1.0
+        },
+        {
+          "texto": "Soft 8-bit chiptune melody and square-wave arpeggios like a retro video game, nostalgic",
+          "peso": 0.7
+        },
+        {
+          "texto": "Distant mechanical hangar ambience, gentle servo whirs and airlock hiss far away",
+          "peso": 0.3
+        }
+      ],
+      "arquivo": "apps/painel/public/painel/som/hangar.m4a",
+      "original": "C:/dev/_painel_assets_originais/som/hangar-lyria.wav"
+    },
+    "hiperespaco": {
+      "bpm": 96,
+      "prompts": [
+        {
+          "texto": "Chill synthwave cruise through hyperspace, slow pulsing analog arpeggiator, wide lush pads, gated soft drums",
+          "peso": 1.0
+        },
+        {
+          "texto": "Starfield shimmer, airy choir pad, deep warm bass, dreamy and hopeful",
+          "peso": 0.6
+        },
+        {
+          "texto": "Retro video game lead synth playing a calm melody",
+          "peso": 0.4
+        }
+      ],
+      "arquivo": "apps/painel/public/painel/som/hiperespaco.m4a",
+      "original": "C:/dev/_painel_assets_originais/som/hiperespaco-lyria.wav"
+    },
+    "ponte": {
+      "bpm": 72,
+      "prompts": [
+        {
+          "texto": "Downtempo ambient electronica on a starship bridge during the night shift, soft FM bells, deep evolving pads",
+          "peso": 1.0
+        },
+        {
+          "texto": "Subtle data-stream glitch textures, quiet computer bleeps, calm and focused",
+          "peso": 0.5
+        },
+        {
+          "texto": "Gentle sub bass pulse and slow brushed percussion",
+          "peso": 0.4
+        }
+      ],
+      "arquivo": "apps/painel/public/painel/som/ponte.m4a",
+      "original": "C:/dev/_painel_assets_originais/som/ponte-lyria.wav"
+    },
+    "fliperama": {
+      "bpm": 100,
+      "prompts": [
+        {
+          "texto": "Playful chill chiptune funk in an arcade on an orbital space station, square-wave leads, slap bass, light jazz chords",
+          "peso": 1.0
+        },
+        {
+          "texto": "Bouncy 16-bit video game melody, coin-op arcade nostalgia, relaxed groove",
+          "peso": 0.6
+        },
+        {
+          "texto": "Cosmic synth pad and soft space ambience in the background",
+          "peso": 0.4
+        }
+      ],
+      "arquivo": "apps/painel/public/painel/som/fliperama.m4a",
+      "original": "C:/dev/_painel_assets_originais/som/fliperama-lyria.wav"
+    },
+    "galaxia": {
+      "bpm": 70,
+      "prompts": [
+        {
+          "texto": "Galactic star map theme, majestic yet calm hybrid of orchestra and synthesizers, slow evolving strings and pads",
+          "peso": 1.0
+        },
+        {
+          "texto": "Celestial wordless choir, distant warm brass, twinkling glockenspiel and harp, cosmic wonder",
+          "peso": 0.7
+        },
+        {
+          "texto": "Retro video game overworld map feeling, gentle synth arpeggio, deep space ambience",
+          "peso": 0.5
+        }
+      ],
+      "arquivo": "apps/painel/public/painel/som/galaxia.m4a",
+      "original": "C:/dev/_painel_assets_originais/som/galaxia-lyria.wav"
+    }
+  },
+  "tratamento": "scripts/pecas/trilha.sh (loudnorm -20 LUFS, AAC 112 kbps; galaxia com --loop)"
+}

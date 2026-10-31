@@ -1,71 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {
-      "name": "painel-b8-vega",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "C:/dev/Sintetica-wt/painel-vega/node_modules/next/dist/bin/next",
-        "start",
-        "C:/dev/Sintetica-wt/painel-vega/apps/painel",
-        "-p",
-        "3118"
-      ],
-      "port": 3118
-    },
-    {
-      "name": "painel-main-merge",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/36aab70e-8388-4c18-bec8-fb75f937d0ed/scratchpad/painel-mock.env",
-        "C:/dev/Sintetica/node_modules/next/dist/bin/next",
-        "start",
-        "C:/dev/Sintetica/apps/painel",
-        "-p",
-        "3120"
-      ],
-      "port": 3120
-    },
-    {
-      "name": "painel-main-dev",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/06791b65-603a-4d7c-a2ac-20f4e5912bae/scratchpad/painel-dev.env",
-        "C:/dev/Sintetica/node_modules/next/dist/bin/next",
-        "dev",
-        "C:/dev/Sintetica/apps/painel",
-        "-p",
-        "3121"
-      ],
-      "port": 3121
-    },
-    {
-      "name": "painel-wt-vega-em-tudo",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/06791b65-603a-4d7c-a2ac-20f4e5912bae/scratchpad/painel-dev.env",
-        "C:/dev/Sintetica-wt/painel-vega-em-tudo/node_modules/next/dist/bin/next",
-        "dev",
-        "C:/dev/Sintetica-wt/painel-vega-em-tudo/apps/painel",
-        "-p",
-        "3130"
-      ],
-      "port": 3130,
-      "autoPort": false
-    },
-    {
-      "name": "painel-wt-clientes-crm",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/7747044d-ad52-4df9-925d-5fc2938bda36/scratchpad/painel-local.env",
-        "C:/dev/Sintetica-wt/clientes-crm/node_modules/next/dist/bin/next",
-        "dev",
-        "C:/dev/Sintetica-wt/clientes-crm/apps/painel",
-        "-p",
-        "3140"
-      ],
-      "port": 3140,
-      "autoPort": false
-    }
+    { "name": "campos-api", "runtimeExecutable": "node", "runtimeArgs": ["--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica--claude-worktrees-clientes-campos-702c87/836e21a9-9548-4f81-b000-d83a2b5cf5b5/scratchpad/api.env", "-e", "require('child_process').spawn('C:/dev/Sintetica/.claude/worktrees/clientes-campos-702c87/target/debug/painel-api.exe', {stdio: 'inherit', env: process.env}).on('exit', c => process.exit(c ?? 0))"], "port": 8097 },
+    { "name": "campos-web", "runtimeExecutable": "node", "runtimeArgs": ["--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica--claude-worktrees-clientes-campos-702c87/836e21a9-9548-4f81-b000-d83a2b5cf5b5/scratchpad/web.env", "C:/dev/Sintetica/.claude/worktrees/clientes-campos-702c87/node_modules/next/dist/bin/next", "dev", "C:/dev/Sintetica/.claude/worktrees/clientes-campos-702c87/apps/painel", "-p", "3147"], "port": 3147, "autoPort": false }
   ]
 }

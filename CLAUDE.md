@@ -4,12 +4,14 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 
 ## Leia nesta ordem (e só o que precisar)
 1. `processo/00_INDICE.md` → `processo/04_RITUAL_DE_SESSAO.md` (abertura/fechamento).
-2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md`.
+2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md` `05_METODO_DE_EFICIENCIA.md` (código antes de IA). **As regras dele, na íntegra: `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`; o que ele repete aos chats, com a frase dele: `processo/07_ORIENTACOES_DO_GABRIEL.md`.**
 3. `a2a/00_LEIA_PRIMEIRO.md` (o que estamos construindo).
 4. `contexto/README.md` e `contexto/06_respostas_do_gabriel_2026-10-27.md` (empresa, clientes; **vale mais que os outros MDs de contexto**).
 5. MD de execução da branch. **Só depois** logs, e por último o repositório.
 
 ## Regras que valem sempre (resumo; o texto completo está em `processo/`)
+- **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13).** Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar.
+- **Terceirize com a frota (L6, pedido do Gabriel, 30/10: "Tem que terceirizar tudo isso com as Grok Machines e etc uai, seja inteligente! Coloca isso como parte do método sempre").** Redigir, montar, pesquisar, resumir, transcrever e gerar peça vão para a frota (Task Giver → Diretor → Workers gratuitos) e o painel retoma por código; a conversa do Vega custa US$ 2 a 3 e fica para decidir e delegar. Modelo: Edwin e a proposta do CRM. Teste de fluxo com IA roda sem modelo (`processo/05`, L7).
 - **Pedido exato = pedido fechado.** Pergunta simples ou alvo já indicado: faça só isso (E1).
 - **Não releia o repositório** se um MD responde (E2). Não reescreva arquivo para lê-lo (E10).
 - **Subagentes: nunca sem pedido expresso do Gabriel.** Sempre perguntar; sem ordem, presumir que não (E12).
@@ -17,7 +19,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 - **Se o Gabriel pediu push, faça o push** e informe o que não foi testado (R9).
 - Branch **nunca edita arquivo geral da raiz**; trabalha em cópia e só o merge atualiza a main (B5).
 - MD de execução no ato 1 e atualizado a cada tópico (E4). Plano de branch não se commita antes de executar (B2).
-- **Toda pasta tem um MD** de arquivos e conexões (R3). Env table viva, **só nomes de variáveis, nunca valores** (R5).
+- **Toda pasta tem um MD** de arquivos e conexões (R3). Env table viva com os nomes das variáveis; os valores ficam no cofre do painel (`painel.acessos`) e nos `.env` (R5).
 - Se não consegue executar algo: avise **na hora** com código, onde rodar e para quê (R7). Falha de ferramenta: aviso imediato em mensagem própria.
 - **Todo chat, agente e subagente tem nome e descrição de execução que batem com o que faz (R12):** trabalho novo = agente novo com nome novo, nunca reaproveitar um com nome antigo.
 - **Toda resposta de fechamento começa pelo estado do Git** (B4). **Ao fim de toda execução, salve as memórias do projeto em `docs/memorias/` (R11)**, para o Vega e o próximo agente continuarem sem perguntar.

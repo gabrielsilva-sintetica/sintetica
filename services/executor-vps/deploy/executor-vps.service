@@ -1,0 +1,14 @@
+[Unit]
+Description=Executor da VPS (Sintetica): reivindica pedidos da fila do painel e roda Claude Code (claude -p)
+After=network-online.target painel-api.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+EnvironmentFile=%h/.sintetica/executor-vps.env
+ExecStart=/usr/bin/env node @ORIGEM@/bin/executor.mjs rodar
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

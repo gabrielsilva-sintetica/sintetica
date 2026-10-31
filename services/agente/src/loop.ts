@@ -3,7 +3,8 @@
 // emite `confirmation_request` e ENCERRA o turno; a retomada chega como `action_result`.
 import type Anthropic from "@anthropic-ai/sdk";
 import type { z } from "zod";
-import { blocosDeSistema, controleDeCache, custoUsd, esforcoDoManager, LAYERS, normalizarUso, type LayerName, type Mode } from "./camadas.ts";
+import { blocosDeSistema, camadaNoBanco, custoUsd, esforcoDoManager, LAYERS, normalizarUso, ttlDaCamada, type LayerName, type Mode } from "./camadas.ts";
+import { comMarcadorDeCache, type RenovadorDeCache } from "./cache.ts";
 import { classificarErro, type ClaudePort } from "./claude.ts";
 import type { Config } from "./config.ts";
 import type { DoneMotivo, Emit, ErroCodigo } from "./events.ts";
@@ -13,9 +14,14 @@ import { textoDoResultado } from "./resultado.ts";
 import { ferramentasParaApi, obterFerramenta } from "./tools/catalog.ts";
 import { ErroDeFerramenta, type ResultadoDeCamada, type ToolCtx } from "./tools/tipos.ts";
 import { ArmazemDeConversas, type EstadoDaConversa, type ItemDeHistorico, type PendenteDoTurno } from "./threads.ts";
+import type { Conhecimento } from "./distilla/base.ts";
+import { rodarDistilla } from "./distilla/laco.ts";
+import { NOME_DO_DISTILLA } from "./distilla/nomes.ts";
+import type { MemoriaPort } from "./memoria.ts";
+import { blocoDeOpcoes, blocosDosAnexos, FERRAMENTAS_DO_SERVIDOR, type Anexo, type OpcoesDoTurno } from "./anexos.ts";
 
 export type EntradaDeMensagem =
-  | { kind: "user_text"; text: string }
+  | { kind: "user_text"; text: string; attachments?: Anexo[] | undefined }
   | { kind: "action_result"; action_id: string; decision: "approved" | "rejected" | "expired" | "failed"; detail?: string | undefined };
 
 export interface PedidoDeTurno {
@@ -26,6 +32,8 @@ export interface PedidoDeTurno {
   history?: readonly ItemDeHistorico[] | undefined;
   /** Gasto da conversa segundo o painel (fonte da verdade); o laço usa o maior entre este e o que contou. */
   threadSpentUsd?: number | undefined;
+  /** Opções desta mensagem: web, execução de código e esforço (anexos.ts). */
+  options?: OpcoesDoTurno | undefined;
 }
 
 export interface Dependencias {
@@ -36,10 +44,17 @@ export interface Dependencias {
   threads: ArmazemDeConversas;
   log: Logger;
   agora(): Date;
+  /** O Distilla (subagente de front-end): BASE dele e índice do repositório. Sem isto, `invocar_distilla` avisa e não roda. */
+  distilla?: { base: string; conhecimento: Conhecimento } | undefined;
+  /** Mantém a BASE do Vega e a do Distilla em cache enquanto houver uso (só com TTL de 1 h). */
+  renovador?: RenovadorDeCache | undefined;
+  /** Memória por projeto (painel.memoria): lembrar, memorizar e as execuções do Distilla. */
+  memoria?: MemoriaPort | undefined;
 }
 
-// Lista de ferramentas calculada uma vez: mesma ordem e mesmos bytes em toda chamada (cache de prompt).
-const FERRAMENTAS = ferramentasParaApi();
+// Lista de ferramentas calculada uma vez, com as do servidor sempre junto: mesma ordem e mesmos bytes em toda chamada
+// de toda conversa (as ferramentas vêm antes do system no prefixo; mudar a lista regravava a BASE inteira).
+export const FERRAMENTAS: Anthropic.ToolUnion[] = [...ferramentasParaApi(), ...FERRAMENTAS_DO_SERVIDOR];
 const AVISO_PERTO_DO_TETO = 0.8;
 
 export class ConversaOcupadaError extends Error {}
@@ -57,18 +72,6 @@ function umaLinha(t: string, n = 300): string {
 
 function textoDosBlocos(blocos: readonly Anthropic.ContentBlock[]): string {
   return blocos.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-}
-
-/** Marca o último bloco da última mensagem como ponto de cache (histórico cresce, leitura incremental). Não altera o armazenado. */
-function comMarcadorDeCache(mensagens: Anthropic.MessageParam[], ttl: "5m" | "1h"): Anthropic.MessageParam[] {
-  const ultima = mensagens[mensagens.length - 1];
-  if (!ultima) return mensagens;
-  const blocos: Anthropic.ContentBlockParam[] = typeof ultima.content === "string" ? [{ type: "text", text: ultima.content }] : [...ultima.content];
-  const i = blocos.length - 1;
-  const alvo = blocos[i];
-  if (!alvo || alvo.type === "thinking" || alvo.type === "redacted_thinking") return mensagens;
-  blocos[i] = { ...alvo, cache_control: controleDeCache(ttl) } as Anthropic.ContentBlockParam;
-  return [...mensagens.slice(0, -1), { role: ultima.role, content: blocos }];
 }
 
 async function textoDoUsuario(painel: PainelApi, texto: string, agora: Date): Promise<string> {
@@ -159,8 +162,12 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
     terminar(motivo);
   };
 
-  const registrarCusto = async (camada: LayerName, msg: Anthropic.Message, delegada: boolean): Promise<void> => {
+  const nomesDasFerramentas = (m: Anthropic.Message): string[] =>
+    m.content.flatMap((b) => (b.type === "tool_use" || b.type === "server_tool_use" ? [b.name] : []));
+
+  const registrarCusto = async (camada: LayerName, msg: Anthropic.Message, delegada: boolean): Promise<number> => {
     const spec = LAYERS[camada];
+    const noBanco = camadaNoBanco(camada);
     const custo = custoUsd(spec.model, msg.usage, config.cacheTtl);
     estado.gastoUsd += custo;
     gastoDoTurno += custo;
@@ -168,7 +175,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
     emit({
       event: "usage",
       data: {
-        layer: camada,
+        layer: noBanco,
         model: spec.model,
         ...uso,
         cost_usd: round6(custo),
@@ -189,26 +196,28 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
     try {
       await painel.registrarUso({
         thread_id: pedido.threadId,
-        layer: camada,
+        layer: noBanco,
         model: spec.model,
         ...uso,
         cost_usd: round6(custo),
+        tool_names: nomesDasFerramentas(msg),
         request_id: msg.id,
-        purpose: delegada ? "delegation" : "chat",
+        purpose: camada === "distilla" || camada === "estrategista" ? camada : delegada ? "delegation" : "chat",
       });
     } catch (e) {
       log.warn("falha_ao_registrar_uso", { motivo: e instanceof PainelApiError ? e.code : "desconhecido" });
     }
+    return custo;
   };
 
   const delegar: ToolCtx["delegar"] = async (camada, mensagem, schema?: z.ZodType): Promise<ResultadoDeCamada> => {
-    if (estado.gastoUsd >= teto) throw new ErroDeFerramenta("O teto de custo da conversa foi atingido; não deleguei a leitura.");
+    if (estado.gastoUsd >= teto) throw new ErroDeFerramenta("O teto de custo da conversa foi atingido; não deleguei o pedido.");
     const spec = LAYERS[camada];
-    emit({ event: "layer", data: { layer: camada, model: spec.model, effort: spec.effort, delegated: true } });
+    emit({ event: "layer", data: { layer: camadaNoBanco(camada), model: spec.model, effort: spec.effort, delegated: true } });
     const params: Anthropic.MessageCreateParamsNonStreaming = {
       model: spec.model,
       max_tokens: spec.maxTokens,
-      system: blocosDeSistema(dep.base, camada, config.cacheTtl),
+      system: blocosDeSistema(dep.base, camada, ttlDaCamada(camada, config.cacheTtl)),
       messages: [{ role: "user", content: mensagem }],
       output_config: { effort: spec.effort },
     };
@@ -223,6 +232,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
     }
   };
 
+  let precisaCodigo = false;
   // ---------- 1. mensagem de entrada -> bloco de usuário ----------
   const msg = pedido.message;
   let conteudo: Anthropic.ContentBlockParam[];
@@ -249,12 +259,22 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
     } else {
       conteudo = [{ type: "text", text: texto }];
     }
+    // anexos antes do texto (imagem e documento primeiro, como a API recomenda)
+    if (msg.attachments?.length) {
+      const arquivos = dep.claude.enviarArquivo ? { enviarArquivo: dep.claude.enviarArquivo.bind(dep.claude) } : undefined;
+      const r = await blocosDosAnexos(msg.attachments, arquivos);
+      conteudo = [...r.blocos, ...conteudo];
+      precisaCodigo = r.precisaCodigo;
+    }
   }
+  const opcoes: OpcoesDoTurno = { web: !!pedido.options?.web, codigo: !!pedido.options?.codigo, esforco: pedido.options?.esforco };
+  // As ferramentas são sempre as mesmas (FERRAMENTAS); o que a pessoa ligou vai em texto, depois da BASE.
+  if (msg.kind === "user_text") conteudo = [...conteudo, { type: "text", text: blocoDeOpcoes(opcoes, precisaCodigo) }];
   trabalho.push({ role: "user", content: conteudo });
 
   // ---------- 2. laço do manager ----------
   const manager = LAYERS.manager;
-  const esforco = esforcoDoManager(pedido.mode);
+  const esforco = opcoes.esforco ?? esforcoDoManager(pedido.mode);
   let semFerramentas = false;
 
   for (;;) {
@@ -290,6 +310,8 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
       return;
     }
     await registrarCusto("manager", resposta, false);
+    // o mesmo prefixo da chamada: a lista de ferramentas é uma só, então há uma só entrada de cache do Vega
+    dep.renovador?.usar("vega-manager", { model: manager.model, system: params.system as Anthropic.TextBlockParam[], tools: FERRAMENTAS });
 
     trabalho.push({ role: "assistant", content: resposta.content });
     const usos = resposta.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
@@ -407,7 +429,28 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
 
       // read ou internal_write
       try {
-        const ctx: ToolCtx = { painel, threadId: pedido.threadId, toolUseId: uso.id, config, delegar };
+        const ctx: ToolCtx = { painel, threadId: pedido.threadId, toolUseId: uso.id, config, delegar, memoria: dep.memoria };
+        const distilla = dep.distilla;
+        if (distilla) {
+          const idDoUso = uso.id;
+          ctx.invocarDistilla = (p) =>
+            rodarDistilla(
+              {
+                claude: dep.claude,
+                base: distilla.base,
+                conhecimento: distilla.conhecimento,
+                cacheTtl: config.cacheTtl,
+                log,
+                ctx,
+                signal,
+                podeGastar: () => estado.gastoUsd < teto,
+                registrarCusto: (m) => registrarCusto("distilla", m, true),
+                renovador: dep.renovador,
+                emitir: (ev) => emit({ event: "subagent", data: { tool_use_id: idDoUso, agent: "distilla", name: NOME_DO_DISTILLA, ...ev } }),
+              },
+              p,
+            );
+        }
         const saida = await def.executar!(ctx, parsed.data);
         const bruto = typeof saida.data === "string" ? saida.data : JSON.stringify(saida.data);
         blocos.push(resultado(uso.id, textoDoResultado(bruto)));
@@ -419,7 +462,14 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
             : e instanceof PainelApiError
               ? `A painel-api recusou a chamada (${e.code}): ${umaLinha(e.message, 200)}`
               : "A ferramenta falhou por um erro interno.";
-        log.warn("ferramenta_falhou", { ferramenta: def.name, tipo: e instanceof Error ? e.name : "desconhecido" });
+        // Com o motivo da API (código, status, mensagem curta e request_id) para dar para diagnosticar pelo log.
+        log.warn("ferramenta_falhou", {
+          ferramenta: def.name,
+          tipo: e instanceof Error ? e.name : "desconhecido",
+          ...(e instanceof PainelApiError
+            ? { status: e.status, codigo: e.code, motivo: umaLinha(e.message, 200), request_id: e.requestId }
+            : {}),
+        });
         blocos.push(resultado(uso.id, m, true));
         emit({ event: "tool_result", data: { tool_use_id: uso.id, name: def.name, ok: false, summary: umaLinha(m, 160) } });
       }

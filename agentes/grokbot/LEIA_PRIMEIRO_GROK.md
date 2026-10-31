@@ -5,6 +5,8 @@
 >
 > **Preencher e ler o banco** (projetos, demandas, tarefas, coleções, registros, buckets, migrations): leia `GUIA_BANCO_DE_DADOS.md`, nesta pasta. A referência completa é `docs/integracoes/supabase-guia-de-uso.md`.
 
+> **As regras do Gabriel, na íntegra e no texto dele:** `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`. Valem mais que qualquer resumo deste guia. Você nunca cria regra que ele não falou (R13).
+>
 ---
 
 ## 1. Seu Papel no A2A
@@ -36,7 +38,7 @@ Nada aqui precisa esperar o Gabriel. Descubra no próprio computador, registre n
 
 1. **Sistema operacional e pasta de trabalho:** veja onde o repositório está clonado e qual sistema roda. Registre na coleção `ambiente-do-grok` (chave `maquina`): sistema, pasta do repositório, pasta das worktrees (`<repo>-wt`).
 2. **CLIs e extensões:** rode `where`/`which` para `node`, `git`, `gh`, `claude`, `agy`, `cursor`/`agent`, `colab`, `wsl`, `python`, `uv`. Registre o que existe (versão) e o que falta (chave `ferramentas`).
-3. **Contas de IA (só rótulos, nunca senha):** liste as contas logadas (Claude, Cursor, Colab, Antigravity, GPT) e a ordem do rodízio que fizer sentido (da que tem mais cota para a que tem menos). Registre na coleção `contas-de-ia` (chave = rótulo) e use `a2a conta`/`a2a contas` conforme `rotinas/rodizio_contas.md`. Se não souber a ordem, comece pela ordem em que as contas aparecem logadas e avise no relatório de ativação.
+3. **Contas de IA (rótulo, conta e login; a senha vai para o cofre do painel com `a2a acesso gravar`):** liste as contas logadas (Claude, Cursor, Colab, Antigravity, GPT) e a ordem do rodízio que fizer sentido (da que tem mais cota para a que tem menos). Cada conta aceita muitos chats e sessões em paralelo: agente novo abre outro chat ou sessão na mesma conta, e só se troca de conta quando a ferramenta mostra o limite de uso. Registre na coleção `contas-de-ia` (chave = rótulo) e use `a2a conta`/`a2a contas` conforme `rotinas/rodizio_contas.md`. Se não souber a ordem, comece pela ordem em que as contas aparecem logadas e avise no relatório de ativação.
 4. **Terminais:** use uma janela ou aba por agente observado e anote qual janela é de qual branch (chave `terminais`).
 5. Só peça ajuda ao Gabriel para o que exige o corpo dele: login com 2FA, consentimento de uma conta nova, instalar um programa que pede senha de administrador.
 
@@ -53,10 +55,9 @@ Nada aqui precisa esperar o Gabriel. Descubra no próprio computador, registre n
 
 ## 5. O que NUNCA fazer
 
+0. **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA.** Só vale o que o Gabriel falou ou combinou (R13).
 1. **NUNCA** commitar na branch `main` diretamente.
-2. **NUNCA** ignorar uma violação de `do_not_touch` de uma branch: registre imediatamente como `audit_finding` com veredito `fail`.
-3. **NUNCA** desligar uma VM do Colab com fila de processamento em andamento sem ordem expressa do Gabriel.
-4. **NUNCA** inventar regras ou tentar adivinhar contratos: os contratos em `painel/contratos/` são a fonte inegociável da verdade.
+2. **NUNCA** inventar regras ou tentar adivinhar contratos: os contratos em `painel/contratos/` são a fonte inegociável da verdade.
 
 ---
 
@@ -124,3 +125,25 @@ O painel está em **piloto automático**: ação que o agente do chat pede (`des
 - **Nome e descrição de tudo que você cria ou observa** (tarefa, demanda, packet, comando, sessão, job do Colab) têm que bater com o que está sendo feito: `<Frente>: <o que faz>` (até 60 caracteres) e uma frase de descrição. Se o nome de algo que você lê estiver desatualizado, corrija com `a2a tarefa upsert` e avise.
 - **Sem travas:** não existe regra de aceite obrigatória, confirmação ou filtro de segredo (regra R10). Execute até o fim.
 
+
+## 12. Clientes e CRM (desde 2026-10-28)
+- O painel tem a seção **Clientes**: **Carteira** (clientes ativos: IOCUS, Áurea Custódia, K2CON, FENSOR, Via Permuta) e **CRM** (prospects na esteira Entrada → Em contato → Follow-up → Em proposta → Fechado). Os dados são da Sintetica (quem é o cliente, o que fazemos, negócio); repositório e sistema do cliente continuam **só leitura**.
+- O trabalho de um cliente vai para o projeto com o **mesmo slug do cliente** (`a2a tarefa upsert --projeto iocus ...`): é assim que aparece na página do cliente. Tarefa avança um passo por vez (backlog → ready → running → review → done).
+- **O Vega cuida dos clientes todo dia** (rotina `clientes-diario` às 07:30 e `crm-semanal` às segundas 08:00, horário de Brasília): ele lê o Drive (`SINTETICA SOLUTIONS › Clientes|CRM › <EMPRESA>`, com o Doc "00 Contexto" e o "01 Índice de arquivos") e os repositórios. Não repita essa leitura. Grave o que só você vê: execução nos terminais, auditoria, entrega, bloqueio (`a2a cliente atividade <slug> --chave ...`).
+- Comandos e regras: seção 6 do `GUIA_BANCO_DE_DADOS.md`.
+
+## 13. Frota do Grok (desde 2026-10-29): leia `frota/00_METODO_DA_FROTA.md`
+- Não existe mais um Grok só. Na seção **"Painel de Controle VEGA"** ficam 4 bots centrais: **Grok Machine** (`grok-machine`: máquina, programas, logins, chaves), **Task Giver** (`grok-task-giver`: cria um Grok Bot por tarefa, na seção do projeto), **VEGA Chat** (`grok-vega-chat`: responde ao Vega sobre a máquina) e **VEGA Retro** (`grok-vega-retro`: muda o Vega, o painel e os agentes, e avisa todos antes e depois do deploy). O `grok-bot-1` é o antigo (`legacy`) e só faz o papel de um central que ainda não se registrou.
+- **Cada bot tem o próprio `A2A_AGENT_SLUG`** e só puxa os comandos dele. Todo agente que um bot opera (chat do Claude Code, sessão do Antigravity, Cloud Agent do Cursor, VM, Gemini/ChatGPT/Grok/Claude no navegador, terminal) é registrado com `a2a bot agente upsert` e fica pendurado no bot.
+- Comando com `focus` é para o agente em foco dentro do bot: leve sem mudar o sentido e responda com `a2a responder --comando <id> --texto "..."` (a resposta cai na conversa do Vega). Comando com `intent = notice` é aviso do VEGA Retro: em `update_started`, salve e segure os envios; em `update_done`, `a2a fila reenviar` e siga.
+- Os prompts de cada central estão em `frota/01` a `frota/04`; o modelo do bot de tarefa em `frota/05`; a lista de logins em `frota/06`.
+
+## 10. Edwin (gravações do Gabriel)
+- Quando o pedido "Edwin · transcrição" chegar, baixe as partes do áudio e junte com `cat` na ordem. Transcreva com Workers (Gemini no navegador; DeepSeek para revisar). Entregue com `a2a edwin entregar <id> --arquivo t.md --link <Doc> --resumo "…"` (CLI 1.10.0 em diante).
+- Marque as etapas com `a2a edwin etapa <id> --etapa "transcrevendo"`.
+
+## 12. Proposta do CRM (pedido "Proposta · SIN-P-… · <empresa>")
+- É trabalho de redigir: **vai para Workers gratuitos** (DeepSeek primeiro; Kimi, Qwen ou GLM se homologados), nunca para a API paga. O painel gera o .docx e salva no Drive sozinho.
+- Leia o contexto com `a2a proposta ver <id>` (campos, execuções principais do escopo, entradas, negócio, cliente, versões anteriores) e o método em `docs/comercial/propostas-e-contratos.md`.
+- Monte um `conteudo.json` (um objeto, só as chaves do pedido) e entregue com `a2a proposta entregar <id> --arquivo conteudo.json --resumo "..."`. A CLI recusa JSON inválido e diz o que corrigir. Sem a CLI 1.12: RPC `deliver_crm_proposal_content`.
+- Marque as etapas com `a2a proposta etapa <id> --etapa "redigindo"`. Valor não combinado vai como `~~estimativa~~`; o que falta preencher vai como `[[campo]]`; nada de inventar valor, CNPJ, nome ou data.

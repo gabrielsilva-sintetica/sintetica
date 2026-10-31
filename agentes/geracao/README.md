@@ -11,12 +11,12 @@
 
 Como escolher, nessa ordem: dá para ser código? É código. Precisa de 4K ou vídeo complexo? Gemini. Pede gosto artístico? GPT. É simples ou em série? Grok.
 
-**Resolução máxima sempre**, conferida no arquivo com `ffprobe`: Gemini em 4K (se vier abaixo do pedido, gerar de novo pela rota que entrega 4K), GPT no máximo do ChatGPT, Grok no máximo do plano. Nunca ampliar.
+**Resolução máxima sempre**, conferida no arquivo com `ffprobe`: Gemini em 4K (se vier abaixo do pedido, gerar de novo pela rota que entrega 4K), GPT no máximo do ChatGPT, Grok no máximo do plano. Depois, upscaling no Gemini Pro depois (regra do Gabriel, 2026-10-30).
 
 **Navegador primeiro.** As rotas de API (OpenAI e xAI) ficam só documentadas no contrato 11, sem script e sem chave, porque saem mais caras e com menos limite que as assinaturas (decisão do Gabriel, 2026-10-28).
 
 ## Contas e logins
-- ChatGPT e Grok: as contas do Gabriel. **Ele faz o login** no navegador. O agente nunca digita senha, não cria conta, não troca plano, não aceita termo e não compra.
+- ChatGPT e Grok: as contas do Gabriel. Os logins ficam no cofre do painel (`a2a acesso`). Não troca plano, não aceita cobrança e não compra.
 - Antigravity: a conta Google do Gabriel.
 - **Pool do Grok:** o Imagine gasta o mesmo pool semanal que o Grok Bot usa para orquestrar (`a2a/referencia/05`, §3). Lote grande: acompanhe o pool; se apertar, passe o lote para outro gerador.
 

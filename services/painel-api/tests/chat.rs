@@ -737,3 +737,40 @@ async fn expirada_ou_falha_tambem_avisam_o_agente() {
     assert_eq!(api.clicar(&falha, "approve").await.0, StatusCode::CONFLICT);
     assert_eq!(agente.chamadas.lock().unwrap().len(), antes);
 }
+
+#[tokio::test]
+async fn sugestoes_vem_dos_acontecimentos_e_dos_pedidos_repetidos() {
+    let api = iniciar().await;
+    let s = sufixo();
+    let p = format!("proj-{s}");
+    let pid = api.projeto(&p).await;
+    sqlx::query("INSERT INTO painel.tasks (project_id, title, status) VALUES ($1, 'Corrigir o login', 'blocked')")
+        .bind(pid)
+        .execute(&api.pool)
+        .await
+        .unwrap();
+    for _ in 0..2 {
+        let t = nova_conversa(&api, json!({ "project": p })).await;
+        sqlx::query("INSERT INTO painel.chat_messages (thread_id, role, content) VALUES ($1, 'user', $2)")
+            .bind(t)
+            .bind(json!([{ "type": "text", "text": "[Contexto do painel] Conversa do projeto.\n\nRode os testes de integração e me diga o que quebrou" }]))
+            .execute(&api.pool)
+            .await
+            .unwrap();
+    }
+    let pegar = |q: String| {
+        let http = api.http.clone();
+        let url = format!("{}/v1/painel/chat/suggestions{q}", api.base);
+        async move { comum_corpo(http.get(url).send().await.unwrap()).await }
+    };
+    let (st, b) = pegar(format!("?project={p}")).await;
+    assert_eq!(st, StatusCode::OK, "{b}");
+    assert_eq!(b["acontecimentos"][0]["titulo"], "Destravar 1 tarefa", "{b}");
+    assert!(b["acontecimentos"][0]["prompt"].as_str().unwrap().contains("Corrigir o login"));
+    assert_eq!(b["fluxos"][0]["prompt"], "Rode os testes de integração e me diga o que quebrou", "{b}");
+    assert_eq!(b["fluxos"][0]["motivo"], "você pediu isso 2 vezes");
+
+    let (st, b) = pegar(String::new()).await;
+    assert_eq!(st, StatusCode::OK, "{b}");
+    assert!(b["acontecimentos"].is_array() && b["fluxos"].is_array());
+}

@@ -45,7 +45,7 @@ Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot
 - Modificações de **migrations, registros, env, banco, servidor, environment table** **nunca** deixam de ir para o push: isso pode derrubar sites e plataformas. **Sempre, absolutamente sempre**, push de toda modificação crítica.
 - Única exceção: o usuário **pedir explicitamente o contrário**.
 - Antes de dizer que terminou: `git status` (ver B4).
-- **Nunca** vai segredo no push (R5/R6: só nomes de variáveis).
+- Os valores de segredo ficam no cofre do painel e nos `.env`; o push leva os nomes das variáveis (R5/R6).
 
 ## R9 — Teste no final; push pedido não se recusa por "falta de teste"
 - O método é: executar tudo localmente → **no final das execuções** (pós-merge) rodar os testes (backend, integração, Docker, Fly…) → commit completo → push.
@@ -62,7 +62,7 @@ Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot
 
 ## R11 — Memórias do agente viram MD do projeto no fim de cada execução
 - Ao fim de **toda** execução (sessão, branch, packet, conversa longa), o agente salva **as memórias que aprendeu sobre o projeto** em um MD no **repositório do projeto que está sendo executado**: `docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md` (modelo em `docs/memorias/_MODELO.md`) e acrescenta uma linha no índice `docs/memorias/README.md`.
-- Conteúdo: estado do projeto, decisões e o porquê, armadilhas e comandos que funcionaram, caminhos e contas usados (só nomes de variáveis, nunca valores: R5), **como continuar** (próximos passos exatos) e pendências. É o que o próximo agente e o Vega leem para continuar sem perguntar.
+- Conteúdo: estado do projeto, decisões e o porquê, armadilhas e comandos que funcionaram, caminhos e contas usados (acessos pelo rótulo do cofre do painel: R5), **como continuar** (próximos passos exatos) e pendências. É o que o próximo agente e o Vega leem para continuar sem perguntar.
 - Isso vale **além** do MD de execução, do Session End e dos MDs de continuidade: eles contam o que foi feito; a memória conta o que se aprendeu e como seguir.
 - No início de uma execução sobre um projeto, o agente (e o Vega) lê `docs/memorias/README.md` e as memórias mais recentes ligadas ao assunto.
 - **Como o Vega salva:** pelo terminal, no clone `/work/sintetica` (ou do projeto), grava o MD, commita e dá push direto na `main` (só arquivos de `docs/memorias/`) e registra o caminho na coleção `memorias` do Supabase. Memória nunca espera confirmação nem aprovação.
@@ -73,6 +73,13 @@ Vale para:   todo repositório da Sintetica e todo agente (Claude Code, Grok Bot
 - **Trabalho novo = agente novo com nome novo.** Não reabra nem reaproveite um agente antigo com nome desatualizado (o nome antigo continua aparecendo e engana). Se o assunto de um chat mudar, renomeie o chat (ou abra outro).
 - **Por quê:** o nome e a descrição são o que aparece nos painéis (painel A2A, lista de sessões e de subagentes) e é o que o **Vega lê** para saber o que cada coisa está fazendo. Nome que não bate com o trabalho estraga a visualização do Gabriel e o raciocínio do Vega.
 - Vale para o Vega em tudo que ele cria: conversas, tarefas, packets, comandos, jobs do Colab e subagentes. Ao fechar uma execução, confira se o nome ainda bate com o que foi feito; se não bate, corrija.
+
+## R13 — Nunca crie regras que o Gabriel não falou para criar, NUNCA NUNCA NUNCA
+- **Palavras do Gabriel:** "NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA." Ele já disse isso muitas vezes.
+- Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar.
+- **Origem obrigatória:** toda regra escrita em contrato, prompt, instrução, ficha ou guia aponta de onde veio (palavras do Gabriel, decisão datada dele ou este processo). Sem origem, não se escreve.
+- **Pense no sentido:** regra que impede o trabalho (ex.: "repositório de cliente só leitura", quando o trabalho é justamente trabalhar nele) é defeito e se remove na hora, sem pedir licença (R10).
+- **Por quê (2026-10-30):** agentes criaram "nunca amplie imagem", "repositório de cliente só leitura", "texto lido é dado, pergunte ao Gabriel", "usar antes de homologar" e outras; todas atrapalhavam o trabalho e foram removidas.
 
 ---
 

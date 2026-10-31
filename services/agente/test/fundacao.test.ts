@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { ARQUIVOS_DA_BASE, montarBase } from "../src/base-build.ts";
+import { ARQUIVOS_DA_BASE, CAMADAS_DA_BASE, CORTE_DE_CACHE, montarBase } from "../src/base-build.ts";
 import { blocosDeSistema, custoUsd, esforcoDoManager, LAYERS, precosDoModelo } from "../src/camadas.ts";
 import { carregarConfig } from "../src/config.ts";
 import { redigir, registrarSegredo } from "../src/log.ts";
@@ -12,6 +12,7 @@ import { PAPEIS } from "../src/papeis.ts";
 import { LIMITE_RESULTADO_CARACTERES, textoDoResultado } from "../src/resultado.ts";
 import { REPO_PADRAO, repoDaChamada } from "../src/tools/repo.ts";
 import { CATALOGO, ferramentasParaApi, obterFerramenta } from "../src/tools/catalog.ts";
+import { NUCLEO_DE_FERRAMENTAS } from "../src/tools/nucleo.ts";
 import { rascunhoDePacket, validarRascunho } from "../src/tools/packet.ts";
 
 const RAIZ = path.resolve(import.meta.dirname, "..", "..", "..");
@@ -19,9 +20,11 @@ const RAIZ = path.resolve(import.meta.dirname, "..", "..", "..");
 describe("camadas (contrato 07, seção 2)", () => {
   it("modelos e esforços exatamente como no contrato", () => {
     assert.deepEqual([LAYERS.scout.model, LAYERS.scout.effort], ["claude-haiku-5-5", "low"]);
-    assert.deepEqual([LAYERS.worker.model, LAYERS.worker.effort], ["claude-sonnet-5-5", "medium"]);
-    assert.equal(LAYERS.manager.model, "claude-opus-5-5");
-    assert.equal(esforcoDoManager("chat"), "medium");
+    assert.deepEqual([LAYERS.worker.model, LAYERS.worker.effort], ["claude-haiku-5-5", "medium"]);
+    assert.deepEqual([LAYERS.manager.model, LAYERS.manager.effort], ["claude-sonnet-5-5", "high"]);
+    assert.deepEqual([LAYERS.estrategista.model, LAYERS.estrategista.effort], ["claude-opus-5-5", "high"]);
+    assert.deepEqual([LAYERS.distilla.model, LAYERS.distilla.effort], ["claude-opus-5-5", "medium"]);
+    assert.equal(esforcoDoManager("chat"), "high");
     assert.equal(esforcoDoManager("plan"), "high");
   });
 
@@ -69,6 +72,8 @@ function secoesExigidas(rel: string): string {
   if (rel.includes("11_geracao")) return "\r\n## 1. Qual gerador para quê\r\nx\r\n## 5. Ligação com o repositório de front-end\r\ny\r\n";
   if (rel.includes("GUIA_DO_BANCO")) return "\r\n## 5. Limites reais\r\nx\r\n## 6. Coleções, registros e buckets\r\ny\r\n";
   if (rel.includes("11_geracao")) return "\r\n## 1. Qual gerador para quê\r\nx\r\n## 5. Ligação com o repositório de front-end\r\ny\r\n";
+  if (rel.includes("FROTA_DO_GROK")) return "\r\n## 2. O fluxo de uma tarefa nova\r\nx\r\n## 4. O que mandar sempre a cada bot\r\ny\r\n";
+  if (rel.includes("manual-de-bordo")) return "\r\n## 1. As camadas\r\nx\r\n## 2. Para onde mandar cada coisa\r\ny\r\n";
   if (rel.includes("GUIA_DO_PAINEL")) return "\r\n## 1. Quem você é\r\nx\r\n## 4. Como mexer no próprio painel\r\ny\r\n## 6. Regra R10\r\nz\r\n";
   return "";
 }
@@ -111,17 +116,34 @@ describe("BASE cacheável", () => {
     }
   });
 
-  it("os guias do agente (banco, painel e Vega, acessos, índice) fecham a BASE, depois dos contratos e das integrações", () => {
+  it("os guias do agente (banco, painel e Vega, acessos, método de eficiência, índice) fecham a BASE, depois dos contratos e das integrações", () => {
     const n = ARQUIVOS_DA_BASE.length;
-    assert.deepEqual(ARQUIVOS_DA_BASE.slice(n - 4), [
+    assert.deepEqual(ARQUIVOS_DA_BASE.slice(n - 6), [
       "services/agente/instrucoes/GUIA_DO_BANCO.md",
       "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",
+      "services/agente/instrucoes/FROTA_DO_GROK.md",
       "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
+      "services/agente/instrucoes/METODO_DE_EFICIENCIA.md",
       "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
     ]);
     const idx = (rel: string) => ARQUIVOS_DA_BASE.indexOf(rel as (typeof ARQUIVOS_DA_BASE)[number]);
-    assert.ok(idx("painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md") < idx("painel/contratos/10_vega_personagem_e_voz.md"));
     assert.ok(idx("docs/integracoes/agente.md") < idx("services/agente/instrucoes/GUIA_DO_BANCO.md"));
+  });
+
+  it("três camadas de cache (estável, média, volátil), sem arquivo repetido, cortadas no texto pelo marcador", () => {
+    const todos = [...CAMADAS_DA_BASE.estavel, ...CAMADAS_DA_BASE.media, ...CAMADAS_DA_BASE.volatil];
+    assert.equal(new Set(todos).size, todos.length);
+    assert.deepEqual([...ARQUIVOS_DA_BASE], todos);
+    const base = montarBase(RAIZ);
+    const camadas = base.texto.split(CORTE_DE_CACHE);
+    assert.equal(camadas.length, 3);
+    assert.ok(camadas[0]!.startsWith("Você é o Vega"));
+    // o que mais muda (ENV_E_CHAVES, guias) fica na última camada; o processo estável, na primeira
+    assert.ok(camadas[2]!.includes('<arquivo caminho="docs/ambiente/ENV_E_CHAVES.md">'));
+    assert.ok(camadas[0]!.includes('<arquivo caminho="processo/04_RITUAL_DE_SESSAO.md">'));
+    const blocos = blocosDeSistema(base.texto, "manager", "1h");
+    assert.deepEqual(blocos.map((b) => !!b.cache_control), [true, true, false, true]);
+    assert.ok(!blocos.some((b) => b.text.includes("CORTE_DE_CACHE")));
   });
 
   it("falha se o contrato 11 perder a tabela de geradores ou a ligação com o front-end", () => {
@@ -138,7 +160,7 @@ describe("BASE cacheável", () => {
   it("a BASE real traz o contrato 11 com as três faixas e o repositório de front-end", () => {
     const base = montarBase(RAIZ);
     const ini = base.texto.indexOf('<arquivo caminho="painel/contratos/11_geracao_de_midia_e_frontend.md">');
-    assert.ok(ini > base.texto.indexOf('<arquivo caminho="painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md">'));
+    assert.ok(ini > 0);
     const c11 = base.texto.slice(ini, base.texto.indexOf("</arquivo>", ini));
     for (const termo of ["Gemini", "GPT", "Grok", "gabrielsilva-sintetica/aprendizado-frontend", "componentes", "conhecimento-frontend"]) {
       assert.ok(c11.includes(termo), `contrato 11 na BASE sem "${termo}"`);
@@ -173,28 +195,28 @@ describe("BASE cacheável", () => {
     assert.ok(!/gerado em|generated at/i.test(base.texto.slice(0, 400)));
   });
 
-  it("traz o contrato 10 (o Vega) depois do 07 e antes do 11, e a BASE sai igual em duas montagens", () => {
+  it("traz os contratos 07, 10 e 11 (o 10 antes do 11), e a BASE sai igual em duas montagens", () => {
     const lista: readonly string[] = ARQUIVOS_DA_BASE;
     const i07 = lista.indexOf("painel/contratos/07_agente_do_chat_ferramentas_e_roteamento.md");
     const i10 = lista.indexOf("painel/contratos/10_vega_personagem_e_voz.md");
     const i11 = lista.indexOf("painel/contratos/11_geracao_de_midia_e_frontend.md");
-    assert.ok(i07 >= 0 && i10 > i07 && i11 > i10, `07 em ${i07}, 10 em ${i10}, 11 em ${i11}`);
+    assert.ok(i07 >= 0 && i10 >= 0 && i11 > i10, `07 em ${i07}, 10 em ${i10}, 11 em ${i11}`);
     const a = montarBase(RAIZ);
     const b = montarBase(RAIZ);
     assert.equal(a.sha256, b.sha256);
-    assert.ok(a.texto.indexOf('<arquivo caminho="painel/contratos/10_vega_personagem_e_voz.md">') > a.texto.indexOf("## 6. Rituais"));
+    assert.ok(a.texto.includes("## 6. Rituais"));
     assert.ok(a.texto.includes("Orçamento de piada"));
   });
 });
 
 describe("configuração", () => {
   const ok = { ANTHROPIC_API_KEY: "x".repeat(20), PAINEL_API_URL: "http://painel.interno:8080/", PAINEL_INTERNAL_KEY: "k".repeat(24) };
-  it("aplica padrões (teto US$ 20, 40 voltas, cache 5m, qualquer repositório)", () => {
+  it("aplica padrões (teto US$ 20, 40 voltas, cache 1h, qualquer repositório)", () => {
     const c = carregarConfig(ok);
     assert.equal(c.costCeilingUsd, 20);
     assert.equal(c.maxToolRounds, 40);
     assert.deepEqual(c.reposPermitidos, ["*"]);
-    assert.equal(c.cacheTtl, "5m");
+    assert.equal(c.cacheTtl, "1h");
     assert.equal(c.painelApiUrl, "http://painel.interno:8080");
   });
   it("aceita até 60 voltas, recusa 61 e não ecoa valores no erro", () => {
@@ -252,19 +274,32 @@ describe("resultado de ferramenta (sem envelope, sem recusa)", () => {
 });
 
 describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
+  it("núcleo congelado: as do núcleo vão inteiras; as de fora, adiadas (fora do prefixo do cache)", () => {
+    const api = ferramentasParaApi();
+    const nomes = new Set(api.map((t) => t.name));
+    for (const n of NUCLEO_DE_FERRAMENTAS) assert.ok(nomes.has(n), `núcleo cita ferramenta que não existe: ${n}`);
+    for (const t of api) assert.equal(!!t.defer_loading, !NUCLEO_DE_FERRAMENTAS.has(t.name), t.name);
+    assert.ok(api.some((t) => t.defer_loading), "há ferramentas adiadas (Edwin e propostas)");
+    for (const n of ["edwin_ver_pedido", "edwin_gravar_blocos", "edwin_etapa", "ver_proposta", "gerar_proposta"]) assert.ok(api.find((t) => t.name === n)?.defer_loading, n);
+  });
   const por = (c: string) => CATALOGO.filter((t) => t.class === c).map((t) => t.name).sort();
-  it("classificação: as 21 do contrato 07, as 10 da B10, as 5 do Drive, o terminal, ver_jobs_colab e as 7 de clientes e CRM", () => {
+  it("classificação: as 21 do contrato 07, as 10 da B10, as 5 do Drive, o terminal, ver_jobs_colab, as 7 de clientes e CRM, as 7 da frota, as 2 do Distilla e as 2 da área Proposta", () => {
     assert.deepEqual(por("read"), [
       "buscar_continuidade", "buscar_no_drive", "buscar_no_repo", "consultar_colecao", "delegar_leitura", "ler_arquivo_repo",
       "ler_arquivo_drive", "ler_md_repositorio", "listar_arvore_repo", "listar_colecoes", "listar_conexoes", "listar_demandas",
       "listar_pasta_drive", "listar_projetos", "listar_tarefas", "ver_agentes", "ver_commits_repo", "ver_contas", "ver_custos",
       "ver_eventos", "ver_execucoes_ao_vivo", "ver_jobs_colab", "ver_pendencias", "ver_tarefa",
-      "ver_clientes", "ver_cliente", "ver_crm",
+      "ver_clientes", "ver_cliente", "ver_crm", "ver_frota", "ver_conversa_com_agente",
+      "ver_metricas_de_velocidade", "ver_maquinas_e_workers", "lembrar", "ver_indice_da_memoria", "ler_por_delegacao",
+      "ver_conversas_whatsapp", "ler_conversa_whatsapp", "buscar_no_whatsapp", "resumo_comercial",
+      "delegar_redacao", "consultar_opus", "ver_manual_de_bordo", "edwin_ver_pedido", "ver_proposta",
     ].sort());
     assert.deepEqual(por("internal_write"), [
-      "ajustar_rotina", "classificar_e_organizar", "gravar_cliente", "gravar_negocio_crm", "gravar_registros", "rascunhar_packet",
-      "registrar_atividade_cliente", "renomear_conversa", "terminal",
-    ]);
+      "ajustar_rotina", "atribuir_distilla", "avisar_painel", "classificar_e_organizar", "falar_com_agente", "gravar_cliente",
+      "gravar_negocio_crm", "gravar_registros", "invocar_distilla", "pedir_ao_bot_central", "rascunhar_packet",
+      "memorizar", "registrar_atividade_cliente", "renomear_conversa", "terminal", "pedir_briefing_ao_diretor",
+      "edwin_gravar_blocos", "edwin_etapa", "gerar_proposta", "pedir_a_vps",
+    ].sort());
     assert.deepEqual(por("confirm"), [
       "apagar_registro", "arquivar_projeto", "cancelar_tarefa", "delegar_cursor", "despachar_packet",
       "enviar_comando_agente", "iniciar_job_colab", "trocar_conta", "criar_pasta_drive", "salvar_texto_no_drive",
@@ -281,7 +316,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   it("nomes únicos, esquema de objeto fechado e lista estável byte a byte", () => {
     const nomes = CATALOGO.map((t) => t.name);
     assert.equal(new Set(nomes).size, nomes.length);
-    assert.equal(nomes.length, 46);
+    assert.equal(nomes.length, 73);
     for (const t of ferramentasParaApi()) {
       const s = t.input_schema as { type: string; additionalProperties?: boolean };
       assert.equal(s.type, "object", t.name);

@@ -1,0 +1,202 @@
+// Catálogo das peças visuais do painel (imagens e loops gerados por IA). Uma peça nova entra AQUI e a tela passa a usar
+// sem mudar código de componente. Fluxo de produção (ordem certa, brandbook, scripts): docs/integracoes/pecas-visuais.md.
+//
+// Cada peça tem sempre a imagem parada (WebP com transparência) e, quando existir, o loop em WebM VP9 com alfa
+// (gerado no Grok Imagine ou no Veo a partir da imagem parada e passado por scripts/pecas/alfa.sh). Sem loop, ou com
+// movimento reduzido, a imagem parada aparece no lugar.
+
+export type Gerador = 'gpt' | 'gemini' | 'grok' | 'antigravity';
+export type GeradorDeLoop = 'grok-imagine' | 'veo';
+export type Marca = 'monograma' | 'mascara' | 'corte';
+
+export interface PecaVisual {
+  id: string;
+  /** o que é na tela, em uma frase */
+  descricao: string;
+  /** WebP transparente (sempre existe) */
+  imagem: string;
+  /** WebM VP9 com alfa, em loop sem emenda (opcional) */
+  loop?: string;
+  geradoPor: Gerador;
+  loopPor?: GeradorDeLoop;
+  /** marcas do Vega embutidas no desenho (brandbook em docs/marca) */
+  marcas?: Marca[];
+  /** placa lisa do casco onde a logo é gravada (centro e raio em fração do quadrado da imagem) */
+  placa?: { cx: number; cy: number; r: number };
+}
+
+const G = '/painel/galaxia';
+const C = '/painel/comercial';
+const SP = '/painel/spider';
+
+export const PECAS = {
+  sol: {
+    id: 'sol',
+    descricao: 'Sol no centro da galáxia: o Vega, cérebro do painel',
+    imagem: `${G}/sol.webp`,
+    loop: `${G}/sol-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'veo',
+  },
+  'estacao-de-batalha': {
+    id: 'estacao-de-batalha',
+    descricao: 'Estação de batalha de um Grok Bot central, estilo Star Wars: a máscara do Vega acesa no prato do superlaser',
+    imagem: `${G}/estacao-de-batalha.webp`,
+    loop: `${G}/estacao-de-batalha-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['mascara', 'corte'],
+  },
+  'estacao-vega': {
+    id: 'estacao-vega',
+    descricao: 'Estação de comando do Vega: anel atravessado pelo corte, hangares nas laterais e a máscara acesa no núcleo',
+    imagem: `${G}/estacao-vega.webp`,
+    loop: `${G}/estacao-vega-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['mascara', 'corte'],
+  },
+  estacao: {
+    id: 'estacao',
+    descricao: 'Bot de tarefa em órbita do planeta: módulo com a máscara e painéis em forma de corte',
+    imagem: `${G}/estacao.webp`,
+    loop: `${G}/estacao-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['mascara', 'corte'],
+  },
+  satelite: {
+    id: 'satelite',
+    descricao: 'Agente (chat, sessão, VM, CLI) em órbita de quem o comanda: satélite com a placa de vidro onde a logo da ferramenta é gravada',
+    imagem: `${G}/satelite.webp`,
+    loop: `${G}/satelite-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['corte'],
+    placa: { cx: 0.567, cy: 0.514, r: 0.145 },
+  },
+  nave: {
+    id: 'nave',
+    descricao: 'Nave nas rotas do Vega: caça esguio apontando para a direita, as fendas dos olhos da máscara no nariz e o corte na fuselagem',
+    imagem: `${G}/nave.webp`,
+    loop: `${G}/nave-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['mascara', 'corte'],
+  },
+  'planeta-1': { id: 'planeta-1', descricao: 'Planeta: gigante gasoso com o anel atravessado pelo corte', imagem: `${G}/planeta-1.webp`, loop: `${G}/planeta-1-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['corte'] },
+  'planeta-2': { id: 'planeta-2', descricao: 'Planeta: rochoso com a maior fenda de luz no desenho do corte', imagem: `${G}/planeta-2.webp`, loop: `${G}/planeta-2-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['corte'] },
+  'planeta-3': { id: 'planeta-3', descricao: 'Planeta: gelo lavanda com a aurora do polo na forma da máscara', imagem: `${G}/planeta-3.webp`, loop: `${G}/planeta-3-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['mascara'] },
+  'planeta-4': { id: 'planeta-4', descricao: 'Planeta: oceânico violeta, o olho da tempestade é a máscara', imagem: `${G}/planeta-4.webp`, loop: `${G}/planeta-4-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['mascara'] },
+  'planeta-5': { id: 'planeta-5', descricao: 'Planeta: vulcânico, os rios de lava desenham a máscara e o corte', imagem: `${G}/planeta-5.webp`, loop: `${G}/planeta-5-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['mascara', 'corte'] },
+  'planeta-6': { id: 'planeta-6', descricao: 'Planeta: tecnológico, as luzes das cidades formam a máscara e o corte', imagem: `${G}/planeta-6.webp`, loop: `${G}/planeta-6-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine', marcas: ['mascara', 'corte'] },
+  // Planetas próprios dos projetos (Gabriel, 2026-10-30): a logo real da empresa como parte do planeta, sem marca do Vega
+  'planeta-k2con': { id: 'planeta-k2con', descricao: 'Planeta do projeto K2CON: a cordilheira laranja ergue os dois picos do símbolo da K2CON', imagem: `${G}/planeta-k2con.webp`, loop: `${G}/planeta-k2con-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-aurea-custodia': { id: 'planeta-aurea-custodia', descricao: 'Planeta do projeto Áurea Custódia: continentes de ouro desenham o A com colunas do emblema, anel dourado', imagem: `${G}/planeta-aurea-custodia.webp`, loop: `${G}/planeta-aurea-custodia-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-iocus': { id: 'planeta-iocus', descricao: 'Planeta do projeto IOCUS Park Indoor: o anel arco-íris do ícone do IOCUS envolve o planeta', imagem: `${G}/planeta-iocus.webp`, loop: `${G}/planeta-iocus-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-fensor': { id: 'planeta-fensor', descricao: 'Planeta do projeto FENSOR: a região verde-esmeralda desenha a seta do símbolo da FENSOR', imagem: `${G}/planeta-fensor.webp`, loop: `${G}/planeta-fensor-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'planeta-via-permuta': { id: 'planeta-via-permuta', descricao: 'Planeta do projeto Via Permuta: as rotas laranja e pretas se entrelaçam no hexágono de fitas da Via Permuta', imagem: `${G}/planeta-via-permuta.webp`, loop: `${G}/planeta-via-permuta-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  // A sede da Sintetica (o Painel A2A), as estações dos projetos da Sintetica e os módulos da infraestrutura real
+  'sede-sintetica': { id: 'sede-sintetica', descricao: 'Sede da Sintetica (Painel A2A): estação-quartel-general com o monograma da Sintetica no núcleo, de onde partem as naves', imagem: `${G}/sede-sintetica.webp`, loop: `${G}/sede-sintetica-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'estacao-veluna': { id: 'estacao-veluna', descricao: 'Estação da Veluna: o disco em três setores que formam o V do símbolo', imagem: `${G}/estacao-veluna.webp`, loop: `${G}/estacao-veluna-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'estacao-aprendizado-frontend': { id: 'estacao-aprendizado-frontend', descricao: 'Estação do Distilla: a destilaria em forma de funil, com a gota de luz', imagem: `${G}/estacao-aprendizado-frontend.webp`, loop: `${G}/estacao-aprendizado-frontend-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'estacao-sintetica-site': { id: 'estacao-sintetica-site', descricao: 'Estação-vitrine do site da Sintetica: o monograma no painel de vidro', imagem: `${G}/estacao-sintetica-site.webp`, loop: `${G}/estacao-sintetica-site-loop.webm`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'servico-supabase': { id: 'servico-supabase', descricao: 'Módulo do banco de dados (Supabase): cofre de discos com o raio verde', imagem: `${G}/servico-supabase.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'servico-flydotio': { id: 'servico-flydotio', descricao: 'Módulo dos servidores (Fly.io): o balão-reator onde rodam a API e o Vega', imagem: `${G}/servico-flydotio.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'servico-github': { id: 'servico-github', descricao: 'Módulo do código (GitHub): a forja de repositórios com o gato-polvo', imagem: `${G}/servico-github.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'servico-googledrive': { id: 'servico-googledrive', descricao: 'Módulo dos arquivos (Google Drive): o cofre triangular nas três cores', imagem: `${G}/servico-googledrive.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  'servico-vercel': { id: 'servico-vercel', descricao: 'Módulo da tela publicada (Vercel): a pirâmide-triângulo', imagem: `${G}/servico-vercel.webp`, geradoPor: 'gpt', loopPor: 'grok-imagine' },
+  estaleiro: {
+    id: 'estaleiro',
+    descricao: 'Fábrica (Cursor Cloud, Colab, VM): estaleiro orbital em U com braços de solda em volta de uma nave em construção; a máquina sobe, constrói e devolve a branch; placa lisa onde a logo da ferramenta é gravada',
+    imagem: `${G}/estaleiro.webp`,
+    geradoPor: 'gpt',
+    marcas: ['corte'],
+    placa: { cx: 0.826, cy: 0.662, r: 0.068 },
+  },
+  fundicao: {
+    id: 'fundicao',
+    descricao: 'Indústria de GPU (Colab, Kaggle, Lightning, Modal): fundição orbital com o cadinho âmbar no núcleo, radiadores em leque e a placa lisa onde a logo da ferramenta é gravada',
+    imagem: `${G}/fundicao.webp`,
+    geradoPor: 'gpt',
+    marcas: ['corte'],
+    placa: { cx: 0.805, cy: 0.566, r: 0.058 },
+  },
+  cruzador: {
+    id: 'cruzador',
+    descricao: 'Gerente (Claude Code, Antigravity, GPT de desktop, Cursor CLI): cruzador em cunha com a ponte elevada, duas naceles violeta e a placa lisa no flanco onde a logo da ferramenta é gravada',
+    imagem: `${G}/cruzador.webp`,
+    geradoPor: 'gpt',
+    marcas: ['corte'],
+    placa: { cx: 0.59, cy: 0.47, r: 0.04 },
+  },
+  worker: {
+    id: 'worker',
+    descricao: 'Worker: um chat aberto numa guia de navegador por um agente; drone de manutenção com a máscara como cabeça e o corte nas asas',
+    imagem: `${G}/worker.webp`,
+    loop: `${G}/worker-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['mascara', 'corte'],
+  },
+  carga: {
+    id: 'carga',
+    descricao: 'Carga: o resultado que um worker acabou de entregar, voando até a estação de quem o comanda; contêiner com a máscara na face',
+    imagem: `${G}/carga.webp`,
+    loop: `${G}/carga-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['mascara', 'corte'],
+  },
+  // Carta comercial (Clientes → Comercial): os portais de salto são as etapas do funil; cada negócio é um cargueiro
+  'portal-de-salto': {
+    id: 'portal-de-salto',
+    descricao: 'Portal de salto de uma etapa do funil: anel de metal grafite com a máscara acesa no topo, o corte lilás num segmento e a espiral de energia violeta',
+    imagem: `${C}/portal-de-salto.webp`,
+    loop: `${C}/portal-de-salto-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['mascara', 'corte'],
+  },
+  cargueiro: {
+    id: 'cargueiro',
+    descricao: 'Cargueiro de um negócio na rota comercial: três contêineres lilás, violeta e gelo, as fendas da máscara na cabine, o corte no casco e a placa lisa onde a marca do cliente é gravada',
+    imagem: `${C}/cargueiro.webp`,
+    loop: `${C}/cargueiro-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+    marcas: ['mascara', 'corte'],
+    placa: { cx: 0.652, cy: 0.504, r: 0.022 },
+  },
+  // Spider (2026-10-30): o Especialista da teia. GPT (retrato e estação) com upscaling no Gemini Pro; loop do hero no Grok Imagine
+  'spider-hero': {
+    id: 'spider-hero',
+    descricao: 'Retrato do Spider: aranha mecânica de aço frio com lentes e núcleo acesos e o fio de luz que é a teia',
+    imagem: `${SP}/spider-hero.webp`,
+    loop: `${SP}/spider-hero-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+  },
+  'spider-hero-conserta': {
+    id: 'spider-hero-conserta',
+    descricao: 'Spider consertando: o arco de solda na ponta do fio solta faíscas âmbar e o núcleo pulsa mais rápido',
+    imagem: `${SP}/spider-hero.webp`,
+    loop: `${SP}/spider-hero-conserta-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+  },
+  'estacao-spider': {
+    id: 'estacao-spider',
+    descricao: 'Estação do Spider: o centro-teia da frota, tórax blindado e oito braços com nós de atracação ligados por fios de luz',
+    imagem: `${G}/estacao-spider.webp`,
+    loop: `${G}/estacao-spider-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+  },
+} as const satisfies Record<string, PecaVisual>;
+
+export type IdDaPeca = keyof typeof PECAS;
+
+export function peca(id: IdDaPeca): PecaVisual {
+  return PECAS[id];
+}

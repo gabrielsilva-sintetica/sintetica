@@ -88,7 +88,54 @@ begin
   assert extract(dow from (r->>'next_run_at')::timestamptz at time zone 'America/Sao_Paulo') = 3;
   r := painel.upsert_vega_routine('{"slug":"teste-rotina","cadence":"hourly","at_time":"00:20"}');
   assert extract(minute from (r->>'next_run_at')::timestamptz) = 20 and (r->>'next_run_at')::timestamptz <= now() + interval '1 hour';
-  assert jsonb_array_length(painel.list_vega_routines('{}')->'items') = 3;
+  assert jsonb_array_length(painel.list_vega_routines('{}')->'items') = 5;
+
+  -- campos do cadastro (20261030241500): gravados, normalizados sem recusar, preservados, filtrados
+  r := painel.upsert_client('{"slug":"acme-teste","legal_name":"Acme Comércio Ltda","cnpj":"12.345.678/0001-90 ou x",
+         "city":"Nova Lima","region":"Vila da Serra",
+         "size":{"employees":{"value":"cerca de 40","source":"https://linkedin.com/acme"},"units":"3 lojas","revenue":null,"lixo":1},
+         "competitors":[{"name":"Rival","url":"https://rival.com"},"Outro rival"],
+         "tools":["Dito","RD Station, Asaas","dito"],"sources":["https://acme.com",{"label":"Notícia","url":"https://n.com/a"}],
+         "researched_at":"now"}');
+  select count(*) into v_n from painel.clients where slug = 'acme-teste' and legal_name = 'Acme Comércio Ltda'
+     and cnpj = '12.345.678/0001-90 ou x' and city = 'Nova Lima' and researched_at is not null
+     and size = '{"employees":{"value":"cerca de 40","source":"https://linkedin.com/acme"},"units":{"value":"3 lojas"}}'::jsonb
+     and competitors = '[{"name":"Rival","url":"https://rival.com"},{"name":"Outro rival"}]'::jsonb
+     and tools = '{Dito,"RD Station",Asaas}' and jsonb_array_length(sources) = 2 and sources->0 = '{"url":"https://acme.com"}'::jsonb;
+  assert v_n = 1, 'campos novos gravados e normalizados: ' || (select to_jsonb(c) - 'context_md' from painel.clients c where slug = 'acme-teste')::text;
+  r := painel.upsert_client('{"slug":"acme-teste","summary":"outro"}');
+  assert (select city from painel.clients where slug = 'acme-teste') = 'Nova Lima', 'campo novo preservado quando não vem';
+  r := painel.upsert_client('{"slug":"acme-teste","competitors":"https://so-um.com","tools":"Omnibees"}');
+  assert (select competitors from painel.clients where slug = 'acme-teste') = '[{"url":"https://so-um.com"}]'::jsonb
+     and (select tools from painel.clients where slug = 'acme-teste') = '{Omnibees}', 'texto solto vira lista';
+  assert jsonb_array_length(painel.list_clients('{"city":"nova lima"}')->'items') = 1, 'filtro por cidade';
+  assert jsonb_array_length(painel.list_clients('{"tool":"omnibees"}')->'items') = 1, 'filtro por ferramenta';
+  assert jsonb_array_length(painel.list_clients('{"city":"Recife"}')->'items') = 0, 'cidade sem cliente';
+  assert painel.get_client('{"slug":"acme-teste"}')->>'legal_name' = 'Acme Comércio Ltda', 'get_client traz os campos';
+  r := painel.upsert_crm_deal('{"client":"acme-teste","title":"Painel","ticket_ref_min_cents":200000,"ticket_ref_max_cents":400000,
+         "decision_maker":"Fulana (sócia)"}');
+  r := painel.list_crm('{"city":"Nova Lima"}');
+  assert jsonb_array_length(r->'deals') = 1 and r->'deals'->0->>'decision_maker' = 'Fulana (sócia)'
+     and (r->'deals'->0->>'ticket_ref_max_cents')::int = 400000 and r->'deals'->0->'client'->>'city' = 'Nova Lima',
+    'list_crm com campos e filtro: ' || r::text;
+  assert (r->'stages'->'inbound'->>'ticket_ref_min_cents')::int = 200000 and (r->'stages'->'inbound'->>'ticket_ref_max_cents')::int = 400000,
+    'soma do potencial por etapa: ' || (r->'stages')::text;
+  assert jsonb_array_length(painel.list_crm('{"tool":"Dito"}')->'deals') = 0, 'filtro de ferramenta no CRM';
+  assert (painel.list_clients('{"slug":"acme-teste","q":"acme"}')->'items'->0->'deal'->>'decision_maker') = 'Fulana (sócia)',
+    'cartão traz quem decide';
+  begin
+    r := painel.upsert_crm_deal('{"client":"acme-teste","title":"Painel","ticket_ref_min_cents":"muito"}');
+    assert false, 'ticket de referência em texto devia falhar';
+  exception when sqlstate '22023' then null;
+  end;
+  assert (select prompt from painel.vega_routines where slug = 'clientes-diario') like '%researched_at%', 'rotina diária relê as fontes';
+
+  -- radar do CRM e rotinas novas (20261030281500)
+  r := painel.upsert_client_activity('{"client":"acme-teste","kind":"task","title":"Vencida","due_at":"2020-01-01T12:00:00Z"}');
+  r := painel.list_crm('{"client":"acme-teste"}');
+  assert (r->'deals'->0->>'overdue_tasks')::int = 1 and r->'deals'->0->>'last_activity_at' is not null, 'radar: ' || r::text;
+  assert (select count(*) from painel.vega_routines where slug in ('crm-follow-up','crm-noticias') and next_run_at > now()) = 2,
+    'rotinas novas do CRM agendadas';
 
   -- limpeza
   delete from painel.vega_routines where slug = 'teste-rotina';

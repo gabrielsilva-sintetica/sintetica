@@ -9,7 +9,8 @@
 | `camadas.ts` | camadas (modelo, esforço, limite), preços, custo, blocos de `system` com cache | `papeis` |
 | `papeis.ts` | prompts de PAPEL (manager, worker, scout) em PT-BR | `camadas` |
 | `base-build.ts` | monta a BASE cacheável em ordem fixa (usado pelo script e pelos testes) | `scripts/montar-base.ts` |
-| `claude.ts` | porta para a API do Claude (SDK) e tradução de erros | `loop`, `tools/delegar` |
+| `anexos.ts` | anexos e opções do turno: imagem e PDF por URL, texto e código como documento com citações, o resto pela Files API no contêiner (`container_upload`); web, execução de código e esforço viram as ferramentas do servidor | `loop`, `claude` |
+| `claude.ts` | porta para a API do Claude (SDK), envio de arquivo à Files API (`enviarArquivo`) e tradução de erros | `loop`, `tools/delegar` |
 | `events.ts` | tipos e formato dos eventos SSE | `loop`, `server` |
 | `threads.ts` | estado por conversa (histórico append-only, gasto, ação pendente) | `loop` |
 | `resultado.ts` | resultado de ferramenta como texto normal; só corta acima de 100 mil caracteres (o antigo `seguranca.ts` foi removido: sem envelope, sem detecção de instrução, sem validação de caminho) | `loop` |
@@ -17,3 +18,4 @@
 | `log.ts` | log JSON com redação de segredos | todos |
 | `painel/` | cliente da porta `/v1/interno/*` | `loop`, `tools/` |
 | `tools/` | catálogo de ferramentas do contrato 07 | `loop` |
+| `distilla/` | o Distilla, subagente de front-end: BASE e índice próprios, laço com polimento 5x, evento `subagent` (D3) | `loop`, `tools/distilla` |

@@ -1,3 +1,4 @@
+import type { AnexoEnviado } from './lib/anexos';
 // Tipos da Feature de Chat do Painel A2A
 // Conforme Contratos 04 (packet), 06 (rotas/SSE), 07 (camadas/roteamento) e docs/integracoes/agente.md
 
@@ -92,6 +93,34 @@ export interface PacketPreview {
   };
 }
 
+/** Uma rodada de um subagente (o Distilla polindo: estrutura, responsividade, peças, movimento, acabamento). */
+export interface SubagenteRodada {
+  round: number;
+  /** Lente da rodada (o foco). */
+  lens?: string;
+  /** Resumo do que a rodada entregou. */
+  summary?: string;
+  ok?: boolean;
+}
+
+/** Um subagente trabalhando dentro de uma ferramenta do Vega (evento SSE `subagent`). Hoje, o Distilla. */
+export interface SubagenteExecucao {
+  /** Liga ao tool_call do Vega que o chamou. */
+  toolUseId: string;
+  agent: 'distilla';
+  name: string;
+  mode?: 'plano' | 'polimento' | 'consulta';
+  totalRounds?: number;
+  mission?: string;
+  rounds: SubagenteRodada[];
+  /** O passo de agora (busca, leitura, ferramenta). */
+  passo?: string;
+  /** O fim do texto que ele está escrevendo (só ao vivo; não volta no histórico). */
+  texto: string;
+  summary?: string;
+  status: 'running' | 'done' | 'partial' | 'failed';
+}
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant' | 'system';
@@ -101,12 +130,18 @@ export interface ChatMessage {
   status?: 'sending' | 'streaming' | 'done' | 'error';
   error?: string;
   toolCalls?: ToolCallItem[];
+  /** Subagentes que rodaram nesta resposta (o Distilla), com as rodadas. */
+  subagentes?: SubagenteExecucao[];
   confirmation?: ConfirmationRequest;
   packet?: PacketPreview;
+  /** Arquivos que foram com a mensagem (lib/anexos.ts). */
+  anexos?: AnexoEnviado[];
 }
 
 export interface ChatThread {
   id: string;
+  /** Projeto da conversa (slug), quando a conversa é sobre um projeto: vira pasta na lista e contexto para o Vega. */
+  project?: string;
   title: string;
   /** Descrição de execução (R12): o Vega preenche com renomear_conversa. */
   description?: string;
@@ -142,6 +177,7 @@ export interface Atividade {
   delegated: boolean;
   pensando: boolean;
   tools: ToolCallItem[];
+  subagentes?: SubagenteExecucao[];
   roteamento: Roteamento;
 }
 

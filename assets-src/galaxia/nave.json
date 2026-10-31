@@ -1,0 +1,62 @@
+{
+  "nome": "nave",
+  "frente": "galaxia",
+  "marcas": [
+    "mascara",
+    "corte"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "rota": "ChatGPT Imagem pelo navegador, chats em paralelo, folha da marca anexada (docs/marca/brandbook-referencia.png)",
+    "data": "2026-10-29",
+    "metodo": "mini prompt-lens (8 blocos, bloco de marca fixo, negativo base + cauda do assunto); prompt literal não guardado nesta rodada",
+    "derivados": [
+      "apps/painel/public/painel/galaxia/nave.webp",
+      "apps/painel/public/painel/galaxia/fontes/nave.jpg (1080 px)"
+    ],
+    "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/nave-chat.webp",
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> nave --lado-parada 256"
+  },
+  "loop": {
+    "gerador": "grok-imagine",
+    "plano": "xAI Super",
+    "data": "2026-10-29",
+    "modo": "vídeo a partir de imagem, 720p (o máximo com primeiro e último quadro; 1080p só sai em vídeo sem imagem), 960x960, 6 s, 1:1, primeiro quadro = último quadro = fontes/nave.jpg",
+    "variacao_escolhida": "e746bf97, variação A",
+    "prompt": "1) Loop de vídeo de ícone de interface: nave das rotas do Vega numa galáxia de agentes. 2) A nave da imagem, exatamente como está: silhueta do monograma do Vega deitado, apontando para a direita, com o corte lilás. 3) Câmera fixa, nave parada no mesmo lugar e tamanho da imagem. 4) Só a nave, fundo preto puro. 5) Luz: as chamas dos dois motores traseiros pulsam e tremulam em violeta, as faixas lilás do casco correm luz da popa para a proa, a luz da ponta pisca devagar. 6) Paleta #7c3aed #c084fc #e9d5ff #b1aae4 sobre grafite. 7) Ágil, limpo, preciso. 8) Evitar: mover ou girar a nave, sair do quadro, mover a câmera, zoom, texto, estrelas no fundo, cortes. Loop sem emenda, 6 s, quadrado 1:1, fundo preto puro.",
+    "evitar_base": [
+      "CGI",
+      "cartoon",
+      "plastic texture",
+      "over-HDR",
+      "over-sharpening",
+      "text",
+      "watermark",
+      "logo"
+    ],
+    "tratamento": "scripts/pecas/alfa.sh (VP9 yuva420p, 384 px) + máscara do corpo (gpt-original/nave-corpo.png)",
+    "derivados": [
+      "apps/painel/public/painel/galaxia/nave-loop.webm"
+    ],
+    "bytes": 346447
+  },
+  "original": "C:/dev/_painel_assets_originais/galaxia/grok/nave-720p.mp4",
+  "observacao": "Na galáxia a nave fica parada (muitas cópias nas rotas); o loop serve às telas com uma nave só.",
+  "rodada_da_mascara": {
+    "data": "2026-10-30",
+    "porque": "O Vega vem da logo da Sintetica mas não é ela (Gabriel): a peça trocou o monograma pela máscara e o corte",
+    "parada": {
+      "gerador": "gpt",
+      "metodo": "edição da peça antiga (fontes/<peca>.jpg publicada) com a folha só da máscara anexada, mini prompt-lens de 8 blocos; a nave foi redesenhada (a silhueta era o monograma)",
+      "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/mascara/nave-gpt.webp",
+      "tratamento": "python scripts/pecas/fonte_quadrada.py <original> nave --lado-parada 512"
+    },
+    "loop": {
+      "gerador": "grok-imagine",
+      "modo": "720p, 1:1, 6 s, primeiro quadro = último quadro = fontes/<peca>.jpg",
+      "post": "4330c6d2",
+      "original": "C:/dev/_painel_assets_originais/galaxia/grok/mascara/nave-720p.mp4",
+      "tratamento": "bash scripts/pecas/alfa.sh <video> public/painel/galaxia/nave-loop.webm 384 - <original>/nave-corpo.png"
+    }
+  }
+}

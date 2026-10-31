@@ -30,6 +30,8 @@ pub struct Api {
     pub base: String,
     pub key: String,
     pub pool: PgPool,
+    /// O estado da API em teste (para chamar o que o agendador chama, como `rotas::propostas::acordar`).
+    pub state: AppState,
     pub http: reqwest::Client,
     _trava: Trava,
 }
@@ -53,6 +55,8 @@ pub struct Opcoes {
     /// `PAINEL_REPOS_PERMITIDOS`; sem isso vale o padrão (`*`).
     pub repos: Option<Vec<String>>,
     pub drive: Option<DriveEnv>,
+    /// Rádio: Gemini e Storage falsos. Sem isso o rádio roda sem IA e sem áudio.
+    pub radio: Option<painel_api::config::RadioEnv>,
 }
 
 /// API com o serviço do agente (falso) em `agente_url`.
@@ -119,6 +123,7 @@ async fn montar(trava: Trava, o: Opcoes) -> Api {
         config.repos_permitidos = r;
     }
     config.drive = o.drive.unwrap_or_default();
+    config.radio = o.radio.unwrap_or_default();
     let pool = PgPoolOptions::new()
         .max_connections(4)
         .acquire_timeout(Duration::from_secs(10))
@@ -130,7 +135,8 @@ async fn montar(trava: Trava, o: Opcoes) -> Api {
         .await
         .unwrap();
     let key = config.internal_key.clone();
-    let app = criar_app(AppState::new(pool.clone(), config));
+    let state = AppState::new(pool.clone(), config);
+    let app = criar_app(state.clone());
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(async move {
@@ -145,6 +151,7 @@ async fn montar(trava: Trava, o: Opcoes) -> Api {
         base: format!("http://{addr}"),
         key,
         pool,
+        state,
         http: reqwest::Client::new(),
         _trava: trava,
     }

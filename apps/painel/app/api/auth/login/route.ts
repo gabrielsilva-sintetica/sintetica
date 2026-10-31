@@ -85,6 +85,11 @@ export async function POST(request: NextRequest) {
     try {
       const cabecalhos: Record<string, string> = { 'Content-Type': 'application/json' };
       if (process.env.PAINEL_PROXY_KEY) cabecalhos['X-Painel-Proxy-Key'] = process.env.PAINEL_PROXY_KEY;
+      // Aparelho e IP de quem entrou, para "usuários ativos" na Auditoria.
+      const agente = request.headers.get('user-agent');
+      if (agente) cabecalhos['User-Agent'] = agente.slice(0, 300);
+      const ip = request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip');
+      if (ip) cabecalhos['X-Forwarded-For'] = ip;
       upstreamRes = await fetch(`${apiUrl.replace(/\/+$/, '')}/v1/painel/auth/login`, {
         method: 'POST',
         headers: cabecalhos,

@@ -18,25 +18,85 @@ export interface NavItem {
   badge?: string;
   ready: boolean;
   description: string;
+  /** Só aparece para o admin (o Gabriel). */
+  somenteAdmin?: boolean;
+}
+
+/** Quem está usando: decide o que o menu mostra. `foco: 'crm'` = o painel do comercial (Comercial, CRM, Carteira e Conversa). */
+export interface PerfilDoMenu {
+  admin: boolean;
+  foco?: string | null;
+}
+
+const ITENS_DO_FOCO: Record<string, string[]> = {
+  crm: ['comercial', 'crm', 'clientes', 'chat'],
+};
+
+/** Itens que o perfil vê. Sem perfil (carregando), o menu de quem não é admin, sem foco. */
+export function itemVisivel(item: NavItem, perfil?: PerfilDoMenu | null): boolean {
+  if (item.somenteAdmin && !perfil?.admin) return false;
+  const foco = perfil?.foco ? ITENS_DO_FOCO[perfil.foco] : undefined;
+  return foco ? foco.includes(item.id) : true;
+}
+
+/** Tela inicial do perfil: a carta comercial para o comercial; a Galáxia da frota para os outros (o Centro de comando vem logo depois). */
+export function inicioDoPerfil(perfil?: PerfilDoMenu | null): string {
+  return perfil?.foco === 'crm' ? '/clientes/comercial' : '/';
 }
 
 export const NAV_SECTIONS: NavSection[] = [
-  { id: 'inicio', label: 'Início', description: 'Visão geral do sistema' },
+  { id: 'inicio', label: 'Painel', description: 'A galáxia da frota, o centro de comando, o Edwin e o Spider' },
   { id: 'vega', label: 'Vega', description: 'O agente: conversa, rosto e estados' },
-  { id: 'clientes', label: 'Clientes', description: 'Carteira de clientes e esteira do CRM' },
+  { id: 'clientes', label: 'Clientes', description: 'Carta comercial, carteira de clientes e esteira do CRM' },
   { id: 'trabalho', label: 'Trabalho', description: 'Projetos, tarefas, execuções e continuidade' },
   { id: 'operacao', label: 'Operação', description: 'Agentes, Colab, conexões e custos' },
 ];
 
 export const NAV_ITEMS: NavItem[] = [
   {
+    id: 'galaxia',
+    label: 'Galáxia',
+    href: '/',
+    iconName: 'orbit',
+    section: 'inicio',
+    ready: true,
+    description: 'A frota ao vivo como galáxia, com a velocidade de execução e de entrega',
+  },
+  {
     id: 'comando',
     label: 'Centro de comando',
-    href: '/',
+    href: '/comando',
     iconName: 'layout-dashboard',
     section: 'inicio',
     ready: true,
     description: 'Visão geral do sistema e agentes',
+  },
+  {
+    id: 'edwin',
+    label: 'Edwin',
+    href: '/edwin',
+    iconName: 'audio-lines',
+    section: 'inicio',
+    ready: true,
+    description: 'Gravador de bordo: gravações longas, texto e anexos viram tarefas, CRM, propostas e conversas do Vega',
+  },
+  {
+    id: 'spider',
+    label: 'Spider',
+    href: '/spider',
+    iconName: 'spider',
+    section: 'inicio',
+    ready: true,
+    description: 'A teia dos agentes ao vivo: logs dos Diretores, casos, filas, fluxo em paralelo e as sondas da máquina',
+  },
+  {
+    id: 'universo',
+    label: 'Universo',
+    href: '/universo',
+    iconName: 'orbit',
+    section: 'inicio',
+    ready: true,
+    description: 'Os ambientes criativos num só mundo: a galáxia da frota e o mapa do Spider ligados por portais reais',
   },
   {
     id: 'vega',
@@ -55,6 +115,15 @@ export const NAV_ITEMS: NavItem[] = [
     section: 'vega',
     ready: true,
     description: 'Conversa com o Vega e orquestração',
+  },
+  {
+    id: 'comercial',
+    label: 'Comercial',
+    href: '/clientes/comercial',
+    iconName: 'compass',
+    section: 'clientes',
+    ready: true,
+    description: 'Carta de navegação comercial: as naves dos negócios na rota do funil, o rádio das conversas e as métricas',
   },
   {
     id: 'clientes',
@@ -117,16 +186,25 @@ export const NAV_ITEMS: NavItem[] = [
     iconName: 'bot',
     section: 'operacao',
     ready: true,
-    description: 'Status, rodízio e batimento dos agentes',
+    description: 'Agentes por projeto e cartões: status, rodízio e batimento',
   },
   {
-    id: 'colab',
-    label: 'Colab',
-    href: '/colab',
+    id: 'vms',
+    label: 'VMs',
+    href: '/vms',
     iconName: 'cpu',
     section: 'operacao',
     ready: true,
-    description: 'Sessões GPU, jobs e consumo de CUs',
+    description: 'Máquinas do Colab, do Cursor Cloud e do Origin',
+  },
+  {
+    id: 'workers',
+    label: 'Workers',
+    href: '/workers',
+    iconName: 'app-window',
+    section: 'operacao',
+    ready: true,
+    description: 'Chats abertos em guias de navegador pelos agentes',
   },
   {
     id: 'conexoes',
@@ -146,6 +224,25 @@ export const NAV_ITEMS: NavItem[] = [
     ready: true,
     description: 'Métricas por modelo, teto e economia',
   },
+  {
+    id: 'vps',
+    label: 'VPS',
+    href: '/vps',
+    iconName: 'cpu',
+    section: 'operacao',
+    ready: true,
+    description: 'A fila de pedidos para o Claude Code da VPS: Edwin, Distilla e o Spider, com o uso da assinatura',
+  },
+  {
+    id: 'auditoria',
+    label: 'Auditoria',
+    href: '/auditoria',
+    iconName: 'shield',
+    section: 'operacao',
+    ready: true,
+    description: 'Usuários ativos, o que cada um fez e o limite do Vega por usuário',
+    somenteAdmin: true,
+  },
 ];
 
 /** Item da rota atual: o de href mais específico que casa com o caminho (ex.: /clientes/iocus → Carteira). */
@@ -160,6 +257,20 @@ export function secaoDaRota(path: string): NavSection | undefined {
   return item ? NAV_SECTIONS.find((s) => s.id === item.section) : undefined;
 }
 
-export function itensDaSecao(id: NavSectionId): NavItem[] {
-  return NAV_ITEMS.filter((i) => i.section === id);
+export function itensDaSecao(id: NavSectionId, perfil?: PerfilDoMenu | null): NavItem[] {
+  return NAV_ITEMS.filter((i) => i.section === id && itemVisivel(i, perfil));
+}
+
+/**
+ * Número da tela no menu ("01", "02"…), na ordem de NAV_ITEMS. O rótulo "[NN / Tela]" de cada página sai daqui, então
+ * entrar uma tela nova no menu renumera todas sem ninguém editar página por página.
+ */
+export function numeroDaTela(id: string): string {
+  const i = NAV_ITEMS.findIndex((x) => x.id === id);
+  return String(i < 0 ? 0 : i + 1).padStart(2, '0');
+}
+
+/** "06 / Projetos": o rótulo da tela no cabeçalho (nome opcional, quando a tela fala de si de outro jeito). */
+export function rotuloDaTela(id: string, nome?: string): string {
+  return `${numeroDaTela(id)} / ${nome ?? NAV_ITEMS.find((x) => x.id === id)?.label ?? id}`;
 }

@@ -1,9 +1,11 @@
 // Chamadas do chat ao BFF (/api/chat/*) e o mapeamento do que a painel-api devolve para os tipos da tela.
 // Nada aqui inventa dado: erro de rede/HTTP vira ApiError e a tela mostra o estado de erro.
+import { textoVisivel } from '../../../lib/foco-do-vega';
 import { API_BASE, ApiError, apiList, apiRequest } from '@/lib/http';
 import { markMock } from '@/lib/mock-flag';
-import type { AcceptanceItem, ChatMessage, ChatThread, ConfirmationRequest, PacketPreview } from '../types';
+import type { AcceptanceItem, ChatMessage, ChatThread, ConfirmationRequest, PacketPreview, SubagenteExecucao, ToolCallItem } from '../types';
 import { EXPIRA_EM_MS } from './eventos';
+import { anexosDoConteudo, opcoesParaAApi, type ExtrasDaMensagem } from './anexos';
 
 type Obj = Record<string, unknown>;
 const eObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -25,6 +27,7 @@ export function mapearConversaDaLista(o: Obj): ChatThread {
   return {
     id: str(o.id),
     title: str(o.title).trim() || 'Nova conversa',
+    project: str(o.project).trim() || undefined,
     description: str(o.description).trim() || undefined,
     createdAt: str(o.created_at),
     updatedAt: str(o.updated_at) || str(o.created_at),
@@ -39,6 +42,54 @@ export interface ConversaCarregada {
   spentUsd: number;
 }
 
+/**
+ * Execuções gravadas pela painel-api junto da resposta (bloco `{type:'execucoes'}` do `content`): as ferramentas do Vega
+ * e os subagentes (o Distilla) com as rodadas. Assim a conversa reaberta mostra o mesmo que se viu ao vivo.
+ */
+export function execucoesDoConteudo(conteudo: unknown): { toolCalls: ToolCallItem[]; subagentes: SubagenteExecucao[] } {
+  const bloco = Array.isArray(conteudo) ? conteudo.find((b) => eObj(b) && b.type === 'execucoes') : undefined;
+  if (!eObj(bloco)) return { toolCalls: [], subagentes: [] };
+  const classe = (c: string): ToolCallItem['toolClass'] => (c === 'internal_write' || c === 'confirm' ? c : 'read');
+  const toolCalls = (Array.isArray(bloco.ferramentas) ? bloco.ferramentas.filter(eObj) : []).map(
+    (f): ToolCallItem => ({
+      toolUseId: str(f.tool_use_id),
+      name: str(f.name) || 'ferramenta',
+      toolClass: classe(str(f.class)),
+      summary: str(f.summary),
+      status: f.ok === false ? 'failed' : 'completed',
+      ...(typeof f.result === 'string' ? { resultSummary: f.result } : {}),
+      startedAt: 0,
+    }),
+  );
+  const modos = ['plano', 'polimento', 'consulta'] as const;
+  const estados = ['running', 'done', 'partial', 'failed'] as const;
+  const subagentes = (Array.isArray(bloco.subagentes) ? bloco.subagentes.filter(eObj) : [])
+    .filter((x) => x.agent === 'distilla')
+    .map((x): SubagenteExecucao => {
+      const mode = str(x.mode) as (typeof modos)[number];
+      const status = str(x.status) as (typeof estados)[number];
+      return {
+        toolUseId: str(x.tool_use_id),
+        agent: 'distilla',
+        name: str(x.name) || 'Distilla',
+        ...(modos.includes(mode) ? { mode } : {}),
+        ...(typeof x.total_rounds === 'number' ? { totalRounds: x.total_rounds } : {}),
+        ...(typeof x.mission === 'string' ? { mission: x.mission } : {}),
+        rounds: (Array.isArray(x.rounds) ? x.rounds.filter(eObj) : []).map((r) => ({
+          round: typeof r.round === 'number' ? r.round : 0,
+          ...(typeof r.lens === 'string' ? { lens: r.lens } : {}),
+          ...(typeof r.summary === 'string' ? { summary: r.summary } : {}),
+          ...(typeof r.ok === 'boolean' ? { ok: r.ok } : {}),
+        })),
+        texto: '',
+        ...(typeof x.summary === 'string' ? { summary: x.summary } : {}),
+        // Gravado ainda "rodando" = o turno caiu no meio: na conversa reaberta, conta como parcial.
+        status: estados.includes(status) && status !== 'running' ? status : 'partial',
+      };
+    });
+  return { toolCalls, subagentes };
+}
+
 export function mapearConversaCompleta(o: Obj): ConversaCarregada {
   const msgsBrutas = Array.isArray(o.messages) ? o.messages.filter(eObj) : [];
   const messages: ChatMessage[] = [];
@@ -46,15 +97,20 @@ export function mapearConversaCompleta(o: Obj): ConversaCarregada {
     const role = str(m.role);
     if (role !== 'user' && role !== 'assistant' && role !== 'system') continue;
     const texto = textoDeConteudo(m.content);
-    if (!texto.trim()) continue;
+    const exec = role === 'assistant' ? execucoesDoConteudo(m.content) : { toolCalls: [], subagentes: [] };
+    const anexos = role === 'user' ? anexosDoConteudo(m.content) : [];
+    if (!texto.trim() && exec.toolCalls.length === 0 && exec.subagentes.length === 0 && anexos.length === 0) continue;
     const layer = str(m.layer);
     messages.push({
       id: str(m.id),
       role,
-      content: texto,
+      content: role === 'user' ? textoVisivel(texto) : texto,
       timestamp: str(m.created_at),
       status: 'done',
       ...(layer === 'scout' || layer === 'worker' || layer === 'manager' ? { layer } : {}),
+      ...(exec.toolCalls.length ? { toolCalls: exec.toolCalls } : {}),
+      ...(exec.subagentes.length ? { subagentes: exec.subagentes } : {}),
+      ...(anexos.length ? { anexos } : {}),
     });
   }
 
@@ -94,8 +150,17 @@ export async function listarConversas(signal?: AbortSignal): Promise<ChatThread[
   return lista.filter(eObj).map(mapearConversaDaLista);
 }
 
-export async function criarConversa(): Promise<ChatThread> {
-  const criada = await apiRequest<Obj>('chat/threads', { method: 'POST', json: {} });
+/**
+ * `titulo` opcional (o Vega flutuante nomeia pela tela e pelo card); sem ele, o título vem da primeira mensagem.
+ * `projeto` (slug) liga a conversa a um projeto: ela entra na pasta do projeto e o Vega recebe o projeto como contexto.
+ */
+export async function criarConversa(titulo?: string, projeto?: string, agenteEmFoco?: string): Promise<ChatThread> {
+  const corpo: Record<string, string> = {};
+  if (titulo) corpo.title = titulo.slice(0, 60);
+  if (projeto) corpo.project = projeto;
+  // D1: conversa focada num agente da frota do Grok (o Vega fala com ele pelo bot que o hospeda)
+  if (agenteEmFoco) corpo.focus_agent = agenteEmFoco;
+  const criada = await apiRequest<Obj>('chat/threads', { method: 'POST', json: corpo });
   if (!eObj(criada) || !str(criada.id)) {
     throw new ApiError('A API devolveu uma conversa inválida.', { status: 200, code: 'invalid_response' });
   }
@@ -161,8 +226,14 @@ export function enviarMensagem(
   texto: string,
   signal: AbortSignal,
   modo: 'chat' | 'plan' = 'chat',
+  extras?: ExtrasDaMensagem,
 ) {
-  return abrirSse(`chat/threads/${encodeURIComponent(threadId)}/messages`, { text: texto, mode: modo }, signal);
+  const options = opcoesParaAApi(extras?.opcoes);
+  return abrirSse(
+    `chat/threads/${encodeURIComponent(threadId)}/messages`,
+    { text: texto, mode: modo, ...(extras?.anexos?.length ? { attachments: extras.anexos } : {}), ...(options ? { options } : {}) },
+    signal,
+  );
 }
 
 export function decidirAcao(actionId: string, decisao: 'approve' | 'reject', signal: AbortSignal) {
@@ -218,4 +289,60 @@ export async function lerPacket(codigo: string, signal?: AbortSignal): Promise<P
       ...(typeof orcamento.max_usd === 'number' ? { max_usd: orcamento.max_usd } : {}),
     },
   };
+}
+
+// ---------------------------------------------------------------- projetos (seletor e pastas)
+export interface ProjetoDoChat {
+  slug: string;
+  nome: string;
+  tipo: string;
+}
+
+/** Projetos ativos para "Nova conversa sobre um projeto" e para nomear as pastas da lista. */
+export async function listarProjetosDoChat(signal?: AbortSignal): Promise<ProjetoDoChat[]> {
+  const corpo = await apiRequest<unknown>('projects', { signal });
+  const itens = Array.isArray(corpo) ? corpo : eObj(corpo) && Array.isArray(corpo.items) ? corpo.items : [];
+  return itens
+    .filter(eObj)
+    .filter((p) => (str(p.status) || 'active') !== 'archived')
+    .map((p) => ({ slug: str(p.slug), nome: str(p.name) || str(p.slug), tipo: str(p.kind) }))
+    .filter((p) => p.slug)
+    .sort((a, b) => (a.tipo === 'client' ? 0 : 1) - (b.tipo === 'client' ? 0 : 1) || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+export interface SugestaoDoChat {
+  titulo: string;
+  prompt: string;
+  motivo: string;
+}
+
+export interface SugestoesDoChat {
+  /** O que o fluxo do painel guardou e pede atenção agora (erros, travadas, revisão, follow-ups…). */
+  acontecimentos: SugestaoDoChat[];
+  /** Pedidos que o Gabriel repete em conversas diferentes. */
+  fluxos: SugestaoDoChat[];
+}
+
+function sugestoesDe(v: unknown): SugestaoDoChat[] {
+  return (Array.isArray(v) ? v : [])
+    .filter(eObj)
+    .map((x) => ({ titulo: str(x.titulo), prompt: str(x.prompt), motivo: str(x.motivo) }))
+    .filter((x) => x.titulo && x.prompt);
+}
+
+/** Atalhos vivos da tela vazia (GET chat/suggestions): mudam com o que acontece no painel e com o que você repete. */
+export async function buscarSugestoesDoChat(projeto: string | undefined, signal?: AbortSignal): Promise<SugestoesDoChat> {
+  const corpo = await apiRequest<unknown>(`chat/suggestions${projeto ? `?project=${encodeURIComponent(projeto)}` : ''}`, { signal });
+  const o = eObj(corpo) ? corpo : {};
+  return { acontecimentos: sugestoesDe(o.acontecimentos), fluxos: sugestoesDe(o.fluxos) };
+}
+
+/** Mensagem de uma conversa de projeto: o pedido vai com o projeto como contexto (o Chat mostra só o pedido). */
+export function mensagemDoProjeto(texto: string, projeto: { slug: string; nome?: string }): string {
+  return [
+    `[Contexto do painel] Conversa do projeto ${projeto.nome ?? projeto.slug} (slug ${projeto.slug}).`,
+    'Responda com os dados deste projeto: tarefas, demandas, execuções, o cliente ligado a ele (Carteira/CRM) e o Drive e o repositório do cliente quando houver.',
+    '',
+    texto.trim(),
+  ].join('\n');
 }

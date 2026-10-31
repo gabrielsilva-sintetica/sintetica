@@ -1,6 +1,6 @@
 # Contrato 09 — Identidade visual e padrões de front-end do painel
 
-> Fonte de verdade da marca: `C:\dev\sintetica_site\app\globals.css` (site v2, **somente leitura**). `SINTETICA_SOLUTIONS-DS.md` do site é a versão anterior e está desatualizado. Método: repositório `C:\dev\aprendizado_frontend` (somente leitura; seus guias em `topicos/` são a receita). Nada de cliente entra na interface.
+> Fonte de verdade da marca: `C:\dev\sintetica_site\app\globals.css` (site v2). `SINTETICA_SOLUTIONS-DS.md` do site é a versão anterior e está desatualizado. Método: repositório `C:\dev\aprendizado_frontend` (seus guias em `topicos/` são a receita). Nada de cliente entra na interface.
 
 ## 1. Tokens que o painel herda (nomes e valores do site)
 | Grupo | Tokens |
@@ -32,10 +32,10 @@ Orçamento: JS da rota de login ≤ 90 KB gz; rotas de dados ≤ 170 KB gz de JS
 6. **Execuções / Eventos** — fluxo ao vivo (SSE) com filtro e detalhe do `progress`.
 7. **Colab** — jobs, sessão, CU usados, link do log.
 8. **Continuidade** — MDs estruturados por projeto, com busca; botão "retomar com outro agente".
-9. **Conexões** — APIs, MCPs, CLIs, webhooks: saúde, MD de cada uma, nome do segredo (nunca o valor).
+9. **Conexões** — APIs, MCPs, CLIs, webhooks: saúde, MD de cada uma, nome do segredo (o valor fica no cofre do painel).
 10. **Custos** — por camada, modelo e dia; cache lido; teto da conversa.
 Responsivo (celular lê; desktop opera). Estados vazios, carregando e erro desenhados (não texto cru).
 
 ## 5. Ativos gerados (branch `assets/painel-identidade-4k`, Antigravity)
 Seguem `aprendizado_frontend/instrucoes/rituais-eficiencia-e-branches.md` §2: branch própria, originais 4K no **Drive** (pasta do painel), no repositório só os finais (AVIF/WebP, SVG limpo, WebM/MP4 curtos, cada um ≤ 5 MB) e um `.json` por peça (modelo, data, proporção, tamanho, prompt). **Ativo gerado nunca leva texto que alguém precise ler** (o texto vai em HTML/SVG por cima). Sem logo gerado (marca é arquivo oficial: `SINTETICA-BRANCO.ai` / `SINTETICA-PRETO.ai` do site). Pipeline de renderização de referência: `C:\dev\sintetica_assets_src` (somente leitura). Lista de peças na branch A6.
-**Qual gerador usar** (decisão de 2026-10-28): contrato 11 §1. Gemini para 4K e animação complexa, GPT para peça elaborada e artística, Grok para peça simples em volume, sempre na resolução máxima de cada um. O tamanho registrado é o real (confira o arquivo; nunca amplie), e o `srcset` para na largura real. O descritor de cada peça segue o contrato 11 §3 (os descritores da A6, com `synthid`, continuam válidos).
+**Qual gerador usar** (decisão de 2026-10-28): contrato 11 §1. Gemini para 4K e animação complexa, GPT para peça elaborada e artística, Grok para peça simples em volume, sempre na resolução máxima de cada um. O tamanho registrado é o real (confira o arquivo; depois, upscaling no Gemini Pro depois (regra do Gabriel, 2026-10-30)), e o `srcset` para na largura real. O descritor de cada peça segue o contrato 11 §3 (os descritores da A6, com `synthid`, continuam válidos).

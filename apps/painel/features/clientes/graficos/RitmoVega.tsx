@@ -49,10 +49,8 @@ export function calcularRitmoVega(
   for (const a of atividades) {
     if (!a.created_at) continue;
     const chave = a.created_at.slice(0, 10);
-    const ehDoVega =
-      a.kind === 'vega' ||
-      a.created_by.toLowerCase().includes('vega') ||
-      a.title.toLowerCase().includes('vega');
+    // Mesma regra da linha do tempo (Atividades.tsx): o Vega grava como panel_agent.
+    const ehDoVega = a.kind === 'vega' || a.created_by === 'panel_agent';
 
     if (ehDoVega) {
       totalVega += 1;

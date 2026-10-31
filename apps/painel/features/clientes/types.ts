@@ -1,4 +1,5 @@
-// Seção Clientes: tipos da Carteira, do Cliente e do CRM (formato das funções SQL da migration 20261028260000).
+// Seção Clientes: tipos da Carteira, do Cliente e do CRM (formato das funções SQL das migrations 20261028260000 e
+// 20261030241500, que somou o cadastro da empresa, o ticket de referência e quem decide).
 
 export type StatusDoCliente = 'prospect' | 'active' | 'paused' | 'former';
 export type Etapa = 'inbound' | 'contacted' | 'follow_up' | 'proposal' | 'closed';
@@ -40,6 +41,10 @@ export interface NegocioResumo {
   ticket_kind: TipoDeTicket;
   next_step: string | null;
   next_step_at: string | null;
+  /** Ticket de referência: estimativa, nunca misturada ao `ticket_cents` combinado. */
+  ticket_ref_min_cents: number | null;
+  ticket_ref_max_cents: number | null;
+  decision_maker: string | null;
 }
 
 export interface Contato {
@@ -50,7 +55,59 @@ export interface Contato {
   notes?: string;
 }
 
-export interface Cliente {
+/** Um dado de porte como a fonte diz ("cerca de 2 mil lojas") e de onde veio. */
+export interface DadoDoPorte {
+  value: string;
+  source: string | null;
+}
+
+export interface Porte {
+  employees: DadoDoPorte | null;
+  units: DadoDoPorte | null;
+  revenue: DadoDoPorte | null;
+}
+
+export interface Concorrente {
+  name: string;
+  url: string | null;
+}
+
+export interface Fonte {
+  label: string | null;
+  url: string;
+}
+
+/** O que a Receita Federal diz do CNPJ (BrasilAPI, guardado em metadata.receita pela API; ninguém digita). */
+export interface Receita {
+  situacao: string;
+  situacao_desde: string | null;
+  abertura: string | null;
+  natureza_juridica: string;
+  atividade: string;
+  capital_social: number | null;
+  endereco: string;
+  socios: { nome: string; qualificacao: string }[];
+  consultado_em: string | null;
+}
+
+/** Cadastro da empresa (C2h): campos de verdade para filtrar, somar e alertar. */
+export interface Cadastro {
+  legal_name: string | null;
+  cnpj: string | null;
+  /** Dúvida anotada quando duas fontes divergem (metadata.cnpj_duvida); quem decide é o Gabriel. */
+  cnpj_duvida: string | null;
+  /** Dados públicos da Receita; `undefined`/`null` enquanto o CNPJ não foi consultado. */
+  receita?: Receita | null;
+  city: string | null;
+  region: string | null;
+  size: Porte;
+  competitors: Concorrente[];
+  tools: string[];
+  sources: Fonte[];
+  researched_at: string | null;
+}
+
+export interface Cliente extends Cadastro {
   id: string;
   slug: string;
   name: string;
@@ -143,10 +200,20 @@ export interface NegocioDoCrm extends Negocio {
     website: string | null;
     drive_folder_id: string | null;
     vega_synced_at: string | null;
+    city: string | null;
+    region: string | null;
+    tools: string[];
   };
   open_tasks: number;
   next_task: { id: string; title: string; due_at: string | null } | null;
+  /** Última atividade do cliente (radar do CRM, C2i). */
+  last_activity_at: string | null;
+  /** Tarefas comerciais vencidas do cliente. */
+  overdue_tasks: number;
 }
+
+/** Ações do Vega sobre um negócio (rota `/crm/deals/{id}/vega?acao=`): ele só rascunha, nunca envia. */
+export type AcaoDoVega = 'pesquisa' | 'follow_up' | 'reuniao' | 'proposta' | 'referencia' | 'decisor';
 
 export interface Rotina {
   id: string;

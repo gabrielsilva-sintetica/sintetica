@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Painel A2A</string>
+    <string name="atalho_galaxia">Galáxia</string>
+    <string name="atalho_spider">Mapa do Spider</string>
+    <string name="atalho_chat">Chat com o Vega</string>
+    <string name="canal_avisos">Avisos do painel</string>
+</resources>

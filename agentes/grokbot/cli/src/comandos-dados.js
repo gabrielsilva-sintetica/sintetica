@@ -35,7 +35,7 @@ export async function lerEntradaBase(flags, positional, stdin = process.stdin) {
 const semHifen = (positional) => positional.filter(p => p !== '-');
 
 /** Escrita com fila local: se o Supabase estiver fora do ar, guarda e avisa (exit 3). */
-async function escrever(ctx, funcao, payload, chamar) {
+export async function escrever(ctx, funcao, payload, chamar) {
   try {
     return { saida: await chamar(payload) };
   } catch (err) {

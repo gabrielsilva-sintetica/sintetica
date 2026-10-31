@@ -53,9 +53,11 @@ export interface LinhaDeUso {
   cache_creation_input_tokens: number;
   cache_read_input_tokens: number;
   cost_usd: number;
+  /** Nomes das ferramentas que a resposta chamou (MET: sem isso não dá para medir o que o Vega faz por ferramenta). */
+  tool_names?: string[];
   /** Id da mensagem devolvido pela API do Claude (serve de chave de idempotência). */
   request_id: string;
-  purpose: "chat" | "delegation";
+  purpose: "chat" | "delegation" | "distilla" | "estrategista";
 }
 
 /** Porta usada pelas ferramentas e pelo laço. A implementação HTTP e o servidor falso respeitam o mesmo contrato. */

@@ -32,7 +32,7 @@ Implementar **depois** de todo o resto, como embrulho fino que chama as mesmas f
 | `GET /v1/agent/packets/{code}` | `packets:claim` | Packet completo (`04`) |
 | `POST /v1/agent/packets/{code}/claim` | `packets:claim` | Reivindica (409 se já reivindicado por outro) |
 | `POST /v1/agent/packets/{code}/complete` · `/fail` | `packets:claim` | Fecha com `evidence` opcional (sem ela grava `{}`; qualquer forma vale) |
-| `GET /v1/agent/accounts` | `accounts:read` | Contas de IA (rótulo, estado, ordem de rodízio, quando o limite volta). **Nunca credenciais** |
+| `GET /v1/agent/accounts` | `accounts:read` | Contas de IA (rótulo, estado, ordem de rodízio, quando o limite volta). (o acesso fica no cofre `painel.acessos`) |
 | `PUT /v1/agent/accounts/{label}/state` | `accounts:write` | O Grok informa `limit_reached`/`active` e `limit_resets_at` |
 
 ## `/v1/painel/*` (interface)
@@ -42,7 +42,8 @@ Implementar **depois** de todo o resto, como embrulho fino que chama as mesmas f
 | Projetos | `GET/POST /projects` · `GET/PATCH /projects/{slug}` |
 | Demandas | `GET/POST /demands` · `GET/PATCH /demands/{id}` |
 | Tarefas | `GET/POST /tasks` (filtros: `project`, `demand`, `status`, `assignee`, `tag`, `q`) · `GET/PATCH /tasks/{id}` · `POST /tasks/{id}/move` |
-| Packets | `GET/POST /packets` · `GET /packets/{code}` · `POST /packets/{code}/dispatch` (cria o comando `start_task`) |
+| Packets | `GET/POST /packets` · `GET /packets/{code}` · `POST /packets/{code}/dispatch` (cria o comando `start_task`) · `POST /packets/{code}/send` `{to: cursor|colab|claude}` (botões "Mandar para o Cursor" / "Rodar no Colab" / "Mandar para o Claude Code": `delegate_cursor`, ou `start_task` com `target.tool = colab` ou `claude_code` e a nota de cada um; vale para rascunho e para despachado ainda não pego) · `GET /packets/{code}/command` (último envio do packet: `{command: {id, kind, tool, status, error, created_at, acked_at, finished_at, packet_status} | null}`; os botões acompanham por ele) |
+| Frota do Grok (D1) | `GET /fleet?project=&bot=&include_retired=` (bots e o que cada um opera, por projeto, com `projects`) · `GET /agents/{slug}/messages?thread_id=&after_seq=` (conversa com o agente: ida e volta) · `POST /agents/{slug}/talk {text, thread_id?, intent?, context?}` (o Gabriel fala direto com um agente: vira `send_message` para o Grok Bot que o hospeda, com pré-prompt e `focus`) · `POST /chat-threads/{id}/focus {agent|null}` · `GET /notices?hours=` (avisos do VEGA Retro). `POST /chat/threads` aceita `focus_agent` (slug) e `GET /chat/threads/{id}` devolve `focus_agent`. Porta interna do Vega: `GET /v1/interno/fleet`, `GET /v1/interno/agent-messages`, `POST /v1/interno/agents/talk {agent|role, text, thread_id?, intent?, context?}`, `POST /v1/interno/notices {kind, title?, body?, requires_reload?, broadcast?}`. Regra no banco: funções `list_fleet`, `talk_to_agent`, `list_agent_messages`, `focus_thread`, `post_system_notice`, `list_system_notices` |
 | Agentes e contas | `GET /agents` · `GET /agents/{slug}` · `GET /accounts` · `PATCH /accounts/{label}` |
 | Execuções | `GET /runs` (ativas, recentes) · `GET /runs/{id}` · `GET /runs/{id}/events` |
 | Eventos | `GET /events` (cursor `after_seq`, filtros) · **`GET /stream` (SSE)** |
@@ -50,7 +51,7 @@ Implementar **depois** de todo o resto, como embrulho fino que chama as mesmas f
 | Colab | `GET /colab/jobs` · `GET /colab/jobs/{id}` |
 | Continuidade | `GET /continuity?project=&q=` · `GET /continuity/{id}` |
 | Conexões | `GET/POST /connections` · `PATCH /connections/{slug}` · `POST /connections/{slug}/check` |
-| Chat | `GET/POST /chat/threads` · `GET /chat/threads/{id}` · `POST /chat/threads/{id}/messages` (**SSE** da resposta) · `POST /chat/actions/{id}/approve` · `POST /chat/actions/{id}/reject` |
+| Chat | `GET/POST /chat/threads` · `GET /chat/suggestions?project=` (atalhos vivos: acontecimentos do painel e pedidos repetidos) · `GET /chat/threads/{id}` · `POST /chat/threads/{id}/messages` (**SSE** da resposta) · `POST /chat/actions/{id}/approve` · `POST /chat/actions/{id}/reject` |
 | Custos | `GET /usage?from=&to=&group=layer|model|day` |
 | Drive | `GET /drive/files?folder=` · `POST /drive/upload-url` (só quando a branch do Drive existir) |
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="painel_fundo">#000000</color>
+
+    <style name="Theme.Painel" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/painel_fundo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Painel.App</item>
+    </style>
+
+    <style name="Theme.Painel.App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/painel_fundo</item>
+        <item name="android:statusBarColor">@color/painel_fundo</item>
+        <item name="android:navigationBarColor">@color/painel_fundo</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>

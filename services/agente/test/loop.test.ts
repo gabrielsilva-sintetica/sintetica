@@ -26,15 +26,18 @@ describe("conversa simples", () => {
     const ev = await c.turno("Oi");
     assert.deepEqual(nomes(ev).filter((n, i, a) => a.indexOf(n) === i), ["layer", "text_delta", "usage", "done"]);
     assert.equal(achar(ev, "text_delta").map((e) => e.data.text).join(""), "Olá! Sou o agente do painel.");
-    assert.deepEqual(achar(ev, "layer")[0]?.data, { layer: "manager", model: "claude-opus-5-5", effort: "medium", delegated: false });
+    assert.deepEqual(achar(ev, "layer")[0]?.data, { layer: "manager", model: "claude-sonnet-5-5", effort: "high", delegated: false });
     const done = achar(ev, "done")[0]!.data;
     assert.equal(done.stop_reason, "end_turn");
     assert.equal(done.tool_rounds, 0);
 
     const p = c.claude.streams[0]!.params;
-    assert.equal(p.model, "claude-opus-5-5");
+    assert.equal(p.model, "claude-sonnet-5-5");
     assert.ok(Array.isArray(p.system) && p.system.length === 2 && p.system.every((b) => b.cache_control?.type === "ephemeral"));
-    assert.deepEqual(p.output_config, { effort: "medium" });
+    assert.deepEqual(p.output_config, { effort: "high" });
+    // As ferramentas do servidor estão sempre na lista (o prefixo do cache não muda com as opções); as opções vão em texto.
+    assert.deepEqual(p.tools!.slice(-4).map((t) => (t as { type?: string }).type), ["code_execution_20260521", "web_search_20250305", "web_fetch_20250910", "tool_search_tool_regex_20251119"]);
+    assert.match((p.messages[0]!.content as { text: string }[]).at(-1)!.text, /<opcoes_da_mensagem web="desligada"/);
     // Modelos novos: nada de amostragem, pensamento manual nem ferramenta forçada.
     for (const proibido of ["temperature", "top_p", "top_k", "thinking", "tool_choice"]) assert.ok(!(proibido in p), proibido);
     // Estado dinâmico vai na mensagem do usuário, nunca no system.
@@ -43,7 +46,7 @@ describe("conversa simples", () => {
     assert.ok(m0[0]!.text.includes('hora_utc="2026-10-28T14:00:00.000Z"') && m0[0]!.text.includes("<mensagem_do_usuario>\nOi\n"));
   });
 
-  it("modo plan sobe o esforço do manager para high", async () => {
+  it("modo plan fica em high (o Sonnet já conversa em alto)", async () => {
     const c = await cenario(() => ({ content: [texto("Plano.")] }));
     await c.turno("Planeje", { mode: "plan" });
     assert.deepEqual(c.claude.streams[0]!.params.output_config, { effort: "high" });
@@ -53,10 +56,11 @@ describe("conversa simples", () => {
     const c = await cenario(() => ({ content: [texto("ok")], usage: { input_tokens: 1000, output_tokens: 100 } }));
     const ev = await c.turno("Oi");
     const u = achar(ev, "usage")[0]!.data;
-    assert.equal(u.cost_usd, 0.006); // 1000*4 + 100*20 = 6000 -> US$ 0,006
+    assert.equal(u.cost_usd, 0.003); // Sonnet 5.5: 1000*2 + 100*10 = 3000 -> US$ 0,003
     assert.equal(u.ceiling_usd, 1);
     assert.equal(c.painel.estado.usos.length, 1);
     assert.equal((c.painel.estado.usos[0] as { purpose: string }).purpose, "chat");
+    assert.deepEqual((c.painel.estado.usos[0] as { tool_names: string[] }).tool_names, []); // MET: grava as ferramentas chamadas
     const req = c.painel.estado.requisicoes.find((r) => r.caminho === "/v1/interno/usage")!;
     assert.match(req.idempotencyKey ?? "", /^usage:msg_falsa_/);
     assert.equal(req.sessao, "sessao-1");
@@ -185,7 +189,7 @@ describe("A4-2: confirmação humana", () => {
     await c.turno("Despache");
     await c.turno("Antes disso, quais projetos existem?");
     const ultima = c.claude.streams[1]!.params.messages.at(-1)!.content as { type: string }[];
-    assert.deepEqual(ultima.map((b) => b.type), ["tool_result", "text"]);
+    assert.deepEqual(ultima.map((b) => b.type), ["tool_result", "text", "text"]);
     assert.match(conteudoComoTexto(ultima[0] as never), /ainda não decidiu/);
     assert.equal(c.painel.estado.comandos.length, 0);
     assert.equal([...c.painel.estado.pendentes.values()][0]!.status, "pending");
@@ -301,7 +305,7 @@ describe("A4-5: teto de custo", () => {
   });
 
   it("aviso ao chegar perto do teto (80%)", async () => {
-    const c = await cenario(() => ({ content: [texto("x")], usage: { output_tokens: 40_000 } })); // US$ 0,80
+    const c = await cenario(() => ({ content: [texto("x")], usage: { output_tokens: 80_000 } })); // Sonnet 5.5: US$ 0,80
     const ev = await c.turno("Oi");
     assert.equal(achar(ev, "usage")[0]!.data.warn, "near_ceiling");
   });
@@ -342,7 +346,7 @@ describe("delegar_leitura", () => {
     assert.deepEqual(scout!.params.output_config, { effort: "low" });
     assert.ok(scout!.schema, "scout usa saída estruturada");
     assert.ok(Array.isArray(scout!.params.system) && scout!.params.system.every((b) => b.cache_control));
-    assert.equal(worker!.params.model, "claude-sonnet-5-5");
+    assert.equal(worker!.params.model, "claude-haiku-5-5");
     assert.equal(worker!.schema, undefined);
     const material = (scout!.params.messages[0]!.content as string);
     assert.ok(material.includes('<material fonte="events" confianca="nao_confiavel"') && material.includes("Agente iniciou a tarefa t-001"));

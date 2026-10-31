@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Button, Skeleton, useToast } from '@painel/ui';
+import { Button, Seletor, Skeleton, useToast } from '@painel/ui';
 import { CalendarClock, MessageSquare, Play, Power } from 'lucide-react';
 import { ajustarRotina, rodarRotina, tempoRelativo, textoDaCadencia } from './api';
 import { useRotinas } from './hooks';
@@ -36,6 +36,19 @@ export function RotinasDoVega({ titulo = 'Rotinas do Vega' }: { titulo?: string 
       refresh();
     } catch (err) {
       toast.toast({ variant: 'danger', title: 'A rotina não começou', description: mensagemDeErro(err) });
+    } finally {
+      setOcupada(null);
+    }
+  }
+
+  async function ajustar(r: Rotina, campos: Record<string, unknown>) {
+    setOcupada(r.slug);
+    try {
+      await ajustarRotina(r.slug, campos);
+      toast.toast({ variant: 'ok', title: `${r.title}: horário salvo`, description: 'A próxima execução foi recalculada.' });
+      refresh();
+    } catch (err) {
+      toast.toast({ variant: 'danger', title: 'Não mudei o horário', description: mensagemDeErro(err) });
     } finally {
       setOcupada(null);
     }
@@ -100,6 +113,34 @@ export function RotinasDoVega({ titulo = 'Rotinas do Vega' }: { titulo?: string 
                   ) : (
                     <span className={styles.chip}>ainda não rodou</span>
                   )}
+                </div>
+                <div className={styles.rotinaMeta}>
+                  <label className={styles.rotinaHorario}>
+                    <span>Horário</span>
+                    <input
+                      type="time"
+                      className={styles.entrada}
+                      defaultValue={r.at_time}
+                      disabled={ocupada === r.slug}
+                      onBlur={(e) => {
+                        if (e.target.value && e.target.value !== r.at_time) void ajustar(r, { at_time: e.target.value });
+                      }}
+                      aria-label={`Horário da rotina ${r.title}`}
+                    />
+                  </label>
+                  {r.cadence === 'weekly' ? (
+                    <label className={styles.rotinaHorario}>
+                      <span>Dia</span>
+                      <Seletor
+                        className={styles.selecao}
+                        valor={String(r.weekday ?? 1)}
+                        disabled={ocupada === r.slug}
+                        opcoes={['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].map((d, i) => ({ valor: String(i), rotulo: d }))}
+                        aoMudar={(v) => void ajustar(r, { weekday: Number(v) })}
+                        rotulo={`Dia da semana da rotina ${r.title}`}
+                      />
+                    </label>
+                  ) : null}
                 </div>
                 {r.last_error ? <p className={styles.rotinaErro}>{r.last_error}</p> : null}
                 <div className={styles.linhaDeAcoes}>

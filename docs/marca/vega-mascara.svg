@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Máscara do Vega (packages/vega/src/VegaMascara.tsx): contorno, fendas dos olhos e o corte diagonal lilás -->
+  <path d="M 60 18 C 84 18 92 42 92 60 C 92 82 76 98 60 102 C 44 98 28 82 28 60 C 28 42 36 18 60 18 Z" stroke="#F4F3F0" stroke-width="7"/>
+  <line x1="42" y1="52" x2="52" y2="53" stroke="#F4F3F0" stroke-width="5.5"/>
+  <line x1="68" y1="53" x2="78" y2="52" stroke="#F4F3F0" stroke-width="5.5"/>
+  <line x1="62" y1="36" x2="78" y2="68" stroke="#B1AAE4" stroke-width="7"/>
+</svg>

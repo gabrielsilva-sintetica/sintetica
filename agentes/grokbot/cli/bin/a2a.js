@@ -1,4 +1,9 @@
 #!/usr/bin/env node
+import { executarClientes } from '../src/comandos-clientes.js';
+import { executarEdwin } from '../src/comandos-edwin.js';
+import { executarCentral } from '../src/comandos-central.js';
+import { executarProposta } from '../src/comandos-proposta.js';
+import { executarFrota } from '../src/comandos-frota.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -8,6 +13,8 @@ import { OutboxManager } from '../src/outbox.js';
 import { parseContinuityMd } from '../src/continuity-parser.js';
 import { executarDados } from '../src/comandos-dados.js';
 import { ErroDeUso } from '../src/dados.js';
+import { spawn } from 'node:child_process';
+import { caminhos, gravarConfig, lerConfig, lerPid, pidVivo, rodarDespertar, rodarOuvinte, despertarDo } from '../src/ouvinte.js';
 
 // O validador (Ajv) leva cerca de 1 s para carregar: só é importado pelos comandos que validam contrato.
 const carregarValidador = () => import('../src/validator.js');
@@ -18,13 +25,14 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.1.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.14.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
   a2a evento <arquivo.json | string-json> | [--type <tipo>] [--summary <resumo>] ...
   a2a progresso --current-step <etapa> [--state <estado>] [--tool <ferramenta>] [--percent <0-100>] ...
   a2a comandos [--agent <slug>] [--after-seq <n>] [--limit <n>] [--esperar]
+  a2a ouvinte [ligar|parar|estado|configurar|testar]   (programa sempre ligado: espia a fila e acorda o bot na hora)
   a2a ack <id> [--status <acked|done|failed>] [--result <json>] [--error <texto>]
   a2a packet ver <code>
   a2a packet reivindicar <code> [--agente <slug>]
@@ -37,6 +45,42 @@ Uso:
   a2a fila reenviar
   a2a versao
   a2a ajuda
+
+Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/grokbot/frota/00_METODO_DA_FROTA.md):
+  a2a bot registrar [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--nome <n>] [--pai <slug>] [--projeto <slug>] [--secao "<seção no Grok>"] [--conversa <thread_id>] [--ref <link do bot>]
+  a2a bot agente upsert --tipo claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|cloud_vm|terminal|other --nome "<nome exato do chat ou da tarefa>" [--projeto <slug>] [--ref <link ou id>] [--conta <rótulo>] [--status busy] [--aposentar]
+  a2a frota [--projeto <slug>] [--bot <slug>] [--aposentados]
+  a2a worker upsert --tipo chatgpt_web --nome "<título do chat>" --url <guia> --navegador "<navegador>" [--host <máquina>]
+  a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{...}'   (rádio da galáxia: falas curtas em pt-BR e inglês)
+  a2a acesso gravar|ler|listar   (cofre do painel: logins, senhas no Vault, 2FA e tutorial; leia antes de pedir login)
+  a2a manual [--camada worker] [--status homologado]   (Manual de Bordo: camadas e quem faz o quê)
+  a2a despachar [--tipo <tipo>] [--tarefa "texto"] [--tamanho pequeno|medio|grande]   (quem usar, por quê e como multiplicar: chat novo, branch e worktree por frente)
+  a2a orientacao gravar --slug <x> --titulo "..." --palavras "<frase do Gabriel>" --origem "<onde e quando>" --lembrete "..." [--prevencao --pergunta --escopo a,b --deteccao <json>] | listar | candidatas | md [--saida <arquivo>]   (orientações do Gabriel: só com a frase dele e a origem)
+  a2a lotacao                                   (contas, sessões em andamento e como multiplicar cada ferramenta)
+  a2a spider [casos [--estado aberto|em_ia|resolvido] | ciclo [--sem-consertar] | rituais]   (Spider: casos, ciclo de varredura, rituais por worktree)
+  a2a metricas [--dias 7]   (velocidade real: mediana e p90; use para estimar prazo e ver o que está mais lento)
+  a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id> [--inicio <ISO>] [--pegou <ISO>] [--fim <ISO>]
+  a2a responder --comando <id> --texto "..."   (a resposta cai na conversa do Vega de onde o comando veio)
+  a2a conversa [--agente <slug>] [--bot <slug>] [--conversa <thread_id>] [--depois <seq>]
+  a2a falar (--agente <slug> | --papel machine|task_giver|vega_chat|vega_retro) --texto "..." [--intencao message|ask|create_bot|machine_job|self_update] [--contexto <json>]
+  a2a aviso update_started|update_done|update_failed|info [--titulo "..."] [--corpo "..."] [--sem-broadcast]
+  a2a avisos [--horas 24]
+
+Clientes e CRM (seção Clientes do painel; as mesmas funções da tela e do Vega):
+  a2a central amostrar [--por <quem>] | ver [--dias 7] [--curto]   Central de Comando: mede e grava a série (sem IA); lê o resumo
+  a2a central nota --texto "..." | pulso <slug> [--resumo <t>] [--erro <t>]   grava a nota do dia / registra uma tarefa recorrente
+  a2a edwin ver <id> | listar [--status no_diretor]   pedido do Edwin (gravação do Gabriel) com as partes do áudio
+  a2a edwin etapa <id> --etapa "transcrevendo" [--nota <t>] [--status transcrevendo|erro]
+  a2a edwin entregar <id> --arquivo transcricao.md [--link <url do Doc>] [--resumo <t>]   devolve a transcrição ao Edwin
+  a2a proposta ver <id>                                    pedido de proposta do CRM: campos, execuções, entradas, negócio e cliente
+  a2a proposta etapa <id> --etapa "redigindo" [--nota <t>] [--status generating|erro]
+  a2a proposta entregar <id> --arquivo conteudo.json [--resumo <t>]   entrega o conteúdo; o painel gera o .docx e salva no Drive
+  a2a cliente upsert <slug> [--nome <n>] [--status prospect|active|paused|former] [--segmento <s>] [--resumo <t>] [--contexto <md>] [--pesquisa <md>] [--drive <id>] [--repos a,b] [--projetos slug1,slug2]
+  a2a cliente listar [--status active] [--busca <texto>]
+  a2a cliente ver <slug>
+  a2a cliente atividade <slug> --titulo <t> [--tipo note|task|research|drive|repo|meeting|call|email|proposal] [--corpo <md>] [--prazo <ISO>] [--chave <k>] [--fonte <url>]
+  a2a crm listar [--busca <texto>] [--cliente <slug>]
+  a2a crm negocio upsert --cliente <slug> --titulo <t> [--etapa inbound|contacted|follow_up|proposal|closed] [--temperatura cold|warm|hot] [--prioridade 1-5] [--ticket 15000] [--cobranca one_off|monthly|yearly] [--proximo-passo <t>] [--id <uuid>]
 
 Organização e dados (Supabase por RPC; saída em JSON; entrada por flags, --json '<json>', --arquivo <json> ou --stdin):
   a2a projeto upsert <slug> [--nome <n>] [--tipo internal|product|client] [--status active|paused|archived] [--resumo <t>] [--metadata <json>]
@@ -260,11 +304,15 @@ async function handleProgresso(flags) {
 }
 
 async function handleComandos(flags) {
-  let afterSeq = flags['after-seq'] !== undefined
-    ? Number(flags['after-seq'])
-    : readCursor(config.statePath);
   const limit = flags.limit ? Number(flags.limit) : 20;
   const targetAgent = flags.agent || config.agentSlug;
+  // Cada bot tem o próprio cursor (state.<slug>.json), inclusive quando lê por outro com --agent.
+  const statePath = targetAgent === config.agentSlug || process.env.A2A_STATE_PATH
+    ? config.statePath
+    : path.join(config.configDir, `state.${targetAgent}.json`);
+  let afterSeq = flags['after-seq'] !== undefined
+    ? Number(flags['after-seq'])
+    : readCursor(statePath);
 
   if (flags.esperar) {
     console.log(`[a2a] Iniciando escuta de comandos para '${targetAgent}' (after_seq=${afterSeq}, intervalo=10s)... Pressione Ctrl+C para parar.`);
@@ -276,7 +324,7 @@ async function handleComandos(flags) {
             console.log(JSON.stringify(cmd, null, 2));
             if (cmd.seq && cmd.seq > afterSeq) {
               afterSeq = cmd.seq;
-              saveCursor(config.statePath, afterSeq);
+              saveCursor(statePath, afterSeq);
             }
           }
         }
@@ -290,11 +338,59 @@ async function handleComandos(flags) {
     if (Array.isArray(commands) && commands.length > 0) {
       const maxSeq = Math.max(...commands.map(c => c.seq || 0));
       if (maxSeq > afterSeq) {
-        saveCursor(config.statePath, maxSeq);
+        saveCursor(statePath, maxSeq);
       }
     }
     console.log(JSON.stringify(commands, null, 2));
   }
+}
+
+// Ouvinte da fila (src/ouvinte.js): a rotina de 5 min de qualquer bot roda `a2a ouvinte ligar` (liga se caiu).
+async function handleOuvinte(positional, flags) {
+  const acao = positional[1] ?? 'rodar';
+  const c = caminhos(config.configDir);
+  const pid = lerPid(config.configDir);
+  const vivo = pidVivo(pid);
+  const valor = (nome) => (typeof flags[nome] === 'string' ? flags[nome] : undefined);
+  if (acao === 'rodar') return await rodarOuvinte({ client, config });
+  if (acao === 'ligar') {
+    if (vivo) return console.log(JSON.stringify({ status: 'ja_ligado', pid }));
+    fs.mkdirSync(config.configDir, { recursive: true });
+    const log = fs.openSync(c.log, 'a');
+    const filho = spawn(process.execPath, [process.argv[1], 'ouvinte'], { detached: true, stdio: ['ignore', log, log], env: process.env });
+    filho.unref();
+    return console.log(JSON.stringify({ status: 'ligado', pid: filho.pid, log: c.log }));
+  }
+  if (acao === 'parar') {
+    if (vivo) process.kill(pid, 'SIGTERM');
+    return console.log(JSON.stringify({ status: vivo ? 'parado' : 'ja_parado', pid }));
+  }
+  if (acao === 'estado') {
+    let estado = null;
+    try { estado = JSON.parse(fs.readFileSync(c.estado, 'utf8')); } catch { /* ainda sem ponto */ }
+    return console.log(JSON.stringify({ ligado: vivo, pid: vivo ? pid : null, config: lerConfig(config.configDir), estado, log: c.log }, null, 2));
+  }
+  if (acao === 'configurar') {
+    const cfg = lerConfig(config.configDir);
+    const bot = valor('bot');
+    const despertar = valor('despertar');
+    if (despertar !== undefined) {
+      if (bot) cfg.por_bot = { ...cfg.por_bot, [bot]: despertar };
+      else cfg.despertar = despertar;
+    }
+    if (valor('intervalo')) cfg.intervalo_s = Math.max(1, Number(valor('intervalo')));
+    if (valor('bots') !== undefined) cfg.bots = valor('bots').split(',').map((x) => x.trim()).filter(Boolean);
+    gravarConfig(config.configDir, cfg);
+    return console.log(JSON.stringify({ status: 'configurado', config: cfg }, null, 2));
+  }
+  if (acao === 'testar') {
+    const bot = valor('bot') ?? config.agentSlug;
+    const modelo = despertarDo(lerConfig(config.configDir), bot);
+    if (!modelo) throw new ErroDeUso(`Nenhum despertar configurado para ${bot}: a2a ouvinte configurar [--bot ${bot}] --despertar "<comando>"`);
+    const r = await rodarDespertar(modelo, { id: 'teste', agent: bot, agent_ref: valor('ref') ?? '', intent: 'notice', resumo: 'Teste do ouvinte da fila: responda só "ok, acordei".', thread_id: '' });
+    return console.log(JSON.stringify({ bot, ...r }, null, 2));
+  }
+  throw new ErroDeUso('Uso: a2a ouvinte [ligar|parar|estado|configurar [--despertar "<cmd>"] [--bot <slug>] [--intervalo <s>] [--bots a,b]|testar --bot <slug>]');
 }
 
 async function handleAck(positional, flags) {
@@ -440,6 +536,51 @@ async function handleDados(command, positional, flags) {
   console.log(JSON.stringify(saida, null, 2));
 }
 
+async function handleFrota(command, positional, flags) {
+  const r = await executarFrota(command, positional, flags, { client, outbox, config });
+  if (r.exit && r.exit !== 0) {
+    (r.exit === 3 ? console.warn : console.log)(JSON.stringify(r.saida, null, 2));
+    process.exit(r.exit);
+  }
+  console.log(JSON.stringify(r.saida, null, 2));
+}
+
+async function handleClientes(command, positional, flags) {
+  const r = await executarClientes(command, positional, flags, { client, outbox, config });
+  if (r.exit && r.exit !== 0) {
+    (r.exit === 3 ? console.warn : console.log)(JSON.stringify(r.saida, null, 2));
+    process.exit(r.exit);
+  }
+  console.log(JSON.stringify(r.saida, null, 2));
+}
+
+async function handleProposta(command, positional, flags) {
+  const r = await executarProposta(command, positional, flags, { client, outbox, config });
+  if (r.exit && r.exit !== 0) {
+    (r.exit === 3 ? console.warn : console.log)(JSON.stringify(r.saida, null, 2));
+    process.exit(r.exit);
+  }
+  console.log(JSON.stringify(r.saida, null, 2));
+}
+
+async function handleEdwin(command, positional, flags) {
+  const r = await executarEdwin(command, positional, flags, { client, outbox, config });
+  if (r.exit && r.exit !== 0) {
+    (r.exit === 3 ? console.warn : console.log)(JSON.stringify(r.saida, null, 2));
+    process.exit(r.exit);
+  }
+  console.log(JSON.stringify(r.saida, null, 2));
+}
+
+async function handleCentral(command, positional, flags) {
+  const r = await executarCentral(command, positional, flags, { client, outbox, config });
+  if (r.exit && r.exit !== 0) {
+    (r.exit === 3 ? console.warn : console.log)(JSON.stringify(r.saida, null, 2));
+    process.exit(r.exit);
+  }
+  console.log(JSON.stringify(r.saida, null, 2));
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes('--help') || args.includes('-h') || args[0] === 'ajuda') {
@@ -448,7 +589,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.1.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.14.0 (Sintetica A2A)');
     process.exit(0);
   }
 
@@ -468,6 +609,9 @@ async function main() {
         break;
       case 'comandos':
         await handleComandos(flags);
+        break;
+      case 'ouvinte':
+        await handleOuvinte(positional, flags);
         break;
       case 'ack':
         await handleAck(positional, flags);
@@ -496,6 +640,38 @@ async function main() {
       case 'bucket':
       case 'schema':
         await handleDados(command, positional, flags);
+        break;
+      case 'cliente':
+      case 'crm':
+        await handleClientes(command, positional, flags);
+        break;
+      case 'edwin':
+        await handleEdwin(command, positional, flags);
+        break;
+      case 'central':
+        await handleCentral(command, positional, flags);
+        break;
+      case 'proposta':
+        await handleProposta(command, positional, flags);
+        break;
+      case 'bot':
+      case 'frota':
+      case 'responder':
+      case 'conversa':
+      case 'falar':
+      case 'aviso':
+      case 'avisos':
+      case 'metricas':
+      case 'tempo':
+      case 'worker':
+      case 'radio':
+      case 'manual':
+      case 'acesso':
+      case 'despachar':
+      case 'lotacao':
+      case 'spider':
+      case 'orientacao':
+        await handleFrota(command, positional, flags);
         break;
       default:
         console.error(JSON.stringify({ error: 'comando_desconhecido', message: `Comando desconhecido: '${command}'. Use 'a2a ajuda' para ver as opções.` }));

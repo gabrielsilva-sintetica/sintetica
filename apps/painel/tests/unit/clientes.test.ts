@@ -2,18 +2,29 @@
 // do Cliente e da esteira do CRM.
 import { describe, expect, it } from 'vitest';
 import {
+  ACOES_DO_VEGA,
+  diasDeAtraso,
+  diasParado,
+  formatarFaixa,
+  formatarPotencial,
   formatarTicket,
   lerTicket,
   mapearCliente,
   mapearClienteDetalhe,
   mapearCrm,
+  mapearReceita,
   mapearRotinas,
+  opcoesDeFiltro,
+  passaNoFiltro,
+  potencialDoNegocio,
+  radarDoCrm,
   tempoRelativo,
   textoDaCadencia,
   valorDoNegocio,
 } from '../../features/clientes/api';
 import { filtrarCarteira } from '../../features/clientes/Carteira';
 import { agruparTarefas } from '../../features/clientes/ClienteDetalhe';
+import { camposDaFicha, nomeDaFonte, rascunhoDaFicha } from '../../features/clientes/FichaDaEmpresa';
 import { colunasDoCrm, moverLocal } from '../../features/clientes/Crm';
 import { camposAlterados, rascunhoDe } from '../../features/clientes/NegocioSheet';
 import type { NegocioDoCrm } from '../../features/clientes/types';
@@ -144,3 +155,160 @@ describe('clientes: esteira do CRM', () => {
     expect(camposAlterados(n, r)).toEqual({ temperature: 'hot', ticket_cents: 2000000, next_step: 'Ligar' });
   });
 });
+
+describe('clientes: cadastro, ticket de referência e filtros (C2h)', () => {
+  const cad = mapearCliente({
+    slug: 'faenol',
+    legal_name: 'Fundação',
+    cnpj: '64.269.898/0001-80 ou 12.924.456/0001-27',
+    metadata: { cnpj_duvida: 'Doc e cadastro público divergem' },
+    city: 'Nova Lima',
+    size: { employees: { value: 'cerca de 40', source: 'https://x.gov.br' }, units: { value: '' }, revenue: 'lixo' },
+    competitors: [{ name: 'Rival', url: 'https://rival.com' }, { url: 'https://so-link.com' }, {}],
+    tools: ['Dito', 3],
+    sources: [{ label: 'Site', url: 'https://faenol.org' }, { label: 'sem link' }],
+  });
+
+  it('mapeia o cadastro sem inventar: porte vazio some, lista sem link ou nome some, a dúvida vem do metadata', () => {
+    expect(cad).toMatchObject({ legal_name: 'Fundação', city: 'Nova Lima', region: null, cnpj_duvida: 'Doc e cadastro público divergem' });
+    expect(cad.size).toEqual({ employees: { value: 'cerca de 40', source: 'https://x.gov.br' }, units: null, revenue: null });
+    expect(cad.competitors).toEqual([
+      { name: 'Rival', url: 'https://rival.com' },
+      { name: 'https://so-link.com', url: 'https://so-link.com' },
+    ]);
+    expect(cad.tools).toEqual(['Dito']);
+    expect(cad.sources).toEqual([{ label: 'Site', url: 'https://faenol.org' }]);
+    expect(mapearCliente({ slug: 'x' }).size).toEqual({ employees: null, units: null, revenue: null });
+  });
+
+  it('faixa de referência, potencial em 12 meses e atraso do próximo passo', () => {
+    expect(formatarFaixa(null, null)).toBeNull();
+    expect(formatarFaixa(450000, 200000, 'monthly')).toMatch(/2\.000 a R\$\s?4\.500\/mês/);
+    expect(formatarFaixa(200000, null)).toMatch(/2\.000$/);
+    expect(potencialDoNegocio({ ticket_ref_min_cents: 200000, ticket_ref_max_cents: 400000, ticket_kind: 'monthly' })).toEqual({ min: 2400000, max: 4800000 });
+    expect(potencialDoNegocio({ ticket_ref_min_cents: null, ticket_ref_max_cents: 300000, ticket_kind: 'one_off' })).toEqual({ min: 300000, max: 300000 });
+    expect(formatarPotencial({ min: 3600000, max: 7200000 })).toBe('R$ 36–72 mil');
+    expect(formatarPotencial({ min: 90000000, max: 120000000 })).toBe('R$ 900 mil a R$ 1,2 mi');
+    const agora = new Date('2026-11-05T15:00:00-03:00');
+    expect(diasDeAtraso({ next_step_at: '2026-11-03T10:00:00-03:00', outcome: 'open' }, agora)).toBe(2);
+    expect(diasDeAtraso({ next_step_at: '2026-11-05T09:00:00-03:00', outcome: 'open' }, agora)).toBe(0);
+    expect(diasDeAtraso({ next_step_at: '2026-11-03T10:00:00-03:00', outcome: 'won' }, agora)).toBeNull();
+    expect(diasDeAtraso({ next_step_at: null, outcome: 'open' }, agora)).toBeNull();
+  });
+
+  it('opções de filtro contam cidade e ferramenta sem diferenciar maiúsculas; o filtro passa ou não', () => {
+    const itens = [
+      { city: 'Nova Lima', tools: ['Dito', 'RD Station'] },
+      { city: 'nova lima', tools: ['dito'] },
+      { city: 'Belo Horizonte', tools: [] },
+      { city: null, tools: ['Omnibees'] },
+    ];
+    const o = opcoesDeFiltro(itens);
+    expect(o.cidades).toEqual([
+      { nome: 'Nova Lima', n: 2 },
+      { nome: 'Belo Horizonte', n: 1 },
+    ]);
+    expect(o.ferramentas[0]).toEqual({ nome: 'Dito', n: 2 });
+    expect(passaNoFiltro(itens[1], 'NOVA LIMA', 'Dito')).toBe(true);
+    expect(passaNoFiltro(itens[2], '', 'Dito')).toBe(false);
+    expect(passaNoFiltro(itens[3], '', '')).toBe(true);
+  });
+
+  it('Carteira e CRM filtram por cidade e ferramenta; a coluna soma o potencial estimado ao lado do combinado', () => {
+    const ativo = { ...cad, status: 'active' as const };
+    expect(filtrarCarteira([ativo], 'atuais', '', 'nova lima', 'DITO')).toHaveLength(1);
+    expect(filtrarCarteira([ativo], 'atuais', '', 'Belo Horizonte')).toHaveLength(0);
+    expect(filtrarCarteira([ativo], 'atuais', 'fundação')).toHaveLength(1);
+    const comRef = negocio('r', 'inbound', 0, {
+      ticket_cents: null,
+      ticket_kind: 'monthly',
+      ticket_ref_min_cents: 200000,
+      ticket_ref_max_cents: 400000,
+      client: { ...negocio('r', 'inbound', 0).client, city: 'Nova Lima', tools: ['Dito'] },
+    });
+    const cols = colunasDoCrm([comRef, negocio('s', 'inbound', 1)], 'todas', '');
+    expect(cols[0].soma).toBe(100000);
+    expect(cols[0].potencial).toEqual({ min: 2400000, max: 4800000 });
+    expect(colunasDoCrm([comRef, negocio('s', 'inbound', 1)], 'todas', '', 'Nova Lima')[0].itens.map((d) => d.id)).toEqual(['r']);
+    expect(colunasDoCrm([comRef, negocio('s', 'inbound', 1)], 'todas', '', '', 'dito')[0].itens.map((d) => d.id)).toEqual(['r']);
+  });
+
+  it('gaveta grava ticket de referência e quem decide; a ficha grava só o que mudou', () => {
+    const n = negocio('g', 'proposal', 0);
+    expect(camposAlterados(n, { ...rascunhoDe(n), ref_min: '2.000', ref_max: '4.500', decision_maker: 'Luciana (diretora)' })).toEqual({
+      ticket_ref_min_cents: 200000,
+      ticket_ref_max_cents: 450000,
+      decision_maker: 'Luciana (diretora)',
+    });
+    const r = rascunhoDaFicha(cad);
+    expect(camposDaFicha(cad, r)).toEqual({});
+    expect(
+      camposDaFicha(cad, {
+        ...r,
+        city: '  Belo Horizonte ',
+        cnpj_duvida: '',
+        tools: 'Dito, Omnibees',
+        size: { ...r.size, units: { value: '2 sedes', source: '' } },
+        sources: [...r.sources, { label: '', url: 'https://nova.com' }, { label: 'vazia', url: ' ' }],
+      }),
+    ).toEqual({
+      city: 'Belo Horizonte',
+      metadata: { cnpj_duvida: null },
+      tools: ['Dito', 'Omnibees'],
+      size: { employees: { value: 'cerca de 40', source: 'https://x.gov.br' }, units: { value: '2 sedes' } },
+      sources: [{ label: 'Site', url: 'https://faenol.org' }, { url: 'https://nova.com' }],
+    });
+    expect(nomeDaFonte({ label: null, url: 'https://www.faenol.org/sobre' })).toBe('faenol.org');
+  });
+});
+
+describe('clientes: radar do CRM e ações do Vega (C2i)', () => {
+  const agora = new Date('2026-11-10T15:00:00-03:00');
+  const base = (id: string, extra: Partial<NegocioDoCrm>) => negocio(id, 'contacted', 0, { stage_changed_at: '2026-11-09T12:00:00Z', ...extra });
+
+  it('dias parado contam da última atividade; sem atividade, da troca de etapa', () => {
+    expect(diasParado({ last_activity_at: '2026-10-20T15:00:00-03:00', stage_changed_at: '2026-11-09T00:00:00Z' }, agora)).toBe(21);
+    expect(diasParado({ last_activity_at: null, stage_changed_at: '2026-11-08T15:00:00-03:00' }, agora)).toBe(2);
+  });
+
+  it('radar separa vencidos, parados, tarefas vencidas e sem quem decide; fechado não entra', () => {
+    const deals = [
+      base('vencido', { next_step_at: '2026-11-05T12:00:00-03:00', last_activity_at: '2026-11-09T12:00:00Z', decision_maker: 'Luciana (diretora)' }),
+      base('parado', { last_activity_at: '2026-10-01T12:00:00Z', decision_maker: 'a confirmar (gestão)' }),
+      base('tarefa', { overdue_tasks: 2, last_activity_at: '2026-11-09T12:00:00Z', decision_maker: 'Tiago' }),
+      base('ganho', { outcome: 'won', stage: 'closed', last_activity_at: '2026-01-01T12:00:00Z', decision_maker: null }),
+    ];
+    const r = radarDoCrm(deals, agora);
+    expect(r.vencidos.map((d) => d.id)).toEqual(['vencido']);
+    expect(r.parados.map((d) => d.id)).toEqual(['parado']);
+    expect(r.tarefas.map((d) => d.id)).toEqual(['tarefa']);
+    expect(r.sem_decisor.map((d) => d.id)).toEqual(['parado']);
+  });
+
+  it('mapeia o radar do list_crm e lista as seis ações na ordem da gaveta', () => {
+    const [d] = mapearCrm({ deals: [{ id: 'x', last_activity_at: '2026-11-01T00:00:00Z', overdue_tasks: '3', client: { name: 'X' } }] }).deals;
+    expect(d.last_activity_at).toBe('2026-11-01T00:00:00Z');
+    expect(d.overdue_tasks).toBe(3);
+    expect(mapearCrm({ deals: [{ id: 'y' }] }).deals[0].overdue_tasks).toBe(0);
+    expect(ACOES_DO_VEGA.map((a) => a.id)).toEqual(['pesquisa', 'follow_up', 'reuniao', 'proposta', 'referencia', 'decisor']);
+  });
+});
+
+describe('Receita Federal no cadastro', () => {
+  it('lê o resumo guardado em metadata.receita sem inventar e some quando não há situação', () => {
+    const r = mapearReceita(
+      {
+        situacao: 'ATIVA', situacao_desde: '2005-11-03', abertura: '1972-09-14', natureza_juridica: 'Sociedade Anônima Aberta',
+        cnae: { codigo: 4643501, descricao: 'Comércio atacadista de calçados' }, capital_social: 2317182500,
+        endereco: 'RUA X, 1', socios: [{ nome: 'Fulana', qualificacao: 'Presidente' }, { qualificacao: 'sem nome' }],
+      },
+      '2026-10-30T22:00:00Z',
+    );
+    expect(r).toMatchObject({ situacao: 'ATIVA', atividade: 'Comércio atacadista de calçados', capital_social: 2317182500, consultado_em: '2026-10-30T22:00:00Z' });
+    expect(r?.socios).toEqual([{ nome: 'Fulana', qualificacao: 'Presidente' }]);
+    expect(mapearReceita({}, null)).toBeNull();
+    expect(mapearReceita('lixo', null)).toBeNull();
+    expect(mapearCliente({ slug: 'x', metadata: { receita: { situacao: 'SUSPENSA' } } }).receita?.situacao).toBe('SUSPENSA');
+  });
+});
+

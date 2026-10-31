@@ -16,8 +16,7 @@ import {
   Skeleton,
   PageHeader,
   Tooltip,
-  useToast,
-} from '@painel/ui';
+  useToast, rotuloDaTela } from '@painel/ui';
 import { ConnectionRecord, ConnectionKind } from './types';
 import { useConnections } from './useConnections';
 import { ValidadeDaChave } from './ValidadeDaChave';
@@ -159,7 +158,7 @@ export function ConnectionsDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="12 / Conexões"
+        eyebrow={rotuloDaTela('conexoes')}
         title="Conexões e MCPs"
         description="Saúde, latência, documentação técnica e integridade dos segredos de cada API, MCP, CLI e webhook."
       />

@@ -49,7 +49,7 @@ O pacote `packages/vega` é o personagem do agente (contrato 10 revisado). A B8-
 | `colab_job` | roteando · ramo até Colab | worker |
 | qualquer tipo com `severity: critical` | erro · máscara automática, sem brincadeira | nenhuma |
 
-Prioridade visual: nascendo > erro > esperando você > concluído > roteando > pensando > repouso. Transição descendente aguarda permanência mínima de 0,7 s.
+Prioridade visual: nascendo > erro > ouvindo (o microfone aberto, D2) > esperando você > concluído > roteando > pensando > repouso. Transição descendente aguarda permanência mínima de 0,7 s.
 
 ## 3. Como cada tela adota (feito no merge da B8, B11 e B12, sobre a versão publicada)
 - **Layout do painel (`apps/painel/app/(painel)/layout.tsx`):** `<VegaProvider>` em volta do `AppShell`; `VegaNoPainel` (`app/(painel)/VegaNoPainel.tsx`) liga o Vega ao SSE real (`useLiveStream`, desligado no modo demonstração, como o resto do layout), põe o estado no ícone da aba (`useVegaFavicon`) e o prefixo "(n) Vega espera você" no título da tela (`tituloComPendencias`). Na rota `/vega` ele fica quieto: a página tem o próprio Vega.

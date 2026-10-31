@@ -6,15 +6,16 @@
 # Não toca em nenhum banco remoto e não usa segredo: o contêiner escuta só em 127.0.0.1 e é apagado no fim.
 set -euo pipefail
 
-NAME=painel-pg16-teste
-PORT=55432
+NAME=${NAME:-painel-pg16-teste}   # outra sessão pode estar rodando a bateria: NAME e PORT próprios evitam derrubar o contêiner dela
+PORT=${PORT:-55432}
+IMAGE=${IMAGE:-pgvector/pgvector:pg16}   # Postgres 16 com a extensão vector (migration 20261030150000)
 SQL=supabase
 
 cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 cleanup
 
-docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:$PORT:5432 postgres:16 >/dev/null
+docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -p 127.0.0.1:$PORT:5432 "$IMAGE" >/dev/null
 for i in $(seq 1 60); do
   if docker exec "$NAME" pg_isready -U postgres -q 2>/dev/null; then break; fi
   sleep 1
@@ -42,13 +43,28 @@ A=$(psql_in -At -c "$COUNT")
 echo "== seed (2a vez, idempotente)"; psql_in < $SQL/seed.sql
 B=$(psql_in -At -c "$COUNT")
 echo "  projetos/agentes/contas: 1a=$A 2a=$B"
-[ "$A" = "$B" ] && [ "$A" = "4/8/8" ] || { echo "FALHA: seed não é idempotente ou contagem inesperada"; exit 1; }
+[ "$A" = "$B" ] && [ "$A" = "4/12/9" ] || { echo "FALHA: seed não é idempotente ou contagem inesperada"; exit 1; }
 
 echo "== verifica.sql"
 psql_in < $SQL/tests/verifica.sql
 
 echo "== clientes_crm.sql (clientes, CRM e rotinas do Vega)"
 psql_in < $SQL/tests/clientes_crm.sql
+
+echo "== eficiencia.sql (índice do Drive, pré-checagem das rotinas, relatório e saúde)"
+psql_in < $SQL/tests/eficiencia.sql
+
+echo "== edwin.sql (pedidos, entrega da transcrição e blocos do Edwin)"
+psql_in < $SQL/tests/edwin.sql
+
+echo "== fila_vps.sql (fila painel -> VPS: reivindicar, retomar, concluir e llm_usage)"
+psql_in < $SQL/tests/fila_vps.sql
+
+echo "== central.sql (Central de Comando: pulsos, amostras e resumo)"
+psql_in < $SQL/tests/central.sql
+
+echo "== spider_logs.sql (Spider na VPS: dossiê de logs, achados e ronda na teia)"
+psql_in < $SQL/tests/spider_logs.sql
 
 echo "== aviso NOTIFY no canal painel_changes"
 OUT=$(docker exec -i "$NAME" psql -U postgres -q <<'EOF'

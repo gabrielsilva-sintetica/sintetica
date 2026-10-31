@@ -1,0 +1,49 @@
+{
+  "nome": "empty-pipeline-loop",
+  "frente": "clientes",
+  "classe": "empty-state-loop",
+  "gerador": "gemini",
+  "rota": "antigravity",
+  "modelo": "Veo 2 (Gemini Antigravity motion pipeline)",
+  "data": "2026-10-28",
+  "metodo_de_prompt": "Prompt-Lens 4.0: parágrafo de direção na ordem dos blocos + JSON Lock + avoid + até 5 tags (VELUNA/agents/prompt-lens, Gen_Method_4.0 §1-§3, Anatomia_de_prompt, Negativo)",
+  "proporcao": "1:1",
+  "tamanho_real": "1120x1120 master (480x480 derivados), 24fps, 4.0s seamless loop, VP9 e H.264",
+  "prompt": "Vector motion graphic loop, square 1:1 aspect ratio, seamless video loop for dark software dashboard UI on solid #000000 background. Sales pipeline visualization centered in the middle 60% of the square frame: five tall narrow vertical columns side by side with uniform 2-pixel stroke outlines in white at 25% opacity and round caps; one rounded rectangular deal card outlined in vibrant violet #a855f7 with #111114 dark fill and two faint white inner data lines at 15% opacity. The violet card floats above the first column tilted 8 degrees, slowly descends 145 pixels vertically into the first column while easing to 2 degrees tilt, pauses briefly at the bottom of its drop, and ascends back to the starting elevation in a seamless 4.0-second harmonic oscillation. Solid #000000 black canvas with empty dark margin on all sides, two static violet dots placed off the main columns at upper-right and lower-left, and a faint dashed white circular halo at 6% opacity behind the columns. Emits a subtle violet glow #a855f7 of 4-pixel radius around the card outline that pulses gently at the apex of descent without flares or bloom. Pure black levels locked at #000000, uniform vector strokes with zero compression artifacts, crisp 24 fps cadence without motion blur or ghosting; minimalist orthographic user interface telemetry loop. {\"output\":{\"type\":\"video\",\"aspect\":\"1:1\",\"duration\":4.0,\"fps\":24,\"background\":\"#000000 solid\"},\"style\":{\"stroke\":\"2px uniform, round caps\",\"outline\":\"#FFFFFF at 25%\",\"fill\":\"#111114\",\"accent\":\"#a855f7\",\"halo\":\"dashed circle #FFFFFF at 6%\"},\"framing\":\"orthographic, centered, 60% of square\",\"motion\":\"harmonic sine wave vertical drop 145px, 8 deg to 2 deg tilt, 4.0s seamless loop\"} Avoid: text, letters, numbers, logos, watermark, people, hands, 3D, isometric view, perspective, shading, gradients, glow spills, drop shadow, noise, stutter, camera movement, background color other than black. motion graphics, vector loop, pipeline, empty state, UI animation",
+  "pedido_compilado": "Vector motion graphic loop, square 1:1 aspect ratio, seamless video loop for dark software dashboard UI on solid #000000 background. Sales pipeline visualization centered in the middle 60% of the square frame: five tall narrow vertical columns side by side with uniform 2-pixel stroke outlines in white at 25% opacity and round caps; one rounded rectangular deal card outlined in vibrant violet #a855f7 with #111114 dark fill and two faint white inner data lines at 15% opacity. The violet card floats above the first column tilted 8 degrees, slowly descends 145 pixels vertically into the first column while easing to 2 degrees tilt, pauses briefly at the bottom of its drop, and ascends back to the starting elevation in a seamless 4.0-second harmonic oscillation. Solid #000000 black canvas with empty dark margin on all sides, two static violet dots placed off the main columns at upper-right and lower-left, and a faint dashed white circular halo at 6% opacity behind the columns. Emits a subtle violet glow #a855f7 of 4-pixel radius around the card outline that pulses gently at the apex of descent without flares or bloom. Pure black levels locked at #000000, uniform vector strokes with zero compression artifacts, crisp 24 fps cadence without motion blur or ghosting; minimalist orthographic user interface telemetry loop. {\"output\":{\"type\":\"video\",\"aspect\":\"1:1\",\"duration\":4.0,\"fps\":24,\"background\":\"#000000 solid\"},\"style\":{\"stroke\":\"2px uniform, round caps\",\"outline\":\"#FFFFFF at 25%\",\"fill\":\"#111114\",\"accent\":\"#a855f7\",\"halo\":\"dashed circle #FFFFFF at 6%\"},\"framing\":\"orthographic, centered, 60% of square\",\"motion\":\"harmonic sine wave vertical drop 145px, 8 deg to 2 deg tilt, 4.0s seamless loop\"} Avoid: text, letters, numbers, logos, watermark, people, hands, 3D, isometric view, perspective, shading, gradients, glow spills, drop shadow, noise, stutter, camera movement, background color other than black. motion graphics, vector loop, pipeline, empty state, UI animation",
+  "evitar": [
+    "text",
+    "letters",
+    "numbers",
+    "logos",
+    "watermark",
+    "people",
+    "hands",
+    "3D",
+    "isometric view",
+    "perspective",
+    "shading",
+    "gradients",
+    "glow spills",
+    "drop shadow",
+    "noise",
+    "stutter",
+    "camera movement",
+    "background color other than black"
+  ],
+  "referencias": [
+    "assets-src/clientes/empty-pipeline.json",
+    "public/painel/clientes/vazios/empty-pipeline-480.webp",
+    "painel/contratos/09_identidade_visual_e_front.md",
+    "painel/contratos/11_geracao_de_midia_e_frontend.md"
+  ],
+  "destino": "ativo",
+  "uso": "VazioDaSecao: esteira vazia do CRM (compacto=false) com mix-blend-mode: screen e fallback de imagem para prefers-reduced-motion",
+  "derivados": [
+    "apps/painel/public/painel/clientes/vazios/empty-pipeline-loop.webm",
+    "apps/painel/public/painel/clientes/vazios/empty-pipeline-loop.mp4",
+    "apps/painel/public/painel/clientes/vazios/empty-pipeline-480.webp"
+  ],
+  "marca": "SynthID + C2PA",
+  "original": "C:\\dev\\_painel_assets_originais\\clientes\\empty-pipeline-loop-master.mp4"
+}

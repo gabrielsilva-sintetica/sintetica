@@ -1,0 +1,25 @@
+{
+  "nome": "worker",
+  "frente": "galaxia",
+  "descricao": "Worker: um chat aberto numa guia de navegador por um agente (surface browser). Drone insectoide de manutenção com a máscara como cabeça e o corte nas asas.",
+  "marcas": [
+    "mascara",
+    "corte"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "data": "2026-10-30",
+    "metodo": "mini prompt-lens, 8 blocos, folha da marca anexada (prompt no histórico do chat de 2026-10-30)",
+    "original": "C:/dev/_painel_assets_originais/galaxia/gpt-original/worker-gpt.webp",
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> worker --lado-parada 192"
+  },
+  "loop": {
+    "gerador": "grok-imagine",
+    "data": "2026-10-30",
+    "modo": "vídeo a partir de imagem, 720p, 6 s, 1:1, primeiro = último quadro",
+    "luz_pedida": "as asas vibram, os olhos piscam, os braços trabalham, faíscas curtas na solda",
+    "tratamento": "scripts/pecas/alfa.sh (256 px) + máscara do corpo"
+  },
+  "original": "C:/dev/_painel_assets_originais/galaxia/grok/worker-720p.mp4",
+  "uso": "paira perto de quem o comanda (estação do bot, central ou planeta); toca o loop trabalhando ou com o planeta focado"
+}

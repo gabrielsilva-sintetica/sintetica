@@ -8,7 +8,7 @@ import { ColabDashboard } from '../../features/colab/ColabDashboard';
 import { ConnectionsDashboard } from '../../features/conexoes/ConnectionsDashboard';
 import { ContinuityDashboard } from '../../features/continuidade/ContinuityDashboard';
 import { CostDashboard } from '../../features/custos/CostDashboard';
-import CentroDeComandoPage from '../../app/(painel)/page';
+import CentroDeComandoPage from '../../app/(painel)/comando/page';
 import { FakeEventSource } from './helpers/fake-event-source';
 import { erroDaApi, falhaDaApi, instalarApiFalsa, lista, type Rota } from './helpers/fake-api';
 import {
@@ -307,7 +307,7 @@ describe('Centro de comando', () => {
     render(<CentroDeComandoPage />);
     expect(await screen.findByText('Parar execução')).toBeTruthy();
     expect(screen.getByText('Parar a execução do teste')).toBeTruthy();
-    expect(screen.getAllByText('Agente da API falsa').length).toBeGreaterThan(0);
+    expect(screen.getByText('A cadeia de comando')).toBeTruthy(); // a hierarquia vem de GET fleet; a central em teste só traz o que o painel lê
     expect(screen.getAllByText('Tarefa da API falsa').length).toBeGreaterThan(0);
     expect(screen.getByText('US$ 7.34')).toBeTruthy(); // só o dia de hoje do fuso, quando existe; senão 0
   });

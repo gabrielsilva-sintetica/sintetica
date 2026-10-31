@@ -3,7 +3,9 @@
 import React from 'react';
 import { Task, TaskPacket } from './types';
 import { Dialog, Badge, Button } from '@painel/ui';
-import { CheckSquare, Square, Package, GitBranch, Bot, Calendar, Layers, Activity } from 'lucide-react';
+import { CheckSquare, Square, Package, GitBranch, Bot } from 'lucide-react';
+import { AcoesDeAgente } from './AcoesDeAgente';
+import { useFocoDoVega } from '../../lib/foco-do-vega';
 
 export interface TaskDetailModalProps {
   task: Task | null;
@@ -18,7 +20,14 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
   open,
   onClose,
 }) => {
+  // O Vega flutuante sabe qual tarefa está aberta (e o que os botões de agente pedem é sobre ela).
+  useFocoDoVega(
+    open && task
+      ? { tipo: 'Tarefa', titulo: task.title, dados: { id: task.id, projeto: task.project_slug, status: task.status, packet: task.packet_code ?? null } }
+      : null,
+  );
   if (!task) return null;
+  const ferramenta = (packet?.body as { assignee?: { tool?: string } } | undefined)?.assignee?.tool ?? null;
 
   const statusVariant =
     task.status === 'done'
@@ -51,6 +60,21 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             </Badge>
           )}
         </div>
+
+        <AcoesDeAgente
+          key={task.id}
+          alvo={{
+            tipo: 'tarefa',
+            titulo: task.title,
+            texto: task.description_md,
+            tags: task.tags,
+            projeto: task.project_slug,
+            ferramenta,
+            packetCode: task.packet_code ?? null,
+            packetStatus: packet?.status ?? null,
+            tarefaStatus: task.status,
+          }}
+        />
 
         {/* Descrição em Texto Puro */}
         {task.description_md && (

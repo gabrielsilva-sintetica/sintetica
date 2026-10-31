@@ -1,0 +1,44 @@
+{
+  "nome": "cargueiro",
+  "frente": "comercial",
+  "marcas": [
+    "mascara",
+    "corte"
+  ],
+  "parada": {
+    "gerador": "gpt",
+    "rota": "ChatGPT Imagem pelo navegador do app, folha só da máscara desenhada no canvas e anexada",
+    "data": "2026-10-30",
+    "metodo": "mini prompt-lens (8 blocos)",
+    "prompt": "Crie uma imagem. 1) Peça de interface de jogo para um painel comercial: nave cargueira que representa um negócio (um cliente em negociação) viajando por uma rota interestelar de vendas. 2) Assunto: um cargueiro mercante robusto e elegante, de perfil, apontando para a direita, casco de metal grafite escuro com placas, três contêineres de carga modulares presos na espinha (lilás, violeta e branco gelo), cabine na proa com as duas fendas dos olhos da máscara do Vega da imagem 1 acesas como janelas, e o corte diagonal lilás #B1AAE4 pintado de forma limpa no casco; dois motores na popa com brilho violeta; uma faixa lisa e vazia no casco, logo atrás da cabine, como placa de identificação sem nada escrito. 3) Composição: a nave inteira no centro, ocupando 78% da largura do quadro, nada cortado, perfil limpo e legível em tamanho pequeno. 4) Só a nave, sem estrelas, sem planetas, fundo preto puro. 5) Luz: um sol fora do quadro à esquerda desenha um contorno quente e fino no topo do casco; as janelas da cabine e os motores acendem em violeta e lilás; pequenas luzes de posição. 6) Paleta #030305 #7C3AED #C084FC #E9D5FF #B1AAE4 #F4F3F0 sobre metal grafite frio. 7) Registro: arte de jogo de ficção científica de altíssimo nível, realista, precisa, com peso de nave de carga e agilidade de caça. 8) Evitar: CGI, cartoon, plastic texture, over-HDR, over-sharpening, text, watermark, outra logo, monograma, letras, números, rosto humano, nave deformada, partes cortadas. Imagem quadrada 1:1, fundo preto puro.",
+    "evitar_base": [
+      "CGI",
+      "cartoon",
+      "plastic texture",
+      "over-HDR",
+      "over-sharpening",
+      "text",
+      "watermark",
+      "logo"
+    ],
+    "original": "C:/dev/_painel_assets_originais/comercial/gpt-original/cargueiro-chat.webp",
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <original> cargueiro --pasta comercial --lado-parada 512",
+    "derivados": [
+      "apps/painel/public/painel/comercial/cargueiro.webp",
+      "apps/painel/public/painel/comercial/fontes/cargueiro.jpg (1080 px)"
+    ]
+  },
+  "loop": {
+    "gerador": "grok-imagine",
+    "plano": "xAI Super",
+    "data": "2026-10-30",
+    "modo": "vídeo a partir de imagem, 720p (960x960), 6 s, fonte como primeiro e último quadro",
+    "variacao_escolhida": "995fbae0",
+    "prompt": "Loop sem emenda do cargueiro da imagem, exatamente como está, de perfil apontando para a direita: câmera fixa, nave parada no mesmo lugar e tamanho. Só a luz se mexe: as chamas dos dois motores traseiros pulsam e tremulam em violeta, as janelas da cabine e o corte lilás do casco brilham devagar, as luzes de posição piscam, um reflexo suave corre pelos contêineres. Fundo preto puro. Sem mover ou girar a nave, sem zoom, sem texto, sem estrelas.",
+    "original": "C:/dev/_painel_assets_originais/comercial/grok/cargueiro-995fbae0.mp4",
+    "tratamento": "bash scripts/pecas/alfa.sh <video> apps/painel/public/painel/comercial/cargueiro-loop.webm 512 - <original>/cargueiro-corpo.png",
+    "derivados": [
+      "apps/painel/public/painel/comercial/cargueiro-loop.webm"
+    ]
+  }
+}

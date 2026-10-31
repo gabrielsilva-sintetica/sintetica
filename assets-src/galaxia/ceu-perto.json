@@ -1,0 +1,37 @@
+{
+  "nome": "ceu-perto",
+  "frente": "galaxia",
+  "descricao": "Camada de primeiro plano do céu: poucas partículas e estrelas maiores com brilho e difração sutil, 2048x2048 emendável e transparente",
+  "classe": "textura-fundo-repetivel",
+  "dimensoes": "2048x2048",
+  "proporcao": "1:1",
+  "gerador": "antigravity",
+  "data": "2026-10-29",
+  "direcao_prompt_lens": {
+    "1_o_que_e": "Camada de partículas de primeiro plano com paralaxe rápida para o espaço da galáxia, 2048x2048 com fundo transparente e repetição periódica sem emenda.",
+    "2_assunto": "Poucas partículas estelares proeminentes (75 estrelas hero) com halo e difração de 4 pontas suave.",
+    "3_composicao": "Distribuição esparsa e arejada, sem aglomerações, respeitando a periodicidade toroidal de 2048px.",
+    "4_cenario_e_objetos": "Partículas luminosas isoladas com raio de 3 a 7 pixels, núcleo branco quente e halos translúcidos lilás.",
+    "5_luz_comportamento": "Brilho pontual límpido, difração óptica sutil em cruz fina, halo circular de refração atmosférica etérea.",
+    "6_tratamento_hex": "Núcleo #F4F3F0, difração #E9D5FF, halo externo #C084FC. Fundo transparente.",
+    "7_registro": "Perspectiva de profundidade dinâmica e tangível à movimentação da câmera.",
+    "8_evitar": "Excesso de partículas, poluição visual que dispute com os planetas, emendas nas bordas, brilho agressivo estilo lens-flare comercial."
+  },
+  "bloco_marca": "Paleta Vega: #030305, #7C3AED, #C084FC, #E9D5FF, #B1AAE4, #F4F3F0. Tratamento elegante de ficção científica espacial precisa, sem ruído kitsch.",
+  "evitar_base": [
+    "CGI",
+    "cartoon",
+    "plastic texture",
+    "over-HDR",
+    "over-sharpening",
+    "text",
+    "watermark",
+    "logo",
+    "visible seams",
+    "repeated tiles",
+    "vignette",
+    "heavy glare",
+    "dense clutter"
+  ],
+  "arquivo": "apps/painel/public/painel/galaxia/ceu/ceu-perto.webp"
+}

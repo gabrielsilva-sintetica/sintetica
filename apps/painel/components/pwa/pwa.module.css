@@ -1,0 +1,153 @@
+/* Cartão de instalação do PWA: vidro, filete de luz roxa e tipografia da casa (contrato 09). Fica acima da barra
+   inferior do celular e respeita a área segura do aparelho. */
+
+.cartao {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(144px + env(safe-area-inset-bottom)); /* acima da barra inferior e do botão do Vega */
+  z-index: 9000;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icone texto fechar'
+    'botao botao botao';
+  align-items: center;
+  gap: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 10px 12px 12px;
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(24, 16, 36, 0.92), rgba(8, 6, 12, 0.94));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -20px var(--accent-a40), inset 0 1px 0 rgba(192, 132, 252, 0.25);
+  animation: pwa-sobe var(--dur, 420ms) var(--easing-fluid, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+/* No computador não há barra inferior: o cartão desce e fica à direita, sem cobrir o conteúdo. */
+@media (min-width: 900px) {
+  .cartao.noComputador {
+    left: auto;
+    right: 104px; /* ao lado do botão flutuante do Vega, sem cobri-lo */
+    bottom: 24px;
+    width: 440px;
+    margin: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icone texto fechar'
+      'botao botao botao';
+  }
+  .cartao.noComputador .botao {
+    width: 100%;
+  }
+}
+.icone {
+  grid-area: icone;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 0 18px -4px var(--accent-glow);
+}
+.texto {
+  grid-area: texto;
+  min-width: 0;
+}
+.botao {
+  grid-area: botao;
+  width: 100%;
+  justify-content: center;
+}
+@media (min-width: 560px) {
+  .cartao {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'icone texto botao fechar';
+  }
+  .botao {
+    width: auto;
+  }
+}
+.rotulo {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-hi);
+}
+.titulo {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 700;
+  color: #fff;
+}
+.descricao {
+  margin: 2px 0 0;
+  font-size: var(--step--2);
+  line-height: 1.4;
+  color: var(--text-soft);
+}
+.fechar {
+  grid-area: fechar;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+}
+.fechar:hover,
+.fechar:focus-visible {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+.passos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+.passos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--step--1);
+  color: var(--text-soft);
+}
+.passos li svg {
+  flex-shrink: 0;
+  color: var(--accent-hi);
+}
+.passos strong {
+  color: #fff;
+}
+.acoesDoDialogo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: var(--pad-md);
+}
+
+@keyframes pwa-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartao {
+    animation-duration: 1ms;
+  }
+}

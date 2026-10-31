@@ -40,6 +40,7 @@ pub enum Servico {
     Vercel,
     Drive,
     Colab,
+    Cursor,
     Generico,
 }
 
@@ -53,6 +54,7 @@ impl Servico {
             Self::Vercel => "vercel",
             Self::Drive => "drive",
             Self::Colab => "colab",
+            Self::Cursor => "cursor",
             Self::Generico => "generico",
         }
     }
@@ -136,6 +138,8 @@ pub fn detectar(c: &Conexao) -> Servico {
         Servico::Drive
     } else if tem(&["colab"]) {
         Servico::Colab
+    } else if tem(&["cursor"]) {
+        Servico::Cursor
     } else if palavras(&c.slug)
         .iter()
         .chain(palavras(c.secret_name.as_deref().unwrap_or("")).iter())
@@ -311,6 +315,7 @@ fn nomes_comuns(s: Servico) -> &'static [&'static str] {
         Servico::Anthropic => &["ANTHROPIC_API_KEY"],
         Servico::Vercel => &["VERCEL_TOKEN"],
         Servico::Fly => &["FLY_API_TOKEN"],
+        Servico::Cursor => &["CURSOR_API_KEY"],
         _ => &[],
     }
 }
@@ -329,6 +334,7 @@ fn base_do_servico(state: &AppState, c: &Conexao, s: Servico) -> Option<String> 
         Servico::Vercel => da_conexao.or_else(|| Some(cfg.checagem.vercel_api_url.clone())),
         Servico::Fly => da_conexao.or_else(|| Some(cfg.checagem.fly_api_url.clone())),
         Servico::Supabase => da_conexao.or_else(|| cfg.checagem.supabase_url.clone()),
+        Servico::Cursor => da_conexao.or_else(|| Some(cfg.checagem.cursor_api_url.clone())),
         _ => None,
     }
 }
@@ -377,6 +383,10 @@ async fn provar_token(
                 false,
             )
             .await
+        }
+        // Cloud Agents do Cursor (API v1): `/v1/me` aceita a chave de usuário (as de serviço só valem nos agentes).
+        Servico::Cursor => {
+            chamar(http.get(format!("{base}/v1/me")).bearer_auth(token), false).await
         }
         Servico::Fly => {
             let mut r = chamar(
@@ -689,6 +699,10 @@ mod testes {
         assert_eq!(
             detectar(&conexao("google-drive", "api", None, None)),
             Servico::Drive
+        );
+        assert_eq!(
+            detectar(&conexao("cursor", "api", None, Some("CURSOR_API_KEY"))),
+            Servico::Cursor
         );
         assert_eq!(
             detectar(&conexao(

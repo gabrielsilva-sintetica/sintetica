@@ -14,6 +14,10 @@
 !services/agente/tsconfig.build.json
 !services/agente/src
 !services/agente/scripts
+!services/agente/propostas
+!services/agente/base/BASE.txt
+!services/agente/base/BASE.meta.json
+!services/agente/base/DISTILLA_BASE.txt
 !package.json
 !package-lock.json
 !apps/painel/package.json
@@ -25,5 +29,8 @@
 !services/painel-api
 !infra/start.sh
 !agentes/grokbot/cli
+# D3: o conhecimento do Distilla (só os MDs; clones e material bruto ficam fora)
+!agentes/distilla/**/*.md
 **/target
+**/target-*
 **/node_modules

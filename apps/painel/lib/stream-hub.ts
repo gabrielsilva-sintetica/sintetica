@@ -1,5 +1,6 @@
 // Uma conexão SSE por URL, compartilhada por todas as telas que escutam o fluxo ao vivo (/api/stream).
-// Faz a normalização dos eventos nomeados do contrato 06 (event, run, task, agent, command, pending_action, client),
+// Faz a normalização dos eventos nomeados do contrato 06 (event, run, task, agent, command, pending_action, client,
+// agent_message e notice da frota do Grok),
 // descarta repetição (reconexão com after_seq, mesmo snapshot duas vezes) e reconecta com recuo.
 
 import type { StreamEventPayload } from './api-client';
@@ -15,6 +16,8 @@ export const TIPOS_DE_EVENTO: StreamEventType[] = [
   'command',
   'pending_action',
   'client',
+  'agent_message',
+  'notice',
   'ping',
 ];
 
@@ -114,6 +117,24 @@ function resumo(tipo: StreamEventType, d: Linha): { summary: string; status: Str
       };
       return { summary: `Clientes: ${nomes[tabela] ?? 'mudança'}`, status: 'accent', source: 'clientes' };
     }
+    case 'agent_message': {
+      // D1: conversa do painel com um agente da frota (ida ou volta)
+      const volta = texto(d.direction) === 'from_agent';
+      return {
+        summary: `${volta ? 'Resposta de' : 'Enviado a'} ${texto(d.focus) ?? texto(d.bot) ?? 'agente'}: ${texto(d.text) ?? ''}`.slice(0, 200),
+        status: volta ? 'ok' : 'accent',
+        source: texto(d.bot) ?? 'frota',
+      };
+    }
+    case 'notice': {
+      // D1: aviso do VEGA Retro (atualização em andamento, publicada, falhou)
+      const kind = texto(d.kind) ?? 'info';
+      return {
+        summary: texto(d.title) ?? 'Aviso do painel',
+        status: kind === 'update_failed' ? 'danger' : kind === 'update_started' ? 'accent' : 'ok',
+        source: texto(d.created_by) ?? 'painel',
+      };
+    }
     case 'pending_action': {
       return {
         summary: `Confirmação pendente: ${texto(d.summary) ?? texto(d.tool_name) ?? 'ação do agente'}`,
@@ -162,6 +183,10 @@ export function chaveDeEvento(tipo: StreamEventType, d: Linha, idSse: number | u
       return `agent:${id}:${texto(d.status) ?? ''}:${texto(d.last_seen_at) ?? ''}`;
     case 'client':
       return `client:${texto(d.table) ?? ''}:${id}:${texto(d.updated_at) ?? ''}`;
+    case 'agent_message':
+      return `agent_message:${id}`;
+    case 'notice':
+      return `notice:${id}:${texto(d.kind) ?? ''}`;
     default:
       return `${tipo}:${id}:${texto(d.status) ?? ''}`;
   }

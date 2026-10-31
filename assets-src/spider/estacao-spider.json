@@ -1,0 +1,30 @@
+{
+  "nome": "estacao-spider",
+  "frente": "spider",
+  "descricao": "Estação do Spider para a galáxia: centro-teia, tórax blindado, oito braços com nós de atracação ligados por fios de luz",
+  "marcas": [],
+  "parada": {
+    "gerador": "gpt",
+    "data": "2026-10-30",
+    "metodo": "mini prompt-lens, 8 blocos, ChatGPT Images 2.5 (navegador, conta do Gabriel)",
+    "prompt": "Orbital station of SPIDER, the web-keeper of a fleet of AI agents; the station IS a mechanical spider-web hub. SUBJECT: compact armored hub: central hexagonal thorax-core of faceted brushed-steel plates, ice-white lens cluster, luminous reactor core in the rear abdomen section; eight articulated leg-spars with ball joints each ending in a docking node with a tiny light; fine ice-white threads between the spar tips forming a web ring, one thread trailing from the rear. COMPOSITION: single object centered, from above and slightly front, 78% of frame, pure black background. LIGHT: sun from the left, cold key and rim light, lenses, core and threads glow. TREATMENT: strictly cold palette (#aeb9ca, #eaf3ff, #11151c, #6b7789). REGISTER: premium sci-fi space station concept art, same family as the fleet's stations. AVOID: CGI cartoon look, plastic texture, over-HDR, text, watermark, logo, planet, nebula. 1:1, highest resolution.",
+    "original": "C:/dev/_painel_assets_originais/spider/gpt-original/spider-estacao-gpt.webp",
+    "tamanho_real": "1254x1254",
+    "upscaling": {
+      "gerador": "gemini-pro (navegador, Create image)",
+      "metodo": "upscaling fiel 4K pedido; entrega 2048x2048; anexo pelo Drive; conferido lado a lado (mesma composição, silhueta e cores)",
+      "original": "C:/dev/_painel_assets_originais/spider/gemini-upscale/spider-estacao-gemini.jpg",
+      "tamanho_real": "2048x2048"
+    },
+    "tratamento": "python scripts/pecas/fonte_quadrada.py <upscale> estacao-spider --lado-parada 512; mini 256 (PIL LANCZOS)"
+  },
+  "destino": "ativo",
+  "loop": {
+    "gerador": "grok-imagine",
+    "data": "2026-10-30",
+    "modo": "vídeo a partir de imagem, primeiro e último quadro = a fonte publicada, 1:1, 6 s, 720p (960x960); a proporção 1:1 se ajusta na home do Imagine (na página do vídeo o Grok usa 2:3); o último quadro precisa de arquivo distinto do primeiro",
+    "prompt": "Seamless loop. Locked camera, the station stays exactly in the same place, size and orientation as in the image; only the light moves: pulses of ice-white light along the web threads and between the eight docking nodes, reactor core and lens cluster breathe, node lights blink in sequence, faint sparks drift along the long thread at the top. The last frame is identical to the first.",
+    "original": "C:/dev/_painel_assets_originais/spider/grok/e0.mp4 (variação b: e1.mp4)",
+    "tratamento": "bash scripts/pecas/alfa.sh <video> apps/painel/public/painel/galaxia/estacao-spider-loop.webm 512 - estacao-spider-corpo.png"
+  }
+}

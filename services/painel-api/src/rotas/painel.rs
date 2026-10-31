@@ -33,6 +33,8 @@ pub fn rotas() -> Router<AppState> {
         .route("/packets", get(listar_packets).post(criar_packet))
         .route("/packets/{code}", get(obter_packet))
         .route("/packets/{code}/dispatch", post(despachar_packet))
+        .route("/packets/{code}/send", post(mandar_packet))
+        .route("/packets/{code}/command", get(ultimo_comando_do_packet))
         // Agentes e contas
         .route("/agents", get(listar_agentes))
         .route("/agents/{slug}", get(obter_agente))
@@ -1013,6 +1015,81 @@ async fn despachar_packet(
     Ok(Json(
         json!({ "status": "dispatched", "code": code, "command_id": r["command_id"], "target": r["target"] }),
     ))
+}
+
+#[derive(Debug, Deserialize)]
+struct MandarPacket {
+    /// `cursor` ou `colab`.
+    to: String,
+}
+
+/// Botões "Mandar para o Cursor" / "Rodar no Colab": o clique é a decisão, sem confirmação extra.
+async fn mandar_packet(
+    State(state): State<AppState>,
+    Path(code): Path<String>,
+    Json(body): Json<MandarPacket>,
+) -> Result<impl IntoResponse, AppError> {
+    let origem = acoes::Origem {
+        created_by: "human",
+        thread_id: None,
+    };
+    let mut tx = state.pool.begin().await?;
+    let r = acoes::mandar_packet(&mut tx, origem, &code, body.to.trim()).await?;
+    gravar_audit_log_tx(
+        &mut tx,
+        "send_packet",
+        &code,
+        json!({ "command_id": r["command_id"], "to": body.to }),
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(Json(
+        json!({ "status": "dispatched", "code": code, "to": body.to, "command_id": r["command_id"], "target": r["target"] }),
+    ))
+}
+
+/// O último envio do packet (`delegate_cursor` ou `start_task`) e como ele terminou: os botões acompanham por aqui
+/// se o Grok recebeu, se o agente começou ou se falhou (com o motivo que o Grok gravou em `result.error`).
+/// `packet_status` vai junto: o Grok pode deixar o comando em `acked` e só reivindicar o packet (`claimed`).
+async fn ultimo_comando_do_packet(
+    State(state): State<AppState>,
+    Path(code): Path<String>,
+) -> Result<impl IntoResponse, AppError> {
+    let r = sqlx::query(
+        r#"
+        SELECT c.id, c.seq, c.kind, c.target_tool, c.status, c.result, c.created_at, c.acked_at, c.finished_at,
+               p.status AS packet_status
+          FROM painel.commands c
+          LEFT JOIN painel.packets p ON p.code = $1
+         WHERE c.payload->>'packet_code' = $1 AND c.kind IN ('delegate_cursor', 'start_task')
+         ORDER BY c.seq DESC
+         LIMIT 1
+        "#,
+    )
+    .bind(&code)
+    .fetch_optional(&state.pool)
+    .await?;
+    let Some(r) = r else {
+        return Ok(Json(json!({ "command": null })));
+    };
+    let result: Option<Value> = r.get("result");
+    let erro = result
+        .as_ref()
+        .and_then(|v| v.get("error"))
+        .and_then(Value::as_str)
+        .map(String::from);
+    Ok(Json(json!({ "command": {
+        "id": r.get::<Uuid, _>("id"),
+        "seq": r.get::<i64, _>("seq"),
+        "kind": r.get::<String, _>("kind"),
+        "tool": r.get::<Option<String>, _>("target_tool"),
+        "status": r.get::<String, _>("status"),
+        "error": erro,
+        "created_at": r.get::<chrono::DateTime<chrono::Utc>, _>("created_at"),
+        "acked_at": r.get::<Option<chrono::DateTime<chrono::Utc>>, _>("acked_at"),
+        "finished_at": r.get::<Option<chrono::DateTime<chrono::Utc>>, _>("finished_at"),
+        "packet_status": r.get::<Option<String>, _>("packet_status"),
+    }})))
 }
 
 async fn gravar_audit_log_tx(

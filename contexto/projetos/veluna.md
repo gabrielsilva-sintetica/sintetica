@@ -73,7 +73,7 @@ Datas conferidas com `git log` em 2026-10-20.
 - **Execução pesada:** VM do **Google Colab** comandada por `colab-vm.sh` via **WSL Ubuntu** (CLI `google-colab-cli` e `gh` autenticados lá). Uma VM por branch; limite prático ≈ 5–6 sessões na conta; CPU ≈ 0,08 unidade de computação/h, T4 ≈ 1–2/h. Alternativa: computador Linux na nuvem (Grok Bot) com `setup_nuvem.sh`.
 - **Ambiente local:** Windows 11, PowerShell 5.1 + Git Bash; `core.autocrlf=true` (CRLF quebra `.sh` no WSL).
 - **Sim Studio** (orquestrador de fluxos de agentes): usado pelo Zombee; o fluxo principal do Prompt-Lens e a Veluna-Plataforma (`/chat`) o consomem.
-- **Navegador do app (painel):** logado no Instagram e no Threads pelo Gabriel; o agente nunca digita senha nem troca de conta.
+- **Navegador do app (painel):** logado no Instagram e no Threads pelo Gabriel; os acessos ficam no cofre do painel; o agente não troca de conta.
 - **Segredos:** nada versionado. `.gitignore` bloqueia mídia (jpg/png/mp4/…), `media/`, `frames/`, `*_urls*.txt`, `scratch/`, exports de conversa, `.env`.
 
 ## Estrutura do repositório
@@ -212,6 +212,12 @@ O agente que escreve não lê a árvore inteira: lê fundamento, estrutura escol
 8. **Zombee:** nenhum JSON do projeto foi importado no Sim Studio ainda (até 15/10); DOIZ-SDR aguarda import e CSV de teste real.
 9. **Sem teste automatizado** para scripts do toolkit além de fixtures pontuais; defeitos medidos do toolkit listados no MD executivo do merge (§5).
 10. **Regra dos subagentes:** a conta do Gabriel proíbe subagentes nas execuções do monorepo (`01_REGRAS_GERAIS` §1); trabalho paralelo vira prompt para chat separado.
+11. **Logo da Veluna (achada em 2026-10-30 pelo Grok Machine, no Drive):** `VELUNA.png` (PNG 1024x1024, 1,24 MB), id do Drive `1rtZa5aQGd8lMZkns3KvTfEsAjrzkdzqE`, em `My Drive / BACKUP 2025 / 1. NEW BUSINESS / 1. VERXA / IDENTIDADE VISUAL / Logos / 1. VERXA / 1. Veluna` (conta da Sintetica).
+    - O que é: o logo completo. O símbolo é um círculo em três partes (roxo escuro, violeta e verde-azulado) que formam um V, com a palavra VELUNA embaixo, em fundo off-white. Não há símbolo isolado, SVG nem brandbook da Veluna no Drive; o único guia de identidade é o da VERXA, a marca-mãe.
+    - Variante: `veluna_alt_bold.png` (preto, rosa e ciano), na pasta "Logos Bold Úteis".
+    - Cópia local: `C:\dev\_painel_assets_originais\projetos\veluna-original.png`.
+    - Para o planeta: recortar só o círculo e rodar `python scripts/pecas/marca_do_projeto.py veluna <arquivo> claro [recorte]`, com a chave `veluna` em `LOGO_DO_PROJETO` (`apps/painel/features/agentes/frota/galaxia.ts`).
+    - Antes disso, a busca do VEGA Retro (comando `27131fc9`) não tinha achado nada no GitHub nem na web.
 
 ## Onde ler mais
 

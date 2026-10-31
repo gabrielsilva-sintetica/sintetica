@@ -2,13 +2,13 @@
 
 // Carteira: clientes atuais (ativos, pausados, ex-clientes) com o andamento das tarefas que o Vega executa para cada
 // um (painel.tasks dos projetos ligados), o último toque do Vega e os atalhos do Drive e dos repositórios.
-// Prospects vivem no CRM; fechar um negócio como ganho traz o cliente para cá.
+// Prospects vivem no CRM; fechar um negócio como ganho traz o cliente para cá. Filtros por estado, cidade e ferramenta.
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Button, ErrorState, PageHeader, Skeleton, StatTile, useToast } from '@painel/ui';
-import { FolderOpen, GitBranch, Search, Sparkles } from 'lucide-react';
-import { linkDoDrive, linkDoRepo, rodarRotina, tempoRelativo } from './api';
+import { Button, ErrorState, PageHeader, Seletor, Skeleton, StatTile, useToast, rotuloDaTela } from '@painel/ui';
+import { FolderOpen, GitBranch, MapPin, Search, Sparkles } from 'lucide-react';
+import { linkDoDrive, linkDoRepo, opcoesDeFiltro, passaNoFiltro, rodarRotina, tempoRelativo } from './api';
 import { useCarteira } from './hooks';
 import { RotinasDoVega } from './RotinasDoVega';
 import { MarcaDoCliente } from './pecas/MarcaDoCliente';
@@ -34,14 +34,23 @@ const PONTO: Record<StatusDoCliente, string> = {
   former: styles.pontoEx,
 };
 
-/** Clientes da Carteira (sem prospects) que passam no filtro e na busca, ativos primeiro, depois pelo nome. */
-export function filtrarCarteira(clientes: Cliente[], filtro: Filtro, busca: string): Cliente[] {
+/** Clientes da Carteira (sem prospects) que passam no filtro, na busca, na cidade e na ferramenta ('' = todas), ativos
+ * primeiro, depois pelo nome. */
+export function filtrarCarteira(clientes: Cliente[], filtro: Filtro, busca: string, cidade = '', ferramenta = ''): Cliente[] {
   const q = busca.trim().toLocaleLowerCase('pt-BR');
   const peso: Record<StatusDoCliente, number> = { active: 0, paused: 1, former: 2, prospect: 3 };
   return clientes
     .filter((c) => c.status !== 'prospect')
     .filter((c) => (filtro === 'atuais' ? c.status === 'active' || c.status === 'paused' : c.status === filtro))
-    .filter((c) => !q || [c.name, c.segment ?? '', c.summary ?? '', ...c.tags].join(' ').toLocaleLowerCase('pt-BR').includes(q))
+    .filter((c) => passaNoFiltro(c, cidade, ferramenta))
+    .filter(
+      (c) =>
+        !q ||
+        [c.name, c.segment ?? '', c.summary ?? '', c.legal_name ?? '', c.city ?? '', ...c.tags, ...c.tools]
+          .join(' ')
+          .toLocaleLowerCase('pt-BR')
+          .includes(q),
+    )
     .sort((a, b) => peso[a.status] - peso[b.status] || a.name.localeCompare(b.name, 'pt-BR'));
 }
 
@@ -59,6 +68,11 @@ function CartaoDoCliente({ c }: { c: Cliente }) {
             </Link>
           </h3>
           <p className={styles.setor}>{c.segment ?? 'segmento a definir'}</p>
+          {c.city ? (
+            <span className={styles.cartaoOnde}>
+              <MapPin size={10} aria-hidden="true" /> {c.region ? `${c.city} · ${c.region}` : c.city}
+            </span>
+          ) : null}
         </div>
         <span className={`${styles.ponto} ${PONTO[c.status]}`} role="img" aria-label={NOME_DO_STATUS[c.status]} title={NOME_DO_STATUS[c.status]} />
       </div>
@@ -70,6 +84,11 @@ function CartaoDoCliente({ c }: { c: Cliente }) {
         {c.tasks.review > 0 ? <span className={`${styles.chip} ${styles.chipWarm}`}>{c.tasks.review} em revisão</span> : null}
         {c.tasks.blocked > 0 ? <span className={`${styles.chip} ${styles.chipDanger}`}>{c.tasks.blocked} bloqueadas</span> : null}
         {c.open_tasks > 0 ? <span className={styles.chip}>{c.open_tasks} a fazer</span> : null}
+        {c.tools.slice(0, 3).map((t) => (
+          <span key={t} className={`${styles.chip} ${styles.chipAccent}`}>
+            {t}
+          </span>
+        ))}
         {c.projects.length > 0 ? (
           <span className={styles.chip}>
             {c.projects.length} {c.projects.length === 1 ? 'projeto' : 'projetos'}
@@ -122,11 +141,14 @@ export function Carteira() {
   const toast = useToast();
   const [filtro, setFiltro] = useState<Filtro>('atuais');
   const [busca, setBusca] = useState('');
+  const [cidade, setCidade] = useState('');
+  const [ferramenta, setFerramenta] = useState('');
   const [rodando, setRodando] = useState(false);
 
   const todos = useMemo(() => data ?? [], [data]);
-  const visiveis = useMemo(() => filtrarCarteira(todos, filtro, busca), [todos, filtro, busca]);
+  const visiveis = useMemo(() => filtrarCarteira(todos, filtro, busca, cidade, ferramenta), [todos, filtro, busca, cidade, ferramenta]);
   const carteira = todos.filter((c) => c.status === 'active' || c.status === 'paused');
+  const opcoes = useMemo(() => opcoesDeFiltro(carteira), [carteira]);
   const total = carteira.reduce((s, c) => s + c.tasks.total, 0);
   const feitas = carteira.reduce((s, c) => s + c.tasks.done, 0);
   const emExecucao = carteira.reduce((s, c) => s + c.tasks.running, 0);
@@ -157,7 +179,7 @@ export function Carteira() {
   return (
     <div className={styles.pagina}>
       <PageHeader
-        eyebrow="04 / Carteira"
+        eyebrow={rotuloDaTela('clientes')}
         title="Carteira"
         description="Os clientes da Sintetica e o que o Vega está executando para cada um. Ele lê o Drive e os repositórios todo dia às 07:30 e grava o andamento aqui."
         primaryAction={
@@ -190,10 +212,32 @@ export function Carteira() {
             type="search"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar cliente, segmento ou tag"
+            placeholder="Buscar cliente, segmento, razão social ou tag"
             aria-label="Buscar na Carteira"
           />
         </label>
+        <Seletor
+          variante="filtro"
+          className={styles.seletorFiltro}
+          rotulo="Filtrar por cidade"
+          valor={cidade}
+          opcoes={[
+            { valor: '', rotulo: 'Todas as cidades' },
+            ...opcoes.cidades.map((c) => ({ valor: c.nome, rotulo: c.nome, detalhe: `${c.n} ${c.n === 1 ? 'cliente' : 'clientes'}` })),
+          ]}
+          aoMudar={setCidade}
+        />
+        <Seletor
+          variante="filtro"
+          className={styles.seletorFiltro}
+          rotulo="Filtrar por ferramenta que o cliente usa"
+          valor={ferramenta}
+          opcoes={[
+            { valor: '', rotulo: 'Todas as ferramentas' },
+            ...opcoes.ferramentas.map((f) => ({ valor: f.nome, rotulo: f.nome, detalhe: `${f.n} ${f.n === 1 ? 'cliente' : 'clientes'}` })),
+          ]}
+          aoMudar={setFerramenta}
+        />
         <div className="s-segmento" role="group" aria-label="Filtrar por estado">
           {FILTROS.map((f) => (
             <button
@@ -240,9 +284,11 @@ export function Carteira() {
                 onClick={() => {
                   setBusca('');
                   setFiltro('atuais');
+                  setCidade('');
+                  setFerramenta('');
                 }}
               >
-                Limpar a busca e o filtro
+                Limpar a busca e os filtros
               </button>
             }
           />

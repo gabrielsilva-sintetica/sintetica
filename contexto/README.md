@@ -27,5 +27,5 @@ Todos seguem o mesmo formato: Resumo · Status · Negócio e pessoas · Stack ·
 
 ## Como manter
 - Um fato novo entra no MD do projeto e, se mudar o quadro geral, em `01_mapa_e_status.md`.
-- Nenhum MD contém credenciais, valores de `.env` ou dados pessoais de leads/clientes finais; só nomes de variáveis.
+- Os acessos ficam no cofre do painel (`painel.acessos`); os MDs de contexto levam rótulos e nomes de variáveis. Dados pessoais de leads e clientes finais não entram nos MDs.
 - O que veio de relatório de leitura e não foi conferido está marcado **[não verificado]**.

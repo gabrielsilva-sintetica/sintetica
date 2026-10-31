@@ -1,5 +1,5 @@
 import React from 'react';
-import { PageHeader } from '@painel/ui';
+import { PageHeader, rotuloDaTela } from '@painel/ui';
 import { AgentManager } from '../../../features/agentes';
 
 export const metadata = {
@@ -11,7 +11,7 @@ export default function AgentesPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-lg)' }}>
       <PageHeader
-        eyebrow="10 / Agentes"
+        eyebrow={rotuloDaTela('agentes', 'Agentes')}
         title="Agentes e contas"
         description="Pulso em tempo real dos agentes em execução, batimento, auditoria contínua e limites de taxa."
       />

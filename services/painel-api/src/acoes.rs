@@ -254,8 +254,25 @@ async fn agente_por_slug(
     }
 }
 
+/// Bot que leva o comando, pela frota do Grok (migration `painel_frota_grok`): com agente nomeado, o Grok Bot que o
+/// hospeda (`painel._host_bot`: ele mesmo, o pai ou o Task Giver); sem agente, o Task Giver (`painel._central_bot`).
+/// As duas funções caem no `grok-bot-1` enquanto o bot central não se registrou.
+async fn bot_da_frota(
+    tx: &mut Transaction<'_, Postgres>,
+    observado: Option<Uuid>,
+) -> Result<Option<(Uuid, String)>, AppError> {
+    let row = sqlx::query(
+        r#"SELECT a.id, a.slug FROM painel.agents a
+            WHERE a.id = CASE WHEN $1::uuid IS NULL THEN painel._central_bot('task_giver') ELSE painel._host_bot($1) END"#,
+    )
+    .bind(observado)
+    .fetch_optional(&mut **tx)
+    .await?;
+    Ok(row.map(|r| (r.get("id"), r.get("slug"))))
+}
+
 /// Resolve o destinatário e, quando `com_execucao`, a execução ativa (runs não finalizadas) do agente observado.
-/// O destinatário é o `grok-bot-1`, salvo se o próprio agente nomeado já for um Grok Bot.
+/// O destinatário é o Grok Bot da frota que hospeda o agente (ou o Task Giver); sem frota, o `grok-bot-1`.
 async fn resolver_destino(
     tx: &mut Transaction<'_, Postgres>,
     observado: Option<&str>,
@@ -268,8 +285,10 @@ async fn resolver_destino(
         }
         None => None,
     };
-    let (agente_id, agente_slug) = match &obs {
-        Some((slug, id, kind)) if kind == "grok_bot" => (*id, slug.clone()),
+    let da_frota = bot_da_frota(tx, obs.as_ref().map(|(_, id, _)| *id)).await?;
+    let (agente_id, agente_slug) = match (&obs, da_frota) {
+        (Some((slug, id, kind)), _) if kind == "grok_bot" => (*id, slug.clone()),
+        (_, Some(bot)) => bot,
         _ => {
             let (id, _) = agente_por_slug(tx, DESTINATARIO_PADRAO)
                 .await
@@ -447,6 +466,9 @@ fn tool_do_packet(body: &Value) -> Result<String, AppError> {
 /// O Colab nunca é conectado direto à API: quem o opera é o Grok, que depois reporta as execuções com `a2a colab job upsert`.
 pub const NOTA_PACKET_COLAB: &str = "Packet de Colab: rode na VM do Colab pelo runner de agentes/colab (a2a-colab.sh), com o packet como roteiro. Você (Grok) opera o Colab: acompanhe a execução e a cada ciclo envie o estado com `a2a colab job upsert` (session_name, state, runtime, started_at, ended_at, artifacts).";
 
+/// Instrução do `start_task` do botão "Mandar para o Claude Code" (o caminho de código quando o Cursor não está no box).
+pub const NOTA_PACKET_CLAUDE: &str = "Packet para o Claude Code: reivindique o packet, abra a worktree da branch dele e rode o Claude Code (conta da Aurea Custodia) com o packet como roteiro. Acompanhe e emita os eventos de progresso até o PR.";
+
 /// Despacha um packet: `start_task` (ou `delegate_cursor` se `assignee.tool = cursor_cloud`). O packet de Colab
 /// também vira `start_task` para o Grok (`target.tool = colab`), com a instrução de rodar na VM do Colab em `note`.
 /// Usada pelo clique de `despachar_packet` e pela rota `POST /v1/painel/packets/{code}/dispatch`.
@@ -514,6 +536,48 @@ async fn delegar_cursor(
     )
     .await?;
     Ok(resumo_do_comando(id, seq, "delegate_cursor", &destino))
+}
+
+/// Botões "Mandar para o Cursor" e "Rodar no Colab" da interface (`POST /v1/painel/packets/{code}/send`).
+/// Vale para rascunho (vira despachado) e para packet já despachado que ainda não foi pego; o destino escolhido no
+/// clique manda, não o `assignee.tool` do packet. Cursor: `delegate_cursor`; Colab e Claude Code: `start_task` com a
+/// nota de cada um.
+pub async fn mandar_packet(
+    tx: &mut Transaction<'_, Postgres>,
+    origem: Origem,
+    packet_code: &str,
+    para: &str,
+) -> Result<Value, AppError> {
+    let (tool, kind) = match para {
+        "cursor" => ("cursor_cloud", "delegate_cursor"),
+        "colab" => ("colab", "start_task"),
+        "claude" => ("claude_code", "start_task"),
+        outro => {
+            return Err(AppError::ValidationFailed(format!(
+                "Destino '{outro}' inválido: use cursor, colab ou claude"
+            )))
+        }
+    };
+    let p = packet_travado(tx, packet_code).await?;
+    if p.status == "draft" {
+        marcar_despachado(tx, &p, packet_code, None).await?;
+    } else if p.status != "dispatched" {
+        return Err(AppError::Conflict(format!(
+            "Packet '{packet_code}' não pode ser enviado (estado: {})",
+            p.status
+        )));
+    }
+    let mut destino = resolver_destino(tx, None, false).await?;
+    destino.tool = Some(tool.to_string());
+    let payload = match tool {
+        "colab" => json!({ "packet_code": packet_code, "note": NOTA_PACKET_COLAB }),
+        "claude_code" => json!({ "packet_code": packet_code, "note": NOTA_PACKET_CLAUDE }),
+        _ => json!({ "packet_code": packet_code }),
+    };
+    let (id, seq) = criar_comando(tx, origem, &destino, kind, payload).await?;
+    let mut r = resumo_do_comando(id, seq, kind, &destino);
+    r["packet_code"] = json!(packet_code);
+    Ok(r)
 }
 
 // ---------------------------------------------------------------- demais ferramentas

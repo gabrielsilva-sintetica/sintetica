@@ -1,0 +1,1745 @@
+'use client';
+
+// Galáxia da frota (D1b / D1c): o sol no centro é o cérebro do painel (clique abre o Vega); os bots centrais são estações
+// de batalha com a logo do Grok no prato (vídeo em loop nas 4; a do Cobaia, bot de testes, só toca testando, com o anel tracejado de teste); as estações
+// de comando do Vega mandam naves vivas para os planetas; cada planeta é um projeto, com bots de tarefa como estações espaciais
+// e agentes como luas em órbita com a logo da ferramenta.
+// Tópicos G1-G8: vídeos com alfa, zoom e arraste suaves, painel lateral do planeta focado, cartão flutuante e mapa de sistemas.
+// Interação: o arraste segue o dedo e o mouse (em unidades do desenho), a roda dá zoom no ponto do cursor sem rolar a
+// página, pinça proporcional, Esc solta o foco. No toque, o primeiro toque num corpo mostra quem é (cartão com o botão de
+// conversar) e o segundo abre a conversa; no mouse, passar mostra e clicar abre. Passar ou focar um planeta acende a rota
+// das naves e a linha de comando dos bots centrais que trabalham nele. No celular e no tablet em pé o desenho fica em pé
+// (formato retrato).
+import React, { forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { BookOpen, Compass, Crosshair, Download, Layers, Maximize2, Minimize2, Minus, Navigation, Plus, RotateCcw, Search as IconeBusca } from 'lucide-react';
+import { abrirVega } from '../../../lib/foco-do-vega';
+import { tocarSom, type SomDaPlataforma } from '../../../lib/sons';
+import { ambienteDaGalaxia } from '../../../lib/ambiente-da-galaxia';
+import { marcaDoAgente } from '../../../components/vega/LogoDoAgente';
+import { FiltrosDeGravacao, LogoGravada } from '../../../components/pecas/LogoGravada';
+import { peca } from '../../../components/pecas/catalogo';
+import { ehBot, ehCentral, NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type AgenteDaFrota, type Frota } from './frota-api';
+import { abrirConversaCom } from './FrotaPorProjeto';
+import { alcanceDasOrbitas, caixaDoSistema, ESPECIALISTAS_PADRAO, montarGalaxia, SERVICOS, todosOsCorpos, type Especialista, type FichaDeEspecialista, type Formato, type Lua, type Planeta, type Sede } from './galaxia';
+import { CartaoFlutuante } from './CartaoFlutuante';
+import { RadioDaGalaxia, ZOOM_DO_RADIO, type CanalDoRadio } from './RadioDaGalaxia';
+import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissaoDoDado, type Transmissao } from '../../../lib/radio';
+import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
+import { MapaDeSistemas } from './MapaDeSistemas';
+import { SuperficieDoPlaneta } from './SuperficieDoPlaneta';
+import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
+import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
+import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
+import { corposDoSistema, type Achado } from './busca-galaxia';
+import { aproximar, arrastar, enquadrar, zoomEm, type Camera } from '../../spider/mapa/camera';
+import type { AmbienteHandle, ChaveDeDado } from '../../../lib/universo/tipos';
+import { useTarefasDosClientes } from './useTarefasDosClientes';
+import estilos from './galaxia.module.css';
+import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
+import type { IdDaPeca } from '../../../components/pecas/catalogo';
+import { BotaoDoManual, SeloDaCamada } from '../../../components/frota/ManualDeBordo';
+import { useManualDeBordo } from '../../../lib/camadas';
+import { EstacaoDoSpider, FiosDaTeia, type AlvoDoFio } from '../../../components/spider/EstacaoDoSpider';
+import { JanelaDaTeia } from '../../../components/spider/JanelaDaTeia';
+import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
+
+/** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
+const OCUPA = 0.84;
+/**
+ * Zoom em relação ao quadro que mostra a galáxia inteira (1 = tudo à vista). Gabriel, 2026-10-30: "mais níveis de zoom e um
+ * mapa mais extenso": dá para afastar até metade (ver o céu em volta) e chegar 24 vezes mais perto (o vetor segue nítido; as
+ * peças em imagem têm de 512 a 1024 px, as novas 2048).
+ */
+export const ZOOM_REL_MIN = 0.5;
+export const ZOOM_REL_MAX = 24;
+const PASSO_DO_ZOOM = 1.07;
+/** A partir deste zoom o corpo mais perto do centro da tela mostra o nome, abre o painel e fala no rádio. */
+const ZOOM_DA_PROXIMIDADE = 5;
+
+/** O texto da galáxia: tamanho fixo na tela (nunca ilegível, nunca gigante), a distância do corpo também em pixels. */
+function Rotulo({ y = 0, gap = 0, className, children, ...resto }: { y?: number; gap?: number; className?: string; children: React.ReactNode } & Omit<React.SVGProps<SVGTextElement>, 'y'>) {
+  return (
+    <text y={y} className={`${estilos.rotuloTela} ${className ?? ''}`} style={{ ['--gap' as string]: `${gap}px` }} {...resto}>
+      {children}
+    </text>
+  );
+}
+
+function useMidia(consulta: string): boolean {
+  const [bate, setBate] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(consulta);
+    const aplicar = () => setBate(mq.matches);
+    aplicar();
+    mq.addEventListener('change', aplicar);
+    return () => mq.removeEventListener('change', aplicar);
+  }, [consulta]);
+  return bate;
+}
+
+
+function rotulo(a: AgenteDaFrota): string {
+  return [a.nome, a.papel && a.papel !== 'hosted' ? NOME_DO_PAPEL[a.papel] : NOME_DO_TIPO[a.tipo], a.projeto?.nome, NOME_DO_STATUS[a.status]]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function curto(t: string, max: number): string {
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
+}
+
+/** Área invisível de clique e toque em volta do corpo (raio fixo na tela, vindo do nível de detalhe). */
+function AreaDeToque({ minimo = 0 }: { minimo?: number }) {
+  const { raioDeToque } = useContext(NivelDeDetalheContexto);
+  const r = Math.max(raioDeToque, minimo);
+  return r > 0 ? <circle r={r} className={estilos.areaDeToque} aria-hidden="true" /> : null;
+}
+
+/** Um corpo clicável (estação, lua, bot): abre o Vega focado no agente. */
+function Alvo({
+  a,
+  frota,
+  children,
+  className,
+  aoSobrevoar,
+  aoSair,
+  aoEscolher,
+}: {
+  a: AgenteDaFrota;
+  frota: Frota;
+  children: React.ReactNode;
+  className?: string;
+  aoSobrevoar?: (e: React.MouseEvent) => void;
+  aoSair?: () => void;
+  /** no toque: o primeiro toque só mostra quem é (devolve true); o segundo abre a conversa */
+  aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
+}) {
+  const abrir = () => {
+    tocarSom('atracar');
+    abrirConversaCom(a, frota);
+  };
+  return (
+    <g
+      className={`${estilos.alvo} ${className ?? ''}`}
+      data-status={a.status}
+      data-corpo={a.slug}
+      role="button"
+      tabIndex={0}
+      aria-label={`${rotulo(a)}. Abrir conversa do Vega com ele`}
+      onClick={(e) => {
+        if (aoEscolher?.(a, e)) return;
+        abrir();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          abrir();
+        }
+      }}
+      onMouseEnter={aoSobrevoar}
+      onMouseMove={aoSobrevoar}
+      onMouseLeave={aoSair}
+      onFocus={(e) => {
+        const rect = (e.currentTarget as SVGElement).getBoundingClientRect();
+        aoSobrevoar?.({ clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 } as unknown as React.MouseEvent);
+      }}
+      onBlur={aoSair}
+    >
+      <title>{rotulo(a)}</title>
+      <AreaDeToque />
+      {children}
+    </g>
+  );
+}
+
+/**
+ * A logo da ferramenta do agente gravada na placa de vidro do satélite (posição da placa no catálogo). Sem marca
+ * (terminal, VM sem provedor conhecido), a placa leva a máscara do Vega (o monograma é da Sintetica, não do Vega).
+ */
+function LogoNaPlaca({ a, tamanho, pecaId = 'satelite' }: { a: AgenteDaFrota; tamanho: number; pecaId?: 'satelite' | 'estaleiro' | 'fundicao' | 'cruzador' }) {
+  const placa = peca(pecaId).placa!;
+  const marca = marcaDoAgente(a.tipo, a.provedor);
+  return (
+    <LogoGravada
+      href={marca ? `/painel/logos/${marca.arquivo}.svg` : '/painel/logos/vega-mascara.svg'}
+      cx={(placa.cx - 0.5) * tamanho}
+      cy={(placa.cy - 0.5) * tamanho}
+      lado={placa.r * 2 * tamanho * 0.62}
+    />
+  );
+}
+
+/** A peça de cada corpo pela camada: estação (diretor), cruzador (gerente), drone (worker), estaleiro ou fundição (indústria). */
+function pecaDaLua(l: Lua): 'estacao' | 'worker' | 'satelite' | 'cruzador' | 'estaleiro' | 'fundicao' {
+  if (l.tipo === 'fabrica') return l.industria ?? 'estaleiro';
+  if (l.tipo === 'lua') return 'satelite';
+  return l.tipo;
+}
+
+/** Luas e estações em órbita de um corpo (o grupo gira; o conteúdo gira ao contrário para a logo ficar em pé).
+ * O loop de vídeo só toca no agente trabalhando ou no planeta focado; o resto fica na imagem parada (poucos vídeos por vez). */
+function Orbitas({
+  luas,
+  frota,
+  focado = false,
+  aoSobrevoarAgente,
+  aoSairAgente,
+  aoEscolher,
+}: {
+  luas: Lua[];
+  frota: Frota;
+  focado?: boolean;
+  aoSobrevoarAgente: (a: AgenteDaFrota, e: React.MouseEvent) => void;
+  aoSairAgente: () => void;
+  aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
+}) {
+  const raios = [...new Set(luas.map((l) => l.orbita))];
+  return (
+    <>
+      {raios.map((r) => (
+        <circle key={`o-${r}`} r={r} className={estilos.trilhaDaLua} />
+      ))}
+      {luas.map((l) => (
+        <g key={l.a.slug} transform={`rotate(${l.angulo})`}>
+          <g className={estilos.gira} style={{ animationDuration: `${l.volta}s` }}>
+            {l.entregando ? (
+              // a carga do worker voa até quem o comanda (o centro desta órbita), no sentido da entrega
+              <g className={estilos.carga}>
+                <animateMotion dur="2.6s" repeatCount="indefinite" path={`M ${l.orbita} 0 L ${Math.max(8, l.orbita * 0.3)} 0`} rotate="auto-reverse" />
+                <PecaNoSvg id="carga" x={-6} y={-6} largura={12} parada />
+              </g>
+            ) : null}
+            <g transform={`translate(${l.orbita} 0) rotate(${-l.angulo})`}>
+              <g className={estilos.giraAoContrario} style={{ animationDuration: `${l.volta}s` }}>
+                {l.luas?.length ? (
+                  <Orbitas
+                    luas={l.luas}
+                    frota={frota}
+                    focado={focado}
+                    aoSobrevoarAgente={aoSobrevoarAgente}
+                    aoSairAgente={aoSairAgente}
+                    aoEscolher={aoEscolher}
+                  />
+                ) : null}
+                <Alvo
+                  a={l.a}
+                  frota={frota}
+                  className={
+                    l.tipo === 'estacao'
+                      ? estilos.estacao
+                      : l.tipo === 'worker'
+                        ? estilos.worker
+                        : l.tipo === 'fabrica'
+                          ? estilos.fabrica
+                          : l.tipo === 'cruzador'
+                            ? estilos.cruzador
+                            : estilos.lua
+                  }
+                  aoSobrevoar={(e) => aoSobrevoarAgente(l.a, e)}
+                  aoSair={aoSairAgente}
+                  aoEscolher={aoEscolher}
+                >
+                  {l.a.status === 'busy' ? <circle r={l.tamanho / 2 + 5} className={estilos.pulso} /> : null}
+                  <PecaNoSvg
+                    id={pecaDaLua(l)}
+                    x={-l.tamanho / 2}
+                    y={-l.tamanho / 2}
+                    largura={l.tamanho}
+                    className={estilos.sprite}
+                    parada={!focado && l.a.status !== 'busy'}
+                  />
+                  {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={l.tamanho} /> : null}
+                  {l.tipo === 'fabrica' || l.tipo === 'cruzador' ? (
+                    <LogoNaPlaca a={l.a} tamanho={l.tamanho} pecaId={pecaDaLua(l) as 'estaleiro' | 'fundicao' | 'cruzador'} />
+                  ) : null}
+                  <Rotulo y={l.tamanho / 2} gap={11} className={`${estilos.nomeDaLua} ${l.tipo === 'estacao' ? estilos.nomeDaEstacaoDeTarefa : ''}`}>
+                    {curto(l.a.nome, 22)}
+                  </Rotulo>
+                </Alvo>
+              </g>
+            </g>
+          </g>
+        </g>
+      ))}
+    </>
+  );
+}
+
+/** Especialista com projeto: desenhado como a estação do projeto (forma estação, o nome do especialista). */
+function especialistaComoPlaneta(e: Especialista): Planeta {
+  return {
+    chave: e.projeto!,
+    nome: e.nome,
+    x: e.x,
+    y: e.y,
+    tamanho: e.tamanho,
+    variacao: 1,
+    luas: e.luas,
+    ativo: e.ativo,
+    vazio: false,
+    fluxo: null,
+    peca: e.peca,
+    forma: 'estacao',
+    porque: e.porque,
+  };
+}
+
+/**
+ * Especialista ainda sem projeto no painel (candidato, como Zombee e Prompt-Lens): a estação genérica translúcida, com o
+ * anel tracejado e "em homologação" embaixo. Vira a estação cheia quando o projeto dele existir e o status for homologado.
+ */
+function EstacaoEmHomologacao({ e, apagado }: { e: Especialista; apagado: boolean }) {
+  const candidato = e.status !== 'homologado';
+  return (
+    <g
+      transform={`translate(${e.x} ${e.y})`}
+      className={`${estilos.especialista} ${apagado ? estilos.apagado : ''}`}
+      data-id={`especialista:${e.slug}`}
+      data-status={e.status}
+      role="img"
+      aria-label={`${e.nome}: ${e.narrativa ?? 'especialista'}${candidato ? ', em homologação' : ''}`}
+    >
+      <title>{`${e.nome}${e.narrativa ? ` · ${e.narrativa}` : ''}${candidato ? ' (em homologação)' : ''}
+${e.porque}`}</title>
+      <circle r={e.tamanho / 2 + 5} className={estilos.anelDeHomologacao} />
+      <PecaNoSvg id={e.peca} x={-e.tamanho / 2} y={-e.tamanho / 2} largura={e.tamanho} className={estilos.sprite} parada />
+      <Rotulo y={e.tamanho / 2} gap={16} className={estilos.nomeDaEstacao}>
+        {e.nome}
+      </Rotulo>
+      {candidato ? (
+        <Rotulo y={e.tamanho / 2} gap={30} className={estilos.emHomologacao}>
+          em homologação
+        </Rotulo>
+      ) : null}
+    </g>
+  );
+}
+
+function PlanetaDoProjeto({
+  p,
+  frota,
+  foco,
+  aoFocar,
+  aoSobrevoarAgente,
+  aoSairAgente,
+  aoEscolher,
+  aoSobrevoarPlaneta,
+  nomeEmCima = false,
+}: {
+  p: Planeta;
+  frota: Frota;
+  foco: string | null;
+  aoFocar: (c: string | null) => void;
+  aoSobrevoarAgente: (a: AgenteDaFrota, e: React.MouseEvent) => void;
+  aoSairAgente: () => void;
+  aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
+  aoSobrevoarPlaneta: (c: string | null) => void;
+  /** o nome vai do lado de fora da órbita (em cima nos planetas da metade de cima), longe do sol e das estações */
+  nomeEmCima?: boolean;
+}) {
+  const apagado = foco !== null && foco !== p.chave;
+  const focado = foco === p.chave;
+  const quantos = todosOsCorpos(p.luas).length;
+  const nivel = useContext(NivelDeDetalheContexto);
+
+  return (
+    <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
+    <g
+      transform={`translate(${p.x} ${p.y})`}
+      className={`${estilos.planeta} ${apagado ? estilos.apagado : ''} ${focado ? estilos.focado : ''} ${p.vazio ? estilos.vazio : ''}`}
+      data-ativo={p.ativo}
+      data-id={`projeto:${p.chave}`}
+    >
+      <g
+        className={estilos.corpoDoPlaneta}
+        role="button"
+        tabIndex={0}
+        aria-label={`${p.forma === 'estacao' ? 'Estação' : 'Planeta'} ${p.nome}: ${quantos} agentes. ${foco === p.chave ? 'Mostrar todos' : 'Focar projeto'}`}
+        onClick={() => aoFocar(foco === p.chave ? null : p.chave)}
+        onMouseEnter={() => aoSobrevoarPlaneta(p.chave)}
+        onMouseLeave={() => aoSobrevoarPlaneta(null)}
+        onFocus={() => aoSobrevoarPlaneta(p.chave)}
+        onBlur={() => aoSobrevoarPlaneta(null)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            aoFocar(foco === p.chave ? null : p.chave);
+          }
+        }}
+      >
+        <title>{`${p.vazio ? `${p.nome} · ainda sem agente` : `${p.nome} · ${quantos} agentes`}
+${p.porque}`}</title>
+        <AreaDeToque minimo={p.tamanho / 2} />
+        {p.ativo || focado ? <circle r={p.tamanho / 2 + 10} className={estilos.halo} /> : null}
+        <PecaNoSvg
+          id={p.peca}
+          x={-p.tamanho / OCUPA / 2}
+          y={-p.tamanho / OCUPA / 2}
+          largura={p.tamanho / OCUPA}
+          parada={!focado && !p.ativo}
+        />
+        <SuperficieDoPlaneta p={p} />
+      </g>
+      <Orbitas
+        luas={p.luas}
+        frota={frota}
+        focado={focado}
+        aoSobrevoarAgente={aoSobrevoarAgente}
+        aoSairAgente={aoSairAgente}
+        aoEscolher={aoEscolher}
+      />
+      <Rotulo y={(nomeEmCima ? -1 : 1) * Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas))} gap={nomeEmCima ? -10 : 20} className={estilos.nomeDoPlaneta}>
+        {curto(p.nome, 22)}
+      </Rotulo>
+    </g>
+    </NivelDeDetalheContexto.Provider>
+  );
+}
+
+/** A sede como corpo focável (painel lateral e câmera iguais aos dos projetos). */
+function sedeComoPlaneta(sede: Sede): Planeta {
+  return {
+    chave: sede.chave,
+    nome: sede.nome,
+    x: sede.x,
+    y: sede.y,
+    tamanho: sede.tamanho,
+    variacao: 1,
+    luas: sede.luas,
+    ativo: sede.ativo,
+    vazio: false,
+    fluxo: sede.fluxo,
+    peca: 'sede-sintetica' as Planeta['peca'],
+    forma: 'estacao',
+    porque: sede.porque,
+  };
+}
+
+/**
+ * A sede da Sintetica (o Painel A2A), no canto: o feixe até o sol (o Vega mora na API dela), os módulos da
+ * infraestrutura real em órbita (banco, API, tela, código, arquivos), os agentes do painel em volta e o nome.
+ */
+function SedeDaSintetica({
+  sede,
+  frota,
+  sol,
+  foco,
+  aoFocar,
+  aoSobrevoarAgente,
+  aoSairAgente,
+  aoEscolher,
+  aoSobrevoarSede,
+}: {
+  sede: Sede;
+  frota: Frota;
+  sol: { x: number; y: number };
+  foco: string | null;
+  aoFocar: (c: string | null) => void;
+  aoSobrevoarAgente: (a: AgenteDaFrota, e: React.MouseEvent) => void;
+  aoSairAgente: () => void;
+  aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
+  aoSobrevoarSede: (c: string | null) => void;
+}) {
+  const focado = foco === sede.chave;
+  const apagado = foco !== null && !focado;
+  const quantos = todosOsCorpos(sede.luas).length;
+  const nivel = useContext(NivelDeDetalheContexto);
+  return (
+    <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
+    <g transform={`translate(${sede.x} ${sede.y})`} className={`${estilos.sede} ${apagado ? estilos.apagado : ''}`} data-ativo={sede.ativo} data-id="sede">
+      <line x1={0} y1={0} x2={sol.x - sede.x} y2={sol.y - sede.y} className={estilos.feixeDaSede} data-fluxo={sede.fluxo ?? undefined} />
+      <circle r={sede.orbitaDosServicos} className={estilos.trilhaDaLua} />
+      <g className={estilos.gira} style={{ animationDuration: '140s' }}>
+        {SERVICOS.map((sv, i) => {
+          const ang = (360 / SERVICOS.length) * i;
+          return (
+            <g key={sv.id} transform={`rotate(${ang}) translate(${sede.orbitaDosServicos} 0) rotate(${-ang})`}>
+              <g className={estilos.giraAoContrario} style={{ animationDuration: '140s' }}>
+                <g className={`${estilos.alvo} ${estilos.servico}`} data-corpo={`servico:${sv.id}`} tabIndex={0} aria-label={`${sv.nome}: ${sv.papel}`}>
+                  <title>{`${sv.nome} · ${sv.papel}`}</title>
+                  <AreaDeToque minimo={13} />
+                  <PecaNoSvg id={sv.peca} x={-11} y={-11} largura={22} className={estilos.sprite} parada />
+                  <Rotulo y={11} gap={13} className={estilos.nomeDaLua}>
+                    {sv.nome}
+                  </Rotulo>
+                </g>
+              </g>
+            </g>
+          );
+        })}
+      </g>
+      <Orbitas luas={sede.luas} frota={frota} focado={focado} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} aoEscolher={aoEscolher} />
+      <g
+        className={estilos.corpoDoPlaneta}
+        role="button"
+        tabIndex={0}
+        aria-label={`Sede da Sintetica (${sede.nome}): ${quantos} agentes e a infraestrutura. ${focado ? 'Mostrar todos' : 'Focar'}`}
+        onClick={() => aoFocar(focado ? null : sede.chave)}
+        onMouseEnter={() => aoSobrevoarSede(sede.chave)}
+        onMouseLeave={() => aoSobrevoarSede(null)}
+        onFocus={() => aoSobrevoarSede(sede.chave)}
+        onBlur={() => aoSobrevoarSede(null)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            aoFocar(focado ? null : sede.chave);
+          }
+        }}
+      >
+        <title>{`Sede da Sintetica · ${sede.nome} · ${quantos} agentes
+${sede.porque}`}</title>
+        <AreaDeToque minimo={sede.tamanho / 2} />
+        {sede.ativo || focado ? <circle r={sede.tamanho / 2 + 8} className={estilos.halo} /> : null}
+        <PecaNoSvg id="sede-sintetica" x={-sede.tamanho / OCUPA / 2} y={-sede.tamanho / OCUPA / 2} largura={sede.tamanho / OCUPA} parada={!focado && !sede.ativo} />
+      </g>
+      <Rotulo y={Math.max(sede.tamanho / 2, alcanceDasOrbitas(sede.luas), sede.orbitaDosServicos + 14)} gap={22} className={estilos.nomeDoPlaneta}>
+        Sede da Sintetica
+      </Rotulo>
+    </g>
+    </NivelDeDetalheContexto.Provider>
+  );
+}
+
+type Ponto = { x: number; y: number };
+
+/**
+ * Uma nave na rota (curva de Bézier quadrática de -> meio -> para), andando por um laço próprio: com o mouse em cima ela
+ * para sozinha (o resto da galáxia segue) e volta de onde parou. Aponta para onde vai; no movimento reduzido fica no meio.
+ */
+function NaveNaRota({
+  de,
+  meio,
+  para,
+  duracao,
+  atraso,
+  parada,
+  children,
+  ...resto
+}: {
+  de: Ponto;
+  meio: Ponto;
+  para: Ponto;
+  duracao: number;
+  atraso: number;
+  parada: boolean;
+  children: React.ReactNode;
+} & Omit<React.SVGProps<SVGGElement>, 'ref'>) {
+  const ref = useRef<SVGGElement>(null);
+  const paradaRef = useRef(parada);
+  paradaRef.current = parada;
+  const tempo = useRef(-atraso);
+  useEffect(() => {
+    let quadro = 0;
+    let ultimo = performance.now();
+    const passo = (agora: number) => {
+      const dt = Math.min(0.1, (agora - ultimo) / 1000);
+      ultimo = agora;
+      if (!paradaRef.current) tempo.current += dt;
+      const u = tempo.current < 0 ? 0 : (tempo.current / duracao) % 1;
+      const v = 1 - u;
+      const x = v * v * de.x + 2 * v * u * meio.x + u * u * para.x;
+      const y = v * v * de.y + 2 * v * u * meio.y + u * u * para.y;
+      const ang = (Math.atan2(2 * v * (meio.y - de.y) + 2 * u * (para.y - meio.y), 2 * v * (meio.x - de.x) + 2 * u * (para.x - meio.x)) * 180) / Math.PI;
+      ref.current?.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+      ref.current?.style.setProperty('visibility', tempo.current < 0 ? 'hidden' : '');
+      quadro = requestAnimationFrame(passo);
+    };
+    quadro = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(quadro);
+  }, [de.x, de.y, meio.x, meio.y, para.x, para.y, duracao]);
+  return (
+    <g ref={ref} transform={`translate(${de.x} ${de.y})`} {...resto}>
+      {children}
+    </g>
+  );
+}
+
+/** As camadas que se ligam e desligam na tela (o que some fica só escondido: o dado continua o mesmo). */
+interface Camadas {
+  orbitas: boolean;
+  rotas: boolean;
+  comando: boolean;
+  teia: boolean;
+  nomes: boolean;
+  ceu: boolean;
+}
+// Nomes desligados por padrão (Gabriel, 31/10): nome, número e painel só ao passar o mouse, ao clicar ou ao aproximar o zoom de um corpo
+const CAMADAS_PADRAO: Camadas = { orbitas: true, rotas: true, comando: true, teia: true, nomes: false, ceu: true };
+const NOME_DAS_CAMADAS: [keyof Camadas, string][] = [
+  ['orbitas', 'Órbitas'],
+  ['rotas', 'Rotas e naves'],
+  ['comando', 'Linhas de comando'],
+  ['teia', 'Fios do Spider'],
+  ['nomes', 'Nomes'],
+  ['ceu', 'Céu'],
+];
+const CHAVE_DAS_CAMADAS = 'sintetica.galaxia.camadas';
+
+/** Cor de cada tipo de corpo no minimapa. */
+const COR_NO_MINI: Record<Achado['tipo'], string> = {
+  sol: '#fbbf24',
+  diretor: '#a78bfa',
+  planeta: '#5eead4',
+  estacao: '#c4b5fd',
+  sede: '#fb923c',
+  especialista: '#f0abfc',
+  agente: '#ffffff',
+  servico: '#ffffff',
+  rele: '#7dd3fc',
+};
+
+const formatarZoom = (z: number) => (z < 10 ? z.toFixed(1) : z.toFixed(0)).replace('.', ',');
+const transformDaCamera = (c: Camera, v: { w: number; h: number }) => `translate(${v.w / 2 - c.x * c.zoom} ${v.h / 2 - c.y * c.zoom}) scale(${c.zoom})`;
+
+/** A galáxia é um ambiente do /universo (docs/integracoes/universo.md): o `ref` expõe a câmera e a posição dos corpos. */
+export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(function GalaxiaDaFrota({ frota }, ref) {
+  // retrato no celular e no tablet em pé; paisagem no tablet deitado e no computador
+  const retrato = useMidia('(max-width: 640px), (orientation: portrait) and (max-width: 1024px)');
+  const toque = useMidia('(pointer: coarse)');
+  const formato: Formato = retrato ? 'retrato' : 'paisagem';
+  // especialistas do Manual de Bordo (camada agente); sem o manual, os homologados conhecidos
+  const { manual } = useManualDeBordo();
+  const fichasDeEspecialistas = useMemo<FichaDeEspecialista[]>(() => {
+    const doManual = (manual?.itens ?? []).filter((i) => i.camada === 'agente');
+    return doManual.length ? doManual.map((i) => ({ slug: i.slug, nome: i.nome, narrativa: i.narrativa, status: i.status })) : ESPECIALISTAS_PADRAO;
+  }, [manual]);
+  // tarefas em aberto de cada cliente (a fila do Task Giver); sem a carteira, a fila segue o nome e o cartão diz isso
+  const tarefasAbertas = useTarefasDosClientes();
+  const sistemas = useMemo(() => montarGalaxia(frota, formato, Date.now(), fichasDeEspecialistas, { tarefasAbertas }), [frota, formato, fichasDeEspecialistas, tarefasAbertas]);
+  const [indice, setIndice] = useState(0);
+  const [foco, setFoco] = useState<string | null>(null);
+  const [modoMapa, setModoMapa] = useState(false);
+  const [cheia, setCheia] = useState(false);
+  const [camadas, setCamadas] = useState<Camadas>(CAMADAS_PADRAO);
+  useEffect(() => {
+    try {
+      const guardado = window.localStorage.getItem(CHAVE_DAS_CAMADAS);
+      if (guardado) setCamadas({ ...CAMADAS_PADRAO, ...(JSON.parse(guardado) as Partial<Camadas>) });
+    } catch {
+      /* sem armazenamento: as camadas abrem no padrão */
+    }
+  }, []);
+  const alternarCamada = (k: keyof Camadas) => {
+    tocarSom('selecao');
+    setCamadas((c) => {
+      const n = { ...c, [k]: !c[k] };
+      try {
+        window.localStorage.setItem(CHAVE_DAS_CAMADAS, JSON.stringify(n));
+      } catch {
+        /* idem */
+      }
+      return n;
+    });
+  };
+
+  const [planetaSobrevoado, setPlanetaSobrevoado] = useState<string | null>(null);
+  const ultimoSomDeZoom = useRef(0);
+
+  // G6: Cartão flutuante (fixo = escolhido no toque, com o botão de conversar)
+  const [cartaoAtivo, setCartaoAtivo] = useState<{ a: AgenteDaFrota; pos: { x: number; y: number }; fixo?: boolean } | null>(null);
+  const esperaDoCartao = useRef(0);
+  // o canal de rádio do corpo sob o cartão, de bem perto (RadioDaGalaxia)
+  const [radio, setRadio] = useState<{ t: Transmissao; noAr: boolean } | null>(null);
+  // a nave sob o mouse (ou clicada: fixa) abre a conversa da rota dela
+  const [nave, setNave] = useState<{ chave: string; fixa: boolean } | null>(null);
+
+  const raizRef = useRef<HTMLDivElement>(null);
+  const ceuRef = useRef<HTMLDivElement>(null);
+  const containerRef = ceuRef;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const camadaRef = useRef<SVGGElement>(null);
+  const ceuVetorialRef = useRef<CeuVetorialAcoes>(null);
+  const miniRef = useRef<MinimapaAcoes>(null);
+  const reduzido = useMovimentoReduzidoDoNavegador();
+
+  const s = sistemas[Math.min(indice, sistemas.length - 1)]!;
+  const geo = s.geo;
+  const { cx: CX, cy: CY } = geo;
+
+  // ------------------------------------------------------------------ a câmera
+  // O mundo tem as coordenadas do desenho (viewBox). A câmera é o ponto do mundo no centro do palco e o zoom; vive em ref e
+  // vai direto para o SVG a cada quadro (sem renderizar a árvore toda); só o nível de zoom, em degraus, vira estado.
+  const [palco, setPalco] = useState({ w: 0, h: 0 });
+  const palcoRef = useRef(palco);
+  palcoRef.current = palco;
+  const vista = useMemo(() => (palco.w > 0 ? { w: geo.largura, h: (geo.largura * palco.h) / palco.w } : { w: geo.largura, h: geo.altura }), [palco, geo.largura, geo.altura]);
+  const vistaRef = useRef(vista);
+  vistaRef.current = vista;
+  const escalaTela = palco.w > 0 ? palco.w / geo.largura : 1;
+  const escalaRef = useRef(escalaTela);
+  escalaRef.current = escalaTela;
+  const caixa = useMemo(() => caixaDoSistema(s), [s]);
+  // o quadro que mostra tudo; em tela larga deixa livre a coluna dos controles à esquerda (o mundo fica à direita dela)
+  const reservaDosControles = palco.w > 900 ? 300 : 0;
+  const fit = useMemo<Camera>(() => {
+    const reserva = reservaDosControles / escalaTela;
+    const c = enquadrar(caixa, vista.w - reserva, vista.h, 14, 0.02, 40);
+    return { ...c, x: c.x - reserva / 2 / c.zoom };
+  }, [caixa, vista.w, vista.h, reservaDosControles, escalaTela]);
+  const fitRef = useRef(fit);
+  fitRef.current = fit;
+  const limites = () => ({ min: fitRef.current.zoom * ZOOM_REL_MIN, max: fitRef.current.zoom * ZOOM_REL_MAX });
+  const camRef = useRef<Camera>({ x: CX, y: CY, zoom: 1 });
+  const alvoRef = useRef<Camera | null>(null);
+  const mexeu = useRef(false);
+  const [zoomRel, setZoomRel] = useState(1);
+  const zoomRelRef = useRef(1);
+  const grauRef = useRef(0);
+  const quadro = useRef(0);
+  const ultimoQuadro = useRef(0);
+
+  const medirRef = useRef<() => void>(() => undefined);
+  const aplicar = useCallback(() => {
+    const c = camRef.current;
+    const v = vistaRef.current;
+    camadaRef.current?.setAttribute('transform', transformDaCamera(c, v));
+    svgRef.current?.style.setProperty('--inv', String(1 / (escalaRef.current * c.zoom)));
+    ceuVetorialRef.current?.desenhar();
+    miniRef.current?.atualizar(c, v);
+    const rel = c.zoom / fitRef.current.zoom;
+    zoomRelRef.current = rel;
+    medirRef.current();
+    const grau = Math.round(Math.log(rel) / Math.log(PASSO_DO_ZOOM));
+    if (grau !== grauRef.current) {
+      grauRef.current = grau;
+      setZoomRel(Math.pow(PASSO_DO_ZOOM, grau));
+    }
+  }, []);
+
+  const agendar = useCallback(() => {
+    if (quadro.current) return;
+    ultimoQuadro.current = performance.now();
+    const passo = (agora: number) => {
+      quadro.current = 0;
+      const dt = Math.min(0.1, (agora - ultimoQuadro.current) / 1000);
+      ultimoQuadro.current = agora;
+      if (alvoRef.current) {
+        camRef.current = aproximar(camRef.current, alvoRef.current, dt, 5.5);
+        if (camRef.current === alvoRef.current) alvoRef.current = null;
+      }
+      aplicar();
+      if (alvoRef.current) quadro.current = requestAnimationFrame(passo);
+    };
+    quadro.current = requestAnimationFrame(passo);
+  }, [aplicar]);
+  useEffect(() => () => cancelAnimationFrame(quadro.current), []);
+
+  /** Voa a câmera até `alvo` (sem voo, direto, se o movimento está reduzido). */
+  const irPara = useCallback(
+    (alvo: Camera) => {
+      mexeu.current = true;
+      const { min, max } = limites();
+      const a = { ...alvo, zoom: Math.min(max, Math.max(min, alvo.zoom)) };
+      if (reduzido) {
+        camRef.current = a;
+        alvoRef.current = null;
+      } else alvoRef.current = a;
+      agendar();
+    },
+    [agendar, reduzido],
+  );
+
+  // o quadro inicial (a galáxia inteira): ao medir, ao trocar de sistema ou de formato, e enquanto ninguém mexeu na câmera
+  const quadroDe = useRef('');
+  useLayoutEffect(() => {
+    if (!palco.w) return;
+    const chave = `${indice}|${formato}`;
+    if (quadroDe.current !== chave) mexeu.current = false;
+    if (!mexeu.current) {
+      camRef.current = fit;
+      alvoRef.current = null;
+      quadroDe.current = chave;
+    }
+    aplicar();
+  }, [palco.w, fit, indice, formato, aplicar]);
+
+  // o tamanho do palco
+  useEffect(() => {
+    const el = ceuRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const medir = () => {
+      const r = el.getBoundingClientRect();
+      setPalco((p) => (Math.abs(p.w - r.width) < 0.5 && Math.abs(p.h - r.height) < 0.5 ? p : { w: r.width, h: r.height }));
+    };
+    medir();
+    const obs = new ResizeObserver(medir);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [modoMapa]);
+
+  const sedeP = useMemo(() => (s.sede ? sedeComoPlaneta(s.sede) : null), [s.sede]);
+  // os especialistas com projeto viram estações focáveis (o clique foca o projeto deles)
+  const especialistasP = useMemo(() => (s.especialistas ?? []).filter((e) => e.projeto).map(especialistaComoPlaneta), [s.especialistas]);
+  const corposFocaveis = useMemo(() => [...s.planetas, ...especialistasP, ...(sedeP ? [sedeP] : [])], [s.planetas, especialistasP, sedeP]);
+  // o Spider (Especialista da teia): a teia ao vivo, a estação no cinturão e os fios dele até todos os corpos
+  const { teia: teiaDoSpider, estado: estadoDoSpider } = useSpiderTeia(true);
+  const [teiaAberta, setTeiaAberta] = useState(false);
+  const spiderNoCinturao = (s.especialistas ?? []).find((e) => e.slug === 'spider') ?? null;
+  const alvosDoSpider = useMemo<AlvoDoFio[]>(() => {
+    if (!spiderNoCinturao) return [];
+    const presos = new Set((teiaDoSpider?.nos ?? []).filter((n) => n.saude === 'preso').map((n) => n.slug));
+    const temPreso = (luas: Lua[], extra?: string) => (extra ? presos.has(extra) : false) || todosOsCorpos(luas).some((l) => presos.has(l.a.slug));
+    return [
+      { id: 'sol', x: CX, y: CY, preso: false },
+      ...s.comandos.map((c) => ({ id: c.a.slug, x: c.x, y: c.y, preso: temPreso(c.luas, c.a.slug) })),
+      ...s.planetas.map((p) => ({ id: p.chave, x: p.x, y: p.y, preso: temPreso(p.luas) })),
+      ...s.estacoes.map((e) => ({ id: e.id, x: e.x, y: e.y, preso: false })),
+      ...(s.sede ? [{ id: 'sede', x: s.sede.x, y: s.sede.y, preso: temPreso(s.sede.luas) }] : []),
+      ...(s.especialistas ?? []).filter((e) => e.slug !== 'spider').map((e) => ({ id: `esp-${e.slug}`, x: e.x, y: e.y, preso: temPreso(e.luas) })),
+    ];
+  }, [spiderNoCinturao, teiaDoSpider, s]);
+  const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
+  // o porquê do lugar de cada agente e de cada diretor central (o cartão mostra)
+  const porqueDoAgente = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const c of s.comandos) {
+      m.set(c.a.slug, c.porque);
+      for (const l of todosOsCorpos(c.luas)) m.set(l.a.slug, l.porque);
+    }
+    for (const corpo of [...s.planetas, ...(s.especialistas ?? []), ...(s.sede ? [s.sede] : [])]) for (const l of todosOsCorpos(corpo.luas)) m.set(l.a.slug, l.porque);
+    return m;
+  }, [s]);
+  const planetaFocado = foco ? planetaPorChave.get(foco) ?? null : null;
+  // as pedras do cinturão: enfeite, sempre longe de qualquer corpo
+  const pedras = useMemo(
+    () =>
+      pedrasDoCinturao(geo, [
+        { x: CX, y: CY, raio: 130 },
+        ...s.comandos.map((c) => ({ x: c.x, y: c.y, raio: Math.max(c.tamanho / 2, alcanceDasOrbitas(c.luas)) + 24 })),
+        ...s.planetas.map((p) => ({ x: p.x, y: p.y, raio: Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 30 })),
+        ...s.estacoes.map((e) => ({ x: e.x, y: e.y, raio: 50 })),
+        ...(s.sede ? [{ x: s.sede.x, y: s.sede.y, raio: Math.max(s.sede.orbitaDosServicos, alcanceDasOrbitas(s.sede.luas)) + 40 }] : []),
+        ...(s.especialistas ?? []).map((e) => ({ x: e.x, y: e.y, raio: Math.max(e.tamanho / 2, alcanceDasOrbitas(e.luas)) + 34 })),
+      ]),
+    [s, geo, CX, CY],
+  );
+
+  const zoomAbs = zoomRel * fit.zoom;
+  const pxDeTela = escalaTela * zoomAbs;
+  const nivelDeDetalhe = useMemo(
+    () => ({
+      pxPorUnidade: pxDeTela * (typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1)),
+      // o resto da galáxia só anima de perto; o corpo focado anima (o provedor dele, em PlanetaDoProjeto e na sede)
+      videos: zoomRel >= 2,
+      // área de clique de ~26 px no mouse e ~40 px no toque, do mesmo tamanho na tela em qualquer zoom
+      raioDeToque: (toque ? 20 : 13) / Math.max(0.05, pxDeTela),
+    }),
+    [pxDeTela, zoomRel, toque],
+  );
+  // quanto detalhe de texto cabe: longe só os corpos grandes, de perto os agentes também
+  const nivelDeTexto = pxDeTela < 0.8 ? 'longe' : pxDeTela < 2.1 ? 'medio' : 'perto';
+
+  /** A câmera que mostra um corpo inteiro (com as órbitas), deixando de fora o painel lateral ou a gaveta. */
+  const camaraDoCorpo = useCallback((x: number, y: number, raio: number, comPainel = false): Camera => {
+    const v = vistaRef.current;
+    const k = escalaRef.current;
+    const p = palcoRef.current;
+    const larga = p.w > 768;
+    // a área livre: sem a coluna de controles à esquerda (tela larga) e sem o painel do projeto à direita (ou a gaveta, no celular)
+    const esquerdaPx = p.w > 900 ? 300 : 0;
+    const direitaPx = comPainel && larga ? 360 : 0;
+    const gavetaPx = comPainel && !larga ? p.h * 0.5 : 0;
+    const areaW = v.w - (esquerdaPx + direitaPx) / k;
+    const areaH = v.h - gavetaPx / k;
+    const { min, max } = limites();
+    const zoom = Math.min(max, Math.max(min, Math.min(Math.min(areaW, areaH) / (2 * raio), fitRef.current.zoom * 9)));
+    return { x: x + (direitaPx - esquerdaPx) / 2 / k / zoom, y: y + gavetaPx / 2 / k / zoom, zoom };
+  }, []);
+
+  // ---- o ambiente do Universo: onde está, na tela, o corpo de cada dado (`projeto:<slug>` e `agente:<slug>`)
+  // Só tem posição fixa o que não gira por CSS: planetas, estações e sede (projeto), os diretores centrais e os
+  // especialistas (agente; `agente:spider` é a estação do Spider). As luas orbitam, então não são portais.
+  const corpoDoDado = useCallback(
+    (chave: ChaveDeDado): { x: number; y: number; r: number } | null => {
+      const aro = (x: number, y: number, tamanho: number) => ({ x, y, r: (tamanho / 2) * 1.5 });
+      if (chave.startsWith('projeto:')) {
+        const p = planetaPorChave.get(chave.slice(8));
+        return p ? aro(p.x, p.y, p.tamanho) : null;
+      }
+      if (chave.startsWith('agente:')) {
+        const slug = chave.slice(7);
+        const e = (s.especialistas ?? []).find((x) => x.slug === slug);
+        if (e) return aro(e.x, e.y, e.tamanho);
+        const c = s.comandos.find((x) => x.a.slug === slug);
+        return c ? aro(c.x, c.y, c.tamanho) : null;
+      }
+      return null;
+    },
+    [planetaPorChave, s],
+  );
+  useImperativeHandle(
+    ref,
+    (): AmbienteHandle => ({
+      camera: () => camRef.current,
+      aplicarCamera: (c, opts) => {
+        const { min, max } = limites();
+        const a = { ...c, zoom: Math.min(max, Math.max(min, c.zoom)) };
+        if (opts?.suave) irPara(a);
+        else {
+          mexeu.current = true;
+          camRef.current = a;
+          alvoRef.current = null;
+          aplicar();
+        }
+      },
+      tamanho: () => palcoRef.current,
+      corpo: (chave) => {
+        const b = corpoDoDado(chave);
+        const p = palcoRef.current;
+        if (!b || p.w < 50) return null;
+        const c = camRef.current;
+        const k = escalaRef.current;
+        return { x: (b.x - c.x) * c.zoom * k + p.w / 2, y: (b.y - c.y) * c.zoom * k + p.h / 2, raio: b.r * c.zoom * k };
+      },
+      cameraDoCorpo: (chave, ocupacao = 0.8) => {
+        const b = corpoDoDado(chave);
+        const p = palcoRef.current;
+        if (!b || p.w < 50) return null;
+        const { min, max } = limites();
+        return { x: b.x, y: b.y, zoom: Math.min(max, Math.max(min, (ocupacao * Math.min(p.w, p.h)) / (2 * b.r * escalaRef.current))) };
+      },
+      cameraDeTudo: () => (palcoRef.current.w < 50 ? null : fitRef.current),
+      limites,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [corpoDoDado, irPara, aplicar],
+  );
+
+  // Zoom no planeta focado
+  const focarPlaneta = useCallback(
+    (chave: string | null) => {
+      tocarSom(chave ? 'aproximar' : 'afastar');
+      setFoco(chave);
+      setCartaoAtivo(null);
+      if (!chave) {
+        irPara(fitRef.current);
+        return;
+      }
+      const p = planetaPorChave.get(chave);
+      if (p) irPara(camaraDoCorpo(p.x, p.y, Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 46, true));
+    },
+    [planetaPorChave, irPara, camaraDoCorpo],
+  );
+
+  const zoomBotao = useCallback(
+    (fator: number) => {
+      tocarSom(fator > 1 ? 'zoomEntra' : 'zoomSai');
+      const v = vistaRef.current;
+      const { min, max } = limites();
+      const base = alvoRef.current ?? camRef.current;
+      irPara(zoomEm(base, fator, { x: v.w / 2, y: v.h / 2 }, v.w, v.h, min, max));
+    },
+    [irPara],
+  );
+
+  const resetarVisao = useCallback(() => {
+    setFoco(null);
+    setCartaoAtivo(null);
+    irPara(fitRef.current);
+    mexeu.current = false;
+  }, [irPara]);
+
+  const irAoAchado = useCallback(
+    (a: Achado) => {
+      tocarSom('selecao');
+      if (a.foco && planetaPorChave.has(a.foco)) {
+        focarPlaneta(a.foco);
+        return;
+      }
+      setFoco(null);
+      irPara(camaraDoCorpo(a.x, a.y, a.raio));
+    },
+    [planetaPorChave, focarPlaneta, irPara, camaraDoCorpo],
+  );
+
+  const corpos = useMemo(() => corposDoSistema(s), [s]);
+
+  // O foco que vem da URL (`/?foco=<slug>`, o link de volta do mapa do Spider): ao abrir, foca esse projeto, estação ou agente
+  const focoDaUrl = useRef(false);
+  useEffect(() => {
+    if (focoDaUrl.current || !palco.w || corpos.length < 2) return;
+    focoDaUrl.current = true;
+    let alvo: string | null = null;
+    try {
+      alvo = new URLSearchParams(window.location.search).get('foco');
+    } catch {
+      /* sem URL: abre no quadro inicial */
+    }
+    if (!alvo) return;
+    const achado = corpos.find((c) => c.tipo !== 'agente' && (c.foco === alvo || c.slug === alvo)) ?? corpos.find((c) => c.slug === alvo || c.foco === alvo);
+    if (achado) irAoAchado(achado);
+  }, [palco.w, corpos, irAoAchado]);
+
+  // Proximidade: de perto, o corpo mais perto do centro da tela ganha o nome, abre o painel e fala no rádio (sozinho)
+  const [proximo, setProximo] = useState<string | null>(null);
+  const proximoRef = useRef<string | null>(null);
+  const alvosDeProximidade = useMemo(() => {
+    const lista: { id: string; x: number; y: number; raio: number }[] = [{ id: 'sol', x: CX, y: CY, raio: 150 }];
+    for (const c of s.comandos) lista.push({ id: `diretor:${c.a.slug}`, x: c.x, y: c.y, raio: Math.max(c.tamanho / 2, alcanceDasOrbitas(c.luas)) + 50 });
+    for (const p of s.planetas) lista.push({ id: `projeto:${p.chave}`, x: p.x, y: p.y, raio: Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas)) + 50 });
+    for (const e of s.estacoes) lista.push({ id: e.id, x: e.x, y: e.y, raio: 80 });
+    for (const e of s.especialistas ?? []) lista.push({ id: e.projeto ? `projeto:${e.projeto}` : `especialista:${e.slug}`, x: e.x, y: e.y, raio: Math.max(e.tamanho / 2, alcanceDasOrbitas(e.luas)) + 50 });
+    if (s.sede) lista.push({ id: 'sede', x: s.sede.x, y: s.sede.y, raio: Math.max(s.sede.orbitaDosServicos, alcanceDasOrbitas(s.sede.luas)) + 50 });
+    return lista;
+  }, [s, CX, CY]);
+  const alvosRef = useRef(alvosDeProximidade);
+  alvosRef.current = alvosDeProximidade;
+  useEffect(() => {
+    proximoRef.current = null;
+    setProximo(null);
+  }, [alvosDeProximidade]);
+  const medirProximidade = useCallback(() => {
+    const c = camRef.current;
+    let id: string | null = null;
+    if (c.zoom / fitRef.current.zoom >= ZOOM_DA_PROXIMIDADE) {
+      let melhor = Infinity;
+      for (const a of alvosRef.current) {
+        const d = Math.hypot(a.x - c.x, a.y - c.y);
+        if (d < a.raio && d < melhor) {
+          melhor = d;
+          id = a.id;
+        }
+      }
+    }
+    if (id !== proximoRef.current) {
+      proximoRef.current = id;
+      setProximo(id);
+    }
+  }, []);
+  medirRef.current = medirProximidade;
+  useEffect(() => {
+    const raiz = svgRef.current;
+    if (!raiz) return;
+    raiz.querySelectorAll('[data-proximo]').forEach((e) => e.removeAttribute('data-proximo'));
+    if (proximo) raiz.querySelector(`[data-id="${CSS.escape(proximo)}"]`)?.setAttribute('data-proximo', '');
+  }, [proximo]);
+  const planetaProximo = useMemo(() => {
+    if (!proximo) return null;
+    if (proximo === 'sede') return sedeP;
+    return proximo.startsWith('projeto:') ? planetaPorChave.get(proximo.slice('projeto:'.length)) ?? null : null;
+  }, [proximo, sedeP, planetaPorChave]);
+  const agenteDoProximo = useMemo<AgenteDaFrota | null>(() => {
+    if (!proximo) return null;
+    if (proximo.startsWith('diretor:')) return s.comandos.find((c) => `diretor:${c.a.slug}` === proximo)?.a ?? null;
+    const todos = planetaProximo ? todosOsCorpos(planetaProximo.luas).map((l) => l.a) : [];
+    return todos.find((a) => a.status === 'busy') ?? todos[0] ?? null;
+  }, [proximo, planetaProximo, s]);
+  const pontosDoMini = useMemo<PontoDoMini[]>(
+    () => corpos.filter((c) => c.tipo !== 'agente' && c.tipo !== 'servico').map((c) => ({ x: c.x, y: c.y, r: c.tipo === 'sol' ? 36 : c.tipo === 'planeta' || c.tipo === 'diretor' ? 24 : 16, cor: COR_NO_MINI[c.tipo] })),
+    [corpos],
+  );
+
+  // ------------------------------------------------------------------ gestos: arrastar, pinça, roda e teclado
+  const ponteiros = useRef(new Map<number, { x: number; y: number }>());
+  const gesto = useRef<{ x0: number; y0: number; moveu: boolean; dist: number } | null>(null);
+  const arrastou = useRef(false);
+  const [arrastando, setArrastando] = useState(false);
+
+  const emUnidades = (clientX: number, clientY: number) => {
+    const r = ceuRef.current?.getBoundingClientRect();
+    const k = escalaRef.current;
+    return r ? { x: (clientX - r.left) / k, y: (clientY - r.top) / k } : { x: 0, y: 0 };
+  };
+  const pontoDosDedos = () => {
+    const ps = [...ponteiros.current.values()];
+    return { x: (ps[0]!.x + ps[1]!.x) / 2, y: (ps[0]!.y + ps[1]!.y) / 2, dist: Math.hypot(ps[0]!.x - ps[1]!.x, ps[0]!.y - ps[1]!.y) };
+  };
+
+  const aoApertar = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    ponteiros.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ponteiros.current.size === 1) {
+      arrastou.current = false;
+      gesto.current = { x0: e.clientX, y0: e.clientY, moveu: false, dist: 0 };
+    } else if (ponteiros.current.size === 2) {
+      const m = pontoDosDedos();
+      gesto.current = { x0: m.x, y0: m.y, moveu: true, dist: m.dist };
+      arrastou.current = true;
+      setArrastando(true);
+    }
+  };
+  const aoMover = (e: React.PointerEvent) => {
+    const antes = ponteiros.current.get(e.pointerId);
+    if (!antes) return;
+    const g = gesto.current;
+    ponteiros.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!g) return;
+    const v = vistaRef.current;
+    const { min, max } = limites();
+    if (ponteiros.current.size === 1) {
+      if (!g.moveu) {
+        if (Math.hypot(e.clientX - g.x0, e.clientY - g.y0) <= (e.pointerType === 'mouse' ? 5 : 12)) return;
+        g.moveu = true;
+        arrastou.current = true;
+        setArrastando(true);
+        try {
+          ceuRef.current?.setPointerCapture(e.pointerId);
+        } catch {
+          /* o ponteiro já saiu */
+        }
+      }
+      mexeu.current = true;
+      alvoRef.current = null;
+      const k = escalaRef.current;
+      camRef.current = arrastar(camRef.current, (e.clientX - antes.x) / k, (e.clientY - antes.y) / k);
+      agendar();
+    } else if (ponteiros.current.size === 2) {
+      const m = pontoDosDedos();
+      mexeu.current = true;
+      alvoRef.current = null;
+      const k = escalaRef.current;
+      const r = ceuRef.current?.getBoundingClientRect();
+      if (r && g.dist > 0) {
+        const centro = { x: (m.x - r.left) / k, y: (m.y - r.top) / k };
+        camRef.current = zoomEm(camRef.current, m.dist / g.dist, centro, v.w, v.h, min, max);
+        camRef.current = arrastar(camRef.current, (m.x - g.x0) / k, (m.y - g.y0) / k);
+      }
+      gesto.current = { ...g, x0: m.x, y0: m.y, dist: m.dist };
+      agendar();
+    }
+  };
+  const aoSoltar = (e: React.PointerEvent) => {
+    ponteiros.current.delete(e.pointerId);
+    if (ponteiros.current.size === 1) {
+      const p = [...ponteiros.current.values()][0]!;
+      gesto.current = { x0: p.x, y0: p.y, moveu: true, dist: 0 };
+    } else if (ponteiros.current.size === 0) {
+      gesto.current = null;
+      setArrastando(false);
+    }
+  };
+
+  // Roda: zoom no ponto do cursor, sem rolar a página (ouvinte nativo não passivo; o do React é passivo)
+  useEffect(() => {
+    const el = ceuRef.current;
+    if (!el || modoMapa) return;
+    const aoRolar = (e: WheelEvent) => {
+      e.preventDefault();
+      const v = vistaRef.current;
+      const { min, max } = limites();
+      const r = el.getBoundingClientRect();
+      const k = escalaRef.current;
+      const pixels = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      const fator = Math.exp(-pixels * (e.ctrlKey ? 0.012 : 0.0026));
+      const antes = camRef.current.zoom;
+      mexeu.current = true;
+      alvoRef.current = null;
+      camRef.current = zoomEm(camRef.current, fator, { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }, v.w, v.h, min, max);
+      if (camRef.current.zoom !== antes && Date.now() - ultimoSomDeZoom.current > 280) {
+        ultimoSomDeZoom.current = Date.now();
+        tocarSom(camRef.current.zoom > antes ? 'zoomEntra' : 'zoomSai');
+      }
+      agendar();
+    };
+    el.addEventListener('wheel', aoRolar, { passive: false });
+    return () => el.removeEventListener('wheel', aoRolar);
+  }, [agendar, modoMapa]);
+
+  // Tela cheia: a do navegador (cobre o painel inteiro); onde ela não existe (celular), a galáxia ocupa a janela
+  const alternarCheia = useCallback(() => {
+    const el = raizRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+      return;
+    }
+    if (typeof el.requestFullscreen === 'function') el.requestFullscreen().catch(() => setCheia((c) => !c));
+    else setCheia((c) => !c);
+  }, []);
+  useEffect(() => {
+    const aoMudar = () => setCheia(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', aoMudar);
+    return () => document.removeEventListener('fullscreenchange', aoMudar);
+  }, []);
+
+  const aoTeclar = (e: React.KeyboardEvent) => {
+    if ((e.target as HTMLElement).closest('input, textarea')) return;
+    const passo = 90 / (escalaRef.current * camRef.current.zoom);
+    if (e.key === '+' || e.key === '=') zoomBotao(1.5);
+    else if (e.key === '-' || e.key === '_') zoomBotao(1 / 1.5);
+    else if (e.key === '0') resetarVisao();
+    else if (e.key === 'f' || e.key === 'F') alternarCheia();
+    else if (e.key.startsWith('Arrow')) {
+      const c = camRef.current;
+      mexeu.current = true;
+      alvoRef.current = null;
+      camRef.current = { ...c, x: c.x + (e.key === 'ArrowRight' ? passo : e.key === 'ArrowLeft' ? -passo : 0), y: c.y + (e.key === 'ArrowDown' ? passo : e.key === 'ArrowUp' ? -passo : 0) };
+      agendar();
+    } else return;
+    e.preventDefault();
+  };
+
+  // Esc: fecha a nave aberta, o cartão escolhido, solta o foco do planeta e, por fim, sai da tela cheia
+  useEffect(() => {
+    const aoTeclarEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (nave) setNave(null);
+      else if (cartaoAtivo?.fixo) setCartaoAtivo(null);
+      else if (foco) focarPlaneta(null);
+      else if (cheia) setCheia(false);
+    };
+    window.addEventListener('keydown', aoTeclarEsc);
+    return () => window.removeEventListener('keydown', aoTeclarEsc);
+  }, [cartaoAtivo, foco, focarPlaneta, nave, cheia]);
+
+  // tela cheia: a página não rola por trás
+  useEffect(() => {
+    if (!cheia) return;
+    const antes = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    mexeu.current = false;
+    return () => {
+      document.body.style.overflow = antes;
+      mexeu.current = false;
+    };
+  }, [cheia]);
+
+  // A voz de cada corpo quando se passa por cima de perto (zoom de 1,4x em diante), uma vez por entrada
+  const ultimaVoz = useRef<string | null>(null);
+  const vozDoCorpo = useCallback((chave: string, som: SomDaPlataforma) => {
+    if (ultimaVoz.current === chave) return;
+    ultimaVoz.current = chave;
+    if (zoomRelRef.current >= 1.4) tocarSom(som);
+  }, []);
+  const sairDaVoz = useCallback(() => {
+    ultimaVoz.current = null;
+  }, []);
+
+  // Hover do cartão flutuante (G6): ele espera um instante para dar tempo de chegar ao link do cartão
+  const posicaoNoContainer = (e: { clientX: number; clientY: number }) => {
+    const rect = containerRef.current!.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+  const aoSobrevoarAgente = useCallback((a: AgenteDaFrota, e: React.MouseEvent) => {
+    if (!containerRef.current) return;
+    window.clearTimeout(esperaDoCartao.current);
+    vozDoCorpo(a.slug, ehBot(a) && (ehCentral(a) || a.papel === 'legacy') ? 'pairarBatalha' : ehBot(a) ? 'pairarEstacao' : a.onde === 'browser' ? 'pairarWorker' : 'pairarSatelite');
+    setCartaoAtivo((atual) => (atual?.fixo ? atual : { a, pos: posicaoNoContainer(e) }));
+  }, []);
+
+  const aoSairAgente = useCallback(() => {
+    sairDaVoz();
+    window.clearTimeout(esperaDoCartao.current);
+    esperaDoCartao.current = window.setTimeout(() => setCartaoAtivo((atual) => (atual?.fixo ? atual : null)), 260);
+  }, [sairDaVoz]);
+  useEffect(() => () => window.clearTimeout(esperaDoCartao.current), []);
+
+  // Toque: o primeiro toque num corpo mostra quem é; o segundo (no mesmo) abre a conversa
+  const aoEscolher = useCallback(
+    (a: AgenteDaFrota, e: React.MouseEvent) => {
+      if (arrastou.current) return true;
+      if (!toque) return false;
+      if (cartaoAtivo?.fixo && cartaoAtivo.a.slug === a.slug) return false;
+      if (containerRef.current) setCartaoAtivo({ a, pos: posicaoNoContainer(e), fixo: true });
+      tocarSom('selecao');
+      return true;
+    },
+    [toque, cartaoAtivo],
+  );
+
+  // Som da frota de verdade: o ambiente sobe com a proximidade (zoom e foco) e conta só o que está trabalhando à vista;
+  // nave partindo quando uma rota ganha tráfego; carga chegando quando um worker acaba de entregar.
+  const visiveis = useMemo(() => {
+    const corposDosPlanetas = (planetaFocado ? [planetaFocado] : corposFocaveis).flatMap((p) => todosOsCorpos(p.luas));
+    const corposDosCentrais = planetaFocado ? [] : s.comandos.flatMap((c) => todosOsCorpos(c.luas));
+    const todos = [...corposDosPlanetas, ...corposDosCentrais];
+    const centraisTrabalhando = planetaFocado ? 0 : s.comandos.filter((c) => c.a.status === 'busy').length;
+    return {
+      estacoes: centraisTrabalhando + todos.filter((l) => l.tipo === 'estacao' && l.a.status === 'busy').length,
+      workers: todos.filter((l) => l.tipo === 'worker' && l.a.status === 'busy').length,
+      trafego: (planetaFocado ? [planetaFocado] : s.planetas).filter((p) => p.fluxo).length,
+      rotas: s.planetas.filter((p) => p.fluxo).map((p) => `${p.chave}:${p.fluxo}`),
+      entregas: s.planetas.flatMap((p) => todosOsCorpos(p.luas)).concat(s.comandos.flatMap((c) => todosOsCorpos(c.luas))).filter((l) => l.entregando).map((l) => l.a.slug),
+    };
+  }, [s, planetaFocado, corposFocaveis]);
+
+  useEffect(() => {
+    ambienteDaGalaxia().atualizar({ zoom: Math.min(zoomRel, 6), focado: !!planetaFocado, estacoes: visiveis.estacoes, workers: visiveis.workers, trafego: visiveis.trafego });
+  }, [zoomRel, planetaFocado, visiveis]);
+  useEffect(() => () => ambienteDaGalaxia().parar(), []);
+
+  const rotasAntes = useRef<Set<string> | null>(null);
+  const entregasAntes = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const rotas = new Set(visiveis.rotas);
+    const entregas = new Set(visiveis.entregas);
+    if (rotasAntes.current && [...rotas].some((r) => !rotasAntes.current!.has(r))) tocarSom('naveParte');
+    if (entregasAntes.current && [...entregas].some((e) => !entregasAntes.current!.has(e))) tocarSom('cargaEntregue');
+    rotasAntes.current = rotas;
+    entregasAntes.current = entregas;
+  }, [visiveis]);
+
+  // Rádio: a nave aberta fala a conversa da rota; senão, o corpo sob o cartão fala de bem perto
+  // de perto (3x) com o mouse em cima; no toque, o corpo escolhido (cartão fixo) já abre o canal em qualquer zoom
+  const corpoDoRadio = cartaoAtivo && (zoomRel >= ZOOM_DO_RADIO || cartaoAtivo.fixo) ? cartaoAtivo.a : !cartaoAtivo && zoomRel >= ZOOM_DO_RADIO ? agenteDoProximo : null;
+  const canal = useMemo<CanalDoRadio | null>(() => {
+    if (nave) {
+      const p = planetaPorChave.get(nave.chave);
+      const agentes = p ? todosOsCorpos(p.luas).map((l) => l.a) : [];
+      return {
+        chave: `rota:${nave.chave}`,
+        ancora: `nave:${nave.chave}`,
+        buscar: () => buscarConversaDaRota(nave.chave, () => transmissaoDaRota(nave.chave, agentes)),
+      };
+    }
+    if (corpoDoRadio) {
+      const a = corpoDoRadio;
+      return { chave: a.slug, ancora: a.slug, buscar: () => buscarTransmissao(a.slug, () => transmissaoDoDado(a)) };
+    }
+    return null;
+  }, [nave, corpoDoRadio, planetaPorChave]);
+
+  // destaque da narrativa: o planeta sob o mouse (ou focado) acende a rota das naves e a linha de comando
+  const emDestaque = planetaSobrevoado ?? foco;
+
+  const baixarCeu = () => {
+    const svg = ceuVetorialRef.current?.svg();
+    if (!svg) return;
+    try {
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ceu-da-galaxia.svg';
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch {
+      /* sem download neste navegador */
+    }
+  };
+
+  // Se o usuário alternou para o Mapa de Sistemas (G7)
+  if (modoMapa) {
+    return (
+      <div className={estilos.galaxia}>
+        <MapaDeSistemas
+          sistemas={sistemas}
+          aoEscolherSistema={(idx) => {
+            setIndice(idx);
+            setModoMapa(false);
+            resetarVisao();
+          }}
+          aoFechar={() => setModoMapa(false)}
+        />
+      </div>
+    );
+  }
+
+  const semCamadas = NOME_DAS_CAMADAS.filter(([k]) => !camadas[k]).map(([k]) => `sem-${k}`).join(' ');
+  const hrefDoSpider = cartaoAtivo ? `/spider?foco=${encodeURIComponent(cartaoAtivo.a.slug)}` : null;
+
+  return (
+    <div ref={raizRef} className={`${estilos.galaxia} ${cheia ? estilos.cheia : ''}`}>
+      {/* Viewport do espaço: o céu em vetor, o SVG da câmera e os controles por cima */}
+      <div
+        ref={ceuRef}
+        className={`${estilos.ceu} ${arrastando ? estilos.arrastando : ''}`}
+        style={cheia ? undefined : { aspectRatio: `${geo.largura} / ${geo.altura}` }}
+        data-formato={geo.formato}
+        tabIndex={0}
+        role="application"
+        aria-label="Galáxia da frota. Setas movem, mais e menos dão zoom, zero mostra tudo, F abre em tela cheia."
+        onKeyDown={aoTeclar}
+        onPointerDown={aoApertar}
+        onPointerMove={aoMover}
+        onPointerUp={aoSoltar}
+        onPointerCancel={aoSoltar}
+        onClickCapture={(e) => {
+          // depois de arrastar, o clique que fecha o gesto não abre ninguém
+          if (arrastou.current) {
+            e.stopPropagation();
+            arrastou.current = false;
+            return;
+          }
+          if (cartaoAtivo?.fixo && !(e.target as Element).closest('[role="button"], button, a')) setCartaoAtivo(null);
+          if (nave?.fixa && !(e.target as Element).closest('[data-corpo^="nave:"]')) setNave(null);
+        }}
+      >
+        <CeuVetorial
+          ref={ceuVetorialRef}
+          ligado={camadas.ceu}
+          lerCamera={() => {
+            const c = camRef.current;
+            const fit0 = fitRef.current;
+            // o quanto o mundo andou na tela em relação ao quadro inicial, em pixels
+            return { deslocX: (fit0.x - c.x) * c.zoom * escalaRef.current, deslocY: (fit0.y - c.y) * c.zoom * escalaRef.current, zoomRel: c.zoom / fit0.zoom };
+          }}
+        />
+        <NivelDeDetalheContexto.Provider value={nivelDeDetalhe}>
+          <svg
+            ref={svgRef}
+            data-sem-som
+            viewBox={`0 0 ${vista.w} ${vista.h}`}
+            className={estilos.svg}
+            data-nivel={nivelDeTexto}
+            data-sem={semCamadas || undefined}
+            style={{ ['--inv' as string]: 1 / (escalaTela * Math.max(0.01, camRef.current.zoom)) }}
+            role="group"
+            aria-label="Galáxia dos agentes da Sintetica"
+          >
+            <defs>
+              <FiltrosDeGravacao />
+              <radialGradient id="galaxia-coroa" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="rgba(216,180,254,0.65)" />
+                <stop offset="55%" stopColor="rgba(124,58,237,0.22)" />
+                <stop offset="100%" stopColor="rgba(124,58,237,0)" />
+              </radialGradient>
+            </defs>
+
+            {/* Grupo da câmera (a transformação vai direto do quadro de animação) */}
+            <g ref={camadaRef} className={estilos.camadaCorpos} transform={transformDaCamera(camRef.current, vista)}>
+              <ellipse cx={CX} cy={CY} rx={geo.aneis.central * geo.kx} ry={geo.aneis.central * geo.ky} className={estilos.orbita} />
+              <ellipse cx={CX} cy={CY} rx={geo.planetas.rx} ry={geo.planetas.ry} className={`${estilos.orbita} ${estilos.orbitaDosPlanetas}`} />
+              <ellipse cx={CX} cy={CY} rx={geo.cinturao.rx} ry={geo.cinturao.ry} className={`${estilos.orbita} ${estilos.cinturao}`} />
+              <CinturaoDeAsteroides pedras={pedras} />
+
+              {/* Linhas de comando: cada bot central até os planetas onde estão os bots e agentes dele */}
+              {s.comandos.flatMap((c) =>
+                c.destinos.map((d) => {
+                  const p = planetaPorChave.get(d);
+                  if (!p) return null;
+                  return (
+                    <line
+                      key={`cmd-${c.a.slug}-${d}`}
+                      x1={c.x}
+                      y1={c.y}
+                      x2={p.x}
+                      y2={p.y}
+                      className={estilos.linhaDeComando}
+                      data-destaque={emDestaque === d}
+                      data-status={c.a.status}
+                    />
+                  );
+                }),
+              )}
+
+              {/* Rotas das estações do Vega até os planetas, com as naves (G4) */}
+              {[...s.estacoes, ...(s.sede ? [{ id: 'sede', x: s.sede.x, y: s.sede.y, destinos: s.sede.destinos }] : [])].flatMap((e) =>
+                e.destinos.map((d, i) => {
+                  const p = planetaPorChave.get(d);
+                  if (!p) return null;
+                  const mx = (e.x + p.x) / 2 + (p.y - e.y) * 0.18;
+                  const my = (e.y + p.y) / 2 - (p.x - e.x) * 0.18;
+                  // ida: o pedido sai da estação do Vega para o planeta; volta: o resultado volta do planeta para a estação
+                  const [de, para] = p.fluxo === 'volta' ? [{ x: p.x, y: p.y }, { x: e.x, y: e.y }] : [{ x: e.x, y: e.y }, { x: p.x, y: p.y }];
+                  const caminho = `M ${de.x} ${de.y} Q ${mx} ${my} ${para.x} ${para.y}`;
+                  // a nave cresce com o que o destino tem de agentes trabalhando (16 a 24), não por sorteio nem por índice
+                  const tamNave = 16 + Math.min(8, todosOsCorpos(p.luas).length * 2);
+
+                  return (
+                    <g
+                      key={`${e.id}-${d}`}
+                      className={`${estilos.rota} ${p.ativo || emDestaque === d ? estilos.rotaAtiva : ''}`}
+                      data-destaque={emDestaque === d}
+                      data-fluxo={p.fluxo ?? undefined}
+                    >
+                      <title>{p.fluxo === 'volta' ? `${p.nome} → Vega: resultado voltando` : `Vega → ${p.nome}: pedido indo`}</title>
+                      <path d={caminho} />
+                      <NaveNaRota
+                        de={de}
+                        meio={{ x: mx, y: my }}
+                        para={para}
+                        duracao={p.ativo ? 5 : 10}
+                        atraso={i * 1.5}
+                        parada={nave?.chave === d || reduzido}
+                        className={estilos.naveGrupo}
+                        data-corpo={`nave:${d}`}
+                        data-aberta={nave?.chave === d || undefined}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Nave da rota ${p.nome}: ouvir a conversa`}
+                        onMouseEnter={() => setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }))}
+                        onMouseLeave={() => setNave((n) => (n?.fixa ? n : null))}
+                        onFocus={() => setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }))}
+                        onBlur={() => setNave((n) => (n?.fixa ? n : null))}
+                        onClick={(ev) => {
+                          ev.stopPropagation();
+                          if (arrastou.current) return;
+                          tocarSom('selecao');
+                          setNave((n) => (n?.fixa && n.chave === d ? null : { chave: d, fixa: true }));
+                        }}
+                      >
+                        <AreaDeToque minimo={tamNave / 2 + 4} />
+                        {/* Chama de propulsão ionizada no motor traseiro */}
+                        <polygon points={`-${tamNave * 0.55},-2.5 -${tamNave * 1.05},0 -${tamNave * 0.55},2.5`} className={estilos.chamaPropulsao} />
+                        <PecaNoSvg id="nave" x={-tamNave / 2} y={-tamNave / 2} largura={tamNave} className={estilos.naveSprite} parada />
+                      </NaveNaRota>
+                    </g>
+                  );
+                }),
+              )}
+
+              {/* Sol: o cérebro do painel com loop de vídeo Veo (G1) */}
+              <circle cx={CX} cy={CY} r={155} fill="url(#galaxia-coroa)" className={estilos.coroa} />
+              <g
+                className={estilos.sol}
+                data-id="sol"
+                role="button"
+                tabIndex={0}
+                aria-label="Vega, o cérebro do painel. Abrir conversa"
+                onClick={() => {
+                  tocarSom('abrir');
+                  abrirVega();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    abrirVega();
+                  }
+                }}
+              >
+                <title>Vega · cérebro do painel</title>
+                <PecaNoSvg id="sol" x={CX - 95} y={CY - 95} largura={190} className={estilos.videoLoop} />
+                <Rotulo x={CX} y={CY + 95} gap={20} className={estilos.nomeDoSol}>
+                  Vega
+                </Rotulo>
+              </g>
+
+              {/* Estações de comando do Vega com loop de vídeo (G3) */}
+              {/* (a máscara do Vega já está no núcleo da peça do GPT) */}
+              {s.estacoes.map((e) => (
+                <g key={e.id} transform={`translate(${e.x} ${e.y})`} className={estilos.estacaoDoVega} data-id={e.id} onMouseEnter={() => vozDoCorpo(e.id, 'pairarVega')} onMouseLeave={sairDaVoz}>
+                  <title>{`Estação de comando do Vega · naves para ${e.destinos.length} planeta${e.destinos.length === 1 ? '' : 's'}
+${e.porque}`}</title>
+                  <PecaNoSvg id="estacao-vega" x={-46} y={-46} largura={92} className={estilos.videoLoop} />
+                  <Rotulo y={46} gap={14} className={estilos.nomeDaEstacao}>
+                    Estação do Vega
+                  </Rotulo>
+                </g>
+              ))}
+
+              {/* Bots centrais: estações de batalha com a logo do Grok no prato (G2) */}
+              {s.comandos.map((c) => (
+                <g key={c.a.slug} transform={`translate(${c.x} ${c.y})`} className={c.cobaia ? estilos.cobaia : undefined} data-id={`diretor:${c.a.slug}`}>
+                  <line x1={0} y1={0} x2={CX - c.x} y2={CY - c.y} className={estilos.feixe} data-status={c.a.status} />
+                  <Orbitas luas={c.luas} frota={frota} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} aoEscolher={aoEscolher} />
+                  <Alvo a={c.a} frota={frota} className={estilos.comando} aoSobrevoar={(e) => aoSobrevoarAgente(c.a, e)} aoSair={aoSairAgente} aoEscolher={aoEscolher}>
+                    {c.a.status === 'busy' || c.a.status === 'online' ? <circle r={c.tamanho / 2 + 6} className={estilos.pulso} /> : null}
+                    {c.cobaia ? <circle r={c.tamanho / 2 + 11} className={estilos.anelDeTeste} /> : null}
+
+                    <PecaNoSvg id="estacao-de-batalha" x={-c.tamanho / 2} y={-c.tamanho / 2} largura={c.tamanho} className={estilos.sprite} parada={c.cobaia && c.a.status !== 'busy'} />
+
+                    {/* O prato do superlaser já é o monograma do Vega (peça do GPT); o Grok vem gravado no casco, embaixo */}
+                    <LogoGravada href="/painel/logos/grok.svg" cx={c.tamanho * 0.16} cy={c.tamanho * 0.2} lado={c.tamanho * 0.2} />
+                    <Rotulo y={c.tamanho / 2} gap={15} className={estilos.nomeDoComando}>
+                      {c.a.nome}
+                    </Rotulo>
+                  </Alvo>
+                </g>
+              ))}
+
+              {/* A sede da Sintetica, no canto */}
+              {s.sede ? (
+                <SedeDaSintetica
+                  sede={s.sede}
+                  frota={frota}
+                  sol={{ x: CX, y: CY }}
+                  foco={foco}
+                  aoFocar={focarPlaneta}
+                  aoSobrevoarAgente={aoSobrevoarAgente}
+                  aoSairAgente={aoSairAgente}
+                  aoEscolher={aoEscolher}
+                  aoSobrevoarSede={(c) => {
+                    setPlanetaSobrevoado(c);
+                    if (c) vozDoCorpo('sede', 'pairarVega');
+                    else sairDaVoz();
+                  }}
+                />
+              ) : null}
+
+              {/* Cinturão dos especialistas: fora da hierarquia, cada um com o feixe direto ao sol (o Vega os chama) */}
+              <g className={estilos.camadaTeia}>{spiderNoCinturao ? <FiosDaTeia de={spiderNoCinturao} alvos={alvosDoSpider} estado={estadoDoSpider} /> : null}</g>
+              {(s.especialistas ?? [])
+                .filter((e) => e.slug !== 'spider')
+                .map((e) => (
+                  <line key={`feixe-${e.slug}`} x1={e.x} y1={e.y} x2={CX} y2={CY} className={estilos.feixeDoEspecialista} data-status={e.status} data-ativo={e.ativo || undefined} />
+                ))}
+              {(s.especialistas ?? []).map((e) =>
+                e.slug === 'spider' ? (
+                  <g key="esp-spider" className={estilos.estacaoDoSpider} data-id="especialista:spider">
+                  <EstacaoDoSpider
+                    x={e.x}
+                    y={e.y}
+                    tamanho={e.tamanho}
+                    nome={e.nome}
+                    narrativa={e.narrativa}
+                    estado={estadoDoSpider}
+                    apagado={foco !== null}
+                    aoAbrir={() => setTeiaAberta(true)}
+                    aoSobrevoar={() => vozDoCorpo('spider', 'spiderPairar')}
+                    aoSair={sairDaVoz}
+                  />
+                  </g>
+                ) : e.projeto ? (
+                  <PlanetaDoProjeto
+                    key={`esp-${e.slug}`}
+                    p={especialistaComoPlaneta(e)}
+                    frota={frota}
+                    foco={foco}
+                    aoFocar={focarPlaneta}
+                    aoSobrevoarAgente={aoSobrevoarAgente}
+                    aoSairAgente={aoSairAgente}
+                    aoEscolher={aoEscolher}
+                    aoSobrevoarPlaneta={(c) => {
+                      setPlanetaSobrevoado(c);
+                      if (c) vozDoCorpo(`planeta:${c}`, 'pairarPlaneta');
+                      else sairDaVoz();
+                    }}
+                    nomeEmCima={false}
+                  />
+                ) : (
+                  <EstacaoEmHomologacao key={`esp-${e.slug}`} e={e} apagado={foco !== null} />
+                ),
+              )}
+
+              {/* Planetas dos clientes e estações dos projetos da Sintetica */}
+              {s.planetas.map((p) => (
+                <PlanetaDoProjeto
+                  key={p.chave}
+                  p={p}
+                  frota={frota}
+                  foco={foco}
+                  aoFocar={focarPlaneta}
+                  aoSobrevoarAgente={aoSobrevoarAgente}
+                  aoSairAgente={aoSairAgente}
+                  aoEscolher={aoEscolher}
+                  aoSobrevoarPlaneta={(c) => {
+                    setPlanetaSobrevoado(c);
+                    if (c) vozDoCorpo(`planeta:${c}`, 'pairarPlaneta');
+                    else sairDaVoz();
+                  }}
+                  nomeEmCima={p.y < CY - 40}
+                />
+              ))}
+            </g>
+          </svg>
+        </NivelDeDetalheContexto.Provider>
+
+        {/* Controles: tudo em grupos que recolhem (o estado fica lembrado) */}
+        <div className={estilos.hudEsq}>
+          <GrupoRetratil chave="nav" titulo="Navegação" icone={<Navigation size={13} aria-hidden="true" />} resumo={`×${formatarZoom(zoomRel)}`}>
+            <div className={estilos.hudLinha} role="toolbar" aria-label="Controles de navegação da galáxia">
+              <button type="button" className={estilos.botaoControle} onClick={() => zoomBotao(1.6)} aria-label="Aumentar zoom" title="Aumentar zoom (+)" disabled={zoomRel >= ZOOM_REL_MAX * 0.97}>
+                <Plus size={14} />
+              </button>
+              <output className={estilos.zoomNum} aria-label="Zoom atual">
+                ×{formatarZoom(zoomRel)}
+              </output>
+              <button type="button" className={estilos.botaoControle} onClick={() => zoomBotao(1 / 1.6)} aria-label="Diminuir zoom" title="Diminuir zoom (−)" disabled={zoomRel <= ZOOM_REL_MIN * 1.03}>
+                <Minus size={14} />
+              </button>
+              <button type="button" className={estilos.botaoControle} onClick={resetarVisao} aria-label="Resetar visão da galáxia" title="Mostrar a galáxia inteira (0)">
+                <RotateCcw size={13} />
+              </button>
+              <button type="button" className={estilos.botaoControle} onClick={alternarCheia} aria-pressed={cheia} aria-label={cheia ? 'Sair da tela cheia' : 'Tela cheia'} title="Tela cheia (F; Esc sai)">
+                {cheia ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+              </button>
+            </div>
+            <span className={estilos.rotulo}>{s.nome}</span>
+            {sistemas.length > 1 ? (
+              <div className="s-segmento" role="group" aria-label="Sistemas solares">
+                {sistemas.map((x, i) => (
+                  <button
+                    key={x.nome}
+                    type="button"
+                    aria-pressed={i === indice}
+                    onClick={() => {
+                      setIndice(i);
+                      resetarVisao();
+                    }}
+                  >
+                    {x.nome}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {sistemas.length > 1 ? (
+              <button type="button" className={estilos.botaoMapa} onClick={() => setModoMapa(true)} aria-label="Abrir mapa de sistemas estelares" title="Abrir mapa estelar da galáxia">
+                <Compass size={13} /> Mapa Estelar
+              </button>
+            ) : null}
+            {foco ? (
+              <button type="button" className={estilos.limpar} onClick={() => focarPlaneta(null)}>
+                Ver todos os planetas
+              </button>
+            ) : null}
+          </GrupoRetratil>
+
+          <GrupoRetratil chave="busca" titulo="Buscar" icone={<IconeBusca size={13} aria-hidden="true" />}>
+            <BuscaDaGalaxia corpos={corpos} aoIr={irAoAchado} />
+          </GrupoRetratil>
+
+          <GrupoRetratil chave="camadas" titulo="Camadas" icone={<Layers size={13} aria-hidden="true" />} padraoAberto={false}>
+            <div className={estilos.chips} role="group" aria-label="Camadas da galáxia">
+              {NOME_DAS_CAMADAS.map(([k, nome]) => (
+                <button key={k} type="button" className={estilos.chip} aria-pressed={camadas[k]} data-ligada={camadas[k]} onClick={() => alternarCamada(k)}>
+                  {nome}
+                </button>
+              ))}
+            </div>
+            <button type="button" className={estilos.chip} onClick={baixarCeu} title="Baixa o céu da galáxia em vetor (SVG)">
+              <Download size={12} aria-hidden="true" /> Céu em SVG
+            </button>
+          </GrupoRetratil>
+        </div>
+
+        <div className={estilos.hudBaixo}>
+          <GrupoRetratil chave="mini" titulo="Minimapa" icone={<Crosshair size={13} aria-hidden="true" />}>
+            <MinimapaDaGalaxia
+              ref={miniRef}
+              pontos={pontosDoMini}
+              caixa={caixa}
+              lerVista={() => ({ cam: camRef.current, vista: vistaRef.current })}
+              aoIr={(x, y) => irPara({ x, y, zoom: Math.max(camRef.current.zoom, fitRef.current.zoom * 1.6) })}
+            />
+          </GrupoRetratil>
+        </div>
+
+        {/* G5: Painel lateral quando um planeta está focado */}
+        {planetaFocado ?? planetaProximo ? <PainelLateralDoProjeto planeta={(planetaFocado ?? planetaProximo)!} frota={frota} aoFechar={() => focarPlaneta(null)} /> : null}
+
+        {/* G6: Cartão flutuante ao passar o mouse numa lua ou estação */}
+        {cartaoAtivo ? (
+          <CartaoFlutuante
+            agente={cartaoAtivo.a}
+            posicao={cartaoAtivo.pos}
+            containerRef={containerRef}
+            aoConversar={cartaoAtivo.fixo ? () => abrirConversaCom(cartaoAtivo.a, frota) : undefined}
+            aoFechar={cartaoAtivo.fixo ? () => setCartaoAtivo(null) : undefined}
+            porque={porqueDoAgente.get(cartaoAtivo.a.slug) ?? null}
+            radio={radio && radio.t.slug === cartaoAtivo.a.slug ? radio : null}
+            dicaDoRadio={zoomRel < ZOOM_DO_RADIO ? `Chegue a ${ZOOM_DO_RADIO}x de zoom para ouvir o rádio dele` : null}
+            hrefDoSpider={hrefDoSpider}
+            aoEntrar={() => window.clearTimeout(esperaDoCartao.current)}
+            aoSair={aoSairAgente}
+          />
+        ) : null}
+
+        {/* Rádio: de bem perto, o canal do corpo abre e quem fala ganha um balão */}
+        <RadioDaGalaxia canal={canal} containerRef={containerRef} aoTransmitir={setRadio} />
+      </div>
+
+      <JanelaDaTeia aberta={teiaAberta} aoFechar={() => setTeiaAberta(false)} teia={teiaDoSpider} estado={estadoDoSpider} />
+
+      <GrupoRetratil chave="legenda" titulo="Como ler a galáxia" icone={<BookOpen size={13} aria-hidden="true" />} className={estilos.hudLegenda}>
+        <div className={estilos.camadasDaLegenda} aria-label="Camadas da frota">
+          {(['sol', 'diretor', 'gerente', 'agente', 'fabrica', 'worker'] as const).map((c) => (
+            <SeloDaCamada key={c} camada={c} />
+          ))}
+          <BotaoDoManual />
+        </div>
+        <p className={estilos.legenda}>
+          O sol é o Vega. As estações de batalha são os bots centrais do Grok (Diretores), ligadas aos planetas onde estão os bots delas; as estações do Vega mandam naves para os clientes com
+          agentes. Cada planeta é um cliente, com os bots de tarefa (estações), os coders e especialistas (satélites com a logo), as fábricas (estaleiros: o Cursor Cloud sobe, constrói e devolve a
+          branch) e os workers (drones dos chats de navegador). No canto fica a sede da Sintetica (o próprio painel), com os módulos do banco, da API, da tela, do código e dos arquivos em órbita, os
+          agentes do painel em volta e o feixe até o sol; ela manda naves para todos, e as estações perto dela são os projetos da própria Sintetica.{' '}
+          {toque
+            ? 'Toque num corpo para ver quem é e de novo para falar com ele pelo Vega; toque numa nave para ouvir a conversa da rota; pinça para zoom, arraste para explorar.'
+            : 'Passe o mouse para ver quem é (a galáxia para enquanto você lê) e clique para falar com ele pelo Vega; de perto (3x) cada corpo fala no rádio e cada nave conta a conversa da rota; roda para zoom, arraste para explorar, Esc solta o foco.'}{' '}
+          Toque ou clique num planeta para focar o projeto. Na busca, digite o nome de um planeta, estação ou agente e a câmera voa até ele.
+        </p>
+      </GrupoRetratil>
+    </div>
+  );
+});

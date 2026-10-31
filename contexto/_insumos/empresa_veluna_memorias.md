@@ -78,7 +78,7 @@ Todos os nomes abaixo são marcas/empresas (dado de negócio). Pessoas físicas 
 | **D4Sign** | assinatura de contrato por WhatsApp (sandbox e produção; exige tokenAPI + cryptKey) | ZGROK Chat 2.4 |
 | **Supabase, Vercel, Fly.io, Expo, Grafana, Resend** | IOCUS (Fly.io + Supabase + Expo + OTel/Grafana + Resend) e Veluna-Plataforma (Supabase + Vercel) | ZCTX §6.1; `Veluna-Plataforma\README.md` |
 | **Oracle BI** | fonte de dados da Via Permuta (DSN `host:1521/SID`; credencial não transcrita) | ZGROK Chat 8 |
-| **Navegador do app (painel)** | Instagram e Threads logados **pelo Gabriel**; o agente nunca digita senha nem muda de conta | `MC/02` (seção do painel logado, linhas ~197-200); `MC/01` §4 |
+| **Navegador do app (painel)** | Instagram e Threads logados **pelo Gabriel**; os acessos ficam no cofre do painel; o agente não muda de conta | `MC/02` (seção do painel logado, linhas ~197-200); `MC/01` §4 |
 | **GitHub `gh`** | autenticado no WSL; a conta ativa já foi `iocusapp` (não a `gabrielsilva-sintetica`) e causou `Repository not found` no push (Lote 3); o Git do Windows não tem credencial do repo privado (20/10/2026) | `agents\prompt-lens\test-runs\Lote3\EXECUCAO_lote3.md`; `Fluxo_Sim_Studio\EXECUCAO...md` §1 |
 | **Git (identidade)** | `gabrielsilva-sintetica` com e-mail noreply do GitHub; o autor git é a conta do Gabriel mesmo quando o texto foi escrito por agente | `SETUP_COMPUTADOR_NA_NUVEM.md` §2; `MC/01` §5 |
 

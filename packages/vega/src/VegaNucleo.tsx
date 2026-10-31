@@ -25,6 +25,7 @@ const LINHA_DO_ESTADO: Record<VegaEstado, string> = {
   pensando: 'pensando…',
   roteando: 'roteando o trabalho…',
   esperando_voce: 'esperando a sua decisão.',
+  ouvindo: 'ouvindo você…',
   erro: 'algo falhou. o detalhe está no fluxo de eventos.',
   concluido: 'concluído.',
   mascarado: 'modo sério.',
@@ -61,6 +62,16 @@ export const VegaNucleo: React.FC<VegaNucleoProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [noAtivo, setNoAtivo] = useState<string | null>(null);
+  // celular: os nós não cabem na órbita (a seção é mais estreita que o anel) e saem para uma fileira sob o lockup
+  const [estreito, setEstreito] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 560px)');
+    const ler = () => setEstreito(mq.matches);
+    ler();
+    mq.addEventListener('change', ler);
+    return () => mq.removeEventListener('change', ler);
+  }, []);
   const [mouseOffset, setMouseOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   // Campo generativo de luz em Canvas 2D
@@ -198,6 +209,57 @@ export const VegaNucleo: React.FC<VegaNucleoProps> = ({
     };
   }, [estado]);
 
+  const renderNo = (ponta: PontaA2AView, i: number, emFileira: boolean) => {
+    const ang = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    const r = 180;
+    const posicao: React.CSSProperties = emFileira
+      ? { position: 'relative' }
+      : { position: 'absolute', left: `calc(50% + ${Math.cos(ang) * r}px)`, top: `calc(50% + ${Math.sin(ang) * r}px)`, transform: 'translate(-50%, -50%)' };
+    const isHovered = noAtivo === ponta.id;
+
+    return (
+      <div
+        key={ponta.id}
+        onMouseEnter={() => setNoAtivo(ponta.id)}
+        onMouseLeave={() => setNoAtivo(null)}
+        style={{
+          ...posicao,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+          background: isHovered ? 'var(--bg-raised, #17171c)' : 'rgba(17, 17, 20, 0.85)',
+          border: `1px solid ${isHovered ? CORES.vega : 'rgba(255, 255, 255, 0.12)'}`,
+          padding: '4px 10px',
+          borderRadius: '999px',
+          fontSize: '11px',
+          fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
+          color: isHovered ? '#ffffff' : 'var(--text-soft, #c9c9d1)',
+          pointerEvents: 'auto',
+          cursor: 'pointer',
+          transition: 'all 0.2s ease',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <span
+          style={{
+            width: '6px',
+            height: '6px',
+            borderRadius: '50%',
+            background:
+              ponta.estado === 'working'
+                ? CORES.vega
+                : ponta.estado === 'waiting'
+                ? CORES.decisao
+                : ponta.estado === 'error'
+                ? CORES.erro
+                : 'var(--text-faint, #5c5c63)',
+          }}
+        />
+        <span>{ponta.nome}</span>
+      </div>
+    );
+  };
+
   // Parallax sutil no desktop com ponteiro fino
   const onMouseMove = (e: React.MouseEvent) => {
     if (isMotionOff()) return;
@@ -292,59 +354,8 @@ export const VegaNucleo: React.FC<VegaNucleoProps> = ({
             }}
           />
 
-          {/* Nós distribuídos na órbita externa */}
-          {pontas.slice(0, 5).map((ponta, i) => {
-            const ang = (i / 5) * Math.PI * 2 - Math.PI / 2;
-            const r = 180;
-            const left = `calc(50% + ${Math.cos(ang) * r}px)`;
-            const top = `calc(50% + ${Math.sin(ang) * r}px)`;
-            const isHovered = noAtivo === ponta.id;
-
-            return (
-              <div
-                key={ponta.id}
-                onMouseEnter={() => setNoAtivo(ponta.id)}
-                onMouseLeave={() => setNoAtivo(null)}
-                style={{
-                  position: 'absolute',
-                  left,
-                  top,
-                  transform: 'translate(-50%, -50%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  background: isHovered ? 'var(--bg-raised, #17171c)' : 'rgba(17, 17, 20, 0.85)',
-                  border: `1px solid ${isHovered ? CORES.vega : 'rgba(255, 255, 255, 0.12)'}`,
-                  padding: '4px 10px',
-                  borderRadius: '999px',
-                  fontSize: '11px',
-                  fontFamily: 'var(--font-mono, "JetBrains Mono", monospace)',
-                  color: isHovered ? '#ffffff' : 'var(--text-soft, #c9c9d1)',
-                  pointerEvents: 'auto',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <span
-                  style={{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    background:
-                      ponta.estado === 'working'
-                        ? CORES.vega
-                        : ponta.estado === 'waiting'
-                        ? CORES.decisao
-                        : ponta.estado === 'error'
-                        ? CORES.erro
-                        : 'var(--text-faint, #5c5c63)',
-                  }}
-                />
-                <span>{ponta.nome}</span>
-              </div>
-            );
-          })}
+          {/* Nós distribuídos na órbita externa (no celular, em fileira abaixo) */}
+          {estreito ? null : pontas.slice(0, 5).map((ponta, i) => renderNo(ponta, i, false))}
         </div>
 
         {/* Monograma vivo no centro */}
@@ -362,6 +373,12 @@ export const VegaNucleo: React.FC<VegaNucleoProps> = ({
         <div style={{ marginTop: '12px' }}>
           <VegaLockup tamanhoMascara={26} />
         </div>
+
+        {estreito ? (
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px', marginTop: '16px', maxWidth: '100%' }}>
+            {pontas.slice(0, 5).map((ponta, i) => renderNo(ponta, i, true))}
+          </div>
+        ) : null}
       </div>
 
       {/* Camada 3: Linha de comando com a fala do Vega */}

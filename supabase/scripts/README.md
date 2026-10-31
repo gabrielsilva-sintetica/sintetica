@@ -2,7 +2,7 @@
 
 | Arquivo | Para que serve |
 |---|---|
-| `clientes_crm_dados.py` | gera o SQL da carga da seção Clientes (C2, T5): 5 clientes da Carteira com projeto, contexto, escopo e tarefas, e 7 prospects com pesquisa com fonte, negócio e tarefas comerciais. Só chama funções `upsert_*`; idempotente. `python supabase/scripts/clientes_crm_dados.py > dados.sql` e `psql "$PAINEL_DATABASE_URL" -v ON_ERROR_STOP=1 -f dados.sql` |
+| `clientes_crm_dados.py` | gera o SQL da carga da seção Clientes (C2, T5): 5 clientes da Carteira com projeto, contexto, escopo e tarefas, e 7 prospects com pesquisa com fonte, negócio e tarefas comerciais. Só chama funções `upsert_*`; idempotente. `python supabase/scripts/clientes_crm_dados.py > dados.sql` e `psql "$PAINEL_DATABASE_URL" -v ON_ERROR_STOP=1 -f dados.sql`. Modo `pesquisa` (C2g): `python supabase/scripts/clientes_crm_dados.py pesquisa > pesquisa.sql`, só acrescenta a pesquisa das 12 empresas sem mexer em etapa, temperatura nem tarefas antigas. Modo `campos` (C2h): `python supabase/scripts/clientes_crm_dados.py campos > campos.sql`, grava o cadastro das 12 (razão social, CNPJ, cidade, porte com fonte, concorrentes, ferramentas, fontes, `researched_at`), o ticket de referência e quem decide, e põe em `next_step_at` o prazo da primeira tarefa comercial aberta (só onde está vazio) |
 | `nova-migration.mjs` | cria `supabase/migrations/<timestamp>_<nome>.sql` com esqueleto seguro (RLS ligada sem policy, `revoke` dos papéis, `grant execute` só para `service_role`). Com `--aplicar`, roda `supabase link` e `supabase db push` (a CLI lista o que vai subir e pergunta antes). `--simular` mostra o que faria sem criar nem executar nada. Sem dependências: só Node |
 
 ## Como usar

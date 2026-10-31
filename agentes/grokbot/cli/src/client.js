@@ -302,4 +302,45 @@ export class A2AClient {
   // Colab via Grok: o Grok lê as execuções do Colab e as grava aqui (painel.upsert_colab_job / painel.list_colab_jobs)
   upsertColabJob(p) { return this._dados('upsert_colab_job', p); }
   listColabJobs(p = {}) { return this._dados('list_colab_jobs', p); }
+  // Clientes e CRM (seção Clientes do painel): as mesmas funções que a tela e o Vega usam
+  upsertClient(p) { return this._dados('upsert_client', p); }
+  listClients(p = {}) { return this._dados('list_clients', p); }
+  getClient(p) { return this._dados('get_client', p); }
+  upsertClientActivity(p) { return this._dados('upsert_client_activity', p); }
+  upsertCrmDeal(p) { return this._dados('upsert_crm_deal', p); }
+  listCrm(p = {}) { return this._dados('list_crm', p); }
+
+  // Frota do Grok (D1): bots por papel, agentes hospedados, conversa com agentes e avisos do painel.
+  registerGrokBot(p) { return this._dados('register_grok_bot', p); }
+  upsertHostedAgent(p) { return this._dados('upsert_hosted_agent', p); }
+  listFleet(p = {}) { return this._dados('list_fleet', p); }
+  postAgentMessage(p) { return this._dados('post_agent_message', p); }
+  listAgentMessages(p = {}) { return this._dados('list_agent_messages', p); }
+  talkToAgent(p) { return this._dados('talk_to_agent', p); }
+  postSystemNotice(p) { return this._dados('post_system_notice', p); }
+  listSystemNotices(p = {}) { return this._dados('list_system_notices', p); }
+
+  // Métricas de velocidade (2026-10-30): o banco calcula; o bot grava o horário real do que já sabe.
+  speedMetrics(dias = 7) { this._exigirSupabase('metricas_de_velocidade'); return this._rpc('metricas_de_velocidade', { dias }); }
+  recordTiming(p) { return this._dados('record_timing', p); }
+  upsertWorker(p) { return this._dados('upsert_worker', p); }
+  radioPendentes(p = {}) { return this._dados('radio_pendentes', p); }
+  radioGravar(p) { return this._dados('radio_gravar', p); }
+  manualDeBordo(p = {}) { return this._dados('list_manual_de_bordo', p); }
+  // Cofre de acessos (2026-10-30): logins, senhas (no Vault), 2FA e tutorial de uso de cada serviço.
+  manualGravar(p) { return this._dados('manual_gravar', p); }
+  acessoGravar(p) { return this._dados('acesso_gravar', p); }
+  acessoLer(p) { return this._dados('acesso_ler', p); }
+  acessoListar(p = {}) { return this._dados('acesso_listar', p); }
+  // Spider e Despachante (MET, 2026-10-30)
+  despacharSugestao(p) { return this._dados('despachar_sugestao', p); }
+  lotacao(p = {}) { return this._dados('lotacao', p); }
+  spiderCasos(p = {}) { return this._dados('spider_casos', p); }
+  spiderCiclo(p = {}) { return this._dados('spider_ciclo', p); }
+  ritualLista(p = {}) { return this._dados('ritual_lista', p); }
+  // Orientações do Gabriel (MET, 2026-10-31)
+  orientacaoGravar(p) { return this._dados('orientacao_gravar', p); }
+  orientacaoListar(p = {}) { return this._dados('orientacao_listar', p); }
+  orientacoesMd(p = {}) { return this._dados('orientacoes_md', p); }
+  orientacaoCandidatas(p = {}) { return this._dados('orientacao_candidatas', p); }
 }

@@ -6,6 +6,7 @@ Documentação viva do painel A2A.
 |---|---|---|
 | `ambiente/` | variáveis e chaves (só nomes), infraestrutura, registro de mudanças | `ambiente/README.md` |
 | `arquitetura/` | ADRs 001 a 008 | `arquitetura/README.md` |
+| `comercial/` | método de propostas e contratos, inventário e gerador dos modelos | `comercial/README.md` |
 | `diario/` | MDs de execução por branch | `diario/README.md` |
 | `integracoes/` | um MD por conexão externa | `integracoes/README.md` |
 

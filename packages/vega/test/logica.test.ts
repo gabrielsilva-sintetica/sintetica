@@ -298,8 +298,10 @@ describe('pacote (B8-7)', () => {
   });
 
   it('nenhuma referência a arquivo de mídia nem a material do jogo', () => {
-    const texto = readdirSync(path.join(PACOTE, 'src'))
-      .map((n) => readFileSync(path.join(PACOTE, 'src', n), 'utf8'))
+    const texto = readdirSync(path.join(PACOTE, 'src'), { recursive: true, encoding: 'utf8' })
+      .map((n) => path.join(PACOTE, 'src', n))
+      .filter((f) => statSync(f).isFile())
+      .map((f) => readFileSync(f, 'utf8'))
       .join('\n');
     assert.ok(!/\.(png|jpe?g|gif|webp|avif|mp3|wav|ogg|m4a|woff2?|ttf|otf|mp4|webm)\b/i.test(texto));
     assert.ok(!/capcom\.com|sprite|spritesheet/i.test(texto));
@@ -312,5 +314,20 @@ describe('pacote (B8-7)', () => {
     assert.ok(css.includes('.vega[data-reduzido] .vg-b{transition:fill var(--vega-dur) ease,opacity var(--vega-dur) ease}'));
     assert.ok(css.includes('.vega-golpe[data-reduzido] line{stroke-dashoffset:0;animation:vg-lampejo'));
     assert.ok(css.includes('@media (prefers-reduced-motion:reduce)'));
+  });
+});
+
+describe('estado ouvindo (voz do Vega, 2026-10-29)', () => {
+  it('fica acima de esperando você e de pensando, abaixo do erro, e sai quando o microfone fecha', () => {
+    let m = criarMaquina(0, false);
+    m = sinalizar(m, 'esperando_voce', 0, null);
+    m = sinalizar(m, 'pensando', 0);
+    m = sinalizar(m, 'ouvindo', 0, null);
+    m = resolver(m, 1000);
+    assert.equal(m.visivel, 'ouvindo');
+    m = resolver(sinalizar(m, 'erro', 2000), 3000);
+    assert.equal(m.visivel, 'erro');
+    m = resolver(limpar(limpar(m, 'erro'), 'ouvindo'), 4000);
+    assert.equal(m.visivel, 'esperando_voce');
   });
 });

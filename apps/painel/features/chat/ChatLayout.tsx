@@ -16,6 +16,7 @@ import type {
 } from './types';
 import { ChatThreadList } from './components/ChatThreadList';
 import { ChatMessageList } from './components/ChatMessageList';
+import type { ProjetoDoChat } from './lib/chat-api';
 import { ChatComposer } from './components/ChatComposer';
 import { AgentActivityPanel } from './components/AgentActivityPanel';
 import { PacketPreviewDrawer } from './components/PacketPreviewDrawer';
@@ -23,6 +24,8 @@ import { UsageChip } from './components/UsageChip';
 import { ChatErrorState } from './components/ChatErrorState';
 import { ChatAviso } from './components/ChatAviso';
 import c from './chat.module.css';
+import { rotuloDaTela } from '@painel/ui';
+import type { ExtrasDaMensagem } from './lib/anexos';
 
 export interface ChatLayoutProps {
   /** Controles extras do cabeçalho (ex.: cenários da demonstração). */
@@ -31,7 +34,9 @@ export interface ChatLayoutProps {
   estadoDasConversas?: Carga['estado'];
   ativaId: string | null;
   onSelecionar: (id: string) => void;
-  onNova: () => void;
+  onNova: (projeto?: string) => void;
+  /** Projetos para "Sobre um projeto" e para as pastas da lista. */
+  projetos?: ProjetoDoChat[];
 
   mensagens: ChatMessage[];
   historico?: Carga;
@@ -42,7 +47,7 @@ export interface ChatLayoutProps {
   aviso?: AvisoDoChat | null;
   onFecharAviso?: () => void;
 
-  onEnviar: (texto: string) => void;
+  onEnviar: (texto: string, extras?: ExtrasDaMensagem) => void;
   onParar: () => void;
   onAprovar: (actionId: string) => Promise<void> | void;
   onRecusar: (actionId: string) => Promise<void> | void;
@@ -62,6 +67,8 @@ export function ChatLayout(props: ChatLayoutProps) {
   const [atividadeAbertaNoCelular, setAtividadeAbertaNoCelular] = useState(false);
   const [listaAbertaNoCelular, setListaAbertaNoCelular] = useState(false);
   const { atividade } = props;
+  const projetoAtivo = props.threads.find((t) => t.id === props.ativaId)?.project;
+  const nomeDoProjetoAtivo = projetoAtivo ? (props.projetos?.find((p) => p.slug === projetoAtivo)?.nome ?? projetoAtivo) : undefined;
 
   return (
     <div data-testid="chat-page-root" className={c.raiz}>
@@ -78,7 +85,7 @@ export function ChatLayout(props: ChatLayoutProps) {
           </button>
           <VegaAoVivo tamanho={40} />
           <div className={c.topoTexto}>
-            <span className={c.topoRotulo}>[03 / Conversa]</span>
+            <span className={c.topoRotulo}>[{rotuloDaTela('chat')}]</span>
             <h1 className={c.topoTitulo}>Vega</h1>
             <span className={c.topoFala}>
               <VegaFala />
@@ -113,10 +120,11 @@ export function ChatLayout(props: ChatLayoutProps) {
               setListaAbertaNoCelular(false);
               props.onSelecionar(id);
             }}
-            onNewThread={() => {
+            onNewThread={(projeto) => {
               setListaAbertaNoCelular(false);
-              props.onNova();
+              props.onNova(projeto);
             }}
+            projetos={props.projetos}
           />
         </div>
 
@@ -140,6 +148,8 @@ export function ChatLayout(props: ChatLayoutProps) {
             />
           ) : (
             <ChatMessageList
+              projeto={nomeDoProjetoAtivo}
+              projetoSlug={projetoAtivo}
               messages={props.mensagens}
               isStreaming={props.transmitindo}
               etiquetaDoCarregando={props.etiquetaDoCarregando}

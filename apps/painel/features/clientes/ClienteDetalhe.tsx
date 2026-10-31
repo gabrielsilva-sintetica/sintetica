@@ -1,8 +1,8 @@
 'use client';
 
-// Tela de um cliente: herói (estado, resumo, Drive, repositórios, site, "Atualizar com o Vega"), números, abas
-// Andamento (tarefas do Vega por estado e execuções) / Contexto / Escopo / Pesquisa, e a coluna do negócio com a
-// linha do tempo de atividades.
+// Tela de um cliente: herói (estado, resumo, cidade, Drive, repositórios, site, "Atualizar com o Vega", "Conversar com o
+// Vega" por voz e "Importar WhatsApp"), a ficha da empresa (cadastro editável), números, abas Andamento (tarefas do Vega por estado e execuções) / Contexto / Escopo /
+// Pesquisa, e a coluna do negócio com as conversas do WhatsApp e a linha do tempo de atividades.
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -16,17 +16,31 @@ import {
   Tabs,
   TabsList,
   useToast,
+  rotuloDaTela,
 } from '@painel/ui';
-import { ArrowLeft, ExternalLink, FolderOpen, GitBranch, Globe, Sparkles } from 'lucide-react';
+import { ArrowLeft, AudioLines, ExternalLink, FolderOpen, GitBranch, Globe, MapPin, Sparkles, UserRound } from 'lucide-react';
 import { IconeDoAgente } from '../../components/vega/IconeDoAgente';
 import { Atividades } from './Atividades';
+import { FichaDaEmpresa } from './FichaDaEmpresa';
 import { Markdown } from './Markdown';
 import { SeloEtapa, SeloPrioridade, SeloTemperatura } from './Selos';
 import { MarcaDoCliente } from './pecas/MarcaDoCliente';
 import { VazioDaSecao } from './pecas/VazioDaSecao';
 import { HeroiTextura, RitmoVega, TarefasPorDia, VegaLendoDrive } from './graficos';
-import { dataCurta, formatarTicket, linkDoDrive, linkDoRepo, tempoRelativo, vegaAtualizarCliente } from './api';
+import {
+  dataCurta,
+  diasDeAtraso,
+  formatarFaixa,
+  formatarTicket,
+  linkDoDrive,
+  linkDoRepo,
+  tempoRelativo,
+  vegaAtualizarCliente,
+} from './api';
 import { useCliente } from './hooks';
+import { conversarPorVoz, useFocoDoVega } from '../../lib/foco-do-vega';
+import { BotaoImportarWhatsApp, ConversasDoWhatsApp } from './ImportarWhatsApp';
+import { BotaoDoEdwin } from '../edwin/EdwinFlutuante';
 import { type ClienteDetalhe as Detalhe, NOME_DO_STATUS, type TarefaDoCliente } from './types';
 import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
@@ -121,12 +135,19 @@ function TextoDoVega({ texto, titulo, vazio }: { texto: string | null; titulo: s
 }
 
 function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
+  useFocoDoVega({
+    tipo: c.status === 'prospect' ? 'Prospect' : 'Cliente',
+    titulo: c.name,
+    dados: { cliente: c.slug, status: c.status, segmento: c.segment, drive_folder_id: c.drive_folder_id },
+  });
   const toast = useToast();
   const [chamando, setChamando] = useState(false);
   const [aba, setAba] = useState('andamento');
   const drive = linkDoDrive(c.drive_folder_id);
   const negocio = c.deals.find((d) => d.outcome === 'open') ?? c.deals[0] ?? null;
   const pct = c.tasks.total > 0 ? Math.round((c.tasks.done / c.tasks.total) * 100) : 0;
+  const referencia = negocio ? formatarFaixa(negocio.ticket_ref_min_cents, negocio.ticket_ref_max_cents, negocio.ticket_kind) : null;
+  const atraso = negocio ? diasDeAtraso(negocio) : null;
 
   async function chamarVega() {
     setChamando(true);
@@ -155,7 +176,7 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
         <HeroiTextura />
         <div style={{ minWidth: 0, position: 'relative', zIndex: 1 }}>
           <p className="s-rotulo">
-            {c.status === 'prospect' ? '05 / CRM' : '04 / Carteira'} · {NOME_DO_STATUS[c.status]}
+            {rotuloDaTela(c.status === 'prospect' ? 'crm' : 'clientes')} · {NOME_DO_STATUS[c.status]}
           </p>
           <div className={styles.heroiIdentidade}>
             <MarcaDoCliente slug={c.slug} nome={c.name} tamanho={76} />
@@ -166,6 +187,11 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
           </div>
           <p className={styles.heroiResumo}>{c.summary ?? 'O Vega ainda não escreveu o resumo deste cliente.'}</p>
           <div className={styles.heroiLinks}>
+            {c.city ? (
+              <span className={styles.linkIcone}>
+                <MapPin size={14} aria-hidden="true" /> {c.region ? `${c.city} · ${c.region}` : c.city}
+              </span>
+            ) : null}
             {drive ? (
               <a className={styles.linkIcone} href={drive} target="_blank" rel="noreferrer noopener">
                 <FolderOpen size={14} aria-hidden="true" /> Pasta no Drive
@@ -196,6 +222,24 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
           >
             Atualizar com o Vega
           </Button>
+          <Button
+            variant="secondary"
+            icon={<AudioLines size={15} />}
+            onClick={() =>
+              conversarPorVoz({
+                foco: {
+                  tipo: c.status === 'prospect' ? 'Prospect' : 'Cliente',
+                  titulo: c.name,
+                  dados: { cliente: c.slug, status: c.status, segmento: c.segment, negocio_id: negocio?.id, etapa: negocio?.stage },
+                },
+                abertura: `Vamos conversar por voz sobre ${c.name}. Leia as atividades, o negócio e as conversas de WhatsApp deste cliente e me conte, curto e falado, como está a relação, o que foi dito por último e qual é o próximo passo.`,
+              })
+            }
+          >
+            Conversar com o Vega
+          </Button>
+          <BotaoImportarWhatsApp destino={{ kind: 'client', slug: c.slug, nome: c.name }} aoImportar={aoMudar} />
+          <BotaoDoEdwin origem={c.status === 'prospect' ? 'crm' : 'cliente'} cliente={c.slug} negocio={negocio?.id ?? null} />
           <p className={styles.sincronia}>
             Vega leu {tempoRelativo(c.vega_synced_at)}
             <br />
@@ -203,6 +247,8 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
           </p>
         </div>
       </header>
+
+      <FichaDaEmpresa slug={c.slug} c={c} aoMudar={aoMudar} />
 
       <div className={styles.painel} style={{ padding: '14px 20px', marginBottom: 16 }}>
         <TarefasPorDia tarefas={c.task_list} totalDias={14} titulo="Cadência de tarefas concluídas (últimos 14 dias)" />
@@ -213,9 +259,23 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
         <StatTile title="Em execução" value={String(c.tasks.running)} subtitle={`${c.tasks.review} em revisão · ${c.tasks.blocked} bloqueadas`} />
         <StatTile title="Tarefas comerciais" value={String(c.open_tasks)} subtitle="abertas na linha do tempo" />
         <StatTile
-          title={negocio ? 'Ticket do negócio' : 'Projetos'}
-          value={negocio ? formatarTicket(negocio.ticket_cents, negocio.ticket_kind) : String(c.projects.length)}
-          subtitle={negocio ? negocio.title : c.projects.map((p) => p.name).join(' · ') || 'nenhum ligado'}
+          title={!negocio ? 'Projetos' : negocio.ticket_cents === null && referencia ? 'Ticket de referência' : 'Ticket do negócio'}
+          value={
+            !negocio
+              ? String(c.projects.length)
+              : negocio.ticket_cents === null && referencia
+                ? referencia
+                : formatarTicket(negocio.ticket_cents, negocio.ticket_kind)
+          }
+          subtitle={
+            !negocio
+              ? c.projects.map((p) => p.name).join(' · ') || 'nenhum ligado'
+              : negocio.ticket_cents === null && referencia
+                ? `estimativa · ${negocio.title}`
+                : referencia
+                  ? `referência: ${referencia}`
+                  : negocio.title
+          }
         />
       </div>
 
@@ -263,9 +323,29 @@ function Corpo({ c, aoMudar }: { c: Detalhe; aoMudar: () => void }) {
                 <SeloPrioridade p={negocio.priority} />
                 <span className={styles.negocioTicket}>{formatarTicket(negocio.ticket_cents, negocio.ticket_kind)}</span>
               </div>
-              {negocio.next_step ? <p className={styles.proximoPasso}>Próximo passo: {negocio.next_step}</p> : null}
+              {referencia ? (
+                <p className={styles.negocioRef} style={{ marginTop: 8 }}>
+                  <span className={styles.negocioRefMarca}>estimativa</span> {referencia}
+                </p>
+              ) : null}
+              <p className={styles.negocioDecisor} style={{ marginTop: 8 }}>
+                <UserRound size={13} aria-hidden="true" /> Quem decide: {negocio.decision_maker ?? 'a confirmar'}
+              </p>
+              {negocio.next_step ? (
+                <p className={`${styles.proximoPasso} ${atraso ? styles.proximoPassoAtrasado : ''}`}>
+                  <span>
+                    Próximo passo: {negocio.next_step}
+                    {negocio.next_step_at ? ` · ${dataCurta(negocio.next_step_at)}` : ''}
+                  </span>
+                  {atraso ? <span className={styles.atraso}>{atraso} {atraso === 1 ? 'dia' : 'dias'} de atraso</span> : null}
+                </p>
+              ) : null}
             </section>
           ) : null}
+
+          <section className={styles.painel}>
+            <ConversasDoWhatsApp destino={{ kind: 'client', slug: c.slug, nome: c.name }} aoImportar={aoMudar} />
+          </section>
 
           <section className={styles.painel} aria-labelledby="atividades-do-cliente">
             <div className={styles.painelTopo}>

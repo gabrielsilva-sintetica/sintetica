@@ -1,0 +1,141 @@
+/* ==========================================================================
+   sections.css — componentes das seções de exemplo (header, hero, cards,
+   FAQ, formulário, footer). Apague o que não usar. Tudo em @layer components.
+   ========================================================================== */
+@layer components {
+
+  /* ---------- BOTÕES ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-block-size: var(--tap); padding: .6rem 1.4rem; border-radius: 999px;
+    border: 1px solid var(--border); background: transparent; color: var(--text);
+    text-decoration: none; font-weight: 600; line-height: 1.2;
+    transition: background-color var(--dur), border-color var(--dur), color var(--dur), box-shadow var(--dur);
+  }
+  .btn:hover { border-color: var(--brand-text); }
+  .btn--primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+  .btn--primary:hover { background: color-mix(in srgb, var(--brand) 85%, #fff); border-color: transparent; box-shadow: 0 .5rem 2rem color-mix(in srgb, var(--brand) 45%, transparent); }
+
+  /* ---------- HEADER + NAV ---------- */
+  .site-header { position: fixed; inset: 0 0 auto; z-index: 70; min-block-size: var(--header-h); }
+  .site-header::before {                       /* fundo "vidro": só opacity anima */
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-block-end: 1px solid var(--border);
+    opacity: 0; transition: opacity .26s ease;
+  }
+  .site-header.is-scrolled::before { opacity: 1; }
+  .site-nav { display: flex; align-items: center; gap: var(--space-s); min-block-size: var(--header-h); }
+  .logo { display: inline-flex; align-items: center; min-block-size: var(--tap); font-weight: 800; font-size: var(--step-1); text-decoration: none; letter-spacing: -.02em; }
+  .nav-spacer { flex: 1; }
+  .nav-links { list-style: none; padding: 0; display: flex; align-items: center; gap: var(--space-xs); }
+  .nav-links a { display: inline-flex; align-items: center; min-block-size: var(--tap); padding-inline: .75rem; text-decoration: none; color: var(--muted); border-radius: .5rem; transition: color var(--dur); }
+  .nav-links a:hover, .nav-links a[aria-current] { color: var(--text); }
+  .icon-btn, .nav-toggle {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-inline-size: var(--tap); min-block-size: var(--tap); padding: 0 .85rem;
+    border: 1px solid var(--border); border-radius: 999px; background: transparent;
+  }
+  .nav-toggle { display: none; }
+  .theme-toggle__moon { display: none; }
+  [data-theme="light"] .theme-toggle__sun { display: none; }
+  [data-theme="light"] .theme-toggle__moon { display: inline; }
+
+  /* mobile (< 900px): hambúrguer. Sem JS a lista fica visível empilhada (não some a navegação) */
+  @media (max-width: 56.1875em) {
+    .site-nav { flex-wrap: wrap; row-gap: 0; }
+    .js .nav-toggle { display: inline-flex; }
+    .nav-links { order: 9; inline-size: 100%; flex-direction: column; align-items: stretch; gap: 0; padding-block-end: .5rem; }
+    .nav-links .icon-btn { align-self: flex-start; margin-block: .25rem; }
+    .nav-links a { min-block-size: 3.25rem; font-size: 1.05rem; color: var(--text); }
+    .js .nav-links { display: none; }
+    .js .nav-links.is-open { display: flex; }
+    .site-header:has(.nav-links.is-open)::before, .nav-open .site-header::before { opacity: 1; background: color-mix(in srgb, var(--bg) 97%, transparent); }
+    .nav-open { overflow: hidden; }
+  }
+
+  /* ---------- HERO em camadas: glow -> anéis SVG -> dotfield -> conteúdo ---------- */
+  .hero {
+    position: relative; isolation: isolate; overflow-x: clip;   /* clip NÃO cria scroll container (não quebra sticky) */
+    min-block-size: 100vh; min-block-size: 100svh;
+    display: grid; align-items: center; padding-block: calc(var(--header-h) + var(--space-l)) var(--space-xl);
+  }
+  .hero__glow {
+    position: absolute; inset: 0; z-index: -3; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 38%, color-mix(in srgb, var(--brand) 38%, transparent), transparent 70%),
+      radial-gradient(ellipse 40% 30% at 85% 90%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 70%);
+  }
+  .hero__rings {
+    position: absolute; z-index: -2; inset-block-start: 38%; inset-inline-start: 50%;
+    inline-size: min(130vw, 62rem); translate: -50% -50%; pointer-events: none; color: var(--brand-text);
+  }
+  .hero__rings circle { fill: none; stroke: currentColor; stroke-width: 1.2; vector-effect: non-scaling-stroke; transform-origin: 400px 400px; opacity: calc(.5 - var(--i) * .08); }
+  .hero__rings .ring { animation: ring-in 1.4s var(--ease-out) both; animation-delay: calc(var(--i) * .14s + .1s); }
+  .hero__rings .ring--dash { stroke-dasharray: 2 10; animation: ring-in 1.4s var(--ease-out) both, ring-spin 90s linear infinite; animation-delay: calc(var(--i) * .14s + .1s), 0s; }
+  @keyframes ring-in { from { opacity: 0; transform: scale(.82); } }
+  @keyframes ring-spin { to { transform: rotate(360deg); } }
+
+  .dot-field {
+    position: absolute; inset: 0; z-index: -1; inline-size: 100%; block-size: 100%; pointer-events: none;
+    color: color-mix(in srgb, var(--text) 26%, transparent);   /* a cor dos pontos vem do CSS (segue o tema) */
+    -webkit-mask-image: radial-gradient(ellipse 66% 58% at 50% 36%, #000 12%, transparent 74%);
+            mask-image: radial-gradient(ellipse 66% 58% at 50% 36%, #000 12%, transparent 74%);
+    opacity: 0; transition: opacity 1s var(--ease-out);
+  }
+  .dot-field.is-ready { opacity: 1; }
+  /* sem JS: grade estática em CSS no lugar do canvas */
+  html:not(.js) .dot-field { display: none; }
+  html:not(.js) .hero { background: radial-gradient(color-mix(in srgb, var(--text) 22%, transparent) 1px, transparent 1px) 0 0 / 22px 22px; }
+
+  .hero__content { text-align: center; display: grid; justify-items: center; gap: var(--space-m); }
+  .hero__content h1 { max-inline-size: 18ch; }
+  .hero__content .lead { max-inline-size: 46ch; }
+  .hero__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs); }
+  @media (max-width: 30em) { .hero__ctas .btn { inline-size: 100%; } }
+
+  /* ---------- CARDS (grid auto-fit + container query) ---------- */
+  .card {
+    display: grid; gap: var(--space-2xs); align-content: start; padding: var(--space-m);
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+    transition: border-color var(--dur), box-shadow var(--dur);   /* hover SEM transform (conflita com .reveal) */
+  }
+  .card:hover { border-color: var(--brand-text); box-shadow: 0 1rem 3rem color-mix(in srgb, var(--brand) 22%, transparent); }
+  .card__icon { inline-size: 2.5rem; block-size: 2.5rem; border-radius: .75rem; display: grid; place-items: center; background: color-mix(in srgb, var(--brand) 22%, transparent); color: var(--brand-text); font-weight: 800; }
+  .card h3 { margin-block-start: var(--space-2xs); }
+  .card p { color: var(--muted); }
+
+  .section-head { display: grid; gap: var(--space-xs); margin-block-end: var(--space-l); max-inline-size: 40rem; }
+  .logos { font-size: var(--step-1); font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+  /* ---------- FAQ (<details>, respostas SEMPRE no DOM) ---------- */
+  .faq { display: grid; gap: var(--space-2xs); max-inline-size: 48rem; }
+  .faq details { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 3.25rem; padding: .5rem var(--space-s); cursor: pointer; font-weight: 600; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-size: 1.5rem; line-height: 1; color: var(--brand-text); transition: transform var(--dur); flex-shrink: 0; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details > p { padding: 0 var(--space-s) var(--space-s); color: var(--muted); }
+
+  /* ---------- FORMULÁRIO ---------- */
+  .form { display: grid; gap: var(--space-s); max-inline-size: 36rem; }
+  .field { display: grid; gap: .35rem; }
+  .field label { font-weight: 600; }
+  .field .hint { font-size: var(--step--1); color: var(--muted); }
+  .field input, .field textarea, .field select {
+    inline-size: 100%; min-block-size: var(--tap); padding: .6rem .9rem; border-radius: .75rem;
+    border: 1px solid color-mix(in srgb, var(--text) 32%, transparent); background: var(--surface);
+  }
+  .field textarea { min-block-size: 8rem; resize: vertical; }
+  .field input:user-invalid, .field textarea:user-invalid { border-color: #e5484d; }
+  .field .error { color: #e5484d; font-size: var(--step--1); min-block-size: 0; }
+  .form-status { padding: var(--space-xs) var(--space-s); border-radius: .75rem; background: color-mix(in srgb, var(--brand) 18%, transparent); }
+  .form-status:empty { display: none; }
+  .check { display: flex; gap: .75rem; align-items: flex-start; }
+  .check input { inline-size: 1.5rem; block-size: 1.5rem; min-block-size: 0; flex-shrink: 0; margin-block-start: .1rem; accent-color: var(--brand); }
+
+  /* ---------- FOOTER ---------- */
+  .site-footer { border-block-start: 1px solid var(--border); padding-block: var(--space-xl); color: var(--muted); }
+  .site-footer a { display: inline-flex; align-items: center; min-block-size: var(--tap); }
+}

@@ -14,6 +14,8 @@
 | `PAINEL_INTERNAL_KEY`, `PAINEL_SESSION_SECRET`, `PAINEL_PROXY_KEY` | chaves internas entre interface, API e você | você não precisa mexer; a interface usa a `PAINEL_PROXY_KEY` |
 | `PAINEL_LOGIN_USER`, `PAINEL_LOGIN_SENHA` | login do painel (usuário `gabriel`) | para testar a interface em produção |
 | `AGENTE_*` | seus limites e cache (`AGENTE_COST_CEILING_USD`, `AGENTE_CACHE_TTL`, ...) | tabela em `docs/ambiente/ENV_E_CHAVES.md` |
+| `GEMINI_API_KEY` | Gemini API (Google AI Studio), nível gratuito: texto, imagem (`gemini-2.5-flash-image`), áudio | `curl -s -H "x-goog-api-key: $GEMINI_API_KEY" https://generativelanguage.googleapis.com/v1beta/models`; o que cada chave custa está em `docs/ambiente/CHAVES_DE_API_POR_SERVICO.md` (nunca compre crédito) |
+| `CURSOR_API_KEY` | Cloud Agents do Cursor (API v1, `https://api.cursor.com`); a mesma chave está com os Grok Bots | consultar: `curl -s -H "Authorization: Bearer $CURSOR_API_KEY" https://api.cursor.com/v1/repositories`; disparar é com o bot da tarefa (método em `FROTA_DO_GROK.md`, seção 8; detalhes em `docs/integracoes/cursor.md`, seção 1b) |
 | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | publicar a interface na Vercel | só existem se o Gabriel já criou o token; se faltar, diga isso |
 
 ## 2. Endereços e identificadores
@@ -38,6 +40,6 @@
 | Supabase (arquivos) | `a2a bucket ...` |
 | Repositório e front-end | ferramentas de repositório (ler); `git` no terminal (clonar, editar, empurrar) |
 | Drive | ferramentas do Drive; `curl` na API do Drive com o token trocado |
-| Outros agentes | `enviar_comando_agente`, `despachar_packet`, `delegar_cursor`, `iniciar_job_colab`; Colab: `ver_jobs_colab` (o Grok opera o Colab e reporta) |
+| Outros agentes | Frota do Grok: `ver_frota`, `falar_com_agente`, `pedir_ao_bot_central` (Grok Machine, Task Giver, VEGA Chat, VEGA Retro), `ver_conversa_com_agente`, `avisar_painel` (método em `FROTA_DO_GROK.md`); ainda valem `despachar_packet`, `delegar_cursor`, `iniciar_job_colab`, `enviar_comando_agente`; Colab: `ver_jobs_colab` |
 | Painel e infra | Fly: `flyctl`; Vercel: `vercel` com token; banco: `supabase db push` |
 | Custos e conexões | ferramentas de uso e de conexões; tela Conexões (checagem e validade das chaves) |

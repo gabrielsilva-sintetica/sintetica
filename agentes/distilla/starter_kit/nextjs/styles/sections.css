@@ -1,0 +1,125 @@
+/* ==========================================================================
+   sections.css — estilos das seções (components/sections/*), em @layer components.
+   Convenção: classe curta por bloco (.hero, .stat, .card, .faq, .site-footer) + modificadores --x.
+   ========================================================================== */
+@layer components {
+  .eyebrow {
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: var(--step--1);
+  }
+  .lead {
+    font-size: var(--step-1);
+    color: var(--muted);
+    max-inline-size: var(--measure);
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  /* Hero: min-height em svh/dvh (nunca 100vh puro), padding-top compensa o header fixo */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    min-block-size: 100vh;
+    min-block-size: 100svh;
+    display: grid;
+    align-items: center;
+    padding-block: calc(var(--header-h) + var(--space-l)) var(--space-xl);
+    background: radial-gradient(60rem 30rem at 50% -10%, var(--accent-soft), transparent 70%);
+  }
+  .hero__content {
+    position: relative;
+    --space: var(--space-m);
+  }
+
+  .section__head {
+    --space: var(--space-xs);
+  }
+  .section--accent {
+    background: var(--bg-alt);
+    border-block: 1px solid var(--border);
+  }
+
+  .stat {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: var(--space-xs);
+    border-top: 2px solid var(--accent);
+  }
+  .stat__value {
+    font-size: var(--step-4);
+    line-height: 1;
+  }
+  .stat__label {
+    color: var(--muted);
+  }
+
+  /* Card responde ao PAI (container query), não à tela */
+  .card-wrap {
+    container: card / inline-size;
+  }
+  .card {
+    display: grid;
+    gap: var(--space-2xs);
+    align-content: start;
+    padding: var(--space-m);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-alt);
+  }
+  .card p {
+    color: var(--muted);
+  }
+  .steps {
+    margin-block-start: var(--space-xl);
+  }
+
+  .faq {
+    display: grid;
+    gap: var(--space-2xs);
+    max-inline-size: var(--measure);
+  }
+  .faq details {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0 var(--space-s);
+  }
+  .faq summary {
+    min-block-size: 2.75rem;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .faq details p {
+    padding-block-end: var(--space-s);
+    color: var(--muted);
+  }
+
+  .site-footer {
+    padding-block: var(--space-l);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+  .footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-m);
+  }
+  .footer__links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+  }
+}

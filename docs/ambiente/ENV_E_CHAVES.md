@@ -23,6 +23,7 @@ Estados atualizados no merge da onda A: `ativa` = algum código já lê (API, ag
 | `PAINEL_ROTINAS` | opcional (não definida = ligado) | `fly secrets` ou env local | `painel-api` (agendador das rotinas do Vega; `off` desliga) | — |
 | `PAINEL_API_URL` | ativa | env da Vercel (sensível) | rotas do Next.js (BFF) | — |
 | `PAINEL_PROXY_KEY` | ativa | env da Vercel (sensível) | rotas do Next.js (BFF) | — |
+| `GEMINI_API_KEY` | ativa (camada gratuita, criada pelo Gabriel em 2026-10-29) | `~/.sintetica/painel-prod.env` · env da Vercel (production e preview, criptografada; posta pela API da Vercel em 2026-10-29) | rota `app/api/voz/transcrever` (BFF): transcreve a voz do Gabriel para o Vega onde o navegador não reconhece fala | — (sem compra de crédito: regra do Gabriel, 2026-10-29) |
 | `SUPABASE_PROJECT_REF` | planejada | só na máquina de quem faz deploy | Supabase CLI (migrations) | — |
 | `SUPABASE_ACCESS_TOKEN` | planejada | só na máquina de quem faz deploy | Supabase CLI (migrations) | — |
 | `GOOGLE_DRIVE_CLIENT_ID` | ativa (F3) | `.env.local` (dev) · `fly secrets` | `crates/conector-drive`, `painel-api` (rotas `/v1/interno/drive/*`, verificação de conexão) | — |
@@ -57,7 +58,7 @@ Linhas do Supabase vindas da branch A2 (projeto `sintetica-painel`, São Paulo, 
 | `A2A_SUPABASE_URL` / `A2A_SUPABASE_KEY` | ativas no `.env.local` da A2; **planejadas** no computador do Grok | `.env.local` da A2 e, depois, o ambiente do computador do Grok Bot (a chave é a `service_role` do projeto; o Gabriel copia do painel do Supabase) | CLI `a2a`; `supabase/tests/rest_remoto.sh` | Grok escreve e lê por funções (RPC) |
 
 - A chave de serviço só executa as funções do contrato `01b`; não tem permissão nas tabelas do `painel`. Se o computador do Grok for comprometido: trocar a chave no painel do Supabase, atualizar `A2A_SUPABASE_KEY` e registrar a troca em `a2a/api-claude/REGISTRO_DE_CHAVES.md`.
-- O inventário completo (para que serve cada chave, onde obter e trocar) está em `docs/integracoes/supabase.md`, seção "Chaves e segredos". Hoje o Vault está vazio.
+- O inventário completo (para que serve cada chave, onde obter e trocar) está em `docs/integracoes/supabase.md`, seção "Chaves e segredos". Em 2026-10-29 o Vault guarda `github_sintetica_recovery_codes` (códigos de recuperação do 2FA do GitHub `gabrielsilva-sintetica`; cópia local em `~/.sintetica/`).
 
 ### A3 — API (`services/painel-api`, `crates/*`)
 Variáveis lidas por `services/painel-api` (`src/config.rs`). As quatro do contrato 08 que ela lê passaram a `ativas` na tabela acima.
@@ -94,7 +95,7 @@ Variáveis lidas por `services/agente` (`src/config.ts`; molde em `services/agen
 | `AGENTE_PORT` | ativa | env do serviço (padrão 8081) | `services/agente` | porta do servidor de chat |
 | `AGENTE_COST_CEILING_USD` | ativa | env do serviço (**padrão 20**) | `services/agente` | teto de custo por conversa, em US$ |
 | `AGENTE_MAX_TOOL_ROUNDS` | ativa | env do serviço (**padrão 40, máximo 60**) | `services/agente` | voltas de ferramenta por mensagem |
-| `AGENTE_CACHE_TTL` | ativa | env do serviço (`5m` ou `1h`; padrão `5m`) | `services/agente` | duração do cache de prompt |
+| `AGENTE_CACHE_TTL` | ativa | env do serviço (`5m` ou `1h`; padrão `1h` desde 31/10) | `services/agente` | duração do cache de prompt |
 | `AGENTE_BASE_FILE` | ativa | env do serviço (padrão `base/BASE.txt`) | `services/agente` | arquivo da BASE cacheável (gerado por `npm run base:build`) |
 | `AGENTE_REPOS_PERMITIDOS` | ativa | env do serviço (**padrão `*`**) | `services/agente` | só escolhe o repositório padrão quando a chamada não diz qual; **não recusa** (quem limita, se houver lista, é a `painel-api` por `PAINEL_REPOS_PERMITIDOS`) |
 | `AGENTE_LOG_LEVEL` | ativa | env do serviço (padrão `info`) | `services/agente` | nível de log |
@@ -141,6 +142,17 @@ Valores só em `~/.sintetica/painel-prod.env` (computador do Gabriel) e nos segr
 | `AGENTE_MAX_TOOL_ROUNDS` / `AGENTE_COST_CEILING_USD` | ativas (40 / 20 no Fly) | `infra/fly.toml` | `services/agente` | voltas de ferramenta por mensagem e teto de custo por conversa |
 | `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` | ativas no Fly | `fly secrets` | CLI `a2a` dentro da máquina | o agente conversa com o Supabase pela mesma porta do Grok |
 
+### D1 — frota do Grok e Cursor Cloud (2026-10-29)
+| Nome | Onde | Para quê |
+|---|---|---|
+| `CURSOR_API_KEY` | `~/.sintetica/painel-prod.env`; Fly `sintetica-painel` (segredo); `agentes/grokbot/.env.grok` e `.env.<slug>` da frota (fora do Git) | Cloud Agents do Cursor (API v1) e checagem da conexão `cursor` em Conexões. Chave `sintetica-painel-cloud-agents`, tipo Cursor, sem expiração |
+| `CURSOR_AUTH_TOKEN` | máquina do Grok (ambiente do terminal, criada pelo `origin auth login` em 2026-10-30) | Sessão da CLI `origin` (Origin, codebase `sintetica`). Atrapalha o `agent` do Cursor: rodar com `env -u CURSOR_AUTH_TOKEN` |
+| `CURSOR_API_URL` | opcional (padrão `https://api.cursor.com`) | base da API do Cursor |
+| `GEMINI_API_KEY` | `~/.sintetica/painel-prod.env`; Fly (segredo, staged; `deploy.sh` importa); `.env` do Grok | Gemini API do Google AI Studio, nível gratuito (sem faturamento). Detalhes em `CHAVES_DE_API_POR_SERVICO.md` |
+| `GEMINI_RADIO_MODELOS` / `GEMINI_RADIO_VOZ` / `GEMINI_API_URL` | opcionais no Fly (padrões no código: `gemini-3.5-flash-lite,gemini-3.5-flash`, `gemini-2.5-flash-preview-tts`, `https://generativelanguage.googleapis.com`) | rádio da galáxia (`painel-api`, `src/radio.rs`): modelos de texto e voz do nível gratuito; `GEMINI_API_URL` só muda nos testes. Contrato em `docs/integracoes/painel-radio.md` |
+| `OPENAI_API_KEY` | `~/.sintetica/painel-prod.env`; Fly (segredo, staged; `deploy.sh` importa); `.env` do Grok | OpenAI API, pré-paga, **sem crédito**: só funciona quando o Gabriel adicionar crédito |
+| `A2A_AGENT_SLUG` | `.env.<slug>` de cada Grok Bot | slug próprio de cada bot da frota: `grok-machine`, `grok-task-giver`, `grok-vega-chat`, `grok-vega-retro`; os bots de tarefa recebem o deles do Task Giver |
+
 ### B11 — geração de mídia (contrato 11)
 Navegador primeiro (decisão do Gabriel, 2026-10-28): as rotas de API saem mais caras e com menos limite que a assinatura, então ficam só documentadas, sem script e sem chave.
 
@@ -152,3 +164,9 @@ Navegador primeiro (decisão do Gabriel, 2026-10-28): as rotas de API saem mais 
 
 ## Configurações que não são variáveis
 Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seção 3.
+
+### C3 — WhatsApp dos sócios (2026-10-30)
+| Nome | Onde | Para quê |
+|---|---|---|
+| `WHATSAPP_INGEST_KEY` | `~/.sintetica/painel-prod.env` (gerada em 2026-10-30); Fly `sintetica-painel` (segredo; `deploy.sh` importa) | chave da ingestão ao vivo `POST /v1/ingest/whatsapp/{periskope,zombee,webhook}` (cabeçalho `x-painel-ingest-key`, `Authorization: Bearer` ou `?key=`). Sem custo. A Periskope em si é paga: contratar é decisão do Gabriel |
+| `GEMINI_API_KEY` | (já existia) | também resume as conversas importadas e gera o embedding do resumo na memória (nível gratuito) |

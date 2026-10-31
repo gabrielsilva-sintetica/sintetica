@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useState } from 'react';
-import { Card } from '@painel/ui';
+import { Card, Seletor } from '@painel/ui';
 import { VegaLifeBar, VegaMarca } from '@painel/vega';
 import estilos from './custos.module.css';
 import {
@@ -91,21 +91,25 @@ export function BarraDeVidaDoCusto({ gastoUsd, dias }: { gastoUsd: number; dias:
 
         <label className={estilos.vidaCampo}>
           <span>O limite vale</span>
-          <select value={pref.escopo} onChange={(e) => mudar({ escopo: e.target.value as EscopoDoLimite })}>
-            <option value="dia">por dia</option>
-            <option value="periodo">para o período mostrado</option>
-          </select>
+          <Seletor
+            variante="filtro"
+            valor={pref.escopo}
+            opcoes={[
+              { valor: 'dia', rotulo: 'por dia' },
+              { valor: 'periodo', rotulo: 'para o período mostrado' },
+            ]}
+            aoMudar={(v) => mudar({ escopo: v as EscopoDoLimite })}
+          />
         </label>
 
         <label className={estilos.vidaCampo}>
           <span>Aparecer a partir de</span>
-          <select value={pref.aPartirDe} onChange={(e) => mudar({ aPartirDe: Number(e.target.value) })}>
-            {OPCOES_A_PARTIR_DE.map((o) => (
-              <option key={o} value={o}>
-                {o === 0 ? 'sempre' : `${o}% do limite`}
-              </option>
-            ))}
-          </select>
+          <Seletor
+            variante="filtro"
+            valor={String(pref.aPartirDe)}
+            opcoes={OPCOES_A_PARTIR_DE.map((o) => ({ valor: String(o), rotulo: o === 0 ? 'sempre' : `${o}% do limite` }))}
+            aoMudar={(v) => mudar({ aPartirDe: Number(v) })}
+          />
         </label>
       </div>
       <p className="s-legenda">Você escolhe se ela aparece, o limite e a partir de quando ela surge. Vale só neste navegador.</p>

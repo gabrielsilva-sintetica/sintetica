@@ -63,7 +63,7 @@ create table painel.agents (
   updated_at    timestamptz not null default now()
 );
 
-create table painel.ai_accounts (                      -- NUNCA credenciais; só rótulo e estado
+create table painel.ai_accounts (                      -- rótulo e estado; o acesso fica em painel.acessos (cofre)
   id               uuid primary key default gen_random_uuid(),
   provider         text not null check (provider in ('claude','antigravity','gpt','cursor','grok','colab')),
   label            text not null unique,               -- ex.: claude-max-1, claude-max-2
@@ -226,7 +226,7 @@ create table painel.connections (
   name              text not null,
   base_url          text,
   doc_path          text,                                -- MD da conexão no repositório (regra: toda conexão tem MD)
-  secret_name       text,                                -- nome no Vault; NUNCA o valor
+  secret_name       text,                                -- nome no Vault (o valor fica no Vault)
   status            text not null default 'unknown' check (status in ('unknown','ok','degraded','down')),
   last_check_at     timestamptz,
   last_check_result jsonb,

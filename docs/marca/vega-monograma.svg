@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="177 170 900 900" fill="none" stroke-linecap="round">
+  <!-- Monograma do Vega (geometria oficial de packages/vega/src/geometria-marca.ts): barra, duas pernas e haste -->
+  <g stroke="#F4F3F0" stroke-width="56">
+    <line x1="403" y1="394" x2="850" y2="394"/>
+    <line x1="573.2" y1="466.7" x2="374.8" y2="840.3"/>
+    <line x1="680.1" y1="467.1" x2="879.9" y2="839.9"/>
+    <line x1="627" y1="568" x2="627" y2="846"/>
+  </g>
+</svg>

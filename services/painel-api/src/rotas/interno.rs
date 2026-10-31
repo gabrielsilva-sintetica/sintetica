@@ -51,6 +51,22 @@ pub fn rotas() -> Router<AppState> {
         .merge(super::interno_drive::rotas())
         // Clientes, CRM e rotinas (C2)
         .merge(super::clientes::rotas_internas())
+        // Área Proposta do CRM (C4): a versão com o contexto e a entrega do .docx
+        .merge(super::propostas::rotas_internas())
+        // Edwin: ver o pedido, gravar os blocos e as etapas
+        .merge(super::edwin::rotas_internas())
+        // Fila painel -> VPS (pedido do agente e porta do executor)
+        .merge(super::vps::rotas_internas())
+        // WhatsApp dos sócios (C3): conversas, busca, métricas e o pacote do comercial
+        .merge(super::whatsapp::rotas_internas())
+        // Frota do Grok (D1): bots, agentes hospedados, conversa com agentes e avisos do painel
+        .merge(super::frota::rotas_internas())
+        // Métricas de velocidade (tarefas, execuções, packets, demandas)
+        .merge(super::metricas::rotas_internas())
+        // Central de Comando (camadas, latência, fila, custo e cache, rotinas, cotas, pulsos)
+        .merge(super::central::rotas_internas())
+        // Rádio da galáxia
+        .merge(super::radio::rotas_internas())
 }
 
 // ---------------------------------------------------------------- credencial
@@ -406,7 +422,7 @@ async fn ler_agents(
 }
 
 async fn ler_accounts(State(state): State<AppState>, _s: Sessao) -> Result<Json<Value>, AppError> {
-    // Nunca credenciais: a tabela só tem rótulo e estado.
+    // Rótulo e estado; o acesso de cada conta fica no cofre (`painel.acessos`).
     let v: Value = sqlx::query_scalar(
         r#"
         SELECT coalesce(jsonb_agg(jsonb_build_object(

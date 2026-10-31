@@ -8,8 +8,10 @@ Este diretório contém os módulos de domínio de negócio e interface da aplic
 - `agentes/` — Monitoramento de batimento dos agentes, status de auditoria e rodízio de contas de IA (T3).
 - `execucoes/` — Fluxo de eventos em tempo real (SSE), detalhamento de progresso e achados de auditoria (T4).
 - `comando/` — Dados da home: agentes, execuções ativas, confirmações e custo do dia.
+  (Central de Comando, `/comando`: hierarquia por camada, eficiência e velocidade, tarefas recorrentes; ver `comando/README.md`.)
 - `colab/`, `continuidade/`, `conexoes/`, `custos/` — Telas de operação (B3): jobs do Colab, documentos de continuidade e rascunho de packet, saúde das conexões e custos de LLM.
 - `clientes/` — Seção Clientes (C2): Carteira, página do Cliente, CRM com esteira de 5 etapas e rotinas do Vega.
+- `edwin/` — O Edwin, gravador de bordo: página `/edwin` (gravação de até 1 h em partes, texto e anexos), viagens até o Diretor, blocos de ação, Edwin flutuante e atalhos.
 
 ## Regras
 - Identificadores e dados em inglês `snake_case`.

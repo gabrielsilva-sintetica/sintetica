@@ -21,6 +21,8 @@ WORKDIR /repo/services/agente
 COPY services/agente/tsconfig.json services/agente/tsconfig.build.json ./
 COPY services/agente/src ./src
 COPY services/agente/scripts ./scripts
+# C4: o gerador dos documentos comerciais e importado por src/tools/propostas.ts (tipos e compilacao)
+COPY services/agente/propostas ./propostas
 RUN npm run build && npm run base:build
 
 FROM node:24-slim AS runtime
@@ -33,6 +35,8 @@ COPY packages/ui/package.json ./packages/ui/
 COPY services/agente/package.json ./services/agente/
 RUN npm ci --omit=dev --workspace=services/agente && npm cache clean --force
 COPY --from=build /repo/services/agente/dist ./services/agente/dist
+# C4: gerador dos documentos comerciais (modelos, imagens da marca e fontes OFL) usado por gerar_proposta
+COPY services/agente/propostas ./services/agente/propostas
 COPY --from=build /repo/services/agente/base/BASE.txt ./services/agente/base/BASE.txt
 WORKDIR /app/services/agente
 # Segredos (ANTHROPIC_API_KEY, PAINEL_INTERNAL_KEY) entram só por `fly secrets`; nada é gravado na imagem.

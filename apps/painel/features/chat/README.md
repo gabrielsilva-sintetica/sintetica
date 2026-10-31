@@ -13,11 +13,14 @@ O chat fala com a `painel-api` pelo BFF (`/api/chat/*`). Sem API, mostra erro co
 | `lib/eventos.ts` | eventos do contrato (`layer`, `text_delta`, `tool_call`, `tool_result`, `confirmation_request`, `usage`, `done`, `error`, mais `action` do clique) e o reducer puro do turno |
 | `lib/turno.ts` | `executarTurno`: abre o SSE e classifica o fim (concluído, queda, abortado, falha HTTP); `servidorJaGravou` decide quando a retomada pode confiar no servidor |
 | `lib/chat-api.ts` | chamadas a `/api/chat/*` (conversas, histórico, POST SSE de mensagem e de approve/reject) e `GET packets/{code}` para a gaveta |
+| `lib/anexos.ts` | anexos e opções da mensagem: sobe o arquivo direto no Storage pela URL assinada (`POST /api/chat/anexos`, depois PUT com progresso), opções Web, Código e esforço (lembradas no navegador), leitura dos anexos gravados |
+| `components/AnexosDoCampo.tsx` | hook `useAnexosDoCampo`, colar, arrastar e os chips com progresso; usado pelo `ChatComposer` e pelo Vega flutuante |
 | `lib/safe-markdown.tsx` | markdown sem HTML bruto (texto de agente continua texto) |
 | `components/` | peças visuais (`ConfirmationCard`, `ChatMessage*`, `ChatThreadList`, `AgentActivityPanel`, `RoutingGraph`, `ToolExecutionTimeline`, `UsageChip`, `ChatErrorState`, `ChatAviso`...) |
 | `demo/` | **só demonstração**: `ChatDemo.tsx`, `demo-scenarios.ts` (conversas de exemplo), `roteiro-de-demonstracao.ts` (cenários roteirizados) |
 
 ## Conexões
+- Anexos: `POST /api/chat/anexos` (URL assinada) e PUT direto no Storage do Supabase (bucket público `anexos-vega`, até 50 MB por arquivo, 20 por mensagem); o arquivo nunca passa pela Vercel.
 - Lê: `/api/chat/threads`, `/api/chat/threads/{id}`, `POST /api/chat/threads/{id}/messages` (SSE), `POST /api/chat/actions/{id}/approve|reject` (SSE: evento `action` + continuação), `/api/packets/{code}`. Todas passam por `app/api/[...path]/route.ts` → `lib/bff/proxy.ts`.
 - Usa: `lib/http.ts` (`ApiError`), `lib/use-demo.ts` (`useEmDemonstracao`), `lib/mock-flag.ts`.
 - Testes: `tests/unit/chat-*.test.ts(x)` (parser, reducer, retomada) e `tests/e2e/chat-real.spec.ts` (pilha real).

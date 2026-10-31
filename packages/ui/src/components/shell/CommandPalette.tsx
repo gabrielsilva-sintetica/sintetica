@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '../../lib/cn';
-import { NAV_ITEMS, NAV_SECTIONS } from '../../lib/nav';
+import { NAV_ITEMS, NAV_SECTIONS, itemVisivel, type PerfilDoMenu } from '../../lib/nav';
 import { Badge } from '../primitives/Badge';
 
 export interface CommandItem {
@@ -37,6 +37,8 @@ export interface CommandPaletteProps {
   onClose: () => void;
   onNavigate?: (href: string) => void;
   triggerRef?: React.RefObject<HTMLElement | null>;
+  /** Só as telas que o perfil vê. */
+  perfil?: PerfilDoMenu | null;
 }
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
@@ -44,6 +46,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onClose,
   onNavigate,
   triggerRef,
+  perfil,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -114,7 +117,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   if (!isOpen) return null;
 
   // Monta lista de comandos combinando rotas e comandos customizados
-  const navCommands: CommandItem[] = NAV_ITEMS.map((item) => ({
+  const navCommands: CommandItem[] = NAV_ITEMS.filter((item) => itemVisivel(item, perfil)).map((item) => ({
     id: `nav-${item.id}`,
     // o nome da seção entra no rótulo: "Clientes › CRM" (e a busca por "clientes" acha as duas subpáginas)
     label: item.section === 'inicio' ? item.label : `${NAV_SECTIONS.find((s) => s.id === item.section)?.label ?? ''} › ${item.label}`,
@@ -128,7 +131,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       item.id === 'projetos' ? 'g p' :
       item.id === 'agentes' ? 'g a' :
       item.id === 'execucoes' ? 'g e' :
-      item.id === 'colab' ? 'g o' :
+      item.id === 'vms' ? 'g o' :
+      item.id === 'workers' ? 'g w' :
       item.id === 'continuidade' ? 'g m' :
       item.id === 'conexoes' ? 'g x' :
       item.id === 'custos' ? 'g u' :

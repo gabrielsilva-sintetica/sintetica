@@ -1,0 +1,13 @@
+{
+  "name": "@sintetica/executor-vps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Executor da VPS: reivindica pedidos da fila do painel e roda Claude Code (claude -p, assinatura) para Edwin, Distilla e o diagnóstico do Spider",
+  "type": "module",
+  "bin": { "executor-vps": "bin/executor.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node bin/executor.mjs rodar",
+    "test": "node --test"
+  }
+}

@@ -156,3 +156,28 @@ export function espessuraOptica(tamanhoPx: number): number {
   if (tamanhoPx <= 96) return 42;
   return 42;
 }
+
+/**
+ * O rosto do Vega (máscara: contorno, fendas dos olhos e o corte lilás) no mesmo quadro do monograma, para a marca se
+ * transformar de Sintetica em Vega sem trocar de desenho: a máscara de 120 × 120 (docs/marca/vega-mascara.svg) entra
+ * em escala 7,5 a partir de (177, 170). A barra de cima vira o olho esquerdo, a perna esquerda o direito, a perna
+ * direita o corte (já quase no ângulo dele) e a haste desce ao queixo e some enquanto o contorno se desenha.
+ */
+export const POSES_ROSTO: Record<SegmentId, Pose> = {
+  top: { cx: 529.5, cy: 563.75, angle: 5.71, len: 75.4 },
+  'mid-left': { cx: 724.5, cy: 563.75, angle: 174.29, len: 75.4 },
+  'mid-right': { cx: 702, cy: 560, angle: 63.43, len: 268.3 },
+  'low-left': { cx: 627, cy: 935, angle: 90, len: 0 },
+  'low-right': { cx: 627, cy: 935, angle: 90, len: 0 },
+};
+
+/** O rosto no erro: os olhos caem e o corte escorrega. */
+export const POSES_ROSTO_ERRO: Record<SegmentId, Pose> = {
+  ...POSES_ROSTO,
+  top: { cx: 529.5, cy: 575, angle: 22, len: 75.4 },
+  'mid-left': { cx: 724.5, cy: 575, angle: 158, len: 75.4 },
+  'mid-right': { cx: 690, cy: 610, angle: 78, len: 250 },
+};
+
+/** O contorno da máscara no quadro do monograma (começa no alto, para se desenhar de cima). */
+export const CONTORNO_DO_ROSTO = 'M 627 305 C 807 305 867 485 867 620 C 867 785 747 905 627 935 C 507 905 387 785 387 620 C 387 485 447 305 627 305 Z';

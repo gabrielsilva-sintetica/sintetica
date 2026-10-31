@@ -7,9 +7,16 @@ pub mod db;
 pub mod drive;
 pub mod erro;
 pub mod openapi;
+pub mod radio;
 pub mod rotas;
 pub mod rotinas;
+pub mod receita;
+pub mod sensor;
+pub mod spider;
 pub mod stream;
+pub mod sugestoes;
+pub mod usuarios;
+pub mod whatsapp;
 
 use sqlx::PgPool;
 use std::sync::Arc;

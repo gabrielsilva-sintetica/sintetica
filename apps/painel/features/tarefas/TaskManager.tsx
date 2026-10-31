@@ -6,7 +6,7 @@ import { KanbanBoard } from './KanbanBoard';
 import { TaskDenseList } from './TaskDenseList';
 import { TaskTimeline } from './TaskTimeline';
 import { TaskDetailModal } from './TaskDetailModal';
-import { Button, FilterBar, Skeleton } from '@painel/ui';
+import { Button, FilterBar, Seletor, Skeleton } from '@painel/ui';
 import type { ActiveFilter } from '@painel/ui';
 import { VegaGrade } from '@painel/vega';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
@@ -100,33 +100,21 @@ export const TaskManager: React.FC = () => {
           />
         </label>
 
-        <select
-          className="s-seletor"
-          value={selectedProject}
-          onChange={(e) => setSelectedProject(e.target.value)}
-          aria-label="Filtrar por projeto"
-        >
-          <option value="all">Todos os projetos</option>
-          {uniqueProjects.map((slug) => (
-            <option key={slug} value={slug}>
-              {slug}
-            </option>
-          ))}
-        </select>
+        <Seletor
+          variante="filtro"
+          valor={selectedProject}
+          opcoes={[{ valor: 'all', rotulo: 'Todos os projetos' }, ...uniqueProjects.map((x) => ({ valor: x, rotulo: x }))]}
+          aoMudar={setSelectedProject}
+          rotulo="Filtrar por projeto"
+        />
 
-        <select
-          className="s-seletor"
-          value={selectedAgent}
-          onChange={(e) => setSelectedAgent(e.target.value)}
-          aria-label="Filtrar por agente"
-        >
-          <option value="all">Todos os agentes</option>
-          {uniqueAgents.map((slug) => (
-            <option key={slug} value={slug}>
-              {slug}
-            </option>
-          ))}
-        </select>
+        <Seletor
+          variante="filtro"
+          valor={selectedAgent}
+          opcoes={[{ valor: 'all', rotulo: 'Todos os agentes' }, ...uniqueAgents.map((x) => ({ valor: x, rotulo: x }))]}
+          aoMudar={setSelectedAgent}
+          rotulo="Filtrar por agente"
+        />
 
         <div className="s-segmento" role="group" aria-label="Modo de visualização">
           <button type="button" onClick={() => setViewMode('kanban')} aria-pressed={viewMode === 'kanban'} aria-label="Visão Kanban">

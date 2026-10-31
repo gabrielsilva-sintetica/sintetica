@@ -14,10 +14,14 @@ import {
   textoOu,
 } from '../../lib/valores';
 import type {
+  AcaoDoVega,
   Atividade,
+  Cadastro,
   Cliente,
   ClienteDetalhe,
   ContagemDeTarefas,
+  DadoDoPorte,
+  Receita,
   Etapa,
   Negocio,
   NegocioDoCrm,
@@ -64,6 +68,56 @@ function negocioResumo(v: Linha): NegocioResumo {
     ticket_kind: escolher<TipoDeTicket>(v.ticket_kind, TICKETS, 'one_off'),
     next_step: texto(v.next_step),
     next_step_at: texto(v.next_step_at),
+    ticket_ref_min_cents: numero(v.ticket_ref_min_cents),
+    ticket_ref_max_cents: numero(v.ticket_ref_max_cents),
+    decision_maker: texto(v.decision_maker),
+  };
+}
+
+function dadoDoPorte(v: unknown): DadoDoPorte | null {
+  if (!ehLinha(v)) return null;
+  const valor = texto(v.value);
+  return valor ? { value: valor, source: texto(v.source) } : null;
+}
+
+export function mapearReceita(v: unknown, consultado_em: unknown): Receita | null {
+  if (!ehLinha(v) || !texto(v.situacao)) return null;
+  const cnae = ehLinha(v.cnae) ? texto(v.cnae.descricao) : '';
+  const capital = typeof v.capital_social === 'number' && Number.isFinite(v.capital_social) ? v.capital_social : null;
+  return {
+    situacao: texto(v.situacao) ?? '',
+    situacao_desde: texto(v.situacao_desde),
+    abertura: texto(v.abertura),
+    natureza_juridica: texto(v.natureza_juridica) ?? '',
+    atividade: cnae ?? '',
+    capital_social: capital,
+    endereco: texto(v.endereco) ?? '',
+    socios: linhas(v.socios)
+      .map((s) => ({ nome: texto(s.nome) ?? '', qualificacao: texto(s.qualificacao) ?? '' }))
+      .filter((s) => s.nome),
+    consultado_em: texto(consultado_em),
+  };
+}
+
+export function mapearCadastro(v: Linha): Cadastro {
+  const porte = ehLinha(v.size) ? v.size : {};
+  const meta = ehLinha(v.metadata) ? v.metadata : {};
+  return {
+    legal_name: texto(v.legal_name),
+    cnpj: texto(v.cnpj),
+    cnpj_duvida: texto(meta.cnpj_duvida),
+    receita: mapearReceita(meta.receita, meta.receita_em),
+    city: texto(v.city),
+    region: texto(v.region),
+    size: { employees: dadoDoPorte(porte.employees), units: dadoDoPorte(porte.units), revenue: dadoDoPorte(porte.revenue) },
+    competitors: linhas(v.competitors)
+      .map((c) => ({ name: textoOu(c.name, textoOu(c.url, '')), url: texto(c.url) }))
+      .filter((c) => c.name),
+    tools: listaDeTexto(v.tools),
+    sources: linhas(v.sources)
+      .map((f) => ({ label: texto(f.label), url: textoOu(f.url, '') }))
+      .filter((f) => f.url),
+    researched_at: texto(v.researched_at),
   };
 }
 
@@ -85,6 +139,7 @@ export function mapearNegocio(v: Linha): Negocio {
 export function mapearCliente(v: Linha): Cliente {
   const ultima = ehLinha(v.last_activity) ? v.last_activity : null;
   return {
+    ...mapearCadastro(v),
     id: textoOu(v.id, ''),
     slug: textoOu(v.slug, ''),
     name: textoOu(v.name, textoOu(v.slug, '(sem nome)')),
@@ -190,9 +245,14 @@ export function mapearCrm(v: unknown): { deals: NegocioDoCrm[] } {
           website: texto(c.website),
           drive_folder_id: texto(c.drive_folder_id),
           vega_synced_at: texto(c.vega_synced_at),
+          city: texto(c.city),
+          region: texto(c.region),
+          tools: listaDeTexto(c.tools),
         },
         open_tasks: numeroOu(d.open_tasks, 0),
         next_task: prox ? { id: textoOu(prox.id, ''), title: textoOu(prox.title, ''), due_at: texto(prox.due_at) } : null,
+        last_activity_at: texto(d.last_activity_at),
+        overdue_tasks: numeroOu(d.overdue_tasks, 0),
       };
     }),
   };
@@ -234,6 +294,73 @@ export function valorDoNegocio(n: { ticket_cents: number | null; ticket_kind: Ti
 
 export function formatarValor(cents: number): string {
   return BRL.format(cents / 100);
+}
+
+/** Ticket de referência (estimativa): "R$ 2.000 a R$ 4.500/mês", um só valor quando a faixa é um ponto, null sem faixa. */
+export function formatarFaixa(min: number | null, max: number | null, tipo: TipoDeTicket = 'one_off'): string | null {
+  if (min === null && max === null) return null;
+  const a = min ?? max!;
+  const b = max ?? min!;
+  const [lo, hi] = a <= b ? [a, b] : [b, a];
+  const sufixo = tipo === 'monthly' ? '/mês' : tipo === 'yearly' ? '/ano' : '';
+  return lo === hi ? `${BRL.format(lo / 100)}${sufixo}` : `${BRL.format(lo / 100)} a ${BRL.format(hi / 100)}${sufixo}`;
+}
+
+/** Potencial estimado do negócio em 12 meses (mensal x 12), mínimo e máximo, para somar a coluna ao lado do combinado. */
+export function potencialDoNegocio(n: {
+  ticket_ref_min_cents: number | null;
+  ticket_ref_max_cents: number | null;
+  ticket_kind: TipoDeTicket;
+}): { min: number; max: number } {
+  const a = n.ticket_ref_min_cents ?? n.ticket_ref_max_cents ?? 0;
+  const b = n.ticket_ref_max_cents ?? n.ticket_ref_min_cents ?? 0;
+  const k = n.ticket_kind === 'monthly' ? 12 : 1;
+  return { min: Math.min(a, b) * k, max: Math.max(a, b) * k };
+}
+
+const BRL_CURTO = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 });
+
+/** Faixa somada em texto curto: "R$ 24–54 mil" (mesma unidade), "R$ 900 mil a R$ 1,2 mi" ou um valor só. */
+export function formatarPotencial(p: { min: number; max: number }): string {
+  const a = BRL_CURTO.format(p.min / 100).replace(/ /g, ' ');
+  const b = BRL_CURTO.format(p.max / 100).replace(/ /g, ' ');
+  if (a === b) return a;
+  const [, va, ua] = /^R\$ ?([\d.,]+) ?(.*)$/.exec(a) ?? [];
+  const [, vb, ub] = /^R\$ ?([\d.,]+) ?(.*)$/.exec(b) ?? [];
+  return va && vb && ua === ub ? `R$ ${va}–${vb}${ub ? ` ${ub}` : ''}` : `${a} a ${b}`;
+}
+
+/** Dias de atraso do próximo passo de um negócio aberto (0 = vence hoje ou ainda não venceu; null = sem prazo). */
+export function diasDeAtraso(n: { next_step_at: string | null; outcome: string }, agora: Date = new Date()): number | null {
+  if (!n.next_step_at || n.outcome !== 'open') return null;
+  const t = new Date(n.next_step_at).getTime();
+  if (!Number.isFinite(t)) return null;
+  const dia = (x: number) => Math.floor((x - 3 * 3600_000) / 86_400_000); // dia no horário de Brasília
+  return Math.max(0, dia(agora.getTime()) - dia(t));
+}
+
+/** Cidades e ferramentas que existem na lista, com a contagem, para os filtros da Carteira e do CRM. */
+export function opcoesDeFiltro(itens: { city: string | null; tools: string[] }[]) {
+  const conta = (valores: string[]) => {
+    const m = new Map<string, { nome: string; n: number }>();
+    for (const v of valores) {
+      const k = v.trim().toLocaleLowerCase('pt-BR');
+      if (!k) continue;
+      const atual = m.get(k);
+      m.set(k, { nome: atual?.nome ?? v.trim(), n: (atual?.n ?? 0) + 1 });
+    }
+    return [...m.values()].sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome, 'pt-BR'));
+  };
+  return {
+    cidades: conta(itens.map((i) => i.city ?? '')),
+    ferramentas: conta(itens.flatMap((i) => i.tools)),
+  };
+}
+
+/** Passa no filtro de cidade e de ferramenta ('' = todas), sem diferenciar maiúsculas. */
+export function passaNoFiltro(i: { city: string | null; tools: string[] }, cidade: string, ferramenta: string): boolean {
+  const igual = (a: string, b: string) => a.trim().toLocaleLowerCase('pt-BR') === b.trim().toLocaleLowerCase('pt-BR');
+  return (!cidade || igual(i.city ?? '', cidade)) && (!ferramenta || i.tools.some((t) => igual(t, ferramenta)));
 }
 
 /** "R$ 15.000" ou "15000,50" -> centavos; vazio -> null. */
@@ -331,8 +458,48 @@ export function vegaAtualizarCliente(slug: string) {
   return apiRequest<{ thread_id: string }>(`clients/${encodeURIComponent(slug)}/vega`, { method: 'POST' });
 }
 
-export function vegaPesquisarNegocio(id: string) {
-  return apiRequest<{ thread_id: string }>(`crm/deals/${encodeURIComponent(id)}/vega`, { method: 'POST' });
+/** Ação do Vega num negócio: abre a conversa "Vega: <ação> <Nome>" no Chat (pesquisa é o padrão de antes). */
+export function vegaPesquisarNegocio(id: string, acao: AcaoDoVega = 'pesquisa') {
+  return apiRequest<{ thread_id: string; acao?: string; title?: string }>(
+    `crm/deals/${encodeURIComponent(id)}/vega?acao=${encodeURIComponent(acao)}`,
+    { method: 'POST' },
+  );
+}
+
+/** As ações do Vega na ordem da gaveta, com o texto do botão e o que cada uma deixa pronto. */
+export const ACOES_DO_VEGA: { id: AcaoDoVega; nome: string; resultado: string }[] = [
+  { id: 'pesquisa', nome: 'Pesquisar', resultado: 'pesquisa com fonte, dores, oferta e próximo passo' },
+  { id: 'follow_up', nome: 'Follow-up', resultado: 'duas versões da próxima mensagem e a tarefa de hoje' },
+  { id: 'reuniao', nome: 'Roteiro de reunião', resultado: 'perguntas, objeções e oferta, salvo no Drive' },
+  { id: 'proposta', nome: 'Proposta', resultado: 'rascunho no Drive no formato das propostas da casa' },
+  { id: 'referencia', nome: 'Ticket de referência', resultado: 'faixa estimada revista com os contratos da casa' },
+  { id: 'decisor', nome: 'Quem decide', resultado: 'mapa de quem decide e influencia, com fonte' },
+];
+
+/** Dias sem nenhuma atividade no cliente do negócio (sem atividade: desde a última troca de etapa). */
+export function diasParado(n: { last_activity_at: string | null; stage_changed_at: string }, agora: Date = new Date()): number {
+  const t = new Date(n.last_activity_at ?? n.stage_changed_at).getTime();
+  return Number.isFinite(t) ? Math.max(0, Math.floor((agora.getTime() - t) / 86_400_000)) : 0;
+}
+
+export type FaixaDoRadar = 'vencidos' | 'parados' | 'sem_decisor' | 'tarefas';
+
+/** Radar do CRM: negócios abertos que pedem ação, em quatro faixas (um negócio pode estar em mais de uma). */
+export function radarDoCrm<T extends {
+  outcome: string;
+  next_step_at: string | null;
+  last_activity_at: string | null;
+  stage_changed_at: string;
+  decision_maker: string | null;
+  overdue_tasks: number;
+}>(deals: T[], agora: Date = new Date()): Record<FaixaDoRadar, T[]> {
+  const abertos = deals.filter((d) => d.outcome === 'open');
+  return {
+    vencidos: abertos.filter((d) => (diasDeAtraso(d, agora) ?? 0) > 0),
+    parados: abertos.filter((d) => diasParado(d, agora) >= 14),
+    sem_decisor: abertos.filter((d) => !d.decision_maker || /a confirmar/i.test(d.decision_maker)),
+    tarefas: abertos.filter((d) => d.overdue_tasks > 0),
+  };
 }
 
 export function rodarRotina(slug: string) {

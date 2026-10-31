@@ -8,6 +8,8 @@ export type ArteDoVazio =
   | 'empty-connections'
   | 'empty-events'
   | 'empty-tasks'
+  | 'empty-vms'
+  | 'empty-workers'
   | 'state-error'
   | 'state-offline';
 

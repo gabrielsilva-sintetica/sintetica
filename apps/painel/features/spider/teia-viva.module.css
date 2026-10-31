@@ -1,0 +1,170 @@
+/* A teia ao vivo: o palco escuro, o canvas de luz, o loop do Grok por baixo, a aranha por cima e o cartão do nó. */
+.palco {
+  position: relative;
+  width: 100%;
+  height: clamp(460px, 58vw, 740px);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+  border: 1px solid var(--spider-a30, rgba(174, 185, 202, 0.3));
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 44%, #111827 0%, #080b13 58%, #04050a 100%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(234, 243, 255, 0.04) inset;
+}
+
+.palco[data-estado='alerta'] {
+  border-color: rgba(248, 113, 113, 0.45);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 60px rgba(248, 113, 113, 0.08) inset;
+}
+
+.palco[data-estado='consertando'] {
+  border-color: rgba(255, 207, 112, 0.5);
+}
+
+.nebulosa {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(52% 44% at 50% 46%, rgba(120, 170, 255, 0.1), transparent 72%),
+    radial-gradient(34% 34% at 18% 82%, rgba(174, 185, 202, 0.07), transparent 70%),
+    radial-gradient(30% 30% at 86% 16%, rgba(174, 185, 202, 0.06), transparent 70%);
+  animation: nebulosa 14s ease-in-out infinite;
+}
+
+.loop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+.loop[data-ok='true'] {
+  opacity: 0.55;
+}
+
+.tela {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  touch-action: pan-y;
+}
+
+.aranha {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 60px;
+  height: 60px;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 0 10px rgba(174, 185, 202, 0.4));
+}
+
+.cartao {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: 250px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--spider-a30, rgba(174, 185, 202, 0.3));
+  background: rgba(7, 9, 15, 0.9);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.cartao[data-acima='true'] {
+  transform: translate(-50%, -100%);
+}
+
+.cartao[data-saude='preso'] {
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.cartao strong {
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--spider-hi, #eaf3ff);
+}
+
+.cartaoCamada {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.cartaoLinha {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted, #8e8e93);
+}
+
+.cartaoDica {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--spider, #aeb9ca);
+}
+
+.lendo {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted, #8e8e93);
+}
+
+.soLeitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+  list-style: none;
+}
+
+@keyframes nebulosa {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+@media (max-width: 640px) {
+  .palco {
+    height: clamp(420px, 120vw, 560px);
+    border-radius: 16px;
+  }
+  .cartao {
+    width: 210px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nebulosa {
+    animation: none;
+  }
+}

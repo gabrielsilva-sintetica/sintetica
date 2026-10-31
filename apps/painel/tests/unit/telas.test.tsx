@@ -11,7 +11,7 @@ import { ColabDashboard } from '../../features/colab/ColabDashboard';
 import { ContinuityDashboard } from '../../features/continuidade/ContinuityDashboard';
 import { ConnectionsDashboard } from '../../features/conexoes/ConnectionsDashboard';
 import { CostDashboard } from '../../features/custos/CostDashboard';
-import CentroDeComandoPage from '../../app/(painel)/page';
+import CentroDeComandoPage from '../../app/(painel)/comando/page';
 import { INITIAL_TASKS } from '../../features/tarefas/fixtures';
 import { INITIAL_PROJECTS } from '../../features/projetos/fixtures';
 import { INITIAL_AGENTS } from '../../features/agentes/fixtures';
@@ -19,7 +19,7 @@ import { INITIAL_EVENTS } from '../../features/execucoes/fixtures';
 import { MOCK_COLAB_JOBS } from '../../features/colab/mock-colab';
 import { MOCK_CONNECTIONS } from '../../features/conexoes/mock-conexoes';
 import { MOCK_CONTINUITY_DOCS } from '../../features/continuidade/mock-continuidade';
-import { MOCK_AGENTS } from '../../lib/mock-data';
+import { MOCK_RUNS } from '../../lib/mock-data';
 import { FakeEventSource } from './helpers/fake-event-source';
 import { type Rota, erroDaApi, instalarApiFalsa, lista, redeCaida } from './helpers/fake-api';
 import {
@@ -173,11 +173,11 @@ const TELAS: Tela[] = [
       { caminho: /^usage\?/, resposta: USO_POR_DIA },
     ],
     vazias: [lista('agents', []), lista('runs', []), lista('commands', []), lista('tasks', []), { caminho: /^usage\?/, resposta: usoVazio }],
-    textoDosDados: 'Agente da API falsa',
-    textoVazio: 'A API respondeu e ainda não há agentes na rede.',
-    textoErro: 'Erro ao carregar o centro de comando',
-    textosDeExemplo: MOCK_AGENTS.map((a) => a.roleName),
-    textoDemo: MOCK_AGENTS[0].roleName,
+    textoDosDados: 'Tarefa da API falsa',
+    textoVazio: 'Nenhum agente está executando agora.',
+    textoErro: 'Erro ao carregar a central de comando',
+    textosDeExemplo: MOCK_RUNS.map((r) => r.taskTitle),
+    textoDemo: MOCK_RUNS[0].taskTitle,
   },
 ];
 

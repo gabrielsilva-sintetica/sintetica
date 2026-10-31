@@ -87,7 +87,10 @@ async fn stream_handler(
         }
     }
 
-    let stream_historico = stream::iter(eventos_historicos.into_iter().map(Ok));
+    // Um comentário logo na abertura: a Vercel (BFF) só repassa os cabeçalhos com o primeiro byte; sem ele, o
+    // navegador ficava "Reconectando" até o primeiro ping (15 s) a cada tela aberta.
+    let abertura = Event::default().comment("conectado");
+    let stream_historico = stream::iter(std::iter::once(abertura).chain(eventos_historicos).map(Ok));
 
     let rx = state.broadcaster.subscribe();
     let stream_ao_vivo = BroadcastStream::new(rx).filter_map(|msg| async move {

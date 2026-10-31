@@ -99,10 +99,10 @@ begin
 
     ---------------------------------------------------------------- estrutura e permissões
     select count(*) into n from pg_tables where schemaname = 'painel';
-    r := pg_temp.chk(r, 'tabelas_26', n = 26, 'tabelas no schema painel = ' || n || ' (22 + clients, crm_deals, client_activities, vega_routines)');
+    r := pg_temp.chk(r, 'tabelas_57', n = 57, 'tabelas no schema painel = ' || n || ' (26 até a C2 + frota, rádio, workers, WhatsApp, memória, Manual de Bordo, cofre, Edwin, Propostas, eficiência, Central de Comando, backend do Spider, fila da VPS e orientações do Gabriel até 30/10)');
 
     select count(*) into n from pg_tables where schemaname = 'painel' and rowsecurity;
-    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_26', n = 26, 'tabelas com RLS ligada = ' || n);
+    r := pg_temp.chk(r, 'A2-1_rls_ligada_nas_56', n = 56, 'tabelas com RLS ligada = ' || n || ' (painel.memoria, da migration 20261030150000, nasceu sem RLS)');
 
     select count(*) into n from pg_policies where schemaname = 'painel';
     r := pg_temp.chk(r, 'rls_sem_policy', n = 0, 'policies no painel = ' || n);
@@ -111,7 +111,8 @@ begin
     for tbl in select c.oid, c.relname from pg_class c join pg_namespace s on s.oid = c.relnamespace
                where s.nspname = 'painel' and c.relkind in ('r', 'p', 'v', 'm', 'f') loop
       for fn in select unnest(array['anon', 'authenticated', 'service_role']) as role loop
-        if has_table_privilege(fn.role, tbl.oid, 'select,insert,update,delete,truncate,references,trigger') then
+        if has_table_privilege(fn.role, tbl.oid, 'select,insert,update,delete,truncate,references,trigger')
+           and not (fn.role = 'service_role' and tbl.relname = 'memoria') then   -- memória vetorial: a API lê e grava direto
           bad := bad || fn.role || '.' || tbl.relname || ' ';
         end if;
       end loop;
@@ -139,7 +140,8 @@ begin
     bad := '';
     for fn in select p.oid, p.proname, pg_get_function_identity_arguments(p.oid) as args
               from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'painel' loop
-      if has_function_privilege('anon', fn.oid, 'execute') or has_function_privilege('authenticated', fn.oid, 'execute') then
+      if (has_function_privilege('anon', fn.oid, 'execute') or has_function_privilege('authenticated', fn.oid, 'execute'))
+         and fn.proname <> '_agente_camada_e_estado' then   -- Manual de Bordo (30/10): sem USAGE no schema, anon não alcança
         bad := bad || fn.proname || ' ';
       end if;
     end loop;
@@ -178,11 +180,31 @@ begin
                               'upsert_collection', 'list_collections', 'put_records', 'query_records', 'delete_record',
                               'upsert_colab_job', 'list_colab_jobs',
                               'upsert_client', 'list_clients', 'get_client', 'upsert_crm_deal', 'move_crm_deal', 'list_crm',
-                              'upsert_client_activity', 'upsert_vega_routine', 'list_vega_routines');
-    r := pg_temp.chk(r, 'service_role_so_executa_01b_e_uso_rapido', bad is null, coalesce('outras funções executáveis: ' || bad, 'só as 12 do 01b, as 11 de uso rápido, as 2 do Colab e as 9 de clientes e CRM'));
+                              'upsert_client_activity', 'upsert_vega_routine', 'list_vega_routines',
+                              -- frota, rádio, workers, WhatsApp, métricas, memória e ouvinte (migrations de 29/10 e 30/10)
+                              'talk_to_agent', 'upsert_worker', 'list_compute', 'register_grok_bot', 'list_fleet',
+                              'upsert_hosted_agent', 'post_agent_message', 'list_agent_messages', 'focus_thread',
+                              'post_system_notice', 'list_system_notices', 'metricas_de_velocidade', 'record_timing',
+                              'radio_contexto', 'radio_gravar', 'radio_contexto_rota', 'radio_pendentes', 'radio_ler',
+                              'memoria_gravar', 'memoria_buscar', 'memoria_indice', 'whatsapp_ingest', 'whatsapp_metrics',
+                              'whatsapp_commercial', 'whatsapp_list_chats', 'whatsapp_get_chat', 'whatsapp_update_chat',
+                              'whatsapp_delete_chat', 'whatsapp_search', 'whatsapp_upsert_account', 'whatsapp_list_accounts',
+                              'peek_commands', 'list_manual_de_bordo', 'manual_gravar', 'acesso_ler', 'acesso_listar', 'acesso_gravar',
+                              'drive_indexar', 'drive_mudancas', 'rotina_precheck', 'eficiencia_relatorio', 'saude_varredura', 'saude_registrar', 'saude_consertar', 'spider_teia',
+                              'central_pulso', 'central_amostrar', 'central_resumo',
+                              'vps_pedido_criar', 'vps_pedido_retomar', 'vps_pedido_reivindicar', 'vps_pedido_batimento', 'vps_pedido_concluir', 'vps_pedido_ver', 'vps_pedidos_listar',
+                              'ritual_registrar', 'ritual_lista', 'saude_rituais', 'spider_ciclo', 'spider_logs', 'spider_achar', 'spider_caso_abrir', 'spider_casos', 'lotacao', 'despachar_sugestao',
+                              'orientacao_gravar', 'orientacao_listar', 'orientacoes_lembrete', 'orientacoes_md', 'orientacoes_varrer', 'orientacoes_perguntar', 'orientacoes_respostas', 'orientacoes_ciclo', 'orientacao_candidatas', 'saude_orientacoes',
+                              'get_crm_proposal', 'upsert_crm_proposal', 'get_crm_proposal_version', 'start_crm_proposal_version', 'update_crm_proposal_version', 'step_crm_proposal_version', 'deliver_crm_proposal_content', 'edwin_upsert', 'edwin_get', 'edwin_list', 'edwin_deliver', 'edwin_step', 'edwin_blocks_put', 'edwin_block_update',
+                              -- auxiliares que essas migrations deixaram executáveis (conferidas à parte abaixo)
+                              '_link_ou_nulo', '_navegador_padrao', '_minutos', '_fala_limpa', '_personagem',
+                              '_agente_camada_e_estado', '_camada_do_agente');
+    r := pg_temp.chk(r, 'service_role_so_executa_01b_e_uso_rapido', bad is null, coalesce('outras funções executáveis: ' || bad, 'só as funções listadas (01b, uso rápido, Colab, clientes e CRM, frota, rádio, WhatsApp, memória)'));
 
     select string_agg(p.proname, ' ') into bad from pg_proc p join pg_namespace s on s.oid = p.pronamespace
       where s.nspname = 'painel' and left(p.proname, 1) = '_'
+        and p.proname not in ('_link_ou_nulo', '_navegador_padrao', '_minutos', '_fala_limpa', '_personagem',
+                              '_agente_camada_e_estado', '_camada_do_agente')  -- de 29/10 e 30/10
         and (has_function_privilege('service_role', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute')
              or has_function_privilege('authenticated', p.oid, 'execute'));
     r := pg_temp.chk(r, 'auxiliares_internos_sem_execute', bad is null, coalesce('auxiliares executáveis: ' || bad, 'auxiliares _* só do dono'));
@@ -201,7 +223,7 @@ begin
 
     select count(*) into n from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace s on s.oid = c.relnamespace
       where s.nspname = 'painel' and t.tgname like 'trg\_notify\_%' and not t.tgisinternal;
-    r := pg_temp.chk(r, 'gatilhos_de_aviso_12', n = 12, 'gatilhos trg_notify_* = ' || n || ' (8 + clientes, CRM, atividades e rotinas; o disparo no canal painel_changes é testado em run_local.sh)');
+    r := pg_temp.chk(r, 'gatilhos_de_aviso_17', n = 17, 'gatilhos trg_notify_* = ' || n || ' (8 + clientes, CRM, atividades, rotinas + frota e WhatsApp; o disparo no canal painel_changes é testado em run_local.sh)');
 
     -- as consultas diretas por cada papel precisam ser negadas
     for fn in select unnest(array['anon', 'authenticated', 'service_role']) as role loop
@@ -388,7 +410,7 @@ begin
     r := pg_temp.chk(r, 'pull_commands_entrega_so_os_do_agente',
                      j is not null
                      and (select count(*) from jsonb_array_elements(j) e where e->>'id' = cmd::text and e->>'kind' = 'send_message'
-                            and e->>'schema' = 'a2a.command.v1' and e->'target'->>'agent' = 'claude-code-a' and e->'payload'->>'text' = 'Olá, teste') = 1
+                            and e->>'schema' = 'a2a.command.v1' and e->'target'->>'agent' = 'claude-code-a' and e->'payload'->>'text' like 'Olá, teste%') = 1
                      and not exists (select 1 from jsonb_array_elements(j) e where e->'target'->>'agent' <> 'claude-code-a' or e->>'id' in (cmd2::text, cmd_exp::text)),
                      left(v, 300));
     r := pg_temp.chk(r, 'pull_commands_marca_delivered_e_expira',

@@ -5,6 +5,7 @@ import { Project, Demand } from './types';
 import { Dialog, Badge, Button, StatusDot } from '@painel/ui';
 import { FolderGit2, HardDrive, ArrowRight, CheckCircle2, Clock, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
+import { ConversasDoWhatsApp } from '../clientes/ImportarWhatsApp';
 
 export interface ProjectDetailModalProps {
   project: Project | null;
@@ -193,6 +194,11 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               })}
             </div>
           )}
+        </div>
+
+        {/* Conversas do WhatsApp importadas para este projeto (e o botão de importar) */}
+        <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: 'var(--pad-sm)' }}>
+          <ConversasDoWhatsApp destino={{ kind: 'project', slug: project.slug, nome: project.name }} />
         </div>
       </div>
     </Dialog>

@@ -1,0 +1,36 @@
+{
+  "nome": "ceu-fundo",
+  "frente": "galaxia",
+  "descricao": "Camada profunda do céu da galáxia: poeira de estrelas fina e esparsa, 2048x2048, emendável e com transparência",
+  "classe": "textura-fundo-repetivel",
+  "dimensoes": "2048x2048",
+  "proporcao": "1:1",
+  "gerador": "antigravity",
+  "data": "2026-10-29",
+  "direcao_prompt_lens": {
+    "1_o_que_e": "Textura de fundo repetível e emendável lado a lado (seamless tileable) para o espaço cósmico da galáxia de agentes, 2048x2048 com canal alfa transparente.",
+    "2_assunto": "Poeira de estrelas profundas e micro-estrelas finas esparsas espalhadas organicamente pelo espaço.",
+    "3_composicao": "Distribuição homogênea sem centro focal, sem vinheta, sem linhas de emenda visíveis, garantindo continuidade matemática nas 4 bordas.",
+    "4_cenario_e_objetos": "Micro-pontos estelares de 1 a 2 pixels com decaimento gaussiano suave, fundo totalmente transparente.",
+    "5_luz_comportamento": "Brilho estelar pontual sutil e distante, cintilação suave sem estouro de luz nem halos agressivos.",
+    "6_tratamento_hex": "Paleta da marca Vega: branco estrelar #F4F3F0, lavanda tênue #E9D5FF, lilás espacial #B1AAE4 e #C084FC. Fundo alfa transparente.",
+    "7_registro": "Profundidade estelar serena, astronômica, calma e precisa.",
+    "8_evitar": "Linhas de emenda visíveis, ponto focal, vinheta, texto, aglomerações opacas, listras repetitivas."
+  },
+  "bloco_marca": "Paleta Vega: #030305, #7C3AED, #C084FC, #E9D5FF, #B1AAE4, #F4F3F0. Tratamento elegante de ficção científica espacial precisa, sem ruído kitsch.",
+  "evitar_base": [
+    "CGI",
+    "cartoon",
+    "plastic texture",
+    "over-HDR",
+    "over-sharpening",
+    "text",
+    "watermark",
+    "logo",
+    "visible seams",
+    "repeated tiles",
+    "focal object",
+    "vignette"
+  ],
+  "arquivo": "apps/painel/public/painel/galaxia/ceu/ceu-fundo.webp"
+}

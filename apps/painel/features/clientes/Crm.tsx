@@ -2,13 +2,15 @@
 
 // CRM: esteira Entrada → Em contato → Follow-up → Em proposta → Fechado. Arrastar e soltar (eventos de ponteiro: mouse,
 // toque pela alça) move o negócio na hora, sem confirmação, e grava pela função move_crm_deal; Alt+← / Alt+→ fazem o
-// mesmo pelo teclado. Clique abre a gaveta
-// do negócio. "Novo lead" cria o cliente prospect e o negócio de uma vez.
+// mesmo pelo teclado. Clique abre a gaveta do negócio. "Novo lead" cria o cliente prospect e o negócio de uma vez.
+// O cartão mostra o ticket combinado ou, sem ele, o de referência (estimativa), quem decide, a cidade e o atraso do
+// próximo passo; a coluna soma o combinado e, ao lado, o potencial estimado. Filtros por cidade e por ferramenta.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Dialog, ErrorState, PageHeader, Skeleton, StatTile, useToast } from '@painel/ui';
-import { CalendarClock, GripVertical, ListChecks, Plus, Search, Telescope } from 'lucide-react';
+import { Button, Dialog, ErrorState, PageHeader, Seletor, Skeleton, StatTile, useToast, rotuloDaTela } from '@painel/ui';
+import { CalendarClock, GripVertical, Hourglass, ListChecks, MapPin, Plus, Search, Telescope, UserRound } from 'lucide-react';
 import { NegocioSheet } from './NegocioSheet';
+import { RadarDoCrm } from './RadarDoCrm';
 import { SeloPrioridade, SeloTemperatura, CLASSE_DA_TEMPERATURA } from './Selos';
 import { IconeDaEtapa, IconeDaTemperatura } from './pecas/Icones';
 import { MarcaDoCliente } from './pecas/MarcaDoCliente';
@@ -17,10 +19,17 @@ import {
   criarCliente,
   criarNegocio,
   dataCurta,
+  diasDeAtraso,
+  diasParado,
+  formatarFaixa,
+  formatarPotencial,
   formatarTicket,
   formatarValor,
   lerTicket,
   moverNegocio,
+  opcoesDeFiltro,
+  passaNoFiltro,
+  potencialDoNegocio,
   rodarRotina,
   valorDoNegocio,
 } from './api';
@@ -28,6 +37,7 @@ import { useCrm } from './hooks';
 import { ETAPAS, type Etapa, type NegocioDoCrm, TEMPERATURAS, type Temperatura } from './types';
 import { DistribuicaoTemperatura, FunilEsteira, VegaLendoDrive } from './graficos';
 import { mensagemDeErro } from '../../lib/http';
+import { anunciar, anuncioDoMovimento, pedirSom } from '../../lib/sons';
 import styles from './clientes.module.css';
 
 /** Move o negócio no estado local (antes da resposta do servidor): sai da coluna de origem e entra na posição `index`. */
@@ -44,17 +54,41 @@ export function moverLocal(deals: NegocioDoCrm[], id: string, stage: Etapa, inde
   }) as NegocioDoCrm[];
 }
 
-/** Negócios por etapa, na ordem da coluna, já filtrados por temperatura e busca. */
-export function colunasDoCrm(deals: NegocioDoCrm[], temperatura: Temperatura | 'todas', busca: string) {
+/** Negócios por etapa, na ordem da coluna, já filtrados por temperatura, busca, cidade e ferramenta ('' = todas).
+ * `soma` = ticket combinado em 12 meses; `potencial` = ticket de referência (estimativa) somado, mínimo e máximo. */
+export function colunasDoCrm(
+  deals: NegocioDoCrm[],
+  temperatura: Temperatura | 'todas',
+  busca: string,
+  cidade = '',
+  ferramenta = '',
+) {
   const q = busca.trim().toLocaleLowerCase('pt-BR');
   const visiveis = deals.filter(
     (d) =>
       (temperatura === 'todas' || d.temperature === temperatura) &&
-      (!q || [d.client.name, d.title, d.client.segment ?? '', d.next_step ?? ''].join(' ').toLocaleLowerCase('pt-BR').includes(q)),
+      passaNoFiltro(d.client, cidade, ferramenta) &&
+      (!q ||
+        [d.client.name, d.title, d.client.segment ?? '', d.next_step ?? '', d.decision_maker ?? '', d.client.city ?? '']
+          .join(' ')
+          .toLocaleLowerCase('pt-BR')
+          .includes(q)),
   );
   return ETAPAS.map((e) => {
     const itens = visiveis.filter((d) => d.stage === e.id).sort((a, b) => a.position - b.position);
-    return { ...e, itens, soma: itens.filter((d) => d.outcome !== 'lost').reduce((s, d) => s + valorDoNegocio(d), 0) };
+    const vivos = itens.filter((d) => d.outcome !== 'lost');
+    return {
+      ...e,
+      itens,
+      soma: vivos.reduce((s, d) => s + valorDoNegocio(d), 0),
+      potencial: vivos.reduce(
+        (s, d) => {
+          const p = potencialDoNegocio(d);
+          return { min: s.min + p.min, max: s.max + p.max };
+        },
+        { min: 0, max: 0 },
+      ),
+    };
   });
 }
 
@@ -80,7 +114,9 @@ function CartaoDoNegocio({
   ponteiro?: Ponteiro;
   aoMoverPeloTeclado?: (direcao: -1 | 1) => void;
 }) {
-  const atrasado = !!d.next_step_at && d.outcome === 'open' && new Date(d.next_step_at).getTime() < Date.now();
+  const atraso = diasDeAtraso(d);
+  const parado = d.outcome === 'open' ? diasParado(d) : 0;
+  const referencia = formatarFaixa(d.ticket_ref_min_cents, d.ticket_ref_max_cents, d.ticket_kind);
   return (
     <button
       type="button"
@@ -108,14 +144,36 @@ function CartaoDoNegocio({
         </span>
         <MarcaDoCliente slug={d.client.slug} nome={d.client.name} tamanho={28} />
         <span className={styles.negocioEmpresa}>{d.client.name}</span>
-        <span className={styles.negocioTicket}>{formatarTicket(d.ticket_cents, d.ticket_kind)}</span>
+        {d.ticket_cents !== null || !referencia ? (
+          <span className={styles.negocioTicket}>{formatarTicket(d.ticket_cents, d.ticket_kind)}</span>
+        ) : null}
       </span>
       <span className={styles.negocioTitulo}>{d.title}</span>
+      {referencia ? (
+        <span className={styles.negocioRef} title="Ticket de referência: estimativa, não é o valor combinado">
+          <span className={styles.negocioRefMarca}>estimativa</span> {referencia}
+        </span>
+      ) : null}
+      <span className={styles.negocioLinha}>
+        <span className={styles.negocioDecisor}>
+          <UserRound size={12} aria-hidden="true" /> {d.decision_maker ?? 'quem decide: a confirmar'}
+        </span>
+        {d.client.city ? (
+          <span className={styles.negocioOnde} style={{ marginLeft: 'auto' }}>
+            <MapPin size={10} aria-hidden="true" /> {d.client.city}
+          </span>
+        ) : null}
+      </span>
       <span className={styles.negocioLinha}>
         <SeloTemperatura t={d.temperature} />
         <SeloPrioridade p={d.priority} />
         {d.outcome === 'won' ? <span className={`${styles.chip} ${styles.chipOk}`}>ganho</span> : null}
         {d.outcome === 'lost' ? <span className={styles.chip}>perdido</span> : null}
+        {parado >= 7 ? (
+          <span className={`${styles.chip} ${parado >= 14 ? styles.chipDanger : styles.chipWarm}`} title="Dias sem atividade no cliente">
+            <Hourglass size={11} aria-hidden="true" /> parado há {parado} d
+          </span>
+        ) : null}
         {d.open_tasks > 0 ? (
           <span className={styles.chip}>
             <ListChecks size={11} aria-hidden="true" /> {d.open_tasks}
@@ -123,12 +181,13 @@ function CartaoDoNegocio({
         ) : null}
       </span>
       {d.next_step || d.next_task ? (
-        <span className={`${styles.proximoPasso} ${atrasado ? styles.proximoPassoAtrasado : ''}`}>
+        <span className={`${styles.proximoPasso} ${atraso ? styles.proximoPassoAtrasado : ''}`}>
           <CalendarClock size={12} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
           <span>
             {d.next_step ?? d.next_task?.title}
             {d.next_step_at ? ` · ${dataCurta(d.next_step_at)}` : d.next_task?.due_at ? ` · ${dataCurta(d.next_task.due_at)}` : ''}
           </span>
+          {atraso ? <span className={styles.atraso}>{atraso} d atrasado</span> : null}
         </span>
       ) : null}
     </button>
@@ -177,6 +236,7 @@ function NovoLead({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoFechar: ()
         next_step: f.passo.trim() || undefined,
       });
       toast.toast({ variant: 'ok', title: 'Lead criado', description: `${f.empresa.trim()} entrou na esteira.` });
+      anunciar('novo');
       setF(LEAD_VAZIO);
       aoCriar();
       aoFechar();
@@ -205,13 +265,12 @@ function NovoLead({ aberto, aoFechar, aoCriar }: { aberto: boolean; aoFechar: ()
           </label>
           <label className={styles.campo}>
             <span className={styles.rotulo}>Etapa</span>
-            <select className={styles.selecao} value={f.etapa} onChange={(e) => setF({ ...f, etapa: e.target.value as Etapa })}>
-              {ETAPAS.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.nome}
-                </option>
-              ))}
-            </select>
+            <Seletor
+              className={styles.selecao}
+              valor={f.etapa}
+              opcoes={ETAPAS.map((x) => ({ valor: x.id, rotulo: x.nome }))}
+              aoMudar={(v) => setF({ ...f, etapa: v as Etapa })}
+            />
           </label>
           <label className={styles.campo}>
             <span className={styles.rotulo}>Ticket (R$)</span>
@@ -263,6 +322,8 @@ export function Crm() {
   const toast = useToast();
   const [temperatura, setTemperatura] = useState<Temperatura | 'todas'>('todas');
   const [busca, setBusca] = useState('');
+  const [cidade, setCidade] = useState('');
+  const [ferramenta, setFerramenta] = useState('');
   const [arrastado, setArrastado] = useState<string | null>(null);
   const [alvo, setAlvo] = useState<Etapa | null>(null);
   const [fantasma, setFantasma] = useState<{ x: number; y: number; dx: number; dy: number; w: number } | null>(null);
@@ -279,8 +340,16 @@ export function Crm() {
   }, []);
 
   const deals = useMemo(() => data ?? [], [data]);
-  const colunas = useMemo(() => colunasDoCrm(deals, temperatura, busca), [deals, temperatura, busca]);
+  const colunas = useMemo(() => colunasDoCrm(deals, temperatura, busca, cidade, ferramenta), [deals, temperatura, busca, cidade, ferramenta]);
+  const opcoes = useMemo(() => opcoesDeFiltro(deals.map((d) => d.client)), [deals]);
   const abertos = deals.filter((d) => d.outcome === 'open');
+  const potencialAberto = abertos.reduce(
+    (s, d) => {
+      const p = potencialDoNegocio(d);
+      return { min: s.min + p.min, max: s.max + p.max };
+    },
+    { min: 0, max: 0 },
+  );
   const ganhos = deals.filter((d) => d.outcome === 'won');
   const aberto = deals.find((d) => d.id === abertoId) ?? null;
 
@@ -289,7 +358,9 @@ export function Crm() {
     if (!antes) return;
     setData((atual) => (atual ? moverLocal(atual, id, stage, index) : atual));
     try {
-      await moverNegocio(id, stage, index);
+      const r = await moverNegocio(id, stage, index);
+      const lance = anuncioDoMovimento(ETAPAS.map((e) => e.id), antes.stage, stage, (r as { outcome?: string } | undefined)?.outcome ?? 'won');
+      if (!lance || !anunciar(lance)) pedirSom('encaixe');
       if (stage === 'closed' && antes.stage !== 'closed') {
         toast.toast({ variant: 'ok', title: `${antes.client.name}: fechado`, description: 'Ganho: o cliente passou para a Carteira.' });
       }
@@ -316,6 +387,7 @@ export function Crm() {
       if (!g.ativo) {
         g.ativo = true;
         setArrastado(g.d.id);
+        pedirSom('agarrar');
       }
       setFantasma({ x: e.clientX, y: e.clientY, dx: g.dx, dy: g.dy, w: g.w });
       const destino = destinoNoPonto(e.clientX, e.clientY, deals, g.d.id);
@@ -362,7 +434,7 @@ export function Crm() {
   return (
     <div className={styles.pagina}>
       <PageHeader
-        eyebrow="05 / CRM"
+        eyebrow={rotuloDaTela('crm')}
         title="CRM"
         description="A esteira comercial da Sintetica. Arraste os cartões entre as etapas; o Vega pesquisa cada empresa e revisa a esteira toda segunda às 08:00."
         primaryAction={
@@ -382,6 +454,8 @@ export function Crm() {
         }
       />
 
+      {deals.length > 0 ? <RadarDoCrm deals={deals} aoAbrir={abrir} /> : null}
+
       <FunilEsteira
         deals={deals}
         etapaSelecionada={alvo}
@@ -399,7 +473,11 @@ export function Crm() {
         <StatTile
           title="Esteira em aberto"
           value={formatarValor(abertos.reduce((s, d) => s + valorDoNegocio(d), 0))}
-          subtitle="mensais contados por 12 meses"
+          subtitle={
+            potencialAberto.max > 0
+              ? `combinado; potencial estimado ${formatarPotencial(potencialAberto)} (12 meses)`
+              : 'mensais contados por 12 meses'
+          }
         />
         <StatTile
           title="Em proposta"
@@ -420,6 +498,28 @@ export function Crm() {
             aria-label="Buscar no CRM"
           />
         </label>
+        <Seletor
+          variante="filtro"
+          className={styles.seletorFiltro}
+          rotulo="Filtrar por cidade"
+          valor={cidade}
+          opcoes={[
+            { valor: '', rotulo: 'Todas as cidades' },
+            ...opcoes.cidades.map((c) => ({ valor: c.nome, rotulo: c.nome, detalhe: `${c.n} ${c.n === 1 ? 'negócio' : 'negócios'}` })),
+          ]}
+          aoMudar={setCidade}
+        />
+        <Seletor
+          variante="filtro"
+          className={styles.seletorFiltro}
+          rotulo="Filtrar por ferramenta que a empresa usa"
+          valor={ferramenta}
+          opcoes={[
+            { valor: '', rotulo: 'Todas as ferramentas' },
+            ...opcoes.ferramentas.map((f) => ({ valor: f.nome, rotulo: f.nome, detalhe: `${f.n} ${f.n === 1 ? 'empresa' : 'empresas'}` })),
+          ]}
+          aoMudar={setFerramenta}
+        />
         <div className="s-segmento" role="group" aria-label="Filtrar por temperatura">
           {([{ id: 'todas', nome: 'Todas' }, ...TEMPERATURAS] as { id: Temperatura | 'todas'; nome: string }[]).map((t) => (
             <button
@@ -476,7 +576,12 @@ export function Crm() {
                     </span>
                     <span className={styles.chip}>{col.itens.length}</span>
                   </div>
-                  <div className={styles.colunaSoma}>{col.soma > 0 ? formatarValor(col.soma) : 'sem ticket'}</div>
+                  <div className={styles.colunaSoma}>{col.soma > 0 ? `${formatarValor(col.soma)} combinado` : 'sem ticket combinado'}</div>
+                  {col.potencial.max > 0 ? (
+                    <div className={styles.colunaPotencial} title="Soma do ticket de referência (estimativa), 12 meses">
+                      <span className={styles.negocioRefMarca}>potencial</span> {formatarPotencial(col.potencial)}
+                    </div>
+                  ) : null}
                 </div>
               </header>
               <div className={styles.colunaCorpo}>
