@@ -34,6 +34,7 @@ pub fn rotas_internas() -> Router<AppState> {
         .route("/vps/reivindicar", post(reivindicar))
         .route("/vps/batimento", post(batimento))
         .route("/vps/concluir", post(concluir))
+        .route("/vps/dia", get(dia))
 }
 
 /// Grava um pedido na fila (também usado pelo `acordar` do Edwin e pelo diagnóstico do Spider).
@@ -129,4 +130,11 @@ async fn concluir(State(state): State<AppState>, _c: ChaveInterna, Json(mut corp
         chamar(&state, "post_system_notice", corpo).await.ok();
     }
     Ok(Json(r))
+}
+
+/// O dia do painel para o estudo diário do Spider (executor-vps `estudo`): dossiê de logs de 24 h e a fila da VPS.
+async fn dia(State(state): State<AppState>, _c: ChaveInterna) -> Result<Json<Value>, AppError> {
+    let logs = chamar(&state, "spider_logs", json!({ "horas": 24 })).await.unwrap_or(Value::Null);
+    let fila = chamar(&state, "vps_pedidos_listar", json!({ "limite": 100 })).await.unwrap_or(Value::Null);
+    Ok(Json(json!({ "logs": logs, "fila": fila })))
 }

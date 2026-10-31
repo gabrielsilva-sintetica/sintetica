@@ -3,11 +3,13 @@
 import { carregarConfig, faltas } from '../src/config.mjs';
 import { criarApi } from '../src/api.mjs';
 import { log, rodarLaco } from '../src/laco.mjs';
+import { gravarEstudo } from '../src/estudo.mjs';
 
 const AJUDA = `Executor da VPS (fila painel -> Claude Code na assinatura).
 
   executor-vps rodar     fica no ar: EXECUTOR_PARALELO vagas reivindicam pedidos e rodam claude -p
   executor-vps uma       esvazia a fila uma vez e sai
+  executor-vps estudo    grava na fila o estudo diário do Spider (dados do dia + agentes/spider/prompts/estudo-diario.md)
   executor-vps status    mostra a configuração em uso (sem valores secretos)
   executor-vps ajuda
 
@@ -19,6 +21,8 @@ const cmd = process.argv[2] || 'ajuda';
 const cfg = carregarConfig();
 if (cmd === 'status') {
   console.log(JSON.stringify({ ...cfg, chave: cfg.chave ? '(definida)' : '(falta)' }, null, 2));
+} else if (cmd === 'estudo') {
+  console.log(JSON.stringify(await gravarEstudo(cfg)));
 } else if (cmd === 'rodar' || cmd === 'uma') {
   const f = faltas(cfg);
   if (f.length) { console.error(`Faltam variáveis: ${f.join(', ')}`); process.exit(2); }
