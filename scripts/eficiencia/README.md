@@ -8,6 +8,7 @@ Programas sem dependência (Node 20+) que respondem em segundos, sem chamar mode
 | `relatorio-de-custo.mjs` | custo e cache por dia, modelo, tipo de conversa e conversa fria (`painel.eficiencia_relatorio`). `--dias 7 [--json] [--saida arquivo.md]` |
 | `varredura-de-saude.mjs` | achados de saúde sem IA (`painel.saude_varredura`): comando parado, agente preso, rotina travada ou atrasada, cache frio, custo do dia, memória sem embedding. `--consertar` aplica só os consertos por código (`painel.saude_consertar`), `--gravar` guarda em `painel.saude_checks`, `--quieto` só escreve se houver problema. Saída 0 limpo, 1 aviso, 2 alerta |
 | `test/lib.test.mjs` | testes (`node --test scripts/eficiencia/test/lib.test.mjs`), sem rede |
+| `verificar-rituais.mjs` e `rituais.mjs` | mede cada worktree com o git (sujo, à frente, atrás, MD de execução mexido, memória em `docs/memorias/`, mesclada) e manda para `painel.ritual_registrar`. `--sem-enviar` só mostra, `--json`, `--raiz`, `--host`. Só lê o repositório |
 
 ## Peças de banco e de API que estes scripts usam
 - Migration `supabase/migrations/20261030300000_painel_metodo_de_eficiencia.sql`: `drive_arquivos`, `saude_checks`, `rotina_precheck`, `drive_indexar`, `drive_mudancas`, `eficiencia_relatorio`, `saude_varredura`, `saude_registrar`, `saude_consertar`. Teste: `bash supabase/tests/run_local.sh` (inclui `tests/eficiencia.sql`).
@@ -21,6 +22,8 @@ Na máquina do Grok (Debian), por exemplo, `crontab -e` (Brasília = UTC−3):
 */15 * * * * cd ~/sintetica && node scripts/eficiencia/varredura-de-saude.mjs --consertar --gravar --quieto >> ~/.a2a/varredura.log 2>&1
 # relatório de custo todo dia às 07:00 (10:00 UTC)
 0 10 * * * cd ~/sintetica && node scripts/eficiencia/relatorio-de-custo.mjs --dias 7 --saida ~/.a2a/custo-ultimos-7-dias.md
+# rituais por worktree a cada hora
+0 * * * * cd ~/sintetica && node scripts/eficiencia/verificar-rituais.mjs >> ~/.a2a/rituais.log 2>&1
 ```
 No Windows: Agendador de Tarefas, ação `node` com o argumento `scripts\eficiencia\varredura-de-saude.mjs --consertar --gravar --quieto`, repetindo a cada 15 minutos, pasta inicial na raiz do repositório.
 

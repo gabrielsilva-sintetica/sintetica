@@ -12,6 +12,7 @@ pub mod rotas;
 pub mod rotinas;
 pub mod receita;
 pub mod sensor;
+pub mod spider;
 pub mod stream;
 pub mod sugestoes;
 pub mod usuarios;

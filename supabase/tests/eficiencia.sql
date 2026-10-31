@@ -114,6 +114,64 @@ begin
   assert (select camada from painel.manual_de_bordo where slug = 'spider') = 'agente';
   delete from painel.agents where slug = 'agente-filho-teste';
 
+  -- 6. rituais de sessão: registra, vira achado na varredura (sem alarme por árvore suja) e a higiene vira candidata
+  r := painel.ritual_registrar('{"host":"teste-pc","itens":[
+    {"worktree":"principal","branch":"main","principal":true,"sujo":6,"a_frente":0,"atras":288,"mesclada":true},
+    {"worktree":"feat-a","branch":"claude/feat-a","sujo":3,"a_frente":2,"atras":1,"md_execucao_tocado":false,"memoria_tocada":false},
+    {"worktree":"feat-b","branch":"claude/feat-b","sujo":5,"a_frente":0,"atras":0,"md_execucao_tocado":true},
+    {"worktree":"velha","branch":"claude/velha","sujo":0,"a_frente":0,"atras":300,"mesclada":true}]}');
+  assert (r->>'worktrees')::int = 4, 'ritual_registrar: ' || r::text;
+  r := painel.saude_varredura();
+  assert exists (select 1 from jsonb_array_elements(r->'achados') a where a->>'check' = 'ritual_checkout_principal_defasado' and a->>'gravidade' = 'aviso'), 'principal defasado';
+  assert exists (select 1 from jsonb_array_elements(r->'achados') a where a->>'check' = 'ritual_sem_md_de_execucao' and a->>'alvo' = 'teste-pc:feat-a'), 'sem MD de execução';
+  assert not exists (select 1 from jsonb_array_elements(r->'achados') a where a->>'alvo' = 'teste-pc:feat-b' and a->>'check' like 'ritual_sem%'), 'árvore suja com MD mexido não é achado';
+  assert exists (select 1 from jsonb_array_elements(r->'achados') a where a->>'check' = 'ritual_higiene_candidata' and a->>'alvo' = 'teste-pc:velha'), 'higiene candidata';
+  assert (r->'resumo'->>'aviso')::int + (r->'resumo'->>'info')::int + (r->'resumo'->>'alerta')::int = jsonb_array_length(r->'achados'), 'resumo soma os achados';
+  assert jsonb_array_length(painel.ritual_lista()) >= 4;
+
+  -- 7. ciclo do Spider: caso novo conta repetição, só pede IA na segunda vez, conserta por código e resolve o que sumiu
+  delete from painel.spider_casos;
+  r := painel.spider_ciclo('{}');
+  assert jsonb_array_length(r->'casos_para_ia') = 0, 'primeiro ciclo não pede IA: ' || left(r::text, 300);
+  assert (select count(*) from painel.spider_casos where chave = 'ritual_sem_md_de_execucao|teste-pc:feat-a') = 1;
+  r := painel.spider_ciclo('{}');
+  assert exists (select 1 from jsonb_array_elements(r->'casos_para_ia') c where c->>'chave' = 'ritual_sem_md_de_execucao|teste-pc:feat-a' and (c->>'repeticoes')::int = 2), 'segundo ciclo pede IA: ' || left(r::text, 300);
+  r := painel.spider_caso_abrir('{"chaves":["ritual_sem_md_de_execucao|teste-pc:feat-a"],"thread_id":null}');
+  assert (r->>'casos')::int = 1;
+  r := painel.spider_ciclo('{}');
+  assert not exists (select 1 from jsonb_array_elements(r->'casos_para_ia') c where c->>'chave' = 'ritual_sem_md_de_execucao|teste-pc:feat-a'), 'conversa aberta: não repete por 12 h';
+  assert (select estado from painel.spider_casos where chave = 'ritual_sem_md_de_execucao|teste-pc:feat-a') = 'em_ia';
+  update painel.ritual_estado set md_execucao_tocado = true where host = 'teste-pc' and worktree = 'feat-a';
+  perform painel.spider_ciclo('{}');
+  assert (select estado from painel.spider_casos where chave = 'ritual_sem_md_de_execucao|teste-pc:feat-a') = 'resolvido', 'achado que sumiu vira resolvido';
+  assert (select count(*) from painel.saude_checks where origem = 'spider') >= 4, 'histórico do ciclo';
+  assert jsonb_array_length(painel.spider_casos('{"estado":"resolvido"}')) >= 1;
+  update painel.vega_routines set last_status = 'running', last_run_at = now() - interval '3 hours' where slug = 'crm-noticias';
+  r := painel.spider_ciclo('{}');
+  assert (select last_status from painel.vega_routines where slug = 'crm-noticias') = 'error' and jsonb_array_length(r->'consertos') >= 1, 'o ciclo conserta rotina travada: ' || left(r::text, 300);
+  update painel.vega_routines set last_status = null, last_error = null where slug = 'crm-noticias';
+  r := painel.spider_ciclo('{"consertar":false}');
+  assert jsonb_array_length(r->'consertos') = 0;
+
+  -- 8. Despachante: ranking com motivo, contas, multiplicidade; "ocupado" não bloqueia; limite derruba a nota
+  r := painel.despachar_sugestao('{"tipo":"imagem_alto_nivel"}');
+  assert r->'ranking'->0->>'slug' = 'chatgpt-web' and r->'ranking'->1->>'slug' = 'gemini-web' and r->'ranking'->2->>'slug' = 'grok-web', 'ordem do Manual: ' || left(r::text, 400);
+  assert (r->'ranking'->0->>'como_multiplicar') like '%vários chats%' and r->>'multiplicidade' like '%muitas sessões%', 'explica a multiplicidade';
+  r := painel.despachar_sugestao('{"tarefa":"Preciso redigir uma proposta e pesquisar concorrentes"}');
+  assert jsonb_array_length(r->'ranking') >= 2 and r->'ranking'->0->>'slug' = 'deepseek', 'tipo pela tarefa: ' || left(r::text, 400);
+  r := painel.despachar_sugestao('{"tipo":"codigo_branch","tamanho":"grande"}');
+  assert jsonb_array_length(r->'frentes') = 2 and r->'frentes'->0->>'branch' is not null and r->'frentes'->0->>'chat' like 'novo%', 'frentes com chat novo e branch própria: ' || left(r::text, 500);
+  update painel.agents set status = 'busy' where kind = 'claude_code';
+  assert (painel.despachar_sugestao('{"tipo":"arquitetura_banco_api"}')->'ranking'->0->>'score')::numeric = 100, 'sessão em andamento não baixa a nota';
+  update painel.ai_accounts set state = 'limit_reached' where provider = 'claude';
+  assert (painel.despachar_sugestao('{"tipo":"arquitetura_banco_api"}')->'ranking'->0->>'score')::numeric = 50, 'todas as contas no limite derrubam a nota';
+  update painel.ai_accounts set state = 'active' where provider = 'claude';
+  assert painel.despachar_sugestao('{"tarefa":"xyzzy"}')->>'nota' like 'Nenhum tipo reconhecido%';
+  assert jsonb_array_length(painel.lotacao()) >= 10 and (painel.lotacao()->0->>'como_multiplicar') is not null, 'lotação com como multiplicar';
+
+  delete from painel.ritual_estado where host = 'teste-pc';
+  delete from painel.spider_casos;
+
   -- limpeza
   delete from painel.saude_checks where origem in ('manual', 'spider');
   delete from painel.llm_usage where request_id like 'eficiencia-teste-%';

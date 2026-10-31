@@ -1,6 +1,6 @@
 {
-  "sha256": "bdf8908ee5f73902bb04645b55aabd7e46d2882abb25731ac79fbf22673748ed",
-  "caracteres": 387349,
+  "sha256": "b39a625c605e3ab762c07915b1f2e3e2692f299971610d255cd057b23dce1f88",
+  "caracteres": 403419,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -72,15 +72,19 @@
     },
     {
       "caminho": "CLAUDE.md",
-      "sha256": "796905ffda3f2a7bc447b238a667676e6a71c2fb8a1f461e500cc9b73f91e08d"
+      "sha256": "f8289d6ee0f76e243b7b23a47f3e24e238d868c6db0f8903e0d1031d7747121c"
     },
     {
       "caminho": "processo/00_INDICE.md",
-      "sha256": "3f8d317d200ae54abf6c1b518e3ce98c5850b0848c0cb59de5b4d541be9b5ba2"
+      "sha256": "80e8180999c66ed6bf4e8d44786985ff22cc98905c191dbdf49c135152a5d514"
     },
     {
       "caminho": "processo/01_REGRAS_DE_EXECUCAO.md",
       "sha256": "70518b4d88bc5f1092baa23256971f1f941cc113bdffd8211db08452daf0b9f1"
+    },
+    {
+      "caminho": "processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md",
+      "sha256": "02c97a87f670af556eff789d47b7e4a44797353c1294b9dbb8d1e717101ee861"
     },
     {
       "caminho": "painel/contratos/09_identidade_visual_e_front.md",
@@ -124,11 +128,11 @@
     },
     {
       "caminho": "docs/integracoes/README.md",
-      "sha256": "80034e04befb94c830567d6c4010f2d00db5e82a864741ecf8910b9ec74edd8e"
+      "sha256": "84873ece2e105b01e1eaab2b61a964719e5d6df13bc21785a78162507fe77b0b"
     },
     {
       "caminho": "docs/integracoes/painel-api.md",
-      "sha256": "35f3adaadad55d208d651618bec79189aca8973563bd29f5850c5763a591d8f6"
+      "sha256": "907f83ea20c223adf2787ad1488c0dd3d093dba6c2c190995164d1bb6ffb4a0f"
     },
     {
       "caminho": "docs/ambiente/ENV_E_CHAVES.md",
@@ -156,11 +160,11 @@
     },
     {
       "caminho": "services/agente/instrucoes/METODO_DE_EFICIENCIA.md",
-      "sha256": "3633ed46d1ebdf4f77e8af2127c9b32756304e116b32d042eb04e0332f1602a2"
+      "sha256": "dff857d3d0e442fae0ca17e9d9f8fbbda0e0eb01e55130532ce9d406eb9f5e9c"
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "e0e9c4e86ab93cdbf0d82246278314ebdd5ac52d5a08423ceab8cca54e86f147"
+      "sha256": "f91af30fc27a7a1fb79e6c0de258e4e638f909faaa2c9a5f9d851f1db5aab317"
     }
   ]
 }

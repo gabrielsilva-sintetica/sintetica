@@ -81,3 +81,32 @@ describe('rpc e credenciais', () => {
     assert.equal(lerVariavel('NAO_TEM', { env: {}, home: casa }), undefined);
   });
 });
+
+import { analisarWorktree, lerWorktrees } from '../rituais.mjs';
+
+describe('rituais por worktree', () => {
+  it('lê a lista de worktrees do git', () => {
+    const saida = 'worktree C:/dev/Sintetica\nHEAD abc\nbranch refs/heads/main\n\nworktree C:/dev/Sintetica/.claude/worktrees/x\nHEAD def\nbranch refs/heads/claude/x\n';
+    assert.deepEqual(lerWorktrees(saida), [
+      { caminho: 'C:/dev/Sintetica', branch: 'main' },
+      { caminho: 'C:/dev/Sintetica/.claude/worktrees/x', branch: 'claude/x' },
+    ]);
+  });
+  it('vê o MD de execução e a memória no diff e no status', () => {
+    const r = analisarWorktree({
+      caminho: 'C:/dev/x', branch: 'claude/x', status: ' M src/a.rs\n?? docs/memorias/2026-10-30--claude-code--x.md', aFrente: 2, atras: 1,
+      diffNomes: 'docs/diario/execucoes/MET-metodo--MD_EXECUCAO.md\nsrc/b.rs', ultimoCommit: '2026-10-30T10:00:00-03:00',
+    });
+    assert.equal(r.worktree, 'x');
+    assert.equal(r.sujo, 2);
+    assert.equal(r.md_execucao_tocado, true);
+    assert.equal(r.memoria_tocada, true);
+    assert.equal(r.mesclada, false);
+  });
+  it('worktree limpa e sem commit à frente está mesclada; a principal nunca', () => {
+    const base = { caminho: 'C:/dev/y', branch: 'claude/y', status: '', diffNomes: '', aFrente: 0, atras: 5, ultimoCommit: '' };
+    assert.equal(analisarWorktree(base).mesclada, true);
+    assert.equal(analisarWorktree({ ...base, principal: true }).mesclada, false);
+    assert.equal(analisarWorktree(base).md_execucao_tocado, false);
+  });
+});
