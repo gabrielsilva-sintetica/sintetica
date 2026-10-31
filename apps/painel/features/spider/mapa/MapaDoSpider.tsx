@@ -4,7 +4,7 @@
 // tarefa é uma bolinha (todas), os agentes são as joias da frota, e várias aranhas reais andam pelas estradas
 // (agente → projeto → tarefa) representando o que os logs mostram. As aranhas se falam por rádio (transmissões reais
 // do Grok), com som. Mouse: arrastar, roda para o zoom; toque: um dedo arrasta, dois dedos dão zoom; teclado: setas, + e -.
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { declararDestino, viajar, type CorpoViajante } from '../../../lib/viagem';
 import { montarGalaxia } from '../../agentes/frota/galaxia';
 import { COR_DA_CAMADA } from '../../../lib/camadas';
@@ -23,6 +23,7 @@ import { pulsosDaTransmissao } from './radio-mapa';
 import { alvoNoCentro } from './proximidade';
 import { useRadioDoMapa, type TransmissaoDoMapa } from './useRadioDoMapa';
 import { Retratil, lembrado, lembrar } from './Retratil';
+import type { AmbienteHandle, ChaveDeDado } from '../../../lib/universo/tipos';
 import { falarComAgente } from '../../../lib/foco-do-vega';
 import estilos from './mapa.module.css';
 
@@ -39,6 +40,10 @@ export interface MapaDoSpiderProps {
   tarefas: TarefaDeEntrada[] | null;
   empresas: EmpresaDeEntrada[] | null;
   aoFalarCom?: (slug: string) => void;
+  /** dentro do /universo: o mapa não lê o `?foco=` da URL (o Universo decide), esconde a faixa de números e a tela cheia */
+  embutida?: boolean;
+  /** dentro do /universo: "Ver na galáxia" viaja pelo portal do dado em vez de trocar de página */
+  aoViajarPara?: (chave: ChaveDeDado) => void;
 }
 
 const num = (n: number) => n.toLocaleString('pt-BR');
@@ -50,7 +55,7 @@ function enquadrarComFolga(caixa: Parameters<typeof enquadrar>[0], w: number, h:
   return { ...c, y: c.y - folga / 2 / c.zoom };
 }
 
-export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empresas, aoFalarCom }: MapaDoSpiderProps) {
+export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empresas, aoFalarCom, embutida = false, aoViajarPara }, ref) {
   const palcoRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const miniRef = useRef<HTMLCanvasElement>(null);
@@ -178,7 +183,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
   // ---- `/spider?foco=<slug>`: voa até o agente, projeto ou empresa (a galáxia e as outras telas linkam assim)
   const focoAplicado = useRef(false);
   useEffect(() => {
-    if (focoAplicado.current || tamanho.w < 50 || mundo.nos.size === 0 || mundo.tarefas.size === 0) return;
+    if (embutida || focoAplicado.current || tamanho.w < 50 || mundo.nos.size === 0 || mundo.tarefas.size === 0) return;
     focoAplicado.current = true;
     const foco = new URLSearchParams(window.location.search).get('foco');
     if (!foco) return;
@@ -189,7 +194,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
       declararDestino({ x: (q?.left ?? 0) + tamanho.w / 2, y: (q?.top ?? 0) + tamanho.h / 2, r: 46 });
       window.setTimeout(() => voarParaRef.current(alvo), 600);
     }
-  }, [mundo, tamanho]);
+  }, [mundo, tamanho, embutida]);
 
   // ---- as aranhas reais: refeitas quando os dados mudam
   useEffect(() => {
@@ -512,6 +517,67 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
 
   const voarParaRef = useRef(voarPara);
   voarParaRef.current = voarPara;
+
+  // ---- o ambiente do Universo: o que o /universo lê e comanda (lib/universo/tipos.ts)
+  const tamanhoRef = useRef(tamanho);
+  tamanhoRef.current = tamanho;
+  /** o corpo do dado no mapa: o cluster do projeto, ou o nó do agente (com o raio da área que ele governa, a dos núcleos de processo) */
+  const corpoDoDado = useCallback(
+    (chave: ChaveDeDado): { x: number; y: number; r: number } | null => {
+      const m = vivoRef.current.mundo;
+      if (chave.startsWith('projeto:')) {
+        const c = m.clusters.get(chave);
+        return c ? { x: c.x, y: c.y, r: c.r } : null;
+      }
+      // a estação do Spider no fim da teia É o Spider do portal (`agente:spider`)
+      if (chave === 'agente:spider') return { x: m.estacao.x, y: m.estacao.y, r: m.estacao.r * 1.25 };
+      if (chave.startsWith('agente:')) {
+        const slug = chave.slice(7);
+        const n = [...m.nos.values()].find((x) => x.slug === slug);
+        return n ? { x: n.x, y: n.y, r: n.rm * 5 } : null;
+      }
+      return null;
+    },
+    [],
+  );
+  useImperativeHandle(
+    ref,
+    (): AmbienteHandle => ({
+      camera: () => camRef.current,
+      aplicarCamera: (c, opts) => {
+        mexeuRef.current = true;
+        enquadrouRef.current = true;
+        enquadrouTudoRef.current = true;
+        setSeguindo(false);
+        if (opts?.suave) alvoCamRef.current = c;
+        else {
+          camRef.current = c;
+          alvoCamRef.current = null;
+        }
+      },
+      tamanho: () => tamanhoRef.current,
+      corpo: (chave) => {
+        const b = corpoDoDado(chave);
+        if (!b) return null;
+        const cam = camRef.current;
+        const { w, h } = tamanhoRef.current;
+        const p = paraTela(cam, b, w, h);
+        return { x: p.x, y: p.y, raio: b.r * cam.zoom };
+      },
+      cameraDoCorpo: (chave, ocupacao = 0.8) => {
+        const b = corpoDoDado(chave);
+        const { w, h } = tamanhoRef.current;
+        if (!b || w < 50) return null;
+        return { x: b.x, y: b.y, zoom: Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, (ocupacao * Math.min(w, h)) / (2 * b.r))) };
+      },
+      limites: () => ({ min: ZOOM_MIN, max: ZOOM_MAX }),
+      cameraDeTudo: () => {
+        const { w, h } = tamanhoRef.current;
+        return w < 50 || vivoRef.current.mundo.nos.size === 0 ? null : enquadrarComFolga(vivoRef.current.mundo.caixa, w, h);
+      },
+    }),
+    [corpoDoDado],
+  );
   const achados = useMemo(() => buscarNoMundo(mundo, busca), [mundo, busca]);
   const alternarCamada = (k: keyof Camadas) => {
     tocarSom('selecao');
@@ -543,7 +609,8 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
   const cartaoAlvo = focoDoCartao && !(selecionado && selecionado.tipo === focoDoCartao.tipo && selecionado.id === focoDoCartao.id) ? focoDoCartao : null;
 
   return (
-    <div className={`${estilos.envoltorio} ${cheio ? estilos.cheio : ''}`}>
+    <div className={`${estilos.envoltorio} ${cheio ? estilos.cheio : ''} ${embutida ? estilos.embutido : ''}`}>
+      {embutida ? null : (
       <div className={estilos.faixa} role="status" aria-live="polite">
         <span>
           <b>{num(empresasN)}</b> empresas
@@ -562,6 +629,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
           <b>{num(mundo.nos.size)}</b> agentes
         </span>
       </div>
+      )}
 
       <div className={estilos.area}>
       <div
@@ -639,9 +707,11 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
               <button type="button" className={estilos.pequeno} onClick={verFrota} title="Ir para a frota de agentes">
                 Frota
               </button>
+              {embutida ? null : (
               <button type="button" className={estilos.pequeno} onClick={() => setCheio((v) => !v)} aria-pressed={cheio} title="Tela cheia (Esc fecha)">
                 {cheio ? 'Sair' : 'Cheia'}
               </button>
+              )}
             </Retratil>
 
             <Retratil id="situacao" rotulo="Situação e legenda" className={estilos.hudBaixo} fechaNoCelular>
@@ -753,21 +823,22 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
           aoFalar={aoFalarCom}
           aoOuvir={ouvir}
           corpoDeSaida={(a) => {
-            // o corpo que viaja: a estação (ou o corpo escolhido) no lugar em que está na tela agora
+            // o corpo que viaja: a estação no lugar em que está na tela agora
             const centro = a.tipo === 'estacao' ? mundo.estacao : null;
             if (!centro) return undefined;
             const q = canvasRef.current?.getBoundingClientRect();
             const s = paraTela(camRef.current, centro, tamanho.w, tamanho.h);
             return { x: s.x + (q?.left ?? 0), y: s.y + (q?.top ?? 0), r: Math.max(18, Math.min(120, centro.r * camRef.current.zoom)), cor: [90, 230, 255], imagem: '/painel/galaxia/estacao-spider.webp' };
           }}
+          aoViajarPara={aoViajarPara}
         />
       ) : null}
       </div>
 
-      <RadioDoMapa lista={transmissoes} aoOuvir={ouvir} aoVoar={voarPara} mundo={mundo} />
+      {embutida ? null : <RadioDoMapa lista={transmissoes} aoOuvir={ouvir} aoVoar={voarPara} mundo={mundo} />}
     </div>
   );
-}
+});
 
 function CartaoDeFoco({ alvo, mundo, aranhas, detalhes, transmissao, aoOuvir }: { alvo: Alvo; mundo: ReturnType<typeof montarMundo>; aranhas: Map<string, Aranha>; detalhes: ReadonlyMap<string, DetalheDoNo>; transmissao: TransmissaoDoMapa | null; aoOuvir: (t: TransmissaoDoMapa) => void }) {
   const d = descricaoCurta(alvo, mundo, aranhas);
@@ -869,6 +940,7 @@ function Inspetor({
   aoFalar,
   aoOuvir,
   corpoDeSaida,
+  aoViajarPara,
 }: {
   alvo: Alvo;
   mundo: ReturnType<typeof montarMundo>;
@@ -886,6 +958,7 @@ function Inspetor({
   aoFalar?: (slug: string) => void;
   aoOuvir: (t: TransmissaoDoMapa) => void;
   corpoDeSaida?: (a: Alvo) => CorpoViajante | undefined;
+  aoViajarPara?: (chave: ChaveDeDado) => void;
 }) {
   const planetas = useMemo(() => {
     try {
@@ -894,7 +967,8 @@ function Inspetor({
       return [];
     }
   }, [frota]);
-  const naGalaxia = (chave: string | null, corpo?: CorpoViajante) => void viajar({ de: 'spider', para: 'galaxia', foco: chave, corpo });
+  // no /universo o botão viaja pelo portal do dado (o mesmo agente ou projeto); fora dele, é a viagem de página para a galáxia
+  const naGalaxia = (chave: string | null, dado?: ChaveDeDado, corpo?: CorpoViajante) => (aoViajarPara && dado ? aoViajarPara(dado) : void viajar({ de: 'spider', para: 'galaxia', foco: chave, corpo }));
   const nomeDoSlug = (slug: string | null) => (slug ? ([...mundo.nos.values()].find((n) => n.slug === slug)?.nome ?? slug) : 'sem responsável');
   const idDoSlug = (slug: string) => [...mundo.nos.values()].find((n) => n.slug === slug)?.id ?? null;
   let corpo: React.ReactNode = null;
@@ -953,7 +1027,7 @@ function Inspetor({
           <button type="button" onClick={falar}>
             Falar com a Spider
           </button>
-          <button type="button" onClick={() => naGalaxia('spider', corpoDeSaida?.(alvo))}>
+          <button type="button" onClick={() => naGalaxia('spider', 'agente:spider', corpoDeSaida?.(alvo))}>
             Viajar para a galáxia
           </button>
         </div>
@@ -1051,7 +1125,7 @@ function Inspetor({
               Falar com ele
             </button>
           ) : null}
-          <button type="button" onClick={() => naGalaxia(ag?.projeto?.slug ?? null)}>
+          <button type="button" onClick={() => naGalaxia(ag?.projeto?.slug ?? null, slug ? (`agente:${slug}` as ChaveDeDado) : undefined)}>
             Ver na galáxia
           </button>
         </div>
@@ -1182,7 +1256,7 @@ function Inspetor({
                 Ouvir o rádio da rota
               </button>
             ) : null}
-            <button type="button" onClick={() => naGalaxia(c.slug && c.tipo === 'projeto' ? c.slug : null)}>
+            <button type="button" onClick={() => naGalaxia(c.slug && c.tipo === 'projeto' ? c.slug : null, c.slug && c.tipo === 'projeto' ? (`projeto:${c.slug}` as ChaveDeDado) : undefined)}>
               Ver na galáxia
             </button>
           </div>

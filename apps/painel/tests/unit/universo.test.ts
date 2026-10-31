@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest';
+import { montarPortais, portaisDoAmbiente, portalDoDado } from '../../lib/universo/portais';
+import type { AmbienteHandle, CorpoNaTela } from '../../lib/universo/tipos';
+import { aproximacaoDoAmbiente, cenaDaViagem, deveSair, devePassar, medir, progressoDaEntrada, RAIO_DE_ENTRADA } from '../../lib/universo/viagem';
+import { aproximar, enquadrar, paraTela, zoomEm } from '../../lib/universo/camera';
+import * as cameraDoSpider from '../../features/spider/mapa/camera';
+
+const galaxia = {
+  projetos: [
+    { slug: 'zombee', nome: 'Zombee', estacao: true },
+    { slug: 'aurea', nome: 'Áurea' },
+    { slug: 'so-na-galaxia', nome: 'Só na galáxia' },
+  ],
+  agentes: [
+    { slug: 'spider', nome: 'Spider' },
+    { slug: 'vega-chat', nome: 'VEGA Chat' },
+    { slug: 'sem-no', nome: 'Sem nó no mapa' },
+  ],
+};
+const mapa = { projetos: new Set(['zombee', 'aurea', 'so-no-mapa']), agentes: new Set(['spider', 'vega-chat']) };
+
+describe('portais', () => {
+  const portais = montarPortais(galaxia, mapa);
+
+  it('só nasce portal onde o mesmo dado existe nos dois ambientes', () => {
+    expect(portais.map((p) => p.id)).toEqual(['projeto:zombee', 'projeto:aurea', 'agente:spider', 'agente:vega-chat']);
+  });
+
+  it('cada portal cita o dado e liga a galáxia (fora) ao mapa (dentro) com a mesma chave', () => {
+    const z = portalDoDado(portais, 'projeto:zombee')!;
+    expect(z.dado).toEqual({ tipo: 'projeto', slug: 'zombee', nome: 'Zombee' });
+    expect(z.a).toEqual({ ambiente: 'galaxia', chave: 'projeto:zombee' });
+    expect(z.b).toEqual({ ambiente: 'spider', chave: 'projeto:zombee' });
+    expect(z.porque).toContain('a estação');
+    expect(portalDoDado(portais, 'projeto:aurea')!.porque).toContain('o planeta');
+    expect(portalDoDado(portais, 'agente:spider')!.porque).toContain('fim da teia');
+  });
+
+  it('lista os portais de cada ambiente com o lado de cá e o de lá', () => {
+    const daGalaxia = portaisDoAmbiente(portais, 'galaxia');
+    expect(daGalaxia).toHaveLength(4);
+    expect(daGalaxia[0]!.de.ambiente).toBe('galaxia');
+    expect(daGalaxia[0]!.para.ambiente).toBe('spider');
+    expect(portaisDoAmbiente(portais, 'spider')[0]!.para.ambiente).toBe('galaxia');
+  });
+
+  it('sem dados do mapa, não há portal nenhum', () => {
+    expect(montarPortais(galaxia, { projetos: new Set(), agentes: new Set() })).toEqual([]);
+  });
+});
+
+describe('viagem: o zoom decide', () => {
+  const W = 1000;
+  const H = 600;
+  const corpo = (raio: number, x = W / 2, y = H / 2): CorpoNaTela => ({ x, y, raio });
+
+  it('mede o corpo pelo menor lado do palco', () => {
+    const m = medir(corpo(300), W, H);
+    expect(m.raio).toBeCloseTo(0.5);
+    expect(m.centro).toBeCloseTo(0);
+  });
+
+  it('o progresso sobe com o raio e some quando o corpo está longe do centro', () => {
+    expect(progressoDaEntrada({ raio: 0.05, centro: 0 })).toBe(0);
+    expect(progressoDaEntrada({ raio: 0.24, centro: 0 })).toBeCloseTo(0.5, 1);
+    expect(progressoDaEntrada({ raio: RAIO_DE_ENTRADA, centro: 0 })).toBe(1);
+    expect(progressoDaEntrada({ raio: RAIO_DE_ENTRADA, centro: 0.9 })).toBe(0);
+  });
+
+  it('atravessa só com o corpo grande e perto do centro', () => {
+    expect(devePassar({ raio: 0.4, centro: 0.1 })).toBe(true);
+    expect(devePassar({ raio: 0.4, centro: 0.6 })).toBe(false);
+    expect(devePassar({ raio: 0.2, centro: 0 })).toBe(false);
+  });
+
+  function falso(corpos: Record<string, CorpoNaTela>, zoom = 1, tudo = 1, min = 0.025): AmbienteHandle {
+    return {
+      camera: () => ({ x: 0, y: 0, zoom }),
+      aplicarCamera: () => {},
+      tamanho: () => ({ w: W, h: H }),
+      corpo: (c) => corpos[c] ?? null,
+      cameraDoCorpo: () => null,
+      cameraDeTudo: () => ({ x: 0, y: 0, zoom: tudo }),
+      limites: () => ({ min, max: 14 }),
+    };
+  }
+  const portais = montarPortais(galaxia, mapa);
+
+  it('escolhe o portal que mais encheu a tela e avisa quando ele atravessa', () => {
+    const h = falso({ 'projeto:zombee': corpo(120), 'projeto:aurea': corpo(190), 'agente:spider': corpo(30) });
+    const a = aproximacaoDoAmbiente(portais, 'galaxia', h)!;
+    expect(a.portal.id).toBe('projeto:aurea');
+    expect(a.passa).toBe(false);
+    expect(a.progresso).toBeGreaterThan(0.2);
+    const b = aproximacaoDoAmbiente(portais, 'galaxia', falso({ 'projeto:zombee': corpo(260) }))!;
+    expect(b.passa).toBe(true);
+    expect(b.progresso).toBe(1);
+  });
+
+  it('nenhum portal perto: nada acontece; corpo que o ambiente não tem é ignorado', () => {
+    expect(aproximacaoDoAmbiente(portais, 'galaxia', falso({ 'projeto:zombee': corpo(20) }))).toBeNull();
+    expect(aproximacaoDoAmbiente(portais, 'galaxia', falso({}))).toBeNull();
+  });
+
+  it('o ambiente de dentro nunca "entra" na galáxia: só os portais que saem dele para dentro contam', () => {
+    expect(aproximacaoDoAmbiente(portais, 'spider', falso({ 'projeto:zombee': corpo(300) }))).toBeNull();
+  });
+
+  it('a saída vem do zoom abaixo do quadro de tudo (e nunca abaixo do mínimo do ambiente)', () => {
+    expect(deveSair(falso({}, 0.07, 0.07))).toBe(false);
+    expect(deveSair(falso({}, 0.05, 0.07))).toBe(true);
+    expect(deveSair(falso({}, 0.028, 0.03, 0.025))).toBe(true);
+    expect(deveSair(falso({}, 1, 0.07))).toBe(false);
+  });
+
+  it('a cena: entrar cresce quem sai e nasce o destino pequeno; sair encolhe quem sai', () => {
+    const ini = cenaDaViagem(0, 'entrar');
+    const fim = cenaDaViagem(1, 'entrar');
+    expect(ini.saindo).toEqual({ escala: 1, opacidade: 1 });
+    expect(ini.chegando.opacidade).toBe(0);
+    expect(ini.chegando.escala).toBeLessThan(0.5);
+    expect(fim.saindo.opacidade).toBe(0);
+    expect(fim.saindo.escala).toBeGreaterThan(2);
+    expect(fim.chegando).toEqual({ escala: 1, opacidade: 1 });
+    const sai = cenaDaViagem(1, 'sair');
+    expect(sai.saindo.escala).toBeLessThan(0.5);
+    expect(cenaDaViagem(0, 'sair').chegando.escala).toBeGreaterThan(2);
+    expect(cenaDaViagem(1, 'saltar').chegando).toEqual({ escala: 1, opacidade: 1 });
+  });
+});
+
+describe('a câmera compartilhada', () => {
+  it('o caminho antigo do mapa continua exportando a mesma câmera', () => {
+    expect(cameraDoSpider.zoomEm).toBe(zoomEm);
+    expect(cameraDoSpider.aproximar).toBe(aproximar);
+    expect(cameraDoSpider.enquadrar).toBe(enquadrar);
+  });
+
+  it('o zoom mantém o ponto sob o ponteiro', () => {
+    const c0 = { x: 10, y: 20, zoom: 1 };
+    const p = { x: 300, y: 200 };
+    const antes = paraTela(c0, { x: 110, y: 70 }, 800, 600);
+    const c1 = zoomEm(c0, 2, antes, 800, 600);
+    const depois = paraTela(c1, { x: 110, y: 70 }, 800, 600);
+    expect(depois.x).toBeCloseTo(antes.x);
+    expect(depois.y).toBeCloseTo(antes.y);
+    expect(p).toBeTruthy();
+  });
+});

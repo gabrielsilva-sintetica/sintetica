@@ -46,6 +46,13 @@ Chats rodando agora: app-windows, spider-arte, fila-vps-executor, galaxia-polime
 - Todos os WIP foram commitados por este chat, a pedido do Gabriel ("Sim, commitar"), só nas branches de cada chat, sem tocar na main.
 - **Higiene:** removidos `target` (Rust) e `apps/painel/.next` de 8 worktrees parados; 46 → 73 GB livres. Worktrees ainda existentes sem chat (podem ser removidos quando a main os contiver): `clientes-pesquisa-26c849` (6 arquivos soltos, ver `git status`), `clientes-front-geradores`, `painel-vega-em-tudo`, `vps-central`.
 
+## 2c. Atualização (31/10, ~00h30, terceira rodada)
+- **Novo chat: "Trilha e animações: mais música e movimento"** (`local_798524b0`, `claude/trilha-animacoes-0c3ba8`, aberto pelo Universo). Sem MD próprio no momento do registro; criar `TRA-trilha-animacoes--MD_EXECUCAO.md`. Retomar: sim, junto com o Universo e as Transições.
+- **Fila da VPS:** `8f71c22 docs: fila da VPS mesclada e rodando da main`: já está na main e rodando; conferir `FILA-VPS--MD_EXECUCAO.md` antes de repetir qualquer passo.
+- **Backup:** todas as branches dos worktrees estão no GitHub (as que não tinham remoto foram empurradas: `metodo-eficiencia-spider`, `nervous-feynman`, `spider-arte`, `transicoes-jogo`, `trilha-animacoes`, `universo-motor`, `feat/edwin`). **Edições em andamento neste instante** (arquivos que os chats mexem agora) só entram no backup na próxima rodada: `galaxia-polimento` (peças `asteroide-*.webp` e `scripts/pecas/asteroides.py`), `spider-arte` (`aranhas.ts`, `mudancas.ts`, `narrativa.ts` em `features/spider/mapa/`).
+- **App Android:** `.gradle` e `local.properties` saíram do Git e `apps/android/.gitignore` passou a ignorar `.gradle/`, `local.properties`, `build/`, `*.apk`, chaves de assinatura (`a2e28e5`).
+- **Vercel:** token do projeto fica em `painel-prod.env` (só o nome da variável aqui); build com erro trava todos os chats e o site fica no deploy antigo. Memória do Gabriel: "Deploys da Vercel pela API".
+
 ## 3. Trabalho sem commit (risco de perda) — o que fiz e o que fica
 - Antes de qualquer limpeza: `galaxia-polimento-9049e4` (sem commit): `CinturaoDeAsteroides.tsx`, `asteroide-6.webp`, `scripts/pecas/asteroides.py`, e 5 minis em `public/painel/galaxia/mini/`.
 - `galaxia-posicoes-56cfa1` (staged, sem commit): `galaxia.module.css`, `galaxia.ts`, `mapa.module.css` (comando e spider), `frota.test.tsx`, `galaxia-posicoes.test.ts`, `AppShell.tsx`, `VegaMapaA2A.tsx`, `VegaNucleo.tsx`, e o MD mobile.

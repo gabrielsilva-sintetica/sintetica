@@ -2,6 +2,7 @@ export { AMBIENTES, ambienteDaRota, ambienteDe, rotaDoAmbiente, type Ambiente, t
 export {
   aoViajar,
   declararDestino,
+  definirEstado,
   estadoDaViagem,
   registrarViagem,
   viagemAtiva,
