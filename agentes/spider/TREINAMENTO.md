@@ -212,6 +212,9 @@ Falhas da rodada de zoom máximo da galáxia (31/10, para o catálogo):
 | SVG com zoom de 400x: superfície borrada | `<pattern>` é rasterizado no tamanho em unidades do SVG (fração de unidade); `will-change: transform` fixo guarda o bitmap do zoom inicial | ladrilhos como `<image>` soltos; `will-change` só enquanto a câmera mexe (180 ms) |
 | Ladrilhos com emenda clara e lentidão | `filter: drop-shadow` herdado de `.corpoDoPlaneta image` em cada ladrilho | `filter: none` para as imagens da superfície |
 | Captura de tela mostra estado velho | o Chrome só repinta depois de mexer na câmera | mexer a roda uma vez e esperar 1,5 s antes de capturar |
+| `memoria:indexar` grava 0 e diz "o Gemini recusou o lote" | cota diária gratuita de embedding da chave (1.000 pedidos, cada pedaço conta um) gasta; a mensagem completa do 429 diz "per day limit exceeded" e quando volta | rodar de novo depois da virada; lote de 20 (`LOTE`) aproveita melhor a sobra do dia |
+| `/?foco=<slug>` abre no lugar errado | a fila do cinturão chega depois da frota e muda o lugar dos planetas | o foco da URL acompanha o corpo por 10 s, até a pessoa mexer na câmera |
+| Gemini Pro sem cota de imagem e peça do ChatGPT em 1254 px | cota diária da conta | upscaling pelo Real-ESRGAN x4plus na CPU da VPS (`~/upscale/up.py`, torch e torchvision de CPU, mesma versão; ~3 min por peça) |
 
 ### 7.x Vídeos grátis das peças: Wan 2.2 na VM T4 do Colab (memória `2026-10-31--claude-code--videos-gratis-wan.md`)
 Pedido do Gabriel: loops das peças sem comprar crédito; Wan para as animações simples e estáticas, Omni para as complexas. Receita replicável: `agentes/colab/receitas/WAN.md` (script `wan_video.py`, job `jobs/exemplos/wan-video.job.json`).
@@ -225,7 +228,6 @@ Pedido do Gabriel: loops das peças sem comprar crédito; Wan para as animaçõe
 
 **O que observar:** saldo de CU (`a2a-colab.sh unidades`) antes de lote longo; sessão desligada ao fim (`parar`); estado `failed` com `exit=-9` = RAM da VM (dois pipelines carregados); `OutOfMemoryError` = GPU (ver armadilhas 2 a 4 da receita). Peso no Drive (`scripts/pecas/drive_subir.py`), nunca no Git.
 Conferência do casco Android (31/10): a sessão do Spider na VPS roda restrita ao worktree do pedido; `journalctl`, `systemctl show`, `ls /etc` e `/dev/kvm` pedem aprovação ou são bloqueados. Quando o achado depende deles, entregar o comando pronto (R7) e conferir por leitura do código, com tabela link → URL. Uma `oneshot` em `failed` fica assim até a próxima rodada com sucesso; o build 6 (`60152ae`) prova que `vps-publicar.sh` funciona. Suspeitas do `failed`: push não-fast-forward (linha 44), `flock` antes do `mkdir` (linhas 15 e 17), OOM com `MemoryMax=6G`, keystore ausente.
-<<<<<<< HEAD
 
 ### 7.x Ícones multi-tamanho (.ico e PNG RGBA) por SDF em Node puro quando a cota de imagem do Gemini esgota (memória `2026-10-31--antigravity--win-icone-alta.md`)
 - **Sintoma:** subagente `image-generator` do Antigravity responde HTTP 429 (`RESOURCE_EXHAUSTED` em `gemini-3.1-flash-image`), ou o script de build (`npm run icones` dentro de `electronuserland/builder:wine`) precisa gerar `.ico` multi-tamanho e PNG RGBA sem depender de binários nativos ou pacotes extras.
@@ -265,9 +267,3 @@ Tabela Passo · Como · Falha conhecida. Cada linha cita a memória em `docs/mem
 | Peças e transcrição pelo navegador | anexo no Drive; Gemini web transcreve, DeepSeek revisa, resultado em Google Doc, `edwin_deliver` com status; bucket privado com `a2a bucket criar` / `enviar --sobrescrever` / `listar` | `a2a bucket criar` deu 544 (timeout) na 1ª tentativa; o Gemini não pôs marcação de tempo; DeepSeek pede hCaptcha no login; a gravação real do microfone só no navegador do Gabriel | `2026-10-30--edwin-ea61d063--transcricao.md`, `2026-10-30--pecas-da-teia-do-spider--pecas-da-teia.md`, `2026-10-30--claude-code--edwin.md` |
 | Retomada entre contas | MD mestre `docs/diario/execucoes/CONTINUIDADE-PROXIMA-CONTA--MD_EXECUCAO.md`; escrever a partir de `origin/main` em worktree próprio; não commitar o trabalho solto de outro chat | `main` local ficou ~420 commits atrás; `list_sessions` só lista a conta atual | `2026-10-31--claude-code--continuidade-proxima-conta.md` |
 | Mídia paga (referência) | `docs/integracoes/apis-de-midia-compilado.md`: preço marcado [oficial] ou [terceiro]; nenhuma chave criada, nenhuma compra | preço de blog diverge; Veo 3.1 sai em 2026-11-17 (fal) | `2026-10-30--claude-code--apis-de-midia-compilado.md` |
-=======
-| `memoria:indexar` grava 0 e diz "o Gemini recusou o lote" | cota diária gratuita de embedding da chave (1.000 pedidos, cada pedaço conta um) gasta; a mensagem completa do 429 diz "per day limit exceeded" e quando volta | rodar de novo depois da virada; lote de 20 (`LOTE`) aproveita melhor a sobra do dia |
-| `/?foco=<slug>` abre no lugar errado | a fila do cinturão chega depois da frota e muda o lugar dos planetas | o foco da URL acompanha o corpo por 10 s, até a pessoa mexer na câmera |
-| Gemini Pro sem cota de imagem e peça do ChatGPT em 1254 px | cota diária da conta | upscaling pelo Real-ESRGAN x4plus na CPU da VPS (`~/upscale/up.py`, torch e torchvision de CPU, mesma versão; ~3 min por peça) |
-
->>>>>>> origin/claude/galaxia-polimento-9049e4
