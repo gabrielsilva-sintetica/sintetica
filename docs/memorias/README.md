@@ -7,6 +7,7 @@
 |---|---|---|---|
 | 2026-10-31 | antigravity | Peças das partes do interior do Comercial (L2): 7 módulos orbitais com alfa (512 e 1024 px), descritores PromptLens em linha única e troca de `ICONE_DA_PARTE` por `PecaNoSvg` | `2026-10-31--antigravity--cgv-pecas-partes.md` |
 | 2026-10-31 | claude-code | Vídeos grátis: Wan 2.2 na T4 do Colab pelo runner (fp16 4x mais rápido, codificador de texto fora do pipeline, loop por ping-pong), fundição animada, Drive por script, comparação com Omni e Grok | `2026-10-31--claude-code--videos-gratis-wan.md` |
+| 2026-10-31 | claude-code | Controle da nova conta: 12 chats com nome novo, fila da VPS como segunda linha (≈60 pedidos integrados e testados lá), liberações do executor, Windows 0.1.6 | `2026-10-31--claude-code--controle-nova-conta-e-fila-vps.md` |
 | 2026-10-31 | claude-code | Continuidade para a próxima conta: mapa dos chats, trabalho solto e retomada | `2026-10-31--claude-code--continuidade-proxima-conta.md` |
 | 2026-10-30 | claude-code | Compilado de APIs de mídia e Recraft | `2026-10-30--claude-code--apis-de-midia-compilado.md` |
 | 2026-10-30 | claude-code | Fila da VPS e executor | `fila-vps-e-executor.md` |
