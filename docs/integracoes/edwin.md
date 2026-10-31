@@ -41,6 +41,9 @@ O Vega é o roxo; o **Edwin é o cobre**. O mundo dele é o **gravador de bordo*
    - **tarefa, demanda, CRM, cadastro e nota**: o painel executa na hora (`upsert_task`, `upsert_demand`, `upsert_crm_deal` e `upsert_client_activity`, `upsert_client`);
    - **proposta, Drive (Docs e Sheets), Diretor e conversa**: viram uma conversa do Vega ("Edwin → <bloco>"), que planeja e delega aos Diretores. O andamento volta com `edwin_etapa`.
 
+## Contexto de repositório (regra do Gabriel, 31/10)
+O Edwin absorve contexto de vários repositórios pelo Cloud Cursor: `repo_pelo_cursor` (modo ler), um Cloud Agent por repositório, em paralelo, cada um devolvendo só o que o plano precisa. Pelo navegador, o Origin.
+
 ## Banco (migration `20261030291000_painel_edwin.sql`)
 - `painel.edwin_requests`: o pedido.
   - Estados: gravando, enviado, no_diretor, transcrevendo, transcrito, planejando, pronto, erro.

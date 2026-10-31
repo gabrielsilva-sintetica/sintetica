@@ -122,6 +122,9 @@ O Grok, o Gemini, o ChatGPT, o Claude e o **DeepSeek** na web têm cota própria
 Cada chat aberto é um agente da frota (`--tipo gemini_web|chatgpt_web|grok_web|claude_web|deepseek_web`), com o título do chat no `--nome` e o link no `--ref`. Arquivo pesado vai para o Drive, só o link no banco.
 
 ## 7. Cursor Cloud (VM temporária do Cursor)
+- **Regra do Gabriel (31/10/2026):** "TODAS as buscas de repositório, leituras, reorganizações, merge, commits, pushes.... tudo que envolve repositório (inclusive a própria leitura que o Distilla tem que fazer sempre do Repo de frontend, que o Edwin precisa fazer de vários para absorver contexto, que o VEGA faz constatemente de dados gigantescos de repositórios, que todos os gerentes e diretores precisam muitas vezes fazer para se contextualizar..). TUDO isso daqui pra frente será através do Cloud Cursor e do Origin, SEMPRE que possível ... Cloud Cursor quando quiser por CLI (que é o mais ideal acima de tudo para os agentes do painel), Origin quando estiver num fluxo natural de navegador. ... Isso é REGRA! Vai baratear muito todos os custos e vai deixar tudo mais rápido."
+  - Tudo que envolve repositório (busca, leitura de contexto, reorganização, merge, commit, push) vai pelo Cloud Cursor (CLI/API, o ideal para os agentes do painel) ou pelo Origin (fluxo de navegador), sempre que possível.
+  - Bot, Diretor e Gerente que precisa se contextualizar num repositório manda a leitura a um Cloud Agent (caminho A, ou a CLI `agent` no C) em modo leitura, em vez de clonar e varrer com o próprio modelo; no navegador, pelo Origin. Contas: `cursor-2` (Grok da Sintetica, prioritária, chave `CURSOR_API_KEY_SINTETICA`) e `cursor-1` (reserva, `CURSOR_API_KEY`).
 - API v1 em `https://api.cursor.com` com `Authorization: Bearer $CURSOR_API_KEY`:
   - `POST /v1/agents` com `{prompt:{text}, repos:[{url, startingRef}], autoCreatePR, model:{id}}`;
   - `GET /v1/agents/{id}` e `GET /v1/agents/{id}/runs`;

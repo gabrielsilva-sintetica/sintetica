@@ -30,7 +30,7 @@ const aceita = (n: string, v: unknown) => ferr(n).schema.safeParse(v).success;
 
 describe("D1: ferramentas da frota do Grok", () => {
   it("entram no fim do catálogo, na ordem, e nenhuma pede confirmação", () => {
-    const todas = ferramentasParaApi().map((t) => t.name).filter((n) => n !== "pedir_a_vps");
+    const todas = ferramentasParaApi().map((t) => t.name).filter((n) => !["pedir_a_vps", "repo_pelo_cursor", "ver_agente_cursor"].includes(n));
     assert.deepEqual(todas.slice(-26, -21), NOVAS);
     assert.deepEqual(todas.slice(-21, -19), ["ver_metricas_de_velocidade", "ver_maquinas_e_workers"]);
     assert.deepEqual(todas.slice(-19, -17), ["invocar_distilla", "atribuir_distilla"]);

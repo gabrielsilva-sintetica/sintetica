@@ -53,6 +53,7 @@ export function CorpoEmNiveis({
   altura = largura,
   limita = true,
   ladrilhos = true,
+  desdeZero = false,
   className,
   children,
 }: {
@@ -65,11 +66,13 @@ export function CorpoEmNiveis({
   limita?: boolean;
   /** false: só mede (o corpo ainda toca o loop em vídeo, que fica por cima de tudo), sem ladrilhos */
   ladrilhos?: boolean;
+  /** a pirâmide é outra arte (corpo novo da máquina viva): desenha desde o nível 0 e esconde `children` quando cobre */
+  desdeZero?: boolean;
   className?: string;
   children?: React.ReactNode;
 }) {
   const { pxPorUnidade } = useContext(NivelDeDetalheContexto);
-  const perto = Math.max(largura, altura) * pxPorUnidade >= ACORDA_EM;
+  const perto = desdeZero || Math.max(largura, altura) * pxPorUnidade >= ACORDA_EM;
   const m = useManifesto(corpo, perto);
   const ref = useRef<SVGGElement>(null);
   const dono = useId();
@@ -117,7 +120,7 @@ export function CorpoEmNiveis({
     // medida para o limite de zoom: a caixa do corpo na tela
     const b = g.getBoundingClientRect();
     if (limita) registrarMedida(dono, { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }, ladoPx, m.zMax);
-    if (!ladrilhos || z < 1 || caixa.x1 < 0 || caixa.y1 < 0 || caixa.x0 > q.lado || caixa.y0 > q.lado) {
+    if (!ladrilhos || (z < 1 && !desdeZero) || caixa.x1 < 0 || caixa.y1 < 0 || caixa.x0 > q.lado || caixa.y0 > q.lado) {
       c.largar(dono);
       if (chaveRef.current) {
         chaveRef.current = '';
@@ -134,7 +137,7 @@ export function CorpoEmNiveis({
       existentes.map((l) => urlDoLadrilho(m, l)),
     );
     // o que falta (esparso ou chegando) é coberto pelo ancestral pronto; o nível 0 é a própria imagem de baixo
-    const lista = oQueDesenhar(visiveis, (l) => l.z >= 1 && !!c.pronto(urlDoLadrilho(m, l))).map((l) => ({
+    const lista = oQueDesenhar(visiveis, (l) => (l.z >= 1 || desdeZero) && !!c.pronto(urlDoLadrilho(m, l))).map((l) => ({
       ...l,
       href: c.pronto(urlDoLadrilho(m, l))!,
     }));
@@ -147,7 +150,7 @@ export function CorpoEmNiveis({
       chaveRef.current = chave;
       setDesenho({ z, lado: q.lado, ladrilhos: lista });
     }
-  }, [m, perto, x, y, largura, altura, limita, ladrilhos, dono]);
+  }, [m, perto, x, y, largura, altura, limita, ladrilhos, desdeZero, dono]);
 
   useEffect(() => {
     refazer();
@@ -173,7 +176,7 @@ export function CorpoEmNiveis({
   const sobra = 0.6 / Math.max(0.01, pxPorUnidade);
   return (
     <g ref={ref} className={className} data-corpo-lod={corpo} data-nivel-lod={desenho?.z ?? 0}>
-      {children}
+      {desdeZero && desenho?.ladrilhos.length ? <g opacity={0}>{children}</g> : children}
       {q && desenho ? (
         <g className={estilos.lod} aria-hidden="true" pointerEvents="none">
           {desenho.ladrilhos.map((l) => {
