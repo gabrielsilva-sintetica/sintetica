@@ -60,6 +60,9 @@ psql_in < $SQL/tests/edwin.sql
 echo "== central.sql (Central de Comando: pulsos, amostras e resumo)"
 psql_in < $SQL/tests/central.sql
 
+echo "== spider_logs.sql (Spider na VPS: dossiê de logs, achados e ronda na teia)"
+psql_in < $SQL/tests/spider_logs.sql
+
 echo "== aviso NOTIFY no canal painel_changes"
 OUT=$(docker exec -i "$NAME" psql -U postgres -q <<'EOF'
 LISTEN painel_changes;
