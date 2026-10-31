@@ -6,7 +6,9 @@
 
 **Portais só onde o dado existe nos dois lados** (`montarPortais`): projeto (`projeto:<slug>`) e agente (`agente:<slug>`; na galáxia só especialistas e diretores centrais têm posição fixa, as luas giram por CSS). Chave do dado é sempre `<tipo>:<slug>`.
 
-**Ganchos para animação (chat Transições):** eventos `universo:viajar` e `universo:aproximando` em `window`; `definirEstado` de `lib/viagem` (HUD, sons); `data-viagem`, `--aproximacao`, `--viagem` no palco.
+**Ligado às Transições (31/10, 71fa9a8):** cruzar portal = `viajar({de, para, foco, corpo, trocar})` de `lib/viagem`. O shell toca a dobra e os sons, leva o corpo do portal ao centro e, no cruzeiro, chama `trocar`; o Universo prepara o destino (fase `pronta` no laço) e devolve o corte, que o shell faz dentro de uma View Transition (`flushSync` no `terminarViagem`); depois `declararDestino` diz onde o corpo pousa. O HUD mostra o ambiente de dentro via `hospedarAmbientes` (Alt+1/2 viajam dentro do `/universo`). Sem shell (`viagemEncenada()` falso), fica a cena própria. Eventos `universo:viajar`/`universo:aproximando` e `data-viagem`, `--aproximacao`, `--viagem` no palco seguem.
+
+**Conferir tipos sem compilar no PC do Gabriel:** clone em `~/build/universo-motor` na VPS (`npm ci`, `npx tsc --noEmit` em `apps/painel`); único erro é antigo, em `tests/unit/spider-mapa.test.ts`.
 
 **Peças:** `public/painel/universo/portal-anel.webp` e `nebulosa-passagem.webp` (Gemini Pro 2048, prompts no método PromptLens, alfa por `scripts/pecas/universo.py`, originais em `C:\dev\_painel_assets_originais\universo\gemini\`). WebP com alfa: `method=4` (o `method=6` travou mais de 5 min no 1536).
 

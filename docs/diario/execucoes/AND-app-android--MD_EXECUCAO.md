@@ -21,5 +21,13 @@ Branch `claude/app-android-e200d3`. Pedido: `docs/diario/execucoes/UNI-universo-
 - APK assinado (esquema v2) gerado local e na VPS; instalado no emulador (Android 35): abre, splash, carrega o painel de produção (tela de login), pede notificações.
 - Testes unitários novos e os do PWA passam (7). `tsc` sem erro nos arquivos tocados.
 
+
+## Retomada na conta nova (31/10, chat "App Android: conferir no ar e alinhar com o Windows")
+- [x] T9 `git merge origin/main` (já com o APK build 5 da VPS, `1f7c854`).
+- [x] T10 Botão no ar: em **375** com user agent Android, o cartão "Instale o Painel A2A" mostra **Baixar APK · v1.0.0 · 0,3 MB**, o passo a passo abre e o link é `/painel/app/sintetica-painel.apk`. Em **1440** (Windows) o mesmo cartão vira "Baixar para Windows". A página lê `android.json` com `build: 5`; o APK servido (340.388 bytes) tem o sha256 do JSON (`dd28a7bb…`).
+- [x] T11 Atualizador: `Atualizador.verificar` lê `URL_DO_PAINEL + /painel/app/android.json`, compara `build` (5) com o `versionCode` instalado e baixa pela URL relativa; conferido por código contra a produção (JSON e APK com o sha certo). Aparelho com build ≤ 4 acha o 5; com o 5 não repete.
+- [x] T12 Alinhado ao contrato do Windows (`docs/integracoes/app-desktop-e-mobile.md`): deep links pela tabela comum (`foco`/`spider` → mapa, `galaxia` → galáxia, `rota` e o sinônimo `abrir`), `__SINTETICA_APP__` com `contrato`, `notificar`, `telaCheia`, `buscarAtualizacao`, `abrirExterno`; cabeçalho `X-Sintetica-App` nas cargas do app; `versaoMinima` do `/app-config.json` (Android preenchido em `distribuicao.ts`: APK, `android.json`, mínima 1.0.0). Versão 1.1.0; o build sai da VPS (timer `android-apk`).
+- O chat Casco Windows publicou o contrato comum durante a execução (`app-desktop-e-mobile.md`, `foco` abre o mapa); o Android seguiu a tabela dele e a §7 marca o Android como cumprindo. Aviso de versão igual: título "Nova versão do Painel A2A", corpo "Versão x.y.z. …".
+
 ## Estado
-Ver o final deste arquivo (atualizado ao fim da execução).
+Casco 1.1.0 empurrado na `main`; build 6 pela VPS. APK build 5 no ar e botão conferido. Memória: `docs/memorias/2026-10-31--claude-code--app-android.md`.
