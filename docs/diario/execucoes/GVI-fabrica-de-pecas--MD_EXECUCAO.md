@@ -43,6 +43,12 @@ Peças de cada elemento em vários pedaços 4K **coesos** para o zoom total sem 
 ## Correção do Gabriel (31/10, noite)
 "As construções tem que ter conexão com o projeto, com a empresa, etc, não é pra serem aleatórias e genéricas!" As 19 seções foram refeitas com o dado real (`scripts/pecas/secoes_com_dado_real.py`): o resumo da seção em `painel.project_sections` e `contexto/projetos/<projeto>.md` viram o sujeito (IOCUS: PDV, check-in de pulseira, pavilhão de festas, caixa, DRE; K2CON: clube de parceiros com os quatro tipos, casa de comissões, pátio de carros do AutoCollection Clube e a linha de imóveis; Real Olímpico: caixas de cofre, livro de ordens de compra e venda, Pix, expedição; Via Permuta: porto de trocas; Fensor: estúdios e funis de tráfego), mais um farol pequeno da Sintetica (pilar triangular violeta, sem letras). 24 pedidos antigos cancelados na fila. As outras duas partes do pedido foram para sessões próprias: `secao-abre-projeto` (clique abre o projeto sem tirar o zoom; painel de hover na identidade) e `agentes-visiveis` (workers e Distilla onde agiram, com o que mudou).
 
+## Conferência na tela (31/10, noite; `next dev` local com a API do Fly, main com as sessões do clique e dos agentes)
+- **4 seções prioritárias publicadas** com o dado real: `secoes/k2con--sistema-de-parcerias` (g), `iocus--app` (f), `iocus--site` (f), `iocus--admin` (g). As outras 15 seguem na linha.
+- **1440:** a busca da galáxia lista as seções ("Admin · Seção · região · em IOCUS Park Indoor"); ir até o Admin abre o painel dele com o dado real ("Agora": a Distilla em commits de hoje; "Por último, há 5 min"), a câmera vai ao planeta e a seção entra no centro. Em ×412 o Admin carrega o nível 3 (12 ladrilhos, versão g): quiosques de caixa e saguão em detalhe nítido, com as naves da Distilla agindo sobre ele.
+- **375:** a galáxia carrega com o planeta do IOCUS e a gaveta do projeto, sem rolagem lateral (largura 375). O console só mostra 401 da API do Fly (cookie de teste local), nenhum do bucket.
+- **Não conferido:** zoom até o fim das seções em 375 (a emulação do navegador não deu o gesto de roda), e as peças de ação, as camadas e as aranhas (ainda na fila).
+
 ## Estado
 - Linha rodando na VPS (`~/fabrica-repo`, logs em `~/.sintetica/fabrica/<id>.log`), 23 peças na etapa de detalhe.
 - Pendente nesta frente: mescla, alfa, corte e envio ao bucket conforme os ladrilhos chegam; conferência na tela em 1440 e 375; push na main.
