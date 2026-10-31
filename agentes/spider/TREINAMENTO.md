@@ -33,6 +33,17 @@
 | Agente em `busy` sem sinal há horas | sessão importada em lote como retrato (início = fim) ou bot que parou | `saude_varredura` (`agente_preso`) | `--consertar` (marcar offline); retrato < 5 s não conta como execução |
 | Pedido a Diretor demora | latência média 22 min (canal assíncrono) | `a2a metricas --dias 14` | paralelizar, não esperar em fila |
 | Cursor Cloud em incidente | `status.x.ai` | página de status | Cursor CLI na máquina do Grok |
+| `npm test` da CLI falha nas máquinas dos bots ("Could not find", EADDRINUSE 9893/9894, `created_by` errado) | glob `**` não expandido no Node 20/`sh`; e2e em paralelo; `.env` do bot vazando | Node das máquinas (`node --version`, 20.20) | resolvido em 31/10: `--test-concurrency=1 test/*.test.mjs` e `helpers.mjs` sem `A2A_*` herdado; receita abaixo para testar no Node delas |
+| Conferir se um bot recebeu a atualização | a CLI local sem `A2A_SUPABASE_URL`/`KEY` dá "Configuração ausente" | `set -a; . ~/.sintetica/painel-prod.env; set +a` | `a2a conversa --limite 400` e filtrar por `command_id` (o `--bot` não filtra) |
+
+**Receita: testar a CLI no Node das máquinas dos bots, sem compilar no computador do Gabriel (31/10).** A VPS tem Node 24; os bots, Node 20. Rodar num clone raso, dentro de contêiner:
+```bash
+V=sintetica@187.41.108.43; K=~/.ssh/sintetica_vps
+ssh -i $K $V 'rm -rf /tmp/sx && git clone -q --depth 1 file://$HOME/build/sintetica /tmp/sx'
+scp -i $K <arquivos alterados> $V:/tmp/sx/agentes/grokbot/cli/<mesmo caminho>
+ssh -i $K $V 'docker run --rm -v /tmp/sx:/app -e A2A_AGENT_SLUG=grok-machine -w /app/agentes/grokbot/cli node:20 sh -c "npm install --silent; npm test"; docker run --rm -v /tmp:/t alpine rm -rf /t/sx'
+```
+Copiar só a pasta `cli` para fora do repositório dá falso negativo: `schema nova-migration` e o parser de continuidade leem arquivos do repositório por caminho relativo. A limpeza vai por contêiner porque o `node_modules` criado nele é do root.
 ### Rotinas do Vega
 | Sintoma | Causa provável | Checagem | Conserto |
 |---|---|---|---|
@@ -48,6 +59,11 @@
 | Heredoc grande no Bash falha com aspas e acentos | quoting do shell | para arquivos usar a ferramenta de escrita |
 | `GET /v1/environments` do Cursor diz "Legacy" | defeito do endpoint | ignorar |
 | PostgREST responde 500 para erro de regra | códigos SQL que ele não mapeia (ex.: P0002) | ler a mensagem; não é queda do banco |
+| Mensagem do agente recusada: `message.text: Too big` (20.000) mesmo com os dados cortados | `String.replace(texto, json)` interpreta `$&` e `$'` do JSON como padrão de troca e infla o texto | trocar com função: `.replace('{dados}', () => json)`; cortar o pedido final em 19.900 (31/10, revisão diária) |
+| `node --test test/` quebra com `Cannot find module '.../test'` no Node 24 | pasta como argumento é tratada como módulo | `node --test` sem argumento (descobre `test/`) ou o padrão `"test/**/*.test.ts"` (31/10, caça a bugs) |
+| Prompt do Vega com dois itens "14." | item acrescentado sem renumerar (`papeis.ts`, MANAGER) | auditoria de prompts do Spider (`prompt_numeracao`); conserto proposto na branch `spider/prompt-numeracao-*`; mudar o system esfria o cache uma vez: aplicar em lote com outras mudanças de prompt (31/10) |
+| Conversa fria depois de deploys em rajada | o boot muda `ferramentas_sha`, `base_sha` ou o `cache_ttl` (a VPS estava em "5m") | checagem `cache-do-agente` lê `agente_no_ar` do journal e atribui a causa; deploys do agente: um por hora, em lote (31/10) |
+| Caso do Spider abre conversa de API toda vez que repete | o ciclo da painel-api abre conversa para todo caso com 2 repetições | achado que o Spider conserta na VPS usa `conserto = 'spider-vps'` (a migration 365000 tira esses casos do filtro): o conserto vai pelo Claude Code da VPS, não pela API (31/10) |
 
 ## 3. Plano de cache do Spider
 - O Spider **não tem system próprio**: é conversa do Vega (mesma BASE, mesmas ferramentas, Sonnet, esforço médio); persona e achado vão na mensagem (`prompts/pedido-de-conserto.md`, ~600 tokens).

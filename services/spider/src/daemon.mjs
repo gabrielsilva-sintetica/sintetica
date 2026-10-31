@@ -2,13 +2,17 @@
 // nunca derruba os outros) e recuo crescente quando a rede cai:
 //  - sondas (SPIDER_SONDA_S, 60 s): serviços no ar? Se um serviço virar de ok para fora, a ronda sai na hora;
 //  - ronda (SPIDER_RONDA_MIN, 5 min): logs, achados, pedidos de log, casos e histórico;
-//  - revisão diária (SPIDER_REVISAO_HORA, Brasília): o agente de API Claude lê o dossiê de 24 h e responde as seis perguntas.
+//  - revisão diária (SPIDER_REVISAO_HORA, Brasília): o agente de API Claude lê o dossiê de 24 h e responde as seis perguntas;
+//  - auditor (SPIDER_AUDITOR_MIN, 30 min): prompts, BASE, custo e cache; abre UM conserto por ciclo (claude -p na VPS, branch spider/*);
+//  - caça a bugs (SPIDER_CACA_HORA, 04:30): testes e linters da frota; falha vira achado e, se tem conserto, proposta.
 // Encerra limpo com SIGTERM/SIGINT (systemd, Docker). O batimento fica em estado.json (`spider status`).
 import { carregarChecagens, sondarTudo } from './sondas.mjs';
 import { executarRonda } from './ronda.mjs';
 import { deveRevisar, revisaoDiaria } from './ia.mjs';
 import { emMarkdown, gravarEstado, guardarRelatorio, lerEstado } from './relatorio.mjs';
 import { fileURLToPath } from 'node:url';
+import { executarAuditor } from './auditor.mjs';
+import { cacarBugs, deveCacar } from './caca.mjs';
 import { emBrasilia, log } from './util.mjs';
 
 export async function rodarDaemon({ cfg, rpc, fetchImpl = fetch, parar = new AbortController() }) {
@@ -19,13 +23,15 @@ export async function rodarDaemon({ cfg, rpc, fetchImpl = fetch, parar = new Abo
   let falhasSeguidas = 0;
   let rondaEmCurso = false;
   const achadosRecentes = [];
+  let doAuditor = { achados: [] }; // o que o auditor achou no último ciclo: a ronda renova nos casos a cada 5 min
+  let auditorEmCurso = false;
 
   const salvar = () => gravarEstado(cfg.pasta, estado);
   const rodarRonda = async (motivo) => {
     if (rondaEmCurso) return;
     rondaEmCurso = true;
     try {
-      const r = await executarRonda({ cfg, rpc, checagens, fetchImpl, sondas: ultimasSondas.length ? ultimasSondas : null });
+      const r = await executarRonda({ cfg, rpc, checagens, fetchImpl, sondas: ultimasSondas.length ? ultimasSondas : null, extras: doAuditor.achados });
       guardarRelatorio(cfg.pasta, emMarkdown(r));
       achadosRecentes.unshift(...r.achados.filter((a) => a.gravidade !== 'info'));
       achadosRecentes.length = Math.min(achadosRecentes.length, 60);
@@ -75,9 +81,44 @@ export async function rodarDaemon({ cfg, rpc, fetchImpl = fetch, parar = new Abo
     }
   };
 
-  log('info', 'Spider no ar', { janelaH: cfg.janelaHoras, rondaMin: cfg.rondaMin, sondaS: cfg.sondaSeg, seco: cfg.seco, ia: cfg.ia, pedirLogs: cfg.pedirLogs, checagens: checagens.map((c) => c.nome) });
+  const rodarAuditor = async () => {
+    if (auditorEmCurso) return;
+    auditorEmCurso = true;
+    try {
+      doAuditor = await executarAuditor({ cfg, rpc });
+      estado = { ...estado, ultimoAuditorEm: doAuditor.em, auditor: { achados: doAuditor.achados.length, propostasAbertas: doAuditor.propostasAbertas, conserto: doAuditor.conserto, erros: doAuditor.erros } };
+      log('info', 'auditor', { achados: doAuditor.achados.length, propostasAbertas: doAuditor.propostasAbertas, conserto: doAuditor.conserto, erros: doAuditor.erros, ms: doAuditor.duracaoMs });
+    } catch (e) {
+      log('erro', 'auditor falhou', { erro: String(e?.message ?? e) });
+    } finally { auditorEmCurso = false; salvar(); }
+  };
+
+  const relogioDoAuditor = async () => {
+    await esperar(20_000, parar.signal); // deixa a primeira ronda sair antes
+    while (!parar.signal.aborted) {
+      await rodarAuditor();
+      await esperar(cfg.auditorMin * 60_000, parar.signal);
+    }
+  };
+
+  const relogioDaCaca = async () => {
+    while (!parar.signal.aborted) {
+      try {
+        if (deveCacar(cfg)) {
+          const c = await cacarBugs({ cfg, rpc });
+          estado = { ...estado, ultimaCacaEm: c.em, caca: { ok: c.resultados.filter((r) => r.ok).length, falhou: c.achados.length } };
+          log('info', 'caça a bugs', { comandos: c.resultados.length, falhas: c.achados.length, ms: c.ms });
+          salvar();
+          void rodarAuditor(); // falha da caça vira achado e, se tem conserto, proposta
+        }
+      } catch (e) { log('erro', 'caça a bugs falhou', { erro: String(e?.message ?? e) }); }
+      await esperar(60_000, parar.signal);
+    }
+  };
+
+  log('info', 'Spider no ar', { janelaH: cfg.janelaHoras, rondaMin: cfg.rondaMin, sondaS: cfg.sondaSeg, seco: cfg.seco, ia: cfg.ia, pedirLogs: cfg.pedirLogs, repo: cfg.repo, consertos: cfg.consertos, auditorMin: cfg.auditorMin, cacaHora: cfg.cacaHora, checagens: checagens.map((c) => c.nome) });
   salvar();
-  await Promise.all([relogioDasSondas(), relogioDaRonda()]);
+  await Promise.all([relogioDasSondas(), relogioDaRonda(), relogioDoAuditor(), relogioDaCaca()]);
   log('info', 'Spider encerrado');
   salvar();
 }
