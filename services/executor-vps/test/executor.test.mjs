@@ -173,3 +173,30 @@ test('agente gpt vai para a Oficina GPT pelo ref.tipo, nunca para o roteador do 
   const s = saidaDaOficina({ texto: 'ok', pasta: '/p', conversa: 'https://chatgpt.com/c/1', arquivos: [{ caminho: '/p/imagem-1.png', tipo: 'image/png', largura: 1024, altura: 1536 }] });
   assert.match(s, /1024×1536/);
 });
+
+test('frota: alvo, gesto e relato do pedido na galáxia', async () => {
+  const { alvoDoPedido, gestoDasMudancas, criarRelato, slugNaFrota } = await import('../src/frota.mjs');
+  const pedido = { id: 'p-1', agente: 'distilla', titulo: 'Admin', tentativas: 1, ref: { projeto: 'iocus', secao: 'admin', secao_nome: 'Admin' } };
+  assert.deepEqual(alvoDoPedido(pedido), { projeto: 'iocus', secao: 'admin', secaoNome: 'Admin' });
+  assert.equal(alvoDoPedido({ ref: { projeto: 'IOCUS!' } }).projeto, null);
+  assert.equal(slugNaFrota(pedido, 'iocus'), 'vps-distilla-iocus');
+  assert.equal(gestoDasMudancas([]), 'repensar');
+  assert.equal(gestoDasMudancas(['admin/src/app.css', 'admin/tailwind.config.ts']), 'pintar');
+  assert.equal(gestoDasMudancas(['admin/src/app.css', 'admin/src/Pagina.tsx']), 'reconstruir');
+
+  const chamadas = [];
+  const fetchFalso = async (url, init) => { chamadas.push({ funcao: url.split('/').pop(), p: JSON.parse(init.body).p }); return { ok: true, text: async () => '' }; };
+  const desligado = criarRelato({ supabaseUrl: '', supabaseChave: '' }, fetchFalso);
+  assert.equal(await desligado.relatar(pedido, 'run_started', {}), false);
+  const r = criarRelato({ supabaseUrl: 'https://x', supabaseChave: 'k', nome: 'vps' }, fetchFalso);
+  assert.equal(await r.relatar(pedido, 'run_started', { resumo: 'Admin', gesto: 'repensar' }), true);
+  assert.deepEqual(chamadas.map((c) => c.funcao), ['upsert_hosted_agent', 'ingest_event']);
+  assert.equal(chamadas[0].p.metadata.section, 'admin');
+  assert.equal(chamadas[1].p.data.section, 'admin');
+  assert.equal(chamadas[0].p.external_ref, 'vps:p-1');
+  assert.equal(chamadas[1].p.summary, 'Repensando: Admin');
+  await r.relatar(pedido, 'run_ended', { resumo: 'Concluído: Admin', gesto: 'pintar' });
+  assert.equal(chamadas.at(-1).p.type, 'run_ended');
+  assert.equal(chamadas.at(-1).p.summary, 'Concluído: Admin');
+  assert.equal(await r.relatar({ ...pedido, ref: {} }, 'progress', {}), false);
+});

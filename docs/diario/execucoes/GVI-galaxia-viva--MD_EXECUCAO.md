@@ -35,12 +35,13 @@ Início 31/10/2026. Chat de controle desta frente: o chat da galáxia (polimento
 - **Compilar fora do PC.** Build, typecheck, testes, Real-ESRGAN e corte vão para a VPS (`ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43`). GPU vai para as VMs do Colab, onde o Wan 2.2 é tratado pelo chat [Estúdio Wan](#local_6487ac7f-aa47-4b42-9541-5e699340747c). Local fica só com edição, Git e conferência de tela.
 - **Fila da VPS** (`painel.vps_pedidos`, `vps_pedido_criar`, tipos `codigo`/`front`/`plano`/`leitura`, agente `gpt` para a Oficina GPT). Usar ao máximo para subtarefas em paralelo, cada uma com `ref.branch` própria (`vps/gvi-<item>`).
 - **Prompts no método PromptLens** (8 blocos, do geral ao particular, fechando com o que evitar). Visualizações sem texto fixo e com alfa. Toda peça gerada passa por upscaling: Gemini do navegador, ou Real-ESRGAN na VPS quando a cota acabar.
-- **Supabase.** Cada chat se registra e atualiza a própria execução em `scripts/frota/sessoes-galaxia-viva.json`, rodando `python scripts/frota/registrar_sessoes.py scripts/frota/sessoes-galaxia-viva.json` ao começar, a cada etapa e ao terminar.
+- **Supabase.** Cada chat se registra e atualiza a própria execução em `scripts/frota/sessoes-galaxia-viva.json`, rodando `python scripts/frota/registrar_sessoes.py scripts/frota/sessoes-galaxia-viva.json` ao começar, a cada etapa e ao terminar (trocar `resumo` e subir `versao`, senão o evento sai como duplicado; `fim: true` e `estado: idle` no fim). Antes de editar o JSON, puxar a main: os cinco chats escrevem nele.
 - **Registro do que funcionou.** Vai para o Spider (`agentes/spider/TREINAMENTO.md`) e para a Distilla (`agentes/distilla/04_receitas_e_snippets.md`).
 - **MD de execução e memória.** Cada chat mantém o MD de execução próprio, com o prefixo `GVI-<frente>`, e grava a memória em `docs/memorias/`.
 - **Pronto** = publicado na main e conferido na tela em 1440 e 375.
 
 ## Estado
+- 31/10: chats abertos e registrados na frota do Supabase (`upsert_hosted_agent` + `ingest_event`, os seis itens ok): motor-lod `local_0af2c921`, projetos-dos-planetas `local_916f22c0`, agentes-em-acao `local_d2c765c7`, fabrica-de-pecas `local_1b049ad9`, maquina-viva `local_9e8cd630`.
 - [ ] 1 motor-lod
 - [ ] 2 projetos-dos-planetas
 - [ ] 3 agentes-em-acao
