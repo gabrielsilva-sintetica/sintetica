@@ -1,1 +1,194 @@
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+The config attributes {'clip_output': False} were passed to AutoencoderKLWan, but are not expected and will be ignored. Please verify your config.json configuration file.
+/usr/local/lib/python3.13/dist-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
 
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]
+Loading pipeline components...:  40%|████      | 2/5 [00:01<00:02,  1.05it/s]
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s][A
+
+Loading checkpoint shards:  20%|██        | 1/5 [00:09<00:38,  9.56s/it][A
+
+Loading checkpoint shards:  40%|████      | 2/5 [00:24<00:38, 12.69s/it][A
+
+Loading checkpoint shards:  60%|██████    | 3/5 [00:38<00:26, 13.24s/it][A
+
+Loading checkpoint shards:  80%|████████  | 4/5 [00:47<00:11, 11.59s/it][A
+Loading checkpoint shards: 100%|██████████| 5/5 [00:47<00:00,  9.50s/it]
+
+Loading pipeline components...:  60%|██████    | 3/5 [00:49<00:40, 20.37s/it]
+
+Loading weights:   0%|          | 0/242 [00:00<?, ?it/s][A
+
+Loading weights:   0%|          | 1/242 [00:00<01:21,  2.95it/s][A
+
+Loading weights:   1%|          | 3/242 [00:00<00:31,  7.56it/s][A
+
+Loading weights:   3%|▎         | 7/242 [00:01<00:47,  4.92it/s][A
+
+Loading weights:   4%|▎         | 9/242 [00:01<00:36,  6.34it/s][A
+
+Loading weights:   5%|▌         | 13/242 [00:01<00:25,  8.85it/s][A
+
+Loading weights:   7%|▋         | 17/242 [00:02<00:31,  7.22it/s][A
+
+Loading weights:   8%|▊         | 19/242 [00:02<00:33,  6.71it/s][A
+
+Loading weights:  10%|█         | 25/242 [00:03<00:19, 10.98it/s][A
+
+Loading weights:  11%|█         | 27/242 [00:03<00:31,  6.76it/s][A
+
+Loading weights:  12%|█▏        | 29/242 [00:04<00:29,  7.34it/s][A
+
+Loading weights:  14%|█▎        | 33/242 [00:04<00:22,  9.25it/s][A
+
+Loading weights:  14%|█▍        | 35/242 [00:04<00:20, 10.00it/s][A
+
+Loading weights:  15%|█▌        | 37/242 [00:05<00:31,  6.60it/s][A
+
+Loading weights:  16%|█▌        | 39/242 [00:05<00:30,  6.63it/s][A
+
+Loading weights:  18%|█▊        | 43/242 [00:05<00:20,  9.61it/s][A
+
+Loading weights:  19%|█▉        | 47/242 [00:06<00:29,  6.71it/s][A
+
+Loading weights:  20%|██        | 49/242 [00:06<00:26,  7.27it/s][A
+
+Loading weights:  22%|██▏       | 53/242 [00:06<00:20,  9.04it/s][A
+
+Loading weights:  24%|██▎       | 57/242 [00:07<00:24,  7.69it/s][A
+
+Loading weights:  24%|██▍       | 59/242 [00:07<00:26,  6.97it/s][A
+
+Loading weights:  27%|██▋       | 65/242 [00:08<00:16, 10.81it/s][A
+
+Loading weights:  28%|██▊       | 67/242 [00:08<00:25,  6.98it/s][A
+
+Loading weights:  29%|██▊       | 69/242 [00:09<00:23,  7.49it/s][A
+
+Loading weights:  30%|███       | 73/242 [00:09<00:18,  9.28it/s][A
+
+Loading weights:  31%|███       | 75/242 [00:09<00:16,  9.97it/s][A
+
+Loading weights:  32%|███▏      | 77/242 [00:10<00:25,  6.59it/s][A
+
+Loading weights:  33%|███▎      | 79/242 [00:10<00:21,  7.56it/s][A
+
+Loading weights:  36%|███▌      | 87/242 [00:10<00:09, 15.56it/s][A
+
+Loading weights:  40%|████      | 98/242 [00:10<00:05, 28.13it/s][A
+
+Loading weights:  45%|████▌     | 109/242 [00:10<00:03, 41.24it/s][A
+
+Loading weights:  48%|████▊     | 117/242 [00:10<00:02, 48.29it/s][A
+
+Loading weights:  52%|█████▏    | 127/242 [00:10<00:02, 54.51it/s][A
+
+Loading weights:  57%|█████▋    | 137/242 [00:10<00:01, 62.46it/s][A
+
+Loading weights:  61%|██████    | 147/242 [00:11<00:01, 62.58it/s][A
+
+Loading weights:  65%|██████▍   | 157/242 [00:11<00:01, 65.85it/s][A
+
+Loading weights:  69%|██████▉   | 167/242 [00:11<00:01, 69.29it/s][A
+
+Loading weights:  73%|███████▎  | 177/242 [00:11<00:00, 73.89it/s][A
+
+Loading weights:  77%|███████▋  | 187/242 [00:11<00:00, 70.57it/s][A
+
+Loading weights:  81%|████████▏ | 197/242 [00:11<00:00, 72.86it/s][A
+
+Loading weights:  86%|████████▌ | 207/242 [00:11<00:00, 70.67it/s][A
+
+Loading weights:  89%|████████▉ | 215/242 [00:12<00:00, 69.01it/s][A
+
+Loading weights:  92%|█████████▏| 223/242 [00:12<00:00, 65.10it/s][A
+
+Loading weights:  95%|█████████▌| 230/242 [00:12<00:00, 58.06it/s][A
+
+Loading weights:  98%|█████████▊| 237/242 [00:12<00:00, 59.91it/s][A
+Loading weights: 100%|██████████| 242/242 [00:19<00:00, 12.43it/s]
+
+Loading pipeline components...:  80%|████████  | 4/5 [01:09<00:20, 20.17s/it]
+Loading pipeline components...: 100%|██████████| 5/5 [01:09<00:00, 13.19s/it]
+Loading pipeline components...: 100%|██████████| 5/5 [01:09<00:00, 13.88s/it]
+Traceback (most recent call last):
+  File "/content/a2a/wan-teste/repo/agentes/colab/receitas/wan_video.py", line 112, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/content/a2a/wan-teste/repo/agentes/colab/receitas/wan_video.py", line 81, in main
+    pe, npe = pipe.encode_prompt(prompt=p["prompt"], negative_prompt=p.get("negativo", NEGATIVO),
+              ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 do_classifier_free_guidance=True, max_sequence_length=512, device="cuda")
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/diffusers/pipelines/wan/pipeline_wan_i2v.py", line 301, in encode_prompt
+    prompt_embeds = self._get_t5_prompt_embeds(
+        prompt=prompt,
+    ...<3 lines>...
+        dtype=dtype,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/diffusers/pipelines/wan/pipeline_wan_i2v.py", line 227, in _get_t5_prompt_embeds
+    prompt_embeds = self.text_encoder(text_input_ids.to(model_device), mask.to(model_device)).last_hidden_state
+                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/accelerate/hooks.py", line 192, in new_forward
+    output = module._old_forward(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/umt5/modeling_umt5.py", line 1166, in forward
+    encoder_outputs: BaseModelOutput = self.encoder(
+                                       ~~~~~~~~~~~~^
+        input_ids=input_ids,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/umt5/modeling_umt5.py", line 717, in forward
+    hidden_states = layer_module(
+        hidden_states,
+    ...<4 lines>...
+        **kwargs,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 111, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/umt5/modeling_umt5.py", line 483, in forward
+    hidden_states = self.layer[-1](hidden_states)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/umt5/modeling_umt5.py", line 150, in forward
+    forwarded_states = self.DenseReluDense(forwarded_states)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/umt5/modeling_umt5.py", line 130, in forward
+    hidden_states = hidden_states.to(self.wo.weight.dtype)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 15.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.37 GiB is allocated by PyTorch, and 52.59 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC
