@@ -25,7 +25,12 @@ export interface AgenteDaFrota {
   descricao: string | null;
   pai: { slug: string; nome: string; papel: string | null } | null;
   projeto: { slug: string; nome: string } | null;
-  execucao: { estado: string; resumo: string | null; branch: string | null } | null;
+  /**
+   * A execução aberta (run sem fim). `secao` = slug da seção do projeto onde ela age: `section` do run (migration
+   * 20261031220000, pelo `data.section` dos eventos) ou, sem ela, a seção do agente (`section.slug`, pelo `metadata.section`).
+   * `desde` = último evento.
+   */
+  execucao: { id: string | null; estado: string; resumo: string | null; branch: string | null; secao: string | null; desde: string | null } | null;
   ultimaMensagem: { volta: boolean; texto: string; em: string } | null;
   filhos: number;
 }
@@ -87,6 +92,15 @@ export function nomeDeExibicao(nome: string, projeto?: string | null, papel?: st
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
 
+/** A seção do run: texto (`section`/`secao`) ou objeto `{slug}`. */
+function secaoDoRun(run: Linha): string | null {
+  for (const v of [run.section, run.secao, run.section_slug]) {
+    if (typeof v === 'string' && v.trim()) return v.trim();
+    if (ehLinha(v) && typeof v.slug === 'string' && v.slug.trim()) return v.slug.trim();
+  }
+  return null;
+}
+
 export function mapearAgente(a: Linha): AgenteDaFrota {
   const pai = ehLinha(a.parent) ? { slug: textoOu(a.parent.slug, ''), nome: textoOu(a.parent.name, ''), papel: texto(a.parent.role) } : null;
   const projeto = ehLinha(a.project) ? { slug: textoOu(a.project.slug, ''), nome: textoOu(a.project.name, '') } : null;
@@ -110,7 +124,16 @@ export function mapearAgente(a: Linha): AgenteDaFrota {
     descricao: texto(a.description),
     pai,
     projeto,
-    execucao: run ? { estado: textoOu(run.state, ''), resumo: texto(run.summary), branch: texto(run.branch) } : null,
+    execucao: run
+      ? {
+          id: texto(run.id),
+          estado: textoOu(run.state, ''),
+          resumo: texto(run.summary),
+          branch: texto(run.branch),
+          secao: secaoDoRun(run) ?? (ehLinha(a.section) ? texto(a.section.slug) : null),
+          desde: texto(run.last_event_at),
+        }
+      : null,
     ultimaMensagem: ultima ? { volta: texto(ultima.direction) === 'from_agent', texto: textoOu(ultima.text, ''), em: textoOu(ultima.at, '') } : null,
     filhos: numero(a.children) ?? 0,
   };

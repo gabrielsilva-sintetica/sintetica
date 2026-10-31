@@ -8,6 +8,7 @@ import { ehLimite, pastaDoRepo, rodarClaude } from './claude.mjs';
 import { tipoDoPedido } from './config.mjs';
 import { rodarGpt } from './gpt.mjs';
 import { blocosDoEdwin, promptDoAgente } from './prompts.mjs';
+import { gestoDasMudancas, mudancasDoWorktree } from './frota.mjs';
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 export const log = (...a) => console.log(new Date().toISOString(), ...a);
@@ -87,7 +88,22 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
   const t0 = Date.now();
   const tipo = tipoDoPedido(cfg, pedido);
   let sessaoAtual = pedido.sessao || null;
-  const bat = setInterval(() => api.batimento(pedido.id, sessaoAtual).catch((e) => log('batimento falhou:', e.message)), cfg.batimentoS * 1000);
+  // relato na frota (galáxia): começo, gesto novo a cada batimento (pelo que mudou no worktree) e fim; sem `relatar`, nada
+  let wAtual = null;
+  let gesto = 'repensar';
+  let seq = 0;
+  const relatar = (t, extra) => (api.relatar ? api.relatar(pedido, t, { resumo: pedido.titulo, ...extra }).catch(() => false) : Promise.resolve(false));
+  relatar('run_started', { gesto });
+  const bat = setInterval(() => {
+    api.batimento(pedido.id, sessaoAtual).catch((e) => log('batimento falhou:', e.message));
+    mudancasDoWorktree(wAtual).then((arquivos) => {
+      const novo = gestoDasMudancas(arquivos);
+      if (novo !== gesto) {
+        gesto = novo;
+        relatar('progress', { gesto, seq: ++seq, branch: wAtual?.branch ?? null });
+      }
+    });
+  }, cfg.batimentoS * 1000);
   bat.unref?.();
   const frente = pedido.ref?.frente ? String(pedido.ref.frente) : null;
   try {
@@ -97,6 +113,7 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
       let w = null;
       if (tipo.worktree) {
         w = await prepararWorktree(cfg, pedido);
+        wAtual = w;
         base.cwd = w.dir;
         base.ferramentas = cfg.ferramentasCodigo;
         extra = `\n\n(Trabalho no worktree ${w.dir}, branch ${w.branch}: altere os arquivos e commite lá; o executor empurra a branch e o merge é decisão do Gabriel. Sem alteração, o pedido volta como erro.)`;
@@ -139,11 +156,13 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
       if (blocos) corpo.blocos = blocos;
     }
     await api.concluir(corpo);
+    await relatar('run_ended', { ok: r.ok, resumo: `${r.ok ? 'Concluído' : 'Parou com erro'}: ${pedido.titulo || pedido.agente}`, branch: wAtual?.branch ?? null });
     log(`[${vaga}] ${tipo.nome} ${pedido.id.slice(0, 8)} ${r.ok ? 'feito' : 'erro'} em ${Math.round(corpo.duracao_ms / 1000)} s, ${corpo.voltas} voltas`);
     return corpo;
   } catch (e) {
     log(`[${vaga}] ${pedido.id.slice(0, 8)} falhou ao concluir:`, e.message);
     await api.concluir({ id: pedido.id, erro: String(e.message).slice(0, 1500), duracao_ms: Date.now() - t0, tipo: tipo.nome }).catch(() => {});
+    await relatar('run_ended', { ok: false, resumo: `Parou com erro: ${pedido.titulo || pedido.agente}` });
     return null;
   } finally {
     clearInterval(bat);

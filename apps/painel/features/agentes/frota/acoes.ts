@@ -1,0 +1,167 @@
+// Agentes agindo (galáxia viva, frente 3, 31/10). Gabriel: o Distilla não aparecia agindo sobre o IOCUS; o planeta tem de
+// responder, com as naves e estações dele repensando, reconstruindo e pintando, e indo embora quando acabar.
+// Aqui fica só o estado, a partir da execução real (GET fleet → current_run, que nasce de ingest_event run_started /
+// progress / run_ended): quem age, em que planeta e seção, com que gesto e em que fase. Nada sorteado; sem execução, sem
+// ação. O desenho fica em AcaoNaSecao.tsx; o porquê de cada comportamento, em POSICOES.md ("Agentes agindo").
+import type { Camada } from '../../../lib/camadas';
+import type { AgenteDaFrota, Frota } from './frota-api';
+import { hash, industriaDo } from './galaxia';
+
+/** repensar = lendo e planejando (nada mudou ainda); reconstruir = mudando código; pintar = mudando só a aparência. */
+export type Gesto = 'repensar' | 'reconstruir' | 'pintar';
+/** indo = saiu da órbita e voa até a seção; agindo = na seção; partindo = a execução acabou e ela vai embora. */
+export type FaseDaAcao = 'indo' | 'agindo' | 'partindo';
+
+export interface AcaoNaSecao {
+  slug: string;
+  nome: string;
+  /** planeta (projeto) onde age */
+  projeto: string;
+  /** seção do projeto onde age (null = o projeto inteiro: a nave para no centro do planeta) */
+  secao: string | null;
+  camada: Camada;
+  /** a indústria, quando a camada é fábrica */
+  industria: 'estaleiro' | 'fundicao' | null;
+  /** o especialista dono da execução (a nave leva a cara dele): `vps-<especialista>-<projeto>` ou o pai especialista */
+  especialista: string | null;
+  /** quem comanda (o worker leva e traz carga dele) */
+  pai: string | null;
+  gesto: Gesto;
+  fase: FaseDaAcao;
+  /** quando a fase começou (ms) */
+  desde: number;
+  /** a execução (run) que a move; a mesma ação segue enquanto o run for o mesmo */
+  run: string | null;
+}
+
+/** Quanto dura a ida da órbita até a seção, e a partida da seção até sumir (ms). Medidas de desenho. */
+export const DURACAO_DA_IDA = 4200;
+export const DURACAO_DA_PARTIDA = 6500;
+
+const ESTADOS_ABERTOS = new Set(['started', 'working', 'waiting', 'blocked', 'limit_reached', 'error']);
+const ESPECIALISTAS = ['distilla', 'spider', 'edwin', 'veluna', 'zombee', 'prompt-lens'];
+
+/** Agente da fila da VPS (`external_ref` = `vps:<pedido>`): só existe na galáxia enquanto age (sobe, executa e some). */
+export const ehVisitante = (a: Pick<AgenteDaFrota, 'ref'>): boolean => (a.ref ?? '').startsWith('vps:');
+
+/** Tem execução aberta num projeto: é o que põe a nave em ação. */
+export function estaAgindo(a: AgenteDaFrota): boolean {
+  return !!a.projeto && !!a.execucao && ESTADOS_ABERTOS.has(a.execucao.estado);
+}
+
+/** O especialista dono: o slug da fila (`vps-distilla-iocus`) ou o pai, quando o pai é um especialista. */
+export function especialistaDo(a: Pick<AgenteDaFrota, 'slug' | 'pai'>): string | null {
+  const m = /^vps-([a-z-]+?)-[a-z0-9-]+$/.exec(a.slug);
+  if (m && ESPECIALISTAS.includes(m[1])) return m[1];
+  return a.pai && ESPECIALISTAS.includes(a.pai.slug) ? a.pai.slug : null;
+}
+
+/**
+ * O gesto pelo resumo da execução. O executor da VPS abre o resumo com o verbo (Repensando, Reconstruindo, Pintando),
+ * tirado do que mudou no worktree; os outros agentes descrevem o que fazem e o verbo é lido do mesmo jeito. Sem verbo:
+ * começo de execução (started) é repensar; o resto, reconstruir.
+ */
+export function gestoDoResumo(resumo: string | null, estado: string): Gesto {
+  const t = (resumo ?? '').toLowerCase();
+  if (/^repensando|\b(planej|analis|lend|estud|diagn|investig|revis)/.test(t)) return 'repensar';
+  if (/^pintando|\b(pint|cor(es)?\b|css|estilo|tema|visual|arte|peça|imagem|logo)/.test(t)) return 'pintar';
+  if (/^reconstruindo/.test(t)) return 'reconstruir';
+  return estado === 'started' ? 'repensar' : 'reconstruir';
+}
+
+/**
+ * O estado novo das ações a partir da frota e do estado anterior (`antes`). Quem tem execução aberta age (indo, depois
+ * agindo); quem tinha e não tem mais parte (partindo) e some depois de DURACAO_DA_PARTIDA. Puro: mesma entrada, mesma saída.
+ */
+export function acoesDaFrota(frota: Frota | null, antes: ReadonlyMap<string, AcaoNaSecao>, agora: number): Map<string, AcaoNaSecao> {
+  const saida = new Map<string, AcaoNaSecao>();
+  const vistos = new Set<string>();
+  for (const a of frota?.agentes ?? []) {
+    if (!estaAgindo(a)) continue;
+    vistos.add(a.slug);
+    const ex = a.execucao!;
+    const anterior = antes.get(a.slug);
+    const mesmaExecucao = anterior && anterior.fase !== 'partindo' && anterior.run === ex.id && anterior.projeto === a.projeto!.slug;
+    const fase: FaseDaAcao = mesmaExecucao ? (anterior.fase === 'indo' && agora - anterior.desde >= DURACAO_DA_IDA ? 'agindo' : anterior.fase) : 'indo';
+    saida.set(a.slug, {
+      slug: a.slug,
+      nome: a.nome,
+      projeto: a.projeto!.slug,
+      secao: ex.secao,
+      camada: a.camada,
+      industria: a.camada === 'fabrica' ? industriaDo(a) : null,
+      especialista: especialistaDo(a),
+      pai: a.pai?.slug ?? null,
+      gesto: gestoDoResumo(ex.resumo, ex.estado),
+      fase,
+      desde: mesmaExecucao && fase === anterior.fase ? anterior.desde : agora,
+      run: ex.id,
+    });
+  }
+  for (const [slug, ac] of antes) {
+    if (vistos.has(slug)) continue;
+    if (ac.fase !== 'partindo') saida.set(slug, { ...ac, fase: 'partindo', desde: agora });
+    else if (agora - ac.desde < DURACAO_DA_PARTIDA) saida.set(slug, ac);
+  }
+  return saida;
+}
+
+/** Os agentes que estão fora da órbita (agindo ou partindo): a órbita e o pouso não os desenham. */
+export const foraDaOrbita = (acoes: ReadonlyMap<string, AcaoNaSecao>): Set<string> => new Set(acoes.keys());
+
+/**
+ * Onde fica a seção no planeta (unidades do planeta, centro 0,0, raio `raio`). `posicoes` vem da frente
+ * projetos-dos-planetas (as estações das seções na superfície); sem ela, a seção fica num ponto estável pelo nome dela
+ * (ângulo áureo pelo hash, a 55% do raio), e o projeto inteiro (sem seção) fica no centro.
+ */
+export function pontoDaSecao(
+  secao: string | null,
+  raio: number,
+  posicoes?: ReadonlyMap<string, { x: number; y: number }>,
+): { x: number; y: number } {
+  if (!secao) return { x: 0, y: 0 };
+  const dada = posicoes?.get(secao);
+  if (dada) return dada;
+  const ang = -Math.PI / 2 + ((hash(`secao:${secao}`) % 360) * Math.PI) / 180;
+  return { x: Math.cos(ang) * raio * 0.55, y: Math.sin(ang) * raio * 0.55 };
+}
+
+/** Ordem de quem divide a mesma seção: especialista e gerentes perto do centro da obra, workers e indústrias em volta. */
+const ORDEM_NA_OBRA: Record<Camada, number> = { sol: 0, diretor: 1, agente: 2, gerente: 3, worker: 4, fabrica: 5 };
+
+/** Cada ação com o ponto da obra (a seção) e o lugar dela na obra (vários na mesma seção ficam num arco, pela ordem). */
+export function lugaresNaObra(
+  acoes: AcaoNaSecao[],
+  raio: number,
+  posicoes?: ReadonlyMap<string, { x: number; y: number }>,
+): Array<{ acao: AcaoNaSecao; obra: { x: number; y: number }; lugar: { x: number; y: number } }> {
+  const porSecao = new Map<string, AcaoNaSecao[]>();
+  for (const ac of acoes) {
+    const k = ac.secao ?? '';
+    porSecao.set(k, [...(porSecao.get(k) ?? []), ac]);
+  }
+  const saida: Array<{ acao: AcaoNaSecao; obra: { x: number; y: number }; lugar: { x: number; y: number } }> = [];
+  for (const [k, lista] of porSecao) {
+    const obra = pontoDaSecao(k || null, raio, posicoes);
+    lista.sort((a, b) => ORDEM_NA_OBRA[a.camada] - ORDEM_NA_OBRA[b.camada] || a.nome.localeCompare(b.nome, 'pt-BR') || a.slug.localeCompare(b.slug));
+    const d = raio * 0.16;
+    lista.forEach((acao, i) => {
+      // o primeiro fica em cima da obra; os outros em volta, a cada 72°, começando no alto
+      const ang = -Math.PI / 2 + (i - 1) * ((2 * Math.PI) / 5);
+      saida.push({ acao, obra, lugar: i === 0 ? { x: obra.x, y: obra.y - d * 0.35 } : { x: obra.x + Math.cos(ang) * d, y: obra.y + Math.sin(ang) * d } });
+    });
+  }
+  return saida;
+}
+
+/** As luas de um corpo sem quem está fora da órbita agindo (a estação fica; só os agentes saem dela). */
+export function semOsQueAgem<L extends { a: { slug: string }; luas?: L[] }>(luas: L[], fora: ReadonlySet<string>): L[] {
+  if (!fora.size) return luas;
+  return luas.filter((l) => !fora.has(l.a.slug)).map((l) => (l.luas?.length ? { ...l, luas: semOsQueAgem(l.luas, fora) } : l));
+}
+
+/** A frota que a galáxia desenha: o agente da fila da VPS só aparece enquanto age ou parte (sobe, executa e some). */
+export function frotaComVisitantes(frota: Frota, acoes: ReadonlyMap<string, AcaoNaSecao>): Frota {
+  if (!frota.agentes.some(ehVisitante)) return frota;
+  return { ...frota, agentes: frota.agentes.filter((a) => !ehVisitante(a) || acoes.has(a.slug)) };
+}
