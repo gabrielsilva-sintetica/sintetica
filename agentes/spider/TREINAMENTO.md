@@ -157,6 +157,14 @@ O `spider_ciclo` roda dentro da `painel-api` que tem o agendador ligado. Fly: `f
 ### 7.4 Mudar uma função SQL de produção com prova antes (mesma memória)
 Medir o efeito dentro de transação desfeita na VPS: arquivo `.sql` com `begin; \i /tmp/m.sql; select ...; rollback;` e `psql "$PAINEL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f` (variável em `~/.sintetica/vps-db-direta.env`). Deu o número antes e depois (ruído de `ritual_sem_md_de_execucao`: 6 → 0) sem gravar nada. Aplicar de verdade é o `supabase db push --db-url`, que o modo automático pode negar: pedir o sim do Gabriel com o comando pronto.
 
+### 7.6 Máquina viva da galáxia: corpo novo sem deploy (memória `2026-10-31--claude-code--maquina-viva-galaxia.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Ver o que falta | na VPS: `node /srv/sintetica/sintetica/services/maquina-viva/bin/maquina-viva.mjs plano` (projetos, seções, índice `galaxia-lod`, registro `painel.galaxia_pecas`) | sem fonte de seções, o plano sai vazio com o aviso "nenhuma fonte configurada" |
+| Testar a linha sem IA (L7) | `maquina-viva teste-sem-modelo`: vista pronta, Real-ESRGAN, alfa, pirâmide publicada e conferida, depois apaga os próprios dados | `ingest_event` devolve `agente_desconhecido` se o evento sai antes do `upsert_hosted_agent` (corrigido em `frota.mjs`) |
+| Um corpo agora | `maquina-viva ciclo --so secoes/<projeto>--<secao>` | o ciclo só percebe (`esperandoLinha` no estado.json) enquanto `fabrica.py` ou `piramide.py` não estão no checkout |
+| Auditar | checagem `maquina-viva.mjs` (ciclo parado há mais de 10 h, corpo com erro, corpo sem família); timer em `servicos-da-vps.mjs`; capacidade `pecas-da-galaxia` | várias ampliações do Real-ESRGAN ao mesmo tempo deixam a carga em 27 nos 8 núcleos: uma por vez |
+
 ### 7.5 Conferir uma branch do painel com dado real, sem compilar no computador do Gabriel (memória `2026-10-31--claude-code--galaxia-posicoes-conexoes.md`)
 | Passo | Como | Falha conhecida |
 |---|---|---|

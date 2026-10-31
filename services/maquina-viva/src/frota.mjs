@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 
 export function criarFrota(cfg, sb, { seco = false, log = () => {} } = {}) {
   let seq = 0;
+  let registrado = null;
 
   async function registrarAgente(status, descricao) {
     const agente = {
@@ -20,6 +21,9 @@ export function criarFrota(cfg, sb, { seco = false, log = () => {} } = {}) {
   function execucao({ projeto, resumo, dados = {} }) {
     const run = crypto.randomUUID();
     const enviar = async (type, summary, extra = {}) => {
+      // o agente precisa existir antes do primeiro evento (ingest_event recusa agente desconhecido)
+      registrado ??= registrarAgente('busy').catch((e) => log('frota.agente.falhou', { erro: e.message }));
+      await registrado;
       seq += 1;
       const ev = {
         schema: 'a2a.event.v1', type, agent: cfg.slug, project: projeto || cfg.projetoDaMaquina, run_id: run,
