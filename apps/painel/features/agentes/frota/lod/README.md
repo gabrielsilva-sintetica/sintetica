@@ -1,0 +1,16 @@
+# `features/agentes/frota/lod/` — motor de níveis de detalhe da galáxia
+
+Contrato (formato da pirâmide, manifesto, índice, limiares, corpo novo): `docs/integracoes/niveis-de-detalhe.md`. Estudo e decisões: `docs/diario/execucoes/GVI-motor-lod--MD_EXECUCAO.md`. Cortador e publicação: `scripts/pecas/piramide.py`.
+
+| Arquivo | Para quê |
+|---|---|
+| `piramide.ts` | funções puras: `nivelParaTela`, `ladrilhosNaCaixa`, `porPrioridade`, `ancestral`/`oQueDesenhar` (o pai pronto cobre o filho que falta), `ladoMaximo`, URLs do bucket (`BASE_DO_LOD`, troca por `NEXT_PUBLIC_GALAXIA_LOD_URL`) |
+| `carregador.ts` | `OrcamentoLRU` (descarta o mais antigo fora da tela), `CarregadorDeLadrilhos` (fila por prioridade, 6 juntos, cancela o que saiu da vista, um aviso por quadro), `baixarComDisco` (Cache API, depois rede; decodifica antes de entregar) |
+| `motor.ts` | índice e manifestos (sem deploy), `avisarCamera` (a galáxia chama no `aplicar`), `registrarMedida`/`limiteDaVista` (o maior zoom que os corpos grandes na vista aguentam) |
+| `CorpoEmNiveis.tsx` | o corpo na tela: a peça de sempre por baixo e, quando ela já esticaria, os ladrilhos do nível pedido, só os da vista; `limita={false}` no planeta e na superfície (eles têm o detalhe procedural); `ladrilhos={false}` só mede (o loop em vídeo ainda toca) |
+
+## Conexões
+- `components/pecas/PecaVisual.tsx`: `PecaNoSvg` usa o `Corpo` do `NivelDeDetalheContexto` (sem ele, fora da galáxia, nada muda).
+- `GalaxiaDaFrota.tsx`: põe `Corpo: CorpoEmNiveis` no contexto, chama `avisarCamera` e usa `limiteDaVista` em `limites()`.
+- `SuperficieDoPlaneta.tsx`: a base da superfície é `superficies/<textura>`.
+- Teste: `tests/unit/galaxia-lod.test.ts`.

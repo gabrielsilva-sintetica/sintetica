@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 
 export function criarFrota(cfg, sb, { seco = false, log = () => {} } = {}) {
   let seq = 0;
+  let registrado = null;
 
   async function registrarAgente(status, descricao) {
     const agente = {
@@ -20,12 +21,15 @@ export function criarFrota(cfg, sb, { seco = false, log = () => {} } = {}) {
   function execucao({ projeto, resumo, dados = {} }) {
     const run = crypto.randomUUID();
     const enviar = async (type, summary, extra = {}) => {
+      // o agente precisa existir antes do primeiro evento (ingest_event recusa agente desconhecido)
+      registrado ??= registrarAgente('busy').catch((e) => log('frota.agente.falhou', { erro: e.message }));
+      await registrado;
       seq += 1;
       const ev = {
         schema: 'a2a.event.v1', type, agent: cfg.slug, project: projeto || cfg.projetoDaMaquina, run_id: run,
         reporter: { agent: cfg.slug, host: cfg.host }, summary: String(summary).slice(0, 280),
         idempotency_key: `${cfg.slug}:${run}:${type}:${seq}`,
-        data: { tool: 'maquina-viva', state: 'working', ...dados, ...extra }, ...(type === 'error' ? { severity: 'error' } : {}),
+        data: { tool: 'cloud_vm', servico: 'maquina-viva', state: 'working', ...dados, ...extra }, ...(type === 'error' ? { severity: 'error' } : {}),
       };
       if (seco) return log('frota.evento', ev);
       try { await sb.rpc('ingest_event', ev); } catch (e) { log('frota.falhou', { type, erro: e.message }); }

@@ -97,7 +97,8 @@ export async function ciclo(cfg, deps, { seco = false, so = null } = {}) {
   const f = await fontes.tudo();
   const lista = desejados(f.projetos, f.secoes, f.catalogo);
   const cmp = comparar(lista, f.registros, f.indice, { refazerAbaixoDe: cfg.refazerAbaixoDe });
-  const fila = [...cmp.criar, ...cmp.refazer].filter((d) => !so || d.corpo === so);
+  // primeiro onde há agente trabalhando e mais commits no mês (a seção mais viva aparece antes)
+  const fila = [...cmp.criar, ...cmp.refazer].filter((d) => !so || d.corpo === so).sort((a, b) => (b.atividade || 0) - (a.atividade || 0));
   const semFamilia = fila.filter((d) => !cfg.familias.includes(d.familia));
   const aFazer = fila.filter((d) => cfg.familias.includes(d.familia)).slice(0, cfg.porCiclo);
   const resumo = {
