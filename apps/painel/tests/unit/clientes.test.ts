@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   ACOES_DO_VEGA,
+  consultaComFiltros,
+  lerFiltrosDoEndereco,
   diasDeAtraso,
   diasParado,
   formatarFaixa,
@@ -212,6 +214,15 @@ describe('clientes: cadastro, ticket de referência e filtros (C2h)', () => {
     expect(passaNoFiltro(itens[1], 'NOVA LIMA', 'Dito')).toBe(true);
     expect(passaNoFiltro(itens[2], '', 'Dito')).toBe(false);
     expect(passaNoFiltro(itens[3], '', '')).toBe(true);
+  });
+
+  it('filtros de cidade e ferramenta vivem no endereço: lê, grava e mantém os outros parâmetros', () => {
+    expect(lerFiltrosDoEndereco('city=Nova%20Lima&tool=Dito')).toEqual({ cidade: 'Nova Lima', ferramenta: 'Dito' });
+    expect(lerFiltrosDoEndereco('')).toEqual({ cidade: '', ferramenta: '' });
+    expect(lerFiltrosDoEndereco(new URLSearchParams('tool=Dito'))).toEqual({ cidade: '', ferramenta: 'Dito' });
+    expect(consultaComFiltros('x=1', 'Nova Lima', 'Dito')).toBe('x=1&city=Nova+Lima&tool=Dito');
+    expect(consultaComFiltros('city=A&tool=B&x=1', '', 'B')).toBe('tool=B&x=1');
+    expect(consultaComFiltros('city=A', '', '')).toBe('');
   });
 
   it('Carteira e CRM filtram por cidade e ferramenta; a coluna soma o potencial estimado ao lado do combinado', () => {

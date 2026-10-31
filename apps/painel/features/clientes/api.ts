@@ -363,6 +363,22 @@ export function passaNoFiltro(i: { city: string | null; tools: string[] }, cidad
   return (!cidade || igual(i.city ?? '', cidade)) && (!ferramenta || i.tools.some((t) => igual(t, ferramenta)));
 }
 
+/** Lê `?city=` e `?tool=` do endereço (vazio = todas). */
+export function lerFiltrosDoEndereco(consulta: string | { get(nome: string): string | null }): { cidade: string; ferramenta: string } {
+  const q = typeof consulta === 'string' ? new URLSearchParams(consulta) : consulta;
+  return { cidade: (q.get('city') ?? '').trim(), ferramenta: (q.get('tool') ?? '').trim() };
+}
+
+/** Devolve a consulta atual com `city`/`tool` trocados (vazio remove), mantendo os demais parâmetros. */
+export function consultaComFiltros(atual: string, cidade: string, ferramenta: string): string {
+  const q = new URLSearchParams(atual);
+  if (cidade) q.set('city', cidade);
+  else q.delete('city');
+  if (ferramenta) q.set('tool', ferramenta);
+  else q.delete('tool');
+  return q.toString();
+}
+
 /** "R$ 15.000" ou "15000,50" -> centavos; vazio -> null. */
 export function lerTicket(texto: string): number | null {
   const limpo = texto.replace(/[^\d,.-]/g, '').trim();

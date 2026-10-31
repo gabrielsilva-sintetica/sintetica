@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Carteira } from '../../../features/clientes';
 
 export const metadata = {
@@ -7,5 +7,9 @@ export const metadata = {
 };
 
 export default function CarteiraPage() {
-  return <Carteira />;
+  return (
+    <Suspense fallback={null}>
+      <Carteira />
+    </Suspense>
+  );
 }
