@@ -5,7 +5,7 @@
 // (agente → projeto → tarefa) representando o que os logs mostram. As aranhas se falam por rádio (transmissões reais
 // do Grok), com som. Mouse: arrastar, roda para o zoom; toque: um dedo arrasta, dois dedos dão zoom; teclado: setas, + e -.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { viajar } from '../../../lib/viagem';
 import { montarGalaxia } from '../../agentes/frota/galaxia';
 import { COR_DA_CAMADA } from '../../../lib/camadas';
 import { tocarSom } from '../../../lib/sons';
@@ -857,7 +857,6 @@ function Inspetor({
   aoFalar?: (slug: string) => void;
   aoOuvir: (t: TransmissaoDoMapa) => void;
 }) {
-  const router = useRouter();
   const planetas = useMemo(() => {
     try {
       return frota ? montarGalaxia(frota).flatMap((x) => x.planetas) : [];
@@ -865,7 +864,7 @@ function Inspetor({
       return [];
     }
   }, [frota]);
-  const naGalaxia = (chave: string | null) => router.push(chave ? `/?foco=${encodeURIComponent(chave)}` : '/');
+  const naGalaxia = (chave: string | null) => void viajar({ de: 'spider', para: 'galaxia', foco: chave });
   const nomeDoSlug = (slug: string | null) => (slug ? ([...mundo.nos.values()].find((n) => n.slug === slug)?.nome ?? slug) : 'sem responsável');
   const idDoSlug = (slug: string) => [...mundo.nos.values()].find((n) => n.slug === slug)?.id ?? null;
   let corpo: React.ReactNode = null;
