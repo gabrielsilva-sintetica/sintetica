@@ -27,6 +27,7 @@ export interface CorpoEmNiveisProps {
   largura: number;
   altura?: number;
   limita?: boolean;
+  ladrilhos?: boolean;
   className?: string;
   children?: React.ReactNode;
 }
@@ -133,9 +134,17 @@ export function PecaNoSvg({ id, x, y, largura, altura = largura, className, para
       </Corpo>
     );
   }
-  return (
+  const video = (
     <foreignObject x={x} y={y} width={largura} height={altura} pointerEvents="none" data-peca={p.id}>
       <VideoQueSePausa src={p.loop} poster={p.imagem} className={className} />
     </foreignObject>
+  );
+  // com o motor, o loop também se mede (o limite de zoom já vale antes de ele virar peça parada em níveis)
+  return Corpo ? (
+    <Corpo corpo={`pecas/${p.id}`} x={x} y={y} largura={largura} altura={altura} limita={limita} ladrilhos={false}>
+      {video}
+    </Corpo>
+  ) : (
+    video
   );
 }

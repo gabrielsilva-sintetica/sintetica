@@ -22,8 +22,9 @@ import {
 } from './piramide';
 import estilos from '../galaxia.module.css';
 
-/** Abaixo disso (px do aparelho, pelo zoom aproximado do contexto) o corpo nem mede a tela. */
-const ACORDA_EM = LADRILHO * 0.6;
+/** Abaixo disso (px do aparelho, pelo zoom aproximado do contexto) o corpo nem mede a tela. Bem antes de precisar de
+ *  ladrilho: o manifesto tem de chegar antes de a câmera passar do limite do corpo (uma rodada de roda dá ~5x). */
+const ACORDA_EM = LADRILHO * 0.25;
 /** Teto de ladrilhos por corpo ao mesmo tempo (tela de 2880 px com ladrilhos de 512: ~24). */
 const TETO_POR_CORPO = 48;
 
@@ -51,6 +52,7 @@ export function CorpoEmNiveis({
   largura,
   altura = largura,
   limita = true,
+  ladrilhos = true,
   className,
   children,
 }: {
@@ -61,6 +63,8 @@ export function CorpoEmNiveis({
   altura?: number;
   /** o corpo segura a câmera quando esgota a pirâmide (planeta que vira superfície e a própria superfície: não) */
   limita?: boolean;
+  /** false: só mede (o corpo ainda toca o loop em vídeo, que fica por cima de tudo), sem ladrilhos */
+  ladrilhos?: boolean;
   className?: string;
   children?: React.ReactNode;
 }) {
@@ -113,7 +117,7 @@ export function CorpoEmNiveis({
     // medida para o limite de zoom: a caixa do corpo na tela
     const b = g.getBoundingClientRect();
     if (limita) registrarMedida(dono, { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }, ladoPx, m.zMax);
-    if (z < 1 || caixa.x1 < 0 || caixa.y1 < 0 || caixa.x0 > q.lado || caixa.y0 > q.lado) {
+    if (!ladrilhos || z < 1 || caixa.x1 < 0 || caixa.y1 < 0 || caixa.x0 > q.lado || caixa.y0 > q.lado) {
       c.largar(dono);
       if (chaveRef.current) {
         chaveRef.current = '';
@@ -143,7 +147,7 @@ export function CorpoEmNiveis({
       chaveRef.current = chave;
       setDesenho({ z, lado: q.lado, ladrilhos: lista });
     }
-  }, [m, perto, x, y, largura, altura, limita, dono]);
+  }, [m, perto, x, y, largura, altura, limita, ladrilhos, dono]);
 
   useEffect(() => {
     refazer();

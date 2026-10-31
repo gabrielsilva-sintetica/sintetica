@@ -33,7 +33,7 @@ import { LARGURA_DA_DOCA_DO_BORDO, montarRotas, type Emissor } from './rotas';
 import { SuperficieDoPlaneta, opacidadeDaSuperficie, pousosNaSuperficie, POUSO_DE } from './SuperficieDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
-import { avisarCamera, limiteDoCentro } from './lod/motor';
+import { avisarCamera, limiteDaVista } from './lod/motor';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
 import { corposDoSistema, type Achado } from './busca-galaxia';
@@ -815,7 +815,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   const limites = () => {
     const min = fitRef.current.zoom * ZOOM_REL_MIN;
     const r = svgRef.current?.getBoundingClientRect();
-    const doCentro = r && r.width > 0 ? limiteDoCentro({ x: r.left, y: r.top, w: r.width, h: r.height }) : Infinity;
+    const doCentro = r && r.width > 0 ? limiteDaVista({ x: r.left, y: r.top, w: r.width, h: r.height }) : Infinity;
     return { min, max: Math.max(min, Math.min(fitRef.current.zoom * ZOOM_REL_MAX, doCentro)) };
   };
   const camRef = useRef<Camera>({ x: CX, y: CY, zoom: 1 });

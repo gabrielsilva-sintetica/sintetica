@@ -13,7 +13,7 @@ import {
   type Manifesto,
 } from '../../features/agentes/frota/lod/piramide';
 import { CarregadorDeLadrilhos, OrcamentoLRU, PEDIDOS_JUNTOS } from '../../features/agentes/frota/lod/carregador';
-import { avisarCamera, limiteDoCentro, registrarMedida, esquecerMedida } from '../../features/agentes/frota/lod/motor';
+import { avisarCamera, limiteDaVista, registrarMedida, esquecerMedida } from '../../features/agentes/frota/lod/motor';
 import { quadradoNaCaixa } from '../../features/agentes/frota/lod/CorpoEmNiveis';
 
 const manifesto: Manifesto = {
@@ -116,17 +116,19 @@ describe('fila', () => {
   });
 });
 
-describe('limite de zoom pelo corpo do centro', () => {
-  it('o corpo no meio segura; o de fora não', () => {
+describe('limite de zoom pelos corpos grandes na vista', () => {
+  it('o corpo grande na vista segura; o pequeno e o de fora não', () => {
     avisarCamera(10);
     registrarMedida('estacao', { x0: 400, y0: 300, x1: 600, y1: 500 }, 3072, 1); // 1024 × 1,5 = 1536: metade do lado atual
-    registrarMedida('longe', { x0: 0, y0: 0, x1: 20, y1: 20 }, 3072, 0);
-    expect(limiteDoCentro({ x: 0, y: 0, w: 1000, h: 800 })).toBe(10); // nunca abaixo do zoom atual
+    registrarMedida('longe', { x0: -500, y0: 0, x1: -20, y1: 400 }, 3072, 0);
+    registrarMedida('pequeno', { x0: 0, y0: 0, x1: 20, y1: 20 }, 3072, 0);
+    expect(limiteDaVista({ x: 0, y: 0, w: 1000, h: 800 })).toBe(10); // nunca abaixo do zoom atual
     esquecerMedida('estacao');
     registrarMedida('estacao', { x0: 400, y0: 300, x1: 600, y1: 500 }, 768, 1);
-    expect(limiteDoCentro({ x: 0, y: 0, w: 1000, h: 800 })).toBe(20);
+    expect(limiteDaVista({ x: 0, y: 0, w: 1000, h: 800 })).toBe(20);
     esquecerMedida('estacao');
-    expect(limiteDoCentro({ x: 0, y: 0, w: 1000, h: 800 })).toBe(Infinity);
+    expect(limiteDaVista({ x: 0, y: 0, w: 1000, h: 800 })).toBe(Infinity);
     esquecerMedida('longe');
+    esquecerMedida('pequeno');
   });
 });

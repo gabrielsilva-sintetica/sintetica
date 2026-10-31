@@ -75,7 +75,7 @@ export function ouvirCamera(f: Ouvinte) {
   };
 }
 
-// ---- limite de zoom pelo corpo do centro ----
+// ---- limite de zoom pelos corpos grandes na vista ----
 interface Medida {
   /** caixa do corpo na tela (px CSS do cliente) */
   caixa: { x0: number; y0: number; x1: number; y1: number };
@@ -92,17 +92,17 @@ export function registrarMedida(id: string, caixa: Medida['caixa'], ladoPx: numb
 export const esquecerMedida = (id: string) => void medidas.delete(id);
 
 /**
- * O maior zoom absoluto permitido pelos corpos que cruzam o meio do palco (a faixa central de `meio` do menor lado);
- * Infinity se nenhum corpo segura. Nunca abaixo do zoom atual: o limite só impede de aproximar mais, não empurra para trás.
+ * O maior zoom absoluto permitido pelos corpos grandes na vista (os que cruzam o palco e já ocupam `grande` do menor lado
+ * dele: o zoom sob o ponteiro cresce qualquer um, não só o do meio); Infinity se nenhum segura. Nunca abaixo do zoom atual:
+ * o limite só impede de aproximar mais, não empurra para trás.
  */
-export function limiteDoCentro(palco: { x: number; y: number; w: number; h: number }, meio = 0.3): number {
-  const r = (Math.min(palco.w, palco.h) * meio) / 2;
-  const cx = palco.x + palco.w / 2;
-  const cy = palco.y + palco.h / 2;
+export function limiteDaVista(palco: { x: number; y: number; w: number; h: number }, grande = 0.15): number {
+  const minimo = Math.min(palco.w, palco.h) * grande;
   let limite = Infinity;
   for (const m of medidas.values()) {
     const c = m.caixa;
-    if (c.x1 < cx - r || c.x0 > cx + r || c.y1 < cy - r || c.y0 > cy + r) continue;
+    if (c.x1 < palco.x || c.x0 > palco.x + palco.w || c.y1 < palco.y || c.y0 > palco.y + palco.h) continue;
+    if (Math.max(c.x1 - c.x0, c.y1 - c.y0) < minimo) continue;
     limite = Math.min(limite, m.zoomLimite);
   }
   return Math.max(limite, zoomAtual);
