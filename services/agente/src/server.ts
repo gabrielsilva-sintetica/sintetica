@@ -6,6 +6,7 @@ import { z } from "zod";
 import { formatarSse, type Emit, type SseEvent } from "./events.ts";
 import { ConversaOcupadaError, executarTurno, type Dependencias } from "./loop.ts";
 import { redigir } from "./log.ts";
+import { ConteudoInvalido, montarDocx } from "./tools/propostas.ts";
 
 const LIMITE_CORPO_BYTES = 1_000_000;
 const INTERVALO_PING_MS = 15_000;
@@ -64,6 +65,27 @@ async function lerCorpo(req: http.IncomingMessage): Promise<string> {
   return Buffer.concat(partes).toString("utf8");
 }
 
+/** Código puro, sem IA: o painel manda o conteúdo que a frota entregou e recebe o .docx montado no modelo da marca. */
+async function montarDocxDaProposta(req: http.IncomingMessage, res: http.ServerResponse, chave: string): Promise<void> {
+  const auth = req.headers.authorization ?? "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  if (!token || !iguais(token, chave)) return erroJson(res, 401, "unauthorized", "Credencial inválida.");
+  let json: { conteudo?: unknown; pacote?: Parameters<typeof montarDocx>[1] };
+  try {
+    json = JSON.parse(await lerCorpo(req)) as typeof json;
+  } catch {
+    return erroJson(res, 400, "validation_failed", "Corpo não é JSON válido (máximo 1 MB).");
+  }
+  try {
+    const { docx, titulo } = await montarDocx(json.conteudo, json.pacote ?? {});
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ docx_base64: docx.toString("base64"), title: titulo }));
+  } catch (e) {
+    if (e instanceof ConteudoInvalido) return erroJson(res, 422, "validation_failed", e.message);
+    throw e;
+  }
+}
+
 export function criarServidor(dep: Dependencias): http.Server {
   const ativos = new Set<AbortController>();
 
@@ -86,6 +108,10 @@ export function criarServidor(dep: Dependencias): http.Server {
       const pronto = dep.base.length > 0;
       res.writeHead(pronto ? 200 : 503, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ status: pronto ? "ready" : "not_ready" }));
+      return;
+    }
+    if (req.method === "POST" && url.pathname === "/v1/propostas/docx") {
+      await montarDocxDaProposta(req, res, dep.config.painelInternalKey);
       return;
     }
     if (!(req.method === "POST" && url.pathname === "/v1/chat/turn")) {

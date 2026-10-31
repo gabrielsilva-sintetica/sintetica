@@ -85,7 +85,15 @@ Na gaveta do negócio (CRM), a área muda com a etapa da esteira:
 | Fechado ganho | **Contrato:** os campos da proposta mais sede, representante, data da assinatura e reajuste; gera o contrato de serviços. |
 | Fechado perdido | Só o histórico das versões. |
 
-Razão social, CNPJ, quem decide e o ticket de referência vêm do cadastro (C2h) e aparecem no topo da área, com o link para a ficha. Entradas extras: **texto**, **ditado** (voz transcrita na hora), **arquivo de áudio** (transcrito pelo painel, até 4 MB) e **documento** (até 50 MB, vai anexado à conversa do Vega). "Gerar" abre uma conversa do Vega que lê tudo (campos, entradas, contexto e pesquisa do cliente, "00 Contexto" e a pasta 02 do Drive) e entrega .docx e Google Doc na pasta "02 Contratos e propostas" com o nome `RASCUNHO — Proposta <Empresa> — <título> (SIN-P-AAAA-NNN vN)`. Cada geração é uma versão (mesmo número, v2, v3…); trocar para contrato abre a série `SIN-C`. Nada é enviado ao cliente.
+Razão social, CNPJ, quem decide e o ticket de referência vêm do cadastro (C2h) e aparecem no topo da área, com o link para a ficha. Entradas extras: **texto**, **ditado** (voz transcrita na hora), **arquivo de áudio** (transcrito pelo painel, até 4 MB) e **documento** (até 50 MB, vai no pedido como link público).
+
+**"Gerar" vai pela frota, não pelo Vega** (pedido do Gabriel, 30/10/2026: "Por que caralhos iria gastar 3 dólares só pra isso ??? Tem que terceirizar tudo isso com as Grok Machines e etc uai, seja inteligente! Coloca isso como parte do método sempre"; medido: uma conversa do Vega custa US$ 2 a 3):
+1. O painel abre a versão (mesmo número, v2, v3…; contrato abre a série `SIN-C`) e manda o pedido ao **Task Giver** (Grok), no modelo da frota, junto com uma conversa de nome `Proposta SIN-P-… vN · <Empresa>`.
+2. O **Diretor** lê o contexto inteiro com `a2a proposta ver <id>`, abre **Workers gratuitos** (DeepSeek, Kimi, Qwen, GLM) e redige o `conteudo.json` (execuções principais → frentes; fase → cronograma; valor separado → tabela de preço), completando com o contexto do cliente e as propostas antigas da pasta do Drive.
+3. Entrega com `a2a proposta entregar <id> --arquivo conteudo.json --resumo "..."`. A CLI recusa JSON inválido e diz o que corrigir.
+4. A cada minuto o **painel monta o .docx por código** (rota do agente, sem IA) e salva .docx e Google Doc na pasta "02 Contratos e propostas" com o nome `RASCUNHO — Proposta <Empresa> — <título> (SIN-P-AAAA-NNN vN)`, fecha a versão e registra a atividade `proposal`. Conteúdo fora do formato volta como erro com a lista do que corrigir; a frota que não entrega em 90 minutos vira erro.
+5. Estados na gaveta: *na frota* → *montando o documento* → *pronta* (ou *com erro*), com o Diretor e a etapa que ele informou.
+Custo de API do Claude: **zero**. O Vega só entra se o Gabriel pedir a ele no chat (ferramentas `ver_proposta` e `gerar_proposta`). Nada é enviado ao cliente.
 
 ## 4. Regras daqui para frente
 1. **Escolha** entre facilitada e contrato pelo critério da seção 1. Na dúvida, facilitada com a linha "Com o aceite, formalizamos pelo contrato de prestação de serviços".
@@ -144,6 +152,6 @@ O gerador mora no agente (`services/agente/propostas/`, usado pela ferramenta `g
 Ficaram de fora porque o próximo passo deles ainda não é proposta: **Azzas** (descobrir a loja e o decisor), **Grupo Colabor** (diagnóstico com a Luciana) e **Mercure** (confirmar a unidade e o que é da Accor).
 
 ## 7. O Vega e as propostas (guia do Vega §14, a partir de 30/10)
-- Pelo CRM: a área Proposta abre a conversa e o Vega usa `ver_proposta` e `gerar_proposta` (seção 3c). Pedido solto no Chat: o Vega orienta a preencher a área do negócio, ou monta pelo mesmo caminho.
+- Pelo CRM: a área Proposta manda o pedido à frota (seção 3c); o Vega não gasta conversa nisso. Pedido solto no Chat: o Vega orienta a preencher a área do negócio e, se o Gabriel quiser, usa `ver_proposta` e `gerar_proposta`.
 - Nunca mandar ao cliente; nunca colocar estimativa em `ticket_cents`.
 - Na rotina `crm-follow-up`: negócio em `proposal` sem atividade `proposal` vira tarefa "montar a proposta".
