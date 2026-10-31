@@ -6,7 +6,7 @@ After=network-online.target painel-api.service
 Type=simple
 WorkingDirectory=%h
 EnvironmentFile=%h/.sintetica/executor-vps.env
-ExecStart=/usr/bin/env node /srv/sintetica/sintetica/services/executor-vps/bin/executor.mjs rodar
+ExecStart=/usr/bin/env node @ORIGEM@/bin/executor.mjs rodar
 Restart=always
 RestartSec=10
 

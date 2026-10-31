@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Instala o executor na VPS como serviço systemd DE USUÁRIO (o mesmo usuário `sintetica` do painel-api e do Claude Code
 # logado). Idempotente. Uso, na VPS, depois do `git pull` em /srv/sintetica/sintetica:
-#   bash /srv/sintetica/sintetica/services/executor-vps/deploy/instalar-vps.sh
+#   bash <pasta do repositório>/services/executor-vps/deploy/instalar-vps.sh
 set -euo pipefail
 ORIGEM="$(cd "$(dirname "$0")/.." && pwd)"
 ENV_DIR="$HOME/.sintetica"
@@ -20,7 +20,7 @@ if [ ! -f "$ENV" ]; then
   echo "== criei $ENV (600) com a chave interna do painel-prod.env"
 fi
 
-cp "$ORIGEM/deploy/executor-vps.service" "$UNIT_DIR/executor-vps.service"
+sed "s#@ORIGEM@#$ORIGEM#" "$ORIGEM/deploy/executor-vps.service" > "$UNIT_DIR/executor-vps.service"
 systemctl --user daemon-reload
 systemctl --user enable executor-vps >/dev/null
 systemctl --user restart executor-vps
