@@ -79,7 +79,7 @@ describe("repo pelo Cloud Cursor", () => {
     assert.equal(branchDoPedido("Leitura: Rotas do CRM", "ab12"), "cursor/leitura-rotas-do-crm-ab12");
   });
 
-  it("usa primeiro um agente livre da VPS (follow-up), ignorando os da nuvem, os ocupados e os de outro repositório", async () => {
+  it("usa primeiro um agente livre da VPS (follow-up), depois um da nuvem, nunca os ocupados nem os de outro repositório", async () => {
     const lista = { items: [
       { id: "bc-nuvem0001", status: "IDLE", env: { type: "cloud" }, repos: [{ url: "github.com/gabrielsilva-sintetica/sintetica" }] },
       { id: "bc-ocupado01", status: "RUNNING", env: { type: "machine", name: "vps-sintetica" }, repos: [{ url: "github.com/gabrielsilva-sintetica/sintetica" }] },
@@ -89,14 +89,20 @@ describe("repo pelo Cloud Cursor", () => {
     const { f, chamadas } = fetchFalso((u, init) =>
       init.method === "GET" ? { status: 200, corpo: lista } : { status: 201, corpo: { run: { id: "run-7", status: "CREATING" } } },
     );
-    const a = await pedirNaVps({ repo: "gabrielsilva-sintetica/sintetica", texto: "t" }, DUAS, f);
+    const a = await pedirNaVps({ repo: "gabrielsilva-sintetica/sintetica", texto: "t" }, DUAS, f, 0);
     assert.equal(a?.agente, "bc-livre0001");
     assert.equal(a?.maquina, "vps-sintetica");
     assert.equal(a?.conta, "cursor-2");
     assert.match(chamadas.at(-1)!.url, /\/v1\/agents\/bc-livre0001\/runs$/);
-    const front = await pedirNaVps({ repo: "gabrielsilva-sintetica/aprendizado-frontend", texto: "t" }, DUAS, f);
+    const front = await pedirNaVps({ repo: "gabrielsilva-sintetica/aprendizado-frontend", texto: "t" }, DUAS, f, 0);
     assert.equal(front?.agente, "bc-front0001");
+    const soNuvem = fetchFalso((u, init) =>
+      init.method === "GET" ? { status: 200, corpo: { items: [lista.items[0], lista.items[1]] } } : { status: 201, corpo: { run: { id: "run-8", status: "CREATING" } } },
+    );
+    const n = await pedirNaVps({ repo: "gabrielsilva-sintetica/sintetica", texto: "t" }, DUAS, soNuvem.f, 0);
+    assert.equal(n?.agente, "bc-nuvem0001");
+    assert.equal(n?.maquina, undefined);
     const nada = fetchFalso(() => ({ status: 200, corpo: { items: [] } }));
-    assert.equal(await pedirNaVps({ repo: "a/b", texto: "t" }, DUAS, nada.f), null);
+    assert.equal(await pedirNaVps({ repo: "a/b", texto: "t" }, DUAS, nada.f, 0), null);
   });
 });
