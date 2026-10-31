@@ -1,0 +1,71 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "painel-b8-vega",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/dev/Sintetica-wt/painel-vega/node_modules/next/dist/bin/next",
+        "start",
+        "C:/dev/Sintetica-wt/painel-vega/apps/painel",
+        "-p",
+        "3118"
+      ],
+      "port": 3118
+    },
+    {
+      "name": "painel-main-merge",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/36aab70e-8388-4c18-bec8-fb75f937d0ed/scratchpad/painel-mock.env",
+        "C:/dev/Sintetica/node_modules/next/dist/bin/next",
+        "start",
+        "C:/dev/Sintetica/apps/painel",
+        "-p",
+        "3120"
+      ],
+      "port": 3120
+    },
+    {
+      "name": "painel-main-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/06791b65-603a-4d7c-a2ac-20f4e5912bae/scratchpad/painel-dev.env",
+        "C:/dev/Sintetica/node_modules/next/dist/bin/next",
+        "dev",
+        "C:/dev/Sintetica/apps/painel",
+        "-p",
+        "3121"
+      ],
+      "port": 3121
+    },
+    {
+      "name": "painel-wt-vega-em-tudo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/06791b65-603a-4d7c-a2ac-20f4e5912bae/scratchpad/painel-dev.env",
+        "C:/dev/Sintetica-wt/painel-vega-em-tudo/node_modules/next/dist/bin/next",
+        "dev",
+        "C:/dev/Sintetica-wt/painel-vega-em-tudo/apps/painel",
+        "-p",
+        "3130"
+      ],
+      "port": 3130,
+      "autoPort": false
+    },
+    {
+      "name": "painel-wt-clientes-crm",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/7747044d-ad52-4df9-925d-5fc2938bda36/scratchpad/painel-local.env",
+        "C:/dev/Sintetica-wt/clientes-crm/node_modules/next/dist/bin/next",
+        "dev",
+        "C:/dev/Sintetica-wt/clientes-crm/apps/painel",
+        "-p",
+        "3140"
+      ],
+      "port": 3140,
+      "autoPort": false
+    }
+  ]
+}
