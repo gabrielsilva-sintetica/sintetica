@@ -25,8 +25,10 @@ MANIFESTO = RAIZ / 'apps' / 'painel' / 'lib' / 'vozes-geradas.json'
 BUCKET = 'vozes'
 MODELO = 'gemini-3.8-flash-tts'  # o 2.5 esgota a cota gratuita; o 3.8 tem a própria
 
-COMANDANTE = ('Charon', 'Say calmly and clearly, like a starship commander announcing arrival, low and warm voice, unhurried')
-ANUNCIADOR = ('Algenib', 'Say like a deep, gravelly arcade fighting game announcer, dramatic and punchy')
+# (voz, notas de direção). As notas vão num roteiro com a fala separada em TRANSCRIPT: no formato "estilo: texto" o
+# modelo lia o estilo em voz alta (a primeira leva tinha ~10 s por palavra).
+COMANDANTE = ('Charon', 'A calm starship commander announcing arrival on the ship intercom. Low, warm voice, unhurried, Brazilian Portuguese.')
+ANUNCIADOR = ('Algenib', 'A deep, gravelly arcade fighting game announcer. Dramatic and punchy, one shout.')
 
 # id: (voz, texto)
 FRASES = {
@@ -42,6 +44,8 @@ FRASES = {
     'area-turno': (COMANDANTE, 'Turno de tarefas.'),
     'area-ledger': (COMANDANTE, 'Livro-caixa.'),
     'area-arquivo': (COMANDANTE, 'Arquivo de bordo.'),
+    'portal-entrar': (COMANDANTE, 'Atravessando o portal.'),
+    'portal-sair': (COMANDANTE, 'De volta à galáxia.'),
     'anuncio-avancou': (ANUNCIADOR, 'You win!'),
     'anuncio-recuou': (ANUNCIADOR, 'Round two. Fight!'),
     'anuncio-ganhou': (ANUNCIADOR, 'Perfect!'),
@@ -59,10 +63,19 @@ def env() -> dict:
     return valores
 
 
+def roteiro(estilo: str, texto: str) -> str:
+    return (f"### DIRECTOR'S NOTES\n{estilo} Speak only the transcript below, nothing else, then stop.\n\n"
+            f'### TRANSCRIPT\n{texto}')
+
+
+def duracao_maxima(texto: str) -> float:
+    return 1.5 + 0.12 * len(texto)
+
+
 def falar(cliente, voz: str, estilo: str, texto: str, wav: pathlib.Path) -> None:
     r = cliente.models.generate_content(
         model=MODELO,
-        contents=f'{estilo}: {texto}',
+        contents=roteiro(estilo, texto),
         config=types.GenerateContentConfig(
             response_modalities=['AUDIO'],
             speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voz))),
@@ -77,7 +90,7 @@ def falar(cliente, voz: str, estilo: str, texto: str, wav: pathlib.Path) -> None
 
 
 def comprimir(wav: pathlib.Path, m4a: pathlib.Path) -> float:
-    subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,loudnorm=I=-18:TP=-2:LRA=7',
+    subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-af', 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,loudnorm=I=-18:TP=-2:LRA=7',
                            '-ar', '44100', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', str(m4a)])
     return round(float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(m4a)])), 2)
 
@@ -117,6 +130,8 @@ def main() -> None:
                 wav, m4a = pasta / f'{id_}.wav', pasta / f'{id_}.m4a'
                 falar(cliente, voz, estilo, texto, wav)
                 dur = comprimir(wav, m4a)
+                if dur > duracao_maxima(texto):  # leu mais do que a frase: gera de novo
+                    raise ValueError(f'{dur} s para "{texto}"')
                 requisicao(e, f'/storage/v1/object/{BUCKET}/{m4a.name}', m4a.read_bytes(), 'audio/mp4', {'Cache-Control': 'max-age=31536000', 'x-upsert': 'true'})
                 url = f"{e['A2A_SUPABASE_URL'].rstrip('/')}/storage/v1/object/public/{BUCKET}/{m4a.name}"
                 manifesto = [m for m in manifesto if m['id'] != id_] + [{'id': id_, 'texto': texto, 'url': url, 'duracao': dur}]

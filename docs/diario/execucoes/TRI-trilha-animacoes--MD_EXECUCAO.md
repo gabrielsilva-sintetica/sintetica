@@ -1,33 +1,38 @@
-# TRI — Trilha e animações (MD de execução)
+# TRI — Trilha, vozes de bordo e animações (MD de execução)
 
 ```
-Chat:        Trilha e animações (filho do chat Universo, 31/10/2026)
+Chat:        Trilha e animações (filho do chat Universo, 31/10/2026); retomado na conta nova em 31/10 (sessão "trilha-animacoes")
 Branch:      claude/trilha-animacoes-0c3ba8 (worktree .claude/worktrees/trilha-animacoes-0c3ba8)
 Pedido:      Gabriel, 31/10/2026 — "mais músicas novas na plataforma inteira (vai usando o Gemini), mais no estilo excêntrico e
              conectado com cada página, sempre música nova rolando, nunca quero ouvir uma música repetida em menos de 2 horas,
              tudo na vibe de cada área, de cada página e de tudo que estamos criando. E mais animações legais em tudo."
+             Depois: "vai gerando efeitos sonoros também e vozes".
 ```
+(O chat que retomou pediu um MD `TRA-…`; este `TRI-…` já existia na branch e segue sendo o MD desta frente.)
 
 ## RETOMADA
-- Estado: em andamento (abertura). Nada commitado ainda.
-- Próximo ato: gerar a leva nova de faixas (12 famílias excêntricas × 4) com `scripts/pecas/musica_em_lote.py`, ligar rota → família em `apps/painel/lib/trilha-areas.ts`, teste da janela, animações.
+- Estado: branch com 4 commits WIP da conta anterior + merge de origin/main (31/10). Nada publicado ainda.
+- Próximo ato: ver a tabela abaixo.
+
+## O que a branch tem (de `git log origin/main..HEAD` e do código)
+- Música por área: `lib/trilha-areas.ts` (rota → área → famílias), `lib/trilha.ts` (troca com transição, janela de 4 h), `lib/trilhas-geradas.json` (12 famílias × 4, Lyria), `scripts/pecas/musica_em_lote.py`, teste `tests/unit/trilha.test.ts`.
+- Pílula da trilha tingida pela área (`components/sons/Trilha.tsx`, `trilha.module.css`).
+- Animações: bloco "ANIMAÇÕES EM TUDO" em `packages/ui/src/styles/globals.css`.
+- Sons de chegada por área (`lib/sons.ts`: `chegadaComercial`… `chegadaArquivo`).
+- Vozes de bordo (último WIP): `scripts/pecas/vozes_de_bordo.py` (Gemini TTS → AAC → bucket público `vozes`), `lib/vozes-geradas.json`, `lib/voz-gravada.ts`; voz da área ao chegar e anúncios do fliperama da esteira em `lib/sons.ts`.
 
 ## Ler / Touch / Do not touch
-- Ler: `lib/trilha.ts`, `components/sons/*`, `scripts/pecas/musica_*.py`, `components/viagem/README.md`, `app/(painel)/ambiente.css`.
-- Touch: `lib/trilha.ts`, novo `lib/trilha-areas.ts` (+ teste), `components/sons/*`, `scripts/pecas/musica_em_lote.py`, `lib/trilhas-geradas.json`, CSS de animação em `apps/painel` e `packages/ui`.
-- Do not touch: `lib/universo/`, `features/universo/`, `features/agentes/frota/`, `features/spider/mapa/` (só ganchos pequenos combinados por mensagem com os chats donos).
-
-## Decisões de método
-- Janela sem repetir: o código já vale 4 h (mais que as 2 h pedidas). Mantida em 4 h; o conjunto cobre bem mais que isso.
-- Tudo gerado aqui: Lyria pelo script (GEMINI_API_KEY do plano gratuito), nada de frota do Grok nem Vega.
+- Ler: `lib/trilha.ts`, `components/sons/*`, `scripts/pecas/*`, `TRN-transicoes-jogo--MD_EXECUCAO.md`, `docs/integracoes/universo.md`.
+- Touch: `lib/trilha*.ts`, `lib/voz-gravada.ts`, `lib/vozes-geradas.json`, `components/sons/*`, `scripts/pecas/vozes_de_bordo.py`, `scripts/pecas/musica_em_lote.py`, CSS de animação.
+- Do not touch: `lib/universo/`, `features/universo/`, `lib/viagem/` (só escutamos os eventos deles).
 
 ## Andamento
 | Tópico | Estado |
 |---|---|
-| Abertura e leitura | feito |
-| Leva nova de faixas | a fazer |
-| Mapa rota → família + troca por área | a fazer |
-| Teste da janela | a fazer |
-| Animações | a fazer |
-| Conferido no ar (1440 e 375) | a fazer |
+| Merge de origin/main (conflito só no índice de memórias) | feito |
+| Defeito nas vozes: o TTS lia a instrução de estilo junto (≈10 s por palavra, várias falas no silencedetect) | corrigido: roteiro com DIRECTOR'S NOTES / TRANSCRIPT, corte de silêncio no fim e recusa de áudio mais longo que a frase |
+| Vozes regeneradas (12 áreas, 5 anúncios, 2 de portal) | em andamento |
+| Trilha no Universo: atravessar um portal troca a música para a área do destino; voz "Atravessando o portal" / "De volta à galáxia" | feito no código (escuta `universo:viajar`) |
+| Conferência (typecheck/teste pela Vercel e pela VPS) | a fazer |
+| Publicado e conferido no ar em 1440 e 375 | a fazer |
 | Memória + push | a fazer |

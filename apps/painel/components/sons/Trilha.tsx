@@ -7,7 +7,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Music2, SkipForward, VolumeX } from 'lucide-react';
 import { EVENTO, trilha, type Faixa } from '../../lib/trilha';
-import { areaDaRota } from '../../lib/trilha-areas';
+import { AREAS_DA_TRILHA, areaDaRota } from '../../lib/trilha-areas';
+import { EVENTO_DE_VIAGEM, type DetalheDaViagem } from '../../lib/universo/tipos';
 import { sonsLigados, tocarSom, volumeDosSons, type SomDaPlataforma } from '../../lib/sons';
 import { temVoz, tocarVoz } from '../../lib/voz-gravada';
 import { viagemAtiva } from '../../lib/viagem/barramento';
@@ -52,6 +53,24 @@ export function TrilhaDaPlataforma() {
       }
     }, 450);
     return () => window.clearTimeout(espera);
+  }, [rota]);
+
+  // dentro do /universo: atravessar um portal troca a música para a área do ambiente de destino e o comandante anuncia
+  useEffect(() => {
+    if (areaDaRota(rota ?? '/').nome !== 'universo') return;
+    const aoViajar = (e: Event) => {
+      const v = (e as CustomEvent<DetalheDaViagem>).detail;
+      if (v.fase === 'fim') {
+        const area = AREAS_DA_TRILHA.find((a) => a.nome === v.para);
+        if (area) trilha().definirArea(area);
+        return;
+      }
+      if (v.direcao === 'saltar' || !sonsLigados()) return;
+      const voz = v.direcao === 'entrar' ? 'portal-entrar' : 'portal-sair';
+      if (temVoz(voz)) tocarVoz(voz, Math.min(1, volumeDosSons() + 0.15), () => trilha().abafar(true), () => trilha().abafar(false));
+    };
+    window.addEventListener(EVENTO_DE_VIAGEM, aoViajar);
+    return () => window.removeEventListener(EVENTO_DE_VIAGEM, aoViajar);
   }, [rota]);
 
   useEffect(() => {

@@ -27,5 +27,8 @@
 
 As faixas nascem em `scripts/pecas/musica_em_lote.py` (`FAMILIAS` antigas + `AREAS` novas, 4 variações excêntricas por família) e a lista fica em `lib/trilhas-geradas.json`.
 
+## Vozes de bordo e o Universo
+Ao chegar numa área nova toca o som de chegada dela e, logo depois, a voz do comandante com o nome da área (`lib/voz-gravada.ts`, frases em `lib/vozes-geradas.json`, geradas por `scripts/pecas/vozes_de_bordo.py` no Gemini TTS); a música abaixa enquanto a voz fala. A esteira usa os anúncios de fliperama gravados (cai na voz do navegador se faltar). Dentro de `/universo`, `TrilhaDaPlataforma` escuta `universo:viajar`: no início de uma travessia de portal o comandante diz "Atravessando o portal" ou "De volta à galáxia", e no fim a música passa para a área do ambiente de destino (galáxia ou Spider).
+
 ## Conexões
 `lib/trilha.ts` (tocador com transição entre faixas), `lib/sons.ts` (efeitos sintetizados, inclusive os da galáxia: zoom, aproximar, atracar, nave partindo, carga entregue), `lib/ambiente-da-galaxia.ts` (zumbido das estações, oficina dos workers e ronco das rotas pela proximidade), faixas em `public/painel/som/`.
