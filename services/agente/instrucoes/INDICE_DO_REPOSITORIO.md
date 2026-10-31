@@ -51,7 +51,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/agentes/` | 25 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
 | `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
-| `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
+| `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 7 |  |
 | `apps/painel/features/comando/` | 5 | Centro de comando (`features/comando`) |
 | `apps/painel/features/computacao/` | 1 |  |
@@ -93,7 +93,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `continuidade/multi_agent_continuity/` | 9 | Compêndio de execução da conta — VELUNA (leia primeiro) |
 | `crates/a2a-core/` | 8 | Crate `a2a-core` |
 | `crates/conector-drive/` | 21 | conector-drive |
-| `docs/` | 1 | docs/ |
+| `docs/` | 1 | docs/ |
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/comercial/` | 10 | docs/comercial/ |
@@ -119,7 +119,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `painel/` | 2 | painel/ — plano, contratos e prompts de construção do painel A2A |
 | `painel/branches/` | 31 | painel/branches/ — prompts por branch |
 | `painel/contratos/` | 13 | painel/contratos/ — contratos do painel A2A (fonte canônica) |
-| `processo/` | 6 | Processo da Sintetica — índice normativo |
+| `processo/` | 6 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
 | `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |

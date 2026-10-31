@@ -3,7 +3,7 @@
 // Área "Proposta" na gaveta do negócio do CRM (C4, pedido do Gabriel em 2026-10-30). Muda com a etapa da esteira:
 // briefing em Entrada e Em contato, proposta completa em Follow-up e Em proposta, contrato quando o negócio é ganho.
 // Campos do método (com as execuções principais do escopo), entradas extras (texto, ditado, arquivo de áudio
-// transcrito, documento) e a geração pelo Vega, com o histórico de versões e os links do Drive. Nada vai ao cliente.
+// transcrito, documento) e a geração pela frota (Task Giver e Workers gratuitos, sem API paga), com o histórico de versões e os links do Drive. Nada vai ao cliente.
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -33,6 +33,7 @@ import {
   DESCRICAO_DA_FASE,
   EXECUCAO_VAZIA,
   NOME_DO_ESTADO,
+  emAndamento,
   buscarProposta,
   camposDaFase,
   camposParaGravar,
@@ -78,7 +79,7 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
   const assinatura = (k: TipoDeProposta, t: Record<string, string>, e: Execucao[]) => JSON.stringify([k, camposParaGravar(t, e)]);
   const mudou = !!pacote && assinatura(kind, textos, execucoes) !== base;
 
-  // Carrega o que está no banco; enquanto não há edição, acompanha as mudanças (Vega, outra aba).
+  // Carrega o que está no banco; enquanto não há edição, acompanha as mudanças (outra aba).
   useEffect(() => {
     if (!pacote || (base !== '' && mudou)) return;
     const k = pacote.proposal.kind;
@@ -168,12 +169,12 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
       const r = await gerarProposta(negocio.id);
       toast.toast({
         variant: 'ok',
-        title: `Vega: ${r.kind === 'contrato' ? 'contrato' : 'proposta'} ${r.number} v${r.version}`,
-        description: 'A conversa abriu no Chat. O .docx e o Google Doc saem na pasta 02 do Drive do cliente; nada vai ao cliente.',
+        title: `Frota: ${r.kind === 'contrato' ? 'contrato' : 'proposta'} ${r.number} v${r.version}`,
+        description: `O pedido foi para ${r.director_name ?? 'o Task Giver'}, que usa Workers gratuitos. Quando o conteúdo chegar, o painel gera o .docx e o Google Doc na pasta 02 do cliente; nada vai ao cliente.`,
       });
       recurso.refresh();
     } catch (err) {
-      toast.toast({ variant: 'danger', title: 'O Vega não começou', description: mensagemDeErro(err) });
+      toast.toast({ variant: 'danger', title: 'A frota não recebeu o pedido', description: mensagemDeErro(err) });
     } finally {
       setGerando(false);
     }
@@ -182,7 +183,7 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
   const campos = camposDaFase(fase);
   const completa = execucaoCompleta(fase);
   const podeGerar = fase === 'completa' || fase === 'contrato';
-  const montando = pacote?.versions.some((v) => v.status === 'generating') ?? false;
+  const montando = pacote?.versions.some((v) => emAndamento(v.status)) ?? false;
   const editavel = fase !== 'encerrada';
   const referencia = pacote
     ? formatarFaixa(pacote.deal.ticket_ref_min_cents, pacote.deal.ticket_ref_max_cents, pacote.deal.ticket_kind as TipoDeTicket)
@@ -336,7 +337,7 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
           ) : null}
 
           <div className={p.bloco} aria-label="Entradas extras">
-            <span className={styles.rotulo}>Entradas extras para o Vega</span>
+            <span className={styles.rotulo}>Entradas extras para a frota</span>
             {pacote.proposal.inputs.length ? (
               <ul className={p.entradas}>
                 {pacote.proposal.inputs.map((e) => {
@@ -373,8 +374,8 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
               <>
                 <textarea
                   className={`${styles.areaTexto} ${p.areaCurta}`}
-                  aria-label="Texto para o Vega"
-                  placeholder="Um recado para o Vega: o que o cliente disse, o que destacar, o combinado na reunião…"
+                  aria-label="Texto para a frota"
+                  placeholder="Um recado para quem monta a proposta: o que o cliente disse, o que destacar, o combinado na reunião…"
                   value={novoTexto}
                   onChange={(e) => setNovoTexto(e.target.value)}
                 />
@@ -441,10 +442,10 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
           {podeGerar ? (
             <div className={p.gerar}>
               <span className={styles.painelNota}>
-                O Vega lê os campos, as entradas, o contexto e a pesquisa do cliente e as propostas antigas da pasta 02, e salva .docx e Google Doc como RASCUNHO. Nada vai ao cliente.
+                A frota (Task Giver e Workers gratuitos) lê os campos, as entradas, o contexto e a pesquisa do cliente e as propostas antigas, e entrega o conteúdo. O painel gera o .docx e o Google Doc na pasta 02 como RASCUNHO, sem gastar a API. Nada vai ao cliente.
               </span>
               <Button size="sm" icon={<Sparkles size={14} />} loading={gerando} disabled={montando || salvando} onClick={() => void gerar()}>
-                {montando ? 'O Vega está montando…' : kind === 'contrato' ? 'Gerar contrato' : 'Gerar proposta'}
+                {montando ? 'A frota está montando…' : kind === 'contrato' ? 'Gerar contrato' : 'Gerar proposta'}
               </Button>
             </div>
           ) : null}
@@ -460,13 +461,20 @@ export function AreaDaProposta({ negocio }: { negocio: NegocioDoCrm }) {
                         {v.number} · v{v.version}
                       </strong>
                       <span className={`${p.estado} ${p[`estado_${v.status}`] ?? ''}`}>
-                        {v.status === 'generating' ? <Loader2 size={11} className={p.girando} aria-hidden="true" /> : null}
+                        {emAndamento(v.status) ? <Loader2 size={11} className={p.girando} aria-hidden="true" /> : null}
                         {NOME_DO_ESTADO[v.status]}
                       </span>
                       <span className={styles.painelNota}>
                         {v.kind === 'contrato' ? 'contrato' : 'facilitada'} · {tempoRelativo(v.finished_at ?? v.created_at)}
                       </span>
                     </div>
+                    {emAndamento(v.status) && (v.stage || v.director) ? (
+                      <span className={styles.painelNota}>
+                        {v.director ? `com ${v.director}` : ''}
+                        {v.director && v.stage ? ' · ' : ''}
+                        {v.stage ?? ''}
+                      </span>
+                    ) : null}
                     {v.title ? <span className={p.versaoTitulo}>{v.title}</span> : null}
                     {v.summary ? <span className={styles.painelNota}>{v.summary}</span> : null}
                     {v.error ? <span className={p.erro}>{v.error}</span> : null}
