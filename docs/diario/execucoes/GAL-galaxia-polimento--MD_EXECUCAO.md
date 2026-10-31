@@ -24,10 +24,18 @@ Tamanho legível, nada ilegível; mais níveis de zoom e mapa mais extenso; **na
 - [x] 4. Céu vetorial, busca, minimapa, camadas, tela cheia, grupos retráteis.
 - [x] 5. Links "Ver no mapa do Spider".
 - [x] 6. Testes: `galaxia-polimento.test.ts`, `galaxia-controles.test.tsx`; `frota.test.tsx` ajustado (o mundo passa do quadro de 720×1000 de propósito).
-- [ ] 7. Peças novas de arte (Workers do navegador).
-- [ ] 8. Publicar e conferir em 1440 e 375.
-- [ ] 9. Memória em `docs/memorias/`.
+- [x] 7. Peças novas de arte: folha de asteroides do Gemini Pro (2048 px) no método Prompt-Lens (3 rodadas; `assets-src/galaxia/asteroides.json`), recorte por silhueta (`scripts/pecas/asteroides.py`), `CinturaoDeAsteroides.tsx`.
+- [x] 8. Publicado na main e conferido no ar em 1440 e 375 (a Vercel ficou presa por `loading`/`decoding` em `<image>`: retirado pelo chat do Spider).
+- [x] 9. Memória em `docs/memorias/2026-10-31--claude-code--galaxia-polimento.md`.
+- [x] 10. Pedidos dos chats irmãos (31/10): `/?foco=<slug>` foca o corpo ao abrir (link de volta do mapa do Spider); **nomes desligados por padrão** (nome só com o mouse, o foco, o projeto focado ou o corpo mais perto do centro com zoom de 5x em diante, que também abre o painel e fala no rádio); espaço do mundo 1,6 (retrato 1,45); leque dos especialistas aberto; no celular as cabeças dos grupos ficam numa linha só.
 
 ## Para quem continuar
 - Teste local sem login: API falsa (dados de exemplo) + `next dev` com `PAINEL_API_URL` apontando para ela e cookie `sintetica_session` (base64url de `{userId,email,role,createdAt,expiresAt}`), porque a sessão real vem da API. O `@painel/ui` do `next dev` num worktree resolve pelo `node_modules` do checkout principal (tokens do Spider podem faltar localmente; na Vercel vêm do código publicado).
 - Para ajustar o espaço entre os corpos: `ESPACO` em `galaxia.ts`. Para o tamanho dos nomes: `--fs` de cada classe em `galaxia.module.css` (px de tela).
+
+## Rodada 2 (31/10, depois do polimento) — divisão com o chat de posições e superfície do planeta
+- **Divisão com `galaxia-posicoes`** (mensagem enviada; ele mantém docas, estações de serviço da sede, naves e workers entrando, contrato `niveis-de-detalhe.md`, `SedeDaSintetica`/`Orbitas`/rotas; eu fico com a "superfície do planeta", câmera, céu, HUD, nomes, e o documento de métodos). Arquivo comum: `GalaxiaDaFrota.tsx`; combinado `git merge origin/main` antes de cada push.
+- **Superfície do planeta** (Gabriel: "planetas com partes internas, continentes... vai só aumentando o nível de detalhes"): `SuperficieDoPlaneta.tsx`. Quando o planeta passa de 380 px na tela a imagem dele se dissolve (até 640 px) numa visão orbital plana recortada no círculo, com luz de uma estrela e ar na borda; gira devagar. Duas texturas do Gemini Pro (2048 px, PromptLens): continentes com cidades e arquipélago industrial; estável pelo projeto. A textura só é pedida quando aparece. Descritor com as rodadas: `assets-src/galaxia/superficies.json`; script `scripts/pecas/superficies.py --previa`.
+- **Lição de prompt**: para textura que vai numa máscara circular, "planet limb" no AVOID não basta (saiu globo, com a Ásia reconhecível); funcionou pedir "flat top-down terrain map texture, NOT a globe, camera straight down, orthographic" e proibir "globe, sphere, space".
+- **Métodos replicáveis para o Spider**: `docs/integracoes/metodos-pecas-e-visualizacoes.md` (prompt PromptLens, geradores e armadilhas do navegador, alfa por silhueta, câmera em ref e texto fixo, céu vetorial, HUD retrátil, teste sem login, checklist de peça).
+- Próximo (não feito): superfícies específicas por projeto (K2CON com o sistema de parcerias como continentes), workers e gerentes sobre a superfície (depende do contrato de níveis do outro chat), loops do Grok Imagine sobre a superfície.

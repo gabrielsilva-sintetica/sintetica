@@ -478,7 +478,26 @@ pub fn pedido_de_planejamento(pedido: &Value) -> String {
     )
 }
 
-/// Acorda o Edwin para cada pedido transcrito: abre a conversa de planejamento. Roda a cada minuto (agendador).
+/// O pedido do planejamento para o Claude Code da VPS: lê o pedido e devolve só o JSON dos blocos (a API grava ao concluir).
+pub fn pedido_do_edwin_na_vps(pedido: &Value) -> String {
+    let id = texto(pedido, "id");
+    format!(
+        "Você é o EDWIN, o agente de captura da Sintetica (guia do Edwin: docs/integracoes/edwin.md; contexto da empresa: CLAUDE.md e contexto/).          Planeje o pedido abaixo e responda com UM ÚNICO bloco ```json``` e mais nada:          {{\"summary_md\": \"resumo do pedido em 5 a 8 linhas\", \"blocks\": [{{\"kind\": \"tarefa|demanda|crm|cliente|proposta|drive|chat|diretor|nota\",          \"title\": \"uma ação\", \"body_md\": \"o plano em passos, com o minuto da gravação de onde saiu\", \"payload\": {{}}, \"target\": \"painel|vega|<slug do Diretor>\"}}]}}.          tarefa, demanda, crm, cliente e nota o painel executa na hora (payload tarefa {{project, title, description_md, priority}}; demanda {{project, title, concept, description_md, priority}};          crm {{client, deal, activity}}; cliente {{client, ...}}; nota {{client}}); proposta, drive, chat e diretor viram conversa do Vega.          Muitos blocos pequenos e completos; nada inventado. Pode ler arquivos do repositório se precisar. Sem pedir confirmação.
+
+         PEDIDO `{id}`: \"{titulo}\"
+{contexto}
+         LINK DA TRANSCRIÇÃO: {link}
+
+TRANSCRIÇÃO:
+{transcricao}",
+        titulo = texto(pedido, "title"),
+        contexto = contexto_em_texto(pedido),
+        link = if texto(pedido, "transcript_url").is_empty() { "(não informado)" } else { texto(pedido, "transcript_url") },
+        transcricao = transcricao_na_mensagem(pedido),
+    )
+}
+
+/// Acorda o Edwin para cada pedido transcrito: grava o pedido de planejamento na fila da VPS. Roda a cada minuto (agendador).
 pub async fn acordar(state: &AppState) -> Result<(), AppError> {
     loop {
         let id: Option<Uuid> = sqlx::query_scalar(
@@ -495,17 +514,18 @@ pub async fn acordar(state: &AppState) -> Result<(), AppError> {
         let Some(id) = id else { return Ok(()) };
         let pedido = chamar(state, "edwin_get", json!({ "id": id })).await?;
         let titulo = texto(&pedido, "title").to_string();
-        match rotinas::disparar_conversa(
+        // O planejamento roda como Claude Code na VPS (assinatura): o pedido entra na fila e a API grava os blocos ao concluir.
+        match super::vps::enfileirar(
             state,
-            &format!("Edwin: plano {titulo}"),
-            &format!("O Edwin lê a transcrição e o contexto de \"{titulo}\" e propõe os blocos de ação para o Gabriel escolher."),
-            &pedido_de_planejamento(&pedido),
-            None,
+            json!({
+                "agente": "edwin", "titulo": format!("Edwin: plano {titulo}"), "prompt": pedido_do_edwin_na_vps(&pedido),
+                "repo": "sintetica", "pedido_por": "edwin", "thread_id": pedido["thread_id"], "ref": { "edwin_request": id },
+            }),
         )
         .await
         {
-            Ok(thread) => {
-                chamar(state, "edwin_upsert", json!({ "id": id, "plan_thread_id": thread })).await.ok();
+            Ok(v) => {
+                chamar(state, "edwin_upsert", json!({ "id": id, "step": "na_fila_da_vps", "note": format!("pedido {} na fila da VPS", texto(&v, "id")) })).await.ok();
             }
             Err(e) => {
                 chamar(

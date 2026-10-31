@@ -44,6 +44,10 @@ export interface Aranha {
   volta: number;
   /** o que ela está fazendo, em palavras, para o cartão */
   fazendo: string;
+  /** o ponto do mundo onde ela está soldando (a obra); null quando não está trabalhando */
+  obra: Ponto | null;
+  /** a mudança real que a mandou para lá (o que o painel mostra como obra em andamento) */
+  motivo: string | null;
 }
 
 const MAX_ARANHAS = 40;
@@ -156,6 +160,8 @@ function criar(no: NoDoMapa | null, mestre: boolean, atividade: number, saude: S
     casa: mestre ? (m.sol ?? '') : no!.id,
     volta: 0,
     fazendo: 'acordando',
+    obra: null,
+    motivo: null,
   };
 }
 
@@ -194,6 +200,40 @@ export function reconciliar(antes: Map<string, Aranha>, m: Mundo, d: DadosDasAra
     } else depois.set(c.no.id, criar(c.no, false, c.atividade, c.saude, d.logs, m));
   }
   return depois;
+}
+
+/** O ponto do mundo de um alvo (a tarefa, o nó ou o centro do cluster). */
+export function pontoDoAlvoNoMundo(m: Mundo, alvo: Alvo | null): Ponto | null {
+  if (!alvo) return null;
+  if (alvo.tipo === 'tarefa') {
+    const t = m.tarefas.get(alvo.id);
+    return t ? { x: t.x, y: t.y } : null;
+  }
+  if (alvo.tipo === 'no') {
+    const n = m.nos.get(alvo.id);
+    return n ? { x: n.x, y: n.y } : null;
+  }
+  if (alvo.tipo === 'cluster') {
+    const c = m.clusters.get(alvo.id);
+    return c ? { x: c.x, y: c.y } : null;
+  }
+  return null;
+}
+
+/**
+ * Manda a aranha, já, ao lugar onde os dados mudaram (tarefa que avançou ou fechou, nó que ficou preso ou voltou),
+ * largando o que fazia. Ela vai pela estrada (agente → centro do projeto → tarefa), solda lá e volta.
+ */
+export function despachar(a: Aranha, m: Mundo, alvo: Alvo, fazendo: string): boolean {
+  const destino = pontoDoAlvoNoMundo(m, alvo);
+  if (!destino) return false;
+  const t = alvo.tipo === 'tarefa' ? m.tarefas.get(alvo.id) : null;
+  const hub = t ? m.clusters.get(t.cluster) : null;
+  const alvoFinal: Ponto = alvo.tipo === 'no' ? { x: destino.x, y: destino.y - (m.nos.get(alvo.id)?.rm ?? 20) * 1.8 } : destino;
+  irPara(a, m, alvoFinal, hub ? { x: hub.x, y: hub.y } : null, alvo, fazendo, `${a.id}:obra:${alvo.id}`);
+  a.motivo = fazendo;
+  a.volta++;
+  return true;
 }
 
 function irPara(a: Aranha, m: Mundo, destino: Ponto, hub: Ponto | null, alvo: Alvo, fazendo: string, chave: string) {
@@ -316,7 +356,8 @@ export function passoDaAranha(a: Aranha, m: Mundo, d: DadosDasAranhas, dt: numbe
       } else {
         a.estado = 'trabalhando';
         const t = a.alvo?.tipo === 'tarefa' ? m.tarefas.get(a.alvo.id) : null;
-        a.espera = t ? (t.status === 'running' ? 7 + (100 - t.progresso) / 14 : 3) : a.mestre ? 5 : 3;
+        a.espera = a.motivo ? 6 : t ? (t.status === 'running' ? 7 + (100 - t.progresso) / 14 : 3) : a.mestre ? 5 : 3;
+        a.obra = pontoDoAlvoNoMundo(m, a.alvo);
         a.fazendo = t ? (t.status === 'running' ? `trabalhando em "${curto(t.titulo, 44)}" (${t.progresso}%)` : `conferindo "${curto(t.titulo, 44)}"`) : a.mestre ? 'consertando o fio' : 'trabalhando';
       }
     }
@@ -324,12 +365,17 @@ export function passoDaAranha(a: Aranha, m: Mundo, d: DadosDasAranhas, dt: numbe
     a.espera -= dt;
     a.fase += dt * 3;
     const solda = a.mestre || (a.alvo?.tipo === 'tarefa' && m.tarefas.get(a.alvo.id)?.status === 'running');
-    if (solda && Math.random() < dt * 22) {
+    if ((solda || a.motivo) && Math.random() < dt * 22) {
       const ang = Math.random() * Math.PI * 2;
       const v = 30 + Math.random() * 70;
-      novas.push({ x: a.x, y: a.y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, vida: 0.45 + Math.random() * 0.4, cor: a.mestre ? '255,207,112' : '190,255,248' });
+      const o = a.obra ?? { x: a.x, y: a.y };
+      novas.push({ x: o.x, y: o.y, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, vida: 0.45 + Math.random() * 0.4, cor: a.mestre ? '255,207,112' : '190,255,248' });
     }
-    if (a.espera <= 0) voltar(a, m);
+    if (a.espera <= 0) {
+      a.obra = null;
+      a.motivo = null;
+      voltar(a, m);
+    }
   } else {
     a.espera -= dt;
     a.fase += dt * 0.8;

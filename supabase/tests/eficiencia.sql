@@ -3,7 +3,7 @@
 set search_path = painel, public;
 
 do $t$
-declare r jsonb; v_n int; v_cli uuid; v_deal uuid;
+declare r jsonb; v_n int; v_cli uuid; v_deal uuid; v_ag uuid; v_cmd uuid;
 begin
   -- 1. índice do Drive: grava, regrava (idempotente), detecta alteração e marca removido só em lista completa
   r := painel.upsert_client('{"name":"Cliente Drive Teste","status":"active","slug":"drive-teste"}');
@@ -171,6 +171,56 @@ begin
 
   delete from painel.ritual_estado where host = 'teste-pc';
   delete from painel.spider_casos;
+
+  -- 9. orientações do Gabriel: sem a frase e a origem não grava; lembrete no comando; detectores; auditoria por pergunta
+  assert (select count(*) from painel.orientacoes where ativa) = 4, 'as quatro orientações de 31/10 entram na migration';
+  assert (select count(*) from painel.orientacoes where length(palavras_do_gabriel) > 40 and origem like 'Gabriel,%') = 4, 'todas com a frase dele e a origem';
+  begin
+    perform painel.orientacao_gravar('{"slug":"inventada","titulo":"x","lembrete":"x"}');
+    assert false, 'sem frase e origem devia recusar';
+  exception when sqlstate '22023' then null; end;
+  r := painel.orientacao_gravar('{"slug":"teste-orientacao","titulo":"Teste","palavras_do_gabriel":"frase de teste","origem":"Gabriel, teste","lembrete":"lembrete de teste","escopo":["diretor"]}');
+  assert r->>'acao' = 'criada';
+  r := painel.orientacao_gravar('{"slug":"teste-orientacao","lembrete":"lembrete novo"}');
+  assert r->>'acao' = 'atualizada' and (select palavras_do_gabriel from painel.orientacoes where slug = 'teste-orientacao') = 'frase de teste', 'regravar atualiza só o que veio';
+  assert jsonb_array_length(painel.orientacoes_lembrete('{"camada":"diretor"}')) = 5 and jsonb_array_length(painel.orientacoes_lembrete('{"camada":"worker"}')) = 4, 'escopo por camada';
+  assert painel.orientacoes_md('{}') like '%Palavras do Gabriel:** «Não faz sentido um Gerente Claude%', 'documento vivo traz as palavras dele';
+  update painel.orientacoes set ativa = false where slug = 'teste-orientacao';
+
+  select id into v_ag from painel.agents order by created_at limit 1;
+  insert into painel.commands (target_agent_id, kind, payload, status, requires_confirmation, created_by) values (v_ag, 'send_message', '{"text":"faça isto"}', 'pending', false, 'human') returning id into v_cmd;
+  assert (select payload->>'text' from painel.commands where id = v_cmd) like 'faça isto%ORIENTAÇÕES DO GABRIEL%- Gerente (Claude Code e os outros) não faz requisição ao Vega%', 'o comando leva os lembretes';
+  assert (select length(payload->>'text') - length(replace(payload->>'text', 'ORIENTAÇÕES DO GABRIEL', '')) from painel.commands where id = v_cmd) = length('ORIENTAÇÕES DO GABRIEL'), 'lembrete uma vez só';
+
+  insert into painel.agent_messages (bot_agent_id, direction, author, text) values (v_ag, 'from_agent', 'bot-teste', 'Posso baixar o arquivo do worker?');
+  update painel.commands set status = 'done', result = '{"nota":"concluí, mas falta o login do Gabriel no serviço"}' where id = v_cmd;
+  r := painel.orientacoes_varrer('{}');
+  assert (r->>'novos')::int >= 2, 'detectores acham pedido de permissão para baixar e conclusão com pendência: ' || r::text;
+  assert (select count(*) from painel.orientacao_achados where slug = 'download-por-link-e-limpar' and fonte = 'mensagens') >= 1 and (select count(*) from painel.orientacao_achados where slug = 'entregar-ou-avisar' and fonte = 'resultados') >= 1;
+  assert (painel.orientacoes_varrer('{}')->>'novos')::int = 0, 'o mesmo trecho não vira dois achados';
+  assert exists (select 1 from jsonb_array_elements(painel.saude_varredura()->'achados') a where a->>'check' = 'orientacao_download_por_link_e_limpar'), 'a varredura soma os desvios de orientação';
+
+  r := painel.orientacoes_perguntar('{}');
+  assert (r->>'perguntadas')::int = 4 and r->>'command_id' is not null, 'uma mensagem com as quatro perguntas: ' || r::text;
+  v_cmd := (r->>'command_id')::uuid;
+  assert (select payload->>'text' from painel.commands where id = v_cmd) like '%AUDITORIA DO SPIDER%', 'mensagem de auditoria';
+  assert (select count(*) from painel.orientacoes o where position(o.ultima_pergunta_n::text || ') ' || o.pergunta in (select payload->>'text' from painel.commands where id = v_cmd)) > 0) = 4, 'perguntas numeradas';
+  assert (painel.orientacoes_perguntar('{}')->>'perguntadas')::int = 0, 'não repete enquanto espera a resposta';
+  insert into painel.agent_messages (bot_agent_id, direction, command_id, author, text)
+  values (v_ag, 'from_agent', v_cmd, 'bot-teste',
+    (select string_agg(o.ultima_pergunta_n::text || ': ' || case o.slug when 'download-por-link-e-limpar' then 'VIOLACAO: o Gerente da galáxia baixou sem limpar'
+                                                              when 'entregar-ou-avisar' then 'SEM_DADOS' else 'CONFORME' end, E'
+') from painel.orientacoes o where o.ativa));
+  r := painel.orientacoes_respostas('{}');
+  assert (r->>'conformes')::int = 2 and (r->>'violacoes')::int = 1 and (r->>'sem_dados_ou_resposta')::int = 1, 'respostas lidas: ' || r::text;
+  assert (select ultimo_resultado from painel.orientacoes where slug = 'download-por-link-e-limpar') = 'violacao';
+  assert exists (select 1 from painel.orientacao_achados where slug = 'download-por-link-e-limpar' and fonte = 'pergunta' and detalhe like '%galáxia baixou%'), 'violação informada vira achado';
+  assert jsonb_typeof(painel.orientacoes_ciclo('{}')) = 'object' and jsonb_typeof(painel.orientacao_candidatas('{}')) = 'array';
+
+  delete from painel.agent_messages where author in ('bot-teste', 'spider');
+  delete from painel.orientacao_achados;
+  delete from painel.orientacoes where slug = 'teste-orientacao';
+  update painel.orientacoes set ultima_pergunta_em = null, ultima_pergunta_cmd = null, ultima_pergunta_n = null, ultimo_resultado = null;
 
   -- limpeza
   delete from painel.saude_checks where origem in ('manual', 'spider');

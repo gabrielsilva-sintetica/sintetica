@@ -1,0 +1,9 @@
+[Unit]
+Description=Spider: estudo diário de desenvolvimento às 23:30 (Brasília), com o dia inteiro nos logs
+
+[Timer]
+OnCalendar=*-*-* 23:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

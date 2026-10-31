@@ -4,6 +4,7 @@
   "description": "Painel A2A da Sintetica — monorepo: interface Next.js (apps/*), pacotes TS compartilhados (packages/*) e o agente do chat (services/agente). Backend Rust: Cargo.toml na raiz.",
   "workspaces": [
     "apps/*",
+    "!apps/desktop",
     "packages/*",
     "services/agente",
     "agentes/distilla/toolkits"
@@ -28,6 +29,7 @@
     "contracts:test": "npm run test -w packages/contracts",
     "rust:test": "cargo test --workspace",
     "rust:lint": "cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check",
-    "distilla:kit": "node agentes/distilla/toolkits/bin/distilla-kit.mjs"
+    "distilla:kit": "node agentes/distilla/toolkits/bin/distilla-kit.mjs",
+    "android:apk": "bash scripts/android/build-apk.sh"
   }
 }

@@ -46,6 +46,28 @@ Chats rodando agora: app-windows, spider-arte, fila-vps-executor, galaxia-polime
 - Todos os WIP foram commitados por este chat, a pedido do Gabriel ("Sim, commitar"), só nas branches de cada chat, sem tocar na main.
 - **Higiene:** removidos `target` (Rust) e `apps/painel/.next` de 8 worktrees parados; 46 → 73 GB livres. Worktrees ainda existentes sem chat (podem ser removidos quando a main os contiver): `clientes-pesquisa-26c849` (6 arquivos soltos, ver `git status`), `clientes-front-geradores`, `painel-vega-em-tudo`, `vps-central`.
 
+## 2c. Atualização (31/10, ~00h30, terceira rodada)
+- **Novo chat: "Trilha e animações: mais música e movimento"** (`local_798524b0`, `claude/trilha-animacoes-0c3ba8`, aberto pelo Universo). Sem MD próprio no momento do registro; criar `TRA-trilha-animacoes--MD_EXECUCAO.md`. Retomar: sim, junto com o Universo e as Transições.
+- **Fila da VPS:** `8f71c22 docs: fila da VPS mesclada e rodando da main`: já está na main e rodando; conferir `FILA-VPS--MD_EXECUCAO.md` antes de repetir qualquer passo.
+- **Backup:** todas as branches dos worktrees estão no GitHub (as que não tinham remoto foram empurradas: `metodo-eficiencia-spider`, `nervous-feynman`, `spider-arte`, `transicoes-jogo`, `trilha-animacoes`, `universo-motor`, `feat/edwin`). **Edições em andamento neste instante** (arquivos que os chats mexem agora) só entram no backup na próxima rodada: `galaxia-polimento` (peças `asteroide-*.webp` e `scripts/pecas/asteroides.py`), `spider-arte` (`aranhas.ts`, `mudancas.ts`, `narrativa.ts` em `features/spider/mapa/`).
+- **App Android:** `.gradle` e `local.properties` saíram do Git e `apps/android/.gitignore` passou a ignorar `.gradle/`, `local.properties`, `build/`, `*.apk`, chaves de assinatura (`a2e28e5`).
+- **Vercel:** token do projeto fica em `painel-prod.env` (só o nome da variável aqui); build com erro trava todos os chats e o site fica no deploy antigo. Memória do Gabriel: "Deploys da Vercel pela API".
+
+## 2d. Atualização (31/10, ~00h55, quarta rodada)
+- **Backup completo:** todas as 23 branches/worktrees (`.claude/worktrees/*` e `C:\dev\Sintetica-wt\*`) estão no GitHub e com árvore limpa; o solto de `app-windows` (16), `trilha-animacoes` (10), `clientes-front-geradores` e `painel-vega-em-tudo` entrou como commit "WIP salvo para continuidade".
+- **App Android no ar na main:** APK build 3 publicado pela VPS (`bef01da`, de `7cab6c4`; casco nativo, atualização automática, botão de download). Falta conferir o botão na tela no ar e o contrato com o App Windows.
+- **Universo:** MD de execução e memória prontos (`6c9d962`; memória do Gabriel "Universo: motor e rota /universo": galáxia e mapa do Spider por portais reais, contrato em `docs/integracoes/universo.md`, no ar 31/10). Chats Universo, Transições, Spider-arte, Trilha e Fila da VPS terminaram seus turnos.
+- **Galáxia:** `20d49a2` na main (`?foco=` ao abrir, nomes desligados por padrão com proximidade, HUD em linha no celular). `galaxia-polimento`, `galaxia-posicoes`, `metodo-eficiencia`, `app-android` e `app-windows` ainda estavam em execução.
+- Pedido de fechar abas de navegador desnecessárias enviado aos 7 chats que estavam rodando; cada chat cuida do próprio painel de navegador.
+
+## 2e. Atualização (31/10, ~01h25, quinta rodada, créditos acabando)
+- **Dois chats novos** (abertos pela Galáxia posições): **"Comercial: galáxia viva de negociações em níveis de zoom"** (`local_693c85d1`, `claude/comercial-galaxia-viva-d4d8c6`, MD `CGV-comercial-galaxia-viva--MD_EXECUCAO.md`) e **"Vídeos grátis: estudo de geradores e Wan 2.2 no Colab"** (`local_cb2dcf35`, `claude/videos-gratis-wan-1cdfbf`, sem MD próprio ainda: criar `VID-videos-gratis-wan--MD_EXECUCAO.md`). Retomar os dois.
+- **Método de eficiência:** `INFRA-MET-003` (migrations 350000, 360000, 370000; Fly v69; `PAINEL_SPIDER` removido a pedido do Gabriel, agendador do Spider decidido por ele). Conferir o registro antes de mexer no agendador.
+- **App Android:** APK build 4 publicado pela VPS (`701eb37`), logs do atualizador e MD. **App Windows:** versão 0.1.3, atualização instala sozinha com a janela escondida (verificação a cada 30 s), cartão "Baixar para Windows" na tela (`7e22cff`, `190b1b2`).
+- **Galáxia polimento:** superfície do planeta (Gemini Pro, PromptLens), métodos replicáveis para o Spider e MDs de continuidade (`0fe209c`).
+- **Chats em execução neste momento:** comercial-galaxia-viva, trilha-animacoes, galaxia-polimento, videos-gratis-wan, app-android, galaxia-posicoes, app-windows, clientes-campos (voltou a rodar).
+- **Backup:** todas as branches e os dois novos worktrees foram empurrados ao GitHub com WIP commit.
+
 ## 3. Trabalho sem commit (risco de perda) — o que fiz e o que fica
 - Antes de qualquer limpeza: `galaxia-polimento-9049e4` (sem commit): `CinturaoDeAsteroides.tsx`, `asteroide-6.webp`, `scripts/pecas/asteroides.py`, e 5 minis em `public/painel/galaxia/mini/`.
 - `galaxia-posicoes-56cfa1` (staged, sem commit): `galaxia.module.css`, `galaxia.ts`, `mapa.module.css` (comando e spider), `frota.test.tsx`, `galaxia-posicoes.test.ts`, `AppShell.tsx`, `VegaMapaA2A.tsx`, `VegaNucleo.tsx`, e o MD mobile.

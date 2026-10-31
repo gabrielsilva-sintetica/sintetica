@@ -25,6 +25,23 @@
   box-shadow: 0 24px 60px -20px var(--accent-a40), inset 0 1px 0 rgba(192, 132, 252, 0.25);
   animation: pwa-sobe var(--dur, 420ms) var(--easing-fluid, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
+/* No computador não há barra inferior: o cartão desce e fica à direita, sem cobrir o conteúdo. */
+@media (min-width: 900px) {
+  .cartao.noComputador {
+    left: auto;
+    right: 104px; /* ao lado do botão flutuante do Vega, sem cobri-lo */
+    bottom: 24px;
+    width: 440px;
+    margin: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'icone texto fechar'
+      'botao botao botao';
+  }
+  .cartao.noComputador .botao {
+    width: 100%;
+  }
+}
 .icone {
   grid-area: icone;
   width: 48px;
@@ -113,6 +130,8 @@
 }
 .acoesDoDialogo {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: flex-end;
   margin-top: var(--pad-md);
 }

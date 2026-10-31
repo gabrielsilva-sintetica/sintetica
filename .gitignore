@@ -22,3 +22,11 @@ supabase/.temp/
 *.pem
 *.key
 *.p12
+
+# App Android (apps/android): saídas de build e chaves
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
+*.jks
+*.keystore
