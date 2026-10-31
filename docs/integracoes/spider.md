@@ -85,7 +85,7 @@ Nenhum conserto cria trava, confirmação ou limite (R10, R13): o Spider só mud
 | 3 | componente de teia e estação do Spider na galáxia; sons em `sons.ts` | proposta (protótipo pronto) |
 | 4 | sentidos novos: chave vencida, Fly e deploy, logs da máquina, sensor de fontes e repositórios dos clientes | proposta |
 
-## 11. Rituais de sessão, Despachante e multiplicidade (backend, migration `20261030320000`)
+## 11. Rituais de sessão, Despachante e multiplicidade (backend, migration `20261030330000`)
 - **Rituais:** `scripts/eficiencia/verificar-rituais.mjs` mede cada worktree com o git (sujo, commits à frente e atrás da origin/main, MD de execução mexido, memória em `docs/memorias/`, mesclada) e manda para `painel.ritual_registrar`; `painel.saude_rituais()` entra na `saude_varredura()` como achados que só informam (MD de execução ausente, memória ao fim, higiene candidata, checkout principal defasado, conversa sem nome). Não há alarme por árvore suja: trabalho em andamento sem commit é o método do Gabriel (B1). Os rituais são os dele (`processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`).
 - **Despachante:** `painel.despachar_sugestao` (rota `POST /v1/painel/spider/despachar`, `a2a despachar`) e `painel.lotacao` (`GET /v1/painel/spider/lotacao`, `a2a lotacao`). Dados de `painel.despacho_*`, que vêm do Manual de Bordo §2 e §3. Devolve o ranking com o motivo, as contas e **como multiplicar cada ferramenta**: toda conta aceita muitos chats ao mesmo tempo; todo Gerente, Worker e Indústria vale para várias frentes, cada uma com chat novo e, em código, branch e worktree próprias. Sessão em andamento é informação, nunca bloqueio.
 - **Rotas** (`/v1/painel/spider/`): `teia`, `saude`, `casos`, `relatorio`, `consertar`, `ciclo`, `rituais`, `lotacao`, `despachar`.
