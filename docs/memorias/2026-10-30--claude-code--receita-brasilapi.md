@@ -5,7 +5,7 @@
 ## 1. Estado em uma tela
 - A API do painel consulta a Receita (BrasilAPI, grátis, sem chave) sozinha: ao gravar cliente com `cnpj` e a cada 10 minutos (só se houver quem consultar) para quem nunca foi consultado ou passou de 7 dias. Resumo em `clients.metadata.receita`; `legal_name` e `city` só se vazios; o CNPJ digitado nunca é trocado. Ficha da empresa mostra situação, natureza, capital, atividade, endereço e sócios. Sem página nem módulo novo.
 - A rotina `clientes-diario` deixou de mandar o Vega reler fontes com `curl`: o passo 4 pede à frota (Task Giver). Migration `20261030310000` aplicada em produção.
-- MD explicativo: `docs/integracoes/brasilapi.md`.
+- MD explicativo: `docs/integracoes/brasilapi.md`. No ar e conferido (Fly v62, ficha da Azzas com Receita: `docs/diario/execucoes/capturas/receita-no-ar/azzas-ficha.jpg`). Azzas, Áurea e Via Permuta já consultadas; os outros entram nas rodadas de 10 min.
 
 ## 2. Decisões e o porquê
 - **Vega, Edwin, Distilla e Spider planejam e delegam; a API do Claude nunca pesquisa sozinha** (ordem do Gabriel). Dado público que o código resolve vai para o painel (aqui, a Receita); busca por nome vai para a frota; o agente recebe o dado pronto.
