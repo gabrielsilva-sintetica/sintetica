@@ -74,6 +74,9 @@ describe('acoes da frota', () => {
     expect(gestoDoResumo('Analisando as rotas', 'working')).toBe('repensar');
     expect(gestoDoResumo(null, 'started')).toBe('repensar');
     expect(gestoDoResumo('Corrigindo o login', 'working')).toBe('reconstruir');
+    // o verbo do executor vence as palavras do título
+    expect(gestoDoResumo('Reconstruindo: tokens de cor dos status', 'working')).toBe('reconstruir');
+    expect(gestoDoResumo('Repensando: estilo do cabeçalho', 'started')).toBe('repensar');
   });
 
   it('especialista pelo slug da fila ou pelo pai', () => {

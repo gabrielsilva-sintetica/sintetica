@@ -61,9 +61,12 @@ const ESPECIALISTA_DO_SLUG = /^vps-([a-z-]+?)-[a-z0-9-]+$/;
  */
 export function gestoDoResumo(resumo: string | null, estado: string): Gesto {
   const t = (resumo ?? '').toLowerCase();
-  if (/^repensando|\b(planej|analis|lend|estud|diagn|investig|revis)/.test(t)) return 'repensar';
-  if (/^pintando|\b(pint|cor(es)?\b|css|estilo|tema|visual|arte|peça|imagem|logo)/.test(t)) return 'pintar';
+  // o verbo do executor vence as palavras do título ("Reconstruindo: tokens de cor..." é reconstruir, não pintar)
+  if (/^repensando/.test(t)) return 'repensar';
+  if (/^pintando/.test(t)) return 'pintar';
   if (/^reconstruindo/.test(t)) return 'reconstruir';
+  if (/\b(planej|analis|lend|estud|diagn|investig|revis)/.test(t)) return 'repensar';
+  if (/\b(pint|cor(es)?\b|css|estilo|tema|visual|arte|peça|imagem|logo)/.test(t)) return 'pintar';
   return estado === 'started' ? 'repensar' : 'reconstruir';
 }
 
