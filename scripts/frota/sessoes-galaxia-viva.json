@@ -28,9 +28,9 @@
   "descricao": "Estudo de renderização de jogo, contrato niveis-de-detalhe e carregador por nível para nenhum corpo borrar.",
   "execucao": {
    "id": "19edb284-1e6f-58aa-b91e-a1ae7d5fdeb3",
-   "resumo": "Começando: estudo de LOD, ladrilhos e cache; contrato primeiro.",
-   "branch": "gvi-motor-lod",
-   "versao": 1
+   "resumo": "Estudo de LOD gravado; contrato niveis-de-detalhe.md e cortador piramide.py publicados na main; motor em construção.",
+   "branch": "claude/gvi-motor-lod-8ec4a4",
+   "versao": 2
   }
  },
  {
