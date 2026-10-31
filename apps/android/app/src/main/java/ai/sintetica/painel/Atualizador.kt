@@ -102,7 +102,8 @@ object Atualizador {
     }
 
     internal fun avisar(ctx: Context, versao: String, texto: String, abrir: Intent) {
-        Avisos.mostrarComIntent(ctx, "Nova versão do Painel A2A" + if (versao.isEmpty()) "" else " ($versao)", texto, abrir)
+        // Mesmo aviso do Windows (contrato app-desktop-e-mobile §3): título fixo, corpo começando por "Versão x.y.z."
+        Avisos.mostrarComIntent(ctx, "Nova versão do Painel A2A", (if (versao.isEmpty()) "" else "Versão $versao. ") + texto, abrir)
     }
 
     private fun ler(url: String): String {

@@ -31,7 +31,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Deep links (contrato app-desktop-e-mobile §4): sintetica://foco/<slug>[?em=spider], sintetica://spider/<slug>, sintetica://abrir/<caminho> -->
+            <!-- Deep links (contrato app-desktop-e-mobile §4): sintetica://foco|spider/<slug>, sintetica://galaxia/<chave>, sintetica://rota|abrir/<caminho> -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

@@ -353,7 +353,7 @@ function prepararAtualizador() {
       reiniciarParaAtualizar();
       return;
     }
-    const n = new Notification({ title: 'Atualização do Painel A2A pronta', body: `Versão ${i.version}. Clique para reiniciar agora; senão ela entra quando a janela ficar em segundo plano.`, icon: ICONE });
+    const n = new Notification({ title: 'Nova versão do Painel A2A', body: `Versão ${i.version}. Clique para reiniciar agora; senão ela entra quando a janela ficar em segundo plano.`, icon: ICONE });
     n.on('click', reiniciarParaAtualizar);
     n.show();
   });

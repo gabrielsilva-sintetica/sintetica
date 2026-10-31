@@ -8,7 +8,7 @@ Casco nativo Kotlin + WebView (0,33 MB) que carrega o painel de produção. APK 
 
 ## 2. Decisões e o porquê
 - Todo build do Gradle na VPS (`scripts/android/vps-publicar.sh`, timer `android-apk` de 30 em 30 min): ele sobe o `build` sozinho quando `apps/android` muda, compila, assina com `~/.sintetica/android/sintetica-release.jks` e publica o APK e o `android.json` na `main`. No PC só edição e Git.
-- Deep links iguais aos do Windows (`foco` → galáxia; `?em=spider` ou `spider/` → mapa; `abrir/` → qualquer tela); os nomes antigos do Android (`galaxia/`, `rota/`) continuam aceitos para não quebrar atalhos já instalados.
+- Deep links pela tabela comum escrita pelo chat do Windows (`foco`/`spider` → mapa, `galaxia` → galáxia, `rota` e `abrir` → qualquer tela). Aviso de versão igual nos dois: título "Nova versão do Painel A2A", corpo "Versão x.y.z. …".
 - O WebView não deixa pôr cabeçalho em toda sub-requisição: `X-Sintetica-App` vai nas cargas que o app inicia; o user agent `SinteticaApp/android/<versão>` vai em todas.
 - `buscarAtualizacao()` da página roda o `Atualizador` numa thread e responde a promessa por `evaluateJavascript`.
 
