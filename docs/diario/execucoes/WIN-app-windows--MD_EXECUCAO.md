@@ -80,3 +80,8 @@ Briefs no método PromptLens (do geral ao particular, fecha com o que evitar). B
 - **Conserto:** `anexarRegistro(pasta, linha)` em `apps/desktop/src/lib/configuracao.js` (cria a pasta e acrescenta); `registrar` em `src/main.js` usa essa função; a saída por instância duplicada agora registra "outra instância já aberta; esta fecha". Log continua em `%APPDATA%\Painel A2A`.
 - **Teste:** `npm test` em `apps/desktop`: 8 passam, 0 falham (novo `tests/registro.test.js`).
 - **Sem conferir:** abrir o instalador real no Windows e ver o `registro.log`; exige nova versão pelo `spider construir-app`.
+### Item 5 (Para a VPS): cartão de download com versão e tamanho (31/10, branch vps/win-cartao-versao)
+- `lib/app/distribuicao.ts`: `lerLatestYml` (versão e `size` do .exe) e `buscarVersaoDoWindows` (servidor lê `latest.yml` das releases com `revalidate: 300`).
+- `app/app-config.json/route.ts`: `apps.windows.versao` e `.tamanho` (null se o feed falhar; campos antigos intactos).
+- `PwaDoPainel.tsx`: no Windows lê `/app-config.json` (mesma origem) e mostra "· vX · N MB" como o APK; sem feed, o texto antigo.
+- Teste: `tests/unit/app-android.test.ts` (+1 caso) e `pwa-instalacao.test.ts`: 9 passam (vitest). Sem conferir: `tsc` completo (worktree sem `lucide-react`) e o feed real no GitHub.
