@@ -131,3 +131,29 @@ describe('cinturão de asteroides', () => {
     }
   });
 });
+
+describe('superfície do planeta', () => {
+  it('só aparece quando o planeta enche a tela, sem salto', async () => {
+    const { opacidadeDaSuperficie, SUPERFICIE_DE, SUPERFICIE_ATE } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    expect(opacidadeDaSuperficie(120)).toBe(0);
+    expect(opacidadeDaSuperficie(SUPERFICIE_DE)).toBe(0);
+    expect(opacidadeDaSuperficie((SUPERFICIE_DE + SUPERFICIE_ATE) / 2)).toBeCloseTo(0.5);
+    expect(opacidadeDaSuperficie(SUPERFICIE_ATE)).toBe(1);
+    expect(opacidadeDaSuperficie(5000)).toBe(1);
+  });
+
+  it('a textura do planeta é estável pelo projeto e existe em disco', async () => {
+    const { texturaDoPlaneta, TEXTURAS_DE_SUPERFICIE } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const { existsSync } = await import('node:fs');
+    expect(texturaDoPlaneta('k2con')).toBe(texturaDoPlaneta('k2con'));
+    for (let n = 1; n <= TEXTURAS_DE_SUPERFICIE; n++) {
+      expect(existsSync(`public/painel/galaxia/superficie-${n}.webp`), `superficie-${n}.webp`).toBe(true);
+      expect(existsSync(`public/painel/galaxia/mini/superficie-${n}.webp`), `mini/superficie-${n}.webp`).toBe(true);
+    }
+    for (const c of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) {
+      const t = texturaDoPlaneta(c);
+      expect(t).toBeGreaterThanOrEqual(1);
+      expect(t).toBeLessThanOrEqual(TEXTURAS_DE_SUPERFICIE);
+    }
+  });
+});

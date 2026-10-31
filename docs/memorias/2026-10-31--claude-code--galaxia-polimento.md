@@ -17,3 +17,8 @@ A galáxia (`/`) ganhou: câmera com voo suave, zoom de 0,5x a 24x sobre o quadr
 - Teste local sem login: API falsa (dados de exemplo) + `next dev` com `PAINEL_API_URL` nela + cookie `sintetica_session` = base64url de `{userId,email,role,createdAt,expiresAt}`.
 - Gemini Pro (conta já logada no navegador embutido): o botão "Download full size image" salva em `~/Downloads/Gemini_Generated_Image_*.jpg`; o envio do pedido precisa da aba em primeiro plano (`tabs_select`).
 - Testes que falham na `main` e não são desta branch: `bff-proxy` (tempo), `chat-distilla` (pacote vega do checkout principal), `sem-mock-fora-da-demonstracao` (a pasta `spider` entrou no grupo do painel).
+
+## 5. Rodada 2 (31/10)
+- Prompts de arte refeitos no PromptLens (a regra do Gabriel está em `feedback-promptlens-sempre`); o documento de métodos para o Spider e para os outros chats é `docs/integracoes/metodos-pecas-e-visualizacoes.md`.
+- Superfície do planeta (`SuperficieDoPlaneta.tsx`, 2 texturas do Gemini Pro): aparece quando o planeta passa de 380 px na tela. Textura para máscara circular: pedir "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere, space".
+- Dividi o trabalho com o chat `galaxia-posicoes` (docas e estações de serviço são dele); `GalaxiaDaFrota.tsx` é comum: `git merge origin/main` antes de empurrar.
