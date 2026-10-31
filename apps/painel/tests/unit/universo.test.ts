@@ -178,7 +178,7 @@ describe('portais da carta comercial (empresa)', () => {
 
 describe('a URL depois da viagem (urlDoEstado)', () => {
   const base = 'https://painel.test/universo?ambiente=galaxia';
-  const portais = montarPortais({ projetos: new Set(['aurea']), agentes: new Set(['spider']) } as never);
+  const portais = montarPortais(galaxia, mapa);
 
   it('entrar: grava o ambiente de chegada e o foco do portal, mantendo o resto da query', () => {
     const u = new URL(urlDoEstado(base + '&x=1', 'spider', 'projeto:aurea'));
