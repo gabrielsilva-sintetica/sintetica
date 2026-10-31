@@ -46,3 +46,25 @@ Loading pipeline components...: 100%|██████████| 4/4 [01:15<
  52%|█████▏    | 13/25 [01:52<01:42,  8.54s/it]
  56%|█████▌    | 14/25 [02:00<01:32,  8.44s/it]
  60%|██████    | 15/25 [02:08<01:23,  8.37s/it]
+ 64%|██████▍   | 16/25 [02:16<01:15,  8.36s/it]
+ 68%|██████▊   | 17/25 [02:25<01:07,  8.40s/it]
+ 72%|███████▏  | 18/25 [02:34<00:59,  8.48s/it]
+ 76%|███████▌  | 19/25 [02:42<00:51,  8.53s/it]
+ 80%|████████  | 20/25 [02:51<00:42,  8.58s/it]
+ 84%|████████▍ | 21/25 [03:00<00:34,  8.59s/it]
+ 88%|████████▊ | 22/25 [03:08<00:25,  8.59s/it]
+ 92%|█████████▏| 23/25 [03:17<00:17,  8.55s/it]
+ 96%|█████████▌| 24/25 [03:25<00:08,  8.51s/it]
+100%|██████████| 25/25 [03:33<00:00,  8.47s/it]
+100%|██████████| 25/25 [03:33<00:00,  8.56s/it]
+RESULTADO {"nome": "nuvens-t2v", "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "modo": "t2v", "largura": 512, "dtype": "fp16", "lado": 512, "frames": 73, "passos": 25, "ultimo_quadro": false, "carga_s": 76.0, "geracao_s": 368.6, "vram_pico_gib": 10.28}
+The config attributes {'clip_output': False} were passed to AutoencoderKLWan, but are not expected and will be ignored. Please verify your config.json configuration file.
+
+Loading pipeline components...:   0%|          | 0/4 [00:00<?, ?it/s]
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s][A
+
+Loading checkpoint shards:  20%|██        | 1/5 [00:19<01:16, 19.15s/it][A
+
+Loading checkpoint shards:  40%|████      | 2/5 [00:38<00:57, 19.16s/it][A
+

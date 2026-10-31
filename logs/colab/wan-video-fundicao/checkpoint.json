@@ -1,7 +1,8 @@
 {
  "done": [
   "fundicao-bf16-ultimo",
-  "fundicao-fp16-ultimo"
+  "fundicao-fp16-ultimo",
+  "nuvens-t2v"
  ],
  "meta": {
   "fundicao-bf16-ultimo": {
@@ -31,6 +32,20 @@
    "carga_s": 75.4,
    "geracao_s": 223.4,
    "vram_pico_gib": 12.54
+  },
+  "nuvens-t2v": {
+   "nome": "nuvens-t2v",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "t2v",
+   "largura": 512,
+   "dtype": "fp16",
+   "lado": 512,
+   "frames": 73,
+   "passos": 25,
+   "ultimo_quadro": false,
+   "carga_s": 76.0,
+   "geracao_s": 368.6,
+   "vram_pico_gib": 10.28
   }
  }
 }

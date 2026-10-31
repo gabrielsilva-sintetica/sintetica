@@ -1,24 +1,14 @@
 # Log do job `wan-teste`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `01a7f58c-c6cc-471b-aa42-984eb3795bff`  ·  **Duração:** 5 min 7 s  ·  **Batimentos:** 1
+- **Execução (run_id):** `01a7f58c-c6cc-471b-aa42-984eb3795bff`  ·  **Duração:** 10 min 7 s  ·  **Batimentos:** 2
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/videos-gratis-wan-1cdfbf`
 - **Retomado de checkpoint:** 2 item(ns) já concluído(s)
-- **Itens concluídos agora:** 2
-- **Último passo informado:** gerando nuvens-t2v  ·  **Percentual:** 50
+- **Itens concluídos agora:** 3
+- **Último passo informado:** gerando fundicao-fp16-livre  ·  **Percentual:** 75
 
 ## Últimas linhas da saída
 ```text
-
-Loading weights:   0%|          | 0/242 [00:00<?, ?it/s]
-Loading weights:   9%|▊         | 21/242 [00:00<00:01, 183.75it/s]
-Loading weights:  23%|██▎       | 56/242 [00:00<00:00, 266.10it/s]
-Loading weights:  48%|████▊     | 117/242 [00:00<00:00, 395.17it/s]
-Loading weights:  71%|███████   | 171/242 [00:00<00:00, 441.28it/s]
-Loading weights:  89%|████████▉ | 216/242 [00:00<00:00, 400.47it/s]
-Loading weights: 100%|██████████| 242/242 [00:00<00:00, 398.60it/s]
-/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
-  warnings.warn(
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 The config attributes {'clip_output': False} were passed to AutoencoderKLWan, but are not expected and will be ignored. Please verify your config.json configuration file.
 
@@ -57,4 +47,26 @@ Loading pipeline components...: 100%|██████████| 4/4 [01:15<
  52%|█████▏    | 13/25 [01:52<01:42,  8.54s/it]
  56%|█████▌    | 14/25 [02:00<01:32,  8.44s/it]
  60%|██████    | 15/25 [02:08<01:23,  8.37s/it]
+ 64%|██████▍   | 16/25 [02:16<01:15,  8.36s/it]
+ 68%|██████▊   | 17/25 [02:25<01:07,  8.40s/it]
+ 72%|███████▏  | 18/25 [02:34<00:59,  8.48s/it]
+ 76%|███████▌  | 19/25 [02:42<00:51,  8.53s/it]
+ 80%|████████  | 20/25 [02:51<00:42,  8.58s/it]
+ 84%|████████▍ | 21/25 [03:00<00:34,  8.59s/it]
+ 88%|████████▊ | 22/25 [03:08<00:25,  8.59s/it]
+ 92%|█████████▏| 23/25 [03:17<00:17,  8.55s/it]
+ 96%|█████████▌| 24/25 [03:25<00:08,  8.51s/it]
+100%|██████████| 25/25 [03:33<00:00,  8.47s/it]
+100%|██████████| 25/25 [03:33<00:00,  8.56s/it]
+RESULTADO {"nome": "nuvens-t2v", "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "modo": "t2v", "largura": 512, "dtype": "fp16", "lado": 512, "frames": 73, "passos": 25, "ultimo_quadro": false, "carga_s": 76.0, "geracao_s": 368.6, "vram_pico_gib": 10.28}
+The config attributes {'clip_output': False} were passed to AutoencoderKLWan, but are not expected and will be ignored. Please verify your config.json configuration file.
+
+Loading pipeline components...:   0%|          | 0/4 [00:00<?, ?it/s]
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s][A
+
+Loading checkpoint shards:  20%|██        | 1/5 [00:19<01:16, 19.15s/it][A
+
+Loading checkpoint shards:  40%|████      | 2/5 [00:38<00:57, 19.16s/it][A
+
 ```
