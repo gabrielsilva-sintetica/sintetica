@@ -1,12 +1,15 @@
 [Unit]
-Description=Spider (Sintetica): le os logs da frota, pede o que falta e confere eficiencia e fluxo
+Description=Spider (Sintetica): auditor constante - le os logs da frota, audita prompts e custo, caca bugs e propoe consertos
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=spider
-Group=spider
+# @USUARIO@ e @UID@ entram no deploy/instalar-vps.sh. Na VPS da Hostinger o usuario e o `sintetica` (dono do repositorio e do Claude Code logado:
+# o modo conserto roda `claude -p` na assinatura e precisa dele). XDG_RUNTIME_DIR deixa o Spider ler os servicos `systemctl --user`.
+User=@USUARIO@
+Group=@USUARIO@
+Environment=XDG_RUNTIME_DIR=/run/user/@UID@
 WorkingDirectory=/opt/spider
 EnvironmentFile=/etc/spider/spider.env
 Environment=SPIDER_PASTA=/var/lib/spider
