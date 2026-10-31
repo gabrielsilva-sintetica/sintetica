@@ -327,6 +327,7 @@ function PlanetaDoProjeto({
   aoEscolher,
   aoSobrevoarPlaneta,
   nomeEmCima = false,
+  sol,
 }: {
   p: Planeta;
   frota: Frota;
@@ -338,6 +339,8 @@ function PlanetaDoProjeto({
   aoSobrevoarPlaneta: (c: string | null) => void;
   /** o nome vai do lado de fora da órbita (em cima nos planetas da metade de cima), longe do sol e das estações */
   nomeEmCima?: boolean;
+  /** o sol no mundo: de onde vem a luz da superfície */
+  sol?: { x: number; y: number };
 }) {
   const apagado = foco !== null && foco !== p.chave;
   const focado = foco === p.chave;
@@ -380,7 +383,7 @@ ${p.porque}`}</title>
           largura={p.tamanho / OCUPA}
           parada={!focado && !p.ativo}
         />
-        <SuperficieDoPlaneta p={p} />
+        <SuperficieDoPlaneta p={p} sol={sol} />
       </g>
       <Orbitas
         luas={p.luas}
@@ -1610,6 +1613,7 @@ ${e.porque}`}</title>
                     else sairDaVoz();
                   }}
                   nomeEmCima={p.y < CY - 40}
+                  sol={{ x: CX, y: CY }}
                 />
               ))}
             </g>
