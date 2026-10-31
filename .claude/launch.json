@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "painel-wt-clientes-geradores",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica-wt-clientes-front-geradores/86d6ede4-80ee-4a1b-bff5-e30dd192b4ba/scratchpad/painel-local.env",
+        "C:/dev/Sintetica-wt/clientes-front-geradores/node_modules/next/dist/bin/next",
+        "dev",
+        "C:/dev/Sintetica-wt/clientes-front-geradores/apps/painel",
+        "-p",
+        "3142"
+      ],
+      "port": 3142,
+      "autoPort": false
+    }
+  ]
+}
