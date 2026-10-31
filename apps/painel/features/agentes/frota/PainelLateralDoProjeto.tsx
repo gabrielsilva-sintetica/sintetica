@@ -20,6 +20,7 @@ import {
 } from './frota-api';
 import { abrirConversaCom } from './FrotaPorProjeto';
 import { todosOsCorpos, type Planeta, type SecaoNoPlaneta } from './galaxia';
+import { trabalhandoAgora, RASTRO_MS } from './rastros';
 import {
   IconeDaSecao,
   NOME_DA_ESCALA,
@@ -180,7 +181,13 @@ function PainelDaSecao({
 }) {
   const s = b.s;
   const estado = estadoDaSecao(b);
-  const agora = agoraNaSecao(b, frota.agentes);
+  // o Git da seção (rastros.ts): quem commita agora entra no "Agora"; quem passou nas últimas 12 h, em "Esteve aqui"
+  const instante = Date.now();
+  const doGit = (frota.rastros ?? []).filter((p) => p.origem === 'commit' && p.projeto === planeta.chave && p.secao === s.slug);
+  const gitAgora = doGit.filter((p) => trabalhandoAgora(p, instante)).map((p) => `${p.quem}${p.branch ? ` na branch ${p.branch}` : ''}: ${p.resumo}`);
+  const esteveAqui = doGit.filter((p) => !trabalhandoAgora(p, instante) && instante - p.fim < RASTRO_MS);
+  const daFrota = agoraNaSecao(b, frota.agentes);
+  const agora = daFrota || gitAgora.length ? [...(daFrota ?? []), ...gitAgora] : null;
   const ultimo = ultimoNaSecao(b);
   const agentesAqui = frota.agentes.filter((a) => b.agentes.includes(a.slug));
   const dados: Array<[string, string]> = [];
@@ -283,6 +290,27 @@ function PainelDaSecao({
           </ol>
         ) : (
           <p className={estilosDasSecoes.secaoVazio}>Nenhuma execução marcada nesta seção ainda.</p>
+        )}
+
+        <strong className={estilosDasSecoes.painelSecoesTitulo}>Esteve aqui</strong>
+        {esteveAqui.length ? (
+          <ol className={estilosDasSecoes.secaoExecucoes}>
+            {esteveAqui.map((p) => (
+              <li key={p.id} data-estado="finished" data-gesto={p.gesto}>
+                <span className={estilosDasSecoes.execLogo} aria-hidden="true">
+                  <LogoDoAgente tipo={p.camada === 'agente' ? 'other' : 'claude_code'} provedor={null} tamanho={14} />
+                </span>
+                <span className={estilosDasSecoes.execTexto}>
+                  <span className={estilosDasSecoes.execResumo}>{p.resumo}</span>
+                  <span className={estilosDasSecoes.execSub}>
+                    {[p.quem, p.telas.length ? `telas ${p.telas.slice(0, 3).join(', ')}` : null, `${p.commits} commit${p.commits === 1 ? '' : 's'} · ${p.nArquivos} arquivo${p.nArquivos === 1 ? '' : 's'}`, p.branch, haQuanto(new Date(p.fim).toISOString())].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className={estilosDasSecoes.secaoVazio}>Nenhum commit nesta seção nas últimas 12 h.</p>
         )}
 
         <Link href={`/spider?foco=${encodeURIComponent(planeta.chave)}`} className={`${estilos.verNoSpider} ${estilos.verNoSpiderPainel}`}>

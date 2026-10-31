@@ -33,6 +33,8 @@ Início 31/10/2026. Chat `agentes-visiveis` (Claude Code), worktree `gvi-agentes
   ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43 'bash -s' < scripts/galaxia/deploy/instalar-vps.sh
   ```
 
+- [x] Painel da seção (liberado pela `secao-abre-projeto` depois do 65abd5eb): bloco **Esteve aqui** em `PainelDaSecao` (commits das últimas 12 h: assunto, quem, telas, commits, arquivos, branch, há quanto tempo) e quem commita agora entra no **Agora**. Typecheck e 716 testes na VPS; conferido na tela local: Admin do IOCUS com NFC (há 32 min), Eventos (há 1 h), Planta e check-up (há 6 h); em 375 o painel cabe (297 px), sem rolagem lateral.
+
 ## Achados
 - Fila da VPS (aviso da fábrica, 31/10): 28 pedidos da Distilla nas últimas 24 h, só 2 viraram execução com seção. Conferido pelo `vps_pedidos_listar`: os 2 eram os únicos com `ref.projeto` (Admin do IOCUS); os outros 26 mexem no próprio painel (peças do Antigravity, Wan, desenho das seções, trilha), que é a sede e não tem seções, então não há planeta onde mostrá-los. Os 2 briefs da máquina viva trazem `ref.corpo = secoes/k2con--sistema-de-parcerias`: o executor passa a tirar projeto e seção daí (`alvoDoPedido`, 14 testes). Vale para os próximos pedidos depois que o executor reiniciar com a main na VPS (o mesmo passo da frente 3, com o OK do Gabriel).
 - O banco levou de 17 a 40 s por chamada e devolveu 503 por alguns minutos às 18 h (VPS com carga 12); o script tenta três vezes com 120 s. Um minuto depois respondia em 0,05 s.
