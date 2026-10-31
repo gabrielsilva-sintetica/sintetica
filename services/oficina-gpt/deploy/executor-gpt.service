@@ -1,0 +1,14 @@
+[Unit]
+Description=Executor da Oficina GPT: uma vaga só para pedidos do agente gpt (o navegador não disputa vaga com o Claude Code)
+After=network-online.target painel-api.service gpt-chrome.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+EnvironmentFile=%h/.sintetica/executor-vps.env
+ExecStart=/usr/bin/env EXECUTOR_AGENTES=gpt EXECUTOR_PARALELO=1 EXECUTOR_NOME=oficina-gpt EXECUTOR_PASTA=%h/.sintetica/executor-gpt node /srv/sintetica/sintetica/services/executor-vps/bin/executor.mjs rodar
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

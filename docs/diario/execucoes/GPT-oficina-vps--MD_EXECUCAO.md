@@ -31,8 +31,19 @@ Branch `claude/oficina-gpt-vps-52e9e8` (chat "Oficina GPT na VPS"). Início 2026
 - [x] seletores refeitos na página logada (ver Achados); teste direto: `codigo` gerou `soma_pares.py` que roda; `imagem` com PromptLens gerou PNG 1672×941 (2 MB, bytes originais por fetch)
 - [x] 4 pedidos reais gravados por `POST /v1/interno/vps/pedir` (agente `gpt`, `ref.frente = oficina-gpt`): todos 201, nenhum `agente_invalido`
 
+- [x] (02:56) a fila estava cheia de pedidos longos do Claude e os `gpt` esperavam atrás deles: subi o `executor-gpt` (uma vaga, só `gpt`, unit em `services/oficina-gpt/deploy/`) e tirei `gpt` do `EXECUTOR_AGENTES` do executor geral (vale no próximo reinício dele; não reiniciei para não derrubar pedidos rodando)
+
+- [x] **(02:58) os quatro tipos rodaram da VPS por pedido real, conferidos:**
+  | Pedido | Tipo | Tempo | Resultado |
+  |---|---|---|---|
+  | `cd70538b` | imagem (PromptLens: ícone chave + pincel) | 55 s | `imagem-1.png` PNG 1254×1254, bytes originais |
+  | `e8cd0160` | documento (anexo `docs/integracoes/oficina-gpt.md`) | 17 s | resumo em 6 tópicos do próprio anexo |
+  | `c6f5645b` | edição | 13 s | texto corrigido, tom mantido |
+  | `1e5e034f` | código simples | 15 s | `contar_palavras.mjs` roda na VPS e conta certo |
+  No banco: `estado = feito`, `executor = oficina-gpt/v0`; `llm_usage` com `chatgpt-web-vps` / `vps-gpt:<tipo>`. Pasta de teste `/srv/sintetica/oficina-gpt-teste` apagada.
+
 ## Pastas na VPS
-- `/srv/sintetica/oficina-gpt-teste/` — **desta sessão**: cópia de teste da oficina (`package.json`, `bin/`, `src/`, `deploy/`, `node_modules` com `playwright-core`) e as sondas `login.mjs`, `sonda.mjs`, `g.mjs`. Some quando o executor apontar para `/srv/sintetica/sintetica/services/oficina-gpt` (depois do merge, com `npm install --omit=dev` lá).
+- (apagada em 31/10, 03:00) `/srv/sintetica/oficina-gpt-teste/` — **desta sessão**: cópia de teste da oficina (`package.json`, `bin/`, `src/`, `deploy/`, `node_modules` com `playwright-core`) e as sondas `login.mjs`, `sonda.mjs`, `g.mjs`. Some quando o executor apontar para `/srv/sintetica/sintetica/services/oficina-gpt` (depois do merge, com `npm install --omit=dev` lá).
 - `~/.sintetica/oficina-gpt/perfil` (perfil do Chrome, sessão do ChatGPT) e `~/.sintetica/oficina-gpt/saidas/` (resultados).
 - `~/.config/systemd/user/gpt-{tela,chrome,vnc}.service`.
 
