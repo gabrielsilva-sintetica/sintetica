@@ -3,17 +3,18 @@
 import type { Camera } from './camera';
 
 /** Os ambientes criativos que o /universo hospeda (o próximo que entrar ganha um nome aqui e um adaptador em ambientes/). */
-export type IdDoAmbiente = 'galaxia' | 'spider';
+export type IdDoAmbiente = 'galaxia' | 'spider' | 'comercial';
 
 /**
  * A chave de um dado que existe nos dois lados de um portal: `<tipo>:<slug>`.
  *  - `projeto:<slug do projeto>`  (planeta/estação da galáxia = cluster do projeto no mapa)
  *  - `agente:<slug do agente>`    (a lua/estação/diretor da galáxia = o nó da frota no mapa; `agente:spider` é a estação do Spider)
- *  - `empresa:<slug da empresa>`  (reservado: só a partir de quando a galáxia mostrar a empresa)
+ *  - `empresa:<slug da empresa>`  (a nave, o planeta ou o negócio da empresa na carta comercial; na galáxia o corpo dela é o planeta do projeto do cliente)
  */
 export type ChaveDeDado = `${'projeto' | 'agente' | 'empresa'}:${string}`;
 
 export const chaveDeProjeto = (slug: string): ChaveDeDado => `projeto:${slug}`;
+export const chaveDeEmpresa = (slug: string): ChaveDeDado => `empresa:${slug}`;
 export const chaveDeAgente = (slug: string): ChaveDeDado => `agente:${slug}`;
 
 /** Onde um corpo está agora, em PIXELS DE TELA do palco do ambiente (centro e raio já com o zoom). */
@@ -72,6 +73,7 @@ export interface DescricaoDoAmbiente {
 export const AMBIENTES: DescricaoDoAmbiente[] = [
   { id: 'galaxia', nome: 'Galáxia da frota', resumo: 'Os planetas dos clientes, as estações dos projetos da Sintetica, o cinturão dos especialistas e o Vega no centro.' },
   { id: 'spider', nome: 'Mapa do Spider', resumo: 'Empresas, projetos, todas as tarefas, a frota e as aranhas reais da teia.' },
+  { id: 'comercial', nome: 'Carta comercial', resumo: 'A rota dos negócios: as naves em cada etapa do funil, o porto dos ganhos e os planetas dos clientes ativos.' },
 ];
 
 export const nomeDoAmbiente = (id: IdDoAmbiente) => AMBIENTES.find((a) => a.id === id)?.nome ?? id;

@@ -68,11 +68,24 @@ export function PwaDoPainel() {
   const [dispensado, setDispensado] = useState(true);
   const [ajuda, setAjuda] = useState<CaminhoDeInstalacao | null>(null);
   const [apk, setApk] = useState<VersaoDoApk | null>(null);
+  const [versaoWindows, setVersaoWindows] = useState<{ versao: string; tamanho: number } | null>(null);
 
   // Android no navegador: o APK publicado é o caminho principal (o PWA fica como reserva no passo a passo).
   useEffect(() => {
     if (!ehAndroid(navigator.userAgent)) return;
     void buscarVersaoDoApk().then(setApk);
+  }, []);
+
+  // Windows no navegador: versão e tamanho vêm do /app-config.json (o servidor lê o latest.yml com cache).
+  useEffect(() => {
+    if (!ehWindows(navigator.userAgent)) return;
+    void fetch('/app-config.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const w = d?.apps?.windows;
+        if (w && typeof w.versao === 'string') setVersaoWindows({ versao: w.versao, tamanho: Number(w.tamanho ?? 0) });
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -149,7 +162,7 @@ export function PwaDoPainel() {
           <p className={styles.titulo}>Instale o Painel A2A</p>
           <p className={styles.descricao}>
             {noWindows
-              ? 'Janela própria, bandeja, notificações e voz, com atualização automática. O Windows pode pedir confirmação na primeira vez.'
+              ? 'Janela própria, bandeja, notificações e voz, com atualização automática. O Windows pode pedir confirmação na primeira vez.' + (versaoWindows ? ` · v${versaoWindows.versao}${versaoWindows.tamanho ? ` · ${formatarTamanho(versaoWindows.tamanho)}` : ''}` : '')
               : caminho === 'apk' && apk
               ? `Aplicativo Android com voz e avisos · v${apk.versao} · ${formatarTamanho(apk.tamanho)}`
               : 'Abre em tela cheia, direto do ícone, como aplicativo.'}

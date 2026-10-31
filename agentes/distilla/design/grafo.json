@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "gerado_em": "2026-10-28",
+ "gerado_em": "2026-10-31",
  "familias": {
   "grafico": {
    "nome": "Design gráfico",
@@ -12312,5 +12312,7 @@
    "tipo": "vizinho"
   }
  ],
- "lacunas": []
+ "lacunas": [
+  "toolkit sem conceito (3): bin, package.json, test"
+ ]
 }

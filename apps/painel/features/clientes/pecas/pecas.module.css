@@ -1,12 +1,25 @@
 /* Peças da seção Clientes: ícones da esteira, estados vazios desenhados e marca dos clientes. Só tokens do contrato 09. */
 
-/* ---------------------------------------------------------------- ícones (máscara, cor do texto em volta) */
+/* ---------------------------------------------------------------- ícones (máscara, cor do texto em volta) e arte de ação/radar */
 .icone {
   display: inline-block;
   flex-shrink: 0;
   background-color: currentColor;
   -webkit-mask: var(--icone) center / contain no-repeat;
   mask: var(--icone) center / contain no-repeat;
+}
+
+.iconeArte {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  transition: transform var(--dur-fast, 0.25s) var(--easing-fluid);
+}
+
+:where(button, article):hover .iconeArte {
+  transform: scale(1.08);
 }
 
 /* ---------------------------------------------------------------- estado vazio */
@@ -106,4 +119,6 @@
 @media (prefers-reduced-motion: reduce) {
   .vazioArte { animation-duration: 0.01s; }
   .marcaSelo { transition-duration: 0.01s; }
+  .iconeArte { transition-duration: 0.01s; }
+  :where(button, article):hover .iconeArte { transform: none; }
 }

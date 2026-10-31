@@ -20,3 +20,32 @@ export const DISTRIBUICAO = {
     versaoMinima: '1.0.0' as string | null,
   },
 } as const;
+
+export interface VersaoDoWindows {
+  versao: string;
+  /** Bytes do instalador (campo `size` do arquivo listado em `files`); 0 se o feed não trouxer. */
+  tamanho: number;
+}
+
+export const FEED_WINDOWS = `${RELEASES_WINDOWS}/latest/download/latest.yml`;
+
+/** Lê o `latest.yml` do electron-builder (versão e tamanho do .exe). Sem versão, devolve null. */
+export function lerLatestYml(texto: string): VersaoDoWindows | null {
+  const versao = /^version:\s*['"]?([\w.+-]+)['"]?\s*$/m.exec(texto)?.[1];
+  if (!versao) return null;
+  const alvo = /^path:\s*['"]?(.+?)['"]?\s*$/m.exec(texto)?.[1];
+  const itens = texto.split(/^\s*-\s+url:/m).slice(1);
+  const item = itens.find((i) => alvo && i.trim().startsWith(alvo)) ?? itens.find((i) => /\.exe/i.test(i.split('\n')[0])) ?? itens[0];
+  const tamanho = Number(/^\s*size:\s*(\d+)/m.exec(item ?? '')?.[1] ?? 0);
+  return { versao, tamanho };
+}
+
+/** Busca o feed no servidor, com cache de 5 min (o navegador nunca fala com o GitHub). */
+export async function buscarVersaoDoWindows(buscar: typeof fetch = fetch): Promise<VersaoDoWindows | null> {
+  try {
+    const r = await buscar(FEED_WINDOWS, { next: { revalidate: 300 } } as RequestInit);
+    return r.ok ? lerLatestYml(await r.text()) : null;
+  } catch {
+    return null;
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "nome": "astronauta",
+  "frente": "comercial",
+  "descricao": "Comercial humano no L3 da carta comercial: astronauta compacto em traje espacial grafite escuro com viseira espelhada sem rosto definido, telemetria no peito em verde-água e violeta e mochila dorsal",
+  "parada": {
+    "gerador": "gpt",
+    "rota": "Oficina GPT na VPS (ChatGPT Images no Chrome persistente; fallback de cota do subagente image-generator gemini-3.1-flash-image conforme Contrato 11 §1)",
+    "data": "2026-10-31",
+    "metodo": "mini prompt-lens (8 blocos)",
+    "prompt": "Crie uma imagem. 1) Peça de interface de jogo para um mapa comercial espacial (nível L3 de equipe): um astronauta pequeno representando uma pessoa da equipe comercial trabalhando em gravidade zero ao redor de um negócio. 2) Assunto: um astronauta compacto em postura ativa flutuando em gravidade zero, visto em três quartos de frente; traje espacial blindado de placas de metal grafite escuro e tecido técnico ardósia (#11151C, #1E293B, #334155) com juntas articuladas; capacete com viseira curva inteiriça de vidro obsidiana espelhado (#0B0820) refletindo um feixe diagonal limpo de luz violeta (#C084FC) e verde-água (#5EEAD4) — viseira totalmente opaca e espelhada, SEM rosto humano definido, SEM olhos e SEM feições visíveis lá dentro; no peito, um módulo compacto de telemetria aceso em verde-água (#5EEAD4) e violeta (#7C3AED), e nas costas uma mochila propulsora de suporte de vida com duas pequenas luzes violeta. 3) Composição: o astronauta inteiro isolado e centralizado no quadro quadrado 1:1, ocupando 78% da altura do quadro, margem livre generosa em todos os lados, nada cortado, silhueta nítida e legível em tamanho pequeno e de perto. 4) Cenário: apenas o astronauta isolado sobre fundo preto puro #000000, sem estrelas, sem cabos soltos, sem nebulosa, sem chão, sem sombra projetada. 5) Luz: luz principal vinda do alto à esquerda destacando o topo do capacete e as ombreiras, brilho próprio verde-água (#5EEAD4) e violeta (#C084FC) no módulo do peito e nos frisos do traje, e luz de recorte violeta fria na borda direita. 6) Tratamento: paleta #000000 #0B0820 #11151C #1E293B #334155 #7C3AED #C084FC #5EEAD4 #E2E8F0; metal grafite e superfície espelhada nítida, alto contraste. 7) Registro: arte de jogo de ficção científica de altíssimo nível, mesma família visual das estações e naves da Sintetica. 8) Evitar: CGI cartoon, plastic texture, over-HDR, over-sharpening, text, letters, numbers, initials, watermark, logo, realistic human face, visible eyes or skin inside helmet, flags, patches with text, background stars, border. Imagem quadrada 1:1, fundo preto puro #000000.",
+    "evitar_base": [
+      "CGI",
+      "cartoon",
+      "plastic texture",
+      "over-HDR",
+      "over-sharpening",
+      "text",
+      "watermark",
+      "logo",
+      "rosto realista"
+    ],
+    "original": "~/.sintetica/oficina-gpt/saidas/cgv-astronauta/imagem-1.png",
+    "tratamento": "python3 scripts/pecas/fonte_quadrada.py <original> astronauta --pasta comercial --lado-parada 512",
+    "derivados": [
+      "apps/painel/public/painel/comercial/astronauta.webp",
+      "apps/painel/public/painel/comercial/fontes/astronauta.jpg (1080 px)"
+    ]
+  }
+}

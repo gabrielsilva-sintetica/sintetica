@@ -8,6 +8,8 @@ primeiro e último quadro → `alfa.sh` com a máscara do corpo). Catálogo: `co
 |---|---|
 | `portal-de-salto.webp` / `-loop.webm` | portal de salto de uma etapa do funil (640 px); o loop só toca quando há nave no trecho |
 | `cargueiro.webp` / `-loop.webm` | cargueiro de um negócio (512 px); parado nas cópias, o loop toca só na nave escolhida |
+| `edwin.webp` | drone gravador de bordo Edwin no L3 da equipe (512 px, alfa transparente) |
+| `astronauta.webp` | comercial humano (astronauta sem rosto definido) no L3 da equipe (512 px, alfa transparente) |
 | `fontes/*.jpg` | fontes quadradas 1080 px (fundo preto) que o Grok carrega do domínio do painel |
 
 Originais fora do Git em `C:\dev\_painel_assets_originais\comercial\{gpt-original,grok}\`. Descritores em `assets-src/comercial/`.

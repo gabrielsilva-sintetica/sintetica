@@ -377,6 +377,7 @@ function PlanetaDoProjeto({
   aoSobrevoarPlaneta,
   nomeEmCima = false,
   emDetalhe = false,
+  sol,
 }: {
   p: Planeta;
   frota: Frota;
@@ -390,6 +391,8 @@ function PlanetaDoProjeto({
   nomeEmCima?: boolean;
   /** o planeta sob o centro da tela (ou focado): só ele ganha as camadas de detalhe da superfície, que pesam */
   emDetalhe?: boolean;
+  /** o sol no mundo: de onde vem a luz da superfície */
+  sol?: { x: number; y: number };
 }) {
   const apagado = foco !== null && foco !== p.chave;
   const focado = foco === p.chave;
@@ -436,7 +439,7 @@ ${p.porque}`}</title>
             parada={(!focado && !p.ativo) || opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) > 0}
           />
         </g>
-        <SuperficieDoPlaneta p={p} detalhe={emDetalhe} />
+        <SuperficieDoPlaneta p={p} detalhe={emDetalhe} sol={sol} />
         {p.forma === 'planeta' && p.tamanho * nivel.pxPorUnidade >= POUSO_DE ? (
           <PousoNaSuperficie
             luas={p.luas}
@@ -706,6 +709,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   // retrato no celular e no tablet em pé; paisagem no tablet deitado e no computador
   const retrato = useMidia('(max-width: 640px), (orientation: portrait) and (max-width: 1024px)');
   const toque = useMidia('(pointer: coarse)');
+  const toqueRef = useRef(toque);
+  toqueRef.current = toque;
   const formato: Formato = retrato ? 'retrato' : 'paisagem';
   // especialistas do Manual de Bordo (camada agente); sem o manual, os homologados conhecidos
   const { manual } = useManualDeBordo();
@@ -808,14 +813,17 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     camada?.setAttribute('transform', transformDaCamera(c, v));
     // will-change só enquanto a câmera mexe: com ele fixo o Chrome guarda o bitmap do zoom em que a camada nasceu e só o
     // estica, e de perto (superfície do planeta, até 400x) tudo borra; parada, a camada é redesenhada nítida.
-    if (camada) {
+    // No toque, nunca: a camada do mundo inteiro passa do limite de textura da GPU do celular e some (só o céu andava).
+    if (camada && !toqueRef.current) {
       camada.style.willChange = 'transform';
       window.clearTimeout(paradaRef.current);
       paradaRef.current = window.setTimeout(() => {
         camada.style.willChange = 'auto';
       }, 180);
     }
-    svgRef.current?.style.setProperty('--inv', String(1 / (escalaRef.current * c.zoom)));
+    // --inv só quando muda: gravar a variável no <svg> recalcula o estilo de todo o desenho, e no arraste o zoom é o mesmo
+    const inv = String(1 / (escalaRef.current * c.zoom));
+    if (svgRef.current && svgRef.current.style.getPropertyValue('--inv') !== inv) svgRef.current.style.setProperty('--inv', inv);
     ceuVetorialRef.current?.desenhar();
     miniRef.current?.atualizar(c, v);
     const rel = c.zoom / fitRef.current.zoom;
@@ -1082,21 +1090,47 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
 
   const corpos = useMemo(() => corposDoSistema(s), [s]);
 
-  // O foco que vem da URL (`/?foco=<slug>`, o link de volta do mapa do Spider): ao abrir, foca esse projeto, estação ou agente
-  const focoDaUrl = useRef(false);
+  // O foco que vem da URL (`/?foco=<slug>`, o link de volta do mapa do Spider): ao abrir, foca esse projeto, estação ou agente.
+  // A frota chega antes da fila do cinturão (tarefas em aberto de cada cliente), que muda o lugar dos planetas: nos primeiros
+  // 10 s, se o corpo focado mudar de lugar e ninguém tiver mexido na câmera, a câmera vai de novo até ele.
+  const focoDaUrlLido = useRef(false);
+  const focoDaUrl = useRef<{ alvo: string; x: number; y: number; ate: number } | null>(null);
   useEffect(() => {
-    if (focoDaUrl.current || !palco.w || corpos.length < 2) return;
-    focoDaUrl.current = true;
-    let alvo: string | null = null;
-    try {
-      alvo = new URLSearchParams(window.location.search).get('foco');
-    } catch {
-      /* sem URL: abre no quadro inicial */
+    if (!palco.w || corpos.length < 2) return;
+    if (!focoDaUrlLido.current) {
+      focoDaUrlLido.current = true;
+      let alvo: string | null = null;
+      try {
+        alvo = new URLSearchParams(window.location.search).get('foco');
+      } catch {
+        /* sem URL: abre no quadro inicial */
+      }
+      if (alvo) focoDaUrl.current = { alvo, x: NaN, y: NaN, ate: Date.now() + 10_000 };
     }
-    if (!alvo) return;
-    const achado = corpos.find((c) => c.tipo !== 'agente' && (c.foco === alvo || c.slug === alvo)) ?? corpos.find((c) => c.slug === alvo || c.foco === alvo);
-    if (achado) irAoAchado(achado);
+    const f = focoDaUrl.current;
+    if (!f) return;
+    if (Date.now() > f.ate) {
+      focoDaUrl.current = null;
+      return;
+    }
+    const achado = corpos.find((c) => c.tipo !== 'agente' && (c.foco === f.alvo || c.slug === f.alvo)) ?? corpos.find((c) => c.slug === f.alvo || c.foco === f.alvo);
+    if (!achado || (achado.x === f.x && achado.y === f.y)) return;
+    focoDaUrl.current = { ...f, x: achado.x, y: achado.y };
+    irAoAchado(achado);
   }, [palco.w, corpos, irAoAchado]);
+  useEffect(() => {
+    const el = ceuRef.current;
+    if (!el) return;
+    const largar = () => {
+      focoDaUrl.current = null;
+    };
+    el.addEventListener('pointerdown', largar);
+    el.addEventListener('wheel', largar, { passive: true });
+    return () => {
+      el.removeEventListener('pointerdown', largar);
+      el.removeEventListener('wheel', largar);
+    };
+  }, [palco.w]);
 
   // Proximidade: de perto, o corpo mais perto do centro da tela ganha o nome, abre o painel e fala no rádio (sozinho)
   const [proximo, setProximo] = useState<string | null>(null);
@@ -1695,6 +1729,7 @@ ${e.porque}`}</title>
                   }}
                   nomeEmCima={p.y < CY - 40}
                   emDetalhe={planetaProximo?.chave === p.chave || foco === p.chave}
+                  sol={{ x: CX, y: CY }}
                 />
               ))}
 

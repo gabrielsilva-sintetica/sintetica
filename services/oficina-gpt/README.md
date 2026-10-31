@@ -11,6 +11,7 @@ Por que web e não o app de desktop: o app oficial do ChatGPT só existe para Wi
 | `bin/gpt.mjs` | `estado` (Chrome no ar, logado, captura em `~/.sintetica/oficina-gpt/estado.png`); `rodar` (pedido JSON na entrada, resultado JSON na saída) |
 | `deploy/gpt-tela.service` | Xvfb `:99` (1440×1000) |
 | `deploy/gpt-chrome.service` | Chrome com o perfil `~/.sintetica/oficina-gpt/perfil` (sessão do ChatGPT salva), CDP só em 127.0.0.1 |
+| `deploy/executor-gpt.service` | executor próprio da Oficina: o mesmo `executor-vps` com `EXECUTOR_AGENTES=gpt` e uma vaga, para o navegador não disputar vaga com os pedidos longos do Claude Code |
 | `deploy/gpt-vnc.service` | x11vnc + noVNC em 127.0.0.1:6080, para entrar na conta pela tela (túnel SSH) |
 | `test/oficina.test.mjs` | `node --test`: prompt por tipo, blocos de código, tamanho da imagem nos bytes |
 
@@ -26,6 +27,6 @@ Por que web e não o app de desktop: o app oficial do ChatGPT só existe para Wi
 ```bash
 sudo apt-get install -y ./google-chrome-stable_current_amd64.deb xvfb x11vnc novnc websockify xdotool fonts-noto fonts-noto-color-emoji
 cd /srv/sintetica/sintetica/services/oficina-gpt && npm install --omit=dev
-cp deploy/gpt-*.service ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now gpt-tela gpt-chrome gpt-vnc
+cp deploy/*.service ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now gpt-tela gpt-chrome gpt-vnc executor-gpt
 ```
 Entrar na conta uma vez: no PC, `ssh -i ~/.ssh/sintetica_vps -N -L 6080:127.0.0.1:6080 sintetica@187.41.108.43` e abrir `http://localhost:6080/vnc.html?autoconnect=1&resize=scale`.
