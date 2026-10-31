@@ -77,3 +77,10 @@ Cada pedido sai de branch própria cortada da `main` (`vps/galaxia-<nome>`), tes
 - Acrescentados 6 testes em `apps/painel/tests/unit/galaxia-posicoes.test.ts`: `posicaoDosServicos` (começa no alto, horário, raio fixo, parado), `duracaoDoCicloDoServico` (7 s + latência/60, teto 30, 12 s sem latência ou indefinido) e `montarRotas` (um porto por planeta; média das direções; emissor perto puxa o porto para 0,55 da distância; sentido ida/volta). Sem rede, sem `Math.random`, sem relógio.
 - Resultado: `npx vitest run tests/unit/galaxia-posicoes.test.ts` na VPS, 19 de 19 passando (eram 13). Sem mudança de código de produção.
 - Não conferido: typecheck e o resto da suíte (só o arquivo do item foi rodado).
+
+## 9. Pedido VPS item 5: medição de estouro como teste e2e (2026-10-31, branch `vps/galaxia-estouro-e2e`)
+- Novos: `apps/painel/tests/e2e/estouro.spec.ts` e `playwright.estouro.config.ts` (config própria: sobe `next dev` com `PAINEL_MOCK=1`, sem Docker nem o global-setup da pilha). 4 telas (`/`, `/spider`, `/vega`, `/vega?aba=conexoes`) × 375 e 768 = 8 testes. Falha se elemento com caixa fora de `clientWidth` não tem ancestral com `overflow-x` hidden/clip/auto/scroll, ou se `scrollWidth` do documento passa de `clientWidth`. Sem screenshot.
+- Achado: com `PAINEL_MOCK=1` o BFF não serve `fleet` (404) e o cliente não entra em demonstração, então `/` mostrava "A frota não respondeu" e `[data-corpo]` ficava em 0 (o zero falso da receita). O teste dá uma frota de exemplo a `/` por `page.route('**/api/fleet')` e espera `[data-corpo]` > 0 ali; nas outras telas espera até 5 s se houver.
+- Resultado na VPS: `npx playwright test -c tests/e2e/playwright.estouro.config.ts` → 8 de 8 passando (54 s). Sem mudança de código de produção; nenhum estouro encontrado.
+- Não conferido: o teste nunca foi visto falhando de propósito (sem estouro injetado); `typecheck` e vitest não rodados; `/spider`, `/vega` e a aba de conexões em mock não têm `[data-corpo]`/dados reais (conexões sem API respondem 404 em mock), então medem a casca da tela.
+

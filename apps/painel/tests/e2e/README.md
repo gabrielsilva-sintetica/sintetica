@@ -19,9 +19,13 @@ Precisa de Docker, Node 24 e do binário da API (`target/debug/painel-api`; se n
 | `playwright.config.ts`, `global-setup.mjs` | configuração e subida única da pilha |
 | `apoio.ts` | login real, consulta ao banco da pilha (`sql`), semear projeto/packet, controle da API |
 | `chat-real.spec.ts` | B9-1 e B9-5: texto em pedaços, camada/ferramentas/custo, cartão de confirmação, aprovar e recusar mudam o estado na API, queda e retomada, parar, erro do agente, conversas |
+| `playwright.estouro.config.ts`, `estouro.spec.ts` | medidor de estouro de largura (375 e 768) em `/`, `/spider`, `/vega`, `/vega?aba=conexoes`; só `next dev` com `PAINEL_MOCK=1`, sem Docker nem pilha; `/` ganha uma frota de exemplo por `page.route` |
 | `api-fora.spec.ts` | B9-2: API fora do ar = erro com "Tentar de novo" e nenhuma marca de demonstração (chat e as demais telas) |
 
 ## Conexões
 - Lê: `supabase/tests/local_roles.sql`, `supabase/migrations/*.sql`, `services/painel-api` (binário), `apps/painel` (Next).
 - Variáveis (só nomes): `PAINEL_API_BIN`, `PAINEL_E2E_PORTA_BASE`, `PAINEL_E2E_SEM_NEXT`, `PAINEL_E2E_REBUILD`, `PAINEL_E2E_CHANNEL`. Os testes recebem `PAINEL_E2E_*` do global-setup.
 - A API sobe com `PAINEL_AUTOAPROVAR=nenhum` para o cartão esperar o clique (em produção o padrão é o piloto automático ligado).
+
+## Estouro (VPS)
+`cd apps/painel && npx playwright test -c tests/e2e/playwright.estouro.config.ts` (variável `PAINEL_ESTOURO_PORTA`, padrão 19650; `reuseExistingServer`). Falha se um elemento sair da largura sem ancestral com `overflow-x` que o recorte, ou se `scrollWidth` do documento passar de `clientWidth`.
