@@ -1,19 +1,20 @@
 'use client';
 
-// A trilha da plataforma na tela: `TrilhaDaPlataforma` (montada no layout do painel) escolhe a cena pela rota (o tema da
-// galáxia em "/", as trilhas da plataforma no resto) e libera o áudio no primeiro gesto; `ControleDaTrilha` é o botão
+// A trilha da plataforma na tela: `TrilhaDaPlataforma` (montada no layout do painel) escolhe a área pela rota (mapa em
+// lib/trilha-areas.ts: cada área toca as famílias de estilo dela) e libera o áudio no primeiro gesto; `ControleDaTrilha` é o botão
 // do cabeçalho com a faixa tocando, liga e desliga, próxima e volume. A música mora em lib/trilha.ts.
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Music2, SkipForward, VolumeX } from 'lucide-react';
 import { EVENTO, trilha, type Faixa } from '../../lib/trilha';
+import { areaDaRota } from '../../lib/trilha-areas';
 import s from './trilha.module.css';
 
 export function TrilhaDaPlataforma() {
   const rota = usePathname();
 
   useEffect(() => {
-    trilha().definirCena(rota === '/' ? 'galaxia' : 'plataforma');
+    trilha().definirArea(areaDaRota(rota ?? '/'));
   }, [rota]);
 
   useEffect(() => {
@@ -42,7 +43,6 @@ function useEstadoDaTrilha() {
 
 export function ControleDaTrilha() {
   const { ligada, faixa, volume } = useEstadoDaTrilha();
-  const naGalaxia = faixa?.id === 'galaxia';
   return (
     <div className={s.controle} data-ligada={ligada} data-sem-som>
       <button
@@ -63,7 +63,7 @@ export function ControleDaTrilha() {
           </span>
         ) : null}
       </button>
-      {ligada && !naGalaxia ? (
+      {ligada ? (
         <button type="button" className={s.botao} onClick={() => trilha().proxima()} aria-label="Próxima faixa" title="Próxima faixa">
           <SkipForward size={13} />
         </button>
