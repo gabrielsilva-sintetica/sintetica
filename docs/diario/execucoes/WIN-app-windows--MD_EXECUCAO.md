@@ -65,3 +65,9 @@ Briefs no método PromptLens (do geral ao particular, fecha com o que evitar). B
 3. **Log ausente quando o app abre pelo instalador (Claude da VPS)** — Contexto: aberto pelo instalador/atualizador não grava `registro.log`; aberto à mão grava. Objetivo: achar a causa (caminho de `userData` antes do `app.ready`, ou corrida com o instalador) e corrigir. Arquivos: `apps/desktop/src/main.js` (`registrar`). Evitar: log fora de `%APPDATA%\Painel A2A`.
 4. **Peça: ícone do programa em alta (Antigravity)** — Contexto: o ícone atual (`apps/desktop/build/icon.*`) vem do PWA. Objetivo: ícone do Painel A2A para Windows em 256 px com alfa, mesma marca da Sintetica (vidro escuro, filete roxo), legível em 16 px na bandeja. Saída: PNG com alfa + `.ico` multi-tamanho, upscaling no Gemini. Evitar: texto no ícone, fundo opaco quadrado.
 5. **Cartão de download, acabamento (Antigravity)** — Contexto: `apps/painel/components/pwa/` (cartão "Baixar para Windows" / "Baixar APK"). Objetivo: mostrar versão e tamanho no Windows como já faz o APK, lendo `latest.yml` pela `/app-config.json`. Arquivos: `PwaDoPainel.tsx`, `lib/app/distribuicao.ts`, `app/app-config.json/route.ts`. Evitar: `select` nativo, buscar o GitHub direto do navegador sem cache.
+
+### Item 5 (Para a VPS): cartão de download com versão e tamanho (31/10, branch vps/win-cartao-versao)
+- `lib/app/distribuicao.ts`: `lerLatestYml` (versão e `size` do .exe) e `buscarVersaoDoWindows` (servidor lê `latest.yml` das releases com `revalidate: 300`).
+- `app/app-config.json/route.ts`: `apps.windows.versao` e `.tamanho` (null se o feed falhar; campos antigos intactos).
+- `PwaDoPainel.tsx`: no Windows lê `/app-config.json` (mesma origem) e mostra "· vX · N MB" como o APK; sem feed, o texto antigo.
+- Teste: `tests/unit/app-android.test.ts` (+1 caso) e `pwa-instalacao.test.ts`: 9 passam (vitest). Sem conferir: `tsc` completo (worktree sem `lucide-react`) e o feed real no GitHub.
