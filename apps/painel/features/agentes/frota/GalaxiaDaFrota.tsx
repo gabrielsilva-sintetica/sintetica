@@ -1085,21 +1085,47 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
 
   const corpos = useMemo(() => corposDoSistema(s), [s]);
 
-  // O foco que vem da URL (`/?foco=<slug>`, o link de volta do mapa do Spider): ao abrir, foca esse projeto, estação ou agente
-  const focoDaUrl = useRef(false);
+  // O foco que vem da URL (`/?foco=<slug>`, o link de volta do mapa do Spider): ao abrir, foca esse projeto, estação ou agente.
+  // A frota chega antes da fila do cinturão (tarefas em aberto de cada cliente), que muda o lugar dos planetas: nos primeiros
+  // 10 s, se o corpo focado mudar de lugar e ninguém tiver mexido na câmera, a câmera vai de novo até ele.
+  const focoDaUrlLido = useRef(false);
+  const focoDaUrl = useRef<{ alvo: string; x: number; y: number; ate: number } | null>(null);
   useEffect(() => {
-    if (focoDaUrl.current || !palco.w || corpos.length < 2) return;
-    focoDaUrl.current = true;
-    let alvo: string | null = null;
-    try {
-      alvo = new URLSearchParams(window.location.search).get('foco');
-    } catch {
-      /* sem URL: abre no quadro inicial */
+    if (!palco.w || corpos.length < 2) return;
+    if (!focoDaUrlLido.current) {
+      focoDaUrlLido.current = true;
+      let alvo: string | null = null;
+      try {
+        alvo = new URLSearchParams(window.location.search).get('foco');
+      } catch {
+        /* sem URL: abre no quadro inicial */
+      }
+      if (alvo) focoDaUrl.current = { alvo, x: NaN, y: NaN, ate: Date.now() + 10_000 };
     }
-    if (!alvo) return;
-    const achado = corpos.find((c) => c.tipo !== 'agente' && (c.foco === alvo || c.slug === alvo)) ?? corpos.find((c) => c.slug === alvo || c.foco === alvo);
-    if (achado) irAoAchado(achado);
+    const f = focoDaUrl.current;
+    if (!f) return;
+    if (Date.now() > f.ate) {
+      focoDaUrl.current = null;
+      return;
+    }
+    const achado = corpos.find((c) => c.tipo !== 'agente' && (c.foco === f.alvo || c.slug === f.alvo)) ?? corpos.find((c) => c.slug === f.alvo || c.foco === f.alvo);
+    if (!achado || (achado.x === f.x && achado.y === f.y)) return;
+    focoDaUrl.current = { ...f, x: achado.x, y: achado.y };
+    irAoAchado(achado);
   }, [palco.w, corpos, irAoAchado]);
+  useEffect(() => {
+    const el = ceuRef.current;
+    if (!el) return;
+    const largar = () => {
+      focoDaUrl.current = null;
+    };
+    el.addEventListener('pointerdown', largar);
+    el.addEventListener('wheel', largar, { passive: true });
+    return () => {
+      el.removeEventListener('pointerdown', largar);
+      el.removeEventListener('wheel', largar);
+    };
+  }, [palco.w]);
 
   // Proximidade: de perto, o corpo mais perto do centro da tela ganha o nome, abre o painel e fala no rádio (sozinho)
   const [proximo, setProximo] = useState<string | null>(null);
