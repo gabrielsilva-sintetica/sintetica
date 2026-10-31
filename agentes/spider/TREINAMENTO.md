@@ -158,3 +158,12 @@ Medir o efeito dentro de transação desfeita na VPS: arquivo `.sql` com `begin;
 | Tela local | `preview_start` com uma entrada própria (porta livre) no `.claude/launch.json` **da pasta principal** (a ferramenta só lê esse), apontando `PAINEL_API_URL` para o Fly e `PAINEL_PROXY_KEY` num `.env` do scratchpad; tirar a entrada logo que o servidor sobe | a primeira rota leva até 1 min para compilar no dev; recarregar depois que `/api/fleet` responde |
 | Sessão local | o cookie `sintetica_session` é JSON em base64url (`userId`, `email`, `role`, `expiresAt`): no localhost basta gravar um de teste | — |
 | Animação | antes de concluir que travou, medir `requestAnimationFrame` por 1 s: com o painel em segundo plano roda 1 quadro/s; `tabs_select` na aba destrava | a viagem parecia presa na partida por isso |
+
+### 7.x Oficina GPT: o ChatGPT da VPS como ferramenta que o Spider aciona (memória `oficina-gpt-na-vps.md`)
+Para imagem (acima de tudo), documento, edição e código simples sem gastar o PC do Gabriel nem conversa do Vega. Integração: `docs/integracoes/oficina-gpt.md`.
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Acionar | `POST /v1/interno/vps/pedir` (ou a tela `/vps`) com `{"agente":"gpt","titulo":"...","prompt":"...","ref":{"tipo":"imagem"}}`; tipos `documento`, `edicao`, `codigo`, `imagem`; `ref.arquivos` = caminhos na VPS para anexar. Imagem: prompt PromptLens de 8 blocos em linha única | sem a migration `20261031150000` no banco o pedido volta `agente_invalido`; sem `gpt` em `EXECUTOR_AGENTES` fica parado na fila |
+| Onde roda | Chrome real com perfil salvo na tela virtual `:99` da VPS (`gpt-tela`, `gpt-chrome`, `gpt-vnc`), guiado por CDP em 127.0.0.1:9223 pelo `services/oficina-gpt`; um pedido por vez (trava `gpt` no executor) | o app de desktop do ChatGPT não existe para Linux: não procurar |
+| Resultado | `~/.sintetica/oficina-gpt/saidas/<id>/`: `resposta.md`, um arquivo por bloco de código, `imagem-N.*` na resolução original (largura × altura lidas nos bytes, também na saída do pedido) | — |
+| Conferir | `node services/oficina-gpt/bin/gpt.mjs estado` na VPS → `logado: true` e captura em `~/.sintetica/oficina-gpt/estado.png` | sessão caiu = o Gabriel entra de novo pela tela (túnel `-L 6080:127.0.0.1:6080`, `http://localhost:6080/vnc.html`); o agente não digita senha. Teclado pelo noVNC às vezes não chega: `DISPLAY=:99 xdotool` na VPS |

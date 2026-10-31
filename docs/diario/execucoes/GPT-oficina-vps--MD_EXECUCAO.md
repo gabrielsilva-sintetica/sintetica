@@ -19,6 +19,14 @@ Branch `claude/oficina-gpt-vps-52e9e8` (chat "Oficina GPT na VPS"). Início 2026
 - [ ] teste real dos quatro tipos pela fila (depende dos dois itens acima)
 - [x] documentação: `docs/integracoes/oficina-gpt.md`, `services/oficina-gpt/README.md`, linha no índice de integrações
 
+- [x] (ordem do Gabriel, 1h45) tela `/vps` conferida no dev server local (porta 3161): "Oficina GPT" em "Quem roda", seletor de tipo no lugar da pasta, dica do campo por tipo, texto de abertura citando a Oficina; publicada pela main sem esperar o login
+- [x] Oficina registrada no Spider: `agentes/spider/TREINAMENTO.md` seção 7.x (como acionar, onde roda, resultado, conferir)
+
+## Pastas na VPS
+- `/srv/sintetica/oficina-gpt-teste/` — **desta sessão**: cópia de teste da oficina (`package.json`, `bin/`, `src/`, `deploy/`, `node_modules` com `playwright-core`) e as sondas `login.mjs`, `sonda.mjs`, `g.mjs`. Some quando o executor apontar para `/srv/sintetica/sintetica/services/oficina-gpt` (depois do merge, com `npm install --omit=dev` lá).
+- `~/.sintetica/oficina-gpt/perfil` (perfil do Chrome, sessão do ChatGPT) e `~/.sintetica/oficina-gpt/saidas/` (resultados).
+- `~/.config/systemd/user/gpt-{tela,chrome,vnc}.service`.
+
 ## Achados
 - O DOM do ChatGPT deslogado não tem mais `data-testid` no botão de entrar e a caixa é `textarea#mobile-composer-prompt`; os seletores da oficina (`#prompt-textarea`, `send-button`, `stop-button`, `copy-turn-action-button`) são conferidos e ajustados depois do login, com a página logada.
 - Clique pelo noVNC às vezes só dá foco; teclado pelo noVNC não chegou. Para guiar a tela por fora use `DISPLAY=:99 xdotool` na VPS.
