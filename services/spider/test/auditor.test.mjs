@@ -361,3 +361,26 @@ test('cache-do-agente: TTL fora de 1h, mudança entre boots e rajada com convers
   assert.deepEqual(avaliar(lerBoots(linha(0, '1h', 'a', 'f1')), 3), []);
   assert.deepEqual(avaliar([], 1), []);
 });
+
+// ---- receitas das frentes (31/10/2026): memória recente sem receita no Spider nem na Distilla
+import { checar as checarReceitas, semReceita } from '../checagens/receitas-das-frentes.mjs';
+
+test('receitas-das-frentes: só aponta a memória que nenhum dos dois cita', () => {
+  const a = semReceita(['2026-10-31--a.md', '2026-10-31--b.md'], 'receita citando 2026-10-31--a.md');
+  assert.equal(a.length, 1);
+  assert.deepEqual(a[0].faltam, ['2026-10-31--b.md']);
+  assert.equal(a[0].gravidade, 'info');
+  assert.deepEqual(semReceita(['2026-10-31--a.md'], '2026-10-31--a.md'), []);
+});
+
+test('receitas-das-frentes: lê memórias recentes do repositório e ignora as antigas', async () => {
+  const repo = mkdtempSync(path.join(tmpdir(), 'receitas-'));
+  mkdirSync(path.join(repo, 'docs', 'memorias'), { recursive: true });
+  mkdirSync(path.join(repo, 'agentes', 'spider'), { recursive: true });
+  mkdirSync(path.join(repo, 'agentes', 'distilla'), { recursive: true });
+  for (const f of ['2026-10-31--nova.md', '2026-10-31--front.md', '2026-10-20--velha.md', 'README.md']) writeFileSync(path.join(repo, 'docs', 'memorias', f), 'x');
+  writeFileSync(path.join(repo, 'agentes', 'spider', 'TREINAMENTO.md'), '');
+  writeFileSync(path.join(repo, 'agentes', 'distilla', '04_receitas.md'), 'ver 2026-10-31--front.md');
+  const a = await checarReceitas({ cfg: { repo }, agora: Date.parse('2026-10-31T12:00:00Z') });
+  assert.deepEqual(a[0].faltam, ['2026-10-31--nova.md']);
+});

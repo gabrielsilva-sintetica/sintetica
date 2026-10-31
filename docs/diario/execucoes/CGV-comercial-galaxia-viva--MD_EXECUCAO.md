@@ -1,0 +1,42 @@
+# CGV — Carta comercial como galáxia viva (zoom em níveis, constelações, processos, Universo)
+
+Branch `claude/comercial-galaxia-viva-d4d8c6` (worktree `comercial-galaxia-viva-d4d8c6`). Chat: **comercial-galaxia-viva** (criado pelo chat galaxia-posicoes). Pedido do Gabriel (31/10/2026, palavras dele): "pensa também um chat para fazer esse nível de qualidade para a visualização do sistema de galáxia do Comercial... para aos poucos as constelações se formarem, processos comerciais e negociações acontecerem, etc... narrativas cada vez melhores, tudo com upscalling, zoom, etc". E, no meio do trabalho: **"inclui tudo depois na visão de universo completo"** (a carta entra como ambiente do `/universo`) e **"não deixa de ir fazendo os MDs de continuidade, de como tá fazendo"** (este MD é atualizado a cada tópico).
+
+## RETOMADA (leia isto primeiro se o chat caiu)
+- Estado: ver "Tópicos" e "Estado" abaixo (atualizados a cada passo).
+- Onde está o código: `apps/painel/features/clientes/comercial/` (README lá), motor em `apps/painel/lib/universo/`, contrato do Universo em `docs/integracoes/universo.md` (§8 = ambiente novo), contrato de níveis da galáxia (outro chat) em `docs/integracoes/niveis-de-detalhe.md` quando existir.
+- Como continuar: abrir este MD, pegar o primeiro tópico sem `[x]`, rodar `npm run test -w @sintetica/painel -- comercial` (testes puros) e `next build` antes de qualquer push.
+- Avisar ao fim o chat `galaxia-posicoes` (`local_0ce32320-1de8-43f5-9eed-4aae78ebba0b`) em uma linha.
+
+## Decisões (e por quê)
+| Tema | Decisão |
+|---|---|
+| Câmera | A carta passa a usar a câmera compartilhada (`lib/universo/camera.ts`) em `ref`, aplicada direto no `<g>` do SVG (sem re-render por quadro); o nível de detalhe é um estado que só muda ao cruzar um limiar de zoom. Mundo = unidades da carta (1 unidade = 1 px no zoom 1) |
+| Níveis | L0 carta inteira · L1 portal/etapa como estação com doca · L2 interior do negócio (empresa como planeta/estação, com proposta, contrato, contatos e atividades como partes) · L3 gente e agentes (Vega, Edwin, workers, comercial humano). Cada um só aparece ao aproximar; nome, painel e rádio só no foco; chave "Nomes" desligada por padrão |
+| Dado | Toda posição tem `porque` em dado real (campo no cartão), padrão de `features/agentes/frota/POSICOES.md`. Constelação só com relação real (mesmo segmento, mesma origem/indicação, projeto em comum, contatos em comum); sem dado, não se desenha |
+| Universo | A carta é o terceiro ambiente (`comercial`); portal `empresa:<slug>`: negócio ganho (cliente ativo) = planeta do cliente na galáxia, mesmo slug. Só onde existe nos dois lados |
+| Arte | Peças novas pelo ChatGPT Imagem no navegador + upscaling no Gemini Pro, loops no Grok Imagine; descritor em `assets-src/comercial/<peca>.json`, prompt PromptLens em linha única |
+| Terceirização | O que é arte vai para os geradores; nada pelo Vega nem pela API do Claude |
+
+## Tópicos
+- [x] 1. Ler MDs, README, código do comercial, Universo e Spider (o contrato `niveis-de-detalhe.md` do chat galaxia-posicoes ainda não existia em 31/10; a carta segue o padrão do mapa do Spider: níveis por zoom, `porque`, foco sem texto fixo)
+- [x] 2. Puros: `mundo.ts` (níveis, docas, partes, equipe, fluxos, constelações, foco, portais) + `porque` em `carta.ts`; 19 testes em `tests/unit/comercial-mundo.test.ts` passando
+- [x] 3. `CartaComercial.tsx` reescrita (câmera em ref, L0–L3, Nomes, constelações ligáveis, pinça, handle do Universo); conferida na tela em 31/10 (página demo com dado de exemplo, servida pela VPS por túnel SSH)
+- [x] 4. Constelações, propostas, reuniões, follow-ups, WhatsApp, naves e docas, Edwin/Vega/workers (conferido na demo; correções da conferência abaixo)
+- [ ] 5. Ambiente `comercial` no Universo (handle, portais `empresa:`), contrato e testes. O handle já existe na carta (`aoViajarPara`, `empresasComPortal`); falta registrar o ambiente em `lib/universo` e no contrato
+- [ ] 6. Peças: descritores PromptLens, geração (GPT → Gemini → Grok), catálogo. As partes do interior (L2) ainda são ícones em disco; viram peças com alfa nesta etapa
+- [~] 7. Memória (R11) e push na main feitos (`6932339`, Vercel READY); falta conferir no ar logado em 1440/375 e avisar o galaxia-posicoes
+
+## Conferência na tela (31/10, rodada 2, conta nova)
+- Sem compilar no computador do Gabriel: clone de trabalho na VPS (`~/build/cgv`, `git worktree` do `~/build/sintetica`), `npm ci`, `tsc --noEmit` e `vitest` lá; `next dev` na VPS com túnel `ssh -L 3157:127.0.0.1:3157`. Para ver a demo sem login, só no clone da VPS (nunca no Git), `/comercial-demo` entrou na exceção de desenvolvimento do `middleware.ts`.
+- Corrigido: (a) as portas das docas eram retângulos cinza opacos e grandes no L1/L2 → translúcidas, borda de luz, menores; (b) o casco da nave ficava a 15% no L2 → some de vez; (c) a carta rolava por dentro ao focar uma nave grande → `overflow: clip`; (d) no L3 a equipe ficava fora do quadro (anel 1,0 nave, zoom 9) → anel 0,42 nave entre o planeta e as partes, limiar L3 6,2, zoom máximo 12, membros menores; (e) a dica de uso era texto fixo → some sozinha em 7 s.
+- Tipos: único erro do `tsc` é de outro chat (`tests/unit/spider-mapa.test.ts:297`), não desta branch.
+- A página demo saiu da branch antes do merge (não é a tela final) e o `.claude/launch.json` voltou ao da main.
+
+## Estado
+Código conferido na demo; publicação na main em seguida. Falta: Universo (tópico 5) e peças de arte das partes (tópico 6).
+- Dado da carta: `useComercial` agora traz também as versões de proposta (só negócios em follow-up, em proposta ou ganhos) e os pedidos do Edwin; `useCartaComercial` monta tudo (a página e o Universo usam o mesmo gancho).
+- Sem `node_modules` no worktree: junction `apps/painel/node_modules` apontando para o `node_modules` do app no checkout principal (como nos outros worktrees; fora do Git).
+
+## Para quem continuar
+(a preencher)

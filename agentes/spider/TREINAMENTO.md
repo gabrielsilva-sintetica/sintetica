@@ -131,3 +131,30 @@ Método completo em `docs/integracoes/metodos-pecas-e-visualizacoes.md`; descrit
 | Gerar | Gemini Pro no navegador, 2048 px, botão "Download full size image" → `~/Downloads` | conta nova do Claude: o navegador do app abre o Gemini sem login (o Gabriel entra uma vez); Enter não envia, clicar no botão |
 | Tratar | `scripts/pecas/<peça>.py --previa` (WebP 1536 + mini 256; prévia no círculo ou sobre magenta) | originais fora do Git em `C:/dev/_painel_assets_originais/<frente>/` |
 | Conferir | dev server local do worktree em 1440 e 375, depois push na main | build da Vercel com erro trava todos os chats: `tsc --noEmit` antes |
+
+## 7. Receitas das frentes (pedido do Gabriel, 31/10/2026: "tudo que funcionar, salve no Spider e/ou na Distilla")
+Cada frente que fecha deixa aqui (método, rotina, receita replicável) ou em `agentes/distilla/` (componente e conhecimento de front-end) o que funcionou, **citando a memória dela** (`docs/memorias/<arquivo>.md`). A checagem `receitas-das-frentes.mjs` lê as memórias dos últimos 2 dias e devolve um achado de info para cada uma que nenhum dos dois cita: é assim que o Spider recebe as receitas de todas as frentes.
+
+### 7.1 Spider da VPS: reinstalar e unificar (memória `2026-10-31--claude-code--spider-unificado-e-capacidade.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Ver o que roda | `ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43 'ls /opt/spider/src'` e comparar com `git ls-tree --name-only origin/main services/spider/src/` | a VPS rodava uma branch que nunca entrou na main (`spider-auditor-vps`): instalar a main teria apagado o auditor. Antes de instalar, mesclar a branch que está no ar |
+| Instalar | na VPS: `cd ~/build/sintetica && git fetch -q origin && git merge --ff-only origin/main && cd services/spider && sudo SPIDER_USER=sintetica bash deploy/instalar-vps.sh` | sem `SPIDER_USER=sintetica` o serviço sobe como `spider` e o modo conserto perde o Claude Code logado |
+| Conferir | `journalctl -u spider --since -3min` (linhas "Spider no ar", "ronda", "auditor"); `node bin/spider.mjs capacidade` em `/opt/spider` com `/etc/spider/spider.env` carregado | — |
+
+### 7.2 Quem roda o ciclo de 15 min (mesma memória)
+O `spider_ciclo` roda dentro da `painel-api` que tem o agendador ligado. Fly: `flyctl secrets list -a sintetica-painel | grep PAINEL_SPIDER` (com `off`, desligado) e `flyctl logs -a sintetica-painel --no-tail | grep spider`. VPS: `journalctl --user -u painel-api | grep spider`. No banco, `saude_checks.origem`: `spider` (ciclo), `spider-vps` (daemon, 5 min), `varredura` (timer). Um ciclo por janela de 15 min = um só agendador.
+
+### 7.3 Delegar build pesado pela folga (mesma memória)
+`spider capacidade` decide (VPS com folga → VPS; sem folga e com VM do Colab livre → `colab:<slug>`; sem nada → adiar). `spider construir-app` executa: na VPS roda `construir-app.sh`; no Colab manda `talk_to_agent` (`intent machine_job`, `agent` = a VM) ao Grok, que opera o Colab por `agentes/colab/LEIA_PRIMEIRO_COLAB.md`. A máquina do Gabriel nunca entra na escolha.
+
+### 7.4 Mudar uma função SQL de produção com prova antes (mesma memória)
+Medir o efeito dentro de transação desfeita na VPS: arquivo `.sql` com `begin; \i /tmp/m.sql; select ...; rollback;` e `psql "$PAINEL_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f` (variável em `~/.sintetica/vps-db-direta.env`). Deu o número antes e depois (ruído de `ritual_sem_md_de_execucao`: 6 → 0) sem gravar nada. Aplicar de verdade é o `supabase db push --db-url`, que o modo automático pode negar: pedir o sim do Gabriel com o comando pronto.
+
+### 7.x Conferir uma frente de front-end sem compilar no PC do Gabriel (memória `2026-10-31--claude-code--universo-motor.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Tipos e testes | na VPS, clone próprio da branch (nunca o `~/build/sintetica`, que é dos builds): `git clone --depth=1 -b <branch> <url> ~/build/<frente>`, `npm ci`, `cd apps/painel && npx tsc --noEmit` e `npx vitest run <teste>` | o `tsc` acusa um erro antigo em `tests/unit/spider-mapa.test.ts`; ele não é da frente |
+| Tela local | `preview_start` com uma entrada própria (porta livre) no `.claude/launch.json` **da pasta principal** (a ferramenta só lê esse), apontando `PAINEL_API_URL` para o Fly e `PAINEL_PROXY_KEY` num `.env` do scratchpad; tirar a entrada logo que o servidor sobe | a primeira rota leva até 1 min para compilar no dev; recarregar depois que `/api/fleet` responde |
+| Sessão local | o cookie `sintetica_session` é JSON em base64url (`userId`, `email`, `role`, `expiresAt`): no localhost basta gravar um de teste | — |
+| Animação | antes de concluir que travou, medir `requestAnimationFrame` por 1 s: com o painel em segundo plano roda 1 quadro/s; `tabs_select` na aba destrava | a viagem parecia presa na partida por isso |

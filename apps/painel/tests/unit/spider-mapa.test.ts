@@ -288,7 +288,7 @@ describe('o que mudou de verdade manda a aranha', () => {
   it('despachar larga o que fazia e leva a aranha à tarefa pela estrada, e ela solda no ponto da obra', () => {
     const m = montarMundo(entrada);
     const a = reconciliar(new Map(), m, { logs, casos: [] }).get('a1')!;
-    a.estado = 'casa';
+    a.estado = 'casa' as typeof a.estado; // sem estreitar: despachar muda o estado
     expect(despachar(a, m, { tipo: 'tarefa', id: '3' }, 'fechando "Tarefa 3"')).toBe(true);
     expect(a.estado).toBe('indo');
     expect(a.motivo).toMatch(/fechando/);
