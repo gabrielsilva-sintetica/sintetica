@@ -29,6 +29,14 @@ Branch `claude/app-android-e200d3`. Pedido: `docs/diario/execucoes/UNI-universo-
 - [x] T12 Alinhado ao contrato do Windows (`docs/integracoes/app-desktop-e-mobile.md`): deep links pela tabela comum (`foco`/`spider` → mapa, `galaxia` → galáxia, `rota` e o sinônimo `abrir`), `__SINTETICA_APP__` com `contrato`, `notificar`, `telaCheia`, `buscarAtualizacao`, `abrirExterno`; cabeçalho `X-Sintetica-App` nas cargas do app; `versaoMinima` do `/app-config.json` (Android preenchido em `distribuicao.ts`: APK, `android.json`, mínima 1.0.0). Versão 1.1.0; o build sai da VPS (timer `android-apk`).
 - O chat Casco Windows publicou o contrato comum durante a execução (`app-desktop-e-mobile.md`, `foco` abre o mapa); o Android seguiu a tabela dele e a §7 marca o Android como cumprindo. Aviso de versão igual: título "Nova versão do Painel A2A", corpo "Versão x.y.z. …".
 
+## Cabeçalho `X-Sintetica-App` nas sub-requisições (Spider, 31/10, pedido `vps/android-cabecalho-total`)
+Diagnóstico por código, sem mudar o app. **Mantido como está.**
+- Hoje o cabeçalho vai só nos `loadUrl(..., PonteDoApp.CABECALHOS)` (`MainActivity.kt:132,163,212,232`); o user agent `SinteticaApp/android/<versão>` (`MainActivity.kt:114`) vai em todas as requisições.
+- Nada no servidor lê o cabeçalho: `apps/painel/lib/app/android.ts` identifica o app pelo user agent; o cabeçalho só aparece em `apps/painel/app/app-config.json/route.ts:15` como descrição do contrato.
+- `shouldInterceptRequest` não deixa alterar a requisição: para pôr o cabeçalho seria preciso refazer cada GET com `HttpURLConnection`/OkHttp e devolver um `WebResourceResponse`. Isso tira a pilha de rede do Chromium (HTTP/2, cache, cookies, streaming) de todo asset do painel e roda em thread do pool: custo no carregamento do canvas sem ganho de identificação (o UA já identifica).
+- Não medido em aparelho (sem emulador na VPS); a conclusão vem da API do WebView.
+- Se o servidor precisar do cabeçalho um dia: derivá-lo do UA no servidor ou no proxy.
+
 ## Estado
 Casco **1.1.0 build 6 no ar** (342.488 bytes, sha256 `86ccb2bc…` conferido contra o APK servido; commit `07ab794`). O primeiro build 6 compilou mas teve o push recusado (main andou): `vps-publicar.sh` agora refaz o push com rebase (5 tentativas). Botão conferido no ar; `/app-config.json` lista `apps.android` com mínima 1.0.0. Memória: `docs/memorias/2026-10-31--claude-code--app-android.md`.
 
