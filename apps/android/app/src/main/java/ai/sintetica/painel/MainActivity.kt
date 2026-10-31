@@ -187,7 +187,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, grants: IntArray) {
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<String>, grants: IntArray) {
         super.onRequestPermissionsResult(code, permissions, grants)
         if (code == COD_MICROFONE) {
             val pedido = pedidoDeMicrofone
