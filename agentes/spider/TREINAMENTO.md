@@ -177,3 +177,13 @@ Para imagem (acima de tudo), documento, edição e código simples sem gastar o 
 | Onde roda | Chrome real com perfil salvo na tela virtual `:99` da VPS (`gpt-tela`, `gpt-chrome`, `gpt-vnc`), guiado por CDP em 127.0.0.1:9223 pelo `services/oficina-gpt`; um pedido por vez (trava `gpt` no executor) | o app de desktop do ChatGPT não existe para Linux: não procurar |
 | Resultado | `~/.sintetica/oficina-gpt/saidas/<id>/`: `resposta.md`, um arquivo por bloco de código, `imagem-N.*` na resolução original (largura × altura lidas nos bytes, também na saída do pedido) | — |
 | Conferir | `node services/oficina-gpt/bin/gpt.mjs estado` na VPS → `logado: true` e captura em `~/.sintetica/oficina-gpt/estado.png` | sessão caiu = o Gabriel entra de novo pela tela (túnel `-L 6080:127.0.0.1:6080`, `http://localhost:6080/vnc.html`); o agente não digita senha. Teclado pelo noVNC às vezes não chega: `DISPLAY=:99 xdotool` na VPS |
+/^>>>>>>> origin/main$/d
+### 7.5 Ver a tela de uma frente com o servidor de desenvolvimento na VPS (memória `2026-10-31--claude-code--comercial-galaxia-viva.md`)
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Clone | na VPS: `cd ~/build/sintetica && git fetch -q origin <branch> && git worktree add -f ~/build/<frente> FETCH_HEAD`, depois `npm ci --no-audit --no-fund --ignore-scripts` (5 s com cache) | — |
+| Servidor e túnel | do PC, em segundo plano: `ssh -i ~/.ssh/sintetica_vps -L <porta>:127.0.0.1:<porta> sintetica@187.41.108.43 'cd ~/build/<frente>/apps/painel && npx next dev -H 127.0.0.1 -p <porta>'`; abrir `http://localhost:<porta>` no navegador do app | sem login, o `middleware.ts` manda para `/login`: só no clone da VPS, pôr a rota de teste na exceção de desenvolvimento (a do `/_kit`); nunca no Git |
+| Editar e ver | editar no worktree local e mandar o arquivo com `scp` para o mesmo caminho no clone; o HMR recarrega | arquivos `.next/types` da página de teste acusam erro no `tsc` depois que ela sai da branch: são do `.next` local, a Vercel não vê |
+| Limpar | `git worktree remove --force ~/build/<frente>` e encerrar o `ssh` | — |
+
+>>>>>>> origin/main

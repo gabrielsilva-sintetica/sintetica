@@ -135,6 +135,13 @@ origem, em vez de um porto por rota empilhado. `prefers-reduced-motion` para as 
 ## 12. Transição entre ambientes da mesma rota (dobra + View Transition)
 Quando uma página hospeda vários mundos (o `/universo`: galáxia e mapa do Spider), a troca não navega, mas usa a mesma viagem das páginas. `viajar({de, para, foco, corpo, trocar})` de `lib/viagem`: o shell toca a dobra e os sons, leva o `corpo` (o portal, em px da janela) ao centro e, no cruzeiro, chama `trocar()`. `trocar` espera o destino ficar pronto (câmera já enquadrada no mesmo dado) e **devolve** uma função síncrona de corte; o shell corta dentro de `document.startViewTransition(cortar)`. O corte usa `flushSync`, porque a View Transition congela a tela enquanto a função roda e por isso nunca pode esperar uma animação. Depois, `declararDestino` diz onde o corpo pousa. O HUD sabe o ambiente de dentro por `hospedarAmbientes({atual, hospeda, ir})`. Código: `apps/painel/components/viagem/ViagemDoShell.tsx` (`passar`) e `apps/painel/features/universo/Universo.tsx` (`iniciarViagem`, `cortarPara`). Memória `docs/memorias/2026-10-31--claude-code--universo-motor.md`.
 
+## 13. Zoom em níveis dentro de um corpo: anéis que cabem no quadro (carta comercial, memória `2026-10-31--claude-code--comercial-galaxia-viva.md`)
+- Antes de fixar limiares de zoom, fazer a conta em pixels: raio do anel × largura do corpo × zoom relativo × escala padrão tem de ficar abaixo de meia altura do palco no nível em que o anel aparece. Na carta: partes a 0,62 da nave (L2, 4,4×), equipe a 0,42 (L3, 6,2×), zoom máximo 12×. Com a equipe a 1,0 e L3 em 9×, ela ficava fora da tela.
+- O que dá lugar ao nível seguinte some de vez (`opacity: max(0, 1 - 1.6 * var(--n2))`), sem resto translúcido por cima do interior.
+- Peça de interface ampliada em zoom alto (porta de doca, moldura) vira bloco chapado: preencher translúcido, contorno de luz e `stroke-width: calc(1px * var(--inv))` para manter o traço fino.
+- Palco com corpos focáveis (`tabIndex`): `overflow: clip`, não só `hidden`; o foco num corpo grande rola o palco por dentro.
+- Dica de uso no palco: animação que some depois de alguns segundos (`animation: some 0.9s 7s forwards` com `visibility: hidden`), para não deixar texto fixo.
+
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
