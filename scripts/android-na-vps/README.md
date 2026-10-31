@@ -1,0 +1,24 @@
+# Android na VPS (conferir telas como no celular e no APK)
+
+Android 15 de verdade em Docker (redroid) na VPS, sem KVM, com o WebView do sistema (o motor do APK). Nasceu em 31/10/2026
+para achar por que a galáxia sumia ao arrastar no celular; o emulador do navegador do desktop não mostrava o defeito.
+
+| Arquivo | O que faz |
+|---|---|
+| `subir-android.sh` | instala o binder (módulos extras do kernel), sobe o container `android-teste`, abre o WebView no painel local e expõe o DevTools em `127.0.0.1:9333` |
+| `galaxia-toque.mjs` | modo toque, login de teste, arraste com toque do Android (`adb input swipe`), e para cada momento duas imagens: a tela do Android (`screencap`) e a pintura do navegador (DevTools) |
+
+Passo a passo (na VPS, com o painel servido em `127.0.0.1:3155` por `next start`):
+1. `bash scripts/android-na-vps/subir-android.sh 3155`
+2. `node scripts/android-na-vps/galaxia-toque.mjs`
+3. `docker stop android-teste` ao terminar (8 GB de teto; a VPS é dividida com os outros chats).
+
+O que se sabe do ambiente:
+- Sem KVM, o emulador oficial do Android não serve; o redroid usa o kernel da VPS.
+- Android 13 não abre o Chromium novo (falta `ashmem` no kernel 6.8); o 15 abre.
+- O Chromium para Android (snapshot do Google) abre, mas a GPU emulada cai em página pesada (tela preta, "Device is lost"). O WebView 128 da imagem pinta certo: use ele.
+- O redroid não tem tela de toque: o script liga o modo toque pelo DevTools (`pointer: coarse` passa a valer).
+- Depois de pinça pelo DevTools, a tela do Android às vezes alterna entre dois quadros de momentos diferentes (HUD com zoom diferente): conferir zoom pela pintura, não pelo `screencap`.
+
+## Conexões
+`docs/memorias/2026-10-31--claude-code--galaxia-toque-android.md` (o achado), `agentes/spider/TREINAMENTO.md` (receita), `agentes/distilla/04_receitas_e_snippets.md` §15 (regra de front-end), `apps/painel/components/pecas/decodificar.ts` (a correção).

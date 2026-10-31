@@ -188,6 +188,9 @@ tudo dentro do SVG, voltando ao soltar. O emulador do desktop não mostra nenhum
 `transform: translate3d(tx,ty,0) scale(s)` (origem `0 0`, `s = zoom/zoomBase`, `t = (centro − x·zoom − s·(centro − xBase·zoomBase))·k`) e só
 gravar a câmera no `<g>` ao soltar; o render do React no meio do gesto usa a câmera do começo; `overflow: hidden` no `<svg>`. É o
 mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
+(5) A causa de fundo, achada no Android de verdade: o Chrome e o WebView do Android decodificam imagem em segundo plano e
+mostram o quadro sem ela; num SVG que muda a cada quadro ela não entra nunca. Todo `<image>` de SVG que se move leva
+`{...DECODIFICAR_NA_HORA}` (`components/pecas/decodificar.ts`, `decoding="sync"`). Conferência: `scripts/android-na-vps/`.
 
 ## 16. Partes reais de um corpo como estruturas vivas no chão (galáxia viva, frente 2; memória `2026-10-31--claude-code--gvi-projetos-dos-planetas.md`)
 Gabriel, 31/10: "tudo dentro do planeta, dentro da estrutura viva da narrativa... ALTO NÍVEL SEMPRE". Nada de selo ou bolinha por cima do corpo.
