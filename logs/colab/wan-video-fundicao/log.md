@@ -1,31 +1,20 @@
 # Log do job `wan-teste`
 
-- **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `b7c5556b-b4f2-48e1-a631-c3fbe6bbb545`  ·  **Duração:** 20 min 8 s  ·  **Batimentos:** 4
+- **Projeto:** painel-a2a  ·  **Estado:** failed  ·  **Fase:** finalizando
+- **Execução (run_id):** `b7c5556b-b4f2-48e1-a631-c3fbe6bbb545`  ·  **Duração:** 22 min 48 s  ·  **Batimentos:** 4
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/videos-gratis-wan-1cdfbf`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
-- **Itens concluídos agora:** 1
-- **Último passo informado:** gerando fundicao-fp16-ultimo  ·  **Percentual:** 25
+- **Itens concluídos agora:** 2
+- **Último passo informado:** gerando nuvens-t2v  ·  **Percentual:** 50
+- **Código de saída:** -9  ·  **Motivo:** -
+
+## Artefatos (peso fica fora do Git)
+- `fundicao-bf16-ultimo.mp4` — 218330 bytes · sha256 `1677a8954148…`
+- `fundicao-fp16-ultimo.mp4` — 211606 bytes · sha256 `b23b2e9592e2…`
+- `resultado.json` — 562 bytes · sha256 `53162311a85e…`
 
 ## Últimas linhas da saída
 ```text
- 36%|███▌      | 9/25 [04:55<08:41, 32.57s/it]
- 40%|████      | 10/25 [05:27<08:07, 32.49s/it]
- 44%|████▍     | 11/25 [06:00<07:34, 32.45s/it]
- 48%|████▊     | 12/25 [06:32<07:01, 32.44s/it]
- 52%|█████▏    | 13/25 [07:05<06:29, 32.45s/it]
- 56%|█████▌    | 14/25 [07:37<05:57, 32.46s/it]
- 60%|██████    | 15/25 [08:09<05:24, 32.45s/it]
- 64%|██████▍   | 16/25 [08:42<04:52, 32.46s/it]
- 68%|██████▊   | 17/25 [09:14<04:19, 32.45s/it]
- 72%|███████▏  | 18/25 [09:47<03:47, 32.45s/it]
- 76%|███████▌  | 19/25 [10:19<03:14, 32.45s/it]
- 80%|████████  | 20/25 [10:52<02:42, 32.45s/it]
- 84%|████████▍ | 21/25 [11:24<02:09, 32.44s/it]
- 88%|████████▊ | 22/25 [11:57<01:37, 32.45s/it]
- 92%|█████████▏| 23/25 [12:29<01:04, 32.46s/it]
- 96%|█████████▌| 24/25 [13:02<00:32, 32.47s/it]
-100%|██████████| 25/25 [13:34<00:00, 32.49s/it]
 100%|██████████| 25/25 [13:34<00:00, 32.58s/it]
 RESULTADO {"nome": "fundicao-bf16-ultimo", "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "modo": "i2v", "largura": 480, "dtype": "bf16", "lado": 480, "frames": 49, "passos": 25, "ultimo_quadro": true, "carga_s": 15.0, "geracao_s": 912.6, "vram_pico_gib": 14.26}
 The config attributes {'clip_output': False} were passed to AutoencoderKLWan, but are not expected and will be ignored. Please verify your config.json configuration file.
@@ -69,4 +58,21 @@ Loading pipeline components...: 100%|██████████| 4/4 [01:15<
  68%|██████▊   | 17/25 [01:30<00:39,  4.92s/it]
  72%|███████▏  | 18/25 [01:35<00:34,  4.93s/it]
  76%|███████▌  | 19/25 [01:40<00:29,  4.97s/it]
+ 80%|████████  | 20/25 [01:45<00:25,  5.02s/it]
+ 84%|████████▍ | 21/25 [01:51<00:20,  5.07s/it]
+ 88%|████████▊ | 22/25 [01:56<00:15,  5.11s/it]
+ 92%|█████████▏| 23/25 [02:01<00:10,  5.12s/it]
+ 96%|█████████▌| 24/25 [02:06<00:05,  5.12s/it]
+100%|██████████| 25/25 [02:11<00:00,  5.09s/it]
+100%|██████████| 25/25 [02:11<00:00,  5.26s/it]
+RESULTADO {"nome": "fundicao-fp16-ultimo", "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "modo": "i2v", "largura": 480, "dtype": "fp16", "lado": 480, "frames": 49, "passos": 25, "ultimo_quadro": true, "carga_s": 75.4, "geracao_s": 223.4, "vram_pico_gib": 12.54}
+The config attributes {'clip_output': False} were passed to AutoencoderKLWan, but are not expected and will be ignored. Please verify your config.json configuration file.
+
+Loading pipeline components...:   0%|          | 0/4 [00:00<?, ?it/s]
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s][A
+
+Loading checkpoint shards:  20%|██        | 1/5 [00:15<01:00, 15.07s/it][A
+
+Loading checkpoint shards:  40%|████      | 2/5 [00:33<00:51, 17.03s/it][A
 ```
