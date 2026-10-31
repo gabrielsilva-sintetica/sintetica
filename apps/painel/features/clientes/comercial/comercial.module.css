@@ -343,7 +343,6 @@
   letter-spacing: 0.04em;
   pointer-events: none;
 }
-.naveAtrasada .cartaRetrato .cartaRetrato .cartaRetrato .cartaRetrato .cartaRetrato 
 /* fora da tela ou movimento reduzido: tudo parado */
 .carta[data-parado] .fluxo,
 .carta[data-parado] .rastro,

@@ -19,16 +19,18 @@ Branch `claude/comercial-galaxia-viva-d4d8c6` (worktree `comercial-galaxia-viva-
 | Terceirização | O que é arte vai para os geradores; nada pelo Vega nem pela API do Claude |
 
 ## Tópicos
-- [ ] 1. Ler MDs, README, código do comercial, Universo e Spider (feito: leitura; contrato `niveis-de-detalhe.md` ainda não existia em 31/10)
-- [ ] 2. Puros: níveis por zoom, porquês, constelações, processos, equipe (`carta.ts`/novos), com testes
-- [ ] 3. Câmera em ref + níveis L0–L3 na carta; chave "Nomes"; toque; movimento reduzido
+- [x] 1. Ler MDs, README, código do comercial, Universo e Spider (o contrato `niveis-de-detalhe.md` do chat galaxia-posicoes ainda não existia em 31/10; a carta segue o padrão do mapa do Spider: níveis por zoom, `porque`, foco sem texto fixo)
+- [x] 2. Puros: `mundo.ts` (níveis, docas, partes, equipe, fluxos, constelações, foco, portais) + `porque` em `carta.ts`; 19 testes em `tests/unit/comercial-mundo.test.ts` passando
+- [~] 3. `CartaComercial.tsx` reescrita (câmera em ref, L0–L3, Nomes, constelações ligáveis, pinça, handle do Universo); falta conferir na tela
 - [ ] 4. Constelações, propostas, reuniões, follow-ups, WhatsApp, naves e docas, Edwin/Vega/workers
 - [ ] 5. Ambiente `comercial` no Universo (handle, portais `empresa:`), contrato e testes
 - [ ] 6. Peças: descritores PromptLens, geração (GPT → Gemini → Grok), catálogo
 - [ ] 7. README, memória (R11), build, push, conferência 1440/768/375, aviso ao galaxia-posicoes
 
 ## Estado
-Iniciado em 31/10/2026. Nada publicado ainda.
+Iniciado em 31/10/2026. Nada publicado ainda. O código está escrito e tipado; os puros têm teste. Falta: conferir na tela (1440, 768, 375), Universo, peças de arte.
+- Dado da carta: `useComercial` agora traz também as versões de proposta (só negócios em follow-up, em proposta ou ganhos) e os pedidos do Edwin; `useCartaComercial` monta tudo (a página e o Universo usam o mesmo gancho).
+- Sem `node_modules` no worktree: junction `apps/painel/node_modules` apontando para o `node_modules` do app no checkout principal (como nos outros worktrees; fora do Git).
 
 ## Para quem continuar
 (a preencher)
