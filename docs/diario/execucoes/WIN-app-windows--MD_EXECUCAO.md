@@ -24,9 +24,9 @@ Branch `claude/app-windows-92b274` (chat "App Windows: programa instalável do P
 - [x] T5 Botão "Baixar para Windows" no cartão do PWA (computador Windows), `/app-config.json`, `lib/app/distribuicao.ts`
 - [x] T6 Contrato `docs/integracoes/app-desktop-e-mobile.md`
 - [x] T7 Spider: `src/capacidade.mjs` (delegar tarefa pesada à VPS ou VM do Colab livre), `spider capacidade` e `spider construir-app`, achado `capacidade_delegar` na ronda, linha no playbook; `deploy/construir-app.sh`
-- [ ] T8 Rodar o build **na VPS** (acesso: ver "VPS" abaixo)
-- [ ] T9 Publicar na `main` e conferir o botão em 1440 e 375
-- [ ] T10 Memória em `docs/memorias/`
+- [x] T8 Build **na VPS** (0.1.2, 0.1.3 e 0.1.4 construídas e publicadas por lá, via `spider construir-app`)
+- [~] T9 Publicado na `main`; botão conferido no ar em 1440; **falta 375**
+- [x] T10 Memória: `docs/memorias/2026-10-31--claude-code--app-windows.md`
 
 ## Conferido de verdade nesta máquina (Windows 11)
 - Instalador baixado da release pública (`curl` do link `latest/download`), instalado (por usuário, sem administrador), atalhos na área de trabalho e no menu Iniciar, entrada em "Aplicativos instalados", `sintetica://` registrado em HKCU apontando para o programa instalado.
@@ -39,7 +39,7 @@ Branch `claude/app-windows-92b274` (chat "App Windows: programa instalável do P
 ## VPS
 - Pedido: a VPS constrói e publica (`services/spider/deploy/construir-app.sh`; Docker `electronuserland/builder:wine`). O Spider vigia a carga e decide VPS ou VM do Colab (`services/spider/src/capacidade.mjs`; limiares `SPIDER_CARGA_DELEGAR` 1,5 por núcleo e `SPIDER_MEMORIA_DELEGAR` 85 %, padrões de ritmo).
 - Esta máquina local estava com 95 % de memória (medido pelo próprio `spider capacidade`), por isso os builds de teste 0.1.0 e 0.1.1 foram os únicos feitos aqui.
-- Acesso: `docs/diario/execucoes/FILA-VPS--MD_EXECUCAO.md` registra `ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43` (usuário sem root, `/srv/sintetica/`). Estado do envio: ver "Estado".
+- Acesso (funcionou): `ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43` (8 núcleos, 32 GB, Docker). Build em `~/build/sintetica`, log em `~/build/construir-app.log`; o `GH_TOKEN` fica em `~/build/.gh.env` só durante o build e é apagado depois.
 
 ## Armadilhas (também no README do app)
 - npm 11 bloqueia o postinstall do Electron: `node node_modules/electron/install.js`.
@@ -47,5 +47,5 @@ Branch `claude/app-windows-92b274` (chat "App Windows: programa instalável do P
 - Heredoc com acento falha no Bash do Windows; nada de `cmd /c rmdir` (bloqueado), junção se remove com `[System.IO.Directory]::Delete`.
 
 ## Estado
-(atualizado ao fim de cada tópico; veja a última linha)
-- 31/10, 01:05: T1 a T7 feitos e conferidos; merge com a `main` (o chat do Android já tinha integrado `dentroDoApp` e o contrato dele) resolvido; falta VPS, publicação e conferência do botão no ar.
+- 31/10, ~01:50: T1 a T8 e T10 feitos; T9 falta só o 375. Versão instalada nesta máquina: 0.1.3; publicada: 0.1.4 (feita pela VPS). Pendências e como retomar: `docs/memorias/2026-10-31--claude-code--app-windows.md` (seções 3 e 4).
+- Pendências: cartão em 375; atualização 0.1.3 → 0.1.4 com a janela escondida; rótulo da toast ("Electron"); log ausente quando o app é aberto pelo instalador; alinhar com o chat do Android (`/api/app/versao` x `/app-config.json`).
