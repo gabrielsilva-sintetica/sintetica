@@ -469,3 +469,67 @@ async fn acao_do_vega_no_negocio_abre_conversa_com_o_nome_da_acao() {
     assert_eq!(st, Status::OK, "{r}");
     assert_eq!(r["acao"], "pesquisa");
 }
+
+#[tokio::test]
+async fn as_seis_acoes_do_vega_abrem_conversa_com_nome_e_descricao_de_cada_uma() {
+    use painel_api::rotas::clientes::{pedido_da_acao, ACOES_DO_NEGOCIO};
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move {
+        axum::serve(
+            listener,
+            Router::new().route("/v1/chat/turn", post(turno_falso)),
+        )
+        .await
+        .unwrap();
+    });
+    let api = comum::iniciar_com_agente(&url).await;
+    let s = comum::sufixo();
+    let slug = format!("seis-{s}");
+    let (st, _) = tela(
+        &api,
+        Method::POST,
+        "clients",
+        Some(json!({ "slug": slug, "name": "Seis Ações" })),
+    )
+    .await;
+    assert_eq!(st, Status::OK);
+    let (_, d) = tela(
+        &api,
+        Method::POST,
+        "crm/deals",
+        Some(json!({ "client": slug, "title": "Painel" })),
+    )
+    .await;
+    let deal = d["id"].as_str().unwrap().to_string();
+
+    let mut nomes = std::collections::HashSet::new();
+    for acao in ACOES_DO_NEGOCIO {
+        let (nome_esperado, descricao_esperada, _) =
+            pedido_da_acao(acao, "Seis Ações", "Painel", &deal, &slug).unwrap();
+        let (st, r) = tela(
+            &api,
+            Method::POST,
+            &format!("crm/deals/{deal}/vega?acao={acao}"),
+            None,
+        )
+        .await;
+        assert_eq!(st, Status::OK, "{acao}: {r}");
+        assert_eq!(r["acao"], acao);
+        let thread: uuid::Uuid = r["thread_id"].as_str().unwrap().parse().unwrap();
+        let (titulo, descricao): (String, String) =
+            sqlx::query_as("SELECT title, description FROM painel.chat_threads WHERE id = $1")
+                .bind(thread)
+                .fetch_one(&api.pool)
+                .await
+                .unwrap();
+        // a conversa leva " (dd/mm hh:mm)" depois do nome da ação
+        assert!(
+            titulo.starts_with(&format!("{nome_esperado} (")),
+            "{acao}: {titulo}"
+        );
+        assert_eq!(descricao, descricao_esperada, "{acao}");
+        assert!(nomes.insert(nome_esperado), "{acao}: nome repetido");
+    }
+    assert_eq!(nomes.len(), 6);
+}
