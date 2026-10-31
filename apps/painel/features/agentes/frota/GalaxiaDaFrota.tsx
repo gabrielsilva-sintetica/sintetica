@@ -31,6 +31,7 @@ import { DocaDeNaves } from './DocaDeNaves';
 import { bocaNoMundo, docaNoBordo, faseDaNave, idDaDoca, pontoDaCurva } from './docas';
 import { LARGURA_DA_DOCA_DO_BORDO, montarRotas, type Emissor } from './rotas';
 import { SuperficieDoPlaneta, opacidadeDaSuperficie, pousosNaSuperficie, POUSO_DE } from './SuperficieDoPlaneta';
+import { EstacoesDoPlaneta } from './EstacoesDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
@@ -440,6 +441,7 @@ ${p.porque}`}</title>
           />
         </g>
         <SuperficieDoPlaneta p={p} detalhe={emDetalhe} sol={sol} />
+        {p.forma === 'planeta' ? <EstacoesDoPlaneta p={p} /> : null}
         {p.forma === 'planeta' && p.tamanho * nivel.pxPorUnidade >= POUSO_DE ? (
           <PousoNaSuperficie
             luas={p.luas}

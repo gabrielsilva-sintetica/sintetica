@@ -1,0 +1,71 @@
+{
+  "_leia": "Seções de cada planeta (projeto de cliente do painel). A varredura (varrer_secoes.py) lê as pastas do repositório; aqui só fica o que o código não sabe sozinho: nome bonito, tipo, agrupamento de pastas (Parcerias = app + API) e as frentes que ainda não têm código (origem = MD de contexto). Pasta com manifesto que não estiver aqui vira seção nova sozinha.",
+  "projetos": {
+    "iocus": {
+      "repos": [{"pasta": "C:/dev/IOCUS_Park/iocus", "url": "https://github.com/iocusapp/iocus"}],
+      "ignorar": ["observability", "supabase", "scripts", "docs"],
+      "secoes": [
+        {"slug": "admin", "nome": "Admin", "tipo": "admin", "pastas": ["admin"],
+         "resumo": "Painel da equipe do parque: PDV, check-in com pulseira, festas, caixa, financeiro e DRE, com RBAC."},
+        {"slug": "app", "nome": "App e WebApp", "tipo": "app", "pastas": ["app"],
+         "resumo": "App do visitante (Expo, Android, iOS e web): ingressos, QR de acesso, festas e notificações."},
+        {"slug": "site", "nome": "Site", "tipo": "site", "pastas": ["site"],
+         "resumo": "Site institucional em iocuspark.com.br: experiências, gastronomia e reservas."},
+        {"slug": "backend", "nome": "Backend", "tipo": "api", "pastas": ["backend"],
+         "resumo": "API única em Rust (Axum) no Fly: preço, lotação, tempo de permanência, pagamentos e fila de jobs."},
+        {"slug": "nfc-agent", "nome": "Agente NFC", "tipo": "agent", "pastas": ["nfc-agent"],
+         "resumo": "Programa Windows que liga o leitor USB de pulseiras ao Admin."},
+        {"slug": "admin-apk", "nome": "Admin no Android", "tipo": "app", "pastas": ["admin-apk"],
+         "resumo": "Admin empacotado como APK (TWA) para ler NFC no celular do caixa."}
+      ]
+    },
+    "k2con": {
+      "repos": [{"pasta": "C:/dev/K2CON", "url": "https://github.com/gabrielsilva-sintetica/k2con"}],
+      "ignorar": ["legado", "reports", "scripts", "supabase", "tests", "docs", "packages", "crates"],
+      "secoes": [
+        {"slug": "sistema-de-parcerias", "nome": "Sistema de Parcerias", "tipo": "portal", "pastas": ["apps/parceiros", "services/parceiros-api"],
+         "resumo": "Portal de Parceiros (AutoCollection Clube): comissões, indicações e painel de cada parceiro, com API própria."},
+        {"slug": "portal", "nome": "Portal K2CON", "tipo": "portal", "pastas": ["apps/portal"],
+         "resumo": "Porta de entrada do ecossistema: catálogo de módulos e estado do backend."},
+        {"slug": "k2con-api", "nome": "API K2CON", "tipo": "api", "pastas": ["services/k2con-api", "crates/k2con-core"],
+         "resumo": "API geral em Rust que os apps consomem; regra de negócio no k2con-core."},
+        {"slug": "social-selling", "nome": "Social Selling", "tipo": "module", "contexto": "contexto/projetos/k2con.md",
+         "resumo": "Recebimento automático de dados e documentos do cliente para análise de crédito."},
+        {"slug": "landing-pages", "nome": "Landing Pages e Automações", "tipo": "site", "contexto": "contexto/projetos/k2con.md",
+         "resumo": "LPs por parceiro ligadas ao WordPress, RD Station e Piperun, com código do parceiro no lead."},
+        {"slug": "marketing", "nome": "Marketing", "tipo": "module", "contexto": "contexto/projetos/k2con.md",
+         "resumo": "Máquina de criativos e de benchmarking: notícias diárias, benchmarking semanal, capas e relatórios."},
+        {"slug": "administrativo", "nome": "Administrativo e financeiro", "tipo": "module", "contexto": "contexto/projetos/k2con.md",
+         "resumo": "Cotas, comissões e parcelas, DRE, conciliação, fiscal e WhatsApp de lançamentos."}
+      ]
+    },
+    "aurea-custodia": {
+      "repos": [{"pasta": "C:/dev/AureaCustodiaMVP", "url": "https://github.com/gabrielsilva-aureacustodia/AureaCustodiaMVP"}],
+      "ignorar": ["docs", "public", "scripts", "vendor", "src", "node_modules"],
+      "secoes": [
+        {"slug": "plataforma", "nome": "Plataforma do cliente", "tipo": "app", "pastas": ["src/app/(app)", "src/domain"],
+         "resumo": "Área do cliente: comprar, vender, mercado, custódia, envios, retirada e recibos."},
+        {"slug": "admin", "nome": "Admin", "tipo": "admin", "pastas": ["src/app/(admin)"],
+         "resumo": "Painel interno: bancada, logística, moedas, saques, resultados, equipe e usuários."},
+        {"slug": "estacao", "nome": "Estação de Análise", "tipo": "agent", "pastas": ["estacao"],
+         "resumo": "Programa da bancada: câmera e vídeo da análise de cada peça."},
+        {"slug": "academy", "nome": "Academy e páginas públicas", "tipo": "site", "pastas": ["src/app/academy", "src/app/page.tsx", "src/app/taxas", "src/app/termos", "src/app/privacidade", "src/app/suporte"],
+         "resumo": "Página inicial, academy, taxas, termos e suporte."}
+      ]
+    },
+    "via-permuta": {
+      "repos": [],
+      "secoes": [
+        {"slug": "agente-whatsapp", "nome": "Agente de WhatsApp", "tipo": "agent", "contexto": "contexto/00_a_sintetica_em_uma_pagina.md", "estado": "active",
+         "resumo": "Agente Zombee de WhatsApp em produção para a rede de permuta (~4.700 associados)."}
+      ]
+    },
+    "fensor": {
+      "repos": [],
+      "secoes": [
+        {"slug": "criativos-e-trafego", "nome": "Criativos e tráfego", "tipo": "module", "contexto": "contexto/00_a_sintetica_em_uma_pagina.md", "estado": "active",
+         "resumo": "Geração de criativos e gestão de tráfego pago; material no Drive."}
+      ]
+    }
+  }
+}
