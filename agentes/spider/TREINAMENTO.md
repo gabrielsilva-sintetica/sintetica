@@ -33,6 +33,17 @@
 | Agente em `busy` sem sinal há horas | sessão importada em lote como retrato (início = fim) ou bot que parou | `saude_varredura` (`agente_preso`) | `--consertar` (marcar offline); retrato < 5 s não conta como execução |
 | Pedido a Diretor demora | latência média 22 min (canal assíncrono) | `a2a metricas --dias 14` | paralelizar, não esperar em fila |
 | Cursor Cloud em incidente | `status.x.ai` | página de status | Cursor CLI na máquina do Grok |
+| `npm test` da CLI falha nas máquinas dos bots ("Could not find", EADDRINUSE 9893/9894, `created_by` errado) | glob `**` não expandido no Node 20/`sh`; e2e em paralelo; `.env` do bot vazando | Node das máquinas (`node --version`, 20.20) | resolvido em 31/10: `--test-concurrency=1 test/*.test.mjs` e `helpers.mjs` sem `A2A_*` herdado; receita abaixo para testar no Node delas |
+| Conferir se um bot recebeu a atualização | a CLI local sem `A2A_SUPABASE_URL`/`KEY` dá "Configuração ausente" | `set -a; . ~/.sintetica/painel-prod.env; set +a` | `a2a conversa --limite 400` e filtrar por `command_id` (o `--bot` não filtra) |
+
+**Receita: testar a CLI no Node das máquinas dos bots, sem compilar no computador do Gabriel (31/10).** A VPS tem Node 24; os bots, Node 20. Rodar num clone raso, dentro de contêiner:
+```bash
+V=sintetica@187.41.108.43; K=~/.ssh/sintetica_vps
+ssh -i $K $V 'rm -rf /tmp/sx && git clone -q --depth 1 file://$HOME/build/sintetica /tmp/sx'
+scp -i $K <arquivos alterados> $V:/tmp/sx/agentes/grokbot/cli/<mesmo caminho>
+ssh -i $K $V 'docker run --rm -v /tmp/sx:/app -e A2A_AGENT_SLUG=grok-machine -w /app/agentes/grokbot/cli node:20 sh -c "npm install --silent; npm test"; docker run --rm -v /tmp:/t alpine rm -rf /t/sx'
+```
+Copiar só a pasta `cli` para fora do repositório dá falso negativo: `schema nova-migration` e o parser de continuidade leem arquivos do repositório por caminho relativo. A limpeza vai por contêiner porque o `node_modules` criado nele é do root.
 ### Rotinas do Vega
 | Sintoma | Causa provável | Checagem | Conserto |
 |---|---|---|---|

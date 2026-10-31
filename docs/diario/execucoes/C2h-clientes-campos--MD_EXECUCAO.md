@@ -39,3 +39,28 @@
 
 ## Sessões
 - 2026-10-30: abertura, leitura; banco, API, Vega, telas, dados, publicação.
+- 2026-10-31 (nova conta): nada pendente em Clientes/CRM; conferidas as respostas dos 4 bots centrais, `npm test` da CLI corrigido para o Node 20; seção "Para a VPS" abaixo.
+
+## Para a VPS (pedidos que o controle enfileira para o Claude e o Antigravity da VPS)
+Cada pedido sai de uma branch própria cortada da `main` (`vps/clientes-<nome>`), testa na VPS e publica por push na `main` depois de `git merge origin/main`. A "Oportunidade de expansão" fica fora até o Gabriel escolher o formato. Os briefs seguem o PromptLens, do geral ao particular, e cada um fecha com o que evitar.
+
+1. **Antigravity: peças das seis ações do Vega e das quatro faixas do Radar.**
+   - Brief: painel espacial interno da Sintetica; tela CRM; ícones-ilustração para as ações pesquisa, follow-up, reunião, proposta, referência e quem decide, e para as faixas vencido, parado, tarefa vencida e sem quem decide; estilo das peças de `features/clientes/pecas/Icones.tsx`; arte com alfa, 512 px, upscaling no Gemini; leitura em 375 px.
+   - Evitar: texto na arte, fundo chapado, cores fora da paleta de `packages/ui`.
+   - Arquivos: `apps/painel/public/clientes/acoes/*.webp`, `features/clientes/NegocioSheet.tsx`, `features/clientes/RadarDoCrm.tsx`.
+2. **Claude: filtros de cidade e ferramenta num hook só.**
+   - Brief: a Carteira (`Carteira.tsx`) e o CRM (`Crm.tsx`) montam os mesmos dois `Seletor` e a mesma consulta `?city=`/`?tool=`; extrair para `hooks.ts` (`useFiltrosDaCarteira`) e manter o filtro no endereço, para que o link copiado abra filtrado.
+   - Evitar: mudar o visual, trocar o `Seletor` por controle nativo.
+   - Teste: `apps/painel/tests/unit/clientes.test.ts`.
+3. **Claude: `verifica.sql` sem contagem fixa.**
+   - Brief: `supabase/tests/run_local.sh` e `verifica.sql` quebram a cada migration de outro chat (tabelas, funções, gatilhos contados à mão). Trocar os números fixos por uma conferência do que importa: toda tabela de `painel` com RLS e as funções de Clientes/CRM presentes.
+   - Evitar: apagar checagens existentes.
+   - Teste: `bash supabase/tests/run_local.sh` na VPS (contêiner `pgvector/pgvector:pg16`, `NAME=` e `PORT=` próprios).
+4. **Antigravity: acabamento da Ficha da empresa no celular.**
+   - Brief: `FichaDaEmpresa.tsx` em 375 px; fontes (`sources`), concorrentes e ferramentas viram lista longa. Agrupar em blocos que abrem e fecham, com selo da fonte (`Selos.tsx`) e a dúvida de CNPJ em destaque; animação curta, desligada com `prefers-reduced-motion`.
+   - Evitar: rótulo fixo novo sem função, esconder a dúvida de CNPJ.
+   - Conferência: 1440 e 375 no dev server.
+5. **Claude: teste e2e das ações do Vega com o agente falso.**
+   - Brief: `POST /v1/painel/crm/deals/{id}/vega?acao=` hoje tem teste de rota (`services/painel-api/tests/clientes.rs`), mas não confere o nome e a descrição da conversa aberta para cada uma das seis ações. Acrescentar o caso, sem chamar o Vega de verdade.
+   - Evitar: gastar Vega no teste.
+   - Teste: `cargo test --test clientes` na VPS.
