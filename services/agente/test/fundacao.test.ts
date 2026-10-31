@@ -12,6 +12,7 @@ import { PAPEIS } from "../src/papeis.ts";
 import { LIMITE_RESULTADO_CARACTERES, textoDoResultado } from "../src/resultado.ts";
 import { REPO_PADRAO, repoDaChamada } from "../src/tools/repo.ts";
 import { CATALOGO, ferramentasParaApi, obterFerramenta } from "../src/tools/catalog.ts";
+import { NUCLEO_DE_FERRAMENTAS } from "../src/tools/nucleo.ts";
 import { rascunhoDePacket, validarRascunho } from "../src/tools/packet.ts";
 
 const RAIZ = path.resolve(import.meta.dirname, "..", "..", "..");
@@ -273,6 +274,14 @@ describe("resultado de ferramenta (sem envelope, sem recusa)", () => {
 });
 
 describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
+  it("núcleo congelado: as do núcleo vão inteiras; as de fora, adiadas (fora do prefixo do cache)", () => {
+    const api = ferramentasParaApi();
+    const nomes = new Set(api.map((t) => t.name));
+    for (const n of NUCLEO_DE_FERRAMENTAS) assert.ok(nomes.has(n), `núcleo cita ferramenta que não existe: ${n}`);
+    for (const t of api) assert.equal(!!t.defer_loading, !NUCLEO_DE_FERRAMENTAS.has(t.name), t.name);
+    assert.ok(api.some((t) => t.defer_loading), "há ferramentas adiadas (Edwin e propostas)");
+    for (const n of ["edwin_ver_pedido", "edwin_gravar_blocos", "edwin_etapa", "ver_proposta", "gerar_proposta"]) assert.ok(api.find((t) => t.name === n)?.defer_loading, n);
+  });
   const por = (c: string) => CATALOGO.filter((t) => t.class === c).map((t) => t.name).sort();
   it("classificação: as 21 do contrato 07, as 10 da B10, as 5 do Drive, o terminal, ver_jobs_colab, as 7 de clientes e CRM, as 7 da frota, as 2 do Distilla e as 2 da área Proposta", () => {
     assert.deepEqual(por("read"), [

@@ -2,7 +2,8 @@
 
 | Arquivo | Para quê |
 |---|---|
-| `catalog.ts` | o catálogo de ferramentas (46, contadas em `test/fundacao.test.ts`) com esquema estrito (zod), descrição em PT-BR e execução via `/v1/interno/*`; `ferramentasParaApi()` gera a lista determinística enviada à API |
+| `catalog.ts` | o catálogo de ferramentas (46, contadas em `test/fundacao.test.ts`) com esquema estrito (zod), descrição em PT-BR e execução via `/v1/interno/*`; `ferramentasParaApi()` gera a lista determinística enviada à API (fora do núcleo, com `defer_loading`) |
+| `nucleo.ts` | o núcleo congelado de ferramentas: só essas entram no prefixo do cache; as outras vão adiadas e o Vega acha pela busca |
 | `edwin.ts` | Edwin, o gravador de bordo: `edwin_ver_pedido`, `edwin_gravar_blocos`, `edwin_etapa`, via `/v1/interno/edwin/*`; no fim do `CATALOGO` |
 | `clientes.ts` | ferramentas da seção Clientes (C2): `ver_clientes`, `ver_cliente`, `ver_crm`, `gravar_cliente`, `gravar_negocio_crm`, `registrar_atividade_cliente`, `ajustar_rotina`, via `/v1/interno/clients`, `/crm` e `/routines`; registradas no fim do `CATALOGO`. Desde a C2h: cadastro (`legal_name`, `cnpj`, `city`, `region`, `size`, `competitors`, `tools`, `sources`, `researched_at`), ticket de referência e `decision_maker` no negócio, filtros `city` e `tool` |
 | `clientes.ts` | ferramentas da seção Clientes (C2): `ver_clientes`, `ver_cliente`, `ver_crm`, `gravar_cliente`, `gravar_negocio_crm`, `registrar_atividade_cliente`, `ajustar_rotina`, via `/v1/interno/clients`, `/crm` e `/routines`; registradas no fim do `CATALOGO`. Desde a C2h: cadastro (`legal_name`, `cnpj`, `city`, `region`, `size`, `competitors`, `tools`, `sources`, `researched_at`), ticket de referência e `decision_maker` no negócio, filtros `city` e `tool`; `ver_crm` traz `last_activity_at` e `overdue_tasks` (radar, C2i) |

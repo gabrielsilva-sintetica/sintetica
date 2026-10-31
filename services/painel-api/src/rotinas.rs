@@ -45,10 +45,10 @@ pub fn iniciar_agendador(state: AppState) {
             if let Err(e) = crate::rotas::propostas::acordar(&state).await {
                 tracing::warn!("agendador das propostas: {e}");
             }
-            // Receita (CNPJ) dos clientes: de hora em hora, em segundo plano (até 20 consultas espaçadas),
-            // só quem nunca foi consultado ou passou de 7 dias
+            // Receita (CNPJ) dos clientes: a cada 10 minutos, em segundo plano (até 20 consultas espaçadas); a consulta
+            // só roda para quem nunca foi consultado ou passou de 7 dias, então quase sempre não há nada a fazer
             voltas += 1;
-            if voltas % 60 == 1 {
+            if voltas % 10 == 1 {
                 let st = state.clone();
                 tokio::spawn(async move {
                     match crate::receita::atualizar_vencidos(&st).await {

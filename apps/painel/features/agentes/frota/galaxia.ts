@@ -1,9 +1,11 @@
 // Galáxia da frota (D1c): a disposição dos corpos, separada do desenho para ser testada.
+// Nada aqui é sorteado: cada posição nasce de um dado e carrega o `porque` que a tela mostra (critérios em POSICOES.md).
 // A narrativa, de dentro para fora: o sol (o Vega, cérebro do painel); o anel dos bots centrais do Grok como estações de
 // batalha (o Cobaia, bot de testes, menor e um pouco mais longe), cada uma com o feixe para o sol e a linha de comando
-// para os planetas onde estão os bots e agentes que ela criou ou hospeda; as estações de comando do Vega nos maiores vãos
-// desse anel, com naves só onde há tráfego de verdade, no sentido dos dados (pedido indo, resultado voltando); a órbita dos
-// projetos com agentes, espalhados por igual em volta do sol; por fora, o cinturão dos projetos ainda sem agente, menores.
+// para os planetas onde estão os bots e agentes que ela criou ou hospeda; as estações de comando do Vega nos vãos entre os
+// planetas de maior tráfego, com naves só onde há tráfego de verdade, no sentido dos dados (pedido indo, resultado
+// voltando); a órbita dos projetos com agentes, cada um do lado de quem o comanda; por fora, o cinturão dos projetos
+// ainda sem agente, menores, na fila do Task Giver (quem tem mais tarefa em aberto entra primeiro).
 // Cada projeto de cliente é um planeta, com os bots de tarefa como estações e os agentes como luas; os projetos da
 // própria Sintetica (internos e produtos, como Veluna e Distilla) são estações perto da sede; e o Painel A2A é a sede da
 // Sintetica, no canto: os agentes dele em volta, os módulos da infraestrutura real (banco, API, tela, código, arquivos)
@@ -14,7 +16,7 @@
 // Vega quem os chama); os ainda em homologação aparecem tracejados. Muitos projetos se dividem em
 // sistemas solares (até PLANETAS_POR_SISTEMA cada). Dois formatos: paisagem (computador e tablet) e retrato (celular),
 // a mesma narrativa com as elipses deitadas ou em pé.
-import { ehBot, ehCentral, type AgenteDaFrota, type Frota } from './frota-api';
+import { ehBot, ehCentral, FUNCAO_DO_PAPEL, type AgenteDaFrota, type Frota } from './frota-api';
 import { PECAS, type IdDaPeca } from '../../../components/pecas/catalogo';
 
 export const LARGURA = 1000;
@@ -104,6 +106,7 @@ export interface Sede {
   orbitaDosServicos: number;
   /** planetas e estações com tráfego agora: as naves da sede voam para eles */
   destinos: string[];
+  porque: string;
 }
 
 /** Quantas variações de planeta existem em public/painel/galaxia (planeta-1..N). */
@@ -130,6 +133,8 @@ export interface Lua {
   entregando?: boolean;
   /** estação de um bot de tarefa: os agentes que ele hospeda orbitam a própria estação (que orbita o planeta) */
   luas?: Lua[];
+  /** por que ele está neste lugar (dado real que justifica a posição); a tela mostra no cartão */
+  porque: string;
 }
 
 export interface Comando {
@@ -142,6 +147,9 @@ export interface Comando {
   luas: Lua[];
   /** planetas onde estão bots ou agentes que este central criou ou hospeda (a linha de comando) */
   destinos: string[];
+  /** direção dele em volta do sol, em graus (o planeta que ele comanda fica deste lado) */
+  angulo: number;
+  porque: string;
 }
 
 export interface Planeta {
@@ -165,6 +173,7 @@ export interface Planeta {
   peca: IdDaPeca;
   /** planeta (cliente) ou estação (projeto da própria Sintetica, perto da sede) */
   forma: 'planeta' | 'estacao';
+  porque: string;
 }
 
 export interface EstacaoDoVega {
@@ -173,6 +182,7 @@ export interface EstacaoDoVega {
   y: number;
   /** planetas com tráfego agora (pedido indo ou resultado voltando): as naves desta estação voam para eles */
   destinos: string[];
+  porque: string;
 }
 
 /** Um especialista (camada agente): estação própria fora da hierarquia, ligada direto ao sol. */
@@ -191,6 +201,7 @@ export interface Especialista {
   projeto: string | null;
   luas: Lua[];
   ativo: boolean;
+  porque: string;
 }
 
 /** O que a galáxia sabe dos especialistas (do Manual de Bordo; sem ele, os homologados conhecidos). */
@@ -216,6 +227,12 @@ export const PROJETO_DO_ESPECIALISTA: Record<string, string> = {
   'prompt-lens': 'prompt-lens',
 };
 
+/** O que a galáxia usa além da frota para pôr cada corpo no seu lugar. */
+export interface ContextoDaGalaxia {
+  /** Tarefas em aberto de cada cliente (da Carteira), pelo slug do projeto dele: a ordem da fila do Task Giver. */
+  tarefasAbertas?: Map<string, number>;
+}
+
 export interface Sistema {
   nome: string;
   geo: Geometria;
@@ -239,11 +256,6 @@ export function hash(t: string): number {
   return Math.abs(h);
 }
 
-/**
- * Os corpos em volta de um planeta ou de um bot central. Cada bot de tarefa vira uma estação, e os agentes que ele
- * hospeda orbitam a própria estação (a estação orbita o planeta); os agentes sem bot ali ficam como luas do corpo, mais
- * perto dele. Assim cada agente fica junto de quem o comanda.
- */
 /** Um agente vira worker (drone) quando é da camada worker: um chat aberto numa guia de navegador. */
 export function ehWorker(a: AgenteDaFrota): boolean {
   return a.camada === 'worker';
@@ -273,38 +285,74 @@ function corpoDoAgente(a: AgenteDaFrota, agora: number): Pick<Lua, 'tipo' | 'ent
   return { tipo: 'lua' };
 }
 
-function luasDe(filhos: AgenteDaFrota[], raioBase: number, agora: number): Lua[] {
-  const estacoes = filhos.filter((f) => ehBot(f));
+/** Camada do agente na frase do porquê. */
+const ROTULO_DO_CORPO: Record<Lua['tipo'], string> = { estacao: 'Bot de tarefa', cruzador: 'Gerente', worker: 'Worker', fabrica: 'Indústria', lua: 'Agente' };
+/** Quem vem primeiro em volta do corpo: gerentes, agentes, workers, indústrias (depois, o nome). */
+const RANK_DO_CORPO: Record<Lua['tipo'], number> = { cruzador: 0, lua: 1, worker: 2, fabrica: 3, estacao: 4 };
+/**
+ * Segundos por volta, pelo peso do corpo (nunca pelo estado, que mudaria o giro no meio da tela): o drone é o mais ligeiro,
+ * o gerente gira no passo normal, a indústria é mais pesada e a estação do bot de tarefa é a mais lenta. Em volta de uma
+ * estação (órbita curta) o giro é um pouco mais rápido.
+ */
+const VOLTA_DO_CORPO: Record<Lua['tipo'], number> = { worker: 45, cruzador: 75, lua: 75, fabrica: 100, estacao: 130 };
+const FATOR_EM_VOLTA_DE_ESTACAO = 0.55;
+
+const porCamadaENome = (a: { tipo: Lua['tipo']; a: AgenteDaFrota }, b: { tipo: Lua['tipo']; a: AgenteDaFrota }) =>
+  RANK_DO_CORPO[a.tipo] - RANK_DO_CORPO[b.tipo] || a.a.nome.localeCompare(b.a.nome, 'pt-BR');
+
+/**
+ * Os corpos em volta de um planeta, de um bot central, da sede ou de um especialista (`dono` é o nome dele). Cada bot de
+ * tarefa vira uma estação, e os agentes que ele hospeda orbitam a própria estação (a estação orbita o corpo); os agentes
+ * sem bot ali ficam como luas do corpo, mais perto dele. Cada agente fica junto de quem o comanda. A ordem em volta é a
+ * da camada (gerentes, agentes, workers, indústrias) e do nome, e a primeira posição é sempre o alto: nada é sorteado.
+ */
+function luasDe(filhos: AgenteDaFrota[], raioBase: number, agora: number, dono: string): Lua[] {
+  const estacoes = filhos.filter((f) => ehBot(f)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   const slugsDasEstacoes = new Set(estacoes.map((e) => e.slug));
-  const soltas = filhos.filter((f) => !ehBot(f) && !(f.pai && slugsDasEstacoes.has(f.pai.slug)));
+  const soltas = filhos
+    .filter((f) => !ehBot(f) && !(f.pai && slugsDasEstacoes.has(f.pai.slug)))
+    .map((a) => ({ a, ...corpoDoAgente(a, agora) }))
+    .sort(porCamadaENome);
   const saida: Lua[] = [];
-  soltas.forEach((a, i) =>
+  soltas.forEach((s, i) =>
     saida.push({
-      a,
+      a: s.a,
       orbita: raioBase + 16 + (i % 2) * 12,
-      angulo: (360 / Math.max(soltas.length, 1)) * i + (hash(a.slug) % 30),
-      volta: 50 + (hash(a.slug) % 50),
-      tamanho: ehFabrica(a) ? 28 : ehGerente(a) ? 26 : 22,
-      ...corpoDoAgente(a, agora),
+      angulo: -90 + (360 / soltas.length) * i,
+      volta: VOLTA_DO_CORPO[s.tipo],
+      tamanho: ehFabrica(s.a) ? 28 : ehGerente(s.a) ? 26 : 22,
+      tipo: s.tipo,
+      industria: s.industria,
+      entregando: s.entregando,
+      porque: s.a.projeto
+        ? `${ROTULO_DO_CORPO[s.tipo]} do projeto ${dono}: orbita ${dono} porque é onde ele trabalha.`
+        : `${ROTULO_DO_CORPO[s.tipo]} sem projeto próprio: orbita ${dono}, a quem responde.`,
     }),
   );
   const raioDasEstacoes = raioBase + (soltas.length ? 52 : 34);
   estacoes.forEach((a, i) => {
-    const hospedados = filhos.filter((f) => !ehBot(f) && f.pai?.slug === a.slug);
+    const hospedados = filhos
+      .filter((f) => !ehBot(f) && f.pai?.slug === a.slug)
+      .map((h) => ({ a: h, ...corpoDoAgente(h, agora) }))
+      .sort(porCamadaENome);
     saida.push({
       a,
       orbita: raioDasEstacoes,
-      angulo: (360 / Math.max(estacoes.length, 1)) * i + (hash(a.slug) % 40),
-      volta: 110 + (hash(a.slug) % 40),
+      angulo: -90 + (360 / estacoes.length) * i,
+      volta: VOLTA_DO_CORPO.estacao,
       tamanho: 30,
       tipo: 'estacao',
+      porque: `Bot de tarefa de ${dono}: a estação orbita ${dono} porque a tarefa é dele${a.pai ? `; quem a criou foi o ${a.pai.nome}` : ''}.`,
       luas: hospedados.map((h, j) => ({
-        a: h,
+        a: h.a,
         orbita: 26 + (j % 2) * 9,
-        angulo: (360 / Math.max(hospedados.length, 1)) * j + (hash(h.slug) % 30),
-        volta: 24 + (hash(h.slug) % 18),
-        tamanho: ehFabrica(h) ? 21 : ehGerente(h) ? 20 : 16,
-        ...corpoDoAgente(h, agora),
+        angulo: -90 + (360 / hospedados.length) * j,
+        volta: Math.round(VOLTA_DO_CORPO[h.tipo] * FATOR_EM_VOLTA_DE_ESTACAO),
+        tamanho: ehFabrica(h.a) ? 21 : ehGerente(h.a) ? 20 : 16,
+        tipo: h.tipo,
+        industria: h.industria,
+        entregando: h.entregando,
+        porque: `${ROTULO_DO_CORPO[h.tipo]} dentro da tarefa: orbita a estação ${a.nome} porque é ela quem manda nele.`,
       })),
     });
   });
@@ -332,25 +380,124 @@ export function fluxoDoProjeto(membros: AgenteDaFrota[], agora: number): Planeta
   return membros.some((m) => m.status === 'busy') ? 'ida' : null;
 }
 
+// ---------------------------------------------------------------- direções em volta do sol (graus)
+const GRAU = Math.PI / 180;
+const norm = (g: number) => ((g % 360) + 360) % 360;
+/** Distância entre duas direções, de 0 a 180. */
+const distAng = (a: number, b: number) => {
+  const d = Math.abs(norm(a) - norm(b));
+  return Math.min(d, 360 - d);
+};
+/** A direção do meio de várias direções; null sem nenhuma. */
+function mediaDasDirecoes(g: number[]): number | null {
+  if (!g.length) return null;
+  const sx = g.reduce((s, a) => s + Math.cos(a * GRAU), 0);
+  const sy = g.reduce((s, a) => s + Math.sin(a * GRAU), 0);
+  return Math.atan2(sy, sx) / GRAU;
+}
+/** Direção de um ponto em volta do sol, no espaço achatado de uma elipse (a mesma conta que o põe no desenho). */
+const direcaoNoAnel = (geo: Geometria, anel: { rx: number; ry: number }, p: { x: number; y: number }): number =>
+  Math.atan2((p.y - geo.cy) / anel.ry, (p.x - geo.cx) / anel.rx) / GRAU;
+
+/** Onde fica a sede: o canto de baixo à direita, o mais longe de tudo (casa da Sintetica). */
+function pontaDaSede(geo: Geometria): { x: number; y: number } {
+  return geo.formato === 'retrato' ? { x: geo.largura - 96, y: geo.altura - 104 } : { x: geo.largura - 104, y: geo.altura - 96 };
+}
+/** Onde nasce o leque dos especialistas: o canto de cima à esquerda, o oposto da sede. */
+function pontaDosEspecialistas(geo: Geometria): { x: number; y: number } {
+  return geo.formato === 'retrato' ? { x: 70, y: 92 } : { x: 76, y: 70 };
+}
+
+/** Um canto da galáxia reservado (nenhum planeta de cliente cai ali): a direção do centro e a meia abertura, em graus. */
+interface Zona {
+  centro: number;
+  meia: number;
+}
+/** Os cantos reservados: o da sede (e das estações dos projetos da Sintetica, que ficam no caminho dela até o sol) e o dos especialistas. */
+function zonasReservadas(geo: Geometria, daSede: boolean, dosEspecialistas: boolean): Zona[] {
+  const zonas: Zona[] = [];
+  if (daSede) zonas.push({ centro: direcaoNoAnel(geo, geo.planetas, pontaDaSede(geo)), meia: 28 });
+  if (dosEspecialistas) zonas.push({ centro: direcaoNoAnel(geo, geo.planetas, pontaDosEspecialistas(geo)), meia: 25 });
+  return zonas.sort((a, b) => norm(a.centro) - norm(b.centro));
+}
+
 /**
- * Vaga de cada planeta na órbita (0..n-1): os com agentes se espalham por igual em volta do sol (as rotas saem das duas
- * estações do Vega, nada se amontoa num lado); os vazios ficam com as vagas que sobram, no cinturão de fora.
+ * As vagas dos planetas de clientes na órbita, em graus, espaçadas por igual ao longo do que sobra depois dos cantos
+ * reservados (sem zona nenhuma, em volta inteira a partir de -68°). Crescentes, no sentido horário.
  */
-export function vagasNaOrbita(chaves: string[], temAgentes: (c: string) => boolean): Map<string, number> {
-  const n = Math.max(chaves.length, 1);
-  const cheios = chaves.filter(temAgentes);
-  const ocupadas = new Set<number>();
-  const vaga = new Map<string, number>();
-  cheios.forEach((c, i) => {
-    const alvo = Math.round((i * n) / cheios.length) % n;
-    let v = alvo;
-    for (let d = 0; ocupadas.has(v); d++) v = (alvo + (d % 2 ? -(d + 1) / 2 : d / 2 + 1) + n) % n;
-    ocupadas.add(v);
-    vaga.set(c, v);
+export function vagasDoAnel(n: number, zonas: Zona[] = []): number[] {
+  if (n <= 0) return [];
+  if (!zonas.length) return Array.from({ length: n }, (_, k) => -90 + 22 + (k * 360) / n);
+  // arcos livres no sentido horário: do fim de cada zona até o começo da seguinte
+  const arcos = zonas.map((z, i) => {
+    const prox = zonas[(i + 1) % zonas.length]!;
+    const de = z.centro + z.meia;
+    let ate = prox.centro - prox.meia;
+    while (ate <= de) ate += 360;
+    return { de, len: ate - de };
   });
-  const livres = Array.from({ length: n }, (_, i) => i).filter((i) => !ocupadas.has(i));
-  chaves.filter((c) => !vaga.has(c)).forEach((c, i) => vaga.set(c, livres[i]!));
-  return vaga;
+  const total = arcos.reduce((s, a) => s + a.len, 0);
+  return Array.from({ length: n }, (_, k) => {
+    let t = ((k + 0.5) * total) / n;
+    for (const a of arcos) {
+      if (t <= a.len) return a.de + t;
+      t -= a.len;
+    }
+    const ultimo = arcos[arcos.length - 1]!;
+    return ultimo.de + ultimo.len;
+  });
+}
+
+/** Um planeta pedindo vaga: de quem é comandado (direção), quando virou cliente e se há trabalho nele agora. */
+export interface PretendenteAVaga {
+  chave: string;
+  nome: string;
+  comTrabalho: boolean;
+  /** direção de quem comanda o trabalho dele (média, se forem vários); null se ninguém o comanda */
+  desejo: number | null;
+  /** tarefas em aberto do cliente (a fila do Task Giver); null = a carteira não chegou */
+  abertas: number | null;
+}
+
+/**
+ * Quem fica em qual vaga. Os planetas com trabalho (anel de dentro) pegam, do que tem mais tarefa em aberto para o que
+ * tem menos, a vaga livre mais perto da direção de quem os comanda; os sem trabalho (cinturão de fora) entram na fila a
+ * partir da âncora (o Task Giver, que cria as tarefas), no sentido horário, também do que tem mais tarefa em aberto
+ * para o que tem menos (sem esse dado, em ordem alfabética).
+ */
+export function distribuirVagas(ps: PretendenteAVaga[], vagas: number[], ancora: number): Map<string, number> {
+  const livres = [...vagas];
+  const saida = new Map<string, number>();
+  const porFila = (a: PretendenteAVaga, b: PretendenteAVaga) =>
+    (b.abertas ?? -1) - (a.abertas ?? -1) || a.nome.localeCompare(b.nome, 'pt-BR') || a.chave.localeCompare(b.chave);
+  for (const p of ps.filter((x) => x.comTrabalho).sort(porFila)) {
+    const alvo = p.desejo ?? ancora;
+    let melhor = 0;
+    livres.forEach((v, i) => {
+      if (distAng(v, alvo) < distAng(livres[melhor]!, alvo)) melhor = i;
+    });
+    saida.set(p.chave, livres.splice(melhor, 1)[0]!);
+  }
+  const fila = [...livres].sort((a, b) => norm(a - ancora) - norm(b - ancora));
+  ps.filter((x) => !x.comTrabalho)
+    .sort(porFila)
+    .forEach((p, i) => saida.set(p.chave, fila[i]!));
+  return saida;
+}
+
+const lista = (nomes: string[]) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : (nomes[0] ?? ''));
+
+/** O porquê do lugar de um planeta de cliente: o anel (tem trabalho ou não) e o lado (quem o comanda, ou a fila). */
+function porqueDoPlaneta(nome: string, agentes: number, comandantes: string[], abertas: number | null, haDados: boolean, tg: string): string {
+  const tarefas = abertas != null ? ` ${abertas === 1 ? 'Tem 1 tarefa em aberto' : `Tem ${abertas} tarefas em aberto`}.` : '';
+  if (agentes === 0) {
+    const fila = haDados
+      ? `Na fila do cinturão a partir do ${tg}, que cria as tarefas: quem tem mais tarefas em aberto entra primeiro.`
+      : `Na fila do cinturão a partir do ${tg}, em ordem alfabética (as tarefas em aberto não chegaram).`;
+    return `${nome} ainda não tem agente trabalhando: fica no cinturão de fora, menor. ${fila}${tarefas}`;
+  }
+  const lado = comandantes.length ? `do lado do ${lista(comandantes)}, que ${comandantes.length > 1 ? 'comandam' : 'comanda'} o trabalho dele` : `junto do ${tg}, que cria as tarefas`;
+  return `${agentes} ${agentes === 1 ? 'agente trabalha' : 'agentes trabalham'} em ${nome}: fica no anel de trabalho, ${lado}.${tarefas}`;
 }
 
 /** Monta os sistemas solares da frota. O primeiro sistema leva os centrais; os outros, só planetas. */
@@ -359,27 +506,12 @@ export function montarGalaxia(
   formato: Formato = 'paisagem',
   agora: number = Date.now(),
   fichas: FichaDeEspecialista[] = ESPECIALISTAS_PADRAO,
+  contexto: ContextoDaGalaxia = {},
 ): Sistema[] {
   const geo = geometria(formato);
   const { cx, cy, kx, ky } = geo;
   const porSlug = new Map(f.agentes.map((a) => [a.slug, a]));
   const filhosDe = (slug: string) => f.agentes.filter((x) => x.pai?.slug === slug && x.tipo !== 'panel_agent');
-
-  // centrais e o Cobaia: estações de batalha em volta do sol
-  const centrais = f.agentes.filter((a) => ehBot(a) && (ehCentral(a) || a.papel === 'legacy'));
-  const ordem = ['machine', 'task_giver', 'vega_chat', 'vega_retro', 'legacy'];
-  centrais.sort((a, b) => ordem.indexOf(a.papel ?? '') - ordem.indexOf(b.papel ?? ''));
-  const comandos: Comando[] = centrais.map((a, i) => {
-    const cobaia = a.papel === 'legacy';
-    const ang = (-135 + i * (360 / Math.max(centrais.length, 1))) * (Math.PI / 180);
-    const r = cobaia ? 205 : 172;
-    const tamanho = cobaia ? 62 : 84;
-    // filhos sem projeto ficam com o bot central; os com projeto vão para o planeta (e ganham a linha de comando)
-    const filhos = filhosDe(a.slug);
-    const semProjeto = filhos.filter((x) => !x.projeto);
-    const destinos = [...new Set(filhos.map((x) => x.projeto?.slug).filter((x): x is string => !!x))].sort();
-    return { a, x: cx + r * kx * Math.cos(ang), y: cy + r * ky * Math.sin(ang), tamanho, cobaia, luas: luasDe(semProjeto, tamanho / 2 + 6, agora), destinos };
-  });
 
   // planetas: um por projeto com bot de tarefa ou agente
   const grupos = new Map<string, { nome: string; membros: AgenteDaFrota[] }>();
@@ -388,7 +520,7 @@ export function montarGalaxia(
     if (a.tipo === 'panel_agent') continue;
     const pai = a.pai ? porSlug.get(a.pai.slug) : undefined;
     const projeto = a.projeto ?? pai?.projeto ?? null;
-    if (!projeto) continue; // sem projeto: lua do bot central (acima) ou fica de fora
+    if (!projeto) continue; // sem projeto: lua do bot central (abaixo) ou fica de fora
     // agente cujo pai é bot de tarefa do mesmo projeto vira lua do planeta (a estação já representa o bot)
     const g = grupos.get(projeto.slug) ?? { nome: projeto.nome, membros: [] };
     g.membros.push(a);
@@ -396,67 +528,127 @@ export function montarGalaxia(
   }
   const nomeDoProjeto = new Map(f.projetos.map((p) => [p.slug, p.nome]));
   const tipoDoProjeto = new Map(f.projetos.map((p) => [p.slug, p.tipo]));
-  // todo projeto entra (os sem agente ainda ficam menores e apagados); os com agentes vêm primeiro
+  // todo projeto entra (os sem agente ainda ficam menores e apagados)
   for (const p of f.projetos) if (!grupos.has(p.slug)) grupos.set(p.slug, { nome: p.nome, membros: [] });
   const todasAsChaves = [...grupos.keys()];
+  const nomeDe = (c: string) => nomeDoProjeto.get(c) ?? grupos.get(c)?.nome ?? c;
   const temSede = todasAsChaves.includes(SEDE) && f.projetos.some((p) => p.slug === SEDE);
   // os projetos dos especialistas saem das estações da sede: viram o cinturão dos especialistas
   const fichasVisiveis = fichas.filter((e) => e.status !== 'fora');
   const projetosDosEspecialistas = new Set(fichasVisiveis.map((e) => PROJETO_DO_ESPECIALISTA[e.slug]).filter((x): x is string => !!x));
   const daSintetica = todasAsChaves.filter((c) => c !== SEDE && !projetosDosEspecialistas.has(c) && ehDaSintetica(tipoDoProjeto.get(c))).sort((a, b) =>
-    (nomeDoProjeto.get(a) ?? a).localeCompare(nomeDoProjeto.get(b) ?? b, 'pt-BR'),
+    nomeDe(a).localeCompare(nomeDe(b), 'pt-BR'),
   );
-  const chaves = todasAsChaves.filter((c) => !(temSede && c === SEDE) && !daSintetica.includes(c) && !projetosDosEspecialistas.has(c)).sort(
-    (a, b) =>
-      Number(grupos.get(b)!.membros.length > 0) - Number(grupos.get(a)!.membros.length > 0) ||
-      (nomeDoProjeto.get(a) ?? a).localeCompare(nomeDoProjeto.get(b) ?? b, 'pt-BR'),
-  );
+  // a ordem dos clientes: os com agente primeiro; depois quem tem mais tarefa em aberto (sem esse dado, o nome)
+  const abertasDe = (c: string) => contexto.tarefasAbertas?.get(c) ?? null;
+  const haDados = todasAsChaves.some((c) => abertasDe(c) != null);
+  const chaves = todasAsChaves
+    .filter((c) => !(temSede && c === SEDE) && !daSintetica.includes(c) && !projetosDosEspecialistas.has(c))
+    .sort(
+      (a, b) =>
+        Number(grupos.get(b)!.membros.length > 0) - Number(grupos.get(a)!.membros.length > 0) ||
+        (abertasDe(b) ?? -1) - (abertasDe(a) ?? -1) ||
+        nomeDe(a).localeCompare(nomeDe(b), 'pt-BR'),
+    );
+
+  // centrais e o Cobaia: estações de batalha em volta do sol, na ordem fixa dos papéis; o VEGA Retro (que atualiza o
+  // painel) fica de frente para a sede e os outros seguem a ordem a partir dele
+  const centrais = f.agentes.filter((a) => ehBot(a) && (ehCentral(a) || a.papel === 'legacy'));
+  const ordem = ['machine', 'task_giver', 'vega_chat', 'vega_retro', 'legacy'];
+  centrais.sort((a, b) => ordem.indexOf(a.papel ?? '') - ordem.indexOf(b.papel ?? ''));
+  const passo = 360 / Math.max(centrais.length, 1);
+  const iRetro = centrais.findIndex((c) => c.papel === 'vega_retro');
+  const deFrenteParaASede = temSede && iRetro >= 0;
+  const inicio = deFrenteParaASede ? direcaoNoAnel(geo, { rx: kx, ry: ky }, pontaDaSede(geo)) - iRetro * passo : -135;
+  const comandos: Comando[] = centrais.map((a, i) => {
+    const cobaia = a.papel === 'legacy';
+    const angulo = inicio + i * passo;
+    const ang = angulo * GRAU;
+    const r = cobaia ? 205 : 172;
+    const tamanho = cobaia ? 62 : 84;
+    // filhos sem projeto ficam com o bot central; os com projeto vão para o planeta (e ganham a linha de comando)
+    const filhos = filhosDe(a.slug);
+    const semProjeto = filhos.filter((x) => !x.projeto);
+    const destinos = [...new Set(filhos.map((x) => x.projeto?.slug).filter((x): x is string => !!x))].sort();
+    const funcao = a.papel ? FUNCAO_DO_PAPEL[a.papel] : null;
+    const lugar =
+      a.papel === 'vega_retro' && deFrenteParaASede
+        ? 'Fica de frente para a sede porque atualiza o painel, e a sede é o painel.'
+        : a.papel === 'task_giver'
+          ? 'Os planetas que ele comanda ficam do lado dele, e as linhas de comando saem daqui até eles; a fila dos clientes sem agente começa nele.'
+          : a.papel === 'legacy'
+            ? 'Fora da linha de comando: menor e mais afastado, só para testes.'
+            : 'Anel dos diretores centrais, em ordem fixa por papel (Grok Machine, Task Giver, VEGA Chat, VEGA Retro; o Cobaia por último).';
+    return {
+      a,
+      x: cx + r * kx * Math.cos(ang),
+      y: cy + r * ky * Math.sin(ang),
+      tamanho,
+      cobaia,
+      luas: luasDe(semProjeto, tamanho / 2 + 6, agora, a.nome),
+      destinos,
+      angulo,
+      porque: [funcao ? `${funcao}.` : null, lugar].filter(Boolean).join(' '),
+    };
+  });
+  // a fila de clientes sem trabalho sai do Task Giver (quem cria as tarefas); sem ele, do primeiro diretor; sem diretor, do alto
+  const tg = comandos.find((c) => c.a.papel === 'task_giver') ?? comandos[0] ?? null;
+  const nomeDoTg = tg?.a.nome ?? 'Task Giver';
 
   const sistemas: Sistema[] = [];
   let sedeDoSistema: Sede | null = null;
   for (let s = 0; s === 0 || s * PLANETAS_POR_SISTEMA < chaves.length; s++) {
     sedeDoSistema = null;
     const destes = chaves.slice(s * PLANETAS_POR_SISTEMA, (s + 1) * PLANETAS_POR_SISTEMA);
-    const vagaDe = vagasNaOrbita(destes, (c) => grupos.get(c)!.membros.length > 0);
-    const n = Math.max(destes.length, 1);
+    const zonas = s === 0 ? zonasReservadas(geo, temSede || daSintetica.length > 0, fichasVisiveis.length > 0) : [];
+    const comandantesDe = (c: string) => (s === 0 ? comandos.filter((k) => k.destinos.includes(c)) : []);
+    const vagaDe = distribuirVagas(
+      destes.map((chave) => ({
+        chave,
+        nome: nomeDe(chave),
+        comTrabalho: grupos.get(chave)!.membros.length > 0,
+        desejo: mediaDasDirecoes(comandantesDe(chave).map((k) => k.angulo)),
+        abertas: abertasDe(chave),
+      })),
+      vagasDoAnel(destes.length, zonas),
+      s === 0 && tg ? tg.angulo : -90,
+    );
+    const angDe = new Map<string, number>();
     const planetas: Planeta[] = destes.map((chave) => {
       const g = grupos.get(chave)!;
       const vazio = g.membros.length === 0;
-      const ang = (-90 + 22 + vagaDe.get(chave)! * (360 / n)) * (Math.PI / 180);
+      const angulo = vagaDe.get(chave)!;
+      angDe.set(chave, angulo);
+      const ang = angulo * GRAU;
       const anel = vazio ? geo.cinturao : geo.planetas;
       const tamanho = vazio ? 40 : Math.min(88, 56 + g.membros.length * 5);
+      const nome = nomeDe(chave);
       return {
         chave,
-        nome: nomeDoProjeto.get(chave) ?? g.nome,
+        nome,
         x: cx + anel.rx * Math.cos(ang),
         y: cy + anel.ry * Math.sin(ang),
         tamanho,
         variacao: (hash(chave) % VARIACOES_DE_PLANETA) + 1,
-        luas: luasDe(g.membros, tamanho / 2 + 4, agora),
+        luas: luasDe(g.membros, tamanho / 2 + 4, agora, nome),
         ativo: g.membros.some((m) => m.status === 'busy'),
         vazio,
         fluxo: fluxoDoProjeto(g.membros, agora),
         peca: pecaDoPlaneta(chave, (hash(chave) % VARIACOES_DE_PLANETA) + 1),
         forma: 'planeta' as const,
+        porque: porqueDoPlaneta(nome, g.membros.length, comandantesDe(chave).map((k) => k.a.nome), abertasDe(chave), haDados, nomeDoTg),
       };
     });
-    // estações do Vega: duas, nos dois maiores vãos entre as estações de batalha (nada se sobrepõe); cada planeta com
-    // agentes e tráfego agora recebe as naves da estação mais perto (sem tráfego, sem nave)
-    const angulos = comandos.length && s === 0 ? comandos.map((c) => Math.atan2((c.y - cy) / ky, (c.x - cx) / kx)).sort((a, b) => a - b) : [0, Math.PI];
-    const vaos = angulos.map((a, i) => {
-      const prox = i + 1 < angulos.length ? angulos[i + 1]! : angulos[0]! + 2 * Math.PI;
-      return { meio: (a + prox) / 2, tamanho: prox - a };
-    });
-    vaos.sort((a, b) => b.tamanho - a.tamanho);
-    const posicoes = vaos.slice(0, 2).map((v) => ({ x: cx + 272 * kx * Math.cos(v.meio), y: cy + 272 * ky * Math.sin(v.meio) }));
-    const estacoes: EstacaoDoVega[] = posicoes.map((pos, i) => ({ id: `vega-${i + 1}`, ...pos, destinos: [] }));
+    // estações do Vega: duas, nos vãos entre os planetas (de preferência onde há tráfego agora); cada planeta com tráfego
+    // recebe as naves da estação mais perto (sem tráfego, sem nave)
+    const estacoes = estacoesDoVega(planetas, angDe, geo, zonas, s === 0 ? comandos : []);
     if (s === 0) {
       const sede = temSede ? montarSede(grupos.get(SEDE)!.membros, nomeDoProjeto.get(SEDE) ?? 'Painel A2A', geo, agora) : null;
       if (sede) {
-        planetas.push(...estacoesDaSintetica(daSintetica, grupos, nomeDoProjeto, sede, geo, agora));
+        planetas.push(...estacoesDaSintetica(daSintetica, grupos, nomeDoProjeto, tipoDoProjeto, sede, geo, agora));
         sede.destinos = planetas.filter((p) => !p.vazio && p.fluxo).map((p) => p.chave);
       } else {
-        planetas.push(...estacoesDaSintetica(daSintetica, grupos, nomeDoProjeto, null, geo, agora));
+        planetas.push(...estacoesDaSintetica(daSintetica, grupos, nomeDoProjeto, tipoDoProjeto, null, geo, agora));
       }
       sedeDoSistema = sede;
     }
@@ -472,8 +664,61 @@ export function montarGalaxia(
 }
 
 /**
+ * As duas estações de comando do Vega. Cada uma fica no vão entre dois planetas vizinhos (nunca em cima de um planeta, nem
+ * nos cantos da sede e dos especialistas), de preferência onde há tráfego agora: é por onde saem as naves. Sem vão com
+ * tráfego, ficam de reserva nos maiores vãos; sem planetas suficientes, nos maiores vãos entre os diretores centrais.
+ */
+function estacoesDoVega(planetas: Planeta[], angDe: Map<string, number>, geo: Geometria, zonas: Zona[], centrais: Comando[]): EstacaoDoVega[] {
+  const { cx, cy, kx, ky } = geo;
+  const ordenados = planetas.map((p) => ({ p, ang: angDe.get(p.chave)! })).sort((a, b) => norm(a.ang) - norm(b.ang));
+  const vaos: { meio: number; span: number; trafego: number; porque: string }[] = [];
+  if (ordenados.length >= 2) {
+    ordenados.forEach((a, i) => {
+      const b = ordenados[(i + 1) % ordenados.length]!;
+      const span = norm(b.ang - a.ang) || 360;
+      if (zonas.some((z) => norm(z.centro - a.ang) < span)) return; // o vão atravessa um canto reservado
+      const comTrafego = [a.p, b.p].filter((x) => x.fluxo);
+      vaos.push({
+        meio: a.ang + span / 2,
+        span,
+        trafego: comTrafego.length,
+        porque: comTrafego.length
+          ? `Relé do Vega no vão entre ${a.p.nome} e ${b.p.nome}: há tráfego com ${lista(comTrafego.map((x) => x.nome))} agora, e é daqui que saem as naves.`
+          : `Relé do Vega de reserva no vão entre ${a.p.nome} e ${b.p.nome}: sem tráfego agora, não sai nave.`,
+      });
+    });
+  }
+  vaos.sort((a, b) => b.trafego - a.trafego || b.span - a.span || norm(a.meio) - norm(b.meio));
+  const escolhidos = vaos.slice(0, 2).map((v) => ({ ang: v.meio, porque: v.porque }));
+  // faltando vão entre planetas: o maior vão entre os diretores centrais (ou, sem diretores, nos lados)
+  if (escolhidos.length < 2) {
+    const refs = (centrais.length ? centrais.map((c) => c.angulo) : [0, 180]).sort((a, b) => norm(a) - norm(b));
+    const reserva = refs
+      .map((a, i) => {
+        const prox = i + 1 < refs.length ? refs[i + 1]! : refs[0]! + 360;
+        return { meio: a + norm(prox - a) / 2, span: norm(prox - a) || 360 };
+      })
+      .sort((a, b) => b.span - a.span);
+    for (const r of reserva) {
+      if (escolhidos.length >= 2) break;
+      if (escolhidos.every((e) => distAng(e.ang, r.meio) > 25)) escolhidos.push({ ang: r.meio, porque: 'Relé do Vega de reserva, no maior vão entre dois diretores centrais: sem planetas vizinhos para atender aqui.' });
+    }
+  }
+  return escolhidos
+    .sort((a, b) => norm(a.ang) - norm(b.ang))
+    .map((e, i) => ({
+      id: `vega-${i + 1}`,
+      x: cx + 272 * kx * Math.cos(e.ang * GRAU),
+      y: cy + 272 * ky * Math.sin(e.ang * GRAU),
+      destinos: [],
+      porque: e.porque,
+    }));
+}
+
+/**
  * O cinturão dos especialistas no canto de cima à esquerda (o oposto da sede): fora da hierarquia, em leque a partir do
- * canto, cada um com a estação própria. Os homologados vêm primeiro; os candidatos, depois (tracejados no desenho).
+ * canto, cada um com a estação própria. Primeiro o Spider (a teia que liga todos), depois os homologados e, por fim, os
+ * candidatos (tracejados no desenho); dentro de cada grupo, por nome.
  */
 function cinturaoDosEspecialistas(
   fichas: FichaDeEspecialista[],
@@ -482,10 +727,13 @@ function cinturaoDosEspecialistas(
   agora: number,
 ): Especialista[] {
   if (!fichas.length) return [];
-  // o Spider (a teia que liga todos) abre o leque; depois os homologados e, por fim, os candidatos
-  const ordenadas = [...fichas].sort((a, b) => Number(a.slug !== 'spider') - Number(b.slug !== 'spider') || Number(a.status !== 'homologado') - Number(b.status !== 'homologado'));
-  const ox = geo.formato === 'retrato' ? 70 : 76;
-  const oy = geo.formato === 'retrato' ? 92 : 70;
+  const ordenadas = [...fichas].sort(
+    (a, b) =>
+      Number(a.slug !== 'spider') - Number(b.slug !== 'spider') ||
+      Number(a.status !== 'homologado') - Number(b.status !== 'homologado') ||
+      a.nome.localeCompare(b.nome, 'pt-BR'),
+  );
+  const { x: ox, y: oy } = pontaDosEspecialistas(geo);
   const rumo = Math.atan2(geo.cy - oy, geo.cx - ox);
   const abertura = Math.min(1.6, 0.5 * (ordenadas.length - 1));
   return ordenadas.map((e, i) => {
@@ -506,16 +754,19 @@ function cinturaoDosEspecialistas(
       tamanho,
       peca: propria ?? ('estacao' as IdDaPeca),
       projeto: projeto && grupos.has(projeto) ? projeto : null,
-      luas: luasDe(membros, tamanho / 2 + 4, agora),
+      luas: luasDe(membros, tamanho / 2 + 4, agora, e.nome),
       ativo: membros.some((m) => m.status === 'busy'),
+      porque: [
+        'Especialista fora da hierarquia: fica no canto oposto ao da sede, ligado direto ao Vega, que é quem o chama.',
+        e.slug === 'spider' ? 'Mais para dentro porque dele sai o fio até todos os corpos.' : e.status === 'homologado' ? 'Homologado.' : 'Ainda em homologação (tracejado).',
+      ].join(' '),
     };
   });
 }
 
 /** A sede no canto de baixo à direita (longe dos planetas): os módulos de serviço perto e os agentes do painel em volta. */
 function montarSede(membros: AgenteDaFrota[], nome: string, geo: Geometria, agora: number): Sede {
-  const x = geo.formato === 'retrato' ? geo.largura - 96 : geo.largura - 104;
-  const y = geo.formato === 'retrato' ? geo.altura - 104 : geo.altura - 96;
+  const { x, y } = pontaDaSede(geo);
   const orbitaDosServicos = SEDE_TAMANHO / 2 + 16;
   return {
     chave: SEDE,
@@ -523,48 +774,56 @@ function montarSede(membros: AgenteDaFrota[], nome: string, geo: Geometria, agor
     x,
     y,
     tamanho: SEDE_TAMANHO,
-    luas: luasDe(membros, orbitaDosServicos + 22, agora),
+    luas: luasDe(membros, orbitaDosServicos + 22, agora, nome),
     ativo: membros.some((m) => m.status === 'busy'),
     fluxo: fluxoDoProjeto(membros, agora),
     orbitaDosServicos,
     destinos: [],
+    porque: `Casa da Sintetica (o próprio painel): fica no canto de baixo à direita, o mais longe dos clientes, com o VEGA Retro de frente. Em órbita só o que o painel usa de verdade (${lista(SERVICOS.map((sv) => sv.nome))}) e, em volta, os agentes do painel.`,
   };
 }
 
-/** Os projetos da Sintetica como estações num arco entre a sede e o sol, depois das órbitas da sede. */
+/**
+ * Os projetos da Sintetica como estações num arco entre a sede e o sol, depois das órbitas da sede: o de dentro de casa
+ * (interno) junto da sede e o produto um pouco mais perto do sol; dentro de cada tipo, por nome.
+ */
 function estacoesDaSintetica(
   chaves: string[],
   grupos: Map<string, { nome: string; membros: AgenteDaFrota[] }>,
   nomeDoProjeto: Map<string, string>,
+  tipoDoProjeto: Map<string, string | null>,
   sede: Sede | null,
   geo: Geometria,
   agora: number,
 ): Planeta[] {
   if (!chaves.length) return [];
-  const ox = sede?.x ?? geo.largura - 104;
-  const oy = sede?.y ?? geo.altura - 96;
+  const { x: ox, y: oy } = sede ?? pontaDaSede(geo);
   const rumo = Math.atan2(geo.cy - oy, geo.cx - ox);
   const alcance = (sede ? Math.max(sede.orbitaDosServicos, alcanceDasOrbitas(sede.luas)) : 40) + 46;
   const abertura = Math.min(1.25, 0.5 * (chaves.length - 1));
-  return chaves.map((chave, i) => {
+  const produto = (c: string) => tipoDoProjeto.get(c) === 'product';
+  const ordenadas = [...chaves].sort((a, b) => Number(produto(a)) - Number(produto(b)) || (nomeDoProjeto.get(a) ?? a).localeCompare(nomeDoProjeto.get(b) ?? b, 'pt-BR'));
+  return ordenadas.map((chave, i) => {
     const g = grupos.get(chave)!;
     const vazio = g.membros.length === 0;
     const tamanho = vazio ? 44 : Math.min(64, 48 + g.membros.length * 4);
-    const ang = rumo + (chaves.length === 1 ? 0 : -abertura / 2 + (abertura * i) / (chaves.length - 1));
-    const d = alcance + tamanho / 2 + (i % 2) * 18;
+    const ang = rumo + (ordenadas.length === 1 ? 0 : -abertura / 2 + (abertura * i) / (ordenadas.length - 1));
+    const d = alcance + tamanho / 2 + (produto(chave) ? 22 : 0);
+    const nome = nomeDoProjeto.get(chave) ?? g.nome;
     return {
       chave,
-      nome: nomeDoProjeto.get(chave) ?? g.nome,
+      nome,
       x: ox + d * Math.cos(ang),
       y: oy + d * Math.sin(ang),
       tamanho,
       variacao: 1,
-      luas: luasDe(g.membros, tamanho / 2 + 4, agora),
+      luas: luasDe(g.membros, tamanho / 2 + 4, agora, nome),
       ativo: g.membros.some((m) => m.status === 'busy'),
       vazio,
       fluxo: fluxoDoProjeto(g.membros, agora),
       peca: pecaDaEstacao(chave),
       forma: 'estacao' as const,
+      porque: `Projeto da própria Sintetica (${produto(chave) ? 'produto' : 'interno'}), não de cliente: é estação, não planeta. Fica no caminho entre a sede e o Vega, ${produto(chave) ? 'um pouco mais perto do Vega que os internos' : 'junto da sede, de casa'}.`,
     };
   });
 }
