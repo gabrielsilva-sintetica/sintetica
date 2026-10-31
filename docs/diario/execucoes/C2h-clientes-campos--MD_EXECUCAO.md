@@ -57,6 +57,7 @@ Cada pedido sai de uma branch própria cortada da `main` (`vps/clientes-<nome>`)
    - Brief: `supabase/tests/run_local.sh` e `verifica.sql` quebram a cada migration de outro chat (tabelas, funções, gatilhos contados à mão). Trocar os números fixos por uma conferência do que importa: toda tabela de `painel` com RLS e as funções de Clientes/CRM presentes.
    - Evitar: apagar checagens existentes.
    - Teste: `bash supabase/tests/run_local.sh` na VPS (contêiner `pgvector/pgvector:pg16`, `NAME=` e `PORT=` próprios).
+   - Execução (`vps/supabase-verifica-sem-contagem`, 2026-10-31): `git merge origin/main` feito; `NAME=spider-v93084bd4 PORT=55493 bash supabase/tests/run_local.sh` passou inteiro (verifica.sql 225/225, clientes_crm, eficiencia, edwin, fila_vps, central, spider_logs, spider_execucoes e aviso NOTIFY: "FIM: tudo passou"). Nenhuma correção necessária além das edições já na branch; contêiner derrubado pelo próprio script (sem sobra em `docker ps -a`). Sem conferir: `PIOR_CASO=1`.
 4. **Antigravity: acabamento da Ficha da empresa no celular.**
    - Brief: `FichaDaEmpresa.tsx` em 375 px; fontes (`sources`), concorrentes e ferramentas viram lista longa. Agrupar em blocos que abrem e fecham, com selo da fonte (`Selos.tsx`) e a dúvida de CNPJ em destaque; animação curta, desligada com `prefers-reduced-motion`.
    - Evitar: rótulo fixo novo sem função, esconder a dúvida de CNPJ.
