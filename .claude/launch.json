@@ -1,0 +1,47 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "painel-wt-vega-em-tudo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/06791b65-603a-4d7c-a2ac-20f4e5912bae/scratchpad/painel-dev.env",
+        "C:/dev/Sintetica-wt/painel-vega-em-tudo/node_modules/next/dist/bin/next",
+        "dev",
+        "C:/dev/Sintetica-wt/painel-vega-em-tudo/apps/painel",
+        "-p",
+        "3130"
+      ],
+      "port": 3130,
+      "autoPort": false
+    },
+    {
+      "name": "painel-wt-vega-em-tudo-build",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/06791b65-603a-4d7c-a2ac-20f4e5912bae/scratchpad/painel-dev.env",
+        "C:/dev/Sintetica-wt/painel-vega-em-tudo/node_modules/next/dist/bin/next",
+        "start",
+        "C:/dev/Sintetica-wt/painel-vega-em-tudo/apps/painel",
+        "-p",
+        "3150"
+      ],
+      "port": 3150,
+      "autoPort": false
+    },
+    {
+      "name": "painel-wt-vega-em-tudo-dev2",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica/06791b65-603a-4d7c-a2ac-20f4e5912bae/scratchpad/painel-dev.env",
+        "C:/dev/Sintetica-wt/painel-vega-em-tudo/node_modules/next/dist/bin/next",
+        "dev",
+        "C:/dev/Sintetica-wt/painel-vega-em-tudo/apps/painel",
+        "-p",
+        "3135"
+      ],
+      "port": 3135,
+      "autoPort": false
+    }
+  ]
+}
