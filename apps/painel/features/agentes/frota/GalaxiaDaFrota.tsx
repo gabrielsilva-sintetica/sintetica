@@ -31,7 +31,6 @@ import { DocaDeNaves } from './DocaDeNaves';
 import { bocaNoMundo, docaNoBordo, faseDaNave, idDaDoca, pontoDaCurva } from './docas';
 import { LARGURA_DA_DOCA_DO_BORDO, montarRotas, type Emissor } from './rotas';
 import { SuperficieDoPlaneta, opacidadeDaSuperficie, pousosNaSuperficie, POUSO_DE } from './SuperficieDoPlaneta';
-import { EstacoesDoPlaneta } from './EstacoesDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
 import { avisarCamera, limiteDaVista } from './lod/motor';
@@ -407,6 +406,10 @@ function PlanetaDoProjeto({
   const quantos = todosOsCorpos(p.luas).length;
   const nivel = useContext(NivelDeDetalheContexto);
   const luasNaOrbita = useMemo(() => semOsQueAgem(p.luas, new Set(acoes.map((a) => a.slug))), [p.luas, acoes]);
+  const acaoNoChao = p.forma === 'planeta' && opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) >= 1;
+  const acaoDoPlaneta = acoes.length ? (
+    <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y }]))} />
+  ) : null;
 
   return (
     <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
@@ -450,8 +453,10 @@ ${p.porque}`}</title>
             corpoProprio={p.peca === `${p.forma}-${p.chave}` ? undefined : `pecas/${p.forma}-${p.chave}`}
           />
         </g>
-        <SuperficieDoPlaneta p={p} detalhe={emDetalhe} sol={sol} />
-        {p.forma === 'planeta' ? <EstacoesDoPlaneta p={p} /> : null}
+        {/* com a superfície inteira, a ação mora no chão que gira (junto da base da seção); antes disso, por cima do planeta */}
+        <SuperficieDoPlaneta p={p} detalhe={emDetalhe} sol={sol}>
+          {acaoNoChao ? acaoDoPlaneta : null}
+        </SuperficieDoPlaneta>
         {p.forma === 'planeta' && p.tamanho * nivel.pxPorUnidade >= POUSO_DE ? (
           <PousoNaSuperficie
             luas={luasNaOrbita}
@@ -471,9 +476,7 @@ ${p.porque}`}</title>
         aoSairAgente={aoSairAgente}
         aoEscolher={aoEscolher}
       />
-      {p.forma === 'planeta' ? (
-        <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y }]))} />
-      ) : null}
+      {p.forma === 'planeta' && !acaoNoChao ? acaoDoPlaneta : null}
       <Rotulo y={(nomeEmCima ? -1 : 1) * Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas))} gap={nomeEmCima ? -10 : 20} className={estilos.nomeDoPlaneta}>
         {curto(p.nome, 22)}
       </Rotulo>

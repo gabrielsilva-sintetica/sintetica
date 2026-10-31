@@ -10,7 +10,7 @@ Contas:     cursor-2 (Grok da Sintetica Solutions, 4x, PRIORITÁRIA) e cursor-1 
 ```
 
 ## RETOMADA
-- Estado: em andamento (ver §2). Próximo ato: o primeiro item "não feito" da tabela §2.
+- Estado: feito, menos a chave da cursor-2 (depende do Gabriel). Próximo ato: no fim deste MD.
 - Ler: este MD; `docs/integracoes/cursor.md` §1b, §1c e §7 (nova); `services/agente/src/tools/cursor.ts`.
 - Touch: `processo/05`, `06`, `07`; `agentes/grokbot/frota/*`; `docs/integracoes/{cursor,manual-de-bordo,edwin}.md`;
   `services/agente/{src/tools,src/distilla,src/papeis.ts,instrucoes,base,test}`; `services/spider/checagens`;
@@ -37,5 +37,10 @@ tudo mais rápido."
 | 6 | Spider: migration `20261031230000_painel_repo_pelo_cursor.sql` (aplicada por `pg` em transação e registrada em `schema_migrations`; commit e push imediatos), checagem `repo-pelo-cursor.mjs` com teste (51/51), linha no TREINAMENTO | feito | `services/spider/checagens` |
 | 7 | Supabase: orientação `repositorio-pelo-cloud-cursor` com detectores; fichas `cursor-cloud` e `origin` do Manual; eventos do agente `claude-code-repo-via-cloud-cursor` | feito | `painel.orientacoes`, `painel.manual_de_bordo`, `painel.events` |
 | 8 | Merge da origin/main, `cache:atualizar` (BASE 419.911 caracteres; Distilla 236.741) e `memoria:indexar` (233 novos, só palavras) com commit | feito | `services/agente/base` |
-| 9 | `infra/deploy.sh` leva `CURSOR_API_KEY_SINTETICA` ao Fly; main por fast-forward (`3423265c`) e deploy no Fly | deploy em andamento | — |
-| 10 | Chave da cursor-2 e Privacy Mode dela | **não feito: depende do Gabriel** (Chrome dele desconectado nesta sessão) | ver memória §4 |
+| 9 | `infra/deploy.sh` leva `CURSOR_API_KEY_SINTETICA` ao Fly; main por fast-forward (`3423265c`) e deploy no Fly | feito: dois deploys no Fly; `repo_pelo_cursor` rodado dentro da máquina do Fly: cursor-1 `FINISHED` em 22 s lendo a main atual | Fly `sintetica-painel` |
+| 10 | Chave da cursor-2: criada pelo navegador do app a pedido do Gabriel e salva em todos os lugares (env do PC e da VPS, Fly, cofre, `.env` da frota). Teste real: HTTP 400 `usage_limit_exceeded` (saldo pré-pago US$ 0) e nenhum repositório (GitHub sem conexão nessa conta); a ferramenta cai para a cursor-1 | feito; Cloud Agent na cursor-2 **não roda** até haver saldo e GitHub | cofre `cursor-2`, Fly |
+| 9b | Armadilha achada no teste do Fly: a VM do Cloud Agent nasce do snapshot do ambiente e leu a main antiga. Corrigido: todo pedido começa com `git fetch origin <ref> && git checkout --detach FETCH_HEAD` (ler) ou `reset --hard FETCH_HEAD` (alterar) | feito e conferido | `cursor.ts`, `cursor.md` §7, método da frota §7, TREINAMENTO |
+
+Próximo ato: o Gabriel cria a chave de API da conta cursor-2 (Cursor) e confere o Privacy Mode dela; o agente grava `CURSOR_API_KEY_SINTETICA` no `painel-prod.env`, no Fly e no cofre, e testa um Cloud Agent de leitura nessa conta.
+
+Próximo ato (atualizado): Gabriel decide o saldo da cursor-2 (nenhuma compra pelo agente) e termina a conexão do GitHub nela; então testar `repo_pelo_cursor` com a cursor-2.

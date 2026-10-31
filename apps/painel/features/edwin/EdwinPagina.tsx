@@ -70,7 +70,7 @@ import { Markdown } from '../clientes/Markdown';
 import { listarProjetosDoChat } from '../chat/lib/chat-api';
 import { ChipsDeAnexos, colarArquivos, useAnexosDoCampo, useSoltarArquivos } from '../chat/components/AnexosDoCampo';
 import { apiRequest, mensagemDeErro } from '../../lib/http';
-import { tocarSom } from '../../lib/sons';
+import { dizerDeBordo, tocarSom } from '../../lib/sons';
 import { useFocoDoVega } from '../../lib/foco-do-vega';
 import styles from './edwin.module.css';
 
@@ -516,7 +516,10 @@ function Pedido({ id, aoMudar }: { id: string; aoMudar: () => void }) {
     try {
       const novo = await verPedido(id);
       setP((velho) => {
-        if (velho && velho.status !== 'pronto' && novo.status === 'pronto') tocarSom('cargaEntregue');
+        if (velho && velho.status !== 'pronto' && novo.status === 'pronto') {
+          tocarSom('cargaEntregue');
+          dizerDeBordo('evento-proposta-pronta');
+        }
         return novo;
       });
       setErro(null);

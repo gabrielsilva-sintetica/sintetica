@@ -12,7 +12,7 @@ import { useToast } from '@painel/ui';
 import { Check, ChevronDown, Cloud, Cpu, LoaderCircle, SquareTerminal, TriangleAlert } from 'lucide-react';
 import { apiRequest, mensagemDeErro } from '../../lib/http';
 import { pedirAoVega } from '../../lib/foco-do-vega';
-import { tocarSom } from '../../lib/sons';
+import { dizerDeBordo, tocarSom } from '../../lib/sons';
 import estilos from './acoes-de-agente.module.css';
 
 export type AgenteDeAcao = 'cursor' | 'colab' | 'claude';
@@ -176,9 +176,11 @@ export function AcoesDeAgente({ alvo, aoEnviar }: { alvo: AlvoDasAcoes; aoEnviar
           if (ENVIO_FALHOU.has(novo.status)) {
             acompanhando.current = false;
             tocarSom('erro');
+            dizerDeBordo('evento-worker-caiu');
             toast.toast({ variant: 'danger', title: `O ${ag.nome} não começou`, description: motivoDaFalha(novo) });
           } else if (novo.status === 'done') {
             acompanhando.current = false;
+            dizerDeBordo('evento-tarefa-concluida');
             toast.toast({ variant: 'ok', title: `${codigo} está no ${ag.nome}`, description: 'O Grok disparou o agente.' });
           }
         })

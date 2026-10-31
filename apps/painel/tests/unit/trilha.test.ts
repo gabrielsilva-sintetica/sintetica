@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { escolherProxima, JANELA_SEM_REPETIR_MS, TEMA_DA_GALAXIA, TODAS_AS_FAIXAS, TRILHAS, type Faixa } from '../../lib/trilha';
+import { CORTE_ABERTO_HZ, CORTE_FECHADO_HZ, escolherProxima, frequenciaDoFiltro, JANELA_SEM_REPETIR_MS, nivelDaBatida, TEMA_DA_GALAXIA, TODAS_AS_FAIXAS, TRILHAS, type Faixa } from '../../lib/trilha';
 import { AREAS_DA_TRILHA, AREA_GERAL, areaDaRota, familiaDaFaixa } from '../../lib/trilha-areas';
 import { mistura } from '../../lib/ambiente-da-galaxia';
 
@@ -79,6 +79,25 @@ describe('trilha da plataforma', () => {
   });
 });
 
+describe('filtro da aproximação (música que respira com o Universo)', () => {
+  it('abre em 0, fecha em 1 e desce sem voltar a subir no caminho', () => {
+    expect(frequenciaDoFiltro(0)).toBe(CORTE_ABERTO_HZ);
+    expect(frequenciaDoFiltro(1)).toBeCloseTo(CORTE_FECHADO_HZ, 5);
+    let antes = Infinity;
+    for (let p = 0; p <= 1.0001; p += 0.05) {
+      const f = frequenciaDoFiltro(p);
+      expect(f).toBeLessThanOrEqual(antes);
+      antes = f;
+    }
+  });
+
+  it('valores fora de 0–1 ou inválidos ficam presos nos extremos', () => {
+    expect(frequenciaDoFiltro(-3)).toBe(CORTE_ABERTO_HZ);
+    expect(frequenciaDoFiltro(9)).toBeCloseTo(CORTE_FECHADO_HZ, 5);
+    expect(frequenciaDoFiltro(NaN)).toBe(CORTE_ABERTO_HZ);
+  });
+});
+
 describe('mapa rota → área da trilha', () => {
   it('toda família do mapa tem faixas no repertório, e o repertório passa de 8 horas (o dobro da janela)', async () => {
     const familias = new Set(TODAS_AS_FAIXAS.map((f) => familiaDaFaixa(f.id)));
@@ -115,5 +134,20 @@ describe('ambiente da galáxia', () => {
     expect(perto.zumbido).toBeGreaterThan(longe.zumbido);
     expect(perto.oficina).toBeGreaterThan(longe.oficina);
     expect(longe.ronco).toBeGreaterThan(perto.ronco);
+  });
+});
+
+describe('batida da trilha', () => {
+  it('silêncio dá 0; o nível fica entre 0 e 1 e se adapta ao volume', () => {
+    expect(nivelDaBatida(new Uint8Array(128), 0.3).nivel).toBe(0);
+    expect(nivelDaBatida([], 0.3).nivel).toBe(0);
+    const baixo = nivelDaBatida(new Uint8Array(128).fill(30), 0.12);
+    expect(baixo.nivel).toBeGreaterThan(0.9);
+    const forte = nivelDaBatida(new Uint8Array(128).fill(255), 0.5);
+    expect(forte.nivel).toBe(1);
+    expect(forte.pico).toBe(1);
+    const meio = nivelDaBatida(new Uint8Array(128).fill(128), forte.pico);
+    expect(meio.nivel).toBeGreaterThan(0.4);
+    expect(meio.nivel).toBeLessThan(0.6);
   });
 });

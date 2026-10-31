@@ -8,7 +8,7 @@
 - Supabase: orientação `repositorio-pelo-cloud-cursor` (lembrete em todo comando, detectores, pergunta diária), fichas `cursor-cloud` e `origin` do Manual atualizadas, função `painel.repo_pelo_cursor_uso` (migration 20261031230000, aplicada), eventos do agente `claude-code-repo-via-cloud-cursor`.
 - Spider: checagem `services/spider/checagens/repo-pelo-cursor.mjs`. Medido na aplicação: 22 leituras diretas do Vega em 7 dias, 0 pelo Cloud Cursor.
 - BASE do Vega e do Distilla regeradas (`cache:atualizar`) e memória indexada (233 pedaços novos, só palavras: a cota grátis do Gemini recusou os vetores).
-- Conta cursor-1: Cloud Agent de leitura real `FINISHED` em 16,5 s. Conta cursor-2: **sem chave de API** (pedida ao Gabriel).
+- Conta cursor-1: Cloud Agent de leitura real `FINISHED` em 16,5 s e 22 s no Fly. Conta cursor-2: chave criada e salva em todos os lugares, mas o Cloud Agent volta 400 `usage_limit_exceeded` (saldo pré-pago US$ 0) e a conta não vê repositórios (GitHub sem conexão).
 
 ## 2. Decisões e o porquê
 - A ferramenta chama a API do Cursor direto do agente (mesmo processo no Fly, mesmas variáveis), sem rota nova na painel-api: menos peças.
@@ -25,7 +25,7 @@
 - `a2a progresso --state` aceita só working, waiting, blocked, idle, limit_reached, error.
 
 ## 4. Como continuar
-1. Quando o Gabriel criar a chave da conta cursor-2 (painel do Grok da Sintetica → API keys, tipo Cursor): gravar `CURSOR_API_KEY_SINTETICA` em `~/.sintetica/painel-prod.env`, `flyctl secrets set` no `sintetica-painel`, no cofre (`a2a acesso gravar --rotulo cursor-2`, só completando), e testar um Cloud Agent de leitura com ela.
+1. (Feito em 31/10: chave criada e salva.) Falta: saldo e GitHub na cursor-2. Antes era: quando o Gabriel criar a chave da conta cursor-2 (painel do Grok da Sintetica → API keys, tipo Cursor): gravar `CURSOR_API_KEY_SINTETICA` em `~/.sintetica/painel-prod.env`, `flyctl secrets set` no `sintetica-painel`, no cofre (`a2a acesso gravar --rotulo cursor-2`, só completando), e testar um Cloud Agent de leitura com ela.
 2. Conferir o Privacy Mode da cursor-2 (precisa ser "Privacy Mode (no training)"; o Legacy dá 400 nos Cloud Agents).
 3. Em 7 dias, ler `painel.repo_pelo_cursor_uso` e o achado do Spider para medir a troca.
 

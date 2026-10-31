@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { IMAGEM_CORPO_DO_PORTAL } from '../../features/universo/Universo';
 import { montarPortais, montarPortaisDaCarta, portaisDoAmbiente, portalDoDado } from '../../lib/universo/portais';
 import type { AmbienteHandle, CorpoNaTela } from '../../lib/universo/tipos';
 import { aproximacaoDoAmbiente, cenaDaViagem, deveSair, devePassar, medir, progressoDaEntrada, RAIO_DE_ENTRADA } from '../../lib/universo/viagem';
@@ -235,5 +236,32 @@ describe('anel de chegada no pouso (pintarCorpo)', () => {
 
     expect(ladoInicio).toBeGreaterThan(ladoFim);
     expect(ladoFim).toBeGreaterThan(40 * 2);
+  });
+});
+
+describe('peça do corpo do portal', () => {
+  it('aponta para corpo-portal.webp com canal alfa real (VP8X + ALPH) e está ligada em iniciarViagem', () => {
+    expect(IMAGEM_CORPO_DO_PORTAL).toBe('/painel/universo/corpo-portal.webp');
+    const arquivo = path.resolve(__dirname, '../../public', IMAGEM_CORPO_DO_PORTAL.slice(1));
+    expect(fs.existsSync(arquivo)).toBe(true);
+    const bytes = fs.readFileSync(arquivo);
+    expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
+    expect(bytes.subarray(8, 16).toString('ascii')).toBe('WEBPVP8X');
+    expect((bytes[20]! & 0x10) !== 0).toBe(true); // bit de alfa do cabeçalho VP8X
+    const fonte = fs.readFileSync(path.resolve(__dirname, '../../features/universo/Universo.tsx'), 'utf8');
+    expect(fonte).toContain('imagem: IMAGEM_CORPO_DO_PORTAL');
+  });
+});
+
+describe('zumbido da aproximação (lib/sons)', () => {
+  it('desliga abaixo de 0,05 e cresce com o progresso', async () => {
+    const { parametrosDoZumbido } = await import('../../lib/sons');
+    expect(parametrosDoZumbido(0.04, 0.07).ganho).toBe(0);
+    const a = parametrosDoZumbido(0.3, 0.07);
+    const b = parametrosDoZumbido(0.9, 0.07);
+    expect(a.ganho).toBeGreaterThan(0);
+    expect(b.freq).toBeGreaterThan(a.freq);
+    expect(b.ganho).toBeGreaterThan(a.ganho);
+    expect(parametrosDoZumbido(5, 0.07).freq).toBe(parametrosDoZumbido(1, 0.07).freq);
   });
 });

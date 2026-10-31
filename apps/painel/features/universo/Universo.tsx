@@ -92,6 +92,7 @@ interface Viagem {
 const IDS: IdDoAmbiente[] = ['galaxia', 'spider', 'comercial'];
 /** O shell (HUD e dobra) conhece só galáxia, mapa e universo: a carta comercial viaja com a luz e o som do Universo. */
 const idNoShell = (id: IdDoAmbiente): AmbienteId => (id === 'comercial' ? 'universo' : id);
+export const IMAGEM_CORPO_DO_PORTAL = '/painel/universo/corpo-portal.webp';
 const ESPERA_MAXIMA_DO_DESTINO = 4000;
 const LIMITE_DO_VOO_PARA_O_PORTAL = 3200;
 
@@ -152,7 +153,7 @@ export function Universo({ frota, comercial = null, spider, aoFalarCom, ambiente
     pausaAte: 0,
     portais,
     forcar: null as { portalId: string; ate: number } | null,
-    aprox: { id: '', q: -1 },
+    aprox: { id: '', q: -1, portal: undefined as Portal | undefined },
     focoPendente: focoInicial,
     reduzido,
   });
@@ -205,7 +206,16 @@ export function Universo({ frota, comercial = null, spider, aoFalarCom, ambiente
       para: idNoShell(para),
       foco: portal?.id ?? null,
       rota: window.location.pathname + window.location.search,
-      corpo: origemTela && portal ? { x: origemTela.x + dx, y: origemTela.y + dy, r: Math.max(10, hDe?.corpo(lado(portal, de).chave)?.raio ?? 18), cor } : undefined,
+      corpo:
+        origemTela && portal
+          ? {
+              x: origemTela.x + dx,
+              y: origemTela.y + dy,
+              r: Math.max(10, hDe?.corpo(lado(portal, de).chave)?.raio ?? 18),
+              cor,
+              imagem: IMAGEM_CORPO_DO_PORTAL,
+            }
+          : undefined,
       trocar: () =>
         new Promise<() => void>((pronto) => {
           const decidir = () => pronto(v.pronta ? () => cortarPara(v) : () => undefined);
@@ -238,7 +248,7 @@ export function Universo({ frota, comercial = null, spider, aoFalarCom, ambiente
       }
       palcoRef.current?.style.setProperty('--aproximacao', '0');
       palcoRef.current?.style.setProperty('--viagem', '0');
-      n.aprox = { id: '', q: -1 };
+      n.aprox = { id: '', q: -1, portal: undefined };
       n.ativo = v.para;
       n.origem = v.direcao === 'entrar' ? v.portal : null;
       n.viagem = null;
@@ -378,9 +388,12 @@ export function Universo({ frota, comercial = null, spider, aoFalarCom, ambiente
       const q = ap ? Math.round(ap.progresso * 20) : -1;
       const id = ap?.portal.id ?? '';
       if (id !== n.aprox.id || q !== n.aprox.q) {
-        n.aprox = { id, q };
+        const anterior = n.aprox.portal;
+        n.aprox = { id, q, portal: ap?.portal };
         setAproximando(ap ? { portal: ap.portal, progresso: ap.progresso } : null);
         if (ap) dispararEvento<DetalheDaAproximacao>(EVENTO_DE_APROXIMACAO, { portal: ap.portal, de: n.ativo, progresso: ap.progresso });
+        // o portal saiu de perto: avisa com progresso 0 para o zumbido e o glifo do HUD se apagarem
+        else if (anterior) dispararEvento<DetalheDaAproximacao>(EVENTO_DE_APROXIMACAO, { portal: anterior, de: n.ativo, progresso: 0 });
       }
     };
     raf = requestAnimationFrame(quadro);

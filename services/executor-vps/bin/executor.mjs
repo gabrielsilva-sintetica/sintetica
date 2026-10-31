@@ -36,7 +36,7 @@ if (cmd === 'status') {
     });
   }
   log(`executor no ar: ${cfg.paralelo} vagas, agentes ${cfg.agentes.join(',')}, API ${cfg.apiUrl}`);
-  const relato = criarRelato(cfg);
+  const relato = criarRelato(cfg, fetch, { log });
   log(`relato na frota: ${relato.ligado ? 'ligado' : 'desligado (faltam A2A_SUPABASE_URL e A2A_SUPABASE_KEY)'}`);
   await rodarLaco(cfg, { ...criarApi(cfg), relatar: relato.relatar }, { parar, uma: cmd === 'uma' });
 } else {

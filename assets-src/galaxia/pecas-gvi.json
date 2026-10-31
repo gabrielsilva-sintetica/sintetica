@@ -1,0 +1,2821 @@
+{
+ "descricao": "Fila de peças 4K da galáxia viva (GVI, frente 4). Uma peça por item; a ferramenta scripts/pecas/fabrica.py atualiza estado e saídas aqui. Etapas e originais em FABRICA_PASTA (VPS: ~/.sintetica/fabrica; cópia local em C:/dev/_painel_assets_originais/gvi).",
+ "contrato": "docs/integracoes/niveis-de-detalhe.md (frente motor-lod); até sair, formato gvi-provisorio-1: <id>/<z>/<x>_<y>.webp, ladrilho 512, manifesto.json",
+ "pecas": [
+  {
+   "id": "estacao-k2con-parcerias",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "cliente": "k2con",
+   "projeto": "Sistema de Parcerias",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Orbital station of one software project of a client, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a partnership hub station: one round armored core with a glowing violet heart, four long docking arms of different shapes reaching out to four distinct partner pods (a tall beacon pod for ambassadors, a small scout pod for referrers, a wide cargo pod for commercial partners, a twin pod for co-sellers), teal light threads running from each pod back to the core, tiny shuttles docked at two arms."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Gabriel, 31/10: o Sistema de Parcerias não apareceu no planeta da K2CON. Portal apps/parceiros; núcleo + quatro tipos de parceiro (contexto/projetos/k2con.md). | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "a62b4c01-edb3-4fff-9b6a-afc3ea82b972",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/a62b4c01-edb3-4fff-9b6a-afc3ea82b972/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "b7b3eab6-4614-44de-b36e-4540bd455629",
+    "81222104-d07e-47a9-a3cf-07671b614b76",
+    "6ec4c5e8-9ff4-4f33-a8c4-25b627618974",
+    "cdf86de6-b740-42a4-984e-a5720b477659",
+    "05f10fec-6e66-498a-8b52-ef67dc7e07ee",
+    "f08e3be4-c1c6-4fbf-8523-09a7a7f48055",
+    "4e711143-b3f9-4ace-80a6-eff0bd26cf7a",
+    "60433bbe-e9aa-428b-80a3-4dd6d240bf03",
+    "439c42d2-59ee-4fa6-9845-b7447bf6e97b"
+   ],
+   "corpo": "secoes/k2con--sistema-de-parcerias"
+  },
+  {
+   "id": "estacao-iocus-admin",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "cliente": "iocus",
+   "projeto": "Admin",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Orbital station of one software project of a client, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a command deck station: a wide flat octagonal deck with a raised control tower, a large holographic floor plan of event halls glowing teal above the deck (rooms, tables and aisles drawn as light lines), rows of small lit console windows, two docking arms with small ships."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Admin do IOCUS (a Distilla reconstruiu a Planta dos salões, PR #240). Gabriel quer ver Admin, WebApp e Site dentro do IOCUS. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "882eb128-d3f9-4544-83a4-6ff7edc44c00",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/882eb128-d3f9-4544-83a4-6ff7edc44c00/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "5f68eedb-be71-4c67-a343-bba23719b9e6",
+    "f106159c-4e66-42f8-8d04-fd1c7c956750",
+    "9e180c6b-5a66-412d-858a-7530f1caefba",
+    "bf2ca11f-92cd-459a-9520-0f5d013fe49f",
+    "58d759ee-4392-4136-bf2d-9e0ce91e334a",
+    "55766568-a2ed-496f-b10b-21bf55d44449",
+    "383333a6-0ce1-4148-bf7a-13ebfd970cb9",
+    "3d082f2e-9661-480e-a6e2-4a79064fcbf7",
+    "ba9d223a-d614-4824-825f-f8540db60192"
+   ],
+   "corpo": "secoes/iocus--admin"
+  },
+  {
+   "id": "estacao-iocus-webapp",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "cliente": "iocus",
+   "projeto": "WebApp / App",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Orbital station of one software project of a client, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a visitor-gateway station: a ring-shaped habitat with a bright gate in the center through which small visitor shuttles pass, glowing wristband-like bands circling the ring, several small domes on the ring holding play areas lit warm violet."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "WebApp/App do IOCUS: o visitante entra pelo portão de pulseira (parque indoor). | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "40767a35-76e4-4fe4-a14d-b0c1e6e21aa6",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/40767a35-76e4-4fe4-a14d-b0c1e6e21aa6/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "331269d4-8a70-4d3d-9a78-bf6d3d824d61",
+    "4f9cb0d9-822c-4f1e-96c7-8dae32fd8cf3",
+    "0d36bd2d-f3d7-4cbb-bec0-627057db7011",
+    "6ed734f3-36b9-41f1-b52c-dd85a73a3f71",
+    "eb1d0725-5ab9-4e51-9305-e9b364c91c01",
+    "abda299e-49dd-4f61-8e0b-fb19c48244fa",
+    "7e01fbd3-b5ca-4696-8185-d519c8938ba0",
+    "40edc026-5005-4a04-8f61-fc24e45caf9d",
+    "a483fc4d-865e-417d-a614-e80998777b75"
+   ],
+   "corpo": "secoes/iocus--app"
+  },
+  {
+   "id": "estacao-iocus-site",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "cliente": "iocus",
+   "projeto": "Site",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Orbital station of one software project of a client, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a showcase-beacon station: a tall glass-and-graphite showcase prism with an illuminated dome inside (an indoor park in miniature), a broadcast antenna above, a small arrival platform below with two shuttles."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Site do IOCUS: a vitrine pública do parque. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "ab345fe7-6546-48c7-b36a-cdb63d2ba213",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/ab345fe7-6546-48c7-b36a-cdb63d2ba213/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "bf0c41b2-f787-4d53-81db-0e08d43af825",
+    "b1500600-2d00-4f2c-8d31-abcc0414e7c5",
+    "60ac54d0-4436-4258-9ab6-8613713246e3",
+    "a1c241ef-5156-4945-b09d-8c313090edc7",
+    "45dfb058-08d5-4dd6-8572-ef763243f252",
+    "63b759f0-d8f0-49a6-bd76-a8a020d0555b",
+    "fe5688c1-7afe-4e80-92a5-f38e1d73fb6a",
+    "4f53b3d2-3c40-46f8-a39c-203a2f925f37",
+    "a943234f-6174-41a0-93dc-540c8ac19726"
+   ],
+   "corpo": "secoes/iocus--site"
+  },
+  {
+   "id": "estacao-k2con-social-selling",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "cliente": "k2con",
+   "projeto": "Social Selling",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Orbital station of one software project of a client, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a broadcast-and-conversation station: a slim tower with three stacked rings of small antenna dishes pointing outward in all directions, lit message pods orbiting the rings on rails, one large dish on top, faint teal signal arcs leaving the dishes."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Social Selling da K2CON: vender pela conversa nas redes; antenas e mensagens em órbita. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "7013c967-298b-4612-ad01-d6a5ff863ff4",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/7013c967-298b-4612-ad01-d6a5ff863ff4/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "1992470f-2385-4c7b-bcf2-9eb36dd9f023",
+    "85a9d039-a4a4-4040-9955-2220e620f26e",
+    "e8285f25-c1e4-447f-8c1c-577f8accd2cd",
+    "ec6bec12-c4a2-433e-a692-b66218392dfa",
+    "fbbeb2cd-12c3-4b9b-92c2-0581281e2b14",
+    "71aef113-4106-4f7c-88dc-2cbcb23eeabd",
+    "fdd9aae7-47b8-4ff3-905a-b9f2b8572d44",
+    "96e12791-7d24-497c-973c-084ae5aa4201",
+    "a7b3c024-3167-4cea-8576-4cf2e5e2aca0"
+   ],
+   "corpo": "secoes/k2con--social-selling"
+  },
+  {
+   "id": "estacao-k2con-lps",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "cliente": "k2con",
+   "projeto": "LPs",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Orbital station of one software project of a client, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a landing-pad station: a stack of five thin hexagonal landing decks of different sizes, each deck with lit runway lines and one docking beacon, small ships arriving at two decks, a central spine joining the decks."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Páginas de captação (LPs) da K2CON: cada LP é um pouso de visitante. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "8cadd673-7160-4ea8-89dd-af21d4bdd0e5",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/8cadd673-7160-4ea8-89dd-af21d4bdd0e5/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "833e244a-04b5-44ba-bfac-b021a5c77ad9",
+    "819afde4-041f-4e3c-b3d2-fcc349cd52ad",
+    "b2959e32-addc-4d79-9af8-2a9e2cf9463b",
+    "908d6632-d32f-4a6e-a538-6e8c1996837c",
+    "ec02ccd6-cec6-4910-bc93-a07b1f60f2d6",
+    "ead550e9-85a2-47e5-98b9-e1ada6b3b6df",
+    "fd92698b-899d-490b-a06a-b2a18ac2f76e",
+    "ed9e5a87-2d88-4dcf-bce0-c0f57774eb64",
+    "dfcb18a8-5e97-413d-9bd5-444541e53978"
+   ],
+   "corpo": "secoes/k2con--landing-pages"
+  },
+  {
+   "id": "estacao-k2con-marketing",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "cliente": "k2con",
+   "projeto": "Marketing",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Orbital station of one software project of a client, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a signal-lighthouse station: a tall spire with a violet lens at the top casting a wide soft beam, solar sails unfolded around the base, a ring of small amplifier pods."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Marketing da K2CON: o farol que chama atenção. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "8bf3a182-87e1-4448-9fd4-63e881d57a37",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/8bf3a182-87e1-4448-9fd4-63e881d57a37/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "571347ef-f484-40f2-8510-a9c733a9a641",
+    "d23cc40f-a68c-42c1-8a22-5fc2599762f6",
+    "88c1d0d0-823f-4c29-a6c8-cd393a47c4a6",
+    "949ac5e8-8292-4502-bdd4-9aa3612152d4",
+    "7db252c2-dfca-41a5-a094-5d0b02f18dfb",
+    "1c367955-2ffb-4812-b3fd-60cbceb97cc3",
+    "ec5946c1-6631-4af0-b361-51aa61281cdd",
+    "987ab881-e443-40ec-aac4-966a5c222350",
+    "a896a8f6-d5ae-4571-a265-b395d2d39cb6"
+   ],
+   "corpo": "secoes/k2con--marketing"
+  },
+  {
+   "id": "estacao-iocus-backend",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "cliente": "iocus",
+   "projeto": "Backend",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Orbital station of one software project of a client, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "an engine-room station: a dense cylindrical block of server stacks and heat radiator fins, glowing teal data conduits running into it from three sides, a small reactor core visible through an open hatch."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Backend do IOCUS: a casa de máquinas que serve o Admin, o App e o Site. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "d4d9fba5-01e2-42f1-908f-351325f0bd58",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/d4d9fba5-01e2-42f1-908f-351325f0bd58/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "12d0e4dd-8246-49c2-8978-382565327a4e",
+    "362aa535-b0d3-410c-9818-c356f8b8ab58",
+    "a6ef4f51-788f-483f-b71e-8567316d8ce5",
+    "b503aad6-8832-41ac-82b2-0aeda17c2069",
+    "9444c788-351e-42a5-9610-ba79b4a5d030",
+    "882483fc-61f7-4c20-8605-93a0833288d2",
+    "202f1e9c-8b6e-4aa1-9b7a-94d45c776fa5",
+    "90d36c69-05f5-4a63-8d5b-9dae274c8d23",
+    "094038d6-b874-495f-bcb5-4804456f3cec"
+   ],
+   "corpo": "secoes/iocus--backend"
+  },
+  {
+   "id": "estacao-iocus-nfc",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "cliente": "iocus",
+   "projeto": "NFC / pulseiras",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Orbital station of one software project of a client, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a reader-ring station: a thin ring of many small reader nodes around a glowing violet core shaped like a wristband chip, short pulses of teal light jumping between the nodes."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "NFC do IOCUS: as pulseiras e os leitores. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "41dbb477-8a87-4e52-aabe-067c3286d1f3",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/41dbb477-8a87-4e52-aabe-067c3286d1f3/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "f7b3b1f2-eace-4b0b-a370-61fc9e840b59",
+    "e683335d-13a5-48a2-a01a-668a5b998b56",
+    "bd8638f7-abd1-4a5a-9e95-760e7e9a8331",
+    "1c4854ef-94be-4f9a-8c02-da5798cae771",
+    "bc8233d0-8960-4ea5-bac6-f281c6aae508",
+    "5ba2f5dc-c53a-40f7-98a1-986d93bbad48",
+    "c10a1072-ca50-488d-a48d-3cf9209b1f04",
+    "c871ca52-efd5-4709-ae96-848ba7750e29",
+    "c6885133-10c6-4bbd-b1f7-b037f4b26c3a"
+   ],
+   "corpo": "secoes/iocus--nfc-agent"
+  },
+  {
+   "id": "nave-distilla-pintar",
+   "elemento": "acao",
+   "familia": "nave",
+   "prioridade": 2,
+   "cliente": "distilla",
+   "projeto": "ação: pintar",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Work ship of the Distilla front-end agent seen in a living galaxy of AI agents, caught at work.",
+    "sujeito": "a painter drone of a front-end agent: a compact ship with two articulated arms ending in wide spray nozzles that emit a soft fan of violet and teal light paint, a small paint reservoir tank on the back."
+   },
+   "gerador": "gemini",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Narrativa agentes-em-acao: a Distilla pinta o projeto quando mexe no visual.",
+   "gerador_vista": "gemini-web (Worker do navegador, Flash)",
+   "vista": {
+    "lado": 1024,
+    "gerador": "gemini",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/nave-distilla-pintar.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "2e9d9c36-5888-412b-8792-c0d4b58f3682",
+    "f8bfea09-a76d-4da7-be27-c1d6ad29b075",
+    "a8f6a279-96c0-4200-be81-f984506cac7e",
+    "b8dd24d8-91dd-4d42-8d17-ece6da9758e5",
+    "4c0a9dbf-619c-4980-ad27-48e78ba9e7c1"
+   ],
+   "corpo": "pecas/nave-distilla-pintar",
+   "detalhe": {
+    "gerador": "gpt",
+    "feitos": 4,
+    "pedidos": 9
+   }
+  },
+  {
+   "id": "nave-distilla-reconstruir",
+   "elemento": "acao",
+   "familia": "nave",
+   "prioridade": 2,
+   "cliente": "distilla",
+   "projeto": "ação: reconstruir",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Work ship of the Distilla front-end agent seen in a living galaxy of AI agents, caught at work.",
+    "sujeito": "a builder ship: a sturdy ship with four robotic crane arms holding a glowing new hull panel in place, a welding spark at one arm, an open cargo bay with stacked panels."
+   },
+   "gerador": "gemini",
+   "gerador_detalhe": "gpt",
+   "estado": "publicada",
+   "porque": "A Distilla reconstrói (refatora) uma seção: naves de obra seguram painéis novos.",
+   "gerador_vista": "gemini-web (Worker do navegador, Flash)",
+   "vista": {
+    "lado": 1024,
+    "gerador": "gemini",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/nave-distilla-reconstruir.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "51a5d977-b862-4477-9ad9-9d868ebe31e8",
+    "0b6e6cf4-3e94-440b-9b7b-bdeb439755b1",
+    "d307d73b-6b37-4edb-a3fe-8425bd720e4a",
+    "57ac4abf-ab11-4dac-9a93-8032f865dc92",
+    "8269f84f-9134-4467-b4d8-4a8d4ccdedeb",
+    "706bae42-fcfc-4d21-a81c-73e1fb6126de",
+    "6dcf1123-7802-468c-858a-45eaa0582502",
+    "4a879270-1cc5-4edf-baee-952dc6fb52d0",
+    "a1ab2a1b-b6bc-465c-8034-281f8750145e"
+   ],
+   "corpo": "pecas/nave-distilla-reconstruir",
+   "detalhe": {
+    "gerador": "gpt",
+    "feitos": 9,
+    "pedidos": 9
+   },
+   "mescla": {
+    "usados": 9,
+    "recusados": [],
+    "corte": 8.0
+   },
+   "alfa": "misto",
+   "versao": "2026-10-31g",
+   "piramide": {
+    "zMax": 3,
+    "alfa": true
+   },
+   "publicada": "galaxia-lod/pecas/nave-distilla-reconstruir/2026-10-31g",
+   "versoes_publicadas": [
+    "2026-10-31f",
+    "2026-10-31g"
+   ]
+  },
+  {
+   "id": "andaime-orbital",
+   "elemento": "acao",
+   "familia": "estacao",
+   "prioridade": 2,
+   "cliente": "distilla",
+   "projeto": "ação: andaime",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Temporary construction scaffold that wraps a station of a living galaxy of AI agents during work.",
+    "sujeito": "an orbital scaffold: a modular cube-lattice frame of thin graphite struts with small work-light nodes at the joints, a few walkway plates, two hanging cable spools, empty in the middle to wrap around a station."
+   },
+   "gerador": "gemini",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Andaime em volta da estação enquanto a execução roda; some quando ela acaba.",
+   "gerador_vista": "gemini-web (Worker do navegador, Flash)",
+   "vista": {
+    "lado": 1024,
+    "gerador": "gemini",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/andaime-orbital.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "d989b187-d692-4eaa-95aa-6f04384ed26c",
+    "db7c5ba8-61c4-4905-b061-f33a0a73d1b3",
+    "de09ec24-f2de-408b-a9c2-00dd2fd77c6b",
+    "2f73ada1-833d-4d95-ba87-b135775ee707",
+    "be672f3e-affb-4f15-98e0-7e72a4803895",
+    "38781354-fc4b-404f-9544-474081534a3a",
+    "a13a1f3e-26ea-4573-a894-e47a83bb7d70",
+    "3fc96eaa-8afa-47b3-bd10-6a0ef891ab48",
+    "b973fe1f-f41e-4acb-b966-ab3d14aba12f"
+   ],
+   "corpo": "pecas/andaime-orbital"
+  },
+  {
+   "id": "feixe-de-trabalho",
+   "elemento": "acao",
+   "familia": "nave",
+   "prioridade": 2,
+   "cliente": "distilla",
+   "projeto": "ação: feixe",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Work beam effect used by agent ships in a living galaxy of AI agents.",
+    "sujeito": "a single straight work beam: a narrow teal-and-violet energy beam crossing the frame diagonally from lower left to upper right, a bright emitter flare at the lower left and a small splash of sparks at the upper right."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "O feixe liga a nave ao ponto da estação onde ela trabalha.",
+   "alfa": "luz",
+   "pedido_vista": "f16ee2b9-1ab8-4409-bf0a-2c808f8a7b03",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/f16ee2b9-1ab8-4409-bf0a-2c808f8a7b03/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "40eab907-d0ca-4cd2-ab6f-dab59171c107",
+    "119a438d-da0b-43f6-bdfc-f39dace152f1",
+    "139e7c32-7285-478a-9b86-728112a63a03",
+    "9adec294-1e30-4488-8ade-79c1716e684a",
+    "3c9c75ca-3ba3-4e38-9a5d-94ffd442d5c3",
+    "0cd3c216-25af-461f-a749-998773ee7f45",
+    "45edcc87-c0a4-4138-ad34-299ce479f40f",
+    "117b21d3-ed8f-45b1-a381-a60d65b6fbee",
+    "982c6f7a-5c7a-4beb-b70e-70a07a6ccb20"
+   ],
+   "corpo": "pecas/feixe-de-trabalho"
+  },
+  {
+   "id": "nave-gerente",
+   "elemento": "camada",
+   "familia": "nave",
+   "prioridade": 2,
+   "cliente": "frota",
+   "projeto": "camada: gerente",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Ship of the manager layer of a fleet of AI agents in a living galaxy.",
+    "sujeito": "a command cruiser of a manager agent: a long elegant ship with a raised bridge tower, a ring of small antenna fins, three hangar bays with tiny worker drones docked, a violet command light along the spine."
+   },
+   "gerador": "gemini",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Gerente reconhecível: maior, com ponte de comando e hangares de workers.",
+   "gerador_vista": "gemini-web (Worker do navegador, Flash)",
+   "vista": {
+    "lado": 1024,
+    "gerador": "gemini",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/nave-gerente.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 1
+   },
+   "pedidos_detalhe": [
+    "56d4f910-ca82-4966-b701-af393e30f685",
+    "2d427115-79eb-4429-bb2e-52bf7238fb4a",
+    "ea6e5d59-77dc-4b4a-b01e-0e166fa35612",
+    "22335ae5-1bed-4a88-ab89-2f8d28b8d831",
+    "d20853e3-2ac6-4875-8247-cd0ad683eda1",
+    "5f459d1a-d81c-4972-a67e-038747bbb8ec",
+    "060295ef-db0e-4a06-8b82-434a016e8422",
+    "0749f50e-9fec-4191-8b21-5ce6eb4c9719"
+   ],
+   "corpo": "pecas/nave-gerente"
+  },
+  {
+   "id": "nave-worker",
+   "elemento": "camada",
+   "familia": "nave",
+   "prioridade": 2,
+   "cliente": "frota",
+   "projeto": "camada: worker",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Ship of the worker layer of a fleet of AI agents in a living galaxy.",
+    "sujeito": "a small worker drone: a compact single-pod ship with two short tool arms, one teal work light and a small thruster, simple and sturdy."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Worker reconhecível: pequeno, com braços de ferramenta.",
+   "pedido_vista": "5d87cfec-ca2f-423d-83fc-397f627091cf",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/5d87cfec-ca2f-423d-83fc-397f627091cf/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "5e65b608-83b6-4bf8-a4a0-8a42359a08c2",
+    "c8764c1a-719a-4bbc-bbc1-31015b1b1448",
+    "7e6ebef6-38bc-445d-adb3-b229847b96c8",
+    "e7c2398d-eaff-4d18-84df-b5cc45b5feb1",
+    "2e298f7a-1dc2-4479-824b-37cd083c1d64",
+    "dc87f19b-9180-4fca-a6cb-347429fe6eb1",
+    "04b01e52-c26e-47c5-bbea-9e0ff2b6eab2",
+    "525da744-a954-4479-a9f5-f016e3c045f9",
+    "70c73b53-e339-487f-92be-0dc3a2218c0d"
+   ],
+   "corpo": "pecas/nave-worker"
+  },
+  {
+   "id": "industria-orbital",
+   "elemento": "camada",
+   "familia": "estacao",
+   "prioridade": 2,
+   "cliente": "frota",
+   "projeto": "camada: indústria",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Station of the industry layer of a fleet of AI agents in a living galaxy.",
+    "sujeito": "an orbital factory: a heavy industrial station with a molten-light foundry core, conveyor arms, stacked production bays and a docking yard where small ships load glowing finished parts."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Indústria reconhecível: fundição e esteiras, produz peças.",
+   "pedido_vista": "287636e2-cfb4-4c64-899d-e817719f5d97",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/287636e2-cfb4-4c64-899d-e817719f5d97/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "4ec66718-cfd3-4ec9-b7b1-a8794bb9c081",
+    "3b5bce27-17e3-4e09-9b80-feff8e9e4827",
+    "44e772cc-ac0f-4e0d-be0f-611d423c2207",
+    "784679cb-7f31-47c9-bca0-df5edca4a77d",
+    "46112771-badc-4381-9350-4a5d8b058c11",
+    "837df005-da04-41b4-be61-199ef708e61a",
+    "634be564-6e60-4bc1-aff5-67b9d0e30678",
+    "8e7340c1-9b03-4e31-9300-a296626f1e3b",
+    "a6b358cc-e364-48db-b7e8-818782b188c5"
+   ],
+   "corpo": "pecas/industria-orbital"
+  },
+  {
+   "id": "vm-modulo",
+   "elemento": "camada",
+   "familia": "estacao",
+   "prioridade": 2,
+   "cliente": "frota",
+   "projeto": "camada: VM",
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Module of the virtual-machine layer of a fleet of AI agents in a living galaxy.",
+    "sujeito": "a compute module: a rectangular server barge with rows of GPU radiator fins glowing faintly teal, a power ring at one end and a data mast at the other, small status lights along the sides."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "VM reconhecível (Colab, VPS): barcaça de computação com aletas de GPU.",
+   "pedido_vista": "bc5c3531-5a89-4838-91e0-261a65e4b6b0",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/oficina-gpt/saidas/bc5c3531-5a89-4838-91e0-261a65e4b6b0/imagem-1.png"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "c3ae3c68-41df-4bbb-ae6c-b8de5b4004f7",
+    "d99ed267-2bce-496e-b97c-db4020421546",
+    "b9dca9ab-ee44-4282-8464-308b3821d018",
+    "50c97bae-bd79-42ec-98ae-cd97100772c6",
+    "f0d9afda-b77f-4cc1-aabb-ad6fcdd7b05d",
+    "99652305-be05-463b-9a2b-c9a01518859c",
+    "f28b986b-c22d-46ab-8fa0-808a44cf4b29",
+    "fda9d606-8e5c-48ec-8b4a-80b0ac302d14",
+    "c111cc1b-eb4e-4696-b879-baff88384439"
+   ],
+   "corpo": "pecas/vm-modulo"
+  },
+  {
+   "id": "planeta-k2con",
+   "elemento": "piramide",
+   "familia": "superficie",
+   "prioridade": 3,
+   "cliente": null,
+   "projeto": null,
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-k2con piece of the fleet galaxy"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Pirâmide de corpo existente que hoje borra: planeta da K2CON borra no zoom",
+   "alfa": "silhueta",
+   "vista_de": "maior original disponível (C:/dev/_painel_assets_originais/galaxia ou public/painel/galaxia/hd)",
+   "corpo": "pecas/planeta-k2con",
+   "vista": {
+    "lado": 1254,
+    "gerador": "arquivo",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/planeta-k2con-gpt.webp"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "380e368f-8664-40e8-b6af-efa1ee54d4ff",
+    "7172fddf-eabb-4994-9710-704f4d639c7e",
+    "76c6732d-8015-4bb6-9ed6-92ae3b52aca0",
+    "0c323b8a-22a2-4785-b058-f557633b9b52",
+    "d92fb0e7-ba35-4500-8fb4-d0714e77cbd0",
+    "c4fba6c0-bd12-4621-93b1-0e1c0c802194",
+    "7cbd1674-729a-4f29-8d9e-ce857aa2ed8f",
+    "da0e0bf1-4e69-492a-9f78-de3188b9060e",
+    "86158549-5773-44ef-9c3c-6efffe25c0c2"
+   ]
+  },
+  {
+   "id": "planeta-iocus",
+   "elemento": "piramide",
+   "familia": "superficie",
+   "prioridade": 3,
+   "cliente": null,
+   "projeto": null,
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-iocus piece of the fleet galaxy"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Pirâmide de corpo existente que hoje borra: planeta do IOCUS borra no zoom",
+   "alfa": "silhueta",
+   "vista_de": "maior original disponível (C:/dev/_painel_assets_originais/galaxia ou public/painel/galaxia/hd)",
+   "corpo": "pecas/planeta-iocus",
+   "vista": {
+    "lado": 1254,
+    "gerador": "arquivo",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/planeta-iocus-gpt.webp"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "54e81c39-7f5c-4a25-a099-56d9160cefd8",
+    "93b21749-14ec-4289-9a95-e4afa140aa61",
+    "53481794-e526-4a59-94a5-2a12ac4a092d",
+    "3736f3ca-cd3d-4120-b65b-ab8398959c2c",
+    "e7955356-a447-4738-87d3-a7e830a38223",
+    "51dd0bec-0de6-414e-977e-b79640240d4d",
+    "b32bde3c-43ad-4fce-90c4-452425877ffb",
+    "f5422277-8c8d-4c8b-abb6-ea2fc1b176dd",
+    "56e77efc-5b98-4b4d-b9b4-1196a771970e"
+   ]
+  },
+  {
+   "id": "superficie-k2con",
+   "elemento": "piramide",
+   "familia": "superficie",
+   "prioridade": 3,
+   "cliente": null,
+   "projeto": null,
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing superficie-k2con piece of the fleet galaxy"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Pirâmide de corpo existente que hoje borra: superfície que abre no zoom do planeta K2CON",
+   "alfa": "nenhum",
+   "vista_de": "maior original disponível (C:/dev/_painel_assets_originais/galaxia ou public/painel/galaxia/hd)",
+   "corpo": "superficies/k2con",
+   "vista": {
+    "lado": 2048,
+    "gerador": "arquivo",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/superficie-k2con.jpg"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "97a5f76b-46a6-4f6d-9667-b82a2645f7db",
+    "836dda2f-8bd1-43fb-96ab-494ec185e49b",
+    "5ee3687f-0177-4cb0-8e6d-10e3c33d5ae2",
+    "f4a63363-0c9e-4547-8aa5-3b6fa4edc73c",
+    "b279f2f4-966f-4247-842f-a57122ca0e51",
+    "a35a72df-ffb5-440a-9d8e-f0d4e9324361",
+    "c12ca414-9fe2-4328-8fc7-22d311cba938",
+    "a4001ca6-3a18-4ab5-8c9e-0b36eea668a3",
+    "f631cd7b-180e-4ad0-bc81-edb684f46774"
+   ]
+  },
+  {
+   "id": "superficie-iocus",
+   "elemento": "piramide",
+   "familia": "superficie",
+   "prioridade": 3,
+   "cliente": null,
+   "projeto": null,
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing superficie-iocus piece of the fleet galaxy"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Pirâmide de corpo existente que hoje borra: superfície que abre no zoom do planeta IOCUS",
+   "alfa": "nenhum",
+   "vista_de": "maior original disponível (C:/dev/_painel_assets_originais/galaxia ou public/painel/galaxia/hd)",
+   "corpo": "superficies/iocus",
+   "vista": {
+    "lado": 2048,
+    "gerador": "arquivo",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/superficie-iocus.jpg"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "1e247659-41f1-495f-8447-ba48e32915b0",
+    "1f9433d2-1aa6-4980-b9d4-1b447aff6a4e",
+    "7692e9d0-3384-46b9-b2f8-23f8379ad11d",
+    "134f31e8-2e18-44c1-8115-5c77d175ddb4",
+    "2d5d616d-4d25-4932-a211-a03fa662dcbc",
+    "4fb0beac-efd9-4b09-8eaa-6b13ec5f25e0",
+    "a9ed8c7f-c9de-47a7-9cb3-afa4de81fd35",
+    "6e961ad6-6057-46e2-bb17-d04e6588dd8b",
+    "e1a57415-e329-48ea-a9e5-452037099e40"
+   ]
+  },
+  {
+   "id": "estacao-vega",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "cliente": null,
+   "projeto": null,
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao-vega piece of the fleet galaxy"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Pirâmide de corpo existente que hoje borra: sede: estação do Vega",
+   "alfa": "misto",
+   "vista_de": "maior original disponível (C:/dev/_painel_assets_originais/galaxia ou public/painel/galaxia/hd)",
+   "corpo": "pecas/estacao-vega",
+   "vista": {
+    "lado": 1254,
+    "gerador": "arquivo",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/estacao-vega-gpt.webp"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "9e0e448b-99a8-4075-8a79-7b1f2786e1d2",
+    "e00c0504-6795-42c9-9f6e-f48c9df9c933",
+    "3dce71ef-76b7-4893-a365-ab0009cbcf1a",
+    "17224809-6f11-4d6f-a395-45b7c80044b3",
+    "bc0ac8d7-84c0-4abd-b0e6-6426587663e8",
+    "723012b9-f164-4a7e-a8fc-c40683f5c28e",
+    "d9fce918-18d4-4bac-9e75-605bf10b45d1",
+    "9b49d13e-5b72-4bcf-898c-03729bd07376",
+    "8c0cc7cc-aa0f-4fca-805e-3778108b731c"
+   ]
+  },
+  {
+   "id": "estacao-spider",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "cliente": null,
+   "projeto": null,
+   "niveis": "0-3 (512 a 4096, ladrilho 512)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao-spider piece of the fleet galaxy"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Pirâmide de corpo existente que hoje borra: sede: estação do Spider",
+   "alfa": "misto",
+   "vista_de": "maior original disponível (C:/dev/_painel_assets_originais/galaxia ou public/painel/galaxia/hd)",
+   "vista": {
+    "lado": 2048,
+    "gerador": "arquivo",
+    "origem": "/home/sintetica/.sintetica/fabrica/spider-estacao-gemini.jpg"
+   },
+   "corpo": "pecas/estacao-spider",
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "90cd793a-d18b-4d87-b5a2-f277a12137da",
+    "17065f4a-c781-4174-8a39-d42d2d6916c0",
+    "1ab6aca8-2f4d-449b-9c91-ce9bb3c8f4a7",
+    "5666064a-c058-4265-ad5f-29a6c4d549ca",
+    "14255810-ca0a-4172-95e2-1cc835a04a2a",
+    "8dfb0454-6b84-4e89-98cc-c82e2ce75c86",
+    "deb443cc-96fa-4c45-b6fa-966c09e0778d",
+    "9d144c16-5c1f-4b6d-8c11-7d91ab217d93",
+    "fd43f62c-23a5-4266-a55c-819179b2e05d"
+   ]
+  },
+  {
+   "id": "sede-sintetica",
+   "corpo": "pecas/sede-sintetica",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "cliente": null,
+   "projeto": null,
+   "niveis": null,
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing headquarters station of Sintetica, with the Sintetica monogram in the core"
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Sede: borra no zoom (1024 px no catálogo)",
+   "pedido_por": "fabrica-de-pecas",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/sede-sintetica-gpt.webp"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "3f9a0f89-3e2c-4de9-98c8-54ea55e40987",
+    "07771d6b-bf3c-4dee-afb0-10502ad75b9c",
+    "2a69b36d-4eec-45ef-9537-cc1ffc24fbc7",
+    "ae662abd-676d-4746-ab2f-e62ad98905ec",
+    "e7bcb32e-09cc-4f9d-8c65-470c2c2508db",
+    "3c9b34c0-5aed-4c2c-ba56-9d1a73110c22",
+    "ef36fdd4-b9ba-4f0f-bbd9-909908a4b76b",
+    "c2ccd13b-a27e-429a-b2ea-47b7e7bd5493",
+    "99b9d898-f463-4b14-a9f0-e715506d0fc2"
+   ]
+  },
+  {
+   "id": "estacao-aprendizado-frontend",
+   "corpo": "pecas/estacao-aprendizado-frontend",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "cliente": null,
+   "projeto": null,
+   "niveis": null,
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing Distilla station: a funnel-shaped distillery with a drop of light"
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "detalhe-na-fila",
+   "porque": "Especialista Distilla: estação de 768 px no catálogo, borra no zoom",
+   "pedido_por": "fabrica-de-pecas",
+   "vista": {
+    "lado": 1254,
+    "gerador": "gpt",
+    "origem": "/home/sintetica/.sintetica/fabrica/entrada/estacao-aprendizado-frontend-gpt.webp"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "lanczos"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "pedidos_detalhe": [
+    "68dd9223-a643-41e7-ae8d-c2e07a302a28",
+    "10411755-33e1-4e4b-b5aa-55791c336434",
+    "a855e5a4-99cd-47e0-8970-b409d7505c7f",
+    "4c9723fe-a55f-44ae-ae3b-0de2bbcfe9ef",
+    "09f5f163-02a5-4241-a653-6e8d3c0e8bb2",
+    "67faf958-d41e-40c2-abac-09a0731cf8a6",
+    "45059805-6d57-4dc4-9864-aad57a078865",
+    "f6f48961-0676-4328-b64e-807524529474",
+    "af76cd08-b0e8-462d-ad84-3bb4c7cb8508"
+   ]
+  },
+  {
+   "id": "acao-andaime",
+   "corpo": "pecas/acao-andaime",
+   "elemento": "acao",
+   "familia": "estacao",
+   "prioridade": 2,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Game piece for a living space-strategy galaxy of AI agents, the action of an agent working over a planet.",
+    "sujeito": "a three-storey square orbital construction scaffold of light metal trusses with glowing amber joints, open in the middle, standing over a planet surface patch.",
+    "tratamento": "clean crisp 3D, light brushed metal struts #d9d6e3, joints glowing amber #fdba74, dark violet accents #2a1f3d, no other hues"
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "vista-na-fila",
+   "porque": "Frente 3: andaime de obra sobre a seção (AcaoNaSecao).",
+   "pedido_vista": "eedfeace-40e7-40b1-b86d-327bbbf5f8f0"
+  },
+  {
+   "id": "acao-drone-de-pintura",
+   "corpo": "pecas/acao-drone-de-pintura",
+   "elemento": "acao",
+   "familia": "nave",
+   "prioridade": 2,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Game piece for a living space-strategy galaxy of AI agents, the action of an agent working over a planet.",
+    "sujeito": "a small brush-ship of the Distilla agent that paints surfaces: a drop-shaped pink-lilac glass hull with an emitter nozzle at the front and two tanks of glowing paint.",
+    "tratamento": "clean crisp 3D, pink-lilac glass #f0abfc, violet #7c3aed, graphite frame #2a2833, nozzle glowing pink, no other hues",
+    "evitar": "smoke, beam leaving the frame, stars, planet, visible sun, frame, border"
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "vista-na-fila",
+   "porque": "Frente 3: nave-pincel da Distilla.",
+   "pedido_vista": "46f938c9-c975-4239-add6-69f3e604b226"
+  },
+  {
+   "id": "acao-feixe-de-pintura",
+   "corpo": "pecas/acao-feixe-de-pintura",
+   "elemento": "acao",
+   "familia": "nave",
+   "prioridade": 2,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Game piece for a living space-strategy galaxy of AI agents, the action of an agent working over a planet.",
+    "sujeito": "a painting beam effect: a thin pink cone coming out of a small nozzle at the top and opening downward into a glowing mist of paint particles and splashes.",
+    "composicao": "vertical, nozzle at the top center, mist at the bottom, fills 80% of the frame, pure black background #000000, nothing cut by the edges",
+    "luz": "additive glow, bright core, soft edges",
+    "tratamento": "clean VFX, pink #f0abfc and lilac #c084fc, no other hues",
+    "registro": "clean game VFX sprite",
+    "evitar": "ship, ground, solid dark shape, stars, frame, border"
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "nenhum",
+   "alfa": "luz",
+   "estado": "vista-na-fila",
+   "porque": "Frente 3: feixe de pintura (mistura screen).",
+   "pedido_vista": "893a6a1a-f06c-4f9c-b86f-6e2b00335bc6"
+  },
+  {
+   "id": "acao-faiscas-de-fundicao",
+   "corpo": "pecas/acao-faiscas-de-fundicao",
+   "elemento": "acao",
+   "familia": "nave",
+   "prioridade": 2,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Game piece for a living space-strategy galaxy of AI agents, the action of an agent working over a planet.",
+    "sujeito": "a burst of sparks and molten metal from a landed foundry: an orange fan of sparks with glowing incandescent drops spreading downward.",
+    "composicao": "seen from above, fan opening downward from the top center, fills 80% of the frame, pure black background #000000, nothing cut by the edges",
+    "luz": "additive orange glow",
+    "tratamento": "clean crisp VFX, orange #fdba74 and white-hot #fff4e0, no other hues",
+    "registro": "clean game VFX sprite",
+    "evitar": "heavy grey smoke, ground, stars, frame, border"
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "nenhum",
+   "alfa": "luz",
+   "estado": "vista-na-fila",
+   "porque": "Frente 3: faíscas da fundição pousada.",
+   "pedido_vista": "5863e520-3af3-442a-abe1-f634a7e44273"
+  },
+  {
+   "id": "acao-guindaste-de-estaleiro",
+   "corpo": "pecas/acao-guindaste-de-estaleiro",
+   "elemento": "acao",
+   "familia": "estacao",
+   "prioridade": 2,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Game piece for a living space-strategy galaxy of AI agents, the action of an agent working over a planet.",
+    "sujeito": "the crane arm of a landed orbital shipyard: an articulated light-metal arm with a cable and hook and an amber light at the tip, base at center-left, arm reaching to the right.",
+    "tratamento": "clean crisp 3D, light metal #d9d6e3, dark violet #2a1f3d, amber light #fdba74, no other hues",
+    "evitar": "hanging cargo, planet, stars, visible sun, frame, border"
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "vista-na-fila",
+   "porque": "Frente 3: guindaste do estaleiro pousado.",
+   "pedido_vista": "bb875882-75b2-4412-ae9e-cf9b4ac0c2ba"
+  },
+  {
+   "id": "acao-anel-de-obra",
+   "corpo": "pecas/acao-anel-de-obra",
+   "elemento": "acao",
+   "familia": "nave",
+   "prioridade": 2,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Game piece for a living space-strategy galaxy of AI agents, the action of an agent working over a planet.",
+    "sujeito": "a holographic construction ring on the ground of a planet: a perfectly circular segmented ring with site markings and a soft glow, thin and clean.",
+    "composicao": "straight top view, perfectly circular and centered, fills 85% of the frame, pure black background #000000",
+    "luz": "additive glow",
+    "tratamento": "clean hologram, neutral light tone #e8e6f0 so color can be tinted on top, no other hues",
+    "registro": "clean game UI hologram sprite",
+    "evitar": "numbers, arrows, tilted perspective, ground, stars, frame, border"
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "nenhum",
+   "alfa": "luz",
+   "estado": "vista-na-fila",
+   "porque": "Frente 3: anel de obra no chão da seção.",
+   "pedido_vista": "5936bca4-e428-445f-abc5-3bd90834191a"
+  },
+  {
+   "id": "estacao-iocus-admin-apk",
+   "corpo": "secoes/iocus--admin-apk",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Small orbital base of one software project of a client, landed on the surface of its planet, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a small hangar with an Android phone docked in it reading glowing wristbands, mint accent lights #7ee0b5."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Frente 2: Admin no Android do IOCUS (leitura de pulseiras). | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "4bc3a122-a998-4856-b3ce-6b222d9d28a1"
+  },
+  {
+   "id": "estacao-k2con-portal",
+   "corpo": "secoes/k2con--portal",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Small orbital base of one software project of a client, landed on the surface of its planet, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "an entrance gate base: a wide arched gate with a catalog of modules as lit bays around it, lilac accent lights #c9a7ff."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Frente 2: Portal K2CON. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "71a5b2ee-2761-421d-b84f-575312fd579a"
+  },
+  {
+   "id": "estacao-k2con-api",
+   "corpo": "secoes/k2con--k2con-api",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Small orbital base of one software project of a client, landed on the surface of its planet, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a compact data tower with stacked server rings and data conduits, coral accent lights #ff9f7a."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Frente 2: API K2CON. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "5d007504-1102-4a58-9572-a818597d9f33"
+  },
+  {
+   "id": "estacao-k2con-administrativo",
+   "corpo": "secoes/k2con--administrativo",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Small orbital base of one software project of a client, landed on the surface of its planet, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a construction site base: a circular platform with scaffolds and marked foundations, a few cranes, unfinished modules, grey-blue accent #b8c4d6."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Frente 2: Administrativo e financeiro da K2CON, frente ainda sem código (canteiro). | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "3275d18c-cd75-4be3-befb-1f1017d26c27"
+  },
+  {
+   "id": "estacao-aurea-plataforma",
+   "corpo": "secoes/aurea-custodia--plataforma",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Small orbital base of one software project of a client, landed on the surface of its planet, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a vault-market base for precious coins and metals: trading counters around a central round vault, small vault doors, discreet gold details, mint accent lights #7ee0b5."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Frente 2: plataforma da Áurea Custódia (custódia de numismática). | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "531c4c76-7574-41f7-8970-99417a10bca8"
+  },
+  {
+   "id": "estacao-aurea-admin",
+   "corpo": "secoes/aurea-custodia--admin",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Small orbital base of one software project of a client, landed on the surface of its planet, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a custody control room base: a low command dome with logistics bays and withdrawal docks, amber accent lights #f5c26b."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Frente 2: admin da Áurea Custódia. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "97ee88bb-7ff9-4827-8bce-c488491cc432"
+  },
+  {
+   "id": "estacao-aurea-estacao",
+   "corpo": "secoes/aurea-custodia--estacao",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Small orbital base of one software project of a client, landed on the surface of its planet, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "an analysis bench base: a precision workbench under a glass canopy with a camera arm over a single coin, yellow accent lights #ffe27a."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Frente 2: estação de análise de moedas da Áurea Custódia. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "1ce98fd5-1cef-4567-a764-9a4bbdde0623"
+  },
+  {
+   "id": "estacao-aurea-academy",
+   "corpo": "secoes/aurea-custodia--academy",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Small orbital base of one software project of a client, landed on the surface of its planet, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a small public auditorium and showcase base: a curved amphitheater roof and display windows, sky-blue accent lights #9fd3ff."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Frente 2: Academy da Áurea Custódia. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "dfa05766-c364-486d-83ce-317b6c4df758"
+  },
+  {
+   "id": "estacao-via-permuta-whatsapp",
+   "corpo": "secoes/via-permuta--agente-whatsapp",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Small orbital base of one software project of a client, landed on the surface of its planet, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a messaging antenna base of a barter network: a tall antenna with many small abstract speech-bubble pods orbiting it, no letters, yellow accent lights #ffe27a."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Frente 2: agente de WhatsApp da Via Permuta (~4.700 associados). | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "0cbd44dc-593d-485c-841d-68d5212c7812"
+  },
+  {
+   "id": "estacao-fensor-criativos",
+   "corpo": "secoes/fensor--criativos-e-trafego",
+   "elemento": "estacao-projeto",
+   "familia": "estacao",
+   "prioridade": 1,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Small orbital base of one software project of a client, landed on the surface of its planet, seen in a living galaxy of AI agents; its shape says what the project does.",
+    "sujeito": "a creative studio base: a ring of large blank display screens and funnel-shaped traffic intakes guiding streams of light into the studio, grey-blue accent #b8c4d6."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "estado": "substituida",
+   "porque": "Frente 2: criativos e tráfego da Fensor. | substituída pela estrutura no terreno (secao-*)",
+   "pedido_vista": "9d2e25ad-ff82-4981-89e2-ff981cb1f59e"
+  },
+  {
+   "id": "estacao",
+   "corpo": "pecas/estacao",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "publicada",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/estacao.webp",
+   "vista": {
+    "lado": 768,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/estacao.webp"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "real-esrgan-x4plus"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "detalhe": {
+    "gerador": "nenhum",
+    "feitos": 0,
+    "pedidos": 9
+   },
+   "mescla": {
+    "usados": 0,
+    "recusados": [],
+    "corte": 8.0
+   },
+   "alfa": "original",
+   "versao": "2026-10-31f",
+   "piramide": {
+    "zMax": 3,
+    "alfa": true
+   },
+   "publicada": "galaxia-lod/pecas/estacao/2026-10-31f",
+   "versoes_publicadas": [
+    "2026-10-31f"
+   ]
+  },
+  {
+   "id": "estacao-de-batalha",
+   "corpo": "pecas/estacao-de-batalha",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao-de-batalha piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "publicada",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/estacao-de-batalha.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/estacao-de-batalha.webp"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "real-esrgan-x4plus"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "detalhe": {
+    "gerador": "nenhum",
+    "feitos": 0,
+    "pedidos": 9
+   },
+   "mescla": {
+    "usados": 0,
+    "recusados": [],
+    "corte": 8.0
+   },
+   "alfa": "original",
+   "versao": "2026-10-31f",
+   "piramide": {
+    "zMax": 3,
+    "alfa": true
+   },
+   "publicada": "galaxia-lod/pecas/estacao-de-batalha/2026-10-31f",
+   "versoes_publicadas": [
+    "2026-10-31f"
+   ]
+  },
+  {
+   "id": "nave",
+   "corpo": "pecas/nave",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing nave piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "piramide",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/nave.webp",
+   "vista": {
+    "lado": 512,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/nave.webp"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "real-esrgan-x4plus"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "detalhe": {
+    "gerador": "nenhum",
+    "feitos": 0,
+    "pedidos": 9
+   },
+   "mescla": {
+    "usados": 0,
+    "recusados": [],
+    "corte": 8.0
+   },
+   "alfa": "original",
+   "versao": "2026-10-31f",
+   "piramide": {
+    "zMax": 3,
+    "alfa": true
+   }
+  },
+  {
+   "id": "worker",
+   "corpo": "pecas/worker",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing worker piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/worker.webp",
+   "vista": {
+    "lado": 512,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/worker.webp"
+   }
+  },
+  {
+   "id": "satelite",
+   "corpo": "pecas/satelite",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing satelite piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/satelite.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/satelite.webp"
+   }
+  },
+  {
+   "id": "cruzador",
+   "corpo": "pecas/cruzador",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing cruzador piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "publicada",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/cruzador.webp",
+   "vista": {
+    "lado": 512,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/cruzador.webp"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "real-esrgan-x4plus"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 1
+   },
+   "detalhe": {
+    "gerador": "nenhum",
+    "feitos": 0,
+    "pedidos": 8
+   },
+   "mescla": {
+    "usados": 0,
+    "recusados": [],
+    "corte": 8.0
+   },
+   "alfa": "original",
+   "versao": "2026-10-31f",
+   "piramide": {
+    "zMax": 3,
+    "alfa": true
+   },
+   "publicada": "galaxia-lod/pecas/cruzador/2026-10-31f",
+   "versoes_publicadas": [
+    "2026-10-31f"
+   ]
+  },
+  {
+   "id": "fundicao",
+   "corpo": "pecas/fundicao",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing fundicao piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/fundicao.webp",
+   "vista": {
+    "lado": 512,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/fundicao.webp"
+   }
+  },
+  {
+   "id": "estaleiro",
+   "corpo": "pecas/estaleiro",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estaleiro piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "publicada",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/estaleiro.webp",
+   "vista": {
+    "lado": 512,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/estaleiro.webp"
+   },
+   "ampliada": {
+    "lado": 4096,
+    "via": "real-esrgan-x4plus"
+   },
+   "ladrilhos": {
+    "grade": 3,
+    "sobra": 160,
+    "vazios": 0
+   },
+   "detalhe": {
+    "gerador": "nenhum",
+    "feitos": 0,
+    "pedidos": 9
+   },
+   "mescla": {
+    "usados": 0,
+    "recusados": [],
+    "corte": 8.0
+   },
+   "alfa": "original",
+   "versao": "2026-10-31f",
+   "piramide": {
+    "zMax": 3,
+    "alfa": true
+   },
+   "publicada": "galaxia-lod/pecas/estaleiro/2026-10-31f",
+   "versoes_publicadas": [
+    "2026-10-31f"
+   ]
+  },
+  {
+   "id": "estacao-veluna",
+   "corpo": "pecas/estacao-veluna",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao-veluna piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/estacao-veluna.webp",
+   "vista": {
+    "lado": 768,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/estacao-veluna.webp"
+   }
+  },
+  {
+   "id": "estacao-sintetica-site",
+   "corpo": "pecas/estacao-sintetica-site",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao-sintetica-site piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/estacao-sintetica-site.webp",
+   "vista": {
+    "lado": 768,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/estacao-sintetica-site.webp"
+   }
+  },
+  {
+   "id": "porto-orbital",
+   "corpo": "pecas/porto-orbital",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing porto-orbital piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/porto-orbital.webp",
+   "vista": {
+    "lado": 768,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/porto-orbital.webp"
+   }
+  },
+  {
+   "id": "estacao-servico-supabase",
+   "corpo": "pecas/estacao-servico-supabase",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao-servico-supabase piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/estacao-servico-supabase.webp",
+   "vista": {
+    "lado": 768,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/estacao-servico-supabase.webp"
+   }
+  },
+  {
+   "id": "estacao-servico-fly",
+   "corpo": "pecas/estacao-servico-fly",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao-servico-fly piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/estacao-servico-fly.webp",
+   "vista": {
+    "lado": 768,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/estacao-servico-fly.webp"
+   }
+  },
+  {
+   "id": "estacao-servico-vercel",
+   "corpo": "pecas/estacao-servico-vercel",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao-servico-vercel piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/estacao-servico-vercel.webp",
+   "vista": {
+    "lado": 768,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/estacao-servico-vercel.webp"
+   }
+  },
+  {
+   "id": "estacao-servico-github",
+   "corpo": "pecas/estacao-servico-github",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao-servico-github piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/estacao-servico-github.webp",
+   "vista": {
+    "lado": 768,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/estacao-servico-github.webp"
+   }
+  },
+  {
+   "id": "estacao-servico-googledrive",
+   "corpo": "pecas/estacao-servico-googledrive",
+   "elemento": "piramide",
+   "familia": "estacao",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing estacao-servico-googledrive piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/estacao-servico-googledrive.webp",
+   "vista": {
+    "lado": 768,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/estacao-servico-googledrive.webp"
+   }
+  },
+  {
+   "id": "planeta-1",
+   "corpo": "pecas/planeta-1",
+   "elemento": "piramide",
+   "familia": "planeta",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-1 piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/planeta-1.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/planeta-1.webp"
+   }
+  },
+  {
+   "id": "planeta-2",
+   "corpo": "pecas/planeta-2",
+   "elemento": "piramide",
+   "familia": "planeta",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-2 piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/planeta-2.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/planeta-2.webp"
+   }
+  },
+  {
+   "id": "planeta-3",
+   "corpo": "pecas/planeta-3",
+   "elemento": "piramide",
+   "familia": "planeta",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-3 piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/planeta-3.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/planeta-3.webp"
+   }
+  },
+  {
+   "id": "planeta-4",
+   "corpo": "pecas/planeta-4",
+   "elemento": "piramide",
+   "familia": "planeta",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-4 piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/planeta-4.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/planeta-4.webp"
+   }
+  },
+  {
+   "id": "planeta-5",
+   "corpo": "pecas/planeta-5",
+   "elemento": "piramide",
+   "familia": "planeta",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-5 piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/planeta-5.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/planeta-5.webp"
+   }
+  },
+  {
+   "id": "planeta-6",
+   "corpo": "pecas/planeta-6",
+   "elemento": "piramide",
+   "familia": "planeta",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-6 piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/planeta-6.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/planeta-6.webp"
+   }
+  },
+  {
+   "id": "planeta-aurea-custodia",
+   "corpo": "pecas/planeta-aurea-custodia",
+   "elemento": "piramide",
+   "familia": "planeta",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-aurea-custodia piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/planeta-aurea-custodia.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/planeta-aurea-custodia.webp"
+   }
+  },
+  {
+   "id": "planeta-fensor",
+   "corpo": "pecas/planeta-fensor",
+   "elemento": "piramide",
+   "familia": "planeta",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-fensor piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/planeta-fensor.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/planeta-fensor.webp"
+   }
+  },
+  {
+   "id": "planeta-via-permuta",
+   "corpo": "pecas/planeta-via-permuta",
+   "elemento": "piramide",
+   "familia": "planeta",
+   "prioridade": 3,
+   "niveis": "z0-3 (512 a 4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Existing piece of a living galaxy of AI agents.",
+    "sujeito": "the existing planeta-via-permuta piece"
+   },
+   "gerador": "arquivo",
+   "gerador_detalhe": "nenhum",
+   "estado": "vista",
+   "porque": "Frente 1 (motor-lod): peça do catálogo parava em 1024 px; Real-ESRGAN x4 com o alfa original",
+   "vista_de": "apps/painel/public/painel/galaxia/planeta-via-permuta.webp",
+   "vista": {
+    "lado": 1024,
+    "gerador": "arquivo",
+    "origem": "/srv/sintetica/sintetica/apps/painel/public/painel/galaxia/planeta-via-permuta.webp"
+   }
+  },
+  {
+   "id": "secao-iocus--admin",
+   "corpo": "secoes/iocus--admin",
+   "elemento": "secao-regiao",
+   "familia": "terreno",
+   "prioridade": 0,
+   "cliente": "iocus",
+   "projeto": "iocus--admin",
+   "niveis": "z0-3 (4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "regiao: the command center of an indoor kids park: a ring of low operations buildings among the domes, wristband gates, cashier plazas and a lit financial block."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-iocus.webp",
+    "caixa": [
+     0.372,
+     0.372,
+     0.628,
+     0.628
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, regiao, no recorte [0.372, 0.372, 0.628, 0.628] da superfície do cliente",
+   "pedido_vista": "e4e35163-3dde-455c-90b3-621e00dbee00"
+  },
+  {
+   "id": "secao-k2con--sistema-de-parcerias",
+   "corpo": "secoes/k2con--sistema-de-parcerias",
+   "elemento": "secao-regiao",
+   "familia": "terreno",
+   "prioridade": 0,
+   "cliente": "k2con",
+   "projeto": "k2con--sistema-de-parcerias",
+   "niveis": "z0-3 (4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "regiao: the central ring citadel already in the terrain, made alive: commission offices, docks for four kinds of partners on the bridges, sober and financial."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-k2con.webp",
+    "caixa": [
+     0.372,
+     0.372,
+     0.628,
+     0.628
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, regiao, no recorte [0.372, 0.372, 0.628, 0.628] da superfície do cliente",
+   "pedido_vista": "1f8a00ee-7aa5-49bc-9e60-e7df8cf430c7"
+  },
+  {
+   "id": "secao-iocus--app",
+   "corpo": "secoes/iocus--app",
+   "elemento": "secao-cidade",
+   "familia": "terreno",
+   "prioridade": 0,
+   "cliente": "iocus",
+   "projeto": "iocus--app",
+   "niveis": "z0-3 (4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "cidade: a city of thin signal towers radiating to the domes (the visitor app and web app), with paths of light leading to the entrances."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-iocus.webp",
+    "caixa": [
+     0.639,
+     0.361,
+     0.781,
+     0.503
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, cidade, no recorte [0.639, 0.361, 0.781, 0.503] da superfície do cliente",
+   "pedido_vista": "77c6012f-3241-4a83-95fb-0ae05004ac8d"
+  },
+  {
+   "id": "secao-iocus--site",
+   "corpo": "secoes/iocus--site",
+   "elemento": "secao-complexo",
+   "familia": "terreno",
+   "prioridade": 0,
+   "cliente": "iocus",
+   "projeto": "iocus--site",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "complexo: a public showcase: a glass pavilion with a plaza at the entrance of a dome."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-iocus.webp",
+    "caixa": [
+     0.587,
+     0.636,
+     0.672,
+     0.721
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, complexo, no recorte [0.587, 0.636, 0.672, 0.721] da superfície do cliente",
+   "pedido_vista": "a4de9d3b-aee5-4610-8559-6fcf65636c07"
+  },
+  {
+   "id": "secao-iocus--backend",
+   "corpo": "secoes/iocus--backend",
+   "elemento": "secao-cidade",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "iocus",
+   "projeto": "iocus--backend",
+   "niveis": "z0-3 (4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "cidade: a compact dense district of power plants and data centers with ducts of light running to every dome."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-iocus.webp",
+    "caixa": [
+     0.299,
+     0.607,
+     0.442,
+     0.749
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, cidade, no recorte [0.299, 0.607, 0.442, 0.749] da superfície do cliente",
+   "pedido_vista": "44f89b98-22d3-41aa-9278-097d2366a320"
+  },
+  {
+   "id": "secao-iocus--nfc-agent",
+   "corpo": "secoes/iocus--nfc-agent",
+   "elemento": "secao-complexo",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "iocus",
+   "projeto": "iocus--nfc-agent",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "complexo: a reading post at the turnstile, short antennas."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-iocus.webp",
+    "caixa": [
+     0.248,
+     0.389,
+     0.333,
+     0.475
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, complexo, no recorte [0.248, 0.389, 0.333, 0.475] da superfície do cliente",
+   "pedido_vista": "cb82afad-4971-4bd7-a0ff-71e599aaa120"
+  },
+  {
+   "id": "secao-iocus--admin-apk",
+   "corpo": "secoes/iocus--admin-apk",
+   "elemento": "secao-complexo",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "iocus",
+   "projeto": "iocus--admin-apk",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "complexo: a small hangar of handheld devices."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-iocus.webp",
+    "caixa": [
+     0.457,
+     0.237,
+     0.543,
+     0.322
+    ]
+   },
+   "estado": "pendente",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, complexo, no recorte [0.457, 0.237, 0.543, 0.322] da superfície do cliente"
+  },
+  {
+   "id": "secao-k2con--portal",
+   "corpo": "secoes/k2con--portal",
+   "elemento": "secao-complexo",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "k2con",
+   "projeto": "k2con--portal",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "complexo: the entrance gate of the territory."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-k2con.webp",
+    "caixa": [
+     0.457,
+     0.237,
+     0.543,
+     0.322
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, complexo, no recorte [0.457, 0.237, 0.543, 0.322] da superfície do cliente",
+   "pedido_vista": "ea9cf2be-38e6-4229-b37f-9ddb08155072"
+  },
+  {
+   "id": "secao-k2con--k2con-api",
+   "corpo": "secoes/k2con--k2con-api",
+   "elemento": "secao-complexo",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "k2con",
+   "projeto": "k2con--k2con-api",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "complexo: a data tower."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-k2con.webp",
+    "caixa": [
+     0.457,
+     0.678,
+     0.543,
+     0.763
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, complexo, no recorte [0.457, 0.678, 0.543, 0.763] da superfície do cliente",
+   "pedido_vista": "a12d407e-4bc5-47e5-981e-c1f8be14fd38"
+  },
+  {
+   "id": "secao-k2con--landing-pages",
+   "corpo": "secoes/k2con--landing-pages",
+   "elemento": "secao-obra",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "k2con",
+   "projeto": "k2con--landing-pages",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "obra: a construction site: marked and leveled ground, foundations, switched-off cranes, few lights."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-k2con.webp",
+    "caixa": [
+     0.464,
+     0.166,
+     0.536,
+     0.237
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, obra, no recorte [0.464, 0.166, 0.536, 0.237] da superfície do cliente",
+   "pedido_vista": "ca709f93-119c-4247-b2ce-b91395d90593"
+  },
+  {
+   "id": "secao-k2con--administrativo",
+   "corpo": "secoes/k2con--administrativo",
+   "elemento": "secao-obra",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "k2con",
+   "projeto": "k2con--administrativo",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "obra: a construction site: marked and leveled ground, foundations, switched-off cranes, few lights."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-k2con.webp",
+    "caixa": [
+     0.763,
+     0.464,
+     0.834,
+     0.536
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, obra, no recorte [0.763, 0.464, 0.834, 0.536] da superfície do cliente",
+   "pedido_vista": "dbc12400-664f-41d1-b575-960b1d410f85"
+  },
+  {
+   "id": "secao-k2con--marketing",
+   "corpo": "secoes/k2con--marketing",
+   "elemento": "secao-obra",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "k2con",
+   "projeto": "k2con--marketing",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "obra: a construction site: marked and leveled ground, foundations, switched-off cranes, few lights."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-k2con.webp",
+    "caixa": [
+     0.464,
+     0.763,
+     0.536,
+     0.834
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, obra, no recorte [0.464, 0.763, 0.536, 0.834] da superfície do cliente",
+   "pedido_vista": "6ee0666e-5bf7-49a3-a348-fc62b0b7ca1f"
+  },
+  {
+   "id": "secao-k2con--social-selling",
+   "corpo": "secoes/k2con--social-selling",
+   "elemento": "secao-obra",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "k2con",
+   "projeto": "k2con--social-selling",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "obra: a construction site: marked and leveled ground, foundations, switched-off cranes, few lights."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-k2con.webp",
+    "caixa": [
+     0.166,
+     0.464,
+     0.237,
+     0.536
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, obra, no recorte [0.166, 0.464, 0.237, 0.536] da superfície do cliente",
+   "pedido_vista": "3f8a3b47-9d65-48d7-ae22-485e56b72e41"
+  },
+  {
+   "id": "secao-aurea-custodia--plataforma",
+   "corpo": "secoes/aurea-custodia--plataforma",
+   "elemento": "secao-regiao",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "aurea-custodia",
+   "projeto": "aurea-custodia--plataforma",
+   "niveis": "z0-3 (4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "regiao: the coin vault-market in the rings of vaults of the terrain, lit counters and vaults."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-aurea-custodia.webp",
+    "caixa": [
+     0.372,
+     0.372,
+     0.628,
+     0.628
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, regiao, no recorte [0.372, 0.372, 0.628, 0.628] da superfície do cliente",
+   "pedido_vista": "3edf6a24-9064-4ad2-9e71-aaf40e139256"
+  },
+  {
+   "id": "secao-aurea-custodia--admin",
+   "corpo": "secoes/aurea-custodia--admin",
+   "elemento": "secao-complexo",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "aurea-custodia",
+   "projeto": "aurea-custodia--admin",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "complexo: a control room and logistics yard."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-aurea-custodia.webp",
+    "caixa": [
+     0.457,
+     0.237,
+     0.543,
+     0.322
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, complexo, no recorte [0.457, 0.237, 0.543, 0.322] da superfície do cliente",
+   "pedido_vista": "845763d0-30bc-4114-83a2-b1481c172c88"
+  },
+  {
+   "id": "secao-aurea-custodia--estacao",
+   "corpo": "secoes/aurea-custodia--estacao",
+   "elemento": "secao-complexo",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "aurea-custodia",
+   "projeto": "aurea-custodia--estacao",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "complexo: an analysis bench building for coins."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-aurea-custodia.webp",
+    "caixa": [
+     0.266,
+     0.568,
+     0.352,
+     0.653
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, complexo, no recorte [0.266, 0.568, 0.352, 0.653] da superfície do cliente",
+   "pedido_vista": "5fbf6162-b687-4095-a1d0-c470db4672dd"
+  },
+  {
+   "id": "secao-aurea-custodia--academy",
+   "corpo": "secoes/aurea-custodia--academy",
+   "elemento": "secao-complexo",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "aurea-custodia",
+   "projeto": "aurea-custodia--academy",
+   "niveis": "z0-2 (2048)",
+   "lado": 2048,
+   "grade": 2,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "complexo: a public auditorium."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-aurea-custodia.webp",
+    "caixa": [
+     0.648,
+     0.568,
+     0.734,
+     0.653
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, complexo, no recorte [0.648, 0.568, 0.734, 0.653] da superfície do cliente",
+   "pedido_vista": "dce620bb-40df-4009-a50f-f877a857f8dc"
+  },
+  {
+   "id": "secao-via-permuta--agente-whatsapp",
+   "corpo": "secoes/via-permuta--agente-whatsapp",
+   "elemento": "secao-regiao",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "via-permuta",
+   "projeto": "via-permuta--agente-whatsapp",
+   "niveis": "z0-3 (4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "regiao: the central trading port of the island mesh, lit piers and messengers of light between the islands."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-via-permuta.webp",
+    "caixa": [
+     0.372,
+     0.372,
+     0.628,
+     0.628
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, regiao, no recorte [0.372, 0.372, 0.628, 0.628] da superfície do cliente",
+   "pedido_vista": "a2569842-e8a7-4d45-9596-7d1dfccbd841"
+  },
+  {
+   "id": "secao-fensor--criativos-e-trafego",
+   "corpo": "secoes/fensor--criativos-e-trafego",
+   "elemento": "secao-regiao",
+   "familia": "terreno",
+   "prioridade": 1,
+   "cliente": "fensor",
+   "projeto": "fensor--criativos-e-trafego",
+   "niveis": "z0-3 (4096)",
+   "lado": 4096,
+   "grade": 3,
+   "brief": {
+    "direcao": "Terrain cut of a planet seen from orbit with a structure built on it, for a living galaxy of AI agents; the structure says what a software project of the client does.",
+    "sujeito": "regiao: the plaza of signal towers where the rivers of light (traffic) flow in, with studios."
+   },
+   "gerador": "gpt",
+   "gerador_detalhe": "gpt",
+   "vista_recorte": {
+    "fonte": "apps/painel/public/painel/galaxia/hd/superficie-fensor.webp",
+    "caixa": [
+     0.372,
+     0.372,
+     0.628,
+     0.628
+    ]
+   },
+   "estado": "vista-na-fila",
+   "porque": "Frente 2 (31/10): seção dentro do planeta, regiao, no recorte [0.372, 0.372, 0.628, 0.628] da superfície do cliente",
+   "pedido_vista": "fc5fdaba-ef0e-4258-80ee-20634fe7d649"
+  }
+ ]
+}

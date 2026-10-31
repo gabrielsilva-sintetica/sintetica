@@ -24,3 +24,6 @@ Toque real (CDP) num Chromium de celular na VPS não reproduz: arraste e pinça 
 
 ## 8. Terceira rodada: o gesto não repinta o SVG
 Pista do Gabriel: o Spider (canvas) funciona no aparelho. No toque, durante o gesto, o `<svg>` anda inteiro pelo compositor (`toqueBaseRef` + `transform` CSS no `<svg>`) e a câmera só entra no `<g>` ao soltar; `overflow: hidden` no `<svg>` no toque. Main `23896e3`. Se ainda falhar: abrir o celular no `chrome://inspect` (USB) e ver a aba Layers.
+
+## 9. Quarta rodada: causa achada no Android da VPS
+Android 15 (redroid) na VPS com o WebView 128: em modo toque, depois do arraste, sol e planetas somem da tela, mas estão na pintura do DevTools. Causa: o Chrome/WebView do Android decodifica imagem em segundo plano e mostra o quadro sem ela ("checker-imaging"), e a galáxia muda a cada quadro. Correção: `decoding="sync"` em todo `<image>` da câmera (`components/pecas/decodificar.ts`). Main `a4cde1f`. Ferramenta: `scripts/android-na-vps/` (subir, testar, `docker stop android-teste`). Toda tela nova com imagem num SVG que se move passa a usar `DECODIFICAR_NA_HORA`.

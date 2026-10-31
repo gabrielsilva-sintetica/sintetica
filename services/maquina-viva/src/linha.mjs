@@ -57,7 +57,9 @@ export function criarLinha(cfg, { log = () => {} } = {}) {
     if (!fs.existsSync(cfg.fabrica)) return { ok: false, erro: `falta a fábrica de peças em ${cfg.fabrica}` };
     const id = idNaFabrica(d.corpo);
     esquecer(d.corpo);
-    const novo = await py(cfg.fabrica, ['novo', '--id', id, '--elemento', d.tipo, '--familia', d.familia, '--sujeito', sujeito,
+    // família terreno (seção no chão): o recorte da textura do cliente vai por img2img; a fábrica acha pelo projeto
+    const terreno = d.familia === 'terreno' ? ['--corpo', d.corpo, '--escala', d.escala || 'regiao'] : [];
+    const novo = await py(cfg.fabrica, ['novo', '--id', id, '--elemento', d.tipo, '--familia', d.familia, '--sujeito', sujeito, ...terreno,
       '--projeto', d.projeto, ...(d.cliente ? ['--cliente', d.cliente] : []), '--porque', `máquina viva: ${d.corpo} (dado real do projeto)`,
       '--pedido-por', cfg.slug], 5);
     log('fabrica.novo', { id, ok: novo.ok, json: ultimoJson(novo.out), err: novo.err.slice(-400) });

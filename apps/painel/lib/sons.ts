@@ -665,7 +665,57 @@ export function anunciar(anuncio: Anuncio): boolean {
   return true;
 }
 
+/** Fala de bordo de um evento real (id de lib/vozes-geradas.json). Sem a voz gerada, fica só o som. */
+export function dizerDeBordo(id: string): boolean {
+  if (!sonsLigados() || !temVoz(id)) return false;
+  return tocarVoz(id, Math.min(1, volumeDosSons() + 0.15));
+}
+
 /** Para as telas pedirem um som sem importar este módulo direto (ex.: a esteira ao soltar um cartão). */
 export function pedirSom(som: SomDaPlataforma): void {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent<SomDaPlataforma>('sintetica:som', { detail: som }));
+}
+
+// ---------------------------------------------------------------- zumbido da aproximação de um portal
+
+const LIMIAR_DO_ZUMBIDO = 0.05;
+let zumbido: { osc: OscillatorNode; ganho: GainNode } | null = null;
+
+/** Frequência e ganho do zumbido para um progresso de 0 a 1 (exportado para teste). Abaixo de 0,05 fica desligado (ganho 0). */
+export function parametrosDoZumbido(progresso: number, volume: number): { freq: number; ganho: number } {
+  const p = Number.isFinite(progresso) ? Math.max(0, Math.min(1, progresso)) : 0;
+  if (p < LIMIAR_DO_ZUMBIDO) return { freq: 70, ganho: 0 };
+  return { freq: 70 + p * 190, ganho: volume * 0.6 * p };
+}
+
+/** Zumbido crescente enquanto um portal se aproxima: um oscilador cuja frequência e volume seguem o progresso (0 a 1). */
+export function zumbirAproximacao(progresso: number): void {
+  if (typeof window === 'undefined') return;
+  const desligar = progresso < LIMIAR_DO_ZUMBIDO;
+  if (desligar && !zumbido) return;
+  const ctx = obterContexto();
+  if (!ctx) return;
+  try {
+    const { freq, ganho } = parametrosDoZumbido(progresso, VOLUME);
+    if (!zumbido) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      g.gain.value = 0;
+      osc.connect(g).connect(ctx.destination);
+      osc.start();
+      zumbido = { osc, ganho: g };
+    }
+    const t = ctx.currentTime;
+    zumbido.osc.frequency.setTargetAtTime(freq, t, 0.06);
+    zumbido.ganho.gain.setTargetAtTime(ganho, t, 0.06);
+    if (desligar) {
+      const { osc, ganho: g } = zumbido;
+      zumbido = null;
+      osc.stop(t + 0.4);
+      osc.onended = () => g.disconnect();
+    }
+  } catch {
+    zumbido = null;
+  }
 }
