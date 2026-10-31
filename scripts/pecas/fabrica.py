@@ -23,6 +23,7 @@ Fila de peças: assets-src/galaxia/pecas-gvi.json (elemento, níveis, brief Prom
 Uso (VPS ou local; a pasta de trabalho é FABRICA_PASTA, padrão ~/.sintetica/fabrica):
   python scripts/pecas/fabrica.py fila [--estado pendente]
   python scripts/pecas/fabrica.py novo --id estacao-x --elemento estacao --sujeito "..." [--familia estacao] [--porque ...]
+  python scripts/pecas/fabrica.py novo --id secao-p--s --corpo secoes/p--s --familia terreno --projeto p --caixa x0,y0,x1,y1          --escala regiao|cidade|complexo|obra --elemento secao --sujeito "..."   # seção no chão: img2img do recorte
   python scripts/pecas/fabrica.py prompt <id>                     # imprime o brief PromptLens montado
   python scripts/pecas/fabrica.py vista <id> [--gerador gpt|pasta] [--arquivo img]
   python scripts/pecas/fabrica.py ampliar <id> [--lado 4096] [--via esrgan|lanczos]
@@ -648,7 +649,11 @@ def e_novo(a):
     fila['pecas'].append({'id': a.id, 'corpo': a.corpo, 'elemento': a.elemento, 'familia': a.familia, 'prioridade': a.prioridade,
                           'cliente': a.cliente, 'projeto': a.projeto, 'niveis': None, 'lado': 4096, 'grade': 3,
                           'brief': {'direcao': a.direcao, 'sujeito': a.sujeito}, 'gerador': 'gpt', 'gerador_detalhe': 'gpt',
-                          'estado': 'pendente', 'porque': a.porque, 'pedido_por': a.pedido_por})
+                          'estado': 'pendente', 'porque': a.porque, 'pedido_por': a.pedido_por,
+                          **({'vista_recorte': {'fonte': a.recorte or f'apps/painel/public/painel/galaxia/hd/superficie-{a.projeto}.webp',
+                                                'caixa': [float(x) for x in (a.caixa or '0.372,0.372,0.628,0.628').split(',')]},
+                              'lado': 4096 if a.escala in ('regiao', 'cidade') else 2048, 'grade': 3 if a.escala in ('regiao', 'cidade') else 2}
+                             if a.familia == 'terreno' else {})})
     gravar_fila(fila)
     fim(a.id, 'novo')
 
@@ -665,6 +670,9 @@ def main():
     n.add_argument('--direcao', default='Orbital station of one software project of a client, seen in a living galaxy of AI agents.')
     n.add_argument('--corpo', help='chave do contrato, ex. secoes/iocus--admin (padrão pecas/<id>)')
     n.add_argument('--cliente'); n.add_argument('--projeto'); n.add_argument('--porque', default='')
+    n.add_argument('--caixa', help='família terreno: recorte da superfície em frações x0,y0,x1,y1 (padrão o centro)')
+    n.add_argument('--recorte', help='família terreno: imagem da superfície (padrão hd/superficie-<projeto>.webp do painel)')
+    n.add_argument('--escala', default='regiao', choices=['regiao', 'cidade', 'complexo', 'obra'], help='família terreno: 4096 para região e cidade, 2048 para o resto')
     n.add_argument('--prioridade', type=int, default=1); n.add_argument('--pedido-por', default='maquina-viva')
     for nome in ('prompt', 'vista', 'ampliar', 'ladrilhos', 'detalhar', 'mesclar', 'alfa', 'piramide', 'publicar', 'tudo'):
         s = sp.add_parser(nome); s.add_argument('id')
