@@ -92,6 +92,7 @@ interface Viagem {
 const IDS: IdDoAmbiente[] = ['galaxia', 'spider', 'comercial'];
 /** O shell (HUD e dobra) conhece só galáxia, mapa e universo: a carta comercial viaja com a luz e o som do Universo. */
 const idNoShell = (id: IdDoAmbiente): AmbienteId => (id === 'comercial' ? 'universo' : id);
+export const IMAGEM_CORPO_DO_PORTAL = '/painel/universo/corpo-portal.webp';
 const ESPERA_MAXIMA_DO_DESTINO = 4000;
 const LIMITE_DO_VOO_PARA_O_PORTAL = 3200;
 
@@ -205,7 +206,16 @@ export function Universo({ frota, comercial = null, spider, aoFalarCom, ambiente
       para: idNoShell(para),
       foco: portal?.id ?? null,
       rota: window.location.pathname + window.location.search,
-      corpo: origemTela && portal ? { x: origemTela.x + dx, y: origemTela.y + dy, r: Math.max(10, hDe?.corpo(lado(portal, de).chave)?.raio ?? 18), cor } : undefined,
+      corpo:
+        origemTela && portal
+          ? {
+              x: origemTela.x + dx,
+              y: origemTela.y + dy,
+              r: Math.max(10, hDe?.corpo(lado(portal, de).chave)?.raio ?? 18),
+              cor,
+              imagem: IMAGEM_CORPO_DO_PORTAL,
+            }
+          : undefined,
       trocar: () =>
         new Promise<() => void>((pronto) => {
           const decidir = () => pronto(v.pronta ? () => cortarPara(v) : () => undefined);
