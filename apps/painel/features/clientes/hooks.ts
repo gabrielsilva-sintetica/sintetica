@@ -87,6 +87,7 @@ export function useFiltrosDaCarteira(
     cidade,
     ferramenta,
     opcoes,
+    limpar: () => gravar('', ''),
     seletorCidade: {
       variante: 'filtro' as const,
       rotulo: 'Filtrar por cidade',

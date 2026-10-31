@@ -48,7 +48,7 @@ Cada pedido sai de uma branch própria cortada da `main` (`vps/clientes-<nome>`)
    - Brief: painel espacial interno da Sintetica; tela CRM; ícones-ilustração para as ações pesquisa, follow-up, reunião, proposta, referência e quem decide, e para as faixas vencido, parado, tarefa vencida e sem quem decide; estilo das peças de `features/clientes/pecas/Icones.tsx`; arte com alfa, 512 px, upscaling no Gemini; leitura em 375 px.
    - Evitar: texto na arte, fundo chapado, cores fora da paleta de `packages/ui`.
    - Arquivos: `apps/painel/public/clientes/acoes/*.webp`, `features/clientes/NegocioSheet.tsx`, `features/clientes/RadarDoCrm.tsx`.
-2. **Claude: filtros de cidade e ferramenta num hook só.**
+2. **Claude: filtros de cidade e ferramenta num hook só.** *(feito em 2026-10-31, branch `vps/clientes-filtros-hook`: `useFiltrosDaCarteira` em `hooks.ts` guarda cidade/ferramenta em `?city=`/`?tool=` (helpers `lerFiltrosDoEndereco` e `consultaComFiltros` em `api.ts`), com `limpar()`; `Carteira.tsx` e `Crm.tsx` só espalham as props nos dois `Seletor`; as páginas ganharam `Suspense` por causa do `useSearchParams`. Teste novo em `clientes.test.ts`. Resultado: vitest do painel 614/614, `tsc --noEmit` limpo, `next build` ok. Sem conferir: clique no navegador (link copiado abrindo filtrado) e e2e playwright.)*
    - Brief: a Carteira (`Carteira.tsx`) e o CRM (`Crm.tsx`) montam os mesmos dois `Seletor` e a mesma consulta `?city=`/`?tool=`; extrair para `hooks.ts` (`useFiltrosDaCarteira`) e manter o filtro no endereço, para que o link copiado abra filtrado.
    - Evitar: mudar o visual, trocar o `Seletor` por controle nativo.
    - Teste: `apps/painel/tests/unit/clientes.test.ts`.

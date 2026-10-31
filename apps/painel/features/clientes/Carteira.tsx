@@ -267,8 +267,7 @@ export function Carteira() {
                 onClick={() => {
                   setBusca('');
                   setFiltro('atuais');
-                  setCidade('');
-                  setFerramenta('');
+                  filtros.limpar();
                 }}
               >
                 Limpar a busca e os filtros
