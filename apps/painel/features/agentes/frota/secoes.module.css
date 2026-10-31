@@ -96,6 +96,7 @@
 /* lista das seções no painel do projeto focado (PainelLateralDoProjeto.tsx) */
 .painelSecoes {
   margin: 0 16px 12px;
+  --cor-da-secao: #9fd3ff;
 }
 .painelSecoesTitulo {
   display: block;
@@ -112,9 +113,6 @@
   list-style: none;
   display: grid;
   gap: 2px;
-}
-.painelSecoes li {
-  --cor-da-secao: #9fd3ff;
 }
 .painelSecoes summary {
   display: grid;
