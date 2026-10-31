@@ -122,6 +122,15 @@ escura) e outro de "ar" na borda. A textura só entra no DOM quando a opacidade 
 Escolha da textura por `hash` da chave (estável, nada sorteado) ou por arquivo próprio do projeto. Textura para máscara redonda:
 pedir ao gerador "flat top-down terrain map texture, NOT a globe" e proibir "globe, sphere"; senão sai um globo recortado.
 
+## 12. Movimento que conta um dado real (naves das estações de serviço)
+Receita da galáxia (`features/agentes/frota/useConexoesDosServicos.ts` e `SedeDaSintetica` em `GalaxiaDaFrota.tsx`): o hook
+lê o estado de cada serviço (`GET connections`) a cada 60 s e a animação traduz o dado, sem sorteio: existe e não caiu = a nave
+voa; ciclo = `min(30, 7 + latência_ms / 60)` s (resposta lenta = nave lenta); degradado ou caído = a doca acende vermelha;
+sem verificação = porta fechada, nada se move. O `<title>` do corpo diz o porquê em texto ("Conexão ok · 39 ms"), então nada
+de rótulo fixo no desenho. Corpos que têm doca ficam **parados** no anel (posição por índice, começando no alto, sentido horário):
+órbita girando arrastaria doca e nave. Várias naves para o mesmo destino chegam num porto só, posto na média das direções de
+origem, em vez de um porto por rota empilhado. `prefers-reduced-motion` para as naves (`parada`).
+
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## 12. Transição entre ambientes da mesma rota (dobra + View Transition)
 Quando uma página hospeda vários mundos (o `/universo`: galáxia e mapa do Spider), a troca não navega, mas usa a mesma viagem das páginas. `viajar({de, para, foco, corpo, trocar})` de `lib/viagem`: o shell toca a dobra e os sons, leva o `corpo` (o portal, em px da janela) ao centro e, no cruzeiro, chama `trocar()`. `trocar` espera o destino ficar pronto (câmera já enquadrada no mesmo dado) e **devolve** uma função síncrona de corte; o shell corta dentro de `document.startViewTransition(cortar)`. O corte usa `flushSync`, porque a View Transition congela a tela enquanto a função roda e por isso nunca pode esperar uma animação. Depois, `declararDestino` diz onde o corpo pousa. O HUD sabe o ambiente de dentro por `hospedarAmbientes({atual, hospeda, ir})`. Código: `apps/painel/components/viagem/ViagemDoShell.tsx` (`passar`) e `apps/painel/features/universo/Universo.tsx` (`iniciarViagem`, `cortarPara`). Memória `docs/memorias/2026-10-31--claude-code--universo-motor.md`.
