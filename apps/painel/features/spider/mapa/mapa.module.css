@@ -938,7 +938,7 @@
 
   .limpo {
     top: auto;
-    bottom: 0.8rem;
+    bottom: 3.9rem; /* acima da linha "Situação e legenda", que ocupa a largura toda */
     left: auto;
     right: 0.8rem;
     transform: none;
