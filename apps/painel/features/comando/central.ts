@@ -1,7 +1,7 @@
 'use client';
 
 // Resumo da Central de Comando: GET central?days=N da painel-api, calculado no banco (`painel.central_resumo`, migration
-// 20261030310000) a partir da frota, dos comandos, do uso do Vega, das rotinas, das contas e das tarefas recorrentes
+// 20261030320000) a partir da frota, dos comandos, do uso do Vega, das rotinas, das contas e das tarefas recorrentes
 // (pulsos) que o código e os Grok Machines mantêm vivas. Sem dado, o campo vem nulo ou vazio: a tela diz isso, nunca inventa.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiRequest, mensagemDeErro } from '../../lib/http';

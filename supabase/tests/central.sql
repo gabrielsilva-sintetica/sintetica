@@ -1,4 +1,4 @@
--- Teste da migration da Central de Comando (20261030310000). Roda depois de todas as migrations, em banco local.
+-- Teste da migration da Central de Comando (20261030320000). Roda depois de todas as migrations, em banco local.
 -- Uso: psql -v ON_ERROR_STOP=1 -f supabase/tests/central.sql   (falha = exceção)
 set search_path = painel, public;
 

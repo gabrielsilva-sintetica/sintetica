@@ -3,7 +3,7 @@
 //   a2a central ver [--dias 7] [--curto]        o resumo que a tela lê (--curto: só os números que importam, para a nota do dia)
 //   a2a central nota --texto "..."              grava a nota do dia (pulso central-nota-do-dia); aceita --arquivo
 //   a2a central pulso <slug> [--resumo "..."] [--erro "..."] [--dados json] [--titulo ... --descricao ... --executor grok_machine|codigo|vega --intervalo 30]
-// Funções SQL da migration 20261030310000: central_amostrar, central_resumo, central_pulso. Escrita com o Supabase fora do ar vai para a
+// Funções SQL da migration 20261030320000: central_amostrar, central_resumo, central_pulso. Escrita com o Supabase fora do ar vai para a
 // fila local (a2a fila reenviar).
 
 import fs from 'node:fs';

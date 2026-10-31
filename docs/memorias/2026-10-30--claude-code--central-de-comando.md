@@ -4,7 +4,7 @@
 
 ## 1. Estado em uma tela
 - A página `/comando` agora é a **Central de Comando**: herói com placar, **hierarquia** (Sol → Diretores → Gerentes, Indústrias, Workers; Especialistas à parte, ligados ao Sol), **eficiência** (custo e cache do Vega com chamadas frias, latência por Diretor, velocidade de entrega, fila de comandos, rotinas do Vega, cotas das contas, sinais de atenção), **rodando sozinho** (tarefas recorrentes + nota do dia do Grok Machine), execuções e fluxo ao vivo. A galáxia continua sendo `/`.
-- Backend: migration `20261030310000_painel_central_de_comando.sql` (`central_pulsos`, `central_amostras`, `central_amostrar`, `central_pulso`, `central_resumo`), rota `GET /v1/painel/central` (`rotas/central.rs`), CLI `a2a central`.
+- Backend: migration `20261030320000_painel_central_de_comando.sql` (`central_pulsos`, `central_amostras`, `central_amostrar`, `central_pulso`, `central_resumo`), rota `GET /v1/painel/central` (`rotas/central.rs`), CLI `a2a central`.
 - Terceirização: `central-amostra` (a cada 5 min, **código**: cron na máquina do Grok, instalado e vigiado pelo Grok Machine) e `central-nota-do-dia` (a cada 4 h, Grok Machine, cota do Grok). Nada disso usa IA do Vega.
 - Estado de produção, deploy e conferência no ar: ver o MD de execução `docs/diario/execucoes/CC-central-de-comando--MD_EXECUCAO.md` (seção Registro).
 

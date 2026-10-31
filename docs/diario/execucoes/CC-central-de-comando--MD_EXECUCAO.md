@@ -10,7 +10,7 @@ Dono:     Gabriel Silva
 ## RETOMADA (leia isto primeiro)
 - **Estado (30/10 21h, fim do dia no fuso do Gabriel):** tudo feito e **testado localmente**; branch `claude/central-de-comando-c16b94` commitada, com `origin/main` já mesclada, **e enviada ao GitHub** (só a branch). **Nada em produção ainda**: o modo automático negou `db push` (Production Deploy). Falta, nesta ordem, com a liberação do Gabriel: (1) aplicar a migration, (2) deploy do Fly, (3) push para a main (a Vercel publica), (4) mandar o pedido ao Grok Machine, (5) conferir no ar com captura e fechar.
 - **Comandos prontos** (de `C:\dev\Sintetica\.claude\worktrees\central-de-comando-c16b94`):
-  1. `set -a; . ~/.sintetica/painel-prod.env; set +a; npx supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL" --yes` (a dry-run mostrou só a `20261030310000_painel_central_de_comando.sql` pendente; aditiva e idempotente).
+  1. `set -a; . ~/.sintetica/painel-prod.env; set +a; npx supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL" --yes` (a dry-run mostrou só a `20261030320000_painel_central_de_comando.sql` pendente; aditiva e idempotente).
   2. `git fetch origin && git merge origin/main` e então `unset FLY_API_TOKEN; bash infra/deploy.sh` (painel-api muda: rota `/central`).
   3. `GH_TOKEN="$(gh auth token -u gabrielsilva-sintetica)" git -c credential.helper= -c 'credential.helper=!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' push origin claude/central-de-comando-c16b94:main` (fast-forward, depois do merge de origin/main).
   4. Pedido ao Grok Machine: `a2a falar --agente grok-machine --intencao machine_job --texto "<instalar a CLI a2a da main e o cron */5 de a2a central amostrar; criar em Automações 'Nota do dia da Central de Comando' a cada 4 h; instruções em agentes/grokbot/rotinas/central_amostra.md e central_nota_do_dia.md>"` (ou pela tela do painel).
@@ -47,7 +47,7 @@ Celular: as faixas empilham, os painéis viram coluna única.
 | # | Tópico | Estado |
 |---|---|---|
 | T0 | Ato 1: MD, leitura, proposta | **feito** |
-| T1 | Migration `20261030310000_painel_central_de_comando.sql` + `supabase/tests/central.sql` | **feito local** (central.sql ok; `verifica.sql` ajustado: 47 tabelas, 46 com RLS, 3 funções novas; ainda falham `service_role_so_executa` e `gatilhos_de_aviso_15` por funções/gatilhos de outras branches (Propostas, CRM agêntico), não da central). Não aplicada em produção |
+| T1 | Migration `20261030320000_painel_central_de_comando.sql` + `supabase/tests/central.sql` | **feito local** (central.sql ok; `verifica.sql` ajustado: 47 tabelas, 46 com RLS, 3 funções novas; ainda falham `service_role_so_executa` e `gatilhos_de_aviso_15` por funções/gatilhos de outras branches (Propostas, CRM agêntico), não da central). Não aplicada em produção |
 | T2 | Rota `GET /v1/painel/central` e `/v1/interno/central` (`rotas/central.rs`) + `tests/central.rs` | **feito local** (1 teste de integração passou) |
 | T3 | CLI `a2a central amostrar|ver|nota|pulso` (`comandos-central.js`) + 4 testes e mock | **feito** (73 testes do CLI passam) |
 | T4 | Rotinas `central_amostra.md` (cron por código, instalado e vigiado pelo Grok Machine) e `central_nota_do_dia.md` (Grok, a cada 4 h) | **feito (texto)**; comandos prontos ao Grok Machine depois do deploy |

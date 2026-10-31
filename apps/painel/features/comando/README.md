@@ -13,7 +13,7 @@ A página `/comando` (`app/(painel)/comando/page.tsx`): o Vega no centro, a **hi
 | `central.module.css` | estilos desta página (faixas coloridas pela camada, painéis, tarefas); celular e tablet |
 
 ## Conexões
-- Backend: `services/painel-api/src/rotas/central.rs`; SQL em `supabase/migrations/20261030310000_painel_central_de_comando.sql`.
+- Backend: `services/painel-api/src/rotas/central.rs`; SQL em `supabase/migrations/20261030320000_painel_central_de_comando.sql`.
 - Quem mantém viva: `a2a central amostrar|nota|pulso` (`agentes/grokbot/cli/src/comandos-central.js`) e as rotinas `agentes/grokbot/rotinas/central_amostra.md` e `central_nota_do_dia.md`.
 - Usa `features/agentes/frota` (`useFrota`, `nomeDeExibicao`), `features/inicio/velocidade.ts` (`useVelocidade`, `duracao`), `lib/camadas.ts` (`useManualDeBordo`, cores das camadas), `lib/use-agora.ts`, `components/vega/LogoDoAgente.tsx`, `features/vega/VegaNoComando.tsx` e `features/conexoes/ListaDeAlertasDeChaves.tsx`.
 - Testes: `tests/unit/central-de-comando.test.tsx`.
