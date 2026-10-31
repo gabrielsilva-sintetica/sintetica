@@ -257,40 +257,6 @@
     opacity: 0.55;
   }
 }
-.portalRotulo text,
-.portal text {
-  text-anchor: middle;
-}
-.portalRotulo[data-lado='esquerda'] text {
-  text-anchor: end;
-}
-.portalRotulo[data-lado='direita'] text {
-  text-anchor: start;
-}
-.portalNome {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
-  fill: var(--text-primary);
-  paint-order: stroke;
-  stroke: #030305;
-  stroke-width: 4px;
-  text-anchor: middle;
-}
-.portalNumero {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  fill: var(--accent-glow);
-}
-.portalDado {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  fill: var(--text-soft);
-  paint-order: stroke;
-  stroke: #030305;
-  stroke-width: 3px;
-  text-anchor: middle;
-}
 .orbita {
   fill: none;
   stroke: rgba(192, 132, 252, 0.22);
@@ -377,50 +343,7 @@
   letter-spacing: 0.04em;
   pointer-events: none;
 }
-.rotuloNave {
-  font-family: var(--font-body);
-  font-size: 17px;
-  font-weight: 600;
-  fill: var(--text-soft);
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: #030305;
-  stroke-width: 3.5px;
-  pointer-events: none;
-}
-.rotuloForte {
-  fill: var(--text-primary);
-}
-.rotuloValor {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  fill: var(--accent-glow);
-  text-anchor: middle;
-  paint-order: stroke;
-  stroke: #030305;
-  stroke-width: 3px;
-  pointer-events: none;
-}
-.naveAtrasada .rotuloValor {
-  fill: var(--danger);
-}
-/* no retrato o desenho fica estreito na tela: letras maiores para ler sem zoom */
-.cartaRetrato .portalNome {
-  font-size: 30px;
-}
-.cartaRetrato .portalNumero {
-  font-size: 20px;
-}
-.cartaRetrato .portalDado {
-  font-size: 22px;
-}
-.cartaRetrato .rotuloNave {
-  font-size: 24px;
-}
-.cartaRetrato .rotuloValor {
-  font-size: 19px;
-}
-
+.naveAtrasada .cartaRetrato .cartaRetrato .cartaRetrato .cartaRetrato .cartaRetrato 
 /* fora da tela ou movimento reduzido: tudo parado */
 .carta[data-parado] .fluxo,
 .carta[data-parado] .rastro,
@@ -440,11 +363,9 @@
 
 /* controles e dica */
 .controles {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  z-index: 4;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
 }
 .controles button {
@@ -777,4 +698,445 @@
   margin: 0;
   font-size: 11.5px;
   color: var(--text-muted);
+}
+
+/* ================================================================ níveis de zoom (L0 a L3), constelações, docas, interior e equipe
+   As variáveis --inv (1 ÷ zoom), --n1, --n2 e --n3 (0 a 1, rampa de cada nível) são escritas pela câmera direto no elemento
+   da carta (CartaComercial.tsx, `aplicar`); data-p2 e data-p3 ligam o toque nas partes e na equipe quando já aparecem. */
+.cartaEmbutida {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+.carta .controlesRetratil {
+  position: absolute;
+  top: auto;
+  left: auto;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+  align-items: flex-end;
+}
+.controles .ligado {
+  border-color: var(--accent-glow);
+  color: var(--accent-glow);
+}
+
+/* rótulos: só no foco (mouse, clique, o corpo que o zoom trouxe ao centro) ou com a chave "Nomes"; tamanho fixo na tela */
+.rotulo {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.rotuloVisivel,
+.carta[data-nomes] .rotulo {
+  opacity: 1;
+}
+.rotuloNome {
+  font-family: var(--font-body);
+  font-size: calc(13px * var(--inv, 1));
+  font-weight: 600;
+  fill: var(--text-primary);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #030305;
+  stroke-width: calc(3px * var(--inv, 1));
+  transform: translateY(calc(17px * var(--inv, 1)));
+}
+.rotuloNumero {
+  font-family: var(--font-mono);
+  fill: var(--accent-glow);
+}
+.rotuloDado {
+  font-family: var(--font-mono);
+  font-size: calc(11px * var(--inv, 1));
+  fill: var(--accent-glow);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #030305;
+  stroke-width: calc(2.5px * var(--inv, 1));
+  transform: translateY(calc(33px * var(--inv, 1)));
+}
+.naveAtrasada .rotuloDado {
+  fill: var(--danger);
+}
+.focado image {
+  filter: drop-shadow(0 0 6px #c084fc);
+}
+.alvoPortal {
+  fill: transparent;
+  cursor: pointer;
+  pointer-events: all;
+}
+.portal {
+  pointer-events: auto;
+}
+
+/* constelações: ligações por dado real em comum; as linhas se formam aos poucos (--atraso) */
+.constelacoes {
+  pointer-events: none;
+}
+.carta:not([data-constelacoes]) .constelacoes {
+  display: none;
+}
+.constelacaoLinha {
+  fill: none;
+  stroke: var(--cor, #5eead4);
+  stroke-width: calc(1.6px * var(--inv, 1));
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: calc(0.34 + 0.3 * var(--n1, 0));
+  animation: constelacaoForma 1.8s var(--atraso, 0s) ease-out forwards;
+}
+@keyframes constelacaoForma {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.constelacaoAlvo {
+  fill: none;
+  stroke: transparent;
+  stroke-width: calc(16px * var(--inv, 1));
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.constelacaoEstrela {
+  r: calc(3px * var(--inv, 1));
+  fill: var(--cor, #5eead4);
+  opacity: 0.85;
+}
+.constelacaoForte .constelacaoLinha {
+  opacity: 1;
+  stroke-width: calc(2.6px * var(--inv, 1));
+  filter: drop-shadow(0 0 4px var(--cor, #5eead4));
+}
+
+/* L1: a estação do portal, com a doca e a porta que abre quando passou nave nas últimas 48 h */
+.estacao {
+  opacity: var(--n1, 0);
+  pointer-events: none;
+}
+.estacaoAnel {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.6);
+  stroke-width: 2.6;
+}
+.estacaoAnelFino {
+  fill: none;
+  stroke: rgba(94, 234, 212, 0.3);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+.docaBoca {
+  fill: #05060a;
+  stroke: rgba(148, 163, 184, 0.75);
+  stroke-width: 1.6;
+}
+.docaLuz {
+  fill: #5eead4;
+  opacity: 0;
+}
+.docaAberta .docaLuz {
+  opacity: 0.55;
+  animation: docaPulsa 2.4s ease-in-out infinite;
+}
+@keyframes docaPulsa {
+  50% {
+    opacity: 0.25;
+  }
+}
+.docaPorta {
+  fill: #334155;
+  stroke: rgba(203, 213, 225, 0.55);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+}
+.docaAberta .docaPortaCima {
+  animation: portaCima 1.8s 0.4s var(--easing-fluid, ease) both;
+}
+.docaAberta .docaPortaBaixo {
+  animation: portaBaixo 1.8s 0.4s var(--easing-fluid, ease) both;
+}
+@keyframes portaCima {
+  to {
+    transform: translateY(-92%);
+  }
+}
+@keyframes portaBaixo {
+  to {
+    transform: translateY(92%);
+  }
+}
+.saindoDaDoca,
+.atracando {
+  animation: sai 3.2s 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes sai {
+  from {
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* processos: a mensageira da proposta entre a nave e o porto */
+.mensageira {
+  pointer-events: none;
+}
+.mensageiraRota {
+  fill: none;
+  stroke: rgba(94, 234, 212, 0.4);
+  stroke-width: calc(1.4px * var(--inv, 1));
+  stroke-dasharray: 3 7;
+}
+.selo {
+  color: #5eead4;
+  pointer-events: none;
+}
+.selo circle {
+  fill: #0b0a18;
+  stroke: #5eead4;
+  stroke-width: calc(1.4px * var(--inv, 1));
+}
+.seloAlerta {
+  color: var(--danger);
+}
+.seloAlerta circle {
+  stroke: var(--danger);
+  animation: alertaPisca 1.1s steps(2, jump-none) infinite;
+}
+
+/* L2: o interior do negócio (a empresa como planeta; as partes só existem quando há dado) */
+.casco {
+  opacity: calc(1 - 0.85 * var(--n2, 0));
+}
+.interior {
+  pointer-events: none;
+}
+.interiorPlaneta {
+  opacity: var(--n2, 0);
+}
+.anelInterior {
+  fill: none;
+  stroke: rgba(192, 132, 252, 0.28);
+  stroke-width: calc(1px * var(--inv, 1));
+  stroke-dasharray: 3 7;
+  opacity: var(--n2, 0);
+}
+.espoca {
+  stroke: rgba(148, 163, 184, 0.4);
+  stroke-width: calc(1px * var(--inv, 1));
+  opacity: var(--n2, 0);
+}
+.espoca[data-estado='viva'] {
+  stroke: rgba(94, 234, 212, 0.65);
+}
+.espoca[data-estado='alerta'] {
+  stroke: rgba(248, 113, 113, 0.7);
+}
+.parte {
+  opacity: var(--n2, 0);
+  cursor: pointer;
+  pointer-events: none;
+  color: #cbd5e1;
+}
+.carta[data-p2='1'] .parte {
+  pointer-events: auto;
+}
+.parteDisco {
+  fill: #0b0a18;
+  stroke: #94a3b8;
+  stroke-width: calc(1.5px * var(--inv, 1));
+}
+.parteAnel {
+  fill: none;
+  stroke: transparent;
+  stroke-width: calc(1.2px * var(--inv, 1));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.parteIcone {
+  pointer-events: none;
+}
+.parte[data-estado='viva'] .parteDisco {
+  stroke: #5eead4;
+}
+.parte[data-estado='viva'] .parteIcone {
+  color: #5eead4;
+}
+.parte[data-estado='viva'] .parteAnel {
+  stroke: rgba(94, 234, 212, 0.6);
+  animation: parteOnda 2.2s ease-out infinite;
+}
+.parte[data-estado='feita'] .parteDisco {
+  stroke: #c084fc;
+  fill: #1a1033;
+}
+.parte[data-estado='feita'] .parteIcone {
+  color: #e9d5ff;
+}
+.parte[data-estado='alerta'] .parteDisco {
+  stroke: var(--danger);
+}
+.parte[data-estado='alerta'] .parteIcone {
+  color: var(--danger);
+}
+.parte[data-estado='alerta'] .parteAnel {
+  stroke: rgba(248, 113, 113, 0.7);
+  animation: parteOnda 1.4s ease-out infinite;
+}
+.parte[data-estado='espera'] {
+  filter: saturate(0.6);
+}
+@keyframes parteOnda {
+  from {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* L3: gente e agentes trabalhando */
+.equipe {
+  opacity: var(--n3, 0);
+  pointer-events: none;
+}
+.membro {
+  cursor: pointer;
+  pointer-events: none;
+}
+.carta[data-p3='1'] .membro {
+  pointer-events: auto;
+}
+.membroAlvo {
+  fill: transparent;
+}
+.membro[data-trabalhando] image,
+.membro[data-trabalhando] .humano {
+  filter: drop-shadow(0 0 5px rgba(94, 234, 212, 0.8));
+}
+.feixe {
+  stroke: #5eead4;
+  stroke-width: calc(1.4px * var(--inv, 1));
+  stroke-dasharray: 5 9;
+  opacity: 0.75;
+  animation: feixeCorre 1.1s linear infinite;
+  pointer-events: none;
+}
+.feixe[data-papel='vega'] {
+  stroke: #c084fc;
+}
+@keyframes feixeCorre {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+.humano {
+  fill: #1e293b;
+  stroke: #94a3b8;
+  stroke-width: calc(1.5px * var(--inv, 1));
+}
+.humanoSigla {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  fill: #e2e8f0;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.edwinLed {
+  animation: ledPisca 1s steps(2, jump-none) infinite;
+}
+@keyframes ledPisca {
+  50% {
+    opacity: 0.25;
+  }
+}
+.edwin[data-trabalhando] .edwinCarrete {
+  animation: carreteGira 2.4s linear infinite;
+}
+@keyframes carreteGira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ondas path {
+  fill: none;
+  stroke: #f4bb85;
+  stroke-width: calc(1.4px * var(--inv, 1));
+  stroke-linecap: round;
+  animation: ondaSom 1.2s ease-in-out infinite alternate;
+}
+@keyframes ondaSom {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.envio {
+  animation: envioSobe 1.6s ease-out infinite;
+}
+@keyframes envioSobe {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+.cartaoPorque {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.cartaoPorque b {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .constelacaoLinha {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .saindoDaDoca,
+  .atracando,
+  .docaAberta .docaPortaCima,
+  .docaAberta .docaPortaBaixo,
+  .parteAnel,
+  .feixe,
+  .envio,
+  .ondas path,
+  .edwinCarrete,
+  .edwinLed,
+  .seloAlerta circle {
+    animation: none !important;
+  }
+  .docaAberta .docaPortaCima {
+    transform: translateY(-92%);
+  }
+  .docaAberta .docaPortaBaixo {
+    transform: translateY(92%);
+  }
+}
+.carta[data-parado] .feixe,
+.carta[data-parado] .parteAnel,
+.carta[data-parado] .docaLuz,
+.carta[data-parado] .ondas path {
+  animation-play-state: paused;
 }

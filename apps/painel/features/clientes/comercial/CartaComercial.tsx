@@ -208,6 +208,10 @@ export const CartaComercial = forwardRef<AmbienteHandle, CartaComercialProps>(fu
     caixa.style.setProperty('--n1', v.n1.toFixed(3));
     caixa.style.setProperty('--n2', v.n2.toFixed(3));
     caixa.style.setProperty('--n3', v.n3.toFixed(3));
+    const p2 = v.n2 > 0.35 ? '1' : '0';
+    const p3 = v.n3 > 0.35 ? '1' : '0';
+    if (caixa.dataset.p2 !== p2) caixa.dataset.p2 = p2;
+    if (caixa.dataset.p3 !== p3) caixa.dataset.p3 = p3;
     const dx = (cartaRef.current.largura / 2 - c.x) * c.zoom;
     const dy = (cartaRef.current.altura / 2 - c.y) * c.zoom;
     if (ceuRef.current) ceuRef.current.style.transform = `translate3d(${dx * 0.08}px, ${dy * 0.08}px, 0)`;
