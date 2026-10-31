@@ -6,9 +6,14 @@ import { executarRonda } from '../src/ronda.mjs';
 import { rodarDaemon } from '../src/daemon.mjs';
 import { revisaoDiaria } from '../src/ia.mjs';
 import { emMarkdown, lerEstado } from '../src/relatorio.mjs';
+import { resumir } from '../src/analise.mjs';
 import { escolherPedidos, pedirLogs, textoDoPedido } from '../src/pedidos.mjs';
 import { dicaDoPlaybook, dicaEmTexto } from '../src/playbook.mjs';
 import { criarRpc, log } from '../src/util.mjs';
+import { executarAuditor } from '../src/auditor.mjs';
+import { cacarBugs } from '../src/caca.mjs';
+import { lerConsertos } from '../src/conserto.mjs';
+import { auditarPrompts } from '../src/auditoria-prompts.mjs';
 import { fileURLToPath } from 'node:url';
 
 const AJUDA = `Spider: lê os logs dos Diretores, pede o que falta, confere eficiência e fluxo e chama o agente de API Claude só no que o código não resolve.
@@ -21,13 +26,19 @@ const AJUDA = `Spider: lê os logs dos Diretores, pede o que falta, confere efic
   spider pedir-log <slug> [--seco]
                                pede o log de um agente agora (o texto do pedido sai com --seco)
   spider revisao [--seco]      a revisão diária com o agente de API Claude agora (--seco: mostra o tamanho do pedido)
+  spider auditar [--seco] [--json]
+                               um ciclo do auditor agora: prompts, BASE, custo, caça; sem --seco abre UM conserto (claude -p, branch spider/*)
+  spider prompts               só a auditoria de prompts (sem rede, sem conserto)
+  spider caca [--seco]         roda agora os testes e linters da frota (--seco: mostra os comandos sem rodar)
+  spider propostas             os consertos propostos e o estado de cada branch spider/*
   spider playbook <texto>      a linha do playbook que casa com o texto
   spider ajuda
 
 Variáveis (só nomes; valores em /etc/spider/spider.env ou ~/.spider/env): A2A_SUPABASE_URL, A2A_SUPABASE_KEY, PAINEL_API_URL,
 PAINEL_INTERNAL_KEY, SPIDER_SECO, SPIDER_JANELA_H, SPIDER_RONDA_MIN, SPIDER_SONDA_S, SPIDER_SILENCIO_MIN, SPIDER_PEDIR_LOGS,
 SPIDER_PEDIR_LOG_MIN, SPIDER_PEDIR_LOG_MAX, SPIDER_PEDIR_LOG_CAMADAS, SPIDER_IA, SPIDER_REVISAO_HORA, SPIDER_SONDAS,
-SPIDER_PASTA, SPIDER_CHECAGENS_DIR.`;
+SPIDER_PASTA, SPIDER_CHECAGENS_DIR, SPIDER_REPO, SPIDER_AUDITOR_MIN, SPIDER_CONSERTOS, SPIDER_CONSERTO_DIR, SPIDER_CONSERTO_PUSH,
+SPIDER_CONSERTO_POR_DIA, SPIDER_CONSERTO_TENTATIVAS, SPIDER_CONSERTO_MIN, SPIDER_CONSERTO_MODELO, SPIDER_CLAUDE_BIN, SPIDER_CACA, SPIDER_CACA_HORA.`;
 
 const [, , comando = 'ajuda', ...args] = process.argv;
 const cfg = carregarConfig();
@@ -37,7 +48,7 @@ const checagensPadrao = fileURLToPath(new URL('../checagens', import.meta.url));
 
 async function main() {
   const faltando = faltas(cfg);
-  if (['rodar', 'ronda', 'pedir-log', 'revisao'].includes(comando) && faltando.length) {
+  if (['rodar', 'ronda', 'pedir-log', 'revisao', 'auditar', 'caca'].includes(comando) && faltando.length) {
     console.error(`Faltam credenciais: ${faltando.join(', ')} (ambiente, /etc/spider/spider.env ou ~/.spider/env).`);
     process.exit(2);
   }
@@ -76,6 +87,32 @@ async function main() {
     case 'revisao': {
       const r = await revisaoDiaria({ rpc, cfg });
       console.log(r.seco ? `Modo seco: o pedido teria ${r.tamanho} caracteres.\n\n${r.pedido.slice(0, 1500)}…` : `Conversa aberta: ${r.thread} (${r.tamanho} caracteres).`);
+      break;
+    }
+    case 'auditar': {
+      const r = await executarAuditor({ cfg, rpc });
+      console.log(args.includes('--json') ? JSON.stringify(r, null, 2) : emMarkdown({ ...r, resumo: resumir(r.achados), sondas: [], pedidos: [], seco: cfg.seco }));
+      if (r.conserto) console.log('Conserto:', JSON.stringify(r.conserto));
+      if (r.erros.length) console.log('Erros do auditor:', r.erros.join('; '));
+      break;
+    }
+    case 'prompts': {
+      const a = auditarPrompts(cfg.repo);
+      const NL = String.fromCharCode(10);
+      console.log(a.length ? a.map((x) => [`[${x.gravidade}] ${x.check} (${x.alvo}): ${x.detalhe}`, `    causa: ${x.causa ?? '-'}`, `    correção: ${x.correcao ?? '-'}`].join(NL)).join(NL) : 'Nenhum desvio nos prompts auditados.');
+      break;
+    }
+    case 'caca': {
+      const { COMANDOS } = await import('../src/caca.mjs');
+      if (cfg.seco) { console.log(COMANDOS.map((c) => `${c.pasta}: ${c.cmd} ${c.args.join(' ')}`).join(String.fromCharCode(10))); break; }
+      const c = await cacarBugs({ cfg, rpc });
+      console.log(JSON.stringify(c, null, 2));
+      process.exit(c.achados.length ? 1 : 0);
+      break;
+    }
+    case 'propostas': {
+      const e = lerConsertos(cfg);
+      console.log(Object.keys(e).length ? Object.entries(e).map(([b, x]) => `${b}: ${x.estado}${x.commit ? ' (' + x.commit + ')' : ''} — ${x.check} em ${x.alvo}`).join(String.fromCharCode(10)) : 'Nenhum conserto ainda.');
       break;
     }
     case 'playbook': {
