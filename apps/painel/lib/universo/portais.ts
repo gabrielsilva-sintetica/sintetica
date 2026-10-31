@@ -3,7 +3,7 @@
 //  - agente: a lua/estação/diretor da galáxia e o nó da frota no mapa são o mesmo `agentes.slug` (o Spider incluído: a estação
 //    dele na galáxia é o Spider no fim da teia do mapa).
 // Conta pura, testada em tests/unit/universo.test.ts.
-import { chaveDeAgente, chaveDeProjeto, type Portal } from './tipos';
+import { chaveDeAgente, chaveDeEmpresa, chaveDeProjeto, type Portal } from './tipos';
 
 export interface DadoComNome {
   slug: string;
@@ -22,8 +22,36 @@ export interface DadosDoMapa {
   agentes: ReadonlySet<string>;
 }
 
-export function montarPortais(galaxia: DadosDaGalaxia, mapa: DadosDoMapa): Portal[] {
+/** Uma empresa que existe na carta comercial E tem planeta na galáxia (`projeto` é o slug do planeta dela na galáxia). */
+export interface EmpresaDaCarta extends DadoComNome {
+  projeto: string;
+}
+
+/**
+ * Os portais da galáxia para a carta comercial (`empresa:<slug>`): o corpo de fora é o planeta do projeto do cliente, o de
+ * dentro é a empresa na carta. Vêm antes dos demais para a aproximação do planeta de um cliente entrar na carta.
+ */
+export function montarPortaisDaCarta(galaxia: DadosDaGalaxia, empresas: readonly EmpresaDaCarta[]): Portal[] {
+  const naGalaxia = new Map(galaxia.projetos.map((p) => [p.slug, p]));
+  const vistos = new Set<string>();
   const portais: Portal[] = [];
+  for (const e of empresas) {
+    const planeta = naGalaxia.get(e.projeto);
+    if (!planeta || vistos.has(e.slug)) continue;
+    vistos.add(e.slug);
+    portais.push({
+      id: `empresa:${e.slug}`,
+      dado: { tipo: 'empresa', slug: e.slug, nome: e.nome },
+      a: { ambiente: 'galaxia', chave: chaveDeProjeto(e.projeto) },
+      b: { ambiente: 'comercial', chave: chaveDeEmpresa(e.slug) },
+      porque: `${e.nome} é a mesma empresa nos dois lugares: na galáxia é ${planeta.estacao ? 'a estação' : 'o planeta'} do cliente; na carta comercial é o negócio dela, com proposta, contrato, contatos e equipe.`,
+    });
+  }
+  return portais;
+}
+
+export function montarPortais(galaxia: DadosDaGalaxia, mapa: DadosDoMapa, empresas: readonly EmpresaDaCarta[] = []): Portal[] {
+  const portais: Portal[] = montarPortaisDaCarta(galaxia, empresas);
   const vistos = new Set<string>();
   for (const p of galaxia.projetos) {
     if (!mapa.projetos.has(p.slug) || vistos.has(`projeto:${p.slug}`)) continue;
