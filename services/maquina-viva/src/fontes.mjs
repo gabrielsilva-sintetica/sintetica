@@ -22,6 +22,7 @@ export function normalizarSecoes(bruto) {
     descricao: s.descricao ?? s.description ?? s.resumo ?? s.summary ?? '',
     caminhos: s.caminhos ?? s.repo_paths ?? s.paths ?? (s.caminho ? [s.caminho] : s.path ? [s.path] : []),
     status: s.status ?? 'active',
+    atividade: Number(s.agents_busy ?? 0) * 1000 + Number(s.commits_30d ?? s.commits ?? 0),
   })).filter((s) => s.projeto && s.secao && s.status !== 'archived');
 }
 

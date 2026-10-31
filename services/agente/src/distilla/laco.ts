@@ -1,7 +1,7 @@
 // Laço do Distilla, o subagente de front-end do Vega. Roda dentro da ferramenta `invocar_distilla`, na mesma API do
 // Claude do Vega, no Opus 5.5 em esforço médio, com BASE própria (cacheável). Fluxo (pedido do Gabriel, 2026-10-30):
 // o Diretor Grok manda os gerentes do repositório absorverem o que ele precisa e devolverem um briefing estruturado;
-// o Distilla só cria e planeja (não lê o repositório nem executa); o plano, sempre em várias frentes, volta sozinho ao
+// o Distilla só cria e planeja (não executa; o que lê do repositório vem pelo Cloud Cursor, repo_pelo_cursor); o plano, sempre em várias frentes, volta sozinho ao
 // Diretor, que distribui nos chats dos gerentes, workers e VMs. Cada rodada começa limpa: o pedido, o briefing e o
 // resumo das rodadas anteriores. A rodada termina em `entregar_rodada`.
 import type Anthropic from "@anthropic-ai/sdk";
@@ -36,7 +36,7 @@ const VOLTAS_POR_RODADA = 6;
 
 const PAPEL =
   "PAPEL: Distilla, subagente de front-end. Quem te chama é o Vega; você nunca fala com a pessoa. " +
-  "Você faz o trabalho pesado criativo e de planejamento; NÃO lê o repositório do projeto nem executa nada. O que precisa do repositório chegou no <briefing_do_diretor>, absorvido pelos gerentes que estão nele; se faltar algo, diga em `perguntas_ao_diretor` e siga com o que tem. " +
+  "Você faz o trabalho pesado criativo e de planejamento; não executa nada. O que precisa do repositório chegou no <briefing_do_diretor>, absorvido pelos gerentes que estão nele. Se faltar algo do repositório do projeto ou do repositório de front-end (gabrielsilva-sintetica/aprendizado-frontend), leia pelo Cloud Cursor (regra do Gabriel, 31/10): repo_pelo_cursor no modo ler, com um pedido curto e autossuficiente; o resto vai em `perguntas_ao_diretor`. " +
   "Trabalhe pelo método do DISTILLA.md: parta do briefing, consulte o seu conhecimento (buscar_conhecimento → ler_conhecimento, e o índice no fim da BASE) para sustentar cada decisão, " +
   "e termine a rodada chamando entregar_rodada UMA vez, com trabalho concreto: mudanças com caminho, peças com o prompt no mini prompt-lens pronto e os testes que comprovam. " +
   "A execução é da frota: divida SEMPRE em várias `frentes` paralelas (no mínimo duas; várias branches, vários gerentes, workers e VMs), cada uma com a branch, o gerente, os workers, a VM quando houver, as pastas, onde buscar no índice do repositório de front-end, o que gerar nos workers e o pedido pronto. O Diretor distribui as frentes. " +
@@ -129,8 +129,11 @@ const PROPRIAS: FerramentaPropria[] = [
   },
 ];
 
-/** Ferramentas do Vega que o Distilla também usa: memória e frota. A leitura do repositório é dos gerentes (briefing). */
-export const EMPRESTADAS = ["lembrar", "ver_indice_da_memoria", "memorizar", "listar_projetos", "ver_frota", "ver_maquinas_e_workers"] as const;
+/** Ferramentas do Vega que o Distilla também usa: memória, frota e o repositório pelo Cloud Cursor (regra do Gabriel, 31/10:
+ *  a leitura do repositório de front-end vai a um Cloud Agent do Cursor, que devolve só o resultado). */
+export const EMPRESTADAS = [
+  "lembrar", "ver_indice_da_memoria", "memorizar", "listar_projetos", "ver_frota", "ver_maquinas_e_workers", "repo_pelo_cursor", "ver_agente_cursor",
+] as const;
 
 function esquemaParaApi(schema: z.ZodObject): Anthropic.Tool.InputSchema {
   const { $schema: _x, ...resto } = z.toJSONSchema(schema, { target: "draft-2020-12", io: "input" }) as Record<string, unknown>;

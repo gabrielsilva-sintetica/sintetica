@@ -29,7 +29,7 @@ export function criarFrota(cfg, sb, { seco = false, log = () => {} } = {}) {
         schema: 'a2a.event.v1', type, agent: cfg.slug, project: projeto || cfg.projetoDaMaquina, run_id: run,
         reporter: { agent: cfg.slug, host: cfg.host }, summary: String(summary).slice(0, 280),
         idempotency_key: `${cfg.slug}:${run}:${type}:${seq}`,
-        data: { tool: 'maquina-viva', state: 'working', ...dados, ...extra }, ...(type === 'error' ? { severity: 'error' } : {}),
+        data: { tool: 'cloud_vm', servico: 'maquina-viva', state: 'working', ...dados, ...extra }, ...(type === 'error' ? { severity: 'error' } : {}),
       };
       if (seco) return log('frota.evento', ev);
       try { await sb.rpc('ingest_event', ev); } catch (e) { log('frota.falhou', { type, erro: e.message }); }

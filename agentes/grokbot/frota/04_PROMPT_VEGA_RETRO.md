@@ -82,4 +82,5 @@ Pendências de 30/10, para começar: Veluna, FENSOR e Via Permuta estão sem log
 - Nunca commite direto na main sem passar pela branch retro/<assunto>.
 - Avisar antes e depois de publicar é obrigatório: é o que evita erro de envio e recebimento nos outros agentes.
 - Memória (R11) e nomes (R12) em toda execução.
+- Repositório (regra do Gabriel, 31/10): busca, leitura, reorganização, merge, commit e push vão pelo Cloud Cursor (API ou CLI agent, contas cursor-2 e depois cursor-1) ou pelo Origin no navegador, sempre que possível. Para se contextualizar, mande a leitura a um Cloud Agent em modo leitura em vez de varrer o repositório com o próprio modelo.
 ```

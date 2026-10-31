@@ -70,7 +70,7 @@ test('brief por código: metáfora pelo que a seção faz e sem [CONFIRMAR]', ()
 
 test('seções em vários formatos e última linha JSON', () => {
   assert.deepEqual(normalizarSecoes({ k2con: [{ slug: 'lps', name: 'LPs', path: 'apps/lps' }] }),
-    [{ projeto: 'k2con', secao: 'lps', nome: 'LPs', tipo: null, descricao: '', caminhos: ['apps/lps'], status: 'active' }]);
+    [{ projeto: 'k2con', secao: 'lps', nome: 'LPs', tipo: null, descricao: '', caminhos: ['apps/lps'], status: 'active', atividade: 0 }]);
   assert.equal(normalizarSecoes({ secoes: [{ project: 'iocus', section: 'admin' }] })[0].secao, 'admin');
   assert.deepEqual(ultimoJson('log\n{"ok":true,"etapa":"vista"}\nfim\n{"ok":true,"etapa":"alfa"}\n'), { ok: true, etapa: 'alfa' });
 });
@@ -80,7 +80,7 @@ test('seções no formato do cartão do banco (list_project_sections): projeto a
     { slug: 'parceiros', name: 'Sistema de Parcerias', kind: 'portal', summary: 'Portal dos parceiros', repo_paths: ['apps/parceiros'], project: { slug: 'k2con' }, status: 'active' },
     { slug: 'velho', name: 'Velho', kind: 'module', project: { slug: 'k2con' }, status: 'archived' },
   ] });
-  assert.deepEqual(r, [{ projeto: 'k2con', secao: 'parceiros', nome: 'Sistema de Parcerias', tipo: 'portal', descricao: 'Portal dos parceiros', caminhos: ['apps/parceiros'], status: 'active' }]);
+  assert.deepEqual(r, [{ projeto: 'k2con', secao: 'parceiros', nome: 'Sistema de Parcerias', tipo: 'portal', descricao: 'Portal dos parceiros', caminhos: ['apps/parceiros'], status: 'active', atividade: 0 }]);
   const [d] = desejados(PROJETOS, r, CATALOGO).filter((x) => x.tipo === 'secao');
   assert.match(metaforaDe(d), /docking hub/);
   assert.match(metaforaDe({ tipoSecao: 'portal', nome: 'Portal' }), /portal station/);
