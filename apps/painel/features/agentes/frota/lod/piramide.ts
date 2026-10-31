@@ -36,6 +36,29 @@ export interface Ladrilho {
   y: number;
 }
 
+/**
+ * Roda `f` uma vez no próximo quadro; se o quadro não vier (aba ou painel escondido, onde o navegador para o
+ * requestAnimationFrame), roda pelo relógio em até 100 ms. Devolve quem cancela. Sem isso, um aviso agendado num quadro
+ * que nunca chega fica preso e o corpo não redesenha mais (visto em 31/10: ladrilhos no disco e nenhum na tela).
+ */
+export function noProximoQuadro(f: () => void): () => void {
+  let feito = false;
+  const rodar = () => {
+    if (feito) return;
+    feito = true;
+    if (typeof cancelAnimationFrame === 'function' && q) cancelAnimationFrame(q);
+    clearTimeout(t);
+    f();
+  };
+  const q = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(rodar) : 0;
+  const t = setTimeout(rodar, 100);
+  return () => {
+    feito = true;
+    if (typeof cancelAnimationFrame === 'function' && q) cancelAnimationFrame(q);
+    clearTimeout(t);
+  };
+}
+
 export const chaveDoLadrilho = (l: Ladrilho) => `${l.z}/${l.x}-${l.y}`;
 export const urlDoLadrilho = (m: Pick<Manifesto, 'corpo' | 'versao'>, l: Ladrilho, base = BASE_DO_LOD) =>
   `${base}/${m.corpo}/${m.versao}/${l.z}/${l.x}-${l.y}.webp`;

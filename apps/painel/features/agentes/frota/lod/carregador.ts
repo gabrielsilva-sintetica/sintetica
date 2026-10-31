@@ -2,6 +2,8 @@
 // memória com orçamento e descarte do menos usado (LRU, nunca o que está na tela) e disco pela Cache API do navegador
 // (o Storage do Supabase responde `no-cache`, então sem ela cada visita baixaria tudo de novo).
 
+import { noProximoQuadro } from './piramide';
+
 export const BYTES_POR_LADRILHO = 512 * 512 * 4;
 export const ORCAMENTO_MB = { mesa: 192, toque: 96 } as const;
 export const PEDIDOS_JUNTOS = 6;
@@ -63,7 +65,7 @@ export class CarregadorDeLadrilhos {
   private emUsoPorDono = new Map<string, Set<string>>();
   private ouvintes = new Set<Ouvinte>();
   private lru: OrcamentoLRU;
-  private aviso = 0;
+  private aviso = false;
 
   constructor(
     limiteBytes: number,
@@ -152,11 +154,11 @@ export class CarregadorDeLadrilhos {
   /** Um aviso por quadro, por mais ladrilhos que cheguem juntos. */
   private avisar() {
     if (this.aviso) return;
-    const rodar = () => {
-      this.aviso = 0;
+    this.aviso = true;
+    noProximoQuadro(() => {
+      this.aviso = false;
       for (const f of this.ouvintes) f();
-    };
-    this.aviso = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(rodar) : (setTimeout(rodar, 16) as unknown as number);
+    });
   }
 }
 
@@ -179,7 +181,9 @@ export async function baixarComDisco(url: string): Promise<string> {
   try {
     const img = new Image();
     img.src = objeto;
-    await img.decode();
+    // com prazo: em aba ou painel escondido o decode() só termina quando a página aparece, e os 6 pedidos ficavam
+    // presos (a fila parava com os ladrilhos já no disco)
+    await Promise.race([img.decode(), new Promise((ok) => setTimeout(ok, 250))]);
   } catch {
     // sem decode() (navegador antigo) ou imagem quebrada: a tela tenta desenhar mesmo assim
   }
