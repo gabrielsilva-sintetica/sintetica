@@ -125,6 +125,8 @@ export function ControleDaTrilha() {
             <i />
             <i />
             <i />
+            <i />
+            <i />
           </span>
         ) : null}
       </button>

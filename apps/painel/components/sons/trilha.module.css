@@ -1,38 +1,80 @@
-/* Controle da trilha no cabeçalho: pílula de vidro com a faixa tocando, ondas vivas, próxima e volume. */
+/* Controle da trilha no cabeçalho: cápsula de vidro HUD (/painel/som/pilula/) com equalizador de luz em 5 barras,
+   tom por área (--cor-da-area), próxima faixa e volume. */
 .controle {
+  --tom: 192, 132, 252;
+  --cor-da-area: rgb(var(--tom));
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   height: 34px;
-  padding: 0 6px;
-  border: 1px solid rgba(192, 132, 252, 0.28);
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--cor-da-area) 34%, transparent);
   border-radius: 999px;
-  background: rgba(10, 8, 18, 0.62);
+  background-color: rgba(10, 8, 18, 0.66);
+  background-image:
+    radial-gradient(120% 100% at 82% 50%, rgba(var(--tom), 0.18) 0%, transparent 70%),
+    url('/painel/som/pilula/pilula.webp');
+  background-image:
+    radial-gradient(120% 100% at 82% 50%, rgba(var(--tom), 0.18) 0%, transparent 70%),
+    image-set(
+      url('/painel/som/pilula/pilula.webp') 1x,
+      url('/painel/som/pilula/pilula-2x.webp') 2x
+    );
+  background-position: center, center;
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  backdrop-filter: blur(8px);
+  transition:
+    border-color 0.9s var(--easing-fluid),
+    box-shadow 0.9s var(--easing-fluid),
+    background-color 0.5s var(--easing-fluid);
 }
-/* Cada área tinge a pílula com a cor da vibe dela (matiz via --tom) e a troca de faixa acende o nome */
-.controle {
-  --tom: 192, 132, 252;
-  border-color: rgba(var(--tom), 0.28);
-  transition: border-color 0.9s var(--easing-fluid), box-shadow 0.9s var(--easing-fluid);
+
+/* Camada aditiva HUD: tinge a borda de vidro, os microcircuitos e as 5 barras internas com --cor-da-area */
+.controle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--cor-da-area);
+  -webkit-mask: url('/painel/som/pilula/pilula-luz.webp') center / 100% 100% no-repeat;
+  mask: url('/painel/som/pilula/pilula-luz.webp') center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.85;
+  transition: background-color 0.9s var(--easing-fluid), opacity 0.4s var(--easing-fluid);
 }
+
 .controle[data-ligada='true'] {
-  box-shadow: 0 0 18px -8px rgba(var(--tom), 0.75);
+  box-shadow:
+    0 0 18px -8px rgba(var(--tom), 0.75),
+    0 0 0 1px rgba(var(--tom), 0.14) inset;
 }
-.controle[data-area='galaxia'] { --tom: 129, 140, 248; }
-.controle[data-area='universo'] { --tom: 167, 139, 250; }
-.controle[data-area='spider'] { --tom: 125, 211, 252; }
-.controle[data-area='comercial'] { --tom: 251, 146, 60; }
-.controle[data-area='comando'] { --tom: 244, 114, 182; }
-.controle[data-area='vega'] { --tom: 216, 180, 254; }
-.controle[data-area='conversa'] { --tom: 253, 224, 71; }
-.controle[data-area='frota'] { --tom: 134, 239, 172; }
-.controle[data-area='servidor'] { --tom: 94, 234, 212; }
-.controle[data-area='turno'] { --tom: 147, 197, 253; }
-.controle[data-area='ledger'] { --tom: 203, 213, 225; }
-.controle[data-area='arquivo'] { --tom: 253, 186, 116; }
+
+.controle[data-area='galaxia'] { --tom: 129, 140, 248; --cor-da-area: rgb(129, 140, 248); }
+.controle[data-area='universo'] { --tom: 167, 139, 250; --cor-da-area: rgb(167, 139, 250); }
+.controle[data-area='spider'] { --tom: 125, 211, 252; --cor-da-area: rgb(125, 211, 252); }
+.controle[data-area='comercial'] { --tom: 251, 146, 60; --cor-da-area: rgb(251, 146, 60); }
+.controle[data-area='comando'] { --tom: 244, 114, 182; --cor-da-area: rgb(244, 114, 182); }
+.controle[data-area='vega'] { --tom: 216, 180, 254; --cor-da-area: rgb(216, 180, 254); }
+.controle[data-area='conversa'] { --tom: 253, 224, 71; --cor-da-area: rgb(253, 224, 71); }
+.controle[data-area='frota'] { --tom: 134, 239, 172; --cor-da-area: rgb(134, 239, 172); }
+.controle[data-area='servidor'] { --tom: 94, 234, 212; --cor-da-area: rgb(94, 234, 212); }
+.controle[data-area='turno'] { --tom: 147, 197, 253; --cor-da-area: rgb(147, 197, 253); }
+.controle[data-area='ledger'] { --tom: 203, 213, 225; --cor-da-area: rgb(203, 213, 225); }
+.controle[data-area='arquivo'] { --tom: 253, 186, 116; --cor-da-area: rgb(253, 186, 116); }
+
 .nome {
+  max-width: 150px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   animation: nome-entra 0.7s var(--easing-fluid) backwards;
 }
+
 @keyframes nome-entra {
   from {
     opacity: 0;
@@ -41,81 +83,128 @@
     color: #fff;
   }
 }
+
 .controle[data-ligada='false'] {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(10, 8, 18, 0.48);
 }
+
+.controle[data-ligada='false']::before {
+  opacity: 0.22;
+}
+
 .botao {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  min-width: 26px;
   height: 26px;
   padding: 0 6px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-soft);
+  color: var(--text-soft, #ebe6ff);
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.06em;
   cursor: pointer;
 }
+
 .botao:hover,
 .botao:focus-visible {
   color: #f5f3ff;
-  background: rgba(124, 58, 237, 0.22);
+  background: rgba(var(--tom), 0.2);
 }
+
 .botao:focus-visible {
-  outline: 2px solid var(--accent-hi);
+  outline: 2px solid var(--cor-da-area);
   outline-offset: 1px;
 }
-.nome {
-  max-width: 150px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
+
+/* Equalizador interno em 5 barras tingidas por --cor-da-area */
 .ondas {
   display: inline-flex;
   align-items: flex-end;
   gap: 2px;
   height: 12px;
+  padding: 0 1px;
 }
+
 .ondas i {
   width: 2px;
   height: 100%;
   border-radius: 1px;
-  background: rgb(var(--tom, 192, 132, 252));
+  background: var(--cor-da-area);
+  box-shadow: 0 0 6px rgba(var(--tom), 0.65);
   animation: onda 1.1s ease-in-out infinite;
   transform-origin: bottom;
 }
+
 .ondas i:nth-child(2) {
-  animation-delay: -0.35s;
+  animation-delay: -0.22s;
 }
+
 .ondas i:nth-child(3) {
-  animation-delay: -0.7s;
+  animation-delay: -0.45s;
 }
+
+.ondas i:nth-child(4) {
+  animation-delay: -0.68s;
+}
+
+.ondas i:nth-child(5) {
+  animation-delay: -0.9s;
+}
+
 @keyframes onda {
   0%,
   100% {
-    transform: scaleY(0.3);
+    transform: scaleY(0.28);
   }
   50% {
     transform: scaleY(1);
   }
 }
+
 .volume {
+  position: relative;
+  z-index: 1;
   width: 64px;
-  accent-color: #c084fc;
+  accent-color: var(--cor-da-area);
+  cursor: pointer;
 }
+
 @media (max-width: 900px) {
   .nome,
   .volume {
     display: none;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
+  .controle,
+  .controle::before {
+    transition: none;
+  }
+
+  .nome {
+    animation: none;
+  }
+
   .ondas i {
     animation: none;
-    transform: scaleY(0.6);
+    transform: scaleY(0.45);
+  }
+
+  .ondas i:nth-child(2),
+  .ondas i:nth-child(4) {
+    transform: scaleY(0.72);
+  }
+
+  .ondas i:nth-child(3) {
+    transform: scaleY(0.95);
   }
 }
