@@ -26,6 +26,8 @@ export interface AcaoNaSecao {
   camada: Camada;
   /** a indústria, quando a camada é fábrica */
   industria: 'estaleiro' | 'fundicao' | null;
+  /** máquina virtual na nuvem (`cloud_vm`): módulo de VM, diferente da indústria de Cursor Cloud e Colab */
+  vm?: boolean;
   /** o especialista dono da execução (a nave leva a cara dele): `vps-<especialista>-<projeto>` ou o pai especialista */
   especialista: string | null;
   /** quem comanda (o worker leva e traz carga dele) */
@@ -83,6 +85,7 @@ export function acoesDaFrota(frota: Frota | null, antes: ReadonlyMap<string, Aca
       secao: ex.secao,
       camada: a.camada,
       industria: a.camada === 'fabrica' ? industriaDo(a) : null,
+      vm: a.tipo === 'cloud_vm',
       especialista: especialistaDo(a),
       pai: a.pai?.slug ?? null,
       gesto: gestoDoResumo(ex.resumo, ex.estado),
@@ -127,6 +130,8 @@ export function lugaresNaObra(
   acoes: AcaoNaSecao[],
   raio: number,
   posicoes?: ReadonlyMap<string, { x: number; y: number }>,
+  /** maior nave na obra, em unidades do corpo (sede e estações); sem ele, ~0,13 do raio, como no planeta */
+  nave: number = raio * 0.13,
 ): Array<{ acao: AcaoNaSecao; obra: { x: number; y: number }; lugar: { x: number; y: number } }> {
   const porSecao = new Map<string, AcaoNaSecao[]>();
   for (const ac of acoes) {
@@ -137,11 +142,13 @@ export function lugaresNaObra(
   for (const [k, lista] of porSecao) {
     const obra = pontoDaSecao(k || null, raio, posicoes);
     lista.sort((a, b) => ORDEM_NA_OBRA[a.camada] - ORDEM_NA_OBRA[b.camada] || a.nome.localeCompare(b.nome, 'pt-BR') || a.slug.localeCompare(b.slug));
-    const d = raio * 0.16;
+    // o anel cresce com quem divide a obra, para as naves (~0,13 do raio) não se cobrirem
+    const d = Math.max(raio * 0.16, nave * 1.25, (nave * 1.25 * (lista.length - 1)) / Math.PI);
+    const passo = (2 * Math.PI) / Math.max(5, lista.length - 1);
     lista.forEach((acao, i) => {
-      // o primeiro fica em cima da obra; os outros em volta, a cada 72°, começando no alto
-      const ang = -Math.PI / 2 + (i - 1) * ((2 * Math.PI) / 5);
-      saida.push({ acao, obra, lugar: i === 0 ? { x: obra.x, y: obra.y - d * 0.35 } : { x: obra.x + Math.cos(ang) * d, y: obra.y + Math.sin(ang) * d } });
+      // o primeiro fica em cima da obra; os outros em volta, a passos iguais (72° até cinco), começando no alto
+      const ang = -Math.PI / 2 + (i - 1) * passo;
+      saida.push({ acao, obra, lugar: i === 0 ? { x: obra.x, y: obra.y - Math.min(d * 0.35, raio * 0.06) } : { x: obra.x + Math.cos(ang) * d, y: obra.y + Math.sin(ang) * d } });
     });
   }
   return saida;

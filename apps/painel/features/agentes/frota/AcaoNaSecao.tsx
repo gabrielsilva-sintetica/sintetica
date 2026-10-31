@@ -34,6 +34,8 @@ const ESTACAO_DO_ESPECIALISTA: Record<string, IdDaPeca> = {
   distilla: 'estacao-aprendizado-frontend' as IdDaPeca,
   spider: 'estacao-spider' as IdDaPeca,
 };
+/** Diâmetro na tela (px) a partir do qual a sede e as estações mostram o gesto de perto (andaime, feixes, guindaste). */
+const PERTO_NO_CORPO = 240;
 /** Quantas naves do especialista giram em volta da obra (medida de desenho, a mesma sempre). */
 const NAVES_DO_ESPECIALISTA = 3;
 /** De quanto em quanto tempo o estado acorda sozinho: o Git vira rastro depois de 20 min e o rastro apaga com a idade. */
@@ -52,11 +54,12 @@ function NaveEmNiveis({ corpo, reserva, x, y, largura, parada, className }: { co
 }
 
 /** A nave de cada um (a da fábrica e a reserva do catálogo): Distilla pela nave do gesto; gerente, worker e pessoa. */
-function naveDe(ac: Pick<AcaoNaSecao, 'especialista' | 'camada' | 'gesto'>): { corpo: string; reserva: IdDaPeca } {
+function naveDe(ac: Pick<AcaoNaSecao, 'especialista' | 'camada' | 'gesto' | 'industria' | 'vm'>): { corpo: string; reserva: IdDaPeca } {
   if (ac.especialista === 'distilla') return { corpo: ac.gesto === 'pintar' ? 'nave-distilla-pintar' : 'nave-distilla-reconstruir', reserva: 'nave' as IdDaPeca };
   if (ac.camada === 'worker') return { corpo: 'nave-worker', reserva: 'worker' as IdDaPeca };
   if (ac.camada === 'agente') return { corpo: 'satelite', reserva: 'satelite' as IdDaPeca };
-  if (ac.camada === 'fabrica') return { corpo: 'industria-orbital', reserva: 'estaleiro' as IdDaPeca };
+  // a VM (cloud_vm) é um módulo próprio; Cursor Cloud e Colab, a indústria orbital (reserva: estaleiro ou fundição)
+  if (ac.camada === 'fabrica') return { corpo: ac.vm ? 'vm-modulo' : 'industria-orbital', reserva: (ac.industria ?? 'estaleiro') as IdDaPeca };
   return { corpo: 'nave-gerente', reserva: 'cruzador' as IdDaPeca };
 }
 
@@ -111,7 +114,10 @@ function RespostaDoPlaneta({ x, y, raio, gesto, fase, perto }: { x: number; y: n
       <circle r={r} fill={cor} className={estilos.luz} style={{ ['--forca' as string]: fase === 'indo' ? 0.35 : 0.7 }} />
       {perto ? (
         <g className={estilos.giraLento}>
-          <circle r={r * 0.62} fill="none" stroke={cor} strokeWidth={r * 0.035} strokeDasharray={`${r * 0.12} ${r * 0.08}`} className={estilos.anelDeObra} />
+          {/* o anel de obra da fábrica (pecas/acao-anel-de-obra, alfa por luz), o vetor enquanto ele não existe */}
+          <CorpoEmNiveis corpo="pecas/acao-anel-de-obra" x={-r * 0.7} y={-r * 0.7} largura={r * 1.4} limita={false} desdeZero className={estilos.anelDeObra}>
+            <circle r={r * 0.62} fill="none" stroke={cor} strokeWidth={r * 0.035} strokeDasharray={`${r * 0.12} ${r * 0.08}`} className={estilos.anelDeObra} />
+          </CorpoEmNiveis>
         </g>
       ) : null}
     </g>
@@ -139,7 +145,9 @@ function GestoNaObra({ gesto, raio, cor }: { gesto: Gesto; raio: number; cor: st
     const passos = [0, 1, 2, 3];
     return (
       <g>
-        {/* andaime: montantes e travessas que sobem e descem com a obra */}
+        {/* andaime: a gaiola orbital da fábrica (pecas/andaime-orbital) em volta da obra; enquanto ela não existe, montantes
+            e travessas que sobem e descem */}
+        <CorpoEmNiveis corpo="pecas/andaime-orbital" x={-lado * 0.75} y={-lado * 0.75} largura={lado * 1.5} limita={false} desdeZero>
         <g className={estilos.andaime} transform={`translate(${-lado / 2} ${lado / 2})`}>
           {passos.map((i) => (
             <line key={`m${i}`} x1={(lado / 3) * i} y1={0} x2={(lado / 3) * i} y2={-lado} stroke={cor} strokeWidth={2} vectorEffect="non-scaling-stroke" />
@@ -149,6 +157,7 @@ function GestoNaObra({ gesto, raio, cor }: { gesto: Gesto; raio: number; cor: st
           ))}
           <line x1={0} y1={0} x2={lado} y2={-lado} stroke={cor} strokeWidth={1.2} strokeOpacity={0.5} vectorEffect="non-scaling-stroke" />
         </g>
+        </CorpoEmNiveis>
         {/* blocos assentados um a um */}
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <rect
@@ -181,6 +190,13 @@ function Feixe({ de, ate, cor, largura }: { de: { x: number; y: number }; ate: {
   return <line x1={de.x} y1={de.y} x2={ate.x} y2={ate.y} stroke={cor} strokeWidth={largura} strokeDasharray={`${largura * 3} ${largura * 2}`} className={estilos.feixe} style={{ ['--passo' as string]: -largura * 5 }} />;
 }
 
+/** No planeta, a nave é proporcional a ele (o chão enche a tela de perto). */
+const tamanhoNoPlaneta = (acao: AcaoNaSecao, raio: number) =>
+  raio * (acao.camada === 'worker' ? 0.08 : acao.camada === 'fabrica' ? 0.15 : acao.especialista ? 0.2 : 0.13);
+/** Na sede e nas estações (corpo sem chão), a nave tem o tamanho que tem na órbita (galaxia.ts, luasDe), para ser lida. */
+const tamanhoNoCorpo = (acao: AcaoNaSecao) =>
+  acao.especialista ? 32 : acao.camada === 'fabrica' ? 28 : acao.camada === 'gerente' ? 26 : acao.camada === 'worker' ? 20 : 22;
+
 function NaveAgindo({
   acao,
   obra,
@@ -189,6 +205,7 @@ function NaveAgindo({
   perto,
   agora,
   carga,
+  tamanho: tamanhoDado,
 }: {
   acao: AcaoNaSecao;
   obra: { x: number; y: number };
@@ -198,9 +215,11 @@ function NaveAgindo({
   agora: number;
   /** worker: o ponto de quem o comanda (gerente na mesma obra, ou o porto na borda), para onde a carga vai e de onde volta */
   carga: { x: number; y: number } | null;
+  /** tamanho da nave em unidades do corpo (a sede e as estações usam o da órbita); sem ele, proporcional ao planeta */
+  tamanho?: number;
 }) {
   const cor = COR_DO_GESTO[acao.gesto];
-  const tamanho = raio * (acao.camada === 'worker' ? 0.08 : acao.camada === 'fabrica' ? 0.15 : acao.especialista ? 0.2 : 0.13);
+  const tamanho = tamanhoDado ?? tamanhoNoPlaneta(acao, raio);
   // de onde vem e para onde vai: a borda do planeta na direção da obra (o alto, se a obra é o centro)
   const dist = Math.hypot(lugar.x, lugar.y);
   const dir = dist > 0.001 ? { x: lugar.x / dist, y: lugar.y / dist } : { x: 0, y: -1 };
@@ -273,6 +292,8 @@ function NaveAgindo({
           </g>
         ) : null}
         <g className={estilos.focavel}>
+          {/* na sede e nas estações (arte cheia por baixo), um disco escuro com o anel do gesto separa a nave do fundo */}
+          {tamanhoDado ? <circle r={tamanho * 0.6} fill="rgba(6, 4, 16, 0.62)" stroke={cor} strokeWidth={1.6} vectorEffect="non-scaling-stroke" /> : null}
           {acao.especialista && ESTACAO_DO_ESPECIALISTA[acao.especialista] ? (
             <PecaNoSvg id={peca} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={!agindo} />
           ) : (
@@ -403,17 +424,21 @@ export function AcaoNaSecao({
   acoes,
   raio,
   posicoes,
+  corpo = false,
 }: {
   acoes: AcaoNaSecao[];
   raio: number;
   posicoes?: ReadonlyMap<string, { x: number; y: number }>;
+  /** sede ou estação (sem chão): as naves ficam no tamanho da órbita e a obra se abre em volta delas */
+  corpo?: boolean;
 }) {
   const nivel = useContext(NivelDeDetalheContexto);
   if (!acoes.length) return null;
-  const perto = raio * 2 * nivel.pxPorUnidade >= POUSO_DE;
+  // de perto: o planeta enchendo a tela (limiar do pouso); a sede e as estações nunca enchem, então bem antes
+  const perto = raio * 2 * nivel.pxPorUnidade >= (corpo ? PERTO_NO_CORPO : POUSO_DE);
   const agora = Date.now();
   const rastros = acoes.filter((a) => a.fase === 'rastro');
-  const lugares = lugaresNaObra(acoes.filter((a) => a.fase !== 'rastro'), raio, posicoes);
+  const lugares = lugaresNaObra(acoes.filter((a) => a.fase !== 'rastro'), raio, posicoes, corpo ? 28 : undefined);
   // uma resposta por obra (seção), no gesto de quem age nela: o primeiro da ordem manda (especialista e gerente antes)
   const obras = new Map<string, { x: number; y: number; acao: AcaoNaSecao }>();
   for (const l of lugares) {
@@ -432,7 +457,7 @@ export function AcaoNaSecao({
         const lider = lugares.find((o) => o.acao.secao === acao.secao && o.acao.camada !== 'worker' && o.acao.fase === 'agindo');
         const d = Math.hypot(obra.x, obra.y) || 1;
         const carga = acao.camada === 'worker' ? (doPai?.lugar ?? lider?.lugar ?? { x: (obra.x / d) * raio * 1.2 || 0, y: obra.x || obra.y ? (obra.y / d) * raio * 1.2 : -raio * 1.2 }) : null;
-        return <NaveAgindo key={acao.slug} acao={acao} obra={obra} lugar={lugar} raio={raio} perto={perto} agora={agora} carga={carga} />;
+        return <NaveAgindo key={acao.slug} acao={acao} obra={obra} lugar={lugar} raio={raio} perto={perto} agora={agora} carga={carga} tamanho={corpo ? tamanhoNoCorpo(acao) : undefined} />;
       })}
     </g>
   );
