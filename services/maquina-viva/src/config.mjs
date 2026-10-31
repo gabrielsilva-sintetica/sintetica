@@ -53,7 +53,7 @@ export function carregarConfig(env = process.env) {
     // ou a função do banco que lista as seções (mesma frente)
     secoesRpc: e.MAQUINA_SECOES_RPC ?? 'list_project_sections',
     // famílias que a fábrica sabe desenhar hoje; corpo de outra família fica listado como "sem família" até ela existir
-    familias: (e.MAQUINA_FAMILIAS || 'estacao').split(',').map((s) => s.trim()).filter(Boolean),
+    familias: (e.MAQUINA_FAMILIAS || 'estacao,planeta').split(',').map((s) => s.trim()).filter(Boolean),
     reposDir: e.MAQUINA_REPOS_DIR || path.join(pasta, 'repos'),
     githubToken: e.GITHUB_READ_TOKEN || '',
     // peças por ciclo (o resto fica para o próximo); refazer quando a semelhança do dado real cair abaixo disto

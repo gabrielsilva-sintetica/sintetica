@@ -17,4 +17,6 @@ export const NUCLEO_DE_FERRAMENTAS: ReadonlySet<string> = new Set([
   "atribuir_distilla", "lembrar", "memorizar", "ver_indice_da_memoria", "ler_por_delegacao", "ver_conversas_whatsapp",
   "ler_conversa_whatsapp", "buscar_no_whatsapp", "resumo_comercial", "ver_manual_de_bordo", "delegar_redacao",
   "consultar_opus", "pedir_briefing_ao_diretor",
+  // 31/10: repositório pelo Cloud Cursor (regra do Gabriel), no núcleo junto do cache:atualizar do mesmo dia
+  "repo_pelo_cursor", "ver_agente_cursor",
 ]);

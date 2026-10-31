@@ -66,7 +66,7 @@ export function PainelLateralDoProjeto({
           <strong className={estilosDasSecoes.painelSecoesTitulo}>Seções do projeto</strong>
           <ul>
             {planeta.secoes.map((b) => (
-              <li key={b.corpo} className={`${estilosDasSecoes[`tipo_${b.s.tipo}`] ?? ''} ${b.lado === 'noite' ? estilosDasSecoes.noite : ''}`}>
+              <li key={b.corpo} className={b.escala === 'obra' ? estilosDasSecoes.noite : b.s.estado === 'active' ? undefined : estilosDasSecoes.listaParada}>
                 <details>
                   <summary>
                     <span className={estilosDasSecoes.painelSecaoPonto} data-ativa={b.ativo} aria-hidden="true" />

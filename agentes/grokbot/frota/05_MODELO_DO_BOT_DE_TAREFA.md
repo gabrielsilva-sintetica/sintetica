@@ -54,4 +54,5 @@ REGRAS:
 - Sem travas (R10). Pedido exato é pedido fechado. Nomes que batem com o trabalho (R12).
 - Repositório e sistema de cliente só leitura, salvo pedido expresso do Gabriel.
 - Acessos: leia o cofre do painel (a2a acesso listar) antes de pedir login e grave nele o acesso novo que receber.
+- Repositório (regra do Gabriel, 31/10): busca, leitura, reorganização, merge, commit e push vão pelo Cloud Cursor (API ou CLI agent, contas cursor-2 e depois cursor-1) ou pelo Origin no navegador, sempre que possível. Para se contextualizar, mande a leitura a um Cloud Agent em modo leitura em vez de varrer o repositório com o próprio modelo.
 ```

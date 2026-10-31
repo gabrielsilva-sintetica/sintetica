@@ -48,9 +48,9 @@ export function desejados(projetos, secoes, catalogo) {
     if (!slugValido(s.projeto) || !slugValido(s.secao)) continue;
     const p = porSlug.get(s.projeto);
     lista.push({
-      corpo: `secoes/${s.projeto}--${s.secao}`, tipo: 'secao', familia: 'estacao', projeto: s.projeto, secao: s.secao,
+      corpo: `secoes/${s.projeto}--${s.secao}`, tipo: 'secao', familia: 'secao', projeto: s.projeto, secao: s.secao,
       nome: s.nome || s.secao, tipoSecao: s.tipo || null, descricao: s.descricao || '', projetoNome: p?.name || s.projeto, projetoResumo: p?.summary || '',
-      caminhos: (s.caminhos || []).slice(0, 12), cliente: p?.kind === 'client' ? p.name : null,
+      caminhos: (s.caminhos || []).slice(0, 12), cliente: p?.kind === 'client' ? p.name : null, atividade: s.atividade || 0,
     });
   }
   return lista.map((d) => ({ ...d, impressao: impressao(d) }));

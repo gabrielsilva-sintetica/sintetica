@@ -5,20 +5,20 @@
 
 /** Metáfora visual por palavra do dado real (seção ou projeto): a estação "parece" com o que a seção faz. */
 const METAFORAS = [
-  [/admin|gest[aã]o|painel|dashboard|backoffice/, 'a command deck: a tall control tower ring with many lit consoles and radar arrays watching over the planet'],
-  [/parceir|parceria|afiliad|indica/, 'a docking hub with many radial arms, each arm holding a small partner ship, light bridges linking them to the core'],
-  [/webapp|\bapp\b|aplicativo|mobile|android|ios/, 'a hangar ring with dozens of small docking ports and shuttles coming and going, like an app serving many visitors'],
-  [/site|landing|\blps?\b|vitrine|institucional/, 'a glass showcase beacon: a slim spire with a large luminous panel facing the planet like a billboard'],
-  [/portal/, 'a portal station: a great ring gate with a bright event horizon and docking arms around it, where outside ships enter the world of the planet'],
-  [/backend|api|servidor|banco|dados|supabase/, 'a reactor core station: a dense power core with thick data conduits and cooling fins running into the planet'],
-  [/nfc|pulseira|check-?in|catraca|acesso/, 'a ring of scanning gates: arches of light that ships pass through one at a time, each gate with a sensor eye'],
-  [/marketing|social|selling|criativ|tr[aá]fego|an[uú]ncio/, 'a broadcast array: a field of dish antennas and signal masts sending beams of light to the planet'],
-  [/whatsapp|zombee|chat|mensag|atendimento/, 'a relay station: twin dishes and a ring of message pods flowing in and out like a switchboard'],
-  [/ingresso|ticket|evento|festa|parque/, 'a festive orbital pavilion: a carousel-like ring with colored light canopies and arriving guest shuttles'],
-  [/cust[oó]dia|cofre|moeda|ouro|financ/, 'a vault station: an armored cylinder with heavy blast doors and gold-lit inner chambers'],
-  [/propost|contrato|crm|venda|comercial/, 'a trade post: cargo docks with stacked containers and a bright negotiation hall on top'],
+  [/admin|gest[aã]o|painel|dashboard|backoffice/, 'a control district: a tight cluster of tall glass towers around a central plaza, with lit control rooms and radar masts'],
+  [/parceir|parceria|afiliad|indica/, 'a trade hub city: many roads and bridges radiating from a central market plaza, with small partner buildings lined along each road'],
+  [/webapp|\bapp\b|aplicativo|mobile|android|ios/, 'a bustling transit quarter: ring roads, many small stations and plazas where visitors come and go'],
+  [/site|landing|\blps?\b|vitrine|institucional/, 'a showcase boulevard: a long avenue of bright pavilions and a large luminous gateway facing the planet'],
+  [/\bportal\b/, 'a gate complex: a great ring gate with a bright threshold and pavilions around it, where outside ships enter the planet'],
+  [/backend|\bapi\b|servidor|banco|dados|supabase/, 'an industrial power complex: dense reactor halls, thick conduits and cooling towers running into the ground'],
+  [/nfc|pulseira|check-?in|catraca|acesso/, 'a gatehouse district: rows of arched scanning gates with sensor eyes along a single entrance road'],
+  [/marketing|social|selling|criativ|tr[aá]fego|an[uú]ncio/, 'a broadcast campus: a field of dish antennas and signal masts around low studio buildings'],
+  [/whatsapp|zombee|chat|mensag|atendimento/, 'a relay quarter: twin dishes and a ring of message pods flowing between low switchboard buildings'],
+  [/ingresso|ticket|evento|festa|parque/, 'a festive pavilion park: a carousel ring with colored light canopies and arriving guest paths'],
+  [/cust[oó]dia|cofre|moeda|ouro|financ/, 'a vault compound: armored blocks with heavy blast doors and gold-lit inner courtyards'],
+  [/propost|contrato|crm|venda|comercial/, 'a trade port: cargo docks with stacked containers and a bright negotiation hall'],
 ];
-const METAFORA_PADRAO = 'a modular research station: stacked modules, solar wings and a central lit core';
+const METAFORA_PADRAO = 'a compact living compound: clustered buildings, roads and a central lit core, still under construction';
 
 const limpar = (t, max) => String(t || '').replace(/\s+/g, ' ').replace(/\[CONFIRMAR\][^.]*\.?/gi, '').trim().slice(0, max);
 
@@ -30,7 +30,7 @@ export function metaforaDe(d) {
 /** Sujeito por código: o que é, de quem é e a metáfora pelo que a seção faz. Inglês, linha única (o GPT gera melhor). */
 export function sujeitoPorCodigo(d) {
   const quem = d.tipo === 'secao'
-    ? `the orbital station of the "${limpar(d.nome, 60)}" section of the ${limpar(d.projetoNome, 60)} project`
+    ? `the living structure of the "${limpar(d.nome, 60)}" section of the ${limpar(d.projetoNome, 60)} project, built on the planet ground (seen from above, edges fading into the surrounding terrain)`
     : d.tipo === 'planeta' ? `the planet of the ${limpar(d.projetoNome, 60)} project` : `the station of the ${limpar(d.projetoNome, 60)} project`;
   const oQue = limpar(d.descricao || d.projetoResumo, 220);
   const forma = d.tipo === 'planeta'

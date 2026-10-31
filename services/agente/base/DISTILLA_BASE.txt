@@ -495,7 +495,7 @@ O que este tópico realiza ou estuda, em conceitos do índice ([design/](../desi
 <arquivo caminho="agentes/distilla/design/mapa.md">
 # Mapa do índice de conceitos (gerado)
 
-> Gerado por `node ferramentas/gerar-mapa-de-design.mjs` em 2026-10-28. Não edite à mão: mude o cabeçalho YAML do conceito e rode de novo.
+> Gerado por `node ferramentas/gerar-mapa-de-design.mjs` em 2026-10-31. Não edite à mão: mude o cabeçalho YAML do conceito e rode de novo.
 
 ## Design gráfico (`grafico`) — 17 conceito(s)
 
@@ -610,7 +610,7 @@ Nenhuma.
 
 ## Lacunas (a frente F zera; `--estrito` falha com elas)
 
-Nenhuma.
+- toolkit sem conceito (3): bin, package.json, test
 
 </arquivo>
 
@@ -683,6 +683,7 @@ Detalhes: [ferramentas/README.md](../ferramentas/README.md).
 ## QA de fim de entrega
 - Checklist: [topicos/29-checklist-qa-final.md](../topicos/29-checklist-qa-final.md).
 - Técnicas medidas (envio único, `checkVisibility`, cascade layers, axe logado, WebKit): doc 19 §4 e tópico 35.
+- **[remodelagem-pela-vps/](remodelagem-pela-vps/README.md)** — orquestrador + 6 briefs para remodelar o front-end de um produto inteiro com a frota do Claude Code da VPS (Fundação, Ateliê, Bancada, telas em paralelo, Integração), sem perder função e com registro de reversão (IOCUS Admin, 31/10).
 
 </arquivo>
 
@@ -1350,11 +1351,19 @@ Todo projeto novo vira planeta sozinho (dado real da frota). O que o VEGA Retro 
 | Catraca de mensagens na CI (palavras proibidas na copy) | K2CON `scripts/qa/catraca-mensagens` | copy sem "inválido/ilegal" |
 | Troca de página com `@view-transition` (150 ms, só com movimento permitido) | K2CON `tema.css` | transição barata e acessível |
 | Fluxo GPT → Grok → Antigravity com scripts | painel: `docs/integracoes/pecas-visuais.md`, `scripts/pecas/` | peças de alto nível com loop e alfa de verdade |
+| Ícone de cartão com alfa real (`<picture>` 1x/2x WebP + PNG) | painel: `apps/painel/components/pwa/PwaDoPainel.tsx`, `pwa.module.css` (`.iconeAndroid`), `public/painel/app/icone-android-{128,256}.{webp,png}` | trocar o quadrado preto (`background: #000; box-shadow`) por `background: transparent; filter: drop-shadow(...)` quando a peça tem silhueta própria com canal alfa |
+| Módulos orbitais L2 no lugar de ícones Lucide em disco (`PecaNoSvg` + `PECA_DA_PARTE`) | painel: `features/clientes/comercial/CartaComercial.tsx`, `scripts/pecas/partes_comercial.py` (memória `2026-10-31--antigravity--cgv-pecas-partes.md`) | substituir `<circle>` + ícone vetorial por peça WebP RGBA em 512/1024 px dentro do `<svg>`, mantendo estado (`viva`, `feita`, `alerta`, `espera`) via `drop-shadow` e anel pulsante sem halo branco |
+| Gerador SDF + optical sizing para ícones de desktop (`.ico` 16–256 px e PNG RGBA) | `apps/desktop/scripts/gerar-icones.mjs`, `apps/desktop/tests/icones.test.js` (memória `2026-10-31--antigravity--win-icone-alta.md`) | ícones vetoriais da marca em vidro escuro e filete com leitura nítida em 16 px na bandeja (alinhamento à grade de pixels em 16×16 e 24×24 e supersampling pré-multiplicado sem franja escura no alfa) |
+| Ícones-ilustração 512 px RGBA com vidro fumê e halo neon (`IconeDaAcao`, `IconeDaFaixaDoRadar`) | painel: `apps/painel/features/clientes/pecas/Icones.tsx`, `public/clientes/acoes/*.webp`, `assets-src/clientes/acoes-vega-e-radar.json` (memória `2026-10-31--antigravity--clientes-acoes-arte.md`) | substituir ícones genéricos de ações de IA e faixas de alerta por peças geométrico-vítreas na paleta de `packages/ui`, separando interior vítreo (`#111114`, `alpha=235`) do halo neon desmultiplicado |
+| Membros de equipe espacial no L3 (`edwin` e `astronauta` em `PecaNoSvg`) | painel: `apps/painel/features/clientes/comercial/CartaComercial.tsx`, `public/painel/comercial/{edwin,astronauta}.webp`, `assets-src/comercial/{edwin,astronauta}.json` (memória `2026-10-31--antigravity--cgv-pecas-equipe.md`) | substituir avatares em disco com iniciais e SVGs manuais por peças 512 px RGBA no catálogo (`PECAS`), mantendo indicadores vivos em SVG (`ondas`, `envio`, `feixe`) e foco de teclado no anel de toque |
+| Remodelagem inteira pela frota da VPS (orquestrador + briefs + bancada antes × depois + registro de reversão) | `toolkits/remodelagem-pela-vps/` (memória `docs/memorias/2026-10-31--claude-code--iocus-admin-remodelagem.md`; primeiro uso: Admin da IOCUS, 50 rotas, 0 função perdida) | remodelar o visual de qualquer app web grande em ~2 h sem compilar no PC e com prova de função |
+| Funcionalidade criativa nova pelo mesmo orquestrador (Motor + Dados + Ateliê → Tela), aprovado pelo Gabriel: "esse reuso do orquestrador é bem o tipo de coisa que quero" | `toolkits/remodelagem-pela-vps/funcionalidade-nova/` (primeiro uso: Planta dos salões de Salões e Mesas do Admin IOCUS, 31/10) | visualização ou módulo novo grande sobre um produto já remodelado, com regras lidas do backend e insumos reais do dono |
 
 ## 6. Tempo de referência (para planejar)
 - Rodada de polimento com uma lente: **30 a 60 min** (K2CON), **10 a 25 min** num site já no ar.
 - Design system a partir do brandbook aplicado em todas as telas: ~1 h.
 - Peça do GPT em resolução cheia: 1 a 3 min por chat (vários em paralelo); loop do Grok: 1 a 2 min por aba.
+- Remodelagem de um Admin inteiro (50 rotas) pela frota da VPS: ~2 h (base 25 min, telas em paralelo ~50 min, integração ~45 min).
 
 </arquivo>
 
@@ -1530,6 +1539,7 @@ nativo cru quando o projeto tem componente próprio. O que o Antigravity já pod
 quando o resto fica pronto, um prompt de atualização.
 
 ## 8. Regras que não mudam
+- **Repositório pelo Cloud Cursor (regra do Gabriel, 31/10).** O que faltar do repositório do projeto ou do de front-end (`gabrielsilva-sintetica/aprendizado-frontend`) se lê com `repo_pelo_cursor` (modo ler): o Cloud Agent lê na VM do Cursor e devolve só a resposta. Os gerentes que fazem o briefing também leem pelo Cloud Cursor ou pelo Origin.
 - **Componente aplicado e utilizável.** Nada de componente órfão: o que foi criado aparece na tela e foi conferido.
 - **Dado real.** Nenhuma tela com exemplo inventado.
 - **Nenhuma trava de segurança, filtro, confirmação ou exclusão de dado por conta própria.** Pergunta antes (via Vega).
@@ -1592,7 +1602,7 @@ Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedid
 </arquivo>
 
 <arquivo caminho="(gerado) indice-do-conhecimento">
-# Índice do conhecimento do Distilla (gerado no build: 321 arquivos de agentes/distilla)
+# Índice do conhecimento do Distilla (gerado no build: 343 arquivos de agentes/distilla)
 
 ### Raiz: estudos 01–35, método e regras (46)
 - `01_sintetica_arquitetura.md` — 01 — Arquitetura de front-end do site Sintetica (resumo aprendido): Fontes lidas: `_execucao/ARQUITETURA_FRONTEND_ANALISE.md`, `CONVERSION_PLAN.md`, `app/globals.css`
@@ -1777,7 +1787,7 @@ Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedid
 - `design/fontes.md` — Fontes da malha de design — as duas apostilas: Lidas em 2026-10-24. Download e extração de texto feitos numa VM do Google Colab (sessão `fe-r07c`), não na máquina
 - `design/glossario.md` — Glossário de design gráfico — PT-BR ↔ EN ↔ CSS/HTML: Termos das duas apostilas (fontes.md) com o equivalente de código. Ordem alfabética do termo em PT-BR.
 - `design/indice-reverso.md` — Índice reverso: artefato → conceitos (gerado): Gerado por `node ferramentas/gerar-mapa-de-design.mjs`. Use para saber que conceitos um tópico, doc, repositório, ferramenta, kit…
-- `design/mapa.md` — Mapa do índice de conceitos (gerado): Gerado por `node ferramentas/gerar-mapa-de-design.mjs` em 2026-10-28. Não edite à mão: mude o cabeçalho YAML do conceito e rode d…
+- `design/mapa.md` — Mapa do índice de conceitos (gerado): Gerado por `node ferramentas/gerar-mapa-de-design.mjs` em 2026-10-31. Não edite à mão: mude o cabeçalho YAML do conceito e rode d…
 - `design/modelo-de-conceito.md` — Modelo de conceito do índice: Formato aprovado em 2026-10-27 (frente A do índice). Todo arquivo de `design/conceitos/NN-slug.md` segue este
 - `design/trilha-de-treino.md` — Trilha de treino — do olhar ao código: Para pessoas e agentes. Cada etapa junta conceitos da malha com ferramentas do repositório e termina num artefato
 
@@ -1867,7 +1877,7 @@ Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedid
 - `starter_kit/vanilla/css/README.md` — starter_kit/vanilla/css — estilos do kit sem framework: Sobe para: kit vanilla.
 - `starter_kit/vanilla/js/README.md` — starter_kit/vanilla/js — comportamento opcional do kit sem framework: Sobe para: kit vanilla. Tudo aqui é melhoria: a página funciona sem JS.
 
-### toolkits/ (39)
+### toolkits/ (61)
 - `toolkits/README.md` — toolkits/ — índice dos kits, scripts e skills do repositório: Sobe para: índice geral.
 - `toolkits/direcao-de-design/README.md` — Toolkit — direção de design (brief, espinha de tokens e revisão por conceito): Sobe para: toolkits/.
 - `toolkits/direcao-de-design/brief-de-design.md` — Brief de design — <produto / superfície>: Modelo (toolkits/direcao-de-design). Superfície: <qual parte: vitrine pública, painel, app>. Criado em <AAAA-MM-DD>.
@@ -1901,6 +1911,28 @@ Grok, Claude Code, Cursor; ordem: em sequência ou em paralelo; o texto do pedid
 - `toolkits/pesquisa-na-vm/agente/README.md` — pesquisa-na-vm/agente — rota alternativa com agente gerenciado: Sobe para: pesquisa na VM.
 - `toolkits/pesquisa-na-vm/agente/tarefa-pesquisa.md` — Tarefa para um agente gerenciado do Gemini — pesquisa de páginas públicas (rota alternativa à VM do Colab): Para mandar com `toolkits/geracao-de-imagens/agente_gerenciado.py --tarefa <este arquivo> --saida <pasta>
 - `toolkits/pesquisa-na-vm/medidas/README.md` — medidas/: Sobe para: pesquisa-na-vm.
+- `toolkits/remodelagem-pela-vps/README.md` — remodelagem-pela-vps — remodelar o front-end de um produto inteiro com a frota do Claude Code da VPS: Sobe para: toolkits. Primeiro uso: Admin da IOCUS Park, 31/10/2026 (memória
+- `toolkits/remodelagem-pela-vps/briefs/_comum.md` — Comum a todos os chats da remodelagem do Admin IOCUS: Você é um chat do Claude Code rodando na VPS da Sintetica, parte de uma frota que remodela o visual do Admin da IOCUS Park (parqu…
+- `toolkits/remodelagem-pela-vps/briefs/atelie.md` — Chat "IOCUS Admin · Ateliê de elementos" (onda 1): Leia antes `/home/sintetica/build/iocus-admin/briefs/_comum.md` (contexto, marca e adendo de alto nível).
+- `toolkits/remodelagem-pela-vps/briefs/bancada.md` — Chat "IOCUS Admin · Bancada de teste" (onda 1): Leia antes `/home/sintetica/build/iocus-admin/briefs/_comum.md` (o contexto e as regras de função valem para você também).
+- `toolkits/remodelagem-pela-vps/briefs/fundacao.md` — Chat "IOCUS Admin · Fundação visual" (onda 1): Leia antes `/home/sintetica/build/iocus-admin/briefs/_comum.md` e siga tudo dele.
+- `toolkits/remodelagem-pela-vps/briefs/integracao.md` — Chat "IOCUS Admin · Integração e conferência" (onda 3): Leia antes `/home/sintetica/build/iocus-admin/briefs/_comum.md` (inclusive o adendo de alto nível e registro).
+- `toolkits/remodelagem-pela-vps/briefs/telas.md` — Chat "IOCUS Admin · Telas: __NOME__" (onda 2): Leia antes `/home/sintetica/build/iocus-admin/briefs/_comum.md` e `admin/docs/DESIGN_REMODELAGEM.md` (o contrato da Fundação, já …
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/briefs/_comum.md` — Comum aos chats da "Planta dos salões" (Admin IOCUS, área de festas): Você é um chat do Claude Code na VPS da Sintetica, parte de uma frota que cria, dentro do Admin da IOCUS Park (Next.js 16 + Tailw…
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/briefs/atelie.md` — Chat "IOCUS Planta · Ateliê de peças e animações" (onda 1): Leia antes `/home/sintetica/build/iocus-admin/eventos/briefs/_comum.md` e siga tudo; veja também `/home/sintetica/build/iocus-adm…
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/briefs/dados.md` — Chat "IOCUS Planta · Regras e dados de reserva" (onda 1): Leia antes `/home/sintetica/build/iocus-admin/eventos/briefs/_comum.md` e siga tudo.
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/briefs/motor.md` — Chat "IOCUS Planta · Motor visual da planta" (onda 1): Leia antes `/home/sintetica/build/iocus-admin/eventos/briefs/_comum.md` e siga tudo.
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/briefs/tela.md` — Chat "IOCUS Planta · Tela de Salões e Mesas e conferência" (onda 2): Leia antes `/home/sintetica/build/iocus-admin/eventos/briefs/_comum.md` e siga tudo. Sua branch já tem mescladas as entregas do M…
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/_comum.md` — Comum aos chats da reorganização de Eventos (Admin IOCUS): Você é um chat do Claude Code na VPS da Sintetica, parte de uma frota que reorganiza a seção Eventos do Admin da IOCUS Park (Next…
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/checkin.md` — Chat "IOCUS Eventos · Check-in com busca por nome" (onda 1, porta 3113): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo.
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/checkup2.md` — Chat "IOCUS Admin · Check-up completo pós-Eventos" (onda 3, porta 3121): Você é um chat do Claude Code na VPS da Sintetica. A seção Eventos do Admin da IOCUS Park acabou de ser reorganizada de 11 página…
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/crm.md` — Chat "IOCUS Eventos · CRM de festas" (onda 1, porta 3115): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo.
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/faturamentos.md` — Chat "IOCUS Eventos · Faturamentos" (onda 1, porta 3114): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo.
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/integracao.md` — Chat "IOCUS Eventos · Navegação, redirecionamentos e conferência" (onda 2, porta 3116): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo. Sua branch já tem mescladas as entregas da …
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/parametros.md` — Chat "IOCUS Eventos · Parâmetros" (onda 1, porta 3112): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo.
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/polimento.md` — Chat "IOCUS Admin · Polimento final de Eventos e do Admin" (onda 3, porta 3123): Você é um chat do Claude Code na VPS da Sintetica. Na branch `feat/admin-eventos` (worktree `/home/sintetica/build/iocus-admin/ev…
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/publicacao.md` — Chat "IOCUS Admin · Publicação de Eventos em produção" (onda 3): Você é um chat do Claude Code na VPS da Sintetica. A branch `feat/admin-eventos` do `iocusapp/iocus` (worktree `/home/sintetica/b…
+- `toolkits/remodelagem-pela-vps/funcionalidade-nova/eventos-6-paginas/reservas-mapa.md` — Chat "IOCUS Eventos · Reservas e Mapa" (onda 1, porta 3111): Leia antes `/home/sintetica/build/iocus-admin/eventos2/briefs/_comum.md` e siga tudo.
 - `toolkits/sistema-de-ilustracao/README.md` — Sistema de ilustração e ícones — da referência observada ao conjunto gerado (Nano Banana + SVG por código): Sobe para: toolkits/.
 - `toolkits/sistema-de-ilustracao/prompts/README.md` — sistema-de-ilustracao/prompts — pedidos de ilustração e ícone: Sobe para: sistema de ilustração.
 - `toolkits/sistema-de-ilustracao/prompts/familia-de-icones-svg.md` — Família de ícones em SVG — pedido para o AGENTE (Antigravity, Claude ou Gemini) escrever código: O Nano Banana não gera vetor. Ícone de interface sai melhor escrito como SVG por um agente de código, na grade da

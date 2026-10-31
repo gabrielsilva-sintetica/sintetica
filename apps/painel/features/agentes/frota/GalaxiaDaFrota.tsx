@@ -31,8 +31,9 @@ import { DocaDeNaves } from './DocaDeNaves';
 import { bocaNoMundo, docaNoBordo, faseDaNave, idDaDoca, pontoDaCurva } from './docas';
 import { LARGURA_DA_DOCA_DO_BORDO, montarRotas, type Emissor } from './rotas';
 import { SuperficieDoPlaneta, opacidadeDaSuperficie, pousosNaSuperficie, POUSO_DE } from './SuperficieDoPlaneta';
-import { EstacoesDoPlaneta } from './EstacoesDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
+import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
+import { avisarCamera, limiteDaVista } from './lod/motor';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
 import { corposDoSistema, type Achado } from './busca-galaxia';
@@ -40,6 +41,8 @@ import { aproximar, arrastar, enquadrar, zoomEm, type Camera } from '../../spide
 import type { AmbienteHandle, ChaveDeDado } from '../../../lib/universo/tipos';
 import { useTarefasDosClientes } from './useTarefasDosClientes';
 import { duracaoDoCicloDoServico, useConexoesDosServicos, type EstadoDoServico } from './useConexoesDosServicos';
+import { AcaoNaSecao, RotasDosEspecialistas, useAcoesDaFrota } from './AcaoNaSecao';
+import { frotaComVisitantes, semOsQueAgem, type AcaoNaSecao as Acao } from './acoes';
 import estilos from './galaxia.module.css';
 import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
@@ -379,6 +382,7 @@ function PlanetaDoProjeto({
   nomeEmCima = false,
   emDetalhe = false,
   sol,
+  acoes = [],
 }: {
   p: Planeta;
   frota: Frota;
@@ -394,11 +398,14 @@ function PlanetaDoProjeto({
   emDetalhe?: boolean;
   /** o sol no mundo: de onde vem a luz da superfície */
   sol?: { x: number; y: number };
+  /** quem age neste projeto agora (execução real): sai da órbita e trabalha na seção */
+  acoes?: Acao[];
 }) {
   const apagado = foco !== null && foco !== p.chave;
   const focado = foco === p.chave;
   const quantos = todosOsCorpos(p.luas).length;
   const nivel = useContext(NivelDeDetalheContexto);
+  const luasNaOrbita = useMemo(() => semOsQueAgem(p.luas, new Set(acoes.map((a) => a.slug))), [p.luas, acoes]);
 
   return (
     <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
@@ -438,13 +445,14 @@ ${p.porque}`}</title>
             y={-p.tamanho / OCUPA / 2}
             largura={p.tamanho / OCUPA}
             parada={(!focado && !p.ativo) || opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) > 0}
+            limita={false}
+            corpoProprio={p.peca === `${p.forma}-${p.chave}` ? undefined : `pecas/${p.forma}-${p.chave}`}
           />
         </g>
         <SuperficieDoPlaneta p={p} detalhe={emDetalhe} sol={sol} />
-        {p.forma === 'planeta' ? <EstacoesDoPlaneta p={p} /> : null}
         {p.forma === 'planeta' && p.tamanho * nivel.pxPorUnidade >= POUSO_DE ? (
           <PousoNaSuperficie
-            luas={p.luas}
+            luas={luasNaOrbita}
             raio={(p.tamanho / 2) * 0.97}
             frota={frota}
             aoSobrevoarAgente={aoSobrevoarAgente}
@@ -454,13 +462,16 @@ ${p.porque}`}</title>
         ) : null}
       </g>
       <Orbitas
-        luas={p.luas}
+        luas={luasNaOrbita}
         frota={frota}
         focado={focado}
         aoSobrevoarAgente={aoSobrevoarAgente}
         aoSairAgente={aoSairAgente}
         aoEscolher={aoEscolher}
       />
+      {p.forma === 'planeta' ? (
+        <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y }]))} />
+      ) : null}
       <Rotulo y={(nomeEmCima ? -1 : 1) * Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas))} gap={nomeEmCima ? -10 : 20} className={estilos.nomeDoPlaneta}>
         {curto(p.nome, 22)}
       </Rotulo>
@@ -736,7 +747,18 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   // tarefas em aberto de cada cliente (a fila do Task Giver); sem a carteira, a fila segue o nome e o cartão diz isso
   const tarefasAbertas = useTarefasDosClientes();
   const conexoes = useConexoesDosServicos();
-  const sistemas = useMemo(() => montarGalaxia(frota, formato, Date.now(), fichasDeEspecialistas, { tarefasAbertas }), [frota, formato, fichasDeEspecialistas, tarefasAbertas]);
+  // agentes agindo (execução real): saem da órbita, vão até a seção e voltam a ela só depois de partir; o agente da fila da
+  // VPS só existe na galáxia enquanto age (AcaoNaSecao.tsx, acoes.ts)
+  const acoes = useAcoesDaFrota(frota);
+  const visitantesNaTela = [...acoes.keys()].sort().join(',');
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- só quem está na tela muda o desenho, não a fase de cada um
+  const frotaDaGalaxia = useMemo(() => frotaComVisitantes(frota, acoes), [frota, visitantesNaTela]);
+  const acoesPorProjeto = useMemo(() => {
+    const m = new Map<string, Acao[]>();
+    for (const ac of acoes.values()) m.set(ac.projeto, [...(m.get(ac.projeto) ?? []), ac]);
+    return m;
+  }, [acoes]);
+  const sistemas = useMemo(() => montarGalaxia(frotaDaGalaxia, formato, Date.now(), fichasDeEspecialistas, { tarefasAbertas }), [frotaDaGalaxia, formato, fichasDeEspecialistas, tarefasAbertas]);
   const [indice, setIndice] = useState(0);
   const [foco, setFoco] = useState<string | null>(null);
   const [modoMapa, setModoMapa] = useState(false);
@@ -809,7 +831,14 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   }, [caixa, vista.w, vista.h, reservaDosControles, escalaTela]);
   const fitRef = useRef(fit);
   fitRef.current = fit;
-  const limites = () => ({ min: fitRef.current.zoom * ZOOM_REL_MIN, max: fitRef.current.zoom * ZOOM_REL_MAX });
+  // o máximo é o do zoom da galáxia ou, antes dele, o do corpo do centro que esgotou a própria pirâmide (lod/motor.ts:
+  // nenhum corpo é esticado além do que a peça dele tem; ali entra o portal ou o pedido de peça à fábrica)
+  const limites = () => {
+    const min = fitRef.current.zoom * ZOOM_REL_MIN;
+    const r = svgRef.current?.getBoundingClientRect();
+    const doCentro = r && r.width > 0 ? limiteDaVista({ x: r.left, y: r.top, w: r.width, h: r.height }) : Infinity;
+    return { min, max: Math.max(min, Math.min(fitRef.current.zoom * ZOOM_REL_MAX, doCentro)) };
+  };
   const camRef = useRef<Camera>({ x: CX, y: CY, zoom: 1 });
   const alvoRef = useRef<Camera | null>(null);
   const mexeu = useRef(false);
@@ -853,6 +882,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     const inv = String(1 / (escalaRef.current * c.zoom));
     if (svg && !base && svg.style.getPropertyValue('--inv') !== inv) svg.style.setProperty('--inv', inv);
     ceuVetorialRef.current?.desenhar();
+    avisarCamera(c.zoom);
     miniRef.current?.atualizar(c, v);
     const rel = c.zoom / fitRef.current.zoom;
     zoomRelRef.current = rel;
@@ -987,6 +1017,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       videos: zoomRel >= 2,
       // área de clique de ~26 px no mouse e ~40 px no toque, do mesmo tamanho na tela em qualquer zoom
       raioDeToque: (toque ? 20 : 13) / Math.max(0.05, pxDeTela),
+      // toda peça parada passa pela pirâmide de ladrilhos (contrato docs/integracoes/niveis-de-detalhe.md)
+      Corpo: CorpoEmNiveis,
     }),
     [pxDeTela, zoomRel, toque],
   );
@@ -1731,7 +1763,7 @@ ${e.porque}`}</title>
                   <PlanetaDoProjeto
                     key={`esp-${e.slug}`}
                     p={especialistaComoPlaneta(e)}
-                    frota={frota}
+                    frota={frotaDaGalaxia}
                     foco={foco}
                     aoFocar={focarPlaneta}
                     aoSobrevoarAgente={aoSobrevoarAgente}
@@ -1768,8 +1800,12 @@ ${e.porque}`}</title>
                   nomeEmCima={p.y < CY - 40}
                   emDetalhe={planetaProximo?.chave === p.chave || foco === p.chave}
                   sol={{ x: CX, y: CY }}
+                  acoes={acoesPorProjeto.get(p.chave)}
                 />
               ))}
+
+              {/* A rota de cada especialista até o planeta onde a execução dele age (Distilla → IOCUS) */}
+              <RotasDosEspecialistas acoes={acoes} especialistas={s.especialistas} planetas={s.planetas} />
 
               {/* Portos, docas e naves por cima dos corpos: a nave nasce da doca (porta abrindo) e entra no porto do planeta */}
               {portos.map((po) => {

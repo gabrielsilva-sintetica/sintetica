@@ -16,7 +16,24 @@ export interface NivelDeDetalhe {
   videos: boolean;
   /** raio mínimo da área de clique e toque de cada corpo, em unidades do SVG (fixo na tela, qualquer zoom) */
   raioDeToque: number;
+  /** quem desenha a peça em níveis (a galáxia passa o motor de pirâmide, features/agentes/frota/lod/); sem ele, a imagem só */
+  Corpo?: React.ComponentType<CorpoEmNiveisProps>;
 }
+/** O que o motor de níveis recebe: a chave do corpo (contrato docs/integracoes/niveis-de-detalhe.md) e a caixa. */
+export interface CorpoEmNiveisProps {
+  corpo: string;
+  x: number;
+  y: number;
+  largura: number;
+  altura?: number;
+  limita?: boolean;
+  ladrilhos?: boolean;
+  desdeZero?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}
+/** Px do aparelho a partir dos quais o loop (720 a 1080 px) já estica: dali para perto, a peça parada em níveis. */
+export const VIDEO_ATE = 900;
 export const NivelDeDetalheContexto = createContext<NivelDeDetalhe>({ pxPorUnidade: 4, videos: true, raioDeToque: 0 });
 const MINI_PX = 256;
 const PASTA = '/painel/galaxia/';
@@ -80,6 +97,11 @@ export interface PecaNoSvgProps {
   className?: string;
   /** força a imagem parada (ex.: bot aposentado, muitas cópias na tela) */
   parada?: boolean;
+  /** com o motor de níveis: a peça segura a câmera quando esgota a pirâmide (o planeta, que vira superfície, não) */
+  limita?: boolean;
+  /** corpo próprio publicado sem deploy (máquina viva: `pecas/planeta-<projeto>`): se o índice tiver, a pirâmide dele cobre
+   *  esta peça desde o nível 0; se não tiver, fica esta peça */
+  corpoProprio?: string;
 }
 
 /** A peça posicionada no sistema de coordenadas do SVG (x, y = canto de cima à esquerda). */
@@ -99,19 +121,41 @@ export function useTelaDeToque(): boolean {
   return toque;
 }
 
-export function PecaNoSvg({ id, x, y, largura, altura = largura, className, parada = false }: PecaNoSvgProps) {
+export function PecaNoSvg({ id, x, y, largura, altura = largura, className, parada = false, limita = true, corpoProprio }: PecaNoSvgProps) {
   const p = peca(id);
   const reduzido = useMovimentoReduzidoDoNavegador();
   const toque = useTelaDeToque();
   const nivel = useContext(NivelDeDetalheContexto);
   const semVideo = !nivel.videos && id !== 'sol';
-  if (!p.loop || parada || reduzido || semVideo || toque) {
-    const imagem = imagemParaOTamanho(p.imagem, Math.max(largura, altura) * nivel.pxPorUnidade);
-    return <image href={imagem} x={x} y={y} width={largura} height={altura} className={className} data-peca={p.id} />;
+  const pixels = Math.max(largura, altura) * nivel.pxPorUnidade;
+  const { Corpo } = nivel;
+  if (Corpo && corpoProprio) {
+    return (
+      <Corpo corpo={corpoProprio} x={x} y={y} largura={largura} altura={altura} limita={limita} desdeZero className={className}>
+        <image href={imagemParaOTamanho(p.imagem, pixels)} x={x} y={y} width={largura} height={altura} data-peca={p.id} />
+      </Corpo>
+    );
   }
-  return (
+  if (!p.loop || parada || reduzido || semVideo || toque || (Corpo && pixels > VIDEO_ATE)) {
+    const imagem = imagemParaOTamanho(p.imagem, pixels);
+    if (!Corpo) return <image href={imagem} x={x} y={y} width={largura} height={altura} className={className} data-peca={p.id} />;
+    return (
+      <Corpo corpo={`pecas/${p.id}`} x={x} y={y} largura={largura} altura={altura} limita={limita} className={className}>
+        <image href={imagem} x={x} y={y} width={largura} height={altura} data-peca={p.id} />
+      </Corpo>
+    );
+  }
+  const video = (
     <foreignObject x={x} y={y} width={largura} height={altura} pointerEvents="none" data-peca={p.id}>
       <VideoQueSePausa src={p.loop} poster={p.imagem} className={className} />
     </foreignObject>
+  );
+  // com o motor, o loop também se mede (o limite de zoom já vale antes de ele virar peça parada em níveis)
+  return Corpo ? (
+    <Corpo corpo={`pecas/${p.id}`} x={x} y={y} largura={largura} altura={altura} limita={limita} ladrilhos={false}>
+      {video}
+    </Corpo>
+  ) : (
+    video
   );
 }
