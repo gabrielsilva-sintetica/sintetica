@@ -345,6 +345,50 @@
   overflow-wrap: anywhere;
 }
 
+/* "Ir até aqui" (pedido do Gabriel, 31/10: chegar em tudo): ao lado de cada seção na lista e no alto do painel da seção */
+.painelSecoes li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.painelSecoes li > .painelSecaoBotao {
+  flex: 1;
+  min-width: 0;
+}
+.irAteAqui,
+.irAteAquiLargo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--cor-da-secao, #5eead4) 40%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cor-da-secao, #5eead4) 8%, transparent);
+  color: var(--cor-da-secao, #5eead4);
+  font: inherit;
+  cursor: pointer;
+}
+.irAteAqui {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+.irAteAquiLargo {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.irAteAqui:hover,
+.irAteAqui:focus-visible,
+.irAteAquiLargo:hover,
+.irAteAquiLargo:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--cor-da-secao, #5eead4) 20%, transparent);
+}
+
 /* "Agora" no painel do projeto: quem trabalha de fato (frota e chats commitando nas seções) */
 .painelAgora {
   margin: 0;

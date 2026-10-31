@@ -54,7 +54,7 @@ import { avisarCamera, limiteDaVista } from './lod/motor';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
 import { corposDoSistema, type Achado } from './busca-galaxia';
-import { aproximar, arrastar, enquadrar, zoomEm, type Camera } from '../../spider/mapa/camera';
+import { aproximar, arrastar, enquadrar, paraMundo, zoomEm, type Camera } from '../../spider/mapa/camera';
 import type { AmbienteHandle, ChaveDeDado } from '../../../lib/universo/tipos';
 import { useTarefasDosClientes } from './useTarefasDosClientes';
 import { duracaoDoCicloDoServico, useConexoesDosServicos, type EstadoDoServico } from './useConexoesDosServicos';
@@ -914,6 +914,9 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   };
   const camRef = useRef<Camera>({ x: CX, y: CY, zoom: 1 });
   const alvoRef = useRef<Camera | null>(null);
+  /** o voo que segue um corpo em movimento (a seção que gira com a superfície): devolve a mira a cada quadro */
+  const seguirRef = useRef<(() => { x: number; y: number }) | null>(null);
+  const corposRef = useRef<Achado[]>([]);
   const mexeu = useRef(false);
   const [zoomRel, setZoomRel] = useState(1);
   const zoomRelRef = useRef(1);
@@ -975,9 +978,14 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       const dt = Math.min(0.1, (agora - ultimoQuadro.current) / 1000);
       ultimoQuadro.current = agora;
       if (alvoRef.current) {
+        // voo que segue um corpo que anda (a seção gira com a superfície até o planeta passar de 1000 px): a mira é
+        // refeita a cada quadro, então a câmera chega onde o corpo está, não onde ele estava ao sair
+        const mira = seguirRef.current?.();
+        if (mira) alvoRef.current = { ...alvoRef.current, x: mira.x, y: mira.y };
         camRef.current = aproximar(camRef.current, alvoRef.current, dt, 5.5);
         if (camRef.current === alvoRef.current) alvoRef.current = null;
       }
+      if (!alvoRef.current) seguirRef.current = null;
       aplicar();
       if (alvoRef.current) quadro.current = requestAnimationFrame(passo);
     };
@@ -989,6 +997,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   const irPara = useCallback(
     (alvo: Camera) => {
       mexeu.current = true;
+      seguirRef.current = null;
       const { min, max } = limites();
       const a = { ...alvo, zoom: Math.min(max, Math.max(min, alvo.zoom)) };
       if (reduzido) {
@@ -1174,22 +1183,29 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   // quanto detalhe de texto cabe: longe só os corpos grandes, de perto os agentes também
   const nivelDeTexto = pxDeTela < 0.8 ? 'longe' : pxDeTela < 2.1 ? 'medio' : 'perto';
 
-  /** A câmera que mostra um corpo inteiro (com as órbitas), deixando de fora o painel lateral ou a gaveta. */
-  const camaraDoCorpo = useCallback((x: number, y: number, raio: number, comPainel = false, semTeto = false): Camera => {
+  /** A área livre do palco (sem a coluna de controles à esquerda em tela larga e sem o painel do projeto à direita, ou a
+   *  gaveta no celular), em unidades da vista, e quanto o centro dela fica longe do centro do palco (a dividir pelo zoom). */
+  const areaLivre = useCallback((comPainel: boolean) => {
     const v = vistaRef.current;
     const k = escalaRef.current;
     const p = palcoRef.current;
     const larga = p.w > 768;
-    // a área livre: sem a coluna de controles à esquerda (tela larga) e sem o painel do projeto à direita (ou a gaveta, no celular)
     const esquerdaPx = p.w > 900 ? 300 : 0;
     const direitaPx = comPainel && larga ? 360 : 0;
     const gavetaPx = comPainel && !larga ? p.h * 0.5 : 0;
-    const areaW = v.w - (esquerdaPx + direitaPx) / k;
-    const areaH = v.h - gavetaPx / k;
-    const { min, max } = limites();
-    const zoom = Math.min(max, Math.max(min, Math.min(Math.min(areaW, areaH) / (2 * raio), semTeto ? max : fitRef.current.zoom * 9)));
-    return { x: x + (direitaPx - esquerdaPx) / 2 / k / zoom, y: y + gavetaPx / 2 / k / zoom, zoom };
+    return { w: v.w - (esquerdaPx + direitaPx) / k, h: v.h - gavetaPx / k, dx: (direitaPx - esquerdaPx) / 2 / k, dy: gavetaPx / 2 / k };
   }, []);
+
+  /** A câmera que mostra um corpo inteiro (com as órbitas), deixando de fora o painel lateral ou a gaveta. */
+  const camaraDoCorpo = useCallback(
+    (x: number, y: number, raio: number, comPainel = false, semTeto = false): Camera => {
+      const a = areaLivre(comPainel);
+      const { min, max } = limites();
+      const zoom = Math.min(max, Math.max(min, Math.min(Math.min(a.w, a.h) / (2 * raio), semTeto ? max : fitRef.current.zoom * 9)));
+      return { x: x + a.dx / zoom, y: y + a.dy / zoom, zoom };
+    },
+    [areaLivre],
+  );
 
   // ---- o ambiente do Universo: onde está, na tela, o corpo de cada dado (`projeto:<slug>` e `agente:<slug>`)
   // Só tem posição fixa o que não gira por CSS: planetas, estações e sede (projeto), os diretores centrais e os
@@ -1300,15 +1316,79 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     setSecaoAberta(b.corpo);
   }, []);
 
+  /** Onde está agora, no mundo, a seção (o corpo dela gira com a superfície, 900 s por volta, parado de perto): medida na
+   *  tela quando a base está desenhada; antes disso, o centro do planeta mais a base girada pelo ângulo que o chão tem agora
+   *  (sem a superfície montada, 0). Chamada a cada quadro do voo, então a câmera chega onde a base está. */
+  const ondeEstaASecao = useCallback((p: Planeta, b: SecaoNoPlaneta): { x: number; y: number } => {
+    const svg = svgRef.current;
+    const el = svg?.querySelector(`[data-corpo-lod="${b.corpo}"]`);
+    if (svg && el && !toqueBaseRef.current) {
+      const r = el.getBoundingClientRect();
+      const sr = svg.getBoundingClientRect();
+      const k = escalaRef.current;
+      if (r.width > 0 && sr.width > 0) {
+        const v = vistaRef.current;
+        return paraMundo(camRef.current, { x: (r.left + r.width / 2 - sr.left) / k, y: (r.top + r.height / 2 - sr.top) / k }, v.w, v.h);
+      }
+    }
+    const chao = document.querySelector(`[data-id="projeto:${p.chave}"] .${estilos.superficieImagem}`);
+    const tr = chao ? getComputedStyle(chao).transform : 'none';
+    const m = tr && tr !== 'none' ? new DOMMatrix(tr) : null;
+    const ang = m ? Math.atan2(m.b, m.a) : 0;
+    return { x: p.x + b.x * Math.cos(ang) - b.y * Math.sin(ang), y: p.y + b.x * Math.sin(ang) + b.y * Math.cos(ang) };
+  }, []);
+
+  /** Voo que segue o corpo até o zoom pedido, com ele no centro da área livre. */
+  const voarSeguindo = useCallback(
+    (onde: () => { x: number; y: number }, zoom: number, comPainel: boolean) => {
+      const a = areaLivre(comPainel);
+      const mira = () => {
+        const o = onde();
+        return { x: o.x + a.dx / zoom, y: o.y + a.dy / zoom };
+      };
+      irPara({ ...mira(), zoom });
+      seguirRef.current = mira;
+    },
+    [areaLivre, irPara],
+  );
+
+  /** O corpo para onde vai o zoom do botão, da tecla e do duplo toque: a seção aberta, o projeto em foco ou, sem foco, o
+   *  corpo mais perto do centro (se estiver na tela). Ele fica parado no centro da área livre enquanto o zoom cresce. */
+  const corpoDoZoom = useCallback((): { onde: () => { x: number; y: number }; comPainel: boolean } | null => {
+    const p = foco ? planetaPorChave.get(foco) : undefined;
+    if (p) {
+      const b = secaoAberta ? p.secoes?.find((x) => x.corpo === secaoAberta) : undefined;
+      return { onde: b ? () => ondeEstaASecao(p, b) : () => ({ x: p.x, y: p.y }), comPainel: true };
+    }
+    const c = alvoRef.current ?? camRef.current;
+    const v = vistaRef.current;
+    let melhor: Achado | null = null;
+    let d = Infinity;
+    for (const a of corposRef.current) {
+      const dd = Math.hypot(a.x - c.x, a.y - c.y);
+      if (dd < d) {
+        d = dd;
+        melhor = a;
+      }
+    }
+    if (!melhor || d > Math.min(v.w, v.h) / 2 / c.zoom) return null;
+    const m = melhor;
+    return { onde: () => ({ x: m.x, y: m.y }), comPainel: false };
+  }, [foco, secaoAberta, planetaPorChave, ondeEstaASecao]);
+
   const zoomBotao = useCallback(
     (fator: number) => {
       tocarSom(fator > 1 ? 'zoomEntra' : 'zoomSai');
       const v = vistaRef.current;
       const { min, max } = limites();
       const base = alvoRef.current ?? camRef.current;
-      irPara(zoomEm(base, fator, { x: v.w / 2, y: v.h / 2 }, v.w, v.h, min, max));
+      const alvo = fator > 1 ? corpoDoZoom() : null;
+      // Gabriel, 31/10: aproximar leva até o corpo em foco, que fica fixo no centro (antes o zoom ia ao meio do quadro e o
+      // planeta saía da vista); afastar continua pelo meio do quadro
+      if (alvo) voarSeguindo(alvo.onde, Math.min(max, Math.max(min, base.zoom * fator)), alvo.comPainel);
+      else irPara(zoomEm(base, fator, { x: v.w / 2, y: v.h / 2 }, v.w, v.h, min, max));
     },
-    [irPara],
+    [irPara, corpoDoZoom, voarSeguindo],
   );
 
   const resetarVisao = useCallback(() => {
@@ -1322,18 +1402,13 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
 
   // Voo até a base de uma seção no chão do planeta (busca e botão "Ir até aqui"): abre o painel da seção, como o clique, e
   // leva a câmera até a base, sem o teto de zoom dos planetas (a seção só aparece com a superfície, planeta grande na tela).
-  // O chão gira (900 s por volta, parado de perto): a posição da base é a do centro do planeta mais a dela girada pelo
-  // ângulo que o chão tem agora (sem a superfície montada, ainda está em 0).
+  // O chão gira até o planeta passar de 1000 px: o voo segue a base a cada quadro (ondeEstaASecao) e chega onde ela está,
+  // com a base ocupando ~70% da área livre (Gabriel, 31/10: chegar com a base inteira na tela).
   const irAteSecao = useCallback(
     (chave: string, corpo: string): boolean => {
       const p = planetaPorChave.get(chave);
       const b = p?.secoes?.find((x) => x.corpo === corpo);
       if (!p || !b) return false;
-      const chao = document.querySelector(`[data-id="projeto:${chave}"] .${estilos.superficieImagem}`);
-      const m = chao ? new DOMMatrix(getComputedStyle(chao).transform === 'none' ? undefined : getComputedStyle(chao).transform) : null;
-      const ang = m ? Math.atan2(m.b, m.a) : 0;
-      const x = p.x + b.x * Math.cos(ang) - b.y * Math.sin(ang);
-      const y = p.y + b.x * Math.sin(ang) + b.y * Math.cos(ang);
       tocarSom('aproximar');
       window.clearTimeout(esperaDoCorpo.current);
       setCorpoSob(null);
@@ -1341,10 +1416,11 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       setPainelFechado(null);
       setFoco(chave);
       setSecaoAberta(corpo);
-      irPara(camaraDoCorpo(x, y, Math.max(b.tamanho * 0.9, 12), true, true));
+      const o = ondeEstaASecao(p, b);
+      voarSeguindo(() => ondeEstaASecao(p, b), camaraDoCorpo(o.x, o.y, b.tamanho * 0.72, true, true).zoom, true);
       return true;
     },
-    [planetaPorChave, irPara, camaraDoCorpo],
+    [planetaPorChave, voarSeguindo, camaraDoCorpo, ondeEstaASecao],
   );
 
   const irAoAchado = useCallback(
@@ -1362,6 +1438,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   );
 
   const corpos = useMemo(() => corposDoSistema(s, conexoes), [s, conexoes]);
+  corposRef.current = corpos;
 
   // O foco que vem da URL (`/?foco=<slug>`, o link de volta do mapa do Spider): ao abrir, foca esse projeto, estação ou agente.
   // A frota chega antes da fila do cinturão (tarefas em aberto de cada cliente), que muda o lugar dos planetas: nos primeiros
@@ -1866,6 +1943,11 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
         aria-label="Galáxia da frota. Setas movem, mais e menos dão zoom, zero mostra tudo, F abre em tela cheia."
         onKeyDown={aoTeclar}
         onPointerDown={aoApertar}
+        onDoubleClick={(e) => {
+          // duplo clique ou duplo toque: aproxima em direção ao corpo em foco (ou ao mais perto do centro)
+          if ((e.target as Element).closest?.('button, a, input')) return;
+          zoomBotao(1.8);
+        }}
         onPointerMove={aoMover}
         onPointerUp={aoSoltar}
         onPointerCancel={aoSoltar}
@@ -2301,6 +2383,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
             frota={frota}
             aoFechar={() => fecharPainel(painelDoPlaneta.chave)}
             secao={secaoAberta}
+            aoIrAteSecao={(corpo) => irAteSecao(painelDoPlaneta.chave, corpo)}
             aoAbrirSecao={(corpo) => {
               tocarSom('selecao');
               if (corpo) setFoco(painelDoPlaneta.chave);
