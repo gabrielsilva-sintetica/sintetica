@@ -1,0 +1,48 @@
+# Galáxia viva: zoom total, projetos por planeta, agentes agindo e máquina que cria peças sozinha — MD de execução (controle)
+
+Início 31/10/2026. Chat de controle desta frente: o chat da galáxia (polimento), na pasta principal. Cada frente abaixo tem um chat próprio, em worktree próprio, e publica por push na main depois de conferir a tela local em 1440 e 375.
+
+## Pedido do Gabriel (31/10, palavras dele, resumidas sem perder nada)
+- Muitas partes da galáxia não deixam aproximar até o fim ou, aproximadas, **perdem toda a definição**.
+- Os workers ainda **não interagem de fato** com os planetas, com os gerentes etc.
+- Alguns elementos **não foram repensados para a narrativa** de Indústrias, Gerentes etc.: diferenças reconhecíveis.
+- É preciso **renderizar e criar muitos elementos** para chegar ao nível de qualidade e de detalhe: workers, VMs etc. **aparecendo onde de fato estão**, nas estações e nos planetas.
+- **Reconhecer os projetos de cada planeta.** Exemplo: o Sistema de Parcerias não apareceu no planeta da K2CON, e foram criados os continentes mas não a estação do Sistema de Parcerias.
+- **Estudar renderização de videogame**: vários níveis de zoom, entrada em seções e estações, cache e memória, gerar vários pedaços em 4K de um elemento para manter coesão ao aproximar, e renderizar isso bem.
+- Exemplo vivo: numa execução, o Distilla não aparecia agindo sobre o IOCUS. O planeta do IOCUS precisa **responder**:
+  - um zoom que mostre as naves e estações do Distilla **repensando, reconstruindo, pintando**, e elas **indo embora quando acabar**;
+  - os projetos Admin, WebApp e Site dentro do IOCUS.
+  - "Tudo de todo projeto tá nos repositórios."
+- Montar **uma máquina viva dentro da VPS** que cria os elementos novos à medida que novos projetos aparecem.
+- "Gera o necessário de chats e manda isso pra VPS executar, com calma, até realmente resolver." Usar **toda IA possível ao mesmo tempo**, principalmente as que quase não têm limite, como o **Wan 2.2 open source na VM do Colab**.
+- "Não deixa de **avisar pro nosso Supabase** tudo que tá fazendo": cada chat e cada execução registrados na frota (`scripts/frota/registrar_sessoes.py`), e os pedidos da VPS na fila (`painel.vps_pedidos`).
+
+## Frentes (um chat cada)
+| Frente | Chat | Arquivos que são dela | Entrega |
+|---|---|---|---|
+| **1. Motor de níveis de detalhe** | `motor-lod` | `features/agentes/frota/` (motor: câmera, carregamento por nível, cache), contrato `docs/integracoes/niveis-de-detalhe.md` | Estudo de renderização de jogo aplicado; pirâmide de ladrilhos por corpo (quadtree, como mapa e textura virtual); troca por nível sem perder definição em nenhum corpo; orçamento de memória e cache (LRU em memória, cache do navegador); entrada em seções e estações (portais do `/universo`) |
+| **2. Projetos dentro dos planetas** | `projetos-dos-planetas` | dados: migration de subprojetos/seções, varredura dos repositórios por código, rota da API, `galaxia.ts` só na parte de estações de projeto (com o chat 1) | Cada planeta com as estações dos seus projetos reais, tirados dos repositórios (`C:\dev\K2CON`, `C:\dev\IOCUS_Park\iocus`, `C:\dev\AureaCustodiaMVP`…): K2CON com Sistema de Parcerias (portal `apps/parceiros`), Social Selling, LPs, Marketing; IOCUS com Admin, App/WebApp, Site, Backend, NFC… Cada execução da frota marcada com o projeto e a seção em que age |
+| **3. Agentes agindo** | `agentes-em-acao` | componentes de ação sobre a superfície e as estações; narrativa visual por camada | Quem trabalha **vai até onde trabalha** (Distilla sobre o Admin do IOCUS: naves e estações dela repensando, reconstruindo, pintando; vão embora no fim da execução); gerente, worker, indústria, VM e estação com diferença reconhecível; o planeta responde (luz, obra, andaime) |
+| **4. Fábrica de peças 4K** | `fabrica-de-pecas` | `scripts/pecas/`, `assets-src/galaxia/`, originais fora do Git, bucket | Peças de cada elemento em vários pedaços 4K coesos (estações por projeto, naves por camada, planetas por ladrilho), com Wan 2.2 no Colab, Oficina GPT da VPS, Gemini, Grok, Antigravity ao mesmo tempo; Real-ESRGAN na VPS; corte em pirâmide no formato do contrato da frente 1 |
+| **5. Máquina viva na VPS** | `maquina-viva` | serviço novo na VPS (`services/` + `deploy/`), registro no Spider | Serviço que percebe projeto ou seção nova (banco e repositórios), escreve o brief PromptLens, chama a fábrica (frente 4), amplia, corta, publica e grava o manifesto no Supabase; a galáxia lê o manifesto, sem deploy |
+
+## Ordem e dependências
+- A frente 1 publica **primeiro o contrato** (`niveis-de-detalhe.md`: formato da pirâmide, nomes de arquivo, níveis, manifesto). As frentes 3, 4 e 5 leem o contrato antes de gerar ou cortar. Enquanto ele não existe, começam pelo estudo e pelo levantamento.
+- A frente 2 publica o **formato dos projetos/seções** (tabela e rota) cedo; as frentes 3 e 5 dependem dele.
+- Arquivos compartilhados (`GalaxiaDaFrota.tsx`, `galaxia.ts`): quem for mexer avisa o chat dono da parte por mensagem. Nunca reescrever posições e conexões do `POSICOES.md` sem dado novo.
+
+## Como cada chat trabalha (ordens que já existem)
+- **Compilar fora do PC.** Build, typecheck, testes, Real-ESRGAN e corte vão para a VPS (`ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43`). GPU vai para as VMs do Colab, onde o Wan 2.2 é tratado pelo chat [Estúdio Wan](#local_6487ac7f-aa47-4b42-9541-5e699340747c). Local fica só com edição, Git e conferência de tela.
+- **Fila da VPS** (`painel.vps_pedidos`, `vps_pedido_criar`, tipos `codigo`/`front`/`plano`/`leitura`, agente `gpt` para a Oficina GPT). Usar ao máximo para subtarefas em paralelo, cada uma com `ref.branch` própria (`vps/gvi-<item>`).
+- **Prompts no método PromptLens** (8 blocos, do geral ao particular, fechando com o que evitar). Visualizações sem texto fixo e com alfa. Toda peça gerada passa por upscaling: Gemini do navegador, ou Real-ESRGAN na VPS quando a cota acabar.
+- **Supabase.** Cada chat se registra e atualiza a própria execução em `scripts/frota/sessoes-galaxia-viva.json`, rodando `python scripts/frota/registrar_sessoes.py scripts/frota/sessoes-galaxia-viva.json` ao começar, a cada etapa e ao terminar.
+- **Registro do que funcionou.** Vai para o Spider (`agentes/spider/TREINAMENTO.md`) e para a Distilla (`agentes/distilla/04_receitas_e_snippets.md`).
+- **MD de execução e memória.** Cada chat mantém o MD de execução próprio, com o prefixo `GVI-<frente>`, e grava a memória em `docs/memorias/`.
+- **Pronto** = publicado na main e conferido na tela em 1440 e 375.
+
+## Estado
+- [ ] 1 motor-lod
+- [ ] 2 projetos-dos-planetas
+- [ ] 3 agentes-em-acao
+- [ ] 4 fabrica-de-pecas
+- [ ] 5 maquina-viva
