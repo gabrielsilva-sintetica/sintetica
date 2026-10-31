@@ -1,0 +1,20 @@
+[
+ {
+  "nome": "fundicao-fp16-ultimo",
+  "imagem": "/content/in/wan/fundicao.jpg",
+  "dtype": "fp16", "lado": 480, "frames": 49, "passos": 25, "ultimo": true, "seed": 7,
+  "prompt": "Looping animated plate of the attached sci-fi orbital GPU foundry, a calm industrial heartbeat. SUBJECT: the same foundry with its central amber crucible, three chimney stacks, four violet-lit arms and the two robotic manipulators. COMPOSITION: foundry centered at the exact same position and size as the image, fixed locked camera, pure black background #000000 filling the frame, 1:1. LIGHT: only light moves, the molten amber core inside the crucible glows and swirls slowly, faint orange heat shimmer above the stacks, violet panel lights on the arms pulse softly in sequence, the robotic arms make one small slow welding motion with tiny sparks. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #F59E0B. REGISTER: premium photoreal sci-fi space concept art, same family as the fleet's stations and planets, 2 seconds, seamless loop, last frame identical to the first. AVOID: camera movement, zoom, rotation of the structure, morphing, new objects, colored noise or blocks in the black background, text, logo, watermark, cartoon look."
+ },
+ {
+  "nome": "fundicao-fp16-livre",
+  "imagem": "/content/in/wan/fundicao.jpg",
+  "dtype": "fp16", "lado": 480, "frames": 49, "passos": 25, "ultimo": false, "seed": 7,
+  "prompt": "Looping animated plate of the attached sci-fi orbital GPU foundry, a calm industrial heartbeat. SUBJECT: the same foundry with its central amber crucible, three chimney stacks, four violet-lit arms and the two robotic manipulators. COMPOSITION: foundry centered at the exact same position and size as the image, fixed locked camera, pure black background #000000 filling the frame, 1:1. LIGHT: only light moves, the molten amber core inside the crucible glows and swirls slowly, faint orange heat shimmer above the stacks, violet panel lights on the arms pulse softly in sequence, the robotic arms make one small slow welding motion with tiny sparks. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #F59E0B. REGISTER: premium photoreal sci-fi space concept art, same family as the fleet's stations and planets, 2 seconds, gentle motion. AVOID: camera movement, zoom, rotation of the structure, morphing, new objects, colored noise or blocks in the black background, text, logo, watermark, cartoon look."
+ },
+ {
+  "nome": "fundicao-bf16-ultimo",
+  "imagem": "/content/in/wan/fundicao.jpg",
+  "dtype": "bf16", "lado": 480, "frames": 49, "passos": 25, "ultimo": true, "seed": 7,
+  "prompt": "Looping animated plate of the attached sci-fi orbital GPU foundry, a calm industrial heartbeat. SUBJECT: the same foundry with its central amber crucible, three chimney stacks, four violet-lit arms and the two robotic manipulators. COMPOSITION: foundry centered at the exact same position and size as the image, fixed locked camera, pure black background #000000 filling the frame, 1:1. LIGHT: only light moves, the molten amber core inside the crucible glows and swirls slowly, faint orange heat shimmer above the stacks, violet panel lights on the arms pulse softly in sequence, the robotic arms make one small slow welding motion with tiny sparks. TREATMENT: premium photoreal metal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #F59E0B. REGISTER: premium photoreal sci-fi space concept art, same family as the fleet's stations and planets, 2 seconds, seamless loop, last frame identical to the first. AVOID: camera movement, zoom, rotation of the structure, morphing, new objects, colored noise or blocks in the black background, text, logo, watermark, cartoon look."
+ }
+]
