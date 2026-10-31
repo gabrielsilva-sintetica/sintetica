@@ -135,8 +135,9 @@ def item_da_fila(pid):
     sys.exit(f'peça {pid} não está em {FILA}')
 
 
-def marcar(pid, **campos):
-    trava = FILA.with_suffix('.trava')  # várias peças rodam juntas e gravam a mesma fila
+def mudar_fila(fn):
+    """Lê, muda e grava a fila sob trava: várias peças rodam juntas e gravam o mesmo arquivo."""
+    trava = FILA.with_suffix('.trava')
     for _ in range(300):
         try:
             os.close(os.open(trava, os.O_CREAT | os.O_EXCL))
@@ -145,12 +146,18 @@ def marcar(pid, **campos):
             time.sleep(0.1)
     try:
         fila = ler_fila()
-        for it in fila['pecas']:
-            if it['id'] == pid:
-                it.update(campos)
+        fn(fila)
         gravar_fila(fila)
     finally:
         trava.unlink(missing_ok=True)
+
+
+def marcar(pid, **campos):
+    def muda(fila):
+        for it in fila['pecas']:
+            if it['id'] == pid:
+                it.update(campos)
+    mudar_fila(muda)
 
 
 def pasta(pid):
@@ -243,7 +250,15 @@ def e_vista(pid, gerador=None, arquivo=None):
             fim(pid, 'vista', esperando=str(d / 'vista-entrada.<ext>'), brief=str(d / 'brief.txt'))
             return
         origem = achados[0]
-    im = quadrado(Image.open(origem).convert('RGB'))
+    bruta = Image.open(origem)
+    if bruta.mode in ('RGBA', 'LA', 'P') and bruta.convert('RGBA').getchannel('A').getextrema()[0] < 255:
+        # peça já recortada (catálogo): sobre preto para o gerador, e o alfa original guardado para a etapa alfa
+        rgba = bruta.convert('RGBA')
+        fundo = Image.new('RGBA', rgba.size, (0, 0, 0, 255))
+        fundo.alpha_composite(rgba)
+        quadrado(rgba.getchannel('A').convert('RGB')).convert('L').save(d / 'vista-alfa.png')
+        bruta = fundo
+    im = quadrado(bruta.convert('RGB'))
     im.save(d / 'vista.png')
     marcar(pid, estado='vista', vista={'lado': im.size[0], 'gerador': gerador, 'origem': str(origem)})
     fim(pid, 'vista', lado=im.size[0])
@@ -372,6 +387,8 @@ def e_mesclar(pid, corte=None, limite=None):
                 usados += 1
             else:
                 recusados.append({'ladrilho': f"l{c['linha']}c{c['coluna']}", 'desvio': round(desvio, 1)})
+        if tile is None and (it.get('ampliada') or {}).get('via') != 'lanczos':
+            tile = ref  # a base inteira já é ESRGAN
         if tile is None:  # sem detalhe (vazio, recusado ou faltando): ESRGAN só deste recorte, a partir da vista
             vista = Image.open(d / 'vista.png').convert('RGB')
             k = vista.size[0] / lado
@@ -447,7 +464,12 @@ def e_alfa(pid, modo=None):
     it, d = item_da_fila(pid), pasta(pid)
     modo = modo or it.get('alfa') or FAMILIAS[it.get('familia', 'estacao')]['alfa']
     a = np.asarray(Image.open(d / 'final.png').convert('RGB'), np.float32)
-    if modo == 'luz':  # luz aditiva sobre preto: alfa = maior canal (com piso), cor = rgb / alfa
+    if modo != 'nenhum' and (d / 'vista-alfa.png').exists():
+        modo = 'original'  # o recorte que a peça já tinha, ampliado
+    if modo == 'original':
+        al = np.asarray(Image.open(d / 'vista-alfa.png').resize(a.shape[1::-1], Image.LANCZOS), np.float32) / 255
+        cor = a
+    elif modo == 'luz':  # luz aditiva sobre preto: alfa = maior canal (com piso), cor = rgb / alfa
         al = np.clip((a.max(axis=2) - 6) / (255 - 6), 0, 1) ** 0.8
         cor = np.where(al[..., None] > 0.01, a / np.maximum(al[..., None], 1e-3), 0)
     elif modo == 'silhueta':  # corpo escuro (rocha, planeta): fundo = preto ligado aos cantos; dentro fica opaco
