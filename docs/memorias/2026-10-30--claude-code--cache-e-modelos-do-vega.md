@@ -10,6 +10,8 @@
 
 - **Conferido no ar (release v41, 30/10, 20:31 UTC):** duas conversas novas seguidas, web ligada na 1ª e desligada na 2ª. 1ª: gravou 210.763 tokens (primeiro uso do Sonnet depois do deploy), US$ 0,84. 2ª: leu 210.364 do cache, gravou 399, US$ 0,044. Antes: US$ 1,55 em toda conversa nova.
 
+- **Núcleo congelado (31/10, release v61):** `src/tools/nucleo.ts` lista as 67 ferramentas de então; as outras (Edwin, propostas e as que vierem) vão com `defer_loading` e o Vega acha pela busca (`tool_search_tool_regex`). Medido: ferramenta adiada nova ou mudada não entra no prefixo do cache. Conferido: duas conversas novas logo depois do deploy leram 227.855 do cache, US$ 0,047 cada. Custo da API e o que vai para a VPS: `docs/integracoes/custo-da-api-e-vps.md`.
+
 ## 2. Decisões e o porquê
 - Lista de ferramentas fixa — medido com prefixo pequeno no Opus 5.5 e no Sonnet 5.5 (30/10): trocar a lista (ligar a web) regrava todo o prefixo; mudar o `effort` NÃO invalida o cache da BASE. As duas conversas frias de 19:12 e 19:18 UTC rodaram na mesma release (v34) e na mesma BASE: a diferença estava nas ferramentas.
 - A outra causa (deploy de documentação remontando a BASE) foi resolvida em paralelo por outra sessão: BASE congelada e versionada (`services/agente/base/`, `727bf6b`). As duas correções se somam.
