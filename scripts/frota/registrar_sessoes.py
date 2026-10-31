@@ -9,7 +9,8 @@ atualizado pelo slug e cada evento tem chave de idempotência estável.
 Uso: python scripts/frota/registrar_sessoes.py <sessoes.json>
 O JSON é uma lista de objetos:
   {"slug", "nome", "tipo" (claude_code|chatgpt_web|grok_web|...), "projeto", "bot", "descricao", "superficie",
-   "sessao" (id externo), "estado" (busy|idle|offline), "execucao": {"id" (uuid), "resumo", "fim": bool, "branch"}}
+   "sessao" (id externo), "estado" (busy|idle|offline), "execucao": {"id" (uuid), "resumo", "fim": bool, "branch"},
+   "secao" (opcional: slug da seção do projeto em que age, ex. "admin" ou "iocus/admin"; painel.project_sections)}
 """
 import json
 import os
@@ -56,6 +57,8 @@ def main():
         }
         if s.get('superficie'):
             agente['surface'] = s['superficie']
+        if 'secao' in s:
+            agente['metadata']['section'] = s['secao']
         r = rpc(base, chave, 'upsert_hosted_agent', agente)
         print(s['slug'], '->', 'ok' if not (isinstance(r, dict) and r.get('erro')) else r)
         ex = s.get('execucao')
@@ -68,7 +71,8 @@ def main():
                 'schema': 'a2a.event.v1', 'type': t, 'agent': s['slug'], 'project': s['projeto'], 'run_id': run,
                 'reporter': {'agent': s['slug']}, 'summary': ex['resumo'],
                 'idempotency_key': f"{s['slug']}:{run}:{t}:{ex.get('versao', 1)}",
-                'data': {'tool': s['tipo'], 'branch': ex.get('branch'), 'state': 'working'},
+                'data': {'tool': s['tipo'], 'branch': ex.get('branch'), 'state': 'working',
+                         **({'section': s['secao']} if s.get('secao') else {})},
             }
             r = rpc(base, chave, 'ingest_event', ev)
             print('  ', t, '->', r if isinstance(r, dict) and (r.get('erro') or r.get('status') == 'duplicated') else 'ok')

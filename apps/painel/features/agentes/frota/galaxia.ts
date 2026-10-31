@@ -16,7 +16,7 @@
 // Vega quem os chama); os ainda em homologação aparecem tracejados. Muitos projetos se dividem em
 // sistemas solares (até PLANETAS_POR_SISTEMA cada). Dois formatos: paisagem (computador e tablet) e retrato (celular),
 // a mesma narrativa com as elipses deitadas ou em pé.
-import { ehBot, ehCentral, FUNCAO_DO_PAPEL, type AgenteDaFrota, type Frota } from './frota-api';
+import { ehBot, ehCentral, FUNCAO_DO_PAPEL, type AgenteDaFrota, type Frota, type SecaoDoProjeto } from './frota-api';
 import { PECAS, type IdDaPeca } from '../../../components/pecas/catalogo';
 
 export const LARGURA = 1000;
@@ -196,6 +196,26 @@ export interface Planeta {
   peca: IdDaPeca;
   /** planeta (cliente) ou estação (projeto da própria Sintetica, perto da sede) */
   forma: 'planeta' | 'estacao';
+  /** as seções reais do projeto (Admin, App, Site...) como bases na superfície; critério em POSICOES.md */
+  secoes?: SecaoNoPlaneta[];
+  porque: string;
+}
+
+/** Uma seção do projeto como base na superfície do planeta (frente 2 da galáxia viva). x e y são relativos ao centro do
+ *  planeta, em unidades do mundo; `corpo` é a chave do contrato de níveis de detalhe (secoes/<projeto>--<seção>). */
+export interface SecaoNoPlaneta {
+  s: SecaoDoProjeto;
+  corpo: string;
+  x: number;
+  y: number;
+  /** diâmetro, em unidades do mundo */
+  tamanho: number;
+  /** tem código (lado do sol) ou ainda só está no contexto (lado da noite) */
+  lado: 'dia' | 'noite';
+  /** algum agente trabalhando nela agora */
+  ativo: boolean;
+  /** agentes da frota marcados nesta seção */
+  agentes: string[];
   porque: string;
 }
 
@@ -513,6 +533,71 @@ export function distribuirVagas(ps: PretendenteAVaga[], vagas: number[], ancora:
 const lista = (nomes: string[]) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : (nomes[0] ?? ''));
 
 /** O porquê do lugar de um planeta de cliente: o anel (tem trabalho ou não) e o lado (quem o comanda, ou a fila). */
+const fmt = (n: number) => n.toLocaleString('pt-BR');
+
+/**
+ * As seções como bases na superfície (critério em POSICOES.md, "Seções dos projetos"). Lado do sol = tem código no
+ * repositório (ou está em produção); lado da noite = frente que ainda só existe no contexto. No lado do dia, a seção com
+ * mais commits nos 30 dias fica de frente para o sol e as outras se alternam para os dois lados; quanto mais ativa, mais
+ * perto do centro; o tamanho cresce com o número de arquivos. Nada sorteado.
+ */
+export function secoesNoPlaneta(
+  chave: string,
+  secoes: SecaoDoProjeto[],
+  membros: AgenteDaFrota[],
+  tamanho: number,
+  dirDoSol: number,
+): SecaoNoPlaneta[] {
+  const doProjeto = secoes.filter((s) => s.projeto === chave && s.estado !== 'archived');
+  if (!doProjeto.length) return [];
+  const R = tamanho / 2;
+  const ordem = (a: SecaoDoProjeto, b: SecaoDoProjeto) =>
+    (b.commits30d ?? -1) - (a.commits30d ?? -1) || (b.commits ?? -1) - (a.commits ?? -1) || a.nome.localeCompare(b.nome, 'pt-BR');
+  const dia = doProjeto.filter((s) => s.estado !== 'planned').sort(ordem);
+  const noite = doProjeto.filter((s) => s.estado === 'planned').sort(ordem);
+  const max30 = Math.max(1, ...dia.map((s) => s.commits30d ?? 0));
+  const maxArq = Math.max(1, ...doProjeto.map((s) => s.arquivos ?? 0));
+  const lista: SecaoNoPlaneta[] = [];
+  const espalhar = (grupo: SecaoDoProjeto[], centro: number, lado: 'dia' | 'noite') => {
+    const passo = grupo.length > 1 ? Math.min(40, 150 / (grupo.length - 1)) : 0;
+    grupo.forEach((s, i) => {
+      // 0, +1, -1, +2, -2...: a primeira no meio do arco
+      const k = i === 0 ? 0 : (i % 2 ? 1 : -1) * Math.ceil(i / 2);
+      const ang = (centro + k * passo) * GRAU;
+      const atividade = (s.commits30d ?? 0) / max30;
+      const raio = lado === 'noite' ? 0.6 : s.commits30d == null ? 0.6 : 0.72 - 0.4 * atividade;
+      const diam = tamanho * (s.arquivos ? 0.08 + 0.1 * Math.sqrt(s.arquivos / maxArq) : 0.07);
+      const agentes = membros.filter((m) => m.secaoDoProjeto?.slug === s.slug || m.execucao?.secao === s.slug);
+      const onde =
+        lado === 'noite'
+          ? 'No lado da noite: frente que ainda não tem código no repositório (vem do contexto do cliente).'
+          : i === 0
+            ? 'De frente para o sol: a seção com mais commits nos 30 dias.'
+            : `No lado do sol, ${i + 1}ª em commits nos 30 dias (alternando para os dois lados).`;
+      const medidas =
+        s.origem === 'repo'
+          ? ` ${fmt(s.commits30d ?? 0)} commits nos 30 dias (mais ativa, mais perto do centro); ${fmt(s.arquivos ?? 0)} arquivos (tamanho).`
+          : s.estado === 'active'
+            ? ' Em produção fora de repositório nosso; sem medida de commits, fica no meio do raio.'
+            : '';
+      lista.push({
+        s,
+        corpo: `secoes/${chave}--${s.slug}`,
+        x: Math.cos(ang) * raio * R,
+        y: Math.sin(ang) * raio * R,
+        tamanho: diam,
+        lado,
+        ativo: s.agentesTrabalhando > 0 || agentes.some((m) => m.status === 'busy'),
+        agentes: agentes.map((m) => m.slug),
+        porque: `${onde}${medidas} ${s.porque}`.trim(),
+      });
+    });
+  };
+  espalhar(dia, dirDoSol, 'dia');
+  espalhar(noite, dirDoSol + 180, 'noite');
+  return lista;
+}
+
 function porqueDoPlaneta(nome: string, agentes: number, comandantes: string[], abertas: number | null, haDados: boolean, tg: string): string {
   const tarefas = abertas != null ? ` ${abertas === 1 ? 'Tem 1 tarefa em aberto' : `Tem ${abertas} tarefas em aberto`}.` : '';
   if (agentes === 0) {
@@ -649,11 +734,13 @@ export function montarGalaxia(
       const tamanho = vazio ? 40 : Math.min(88, 56 + g.membros.length * 5);
       const nome = nomeDe(chave);
       const luas = luasDe(g.membros, tamanho / 2 + 4, agora, nome);
+      const x = cx + anel.rx * Math.cos(ang);
+      const y = cy + anel.ry * Math.sin(ang);
       return {
         chave,
         nome,
-        x: cx + anel.rx * Math.cos(ang),
-        y: cy + anel.ry * Math.sin(ang),
+        x,
+        y,
         tamanho,
         variacao: (hash(chave) % VARIACOES_DE_PLANETA) + 1,
         luas,
@@ -662,6 +749,7 @@ export function montarGalaxia(
         fluxo: fluxoDoProjeto(g.membros, agora),
         peca: pecaDoPlaneta(chave, (hash(chave) % VARIACOES_DE_PLANETA) + 1),
         forma: 'planeta' as const,
+        secoes: secoesNoPlaneta(chave, f.secoes ?? [], g.membros, tamanho, Math.atan2(cy - y, cx - x) / GRAU),
         porque: porqueDoPlaneta(nome, g.membros.length, comandantesDe(chave).map((k) => k.a.nome), abertasDe(chave), haDados, nomeDoTg),
       };
     });

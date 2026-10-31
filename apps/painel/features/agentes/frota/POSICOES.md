@@ -25,6 +25,7 @@ Geometria: o Vega (sol) no centro; as direções são ângulos em volta dele (o 
 | **Linha de comando** | Do diretor central ao planeta onde estão os bots dele | `pai` → `projeto` dos filhos diretos do diretor. |
 | **Feixes** (diretor, especialista, sede → sol) | Reta até o sol | O Vega é quem comanda e chama. |
 | **Carga do worker** | Voa até quem o comanda quando ele entregou (mensagem de volta nos últimos 30 min) | Entrega real. |
+| **Seções dos projetos** (bases na superfície do planeta: Admin, App e WebApp, Site do IOCUS; Sistema de Parcerias da K2CON) | Dentro do círculo do planeta, a partir de ~140 px de diâmetro na tela. **Lado do sol** = tem código no repositório (ou está em produção); **lado da noite** = frente que só existe no contexto do cliente. No lado do sol, a seção com mais commits nos 30 dias fica de frente para o sol e as outras se alternam para os dois lados (passo de até 40°), em ordem de commits | Dados da varredura dos repositórios (`scripts/galaxia/varrer_secoes.py` → `painel.project_sections`): **raio** = mais ativa (commits nos 30 dias antes do último commit do repositório), mais perto do centro (de 0,72 a 0,32 do raio); **tamanho** = número de arquivos (raiz quadrada, de 8% a 18% do diâmetro do planeta); sem medida, 0,6 do raio e 7%. Base acesa e pulsando = agente trabalhando nela (`section_id` do agente ou da execução). Arquivada não aparece. O `porque` de cada base junta o lugar e o dado do repositório (`secoesNoPlaneta` em `galaxia.ts`) |
 | **Rádio** | O balão aparece em cima de quem fala (`data-corpo`), seguindo a órbita ou a nave; a fala da nave é a conversa da rota | Falas escritas pelo Grok a partir do que aconteceu naquele corpo ou rota (`radio_falas`); sem fala, o dado real encurtado. |
 
 ## Mais espaço entre os corpos (2026-10-30)
@@ -39,4 +40,4 @@ Pedido do Gabriel: "mais espaço entre os núcleos, para entender os movimentos 
 - A data em que o cliente entrou **não serve** para ordenar hoje: todos os clientes foram importados no mesmo instante (2026-10-28 22:31:49), por isso a fila usa tarefas em aberto.
 
 ## Arquivos
-`galaxia.ts` (posições e `porque`), `useTarefasDosClientes.ts` (tarefas em aberto da Carteira), `CartaoFlutuante.tsx` e `PainelLateralDoProjeto.tsx` (mostram o porquê), `GalaxiaDaFrota.tsx` (títulos, tamanho da nave), teste `tests/unit/galaxia-posicoes.test.ts`.
+`galaxia.ts` (posições e `porque`), `EstacoesDoPlaneta.tsx` (bases das seções; teste `tests/unit/galaxia-secoes.test.ts`), `useTarefasDosClientes.ts` (tarefas em aberto da Carteira), `CartaoFlutuante.tsx` e `PainelLateralDoProjeto.tsx` (mostram o porquê), `GalaxiaDaFrota.tsx` (títulos, tamanho da nave), teste `tests/unit/galaxia-posicoes.test.ts`.
