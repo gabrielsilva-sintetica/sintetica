@@ -70,7 +70,7 @@ import { JanelaDaTeia } from '../../../components/spider/JanelaDaTeia';
 import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
 import { useCasosDoSpider } from '../../spider/aranhas/useCasosDoSpider';
 import { tripulacao, type AranhaDoCaso } from '../../spider/aranhas/casos';
-import { AranhasDaGalaxia, type DestinoDaAranha } from './AranhasDaGalaxia';
+import { AranhasDaGalaxia, cartaoDaEstacaoDoSpider, type DestinoDaAranha } from './AranhasDaGalaxia';
 import { viajar } from '../../../lib/viagem';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
@@ -1654,6 +1654,29 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   }, []);
   useEffect(() => () => window.clearTimeout(esperaDoCorpo.current), []);
   const eventosDosCorpos = useMemo(() => ({ mostrar: mostrarCorpo, esconder: esconderCorpo }), [mostrarCorpo, esconderCorpo]);
+  // a estação do Spider ganha o cartão do painel (frente 6), com a teia e os casos ao vivo, no lugar do <title> nativo
+  const cartaoDoSpider = useMemo(
+    () => (spiderNoCinturao ? cartaoDaEstacaoDoSpider(spiderNoCinturao.nome, spiderNoCinturao.narrativa, estadoDoSpider, teiaDoSpider, tripulacaoDoSpider) : null),
+    [spiderNoCinturao, estadoDoSpider, teiaDoSpider, tripulacaoDoSpider],
+  );
+  const eventosDaEstacaoDoSpider = useMemo(
+    () =>
+      cartaoDoSpider
+        ? {
+            onMouseMove: (e: React.MouseEvent) => {
+              e.stopPropagation();
+              mostrarCorpo(cartaoDoSpider.chave, e, cartaoDoSpider);
+            },
+            onMouseLeave: esconderCorpo,
+            onFocus: (e: React.FocusEvent<Element>) => {
+              const q = e.currentTarget.getBoundingClientRect();
+              mostrarCorpo(cartaoDoSpider.chave, { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 }, cartaoDoSpider);
+            },
+            onBlur: esconderCorpo,
+          }
+        : undefined,
+    [cartaoDoSpider, mostrarCorpo, esconderCorpo],
+  );
   const acoesDasSecoes = useMemo<AcoesDasSecoes>(
     () => ({
       aberta: secaoAberta,
@@ -2034,6 +2057,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
                     aoAbrir={() => abrirAranhaNoMapa(null)}
                     aoSobrevoar={() => vozDoCorpo('spider', 'spiderPairar')}
                     aoSair={sairDaVoz}
+                    cartao={eventosDaEstacaoDoSpider}
                   />
                   </g>
                 ) : e.projeto ? (

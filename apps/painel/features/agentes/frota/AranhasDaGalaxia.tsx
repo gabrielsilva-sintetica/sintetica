@@ -22,6 +22,7 @@ import { DESENHO_DO_MODULO, type DesenhoDaAranha } from '../../spider/aranhas/de
 import { hash } from './galaxia';
 import { CartaoDosCorpos, type ConteudoDoCartao } from './CartaoDoCorpo';
 import { SpiderIcone } from '../../../components/spider/SpiderIcone';
+import { TEXTO_DO_ESTADO, type EstadoDoSpider, type Teia } from '../../../components/spider/spider-api';
 import estilos from './aranhas.module.css';
 
 const NOME_DA_GRAVIDADE: Record<string, string> = { alerta: 'alerta', aviso: 'aviso', info: 'informação' };
@@ -46,6 +47,43 @@ export function cartaoDaAranha(a: AranhaDoCaso, onde: string, fase: 'descendo' |
     porque: a.porque,
     linhas,
     dica: 'Clique: abre a aranha no mapa do Spider',
+  };
+}
+
+const STATUS_DO_SPIDER: Record<EstadoDoSpider, ConteudoDoCartao['estado']['status']> = { tecendo: 'online', consertando: 'busy', alerta: 'error', dormindo: 'idle' };
+
+/** O cartão da estação do Spider na galáxia (no lugar do <title> nativo): estado da teia, casos abertos por programa,
+ *  a última ronda real da VPS, o último ciclo da painel-api e os nós presos. Tudo dado real (teia + spider/casos). */
+export function cartaoDaEstacaoDoSpider(
+  nome: string,
+  narrativa: string | null,
+  estado: EstadoDoSpider,
+  teia: Teia | null,
+  trip: Tripulacao,
+): ConteudoDoCartao {
+  const porPrograma = new Map<ModuloDoSpider, number>();
+  for (const a of trip.fora) porPrograma.set(a.modulo, (porPrograma.get(a.modulo) ?? 0) + 1);
+  const programas = MODULOS.filter((m) => porPrograma.has(m.id)).map((m) => `${m.nome} ${porPrograma.get(m.id)}`);
+  const linhas: Array<[string, string]> = [['Casos abertos', trip.abertos ? `${trip.abertos}${trip.abertos > trip.fora.length ? ` (${trip.fora.length} aranhas fora)` : ''}` : 'nenhum']];
+  if (programas.length) linhas.push(['Fora agora', programas.join(' · ')]);
+  if (trip.ociosos.length) linhas.push(['Em casa', trip.ociosos.map((m) => MODULOS.find((x) => x.id === m)!.nome).join(', ')]);
+  if (teia) linhas.push(['Nós presos', String(teia.presos)]);
+  if (teia?.ronda) linhas.push(['Última ronda', `${teia.ronda.alerta} alerta · ${teia.ronda.aviso} aviso · ${teia.ronda.info} info`]);
+  const agora = trip.fora
+    .filter((a) => a.gravidade === 'alerta')
+    .slice(0, 3)
+    .map((a) => `${MODULOS.find((m) => m.id === a.modulo)!.nome}: ${VERBO_DA_ACAO[a.acao]} (${a.check})`);
+  return {
+    chave: 'especialista:spider',
+    icone: <SpiderIcone tamanho={16} />,
+    nome,
+    subtitulo: narrativa ?? 'Especialista · a teia que vigia a frota',
+    estado: { rotulo: TEXTO_DO_ESTADO[estado], status: STATUS_DO_SPIDER[estado] },
+    agora: agora.length ? agora : trip.fora.length ? [`${trip.fora.length} aranhas agindo nos corpos`] : null,
+    ultimo: teia?.ronda ? { texto: 'ronda real da VPS', quando: teia.ronda.em } : teia?.cicloEm ? { texto: 'ciclo da painel-api', quando: teia.cicloEm } : null,
+    porque: 'Cada caso aberto em painel.spider_casos vira uma aranha que sai do braço do programa que achou o caso e age no corpo do alvo até ele fechar.',
+    linhas,
+    dica: 'Clique: abre o Spider no mapa',
   };
 }
 
