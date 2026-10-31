@@ -8,7 +8,8 @@
 - A galáxia desenha as seções como bases na superfície do planeta (desenho provisório) e lista no painel do projeto focado. A arte vem da fábrica (brief enviado).
 
 ## 2. Decisões e o porquê
-- Bases **dentro** do planeta, não estações em órbita — o Gabriel pediu "os projetos Admin, WebApp e Site dentro do IOCUS"; as órbitas já são dos agentes.
+- Seções como **estruturas vivas no chão** (região, cidade, complexo, obra), nunca selos ou bolinhas — Gabriel, 31/10: "tudo dentro do planeta, dentro da estrutura viva da narrativa... ALTO NÍVEL SEMPRE", sempre na identidade visual. Elas moram no grupo que gira da superfície; por isso a posição não depende do sol (núcleo = mais arquivos, anéis na ordem fixa dos tipos) e a arte sai por img2img do recorte do próprio terreno.
+- (rodada 1, superada) Bases **dentro** do planeta, não estações em órbita — o Gabriel pediu "os projetos Admin, WebApp e Site dentro do IOCUS"; as órbitas já são dos agentes.
 - Lado do sol = tem código; lado da noite = só no contexto — mostra o que existe e o que ainda é plano sem inventar.
 - Marcação retrocompatível por gatilho (metadata/data), sem mudar assinatura de função — nenhum agente antigo quebra.
 - Atividade medida nos 30 dias antes do último commit do repositório — o clone local pode estar parado.

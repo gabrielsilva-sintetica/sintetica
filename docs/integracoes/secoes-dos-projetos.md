@@ -3,7 +3,7 @@
 > Galáxia viva, frente 2 (31/10/2026). Pedido do Gabriel: cada planeta mostra os projetos reais que tem dentro ("Tudo de todo projeto tá nos repositórios"): K2CON com o Sistema de Parcerias; IOCUS com Admin, WebApp e Site. Cada execução da frota diz em que seção age.
 
 ## 1. Em uma frase
-Uma **seção** é uma parte real de um projeto do painel (app, admin, site, API, portal, módulo, agente), tirada do repositório por código, com o **porquê** e a **origem**. Na galáxia ela é uma base na superfície do planeta; na frota, o lugar onde um agente trabalha.
+Uma **seção** é uma parte real de um projeto do painel (app, admin, site, API, portal, módulo, agente), tirada do repositório por código, com o **porquê** e a **origem**. Na galáxia ela é uma **estrutura viva no chão do planeta** (região, cidade, complexo de prédios ou obra, pelo tamanho); na frota, o lugar onde um agente trabalha.
 
 ## 2. Banco (`supabase/migrations/20261031220000_painel_secoes_dos_projetos.sql`)
 Tabela `painel.project_sections`, única por `(project_id, slug)`:
@@ -40,8 +40,11 @@ python scripts/galaxia/varrer_secoes.py [--projeto iocus] [--buscar] [--simular]
 Saída: JSON `{secoes, novas, arquivadas}`. Na VPS, `--raiz` clona o repositório quando a pasta do mapa não existe (com `GITHUB_READ_TOKEN`).
 
 ## 6. Galáxia
-- Chave de corpo do contrato de níveis de detalhe: `secoes/<projeto>--<seção>` (ex.: `secoes/iocus--admin`, `secoes/k2con--sistema-de-parcerias`). É também o `secao` de `painel.galaxia_pecas`.
-- Posição e tamanho: `secoesNoPlaneta` em `apps/painel/features/agentes/frota/galaxia.ts`; critério em `POSICOES.md` ("Seções dos projetos"). Desenho: `EstacoesDoPlaneta.tsx` (desenho próprio até o manifesto da peça existir). Lista no painel do projeto focado.
+- Pedido do Gabriel (31/10): "quero tudo dentro do planeta, dentro da estrutura viva da narrativa, até as cidades ou prédios ou continentes... ALTO NÍVEL SEMPRE", sempre na identidade visual da galáxia.
+- As seções moram **no chão da superfície** (`SuperficieDoPlaneta`, dentro do grupo que gira) e aparecem com ela. Núcleo = seção com mais arquivos (região); anel de dentro (0,62 do raio) = cidades (150 arquivos ou mais) e complexos; anel da borda (0,84) = obras (sem código); ordem fixa dos tipos a partir do alto. Função `secoesNoPlaneta` em `apps/painel/features/agentes/frota/galaxia.ts`; critério em `POSICOES.md`.
+- Chave de corpo do contrato de níveis de detalhe: `secoes/<projeto>--<seção>` (ex.: `secoes/iocus--admin`, `secoes/k2con--sistema-de-parcerias`); é também o `secao` de `painel.galaxia_pecas`. `EstacoesDoPlaneta.tsx` envolve cada uma em `<CorpoEmNiveis desdeZero limita={false}>`: sem manifesto, vale o desenho próprio (luzes de cidade, território, avenidas, prédios, na paleta das superfícies).
+- **Arte:** sai do recorte da textura de superfície do próprio cliente (img2img), com borda em alfa. Recorte na textura (fração do lado): centro `u = 0,5 + (x/R) / (2 × 0,97 × 1,45)`, lado `(tamanho/R) / (2 × 0,97 × 1,45)`.
+- Lista "Seções do projeto" no painel do projeto focado (teal = commits nos 30 dias, lavanda = parada, tracejada = obra).
 
 ## Conexões
 `supabase/migrations/20261031220000_painel_secoes_dos_projetos.sql`, `services/painel-api/src/rotas/frota.rs`, `scripts/galaxia/`, `apps/painel/features/agentes/frota/` (`frota-api.ts`, `galaxia.ts`, `EstacoesDoPlaneta.tsx`, `PainelLateralDoProjeto.tsx`), `docs/integracoes/niveis-de-detalhe.md`, `docs/diario/execucoes/GVI-projetos-dos-planetas--MD_EXECUCAO.md`.

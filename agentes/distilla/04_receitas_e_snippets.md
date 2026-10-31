@@ -189,37 +189,12 @@ tudo dentro do SVG, voltando ao soltar. O emulador do desktop não mostra nenhum
 gravar a câmera no `<g>` ao soltar; o render do React no meio do gesto usa a câmera do começo; `overflow: hidden` no `<svg>`. É o
 mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
 
-## 16. Partes reais de um corpo como bases na superfície, com o porquê do dado (galáxia viva, frente 2; memória `2026-10-31--claude-code--gvi-projetos-dos-planetas.md`)
-Quando um corpo (planeta, cliente) tem partes reais (Admin, App, Site), elas viram **bases dentro do círculo** a partir de ~140 px de diâmetro, sem texto fixo (nome e porquê no `<title>` e no painel do foco).
-- **Posição pelo dado, nunca hash:** lado da luz = tem código; lado da noite = só no contexto. A mais ativa (commits em 30 dias) de frente para a luz e mais perto do centro (raio 0,72 → 0,32); as outras alternam 0, +1, −1, +2… num passo de até 40°; tamanho pela raiz do número de arquivos (8% a 18% do diâmetro). Função pura `secoesNoPlaneta` em `features/agentes/frota/galaxia.ts`, teste em `tests/unit/galaxia-secoes.test.ts`.
-- **Retrocompatível:** campo novo opcional no tipo (`secoes?`, `secaoDoProjeto?`); API antiga sem a lista = corpo sem bases.
-- **Desenho provisório por tipo** até a arte: plataforma + anel tracejado + cúpula com a cor do tipo (`EstacoesDoPlaneta.tsx`, `secoes.module.css`); a chave do corpo já é a do contrato de níveis (`secoes/<projeto>--<seção>`), para a peça entrar sem mexer na tela.
-
-## 17. Pirâmide de ladrilhos por corpo num SVG com câmera (galáxia, GVI, 31/10)
-Quando o zoom passa do que a imagem tem: o corpo vira `<g>` com a peça de sempre por baixo e, por cima, só os ladrilhos do nível que a tela pede e só os da vista.
-```tsx
-// nível: o de cima enquanto estica até 15%
-const z = Math.max(0, Math.min(zMax, Math.ceil(Math.log2(ladoPx / 512) - 0.2)));
-// a vista no sistema do corpo: inverso do getScreenCTM (inclui transform do CSS e das órbitas)
-const inv = g.getScreenCTM()!.inverse();
-const p = new DOMPoint(clientX, clientY).matrixTransform(inv);
-// ladrilho com meio pixel do aparelho de sobra: fecha a fresta do anti-aliasing
-<image href={blob} x={x - s} y={y - s} width={t + 2 * s} height={t + 2 * s} preserveAspectRatio="none" />
-```
-- Ladrilho que ainda não chegou: desenha o ancestral pronto (nunca buraco). Fila pelo centro da tela, 6 juntos, cancela o que saiu.
-- Carregar por `fetch` → Cache API → `URL.createObjectURL` → `img.decode()`; ao descartar no LRU, `revokeObjectURL`.
-- Peça em vídeo (`foreignObject`) só até ~900 px do aparelho; dali, a parada em níveis.
-- Limite de zoom: o corpo grande na vista que esgotou a pirâmide segura a câmera (`Math.max(limite, zoomAtual)`: segura, não empurra).
-- Código: `apps/painel/features/agentes/frota/lod/`; contrato `docs/integracoes/niveis-de-detalhe.md`.
-
-## 18. Agente agindo numa visualização: estado puro da execução real + desenho por fase (galáxia viva, 31/10/2026)
-- **Estado separado do desenho.** Uma função pura (`acoesDaFrota(frota, antes, agora)` em `features/agentes/frota/acoes.ts`) recebe o dado real (a execução aberta de cada agente) e o estado anterior e devolve quem age, onde e em que fase (indo → agindo → partindo). Testável sem DOM; o relógio só decide o fim de uma animação, nunca quem entra ou sai.
-- **Saída sem dado**: quem tinha execução e não tem mais vira `partindo` e some depois da duração da partida; o hook (`useAcoesDaFrota`) agenda um único `setTimeout` para a próxima troca de fase, sem `requestAnimationFrame` permanente.
-- **Animação que não recomeça ao remontar**: `animation-delay` negativo = `-(agora - desde)`; a fase continua de onde estaria.
-- **Movimento por variável CSS**: `--dx/--dy` no elemento e `transform: translate(calc(var(--dx) * 1px), …)` nos keyframes; em SVG a unidade CSS vale a unidade do usuário do grupo.
-- **Traço que não engorda no zoom**: `vector-effect="non-scaling-stroke"` em andaime, trilha e rota; sem isso, a 400x um traço de 0,2 unidade vira barra grossa.
-- **Detalhe por tamanho na tela**: de longe só luz, nave e trilha; andaime, feixes e tinta só quando o corpo passa do limiar de pixels (o mesmo do pouso).
-- **Conferir sem sujar o banco**: no navegador local, sobrescrever `window.fetch` só para a rota da frota e acrescentar a execução de teste; nada é gravado e a recarga desfaz.
+## 16. Partes reais de um corpo como estruturas vivas no chão (galáxia viva, frente 2; memória `2026-10-31--claude-code--gvi-projetos-dos-planetas.md`)
+Gabriel, 31/10: "tudo dentro do planeta, dentro da estrutura viva da narrativa... ALTO NÍVEL SEMPRE". Nada de selo ou bolinha por cima do corpo.
+- **No chão que gira:** a parte vai dentro do mesmo grupo que gira a textura (senão escorrega do terreno); a luz do planeta cai sobre ela.
+- **Forma pelo tamanho real:** região (núcleo, a maior), cidade, complexo de prédios, obra (sem código). Posição estável: núcleo no centro e anéis na ordem fixa dos tipos (`secoesNoPlaneta`).
+- **Desenho provisório na paleta da superfície:** luzes de cidade finas, avenidas, território tracejado, prédios; `mix-blend-mode: screen`; `hash` só escolhe a arte. Envolvido em `CorpoEmNiveis desdeZero` para a pirâmide cobrir sozinha.
+- **Arte coesa:** img2img do recorte da própria textura do corpo, com a borda em alfa; o recorte vem da posição (`u = 0,5 + (x/R)/(2 × 0,97 × 1,45)`).
 
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## Conceitos do índice
