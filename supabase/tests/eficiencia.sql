@@ -188,7 +188,7 @@ begin
   update painel.orientacoes set ativa = false where slug = 'teste-orientacao';
 
   select id into v_ag from painel.agents order by created_at limit 1;
-  insert into painel.commands (target_agent_id, kind, payload, status) values (v_ag, 'send_message', '{"text":"faça isto"}', 'pending') returning id into v_cmd;
+  insert into painel.commands (target_agent_id, kind, payload, status, requires_confirmation, created_by) values (v_ag, 'send_message', '{"text":"faça isto"}', 'pending', false, 'human') returning id into v_cmd;
   assert (select payload->>'text' from painel.commands where id = v_cmd) like 'faça isto%ORIENTAÇÕES DO GABRIEL%- Gerente (Claude Code e os outros) não faz requisição ao Vega%', 'o comando leva os lembretes';
   assert (select length(payload->>'text') - length(replace(payload->>'text', 'ORIENTAÇÕES DO GABRIEL', '')) from painel.commands where id = v_cmd) = length('ORIENTAÇÕES DO GABRIEL'), 'lembrete uma vez só';
 
@@ -203,13 +203,14 @@ begin
   r := painel.orientacoes_perguntar('{}');
   assert (r->>'perguntadas')::int = 4 and r->>'command_id' is not null, 'uma mensagem com as quatro perguntas: ' || r::text;
   v_cmd := (r->>'command_id')::uuid;
-  assert (select payload->>'text' from painel.commands where id = v_cmd) like '%AUDITORIA DO SPIDER%1) Algum Gerente%4) Algum prompt%', 'perguntas numeradas na ordem';
+  assert (select payload->>'text' from painel.commands where id = v_cmd) like '%AUDITORIA DO SPIDER%', 'mensagem de auditoria';
+  assert (select count(*) from painel.orientacoes o where position(o.ultima_pergunta_n::text || ') ' || o.pergunta in (select payload->>'text' from painel.commands where id = v_cmd)) > 0) = 4, 'perguntas numeradas';
   assert (painel.orientacoes_perguntar('{}')->>'perguntadas')::int = 0, 'não repete enquanto espera a resposta';
   insert into painel.agent_messages (bot_agent_id, direction, command_id, author, text)
-  values (v_ag, 'from_agent', v_cmd, 'bot-teste', E'1: CONFORME
-2: VIOLACAO: o Gerente da galáxia baixou sem limpar
-3: SEM_DADOS
-4: CONFORME');
+  values (v_ag, 'from_agent', v_cmd, 'bot-teste',
+    (select string_agg(o.ultima_pergunta_n::text || ': ' || case o.slug when 'download-por-link-e-limpar' then 'VIOLACAO: o Gerente da galáxia baixou sem limpar'
+                                                              when 'entregar-ou-avisar' then 'SEM_DADOS' else 'CONFORME' end, E'
+') from painel.orientacoes o where o.ativa));
   r := painel.orientacoes_respostas('{}');
   assert (r->>'conformes')::int = 2 and (r->>'violacoes')::int = 1 and (r->>'sem_dados_ou_resposta')::int = 1, 'respostas lidas: ' || r::text;
   assert (select ultimo_resultado from painel.orientacoes where slug = 'download-por-link-e-limpar') = 'violacao';

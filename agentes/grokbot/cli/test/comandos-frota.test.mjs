@@ -140,6 +140,18 @@ describe('Frota do Grok pelo CLI (e2e contra o servidor falso)', () => {
     assert.deepStrictEqual(ultimo('spider_ciclo').body.p, { consertar: false });
   });
 
+  test('orientacao grava com a frase e a origem, lista e escreve o md', async () => {
+    const g = await a2a(['orientacao', 'gravar', '--slug', 'teste', '--titulo', 'T', '--palavras', 'frase dele', '--origem', 'Gabriel, teste', '--lembrete', 'lembrete', '--escopo', 'diretor,gerente'], { url, home });
+    assert.strictEqual(g.code, 0, g.err);
+    const p = ultimo('orientacao_gravar').body.p;
+    assert.deepStrictEqual([p.slug, p.palavras_do_gabriel, p.origem, p.escopo], ['teste', 'frase dele', 'Gabriel, teste', ['diretor', 'gerente']]);
+    assert.strictEqual((await a2a(['orientacao', 'listar'], { url, home })).code, 0);
+    const arq = `${home}/orientacoes.md`;
+    const m = await a2a(['orientacao', 'md', '--saida', arq], { url, home });
+    assert.strictEqual(m.code, 0, m.err);
+    assert.match((await import('node:fs')).readFileSync(arq, 'utf8'), /Orientações do Gabriel/);
+  });
+
   test('manual gravar homologa uma ficha', async () => {
     const r = await a2a(['manual', 'gravar', '--slug', 'kimi-web', '--status', 'homologado', '--conta', 'google-sintetica'], { url, home });
     assert.strictEqual(r.code, 0, r.err);

@@ -1068,7 +1068,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 
 ## Leia nesta ordem (e só o que precisar)
 1. `processo/00_INDICE.md` → `processo/04_RITUAL_DE_SESSAO.md` (abertura/fechamento).
-2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md` `05_METODO_DE_EFICIENCIA.md` (código antes de IA). **As regras dele, na íntegra: `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`.**
+2. O artigo da tarefa: `processo/01_REGRAS_DE_EXECUCAO.md`, `02_EFFICIENCY_RULES.md`, `03_BRANCHES_E_COMMITS.md` `05_METODO_DE_EFICIENCIA.md` (código antes de IA). **As regras dele, na íntegra: `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`; o que ele repete aos chats, com a frase dele: `processo/07_ORIENTACOES_DO_GABRIEL.md`.**
 3. `a2a/00_LEIA_PRIMEIRO.md` (o que estamos construindo).
 4. `contexto/README.md` e `contexto/06_respostas_do_gabriel_2026-10-27.md` (empresa, clientes; **vale mais que os outros MDs de contexto**).
 5. MD de execução da branch. **Só depois** logs, e por último o repositório.
@@ -1119,6 +1119,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 | `03_BRANCHES_E_COMMITS.md` | B1–B6: **nenhum commit até o fim**, planos não se commitam antes, branch não edita a raiz, logs vão para a main antes da higiene |
 | `04_RITUAL_DE_SESSAO.md` | Classificação P/E/L/N, abertura, durante, fechamento (**Git primeiro**), higiene |
 | `06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` | **Fonte primária:** todas as regras do Gabriel, no texto dele, sem edição (rituais, relatórios, higiene, organização, backend, push, segmentação, testes, commits, branches). Vale mais que `01` a `05` |
+| `07_ORIENTACOES_DO_GABRIEL.md` | **Documento vivo:** as orientações que o Gabriel repete aos chats (cada uma com a frase dele e a origem), mantidas pelo Spider, que lembra os agentes em cada comando e audita se seguem. Gerado de `painel.orientacoes` |
 | `05_METODO_DE_EFICIENCIA.md` | **Fundacional, cresce a cada rodada:** código antes de IA (escada de decisão), cache e custo medidos, dados e índices, rotinas com pré-checagem, delegação por camada, paralelismo, credenciais e continuidade, limpeza, como medir, candidatos e registro de melhorias |
 | `base_standard_rituals_v2/` | Constituição original (Session Start/End, Task Packet, papéis, invariantes, fases F0–F15, templates). Sem os exemplos da Áurea |
 | `../a2a/00_LEIA_PRIMEIRO.md` | A estrutura A2A que estas regras sustentam |
@@ -1315,6 +1316,45 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 | Segmentação, pedido exato, sem releitura, testes no chunk, MD de execução, branch de melhoria por último, commits em chunks, documento executivo, winget, sem reescrever para ler, ordem de leitura, sem subagentes | `02_EFFICIENCY_RULES.md` (E1 a E12) |
 | Commits só no fim, plano de branch não se commita, sem aprovação de plano, git status, Git primeiro no fechamento, branch não edita a raiz, logs para a main | `03_BRANCHES_E_COMMITS.md` (B1 a B6) |
 | Nunca criar regra que ele não falou | `01_REGRAS_DE_EXECUCAO.md` (R13) |
+
+</arquivo>
+
+<arquivo caminho="processo/07_ORIENTACOES_DO_GABRIEL.md">
+# Orientações do Gabriel (documento vivo)
+
+> Gerado do banco (`painel.orientacoes`, `a2a orientacao md`). Cada orientação traz as **palavras do Gabriel**, sem edição, e a origem; nenhuma é regra criada por agente (R13). O Spider soma o que ele fala, lembra os agentes em cada comando e audita se estão seguindo.
+
+## Gerente não faz requisição ao Vega
+- **Palavras do Gabriel:** «Não faz sentido um Gerente Claude gerar requisição no VEGA, isso vira referência cíclica infinita e não executa quase nada só de tanto bugar»
+- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
+- **Lembrete que vai em cada comando:** Gerente (Claude Code e os outros) não faz requisição ao Vega: vira referência cíclica infinita e não executa nada.
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider varre mensagens, comandos e eventos atrás de chamadas de Gerente ao Vega e pergunta ao Grok Machine uma vez por dia
+- **Pergunta de auditoria:** Algum Gerente (Claude Code, Antigravity, Codex, Cursor CLI) fez requisição ao Vega (chamada ao chat, /v1/chat, pedir algo ao Vega) nas últimas 24 h?
+
+## Todo prompt segue o método do Prompt-Lens
+- **Palavras do Gabriel:** «Não faz sentido usar prompts de bosta no Distilla se tem o MD do estilo do prompt-lens para todo prompt melhorar! Não tem porque em qualquer execução de repositório de frontend, geração de elementos, etc etc isso não ser seguido e usado!»
+- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
+- **Lembrete que vai em cada comando:** Todo prompt (Distilla, front-end, geração de elementos) segue o método do Prompt-Lens (continuidade/multi_agent_continuity/02_PROMPT_LENS.md).
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura comandos de geração sem o fecho "o que evitar" do método e pergunta ao Grok Machine uma vez por dia
+- **Pergunta de auditoria:** Algum prompt de imagem, elemento ou front-end (Distilla incluído) foi enviado nas últimas 24 h sem seguir o método do Prompt-Lens (blocos, do geral ao particular, fecha com o que evitar)?
+
+## Só pedir ao Gabriel o que realmente não dá para fazer sozinho
+- **Palavras do Gabriel:** «Se um serviço simplesmente precisa de confirmação minha pra login ou algo do tipo, ou envio no terminal , etc etc, e REALMENTE o agente em questão não consegue fazer, é só me avisar pra eu fazer, não tem porque não entregar e falar que acabou a tarefa com aquilo faltante! E tem que pensar se REALMENTE não tem como executar sozinho»
+- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
+- **Lembrete que vai em cada comando:** Se REALMENTE não der para fazer sozinho (login, confirmação, envio no terminal), avise o Gabriel na hora; não diga que terminou com algo faltando. Antes, pense se não dá para executar sozinho.
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura resultados "concluídos" que citam pendência de login ou confirmação e pergunta ao Grok Machine uma vez por dia
+- **Pergunta de auditoria:** Algum agente deu a tarefa como concluída nas últimas 24 h deixando algo faltando por depender de login, confirmação ou envio no terminal, em vez de avisar o Gabriel?
+
+## Elementos de Worker: link de compartilhamento, baixar sem pedir e limpar depois
+- **Palavras do Gabriel:** «Toda hora eu falo pros chats dos gerentes baixando coisas dos workers usarem o método de download de compartilhamento, criando um link de compartilhamento e baixando na máquina sem me pedir permissão e depois de usar os elementos, excluir limpando minha máquina (ou a máquina sendo usada em questão), mas eles nunca seguem»
+- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
+- **Lembrete que vai em cada comando:** Elementos de Workers: crie link de compartilhamento, baixe na máquina SEM pedir permissão ao Gabriel e, depois de usar, exclua e limpe a máquina.
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura pedidos de permissão para baixar e pergunta ao Grok Machine, uma vez por dia, se houve download sem limpeza
+- **Pergunta de auditoria:** Algum Gerente baixou elementos de Workers nas últimas 24 h sem usar o link de compartilhamento, pedindo permissão ao Gabriel, ou deixou os arquivos na máquina depois de usar?
+
+
+---
+Atualizar: `a2a orientacao md --saida processo/07_ORIENTACOES_DO_GABRIEL.md`. Cadastrar orientação nova: `a2a orientacao gravar` (exige a frase dele e a origem). O Spider soma o que o Gabriel fala (`painel.orientacao_candidatas` na revisão diária), acrescenta os lembretes em todo comando para os agentes, varre mensagens, comandos, resultados e eventos atrás de desvios e pergunta ao Grok Machine uma vez por dia. Detalhe: `docs/integracoes/spider.md` §12.
 
 </arquivo>
 
@@ -1652,6 +1692,7 @@ Todas levam `summary` (frase do botão). Campos opcionais com `?`.
 | `distilla` | `claude-opus-5-5` | medium | o laço do Distilla; grava como `manager` com `purpose = distilla` |
 - Sem `temperature`/`top_p`, sem `tool_choice` forçado, sem orçamento de pensamento (o `effort` controla). O pensamento fica ligado.
 - **Cache da BASE entre conversas (corrigido em 2026-10-30):** as ferramentas vêm antes do system no prefixo do cache. A lista é sempre a mesma em toda chamada do manager: o catálogo mais `code_execution`, `web_search` e `web_fetch` (`FERRAMENTAS_DO_SERVIDOR`, `src/anexos.ts`). As opções do composer (web, código) viram o bloco `<opcoes_da_mensagem>` no fim da mensagem do usuário. Antes, ligar a web ou mandar um anexo mudava a lista e cada conversa nova regravava a BASE inteira (~190 mil tokens). Mudar o esforço não mexe no cache da BASE (medido).
+- **Núcleo congelado de ferramentas (2026-10-30, noite):** a lista `NUCLEO_DE_FERRAMENTAS` (`src/tools/nucleo.ts`, as 67 de então) vai inteira; toda ferramenta fora dela vai com `defer_loading: true`, e o Vega acha pela busca (`tool_search_tool_regex`, em `FERRAMENTAS_DO_SERVIDOR`). Medido: ferramenta adiada nova ou com a descrição mudada não entra no prefixo do cache; ferramenta normal nova regrava a BASE. Antes disso, cada deploy de outra sessão que criava ferramenta (Manual, Edwin, propostas...) deixava a próxima conversa fria (~US$ 0,90 no Sonnet). Conferido ao vivo: o Sonnet acha uma ferramenta adiada (`edwin_etapa`) numa chamada só. O renovador ignora as adiadas na impressão digital do prefixo.
 - `system` = [BASE com ponto de cache, PAPEL da camada com ponto de cache]; `tools` fixas e na mesma ordem em toda chamada; um terceiro ponto de cache móvel fica no último bloco da última mensagem (3 de no máximo 4). O estado dinâmico (hora, projetos ativos) vai **na mensagem do usuário**, nunca na BASE.
 - BASE (ordem fixa): `CLAUDE.md`, `processo/01–03`, `contexto/MESTRE_CONTEXTO_SINTETICA.md`, contrato 07 (inclui o roteamento e os rituais). Gerada por `npm run base:build`; o build falha se faltarem as seções 5 e 6 do contrato 07.
 - **Guia do banco na BASE:** depois do contrato 07 entra `services/agente/instrucoes/GUIA_DO_BANCO.md` (como ler e preencher o banco pelas ferramentas que o agente tem, convenções, o que ele não pode fazer e a seção "Ainda não existe" para coleções e buckets). O build da BASE falha se faltarem as seções "O que você não pode fazer" e "Ainda não existe". Referência única do banco: `docs/integracoes/supabase-guia-de-uso.md`.
@@ -2467,6 +2508,8 @@ Eventos de `06` (`text_delta`, `tool_call`, `tool_result`, `confirmation_request
 | Supabase (projeto, chaves por nome, Vault, formato de chamada das funções) | `supabase.md` | A2 |
 | **Como preencher e ler o banco** (referência única: tabelas, convenções, coleções, buckets, migrations, erros) | `supabase-guia-de-uso.md` | P2 |
 | API do Claude (agente do chat, cache, teto de custo) | `agente.md` | A4 |
+| Custo da API do Claude: causas de conversa fria, núcleo de ferramentas e o que vai para a VPS | `custo-da-api-e-vps.md` | MET |
+| VPS: 2ª rodada de eficiência e catálogo de softwares para criar ou instalar (com o chat responsável de cada um) | `vps-catalogo-de-softwares.md` | MET |
 | API REST e SSE do painel (`painel-api`) | `painel-api.md` | A3 |
 | Interface web (BFF em Next.js, login, tempo real) | `painel-web.md` | A5 |
 | Ativos visuais do painel (`apps/painel/public/painel/`) | `assets-painel.md` | A6 |
@@ -2486,6 +2529,8 @@ Eventos de `06` (`text_delta`, `tool_call`, `tool_result`, `confirmation_request
 | O Vega, personagem do agente (pacote `@painel/vega`, tabela de reações, adoção por tela) | `painel-vega.md` | B8 |
 | Geração de imagem e vídeo em três faixas (Gemini, GPT, Grok) | `geracao-de-midia.md` | B11 |
 | Peças visuais: ordem GPT → Grok / Antigravity, scripts, catálogo e `PecaNoSvg` | `pecas-visuais.md` | D1c |
+| **Compilado de APIs de mídia** (vídeo, imagem, upscaling, áudio; Higgsfield API, fal, Runway, preços e acesso, 2026-10-30) | `apis-de-midia-compilado.md` | pesquisa Claude Code |
+| **Recraft** (SVG nativo, estilos de marca, vectorize; preços, limites, MCP e skill; encaixe na Distilla) | `recraft.md` | pesquisa Claude Code |
 | Ligação com o repositório de front-end (leitura pelo agente, coleções `componentes` e `conhecimento-frontend`) | `frontend.md` | B12 |
 | O Spider, Especialista de teia, debugging e eficiência (varredura sem IA, consertos por código, teia dos agentes, identidade; candidato) | `spider.md` | MET |
 | O Distilla, subagente de front-end do Vega (repositório fundido em `agentes/distilla`, agente, evento `subagent`, cartão no chat, kits) | `distilla.md` | D3 |
@@ -2728,7 +2773,7 @@ Variáveis lidas por `services/agente` (`src/config.ts`; molde em `services/agen
 | `AGENTE_PORT` | ativa | env do serviço (padrão 8081) | `services/agente` | porta do servidor de chat |
 | `AGENTE_COST_CEILING_USD` | ativa | env do serviço (**padrão 20**) | `services/agente` | teto de custo por conversa, em US$ |
 | `AGENTE_MAX_TOOL_ROUNDS` | ativa | env do serviço (**padrão 40, máximo 60**) | `services/agente` | voltas de ferramenta por mensagem |
-| `AGENTE_CACHE_TTL` | ativa | env do serviço (`5m` ou `1h`; padrão `5m`) | `services/agente` | duração do cache de prompt |
+| `AGENTE_CACHE_TTL` | ativa | env do serviço (`5m` ou `1h`; padrão `1h` desde 31/10) | `services/agente` | duração do cache de prompt |
 | `AGENTE_BASE_FILE` | ativa | env do serviço (padrão `base/BASE.txt`) | `services/agente` | arquivo da BASE cacheável (gerado por `npm run base:build`) |
 | `AGENTE_REPOS_PERMITIDOS` | ativa | env do serviço (**padrão `*`**) | `services/agente` | só escolhe o repositório padrão quando a chamada não diz qual; **não recusa** (quem limita, se houver lista, é a `painel-api` por `PAINEL_REPOS_PERMITIDOS`) |
 | `AGENTE_LOG_LEVEL` | ativa | env do serviço (padrão `info`) | `services/agente` | nível de log |
@@ -3470,6 +3515,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 
 | Pasta | Arquivos | O que é |
 |---|---|---|
+| `.claude/` | 1 |  |
 | `a2a/` | 4 | A2A da Sintetica — o que vamos construir (leitura obrigatória) |
 | `a2a/api-claude/` | 7 | api-claude: camadas de modelos com cache de prompt (protótipo de referência) |
 | `a2a/referencia/` | 6 |  |
@@ -3495,14 +3541,14 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `agentes/frontend/` | 4 | agentes/frontend — ligação do painel com o repositório de front-end |
 | `agentes/geracao/` | 1 | agentes/geracao — geração de imagem e vídeo na A2A (Gemini, GPT e Grok) |
 | `agentes/grokbot/` | 5 | Grok Bot Kit — Sintetica A2A |
-| `agentes/grokbot/cli/` | 38 | CLI a2a — Grok Bot & Agent Interface |
+| `agentes/grokbot/cli/` | 36 | CLI a2a — Grok Bot & Agent Interface |
 | `agentes/grokbot/exemplos/` | 31 | Exemplos de Eventos, Comandos e Chamadas cURL |
 | `agentes/grokbot/frota/` | 8 | `agentes/grokbot/frota/` — frota do Grok (D1) |
 | `agentes/grokbot/rotinas/` | 8 | Rotinas Operacionais do Grok Bot |
 | `agentes/grokbot/scripts/` | 2 | Scripts Operacionais — Grok Bot Kit |
 | `agentes/spider/` | 8 | `agentes/spider/` — o Spider (Especialista: teia, debugging e eficiência) |
 | `apps/painel/` | 9 | apps/painel — Painel Web A2A Sintetica |
-| `apps/painel/app/` | 49 |  |
+| `apps/painel/app/` | 50 |  |
 | `apps/painel/components/` | 1 | `apps/painel/components/` — peças de interface do painel que não são de uma tela só |
 | `apps/painel/components/avisos/` | 3 | `components/avisos/` — avisos do painel inteiro |
 | `apps/painel/components/frota/` | 3 | components/frota — camadas da frota e Manual de Bordo |
@@ -3511,14 +3557,15 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/components/sons/` | 4 | `components/sons/` — som da plataforma |
 | `apps/painel/components/spider/` | 10 | `apps/painel/components/spider/` — o Spider na tela (teia, estação, logo animado) |
 | `apps/painel/components/vega/` | 8 |  |
+| `apps/painel/components/viagem/` | 4 | `components/viagem/` — transição do shell, dobra e HUD |
 | `apps/painel/components/voz/` | 4 | `components/voz/` — a voz do Vega |
 | `apps/painel/features/` | 1 | Features do Painel A2A |
-| `apps/painel/features/agentes/` | 25 | Módulo de Agentes e Contas (`features/agentes`) |
+| `apps/painel/features/agentes/` | 31 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
 | `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
 | `apps/painel/features/clientes/` | 45 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 7 |  |
-| `apps/painel/features/comando/` | 10 | Central de Comando (`features/comando`) |
+| `apps/painel/features/comando/` | 13 | Central de Comando (`features/comando`) |
 | `apps/painel/features/computacao/` | 1 |  |
 | `apps/painel/features/conexoes/` | 12 |  |
 | `apps/painel/features/continuidade/` | 8 |  |
@@ -3527,11 +3574,12 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/execucoes/` | 11 | Módulo de Execuções e Eventos (`features/execucoes`) |
 | `apps/painel/features/inicio/` | 4 | `features/inicio/` — página inicial (Galáxia) |
 | `apps/painel/features/projetos/` | 11 | Módulo de Projetos e Demandas (`features/projetos`) |
+| `apps/painel/features/spider/` | 27 | `features/spider/` — a página do Spider (`/spider`) |
 | `apps/painel/features/tarefas/` | 15 | Módulo de Tarefas e Kanban (`features/tarefas`) |
-| `apps/painel/features/vega/` | 5 |  |
+| `apps/painel/features/vega/` | 3 |  |
 | `apps/painel/features/vms/` | 2 |  |
 | `apps/painel/features/workers/` | 2 |  |
-| `apps/painel/lib/` | 33 | `apps/painel/lib/` — base compartilhada das telas |
+| `apps/painel/lib/` | 38 | `apps/painel/lib/` — base compartilhada das telas |
 | `apps/painel/public/` | 3 | public/ — Ativos Estáticos do Painel |
 | `apps/painel/public/painel/` | 2 | Ativos Visuais do Painel A2A (Sintetica) |
 | `apps/painel/public/painel/agent/` | 13 | Núcleo do Agente (Agent Core) |
@@ -3539,18 +3587,19 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/public/painel/clientes/` | 85 | public/painel/clientes — peças da seção Clientes (branch C2d) |
 | `apps/painel/public/painel/comercial/` | 7 | public/painel/comercial — peças da carta comercial (Clientes → Comercial) |
 | `apps/painel/public/painel/distilla/` | 3 | public/painel/distilla — peças do Distilla (subagente de front-end do Vega) |
-| `apps/painel/public/painel/galaxia/` | 124 | Peças da galáxia da frota (D1, D1b, D1c) |
+| `apps/painel/public/painel/galaxia/` | 142 | Peças da galáxia da frota (D1, D1b, D1c) |
 | `apps/painel/public/painel/icons/` | 26 | Ícones SVG da Interface |
 | `apps/painel/public/painel/illustrations/` | 9 | Ilustrações de Estados Vazios |
 | `apps/painel/public/painel/login/` | 9 | Cena de Entrada (Login) |
 | `apps/painel/public/painel/logos/` | 21 | Logos das ferramentas (frota do Grok, D1) |
 | `apps/painel/public/painel/projetos/` | 13 | Projetos: logos originais para os planetas próprios |
 | `apps/painel/public/painel/som/` | 7 | `public/painel/som/` — trilhas da plataforma |
-| `apps/painel/public/painel/spider/` | 5 | `public/painel/spider/` — peças do Spider |
+| `apps/painel/public/painel/spider/` | 24 | `public/painel/spider/` — peças do Spider |
 | `apps/painel/public/painel/textures/` | 13 | Texturas e Iluminação |
 | `apps/painel/public/painel/vega/` | 61 | public/painel/vega/ — imagens e vídeo de ambiente do Vega |
+| `apps/painel/public/painel/viagem/` | 2 |  |
 | `apps/painel/scripts/` | 2 | `apps/painel/scripts/` |
-| `apps/painel/tests/` | 63 |  |
+| `apps/painel/tests/` | 68 |  |
 | `contexto/` | 10 | Contexto da Sintetica |
 | `contexto/_insumos/` | 1 |  |
 | `contexto/historico/` | 12 |  |
@@ -3562,11 +3611,11 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/` | 1 | docs/ |
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
-| `docs/comercial/` | 10 | docs/comercial/ |
-| `docs/diario/` | 278 | docs/diario/ |
-| `docs/integracoes/` | 31 | docs/integracoes/ |
+| `docs/comercial/` | 11 | docs/comercial/ |
+| `docs/diario/` | 289 | docs/diario/ |
+| `docs/integracoes/` | 35 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 38 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 46 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -3592,15 +3641,16 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/agente/instrucoes/` | 7 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/propostas/` | 22 | services/agente/propostas/ — gerador dos documentos comerciais |
 | `services/agente/scripts/` | 5 | scripts — build e medição |
-| `services/agente/src/` | 39 | src — código do serviço do agente |
+| `services/agente/src/` | 40 | src — código do serviço do agente |
 | `services/agente/test/` | 26 | test — testes do serviço do agente |
 | `services/painel-api/` | 6 | Serviço `painel-api` |
 | `services/painel-api/src/` | 45 |  |
 | `services/painel-api/tests/` | 21 | Testes da `painel-api` |
+| `services/spider/` | 22 | `services/spider/` — o Spider como aplicação (VPS, 24 h) |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 56 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 58 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
-| `supabase/tests/` | 15 | `supabase/tests/` — testes do banco do painel |
+| `supabase/tests/` | 12 | `supabase/tests/` — testes do banco do painel |
 
 Onde começar: `CLAUDE.md` → `processo/00_INDICE.md` → `a2a/00_LEIA_PRIMEIRO.md` → `painel/README.md`. Contratos em `painel/contratos/`; integrações em `docs/integracoes/`; infra e chaves (só nomes) em `docs/ambiente/`.
 

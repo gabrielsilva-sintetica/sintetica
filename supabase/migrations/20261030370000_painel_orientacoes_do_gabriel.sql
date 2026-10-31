@@ -63,20 +63,24 @@ begin
   end if;
   if p ? 'deteccao' and jsonb_typeof(p->'deteccao') <> 'object' then raise exception 'deteccao_invalida: "deteccao" é um objeto' using errcode = '22023'; end if;
   if jsonb_typeof(p->'escopo') = 'array' then select coalesce(array_agg(x), '{}') into v_escopo from jsonb_array_elements_text(p->'escopo') x; end if;
-  insert into painel.orientacoes (slug, titulo, palavras_do_gabriel, origem, lembrete, prevencao, deteccao, pergunta, escopo, ativa)
-  values (v_slug, p->>'titulo', p->>'palavras_do_gabriel', p->>'origem', p->>'lembrete', nullif(p->>'prevencao', ''), coalesce(p->'deteccao', '{}'::jsonb),
-          nullif(p->>'pergunta', ''), coalesce(v_escopo, '{}'), coalesce((p->>'ativa')::boolean, true))
-  on conflict (slug) do update set
-    titulo = coalesce(nullif(p->>'titulo', ''), painel.orientacoes.titulo),
-    palavras_do_gabriel = coalesce(nullif(p->>'palavras_do_gabriel', ''), painel.orientacoes.palavras_do_gabriel),
-    origem = coalesce(nullif(p->>'origem', ''), painel.orientacoes.origem),
-    lembrete = coalesce(nullif(p->>'lembrete', ''), painel.orientacoes.lembrete),
-    prevencao = coalesce(nullif(p->>'prevencao', ''), painel.orientacoes.prevencao),
-    deteccao = coalesce(p->'deteccao', painel.orientacoes.deteccao),
-    pergunta = coalesce(nullif(p->>'pergunta', ''), painel.orientacoes.pergunta),
-    escopo = coalesce(v_escopo, painel.orientacoes.escopo),
-    ativa = coalesce((p->>'ativa')::boolean, painel.orientacoes.ativa),
-    atualizado_em = now();
+  if o.slug is null then
+    insert into painel.orientacoes (slug, titulo, palavras_do_gabriel, origem, lembrete, prevencao, deteccao, pergunta, escopo, ativa)
+    values (v_slug, p->>'titulo', p->>'palavras_do_gabriel', p->>'origem', p->>'lembrete', nullif(p->>'prevencao', ''), coalesce(p->'deteccao', '{}'::jsonb),
+            nullif(p->>'pergunta', ''), coalesce(v_escopo, '{}'), coalesce((p->>'ativa')::boolean, true));
+  else
+    update painel.orientacoes set
+      titulo = coalesce(nullif(p->>'titulo', ''), titulo),
+      palavras_do_gabriel = coalesce(nullif(p->>'palavras_do_gabriel', ''), palavras_do_gabriel),
+      origem = coalesce(nullif(p->>'origem', ''), origem),
+      lembrete = coalesce(nullif(p->>'lembrete', ''), lembrete),
+      prevencao = coalesce(nullif(p->>'prevencao', ''), prevencao),
+      deteccao = coalesce(p->'deteccao', deteccao),
+      pergunta = coalesce(nullif(p->>'pergunta', ''), pergunta),
+      escopo = coalesce(v_escopo, escopo),
+      ativa = coalesce((p->>'ativa')::boolean, ativa),
+      atualizado_em = now()
+     where slug = v_slug;
+  end if;
   return jsonb_build_object('slug', v_slug, 'acao', case when o.slug is null then 'criada' else 'atualizada' end);
 end $fn$;
 revoke all on function painel.orientacao_gravar(jsonb) from public, anon, authenticated;
