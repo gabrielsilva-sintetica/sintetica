@@ -7,7 +7,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, useToast } from '@painel/ui';
-import { AlarmClock, CheckCircle2, Hourglass, ListTodo, MessageSquareText, Radar, UserSearch } from 'lucide-react';
+import { CheckCircle2, Radar } from 'lucide-react';
+import { IconeDaAcao, IconeDaFaixaDoRadar } from './pecas/Icones';
 import { MarcaDoCliente } from './pecas/MarcaDoCliente';
 import { type FaixaDoRadar, diasDeAtraso, diasParado, radarDoCrm, rodarRotina, vegaPesquisarNegocio } from './api';
 import type { NegocioDoCrm } from './types';
@@ -26,28 +27,28 @@ const FAIXAS: {
     id: 'vencidos',
     titulo: 'Próximo passo vencido',
     texto: 'O prazo passou e o passo não andou.',
-    icone: <AlarmClock size={18} aria-hidden="true" />,
+    icone: <IconeDaFaixaDoRadar faixa="vencidos" tamanho={28} />,
     detalhe: (d) => `${diasDeAtraso(d) ?? 0} d de atraso`,
   },
   {
     id: 'parados',
     titulo: 'Parados há 14 dias',
     texto: 'Nenhuma atividade no cliente desde então.',
-    icone: <Hourglass size={18} aria-hidden="true" />,
+    icone: <IconeDaFaixaDoRadar faixa="parados" tamanho={28} />,
     detalhe: (d) => `parado há ${diasParado(d)} d`,
   },
   {
     id: 'tarefas',
     titulo: 'Tarefas vencidas',
     texto: 'Tarefas comerciais com o prazo no passado.',
-    icone: <ListTodo size={18} aria-hidden="true" />,
+    icone: <IconeDaFaixaDoRadar faixa="tarefas" tamanho={28} />,
     detalhe: (d) => `${d.overdue_tasks} ${d.overdue_tasks === 1 ? 'vencida' : 'vencidas'}`,
   },
   {
     id: 'sem_decisor',
     titulo: 'Sem quem decide',
     texto: 'Ninguém confirmado para dizer sim.',
-    icone: <UserSearch size={18} aria-hidden="true" />,
+    icone: <IconeDaFaixaDoRadar faixa="sem_decisor" tamanho={28} />,
     detalhe: (d) => d.title,
   },
 ];
@@ -141,7 +142,7 @@ export function RadarDoCrm({ deals, aoAbrir }: { deals: NegocioDoCrm[]; aoAbrir:
                     size="sm"
                     variant="secondary"
                     className={styles.radarAcao}
-                    icon={f.id === 'sem_decisor' ? <UserSearch size={13} /> : <MessageSquareText size={13} />}
+                    icon={<IconeDaAcao acao={f.id === 'sem_decisor' ? 'decisor' : 'follow_up'} tamanho={16} />}
                     loading={rodando === f.id}
                     onClick={() => void agir(f.id)}
                   >

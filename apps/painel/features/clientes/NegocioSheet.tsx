@@ -8,12 +8,12 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button, Seletor, Sheet, useToast } from '@painel/ui';
-import { ArrowUpRight, FileSignature, FolderOpen, MapPin, MessageSquareText, Presentation, Save, Scale, Telescope, UserSearch } from 'lucide-react';
+import { ArrowUpRight, FolderOpen, MapPin, Save } from 'lucide-react';
 import { Atividades } from './Atividades';
 import { AreaDaProposta } from './proposta/AreaDaProposta';
 import { Markdown } from './Markdown';
 import { CLASSE_DA_TEMPERATURA } from './Selos';
-import { IconeDaTemperatura } from './pecas/Icones';
+import { IconeDaAcao, IconeDaTemperatura } from './pecas/Icones';
 import { MarcaDoCliente } from './pecas/MarcaDoCliente';
 import {
   dataCurta,
@@ -36,12 +36,12 @@ import { mensagemDeErro } from '../../lib/http';
 import styles from './clientes.module.css';
 
 const ICONE_DA_ACAO: Record<AcaoDoVega, React.ReactNode> = {
-  pesquisa: <Telescope size={16} aria-hidden="true" />,
-  follow_up: <MessageSquareText size={16} aria-hidden="true" />,
-  reuniao: <Presentation size={16} aria-hidden="true" />,
-  proposta: <FileSignature size={16} aria-hidden="true" />,
-  referencia: <Scale size={16} aria-hidden="true" />,
-  decisor: <UserSearch size={16} aria-hidden="true" />,
+  pesquisa: <IconeDaAcao acao="pesquisa" tamanho={28} />,
+  follow_up: <IconeDaAcao acao="follow_up" tamanho={28} />,
+  reuniao: <IconeDaAcao acao="reuniao" tamanho={28} />,
+  proposta: <IconeDaAcao acao="proposta" tamanho={28} />,
+  referencia: <IconeDaAcao acao="referencia" tamanho={28} />,
+  decisor: <IconeDaAcao acao="decisor" tamanho={28} />,
 };
 
 interface Rascunho {

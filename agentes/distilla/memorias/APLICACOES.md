@@ -65,6 +65,7 @@
 | Catraca de mensagens na CI (palavras proibidas na copy) | K2CON `scripts/qa/catraca-mensagens` | copy sem "inválido/ilegal" |
 | Troca de página com `@view-transition` (150 ms, só com movimento permitido) | K2CON `tema.css` | transição barata e acessível |
 | Fluxo GPT → Grok → Antigravity com scripts | painel: `docs/integracoes/pecas-visuais.md`, `scripts/pecas/` | peças de alto nível com loop e alfa de verdade |
+| Ícones-ilustração 512 px RGBA com vidro fumê e halo neon (`IconeDaAcao`, `IconeDaFaixaDoRadar`) | painel: `apps/painel/features/clientes/pecas/Icones.tsx`, `public/clientes/acoes/*.webp`, `assets-src/clientes/acoes-vega-e-radar.json` (memória `2026-10-31--antigravity--clientes-acoes-arte.md`) | substituir ícones genéricos de ações de IA e faixas de alerta por peças geométrico-vítreas na paleta de `packages/ui`, separando interior vítreo (`#111114`, `alpha=235`) do halo neon desmultiplicado |
 
 ## 6. Tempo de referência (para planejar)
 - Rodada de polimento com uma lente: **30 a 60 min** (K2CON), **10 a 25 min** num site já no ar.
