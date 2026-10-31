@@ -82,9 +82,9 @@
   "descricao": "Peças 4K coesas por ladrilho com Wan 2.2 no Colab, Oficina GPT, Gemini, Grok e Antigravity; upscaling e alfa.",
   "execucao": {
    "id": "a6bd0aa1-d4c3-5977-bf09-0421ced84c0a",
-   "resumo": "93 peças na linha (26 publicadas, 19 substituídas, 48 em vista/detalhe): seções com o dado real do projeto, ações, camadas, aranhas e estação do Spider, catálogo por ESRGAN. Oficina GPT ~1 imagem/min.",
+   "resumo": "4 seções prioritárias publicadas e conferidas em 1440; fila da Oficina reordenada (seções primeiro, 73 ladrilhos de prioridade 3 para o fim); paralelismo da Oficina pedido ao chat dela.",
    "branch": "claude/gvi-fabrica-de-pecas-d8b06c",
-   "versao": 4
+   "versao": 5
   }
  },
  {
@@ -130,8 +130,8 @@
   "estado": "busy",
   "descricao": "ChatGPT web da VPS (agente gpt da fila vps_pedidos): vistas gerais das estações e detalhe de cada ladrilho a partir do recorte da vista.",
   "execucao": {
-   "resumo": "Oficina GPT: ~1 imagem por minuto; vistas e ladrilhos de detalhe das 48 peças restantes.",
-   "versao": 2
+   "resumo": "Oficina GPT: 119 pedidos na fila (~1 imagem/min); seções, ações, camadas e aranhas na frente.",
+   "versao": 3
   }
  },
  {
