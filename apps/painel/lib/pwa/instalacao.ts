@@ -5,16 +5,19 @@
 // sempre antes de o cartão aparecer. O ouvinte do layout raiz guarda o evento aqui e o cartão lê depois
 // (useSyncExternalStore). Nunca chamamos preventDefault(): a oferta nativa do Chrome continua aparecendo.
 
+import { dentroDoApp } from '../app/android';
+
 export interface EventoDeInstalacao extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-/** installed: já roda como app · prompt: dá para abrir a instalação nativa · ios: passo a passo do Safari · manual: menu do navegador. */
-export type CaminhoDeInstalacao = 'installed' | 'prompt' | 'ios' | 'manual';
+/** installed: já roda como app · apk: Android com APK publicado (caminho principal) · prompt: dá para abrir a instalação nativa · ios: passo a passo do Safari · manual: menu do navegador. */
+export type CaminhoDeInstalacao = 'installed' | 'apk' | 'prompt' | 'ios' | 'manual';
 
-export function caminhoDeInstalacao(s: { instalado: boolean; temEvento: boolean; ios: boolean }): CaminhoDeInstalacao {
+export function caminhoDeInstalacao(s: { instalado: boolean; temEvento: boolean; ios: boolean; apk?: boolean }): CaminhoDeInstalacao {
   if (s.instalado) return 'installed';
+  if (s.apk) return 'apk';
   if (s.temEvento) return 'prompt';
   if (s.ios) return 'ios';
   return 'manual';
@@ -63,6 +66,7 @@ export function eventoGuardado(): EventoDeInstalacao | null {
 export function rodandoComoApp(): boolean {
   if (instaladoNestaSessao) return true;
   if (typeof window === 'undefined') return false;
+  if (dentroDoApp()) return true; // dentro do APK ou do app de desktop: não oferece instalar
   const standalone = window.matchMedia?.('(display-mode: standalone)').matches ?? false;
   return standalone || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }

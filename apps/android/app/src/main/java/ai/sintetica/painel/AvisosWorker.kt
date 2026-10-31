@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit
  */
 class AvisosWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
+        runCatching { Atualizador.verificar(applicationContext) } // APK novo, mesmo sem sessão
         val cookie = CookieManager.getInstance().getCookie(BuildConfig.URL_DO_PAINEL) ?: return Result.success() // sem sessão
         val texto = runCatching { buscar(cookie) }.getOrNull() ?: return Result.retry()
         val prefs = applicationContext.getSharedPreferences("avisos", Context.MODE_PRIVATE)

@@ -255,6 +255,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         web?.onResume()
         web?.resumeTimers()
+        Thread { runCatching { Atualizador.verificar(applicationContext) } }.start()
     }
 
     override fun onPause() {

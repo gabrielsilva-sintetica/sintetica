@@ -48,4 +48,24 @@ object Avisos {
             .build()
         NotificationManagerCompat.from(ctx).notify((titulo + corpo).hashCode(), n)
     }
+
+    /** Notificação que abre uma tela do sistema (atualização do app). */
+    fun mostrarComIntent(ctx: Context, titulo: String, corpo: String, abrir: Intent) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        criarCanal(ctx)
+        val toque = PendingIntent.getActivity(
+            ctx, 7001, abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = NotificationCompat.Builder(ctx, CANAL)
+            .setSmallIcon(R.drawable.ic_notificacao)
+            .setContentTitle(titulo)
+            .setContentText(corpo)
+            .setColor(0xFFB05CFF.toInt())
+            .setAutoCancel(true)
+            .setContentIntent(toque)
+            .build()
+        NotificationManagerCompat.from(ctx).notify(7001, n)
+    }
 }

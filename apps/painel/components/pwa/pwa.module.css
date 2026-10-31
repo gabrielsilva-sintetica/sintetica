@@ -113,6 +113,8 @@
 }
 .acoesDoDialogo {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: flex-end;
   margin-top: var(--pad-md);
 }

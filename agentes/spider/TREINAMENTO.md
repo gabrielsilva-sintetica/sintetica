@@ -86,3 +86,21 @@ Uma vez por dia (timer `estudo-spider` na VPS, 23:30 Brasília) o executor da VP
 | `/tmp/runlocal.log` e o contêiner do `run_local.sh` misturam sessões | nomes fixos | `NAME=` e `PORT=` próprios, log na pasta da sessão |
 | `$$` dentro de comando por SSH vira o PID | expansão do shell remoto | aspas simples no SQL ou arquivo `.sql` |
 | `git checkout --detach FETCH_HEAD` em worktree falha | o FETCH_HEAD é do repositório principal | `git rev-parse FETCH_HEAD` e checkout do SHA |
+
+## 5. Builds de apps e executáveis: a VPS compila, o Spider vigia a carga (pedido do Gabriel, 31/10/2026)
+O Gabriel pediu que gerar aplicativos e executáveis (APK, instalador do Windows) fique na VPS, para não sobrecarregar a máquina local nem as demais, e que o Spider acompanhe a eficiência disso para as máquinas nunca estourarem, delegando cada tarefa para onde ela cabe (VPS e, onde ajudar, VMs do Colab).
+
+| Tarefa | Onde roda | Como | Medido |
+|---|---|---|---|
+| APK Android | VPS (KVM 8: 8 vCPU, 31 GB) | `scripts/android/vps-publicar.sh` pelo timer `android-apk` (30 min); só refaz se `apps/android` mudou; `Nice=15`, `CPUQuota=400%`, `MemoryMax=6G`; publica na `main` | primeira compilação na VPS ~3 min; APK idêntico ao do Windows (mesmos bytes) |
+| Executável do Windows | VPS ou VM do Colab quando o empacotador rodar em Linux/Wine; o que exigir Windows de verdade fica na máquina do Gabriel | ver `docs/integracoes/app-desktop-e-mobile.md` (chat App Windows) | a definir pelo chat Windows |
+| Emulador/teste visual do app | máquina local (a VPS não expõe `/dev/kvm` ao usuário) | `painel_pixel` (Android 35, WHPX) | ocupou a máquina local a ponto de o emulador reclamar "system isn't responding" |
+| Jobs pesados e longos sem dependência de GPU (render, lotes de peças, testes) | VMs do Colab ligadas pelo painel (`painel-vms-e-workers.md`) | fila `vps_pedidos` ou Worker do Colab | — |
+
+**O que observar (sem criar trava, só decidir onde a tarefa cabe):**
+1. Carga da VPS (`uptime`, `systemctl status android-apk.service`): se o build coincide com `executor-vps` em 3 vagas ou com a API sob carga, empurrar o build para depois (o timer é de 30 min e a unidade é `Nice=15`) ou para uma VM do Colab.
+2. Tempo do build (`journalctl -u android-apk`): se passar de ~10 min ou a memória encostar em 6 GB, registrar aqui e dividir (Gradle com `--no-daemon` já é o padrão).
+3. Falha de build repetida (assinatura, SDK, licença): abrir achado "Spider: android-apk"; causa mais provável é `~/.sintetica/android/keystore.properties` ausente ou SDK desatualizado em `~/android-sdk`.
+4. APK publicado diverge do código (campo `commit` de `android.json` atrás da `main` em `apps/android`): o timer não rodou; ver o timer.
+
+Falhas desta execução (para o catálogo): `sdkmanager --licenses` com `yes |` pelo PowerShell não aceita (a entrada some): usar redirecionamento de arquivo (`< yes.txt`) ou o Bash; `adb install` no emulador dá `INSTALL_FAILED_VERIFICATION_FAILURE` até `settings put global package_verifier_enable 0`; `adb exec-out screencap` pelo PowerShell corrompe o PNG (usar Bash); `ComponentActivity.onRequestPermissionsResult` pede `Array<String>`, não `Array<out String>`.

@@ -28,6 +28,7 @@
     "contracts:test": "npm run test -w packages/contracts",
     "rust:test": "cargo test --workspace",
     "rust:lint": "cargo clippy --workspace --all-targets -- -D warnings && cargo fmt --all --check",
-    "distilla:kit": "node agentes/distilla/toolkits/bin/distilla-kit.mjs"
+    "distilla:kit": "node agentes/distilla/toolkits/bin/distilla-kit.mjs",
+    "android:apk": "bash scripts/android/build-apk.sh"
   }
 }
