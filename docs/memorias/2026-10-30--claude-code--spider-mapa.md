@@ -17,3 +17,6 @@
 
 ## 5. Como continuar
 Conferir `/spider?v=N` depois de cada deploy (o service worker guarda página); ajustar tamanhos pelo uso; VPS (`srv2113244` já roda o Spider) segue como no `spider-vps`. Ligações: [[2026-10-30--claude-code--spider-vps]], [[2026-10-30--claude-code--spider-arte]].
+
+## 6. Rodada 2 (madrugada de 31/10)
+Sem texto por padrão (foco por mouse, clique ou aproximação, com painel e rádio); arte com alfa de verdade (`scripts/pecas/mapa_spider.py`); teia de fundo em vetor (`teia-vetorial.ts`, SVG por `scripts/pecas/teia_vetor.mjs`); frota 2,7× mais aberta; zoom 0,025× a 14×; núcleos de processo; controles retráteis (`Retratil.tsx`); `/spider?foco=<slug>`; 'Ver na galáxia'. Defeito corrigido: iterador das aranhas consumido uma vez. Pendente: VPS sem acesso; áudio do rádio ao aproximar não conferido ao vivo. Chat da galáxia: local_985a7e4e-b713-415b-8fc3-eb9851859da5.
