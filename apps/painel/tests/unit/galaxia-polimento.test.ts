@@ -199,6 +199,15 @@ describe('superfície do planeta', () => {
     expect(m.get('g0')!.tamanho).toBeGreaterThan(m.get('w1')!.tamanho);
   });
 
+  it('nuvens: entram com a superfície inteira e somem antes do close-up', async () => {
+    const { opacidadeDasNuvens, NUVENS, SUPERFICIE_ATE } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const { existsSync } = await import('node:fs');
+    expect(opacidadeDasNuvens(SUPERFICIE_ATE)).toBe(0);
+    expect(opacidadeDasNuvens(1200)).toBeCloseTo(NUVENS.forca);
+    expect(opacidadeDasNuvens(NUVENS.sai[1])).toBe(0);
+    expect(existsSync('public/painel/galaxia/perto/nuvens.webm')).toBe(true);
+  });
+
   it('zoom máximo: a versão hd entra de perto e as camadas em ladrilho só cobrem o círculo', async () => {
     const m = await import('../../features/agentes/frota/SuperficieDoPlaneta');
     expect(m.arquivoDaSuperficie('k2con', m.SUPERFICIE_HD - 1)).toBe('/painel/galaxia/superficie-k2con.webp');

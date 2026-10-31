@@ -6,7 +6,7 @@
 // Imagens do Gemini Pro em 2048 px (prompt PromptLens em assets-src/galaxia/superficies.json), em public/painel/galaxia/.
 import React, { useContext, useId } from 'react';
 import { hash, type Planeta } from './galaxia';
-import { NivelDeDetalheContexto } from '../../../components/pecas/PecaVisual';
+import { NivelDeDetalheContexto, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import estilos from './galaxia.module.css';
 
 /** Quantas texturas de superfície existem (superficie-1..N.webp). */
@@ -91,6 +91,15 @@ export function pousosNaSuperficie(
   );
 }
 
+/** Nuvens finas sobre a superfície (loop do Wan 2.2, ida e volta, alfa por brilho: perto/nuvens.webm): entram com a
+ *  superfície inteira e somem quando o close-up começa, como se a câmera descesse através delas. Só no planeta sob o centro. */
+export const NUVENS = { entra: [SUPERFICIE_ATE, 900], sai: [1800, 2600], forca: 0.5 } as const;
+export const opacidadeDasNuvens = (diametro: number) => {
+  const entra = (diametro - NUVENS.entra[0]) / (NUVENS.entra[1] - NUVENS.entra[0]);
+  const sai = 1 - (diametro - NUVENS.sai[0]) / (NUVENS.sai[1] - NUVENS.sai[0]);
+  return NUVENS.forca * Math.max(0, Math.min(1, entra, sai));
+};
+
 /** Arquivo da textura para um diâmetro de tela: a de 1536 px ou, de perto, a de 2048 px. */
 export const arquivoDaSuperficie = (chave: string, diametro: number) =>
   `/painel/galaxia/${diametro >= SUPERFICIE_HD ? 'hd/' : ''}superficie-${texturaDoPlaneta(chave)}.webp`;
@@ -123,6 +132,7 @@ export function SuperficieDoPlaneta({
   const id = useId().replace(/:/g, '');
   const raio = (p.tamanho / 2) * 0.97;
   const luz = centroDaLuz(p, sol);
+  const reduzido = useMovimentoReduzidoDoNavegador();
   const diametro = p.tamanho * pxPorUnidade;
   const aparece = opacidadeDaSuperficie(diametro);
   // sem close-up próprio, a camada de perto repete a textura em overlay, mais fraca (relevo, não paisagem nova)
@@ -169,6 +179,11 @@ export function SuperficieDoPlaneta({
             );
           })}
         </g>
+        {detalhe && !reduzido && opacidadeDasNuvens(diametro) > 0 ? (
+          <foreignObject x={-raio} y={-raio} width={raio * 2} height={raio * 2} style={{ opacity: opacidadeDasNuvens(diametro) }}>
+            <video className={estilos.nuvens} src="/painel/galaxia/perto/nuvens.webm" autoPlay muted loop playsInline aria-hidden="true" />
+          </foreignObject>
+        ) : null}
         <circle r={raio} fill={`url(#luz-${id})`} />
       </g>
       <circle r={raio} fill={`url(#ar-${id})`} />
