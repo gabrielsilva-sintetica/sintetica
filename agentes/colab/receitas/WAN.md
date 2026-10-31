@@ -16,7 +16,7 @@ MSYS_NO_PATHCONV=1 wsl -e bash -l /mnt/c/dev/Sintetica/agentes/colab/a2a-colab.s
 MSYS_NO_PATHCONV=1 wsl -e bash -l /mnt/c/dev/Sintetica/agentes/colab/a2a-colab.sh parar <sessao>
 ```
 4. Peso no Drive, não no Git: `python scripts/pecas/drive_subir.py pecas-videos/wan <arquivo.mp4>` (pasta dentro da raiz do Drive do painel).
-5. Fechar o loop e tirar o fundo: ping-pong (abaixo) e `bash scripts/pecas/alfa.sh <loop.mp4> <peca>-loop.webm 384`.
+5. Fechar o loop e tirar o fundo: ping-pong (abaixo), máscara do corpo no mesmo enquadramento da original (`python scripts/pecas/corpo_mascara.py <original> <peca>-corpo.png 704`) e `bash scripts/pecas/alfa.sh <loop.mp4> <peca>-loop.webm 704 - <peca>-corpo.png`. Sem a máscara o metal escuro fica translúcido.
 ```bash
 ffmpeg -i in.mp4 -filter_complex "[0:v]split[a][b];[b]reverse,trim=start_frame=1:end_frame=47,setpts=PTS-STARTPTS[r];[a][r]concat=n=2:v=1[v]" -map "[v]" -an -c:v libx264 -crf 16 -pix_fmt yuv420p pingpong.mp4
 ```
@@ -30,6 +30,7 @@ ffmpeg -i in.mp4 -filter_complex "[0:v]split[a][b];[b]reverse,trim=start_frame=1
 | fundição | i2v **fp16**, último = primeiro | 480x480 | 49 (2 s) | 25 | **223 s** | 12,54 GiB |
 | fundição | i2v fp16, sem último quadro | 480x480 | 49 (2 s) | 25 | 229 s | 12,54 GiB |
 | nuvens (pedido da Galáxia) | t2v fp16 | 512x512 | 73 (3 s) | 25 | 369 s | 10,28 GiB |
+| estações GVI k2con-parcerias e iocus-webapp (job `assets-src/gvi/wan-gvi.job.json`) | i2v fp16, último = primeiro | **704x704** | 73 (3 s → 6 s em ping-pong) | 25 | 744 s e 751 s | 13,74 GiB |
 
 - **Use fp16 na T4** (ela não tem bf16 nativo): 4x mais rápido, mesma qualidade visual. O bf16 fica para GPU L4/A100.
 - Qualidade: estrutura fixa, cadinho pulsando, fundo preto limpo nas três versões da fundição. No fp16 aparecem faíscas verde-água no braço da esquerda no fim (cor fora da paleta). As nuvens por texto ficaram finas e lavanda, mas **apagam ao longo do clipe** em vez de correr de modo uniforme: para textura em movimento contínuo, prefira i2v a partir de uma imagem de nuvem.
