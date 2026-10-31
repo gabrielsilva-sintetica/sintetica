@@ -25,6 +25,16 @@
   box-shadow: 0 24px 60px -20px var(--accent-a40), inset 0 1px 0 rgba(192, 132, 252, 0.25);
   animation: pwa-sobe var(--dur, 420ms) var(--easing-fluid, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
+/* No computador não há barra inferior: o cartão desce e fica à direita, sem cobrir o conteúdo. */
+@media (min-width: 900px) {
+  .noComputador {
+    left: auto;
+    right: 24px;
+    bottom: 24px;
+    width: 460px;
+    margin: 0;
+  }
+}
 .icone {
   grid-area: icone;
   width: 48px;
