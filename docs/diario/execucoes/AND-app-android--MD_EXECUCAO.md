@@ -74,3 +74,10 @@ Divergências pequenas (fatos, nenhuma regra nova):
 Comando para quem tem a VPS: `journalctl -u android-apk --no-pager -n 80; systemctl show android-apk -p Result,ExecMainStatus`.
 
 Sem conferir: instalação do APK e execução dos links em aparelho/emulador; log real do serviço. Nenhum teste automatizado rodado (só leitura; nenhum código alterado).
+
+## 31/10/2026: item 2 da VPS feito (`vps/android-teste-links`)
+- `Links.kt`: a montagem da URL saiu para `Links.montar(base, host, segmentos, query)` (pura, `internal`); `paraUrl(Uri)` só a chama. Comportamento igual. Sem Robolectric: nenhuma dependência pesada, só `junit:junit:4.13.2`.
+- Novo `app/src/test/java/ai/sintetica/painel/LinksTest.kt`: 11 casos da tabela §4 (foco, spider, galaxia, rota/abrir com e sem query, slug válido/inválido/120/121, host desconhecido).
+- `sh ./gradlew testReleaseUnitTest` (JDK 17, SDK em `~/android-sdk`, `local.properties` local fora do Git): BUILD SUCCESSFUL em 31 s, todos passaram. O `gradlew` está sem bit de execução no repositório (rodar com `sh`).
+- Sem conferir: `paraUrl(Uri)` em si (precisa de Android/Robolectric), instalação no emulador (item 1).
+
