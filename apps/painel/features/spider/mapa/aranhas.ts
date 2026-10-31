@@ -442,8 +442,8 @@ export function passoDaAranha(a: Aranha, m: Mundo, d: DadosDasAranhas, dt: numbe
         const t = a.alvo?.tipo === 'tarefa' ? m.tarefas.get(a.alvo.id) : null;
         a.espera = a.caso ? Infinity : a.motivo ? 6 : t ? (t.status === 'running' ? 7 + (100 - t.progresso) / 14 : 3) : a.mestre ? 5 : 3;
         a.obra = pontoDoAlvoNoMundo(m, a.alvo);
-        if (a.caso && a.acao) a.fazendo = `${VERBO_DA_ACAO[a.acao]}: ${curto(a.caso.detalhe || a.caso.check, 60)}`;
         a.fazendo = t ? (t.status === 'running' ? `trabalhando em "${curto(t.titulo, 44)}" (${t.progresso}%)` : `conferindo "${curto(t.titulo, 44)}"`) : a.mestre ? 'consertando o fio' : 'trabalhando';
+        if (a.caso && a.acao) a.fazendo = `${VERBO_DA_ACAO[a.acao]}: ${curto(a.caso.detalhe || a.caso.check, 60)}`;
       }
     }
   } else if (a.estado === 'trabalhando') {

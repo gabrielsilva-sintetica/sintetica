@@ -26,7 +26,7 @@ const CHECKS: Record<Exclude<ModuloDoSpider, 'ciclo'>, RegExp> = {
   auditor: /^(cache_baixo|custo_|base_defasada|prompt_)/,
   conserto: /^spider_proposta_de_conserto/,
   capacidade: /^capacidade_/,
-  caca: /^(caca_|teste_|testes_|lint)/,
+  caca: /^(bug_|caca_|teste_|testes_|lint)/,
   ronda: /^(comandos_falhando|erro_repetido|execucoes_|fluxo_sequencial|latencia_alta|limite_de_conta|log_ausente|pedido_repetido|regra_sem_origem|spider_sem_logs)/,
 };
 
@@ -62,6 +62,8 @@ export interface Conhecidos {
 
 /** Checks que falam da máquina, dos serviços ou dos worktrees da Sintetica: moram na sede. */
 const DA_SEDE = /^(maquina_|servico_|checagem_quebrou|ritual_|spider_sem_logs)/;
+/** Nome de máquina (a VPS da Hostinger é `srv<número>`; VMs e a própria VPS). */
+const MAQUINA = /^(srv\d+|vps|vm)([-.\w]*)$/i;
 
 /**
  * O corpo do alvo do caso. O texto vem em vários formatos (`<slug>`, `<slug>:<algo>`, `<host>:<worktree>`, `<projeto>/<seção>`,
@@ -71,14 +73,16 @@ const DA_SEDE = /^(maquina_|servico_|checagem_quebrou|ritual_|spider_sem_logs)/;
 export function alvoDoCaso(c: Pick<CasoDoSpider, 'alvo' | 'check'>, k: Conhecidos): AlvoDoCaso {
   const bruto = (c.alvo ?? '').trim();
   const pedacos = bruto.split(/[:|#\s]/).filter(Boolean);
-  for (const p of [bruto, ...pedacos]) if (k.agentes.has(p)) return { tipo: 'agente', slug: p };
+  // o alvo às vezes vem pelo nome de exibição ("Grok Machine"): vira slug para bater com o agente
+  const comoSlug = bruto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  for (const p of [bruto, comoSlug, ...pedacos]) if (k.agentes.has(p)) return { tipo: 'agente', slug: p };
   for (const p of [bruto, ...pedacos]) {
     const [proj, secao] = p.split('/');
     if (proj && k.projetos.has(proj)) return { tipo: 'projeto', slug: proj, secao: secao ?? null };
   }
   const baixo = bruto.toLowerCase();
   for (const s of k.servicos) if (baixo === s || baixo.startsWith(`${s}:`) || baixo.startsWith(`${s}-`) || baixo.includes(`/${s}`)) return { tipo: 'servico', id: s };
-  if (DA_SEDE.test(c.check) || (bruto.includes(':') && !bruto.startsWith('services/'))) return { tipo: 'sede' };
+  if (DA_SEDE.test(c.check) || MAQUINA.test(bruto) || (bruto.includes(':') && !bruto.startsWith('services/'))) return { tipo: 'sede' };
   return { tipo: 'vega' };
 }
 
@@ -102,8 +106,8 @@ export interface AranhaDoCaso {
   porque: string;
 }
 
-/** Até quantas aranhas de caso saem ao mesmo tempo (as mais graves; as outras ficam contadas na estação). */
-export const MAX_FORA = 12;
+/** Até quantas aranhas de caso saem ao mesmo tempo (as mais graves; as outras ficam contadas na estação). Medida de desenho. */
+export const MAX_FORA = 32;
 const PESO_DA_GRAVIDADE: Record<GravidadeDoCaso, number> = { alerta: 0, aviso: 1, info: 2 };
 
 export interface Tripulacao {

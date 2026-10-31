@@ -12,14 +12,14 @@
 .fioDaRonda {
   fill: none;
   stroke: #eaf3ff;
-  stroke-width: 1.1px;
+  stroke-width: 0.9px;
   stroke-linecap: round;
-  opacity: 0.85;
+  opacity: 0.62;
 }
 .fioBrilho {
   fill: none;
-  stroke: rgba(174, 185, 202, 0.28);
-  stroke-width: 4px;
+  stroke: rgba(174, 185, 202, 0.12);
+  stroke-width: 3px;
   stroke-linecap: round;
 }
 .daCaso[data-gravidade='alerta'] .fio {
@@ -50,9 +50,20 @@
 
 /* a aranha */
 .perna {
-  stroke-width: 0.075;
   transform-box: view-box;
-  transform-origin: 0 0;
+}
+.osso {
+  fill: none;
+  stroke: #aeb9ca;
+  stroke-width: 0.036;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 0.02px #000);
+}
+.junta {
+  fill: #eaf3ff;
+  stroke: #5d6777;
+  stroke-width: 0.01;
 }
 .pernas[data-pose='andando'] .perna {
   animation: passo 0.42s ease-in-out infinite alternate;
@@ -107,12 +118,12 @@
 /* a ação no corpo */
 .luz {
   fill: var(--cor);
-  opacity: 0.16;
+  opacity: 0.1;
   animation: luz 2.4s ease-in-out infinite;
 }
 @keyframes luz {
   50% {
-    opacity: 0.3;
+    opacity: 0.2;
   }
 }
 .varredura {
@@ -217,6 +228,103 @@
   .casulo,
   .arco,
   .faisca {
+    animation: none;
+  }
+}
+
+/* ---- a interação no corpo (aranhas-gestos.ts) ---- */
+.lente {
+  fill: var(--cor);
+  opacity: 0.16;
+}
+.varreduraNaLente {
+  fill: none;
+  stroke: var(--cor);
+  stroke-width: 1.6px;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 2px var(--cor));
+}
+/* a costura: quente (âmbar, brilhando) enquanto o maçarico passa, esfriando para o aço (--frio de 0 a 1) */
+.costura {
+  fill: none;
+  stroke: color-mix(in srgb, #ffcf70 calc((1 - var(--frio)) * 100%), #aeb9ca);
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 calc((1 - var(--frio)) * 4px) #ffcf70);
+}
+.feixeDoMacarico {
+  stroke: #fff7e0;
+  stroke-width: 1.6px;
+  filter: drop-shadow(0 0 3px #ffcf70);
+  animation: nucleo 0.12s steps(2) infinite;
+}
+.fioTecido {
+  fill: none;
+  stroke: #eaf3ff;
+  stroke-width: 0.9px;
+  opacity: 0.7;
+  stroke-dasharray: 5 2;
+}
+.bicho {
+  animation: treme 0.18s steps(2) infinite;
+}
+@keyframes treme {
+  50% {
+    transform: translate(0.6px, -0.4px);
+  }
+}
+.perninha {
+  stroke: #f87171;
+  stroke-width: 1px;
+}
+.casuloFio {
+  fill: rgba(234, 243, 255, 0.08);
+  stroke: #eaf3ff;
+  stroke-width: 0.8px;
+}
+
+/* ---- o equipamento de cada programa ---- */
+.antena {
+  animation: antena 3s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes antena {
+  50% {
+    transform: rotate(25deg);
+  }
+}
+.presa {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.equipamento[data-pose='capturar'] .presa {
+  animation: morde 0.35s ease-in-out infinite alternate;
+}
+.equipamento[data-pose='capturar'] .presaDireita {
+  animation-direction: alternate-reverse;
+}
+@keyframes morde {
+  to {
+    transform: rotate(18deg);
+  }
+}
+.chama {
+  filter: drop-shadow(0 0 0.05px #ffcf70);
+  animation: nucleo 0.1s steps(2) infinite;
+}
+.anelDoCiclo {
+  animation: gira 6s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .feixeDoMacarico,
+  .bicho,
+  .antena,
+  .presa,
+  .chama,
+  .anelDoCiclo {
     animation: none;
   }
 }
