@@ -22,7 +22,7 @@ git -C "$R" fetch -q origin main
 [ -d "$WT" ] || git -C "$R" worktree add -q "$WT" -b feat/admin-nfc origin/main
 [ -d "$WT/admin/node_modules" ] || (cd "$WT/admin" && npm ci --no-audit --no-fund --ignore-scripts > "$L/npm.log" 2>&1)
 cd "$WT"
-if [ -s "$L/nfc.sid" ] && [ -s "$L/nfc.jsonl" ]; then log "chat nfc retoma"; roda x "Continue de onde parou, seguindo o mesmo brief até a entrega completa."; else uuidgen > "$L/nfc.sid"; log "chat nfc inicia, sessão $(cat "$L/nfc.sid")"; roda; fi
+if [ -s "$L/nfc.sid" ] && [ -s "$L/nfc.jsonl" ]; then log "chat nfc retoma com o adendo (seção 9)"; roda x "Novo pedido do Gabriel: releia a seção 9 (Adendo: pesquisa funda e melhorar o máximo possível) de $E/briefs/nfc.md e aplique-a ao que já fez e ao que falta, sem parar. Depois continue o brief até a entrega completa."; else uuidgen > "$L/nfc.sid"; log "chat nfc inicia, sessão $(cat "$L/nfc.sid")"; roda; fi
 t=0
 while :; do
   st=$(estado nfc); [ "$st" = "success" ] && break
