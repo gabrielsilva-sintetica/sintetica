@@ -51,7 +51,13 @@ export type SomDaPlataforma =
   | 'spiderTece' // fio sendo puxado: arpejo curto e suave descendo
   | 'spiderConserta' // solda: rajada de bipes agudos e ruído curto
   | 'spiderAlerta' // dois pings graves com cauda
-  | 'spiderPairar'; // servo baixo e tique de vidro ao passar num nó
+  | 'spiderPairar' // servo baixo e tique de vidro ao passar num nó
+  // mapa do Spider: zoom, rádio entre as aranhas e escolha de um corpo
+  | 'spiderZoomEntra' // servo subindo: a câmera se aproxima
+  | 'spiderZoomSai' // servo descendo: a câmera se afasta
+  | 'spiderRadio' // chiado de rádio e bipe de abertura: uma aranha chamou outra
+  | 'spiderRadioFim' // bipe de fecho do rádio (roger)
+  | 'spiderEscolher'; // tique de vidro agudo e pouso grave: um corpo foi escolhido no mapa
 
 const CHAVE = 'sintetica:sons';
 const CHAVE_DO_VOLUME = 'sintetica:sons:volume';
@@ -424,6 +430,32 @@ export function compor(ctx: AudioContext, som: SomDaPlataforma): void {
     case 'spiderPairar': {
       tom(ctx, ctx.destination, { f: 110, f2: 150, t, dur: 0.22, tipo: 'sawtooth', vol: 0.3 });
       tom(ctx, ctx.destination, { f: 2600, t: t + 0.08, dur: 0.04, vol: 0.3 });
+      return;
+    }
+    case 'spiderZoomEntra': {
+      tom(ctx, ctx.destination, { f: 140, f2: 260, t, dur: 0.16, tipo: 'sawtooth', vol: 0.22 });
+      tom(ctx, ctx.destination, { f: 1900, f2: 2500, t: t + 0.05, dur: 0.05, tipo: 'sine', vol: 0.22 });
+      return;
+    }
+    case 'spiderZoomSai': {
+      tom(ctx, ctx.destination, { f: 260, f2: 140, t, dur: 0.16, tipo: 'sawtooth', vol: 0.22 });
+      tom(ctx, ctx.destination, { f: 2500, f2: 1700, t: t + 0.05, dur: 0.05, tipo: 'sine', vol: 0.2 });
+      return;
+    }
+    case 'spiderRadio': {
+      sopro(ctx, ctx.destination, t, 0.22, 1800, 5200, 0.55);
+      tom(ctx, ctx.destination, { f: 1320, t: t + 0.24, dur: 0.07, tipo: 'sine', vol: 0.6 });
+      tom(ctx, ctx.destination, { f: 1760, t: t + 0.33, dur: 0.07, tipo: 'sine', vol: 0.6 });
+      return;
+    }
+    case 'spiderRadioFim': {
+      tom(ctx, ctx.destination, { f: 1760, t, dur: 0.06, tipo: 'sine', vol: 0.5 });
+      sopro(ctx, ctx.destination, t + 0.05, 0.14, 4200, 1500, 0.4);
+      return;
+    }
+    case 'spiderEscolher': {
+      tom(ctx, ctx.destination, { f: 3100, t, dur: 0.04, vol: 0.3 });
+      tom(ctx, ctx.destination, { f: 330, f2: 262, t: t + 0.04, dur: 0.14, tipo: 'triangle', vol: 0.5 });
       return;
     }
     case 'ouvido': {

@@ -1,12 +1,12 @@
 'use client';
 
 // A teia ao vivo do Spider (o criativo da página /spider e da janela da galáxia). Canvas 2D com luz aditiva:
-//  - o fundo: a peça 4K do Gemini quando existe (public/painel/spider/teia/teia-fundo.webp) e, por cima ou no lugar, a
+//  - o fundo: a peça do Gemini Pro (2752 px) quando existe (public/painel/spider/teia/teia-fundo.webp) e, por cima ou no lugar, a
 //    seda desenhada em código (raios e anéis que cedem para o centro, gotas de luz nos cruzamentos);
 //  - o loop do Grok (teia-loop.webm) por baixo, em modo "screen", quando existe;
 //  - os fios: um brilho largo e frio por baixo e o fio fino de gelo por cima; `conversa` em contas de luz, `comando` firme,
 //    `cria` discreto; cometas de luz correm pelos fios vivos (vermelhos nos presos);
-//  - os nós: a joia da camada (peça do ChatGPT quando existe; senão, joia em código: anel hexagonal de titânio, grampos e
+//  - os nós: a joia da camada (peça do Gemini Pro quando existe; senão, joia em código: anel hexagonal de titânio, grampos e
 //    o gema na cor da camada), o Sol com coroa;
 //  - o Spider (o logo animado por estado) andando pelos fios: patrulha quando tudo firme, vai ao nó preso e o rodeia no
 //    alerta, corre e solda com faíscas âmbar ao consertar, dorme no centro quando nada acontece.
@@ -176,7 +176,7 @@ export function TeiaViva({ teia, estado, camadasAtivas = null, soPresos = false,
       const alerta = est === 'alerta';
       const brilho = adormecido ? 0.45 : 1;
 
-      // fundo (arte 4K do Gemini)
+      // fundo (arte do Gemini Pro)
       const fundo = spritesRef.current.fundo;
       if (fundo) {
         const esc = Math.max(w / fundo.width, h / fundo.height) * (1.04 + 0.012 * Math.sin(t * 0.12));
@@ -198,8 +198,10 @@ export function TeiaViva({ teia, estado, camadasAtivas = null, soPresos = false,
       const conectado = (f: Cena['fios'][number]) => !foco || f.de.id === foco || f.para.id === foco;
 
       // seda decorativa: raios e anéis que cedem para o centro
+      // com a arte dos Workers no fundo a seda em código vira só textura (senão seriam duas teias uma sobre a outra)
+      const seda = fundo ? 0.35 : 1;
       ctx.lineWidth = 0.8;
-      ctx.strokeStyle = `rgba(174,185,202,${0.075 * brilho})`;
+      ctx.strokeStyle = `rgba(174,185,202,${0.075 * brilho * seda})`;
       const lados = c.seda[0]?.length ?? 0;
       for (let i = 0; i < lados; i++) {
         const ponta = c.seda[c.seda.length - 1]![i]!;
@@ -221,7 +223,7 @@ export function TeiaViva({ teia, estado, camadasAtivas = null, soPresos = false,
         });
         ctx.stroke();
         if (k % 2 === 0) {
-          ctx.fillStyle = `rgba(${GELO},${0.22 * brilho})`;
+          ctx.fillStyle = `rgba(${GELO},${0.22 * brilho * seda})`;
           anel.forEach((p) => {
             ctx.beginPath();
             ctx.arc(p.x, p.y, 1.1, 0, Math.PI * 2);

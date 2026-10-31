@@ -1,0 +1,161 @@
+{
+  "tarefa": "peças da teia do Spider",
+  "comando": "fa9cf44e-d95a-4006-8559-5c5726ed1190",
+  "data": "2026-10-30",
+  "fuso": "America/Sao_Paulo (BRT, UTC-3)",
+  "bucket": "spider-pecas",
+  "trocas": [
+    "Frentes 1 a 6 (nós Sol, Diretor, Gerente, Indústria, Worker e banner) passaram do ChatGPT (chatgpt_web, conta gpt-pessoal) para o Gemini Pro (gemini_web, conta gemini-pro), vizinho da faixa, porque o ChatGPT estava sem login no box. Troca feita conforme o pedido (Grok ↔ GPT ↔ Gemini).",
+    "Frente 9 (\"Spider: upscaling\", Gemini Pro): conferência sem geração. Os nós já saíram do Gemini Pro em 2048x2048, então não houve ampliação generativa (os finais são os originais em PNG sem perdas). O banner saiu maior que 2048 (2752x1536) e foi reduzido a 2048x1143 por Lanczos. Nenhuma peça foi reprocessada por IA na Frente 9.",
+    "Frente 7: o Gemini entregou no máximo 2752x1536, não 3840x2160.",
+    "Frente 8: só uma variação de vídeo foi produzida."
+  ],
+  "arquivos": [
+    {
+      "arquivo": "no-sol.png",
+      "frente": "1 — Spider: nó Sol",
+      "gerador": "gemini.google.com (Gemini web, worker gemini_web, conta gemini-pro) — chat https://gemini.google.com/app/4fa1a43d7002909b",
+      "modelo_mostrado": "Pro",
+      "data": "2026-10-30",
+      "tamanho_px": "2048x2048",
+      "tamanho_original_px": "2048x2048",
+      "prompt": "A single luminous KNOT of a mechanical spider web, hero render. SUBJECT: a faceted gem core glowing lilac-white #f5d0fe, held at the exact center where eight fine threads of ice-white light converge, set inside a precise ring of brushed titanium (silver-steel #aeb9ca, gunmetal #11151c) with small hexagonal brackets and tiny hydraulic pistons clamping the threads; the eight threads leave the ring in all directions and fade to black. COMPOSITION: one object centered, seen straight on, filling 78% of a square frame, pure black background #000000, nothing cropped. LIGHT: the gem is the light source, thin cool rim light on every metal edge, soft glow on the nearest threads. TREATMENT: cold steel and ice-white with ONLY the gem in lilac-white #f5d0fe. REGISTER: ultra-detailed premium sci-fi concept art, physically believable metal, same family as a fleet of space stations, powerful and precise. AVOID: CGI cartoon look, plastic texture, over-HDR, over-sharpening, text, watermark, logo, spider body, organic parts, extra colors. 1:1, highest resolution, solid black background. The gem is the LARGEST and richest of the series, with a thin crown of light around it.",
+      "referencias_anexadas": [
+        "referencias/spider-hero.jpg",
+        "referencias/estacao-spider.jpg"
+      ],
+      "variacao_escolhida": "1 de 1 (única imagem gerada pelo Gemini no chat)",
+      "original": "no-sol-original.png",
+      "tratamento": "Frente 9: sem ampliação generativa, o Gemini Pro já entregou 2048x2048. Final = original convertido sem perdas para PNG (pixels idênticos ao JPEG decodificado).",
+      "conferencia": "Joia lilás-branca, a maior da série, com coroa fina de luz: ok. Fundo preto puro (cantos ~RGB 2/3/4). Sem texto, logo ou marca d'água visível (cantos conferidos ampliados). Paleta fria (aço e fios branco-gelo), cor só na joia, com leve reflexo lilás no anel interno. Anel ocupa ~85-90% do quadro (pedido 78%), fios cortam a borda em vez de sumir no preto antes dela."
+    },
+    {
+      "arquivo": "no-diretor.png",
+      "frente": "2 — Spider: nó Diretor",
+      "gerador": "gemini.google.com (Gemini web, worker gemini_web, conta gemini-pro) — chat https://gemini.google.com/app/3c79a18a5aa66f4c",
+      "modelo_mostrado": "Pro",
+      "data": "2026-10-30",
+      "tamanho_px": "2048x2048",
+      "tamanho_original_px": "2048x2048",
+      "prompt": "A single luminous KNOT of a mechanical spider web, hero render. SUBJECT: a faceted gem core glowing violet #c084fc, held at the exact center where eight fine threads of ice-white light converge, set inside a precise ring of brushed titanium (silver-steel #aeb9ca, gunmetal #11151c) with small hexagonal brackets and tiny hydraulic pistons clamping the threads; the eight threads leave the ring in all directions and fade to black. COMPOSITION: one object centered, seen straight on, filling 78% of a square frame, pure black background #000000, nothing cropped. LIGHT: the gem is the light source, thin cool rim light on every metal edge, soft glow on the nearest threads. TREATMENT: cold steel and ice-white with ONLY the gem in violet #c084fc. REGISTER: ultra-detailed premium sci-fi concept art, physically believable metal, same family as a fleet of space stations, powerful and precise. AVOID: CGI cartoon look, plastic texture, over-HDR, over-sharpening, text, watermark, logo, spider body, organic parts, extra colors. 1:1, highest resolution, solid black background.",
+      "referencias_anexadas": [
+        "referencias/spider-hero.jpg",
+        "referencias/estacao-spider.jpg"
+      ],
+      "variacao_escolhida": "1 de 1 (única imagem gerada pelo Gemini no chat)",
+      "original": "no-diretor-original.png",
+      "tratamento": "Frente 9: sem ampliação generativa, o Gemini Pro já entregou 2048x2048. Final = original convertido sem perdas para PNG (pixels idênticos ao JPEG decodificado).",
+      "conferencia": "Joia violeta: ok. Fundo preto puro. Sem texto/marca d'água visível. Paleta fria exceto a joia; halo violeta suave vaza para o interior do anel (brilho da própria joia). Anel ~80% do quadro: ok. Fios chegam até a borda."
+    },
+    {
+      "arquivo": "no-gerente.png",
+      "frente": "3 — Spider: nó Gerente",
+      "gerador": "gemini.google.com (Gemini web, worker gemini_web, conta gemini-pro) — chat https://gemini.google.com/app/8ab45852b845d3e5",
+      "modelo_mostrado": "Pro",
+      "data": "2026-10-30",
+      "tamanho_px": "2048x2048",
+      "tamanho_original_px": "2048x2048",
+      "prompt": "A single luminous KNOT of a mechanical spider web, hero render. SUBJECT: a faceted gem core glowing periwinkle blue #a5b4fc, held at the exact center where eight fine threads of ice-white light converge, set inside a precise ring of brushed titanium (silver-steel #aeb9ca, gunmetal #11151c) with small hexagonal brackets and tiny hydraulic pistons clamping the threads; the eight threads leave the ring in all directions and fade to black. COMPOSITION: one object centered, seen straight on, filling 78% of a square frame, pure black background #000000, nothing cropped. LIGHT: the gem is the light source, thin cool rim light on every metal edge, soft glow on the nearest threads. TREATMENT: cold steel and ice-white with ONLY the gem in periwinkle blue #a5b4fc. REGISTER: ultra-detailed premium sci-fi concept art, physically believable metal, same family as a fleet of space stations, powerful and precise. AVOID: CGI cartoon look, plastic texture, over-HDR, over-sharpening, text, watermark, logo, spider body, organic parts, extra colors. 1:1, highest resolution, solid black background.",
+      "referencias_anexadas": [
+        "referencias/spider-hero.jpg",
+        "referencias/estacao-spider.jpg"
+      ],
+      "variacao_escolhida": "1 de 1 (única imagem gerada pelo Gemini no chat)",
+      "original": "no-gerente-original.png",
+      "tratamento": "Frente 9: sem ampliação generativa, o Gemini Pro já entregou 2048x2048. Final = original convertido sem perdas para PNG (pixels idênticos ao JPEG decodificado).",
+      "conferencia": "Joia azul-pervinca: ok. Fundo preto puro. Sem texto/marca d'água visível. Paleta fria. Anel ~85% do quadro. Fios chegam até a borda."
+    },
+    {
+      "arquivo": "no-industria.png",
+      "frente": "4 — Spider: nó Indústria",
+      "gerador": "gemini.google.com (Gemini web, worker gemini_web, conta gemini-pro) — chat https://gemini.google.com/app/f7feefb9e2ae3ede",
+      "modelo_mostrado": "Pro",
+      "data": "2026-10-30",
+      "tamanho_px": "2048x2048",
+      "tamanho_original_px": "2048x2048",
+      "prompt": "A single luminous KNOT of a mechanical spider web, hero render. SUBJECT: a faceted gem core glowing warm orange #fdba74, held at the exact center where eight fine threads of ice-white light converge, set inside a precise ring of brushed titanium (silver-steel #aeb9ca, gunmetal #11151c) with small hexagonal brackets and tiny hydraulic pistons clamping the threads; the eight threads leave the ring in all directions and fade to black. COMPOSITION: one object centered, seen straight on, filling 78% of a square frame, pure black background #000000, nothing cropped. LIGHT: the gem is the light source, thin cool rim light on every metal edge, soft glow on the nearest threads. TREATMENT: cold steel and ice-white with ONLY the gem in warm orange #fdba74. REGISTER: ultra-detailed premium sci-fi concept art, physically believable metal, same family as a fleet of space stations, powerful and precise. AVOID: CGI cartoon look, plastic texture, over-HDR, over-sharpening, text, watermark, logo, spider body, organic parts, extra colors. 1:1, highest resolution, solid black background.",
+      "referencias_anexadas": [
+        "referencias/spider-hero.jpg",
+        "referencias/estacao-spider.jpg"
+      ],
+      "variacao_escolhida": "1 de 1 (única imagem gerada pelo Gemini no chat)",
+      "original": "no-industria-original.png",
+      "tratamento": "Frente 9: sem ampliação generativa, o Gemini Pro já entregou 2048x2048. Final = original convertido sem perdas para PNG (pixels idênticos ao JPEG decodificado).",
+      "conferencia": "Joia laranja quente: ok. Fundo preto puro (cantos ~RGB 1/2/2). Sem texto/marca d'água visível. Metal frio; um aro interno brilha laranja pelo reflexo da joia (aceitável, é a luz da gema). Peça menor no quadro (~60-65%, abaixo dos 78% pedidos) e joia octogonal em vez de redonda."
+    },
+    {
+      "arquivo": "no-worker.png",
+      "frente": "5 — Spider: nó Worker",
+      "gerador": "gemini.google.com (Gemini web, worker gemini_web, conta gemini-pro) — chat https://gemini.google.com/app/e6bf47d17af3602e",
+      "modelo_mostrado": "Pro",
+      "data": "2026-10-30",
+      "tamanho_px": "2048x2048",
+      "tamanho_original_px": "2048x2048",
+      "prompt": "A single luminous KNOT of a mechanical spider web, hero render. SUBJECT: a faceted gem core glowing aqua #67e8f9, held at the exact center where eight fine threads of ice-white light converge, set inside a precise ring of brushed titanium (silver-steel #aeb9ca, gunmetal #11151c) with small hexagonal brackets and tiny hydraulic pistons clamping the threads; the eight threads leave the ring in all directions and fade to black. COMPOSITION: one object centered, seen straight on, filling 78% of a square frame, pure black background #000000, nothing cropped. LIGHT: the gem is the light source, thin cool rim light on every metal edge, soft glow on the nearest threads. TREATMENT: cold steel and ice-white with ONLY the gem in aqua #67e8f9. REGISTER: ultra-detailed premium sci-fi concept art, physically believable metal, same family as a fleet of space stations, powerful and precise. AVOID: CGI cartoon look, plastic texture, over-HDR, over-sharpening, text, watermark, logo, spider body, organic parts, extra colors. 1:1, highest resolution, solid black background. The gem is the SMALLEST and simplest of the series.",
+      "referencias_anexadas": [
+        "referencias/spider-hero.jpg",
+        "referencias/estacao-spider.jpg"
+      ],
+      "variacao_escolhida": "1 de 1 (única imagem gerada pelo Gemini no chat)",
+      "original": "no-worker-original.png",
+      "tratamento": "Frente 9: sem ampliação generativa, o Gemini Pro já entregou 2048x2048. Final = original convertido sem perdas para PNG (pixels idênticos ao JPEG decodificado).",
+      "conferencia": "Joia água (aqua), a menor e mais simples: ok. Fundo preto puro. Sem texto/marca d'água visível. Paleta fria; leve tom verde-água escuro no disco interno, vindo da joia. Peça ~55% do quadro (abaixo de 78%), coerente com \"a menor\". Acabamento um pouco mais liso/CG que os outros nós."
+    },
+    {
+      "arquivo": "banner.png",
+      "frente": "6 — Spider: banner da página",
+      "gerador": "gemini.google.com (Gemini web, worker gemini_web, conta gemini-pro) — chat https://gemini.google.com/app/b87c8a328176526b",
+      "modelo_mostrado": "Pro",
+      "data": "2026-10-30",
+      "tamanho_px": "2048x1143",
+      "tamanho_original_px": "2752x1536",
+      "prompt": "Ultra-wide cinematic banner of SPIDER, the powerful mechanical spider of cold steel, perched at the center-left of an immense luminous web in deep space, seen three-quarter from slightly below; the web spans the whole frame with radial threads and concentric spirals of ice-white light, dew-like light nodes along the threads, soft volumetric haze, shallow depth of field with distant threads out of focus; empty dark space on the right third for text. LIGHT: cold key from upper left, rim light on every plate edge, the abdomen core and the lenses glow ice-white, a thin thread of light trails from the abdomen. TREATMENT: strictly cold palette (#aeb9ca, #eaf3ff, #11151c, #6b7789), deep black background. REGISTER: ultra-detailed sci-fi concept art, premium hero render. AVOID: CGI cartoon look, plastic texture, over-HDR, text, watermark, logo, warm or purple light, extra spiders. 16:9, highest resolution.\nKeep the spider's design exactly as in the attached portrait.",
+      "referencias_anexadas": [
+        "referencias/spider-hero.jpg",
+        "referencias/estacao-spider.jpg"
+      ],
+      "variacao_escolhida": "1 de 1 (única imagem gerada pelo Gemini no chat)",
+      "original": "banner-original.png",
+      "tratamento": "Frente 9: original 2752x1536 reduzido para 2048 no lado maior (2048x1143) com Lanczos (Pillow); sem ampliação generativa.",
+      "conferencia": "Desenho da aranha fiel ao retrato de referência (abdômen facetado com núcleo branco-gelo, quatro lentes, presas, pernas de placas): ok. Paleta fria, sem roxo nem luz quente: ok. Sem texto/marca d'água visível. Ressalvas: o fundo é espaço azul-grafite com névoa (cantos ~RGB 23/29/38), não preto profundo; o terço direito é mais escuro mas ainda tem fios da teia, não fica vazio; a aranha aparece de frente/levemente de cima, não \"de baixo\"; o fio de luz saindo do abdômen não é evidente; aranha mais ao centro-esquerda/centro."
+    },
+    {
+      "arquivo": "teia-fundo.jpg",
+      "frente": "7 — Spider: fundo da teia 4K",
+      "gerador": "gemini.google.com (Gemini web, worker gemini_web, conta gemini-pro) — chat https://gemini.google.com/app/a90fe79044bf52a8",
+      "modelo_mostrado": "Pro",
+      "data": "2026-10-30",
+      "tamanho_px": "2752x1536",
+      "tamanho_original_px": "2752x1536",
+      "prompt": "A vast, elegant luminous spider web as a background plate: radial threads and concentric spirals of fine ice-white light across the entire frame, tiny glowing dew-like nodes where threads cross, deep black space, very soft cold-blue volumetric haze in the center, strong depth with near threads sharp and far threads fading, subtle film grain. No spider, no objects, no text, no logo, no color except ice-white (#eaf3ff), steel (#aeb9ca) and a whisper of cold blue; keep the center calmer (dark) so nodes can sit on top; edges slightly brighter. 16:9, 4K, highest resolution.",
+      "referencias_anexadas": [
+        "referencias/spider-hero.jpg",
+        "referencias/estacao-spider.jpg"
+      ],
+      "variacao_escolhida": "1 de 1 (única imagem gerada pelo Gemini no chat)",
+      "original": "teia-fundo-original.jpg",
+      "tratamento": "Cópia byte a byte do JPEG do Gemini (qualidade mantida). 2752x1536 foi o maior tamanho que o Gemini entregou; não chegou a 3840x2160.",
+      "conferencia": "Teia radial com espirais branco-gelo e nós de orvalho: ok. Sem aranha, objetos, texto ou marca d'água visível. Paleta fria (gelo, aço, azul frio): ok. Ressalvas: a névoa azul do centro é forte e o centro ficou MAIS claro que as bordas (média do terço central ~RGB 56/79/102 contra ~64/80/97 na faixa de cima), o oposto de \"centro mais calmo (escuro)\"; fundo geral azul-acinzentado, não preto profundo. Pode exigir escurecer o centro no CSS/overlay. Não é 4K."
+    },
+    {
+      "arquivo": "teia-loop.mp4",
+      "frente": "8 — Spider: loop da teia",
+      "gerador": "grok.com/imagine (Grok Imagine, worker grok_web), modo vídeo só texto, 1080p, 6 s, 16:9 — https://grok.com/imagine/post/2a1a8920-3121-4339-bf6f-1fe1823b3cd3?conversation=7aa5f54a-f158-4195-a6f1-9b950c8e74d9",
+      "modelo_mostrado": "nenhum (a página não mostrou nome de modelo)",
+      "data": "2026-10-30",
+      "tamanho_px": "1904x1072",
+      "duracao_s": 6.04,
+      "fps": 24,
+      "quadros": 145,
+      "prompt": "Seamless loop. Locked camera on a vast luminous spider web made of fine ice-white threads on pure black; slow pulses of light travel along the radial threads toward and away from the center, a few dew-like nodes glow softly and breathe, a very faint cold haze drifts. Calm, elegant, hypnotic, cold steel and ice-white only. The last frame matches the first. Avoid: camera movement, spider, text, logo, warm or purple light, flicker, fast motion.",
+      "referencias_anexadas": [],
+      "variacao_escolhida": "1 de 1 (só uma variação foi produzida; não houve como escolher \"a mais calma\")",
+      "original": "teia-loop-original.mp4",
+      "tratamento": "Cópia byte a byte do MP4 do Grok.",
+      "conferencia": "Câmera parada, teia branco-gelo sobre preto, névoa fria, sem aranha, sem texto nem marca d'água visível nos cantos do primeiro quadro: ok. LOOP NÃO É PERFEITO: primeiro e último quadro têm a mesma composição geral (centro da teia no mesmo lugar), mas os fios/nós e a névoa estão deslocados; diferença média absoluta primeiro×último = 8,8 (0-255), maior que primeiro×meio (7,4), então haverá um salto visível no reinício. Sugestão: cross-fade de ~0,5 s no fim ou ping-pong. Resolução real 1904x1072 (não 1920x1080). O arquivo traz uma faixa de áudio AAC ambiente baixa (média -40,9 dB, pico -29,2 dB) e uma capa MJPEG embutida; usar muted no player."
+    }
+  ],
+  "extras": {
+    "preview": "preview.jpg (folha de contato 1600 px de largura com as 7 imagens)"
+  }
+}
