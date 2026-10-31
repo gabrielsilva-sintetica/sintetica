@@ -132,6 +132,9 @@ de rótulo fixo no desenho. Corpos que têm doca ficam **parados** no anel (posi
 origem, em vez de um porto por rota empilhado. `prefers-reduced-motion` para as naves (`parada`).
 
 <!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
+## 12. Transição entre ambientes da mesma rota (dobra + View Transition)
+Quando uma página hospeda vários mundos (o `/universo`: galáxia e mapa do Spider), a troca não navega, mas usa a mesma viagem das páginas. `viajar({de, para, foco, corpo, trocar})` de `lib/viagem`: o shell toca a dobra e os sons, leva o `corpo` (o portal, em px da janela) ao centro e, no cruzeiro, chama `trocar()`. `trocar` espera o destino ficar pronto (câmera já enquadrada no mesmo dado) e **devolve** uma função síncrona de corte; o shell corta dentro de `document.startViewTransition(cortar)`. O corte usa `flushSync`, porque a View Transition congela a tela enquanto a função roda e por isso nunca pode esperar uma animação. Depois, `declararDestino` diz onde o corpo pousa. O HUD sabe o ambiente de dentro por `hospedarAmbientes({atual, hospeda, ir})`. Código: `apps/painel/components/viagem/ViagemDoShell.tsx` (`passar`) e `apps/painel/features/universo/Universo.tsx` (`iniciarViagem`, `cortarPara`). Memória `docs/memorias/2026-10-31--claude-code--universo-motor.md`.
+
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):

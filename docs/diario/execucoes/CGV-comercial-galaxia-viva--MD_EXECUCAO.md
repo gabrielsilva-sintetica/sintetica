@@ -25,7 +25,7 @@ Branch `claude/comercial-galaxia-viva-d4d8c6` (worktree `comercial-galaxia-viva-
 - [x] 4. Constelações, propostas, reuniões, follow-ups, WhatsApp, naves e docas, Edwin/Vega/workers (conferido na demo; correções da conferência abaixo)
 - [ ] 5. Ambiente `comercial` no Universo (handle, portais `empresa:`), contrato e testes. O handle já existe na carta (`aoViajarPara`, `empresasComPortal`); falta registrar o ambiente em `lib/universo` e no contrato
 - [ ] 6. Peças: descritores PromptLens, geração (GPT → Gemini → Grok), catálogo. As partes do interior (L2) ainda são ícones em disco; viram peças com alfa nesta etapa
-- [~] 7. README, memória (R11), push na main, conferência no ar 1440/375, aviso ao galaxia-posicoes
+- [~] 7. Memória (R11) e push na main feitos (`6932339`, Vercel READY); falta conferir no ar logado em 1440/375 e avisar o galaxia-posicoes
 
 ## Conferência na tela (31/10, rodada 2, conta nova)
 - Sem compilar no computador do Gabriel: clone de trabalho na VPS (`~/build/cgv`, `git worktree` do `~/build/sintetica`), `npm ci`, `tsc --noEmit` e `vitest` lá; `next dev` na VPS com túnel `ssh -L 3157:127.0.0.1:3157`. Para ver a demo sem login, só no clone da VPS (nunca no Git), `/comercial-demo` entrou na exceção de desenvolvimento do `middleware.ts`.

@@ -23,7 +23,8 @@ Branch `claude/universo-motor-2e8d36` (worktree `universo-motor-2e8d36`). Pedido
 - [x] 8. Publicado e conferido no ar em 1440 e 375 (capturas na sessão).
 - [x] 9. Memória em `docs/memorias/2026-10-31--claude-code--universo-motor.md` e no índice de memória.
 - [x] 10. Portais ligados às Transições (31/10, 71fa9a8 na main, deploy READY): entrar, sair e saltar passam por `viajar` com `trocar` (dobra, sons, corpo do portal viajando, corte em View Transition no cruzeiro, `declararDestino`); HUD mostra o ambiente de dentro (`hospedarAmbientes`). Sem shell, a cena própria. Tipos conferidos na VPS (`~/build/universo-motor`, só o erro antigo de `spider-mapa.test.ts`), 14 testes do Universo passam.
-- [ ] 11. Conferência no ar em 1440 e 375 da travessia com a dobra (o navegador da sessão pediu login; aguardando o Gabriel entrar).
+- [x] 11. Conferido no dev server local (porta 3163, dados do Fly) em 1440 e 375: galáxia → Spider pelo portal da Áurea Custódia (partida, cruzeiro, View Transition, chegada, parada; URL `?ambiente=spider&foco=projeto:aurea-custodia`), volta pelo "↩" com a dobra e o corpo do portal na captura, Alt+2 viajando dentro do `/universo`, e o HUD marcando o ambiente de dentro. O painel do navegador em segundo plano roda 1 quadro/s (parece travado na partida); com a aba na frente, a viagem completa em ~3 s.
+- [x] 12. Receita no Spider (`agentes/spider/TREINAMENTO.md` §7.x) e na Distilla (`04_receitas_e_snippets.md` §12).
 
 ## Estado
 No ar em `https://sintetica-painel-olive.vercel.app/universo` (push na `main`, 31/10/2026). Conferido em 1440 e 375:
@@ -35,3 +36,13 @@ Limites honestos: a conferência foi com o navegador do painel (800 px de painel
 - Ambiente novo: `docs/integracoes/universo.md` §8.
 - Testes: `apps/painel/tests/unit/universo.test.ts`.
 - Pré-existentes no typecheck (não são do Universo): `ditado`, `layout.tsx` (VegaMarca), `vega-pagina`, `SubagenteCard`, `CinturaoDeAsteroides` (`loading`).
+
+## Para a VPS (pedidos que o controle enfileira ao Claude e ao Antigravity da VPS)
+Cada item numa branch própria a partir da `main` (`vps/uni-<item>`), publicada por push na `main` e conferida em 1440 e 375.
+
+1. **Peça: corpo do portal (Antigravity, peça perfeccionista).** Hoje a dobra leva uma esfera de luz no lugar do planeta. Brief PromptLens: `planeta-portal isolado, esfera de energia translúcida com anéis finos de dados orbitando | estilo arte de jogo sci-fi limpa, vetorial-pintado | luz interna ciano 90,230,255 misturando com violeta 168,120,255 | centro brilhante, borda em halo suave | fundo transparente (alfa real), sem chão nem sombra projetada | 2048 px quadrado, upscaling no Gemini | composição centrada, nada encostando na borda | evitar texto, logotipo, estrelas de fundo, moldura`. Destino `apps/painel/public/painel/universo/corpo-portal.webp` (alfa por `scripts/pecas/universo.py`); usar em `corpo.imagem` no `iniciarViagem` de `features/universo/Universo.tsx`.
+2. **Transformação de código (Claude da VPS): túnel mais leve.** `public/painel/viagem/tunel.webp` tem 2,5 MB e só carrega na primeira viagem (no dev levou 4,4 s). Gerar versões de 1024 e 1536 (`method=4`), escolher pela largura em `ViagemDoShell.tsx` (`carregar`) e fazer o pré-carregamento quando um portal começar a se aproximar (`universo:aproximando`, progresso > 0,3).
+3. **Melhoria (Claude da VPS): aproximação com som e HUD.** `universo:aproximando` já sai a cada passo: tocar um zumbido crescente em `lib/sons.ts` (um oscilador cuja frequência acompanha o progresso, desligado em < 0,05) e acender no HUD o glifo do ambiente de destino com a mesma intensidade. Arquivos: `lib/sons.ts`, `components/viagem/HudDeAmbientes.tsx`.
+4. **Melhoria (Claude da VPS): a URL da volta.** Ao sair de um portal, a URL mantém `?foco=` do portal; conferir se deve virar o foco do corpo na galáxia (hoje é o mesmo dado, então está certo) e cobrir com teste em `tests/unit/universo.test.ts` (`urlDoEstado`).
+5. **Elemento (Antigravity): anel de chegada.** Um anel de luz que se fecha sobre o corpo no instante do pouso (`declararDestino`), como peça com alfa (`chegada-anel.webp`, mesmas regras do item 1, sem texto) desenhada em `pintarCorpo` (`lib/viagem/dobra.ts`) quando `alfa` cai.
+
