@@ -16,7 +16,7 @@ As outras seções do Grok são uma por projeto, criadas pelo Gabriel; o Grok n�
 
 **Bots de tarefa** (`role = task_bot`) nascem do Task Giver. Cada um cria e opera os agentes que a tarefa pede:
 - chats do Claude Code e do Antigravity;
-- Cloud Agents do Cursor;
+- Cloud Agents do Cursor (por eles, ou pelo Origin no navegador, passa toda busca, leitura, reorganização, merge, commit e push de repositório: regra do Gabriel);
 - VMs do Colab ou da nuvem;
 - terminais;
 - agentes de navegador: Grok, Gemini, ChatGPT e Claude na web.

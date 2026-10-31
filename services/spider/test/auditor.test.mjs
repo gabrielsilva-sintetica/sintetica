@@ -389,3 +389,13 @@ test('receitas-das-frentes: lê memórias recentes do repositório e ignora as a
   const a = await checarReceitas({ cfg: { repo }, agora: Date.parse('2026-10-31T12:00:00Z') });
   assert.deepEqual(a[0].faltam, ['2026-10-31--nova.md']);
 });
+
+test('repo-pelo-cursor: avisa só quando a leitura direta passa do Cloud Cursor', async () => {
+  const { avaliar, checar } = await import('../checagens/repo-pelo-cursor.mjs');
+  assert.deepEqual(avaliar({ direto: 0, pelo_cursor: 0 }), []);
+  assert.deepEqual(avaliar({ direto: 2, pelo_cursor: 5 }), []);
+  const [a] = avaliar({ horas: 24, direto: 7, pelo_cursor: 1, por_ferramenta: { ler_arquivo_repo: 7 }, conversas_diretas: ['t1', 't2'] });
+  assert.equal(a.gravidade, 'aviso');
+  assert.match(a.detalhe, /7 vez\(es\) \(2 conversa/);
+  assert.deepEqual(await checar({ rpc: async () => { throw new Error('sem função'); } }), []);
+});

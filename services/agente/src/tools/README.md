@@ -13,6 +13,7 @@
 | `packet.ts` | espelho em zod do contrato 04 (um teste compara com o JSON Schema real) (aceite, `read`, `touch` e `do_not_touch` opcionais; `acceptance` é texto livre ou lista) |
 | `whatsapp.ts` | C3: `ver_conversas_whatsapp`, `ler_conversa_whatsapp`, `buscar_no_whatsapp`, `resumo_comercial` (todas leitura, porta interna `/v1/interno/whatsapp/*`; mensagens em linhas curtas) |
 | `propostas.ts` | C4: `ver_proposta` (leitura) e `gerar_proposta` (escrita interna) da área Proposta do CRM: lê a versão pedida (`/v1/interno/crm/proposals/{id}`), monta o .docx com `propostas/gerar.mjs` e entrega em `…/document` (a API salva .docx e Google Doc na pasta 02 do cliente); `erro` vai para `…/fail`. Registradas no fim do `CATALOGO` |
+| `cursor.ts` | repositório pelo Cloud Cursor (regra do Gabriel, 31/10): `repo_pelo_cursor` (modo ler ou alterar; cria o Cloud Agent pela API v1 e espera o resultado) e `ver_agente_cursor`. Contas `CURSOR_API_KEY_SINTETICA` (cursor-2) e `CURSOR_API_KEY` (cursor-1), com troca automática quando uma recusa. No núcleo e emprestadas ao Distilla. Ver `docs/integracoes/cursor.md` §7 |
 | `tipos.ts` | tipos `ToolDef`, `ToolCtx`, `ToolOutput` e `ErroDeFerramenta` |
 
 Regra: ferramenta `confirm` **não** tem `executar`; o laço só cria a `pending_action`. Como adicionar: `docs/integracoes/agente.md` (seção 10).
