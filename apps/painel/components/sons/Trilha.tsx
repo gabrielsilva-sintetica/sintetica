@@ -3,7 +3,7 @@
 // A trilha da plataforma na tela: `TrilhaDaPlataforma` (montada no layout do painel) escolhe a área pela rota (mapa em
 // lib/trilha-areas.ts: cada área toca as famílias de estilo dela) e libera o áudio no primeiro gesto; `ControleDaTrilha` é o botão
 // do cabeçalho com a faixa tocando, liga e desliga, próxima e volume. A música mora em lib/trilha.ts.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Music2, SkipForward, VolumeX } from 'lucide-react';
 import { EVENTO, trilha, type Faixa } from '../../lib/trilha';
@@ -115,8 +115,21 @@ export function ControleDaTrilha() {
     if (id && faixaAntes.current && faixaAntes.current !== id) tocarSom('faixaNova');
     if (id) faixaAntes.current = id;
   }, [faixa?.id]);
+  const idVidro = useId();
   return (
     <div className={s.controle} data-ligada={ligada} data-area={area} data-sem-som>
+      <svg className={s.vidro} viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id={idVidro} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.28" />
+            <stop offset="0.5" stopColor="#fff" stopOpacity="0.04" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0.2" />
+          </linearGradient>
+        </defs>
+        <rect x="0.5" y="0.5" width="199" height="33" rx="16.5" fill={`url(#${idVidro})`} />
+        <path d="M14 2.5 H186" stroke="#fff" strokeOpacity="0.35" strokeWidth="1" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path d="M18 31.5 H182" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      </svg>
       <button
         type="button"
         className={s.botao}
@@ -131,6 +144,8 @@ export function ControleDaTrilha() {
         </span>
         {ligada ? (
           <span className={s.ondas} aria-hidden="true">
+            <i />
+            <i />
             <i />
             <i />
             <i />

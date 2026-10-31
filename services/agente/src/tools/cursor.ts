@@ -7,6 +7,8 @@
 import { z } from "zod";
 import { ErroDeFerramenta, type ToolDef, type ToolOutput } from "./tipos.ts";
 import { REPO_PADRAO } from "./repo.ts";
+import { condensarPeloHaiku } from "./condensar.ts";
+import { gravarPedidoNaVps } from "./vps.ts";
 
 export interface ContaDoCursor {
   rotulo: "cursor-2" | "cursor-1";
@@ -217,11 +219,22 @@ const esquemaVer = z.strictObject({
   agente: z.string().regex(/^bc-[A-Za-z0-9-]{6,80}$/).describe("id do Cloud Agent (bc-…)"),
   run: z.string().max(100).optional().describe("id do run; padrão o último"),
   conta: z.enum(["cursor-2", "cursor-1"]).optional().describe("conta que criou o agente, se souber"),
+  inteiro: z.boolean().optional().describe("true devolve a resposta inteira, sem o resumo do Haiku (por padrão, resposta longa vem resumida)"),
 });
 
 function inputSchema(s: z.ZodObject): Record<string, unknown> {
   const { $schema: _x, ...r } = z.toJSONSchema(s, { target: "draft-2020-12", io: "input" }) as Record<string, unknown>;
   return r;
+}
+
+/** Resposta longa do Cloud Agent passa pelo Haiku antes de chegar ao Vega ou ao Distilla (orientação `modelos-por-tarefa`). */
+async function condensarResultado(ctx: Parameters<NonNullable<ToolDef["executar"]>>[0], foco: string, out: ToolOutput): Promise<void> {
+  const d = out.data as Record<string, unknown> & { resultado?: string; agente?: string };
+  if (!d.resultado || !ctx?.delegar) return;
+  const c = await condensarPeloHaiku(ctx, foco, d.resultado);
+  if (!c.condensado) return;
+  d.resultado = c.texto;
+  d.condensado_pelo_haiku = `de ${c.caracteres_originais} caracteres; a resposta inteira: ver_agente_cursor com inteiro=true (agente ${d.agente})`;
 }
 
 function saida(a: Andamento, origem: string): ToolOutput {
@@ -252,13 +265,27 @@ export const CURSOR_CLOUD: ToolDef[] = [
       const ref = x.ref ?? "main";
       const texto = promptDoAgente(modo, x.pedido, ref, branchDoPedido(x.nome));
       const naVps = await pedirNaVps({ repo, texto });
-      const criado = naVps ? { ...naVps, recusas: [] as string[] } : await criarAgente({ nome: x.nome, repo, ref, texto });
+      let criado: Andamento & { recusas: string[] };
+      try {
+        criado = naVps ? { ...naVps, recusas: [] as string[] } : await criarAgente({ nome: x.nome, repo, ref, texto });
+      } catch (e) {
+        // Último degrau, para sempre ter resposta: a fila da VPS (Claude Code na assinatura, tipo leitura = Haiku).
+        const pasta = /aprendizado-frontend/.test(repo) ? "aprendizado-frontend" : /sintetica\/sintetica|^sintetica$/.test(repo) ? "sintetica" : null;
+        if (!pasta) throw e;
+        const pedido = await gravarPedidoNaVps(ctx, { agente: "spider", titulo: `Leitura de repositório (reserva do Cloud Cursor): ${x.nome}`.slice(0, 160), prompt: texto, repo: pasta, ref: { tipo: modo === "ler" ? "leitura" : "codigo" } });
+        return {
+          data: { onde: "fila da VPS (Claude Code na assinatura)", pedido: pedido.id, estado: pedido.estado, motivo: (e as Error).message.slice(0, 300), proximo: "o resultado aparece na tela /vps e volta pelo painel" },
+          origem: `repo_pelo_cursor:${modo}:fila-vps`,
+          resumo: `Cloud Cursor indisponível; pedido ${pedido.id.slice(0, 8)} na fila da VPS`,
+        };
+      }
       const fim = await esperar(criado, x.esperar_segundos ?? (modo === "ler" ? 150 : 0));
       const out = saida(fim, `repo_pelo_cursor:${modo}`);
       (out.data as Record<string, unknown>).onde = naVps?.maquina ? `VPS (${naVps.maquina})` : naVps ? "nuvem do Cursor (agente existente)" : "nuvem do Cursor (agente novo pela API)";
       if (criado.recusas.length) (out.data as Record<string, unknown>).recusas = criado.recusas;
       const onde = naVps?.maquina ? "vps" : naVps ? "nuvem" : "nuvem-nova";
       await registrarExecucao({ ...fim, onde, maquina: naVps?.maquina }, { modo, repo, nome: x.nome, origem: "painel", thread_id: ctx.threadId, detalhe: criado.recusas.length ? { recusas: criado.recusas } : {} });
+      await condensarResultado(ctx, x.pedido, out);
       return out;
     },
   },
@@ -269,11 +296,13 @@ export const CURSOR_CLOUD: ToolDef[] = [
     schema: esquemaVer,
     inputSchema: inputSchema(esquemaVer),
     descrever: (a) => `Vendo o Cloud Agent ${(a as z.infer<typeof esquemaVer>).agente}`.slice(0, 140),
-    async executar(_ctx, a): Promise<ToolOutput> {
+    async executar(ctx, a): Promise<ToolOutput> {
       const x = esquemaVer.parse(a);
       const lido = await lerAgente(x.agente, x.run, x.conta);
       await registrarExecucao(lido, {});
-      return saida(lido, "ver_agente_cursor");
+      const out = saida(lido, "ver_agente_cursor");
+      if (!x.inteiro) await condensarResultado(ctx, "o que o Cloud Agent fez e respondeu", out);
+      return out;
     },
   },
 ];

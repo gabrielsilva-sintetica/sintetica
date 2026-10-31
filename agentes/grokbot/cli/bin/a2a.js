@@ -53,6 +53,8 @@ Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/g
   a2a worker upsert --tipo chatgpt_web --nome "<título do chat>" --url <guia> --navegador "<navegador>" [--host <máquina>]
   a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{...}'   (rádio da galáxia: falas curtas em pt-BR e inglês)
   a2a acesso gravar|ler|listar   (cofre do painel: logins, senhas no Vault, 2FA e tutorial; leia antes de pedir login)
+  a2a repo achar --q <nome> [--repo dono/nome]   (índice dos repositórios: onde está uma função, rota, tabela ou arquivo; sem IA)
+  a2a cursor ler|alterar --pedido "..." [--repo dono/nome] [--branch cursor/x] | a2a cursor resumo   (repositório pelo Cloud Cursor: agentes da VPS e da Grok VM)
   a2a manual [--camada worker] [--status homologado]   (Manual de Bordo: camadas e quem faz o quê)
   a2a despachar [--tipo <tipo>] [--tarefa "texto"] [--tamanho pequeno|medio|grande]   (quem usar, por quê e como multiplicar: chat novo, branch e worktree por frente)
   a2a orientacao gravar --slug <x> --titulo "..." --palavras "<frase do Gabriel>" --origem "<onde e quando>" --lembrete "..." [--prevencao --pergunta --escopo a,b --deteccao <json>] | listar | candidatas | md [--saida <arquivo>]   (orientações do Gabriel: só com a frase dele e a origem)
@@ -671,6 +673,8 @@ async function main() {
       case 'lotacao':
       case 'spider':
       case 'orientacao':
+      case 'repo':
+      case 'cursor':
         await handleFrota(command, positional, flags);
         break;
       default:

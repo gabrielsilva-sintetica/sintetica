@@ -30,6 +30,9 @@ Nenhuma `<image>` nova (o cartão é HTML; as seções seguem no `CorpoEmNiveis`
 - [x] Push na main.
 - [x] Spider (TREINAMENTO §7.x), Distilla (receitas §21), contrato `secoes-dos-projetos.md`, memória.
 
+## Segunda rodada (31/10, achado do chat agentes-visiveis)
+O painel e o cartão diziam "nada em execução" enquanto um chat commitava no Admin. Agora "Agora", "Por último" e o estado da seção, do planeta e da nave contam os rastros do Git (`frota.rastros`, `rastros.ts`; trabalhando = commit há menos de 20 min). O painel do projeto ganhou o bloco "Agora" (frota e chats commitando nas seções); o da seção, "Esteve aqui" (commits das últimas 12 h; quem commita agora fica no "Agora"). Clique no rastro ou na nave agindo de perto abre a seção (antes subia ao planeta, e em 375 o rastro cobre o centro da seção); de longe, clicar na nave agindo sobre o planeta abre o projeto (antes não fazia nada). Publicado em `ebff835d`; typecheck, 717 testes e build na VPS; conferido em 1440 e 375 (cartão do Admin: "trabalhando · Distilla commitando").
+
 ## Fica para depois (dado, não código)
 - "Agentes nesta seção" mostra só quem está marcado nela agora (`metadata.section` do agente ou execução aberta); as execuções passadas aparecem em "Últimas execuções".
 

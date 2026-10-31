@@ -211,6 +211,14 @@ Sugestão do Gabriel: "Cloud Cursor quando quiser por CLI (que é o mais ideal a
 - **Rodada 4, BASE:** 419.911 → 281.935 caracteres. Por volta: ~US$ 0,047 → ~US$ 0,032. Uma pergunta de repositório que custava 3 voltas lendo direto (US$ 0,19) passa a 2 voltas (índice + uma delegação) numa BASE menor: **~US$ 0,07 a 0,08 (−58%), estimado** pelo preço medido. A conferência real vem das conversas do Gabriel: `painel.leitura_repo_comparativo` e `painel.cursor_execucoes_resumo` em 7 dias.
 - **Tempo:** leitura pelo Cloud Cursor 8 a 30 s (contra 11 a 14 s lendo direto); mais lenta em segundos, mas numa volta só e com a resposta pronta; alterar com push só existe por ele.
 
+### 7e. Rodada 5 (31/10, noite): modelos por tarefa, máquinas da cursor-1 e CLI da frota
+- **Orientação `modelos-por-tarefa` do Gabriel:** leitura de dados e de entregas (Cloud Cursor, Origin, Workers) no Haiku; Sonnet para 90% da execução; Opus só no difícil. Aplicado: resposta do Cloud Agent acima de 1.500 caracteres passa pelo Haiku (camada scout) antes do Vega ou do Distilla (`src/tools/condensar.ts`; `ver_agente_cursor` com `inteiro=true` devolve tudo); `ler_conhecimento` do Distilla com `foco` chega resumida pelo Haiku acima de 4.000 caracteres. Medido em 3 dias: o chat em Opus (US$ 29,89) parou em 30/10 17h; hoje o chat é 100% Sonnet. Spider: checagem `modelos-por-tarefa` (`painel.uso_por_modelo`).
+- **Máquinas da cursor-1 (silva.gab, Super):** login da CLI na VPS em `/srv/sintetica/cursor-1-home` (não apagar), workers `vps1-sintetica` e `vps1-frontend` (serviços `cursor-worker-1-*`); o Grok Machine ligou `grok-vm-sintetica` e `grok-vm-frontend` com 4 agentes. Medido: 3 leituras em paralelo na cursor-1, 8 a 17 s.
+- **Capacidade agora:** 9 agentes de máquina prontos (cursor-2: 3 na VPS; cursor-1: 4 na Grok VM e 1 na VPS) + agentes de nuvem já criados; mais agentes = mais leituras em paralelo.
+- **Ordem da ferramenta, sempre com resposta:** agentes das nossas máquinas (cursor-2, depois cursor-1) → agentes de nuvem já criados → espera até 30 s um ficar livre → agente novo pela API → fila da VPS (Claude Code na assinatura, tipo leitura).
+- **CLI da frota:** `a2a repo achar`, `a2a cursor ler|alterar|resumo` (`agentes/grokbot/cli/src/comandos-cursor.js`). Teste: `a2a cursor ler` em 24 s pelo `vps-sintetica`.
+- Achado: o Grok Machine executou o pedido de worker (4 agentes às 21:25–21:28), mas o comando 205 ficou `done` sem resultado; os comandos 196 e 204 também. Quem pede ao Grok Machine confere o efeito, não só o estado do comando.
+
 | Variável | Onde fica | Para quê |
 |---|---|---|
 | `CURSOR_API_KEY_SINTETICA` | `~/.sintetica/painel-prod.env`, Fly `sintetica-painel`, cofre `cursor-2` | Cloud Agents pela conta cursor-2 (prioritária) |
