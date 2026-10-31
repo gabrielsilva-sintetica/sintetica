@@ -160,7 +160,6 @@ function criarJanela() {
   });
   janela.on('closed', () => { janela = null; });
   janela.on('hide', instalarSePronta);
-  janela.on('blur', () => setTimeout(() => { if (janela && !janela.isFocused()) instalarSePronta(); }, 60_000));
 
   // Navegação: o painel fica dentro; o resto do mundo abre no navegador padrão.
   const dentro = (url) => {
@@ -359,6 +358,10 @@ function prepararAtualizador() {
     n.show();
   });
   autoUpdater.on('error', (e) => registrar('erro do atualizador', e));
+  // Atualização pronta e a janela escondida, minimizada ou fora de foco: troca sozinha (verificação a cada 30 s).
+  setInterval(() => {
+    if (atualizacaoPronta && (!janela || !janela.isVisible() || janela.isMinimized() || !janela.isFocused())) reiniciarParaAtualizar();
+  }, 30_000);
   setTimeout(() => void conferirVersaoMinima().then(() => buscarAtualizacao()), 10_000);
   setInterval(() => void buscarAtualizacao(), 4 * 60 * 60 * 1000);
 }
@@ -392,6 +395,7 @@ async function buscarAtualizacao() {
 }
 
 function instalarSePronta() {
+  registrar('janela escondida; atualização pendente:', atualizacaoPronta || 'nenhuma');
   if (atualizacaoPronta) reiniciarParaAtualizar();
 }
 
