@@ -58,6 +58,7 @@ Copiar só a pasta `cli` para fora do repositório dá falso negativo: `schema n
 | RPC responde 42501 `permission denied for table` | `service_role` não tem SELECT direto: as tabelas só se leem por função | usar a função `painel.*` (o Spider lê logs por `spider_logs`) ou criar uma por migration (30/10, Spider na VPS) |
 | `supabase db push` negado pelo modo automático ("Production Deploy") | classificador do modo automático | avisar o Gabriel na hora com o comando pronto (R7); não contornar |
 | Dois chats pegam o mesmo número de migration | cada um escolhe o próximo número sem olhar o remoto | `supabase migration list --db-url "$PAINEL_DATABASE_URL"` antes de numerar (aconteceu com a 330000, 30/10) |
+| Duas telas leem o mesmo GET e repetem a busca ao navegar | cada hook busca por si (`useConexoesDosServicos` e `useConnections`); `useTarefasDosClientes` é só intervalo, não cache | `grep buscarConexoes apps/painel` | módulo de cache com TTL curto + busca em voo + `invalidar*` antes de reler após escrita; limpar o cache em `tests/unit/setup.ts` (31/10, `vps/galaxia-conexoes-cache`) |
 | Heredoc grande no Bash falha com aspas e acentos | quoting do shell | para arquivos usar a ferramenta de escrita |
 | `GET /v1/environments` do Cursor diz "Legacy" | defeito do endpoint | ignorar |
 | PostgREST responde 500 para erro de regra | códigos SQL que ele não mapeia (ex.: P0002) | ler a mensagem; não é queda do banco |

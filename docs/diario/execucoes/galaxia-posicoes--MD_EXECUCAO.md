@@ -77,3 +77,9 @@ Cada pedido sai de branch própria cortada da `main` (`vps/galaxia-<nome>`), tes
 - Acrescentados 6 testes em `apps/painel/tests/unit/galaxia-posicoes.test.ts`: `posicaoDosServicos` (começa no alto, horário, raio fixo, parado), `duracaoDoCicloDoServico` (7 s + latência/60, teto 30, 12 s sem latência ou indefinido) e `montarRotas` (um porto por planeta; média das direções; emissor perto puxa o porto para 0,55 da distância; sentido ida/volta). Sem rede, sem `Math.random`, sem relógio.
 - Resultado: `npx vitest run tests/unit/galaxia-posicoes.test.ts` na VPS, 19 de 19 passando (eram 13). Sem mudança de código de produção.
 - Não conferido: typecheck e o resto da suíte (só o arquivo do item foi rodado).
+### Pedido VPS 3 — conexões sem buscar duas vezes (31/10/2026, branch `vps/galaxia-conexoes-cache`)
+- Causa: `useConexoesDosServicos` (galáxia) e `useConnections` (via `useResource`) chamavam `buscarConexoes` cada um por si; `useTarefasDosClientes` não é cache (só um intervalo próprio), então não havia padrão a copiar.
+- Feito: `apps/painel/features/conexoes/cache-de-conexoes.ts` (TTL 20 s, busca única em voo, `invalidarConexoes()`); a galáxia e a tela de Conexões leem por `buscarConexoesEmCache`; a galáxia segue revalidando a cada 60 s; "Verificar agora", salvar validade e "Tentar de novo" invalidam o cache antes de reler. `POST connections/{slug}/check` e o contrato da API intactos. `tests/unit/setup.ts` limpa o cache a cada teste.
+- Testes: `tests/unit/cache-de-conexoes.test.ts` (5 casos, novo). `npx vitest run` em cache-de-conexoes, galaxia-*, fluxos-operacao, alerta-de-chaves, telas: 8 arquivos, 153 testes passando. `npm run typecheck`: sem erros.
+- Sem conferir: suíte completa, navegação real galáxia ↔ `/vega?aba=conexoes`; `useAlertasDeChaves` continua com busca própria (10 min), fora do cache.
+
