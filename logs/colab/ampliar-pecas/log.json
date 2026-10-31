@@ -3,15 +3,26 @@
  "name": "ampliar-pecas",
  "project": "painel-a2a",
  "run_id": "dcf375a7-b187-4b40-a0b4-f75ac2721ab5",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 9,
+ "duration_seconds": 44,
  "heartbeats": 0,
  "resumed_items": 2,
- "items_done": 2,
- "artifacts": [],
- "updated_at": "2026-10-31T22:57:58Z",
- "log_pushed": false
+ "items_done": 3,
+ "artifacts": [
+  {
+   "name": "resultado.json",
+   "size": 122,
+   "sha256": "44d5887a789171059c1742b74c43a5d4c4066113d61ba71798ff65bd92939a48"
+  },
+  {
+   "name": "secoes__teste-maquina-viva--obra-de-teste.png",
+   "size": 21400523,
+   "sha256": "4fc3b3c6ff319faf9348d32db2beb454927cffde7d817e69d2e70357a917cb82"
+  }
+ ],
+ "updated_at": "2026-10-31T22:58:33Z",
+ "log_pushed": true
 }
