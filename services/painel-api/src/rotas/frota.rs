@@ -28,6 +28,34 @@ use super::interno::Sessao;
 use super::interno_colecoes::chamar;
 use crate::{erro::AppError, usuarios::UsuarioDaSessao, AppState};
 
+/// Cache curto de leitura (método de cache inteligente, 31/10): a galáxia e o /spider perguntam a teia e a frota várias
+/// vezes por minuto, de várias abas e agentes. Medido em produção: `spider_teia` 3.389 chamadas a 1,6 s de média (89 min de
+/// banco) e `list_fleet` 8.730 a 214 ms; com o banco ocupado, as escritas da frota estouravam o `statement_timeout`.
+/// A resposta fica guardada por chave (função + parâmetros) durante `ttl`; dado novo aparece no máximo `ttl` depois.
+async fn em_cache<F, Fut>(chave: String, ttl: std::time::Duration, buscar: F) -> Result<Value, AppError>
+where
+    F: FnOnce() -> Fut,
+    Fut: std::future::Future<Output = Result<Value, AppError>>,
+{
+    use std::sync::{Mutex, OnceLock};
+    use std::time::Instant;
+    static CACHE: OnceLock<Mutex<HashMap<String, (Instant, Value)>>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Some((quando, v)) = cache.lock().unwrap().get(&chave) {
+        if quando.elapsed() < ttl {
+            return Ok(v.clone());
+        }
+    }
+    let v = buscar().await?;
+    let mut c = cache.lock().unwrap();
+    c.retain(|_, (quando, _)| quando.elapsed() < ttl * 4);
+    c.insert(chave, (Instant::now(), v.clone()));
+    Ok(v)
+}
+
+const TTL_TEIA: std::time::Duration = std::time::Duration::from_secs(30);
+const TTL_FROTA: std::time::Duration = std::time::Duration::from_secs(10);
+
 type Filtros = Query<HashMap<String, String>>;
 
 pub fn rotas() -> Router<AppState> {
@@ -92,7 +120,8 @@ async fn frota(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<
     if q.get("include_retired").is_some_and(|v| v == "true") {
         p.insert("include_retired".into(), json!(true));
     }
-    let mut v = chamar(&state, "list_fleet", Value::Object(p)).await?;
+    let p = Value::Object(p);
+    let mut v = em_cache(format!("list_fleet:{p}"), TTL_FROTA, || chamar(&state, "list_fleet", p.clone())).await?;
     // Projetos para agrupar na tela (nome e cliente), sem outra chamada.
     let projetos: Value = sqlx::query_scalar(
         r#"SELECT coalesce(jsonb_agg(jsonb_build_object('slug', p.slug, 'name', p.name, 'kind', p.kind, 'status', p.status)
@@ -220,11 +249,14 @@ async fn computacao(
 /// A teia do Spider: nós, fios e estado (`painel.spider_teia`). `horas` limita a janela dos fios (1 a 168, padrão 24).
 async fn teia_do_spider(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
     let horas = q.get("horas").and_then(|h| h.trim().parse::<i32>().ok()).unwrap_or(24).clamp(1, 168);
-    let mut teia = sqlx::query_scalar::<_, Value>("SELECT painel.spider_teia($1::int)")
-        .bind(horas)
-        .fetch_one(&state.pool)
-        .await
-        .map_err(super::interno_colecoes::erro_da_funcao)?;
+    let mut teia = em_cache(format!("spider_teia:{horas}"), TTL_TEIA, || async {
+        sqlx::query_scalar::<_, Value>("SELECT painel.spider_teia($1::int)")
+            .bind(horas)
+            .fetch_one(&state.pool)
+            .await
+            .map_err(super::interno_colecoes::erro_da_funcao)
+    })
+    .await?;
     // `?logs=1[&janela=6]` junta o dossiê de logs (`painel.spider_logs`) na mesma resposta, em `dossie`
     if q.get("logs").map(String::as_str) == Some("1") {
         let janela = q.get("janela").and_then(|h| h.trim().parse::<i32>().ok()).unwrap_or(6).clamp(1, 72);
@@ -290,7 +322,8 @@ async fn frota_interna(
     if q.get("include_retired").is_some_and(|v| v == "true") {
         p.insert("include_retired".into(), json!(true));
     }
-    Ok(Json(chamar(&state, "list_fleet", Value::Object(p)).await?))
+    let p = Value::Object(p);
+    Ok(Json(em_cache(format!("list_fleet:{p}"), TTL_FROTA, || chamar(&state, "list_fleet", p.clone())).await?))
 }
 
 async fn mensagens_internas(
