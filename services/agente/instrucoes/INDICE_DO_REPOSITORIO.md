@@ -27,7 +27,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `agentes/distilla/memorias/` | 2 | memorias/ — como o conhecimento do Distilla já foi aplicado |
 | `agentes/distilla/repos_ref/` | 2 | repos_ref/ |
 | `agentes/distilla/starter_kit/` | 64 | starter_kit/ — kits de partida testados |
-| `agentes/distilla/toolkits/` | 88 | toolkits/ — índice dos kits, scripts e skills do repositório |
+| `agentes/distilla/toolkits/` | 93 | toolkits/ — índice dos kits, scripts e skills do repositório |
 | `agentes/distilla/topicos/` | 37 | topicos/ — guias práticos (o "como fazer") |
 | `agentes/frontend/` | 4 | agentes/frontend — ligação do painel com o repositório de front-end |
 | `agentes/geracao/` | 1 | agentes/geracao — geração de imagem e vídeo na A2A (Gemini, GPT e Grok) |
@@ -45,7 +45,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/components/` | 1 | `apps/painel/components/` — peças de interface do painel que não são de uma tela só |
 | `apps/painel/components/avisos/` | 3 | `components/avisos/` — avisos do painel inteiro |
 | `apps/painel/components/frota/` | 3 | components/frota — camadas da frota e Manual de Bordo |
-| `apps/painel/components/pecas/` | 5 | `apps/painel/components/pecas/` — peças visuais geradas por IA, prontas para qualquer tela |
+| `apps/painel/components/pecas/` | 6 | `apps/painel/components/pecas/` — peças visuais geradas por IA, prontas para qualquer tela |
 | `apps/painel/components/pwa/` | 3 | `components/pwa/` — o painel como aplicativo instalado (PWA) |
 | `apps/painel/components/sons/` | 4 | `components/sons/` — som da plataforma |
 | `apps/painel/components/spider/` | 10 | `apps/painel/components/spider/` — o Spider na tela (teia, estação, logo animado) |
@@ -53,7 +53,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/components/viagem/` | 4 | `components/viagem/` — transição do shell, dobra e HUD |
 | `apps/painel/components/voz/` | 4 | `components/voz/` — a voz do Vega |
 | `apps/painel/features/` | 1 | Features do Painel A2A |
-| `apps/painel/features/agentes/` | 43 | Módulo de Agentes e Contas (`features/agentes`) |
+| `apps/painel/features/agentes/` | 46 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
 | `apps/painel/features/chat/` | 35 | features/chat — chat do painel (B9: ligado à API de verdade) |
 | `apps/painel/features/clientes/` | 48 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
@@ -92,11 +92,11 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/public/painel/som/` | 7 | `public/painel/som/` — trilhas da plataforma |
 | `apps/painel/public/painel/spider/` | 24 | `public/painel/spider/` — peças do Spider |
 | `apps/painel/public/painel/textures/` | 13 | Texturas e Iluminação |
-| `apps/painel/public/painel/universo/` | 3 | `public/painel/universo/` — peças do /universo |
+| `apps/painel/public/painel/universo/` | 4 | `public/painel/universo/` — peças do /universo |
 | `apps/painel/public/painel/vega/` | 61 | public/painel/vega/ — imagens e vídeo de ambiente do Vega |
-| `apps/painel/public/painel/viagem/` | 2 |  |
+| `apps/painel/public/painel/viagem/` | 4 |  |
 | `apps/painel/scripts/` | 2 | `apps/painel/scripts/` |
-| `apps/painel/tests/` | 80 |  |
+| `apps/painel/tests/` | 81 |  |
 | `contexto/` | 10 | Contexto da Sintetica |
 | `contexto/_insumos/` | 1 |  |
 | `contexto/historico/` | 12 |  |
@@ -109,10 +109,10 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/ambiente/` | 5 | docs/ambiente/ |
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/comercial/` | 11 | docs/comercial/ |
-| `docs/diario/` | 304 | docs/diario/ |
-| `docs/integracoes/` | 43 | docs/integracoes/ |
+| `docs/diario/` | 307 | docs/diario/ |
+| `docs/integracoes/` | 44 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 71 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 75 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -141,14 +141,14 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/agente/src/` | 42 | src — código do serviço do agente |
 | `services/agente/test/` | 27 | test — testes do serviço do agente |
 | `services/executor-vps/` | 16 |  |
-| `services/maquina-viva/` | 16 | `services/maquina-viva/` — a máquina viva da galáxia (VPS) |
+| `services/maquina-viva/` | 18 | `services/maquina-viva/` — a máquina viva da galáxia (VPS) |
 | `services/oficina-gpt/` | 9 | services/oficina-gpt — Oficina GPT da VPS |
 | `services/painel-api/` | 6 | Serviço `painel-api` |
 | `services/painel-api/src/` | 46 |  |
 | `services/painel-api/tests/` | 21 | Testes da `painel-api` |
-| `services/spider/` | 42 | `services/spider/` — o Spider como aplicação (VPS, 24 h) |
+| `services/spider/` | 43 | `services/spider/` — o Spider como aplicação (VPS, 24 h) |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 67 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 74 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 14 | `supabase/tests/` — testes do banco do painel |
 

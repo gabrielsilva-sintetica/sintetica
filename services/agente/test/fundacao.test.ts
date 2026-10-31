@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { ARQUIVOS_DA_BASE, CAMADAS_DA_BASE, CORTE_DE_CACHE, montarBase } from "../src/base-build.ts";
+import { ARQUIVOS_DA_BASE, CAMADAS_DA_BASE, CORTE_DE_CACHE, SOB_DEMANDA, montarBase, referenciaDe } from "../src/base-build.ts";
 import { blocosDeSistema, custoUsd, esforcoDoManager, LAYERS, precosDoModelo } from "../src/camadas.ts";
 import { carregarConfig } from "../src/config.ts";
 import { redigir, registrarSegredo } from "../src/log.ts";
@@ -91,9 +91,18 @@ describe("BASE cacheável", () => {
     assert.equal(a.texto, b.texto);
     assert.equal(a.sha256, b.sha256);
     assert.ok(!a.texto.includes("\r") && !a.texto.includes("\uFEFF"));
-    const posicoes = ARQUIVOS_DA_BASE.map((rel) => a.texto.indexOf(`<arquivo caminho="${rel}">`));
+    const posicoes = ARQUIVOS_DA_BASE.map((rel) => a.texto.indexOf(SOB_DEMANDA.has(rel) ? `<referencia caminho="${rel}">` : `<arquivo caminho="${rel}">`));
     assert.deepEqual([...posicoes].sort((x, y) => x - y), posicoes);
     assert.ok(posicoes.every((p) => p >= 0));
+  });
+
+  it("documento sob demanda entra só com título e seções, sem o corpo", () => {
+    const r = referenciaDe("docs/x.md", "# Título X\n\ntexto longo que não entra\n\n## 1. Rotas\nbla\n## 2. Variáveis\n");
+    assert.match(r, /^<referencia caminho="docs\/x.md">/);
+    assert.match(r, /Título X\. Texto inteiro sob demanda/);
+    assert.match(r, /Seções: 1\. Rotas · 2\. Variáveis/);
+    assert.ok(!r.includes("texto longo"));
+    for (const rel of SOB_DEMANDA) assert.ok((ARQUIVOS_DA_BASE as readonly string[]).includes(rel), rel);
   });
 
   it("falha se o contrato 07 perder a seção de roteamento", () => {
@@ -139,7 +148,7 @@ describe("BASE cacheável", () => {
     assert.equal(camadas.length, 3);
     assert.ok(camadas[0]!.startsWith("Você é o Vega"));
     // o que mais muda (ENV_E_CHAVES, guias) fica na última camada; o processo estável, na primeira
-    assert.ok(camadas[2]!.includes('<arquivo caminho="docs/ambiente/ENV_E_CHAVES.md">'));
+    assert.ok(camadas[2]!.includes('<referencia caminho="docs/ambiente/ENV_E_CHAVES.md">'));
     assert.ok(camadas[0]!.includes('<arquivo caminho="processo/04_RITUAL_DE_SESSAO.md">'));
     const blocos = blocosDeSistema(base.texto, "manager", "1h");
     assert.deepEqual(blocos.map((b) => !!b.cache_control), [true, true, false, true]);
@@ -292,7 +301,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
       "ver_clientes", "ver_cliente", "ver_crm", "ver_frota", "ver_conversa_com_agente",
       "ver_metricas_de_velocidade", "ver_maquinas_e_workers", "lembrar", "ver_indice_da_memoria", "ler_por_delegacao",
       "ver_conversas_whatsapp", "ler_conversa_whatsapp", "buscar_no_whatsapp", "resumo_comercial",
-      "delegar_redacao", "consultar_opus", "ver_manual_de_bordo", "edwin_ver_pedido", "ver_proposta", "ver_agente_cursor",
+      "delegar_redacao", "consultar_opus", "ver_manual_de_bordo", "edwin_ver_pedido", "ver_proposta", "ver_agente_cursor", "achar_no_repo",
     ].sort());
     assert.deepEqual(por("internal_write"), [
       "ajustar_rotina", "atribuir_distilla", "avisar_painel", "classificar_e_organizar", "falar_com_agente", "gravar_cliente",
@@ -316,7 +325,7 @@ describe("catálogo de ferramentas (contrato 07, seção 4)", () => {
   it("nomes únicos, esquema de objeto fechado e lista estável byte a byte", () => {
     const nomes = CATALOGO.map((t) => t.name);
     assert.equal(new Set(nomes).size, nomes.length);
-    assert.equal(nomes.length, 75);
+    assert.equal(nomes.length, 76);
     for (const t of ferramentasParaApi()) {
       const s = t.input_schema as { type: string; additionalProperties?: boolean };
       assert.equal(s.type, "object", t.name);
