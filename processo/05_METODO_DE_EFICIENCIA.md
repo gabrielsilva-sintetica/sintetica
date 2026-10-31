@@ -78,6 +78,9 @@ O Spider (varredura e `painel.ritual_estado`) só **mostra** o estado dos rituai
 | `ENV_E_CHAVES.md` fora da BASE, como consulta | 22,7 mil caracteres lidos do cache em toda chamada | BASE menor |
 | `memoria:indexar` agendado | 48% de cobertura | busca vetorial completa |
 | Evento por tarefa de Worker com a ferramenta | não existe contagem de Workers grátis × Claude | medir a delegação |
+| BASE menor: tabelas de referência (variáveis, rotas) como índice na BASE, texto inteiro sob demanda (sugestão do chat do cache, 31/10; itens 2.6 de `docs/integracoes/vps-catalogo-de-softwares.md`) | 400 mil caracteres (~228 mil tokens) lidos em toda volta, US$ 0,046 por volta no Sonnet; os 5 maiores arquivos somam 32% | menos tokens por volta; só com teste de respostas antes e depois, junto de um `cache:atualizar` |
+| Batch API (50% mais barato, soma com o cache) para o que ainda for API e puder esperar (sugestão do chat do cache, item 2.7) | chamadas síncronas | metade do preço no que esperar |
+| Rotinas do Vega pela fila da VPS (`claude -p`, assinatura) depois da pré-checagem, em vez de conversa pela API (sugestão do chat do cache, item 3.6) | conversa pela API | tirar a rotina do custo da API |
 
 ## 11. Registro de melhorias (uma linha por rodada, com número)
 | Data | Melhoria | Antes | Depois |
