@@ -287,3 +287,14 @@ Tabela Passo · Como · Falha conhecida. Cada linha cita a memória em `docs/mem
 - Worktree de pedido sem `node_modules` (e o da `/srv/sintetica/sintetica` também vazio): `npm ci` na raiz do worktree leva ~8 s. Nunca symlink para outro `node_modules` antes do `npm ci` (ele limparia o alvo). Lista longa em celular: `<details>` nativo com total no resumo, aberto só se couber (31/10/2026, vps/clientes-ficha-celular).
 ### 7.x Worktree de pedido sem `node_modules` (31/10, pedido `vps/galaxia-busca-estado`)
 Worktree em `/srv/sintetica/pedidos/<id>` nasce sem dependências; symlink para o `node_modules` do checkout da API não serve (vitest não está lá e o Vite grava `.vite-temp` no destino do link). Receita que funcionou: `npm ci --no-audit --no-fund` na raiz do worktree (~6 s), depois em `apps/painel` `npx vitest run <arquivos>` e `npx tsc --noEmit`. `node_modules` já é ignorado pelo git.
+
+### 7.x Frota de chats do Claude Code na VPS para uma frente grande de front-end (memória `2026-10-31--claude-code--iocus-admin-remodelagem.md`)
+Kit: `agentes/distilla/toolkits/remodelagem-pela-vps/` (orquestrador bash + briefs). Primeiro uso: Admin da IOCUS, 31/10, ~2 h, 50/50 rotas e 64/64 fluxos iguais antes × depois.
+| Passo | Como | Falha conhecida |
+|---|---|---|
+| Repo de outra conta | `gh auth token --user <conta> \| ssh ... 'read T; ...'` grava `~/build/.<frente>-gh.env` (600) e `credential.helper` lê dele; remote sem token | `git fetch` com a conta ativa errada dá "Repository not found" |
+| Lançar | `tmux new-session -d -s <frente> "bash orquestrador.sh"`; chats `claude -p -n "<nome>" --session-id <uuid> --model opus --permission-mode bypassPermissions --output-format stream-json --verbose` | `bypassPermissions` funciona como usuário `sintetica` (não root) |
+| Sem parar | estado = última linha `type: result`; sem `success`, 10 min e `--resume <sid>`; verificação vermelha volta ao mesmo chat | mudar o pedido no meio: matar o tmux e retomar cada chat com prompt de adendo |
+| Provar função | chat Bancada: Supabase e backend locais com semente, Playwright em todas as rotas, `antes` × `depois` | `seed.sql` pode estar quebrado nas migrations novas: cópia corrigida fora do Git |
+| Conferir e entregar | revisar a tela (túnel `-L` + `next dev` na worktree) e o relatório da bancada; push só da branch; link do preview (status do commit no GitHub) | preview da Vercel de time responde 302 (proteção): o dono entra com a conta dele |
+
