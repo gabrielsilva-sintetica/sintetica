@@ -11,9 +11,16 @@ import { useEmDemonstracao } from '../../lib/use-demo';
 import h from '../../app/(painel)/home.module.css';
 import s from '../spider/spider-pagina.module.css';
 import v from './vps-pagina.module.css';
-import { buscarFila, buscarPedido, criarPedido, duracao, type AgenteDaVps, type FilaDaVps, type PedidoDaVps, type RepoDaVps } from './api';
+import { buscarFila, buscarPedido, criarPedido, duracao, type AgenteDaVps, type FilaDaVps, type PedidoDaVps, type RepoDaVps, type TipoDoGpt } from './api';
 
-const NOME_DO_AGENTE: Record<AgenteDaVps, string> = { edwin: 'Edwin', distilla: 'Distilla', spider: 'Spider' };
+const NOME_DO_AGENTE: Record<AgenteDaVps, string> = { edwin: 'Edwin', distilla: 'Distilla', spider: 'Spider', gpt: 'Oficina GPT' };
+// a Oficina GPT (ChatGPT web no Chrome da VPS) atende quatro tipos; o resultado fica em arquivo na VPS
+const TIPOS_DO_GPT = [
+  { valor: 'imagem', rotulo: 'Imagem', detalhe: 'na resolução original' },
+  { valor: 'documento', rotulo: 'Documento', detalhe: 'processar e resumir' },
+  { valor: 'edicao', rotulo: 'Edição', detalhe: 'texto final editado' },
+  { valor: 'codigo', rotulo: 'Código simples', detalhe: 'arquivos por bloco' },
+];
 const TEXTO_DO_ESTADO = { fila: 'na fila', rodando: 'rodando', feito: 'feito', erro: 'erro' } as const;
 const FILTRO = [
   { valor: 'todos', rotulo: 'Todos os agentes' },
@@ -46,7 +53,7 @@ function CartaoDoPedido({ p }: { p: PedidoDaVps }) {
       <div className={s.casoCorpo}>
         <div className={s.casoTopo}>
           <strong>{p.titulo}</strong>
-          <span className={s.casoAlvo}>{NOME_DO_AGENTE[p.agente]} · {p.repo}</span>
+          <span className={s.casoAlvo}>{NOME_DO_AGENTE[p.agente]} · {p.agente === 'gpt' ? (p.tipo ?? 'gpt').replace('gpt-', '') : p.repo}</span>
         </div>
         <p>
           {TEXTO_DO_ESTADO[p.estado]}
@@ -77,6 +84,7 @@ function CartaoDoPedido({ p }: { p: PedidoDaVps }) {
 function NovoPedido({ aoCriar }: { aoCriar: () => void }) {
   const [agente, setAgente] = useState<AgenteDaVps>('distilla');
   const [repo, setRepo] = useState<RepoDaVps>('sintetica');
+  const [tipoGpt, setTipoGpt] = useState<TipoDoGpt>('imagem');
   const [titulo, setTitulo] = useState('');
   const [prompt, setPrompt] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null);
@@ -85,7 +93,7 @@ function NovoPedido({ aoCriar }: { aoCriar: () => void }) {
     e.preventDefault();
     setEnviando(true);
     try {
-      const id = await criarPedido({ agente, repo, titulo: titulo.trim(), prompt: prompt.trim() });
+      const id = await criarPedido({ agente, repo, titulo: titulo.trim(), prompt: prompt.trim(), ...(agente === 'gpt' ? { ref: { tipo: tipoGpt } } : {}) });
       tocarSom('powerup');
       setMsg({ ok: true, texto: `Pedido ${id.slice(0, 8)} na fila.` });
       setTitulo('');
@@ -101,10 +109,14 @@ function NovoPedido({ aoCriar }: { aoCriar: () => void }) {
     <form className={v.form} onSubmit={enviar} aria-label="Novo pedido para a VPS">
       <div className={v.linha}>
         <Seletor rotulo="Quem roda" valor={agente} opcoes={ALVO} aoMudar={(x) => setAgente(x as AgenteDaVps)} variante="campo" />
-        <Seletor rotulo="Pasta do repositório" valor={repo} opcoes={REPOS} aoMudar={(x) => setRepo(x as RepoDaVps)} variante="campo" />
+        {agente === 'gpt' ? (
+          <Seletor rotulo="Tipo" valor={tipoGpt} opcoes={TIPOS_DO_GPT} aoMudar={(x) => setTipoGpt(x as TipoDoGpt)} variante="campo" />
+        ) : (
+          <Seletor rotulo="Pasta do repositório" valor={repo} opcoes={REPOS} aoMudar={(x) => setRepo(x as RepoDaVps)} variante="campo" />
+        )}
       </div>
       <input className={v.campo} value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Título do pedido" maxLength={160} aria-label="Título do pedido" required />
-      <textarea className={v.campo} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="O pedido completo: o Claude Code da VPS não vê outra conversa" rows={5} aria-label="Pedido" required />
+      <textarea className={v.campo} value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={agente === 'gpt' ? (tipoGpt === 'imagem' ? 'O prompt da imagem, no método PromptLens' : 'O pedido completo: o ChatGPT da VPS abre conversa nova') : 'O pedido completo: o Claude Code da VPS não vê outra conversa'} rows={5} aria-label="Pedido" required />
       <div className={s.acoes}>
         <button type="submit" className={s.botao} disabled={enviando || titulo.trim().length < 3 || prompt.trim().length < 10}>
           {enviando ? 'Gravando…' : 'Gravar na fila'}
@@ -162,7 +174,7 @@ export function VpsPagina() {
         VPS <span className={h.displayAcento}>a fila</span>
       </h1>
       <p className={h.lead}>
-        Edwin, Distilla e o diagnóstico do Spider que pede repositório rodam como Claude Code no computador 24 h. O painel só grava o pedido aqui; o executor da VPS pega, roda e devolve a saída. Cada execução fica registrada no uso do painel.
+        Edwin, Distilla e o diagnóstico do Spider que pede repositório rodam como Claude Code no computador 24 h; a Oficina GPT (ChatGPT no navegador da VPS) faz imagem, documento, edição e código simples. O painel só grava o pedido aqui; o executor da VPS pega, roda e devolve a saída. Cada execução fica registrada no uso do painel.
       </p>
       <ul className={s.placar}>
         <li>

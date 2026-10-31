@@ -40,6 +40,7 @@
 | **Recraft** (SVG nativo, estilos de marca, vectorize; preços, limites, MCP e skill; encaixe na Distilla) | `recraft.md` | pesquisa Claude Code |
 | Ligação com o repositório de front-end (leitura pelo agente, coleções `componentes` e `conhecimento-frontend`) | `frontend.md` | B12 |
 | O Spider, Especialista de teia, debugging e eficiência (varredura sem IA, consertos por código, teia dos agentes, identidade; candidato) | `spider.md` | MET |
+| Oficina GPT: ChatGPT web num Chrome persistente da VPS (documento, edição, código simples, imagem na resolução original), agente `gpt` da fila da VPS | `oficina-gpt.md` | GPT |
 | O Distilla, subagente de front-end do Vega (repositório fundido em `agentes/distilla`, agente, evento `subagent`, cartão no chat, kits) | `distilla.md` | D3 |
 | Guia da ligação real entre interface, BFF, agente e API (SSE no BFF, formato do chat, fim dos dados falsos) | `GUIA_INTEGRACAO_FRONT_BACK_REAL.md` | Antigravity, para a B9 |
 

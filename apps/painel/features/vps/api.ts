@@ -3,7 +3,8 @@
 import { apiRequest } from '../../lib/http';
 import { type Linha, ehLinha, numero, texto, textoOu } from '../../lib/valores';
 
-export type AgenteDaVps = 'edwin' | 'distilla' | 'spider';
+export type AgenteDaVps = 'edwin' | 'distilla' | 'spider' | 'gpt';
+export type TipoDoGpt = 'documento' | 'edicao' | 'codigo' | 'imagem';
 export type RepoDaVps = 'sintetica' | 'aprendizado-frontend';
 export type EstadoDoPedido = 'fila' | 'rodando' | 'feito' | 'erro';
 
@@ -27,6 +28,8 @@ export interface PedidoDaVps {
   concluidoEm: string | null;
   saidaInicio: string | null;
   saidaChars: number;
+  /** Tipo do pedido (no agente gpt: gpt-documento, gpt-edicao, gpt-codigo, gpt-imagem). */
+  tipo: string | null;
 }
 
 export interface UsoDaVps {
@@ -45,7 +48,7 @@ export interface FilaDaVps {
   uso: UsoDaVps;
 }
 
-const AGENTES: AgenteDaVps[] = ['edwin', 'distilla', 'spider'];
+const AGENTES: AgenteDaVps[] = ['edwin', 'distilla', 'spider', 'gpt'];
 const ESTADOS: EstadoDoPedido[] = ['fila', 'rodando', 'feito', 'erro'];
 const n0 = (v: unknown) => numero(v) ?? 0;
 
@@ -72,6 +75,7 @@ export function mapearPedido(p: Linha): PedidoDaVps {
     concluidoEm: texto(p.concluido_em),
     saidaInicio: texto(p.saida_inicio) ?? texto(p.saida),
     saidaChars: n0(p.saida_chars) || (texto(p.saida)?.length ?? 0),
+    tipo: texto(p.tipo),
   };
 }
 
@@ -106,7 +110,7 @@ export async function buscarPedido(id: string, signal?: AbortSignal): Promise<{ 
   return { saida: textoOu(o.saida, ''), prompt: textoOu(o.prompt, '') };
 }
 
-export async function criarPedido(p: { agente: AgenteDaVps; repo: RepoDaVps; titulo: string; prompt: string }): Promise<string> {
+export async function criarPedido(p: { agente: AgenteDaVps; repo: RepoDaVps; titulo: string; prompt: string; ref?: { tipo: TipoDoGpt } }): Promise<string> {
   const r = await apiRequest<unknown>('vps/pedidos', { method: 'POST', json: p });
   return ehLinha(r) ? textoOu(r.id, '') : '';
 }

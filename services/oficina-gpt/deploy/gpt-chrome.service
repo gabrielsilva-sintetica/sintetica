@@ -1,0 +1,14 @@
+[Unit]
+Description=Oficina GPT - Chrome persistente com o ChatGPT logado (perfil em ~/.sintetica/oficina-gpt/perfil, CDP em 127.0.0.1:9223)
+After=gpt-tela.service
+Requires=gpt-tela.service
+
+[Service]
+Type=simple
+Environment=DISPLAY=:99
+ExecStart=/usr/bin/google-chrome --user-data-dir=%h/.sintetica/oficina-gpt/perfil --remote-debugging-address=127.0.0.1 --remote-debugging-port=9223 --no-first-run --no-default-browser-check --password-store=basic --window-position=0,0 --window-size=1440,1000 --lang=pt-BR https://chatgpt.com/
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
