@@ -2,32 +2,16 @@
  "schema": "a2a.colab-log.v1",
  "name": "wan-teste",
  "project": "painel-a2a",
- "run_id": "b7c5556b-b4f2-48e1-a631-c3fbe6bbb545",
- "state": "failed",
- "phase": "encerrado",
- "exit_code": -9,
+ "run_id": "01a7f58c-c6cc-471b-aa42-984eb3795bff",
+ "state": "running",
+ "phase": "executando",
+ "exit_code": null,
  "reason": null,
- "duration_seconds": 1368,
- "heartbeats": 4,
- "resumed_items": 0,
+ "duration_seconds": 6,
+ "heartbeats": 0,
+ "resumed_items": 2,
  "items_done": 2,
- "artifacts": [
-  {
-   "name": "fundicao-bf16-ultimo.mp4",
-   "size": 218330,
-   "sha256": "1677a8954148ec945abec0d409dbadc5ab1c16e2e1fba306051e76ec02007bf0"
-  },
-  {
-   "name": "fundicao-fp16-ultimo.mp4",
-   "size": 211606,
-   "sha256": "b23b2e9592e220c3790de1dbeae6e7d936e5b966708869367017f2509b84c309"
-  },
-  {
-   "name": "resultado.json",
-   "size": 562,
-   "sha256": "53162311a85e6ac1086c39e7ddb07ceb40f35209043d5d84028a21e20161b3c4"
-  }
- ],
- "updated_at": "2026-10-31T05:22:20Z",
- "log_pushed": true
+ "artifacts": [],
+ "updated_at": "2026-10-31T05:24:08Z",
+ "log_pushed": false
 }
