@@ -15,7 +15,7 @@
 .palco {
   position: relative;
   width: 100%;
-  height: clamp(520px, 80vh, 980px);
+  height: clamp(520px, calc(100dvh - 15rem), 980px);
   overflow: hidden;
   isolation: isolate;
   border-radius: 22px;
@@ -94,11 +94,22 @@
   opacity: calc(var(--viagem) * (1 - var(--viagem)) * 3.6);
 }
 
-.menu {
-  top: 0.8rem;
-  left: 0.8rem;
-  z-index: 8;
-  max-width: min(340px, calc(100% - 1.6rem));
+.barra {
+  margin-bottom: 0.6rem;
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: min(420px, 100%);
 }
 
 .ambientes {
@@ -162,7 +173,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  max-height: min(36vh, 280px);
+  max-height: min(30vh, 220px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -314,10 +325,6 @@
 @media (max-width: 720px) {
   .palco {
     height: clamp(460px, 74vh, 700px);
-  }
-
-  .menu {
-    max-width: calc(100% - 1.6rem);
   }
 
   .voltar {

@@ -91,6 +91,7 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
   const [aproximando, setAproximando] = useState<{ portal: Portal; progresso: number } | null>(null);
   const [cheio, setCheio] = useState(false);
   const [busca, setBusca] = useState('');
+  const [listaAberta, setListaAberta] = useState(false);
 
   // ---- os portais: só onde o mesmo dado existe nos dois ambientes
   const mundoDoMapa = useMemo(
@@ -404,6 +405,42 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
 
   return (
     <div className={`${estilos.envoltorio} ${cheio ? estilos.cheio : ''}`}>
+      <Retratil id="ambientes" rotulo="Universo" className={estilos.barra} estatico fechaNoCelular>
+        <div className={estilos.linha}>
+          <div className={estilos.ambientes} role="group" aria-label="Ambientes">
+            {AMBIENTES.map((a) => (
+              <button key={a.id} type="button" className={estilos.ambiente} aria-pressed={a.id === ativo} onClick={() => irParaAmbiente(a.id)} title={a.resumo} disabled={!!viajando}>
+                {a.nome}
+              </button>
+            ))}
+          </div>
+          {portaisAqui.length > 0 ? (
+            <button type="button" className={estilos.pequeno} onClick={() => setListaAberta((v) => !v)} aria-expanded={listaAberta}>
+              Portais ({portaisAqui.length})
+            </button>
+          ) : null}
+          <button type="button" className={estilos.pequeno} onClick={() => setCheio((v) => !v)} aria-pressed={cheio}>
+            {cheio ? 'Sair da tela cheia' : 'Tela cheia'}
+          </button>
+        </div>
+        {listaAberta && portaisAqui.length > 0 ? (
+          <div className={estilos.lista}>
+            <input className={estilos.busca} value={busca} onChange={(e) => setBusca(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder="Buscar portal deste ambiente…" aria-label="Buscar portal" />
+            <ul className={estilos.portais}>
+              {filtrados.map((e) => (
+                <li key={e.portal.id}>
+                  <button type="button" onClick={() => entrarPeloPortal(e.portal)} disabled={!!viajando} title={e.portal.porque}>
+                    <b>{e.portal.dado.nome}</b>
+                    <span>
+                      {e.portal.dado.tipo === 'agente' ? 'agente' : 'projeto'} → {nomeDoAmbiente(e.para.ambiente)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </Retratil>
       <div ref={palcoRef} className={estilos.palco} data-viagem={estadoDoPalco} data-ambiente={ativo} role="application" aria-label="Universo: a galáxia da frota e o mapa do Spider num só mundo. Aproxime o zoom de um portal para atravessar; afaste para voltar.">
         <div className={estilos.camada} ref={(el) => void (camadas.current.galaxia = el)} style={{ display: visivel('galaxia') ? 'block' : 'none', pointerEvents: ativo === 'galaxia' && !viajando ? 'auto' : 'none' }} data-ambiente="galaxia" aria-hidden={ativo !== 'galaxia'} onClickCapture={aoClicarNaGalaxia}>
           {montados.has('galaxia') && frota ? <AmbienteGalaxia ref={handles.galaxia} frota={frota} /> : null}
@@ -418,35 +455,6 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
         <span className={estilos.anelDoPortal} aria-hidden="true" />
         <span className={estilos.veu} aria-hidden="true" />
 
-        <Retratil id="ambientes" rotulo="Universo" className={estilos.menu} fechaNoCelular>
-          <div className={estilos.ambientes} role="group" aria-label="Ambientes">
-            {AMBIENTES.map((a) => (
-              <button key={a.id} type="button" className={estilos.ambiente} aria-pressed={a.id === ativo} onClick={() => irParaAmbiente(a.id)} title={a.resumo} disabled={!!viajando}>
-                {a.nome}
-              </button>
-            ))}
-          </div>
-          {portaisAqui.length > 0 ? (
-            <>
-              <input className={estilos.busca} value={busca} onChange={(e) => setBusca(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder="Portais deste ambiente…" aria-label="Buscar portal" />
-              <ul className={estilos.portais}>
-                {filtrados.map((e) => (
-                  <li key={e.portal.id}>
-                    <button type="button" onClick={() => entrarPeloPortal(e.portal)} disabled={!!viajando} title={e.portal.porque}>
-                      <b>{e.portal.dado.nome}</b>
-                      <span>
-                        {e.portal.dado.tipo === 'agente' ? 'agente' : 'projeto'} → {nomeDoAmbiente(e.para.ambiente)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : null}
-          <button type="button" className={estilos.pequeno} onClick={() => setCheio((v) => !v)} aria-pressed={cheio}>
-            {cheio ? 'Sair da tela cheia' : 'Tela cheia'}
-          </button>
-        </Retratil>
 
         {origem && ativo === origem.b.ambiente && !viajando ? (
           <button type="button" className={estilos.voltar} onClick={voltar} onPointerDown={(e) => e.stopPropagation()} title={origem.porque}>
