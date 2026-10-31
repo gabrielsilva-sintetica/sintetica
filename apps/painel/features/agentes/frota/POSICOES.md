@@ -31,6 +31,31 @@ Geometria: o Vega (sol) no centro; as direções são ângulos em volta dele (o 
 ## Mais espaço entre os corpos (2026-10-30)
 Pedido do Gabriel: "mais espaço entre os núcleos, para entender os movimentos e ler tudo". O mundo foi esticado em volta do sol por um fator (`ESPACO` em `galaxia.ts`: 1,4 na paisagem e 1,3 no retrato) que multiplica os raios dos anéis (172, 205, 272, 380, 430) e a distância dos cantos da sede e dos especialistas; as folgas entre vizinhos (estações da sede, leque dos especialistas) crescem 70% desse fator. Ângulos, ordem e `porque` não mudam (tudo gira em volta do sol), os corpos mantêm o tamanho e a câmera começa no quadro que mostra tudo (`caixaDoSistema`). A tela lê o quadro inicial, o minimapa e a busca da mesma lista de corpos.
 
+## Agentes agindo (galáxia viva, frente 3, 2026-10-31)
+Pedido do Gabriel: numa execução o Distilla não aparecia agindo sobre o IOCUS; o planeta tem de responder, com as naves e as estações do Distilla repensando, reconstruindo e pintando, e elas indo embora quando acabar. Código: `acoes.ts` (estado), `AcaoNaSecao.tsx` (desenho), `acoes.module.css`; teste `tests/unit/galaxia-acoes.test.ts`.
+
+**O dado que liga tudo:** a execução aberta do agente (`current_run` em GET fleet, criada e fechada por `ingest_event` `run_started` / `progress` / `run_ended`), com a seção onde age (`current_run.section`, pelo `data.section` do evento, migration `20261031220000`) e o resumo. Sem execução aberta, sem ação: a nave fica na órbita como antes.
+
+| Camada | Silhueta | Na órbita (parado) | Agindo (execução aberta) | No fim (`run_ended`) | Dado que liga |
+|---|---|---|---|---|---|
+| **Gerente** (cruzador: Claude Code, Antigravity, GPT de desktop, terminal) | casco alongado com a logo na placa | gira em volta do projeto (75 s por volta) | sai da órbita e voa até a seção (ida de 4,2 s), para sobre a obra e trabalha com um feixe até ela | volta para fora do planeta e retoma a órbita | `current_run`, `section`, resumo |
+| **Especialista** (Distilla, Spider; e o agente da fila da VPS `vps-<especialista>-<projeto>`) | a estação dele (a destilaria da Distilla, a do Spider) | na estação dele, no canto dos especialistas | a estação estaciona sobre a obra e três naves dele giram em volta com feixes; um fio sai da estação do especialista até o planeta, com uma nave correndo nele | parte e some (o da fila da VPS só existe enquanto age) | slug `vps-<especialista>-…` ou pai especialista; `external_ref = vps:<pedido>` |
+| **Worker** (drone: chat de navegador) | drone pequeno e ligeiro | gira rápido (45 s) | vai à obra e faz vai-e-volta com a carga até quem o comanda: o pai, se age na mesma obra; senão quem lidera a obra; senão o porto na borda | parte e volta à órbita | `pai`, obra do pai |
+| **Indústria** (estaleiro: Cursor Cloud, VM; fundição: Colab e GPU) | estaleiro/fundição, a maior | gira devagar (100 s) | **pousa** na obra (desce do alto, com sombra), trabalha (o estaleiro gira o guindaste, a fundição solta faíscas) | **decola** (sobe e some) | camada `fabrica`, `industriaDo` |
+| **Bot de tarefa** (estação) | estação | orbita o planeta, com os agentes dele em volta | a estação **fica**: só os agentes que agem saem dela | — | `pai` |
+| **Agente** (satélite) | satélite com a logo | gira (75 s) | vai à obra e trabalha com feixe, como o gerente | parte | `current_run` |
+
+**O gesto** (o que a nave faz na obra) vem do resumo da execução: o executor da VPS abre o resumo com o verbo, tirado do que mudou de fato no worktree (nada mudou = **Repensando**; só aparência, CSS, tema, imagem = **Pintando**; código = **Reconstruindo**); os outros agentes descrevem o que fazem e o verbo é lido das palavras (planejar, analisar → repensar; CSS, cor, estilo, arte → pintar). Sem verbo: começo de execução é repensar, o resto reconstruir.
+- **Repensar**: anéis de varredura girando sobre a obra (violeta).
+- **Reconstruir**: andaime que sobe e desce e blocos assentando um a um (âmbar).
+- **Pintar**: manchas de tinta acendendo e feixes correndo (rosa).
+
+**O planeta responde:** luz na seção, na cor do gesto (mais fraca enquanto a nave ainda vai, inteira quando age, apagando quando ela parte) e, de perto, o anel de obra girando. De longe só a luz, a nave e a trilha; de perto (planeta com 640 px ou mais na tela, o mesmo limiar do pouso) entram andaime, feixes, tinta, carga, guindaste e faíscas. As peças passam por `PecaNoSvg`, então ganham os níveis da pirâmide (`docs/integracoes/niveis-de-detalhe.md`) quando a fábrica publicar.
+
+**Onde fica a obra:** na base da seção na superfície (`secoesNoPlaneta`, frente 2: `Planeta.secoes`); seção que ainda não tem base no planeta fica num ponto estável pelo nome dela (mesmo nome, mesmo lugar) a 55% do raio; sem seção, o centro do planeta. Vários na mesma obra: o primeiro (especialista e gerente antes de worker e indústria; depois o nome) em cima dela, os outros em volta a cada 72°.
+
+**O que não vem de dado (medida de desenho):** as durações da ida (4,2 s) e da partida (6,5 s), as três naves do especialista, as cores dos gestos, os 72° entre vizinhos na obra e o ponto provisório da seção.
+
 ## O que não vem de dado (dito, não escondido)
 - A **ordem dos diretores centrais** em volta do sol é fixa por papel no código.
 - Os **raios** dos anéis (172, 272, 380, 430, vezes o `ESPACO`), os tamanhos e a **abertura** dos cantos reservados são medidas de desenho.

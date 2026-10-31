@@ -28,6 +28,7 @@ export interface CorpoEmNiveisProps {
   altura?: number;
   limita?: boolean;
   ladrilhos?: boolean;
+  desdeZero?: boolean;
   className?: string;
   children?: React.ReactNode;
 }
@@ -98,6 +99,9 @@ export interface PecaNoSvgProps {
   parada?: boolean;
   /** com o motor de níveis: a peça segura a câmera quando esgota a pirâmide (o planeta, que vira superfície, não) */
   limita?: boolean;
+  /** corpo próprio publicado sem deploy (máquina viva: `pecas/planeta-<projeto>`): se o índice tiver, a pirâmide dele cobre
+   *  esta peça desde o nível 0; se não tiver, fica esta peça */
+  corpoProprio?: string;
 }
 
 /** A peça posicionada no sistema de coordenadas do SVG (x, y = canto de cima à esquerda). */
@@ -117,7 +121,7 @@ export function useTelaDeToque(): boolean {
   return toque;
 }
 
-export function PecaNoSvg({ id, x, y, largura, altura = largura, className, parada = false, limita = true }: PecaNoSvgProps) {
+export function PecaNoSvg({ id, x, y, largura, altura = largura, className, parada = false, limita = true, corpoProprio }: PecaNoSvgProps) {
   const p = peca(id);
   const reduzido = useMovimentoReduzidoDoNavegador();
   const toque = useTelaDeToque();
@@ -125,6 +129,13 @@ export function PecaNoSvg({ id, x, y, largura, altura = largura, className, para
   const semVideo = !nivel.videos && id !== 'sol';
   const pixels = Math.max(largura, altura) * nivel.pxPorUnidade;
   const { Corpo } = nivel;
+  if (Corpo && corpoProprio) {
+    return (
+      <Corpo corpo={corpoProprio} x={x} y={y} largura={largura} altura={altura} limita={limita} desdeZero className={className}>
+        <image href={imagemParaOTamanho(p.imagem, pixels)} x={x} y={y} width={largura} height={altura} data-peca={p.id} />
+      </Corpo>
+    );
+  }
   if (!p.loop || parada || reduzido || semVideo || toque || (Corpo && pixels > VIDEO_ATE)) {
     const imagem = imagemParaOTamanho(p.imagem, pixels);
     if (!Corpo) return <image href={imagem} x={x} y={y} width={largura} height={altura} className={className} data-peca={p.id} />;

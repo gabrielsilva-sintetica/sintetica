@@ -189,8 +189,13 @@ tudo dentro do SVG, voltando ao soltar. O emulador do desktop não mostra nenhum
 gravar a câmera no `<g>` ao soltar; o render do React no meio do gesto usa a câmera do começo; `overflow: hidden` no `<svg>`. É o
 mesmo motivo de o canvas (céu, mapa do Spider) andar liso no aparelho.
 
-<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
-## 16. Pirâmide de ladrilhos por corpo num SVG com câmera (galáxia, GVI, 31/10)
+## 16. Partes reais de um corpo como bases na superfície, com o porquê do dado (galáxia viva, frente 2; memória `2026-10-31--claude-code--gvi-projetos-dos-planetas.md`)
+Quando um corpo (planeta, cliente) tem partes reais (Admin, App, Site), elas viram **bases dentro do círculo** a partir de ~140 px de diâmetro, sem texto fixo (nome e porquê no `<title>` e no painel do foco).
+- **Posição pelo dado, nunca hash:** lado da luz = tem código; lado da noite = só no contexto. A mais ativa (commits em 30 dias) de frente para a luz e mais perto do centro (raio 0,72 → 0,32); as outras alternam 0, +1, −1, +2… num passo de até 40°; tamanho pela raiz do número de arquivos (8% a 18% do diâmetro). Função pura `secoesNoPlaneta` em `features/agentes/frota/galaxia.ts`, teste em `tests/unit/galaxia-secoes.test.ts`.
+- **Retrocompatível:** campo novo opcional no tipo (`secoes?`, `secaoDoProjeto?`); API antiga sem a lista = corpo sem bases.
+- **Desenho provisório por tipo** até a arte: plataforma + anel tracejado + cúpula com a cor do tipo (`EstacoesDoPlaneta.tsx`, `secoes.module.css`); a chave do corpo já é a do contrato de níveis (`secoes/<projeto>--<seção>`), para a peça entrar sem mexer na tela.
+
+## 17. Pirâmide de ladrilhos por corpo num SVG com câmera (galáxia, GVI, 31/10)
 Quando o zoom passa do que a imagem tem: o corpo vira `<g>` com a peça de sempre por baixo e, por cima, só os ladrilhos do nível que a tela pede e só os da vista.
 ```tsx
 // nível: o de cima enquanto estica até 15%
@@ -207,6 +212,16 @@ const p = new DOMPoint(clientX, clientY).matrixTransform(inv);
 - Limite de zoom: o corpo grande na vista que esgotou a pirâmide segura a câmera (`Math.max(limite, zoomAtual)`: segura, não empurra).
 - Código: `apps/painel/features/agentes/frota/lod/`; contrato `docs/integracoes/niveis-de-detalhe.md`.
 
+## 18. Agente agindo numa visualização: estado puro da execução real + desenho por fase (galáxia viva, 31/10/2026)
+- **Estado separado do desenho.** Uma função pura (`acoesDaFrota(frota, antes, agora)` em `features/agentes/frota/acoes.ts`) recebe o dado real (a execução aberta de cada agente) e o estado anterior e devolve quem age, onde e em que fase (indo → agindo → partindo). Testável sem DOM; o relógio só decide o fim de uma animação, nunca quem entra ou sai.
+- **Saída sem dado**: quem tinha execução e não tem mais vira `partindo` e some depois da duração da partida; o hook (`useAcoesDaFrota`) agenda um único `setTimeout` para a próxima troca de fase, sem `requestAnimationFrame` permanente.
+- **Animação que não recomeça ao remontar**: `animation-delay` negativo = `-(agora - desde)`; a fase continua de onde estaria.
+- **Movimento por variável CSS**: `--dx/--dy` no elemento e `transform: translate(calc(var(--dx) * 1px), …)` nos keyframes; em SVG a unidade CSS vale a unidade do usuário do grupo.
+- **Traço que não engorda no zoom**: `vector-effect="non-scaling-stroke"` em andaime, trilha e rota; sem isso, a 400x um traço de 0,2 unidade vira barra grossa.
+- **Detalhe por tamanho na tela**: de longe só luz, nave e trilha; andaime, feixes e tinta só quando o corpo passa do limiar de pixels (o mesmo do pouso).
+- **Conferir sem sujar o banco**: no navegador local, sobrescrever `window.fetch` só para a rota da frota e acrescentar a execução de teste; nada é gravado e a recarga desfaz.
+
+<!-- indice:inicio (gerado por ferramentas/gerar-mapa-de-design.mjs; não editar à mão) -->
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):
