@@ -154,8 +154,10 @@ pub async fn rodar_agora(state: &AppState, slug: &str) -> Result<Uuid, AppError>
     .await
 }
 
-/// Abre a conversa do Vega com o pedido e devolve o id dela assim que o agente aceita o turno. Com `rotina`, grava o
-/// id da conversa e, quando o turno termina, `last_status` = ok | error.
+/// Trabalho automático (rotina, Edwin, Spider, pedido de agente): NUNCA abre conversa do Vega. Ordem do Gabriel
+/// (31/10): nenhum agente usa o agente de novo; referência circular pode queimar todos os créditos de API. Vai para a
+/// fila da VPS (Claude Code na assinatura, custo 0) e devolve o id do pedido. Com `rotina`, a rotina fica `ok` com o
+/// pedido anotado em `last_error` (texto), sem `last_thread_id`.
 pub async fn disparar_conversa(
     state: &AppState,
     titulo: &str,
@@ -166,8 +168,64 @@ pub async fn disparar_conversa(
     disparar_conversa_com(state, titulo, descricao, pedido, rotina, None).await
 }
 
-/// Igual a `disparar_conversa`, com as opções do turno (ex.: esforço médio nas conversas que só delegam).
+/// Igual a `disparar_conversa`; `options` (esforço do turno do Vega) não se aplica mais à fila e é ignorado.
 pub async fn disparar_conversa_com(
+    state: &AppState,
+    titulo: &str,
+    descricao: &str,
+    pedido: &str,
+    rotina: Option<&str>,
+    _options: Option<serde_json::Value>,
+) -> Result<Uuid, AppError> {
+    let origem = rotina.map(|s| format!("rotina:{s}")).unwrap_or_else(|| "painel".into());
+    let r = crate::rotas::vps::enfileirar(
+        state,
+        serde_json::json!({
+            "agente": "spider", "titulo": titulo, "repo": "sintetica", "pedido_por": origem,
+            "prompt": format!("{descricao}\n\n{pedido}\n\n(Você roda no Claude Code da VPS. As ferramentas citadas acima \
+                são as do Vega: use os equivalentes da CLI `node agentes/grokbot/cli/bin/a2a.js` e o banco por `psql` com \
+                `~/.sintetica/vps-db-direta.env`. Nunca abra conversa do Vega.)"),
+            "ref": { "tipo": "plano", "frente": origem },
+        }),
+    )
+    .await;
+    let id = r.as_ref().ok().and_then(|v| v["id"].as_str()).and_then(|s| Uuid::parse_str(s).ok());
+    if let Some(slug) = rotina {
+        let (estado, nota) = match (&r, id) {
+            (Ok(_), Some(id)) => ("ok", format!("Na fila da VPS: pedido {id}")),
+            (Err(e), _) => ("error", e.to_string()),
+            _ => ("error", "A fila da VPS não devolveu o id do pedido".to_string()),
+        };
+        sqlx::query("UPDATE painel.vega_routines SET last_status = $2, last_error = $3 WHERE slug = $1")
+            .bind(slug)
+            .bind(estado)
+            .bind(nota)
+            .execute(&state.pool)
+            .await
+            .ok();
+    }
+    r?;
+    id.ok_or_else(|| AppError::Internal("A fila da VPS não devolveu o id do pedido".into()))
+}
+
+/// Conversa do Vega aberta por um clique do Gabriel na tela (botões da Carteira e do CRM). Exige a pessoa da sessão:
+/// sem usuário (agente, rotina, chave interna) é recusada.
+pub async fn abrir_conversa_pela_tela(
+    state: &AppState,
+    titulo: &str,
+    descricao: &str,
+    pedido: &str,
+    usuario: Option<&crate::usuarios::UsuarioDaSessao>,
+) -> Result<Uuid, AppError> {
+    if usuario.is_none() {
+        return Err(AppError::Forbidden(
+            "Só uma pessoa na tela abre conversa do Vega; agente nenhum usa o Vega".into(),
+        ));
+    }
+    abrir_conversa_do_vega_agora(state, titulo, descricao, pedido, None, None).await
+}
+
+async fn abrir_conversa_do_vega_agora(
     state: &AppState,
     titulo: &str,
     descricao: &str,

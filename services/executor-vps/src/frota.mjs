@@ -38,16 +38,30 @@ export async function mudancasDoWorktree(w) {
   return [...new Set(nomes)];
 }
 
-export function criarRelato(cfg, fetchImpl = fetch) {
+// O RPC chegou a levar 18 s (31/10) e um run_ended estourou os 20 s: a nave ficou agindo depois do fim. Por isso o
+// tempo maior, três tentativas (a chave de idempotência torna a repetição segura) e o erro no log.
+const TENTATIVAS = 3;
+
+export function criarRelato(cfg, fetchImpl = fetch, { log = () => {}, esperaMs = 5_000, timeoutMs = 45_000 } = {}) {
   const ligado = !!(cfg.supabaseUrl && cfg.supabaseChave);
-  async function rpc(funcao, p) {
+  async function rpcUmaVez(funcao, p) {
     const r = await fetchImpl(`${cfg.supabaseUrl}/rest/v1/rpc/${funcao}`, {
       method: 'POST',
       headers: { apikey: cfg.supabaseChave, authorization: `Bearer ${cfg.supabaseChave}`, 'content-profile': 'painel', 'content-type': 'application/json' },
       body: JSON.stringify({ p }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!r.ok) throw new Error(`${funcao}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+  }
+  async function rpc(funcao, p) {
+    for (let i = 1; ; i += 1) {
+      try {
+        return await rpcUmaVez(funcao, p);
+      } catch (e) {
+        if (i >= TENTATIVAS) throw e;
+        await new Promise((r) => setTimeout(r, esperaMs * i));
+      }
+    }
   }
 
   /** `tipo` = run_started | progress | run_ended. Nunca lança: o relato não pode derrubar o pedido. */
@@ -78,7 +92,8 @@ export function criarRelato(cfg, fetchImpl = fetch) {
         },
       });
       return true;
-    } catch {
+    } catch (e) {
+      log(`relato na frota falhou (${tipo} ${String(pedido.id).slice(0, 8)}): ${String(e?.message || e).slice(0, 200)}`);
       return false;
     }
   }

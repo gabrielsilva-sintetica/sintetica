@@ -5,6 +5,7 @@
 // entra só no catálogo.
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { peca, type IdDaPeca } from './catalogo';
+import { DECODIFICAR_NA_HORA } from './decodificar';
 
 /**
  * Nível de detalhe de quem desenha as peças (a galáxia passa o zoom): quantos pixels de tela vale uma unidade do SVG e
@@ -132,16 +133,16 @@ export function PecaNoSvg({ id, x, y, largura, altura = largura, className, para
   if (Corpo && corpoProprio) {
     return (
       <Corpo corpo={corpoProprio} x={x} y={y} largura={largura} altura={altura} limita={limita} desdeZero className={className}>
-        <image href={imagemParaOTamanho(p.imagem, pixels)} x={x} y={y} width={largura} height={altura} data-peca={p.id} />
+        <image {...DECODIFICAR_NA_HORA} href={imagemParaOTamanho(p.imagem, pixels)} x={x} y={y} width={largura} height={altura} data-peca={p.id} />
       </Corpo>
     );
   }
   if (!p.loop || parada || reduzido || semVideo || toque || (Corpo && pixels > VIDEO_ATE)) {
     const imagem = imagemParaOTamanho(p.imagem, pixels);
-    if (!Corpo) return <image href={imagem} x={x} y={y} width={largura} height={altura} className={className} data-peca={p.id} />;
+    if (!Corpo) return <image {...DECODIFICAR_NA_HORA} href={imagem} x={x} y={y} width={largura} height={altura} className={className} data-peca={p.id} />;
     return (
       <Corpo corpo={`pecas/${p.id}`} x={x} y={y} largura={largura} altura={altura} limita={limita} className={className}>
-        <image href={imagem} x={x} y={y} width={largura} height={altura} data-peca={p.id} />
+        <image {...DECODIFICAR_NA_HORA} href={imagem} x={x} y={y} width={largura} height={altura} data-peca={p.id} />
       </Corpo>
     );
   }

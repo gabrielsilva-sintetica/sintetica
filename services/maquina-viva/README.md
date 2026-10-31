@@ -21,6 +21,7 @@ O pedido do Gabriel: "montar uma máquina viva dentro da VPS que cria os element
 ```bash
 node bin/maquina-viva.mjs plano                  # percebe e compara, sem gerar nada
 node bin/maquina-viva.mjs ciclo [--so <corpo>]   # um ciclo agora (o timer faz o mesmo)
+node bin/maquina-viva.mjs limpar [--seco]               # arquiva chats e bots finalizados (aposenta, não apaga)
 node bin/maquina-viva.mjs teste-sem-modelo       # L7: a linha inteira sem IA, com uma vista pronta; cria e apaga os próprios dados
 node bin/maquina-viva.mjs status                 # último ciclo e configuração
 npm test                                         # sem rede e sem modelo
@@ -33,7 +34,7 @@ cd /srv/sintetica/sintetica && git pull --ff-only && bash services/maquina-viva/
 O `atualizar-repos.timer` já faz o `git pull` a cada 10 min, e o ciclo seguinte roda o código novo sem reinstalar. Reinstale só quando a unit mudar.
 
 ## Variáveis (nomes; valores em `~/.sintetica/painel-prod.env` e `~/.sintetica/maquina-viva.env`)
-`A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` (do painel-prod.env); `MAQUINA_SECOES_RPC`, `MAQUINA_VARREDURA_CMD`, `MAQUINA_BRIEF`, `MAQUINA_DETALHE`, `MAQUINA_POR_CICLO`, `MAQUINA_FAMILIAS`, `MAQUINA_REFAZER_ABAIXO_DE`, `MAQUINA_ESPERA_PEDIDO_MIN`, `MAQUINA_FABRICA_TIMEOUT_MIN`, `MAQUINA_BUCKET`, `MAQUINA_PIRAMIDE`, `MAQUINA_FABRICA`, `MAQUINA_PASTA`, `MAQUINA_RAIZ`. Os números são padrões de ritmo e nenhum deles é trava.
+`A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` (do painel-prod.env); `MAQUINA_SECOES_RPC`, `MAQUINA_VARREDURA_CMD`, `MAQUINA_BRIEF`, `MAQUINA_DETALHE`, `MAQUINA_POR_CICLO`, `MAQUINA_FAMILIAS`, `MAQUINA_REFAZER_ABAIXO_DE`, `MAQUINA_ESPERA_PEDIDO_MIN`, `MAQUINA_FABRICA_TIMEOUT_MIN`, `MAQUINA_LEITURA_CURSOR`, `MAQUINA_CARGA_ADIAR`, `MAQUINA_MEMORIA_ADIAR`, `MAQUINA_ARQUIVAR`, `MAQUINA_ARQUIVAR_HORAS`, `CURSOR_API_KEY_SINTETICA`, `CURSOR_API_KEY`, `MAQUINA_BUCKET`, `MAQUINA_PIRAMIDE`, `MAQUINA_FABRICA`, `MAQUINA_PASTA`, `MAQUINA_RAIZ`. Os números são padrões de ritmo e nenhum deles é trava.
 
 ## Arquivos
 | Arquivo | Para quê |
@@ -46,8 +47,12 @@ O `atualizar-repos.timer` já faz o `git pull` a cada 10 min, e o ciclo seguinte
 | `src/linha.mjs` | fábrica e pirâmide por subprocesso |
 | `src/frota.mjs` | agente e execuções na frota |
 | `src/supabase.mjs` | RPC e Storage |
-| `src/ciclo.mjs` | o ciclo e a produção de um corpo |
+| `src/ciclo.mjs` | o ciclo, a produção de um corpo e o arquivamento de finalizados |
+| `src/cursor.mjs` | leitura do repositório pelo Cloud Cursor (regra do Gabriel, 31/10) |
+| `src/capacidade.mjs` | folga da VPS pela decisão do Spider (gera aqui, aponta o Colab ou adia) |
 | `deploy/` | unit, timer e instalador (systemd de usuário) |
 | `test/` | testes do plano, do brief e das leituras |
 
 Banco: `supabase/migrations/20261031200000_painel_galaxia_pecas.sql` (tabela `painel.galaxia_pecas`; funções `galaxia_peca_gravar`, `galaxia_pecas_listar`, `galaxia_peca_ver` e `galaxia_peca_apagar`, só para `service_role`). Aplicada no remoto em 31/10.
+
+Processo de criação, revisão do painel, Cursor e Colab: `docs/integracoes/maquina-viva.md`. Banco: `20261031240000_painel_frota_arquivar_finalizados.sql` (função `frota_arquivar_finalizados`, `simular: true` só lista, `desfazer: [slugs]` traz de volta).

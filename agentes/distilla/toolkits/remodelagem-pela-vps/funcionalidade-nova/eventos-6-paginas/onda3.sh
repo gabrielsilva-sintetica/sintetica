@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Onda 3 da reorganização de Eventos (31/10): espera a integração terminar e roda, na mesma branch,
-# Check-up completo -> Polimento final -> Publicação em produção (merge, push, deploy: ordem do Gabriel).
+# Check-up completo -> Polimento imersivo -> Regressão de integrações -> Publicação em produção (merge, push, deploy: ordem do Gabriel).
 set -u
 B=/home/sintetica/build/iocus-admin
 E2=$B/eventos2
@@ -51,8 +51,10 @@ until [ -f "$E2/FIM" ]; do sleep 60; done
 log "integração terminou; onda 3 começa"
 chat checkup2 "$E2/briefs/checkup2.md" "IOCUS Admin · Check-up completo pós-Eventos"
 repara checkup2 || exit 1
-chat polimento "$E2/briefs/polimento.md" "IOCUS Admin · Polimento final de Eventos e do Admin"
+chat polimento "$E2/briefs/polimento.md" "IOCUS Admin · Polimento imersivo, animações e conexões entre páginas"
 repara polimento || exit 1
+chat regressao "$E2/briefs/regressao.md" "IOCUS Admin · Regressão de integrações (pagamento, telas × APIs, totem Avatar, NFC)"
+repara regressao || exit 1
 chat publicacao "$E2/briefs/publicacao.md" "IOCUS Admin · Publicação de Eventos em produção"
 log "FIM"
 touch "$E/FIM"

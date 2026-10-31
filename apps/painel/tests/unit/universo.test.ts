@@ -1,4 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { IMAGEM_CORPO_DO_PORTAL } from '../../features/universo/Universo';
 import { montarPortais, montarPortaisDaCarta, portaisDoAmbiente, portalDoDado } from '../../lib/universo/portais';
 import type { AmbienteHandle, CorpoNaTela } from '../../lib/universo/tipos';
 import { aproximacaoDoAmbiente, cenaDaViagem, deveSair, devePassar, medir, progressoDaEntrada, RAIO_DE_ENTRADA } from '../../lib/universo/viagem';
@@ -172,6 +175,20 @@ describe('portais da carta comercial (empresa)', () => {
 
   it('sem empresas, nada muda', () => {
     expect(montarPortais(galaxia, mapa).map((x) => x.id)).toEqual(['projeto:zombee', 'projeto:aurea', 'agente:spider', 'agente:vega-chat']);
+  });
+});
+
+describe('peça do corpo do portal', () => {
+  it('aponta para corpo-portal.webp com canal alfa real (VP8X + ALPH) e está ligada em iniciarViagem', () => {
+    expect(IMAGEM_CORPO_DO_PORTAL).toBe('/painel/universo/corpo-portal.webp');
+    const arquivo = path.resolve(__dirname, '../../public', IMAGEM_CORPO_DO_PORTAL.slice(1));
+    expect(fs.existsSync(arquivo)).toBe(true);
+    const bytes = fs.readFileSync(arquivo);
+    expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
+    expect(bytes.subarray(8, 16).toString('ascii')).toBe('WEBPVP8X');
+    expect((bytes[20]! & 0x10) !== 0).toBe(true); // bit de alfa do cabeçalho VP8X
+    const fonte = fs.readFileSync(path.resolve(__dirname, '../../features/universo/Universo.tsx'), 'utf8');
+    expect(fonte).toContain('imagem: IMAGEM_CORPO_DO_PORTAL');
   });
 });
 

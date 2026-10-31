@@ -23,8 +23,19 @@ Início em 31/10/2026, no chat `maquina-viva`, worktree `gvi-maquina-viva-0feb59
 - **Brief.** O sujeito por código sempre existe (metáfora pelo que a seção faz). Com `MAQUINA_BRIEF=fila`, a Distilla o reescreve pela fila da VPS (tipo `plano`); sem resposta em 30 min, vale o sujeito por código.
 - **Corpo que já está no índice sem ter passado pela máquina** (feito pela fábrica ou à mão) não é refeito.
 
+## Rodada 2 (31/10, noite): revisão, limpeza, Cursor e Colab
+Pedido do Gabriel: ver o que melhorar e onde há erro, documentar todo o processo, revisar o painel, limpar o finalizado (só nos logs), evitar acúmulo de testes, usar o Cloud Cursor e o Origin para repositório e pôr o Colab no fluxo. Documento completo em `docs/integracoes/maquina-viva.md`.
+- **Limpeza:** migration `20261031240000` (aplicada) com `painel.frota_arquivar_finalizados`; 19 chats e bots finalizados arquivados (52 → 33 agentes ativos), nada apagado; a máquina arquiva sozinha ao fim de cada ciclo (`MAQUINA_ARQUIVAR`, comando `limpar`).
+- **Eventos de teste:** o ciclo vazio deixou de emitir execução na frota; só emite quando há corpo sendo gerado.
+- **Cursor:** `src/cursor.mjs` lê o repositório da seção pelo Cloud Cursor e põe o resultado no brief. Leitura real da VPS: Sistema de Parcerias da K2CON, cursor-1, 99 s.
+- **Capacidade e Colab:** `src/capacidade.mjs` usa a decisão do Spider; sem folga (hoje 4,49 por núcleo), adia. Envio ao Colab **não construído**: o desenho está na seção 6 do documento (Real-ESRGAN na T4 e loops Wan).
+- **Testes:** 12 da máquina e 51 do Spider passando. Teste com IA em projeto real e conferência em 1440 e 375 seguem para a primeira seção ou projeto novo.
+
 ## Mudança de conceito (frente 2, 31/10, pedido do Gabriel)
 A seção deixou de ser "estação orbital": é **estrutura viva no chão do planeta** (região, cidade, complexo de prédios, obra), com a arte nascendo do **recorte da textura do próprio cliente** (img2img) e borda em alfa. A máquina já gera o sujeito assim (`src/brief.mjs`) e marca a seção com a família `terreno`. A fábrica ainda não tem essa família: as 19 seções ficam em `semFamilia` e nada é gerado até ela existir (pedido mandado à frente 4). Planeta e estação de projeto continuam liberados (`MAQUINA_FAMILIAS=estacao,planeta`), mas hoje todos os projetos têm peça no catálogo, então não há o que gerar além das seções.
+
+## Estado em 31/10, fim do dia
+`MAQUINA_FAMILIAS=estacao,planeta,terreno` está ligado na VPS. As 19 seções estão na fila própria da fábrica (`assets-src/galaxia/pecas-gvi.json`, 85 peças), que as gera; a máquina as pula (`agora: []`) e cuida só de seção, planeta ou estação **nova** dali em diante. O primeiro corpo gerado pela máquina e a conferência em 1440 e 375 saem na primeira seção nova.
 
 ## Testes
 - `npm test` em `services/maquina-viva`: 7 de 7. Spider: 50 de 50.

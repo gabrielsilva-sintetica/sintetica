@@ -18,6 +18,38 @@ async fn tela(api: &comum::Api, m: Method, rota: &str, corpo: Option<Value>) -> 
     comum::corpo(r.send().await.unwrap()).await
 }
 
+/// Uma pessoa logada (cookie da sessão): só ela abre conversa do Vega pela tela.
+async fn logado(api: &comum::Api) -> String {
+    let nome = format!("pessoa-{}", comum::sufixo());
+    sqlx::query("INSERT INTO painel.panel_users (username, password_hash, role) VALUES ($1, $2, 'admin')")
+        .bind(&nome)
+        .bind(painel_api::auth::hash_senha("senha-de-teste-123").unwrap())
+        .execute(&api.pool)
+        .await
+        .unwrap();
+    let r = api
+        .http
+        .post(format!("{}/v1/painel/auth/login", api.base))
+        .header("user-agent", "Mozilla/5.0 (Windows NT 10.0) Chrome/130")
+        .json(&json!({ "username": nome, "password": "senha-de-teste-123" }))
+        .send()
+        .await
+        .unwrap();
+    let token = r
+        .headers()
+        .get_all("set-cookie")
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .find_map(|v| v.strip_prefix("painel_session=").map(|r| r.split(';').next().unwrap().to_string()))
+        .expect("cookie da sessão");
+    format!("painel_session={token}")
+}
+
+async fn tela_como(api: &comum::Api, cookie: &str, m: Method, rota: &str) -> (Status, Value) {
+    let r = api.http.request(m, format!("{}/v1/painel/{rota}", api.base)).header("cookie", cookie);
+    comum::corpo(r.send().await.unwrap()).await
+}
+
 #[tokio::test]
 async fn carteira_crm_e_atividades_pela_tela() {
     let api = comum::iniciar().await;
@@ -310,18 +342,8 @@ async fn turno_falso(Json(_corpo): Json<Value>) -> Response {
 }
 
 #[tokio::test]
-async fn rodar_rotina_abre_conversa_com_nome_e_grava_a_resposta() {
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("http://{}", listener.local_addr().unwrap());
-    tokio::spawn(async move {
-        axum::serve(
-            listener,
-            Router::new().route("/v1/chat/turn", post(turno_falso)),
-        )
-        .await
-        .unwrap();
-    });
-    let api = comum::iniciar_com_agente(&url).await;
+async fn rodar_rotina_vai_para_a_fila_da_vps_e_nunca_abre_o_vega() {
+    let api = comum::iniciar().await;
     let s = comum::sufixo();
     let slug = format!("rot-{s}");
     let (st, r) = tela(&api, Method::PATCH, &format!("routines/{slug}"), Some(json!({
@@ -330,56 +352,31 @@ async fn rodar_rotina_abre_conversa_com_nome_e_grava_a_resposta() {
     assert_eq!(st, Status::OK, "{r}");
     assert!(r["next_run_at"].is_string());
 
+    let antes: i64 = sqlx::query_scalar("SELECT count(*) FROM painel.chat_threads").fetch_one(&api.pool).await.unwrap();
     let (st, r) = tela(&api, Method::POST, &format!("routines/{slug}/run"), None).await;
     assert_eq!(st, Status::OK, "{r}");
-    let thread: uuid::Uuid = r["thread_id"].as_str().unwrap().parse().unwrap();
-
-    // a conversa tem nome com a data, descrição e as duas mensagens; a rotina termina ok
-    let mut status = String::new();
-    for _ in 0..50 {
-        status = sqlx::query_scalar::<_, Option<String>>(
-            "SELECT last_status FROM painel.vega_routines WHERE slug = $1",
-        )
-        .bind(&slug)
-        .fetch_one(&api.pool)
-        .await
-        .unwrap()
-        .unwrap_or_default();
-        if status == "ok" {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(100)).await;
-    }
-    assert_eq!(status, "ok");
-    let (titulo, descricao): (String, String) =
-        sqlx::query_as("SELECT title, description FROM painel.chat_threads WHERE id = $1")
-            .bind(thread)
+    assert_eq!(r["fila"], "vps");
+    let pedido: uuid::Uuid = r["pedido_vps"].as_str().unwrap().parse().unwrap();
+    let (agente, prompt, pedido_por): (String, String, Option<String>) =
+        sqlx::query_as("SELECT agente, prompt, pedido_por FROM painel.vps_pedidos WHERE id = $1")
+            .bind(pedido)
             .fetch_one(&api.pool)
             .await
             .unwrap();
-    assert!(titulo.starts_with("Rotina: teste ("), "{titulo}");
-    assert_eq!(descricao, "Teste de rotina");
-    let textos: Vec<String> = sqlx::query_scalar(
-        "SELECT content->0->>'text' FROM painel.chat_messages WHERE thread_id = $1 ORDER BY created_at, role DESC",
-    )
-    .bind(thread)
-    .fetch_all(&api.pool)
-    .await
-    .unwrap();
-    assert_eq!(
-        textos,
-        vec![
-            "faça a rotina".to_string(),
-            "Rotina feita: sem novidades.".to_string()
-        ]
-    );
-    let ultimo: Option<uuid::Uuid> =
-        sqlx::query_scalar("SELECT last_thread_id FROM painel.vega_routines WHERE slug = $1")
+    assert_eq!(agente, "spider");
+    assert!(prompt.contains("faça a rotina") && prompt.contains("Nunca abra conversa do Vega"), "{prompt}");
+    assert_eq!(pedido_por.as_deref(), Some(format!("rotina:{slug}").as_str()));
+    // nenhuma conversa do Vega foi aberta
+    let depois: i64 = sqlx::query_scalar("SELECT count(*) FROM painel.chat_threads").fetch_one(&api.pool).await.unwrap();
+    assert_eq!(antes, depois);
+    let (status, ultimo): (Option<String>, Option<uuid::Uuid>) =
+        sqlx::query_as("SELECT last_status, last_thread_id FROM painel.vega_routines WHERE slug = $1")
             .bind(&slug)
             .fetch_one(&api.pool)
             .await
             .unwrap();
-    assert_eq!(ultimo, Some(thread));
+    assert_eq!(status.as_deref(), Some("ok"));
+    assert_eq!(ultimo, None);
     sqlx::query("DELETE FROM painel.vega_routines WHERE slug = $1")
         .bind(&slug)
         .execute(&api.pool)
@@ -445,13 +442,11 @@ async fn acao_do_vega_no_negocio_abre_conversa_com_o_nome_da_acao() {
     )
     .await;
     assert_eq!(st, Status::UNPROCESSABLE_ENTITY, "{e}");
-    let (st, r) = tela(
-        &api,
-        Method::POST,
-        &format!("crm/deals/{deal}/vega?acao=follow_up"),
-        None,
-    )
-    .await;
+    // sem pessoa na sessão (agente, rotina, chave interna) o Vega não abre
+    let (st, e) = tela(&api, Method::POST, &format!("crm/deals/{deal}/vega?acao=follow_up"), None).await;
+    assert_eq!(st, Status::FORBIDDEN, "{e}");
+    let cookie = logado(&api).await;
+    let (st, r) = tela_como(&api, &cookie, Method::POST, &format!("crm/deals/{deal}/vega?acao=follow_up")).await;
     assert_eq!(st, Status::OK, "{r}");
     assert_eq!(r["acao"], "follow_up");
     let thread: uuid::Uuid = r["thread_id"].as_str().unwrap().parse().unwrap();
@@ -465,7 +460,7 @@ async fn acao_do_vega_no_negocio_abre_conversa_com_o_nome_da_acao() {
         "{titulo}"
     );
     // sem ação = pesquisa, como o botão de antes
-    let (st, r) = tela(&api, Method::POST, &format!("crm/deals/{deal}/vega"), None).await;
+    let (st, r) = tela_como(&api, &cookie, Method::POST, &format!("crm/deals/{deal}/vega")).await;
     assert_eq!(st, Status::OK, "{r}");
     assert_eq!(r["acao"], "pesquisa");
 }
@@ -503,17 +498,12 @@ async fn as_seis_acoes_do_vega_abrem_conversa_com_nome_e_descricao_de_cada_uma()
     .await;
     let deal = d["id"].as_str().unwrap().to_string();
 
+    let cookie = logado(&api).await;
     let mut nomes = std::collections::HashSet::new();
     for acao in ACOES_DO_NEGOCIO {
         let (nome_esperado, descricao_esperada, _) =
             pedido_da_acao(acao, "Seis Ações", "Painel", &deal, &slug).unwrap();
-        let (st, r) = tela(
-            &api,
-            Method::POST,
-            &format!("crm/deals/{deal}/vega?acao={acao}"),
-            None,
-        )
-        .await;
+        let (st, r) = tela_como(&api, &cookie, Method::POST, &format!("crm/deals/{deal}/vega?acao={acao}")).await;
         assert_eq!(st, Status::OK, "{acao}: {r}");
         assert_eq!(r["acao"], acao);
         let thread: uuid::Uuid = r["thread_id"].as_str().unwrap().parse().unwrap();
