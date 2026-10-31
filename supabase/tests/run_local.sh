@@ -6,8 +6,8 @@
 # Não toca em nenhum banco remoto e não usa segredo: o contêiner escuta só em 127.0.0.1 e é apagado no fim.
 set -euo pipefail
 
-NAME=painel-pg16-teste
-PORT=55432
+NAME=${NAME:-painel-pg16-teste}   # outra sessão pode estar rodando a bateria: NAME e PORT próprios evitam derrubar o contêiner dela
+PORT=${PORT:-55432}
 IMAGE=${IMAGE:-pgvector/pgvector:pg16}   # Postgres 16 com a extensão vector (migration 20261030150000)
 SQL=supabase
 
@@ -56,6 +56,12 @@ psql_in < $SQL/tests/eficiencia.sql
 
 echo "== edwin.sql (pedidos, entrega da transcrição e blocos do Edwin)"
 psql_in < $SQL/tests/edwin.sql
+
+echo "== central.sql (Central de Comando: pulsos, amostras e resumo)"
+psql_in < $SQL/tests/central.sql
+
+echo "== spider_logs.sql (Spider na VPS: dossiê de logs, achados e ronda na teia)"
+psql_in < $SQL/tests/spider_logs.sql
 
 echo "== aviso NOTIFY no canal painel_changes"
 OUT=$(docker exec -i "$NAME" psql -U postgres -q <<'EOF'

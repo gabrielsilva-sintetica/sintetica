@@ -6,16 +6,20 @@
 //! Interface (`/v1/painel`): `GET /fleet`, `GET /agent-messages?thread_id=`, `GET /agents/{slug}/messages`, `POST /agents/{slug}/talk`,
 //! `POST /chat-threads/{id}/focus`, `GET /notices`.
 //! Vega (`/v1/interno`): `GET /fleet`, `GET /agent-messages`, `POST /agents/talk`, `POST /notices`.
+//! Spider (2026-10-30): `POST /spider/conversa` (só a porta interna, chave interna sem sessão de usuário) abre a conversa "Spider: <achado>" do agente de API Claude (a aplicação `services/spider` na VPS chama);
+//! `GET /spider/teia?horas=24` (só interface) devolve `painel.spider_teia`: nós (agentes com a saúde), fios e o estado da teia.
 //! Manual de Bordo (2026-10-30): `GET /manual-de-bordo?camada=&status=` nas duas portas (`painel.list_manual_de_bordo`).
 //! VMs e Workers (2026-10-30): `GET /compute?kind=vms|workers&project=&include_retired=true` nas duas portas
 //! (`painel.list_compute`; contrato em `docs/integracoes/painel-vms-e-workers.md`).
 use axum::{
-    extract::{Path, Query, State},
+    extract::{FromRequestParts, Path, Query, State},
+    http::{header, request::Parts, StatusCode},
     routing::{get, post},
     Extension, Json, Router,
 };
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
+use subtle::ConstantTimeEq;
 use uuid::Uuid;
 
 use super::interno::Sessao;
@@ -34,6 +38,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/notices", get(avisos))
         .route("/compute", get(computacao))
         .route("/manual-de-bordo", get(manual))
+        .route("/spider/teia", get(teia_do_spider))
 }
 
 pub fn rotas_internas() -> Router<AppState> {
@@ -44,6 +49,7 @@ pub fn rotas_internas() -> Router<AppState> {
         .route("/notices", post(avisar))
         .route("/compute", get(computacao_interna))
         .route("/manual-de-bordo", get(manual_interno))
+        .route("/spider/conversa", post(spider_conversa))
 }
 
 /// Copia da query só os filtros conhecidos (texto não vazio).
@@ -183,6 +189,17 @@ async fn computacao(
 }
 
 /// Manual de Bordo (2026-10-30): a inteligência de uso de cada camada da frota (`painel.list_manual_de_bordo`).
+/// A teia do Spider: nós, fios e estado (`painel.spider_teia`). `horas` limita a janela dos fios (1 a 168, padrão 24).
+async fn teia_do_spider(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
+    let horas = q.get("horas").and_then(|h| h.trim().parse::<i32>().ok()).unwrap_or(24).clamp(1, 168);
+    let teia = sqlx::query_scalar::<_, Value>("SELECT painel.spider_teia($1::int)")
+        .bind(horas)
+        .fetch_one(&state.pool)
+        .await
+        .map_err(super::interno_colecoes::erro_da_funcao)?;
+    Ok(Json(teia))
+}
+
 async fn manual(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
     Ok(Json(
         chamar(
@@ -279,4 +296,52 @@ async fn avisar(
     Ok(Json(
         chamar(&state, "post_system_notice", Value::Object(p)).await?,
     ))
+}
+
+/// A chave interna sem sessão de usuário: quem chama é uma aplicação de máquina (o Spider na VPS), não uma pessoa.
+pub struct ChaveInterna;
+
+impl FromRequestParts<AppState> for ChaveInterna {
+    type Rejection = AppError;
+
+    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, Self::Rejection> {
+        let chave = parts
+            .headers
+            .get(header::AUTHORIZATION)
+            .and_then(|h| h.to_str().ok())
+            .and_then(|v| v.strip_prefix("Bearer "))
+            .ok_or_else(|| AppError::Unauthorized("Credencial interna ausente".to_string()))?;
+        let certa: bool = chave.as_bytes().ct_eq(state.config.internal_key.as_bytes()).into();
+        if certa {
+            Ok(ChaveInterna)
+        } else {
+            Err(AppError::Unauthorized("Credencial interna inválida".to_string()))
+        }
+    }
+}
+
+/// O Spider abre a conversa do agente de API Claude (o Vega vestido): mesma BASE e mesmas ferramentas, a persona e o
+/// dossiê vão na mensagem (nunca no system, para não abrir uma segunda BASE no cache). Esforço médio.
+/// Corpo: `{ "titulo": "Spider: ...", "descricao": "...", "pedido": "..." }`. Devolve `{ "thread_id" }`.
+async fn spider_conversa(
+    State(state): State<AppState>,
+    _chave: ChaveInterna,
+    Json(corpo): Json<Value>,
+) -> Result<(StatusCode, Json<Value>), AppError> {
+    let texto = |k: &str| corpo.get(k).and_then(Value::as_str).map(str::trim).unwrap_or("");
+    let titulo = texto("titulo");
+    let pedido = texto("pedido");
+    if titulo.is_empty() || pedido.is_empty() {
+        return Err(AppError::ValidationFailed("\"titulo\" e \"pedido\" são obrigatórios".to_string()));
+    }
+    if pedido.chars().count() > 60_000 {
+        return Err(AppError::ValidationFailed("\"pedido\" tem no máximo 60000 caracteres".to_string()));
+    }
+    let descricao = match texto("descricao") {
+        "" => "Aberta pelo Spider (aplicação na VPS): achado que o código não resolve.",
+        d => d,
+    };
+    let titulo: String = titulo.chars().take(120).collect();
+    let thread = crate::rotinas::disparar_conversa_com(&state, &titulo, descricao, pedido, None, Some(json!({ "esforco": "medium" }))).await?;
+    Ok((StatusCode::CREATED, Json(json!({ "thread_id": thread }))))
 }

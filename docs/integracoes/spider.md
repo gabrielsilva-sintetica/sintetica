@@ -1,6 +1,6 @@
 # Spider: a aranha que interconecta a teia dos agentes
 
-> Especificação do Especialista **Spider** (pedido do Gabriel, 2026-10-30): interconecta as teias de todos os agentes, vigia erros e eficiência, conserta o que o código conserta e vira especialista em debugging. **Estado: candidato, aguardando a aprovação do Gabriel** (camada, nome de exibição e cor, seção 9). Nasce depois do check-up e do método de eficiência (`processo/05_METODO_DE_EFICIENCIA.md`), que são a base dele. Espaço no repositório: `agentes/spider/`.
+> Especificação do Especialista **Spider** (pedido do Gabriel, 2026-10-30): interconecta as teias de todos os agentes, vigia erros e eficiência, conserta o que o código conserta e vira especialista em debugging. **Estado: homologado pelo Gabriel em 2026-10-30** (Especialista, Spider, prata-aço; decisões 1 a 3 da seção 9). Nasce depois do check-up e do método de eficiência (`processo/05_METODO_DE_EFICIENCIA.md`), que são a base dele. Espaço no repositório: `agentes/spider/`.
 
 ## 1. Função em uma frase
 Spider é o **sentido e a mão** da frota: um conjunto de programas (SQL, scripts, cron) que enxerga onde a teia dos agentes está presa e conserta o que tem regra, e **uma IA vestida de Vega** que só entra para o que o código não resolve (causa de erro novo, decisão, conserto de código).
@@ -81,6 +81,17 @@ Nenhum conserto cria trava, confirmação ou limite (R10, R13): o Spider só mud
 | Fase | Entrega | Estado |
 |---|---|---|
 | 1 | dados e código: varredura, consertos, relatório, teia em SQL, histórico `saude_checks`, ficha no Manual | **feito na branch**, no ar depois da migration e do deploy |
-| 2 | gatilho de IA: painel-api abre "Spider: ..." quando o achado repete; mensagem em `prompts/pedido-de-conserto.md`; esforço médio, mesma BASE | proposta |
+| 2 | gatilho de IA: a `painel-api` (`spider.rs`) roda `painel.spider_ciclo` a cada 15 min e abre UMA conversa "Spider: ..." (Sonnet, esforço médio, mesma BASE) para os casos que apareceram em 2 varreduras seguidas e ainda não tiveram conversa nas últimas 12 h | **feito** (no ar depois do deploy) |
 | 3 | componente de teia e estação do Spider na galáxia; sons em `sons.ts` | proposta (protótipo pronto) |
 | 4 | sentidos novos: chave vencida, Fly e deploy, logs da máquina, sensor de fontes e repositórios dos clientes | proposta |
+
+## 11. Rituais de sessão, Despachante e multiplicidade (backend, migration `20261030330000`)
+- **Rituais:** `scripts/eficiencia/verificar-rituais.mjs` mede cada worktree com o git (sujo, commits à frente e atrás da origin/main, MD de execução mexido, memória em `docs/memorias/`, mesclada) e manda para `painel.ritual_registrar`; `painel.saude_rituais()` entra na `saude_varredura()` como achados que só informam (MD de execução ausente, memória ao fim, higiene candidata, checkout principal defasado, conversa sem nome). Não há alarme por árvore suja: trabalho em andamento sem commit é o método do Gabriel (B1). Os rituais são os dele (`processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`).
+- **Despachante:** `painel.despachar_sugestao` (rota `POST /v1/painel/spider/despachar`, `a2a despachar`) e `painel.lotacao` (`GET /v1/painel/spider/lotacao`, `a2a lotacao`). Dados de `painel.despacho_*`, que vêm do Manual de Bordo §2 e §3. Devolve o ranking com o motivo, as contas e **como multiplicar cada ferramenta**: toda conta aceita muitos chats ao mesmo tempo; todo Gerente, Worker e Indústria vale para várias frentes, cada uma com chat novo e, em código, branch e worktree próprias. Sessão em andamento é informação, nunca bloqueio.
+- **Rotas** (`/v1/painel/spider/`): `teia`, `saude`, `casos`, `relatorio`, `consertar`, `ciclo`, `rituais`, `lotacao`, `despachar`.
+
+## 11. Aplicação na VPS (2026-10-30, pedido do Gabriel)
+"Quero que o Spider fique rodando o tempo inteiro, lendo os logs que cada Diretor envia (e pedindo logs também) para saber se regras de eficiência estão sendo seguidas, se execuções podem melhorar com multiplicidade de fluxo, se regras erradas foram criadas, se algum processo poderia ser melhor, se algum debugging pode acontecer por máquina interna." Com a VPS da Hostinger, o Spider ganhou a **aplicação executável** `services/spider/` (Node, sem dependências, systemd ou Docker):
+- **sondas** (60 s) dos serviços e da máquina; **ronda** (5 min) com os analisadores sobre o dossiê `painel.spider_logs`; **pedido de logs** aos Diretores que trabalham sem escrever (`talk_to_agent`, `author: spider`); **revisão diária** com o agente de API Claude (`POST /v1/interno/spider/conversa`, o Vega vestido, mesma BASE);
+- os achados (aviso e alerta) entram em `spider_casos` por `painel.spider_achar`; o ciclo da painel-api cuida do conserto por código e abre a conversa de IA se o caso repetir (um só caminho);
+- nada cria trava: regras suspeitas só são apontadas ao Gabriel (R13). Instalação, comandos e arquivos: `services/spider/README.md`.

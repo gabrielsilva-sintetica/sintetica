@@ -1,28 +1,30 @@
 'use client';
 
-// Centro de comando na linguagem do site da Sintetica: herói com título display e placar de números grandes ao lado do
-// Vega (núcleo com as pontas reais), e seções numeradas — decisões, rede de agentes, execuções e fluxo ao vivo.
+// Central de Comando: o Vega no centro, a cadeia de comando por camada (Sol, Diretores, Gerentes, Indústrias, Workers, e os
+// Especialistas à parte), os números de eficiência e velocidade, o que roda sozinho (código e Grok Machines) e, no fim, as
+// execuções e o fluxo ao vivo. Seções numeradas na linguagem do site; decisão pendente sobe para o topo.
 import React from 'react';
 import { ConfirmCard, LiveFeed, FeedEvent, Skeleton, EmptyState, numeroDaTela } from '@painel/ui';
 import { useCommandCenter } from '../../../features/comando/useCommandCenter';
-import type { CentroAgente } from '../../../features/comando/types';
+import { useCentral } from '../../../features/comando/central';
+import { Hierarquia } from '../../../features/comando/Hierarquia';
+import { MapaDaOperacao } from '../../../features/comando/MapaDaOperacao';
+import { PainelDeEficiencia, sinaisDeAtencao } from '../../../features/comando/PainelDeEficiencia';
+import { RodandoSozinho } from '../../../features/comando/RodandoSozinho';
+import { useFrota } from '../../../features/agentes/frota/useFrota';
+import { useVelocidade } from '../../../features/inicio/velocidade';
 import { CartaoDeChavesVencendo } from '../../../features/conexoes/ListaDeAlertasDeChaves';
-import { VegaNoComando } from '../../../features/vega/VegaNoComando';
-import { IconeDoAgente } from '../../../components/vega/IconeDoAgente';
+import { useManualDeBordo } from '../../../lib/camadas';
+import { useAgora } from '../../../lib/use-agora';
+import { useEmDemonstracao } from '../../../lib/use-demo';
 import h from '../home.module.css';
+import c from '../../../features/comando/central.module.css';
 
 function usd(v: number): string {
   return `US$ ${v.toFixed(2)}`;
 }
 
-const ESTADO_DO_AGENTE: Record<CentroAgente['status'], string> = {
-  running: 'executando',
-  idle: 'aguardando',
-  error: 'com erro',
-  offline: 'offline',
-};
-
-// Tela: "[NN / Comando]", o número do menu (numeroDaTela). Subseção: "[01 · Rede]", contagem dentro da tela, para não parecer outra tela.
+// Tela: "[NN / Comando]", o número do menu (numeroDaTela). Subseção: "[01 · Hierarquia]", contagem dentro da tela, para não parecer outra tela.
 function Rotulo({ n, secao, dim, sub }: { n: string; secao: string; dim?: string; sub?: boolean }) {
   return (
     <p className={h.eyebrow}>
@@ -46,8 +48,14 @@ function Linha({ valores }: { valores: number[] }) {
   );
 }
 
-export default function CentroDeComandoPage() {
+export default function CentralDeComandoPage() {
+  const demo = useEmDemonstracao();
   const { dados, eventos, statusDoFluxo, loading, error, reload, decidindo, erroDeAcao, aprovar, recusar } = useCommandCenter();
+  const { frota } = useFrota(!demo);
+  const { central, atualizar: atualizarCentral, latenciaMs } = useCentral(!demo);
+  const velocidade = useVelocidade(7, !demo).velocidade;
+  const { manual } = useManualDeBordo(!demo);
+  const agora = useAgora(30_000);
 
   const fluxoConectado = statusDoFluxo === 'connected';
   const rotuloDoFluxo =
@@ -63,7 +71,7 @@ export default function CentroDeComandoPage() {
     <>
       <Rotulo n={numeroDaTela('comando')} secao="Comando" dim="Painel A2A · Sintetica" />
       <h1 className={h.display}>
-        Centro de <span className={h.displayAcento}>comando</span>
+        Central de <span className={h.displayAcento}>comando</span>
       </h1>
     </>
   );
@@ -82,7 +90,7 @@ export default function CentroDeComandoPage() {
       <div className={h.pagina}>
         <div className={h.heroTexto}>{titulo}</div>
         <EmptyState
-          title="Erro ao carregar o centro de comando"
+          title="Erro ao carregar a central de comando"
           description={error ?? 'Resposta vazia da API.'}
           actionLabel="Tentar de novo"
           onAction={reload}
@@ -94,10 +102,15 @@ export default function CentroDeComandoPage() {
   const { agentes, execucoes, pendentes, uso } = dados;
   const agentesConectados = agentes.filter((a) => a.status !== 'offline');
   const agentesEmExecucao = agentes.filter((a) => a.status === 'running');
+  const sinais = sinaisDeAtencao(central, frota, agora);
+  const cachePct = central && central.vega.hoje.chamadas > 0 ? `${central.vega.hoje.cachePct.toFixed(0)}% de cache` : `${(uso.tokensCacheHoje / 1000).toFixed(0)}k do cache`;
 
+  // Com pendência, a decisão sobe para o topo (01) e as demais seções descem um número; sem ela, fica depois das tarefas que rodam sozinhas (05).
+  const nn = (k: number) => String(k).padStart(2, '0');
+  const base = pendentes.length > 0 ? 1 : 0;
   const secaoDecisoes = (
     <section aria-labelledby="heading-confirmacoes">
-      <Rotulo n="01" secao="Decisões" sub dim="comandos que esperam o seu aval" />
+      <Rotulo n={nn(pendentes.length > 0 ? 1 : 5)} secao="Decisões" sub dim="comandos que esperam o seu aval" />
       <div className={h.secaoTopo}>
         <h2 id="heading-confirmacoes" className={h.secaoTitulo}>
           Fila de decisão
@@ -137,31 +150,37 @@ export default function CentroDeComandoPage() {
         </div>
       ) : null}
 
-      {/* [01] Herói: título, estado e placar; o Vega ao lado */}
+      {/* Herói: título e estado à esquerda, o placar de números à direita; o mapa da operação vem logo abaixo */}
       <section className={h.hero} aria-label="Resumo do comando">
         <div className={h.heroTexto}>
           {titulo}
           <p className={h.lead}>
-            O Vega lê os eventos de todos os agentes, roteia o trabalho e chama você quando uma decisão é sua.
+            O Vega decide e despacha; a cadeia de comando, os números e as tarefas que rodam sozinhas ficam aqui, ao vivo.
           </p>
           <div className={h.chips}>
             <span className={`${h.chip} ${fluxoConectado ? h.chipOk : ''}`} role="status">
               <span className={h.chipPonto} aria-hidden="true" />
               {rotuloDoFluxo}
             </span>
-            <span className={`${h.chip} ${h.chipAcento}`}>
-              {agentesEmExecucao.length} em execução
-            </span>
+            <span className={`${h.chip} ${h.chipAcento}`}>{agentesEmExecucao.length} em execução</span>
+            {central ? (
+              <span className={`${h.chip} ${sinais.length > 0 ? h.chipAlerta : h.chipOk}`}>
+                <span className={h.chipPonto} aria-hidden="true" />
+                {sinais.length > 0 ? `${sinais.length} sinal${sinais.length === 1 ? '' : 'is'} de atenção` : 'sem sinais de atenção'}
+              </span>
+            ) : null}
           </div>
+        </div>
+        <div className={c.cabecaPlacar}>
           <ul className={h.placar}>
             <li className={h.placarItem}>
               <span className={h.placarRotulo}>Custo do dia</span>
               <span className={h.placarValor}>
-                {usd(uso.hojeUsd)}
+                {usd(central?.vega.hoje.custoUsd ?? uso.hojeUsd)}
                 <Linha valores={uso.serieUsd} />
               </span>
               <span className={h.placarSub}>
-                {(uso.tokensHoje / 1000).toFixed(0)}k tokens · {(uso.tokensCacheHoje / 1000).toFixed(0)}k do cache
+                {(uso.tokensHoje / 1000).toFixed(0)}k tokens · {cachePct}
               </span>
             </li>
             <li className={h.placarItem}>
@@ -172,9 +191,9 @@ export default function CentroDeComandoPage() {
               <span className={h.placarSub}>{agentesEmExecucao.length} executando agora</span>
             </li>
             <li className={h.placarItem}>
-              <span className={h.placarRotulo}>Execuções ativas</span>
-              <span className={h.placarValor}>{execucoes.length}</span>
-              <span className={h.placarSub}>{execucoes.length === 0 ? 'nenhuma execução viva' : 'sessões em andamento'}</span>
+              <span className={h.placarRotulo}>Comandos na fila</span>
+              <span className={h.placarValor}>{central ? central.fila.naFila : '…'}</span>
+              <span className={h.placarSub}>{execucoes.length === 0 ? 'nenhuma execução viva' : `${execucoes.length} execuç${execucoes.length === 1 ? 'ão' : 'ões'} ativa${execucoes.length === 1 ? '' : 's'}`}</span>
             </li>
             <li className={h.placarItem}>
               <span className={h.placarRotulo}>Fila de decisão</span>
@@ -183,63 +202,71 @@ export default function CentroDeComandoPage() {
             </li>
           </ul>
         </div>
-        <div className={h.heroVega}>
-          <VegaNoComando agentes={agentes} />
+      </section>
+
+      {/* Decisão pendente vem antes de tudo; sem pendência, a fila de decisão desce para o fim */}
+      {pendentes.length > 0 ? secaoDecisoes : null}
+
+      <section aria-labelledby="heading-mapa">
+        <Rotulo n={nn(1 + base)} secao="Mapa" sub dim="o caminho de um pedido, do Painel ao Vega, à fila, aos Diretores e a quem executa" />
+        <div className={h.secaoTopo}>
+          <h2 id="heading-mapa" className={h.secaoTitulo}>
+            A operação agora
+          </h2>
+          <span className={h.secaoNota}>números e movimento reais</span>
         </div>
+        <MapaDaOperacao frota={frota} central={central} decisoesPendentes={pendentes.length} fluxoConectado={fluxoConectado} latenciaApiMs={latenciaMs} agora={agora} />
+      </section>
+
+      <section aria-labelledby="heading-hierarquia">
+        <Rotulo n={nn(2 + base)} secao="Hierarquia" sub dim="Sol, Diretores, Gerentes, Indústrias, Workers e Especialistas" />
+        <div className={h.secaoTopo}>
+          <h2 id="heading-hierarquia" className={h.secaoTitulo}>
+            A cadeia de comando
+          </h2>
+          <button
+            type="button"
+            className={h.atualizar}
+            onClick={() => {
+              reload();
+              atualizarCentral();
+            }}
+            aria-label="Atualizar a central de comando"
+          >
+            Atualizar
+          </button>
+        </div>
+        <Hierarquia frota={frota} central={central} manual={manual} agora={agora} />
+      </section>
+
+      <section aria-labelledby="heading-eficiencia">
+        <Rotulo n={nn(3 + base)} secao="Eficiência" sub dim="custo, cache, latência, velocidade, fila, rotinas e cotas" />
+        <div className={h.secaoTopo}>
+          <h2 id="heading-eficiencia" className={h.secaoTitulo}>
+            Eficiência e velocidade
+          </h2>
+          {central?.geradoEm ? <span className={h.secaoNota}>medido {agora === null ? '…' : new Date(central.geradoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span> : null}
+        </div>
+        <PainelDeEficiencia central={central} velocidade={velocidade} agora={agora} sinais={sinais} />
+      </section>
+
+      <section aria-labelledby="heading-sozinho">
+        <Rotulo n={nn(4 + base)} secao="Rodando sozinho" sub dim="tarefas recorrentes do código e dos Grok Machines" />
+        <div className={h.secaoTopo}>
+          <h2 id="heading-sozinho" className={h.secaoTitulo}>
+            Atualizações automáticas
+          </h2>
+          <span className={h.secaoNota}>sem gastar IA do Vega</span>
+        </div>
+        <RodandoSozinho central={central} agora={agora} />
       </section>
 
       <div className={h.corpo}>
         <div className={h.colunaSecoes}>
-          {/* Decisão pendente vem antes de tudo; sem pendência, desce para depois da rede */}
-          {pendentes.length > 0 ? secaoDecisoes : null}
-
-          <section aria-labelledby="heading-agentes">
-            <Rotulo n="02" secao="Rede" sub dim="agentes e batimentos" />
-            <div className={h.secaoTopo}>
-              <h2 id="heading-agentes" className={h.secaoTitulo}>
-                Rede de agentes
-              </h2>
-              <button type="button" className={h.atualizar} onClick={reload} aria-label="Atualizar centro de comando">
-                Atualizar
-              </button>
-            </div>
-            {agentes.length === 0 ? (
-              <p className={h.vazio}>A API respondeu e ainda não há agentes na rede.</p>
-            ) : (
-              <ul className={h.linhas}>
-                {agentes.map((agent, i) => (
-                  <li key={agent.slug} className={h.linhaItem}>
-                    <span className={h.linhaIndice}>{String(i + 1).padStart(2, '0')}</span>
-                    <span className={h.linhaNome}>
-                      <span className={`${h.iconeAgente} ${agent.status === 'running' ? h.iconeRodando : ''}`}>
-                        <IconeDoAgente agente={`${agent.slug} ${agent.nome}`} estado={agent.status} tamanho={30} />
-                      </span>
-                      {agent.nome}
-                    </span>
-                    <span className={h.linhaDireita}>
-                      {agent.conta ? <span className={h.chip}>{agent.conta}</span> : null}
-                      <span
-                        className={`${h.chip} ${agent.status === 'running' ? h.chipAcento : agent.status === 'error' ? h.chipAlerta : agent.status === 'idle' ? h.chipOk : ''}`}
-                      >
-                        {ESTADO_DO_AGENTE[agent.status]}
-                      </span>
-                    </span>
-                    <span className={h.linhaMeta}>{agent.host ?? 'host não informado'}</span>
-                    {agent.progresso !== null ? (
-                      <span className={h.trilho} aria-label={`Progresso da tarefa: ${agent.progresso}%`}>
-                        <span className={h.trilhoLuz} style={{ width: `${agent.progresso}%`, display: 'block' }} />
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
           {pendentes.length === 0 ? secaoDecisoes : null}
 
           <section aria-labelledby="heading-execucoes">
-            <Rotulo n="03" secao="Execuções" sub dim="tarefas em andamento" />
+            <Rotulo n={nn(6)} secao="Execuções" sub dim="tarefas em andamento" />
             <div className={h.secaoTopo}>
               <h2 id="heading-execucoes" className={h.secaoTitulo}>
                 Em execução
@@ -254,11 +281,7 @@ export default function CentroDeComandoPage() {
                     <span className={h.linhaIndice}>{String(i + 1).padStart(2, '0')}</span>
                     <span className={h.linhaNome}>{r.titulo}</span>
                     <span className={h.linhaDireita}>
-                      {r.progresso !== null ? (
-                        <span className={h.percentual}>{r.progresso}%</span>
-                      ) : (
-                        <span className={h.chip}>{r.estado}</span>
-                      )}
+                      {r.progresso !== null ? <span className={h.percentual}>{r.progresso}%</span> : <span className={h.chip}>{r.estado}</span>}
                     </span>
                     <span className={h.linhaMeta}>
                       {r.id.slice(0, 8)} · {r.ferramenta} · {r.agente ?? 'agente desconhecido'}
@@ -277,7 +300,7 @@ export default function CentroDeComandoPage() {
         </div>
 
         <aside className={h.fluxo} aria-label="Eventos em tempo real da rede multi-agêntica">
-          <Rotulo n="04" secao="Ao vivo" sub dim="eventos da rede" />
+          <Rotulo n={nn(7)} secao="Ao vivo" sub dim="eventos da rede" />
           <div className={h.fluxoCaixa}>
             <LiveFeed events={eventos as FeedEvent[]} maxItems={30} />
           </div>

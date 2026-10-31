@@ -5,6 +5,8 @@
 >
 > **Preencher e ler o banco** (projetos, demandas, tarefas, coleções, registros, buckets, migrations): leia `GUIA_BANCO_DE_DADOS.md`, nesta pasta. A referência completa é `docs/integracoes/supabase-guia-de-uso.md`.
 
+> **As regras do Gabriel, na íntegra e no texto dele:** `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`. Valem mais que qualquer resumo deste guia. Você nunca cria regra que ele não falou (R13).
+>
 ---
 
 ## 1. Seu Papel no A2A

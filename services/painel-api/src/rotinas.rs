@@ -31,6 +31,7 @@ pub fn iniciar_agendador(state: AppState) {
         // dá tempo de a API e o agente subirem antes da primeira volta
         tokio::time::sleep(Duration::from_secs(45)).await;
         let mut relogio = tokio::time::interval(Duration::from_secs(60));
+        let mut voltas: u64 = 0;
         loop {
             relogio.tick().await;
             if let Err(e) = rodar_vencidas(&state).await {
@@ -43,6 +44,19 @@ pub fn iniciar_agendador(state: AppState) {
             // Propostas: conteúdo entregue pela frota vira .docx e Google Doc no Drive (sem IA)
             if let Err(e) = crate::rotas::propostas::acordar(&state).await {
                 tracing::warn!("agendador das propostas: {e}");
+            }
+            // Receita (CNPJ) dos clientes: a cada 10 minutos, em segundo plano (até 20 consultas espaçadas); a consulta
+            // só roda para quem nunca foi consultado ou passou de 7 dias, então quase sempre não há nada a fazer
+            voltas += 1;
+            if voltas % 10 == 1 {
+                let st = state.clone();
+                tokio::spawn(async move {
+                    match crate::receita::atualizar_vencidos(&st).await {
+                        Ok(n) if n > 0 => tracing::info!("receita: {n} cliente(s) atualizado(s)"),
+                        Ok(_) => {}
+                        Err(e) => tracing::warn!("receita dos clientes: {e}"),
+                    }
+                });
             }
         }
     });

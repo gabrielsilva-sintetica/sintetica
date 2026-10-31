@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { executarClientes } from '../src/comandos-clientes.js';
 import { executarEdwin } from '../src/comandos-edwin.js';
+import { executarCentral } from '../src/comandos-central.js';
 import { executarProposta } from '../src/comandos-proposta.js';
 import { executarFrota } from '../src/comandos-frota.js';
 import fs from 'node:fs';
@@ -24,7 +25,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.12.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.13.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -53,6 +54,9 @@ Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/g
   a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{...}'   (rádio da galáxia: falas curtas em pt-BR e inglês)
   a2a acesso gravar|ler|listar   (cofre do painel: logins, senhas no Vault, 2FA e tutorial; leia antes de pedir login)
   a2a manual [--camada worker] [--status homologado]   (Manual de Bordo: camadas e quem faz o quê)
+  a2a despachar [--tipo <tipo>] [--tarefa "texto"] [--tamanho pequeno|medio|grande]   (quem usar, por quê e como multiplicar: chat novo, branch e worktree por frente)
+  a2a lotacao                                   (contas, sessões em andamento e como multiplicar cada ferramenta)
+  a2a spider [casos [--estado aberto|em_ia|resolvido] | ciclo [--sem-consertar] | rituais]   (Spider: casos, ciclo de varredura, rituais por worktree)
   a2a metricas [--dias 7]   (velocidade real: mediana e p90; use para estimar prazo e ver o que está mais lento)
   a2a tempo --tarefa <slug> --projeto <slug> | --packet <PKT-…> | --execucao <run_id> [--inicio <ISO>] [--pegou <ISO>] [--fim <ISO>]
   a2a responder --comando <id> --texto "..."   (a resposta cai na conversa do Vega de onde o comando veio)
@@ -62,6 +66,8 @@ Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/g
   a2a avisos [--horas 24]
 
 Clientes e CRM (seção Clientes do painel; as mesmas funções da tela e do Vega):
+  a2a central amostrar [--por <quem>] | ver [--dias 7] [--curto]   Central de Comando: mede e grava a série (sem IA); lê o resumo
+  a2a central nota --texto "..." | pulso <slug> [--resumo <t>] [--erro <t>]   grava a nota do dia / registra uma tarefa recorrente
   a2a edwin ver <id> | listar [--status no_diretor]   pedido do Edwin (gravação do Gabriel) com as partes do áudio
   a2a edwin etapa <id> --etapa "transcrevendo" [--nota <t>] [--status transcrevendo|erro]
   a2a edwin entregar <id> --arquivo transcricao.md [--link <url do Doc>] [--resumo <t>]   devolve a transcrição ao Edwin
@@ -565,6 +571,15 @@ async function handleEdwin(command, positional, flags) {
   console.log(JSON.stringify(r.saida, null, 2));
 }
 
+async function handleCentral(command, positional, flags) {
+  const r = await executarCentral(command, positional, flags, { client, outbox, config });
+  if (r.exit && r.exit !== 0) {
+    (r.exit === 3 ? console.warn : console.log)(JSON.stringify(r.saida, null, 2));
+    process.exit(r.exit);
+  }
+  console.log(JSON.stringify(r.saida, null, 2));
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.length === 0 || args.includes('--help') || args.includes('-h') || args[0] === 'ajuda') {
@@ -573,7 +588,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.12.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.13.0 (Sintetica A2A)');
     process.exit(0);
   }
 
@@ -632,6 +647,9 @@ async function main() {
       case 'edwin':
         await handleEdwin(command, positional, flags);
         break;
+      case 'central':
+        await handleCentral(command, positional, flags);
+        break;
       case 'proposta':
         await handleProposta(command, positional, flags);
         break;
@@ -648,6 +666,9 @@ async function main() {
       case 'radio':
       case 'manual':
       case 'acesso':
+      case 'despachar':
+      case 'lotacao':
+      case 'spider':
         await handleFrota(command, positional, flags);
         break;
       default:

@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { agruparPorProjeto, haQuanto, iconeDoTipo, linkDoRef, mapearFrota, mapearMensagens, nomeDeExibicao } from '../../features/agentes/frota/frota-api';
 import { FrotaPorProjeto, paraFoco } from '../../features/agentes/frota/FrotaPorProjeto';
-import { fluxoDoProjeto, montarGalaxia, PLANETAS_POR_SISTEMA, vagasNaOrbita } from '../../features/agentes/frota/galaxia';
+import { fluxoDoProjeto, montarGalaxia, PLANETAS_POR_SISTEMA } from '../../features/agentes/frota/galaxia';
 import { mapearAgente } from '../../features/agentes/frota/frota-api';
 import { EVENTO_FALAR_COM_AGENTE, focoDoAgente, montarMensagemComContexto, type AgenteEmFoco } from '../../lib/foco-do-vega';
 import { incorporarDoAgente } from '../../components/vega/VegaFlutuante';
@@ -124,13 +124,6 @@ describe('frota: dados', () => {
     expect(fluxoDoProjeto([msg(true, '2026-10-29T20:00:00Z')], agora)).toBeNull();
   });
 
-  it('galáxia: projetos com agentes se espalham pela órbita em vez de se amontoar', () => {
-    const chaves = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-    const vaga = vagasNaOrbita(chaves, (c) => ['a', 'b', 'c', 'd'].includes(c));
-    expect(['a', 'b', 'c', 'd'].map((c) => vaga.get(c))).toEqual([0, 2, 4, 6]);
-    expect(new Set(vaga.values()).size).toBe(chaves.length);
-  });
-
   it('galáxia em retrato (celular): tudo dentro do desenho em pé', () => {
     const [s] = montarGalaxia(FROTA, 'retrato');
     expect(s!.geo).toMatchObject({ largura: 720, altura: 1000 });
@@ -244,7 +237,7 @@ describe('galáxia: clientes são planetas, a Sintetica tem estações e a sede'
     expect(forma).toEqual({ k2con: 'planeta' });
     expect(s!.planetas.find((p) => p.chave === 'k2con')!.peca).toBe('planeta-k2con');
     const esp = Object.fromEntries(s!.especialistas.map((e) => [e.slug, e.peca]));
-    expect(esp).toEqual({ distilla: 'estacao-aprendizado-frontend', veluna: 'estacao-veluna' });
+    expect(esp).toEqual({ distilla: 'estacao-aprendizado-frontend', spider: 'estacao', veluna: 'estacao-veluna' });
     // no canto oposto à sede (cima, à esquerda)
     for (const e of s!.especialistas) {
       expect(e.x).toBeLessThan(s!.geo.cx);

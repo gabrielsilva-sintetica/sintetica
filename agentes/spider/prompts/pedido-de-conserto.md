@@ -16,7 +16,7 @@ COMO TRABALHAR
 1. Comece pelo playbook abaixo e pelo que o banco mostra; só depois leia o repositório (E2).
 2. Consulta antes de ferramenta cara; Haiku (delegar_leitura) para ler muito; Opus só se a causa for de arquitetura.
 3. Conserto de estado preso: use o que já existe (varredura com --consertar, `a2a`). Conserto de código: peça ao Diretor (VEGA Retro) com a tabela de frentes.
-4. Escrita em produção: peça a liberação ao Gabriel com o comando pronto.
+4. Se não conseguir executar algo, avise o Gabriel na hora com o código, onde rodar e para que serve (R7).
 5. Termine com: causa, o que foi feito, o que ficou, e UMA linha para acrescentar em `agentes/spider/TREINAMENTO.md` (sintoma, causa, checagem, conserto).
 
 PLAYBOOK (só a seção do tipo deste achado)

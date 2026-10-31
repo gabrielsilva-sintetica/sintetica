@@ -1,6 +1,7 @@
 pub mod admin;
 pub mod agent;
 pub mod auth;
+pub mod central;
 pub mod chat;
 pub mod clientes;
 pub mod edwin;
@@ -60,7 +61,9 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(edwin::rotas())
         .merge(frota::rotas())
         .merge(metricas::rotas())
+        .merge(central::rotas())
         .merge(radio::rotas())
+        .merge(crate::spider::rotas())
         .merge(admin::rotas())
         .merge(whatsapp::rotas())
         // Quem chama (cookie da sessão), "visto por último" e a auditoria das escritas (`usuarios.rs`).
