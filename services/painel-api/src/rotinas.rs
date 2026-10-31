@@ -17,6 +17,9 @@ use crate::{erro::AppError, rotas::chat, AppState};
 /// Uma rotina marcada como `running` há mais que isso é considerada perdida (reinício da máquina) e pode rodar de novo.
 const RUNNING_PERDIDA_HORAS: i32 = 2;
 
+/// Prazo total do sensor do Drive numa volta do agendador.
+const SENSOR_PRAZO: Duration = Duration::from_secs(240);
+
 pub fn iniciar_agendador(state: AppState) {
     let desligado = std::env::var("PAINEL_ROTINAS")
         .map(|v| v.eq_ignore_ascii_case("off"))
@@ -116,9 +119,11 @@ async fn rodar_vencidas(state: &AppState) -> Result<(), AppError> {
 /// Pré-checagem sem IA. `false` só quando o SQL diz que não há o que fazer; qualquer falha (sensor, banco) devolve `true`.
 async fn vale_abrir_a_conversa(state: &AppState, slug: &str, sensor: Option<&str>) -> bool {
     if sensor == Some("drive") {
-        match crate::sensor::drive_dos_clientes(state).await {
-            Ok(r) => tracing::info!("sensor do Drive: {r:?}"),
-            Err(e) => tracing::warn!("sensor do Drive falhou, a rotina roda mesmo assim: {e}"),
+        // Sem prazo, um sensor travado parava o agendador inteiro (rotinas, Edwin e propostas esperam a mesma volta).
+        match tokio::time::timeout(SENSOR_PRAZO, crate::sensor::drive_dos_clientes(state)).await {
+            Ok(Ok(r)) => tracing::info!("sensor do Drive: {r:?}"),
+            Ok(Err(e)) => tracing::warn!("sensor do Drive falhou, a rotina roda mesmo assim: {e}"),
+            Err(_) => tracing::warn!("sensor do Drive passou de {SENSOR_PRAZO:?}, a rotina roda mesmo assim"),
         }
     }
     let decisao = sqlx::query_scalar::<_, serde_json::Value>("SELECT painel.rotina_precheck($1)")
