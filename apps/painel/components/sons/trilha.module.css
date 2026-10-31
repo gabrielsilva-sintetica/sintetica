@@ -1,4 +1,4 @@
-/* Controle da trilha no cabeçalho: cápsula de vidro HUD (/painel/som/pilula/) com equalizador de luz em 5 barras,
+/* Controle da trilha no cabeçalho: cápsula de vidro (SVG + CSS, sem imagem) com equalizador de luz em 5 barras movido por --batida,
    tom por área (--cor-da-area), próxima faixa e volume. */
 .controle {
   --tom: 192, 132, 252;
@@ -13,18 +13,7 @@
   border: 1px solid color-mix(in srgb, var(--cor-da-area) 34%, transparent);
   border-radius: 999px;
   background-color: rgba(10, 8, 18, 0.66);
-  background-image:
-    radial-gradient(120% 100% at 82% 50%, rgba(var(--tom), 0.18) 0%, transparent 70%),
-    url('/painel/som/pilula/pilula.webp');
-  background-image:
-    radial-gradient(120% 100% at 82% 50%, rgba(var(--tom), 0.18) 0%, transparent 70%),
-    image-set(
-      url('/painel/som/pilula/pilula.webp') 1x,
-      url('/painel/som/pilula/pilula-2x.webp') 2x
-    );
-  background-position: center, center;
-  background-size: 100% 100%, 100% 100%;
-  background-repeat: no-repeat;
+  background-image: radial-gradient(120% 100% at 82% 50%, rgba(var(--tom), 0.18) 0%, transparent 70%);
   backdrop-filter: blur(8px);
   transition:
     border-color 0.9s var(--easing-fluid),
@@ -32,20 +21,17 @@
     background-color 0.5s var(--easing-fluid);
 }
 
-/* Camada aditiva HUD: tinge a borda de vidro, os microcircuitos e as 5 barras internas com --cor-da-area */
-.controle::before {
-  content: '';
+/* Cápsula de vidro em SVG (Trilha.tsx): reflexo especular e filete de luz, tingidos por --cor-da-area */
+.vidro {
   position: absolute;
   inset: 0;
   z-index: 0;
-  border-radius: inherit;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  background: var(--cor-da-area);
-  -webkit-mask: url('/painel/som/pilula/pilula-luz.webp') center / 100% 100% no-repeat;
-  mask: url('/painel/som/pilula/pilula-luz.webp') center / 100% 100% no-repeat;
-  mix-blend-mode: screen;
+  color: var(--cor-da-area);
   opacity: 0.85;
-  transition: background-color 0.9s var(--easing-fluid), opacity 0.4s var(--easing-fluid);
+  transition: color 0.9s var(--easing-fluid), opacity 0.4s var(--easing-fluid);
 }
 
 .controle[data-ligada='true'] {
@@ -89,7 +75,7 @@
   background-color: rgba(10, 8, 18, 0.48);
 }
 
-.controle[data-ligada='false']::before {
+.controle[data-ligada='false'] .vidro {
   opacity: 0.22;
 }
 
@@ -124,7 +110,7 @@
   outline-offset: 1px;
 }
 
-/* Equalizador interno em 5 barras tingidas por --cor-da-area */
+/* Equalizador de luz em 5 barras: a altura segue --batida (0–1, do <html>); sem batida ficam no piso e só respiram o brilho */
 .ondas {
   display: inline-flex;
   align-items: flex-end;
@@ -134,38 +120,32 @@
 }
 
 .ondas i {
+  --piso: 0.28;
+  --ganho: 0.72;
   width: 2px;
   height: 100%;
   border-radius: 1px;
   background: var(--cor-da-area);
   box-shadow: 0 0 6px rgba(var(--tom), 0.65);
-  animation: onda 1.1s ease-in-out infinite;
   transform-origin: bottom;
+  transform: scaleY(calc(var(--piso) + var(--batida, 0) * var(--ganho)));
+  transition: transform 0.08s linear;
+  animation: respira 1.6s ease-in-out infinite;
 }
 
-.ondas i:nth-child(2) {
-  animation-delay: -0.22s;
-}
+.ondas i:nth-child(1) { --ganho: 0.55; }
+.ondas i:nth-child(2) { --piso: 0.34; --ganho: 0.9; animation-delay: -0.3s; }
+.ondas i:nth-child(3) { --piso: 0.4; --ganho: 1; animation-delay: -0.6s; }
+.ondas i:nth-child(4) { --piso: 0.32; --ganho: 0.8; animation-delay: -0.9s; }
+.ondas i:nth-child(5) { --ganho: 0.62; animation-delay: -1.2s; }
 
-.ondas i:nth-child(3) {
-  animation-delay: -0.45s;
-}
-
-.ondas i:nth-child(4) {
-  animation-delay: -0.68s;
-}
-
-.ondas i:nth-child(5) {
-  animation-delay: -0.9s;
-}
-
-@keyframes onda {
+@keyframes respira {
   0%,
   100% {
-    transform: scaleY(0.28);
+    opacity: 0.6;
   }
   50% {
-    transform: scaleY(1);
+    opacity: 1;
   }
 }
 
@@ -186,7 +166,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .controle,
-  .controle::before {
+  .vidro {
     transition: none;
   }
 
@@ -196,15 +176,7 @@
 
   .ondas i {
     animation: none;
-    transform: scaleY(0.45);
-  }
-
-  .ondas i:nth-child(2),
-  .ondas i:nth-child(4) {
-    transform: scaleY(0.72);
-  }
-
-  .ondas i:nth-child(3) {
-    transform: scaleY(0.95);
+    transition: none;
+    transform: scaleY(calc(var(--piso) + 0.3 * var(--ganho)));
   }
 }

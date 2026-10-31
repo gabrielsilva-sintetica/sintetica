@@ -4,7 +4,7 @@
 |---|---|
 | `SonsDaPlataforma.tsx` | efeitos (`lib/sons.ts`) ligados à plataforma inteira: clique, troca de tela, diálogo, aviso, pedidos das telas. Montado no layout raiz. Dentro do desenho da galáxia (`data-sem-som`) o clique genérico fica quieto: a galáxia tem os efeitos dela |
 | `Trilha.tsx` | `TrilhaDaPlataforma` (no layout do painel): a área pela rota (`areaDaRota`, mapa abaixo) e a liberação do áudio no primeiro gesto; `ControleDaTrilha` (no cabeçalho): faixa tocando, liga e desliga, próxima, volume e equalizador de 5 barras; a pílula se tinge com a cor da área (`data-area` → `--cor-da-area`) e o nome acende a cada faixa nova |
-| `trilha.module.css` | a pílula do controle no cabeçalho com a peça HUD de vidro (`public/painel/som/pilula/`) e tingimento por `--cor-da-area` |
+| `trilha.module.css` | a pílula do controle no cabeçalho em SVG + CSS (sem imagem), equalizador de 5 barras por `--batida` e tingimento por `--cor-da-area` |
 
 ## Trilha por área (31/10/2026)
 `lib/trilha-areas.ts` liga rota → área → famílias de estilo (a família da faixa é o começo do id: `spider-a` → `spider`). A primeira família é a própria da área, as seguintes são parentes. Ao mudar de área, se a faixa tocando não é de uma família da nova área, entra outra em transição de 3,5 s; dentro da mesma área a faixa segue. A escolha pesa a família própria mais, cai para qualquer faixa livre se as da área tocaram há menos de 4 horas (janela `JANELA_SEM_REPETIR_MS`, o pedido era 2 h) e só repete a mais antiga se acabar tudo.

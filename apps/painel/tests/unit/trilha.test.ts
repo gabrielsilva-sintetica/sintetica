@@ -118,44 +118,29 @@ describe('ambiente da galáxia', () => {
   });
 });
 
-describe('peça da pílula da trilha (public/painel/som/pilula)', () => {
-  const PASTA_PILULA = path.join(PUBLICO, 'painel/som/pilula');
+describe('pílula da trilha por código (SVG + CSS)', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '../../components/sons/trilha.module.css'), 'utf8');
+  const tsx = fs.readFileSync(path.resolve(__dirname, '../../components/sons/Trilha.tsx'), 'utf8');
 
-  it('existe em 512×128 com alfa real (PNG RGBA e WebP VP8X com bit de alfa) + @2x e máscara de luz', () => {
-    for (const arq of ['pilula.webp', 'pilula.png', 'pilula-2x.webp', 'pilula-luz.webp']) {
-      const p = path.join(PASTA_PILULA, arq);
-      expect(fs.existsSync(p), `faltando ${arq}`).toBe(true);
-      expect(fs.statSync(p).size).toBeGreaterThan(4000);
-    }
-
-    // PNG IHDR: bytes 16..20 = width (512), 20..24 = height (128), byte 25 = colorType (6 = RGBA)
-    const png = fs.readFileSync(path.join(PASTA_PILULA, 'pilula.png'));
-    expect(png.readUInt32BE(16)).toBe(512);
-    expect(png.readUInt32BE(20)).toBe(128);
-    expect(png[25]).toBe(6);
-
-    // WebP VP8X: byte 20 tem o bit 4 (0x10) de alfa ligado e dimensões 512×128 nos bytes 24..29
-    const webp = fs.readFileSync(path.join(PASTA_PILULA, 'pilula.webp'));
-    expect(webp.subarray(0, 4).toString('ascii')).toBe('RIFF');
-    expect(webp.subarray(8, 16).toString('ascii')).toBe('WEBPVP8X');
-    expect(webp[20] & 0x10).toBe(0x10);
-    const w = 1 + webp.readUIntLE(24, 3);
-    const h = 1 + webp.readUIntLE(27, 3);
-    expect([w, h]).toEqual([512, 128]);
+  it('cápsula de vidro em SVG inline, sem imagem raster e sem texto', () => {
+    expect(css).not.toContain('/painel/som/pilula');
+    const svg = tsx.split('<svg className={s.vidro}')[1]?.split('</svg>')[0] ?? '';
+    expect(svg.length).toBeGreaterThan(0);
+    expect(svg).not.toContain('<text');
   });
 
-  it('está aplicada em trilha.module.css com --cor-da-area por área e 5 barras no equalizador', () => {
-    const css = fs.readFileSync(path.resolve(__dirname, '../../components/sons/trilha.module.css'), 'utf8');
-    expect(css).toContain('/painel/som/pilula/pilula.webp');
-    expect(css).toContain('/painel/som/pilula/pilula-luz.webp');
-    expect(css).toContain('--cor-da-area');
-    expect(css).toContain('.ondas i:nth-child(5)');
-    for (const area of AREAS_DA_TRILHA) {
-      expect(css).toContain(`data-area='${area.nome}'`);
-    }
-
-    const tsx = fs.readFileSync(path.resolve(__dirname, '../../components/sons/Trilha.tsx'), 'utf8');
+  it('5 barras no equalizador, altura por --batida e tom por --cor-da-area em todas as áreas', () => {
     const blocoOndas = tsx.split('className={s.ondas}')[1]?.split('</span>')[0] ?? '';
     expect((blocoOndas.match(/<i\s*\/>/g) ?? []).length).toBe(5);
+    expect(css).toContain('var(--batida, 0)');
+    expect(css).toContain('.ondas i:nth-child(5)');
+    expect(css).toContain('--cor-da-area');
+    for (const area of AREAS_DA_TRILHA) expect(css).toContain(`data-area='${area.nome}'`);
+  });
+
+  it('movimento reduzido desliga a animação e a transição das barras', () => {
+    const reduzido = css.split('@media (prefers-reduced-motion: reduce)')[1] ?? '';
+    expect(reduzido).toMatch(/\.ondas i \{[^}]*animation: none/);
+    expect(reduzido).toMatch(/\.ondas i \{[^}]*transition: none/);
   });
 });
