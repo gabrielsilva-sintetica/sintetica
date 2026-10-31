@@ -10,6 +10,7 @@ import { curvaAmostrada, pontoNaRota } from './aranhas';
 import { desenharTeiaVetorial } from './teia-vetorial';
 
 export interface Sprites {
+  estacao: HTMLImageElement | null;
   placaFrota: HTMLImageElement | null;
   placaEmpresa: HTMLImageElement | null;
   placaProjeto: HTMLImageElement | null;
@@ -158,6 +159,8 @@ export function desenharMapa(ctx: CanvasRenderingContext2D, m: Mundo, aranhas: I
 
   // fundo: a teia em VETOR (nítida em qualquer zoom), centrada no Sol, e a poeira estelar em código
   desenharTeiaVetorial(ctx, cam, w, h, t, v.reduzir);
+  // a teia grande do fim do mapa: outra, mais discreta, centrada na estação do Spider
+  desenharTeiaVetorial(ctx, cam, w, h, t, v.reduzir, { x: m.estacao.x, y: m.estacao.y }, 0.6);
   estrelas(ctx, w, h, cam, t, v.reduzir);
 
   // níveis de detalhe: constelações (longe) → empresas → projetos → agentes → tarefas → títulos → núcleos de processo → dossiê
@@ -242,6 +245,9 @@ export function desenharMapa(ctx: CanvasRenderingContext2D, m: Mundo, aranhas: I
       ctx.stroke();
     }
   }
+
+  // ---------- a estação do Spider, no fim da teia: os fios de todas as empresas e da frota chegam nela
+  desenharEstacao(ctx, m, P, z, t, sprites, v.reduzir, emFocoEstacao(v), vis);
 
   // ---------- estradas reais (agente → projeto) e fios da teia
   if (v.camadas.estradas) {
@@ -432,6 +438,88 @@ export function desenharMapa(ctx: CanvasRenderingContext2D, m: Mundo, aranhas: I
       }
   }
   return { rotulos };
+}
+
+function emFocoEstacao(v: Vista) {
+  return [v.sobre, v.selecionado, v.proximo].some((x) => x?.tipo === 'estacao');
+}
+
+/** A estação do Spider (a mesma peça da galáxia) com os fios que chegam de cada empresa e da frota, e pulsos de dados indo até ela. */
+function desenharEstacao(ctx: CanvasRenderingContext2D, m: Mundo, P: (x: number, y: number) => Ponto, z: number, t: number, sprites: Sprites, reduzir: boolean, foco: boolean, vis: ReturnType<typeof caixaVisivel>) {
+  const e = m.estacao;
+  const p = P(e.x, e.y);
+  const R = Math.max(10, e.r * z);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  // fios: de cada empresa/frota até a estação (curvas), com pulsos de dados viajando para ela
+  for (const c of m.clusters.values()) {
+    if (c.pai !== null) continue;
+    const a = { x: c.x, y: c.y };
+    const meio = { x: (a.x + e.x) / 2, y: (a.y + e.y) / 2 };
+    if (!dentro(vis, meio, Math.hypot(a.x - e.x, a.y - e.y) / 2 + 100)) continue;
+    const pts = curvaAmostrada(a, { x: e.x, y: e.y + e.r * 0.9 }, `estacao:${c.id}`, 44);
+    ctx.beginPath();
+    pts.forEach((q, i) => {
+      const s2 = P(q.x, q.y);
+      if (i === 0) ctx.moveTo(s2.x, s2.y);
+      else ctx.lineTo(s2.x, s2.y);
+    });
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(150,196,255,${foco ? 0.16 : 0.07})`;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(234,243,255,${foco ? 0.55 : 0.26})`;
+    ctx.lineWidth = Math.min(2.6, 1 + z * 0.9);
+    ctx.stroke();
+    if (!reduzir) {
+      const total = comprimento(pts);
+      for (let q = 0; q < 2; q++) {
+        const fase = (t * 0.045 + ((c.x * 7 + c.y * 3) % 100) / 100 + q * 0.5) % 1;
+        const pos = pontoNaRota(pts, fase * total);
+        const s2 = P(pos.x, pos.y);
+        const g = ctx.createRadialGradient(s2.x, s2.y, 0, s2.x, s2.y, 9);
+        g.addColorStop(0, 'rgba(234,243,255,0.9)');
+        g.addColorStop(1, 'rgba(150,196,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(s2.x, s2.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  // órbitas em volta da estação: anéis tracejados que giram devagar e marcações
+  const gira = reduzir ? 0 : t;
+  for (let k = 0; k < 3; k++) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(gira * (k % 2 ? -0.05 : 0.07) + k);
+    ctx.setLineDash(k === 1 ? [3, 9] : [R * 0.18, R * 0.07]);
+    ctx.strokeStyle = `rgba(${k === 1 ? '103,232,249' : '234,243,255'},${(foco ? 0.5 : 0.25) - k * 0.05})`;
+    ctx.lineWidth = k === 0 ? 1.6 : 1.1;
+    ctx.beginPath();
+    ctx.arc(0, 0, R * (1.12 + k * 0.2), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  // halo e a peça
+  const halo = ctx.createRadialGradient(p.x, p.y, R * 0.3, p.x, p.y, R * 2.2);
+  halo.addColorStop(0, `rgba(150,196,255,${foco ? 0.32 : 0.2})`);
+  halo.addColorStop(1, 'rgba(150,196,255,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, R * 2.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  if (sprites.estacao) {
+    const lado = R * 2.5;
+    ctx.drawImage(sprites.estacao, p.x - lado / 2, p.y - lado / 2, lado, lado);
+  } else {
+    ctx.fillStyle = 'rgba(190,205,225,0.9)';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, R * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 function comprimento(r: Ponto[]): number {
@@ -831,6 +919,7 @@ function estrelas(ctx: CanvasRenderingContext2D, w: number, h: number, cam: Came
 
 export function pontoDoAlvo(m: Mundo, a: Alvo): { x: number; y: number; r: number } | null {
   if (a.tipo === 'aranha') return null;
+  if (a.tipo === 'estacao') return { x: m.estacao.x, y: m.estacao.y, r: m.estacao.r * 1.25 };
   if (a.tipo === 'no') {
     const n = m.nos.get(a.id);
     return n ? { x: n.x, y: n.y, r: n.rm * 1.8 } : null;
@@ -845,6 +934,7 @@ export function pontoDoAlvo(m: Mundo, a: Alvo): { x: number; y: number; r: numbe
 
 export function nomeDoAlvo(m: Mundo, a: Alvo): string {
   if (a.tipo === 'aranha') return '';
+  if (a.tipo === 'estacao') return 'ESTAÇÃO DO SPIDER';
   if (a.tipo === 'no') return (m.nos.get(a.id)?.nome ?? '').toUpperCase();
   if (a.tipo === 'tarefa') return curto(m.tarefas.get(a.id)?.titulo ?? '', 60);
   return (m.clusters.get(a.id)?.nome ?? '').toUpperCase();

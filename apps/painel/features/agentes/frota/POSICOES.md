@@ -27,9 +27,12 @@ Geometria: o Vega (sol) no centro; as direções são ângulos em volta dele (o 
 | **Carga do worker** | Voa até quem o comanda quando ele entregou (mensagem de volta nos últimos 30 min) | Entrega real. |
 | **Rádio** | O balão aparece em cima de quem fala (`data-corpo`), seguindo a órbita ou a nave; a fala da nave é a conversa da rota | Falas escritas pelo Grok a partir do que aconteceu naquele corpo ou rota (`radio_falas`); sem fala, o dado real encurtado. |
 
+## Mais espaço entre os corpos (2026-10-30)
+Pedido do Gabriel: "mais espaço entre os núcleos, para entender os movimentos e ler tudo". O mundo foi esticado em volta do sol por um fator (`ESPACO` em `galaxia.ts`: 1,4 na paisagem e 1,3 no retrato) que multiplica os raios dos anéis (172, 205, 272, 380, 430) e a distância dos cantos da sede e dos especialistas; as folgas entre vizinhos (estações da sede, leque dos especialistas) crescem 70% desse fator. Ângulos, ordem e `porque` não mudam (tudo gira em volta do sol), os corpos mantêm o tamanho e a câmera começa no quadro que mostra tudo (`caixaDoSistema`). A tela lê o quadro inicial, o minimapa e a busca da mesma lista de corpos.
+
 ## O que não vem de dado (dito, não escondido)
 - A **ordem dos diretores centrais** em volta do sol é fixa por papel no código.
-- Os **raios** dos anéis (172, 272, 380, 430), os tamanhos e a **abertura** dos cantos reservados são medidas de desenho.
+- Os **raios** dos anéis (172, 272, 380, 430, vezes o `ESPACO`), os tamanhos e a **abertura** dos cantos reservados são medidas de desenho.
 - O **atraso** de cada nave (`i × 1,5 s`) só desencontra as naves para não voarem juntas.
 - A **variação genérica** do planeta (`hash(slug)`) escolhe só a arte quando o cliente não tem planeta próprio; não mexe em posição.
 - Os clientes **ainda prospects** (sem projeto no painel) não aparecem: não há trabalho deles na frota. Só entram como planeta quando ganham projeto.
