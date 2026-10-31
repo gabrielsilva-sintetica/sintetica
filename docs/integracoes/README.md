@@ -16,6 +16,7 @@
 | **Como preencher e ler o banco** (referência única: tabelas, convenções, coleções, buckets, migrations, erros) | `supabase-guia-de-uso.md` | P2 |
 | API do Claude (agente do chat, cache, teto de custo) | `agente.md` | A4 |
 | Custo da API do Claude: causas de conversa fria, núcleo de ferramentas e o que vai para a VPS | `custo-da-api-e-vps.md` | MET |
+| VPS: 2ª rodada de eficiência e catálogo de softwares para criar ou instalar (com o chat responsável de cada um) | `vps-catalogo-de-softwares.md` | MET |
 | API REST e SSE do painel (`painel-api`) | `painel-api.md` | A3 |
 | Interface web (BFF em Next.js, login, tempo real) | `painel-web.md` | A5 |
 | Ativos visuais do painel (`apps/painel/public/painel/`) | `assets-painel.md` | A6 |

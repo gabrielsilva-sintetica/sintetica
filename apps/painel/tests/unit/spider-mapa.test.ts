@@ -5,6 +5,7 @@ import { aproximar, arrastar, enquadrar, paraMundo, paraTela, zoomEm } from '../
 import { alvoSob, buscarNoMundo, empacotar, girassol, montarMundo, raioDoProjeto, type EntradaDoMundo, type TarefaDeEntrada } from '../../features/spider/mapa/mundo';
 import { comprimentoDaRota, curvaAmostrada, passoDaAranha, pontoNaRota, reconciliar, tarefasDoAgente } from '../../features/spider/mapa/aranhas';
 import { pulsosDaTransmissao } from '../../features/spider/mapa/radio-mapa';
+import { aneis, RAIO_INICIAL, RAZAO_DOS_ANEIS } from '../../features/spider/mapa/teia-vetorial';
 import type { LogsDoSpider } from '../../features/spider/api';
 import type { Teia } from '../../components/spider/spider-api';
 
@@ -57,8 +58,8 @@ describe('câmera', () => {
     expect(depois.y).toBeCloseTo(antes.y);
   });
   it('limita o zoom e arrasta no sentido do dedo', () => {
-    expect(zoomEm({ x: 0, y: 0, zoom: 5 }, 100, { x: 0, y: 0 }, w, h).zoom).toBe(6);
-    expect(zoomEm({ x: 0, y: 0, zoom: 0.07 }, 0.001, { x: 0, y: 0 }, w, h).zoom).toBe(0.06);
+    expect(zoomEm({ x: 0, y: 0, zoom: 5 }, 100, { x: 0, y: 0 }, w, h).zoom).toBe(14);
+    expect(zoomEm({ x: 0, y: 0, zoom: 0.03 }, 0.001, { x: 0, y: 0 }, w, h).zoom).toBe(0.025);
     expect(arrastar({ x: 0, y: 0, zoom: 2 }, 100, 0).x).toBe(-50);
   });
   it('enquadra uma caixa inteira e o voo termina no alvo', () => {
@@ -201,5 +202,36 @@ describe('rádio do mapa', () => {
     expect(p[0]).toMatchObject({ de: 'vega', para: 'task-giver', texto: 'Como foi a rodada?' });
     expect(p[1]).toMatchObject({ de: 'task-giver', para: 'vega' });
     expect(p[1]!.inicio).toBeGreaterThan(p[0]!.inicio);
+  });
+});
+
+describe('teia vetorial de fundo', () => {
+  it('os anéis crescem em razão fixa a partir do raio inicial e param no limite', () => {
+    const a = aneis(2000);
+    expect(a[0]).toBe(RAIO_INICIAL);
+    expect(a[1]! / a[0]!).toBeCloseTo(RAZAO_DOS_ANEIS);
+    expect(a[a.length - 1]!).toBeLessThanOrEqual(2000);
+    expect(aneis(100)).toEqual([]);
+  });
+});
+
+describe('proximidade (aproximar abre o painel)', () => {
+  const m = montarMundo(entrada);
+  it('com zoom alto o corpo mais perto do centro é o alvo; longe do zoom, nada, só o cluster que contém o centro', async () => {
+    const { alvoNoCentro } = await import('../../features/spider/mapa/proximidade');
+    const no = m.nos.get('a1')!;
+    expect(alvoNoCentro(m, [], { x: no.x, y: no.y, zoom: 1.5 }, 1000, 600)).toEqual({ tipo: 'no', id: 'a1' });
+    // longe de tudo e com zoom médio: sem corpo, e no meio do espaço vazio nem cluster
+    expect(alvoNoCentro(m, [], { x: 1e6, y: 1e6, zoom: 0.5 }, 1000, 600)).toBeNull();
+    const c = m.clusters.get('projeto:painel')!;
+    expect(alvoNoCentro(m, [], { x: c.x, y: c.y, zoom: 0.2 }, 1000, 600)).toEqual({ tipo: 'cluster', id: 'projeto:painel' });
+    // abaixo de 0,1× nada abre
+    expect(alvoNoCentro(m, [], { x: c.x, y: c.y, zoom: 0.05 }, 1000, 600)).toBeNull();
+  });
+  it('tarefa só entra de perto (1,8×)', async () => {
+    const { alvoNoCentro } = await import('../../features/spider/mapa/proximidade');
+    const tf = m.tarefas.get('m3')!;
+    expect(alvoNoCentro(m, [], { x: tf.x, y: tf.y, zoom: 3 }, 1000, 600)).toMatchObject({ tipo: 'tarefa' });
+    expect(alvoNoCentro(m, [], { x: tf.x, y: tf.y, zoom: 1.2 }, 1000, 600)?.tipo).not.toBe('tarefa');
   });
 });
