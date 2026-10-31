@@ -17,6 +17,7 @@ import { MEMORIA } from "./memoria.ts";
 import { EDWIN } from "./edwin.ts";
 import { PROPOSTAS } from "./propostas.ts";
 import { ErroDeFerramenta, type ToolCtx, type ToolDef, type ToolOutput } from "./tipos.ts";
+import { NUCLEO_DE_FERRAMENTAS } from "./nucleo.ts";
 
 // ---------- pedaços de esquema reutilizados ----------
 const slug = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,62}$/, "slug em minúsculas (letras, números, ponto, hífen, sublinhado)");
@@ -685,9 +686,11 @@ export function obterFerramenta(nome: string): ToolDef | undefined {
 
 /** Lista determinística para o parâmetro `tools` da API. */
 export function ferramentasParaApi(): Anthropic.Tool[] {
+  // Fora do núcleo congelado = adiada: o modelo acha pela busca de ferramentas e o prefixo do cache não muda (nucleo.ts).
   return CATALOGO.map((t) => ({
     name: t.name,
     description: t.description,
     input_schema: t.inputSchema as Anthropic.Tool.InputSchema,
+    ...(NUCLEO_DE_FERRAMENTAS.has(t.name) ? {} : { defer_loading: true }),
   }));
 }

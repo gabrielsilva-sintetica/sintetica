@@ -14,6 +14,7 @@
 |---|---|---|---|
 | Conversa nova com `cache_read = 0` e `cache_write` ~200 mil | algo antes do system mudou: lista de ferramentas, modelo ou BASE | `llm_usage` da 1ª chamada; `tools` da chamada; `BASE.meta.json` | restaurar a lista fixa de ferramentas; mudar BASE só em lote (`npm run cache:atualizar -w @sintetica/agente`) (memória 2026-10-30 cache-e-modelos-do-vega) |
 | Várias conversas frias seguidas depois de deploy | primeiro uso regrava a BASE; disparos simultâneos regravam N vezes | contar chamadas com `cache_write > 100000` na mesma hora | disparar o primeiro, esperar ~15 s, disparar os outros (nota do Edwin, 30/10) |
+| Conversa fria logo depois de um deploy que criou ferramenta | ferramenta nova fora do núcleo sem `defer_loading`, ou descrição de uma ferramenta do núcleo mudada (medido em 30/10: 5 conversas frias em 4 h, US$ 4,35, uma por deploy) | `services/agente/src/tools/nucleo.ts`: a ferramenta nova está fora da lista? `ferramentasParaApi()` marca `defer_loading` nela? | ferramenta nova fica fora do núcleo (adiada, achada pela busca); mudança no núcleo só junto de `cache:atualizar` |
 | Ligar a web mudou o custo | lista de ferramentas diferente por conversa | ferramentas de `anexos.ts` e `loop.ts` | web e código sempre declarados; opção vai como `<opcoes_da_mensagem>` na mensagem |
 | `cache_read` cai a 0 depois de horas sem uso | TTL de 1 h; renovador só até 6 h sem uso | `cache-do-vega.json` no volume do Fly | juntar pedidos; conversa depois de 6 h parada começa fria |
 | Esforço mudou e o cache continuou | esforço não invalida o cache da BASE | (medido 30/10) | nada a fazer |
@@ -41,6 +42,9 @@
 ### Ambiente
 | Sintoma | Causa provável | Conserto |
 |---|---|---|
+| RPC responde 42501 `permission denied for table` | `service_role` não tem SELECT direto: as tabelas só se leem por função | usar a função `painel.*` (o Spider lê logs por `spider_logs`) ou criar uma por migration (30/10, Spider na VPS) |
+| `supabase db push` negado pelo modo automático ("Production Deploy") | classificador do modo automático | avisar o Gabriel na hora com o comando pronto (R7); não contornar |
+| Dois chats pegam o mesmo número de migration | cada um escolhe o próximo número sem olhar o remoto | `supabase migration list --db-url "$PAINEL_DATABASE_URL"` antes de numerar (aconteceu com a 330000, 30/10) |
 | Heredoc grande no Bash falha com aspas e acentos | quoting do shell | para arquivos usar a ferramenta de escrita |
 | `GET /v1/environments` do Cursor diz "Legacy" | defeito do endpoint | ignorar |
 | PostgREST responde 500 para erro de regra | códigos SQL que ele não mapeia (ex.: P0002) | ler a mensagem; não é queda do banco |

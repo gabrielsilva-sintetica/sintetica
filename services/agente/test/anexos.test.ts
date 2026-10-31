@@ -54,7 +54,7 @@ describe("anexos do chat", () => {
   });
 
   it("ferramentas do servidor fixas (o cache da BASE não depende das opções); as opções viram texto", () => {
-    assert.deepEqual(FERRAMENTAS_DO_SERVIDOR.map((t) => t.type), ["code_execution_20260521", "web_search_20250305", "web_fetch_20250910"]);
+    assert.deepEqual(FERRAMENTAS_DO_SERVIDOR.map((t) => t.type), ["code_execution_20260521", "web_search_20250305", "web_fetch_20250910", "tool_search_tool_regex_20251119"]);
     assert.equal(blocoDeOpcoes({}, false), '<opcoes_da_mensagem web="desligada" codigo="desligado"/>');
     assert.equal(blocoDeOpcoes({ web: true }, true), '<opcoes_da_mensagem web="ligada" codigo="ligado"/>');
   });

@@ -54,6 +54,11 @@ export function PainelLateralDoProjeto({
         </button>
       </header>
 
+      <p className={estilos.painelPorque}>
+        <strong>Por que fica aqui</strong>
+        {planeta.porque}
+      </p>
+
       {agentes.length === 0 ? (
         <div className={estilos.painelVazio}>
           <p>Nenhum bot ou agente operando neste projeto no momento.</p>

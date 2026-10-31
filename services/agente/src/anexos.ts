@@ -133,6 +133,8 @@ export const FERRAMENTAS_DO_SERVIDOR: readonly Anthropic.ToolUnion[] = [
   { type: "code_execution_20260521", name: "code_execution" },
   { type: "web_search_20250305", name: "web_search", max_uses: 8 },
   { type: "web_fetch_20250910", name: "web_fetch", max_uses: 8 },
+  // Busca das ferramentas adiadas (as que estão fora do núcleo congelado, `tools/nucleo.ts`).
+  { type: "tool_search_tool_regex_20251119", name: "tool_search_tool_regex" },
 ];
 
 /** O que a pessoa ligou nesta mensagem, em texto (depois do ponto de cache da BASE, não mexe nela). */

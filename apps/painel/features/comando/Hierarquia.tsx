@@ -89,7 +89,7 @@ function Faixa({
   const p50 = camada === 'diretor' ? mediana(diretores.map((d) => d.p50Min).filter((v): v is number => v !== null)) : null;
   const ultimo = resumo?.ultimoSinal ?? lista.map((a) => a.vistoEm).filter(Boolean).sort().at(-1) ?? null;
   return (
-    <section className={c.faixa} data-fora={fora} style={{ ['--cor-da-camada' as string]: COR_DA_CAMADA[camada] }} aria-label={nome}>
+    <section id={`faixa-${camada}`} className={c.faixa} data-fora={fora} style={{ ['--cor-da-camada' as string]: COR_DA_CAMADA[camada] }} aria-label={nome}>
       <header className={c.faixaTopo}>
         <div className={c.faixaTitulo}>
           <h3>{nome}</h3>

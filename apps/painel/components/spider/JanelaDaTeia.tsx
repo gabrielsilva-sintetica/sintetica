@@ -6,7 +6,7 @@ import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { HeroDoSpider } from './HeroDoSpider';
 import { TeiaDoSpider } from './TeiaDoSpider';
-import { TEXTO_DO_ESTADO, type EstadoDoSpider, type Teia } from './spider-api';
+import { haQuanto, TEXTO_DO_ESTADO, type EstadoDoSpider, type Teia } from './spider-api';
 import estilos from './spider.module.css';
 
 export function JanelaDaTeia({ aberta, aoFechar, teia, estado }: { aberta: boolean; aoFechar: () => void; teia: Teia | null; estado: EstadoDoSpider }) {
@@ -40,6 +40,14 @@ export function JanelaDaTeia({ aberta, aoFechar, teia, estado }: { aberta: boole
             <span className={estilos.janelaEstado} data-estado={estado}>
               {TEXTO_DO_ESTADO[estado]}
             </span>
+            {teia ? (
+              <span className={estilos.janelaRonda} data-ligada={teia.ronda ? 'sim' : 'nao'}>
+                {teia.ronda
+                  ? `Aplicação na VPS: última ronda ${haQuanto(teia.ronda.em)}`
+                  : 'Aplicação na VPS: ainda não rodou'}
+                {teia.cicloEm ? ` · ciclo da API ${haQuanto(teia.cicloEm)}` : ''}
+              </span>
+            ) : null}
           </div>
           <button ref={fechar} type="button" className={estilos.janelaFechar} onClick={aoFechar} aria-label="Fechar a teia">
             <X size={18} aria-hidden="true" />

@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { comMarcadorDeCache, RenovadorDeCache } from "../src/cache.ts";
+import { comMarcadorDeCache, digitalDoPrefixo, RenovadorDeCache } from "../src/cache.ts";
 import { ttlDaCamada } from "../src/camadas.ts";
 import { blocosDoPedido } from "../src/distilla/laco.ts";
 import { logSilencioso } from "../src/log.ts";
@@ -113,5 +113,15 @@ describe("cache: renovador da BASE", () => {
     await andar(30 * 60 * 1000);
     assert.equal(r.renovacoes, 1);
     r.parar();
+  });
+});
+
+describe("digital do prefixo", () => {
+  it("ignora ferramenta adiada (ela não entra no prefixo do cache)", () => {
+    const base = { model: "claude-sonnet-5-5", system: [{ type: "text" as const, text: "BASE" }] };
+    const t = (name: string, defer = false) => ({ name, input_schema: { type: "object" as const }, ...(defer ? { defer_loading: true } : {}) });
+    const a = digitalDoPrefixo({ ...base, tools: [t("ler")] });
+    assert.equal(digitalDoPrefixo({ ...base, tools: [t("ler"), t("nova", true)] }), a);
+    assert.notEqual(digitalDoPrefixo({ ...base, tools: [t("ler"), t("nova")] }), a);
   });
 });

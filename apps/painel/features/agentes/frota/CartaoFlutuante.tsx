@@ -35,6 +35,7 @@ export function CartaoFlutuante({
   aoFechar,
   radio,
   dicaDoRadio,
+  porque,
 }: {
   agente: AgenteDaFrota;
   posicao: PosicaoCartao;
@@ -46,6 +47,8 @@ export function CartaoFlutuante({
   radio?: { t: Transmissao; noAr: boolean } | null;
   /** ainda longe: o cartão lembra que de perto o rádio abre */
   dicaDoRadio?: string | null;
+  /** por que ele está neste lugar da galáxia (dado real que justifica a posição) */
+  porque?: string | null;
 }) {
   const fixo = !!aoConversar;
   const cardRef = useRef<HTMLDivElement>(null);
@@ -157,6 +160,12 @@ export function CartaoFlutuante({
           <p className={estilos.cartaoDicaRadio}>
             <Radio size={11} aria-hidden="true" />
             {dicaDoRadio}
+          </p>
+        ) : null}
+        {porque ? (
+          <p className={estilos.cartaoPorque}>
+            <strong>Por que aqui</strong>
+            {porque}
           </p>
         ) : null}
         {agente.projeto ? (

@@ -31,6 +31,10 @@ export interface Teia {
   fios: FioDaTeia[];
   presos: number;
   geradoEm: string | null;
+  /** a última ronda da aplicação do Spider na VPS (origem `spider-vps`); null se ela ainda não rodou */
+  ronda: { em: string; alerta: number; aviso: number } | null;
+  /** o último ciclo da painel-api (origem `spider`) */
+  cicloEm: string | null;
 }
 
 const TIPOS = ['cria', 'conversa', 'comando'] as const;
@@ -56,6 +60,9 @@ export function mapearTeia(d: unknown): Teia {
     }))
     .filter((f) => f.de && f.para);
   const estado = texto(o.estado);
+  const r = ehLinha(o.ronda) ? o.ronda : null;
+  const rr = r && ehLinha(r.resumo) ? r.resumo : {};
+  const c = ehLinha(o.ciclo) ? o.ciclo : null;
   return {
     estado: estado === 'alerta' || estado === 'atencao' ? estado : 'tecendo',
     sol: texto(o.sol),
@@ -63,6 +70,8 @@ export function mapearTeia(d: unknown): Teia {
     fios,
     presos: nos.filter((n) => n.saude === 'preso').length,
     geradoEm: texto(o.gerado_em),
+    ronda: r && texto(r.em) ? { em: textoOu(r.em, ''), alerta: numero(rr.alerta) ?? 0, aviso: numero(rr.aviso) ?? 0 } : null,
+    cicloEm: c ? texto(c.em) : null,
   };
 }
 
@@ -76,3 +85,13 @@ export const TEXTO_DO_ESTADO: Record<EstadoDoSpider, string> = {
   alerta: 'Alerta: nós presos esperando conserto',
   dormindo: 'Dormindo: nada a vigiar agora',
 };
+
+/** "há 3 min", "há 2 h": o tempo desde um instante, em palavras curtas. */
+export function haQuanto(instante: string | null, agora = Date.now()): string {
+  if (!instante) return 'nunca';
+  const min = Math.max(0, Math.round((agora - Date.parse(instante)) / 60000));
+  if (min < 1) return 'agora';
+  if (min < 60) return `há ${min} min`;
+  const h = Math.round(min / 60);
+  return h < 48 ? `há ${h} h` : `há ${Math.round(h / 24)} dias`;
+}
