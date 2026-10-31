@@ -237,6 +237,9 @@ Falhas da rodada de zoom máximo da galáxia (31/10, para o catálogo):
 | `/?foco=<slug>` abre no lugar errado | a fila do cinturão chega depois da frota e muda o lugar dos planetas | o foco da URL acompanha o corpo por 10 s, até a pessoa mexer na câmera |
 | Gemini Pro sem cota de imagem e peça do ChatGPT em 1254 px | cota diária da conta | upscaling pelo Real-ESRGAN x4plus na CPU da VPS (`~/upscale/up.py`, torch e torchvision de CPU, mesma versão; ~3 min por peça) |
 
+### 7.x Ampliação das peças na T4 em vez da CPU da VPS (memória `2026-10-31--claude-code--videos-gratis-wan.md`)
+Real-ESRGAN de 1080 para 4096: ~12 s por peça na T4 contra ~6 min na VPS (que chegou a carga 27 com várias juntas). Receita `agentes/colab/receitas/ESRGAN.md`: a VPS sobe em `pecas-ampliacao/entrada` do Drive e pede ao `colab-vm` (`talk_to_agent`, `machine_job`); o operador roda `ampliar_pelo_drive.sh`; a saída volta em `pecas-ampliacao/saida`. Falha = a peça fica na entrada; sem resposta no prazo, a VPS amplia como antes.
+
 ### 7.x Vídeos grátis das peças: Wan 2.2 na VM T4 do Colab (memória `2026-10-31--claude-code--videos-gratis-wan.md`)
 Pedido do Gabriel: loops das peças sem comprar crédito; Wan para as animações simples e estáticas, Omni para as complexas. Receita replicável: `agentes/colab/receitas/WAN.md` (script `wan_video.py`, job `jobs/exemplos/wan-video.job.json`).
 
