@@ -62,7 +62,9 @@ export function rodarClaude(cfg, { prompt, repo, modelo, retomar, novaSessao, mo
   let args;
   if (motor === 'agy') {
     bin = cfg.agyBin;
-    args = ['-p', prompt, '--output-format', 'json', '--settings', JSON.stringify({ permissions: { allow: (cfg.agyComandos || []).map((c) => `command(${c})`) } })];
+    const ajustes = { permissions: { allow: (cfg.agyComandos || []).map((c) => `command(${c})`) } };
+    if (cfg.agyPermissao) ajustes.toolPermission = cfg.agyPermissao;
+    args = ['-p', prompt, '--output-format', 'json', '--settings', JSON.stringify(ajustes)];
     if (modelo) args.push('--model', modelo);
     if (retomar) args.push('--conversation', retomar); // o agy 1.4 não tem --resume
     if (cwd) args.push('--add-dir', cwd);
