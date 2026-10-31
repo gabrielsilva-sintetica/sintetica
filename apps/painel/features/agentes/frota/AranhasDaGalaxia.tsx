@@ -136,9 +136,12 @@ function Pernas({ pose, d }: { pose: Pose; d: DesenhoDaAranha }) {
           const pe = { x: joelho.x + Math.sin(a2) * 0.4 * L * s, y: joelho.y - Math.cos(a2) * 0.4 * L };
           return (
             <g key={`${s}${i}`} className={estilos.perna} style={{ '--i': i, '--s': s, transformOrigin: `${ombro.x}px ${ombro.y}px` } as React.CSSProperties}>
-              <path d={`M${ombro.x} ${ombro.y} L${joelho.x} ${joelho.y} L${pe.x} ${pe.y}`} className={estilos.osso} style={{ strokeWidth: d.grossura }} />
-              <circle cx={joelho.x} cy={joelho.y} r={d.grossura * 0.8} className={estilos.junta} />
-              <circle cx={pe.x} cy={pe.y} r={d.grossura * 0.6} fill={d.destaque} />
+              {/* coxa mais grossa que a canela, cada uma com o filete de luz por cima; junta escura com aro de aço; garra no pé */}
+              <path d={`M${ombro.x} ${ombro.y} L${joelho.x} ${joelho.y}`} className={estilos.osso} style={{ strokeWidth: d.grossura * 1.25 }} />
+              <path d={`M${joelho.x} ${joelho.y} L${pe.x} ${pe.y}`} className={estilos.osso} style={{ strokeWidth: d.grossura * 0.8 }} />
+              <path d={`M${ombro.x} ${ombro.y} L${joelho.x} ${joelho.y} L${pe.x} ${pe.y}`} className={estilos.filete} style={{ strokeWidth: d.grossura * 0.3 }} />
+              <circle cx={joelho.x} cy={joelho.y} r={d.grossura * 0.62} className={estilos.junta} style={{ strokeWidth: d.grossura * 0.25 }} />
+              <path d={`M${pe.x} ${pe.y} l${(pe.x - joelho.x) * 0.18} ${(pe.y - joelho.y) * 0.18}`} stroke={d.destaque} strokeWidth={d.grossura * 0.55} strokeLinecap="round" />
             </g>
           );
         }),
@@ -259,9 +262,9 @@ function InteracaoNoCorpo({ g, d, cor, perto, cabeca }: { g: GestoNoCorpo; d: De
             <>
               <line x1={cabeca.x} y1={cabeca.y} x2={g.costura.ponta.x} y2={g.costura.ponta.y} className={estilos.feixeDoMacarico} vectorEffect="non-scaling-stroke" />
               <g transform={`translate(${g.costura.ponta.x} ${g.costura.ponta.y})`} className={estilos.solda}>
-                <circle r={TAMANHO_DA_ARANHA * 0.22} className={estilos.arco} />
-                {Array.from({ length: 7 }, (_, i) => (
-                  <circle key={i} r={TAMANHO_DA_ARANHA * 0.06} className={estilos.faisca} style={{ '--a': `${i * 51}deg`, '--d': `${TAMANHO_DA_ARANHA * 1.1}px`, '--t': `${-i * 0.13}s` } as React.CSSProperties} />
+                <circle r={TAMANHO_DA_ARANHA * 0.1} className={estilos.arco} />
+                {Array.from({ length: 9 }, (_, i) => (
+                  <circle key={i} r={TAMANHO_DA_ARANHA * 0.028} className={estilos.faisca} style={{ '--a': `${i * 40 - 20}deg`, '--d': `${TAMANHO_DA_ARANHA * (0.6 + (i % 3) * 0.25)}px`, '--t': `${-i * 0.11}s` } as React.CSSProperties} />
                 ))}
               </g>
             </>
@@ -349,6 +352,26 @@ export function AranhasDaGalaxia({
   const estados = useRef<Map<string, Estado>>(new Map());
   const radios = useRef<Map<string, number>>(new Map());
   const anteriores = useRef<AranhaDoCaso[]>([]);
+  const camadaRef = useRef<SVGGElement>(null);
+  // quais aranhas estão na tela (medido a cada 500 ms): só elas ganham o desenho inteiro e a interação animada de perto
+  const naTela = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const medir = () => {
+      const g = camadaRef.current;
+      if (!g) return;
+      const vistas = new Set<string>();
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      g.querySelectorAll<SVGGElement>('[data-aranha]').forEach((el) => {
+        const b = el.lastElementChild?.getBoundingClientRect();
+        if (b && b.right > -80 && b.left < w + 80 && b.bottom > -80 && b.top < h + 80) vistas.add(el.dataset.aranha!);
+      });
+      naTela.current = vistas;
+    };
+    medir();
+    const t = window.setInterval(medir, 500);
+    return () => window.clearInterval(t);
+  }, []);
 
   const fora = useMemo(() => trip.fora.flatMap((a) => {
     const d = destino(a);
@@ -378,7 +401,7 @@ export function AranhasDaGalaxia({
   const estacaoDePerto = estacao.tamanho * px >= 220;
 
   // relógio: liso (rAF, ~15 qps) enquanto alguém desce, sobe, recebe rádio ou, de perto, age no corpo; senão 4 qps
-  const movendo = lista.some((e) => e.fase !== 'agindo') || (perto && lista.length > 0) || [...radios.current.values()].some((t) => agora - t < DURACAO_DO_RADIO);
+  const movendo = lista.some((e) => e.fase !== 'agindo') || (perto && lista.some((e) => naTela.current.has(e.a.id))) || [...radios.current.values()].some((t) => agora - t < DURACAO_DO_RADIO);
   useEffect(() => {
     let id = 0;
     let ultimo = 0;
@@ -410,8 +433,10 @@ export function AranhasDaGalaxia({
     const t = e.fase === 'descendo' ? suave(k) : e.fase === 'subindo' ? 1 - suave(k) : 1;
     // agindo: o gesto no corpo (ela anda, solda, tece ou caça nele) e o fio segue preso nela
     const base = Math.atan2(pouso.y - e.d.y, pouso.x - e.d.x);
-    const g = e.fase === 'agindo' ? gestoNoCorpo(e.a.acao, e.d, base, (agora - e.desde) / 1000, (hash(e.a.id) % 100) / 16) : null;
+    const detalhe = perto && naTela.current.has(e.a.id);
+    const g = e.fase === 'agindo' && detalhe ? gestoNoCorpo(e.a.acao, e.d, base, (agora - e.desde) / 1000, (hash(e.a.id) % 100) / 16) : null;
     const f = g ? fioAte(b, controleDoFio(b, g), g, 1) : fioAte(b, c, pouso, Math.max(0.001, t));
+    const longe = e.fase === 'agindo' && !g;
     const tamanho = e.a.gravidade === 'alerta' ? TAMANHO_DA_ARANHA_EM_ALERTA : TAMANHO_DA_ARANHA;
     const cor = COR_DA_ACAO[e.a.acao];
     const ang = g ? g.ang : e.fase === 'subindo' ? f.ang + Math.PI : f.ang;
@@ -424,6 +449,7 @@ export function AranhasDaGalaxia({
     return (
       <g
         key={e.a.id}
+        data-aranha={e.a.id}
         className={estilos.daCaso}
         data-fase={e.fase}
         data-gravidade={e.a.gravidade}
@@ -444,8 +470,8 @@ export function AranhasDaGalaxia({
         <path d={f.d} className={estilos.fioBrilho} vectorEffect="non-scaling-stroke" />
         <path d={f.d} className={estilos.fio} vectorEffect="non-scaling-stroke" />
         {pulso ? <circle cx={pulso.x} cy={pulso.y} r={Math.max(2.2, 5 / px)} className={estilos.radio} /> : null}
-        {g ? <InteracaoNoCorpo g={g} d={e.d} cor={cor} perto={perto} cabeca={cabeca} /> : null}
-        {perto ? (
+        {g ? <InteracaoNoCorpo g={g} d={e.d} cor={cor} perto={perto} cabeca={cabeca} /> : longe ? <circle cx={f.p.x} cy={f.p.y} r={TAMANHO_DA_ARANHA} className={estilos.luz} style={{ '--cor': cor } as React.CSSProperties} /> : null}
+        {detalhe ? (
           <Aranha x={f.p.x} y={f.p.y} ang={ang} tamanho={tamanho} pose={g ? g.pose : 'andando'} modulo={e.a.modulo} comPeca={comPeca} />
         ) : (
           <circle cx={f.p.x} cy={f.p.y} r={Math.max(tamanho * 0.4, 2.6 / px)} className={estilos.pontoDeLonge} style={{ '--cor': cor } as React.CSSProperties} />
@@ -501,7 +527,7 @@ export function AranhasDaGalaxia({
     : null;
 
   return (
-    <g className={`${estilos.camada} ${apagado ? estilos.apagada : ''}`} data-aranhas={lista.length}>
+    <g ref={camadaRef} className={`${estilos.camada} ${apagado ? estilos.apagada : ''}`} data-aranhas={lista.length}>
       {estacaoDePerto ? <TeiaDaEstacao estacao={estacao} trip={trip} /> : null}
       {ronda}
       {lista.map(desenhaAranha)}

@@ -54,14 +54,20 @@
 }
 .osso {
   fill: none;
-  stroke: #7f8a9c;
+  stroke: #6b7686;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.filete {
+  fill: none;
+  stroke: #dfe7f2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
 .junta {
-  fill: #cfd8e6;
-  stroke: #3b4452;
-  stroke-width: 0.008;
+  fill: #232a35;
+  stroke: #aeb9ca;
 }
 .pernas[data-pose='andando'] .perna {
   animation: passo 0.42s ease-in-out infinite alternate;
@@ -183,7 +189,7 @@
   animation: nucleo 0.18s steps(2) infinite;
 }
 .faisca {
-  fill: #ffcf70;
+  fill: #fff3c4;
   animation: faisca 0.9s ease-out infinite;
   animation-delay: var(--t);
 }

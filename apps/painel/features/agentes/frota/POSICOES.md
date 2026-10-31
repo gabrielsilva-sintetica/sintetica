@@ -56,6 +56,58 @@ Pedido do Gabriel: numa execução o Distilla não aparecia agindo sobre o IOCUS
 
 **O que não vem de dado (medida de desenho):** as durações da ida (4,2 s) e da partida (6,5 s), as três naves do especialista, as cores dos gestos, os 72° entre vizinhos na obra e o ponto provisório da seção.
 
+## Aranhas do Spider (galáxia viva, frente 6, 2026-10-31)
+Pedido do Gabriel: "tem que ter os spiders também na galáxia viva! Pensa como fazer isso e conectar eles com a estação de spiders deles". Depois: "essas aranhas têm que ter designs diferentes e mais legais, com animações lógicas em cada caso. Se elas estão interagindo com algo, temos que ver de fato interação!".
+
+Código:
+- módulo comum `features/spider/aranhas/` (o mesmo do mapa da `/spider`);
+- desenho em `AranhasDaGalaxia.tsx` e `aranhas.module.css`;
+- teste `tests/unit/spider-aranhas.test.ts`.
+
+**O dado que liga tudo:** cada caso aberto em `painel.spider_casos` (`GET spider/casos`, a cada 30 s) é uma aranha. Caso resolvido não tem aranha. Ninguém é sorteado.
+
+| O quê | Critério (dado real) | Porquê na tela |
+|---|---|---|
+| **Quem sai** | o programa do Spider que achou o caso, pelo nome do check como está no código (`services/spider/src`: ronda, sondas, auditor, caça, capacidade, conserto; migrations: ciclo da painel-api) | "<Programa> abriu o caso <check> (<gravidade>, visto N×)" |
+| **De onde sai** | o braço da estação do Spider desse programa (sete braços, na ordem dos programas, a partir do alto) | a casa dela |
+| **Até onde desce** | o alvo do caso. Agente: o corpo onde ele está ou, se ele age numa seção agora (execução real), essa seção do planeta. Projeto e seção. Serviço da sede (Fly, Vercel, Supabase…). Sede (máquina, VPS, worktrees). Vega (tabelas, prompts, BASE, cache) | o nome do corpo no `<title>` |
+| **O que faz lá** | pela ação do caso. Conserto em curso (`em_ia` ou proposta de conserto) = soldar; alerta = capturar o erro; aviso = inspecionar; info = tecer | o verbo no `<title>` |
+| **Quanto fica** | enquanto o caso está aberto (o fio fica ligado à estação) | — |
+| **Volta** | quando o caso fecha: sobe recolhendo o fio (3,6 s) e some | "voltando: o caso fechou" |
+| **Rádio** | o `ultima_vez` do caso andou (a varredura viu de novo): um pulso desce pelo fio | — |
+| **Ronda** | a última ronda real da VPS (`teia.ronda.em`, ciclo de 5 min) com até 15 min. A volta passa pelos corpos em ordem horária em volta da estação; sem ronda recente, ela fica em casa | "volta de varredura no ritmo da ronda real" |
+| **Em casa** | programa sem caso fora fica no braço dele, tecendo (de perto da estação) | o que o programa faz |
+| **Teia da estação** | de perto, raios e anéis em vetor e um ponto por caso aberto, na cor da gravidade | — |
+
+**Silhueta e tamanho:** a aranha não é nave. Pende de um fio de teia, desce por ele e anda no corpo; não voa como worker, gerente ou indústria. Tem oito pernas articuladas em vetor e o tronco de aço da peça `aranha-corpo`. Mede 13 unidades do mundo (16 em alerta), menor que o drone do worker (16), o cruzador do gerente (20 a 26) e a indústria (28). Cada programa tem o seu desenho (`features/spider/aranhas/desenho.ts`):
+
+| Programa | Desenho | Destaque |
+|---|---|---|
+| Ronda | pernas longas e finas, olho grande | azul-gelo |
+| Sondas | pequena, antena parabólica | verde-água |
+| Auditor | lupa | violeta-claro |
+| Caça | presas e listras | vermelho |
+| Capacidade | módulos de carga | verde |
+| Conserto | braço-maçarico | âmbar |
+| Ciclo | blindada, com anel que gira | branco-fio |
+
+**A interação no corpo** (`features/spider/aranhas/gestos.ts`, a mesma no mapa):
+- **inspecionar:** anda pela borda de um lado para o outro, com a lente acesa varrendo a superfície;
+- **soldar:** parada na borda, o maçarico corre pela costura, que abre quente (âmbar, com faíscas) e esfria para o aço;
+- **tecer:** dá voltas no corpo deixando fio, e as voltas prontas ficam;
+- **capturar:** o erro (bicho vermelho) corre na superfície; ela persegue, enrola no casulo e o leva pendurado no fio.
+
+De longe fica só a luz no ponto, o fio e um ponto na cor da ação. Só as aranhas na tela ganham o desenho inteiro e a animação de perto.
+
+**O que não vem de dado (medida de desenho):**
+- descida e subida de 3,6 s;
+- pulso de rádio de 2,4 s;
+- ciclos do gesto: solda 7 s, captura 9 s, volta de tecedura 20 s;
+- até 32 aranhas fora;
+- 22° entre aranhas no mesmo corpo;
+- borda visível do corpo a 80% da caixa da peça;
+- as cores de destaque.
+
 ## O que não vem de dado (dito, não escondido)
 - A **ordem dos diretores centrais** em volta do sol é fixa por papel no código.
 - Os **raios** dos anéis (172, 272, 380, 430, vezes o `ESPACO`), os tamanhos e a **abertura** dos cantos reservados são medidas de desenho.
