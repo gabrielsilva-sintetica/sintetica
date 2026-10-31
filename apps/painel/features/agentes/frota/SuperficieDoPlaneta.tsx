@@ -4,7 +4,7 @@
 // escurece) e o ar fino na borda. A textura só é pedida quando o planeta passa de SUPERFICIE_DE pixels na tela; de perto troca
 // para a de 2048 px e, no zoom máximo, ganha uma camada de relevo fino. Cinco projetos têm superfície própria.
 // Imagens do Gemini Pro em 2048 px (prompt PromptLens em assets-src/galaxia/superficies.json), em public/painel/galaxia/.
-import React, { useContext, useId } from 'react';
+import React, { useContext, useEffect, useId, useState } from 'react';
 import { hash, type Planeta } from './galaxia';
 import { NivelDeDetalheContexto, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import estilos from './galaxia.module.css';
@@ -100,6 +100,21 @@ export const opacidadeDasNuvens = (diametro: number) => {
   return NUVENS.forca * Math.max(0, Math.min(1, entra, sai));
 };
 
+/** Tela de toque: no Android o vídeo em foreignObject não acompanha o transform da câmera (o mesmo bug do sol, visto pelo
+ *  chat Galáxia no celular em 31/10), então as nuvens não entram lá. */
+function useToque(): boolean {
+  const [toque, setToque] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia?.('(pointer: coarse)');
+    if (!m) return;
+    setToque(m.matches);
+    const mudou = () => setToque(m.matches);
+    m.addEventListener?.('change', mudou);
+    return () => m.removeEventListener?.('change', mudou);
+  }, []);
+  return toque;
+}
+
 /** Arquivo da textura para um diâmetro de tela: a de 1536 px ou, de perto, a de 2048 px. */
 export const arquivoDaSuperficie = (chave: string, diametro: number) =>
   `/painel/galaxia/${diametro >= SUPERFICIE_HD ? 'hd/' : ''}superficie-${texturaDoPlaneta(chave)}.webp`;
@@ -133,6 +148,7 @@ export function SuperficieDoPlaneta({
   const raio = (p.tamanho / 2) * 0.97;
   const luz = centroDaLuz(p, sol);
   const reduzido = useMovimentoReduzidoDoNavegador();
+  const toque = useToque();
   const diametro = p.tamanho * pxPorUnidade;
   const aparece = opacidadeDaSuperficie(diametro);
   // sem close-up próprio, a camada de perto repete a textura em overlay, mais fraca (relevo, não paisagem nova)
@@ -179,7 +195,7 @@ export function SuperficieDoPlaneta({
             );
           })}
         </g>
-        {detalhe && !reduzido && opacidadeDasNuvens(diametro) > 0 ? (
+        {detalhe && !reduzido && !toque && opacidadeDasNuvens(diametro) > 0 ? (
           <foreignObject x={-raio} y={-raio} width={raio * 2} height={raio * 2} style={{ opacity: opacidadeDasNuvens(diametro) }}>
             <video className={estilos.nuvens} src="/painel/galaxia/perto/nuvens.webm" autoPlay muted loop playsInline aria-hidden="true" />
           </foreignObject>
