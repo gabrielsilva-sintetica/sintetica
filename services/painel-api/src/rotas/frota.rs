@@ -190,15 +190,22 @@ async fn computacao(
     ))
 }
 
-/// Manual de Bordo (2026-10-30): a inteligência de uso de cada camada da frota (`painel.list_manual_de_bordo`).
 /// A teia do Spider: nós, fios e estado (`painel.spider_teia`). `horas` limita a janela dos fios (1 a 168, padrão 24).
 async fn teia_do_spider(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
     let horas = q.get("horas").and_then(|h| h.trim().parse::<i32>().ok()).unwrap_or(24).clamp(1, 168);
-    let teia = sqlx::query_scalar::<_, Value>("SELECT painel.spider_teia($1::int)")
+    let mut teia = sqlx::query_scalar::<_, Value>("SELECT painel.spider_teia($1::int)")
         .bind(horas)
         .fetch_one(&state.pool)
         .await
         .map_err(super::interno_colecoes::erro_da_funcao)?;
+    // `?logs=1[&janela=6]` junta o dossiê de logs (`painel.spider_logs`) na mesma resposta, em `dossie`
+    if q.get("logs").map(String::as_str) == Some("1") {
+        let janela = q.get("janela").and_then(|h| h.trim().parse::<i32>().ok()).unwrap_or(6).clamp(1, 72);
+        let dossie = chamar(&state, "spider_logs", json!({ "horas": janela })).await?;
+        if let Value::Object(m) = &mut teia {
+            m.insert("dossie".to_string(), dossie);
+        }
+    }
     Ok(Json(teia))
 }
 
@@ -209,6 +216,7 @@ async fn logs_do_spider(State(state): State<AppState>, Query(q): Filtros) -> Res
     Ok(Json(chamar(&state, "spider_logs", json!({ "horas": horas })).await?))
 }
 
+/// Manual de Bordo (2026-10-30): a inteligência de uso de cada camada da frota (`painel.list_manual_de_bordo`).
 async fn manual(State(state): State<AppState>, Query(q): Filtros) -> Result<Json<Value>, AppError> {
     Ok(Json(
         chamar(

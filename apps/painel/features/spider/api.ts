@@ -1,6 +1,6 @@
 // Dados da página /spider: os casos (`GET spider/casos`, tabela `spider_casos` do ciclo da painel-api) e o dossiê de logs
 // (`GET spider/dossie`, `painel.spider_logs`). A teia (`GET spider/teia`) vem de components/spider/spider-api.ts.
-import { apiRequest } from '../../lib/http';
+import { ApiError, apiRequest } from '../../lib/http';
 import { type Linha, ehLinha, numero, texto, textoOu } from '../../lib/valores';
 
 export type GravidadeDoCaso = 'alerta' | 'aviso' | 'info';
@@ -159,8 +159,11 @@ export async function buscarCasos(signal?: AbortSignal): Promise<CasoDoSpider[]>
   return mapearCasos(await apiRequest<unknown>('spider/casos', { signal }));
 }
 
+/** O dossiê vem junto da teia (`spider/teia?logs=1`, campo `dossie`): é o caminho que a Vercel repassa. */
 export async function buscarLogs(horas = 6, signal?: AbortSignal): Promise<LogsDoSpider> {
-  return mapearLogs(await apiRequest<unknown>(`spider/dossie?horas=${horas}`, { signal }));
+  const r = await apiRequest<unknown>(`spider/teia?horas=24&logs=1&janela=${horas}`, { signal });
+  if (!ehLinha(r) || !ehLinha(r.dossie)) throw new ApiError('O servidor ainda não devolve o dossiê de logs.', { status: 404, code: 'not_found' });
+  return mapearLogs(r.dossie);
 }
 
 /** O que o botão "Rodar o ciclo agora" devolve (consertos feitos e casos abertos). */

@@ -198,8 +198,10 @@ export function TeiaViva({ teia, estado, camadasAtivas = null, soPresos = false,
       const conectado = (f: Cena['fios'][number]) => !foco || f.de.id === foco || f.para.id === foco;
 
       // seda decorativa: raios e anéis que cedem para o centro
+      // com a arte dos Workers no fundo a seda em código vira só textura (senão seriam duas teias uma sobre a outra)
+      const seda = fundo ? 0.35 : 1;
       ctx.lineWidth = 0.8;
-      ctx.strokeStyle = `rgba(174,185,202,${0.075 * brilho})`;
+      ctx.strokeStyle = `rgba(174,185,202,${0.075 * brilho * seda})`;
       const lados = c.seda[0]?.length ?? 0;
       for (let i = 0; i < lados; i++) {
         const ponta = c.seda[c.seda.length - 1]![i]!;
@@ -221,7 +223,7 @@ export function TeiaViva({ teia, estado, camadasAtivas = null, soPresos = false,
         });
         ctx.stroke();
         if (k % 2 === 0) {
-          ctx.fillStyle = `rgba(${GELO},${0.22 * brilho})`;
+          ctx.fillStyle = `rgba(${GELO},${0.22 * brilho * seda})`;
           anel.forEach((p) => {
             ctx.beginPath();
             ctx.arc(p.x, p.y, 1.1, 0, Math.PI * 2);
