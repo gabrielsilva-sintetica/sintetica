@@ -47,7 +47,7 @@ export interface Geometria {
 }
 
 /** Espaço entre os núcleos (Gabriel, 2026-10-30: "mais espaço entre os núcleos"): o mundo cresce, os corpos não. */
-export const ESPACO = { paisagem: 1.4, retrato: 1.3 } as const;
+export const ESPACO = { paisagem: 1.6, retrato: 1.45 } as const;
 
 export function geometria(formato: Formato = 'paisagem'): Geometria {
   const e = ESPACO[formato];
