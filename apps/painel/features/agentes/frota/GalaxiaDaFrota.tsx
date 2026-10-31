@@ -21,12 +21,15 @@ import { FiltrosDeGravacao, LogoGravada } from '../../../components/pecas/LogoGr
 import { peca } from '../../../components/pecas/catalogo';
 import { ehBot, ehCentral, NOME_DO_PAPEL, NOME_DO_STATUS, NOME_DO_TIPO, type AgenteDaFrota, type Frota } from './frota-api';
 import { abrirConversaCom } from './FrotaPorProjeto';
-import { alcanceDasOrbitas, caixaDoSistema, ESPECIALISTAS_PADRAO, montarGalaxia, SERVICOS, todosOsCorpos, type Especialista, type FichaDeEspecialista, type Formato, type Lua, type Planeta, type Sede } from './galaxia';
+import { alcanceDasOrbitas, caixaDoSistema, ESPECIALISTAS_PADRAO, montarGalaxia, posicaoDosServicos, SERVICOS, TAMANHO_DO_SERVICO, todosOsCorpos, type Especialista, type FichaDeEspecialista, type Formato, type Lua, type Planeta, type Sede } from './galaxia';
 import { CartaoFlutuante } from './CartaoFlutuante';
 import { RadioDaGalaxia, ZOOM_DO_RADIO, type CanalDoRadio } from './RadioDaGalaxia';
 import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissaoDoDado, type Transmissao } from '../../../lib/radio';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
+import { DocaDeNaves } from './DocaDeNaves';
+import { bocaNoMundo, docaNoBordo, faseDaNave, idDaDoca, pontoDaCurva } from './docas';
+import { LARGURA_DA_DOCA_DO_BORDO, montarRotas, type Emissor } from './rotas';
 import { SuperficieDoPlaneta } from './SuperficieDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
@@ -35,6 +38,7 @@ import { corposDoSistema, type Achado } from './busca-galaxia';
 import { aproximar, arrastar, enquadrar, zoomEm, type Camera } from '../../spider/mapa/camera';
 import type { AmbienteHandle, ChaveDeDado } from '../../../lib/universo/tipos';
 import { useTarefasDosClientes } from './useTarefasDosClientes';
+import { duracaoDoCicloDoServico, useConexoesDosServicos, type EstadoDoServico } from './useConexoesDosServicos';
 import estilos from './galaxia.module.css';
 import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
@@ -431,6 +435,7 @@ function SedeDaSintetica({
   aoSairAgente,
   aoEscolher,
   aoSobrevoarSede,
+  conexoes,
 }: {
   sede: Sede;
   frota: Frota;
@@ -441,35 +446,60 @@ function SedeDaSintetica({
   aoSairAgente: () => void;
   aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
   aoSobrevoarSede: (c: string | null) => void;
+  conexoes?: Map<string, EstadoDoServico>;
 }) {
   const focado = foco === sede.chave;
   const apagado = foco !== null && !focado;
   const quantos = todosOsCorpos(sede.luas).length;
   const nivel = useContext(NivelDeDetalheContexto);
+  const reduzido = useMovimentoReduzidoDoNavegador();
   return (
     <NivelDeDetalheContexto.Provider value={focado && !nivel.videos ? { ...nivel, videos: true } : nivel}>
     <g transform={`translate(${sede.x} ${sede.y})`} className={`${estilos.sede} ${apagado ? estilos.apagado : ''}`} data-ativo={sede.ativo} data-id="sede">
       <line x1={0} y1={0} x2={sol.x - sede.x} y2={sol.y - sede.y} className={estilos.feixeDaSede} data-fluxo={sede.fluxo ?? undefined} />
       <circle r={sede.orbitaDosServicos} className={estilos.trilhaDaLua} />
-      <g className={estilos.gira} style={{ animationDuration: '140s' }}>
-        {SERVICOS.map((sv, i) => {
-          const ang = (360 / SERVICOS.length) * i;
-          return (
-            <g key={sv.id} transform={`rotate(${ang}) translate(${sede.orbitaDosServicos} 0) rotate(${-ang})`}>
-              <g className={estilos.giraAoContrario} style={{ animationDuration: '140s' }}>
-                <g className={`${estilos.alvo} ${estilos.servico}`} data-corpo={`servico:${sv.id}`} tabIndex={0} aria-label={`${sv.nome}: ${sv.papel}`}>
-                  <title>{`${sv.nome} · ${sv.papel}`}</title>
-                  <AreaDeToque minimo={13} />
-                  <PecaNoSvg id={sv.peca} x={-11} y={-11} largura={22} className={estilos.sprite} parada />
-                  <Rotulo y={11} gap={13} className={estilos.nomeDaLua}>
-                    {sv.nome}
-                  </Rotulo>
-                </g>
-              </g>
+      {/* as estações dos serviços reais, no anel de fora: cada uma com a doca de onde sai a nave que leva o pedido e traz a resposta */}
+      {posicaoDosServicos({ x: 0, y: 0, orbitaDosServicos: sede.orbitaDosServicos }).map(({ servico: sv, x: sx, y: sy }) => {
+        const estado = conexoes?.get(sv.conexao);
+        const caido = estado?.status === 'down' || estado?.status === 'degraded';
+        const lado = TAMANHO_DO_SERVICO / 0.84;
+        const boca = bocaNoMundo(sv.peca, { x: sx, y: sy }, TAMANHO_DO_SERVICO);
+        const dockSede = docaNoBordo({ x: 0, y: 0 }, sede.tamanho / 2, { x: sx, y: sy });
+        const idServico = idDaDoca(`servico:${sv.id}`);
+        const idSede = idDaDoca(`sede>${sv.id}`);
+        const a = boca ? { x: boca.x, y: boca.y } : { x: sx, y: sy };
+        const b = { x: dockSede.x, y: dockSede.y };
+        const meio = { x: (a.x + b.x) / 2 + (b.y - a.y) * 0.16, y: (a.y + b.y) / 2 - (b.x - a.x) * 0.16 };
+        return (
+          <g key={sv.id}>
+            <g className={`${estilos.alvo} ${estilos.servico}`} data-corpo={`servico:${sv.id}`} data-id={`servico:${sv.id}`} tabIndex={0} aria-label={`${sv.nome}: ${sv.papel}`}>
+              <title>{`${sv.nome} · ${sv.papel}\n${estado ? `Conexão ${estado.status}${estado.latenciaMs != null ? ` · ${estado.latenciaMs} ms na última verificação` : ''}` : 'Sem conexão verificada: porta fechada, sem nave'}`}</title>
+              <AreaDeToque minimo={TAMANHO_DO_SERVICO / 2} />
+              <PecaNoSvg id={sv.peca} x={sx - lado / 2} y={sy - lado / 2} largura={lado} className={estilos.sprite} parada />
+              <Rotulo x={sx} y={sy + TAMANHO_DO_SERVICO / 2} gap={13} className={estilos.nomeDaLua}>
+                {sv.nome}
+              </Rotulo>
             </g>
-          );
-        })}
-      </g>
+            {boca ? <DocaDeNaves id={idServico} x={boca.x} y={boca.y} largura={boca.largura} ang={90} alerta={caido} /> : null}
+            <DocaDeNaves id={idSede} x={dockSede.x} y={dockSede.y} largura={LARGURA_DA_DOCA_DO_BORDO} ang={dockSede.ang} />
+            {estado && estado.status !== 'down' ? (
+              <NaveNaRota
+                de={a}
+                meio={meio}
+                para={b}
+                duracao={duracaoDoCicloDoServico(estado)}
+                atraso={SERVICOS.findIndex((x) => x.id === sv.id) * 1.7}
+                parada={reduzido}
+                idDocaDe={idServico}
+                idDocaPara={idSede}
+              >
+                <polygon points="-9,-2.2 -15,0 -9,2.2" className={estilos.chamaPropulsao} />
+                <PecaNoSvg id="nave" x={-8} y={-8} largura={16} className={estilos.naveSprite} parada />
+              </NaveNaRota>
+            ) : null}
+          </g>
+        );
+      })}
       <Orbitas luas={sede.luas} frota={frota} focado={focado} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} aoEscolher={aoEscolher} />
       <g
         className={estilos.corpoDoPlaneta}
@@ -507,6 +537,9 @@ type Ponto = { x: number; y: number };
 /**
  * Uma nave na rota (curva de Bézier quadrática de -> meio -> para), andando por um laço próprio: com o mouse em cima ela
  * para sozinha (o resto da galáxia segue) e volta de onde parou. Aponta para onde vai; no movimento reduzido fica no meio.
+ * O ciclo vem de `faseDaNave` (docas.ts): a porta da doca de saída abre, a nave nasce de dentro, a porta fecha, o voo, a
+ * porta da doca de chegada abre, a nave entra e a porta fecha; a abertura das duas portas é escrita em `--aberta` do
+ * grupo `data-doca` de cada uma.
  */
 function NaveNaRota({
   de,
@@ -515,6 +548,8 @@ function NaveNaRota({
   duracao,
   atraso,
   parada,
+  idDocaDe,
+  idDocaPara,
   children,
   ...resto
 }: {
@@ -524,6 +559,8 @@ function NaveNaRota({
   duracao: number;
   atraso: number;
   parada: boolean;
+  idDocaDe: string;
+  idDocaPara: string;
   children: React.ReactNode;
 } & Omit<React.SVGProps<SVGGElement>, 'ref'>) {
   const ref = useRef<SVGGElement>(null);
@@ -533,22 +570,31 @@ function NaveNaRota({
   useEffect(() => {
     let quadro = 0;
     let ultimo = performance.now();
+    let contador = 0;
+    let docaDe: SVGElement | null = null;
+    let docaPara: SVGElement | null = null;
+    const achar = (id: string) => ref.current?.ownerSVGElement?.querySelector<SVGElement>(`[data-doca="${id.replace(/"/g, '')}"]`) ?? null;
     const passo = (agora: number) => {
       const dt = Math.min(0.1, (agora - ultimo) / 1000);
       ultimo = agora;
       if (!paradaRef.current) tempo.current += dt;
-      const u = tempo.current < 0 ? 0 : (tempo.current / duracao) % 1;
-      const v = 1 - u;
-      const x = v * v * de.x + 2 * v * u * meio.x + u * u * para.x;
-      const y = v * v * de.y + 2 * v * u * meio.y + u * u * para.y;
-      const ang = (Math.atan2(2 * v * (meio.y - de.y) + 2 * u * (para.y - meio.y), 2 * v * (meio.x - de.x) + 2 * u * (para.x - meio.x)) * 180) / Math.PI;
-      ref.current?.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
-      ref.current?.style.setProperty('visibility', tempo.current < 0 ? 'hidden' : '');
+      // as docas montam depois da nave na primeira vez: procura de novo a cada meio segundo até achar
+      if ((!docaDe || !docaPara) && contador++ % 30 === 0) {
+        docaDe = achar(idDocaDe);
+        docaPara = achar(idDocaPara);
+      }
+      const escondida = tempo.current < 0;
+      const f = faseDaNave(escondida ? 0 : (tempo.current / duracao) % 1);
+      const { x, y, ang } = pontoDaCurva(de, meio, para, f.trajeto);
+      ref.current?.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${Math.max(0.001, f.escala).toFixed(3)})`);
+      ref.current?.style.setProperty('visibility', escondida || f.escala < 0.03 ? 'hidden' : '');
+      docaDe?.style.setProperty('--aberta', escondida ? '0' : f.saida.toFixed(3));
+      docaPara?.style.setProperty('--aberta', escondida ? '0' : f.chegada.toFixed(3));
       quadro = requestAnimationFrame(passo);
     };
     quadro = requestAnimationFrame(passo);
     return () => cancelAnimationFrame(quadro);
-  }, [de.x, de.y, meio.x, meio.y, para.x, para.y, duracao]);
+  }, [de.x, de.y, meio.x, meio.y, para.x, para.y, duracao, idDocaDe, idDocaPara]);
   return (
     <g ref={ref} transform={`translate(${de.x} ${de.y})`} {...resto}>
       {children}
@@ -607,6 +653,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   }, [manual]);
   // tarefas em aberto de cada cliente (a fila do Task Giver); sem a carteira, a fila segue o nome e o cartão diz isso
   const tarefasAbertas = useTarefasDosClientes();
+  const conexoes = useConexoesDosServicos();
   const sistemas = useMemo(() => montarGalaxia(frota, formato, Date.now(), fichasDeEspecialistas, { tarefasAbertas }), [frota, formato, fichasDeEspecialistas, tarefasAbertas]);
   const [indice, setIndice] = useState(0);
   const [foco, setFoco] = useState<string | null>(null);
@@ -791,6 +838,12 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     ];
   }, [spiderNoCinturao, teiaDoSpider, s]);
   const planetaPorChave = useMemo(() => new Map(corposFocaveis.map((p) => [p.chave, p])), [corposFocaveis]);
+  // as rotas de doca a doca (rotas.ts): estações do Vega e sede até o porto orbital de cada planeta com tráfego
+  const { rotas, portos, emissores } = useMemo(() => {
+    const emissores: Emissor[] = s.estacoes.map((e) => ({ id: e.id, x: e.x, y: e.y, raio: 36, destinos: e.destinos }));
+    if (s.sede) emissores.push({ id: 'sede', x: s.sede.x, y: s.sede.y, raio: s.sede.tamanho / 2, destinos: s.sede.destinos });
+    return { ...montarRotas(emissores, planetaPorChave), emissores };
+  }, [s.estacoes, s.sede, planetaPorChave]);
   // o porquê do lugar de cada agente e de cada diretor central (o cartão mostra)
   const porqueDoAgente = useMemo(() => {
     const m = new Map<string, string>();
@@ -1414,61 +1467,18 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
                 }),
               )}
 
-              {/* Rotas das estações do Vega até os planetas, com as naves (G4) */}
-              {[...s.estacoes, ...(s.sede ? [{ id: 'sede', x: s.sede.x, y: s.sede.y, destinos: s.sede.destinos }] : [])].flatMap((e) =>
-                e.destinos.map((d, i) => {
-                  const p = planetaPorChave.get(d);
-                  if (!p) return null;
-                  const mx = (e.x + p.x) / 2 + (p.y - e.y) * 0.18;
-                  const my = (e.y + p.y) / 2 - (p.x - e.x) * 0.18;
-                  // ida: o pedido sai da estação do Vega para o planeta; volta: o resultado volta do planeta para a estação
-                  const [de, para] = p.fluxo === 'volta' ? [{ x: p.x, y: p.y }, { x: e.x, y: e.y }] : [{ x: e.x, y: e.y }, { x: p.x, y: p.y }];
-                  const caminho = `M ${de.x} ${de.y} Q ${mx} ${my} ${para.x} ${para.y}`;
-                  // a nave cresce com o que o destino tem de agentes trabalhando (16 a 24), não por sorteio nem por índice
-                  const tamNave = 16 + Math.min(8, todosOsCorpos(p.luas).length * 2);
-
-                  return (
-                    <g
-                      key={`${e.id}-${d}`}
-                      className={`${estilos.rota} ${p.ativo || emDestaque === d ? estilos.rotaAtiva : ''}`}
-                      data-destaque={emDestaque === d}
-                      data-fluxo={p.fluxo ?? undefined}
-                    >
-                      <title>{p.fluxo === 'volta' ? `${p.nome} → Vega: resultado voltando` : `Vega → ${p.nome}: pedido indo`}</title>
-                      <path d={caminho} />
-                      <NaveNaRota
-                        de={de}
-                        meio={{ x: mx, y: my }}
-                        para={para}
-                        duracao={p.ativo ? 5 : 10}
-                        atraso={i * 1.5}
-                        parada={nave?.chave === d || reduzido}
-                        className={estilos.naveGrupo}
-                        data-corpo={`nave:${d}`}
-                        data-aberta={nave?.chave === d || undefined}
-                        role="button"
-                        tabIndex={0}
-                        aria-label={`Nave da rota ${p.nome}: ouvir a conversa`}
-                        onMouseEnter={() => setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }))}
-                        onMouseLeave={() => setNave((n) => (n?.fixa ? n : null))}
-                        onFocus={() => setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }))}
-                        onBlur={() => setNave((n) => (n?.fixa ? n : null))}
-                        onClick={(ev) => {
-                          ev.stopPropagation();
-                          if (arrastou.current) return;
-                          tocarSom('selecao');
-                          setNave((n) => (n?.fixa && n.chave === d ? null : { chave: d, fixa: true }));
-                        }}
-                      >
-                        <AreaDeToque minimo={tamNave / 2 + 4} />
-                        {/* Chama de propulsão ionizada no motor traseiro */}
-                        <polygon points={`-${tamNave * 0.55},-2.5 -${tamNave * 1.05},0 -${tamNave * 0.55},2.5`} className={estilos.chamaPropulsao} />
-                        <PecaNoSvg id="nave" x={-tamNave / 2} y={-tamNave / 2} largura={tamNave} className={estilos.naveSprite} parada />
-                      </NaveNaRota>
-                    </g>
-                  );
-                }),
-              )}
+              {/* Rotas das estações do Vega e da sede até o porto de cada planeta com tráfego (as naves e as docas vêm por cima, no fim) */}
+              {rotas.map((r) => (
+                <g
+                  key={r.chave}
+                  className={`${estilos.rota} ${r.planeta.ativo || emDestaque === r.planeta.chave ? estilos.rotaAtiva : ''}`}
+                  data-destaque={emDestaque === r.planeta.chave}
+                  data-fluxo={r.planeta.fluxo ?? undefined}
+                >
+                  <title>{r.planeta.fluxo === 'volta' ? `${r.planeta.nome} → Vega: resultado voltando` : `Vega → ${r.planeta.nome}: pedido indo`}</title>
+                  <path d={`M ${r.de.x} ${r.de.y} Q ${r.meio.x} ${r.meio.y} ${r.para.x} ${r.para.y}`} />
+                </g>
+              ))}
 
               {/* Sol: o cérebro do painel com loop de vídeo Veo (G1) */}
               <circle cx={CX} cy={CY} r={155} fill="url(#galaxia-coroa)" className={estilos.coroa} />
@@ -1535,6 +1545,7 @@ ${e.porque}`}</title>
                   sede={s.sede}
                   frota={frota}
                   sol={{ x: CX, y: CY }}
+                  conexoes={conexoes}
                   foco={foco}
                   aoFocar={focarPlaneta}
                   aoSobrevoarAgente={aoSobrevoarAgente}
@@ -1612,6 +1623,64 @@ ${e.porque}`}</title>
                   nomeEmCima={p.y < CY - 40}
                 />
               ))}
+
+              {/* Portos, docas e naves por cima dos corpos: a nave nasce da doca (porta abrindo) e entra no porto do planeta */}
+              {portos.map((po) => {
+                const lado = po.tamanho / 0.84;
+                return (
+                  <g key={`porto-${po.chave}`} className={estilos.rota}>
+                    <PecaNoSvg id="porto-orbital" x={po.x - lado / 2} y={po.y - lado / 2} largura={lado} className={estilos.sprite} parada />
+                    <DocaDeNaves id={po.idDoca} x={po.boca.x} y={po.boca.y} largura={po.boca.largura} ang={90} />
+                  </g>
+                );
+              })}
+              {emissores.map((e) =>
+                // emissor sem rota agora: a doca de repouso (porta fechada, luzes acesas), virada para baixo
+                e.destinos.some((d) => planetaPorChave.has(d)) ? null : (
+                  <DocaDeNaves key={`repouso-${e.id}`} id={idDaDoca(`${e.id}>repouso`)} x={e.x} y={e.y + e.raio} largura={LARGURA_DA_DOCA_DO_BORDO} ang={90} />
+                ),
+              )}
+              {rotas.map((r) => {
+                const d = r.planeta.chave;
+                // a nave cresce com o que o destino tem de agentes trabalhando (16 a 24), não por sorteio nem por índice
+                const tamNave = 16 + Math.min(8, todosOsCorpos(r.planeta.luas).length * 2);
+                return (
+                  <g key={`top-${r.chave}`} className={estilos.rota} data-fluxo={r.planeta.fluxo ?? undefined}>
+                    <DocaDeNaves id={r.idDocaEmissor} x={r.doca.x} y={r.doca.y} largura={r.doca.largura} ang={r.doca.ang} />
+                    <NaveNaRota
+                      de={r.de}
+                      meio={r.meio}
+                      para={r.para}
+                      duracao={r.planeta.ativo ? 9 : 16}
+                      atraso={r.indice * 2.5}
+                      parada={nave?.chave === d || reduzido}
+                      idDocaDe={r.idDocaDe}
+                      idDocaPara={r.idDocaPara}
+                      className={estilos.naveGrupo}
+                      data-corpo={`nave:${d}`}
+                      data-aberta={nave?.chave === d || undefined}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Nave da rota ${r.planeta.nome}: ouvir a conversa`}
+                      onMouseEnter={() => setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }))}
+                      onMouseLeave={() => setNave((n) => (n?.fixa ? n : null))}
+                      onFocus={() => setNave((n) => (n?.fixa ? n : { chave: d, fixa: false }))}
+                      onBlur={() => setNave((n) => (n?.fixa ? n : null))}
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        if (arrastou.current) return;
+                        tocarSom('selecao');
+                        setNave((n) => (n?.fixa && n.chave === d ? null : { chave: d, fixa: true }));
+                      }}
+                    >
+                      <AreaDeToque minimo={tamNave / 2 + 4} />
+                      {/* Chama de propulsão ionizada no motor traseiro */}
+                      <polygon points={`-${tamNave * 0.55},-2.5 -${tamNave * 1.05},0 -${tamNave * 0.55},2.5`} className={estilos.chamaPropulsao} />
+                      <PecaNoSvg id="nave" x={-tamNave / 2} y={-tamNave / 2} largura={tamNave} className={estilos.naveSprite} parada />
+                    </NaveNaRota>
+                  </g>
+                );
+              })}
             </g>
           </svg>
         </NivelDeDetalheContexto.Provider>

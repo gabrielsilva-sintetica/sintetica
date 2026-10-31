@@ -1,6 +1,6 @@
 // Busca na galáxia (a mesma ideia da busca do mapa do Spider): cada corpo vira uma linha com o lugar dele no mundo, e a
 // câmera voa até ali. Agentes orbitam, então a câmera vai ao corpo que eles orbitam (o planeta, a sede, o diretor).
-import { SERVICOS, todosOsCorpos, type Lua, type Sistema } from './galaxia';
+import { posicaoDosServicos, todosOsCorpos, type Lua, type Sistema } from './galaxia';
 import { NOME_DO_PAPEL, NOME_DO_TIPO } from './frota-api';
 
 export interface Achado {
@@ -64,7 +64,7 @@ export function corposDoSistema(s: Sistema): Achado[] {
     const base = { id: 'sede', titulo: s.sede.nome, sub: 'Sede da Sintetica · o próprio painel', x: s.sede.x, y: s.sede.y, raio: 160, foco: s.sede.chave, slug: s.sede.chave, tipo: 'sede' as const };
     lista.push(base);
     agentesDe(base, s.sede.luas, 160);
-    for (const sv of SERVICOS) lista.push({ id: `servico:${sv.id}`, titulo: sv.nome, sub: `Módulo da sede · ${sv.papel}`, x: s.sede.x, y: s.sede.y, raio: 120, foco: s.sede.chave, slug: null, tipo: 'servico' });
+    for (const { servico: sv, x, y } of posicaoDosServicos(s.sede)) lista.push({ id: `servico:${sv.id}`, titulo: sv.nome, sub: `Estação da sede · ${sv.papel}`, x, y, raio: 40, foco: s.sede.chave, slug: null, tipo: 'servico' });
   }
   for (const e of s.especialistas) {
     const base = { id: `especialista:${e.slug}`, titulo: e.nome, sub: e.narrativa ?? 'Especialista', x: e.x, y: e.y, raio: 130, foco: e.projeto, slug: e.slug, tipo: 'especialista' as const };
