@@ -26,6 +26,9 @@ Início em 31/10/2026, no chat `maquina-viva`, worktree `gvi-maquina-viva-0feb59
 ## Mudança de conceito (frente 2, 31/10, pedido do Gabriel)
 A seção deixou de ser "estação orbital": é **estrutura viva no chão do planeta** (região, cidade, complexo de prédios, obra), com a arte nascendo do **recorte da textura do próprio cliente** (img2img) e borda em alfa. A máquina já gera o sujeito assim (`src/brief.mjs`) e marca a seção com a família `terreno`. A fábrica ainda não tem essa família: as 19 seções ficam em `semFamilia` e nada é gerado até ela existir (pedido mandado à frente 4). Planeta e estação de projeto continuam liberados (`MAQUINA_FAMILIAS=estacao,planeta`), mas hoje todos os projetos têm peça no catálogo, então não há o que gerar além das seções.
 
+## Estado em 31/10, fim do dia
+`MAQUINA_FAMILIAS=estacao,planeta,terreno` está ligado na VPS. As 19 seções estão na fila própria da fábrica (`assets-src/galaxia/pecas-gvi.json`, 85 peças), que as gera; a máquina as pula (`agora: []`) e cuida só de seção, planeta ou estação **nova** dali em diante. O primeiro corpo gerado pela máquina e a conferência em 1440 e 375 saem na primeira seção nova.
+
 ## Testes
 - `npm test` em `services/maquina-viva`: 7 de 7. Spider: 50 de 50.
 - `maquina-viva plano` contra o banco real: 9 projetos, 19 seções, 19 corpos a criar (seção mais ativa primeiro).

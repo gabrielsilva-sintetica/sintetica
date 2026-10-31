@@ -7,7 +7,7 @@
 - Ciclo: lê projetos (`list_projects`) e seções (`list_project_sections`, depois de rodar `scripts/galaxia/varrer_secoes.py` quando ele existe), compara com o catálogo estático, com o `galaxia-lod/indice.json` e com `painel.galaxia_pecas`, escreve o brief (código e Distilla pela fila, tipo `plano`), chama `scripts/pecas/fabrica.py` (`novo` + `tudo --ate alfa`), corta e publica com `scripts/pecas/piramide.py` e grava o registro. São 2 corpos por ciclo.
 - O plano real de 31/10 tem 19 seções e 19 corpos `secoes/<projeto>--<secao>` a criar (K2CON Sistema de Parcerias, IOCUS Admin, App e Site…).
 - O teste sem modelo (L7) passou: ampliação a 4096 pelo Real-ESRGAN, 72 ladrilhos z0..3 publicados, manifesto e índice conferidos com 200, e tudo apagado no fim (73 arquivos, a linha e a fila).
-- Conceito novo (frente 2): seção = estrutura viva no chão do planeta, arte do recorte da textura do cliente. A máquina marca a seção com a família `terreno`; sem essa família na fábrica, as 19 seções ficam em `semFamilia` e nada é gerado. Hoje o ciclo não produz nada sozinho.
+- Conceito novo (frente 2): seção = estrutura viva no chão do planeta, arte do recorte da textura do cliente. A máquina marca a seção com a família `terreno`; sem essa família na fábrica, as 19 seções ficam em `semFamilia` e nada é gerado. `terreno` já está ligado na VPS; as 19 seções existentes estão na fila da própria fábrica (a máquina as pula), então o ciclo só gera o que for novo.
 - Spider: checagem `maquina-viva.mjs` (lê `~/.sintetica/maquina-viva/estado.json`), o timer em `servicos-da-vps.mjs`, a tarefa `pecas-da-galaxia` em `capacidade.mjs` e a entrada no playbook. Instalado em `/opt/spider`.
 
 ## 2. Decisões e o porquê
