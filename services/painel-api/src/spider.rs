@@ -14,7 +14,7 @@ use axum::{
 };
 use serde_json::{json, Value};
 
-use crate::{erro::AppError, rotas::interno_colecoes::chamar, rotinas, AppState};
+use crate::{erro::AppError, rotas::interno_colecoes::chamar, AppState};
 
 /// Intervalo do ciclo.
 const CICLO: Duration = Duration::from_secs(15 * 60);
@@ -49,40 +49,28 @@ pub async fn rodar_ciclo(state: &AppState) -> Result<Value, AppError> {
     }
     let r = chamar(state, "spider_ciclo", json!({})).await?;
     let casos = r["casos_para_ia"].as_array().cloned().unwrap_or_default();
-    let mut conversa = Value::Null;
-    if !casos.is_empty() && state.config.agente_url.is_some() {
+    // Caso que o código não resolve vai para a fila da VPS (Claude Code na assinatura, custo 0), nunca para o chat do
+    // Vega na API (Gabriel, 31/10: conversa do Vega para coisa de máquina gasta crédito à toa).
+    let mut pedido_id = Value::Null;
+    if !casos.is_empty() {
         let titulo = titulo_da_conversa(&casos);
-        let descricao = format!(
-            "Diagnóstico e conserto de {} achado(s) da varredura de saúde que o código não resolveu sozinho",
-            casos.len()
-        );
-        match rotinas::disparar_conversa_com(
-            state,
-            &titulo,
-            &descricao,
-            &montar_pedido(&casos),
-            None,
-            Some(json!({ "esforco": "medium" })),
-        )
-        .await
-        {
-            Ok(thread) => {
-                let chaves: Vec<&str> = casos.iter().filter_map(|c| c["chave"].as_str()).collect();
-                chamar(
-                    state,
-                    "spider_caso_abrir",
-                    json!({ "chaves": chaves, "thread_id": thread }),
-                )
-                .await?;
-                conversa = json!(thread);
-                tracing::info!("Spider abriu a conversa {thread} para {} caso(s)", casos.len());
+        let chaves: Vec<&str> = casos.iter().filter_map(|c| c["chave"].as_str()).collect();
+        let pedido = json!({
+            "agente": "spider", "titulo": titulo, "prompt": montar_pedido(&casos), "repo": "sintetica",
+            "pedido_por": "spider", "ref": { "tipo": "plano", "frente": "spider:casos", "chaves": chaves },
+        });
+        match crate::rotas::vps::enfileirar(state, pedido).await {
+            Ok(v) => {
+                chamar(state, "spider_caso_abrir", json!({ "chaves": chaves, "thread_id": "" })).await?;
+                pedido_id = v["id"].clone();
+                tracing::info!("Spider pôs {} caso(s) na fila da VPS (pedido {})", casos.len(), pedido_id);
             }
-            Err(e) => tracing::warn!("Spider não conseguiu abrir a conversa: {e}"),
+            Err(e) => tracing::warn!("Spider não conseguiu pôr os casos na fila da VPS: {e}"),
         }
     }
     Ok(json!({
         "resumo": r["resumo"], "consertos": r["consertos"], "casos_abertos": r["casos_abertos"],
-        "casos_para_ia": casos.len(), "conversa": conversa,
+        "casos_para_ia": casos.len(), "pedido_vps": pedido_id,
     }))
 }
 
@@ -125,8 +113,9 @@ pub fn montar_pedido(casos: &[Value]) -> String {
         "Você é o SPIDER, o especialista em debugging, eficiência e rituais de sessão da frota da Sintetica. A varredura de código \
 já rodou, aplicou os consertos por código que existem e não resolveu sozinha os achados abaixo. Seu trabalho: achar a causa, \
 consertar o que for possível e deixar escrito.\n\nACHADOS\n{linhas}\nCOMO TRABALHAR\n\
-1. Comece pelo que o banco mostra (`ver_frota`, `ver_metricas_de_velocidade`, `ver_manual_de_bordo`) e pelo playbook \
-`agentes/spider/TREINAMENTO.md`; só depois leia o repositório.\n\
+1. Você roda no Claude Code da VPS. Comece pelo que o banco mostra (`node agentes/grokbot/cli/bin/a2a.js spider casos`, \
+`a2a frota`, `a2a metricas`, ou `psql` com `~/.sintetica/vps-db-direta.env`), pelos logs (`journalctl --user -u <serviço>`) e \
+pelo playbook `agentes/spider/TREINAMENTO.md`; só depois leia o repositório.\n\
 2. Estado preso se conserta por código; o que pede decisão, diga em uma linha a quem decidir.\n\
 3. Para escolher quem executa um conserto, use o Manual de Bordo. Toda conta aceita muitas sessões: agente novo = chat novo na \
 mesma conta, com worktree e branch próprias quando for código, uma por frente, todas ao mesmo tempo.\n\

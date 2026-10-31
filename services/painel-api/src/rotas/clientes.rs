@@ -201,12 +201,12 @@ async fn atualizar_com_o_vega(
          6. Trabalho novo para a Sintetica vira tarefa no projeto do cliente, com nome e descrição que batem com o trabalho.\n\
          7. Responda com um resumo curto do que mudou."
     );
-    let thread = rotinas::disparar_conversa(
+    let thread = rotinas::abrir_conversa_pela_tela(
         &state,
         &format!("Vega: atualizar {nome}"),
         &format!("Leitura do Drive e dos repositórios de {nome}; atualiza contexto, escopo e atividades na Carteira."),
         &pedido,
-        None,
+        usuario.as_ref(),
     )
     .await?;
     usuarios::atribuir_conversa(&state.pool, thread, usuario.as_ref()).await;
@@ -442,7 +442,7 @@ async fn pesquisar_com_o_vega(
     let titulo = negocio["title"].as_str().unwrap_or_default().to_string();
     let (conversa, descricao, pedido) =
         pedido_da_acao(&acao, &nome, &titulo, &id, &slug).expect("ação validada acima");
-    let thread = rotinas::disparar_conversa(&state, &conversa, &descricao, &pedido, None).await?;
+    let thread = rotinas::abrir_conversa_pela_tela(&state, &conversa, &descricao, &pedido, usuario.as_ref()).await?;
     usuarios::atribuir_conversa(&state.pool, thread, usuario.as_ref()).await;
     registrar(
         &state,
@@ -492,17 +492,17 @@ async fn rodar_rotina(
 ) -> Result<Json<Value>, AppError> {
     let usuario = u.map(|Extension(u)| u);
     usuarios::checar_limite_do_vega(&state.pool, usuario.as_ref()).await?;
-    let thread = rotinas::rodar_agora(&state, &slug).await?;
-    usuarios::atribuir_conversa(&state.pool, thread, usuario.as_ref()).await;
+    // a rotina vai para a fila da VPS (nunca para o Vega): o id é do pedido
+    let pedido = rotinas::rodar_agora(&state, &slug).await?;
     registrar(
         &state,
         "human",
         "run_vega_routine",
         &slug,
-        &json!({ "thread_id": thread }),
+        &json!({ "pedido_vps": pedido }),
     )
     .await;
-    Ok(Json(json!({ "thread_id": thread })))
+    Ok(Json(json!({ "pedido_vps": pedido, "fila": "vps" })))
 }
 
 // ---------------------------------------------------------------- Vega (porta interna)
