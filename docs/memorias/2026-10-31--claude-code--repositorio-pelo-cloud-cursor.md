@@ -17,6 +17,7 @@
 - Critério do aviso do Spider (meu, ajustável): leitura direta maior que pelo Cloud Cursor em 24 h.
 
 ## 3. O que aprendi
+- **Caminho sem saldo (cursor-2):** worker do Cursor na VPS (`agent worker`, "Enable my machines" ligado na conta, CLI logada por `agent login` e sem `CURSOR_API_KEY` no ambiente) + agentes criados na tela + follow-up `POST /v1/agents/{id}/runs`. Criar agente pela API cobra saldo pré-pago, mesmo com `env: {type: "machine", name: "vps-sintetica"}`. `agent -p "& …"` não vai à nuvem.
 - O run do Cloud Agent traz a resposta final em `result` (`GET /v1/agents/{id}/runs/{runId}`); `GET /v1/agents/{id}` dá `latestRunId`. Não existe `/conversation`.
 - Mesmo em modo leitura o Cursor cria um nome de branch `cursor/…` no run; sem commit, nada sobe.
 - **A VM do Cloud Agent nasce do snapshot do ambiente do Cursor e pode estar atrás do GitHub**: leu a main antiga. A ferramenta agora começa com `git fetch origin <ref> && git checkout --detach FETCH_HEAD` (testado: leu a main atual em 26 s).

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { comparar, desejados, proximaVersao } from './plano.mjs';
-import { promptDoBrief, sujeitoDaResposta, sujeitoPorCodigo } from './brief.mjs';
+import { comFarol, promptDoBrief, sujeitoDaResposta, sujeitoPorCodigo } from './brief.mjs';
 import { lerRepositorio, pedidoDeLeitura, resumoDaLeitura } from './cursor.mjs';
 import { decidirOnde, medirMaquina } from './capacidade.mjs';
 
@@ -24,7 +24,7 @@ export async function escreverSujeito(cfg, sb, d, { log = () => {}, viaFila = cf
       const p = await sb.rpc('vps_pedido_ver', { id: pedido });
       if (p?.estado === 'feito') {
         const s = sujeitoDaResposta(p.saida);
-        if (s) return { sujeito: s, via: 'fila', pedido };
+        if (s) return { sujeito: comFarol(s), via: 'fila', pedido };
         break;
       }
       if (['erro', 'cancelado'].includes(p?.estado)) break;
@@ -130,7 +130,7 @@ export async function ciclo(cfg, deps, { seco = false, so = null } = {}) {
   const { fontes, frota, log } = deps;
   const inicio = Date.now();
   const f = await fontes.tudo();
-  const lista = desejados(f.projetos, f.secoes, f.catalogo);
+  const lista = desejados(f.projetos, f.secoes, f.catalogo, f.contextos);
   const cmp = comparar(lista, f.registros, f.indice, { refazerAbaixoDe: cfg.refazerAbaixoDe });
   // primeiro onde há agente trabalhando e mais commits no mês (a seção mais viva aparece antes)
   const daFabrica = corposDaFabrica(cfg);
@@ -161,8 +161,15 @@ export async function ciclo(cfg, deps, { seco = false, so = null } = {}) {
     log('ciclo.capacidade', onde);
   }
   const aGerar = onde.destino === 'vps' ? aFazer : [];
+  // nada a gerar (ou adiado por falta de folga): só estado e arquivamento; execução vazia na frota seria evento sem trabalho
+  if (!aGerar.length) {
+    const arquivados = cfg.arquivar ? await arquivarFinalizados(cfg, deps.sb, log) : null;
+    const estado = { ultimoCiclo: new Date().toISOString(), duracaoS: Math.round((Date.now() - inicio) / 1000), feitos: [], onde, arquivados: arquivados?.total ?? null, ...resumo };
+    gravarEstado(cfg, estado);
+    return estado;
+  }
   await frota.registrarAgente('busy').catch((e) => log('frota.agente.falhou', { erro: e.message }));
-  const ex = frota.execucao({ resumo: `Ciclo da máquina viva: ${aGerar.length} corpo(s) agora${aGerar.length < aFazer.length ? ` (adiado: ${onde.motivo})` : ''}, ${fila.length} na fila`, dados: { etapa: 'ciclo' } });
+  const ex = frota.execucao({ resumo: `Ciclo da máquina viva: ${aGerar.length} corpo(s) agora, ${fila.length} na fila`, dados: { etapa: 'ciclo' } });
   await ex.comecar();
   const feitos = [];
   for (const d of aGerar) {

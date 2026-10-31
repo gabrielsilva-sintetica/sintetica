@@ -99,9 +99,9 @@
   "descricao": "Serviço na VPS que percebe projeto novo, gera, corta e publica as peças e grava o manifesto sem deploy.",
   "execucao": {
    "id": "e32c048e-fff3-5d3f-b2ea-87359eb0685c",
-   "resumo": "Máquina viva no ar na VPS (timer 20 min, Spider auditando); teste sem modelo passou; seções aguardam a família secao da fábrica.",
+   "resumo": "Máquina viva revisada: 19 finalizados arquivados, leitura do repositório pelo Cloud Cursor, gate de capacidade, documento completo do processo e achados do painel.",
    "branch": "claude/gvi-maquina-viva-0feb59",
-   "versao": 3,
+   "versao": 4,
    "fim": true
   }
  },

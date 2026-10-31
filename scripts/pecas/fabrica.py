@@ -48,6 +48,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 import numpy as np
@@ -86,6 +87,16 @@ FAMILIAS = {
         'registro': "premium photoreal sci-fi planet concept art, same family as the fleet's planets and stations",
         'evitar': 'rings, moons, stars, nebula, visible sun, lens flare, frame, border, flat map',
         'alfa': 'silhueta',
+    },
+    'aranha': {
+        # tronco de aranha-robô do Spider visto de cima, sem pernas (as pernas são vetor animado no código); tira vertical
+        # estreita no centro do quadrado, recortada pela etapa piramide na proporção `proporcao` do item (frente 6, 31/10)
+        'composicao': 'single robot spider trunk seen straight from above, orthographic, head at the top, no legs, centered in a narrow vertical strip about 36% of the frame width and 92% of its height, pure black background #000000, nothing touching the edges, no light source in the frame, no shadow on the ground',
+        'luz': 'cold light from above with a thin blue rim light',
+        'tratamento': 'hard-surface realistic sci-fi, bolted plates, brushed cold steel #aeb9ca, wire #eaf3ff, no other hues',
+        'registro': "premium photoreal sci-fi robot concept art, same family as the Spider web-hub station",
+        'evitar': 'legs, limbs reaching out, organic look, tilted perspective, visible sun, lens flare, ground, frame, border',
+        'alfa': 'misto',
     },
     'terreno': {
         # seção de projeto construída NO chão do planeta (frente 2, 31/10: "tudo dentro do planeta", nada de bolinha):
@@ -193,8 +204,14 @@ def rpc(funcao, p):
     req = urllib.request.Request(f"{e['A2A_SUPABASE_URL']}/rest/v1/rpc/{funcao}", data=json.dumps({'p': p}).encode(),
                                  headers={'apikey': e['A2A_SUPABASE_KEY'], 'Authorization': f"Bearer {e['A2A_SUPABASE_KEY']}",
                                           'Content-Profile': 'painel', 'Content-Type': 'application/json'}, method='POST')
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return json.loads(r.read())
+    for tentativa in range(5):  # banco lento ou 5xx passageiro: espera e tenta de novo
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read())
+        except (urllib.error.URLError, TimeoutError) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code < 500 or tentativa == 4:
+                raise
+            time.sleep(15 * (tentativa + 1))
 
 
 def pedir_gpt(titulo, prompt, arquivos=(), peca=None):
@@ -569,10 +586,18 @@ def e_piramide(pid, versao=None):
     origem = {'gerador': (it.get('vista') or {}).get('gerador') or it.get('gerador'), 'detalhe': (it.get('detalhe') or {}).get('gerador'),
               'ampliador': (it.get('ampliada') or {}).get('via'), 'coesao': 'vista ampliada + detalhe por ladrilho (img2img guiado) + mescla',
               'pedacos4k': [[0, 0, 0]], 'por': 'fabrica-de-pecas', 'brief': montar_brief(it) if it.get('gerador') != 'arquivo' else None}
-    m = piramide.cortar(fonte, corpo_de(it), saida, versao, it.get('porque', ''), origem)
     im = Image.open(fonte)
-    im.resize((1024, 1024), Image.LANCZOS).save(d / 'parada.webp', quality=90, method=6)
-    im.resize((256, 256), Image.LANCZOS).save(d / 'mini.webp', quality=88, method=6)
+    if it.get('proporcao'):  # peça que não é quadrada (tronco de aranha 0,42 x 1): tira central; o cortador a centra num quadrado
+        W, H = im.size
+        w = round(H * it['proporcao'])
+        im = im.crop(((W - w) // 2, 0, (W - w) // 2 + w, H))
+        fonte = d / 'final-recortada.png'
+        im.save(fonte)
+    m = piramide.cortar(fonte, corpo_de(it), saida, versao, it.get('porque', ''), origem)
+    for nome, lado_max, q in (('parada', 1024, 90), ('mini', 256, 88)):
+        t = im.copy()
+        t.thumbnail((lado_max, lado_max), Image.LANCZOS)
+        t.save(d / f'{nome}.webp', quality=q, method=6)
     marcar(pid, estado='piramide', corpo=m['corpo'], versao=m['versao'], piramide={'zMax': m['zMax'], 'alfa': m['alfa']})
     fim(pid, 'piramide', corpo=m['corpo'], versao=m['versao'], zMax=m['zMax'])
 

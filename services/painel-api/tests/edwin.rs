@@ -328,7 +328,7 @@ fn transcricao_longa_vai_em_resumo_e_trechos_e_blocos_usam_esforco_medio() {
 }
 
 #[tokio::test]
-async fn varios_blocos_do_vega_o_primeiro_abre_agora_e_os_outros_ficam_na_fila() {
+async fn varios_blocos_o_primeiro_vai_a_vps_agora_e_os_outros_ficam_na_fila() {
     let api = comum::iniciar_com_agente(&agente_falso().await).await;
     let (st, c) = tela(
         &api,
@@ -366,9 +366,10 @@ async fn varios_blocos_do_vega_o_primeiro_abre_agora_e_os_outros_ficam_na_fila()
     assert_eq!(st, Status::OK, "{r}");
     let itens = r["items"].as_array().unwrap();
     assert_eq!(itens.len(), 3);
+    // o bloco vai para a fila da VPS, nunca para o Vega (nenhum agente usa o agente)
     assert!(
-        itens[0]["thread_id"].is_string(),
-        "o primeiro abriu a conversa na hora: {r}"
+        itens[0]["pedido_vps"].is_string() && itens[0]["thread_id"].is_null(),
+        "o primeiro foi para a fila da VPS na hora: {r}"
     );
     assert_eq!(
         itens.iter().filter(|x| x["na_fila"] == true).count(),

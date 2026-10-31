@@ -55,11 +55,13 @@ export class A2AClient {
     }
 
     if (!response.ok) {
+      // lê o corpo uma vez só: json() que falha já consumiu o corpo e o text() depois dava "Body has already been read"
+      const bruto = await response.text().catch(() => '');
       let errBody;
       try {
-        errBody = await response.json();
+        errBody = JSON.parse(bruto);
       } catch {
-        errBody = await response.text();
+        errBody = bruto;
       }
       const msg = typeof errBody === 'object' && errBody?.message
         ? errBody.message
@@ -122,11 +124,13 @@ export class A2AClient {
     }
 
     if (!response.ok) {
+      // lê o corpo uma vez só: json() que falha já consumiu o corpo e o text() depois dava "Body has already been read"
+      const bruto = await response.text().catch(() => '');
       let errBody;
       try {
-        errBody = await response.json();
+        errBody = JSON.parse(bruto);
       } catch {
-        errBody = await response.text();
+        errBody = bruto;
       }
       const apiErr = new Error(`Erro API A2A (${path}, status ${response.status}): ${JSON.stringify(errBody)}`);
       apiErr.status = response.status;

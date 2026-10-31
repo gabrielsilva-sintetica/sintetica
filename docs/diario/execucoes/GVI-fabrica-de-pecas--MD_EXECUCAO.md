@@ -37,6 +37,12 @@ Peças de cada elemento em vários pedaços 4K **coesos** para o zoom total sem 
 - agentes-em-acao: `acao-andaime`, `acao-drone-de-pintura`, `acao-feixe-de-pintura`, `acao-faiscas-de-fundicao`, `acao-guindaste-de-estaleiro`, `acao-anel-de-obra`.
 - maquina-viva: usa `novo` + `tudo --ate alfa` com fila própria; família `planeta` criada a pedido.
 
+- Primeira vista de seção (`secao-iocus--admin`, img2img do recorte): os mesmos domos, relevo e luz do recorte, com o centro de comando construído entre eles (coesa com o terreno).
+- Celular: as peças da fábrica entram só pelo catálogo (`PecaVisual`) e pelo `CorpoEmNiveis`, que já levam `decoding="sync"` (correção 877c50d para o Chrome e o WebView do Android); `<image>` nova em código de galáxia precisa do mesmo `DECODIFICAR_NA_HORA`.
+
+## Correção do Gabriel (31/10, noite)
+"As construções tem que ter conexão com o projeto, com a empresa, etc, não é pra serem aleatórias e genéricas!" As 19 seções foram refeitas com o dado real (`scripts/pecas/secoes_com_dado_real.py`): o resumo da seção em `painel.project_sections` e `contexto/projetos/<projeto>.md` viram o sujeito (IOCUS: PDV, check-in de pulseira, pavilhão de festas, caixa, DRE; K2CON: clube de parceiros com os quatro tipos, casa de comissões, pátio de carros do AutoCollection Clube e a linha de imóveis; Real Olímpico: caixas de cofre, livro de ordens de compra e venda, Pix, expedição; Via Permuta: porto de trocas; Fensor: estúdios e funis de tráfego), mais um farol pequeno da Sintetica (pilar triangular violeta, sem letras). 24 pedidos antigos cancelados na fila. As outras duas partes do pedido foram para sessões próprias: `secao-abre-projeto` (clique abre o projeto sem tirar o zoom; painel de hover na identidade) e `agentes-visiveis` (workers e Distilla onde agiram, com o que mudou).
+
 ## Estado
 - Linha rodando na VPS (`~/fabrica-repo`, logs em `~/.sintetica/fabrica/<id>.log`), 23 peças na etapa de detalhe.
 - Pendente nesta frente: mescla, alfa, corte e envio ao bucket conforme os ladrilhos chegam; conferência na tela em 1440 e 375; push na main.

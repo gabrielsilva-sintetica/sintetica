@@ -10,6 +10,8 @@
 - Conceito novo (frente 2): seção = estrutura viva no chão do planeta, arte do recorte da textura do cliente. A máquina marca a seção com a família `terreno`; sem essa família na fábrica, as 19 seções ficam em `semFamilia` e nada é gerado. `terreno` já está ligado na VPS; as 19 seções existentes estão na fila da própria fábrica (a máquina as pula), então o ciclo só gera o que for novo.
 - Spider: checagem `maquina-viva.mjs` (lê `~/.sintetica/maquina-viva/estado.json`), o timer em `servicos-da-vps.mjs`, a tarefa `pecas-da-galaxia` em `capacidade.mjs` e a entrada no playbook. Instalado em `/opt/spider`.
 
+- Rodada 2: arquivamento automático de finalizados (`frota_arquivar_finalizados`, 52 → 33 agentes), leitura de repositório pelo Cloud Cursor no brief, gate de capacidade pela decisão do Spider e documento completo em `docs/integracoes/maquina-viva.md` (com a revisão do painel).
+
 ## 2. Decisões e o porquê
 - A máquina encadeia as frentes 1, 2 e 4 por subprocesso e RPC em vez de reimplementar: cada frente continua dona do seu código.
 - Dois manifestos. O da pirâmide (`galaxia-lod/<corpo>/manifesto.json` e `indice.json`) é o que a galáxia lê, sem deploy. O `painel.galaxia_pecas` é o registro da máquina: dado real, brief, pedidos, estado e versão. É ele que decide "refazer quando mudou bastante" (Jaccard abaixo de 0,55, em variável).
@@ -24,6 +26,9 @@
 - `sync_with_base_branch` não funciona neste repositório (o origin tem credencial na URL): mesclar e dar push à mão (`git fetch; git merge origin/main; git push origin HEAD:main`, repetir se a main andou).
 - O Python no Windows grava CRLF com `write_text`; o Git normaliza, mas é melhor passar `newline='\n'`.
 - Variáveis (nomes): `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` (painel-prod.env); `MAQUINA_*` em `~/.sintetica/maquina-viva.env` (lista no README do serviço).
+
+- Colab: envio de etapa ao Colab não construído; desenho em `maquina-viva.md` §6.
+- A VPS vive no limite (carga 4,49 por núcleo medida): o gate adia; o pool de sessões do Supabase (15) é o gargalo a olhar.
 
 ## 4. Como continuar (próximos passos exatos)
 1. Ver o estado: `ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43 'node /srv/sintetica/sintetica/services/maquina-viva/bin/maquina-viva.mjs status'` e `journalctl --user -u maquina-viva -n 50`.

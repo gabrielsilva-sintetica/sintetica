@@ -25,7 +25,7 @@ Z_TETO = 6
 BUCKET = 'galaxia-lod'
 PUBLICO = RAIZ / 'apps/painel/public'
 SAIDA_PADRAO = pathlib.Path(os.environ.get('GALAXIA_ORIGINAIS', r'C:\dev\_painel_assets_originais\galaxia')) / 'lod'
-CHAVE = re.compile(r'^(pecas|superficies|secoes|asteroides)/[a-z0-9-]+$')
+CHAVE = re.compile(r'^(pecas|superficies|secoes|asteroides|aranhas)/[a-z0-9-]+$')  # aranhas: troncos do Spider (frente 6)
 
 
 def versao_de_hoje():
