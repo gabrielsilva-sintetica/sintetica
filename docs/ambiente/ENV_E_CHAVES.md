@@ -167,11 +167,10 @@ Valores em `~/.sintetica/executor-vps.env` da VPS (600, fora do Git). Só nomes 
 
 | Nome | Estado | Onde vive | Quem lê | Para que serve |
 |---|---|---|---|---|
-| `EXECUTOR_FERRAMENTAS_CODIGO` | ativa; ampliada em 31/10 ~02:40 pelo controle ("Sim, liberar" e "SEMPRE LIBERE" do Gabriel); backup do env anterior em `executor-vps.env.bak-0240` | env do executor na VPS | `executor-vps` (tipo `codigo`, `--allowedTools`) | ferramentas do `claude -p` nos pedidos de código: `Read,Grep,Glob,Edit,Write,Bash` (Bash inteiro desde ~02:50: a lista por binário não casava com `VAR=x bash ...` nem com caminho absoluto) |
+| `EXECUTOR_FERRAMENTAS_CODIGO` | ativa; ampliada em 31/10 ~02:40 pelo controle ("Sim, liberar" e "SEMPRE LIBERE" do Gabriel); backup do env anterior em `executor-vps.env.bak-0240` | env do executor na VPS | `executor-vps` (tipo `codigo`, `--allowedTools`) | ferramentas do `claude -p` nos pedidos de código: `Read,Grep,Glob,Edit,Write,Bash` (Bash inteiro desde ~02:50: a lista por binário não casava com `VAR=x bash ...` nem com caminho absoluto). (Em 05:52 UTC foi regravada por engano com a lista por binário e voltou a `Bash` inteiro às ~06:00 UTC, com o sim do Gabriel; o processo no ar nunca mudou.) |
 | `PATH` (no env do executor) | ativa, 31/10 ~02:50 | env do executor na VPS | `executor-vps` | inclui `~/.cargo/bin` e `~/.local/bin`, que o serviço do systemd não tinha (`cargo: command not found`) |
 | `EXECUTOR_AGY_PERMISSAO` | ativa (`always-proceed`), 31/10 ~02:40, liberada pelo Gabriel | env do executor na VPS | `executor-vps` (tipo `front`, `toolPermission` no `--settings` do agy) | modo de permissão do agy sem tela; vazio = padrão do agy (`request-review`, que nega a escrita do subagente de imagem) |
 | `EXECUTOR_AGY_COMANDOS` | ativa (padrão no código) | env do executor ou padrão `git,ls,cat,node,npm,npx,python3` | `executor-vps` (tipo `front`) | binários que o agy roda sem tela (`command(<binário>)` em `permissions.allow`) |
-| `EXECUTOR_AGY_PERMISSAO` | planejada; depende do sim do Gabriel | env do executor | `executor-vps` (tipo `front`) | `toolPermission` do agy; `always-proceed` deixa o subagente de imagem gravar no worktree |
 
 ## Configurações que não são variáveis
 Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seção 3.

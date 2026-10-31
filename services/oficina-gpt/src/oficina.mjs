@@ -30,7 +30,7 @@ const EXT = { js: 'js', javascript: 'js', mjs: 'mjs', ts: 'ts', typescript: 'ts'
 /** Blocos ```lang ...``` da resposta, com o nome de arquivo citado na linha anterior quando houver. */
 export function blocosDeCodigo(md) {
   const blocos = [];
-  const re = /(?:^|\n)([^\n]*)\n```([\w+#.-]*)[^\n]*\n([\s\S]*?)\n```/g;
+  const re = /(?:^|\n)([^\n]*)\n(?:[ \t]*\n)?```([\w+#.-]*)[^\n]*\n([\s\S]*?)\n```/g;
   let m;
   while ((m = re.exec(`\n${md}`))) {
     const linha = m[1];
@@ -48,10 +48,22 @@ export async function conectar() {
   return { browser, ctx };
 }
 
-/** Logado = a página do ChatGPT não mostra o botão de entrar. */
+// Seletores da página do ChatGPT (conferidos logado em 31/10/2026: quase sem data-testid; rótulos aria em português,
+// pelo --lang=pt-BR do Chrome). Os antigos ficam como reserva.
+const SEL = {
+  // o editor de código das respostas (CodeMirror, .cm-content) também é contenteditable: fica de fora
+  caixa: '#prompt-textarea, .ProseMirror[contenteditable="true"], [contenteditable="true"]:not(.cm-content)',
+  enviar: 'button[aria-label="Enviar"], [data-testid="send-button"]',
+  parar: 'button[aria-label="Parar"], [data-testid="stop-button"]',
+  copiar: 'button[aria-label="Copiar"], [data-testid="copy-turn-action-button"]',
+  perfil: 'button[aria-label="Abrir menu do perfil"], [data-testid="accounts-profile-button"]',
+};
+
+/** Logado = o menu do perfil aparece e não há botão de entrar. */
 export async function estaLogado(page) {
-  const entrar = await page.locator('[data-testid="login-button"]').count().catch(() => 0);
-  return entrar === 0 && (await page.locator('#prompt-textarea').count()) > 0;
+  const perfil = await page.locator(SEL.perfil).count().catch(() => 0);
+  const entrar = await page.getByRole('button', { name: /^(Log in|Entrar)$/ }).count().catch(() => 0);
+  return perfil > 0 && entrar === 0;
 }
 
 async function anexar(page, arquivos) {
@@ -67,15 +79,15 @@ async function anexar(page, arquivos) {
   }
   await (alvo || inputs.first()).setInputFiles(arquivos);
   // espera o upload: o botão de enviar fica habilitado quando os anexos terminam
-  await page.locator('#prompt-textarea').click();
+  await page.locator(SEL.caixa).first().click();
   await dormir(1500);
 }
 
 async function enviar(page, prompt) {
-  const caixa = page.locator('#prompt-textarea');
+  const caixa = page.locator(SEL.caixa).first();
   await caixa.click();
   await page.keyboard.insertText(prompt);
-  const botao = page.locator('[data-testid="send-button"]');
+  const botao = page.locator(SEL.enviar).first();
   await botao.waitFor({ state: 'visible', timeout: 30_000 });
   for (let i = 0; i < 240 && (await botao.isDisabled()); i += 1) await dormir(500); // anexos ainda subindo
   await botao.click();
@@ -83,23 +95,27 @@ async function enviar(page, prompt) {
 
 /** Estado da última resposta: texto, imagens (src e tamanho natural), se ainda está gerando. */
 async function ultimaResposta(page) {
-  return page.evaluate(() => {
-    const msgs = [...document.querySelectorAll('[data-message-author-role="assistant"]')];
-    const turnos = [...document.querySelectorAll('article')];
+  return page.evaluate((sel) => {
+    // cada turno ([data-turn-key]) traz pergunta e resposta; a resposta vem depois do título "ChatGPT disse:"
+    const turnos = [...document.querySelectorAll('[data-turn-key]')];
     const turno = turnos.at(-1) || null;
-    const ultima = msgs.at(-1) || null;
+    const estado = turno?.querySelector('[data-talvt-turn-state]')?.getAttribute('data-talvt-turn-state') || null;
+    const bruto = turno ? turno.innerText : '';
+    const marca = bruto.search(/ChatGPT (disse|said):/);
+    const texto = marca >= 0 ? bruto.slice(marca).replace(/^ChatGPT (disse|said):\s*/, '').trim() : '';
     const imgs = turno ? [...turno.querySelectorAll('img')]
       .filter((i) => i.naturalWidth >= 256 && !/avatar|favicon/i.test(i.src))
       .map((i) => ({ src: i.currentSrc || i.src, w: i.naturalWidth, h: i.naturalHeight, completa: i.complete, alt: i.alt || '' })) : [];
     const textoTurno = turno ? turno.innerText : '';
     return {
-      n: msgs.length,
-      texto: ultima ? ultima.innerText : '',
-      gerando: !!document.querySelector('[data-testid="stop-button"]'),
+      n: turnos.length,
+      texto,
+      completo: estado === 'complete',
+      gerando: !!document.querySelector(sel.parar),
       criandoImagem: /criando imagem|creating image|gerando imagem|generating image/i.test(textoTurno),
       imgs,
     };
-  });
+  }, SEL);
 }
 
 /** Espera a resposta nova terminar: sem botão de parar e estável; no tipo imagem, a imagem final (estável) na tela. */
@@ -111,11 +127,11 @@ async function esperar(page, nAntes, tipo, timeoutMs) {
   while (Date.now() < fim) {
     await dormir(2000);
     r = await ultimaResposta(page);
-    if (r.n <= nAntes && !r.imgs.length) continue;
+    if (r.n <= nAntes) continue;
     const assinatura = `${r.texto.length}|${r.imgs.map((i) => `${i.src}:${i.w}:${i.completa}`).join(',')}`;
     if (assinatura !== anterior) { anterior = assinatura; estavelDesde = Date.now(); continue; }
     const parado = Date.now() - estavelDesde;
-    if (r.gerando) continue;
+    if (r.gerando || !r.completo) continue;
     if (tipo === 'imagem') {
       if (r.imgs.length && !r.criandoImagem && r.imgs.every((i) => i.completa) && parado >= 8000) return r;
       if (!r.imgs.length && !r.criandoImagem && parado >= 90_000) return r; // recusou ou bateu limite: devolve o texto
@@ -124,6 +140,29 @@ async function esperar(page, nAntes, tipo, timeoutMs) {
     }
   }
   throw new Error(`a resposta do ChatGPT não terminou em ${Math.round(timeoutMs / 60000)} min`);
+}
+
+/** Os blocos de código da última resposta, linha a linha (CodeMirror: uma .cm-line por linha; a cópia do ChatGPT as junta). */
+async function codigoDaTela(page) {
+  return page.evaluate(() => {
+    const turno = [...document.querySelectorAll('[data-turn-key]')].at(-1);
+    if (!turno) return [];
+    return [...turno.querySelectorAll('.cm-content')].map((c) => ({
+      lang: c.getAttribute('data-language') || '',
+      codigo: [...c.querySelectorAll('.cm-line')].map((l) => l.textContent).join('\n'),
+    }));
+  });
+}
+
+/** Troca cada bloco ``` do Markdown copiado pelo bloco remontado da tela, na mesma ordem. */
+export function consertarBlocos(md, blocos) {
+  if (!blocos?.length) return md;
+  let i = 0;
+  const cerca = '```';
+  return md.replace(/```[^\n]*\n[\s\S]*?```/g, (m) => {
+    const b = blocos[i++];
+    return b ? `${cerca}${b.lang}\n${b.codigo}\n${cerca}` : m;
+  });
 }
 
 /** Texto em Markdown pelo botão de copiar do ChatGPT (área de transferência interceptada); reserva: innerText. */
@@ -137,7 +176,7 @@ async function copiarMarkdown(page, reserva) {
         for (const it of itens) if (it.types.includes('text/plain')) window.__oficinaCopia = await (await it.getType('text/plain')).text();
       };
     });
-    const botoes = page.locator('[data-testid="copy-turn-action-button"]');
+    const botoes = page.locator(SEL.copiar);
     const n = await botoes.count();
     if (!n) return reserva;
     await botoes.nth(n - 1).click();
@@ -201,13 +240,14 @@ export async function rodarPedido({ id, tipo, prompt, arquivos = [], timeoutMin 
   const page = await ctx.newPage();
   try {
     await page.goto(URL_GPT, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-    await page.locator('#prompt-textarea').waitFor({ timeout: 60_000 });
+    await page.locator(SEL.caixa).first().waitFor({ timeout: 60_000 });
     if (!(await estaLogado(page))) throw new Error('o ChatGPT da VPS não está logado (entrar uma vez pela tela: túnel SSH na porta 6080)');
     await anexar(page, arquivos);
     const nAntes = (await ultimaResposta(page)).n;
     await enviar(page, montarPrompt(tipo, prompt));
     const r = await esperar(page, nAntes, tipo, timeoutMin * 60_000);
-    const texto = await copiarMarkdown(page, r.texto);
+    let texto = consertarBlocos(await copiarMarkdown(page, r.texto), await codigoDaTela(page));
+    if (/^(Editar|Edit)$/i.test(texto.trim())) texto = ''; // resposta só com a imagem: o texto é o rótulo do botão
     const saidas = [];
     fs.writeFileSync(path.join(pasta, 'resposta.md'), texto);
     saidas.push({ caminho: path.join(pasta, 'resposta.md'), tipo: 'text/markdown' });
@@ -244,7 +284,7 @@ export async function estado() {
   const page = ctx.pages().find((p) => p.url().startsWith(URL_GPT)) || (await ctx.newPage());
   try {
     if (!page.url().startsWith(URL_GPT)) await page.goto(URL_GPT, { waitUntil: 'domcontentloaded' });
-    await page.locator('#prompt-textarea').waitFor({ timeout: 30_000 }).catch(() => {});
+    await page.locator(SEL.caixa).first().waitFor({ timeout: 30_000 }).catch(() => {});
     const captura = path.join(PASTA, 'estado.png');
     fs.mkdirSync(PASTA, { recursive: true });
     const logado = await estaLogado(page);

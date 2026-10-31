@@ -27,12 +27,19 @@ Branch `claude/oficina-gpt-vps-52e9e8` (chat "Oficina GPT na VPS"). Início 2026
 - [x] o `estado` travava na captura de aba em segundo plano: agora captura a aba da frente, com timeout, e lista as abas
 - [x] a senha do Google expirou na espera (`accounts.google.com/info/sessionexpired`): login reaberto às 02:34, de novo no campo de senha
 
+- [x] (02:45) login feito pelo Gabriel: ele entrou no Google pelo Chrome da VPS (a sincronização trouxe as extensões dele) e o ChatGPT ficou logado (conta Plus). `estado` → `logado: true`
+- [x] seletores refeitos na página logada (ver Achados); teste direto: `codigo` gerou `soma_pares.py` que roda; `imagem` com PromptLens gerou PNG 1672×941 (2 MB, bytes originais por fetch)
+- [x] 4 pedidos reais gravados por `POST /v1/interno/vps/pedir` (agente `gpt`, `ref.frente = oficina-gpt`): todos 201, nenhum `agente_invalido`
+
 ## Pastas na VPS
 - `/srv/sintetica/oficina-gpt-teste/` — **desta sessão**: cópia de teste da oficina (`package.json`, `bin/`, `src/`, `deploy/`, `node_modules` com `playwright-core`) e as sondas `login.mjs`, `sonda.mjs`, `g.mjs`. Some quando o executor apontar para `/srv/sintetica/sintetica/services/oficina-gpt` (depois do merge, com `npm install --omit=dev` lá).
 - `~/.sintetica/oficina-gpt/perfil` (perfil do Chrome, sessão do ChatGPT) e `~/.sintetica/oficina-gpt/saidas/` (resultados).
 - `~/.config/systemd/user/gpt-{tela,chrome,vnc}.service`.
 
 ## Achados
+- **Página logada (31/10, Chrome em pt-BR):** quase sem `data-testid`. Caixa = `contenteditable` (o editor de código das respostas, `.cm-content`, também é contenteditable e fica de fora do seletor); botões por `aria-label`: `Enviar`, `Parar`, `Copiar` (resposta), `Copiar mensagem` (pergunta), `Abrir menu do perfil` (logado). Cada turno é `[data-turn-key]` com pergunta e resposta juntas; `[data-talvt-turn-state="complete"]` marca o fim; a resposta vem depois do título "ChatGPT disse:".
+- **Código:** blocos são CodeMirror (`.cm-content[data-language]`, uma `.cm-line` por linha). A cópia do próprio ChatGPT junta as linhas; a oficina remonta cada bloco pelas linhas e pela linguagem (`consertarBlocos`).
+- `/api/auth/session` devolve HTML nessa versão: a API interna da conversa não serve de reserva.
 - O DOM do ChatGPT deslogado não tem mais `data-testid` no botão de entrar e a caixa é `textarea#mobile-composer-prompt`; os seletores da oficina (`#prompt-textarea`, `send-button`, `stop-button`, `copy-turn-action-button`) são conferidos e ajustados depois do login, com a página logada.
 - Clique pelo noVNC às vezes só dá foco; teclado pelo noVNC não chegou. Para guiar a tela por fora use `DISPLAY=:99 xdotool` na VPS.
 

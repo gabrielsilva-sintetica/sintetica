@@ -26,3 +26,10 @@ test('tamanhoDaImagem lê PNG e JPEG', () => {
   const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x04, 0xe6, 0x04, 0xe6, 0, 0, 0, 0, 0]);
   assert.deepEqual(tamanhoDaImagem(jpg), { w: 1254, h: 1254 });
 });
+
+test('consertarBlocos troca o bloco colado pela versão linha a linha da tela', async () => {
+  const { consertarBlocos } = await import('../src/oficina.mjs');
+  const md = 'soma.py\n\n```\ndef f():    return 1\n```\nfim';
+  const r = consertarBlocos(md, [{ lang: 'python', codigo: 'def f():\n    return 1' }]);
+  assert.equal(r, 'soma.py\n\n```python\ndef f():\n    return 1\n```\nfim');
+});
