@@ -11,7 +11,7 @@ Entrada: --pecas <arquivo.json> com uma lista de peças:
   sem "imagem": gera só do texto (WanPipeline), para nuvens e texturas; "largura" opcional (padrão = lado).
   lado: múltiplo de 32 (704 é o nativo do 5B); frames: 4k+1 (49 = 2 s a 24 fps); ultimo: usa a mesma imagem como
   último quadro (tenta fechar o loop); dtype do transformer: bf16 (padrão) ou fp16 (a T4 não tem bf16 nativo); o
-  codificador de texto fica sempre em bf16. "negativo" opcional substitui o prompt negativo padrão.
+  codificador de texto fica sempre em bf16, fora do pipeline (classe Texto). "negativo" opcional substitui o prompt negativo padrão.
 Saída: A2A_OUTPUT_DIR/<nome>.mp4 e resultado.json (tempo de carga e geração, VRAM de pico por peça).
 Peso: o modelo fica no cache do Hugging Face da VM (~32 GB); o vídeo volta por `trazer --saida` e vai ao Drive.
 Aceite: cada peça tem um MP4 com `frames` quadros e uma linha em resultado.json.
@@ -35,6 +35,38 @@ NEGATIVO = (
 )
 
 
+class Texto:
+    """Codificador de texto (UMT5-XXL, 11 GiB em bf16) fora do pipeline: sobe à GPU só para codificar e volta à CPU.
+
+    Na T4 (15 GiB) o offload do diffusers deixava o VAE na GPU junto do codificador e estourava a memória; em fp16 o
+    UMT5 ainda mantém as camadas `wo` em fp32. Por isso ele fica sempre em bf16 e separado (reproduz
+    `_get_t5_prompt_embeds` do diffusers: 512 tokens, corta no comprimento real e completa com zeros).
+    """
+
+    def __init__(self):
+        import torch
+        from transformers import AutoTokenizer, UMT5EncoderModel
+
+        self.torch = torch
+        self.tok = AutoTokenizer.from_pretrained(MODELO, subfolder="tokenizer")
+        self.te = UMT5EncoderModel.from_pretrained(MODELO, subfolder="text_encoder", dtype=torch.bfloat16)
+
+    def codificar(self, *textos, n=512):
+        torch = self.torch
+        self.te.to("cuda")
+        saida = []
+        for t in textos:
+            x = self.tok([t], padding="max_length", max_length=n, truncation=True, add_special_tokens=True,
+                         return_attention_mask=True, return_tensors="pt")
+            k = int(x.attention_mask.sum())
+            with torch.no_grad():
+                h = self.te(x.input_ids.cuda(), x.attention_mask.cuda()).last_hidden_state[:, :k]
+            saida.append(torch.cat([h, h.new_zeros(1, n - k, h.shape[-1])], 1))
+        self.te.to("cpu")
+        torch.cuda.empty_cache()
+        return saida
+
+
 def carregar(dtype_nome, modo, cache):
     chave = (dtype_nome, modo)
     if chave in cache:
@@ -42,15 +74,13 @@ def carregar(dtype_nome, modo, cache):
     cache.clear()  # um pipeline por vez: libera RAM/VRAM do anterior
     import torch
     from diffusers import AutoencoderKLWan, WanImageToVideoPipeline, WanPipeline
-    from transformers import UMT5EncoderModel
 
     dtype = torch.float16 if dtype_nome == "fp16" else torch.bfloat16
     t0 = time.time()
-    vae = AutoencoderKLWan.from_pretrained(MODELO, subfolder="vae", torch_dtype=torch.float32)
-    # codificador de texto sempre em bf16: em fp16 o UMT5 mantém as camadas `wo` em fp32 e não cabe na T4
-    te = UMT5EncoderModel.from_pretrained(MODELO, subfolder="text_encoder", torch_dtype=torch.bfloat16)
+    vae = AutoencoderKLWan.from_pretrained(MODELO, subfolder="vae", dtype=torch.float32)
     classe = WanImageToVideoPipeline if modo == "i2v" else WanPipeline
-    pipe = classe.from_pretrained(MODELO, vae=vae, text_encoder=te, torch_dtype=dtype)
+    # `dtype` (não `torch_dtype`): o diffusers mantém rope, time_embedder e normas em fp32 por conta própria
+    pipe = classe.from_pretrained(MODELO, vae=vae, text_encoder=None, dtype=dtype)
     pipe.enable_model_cpu_offload()
     cache[chave] = (pipe, round(time.time() - t0, 1))
     return cache[chave]
@@ -75,6 +105,7 @@ def main():
     linhas = json.loads(resultado.read_text(encoding="utf-8")) if resultado.exists() else []
     cp = Checkpoint()
     cache = {}
+    texto = Texto()
     for i, p in enumerate(pecas, 1):
         nome = p["nome"]
         if cp.is_done(nome):
@@ -85,13 +116,7 @@ def main():
         lado, frames = int(p.get("lado", 480)), int(p.get("frames", 49))
         largura = int(p.get("largura", lado))
         img = Image.open(p["imagem"]).convert("RGB").resize((largura, lado), Image.LANCZOS) if modo == "i2v" else None
-        # T4 (15 GiB): o offload só tira o codificador de texto (11 GiB) da GPU quando o transformer entra, mas o VAE
-        # codifica a imagem antes disso e estoura a memória. Codificar o prompt antes e liberar os modelos resolve.
-        pe, npe = pipe.encode_prompt(prompt=p["prompt"], negative_prompt=p.get("negativo", NEGATIVO),
-                                     do_classifier_free_guidance=True, max_sequence_length=512, device="cuda",
-                                     dtype=pipe.transformer.dtype)
-        pipe.maybe_free_model_hooks()
-        torch.cuda.empty_cache()
+        pe, npe = [e.to(pipe.transformer.dtype) for e in texto.codificar(p["prompt"], p.get("negativo", NEGATIVO))]
         kw = dict(
             prompt_embeds=pe, negative_prompt_embeds=npe, height=lado, width=largura,
             num_frames=frames, num_inference_steps=int(p.get("passos", 25)), guidance_scale=float(p.get("cfg", 5.0)),
