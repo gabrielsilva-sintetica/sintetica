@@ -13,7 +13,7 @@ import {
   ultimoContato,
 } from '../../features/clientes/comercial/carta';
 import { autorDaAtividade, falaDaAtividade, interacoesRecentes, transmissaoDasInteracoes } from '../../features/clientes/comercial/radio-comercial';
-import { pecaDoPlanetaDaCarteira } from '../../features/clientes/comercial/CartaComercial';
+import { PECA_DO_MEMBRO, pecaDoPlanetaDaCarteira } from '../../features/clientes/comercial/CartaComercial';
 import {
   entradasDoZip,
   escolherTxtDoZip,
@@ -243,6 +243,15 @@ describe('carta comercial: geometria', () => {
     expect(pecaDoPlanetaDaCarteira(['fensor', 'fensor'])).toBe('planeta-fensor');
     expect(pecaDoPlanetaDaCarteira(['algum-projeto', 'k2con'])).toBe('planeta-k2con');
     expect(pecaDoPlanetaDaCarteira(['sem-planeta'])).toMatch(/^planeta-[1-6]$/);
+  });
+
+  it('cada membro da equipe no L3 aponta para a peça certa do catálogo', () => {
+    expect(PECA_DO_MEMBRO).toEqual({
+      vega: 'estacao-vega',
+      edwin: 'edwin',
+      worker: 'worker',
+      humano: 'astronauta',
+    });
   });
 });
 
