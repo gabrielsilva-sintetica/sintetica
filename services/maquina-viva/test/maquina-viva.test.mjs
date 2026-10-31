@@ -1,8 +1,8 @@
 // Testes sem rede e sem modelo: o plano (o que falta e o que refazer), o brief por código e a leitura das saídas.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { comparar, desejados, idsDoCatalogo, proximaVersao, semelhanca, idNaFabrica } from '../src/plano.mjs';
-import { metaforaDe, sujeitoDaResposta, sujeitoPorCodigo } from '../src/brief.mjs';
+import { comparar, desejados, escalaDaSecao, idsDoCatalogo, proximaVersao, semelhanca, idNaFabrica } from '../src/plano.mjs';
+import { comFarol, metaforaDe, sujeitoDaResposta, sujeitoPorCodigo } from '../src/brief.mjs';
 import { normalizarSecoes } from '../src/fontes.mjs';
 import { ultimoJson } from '../src/linha.mjs';
 
@@ -59,18 +59,31 @@ test('semelhança, versão e ids', () => {
   assert.deepEqual([...idsDoCatalogo("  sol: {\n    id: 'sol',\n  'planeta-1': { id: 'planeta-1', ")], ['sol', 'planeta-1']);
 });
 
-test('brief por código: metáfora pelo que a seção faz e sem [CONFIRMAR]', () => {
+test('brief por código: do dado real, com a escala e o farol da Sintetica; a metáfora por tipo só sem dado nenhum', () => {
   const [s] = desejados(PROJETOS, SECOES, CATALOGO).filter((d) => d.tipo === 'secao');
-  assert.match(metaforaDe(s), /trade hub city/);
-  assert.match(sujeitoPorCodigo(s), /Sistema de Parcerias.*K2CON.*trade hub city/);
+  assert.equal(s.escala, 'obra'); // sem arquivos na varredura de teste: nada construído ainda
+  const real = sujeitoPorCodigo({ ...s, escala: 'cidade', leitura: 'Partners track referrals, sales and commissions; 4 partner types.' });
+  assert.match(real, /^city: .*Sistema de Parcerias.*K2CON.*real data: Partners track referrals/);
+  assert.match(real, /small beacon of the builder, Sintetica.*no letters\.$/);
+  assert.doesNotMatch(real, /trade hub city/); // nada de modelo por tipo quando há dado
+  const semDado = sujeitoPorCodigo({ tipo: 'secao', nome: 'X', projetoNome: 'P', tipoSecao: 'portal', escala: 'complexo' });
+  assert.match(semDado, /gate complex/);
+  assert.equal(comFarol(comFarol('a')), comFarol('a')); // o farol não se repete
   assert.doesNotMatch(sujeitoPorCodigo({ tipo: 'estacao', projetoNome: 'Veluna', descricao: 'Produto. [CONFIRMAR] descrição e estado.' }), /CONFIRMAR/);
-  assert.equal(sujeitoDaResposta('blá\nSUBJECT: the orbital station of the partners portal, a hub with radial arms holding partner ships.'), 'the orbital station of the partners portal, a hub with radial arms holding partner ships.');
+  assert.equal(sujeitoDaResposta('blá' + String.fromCharCode(10) + 'SUBJECT: the orbital station of the partners portal, a hub with radial arms holding partner ships.'), 'the orbital station of the partners portal, a hub with radial arms holding partner ships.');
   assert.equal(sujeitoDaResposta('ok'), null);
+});
+
+test('escala pelo tamanho real: obra, região, cidade, complexo', () => {
+  assert.equal(escalaDaSecao({ status: 'planned', arquivos: 0 }, 900), 'obra');
+  assert.equal(escalaDaSecao({ status: 'active', arquivos: 900 }, 900), 'regiao');
+  assert.equal(escalaDaSecao({ status: 'active', arquivos: 200 }, 900), 'cidade');
+  assert.equal(escalaDaSecao({ status: 'active', arquivos: 40 }, 900), 'complexo');
 });
 
 test('seções em vários formatos e última linha JSON', () => {
   assert.deepEqual(normalizarSecoes({ k2con: [{ slug: 'lps', name: 'LPs', path: 'apps/lps' }] }),
-    [{ projeto: 'k2con', secao: 'lps', nome: 'LPs', tipo: null, descricao: '', caminhos: ['apps/lps'], status: 'active', repoUrl: null, atividade: 0 }]);
+    [{ projeto: 'k2con', secao: 'lps', nome: 'LPs', tipo: null, descricao: '', caminhos: ['apps/lps'], status: 'active', repoUrl: null, arquivos: 0, porque: '', atividade: 0 }]);
   assert.equal(normalizarSecoes({ secoes: [{ project: 'iocus', section: 'admin' }] })[0].secao, 'admin');
   assert.deepEqual(ultimoJson('log\n{"ok":true,"etapa":"vista"}\nfim\n{"ok":true,"etapa":"alfa"}\n'), { ok: true, etapa: 'alfa' });
 });
@@ -80,7 +93,7 @@ test('seções no formato do cartão do banco (list_project_sections): projeto a
     { slug: 'parceiros', name: 'Sistema de Parcerias', kind: 'portal', summary: 'Portal dos parceiros', repo_paths: ['apps/parceiros'], project: { slug: 'k2con' }, status: 'active' },
     { slug: 'velho', name: 'Velho', kind: 'module', project: { slug: 'k2con' }, status: 'archived' },
   ] });
-  assert.deepEqual(r, [{ projeto: 'k2con', secao: 'parceiros', nome: 'Sistema de Parcerias', tipo: 'portal', descricao: 'Portal dos parceiros', caminhos: ['apps/parceiros'], status: 'active', repoUrl: null, atividade: 0 }]);
+  assert.deepEqual(r, [{ projeto: 'k2con', secao: 'parceiros', nome: 'Sistema de Parcerias', tipo: 'portal', descricao: 'Portal dos parceiros', caminhos: ['apps/parceiros'], status: 'active', repoUrl: null, arquivos: 0, porque: '', atividade: 0 }]);
   const [d] = desejados(PROJETOS, r, CATALOGO).filter((x) => x.tipo === 'secao');
   assert.match(metaforaDe(d), /trade hub city/);
   assert.match(metaforaDe({ tipoSecao: 'portal', nome: 'Portal' }), /gate complex/);
