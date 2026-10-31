@@ -1660,8 +1660,12 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       aoAbrir: abrirSecao,
       aoSobrevoar: (b, _chave, e) => mostrarCorpo(`secao:${b.corpo}`, e),
       aoSair: esconderCorpo,
+      aoAbrirPorSlug: (projeto, secao) => {
+        const b = planetaPorChave.get(projeto)?.secoes?.find((x) => x.s.slug === secao);
+        if (b) abrirSecao(b, projeto);
+      },
     }),
-    [secaoAberta, abrirSecao, mostrarCorpo, esconderCorpo],
+    [secaoAberta, abrirSecao, mostrarCorpo, esconderCorpo, planetaPorChave],
   );
   const conteudoDoCorpo = useMemo<ConteudoDoCartao | null>(() => {
     if (!corpoSob) return null;
