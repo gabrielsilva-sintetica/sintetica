@@ -235,3 +235,15 @@ describe('proximidade (aproximar abre o painel)', () => {
     expect(alvoNoCentro(m, [], { x: tf.x, y: tf.y, zoom: 1.2 }, 1000, 600)?.tipo).not.toBe('tarefa');
   });
 });
+
+describe('estação do Spider (o fim da teia)', () => {
+  const m = montarMundo(entrada);
+  it('fica além de tudo, dentro da caixa do mapa, e é achada pelo clique, pela busca e pela proximidade', async () => {
+    const { alvoNoCentro } = await import('../../features/spider/mapa/proximidade');
+    for (const c of m.clusters.values()) expect(Math.hypot(m.estacao.x - c.x, m.estacao.y - c.y)).toBeGreaterThan(c.r + m.estacao.r);
+    expect(m.caixa.y0).toBeLessThanOrEqual(m.estacao.y - m.estacao.r);
+    expect(alvoSob(m, { x: m.estacao.x, y: m.estacao.y }, 4, true)).toEqual({ tipo: 'estacao', id: 'spider' });
+    expect(buscarNoMundo(m, 'spider')[0]!.alvo).toEqual({ tipo: 'estacao', id: 'spider' });
+    expect(alvoNoCentro(m, [], { x: m.estacao.x, y: m.estacao.y, zoom: 0.3 }, 1000, 600)).toEqual({ tipo: 'estacao', id: 'spider' });
+  });
+});

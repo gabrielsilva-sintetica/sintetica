@@ -40,13 +40,24 @@ export interface Geometria {
   planetas: { rx: number; ry: number };
   /** cinturão dos projetos sem agente */
   cinturao: { rx: number; ry: number };
+  /** quanto o mundo foi esticado em volta do sol (mais espaço entre os corpos; os corpos mantêm o tamanho) */
+  espaco: number;
+  /** raios dos anéis de dentro (já com o espaço): diretores centrais, Cobaia e estações do Vega */
+  aneis: { central: number; cobaia: number; vega: number };
 }
 
+/** Espaço entre os núcleos (Gabriel, 2026-10-30: "mais espaço entre os núcleos"): o mundo cresce, os corpos não. */
+export const ESPACO = { paisagem: 1.4, retrato: 1.3 } as const;
+
 export function geometria(formato: Formato = 'paisagem'): Geometria {
+  const e = ESPACO[formato];
+  const aneis = { central: 172 * e, cobaia: 205 * e, vega: 272 * e };
   return formato === 'retrato'
-    ? { formato, largura: 720, altura: 1000, cx: 360, cy: 500, kx: 0.92, ky: 1.12, planetas: { rx: 268, ry: 372 }, cinturao: { rx: 300, ry: 432 } }
-    : { formato, largura: LARGURA, altura: ALTURA, cx: CX, cy: CY, kx: 1, ky: 0.8, planetas: { rx: 380, ry: 270 }, cinturao: { rx: 430, ry: 304 } };
+    ? { formato, largura: 720, altura: 1000, cx: 360, cy: 500, kx: 0.92, ky: 1.12, planetas: { rx: 268 * e, ry: 372 * e }, cinturao: { rx: 300 * e, ry: 432 * e }, espaco: e, aneis }
+    : { formato, largura: LARGURA, altura: ALTURA, cx: CX, cy: CY, kx: 1, ky: 0.8, planetas: { rx: 380 * e, ry: 270 * e }, cinturao: { rx: 430 * e, ry: 304 * e }, espaco: e, aneis };
 }
+/** Distâncias entre corpos vizinhos (estações da sede, leque dos especialistas) crescem um pouco menos que o mundo. */
+const folga = (geo: Geometria) => 1 + (geo.espaco - 1) * 0.7;
 export const PLANETAS_POR_SISTEMA = 10;
 /** janela em que uma mensagem ainda conta como tráfego na rota (nave voando) */
 export const MINUTOS_DE_TRAFEGO = 30;
@@ -401,11 +412,13 @@ const direcaoNoAnel = (geo: Geometria, anel: { rx: number; ry: number }, p: { x:
 
 /** Onde fica a sede: o canto de baixo à direita, o mais longe de tudo (casa da Sintetica). */
 function pontaDaSede(geo: Geometria): { x: number; y: number } {
-  return geo.formato === 'retrato' ? { x: geo.largura - 96, y: geo.altura - 104 } : { x: geo.largura - 104, y: geo.altura - 96 };
+  const p = geo.formato === 'retrato' ? { x: geo.largura - 96, y: geo.altura - 104 } : { x: geo.largura - 104, y: geo.altura - 96 };
+  return { x: geo.cx + (p.x - geo.cx) * geo.espaco, y: geo.cy + (p.y - geo.cy) * geo.espaco };
 }
 /** Onde nasce o leque dos especialistas: o canto de cima à esquerda, o oposto da sede. */
 function pontaDosEspecialistas(geo: Geometria): { x: number; y: number } {
-  return geo.formato === 'retrato' ? { x: 70, y: 92 } : { x: 76, y: 70 };
+  const p = geo.formato === 'retrato' ? { x: 70, y: 92 } : { x: 76, y: 70 };
+  return { x: geo.cx + (p.x - geo.cx) * geo.espaco, y: geo.cy + (p.y - geo.cy) * geo.espaco };
 }
 
 /** Um canto da galáxia reservado (nenhum planeta de cliente cai ali): a direção do centro e a meia abertura, em graus. */
@@ -579,7 +592,7 @@ export function montarGalaxia(
     const cobaia = a.papel === 'legacy';
     const angulo = inicio + i * passo;
     const ang = angulo * GRAU;
-    const r = cobaia ? 205 : 172;
+    const r = cobaia ? geo.aneis.cobaia : geo.aneis.central;
     const tamanho = cobaia ? 62 : 84;
     // filhos sem projeto ficam com o bot central; os com projeto vão para o planeta (e ganham a linha de comando)
     const filhos = filhosDe(a.slug);
@@ -725,8 +738,8 @@ function estacoesDoVega(planetas: Planeta[], angDe: Map<string, number>, geo: Ge
     .sort((a, b) => norm(a.ang) - norm(b.ang))
     .map((e, i) => ({
       id: `vega-${i + 1}`,
-      x: cx + 272 * kx * Math.cos(e.ang * GRAU),
-      y: cy + 272 * ky * Math.sin(e.ang * GRAU),
+      x: cx + geo.aneis.vega * kx * Math.cos(e.ang * GRAU),
+      y: cy + geo.aneis.vega * ky * Math.sin(e.ang * GRAU),
       destinos: [],
       porque: e.porque,
     }));
@@ -759,7 +772,7 @@ function cinturaoDosEspecialistas(
     const tamanho = e.slug === 'spider' ? 74 : e.status === 'homologado' ? Math.min(60, 48 + membros.length * 4) : 38;
     const ang = rumo + (ordenadas.length === 1 ? 0 : -abertura / 2 + (abertura * i) / (ordenadas.length - 1));
     // o Spider fica mais para dentro da galáxia (a teia sai dele), longe do aperto dos outros especialistas
-    const d = e.slug === 'spider' ? 132 : 34 + tamanho / 2 + (i % 2) * 34;
+    const d = (e.slug === 'spider' ? 132 : 34 + tamanho / 2 + (i % 2) * 34) * folga(geo);
     const propria = projeto ? pecaDaEstacao(projeto) : null;
     return {
       slug: e.slug,
@@ -816,7 +829,7 @@ function estacoesDaSintetica(
   if (!chaves.length) return [];
   const { x: ox, y: oy } = sede ?? pontaDaSede(geo);
   const rumo = Math.atan2(geo.cy - oy, geo.cx - ox);
-  const alcance = (sede ? Math.max(sede.orbitaDosServicos, alcanceDasOrbitas(sede.luas)) : 40) + 46;
+  const alcance = ((sede ? Math.max(sede.orbitaDosServicos, alcanceDasOrbitas(sede.luas)) : 40) + 46) * folga(geo);
   const abertura = Math.min(1.25, 0.5 * (chaves.length - 1));
   const produto = (c: string) => tipoDoProjeto.get(c) === 'product';
   const ordenadas = [...chaves].sort((a, b) => Number(produto(a)) - Number(produto(b)) || (nomeDoProjeto.get(a) ?? a).localeCompare(nomeDoProjeto.get(b) ?? b, 'pt-BR'));
@@ -825,7 +838,7 @@ function estacoesDaSintetica(
     const vazio = g.membros.length === 0;
     const tamanho = vazio ? 44 : Math.min(64, 48 + g.membros.length * 4);
     const ang = rumo + (ordenadas.length === 1 ? 0 : -abertura / 2 + (abertura * i) / (ordenadas.length - 1));
-    const d = alcance + tamanho / 2 + (produto(chave) ? 22 : 0);
+    const d = alcance + tamanho / 2 + (produto(chave) ? 22 * folga(geo) : 0);
     const nome = nomeDoProjeto.get(chave) ?? g.nome;
     return {
       chave,
@@ -843,4 +856,26 @@ function estacoesDaSintetica(
       porque: `Projeto da própria Sintetica (${produto(chave) ? 'produto' : 'interno'}), não de cliente: é estação, não planeta. Fica no caminho entre a sede e o Vega, ${produto(chave) ? 'um pouco mais perto do Vega que os internos' : 'junto da sede, de casa'}.`,
     };
   });
+}
+
+/** A caixa do mundo que cobre todos os corpos do sistema (com as órbitas e uma folga para os nomes): é o quadro inicial da câmera. */
+export function caixaDoSistema(s: Sistema): { x0: number; y0: number; x1: number; y1: number } {
+  const c = { x0: s.geo.cx - 100, y0: s.geo.cy - 100, x1: s.geo.cx + 100, y1: s.geo.cy + 100 };
+  const cobre = (x: number, y: number, raio: number) => {
+    c.x0 = Math.min(c.x0, x - raio);
+    c.y0 = Math.min(c.y0, y - raio);
+    c.x1 = Math.max(c.x1, x + raio);
+    c.y1 = Math.max(c.y1, y + raio);
+  };
+  // + folga para o nome, que fica logo abaixo do corpo (ou acima, nos de cima)
+  const raioDe = (tamanho: number, luas: Lua[]) => Math.max(tamanho / 2, alcanceDasOrbitas(luas)) + 44;
+  for (const k of s.comandos) cobre(k.x, k.y, raioDe(k.tamanho, k.luas));
+  for (const p of s.planetas) cobre(p.x, p.y, raioDe(p.tamanho, p.luas));
+  for (const e of s.estacoes) cobre(e.x, e.y, 50);
+  for (const e of s.especialistas) cobre(e.x, e.y, raioDe(e.tamanho, e.luas));
+  if (s.sede) {
+    cobre(s.sede.x, s.sede.y, Math.max(s.sede.orbitaDosServicos, alcanceDasOrbitas(s.sede.luas)) + 44);
+    c.x1 = Math.max(c.x1, s.sede.x + 100); // o nome da sede é largo
+  }
+  return c;
 }

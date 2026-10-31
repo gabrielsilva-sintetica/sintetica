@@ -1,0 +1,133 @@
+// Polimento da galáxia (2026-10-30): céu em vetor, mais espaço entre os corpos, busca e a caixa do mundo.
+import { describe, expect, it, vi } from 'vitest';
+import { mapearFrota } from '../../features/agentes/frota/frota-api';
+import { buscarNaGalaxia, corposDoSistema } from '../../features/agentes/frota/busca-galaxia';
+import { ceuEmSvg, gerarCeu, gerador } from '../../features/agentes/frota/ceu';
+import { caixaDoSistema, ESPACO, geometria, montarGalaxia } from '../../features/agentes/frota/galaxia';
+
+const frota = () =>
+  mapearFrota({
+    items: [
+      { slug: 'grok-task-giver', kind: 'grok_bot', name: 'Task Giver', role: 'task_giver', status: 'online' },
+      { slug: 'grok-vega-retro', kind: 'grok_bot', name: 'VEGA Retro', role: 'vega_retro', status: 'online' },
+      {
+        slug: 'aurea-cc', kind: 'claude_code', name: 'Claude Code · balcão', role: 'hosted', camada: 'gerente', status: 'busy',
+        parent: { slug: 'grok-task-giver', name: 'Task Giver', role: 'task_giver' }, project: { slug: 'aurea', name: 'Áurea' },
+      },
+    ],
+    projects: [
+      { slug: 'aurea', name: 'Áurea', kind: 'client' },
+      { slug: 'fensor', name: 'Fensor', kind: 'client' },
+      { slug: 'painel-a2a', name: 'Painel A2A', kind: 'internal' },
+    ],
+  });
+const monta = () => montarGalaxia(frota(), 'paisagem', Date.parse('2026-10-30T20:10:00Z'))[0]!;
+
+describe('céu em vetor', () => {
+  it('é determinístico (mesma semente, mesmo céu) e não sorteia', () => {
+    const sorteio = vi.spyOn(Math, 'random');
+    expect(gerarCeu(7)).toEqual(gerarCeu(7));
+    expect(gerarCeu(7)).not.toEqual(gerarCeu(8));
+    expect(sorteio).not.toHaveBeenCalled();
+    sorteio.mockRestore();
+    const a = gerador(1);
+    expect(a()).toBeGreaterThanOrEqual(0);
+    expect(a()).toBeLessThan(1);
+  });
+
+  it('tem quatro camadas, da mais parada à que mais acompanha a câmera', () => {
+    const c = gerarCeu();
+    expect(c.map((x) => x.nome)).toEqual(['fundo', 'nebulosa', 'meio', 'perto']);
+    expect(c.map((x) => x.fator)).toEqual([...c.map((x) => x.fator)].sort((a, b) => a - b));
+    expect(c.flatMap((x) => x.estrelas).length).toBeGreaterThan(300);
+    expect(c.flatMap((x) => x.filamentos).length).toBeGreaterThan(5);
+    // as estrelas grandes levam os raios de luz
+    expect(c.find((x) => x.nome === 'perto')!.estrelas.some((e) => e.raios)).toBe(true);
+  });
+
+  it('vira um SVG de verdade (estrelas, nebulosas com gradiente e filamentos em curva)', () => {
+    const svg = ceuEmSvg(gerarCeu(), 1200, 800);
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg).toContain('<radialGradient');
+    expect(svg).toContain('<path');
+    expect(svg).toContain('<circle');
+    expect(svg.endsWith('</svg>')).toBe(true);
+  });
+});
+
+describe('mais espaço entre os núcleos', () => {
+  it('o mundo cresce e os anéis acompanham', () => {
+    const g = geometria('paisagem');
+    expect(g.espaco).toBe(ESPACO.paisagem);
+    expect(g.planetas.rx).toBeCloseTo(380 * ESPACO.paisagem);
+    expect(g.aneis.central).toBeCloseTo(172 * ESPACO.paisagem);
+    expect(geometria('retrato').espaco).toBe(ESPACO.retrato);
+  });
+
+  it('a sede e os especialistas ficam mais longe do sol que antes', () => {
+    const s = monta();
+    const d = (p: { x: number; y: number }) => Math.hypot(p.x - s.geo.cx, p.y - s.geo.cy);
+    expect(d(s.sede!)).toBeGreaterThan(Math.hypot(1000 - 104 - 500, 720 - 96 - 360));
+  });
+
+  it('a caixa do mundo cobre todos os corpos e o sol', () => {
+    const s = monta();
+    const c = caixaDoSistema(s);
+    for (const p of s.planetas) {
+      expect(p.x).toBeGreaterThan(c.x0);
+      expect(p.x).toBeLessThan(c.x1);
+      expect(p.y).toBeGreaterThan(c.y0);
+      expect(p.y).toBeLessThan(c.y1);
+    }
+    expect(s.geo.cx).toBeGreaterThan(c.x0);
+    expect(s.geo.cx).toBeLessThan(c.x1);
+  });
+});
+
+describe('busca na galáxia', () => {
+  const corpos = corposDoSistema(monta());
+
+  it('acha planeta, diretor, sede e agente, ignorando acento e caixa', () => {
+    expect(buscarNaGalaxia(corpos, 'aurea')[0]?.titulo).toBe('Áurea');
+    expect(buscarNaGalaxia(corpos, 'retro')[0]?.tipo).toBe('diretor');
+    expect(buscarNaGalaxia(corpos, 'sede').some((a) => a.tipo === 'sede')).toBe(true);
+    const agente = buscarNaGalaxia(corpos, 'balcao').find((a) => a.tipo === 'agente');
+    expect(agente?.foco).toBe('aurea');
+    expect(agente?.slug).toBe('aurea-cc');
+  });
+
+  it('o agente aponta para o corpo que ele orbita (a câmera não persegue uma órbita)', () => {
+    const planeta = corpos.find((c) => c.id === 'projeto:aurea')!;
+    const agente = corpos.find((c) => c.id === 'agente:aurea-cc')!;
+    expect([agente.x, agente.y]).toEqual([planeta.x, planeta.y]);
+  });
+
+  it('texto curto demais ou sem resultado não acha nada', () => {
+    expect(buscarNaGalaxia(corpos, 'a')).toEqual([]);
+    expect(buscarNaGalaxia(corpos, 'zzzzzz')).toEqual([]);
+  });
+
+  it('todo achado tem um lugar no mundo', () => {
+    for (const c of corpos) {
+      expect(Number.isFinite(c.x)).toBe(true);
+      expect(Number.isFinite(c.y)).toBe(true);
+      expect(c.raio).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('cinturão de asteroides', () => {
+  it('as pedras ficam fixas (nada sorteado), no anel de fora e longe de qualquer corpo', async () => {
+    const { pedrasDoCinturao } = await import('../../features/agentes/frota/CinturaoDeAsteroides');
+    const s = monta();
+    const evitar = [{ x: s.geo.cx, y: s.geo.cy, raio: 130 }, ...s.planetas.map((p) => ({ x: p.x, y: p.y, raio: 120 }))];
+    const a = pedrasDoCinturao(s.geo, evitar);
+    expect(pedrasDoCinturao(s.geo, evitar)).toEqual(a);
+    expect(a.length).toBeGreaterThan(20);
+    for (const p of a) {
+      expect(p.peca).toBeGreaterThanOrEqual(1);
+      expect(p.peca).toBeLessThanOrEqual(9);
+      for (const e of evitar) expect(Math.hypot(e.x - p.x, e.y - p.y)).toBeGreaterThanOrEqual(e.raio);
+    }
+  });
+});

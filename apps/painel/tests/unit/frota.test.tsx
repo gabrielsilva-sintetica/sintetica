@@ -5,7 +5,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { agruparPorProjeto, haQuanto, iconeDoTipo, linkDoRef, mapearFrota, mapearMensagens, nomeDeExibicao } from '../../features/agentes/frota/frota-api';
 import { FrotaPorProjeto, paraFoco } from '../../features/agentes/frota/FrotaPorProjeto';
-import { fluxoDoProjeto, montarGalaxia, PLANETAS_POR_SISTEMA } from '../../features/agentes/frota/galaxia';
+import { caixaDoSistema, fluxoDoProjeto, montarGalaxia, PLANETAS_POR_SISTEMA } from '../../features/agentes/frota/galaxia';
 import { mapearAgente } from '../../features/agentes/frota/frota-api';
 import { EVENTO_FALAR_COM_AGENTE, focoDoAgente, montarMensagemComContexto, type AgenteEmFoco } from '../../lib/foco-do-vega';
 import { incorporarDoAgente } from '../../components/vega/VegaFlutuante';
@@ -126,15 +126,18 @@ describe('frota: dados', () => {
     expect(fluxoDoProjeto([msg(true, '2026-10-29T20:00:00Z')], agora)).toBeNull();
   });
 
-  it('galáxia em retrato (celular): tudo dentro do desenho em pé', () => {
+  it('galáxia em retrato (celular): o mundo é esticado em volta do sol e cada corpo cabe na caixa dele', () => {
     const [s] = montarGalaxia(FROTA, 'retrato');
     expect(s!.geo).toMatchObject({ largura: 720, altura: 1000 });
-    const corpos = [...s!.comandos, ...s!.estacoes, ...s!.planetas];
-    for (const c of corpos) {
-      expect(c.x).toBeGreaterThan(40);
-      expect(c.x).toBeLessThan(680);
-      expect(c.y).toBeGreaterThan(40);
-      expect(c.y).toBeLessThan(960);
+    expect(s!.geo.espaco).toBeGreaterThan(1);
+    const caixa = caixaDoSistema(s!);
+    // o quadro mostra o sistema inteiro: a caixa é maior que o desenho (mais espaço entre os corpos), e todos cabem nela
+    expect(caixa.x1 - caixa.x0).toBeGreaterThan(720);
+    for (const c of [...s!.comandos, ...s!.estacoes, ...s!.planetas]) {
+      expect(c.x).toBeGreaterThan(caixa.x0);
+      expect(c.x).toBeLessThan(caixa.x1);
+      expect(c.y).toBeGreaterThan(caixa.y0);
+      expect(c.y).toBeLessThan(caixa.y1);
     }
   });
 });
