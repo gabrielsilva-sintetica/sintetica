@@ -43,3 +43,32 @@ Tudo em `features/agentes/frota/galaxia.ts` (`montarGalaxia`):
 - Conserto: o `<title>` das estações tinha quebra de linha dentro de aspas simples (quebrava o build).
 - Typecheck e testes rodados na VPS (`~/build/galaxia-posicoes`), não no computador do Gabriel: tsc limpo, 586 testes passando. De quebra: lista de telas do teste B9-3 ganhou `spider`, `universo` e `vps`; teste do mapa do Spider sem estreitamento de tipo.
 - Conferido com dado real (build de produção na VPS + espelho): as 5 estações mostram a conexão real no título (ex.: Supabase ok 39 ms, Fly.io ok 397 ms); sem estouro em 375 e 768 (quadro no `mobile-visualizacoes--MD_EXECUCAO.md`).
+
+## 7. Receitas salvas (31/10)
+- Spider: `agentes/spider/TREINAMENTO.md` §7.5 (conferir branch do painel com dado real pela VPS + espelho, medir estouro, publicar).
+- Distilla: `agentes/distilla/04_receitas_e_snippets.md` §12 (movimento que conta um dado real: naves das estações de serviço).
+- BASE do Vega (`services/agente`) não mexida: sem `memoria:indexar`.
+
+## Para a VPS (pedidos que o controle enfileira para o Claude e o Antigravity da VPS)
+Cada pedido sai de branch própria cortada da `main` (`vps/galaxia-<nome>`), testa na VPS (receita do Spider §7.5) e publica por push na `main` depois de `git merge origin/main`. A arte da galáxia é do chat "Galáxia: acabamento": nenhum pedido aqui reescreve as peças dele. Briefs no PromptLens, do geral ao particular, fechando com o que evitar.
+
+1. **Antigravity: sinal de estado na doca das estações de serviço.**
+   - Brief: painel espacial interno da Sintetica; galáxia `/`; as 5 estações de serviço em volta da sede; hoje a doca só muda de âmbar para vermelho. Desenhar três estados da luz da doca (ok, degradado, caído) e um pulso curto quando a verificação chega (`verificadoEm` muda), em SVG/CSS no `DocaDeNaves.tsx`; leitura em 375 px; desligado com `prefers-reduced-motion`.
+   - Evitar: texto fixo no desenho, mexer nas imagens `estacao-servico-*.webp`, cor fora da paleta de `packages/ui`.
+   - Arquivos: `features/agentes/frota/DocaDeNaves.tsx`, `galaxia.module.css`.
+2. **Claude: teste unitário das estações e dos portos.**
+   - Brief: `posicaoDosServicos` (anel parado, começa no alto, sentido horário), `duracaoDoCicloDoServico` (7 s + latência/60, teto 30, 12 s sem latência) e `montarRotas` (um porto por planeta, na média das direções dos emissores; emissor mais perto puxa o porto para ~metade do caminho) ainda não têm teste. Acrescentar em `tests/unit/galaxia-posicoes.test.ts`, sem rede.
+   - Evitar: `Math.random`, depender do relógio.
+   - Teste: `npx vitest run tests/unit/galaxia-posicoes.test.ts` na VPS.
+3. **Claude: o hook das conexões sem buscar duas vezes.**
+   - Brief: `/conexoes` e a galáxia leem `GET connections` cada um por si; quando a pessoa passa de uma tela para a outra, a busca se repete. Levar `useConexoesDosServicos` e a tela de Conexões a um cache comum curto (o mesmo padrão de `useTarefasDosClientes`, se houver) e revalidar a cada 60 s.
+   - Evitar: mudar o contrato da API, apagar o `POST connections/{slug}/check`.
+   - Teste: `tests/unit/` da galáxia e de conexões; `npm run typecheck`.
+4. **Claude: busca da galáxia acha a estação pelo estado.**
+   - Brief: `busca-galaxia.ts` lista as estações pelo nome; acrescentar o estado da conexão ao `sub` ("Estação da sede · ok · 39 ms") e deixar a busca por "caído" ou "degradado" achar a estação com problema.
+   - Evitar: rótulo fixo novo na tela; texto só no resultado da busca.
+   - Teste: `tests/unit/galaxia-controles.test.tsx`.
+5. **Antigravity: medição automática de estouro como teste e2e.**
+   - Brief: o medidor de estouro (seção da receita do Spider §7.5) virou rotina manual; transformar em teste Playwright em `apps/painel/tests/e2e/` que abre `/`, `/spider`, `/vega` e `/vega?aba=conexoes` em 375 e 768 com `PAINEL_MOCK=1`, espera `[data-corpo]` quando houver e falha se algum elemento sair da largura sem recorte.
+   - Evitar: rodar no computador do Gabriel (só VPS), screenshot como critério.
+   - Teste: `npx playwright test tests/e2e/<arquivo>` na VPS.
