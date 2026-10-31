@@ -35,15 +35,38 @@ export function gravarSessao(cfg, frente, sessao) {
 
 const git = (cwd, ...args) => new Promise((res, rej) => execFile('git', args, { cwd }, (e, out, err) => (e ? rej(new Error(err || e.message)) : res(out))));
 
-/** Pedido de código: worktree e branch próprios (`pedido/<id>`), para vários rodarem em paralelo sem se pisar. */
+/** Nome da branch: `ref.branch` do pedido (ex.: vps/clientes-acoes-arte) ou `pedido/<id>`. */
+export function branchDoPedido(pedido) {
+  const b = String(pedido.ref?.branch || '').trim();
+  return /^[A-Za-z0-9._/-]+$/.test(b) && !b.includes('..') ? b : `pedido/${pedido.id.slice(0, 8)}`;
+}
+
+/** Pedido de código ou front: worktree e branch próprios, para vários rodarem em paralelo sem se pisar. */
 export async function prepararWorktree(cfg, pedido) {
   const dir = path.join(cfg.worktreesDir, pedido.id.slice(0, 8));
-  const branch = `pedido/${pedido.id.slice(0, 8)}`;
+  const branch = branchDoPedido(pedido);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(cfg.worktreesDir, { recursive: true });
-    await git(pastaDoRepo(cfg, pedido.repo), 'worktree', 'add', '-q', '-b', branch, dir, 'HEAD');
+    const existe = await git(pastaDoRepo(cfg, pedido.repo), 'rev-parse', '--verify', '-q', `refs/heads/${branch}`).then(() => true, () => false);
+    await git(pastaDoRepo(cfg, pedido.repo), 'worktree', 'add', '-q', ...(existe ? [dir, branch] : ['-b', branch, dir, 'HEAD']));
   }
-  return { dir, branch };
+  const base = (await git(dir, 'rev-parse', 'HEAD')).trim();
+  return { dir, branch, base };
+}
+
+/**
+ * Depois do agente: o que ficou sem commit é commitado, e a branch vai ao GitHub. Sem nenhuma alteração desde a base,
+ * o pedido não foi feito (o agy chegou a devolver "feito" em 10 s, com 1 volta e nada mudado): devolve o erro.
+ */
+export async function entregarWorktree(w, pedido) {
+  if ((await git(w.dir, 'status', '--porcelain')).trim()) {
+    await git(w.dir, 'add', '-A');
+    await git(w.dir, '-c', 'user.name=executor-vps', '-c', 'user.email=executor-vps@sintetica', 'commit', '-q', '-m', `pedido ${pedido.id.slice(0, 8)}: ${String(pedido.titulo || '').slice(0, 72)}`);
+  }
+  const novos = Number((await git(w.dir, 'rev-list', '--count', `${w.base}..HEAD`)).trim());
+  if (!novos) return { erro: `nenhuma alteração no worktree ${w.dir} (branch ${w.branch})` };
+  await git(w.dir, 'push', '-q', '-u', 'origin', w.branch);
+  return { commits: novos, branch: w.branch };
 }
 
 /** Roda uma vez com a sessão da frente; no limite da assinatura espera e repete (sem cair para a API). */
@@ -70,11 +93,12 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
     const rodar = async () => {
       const base = { repo: pedido.repo, modelo: tipo.modelo, motor: tipo.motor, voltas: tipo.voltas };
       let extra = '';
+      let w = null;
       if (tipo.worktree) {
-        const w = await prepararWorktree(cfg, pedido);
+        w = await prepararWorktree(cfg, pedido);
         base.cwd = w.dir;
         base.ferramentas = cfg.ferramentasCodigo;
-        extra = `\n\n(Trabalho no worktree ${w.dir}, branch ${w.branch}: commite lá; o merge é decisão do Gabriel.)`;
+        extra = `\n\n(Trabalho no worktree ${w.dir}, branch ${w.branch}: altere os arquivos e commite lá; o executor empurra a branch e o merge é decisão do Gabriel. Sem alteração, o pedido volta como erro.)`;
       }
       const prompt = promptDoAgente(pedido) + extra;
       let r = null;
@@ -93,6 +117,13 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
       if (!r) {
         r = await rodarComEspera(cfg, { ...base, prompt });
         if (frente && r.ok && r.sessao) gravarSessao(cfg, frente, r.sessao);
+      }
+      if (w && r.ok) {
+        const e = await entregarWorktree(w, pedido);
+        if (e.erro) Object.assign(r, { ok: false, erro: e.erro });
+        else r.result = `${r.result}
+
+(Branch ${e.branch} no GitHub com ${e.commits} commit(s).)`;
       }
       return r;
     };
