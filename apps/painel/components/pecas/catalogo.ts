@@ -177,11 +177,21 @@ export const PECAS = {
     geradoPor: 'gpt',
     loopPor: 'grok-imagine',
   },
+  'spider-hero-conserta': {
+    id: 'spider-hero-conserta',
+    descricao: 'Spider consertando: o arco de solda na ponta do fio solta faíscas âmbar e o núcleo pulsa mais rápido',
+    imagem: `${SP}/spider-hero.webp`,
+    loop: `${SP}/spider-hero-conserta-loop.webm`,
+    geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
+  },
   'estacao-spider': {
     id: 'estacao-spider',
     descricao: 'Estação do Spider: o centro-teia da frota, tórax blindado e oito braços com nós de atracação ligados por fios de luz',
     imagem: `${G}/estacao-spider.webp`,
+    loop: `${G}/estacao-spider-loop.webm`,
     geradoPor: 'gpt',
+    loopPor: 'grok-imagine',
   },
 } as const satisfies Record<string, PecaVisual>;
 

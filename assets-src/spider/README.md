@@ -5,6 +5,6 @@ Um `.json` por peça (prompt literal, original, upscaling no Gemini Pro, tratame
 | Peça | O que é | Estado |
 |---|---|---|
 | `spider-hero` | retrato da aranha mecânica (hero, gaveta da teia e ficha do Manual de Bordo) | imagem + loop do Grok no ar |
-| `estacao-spider` | estação do Spider na galáxia | imagem no ar; loop pendente |
+| `estacao-spider` | estação do Spider na galáxia | imagem e loop do Grok no ar |
 
 Ícone de 16–32 px, logo animado e teia são código (`apps/painel/components/spider/`), não geração.
