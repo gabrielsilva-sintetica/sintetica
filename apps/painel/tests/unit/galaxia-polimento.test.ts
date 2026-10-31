@@ -142,6 +142,27 @@ describe('superfície do planeta', () => {
     expect(opacidadeDaSuperficie(5000)).toBe(1);
   });
 
+  it('a luz vem do lado do sol: o centro do gradiente segue o ângulo planeta→sol', async () => {
+    const { centroDaLuz, anguloParaOSol, AFASTAMENTO_DA_LUZ } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const sol = { x: 500, y: 360 };
+    expect(anguloParaOSol({ x: 0, y: 360 }, sol)).toBeCloseTo(0); // sol à direita
+    expect(anguloParaOSol({ x: 500, y: 0 }, sol)).toBeCloseTo(90); // sol embaixo (y do SVG cresce para baixo)
+    const direita = centroDaLuz({ x: 0, y: 360 }, sol);
+    expect(direita.cx).toBeCloseTo(50 + AFASTAMENTO_DA_LUZ);
+    expect(direita.cy).toBeCloseTo(50);
+    const acima = centroDaLuz({ x: 500, y: 700 }, sol); // planeta embaixo: o sol está acima
+    expect(acima.cx).toBeCloseTo(50);
+    expect(acima.cy).toBeCloseTo(50 - AFASTAMENTO_DA_LUZ);
+    // a distância do centro da luz ao centro do planeta é sempre a mesma, em qualquer direção
+    for (const q of [{ x: 10, y: 10 }, { x: 900, y: 100 }, { x: 300, y: 650 }]) {
+      const c = centroDaLuz(q, sol);
+      expect(Math.hypot(c.cx - 50, c.cy - 50)).toBeCloseTo(AFASTAMENTO_DA_LUZ);
+    }
+    // sem sol (ou planeta em cima dele) cai no canto antigo
+    expect(centroDaLuz({ x: 1, y: 1 })).toEqual({ cx: 36, cy: 34 });
+    expect(centroDaLuz(sol, sol)).toEqual({ cx: 36, cy: 34 });
+  });
+
   it('a textura do planeta é estável pelo projeto e existe em disco', async () => {
     const { texturaDoPlaneta, TEXTURAS_DE_SUPERFICIE, SUPERFICIES_DE_PROJETO } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
     const { existsSync } = await import('node:fs');

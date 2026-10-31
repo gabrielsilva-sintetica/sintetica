@@ -377,6 +377,7 @@ function PlanetaDoProjeto({
   aoSobrevoarPlaneta,
   nomeEmCima = false,
   emDetalhe = false,
+  sol,
 }: {
   p: Planeta;
   frota: Frota;
@@ -390,6 +391,8 @@ function PlanetaDoProjeto({
   nomeEmCima?: boolean;
   /** o planeta sob o centro da tela (ou focado): só ele ganha as camadas de detalhe da superfície, que pesam */
   emDetalhe?: boolean;
+  /** o sol no mundo: de onde vem a luz da superfície */
+  sol?: { x: number; y: number };
 }) {
   const apagado = foco !== null && foco !== p.chave;
   const focado = foco === p.chave;
@@ -436,7 +439,7 @@ ${p.porque}`}</title>
             parada={(!focado && !p.ativo) || opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) > 0}
           />
         </g>
-        <SuperficieDoPlaneta p={p} detalhe={emDetalhe} />
+        <SuperficieDoPlaneta p={p} detalhe={emDetalhe} sol={sol} />
         {p.forma === 'planeta' && p.tamanho * nivel.pxPorUnidade >= POUSO_DE ? (
           <PousoNaSuperficie
             luas={p.luas}
@@ -1695,6 +1698,7 @@ ${e.porque}`}</title>
                   }}
                   nomeEmCima={p.y < CY - 40}
                   emDetalhe={planetaProximo?.chave === p.chave || foco === p.chave}
+                  sol={{ x: CX, y: CY }}
                 />
               ))}
 
