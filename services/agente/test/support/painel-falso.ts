@@ -181,6 +181,7 @@ export async function iniciarPainelFalso(): Promise<PainelFalso> {
           estado.pendentes.set(id, { id, thread_id: b.thread_id, tool: b.tool, args: b.args, summary: b.summary, status: "pending" });
           return corpoJson(res, 201, { id, expires_at: "2026-10-28T13:00:00Z" });
         }
+        if (rota === "vps/pedir") return corpoJson(res, 201, (fixa as object | undefined) ?? { id: "11111111-2222-3333-4444-555555555555", estado: "fila" });
         if (rota === "usage") {
           estado.usos.push(corpo);
           return corpoJson(res, 202, { ok: true });

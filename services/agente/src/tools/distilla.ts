@@ -1,9 +1,10 @@
-// D3: o Distilla, subagente de front-end do Vega. `invocar_distilla` roda o laço dele (src/distilla/laco.ts) dentro do
-// turno do Vega, com o contexto que o Vega passar; `atribuir_distilla` marca os projetos em que ele entra sozinho.
-// Método: agentes/distilla/DISTILLA.md. Registradas no fim do CATALOGO (a ordem das anteriores não muda).
+// D3: o Distilla, subagente de front-end do Vega. `invocar_distilla` grava o pedido na fila da VPS (Claude Code na assinatura,
+// `src/tools/vps.ts`; o laço da API em src/distilla/laco.ts segue no código, sem uso pela ferramenta); `atribuir_distilla` marca os
+// projetos em que ele entra sozinho. Método: agentes/distilla/DISTILLA.md. Registradas no fim do CATALOGO (a ordem das anteriores não muda).
 import { z } from "zod";
 import { COLECAO_DE_ATRIBUICOES, COLECAO_DE_EXECUCOES } from "../distilla/nomes.ts";
 import { ErroDeFerramenta, type ToolDef } from "./tipos.ts";
+import { gravarPedidoNaVps } from "./vps.ts";
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,62}$/, "slug em minúsculas");
 const slugAgente = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,159}$/, "slug do agente em minúsculas (como aparece em ver_frota)");
@@ -88,22 +89,24 @@ export const DISTILLA: ToolDef[] = [
     },
     async executar(ctx, a) {
       const x = esquemaInvocar.parse(a);
-      if (!ctx.invocarDistilla) throw new ErroDeFerramenta("O Distilla não está carregado neste servidor (falta a BASE dele: npm run base:build).");
-      const r = await ctx.invocarDistilla({
-        modo: x.modo,
-        missao: x.missao,
-        contexto: x.contexto,
-        projeto: x.projeto,
-        repo: x.repo,
-        caminhos: x.caminhos,
-        rodadas: x.rodadas,
-        briefing: x.briefing,
-        diretor: x.diretor,
-      });
+      // O Distilla roda como Claude Code na VPS (assinatura): aqui só se grava o pedido na fila, sem token de API.
+      const NL = String.fromCharCode(10);
+      const repo = x.repo?.includes("aprendizado") ? "aprendizado-frontend" : "sintetica";
+      const prompt = [
+        `Modo: ${x.modo}${x.modo === "polimento" ? ` (${x.rodadas ?? 5} rodadas)` : ""}.`,
+        `Missão: ${x.missao}`,
+        x.projeto ? `Projeto: ${x.projeto}.` : "",
+        x.repo ? `Repositório do projeto: ${x.repo}.` : "",
+        x.caminhos?.length ? `Em foco: ${x.caminhos.join(", ")}.` : "",
+        x.diretor ? `Diretor que recebe o plano: ${x.diretor}.` : "",
+        x.contexto ? `Contexto do Vega:${NL}${x.contexto}` : "",
+        x.briefing ? `Briefing do Diretor:${NL}${x.briefing}` : "",
+      ].filter(Boolean).join(NL + NL);
+      const r = await gravarPedidoNaVps(ctx, { agente: "distilla", titulo: `Distilla (${x.modo}): ${x.missao}`.slice(0, 160), prompt, repo });
       return {
-        data: r,
+        data: { pedido: r.id, estado: r.estado, onde: "o Distilla roda como Claude Code na VPS; o resultado aparece na tela /vps e como aviso do painel" },
         origem: `invocar_distilla:${x.modo}`,
-        resumo: aparar(`Distilla: ${r.resumo}`, 160),
+        resumo: aparar(`Distilla (${x.modo}) na fila da VPS: ${x.missao}`, 160),
       };
     },
   },

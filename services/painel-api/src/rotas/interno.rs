@@ -55,6 +55,8 @@ pub fn rotas() -> Router<AppState> {
         .merge(super::propostas::rotas_internas())
         // Edwin: ver o pedido, gravar os blocos e as etapas
         .merge(super::edwin::rotas_internas())
+        // Fila painel -> VPS (pedido do agente e porta do executor)
+        .merge(super::vps::rotas_internas())
         // WhatsApp dos sócios (C3): conversas, busca, métricas e o pacote do comercial
         .merge(super::whatsapp::rotas_internas())
         // Frota do Grok (D1): bots, agentes hospedados, conversa com agentes e avisos do painel
