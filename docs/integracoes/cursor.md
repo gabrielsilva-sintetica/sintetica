@@ -183,6 +183,20 @@ sequenceDiagram
 - Mais agentes na VPS = mais leituras em paralelo: abrir `cursor.com/agents#workerId=<id do worker>` (recarregar a página para a máquina vir escolhida), mandar um pedido curto de leitura; o agente fica `IDLE` e a ferramenta passa a usá-lo. Ids dos workers: `journalctl --user -u cursor-worker-<repo>` na VPS.
 - Login da CLI na VPS: `agent login` (link aprovado no navegador logado na cursor-2); o worker roda sem `CURSOR_API_KEY` no ambiente (com ela, a validação da conta falha com "liveness 404").
 
+### 7c. CLI (Cloud Agent por código) × Origin (navegador): quem faz o quê (31/10, conferido com as sugestões do Gabriel)
+Sugestão do Gabriel: "Cloud Cursor quando quiser por CLI (que é o mais ideal acima de tudo para os agentes do painel), Origin quando estiver num fluxo natural de navegador" e "Origin imagino também ser legal pra isso em fluxos dos Workers". Medido, faz sentido:
+| Trabalho | Melhor caminho | Por quê (medido) |
+|---|---|---|
+| Vega, Distilla e Edwin lendo, buscando, juntando contexto | Cloud Agent por código: `repo_pelo_cursor` (agentes da VPS por follow-up) | 8 a 30 s, só a resposta entra no modelo, paralelo pelos agentes livres, registrado em `painel.cursor_execucoes` |
+| Bots (Diretores, Grok Machine, Task Giver) com terminal | CLI `agent -p` numa worktree da máquina, ou follow-up num agente da VPS | 13 s numa leitura; não depende de navegador |
+| Reorganização, commit e push numa branch | Cloud Agent da VPS (modo alterar) | 32 s com push conferido no GitHub |
+| Ler dados do painel, varrer tabelas, pesquisar na web | Cloud Agent da VPS (roda `a2a` e `psql`) ou da nuvem (web) | 9 a 14 s; nada disso entra no Vega |
+| Workers no navegador (Grok, Gemini, ChatGPT) que precisam de um trecho de código ou de um repositório | Origin: página do repositório (`cursor.com/codebase/<codebase>/<repo>`) e o "New Chat" com o repositório escolhido | quem já está no navegador não precisa de terminal; o Origin navega pastas, histórico, PRs |
+| Revisar e mesclar PR, olhar histórico, achar arquivo à mão | Origin (Pull Requests, History, Go to file) | tela pronta, sem clonar |
+| Criar agentes novos para a VPS | tela (`cursor.com/agents#workerId=…`) | criar agente pela API não usa o plano |
+- Codebases do Origin: `sintetica` (cursor-1, com `sintetica/sintetica`) e `gabriel-silva-sintetica1` (cursor-2, com os outros 9 repositórios da conta; o `sintetica` já é espelhado na cursor-1). O nome da cursor-2 saiu automático porque `sintetica` já existia; é definitivo no beta.
+- Teste do Origin pela tela (cursor-2): "Teste Origin arquivos md" no `aprendizado-frontend`, 22,7 s; e o follow-up do mesmo agente por código, 15 s.
+
 | Variável | Onde fica | Para quê |
 |---|---|---|
 | `CURSOR_API_KEY_SINTETICA` | `~/.sintetica/painel-prod.env`, Fly `sintetica-painel`, cofre `cursor-2` | Cloud Agents pela conta cursor-2 (prioritária) |
