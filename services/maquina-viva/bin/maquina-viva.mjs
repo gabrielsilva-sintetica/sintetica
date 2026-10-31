@@ -18,7 +18,7 @@ const log = (evento, dados = {}) => console.log(JSON.stringify({ em: new Date().
 const cfg = carregarConfig();
 const sb = criarSupabase(cfg);
 const seco = tem('--seco');
-const deps = { sb, log, fontes: criarFontes(cfg, sb, { log }), frota: criarFrota(cfg, sb, { seco, log }), linha: criarLinha(cfg, { log }) };
+const deps = { sb, log, fontes: criarFontes(cfg, sb, { log }), frota: criarFrota(cfg, sb, { seco, log }), linha: criarLinha(cfg, { log, sb }) };
 
 /** Caminhos de tudo o que um manifesto publicou (ladrilhos e o próprio manifesto), para apagar o teste. */
 function arquivosDoManifesto(m) {
