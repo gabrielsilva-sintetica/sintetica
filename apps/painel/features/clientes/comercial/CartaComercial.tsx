@@ -281,7 +281,7 @@ export const CartaComercial = forwardRef<AmbienteHandle, CartaComercialProps>(fu
       }
       for (const membro of mundo.equipe.get(n.slug) ?? []) {
         const r = RAIO_DA_EQUIPE * n.largura;
-        m.set(`membro:${membro.chave}:${n.id}`, { tipo: 'membro', chave: `membro:${membro.chave}:${n.id}`, x: n.x + Math.cos(rad(membro.angulo)) * r, y: n.y + Math.sin(rad(membro.angulo)) * r, raio: n.largura * 0.12, nivel: 3, slug: n.slug, nave: n, membro });
+        m.set(`membro:${membro.chave}:${n.id}`, { tipo: 'membro', chave: `membro:${membro.chave}:${n.id}`, x: n.x + Math.cos(rad(membro.angulo)) * r, y: n.y + Math.sin(rad(membro.angulo)) * r, raio: n.largura * 0.08, nivel: 3, slug: n.slug, nave: n, membro });
       }
     });
     mundo.constelacoes.forEach((c) => m.set(`constelacao:${c.id}`, { tipo: 'constelacao', chave: `constelacao:${c.id}`, x: 0, y: 0, raio: 0, nivel: 9 as Nivel, constelacao: c }));
@@ -481,7 +481,7 @@ export const CartaComercial = forwardRef<AmbienteHandle, CartaComercialProps>(fu
   };
   /** O cartão voa até o corpo: aproxima até o nível do corpo. */
   const irAte = (k: Corpo) => {
-    const rel = k.tipo === 'parte' ? LIMIAR_DO_NIVEL.l2 * 1.25 : k.tipo === 'membro' ? LIMIAR_DO_NIVEL.l3 * 1.2 : k.tipo === 'nave' ? LIMIAR_DO_NIVEL.l2 * 1.25 : LIMIAR_DO_NIVEL.l1 * 1.35;
+    const rel = k.tipo === 'parte' || k.tipo === 'nave' ? LIMIAR_DO_NIVEL.l2 * 1.12 : k.tipo === 'membro' ? LIMIAR_DO_NIVEL.l3 * 1.15 : LIMIAR_DO_NIVEL.l1 * 1.35;
     tocarSom('zoomEntra');
     voar({ x: k.tipo === 'parte' || k.tipo === 'membro' ? k.nave.x : k.x, y: k.tipo === 'parte' || k.tipo === 'membro' ? k.nave.y : k.y, zoom: padrao.current * rel });
   };
@@ -776,8 +776,8 @@ function Sparkle() {
 function EstacaoDoPortal({ T, angulo, doca, naves, porto = false }: { T: number; angulo: number; doca?: Doca; naves: Nave[]; porto?: boolean }) {
   const R = T * (porto ? 0.5 : 0.52);
   const aberta = !!doca?.aberta;
-  const hb = T * 0.3;
-  const wb = T * 0.11;
+  const hb = T * 0.2;
+  const wb = T * 0.06;
   // uma marca por nave, no arco oposto à doca, na cor da temperatura
   const marcas = naves.slice(0, 14);
   return (
@@ -1036,7 +1036,7 @@ function MembroDaEquipe({
   const R = RAIO_DA_EQUIPE * L;
   const x = Math.cos(rad(m.angulo)) * R;
   const y = Math.sin(rad(m.angulo)) * R;
-  const s = L * 0.2;
+  const s = L * 0.14;
   // o Edwin anda pelas partes que os blocos dele tocam; sem rota fica no lugar dele
   const radioPartes = RAIO_DAS_PARTES * L;
   const ponto = (t: TipoDeParte) => {

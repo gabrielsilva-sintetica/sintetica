@@ -30,9 +30,9 @@ const limitar = (x: number) => Math.min(1, Math.max(0, x));
 export type Nivel = 0 | 1 | 2 | 3;
 
 /** Zoom relativo (1 = a carta inteira no palco) em que cada nível começa. */
-export const LIMIAR_DO_NIVEL = { l1: 1.8, l2: 4.4, l3: 9 } as const;
+export const LIMIAR_DO_NIVEL = { l1: 1.8, l2: 4.4, l3: 6.2 } as const;
 /** O maior zoom relativo: a nave maior enche o palco com folga. */
-export const ZOOM_RELATIVO_MAXIMO = 18;
+export const ZOOM_RELATIVO_MAXIMO = 12;
 /** O menor: um pouco além da carta inteira (afastar daqui devolve ao Universo). */
 export const ZOOM_RELATIVO_MINIMO = 0.7;
 
@@ -634,7 +634,7 @@ export function corpoDoPortalDaEmpresa(carta: Pick<Carta, 'naves' | 'planetas'>,
 
 /** O anel das partes (L2) e o da equipe (L3), em larguras de nave: o interior de um negócio cabe num círculo deste raio. */
 export const RAIO_DAS_PARTES = 0.62;
-export const RAIO_DA_EQUIPE = 1.0;
+export const RAIO_DA_EQUIPE = 0.42;
 export const RAIO_DO_ANEL_EM_NAVES = 0.72;
 
 // ---------------------------------------------------------------- portais do Universo (empresa)

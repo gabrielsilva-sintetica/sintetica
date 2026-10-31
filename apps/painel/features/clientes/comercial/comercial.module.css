@@ -157,6 +157,7 @@
 .carta {
   position: relative;
   overflow: hidden;
+  overflow: clip; /* o foco numa nave grande (zoom alto) não rola a carta por dentro */
   min-width: 0;
   aspect-ratio: 1600 / 860;
   border: 1px solid var(--border-color);
@@ -398,6 +399,14 @@
   font-size: 11px;
   color: var(--text-muted);
   pointer-events: none;
+  /* só uma lembrança na chegada: some sozinha, a carta fica sem texto fixo */
+  animation: dicaSome 0.9s 7s var(--easing-fluid, ease) forwards;
+}
+@keyframes dicaSome {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 @media (max-width: 640px) {
   .dica {
@@ -831,9 +840,9 @@
   stroke-dasharray: 2 5;
 }
 .docaBoca {
-  fill: #05060a;
-  stroke: rgba(148, 163, 184, 0.75);
-  stroke-width: 1.6;
+  fill: rgba(5, 6, 10, 0.55);
+  stroke: rgba(192, 132, 252, 0.55);
+  stroke-width: calc(1px * var(--inv, 1));
 }
 .docaLuz {
   fill: #5eead4;
@@ -849,9 +858,9 @@
   }
 }
 .docaPorta {
-  fill: #334155;
-  stroke: rgba(203, 213, 225, 0.55);
-  stroke-width: 1.2;
+  fill: rgba(76, 29, 149, 0.28);
+  stroke: rgba(216, 180, 254, 0.5);
+  stroke-width: calc(1px * var(--inv, 1));
   transform-box: fill-box;
 }
 .docaAberta .docaPortaCima {
@@ -914,7 +923,7 @@
 
 /* L2: o interior do negócio (a empresa como planeta; as partes só existem quando há dado) */
 .casco {
-  opacity: calc(1 - 0.85 * var(--n2, 0));
+  opacity: max(0, 1 - 1.6 * var(--n2, 0));
 }
 .interior {
   pointer-events: none;

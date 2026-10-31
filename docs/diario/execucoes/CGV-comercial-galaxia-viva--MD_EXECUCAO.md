@@ -21,14 +21,20 @@ Branch `claude/comercial-galaxia-viva-d4d8c6` (worktree `comercial-galaxia-viva-
 ## Tópicos
 - [x] 1. Ler MDs, README, código do comercial, Universo e Spider (o contrato `niveis-de-detalhe.md` do chat galaxia-posicoes ainda não existia em 31/10; a carta segue o padrão do mapa do Spider: níveis por zoom, `porque`, foco sem texto fixo)
 - [x] 2. Puros: `mundo.ts` (níveis, docas, partes, equipe, fluxos, constelações, foco, portais) + `porque` em `carta.ts`; 19 testes em `tests/unit/comercial-mundo.test.ts` passando
-- [~] 3. `CartaComercial.tsx` reescrita (câmera em ref, L0–L3, Nomes, constelações ligáveis, pinça, handle do Universo); falta conferir na tela
-- [ ] 4. Constelações, propostas, reuniões, follow-ups, WhatsApp, naves e docas, Edwin/Vega/workers
-- [ ] 5. Ambiente `comercial` no Universo (handle, portais `empresa:`), contrato e testes
-- [ ] 6. Peças: descritores PromptLens, geração (GPT → Gemini → Grok), catálogo
-- [ ] 7. README, memória (R11), build, push, conferência 1440/768/375, aviso ao galaxia-posicoes
+- [x] 3. `CartaComercial.tsx` reescrita (câmera em ref, L0–L3, Nomes, constelações ligáveis, pinça, handle do Universo); conferida na tela em 31/10 (página demo com dado de exemplo, servida pela VPS por túnel SSH)
+- [x] 4. Constelações, propostas, reuniões, follow-ups, WhatsApp, naves e docas, Edwin/Vega/workers (conferido na demo; correções da conferência abaixo)
+- [ ] 5. Ambiente `comercial` no Universo (handle, portais `empresa:`), contrato e testes. O handle já existe na carta (`aoViajarPara`, `empresasComPortal`); falta registrar o ambiente em `lib/universo` e no contrato
+- [ ] 6. Peças: descritores PromptLens, geração (GPT → Gemini → Grok), catálogo. As partes do interior (L2) ainda são ícones em disco; viram peças com alfa nesta etapa
+- [~] 7. README, memória (R11), push na main, conferência no ar 1440/375, aviso ao galaxia-posicoes
+
+## Conferência na tela (31/10, rodada 2, conta nova)
+- Sem compilar no computador do Gabriel: clone de trabalho na VPS (`~/build/cgv`, `git worktree` do `~/build/sintetica`), `npm ci`, `tsc --noEmit` e `vitest` lá; `next dev` na VPS com túnel `ssh -L 3157:127.0.0.1:3157`. Para ver a demo sem login, só no clone da VPS (nunca no Git), `/comercial-demo` entrou na exceção de desenvolvimento do `middleware.ts`.
+- Corrigido: (a) as portas das docas eram retângulos cinza opacos e grandes no L1/L2 → translúcidas, borda de luz, menores; (b) o casco da nave ficava a 15% no L2 → some de vez; (c) a carta rolava por dentro ao focar uma nave grande → `overflow: clip`; (d) no L3 a equipe ficava fora do quadro (anel 1,0 nave, zoom 9) → anel 0,42 nave entre o planeta e as partes, limiar L3 6,2, zoom máximo 12, membros menores; (e) a dica de uso era texto fixo → some sozinha em 7 s.
+- Tipos: único erro do `tsc` é de outro chat (`tests/unit/spider-mapa.test.ts:297`), não desta branch.
+- A página demo saiu da branch antes do merge (não é a tela final) e o `.claude/launch.json` voltou ao da main.
 
 ## Estado
-Iniciado em 31/10/2026. Nada publicado ainda. O código está escrito e tipado; os puros têm teste. Falta: conferir na tela (1440, 768, 375), Universo, peças de arte.
+Código conferido na demo; publicação na main em seguida. Falta: Universo (tópico 5) e peças de arte das partes (tópico 6).
 - Dado da carta: `useComercial` agora traz também as versões de proposta (só negócios em follow-up, em proposta ou ganhos) e os pedidos do Edwin; `useCartaComercial` monta tudo (a página e o Universo usam o mesmo gancho).
 - Sem `node_modules` no worktree: junction `apps/painel/node_modules` apontando para o `node_modules` do app no checkout principal (como nos outros worktrees; fora do Git).
 
