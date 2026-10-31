@@ -27,7 +27,15 @@ Peças de cada elemento em vários pedaços 4K **coesos** para o zoom total sem 
 - Oficina GPT: ~45–60 s por imagem; com anexo, a pasta de saída guarda o anexo como `imagem-1` e a gerada como a última (`imagem-2`).
 - Real-ESRGAN x4 na CPU da VPS (8 núcleos, três ao mesmo tempo): 15–30 min de 1254 para 4096. Por isso a base vai por Lanczos quando há detalhe por ladrilho (a mescla só usa a baixa frequência dela).
 - Gemini Flash no navegador: 1024 px; põe brilho de sol no canto mesmo com AVOID (o alfa tira o que toca a borda). A imagem às vezes vem de `lh3.googleusercontent.com` (canvas contaminado): abrir o endereço na aba e ler pelo canvas dali.
-- Alfa por luminância pura deixa o casco grafite translúcido; por silhueta com inundação enche o miolo do andaime de preto. O modo `misto` resolve os dois.
+- Alfa por luminância pura deixa o casco grafite translúcido; por silhueta com inundação enche o miolo do andaime de preto. O modo `misto` resolve os dois, com a silhueta tirada da **base ampliada** (limiar 20 no máximo dos canais, borrado): na primeira peça publicada o detalhe escureceu as chapas e, com a silhueta pelo pixel final, o casco ficou translúcido (republicada na versão `g`).
+- Dezenas de peças esperando juntas, cada uma perguntando ao banco por cada pedido a cada 20 s (~25 consultas/s), derrubaram o Supabase por tempo esgotado (57014, e o Storage com `DatabaseTimeout`). A espera agora olha a pasta de saída da Oficina e só pergunta quando ela aparece (ou a cada 10 min); o `fabrica_lote.sh` espaça o início das peças em 3 s.
+- Vista que já vem com transparência (peça do catálogo) guarda o alfa original e a etapa alfa usa ele, ampliado.
+
+## Pedidos das outras frentes (31/10, todos na linha)
+- motor-lod: 25 peças do catálogo que paravam em 1024 px, por Real-ESRGAN x4 com o alfa original (`fabrica_pedidos_gvi.py`), uma ampliação por vez (`flock ~/.sintetica/upscale.lock`).
+- projetos-dos-planetas: as 19 seções do banco (`secoes/<projeto>--<seção>`), as 10 novas com a cor do tipo dela.
+- agentes-em-acao: `acao-andaime`, `acao-drone-de-pintura`, `acao-feixe-de-pintura`, `acao-faiscas-de-fundicao`, `acao-guindaste-de-estaleiro`, `acao-anel-de-obra`.
+- maquina-viva: usa `novo` + `tudo --ate alfa` com fila própria; família `planeta` criada a pedido.
 
 ## Estado
 - Linha rodando na VPS (`~/fabrica-repo`, logs em `~/.sintetica/fabrica/<id>.log`), 23 peças na etapa de detalhe.

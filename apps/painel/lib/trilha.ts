@@ -34,6 +34,16 @@ export const TEMA_DA_GALAXIA: Faixa = { id: 'galaxia', nome: 'Tema da galáxia',
 /** Todas as faixas que o tocador sorteia: as da plataforma e o tema da galáxia. */
 export const TODAS_AS_FAIXAS: Faixa[] = [...TRILHAS, TEMA_DA_GALAXIA];
 
+/** Corte do passa-baixa: aberto (música plena) e fechado (abafada, como ouvida através do portal). */
+export const CORTE_ABERTO_HZ = 18000;
+export const CORTE_FECHADO_HZ = 400;
+
+/** Frequência de corte para o progresso (0–1) de `universo:aproximando`: cai em escala exponencial, que é como o ouvido sente. */
+export function frequenciaDoFiltro(progresso: number): number {
+  const p = Number.isFinite(progresso) ? Math.max(0, Math.min(1, progresso)) : 0;
+  return CORTE_ABERTO_HZ * Math.pow(CORTE_FECHADO_HZ / CORTE_ABERTO_HZ, p);
+}
+
 const CHAVE = 'sintetica:musica';
 const CHAVE_DO_VOLUME = 'sintetica:musica:volume';
 const TRANSICAO_MS = 3500;
@@ -120,6 +130,31 @@ class Trilha {
   private liberada = false;
   /** o rádio da galáxia está falando: a música desce para um terço */
   private abafada = false;
+  /** Web Audio: toda faixa passa por um passa-baixa que fecha conforme um portal do /universo se aproxima */
+  private ctx: AudioContext | null = null;
+  private filtro: BiquadFilterNode | null = null;
+
+  /** Fecha (progresso → 1) ou abre (0) o filtro, com suavização; sem Web Audio, nada acontece. */
+  aproximar(progresso: number): void {
+    const f = this.filtro;
+    if (!f || !this.ctx) return;
+    f.frequency.setTargetAtTime(frequenciaDoFiltro(progresso), this.ctx.currentTime, 0.25);
+  }
+
+  private prepararFiltro(): void {
+    if (this.ctx || typeof AudioContext === 'undefined') return;
+    try {
+      this.ctx = new AudioContext();
+      this.filtro = this.ctx.createBiquadFilter();
+      this.filtro.type = 'lowpass';
+      this.filtro.Q.value = 0.8;
+      this.filtro.frequency.value = CORTE_ABERTO_HZ;
+      this.filtro.connect(this.ctx.destination);
+    } catch {
+      this.ctx = null;
+      this.filtro = null;
+    }
+  }
 
   private alvo(): number {
     return volumeDaMusica() * (this.abafada ? 0.3 : 1);
@@ -151,6 +186,8 @@ class Trilha {
   liberar(): void {
     if (this.liberada) return;
     this.liberada = true;
+    this.prepararFiltro();
+    if (this.ctx?.state === 'suspended') void this.ctx.resume().catch(() => undefined);
     this.aplicar();
   }
 
@@ -208,7 +245,17 @@ class Trilha {
 
   private trocarPara(faixa: Faixa): void {
     const antigo = this.tocando;
-    const novo = new Audio(faixa.arquivo);
+    const novo = new Audio();
+    // o Web Audio só entrega o som de arquivo de outra origem (Storage) se o pedido for CORS
+    if (this.ctx && /^https?:\/\//.test(faixa.arquivo)) novo.crossOrigin = 'anonymous';
+    novo.src = faixa.arquivo;
+    if (this.ctx && this.filtro) {
+      try {
+        this.ctx.createMediaElementSource(novo).connect(this.filtro);
+      } catch {
+        // sem o filtro, a faixa toca direto
+      }
+    }
     novo.preload = 'auto';
     novo.volume = 0;
     novo.addEventListener('ended', () => {

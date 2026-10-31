@@ -81,9 +81,9 @@
   "descricao": "Peças 4K coesas por ladrilho com Wan 2.2 no Colab, Oficina GPT, Gemini, Grok e Antigravity; upscaling e alfa.",
   "execucao": {
    "id": "a6bd0aa1-d4c3-5977-bf09-0421ced84c0a",
-   "resumo": "Linha da fábrica no ar na VPS (scripts/pecas/fabrica.py): 23 peças na fila, vistas prontas, ~200 ladrilhos detalhando na Oficina GPT.",
+   "resumo": "fabrica.py na main (3502c785); 66 peças na linha: seções das frentes 2, ações da frente 3, catálogo da motor-lod por ESRGAN; publicação no galaxia-lod conforme terminam.",
    "branch": "claude/gvi-fabrica-de-pecas-d8b06c",
-   "versao": 2
+   "versao": 3
   }
  },
  {
@@ -113,9 +113,9 @@
   "estado": "busy",
   "descricao": "scripts/pecas/fabrica.py na VPS: vista, ampliar, ladrilhos, detalhe img2img guiado, mescla, alfa, pirâmide do contrato e bucket galaxia-lod.",
   "execucao": {
-   "resumo": "23 peças da galáxia viva na linha (estações K2CON e IOCUS, ações do Distilla, camadas, planetas).",
+   "resumo": "66 peças na linha da VPS (fabrica_lote.sh), ESRGAN uma por vez (flock).",
    "branch": "claude/gvi-fabrica-de-pecas-d8b06c",
-   "versao": 1
+   "versao": 2
   }
  },
  {
