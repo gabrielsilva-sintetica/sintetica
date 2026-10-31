@@ -199,3 +199,14 @@ Para imagem (acima de tudo), documento, edição e código simples sem gastar o 
 **Vozes curtas no Gemini TTS (`scripts/pecas/vozes_de_bordo.py`):** no formato "estilo: texto" o modelo lia o estilo em voz alta (≈10 s para uma palavra). Receita que funciona: roteiro `### DIRECTOR'S NOTES\n<estilo> Speak only the transcript below, nothing else, then stop.\n\n### TRANSCRIPT\n<frase>`; depois `ffmpeg` corta o silêncio no começo e no fim (`silenceremove`, `areverse`, `silenceremove`, `areverse`) e nivela (`loudnorm`); o script recusa e refaz áudio mais longo que `1,5 + 0,12 × letras` s. Conferir sem ouvir: `ffmpeg -af silencedetect=n=-40dB:d=0.4` (várias falas = leu demais). Modelos de 31/10: TTS `gemini-3.8-flash-tts`; para texto e transcrição `gemini-3.8-flash` (o 2.5 não aceita conta nova). Cota gratuita: ~1 voz a cada poucos minutos com as novas tentativas.
 
 **Typecheck e teste fora do PC:** worktree próprio na VPS (`git -C ~/build/sintetica worktree add --detach ../<nome> origin/main`), `npm ci --no-audit --no-fund --ignore-scripts`, `git fetch origin <branch>` e checkout do SHA, depois `cd apps/painel && npx tsc --noEmit` e `npx vitest run <teste>`. Não usar o clone `~/build/sintetica` (é do `construir-app`).
+
+Falhas da rodada de zoom máximo da galáxia (31/10, para o catálogo):
+| Sintoma | Causa | Saída |
+|---|---|---|
+| Gemini do navegador do app pede login | conta nova do Claude, navegador sem sessão Google | o Gabriel entra uma vez no painel do navegador |
+| Gemini cai para Flash-Lite e não gera imagem ("Failed ... Generation Limit") | cota diária de imagem do Gemini Pro da conta | seguir no ChatGPT (outra aba), várias abas em paralelo; ampliar 1254 → 2048 por Lanczos e anotar o upscaling do Gemini para quando a cota voltar |
+| Download do Gemini fica como `.tmp` em `~/Downloads` | o navegador do app não renomeia | conferir se o `.tmp` já é JPEG inteiro (PIL) e mover; outros chats baixam na mesma pasta: pegar só o arquivo dos últimos 90 s |
+| SVG com zoom de 400x: superfície borrada | `<pattern>` é rasterizado no tamanho em unidades do SVG (fração de unidade); `will-change: transform` fixo guarda o bitmap do zoom inicial | ladrilhos como `<image>` soltos; `will-change` só enquanto a câmera mexe (180 ms) |
+| Ladrilhos com emenda clara e lentidão | `filter: drop-shadow` herdado de `.corpoDoPlaneta image` em cada ladrilho | `filter: none` para as imagens da superfície |
+| Captura de tela mostra estado velho | o Chrome só repinta depois de mexer na câmera | mexer a roda uma vez e esperar 1,5 s antes de capturar |
+
