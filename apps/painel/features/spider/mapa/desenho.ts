@@ -485,7 +485,7 @@ function desenharNo(ctx: CanvasRenderingContext2D, n: NoDoMapa, P: (x: number, y
 
 /** Tamanho da aranha em pixels de tela: cresce com o zoom e com a atividade, mas nunca some nem toma o mapa. */
 export function tamanhoDaAranha(a: Aranha, z: number): number {
-  return Math.max(30, Math.min(170, 44 * a.escala * Math.pow(z, 0.55) * (a.mestre ? 1.25 : 1)));
+  return Math.max(24, Math.min(150, 30 * a.escala * Math.pow(z, 0.6) * (a.mestre ? 1.3 : 1)));
 }
 
 const RAIZES = [-0.135, -0.045, 0.045, 0.135];

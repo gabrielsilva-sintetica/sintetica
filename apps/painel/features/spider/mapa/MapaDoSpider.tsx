@@ -67,6 +67,8 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
   const spritesRef = useRef<Sprites>({ fundo: null, placaEmpresa: null, placaProjeto: null, corpo: null, nos: {} });
   const inicioRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
   const enquadrouRef = useRef(false);
+  const enquadrouTudoRef = useRef(false);
+  const mexeuRef = useRef(false);
   const vivoRef = useRef({ mundo, selecionado, sobre: sobre?.alvo ?? null, camadas, status, seguindo, casos, logs });
   vivoRef.current = { mundo, selecionado, sobre: sobre?.alvo ?? null, camadas, status, seguindo, casos, logs };
   const nivelRef = useRef(0);
@@ -114,9 +116,16 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
     setSeguindo(false);
   }, [mundo, tamanho]);
   useEffect(() => {
-    if (enquadrouRef.current || tamanho.w < 50 || mundo.nos.size === 0) return;
-    enquadrouRef.current = true;
-    camRef.current = enquadrar(mundo.caixa, tamanho.w, tamanho.h, 40);
+    if (tamanho.w < 50 || mundo.nos.size === 0) return;
+    // primeiro a frota; quando as tarefas e empresas chegam, o mundo todo (se a pessoa ainda não mexeu na câmera)
+    if (!enquadrouRef.current) {
+      enquadrouRef.current = true;
+      camRef.current = enquadrar(mundo.caixa, tamanho.w, tamanho.h, 40);
+    }
+    if (!enquadrouTudoRef.current && mundo.tarefas.size > 0) {
+      enquadrouTudoRef.current = true;
+      if (!mexeuRef.current) alvoCamRef.current = enquadrar(mundo.caixa, tamanho.w, tamanho.h, 40);
+    }
   }, [mundo, tamanho]);
 
   // ---- as aranhas reais: refeitas quando os dados mudam
@@ -280,6 +289,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
 
   const aoApertar = (e: React.PointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    mexeuRef.current = true;
     const p = noPalco(e);
     ponteiros.current.set(e.pointerId, p);
     alvoCamRef.current = null;
@@ -340,6 +350,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
     if (!el) return;
     const roda = (e: WheelEvent) => {
       e.preventDefault();
+      mexeuRef.current = true;
       const r = el.getBoundingClientRect();
       const fator = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016));
       alvoCamRef.current = null;

@@ -48,6 +48,12 @@ export interface Aranha {
 
 const MAX_ARANHAS = 40;
 
+/** O posto da aranha: ao lado e abaixo da joia do agente (nunca em cima dela, para a joia continuar visível). */
+export function postoDaAranha(no: { x: number; y: number; rm: number } | undefined, mestre: boolean): Ponto {
+  if (!no) return { x: 0, y: 0 };
+  return mestre ? { x: no.x, y: no.y + no.rm * 2.6 } : { x: no.x + no.rm * 2.1, y: no.y + no.rm * 1.5 };
+}
+
 export function comprimentoDaRota(r: Ponto[]): number {
   let c = 0;
   for (let i = 1; i < r.length; i++) c += Math.hypot(r[i]!.x - r[i - 1]!.x, r[i]!.y - r[i - 1]!.y);
@@ -135,8 +141,8 @@ function criar(no: NoDoMapa | null, mestre: boolean, atividade: number, saude: S
     cor: mestre ? '#eaf3ff' : COR_DA_CAMADA[no!.camada],
     escala: mestre ? 1.9 : 0.85 + Math.min(0.9, Math.log10(1 + atividade) * 0.42),
     saude,
-    x: base.x,
-    y: base.y + (mestre ? 36 : 0),
+    x: postoDaAranha(base, mestre).x,
+    y: postoDaAranha(base, mestre).y,
     ang: -Math.PI / 2,
     estado: 'casa',
     rota: [],
@@ -211,7 +217,7 @@ function voltar(a: Aranha, m: Mundo) {
     a.espera = 1.5;
     return;
   }
-  a.rota = curvaAmostrada({ x: a.x, y: a.y }, { x: casa.x, y: casa.y + (a.mestre ? 36 : 0) }, `${a.id}:volta${a.volta}`);
+  a.rota = curvaAmostrada({ x: a.x, y: a.y }, postoDaAranha(casa, a.mestre), `${a.id}:volta${a.volta}`);
   a.andado = 0;
   a.comprimento = comprimentoDaRota(a.rota);
   a.estado = 'voltando';
