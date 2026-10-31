@@ -58,15 +58,35 @@ for (const largura of [375, 768]) {
   console.log(`  ${largura}: pinça em volta de ${alvo.nome} (${px},${py}); centro do palco (${cx},${cy})`);
   const dedos = (d) => [{ x: px - d / 2, y: py }, { x: px + d / 2, y: py }];
 
+  // L1: o rótulo da fase ("04 Em proposta") e o nome da nave não se sobrepõem (caixas sem interseção).
+  // Nome e rótulo só aparecem no foco, mas a geometria existe sempre: mede todos os pares fase × nave.
+  const medeRotulosL1 = async () => {
+    await pagina.waitForTimeout(600);
+    const r = await pagina.evaluate(() => {
+      const palco = document.querySelector('[data-nivel]');
+      const cx = (g) => [...g.children].find((c) => c.tagName === 'g' && /rotulo/.test(c.getAttribute('class') ?? ''));
+      const caixas = (g, r = cx(g)) => [...r?.querySelectorAll('text') ?? []].map((t) => t.getBoundingClientRect()).filter((b) => b.width > 0);
+      const fases = [...palco.querySelectorAll('g[data-corpo^="portal:"]')].map((g) => ({ n: g.getAttribute('data-corpo'), c: caixas(g) })).filter((f) => f.c.length);
+      const naves = [...palco.querySelectorAll('g[data-nave]')].map((g) => ({ n: g.getAttribute('data-corpo'), c: caixas(g, g.querySelector('g[class*="rotulo"]')) })).filter((v) => v.c.length);
+      const cruza = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+      const batidas = [];
+      for (const f of fases) for (const v of naves) if (f.c.some((a) => v.c.some((b) => cruza(a, b)))) batidas.push(`${f.n} × ${v.n}`);
+      return { fases: fases.length, naves: naves.length, batidas };
+    });
+    confere(r.fases > 0 && r.naves > 0 && r.batidas.length === 0, `${largura}: L1 rótulo da fase × nome da nave sem sobreposição (${r.fases} fases, ${r.naves} naves${r.batidas.length ? '; batem: ' + r.batidas.slice(0, 5).join(', ') : ''})`);
+  };
   const vistos = [await nivel()];
   const max = Math.min(caixa.width - 20, 330);
   let d = 60;
   confere(vistos[0] === 0, `${largura}: começa em L0 (nível ${vistos[0]})`);
   // várias pinças (o palco é pequeno): cada uma abre os dedos de 60 px até `max`, solta, e recomeça
-  for (let g = 0; g < 8 && (await nivel()) < 3; g++) {
+  // `teto`: primeiro para em L1 (mede os rótulos), depois segue até L3
+  let teto = 1, medidoL1 = false;
+  for (let g = 0; g < 16 && (await nivel()) < 3; g++) {
+    if (!medidoL1 && (await nivel()) >= 1) { await medeRotulosL1(); medidoL1 = true; teto = 3; }
     d = 60;
     await toque('touchStart', dedos(d));
-    for (; d < max && (await nivel()) < 3; d += 4) {
+    for (; d < max && (await nivel()) < teto; d += 4) {
       await toque('touchMove', dedos(d));
       await pagina.waitForTimeout(25);
       const n = await nivel();
@@ -78,6 +98,7 @@ for (const largura of [375, 768]) {
     const n = await nivel();
     if (n !== vistos[vistos.length - 1]) vistos.push(n);
   }
+  if (!medidoL1) confere(false, `${largura}: não parou em L1 para medir os rótulos`);
   const unAUm = vistos.every((n, i) => i === 0 || Math.abs(n - vistos[i - 1]) === 1);
   confere(unAUm && vistos.at(-1) === 3, `${largura}: pinça L0→L3 um a um, sequência ${vistos.join('→')}`);
 
