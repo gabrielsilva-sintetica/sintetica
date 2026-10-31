@@ -1,0 +1,17 @@
+{
+ "schema": "a2a.colab-log.v1",
+ "name": "wan-teste",
+ "project": "painel-a2a",
+ "run_id": "a9334367-99eb-4174-a7fc-bdf860cc094a",
+ "state": "running",
+ "phase": "executando",
+ "exit_code": null,
+ "reason": null,
+ "duration_seconds": 6,
+ "heartbeats": 0,
+ "resumed_items": 0,
+ "items_done": 0,
+ "artifacts": [],
+ "updated_at": "2026-10-31T04:42:41Z",
+ "log_pushed": false
+}
