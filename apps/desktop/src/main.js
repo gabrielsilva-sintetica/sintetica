@@ -359,8 +359,22 @@ function prepararAtualizador() {
     n.show();
   });
   autoUpdater.on('error', (e) => registrar('erro do atualizador', e));
-  setTimeout(() => void buscarAtualizacao(), 10_000);
+  setTimeout(() => void conferirVersaoMinima().then(() => buscarAtualizacao()), 10_000);
   setInterval(() => void buscarAtualizacao(), 4 * 60 * 60 * 1000);
+}
+
+// /app-config.json (público) diz a versão mínima do app; abaixo dela a atualização é procurada na hora, sem esperar o relógio de 4 h.
+async function conferirVersaoMinima() {
+  try {
+    const r = await net.fetch(ORIGEM + '/app-config.json', { cache: 'no-store' });
+    const cfg = await r.json();
+    const minima = cfg && cfg.apps && cfg.apps.windows && cfg.apps.windows.versaoMinima;
+    if (minima && config.compararVersoes(VERSAO, minima) < 0) registrar('versão abaixo da mínima', VERSAO, '<', minima);
+    return minima || null;
+  } catch (e) {
+    registrar('app-config.json indisponível:', e.message);
+    return null;
+  }
 }
 
 async function buscarAtualizacao() {
