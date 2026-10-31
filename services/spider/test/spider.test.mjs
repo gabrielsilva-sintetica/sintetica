@@ -6,7 +6,7 @@ import { analisarDossie, erros, execucoes, fluxo, regras, repetidos, resumir, si
 import { escolherPedidos, pedirLogs, textoDoPedido } from '../src/pedidos.mjs';
 import { executarRonda } from '../src/ronda.mjs';
 import { achadosDasSondas, achadosDosRecursos, recursosDaMaquina, rodarChecagens, sondar } from '../src/sondas.mjs';
-import { abrirConversa, deveRevisar, montarPedido } from '../src/ia.mjs';
+import { abrirConversa, compactar, deveRevisar, montarPedido } from '../src/ia.mjs';
 import { dicaDoPlaybook } from '../src/playbook.mjs';
 import { emBrasilia, minutosDesde } from '../src/util.mjs';
 
@@ -183,6 +183,17 @@ test('IA: pedido com os dados, hora da revisão em Brasília e chamada à painel
   assert.equal(visto.url, 'https://sintetica-painel.fly.dev/v1/interno/spider/conversa');
   assert.equal(visto.init.headers.Authorization, 'Bearer i');
   await assert.rejects(abrirConversa({ titulo: 't', pedido: 'p' }, { ...cfg, chaveInterna: undefined }), /PAINEL_INTERNAL_KEY/);
+});
+
+test('IA: o pedido nunca passa de 20 mil caracteres e o JSON continua válido', () => {
+  const grande = { janela: { horas: 24 }, achados_da_aplicacao: Array.from({ length: 60 }, (_, i) => ({ check: 'x', detalhe: 'd'.repeat(300), i })),
+    logs: { agentes: Array.from({ length: 60 }, (_, i) => ({ slug: 'a' + i, status: 'busy', nome: 'N'.repeat(40), eventos: { erro: 1 } })),
+            mensagens: Array.from({ length: 40 }, () => ({ agente: 'a', texto: 't'.repeat(500) })), erros_repetidos: Array.from({ length: 25 }, () => ({ chave: 'c'.repeat(160), exemplo: 'e'.repeat(300) })) } };
+  const c = compactar(grande);
+  assert.ok(JSON.stringify(c).length <= 15_000, `compactado: ${JSON.stringify(c).length}`);
+  const p = montarPedido(grande, cfg);
+  assert.ok(p.length < 20_000, `pedido: ${p.length}`);
+  assert.doesNotThrow(() => JSON.parse(p.slice(p.indexOf('{"janela"'))));
 });
 
 test('config: lê do ambiente, depois dos arquivos; sondas extras; padrões', () => {

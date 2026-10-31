@@ -7,9 +7,8 @@
 ## RETOMADA (leia isto primeiro)
 - **Homologado:** ficha `spider` do Manual de Bordo em `homologado` (produção, 30/10), com `onde` e `como_chamar` da aplicação na VPS.
 - **Aplicação pronta e testada:** `services/spider/` (Node 20+, sem dependências): 17 testes sem rede; ronda real em modo seco contra produção funcionou (sondas dos três serviços e máquina). Bateria SQL local com a migration nova: ver o log abaixo.
-- **FALTA O OK DO GABRIEL (modo automático negou: "Production Deploy"):** aplicar a migration `supabase/migrations/20261030340000_painel_spider_logs.sql` em produção (`supabase db push --db-url "$PAINEL_DATABASE_URL"`; `--dry-run` mostra só ela pendente). Sem ela a aplicação sobe, mas só faz sondas e máquina e avisa "falta a migration".
-- **Falta (Fly):** deploy da painel-api com `POST /v1/interno/spider/conversa` (revisão diária). `git fetch origin` + `git merge origin/main` imediatamente antes (`bash infra/deploy.sh`).
-- **Falta (VPS):** o Gabriel passa o IP/SSH da VPS da Hostinger (ou copia a pasta): `scp -r services/spider root@IP:/root/spider` e `ssh root@IP 'cd /root/spider && bash deploy/instalar-vps.sh'`; preencher `/etc/spider/spider.env` (A2A_SUPABASE_URL, A2A_SUPABASE_KEY, PAINEL_INTERNAL_KEY) e rodar o script de novo.
+- **NO AR (OK do Gabriel: "Sim, aplicar os dois"):** migration `20261030340000` aplicada em produção (`supabase db push`) e painel-api redeployada no Fly (rota `POST /v1/interno/spider/conversa`; `readyz` 200). Conferido com dado real: `spider_logs` leu 33 agentes e 8 filas; uma ronda real (sem pedir logs) entregou 4 casos ao ciclo, gravou o histórico `spider-vps` e a janela da teia na galáxia mostra "Aplicação na VPS: última ronda há 2 min · ciclo da API há 10 min" (captura enviada). A revisão diária real abriu a conversa `857cf84c-0b53-4567-b52e-910a4a6a4362` (16.122 caracteres; o agente aceita até 20.000, por isso o Spider compacta o dossiê).
+- **Falta (VPS):** o Gabriel passa o IP/SSH da VPS da Hostinger (ou copia a pasta): `scp -r services/spider root@IP:/root/spider` e `ssh root@IP 'cd /root/spider && bash deploy/instalar-vps.sh'`; preencher `/etc/spider/spider.env` (A2A_SUPABASE_URL, A2A_SUPABASE_KEY, PAINEL_INTERNAL_KEY) e rodar o script de novo. Até lá, nada roda 24 h: só as rondas que alguém dispara à mão (`node services/spider/bin/spider.mjs ronda`).
 
 ## Combinação com o chat do Método (backend do Spider)
 O chat "Método de eficiência..." já pôs no ar o ciclo da painel-api (`spider.rs`, `spider_ciclo`, `spider_casos`, a cada 15 min: conserto por código, casos, conversa de IA quando repete; migration `330000`). A aplicação da VPS **não repete isso**: alimenta os mesmos casos por `painel.spider_achar` (só aviso e alerta) e acrescenta o que o ciclo não vê: os **logs** dos agentes, o pedido de logs, a sonda dos serviços e da máquina, a análise de fluxo e a revisão diária.
@@ -25,9 +24,11 @@ O chat "Método de eficiência..." já pôs no ar o ciclo da painel-api (`spider
 - [x] T3 Rota `POST /v1/interno/spider/conversa` (chave interna sem sessão de usuário), `cargo check` ok
 - [x] T4 Aplicação `services/spider`: config, analisadores, playbook, sondas, pedidos, ronda, daemon, IA, CLI, testes, systemd, Docker, README
 - [x] T5 Tela: a janela da teia mostra "Aplicação na VPS: última ronda há X min" e "ciclo da API"
-- [ ] T6 **Aplicar a migration em produção (aguarda o OK do Gabriel)**
-- [ ] T7 Deploy da painel-api (rota de conversa) e instalação na VPS (aguarda IP/SSH)
-- [ ] T8 Conferir no ar: a ronda aparece na janela da teia e o primeiro dossiê real
+- [x] T6 Migration aplicada em produção (30/10, com o OK do Gabriel)
+- [x] T7a Deploy da painel-api (rota de conversa) no Fly
+- [ ] T7b Instalação na VPS (aguarda IP/SSH)
+- [x] T8 Conferido no ar: ronda na janela da teia, dossiê real e revisão aberta
 
 ## Log
 - 2026-10-30: ficha homologada; migration, rota, aplicação e testes prontos; modo automático negou o `db push` (R7: avisado na hora).
+- 2026-10-30 (depois do OK): migration e deploy aplicados; achados do primeiro dossiê real: três Diretores "trabalhando" sem log há 224 min, cauda longa na Cobaia (p95 200 min), disco do PC em 92%; as fichas do Manual saíram da revisão de regras sem origem (já limpas); recursos da máquina renomeados `maquina_*`.

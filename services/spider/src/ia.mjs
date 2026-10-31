@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { cortar, emBrasilia } from './util.mjs';
 
 const PROMPT = fileURLToPath(new URL('../prompts/revisao-diaria.md', import.meta.url));
-const TETO_DADOS = 45_000;
+// a mensagem do agente aceita até 20.000 caracteres: o prompt (~3 mil) + os dados cabem em 15 mil
+const TETO_DADOS = 15_000;
 
 /** Já passou da hora da revisão (Brasília) e ainda não houve revisão hoje? */
 export function deveRevisar(estado, cfg, agora = Date.now()) {
@@ -17,9 +18,24 @@ export function deveRevisar(estado, cfg, agora = Date.now()) {
   return hora >= cfg.revisaoHora && estado.ultimaRevisaoDia !== dia;
 }
 
-/** Monta o pedido da revisão: o prompt com os dados em JSON, cortado para caber. */
+/** Encolhe os dados por etapas (mantendo o JSON válido) até caber em `teto` caracteres. */
+export function compactar(dados, teto = TETO_DADOS) {
+  const d = structuredClone(dados);
+  const tamanho = () => JSON.stringify(d).length;
+  const etapas = [
+    () => { if (d.logs?.mensagens) d.logs.mensagens = d.logs.mensagens.slice(0, 20).map((m) => ({ ...m, texto: cortar(m.texto, 240) })); },
+    () => { if (d.logs?.agentes) d.logs.agentes = d.logs.agentes.filter((a) => a.status === 'busy' || a.eventos?.erro || a.eventos?.aviso || a.execucoes?.erro || a.execucoes?.limite || a.pedidos_do_spider_24h); },
+    () => { if (d.logs?.mensagens) d.logs.mensagens = d.logs.mensagens.slice(0, 8); d.achados_da_aplicacao = (d.achados_da_aplicacao ?? []).slice(0, 15); },
+    () => { for (const k of ['erros_repetidos', 'repetidos', 'filas', 'regras_suspeitas']) if (d.logs?.[k]) d.logs[k] = d.logs[k].slice(0, 8); },
+    () => { if (d.logs?.agentes) d.logs.agentes = d.logs.agentes.slice(0, 12); delete d.logs?.mensagens; },
+  ];
+  for (const etapa of etapas) { if (tamanho() <= teto) break; etapa(); }
+  return d;
+}
+
+/** Monta o pedido da revisão: o prompt com os dados em JSON compactado para caber. */
 export function montarPedido(dados, cfg, ler = (p) => readFileSync(p, 'utf8')) {
-  const json = cortar(JSON.stringify(dados), TETO_DADOS);
+  const json = cortar(JSON.stringify(compactar(dados)), TETO_DADOS);
   return ler(PROMPT).replaceAll('{horas}', String(dados.janela?.horas ?? 24)).replace('{dados}', json);
 }
 

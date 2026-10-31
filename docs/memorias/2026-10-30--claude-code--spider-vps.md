@@ -3,7 +3,7 @@
 - **Data:** 2026-10-30 · **Agente:** claude-code ("Spider: identidade visual", trabalho novo SPV) · **Projeto/branch:** `claude/spider-arte-855a66`, mesclada na main
 
 ## 1. Estado em uma tela
-Spider **homologado** (ficha do Manual de Bordo, produção). Aplicação `services/spider/` pronta e testada (17 testes, ronda real em modo seco ok): sondas dos serviços e da máquina (60 s), ronda de logs (5 min) com os analisadores (log ausente, erro repetido, execuções falhando e limite de conta, fluxo sequencial, latência de cauda, pedido repetido, regra sem origem), pedido de logs aos Diretores (`talk_to_agent`, `author: spider`), revisão diária com o agente de API Claude (conversa "Spider: ..." pela painel-api). Instalação na VPS: `services/spider/deploy/instalar-vps.sh` (systemd) ou Docker. **Não está rodando na VPS e a migration `340000` e o deploy da rota `spider/conversa` NÃO foram aplicados em produção**: o modo automático negou os dois ("Production Deploy"). Código, migration e testes (bateria SQL local inteira) estão na main.
+Spider **homologado** (ficha do Manual de Bordo, produção). Aplicação `services/spider/` pronta e testada (17 testes, ronda real em modo seco ok): sondas dos serviços e da máquina (60 s), ronda de logs (5 min) com os analisadores (log ausente, erro repetido, execuções falhando e limite de conta, fluxo sequencial, latência de cauda, pedido repetido, regra sem origem), pedido de logs aos Diretores (`talk_to_agent`, `author: spider`), revisão diária com o agente de API Claude (conversa "Spider: ..." pela painel-api). Instalação na VPS: `services/spider/deploy/instalar-vps.sh` (systemd) ou Docker. **Migration `340000` e deploy da rota `spider/conversa` aplicados em produção** com o OK do Gabriel (o modo automático tinha negado antes, sem o OK dele no chat). Conferido: dossiê real, ronda na janela da teia, revisão diária aberta. **Ainda não roda na VPS** (falta IP/SSH).
 
 ## 2. Decisões e o porquê
 - Pedido do Gabriel (30/10): Spider rodando o tempo inteiro, lendo e pedindo logs, conferindo eficiência, fluxo, regras erradas, processos e debugging por máquina interna, com a VPS da Hostinger e o agente de API Claude.
@@ -20,14 +20,14 @@ Spider **homologado** (ficha do Manual de Bordo, produção). Aplicação `servi
 - Contas e variáveis (só nomes): `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `PAINEL_INTERNAL_KEY`, `PAINEL_API_URL`, `PAINEL_DATABASE_URL` (só para migration).
 
 ## 4. Como continuar (próximos passos exatos)
-1. Com o OK do Gabriel: `set -a; source ~/.sintetica/painel-prod.env; set +a; supabase db push --db-url "$PAINEL_DATABASE_URL"` (só a `340000` pendente).
-2. Com o OK: `git fetch origin && git merge origin/main && bash infra/deploy.sh` (rota `POST /v1/interno/spider/conversa`).
+1. (feito) migration e deploy.
 3. VPS: o Gabriel passa IP/SSH; `scp -r services/spider root@IP:/root/spider`, `bash deploy/instalar-vps.sh`, preencher `/etc/spider/spider.env`, rodar o script de novo; conferir `journalctl -u spider -f` e a linha "Aplicação na VPS: última ronda..." na janela da teia.
 4. Depois de ver os primeiros dossiês reais: ajustar limiares (`silencioMin`, mínimos de `n`) e acrescentar checagens em `services/spider/checagens/` e linhas no TREINAMENTO.
 
 ## 5. Pendências e riscos
-- Migration e rota não aplicadas; VPS sem instalação (falta acesso). Até lá a janela da teia diz "Aplicação na VPS: ainda não rodou".
-- Os analisadores nunca rodaram sobre dado real de produção (só fixtures e Postgres local): os limiares são estimativas.
+- VPS sem instalação (falta acesso). Até lá só roda quando alguém dispara a ronda à mão.
+- Primeiro dossiê real: 3 Diretores sem log há 224 min, Cobaia com p95 de 200 min. Os limiares ainda são estimativas: ajustar depois de alguns dias de rondas.
+- O agente aceita mensagem de até 20.000 caracteres: o Spider compacta o dossiê (`compactar` em `ia.mjs`).
 
 ## 6. Ligações
 `docs/diario/execucoes/SPV-spider-vps--MD_EXECUCAO.md`, `services/spider/README.md`, `docs/integracoes/spider.md` §11, [[2026-10-30--claude-code--spider-arte]], [[2026-10-30--claude-code--metodo-de-eficiencia-e-spider]].

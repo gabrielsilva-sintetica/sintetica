@@ -38,8 +38,8 @@ npm test                               # 17 testes, sem rede
 Saída de `ronda`: 0 limpo, 1 aviso, 2 alerta.
 
 ## Instalar na VPS da Hostinger
-1. **Banco (uma vez):** `supabase/migrations/20261030340000_painel_spider_logs.sql` (funções `spider_logs`, `spider_achar` e a ronda em `spider_teia`) aplicada: `supabase db push` com `PAINEL_DATABASE_URL`. Sem ela a aplicação sobe, mas só mostra sondas e máquina e avisa que falta a migration.
-2. **Fly (uma vez):** deploy da painel-api com a rota `POST /v1/interno/spider/conversa` (`bash infra/deploy.sh`, depois de `git fetch` e `git merge origin/main`). Sem ela a revisão diária falha com 404; o resto funciona.
+1. **Banco (feito em produção em 30/10; só para outro ambiente):** `supabase/migrations/20261030340000_painel_spider_logs.sql` (funções `spider_logs`, `spider_achar` e a ronda em `spider_teia`) aplicada: `supabase db push` com `PAINEL_DATABASE_URL`. Sem ela a aplicação sobe, mas só mostra sondas e máquina e avisa que falta a migration.
+2. **Fly (feito em produção em 30/10; só para outro ambiente):** deploy da painel-api com a rota `POST /v1/interno/spider/conversa` (`bash infra/deploy.sh`, depois de `git fetch` e `git merge origin/main`). Sem ela a revisão diária falha com 404; o resto funciona.
 3. **Copiar e instalar** (da máquina do Gabriel, com o IP da VPS):
    ```bash
    scp -r services/spider root@IP_DA_VPS:/root/spider
