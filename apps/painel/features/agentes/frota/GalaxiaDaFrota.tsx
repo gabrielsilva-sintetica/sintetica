@@ -430,7 +430,7 @@ function PlanetaDoProjeto({
   const luasNaOrbita = useMemo(() => semOsQueAgem(p.luas, new Set(acoes.map((a) => a.slug))), [p.luas, acoes]);
   const acaoNoChao = p.forma === 'planeta' && opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) >= 1;
   const acaoDoPlaneta = acoes.length ? (
-    <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y }]))} />
+    <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} corpo={p.forma === 'estacao'} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y }]))} />
   ) : null;
 
   return (
@@ -507,8 +507,8 @@ function PlanetaDoProjeto({
         aoSairAgente={aoSairAgente}
         aoEscolher={aoEscolher}
       />
-      {/* de longe a ação fica por cima do planeta, fora do botão dele: o clique nela também abre o projeto */}
-      {p.forma === 'planeta' && !acaoNoChao && acaoDoPlaneta ? <g onClick={() => aoFocar(p.chave)}>{acaoDoPlaneta}</g> : null}
+      {/* de longe a ação fica por cima do planeta (ou da estação), fora do botão dele: o clique nela também abre o projeto */}
+      {!acaoNoChao && acaoDoPlaneta ? <g onClick={() => aoFocar(p.chave)}>{acaoDoPlaneta}</g> : null}
       <Rotulo y={(nomeEmCima ? -1 : 1) * Math.max(p.tamanho / 2, alcanceDasOrbitas(p.luas))} gap={nomeEmCima ? -10 : 20} className={estilos.nomeDoPlaneta}>
         {curto(p.nome, 22)}
       </Rotulo>
@@ -551,6 +551,7 @@ function SedeDaSintetica({
   aoEscolher,
   aoSobrevoarSede,
   conexoes,
+  acoes = [],
 }: {
   sede: Sede;
   frota: Frota;
@@ -562,8 +563,11 @@ function SedeDaSintetica({
   aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
   aoSobrevoarSede: (c: string | null) => void;
   conexoes?: Map<string, EstadoDoServico>;
+  /** quem age no projeto da sede agora (execução real): sai da órbita e trabalha na sede */
+  acoes?: Acao[];
 }) {
   const focado = foco === sede.chave;
+  const luasNaOrbita = useMemo(() => semOsQueAgem(sede.luas, new Set(acoes.map((a) => a.slug))), [sede.luas, acoes]);
   const apagado = foco !== null && !focado;
   const quantos = todosOsCorpos(sede.luas).length;
   const nivel = useContext(NivelDeDetalheContexto);
@@ -640,7 +644,7 @@ function SedeDaSintetica({
           </g>
         );
       })}
-      <Orbitas luas={sede.luas} frota={frota} focado={focado} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} aoEscolher={aoEscolher} />
+      <Orbitas luas={luasNaOrbita} frota={frota} focado={focado} aoSobrevoarAgente={aoSobrevoarAgente} aoSairAgente={aoSairAgente} aoEscolher={aoEscolher} />
       <g
         className={estilos.corpoDoPlaneta}
         role="button"
@@ -672,6 +676,8 @@ function SedeDaSintetica({
         {sede.ativo || focado ? <circle r={sede.tamanho / 2 + 8} className={estilos.halo} /> : null}
         <PecaNoSvg id="sede-sintetica" x={-sede.tamanho / OCUPA / 2} y={-sede.tamanho / OCUPA / 2} largura={sede.tamanho / OCUPA} parada={!focado && !sede.ativo} />
       </g>
+      {/* a sede também é lugar de trabalho: quem tem execução no painel-a2a vem até ela e age por cima dela */}
+      <AcaoNaSecao acoes={acoes} raio={sede.tamanho / 2} corpo />
       <Rotulo y={Math.max(sede.tamanho / 2, alcanceDasOrbitas(sede.luas), sede.orbitaDosServicos + 14)} gap={22} className={estilos.nomeDoPlaneta}>
         Sede da Sintetica
       </Rotulo>
@@ -2114,6 +2120,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
                 <SedeDaSintetica
                   sede={s.sede}
                   frota={frota}
+                  acoes={acoesPorProjeto.get(s.sede.chave)}
                   sol={{ x: CX, y: CY }}
                   conexoes={conexoes}
                   foco={foco}
