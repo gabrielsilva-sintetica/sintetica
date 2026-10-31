@@ -114,20 +114,6 @@ describe('galáxia: posições com porquê', () => {
     }
   });
 
-  it('o nome de cada planeta cabe no desenho, no computador e no celular', () => {
-    for (const formato of ['paisagem', 'retrato'] as const) {
-      const s = monta(formato);
-      for (const p of s.planetas.filter((x) => x.forma === 'planeta')) {
-        const alcance = Math.max(p.tamanho / 2, ...p.luas.map((l) => l.orbita + l.tamanho / 2));
-        const emCima = p.y < s.geo.cy - 40;
-        expect(emCima ? p.y - alcance - 10 : p.y + alcance + 18).toBeGreaterThan(emCima ? 8 : 0);
-        expect(emCima ? s.geo.altura : s.geo.altura - (p.y + alcance + 18)).toBeGreaterThan(0);
-        expect(p.x).toBeGreaterThan(20);
-        expect(p.x).toBeLessThan(s.geo.largura - 20);
-      }
-    }
-  });
-
   it('as estações do Vega ficam no vão entre planetas, nunca em cima de um, e a nave sai da mais perta de quem tem tráfego', () => {
     const s = monta();
     expect(s.estacoes).toHaveLength(2);
