@@ -3,15 +3,41 @@
  "name": "wan-teste",
  "project": "painel-a2a",
  "run_id": "01a7f58c-c6cc-471b-aa42-984eb3795bff",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 607,
+ "duration_seconds": 872,
  "heartbeats": 2,
  "resumed_items": 2,
- "items_done": 3,
- "artifacts": [],
- "updated_at": "2026-10-31T05:34:10Z",
+ "items_done": 4,
+ "artifacts": [
+  {
+   "name": "fundicao-bf16-ultimo.mp4",
+   "size": 218330,
+   "sha256": "1677a8954148ec945abec0d409dbadc5ab1c16e2e1fba306051e76ec02007bf0"
+  },
+  {
+   "name": "fundicao-fp16-livre.mp4",
+   "size": 205761,
+   "sha256": "bdddac253fca5cb893b523fc3290ff10bea6fcdd030b09ec6c7d623feb6e0f7c"
+  },
+  {
+   "name": "fundicao-fp16-ultimo.mp4",
+   "size": 211606,
+   "sha256": "b23b2e9592e220c3790de1dbeae6e7d936e5b966708869367017f2509b84c309"
+  },
+  {
+   "name": "nuvens-t2v.mp4",
+   "size": 70309,
+   "sha256": "421f4a50a3ad72d1eb0ad192bd3cd8e5280f8bdf73a8afbe0d3a3ab725202130"
+  },
+  {
+   "name": "resultado.json",
+   "size": 1113,
+   "sha256": "dbc1044dd86f2da9327d734ddba055ad4df39525525af2d1ffa2c21f80014766"
+  }
+ ],
+ "updated_at": "2026-10-31T05:38:35Z",
  "log_pushed": true
 }
