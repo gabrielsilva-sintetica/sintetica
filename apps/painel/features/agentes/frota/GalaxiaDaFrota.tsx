@@ -1167,7 +1167,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   const nivelDeTexto = pxDeTela < 0.8 ? 'longe' : pxDeTela < 2.1 ? 'medio' : 'perto';
 
   /** A câmera que mostra um corpo inteiro (com as órbitas), deixando de fora o painel lateral ou a gaveta. */
-  const camaraDoCorpo = useCallback((x: number, y: number, raio: number, comPainel = false): Camera => {
+  const camaraDoCorpo = useCallback((x: number, y: number, raio: number, comPainel = false, semTeto = false): Camera => {
     const v = vistaRef.current;
     const k = escalaRef.current;
     const p = palcoRef.current;
@@ -1179,7 +1179,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     const areaW = v.w - (esquerdaPx + direitaPx) / k;
     const areaH = v.h - gavetaPx / k;
     const { min, max } = limites();
-    const zoom = Math.min(max, Math.max(min, Math.min(Math.min(areaW, areaH) / (2 * raio), fitRef.current.zoom * 9)));
+    const zoom = Math.min(max, Math.max(min, Math.min(Math.min(areaW, areaH) / (2 * raio), semTeto ? max : fitRef.current.zoom * 9)));
     return { x: x + (direitaPx - esquerdaPx) / 2 / k / zoom, y: y + gavetaPx / 2 / k / zoom, zoom };
   }, []);
 
@@ -1312,8 +1312,36 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     mexeu.current = false;
   }, [irPara]);
 
+  // Voo até a base de uma seção no chão do planeta (busca e botão "Ir até aqui"): abre o painel da seção, como o clique, e
+  // leva a câmera até a base, sem o teto de zoom dos planetas (a seção só aparece com a superfície, planeta grande na tela).
+  // O chão gira (900 s por volta, parado de perto): a posição da base é a do centro do planeta mais a dela girada pelo
+  // ângulo que o chão tem agora (sem a superfície montada, ainda está em 0).
+  const irAteSecao = useCallback(
+    (chave: string, corpo: string): boolean => {
+      const p = planetaPorChave.get(chave);
+      const b = p?.secoes?.find((x) => x.corpo === corpo);
+      if (!p || !b) return false;
+      const chao = document.querySelector(`[data-id="projeto:${chave}"] .${estilos.superficieImagem}`);
+      const m = chao ? new DOMMatrix(getComputedStyle(chao).transform === 'none' ? undefined : getComputedStyle(chao).transform) : null;
+      const ang = m ? Math.atan2(m.b, m.a) : 0;
+      const x = p.x + b.x * Math.cos(ang) - b.y * Math.sin(ang);
+      const y = p.y + b.x * Math.sin(ang) + b.y * Math.cos(ang);
+      tocarSom('aproximar');
+      window.clearTimeout(esperaDoCorpo.current);
+      setCorpoSob(null);
+      setCartaoAtivo(null);
+      setPainelFechado(null);
+      setFoco(chave);
+      setSecaoAberta(corpo);
+      irPara(camaraDoCorpo(x, y, Math.max(b.tamanho * 0.9, 12), true, true));
+      return true;
+    },
+    [planetaPorChave, irPara, camaraDoCorpo],
+  );
+
   const irAoAchado = useCallback(
     (a: Achado) => {
+      if (a.secao && irAteSecao(a.secao.projeto, a.secao.corpo)) return;
       tocarSom('selecao');
       if (a.foco && planetaPorChave.has(a.foco)) {
         focarPlaneta(a.foco, true);
@@ -1322,7 +1350,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       setFoco(null);
       irPara(camaraDoCorpo(a.x, a.y, a.raio));
     },
-    [planetaPorChave, focarPlaneta, irPara, camaraDoCorpo],
+    [planetaPorChave, focarPlaneta, irPara, camaraDoCorpo, irAteSecao],
   );
 
   const corpos = useMemo(() => corposDoSistema(s, conexoes), [s, conexoes]);

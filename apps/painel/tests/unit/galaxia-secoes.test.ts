@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { mapearFrota } from '../../features/agentes/frota/frota-api';
 import { montarGalaxia, secoesNoPlaneta } from '../../features/agentes/frota/galaxia';
+import { buscarNaGalaxia, corposDoSistema } from '../../features/agentes/frota/busca-galaxia';
 
 const secao = (projeto: string, slug: string, name: string, kind: string, extra: Record<string, unknown> = {}) => ({
   project: { slug: projeto, name: projeto }, slug, name, kind, status: 'active', porque: `${slug} no repositório.`, source_kind: 'repo', ...extra,
@@ -90,5 +91,21 @@ describe('seções dos projetos na galáxia', () => {
   it('API antiga sem seções: planetas sem bases', () => {
     const f = mapearFrota({ items: [], projects: [{ slug: 'iocus', name: 'IOCUS', kind: 'client' }] });
     expect(montarGalaxia(f)[0]!.planetas.find((p) => p.chave === 'iocus')!.secoes).toEqual([]);
+  });
+
+  it('a busca acha as seções, pelo nome e pelo projeto, e leva à base delas', () => {
+    const s = montarGalaxia(frota())[0]!;
+    const corpos = corposDoSistema(s);
+    expect(corpos.filter((c) => c.tipo === 'secao')).toHaveLength(5);
+    const admin = buscarNaGalaxia(corpos, 'admin').find((c) => c.tipo === 'secao')!;
+    expect(admin.secao).toEqual({ corpo: 'secoes/iocus--admin', projeto: 'iocus' });
+    const planeta = s.planetas.find((p) => p.chave === 'iocus')!;
+    const base = planeta.secoes!.find((b) => b.s.slug === 'admin')!;
+    expect(admin.x).toBeCloseTo(planeta.x + base.x);
+    expect(admin.y).toBeCloseTo(planeta.y + base.y);
+    expect(admin.foco).toBe('iocus');
+    // pelo nome do projeto: o sub carrega "em IOCUS"
+    expect(buscarNaGalaxia(corpos, 'parcerias')[0]!.secao?.corpo).toBe('secoes/k2con--sistema-de-parcerias');
+    expect(buscarNaGalaxia(corpos, 'site').some((c) => c.secao?.corpo === 'secoes/iocus--site')).toBe(true);
   });
 });
