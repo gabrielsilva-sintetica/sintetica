@@ -11,8 +11,8 @@ Pedido:      Gabriel, 31/10/2026 — "mais músicas novas na plataforma inteira 
 (O chat que retomou pediu um MD `TRA-…`; este `TRI-…` já existia na branch e segue sendo o MD desta frente.)
 
 ## RETOMADA
-- Estado: branch com 4 commits WIP da conta anterior + merge de origin/main (31/10). Nada publicado ainda.
-- Próximo ato: ver a tabela abaixo.
+- Estado: publicado na main (d16fe9c, 31/10 ~2h). Vozes no ar: Galáxia, Universo, Comando; o resto gera no ritmo da cota gratuita do TTS.
+- Próximo ato: rodar `python -I -u scripts/pecas/vozes_de_bordo.py` até completar e publicar `lib/vozes-geradas.json`.
 
 ## O que a branch tem (de `git log origin/main..HEAD` e do código)
 - Música por área: `lib/trilha-areas.ts` (rota → área → famílias), `lib/trilha.ts` (troca com transição, janela de 4 h), `lib/trilhas-geradas.json` (12 famílias × 4, Lyria), `scripts/pecas/musica_em_lote.py`, teste `tests/unit/trilha.test.ts`.
@@ -31,11 +31,11 @@ Pedido:      Gabriel, 31/10/2026 — "mais músicas novas na plataforma inteira 
 |---|---|
 | Merge de origin/main (conflito só no índice de memórias) | feito |
 | Defeito nas vozes: o TTS lia a instrução de estilo junto (≈10 s por palavra, várias falas no silencedetect) | corrigido: roteiro com DIRECTOR'S NOTES / TRANSCRIPT, corte de silêncio no fim e recusa de áudio mais longo que a frase |
-| Vozes regeneradas (12 áreas, 5 anúncios, 2 de portal) | em andamento |
+| Vozes regeneradas (12 áreas, 5 anúncios, 2 de portal) | 3 prontas; o resto preso na cota gratuita (429), o script segue |
 | Trilha no Universo: atravessar um portal troca a música para a área do destino; voz "Atravessando o portal" / "De volta à galáxia" | feito no código (escuta `universo:viajar`) |
-| Conferência (typecheck/teste pela Vercel e pela VPS) | a fazer |
-| Publicado e conferido no ar em 1440 e 375 | a fazer |
-| Memória + push | a fazer |
+| Conferência: tsc limpo e 36 testes (trilha + mapa do Spider) na VPS; erro de tipo antigo do teste do mapa corrigido | feito |
+| Conferido no dev local em 1440 e 375 (pílula por área, gancho do Universo); publicado por push na main | feito |
+| Memória (`docs/memorias/2026-10-31--claude-code--trilha-e-animacoes.md`) + receita no Spider (7.x) | feito |
 
 ## Para a VPS
 Cada pedido em branch própria a partir da main (`vps/tri-<nome>`); a frente TRI não mexe nos mesmos arquivos enquanto o pedido está na fila.
