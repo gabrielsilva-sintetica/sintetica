@@ -5,6 +5,8 @@
 // (agente → projeto → tarefa) representando o que os logs mostram. As aranhas se falam por rádio (transmissões reais
 // do Grok), com som. Mouse: arrastar, roda para o zoom; toque: um dedo arrasta, dois dedos dão zoom; teclado: setas, + e -.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { montarGalaxia } from '../../agentes/frota/galaxia';
 import { COR_DA_CAMADA } from '../../../lib/camadas';
 import { tocarSom } from '../../../lib/sons';
 import { tocarTransmissao, type Reproducao } from '../../../lib/radio';
@@ -15,14 +17,16 @@ import type { Frota } from '../../agentes/frota/frota-api';
 import type { CasoDoSpider, LogsDoSpider } from '../api';
 import { aproximar, arrastar, enquadrar, paraMundo, paraTela, zoomEm, ZOOM_MAX, ZOOM_MIN, type Camera } from './camera';
 import { passoDaAranha, reconciliar, tarefasDoAgente, type Aranha, type Faisca } from './aranhas';
-import { desenharMapa, tamanhoDaAranha, type Camadas, type Pulso, type Sprites } from './desenho';
+import { definirFontes, desenharMapa, tamanhoDaAranha, type Camadas, type DetalheDoNo, type Pulso, type Sprites } from './desenho';
 import { alvoSob, buscarNoMundo, caixaDoAlvo, COR_DA_TAREFA, estaAberta, montarMundo, NOME_DO_STATUS_DE_TAREFA, type Alvo, type EmpresaDeEntrada, type StatusDeTarefa, type TarefaDeEntrada } from './mundo';
 import { pulsosDaTransmissao } from './radio-mapa';
+import { alvoNoCentro } from './proximidade';
 import { useRadioDoMapa, type TransmissaoDoMapa } from './useRadioDoMapa';
+import { Retratil, lembrado, lembrar } from './Retratil';
 import estilos from './mapa.module.css';
 
 const PASTA = '/painel/spider';
-const NIVEIS = [0.14, 0.34, 0.55, 1.1, 1.7, 2.6];
+const NIVEIS = [0.07, 0.12, 0.3, 0.65, 1.1, 1.8, 2.6, 3.8, 7];
 const TODOS_OS_STATUS: StatusDeTarefa[] = ['running', 'review', 'blocked', 'ready', 'backlog', 'failed', 'done', 'canceled'];
 
 export interface MapaDoSpiderProps {
@@ -45,13 +49,17 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
   const [tamanho, setTamanho] = useState({ w: 0, h: 0 });
   const [selecionado, setSelecionado] = useState<Alvo | null>(null);
   const [sobre, setSobre] = useState<{ alvo: Alvo; x: number; y: number } | null>(null);
-  const [camadas, setCamadas] = useState<Camadas>({ empresas: true, projetos: true, tarefas: true, frota: true, aranhas: true, radio: true, estradas: true });
+  const [camadas, setCamadas] = useState<Camadas>({ empresas: true, projetos: true, tarefas: true, frota: true, aranhas: true, radio: true, estradas: true, nomes: false });
   const [status, setStatus] = useState<ReadonlySet<StatusDeTarefa>>(() => new Set(TODOS_OS_STATUS));
   const [busca, setBusca] = useState('');
   const [cheio, setCheio] = useState(false);
   const [zoomUi, setZoomUi] = useState(1);
   const [seguindo, setSeguindo] = useState(false);
+  const [proximo, setProximo] = useState<Alvo | null>(null);
+  const proximoRef = useRef<Alvo | null>(null);
   const [legenda, setLegenda] = useState(false);
+  const [limpo, setLimpo] = useState(false);
+  useEffect(() => setLimpo(lembrado('limpo', false)), []);
   const [falaNoAr, setFalaNoAr] = useState<{ de: string; texto: string } | null>(null);
   const reproducao = useRef<Reproducao | null>(null);
 
@@ -64,27 +72,57 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
   const aranhasRef = useRef<Map<string, Aranha>>(new Map());
   const faiscasRef = useRef<Faisca[]>([]);
   const pulsosRef = useRef<Pulso[]>([]);
-  const spritesRef = useRef<Sprites>({ fundo: null, placaEmpresa: null, placaProjeto: null, corpo: null, nos: {} });
+  const spritesRef = useRef<Sprites>({ placaFrota: null, placaEmpresa: null, placaProjeto: null, corpo: null, nos: {} });
   const inicioRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
   const enquadrouRef = useRef(false);
   const enquadrouTudoRef = useRef(false);
   const mexeuRef = useRef(false);
-  const vivoRef = useRef({ mundo, selecionado, sobre: sobre?.alvo ?? null, camadas, status, seguindo, casos, logs });
-  vivoRef.current = { mundo, selecionado, sobre: sobre?.alvo ?? null, camadas, status, seguindo, casos, logs };
+  const vivoRef = useRef({ mundo, selecionado, sobre: sobre?.alvo ?? null, proximo, camadas, status, seguindo, casos, logs });
+  vivoRef.current = { mundo, selecionado, sobre: sobre?.alvo ?? null, proximo, camadas, status, seguindo, casos, logs };
   const nivelRef = useRef(0);
+  const detalhes = useMemo(() => {
+    const m = new Map<string, DetalheDoNo>();
+    for (const t of mundo.tarefas.values()) {
+      if (!t.responsavel) continue;
+      const d = m.get(t.responsavel) ?? { eventos: 0, erros: 0, execucoes: 0, mensagens: 0, tarefas: [] };
+      d.tarefas.push(t.status);
+      m.set(t.responsavel, d);
+    }
+    for (const a of logs?.agentes ?? []) {
+      const d = m.get(a.slug) ?? { eventos: 0, erros: 0, execucoes: 0, mensagens: 0, tarefas: [] };
+      d.eventos = a.eventos.info + a.eventos.aviso + a.eventos.erro + a.eventos.critico;
+      d.erros = a.eventos.erro + a.eventos.critico;
+      d.execucoes = a.execucoes.total;
+      d.mensagens = a.mensagens;
+      m.set(a.slug, d);
+    }
+    return m;
+  }, [mundo, logs]);
+  const detalhesRef = useRef(detalhes);
+  detalhesRef.current = detalhes;
 
-  // ---- as peças de arte (carregam sozinhas; sem elas, tudo é desenhado em código)
+  // ---- as peças de arte (alfa de verdade, 1024 a 1536 px; carregam sozinhas; sem elas, tudo é desenhado em código)
   useEffect(() => {
     let vivo = true;
-    const pega = (src: string, chave: 'fundo' | 'placaEmpresa' | 'placaProjeto' | 'corpo') => void carregarImagem(src).then((img) => vivo && img && (spritesRef.current[chave] = img));
-    pega('/painel/spider/teia/teia-fundo.webp', 'fundo');
-    pega(`${PASTA}/mapa/placa-empresa.webp`, 'placaEmpresa');
-    pega(`${PASTA}/mapa/placa-projeto.webp`, 'placaProjeto');
-    pega(`${PASTA}/mapa/aranha-corpo.webp`, 'corpo');
+    const pega = (arq: string, chave: 'placaFrota' | 'placaEmpresa' | 'placaProjeto' | 'corpo') => void carregarImagem(`${PASTA}/mapa/${arq}.webp`).then((img) => vivo && img && (spritesRef.current[chave] = img));
+    pega('placa-frota', 'placaFrota');
+    pega('placa-empresa', 'placaEmpresa');
+    pega('placa-projeto', 'placaProjeto');
+    pega('aranha-corpo', 'corpo');
     (['sol', 'diretor', 'gerente', 'fabrica', 'worker', 'agente'] as const).forEach((c) => {
       const arq = c === 'fabrica' ? 'no-industria' : c === 'agente' ? 'no-diretor' : `no-${c}`;
-      void carregarImagem(`${PASTA}/teia/${arq}.webp`).then((img) => vivo && img && (spritesRef.current.nos[c] = img));
+      void carregarImagem(`${PASTA}/mapa/${arq}.webp`).then((img) => vivo && img && (spritesRef.current.nos[c] = img));
     });
+    // as fontes do site (o next/font dá nomes próprios às famílias): lê do CSS para o canvas escrever igual ao resto da tela
+    const familia = (variavel: string) => {
+      const el = document.createElement('span');
+      el.style.fontFamily = `var(${variavel})`;
+      document.body.appendChild(el);
+      const f = getComputedStyle(el).fontFamily;
+      el.remove();
+      return f || undefined;
+    };
+    definirFontes({ display: familia('--font-display'), mono: familia('--font-mono') });
     return () => {
       vivo = false;
     };
@@ -128,6 +166,18 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
     }
   }, [mundo, tamanho]);
 
+  // ---- `/spider?foco=<slug>`: voa até o agente, projeto ou empresa (a galáxia e as outras telas linkam assim)
+  const focoAplicado = useRef(false);
+  useEffect(() => {
+    if (focoAplicado.current || tamanho.w < 50 || mundo.nos.size === 0 || mundo.tarefas.size === 0) return;
+    focoAplicado.current = true;
+    const foco = new URLSearchParams(window.location.search).get('foco');
+    if (!foco) return;
+    const no = [...mundo.nos.values()].find((n) => n.slug === foco);
+    const alvo: Alvo | null = no ? { tipo: 'no', id: no.id } : mundo.clusters.has(`projeto:${foco}`) ? { tipo: 'cluster', id: `projeto:${foco}` } : mundo.clusters.has(`empresa:${foco}`) ? { tipo: 'cluster', id: `empresa:${foco}` } : null;
+    if (alvo) window.setTimeout(() => voarParaRef.current(alvo), 600);
+  }, [mundo, tamanho]);
+
   // ---- as aranhas reais: refeitas quando os dados mudam
   useEffect(() => {
     aranhasRef.current = reconciliar(aranhasRef.current, mundo, { logs, casos });
@@ -165,6 +215,36 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
   };
   useEffect(() => () => reproducao.current?.parar(), []);
 
+  // o rádio de um corpo: o boletim em que ele fala (agente, aranha) ou a conversa da rota do projeto (cluster)
+  const transmissoesRef = useRef(transmissoes);
+  transmissoesRef.current = transmissoes;
+  const radioDe = useCallback((alvo: Alvo | null): TransmissaoDoMapa | null => {
+    if (!alvo) return null;
+    const m = vivoRef.current.mundo;
+    const lista = transmissoesRef.current;
+    if (alvo.tipo === 'aranha' || alvo.tipo === 'no') {
+      const slug = aranhasRef.current.get(alvo.id)?.slug ?? m.nos.get(alvo.id)?.slug;
+      return slug ? (lista.find((t) => t.t.falas.some((f) => f.quem.slug === slug)) ?? null) : null;
+    }
+    if (alvo.tipo === 'cluster') {
+      const c = m.clusters.get(alvo.id);
+      return c?.slug ? (lista.find((t) => t.origem === c.slug) ?? null) : null;
+    }
+    return null;
+  }, []);
+  const ouvirRef = useRef(ouvir);
+  ouvirRef.current = ouvir;
+  const ultimoRadio = useRef(new Map<string, number>());
+  // ao aproximar: o rádio daquele corpo fala (uma vez a cada 5 minutos por conversa)
+  useEffect(() => {
+    const tr = radioDe(proximo);
+    if (!tr) return;
+    const agora = Date.now();
+    if ((ultimoRadio.current.get(tr.chave) ?? 0) > agora - 5 * 60_000) return;
+    ultimoRadio.current.set(tr.chave, agora);
+    ouvirRef.current(tr);
+  }, [proximo, radioDe, transmissoes]);
+
   const posicaoDoCorpo = useCallback((slug: string) => {
     const a = [...aranhasRef.current.values()].find((x) => x.slug === slug);
     if (a) return { x: a.x, y: a.y };
@@ -197,6 +277,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
     const io = new IntersectionObserver((e) => (visivel = e[0]?.isIntersecting ?? true), { threshold: 0 });
     if (palcoRef.current) io.observe(palcoRef.current);
     let ultimoZoomUi = 0;
+    let ultProximo = 0;
 
     const quadro = (agora: number) => {
       const dt = Math.min(0.05, (agora - ult) / 1000);
@@ -226,6 +307,16 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
         ultimoZoomUi = z;
         setZoomUi(z);
       }
+      // o corpo que o zoom trouxe para perto do centro (a cada 250 ms)
+      if (agora - ultProximo > 250) {
+        ultProximo = agora;
+        const alvo = alvoNoCentro(viv.mundo, aranhasRef.current.values(), camRef.current, tamanho.w, tamanho.h, viv.camadas.tarefas);
+        const chave = (a: Alvo | null) => (a ? `${a.tipo}:${a.id}` : '');
+        if (chave(alvo) !== chave(proximoRef.current)) {
+          proximoRef.current = alvo;
+          setProximo(alvo);
+        }
+      }
       // aranhas andam
       if (!reduzir) {
         const dados = { logs: viv.logs, casos: viv.casos };
@@ -246,7 +337,7 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
         faiscasRef.current,
         pulsosRef.current,
         spritesRef.current,
-        { camera: camRef.current, w: tamanho.w, h: tamanho.h, t, selecionado: viv.selecionado, sobre: viv.sobre, camadas: viv.camadas, status: viv.status, reduzir },
+        { camera: camRef.current, w: tamanho.w, h: tamanho.h, t, selecionado: viv.selecionado, sobre: viv.sobre, camadas: viv.camadas, status: viv.status, reduzir, detalhes: detalhesRef.current, proximo: viv.proximo },
         posicaoDoCorpo,
       );
       minimapa(miniRef.current, viv.mundo, aranhasRef.current, camRef.current, tamanho.w, tamanho.h);
@@ -338,7 +429,11 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
       if (g && !g.moveu) {
         const alvo = achar(p);
         setSelecionado(alvo);
-        if (alvo) tocarSom('spiderEscolher');
+        if (alvo) {
+          tocarSom('spiderEscolher');
+          const tr = radioDe(alvo);
+          if (tr) ouvirRef.current(tr);
+        }
       }
       arrasto.current = null;
     }
@@ -402,6 +497,8 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
     [mundo, tamanho],
   );
 
+  const voarParaRef = useRef(voarPara);
+  voarParaRef.current = voarPara;
   const achados = useMemo(() => buscarNoMundo(mundo, busca), [mundo, busca]);
   const alternarCamada = (k: keyof Camadas) => {
     tocarSom('selecao');
@@ -428,6 +525,9 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
 
   const aranhasLista = [...aranhasRef.current.values()];
   const tipSobre = sobre ? descricaoCurta(sobre.alvo, mundo, aranhasRef.current) : null;
+  // o painel de foco: o que está sob o mouse ou, sem mouse, o que o zoom trouxe para perto do centro; some quando o inspetor já mostra o mesmo corpo
+  const focoDoCartao = sobre?.alvo ?? proximo;
+  const cartaoAlvo = focoDoCartao && !(selecionado && selecionado.tipo === focoDoCartao.tipo && selecionado.id === focoDoCartao.id) ? focoDoCartao : null;
 
   return (
     <div className={`${estilos.envoltorio} ${cheio ? estilos.cheio : ''}`}>
@@ -472,117 +572,138 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
       >
         <canvas ref={canvasRef} className={estilos.tela} style={{ width: tamanho.w, height: tamanho.h }} />
 
-        {/* busca e camadas */}
-        <div className={estilos.hudEsq} onPointerDown={(e) => e.stopPropagation()}>
-          <div className={estilos.busca}>
-            <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar tarefa, projeto, empresa ou agente…" aria-label="Buscar no mapa" onKeyDown={(e) => e.stopPropagation()} onKeyUp={(e) => { if (e.key === 'Enter' && achados[0]) { voarPara(achados[0].alvo); setBusca(''); } }} />
-            {achados.length > 0 ? (
-              <ul className={estilos.achados}>
-                {achados.map((a) => (
-                  <li key={`${a.alvo.tipo}:${a.alvo.id}`}>
-                    <button type="button" onClick={() => { voarPara(a.alvo); setBusca(''); }}>
-                      <b>{a.titulo}</b>
-                      <span>{a.sub}</span>
-                    </button>
-                  </li>
+        {!limpo ? (
+          <>
+            <Retratil id="busca" rotulo="Busca e camadas" className={estilos.hudEsq} fechaNoCelular>
+              <div className={estilos.busca}>
+                <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar tarefa, projeto, empresa ou agente…" aria-label="Buscar no mapa" onKeyDown={(e) => e.stopPropagation()} onKeyUp={(e) => { if (e.key === 'Enter' && achados[0]) { voarPara(achados[0].alvo); setBusca(''); } }} />
+                {achados.length > 0 ? (
+                  <ul className={estilos.achados}>
+                    {achados.map((a) => (
+                      <li key={`${a.alvo.tipo}:${a.alvo.id}`}>
+                        <button type="button" onClick={() => { voarPara(a.alvo); setBusca(''); }}>
+                          <b>{a.titulo}</b>
+                          <span>{a.sub}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+              <div className={estilos.chips} role="group" aria-label="Camadas do mapa">
+                {(
+                  [
+                    ['empresas', 'Empresas'],
+                    ['projetos', 'Projetos'],
+                    ['tarefas', 'Tarefas'],
+                    ['frota', 'Frota'],
+                    ['aranhas', 'Aranhas'],
+                    ['estradas', 'Estradas'],
+                    ['radio', 'Rádio'],
+                    ['nomes', 'Nomes'],
+                  ] as [keyof Camadas, string][]
+                ).map(([k, nome]) => (
+                  <button key={k} type="button" className={estilos.chip} data-ligada={camadas[k]} aria-pressed={camadas[k]} onClick={() => alternarCamada(k)}>
+                    {nome}
+                  </button>
                 ))}
-              </ul>
-            ) : null}
-          </div>
-          <div className={estilos.chips} role="group" aria-label="Camadas do mapa">
-            {(
-              [
-                ['empresas', 'Empresas'],
-                ['projetos', 'Projetos'],
-                ['tarefas', 'Tarefas'],
-                ['frota', 'Frota'],
-                ['aranhas', 'Aranhas'],
-                ['estradas', 'Estradas'],
-                ['radio', 'Rádio'],
-              ] as [keyof Camadas, string][]
-            ).map(([k, nome]) => (
-              <button key={k} type="button" className={estilos.chip} data-ligada={camadas[k]} aria-pressed={camadas[k]} onClick={() => alternarCamada(k)}>
-                {nome}
+              </div>
+            </Retratil>
+
+            <Retratil id="zoom" rotulo="Zoom" className={estilos.hudDir}>
+              <button type="button" onClick={() => zoomBotao(1.6)} aria-label="Aproximar" disabled={zoomUi >= ZOOM_MAX - 0.01}>
+                +
               </button>
-            ))}
-          </div>
-        </div>
-
-        {/* zoom */}
-        <div className={estilos.hudDir} onPointerDown={(e) => e.stopPropagation()}>
-          <button type="button" onClick={() => zoomBotao(1.6)} aria-label="Aproximar" disabled={zoomUi >= ZOOM_MAX - 0.01}>
-            +
-          </button>
-          <output className={estilos.zoomNum} aria-label="Zoom atual">
-            ×{zoomUi < 1 ? zoomUi.toFixed(2).replace('.', ',') : zoomUi.toFixed(1).replace('.', ',')}
-          </output>
-          <button type="button" onClick={() => zoomBotao(1 / 1.6)} aria-label="Afastar" disabled={zoomUi <= ZOOM_MIN + 0.005}>
-            −
-          </button>
-          <button type="button" className={estilos.pequeno} onClick={verTudo} title="Mostrar o mapa inteiro (0)">
-            Tudo
-          </button>
-          <button type="button" className={estilos.pequeno} onClick={verFrota} title="Ir para a frota de agentes">
-            Frota
-          </button>
-          <button type="button" className={estilos.pequeno} onClick={() => setCheio((v) => !v)} aria-pressed={cheio} title="Tela cheia (Esc fecha)">
-            {cheio ? 'Sair' : 'Cheia'}
-          </button>
-        </div>
-
-        {/* filtro por situação da tarefa + legenda */}
-        <div className={estilos.hudBaixo} onPointerDown={(e) => e.stopPropagation()}>
-          <button type="button" className={estilos.legendaBotao} onClick={() => setLegenda((v) => !v)} aria-expanded={legenda}>
-            {legenda ? 'Esconder legenda' : 'Legenda'}
-          </button>
-          {legenda ? (
-            <div className={estilos.legenda}>
-              <p>
-                <i style={{ background: '#eaf3ff' }} /> Empresa · cluster grande
-              </p>
-              <p>
-                <i style={{ background: '#aeb9ca' }} /> Projeto · cluster dentro da empresa
-              </p>
-              <p>
-                <i style={{ background: COR_DA_CAMADA.diretor }} /> Agente da frota (joia por camada)
-              </p>
-              <p>
-                <i style={{ background: '#eaf3ff', borderRadius: 3 }} /> Aranha: um agente com atividade nos logs; o Spider é a prata
-              </p>
-              <p>Cada bolinha é uma tarefa; a aranha anda do agente ao projeto e à tarefa dele.</p>
-            </div>
-          ) : null}
-          <div className={estilos.chips} role="group" aria-label="Situação das tarefas">
-            {TODOS_OS_STATUS.map((s) => (
-              <button key={s} type="button" className={estilos.chip} data-ligada={status.has(s)} aria-pressed={status.has(s)} onClick={() => alternarStatus(s)} style={{ ['--cor' as string]: COR_DA_TAREFA[s] }}>
-                <i style={{ background: COR_DA_TAREFA[s] }} />
-                {NOME_DO_STATUS_DE_TAREFA[s]} <span>{contagem.get(s) ?? 0}</span>
+              <output className={estilos.zoomNum} aria-label="Zoom atual">
+                ×{zoomUi < 1 ? zoomUi.toFixed(2).replace('.', ',') : zoomUi.toFixed(1).replace('.', ',')}
+              </output>
+              <button type="button" onClick={() => zoomBotao(1 / 1.6)} aria-label="Afastar" disabled={zoomUi <= ZOOM_MIN + 0.002}>
+                −
               </button>
-            ))}
-          </div>
-        </div>
+              <button type="button" className={estilos.pequeno} onClick={verTudo} title="Mostrar o mapa inteiro (0)">
+                Tudo
+              </button>
+              <button type="button" className={estilos.pequeno} onClick={verFrota} title="Ir para a frota de agentes">
+                Frota
+              </button>
+              <button type="button" className={estilos.pequeno} onClick={() => setCheio((v) => !v)} aria-pressed={cheio} title="Tela cheia (Esc fecha)">
+                {cheio ? 'Sair' : 'Cheia'}
+              </button>
+            </Retratil>
 
-        {/* minimapa */}
-        <canvas
-          ref={miniRef}
-          className={estilos.mini}
-          width={176}
-          height={120}
-          aria-label="Minimapa: clique para ir a um ponto"
-          onPointerDown={(e) => {
+            <Retratil id="situacao" rotulo="Situação e legenda" className={estilos.hudBaixo} fechaNoCelular>
+              <button type="button" className={estilos.legendaBotao} onClick={() => setLegenda((v) => !v)} aria-expanded={legenda}>
+                {legenda ? 'Esconder legenda' : 'Legenda'}
+              </button>
+              {legenda ? (
+                <div className={estilos.legenda}>
+                  <p>
+                    <i style={{ background: '#eaf3ff' }} /> Empresa · cluster grande
+                  </p>
+                  <p>
+                    <i style={{ background: '#aeb9ca' }} /> Projeto · cluster dentro da empresa
+                  </p>
+                  <p>
+                    <i style={{ background: COR_DA_CAMADA.diretor }} /> Agente da frota (joia por camada); de perto, os anéis mostram eventos, execuções e mensagens dos logs e cada satélite é uma tarefa dele
+                  </p>
+                  <p>
+                    <i style={{ background: '#eaf3ff', borderRadius: 3 }} /> Aranha: um agente com atividade nos logs; o Spider é a prata
+                  </p>
+                  <p>Cada bolinha é uma tarefa; a aranha anda do agente ao projeto e à tarefa dele.</p>
+                </div>
+              ) : null}
+              <div className={estilos.chips} role="group" aria-label="Situação das tarefas">
+                {TODOS_OS_STATUS.map((s) => (
+                  <button key={s} type="button" className={estilos.chip} data-ligada={status.has(s)} aria-pressed={status.has(s)} onClick={() => alternarStatus(s)} style={{ ['--cor' as string]: COR_DA_TAREFA[s] }}>
+                    <i style={{ background: COR_DA_TAREFA[s] }} />
+                    {NOME_DO_STATUS_DE_TAREFA[s]} <span>{contagem.get(s) ?? 0}</span>
+                  </button>
+                ))}
+              </div>
+            </Retratil>
+
+            <Retratil id="mini" rotulo="Minimapa" className={estilos.miniCaixa} fechaNoCelular>
+              <canvas
+                ref={miniRef}
+                className={estilos.mini}
+                width={176}
+                height={120}
+                aria-label="Minimapa: clique para ir a um ponto"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  const r = e.currentTarget.getBoundingClientRect();
+                  const c = mundo.caixa;
+                  const lw = c.x1 - c.x0;
+                  const lh = c.y1 - c.y0;
+                  const k = Math.min(176 / lw, 120 / lh) * 0.92;
+                  const x = (e.clientX - r.left - 88) / k + (c.x0 + c.x1) / 2;
+                  const y = (e.clientY - r.top - 60) / k + (c.y0 + c.y1) / 2;
+                  alvoCamRef.current = { x, y, zoom: Math.max(camRef.current.zoom, 0.12) };
+                }}
+              />
+            </Retratil>
+          </>
+        ) : null}
+
+        <button
+          type="button"
+          className={estilos.limpo}
+          onClick={(e) => {
             e.stopPropagation();
-            const r = e.currentTarget.getBoundingClientRect();
-            const c = mundo.caixa;
-            const lw = c.x1 - c.x0;
-            const lh = c.y1 - c.y0;
-            const k = Math.min(176 / lw, 120 / lh) * 0.92;
-            const x = (e.clientX - r.left - 88) / k + (c.x0 + c.x1) / 2;
-            const y = (e.clientY - r.top - 60) / k + (c.y0 + c.y1) / 2;
-            alvoCamRef.current = { x, y, zoom: Math.max(camRef.current.zoom, 0.4) };
+            setLimpo((v) => {
+              lembrar('limpo', !v);
+              return !v;
+            });
           }}
-        />
+          onPointerDown={(e) => e.stopPropagation()}
+          aria-pressed={limpo}
+        >
+          {limpo ? 'Mostrar controles' : 'Ocultar controles'}
+        </button>
 
-        {tipSobre && sobre ? (
+        {cartaoAlvo ? <CartaoDeFoco alvo={cartaoAlvo} mundo={mundo} aranhas={aranhasRef.current} detalhes={detalhes} transmissao={radioDe(cartaoAlvo)} aoOuvir={ouvir} /> : null}
+
+        {tipSobre && sobre && !cartaoAlvo ? (
           <div className={estilos.dica} style={{ left: Math.min(sobre.x + 16, Math.max(0, tamanho.w - 260)), top: Math.min(sobre.y + 16, Math.max(0, tamanho.h - 90)) }} role="tooltip">
             <strong>{tipSobre.titulo}</strong>
             <span>{tipSobre.linha}</span>
@@ -622,6 +743,42 @@ export function MapaDoSpider({ teia, estado, frota, logs, casos, tarefas, empres
 
       <RadioDoMapa lista={transmissoes} aoOuvir={ouvir} aoVoar={voarPara} mundo={mundo} />
     </div>
+  );
+}
+
+function CartaoDeFoco({ alvo, mundo, aranhas, detalhes, transmissao, aoOuvir }: { alvo: Alvo; mundo: ReturnType<typeof montarMundo>; aranhas: Map<string, Aranha>; detalhes: ReadonlyMap<string, DetalheDoNo>; transmissao: TransmissaoDoMapa | null; aoOuvir: (t: TransmissaoDoMapa) => void }) {
+  const d = descricaoCurta(alvo, mundo, aranhas);
+  if (!d) return null;
+  const ar = alvo.tipo === 'aranha' ? aranhas.get(alvo.id) : null;
+  const slug = ar?.slug ?? (alvo.tipo === 'no' ? mundo.nos.get(alvo.id)?.slug : undefined);
+  const det = slug ? detalhes.get(slug) : undefined;
+  return (
+    <aside className={estilos.cartaoFoco} onPointerDown={(e) => e.stopPropagation()} aria-live="polite">
+      <header>
+        <strong>{d.titulo}</strong>
+        <span>{d.linha}</span>
+      </header>
+      {det ? (
+        <p className={estilos.cartaoNumeros}>
+          {det.tarefas.filter((x) => x !== 'done' && x !== 'canceled').length} tarefas · {det.eventos} eventos{det.erros ? ` (${det.erros} com erro)` : ''} · {det.execucoes} execuções · {det.mensagens} mensagens
+        </p>
+      ) : null}
+      {ar && ar.linhas.length > 1 ? <p className={estilos.cartaoLog}>{ar.linhas[1]}</p> : null}
+      {transmissao ? (
+        <div className={estilos.cartaoRadio}>
+          <button type="button" onClick={() => aoOuvir(transmissao)} aria-label="Ouvir o rádio de novo">
+            ▶
+          </button>
+          <ul>
+            {transmissao.t.falas.slice(0, 3).map((f, i) => (
+              <li key={i}>
+                <b>{f.quem.nome}</b> {f.texto}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </aside>
   );
 }
 
@@ -700,6 +857,15 @@ function Inspetor({
   aoFalar?: (slug: string) => void;
   aoOuvir: (t: TransmissaoDoMapa) => void;
 }) {
+  const router = useRouter();
+  const planetas = useMemo(() => {
+    try {
+      return frota ? montarGalaxia(frota).flatMap((x) => x.planetas) : [];
+    } catch {
+      return [];
+    }
+  }, [frota]);
+  const naGalaxia = (chave: string | null) => router.push(chave ? `/?foco=${encodeURIComponent(chave)}` : '/');
   const nomeDoSlug = (slug: string | null) => (slug ? ([...mundo.nos.values()].find((n) => n.slug === slug)?.nome ?? slug) : 'sem responsável');
   const idDoSlug = (slug: string) => [...mundo.nos.values()].find((n) => n.slug === slug)?.id ?? null;
   let corpo: React.ReactNode = null;
@@ -798,6 +964,9 @@ function Inspetor({
               Falar com ele
             </button>
           ) : null}
+          <button type="button" onClick={() => naGalaxia(ag?.projeto?.slug ?? null)}>
+            Ver na galáxia
+          </button>
         </div>
       </>
     );
@@ -855,6 +1024,7 @@ function Inspetor({
       for (const t of ts) por.set(t.status, (por.get(t.status) ?? 0) + 1);
       const casosDoProjeto = (casos ?? []).filter((x) => x.estado !== 'resolvido' && c.slug && (x.alvo ?? '').includes(c.slug));
       const ra = transmissoes.find((t) => t.origem === c.slug);
+      const planeta = c.tipo === 'projeto' ? planetas.find((x) => x.chave === c.slug) : undefined;
       corpo = (
         <>
           <dl className={estilos.fatos}>
@@ -911,12 +1081,23 @@ function Inspetor({
               </ul>
             </>
           ) : null}
+          {planeta ? (
+            <>
+              <h4>Na galáxia</h4>
+              <p className={estilos.texto}>
+                {planeta.forma === 'estacao' ? 'Estação' : 'Planeta'} {planeta.nome}: {planeta.porque}
+              </p>
+            </>
+          ) : null}
           <div className={estilos.acoes}>
             {ra ? (
               <button type="button" onClick={() => aoOuvir(ra)}>
                 Ouvir o rádio da rota
               </button>
             ) : null}
+            <button type="button" onClick={() => naGalaxia(c.slug && c.tipo === 'projeto' ? c.slug : null)}>
+              Ver na galáxia
+            </button>
           </div>
         </>
       );
@@ -945,7 +1126,7 @@ function RadioDoMapa({ lista, aoOuvir, aoVoar, mundo }: { lista: TransmissaoDoMa
   if (!lista.length) return <p className={estilos.radioVazio}>Rádio: nenhuma transmissão nova ainda. Quando o Grok gravar o próximo boletim, os pulsos saem das aranhas que falam.</p>;
   return (
     <section className={estilos.radio} aria-label="Rádio entre as aranhas">
-      <h3>Rádio</h3>
+      <Retratil id="radio" rotulo="Rádio entre as aranhas" estatico>
       <ul>
         {lista.slice(0, 6).map((tr) => {
           const cl = mundo.clusters.get(`projeto:${tr.origem}`);
@@ -968,6 +1149,7 @@ function RadioDoMapa({ lista, aoOuvir, aoVoar, mundo }: { lista: TransmissaoDoMa
           );
         })}
       </ul>
+      </Retratil>
     </section>
   );
 }

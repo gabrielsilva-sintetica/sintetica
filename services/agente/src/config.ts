@@ -10,7 +10,7 @@ export interface Config {
   costCeilingUsd: number;
   /** Máximo de voltas de ferramenta por mensagem do usuário (padrão 40; no máximo 60). */
   maxToolRounds: number;
-  /** Duração do cache de prompt: 5 minutos (padrão) ou 1 hora. */
+  /** Duração do cache de prompt: 1 hora (padrão, com o renovador) ou 5 minutos. */
   cacheTtl: "5m" | "1h";
   baseFile: string;
   reposPermitidos: readonly string[];
@@ -28,7 +28,9 @@ const esquemaEnv = z.object({
   AGENTE_PORT: z.coerce.number().int().min(1).max(65535).default(8081),
   AGENTE_COST_CEILING_USD: z.coerce.number().positive().default(20),
   AGENTE_MAX_TOOL_ROUNDS: z.coerce.number().int().min(1).max(60).default(40),
-  AGENTE_CACHE_TTL: z.enum(["5m", "1h"]).default("5m"),
+  // 1 h por padrão (31/10): o agente da VPS subiu sem a variável, ficou em 5 min e sem renovador, e a BASE (~230 mil
+  // tokens) expirava 5 minutos depois de cada conversa.
+  AGENTE_CACHE_TTL: z.enum(["5m", "1h"]).default("1h"),
   AGENTE_BASE_FILE: z.string().min(1).default("base/BASE.txt"),
   AGENTE_REPOS_PERMITIDOS: z.string().default("*"),
   AGENTE_LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),

@@ -132,7 +132,7 @@ export const estaAberta = (s: StatusDeTarefa) => ABERTA.has(s);
 
 const COR_DA_EMPRESA = '#eaf3ff';
 const COR_DO_PROJETO = '#aeb9ca';
-const PASSO_DA_TAREFA = 17;
+const PASSO_DA_TAREFA = 24;
 
 export interface Circulo {
   x: number;
@@ -174,7 +174,7 @@ export function girassol(i: number): Ponto {
   return { x: Math.cos(a) * r, y: Math.sin(a) * r };
 }
 
-export const raioDoProjeto = (n: number) => Math.max(62, PASSO_DA_TAREFA * Math.sqrt(n + 1) + 38);
+export const raioDoProjeto = (n: number) => Math.max(84, PASSO_DA_TAREFA * Math.sqrt(n + 1) + 56);
 
 const NOME_DA_TIPO: Record<string, string> = { internal: 'Sintetica · interno', product: 'Produtos', client: 'Clientes sem cadastro' };
 
@@ -186,11 +186,11 @@ export function montarMundo(e: EntradaDoMundo): Mundo {
   const nos = new Map<string, NoDoMapa>();
   if (e.teia) {
     const p = posicionar(e.teia.nos, e.teia.sol, L, L);
-    // as posições abrem 1,75× (as joias mantêm o tamanho): com 40 agentes a frota precisa de ar para cada nome ser legível
-    for (const n of p.values()) nos.set(n.id, { ...n, x: (n.x - L / 2) * 1.75, y: (n.y - L / 2) * 1.75, rm: n.r * 1.3 });
+    // as posições abrem 2,7× (as joias mantêm o tamanho): com 40 agentes a frota precisa de ar para cada nome ser legível
+    for (const n of p.values()) nos.set(n.id, { ...n, x: (n.x - L / 2) * 2.7, y: (n.y - L / 2) * 2.7, rm: n.r * 1.3 });
   }
   let raioDaFrota = 260;
-  for (const n of nos.values()) raioDaFrota = Math.max(raioDaFrota, Math.hypot(n.x, n.y) + n.rm * 3.4);
+  for (const n of nos.values()) raioDaFrota = Math.max(raioDaFrota, Math.hypot(n.x, n.y) + n.rm * 4.2);
   const caixaDaFrota: Caixa = { x0: -raioDaFrota, y0: -raioDaFrota, x1: raioDaFrota, y1: raioDaFrota };
 
   // 2) quais projetos moram em qual empresa
@@ -238,15 +238,15 @@ export function montarMundo(e: EntradaDoMundo): Mundo {
       .map((slug) => ({ slug, n: tarefasPorProjeto.get(slug)?.length ?? 0 }))
       .sort((a, b) => b.n - a.n || a.slug.localeCompare(b.slug));
     const raios = ps.map((p) => raioDoProjeto(p.n));
-    const pos = empacotar(raios, 22);
+    const pos = empacotar(raios, 56);
     let r = 0;
     pos.forEach((p, i) => (r = Math.max(r, Math.hypot(p.x, p.y) + raios[i]!)));
-    montados.push({ id: g.id, nome: g.nome, r: r + 46, projetos: ps.map((p, i) => ({ slug: p.slug, dx: pos[i]!.x, dy: pos[i]!.y, r: raios[i]! })), cliente: g.cliente });
+    montados.push({ id: g.id, nome: g.nome, r: r + 70, projetos: ps.map((p, i) => ({ slug: p.slug, dx: pos[i]!.x, dy: pos[i]!.y, r: raios[i]! })), cliente: g.cliente });
   }
 
   // 5) os grupos em volta da frota, os maiores mais perto do centro
   montados.sort((a, b) => b.r - a.r || a.nome.localeCompare(b.nome));
-  const posG = empacotar(montados.map((m) => m.r), 70, [{ x: 0, y: 0, r: raioDaFrota + 40 }]);
+  const posG = empacotar(montados.map((m) => m.r), 230, [{ x: 0, y: 0, r: raioDaFrota + 190 }]);
   let caixa: Caixa = vazio();
   const cresce = (x: number, y: number, r: number) => {
     caixa = { x0: Math.min(caixa.x0, x - r), y0: Math.min(caixa.y0, y - r), x1: Math.max(caixa.x1, x + r), y1: Math.max(caixa.y1, y + r) };
@@ -273,7 +273,7 @@ export function montarMundo(e: EntradaDoMundo): Mundo {
       filhos.push(cid);
       lista.forEach((t, i) => {
         const o = girassol(i);
-        tarefas.set(t.id, { id: t.id, titulo: t.titulo, status: t.status, prioridade: t.prioridade, progresso: t.progresso, projeto: pr.slug, cluster: cid, responsavel: t.responsavel, atualizadoEm: t.atualizadoEm, x: px + o.x, y: py + o.y, r: t.status === 'running' ? 7.5 : estaAberta(t.status) ? 6 : 4.5 });
+        tarefas.set(t.id, { id: t.id, titulo: t.titulo, status: t.status, prioridade: t.prioridade, progresso: t.progresso, projeto: pr.slug, cluster: cid, responsavel: t.responsavel, atualizadoEm: t.atualizadoEm, x: px + o.x, y: py + o.y, r: t.status === 'running' ? 9.5 : estaAberta(t.status) ? 7.5 : 5.5 });
       });
       tG += lista.length;
       aG += abertas;

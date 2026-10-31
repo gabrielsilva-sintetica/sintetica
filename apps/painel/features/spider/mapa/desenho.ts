@@ -7,9 +7,10 @@ import type { Aranha, Faisca } from './aranhas';
 import { caixaVisivel, dentro, paraTela, rampa, type Camera, type Ponto } from './camera';
 import { COR_DA_TAREFA, estaAberta, type Alvo, type Cluster, type Mundo, type NoDoMapa, type StatusDeTarefa, type TarefaNoMapa } from './mundo';
 import { curvaAmostrada, pontoNaRota } from './aranhas';
+import { desenharTeiaVetorial } from './teia-vetorial';
 
 export interface Sprites {
-  fundo: HTMLImageElement | null;
+  placaFrota: HTMLImageElement | null;
   placaEmpresa: HTMLImageElement | null;
   placaProjeto: HTMLImageElement | null;
   corpo: HTMLImageElement | null;
@@ -24,6 +25,8 @@ export interface Camadas {
   aranhas: boolean;
   radio: boolean;
   estradas: boolean;
+  /** nomes e textos sempre visíveis (desligado por padrão: o texto aparece só no foco) */
+  nomes: boolean;
 }
 
 export interface Pulso {
@@ -45,15 +48,41 @@ export interface Vista {
   t: number;
   selecionado: Alvo | null;
   sobre: Alvo | null;
+  /** o corpo mais perto do centro da tela quando o zoom está alto: ganha o painel e o rádio sem clique */
+  proximo: Alvo | null;
   camadas: Camadas;
   status: ReadonlySet<StatusDeTarefa>;
   reduzir: boolean;
+  /** por slug do agente: o que os logs e as tarefas dizem dele (para o núcleo de processos em zoom alto) */
+  detalhes: ReadonlyMap<string, DetalheDoNo>;
+}
+
+export interface DetalheDoNo {
+  eventos: number;
+  erros: number;
+  execucoes: number;
+  mensagens: number;
+  tarefas: StatusDeTarefa[];
 }
 
 const GELO = '234,243,255';
 const FRIO = '150,196,255';
 const DANGER = '248,113,113';
-const FONTE = (px: number, peso = 600) => `${peso} ${px}px ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, monospace`;
+const FAMILIAS = { display: "'Archivo', system-ui, -apple-system, sans-serif", mono: "ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, monospace" };
+/** As famílias reais do site (o `next/font` dá nomes próprios): o componente lê do CSS e passa para cá. */
+export function definirFontes(f: Partial<typeof FAMILIAS>) {
+  Object.assign(FAMILIAS, f);
+}
+const FONTE = (px: number, peso = 600) => `${peso} ${px}px ${FAMILIAS.mono}`;
+const DISPLAY = (px: number, peso = 800) => `${peso} ${px}px ${FAMILIAS.display}`;
+const CORPO = (px: number, peso = 500) => `${peso} ${px}px ${FAMILIAS.display}`;
+type Estilo = 'mono' | 'display' | 'corpo';
+const letras = (ctx: CanvasRenderingContext2D, px: number) => {
+  (ctx as unknown as { letterSpacing: string }).letterSpacing = `${px}px`;
+};
+const largura = (ctx: CanvasRenderingContext2D, v: string) => {
+  (ctx as unknown as { fontStretch: string }).fontStretch = v;
+};
 
 export const hexA = (hex: string, a: number): string => {
   const h = hex.replace('#', '');
@@ -71,21 +100,45 @@ interface Ocupacao {
 }
 
 /** Texto com contorno escuro e sem sobreposição: devolve false (e não desenha) se bateria noutro já posto. */
-function rotulo(ctx: CanvasRenderingContext2D, ocupados: Ocupacao[], texto: string, x: number, y: number, px: number, cor: string, opts: { peso?: number; alinhar?: CanvasTextAlign; forcar?: boolean } = {}): boolean {
-  ctx.font = FONTE(px, opts.peso ?? 600);
+function rotulo(ctx: CanvasRenderingContext2D, ocupados: Ocupacao[], texto: string, x: number, y: number, px: number, cor: string, opts: { peso?: number; alinhar?: CanvasTextAlign; forcar?: boolean; estilo?: Estilo; espaco?: number; brilho?: string; filete?: boolean } = {}): boolean {
+  const estilo = opts.estilo ?? 'mono';
+  ctx.font = estilo === 'display' ? DISPLAY(px, opts.peso ?? 800) : estilo === 'corpo' ? CORPO(px, opts.peso ?? 500) : FONTE(px, opts.peso ?? 600);
+  largura(ctx, estilo === 'display' ? 'semi-expanded' : 'normal');
+  letras(ctx, (opts.espaco ?? 0) * px);
   const larg = ctx.measureText(texto).width;
   const alinhar = opts.alinhar ?? 'center';
   const x0 = alinhar === 'center' ? x - larg / 2 : alinhar === 'left' ? x : x - larg;
-  const r = { x0: x0 - 3, y0: y - px, x1: x0 + larg + 3, y1: y + 4 };
-  if (!opts.forcar && ocupados.some((o) => r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0)) return false;
+  const r = { x0: x0 - 4, y0: y - px - 1, x1: x0 + larg + 4, y1: y + 5 + (opts.filete ? 6 : 0) };
+  if (!opts.forcar && ocupados.some((o) => r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0)) {
+    letras(ctx, 0);
+    largura(ctx, 'normal');
+    return false;
+  }
   ocupados.push(r);
-  ctx.textAlign = alinhar;
+  ctx.textAlign = alinhar === 'center' && opts.espaco ? 'left' : alinhar;
+  const xx = alinhar === 'center' && opts.espaco ? x0 : x;
   ctx.lineJoin = 'round';
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(3,5,10,0.92)';
-  ctx.strokeText(texto, x, y);
+  ctx.lineWidth = Math.max(3, px * 0.3);
+  ctx.strokeStyle = 'rgba(3,5,10,0.94)';
+  ctx.strokeText(texto, xx, y);
+  if (opts.brilho) {
+    ctx.shadowColor = opts.brilho;
+    ctx.shadowBlur = px * 0.9;
+  }
   ctx.fillStyle = cor;
-  ctx.fillText(texto, x, y);
+  ctx.fillText(texto, xx, y);
+  ctx.shadowBlur = 0;
+  if (opts.filete) {
+    // um filete de luz sob o nome, do tamanho do nome
+    const g = ctx.createLinearGradient(x0, 0, x0 + larg, 0);
+    g.addColorStop(0, 'rgba(150,196,255,0)');
+    g.addColorStop(0.5, 'rgba(234,243,255,0.75)');
+    g.addColorStop(1, 'rgba(150,196,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x0, y + 5, larg, 1.4);
+  }
+  letras(ctx, 0);
+  largura(ctx, 'normal');
   return true;
 }
 
@@ -95,31 +148,25 @@ export function desenharMapa(ctx: CanvasRenderingContext2D, m: Mundo, aranhas: I
   const P = (x: number, y: number) => paraTela(cam, { x, y }, w, h);
   const vis = caixaVisivel(cam, w, h, 120);
   const ocupados: Ocupacao[] = [];
-  const foco = v.selecionado ?? v.sobre;
+  const listaDeAranhas = [...aranhas];
+  const foco = v.sobre ?? v.selecionado ?? v.proximo;
   const idDoFoco = foco?.id ?? null;
 
   ctx.setTransform(ctx.canvas.width / w, 0, 0, ctx.canvas.height / h, 0, 0);
   ctx.clearRect(0, 0, w, h);
   ctx.globalCompositeOperation = 'source-over';
 
-  // fundo: a teia gigante do Gemini, que acompanha o mundo (paralaxe leve), e a poeira estelar em código
-  if (sprites.fundo) {
-    const lado = 7200 * z * 0.5 + 2400;
-    const o = P(0, 0);
-    const px = o.x * 0.9 + w * 0.05;
-    const py = o.y * 0.9 + h * 0.05;
-    const ar = sprites.fundo.width / sprites.fundo.height;
-    ctx.globalAlpha = 0.5;
-    ctx.drawImage(sprites.fundo, px - (lado * ar) / 2, py - lado / 2, lado * ar, lado);
-    ctx.globalAlpha = 1;
-  }
+  // fundo: a teia em VETOR (nítida em qualquer zoom), centrada no Sol, e a poeira estelar em código
+  desenharTeiaVetorial(ctx, cam, w, h, t, v.reduzir);
   estrelas(ctx, w, h, cam, t, v.reduzir);
 
-  const nivelEmpresa = rampa(z, 0.05, 0.12);
-  const nivelProjeto = rampa(z, 0.14, 0.34);
-  const nivelNo = rampa(z, 0.22, 0.5);
-  const nivelTarefa = rampa(z, 0.55, 1.1);
-  const nivelTitulo = rampa(z, 1.7, 2.6);
+  // níveis de detalhe: constelações (longe) → empresas → projetos → agentes → tarefas → títulos → núcleos de processo → dossiê
+  const nivelProjeto = rampa(z, 0.07, 0.17);
+  const nivelNo = rampa(z, 0.12, 0.3);
+  const nivelTarefa = rampa(z, 0.3, 0.65);
+  const nivelTitulo = rampa(z, 1.1, 1.8);
+  const nivelNucleo = rampa(z, 1.0, 1.7);
+  const nivelDossie = rampa(z, 2.6, 3.8);
 
   // ---------- clusters (as placas, de longe para perto)
   ctx.globalCompositeOperation = 'lighter';
@@ -177,6 +224,12 @@ export function desenharMapa(ctx: CanvasRenderingContext2D, m: Mundo, aranhas: I
     const f = m.clusters.get('frota');
     if (f) {
       const p = P(f.x, f.y);
+      if (sprites.placaFrota) {
+        const R = f.r * z * 1.04;
+        ctx.globalAlpha = 0.62;
+        ctx.drawImage(sprites.placaFrota, p.x - R, p.y - R, R * 2, R * 2);
+        ctx.globalAlpha = 1;
+      }
       ctx.beginPath();
       ctx.arc(p.x, p.y, f.r * z, 0, Math.PI * 2);
       const g = ctx.createRadialGradient(p.x, p.y, f.r * z * 0.2, p.x, p.y, f.r * z);
@@ -269,7 +322,7 @@ export function desenharMapa(ctx: CanvasRenderingContext2D, m: Mundo, aranhas: I
     const ordem = [...m.nos.values()].sort((a, b) => a.prof - b.prof);
     for (const n of ordem) {
       if (!dentro(vis, n, n.rm * 4)) continue;
-      desenharNo(ctx, n, P, z, t, sprites, idDoFoco === n.id, foco, m);
+      desenharNo(ctx, n, P, z, t, sprites, idDoFoco === n.id, foco, m, v.detalhes.get(n.slug) ?? null, nivelNucleo, v.reduzir);
     }
   }
 
@@ -280,14 +333,15 @@ export function desenharMapa(ctx: CanvasRenderingContext2D, m: Mundo, aranhas: I
       const b = pu.para ? posicaoDoCorpo(pu.para) : null;
       const k = (t - pu.inicio) / pu.duracao;
       if (!a || k < 0 || k > 1 || (pu.para && !b)) continue;
-      desenharPulso(ctx, pu, a, b, k, P, z, ocupados);
+      const focoSlug = (slug: string | null) => !!slug && (listaDeAranhas.some((x) => x.slug === slug && (emFocoAlvo(v, 'aranha', x.id) || emFocoAlvo(v, 'no', x.id))) || [...m.nos.values()].some((x) => x.slug === slug && emFocoAlvo(v, 'no', x.id)));
+      desenharPulso(ctx, pu, a, b, k, P, z, ocupados, v.camadas.nomes || focoSlug(pu.de) || focoSlug(pu.para));
     }
   }
 
   // ---------- as aranhas
   ctx.globalCompositeOperation = 'source-over';
   if (v.camadas.aranhas) {
-    const lista = [...aranhas].sort((a, b) => a.y - b.y);
+    const lista = [...listaDeAranhas].sort((a, b) => a.y - b.y);
     for (const a of lista) {
       if (!dentro(vis, a, 160)) continue;
       desenharAranha(ctx, a, P, z, t, sprites, idDoFoco === a.id || (foco?.tipo === 'no' && a.casa === foco.id), v.reduzir);
@@ -304,65 +358,79 @@ export function desenharMapa(ctx: CanvasRenderingContext2D, m: Mundo, aranhas: I
   }
   ctx.globalCompositeOperation = 'source-over';
 
-  // ---------- rótulos (por último, com prioridade; o que bateria é cortado)
+  // ---------- rótulos: por padrão NENHUM texto no mapa; só o que está em foco (mouse, clique ou aproximação) ganha nome e
+  // números. Com a camada "Nomes" ligada, tudo ganha texto (com colisão resolvida).
   let rotulos = 0;
   const marca = (b: boolean) => (rotulos += b ? 1 : 0);
-  // o foco primeiro
-  if (foco) {
+  const todos = v.camadas.nomes;
+  const mesmo = (x: Alvo | null, tipo: Alvo['tipo'][], id: string) => !!x && tipo.includes(x.tipo) && x.id === id;
+  const emFoco = (tipo: Alvo['tipo'][], id: string) => mesmo(v.sobre, tipo, id) || mesmo(v.selecionado, tipo, id) || mesmo(v.proximo, tipo, id);
+  if (foco && foco.tipo !== 'aranha') {
     const p = pontoDoAlvo(m, foco);
     if (p) {
       const s = P(p.x, p.y);
-      marca(rotulo(ctx, ocupados, nomeDoAlvo(m, foco), s.x, s.y - (p.r * z + 14), 14, `rgba(${GELO},1)`, { forcar: true }));
+      const c = foco.tipo === 'cluster' ? m.clusters.get(foco.id) : null;
+      const empresaOuFrota = c && c.tipo !== 'projeto';
+      marca(rotulo(ctx, ocupados, nomeDoAlvo(m, foco), s.x, s.y - (p.r * z + 16), empresaOuFrota ? 18 : 14.5, `rgba(${GELO},1)`, { forcar: true, estilo: foco.tipo === 'tarefa' ? 'corpo' : 'display', peso: foco.tipo === 'tarefa' ? 600 : 800, espaco: foco.tipo === 'tarefa' ? 0 : 0.16, brilho: 'rgba(150,196,255,0.7)', filete: foco.tipo !== 'tarefa' }));
+      if (c) marca(rotulo(ctx, ocupados, `${c.tarefas} tarefas · ${c.abertas} abertas · ${c.emAndamento} em execução`, s.x, s.y - (p.r * z + 16) + 18, 11.5, c.bloqueadas ? `rgba(${DANGER},0.95)` : 'rgba(150,196,255,0.95)', { peso: 500, forcar: true }));
+      if (foco.tipo === 'no') {
+        const n = m.nos.get(foco.id);
+        const det = n ? v.detalhes.get(n.slug) : undefined;
+        if (n && det) {
+          const abertas = det.tarefas.filter((x) => x !== 'done' && x !== 'canceled').length;
+          marca(rotulo(ctx, ocupados, `${abertas} tarefas · ${det.eventos} eventos${det.erros ? ` (${det.erros} erros)` : ''} · ${det.execucoes} exec.`, s.x, s.y - (p.r * z + 16) + 18, 11.5, det.erros ? `rgba(${DANGER},0.95)` : 'rgba(150,196,255,0.95)', { peso: 500, forcar: true }));
+        }
+      }
     }
   }
-  for (const a of aranhas) {
-    if (!v.camadas.aranhas || (!a.mestre && z < 0.5) || !dentro(vis, a, 40)) continue;
+  for (const a of listaDeAranhas) {
+    if (!v.camadas.aranhas || !dentro(vis, a, 40)) continue;
+    if (!todos && !emFoco(['aranha', 'no'], a.id)) continue;
     const s = P(a.x, a.y);
     const tam = tamanhoDaAranha(a, z);
-    marca(rotulo(ctx, ocupados, a.mestre ? 'SPIDER' : a.nome.toUpperCase(), s.x, s.y + tam * 0.7 + 14, 11, a.saude === 'preso' ? `rgba(${DANGER},1)` : a.mestre ? 'rgba(234,243,255,1)' : 'rgba(210,222,238,0.95)'));
-    if (z >= 1.1 && a.fazendo) marca(rotulo(ctx, ocupados, curto(a.fazendo, 54), s.x, s.y + tam * 0.7 + 28, 11, 'rgba(160,178,200,0.95)', { peso: 500 }));
+    marca(rotulo(ctx, ocupados, a.mestre ? 'SPIDER' : a.nome.toUpperCase(), s.x, s.y + tam * 0.7 + 14, 12, a.saude === 'preso' ? `rgba(${DANGER},1)` : a.mestre ? 'rgba(234,243,255,1)' : 'rgba(210,222,238,0.97)', { estilo: 'display', peso: 700, espaco: 0.12, brilho: a.mestre ? 'rgba(234,243,255,0.8)' : undefined, forcar: emFoco(['aranha'], a.id) }));
+    if (a.fazendo && (todos ? z >= 1.1 : true)) marca(rotulo(ctx, ocupados, curto(a.fazendo, 56), s.x, s.y + tam * 0.7 + 30, 11.5, 'rgba(170,188,210,0.97)', { estilo: 'corpo', peso: 500, forcar: emFoco(['aranha'], a.id) }));
   }
-  if (v.camadas.frota)
-    for (const n of m.nos.values()) {
-      if (!dentro(vis, n, n.rm * 3)) continue;
-      const importante = n.camada === 'sol' || n.camada === 'diretor';
-      if (nivelNo < 0.05 || (!importante && z < 0.62)) continue;
-      const s = P(n.x, n.y);
-      marca(rotulo(ctx, ocupados, (n.camada === 'sol' ? 'VEGA' : curto(n.nome, 24)).toUpperCase(), s.x, s.y + n.rm * z * 2.1 + 14, importante ? 12 : 11, n.saude === 'preso' ? `rgba(${DANGER},1)` : `rgba(${GELO},0.95)`));
-    }
-  if (v.camadas.projetos)
-    for (const c of projetos) {
-      if (!dentro(vis, c, c.r)) continue;
-      const s = P(c.x, c.y);
-      const r = c.r * z;
-      if (nivelProjeto < 0.08 || r < 34) continue;
-      const dono = c.pai ? m.clusters.get(c.pai) : null;
-      if (dono && dono.filhos.length === 1 && dono.nome.toLowerCase() === c.nome.toLowerCase()) continue; // empresa de um projeto só com o mesmo nome: o nome da empresa basta
-      marca(rotulo(ctx, ocupados, curto(c.nome, 28), s.x, s.y - r - 8, 12, 'rgba(210,222,238,0.97)'));
-      if (r > 70) marca(rotulo(ctx, ocupados, `${c.abertas} abertas · ${c.emAndamento} em execução`, s.x, s.y - r + 8, 11, c.bloqueadas ? `rgba(${DANGER},0.95)` : 'rgba(150,196,255,0.9)', { peso: 500 }));
-    }
-  if (v.camadas.empresas)
-    for (const c of empresas) {
-      if (!dentro(vis, c, c.r)) continue;
-      const s = P(c.x, c.y);
-      const r = c.r * z;
-      if (r < 14) continue;
-      const px = Math.max(12, Math.min(20, r * 0.16));
-      marca(rotulo(ctx, ocupados, curto(c.nome.toUpperCase(), 30), s.x, s.y - r - 10, px, `rgba(${GELO},1)`, { peso: 700, forcar: true }));
-      if (r > 30) marca(rotulo(ctx, ocupados, `${c.tarefas} tarefas · ${c.abertas} abertas`, s.x, s.y - r + 6, 11, 'rgba(150,196,255,0.92)', { peso: 500 }));
-    }
-  if (nivelTitulo > 0.02 && v.camadas.tarefas)
-    for (const tf of todasTarefas.values()) {
-      if (!v.status.has(tf.status) || !dentro(vis, tf, 10)) continue;
-      const s = P(tf.x, tf.y);
-      marca(rotulo(ctx, ocupados, curto(tf.titulo, 30), s.x + tf.r * z + 6, s.y + 4, 11, estaAberta(tf.status) ? 'rgba(220,232,248,0.96)' : 'rgba(130,146,168,0.9)', { alinhar: 'left', peso: 500 }));
-    }
-  if (v.camadas.frota)
-    for (const f of [m.clusters.get('frota')]) {
-      if (!f) continue;
-      const s = P(f.x, f.y);
-      if (f.r * z > 40) marca(rotulo(ctx, ocupados, 'FROTA DE AGENTES', s.x, s.y - f.r * z - 8, 13, 'rgba(216,180,254,0.95)', { peso: 700, forcar: true }));
-    }
+  if (todos) {
+    if (v.camadas.frota)
+      for (const n of m.nos.values()) {
+        if (!dentro(vis, n, n.rm * 3)) continue;
+        const importante = n.camada === 'sol' || n.camada === 'diretor';
+        if (nivelNo < 0.05 || (!importante && z < 0.62)) continue;
+        const s = P(n.x, n.y);
+        marca(rotulo(ctx, ocupados, (n.camada === 'sol' ? 'VEGA' : curto(n.nome, 24)).toUpperCase(), s.x, s.y + n.rm * z * (z > 1 ? 3.6 : 2.1) + 14, importante ? 12.5 : 11.5, n.saude === 'preso' ? `rgba(${DANGER},1)` : `rgba(${GELO},0.96)`, { estilo: 'display', peso: 700, espaco: 0.1 }));
+        const det = v.detalhes.get(n.slug);
+        if (nivelDossie > 0.05 && det) {
+          const abertas = det.tarefas.filter((x) => x !== 'done' && x !== 'canceled').length;
+          marca(rotulo(ctx, ocupados, `${abertas} tarefas · ${det.eventos} eventos${det.erros ? ` (${det.erros} erros)` : ''} · ${det.execucoes} exec.`, s.x, s.y + n.rm * z * 3.6 + 30, 11, det.erros ? `rgba(${DANGER},0.95)` : 'rgba(150,196,255,0.92)', { peso: 500 }));
+        }
+      }
+    if (v.camadas.projetos)
+      for (const c of projetos) {
+        if (!dentro(vis, c, c.r)) continue;
+        const s = P(c.x, c.y);
+        const r = c.r * z;
+        if (nivelProjeto < 0.08 || r < 34) continue;
+        const dono = c.pai ? m.clusters.get(c.pai) : null;
+        if (dono && dono.filhos.length === 1 && dono.nome.toLowerCase() === c.nome.toLowerCase()) continue;
+        marca(rotulo(ctx, ocupados, curto(c.nome, 28).toUpperCase(), s.x, s.y - r - 9, 12.5, 'rgba(214,226,242,0.98)', { estilo: 'display', peso: 700, espaco: 0.12 }));
+      }
+    if (v.camadas.empresas)
+      for (const c of empresas) {
+        if (!dentro(vis, c, c.r)) continue;
+        const s = P(c.x, c.y);
+        const r = c.r * z;
+        if (r < 14) continue;
+        const px = Math.max(12.5, Math.min(22, r * 0.14));
+        marca(rotulo(ctx, ocupados, curto(c.nome.toUpperCase(), 30), s.x, s.y - r - 12, px, `rgba(${GELO},1)`, { estilo: 'display', peso: 800, espaco: 0.2, brilho: 'rgba(150,196,255,0.75)', filete: true }));
+      }
+    if (nivelTitulo > 0.02 && v.camadas.tarefas)
+      for (const tf of todasTarefas.values()) {
+        if (!v.status.has(tf.status) || !dentro(vis, tf, 10)) continue;
+        const s = P(tf.x, tf.y);
+        marca(rotulo(ctx, ocupados, curto(tf.titulo, 30), s.x + tf.r * z + 6, s.y + 4, 11, estaAberta(tf.status) ? 'rgba(220,232,248,0.96)' : 'rgba(130,146,168,0.9)', { alinhar: 'left', estilo: 'corpo', peso: 500 }));
+      }
+  }
   return { rotulos };
 }
 
@@ -437,13 +505,13 @@ function desenharTarefa(ctx: CanvasRenderingContext2D, tf: TarefaNoMapa, P: (x: 
   }
 }
 
-function desenharNo(ctx: CanvasRenderingContext2D, n: NoDoMapa, P: (x: number, y: number) => Ponto, z: number, t: number, sprites: Sprites, selecionado: boolean, foco: Alvo | null, m: Mundo) {
+function desenharNo(ctx: CanvasRenderingContext2D, n: NoDoMapa, P: (x: number, y: number) => Ponto, z: number, t: number, sprites: Sprites, selecionado: boolean, foco: Alvo | null, m: Mundo, det: DetalheDoNo | null, nivelNucleo: number, reduzir: boolean) {
   const s = P(n.x, n.y);
   const pulso = 1 + 0.04 * Math.sin(t * 1.7 + n.semente);
   const r = n.rm * z * pulso * (selecionado ? 1.18 : 1);
   const vizinho = foco && foco.tipo === 'no' && m.elos.some((e) => (e.de === foco.id && e.para === n.id) || (e.para === foco.id && e.de === n.id));
   const a = foco && !selecionado && !vizinho && foco.tipo === 'no' ? 0.45 : 1;
-  const rr = Math.max(r, 7);
+  const rr = Math.max(r, 4.5);
   ctx.globalCompositeOperation = 'lighter';
   const halo = ctx.createRadialGradient(s.x, s.y, rr * 0.4, s.x, s.y, rr * (n.camada === 'sol' ? 5 : 2.6));
   halo.addColorStop(0, hexA(n.cor, (n.camada === 'sol' ? 0.42 : 0.24) * a));
@@ -464,6 +532,7 @@ function desenharNo(ctx: CanvasRenderingContext2D, n: NoDoMapa, P: (x: number, y
     ctx.arc(s.x, s.y, rr * 0.9, 0, Math.PI * 2);
     ctx.fill();
   }
+  if (det && nivelNucleo > 0.02) nucleoDeProcessos(ctx, s, rr, det, n, t, nivelNucleo * a, reduzir);
   if (n.saude === 'preso') {
     ctx.save();
     ctx.translate(s.x, s.y);
@@ -485,9 +554,65 @@ function desenharNo(ctx: CanvasRenderingContext2D, n: NoDoMapa, P: (x: number, y
   }
 }
 
+/**
+ * O núcleo de processos de um agente (de perto): três arcos com o que os logs dizem (eventos, execuções, mensagens, em
+ * escala logarítmica; o trecho vermelho são os erros) e, em órbita, um satélite por tarefa aberta dele, na cor da situação.
+ */
+function nucleoDeProcessos(ctx: CanvasRenderingContext2D, s: Ponto, rr: number, det: DetalheDoNo, n: NoDoMapa, t: number, a: number, reduzir: boolean) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const arco = (raio: number, valor: number, cor: string, erro = 0) => {
+    const f = Math.min(1, Math.log10(1 + valor) / 2.2);
+    ctx.lineWidth = Math.max(2.2, rr * 0.07);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(${GELO},${0.07 * a})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, raio, 0, Math.PI * 2);
+    ctx.stroke();
+    if (f <= 0) return;
+    ctx.strokeStyle = hexA(cor, 0.85 * a);
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, raio, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f);
+    ctx.stroke();
+    if (erro > 0) {
+      const fe = Math.min(f, Math.max(0.03, f * (erro / Math.max(1, valor))));
+      ctx.strokeStyle = `rgba(${DANGER},${0.95 * a})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, raio, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fe);
+      ctx.stroke();
+    }
+  };
+  arco(rr * 2.35, det.eventos, '#67e8f9', det.erros);
+  arco(rr * 2.6, det.execucoes, '#c084fc');
+  arco(rr * 2.85, det.mensagens, '#fcd34d');
+  // satélites: uma tarefa aberta cada
+  const abertas = det.tarefas.filter((x) => x !== 'done' && x !== 'canceled');
+  const total = Math.min(abertas.length, 14);
+  for (let i = 0; i < total; i++) {
+    const ang = (i / total) * Math.PI * 2 + (reduzir ? 0 : t * 0.12);
+    const R = rr * 3.35;
+    const x = s.x + Math.cos(ang) * R;
+    const y = s.y + Math.sin(ang) * R;
+    const cor = COR_DA_TAREFA[abertas[i]!];
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 11);
+    g.addColorStop(0, hexA(cor, 0.5 * a));
+    g.addColorStop(1, hexA(cor, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = hexA(cor, 0.95 * a);
+    ctx.beginPath();
+    ctx.arc(x, y, abertas[i] === 'running' ? 4.6 : 3.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  void n;
+  ctx.restore();
+}
+
 /** Tamanho da aranha em pixels de tela: cresce com o zoom e com a atividade, mas nunca some nem toma o mapa. */
 export function tamanhoDaAranha(a: Aranha, z: number): number {
-  return Math.max(24, Math.min(150, 30 * a.escala * Math.pow(z, 0.6) * (a.mestre ? 1.3 : 1)));
+  return Math.max(13, Math.min(150, 30 * a.escala * Math.pow(z, 0.62) * (a.mestre ? 1.3 : 1)));
 }
 
 const RAIZES = [-0.135, -0.045, 0.045, 0.135];
@@ -603,7 +728,11 @@ function desenharAranha(ctx: CanvasRenderingContext2D, a: Aranha, P: (x: number,
   }
 }
 
-function desenharPulso(ctx: CanvasRenderingContext2D, pu: Pulso, a: Ponto, b: Ponto | null, k: number, P: (x: number, y: number) => Ponto, z: number, ocupados: Ocupacao[]) {
+function emFocoAlvo(v: Vista, tipo: Alvo['tipo'], id: string) {
+  return [v.sobre, v.selecionado, v.proximo].some((x) => !!x && x.tipo === tipo && x.id === id);
+}
+
+function desenharPulso(ctx: CanvasRenderingContext2D, pu: Pulso, a: Ponto, b: Ponto | null, k: number, P: (x: number, y: number) => Ponto, z: number, ocupados: Ocupacao[], comTexto: boolean) {
   ctx.globalCompositeOperation = 'lighter';
   const A = P(a.x, a.y);
   const alfa = k < 0.1 ? k / 0.1 : k > 0.85 ? (1 - k) / 0.15 : 1;
@@ -651,7 +780,7 @@ function desenharPulso(ctx: CanvasRenderingContext2D, pu: Pulso, a: Ponto, b: Po
   // a fala em balão, no meio do caminho
   ctx.globalCompositeOperation = 'source-over';
   const meio = b ? { x: (A.x + P(b.x, b.y).x) / 2, y: (A.y + P(b.x, b.y).y) / 2 } : { x: A.x, y: A.y };
-  if (pu.texto && alfa > 0.4) {
+  if (comTexto && pu.texto && alfa > 0.4) {
     ctx.globalAlpha = Math.min(1, alfa * 1.4);
     const texto = curto(pu.texto, 70);
     ctx.font = FONTE(12, 500);

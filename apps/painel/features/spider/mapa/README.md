@@ -9,11 +9,15 @@ O mapa ao vivo da página `/spider`: zoom de 0,06× a 10×, empresas e projetos 
 | `mundo.ts` | onde cada coisa real mora: frota nos anéis da teia, empresa → projeto → tarefa (girassol), estradas agente → projeto, busca |
 | `aranhas.ts` | quem vira aranha (atividade nos logs, tarefa em execução, o Spider) e por onde anda (agente → centro do projeto → tarefa) |
 | `desenho.ts` | o desenho em canvas, em coordenadas de tela (texto sempre de 11 a 20 px), com nível de detalhe por zoom; pernas por cinemática inversa |
+| `teia-vetorial.ts` | a teia de fundo em VETOR (raios e anéis que cedem para o Sol, gotas de luz): desenhada no canvas a cada quadro, nítida em qualquer zoom; o SVG sai de `scripts/pecas/teia_vetor.mjs` |
+| `Retratil.tsx` | grupo de controles que recolhe (estado lembrado em `localStorage`); todos os controles do mapa usam |
 | `radio-mapa.ts` | cada fala de uma transmissão vira um pulso entre as aranhas que se falam |
 | `useDadosDoMapa.ts` | `GET tasks` (30 s) e `GET clients` (2 min) |
 | `useRadioDoMapa.ts` | transmissões dos projetos mais ativos e do Vega (`lib/radio.ts`), a cada 90 s |
 | `mapa.module.css` | palco, controles sobre o canvas, inspetor, rádio e celular |
 
-Dados: tudo real (teia, dossiê de logs, casos, tarefas, carteira, rádio do Grok). Peças de arte em `public/painel/spider/mapa/` (aranha-corpo, aranha-topo, placa-empresa, placa-projeto; geradas no Gemini Pro em 2048 px) e `public/painel/spider/teia/`. Sem a arte, o mapa desenha em código.
+Dados: tudo real (teia, dossiê de logs, casos, tarefas, carteira, rádio do Grok). Peças de arte em `public/painel/spider/mapa/` com ALFA de verdade (sem quadrado preto): `no-*` (1024), `placa-frota/empresa/projeto` (1280), `aranha-corpo` e `aranha-topo`, geradas no Gemini Pro em 2048 px e convertidas por `scripts/pecas/mapa_spider.py` (alfa = maior canal, cor = rgb/alfa); `teia-vetor.svg` é a teia em vetor. Sem a arte, o mapa desenha em código.
+Níveis de zoom (0,025× a 14×): constelações → empresas → projetos → agentes → tarefas → títulos → núcleos de processo (arcos de eventos, execuções e mensagens e um satélite por tarefa do agente) → dossiê em texto. Textos: Archivo (exibição) e JetBrains Mono, lidos do CSS do site.
+Links: `/spider?foco=<slug>` voa até o agente, projeto ou empresa; o inspetor tem "Ver na galáxia" (`/?foco=<slug-do-projeto>`) e mostra a narrativa com porquê do planeta.
 Sons: `spiderZoomEntra`, `spiderZoomSai`, `spiderRadio`, `spiderRadioFim`, `spiderEscolher`, `spiderPairar` (`lib/sons.ts`).
 Testes: `tests/unit/spider-mapa.test.ts`.
