@@ -1,1 +1,247 @@
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+The config attributes {'clip_output': False} were passed to AutoencoderKLWan, but are not expected and will be ignored. Please verify your config.json configuration file.
+/usr/local/lib/python3.13/dist-packages/diffusers/utils/deprecation_utils.py:23: FutureWarning: `torch_dtype` is deprecated and will be removed in version 1.0.0. Please use `dtype` instead.
+  deprecate("torch_dtype", "1.0.0", _TORCH_DTYPE_DEPRECATION_MESSAGE)
 
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]
+
+Loading weights:   0%|          | 0/242 [00:00<?, ?it/s][A
+
+Loading weights:   0%|          | 1/242 [00:00<01:35,  2.52it/s][A
+
+Loading weights:   3%|▎         | 7/242 [00:01<00:46,  5.05it/s][A
+
+Loading weights:   5%|▌         | 13/242 [00:01<00:26,  8.55it/s][A
+
+Loading weights:   6%|▌         | 15/242 [00:01<00:23,  9.49it/s][A
+
+Loading weights:   7%|▋         | 17/242 [00:02<00:34,  6.43it/s][A
+
+Loading weights:   8%|▊         | 19/242 [00:02<00:34,  6.46it/s][A
+
+Loading weights:  10%|▉         | 23/242 [00:02<00:23,  9.49it/s][A
+
+Loading weights:  11%|█         | 27/242 [00:03<00:31,  6.89it/s][A
+
+Loading weights:  12%|█▏        | 29/242 [00:04<00:29,  7.34it/s][A
+
+Loading weights:  14%|█▎        | 33/242 [00:04<00:22,  9.22it/s][A
+
+Loading weights:  15%|█▌        | 37/242 [00:04<00:26,  7.66it/s][A
+
+Loading weights:  16%|█▌        | 39/242 [00:05<00:28,  7.03it/s][A
+
+Loading weights:  19%|█▊        | 45/242 [00:05<00:18, 10.86it/s][A
+
+Loading weights:  19%|█▉        | 47/242 [00:06<00:27,  7.05it/s][A
+
+Loading weights:  20%|██        | 49/242 [00:06<00:25,  7.49it/s][A
+
+Loading weights:  22%|██▏       | 53/242 [00:06<00:20,  9.37it/s][A
+
+Loading weights:  23%|██▎       | 55/242 [00:06<00:18, 10.12it/s][A
+
+Loading weights:  24%|██▎       | 57/242 [00:07<00:27,  6.77it/s][A
+
+Loading weights:  24%|██▍       | 59/242 [00:07<00:26,  6.91it/s][A
+
+Loading weights:  26%|██▌       | 63/242 [00:07<00:18,  9.87it/s][A
+
+Loading weights:  28%|██▊       | 67/242 [00:08<00:25,  6.83it/s][A
+
+Loading weights:  29%|██▊       | 69/242 [00:09<00:23,  7.27it/s][A
+
+Loading weights:  30%|███       | 73/242 [00:09<00:18,  9.28it/s][A
+
+Loading weights:  32%|███▏      | 77/242 [00:09<00:21,  7.74it/s][A
+
+Loading weights:  33%|███▎      | 79/242 [00:10<00:23,  7.07it/s][A
+
+Loading weights:  35%|███▌      | 85/242 [00:10<00:14, 10.82it/s][A
+
+Loading weights:  36%|███▌      | 87/242 [00:11<00:21,  7.15it/s][A
+
+Loading weights:  37%|███▋      | 89/242 [00:11<00:20,  7.62it/s][A
+
+Loading weights:  38%|███▊      | 93/242 [00:11<00:15,  9.79it/s][A
+
+Loading weights:  39%|███▉      | 95/242 [00:11<00:13, 10.84it/s][A
+
+Loading weights:  40%|████      | 97/242 [00:12<00:16,  8.55it/s][A
+
+Loading weights:  41%|████      | 99/242 [00:12<00:16,  8.89it/s][A
+
+Loading weights:  43%|████▎     | 103/242 [00:12<00:11, 11.91it/s][A
+
+Loading weights:  44%|████▍     | 107/242 [00:13<00:18,  7.49it/s][A
+
+Loading weights:  45%|████▌     | 109/242 [00:13<00:16,  7.85it/s][A
+
+Loading weights:  47%|████▋     | 113/242 [00:13<00:14,  9.21it/s][A
+
+Loading weights:  48%|████▊     | 117/242 [00:14<00:16,  7.77it/s][A
+
+Loading weights:  49%|████▉     | 118/242 [00:14<00:16,  7.57it/s][A
+
+Loading weights:  49%|████▉     | 119/242 [00:14<00:18,  6.72it/s][A
+
+Loading weights:  52%|█████▏    | 125/242 [00:15<00:10, 11.65it/s][A
+
+Loading weights:  52%|█████▏    | 127/242 [00:15<00:16,  7.15it/s][A
+
+Loading weights:  53%|█████▎    | 129/242 [00:16<00:14,  7.73it/s][A
+
+Loading weights:  55%|█████▍    | 133/242 [00:16<00:11,  9.75it/s][A
+
+Loading weights:  56%|█████▌    | 135/242 [00:16<00:10, 10.26it/s][A
+
+Loading weights:  57%|█████▋    | 137/242 [00:17<00:15,  6.72it/s][A
+
+Loading weights:  57%|█████▋    | 139/242 [00:17<00:14,  6.95it/s][A
+
+Loading weights:  59%|█████▉    | 143/242 [00:17<00:10,  9.81it/s][A
+
+Loading weights:  61%|██████    | 147/242 [00:18<00:13,  6.95it/s][A
+
+Loading weights:  62%|██████▏   | 149/242 [00:18<00:12,  7.44it/s][A
+
+Loading weights:  63%|██████▎   | 153/242 [00:18<00:09,  9.32it/s][A
+
+Loading weights:  65%|██████▍   | 157/242 [00:19<00:10,  7.80it/s][A
+
+Loading weights:  66%|██████▌   | 159/242 [00:19<00:11,  7.02it/s][A
+
+Loading weights:  68%|██████▊   | 165/242 [00:20<00:07, 10.94it/s][A
+
+Loading weights:  69%|██████▉   | 167/242 [00:20<00:10,  7.32it/s][A
+
+Loading weights:  70%|██████▉   | 169/242 [00:20<00:09,  7.84it/s][A
+
+Loading weights:  71%|███████▏  | 173/242 [00:21<00:07,  9.65it/s][A
+
+Loading weights:  72%|███████▏  | 175/242 [00:21<00:06, 10.08it/s][A
+
+Loading weights:  73%|███████▎  | 177/242 [00:22<00:09,  6.68it/s][A
+
+Loading weights:  74%|███████▍  | 179/242 [00:22<00:09,  6.92it/s][A
+
+Loading weights:  76%|███████▌  | 183/242 [00:22<00:06,  9.73it/s][A
+
+Loading weights:  77%|███████▋  | 187/242 [00:23<00:07,  6.94it/s][A
+
+Loading weights:  78%|███████▊  | 189/242 [00:23<00:07,  7.43it/s][A
+
+Loading weights:  80%|███████▉  | 193/242 [00:23<00:05,  9.34it/s][A
+
+Loading weights:  81%|████████▏ | 197/242 [00:24<00:05,  7.77it/s][A
+
+Loading weights:  82%|████████▏ | 199/242 [00:24<00:06,  6.97it/s][A
+
+Loading weights:  85%|████████▍ | 205/242 [00:25<00:03, 10.86it/s][A
+
+Loading weights:  86%|████████▌ | 207/242 [00:25<00:04,  7.17it/s][A
+
+Loading weights:  86%|████████▋ | 209/242 [00:25<00:04,  7.74it/s][A
+
+Loading weights:  88%|████████▊ | 213/242 [00:26<00:03,  9.59it/s][A
+
+Loading weights:  89%|████████▉ | 215/242 [00:26<00:02, 10.13it/s][A
+
+Loading weights:  90%|████████▉ | 217/242 [00:26<00:03,  6.77it/s][A
+
+Loading weights:  90%|█████████ | 219/242 [00:27<00:03,  7.04it/s][A
+
+Loading weights:  92%|█████████▏| 223/242 [00:27<00:01,  9.95it/s][A
+
+Loading weights:  94%|█████████▍| 227/242 [00:28<00:02,  6.90it/s][A
+
+Loading weights:  95%|█████████▍| 229/242 [00:28<00:01,  7.61it/s][A
+
+Loading weights:  96%|█████████▋| 233/242 [00:28<00:00,  9.36it/s][A
+
+Loading weights:  98%|█████████▊| 237/242 [00:29<00:00,  7.88it/s][A
+
+Loading weights:  99%|█████████▉| 239/242 [00:29<00:00,  7.93it/s][A
+
+Loading weights: 100%|██████████| 242/242 [00:35<00:00,  1.39it/s][A
+Loading weights: 100%|██████████| 242/242 [00:35<00:00,  6.74it/s]
+
+Loading pipeline components...:  20%|██        | 1/5 [00:36<02:25, 36.39s/it]
+Loading pipeline components...:  40%|████      | 2/5 [00:38<00:48, 16.11s/it]
+
+Loading checkpoint shards:   0%|          | 0/5 [00:00<?, ?it/s][A
+
+Loading checkpoint shards:  20%|██        | 1/5 [00:03<00:14,  3.52s/it][A
+
+Loading checkpoint shards:  40%|████      | 2/5 [00:07<00:10,  3.59s/it][A
+
+Loading checkpoint shards:  60%|██████    | 3/5 [00:10<00:06,  3.33s/it][A
+
+Loading checkpoint shards:  80%|████████  | 4/5 [00:12<00:02,  2.79s/it][A
+
+Loading checkpoint shards: 100%|██████████| 5/5 [00:13<00:00,  2.27s/it][A
+Loading checkpoint shards: 100%|██████████| 5/5 [00:13<00:00,  2.70s/it]
+
+Loading pipeline components...: 100%|██████████| 5/5 [00:52<00:00,  7.85s/it]
+Loading pipeline components...: 100%|██████████| 5/5 [00:52<00:00, 10.40s/it]
+Traceback (most recent call last):
+  File "/content/a2a/wan-teste/repo/agentes/colab/receitas/wan_video.py", line 103, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/content/a2a/wan-teste/repo/agentes/colab/receitas/wan_video.py", line 85, in main
+    quadros = pipe(**kw).frames[0]
+              ~~~~^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/diffusers/pipelines/wan/pipeline_wan_i2v.py", line 719, in __call__
+    latents_outputs = self.prepare_latents(
+        image,
+    ...<9 lines>...
+        last_image,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/diffusers/pipelines/wan/pipeline_wan_i2v.py", line 458, in prepare_latents
+    latent_condition = retrieve_latents(self.vae.encode(video_condition), sample_mode="argmax")
+                                        ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/diffusers/utils/accelerate_utils.py", line 48, in wrapper
+    self._hf_hook.pre_forward(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/accelerate/hooks.py", line 50, in wrapper
+    return wrapper._compiled_fn(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/_dynamo/eval_frame.py", line 1263, in _fn
+    return fn(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/accelerate/hooks.py", line 763, in pre_forward
+    module.to(self.execution_device)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/diffusers/models/modeling_utils.py", line 1640, in to
+    return super().to(*args, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1384, in to
+    return self._apply(convert)
+           ~~~~~~~~~~~^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 934, in _apply
+    module._apply(fn)
+    ~~~~~~~~~~~~~^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 934, in _apply
+    module._apply(fn)
+    ~~~~~~~~~~~~~^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 934, in _apply
+    module._apply(fn)
+    ~~~~~~~~~~~~~^^^^
+  [Previous line repeated 3 more times]
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 965, in _apply
+    param_applied = fn(param)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1370, in convert
+    return t.to(
+           ~~~~^
+        device,
+        ^^^^^^^
+        dtype if t.is_floating_point() or t.is_complex() else None,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        non_blocking,
+        ^^^^^^^^^^^^^
+    )
+    ^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 108.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 15.81 MiB is free. Including non-PyTorch memory, this process has 14.54 GiB memory in use. Of the allocated memory 14.38 GiB is allocated by PyTorch, and 34.40 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLO
