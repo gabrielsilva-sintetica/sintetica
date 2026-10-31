@@ -3,7 +3,10 @@
 //  - a aranha de um agente vive no nó dele e sai pela "estrada" (agente → projeto) até a bolinha da tarefa dela;
 //    trabalha lá (solda se a tarefa está em execução), volta e pega a próxima; sem tarefa, visita os vizinhos da teia;
 //  - o tamanho vem da atividade nos logs, a cor da camada, o vermelho de nó preso ou com erro;
-//  - o Spider (mestre, prata) vai ao alvo dos casos abertos, depois aos nós presos, depois aos que mais erram.
+//  - o Spider (mestre, prata) vai ao alvo dos casos abertos, depois aos nós presos, depois aos que mais erram;
+//  - cada caso aberto do Spider tem a sua aranha (a tripulação): sai da estação até o alvo, age lá enquanto o caso está
+//    aberto e volta quando ele fecha.
+// Quem vira aranha, a fila do Spider e a tripulação vêm do módulo comum (features/spider/aranhas/), o mesmo da galáxia.
 import type { Camada } from '../../../lib/camadas';
 import { COR_DA_CAMADA } from '../../../lib/camadas';
 import type { LogsDoSpider, CasoDoSpider } from '../api';
@@ -11,9 +14,11 @@ import { hashNum } from '../teia-viva';
 import type { Alvo, Mundo, NoDoMapa, TarefaNoMapa } from './mundo';
 import { estaAberta } from './mundo';
 import type { Ponto } from './camera';
+import { candidatosAAranha, escalaDaAtividade, filaDoMestre, type SaudeDaAranha } from '../aranhas/quem';
+import { tripulacao, VERBO_DA_ACAO, type AcaoDaAranha, type AranhaDoCaso } from '../aranhas/casos';
 
 export type EstadoDaAranha = 'casa' | 'indo' | 'trabalhando' | 'voltando' | 'ronda';
-export type SaudeDaAranha = 'ok' | 'aviso' | 'preso';
+export type { SaudeDaAranha };
 
 export interface Aranha {
   id: string;
@@ -48,9 +53,17 @@ export interface Aranha {
   obra: Ponto | null;
   /** a mudança real que a mandou para lá (o que o painel mostra como obra em andamento) */
   motivo: string | null;
+  /** aranha da tripulação do Spider: o caso que a pôs fora */
+  caso?: AranhaDoCaso;
+  acao?: AcaoDaAranha;
+  /** o caso fechou: ela recolhe o fio e volta à estação */
+  encerrada?: boolean;
+  /** segundos que ainda faltam do pulso de rádio no fio (a varredura viu o caso de novo) */
+  radio?: number;
 }
 
-const MAX_ARANHAS = 40;
+/** Quanto dura o pulso de rádio que corre no fio (s). Medida de desenho. */
+export const DURACAO_DO_RADIO = 2.4;
 
 /** O posto da aranha: ao lado e abaixo da joia do agente (nunca em cima dela, para a joia continuar visível). */
 export function postoDaAranha(no: { x: number; y: number; rm: number } | undefined, mestre: boolean): Ponto {
@@ -143,7 +156,7 @@ function criar(no: NoDoMapa | null, mestre: boolean, atividade: number, saude: S
     mestre,
     camada: mestre ? 'sol' : no!.camada,
     cor: mestre ? '#eaf3ff' : COR_DA_CAMADA[no!.camada],
-    escala: mestre ? 1.9 : 0.85 + Math.min(0.9, Math.log10(1 + atividade) * 0.42),
+    escala: mestre ? 1.9 : escalaDaAtividade(atividade),
     saude,
     x: postoDaAranha(base, mestre).x,
     y: postoDaAranha(base, mestre).y,
@@ -165,39 +178,91 @@ function criar(no: NoDoMapa | null, mestre: boolean, atividade: number, saude: S
   };
 }
 
-/** Atividade nos logs de um agente: eventos + 2×execuções + mensagens + pedidos do Spider. */
-function atividadeDe(slug: string, logs: LogsDoSpider | null): number {
-  const a = logs?.agentes.find((x) => x.slug === slug);
-  if (!a) return 0;
-  return a.eventos.info + a.eventos.aviso + a.eventos.erro + a.eventos.critico + 2 * a.execucoes.total + a.mensagens + a.pedidosDoSpider;
+/** A vaga da aranha de caso na estação do Spider: um dos oito braços da teia dela (pelo id, sempre o mesmo). */
+export function vagaNaEstacao(m: Pick<Mundo, 'estacao'>, id: string): Ponto {
+  const e = m.estacao;
+  const ang = ((hashNum(id) % 8) / 8) * Math.PI * 2 + Math.PI / 8;
+  return { x: e.x + Math.cos(ang) * e.r * 0.72, y: e.y + Math.sin(ang) * e.r * 0.72 };
+}
+
+/** A aranha de um caso: mora num braço da estação do Spider e sai, presa pelo fio, até o alvo do caso. */
+function criarDoCaso(c: AranhaDoCaso, m: Mundo): Aranha {
+  const p = vagaNaEstacao(m, c.id);
+  return {
+    id: c.id,
+    slug: 'spider',
+    nome: `Spider · ${c.check}`,
+    mestre: false,
+    camada: 'sol',
+    cor: '#aeb9ca',
+    escala: c.gravidade === 'alerta' ? 1.25 : 1.05,
+    saude: c.gravidade === 'alerta' ? 'preso' : c.gravidade === 'aviso' ? 'aviso' : 'ok',
+    x: p.x,
+    y: p.y,
+    ang: -Math.PI / 2,
+    estado: 'casa',
+    rota: [],
+    andado: 0,
+    comprimento: 0,
+    alvo: null,
+    espera: 0.2,
+    atividade: c.repeticoes,
+    linhas: [c.porque, c.detalhe].filter(Boolean),
+    fase: (hashNum(c.id) % 628) / 100,
+    casa: '',
+    volta: 0,
+    fazendo: 'saindo da estação',
+    obra: null,
+    motivo: null,
+    caso: c,
+    acao: c.acao,
+    radio: 0,
+  };
 }
 
 /** Quais aranhas existem agora e como estão (mantém as que já existiam, com posição e rota). */
 export function reconciliar(antes: Map<string, Aranha>, m: Mundo, d: DadosDasAranhas): Map<string, Aranha> {
   const depois = new Map<string, Aranha>();
-  const candidatos: { no: NoDoMapa; atividade: number; saude: SaudeDaAranha }[] = [];
-  for (const no of m.nos.values()) {
-    if (no.id === m.sol) continue;
-    const ag = d.logs?.agentes.find((x) => x.slug === no.slug);
-    const comTarefa = tarefasDoAgente(m, no.slug).some((t) => t.status === 'running');
-    const atividade = atividadeDe(no.slug, d.logs) + (comTarefa ? 6 : 0) + (no.status === 'busy' ? 4 : 0);
-    if (atividade <= 0) continue;
-    const erro = (ag?.eventos.erro ?? 0) + (ag?.eventos.critico ?? 0) + (ag?.execucoes.erro ?? 0);
-    candidatos.push({ no, atividade, saude: no.saude === 'preso' ? 'preso' : erro > 0 ? 'aviso' : 'ok' });
-  }
-  candidatos.sort((a, b) => b.atividade - a.atividade);
+  const emExecucao = (slug: string) => tarefasDoAgente(m, slug).some((t) => t.status === 'running');
+  const candidatos = candidatosAAranha(m.nos.values(), m.sol, d.logs, emExecucao);
   const mestre = antes.get('spider') ?? criar(null, true, 0, 'ok', d.logs, m);
   mestre.linhas = [`${d.casos?.filter((c) => c.estado !== 'resolvido').length ?? 0} casos abertos`, ...(d.casos ?? []).filter((c) => c.estado !== 'resolvido').slice(0, 3).map((c) => `${c.gravidade}: ${curto(c.detalhe || c.check, 96)}`)];
   depois.set('spider', mestre);
-  for (const c of candidatos.slice(0, MAX_ARANHAS)) {
+  for (const c of candidatos) {
     const velha = antes.get(c.no.id);
     if (velha) {
       velha.atividade = c.atividade;
       velha.saude = c.saude;
       velha.linhas = linhasDoLog(c.no.slug, d.logs);
-      velha.escala = 0.85 + Math.min(0.9, Math.log10(1 + c.atividade) * 0.42);
+      velha.escala = escalaDaAtividade(c.atividade);
       depois.set(c.no.id, velha);
     } else depois.set(c.no.id, criar(c.no, false, c.atividade, c.saude, d.logs, m));
+  }
+  // a tripulação do Spider: uma aranha por caso aberto cujo alvo é um agente ou projeto do mapa
+  const agentes = new Set([...m.nos.values()].map((n) => n.slug));
+  const projetos = new Set([...m.clusters.values()].flatMap((c) => (c.tipo === 'projeto' && c.slug ? [c.slug] : [])));
+  for (const c of tripulacao(d.casos, { agentes, projetos, servicos: new Set() }).fora) {
+    if (c.alvo.tipo !== 'agente' && c.alvo.tipo !== 'projeto') continue;
+    const velha = antes.get(c.id);
+    if (velha && !velha.encerrada) {
+      // a varredura viu o caso de novo: o rádio pulsa no fio (da estação até ela)
+      if (velha.caso && velha.caso.ultimaVez !== c.ultimaVez) velha.radio = DURACAO_DO_RADIO;
+      velha.caso = c;
+      velha.acao = c.acao;
+      velha.linhas = [c.porque, c.detalhe].filter(Boolean);
+      depois.set(c.id, velha);
+    } else depois.set(c.id, criarDoCaso(c, m));
+  }
+  // caso que fechou: a aranha recolhe o fio e volta à estação; já em casa, some
+  for (const a of antes.values()) {
+    if (!a.caso || depois.has(a.id) || (a.encerrada && a.estado === 'casa')) continue;
+    if (!a.encerrada) {
+      a.encerrada = true;
+      a.obra = null;
+      voltar(a, m);
+      a.fazendo = 'caso fechado: recolhendo o fio';
+    }
+    depois.set(a.id, a);
   }
   return depois;
 }
@@ -251,18 +316,27 @@ function irPara(a: Aranha, m: Mundo, destino: Ponto, hub: Ponto | null, alvo: Al
 }
 
 function voltar(a: Aranha, m: Mundo) {
+  if (a.caso) {
+    a.rota = curvaAmostrada({ x: a.x, y: a.y }, vagaNaEstacao(m, a.id), `${a.id}:volta`);
+    a.andado = 0;
+    a.comprimento = comprimentoDaRota(a.rota);
+    a.estado = 'voltando';
+    a.alvo = null;
+    a.fazendo = 'recolhendo o fio, de volta à estação';
+    return;
+  }
   const casa = m.nos.get(a.casa);
   if (!casa) {
     a.estado = 'casa';
     a.espera = 1.5;
     return;
   }
-  a.rota = curvaAmostrada({ x: a.x, y: a.y }, postoDaAranha(casa, a.mestre), `${a.id}:volta${a.volta}`);
+  a.rota = curvaAmostrada({ x: a.x, y: a.y }, postoDaAranha(casa, a.mestre || !!a.caso), `${a.id}:volta${a.volta}`);
   a.andado = 0;
   a.comprimento = comprimentoDaRota(a.rota);
   a.estado = 'voltando';
   a.alvo = null;
-  a.fazendo = a.mestre ? 'voltando à estação' : 'voltando ao posto';
+  a.fazendo = a.mestre || a.caso ? 'voltando à estação' : 'voltando ao posto';
 }
 
 const NOME_DO_ESTADO: Record<string, string> = { running: 'em execução', review: 'em revisão', blocked: 'bloqueada', ready: 'pronta', backlog: 'na fila' };
@@ -271,17 +345,12 @@ const NOME_DO_ESTADO: Record<string, string> = { running: 'em execução', revie
 function proximoDestino(a: Aranha, m: Mundo, d: DadosDasAranhas) {
   const volta = a.volta++;
   if (a.mestre) {
-    // 1) alvo dos casos abertos, 2) nós presos, 3) quem mais erra
-    const abertos = (d.casos ?? []).filter((c) => c.estado !== 'resolvido');
-    const slugs = abertos.map((c) => (c.alvo ?? '').split(':')[0]!).filter(Boolean);
-    const presos = [...m.nos.values()].filter((n) => n.saude === 'preso').map((n) => n.slug);
-    const erram = (d.logs?.agentes ?? []).filter((x) => x.eventos.erro + x.execucoes.erro > 0).sort((x, y) => y.eventos.erro + y.execucoes.erro - (x.eventos.erro + x.execucoes.erro)).map((x) => x.slug);
-    const fila = [...slugs, ...presos, ...erram].filter((s) => [...m.nos.values()].some((n) => n.slug === s));
-    const motivo = (s: string) => (slugs.includes(s) ? 'caso aberto' : presos.includes(s) ? 'nó preso' : 'erros nos logs');
+    // 1) alvo dos casos abertos, 2) nós presos, 3) quem mais erra (módulo comum: a mesma fila da galáxia)
+    const fila = filaDoMestre(d.casos, m.nos.values(), d.logs);
     if (fila.length) {
-      const slug = fila[volta % fila.length]!;
+      const { slug, motivo } = fila[volta % fila.length]!;
       const no = [...m.nos.values()].find((n) => n.slug === slug)!;
-      irPara(a, m, { x: no.x, y: no.y - no.rm * 1.8 }, null, { tipo: 'no', id: no.id }, `indo a ${no.nome} (${motivo(slug)})`, `${a.id}:${a.volta}`);
+      irPara(a, m, { x: no.x, y: no.y - no.rm * 1.8 }, null, { tipo: 'no', id: no.id }, `indo a ${no.nome} (${motivo})`, `${a.id}:${a.volta}`);
       return;
     }
     const bloq = [...m.clusters.values()].filter((c) => c.tipo === 'projeto' && c.bloqueadas > 0);
@@ -296,6 +365,20 @@ function proximoDestino(a: Aranha, m: Mundo, d: DadosDasAranhas) {
       irPara(a, m, { x: no.x, y: no.y - no.rm * 1.8 }, null, { tipo: 'no', id: no.id }, `ronda em ${no.nome}`, `${a.id}:${a.volta}`);
       a.estado = 'ronda';
     } else a.espera = 3;
+    return;
+  }
+  if (a.caso) {
+    // aranha de caso: vai ao alvo do caso e fica lá enquanto ele estiver aberto; caso fechado, fica na estação
+    if (a.encerrada) {
+      a.espera = Infinity;
+      return;
+    }
+    const alvo = a.caso.alvo;
+    const no = alvo.tipo === 'agente' ? [...m.nos.values()].find((n) => n.slug === alvo.slug) : undefined;
+    const cl = alvo.tipo === 'projeto' ? [...m.clusters.values()].find((x) => x.slug === alvo.slug) : undefined;
+    if (no) irPara(a, m, { x: no.x + no.rm * 1.4, y: no.y - no.rm * 1.4 }, null, { tipo: 'no', id: no.id }, `indo a ${no.nome} (${a.caso.check})`, a.id);
+    else if (cl) irPara(a, m, { x: cl.x, y: cl.y }, null, { tipo: 'cluster', id: cl.id }, `indo a ${cl.nome} (${a.caso.check})`, a.id);
+    else a.espera = 4;
     return;
   }
   const tarefas = tarefasDoAgente(m, a.slug);
@@ -334,6 +417,7 @@ export interface Faisca {
 /** Um passo da simulação de uma aranha (`dt` em segundos). Devolve faíscas novas quando ela solda. */
 export function passoDaAranha(a: Aranha, m: Mundo, d: DadosDasAranhas, dt: number): Faisca[] {
   const novas: Faisca[] = [];
+  if (a.radio) a.radio = Math.max(0, a.radio - dt);
   const velocidade = (a.mestre ? 120 : 62 + Math.min(60, a.atividade * 0.6)) * (a.saude === 'preso' ? 0.4 : 1);
   if (a.estado === 'indo' || a.estado === 'voltando' || a.estado === 'ronda') {
     a.andado += velocidade * dt;
@@ -348,7 +432,7 @@ export function passoDaAranha(a: Aranha, m: Mundo, d: DadosDasAranhas, dt: numbe
       if (a.estado === 'voltando') {
         a.estado = 'casa';
         a.espera = (a.mestre ? 0.8 : 1.2) + (hashNum(a.id) % 10) / 10;
-        a.fazendo = a.mestre ? 'na estação' : 'no posto';
+        a.fazendo = a.mestre || a.caso ? 'na estação' : 'no posto';
       } else if (a.estado === 'ronda') {
         a.estado = 'trabalhando';
         a.espera = 2.5;
@@ -356,15 +440,16 @@ export function passoDaAranha(a: Aranha, m: Mundo, d: DadosDasAranhas, dt: numbe
       } else {
         a.estado = 'trabalhando';
         const t = a.alvo?.tipo === 'tarefa' ? m.tarefas.get(a.alvo.id) : null;
-        a.espera = a.motivo ? 6 : t ? (t.status === 'running' ? 7 + (100 - t.progresso) / 14 : 3) : a.mestre ? 5 : 3;
+        a.espera = a.caso ? Infinity : a.motivo ? 6 : t ? (t.status === 'running' ? 7 + (100 - t.progresso) / 14 : 3) : a.mestre ? 5 : 3;
         a.obra = pontoDoAlvoNoMundo(m, a.alvo);
+        if (a.caso && a.acao) a.fazendo = `${VERBO_DA_ACAO[a.acao]}: ${curto(a.caso.detalhe || a.caso.check, 60)}`;
         a.fazendo = t ? (t.status === 'running' ? `trabalhando em "${curto(t.titulo, 44)}" (${t.progresso}%)` : `conferindo "${curto(t.titulo, 44)}"`) : a.mestre ? 'consertando o fio' : 'trabalhando';
       }
     }
   } else if (a.estado === 'trabalhando') {
     a.espera -= dt;
     a.fase += dt * 3;
-    const solda = a.mestre || (a.alvo?.tipo === 'tarefa' && m.tarefas.get(a.alvo.id)?.status === 'running');
+    const solda = a.mestre || a.acao === 'soldar' || (a.alvo?.tipo === 'tarefa' && m.tarefas.get(a.alvo.id)?.status === 'running');
     if ((solda || a.motivo) && Math.random() < dt * 22) {
       const ang = Math.random() * Math.PI * 2;
       const v = 30 + Math.random() * 70;

@@ -1,0 +1,222 @@
+/* As aranhas do Spider na galáxia (AranhasDaGalaxia.tsx). Prata-aço frio do Spider (#aeb9ca, fio #eaf3ff); a cor da ação
+   (inspecionar azul-gelo, soldar âmbar, tecer branco-fio, capturar vermelho) só na luz, no núcleo e no gesto. */
+.camada {
+  transition: opacity 0.4s ease;
+}
+.apagada {
+  opacity: 0.25;
+}
+
+/* o fio de teia: vetor, largura fixa na tela (non-scaling-stroke), nítido em qualquer zoom */
+.fio,
+.fioDaRonda {
+  fill: none;
+  stroke: #eaf3ff;
+  stroke-width: 1.1px;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.fioBrilho {
+  fill: none;
+  stroke: rgba(174, 185, 202, 0.28);
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+.daCaso[data-gravidade='alerta'] .fio {
+  stroke: #fca5a5;
+}
+.daCaso[data-fase='subindo'] .fio {
+  opacity: 0.55;
+}
+.fioDaRonda {
+  stroke-dasharray: 3 4;
+  opacity: 0.55;
+}
+.radio {
+  fill: #fff;
+  filter: drop-shadow(0 0 3px #eaf3ff);
+}
+
+.daCaso,
+.ronda {
+  cursor: pointer;
+}
+.daCaso:focus-visible {
+  outline: none;
+}
+.daCaso:focus-visible .fio {
+  stroke-width: 2.2px;
+}
+
+/* a aranha */
+.perna {
+  stroke-width: 0.075;
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.pernas[data-pose='andando'] .perna {
+  animation: passo 0.42s ease-in-out infinite alternate;
+  animation-delay: calc((var(--i) + (var(--s) + 1) * 0.5) * -0.105s);
+}
+.pernas[data-pose='tecendo-em-casa'] .perna {
+  animation: passo 2.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.6s);
+}
+.pernas:is([data-pose='soldar'], [data-pose='tecer']) .perna {
+  animation: passo 0.9s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.22s);
+}
+.pernas:is([data-pose='inspecionar'], [data-pose='capturar']) .perna {
+  animation: passo 1.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.4s);
+}
+@keyframes passo {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+.abdomen {
+  fill: #5d6777;
+  stroke: #d7e0ec;
+  stroke-width: 0.04;
+}
+.torax {
+  fill: #8893a5;
+  stroke: #eaf3ff;
+  stroke-width: 0.04;
+}
+.nucleo {
+  filter: drop-shadow(0 0 0.12px currentColor);
+  animation: nucleo 1.8s ease-in-out infinite;
+}
+@keyframes nucleo {
+  50% {
+    opacity: 0.45;
+  }
+}
+.pontoDeLonge {
+  fill: var(--cor);
+  stroke: #eaf3ff;
+  stroke-width: 0.8px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* a ação no corpo */
+.luz {
+  fill: var(--cor);
+  opacity: 0.16;
+  animation: luz 2.4s ease-in-out infinite;
+}
+@keyframes luz {
+  50% {
+    opacity: 0.3;
+  }
+}
+.varredura {
+  fill: none;
+  stroke: var(--cor);
+  stroke-width: 1.4px;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 0.32 0.68;
+  animation: gira 2.2s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.contra {
+  animation-direction: reverse;
+  animation-duration: 3.4s;
+  opacity: 0.6;
+}
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.teia line,
+.espiral,
+.casulo ellipse {
+  fill: none;
+  stroke: #eaf3ff;
+  stroke-width: 0.9px;
+  opacity: 0.75;
+}
+.espiral {
+  stroke-dasharray: 1 1;
+  animation: tece 4s linear infinite;
+}
+@keyframes tece {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.erro {
+  fill: #f87171;
+  filter: drop-shadow(0 0 2px #f87171);
+}
+.casulo {
+  animation: aperta 1.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes aperta {
+  50% {
+    transform: scale(0.8);
+  }
+}
+.arco {
+  fill: #fff7e0;
+  filter: drop-shadow(0 0 3px #ffcf70);
+  animation: nucleo 0.18s steps(2) infinite;
+}
+.faisca {
+  fill: #ffcf70;
+  animation: faisca 0.9s ease-out infinite;
+  animation-delay: var(--t);
+}
+@keyframes faisca {
+  from {
+    transform: rotate(var(--a)) translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateX(var(--d));
+    opacity: 0;
+  }
+}
+
+/* a teia da estação de perto */
+.teiaDaEstacao line,
+.teiaDaEstacao circle:not(.casoNaTeia) {
+  fill: none;
+  stroke: rgba(234, 243, 255, 0.35);
+  stroke-width: 0.8px;
+}
+.casoNaTeia {
+  fill: #a5d6ff;
+  filter: drop-shadow(0 0 2px currentColor);
+}
+.casoNaTeia[data-gravidade='alerta'] {
+  fill: #f87171;
+}
+.casoNaTeia[data-gravidade='info'] {
+  fill: #eaf3ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perna,
+  .nucleo,
+  .luz,
+  .varredura,
+  .espiral,
+  .casulo,
+  .arco,
+  .faisca {
+    animation: none;
+  }
+}
