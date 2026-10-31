@@ -32,7 +32,7 @@ function Rotulo({ n, secao, dim, sub }: { n: string; secao: string; dim?: string
   );
 }
 
-/** O banner da página (peça do ChatGPT feita pelos Workers): só aparece quando o arquivo existe. */
+/** O banner da página (peça feita pelos Workers): só aparece quando o arquivo existe. */
 function usarBanner(): string | null {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
