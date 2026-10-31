@@ -1,0 +1,30 @@
+# `scripts/eficiencia/` — código no lugar de IA
+
+Programas sem dependência (Node 20+) que respondem em segundos, sem chamar modelo, o que antes pedia uma conversa do Vega. Método e números: `processo/05_METODO_DE_EFICIENCIA.md`. Execução: `docs/diario/execucoes/MET-metodo-eficiencia--MD_EXECUCAO.md`.
+
+| Arquivo | Para quê |
+|---|---|
+| `lib.mjs` | credenciais (`A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`: ambiente ou `~/.a2a/env`), chamada RPC ao schema `painel` e formatação em Markdown |
+| `relatorio-de-custo.mjs` | custo e cache por dia, modelo, tipo de conversa e conversa fria (`painel.eficiencia_relatorio`). `--dias 7 [--json] [--saida arquivo.md]` |
+| `varredura-de-saude.mjs` | achados de saúde sem IA (`painel.saude_varredura`): comando parado, agente preso, rotina travada ou atrasada, cache frio, custo do dia, memória sem embedding. `--consertar` aplica só os consertos por código (`painel.saude_consertar`), `--gravar` guarda em `painel.saude_checks`, `--quieto` só escreve se houver problema. Saída 0 limpo, 1 aviso, 2 alerta |
+| `test/lib.test.mjs` | testes (`node --test scripts/eficiencia/test/lib.test.mjs`), sem rede |
+
+## Peças de banco e de API que estes scripts usam
+- Migration `supabase/migrations/20261030300000_painel_metodo_de_eficiencia.sql`: `drive_arquivos`, `saude_checks`, `rotina_precheck`, `drive_indexar`, `drive_mudancas`, `eficiencia_relatorio`, `saude_varredura`, `saude_registrar`, `saude_consertar`. Teste: `bash supabase/tests/run_local.sh` (inclui `tests/eficiencia.sql`).
+- O **sensor do Drive** é da `painel-api` (`services/painel-api/src/sensor.rs`): antes da rotina `clientes-diario` ele lista de graça as pastas dos clientes e grava o índice; a rotina só abre conversa se o índice mostrar arquivo novo (ou a cada 3 dias, no mínimo).
+- O agente do Vega passou a gravar `tool_names` em `llm_usage` (o que cada chamada pediu).
+
+## Agendar (nenhum agente de IA precisa decidir isto)
+Na máquina do Grok (Debian), por exemplo, `crontab -e` (Brasília = UTC−3):
+```
+# varredura a cada 15 min; só escreve se houver problema; conserta o que é por código
+*/15 * * * * cd ~/sintetica && node scripts/eficiencia/varredura-de-saude.mjs --consertar --gravar --quieto >> ~/.a2a/varredura.log 2>&1
+# relatório de custo todo dia às 07:00 (10:00 UTC)
+0 10 * * * cd ~/sintetica && node scripts/eficiencia/relatorio-de-custo.mjs --dias 7 --saida ~/.a2a/custo-ultimos-7-dias.md
+```
+No Windows: Agendador de Tarefas, ação `node` com o argumento `scripts\eficiencia\varredura-de-saude.mjs --consertar --gravar --quieto`, repetindo a cada 15 minutos, pasta inicial na raiz do repositório.
+
+Quando a varredura sai com 1 ou 2, quem chama IA é o Spider (`agentes/spider/`), e só para o achado que o código não conserta.
+
+## Conexões
+Banco: `docs/integracoes/supabase-guia-de-uso.md`. Cofre e credenciais: `docs/integracoes/manual-de-bordo.md` §5. Spider: `docs/integracoes/spider.md`.

@@ -34,6 +34,7 @@ Tudo o que você instala ou religa fica registrado no Supabase.
 1. Atualizações: npm de cada CLI global, extensões, MCPs, plugins, a2a CLI (git pull e npm link), gh, vercel, supabase, flyctl, claude, agy e Cursor. Use só fonte oficial. Se uma atualização quebrar algo, volte à versão anterior e registre.
 2. Logins: leia ~/.grok-machine/LOGINS.md e confira cada um com o comando da lista (gh auth status, vercel whoami, supabase projects list, claude /status, a2a projeto listar, curl na API do Cursor…). Religue o que caiu. Se o login exigir o corpo do Gabriel (2FA, senha, consentimento novo), não espere: avise na hora, em mensagem própria, com o serviço e o passo exato.
 3. Registre: a2a registro gravar logins-do-grok --chave <serviço>-<conta> --dados '{"estado":"ok","conferido_em":"<ISO>"}', e a2a evento --type note --summary "Check-up diário: N ok, M religados, K precisam do Gabriel".
+4. Programas agendados (método de eficiência, `processo/05_METODO_DE_EFICIENCIA.md`): confira com `crontab -l` que a varredura de saúde (a cada 15 min) e o relatório de custo (diário) de `scripts/eficiencia/README.md` estão ligados; se não estiverem, instale as linhas de lá. Quando a varredura sair com aviso ou alerta, trate o achado ou passe ao Spider.
 
 === QUANDO CHEGA PEDIDO (a2a comandos; intent=machine_job) ===
 Os campos são O QUE PREPARAR, LOGINS A CONFERIR OU RELIGAR, CHAVES OU LOGINS NOVOS, PARA QUÊ, REGISTRAR e RESPONDER.

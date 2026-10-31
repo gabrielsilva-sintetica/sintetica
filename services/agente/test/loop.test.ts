@@ -60,6 +60,7 @@ describe("conversa simples", () => {
     assert.equal(u.ceiling_usd, 1);
     assert.equal(c.painel.estado.usos.length, 1);
     assert.equal((c.painel.estado.usos[0] as { purpose: string }).purpose, "chat");
+    assert.deepEqual((c.painel.estado.usos[0] as { tool_names: string[] }).tool_names, []); // MET: grava as ferramentas chamadas
     const req = c.painel.estado.requisicoes.find((r) => r.caminho === "/v1/interno/usage")!;
     assert.match(req.idempotencyKey ?? "", /^usage:msg_falsa_/);
     assert.equal(req.sessao, "sessao-1");

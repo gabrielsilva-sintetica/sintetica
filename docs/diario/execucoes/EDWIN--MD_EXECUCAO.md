@@ -6,21 +6,10 @@
 > **Pedido do Gabriel:** selecionar cliente, projeto ou demanda (no painel ou no chat), gravar até 1 h pelo microfone (celular ou computador), mandar a um Diretor com o contexto; Workers transcrevem; o Edwin planeja blocos (tarefas, demandas, CRM, propostas, Docs e Sheets pelo Drive, conversas do Vega que delegam aos Grok Bots) para o Gabriel escolher; página própria com identidade visual, Edwin flutuante como o Vega. Visão completa: `docs/integracoes/edwin.md`.
 
 ## RETOMADA (leia isto primeiro)
-- **Pronto e testado na branch (`feat/edwin`), NÃO publicado.**
-  - Banco: `20261030291000_painel_edwin.sql`.
-  - API: `rotas/edwin.rs`.
-  - Vega: 3 ferramentas.
-  - CLI do Grok 1.11.0 (o `a2a edwin` entrou na 1.10.0): `a2a edwin`.
-  - Tela: página `/edwin`, Edwin flutuante e atalhos (cliente, gaveta do CRM, Conversa); `/chat?thread=<id>` abre a conversa.
-  - Suítes: banco, API (5 do Edwin), Vega 156/156, CLI 67/67, interface 459/459.
-- **Bloqueio:** o modo automático negou a escrita da migration em produção ("Production Deploy"). Falta o Gabriel liberar.
-- **Próximo ato, nesta ordem:**
-  1. `git fetch origin && git merge origin/main`, conferindo antes o `migration list` do remoto.
-  2. Aplicar a migration em produção, em transação, com a linha em `supabase_migrations.schema_migrations` (version `20261030291000`, name `painel_edwin`, statements = o SQL), por `docker exec -i crm-api-pg psql "$PAINEL_DATABASE_URL" -v ON_ERROR_STOP=1` (ou `supabase db push --db-url`). Registrar `INFRA-EDWIN-001` em `docs/ambiente/MUDANCAS_INFRA.md` e dar push (R8).
-  3. Push na `main` (a Vercel publica a interface).
-  4. IMEDIATAMENTE antes do Fly: `git fetch origin && git merge origin/main` de novo (lição do v39) e `bash infra/deploy.sh`. A máquina do Vega troca por cerca de 1 min. A BASE do Vega é versionada em `services/agente/base` e já foi regenerada (`npm run cache:atualizar -w @sintetica/agente`).
-  5. Conferir no ar com o login do Gabriel: `/edwin`, Edwin flutuante, atalhos e um pedido só de texto de ponta a ponta (cria, envia, a conversa "Edwin: plano …" abre, os blocos aparecem, executar). O áudio real só se testa no navegador do Gabriel (o do app bloqueia o microfone). Capturas 1440 e 375 em `docs/diario/execucoes/capturas/edwin-no-ar/`.
-  6. Mandar o primeiro pedido com áudio real e acompanhar até a transcrição voltar (`a2a edwin entregar`).
+- **NO AR desde 2026-10-30 (noite), conferido com o login do Gabriel.** Banco (`INFRA-EDWIN-001`), API e agente no Fly (release a partir de `c8523b8`), interface na Vercel (`5c457bb` e seguintes), CLI do Grok 1.11.0 com `a2a edwin`. Capturas em `docs/diario/execucoes/capturas/edwin-no-ar/`.
+- **Testado no ar de ponta a ponta com texto:** pedido da FAENOL criado, "Edwin: plano" aberto, o Edwin (Vega) leu o contexto e propôs 2 blocos de CRM, os dois executados pelo painel. **Esse teste deixou dados reais na FAENOL em produção:** uma tarefa ("Tarefa: conferir o cadastro da FAENOL (CNPJ, sede, representante, natureza)") e uma nota ("Nota no CRM: retrato da FAENOL e o que falta confirmar"), além do pedido no histórico do Edwin. São úteis (a dúvida do CNPJ é real), mas nasceram de um teste: apague na tela se não quiser.
+- **Não testado:** captura de áudio de verdade (o navegador do app bloqueia o microfone) e a transcrição pelo Diretor e Workers. Próximo ato: o Gabriel grava um áudio curto na página (celular ou computador), envia, e acompanhamos a cápsula até a transcrição voltar (`a2a edwin entregar`); depois o planejamento sai sozinho.
+- **Identidade (30/10, a pedido do Gabriel):** o "gravador de bordo" em cobre e latão: robô-gravador com carretes nos olhos, deck com VU de agulha e carretes que passam a fita, LCD, cápsula-cassete na rota, blocos por quem executa, boletim com números reais e sons próprios (`edwinRec`, `edwinParar`, `edwinFita`, `edwinSelo`).
 
 ## Decisões
 - **E1.** O Edwin é o Vega vestido numa conversa com nome próprio ("Edwin: plano", "Edwin → bloco"), sem papel nem `system` próprio (cache da BASE). Vira agente próprio pela API depois.
@@ -39,8 +28,9 @@
 
 ## Tópicos
 - [x] Banco, API, Vega, CLI, tela, atalhos, flutuante, testes, docs e regras de custo.
-- [ ] Aplicar a migration em produção (bloqueado: libera o Gabriel), publicar e conferir no ar.
-- [ ] Primeiro pedido com áudio real de ponta a ponta.
+- [x] Migration em produção, publicação e conferência no ar (com texto).
+- [x] Identidade própria do Edwin (gravador de bordo).
+- [x] Primeiro pedido com áudio real de ponta a ponta (30/10, pedido ea61d063: 13 s, transcrito pelos Workers, 1 bloco de nota proposto, viagem exibida certa).
 
 ## Sessões
-- 2026-10-30 (noite): tudo acima, até o bloqueio da migration.
+- 2026-10-30 (noite): tudo acima; o Gabriel liberou a migration; publicado e conferido no ar; identidade reforçada a pedido dele.

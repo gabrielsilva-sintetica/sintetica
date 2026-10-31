@@ -1,6 +1,6 @@
 {
-  "sha256": "212c41e552e96055c3398b76b4ce95b035f263bf85963bde2be8ab82afa83b34",
-  "caracteres": 381730,
+  "sha256": "81276e560157ad92b8063a44adca9760159e6fb332ee3137c76453f1be4c336f",
+  "caracteres": 386045,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -72,11 +72,11 @@
     },
     {
       "caminho": "CLAUDE.md",
-      "sha256": "8382abbc4a7150cfde10dcce7563cc80d43e163e4b7b7b11b93186d52d96c9f8"
+      "sha256": "f8a6fed17da509cfeb3a383e02cc8e4f18f0e01d8310cfe04b12bb3548b7d609"
     },
     {
       "caminho": "processo/00_INDICE.md",
-      "sha256": "9eb874c17c94b31a3045c08a5870c2dd76cf7df278dca389ce0557cf8a4a89c0"
+      "sha256": "3f8d317d200ae54abf6c1b518e3ce98c5850b0848c0cb59de5b4d541be9b5ba2"
     },
     {
       "caminho": "processo/01_REGRAS_DE_EXECUCAO.md",
@@ -124,7 +124,7 @@
     },
     {
       "caminho": "docs/integracoes/README.md",
-      "sha256": "a7fa9454e362ac1ca99f692f9bfcef3ba2ef546d5ec1fd81f214162e67239a29"
+      "sha256": "80034e04befb94c830567d6c4010f2d00db5e82a864741ecf8910b9ec74edd8e"
     },
     {
       "caminho": "docs/integracoes/painel-api.md",
@@ -155,8 +155,12 @@
       "sha256": "c3f4a177682659c5cebcdb895fcd31b30eba98eb982fa40989e6f629046abe9b"
     },
     {
+      "caminho": "services/agente/instrucoes/METODO_DE_EFICIENCIA.md",
+      "sha256": "3633ed46d1ebdf4f77e8af2127c9b32756304e116b32d042eb04e0332f1602a2"
+    },
+    {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
-      "sha256": "9c8c4bfc6ac9c1d2418a88d9a303f0095316bf69f8e062bfb0946f7227eafae4"
+      "sha256": "d331f6985559d979f8e75563d5ae0a17e6080eb1024902a8200980193310aff1"
     }
   ]
 }
