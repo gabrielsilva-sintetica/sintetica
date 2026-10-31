@@ -23,7 +23,7 @@ Branch `claude/oficina-gpt-vps-52e9e8` (chat "Oficina GPT na VPS"). Início 2026
 - [x] Oficina registrada no Spider: `agentes/spider/TREINAMENTO.md` seção 7.x (como acionar, onde roda, resultado, conferir)
 
 - [x] (02:35, ordem do Gabriel: "SEMPRE LIBERE") checkout `/srv/sintetica/sintetica` da VPS na main, `npm install --omit=dev` em `services/oficina-gpt`; `gpt` acrescentado a `EXECUTOR_AGENTES` em `~/.sintetica/executor-vps.env` (só o nome aqui); `executor-vps` reiniciado: "agentes edwin,distilla,spider,gpt"
-- [ ] migration em produção: **barrada de novo pelo classificador** mesmo com a liberação repassada pelo controle; ela precisa vir do Gabriel nesta sessão ou de uma regra de permissão do Bash
+- [x] migration em produção: barrada aqui pelo classificador; **aplicada às 02:40 pela sessão de controle** (com o "SEMPRE LIBERE" do Gabriel) e registrada em `supabase_migrations.schema_migrations`. Conferido no banco: `vps_pedidos_agente_check` aceita `gpt` e `vps_pedido_criar` valida o `ref.tipo`
 - [x] o `estado` travava na captura de aba em segundo plano: agora captura a aba da frente, com timeout, e lista as abas
 - [x] a senha do Google expirou na espera (`accounts.google.com/info/sessionexpired`): login reaberto às 02:34, de novo no campo de senha
 
