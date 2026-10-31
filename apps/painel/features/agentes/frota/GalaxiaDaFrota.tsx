@@ -473,9 +473,7 @@ function SedeDaSintetica({
         return (
           <g key={sv.id}>
             <g className={`${estilos.alvo} ${estilos.servico}`} data-corpo={`servico:${sv.id}`} data-id={`servico:${sv.id}`} tabIndex={0} aria-label={`${sv.nome}: ${sv.papel}`}>
-              <title>{`${sv.nome} · ${sv.papel}${estado ? `
-Conexão ${estado.status}${estado.latenciaMs != null ? ` · ${estado.latenciaMs} ms na última verificação` : ''}` : '
-Sem conexão verificada: porta fechada, sem nave'}`}</title>
+              <title>{`${sv.nome} · ${sv.papel}\n${estado ? `Conexão ${estado.status}${estado.latenciaMs != null ? ` · ${estado.latenciaMs} ms na última verificação` : ''}` : 'Sem conexão verificada: porta fechada, sem nave'}`}</title>
               <AreaDeToque minimo={TAMANHO_DO_SERVICO / 2} />
               <PecaNoSvg id={sv.peca} x={sx - lado / 2} y={sy - lado / 2} largura={lado} className={estilos.sprite} parada />
               <Rotulo x={sx} y={sy + TAMANHO_DO_SERVICO / 2} gap={13} className={estilos.nomeDaLua}>
