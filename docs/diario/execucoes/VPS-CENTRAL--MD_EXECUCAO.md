@@ -62,3 +62,8 @@ Feito até aqui (2026-10-30):
 - https://sintetica-painel-olive.vercel.app: galáxia (frota ao vivo), Carteira (5 clientes) e Central de Comando (US$ 32,31 no dia, 31/65 agentes conectados) carregaram com dados reais, "Ao vivo" aceso.
 - painel-api da VPS: 0 erros em 10 min; conexões chegando pelo HTTPS da VPS.
 - Não testado: envio de mensagem no chat do Vega (gasta API) e demais telas.
+
+## Atualização 2026-10-30 (23h15)
+- Sessões abertas: fila painel->VPS (`local_5865cf4c-fd98-4bcd-b359-ce6a6fd91f5b`, branch fila-vps-executor) e Spider auditor (`local_2909b024-cae6-4f51-8ed1-729ed7a26203`, branch spider-auditor-vps).
+- Timers de eficiência sem IA na VPS (varredura 15 min, custo 07:00, memória 04:00) e comando `vps`. Achado da varredura: custo do dia US$ 32,35 vs média US$ 2,31, 22 chamadas frias em 24 h (US$ 22,44).
+- BLOQUEADO: instalar Antigravity (`agy`): classificador negou o instalador oficial (código externo). Passo do Gabriel ou liberação.

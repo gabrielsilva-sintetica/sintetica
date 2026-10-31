@@ -20,7 +20,13 @@ Regra: este arquivo diz QUEM, ONDE e COMO. Nunca o valor de senha, token ou chav
 | `spider.service` (sistema) | aplicação do Spider (`services/spider`), env em `/etc/spider/spider.env` (600) |
 | `diretor-vps` | Claude Code sempre ligado em tmux `diretor`, pasta `/srv/sintetica/sintetica`, modo automático. Entrar: `ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43 -t tmux attach -t diretor` |
 | `atualizar-repos.timer` | `git pull --ff-only` dos dois repositórios a cada 10 min |
+| `varredura-saude.timer` | a cada 15 min: `scripts/eficiencia/varredura-de-saude.mjs --gravar --quieto` (sem IA; código de saída 1 e 2 são avisos, não falha). Log em `~/.a2a/varredura.log` |
+| `relatorio-custo.timer` | 07:00: `relatorio-de-custo.mjs --dias 7` para `~/.a2a/custo-ultimos-7-dias.md` |
+| `memoria-indexar.timer` | 04:00: `npm run memoria:indexar` do agente (embeddings) |
 | `backup-drive.timer` | 03:00 Brasília: repositórios para `vps-backup/` no Drive (rclone, remote `sintetica-drive`) |
+
+## Comando `vps`
+`~sintetica/bin/vps`: `status` (máquina, serviços, painel, Claude, timers, falhas), `logs <unidade>`, `reiniciar <unidade>`, `claude` (entra no tmux do Diretor), `custo`, `timers`. Env das rotinas sem IA: `~sintetica/.a2a/env` (600).
 
 ## Repositórios e Claude
 - `/srv/sintetica/sintetica` e `/srv/sintetica/aprendizado-frontend`, com chaves de deploy (escrita) cadastradas em cada repositório (`vps-sintetica`, `vps-sintetica-front`).
@@ -37,3 +43,6 @@ Regra: este arquivo diz QUEM, ONDE e COMO. Nunca o valor de senha, token ou chav
 - Atualizar a API: `cd /srv/sintetica/sintetica && git pull && cargo build --release -p painel-api && systemctl --user restart painel-api`.
 - Logs: `journalctl --user -u painel-api -f`.
 - Registrar no painel toda execução que sair da API para a VPS (llm_usage), para o custo continuar visível.
+
+## Antigravity (pendente)
+CLI `agy` (instalador oficial em https://antigravity.google/cli, instala em `~/.local/bin`, checksum SHA512). O modo automático negou rodar o instalador (código externo). Instalar e entrar com a conta Google do Gabriel (silva.gab.music539@gmail.com) é passo dele, uma vez; depois integrar como Worker da frota.
