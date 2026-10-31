@@ -39,8 +39,8 @@ No painel: `dentroDoApp()` em `apps/painel/lib/app/android.ts` (objeto ou user a
               "android": { "versaoMinima": null, "instalador": null, "notas": null } },
     "cabecalhos": { "app": "X-Sintetica-App", "formato": "<plataforma>/<versao>" } }
   ```
-  O app lê isto na partida (Windows: 10 s depois de abrir, em `conferirVersaoMinima`); abaixo de `versaoMinima` registra e procura atualização na hora, sem esperar o relógio de 4 h. Sem rede, segue com a versão que tem. **Android:** preencher `apps.android` em `distribuicao.ts` quando o APK existir (é o que liga o botão de download).
-- **Atualização do casco:** Windows por `electron-updater` (feed `latest.yml` nas releases do repositório público `gabrielsilva-sintetica/painel-a2a-desktop`). Android: a decidir pelo chat do Android (APK por link no mesmo padrão, com checagem de `versaoMinima`).
+  O app lê isto na partida (Windows: 10 s depois de abrir, em `conferirVersaoMinima`; Android: em `Atualizador.verificar`); abaixo de `versaoMinima` registra e procura atualização na hora, sem esperar o relógio. Sem rede, segue com a versão que tem. **Android:** `apps.android` preenchido (APK em `/painel/app/sintetica-painel.apk`, dados em `/painel/app/android.json`, mínima `1.0.0`).
+- **Atualização do casco:** Windows por `electron-updater` (feed `latest.yml` nas releases do repositório público `gabrielsilva-sintetica/painel-a2a-desktop`). Android: o próprio app baixa o APK publicado pela VPS (`/painel/app/android.json`: build e sha256) e instala pelo `PackageInstaller`, com checagem de `versaoMinima` (detalhes em `app-android.md` §5).
 - **Atualização das telas:** nenhuma; chegam sozinhas pela Vercel (o service worker `sw.js` só guarda casco estático).
 
 ## 4. Deep links
@@ -53,7 +53,7 @@ Esquema `sintetica://` (Windows registra em HKCU na primeira abertura; Android: 
 `<slug>`: letras, números, `.`, `_`, `~`, `-` (até 120). Link inválido é ignorado e registrado. Com o app aberto, o link leva a janela existente (instância única). Implementação de referência: `apps/desktop/src/lib/links.js` (testada). Se ainda não há sessão, o painel manda ao login e depois à entrada (o destino do link se perde: limitação atual do painel, não do app).
 
 ## 5. Botão de download no painel
-`components/pwa/PwaDoPainel.tsx`: em **computador com Windows** (user agent `Windows NT`, sem toque) o cartão "Instale o Painel A2A" vira **"Baixar para Windows"**, link direto ao instalador mais novo, com o aviso "O Windows pode pedir confirmação na primeira vez" (SmartScreen, instalador sem assinatura). Celular/tablet e demais sistemas: o PWA como antes. Quando o Android existir: em Android, "Baixar APK" com `DISTRIBUICAO.android.instalador`, e o PWA vira reserva.
+`components/pwa/PwaDoPainel.tsx`: em **computador com Windows** (user agent `Windows NT`, sem toque) o cartão "Instale o Painel A2A" vira **"Baixar para Windows"**, link direto ao instalador mais novo, com o aviso "O Windows pode pedir confirmação na primeira vez" (SmartScreen, instalador sem assinatura). Celular/tablet e demais sistemas: o PWA como antes. Em Android: "Baixar APK" com versão e tamanho lidos de `/painel/app/android.json` (o mesmo arquivo de `DISTRIBUICAO.android.instalador`), e o PWA vira reserva.
 
 ## 6. Publicar uma versão nova do casco
 1. Subir `version` em `apps/desktop/package.json` (Android: no projeto dele).

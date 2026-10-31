@@ -26,39 +26,66 @@ object Atualizador {
     private const val TAG = "SinteticaUpdate"
     private const val ESPERA_MS = 30 * 60 * 1000L
 
-    /** Chamado pelo worker (a cada 15 min) e ao abrir o app. Bloqueante: rode fora da thread principal. */
-    fun verificar(ctx: Context, forcar: Boolean = false) {
+    /**
+     * Chamado pelo worker (a cada 15 min), ao abrir o app e por `__SINTETICA_APP__.buscarAtualizacao()`. Bloqueante:
+     * rode fora da thread principal. Devolve o estado do contrato: sem-novidade, baixando (instalação pedida) ou erro.
+     * Abaixo da `versaoMinima` do /app-config.json procura na hora, sem esperar o intervalo (igual ao Windows).
+     */
+    fun verificar(ctx: Context, forcar: Boolean = false): String {
         val prefs = ctx.getSharedPreferences("atualizador", Context.MODE_PRIVATE)
         val agora = System.currentTimeMillis()
-        if (!forcar && agora - prefs.getLong("ultima", 0) < ESPERA_MS) return
+        if (!forcar && !abaixoDaMinima() && agora - prefs.getLong("ultima", 0) < ESPERA_MS) return "sem-novidade"
         prefs.edit().putLong("ultima", agora).apply()
 
         val info = runCatching { JSONObject(ler(BuildConfig.URL_DO_PAINEL + "/painel/app/android.json")) }
-            .onFailure { Log.w(TAG, "android.json: $it") }.getOrNull() ?: return
+            .onFailure { Log.w(TAG, "android.json: $it") }.getOrNull() ?: return "erro"
         val build = info.optInt("build", 0)
         Log.i(TAG, "publicado=$build instalado=${BuildConfig.VERSION_CODE}")
-        if (build <= BuildConfig.VERSION_CODE) return
+        if (build <= BuildConfig.VERSION_CODE) return "sem-novidade"
         val versao = info.optString("versao", "")
         val apk = info.optString("url")
         val sha = info.optString("sha256")
-        if (apk.isEmpty() || sha.isEmpty()) return
+        if (apk.isEmpty() || sha.isEmpty()) return "erro"
 
         if (!ctx.packageManager.canRequestPackageInstalls()) {
             avisar(ctx, versao, "Toque para permitir que o Painel A2A se atualize sozinho.",
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")))
-            return
+            return "baixando"
         }
         val arquivo = File(ctx.cacheDir, "atualizacao-$build.apk")
         if (!arquivo.exists() || sha256(arquivo) != sha) {
-            baixar(URL(URL(BuildConfig.URL_DO_PAINEL), apk), arquivo)
+            runCatching { baixar(URL(URL(BuildConfig.URL_DO_PAINEL), apk), arquivo) }
+                .onFailure { Log.w(TAG, "download: $it"); return "erro" }
             if (sha256(arquivo) != sha) {
                 Log.w(TAG, "sha256 diferente: ${sha256(arquivo)}")
                 arquivo.delete()
-                return
+                return "erro"
             }
         }
         Log.i(TAG, "instalando build $build")
         instalar(ctx, arquivo, versao)
+        return "baixando"
+    }
+
+    /** /app-config.json → apps.android.versaoMinima (contrato app-desktop-e-mobile §3). Sem rede: segue. */
+    private fun abaixoDaMinima(): Boolean {
+        val minima = runCatching {
+            JSONObject(ler(BuildConfig.URL_DO_PAINEL + "/app-config.json")).optJSONObject("apps")
+                ?.optJSONObject("android")?.optString("versaoMinima")
+        }.getOrNull()?.takeIf { it.isNotEmpty() && it != "null" } ?: return false
+        val abaixo = compararVersoes(BuildConfig.VERSION_NAME, minima) < 0
+        if (abaixo) Log.i(TAG, "versão abaixo da mínima: ${BuildConfig.VERSION_NAME} < $minima")
+        return abaixo
+    }
+
+    internal fun compararVersoes(a: String, b: String): Int {
+        val x = a.split('.').map { it.toIntOrNull() ?: 0 }
+        val y = b.split('.').map { it.toIntOrNull() ?: 0 }
+        for (i in 0 until maxOf(x.size, y.size)) {
+            val d = x.getOrElse(i) { 0 } - y.getOrElse(i) { 0 }
+            if (d != 0) return d
+        }
+        return 0
     }
 
     private fun instalar(ctx: Context, arquivo: File, versao: String) {
