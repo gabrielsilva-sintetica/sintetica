@@ -31,6 +31,12 @@ Início 31/10/2026. Chat "Galáxia viva 2: projetos dentro dos planetas" (`local
 - Antigravity (`agy`) na VPS está sem cota ("Individual quota reached", reinicia em ~149 h, medido às 20:30 UTC): 3 pedidos `front` falharam sem resposta (`addca7fa`, `2c9ec348`, `bcbcfd0d`; um deles também por branch repetida no worktree).
 - Mesmo pedido pelo Claude Code do roteador (`tipo: codigo`, pedido `9b861b7b`, 15 voltas, branch `vps/gvi-secoes-desenho-4`): `EstacoesDoPlaneta.tsx` e `secoes.module.css` com malha de quarteirões e avenidas na região, grelha na cidade, prédios no complexo, obra com fundações e guindastes, motivo por tipo e só a paleta da frota. Revisado: só os dois arquivos combinados; `tsc` limpo e 32 testes passando na VPS; tela em 1440 (K2CON) e 375 (IOCUS, sem rolagem lateral).
 
+## Rodada 4: busca e caminho até a seção (pedido do chat de acabamento)
+- [x] A busca da galáxia acha as seções (nome, tipo, forma e projeto: "admin" traz o Admin do IOCUS e o da Áurea; "parcerias" traz o Sistema de Parcerias). Escolher o resultado abre o painel da seção, como o clique, e a câmera voa até a base, sem o teto de zoom de planeta. O chão gira (900 s por volta, parado de perto), então a posição é a do planeta mais a da base girada pelo ângulo que o chão tem agora. Função `irAteSecao(projeto, corpo)` em `GalaxiaDaFrota.tsx`, reaproveitável pelo botão "Ir até aqui" da `motor-lod`. Tipo `secao` fora do minimapa e do foco da URL.
+- [x] VPS (worktree `~/build/gvip-secoes`): `tsc` limpo, 59 testes (novo teste da busca).
+- [x] Tela: 1440 (busca "admin" → Admin do IOCUS, região, painel aberto e câmera centrada; "parcerias" → Sistema de Parcerias como a cidadela central da K2CON, com arte própria) e 375 ("app e web" → App e WebApp, cidade, painel na gaveta, sem rolagem lateral).
+- Arte publicada no bucket até agora: 3 das 19 (k2con--sistema-de-parcerias, iocus--admin, iocus--site); as outras 16 seguem no desenho próprio até a fábrica terminar.
+
 ## Conferência na tela, rodada 1 (31/10, `next dev` na VPS por túnel, API do Fly já com as seções)
 - **1440:** IOCUS focado e aproximado mostra as 6 bases (Admin, App e WebApp, Backend, Site, Agente NFC, Admin no Android) e a lista "Seções do projeto" no painel; K2CON mostra o Sistema de Parcerias, Portal e API no lado do sol e as 4 frentes tracejadas no lado da noite.
 - **375:** a lista abre na gaveta, o detalhe de cada seção abre com o porquê; as 6 bases do IOCUS aparecem ao aproximar; sem rolagem lateral (largura 375).
