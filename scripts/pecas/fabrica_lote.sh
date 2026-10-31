@@ -7,5 +7,6 @@ PASTA="${FABRICA_PASTA:-$HOME/.sintetica/fabrica}"
 mkdir -p "$PASTA"
 for i in "$@"; do
   setsid nohup python3 -u scripts/pecas/fabrica.py tudo "$i" > "$PASTA/$i.log" 2>&1 < /dev/null &
+  sleep "${FABRICA_INTERVALO:-3}"  # espalha as consultas ao banco do começo de cada peça
 done
 echo "$# peças na linha; logs em $PASTA/<id>.log"

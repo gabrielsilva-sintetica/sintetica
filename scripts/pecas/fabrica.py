@@ -193,20 +193,31 @@ def pedir_gpt(titulo, prompt, arquivos=(), peca=None):
     return r['id']
 
 
-def esperar_gpt(ids, limite_min=240):
-    """Espera os pedidos (o executor da Oficina roda um por vez) e devolve {id: caminho da imagem | None}."""
-    fim, pendentes, prontos = time.time() + limite_min * 60, set(ids), {}
-    while pendentes and time.time() < fim:
+def esperar_gpt(ids, limite_min=360):
+    """Espera os pedidos (o executor da Oficina roda um por vez) e devolve {id: caminho da imagem | None}.
+    Olha a pasta de saída da Oficina e só pergunta ao banco quando ela aparece ou a cada 10 min (dezenas de peças
+    esperando juntas, perguntando a cada 20 s, derrubavam o Supabase por tempo esgotado)."""
+    fim_, pendentes, prontos, ultima = time.time() + limite_min * 60, set(ids), {}, 0.0
+    while pendentes and time.time() < fim_:
+        geral = time.time() - ultima > 600
         for i in list(pendentes):
-            p = rpc('vps_pedido_ver', {'id': i})
+            if not geral and not (SAIDAS_GPT / i / 'resposta.md').exists():
+                continue
+            try:
+                p = rpc('vps_pedido_ver', {'id': i})
+            except Exception as e:  # banco lento: tenta na próxima volta
+                print(f'  pedido {i[:8]}: banco não respondeu ({e})', flush=True)
+                continue
             if p['estado'] in ('feito', 'erro', 'cancelado'):
                 pendentes.discard(i)
                 # com anexo, a Oficina guarda também a imagem anexada (imagem-1): a gerada é sempre a última
                 imgs = sorted((SAIDAS_GPT / i).glob('imagem-*'), key=lambda x: int(x.stem.split('-')[-1])) if p['estado'] == 'feito' else []
                 prontos[i] = imgs[-1] if imgs else None
                 print(f"  pedido {i[:8]} {p['estado']} {imgs[-1].name if imgs else p.get('erro') or ''}", flush=True)
+        if geral:
+            ultima = time.time()
         if pendentes:
-            time.sleep(20)
+            time.sleep(30)
     return prontos | {i: None for i in pendentes}
 
 
@@ -482,14 +493,22 @@ def e_alfa(pid, modo=None):
         sil = (np.asarray(m) != 100) & regioes_validas(np.asarray(m) != 100)
         al, cor = borrar(sil.astype(np.float32) * 255, 1.2) / 255, a
     elif modo == 'misto':
-        # estação e nave: casco (grafite, lum ~30+) opaco por rampa curta; brilho fraco (leque de tinta, halo de motor)
-        # vira translúcido; fresta escura pequena dentro do casco fica opaca; vão grande (miolo do andaime) fica vazio;
-        # o que toca a borda do quadro (sol no canto) sai
+        # estação e nave: a SILHUETA sai da base ampliada (forma estável, sem o escurecido do detalhe): tudo acima do
+        # preto é corpo; vão preto fechado pequeno (fresta) é corpo, vão grande (miolo do andaime) é vazio; o que toca a
+        # borda do quadro (sol no canto) sai. Fora da silhueta, só o brilho (leque de tinta, halo de motor), translúcido.
         lum = a.max(axis=2)
-        base = np.clip((lum - 10) / 22, 0, 1)
-        base = np.maximum(base, buracos_pequenos(base < 0.5).astype(np.float32))
-        al = np.minimum(base, regioes_validas(lum > 14))
-        al = borrar(al * 255, 0.8) / 255
+        base = d / 'ampliada.png'
+        lb = borrar(np.asarray(Image.open(base).convert('RGB'), np.float32), 2).max(axis=2) if base.exists() else lum
+        if lb.shape != lum.shape:
+            lb = np.asarray(Image.fromarray(lb.astype(np.uint8)).resize(lum.shape[::-1], Image.BILINEAR), np.float32)
+        corpo = lb > 20
+        corpo |= buracos_pequenos(~corpo)
+        validos = regioes_validas(corpo)
+        corpo &= validos
+        sil = borrar(corpo.astype(np.float32) * 255, 1.5) / 255
+        perto = np.clip(borrar(validos.astype(np.float32) * 255, a.shape[0] / 48) / 255 * 3, 0, 1)
+        brilho = np.clip((lum - 10) / 60, 0, 1) * perto
+        al = np.maximum(sil, brilho)
         cor = np.where(al[..., None] > 0.02, np.minimum(a / np.maximum(al[..., None], 1e-3), 255), 0)
     else:
         al, cor = np.ones(a.shape[:2], np.float32), a
