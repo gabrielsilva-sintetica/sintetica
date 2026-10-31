@@ -10,29 +10,13 @@
   border: 1px solid rgba(192, 132, 252, 0.28);
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(55% 60% at 50% 50%, rgba(124, 58, 237, 0.22), transparent 70%),
-    url('/painel/vega/gpt-ceu-constelacao-1672.webp') center / cover no-repeat,
+    radial-gradient(55% 60% at 50% 50%, rgba(124, 58, 237, 0.2), transparent 70%),
+    radial-gradient(40% 50% at 12% 88%, rgba(94, 234, 212, 0.05), transparent 70%),
     #020203;
   overflow: hidden;
   user-select: none;
 }
 
-.barra {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  z-index: 10;
-}
-
-.barraEsq,
-.barraDir {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
 
 .rotulo {
   font-family: var(--font-mono);
@@ -61,18 +45,6 @@
   outline: none;
   background: rgba(124, 58, 237, 0.38);
   border-color: rgba(216, 180, 254, 0.6);
-}
-
-/* Controles de navegação (zoom e mapa) */
-.controlesNavegacao {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px;
-  border: 1px solid rgba(192, 132, 252, 0.25);
-  border-radius: 999px;
-  background: rgba(10, 10, 12, 0.72);
-  backdrop-filter: blur(8px);
 }
 
 .botaoControle {
@@ -124,9 +96,25 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1000 / 720;
+  min-height: 420px;
+  max-height: 86vh;
   border-radius: var(--radius-md);
   overflow: hidden;
   touch-action: none;
+  outline: none;
+}
+.ceu:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(94, 234, 212, 0.55);
+}
+/* o céu em vetor (estrelas, nebulosas e filamentos desenhados no canvas, nítidos em qualquer zoom) */
+.ceuVetorial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  z-index: 0;
 }
 .ceu.arrastando {
   cursor: grabbing !important;
@@ -135,43 +123,6 @@
   cursor: grab;
 }
 
-/* Camadas do céu com paralaxe (D1c - Rodada 2), transparentes por cima do céu do GPT do .galaxia (sem fundo próprio) */
-.ceuCamadas {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  border-radius: var(--radius-md);
-  z-index: 0;
-}
-
-.ceuCamadaFundo,
-.ceuCamadaNebulosa,
-.ceuCamadaPerto {
-  position: absolute;
-  inset: -600px;
-  background-repeat: repeat;
-  background-size: 2048px 2048px;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.ceuCamadaFundo {
-  background-image: url('/painel/galaxia/ceu/ceu-fundo.webp');
-  opacity: 0.95;
-}
-
-.ceuCamadaNebulosa {
-  background-image: url('/painel/galaxia/ceu/ceu-nebulosa.webp');
-  opacity: 0.85;
-  mix-blend-mode: screen;
-}
-
-.ceuCamadaPerto {
-  background-image: url('/painel/galaxia/ceu/ceu-perto.webp');
-  opacity: 0.55;
-  mix-blend-mode: screen;
-}
 
 .svg {
   position: absolute;
@@ -402,7 +353,7 @@ video.videoLoop {
   opacity: 0.55;
 }
 .vazio .nomeDoPlaneta {
-  font-size: 11px;
+  --fs: 12px;
   fill: var(--text-soft);
 }
 
@@ -451,49 +402,61 @@ video.videoLoop {
   filter: drop-shadow(0 0 8px rgba(94, 234, 212, 0.95));
 }
 
-/* Nomes de corpos */
-.nomeDoComando,
-.nomeDoPlaneta,
-.nomeDaEstacao,
-.nomeDaLua {
+/* Nomes de corpos: tamanho fixo na tela, de 10 a 15 px em qualquer zoom (Gabriel, 2026-10-30: "nada ilegível"). --inv é 1 sobre
+   os pixels que cada unidade do desenho ocupa na tela e é posto no <svg> a cada quadro da câmera; a fonte, o contorno, o
+   espaçamento e a distância do corpo (--gap) são escritos em pixels de tela e multiplicados por ele. */
+.rotuloTela {
   text-anchor: middle;
   paint-order: stroke;
-  stroke: rgba(2, 2, 3, 0.95);
-  stroke-width: 4px;
+  stroke: rgba(2, 2, 6, 0.94);
+  stroke-width: calc(var(--inv, 1) * 3.6px);
   stroke-linejoin: round;
-}
-.nomeDoComando {
-  fill: #fff;
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: calc(var(--inv, 1) * var(--fs, 12px) * var(--ft, 1));
   font-weight: 700;
-  letter-spacing: 0.04em;
-}
-.cobaia .nomeDoComando {
-  fill: var(--text-soft);
-  font-size: 11px;
+  letter-spacing: calc(var(--inv, 1) * var(--ls, 1px) * var(--ft, 1));
+  text-transform: uppercase;
+  fill: #fff;
+  transform: translateY(calc(var(--inv, 1) * var(--gap, 0px)));
+  pointer-events: none;
+  transition: opacity 0.2s;
 }
 .nomeDoPlaneta {
+  --fs: 14px;
+  --ls: 1.8px;
   fill: #f5f3ff;
-  font-family: var(--font-display);
-  font-size: 15px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+}
+.nomeDoComando {
+  --fs: 12px;
+  --ls: 1.2px;
+  fill: #fff;
+}
+.cobaia .nomeDoComando {
+  --fs: 11px;
+  fill: var(--text-soft);
+}
+.nomeDoSol {
+  --fs: 16px;
+  --ls: 4px;
+  fill: #ffeab0;
+  font-weight: 800;
 }
 .nomeDaEstacao {
+  --fs: 11px;
+  --ls: 1.3px;
   fill: #e9d5ff;
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 600;
 }
 .nomeDaLua {
+  --fs: 11px;
+  --ls: 0.5px;
   fill: var(--text-soft);
-  font-family: var(--font-display);
-  font-size: 9.5px;
-  font-weight: 500;
+  font-weight: 600;
+  text-transform: none;
   opacity: 0;
-  transition: opacity 0.2s;
+}
+.nomeDaEstacaoDeTarefa {
+  fill: #e9d5ff;
 }
 .planeta:hover .nomeDaLua,
 .alvo:hover .nomeDaLua,
@@ -501,6 +464,42 @@ video.videoLoop {
 .planeta:not(.apagado):focus-within .nomeDaLua,
 .planeta.focado .nomeDaLua {
   opacity: 1;
+}
+/* o detalhe cresce com o zoom: de longe só os corpos grandes; de meia distância as estações; de perto todos os agentes */
+.svg[data-nivel='medio'] .nomeDaEstacaoDeTarefa,
+.svg[data-nivel='medio'] .servico .nomeDaLua,
+.svg[data-nivel='perto'] .nomeDaLua {
+  opacity: 1;
+}
+.svg[data-nivel='longe'] .nomeDaEstacao {
+  opacity: 0;
+}
+.apagado .rotuloTela {
+  opacity: 0.35;
+}
+
+/* no celular os nomes encolhem um pouco (a galáxia inteira cabe numa tela estreita) */
+@media (max-width: 640px) {
+  .svg {
+    --ft: 0.8;
+  }
+}
+
+/* camadas que o visitante desliga (data-sem no <svg>) */
+.svg[data-sem~='sem-orbitas'] :is(.orbita, .trilhaDaLua) {
+  display: none;
+}
+.svg[data-sem~='sem-rotas'] .rota {
+  display: none;
+}
+.svg[data-sem~='sem-comando'] :is(.linhaDeComando, .feixe, .feixeDoEspecialista, .feixeDaSede) {
+  display: none;
+}
+.svg[data-sem~='sem-teia'] .camadaTeia {
+  display: none;
+}
+.svg[data-sem~='sem-nomes'] :is(.rotuloTela, .camadaTeia text) {
+  display: none;
 }
 
 /* ---------------------------------------------------------------- G6: Cartão flutuante */
@@ -1108,15 +1107,6 @@ video.videoLoop {
     padding: 10px;
     gap: 8px;
   }
-  .barra {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-  .barraEsq,
-  .barraDir {
-    justify-content: space-between;
-  }
   .painelLateral {
     left: 8px;
     right: 8px;
@@ -1429,13 +1419,11 @@ video.videoLoop {
   stroke: rgba(240, 171, 252, 0.3);
 }
 .emHomologacao {
-  fill: rgba(240, 171, 252, 0.7);
+  --fs: 10px;
+  --ls: 1.3px;
+  fill: rgba(240, 171, 252, 0.85);
   font-family: var(--font-mono);
-  font-size: 5px;
-  letter-spacing: 0.12em;
-  text-anchor: middle;
-  text-transform: uppercase;
-  pointer-events: none;
+  font-weight: 600;
 }
 
 /* gerente (cruzador): desliza devagar na órbita, como nave de patrulha */
@@ -1479,4 +1467,323 @@ video.videoLoop {
   font-size: 12px;
   line-height: 1.45;
   color: #d5f5ef;
+}
+
+
+/* ---------------------------------------------------------------- Controles que recolhem (2026-10-30)
+   Todo grupo de botões tem uma cabeça que recolhe e abre; o estado fica lembrado (HudDaGalaxia.tsx). */
+.hudEsq {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(292px, calc(100% - 20px));
+  max-height: calc(100% - 20px);
+  overflow-y: auto;
+  pointer-events: none;
+  scrollbar-width: thin;
+}
+.hudEsq > *,
+.hudBaixo > * {
+  pointer-events: auto;
+}
+.hudBaixo {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 12;
+  pointer-events: none;
+}
+.hudGrupo {
+  max-width: 100%;
+  border: 1px solid rgba(192, 132, 252, 0.3);
+  border-radius: 12px;
+  background: rgba(7, 7, 12, 0.8);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.hudEsq .hudGrupo[data-aberto='true'] {
+  width: 100%;
+}
+.hudCabeca {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 30px;
+  padding: 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--accent-hi);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.hudCabeca:hover,
+.hudCabeca:focus-visible {
+  outline: none;
+  color: #fff;
+}
+.hudCabeca em {
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+}
+.hudSeta {
+  margin-left: auto;
+  transition: transform 0.2s;
+}
+.hudGrupo[data-aberto='false'] .hudSeta {
+  transform: rotate(-90deg);
+}
+.hudCorpo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 10px 10px;
+}
+.hudLinha {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.zoomNum {
+  min-width: 46px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+.botaoControle:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.botaoControle {
+  border: 1px solid rgba(192, 132, 252, 0.22);
+  border-radius: 8px;
+  background: rgba(124, 58, 237, 0.1);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid rgba(192, 132, 252, 0.28);
+  border-radius: 999px;
+  background: rgba(17, 17, 20, 0.7);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s;
+}
+.chip:hover,
+.chip:focus-visible {
+  outline: none;
+  color: #fff;
+  border-color: var(--accent-hi);
+}
+.chip[data-ligada='true'] {
+  color: #fff;
+  background: rgba(124, 58, 237, 0.34);
+  border-color: var(--accent-hi);
+}
+.busca {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.buscaCampo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid rgba(192, 132, 252, 0.3);
+  border-radius: 8px;
+  background: rgba(2, 2, 6, 0.6);
+  color: var(--text-soft);
+}
+.buscaCampo input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+}
+.buscaCampo input:focus,
+.buscaCampo input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.buscaCampo:focus-within {
+  border-color: var(--accent-hi);
+}
+.achados {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 232px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+.achados button {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.achados button:hover,
+.achados button:focus-visible {
+  outline: none;
+  background: rgba(124, 58, 237, 0.3);
+}
+.achados b {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+}
+.achados span {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.buscaVazia {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.mini {
+  display: block;
+  width: 196px;
+  height: 130px;
+  border-radius: 8px;
+  background: rgba(2, 2, 6, 0.62);
+  cursor: crosshair;
+  touch-action: none;
+}
+.miniVista {
+  fill: rgba(94, 234, 212, 0.1);
+  stroke: #5eead4;
+  stroke-width: 1.2px;
+}
+.hudLegenda {
+  width: 100%;
+  background: rgba(7, 7, 12, 0.5);
+  box-shadow: none;
+}
+.hudLegenda .camadasDaLegenda {
+  margin-top: 4px;
+}
+
+/* tela cheia (F; Esc sai) */
+.galaxia.cheia,
+.galaxia:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.cheia .ceu,
+.galaxia:fullscreen .ceu {
+  flex: 1;
+  width: 100%;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.cheia .ceuVetorial {
+  border-radius: 0;
+}
+.cheia .hudLegenda,
+.galaxia:fullscreen .hudLegenda {
+  display: none;
+}
+
+/* "Ver no mapa do Spider": o elo de saída da galáxia para o mapa do Spider */
+.verNoSpider {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid rgba(94, 234, 212, 0.45);
+  border-radius: 999px;
+  background: rgba(94, 234, 212, 0.12);
+  color: #d7fff7;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background 0.2s, border-color 0.2s;
+}
+.verNoSpider:hover,
+.verNoSpider:focus-visible {
+  outline: none;
+  background: rgba(94, 234, 212, 0.26);
+  border-color: #5eead4;
+}
+.verNoSpiderPainel {
+  align-self: flex-start;
+  margin: 0 0 10px;
+}
+.cartaoFlutuante[data-interativo] {
+  pointer-events: auto;
+}
+.cartaoRodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cartaoAcoes .verNoSpider {
+  margin-left: auto;
+}
+@media (max-width: 768px) {
+  .hudEsq {
+    left: 8px;
+    top: 8px;
+  }
+  .hudBaixo {
+    left: 8px;
+    bottom: 8px;
+  }
+  .mini {
+    width: 150px;
+    height: 100px;
+  }
+  .ceu {
+    min-height: 460px;
+  }
 }
