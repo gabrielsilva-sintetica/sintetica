@@ -67,14 +67,28 @@ export const ladrilhoDaCamada = (chave: string, c: CamadaDeDetalhe) =>
     : `/painel/galaxia/hd/superficie-${texturaDoPlaneta(chave)}.webp`;
 
 /** Os agentes do projeto pousados na superfície (Gabriel: "workers no continente trabalhando, gerentes, naves de cada um"):
- *  aparecem com a superfície inteira. Ponto fixo por agente (hash do slug, nada sorteado), dentro de 80% do raio; tamanho
- *  pela camada, em fração do raio do planeta. */
+ *  aparecem com a superfície inteira. Lugar com porquê, nada de hash (frota/POSICOES.md): a mesma ordem das órbitas
+ *  (gerentes, agentes, workers, indústrias, estações; dentro da camada por nome) numa espiral do ângulo áureo que começa no
+ *  alto e perto do centro: quem comanda fica no meio, quem executa vai para a borda. Tamanho pela camada. */
 export const POUSO_DE = SUPERFICIE_ATE;
-export function pousoNaSuperficie(slug: string, raio: number, tipo: string): { x: number; y: number; tamanho: number } {
-  const ang = ((hash(`pouso:${slug}`) % 3600) / 3600) * Math.PI * 2;
-  const dist = raio * (0.18 + 0.62 * Math.sqrt((hash(`pouso-r:${slug}`) % 1000) / 1000));
-  const fracao = tipo === 'cruzador' || tipo === 'fabrica' ? 0.13 : tipo === 'estacao' ? 0.11 : tipo === 'worker' ? 0.07 : 0.09;
-  return { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, tamanho: raio * fracao };
+const ORDEM_DO_POUSO: Record<string, number> = { cruzador: 0, lua: 1, worker: 2, fabrica: 3, estacao: 4 };
+const ANGULO_AUREO = Math.PI * (3 - Math.sqrt(5));
+export function pousosNaSuperficie(
+  agentes: Array<{ slug: string; nome: string; tipo: string }>,
+  raio: number,
+): Map<string, { x: number; y: number; tamanho: number }> {
+  const ordem = [...agentes].sort(
+    (a, b) => (ORDEM_DO_POUSO[a.tipo] ?? 9) - (ORDEM_DO_POUSO[b.tipo] ?? 9) || a.nome.localeCompare(b.nome, 'pt-BR') || a.slug.localeCompare(b.slug),
+  );
+  const n = Math.max(ordem.length, 1);
+  return new Map(
+    ordem.map((ag, i) => {
+      const ang = -Math.PI / 2 + i * ANGULO_AUREO;
+      const dist = raio * (0.12 + 0.66 * Math.sqrt((i + 0.5) / n));
+      const fracao = ag.tipo === 'cruzador' || ag.tipo === 'fabrica' ? 0.13 : ag.tipo === 'estacao' ? 0.11 : ag.tipo === 'worker' ? 0.07 : 0.09;
+      return [ag.slug, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, tamanho: raio * fracao }];
+    }),
+  );
 }
 
 /** Arquivo da textura para um diâmetro de tela: a de 1536 px ou, de perto, a de 2048 px. */

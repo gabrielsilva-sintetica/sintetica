@@ -160,15 +160,22 @@ describe('superfície do planeta', () => {
     for (const k of SUPERFICIES_DE_PROJETO) expect(existsSync(`public/painel/galaxia/perto/superficie-${k}.webp`), `perto/superficie-${k}.webp`).toBe(true);
   });
 
-  it('agentes pousam num ponto fixo dentro do planeta, com tamanho pela camada', async () => {
-    const { pousoNaSuperficie } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
-    const a = pousoNaSuperficie('claude-code-a', 50, 'worker');
-    expect(pousoNaSuperficie('claude-code-a', 50, 'worker')).toEqual(a);
-    for (const slug of ['a', 'b', 'gerente-x', 'worker-y', 'colab-vm']) {
-      const q = pousoNaSuperficie(slug, 50, 'cruzador');
-      expect(Math.hypot(q.x, q.y)).toBeLessThanOrEqual(50 * 0.8 + 1e-9);
-    }
-    expect(pousoNaSuperficie('a', 50, 'cruzador').tamanho).toBeGreaterThan(pousoNaSuperficie('a', 50, 'worker').tamanho);
+  it('agentes pousam pela ordem das órbitas: gerente no centro, worker para a borda, tudo dentro do planeta', async () => {
+    const { pousosNaSuperficie } = await import('../../features/agentes/frota/SuperficieDoPlaneta');
+    const ags = [
+      { slug: 'w1', nome: 'Worker A', tipo: 'worker' },
+      { slug: 'g1', nome: 'Gerente B', tipo: 'cruzador' },
+      { slug: 'g0', nome: 'Gerente A', tipo: 'cruzador' },
+      { slug: 'f1', nome: 'Colab', tipo: 'fabrica' },
+    ];
+    const m = pousosNaSuperficie(ags, 50);
+    expect(pousosNaSuperficie([...ags].reverse(), 50)).toEqual(m);
+    const d = (s: string) => Math.hypot(m.get(s)!.x, m.get(s)!.y);
+    expect(d('g0')).toBeLessThan(d('g1'));
+    expect(d('g1')).toBeLessThan(d('w1'));
+    expect(m.get('g0')!.y).toBeLessThan(0);
+    for (const q of m.values()) expect(Math.hypot(q.x, q.y)).toBeLessThanOrEqual(50 * 0.8);
+    expect(m.get('g0')!.tamanho).toBeGreaterThan(m.get('w1')!.tamanho);
   });
 
   it('zoom máximo: a versão hd entra de perto e as camadas em ladrilho só cobrem o círculo', async () => {

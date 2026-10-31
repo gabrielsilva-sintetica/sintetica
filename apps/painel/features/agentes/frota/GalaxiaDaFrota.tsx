@@ -30,7 +30,7 @@ import { MapaDeSistemas } from './MapaDeSistemas';
 import { DocaDeNaves } from './DocaDeNaves';
 import { bocaNoMundo, docaNoBordo, faseDaNave, idDaDoca, pontoDaCurva } from './docas';
 import { LARGURA_DA_DOCA_DO_BORDO, montarRotas, type Emissor } from './rotas';
-import { SuperficieDoPlaneta, opacidadeDaSuperficie, pousoNaSuperficie, POUSO_DE } from './SuperficieDoPlaneta';
+import { SuperficieDoPlaneta, opacidadeDaSuperficie, pousosNaSuperficie, POUSO_DE } from './SuperficieDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
@@ -273,7 +273,7 @@ function Orbitas({
 }
 
 /** Os agentes do projeto pousados na superfície do planeta (aparecem com a superfície inteira, nome só no foco): o mesmo
- * alvo, a mesma peça e a mesma logo da órbita, num ponto fixo do chão (pousoNaSuperficie). */
+ * alvo, a mesma peça e a mesma logo da órbita, num lugar no chão pela ordem das órbitas (pousosNaSuperficie). */
 function PousoNaSuperficie({
   luas,
   raio,
@@ -289,11 +289,13 @@ function PousoNaSuperficie({
   aoSairAgente: () => void;
   aoEscolher?: (a: AgenteDaFrota, e: React.MouseEvent) => boolean;
 }) {
+  const corpos = todosOsCorpos(luas);
+  const pousos = pousosNaSuperficie(corpos.map((l) => ({ slug: l.a.slug, nome: l.a.nome, tipo: l.tipo })), raio);
   // o pouso fica dentro do botão do planeta: o clique num agente abre a conversa e não alterna o foco do planeta
   return (
     <g className={estilos.pouso} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-      {todosOsCorpos(luas).map((l) => {
-        const q = pousoNaSuperficie(l.a.slug, raio, l.tipo);
+      {corpos.map((l) => {
+        const q = pousos.get(l.a.slug)!;
         const peca = pecaDaLua(l);
         return (
           <g key={`pouso-${l.a.slug}`} transform={`translate(${q.x} ${q.y})`}>
