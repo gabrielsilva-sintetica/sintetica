@@ -244,7 +244,7 @@ describe('galáxia: clientes são planetas, a Sintetica tem estações e a sede'
     expect(forma).toEqual({ k2con: 'planeta' });
     expect(s!.planetas.find((p) => p.chave === 'k2con')!.peca).toBe('planeta-k2con');
     const esp = Object.fromEntries(s!.especialistas.map((e) => [e.slug, e.peca]));
-    expect(esp).toEqual({ distilla: 'estacao-aprendizado-frontend', veluna: 'estacao-veluna' });
+    expect(esp).toEqual({ distilla: 'estacao-aprendizado-frontend', spider: 'estacao', veluna: 'estacao-veluna' });
     // no canto oposto à sede (cima, à esquerda)
     for (const e of s!.especialistas) {
       expect(e.x).toBeLessThan(s!.geo.cx);

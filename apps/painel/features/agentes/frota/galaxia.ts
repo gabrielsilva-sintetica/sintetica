@@ -204,6 +204,8 @@ export interface FichaDeEspecialista {
 export const ESPECIALISTAS_PADRAO: FichaDeEspecialista[] = [
   { slug: 'distilla', nome: 'Distilla', narrativa: 'Especialista · Front-end', status: 'homologado' },
   { slug: 'veluna', nome: 'Veluna', narrativa: 'Especialista', status: 'homologado' },
+  // o Spider (2026-10-30): estação própria com a teia; aparece cheio com a recomendação (Especialista, prata-aço) mesmo antes do OK
+  { slug: 'spider', nome: 'Spider', narrativa: 'Especialista · Teia, debugging e eficiência', status: 'candidato' },
 ];
 
 /** O projeto de cada especialista que já tem projeto no painel (a estação dele é a do projeto). */
@@ -488,7 +490,7 @@ function cinturaoDosEspecialistas(
   return ordenadas.map((e, i) => {
     const projeto = PROJETO_DO_ESPECIALISTA[e.slug] ?? null;
     const membros = (projeto && grupos.get(projeto)?.membros) || [];
-    const tamanho = e.status === 'homologado' ? Math.min(60, 48 + membros.length * 4) : 38;
+    const tamanho = e.slug === 'spider' ? 58 : e.status === 'homologado' ? Math.min(60, 48 + membros.length * 4) : 38;
     const ang = rumo + (ordenadas.length === 1 ? 0 : -abertura / 2 + (abertura * i) / (ordenadas.length - 1));
     const d = 34 + tamanho / 2 + (i % 2) * 34;
     const propria = projeto ? pecaDaEstacao(projeto) : null;
