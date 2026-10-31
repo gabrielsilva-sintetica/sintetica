@@ -3,11 +3,9 @@
 - **Data:** 2026-10-30 · **Agente:** claude-code · **Projeto/branch:** painel-a2a, `claude/metodo-eficiencia-spider-363e29` (MD de execução: `docs/diario/execucoes/MET-metodo-eficiencia--MD_EXECUCAO.md`)
 
 ## 1. Estado em uma tela
-- **Feito e testado local, ainda não no ar:** `processo/05_METODO_DE_EFICIENCIA.md` (fundacional, 12 seções); guia curto na BASE (`services/agente/instrucoes/METODO_DE_EFICIENCIA.md`, +4,3 mil caracteres: 381.730 → 386.045); migrations `20261030300000_painel_metodo_de_eficiencia.sql` e `...300500_painel_spider.sql`; sensor do Drive e pré-checagem das rotinas na painel-api (`sensor.rs`, `rotinas.rs`); `tool_names` no uso do agente; `scripts/eficiencia/` (relatório de custo e varredura de saúde); Spider em `agentes/spider/` e `docs/integracoes/spider.md` (candidato).
 - **No ar (30/10, Fly v60, INFRA-MET-001 e 002):** migrations `300000`, `300500`, `330000`; pré-checagem das rotinas, sensor do Drive, varredura, relatório, Spider rodando sozinho (ciclo de 15 min, conversa "Spider: ..." para casos que repetem), rituais por worktree, Despachante (`despachar_sugestao`, `lotacao`, multiplicidade), CLI a2a 1.13.0. O chat `spider-arte` pôs a identidade e a teia na galáxia.
 - **Depende do Gabriel:** aprovar camada, nome e cor do Spider (está no ar com a recomendação); instalar o cron na máquina do Grok (opcional: o Spider já roda dentro da `painel-api`); higiene das 12 worktrees candidatas.
 - **Regras:** as do Gabriel estão na íntegra em `processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md`; `processo/05` e o guia do Vega não criam regra (só medidas, como está montado e propostas).
-- **Não existe ainda:** tela do Spider, gatilho de IA do Spider (fase 2), componente de teia na galáxia.
 
 ## 2. Medido em 30/10 (produção, só leitura)
 US$ 46,07 em 3 dias; 28 chamadas frias = US$ 30,58 (66%); Opus 89% do gasto; BASE de 33 mil a 214 mil tokens em 2 dias; `tool_names` vazio em 173/173; rotina `clientes-diario` US$ 2,56–3,68 por execução; memória com 48% de embeddings; 3 agentes `busy` sem sinal há 16 h; latência média de pedido a Diretor 22 min; 22 acessos no cofre, 8 no Vault, 0 em texto, 0 chaves no Git.
@@ -26,7 +24,7 @@ US$ 46,07 em 3 dias; 28 chamadas frias = US$ 30,58 (66%); Opus 89% do gasto; BAS
 - Variáveis (só nomes): `PAINEL_DATABASE_URL`, `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`.
 
 ## 5. Como continuar
-1. Gabriel libera: `npx supabase@2.121.0 db push --db-url "$PAINEL_DATABASE_URL" --yes` (ou `psql -f` das duas migrations); depois `git fetch origin && git merge origin/main` e deploy do Fly (`unset FLY_API_TOKEN`; `infra/deploy.sh`).
+1. Conferir a primeira conversa "Spider: ..." aberta sozinha (segundo ciclo, ~15 min depois do v60) e o custo dela em `llm_usage` (a 1ª chamada deve ler ~210 mil do cache).
 2. Medir depois: `node scripts/eficiencia/relatorio-de-custo.mjs --dias 7`; rotina `clientes-diario` do dia seguinte deve registrar `ultimo_precheck` e, sem arquivo novo, não abrir conversa.
 3. Instalar o cron (`scripts/eficiencia/README.md`) pelo Grok Machine.
 4. Sessão "Central de Comando" (outro chat) lê as funções novas; combinar com ela.
