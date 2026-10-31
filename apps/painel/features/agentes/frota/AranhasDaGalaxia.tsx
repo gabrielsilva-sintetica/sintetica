@@ -11,7 +11,7 @@
 // real; sem ronda nos últimos 15 min, fica na estação. Programa sem caso fora fica na estação, tecendo.
 // Rádio: quando a varredura vê o caso de novo (`ultima_vez` andou), um pulso desce pelo fio da estação até a aranha.
 // Fio em vetor (nítido em qualquer zoom); corpo pela peça (PecaNoSvg, que ganha a pirâmide do contrato de níveis).
-// Sem texto fixo: o <title> diz quem é, o que faz e por quê. Critério e porquê em POSICOES.md ("Aranhas do Spider").
+// Sem texto fixo: o cartão do painel (CartaoDoCorpo, ao passar o mouse ou no foco) diz quem é, o que faz e por quê. Critério e porquê em POSICOES.md ("Aranhas do Spider").
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { NivelDeDetalheContexto, PecaNoSvg } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
@@ -20,7 +20,51 @@ import { ordemDaRonda, passoDaRonda, type PontoDaRonda } from '../../spider/aran
 import { gestoNoCorpo, type GestoNoCorpo } from '../../spider/aranhas/gestos';
 import { DESENHO_DO_MODULO, type DesenhoDaAranha } from '../../spider/aranhas/desenho';
 import { hash } from './galaxia';
+import { CartaoDosCorpos, type ConteudoDoCartao } from './CartaoDoCorpo';
+import { SpiderIcone } from '../../../components/spider/SpiderIcone';
 import estilos from './aranhas.module.css';
+
+const NOME_DA_GRAVIDADE: Record<string, string> = { alerta: 'alerta', aviso: 'aviso', info: 'informação' };
+
+/** O cartão da aranha de um caso (identidade do painel, no lugar do <title>): programa, ação, corpo, caso e porquê. */
+export function cartaoDaAranha(a: AranhaDoCaso, onde: string, fase: 'descendo' | 'agindo' | 'subindo'): ConteudoDoCartao {
+  const quem = MODULOS.find((m) => m.id === a.modulo)!;
+  const linhas: Array<[string, string]> = [
+    ['Onde', onde],
+    ['Caso', a.check],
+    ['Gravidade', `${NOME_DA_GRAVIDADE[a.gravidade] ?? a.gravidade} · visto ${a.repeticoes}×`],
+    ['Programa', quem.faz],
+  ];
+  return {
+    chave: `aranha:${a.id}`,
+    icone: <SpiderIcone tamanho={16} />,
+    nome: `Aranha do Spider · ${quem.nome}`,
+    subtitulo: `Especialista · ${a.acao === 'soldar' ? 'conserto' : a.acao === 'capturar' ? 'erro preso' : a.acao === 'tecer' ? 'registro' : 'auditoria'}`,
+    estado: fase === 'subindo' ? { rotulo: 'caso fechado, voltando', status: 'idle' } : { rotulo: fase === 'descendo' ? 'descendo pelo fio' : VERBO_DA_ACAO[a.acao], status: a.gravidade === 'alerta' ? 'error' : 'busy' },
+    agora: fase === 'subindo' ? null : [a.detalhe || `${VERBO_DA_ACAO[a.acao]} ${onde}`],
+    ultimo: a.ultimaVez ? { texto: `varredura viu o caso (${a.repeticoes}×)`, quando: a.ultimaVez } : null,
+    porque: a.porque,
+    linhas,
+    dica: 'Clique: abre a aranha no mapa do Spider',
+  };
+}
+
+/** Os eventos que mostram e escondem o cartão (como useEventosDoCartao, mas para muitas aranhas num laço). */
+function eventosDoCartao(ctx: React.ContextType<typeof CartaoDosCorpos>, conteudo: ConteudoDoCartao) {
+  return {
+    onMouseMove: (e: React.MouseEvent) => {
+      e.stopPropagation();
+      ctx.mostrar(conteudo.chave, e, conteudo);
+    },
+    onMouseLeave: () => ctx.esconder(),
+    onFocus: (e: React.FocusEvent<Element>) => {
+      e.stopPropagation();
+      const q = e.currentTarget.getBoundingClientRect();
+      ctx.mostrar(conteudo.chave, { clientX: q.left + q.width / 2, clientY: q.top + q.height / 2 }, conteudo);
+    },
+    onBlur: () => ctx.esconder(),
+  };
+}
 
 /** Onde a aranha age: o ponto do corpo (mundo), o raio dele e o nome (para o title). */
 export interface DestinoDaAranha {
@@ -348,6 +392,7 @@ export function AranhasDaGalaxia({
   aoAbrir: (a: AranhaDoCaso | null) => void;
 }) {
   const nivel = useContext(NivelDeDetalheContexto);
+  const cartaoCtx = useContext(CartaoDosCorpos);
   const px = nivel.pxPorUnidade;
   const [agora, setAgora] = useState(() => Date.now());
   const estados = useRef<Map<string, Estado>>(new Map());
@@ -451,6 +496,8 @@ export function AranhasDaGalaxia({
       <g
         key={e.a.id}
         data-aranha={e.a.id}
+        aria-label={`Aranha do Spider (${quem.nome}) ${e.fase === 'subindo' ? 'voltando: o caso fechou' : `${VERBO_DA_ACAO[e.a.acao]} em ${onde}`}. ${e.a.detalhe || e.a.check}. ${e.a.porque}`}
+        {...eventosDoCartao(cartaoCtx, cartaoDaAranha(e.a, onde, e.fase))}
         className={estilos.daCaso}
         data-fase={e.fase}
         data-gravidade={e.a.gravidade}
@@ -467,7 +514,6 @@ export function AranhasDaGalaxia({
           }
         }}
       >
-        <title>{`Aranha do Spider (${quem.nome}) ${e.fase === 'subindo' ? 'voltando: o caso fechou' : `${VERBO_DA_ACAO[e.a.acao]} em ${onde}`}\n${e.a.detalhe || e.a.check}\n${e.a.porque}`}</title>
         <path d={f.d} className={estilos.fioBrilho} vectorEffect="non-scaling-stroke" />
         <path d={f.d} className={estilos.fio} vectorEffect="non-scaling-stroke" />
         {pulso ? <circle cx={pulso.x} cy={pulso.y} r={Math.max(2.2, 5 / px)} className={estilos.radio} /> : null}
@@ -499,8 +545,24 @@ export function AranhasDaGalaxia({
     const fr = fioAte(b, controleDoFio(b, pr), pr, 1);
     const angR = gr ? gr.ang : Math.atan2(para.y - de.y, para.x - de.x);
     ronda = (
-      <g className={estilos.ronda} onClick={() => aoAbrir(null)}>
-        <title>{`Aranha do Spider (Ronda): volta de varredura pelos corpos, no ritmo da última ronda real da VPS. Agora em ${passo.para.id}.`}</title>
+      <g
+        className={estilos.ronda}
+        onClick={() => aoAbrir(null)}
+        tabIndex={0}
+        aria-label={`Aranha do Spider (Ronda): volta de varredura pelos corpos, no ritmo da última ronda real da VPS. Agora em ${passo.para.id}.`}
+        {...eventosDoCartao(cartaoCtx, {
+          chave: 'aranha:ronda',
+          icone: <SpiderIcone tamanho={16} />,
+          nome: 'Aranha do Spider · Ronda',
+          subtitulo: 'Especialista · volta de varredura',
+          estado: { rotulo: inspecionando ? 'inspecionando' : 'andando para o próximo corpo', status: 'busy' },
+          agora: [`Varrendo ${passo.para.id}`],
+          ultimo: rondaEm !== null ? { texto: 'ronda real da VPS', quando: new Date(rondaEm).toISOString() } : null,
+          porque: 'A ronda da VPS roda a cada 5 min; a volta passa por todos os corpos em ordem horária em volta da estação, no ritmo da última ronda real.',
+          linhas: [['Volta', `${passo.volta + 1}ª desde a última ronda`]],
+          dica: 'Clique: abre o Spider no mapa',
+        })}
+      >
         <path d={fr.d} className={estilos.fioDaRonda} vectorEffect="non-scaling-stroke" />
         {gr ? <InteracaoNoCorpo g={gr} d={corpo} cor="#a5d6ff" perto={perto} cabeca={{ x: pr.x + Math.cos(angR) * TAMANHO_DA_ARANHA * 0.5, y: pr.y + Math.sin(angR) * TAMANHO_DA_ARANHA * 0.5 }} /> : null}
         {perto ? (
@@ -519,8 +581,23 @@ export function AranhasDaGalaxia({
         .map((m) => {
           const b = bracoDoModulo(estacao, m);
           return (
-            <g key={`casa-${m}`} className={estilos.emCasa}>
-              <title>{`Aranha do Spider (${MODULOS.find((x) => x.id === m)!.nome}) na estação, tecendo: ${MODULOS.find((x) => x.id === m)!.faz}`}</title>
+            <g
+              key={`casa-${m}`}
+              className={estilos.emCasa}
+              tabIndex={0}
+              aria-label={`Aranha do Spider (${MODULOS.find((x) => x.id === m)!.nome}) na estação, tecendo: ${MODULOS.find((x) => x.id === m)!.faz}`}
+              {...eventosDoCartao(cartaoCtx, {
+                chave: `aranha:casa:${m}`,
+                icone: <SpiderIcone tamanho={16} />,
+                nome: `Aranha do Spider · ${MODULOS.find((x) => x.id === m)!.nome}`,
+                subtitulo: 'Especialista · em casa',
+                estado: { rotulo: 'tecendo na estação', status: 'idle' },
+                agora: null,
+                ultimo: null,
+                porque: `Nenhum caso aberto deste programa: fica no braço dele na estação. ${MODULOS.find((x) => x.id === m)!.faz}.`,
+                linhas: [],
+              })}
+            >
               <Aranha x={b.x} y={b.y} ang={b.ang} tamanho={TAMANHO_DA_ARANHA * 0.8} pose="tecendo-em-casa" modulo={m} comPeca={comPeca} />
             </g>
           );

@@ -93,7 +93,7 @@ export function BuscaDaGalaxia({ corpos, aoIr }: { corpos: Achado[]; aoIr: (a: A
         <input
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          placeholder="Buscar planeta, estação ou agente…"
+          placeholder="Buscar planeta, seção ou agente…"
           aria-label="Buscar na galáxia"
           onKeyDown={(e) => {
             e.stopPropagation();

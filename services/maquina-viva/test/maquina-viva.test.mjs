@@ -173,3 +173,21 @@ test('produzir: lê o repositório pelo Cursor, escreve o brief com a leitura, f
   assert.match(final.descritor.leituraPor, /cloud-cursor:cursor-1:bc-1/);
   assert.ok(eventos.some((e) => /Repositório lido pelo Cloud Cursor/.test(e)));
 });
+
+import { hash as hashDaMaquina, texturaDoProjeto, lerTexturas, arquivoDaTextura } from '../src/textura.mjs';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+test('textura: o hash é o mesmo do galaxia.ts (extraído do código real) e a escolha segue a da galáxia', () => {
+  const raiz = fileURLToPath(new URL('../../..', import.meta.url));
+  const fonte = fs.readFileSync(`${raiz}/apps/painel/features/agentes/frota/galaxia.ts`, 'utf8');
+  const corpo = fonte.match(/export function hash\(t: string\): number \{([\s\S]*?)\n\}/)[1];
+  const dagalaxia = new Function('t', corpo);
+  for (const s of ['superficie:teste', 'superficie:novo-cliente', 'superficie:k2con', 'superficie:x']) assert.equal(hashDaMaquina(s), dagalaxia(s));
+  const tex = lerTexturas(raiz);
+  assert.ok(tex.proprias.includes('k2con') && tex.proprias.includes('iocus'));
+  assert.equal(texturaDoProjeto('k2con', tex), 'k2con');
+  const n = texturaDoProjeto('cliente-que-nao-existe', tex);
+  assert.match(n, /^[1-9]$/);
+  assert.ok(fs.existsSync(`${raiz}/${arquivoDaTextura(n)}`), 'a textura genérica escolhida existe no painel');
+});

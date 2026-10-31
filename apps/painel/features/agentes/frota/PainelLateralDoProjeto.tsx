@@ -26,11 +26,16 @@ import {
   NOME_DO_DEPLOY,
   NOME_DO_ESTADO_DA_EXECUCAO,
   NOME_DO_TIPO_DA_SECAO,
+  agoraNaPassagem,
   agoraNaSecao,
+  agoraNoProjeto,
   dataBr,
   estadoDaSecao,
+  passagensDaSecao,
   ultimoNaSecao,
 } from './CartaoDoCorpo';
+import { haQuanto as haQuantoMs, RASTRO_MS } from './rastros';
+import { IconeDaPeca } from '../../../components/pecas/IconeDaPeca';
 import estilos from './galaxia.module.css';
 import estilosDasSecoes from './secoes.module.css';
 
@@ -51,6 +56,8 @@ export function PainelLateralDoProjeto({
   aoAbrirSecao?: (corpo: string | null) => void;
 }) {
   const agentes = todosOsCorpos(planeta.luas).map((l) => l.a);
+  // quem trabalha de fato agora: os agentes da frota e os chats commitando nas seções (rastros do Git)
+  const agora = agoraNoProjeto(agentes, planeta.secoes, frota.rastros);
   const aberta = secao ? planeta.secoes?.find((b) => b.corpo === secao) ?? null : null;
   if (aberta) return <PainelDaSecao b={aberta} planeta={planeta} frota={frota} aoFechar={aoFechar} aoVoltar={() => aoAbrirSecao?.(null)} />;
 
@@ -65,7 +72,7 @@ export function PainelLateralDoProjeto({
           <h3 className={estilos.painelTitulo}>{planeta.nome}</h3>
           <span className={estilos.painelContagem}>
             {agentes.length} {agentes.length === 1 ? 'agente' : 'agentes'}
-            {planeta.ativo ? <strong className={estilos.painelTrabalhando}> · executando</strong> : null}
+            {planeta.ativo || agora ? <strong className={estilos.painelTrabalhando}> · executando</strong> : null}
           </span>
         </div>
         <button
@@ -77,6 +84,17 @@ export function PainelLateralDoProjeto({
           <X size={16} />
         </button>
       </header>
+
+      {agora ? (
+        <div className={`${estilos.cartaoTarefa} ${estilosDasSecoes.painelAgora}`}>
+          <strong>Agora</strong>
+          <ul className={estilos.cartaoAgora}>
+            {agora.map((t, i) => (
+              <li key={i}>{t}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <p className={estilos.painelPorque}>
         <strong>Por que fica aqui</strong>
@@ -90,7 +108,7 @@ export function PainelLateralDoProjeto({
             {planeta.secoes.map((b) => (
               <li key={b.corpo} className={b.escala === 'obra' ? estilosDasSecoes.noite : b.s.estado === 'active' ? undefined : estilosDasSecoes.listaParada}>
                 <button type="button" className={estilosDasSecoes.painelSecaoBotao} onClick={() => aoAbrirSecao?.(b.corpo)} aria-label={`Abrir a seção ${b.s.nome}`}>
-                  <span className={estilosDasSecoes.painelSecaoPonto} data-ativa={b.ativo} aria-hidden="true" />
+                  <span className={estilosDasSecoes.painelSecaoPonto} data-ativa={estadoDaSecao(b, frota.rastros).status === 'busy'} aria-hidden="true" />
                   <span className={estilosDasSecoes.painelSecaoNome}>{b.s.nome}</span>
                   <span className={estilosDasSecoes.painelSecaoSub}>
                     {b.s.origem === 'repo' ? `${b.s.commits30d ?? 0} commits em 30 dias` : b.s.estado === 'planned' ? 'sem código ainda' : 'fora do repositório'}
@@ -179,9 +197,14 @@ function PainelDaSecao({
   aoVoltar: () => void;
 }) {
   const s = b.s;
-  const estado = estadoDaSecao(b);
-  const agora = agoraNaSecao(b, frota.agentes);
-  const ultimo = ultimoNaSecao(b);
+  const estado = estadoDaSecao(b, frota.rastros);
+  const agora = agoraNaSecao(b, frota.agentes, frota.rastros);
+  const ultimo = ultimoNaSecao(b, frota.rastros);
+  const instante = Date.now();
+  const passagens = passagensDaSecao(b, frota.rastros)
+    // só os commits: as execuções já estão em "Últimas execuções"
+    .filter((p) => p.origem === 'commit' && !agoraNaPassagem(p, instante) && instante - p.fim < RASTRO_MS)
+    .slice(0, 6);
   const agentesAqui = frota.agentes.filter((a) => b.agentes.includes(a.slug));
   const dados: Array<[string, string]> = [];
   if (s.origem === 'repo') {
@@ -283,6 +306,36 @@ function PainelDaSecao({
           </ol>
         ) : (
           <p className={estilosDasSecoes.secaoVazio}>Nenhuma execução marcada nesta seção ainda.</p>
+        )}
+
+        {/* quem commita agora fica no "Agora"; aqui, quem passou nas últimas 12 h (RASTRO_MS) */}
+        <strong className={estilosDasSecoes.painelSecoesTitulo}>Esteve aqui</strong>
+        {passagens.length ? (
+          <ol className={estilosDasSecoes.secaoExecucoes}>
+            {passagens.map((p) => (
+              <li key={p.id} data-estado="finished" data-gesto={p.gesto}>
+                <span className={estilosDasSecoes.execLogo} aria-hidden="true">
+                  <IconeDaPeca id={p.camada === 'worker' ? 'worker' : p.especialista ? 'satelite' : 'cruzador'} tamanho={14} />
+                </span>
+                <span className={estilosDasSecoes.execTexto}>
+                  <span className={estilosDasSecoes.execResumo}>{p.resumo || p.assuntos[0] || p.quem}</span>
+                  <span className={estilosDasSecoes.execSub}>
+                    {[
+                      p.quem,
+                      haQuantoMs(Date.now() - p.fim),
+                      p.telas.length ? `telas: ${p.telas.slice(0, 3).join(', ')}` : null,
+                      p.commits ? `${p.commits} commit${p.commits === 1 ? '' : 's'} · ${p.nArquivos} arquivo${p.nArquivos === 1 ? '' : 's'}` : null,
+                      p.branch,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className={estilosDasSecoes.secaoVazio}>Ninguém passou por esta seção nas últimas 12 h.</p>
         )}
 
         <Link href={`/spider?foco=${encodeURIComponent(planeta.chave)}`} className={`${estilos.verNoSpider} ${estilos.verNoSpiderPainel}`}>
