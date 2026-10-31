@@ -348,3 +348,16 @@ test('revisão diária: `$&` e `$\'` nos dados não inflam o pedido e o teto da 
   assert.ok(p.startsWith('horas 24'));
   assert.ok(!p.includes('{dados}'));
 });
+
+test('cache-do-agente: TTL fora de 1h, mudança entre boots e rajada com conversa fria atribuída', async () => {
+  const { lerBoots, avaliar } = await import('../checagens/cache-do-agente.mjs');
+  const t = (m) => new Date(Date.UTC(2026, 9, 31, 1, m)).toISOString();
+  const linha = (m, ttl, base, ferr) => `{"ts":"${t(m)}","nivel":"info","msg":"agente_no_ar","cache_ttl":"${ttl}","base_sha":"${base}","ferramentas_sha":"${ferr}"}`;
+  const boots = lerBoots(['ruído', linha(0, '5m', 'a', 'f1'), linha(10, '5m', 'a', 'f1'), linha(20, '5m', 'a', 'f2'), linha(30, '5m', 'b', 'f2')].join('\n'));
+  assert.equal(boots.length, 4);
+  const a = avaliar(boots, 2);
+  assert.deepEqual(a.map((x) => x.alvo), ['cache_ttl', 'boot_do_agente', 'deploys_em_rajada']);
+  assert.match(a[2].causa, /ferramentas/);
+  assert.deepEqual(avaliar(lerBoots(linha(0, '1h', 'a', 'f1')), 3), []);
+  assert.deepEqual(avaliar([], 1), []);
+});
