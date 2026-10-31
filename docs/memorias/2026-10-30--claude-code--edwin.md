@@ -5,7 +5,7 @@
 ## 1. Estado em uma tela
 - **No ar e conferido com o login do Gabriel** (30/10 à noite): página `/edwin`, Edwin flutuante, atalhos no cliente, no CRM e na Conversa; banco, API e agente no Fly; CLI do Grok 1.11.0 (`a2a edwin`). Capturas em `docs/diario/execucoes/capturas/edwin-no-ar/`.
 - Testado de ponta a ponta só com texto (o Edwin leu o contexto da FAENOL e propôs 2 blocos de CRM, executados pelo painel). Deixou uma tarefa e uma nota reais na FAENOL em produção.
-- **Falta testar com áudio real** (o navegador do app bloqueia o microfone) e a transcrição pelo Diretor e Workers.
+- **Áudio real testado pelo Gabriel no navegador dele** (pedido ea61d063, 13 s): Storage, Diretor (Task Giver), Gemini web transcreveu, DeepSeek revisou, Edwin planejou 1 bloco de nota. Falta testar gravação longa e Workers em paralelo.
 - Identidade: o gravador de bordo em cobre e latão (robô-gravador, deck com VU e carretes, LCD, cápsula-cassete, sons próprios).
 
 ## 2. Decisões e o porquê
@@ -25,7 +25,7 @@
 O Gabriel grava um áudio curto em `/edwin`, envia, e se acompanha a cápsula até a transcrição voltar (`a2a edwin entregar`). Ver `docs/diario/execucoes/EDWIN--MD_EXECUCAO.md`.
 
 ## 5. Pendências e riscos
-- A transcrição por Workers (Gemini no navegador) é o ponto menos testado: depende de o Diretor abrir os Workers. Acompanhar o primeiro pedido real.
+- A transcrição de áudio longo (vários Workers em paralelo) ainda não foi testada; o curto passou.
 - O Edwin usa o Task Giver como Diretor. Para um bot fixo de transcrição, troque `DIRETOR_DO_EDWIN` em `rotas/edwin.rs`.
 
 ## 6. Ligações
