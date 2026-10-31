@@ -17,12 +17,13 @@
 # e `npm run publicar` envia instalador, blockmap e latest.yml para a release. Os programas instalados se atualizam sozinhos.
 set -euo pipefail
 
-[ -f /etc/spider/spider.env ] && set -a && . /etc/spider/spider.env && set +a
+[ -r /etc/spider/spider.env ] && set -a && . /etc/spider/spider.env && set +a
 : "${GH_TOKEN:?Falta GH_TOKEN (conta gabrielsilva-sintetica) em /etc/spider/spider.env ou no ambiente}"
 
 REPO="${PAINEL_REPO:-gabrielsilva-sintetica/sintetica}"
 TRABALHO="${PAINEL_BUILD_DIR:-/var/lib/spider/build/sintetica}"
-mkdir -p "$(dirname "$TRABALHO")"
+CACHE="${PAINEL_BUILD_CACHE:-/var/lib/spider/build/cache}"
+mkdir -p "$(dirname "$TRABALHO")" "$CACHE/home"
 
 if [ -d "$TRABALHO/.git" ]; then
   git -C "$TRABALHO" fetch --depth=1 origin main
@@ -38,8 +39,9 @@ if [ "${1:-}" = "--colab" ] || ! command -v docker >/dev/null 2>&1; then
   GH_TOKEN="$GH_TOKEN" npm run publicar
 else
   docker run --rm \
+    --user "$(id -u):$(id -g)" -e HOME=/cache/home \
     -e GH_TOKEN -e CSC_LINK -e CSC_KEY_PASSWORD -e ELECTRON_CACHE=/cache/electron -e ELECTRON_BUILDER_CACHE=/cache/builder \
-    -v "$TRABALHO":/projeto -v "${PAINEL_BUILD_CACHE:-/var/lib/spider/build/cache}":/cache \
+    -v "$TRABALHO":/projeto -v "$CACHE":/cache \
     -w /projeto/apps/desktop \
     electronuserland/builder:wine \
     /bin/bash -c "npm ci --no-audit --no-fund && npm run publicar"
