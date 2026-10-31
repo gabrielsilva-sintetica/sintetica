@@ -16,7 +16,7 @@
 // Vega quem os chama); os ainda em homologação aparecem tracejados. Muitos projetos se dividem em
 // sistemas solares (até PLANETAS_POR_SISTEMA cada). Dois formatos: paisagem (computador e tablet) e retrato (celular),
 // a mesma narrativa com as elipses deitadas ou em pé.
-import { ehBot, ehCentral, FUNCAO_DO_PAPEL, type AgenteDaFrota, type Frota } from './frota-api';
+import { ehBot, ehCentral, FUNCAO_DO_PAPEL, type AgenteDaFrota, type Frota, type SecaoDoProjeto } from './frota-api';
 import { PECAS, type IdDaPeca } from '../../../components/pecas/catalogo';
 
 export const LARGURA = 1000;
@@ -196,6 +196,27 @@ export interface Planeta {
   peca: IdDaPeca;
   /** planeta (cliente) ou estação (projeto da própria Sintetica, perto da sede) */
   forma: 'planeta' | 'estacao';
+  /** as seções reais do projeto (Admin, App, Site...) como bases na superfície; critério em POSICOES.md */
+  secoes?: SecaoNoPlaneta[];
+  porque: string;
+}
+
+/** Uma seção do projeto como estrutura viva no chão do planeta (frente 2 da galáxia viva): região, cidade, complexo ou
+ *  obra, pelo tamanho real. x e y são relativos ao centro do planeta, em unidades do mundo, no chão que gira com a
+ *  superfície; `corpo` é a chave do contrato de níveis de detalhe (secoes/<projeto>--<seção>). */
+export interface SecaoNoPlaneta {
+  s: SecaoDoProjeto;
+  corpo: string;
+  x: number;
+  y: number;
+  /** diâmetro, em unidades do mundo */
+  tamanho: number;
+  /** a forma no terreno, pelo tamanho do projeto: região (o núcleo), cidade, complexo (prédios) ou obra (sem código) */
+  escala: 'regiao' | 'cidade' | 'complexo' | 'obra';
+  /** algum agente trabalhando nela agora */
+  ativo: boolean;
+  /** agentes da frota marcados nesta seção */
+  agentes: string[];
   porque: string;
 }
 
@@ -513,6 +534,67 @@ export function distribuirVagas(ps: PretendenteAVaga[], vagas: number[], ancora:
 const lista = (nomes: string[]) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}` : (nomes[0] ?? ''));
 
 /** O porquê do lugar de um planeta de cliente: o anel (tem trabalho ou não) e o lado (quem o comanda, ou a fila). */
+const fmt = (n: number) => n.toLocaleString('pt-BR');
+
+/** Ordem fixa dos tipos em volta do núcleo, a partir do alto, no sentido horário. */
+const ORDEM_DOS_TIPOS = ['admin', 'portal', 'app', 'site', 'api', 'agent', 'module', 'package', 'infra'];
+/** Raio (fração do raio do planeta) de cada forma no terreno. */
+const RAIO_DA_ESCALA = { regiao: 0.36, cidade: 0.2, complexo: 0.12, obra: 0.1 } as const;
+/** A partir de quantos arquivos uma seção é cidade (abaixo, complexo de prédios). */
+export const ARQUIVOS_DE_CIDADE = 150;
+
+/**
+ * As seções no chão do planeta (critério em POSICOES.md, "Seções dos projetos"). O chão gira com a superfície, então nada
+ * depende do sol: o **núcleo** é a seção com mais arquivos (a maior parte do projeto vira a região do centro); as outras
+ * com código formam o anel de dentro e as frentes ainda sem código (obras) o anel da borda, cada anel na ordem fixa dos
+ * tipos (admin no alto, depois portal, app, site, API, agente, módulo) e espaçado por igual. A forma vem do tamanho:
+ * região (núcleo), cidade (150 arquivos ou mais), complexo de prédios (menos) e obra (sem código). Nada sorteado.
+ */
+export function secoesNoPlaneta(chave: string, secoes: SecaoDoProjeto[], membros: AgenteDaFrota[], tamanho: number): SecaoNoPlaneta[] {
+  const doProjeto = secoes.filter((s) => s.projeto === chave && s.estado !== 'archived');
+  if (!doProjeto.length) return [];
+  const R = tamanho / 2;
+  const porTipo = (a: SecaoDoProjeto, b: SecaoDoProjeto) =>
+    ORDEM_DOS_TIPOS.indexOf(a.tipo) - ORDEM_DOS_TIPOS.indexOf(b.tipo) || a.nome.localeCompare(b.nome, 'pt-BR');
+  const comCodigo = doProjeto.filter((s) => s.estado !== 'planned');
+  const obras = doProjeto.filter((s) => s.estado === 'planned').sort(porTipo);
+  const nucleo =
+    [...comCodigo].sort((a, b) => (b.arquivos ?? -1) - (a.arquivos ?? -1) || (b.commits ?? -1) - (a.commits ?? -1) || a.nome.localeCompare(b.nome, 'pt-BR'))[0] ??
+    null;
+  const dentro = comCodigo.filter((s) => s !== nucleo).sort(porTipo);
+  const lista: SecaoNoPlaneta[] = [];
+  const montar = (s: SecaoDoProjeto, escala: SecaoNoPlaneta['escala'], raioDoAnel: number, ang: number, onde: string) => {
+    const agentes = membros.filter((m) => m.secaoDoProjeto?.slug === s.slug || m.execucao?.secao === s.slug);
+    const forma =
+      escala === 'regiao'
+        ? 'região do núcleo'
+        : escala === 'cidade'
+          ? `cidade (${fmt(s.arquivos ?? 0)} arquivos, ${ARQUIVOS_DE_CIDADE} ou mais)`
+          : escala === 'complexo'
+            ? `complexo de prédios (${s.arquivos == null ? 'sem medida de arquivos' : `${fmt(s.arquivos)} arquivos, menos de ${ARQUIVOS_DE_CIDADE}`})`
+            : 'obra demarcada (ainda sem código)';
+    lista.push({
+      s,
+      corpo: `secoes/${chave}--${s.slug}`,
+      x: Math.cos(ang * GRAU) * raioDoAnel * R,
+      y: Math.sin(ang * GRAU) * raioDoAnel * R,
+      tamanho: RAIO_DA_ESCALA[escala] * 2 * R,
+      escala,
+      ativo: s.agentesTrabalhando > 0 || agentes.some((m) => m.status === 'busy'),
+      agentes: agentes.map((m) => m.slug),
+      porque: `${onde} Forma: ${forma}. ${s.porque}`.trim(),
+    });
+  };
+  if (nucleo) {
+    montar(nucleo, 'regiao', 0, 0, `No núcleo do planeta: a seção com mais arquivos${nucleo.arquivos != null ? ` (${fmt(nucleo.arquivos)})` : ''}.`);
+  }
+  const anel = (grupo: SecaoDoProjeto[], raio: number, escalaDe: (s: SecaoDoProjeto) => SecaoNoPlaneta['escala'], onde: string) =>
+    grupo.forEach((s, i) => montar(s, escalaDe(s), raio, -90 + (360 / grupo.length) * i, onde));
+  anel(dentro, 0.62, (s) => ((s.arquivos ?? 0) >= ARQUIVOS_DE_CIDADE ? 'cidade' : 'complexo'), 'No anel de dentro, em volta do núcleo, na ordem fixa dos tipos (admin no alto, depois portal, app, site, API, agente, módulo).');
+  anel(obras, 0.84, () => 'obra', 'No anel da borda: frente que ainda não tem código no repositório (vem do contexto do cliente), na ordem fixa dos tipos.');
+  return lista;
+}
+
 function porqueDoPlaneta(nome: string, agentes: number, comandantes: string[], abertas: number | null, haDados: boolean, tg: string): string {
   const tarefas = abertas != null ? ` ${abertas === 1 ? 'Tem 1 tarefa em aberto' : `Tem ${abertas} tarefas em aberto`}.` : '';
   if (agentes === 0) {
@@ -649,11 +731,13 @@ export function montarGalaxia(
       const tamanho = vazio ? 40 : Math.min(88, 56 + g.membros.length * 5);
       const nome = nomeDe(chave);
       const luas = luasDe(g.membros, tamanho / 2 + 4, agora, nome);
+      const x = cx + anel.rx * Math.cos(ang);
+      const y = cy + anel.ry * Math.sin(ang);
       return {
         chave,
         nome,
-        x: cx + anel.rx * Math.cos(ang),
-        y: cy + anel.ry * Math.sin(ang),
+        x,
+        y,
         tamanho,
         variacao: (hash(chave) % VARIACOES_DE_PLANETA) + 1,
         luas,
@@ -662,6 +746,7 @@ export function montarGalaxia(
         fluxo: fluxoDoProjeto(g.membros, agora),
         peca: pecaDoPlaneta(chave, (hash(chave) % VARIACOES_DE_PLANETA) + 1),
         forma: 'planeta' as const,
+        secoes: secoesNoPlaneta(chave, f.secoes ?? [], g.membros, tamanho),
         porque: porqueDoPlaneta(nome, g.membros.length, comandantesDe(chave).map((k) => k.a.nome), abertasDe(chave), haDados, nomeDoTg),
       };
     });

@@ -1,5 +1,6 @@
 import { afterEach } from 'vitest';
 import { cleanup, configure } from '@testing-library/react';
+import { invalidarConexoes } from '../../features/conexoes/cache-de-conexoes';
 import { resetMockFlag } from '../../lib/mock-flag';
 import { resetStreamHubs } from '../../lib/stream-hub';
 
@@ -12,4 +13,5 @@ afterEach(() => {
   cleanup();
   resetStreamHubs();
   resetMockFlag();
+  invalidarConexoes();
 });

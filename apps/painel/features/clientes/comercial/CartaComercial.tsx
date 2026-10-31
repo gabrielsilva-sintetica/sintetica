@@ -10,7 +10,7 @@
 
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Activity, AudioLines, CalendarClock, CalendarDays, ExternalLink, FileSignature, FileText, Flag, Minus, MessageCircle, Plus, Radio, RotateCcw, Siren, Tag, Users } from 'lucide-react';
+import { Activity, AudioLines, CalendarClock, CalendarDays, ExternalLink, Minus, MessageCircle, Plus, Radio, RotateCcw, Siren, Tag } from 'lucide-react';
 import { PECAS, type IdDaPeca } from '../../../components/pecas/catalogo';
 import { NivelDeDetalheContexto, PecaNoSvg, useMovimentoReduzidoDoNavegador, useTelaDeToque } from '../../../components/pecas/PecaVisual';
 import { FiltrosDeGravacao, LogoGravada } from '../../../components/pecas/LogoGravada';
@@ -81,14 +81,14 @@ const COR_DA_LIGACAO: Record<Constelacao['tipo'], string> = {
   projeto: '#7dd3fc',
   concorrente: '#fb7185',
 };
-const ICONE_DA_PARTE: Record<TipoDeParte, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
-  proposta: FileText,
-  contrato: FileSignature,
-  contatos: Users,
-  reunioes: CalendarDays,
-  whatsapp: MessageCircle,
-  atividades: Activity,
-  passo: Flag,
+export const PECA_DA_PARTE: Record<TipoDeParte, IdDaPeca> = {
+  proposta: 'parte-proposta',
+  contrato: 'parte-contrato',
+  contatos: 'parte-contatos',
+  reunioes: 'parte-reunioes',
+  whatsapp: 'parte-whatsapp',
+  atividades: 'parte-atividades',
+  passo: 'parte-passo',
 };
 
 const rad = (graus: number) => (graus * Math.PI) / 180;
@@ -620,7 +620,7 @@ export const CartaComercial = forwardRef<AmbienteHandle, CartaComercialProps>(fu
                   transform={`translate(${p.x} ${p.y})`}
                 >
                   <circle r={T * 0.42} fill="url(#comercial-halo)" className={estilos.portalHalo} />
-                  <PecaNoSvg id="portal-de-salto" x={-T / 2} y={-T / 2} largura={T} parada={!ativo || parado} />
+                  <PecaNoSvg id="portal-de-salto" x={-T / 2} y={-T / 2} largura={T} parada={!ativo || parado || nivel >= 2} />
                   <EstacaoDoPortal T={T} angulo={p.angulo} doca={doca} naves={naEtapa} />
                   <circle r={T * 0.5} className={estilos.alvoPortal} onClick={() => escolher(chave)} onPointerEnter={(e) => e.pointerType === 'mouse' && aoSobrevoar(chave, true)} onPointerLeave={(e) => e.pointerType === 'mouse' && aoSobrevoar(chave, false)} />
                   <g className={`${estilos.rotulo} ${destacado(chave) ? estilos.rotuloVisivel : ''}`} transform={`translate(0 ${T * 0.56})`}>
@@ -640,7 +640,7 @@ export const CartaComercial = forwardRef<AmbienteHandle, CartaComercialProps>(fu
             <g data-corpo="porto" className={`${destacado('porto') ? estilos.focado : ''}`} transform={`translate(${carta.porto.x} ${carta.porto.y})`}>
               <circle r={carta.porto.tamanho * 0.84} className={estilos.orbita} />
               <circle r={carta.porto.tamanho * 0.5} fill="url(#comercial-halo)" />
-              <PecaNoSvg id="sede-sintetica" x={-carta.porto.tamanho / 2} y={-carta.porto.tamanho / 2} largura={carta.porto.tamanho} parada={parado || toque} />
+              <PecaNoSvg id="sede-sintetica" x={-carta.porto.tamanho / 2} y={-carta.porto.tamanho / 2} largura={carta.porto.tamanho} parada={parado || toque || nivel >= 2} />
               <EstacaoDoPortal T={carta.porto.tamanho} angulo={carta.portais[3]!.angulo + 180} doca={docaDoPorto} naves={ganhosNoPorto} porto />
               <circle r={carta.porto.tamanho * 0.5} className={estilos.alvoPortal} onClick={() => escolher('porto')} onPointerEnter={(e) => e.pointerType === 'mouse' && aoSobrevoar('porto', true)} onPointerLeave={(e) => e.pointerType === 'mouse' && aoSobrevoar('porto', false)} />
               <g className={`${estilos.rotulo} ${destacado('porto') ? estilos.rotuloVisivel : ''}`} transform={`translate(0 ${carta.porto.tamanho * 0.52})`}>
@@ -947,8 +947,8 @@ function NaveDaCarta({
               const x = Math.cos(rad(p.angulo)) * radio;
               const y = Math.sin(rad(p.angulo)) * radio;
               const k = `parte:${p.chave}`;
-              const Icone = ICONE_DA_PARTE[p.tipo];
               const r = L * 0.085;
+              const lado = r * 2.6;
               return (
                 <g key={p.chave}>
                   <line x1={Math.cos(rad(p.angulo)) * L * 0.24} y1={Math.sin(rad(p.angulo)) * L * 0.24} x2={x} y2={y} className={estilos.espoca} data-estado={p.estado} />
@@ -965,11 +965,9 @@ function NaveDaCarta({
                     onPointerLeave={(e) => e.pointerType === 'mouse' && aoSobrevoar(k, false)}
                   >
                     <circle r={r * 1.35} className={estilos.parteAnel} />
-                    <circle r={r} className={estilos.parteDisco} />
-                    <g transform={`translate(${-r * 0.55} ${-r * 0.55})`} className={estilos.parteIcone}>
-                      <Icone size={r * 1.1} strokeWidth={2.2} />
-                    </g>
-                    <g className={`${estilos.rotulo} ${destaque(k) ? estilos.rotuloVisivel : ''}`} transform={`translate(0 ${r * 1.35})`}>
+                    <circle r={r * 1.25} className={estilos.alvo} />
+                    <PecaNoSvg id={PECA_DA_PARTE[p.tipo]} x={-lado / 2} y={-lado / 2} largura={lado} className={estilos.partePeca} parada />
+                    <g className={`${estilos.rotulo} ${destaque(k) ? estilos.rotuloVisivel : ''}`} transform={`translate(0 ${r * 1.45})`}>
                       <text className={estilos.rotuloNome}>{p.nome}</text>
                     </g>
                   </g>
@@ -992,27 +990,20 @@ function NaveDaCarta({
   );
 }
 
-function EdwinNoSvg({ s, trabalhando }: { s: number; trabalhando: boolean }) {
-  const u = s / 64;
-  return (
-    <g transform={`translate(${-s / 2} ${-s / 2}) scale(${u})`} className={estilos.edwin} data-trabalhando={trabalhando || undefined}>
-      <line x1="32" y1="14" x2="32" y2="8" stroke="#e08a4c" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="32" cy="6.5" r="3.4" fill="#ff5a4d" className={estilos.edwinLed} />
-      <rect x="2.5" y="27" width="7" height="16" rx="3.5" fill="#2b160a" stroke="#e08a4c" strokeWidth="1.6" />
-      <rect x="54.5" y="27" width="7" height="16" rx="3.5" fill="#2b160a" stroke="#e08a4c" strokeWidth="1.6" />
-      <rect x="8" y="14" width="48" height="42" rx="15" fill="#3a2010" stroke="#e08a4c" strokeWidth="2" />
-      {[23, 41].map((cx) => (
-        <g key={cx} className={estilos.edwinCarrete} style={{ transformOrigin: `${cx}px 30px` }}>
-          <circle cx={cx} cy="30" r="7.5" fill="#2b160a" stroke="#f4bb85" strokeWidth="1.8" />
-          <path d={`M${cx} 24.5v11M${cx - 5.5} 30h11`} stroke="#e08a4c" strokeWidth="1.6" strokeLinecap="round" />
-        </g>
-      ))}
-      <rect x="22" y="44" width="4" height="6" rx="1" fill="#e08a4c" />
-      <rect x="30" y="41" width="4" height="9" rx="1" fill="#f4bb85" />
-      <rect x="38" y="44" width="4" height="6" rx="1" fill="#e08a4c" />
-    </g>
-  );
-}
+/** Peça do catálogo para cada papel da equipe no L3 (mundo.ts). */
+export const PECA_DO_MEMBRO: Record<Membro['papel'], IdDaPeca> = {
+  vega: 'estacao-vega',
+  edwin: 'edwin',
+  worker: 'worker',
+  humano: 'astronauta',
+};
+
+const LARGURA_DO_MEMBRO: Record<Membro['papel'], number> = {
+  vega: 1.4,
+  edwin: 1.24,
+  worker: 1.1,
+  humano: 1.24,
+};
 
 function MembroDaEquipe({
   m,
@@ -1037,6 +1028,7 @@ function MembroDaEquipe({
   const x = Math.cos(rad(m.angulo)) * R;
   const y = Math.sin(rad(m.angulo)) * R;
   const s = L * 0.14;
+  const w = s * LARGURA_DO_MEMBRO[m.papel];
   // o Edwin anda pelas partes que os blocos dele tocam; sem rota fica no lugar dele
   const radioPartes = RAIO_DAS_PARTES * L;
   const ponto = (t: TipoDeParte) => {
@@ -1055,9 +1047,19 @@ function MembroDaEquipe({
         data-papel={m.papel}
         data-trabalhando={m.trabalhando || undefined}
         data-corpo={chave}
+        role="button"
+        tabIndex={0}
+        aria-label={`${m.nome}${m.trabalhando ? ', trabalhando agora' : ''}`}
         onClick={(e) => {
           e.stopPropagation();
           aoEscolher(chave);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            aoEscolher(chave);
+          }
         }}
         onPointerEnter={(e) => e.pointerType === 'mouse' && aoSobrevoar(chave, true)}
         onPointerLeave={(e) => e.pointerType === 'mouse' && aoSobrevoar(chave, false)}
@@ -1065,31 +1067,16 @@ function MembroDaEquipe({
         <g transform={andando ? undefined : `translate(${x} ${y})`}>
           {andando ? <animateMotion dur={`${Math.max(8, rota.length * 4)}s`} repeatCount="indefinite" path={caminho!} /> : null}
           <circle r={s * 0.78} className={estilos.membroAlvo} />
-          {m.papel === 'edwin' ? (
-            <>
-              <EdwinNoSvg s={s} trabalhando={m.trabalhando} />
-              {m.acao === 'ouvindo' ? (
-                <g className={estilos.ondas}>
-                  <path d={`M ${s * 0.62} ${-s * 0.2} q ${s * 0.18} ${s * 0.2} 0 ${s * 0.4}`} />
-                  <path d={`M ${s * 0.8} ${-s * 0.34} q ${s * 0.3} ${s * 0.34} 0 ${s * 0.68}`} />
-                </g>
-              ) : null}
-              {m.acao === 'enviando' ? (
-                <circle r={s * 0.07} cy={-s * 0.62} fill="#f4bb85" className={estilos.envio} />
-              ) : null}
-            </>
-          ) : m.papel === 'vega' ? (
-            <PecaNoSvg id="estacao-vega" x={-s * 0.7} y={-s * 0.7} largura={s * 1.4} parada />
-          ) : m.papel === 'worker' ? (
-            <PecaNoSvg id="worker" x={-s * 0.55} y={-s * 0.55} largura={s * 1.1} parada />
-          ) : (
-            <g>
-              <circle r={s * 0.5} className={estilos.humano} />
-              <text className={estilos.humanoSigla} style={{ fontSize: s * 0.42 }}>
-                {iniciais(m.nome)}
-              </text>
+          <PecaNoSvg id={PECA_DO_MEMBRO[m.papel]} x={-w / 2} y={-w / 2} largura={w} parada />
+          {m.papel === 'edwin' && m.acao === 'ouvindo' ? (
+            <g className={estilos.ondas}>
+              <path d={`M ${s * 0.62} ${-s * 0.2} q ${s * 0.18} ${s * 0.2} 0 ${s * 0.4}`} />
+              <path d={`M ${s * 0.8} ${-s * 0.34} q ${s * 0.3} ${s * 0.34} 0 ${s * 0.68}`} />
             </g>
-          )}
+          ) : null}
+          {m.papel === 'edwin' && m.acao === 'enviando' ? (
+            <circle r={s * 0.07} cy={-s * 0.68} fill="#f4bb85" className={estilos.envio} />
+          ) : null}
           <g className={`${estilos.rotulo} ${destacado ? estilos.rotuloVisivel : ''}`} transform={`translate(0 ${s * 0.9})`}>
             <text className={estilos.rotuloNome}>{m.nome}</text>
           </g>

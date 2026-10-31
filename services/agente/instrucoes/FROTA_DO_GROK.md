@@ -16,7 +16,7 @@ As outras seções do Grok são uma por projeto, criadas pelo Gabriel; o Grok n�
 
 **Bots de tarefa** (`role = task_bot`) nascem do Task Giver. Cada um cria e opera os agentes que a tarefa pede:
 - chats do Claude Code e do Antigravity;
-- Cloud Agents do Cursor;
+- Cloud Agents do Cursor (por eles, ou pelo Origin no navegador, passa toda busca, leitura, reorganização, merge, commit e push de repositório: regra do Gabriel);
 - VMs do Colab ou da nuvem;
 - terminais;
 - agentes de navegador: Grok, Gemini, ChatGPT e Claude na web.
@@ -36,6 +36,8 @@ Cada agente operado é registrado no painel com o bot como pai. O **Cobaia** (`g
 - Na frota aparece como `deepseek_web`, provedor `deepseek`.
 
 Peça ao bot de tarefa para abri-los. Cada chat aberto vira um agente da frota (`claude_web`, `chatgpt_web`, `gemini_web`, `grok_web`, `deepseek_web`).
+
+**Grok como worker: conta `grok-2` primeiro** (pedido do Gabriel, 31/10/2026). É o Grok da Sintetica Solutions (`gabrielsilva@sinteticasolutions.com.br`, 4x de uso), logado no perfil "Your Chrome"; serve ao Grok na web, ao Grok Bot e ao Cursor (`cursor-2`). A `grok-1` (SuperGrok do Gabriel) fica de reserva. Ao registrar o worker: `--conta grok-2`.
 
 ## 2. O fluxo de uma tarefa nova (ordem fixa)
 1. **VEGA Chat**, só se faltar informação: `pedir_ao_bot_central` com `role = vega_chat` e uma pergunta fechada.

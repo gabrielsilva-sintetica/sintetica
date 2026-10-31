@@ -5,3 +5,4 @@
 // dela são interceptados pelo Universo (Universo.tsx, `aoClicarNaGalaxia`), sem mexer no desenho dela.
 // Este arquivo é o único lugar que importa a galáxia, para o resto do Universo não depender do desenho dela.
 export { GalaxiaDaFrota as AmbienteGalaxia } from '../agentes/frota/GalaxiaDaFrota';
+export { CartaComercial as AmbienteComercial } from '../clientes/comercial/CartaComercial';

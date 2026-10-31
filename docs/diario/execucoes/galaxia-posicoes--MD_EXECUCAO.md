@@ -52,10 +52,17 @@ Tudo em `features/agentes/frota/galaxia.ts` (`montarGalaxia`):
 ## Para a VPS (pedidos que o controle enfileira para o Claude e o Antigravity da VPS)
 Cada pedido sai de branch própria cortada da `main` (`vps/galaxia-<nome>`), testa na VPS (receita do Spider §7.5) e publica por push na `main` depois de `git merge origin/main`. A arte da galáxia é do chat "Galáxia: acabamento": nenhum pedido aqui reescreve as peças dele. Briefs no PromptLens, do geral ao particular, fechando com o que evitar.
 
-1. **Antigravity: sinal de estado na doca das estações de serviço.**
+1. **Antigravity: sinal de estado na doca das estações de serviço.** *(concluído na branch `vps/galaxia-doca-estado`, 2026-10-31)*
    - Brief: painel espacial interno da Sintetica; galáxia `/`; as 5 estações de serviço em volta da sede; hoje a doca só muda de âmbar para vermelho. Desenhar três estados da luz da doca (ok, degradado, caído) e um pulso curto quando a verificação chega (`verificadoEm` muda), em SVG/CSS no `DocaDeNaves.tsx`; leitura em 375 px; desligado com `prefers-reduced-motion`.
    - Evitar: texto fixo no desenho, mexer nas imagens `estacao-servico-*.webp`, cor fora da paleta de `packages/ui`.
-   - Arquivos: `features/agentes/frota/DocaDeNaves.tsx`, `galaxia.module.css`.
+   - Arquivos: `features/agentes/frota/DocaDeNaves.tsx`, `galaxia.module.css`, `features/agentes/frota/GalaxiaDaFrota.tsx`, `tests/unit/galaxia-antigravity.test.tsx`.
+   - O que foi feito:
+     - `DocaDeNaves.tsx` ganhou `estado` (`'ok' | 'degraded' | 'down' | 'unknown' | 'degradado' | 'caido'`) e `verificadoEm` (`string | null`), mantendo `alerta` compatível (`resolverEstadoDaDoca`).
+     - Três estados desenhados por cor (somente tokens de `packages/ui/src/styles/tokens.css`: `#34d399` `--ok`, `#ffcf70` `--spider-solda` / `#c9a38a` `--warm`, `#f87171` `--danger`, `#eaf3ff` `--spider-hi`, `#6b7789` `--spider-lo`, `#11151c` `--spider-ink`, `#0a0a0c` `--bg-surface`, `#000000` `--bg-main`) e por forma geométrica sem texto fixo: `ok` (barra contínua e faróis circulares com anel duplo estável), `degraded` (barra tracejada e faróis em losango com cadência `.docaLuzDegradada`), `down` (porta trancada em `0`, trava em `X` sobre as folhas e faróis de alerta duplo `.docaLuzCaida`).
+     - Leitura em 375 px (`longe` com raio mínimo em pixels de tela via `1 / nivel.pxPorUnidade`): anel + núcleo circular em `ok`, anel tracejado + losango em `degraded`, anel + `X` em `down`.
+     - Pulso curto (`850 ms`, `.docaPulsoVerificacao` / `.docaPulsoOnda`) disparado quando `verificadoEm` muda, desligado em `prefers-reduced-motion: reduce` (no hook e no CSS).
+     - `GalaxiaDaFrota.tsx` passa `estado={estado?.status}` e `verificadoEm={estado?.verificadoEm}` para a doca de cada uma das 5 estações de serviço da sede.
+   - Resultado dos testes na VPS: `npx vitest run tests/unit/galaxia-antigravity.test.tsx tests/unit/galaxia-posicoes.test.ts tests/unit/galaxia-polimento.test.ts tests/unit/galaxia-controles.test.tsx tests/unit/frota.test.tsx tests/unit/pecas-visuais.test.tsx` (111 testes passando) e `npx tsc --noEmit` (0 erros).
 2. **Claude: teste unitário das estações e dos portos.**
    - Brief: `posicaoDosServicos` (anel parado, começa no alto, sentido horário), `duracaoDoCicloDoServico` (7 s + latência/60, teto 30, 12 s sem latência) e `montarRotas` (um porto por planeta, na média das direções dos emissores; emissor mais perto puxa o porto para ~metade do caminho) ainda não têm teste. Acrescentar em `tests/unit/galaxia-posicoes.test.ts`, sem rede.
    - Evitar: `Math.random`, depender do relógio.
@@ -68,7 +75,25 @@ Cada pedido sai de branch própria cortada da `main` (`vps/galaxia-<nome>`), tes
    - Brief: `busca-galaxia.ts` lista as estações pelo nome; acrescentar o estado da conexão ao `sub` ("Estação da sede · ok · 39 ms") e deixar a busca por "caído" ou "degradado" achar a estação com problema.
    - Evitar: rótulo fixo novo na tela; texto só no resultado da busca.
    - Teste: `tests/unit/galaxia-controles.test.tsx`.
+   - **Feito (31/10, branch `vps/galaxia-busca-estado`):** `corposDoSistema(s, conexoes?)` em `busca-galaxia.ts` recebe o mapa de `useConexoesDosServicos` e monta o `sub` como `Estação da sede · <estado> · <ms> ms · <papel>` (estados: ok, degradado, caído, sem verificação; sem conexão carregada o estado some). `GalaxiaDaFrota.tsx` passa `conexoes` ao `useMemo` dos corpos. A busca por "caído"/"caido"/"degradado" acha a estação com problema (o `pontos` já olha o `sub`). Nenhum rótulo novo na tela. Testes: 3 casos novos em `galaxia-controles.test.tsx`; `npx vitest run tests/unit/galaxia-controles.test.tsx tests/unit/galaxia-polimento.test.ts` = 26 passam; `npx tsc --noEmit` limpo. Sem conferir: tela real (resultado da busca no navegador) e `next build`.
 5. **Antigravity: medição automática de estouro como teste e2e.**
    - Brief: o medidor de estouro (seção da receita do Spider §7.5) virou rotina manual; transformar em teste Playwright em `apps/painel/tests/e2e/` que abre `/`, `/spider`, `/vega` e `/vega?aba=conexoes` em 375 e 768 com `PAINEL_MOCK=1`, espera `[data-corpo]` quando houver e falha se algum elemento sair da largura sem recorte.
    - Evitar: rodar no computador do Gabriel (só VPS), screenshot como critério.
    - Teste: `npx playwright test tests/e2e/<arquivo>` na VPS.
+
+## 8. Pedido VPS item 2: teste das estações e dos portos (2026-10-31, branch `vps/galaxia-teste-estacoes`)
+- Acrescentados 6 testes em `apps/painel/tests/unit/galaxia-posicoes.test.ts`: `posicaoDosServicos` (começa no alto, horário, raio fixo, parado), `duracaoDoCicloDoServico` (7 s + latência/60, teto 30, 12 s sem latência ou indefinido) e `montarRotas` (um porto por planeta; média das direções; emissor perto puxa o porto para 0,55 da distância; sentido ida/volta). Sem rede, sem `Math.random`, sem relógio.
+- Resultado: `npx vitest run tests/unit/galaxia-posicoes.test.ts` na VPS, 19 de 19 passando (eram 13). Sem mudança de código de produção.
+- Não conferido: typecheck e o resto da suíte (só o arquivo do item foi rodado).
+### Pedido VPS 3 — conexões sem buscar duas vezes (31/10/2026, branch `vps/galaxia-conexoes-cache`)
+- Causa: `useConexoesDosServicos` (galáxia) e `useConnections` (via `useResource`) chamavam `buscarConexoes` cada um por si; `useTarefasDosClientes` não é cache (só um intervalo próprio), então não havia padrão a copiar.
+- Feito: `apps/painel/features/conexoes/cache-de-conexoes.ts` (TTL 20 s, busca única em voo, `invalidarConexoes()`); a galáxia e a tela de Conexões leem por `buscarConexoesEmCache`; a galáxia segue revalidando a cada 60 s; "Verificar agora", salvar validade e "Tentar de novo" invalidam o cache antes de reler. `POST connections/{slug}/check` e o contrato da API intactos. `tests/unit/setup.ts` limpa o cache a cada teste.
+- Testes: `tests/unit/cache-de-conexoes.test.ts` (5 casos, novo). `npx vitest run` em cache-de-conexoes, galaxia-*, fluxos-operacao, alerta-de-chaves, telas: 8 arquivos, 153 testes passando. `npm run typecheck`: sem erros.
+- Sem conferir: suíte completa, navegação real galáxia ↔ `/vega?aba=conexoes`; `useAlertasDeChaves` continua com busca própria (10 min), fora do cache.
+
+## 9. Pedido VPS item 5: medição de estouro como teste e2e (2026-10-31, branch `vps/galaxia-estouro-e2e`)
+- Novos: `apps/painel/tests/e2e/estouro.spec.ts` e `playwright.estouro.config.ts` (config própria: sobe `next dev` com `PAINEL_MOCK=1`, sem Docker nem o global-setup da pilha). 4 telas (`/`, `/spider`, `/vega`, `/vega?aba=conexoes`) × 375 e 768 = 8 testes. Falha se elemento com caixa fora de `clientWidth` não tem ancestral com `overflow-x` hidden/clip/auto/scroll, ou se `scrollWidth` do documento passa de `clientWidth`. Sem screenshot.
+- Achado: com `PAINEL_MOCK=1` o BFF não serve `fleet` (404) e o cliente não entra em demonstração, então `/` mostrava "A frota não respondeu" e `[data-corpo]` ficava em 0 (o zero falso da receita). O teste dá uma frota de exemplo a `/` por `page.route('**/api/fleet')` e espera `[data-corpo]` > 0 ali; nas outras telas espera até 5 s se houver.
+- Resultado na VPS: `npx playwright test -c tests/e2e/playwright.estouro.config.ts` → 8 de 8 passando (54 s). Sem mudança de código de produção; nenhum estouro encontrado.
+- Não conferido: o teste nunca foi visto falhando de propósito (sem estouro injetado); `typecheck` e vitest não rodados; `/spider`, `/vega` e a aba de conexões em mock não têm `[data-corpo]`/dados reais (conexões sem API respondem 404 em mock), então medem a casca da tela.
+

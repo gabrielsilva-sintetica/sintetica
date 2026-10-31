@@ -57,4 +57,5 @@ Os campos são O QUE PREPARAR, LOGINS A CONFERIR OU RELIGAR, CHAVES OU LOGINS NO
 - Memória da execução em docs/memorias/ (R11).
 - Você não apaga programa nem login que esteja em uso sem pedido.
 - Falha vira a2a evento --type blocked na hora, com o comando que falhou.
+- Repositório (regra do Gabriel, 31/10): busca, leitura, reorganização, merge, commit e push vão pelo Cloud Cursor (API ou CLI agent, contas cursor-2 e depois cursor-1) ou pelo Origin no navegador, sempre que possível. Para se contextualizar, mande a leitura a um Cloud Agent em modo leitura em vez de varrer o repositório com o próprio modelo.
 ```

@@ -145,6 +145,7 @@ Valores só em `~/.sintetica/painel-prod.env` (computador do Gabriel) e nos segr
 ### D1 — frota do Grok e Cursor Cloud (2026-10-29)
 | Nome | Onde | Para quê |
 |---|---|---|
+| `CURSOR_API_KEY_SINTETICA` | `~/.sintetica/painel-prod.env`; Fly `sintetica-painel` (segredo); cofre `cursor-2` | Cloud Agents do Cursor pela conta do Grok da Sintetica (`cursor-2`, prioritária). `repo_pelo_cursor` usa esta primeiro e cai para `CURSOR_API_KEY` se ela faltar ou recusar |
 | `CURSOR_API_KEY` | `~/.sintetica/painel-prod.env`; Fly `sintetica-painel` (segredo); `agentes/grokbot/.env.grok` e `.env.<slug>` da frota (fora do Git) | Cloud Agents do Cursor (API v1) e checagem da conexão `cursor` em Conexões. Chave `sintetica-painel-cloud-agents`, tipo Cursor, sem expiração |
 | `CURSOR_AUTH_TOKEN` | máquina do Grok (ambiente do terminal, criada pelo `origin auth login` em 2026-10-30) | Sessão da CLI `origin` (Origin, codebase `sintetica`). Atrapalha o `agent` do Cursor: rodar com `env -u CURSOR_AUTH_TOKEN` |
 | `CURSOR_API_URL` | opcional (padrão `https://api.cursor.com`) | base da API do Cursor |
@@ -167,11 +168,10 @@ Valores em `~/.sintetica/executor-vps.env` da VPS (600, fora do Git). Só nomes 
 
 | Nome | Estado | Onde vive | Quem lê | Para que serve |
 |---|---|---|---|---|
-| `EXECUTOR_FERRAMENTAS_CODIGO` | ativa; ampliada em 31/10 ~02:40 pelo controle ("Sim, liberar" e "SEMPRE LIBERE" do Gabriel); backup do env anterior em `executor-vps.env.bak-0240` | env do executor na VPS | `executor-vps` (tipo `codigo`, `--allowedTools`) | ferramentas do `claude -p` nos pedidos de código: `Read,Grep,Glob,Edit,Write,Bash` (Bash inteiro desde ~02:50: a lista por binário não casava com `VAR=x bash ...` nem com caminho absoluto) |
+| `EXECUTOR_FERRAMENTAS_CODIGO` | ativa; ampliada em 31/10 ~02:40 pelo controle ("Sim, liberar" e "SEMPRE LIBERE" do Gabriel); backup do env anterior em `executor-vps.env.bak-0240` | env do executor na VPS | `executor-vps` (tipo `codigo`, `--allowedTools`) | ferramentas do `claude -p` nos pedidos de código: `Read,Grep,Glob,Edit,Write,Bash` (Bash inteiro desde ~02:50: a lista por binário não casava com `VAR=x bash ...` nem com caminho absoluto). (Em 05:52 UTC foi regravada por engano com a lista por binário e voltou a `Bash` inteiro às ~06:00 UTC, com o sim do Gabriel; o processo no ar nunca mudou.) |
 | `PATH` (no env do executor) | ativa, 31/10 ~02:50 | env do executor na VPS | `executor-vps` | inclui `~/.cargo/bin` e `~/.local/bin`, que o serviço do systemd não tinha (`cargo: command not found`) |
 | `EXECUTOR_AGY_PERMISSAO` | ativa (`always-proceed`), 31/10 ~02:40, liberada pelo Gabriel | env do executor na VPS | `executor-vps` (tipo `front`, `toolPermission` no `--settings` do agy) | modo de permissão do agy sem tela; vazio = padrão do agy (`request-review`, que nega a escrita do subagente de imagem) |
 | `EXECUTOR_AGY_COMANDOS` | ativa (padrão no código) | env do executor ou padrão `git,ls,cat,node,npm,npx,python3` | `executor-vps` (tipo `front`) | binários que o agy roda sem tela (`command(<binário>)` em `permissions.allow`) |
-| `EXECUTOR_AGY_PERMISSAO` | planejada; depende do sim do Gabriel | env do executor | `executor-vps` (tipo `front`) | `toolPermission` do agy; `always-proceed` deixa o subagente de imagem gravar no worktree |
 
 ## Configurações que não são variáveis
 Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seção 3.

@@ -122,6 +122,21 @@
 .ceu:not(.arrastando) {
   cursor: grab;
 }
+/* No toque, sem filtros no SVG (sombras e a gravação das logos com iluminação especular): no celular cada quadro da câmera
+   repinta o desenho inteiro e, com eles, a GPU não acaba a tempo; o Chrome do Android mostra o fundo no lugar do que não
+   pintou (só o céu, que é canvas, andava). */
+@media (pointer: coarse) {
+  /* o desenho pinta só a tela (com overflow visível, a camada vai até a borda do mundo, que no zoom passa do limite da GPU) */
+  .svg {
+    overflow: hidden;
+  }
+  .svg * {
+    filter: none !important;
+  }
+  .ceu.arrastando .svg * {
+    transition: none !important;
+  }
+}
 
 
 .svg {
@@ -130,6 +145,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+  transform-origin: 0 0;
 }
 
 .camadaCorpos {
@@ -1835,6 +1851,14 @@ video.videoLoop {
 .superficie {
   transition: opacity 0.5s;
 }
+/* nuvens sobre a superfície: o vídeo cobre o quadrado do planeta, o círculo recorta */
+.nuvens {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
 /* agentes pousados na superfície: entram com ela, sombra suave no chão (a luz vem de cima à esquerda) */
 .pouso {
   animation: entraPouso 0.6s ease-out both;
@@ -1871,6 +1895,106 @@ video.videoLoop {
 }
 @media (prefers-reduced-motion: reduce) {
   .superficieImagem {
+    animation: none;
+  }
+}
+
+/* Doca de naves: três estados da luz (ok, degradado, caído) e pulso curto quando a verificação chega (`verificadoEm` muda) */
+.doca {
+  pointer-events: none;
+}
+.docaLuzOk {
+  opacity: 0.96;
+}
+.docaLuzDegradada {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: docaDegradada 1.8s ease-in-out infinite;
+}
+.docaLuzCaida {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: docaCaida 1.1s ease-in-out infinite;
+}
+.docaPulsoVerificacao {
+  pointer-events: none;
+}
+.docaPulsoOnda {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: docaPulsoChegada 0.8s var(--easing-fluid) forwards;
+}
+.docaPulsoOndaInterna {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: docaPulsoInterno 0.65s var(--easing-fluid) forwards;
+}
+@keyframes docaDegradada {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+@keyframes docaCaida {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes docaPulsoChegada {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+@keyframes docaPulsoInterno {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docaLuzDegradada,
+  .docaLuzCaida,
+  .docaPulsoOnda,
+  .docaPulsoOndaInterna {
+    animation: none;
+  }
+  .docaPulsoVerificacao {
+    display: none;
+  }
+}
+
+/* Motor de níveis (lod/CorpoEmNiveis.tsx): os ladrilhos da pirâmide entram por cima da peça com um fade curto; o brilho
+   das peças (drop-shadow em .corpoDoPlaneta image) não vale para eles, que emendariam claros um a um. */
+.lod image,
+.corpoDoPlaneta .lod image {
+  filter: none;
+}
+.ladrilhoLod {
+  animation: ladrilhoEntra 0.22s ease-out both;
+}
+@keyframes ladrilhoEntra {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ladrilhoLod {
     animation: none;
   }
 }

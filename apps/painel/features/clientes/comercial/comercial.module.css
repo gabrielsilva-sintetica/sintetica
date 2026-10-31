@@ -502,6 +502,10 @@
   .cartao {
     top: auto;
     bottom: 64px;
+    /* o corpo em foco fica no centro do palco: o cartão ocupa só a metade de baixo (medido em 375: 369 px de cartão cobriam o centro e
+       engoliam os dedos da pinça, que ficava em L2) */
+    max-height: calc(50% - 80px);
+    overflow-y: auto;
   }
 }
 .cartaoTopo {
@@ -958,11 +962,6 @@
 .carta[data-p2='1'] .parte {
   pointer-events: auto;
 }
-.parteDisco {
-  fill: #0b0a18;
-  stroke: #94a3b8;
-  stroke-width: calc(1.5px * var(--inv, 1));
-}
 .parteAnel {
   fill: none;
   stroke: transparent;
@@ -970,38 +969,29 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-.parteIcone {
+.partePeca {
   pointer-events: none;
+  transition: filter 180ms ease;
 }
-.parte[data-estado='viva'] .parteDisco {
-  stroke: #5eead4;
-}
-.parte[data-estado='viva'] .parteIcone {
-  color: #5eead4;
+.parte[data-estado='viva'] .partePeca {
+  filter: drop-shadow(0 0 calc(5px * var(--inv, 1)) rgba(94, 234, 212, 0.72));
 }
 .parte[data-estado='viva'] .parteAnel {
   stroke: rgba(94, 234, 212, 0.6);
   animation: parteOnda 2.2s ease-out infinite;
 }
-.parte[data-estado='feita'] .parteDisco {
-  stroke: #c084fc;
-  fill: #1a1033;
+.parte[data-estado='feita'] .partePeca {
+  filter: drop-shadow(0 0 calc(4px * var(--inv, 1)) rgba(192, 132, 252, 0.68));
 }
-.parte[data-estado='feita'] .parteIcone {
-  color: #e9d5ff;
-}
-.parte[data-estado='alerta'] .parteDisco {
-  stroke: var(--danger);
-}
-.parte[data-estado='alerta'] .parteIcone {
-  color: var(--danger);
+.parte[data-estado='alerta'] .partePeca {
+  filter: drop-shadow(0 0 calc(6px * var(--inv, 1)) rgba(248, 113, 113, 0.85));
 }
 .parte[data-estado='alerta'] .parteAnel {
   stroke: rgba(248, 113, 113, 0.7);
   animation: parteOnda 1.4s ease-out infinite;
 }
 .parte[data-estado='espera'] {
-  filter: saturate(0.6);
+  filter: saturate(0.58) brightness(0.88);
 }
 @keyframes parteOnda {
   from {
@@ -1022,6 +1012,7 @@
 .membro {
   cursor: pointer;
   pointer-events: none;
+  outline: none;
 }
 .carta[data-p3='1'] .membro {
   pointer-events: auto;
@@ -1029,9 +1020,16 @@
 .membroAlvo {
   fill: transparent;
 }
-.membro[data-trabalhando] image,
-.membro[data-trabalhando] .humano {
+.membro:focus-visible .membroAlvo {
+  stroke: var(--accent-glow);
+  stroke-width: calc(1.5px * var(--inv, 1));
+  stroke-dasharray: 4 4;
+}
+.membro[data-trabalhando] image {
   filter: drop-shadow(0 0 5px rgba(94, 234, 212, 0.8));
+}
+.membro[data-papel='edwin'][data-trabalhando] image {
+  filter: drop-shadow(0 0 6px rgba(244, 187, 133, 0.85));
 }
 .feixe {
   stroke: #5eead4;

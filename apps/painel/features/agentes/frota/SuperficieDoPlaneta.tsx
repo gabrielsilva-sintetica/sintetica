@@ -1,12 +1,14 @@
 // A superfície do planeta (Gabriel, 31/10: "planetas com partes internas, continentes... vai só aumentando o nível de detalhes"):
 // quando o zoom enche a tela com o planeta, a imagem dele se dissolve numa visão orbital de baixa altitude (continentes,
-// mares, redes de cidades luminosas), recortada no círculo do planeta, com a luz de uma estrela só (o lado de baixo à direita
+// mares, redes de cidades luminosas), recortada no círculo do planeta, com a luz de uma estrela só (o sol: o lado oposto a ele
 // escurece) e o ar fino na borda. A textura só é pedida quando o planeta passa de SUPERFICIE_DE pixels na tela; de perto troca
 // para a de 2048 px e, no zoom máximo, ganha uma camada de relevo fino. Cinco projetos têm superfície própria.
 // Imagens do Gemini Pro em 2048 px (prompt PromptLens em assets-src/galaxia/superficies.json), em public/painel/galaxia/.
-import React, { useContext, useId } from 'react';
+import React, { useContext, useEffect, useId, useState } from 'react';
 import { hash, type Planeta } from './galaxia';
-import { NivelDeDetalheContexto } from '../../../components/pecas/PecaVisual';
+import { EstacoesDoPlaneta } from './EstacoesDoPlaneta';
+import { NivelDeDetalheContexto, useMovimentoReduzidoDoNavegador } from '../../../components/pecas/PecaVisual';
+import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
 import estilos from './galaxia.module.css';
 
 /** Quantas texturas de superfície existem (superficie-1..N.webp). */
@@ -91,15 +93,67 @@ export function pousosNaSuperficie(
   );
 }
 
+/** Nuvens finas sobre a superfície (loop do Wan 2.2, ida e volta, alfa por brilho: perto/nuvens.webm): entram com a
+ *  superfície inteira e somem quando o close-up começa, como se a câmera descesse através delas. Só no planeta sob o centro. */
+export const NUVENS = { entra: [SUPERFICIE_ATE, 900], sai: [1800, 2600], forca: 0.5 } as const;
+export const opacidadeDasNuvens = (diametro: number) => {
+  const entra = (diametro - NUVENS.entra[0]) / (NUVENS.entra[1] - NUVENS.entra[0]);
+  const sai = 1 - (diametro - NUVENS.sai[0]) / (NUVENS.sai[1] - NUVENS.sai[0]);
+  return NUVENS.forca * Math.max(0, Math.min(1, entra, sai));
+};
+
+/** Tela de toque: no Android o vídeo em foreignObject não acompanha o transform da câmera (o mesmo bug do sol, visto pelo
+ *  chat Galáxia no celular em 31/10), então as nuvens não entram lá. */
+function useToque(): boolean {
+  const [toque, setToque] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia?.('(pointer: coarse)');
+    if (!m) return;
+    setToque(m.matches);
+    const mudou = () => setToque(m.matches);
+    m.addEventListener?.('change', mudou);
+    return () => m.removeEventListener?.('change', mudou);
+  }, []);
+  return toque;
+}
+
 /** Arquivo da textura para um diâmetro de tela: a de 1536 px ou, de perto, a de 2048 px. */
 export const arquivoDaSuperficie = (chave: string, diametro: number) =>
   `/painel/galaxia/${diametro >= SUPERFICIE_HD ? 'hd/' : ''}superficie-${texturaDoPlaneta(chave)}.webp`;
 
-/** `detalhe`: só o planeta sob o centro da tela (ou focado) ganha as camadas em ladrilho (centenas de imagens cada). */
-export function SuperficieDoPlaneta({ p, detalhe = true }: { p: Pick<Planeta, 'chave' | 'tamanho' | 'forma'>; detalhe?: boolean }) {
+/** Quanto o centro da luz se afasta do centro do planeta, em % do círculo (o gradiente antigo, 36%/34%, ficava a ~21%). */
+export const AFASTAMENTO_DA_LUZ = 21;
+
+/** Ângulo (graus, eixo y para baixo como no SVG) da direção do planeta para o sol no mundo. */
+export const anguloParaOSol = (p: { x: number; y: number }, sol: { x: number; y: number }) => (Math.atan2(sol.y - p.y, sol.x - p.x) * 180) / Math.PI;
+
+/** Centro do gradiente de luz (em %): do lado do planeta que olha para o sol. Sem sol, o canto antigo (36%, 34%). */
+export function centroDaLuz(p: { x: number; y: number }, sol?: { x: number; y: number }): { cx: number; cy: number } {
+  if (!sol || (sol.x === p.x && sol.y === p.y)) return { cx: 36, cy: 34 };
+  const a = (anguloParaOSol(p, sol) * Math.PI) / 180;
+  return { cx: 50 + AFASTAMENTO_DA_LUZ * Math.cos(a), cy: 50 + AFASTAMENTO_DA_LUZ * Math.sin(a) };
+}
+
+/** `detalhe`: só o planeta sob o centro da tela (ou focado) ganha as camadas em ladrilho (centenas de imagens cada).
+ *  `sol`: onde o sol está no mundo; a luz da superfície vem do lado dele. */
+export function SuperficieDoPlaneta({
+  p,
+  detalhe = true,
+  sol,
+  children,
+}: {
+  p: Pick<Planeta, 'chave' | 'tamanho' | 'forma' | 'x' | 'y' | 'secoes'>;
+  detalhe?: boolean;
+  sol?: { x: number; y: number };
+  /** desenhado dentro do grupo que gira, depois das seções (ex.: a ação de um agente sobre uma seção, colada ao chão) */
+  children?: React.ReactNode;
+}) {
   const { pxPorUnidade } = useContext(NivelDeDetalheContexto);
   const id = useId().replace(/:/g, '');
   const raio = (p.tamanho / 2) * 0.97;
+  const luz = centroDaLuz(p, sol);
+  const reduzido = useMovimentoReduzidoDoNavegador();
+  const toque = useToque();
   const diametro = p.tamanho * pxPorUnidade;
   const aparece = opacidadeDaSuperficie(diametro);
   // sem close-up próprio, a camada de perto repete a textura em overlay, mais fraca (relevo, não paisagem nova)
@@ -119,7 +173,7 @@ export function SuperficieDoPlaneta({ p, detalhe = true }: { p: Pick<Planeta, 'c
         <clipPath id={`sup-${id}`}>
           <circle r={raio} />
         </clipPath>
-        <radialGradient id={`luz-${id}`} cx="36%" cy="34%" r="90%">
+        <radialGradient id={`luz-${id}`} cx={`${luz.cx.toFixed(1)}%`} cy={`${luz.cy.toFixed(1)}%`} r="90%">
           <stop offset="0%" stopColor="rgba(2,2,8,0)" />
           <stop offset="55%" stopColor="rgba(2,2,8,0.08)" />
           <stop offset="100%" stopColor="rgba(2,2,8,0.58)" />
@@ -132,7 +186,11 @@ export function SuperficieDoPlaneta({ p, detalhe = true }: { p: Pick<Planeta, 'c
       <g clipPath={`url(#sup-${id})`}>
         {/* base e camadas giram juntas; de perto a rotação pausa (o chão escorregaria e a camada viraria bitmap esticado) */}
         <g className={estilos.superficieImagem} style={diametro >= SUPERFICIE_HD ? { animationPlayState: 'paused' } : undefined}>
-          <image href={arquivoDaSuperficie(p.chave, diametro)} x={-lado / 2} y={-lado / 2} width={lado} height={lado} preserveAspectRatio="xMidYMid slice" />
+          {/* a base pela pirâmide (superficies/<textura>): quando a fábrica publicar níveis de 4096 px ou mais, eles entram
+              aqui sem código; as camadas de detalhe abaixo continuam depois do último nível */}
+          <CorpoEmNiveis corpo={`superficies/${texturaDoPlaneta(p.chave)}`} x={-lado / 2} y={-lado / 2} largura={lado} limita={false}>
+            <image href={arquivoDaSuperficie(p.chave, diametro)} x={-lado / 2} y={-lado / 2} width={lado} height={lado} preserveAspectRatio="xMidYMid slice" />
+          </CorpoEmNiveis>
           {camadas.map((c) => {
             const t = lado / c.ladrilhos;
             const href = ladrilhoDaCamada(p.chave, c);
@@ -145,7 +203,15 @@ export function SuperficieDoPlaneta({ p, detalhe = true }: { p: Pick<Planeta, 'c
               </g>
             );
           })}
+          {/* as seções reais do projeto (Admin, App, Site...) moram no chão: giram com ele e recebem a mesma luz */}
+          {p.secoes?.length ? <EstacoesDoPlaneta secoes={p.secoes} chave={p.chave} /> : null}
+          {children}
         </g>
+        {detalhe && !reduzido && !toque && opacidadeDasNuvens(diametro) > 0 ? (
+          <foreignObject x={-raio} y={-raio} width={raio * 2} height={raio * 2} style={{ opacity: opacidadeDasNuvens(diametro) }}>
+            <video className={estilos.nuvens} src="/painel/galaxia/perto/nuvens.webm" autoPlay muted loop playsInline aria-hidden="true" />
+          </foreignObject>
+        ) : null}
         <circle r={raio} fill={`url(#luz-${id})`} />
       </g>
       <circle r={raio} fill={`url(#ar-${id})`} />

@@ -1,0 +1,21 @@
+{
+  "agente": "claude-code-vps",
+  "projeto": "iocus",
+  "repo": "iocusapp/iocus",
+  "demanda": "admin-eventos-reorganizacao",
+  "titulo": "Admin IOCUS: Eventos em 6 páginas (Check-in, Reservas, Mapa, CRM, Faturamentos, Parâmetros)",
+  "titulo_curto": "Eventos IOCUS",
+  "tags": ["iocus", "admin", "eventos", "frota-vps", "frontend"],
+  "tmux": "iocus-eventos",
+  "branch_integracao": "feat/admin-eventos",
+  "worktree_integracao": "wt-integracao",
+  "docs_entrega": "admin/docs/eventos",
+  "chats": [
+    {"slug": "checkin", "nome": "IOCUS Eventos · Check-in com busca por nome", "worktree": "wt-checkin", "branch": "feat/admin-eventos-checkin"},
+    {"slug": "crm", "nome": "IOCUS Eventos · CRM de festas", "worktree": "wt-crm", "branch": "feat/admin-eventos-crm"},
+    {"slug": "faturamentos", "nome": "IOCUS Eventos · Faturamentos", "worktree": "wt-faturamentos", "branch": "feat/admin-eventos-faturamentos"},
+    {"slug": "parametros", "nome": "IOCUS Eventos · Parâmetros", "worktree": "wt-parametros", "branch": "feat/admin-eventos-parametros"},
+    {"slug": "reservas-mapa", "nome": "IOCUS Eventos · Reservas e Mapa", "worktree": "wt-reservas-mapa", "branch": "feat/admin-eventos-reservas-mapa"},
+    {"slug": "integracao", "nome": "IOCUS Eventos · Navegação, redirecionamentos e conferência", "worktree": "wt-integracao", "branch": "feat/admin-eventos"}
+  ]
+}

@@ -27,13 +27,12 @@ import {
   formatarValor,
   lerTicket,
   moverNegocio,
-  opcoesDeFiltro,
   passaNoFiltro,
   potencialDoNegocio,
   rodarRotina,
   valorDoNegocio,
 } from './api';
-import { useCrm } from './hooks';
+import { useCrm, useFiltrosDaCarteira } from './hooks';
 import { ETAPAS, type Etapa, type NegocioDoCrm, TEMPERATURAS, type Temperatura } from './types';
 import { DistribuicaoTemperatura, FunilEsteira, VegaLendoDrive } from './graficos';
 import { mensagemDeErro } from '../../lib/http';
@@ -322,8 +321,6 @@ export function Crm() {
   const toast = useToast();
   const [temperatura, setTemperatura] = useState<Temperatura | 'todas'>('todas');
   const [busca, setBusca] = useState('');
-  const [cidade, setCidade] = useState('');
-  const [ferramenta, setFerramenta] = useState('');
   const [arrastado, setArrastado] = useState<string | null>(null);
   const [alvo, setAlvo] = useState<Etapa | null>(null);
   const [fantasma, setFantasma] = useState<{ x: number; y: number; dx: number; dy: number; w: number } | null>(null);
@@ -340,8 +337,14 @@ export function Crm() {
   }, []);
 
   const deals = useMemo(() => data ?? [], [data]);
+  const empresas = useMemo(() => deals.map((d) => d.client), [deals]);
+  const filtros = useFiltrosDaCarteira(empresas, {
+    cidade: ['negócio', 'negócios'],
+    ferramenta: ['empresa', 'empresas'],
+    rotuloFerramenta: 'Filtrar por ferramenta que a empresa usa',
+  });
+  const { cidade, ferramenta } = filtros;
   const colunas = useMemo(() => colunasDoCrm(deals, temperatura, busca, cidade, ferramenta), [deals, temperatura, busca, cidade, ferramenta]);
-  const opcoes = useMemo(() => opcoesDeFiltro(deals.map((d) => d.client)), [deals]);
   const abertos = deals.filter((d) => d.outcome === 'open');
   const potencialAberto = abertos.reduce(
     (s, d) => {
@@ -498,28 +501,8 @@ export function Crm() {
             aria-label="Buscar no CRM"
           />
         </label>
-        <Seletor
-          variante="filtro"
-          className={styles.seletorFiltro}
-          rotulo="Filtrar por cidade"
-          valor={cidade}
-          opcoes={[
-            { valor: '', rotulo: 'Todas as cidades' },
-            ...opcoes.cidades.map((c) => ({ valor: c.nome, rotulo: c.nome, detalhe: `${c.n} ${c.n === 1 ? 'negócio' : 'negócios'}` })),
-          ]}
-          aoMudar={setCidade}
-        />
-        <Seletor
-          variante="filtro"
-          className={styles.seletorFiltro}
-          rotulo="Filtrar por ferramenta que a empresa usa"
-          valor={ferramenta}
-          opcoes={[
-            { valor: '', rotulo: 'Todas as ferramentas' },
-            ...opcoes.ferramentas.map((f) => ({ valor: f.nome, rotulo: f.nome, detalhe: `${f.n} ${f.n === 1 ? 'empresa' : 'empresas'}` })),
-          ]}
-          aoMudar={setFerramenta}
-        />
+        <Seletor className={styles.seletorFiltro} {...filtros.seletorCidade} />
+        <Seletor className={styles.seletorFiltro} {...filtros.seletorFerramenta} />
         <div className="s-segmento" role="group" aria-label="Filtrar por temperatura">
           {([{ id: 'todas', nome: 'Todas' }, ...TEMPERATURAS] as { id: Temperatura | 'todas'; nome: string }[]).map((t) => (
             <button

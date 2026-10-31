@@ -1,0 +1,11 @@
+[Unit]
+Description=Máquina viva da galáxia (Sintetica): percebe projeto ou seção nova e cria o corpo (brief, fábrica de peças, pirâmide, manifesto)
+After=network-online.target painel-api.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h
+EnvironmentFile=-%h/.sintetica/maquina-viva.env
+ExecStart=/usr/bin/env node @ORIGEM@/bin/maquina-viva.mjs ciclo
+Nice=10
+TimeoutStartSec=8h

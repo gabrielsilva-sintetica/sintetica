@@ -1,4 +1,5 @@
 // Testes do Spider (node --test): analisadores, pedidos de log, ronda com RPC falso, sondas, IA e configuração. Sem rede.
+import { existsSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { carregarConfig, lerSondas, lerVariavel } from '../src/config.mjs';
@@ -215,7 +216,7 @@ test('playbook e utilidades', () => {
 });
 
 // ---- capacidade das máquinas (31/10/2026): delegar tarefa pesada onde há folga
-import { achadosDeCapacidade, delegarAoColab, escolherDestino, folgaDaMaquina } from '../src/capacidade.mjs';
+import { achadosDeCapacidade, argsDoScript, delegarAoColab, escolherDestino, folgaDaMaquina, TAREFAS_PESADAS, tipoDeConstruir } from '../src/capacidade.mjs';
 const maq = (extra = {}) => ({ host: 'srv2113244', nucleos: 4, memoriaPct: 40, cargaPorNucleo: 0.3, discoPct: 30, ...extra });
 const colab = { vms: [{ kind: 'colab', slug: 'colab-t4', status: 'idle' }, { kind: 'cloud_vm', slug: 'grok-vm', status: 'online' }] };
 
@@ -244,6 +245,24 @@ test('capacidade: sem folga na VPS, o build vai ao Grok com a VM do Colab como f
   assert.equal(chamadas[0][1].p.agent, 'colab-t4');
   assert.equal(chamadas[0][1].p.intent, 'machine_job');
   assert.match(chamadas[0][1].p.text, /construir-app\.sh --colab/);
+});
+
+test('construir-app android: tipo, script do APK e escolha VPS/Colab/adiar iguais ao do Windows', async () => {
+  assert.equal(tipoDeConstruir([]), 'build-app-windows');
+  assert.equal(tipoDeConstruir(['--agora']), 'build-app-windows');
+  assert.equal(tipoDeConstruir(['android', '--agora']), 'build-app-android');
+  const t = TAREFAS_PESADAS.find((x) => x.tipo === 'build-app-android');
+  assert.ok(existsSync(new URL(`../${t.script}`, import.meta.url)), 'o script do APK existe');
+  assert.deepEqual(argsDoScript(t, ['android', '--colab', '--forcar']), ['--forcar']);
+  assert.deepEqual(argsDoScript(TAREFAS_PESADAS[0], ['--colab', '--forcar']), ['--colab']);
+  assert.equal(escolherDestino('build-app-android', { maquina: maq() }, cfg).destino, 'vps');
+  assert.equal(escolherDestino('build-app-android', { maquina: maq({ cargaPorNucleo: 2.1 }), compute: colab }, cfg).destino, 'colab:colab-t4');
+  assert.equal(escolherDestino('build-app-android', { maquina: maq({ memoriaPct: 91 }) }, cfg).destino, 'adiar');
+  assert.equal(escolherDestino(tipoDeConstruir(['ios']), { maquina: maq() }, cfg).destino, 'desconhecida');
+  const chamadas = [];
+  await delegarAoColab(async (f, corpo) => { chamadas.push([f, corpo]); return {}; }, escolherDestino('build-app-android', { maquina: maq({ cargaPorNucleo: 2.1 }), compute: colab }, cfg));
+  assert.match(chamadas[0][1].p.text, /bash scripts\/android\/vps-publicar\.sh/);
+  assert.doesNotMatch(chamadas[0][1].p.text, /--colab/);
 });
 
 test('playbook: máquina sem folga aponta a delegação', () => {

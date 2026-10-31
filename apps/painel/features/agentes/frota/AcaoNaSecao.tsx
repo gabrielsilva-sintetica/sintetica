@@ -1,0 +1,334 @@
+'use client';
+
+// Agentes agindo sobre o planeta (galáxia viva, frente 3, 31/10). Quem tem execução aberta sai da órbita e vai até a seção
+// onde trabalha (indo), faz o gesto da execução ali (agindo) e, quando o run acaba, vai embora (partindo). Cada camada
+// tem um jeito reconhecível (POSICOES.md, "Agentes agindo"):
+// - especialista (Distilla na VPS): a estação dele estaciona sobre a obra e as naves dele giram em volta pintando;
+// - gerente (cruzador): para sobre a obra e trabalha com feixes;
+// - worker (drone): vai e volta entre a obra e quem o comanda, levando e trazendo carga;
+// - indústria (estaleiro, fundição): pousa na obra, trabalha (guindaste ou faíscas) e decola;
+// e o planeta responde: luz e anel de obra na seção, pela cor do gesto (repensar, reconstruir, pintar).
+// De longe só a luz, a nave e a trilha; de perto (planeta enchendo a tela) entram andaime, feixes, tinta e carga.
+// Sem texto fixo; o <title> diz quem é e o que faz para o leitor de tela e o mouse.
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { NivelDeDetalheContexto, PecaNoSvg } from '../../../components/pecas/PecaVisual';
+import type { IdDaPeca } from '../../../components/pecas/catalogo';
+import type { Frota } from './frota-api';
+import type { Especialista, Planeta } from './galaxia';
+import { acoesDaFrota, DURACAO_DA_IDA, DURACAO_DA_PARTIDA, lugaresNaObra, type AcaoNaSecao, type Gesto } from './acoes';
+import { POUSO_DE } from './SuperficieDoPlaneta';
+import estilos from './acoes.module.css';
+
+/** Cor da luz e dos feixes de cada gesto (tons da marca: violeta pensa, âmbar constrói, rosa pinta). */
+export const COR_DO_GESTO: Record<Gesto, string> = { repensar: '#a5b4fc', reconstruir: '#fdba74', pintar: '#f0abfc' };
+const VERBO: Record<Gesto, string> = { repensar: 'repensando', reconstruir: 'reconstruindo', pintar: 'pintando' };
+
+/** A estação de cada especialista (quando a peça existe); o resto vai de cruzador. */
+const ESTACAO_DO_ESPECIALISTA: Record<string, IdDaPeca> = {
+  distilla: 'estacao-aprendizado-frontend' as IdDaPeca,
+  spider: 'estacao-spider' as IdDaPeca,
+};
+/** Quantas naves do especialista giram em volta da obra (medida de desenho, a mesma sempre). */
+const NAVES_DO_ESPECIALISTA = 3;
+
+/**
+ * O estado das ações ao vivo: recalcula quando a frota muda e acorda sozinho na próxima troca de fase (fim da ida, fim da
+ * partida). O relógio só decide quando a animação termina; quem entra e quem sai é sempre a execução real.
+ */
+export function useAcoesDaFrota(frota: Frota | null): Map<string, AcaoNaSecao> {
+  const ref = useRef<Map<string, AcaoNaSecao>>(new Map());
+  const proxima = useRef<number | null>(null);
+  const [acoes, setAcoes] = useState<Map<string, AcaoNaSecao>>(() => new Map());
+
+  useEffect(() => {
+    const passo = () => {
+      const agora = Date.now();
+      const novo = acoesDaFrota(frota, ref.current, agora);
+      ref.current = novo;
+      setAcoes(novo);
+      // a próxima troca de fase: fim de uma ida ou de uma partida
+      let espera = Infinity;
+      for (const ac of novo.values()) {
+        if (ac.fase === 'indo') espera = Math.min(espera, ac.desde + DURACAO_DA_IDA - agora);
+        if (ac.fase === 'partindo') espera = Math.min(espera, ac.desde + DURACAO_DA_PARTIDA - agora);
+      }
+      if (proxima.current) window.clearTimeout(proxima.current);
+      proxima.current = Number.isFinite(espera) ? window.setTimeout(passo, Math.max(50, espera + 20)) : null;
+    };
+    passo();
+    return () => {
+      if (proxima.current) window.clearTimeout(proxima.current);
+    };
+  }, [frota]);
+
+  return acoes;
+}
+
+const tempo = (ms: number) => `${Math.round(ms)}ms`;
+/** Atraso negativo: a animação continua de onde estaria, mesmo que o componente monte no meio dela. */
+const atrasoDe = (desde: number, agora: number) => tempo(-Math.max(0, agora - desde));
+
+/** A resposta do planeta na seção: luz e anel de obra na cor do gesto. */
+function RespostaDoPlaneta({ x, y, raio, gesto, fase, perto }: { x: number; y: number; raio: number; gesto: Gesto; fase: AcaoNaSecao['fase']; perto: boolean }) {
+  const cor = COR_DO_GESTO[gesto];
+  const r = raio * 0.22;
+  return (
+    <g transform={`translate(${x} ${y})`} className={fase === 'partindo' ? estilos.apagando : undefined}>
+      <circle r={r} fill={cor} className={estilos.luz} style={{ ['--forca' as string]: fase === 'indo' ? 0.35 : 0.7 }} />
+      {perto ? (
+        <g className={estilos.giraLento}>
+          <circle r={r * 0.62} fill="none" stroke={cor} strokeWidth={r * 0.035} strokeDasharray={`${r * 0.12} ${r * 0.08}`} className={estilos.anelDeObra} />
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+/** O gesto, de perto: repensar = varredura; reconstruir = andaime subindo e blocos; pintar = feixes e manchas de tinta. */
+function GestoNaObra({ gesto, raio, cor }: { gesto: Gesto; raio: number; cor: string }) {
+  const r = raio * 0.13;
+  if (gesto === 'repensar') {
+    return (
+      <g>
+        <g className={estilos.gira}>
+          <circle r={r} fill="none" stroke={cor} strokeWidth={r * 0.04} strokeDasharray={`${r * 0.5} ${r * 0.25}`} />
+        </g>
+        <g className={estilos.giraAoContrario}>
+          <circle r={r * 0.7} fill="none" stroke={cor} strokeWidth={r * 0.03} strokeDasharray={`${r * 0.2} ${r * 0.2}`} />
+          <path d={`M 0 0 L ${r} ${-r * 0.25} A ${r} ${r} 0 0 1 ${r} ${r * 0.25} Z`} fill={cor} className={estilos.varredura} />
+        </g>
+      </g>
+    );
+  }
+  if (gesto === 'reconstruir') {
+    const lado = r * 1.6;
+    const passos = [0, 1, 2, 3];
+    return (
+      <g>
+        {/* andaime: montantes e travessas que sobem e descem com a obra */}
+        <g className={estilos.andaime} transform={`translate(${-lado / 2} ${lado / 2})`}>
+          {passos.map((i) => (
+            <line key={`m${i}`} x1={(lado / 3) * i} y1={0} x2={(lado / 3) * i} y2={-lado} stroke={cor} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          ))}
+          {passos.map((i) => (
+            <line key={`t${i}`} x1={0} y1={(-lado / 3) * i} x2={lado} y2={(-lado / 3) * i} stroke={cor} strokeWidth={1.5} strokeOpacity={0.7} vectorEffect="non-scaling-stroke" />
+          ))}
+          <line x1={0} y1={0} x2={lado} y2={-lado} stroke={cor} strokeWidth={1.2} strokeOpacity={0.5} vectorEffect="non-scaling-stroke" />
+        </g>
+        {/* blocos assentados um a um */}
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <rect
+            key={`b${i}`}
+            x={-lado / 2 + (i % 3) * (lado / 3) + r * 0.05}
+            y={lado / 2 - (Math.floor(i / 3) + 1) * (lado / 3) + r * 0.05}
+            width={lado / 3 - r * 0.1}
+            height={lado / 3 - r * 0.1}
+            fill={cor}
+            className={estilos.bloco}
+            style={{ animationDelay: `${i * 0.5}s` }}
+          />
+        ))}
+      </g>
+    );
+  }
+  // pintar: manchas de tinta acendendo em volta da obra
+  return (
+    <g>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const a = (-90 + i * 72) * (Math.PI / 180);
+        return <circle key={i} cx={Math.cos(a) * r * 0.75} cy={Math.sin(a) * r * 0.75} r={r * 0.32} fill={cor} className={estilos.tinta} style={{ animationDelay: `${i * 0.6}s` }} />;
+      })}
+    </g>
+  );
+}
+
+/** Um feixe da nave até a obra (traço correndo no sentido do trabalho). */
+function Feixe({ de, ate, cor, largura }: { de: { x: number; y: number }; ate: { x: number; y: number }; cor: string; largura: number }) {
+  return <line x1={de.x} y1={de.y} x2={ate.x} y2={ate.y} stroke={cor} strokeWidth={largura} strokeDasharray={`${largura * 3} ${largura * 2}`} className={estilos.feixe} style={{ ['--passo' as string]: -largura * 5 }} />;
+}
+
+function NaveAgindo({
+  acao,
+  obra,
+  lugar,
+  raio,
+  perto,
+  agora,
+  carga,
+}: {
+  acao: AcaoNaSecao;
+  obra: { x: number; y: number };
+  lugar: { x: number; y: number };
+  raio: number;
+  perto: boolean;
+  agora: number;
+  /** worker: o ponto de quem o comanda (gerente na mesma obra, ou o porto na borda), para onde a carga vai e de onde volta */
+  carga: { x: number; y: number } | null;
+}) {
+  const cor = COR_DO_GESTO[acao.gesto];
+  const tamanho = raio * (acao.camada === 'worker' ? 0.08 : acao.camada === 'fabrica' ? 0.15 : acao.especialista ? 0.2 : 0.13);
+  // de onde vem e para onde vai: a borda do planeta na direção da obra (o alto, se a obra é o centro)
+  const dist = Math.hypot(lugar.x, lugar.y);
+  const dir = dist > 0.001 ? { x: lugar.x / dist, y: lugar.y / dist } : { x: 0, y: -1 };
+  const porto = { x: dir.x * raio * 1.45, y: dir.y * raio * 1.45 };
+  const pousa = acao.camada === 'fabrica';
+  const classeDaFase =
+    acao.fase === 'indo' ? (pousa ? estilos.pouso : estilos.ida) : acao.fase === 'partindo' ? (pousa ? estilos.decolagem : estilos.partida) : undefined;
+  const estiloDaFase = {
+    ['--dx' as string]: porto.x - lugar.x,
+    ['--dy' as string]: porto.y - lugar.y,
+    ['--alto' as string]: -raio * 0.35,
+    animationDuration: tempo(acao.fase === 'partindo' ? DURACAO_DA_PARTIDA : DURACAO_DA_IDA),
+    animationDelay: atrasoDe(acao.desde, agora),
+  } as React.CSSProperties;
+  const peca: IdDaPeca =
+    (acao.especialista && ESTACAO_DO_ESPECIALISTA[acao.especialista]) ||
+    ((acao.camada === 'worker' ? 'worker' : acao.camada === 'fabrica' ? (acao.industria ?? 'estaleiro') : acao.camada === 'agente' ? 'satelite' : 'cruzador') as IdDaPeca);
+  const agindo = acao.fase === 'agindo';
+  const alvoNaObra = { x: obra.x - lugar.x, y: obra.y - lugar.y };
+
+  return (
+    <g transform={`translate(${lugar.x} ${lugar.y})`} data-acao={acao.slug} data-fase={acao.fase} data-gesto={acao.gesto} data-camada={acao.camada}>
+      <title>{`${acao.nome}: ${acao.fase === 'partindo' ? 'terminou e está indo embora' : `${VERBO[acao.gesto]}${acao.secao ? ` em ${acao.secao}` : ''}`}`}</title>
+      {/* a trilha da órbita até a obra, enquanto vai */}
+      {acao.fase === 'indo' ? <line x1={porto.x - lugar.x} y1={porto.y - lugar.y} x2={0} y2={0} stroke={cor} strokeWidth={1.2} vectorEffect="non-scaling-stroke" className={estilos.trilha} /> : null}
+      <g className={classeDaFase} style={estiloDaFase}>
+        {/* o gesto na obra, de perto */}
+        {agindo && perto ? (
+          <g transform={`translate(${alvoNaObra.x} ${alvoNaObra.y})`}>
+            <GestoNaObra gesto={acao.gesto} raio={raio} cor={cor} />
+          </g>
+        ) : null}
+        {agindo && perto && acao.camada !== 'worker' && !acao.especialista ? (
+          <Feixe de={{ x: 0, y: tamanho * 0.3 }} ate={alvoNaObra} cor={cor} largura={raio * 0.008} />
+        ) : null}
+        {/* indústria pousada: sombra no chão e pernas; o guindaste do estaleiro gira, a fundição solta faíscas */}
+        {pousa ? <ellipse cx={0} cy={tamanho * 0.42} rx={tamanho * 0.5} ry={tamanho * 0.16} className={estilos.sombra} /> : null}
+        {pousa && agindo && perto ? (
+          acao.industria === 'fundicao' ? (
+            <g>
+              {[0, 1, 2, 3].map((i) => (
+                <circle key={i} cx={(i - 1.5) * tamanho * 0.22} cy={tamanho * 0.48} r={tamanho * 0.05} fill={cor} className={estilos.faisca} style={{ animationDelay: `${i * 0.25}s` }} />
+              ))}
+            </g>
+          ) : (
+            <g className={estilos.guindaste}>
+              <line x1={0} y1={0} x2={tamanho * 0.85} y2={0} stroke={cor} strokeWidth={tamanho * 0.04} />
+              <line x1={tamanho * 0.85} y1={0} x2={tamanho * 0.85} y2={tamanho * 0.35} stroke={cor} strokeWidth={tamanho * 0.025} />
+            </g>
+          )
+        ) : null}
+        {/* worker: vai e volta entre a obra e quem o comanda, com a carga */}
+        {acao.camada === 'worker' && agindo && carga ? (
+          <g className={estilos.carga}>
+            <animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" path={`M 0 0 L ${carga.x - lugar.x} ${carga.y - lugar.y}`} />
+            {perto ? <PecaNoSvg id={'carga' as IdDaPeca} x={-tamanho * 0.45} y={-tamanho * 0.45} largura={tamanho * 0.9} parada /> : <circle r={tamanho * 0.25} fill={cor} />}
+          </g>
+        ) : null}
+        <PecaNoSvg id={peca} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={!agindo} />
+        {/* as naves do especialista giram em volta da obra, cada uma com o feixe dela */}
+        {acao.especialista && agindo ? (
+          <g transform={`translate(${alvoNaObra.x} ${alvoNaObra.y})`}>
+            <g className={estilos.giraNaves}>
+              {Array.from({ length: NAVES_DO_ESPECIALISTA }, (_, i) => {
+                const a = ((-90 + (360 / NAVES_DO_ESPECIALISTA) * i) * Math.PI) / 180;
+                const p = { x: Math.cos(a) * raio * 0.17, y: Math.sin(a) * raio * 0.17 };
+                const t = raio * 0.05;
+                return (
+                  <g key={i}>
+                    {perto ? <Feixe de={p} ate={{ x: p.x * 0.25, y: p.y * 0.25 }} cor={cor} largura={raio * 0.014} /> : null}
+                    <PecaNoSvg id={'nave' as IdDaPeca} x={p.x - t / 2} y={p.y - t / 2} largura={t} parada />
+                  </g>
+                );
+              })}
+            </g>
+          </g>
+        ) : null}
+      </g>
+    </g>
+  );
+}
+
+/**
+ * As ações sobre um planeta (coordenadas do planeta: centro 0,0). `posicoes` = onde ficam as seções do planeta (frente
+ * projetos-dos-planetas); sem elas, um ponto estável pelo nome da seção.
+ */
+export function AcaoNaSecao({
+  acoes,
+  raio,
+  posicoes,
+}: {
+  acoes: AcaoNaSecao[];
+  raio: number;
+  posicoes?: ReadonlyMap<string, { x: number; y: number }>;
+}) {
+  const nivel = useContext(NivelDeDetalheContexto);
+  if (!acoes.length) return null;
+  const perto = raio * 2 * nivel.pxPorUnidade >= POUSO_DE;
+  const agora = Date.now();
+  const lugares = lugaresNaObra(acoes, raio, posicoes);
+  // uma resposta por obra (seção), no gesto de quem age nela: o primeiro da ordem manda (especialista e gerente antes)
+  const obras = new Map<string, { x: number; y: number; acao: AcaoNaSecao }>();
+  for (const l of lugares) {
+    const k = l.acao.secao ?? '';
+    if (!obras.has(k)) obras.set(k, { ...l.obra, acao: l.acao });
+  }
+  return (
+    <g className={estilos.acoes} pointerEvents="none" data-acoes={acoes.length}>
+      {[...obras.entries()].map(([k, o]) => (
+        <RespostaDoPlaneta key={`obra-${k}`} x={o.x} y={o.y} raio={raio} gesto={o.acao.gesto} fase={o.acao.fase} perto={perto} />
+      ))}
+      {lugares.map(({ acao, obra, lugar }) => {
+        // a carga do worker vai até quem o comanda: o pai, se age na mesma obra; senão quem lidera a obra; senão o porto
+        const doPai = lugares.find((o) => o.acao.slug === acao.pai && o.acao.fase === 'agindo');
+        const lider = lugares.find((o) => o.acao.secao === acao.secao && o.acao.camada !== 'worker' && o.acao.fase === 'agindo');
+        const d = Math.hypot(obra.x, obra.y) || 1;
+        const carga = acao.camada === 'worker' ? (doPai?.lugar ?? lider?.lugar ?? { x: (obra.x / d) * raio * 1.2 || 0, y: obra.x || obra.y ? (obra.y / d) * raio * 1.2 : -raio * 1.2 }) : null;
+        return <NaveAgindo key={acao.slug} acao={acao} obra={obra} lugar={lugar} raio={raio} perto={perto} agora={agora} carga={carga} />;
+      })}
+    </g>
+  );
+}
+
+/**
+ * A rota do especialista até o planeta onde a execução dele age (coordenadas do mundo): o fio sai da estação dele (Distilla,
+ * Spider) e uma nave dele corre por ele enquanto a execução está aberta; some quando ela acaba. Só com execução real.
+ */
+export function RotasDosEspecialistas({
+  acoes,
+  especialistas,
+  planetas,
+}: {
+  acoes: ReadonlyMap<string, AcaoNaSecao>;
+  especialistas: Especialista[];
+  planetas: Planeta[];
+}) {
+  const rotas = new Map<string, { de: Especialista; para: Planeta; gesto: Gesto; partindo: boolean }>();
+  for (const ac of acoes.values()) {
+    if (!ac.especialista) continue;
+    const de = especialistas.find((e) => e.slug === ac.especialista);
+    const para = planetas.find((p) => p.chave === ac.projeto);
+    const k = `${ac.especialista}>${ac.projeto}`;
+    if (de && para && !rotas.has(k)) rotas.set(k, { de, para, gesto: ac.gesto, partindo: ac.fase === 'partindo' });
+  }
+  if (!rotas.size) return null;
+  return (
+    <g className={estilos.acoes} pointerEvents="none">
+      {[...rotas.entries()].map(([k, r]) => {
+        const caminho = `M ${r.de.x} ${r.de.y} L ${r.para.x} ${r.para.y}`;
+        const cor = COR_DO_GESTO[r.gesto];
+        return (
+          <g key={k} className={r.partindo ? estilos.apagando : undefined} data-rota-do-especialista={k}>
+            <path d={caminho} fill="none" stroke={cor} strokeWidth={1.4} vectorEffect="non-scaling-stroke" className={estilos.rotaDoEspecialista} />
+            {!r.partindo ? (
+              <g>
+                <animateMotion dur="5s" repeatCount="indefinite" path={caminho} rotate="auto" />
+                <PecaNoSvg id={'nave' as IdDaPeca} x={-5} y={-5} largura={10} parada />
+              </g>
+            ) : null}
+          </g>
+        );
+      })}
+    </g>
+  );
+}

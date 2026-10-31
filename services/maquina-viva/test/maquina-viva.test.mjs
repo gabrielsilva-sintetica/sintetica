@@ -1,0 +1,87 @@
+// Testes sem rede e sem modelo: o plano (o que falta e o que refazer), o brief por código e a leitura das saídas.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { comparar, desejados, idsDoCatalogo, proximaVersao, semelhanca, idNaFabrica } from '../src/plano.mjs';
+import { metaforaDe, sujeitoDaResposta, sujeitoPorCodigo } from '../src/brief.mjs';
+import { normalizarSecoes } from '../src/fontes.mjs';
+import { ultimoJson } from '../src/linha.mjs';
+
+const PROJETOS = [
+  { slug: 'k2con', name: 'K2CON', kind: 'client', status: 'active', summary: 'Consultoria de consórcios' },
+  { slug: 'novo-cliente', name: 'Novo Cliente', kind: 'client', status: 'active', summary: 'Loja de bicicletas' },
+  { slug: 'veluna', name: 'Veluna', kind: 'product', status: 'active', summary: '' },
+  { slug: 'painel-a2a', name: 'Painel A2A', kind: 'internal', status: 'active', summary: 'sede' },
+];
+const CATALOGO = new Set(['planeta-k2con', 'estacao-veluna']);
+const SECOES = [{ projeto: 'k2con', secao: 'parceiros', nome: 'Sistema de Parcerias', descricao: 'Portal de parceiros', caminhos: ['apps/parceiros'] }];
+
+test('desejados: planeta para cliente sem peça, nada para quem já tem e para a sede, um corpo por seção', () => {
+  const l = desejados(PROJETOS, SECOES, CATALOGO);
+  assert.deepEqual(l.map((d) => d.corpo).sort(), ['pecas/planeta-novo-cliente', 'secoes/k2con--parceiros']);
+  const s = l.find((d) => d.tipo === 'secao');
+  assert.equal(s.projetoNome, 'K2CON');
+  assert.equal(s.cliente, 'K2CON');
+  assert.match(s.impressao, /^[0-9a-f]{16}$/);
+});
+
+test('comparar: criar o que não existe, pular o que está no índice sem registro, refazer só quando mudou bastante', () => {
+  const [p, s] = desejados(PROJETOS, SECOES, CATALOGO).sort((a, b) => a.corpo.localeCompare(b.corpo));
+  const indice = { corpos: { [p.corpo]: '2026-10-31a' } };
+  const igual = { chave: s.corpo, estado: 'pronta', versao: 1, impressao: s.impressao, descritor: s, atualizado_em: new Date().toISOString() };
+  let r = comparar([p, s], [igual], indice);
+  assert.deepEqual([r.criar.length, r.deFora.length, r.prontos.length], [0, 1, 1]);
+
+  const poucoMudou = { ...s, descricao: 'Portal de parceiros e indicações', impressao: 'outra' };
+  r = comparar([poucoMudou], [igual], indice);
+  assert.equal(r.refazer.length, 0);
+  const muitoMudou = { ...s, nome: 'Financeiro', descricao: 'Boletos, cobrança e conciliação bancária', caminhos: ['apps/financeiro'], impressao: 'outra' };
+  r = comparar([muitoMudou], [igual], indice);
+  assert.equal(r.refazer.length, 1);
+  assert.equal(r.refazer[0].versaoAnterior, 1);
+});
+
+test('comparar: gerando recente fica em andamento; erro volta para criar', () => {
+  const [s] = desejados(PROJETOS, SECOES, CATALOGO).filter((d) => d.tipo === 'secao');
+  const agora = Date.now();
+  let r = comparar([s], [{ chave: s.corpo, estado: 'gerando', atualizado_em: new Date(agora - 60_000).toISOString() }], {}, { agora });
+  assert.equal(r.emAndamento.length, 1);
+  r = comparar([s], [{ chave: s.corpo, estado: 'erro', versao: 2, atualizado_em: new Date(agora).toISOString() }], {}, { agora });
+  assert.equal(r.criar.length, 1);
+});
+
+test('semelhança, versão e ids', () => {
+  assert.equal(semelhanca({ nome: 'a b c' }, { nome: 'abc def' }) <= 1, true);
+  assert.equal(semelhanca({ nome: 'Sistema de Parcerias' }, { nome: 'sistema de parcerias' }), 1);
+  assert.equal(proximaVersao(null, '2026-10-31'), '2026-10-31a');
+  assert.equal(proximaVersao('2026-10-31a', '2026-10-31'), '2026-10-31b');
+  assert.equal(proximaVersao('2026-10-30c', '2026-10-31'), '2026-10-31a');
+  assert.equal(idNaFabrica('secoes/k2con--parceiros'), 'secoes__k2con--parceiros');
+  assert.deepEqual([...idsDoCatalogo("  sol: {\n    id: 'sol',\n  'planeta-1': { id: 'planeta-1', ")], ['sol', 'planeta-1']);
+});
+
+test('brief por código: metáfora pelo que a seção faz e sem [CONFIRMAR]', () => {
+  const [s] = desejados(PROJETOS, SECOES, CATALOGO).filter((d) => d.tipo === 'secao');
+  assert.match(metaforaDe(s), /trade hub city/);
+  assert.match(sujeitoPorCodigo(s), /Sistema de Parcerias.*K2CON.*trade hub city/);
+  assert.doesNotMatch(sujeitoPorCodigo({ tipo: 'estacao', projetoNome: 'Veluna', descricao: 'Produto. [CONFIRMAR] descrição e estado.' }), /CONFIRMAR/);
+  assert.equal(sujeitoDaResposta('blá\nSUBJECT: the orbital station of the partners portal, a hub with radial arms holding partner ships.'), 'the orbital station of the partners portal, a hub with radial arms holding partner ships.');
+  assert.equal(sujeitoDaResposta('ok'), null);
+});
+
+test('seções em vários formatos e última linha JSON', () => {
+  assert.deepEqual(normalizarSecoes({ k2con: [{ slug: 'lps', name: 'LPs', path: 'apps/lps' }] }),
+    [{ projeto: 'k2con', secao: 'lps', nome: 'LPs', tipo: null, descricao: '', caminhos: ['apps/lps'], status: 'active', atividade: 0 }]);
+  assert.equal(normalizarSecoes({ secoes: [{ project: 'iocus', section: 'admin' }] })[0].secao, 'admin');
+  assert.deepEqual(ultimoJson('log\n{"ok":true,"etapa":"vista"}\nfim\n{"ok":true,"etapa":"alfa"}\n'), { ok: true, etapa: 'alfa' });
+});
+
+test('seções no formato do cartão do banco (list_project_sections): projeto aninhado, repo_paths, arquivada fora', () => {
+  const r = normalizarSecoes({ items: [
+    { slug: 'parceiros', name: 'Sistema de Parcerias', kind: 'portal', summary: 'Portal dos parceiros', repo_paths: ['apps/parceiros'], project: { slug: 'k2con' }, status: 'active' },
+    { slug: 'velho', name: 'Velho', kind: 'module', project: { slug: 'k2con' }, status: 'archived' },
+  ] });
+  assert.deepEqual(r, [{ projeto: 'k2con', secao: 'parceiros', nome: 'Sistema de Parcerias', tipo: 'portal', descricao: 'Portal dos parceiros', caminhos: ['apps/parceiros'], status: 'active', atividade: 0 }]);
+  const [d] = desejados(PROJETOS, r, CATALOGO).filter((x) => x.tipo === 'secao');
+  assert.match(metaforaDe(d), /trade hub city/);
+  assert.match(metaforaDe({ tipoSecao: 'portal', nome: 'Portal' }), /gate complex/);
+});

@@ -5,7 +5,9 @@
 ## Índice (mais recente primeiro; uma linha por memória)
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
+| 2026-10-31 | antigravity | Peças das partes do interior do Comercial (L2): 7 módulos orbitais com alfa (512 e 1024 px), descritores PromptLens em linha única e troca de `ICONE_DA_PARTE` por `PecaNoSvg` | `2026-10-31--antigravity--cgv-pecas-partes.md` |
 | 2026-10-31 | claude-code | Vídeos grátis: Wan 2.2 na T4 do Colab pelo runner (fp16 4x mais rápido, codificador de texto fora do pipeline, loop por ping-pong), fundição animada, Drive por script, comparação com Omni e Grok | `2026-10-31--claude-code--videos-gratis-wan.md` |
+| 2026-10-31 | claude-code | Controle da nova conta: 12 chats com nome novo, fila da VPS como segunda linha (≈60 pedidos integrados e testados lá), liberações do executor, Windows 0.1.6 | `2026-10-31--claude-code--controle-nova-conta-e-fila-vps.md` |
 | 2026-10-31 | claude-code | Continuidade para a próxima conta: mapa dos chats, trabalho solto e retomada | `2026-10-31--claude-code--continuidade-proxima-conta.md` |
 | 2026-10-30 | claude-code | Compilado de APIs de mídia e Recraft | `2026-10-30--claude-code--apis-de-midia-compilado.md` |
 | 2026-10-30 | claude-code | Fila da VPS e executor | `fila-vps-e-executor.md` |
@@ -51,3 +53,5 @@ Fechamento de sessão: `processo/04_RITUAL_DE_SESSAO.md` (passo 8). Continuidade
 - `2026-10-31--claude-code--atualizacao-dos-bots-centrais.md`: atualização estrutural enviada aos 4 Grok Bots centrais (ATUALIZACAO_2026-10-31.md, CLI 1.14.0) e como conferir as respostas
 - `2026-10-31--claude-code--app-windows.md`: programa de Windows (Electron) do painel, instalador e atualização automática por GitHub Releases, botão "Baixar para Windows", build pela VPS via Spider (`construir-app`, capacidade das máquinas) e pendências.
 - `2026-10-31--claude-code--galaxia-zoom-maximo.md`: galáxia com zoom até 400x, cinco superfícies próprias por projeto (Gemini Pro e ChatGPT), versão hd e close-up em ladrilho no zoom máximo; armadilhas de SVG em escala grande (pattern, will-change, drop-shadow, foreignObject).
+- `2026-10-31--antigravity--android-cartao-arte.md`: peça do ícone do cartão "Baixar APK" (128 e 256 px em WebP e PNG com alfa real, máscara do Vega no squircle de vidro obsidiana) gerada pelo subagente de imagem e aplicada só no ramo Android do `PwaDoPainel.tsx`, conferida em 375 e 768 px.
+- `2026-10-31--claude-code--repositorio-pelo-cloud-cursor.md`: regra do Gabriel (31/10) de repositório pelo Cloud Cursor e pelo Origin gravada em métodos, prompts, Vega, Distilla, Edwin e Spider; `repo_pelo_cursor` com contas cursor-2 e cursor-1; chave da cursor-2 pendente com o Gabriel.

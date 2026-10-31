@@ -1,0 +1,29 @@
+{
+  "nome": "edwin",
+  "frente": "comercial",
+  "descricao": "Edwin no L3 da carta comercial: drone gravador de bordo de cobre e latão com olhos de carrete de fita, boca de equalizador, fones laterais e antena com LED vermelho de gravação",
+  "parada": {
+    "gerador": "gpt",
+    "rota": "Oficina GPT na VPS (ChatGPT Images no Chrome persistente; fallback de cota do subagente image-generator gemini-3.1-flash-image conforme Contrato 11 §1)",
+    "data": "2026-10-31",
+    "metodo": "mini prompt-lens (8 blocos)",
+    "prompt": "Crie uma imagem. 1) Peça de interface de jogo para um mapa comercial espacial (nível L3 de equipe): o drone gravador de bordo Edwin que orbita um negócio e percorre as partes dele. 2) Assunto: um pequeno robô-gravador espacial compacto e robusto, visto em três quartos de frente, flutuando no espaço; corpo retangular arredondado de cobre escovado (#E08A4C), latão (#F4BB85) e placas de metal grafite escuro (#11151C, #2B160A); na face frontal, os dois olhos são carretes circulares de fita magnética acesos (#2B160A com três raios luminosos #F4BB85) e a boca abaixo deles são três barras verticais de equalizador acesas em âmbar e ouro (#E08A4C, #F4BB85); nas laterais esquerda e direita, dois módulos auriculares blindados como fones de ouvido com filetes de luz verde-água (#5EEAD4) e violeta (#C084FC); no topo, uma antena curta vertical com um LED vermelho vivo de gravação aceso na ponta (#FF5A4D). 3) Composição: o drone inteiro isolado e centralizado no quadro quadrado 1:1, ocupando 78% da largura, margem livre generosa em todos os lados, nada cortado, silhueta limpa e legível de longe e de perto. 4) Cenário: apenas o objeto isolado sobre fundo preto puro #000000, sem estrelas, sem nebulosa, sem chão, sem sombra projetada fora do corpo. 5) Luz: luz principal vinda do alto à esquerda brilhando no cobre chanfrado, brilho vermelho vivo no LED da antena (#FF5A4D), brilho âmbar quente nos dois carretes e no equalizador (#F4BB85) e luz de recorte fria violeta (#C084FC) e verde-água (#5EEAD4) na borda direita do casco. 6) Tratamento: paleta #000000 #11151C #2B160A #3A2010 #E08A4C #F4BB85 #FF5A4D #5EEAD4 #C084FC; metal escovado tátil, chanfros precisos, alto contraste. 7) Registro: arte de jogo de ficção científica de altíssimo nível, mesma família visual das estações e cargueiros da Sintetica. 8) Evitar: CGI cartoon, plastic texture, over-HDR, over-sharpening, text, letters, numbers, REC text, watermark, logo, rosto humano, estrelas no fundo, moldura. Imagem quadrada 1:1, fundo preto puro #000000.",
+    "evitar_base": [
+      "CGI",
+      "cartoon",
+      "plastic texture",
+      "over-HDR",
+      "over-sharpening",
+      "text",
+      "watermark",
+      "logo",
+      "rosto realista"
+    ],
+    "original": "~/.sintetica/oficina-gpt/saidas/cgv-edwin/imagem-1.png",
+    "tratamento": "python3 scripts/pecas/fonte_quadrada.py <original> edwin --pasta comercial --lado-parada 512",
+    "derivados": [
+      "apps/painel/public/painel/comercial/edwin.webp",
+      "apps/painel/public/painel/comercial/fontes/edwin.jpg (1080 px)"
+    ]
+  }
+}

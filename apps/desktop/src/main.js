@@ -38,11 +38,8 @@ app.userAgentFallback =
 let pastaDeDados = null;
 function registrar(...partes) {
   const linha = `${new Date().toISOString()} ${partes.map((p) => (p instanceof Error ? p.stack : String(p))).join(' ')}\n`;
-  try {
-    fs.appendFileSync(path.join(pastaDeDados || app.getPath('userData'), 'registro.log'), linha);
-  } catch {
-    // sem disco: só não registra
-  }
+  // Sem disco: só não registra. A pasta é criada aqui: na primeira abertura pelo instalador ela pode não existir.
+  config.anexarRegistro(pastaDeDados || app.getPath('userData'), linha);
   if (!app.isPackaged) process.stdout.write(linha);
 }
 
@@ -55,6 +52,8 @@ let pedidoDeLink = acharLink(process.argv);
 let atualizacaoPronta = null; // versão baixada, esperando o reinício
 
 if (!app.requestSingleInstanceLock()) {
+  // O instalador/atualizador abriu o app enquanto a cópia antiga ainda segurava a trava: deixa rastro.
+  registrar('outra instância já aberta; esta fecha', process.argv.slice(1).join(' '));
   saindo = true;
   app.quit();
 } else {

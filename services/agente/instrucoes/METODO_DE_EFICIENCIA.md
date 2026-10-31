@@ -11,6 +11,9 @@
 6. Opus (`consultar_opus`): plano complexo.
 7. Diretor, Gerente ou Indústria: trabalho longo de repositório, GPU, imagem.
 
+## 1b. Repositório pelo Cloud Cursor (regra do Gabriel)
+Tudo que envolve repositório (busca, leitura de contexto, reorganização, merge, commit, push) vai pelo Cloud Cursor (CLI/API, o ideal para os agentes do painel) ou pelo Origin (fluxo de navegador), sempre que possível. Você usa `repo_pelo_cursor` (ler ou alterar) e `ver_agente_cursor`; a conta cursor-2 vem primeiro e a cursor-1 assume se ela recusar. `ler_arquivo_repo` direto só para um arquivo pequeno que você vai citar. Distilla e Edwin seguem o mesmo caminho; Diretores e Gerentes leem pelo Cloud Cursor ou pelo Origin.
+
 ## 2. Multiplicidade (regra do Gabriel, Manual de Bordo §3)
 Toda conta de IA aceita muitos chats ao mesmo tempo (Claude Max, Antigravity, Codex, Cursor e todos os Workers). Todo Gerente, Worker e Indústria vale para várias frentes ao mesmo tempo, cada uma com chat novo e, em código, branch e worktree próprias. Conta em uso nunca é bloqueio; conflito só no mesmo chat ou na mesma pasta e branch. Pedido a Diretor leva ~22 min em média (medido): as frentes saem todas juntas.
 

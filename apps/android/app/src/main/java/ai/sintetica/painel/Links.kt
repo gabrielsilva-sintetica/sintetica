@@ -14,14 +14,17 @@ import android.net.Uri
 object Links {
     private val SLUG = Regex("^[A-Za-z0-9._~-]{1,120}$")
 
-    fun paraUrl(uri: Uri): String {
-        val base = BuildConfig.URL_DO_PAINEL
-        val alvo = (uri.pathSegments ?: emptyList()).joinToString("/")
+    fun paraUrl(uri: Uri): String =
+        montar(BuildConfig.URL_DO_PAINEL, uri.host.orEmpty(), uri.pathSegments ?: emptyList(), uri.encodedQuery)
+
+    /** Parte pura (JVM, sem Android): é a que o teste unitário cobre. */
+    internal fun montar(base: String, host: String, segmentos: List<String>, queryCodificada: String?): String {
+        val alvo = segmentos.joinToString("/")
         val foco = if (SLUG.matches(alvo)) "?foco=$alvo" else ""
-        return when (uri.host.orEmpty()) {
+        return when (host) {
             "foco", "spider" -> "$base/spider$foco"
             "galaxia" -> "$base/$foco"
-            "rota", "abrir" -> "$base/$alvo" + (uri.encodedQuery?.let { "?$it" } ?: "")
+            "rota", "abrir" -> "$base/$alvo" + (queryCodificada?.let { "?$it" } ?: "")
             else -> base
         }
     }

@@ -363,7 +363,7 @@ test('cache-do-agente: TTL fora de 1h, mudança entre boots e rajada com convers
 });
 
 // ---- receitas das frentes (31/10/2026): memória recente sem receita no Spider nem na Distilla
-import { checar as checarReceitas, semReceita } from '../checagens/receitas-das-frentes.mjs';
+import { checar as checarReceitas, semReceita, dizSemReceita } from '../checagens/receitas-das-frentes.mjs';
 
 test('receitas-das-frentes: só aponta a memória que nenhum dos dois cita', () => {
   const a = semReceita(['2026-10-31--a.md', '2026-10-31--b.md'], 'receita citando 2026-10-31--a.md');
@@ -371,6 +371,11 @@ test('receitas-das-frentes: só aponta a memória que nenhum dos dois cita', () 
   assert.deepEqual(a[0].faltam, ['2026-10-31--b.md']);
   assert.equal(a[0].gravidade, 'info');
   assert.deepEqual(semReceita(['2026-10-31--a.md'], '2026-10-31--a.md'), []);
+  assert.deepEqual(semReceita(['2026-10-31--a.md'], '', new Set(['2026-10-31--a.md'])), []);
+  assert.equal(dizSemReceita('# x\n\n- **Receita:** não se aplica (só correção)'), true);
+  assert.equal(dizSemReceita('# x\n\nReceita: não se aplica'), true);
+  assert.equal(dizSemReceita('# x\n\n**Receita**: nenhuma'), true);
+  assert.equal(dizSemReceita('o passo tem receita: sim'), false);
 });
 
 test('receitas-das-frentes: lê memórias recentes do repositório e ignora as antigas', async () => {
@@ -383,4 +388,24 @@ test('receitas-das-frentes: lê memórias recentes do repositório e ignora as a
   writeFileSync(path.join(repo, 'agentes', 'distilla', '04_receitas.md'), 'ver 2026-10-31--front.md');
   const a = await checarReceitas({ cfg: { repo }, agora: Date.parse('2026-10-31T12:00:00Z') });
   assert.deepEqual(a[0].faltam, ['2026-10-31--nova.md']);
+});
+
+test('repo-pelo-cursor: avisa só quando a leitura direta passa do Cloud Cursor', async () => {
+  const { avaliar, checar } = await import('../checagens/repo-pelo-cursor.mjs');
+  assert.deepEqual(avaliar({ direto: 0, pelo_cursor: 0 }), []);
+  assert.deepEqual(avaliar({ direto: 2, pelo_cursor: 5 }), []);
+  const [a] = avaliar({ horas: 24, direto: 7, pelo_cursor: 1, por_ferramenta: { ler_arquivo_repo: 7 }, conversas_diretas: ['t1', 't2'] });
+  assert.equal(a.gravidade, 'aviso');
+  assert.match(a.detalhe, /7 vez\(es\) \(2 conversa/);
+  assert.deepEqual(await checar({ rpc: async () => { throw new Error('sem função'); } }), []);
+});
+
+import { avaliar as avaliarMaquinaViva } from '../checagens/maquina-viva.mjs';
+
+test('maquina-viva: ciclo parado, corpo com erro e corpo sem família viram achados; ciclo recente e limpo, nada', () => {
+  const agora = Date.parse('2026-10-31T20:00:00Z');
+  assert.deepEqual(avaliarMaquinaViva({ ultimoCiclo: '2026-10-31T19:40:00Z', feitos: [{ corpo: 'secoes/k2con--parceiros', ok: true }] }, agora), []);
+  const a = avaliarMaquinaViva({ ultimoCiclo: '2026-10-31T05:00:00Z', feitos: [{ corpo: 'secoes/iocus--admin', ok: false, erro: 'fábrica tudo: x' }], semFamilia: ['pecas/planeta-novo (planeta)'] }, agora);
+  assert.deepEqual(a.map((x) => x.alvo), ['maquina-viva', 'secoes/iocus--admin', 'fabrica-de-pecas']);
+  assert.deepEqual(avaliarMaquinaViva(null), []);
 });

@@ -5,13 +5,31 @@
 // observar a eficiência disso para nunca estourar o uso das máquinas e delegar essas tarefas onde precisam ser delegadas".
 // Os limiares são padrões de ritmo (variáveis SPIDER_CARGA_DELEGAR e SPIDER_MEMORIA_DELEGAR), não travas.
 
-/** Tarefas pesadas conhecidas e onde cada uma deve rodar, em ordem de preferência. `script` é relativo a services/spider. */
+/**
+ * Tarefas pesadas conhecidas e onde cada uma deve rodar, em ordem de preferência. `script` é relativo a services/spider.
+ * `comandoColab` (opcional) é o que o Grok roda na VM do Colab, relativo à raiz do repositório; sem ele vale `bash services/spider/<script> --colab`.
+ * `construir` é o argumento de `spider construir-app <alvo>` que escolhe a tarefa.
+ */
 export const TAREFAS_PESADAS = [
-  { tipo: 'build-app-windows', onde: ['vps', 'colab'], script: 'deploy/construir-app.sh', porque: 'instalador do programa de Windows (Electron + Wine); a máquina do Gabriel não constrói' },
-  { tipo: 'build-app-android', onde: ['vps', 'colab'], script: null, porque: 'APK do app Android (Gradle); o chat do Android reaproveita este fluxo' },
+  { tipo: 'build-app-windows', construir: 'windows', onde: ['vps', 'colab'], script: 'deploy/construir-app.sh', porque: 'instalador do programa de Windows (Electron + Wine); a máquina do Gabriel não constrói' },
+  { tipo: 'build-app-android', construir: 'android', onde: ['vps', 'colab'], script: '../../scripts/android/vps-publicar.sh', comandoColab: 'bash scripts/android/vps-publicar.sh', porque: 'APK do app Android (Gradle); o chat do Android reaproveita este fluxo' },
   { tipo: 'teste-pesado', onde: ['vps', 'colab'], script: null, porque: 'suíte completa, e2e e varreduras longas' },
   { tipo: 'geracao-de-midia', onde: ['colab', 'grok'], script: null, porque: 'imagem, vídeo e áudio: Workers do navegador, Grok Machine e GPU do Colab' },
+  { tipo: 'pecas-da-galaxia', onde: ['vps', 'colab'], script: '../maquina-viva/bin/maquina-viva.mjs', porque: 'máquina viva da galáxia (services/maquina-viva): Real-ESRGAN na CPU, mescla e corte da pirâmide; o desenho vai à Oficina GPT pela fila e o vídeo ao Wan no Colab' },
 ];
+
+/** Tipo da tarefa de `spider construir-app [windows|android]`; sem alvo vale o Windows (comportamento de antes). Alvo desconhecido volta como `build-app-<alvo>` e `escolherDestino` o recusa. */
+export function tipoDeConstruir(args = []) {
+  const alvo = args.find((a) => !a.startsWith('--')) ?? 'windows';
+  const t = TAREFAS_PESADAS.find((x) => x.construir === alvo || x.tipo === alvo);
+  return t ? t.tipo : `build-app-${alvo}`;
+}
+
+/** Argumentos que cada script de build aceita: o do Windows tem `--colab`; o do Android, `--forcar` (publica mesmo sem mudança). */
+export function argsDoScript(tarefa, args = []) {
+  const aceitos = tarefa.tipo === 'build-app-android' ? ['--forcar'] : ['--colab'];
+  return args.filter((a) => aceitos.includes(a));
+}
 
 /** A máquina tem folga? Devolve o quanto falta para o limiar de delegar. */
 export function folgaDaMaquina(m, cfg) {
@@ -59,7 +77,7 @@ export function achadosDeCapacidade(maquina, cfg, compute = null) {
 
 /** Texto do pedido ao Grok para rodar uma tarefa pesada na VM do Colab (o Colab é sempre operado pelo Grok: LEIA_PRIMEIRO_COLAB.md). */
 export function pedidoAoColab(tarefa, motivo, ref = 'main') {
-  const comando = tarefa.script ? `bash services/spider/${tarefa.script} --colab` : `(tarefa ${tarefa.tipo}: script a definir por quem pediu)`;
+  const comando = tarefa.comandoColab ?? (tarefa.script ? `bash services/spider/${tarefa.script} --colab` : `(tarefa ${tarefa.tipo}: script a definir por quem pediu)`);
   return [
     `Spider: tarefa pesada "${tarefa.tipo}" delegada à VM do Colab (${motivo}).`,
     `Por quê fora da VPS e do computador do Gabriel: ${tarefa.porque}.`,

@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { buscarConexoes, salvarExpiracaoNaApi, verificarConexaoNaApi } from './api';
+import { salvarExpiracaoNaApi, verificarConexaoNaApi } from './api';
+import { buscarConexoesEmCache, invalidarConexoes } from './cache-de-conexoes';
 import { avisarMudancaDeChaves } from './sinal-de-chaves';
 import type { ConnectionRecord } from './types';
 import { emDemonstracao } from '../../lib/demo';
@@ -26,8 +27,17 @@ export interface ErroDeValidade {
 }
 
 export function useConnections() {
-  const recurso = useResource<ConnectionRecord[]>({ load: buscarConexoes, demo: carregarDemo });
-  const { setData, refresh } = recurso;
+  const recurso = useResource<ConnectionRecord[]>({ load: buscarConexoesEmCache, demo: carregarDemo });
+  const { setData } = recurso;
+  // Depois de mudar uma conexão (ou "Tentar de novo"), a releitura vai à API: esquece o cache comum antes.
+  const refresh = useCallback(() => {
+    invalidarConexoes();
+    recurso.refresh();
+  }, [recurso.refresh]);
+  const reload = useCallback(() => {
+    invalidarConexoes();
+    recurso.reload();
+  }, [recurso.reload]);
   const [verificando, setVerificando] = useState<Record<string, boolean>>({});
   const [resultados, setResultados] = useState<Record<string, ResultadoDaVerificacao>>({});
   const [salvandoValidade, setSalvandoValidade] = useState<Record<string, boolean>>({});
@@ -95,7 +105,7 @@ export function useConnections() {
     loading: recurso.loading,
     error: recurso.error,
     demo: recurso.demo,
-    reload: recurso.reload,
+    reload,
     verificar,
     verificando,
     resultados,

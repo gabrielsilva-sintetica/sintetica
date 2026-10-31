@@ -1,0 +1,163 @@
+/* Seções no chão do planeta (EstacoesDoPlaneta.tsx): luzes de cidade, território, avenidas e prédios, na paleta das
+   superfícies (assets-src/galaxia/superficies.json): basalto, teal #5eead4, lavanda #c084fc e multidões em luz quente. */
+.secoes {
+  isolation: isolate;
+}
+.secao {
+  cursor: pointer;
+  outline: none;
+}
+.alvo {
+  fill: transparent;
+  pointer-events: all;
+}
+.desenho {
+  mix-blend-mode: screen;
+}
+.brilho {
+  transition: opacity 0.6s ease;
+}
+.brilhoCentro { stop-color: rgba(94, 234, 212, 0.34); }
+.brilhoMeio { stop-color: rgba(94, 234, 212, 0.1); }
+.brilhoBorda { stop-color: rgba(94, 234, 212, 0); }
+.apagada .brilhoCentro { stop-color: rgba(192, 132, 252, 0.22); }
+.apagada .brilhoMeio { stop-color: rgba(192, 132, 252, 0.06); }
+.apagada .brilhoBorda { stop-color: rgba(192, 132, 252, 0); }
+.territorio {
+  fill: rgba(94, 234, 212, 0.04);
+  stroke: rgba(94, 234, 212, 0.4);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.anelDaCidade {
+  fill: none;
+  stroke: rgba(94, 234, 212, 0.22);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+.avenida {
+  stroke: rgba(94, 234, 212, 0.38);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.predio {
+  fill: rgba(28, 27, 34, 0.55);
+  stroke: rgba(94, 234, 212, 0.5);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+.luz { fill: #a7f3e6; opacity: 0.85; }
+.luzQuente { fill: #ffd9a8; }
+.apagada .avenida,
+.apagada .territorio,
+.apagada .anelDaCidade,
+.apagada .predio { stroke: rgba(192, 132, 252, 0.3); }
+.apagada .luzes { opacity: 0.5; }
+/* obra: terreno demarcado, tracejado, poucas luzes */
+.obra .territorio {
+  fill: rgba(192, 132, 252, 0.04);
+  stroke: rgba(192, 132, 252, 0.45);
+  stroke-dasharray: 3 3;
+}
+.marco {
+  stroke: rgba(192, 132, 252, 0.35);
+  stroke-width: 0.6;
+  stroke-dasharray: 2 3;
+  vector-effect: non-scaling-stroke;
+}
+.secao:hover .territorio,
+.secao:hover .anelDaCidade,
+.secao:hover .predio {
+  stroke: rgba(255, 255, 255, 0.8);
+}
+.secao:hover .desenho { filter: brightness(1.35); }
+/* agente trabalhando: a cidade respira (a ação em si é da frente agentes-em-acao) */
+.ativa .brilho {
+  animation: respiraSecao 2.4s ease-in-out infinite;
+}
+@keyframes respiraSecao {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ativa .brilho { animation: none; }
+}
+
+/* lista do painel: teal = seção com commits nos 30 dias; lavanda = parada; lavanda tracejada = obra (sem código) */
+.listaParada,
+.noite { --cor-da-secao: #c084fc; }
+
+/* lista das seções no painel do projeto focado (PainelLateralDoProjeto.tsx) */
+.painelSecoes {
+  margin: 0 16px 12px;
+  --cor-da-secao: #5eead4;
+}
+.painelSecoesTitulo {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.painelSecoes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.painelSecoes summary {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  padding: 5px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+.painelSecoes summary::-webkit-details-marker {
+  display: none;
+}
+.painelSecoes summary:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.painelSecaoPonto {
+  grid-row: span 2;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor-da-secao);
+}
+.painelSecaoPonto[data-ativa='true'] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-da-secao) 35%, transparent);
+}
+.noite .painelSecaoPonto {
+  background: transparent;
+  border: 1px dashed var(--cor-da-secao);
+}
+.painelSecaoNome {
+  font-size: 12.5px;
+  color: var(--text-soft, #e6ebf5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.painelSecaoSub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.painelSecoes details p {
+  margin: 2px 6px 6px 24px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-soft, #cfd6e4);
+}
+.painelSecaoPorque {
+  border-left: 2px solid var(--cor-da-secao);
+  padding-left: 8px;
+}

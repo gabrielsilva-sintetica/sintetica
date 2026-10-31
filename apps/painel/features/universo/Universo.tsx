@@ -36,7 +36,11 @@ import {
   type Portal,
 } from '../../lib/universo/tipos';
 import { aproximacaoDoAmbiente, cenaDaViagem, deveSair, DURACAO_DA_VIAGEM, OCUPACAO_NA_CHEGADA, OCUPACAO_NA_VOLTA, PAUSA_APOS_VIAGEM } from '../../lib/universo/viagem';
-import { AmbienteGalaxia } from './ambientes';
+import { corpoDoPortalDaEmpresa, empresasComPortal, type MundoDaCarta } from '../clientes/comercial/mundo';
+import type { Carta, MetricaDaEtapa } from '../clientes/comercial/carta';
+import type { Interacao } from '../clientes/comercial/radio-comercial';
+import type { Transmissao } from '../../lib/radio';
+import { AmbienteComercial, AmbienteGalaxia } from './ambientes';
 import estilos from './universo.module.css';
 
 export interface DadosDoSpiderNoUniverso {
@@ -48,8 +52,18 @@ export interface DadosDoSpiderNoUniverso {
   empresas: EmpresaDeEntrada[] | null;
 }
 
+/** O que a carta comercial precisa (sai de `useCartaComercial`); null enquanto o CRM não respondeu. */
+export interface DadosDoComercialNoUniverso {
+  carta: Carta;
+  etapas: MetricaDaEtapa[];
+  mundo: MundoDaCarta;
+  interacoes: ReadonlyMap<string, Interacao[]>;
+  canalGeral: Transmissao | null;
+}
+
 export interface UniversoProps {
   frota: Frota | null;
+  comercial?: DadosDoComercialNoUniverso | null;
   spider: DadosDoSpiderNoUniverso;
   aoFalarCom?: (slug: string) => void;
   /** o ambiente em que a pessoa começa (`?ambiente=`) */
@@ -75,7 +89,9 @@ interface Viagem {
   aoDecidir?: () => void;
 }
 
-const IDS: IdDoAmbiente[] = ['galaxia', 'spider'];
+const IDS: IdDoAmbiente[] = ['galaxia', 'spider', 'comercial'];
+/** O shell (HUD e dobra) conhece só galáxia, mapa e universo: a carta comercial viaja com a luz e o som do Universo. */
+const idNoShell = (id: IdDoAmbiente): AmbienteId => (id === 'comercial' ? 'universo' : id);
 const ESPERA_MAXIMA_DO_DESTINO = 4000;
 const LIMITE_DO_VOO_PARA_O_PORTAL = 3200;
 
@@ -87,11 +103,11 @@ const dispararEvento = <T,>(nome: string, detalhe: T) => {
   }
 };
 
-export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia', focoInicial = null }: UniversoProps) {
+export function Universo({ frota, comercial = null, spider, aoFalarCom, ambienteInicial = 'galaxia', focoInicial = null }: UniversoProps) {
   const reduzido = useMovimentoReduzidoDoNavegador();
   const palcoRef = useRef<HTMLDivElement>(null);
-  const handles = { galaxia: useRef<AmbienteHandle>(null), spider: useRef<AmbienteHandle>(null) };
-  const camadas = useRef<Record<IdDoAmbiente, HTMLDivElement | null>>({ galaxia: null, spider: null });
+  const handles = { galaxia: useRef<AmbienteHandle>(null), spider: useRef<AmbienteHandle>(null), comercial: useRef<AmbienteHandle>(null) };
+  const camadas = useRef<Record<IdDoAmbiente, HTMLDivElement | null>>({ galaxia: null, spider: null, comercial: null });
   const [ativo, setAtivo] = useState<IdDoAmbiente>(ambienteInicial);
   const [viajando, setViajando] = useState<{ de: IdDoAmbiente; para: IdDoAmbiente; direcao: DirecaoDaViagem } | null>(null);
   const [montados, setMontados] = useState<ReadonlySet<IdDoAmbiente>>(() => new Set([ambienteInicial]));
@@ -106,6 +122,12 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
     () => montarMundo({ teia: spider.teia, tarefas: spider.tarefas ?? [], empresas: spider.empresas ?? [], projetos: frota?.projetos ?? [] }),
     [spider.teia, spider.tarefas, spider.empresas, frota],
   );
+  // empresas com portal para a carta: ativas, com planeta na galáxia (projeto do painel) E presentes na carta (nave ou planeta)
+  const empresasDaCarta = useMemo(() => {
+    if (!frota || !comercial) return [];
+    const projetos = new Set(frota.projetos.map((p) => p.slug));
+    return empresasComPortal(spider.empresas ?? [], projetos).filter((e) => corpoDoPortalDaEmpresa(comercial.carta, e.slug));
+  }, [frota, comercial, spider.empresas]);
   const portais = useMemo(() => {
     if (!frota) return [];
     const projetosDeEspecialista = new Set(Object.values(PROJETO_DO_ESPECIALISTA));
@@ -118,8 +140,9 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
         projetos: new Set([...mundoDoMapa.clusters.values()].filter((c) => c.tipo === 'projeto' && c.slug).map((c) => c.slug!)),
         agentes: new Set([...mundoDoMapa.nos.values()].map((n) => n.slug)),
       },
+      empresasDaCarta,
     );
-  }, [frota, mundoDoMapa]);
+  }, [frota, mundoDoMapa, empresasDaCarta]);
 
   // ---- o estado que o laço lê sem recriar o laço
   const nucleo = useRef({
@@ -129,7 +152,7 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
     pausaAte: 0,
     portais,
     forcar: null as { portalId: string; ate: number } | null,
-    aprox: { id: '', q: -1 },
+    aprox: { id: '', q: -1, portal: undefined as Portal | undefined },
     focoPendente: focoInicial,
     reduzido,
   });
@@ -176,10 +199,10 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
     const caixa = palcoRef.current?.getBoundingClientRect();
     const dx = caixa?.left ?? 0;
     const dy = caixa?.top ?? 0;
-    const cor = ambienteDe(de).cor;
+    const cor = ambienteDe(idNoShell(de)).cor;
     void viajar({
-      de,
-      para,
+      de: idNoShell(de),
+      para: idNoShell(para),
       foco: portal?.id ?? null,
       rota: window.location.pathname + window.location.search,
       corpo: origemTela && portal ? { x: origemTela.x + dx, y: origemTela.y + dy, r: Math.max(10, hDe?.corpo(lado(portal, de).chave)?.raio ?? 18), cor } : undefined,
@@ -215,15 +238,15 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
       }
       palcoRef.current?.style.setProperty('--aproximacao', '0');
       palcoRef.current?.style.setProperty('--viagem', '0');
-      n.aprox = { id: '', q: -1 };
+      n.aprox = { id: '', q: -1, portal: undefined };
       n.ativo = v.para;
       n.origem = v.direcao === 'entrar' ? v.portal : null;
       n.viagem = null;
       n.pausaAte = performance.now() + PAUSA_APOS_VIAGEM;
       if (!v.peloShell) {
         // sem o shell, o Universo mesmo avisa a chegada (com ele, a dobra toca os sons e as fases)
-        tocarSom(ambienteDe(v.para).som);
-        definirEstado({ fase: 'chegada', de: v.de, para: v.para, foco: v.portal?.id ?? null });
+        tocarSom(ambienteDe(idNoShell(v.para)).som);
+        definirEstado({ fase: 'chegada', de: idNoShell(v.de), para: idNoShell(v.para), foco: v.portal?.id ?? null });
         window.setTimeout(() => definirEstado({ fase: 'parada', de: null, para: null, foco: null }), 450);
       }
       setAtivo(v.para);
@@ -271,7 +294,7 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
             v.fase = 'rodando';
             v.inicio = agora;
             tocarSom('viagemCruza');
-            definirEstado({ fase: 'cruzeiro', de: v.de, para: v.para, foco: portal?.id ?? null });
+            definirEstado({ fase: 'cruzeiro', de: idNoShell(v.de), para: idNoShell(v.para), foco: portal?.id ?? null });
             dispararEvento<DetalheDaViagem>(EVENTO_DE_VIAGEM, { fase: 'inicio', direcao: v.direcao, de: v.de, para: v.para, portal, duracaoMs: n.reduzido ? 180 : DURACAO_DA_VIAGEM });
           } else if (agora - v.criadaEm > ESPERA_MAXIMA_DO_DESTINO) {
             // o destino não respondeu (sem dados ou sem o corpo): fica onde está
@@ -355,9 +378,12 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
       const q = ap ? Math.round(ap.progresso * 20) : -1;
       const id = ap?.portal.id ?? '';
       if (id !== n.aprox.id || q !== n.aprox.q) {
-        n.aprox = { id, q };
+        const anterior = n.aprox.portal;
+        n.aprox = { id, q, portal: ap?.portal };
         setAproximando(ap ? { portal: ap.portal, progresso: ap.progresso } : null);
         if (ap) dispararEvento<DetalheDaAproximacao>(EVENTO_DE_APROXIMACAO, { portal: ap.portal, de: n.ativo, progresso: ap.progresso });
+        // o portal saiu de perto: avisa com progresso 0 para o zumbido e o glifo do HUD se apagarem
+        else if (anterior) dispararEvento<DetalheDaAproximacao>(EVENTO_DE_APROXIMACAO, { portal: anterior, de: n.ativo, progresso: 0 });
       }
     };
     raf = requestAnimationFrame(quadro);
@@ -437,8 +463,8 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
   useEffect(
     () =>
       hospedarAmbientes({
-        atual: () => nucleo.current.ativo,
-        hospeda: (id: AmbienteId) => (IDS as AmbienteId[]).includes(id),
+        atual: () => idNoShell(nucleo.current.ativo),
+        hospeda: (id: AmbienteId) => id === 'galaxia' || id === 'spider',
         ir: (id: AmbienteId) => irParaAmbiente(id as IdDoAmbiente),
       }),
     [irParaAmbiente],
@@ -496,7 +522,7 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
                   <button type="button" onClick={() => entrarPeloPortal(e.portal)} disabled={!!viajando} title={e.portal.porque}>
                     <b>{e.portal.dado.nome}</b>
                     <span>
-                      {e.portal.dado.tipo === 'agente' ? 'agente' : 'projeto'} → {nomeDoAmbiente(e.para.ambiente)}
+                      {e.portal.dado.tipo} → {nomeDoAmbiente(e.para.ambiente)}
                     </span>
                   </button>
                 </li>
@@ -512,6 +538,12 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
         <div className={estilos.camada} ref={(el) => void (camadas.current.spider = el)} style={{ display: visivel('spider') ? 'block' : 'none', pointerEvents: ativo === 'spider' && !viajando ? 'auto' : 'none' }} data-ambiente="spider" aria-hidden={ativo !== 'spider'}>
           {montados.has('spider') ? (
             <MapaDoSpider ref={handles.spider} embutida teia={spider.teia} estado={spider.estado} frota={frota} logs={spider.logs} casos={spider.casos} tarefas={spider.tarefas} empresas={spider.empresas} aoFalarCom={aoFalarCom} aoViajarPara={viajarPara} />
+          ) : null}
+        </div>
+
+        <div className={estilos.camada} ref={(el) => void (camadas.current.comercial = el)} style={{ display: visivel('comercial') ? 'block' : 'none', pointerEvents: ativo === 'comercial' && !viajando ? 'auto' : 'none' }} data-ambiente="comercial" aria-hidden={ativo !== 'comercial'}>
+          {montados.has('comercial') && comercial ? (
+            <AmbienteComercial ref={handles.comercial} carta={comercial.carta} etapas={comercial.etapas} mundo={comercial.mundo} interacoes={comercial.interacoes} canalGeral={comercial.canalGeral} embutida empresasComPortal={new Set(empresasDaCarta.map((e) => e.slug))} aoViajarPara={viajarPara} />
           ) : null}
         </div>
 

@@ -66,3 +66,4 @@ Detalhes: [ferramentas/README.md](../ferramentas/README.md).
 ## QA de fim de entrega
 - Checklist: [topicos/29-checklist-qa-final.md](../topicos/29-checklist-qa-final.md).
 - Técnicas medidas (envio único, `checkVisibility`, cascade layers, axe logado, WebKit): doc 19 §4 e tópico 35.
+- **[remodelagem-pela-vps/](remodelagem-pela-vps/README.md)** — orquestrador + 6 briefs para remodelar o front-end de um produto inteiro com a frota do Claude Code da VPS (Fundação, Ateliê, Bancada, telas em paralelo, Integração), sem perder função e com registro de reversão (IOCUS Admin, 31/10).

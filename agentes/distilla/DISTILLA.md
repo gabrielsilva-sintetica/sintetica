@@ -84,6 +84,7 @@ nativo cru quando o projeto tem componente próprio. O que o Antigravity já pod
 quando o resto fica pronto, um prompt de atualização.
 
 ## 8. Regras que não mudam
+- **Repositório pelo Cloud Cursor (regra do Gabriel, 31/10).** O que faltar do repositório do projeto ou do de front-end (`gabrielsilva-sintetica/aprendizado-frontend`) se lê com `repo_pelo_cursor` (modo ler): o Cloud Agent lê na VM do Cursor e devolve só a resposta. Os gerentes que fazem o briefing também leem pelo Cloud Cursor ou pelo Origin.
 - **Componente aplicado e utilizável.** Nada de componente órfão: o que foi criado aparece na tela e foi conferido.
 - **Dado real.** Nenhuma tela com exemplo inventado.
 - **Nenhuma trava de segurança, filtro, confirmação ou exclusão de dado por conta própria.** Pergunta antes (via Vega).

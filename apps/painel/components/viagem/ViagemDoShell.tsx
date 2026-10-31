@@ -33,6 +33,12 @@ function carregar(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+/** Versão do túnel pela largura real em pixels (1024 ou 1536); a de 2048 pesa 2,5 MB. */
+const tunelParaLargura = () => {
+  const px = window.innerWidth * Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.5 : 2);
+  return px > 1100 ? '/painel/viagem/tunel-1536.webp' : '/painel/viagem/tunel-1024.webp';
+};
+
 /** Espera o endereço do navegador chegar no destino (a rota do Next confirma o histórico quando a tela troca). */
 async function aguardar(rota: string, limite = 5000): Promise<void> {
   const alvo = new URL(rota, window.location.href);
@@ -113,7 +119,7 @@ export function ViagemDoShell() {
         return;
       }
 
-      arte.current ??= { tunel: await carregar('/painel/viagem/tunel.webp'), moldura: await carregar('/painel/viagem/moldura.webp') };
+      arte.current ??= { tunel: await carregar(tunelParaLargura()), moldura: await carregar('/painel/viagem/moldura.webp') };
       const pequena = window.innerWidth < 700;
       const d = new Dobra(el, {
         de: de?.cor ?? [120, 140, 255],
@@ -239,6 +245,17 @@ export function ViagemDoShell() {
   );
 
   useEffect(() => registrarViagem(navegar, encenar), [navegar, encenar]);
+
+  // Pré-carrega o túnel quando um portal começa a se aproximar (progresso > 0,3).
+  useEffect(() => {
+    const ao = (e: Event) => {
+      const d = (e as CustomEvent<{ progresso?: number }>).detail;
+      if (!d || (d.progresso ?? 0) <= 0.3 || arte.current?.tunel) return;
+      void carregar(tunelParaLargura()); // fica no cache HTTP; a viagem reaproveita
+    };
+    window.addEventListener('universo:aproximando', ao);
+    return () => window.removeEventListener('universo:aproximando', ao);
+  }, []);
 
   // ------------------------------------------------------------------ páginas: View Transition e barra de carga
   const irPelaPagina = useCallback(
