@@ -1,0 +1,16 @@
+{
+  "agente": "claude-code-vps",
+  "projeto": "iocus",
+  "repo": "iocusapp/iocus",
+  "demanda": "admin-nfc-melhorias",
+  "titulo": "IOCUS NFC: pesquisa, velocidade, registros, aparelho de origem e mapa de estações",
+  "titulo_curto": "NFC IOCUS",
+  "tags": ["iocus", "nfc", "frota-vps", "auditoria"],
+  "tmux": "iocus-nfc",
+  "branch_integracao": "feat/admin-nfc",
+  "worktree_integracao": "wt-nfc",
+  "docs_entrega": "admin/docs/nfc",
+  "chats": [
+    {"slug": "nfc", "nome": "IOCUS NFC · Pesquisa, velocidade, registros, aparelho de origem e mapa de estações", "worktree": "wt-nfc", "branch": "feat/admin-nfc"}
+  ]
+}
