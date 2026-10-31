@@ -32,6 +32,8 @@ export function carregarConfig(env = process.env) {
     // agy sem tela nega sozinho todo comando de terminal e devolve SUCCESS vazio (medido em 31/10): estes binários entram em
     // permissions.allow como `command(<binário>)`; ler e editar arquivo ele já faz sem regra.
     agyComandos: (env.EXECUTOR_AGY_COMANDOS || 'git,ls,cat,node,npm,npx,python3').split(',').map((s) => s.trim()).filter(Boolean),
+    // modo de permissão do agy sem tela (ex.: always-proceed, liberado pelo Gabriel em 31/10); vazio = padrão do agy
+    agyPermissao: env.EXECUTOR_AGY_PERMISSAO || '',
     worktreesDir: env.EXECUTOR_WORKTREES_DIR || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/pedidos`,
     esperaLimiteMin: inteiro(env.EXECUTOR_ESPERA_LIMITE_MIN, 15),
     tentativasLimite: inteiro(env.EXECUTOR_TENTATIVAS_LIMITE, 8),

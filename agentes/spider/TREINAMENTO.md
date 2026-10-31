@@ -210,3 +210,14 @@ Falhas da rodada de zoom máximo da galáxia (31/10, para o catálogo):
 | Ladrilhos com emenda clara e lentidão | `filter: drop-shadow` herdado de `.corpoDoPlaneta image` em cada ladrilho | `filter: none` para as imagens da superfície |
 | Captura de tela mostra estado velho | o Chrome só repinta depois de mexer na câmera | mexer a roda uma vez e esperar 1,5 s antes de capturar |
 
+### 7.x Vídeos grátis das peças: Wan 2.2 na VM T4 do Colab (memória `2026-10-31--claude-code--videos-gratis-wan.md`)
+Pedido do Gabriel: loops das peças sem comprar crédito; Wan para as animações simples e estáticas, Omni para as complexas. Receita replicável: `agentes/colab/receitas/WAN.md` (script `wan_video.py`, job `jobs/exemplos/wan-video.job.json`).
+
+| Tipo de animação | Onde | Medido |
+|---|---|---|
+| Luz que pulsa, núcleo que brilha, faísca, nuvem que corre (peça parada) | Wan 2.2 TI2V-5B na VM T4 high-mem pelo runner | fp16: 223 s para 480 px e 49 quadros (2 s); bf16: 913 s, mesma qualidade |
+| Ação (nave entra e sai do hangar, câmera) | Gemini Omni no navegador do Gabriel | 1280x720, 10 s, < 2 min |
+| Volume rápido | Grok Imagine | 720p com primeiro e último quadro |
+| Pulso e rotação puros | código (CSS/SVG/canvas) | custo zero |
+
+**O que observar:** saldo de CU (`a2a-colab.sh unidades`) antes de lote longo; sessão desligada ao fim (`parar`); estado `failed` com `exit=-9` = RAM da VM (dois pipelines carregados); `OutOfMemoryError` = GPU (ver armadilhas 2 a 4 da receita). Peso no Drive (`scripts/pecas/drive_subir.py`), nunca no Git.
