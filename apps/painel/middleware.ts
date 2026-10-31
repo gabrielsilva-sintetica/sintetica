@@ -11,6 +11,7 @@ export function middleware(request: NextRequest) {
     pathname.startsWith('/painel/') ||
     pathname === '/manifest.webmanifest' ||
     pathname === '/sw.js' ||
+    pathname === '/app-config.json' ||
     pathname === '/favicon.ico' ||
     pathname.startsWith('/api/auth/login') ||
     (pathname === '/_kit' && process.env.NODE_ENV !== 'production')

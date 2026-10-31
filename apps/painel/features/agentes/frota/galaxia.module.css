@@ -1829,3 +1829,23 @@ video.videoLoop {
 .svg[data-sem~='sem-nomes'] :is(.estacaoDoSpider:hover, [data-proximo]) text {
   opacity: 1;
 }
+
+/* superfície do planeta: a visão orbital que se abre quando o planeta enche a tela (gira devagar, como o planeta) */
+.superficie {
+  transition: opacity 0.5s;
+}
+.superficieImagem {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: giraSuperficie 900s linear infinite;
+}
+@keyframes giraSuperficie {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .superficieImagem {
+    animation: none;
+  }
+}

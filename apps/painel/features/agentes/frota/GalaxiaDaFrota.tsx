@@ -27,6 +27,7 @@ import { RadioDaGalaxia, ZOOM_DO_RADIO, type CanalDoRadio } from './RadioDaGalax
 import { buscarConversaDaRota, buscarTransmissao, transmissaoDaRota, transmissaoDoDado, type Transmissao } from '../../../lib/radio';
 import { PainelLateralDoProjeto } from './PainelLateralDoProjeto';
 import { MapaDeSistemas } from './MapaDeSistemas';
+import { SuperficieDoPlaneta } from './SuperficieDoPlaneta';
 import { CinturaoDeAsteroides, pedrasDoCinturao } from './CinturaoDeAsteroides';
 import { CeuVetorial, type CeuVetorialAcoes } from './CeuVetorial';
 import { BuscaDaGalaxia, GrupoRetratil, MinimapaDaGalaxia, useRecolhivel, type MinimapaAcoes, type PontoDoMini } from './HudDaGalaxia';
@@ -379,6 +380,7 @@ ${p.porque}`}</title>
           largura={p.tamanho / OCUPA}
           parada={!focado && !p.ativo}
         />
+        <SuperficieDoPlaneta p={p} />
       </g>
       <Orbitas
         luas={p.luas}

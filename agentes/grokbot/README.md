@@ -19,3 +19,4 @@ Módulo contendo o kit de ferramentas, rotinas, manual de operação e CLI para 
 - **Painel A2A:** Exibição ao vivo de eventos via SSE alimentados pelo canal PostgreSQL `painel_changes`.
 - **Terminais Observados:** Claude Code, Antigravity, Cursor Cloud Agents, Google Colab CLI.
 - `ATUALIZACAO_2026-10-28.md` — atualização para o Grok já ativado: seção Clientes e CRM, CLI 1.2.0 (`a2a cliente`, `a2a crm`), arquivos para reler e o prompt a colar.
+- `ATUALIZACAO_2026-10-31.md` — atualização estrutural dos 4 centrais: regras na íntegra e L6, método de eficiência, Edwin, propostas, Receita, Spider, Central de Comando, VPS, cache, CLI 1.14.0, o que muda em cada papel e o prompt a colar (enviado também pelo VEGA com `a2a falar`).
