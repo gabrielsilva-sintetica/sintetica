@@ -326,19 +326,33 @@ export function TeiaViva({ teia, estado, camadasAtivas = null, soPresos = false,
         }
       }
 
-      // nomes: o Sol, os Diretores, o que está sob o ponteiro e o escolhido
+      // nomes: o que está sob o ponteiro, o Sol, os presos, os vizinhos do foco e os Diretores; um nome que bateria noutro
+      // já desenhado tenta ficar em cima da joia e, se ainda bater, some (o cartão do nó sempre diz quem é)
       ctx.globalCompositeOperation = 'source-over';
       ctx.font = FONTE;
       ctx.textAlign = 'center';
-      for (const n of ordem) {
-        const mostrar = n.camada === 'sol' || n.camada === 'diretor' || ligado(n.id) || (foco && c.vizinhos.get(foco)?.includes(n.id));
-        if (!mostrar || !visivelNo(n)) continue;
-        const nome = n.camada === 'sol' ? 'VEGA' : n.nome.length > 26 ? `${n.nome.slice(0, 25)}…` : n.nome;
-        const y = n.y + n.r * 2.5 + 8;
+      const prioridade = (n: NoPosicionado) => (ligado(n.id) ? 0 : n.camada === 'sol' ? 1 : n.saude === 'preso' ? 2 : foco && c.vizinhos.get(foco)?.includes(n.id) ? 3 : n.camada === 'diretor' ? 4 : 9);
+      const candidatos = ordem.filter((n) => visivelNo(n) && prioridade(n) < 9).sort((x, y) => prioridade(x) - prioridade(y));
+      const ocupados: { x0: number; y0: number; x1: number; y1: number }[] = [];
+      const bate = (r: { x0: number; y0: number; x1: number; y1: number }) => ocupados.some((o) => r.x0 < o.x1 + 4 && r.x1 > o.x0 - 4 && r.y0 < o.y1 + 2 && r.y1 > o.y0 - 2);
+      for (const n of candidatos) {
+        const nome = (n.camada === 'sol' ? 'VEGA' : n.nome.length > 26 ? `${n.nome.slice(0, 25)}…` : n.nome).toUpperCase();
+        const largura = ctx.measureText(nome).width;
+        const embaixo = n.y + n.r * 2.5 + 8;
+        const emCima = n.y - n.r * 2.3 - 2;
+        const tenta = (y: number) => ({ x0: n.x - largura / 2, x1: n.x + largura / 2, y0: y - 10, y1: y + 3 });
+        let y = embaixo;
+        let r = tenta(y);
+        if (bate(r) && prioridade(n) > 0) {
+          y = emCima;
+          r = tenta(y);
+          if (bate(r)) continue;
+        }
+        ocupados.push(r);
         ctx.shadowColor = 'rgba(0,0,0,0.95)';
         ctx.shadowBlur = 6;
-        ctx.fillStyle = ligado(n.id) ? `rgba(${GELO},1)` : n.saude === 'preso' ? `rgba(${DANGER},0.95)` : `rgba(200,214,232,${0.8 * brilho})`;
-        ctx.fillText(nome.toUpperCase(), n.x, y);
+        ctx.fillStyle = ligado(n.id) ? `rgba(${GELO},1)` : n.saude === 'preso' ? `rgba(${DANGER},0.95)` : `rgba(200,214,232,${0.82 * brilho})`;
+        ctx.fillText(nome, n.x, y);
         ctx.shadowBlur = 0;
       }
 
