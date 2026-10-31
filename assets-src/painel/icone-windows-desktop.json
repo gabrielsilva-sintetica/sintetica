@@ -1,0 +1,38 @@
+{
+  "nome": "icone-windows-desktop",
+  "classe": "desktop-app-icon",
+  "gerador": "antigravity",
+  "modelo": "sintetica-official-vector-sdf + gemini-3.1-flash-image (quota-fallback)",
+  "data": "2026-10-31",
+  "proporcao": "1:1",
+  "fundo": "transparente",
+  "tamanho": "16x16, 24x24, 32x32, 48x48, 64x64, 128x128, 256x256 (.ico), 256x256 (PNG RGBA), 512x512 (PNG RGBA)",
+  "prompt": "High-resolution desktop application icon (1:1 square) for the Painel A2A Windows app by Sintetica. A sleek rounded-rectangle squircle badge made of deep obsidian dark glass containing the exact Sintetica monogram: one bold horizontal top bar (#F4F3F0), two bold angled outer legs (#F4F3F0) slanting down and outward from beneath the top bar, and one bold vertical central pillar (#A855F7 / #C084FC) between the two legs. Perfectly front-facing, orthographically centered squircle occupying 87.5% of the canvas with rounded corners and clean transparent alpha margin around the outside, optically hinted at 16x16 and 24x24 so the emblem is immediately legible in the Windows system tray. Single isolated dark smoked-glass squircle tile (#030305 to #0E0A1C) framed by a thin, precision-beveled purple metallic-glass rim fillet (#7C3AED with #C084FC and #E9D5FF top-left specular highlight). Crisp top-left specular highlight along the purple rim fillet and subtle inner refraction on the dark glass surface; soft controlled violet glow (#7C3AED) radiating strictly inside the glass around the central vertical purple bar. Palette strictly #030305, #7C3AED, #A855F7, #C084FC, #E9D5FF, #F4F3F0. Tactile dark-glass precision instrument, razor-sharp edges, high micro-contrast, zero clutter.",
+  "evitar": [
+    "CGI",
+    "cartoon",
+    "plastic texture",
+    "over-HDR",
+    "over-sharpening",
+    "text",
+    "watermark",
+    "logo",
+    "letters",
+    "typography",
+    "opaque full-bleed square background",
+    "outer drop shadow",
+    "thin hairlines",
+    "distorted monogram geometry"
+  ],
+  "referencias": [
+    "docs/marca/vega-monograma.svg",
+    "docs/marca/brandbook-referencia.png",
+    "apps/painel/public/painel/brand/favicon.svg"
+  ],
+  "derivados": [
+    "apps/desktop/build/icon.png",
+    "apps/desktop/build/icon-512.png",
+    "apps/desktop/build/icon.ico",
+    "apps/desktop/src/assets/icone.png"
+  ]
+}
