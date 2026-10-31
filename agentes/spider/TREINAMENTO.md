@@ -210,3 +210,5 @@ Falhas da rodada de zoom máximo da galáxia (31/10, para o catálogo):
 | Ladrilhos com emenda clara e lentidão | `filter: drop-shadow` herdado de `.corpoDoPlaneta image` em cada ladrilho | `filter: none` para as imagens da superfície |
 | Captura de tela mostra estado velho | o Chrome só repinta depois de mexer na câmera | mexer a roda uma vez e esperar 1,5 s antes de capturar |
 
+
+**Android: teste unitário JVM sem Robolectric (31/10).** `Uri` do Android devolve nulo em teste JVM. Conserto: extrair a lógica para função pura com `String`/`List` (`Links.montar`) e testar com JUnit 4. Rodar `sh ./gradlew testReleaseUnitTest` em `apps/android` com `ANDROID_HOME=~/android-sdk` (o `gradlew` não tem bit de execução). Fonte: `vps/android-teste-links`.

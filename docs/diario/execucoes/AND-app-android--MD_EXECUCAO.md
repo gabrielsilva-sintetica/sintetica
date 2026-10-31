@@ -37,3 +37,10 @@ Casco **1.1.0 build 6 no ar** (342.488 bytes, sha256 `86ccb2bc…` conferido con
 2. **Claude da VPS — teste unitário de `Links.kt`** (JVM, sem emulador) · branch `vps/android-teste-links` · arquivo novo `apps/android/app/src/test/java/ai/sintetica/painel/LinksTest.kt` com os casos da tabela §4 (Robolectric ou `Uri` falso); rodar `./gradlew testReleaseUnitTest` na VPS; evitar dependência pesada nova se Robolectric passar de ~20 MB.
 3. **Antigravity — peça do cartão "Baixar APK"** · branch `vps/android-cartao-arte` · arquivos: `apps/painel/components/pwa/PwaDoPainel.tsx`, `pwa.module.css`. Brief PromptLens: [contexto] cartão "Instale o Painel A2A" na tela de login, fundo escuro roxo; [objetivo] ícone do app Android com alfa, mesma linguagem do Windows; [estilo] neon roxo do Vega, sem texto na arte; [formato] PNG/WebP com alfa, 128 e 256 px, upscaling no Gemini; [aplicação] no lugar do ícone genérico do cartão, só no ramo Android; [conferência] 375 e 768 com user agent Android; [evitar] select nativo, controle padrão, texto fixo na arte.
 4. **Transformação de código** · branch `vps/android-cabecalho-total` · estudar `shouldInterceptRequest` para pôr `X-Sintetica-App` também nas sub-requisições da origem do painel (só GET; hoje vai só nas cargas que o app inicia) e medir custo; se piorar o desempenho do canvas, manter como está e registrar.
+
+## 31/10/2026: item 2 da VPS feito (`vps/android-teste-links`)
+- `Links.kt`: a montagem da URL saiu para `Links.montar(base, host, segmentos, query)` (pura, `internal`); `paraUrl(Uri)` só a chama. Comportamento igual. Sem Robolectric: nenhuma dependência pesada, só `junit:junit:4.13.2`.
+- Novo `app/src/test/java/ai/sintetica/painel/LinksTest.kt`: 11 casos da tabela §4 (foco, spider, galaxia, rota/abrir com e sem query, slug válido/inválido/120/121, host desconhecido).
+- `sh ./gradlew testReleaseUnitTest` (JDK 17, SDK em `~/android-sdk`, `local.properties` local fora do Git): BUILD SUCCESSFUL em 31 s, todos passaram. O `gradlew` está sem bit de execução no repositório (rodar com `sh`).
+- Sem conferir: `paraUrl(Uri)` em si (precisa de Android/Robolectric), instalação no emulador (item 1).
+
