@@ -123,7 +123,7 @@ async fn concluir(State(state): State<AppState>, _c: ChaveInterna, Json(mut corp
     } else {
         let corpo = json!({
             "kind": "info",
-            "title": format!("{} {}: {titulo}", if agente == "distilla" { "Distilla" } else { "Spider" }, if ok { "terminou na VPS" } else { "falhou na VPS" }),
+            "title": format!("{} {}: {titulo}", match agente { "distilla" => "Distilla", "gpt" => "Oficina GPT", _ => "Spider" }, if ok { "terminou na VPS" } else { "falhou na VPS" }),
             "by": "executor-vps",
             "data": { "pedido_vps": r["id"], "thread_id": r["thread_id"] },
         });

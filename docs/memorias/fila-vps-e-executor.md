@@ -10,3 +10,5 @@ Branch `claude/fila-vps-executor-ae6205` (não mesclada na main). MD de execuç�
 - Roteador por tipo (`leitura` haiku, `plano`/`codigo` sonnet, `distilla` opus, `front` agy/Gemini), sessão por frente, worktree para código, espera no limite da assinatura.
 - O log completo (o quê, como, por quê, falhas) está em `agentes/spider/TREINAMENTO.md` seção 4.
 - Mesclada na main em 31/10 (35bbeaa): API e executor da VPS rodam de `/srv/sintetica/sintetica` (worktree `fila-wt` removido).
+- Conferência 31/10: VPS em `dd47e63` (= origin/main), `executor-vps`, `painel-api` e timer `estudo-spider` ativos, `/healthz` ok. Tela `/vps` e novo pedido de leitura não conferidos (login do navegador; insert em produção barrado) — ver MD da fila.
+- Pedido de leitura de 31/10 passou pela fila até 'feito' com llm_usage gravado (vps-claude-code:leitura, custo 0). Falta só a tela /vps conferida logada em 1440 e 375.

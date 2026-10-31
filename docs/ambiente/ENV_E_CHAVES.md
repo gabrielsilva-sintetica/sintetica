@@ -162,6 +162,16 @@ Navegador primeiro (decisão do Gabriel, 2026-10-28): as rotas de API saem mais 
 | `XAI_API_KEY` | planejada (sem uso) | — | ninguém hoje | rota de API do Grok Imagine (`grok-imagine-image`, `grok-imagine-video`), para lote muito grande |
 | `GEMINI_API_KEY` | planejada (sem uso no painel) | ambiente de quem roda o kit do front-end | `toolkits/geracao-de-imagens/gerar_imagem.py` | rota de API da Gemini; a rota usada é o Antigravity, sem chave |
 
+### MET — executor da fila da VPS (`services/executor-vps`, 31/10/2026)
+Valores em `~/.sintetica/executor-vps.env` da VPS (600, fora do Git). Só nomes aqui.
+
+| Nome | Estado | Onde vive | Quem lê | Para que serve |
+|---|---|---|---|---|
+| `EXECUTOR_FERRAMENTAS_CODIGO` | ativa; ampliada em 31/10 ~02:40 pelo controle ("Sim, liberar" e "SEMPRE LIBERE" do Gabriel); backup do env anterior em `executor-vps.env.bak-0240` | env do executor na VPS | `executor-vps` (tipo `codigo`, `--allowedTools`) | ferramentas do `claude -p` nos pedidos de código: `git`, `npm`, `npx`, `node`, `pnpm`, `cargo`, `./gradlew`, `bash`, `docker`, `python3`, `ls`, `cat` |
+| `EXECUTOR_AGY_PERMISSAO` | ativa (`always-proceed`), 31/10 ~02:40, liberada pelo Gabriel | env do executor na VPS | `executor-vps` (tipo `front`, `toolPermission` no `--settings` do agy) | modo de permissão do agy sem tela; vazio = padrão do agy (`request-review`, que nega a escrita do subagente de imagem) |
+| `EXECUTOR_AGY_COMANDOS` | ativa (padrão no código) | env do executor ou padrão `git,ls,cat,node,npm,npx,python3` | `executor-vps` (tipo `front`) | binários que o agy roda sem tela (`command(<binário>)` em `permissions.allow`) |
+| `EXECUTOR_AGY_PERMISSAO` | planejada; depende do sim do Gabriel | env do executor | `executor-vps` (tipo `front`) | `toolPermission` do agy; `always-proceed` deixa o subagente de imagem gravar no worktree |
+
 ## Configurações que não são variáveis
 Contas, projetos e apps (nomes, sem credencial): ver `INFRAESTRUTURA.md`, seção 3.
 

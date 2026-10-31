@@ -4,10 +4,13 @@
 // própria câmera, exposto ao Universo por um `AmbienteHandle` (lib/universo/tipos.ts). O Universo lê a câmera de quem está na
 // tela a cada quadro: quando um portal enche a tela (zoom para dentro) a câmera atravessa para o ambiente seguinte, já
 // enquadrado no MESMO dado do outro lado; quando se afasta além do quadro de tudo, volta ao ambiente de onde veio. Os portais
-// só existem onde o dado existe nos dois lados (lib/universo/portais.ts). A passagem é uma cena contínua (escala e
-// opacidade dos dois ambientes em volta do portal), e cada viagem dispara `universo:viajar` em `window` para o chat de
-// Transições animar, sonorizar e pôr HUD (`data-viagem` e `--aproximacao` também ficam no palco).
+// só existem onde o dado existe nos dois lados (lib/universo/portais.ts). A passagem é a viagem das Transições
+// (lib/viagem): o corpo do portal sai do lugar dele, a dobra (hiperespaço) cobre a tela com os sons de cada fase, e no
+// ponto de maior velocidade o Universo corta para o destino dentro de uma View Transition (`trocar`); o HUD de ambientes
+// mostra o ambiente de dentro (`hospedarAmbientes`). Sem o shell montado, fica a cena própria (escala e opacidade dos dois
+// ambientes em volta do portal). Cada viagem também dispara `universo:viajar` em `window`.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { MapaDoSpider } from '../spider/mapa/MapaDoSpider';
 import { montarMundo, type EmpresaDeEntrada, type TarefaDeEntrada } from '../spider/mapa/mundo';
 import type { EstadoDoSpider, Teia } from '../../components/spider/spider-api';
@@ -16,7 +19,7 @@ import { ehDaSintetica, PROJETO_DO_ESPECIALISTA, SEDE } from '../agentes/frota/g
 import type { Frota } from '../agentes/frota/frota-api';
 import { useMovimentoReduzidoDoNavegador } from '../../components/pecas/PecaVisual';
 import { tocarSom } from '../../lib/sons';
-import { ambienteDe, definirEstado } from '../../lib/viagem';
+import { ambienteDe, declararDestino, definirEstado, hospedarAmbientes, viagemAtiva, viagemEncenada, viajar, type AmbienteId } from '../../lib/viagem';
 import { montarPortais, portaisDoAmbiente, portalDoDado } from '../../lib/universo/portais';
 import { Retratil } from '../../lib/universo/Retratil';
 import {
@@ -60,11 +63,16 @@ interface Viagem {
   para: IdDoAmbiente;
   direcao: DirecaoDaViagem;
   portal: Portal | null;
-  fase: 'preparando' | 'rodando';
+  fase: 'preparando' | 'pronta' | 'rodando';
   criadaEm: number;
   inicio: number;
   /** onde o portal está na tela do ambiente de onde se sai (centro da escala) */
   origem: { x: number; y: number } | null;
+  /** a viagem é encenada pelo shell (dobra, sons, View Transition); sem ele, a cena própria */
+  peloShell: boolean;
+  /** o destino já foi enquadrado (true) ou não respondeu (false); null enquanto prepara */
+  pronta: boolean | null;
+  aoDecidir?: () => void;
 }
 
 const IDS: IdDoAmbiente[] = ['galaxia', 'spider'];
@@ -146,7 +154,7 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
   // ---- começar uma viagem: o destino aparece escondido, é medido, enquadrado no mesmo dado e só então a cena roda
   const iniciarViagem = useCallback((de: IdDoAmbiente, para: IdDoAmbiente, direcao: DirecaoDaViagem, portal: Portal | null) => {
     const n = nucleo.current;
-    if (n.viagem || de === para) return;
+    if (n.viagem || de === para || viagemAtiva()) return;
     const hDe = handles[de].current;
     let origemTela: { x: number; y: number } | null = null;
     if (portal && hDe) {
@@ -158,13 +166,41 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
       alvo.style.opacity = '0';
       alvo.style.transform = 'scale(1)';
     }
-    n.viagem = { de, para, direcao, portal, fase: 'preparando', criadaEm: performance.now(), inicio: 0, origem: origemTela };
+    const v: Viagem = { de, para, direcao, portal, fase: 'preparando', criadaEm: performance.now(), inicio: 0, origem: origemTela, peloShell: viagemEncenada(), pronta: null };
+    n.viagem = v;
     n.forcar = null;
     setMontados((m) => (m.has(para) ? m : new Set([...m, para])));
     setViajando({ de, para, direcao });
     setAproximando(null);
+    if (!v.peloShell) return;
+    const caixa = palcoRef.current?.getBoundingClientRect();
+    const dx = caixa?.left ?? 0;
+    const dy = caixa?.top ?? 0;
+    const cor = ambienteDe(de).cor;
+    void viajar({
+      de,
+      para,
+      foco: portal?.id ?? null,
+      rota: window.location.pathname + window.location.search,
+      corpo: origemTela && portal ? { x: origemTela.x + dx, y: origemTela.y + dy, r: Math.max(10, hDe?.corpo(lado(portal, de).chave)?.raio ?? 18), cor } : undefined,
+      trocar: () =>
+        new Promise<() => void>((pronto) => {
+          const decidir = () => pronto(v.pronta ? () => cortarPara(v) : () => undefined);
+          if (v.pronta !== null) decidir();
+          else v.aoDecidir = decidir;
+        }),
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /** No ponto de maior velocidade da dobra: o destino (já enquadrado) toma a tela de uma vez e diz onde o corpo pousa. */
+  const cortarPara = (v: Viagem) => {
+    flushSync(() => terminarRef.current(v));
+    const dest = handles[v.para].current;
+    const c = v.portal && dest ? dest.corpo(lado(v.portal, v.para).chave) : null;
+    const caixa = palcoRef.current?.getBoundingClientRect();
+    if (c && caixa) declararDestino({ x: c.x + caixa.left, y: c.y + caixa.top, r: c.raio });
+  };
 
   const terminarViagem = useCallback(
     (v: Viagem) => {
@@ -184,9 +220,12 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
       n.origem = v.direcao === 'entrar' ? v.portal : null;
       n.viagem = null;
       n.pausaAte = performance.now() + PAUSA_APOS_VIAGEM;
-      tocarSom(ambienteDe(v.para).som);
-      definirEstado({ fase: 'chegada', de: v.de, para: v.para, foco: v.portal?.id ?? null });
-      window.setTimeout(() => definirEstado({ fase: 'parada', de: null, para: null, foco: null }), 450);
+      if (!v.peloShell) {
+        // sem o shell, o Universo mesmo avisa a chegada (com ele, a dobra toca os sons e as fases)
+        tocarSom(ambienteDe(v.para).som);
+        definirEstado({ fase: 'chegada', de: v.de, para: v.para, foco: v.portal?.id ?? null });
+        window.setTimeout(() => definirEstado({ fase: 'parada', de: null, para: null, foco: null }), 450);
+      }
       setAtivo(v.para);
       setOrigem(n.origem);
       setViajando(null);
@@ -195,6 +234,8 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
     },
     [urlDoEstado],
   );
+  const terminarRef = useRef(terminarViagem);
+  terminarRef.current = terminarViagem;
 
   // ---- o laço: lê a câmera de quem está na tela, decide a viagem e roda a cena
   useEffect(() => {
@@ -219,6 +260,14 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
           }
           if (dest && camera) {
             dest.aplicarCamera(camera);
+            if (v.peloShell) {
+              // o shell corta no cruzeiro da dobra (cortarPara)
+              v.fase = 'pronta';
+              v.pronta = true;
+              v.aoDecidir?.();
+              dispararEvento<DetalheDaViagem>(EVENTO_DE_VIAGEM, { fase: 'inicio', direcao: v.direcao, de: v.de, para: v.para, portal, duracaoMs: DURACAO_DA_VIAGEM });
+              return;
+            }
             v.fase = 'rodando';
             v.inicio = agora;
             tocarSom('viagemCruza');
@@ -234,9 +283,12 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
             n.viagem = null;
             n.pausaAte = agora + PAUSA_APOS_VIAGEM;
             setViajando(null);
+            v.pronta = false;
+            v.aoDecidir?.();
           }
           return;
         }
+        if (v.fase === 'pronta') return;
         const duracao = n.reduzido ? 180 : DURACAO_DA_VIAGEM;
         const t = Math.min(1, (agora - v.inicio) / duracao);
         const cena = cenaDaViagem(t, v.direcao);
@@ -380,6 +432,17 @@ export function Universo({ frota, spider, aoFalarCom, ambienteInicial = 'galaxia
     if (n.origem) iniciarViagem(n.ativo, n.origem.a.ambiente, 'sair', n.origem);
     else irParaAmbiente('galaxia');
   }, [iniciarViagem, irParaAmbiente]);
+
+  // ---- o HUD de ambientes mostra o ambiente de dentro e viaja por ele
+  useEffect(
+    () =>
+      hospedarAmbientes({
+        atual: () => nucleo.current.ativo,
+        hospeda: (id: AmbienteId) => (IDS as AmbienteId[]).includes(id),
+        ir: (id: AmbienteId) => irParaAmbiente(id as IdDoAmbiente),
+      }),
+    [irParaAmbiente],
+  );
 
   // ---- ?foco= e ?ambiente= entram pela primeira vez que os portais existem (o laço consome `focoPendente`)
   useEffect(() => {

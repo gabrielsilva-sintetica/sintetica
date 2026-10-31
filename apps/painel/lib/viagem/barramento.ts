@@ -23,6 +23,31 @@ export interface PedidoDeViagem {
   foco?: string | null;
   /** Rota explícita (ganha de `para`+`foco`), para destinos que não são ambiente. */
   rota?: string;
+  /**
+   * Troca a tela sem navegar (os ambientes dentro do `/universo`): prepara o destino e devolve a função que corta para ele.
+   * O shell chama no cruzeiro e corta dentro de uma View Transition.
+   */
+  trocar?: () => Promise<() => void>;
+}
+
+/** Quem hospeda vários ambientes numa rota só (o `/universo`): o HUD mostra o ambiente de dentro e viaja por ele. */
+export interface AnfitriaoDeAmbientes {
+  atual(): AmbienteId;
+  hospeda(id: AmbienteId): boolean;
+  ir(id: AmbienteId): void;
+}
+
+let anfitriao: AnfitriaoDeAmbientes | null = null;
+
+export function hospedarAmbientes(a: AnfitriaoDeAmbientes): () => void {
+  anfitriao = a;
+  return () => {
+    if (anfitriao === a) anfitriao = null;
+  };
+}
+
+export function anfitriaoDeAmbientes(): AnfitriaoDeAmbientes | null {
+  return anfitriao;
 }
 
 export type FaseDaViagem = 'parada' | 'partida' | 'cruzeiro' | 'chegada';
@@ -86,6 +111,11 @@ export function registrarViagem(nav: Navegador, encenar: NonNullable<typeof cena
     if (navegador === nav) navegador = null;
     if (cena === encenar) cena = null;
   };
+}
+
+/** O shell está montado e encena a viagem (sem ele, `viajar` só navega). */
+export function viagemEncenada(): boolean {
+  return cena !== null;
 }
 
 export async function navegarPelaCamada(rota: string): Promise<void> {
