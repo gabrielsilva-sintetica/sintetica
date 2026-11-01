@@ -267,7 +267,7 @@ export const CURSOR_CLOUD: ToolDef[] = [
       const texto = promptDoAgente(modo, x.pedido, ref, branchDoPedido(x.nome));
       // Regra do Gabriel (01/11): o Cursor é pela CLI `agent` (motor cursor do executor-vps), nunca pela API. O pedido vai à fila da
       // VPS (cursor-leitura / cursor-codigo, cursor-2 → cursor-1 → Claude Code) e a resposta volta pelo pedido.
-      const pasta = /aprendizado-frontend/.test(repo) ? "aprendizado-frontend" : /sintetica/sintetica|^sintetica$/.test(repo) ? "sintetica" : null;
+      const pasta = /aprendizado-frontend/.test(repo) ? "aprendizado-frontend" : /sintetica\/sintetica|^sintetica$/.test(repo) ? "sintetica" : null;
       if (pasta) {
         const pedido = await gravarPedidoNaVps(ctx, { agente: "edwin", titulo: `Cursor (${modo}): ${x.nome}`.slice(0, 160), prompt: texto, repo: pasta, ref: { tipo: modo === "ler" ? "cursor-leitura" : "cursor-codigo", ...(modo === "alterar" ? { branch: branchDoPedido(x.nome) } : {}) } });
         const fim = Date.now() + (x.esperar_segundos ?? (modo === "ler" ? 150 : 0)) * 1000;
