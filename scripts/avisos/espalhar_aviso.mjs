@@ -34,7 +34,8 @@ function bloco(rel) {
   const cab = linhas[0].replace(METODO, `[${METODO}](${link})`);
   const l7 = linhas.find((l) => l.includes(COMPLETO));
   const fim = l7 ? [l7.replace(COMPLETO, `[${COMPLETO}](${path.posix.relative(dir, COMPLETO) || COMPLETO})`)] : [];
-  return [INI, ...[cab, ...linhas.slice(1, 4), ...fim].map((l) => `> ${l}`), FIM].join('\n');
+  const l6a = linhas.filter((l) => /^6a./.test(l));
+  return [INI, ...[cab, ...linhas.slice(1, 4), ...l6a, ...fim].map((l) => `> ${l}`), FIM].join('\n');
 }
 
 function elegiveis() {
