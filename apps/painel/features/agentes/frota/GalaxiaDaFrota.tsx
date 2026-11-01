@@ -1076,6 +1076,8 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
   // o Spider (Especialista da teia): a teia ao vivo, a estação no cinturão e os fios dele até todos os corpos
   const { teia: teiaDoSpider, estado: estadoDoSpider } = useSpiderTeia(true);
   const [teiaAberta, setTeiaAberta] = useState(false);
+  // onde os fios de seda das aranhas do Spider são desenhados (por portal): a camada mais de baixo da galáxia
+  const [camadaDosFios, setCamadaDosFios] = useState<SVGGElement | null>(null);
   const spiderNoCinturao = (s.especialistas ?? []).find((e) => e.slug === 'spider') ?? null;
   const alvosDoSpider = useMemo<AlvoDoFio[]>(() => {
     if (!spiderNoCinturao) return [];
@@ -2057,6 +2059,9 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
               <ellipse cx={CX} cy={CY} rx={geo.cinturao.rx} ry={geo.cinturao.ry} className={`${estilos.orbita} ${estilos.cinturao}`} />
               <CinturaoDeAsteroides pedras={pedras} />
 
+              {/* A camada de baixo das aranhas do Spider: os fios de seda saem do centro da estação por baixo de TUDO (estações, planetas, naves) */}
+              <g ref={setCamadaDosFios} className={estilos.camadaTeia} />
+
               {/* Linhas de comando: cada bot central até os planetas onde estão os bots e agentes dele */}
               {s.comandos.flatMap((c) =>
                 c.destinos.map((d) => {
@@ -2271,6 +2276,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
                     rondaEm={rondaDoSpiderEm}
                     apagado={foco !== null}
                     aoAbrir={abrirAranhaNoMapa}
+                    camadaDeBaixo={camadaDosFios}
                   />
                 </g>
               ) : null}

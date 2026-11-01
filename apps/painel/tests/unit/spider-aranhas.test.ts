@@ -242,3 +242,24 @@ describe('Aranhas: o cartão da estação do Spider na galáxia', () => {
     expect(c.linhas.find(([r]) => r === 'Em casa')?.[1].split(', ').length).toBe(MODULOS.length);
   });
 });
+
+describe('fio de seda saindo do centro da estação', () => {
+  it('a aranha começa a andar na borda da estação, do lado do alvo; o fio nasce no centro', () => {
+    const centro = { x: 0, y: 0 };
+    expect(inicioNoFio(centro, { x: 1000, y: 0 }, 100)).toBeCloseTo(0.1);
+    // alvo colado na estação: nunca passa de 60% do fio
+    expect(inicioNoFio(centro, { x: 120, y: 0 }, 100)).toBe(0.6);
+    expect(inicioNoFio(centro, centro, 100)).toBe(0);
+  });
+  it('o ponto no fio parte do centro e chega ao pouso', () => {
+    const a = { x: 0, y: 0 };
+    const b = { x: 400, y: 0 };
+    const c = { x: 200, y: 30 };
+    expect(pontoNoFio(a, c, b, 0)).toEqual(a);
+    expect(pontoNoFio(a, c, b, 1)).toEqual(b);
+    expect(pontoNoFio(a, c, b, 0.5).y).toBeGreaterThan(0);
+  });
+  it('a aranha é menor que o drone do worker (16), o cruzador (20) e a indústria (28)', () => {
+    expect(TAMANHO_DA_ARANHA * 1.7).toBeLessThan(16);
+  });
+});
