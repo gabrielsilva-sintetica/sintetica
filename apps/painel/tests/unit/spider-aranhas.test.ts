@@ -10,7 +10,7 @@ import { DESENHO_DO_MODULO } from '../../features/spider/aranhas/desenho';
 import { gestoNoCorpo } from '../../features/spider/aranhas/gestos';
 import { passoDaAranha, reconciliar, vagaNaEstacao } from '../../features/spider/mapa/aranhas';
 import { montarMundo, type EntradaDoMundo } from '../../features/spider/mapa/mundo';
-import { DURACAO_DA_DESCIDA, DURACAO_DA_SUBIDA, fasesDasAranhas, fioAte, pontoDePouso } from '../../features/agentes/frota/AranhasDaGalaxia';
+import { cartaoDaEstacaoDoSpider, DURACAO_DA_DESCIDA, DURACAO_DA_SUBIDA, fasesDasAranhas, fioAte, pontoDePouso } from '../../features/agentes/frota/AranhasDaGalaxia';
 import type { CasoDoSpider } from '../../features/spider/api';
 import type { Teia } from '../../components/spider/spider-api';
 
@@ -218,5 +218,27 @@ describe('aranha na galáxia', () => {
     const f = fioAte(de, { x: 234, y: 320 }, p, 1);
     expect(f.p.x).toBeCloseTo(468);
     expect(f.d.startsWith('M0 300 Q')).toBe(true);
+  });
+});
+
+describe('Aranhas: o cartão da estação do Spider na galáxia', () => {
+  const k: Conhecidos = { agentes: new Set(['grok-machine']), projetos: new Set(), servicos: new Set() };
+  it('conta os casos por programa, as aranhas em casa e a última ronda real', () => {
+    const trip = tripulacao([caso('bug_lint|grok-machine', { gravidade: 'alerta', alvo: 'grok-machine' }), caso('cache_baixo|grok-machine', { alvo: 'grok-machine' })], k);
+    const teia = { estado: 'alerta', sol: null, nos: [], fios: [], presos: 2, geradoEm: null, cicloEm: null, ronda: { em: '2026-10-31T20:00:00Z', alerta: 1, aviso: 3, info: 0, pedidos: 0, duracaoMs: null, sondas: [] } } as unknown as Teia;
+    const c = cartaoDaEstacaoDoSpider('Spider', null, 'alerta', teia, trip);
+    expect(c.chave).toBe('especialista:spider');
+    expect(c.estado.status).toBe('error');
+    expect(c.linhas.find(([r]) => r === 'Casos abertos')?.[1]).toBe('2');
+    expect(c.linhas.find(([r]) => r === 'Nós presos')?.[1]).toBe('2');
+    expect(c.agora?.[0]).toContain('bug_lint');
+    expect(c.ultimo).toEqual({ texto: 'ronda real da VPS', quando: '2026-10-31T20:00:00Z' });
+  });
+  it('sem casos e sem teia: todos em casa, nada agora', () => {
+    const c = cartaoDaEstacaoDoSpider('Spider', 'Especialista · Teia', 'dormindo', null, tripulacao([], k));
+    expect(c.agora).toBeNull();
+    expect(c.ultimo).toBeNull();
+    expect(c.linhas[0]).toEqual(['Casos abertos', 'nenhum']);
+    expect(c.linhas.find(([r]) => r === 'Em casa')?.[1].split(', ').length).toBe(MODULOS.length);
   });
 });
