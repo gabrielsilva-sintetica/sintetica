@@ -285,13 +285,17 @@ def e_vista(pid, gerador=None, arquivo=None):
             rec = quadrado(rec).resize((max(1024, rec.size[0]),) * 2, Image.LANCZOS)
             rec.save(d / 'recorte.png')
             anexos = [d / 'recorte.png']
-        i = pedir_gpt(f'GVI fábrica: vista de {pid}', montar_brief(it), anexos, peca=pid)
-        print(f'  vista de {pid}: pedido {i} na fila da Oficina GPT', flush=True)
-        marcar(pid, estado='vista-na-fila', pedido_vista=i)
-        origem = esperar_gpt([i])[i]
+        origem = None
+        for tentativa in range(3):  # a Oficina pode reiniciar ou perder o Chrome no meio: pede de novo até 3 vezes
+            i = pedir_gpt(f'GVI fábrica: vista de {pid}', montar_brief(it), anexos, peca=pid)
+            print(f'  vista de {pid}: pedido {i} na fila da Oficina GPT (tentativa {tentativa + 1})', flush=True)
+            marcar(pid, estado='vista-na-fila', pedido_vista=i)
+            origem = esperar_gpt([i])[i]
+            if origem:
+                break
         if not origem:
             marcar(pid, estado='erro-vista')
-            sys.exit(f'vista de {pid} não saiu (pedido {i})')
+            sys.exit(f'vista de {pid} não saiu (3 tentativas, último pedido {i})')
     else:  # pasta: um Worker do navegador larga a imagem em <pasta>/<id>/vista-entrada.*
         achados = sorted(d.glob('vista-entrada.*'))
         if not achados:
