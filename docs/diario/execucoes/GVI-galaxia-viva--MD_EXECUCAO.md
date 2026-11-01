@@ -58,3 +58,6 @@ O Gabriel pediu: só parar quando realmente tiver tudo. Conferido na tela local 
 - **Troca do vetor pelas peças e confirmação das camadas** (`agentes-em-acao`), **peças e estação das aranhas** (`spiders-na-galaxia`).
 - **Máquina viva com IA num corpo novo e conferência na galáxia** (`maquina-viva`): ainda não feito; envio ao Colab só desenhado.
 - **Wan 2.2 no Colab**: loops pedidos ao Estúdio Wan (`local_6487ac7f`), a cobrar pela fábrica.
+
+## Fechamento do controle (1/11, manhã)
+Conferido pelo controle: main em `83d0089c`; todo o código das frentes está dentro do deploy de produção `b7748027` (Vercel READY; os dois commits depois dele só mudaram documentos, e a Vercel os cancelou). Bucket `galaxia-lod`: 108 corpos no índice (66 peças, 19 seções, 7 aranhas, 9 asteroides, 7 superfícies), todos os manifestos respondendo. Frentes: motor (zoom até o corpo em foco, "Ir até aqui"), seções (19 publicadas, busca acha seção), agentes em ação (peças trocadas, ciclo real do Distilla no Admin do IOCUS, a 412x nada borra), spiders (aranhas e estação de perto ligadas), fábrica (lote fechado, 74 peças publicadas), máquina viva (teste com IA fechado, timer de 20 min rodando). A tela do controle não foi refeita: o `node_modules` compartilhado do checkout principal não sobe o painel; vale a conferência de cada frente em 1440 e 375.
