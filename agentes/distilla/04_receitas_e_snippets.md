@@ -227,6 +227,16 @@ Visualização com corpos dentro de corpos (seção no planeta, agente na seçã
 - **Rolagem dentro do painel lateral**: filhos com `flex-shrink: 0`, senão as faixas com `-webkit-line-clamp` encolhem até sumir o texto.
 - Ícone por tipo de parte (lucide): admin `LayoutDashboard`, app `Smartphone`, site `Globe`, API `Server`, portal `DoorOpen`, agente `Bot`, pacote `Package`, infra `Cpu`, obra `Construction`.
 
+## 20. Arte de seção de projeto: estrutura no terreno com o dado real (fábrica de peças, GVI, 1/11)
+O Gabriel reprovou "bolinha de projeto": a construção de cada seção tem de ter ligação com o projeto, a empresa e o que a Sintetica faz. Receita:
+```bash
+python3 scripts/pecas/fabrica.py novo --id secao-<p>--<s> --corpo secoes/<p>--<s> --familia terreno --projeto <p>   --caixa x0,y0,x1,y1 --escala regiao|cidade|complexo|obra --elemento secao --sujeito "<estrutura com o dado real>" --porque "..."
+sh scripts/pecas/fabrica_lote.sh secao-<p>--<s>      # vista por img2img do recorte da superfície → detalhe → mescla → alfa borda → bucket
+```
+- O sujeito sai de `painel.project_sections` (resumo, porquê, pastas) e de `contexto/projetos/<projeto>.md` (números reais: 350 visitantes, ~4.700 associados, quatro tipos de parceiro), e termina com o farol da Sintetica (pilar triangular violeta, sem letras). Sem dado, a metáfora por tipo só entra como último recurso. Exemplos prontos: `scripts/pecas/secoes_com_dado_real.py`.
+- Escala pelo tamanho da seção: região, cidade (150+ arquivos), complexo, obra (planejada, sem código: terreno nivelado, fundações, guindastes apagados).
+- Conferência: folha de contato sobre magenta (`conferir-magenta.jpg` de cada peça) e a tela com a busca da galáxia (voa até a seção).
+
 ## Conceitos do índice
 
 O que este doc realiza ou estuda, em conceitos do índice ([design/](design/README.md)):

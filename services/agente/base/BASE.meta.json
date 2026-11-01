@@ -1,6 +1,6 @@
 {
-  "sha256": "f01398efa052a4141e288272d733386664ddd6553349f35c7bf371c8889ffb2f",
-  "caracteres": 187689,
+  "sha256": "e07a05a976f71d9a3a36032ed4301e6d2aadbc4f0f5d2ade45173ee7b1307d54",
+  "caracteres": 187848,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -88,7 +88,7 @@
     },
     {
       "caminho": "processo/07_ORIENTACOES_DO_GABRIEL.md",
-      "sha256": "b4fb759a9ea7d35ac0871af87e7740f58fea0b6a929e33d443d67047114cddaa"
+      "sha256": "f71ae305774128bc4eb5750ba2e785c1e65735a5dc2edb7f620865f66ee5cc28"
     },
     {
       "caminho": "painel/contratos/09_identidade_visual_e_front.md",
@@ -144,7 +144,7 @@
     },
     {
       "caminho": "docs/integracoes/manual-de-bordo.md",
-      "sha256": "8fa18d64a32dbffd47b557ec2a76bf456e4df7894302b1eb5e14de5c36d71c67"
+      "sha256": "960a325a25d25271d5bdffc45fb0efe406f6982e61da1bf85db97cfb64e2faee"
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_BANCO.md",
@@ -164,7 +164,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/METODO_DE_EFICIENCIA.md",
-      "sha256": "259b7e6603be9a96d40c43a74dbb9626e0af019bb9c52841c718bda50aebea64"
+      "sha256": "85a8b9c79565e554f0d93cc7324fbb51c7562de6fb6a73e7175055b8608345dd"
     },
     {
       "caminho": "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",

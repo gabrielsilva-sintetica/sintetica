@@ -148,7 +148,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/painel-api/tests/` | 21 | Testes da `painel-api` |
 | `services/spider/` | 44 | `services/spider/` — o Spider como aplicação (VPS, 24 h) |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 75 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 76 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 14 | `supabase/tests/` — testes do banco do painel |
 

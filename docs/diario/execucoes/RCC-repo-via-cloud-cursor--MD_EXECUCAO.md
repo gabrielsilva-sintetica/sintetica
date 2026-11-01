@@ -91,3 +91,4 @@ Números e comparativo: `docs/integracoes/cursor.md` §7b, §7c, §7d.
 | Orientação `modelos-por-tarefa` atualizada com a frase de 01/11 | feito |
 | Fly v87: camadas conferidas dentro da máquina (Vega, scout, worker Haiku `low`; estrategista e Distilla Opus `low`), BASE 187.689 | no ar |
 | VPS: `painel-agente` estava sem `zod` e SDK nos `node_modules` (rodava com o que tinha na memória); `npm ci --workspace=services/agente` + build + reinício: ativo com a BASE nova. Nenhum outro serviço da VPS usa pacote da raiz (conferido) | no ar |
+| Ajuste do Gabriel (01/11): Distilla no Sonnet em esforço alto (`camadas.ts`, executor `distilla: sonnet/high`) | publicado |

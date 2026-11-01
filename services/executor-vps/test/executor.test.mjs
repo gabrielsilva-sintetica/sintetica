@@ -40,7 +40,7 @@ test('config: padrões e variáveis', () => {
   const c = carregarConfig({ PAINEL_INTERNAL_KEY: 'k', EXECUTOR_PARALELO: '5', EXECUTOR_AGENTES: 'edwin' });
   assert.equal(c.paralelo, 5);
   assert.deepEqual(c.agentes, ['edwin']);
-  assert.equal(c.modelos.distilla, 'opus');
+  assert.equal(c.modelos.distilla, 'sonnet'); // Distilla no Sonnet alto (pedido do Gabriel, 01/11)
   assert.equal(c.ferramentas, 'Read,Grep,Glob');
   assert.equal(carregarConfig({}).paralelo, 3);
 });
@@ -104,7 +104,7 @@ import { comTrava, gravarSessao, lerSessoes } from '../src/laco.mjs';
 
 test('roteador: tipo pelo ref ou pelo agente, modelo e voltas', () => {
   const c = carregarConfig({ PAINEL_INTERNAL_KEY: 'k', EXECUTOR_VOLTAS_LEITURA: '5' });
-  assert.deepEqual([tipoDoPedido(c, { agente: 'distilla' }).modelo, tipoDoPedido(c, { agente: 'distilla' }).voltas], ['opus', 30]);
+  assert.deepEqual([tipoDoPedido(c, { agente: 'distilla' }).modelo, tipoDoPedido(c, { agente: 'distilla' }).voltas], ['sonnet', 30]);
   const l = tipoDoPedido(c, { agente: 'edwin', ref: { tipo: 'leitura' } });
   assert.deepEqual([l.nome, l.modelo, l.voltas], ['leitura', 'haiku', 5]);
   assert.equal(tipoDoPedido(c, { agente: 'spider', ref: { tipo: 'front' } }).motor, 'agy');
@@ -232,12 +232,12 @@ test('frota: o fim nunca passa na frente do começo (eventos em fila por pedido)
   assert.deepEqual(ordem, ['run_started', 'run_ended']);
 });
 
-test('modelos e esforço (pedido do Gabriel, 01/11): Haiku no dia a dia, Opus no Distilla, Sonnet no Spider e no código, todos em esforço mínimo', async () => {
+test('modelos e esforço (pedido do Gabriel, 01/11): Haiku no dia a dia, Sonnet no Spider e no código em esforço mínimo, Distilla no Sonnet alto', async () => {
   const { carregarConfig, tipoDoPedido } = await import('../src/config.mjs');
   const cfg = carregarConfig({ PAINEL_INTERNAL_KEY: 'x'.repeat(20) });
   const t = (agente, tipo) => tipoDoPedido(cfg, { agente, ref: tipo ? { tipo } : {} });
   assert.deepEqual([t('edwin').modelo, t('edwin').esforco], ['haiku', 'low']);
-  assert.deepEqual([t('distilla').modelo, t('distilla').esforco], ['opus', 'low']);
+  assert.deepEqual([t('distilla').modelo, t('distilla').esforco], ['sonnet', 'high']);
   assert.deepEqual([t('spider').modelo, t('spider').esforco], ['sonnet', 'low']);
   assert.deepEqual([t('spider', 'leitura').modelo, t('spider', 'plano').modelo, t('spider', 'codigo').modelo], ['haiku', 'haiku', 'sonnet']);
   const trocado = carregarConfig({ PAINEL_INTERNAL_KEY: 'x'.repeat(20), EXECUTOR_ESFORCO_DISTILLA: 'medium' });
