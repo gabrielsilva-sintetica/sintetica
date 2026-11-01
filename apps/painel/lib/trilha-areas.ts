@@ -22,7 +22,7 @@ export const AREAS_DA_TRILHA: AreaDaTrilha[] = [
   { nome: 'frota', rotas: ['/agentes', '/workers'], familias: ['frota', 'fliperama', 'hangar'] },
   { nome: 'servidor', rotas: ['/vms', '/conexoes', '/colab'], familias: ['servidor', 'estacao', 'vapor'] },
   { nome: 'turno', rotas: ['/tarefas', '/execucoes'], familias: ['turno', 'hiperespaco', 'fliperama'] },
-  { nome: 'ledger', rotas: ['/custos', '/auditoria'], familias: ['ledger', 'vapor', 'cantina'] },
+  { nome: 'ledger', rotas: ['/custos', '/creditos', '/auditoria'], familias: ['ledger', 'vapor', 'cantina'] },
   { nome: 'arquivo', rotas: ['/continuidade', '/projetos'], familias: ['arquivo', 'hangar', 'viagem'] },
 ];
 

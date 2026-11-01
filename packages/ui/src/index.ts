@@ -37,6 +37,8 @@ export * from './components/canvas/Emblem';
 // Shell do Painel
 export * from './components/shell/AppShell';
 export * from './components/shell/SectionTabs';
+export * from './components/shell/UserMenu';
+export * from './components/shell/Insignia';
 export * from './components/shell/CommandPalette';
 export * from './components/shell/LiveFeed';
 export * from './components/shell/ConfirmCard';

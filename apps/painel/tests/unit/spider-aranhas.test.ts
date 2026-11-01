@@ -10,7 +10,7 @@ import { DESENHO_DO_MODULO } from '../../features/spider/aranhas/desenho';
 import { gestoNoCorpo } from '../../features/spider/aranhas/gestos';
 import { passoDaAranha, reconciliar, vagaNaEstacao } from '../../features/spider/mapa/aranhas';
 import { montarMundo, type EntradaDoMundo } from '../../features/spider/mapa/mundo';
-import { cartaoDaEstacaoDoSpider, DURACAO_DA_DESCIDA, DURACAO_DA_SUBIDA, fasesDasAranhas, fioAte, pontoDePouso } from '../../features/agentes/frota/AranhasDaGalaxia';
+import { cartaoDaEstacaoDoSpider, DURACAO_DA_DESCIDA, DURACAO_DA_SUBIDA, fasesDasAranhas, fioAte, inicioNoFio, pontoDePouso, pontoNoFio, TAMANHO_DA_ARANHA } from '../../features/agentes/frota/AranhasDaGalaxia';
 import type { CasoDoSpider } from '../../features/spider/api';
 import type { Teia } from '../../components/spider/spider-api';
 
@@ -240,5 +240,26 @@ describe('Aranhas: o cartão da estação do Spider na galáxia', () => {
     expect(c.ultimo).toBeNull();
     expect(c.linhas[0]).toEqual(['Casos abertos', 'nenhum']);
     expect(c.linhas.find(([r]) => r === 'Em casa')?.[1].split(', ').length).toBe(MODULOS.length);
+  });
+});
+
+describe('fio de seda saindo do centro da estação', () => {
+  it('a aranha começa a andar na borda da estação, do lado do alvo; o fio nasce no centro', () => {
+    const centro = { x: 0, y: 0 };
+    expect(inicioNoFio(centro, { x: 1000, y: 0 }, 100)).toBeCloseTo(0.1);
+    // alvo colado na estação: nunca passa de 60% do fio
+    expect(inicioNoFio(centro, { x: 120, y: 0 }, 100)).toBe(0.6);
+    expect(inicioNoFio(centro, centro, 100)).toBe(0);
+  });
+  it('o ponto no fio parte do centro e chega ao pouso', () => {
+    const a = { x: 0, y: 0 };
+    const b = { x: 400, y: 0 };
+    const c = { x: 200, y: 30 };
+    expect(pontoNoFio(a, c, b, 0)).toEqual(a);
+    expect(pontoNoFio(a, c, b, 1)).toEqual(b);
+    expect(pontoNoFio(a, c, b, 0.5).y).toBeGreaterThan(0);
+  });
+  it('a aranha é menor que o drone do worker (16), o cruzador (20) e a indústria (28)', () => {
+    expect(TAMANHO_DA_ARANHA * 1.7).toBeLessThan(16);
   });
 });

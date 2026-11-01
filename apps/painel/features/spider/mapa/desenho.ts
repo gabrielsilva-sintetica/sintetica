@@ -954,9 +954,41 @@ function fioDaEstacao(ctx: CanvasRenderingContext2D, m: Mundo, a: Aranha, P: (x:
   ctx.moveTo(de.x, de.y);
   ctx.quadraticCurveTo(c.x, c.y, ate.x, ate.y);
   ctx.stroke();
+  // a segunda fibra da seda: a mesma curva com a barriga um pouco para o lado
+  const comp = Math.hypot(ate.x - de.x, ate.y - de.y) || 1;
+  const nx = -(ate.y - de.y) / comp;
+  const ny = (ate.x - de.x) / comp;
+  const folga = comp * 0.025;
+  ctx.strokeStyle = preso ? `rgba(${DANGER},0.3)` : 'rgba(183,198,220,0.32)';
+  ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  ctx.moveTo(de.x, de.y);
+  ctx.quadraticCurveTo(c.x + nx * folga, c.y + ny * folga, ate.x, ate.y);
+  ctx.stroke();
   ctx.strokeStyle = preso ? `rgba(${DANGER},0.75)` : 'rgba(234,243,255,0.7)';
   ctx.lineWidth = Math.min(1.8, 0.7 + z * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(de.x, de.y);
+  ctx.quadraticCurveTo(c.x, c.y, ate.x, ate.y);
   ctx.stroke();
+  // gotas de orvalho ao longo da seda e um brilho que corre
+  const gotas = Math.max(2, Math.min(8, Math.round(comp / 46)));
+  for (let i = 0; i < gotas; i++) {
+    const k = (i + 1) / (gotas + 1);
+    const u = 1 - k;
+    ctx.fillStyle = 'rgba(220,238,255,0.8)';
+    ctx.beginPath();
+    ctx.arc(u * u * de.x + 2 * u * k * c.x + k * k * ate.x, u * u * de.y + 2 * u * k * c.y + k * k * ate.y, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (!reduzir) {
+    const k = (t * 0.35 + (a.fase % 6.28) / 6.28) % 1;
+    const u = 1 - k;
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.arc(u * u * de.x + 2 * u * k * c.x + k * k * ate.x, u * u * de.y + 2 * u * k * c.y + k * k * ate.y, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // rádio: o pulso desce pelo fio
   if (a.radio && !reduzir) {
     const k = 1 - a.radio / DURACAO_DO_RADIO;
@@ -971,7 +1003,6 @@ function fioDaEstacao(ctx: CanvasRenderingContext2D, m: Mundo, a: Aranha, P: (x:
     ctx.arc(px, py, 9, 0, Math.PI * 2);
     ctx.fill();
   }
-  void t;
   ctx.restore();
 }
 

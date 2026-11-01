@@ -164,9 +164,9 @@
   "descricao": "Aranhas reais do Spider saindo da estação dele por fios de teia até os corpos que auditam ou consertam; fio recolhe quando o caso fecha.",
   "execucao": {
    "id": "2dcd0229-aac9-5df8-9f5f-8c993885b6cb",
-   "resumo": "Peças finais da fábrica ligadas: tronco de cada aranha pela pirâmide aranhas/aranha-<programa> e a estação de perto por pecas/estacao-spider-perto (reserva: desenho antigo); cartão do painel nas aranhas; conferido 1440 e 375 no zoom máximo, sem borrar.",
+   "resumo": "Pedido do Gabriel (01/11): fios de seda saem do centro da estação por baixo de todos os corpos, aranhas menores que as naves, teia orbital e seda com orvalho, marcha em tripé, balanço no fio e animação por pose; conferido 1440/375; tsc limpo e testes verdes.",
    "branch": "claude/gvi-spiders-na-galaxia-4e0dc1",
-   "versao": 4,
+   "versao": 5,
    "fim": true
   }
  },

@@ -20,11 +20,15 @@ export interface NavItem {
   description: string;
   /** Só aparece para o admin (o Gabriel). */
   somenteAdmin?: boolean;
+  /** Só aparece para o admin e para quem tem acesso aos créditos da API (os sócios). */
+  somenteCreditos?: boolean;
 }
 
 /** Quem está usando: decide o que o menu mostra. `foco: 'crm'` = o painel do comercial (Comercial, CRM, Carteira e Conversa). */
 export interface PerfilDoMenu {
   admin: boolean;
+  /** Tem acesso à tela Créditos da API (o admin sempre tem). */
+  creditos?: boolean;
   foco?: string | null;
 }
 
@@ -35,6 +39,7 @@ const ITENS_DO_FOCO: Record<string, string[]> = {
 /** Itens que o perfil vê. Sem perfil (carregando), o menu de quem não é admin, sem foco. */
 export function itemVisivel(item: NavItem, perfil?: PerfilDoMenu | null): boolean {
   if (item.somenteAdmin && !perfil?.admin) return false;
+  if (item.somenteCreditos && !(perfil?.admin || perfil?.creditos)) return false;
   const foco = perfil?.foco ? ITENS_DO_FOCO[perfil.foco] : undefined;
   return foco ? foco.includes(item.id) : true;
 }
@@ -223,6 +228,16 @@ export const NAV_ITEMS: NavItem[] = [
     section: 'operacao',
     ready: true,
     description: 'Métricas por modelo, teto e economia',
+  },
+  {
+    id: 'creditos',
+    label: 'Créditos da API',
+    href: '/creditos',
+    iconName: 'wallet',
+    section: 'operacao',
+    ready: true,
+    description: 'Gasto da API do Claude, saldo estimado e recarga',
+    somenteCreditos: true,
   },
   {
     id: 'vps',

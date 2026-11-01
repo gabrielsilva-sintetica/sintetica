@@ -2215,3 +2215,15 @@
     transform: translateY(0) scale(0.995);
   }
 }
+
+/* Menu do usuário no topo: no celular só a foto e a seta, para não apertar a barra. */
+@media (max-width: 640px) {
+  .s-user-chip-nome { display: none; }
+}
+
+/* Insígnia dos sócios: o anel de luz em volta da foto gira devagar (parado com "reduzir movimento"). */
+@keyframes s-insignia-gira { to { transform: rotate(360deg); } }
+.s-insignia-anel { animation: s-insignia-gira 16s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .s-insignia-anel { animation: none; }
+}

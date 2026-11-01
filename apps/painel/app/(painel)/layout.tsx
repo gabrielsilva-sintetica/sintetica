@@ -33,7 +33,7 @@ export default function PainelLayout({
   const demonstracao = useEmDemonstracao();
   // Quem está usando: o menu mostra o que o perfil vê (Auditoria só ao Gabriel; o Bruno abre no CRM).
   const usuario = useUsuario();
-  const perfil = usuario ? { admin: usuario.admin, foco: usuario.foco } : null;
+  const perfil = usuario ? { admin: usuario.admin, foco: usuario.foco, creditos: usuario.creditos } : null;
   const inicio = inicioDoPerfil(perfil);
 
   useEffect(() => {
@@ -81,6 +81,7 @@ export default function PainelLayout({
         <AppShell
           userEmail={usuario?.username || userEmail}
           userAvatar={usuario?.avatar ?? undefined}
+          userTitulo={usuario?.titulo ?? undefined}
           perfil={perfil}
           currentPath={pathname || '/'}
           onLogout={handleLogout}
