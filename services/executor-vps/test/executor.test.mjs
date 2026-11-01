@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { carregarConfig } from '../src/config.mjs';
 import { blocosDoEdwin, promptDoAgente } from '../src/prompts.mjs';
-import { cursorRecusou, lerSaida, rodarClaude, rodarCursor } from '../src/claude.mjs';
+import { contasDeMolho, cursorRecusou, lerSaida, rodarClaude, rodarCursor } from '../src/claude.mjs';
 import { executarPedido, rodarLaco } from '../src/laco.mjs';
 
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'exec-vps-'));
@@ -295,12 +295,15 @@ test('rodarCursor: --trust, ask/force, chave da conta e sem CURSOR_AUTH_TOKEN', 
 });
 
 test('rodarCursor: limite da conta 2 passa para a conta 1; as duas no limite devolvem erro; erro comum não troca de conta', async () => {
+  contasDeMolho.clear();
   const r = await rodarCursor(cfgC(), { prompt: 'LIMITE', repo: 'sintetica' });
   assert.equal(r.ok, true);
   assert.equal(r.conta, 'cursor-1');
+  contasDeMolho.clear();
   const tudo = await rodarCursor(cfgC(), { prompt: 'SEMPRE_LIMITE', repo: 'sintetica' });
   assert.equal(tudo.ok, false);
   assert.match(tudo.erro, /cursor-2.*cursor-1/);
+  contasDeMolho.clear();
   const q = await rodarCursor(cfgC(), { prompt: 'QUEBRA', repo: 'sintetica' });
   assert.equal(q.ok, false);
   assert.doesNotMatch(q.erro, /cursor-1/);
@@ -332,4 +335,17 @@ process.stdout.write(r.stdout); process.exit(r.status);
   await executarPedido(bins, api2, await api2.reivindicar(), 'v0');
   assert.equal(api2.feitos[0].erro, null);
   assert.match(api2.feitos[0].saida, /^feito: /);
+});
+
+test('rodarCursor: conta que recusou fica de molho e o pedido seguinte vai direto para a outra', async () => {
+  contasDeMolho.clear();
+  const r1 = await rodarCursor(cfgC(), { prompt: 'LIMITE', repo: 'sintetica' });
+  assert.equal(r1.conta, 'cursor-1');
+  assert.ok(contasDeMolho.has('cursor-2'));
+  const r2 = await rodarCursor(cfgC(), { prompt: 'qualquer', repo: 'sintetica' });
+  assert.match(r2.result, /ok k1/); // nem tentou a cursor-2
+  contasDeMolho.set('cursor-1', Date.now() + 60_000);
+  const r3 = await rodarCursor(cfgC(), { prompt: 'qualquer', repo: 'sintetica' }); // todas de molho: tenta de novo
+  assert.equal(r3.ok, true);
+  contasDeMolho.clear();
 });

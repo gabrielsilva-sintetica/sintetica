@@ -138,16 +138,24 @@ export function cursorRecusou(erro) {
   return /usage limit|ActionRequired|api key is invalid|unauthorized|permission_denied|payment|credits|\b40[123]\b|\b429\b|not logged in|authentication/i.test(erro || '');
 }
 
-/** Motor `cursor`: tenta cada conta (cursor-2 pelo login ou chave, cursor-1 pela chave); devolve a primeira que roda. */
+/** Contas do Cursor que recusaram, com a hora em que voltam a ser tentadas (a recusa por limite dura dias: não gasta 8 a 37 s por pedido). */
+export const contasDeMolho = new Map();
+
+/** Motor `cursor`: tenta cada conta (cursor-2 pelo login ou chave, cursor-1 pela chave); a que recusa fica de molho por
+ *  `cursorMolhoMin` e os próximos pedidos vão direto para a seguinte. Se todas estão de molho, tenta todas de novo. */
 export async function rodarCursor(cfg, params) {
-  const contas = cfg.cursorContas?.length ? cfg.cursorContas : [{ rotulo: 'cursor-2', chave: '' }];
+  const todas = cfg.cursorContas?.length ? cfg.cursorContas : [{ rotulo: 'cursor-2', chave: '' }];
+  const agora = Date.now();
+  const livres = todas.filter((x) => (contasDeMolho.get(x.rotulo) || 0) <= agora);
+  const contas = livres.length ? livres : todas;
   let r = null;
   const recusas = [];
   for (const conta of contas) {
     r = await rodarClaude(cfg, { ...params, motor: 'cursor', chave: conta.chave });
-    if (r.ok) return { ...r, conta: conta.rotulo, modelo: `${params.modelo} (${conta.rotulo})` };
+    if (r.ok) { contasDeMolho.delete(conta.rotulo); return { ...r, conta: conta.rotulo, modelo: `${params.modelo} (${conta.rotulo})` }; }
     recusas.push(`${conta.rotulo}: ${String(r.erro).slice(0, 120)}`);
     if (!cursorRecusou(r.erro)) break;
+    contasDeMolho.set(conta.rotulo, Date.now() + (cfg.cursorMolhoMin ?? 30) * 60_000);
   }
   return { ...r, ok: false, erro: `cursor: ${recusas.join(' | ')}`, recusas };
 }

@@ -43,6 +43,7 @@ export function carregarConfig(env = process.env) {
       { rotulo: 'cursor-2', chave: env.CURSOR_API_KEY_SINTETICA || '' },
       ...(env.CURSOR_API_KEY ? [{ rotulo: 'cursor-1', chave: env.CURSOR_API_KEY }] : []),
     ],
+    cursorMolhoMin: inteiro(env.EXECUTOR_CURSOR_MOLHO_MIN, 30),
     cursorTimeoutMin: inteiro(env.EXECUTOR_CURSOR_TIMEOUT_MIN, 20),
     worktreesDir: env.EXECUTOR_WORKTREES_DIR || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/pedidos`,
     esperaLimiteMin: inteiro(env.EXECUTOR_ESPERA_LIMITE_MIN, 15),
