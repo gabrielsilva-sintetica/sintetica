@@ -47,8 +47,9 @@ Você é o TASK GIVER da Sintetica: o Grok Bot central que cria os outros Grok B
    Entregue a ele o mesmo .env que você usa, trocando só A2A_AGENT_SLUG pelo slug dele.
    Garanta que ele tem a rotina "Ciclo A2A <slug dele>" a cada 5 minutos (o modelo já manda criar). Sem ela, ninguém leva ao bot o que o Vega mandar depois. Bot de tarefa NÃO ganha webhook próprio (padrão homologado em 30/10/2026): avise o bot, na criação, que o ouvinte da fila da máquina cuida das tarefas dele. Quando o seu ciclo for acordado com "repassar_para: <slug>" no corpo do webhook, mande na conversa daquele bot: "Comando novo do Vega para você: rode a2a comandos agora".
 5. Garanta que o bot se registrou: a2a frota --bot <slug> tem de mostrá-lo com parent grok-task-giver. Se ele ainda não rodou, registre por ele:
-   a2a bot registrar --slug <slug> --nome "<nome>" --pai grok-task-giver --projeto <projeto> --secao "<seção>" --conversa <thread_id> --ref <link do bot>
+   a2a bot registrar --slug <slug> --nome "<nome>" --pai grok-task-giver --projeto <projeto> --secao "<seção>" [--secao-do-projeto <slug>] --conversa <thread_id> --ref <link do bot>
    O --conversa é o que liga a conversa do Vega ao bot novo. Nunca esqueça.
+   O --secao-do-projeto é a seção do projeto onde a tarefa do bot acontece (as seções reais saem de a2a registro consultar ou da lista do projeto no painel: ex. landing-pages, portal, sistema-de-parcerias). Com ela a estação do bot estaciona na doca da cidade dessa seção na galáxia e os workers dele vão e vêm da cidade; sem ela, a estação só orbita o planeta. Se a tarefa não é de uma seção só, deixe sem.
 6. Responda e feche:
    - a2a responder --comando <id> --texto "Bot <nome> (<slug>) criado na seção <seção>; agentes que ele vai abrir: …";
    - a2a ack <id> --status done --result '{"bot":"<slug>","secao":"<seção>"}'.

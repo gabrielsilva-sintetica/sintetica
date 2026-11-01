@@ -73,3 +73,14 @@ node /srv/sintetica/sintetica/services/maquina-viva/bin/maquina-viva.mjs teste-s
 journalctl --user -u maquina-viva -n 80
 ```
 Desligar partes sem tirar a máquina do ar: `MAQUINA_LEITURA_CURSOR=off`, `MAQUINA_ARQUIVAR=off`, `MAQUINA_FAMILIAS` (quais famílias a fábrica pode gerar), `MAQUINA_BRIEF=codigo`.
+
+## 9. Âncoras da cidade: doca e portão (1/11/2026, com a frente 3, agentes em ação)
+Pedido do Gabriel: o Grok Bot estacionado na cidade da seção dele, com workers indo para a cidade e aranhas entrando, em proporção; e a máquina viva gerando as cidades já preparadas para isso.
+- **A convenção** (`apps/painel/features/agentes/frota/acoes.ts`, `ANCORAS_DA_CIDADE`): em frações do diâmetro da cidade, a partir do centro, **pouso** a 45° (baixo à direita) e 30% de distância, clareira de 17% de largura; **portão** a 180° (esquerda) e 40%.
+- **Na geração:** a família `terreno` da fábrica (`scripts/pecas/fabrica.py`, bloco `composicao` e `evitar`) pede à imagem a clareira de pouso vazia e o arco do portão aceso nesses lugares, sem prédio, guindaste nem nave sobre a clareira. Toda cidade nova da máquina passa por essa família, então já nasce assim. O brief que a Distilla reescreve (`brief.mjs`, `promptDoBrief`) avisa que esses dois lugares são livres.
+- **No manifesto:** `origem.ancoras = "pouso:45:0.30:0.085;portao:180:0.40"` (só nas peças da família `terreno`).
+- **No front:** a doca e o portão são desenhados em vetor nessas posições (`DocaDaCidade`), então a convenção vale mesmo para a arte antiga.
+- **Refazer uma cidade já publicada:** `python3 scripts/pecas/refazer_cidade.py <id> --rodar` (na VPS, em `~/fabrica-repo`, com `nohup`): guarda a pasta de trabalho, zera a entrada na fila e gera de novo; a versão anterior fica publicada até a nova chegar. A máquina pula as peças que estão na fila da fábrica (as 19 de 31/10), então estas se refazem pela fábrica, não pelo ciclo.
+- **Primeira refeita:** `secoes/k2con--landing-pages` (a obra de Landing Pages da K2CON, onde mora o bot "Testes de LP e fluxo"). A vista nova saiu com a clareira e o arco nas posições combinadas (conferido sobrepondo as âncoras na imagem); a anterior, feita antes da convenção, era um terreno sem nenhum dos dois.
+- **Falta:** as outras 18 cidades seguem sem a clareira na arte (a doca em vetor cobre); refazer cada uma é decisão de custo da Oficina GPT (uma vista e 4 a 9 recortes por cidade).
+

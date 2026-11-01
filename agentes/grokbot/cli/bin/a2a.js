@@ -47,7 +47,7 @@ Uso:
   a2a ajuda
 
 Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/grokbot/frota/00_METODO_DA_FROTA.md):
-  a2a bot registrar [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--nome <n>] [--pai <slug>] [--projeto <slug>] [--secao "<seção no Grok>"] [--conversa <thread_id>] [--ref <link do bot>]
+  a2a bot registrar [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--nome <n>] [--pai <slug>] [--projeto <slug>] [--secao "<seção no Grok>"] [--secao-do-projeto <slug>] [--conversa <thread_id>] [--ref <link do bot>]
   a2a bot agente upsert --tipo claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|cloud_vm|terminal|other --nome "<nome exato do chat ou da tarefa>" [--projeto <slug>] [--ref <link ou id>] [--conta <rótulo>] [--status busy] [--aposentar]
   a2a frota [--projeto <slug>] [--bot <slug>] [--aposentados]
   a2a worker upsert --tipo chatgpt_web --nome "<título do chat>" --url <guia> --navegador "<navegador>" [--host <máquina>]

@@ -1,7 +1,7 @@
 // Subcomandos da frota do Grok (D1), pelas mesmas funções que a tela e o Vega usam:
 // register_grok_bot, upsert_hosted_agent, list_fleet, post_agent_message, list_agent_messages, talk_to_agent,
 // post_system_notice, list_system_notices.
-//   a2a bot registrar [--slug <s>] [--nome <n>] [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--pai <slug>]
+//   a2a bot registrar [--slug <s>] [--nome <n>] [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--pai <slug>] [--secao-do-projeto <slug>]
 //                     [--projeto <slug>] [--secao "<seção no Grok>"] [--conversa <thread_id>] [--ref <link do bot>] [--descricao <t>]
 //   a2a bot agente upsert --tipo claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|deepseek_web|cloud_vm|terminal|other
 //                     --nome "<nome exato do chat ou da tarefa>" [--projeto <slug>] [--ref <link ou id>] [--conta <rótulo>]
@@ -76,6 +76,9 @@ async function bot(ctx, positional, flags) {
       slug: 'slug', nome: 'name', papel: 'role', pai: 'parent', projeto: 'project', secao: 'section',
       conversa: 'origin_thread_id', ref: 'external_ref', descricao: 'description', conta: 'account_label', host: 'host',
     });
+    // a seção do PROJETO onde o bot trabalha (a cidade da galáxia onde a estação dele estaciona); `--secao` é a do Grok
+    const secaoDoProjeto = texto(flags, 'secao-do-projeto');
+    if (secaoDoProjeto !== undefined) p.metadata = { ...(p.metadata ?? {}), section: secaoDoProjeto };
     Object.assign(p, metadados(flags, p));
     if (!p.slug) p.slug = eu;
     return await escrever(ctx, 'register_grok_bot', p, (x) => ctx.client.registerGrokBot(x));
@@ -94,7 +97,7 @@ async function bot(ctx, positional, flags) {
   }
   if (acao === 'listar') return await frota(ctx, flags);
   throw new ErroDeUso(
-    'Uso: a2a bot registrar [--papel task_bot] [--pai grok-task-giver] [--projeto <slug>] [--secao "<seção>"] [--conversa <thread_id>] | a2a bot agente upsert --tipo claude_code --nome "<nome do chat>" [--ref <id>] [--conta <rótulo>] | a2a bot listar',
+    'Uso: a2a bot registrar [--papel task_bot] [--pai grok-task-giver] [--projeto <slug>] [--secao "<seção no Grok>"] [--secao-do-projeto <slug da seção do projeto>] [--conversa <thread_id>] | a2a bot agente upsert --tipo claude_code --nome "<nome do chat>" [--ref <id>] [--conta <rótulo>] | a2a bot listar',
   );
 }
 
