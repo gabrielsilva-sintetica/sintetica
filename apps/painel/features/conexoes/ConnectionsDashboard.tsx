@@ -163,6 +163,20 @@ export function ConnectionsDashboard() {
         description="Saúde, latência, documentação técnica e integridade dos segredos de cada API, MCP, CLI e webhook."
       />
 
+      <p className="text-xs text-zinc-400 flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="mapa-das-conexoes">
+        <FileText className="w-3 h-3" aria-hidden="true" />
+        <a
+          href="https://github.com/gabrielsilva-sintetica/sintetica/blob/main/docs/ambiente/MAPA_DAS_CONEXOES.md"
+          target="_blank"
+          rel="noreferrer"
+          className="text-purple-300 underline-offset-2 hover:underline"
+        >
+          Mapa das conexões
+        </a>
+        <span>como falar com cada serviço, variáveis, cofre e o que fazer se cair. No terminal:</span>
+        <code className="font-mono text-[11px]">a2a conexoes mapa</code>
+      </p>
+
       {loading ? (
         <Skeleton style={{ height: '320px', borderRadius: 'var(--radius-lg)' }} />
       ) : error ? (

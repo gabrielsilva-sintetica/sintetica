@@ -24,6 +24,7 @@ export const CAMADAS_DA_BASE_DISTILLA = {
     "agentes/distilla/35_licoes_aplicacao_rodadas_5_6.md",
   ],
   volatil: [
+    "docs/ambiente/MAPA_DAS_CONEXOES.md",
     "painel/contratos/09_identidade_visual_e_front.md",
     "painel/contratos/11_geracao_de_midia_e_frontend.md",
     "docs/integracoes/pecas-visuais.md",

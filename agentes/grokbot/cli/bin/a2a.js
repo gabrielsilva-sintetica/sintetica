@@ -4,6 +4,7 @@ import { executarEdwin } from '../src/comandos-edwin.js';
 import { executarCentral } from '../src/comandos-central.js';
 import { executarProposta } from '../src/comandos-proposta.js';
 import { executarFrota } from '../src/comandos-frota.js';
+import { executarConexoes } from '../src/comandos-conexoes.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -54,6 +55,7 @@ Frota do Grok (cada Grok Bot usa o próprio A2A_AGENT_SLUG; método em agentes/g
   a2a radio pendentes [--minutos 5] | a2a radio gravar --json '{...}'   (rádio da galáxia: falas curtas em pt-BR e inglês)
   a2a acesso gravar|ler|listar   (cofre do painel: logins, senhas no Vault, 2FA e tutorial; leia antes de pedir login)
   a2a repo achar --q <nome> [--repo dono/nome]   (índice dos repositórios: onde está uma função, rota, tabela ou arquivo; sem IA)
+  a2a conexoes mapa [slug] [--lista]   (Mapa das conexões: como falar com cada serviço, env, cofre, checagem, o que fazer se cair; local, sem rede)
   a2a cursor ler|alterar --pedido "..." [--repo dono/nome] [--branch cursor/x] | a2a cursor resumo   (repositório pelo Cloud Cursor: agentes da VPS e da Grok VM)
   a2a manual [--camada worker] [--status homologado]   (Manual de Bordo: camadas e quem faz o quê)
   a2a despachar [--tipo <tipo>] [--tarefa "texto"] [--tamanho pequeno|medio|grande]   (quem usar, por quê e como multiplicar: chat novo, branch e worktree por frente)
@@ -600,6 +602,12 @@ async function main() {
 
   try {
     switch (command) {
+      case 'conexoes': {
+        const r = executarConexoes(positional, flags);
+        if (r.texto !== undefined) console.log(r.texto); else console.log(JSON.stringify(r.saida, null, 2));
+        if (r.exit) process.exit(r.exit);
+        break;
+      }
       case 'registrar':
         await handleRegistrar(flags);
         break;

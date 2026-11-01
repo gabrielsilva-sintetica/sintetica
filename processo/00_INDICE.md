@@ -48,3 +48,6 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 
 ## Outras formalizações das mesmas regras
 `C:\dev\K2CON\docs\rituais\REGRAS_COMPLEMENTARES_2026-10.md` (2026-10-23) já traz R1–R12 ditados pelo Gabriel e declara valer para todo projeto da Sintetica. Correspondência com estes IDs em `../a2a/02_referencia_stack_k2con_para_o_painel.md`. Em divergência de texto, vale o do Gabriel de 2026-10-27 e este conjunto.
+
+## Conexões
+`docs/ambiente/MAPA_DAS_CONEXOES.md`: o Mapa das conexões (fonte única e viva de como cada serviço, servidor, banco e programa de requisição se fala; `a2a conexoes mapa [slug]`). Carregado na BASE do Vega, no Spider (`agentes/spider/TREINAMENTO.md` seção 10) e na Distilla. Teste: `services/agente/test/mapa-das-conexoes.test.ts`.
