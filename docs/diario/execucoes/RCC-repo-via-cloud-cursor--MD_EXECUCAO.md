@@ -85,7 +85,9 @@ Números e comparativo: `docs/integracoes/cursor.md` §7b, §7c, §7d.
 |---|---|
 | Vega (manager), scout e worker no Haiku em esforço mínimo; estrategista e Distilla no Opus em esforço mínimo (`camadas.ts`, `papeis.ts`) | publicado |
 | BASE 283 mil → 186 mil caracteres (19 documentos de referência sob demanda); núcleo de ferramentas 68 → 20; prompt do Vega 166 mil → 98.352 tokens | publicado |
-| Executor da VPS: Edwin e plano no Haiku, leitura Haiku, Distilla Opus, Spider e código Sonnet; `--effort low` em todos | no repositório; VPS reinicia ao puxar |
-| Conserto do Spider: Sonnet em esforço mínimo (antes caía no Opus) | no repositório; VPS reinicia ao puxar |
+| Executor da VPS: Edwin e plano no Haiku, leitura Haiku, Distilla Opus, Spider e código Sonnet; `--effort low` em todos | no ar na VPS (executor reiniciado, sem pedido rodando) |
+| Conserto do Spider: Sonnet em esforço mínimo (antes caía no Opus) | no ar (`/opt/spider` reinstalado pelo `deploy/instalar-vps.sh`, checagens novas carregadas) |
 | `painel.uso_por_modelo` com `nao_haiku_no_chat` (migration 20261101000000) + checagem `modelos-por-tarefa` | aplicada |
 | Orientação `modelos-por-tarefa` atualizada com a frase de 01/11 | feito |
+| Fly v87: camadas conferidas dentro da máquina (Vega, scout, worker Haiku `low`; estrategista e Distilla Opus `low`), BASE 187.689 | no ar |
+| VPS: `painel-agente` estava sem `zod` e SDK nos `node_modules` (rodava com o que tinha na memória); `npm ci --workspace=services/agente` + build + reinício: ativo com a BASE nova. Nenhum outro serviço da VPS usa pacote da raiz (conferido) | no ar |
