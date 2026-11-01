@@ -252,7 +252,7 @@ export const CURSOR_CLOUD: ToolDef[] = [
     name: "repo_pelo_cursor",
     class: "internal_write",
     description:
-      "Caminho padrão para tudo que envolve repositório (regra do Gabriel, 31/10): busca, leitura de contexto, varredura, reorganização, merge, commit e push vão a um Cloud Agent do Cursor, que lê o repositório e devolve só o resultado. Também serve para pesquisa na web e para ler dados do painel (o agente da VPS roda a CLI a2a e o psql): só a resposta volta para você. Primeiro um agente da conta cursor-2 que já existe (VPS, depois nuvem; pelo plano, 8 a 30 s, espera até 30 s um ficar livre); sem nenhum, um Cloud Agent novo pela API (a cursor-1 assume se a cursor-2 recusar). Modo ler (padrão) responde sem alterar nada; modo alterar trabalha numa branch cursor/… com push, sem PR. ler_arquivo_repo direto fica para um arquivo pequeno que você vai citar.",
+      "Caminho padrão para tudo que envolve repositório (regra do Gabriel, 31/10): busca, leitura de contexto, varredura, reorganização, merge, commit e push vão a um Cloud Agent do Cursor, que lê o repositório e devolve só o resultado. Também serve para pesquisa na web e para ler dados do painel (o agente da VPS roda a CLI a2a e o psql): só a resposta volta para você. Roda pela CLI do Cursor na VPS (fila, cursor-2, depois cursor-1, depois Claude Code), com o repositório clonado e atualizado; nunca pela API. ler_arquivo_repo direto fica para um arquivo pequeno que você vai citar.",
     schema: esquemaPedido,
     inputSchema: inputSchema(esquemaPedido),
     descrever: (a) => {
@@ -265,21 +265,27 @@ export const CURSOR_CLOUD: ToolDef[] = [
       const repo = x.repo ?? REPO_PADRAO;
       const ref = x.ref ?? "main";
       const texto = promptDoAgente(modo, x.pedido, ref, branchDoPedido(x.nome));
-      const naVps = await pedirNaVps({ repo, texto });
-      let criado: Andamento & { recusas: string[] };
-      try {
-        criado = naVps ? { ...naVps, recusas: [] as string[] } : await criarAgente({ nome: x.nome, repo, ref, texto });
-      } catch (e) {
-        // Último degrau, para sempre ter resposta: a fila da VPS (Claude Code na assinatura, tipo leitura = Haiku).
-        const pasta = /aprendizado-frontend/.test(repo) ? "aprendizado-frontend" : /sintetica\/sintetica|^sintetica$/.test(repo) ? "sintetica" : null;
-        if (!pasta) throw e;
-        const pedido = await gravarPedidoNaVps(ctx, { agente: "spider", titulo: `Leitura de repositório (reserva do Cloud Cursor): ${x.nome}`.slice(0, 160), prompt: texto, repo: pasta, ref: { tipo: modo === "ler" ? "leitura" : "codigo" } });
-        return {
-          data: { onde: "fila da VPS (Claude Code na assinatura)", pedido: pedido.id, estado: pedido.estado, motivo: (e as Error).message.slice(0, 300), proximo: "o resultado aparece na tela /vps e volta pelo painel" },
-          origem: `repo_pelo_cursor:${modo}:fila-vps`,
-          resumo: `Cloud Cursor indisponível; pedido ${pedido.id.slice(0, 8)} na fila da VPS`,
-        };
+      // Regra do Gabriel (01/11): o Cursor é pela CLI `agent` (motor cursor do executor-vps), nunca pela API. O pedido vai à fila da
+      // VPS (cursor-leitura / cursor-codigo, cursor-2 → cursor-1 → Claude Code) e a resposta volta pelo pedido.
+      const pasta = /aprendizado-frontend/.test(repo) ? "aprendizado-frontend" : /sintetica/sintetica|^sintetica$/.test(repo) ? "sintetica" : null;
+      if (pasta) {
+        const pedido = await gravarPedidoNaVps(ctx, { agente: "edwin", titulo: `Cursor (${modo}): ${x.nome}`.slice(0, 160), prompt: texto, repo: pasta, ref: { tipo: modo === "ler" ? "cursor-leitura" : "cursor-codigo", ...(modo === "alterar" ? { branch: branchDoPedido(x.nome) } : {}) } });
+        const fim = Date.now() + (x.esperar_segundos ?? (modo === "ler" ? 150 : 0)) * 1000;
+        let p = pedido as { id: string; estado: string; saida?: string; erro?: string; duracao_ms?: number; modelo?: string };
+        while (!["feito", "erro"].includes(p.estado) && Date.now() < fim) {
+          await new Promise((ok) => setTimeout(ok, 3_000));
+          const r = (await ctx.painel.ler(`vps/pedidos/${pedido.id}`)) as { pedido?: typeof p } & typeof p;
+          p = r.pedido ?? r;
+        }
+        const pronto = ["feito", "erro"].includes(p.estado);
+        const data = { onde: "CLI do Cursor na VPS (fila)", pedido: pedido.id, estado: p.estado, modelo: p.modelo, segundos: p.duracao_ms ? Math.round(p.duracao_ms / 1000) : undefined, resultado: p.estado === "erro" ? p.erro : p.saida, ...(pronto ? {} : { proximo: `ainda ${p.estado}: o resultado aparece na tela /vps (pedido ${pedido.id})` }) };
+        const out: ToolOutput = { data, origem: `repo_pelo_cursor:${modo}:cli`, resumo: `CLI do Cursor · ${p.estado}${data.segundos ? ` em ${data.segundos}s` : ""}` };
+        await condensarResultado(ctx, x.pedido, out);
+        return out;
       }
+      const naVps = await pedirNaVps({ repo, texto });
+      if (!naVps) throw new ErroDeFerramenta(`Repositório ${repo} sem clone na VPS e sem agente livre do Cursor para ele.`);
+      const criado: Andamento & { recusas: string[] } = { ...naVps, recusas: [] as string[] };
       const fim = await esperar(criado, x.esperar_segundos ?? (modo === "ler" ? 150 : 0));
       const out = saida(fim, `repo_pelo_cursor:${modo}`);
       (out.data as Record<string, unknown>).onde = naVps?.maquina ? `VPS (${naVps.maquina})` : naVps ? "nuvem do Cursor (agente existente)" : "nuvem do Cursor (agente novo pela API)";

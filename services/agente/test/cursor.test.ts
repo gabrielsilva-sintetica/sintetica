@@ -156,3 +156,26 @@ describe("Haiku lê, Sonnet executa (orientação modelos-por-tarefa)", () => {
     assert.equal(f.texto, longo);
   });
 });
+
+describe("repo_pelo_cursor pela CLI (fila da VPS), nunca pela API", () => {
+  it("grava o pedido cursor-leitura na fila, espera o resultado e devolve o conteúdo do repositório", async () => {
+    const gravados: { caminho: string; corpo: Record<string, unknown> }[] = [];
+    let leituras = 0;
+    const ctx = {
+      threadId: "t1", toolUseId: "u1",
+      painel: {
+        escrever: async (caminho: string, corpo: Record<string, unknown>) => { gravados.push({ caminho, corpo }); return { id: "ped-1", estado: "fila" }; },
+        ler: async () => (++leituras < 2 ? { pedido: { id: "ped-1", estado: "rodando" } } : { pedido: { id: "ped-1", estado: "feito", saida: "Pastas: a2a/, services/", duracao_ms: 8000, modelo: "composer-2.5-fast (cursor-2)" } }),
+      },
+    } as unknown as Parameters<NonNullable<NonNullable<ReturnType<typeof obterFerramenta>>["executar"]>>[0];
+    const ferramenta = obterFerramenta("repo_pelo_cursor")!;
+    const out = await ferramenta.executar!(ctx, { pedido: "Liste as pastas da raiz do repositório.", nome: "Leitura: raiz", esperar_segundos: 30 });
+    assert.equal(gravados[0]!.caminho, "vps/pedir");
+    assert.deepEqual(gravados[0]!.corpo.ref, { tipo: "cursor-leitura" });
+    assert.equal(gravados[0]!.corpo.repo, "sintetica");
+    const d = out.data as { estado: string; resultado: string; onde: string };
+    assert.equal(d.estado, "feito");
+    assert.match(d.resultado, /services/);
+    assert.match(d.onde, /CLI do Cursor/);
+  });
+});
