@@ -10,7 +10,7 @@ import { DESENHO_DO_MODULO } from '../../features/spider/aranhas/desenho';
 import { gestoNoCorpo } from '../../features/spider/aranhas/gestos';
 import { passoDaAranha, reconciliar, vagaNaEstacao } from '../../features/spider/mapa/aranhas';
 import { montarMundo, type EntradaDoMundo } from '../../features/spider/mapa/mundo';
-import { cartaoDaEstacaoDoSpider, DURACAO_DA_DESCIDA, DURACAO_DA_SUBIDA, fasesDasAranhas, fioAte, pontoDePouso } from '../../features/agentes/frota/AranhasDaGalaxia';
+import { cartaoDaEstacaoDoSpider, DURACAO_DA_DESCIDA, DURACAO_DA_SUBIDA, fasesDasAranhas, fioAte, inicioNoFio, pontoDePouso, pontoNoFio, TAMANHO_DA_ARANHA } from '../../features/agentes/frota/AranhasDaGalaxia';
 import type { CasoDoSpider } from '../../features/spider/api';
 import type { Teia } from '../../components/spider/spider-api';
 
