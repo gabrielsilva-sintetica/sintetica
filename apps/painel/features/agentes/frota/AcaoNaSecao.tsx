@@ -276,10 +276,13 @@ function NaveAgindo({
         {pousa ? <ellipse cx={0} cy={tamanho * 0.42} rx={tamanho * 0.5} ry={tamanho * 0.16} className={estilos.sombra} /> : null}
         {pousa && agindo && perto ? (
           acao.industria === 'fundicao' ? (
-            <g>
-              {[0, 1, 2, 3].map((i) => (
-                <circle key={i} cx={(i - 1.5) * tamanho * 0.22} cy={tamanho * 0.48} r={tamanho * 0.05} fill={cor} className={estilos.faisca} style={{ animationDelay: `${i * 0.25}s` }} />
-              ))}
+            // o jorro de faíscas da fábrica (pecas/acao-faiscas-de-fundicao), pulsando; sem ela, as faíscas em vetor
+            <g className={estilos.jorro}>
+              <CorpoEmNiveis corpo="pecas/acao-faiscas-de-fundicao" x={-tamanho * 0.45} y={tamanho * 0.2} largura={tamanho * 0.9} limita={false} desdeZero>
+                {[0, 1, 2, 3].map((i) => (
+                  <circle key={i} cx={(i - 1.5) * tamanho * 0.22} cy={tamanho * 0.48} r={tamanho * 0.05} fill={cor} className={estilos.faisca} style={{ animationDelay: `${i * 0.25}s` }} />
+                ))}
+              </CorpoEmNiveis>
             </g>
           ) : (
             <g className={estilos.guindaste}>
@@ -314,7 +317,19 @@ function NaveAgindo({
                 const t = raio * 0.05;
                 return (
                   <g key={i}>
-                    {perto ? <Feixe de={p} ate={{ x: p.x * 0.25, y: p.y * 0.25 }} cor={cor} largura={raio * 0.014} /> : null}
+                    {perto ? (
+                      acao.gesto === 'pintar' ? (
+                        // o feixe de pintura da fábrica (pecas/acao-feixe-de-pintura: bico em cima, névoa embaixo), da nave
+                        // até a obra; sem ele, o feixe tracejado
+                        <g transform={`translate(${p.x} ${p.y}) rotate(${(Math.atan2(-p.y, -p.x) * 180) / Math.PI - 90})`} className={estilos.jorro}>
+                          <CorpoEmNiveis corpo="pecas/acao-feixe-de-pintura" x={-raio * 0.07} y={0} largura={raio * 0.14} limita={false} desdeZero>
+                            <Feixe de={{ x: 0, y: 0 }} ate={{ x: 0, y: raio * 0.13 }} cor={cor} largura={raio * 0.014} />
+                          </CorpoEmNiveis>
+                        </g>
+                      ) : (
+                        <Feixe de={p} ate={{ x: p.x * 0.25, y: p.y * 0.25 }} cor={cor} largura={raio * 0.014} />
+                      )
+                    ) : null}
                     <NaveEmNiveis {...naveDe(acao)} x={p.x - t / 2} y={p.y - t / 2} largura={t} parada />
                   </g>
                 );

@@ -200,6 +200,54 @@ function LogoNaPlaca({ a, tamanho, pecaId = 'satelite' }: { a: AgenteDaFrota; ta
   );
 }
 
+/**
+ * A peça da fábrica de cada camada que trabalha (pirâmide `pecas/<id>` no bucket galaxia-lod): gerente = cruzador de comando,
+ * worker = drone de carga com garras, indústria (Cursor Cloud) = fábrica orbital redonda, VM (`cloud_vm`, Colab) = módulo de racks. Silhuetas
+ * diferentes a olho nu (POSICOES.md, "Agentes agindo"); sem a pirâmide, a peça de sempre do catálogo.
+ */
+function pecaNovaDaLua(l: Pick<Lua, 'tipo' | 'a'>): string | null {
+  if (l.tipo === 'cruzador') return 'nave-gerente';
+  if (l.tipo === 'worker') return 'nave-worker';
+  // VM de verdade (cloud_vm, VM do Colab) = módulo de racks; Cursor Cloud (agente que sobe numa VM e devolve branch) = fábrica orbital
+  if (l.tipo === 'fabrica') return l.a.tipo === 'cloud_vm' || l.a.tipo === 'colab' ? 'vm-modulo' : 'industria-orbital';
+  return null;
+}
+
+/** A logo da ferramenta num selo no canto da peça nova (a arte da fábrica não tem a placa das peças antigas). */
+function SeloDaMarca({ a, tamanho }: { a: AgenteDaFrota; tamanho: number }) {
+  const marca = marcaDoAgente(a.tipo, a.provedor);
+  const r = tamanho * 0.15;
+  return (
+    <g transform={`translate(${tamanho * 0.34} ${tamanho * 0.34})`}>
+      <circle r={r} className={estilos.seloDaMarca} />
+      <LogoGravada href={marca ? `/painel/logos/${marca.arquivo}.svg` : '/painel/logos/vega-mascara.svg'} cx={0} cy={0} lado={r * 1.3} />
+    </g>
+  );
+}
+
+/** O corpo de um agente em órbita ou pousado: a peça nova da fábrica (com o selo da marca) ou a de sempre (com a placa). */
+function CorpoDoAgente({ l, tamanho, parada }: { l: Pick<Lua, 'tipo' | 'a' | 'industria'>; tamanho: number; parada: boolean }) {
+  const antiga = pecaDaLua(l as Lua);
+  const nova = pecaNovaDaLua(l);
+  const pecaAntiga = <PecaNoSvg id={antiga} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={parada} />;
+  if (nova) {
+    return (
+      <>
+        <CorpoEmNiveis corpo={`pecas/${nova}`} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} limita={false} desdeZero className={estilos.sprite}>
+          {pecaAntiga}
+        </CorpoEmNiveis>
+        <SeloDaMarca a={l.a} tamanho={tamanho} />
+      </>
+    );
+  }
+  return (
+    <>
+      {pecaAntiga}
+      {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={tamanho} /> : null}
+    </>
+  );
+}
+
 /** A peça de cada corpo pela camada: estação (diretor), cruzador (gerente), drone (worker), estaleiro ou fundição (indústria). */
 function pecaDaLua(l: Lua): 'estacao' | 'worker' | 'satelite' | 'cruzador' | 'estaleiro' | 'fundicao' {
   if (l.tipo === 'fabrica') return l.industria ?? 'estaleiro';
@@ -271,18 +319,7 @@ function Orbitas({
                   aoEscolher={aoEscolher}
                 >
                   {l.a.status === 'busy' ? <circle r={l.tamanho / 2 + 5} className={estilos.pulso} /> : null}
-                  <PecaNoSvg
-                    id={pecaDaLua(l)}
-                    x={-l.tamanho / 2}
-                    y={-l.tamanho / 2}
-                    largura={l.tamanho}
-                    className={estilos.sprite}
-                    parada={!focado && l.a.status !== 'busy'}
-                  />
-                  {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={l.tamanho} /> : null}
-                  {l.tipo === 'fabrica' || l.tipo === 'cruzador' ? (
-                    <LogoNaPlaca a={l.a} tamanho={l.tamanho} pecaId={pecaDaLua(l) as 'estaleiro' | 'fundicao' | 'cruzador'} />
-                  ) : null}
+                  <CorpoDoAgente l={l} tamanho={l.tamanho} parada={!focado && l.a.status !== 'busy'} />
                   <Rotulo y={l.tamanho / 2} gap={11} className={`${estilos.nomeDaLua} ${l.tipo === 'estacao' ? estilos.nomeDaEstacaoDeTarefa : ''}`}>
                     {curto(l.a.nome, 22)}
                   </Rotulo>
@@ -320,15 +357,12 @@ function PousoNaSuperficie({
     <g className={estilos.pouso} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
       {corpos.map((l) => {
         const q = pousos.get(l.a.slug)!;
-        const peca = pecaDaLua(l);
         return (
           <g key={`pouso-${l.a.slug}`} transform={`translate(${q.x} ${q.y})`}>
             <Alvo a={l.a} frota={frota} className={estilos.pousado} aoSobrevoar={(e) => aoSobrevoarAgente(l.a, e)} aoSair={aoSairAgente} aoEscolher={aoEscolher}>
               <ellipse cx={q.tamanho * 0.08} cy={q.tamanho * 0.12} rx={q.tamanho * 0.46} ry={q.tamanho * 0.4} className={estilos.sombraDoPouso} />
               {l.a.status === 'busy' ? <circle r={q.tamanho * 0.62} className={estilos.pulso} /> : null}
-              <PecaNoSvg id={peca} x={-q.tamanho / 2} y={-q.tamanho / 2} largura={q.tamanho} className={estilos.sprite} parada={l.a.status !== 'busy'} />
-              {l.tipo === 'lua' ? <LogoNaPlaca a={l.a} tamanho={q.tamanho} /> : null}
-              {l.tipo === 'fabrica' || l.tipo === 'cruzador' ? <LogoNaPlaca a={l.a} tamanho={q.tamanho} pecaId={peca as 'estaleiro' | 'fundicao' | 'cruzador'} /> : null}
+              <CorpoDoAgente l={l} tamanho={q.tamanho} parada={l.a.status !== 'busy'} />
               <Rotulo y={q.tamanho / 2} gap={11} className={estilos.nomeDaLua}>
                 {curto(l.a.nome, 22)}
               </Rotulo>

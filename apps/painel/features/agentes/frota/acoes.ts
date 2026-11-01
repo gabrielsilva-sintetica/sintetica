@@ -26,7 +26,7 @@ export interface AcaoNaSecao {
   camada: Camada;
   /** a indústria, quando a camada é fábrica */
   industria: 'estaleiro' | 'fundicao' | null;
-  /** máquina virtual na nuvem (`cloud_vm`): módulo de VM, diferente da indústria de Cursor Cloud e Colab */
+  /** máquina virtual (`cloud_vm` ou VM do Colab): módulo de VM, diferente da fábrica orbital do Cursor Cloud */
   vm?: boolean;
   /** o especialista dono da execução (a nave leva a cara dele): `vps-<especialista>-<projeto>` ou o pai especialista */
   especialista: string | null;
@@ -85,7 +85,7 @@ export function acoesDaFrota(frota: Frota | null, antes: ReadonlyMap<string, Aca
       secao: ex.secao,
       camada: a.camada,
       industria: a.camada === 'fabrica' ? industriaDo(a) : null,
-      vm: a.tipo === 'cloud_vm',
+      vm: a.tipo === 'cloud_vm' || a.tipo === 'colab',
       especialista: especialistaDo(a),
       pai: a.pai?.slug ?? null,
       gesto: gestoDoResumo(ex.resumo, ex.estado),
