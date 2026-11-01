@@ -37,6 +37,9 @@ const ESTACAO_DO_ESPECIALISTA: Record<string, IdDaPeca> = {
 };
 /** Diâmetro na tela (px) a partir do qual a sede e as estações mostram o gesto de perto (andaime, feixes, guindaste). */
 const PERTO_NO_CORPO = 240;
+/** Diâmetro na tela (px) em que a luz e o gesto começam a sumir, e em que chegam ao mínimo (zoom máximo). */
+const VEU_DE = 3000;
+const VEU_ATE = 9000;
 /** Quantas naves do especialista giram em volta da obra (medida de desenho, a mesma sempre). */
 const NAVES_DO_ESPECIALISTA = 3;
 /** De quanto em quanto tempo o estado acorda sozinho: o Git vira rastro depois de 20 min e o rastro apaga com a idade. */
@@ -207,6 +210,7 @@ function NaveAgindo({
   agora,
   carga,
   tamanho: tamanhoDado,
+  veu = 1,
 }: {
   acao: AcaoNaSecao;
   obra: { x: number; y: number };
@@ -218,6 +222,8 @@ function NaveAgindo({
   carga: { x: number; y: number } | null;
   /** tamanho da nave em unidades do corpo (a sede e as estações usam o da órbita); sem ele, proporcional ao planeta */
   tamanho?: number;
+  /** quanto do gesto (andaime, tinta, blocos) aparece: some aos poucos no zoom máximo, para não cobrir a arte */
+  veu?: number;
 }) {
   const cor = COR_DO_GESTO[acao.gesto];
   const tamanho = tamanhoDado ?? tamanhoNoPlaneta(acao, raio);
@@ -266,7 +272,9 @@ function NaveAgindo({
         {/* o gesto na obra, de perto */}
         {agindo && perto ? (
           <g transform={`translate(${alvoNaObra.x} ${alvoNaObra.y})`}>
-            <GestoNaObra gesto={acao.gesto} raio={raio} cor={cor} />
+            <g opacity={veu}>
+              <GestoNaObra gesto={acao.gesto} raio={raio} cor={cor} />
+            </g>
           </g>
         ) : null}
         {agindo && perto && acao.camada !== 'worker' && !acao.especialista ? (
@@ -457,6 +465,9 @@ export function AcaoNaSecao({
   if (!acoes.length) return null;
   // de perto: o planeta enchendo a tela (limiar do pouso); a sede e as estações nunca enchem, então bem antes
   const perto = raio * 2 * nivel.pxPorUnidade >= (corpo ? PERTO_NO_CORPO : POUSO_DE);
+  // no zoom máximo a luz, a tinta e o andaime (desenhados para a média distância) virariam um véu sobre a arte: de 3000 px
+  // de diâmetro em diante eles somem aos poucos, até 15%, e ficam as naves e as peças da fábrica
+  const veu = Math.max(0.15, Math.min(1, 1 - (raio * 2 * nivel.pxPorUnidade - VEU_DE) / (VEU_ATE - VEU_DE)));
   const agora = Date.now();
   const rastros = acoes.filter((a) => a.fase === 'rastro');
   const lugares = lugaresNaObra(acoes.filter((a) => a.fase !== 'rastro'), raio, posicoes, corpo ? 28 : undefined);
@@ -468,9 +479,13 @@ export function AcaoNaSecao({
   }
   return (
     <g className={estilos.acoes} pointerEvents="none" data-acoes={acoes.length}>
-      <RastrosNaSecao rastros={rastros} raio={raio} posicoes={posicoes} perto={perto} agora={agora} />
+      <g opacity={veu}>
+        <RastrosNaSecao rastros={rastros} raio={raio} posicoes={posicoes} perto={perto} agora={agora} />
+      </g>
       {[...obras.entries()].map(([k, o]) => (
-        <RespostaDoPlaneta key={`obra-${k}`} x={o.x} y={o.y} raio={raio} gesto={o.acao.gesto} fase={o.acao.fase} perto={perto} />
+        <g key={`obra-${k}`} opacity={veu}>
+          <RespostaDoPlaneta x={o.x} y={o.y} raio={raio} gesto={o.acao.gesto} fase={o.acao.fase} perto={perto} />
+        </g>
       ))}
       {lugares.map(({ acao, obra, lugar }) => {
         // a carga do worker vai até quem o comanda: o pai, se age na mesma obra; senão quem lidera a obra; senão o porto
@@ -478,7 +493,7 @@ export function AcaoNaSecao({
         const lider = lugares.find((o) => o.acao.secao === acao.secao && o.acao.camada !== 'worker' && o.acao.fase === 'agindo');
         const d = Math.hypot(obra.x, obra.y) || 1;
         const carga = acao.camada === 'worker' ? (doPai?.lugar ?? lider?.lugar ?? { x: (obra.x / d) * raio * 1.2 || 0, y: obra.x || obra.y ? (obra.y / d) * raio * 1.2 : -raio * 1.2 }) : null;
-        return <NaveAgindo key={acao.slug} acao={acao} obra={obra} lugar={lugar} raio={raio} perto={perto} agora={agora} carga={carga} tamanho={corpo ? tamanhoNoCorpo(acao) : undefined} />;
+        return <NaveAgindo key={acao.slug} acao={acao} obra={obra} lugar={lugar} raio={raio} perto={perto} agora={agora} carga={carga} tamanho={corpo ? tamanhoNoCorpo(acao) : undefined} veu={veu} />;
       })}
     </g>
   );

@@ -64,9 +64,9 @@
   "descricao": "Narrativa de gerente, worker, indústria e VM; agentes indo até a seção onde trabalham e indo embora no fim.",
   "execucao": {
    "id": "435f1231-b54c-535a-9f5d-f46ab870887b",
-   "resumo": "Ciclo real do Distilla no Admin do IOCUS na tela: chega, repensa, pinta, reconstrói e vai embora; 3 bugs achados e corrigidos (96513c35, 071069db, 5dba13a2). Falta só a imagem com as peças da fábrica.",
+   "resumo": "Peças da fábrica na órbita e na ação; item 3 conferido com execução real (998a5361): chega, repensa, pinta, reconstrói e vai embora; 412x sem borrar; agente aposentado volta (6f847563); véu no zoom máximo (ccb17b53).",
    "branch": "claude/gvi-agentes-em-acao-cf1bb7",
-   "versao": 7,
+   "versao": 8,
    "fim": false
   }
  },
@@ -78,13 +78,14 @@
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
   "sessao": "local_b8243590-82c6-4fe9-832c-c3c2ce24c31b",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "Peças 4K coesas por ladrilho com Wan 2.2 no Colab, Oficina GPT, Gemini, Grok e Antigravity; upscaling e alfa.",
   "execucao": {
    "id": "a6bd0aa1-d4c3-5977-bf09-0421ced84c0a",
-   "resumo": "4 seções prioritárias publicadas e conferidas em 1440; fila da Oficina reordenada (seções primeiro, 73 ladrilhos de prioridade 3 para o fim); paralelismo da Oficina pedido ao chat dela.",
+   "resumo": "Lote concluído: 74 peças no galaxia-lod (19 seções com o dado real, 7 aranhas, ações, camadas, catálogo ampliado), 14 peças de ação e camada no catálogo; 4 seções conferidas na tela em 1440 e 375.",
    "branch": "claude/gvi-fabrica-de-pecas-d8b06c",
-   "versao": 5
+   "versao": 6,
+   "fim": true
   }
  },
  {
@@ -112,12 +113,13 @@
   "projeto": "painel-a2a",
   "bot": "grok-task-giver",
   "superficie": "cli",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "scripts/pecas/fabrica.py na VPS: vista, ampliar, ladrilhos, detalhe img2img guiado, mescla, alfa, pirâmide do contrato e bucket galaxia-lod.",
   "execucao": {
-   "resumo": "Linha da fábrica na VPS: 93 peças, ESRGAN um por vez, vigias de erro e de seção publicada.",
+   "resumo": "Linha da fábrica concluída na VPS: 74 publicadas, 19 substituídas; vigias encerrados.",
    "branch": "claude/gvi-fabrica-de-pecas-d8b06c",
-   "versao": 3
+   "versao": 4,
+   "fim": true
   }
  },
  {
@@ -127,11 +129,12 @@
   "projeto": "painel-a2a",
   "bot": "grok-task-giver",
   "superficie": "cli",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "ChatGPT web da VPS (agente gpt da fila vps_pedidos): vistas gerais das estações e detalhe de cada ladrilho a partir do recorte da vista.",
   "execucao": {
-   "resumo": "Oficina GPT: 119 pedidos na fila (~1 imagem/min); seções, ações, camadas e aranhas na frente.",
-   "versao": 3
+   "resumo": "Oficina GPT: fila de 119 pedidos concluída com 3 abas em paralelo (~3,4 imagens/min).",
+   "versao": 4,
+   "fim": true
   }
  },
  {
