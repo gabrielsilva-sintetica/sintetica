@@ -70,7 +70,7 @@ import { JanelaDaTeia } from '../../../components/spider/JanelaDaTeia';
 import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
 import { useCasosDoSpider } from '../../spider/aranhas/useCasosDoSpider';
 import { tripulacao, type AranhaDoCaso } from '../../spider/aranhas/casos';
-import { AranhasDaGalaxia, cartaoDaEstacaoDoSpider, type DestinoDaAranha } from './AranhasDaGalaxia';
+import { AranhasDaGalaxia, cartaoDaEstacaoDoSpider, TAMANHO_DA_ARANHA, type DestinoDaAranha } from './AranhasDaGalaxia';
 import { viajar } from '../../../lib/viagem';
 
 /** As peças de planeta ocupam 84% do quadrado (scripts/pecas/fonte_quadrada.py): o desenho compensa. */
@@ -462,7 +462,7 @@ function PlanetaDoProjeto({
   const luasNaOrbita = useMemo(() => semOsQueAgem(p.luas, new Set(acoes.map((a) => a.slug))), [p.luas, acoes]);
   const acaoNoChao = p.forma === 'planeta' && opacidadeDaSuperficie(p.tamanho * nivel.pxPorUnidade) >= 1;
   const acaoDoPlaneta = acoes.length ? (
-    <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} corpo={p.forma === 'estacao'} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y }]))} />
+    <AcaoNaSecao acoes={acoes} raio={(p.tamanho / 2) * 0.97} corpo={p.forma === 'estacao'} posicoes={new Map((p.secoes ?? []).map((b) => [b.s.slug, { x: b.x, y: b.y, tamanho: b.tamanho }]))} />
   ) : null;
 
   return (
@@ -1126,7 +1126,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       const visto = (d: DestinoDaAranha): DestinoDaAranha => ({ ...d, r: d.r * BORDA_DA_PECA });
       const naSecao = (p: Planeta, secao: string | null) => {
         const b = secao ? (p.secoes ?? []).find((x) => x.s.slug === secao || x.s.slug.endsWith(`/${secao}`)) : undefined;
-        return b ? { x: p.x + b.x, y: p.y + b.y, r: Math.max(8, b.tamanho / 2), nome: `${p.nome} · ${b.s.nome}` } : visto({ x: p.x, y: p.y, r: p.tamanho / 2, nome: p.nome });
+        return b ? { x: p.x + b.x, y: p.y + b.y, r: Math.max(8, b.tamanho / 2), nome: `${p.nome} · ${b.s.nome}`, escala: Math.min(1, (b.tamanho * 0.16) / TAMANHO_DA_ARANHA) } : visto({ x: p.x, y: p.y, r: p.tamanho / 2, nome: p.nome });
       };
       const alvo = a.alvo;
       if (alvo.tipo === 'agente') {

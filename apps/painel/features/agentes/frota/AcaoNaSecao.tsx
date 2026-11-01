@@ -19,8 +19,8 @@ import { useCliqueQueAbreASecao } from './EstacoesDoPlaneta';
 import { NivelDeDetalheContexto, PecaNoSvg } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 import type { Frota } from './frota-api';
-import type { Especialista, Planeta } from './galaxia';
-import { acoesDaFrota, DURACAO_DA_IDA, DURACAO_DA_PARTIDA, lugaresNaObra, pontoDaSecao, type AcaoNaSecao, type Gesto } from './acoes';
+import { hash, type Especialista, type Planeta } from './galaxia';
+import { acoesDaFrota, ancorasDaCidade, cidadeDaSecao, DURACAO_DA_IDA, DURACAO_DA_PARTIDA, lugaresNaObra, pontoDaSecao, raioDaObra, type AcaoNaSecao, type Gesto } from './acoes';
 import { acoesDoGit, RASTRO_MS, rastrosNaGalaxia, textoDaPassagem } from './rastros';
 import { POUSO_DE } from './SuperficieDoPlaneta';
 import estilos from './acoes.module.css';
@@ -51,7 +51,9 @@ function NaveEmNiveis({ corpo, x, y, largura, parada, className }: { corpo: stri
 }
 
 /** A nave de cada um (a da fábrica e a reserva do catálogo): Distilla pela nave do gesto; gerente, worker e pessoa. */
-function naveDe(ac: Pick<AcaoNaSecao, 'especialista' | 'camada' | 'gesto' | 'industria' | 'vm'>): { corpo: string; reserva: IdDaPeca } {
+function naveDe(ac: Pick<AcaoNaSecao, 'especialista' | 'camada' | 'gesto' | 'industria' | 'vm' | 'estacionada'>): { corpo: string; reserva: IdDaPeca } {
+  // o bot de tarefa estacionado é a estação dele (a mesma peça que tinha em órbita)
+  if (ac.estacionada) return { corpo: 'estacao', reserva: 'estacao' as IdDaPeca };
   if (ac.especialista === 'distilla') return { corpo: ac.gesto === 'pintar' ? 'nave-distilla-pintar' : 'nave-distilla-reconstruir', reserva: 'nave' as IdDaPeca };
   if (ac.camada === 'worker') return { corpo: 'nave-worker', reserva: 'worker' as IdDaPeca };
   if (ac.camada === 'agente') return { corpo: 'satelite', reserva: 'satelite' as IdDaPeca };
@@ -101,6 +103,38 @@ export function useAcoesDaFrota(frota: Frota | null): Map<string, AcaoNaSecao> {
 const tempo = (ms: number) => `${Math.round(ms)}ms`;
 /** Atraso negativo: a animação continua de onde estaria, mesmo que o componente monte no meio dela. */
 const atrasoDe = (desde: number, agora: number) => tempo(-Math.max(0, agora - desde));
+
+/**
+ * A doca da cidade: a clareira de pouso (âncora de pouso, onde a estação do bot fica) e o portão por onde os workers
+ * entram (âncora do portão), em vetor, nas posições que o brief da cidade pede à máquina viva. Sob a nave; o traço é fixo
+ * na tela (não engorda no zoom).
+ */
+function DocaDaCidade({ r, portao, cor, ligada }: { r: number; portao: { x: number; y: number }; cor: string; ligada: boolean }) {
+  const marca = (g: number) => {
+    const a = (g * Math.PI) / 180;
+    return <line key={g} x1={Math.cos(a) * r * 0.82} y1={Math.sin(a) * r * 0.82} x2={Math.cos(a) * r * 1.08} y2={Math.sin(a) * r * 1.08} stroke={cor} strokeWidth={2} vectorEffect="non-scaling-stroke" />;
+  };
+  const p = r * 0.34;
+  return (
+    <g data-doca="" opacity={ligada ? 1 : 0.55}>
+      <circle r={r * 1.18} fill="rgba(8, 6, 20, 0.55)" />
+      <circle r={r} fill="none" stroke={cor} strokeWidth={1.4} vectorEffect="non-scaling-stroke" strokeDasharray="6 5" />
+      {[0, 90, 180, 270].map(marca)}
+      <g transform={`translate(${portao.x} ${portao.y})`} data-portao="">
+        <circle r={p * 1.5} fill="rgba(8, 6, 20, 0.55)" />
+        <rect x={-p * 1.05} y={-p * 0.28} width={p * 0.5} height={p * 0.56} fill="rgba(196, 181, 253, 0.55)" stroke={cor} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <rect x={p * 0.55} y={-p * 0.28} width={p * 0.5} height={p * 0.56} fill="rgba(196, 181, 253, 0.55)" stroke={cor} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+        <path d={`M ${-p * 0.8} ${-p * 0.28} Q 0 ${-p * 1.4} ${p * 0.8} ${-p * 0.28}`} fill="none" stroke={cor} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
+        {ligada ? <circle r={p * 0.14} fill={cor} className={estilos.luz} /> : null}
+      </g>
+    </g>
+  );
+}
+
+/** O tamanho do bot estacionado e de quem faz vai-e-volta dele, pela cidade onde moram (nunca maiores que a cidade). */
+const limitar = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const tamanhoDoBotNaCidade = (cidade: number, raio: number) => limitar(cidade * 0.32, raio * 0.04, raio * 0.16);
+const tamanhoDoWorkerNaCidade = (cidade: number, raio: number) => limitar(cidade * 0.1, raio * 0.012, raio * 0.06);
 
 /** A resposta do planeta na seção: luz e anel de obra na cor do gesto. */
 function RespostaDoPlaneta({ x, y, raio, gesto, fase, perto }: { x: number; y: number; raio: number; gesto: Gesto; fase: AcaoNaSecao['fase']; perto: boolean }) {
@@ -196,6 +230,10 @@ function NaveAgindo({
   carga,
   tamanho: tamanhoDado,
   veu = 1,
+  cidade,
+  portao = null,
+  disco = false,
+  refObra,
 }: {
   acao: AcaoNaSecao;
   obra: { x: number; y: number };
@@ -209,6 +247,14 @@ function NaveAgindo({
   tamanho?: number;
   /** quanto do gesto (andaime, tinta, blocos) aparece: some aos poucos no zoom máximo, para não cobrir a arte */
   veu?: number;
+  /** a cidade onde a ação acontece (centro e diâmetro): a doca do bot estacionado e o vai-e-volta dos workers dele */
+  cidade?: { x: number; y: number; tamanho: number };
+  /** worker de bot estacionado: o portão da cidade, até onde ele vai e volta da doca */
+  portao?: { x: number; y: number } | null;
+  /** disco escuro sob a nave (sede e estações: a arte cheia por baixo) */
+  disco?: boolean;
+  /** o raio de referência dos efeitos da obra (raioDaObra): o gesto nunca passa da cidade; sem ele, o raio do planeta */
+  refObra?: number;
 }) {
   const cor = COR_DO_GESTO[acao.gesto];
   const tamanho = tamanhoDado ?? tamanhoNoPlaneta(acao, raio);
@@ -230,7 +276,13 @@ function NaveAgindo({
     (acao.especialista && ESTACAO_DO_ESPECIALISTA[acao.especialista]) ||
     ((acao.camada === 'worker' ? 'worker' : acao.camada === 'fabrica' ? (acao.industria ?? 'estaleiro') : acao.camada === 'agente' ? 'satelite' : 'cruzador') as IdDaPeca);
   const agindo = acao.fase === 'agindo';
+  const estacionada = !!acao.estacionada;
+  // o bot estacionado só trabalha (gesto e feixe) quando está ocupado; ligado e parado, descansa na doca
+  const trabalha = agindo && (!estacionada || !!acao.trabalhando);
   const alvoNaObra = { x: obra.x - lugar.x, y: obra.y - lugar.y };
+  // worker de bot estacionado: vai da doca ao portão e volta, levando e trazendo carga
+  const vaivem = portao && acao.camada === 'worker' && agindo ? { dx: portao.x - lugar.x, dy: portao.y - lugar.y, inicio: `-${(hash(acao.slug) % 60) / 10}s` } : null;
+  const ligada = acao.ligada !== false;
   // o chat que commita direto (rastro do Git) não está na frota: o cartão vem montado da passagem
   const cartao = useEventosDoCartao(
     `acao:${acao.slug}`,
@@ -246,23 +298,25 @@ function NaveAgindo({
       data-fase={acao.fase}
       data-gesto={acao.gesto}
       data-camada={acao.camada}
+      data-estacionada={estacionada ? '' : undefined}
       tabIndex={0}
       aria-label={acao.passagem && acao.fase !== 'partindo' ? textoDaPassagem(acao.passagem, agora) : `${acao.nome}: ${acao.fase === 'partindo' ? 'terminou e está indo embora' : `${VERBO[acao.gesto]}${acao.secao ? ` em ${acao.secao}` : ''}`}`}
       {...cartao}
       onClick={abrirASecao}
     >
+      {estacionada && cidade ? <DocaDaCidade r={ancorasDaCidade(cidade).pouso.r} portao={{ x: ancorasDaCidade(cidade).portao.x - lugar.x, y: ancorasDaCidade(cidade).portao.y - lugar.y }} cor={cor} ligada={ligada} /> : null}
       {/* a trilha da órbita até a obra, enquanto vai */}
       {acao.fase === 'indo' ? <line x1={porto.x - lugar.x} y1={porto.y - lugar.y} x2={0} y2={0} stroke={cor} strokeWidth={1.2} vectorEffect="non-scaling-stroke" className={estilos.trilha} /> : null}
       <g className={classeDaFase} style={estiloDaFase}>
         {/* o gesto na obra, de perto */}
-        {agindo && perto ? (
+        {trabalha && perto ? (
           <g transform={`translate(${alvoNaObra.x} ${alvoNaObra.y})`}>
             <g opacity={veu}>
-              <GestoNaObra gesto={acao.gesto} raio={raio} cor={cor} />
+              <GestoNaObra gesto={acao.gesto} raio={refObra ?? raio} cor={cor} />
             </g>
           </g>
         ) : null}
-        {agindo && perto && acao.camada !== 'worker' && !acao.especialista ? (
+        {trabalha && perto && acao.camada !== 'worker' && !acao.especialista ? (
           <Feixe de={{ x: 0, y: tamanho * 0.3 }} ate={alvoNaObra} cor={cor} largura={raio * 0.008} />
         ) : null}
         {/* indústria pousada: sombra no chão e pernas; o guindaste do estaleiro gira, a fundição solta faíscas */}
@@ -281,21 +335,44 @@ function NaveAgindo({
           )
         ) : null}
         {/* worker: vai e volta entre a obra e quem o comanda, com a carga */}
-        {acao.camada === 'worker' && agindo && carga ? (
+        {acao.camada === 'worker' && agindo && carga && !vaivem ? (
           <g className={estilos.carga}>
             <animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" path={`M 0 0 L ${carga.x - lugar.x} ${carga.y - lugar.y}`} />
             {perto ? <PecaNoSvg id={'carga' as IdDaPeca} x={-tamanho * 0.45} y={-tamanho * 0.45} largura={tamanho * 0.9} parada /> : <circle r={tamanho * 0.25} fill={cor} />}
           </g>
         ) : null}
-        <g className={estilos.focavel}>
+        <g className={estilos.focavel} opacity={ligada ? 1 : 0.55}>
           {/* na sede e nas estações (arte cheia por baixo), um disco escuro com o anel do gesto separa a nave do fundo */}
-          {tamanhoDado ? <circle r={tamanho * 0.6} fill="rgba(6, 4, 16, 0.62)" stroke={cor} strokeWidth={1.6} vectorEffect="non-scaling-stroke" /> : null}
+          {disco ? <circle r={tamanho * 0.6} fill="rgba(6, 4, 16, 0.62)" stroke={cor} strokeWidth={1.6} vectorEffect="non-scaling-stroke" /> : null}
           {acao.especialista && ESTACAO_DO_ESPECIALISTA[acao.especialista] ? (
             <PecaNoSvg id={peca} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={!agindo} />
+          ) : vaivem ? (
+            <g data-vaivem="">
+              {/* da doca ao portão e de volta: parada no portão (deixa a carga) e na doca (pega a próxima) */}
+              <animateMotion dur="7s" begin={vaivem.inicio} repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0;0" keyTimes="0;0.4;0.55;0.95;1" path={`M 0 0 L ${vaivem.dx} ${vaivem.dy}`} />
+              <NaveEmNiveis corpo={naveDe(acao).corpo} reserva={peca} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={!agindo} />
+              <g transform={`translate(0 ${-tamanho * 0.62})`}>
+                <animate attributeName="opacity" dur="7s" begin={vaivem.inicio} repeatCount="indefinite" values="1;1;0;0;1;1;0;0" keyTimes="0;0.38;0.42;0.58;0.62;0.93;0.97;1" />
+                <PecaNoSvg id={'carga' as IdDaPeca} x={-tamanho * 0.3} y={-tamanho * 0.3} largura={tamanho * 0.6} parada />
+              </g>
+            </g>
           ) : (
             <NaveEmNiveis corpo={naveDe(acao).corpo} reserva={peca} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={!agindo} />
           )}
         </g>
+        {/* o que o bot hospeda e não está agindo descansa em volta da doca, pequeno */}
+        {estacionada && acao.hospedados?.length
+          ? acao.hospedados.map((h, i, todos) => {
+              const a = ((-90 + (360 / todos.length) * i) * Math.PI) / 180;
+              const rr = tamanho * 0.8;
+              const t = tamanho * 0.3;
+              return (
+                <g key={h.slug} data-hospedado={h.slug} opacity={ligada ? 1 : 0.55}>
+                  <PecaNoSvg id={h.peca as IdDaPeca} x={Math.cos(a) * rr - t / 2} y={Math.sin(a) * rr - t / 2} largura={t} className={estilos.sprite} parada />
+                </g>
+              );
+            })
+          : null}
         {/* as naves do especialista giram em volta da obra, cada uma com o feixe dela */}
         {acao.especialista && agindo ? (
           <g transform={`translate(${alvoNaObra.x} ${alvoNaObra.y})`}>
@@ -436,7 +513,7 @@ export function AcaoNaSecao({
 }: {
   acoes: AcaoNaSecao[];
   raio: number;
-  posicoes?: ReadonlyMap<string, { x: number; y: number }>;
+  posicoes?: ReadonlyMap<string, { x: number; y: number; tamanho?: number }>;
   /** sede ou estação (sem chão): as naves ficam no tamanho da órbita e a obra se abre em volta delas */
   corpo?: boolean;
 }) {
@@ -453,6 +530,7 @@ export function AcaoNaSecao({
   // uma resposta por obra (seção), no gesto de quem age nela: o primeiro da ordem manda (especialista e gerente antes)
   const obras = new Map<string, { x: number; y: number; acao: AcaoNaSecao }>();
   for (const l of lugares) {
+    if (l.acao.estacionada && !l.acao.trabalhando) continue; // bot parado na doca: a cidade não acende
     const k = l.acao.secao ?? '';
     if (!obras.has(k)) obras.set(k, { ...l.obra, acao: l.acao });
   }
@@ -463,7 +541,7 @@ export function AcaoNaSecao({
       </g>
       {[...obras.entries()].map(([k, o]) => (
         <g key={`obra-${k}`} opacity={veu}>
-          <RespostaDoPlaneta x={o.x} y={o.y} raio={raio} gesto={o.acao.gesto} fase={o.acao.fase} perto={perto} />
+          <RespostaDoPlaneta x={o.x} y={o.y} raio={raioDaObra(o.acao.secao, raio, posicoes)} gesto={o.acao.gesto} fase={o.acao.fase} perto={perto} />
         </g>
       ))}
       {lugares.map(({ acao, obra, lugar }) => {
@@ -472,7 +550,28 @@ export function AcaoNaSecao({
         const lider = lugares.find((o) => o.acao.secao === acao.secao && o.acao.camada !== 'worker' && o.acao.fase === 'agindo');
         const d = Math.hypot(obra.x, obra.y) || 1;
         const carga = acao.camada === 'worker' ? (doPai?.lugar ?? lider?.lugar ?? { x: (obra.x / d) * raio * 1.2 || 0, y: obra.x || obra.y ? (obra.y / d) * raio * 1.2 : -raio * 1.2 }) : null;
-        return <NaveAgindo key={acao.slug} acao={acao} obra={obra} lugar={lugar} raio={raio} perto={perto} agora={agora} carga={carga} tamanho={corpo ? tamanhoNoCorpo(acao) : undefined} veu={veu} />;
+        // a cidade onde a ação acontece: o bot estacionado desenha a doca nela; o worker dele faz vai-e-volta até o portão
+        const cidade = cidadeDaSecao(acao.secao, raio, posicoes);
+        const doBot = acao.camada === 'worker' && !!acao.pai && lugares.some((o) => o.acao.slug === acao.pai && o.acao.estacionada);
+        const naCidade = acao.estacionada ? tamanhoDoBotNaCidade(cidade.tamanho, raio) : doBot ? tamanhoDoWorkerNaCidade(cidade.tamanho, raio) : undefined;
+        return (
+          <NaveAgindo
+            key={acao.slug}
+            acao={acao}
+            obra={obra}
+            lugar={lugar}
+            raio={raio}
+            perto={perto}
+            agora={agora}
+            carga={carga}
+            tamanho={corpo ? tamanhoNoCorpo(acao) : naCidade}
+            veu={veu}
+            cidade={acao.estacionada ? cidade : undefined}
+            portao={doBot ? ancorasDaCidade(cidade).portao : null}
+            disco={corpo}
+            refObra={corpo ? undefined : raioDaObra(acao.secao, raio, posicoes)}
+          />
+        );
       })}
     </g>
   );
