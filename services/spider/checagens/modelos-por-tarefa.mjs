@@ -1,6 +1,7 @@
 // Orientação `modelos-por-tarefa` (Gabriel, 31/10): "leitura de dados e informações ... sempre Haiku, depois Sonnet para 90%
 // das tarefas de execução e Opus apenas naquilo que realmente requer dificuldade". Lê `painel.uso_por_modelo` (24 h) e aponta
-// Opus no chat do Vega (o chat é Sonnet desde 30/10), Opus lendo dados e o Opus pesando demais no gasto do dia.
+// o chat do Vega fora do Haiku (pedido de 01/11: Haiku no dia a dia, esforço mínimo), Opus no chat, Opus lendo dados e o
+// Opus pesando demais no gasto do dia.
 // Só informa; nenhuma trava (R10, R13). Critério desta checagem (ajustável): Opus acima de 50% do gasto do dia.
 export const nome = 'modelos-por-tarefa';
 
@@ -8,9 +9,14 @@ export const nome = 'modelos-por-tarefa';
 export function avaliar(u) {
   if (!u) return [];
   const achados = [];
+  if (Number(u.nao_haiku_no_chat ?? 0) > 0) {
+    achados.push({ gravidade: 'aviso', alvo: 'chat_fora_do_haiku', conserto: 'nenhum',
+      detalhe: `${u.nao_haiku_no_chat} chamada(s) do chat do Vega fora do Haiku nas últimas ${u.horas ?? 24} h: desde 01/11 o chat é Haiku em esforço mínimo (pedido do Gabriel)`,
+      causa: 'deploy antigo ainda no ar (Fly ou VPS) ou camada trocada', correcao: 'conferir LAYERS.manager em services/agente/src/camadas.ts e o deploy do Fly e da VPS' });
+  }
   if (Number(u.opus_no_chat ?? 0) > 0) {
     achados.push({ gravidade: 'aviso', alvo: 'opus_no_chat', conserto: 'nenhum',
-      detalhe: `${u.opus_no_chat} chamada(s) do chat do Vega em Opus nas últimas ${u.horas ?? 24} h: o chat é Sonnet; Opus só pelo estrategista`,
+      detalhe: `${u.opus_no_chat} chamada(s) do chat do Vega em Opus nas últimas ${u.horas ?? 24} h: o chat é Haiku; Opus só pelo estrategista`,
       causa: 'modelo do chat trocado por configuração ou deploy antigo', correcao: 'conferir LAYERS.manager em services/agente/src/camadas.ts e o deploy do Fly e da VPS' });
   }
   if (Number(u.opus_lendo ?? 0) > 0) {

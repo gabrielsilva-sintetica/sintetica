@@ -1365,6 +1365,10 @@ Todo projeto novo vira planeta sozinho (dado real da frota). O que o VEGA Retro 
 - Peça do GPT em resolução cheia: 1 a 3 min por chat (vários em paralelo); loop do Grok: 1 a 2 min por aba.
 - Remodelagem de um Admin inteiro (50 rotas) pela frota da VPS: ~2 h (base 25 min, telas em paralelo ~50 min, integração ~45 min).
 
+### 7.x A obra de front-end aparece na galáxia do painel (31/10; memória `2026-10-31--claude-code--gvi-agentes-visiveis.md`)
+- Commit de chat do Claude Code que mexe em tela (tsx, jsx, css, svg, imagem) numa seção de front-end vira passagem da **Distilla** na seção (`scripts/galaxia/rastros_das_secoes.py`); a nave age enquanto o chat commita (20 min) e depois fica o rastro com as telas tocadas (rota pelo caminho do arquivo).
+- Para a tela contar bem: commits pequenos com assunto que diga a tela (`fix(admin/crm): ...`), branch por frente, e telas nas pastas do roteador (`app/.../page.tsx`).
+
 </arquivo>
 
 <arquivo caminho="agentes/distilla/CARTILHA.md">

@@ -90,7 +90,7 @@ export async function consertar(a, { cfg, rpc, run = rodar, agora = Date.now(), 
   // 2. o Claude Code aplica a correção (assinatura: `claude -p`, sem chave de API)
   const args = ['-p', montarPrompt(a), '--output-format', 'json', '--permission-mode', 'acceptEdits', '--no-session-persistence',
     '--allowedTools', 'Read,Edit,Write,Glob,Grep,Bash(node:*),Bash(npm:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*)',
-    ...(cfg.consertoModelo ? ['--model', cfg.consertoModelo] : [])];
+    ...(cfg.consertoModelo ? ['--model', cfg.consertoModelo] : []), ...(cfg.consertoEsforco ? ['--effort', cfg.consertoEsforco] : [])];
   const r = await run(cfg.claudeBin, args, { cwd: dir, timeoutMs: cfg.consertoMin * 60_000, env: { ...process.env, ANTHROPIC_API_KEY: '' } });
   const saida = lerSaidaClaude(r.saida);
   if (r.codigo !== 0 || !saida || saida.is_error) {

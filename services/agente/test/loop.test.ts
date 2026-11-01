@@ -26,15 +26,15 @@ describe("conversa simples", () => {
     const ev = await c.turno("Oi");
     assert.deepEqual(nomes(ev).filter((n, i, a) => a.indexOf(n) === i), ["layer", "text_delta", "usage", "done"]);
     assert.equal(achar(ev, "text_delta").map((e) => e.data.text).join(""), "Olá! Sou o agente do painel.");
-    assert.deepEqual(achar(ev, "layer")[0]?.data, { layer: "manager", model: "claude-sonnet-5-5", effort: "high", delegated: false });
+    assert.deepEqual(achar(ev, "layer")[0]?.data, { layer: "manager", model: "claude-haiku-5-5", effort: "low", delegated: false });
     const done = achar(ev, "done")[0]!.data;
     assert.equal(done.stop_reason, "end_turn");
     assert.equal(done.tool_rounds, 0);
 
     const p = c.claude.streams[0]!.params;
-    assert.equal(p.model, "claude-sonnet-5-5");
+    assert.equal(p.model, "claude-haiku-5-5");
     assert.ok(Array.isArray(p.system) && p.system.length === 2 && p.system.every((b) => b.cache_control?.type === "ephemeral"));
-    assert.deepEqual(p.output_config, { effort: "high" });
+    assert.deepEqual(p.output_config, { effort: "low" });
     // As ferramentas do servidor estão sempre na lista (o prefixo do cache não muda com as opções); as opções vão em texto.
     assert.deepEqual(p.tools!.slice(-4).map((t) => (t as { type?: string }).type), ["code_execution_20260521", "web_search_20250305", "web_fetch_20250910", "tool_search_tool_regex_20251119"]);
     assert.match((p.messages[0]!.content as { text: string }[]).at(-1)!.text, /<opcoes_da_mensagem web="desligada"/);
@@ -46,17 +46,17 @@ describe("conversa simples", () => {
     assert.ok(m0[0]!.text.includes('hora_utc="2026-10-28T14:00:00.000Z"') && m0[0]!.text.includes("<mensagem_do_usuario>\nOi\n"));
   });
 
-  it("modo plan fica em high (o Sonnet já conversa em alto)", async () => {
+  it("modo plan também em esforço mínimo (o difícil vai ao estrategista)", async () => {
     const c = await cenario(() => ({ content: [texto("Plano.")] }));
     await c.turno("Planeje", { mode: "plan" });
-    assert.deepEqual(c.claude.streams[0]!.params.output_config, { effort: "high" });
+    assert.deepEqual(c.claude.streams[0]!.params.output_config, { effort: "low" });
   });
 
   it("registra o uso na painel-api (uma linha por chamada) e emite o custo", async () => {
     const c = await cenario(() => ({ content: [texto("ok")], usage: { input_tokens: 1000, output_tokens: 100 } }));
     const ev = await c.turno("Oi");
     const u = achar(ev, "usage")[0]!.data;
-    assert.equal(u.cost_usd, 0.003); // Sonnet 5.5: 1000*2 + 100*10 = 3000 -> US$ 0,003
+    assert.equal(u.cost_usd, 0.00015); // Haiku 5.5: 1000*0,1 + 100*0,5 = 150 -> US$ 0,00015
     assert.equal(u.ceiling_usd, 1);
     assert.equal(c.painel.estado.usos.length, 1);
     assert.equal((c.painel.estado.usos[0] as { purpose: string }).purpose, "chat");
@@ -275,7 +275,7 @@ describe("A4-4: texto lido por ferramenta é texto normal (sem varredura nem blo
 
 describe("A4-5: teto de custo", () => {
   it("interrompe a conversa com mensagem clara, sem nova chamada ao modelo", async () => {
-    const c = await cenario(() => ({ content: [texto("Resposta cara.")], usage: { output_tokens: 1000 } }), { costCeilingUsd: 0.01 });
+    const c = await cenario(() => ({ content: [texto("Resposta cara.")], usage: { output_tokens: 20_000 } }), { costCeilingUsd: 0.01 }); // Haiku: US$ 0,01
     const primeiro = await c.turno("Pergunta 1");
     assert.equal(achar(primeiro, "done")[0]!.data.stop_reason, "end_turn");
     assert.equal(achar(primeiro, "usage")[0]!.data.warn, "near_ceiling");
@@ -288,7 +288,7 @@ describe("A4-5: teto de custo", () => {
   });
 
   it("para no meio do turno, antes da próxima volta de ferramenta", async () => {
-    const c = await cenario((_p, i) => ({ content: [usarFerramenta(`tu_${i}`, "ver_contas", {})], usage: { output_tokens: 1000 } }), { costCeilingUsd: 0.01 });
+    const c = await cenario((_p, i) => ({ content: [usarFerramenta(`tu_${i}`, "ver_contas", {})], usage: { output_tokens: 30_000 } }), { costCeilingUsd: 0.01 });
     const ev = await c.turno("Consulte as contas");
     assert.equal(achar(ev, "error")[0]!.data.code, "cost_ceiling");
     assert.equal(c.claude.streams.length, 1);
@@ -305,7 +305,7 @@ describe("A4-5: teto de custo", () => {
   });
 
   it("aviso ao chegar perto do teto (80%)", async () => {
-    const c = await cenario(() => ({ content: [texto("x")], usage: { output_tokens: 80_000 } })); // Sonnet 5.5: US$ 0,80
+    const c = await cenario(() => ({ content: [texto("x")], usage: { output_tokens: 80_000 } }), { costCeilingUsd: 0.05 }); // Haiku 5.5: US$ 0,04 de 0,05
     const ev = await c.turno("Oi");
     assert.equal(achar(ev, "usage")[0]!.data.warn, "near_ceiling");
   });

@@ -79,3 +79,13 @@ Números e comparativo: `docs/integracoes/cursor.md` §7b, §7c, §7d.
 | Fallback final de `repo_pelo_cursor`: fila da VPS | publicado |
 | Workers da cursor-1 na VPS (`vps1-*`) e agentes do Grok Machine (`grok-vm-*`) | no ar; cofre `cursor-1` e `cursor-2` completados |
 | CLI: `a2a repo achar`, `a2a cursor ler|alterar|resumo` | testado (24 s), 82/82 testes |
+
+## 7. Rodada 6 (01/11): modelos por tarefa, pedido do Gabriel
+| O quê | Estado |
+|---|---|
+| Vega (manager), scout e worker no Haiku em esforço mínimo; estrategista e Distilla no Opus em esforço mínimo (`camadas.ts`, `papeis.ts`) | publicado |
+| BASE 283 mil → 186 mil caracteres (19 documentos de referência sob demanda); núcleo de ferramentas 68 → 20; prompt do Vega 166 mil → 98.352 tokens | publicado |
+| Executor da VPS: Edwin e plano no Haiku, leitura Haiku, Distilla Opus, Spider e código Sonnet; `--effort low` em todos | no repositório; VPS reinicia ao puxar |
+| Conserto do Spider: Sonnet em esforço mínimo (antes caía no Opus) | no repositório; VPS reinicia ao puxar |
+| `painel.uso_por_modelo` com `nao_haiku_no_chat` (migration 20261101000000) + checagem `modelos-por-tarefa` | aplicada |
+| Orientação `modelos-por-tarefa` atualizada com a frase de 01/11 | feito |
