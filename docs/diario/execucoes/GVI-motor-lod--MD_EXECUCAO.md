@@ -61,3 +61,21 @@ Zoom total sem perda de definição em toda a galáxia (Gabriel, 31/10), com est
 - **Motor:** o aviso de "ladrilho chegou" e o da câmera usam `noProximoQuadro` (rAF com reserva no relógio) e o `img.decode()` tem prazo de 250 ms. Com a aba ou o painel escondidos, o decode não terminava, os 6 pedidos ficavam presos e nenhum ladrilho entrava na tela.
 - **Conferido** (Chrome headless pelo Playwright, `next dev` local, dados reais): 1440 e 375. IOCUS com foco do ×6,6 ao ×385 sempre no centro. Seção Site pelo "Ir até aqui" no centro da área livre (acima da gaveta no 375) e no máximo com 1335 px no nível 2 (16 ladrilhos). Estação Vega parada em ~1536 px, nível 1. Typecheck limpo e 720 testes na VPS.
 - **Ainda segura o zoom antes do fim:** corpos com peça antiga na vista, como a estação Vega (1024 px) e a estação da Distilla agindo no IOCUS. A nave perto da estação Vega para em ×36 por causa dela. Andam sozinhos quando a fábrica publicar as versões 4K.
+
+## Rodada 3 (31/10, noite): conferir o limite com as peças 4K da fábrica
+Método do Prompt-Lens aplicado à conferência: um corpo por vez, medir na tela, ver a imagem, anotar, só então o próximo.
+
+- **Bucket** (`indice.json`, lido nesta rodada): a fábrica publicou as versões `f`/`g` com pirâmide até o nível 3 (4096 px) de todas as estações, naves, sede, worker, satélite, cruzador, fundição, estaleiro, porto, planetas, superfícies do IOCUS e do K2CON, 19 seções, aranhas e peças de ação. Ficaram na versão `a`: **sol (nível 1, a peça tem 720 px)**, `servico-*` (nível 0, 384 px; não aparecem mais como corpo na galáxia, só as `estacao-servico-*`), `parte-*`, `portal-de-salto`, `spider-hero*` (nível 1), astronauta, carga, cargueiro, edwin, asteroides (nível 0) e as superfícies 1, 2, Áurea, Fensor e Via Permuta (nível 2; não seguram a câmera, ficam com o relevo por cima).
+- **Medido na tela** (Chrome headless pelo Playwright, `next dev` local na porta 3193 com `PAINEL_API_URL` do Fly; roda do mouse sobre o corpo até ele parar de crescer):
+
+| corpo | 1440 (antes → agora) | 375 |
+|---|---|---|
+| estação Vega | ×46, nível 1 → **×149**, 6144 px, nível 3 | **×122**, 3072 px (6144 do aparelho), nível 3 |
+| sede | → **×140**, 6144 px, nível 3 | — |
+| planeta IOCUS | ×412 (já ia) | **×412**, superfície e Admin no nível 3 |
+| **sol** | **×18**, 1537 px, nível 1 | **×15**, nível 1 |
+
+- **O que ainda segura o zoom antes do fim: o sol.** Pedido à fábrica feito no código: `sol` entrou na lista `CATALOGO` do `scripts/pecas/fabrica_pedidos_gvi.py` (Real-ESRGAN x4 com o alfa original, como as 25 de antes). **Não rodado:** esta máquina não tem acesso SSH à VPS. Para entrar na fila, na VPS, depois do merge desta branch na main: `cd ~/fabrica-repo && git pull && python3 scripts/pecas/fabrica_pedidos_gvi.py` (só acrescenta o que falta). Quando publicar, o limite do sol anda sozinho, sem deploy.
+- **Nitidez no máximo:** a estação Vega em ×122 (375) mostra o acabamento do Real-ESRGAN: liso, sem pixel nem borrão de esticar, mas sem detalhe novo. Detalhe novo por ladrilho é o modo `gpt` da fábrica (o que as seções usaram).
+- **Achados de ambiente (fatos, não regras):** (1) o Chrome headless desta máquina caiu ("Target crashed") no zoom fundo quando ela tinha ~1,6 GB livres; com ~4 GB livres não caiu. O processo da página vai de ~700 MB a ~1,3 GB quando um corpo passa de ~4500 px na tela, e o mesmo pico aparece sem os filtros `drop-shadow` e com `overflow: hidden` no SVG (testado por CSS injetado): não é regra do painel, é a rasterização em software sem GPU. (2) o `git fetch` falha com o `GH_TOKEN` do ambiente (conta `aureacustodia`); funciona com `env -u GH_TOKEN`. (3) `node_modules` por link simbólico para o worktree `gvi-projetos-dos-planetas-69e02f` (raiz, `apps/painel`, `packages/ui`).
+- **Script da conferência** (fica fora do Git, no scratchpad da sessão): `zoom.cjs <largura> <altura> <corpo,...>` com `DPR`, `RODA`, `LOG`, `CSS`, `SEMFILTRO`; mantém o ponteiro dentro do palco (com o ponteiro fora, a roda rola a página e o corpo "para" sem ser o limite: foi o que pareceu na primeira medida em 375).

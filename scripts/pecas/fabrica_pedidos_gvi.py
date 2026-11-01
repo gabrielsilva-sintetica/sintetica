@@ -123,7 +123,9 @@ ARANHAS = [
 CATALOGO = ['estacao', 'estacao-de-batalha', 'nave', 'worker', 'satelite', 'cruzador', 'fundicao', 'estaleiro', 'estacao-veluna',
             'estacao-sintetica-site', 'porto-orbital', 'estacao-servico-supabase', 'estacao-servico-fly', 'estacao-servico-vercel',
             'estacao-servico-github', 'estacao-servico-googledrive', 'planeta-1', 'planeta-2', 'planeta-3', 'planeta-4', 'planeta-5',
-            'planeta-6', 'planeta-aurea-custodia', 'planeta-fensor', 'planeta-via-permuta']
+            'planeta-6', 'planeta-aurea-custodia', 'planeta-fensor', 'planeta-via-permuta',
+            # rodada 3 (31/10): o sol (720 px, pirâmide até o nível 1) segurava a câmera em ×18 no centro da galáxia
+            'sol']
 
 
 def main():
