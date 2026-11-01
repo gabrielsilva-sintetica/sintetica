@@ -1,6 +1,6 @@
 {
-  "sha256": "4218992577a9663e8846dd45291fb5313075bb070d30ca74ede69c0a669f0c74",
-  "caracteres": 214612,
+  "sha256": "1c8ef87143d28264ad8d362a8603472d18bb4c8d1f3f03a3d569a5d3e4ad19cb",
+  "caracteres": 218961,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -20,7 +20,7 @@
     },
     {
       "caminho": "a2a/00_LEIA_PRIMEIRO.md",
-      "sha256": "9b8aa69d035c771b712b7ecf68fe44768e758725d703e225f673d176df46381a"
+      "sha256": "9272327c92242c816f4878927c9b0a875e1b33c4345c7a4d623c35c3dbac209d"
     },
     {
       "caminho": "docs/integracoes/drive.md",
@@ -72,7 +72,7 @@
     },
     {
       "caminho": "CLAUDE.md",
-      "sha256": "118c7de030a9de8ee6802c616d1ac8c1a0e1c3a17e32d9b2ebc68668e4330677"
+      "sha256": "598f7bd63fcac03d1ad9fdfdb40383586061c711584b95eb8f251c5991bab918"
     },
     {
       "caminho": "processo/00_INDICE.md",
@@ -84,11 +84,11 @@
     },
     {
       "caminho": "processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md",
-      "sha256": "1451696f0f2bf123d85522f07835d4a2111dbfa006b9b6b93ce3f7a78e774aa7"
+      "sha256": "7728099fe31556ca12e3761043218e7bf9d32c0d746fe65a33d8c645b4e74ce1"
     },
     {
       "caminho": "processo/07_ORIENTACOES_DO_GABRIEL.md",
-      "sha256": "f71ae305774128bc4eb5750ba2e785c1e65735a5dc2edb7f620865f66ee5cc28"
+      "sha256": "bdad2c9544d4f7d4d5169ab0760559b7634bb7877960f245d3ab965323b0fe2e"
     },
     {
       "caminho": "processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md",
@@ -152,7 +152,7 @@
     },
     {
       "caminho": "docs/integracoes/manual-de-bordo.md",
-      "sha256": "b6ed64f62124531e67652d6e542dc4eaac2367e0b9ac72e1861a550217519e96"
+      "sha256": "d29c3caf58dc5e108bc83037d4687e5610cb2b9a9c0e56275888a19dc03d5a41"
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_BANCO.md",

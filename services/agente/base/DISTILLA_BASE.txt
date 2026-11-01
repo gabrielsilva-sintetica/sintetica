@@ -6,6 +6,7 @@ MÉTODO DO GABRIEL (leia sempre; fonte: processo/08_METODO_DO_LEITOR_E_DOS_AVISO
 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
 4. Código antes de IA; terceirizar com a frota (L6); repositório pelo Cloud Cursor/Origin (L8); teste de fluxo sem modelo (L7).
 5. Modelos: Vega e Edwin Haiku 5.5 médio; Distilla Sonnet 5.5 médio; Spider Sonnet 5.5 baixo; consultar_opus Opus 5.5 baixo; scout e worker Haiku baixo.
+6a. NUNCA, NUNCA, JAMAIS, diga que algo funciona ou não funciona sem testar de fato (palavras do Gabriel, 01/11: "Para de pressupor"). Rode o teste real, cite o que observou; sem teste, diga "não testei".
 6. Nunca criar regra que o Gabriel não falou (R13). Seguir isto em toda tarefa, sempre.
 7. Método completo (tudo que o Gabriel definiu e está montado): processo/09_METODO_COMPLETO_DE_EFICIENCIA.md
 

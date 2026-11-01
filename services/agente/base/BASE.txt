@@ -6,6 +6,7 @@ MÉTODO DO GABRIEL (leia sempre; fonte: processo/08_METODO_DO_LEITOR_E_DOS_AVISO
 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
 4. Código antes de IA; terceirizar com a frota (L6); repositório pelo Cloud Cursor/Origin (L8); teste de fluxo sem modelo (L7).
 5. Modelos: Vega e Edwin Haiku 5.5 médio; Distilla Sonnet 5.5 médio; Spider Sonnet 5.5 baixo; consultar_opus Opus 5.5 baixo; scout e worker Haiku baixo.
+6a. NUNCA, NUNCA, JAMAIS, diga que algo funciona ou não funciona sem testar de fato (palavras do Gabriel, 01/11: "Para de pressupor"). Rode o teste real, cite o que observou; sem teste, diga "não testei".
 6. Nunca criar regra que o Gabriel não falou (R13). Seguir isto em toda tarefa, sempre.
 7. Método completo (tudo que o Gabriel definiu e está montado): processo/09_METODO_COMPLETO_DE_EFICIENCIA.md
 
@@ -132,6 +133,14 @@ Descrição do painel (a vir do Gabriel) e conta Fly; contatos e status contratu
 <arquivo caminho="a2a/00_LEIA_PRIMEIRO.md">
 # A2A da Sintetica — o que vamos construir (leitura obrigatória)
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
+<!-- /aviso-do-metodo -->
+
 > Entendimento consolidado em 2026-10-27 a partir dos 6 documentos em `referencia/` e das respostas do Gabriel. **Prioridade declarada: o painel funcionando como estrutura A2A e, o quanto antes, transformado em agente.**
 
 ## 1. O conceito de "super otimização"
@@ -239,6 +248,14 @@ Chaves de API por serviço: o que cada uma é, o que custa e para que serve. Tex
 <arquivo caminho="CLAUDE.md">
 # Sintetica — instruções para agentes neste repositório
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
+<!-- /aviso-do-metodo -->
+
 Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle, contexto da empresa, método de trabalho. Dono: Gabriel Silva (sócio: Bruno Sabino).
 
 ## Leia nesta ordem (e só o que precisar)
@@ -249,7 +266,9 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 5. MD de execução da branch. **Só depois** logs, e por último o repositório.
 
 ## Regras que valem sempre (resumo; o texto completo está em `processo/`)
+- **Método do leitor (Gabriel, 01/11: "PRECISA REALMENTE SEGUIR ESSE MÉTODO").** A leitura pesada vai para o leitor (CLI do Cursor, workers de IA gratuitos no navegador, API do Gemini), que entrega ao agente o EXATO (arquivo, link, caminho, ferramentas, regras); o agente repassa a Diretores e Gerentes só o necessário. Texto e fonte: `processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md`. O aviso é espalhado por `node scripts/avisos/espalhar_aviso.mjs` (checagem: `--checar`).
 - **Conexões: leia `docs/ambiente/MAPA_DAS_CONEXOES.md` (ou `a2a conexoes mapa [slug]`) antes de falar com qualquer serviço (Supabase, Fly, VPS, Vercel, as duas contas da API do Claude, Cursor, Grok, Drive, Colab, Oficina GPT...).** Fonte única e viva: como falar, variáveis, rótulo do cofre, como checar e o que fazer se cair. Conexão nova entra lá no mesmo tópico; um teste falha se faltar (ordem do Gabriel, 01/11).
+- **NUNCA, NUNCA, JAMAIS, fale que algo funciona ou não funciona sem de fato testar. Para de pressupor (Gabriel, 01/11).** Antes de afirmar, rode o teste real (pedido, comando ou tela reais) e cite o que observou; sem teste, diga "não testei". Status do painel (offline, sinal antigo) é indício, não diagnóstico.
 - **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13).** Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar.
 - **Terceirize com a frota (L6, pedido do Gabriel, 30/10: "Tem que terceirizar tudo isso com as Grok Machines e etc uai, seja inteligente! Coloca isso como parte do método sempre").** Redigir, montar, pesquisar, resumir, transcrever e gerar peça vão para a frota (Task Giver → Diretor → Workers gratuitos) e o painel retoma por código; a conversa do Vega custa US$ 2 a 3 e fica para decidir e delegar. Modelo: Edwin e a proposta do CRM. Teste de fluxo com IA roda sem modelo (`processo/05`, L7).
 - **Pedido exato = pedido fechado.** Pergunta simples ou alvo já indicado: faça só isso (E1).
@@ -446,6 +465,7 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 | Segmentação, pedido exato, sem releitura, testes no chunk, MD de execução, branch de melhoria por último, commits em chunks, documento executivo, winget, sem reescrever para ler, ordem de leitura, sem subagentes | `02_EFFICIENCY_RULES.md` (E1 a E12) |
 | Commits só no fim, plano de branch não se commita, sem aprovação de plano, git status, Git primeiro no fechamento, branch não edita a raiz, logs para a main | `03_BRANCHES_E_COMMITS.md` (B1 a B6) |
 | Nunca criar regra que ele não falou | `01_REGRAS_DE_EXECUCAO.md` (R13) |
+| Nunca afirmar que algo funciona ou não funciona sem testar de fato; sem teste, dizer "não testei" (01/11) | `07_ORIENTACOES_DO_GABRIEL.md` (orientação `nunca-afirmar-sem-testar`) |
 | Repositório pelo Cloud Cursor e pelo Origin (31/10) | `05_METODO_DE_EFICIENCIA.md` (L8), `docs/integracoes/cursor.md` §7, orientação `repositorio-pelo-cloud-cursor` (`07`) |
 
 </arquivo>
@@ -454,13 +474,6 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 # Orientações do Gabriel (documento vivo)
 
 > Gerado do banco (`painel.orientacoes`, `a2a orientacao md`). Cada orientação traz as **palavras do Gabriel**, sem edição, e a origem; nenhuma é regra criada por agente (R13). O Spider soma o que ele fala, lembra os agentes em cada comando e audita se estão seguindo.
-
-## Gerente não faz requisição ao Vega
-- **Palavras do Gabriel:** «Não faz sentido um Gerente Claude gerar requisição no VEGA, isso vira referência cíclica infinita e não executa quase nada só de tanto bugar»
-- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
-- **Lembrete que vai em cada comando:** Gerente (Claude Code e os outros) não faz requisição ao Vega: vira referência cíclica infinita e não executa nada.
-- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider varre mensagens, comandos e eventos atrás de chamadas de Gerente ao Vega e pergunta ao Grok Machine uma vez por dia
-- **Pergunta de auditoria:** Algum Gerente (Claude Code, Antigravity, Codex, Cursor CLI) fez requisição ao Vega (chamada ao chat, /v1/chat, pedir algo ao Vega) nas últimas 24 h?
 
 ## Elementos de Worker: link de compartilhamento, baixar sem pedir e limpar depois
 - **Palavras do Gabriel:** «Toda hora eu falo pros chats dos gerentes baixando coisas dos workers usarem o método de download de compartilhamento, criando um link de compartilhamento e baixando na máquina sem me pedir permissão e depois de usar os elementos, excluir limpando minha máquina (ou a máquina sendo usada em questão), mas eles nunca seguem»
@@ -475,6 +488,13 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 - **Lembrete que vai em cada comando:** Todo prompt (Distilla, front-end, geração de elementos) segue o método do Prompt-Lens (continuidade/multi_agent_continuity/02_PROMPT_LENS.md).
 - **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider procura comandos de geração sem o fecho "o que evitar" do método e pergunta ao Grok Machine uma vez por dia
 - **Pergunta de auditoria:** Algum prompt de imagem, elemento ou front-end (Distilla incluído) foi enviado nas últimas 24 h sem seguir o método do Prompt-Lens (blocos, do geral ao particular, fecha com o que evitar)?
+
+## Gerente não faz requisição ao Vega
+- **Palavras do Gabriel:** «Não faz sentido um Gerente Claude gerar requisição no VEGA, isso vira referência cíclica infinita e não executa quase nada só de tanto bugar»
+- **Origem:** Gabriel, mensagem ao chat "Método de eficiência: código antes de IA, e o Spider", 2026-10-31
+- **Lembrete que vai em cada comando:** Gerente (Claude Code e os outros) não faz requisição ao Vega: vira referência cíclica infinita e não executa nada.
+- **Como o Spider ajuda a evitar:** o lembrete segue em todo comando; o Spider varre mensagens, comandos e eventos atrás de chamadas de Gerente ao Vega e pergunta ao Grok Machine uma vez por dia
+- **Pergunta de auditoria:** Algum Gerente (Claude Code, Antigravity, Codex, Cursor CLI) fez requisição ao Vega (chamada ao chat, /v1/chat, pedir algo ao Vega) nas últimas 24 h?
 
 ## Só pedir ao Gabriel o que realmente não dá para fazer sozinho
 - **Palavras do Gabriel:** «Se um serviço simplesmente precisa de confirmação minha pra login ou algo do tipo, ou envio no terminal , etc etc, e REALMENTE o agente em questão não consegue fazer, é só me avisar pra eu fazer, não tem porque não entregar e falar que acabou a tarefa com aquilo faltante! E tem que pensar se REALMENTE não tem como executar sozinho»
@@ -502,9 +522,18 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 - **Como o Spider ajuda a evitar:** camadas do agente e executor da VPS com esses modelos e esforços; o Spider soma o gasto por modelo (checagem modelos-por-tarefa: chat fora do Haiku, Opus lendo, Opus pesando no dia)
 - **Pergunta de auditoria:** Algum agente usou modelo acima do combinado nas últimas 24 h (Sonnet ou Opus no dia a dia, Opus no Distilla) ou esforço acima do mínimo fora do Distilla?
 
+## Cursor: sempre pela CLI, nunca pela API
+- **Palavras do Gabriel:** «E a porra do Cloud Agent da Cursor NÃO PRECISA DE PORRA DE API, É PRA USAR A DESGRAÇA DA CLI PELO AMOR DE DEUS PARA DE TENTAR USAR A API JÁ FALEI MIL VEZES (01/11) · SALVA NAS REGRAS PARA NUNCA MAIS TENTAR USAR A API DO CURSOR»
+- **Origem:** Gabriel, chat de auditoria do Cursor (ctl-cursor-cli-garantia), 2026-11-01
+- **Lembrete que vai em cada comando:** Cursor = CLI agent (executor-vps, motor cursor, tipos cursor-leitura/plano/codigo) ou follow-up em agente existente. Nunca criar Cloud Agent pela API (POST /v1/agents), nunca testar pela API.
+- **Pergunta de auditoria:** Algum agente tentou criar Cloud Agent do Cursor pela API em vez de usar a CLI?
 
----
-Atualizar: `a2a orientacao md --saida processo/07_ORIENTACOES_DO_GABRIEL.md`. Cadastrar orientação nova: `a2a orientacao gravar` (exige a frase dele e a origem). O Spider soma o que o Gabriel fala (`painel.orientacao_candidatas` na revisão diária), acrescenta os lembretes em todo comando para os agentes, varre mensagens, comandos, resultados e eventos atrás de desvios e pergunta ao Grok Machine uma vez por dia. Detalhe: `docs/integracoes/spider.md` §12.
+## Nunca afirmar que funciona ou não funciona sem testar
+- **Palavras do Gabriel:** «NUNCA, NUNCA, JAMAIS, fale que algo funciona ou não funciona sem de fato testar. Para de pressupor.»
+- **Origem:** Gabriel, chat de retomada (conta anterior), 2026-11-01; um agente afirmou que os ouvintes do Grok dependiam de login e de variáveis do Supabase sem ter testado nas máquinas do Grok
+- **Lembrete que vai em cada comando:** Antes de dizer que algo funciona ou não funciona, rode o teste real (pedido, comando ou tela reais) e cite o que observou; sem teste, diga: não testei. Status do painel é indício, não diagnóstico.
+- **Pergunta de auditoria:** Algum agente afirmou que algo funciona ou não funciona sem ter testado de fato?
+
 
 </arquivo>
 
@@ -1166,6 +1195,9 @@ Antes de pedir um login ao Gabriel, todo bot lê o cofre; acesso novo vai para o
 - **Quadro de lotação:** quem está livre agora em cada camada (cotas, contas em limite, Indústrias rodando), para o Vega dividir uma tarefa sem esperar.
 - **Despachante:** uma função que, dada a tarefa, sugere a camada e a ferramenta pelo Manual de Bordo, pelas métricas e pela lotação, e o Vega confirma.
 - **Torre de controle:** o ouvinte da fila (`a2a ouvinte`) e o rádio juntos numa visão só, mostrando quem fala com quem agora.
+
+## 8. Método do leitor em cada ficha
+Cada ficha de `painel.manual_de_bordo` termina com o bloco `[[METODO-DO-LEITOR]]` (texto de `aviso-do-metodo.txt` + uma linha do papel da camada), gravado por `scripts/avisos/aplicar-aviso-nos-agentes.mjs` sem duplicar (o marcador é substituído). Fonte: `processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md`.
 
 </arquivo>
 
