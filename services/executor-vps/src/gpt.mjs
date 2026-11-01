@@ -1,5 +1,5 @@
 // Motor `gpt`: o pedido do agente `gpt` vai para a Oficina GPT (services/oficina-gpt: ChatGPT web no Chrome persistente
-// da VPS). Um pedido por vez no navegador (trava `gpt` no laço). O resultado fica em arquivo; a saída leva texto e caminhos.
+// da VPS). Cada pedido abre a própria aba no mesmo Chrome; vários rodam juntos (vagas do executor-gpt). O resultado fica em arquivo; a saída leva texto e caminhos.
 import { spawn } from 'node:child_process';
 
 /** Monta a saída do pedido: a resposta e a lista de arquivos (imagem com largura × altura originais). */

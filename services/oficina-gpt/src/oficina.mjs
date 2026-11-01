@@ -247,7 +247,7 @@ export async function rodarPedido({ id, tipo, prompt, arquivos = [], timeoutMin 
     await enviar(page, montarPrompt(tipo, prompt));
     const r = await esperar(page, nAntes, tipo, timeoutMin * 60_000);
     let texto = consertarBlocos(await copiarMarkdown(page, r.texto), await codigoDaTela(page));
-    if (/^(Editar|Edit)$/i.test(texto.trim())) texto = ''; // resposta só com a imagem: o texto é o rótulo do botão
+    if (/^(Editar|Edit|Esta conversa está sendo útil até agora\?|Is this conversation helpful so far\?)$/i.test(texto.trim())) texto = ''; // resposta só com a imagem: o texto é o rótulo do botão
     const saidas = [];
     fs.writeFileSync(path.join(pasta, 'resposta.md'), texto);
     saidas.push({ caminho: path.join(pasta, 'resposta.md'), tipo: 'text/markdown' });
