@@ -15,7 +15,7 @@
   - Quando o caso fecha, recolhe o fio e volta.
   - Rádio no fio quando `ultima_vez` anda. A Ronda dá a volta no ritmo de `teia.ronda.em`.
 - **Galáxia:** clique na estação do Spider ou numa aranha abre `/spider?foco=` (a janela da teia não abre mais por esse clique). No mapa, a aranha de caso tem "Ver na galáxia".
-- **Peças:** usa `aranha-corpo` (catálogo). Pedidos à fábrica (frente 4): `aranha-<programa>` (7 troncos 0,42 × 1) e `estacao-spider-perto`, com brief PromptLens na mensagem ao chat da fábrica. Quando chegarem, trocar o `id` em `Aranha` (AranhasDaGalaxia.tsx) pelo do programa.
+- **Peças (no ar desde 01/11):** o tronco de cada aranha vem da pirâmide `aranhas/aranha-<programa>` (`PecaNoSvg` com `corpoProprio`; reserva: `aranha-corpo`) e a estação de perto de `pecas/estacao-spider-perto` (reserva: `estacao-spider`). As 8 peças são da fábrica (frente 4), versão 2026-10-31f, z0 a z3, com alfa; conferidas em x54 e x100, sem borrar.
 - **Testes:** `tests/unit/spider-aranhas.test.ts` (18) e os do mapa, que continuam passando. Typecheck e testes na VPS em `~/build/gvi-spiders`.
 - **Conferência:** dev server `gvi-spiders-web` (porta 3197, `.claude/launch.json` do worktree, não comitado; `node_modules` por junção para o worktree `gvi-motor-lod-8ec4a4`, porque o da pasta principal está incompleto: falta `@next/env`).
 - **Armadilhas:**
