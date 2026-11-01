@@ -43,7 +43,7 @@ export async function rodarDaemon({ cfg, rpc, fetchImpl = fetch, parar = new Abo
           const rev = await revisaoDiaria({ rpc, cfg, achadosRecentes, fetchImpl });
           estado.ultimaRevisaoDia = emBrasilia().dia;
           estado.ultimaRevisaoThread = rev.thread ?? null;
-          log('info', 'revisão diária aberta', { thread: rev.thread, tamanho: rev.tamanho });
+          log('info', rev.api ? 'revisão diária feita pela API (conta nova)' : 'revisão diária aberta', { thread: rev.thread, tamanho: rev.tamanho, custo_usd: rev.custo });
         } catch (e) {
           log('erro', 'revisão diária falhou', { erro: String(e?.message ?? e) });
         }

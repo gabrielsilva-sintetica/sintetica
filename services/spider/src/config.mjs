@@ -77,6 +77,9 @@ export function carregarConfig({ env = process.env, home = os.homedir(), ler } =
     pedirLogPorRonda: num('SPIDER_PEDIR_LOG_MAX', 3),
     pedirLogCamadas: String(v('SPIDER_PEDIR_LOG_CAMADAS', 'diretor')).split(',').map((x) => x.trim()).filter(Boolean),
     ia: ligado('SPIDER_IA', true),
+    /** Chave da conta nova da API (Fernando) para a análise do próprio Spider (revisão diária). Sem ela, a revisão vai pela fila da VPS. */
+    apiChave: v('ANTHROPIC_API_KEY_SPIDER'),
+    apiModelo: String(v('SPIDER_API_MODELO', 'claude-sonnet-5-5')),
     /** hora (Brasília) da revisão diária de eficiência e fluxo com o agente de API Claude */
     revisaoHora: String(v('SPIDER_REVISAO_HORA', '07:15')),
     pasta: v('SPIDER_PASTA', path.join(home, '.spider')),

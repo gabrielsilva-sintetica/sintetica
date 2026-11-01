@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cortar, emBrasilia } from './util.mjs';
+import { execucaoDeClaude, registrarExecucao } from './execucoes.mjs';
 
 const PROMPT = fileURLToPath(new URL('../prompts/revisao-diaria.md', import.meta.url));
 // a mensagem do agente aceita até 20.000 caracteres: o prompt (~3 mil) + os dados cabem em 15 mil
@@ -58,6 +59,35 @@ export async function abrirConversa({ titulo, descricao, pedido }, cfg, fetchImp
   return corpo.thread_id ?? corpo.data?.thread_id;
 }
 
+// US$ por milhão de tokens (a mesma tabela do agente, `services/agente/src/camadas.ts`): entrada, saída, escrita 1 h, leitura de cache.
+const PRECOS = {
+  'claude-opus-5-5': { e: 4, s: 20, w: 8, r: 0.2 },
+  'claude-sonnet-5-5': { e: 2, s: 10, w: 4, r: 0.2 },
+  'claude-haiku-5-5': { e: 0.1, s: 0.5, w: 0.2, r: 0.01 },
+};
+
+/** Custo em US$ de uma resposta da API pelo uso devolvido (exportada para teste). */
+export function custoDaResposta(modelo, uso = {}) {
+  const p = PRECOS[modelo] ?? PRECOS['claude-sonnet-5-5'];
+  const m = 1_000_000;
+  return ((uso.input_tokens ?? 0) * p.e + (uso.output_tokens ?? 0) * p.s + (uso.cache_creation_input_tokens ?? 0) * p.w + (uso.cache_read_input_tokens ?? 0) * p.r) / m;
+}
+
+/** A análise do próprio Spider direto na API da conta nova (sem passar pelo Vega). Devolve o texto e o uso. */
+export async function analisarPelaApi({ pedido, cfg, fetchImpl = fetch }) {
+  const r = await fetchImpl('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': cfg.apiChave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: cfg.apiModelo, max_tokens: 4096, messages: [{ role: 'user', content: pedido }] }),
+    signal: AbortSignal.timeout(180_000),
+  });
+  const corpo = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`API respondeu ${r.status}: ${corpo?.error?.message ?? 'sem detalhe'}`.slice(0, 300));
+  const texto = (corpo.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join('
+').trim();
+  return { texto, uso: corpo.usage ?? {}, modelo: corpo.model ?? cfg.apiModelo };
+}
+
 /** A revisão diária inteira: junta o dossiê de 24 h, a saúde e o custo e abre a conversa. */
 export async function revisaoDiaria({ rpc, cfg, achadosRecentes = [], fetchImpl = fetch }) {
   const [logs, saude, custo] = await Promise.all([
@@ -69,6 +99,18 @@ export async function revisaoDiaria({ rpc, cfg, achadosRecentes = [], fetchImpl 
   const pedido = montarPedido(dados, cfg);
   const { dia } = emBrasilia();
   if (cfg.seco) return { seco: true, tamanho: pedido.length, pedido };
+  // Com a chave da conta nova: o Spider analisa direto na API (nunca pelo Vega) e registra a execução com tokens e custo.
+  if (cfg.apiChave) {
+    const inicio = Date.now();
+    const a = await analisarPelaApi({ pedido, cfg, fetchImpl });
+    const exec = execucaoDeClaude({
+      tipo: 'revisao', achado: 'revisao_diaria', alvo: 'frota', inicio, ms: Date.now() - inicio, resultado: 'ok',
+      detalhe: cortar(a.texto, 8000),
+      saida: { modelUsage: { [a.modelo]: {} }, usage: a.uso, total_cost_usd: custoDaResposta(a.modelo, a.uso), duration_ms: Date.now() - inicio },
+    });
+    await registrarExecucao(rpc, cfg, exec);
+    return { api: true, thread: null, tamanho: pedido.length, custo: exec.custo_equivalente_usd, resposta: a.texto };
+  }
   const thread = await abrirConversa({
     titulo: `Spider: revisão diária de eficiência e fluxo (${dia.slice(8)}/${dia.slice(5, 7)})`,
     descricao: 'Revisão diária do Spider (aplicação na VPS): eficiência, fluxo em paralelo, regras sem origem, processos e debugging por máquina interna.',

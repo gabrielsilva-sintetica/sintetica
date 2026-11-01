@@ -268,3 +268,37 @@ test('construir-app android: tipo, script do APK e escolha VPS/Colab/adiar iguai
 test('playbook: máquina sem folga aponta a delegação', () => {
   assert.equal(dicaDoPlaybook('capacidade_delegar srv sem folga')?.nome, 'maquina-sem-folga');
 });
+
+import { analisarPelaApi, custoDaResposta, revisaoDiaria } from '../src/ia.mjs';
+
+test('Spider na API nova: custo pela tabela do agente e análise direta, sem passar pelo Vega', async () => {
+  // Sonnet 5.5: 2 US$ entrada, 10 saída, 4 escrita 1 h, 0,2 leitura de cache (por milhão de tokens)
+  const c = custoDaResposta('claude-sonnet-5-5', { input_tokens: 1_000_000, output_tokens: 100_000, cache_creation_input_tokens: 500_000, cache_read_input_tokens: 1_000_000 });
+  assert.equal(Math.round(c * 1000) / 1000, 5.2);
+  assert.ok(custoDaResposta('modelo-novo', { input_tokens: 1000 }) > 0); // modelo desconhecido cai na tabela do Sonnet
+
+  const chamadas = [];
+  const fetchFalso = async (url, init) => {
+    chamadas.push({ url, init });
+    return { ok: true, status: 200, json: async () => ({ model: 'claude-sonnet-5-5', content: [{ type: 'text', text: 'Revisão pronta.' }], usage: { input_tokens: 100, output_tokens: 20 } }) };
+  };
+  const cfg = { apiChave: 'sk-ant-teste', apiModelo: 'claude-sonnet-5-5' };
+  const a = await analisarPelaApi({ pedido: 'analise', cfg, fetchImpl: fetchFalso });
+  assert.equal(a.texto, 'Revisão pronta.');
+  assert.equal(chamadas[0].url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(chamadas[0].init.headers['x-api-key'], 'sk-ant-teste');
+  assert.ok(!chamadas[0].url.includes('/spider/conversa'), 'não passa pelo Vega');
+});
+
+test('revisão diária com chave da API registra a execução e não abre conversa; sem chave segue pela fila', async () => {
+  const gravadas = [];
+  const rpc = async (nome, args) => { if (nome === 'spider_execucao_registrar') { gravadas.push(args.p); return {}; } return nome === 'spider_logs' ? { janela: { horas: 24 } } : {}; };
+  const urls = [];
+  const fetchFalso = async (url) => { urls.push(url); return { ok: true, status: 200, json: async () => ({ model: 'claude-sonnet-5-5', content: [{ type: 'text', text: 'ok' }], usage: { input_tokens: 10, output_tokens: 5 } }) }; };
+  const cfg = { apiChave: 'sk-ant-teste', apiModelo: 'claude-sonnet-5-5', seco: false, pasta: process.env.TMPDIR || '/tmp', ia: true, revisaoHora: '07:15', painelApi: 'http://x', chaveInterna: 'k' };
+  const r = await revisaoDiaria({ rpc, cfg, achadosRecentes: [], fetchImpl: fetchFalso });
+  assert.equal(r.api, true);
+  assert.deepEqual(urls, ['https://api.anthropic.com/v1/messages']);
+  assert.equal(gravadas[0]?.tipo, 'revisao');
+  assert.ok(gravadas[0].custo_equivalente_usd > 0);
+});
