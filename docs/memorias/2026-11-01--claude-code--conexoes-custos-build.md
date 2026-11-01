@@ -1,0 +1,8 @@
+# Conexões, custos e build — 01/11/2026 (chat de controle)
+
+- Conexões: as 11 do painel (anthropic, anthropic-vega, colab, cursor, fly, github, google-drive, grok-bot, painel-api, supabase, vercel) deram `ok` no check do painel. O check de `grok-bot` só prova o token do Supabase; não prova os ouvintes.
+- Ouvintes dos 4 bots centrais do Grok (`a2a ouvinte`): offline; só voltam com login do Gabriel no app do Grok na máquina do Grok, depois religar o `a2a ouvinte`. Não foi testado daqui.
+- memoria:indexar: o Gemini recusa o lote de embeddings (limite do nível gratuito). Rodada de 01/11 ~19:50Z gravou 0; faltam ~1380 pedaços só com palavras (buscáveis, sem vetor). O script continua de onde parou na próxima rodada; repetir depois que a cota voltar.
+- Custo (painel.llm_usage, 24h até 19:42Z): total US$ 14,55 em 620 chamadas. Chat Sonnet 5.5 US$ 8,98 (59 chamadas, até 12Z); Distilla em Opus 5.5 US$ 5,09 (17 chamadas, uma hora às 12Z — o código atual manda o Distilla ao Sonnet 5.5 alto; foi antes da correção); chat Haiku 5.5 US$ 0,47 (18 chamadas, de 18Z em diante, regra de 01/11); vps-claude-code, vps-gpt e spider-vps: US$ 0 (assinatura/VPS).
+- Código (services/agente/src/camadas.ts): scout/worker/manager = Haiku 5.5 low; estrategista = Opus 5.5 low; distilla = Sonnet 5.5 high. Cache 1h: escrita 1,35M + leitura 15,4M tokens no chat Sonnet; leitura ≈ 11x escrita, o cache está batendo.
+- Build: main = HEAD = fe185216; Fly v94 no ar (/healthz ok na Fly e na VPS), liberado depois do último commit de API; Vercel: último READY aa892fe3, os 4 commits depois (só API/env/Spider, sem mudança em apps/ ou packages/) ficaram CANCELED (build pulado), então o front publicado está alinhado.
