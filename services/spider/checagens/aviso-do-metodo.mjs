@@ -29,10 +29,13 @@ export function avaliar(ler, { copiaDoSpider = true } = {}) {
   for (const f of FONTES) if (ler(f) === null) a(f, `${f} não existe: é a fonte do aviso do método`, 'restaurar o arquivo (processo/08 é a fonte única)');
   const aviso = ler(FONTES[2]);
   if (aviso && !aviso.includes('processo/09')) a(FONTES[2], 'o aviso não aponta para processo/09 (método completo)', 'acrescentar a linha 7 do aviso');
+  if (aviso && !/pressupor/.test(aviso)) a(FONTES[2], 'o aviso não tem o item 6a (testar de verdade, "Para de pressupor", Gabriel 01/11)', 'acrescentar o item 6a do aviso');
   for (const f of COM_AVISO) {
     const t = ler(f);
     if (t === null) continue;
     if (!MARCADOR.test(t)) a(f, `${f} não leva o aviso do método`, 'colar o texto de docs/integracoes/aviso-do-metodo.txt (a BASE só se atualiza em lote: npm run cache:atualizar)');
+    // quem leva o texto inteiro do aviso (não só o ponteiro) tem de levar o item 6a
+    else if (/MÉTODO DO GABRIEL/.test(t) && !/pressupor/.test(t)) a(f, `${f} leva o aviso sem o item 6a (testar de verdade, "Para de pressupor")`, 'atualizar o texto com o aviso atual de docs/integracoes/aviso-do-metodo.txt');
   }
   for (const p of PROGRAMAS) {
     const t = ler(p.arquivo);
