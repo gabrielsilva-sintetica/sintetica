@@ -60,14 +60,14 @@
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
   "sessao": "local_d2c765c7-757c-48a6-b29c-6729ffd022a0",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "Narrativa de gerente, worker, indústria e VM; agentes indo até a seção onde trabalham e indo embora no fim.",
   "execucao": {
    "id": "435f1231-b54c-535a-9f5d-f46ab870887b",
-   "resumo": "Peças da fábrica pelo catálogo (PecaNoSvg) na órbita e na ação, guindaste com peça; ciclo real d7622d40 conferido (31f2db96).",
+   "resumo": "Bot de tarefa estacionado na doca da cidade da seção (K2CON), workers em vai-e-volta, aranhas em escala; âncoras da cidade na fábrica e na máquina viva (ddf658a5).",
    "branch": "claude/gvi-agentes-em-acao-cf1bb7",
-   "versao": 9,
-   "fim": false
+   "versao": 10,
+   "fim": true
   }
  },
  {
