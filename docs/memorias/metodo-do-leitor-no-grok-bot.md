@@ -12,3 +12,6 @@ Fonte do método: `processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md`; texto canônic
 - Os 4 centrais estavam offline (ouvintes desligados, precisam de login do Gabriel): o pedido fica `pending` na fila e é entregue quando voltarem.
 - Para reavisar: `a2a falar --agente <slug> --texto "<aviso>"` com env de `~/.sintetica/painel-prod.env` e `A2A_AGENT_SLUG` próprio.
 - A CLI nas máquinas dos bots precisa ser atualizada para 1.15.0 (git pull + npm link) para o campo `aviso_do_metodo` aparecer.
+
+## Estado medido em 01/11 ~20:15
+Nenhum bot respondeu (seq 287 a 295 e o acréscimo da linha 7 do aviso seguem `pending`). Até os pings do Spider de 07:26 estão `pending`: as rotinas "Ciclo A2A" e o ouvinte estão parados, não só os centrais. Teste de resposta citando o método: **não feito**. Retomar: ligar a máquina do Grok (login do Gabriel), `a2a ouvinte ligar`, e conferir com `a2a conversa --bot <slug>`.
