@@ -17,6 +17,8 @@ const PONTEIRO: &str = "processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md; texto vivo
 const CORPO_MAXIMO: usize = 16 * 1024 * 1024;
 
 pub async fn acrescentar(State(state): State<AppState>, req: Request, next: Next) -> Response {
+    // O agente do chat corta `/state` em 1500 caracteres: ali só o cabeçalho segue (o método está na BASE dele).
+    let sem_corpo = req.uri().path().ends_with("/interno/state");
     let resposta = next.run(req).await;
     let (mut partes, corpo) = resposta.into_parts();
     partes
@@ -28,7 +30,7 @@ pub async fn acrescentar(State(state): State<AppState>, req: Request, next: Next
         .and_then(|v| v.to_str().ok())
         .map(|t| t.starts_with("application/json"))
         .unwrap_or(false);
-    if !json_puro {
+    if !json_puro || sem_corpo {
         return Response::from_parts(partes, corpo);
     }
     let bytes = match to_bytes(corpo, CORPO_MAXIMO).await {

@@ -1810,11 +1810,14 @@ fn o_schema_03_recusa_comando_fora_do_contrato() {
 #[tokio::test]
 async fn aviso_do_metodo_acompanha_as_respostas_da_porta_interna() {
     let api = iniciar().await;
-    let (st, b) = api.get("state").await;
+    // `/state` fica de fora do corpo (o agente o corta em 1500 caracteres), mas leva o cabeçalho.
+    let r = api.interno(reqwest::Method::GET, "state").send().await.unwrap();
+    assert!(r.headers().contains_key("x-metodo-do-leitor"));
+    let (st, b) = api.get("projects").await;
     assert_eq!(st, StatusCode::OK);
     assert!(
         b["aviso_do_metodo"].as_str().unwrap_or("").contains("MÉTODO DO GABRIEL"),
-        "estado sem o aviso: {b}"
+        "leitura sem o aviso: {b}"
     );
     let (st, b) = api.get("metodo").await;
     assert_eq!(st, StatusCode::OK);
