@@ -363,8 +363,8 @@ function InteracaoNoCorpo({ g, d, cor, perto, cabeca }: { g: GestoNoCorpo; d: De
       {/* contato: a onda que sai de onde a aranha toca o corpo, para a interação se ver no alvo */}
       {perto ? (
         <>
-          <circle cx={g.x} cy={g.y} r={TAMANHO_DA_ARANHA * 0.5} className={estilos.contato} />
-          <circle cx={g.x} cy={g.y} r={TAMANHO_DA_ARANHA * 0.5} className={`${estilos.contato} ${estilos.contatoAtrasado}`} />
+          <circle cx={g.x} cy={g.y} r={TAMANHO_DA_ARANHA * 0.45} className={estilos.contato} />
+          <circle cx={g.x} cy={g.y} r={TAMANHO_DA_ARANHA * 0.45} className={`${estilos.contato} ${estilos.contatoAtrasado}`} />
         </>
       ) : null}
       {!perto ? null : g.lente ? (

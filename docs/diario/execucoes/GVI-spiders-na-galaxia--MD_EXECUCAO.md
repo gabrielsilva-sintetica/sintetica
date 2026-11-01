@@ -82,3 +82,17 @@ Chat: "Galáxia viva 6: spiders na galáxia" (`local_3b7132a0`), worktree `gvi-s
   - em x100 a soldadora do Ciclo aparece no Grok Machine com o tronco blindado;
   - 1440 e 375 sem rolagem lateral.
 - **Rodar testes nesta worktree (Linux):** `npm ci --prefer-offline --ignore-scripts -w apps/painel` na raiz (4 s, cache do npm) e `PATH=/usr/local/bin:$PATH npx vitest run ...` em `apps/painel`. O `node` padrão (`~/.local/bin`) é o 20, e o vitest 5 não sobe nele ("Failed to start forks worker"). Em `/usr/local/bin` está o 24.
+
+## Acabamento do fio e da animação (01/11, pedido do Gabriel)
+Pedido (com as imagens da estação e da Distilla): "as linhas das spiders não conectam no centro corretamente; elas deveriam ficar em baixo da camada dos outros elementos, pois acabam tampando alguns; o tamanho delas nas estruturas e estações deveria ser menor, não faria sentido serem maiores que as naves; as teias poderiam ter uma renderização mais bacana e as aranhas uma animação mais legal quando interagem com as estações, planetas, setores. Melhora isso tudo e gera o que precisar."
+- **Fios no centro e por baixo de tudo:** o fio de cada aranha nasce no CENTRO da estação e vai por uma camada própria, a mais de baixo da galáxia (`<g ref={setCamadaDosFios}>` logo depois do cinturão; `AranhasDaGalaxia` desenha nela por portal, prop `camadaDeBaixo`). Estações, planetas e naves cobrem o fio; só fica por cima um rabo curto preso na aranha. A aranha começa a andar na borda da estação, do lado do alvo (`inicioNoFio`).
+- **Menores que as naves:** corpo de 8 unidades (9,5 em alerta) em vez de 13 (16). Com as pernas, ~13 de envergadura, menos que o drone do worker (16).
+- **Seda:** duas fibras que se cruzam, brilho que corre, gotas de orvalho ao longo do fio (`FioDeSeda`); o fio da Ronda é tracejado. A estação de perto ganhou a teia orbital: 16 raios e fios com barriga para dentro entre eles, gotas nas junções e um anel que brilha. O mapa da `/spider` ganhou a mesma seda no canvas (fibra dupla, gotas, brilho que corre).
+- **Animação:**
+  - marcha em tripé (um grupo de pernas avança enquanto o outro apoia);
+  - quem desce ou sobe pelo fio balança como pêndulo e surge crescendo ao sair da estação;
+  - cada pose tem o seu jeito: inspecionar apalpa e vira a cabeça; soldar firma as dianteiras e treme com o maçarico; tecer pulsa o abdômen e as traseiras puxam o fio; capturar dá o bote com as dianteiras;
+  - onde a aranha toca o corpo sai uma onda de contato (`contato`).
+- **Peças a gerar:** nada além do que já está no ar. Seda, orvalho, teia e pernas são vetor, nítidos em qualquer zoom; os troncos e a estação de perto são da fábrica.
+- **Testes:** `tests/unit/spider-aranhas.test.ts` (21 casos, com `inicioNoFio`, `pontoNoFio` e o tamanho); `tsc` limpo e a suíte do painel na VPS.
+- **Conferido na tela local** (1440 e 375, caso real): fios convergem no centro e passam por trás do corpo da estação do Vega; aranhas pequenas na borda do Grok Machine, com o fio chegando por trás e a costura âmbar; teia orbital na estação; sem rolagem lateral em 375. Para rodar local foi preciso `npm ci --prefer-offline --ignore-scripts -w apps/painel` neste worktree (os outros `node_modules` estavam sem `lucide-react`).
