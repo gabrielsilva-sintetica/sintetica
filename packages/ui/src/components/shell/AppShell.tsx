@@ -39,6 +39,8 @@ import {
 export interface AppShellProps {
   children: React.ReactNode;
   userEmail?: string;
+  /** Foto do usuário (URL ou data URL); sem ela, o rodapé fica como antes. */
+  userAvatar?: string;
   currentPath?: string;
   onLogout?: () => void;
   systemStatus?: 'ok' | 'danger' | 'accent';
@@ -89,6 +91,7 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
 export const AppShell: React.FC<AppShellProps> = ({
   children,
   userEmail = 'gabriel@sintetica.ai',
+  userAvatar,
   currentPath = '/',
   onLogout,
   systemStatus = 'ok',
@@ -507,8 +510,23 @@ export const AppShell: React.FC<AppShellProps> = ({
             justifyContent: sidebarCollapsed ? 'center' : 'space-between',
           }}
         >
+          {userAvatar ? (
+            <img
+              src={userAvatar}
+              alt=""
+              width={sidebarCollapsed ? 28 : 34}
+              height={sidebarCollapsed ? 28 : 34}
+              style={{
+                borderRadius: '50%',
+                objectFit: 'cover',
+                flexShrink: 0,
+                border: '1px solid var(--border-color)',
+                marginRight: sidebarCollapsed ? 0 : 'var(--pad-sm)',
+              }}
+            />
+          ) : null}
           {!sidebarCollapsed ? (
-            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
               <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-soft)', fontWeight: 500 }}>
                 Operador
               </span>

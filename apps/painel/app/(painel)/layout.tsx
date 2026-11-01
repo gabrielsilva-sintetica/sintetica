@@ -80,6 +80,7 @@ export default function PainelLayout({
         <ViagemDoShell />
         <AppShell
           userEmail={usuario?.username || userEmail}
+          userAvatar={usuario?.avatar ?? undefined}
           perfil={perfil}
           currentPath={pathname || '/'}
           onLogout={handleLogout}

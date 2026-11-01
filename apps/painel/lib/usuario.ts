@@ -18,6 +18,8 @@ export interface UsuarioAtual {
   username: string;
   admin: boolean;
   foco: string | null;
+  /** Miniatura do usuário (data URL) ou null. */
+  avatar: string | null;
   vega: UsoDoVega;
 }
 
@@ -39,6 +41,7 @@ export function mapearUsuario(v: unknown): UsuarioAtual | null {
     username: texto(v.username) ?? '',
     admin: v.role === 'admin',
     foco: texto(v.focus),
+    avatar: texto(v.avatar),
     vega: mapearUsoDoVega(campo(v, 'vega')),
   };
 }
