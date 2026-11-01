@@ -66,6 +66,13 @@ describe('Spider: desenho', () => {
       </svg>,
     );
     expect(html).toContain('aria-label="Spider: Especialista · Teia. Abrir a teia"');
+    expect(html).toContain('<title>');
+    const comCartao = renderToStaticMarkup(
+      <svg>
+        <EstacaoDoSpider x={0} y={0} tamanho={58} nome="Spider" narrativa={null} estado="tecendo" apagado={false} aoAbrir={() => undefined} aoSobrevoar={() => undefined} aoSair={() => undefined} cartao={{ onMouseMove: () => undefined, onMouseLeave: () => undefined, onFocus: () => undefined, onBlur: () => undefined }} />
+      </svg>,
+    );
+    expect(comCartao).not.toContain('<title>');
     expect((html.match(/d="M10 20 Q/g) ?? []).length).toBe(2);
     expect((html.match(/data-preso/g) ?? []).length).toBe(1);
   });

@@ -22,3 +22,9 @@
   - com o painel do navegador escondido não há `requestAnimationFrame`, e o screenshot falha ("did not finish rendering");
   - screenshot em 1440 sai reduzido a 800 px: para ver detalhe, use viewport de 800 px;
   - escrever TS por script Python no Windows: `̀` vira o caractere de verdade; use `\p{M}` ou o Edit.
+- **Cartões (sessão 2, 31/10):**
+  - aranhas e estação do Spider usam o `CartaoDoCorpo`, sem `<title>` nativo;
+  - o cartão da estação vem de `cartaoDaEstacaoDoSpider` (`AranhasDaGalaxia.tsx`), com teia e casos ao vivo;
+  - `EstacaoDoSpider` tem a prop opcional `cartao`.
+- **Testes no Linux:** `npm ci --prefer-offline --ignore-scripts -w apps/painel` na raiz; o vitest roda com `PATH=/usr/local/bin:$PATH` (Node 24; o padrão é o 20, que falha).
+- **Remoto:** "Repository not found" no fetch e no push = o `GH_TOKEN` do ambiente é da conta `gabrielsilva-aureacustodia`. Para usar a conta dona (`gabrielsilva-sintetica`, logada no `gh`), rode `env -u GH_TOKEN git push origin HEAD`.
