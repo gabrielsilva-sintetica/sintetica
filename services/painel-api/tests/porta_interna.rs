@@ -1813,15 +1813,17 @@ async fn aviso_do_metodo_acompanha_as_respostas_da_porta_interna() {
     // `/state` fica de fora do corpo (o agente o corta em 1500 caracteres), mas leva o cabeçalho.
     let r = api.interno(reqwest::Method::GET, "state").send().await.unwrap();
     assert!(r.headers().contains_key("x-metodo-do-leitor"));
+    // lista: o formato não muda (só o cabeçalho); objeto: a chave `aviso_do_metodo` no topo
     let (st, b) = api.get("projects").await;
     assert_eq!(st, StatusCode::OK);
-    assert!(
-        b["aviso_do_metodo"].as_str().unwrap_or("").contains("MÉTODO DO GABRIEL"),
-        "leitura sem o aviso: {b}"
-    );
+    assert!(b.is_array(), "lista mudou de forma: {b}");
     let (st, b) = api.get("metodo").await;
     assert_eq!(st, StatusCode::OK);
     assert!(b["regras_06"].as_str().unwrap_or("").contains("regras do Gabriel"));
     assert!(b["orientacoes_07"].is_string());
+    assert!(
+        b["aviso_do_metodo"].as_str().unwrap_or("").contains("MÉTODO DO GABRIEL"),
+        "objeto sem o aviso: {b}"
+    );
     assert!(b["versao"].as_i64().unwrap_or(0) >= 1);
 }
