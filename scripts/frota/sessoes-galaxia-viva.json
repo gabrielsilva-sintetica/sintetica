@@ -64,9 +64,9 @@
   "descricao": "Narrativa de gerente, worker, indústria e VM; agentes indo até a seção onde trabalham e indo embora no fim.",
   "execucao": {
    "id": "435f1231-b54c-535a-9f5d-f46ab870887b",
-   "resumo": "Ciclo real do Distilla no Admin do IOCUS na tela: chega, repensa, pinta, reconstrói e vai embora; 3 bugs achados e corrigidos (96513c35, 071069db, 5dba13a2). Falta só a imagem com as peças da fábrica.",
+   "resumo": "Peças da fábrica na órbita e na ação; item 3 conferido com execução real (998a5361): chega, repensa, pinta, reconstrói e vai embora; 412x sem borrar; agente aposentado volta (6f847563); véu no zoom máximo (ccb17b53).",
    "branch": "claude/gvi-agentes-em-acao-cf1bb7",
-   "versao": 7,
+   "versao": 8,
    "fim": false
   }
  },
