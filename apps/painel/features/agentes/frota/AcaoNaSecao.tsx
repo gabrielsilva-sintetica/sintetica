@@ -22,7 +22,6 @@ import type { Frota } from './frota-api';
 import type { Especialista, Planeta } from './galaxia';
 import { acoesDaFrota, DURACAO_DA_IDA, DURACAO_DA_PARTIDA, lugaresNaObra, pontoDaSecao, type AcaoNaSecao, type Gesto } from './acoes';
 import { acoesDoGit, RASTRO_MS, rastrosNaGalaxia, textoDaPassagem } from './rastros';
-import { CorpoEmNiveis } from './lod/CorpoEmNiveis';
 import { POUSO_DE } from './SuperficieDoPlaneta';
 import estilos from './acoes.module.css';
 
@@ -45,16 +44,10 @@ const NAVES_DO_ESPECIALISTA = 3;
 /** De quanto em quanto tempo o estado acorda sozinho: o Git vira rastro depois de 20 min e o rastro apaga com a idade. */
 const ENVELHECE_A_CADA = 60_000;
 
-/**
- * A nave pelo corpo da fábrica de peças (`pecas/<corpo>` no índice do bucket galaxia-lod): entra sem deploy quando a
- * fábrica publica; até lá, a peça do catálogo (`reserva`).
- */
-function NaveEmNiveis({ corpo, reserva, x, y, largura, parada, className }: { corpo: string; reserva: IdDaPeca; x: number; y: number; largura: number; parada?: boolean; className?: string }) {
-  return (
-    <CorpoEmNiveis corpo={`pecas/${corpo}`} x={x} y={y} largura={largura} limita={false} desdeZero className={className}>
-      <PecaNoSvg id={reserva} x={x} y={y} largura={largura} className={className} parada={parada} />
-    </CorpoEmNiveis>
-  );
+/** A nave pela peça da fábrica no catálogo; o PecaNoSvg acha a pirâmide `pecas/<id>` (até 4096 px) e não borra. */
+function NaveEmNiveis({ corpo, x, y, largura, parada, className }: { corpo: string; reserva?: IdDaPeca; x: number; y: number; largura: number; parada?: boolean; className?: string }) {
+  // a peça está no catálogo (1/11): o PecaNoSvg acha a pirâmide pecas/<id> sozinho
+  return <PecaNoSvg id={corpo as IdDaPeca} x={x} y={y} largura={largura} className={className} parada={parada} />;
 }
 
 /** A nave de cada um (a da fábrica e a reserva do catálogo): Distilla pela nave do gesto; gerente, worker e pessoa. */
@@ -62,7 +55,7 @@ function naveDe(ac: Pick<AcaoNaSecao, 'especialista' | 'camada' | 'gesto' | 'ind
   if (ac.especialista === 'distilla') return { corpo: ac.gesto === 'pintar' ? 'nave-distilla-pintar' : 'nave-distilla-reconstruir', reserva: 'nave' as IdDaPeca };
   if (ac.camada === 'worker') return { corpo: 'nave-worker', reserva: 'worker' as IdDaPeca };
   if (ac.camada === 'agente') return { corpo: 'satelite', reserva: 'satelite' as IdDaPeca };
-  // a VM (cloud_vm) é um módulo próprio; Cursor Cloud e Colab, a indústria orbital (reserva: estaleiro ou fundição)
+  // a VM (cloud_vm, Colab) é um módulo de racks; o Cursor Cloud, a fábrica orbital
   if (ac.camada === 'fabrica') return { corpo: ac.vm ? 'vm-modulo' : 'industria-orbital', reserva: (ac.industria ?? 'estaleiro') as IdDaPeca };
   return { corpo: 'nave-gerente', reserva: 'cruzador' as IdDaPeca };
 }
@@ -118,10 +111,11 @@ function RespostaDoPlaneta({ x, y, raio, gesto, fase, perto }: { x: number; y: n
       <circle r={r} fill={cor} className={estilos.luz} style={{ ['--forca' as string]: fase === 'indo' ? 0.35 : 0.7 }} />
       {perto ? (
         <g className={estilos.giraLento}>
-          {/* o anel de obra da fábrica (pecas/acao-anel-de-obra, alfa por luz), o vetor enquanto ele não existe */}
-          <CorpoEmNiveis corpo="pecas/acao-anel-de-obra" x={-r * 0.7} y={-r * 0.7} largura={r * 1.4} limita={false} desdeZero className={estilos.anelDeObra}>
-            <circle r={r * 0.62} fill="none" stroke={cor} strokeWidth={r * 0.035} strokeDasharray={`${r * 0.12} ${r * 0.08}`} className={estilos.anelDeObra} />
-          </CorpoEmNiveis>
+          {/* o anel de obra da fábrica (claro, recebe a cor do gesto por cima) */}
+          <g className={estilos.anelDeObra}>
+            <PecaNoSvg id={'acao-anel-de-obra' as IdDaPeca} x={-r * 0.7} y={-r * 0.7} largura={r * 1.4} parada />
+            <circle r={r * 0.62} fill="none" stroke={cor} strokeWidth={1.4} vectorEffect="non-scaling-stroke" strokeDasharray="6 5" />
+          </g>
         </g>
       ) : null}
     </g>
@@ -149,19 +143,10 @@ function GestoNaObra({ gesto, raio, cor }: { gesto: Gesto; raio: number; cor: st
     const passos = [0, 1, 2, 3];
     return (
       <g>
-        {/* andaime: a gaiola orbital da fábrica (pecas/andaime-orbital) em volta da obra; enquanto ela não existe, montantes
-            e travessas que sobem e descem */}
-        <CorpoEmNiveis corpo="pecas/andaime-orbital" x={-lado * 0.75} y={-lado * 0.75} largura={lado * 1.5} limita={false} desdeZero>
-        <g className={estilos.andaime} transform={`translate(${-lado / 2} ${lado / 2})`}>
-          {passos.map((i) => (
-            <line key={`m${i}`} x1={(lado / 3) * i} y1={0} x2={(lado / 3) * i} y2={-lado} stroke={cor} strokeWidth={2} vectorEffect="non-scaling-stroke" />
-          ))}
-          {passos.map((i) => (
-            <line key={`t${i}`} x1={0} y1={(-lado / 3) * i} x2={lado} y2={(-lado / 3) * i} stroke={cor} strokeWidth={1.5} strokeOpacity={0.7} vectorEffect="non-scaling-stroke" />
-          ))}
-          <line x1={0} y1={0} x2={lado} y2={-lado} stroke={cor} strokeWidth={1.2} strokeOpacity={0.5} vectorEffect="non-scaling-stroke" />
+        {/* andaime: a gaiola orbital da fábrica (pecas/andaime-orbital) em volta da obra, subindo e descendo com ela */}
+        <g className={estilos.andaime}>
+          <PecaNoSvg id={'andaime-orbital' as IdDaPeca} x={-lado * 0.75} y={-lado * 0.75} largura={lado * 1.5} parada />
         </g>
-        </CorpoEmNiveis>
         {/* blocos assentados um a um */}
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <rect
@@ -284,18 +269,14 @@ function NaveAgindo({
         {pousa ? <ellipse cx={0} cy={tamanho * 0.42} rx={tamanho * 0.5} ry={tamanho * 0.16} className={estilos.sombra} /> : null}
         {pousa && agindo && perto ? (
           acao.industria === 'fundicao' ? (
-            // o jorro de faíscas da fábrica (pecas/acao-faiscas-de-fundicao), pulsando; sem ela, as faíscas em vetor
+            // o jorro de faíscas da fábrica (pecas/acao-faiscas-de-fundicao, alfa por luz), pulsando
             <g className={estilos.jorro}>
-              <CorpoEmNiveis corpo="pecas/acao-faiscas-de-fundicao" x={-tamanho * 0.45} y={tamanho * 0.2} largura={tamanho * 0.9} limita={false} desdeZero>
-                {[0, 1, 2, 3].map((i) => (
-                  <circle key={i} cx={(i - 1.5) * tamanho * 0.22} cy={tamanho * 0.48} r={tamanho * 0.05} fill={cor} className={estilos.faisca} style={{ animationDelay: `${i * 0.25}s` }} />
-                ))}
-              </CorpoEmNiveis>
+              <PecaNoSvg id={'acao-faiscas-de-fundicao' as IdDaPeca} x={-tamanho * 0.45} y={tamanho * 0.2} largura={tamanho * 0.9} parada />
             </g>
           ) : (
+            // o guindaste do estaleiro (pecas/acao-guindaste-de-estaleiro: base à esquerda, braço para a direita), girando
             <g className={estilos.guindaste}>
-              <line x1={0} y1={0} x2={tamanho * 0.85} y2={0} stroke={cor} strokeWidth={tamanho * 0.04} />
-              <line x1={tamanho * 0.85} y1={0} x2={tamanho * 0.85} y2={tamanho * 0.35} stroke={cor} strokeWidth={tamanho * 0.025} />
+              <PecaNoSvg id={'acao-guindaste-de-estaleiro' as IdDaPeca} x={-tamanho * 0.3} y={-tamanho * 0.45} largura={tamanho * 0.9} parada />
             </g>
           )
         ) : null}
@@ -328,11 +309,9 @@ function NaveAgindo({
                     {perto ? (
                       acao.gesto === 'pintar' ? (
                         // o feixe de pintura da fábrica (pecas/acao-feixe-de-pintura: bico em cima, névoa embaixo), da nave
-                        // até a obra; sem ele, o feixe tracejado
+                        // até a obra
                         <g transform={`translate(${p.x} ${p.y}) rotate(${(Math.atan2(-p.y, -p.x) * 180) / Math.PI - 90})`} className={estilos.jorro}>
-                          <CorpoEmNiveis corpo="pecas/acao-feixe-de-pintura" x={-raio * 0.07} y={0} largura={raio * 0.14} limita={false} desdeZero>
-                            <Feixe de={{ x: 0, y: 0 }} ate={{ x: 0, y: raio * 0.13 }} cor={cor} largura={raio * 0.014} />
-                          </CorpoEmNiveis>
+                          <PecaNoSvg id={'acao-feixe-de-pintura' as IdDaPeca} x={-raio * 0.07} y={0} largura={raio * 0.14} parada />
                         </g>
                       ) : (
                         <Feixe de={p} ate={{ x: p.x * 0.25, y: p.y * 0.25 }} cor={cor} largura={raio * 0.014} />

@@ -203,7 +203,7 @@ function LogoNaPlaca({ a, tamanho, pecaId = 'satelite' }: { a: AgenteDaFrota; ta
 /**
  * A peça da fábrica de cada camada que trabalha (pirâmide `pecas/<id>` no bucket galaxia-lod): gerente = cruzador de comando,
  * worker = drone de carga com garras, indústria (Cursor Cloud) = fábrica orbital redonda, VM (`cloud_vm`, Colab) = módulo de racks. Silhuetas
- * diferentes a olho nu (POSICOES.md, "Agentes agindo"); sem a pirâmide, a peça de sempre do catálogo.
+ * diferentes a olho nu (POSICOES.md, "Agentes agindo"); peças do catálogo, com a pirâmide pelo PecaNoSvg.
  */
 function pecaNovaDaLua(l: Pick<Lua, 'tipo' | 'a'>): string | null {
   if (l.tipo === 'cruzador') return 'nave-gerente';
@@ -233,9 +233,7 @@ function CorpoDoAgente({ l, tamanho, parada }: { l: Pick<Lua, 'tipo' | 'a' | 'in
   if (nova) {
     return (
       <>
-        <CorpoEmNiveis corpo={`pecas/${nova}`} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} limita={false} desdeZero className={estilos.sprite}>
-          {pecaAntiga}
-        </CorpoEmNiveis>
+        <PecaNoSvg id={nova as IdDaPeca} x={-tamanho / 2} y={-tamanho / 2} largura={tamanho} className={estilos.sprite} parada={parada} />
         <SeloDaMarca a={l.a} tamanho={tamanho} />
       </>
     );
