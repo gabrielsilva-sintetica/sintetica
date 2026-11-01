@@ -1,40 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {
-      "name": "campos-api",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica--claude-worktrees-clientes-campos-702c87/836e21a9-9548-4f81-b000-d83a2b5cf5b5/scratchpad/api.env",
-        "-e",
-        "require('child_process').spawn('C:/dev/Sintetica/.claude/worktrees/clientes-campos-702c87/target/debug/painel-api.exe', {stdio: 'inherit', env: process.env}).on('exit', c => process.exit(c ?? 0))"
-      ],
-      "port": 8097
-    },
-    {
-      "name": "campos-web",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica--claude-worktrees-clientes-campos-702c87/836e21a9-9548-4f81-b000-d83a2b5cf5b5/scratchpad/web.env",
-        "C:/dev/Sintetica/.claude/worktrees/clientes-campos-702c87/node_modules/next/dist/bin/next",
-        "dev",
-        "C:/dev/Sintetica/.claude/worktrees/clientes-campos-702c87/apps/painel",
-        "-p",
-        "3147"
-      ],
-      "port": 3147,
-      "autoPort": false
-    },
-    {
-      "name": "guia-web",
-      "runtimeExecutable": "node",
-      "runtimeArgs": [
-        "--env-file=C:/Users/Gabriel/.sintetica/painel-prod.env",
-        "-e",
-        "process.env.PAINEL_API_URL='https://sintetica-painel.fly.dev';require('child_process').spawn(process.execPath,['C:/dev/Sintetica/.claude/worktrees/guia-do-painel-034e15/node_modules/next/dist/bin/next','dev','C:/dev/Sintetica/.claude/worktrees/guia-do-painel-034e15/apps/painel','-p','3197'],{stdio:'inherit',env:process.env}).on('exit',c=>process.exit(c??0))"
-      ],
-      "port": 3197,
-      "autoPort": false
-    }
+    { "name": "campos-api", "runtimeExecutable": "node", "runtimeArgs": ["--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica--claude-worktrees-clientes-campos-702c87/836e21a9-9548-4f81-b000-d83a2b5cf5b5/scratchpad/api.env", "-e", "require('child_process').spawn('C:/dev/Sintetica/.claude/worktrees/clientes-campos-702c87/target/debug/painel-api.exe', {stdio: 'inherit', env: process.env}).on('exit', c => process.exit(c ?? 0))"], "port": 8097 },
+    { "name": "campos-web", "runtimeExecutable": "node", "runtimeArgs": ["--env-file=C:/Users/Gabriel/AppData/Local/Temp/claude/C--dev-Sintetica--claude-worktrees-clientes-campos-702c87/836e21a9-9548-4f81-b000-d83a2b5cf5b5/scratchpad/web.env", "C:/dev/Sintetica/.claude/worktrees/clientes-campos-702c87/node_modules/next/dist/bin/next", "dev", "C:/dev/Sintetica/.claude/worktrees/clientes-campos-702c87/apps/painel", "-p", "3147"], "port": 3147, "autoPort": false }
   ]
 }
