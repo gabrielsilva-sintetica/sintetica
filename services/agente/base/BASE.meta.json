@@ -1,6 +1,6 @@
 {
-  "sha256": "70ec57721a8c81f145883454be9ef5fa34037409ce7d36648a2215a722a5f517",
-  "caracteres": 210080,
+  "sha256": "df8e8e3d180b2e3a0246494e2b29a0407751a7acaaa61aaf33879277d8d29775",
+  "caracteres": 210520,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -148,7 +148,7 @@
     },
     {
       "caminho": "docs/integracoes/manual-de-bordo.md",
-      "sha256": "960a325a25d25271d5bdffc45fb0efe406f6982e61da1bf85db97cfb64e2faee"
+      "sha256": "b6ed64f62124531e67652d6e542dc4eaac2367e0b9ac72e1861a550217519e96"
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_BANCO.md",
