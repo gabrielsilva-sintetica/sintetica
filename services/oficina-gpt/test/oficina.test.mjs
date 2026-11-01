@@ -4,9 +4,7 @@ import { blocosDeCodigo, montarPrompt, tamanhoDaImagem } from '../src/oficina.mj
 
 test('montarPrompt põe a abertura do tipo antes do pedido', () => {
   assert.match(montarPrompt('imagem', 'um gato'), /^Gere uma imagem[\s\S]*\n\num gato$/);
-  assert.match(montarPrompt('outro', 'x'), /^MÉTODO DO GABRIEL[sS]*
-
-x$/);
+  assert.match(montarPrompt('outro', 'x'), /^MÉTODO DO GABRIEL[\s\S]*\n\nx$/);
   assert.match(montarPrompt('documento', 'x'), /^MÉTODO DO GABRIEL/);
   assert.doesNotMatch(montarPrompt('imagem', 'x'), /MÉTODO DO GABRIEL/); // prompt de imagem segue só com o PromptLens
 });

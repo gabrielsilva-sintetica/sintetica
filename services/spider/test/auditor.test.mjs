@@ -346,9 +346,7 @@ test('revisão diária: `$&` e `$\'` nos dados não inflam o pedido e o teto da 
   const dados = { janela: { horas: 24 }, logs: { agentes: [], mensagens: [{ texto: "custo US$& e $' e $` repetidos ".repeat(200) }] } };
   const p = montarPedido(dados, mkcfg(), () => 'horas {horas}\n{dados}');
   assert.ok(p.length <= 19_900);
-  assert.match(p, /^MÉTODO DO GABRIEL[sS]*
-
-horas 24/); // o aviso do método (processo/08) abre o pedido
+  assert.match(p, /^MÉTODO DO GABRIEL[\s\S]*\n\nhoras 24/); // o aviso do método (processo/08) abre o pedido
   assert.ok(!p.includes('{dados}'));
 });
 

@@ -49,9 +49,7 @@ test('prompts: persona por agente e blocos do Edwin', () => {
   assert.match(promptDoAgente({ agente: 'distilla', titulo: 't', prompt: 'p' }), /DISTILLA[\s\S]*PEDIDO: t[\s\S]*p$/);
   assert.match(promptDoAgente({ agente: 'spider', titulo: 't', prompt: 'p' }), /SPIDER/);
   const edwin = promptDoAgente({ agente: 'edwin', titulo: 't', prompt: 'p' });
-  assert.match(edwin, /^MÉTODO DO GABRIEL[sS]*EXATO[sS]*
-
-p$/); // o aviso do método (processo/08) abre todo prompt, uma vez só
+  assert.ok(edwin.startsWith('MÉTODO DO GABRIEL') && edwin.includes('EXATO') && edwin.endsWith('\n\np')); // o aviso do método (processo/08) abre todo prompt, uma vez só
   assert.equal(edwin.split('MÉTODO DO GABRIEL').length, 2);
   for (const agente of ['distilla', 'spider']) assert.match(promptDoAgente({ agente, titulo: 't', prompt: 'p' }), /^MÉTODO DO GABRIEL/);
   const b = blocosDoEdwin('texto\n```json\n{"summary_md":"x","blocks":[{"kind":"nota","title":"a"}]}\n```\nfim');
