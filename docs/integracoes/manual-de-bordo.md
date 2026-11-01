@@ -131,3 +131,6 @@ Antes de pedir um login ao Gabriel, todo bot lê o cofre; acesso novo vai para o
 - **Quadro de lotação:** quem está livre agora em cada camada (cotas, contas em limite, Indústrias rodando), para o Vega dividir uma tarefa sem esperar.
 - **Despachante:** uma função que, dada a tarefa, sugere a camada e a ferramenta pelo Manual de Bordo, pelas métricas e pela lotação, e o Vega confirma.
 - **Torre de controle:** o ouvinte da fila (`a2a ouvinte`) e o rádio juntos numa visão só, mostrando quem fala com quem agora.
+
+## 8. Método do leitor em cada ficha
+Cada ficha de `painel.manual_de_bordo` termina com o bloco `[[METODO-DO-LEITOR]]` (texto de `aviso-do-metodo.txt` + uma linha do papel da camada), gravado por `scripts/avisos/aplicar-aviso-nos-agentes.mjs` sem duplicar (o marcador é substituído). Fonte: `processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md`.
