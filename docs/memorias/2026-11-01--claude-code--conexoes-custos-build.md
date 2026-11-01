@@ -20,3 +20,8 @@
 ## Método do Gabriel (01/11): o leitor entrega o exato
 O leitor (CLI do Cursor ou worker de navegador, ex.: DeepSeek) lê repositório, banco, Spider e índices e entrega ao agente o material exato: arquivo, link, caminho, índice do que mais ler, toolkits, scripts, máquinas, VMs, workers e regras. O agente repassa aos Diretores/Gerentes só o que cada um precisa, e eles fazem o processamento pesado. Não é resumo. No teste real de hoje o Vega leu o arquivo ele mesmo (leitura direta); o fluxo leitor → ponteiros exatos → Diretores não foi verificado de ponta a ponta.
 Também em 01/11: `EXECUTOR_MODELO_DISTILLA` do executor da VPS passou de opus para sonnet (env fora do Git); Edwin segue em sonnet no executor (regra pede Haiku).
+
+## Modelos e esforço definidos pelo Gabriel (01/11, gravado e publicado)
+- Vega (manager): Haiku 5.5 médio. Edwin: Haiku médio (executor). Distilla: Sonnet 5.5 médio (API e executor). Spider: Sonnet 5.5 baixo (API e executor). Estrategista: Opus 5.5 baixo (só consultar_opus). Scout e worker: Haiku baixo.
+- Onde: services/agente/src/camadas.ts, services/executor-vps/src/config.mjs (EXECUTOR_MODELO_EDWIN=haiku e EXECUTOR_MODELO_DISTILLA=sonnet no executor-vps.env da VPS), services/spider/src (SPIDER_API_ESFORCO padrão low; /opt/spider editado igual). Commit 0e0ed0ee; Fly redeployado; executor e Spider reiniciados.
+- Conferido ao vivo: evento do Vega mostra haiku-5-5 effort medium. O deploy mudou a BASE e regravou o cache uma vez (US$ 0,09).
