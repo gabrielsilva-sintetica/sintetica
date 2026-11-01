@@ -14,3 +14,5 @@
 
 ## 3. O que cada superfície leva
 Um bloco curto fixo, igual em todas: o texto da seção 1 (método do leitor) + a lista de regras de `06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` e `07_ORIENTACOES_DO_GABRIEL.md` + o ponteiro para este arquivo. O texto canônico para colar está em `docs/integracoes/aviso-do-metodo.txt`.
+
+Detalhe completo, com tudo que está montado (Edwin, cache, Despachante, memória, Spider): `09_METODO_COMPLETO_DE_EFICIENCIA.md`.
