@@ -4,7 +4,7 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ehLimite, pastaDoRepo, rodarClaude } from './claude.mjs';
+import { ehLimite, pastaDoRepo, rodarClaude, rodarCursor } from './claude.mjs';
 import { tipoDoPedido } from './config.mjs';
 import { rodarGpt } from './gpt.mjs';
 import { blocosDoEdwin, promptDoAgente } from './prompts.mjs';
@@ -74,6 +74,14 @@ export async function entregarWorktree(w, pedido) {
 /** Roda uma vez com a sessão da frente; no limite da assinatura espera e repete (sem cair para a API). */
 async function rodarComEspera(cfg, params) {
   let r;
+  if (params.motor === 'cursor') {
+    // CLI do Cursor primeiro; recusada (limite das duas contas, chave, falha), o mesmo pedido cai para o Claude Code do tipo-base
+    r = await rodarCursor(cfg, params);
+    if (r.ok) return r;
+    log(`cursor falhou (${String(r.erro).slice(0, 160)}): caindo para o Claude Code`);
+    const f = cfg.tipos[params.fallback] || cfg.tipos.plano;
+    params = { ...params, motor: 'claude', modelo: f.modelo, esforco: f.esforco, voltas: f.voltas, modo: undefined, retomar: undefined };
+  }
   for (let i = 0; i <= cfg.tentativasLimite; i += 1) {
     r = await rodarClaude(cfg, params);
     if (r.ok || !ehLimite(r.erro) || i === cfg.tentativasLimite) break;
@@ -117,7 +125,7 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
   const frente = pedido.ref?.frente ? String(pedido.ref.frente) : null;
   try {
     const rodar = async () => {
-      const base = { repo: pedido.repo, modelo: tipo.modelo, esforco: tipo.esforco, motor: tipo.motor, voltas: tipo.voltas };
+      const base = { repo: pedido.repo, modelo: tipo.modelo, esforco: tipo.esforco, motor: tipo.motor, voltas: tipo.voltas, modo: tipo.modo, fallback: tipo.fallback };
       let extra = '';
       let w = null;
       if (tipo.worktree) {

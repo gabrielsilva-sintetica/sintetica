@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { carregarConfig } from '../src/config.mjs';
 import { blocosDoEdwin, promptDoAgente } from '../src/prompts.mjs';
-import { lerSaida, rodarClaude } from '../src/claude.mjs';
+import { cursorRecusou, lerSaida, rodarClaude, rodarCursor } from '../src/claude.mjs';
 import { executarPedido, rodarLaco } from '../src/laco.mjs';
 
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'exec-vps-'));
@@ -242,4 +242,93 @@ test('modelos e esforço (pedido do Gabriel, 01/11): Haiku no dia a dia, Sonnet 
   assert.deepEqual([t('spider', 'leitura').modelo, t('spider', 'plano').modelo, t('spider', 'codigo').modelo], ['haiku', 'haiku', 'sonnet']);
   const trocado = carregarConfig({ PAINEL_INTERNAL_KEY: 'x'.repeat(20), EXECUTOR_ESFORCO_DISTILLA: 'medium' });
   assert.equal(tipoDoPedido(trocado, { agente: 'distilla', ref: {} }).esforco, 'medium');
+});
+
+// ---- motor Cursor (CLI `agent -p`): um "agent" falso que ecoa os argumentos e a chave usada
+const agentFalso = path.join(pasta, 'agent-falso.mjs');
+fs.writeFileSync(agentFalso, `
+const a = process.argv.slice(2);
+const prompt = a.at(-1);
+const chave = process.env.CURSOR_API_KEY || '(login)';
+if (process.env.CURSOR_AUTH_TOKEN) { process.stderr.write('permission_denied: token do Origin'); process.exit(1); }
+if (prompt.includes('LIMITE') && chave !== 'k1') { process.stderr.write('ActionRequiredError: Weekly usage limit reached.'); process.exit(1); }
+if (prompt.includes('SEMPRE_LIMITE')) { process.stderr.write('ActionRequiredError: Weekly usage limit reached.'); process.exit(1); }
+if (prompt.includes('QUEBRA')) { process.stderr.write('falha qualquer'); process.exit(2); }
+console.log(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, duration_ms: 1500, result: 'ok ' + chave + ' ' + a.filter((x) => x.startsWith('--')).join(','), session_id: 'cs-1', usage: { inputTokens: 100, outputTokens: 5, cacheReadTokens: 50 } }));
+`);
+const cfgC = (extra = {}) => ({ ...cfg(), cursorBin: process.execPath, claudePrefixo: [agentFalso], cursorContas: [{ rotulo: 'cursor-2', chave: 'k2' }, { rotulo: 'cursor-1', chave: 'k1' }], ...extra });
+
+test('lerSaida: JSON da CLI do Cursor (camelCase)', () => {
+  const o = lerSaida(JSON.stringify({ type: 'result', is_error: false, result: 'oi', session_id: 'x', duration_ms: 900, usage: { inputTokens: 10, outputTokens: 3, cacheReadTokens: 7 } }));
+  assert.equal(o.result, 'oi');
+  assert.equal(o.tokensEntrada, 17);
+  assert.equal(o.tokensSaida, 3);
+  assert.equal(o.erro, null);
+  assert.equal(lerSaida(JSON.stringify({ is_error: true, result: 'falhou', usage: { inputTokens: 1, outputTokens: 0 } })).erro, 'falhou');
+});
+
+test('config: tipos do Cursor e contas', () => {
+  const c = carregarConfig({ PAINEL_INTERNAL_KEY: 'k', CURSOR_API_KEY_SINTETICA: 'a', CURSOR_API_KEY: 'b', EXECUTOR_MODELO_CURSOR_LEITURA: 'auto' });
+  assert.equal(c.tipos['cursor-leitura'].motor, 'cursor');
+  assert.equal(c.tipos['cursor-leitura'].modo, 'ask');
+  assert.equal(c.tipos['cursor-leitura'].modelo, 'auto');
+  assert.equal(c.tipos['cursor-codigo'].worktree, true);
+  assert.deepEqual(c.cursorContas.map((x) => x.rotulo), ['cursor-2', 'cursor-1']);
+  assert.equal(carregarConfig({}).cursorContas.length, 1); // só o login da máquina
+  assert.equal(c.tipos.leitura.motor, 'claude'); // os tipos antigos não mudam
+});
+
+test('rodarCursor: --trust, ask/force, chave da conta e sem CURSOR_AUTH_TOKEN', async () => {
+  process.env.CURSOR_AUTH_TOKEN = 'token-do-origin';
+  try {
+    const ask = await rodarCursor(cfgC(), { prompt: 'leia', repo: 'sintetica', modelo: 'composer-2.5-fast', modo: 'ask' });
+    assert.equal(ask.ok, true);
+    assert.match(ask.result, /ok k2 .*--trust.*--mode.*--model/);
+    assert.doesNotMatch(ask.result, /--force/);
+    assert.equal(ask.conta, 'cursor-2');
+    assert.equal(ask.tokensEntrada, 150);
+    const cod = await rodarCursor(cfgC(), { prompt: 'edite', repo: 'sintetica', modelo: 'auto' });
+    assert.match(cod.result, /--force/);
+    const login = await rodarCursor(cfgC({ cursorContas: [{ rotulo: 'cursor-2', chave: '' }] }), { prompt: 'x', repo: 'sintetica' });
+    assert.match(login.result, /ok \(login\)/);
+  } finally { delete process.env.CURSOR_AUTH_TOKEN; }
+});
+
+test('rodarCursor: limite da conta 2 passa para a conta 1; as duas no limite devolvem erro; erro comum não troca de conta', async () => {
+  const r = await rodarCursor(cfgC(), { prompt: 'LIMITE', repo: 'sintetica' });
+  assert.equal(r.ok, true);
+  assert.equal(r.conta, 'cursor-1');
+  const tudo = await rodarCursor(cfgC(), { prompt: 'SEMPRE_LIMITE', repo: 'sintetica' });
+  assert.equal(tudo.ok, false);
+  assert.match(tudo.erro, /cursor-2.*cursor-1/);
+  const q = await rodarCursor(cfgC(), { prompt: 'QUEBRA', repo: 'sintetica' });
+  assert.equal(q.ok, false);
+  assert.doesNotMatch(q.erro, /cursor-1/);
+  assert.equal(cursorRecusou('Weekly usage limit reached'), true);
+  assert.equal(cursorRecusou('erro de sintaxe'), false);
+});
+
+test('pedido cursor-leitura: roda pelo Cursor; no limite das duas contas cai para o Claude Code', async () => {
+  const mk = (id, prompt) => ({ id, agente: 'spider', titulo: 't', repo: 'sintetica', prompt, tentativas: 1, ref: { tipo: 'cursor-leitura' } });
+  const api1 = apiFalsa([mk('aaaaaaaa-1', 'leia')]);
+  const c = cfgC();
+  c.claudePrefixo = [agentFalso]; // a mesma saída falsa serve ao bin do cursor; o claude cai em outro falso abaixo
+  await executarPedido(c, api1, await api1.reivindicar(), 'v0');
+  assert.match(api1.feitos[0].saida, /^ok k2/);
+  assert.equal(api1.feitos[0].tipo, 'cursor-leitura');
+  assert.match(api1.feitos[0].modelo, /cursor-2/);
+  // limite nas duas contas: o fallback roda `claude` (falso do Claude, "feito: …")
+  const bins = { ...cfg(), cursorBin: process.execPath, claudeBin: process.execPath, cursorContas: [{ rotulo: 'cursor-2', chave: 'k2' }] };
+  const dispatcher = fs.writeFileSync(path.join(pasta, 'duplo.mjs'), `
+import { spawnSync } from 'node:child_process';
+const a = process.argv.slice(2);
+if (a.includes('--trust')) { process.stderr.write('ActionRequiredError: Weekly usage limit reached.'); process.exit(1); }
+const r = spawnSync(process.execPath, [${JSON.stringify(falso)}, ...a], { input: await new Promise((ok) => { let d=''; process.stdin.on('data', (x)=>d+=x).on('end', ()=>ok(d)); }), encoding: 'utf8' });
+process.stdout.write(r.stdout); process.exit(r.status);
+`);
+  bins.claudePrefixo = [path.join(pasta, 'duplo.mjs')];
+  const api2 = apiFalsa([mk('bbbbbbbb-2', 'leia de novo')]);
+  await executarPedido(bins, api2, await api2.reivindicar(), 'v0');
+  assert.equal(api2.feitos[0].erro, null);
+  assert.match(api2.feitos[0].saida, /^feito: /);
 });

@@ -36,6 +36,14 @@ export function carregarConfig(env = process.env) {
     agyComandos: (env.EXECUTOR_AGY_COMANDOS || 'git,ls,cat,node,npm,npx,python3').split(',').map((s) => s.trim()).filter(Boolean),
     // modo de permissão do agy sem tela (ex.: always-proceed, liberado pelo Gabriel em 31/10); vazio = padrão do agy
     agyPermissao: env.EXECUTOR_AGY_PERMISSAO || '',
+    // CLI do Cursor (`agent -p`), motor barato do executor (pedido do Gabriel, 01/11). Sem chave no ambiente ela usa o login da
+    // máquina (conta da Sintetica, cursor-2); com chaves, tenta cursor-2, depois cursor-1, e por fim cai para o Claude Code.
+    cursorBin: env.EXECUTOR_CURSOR_BIN || `${os.homedir()}/.local/bin/agent`,
+    cursorContas: [
+      { rotulo: 'cursor-2', chave: env.CURSOR_API_KEY_SINTETICA || '' },
+      ...(env.CURSOR_API_KEY ? [{ rotulo: 'cursor-1', chave: env.CURSOR_API_KEY }] : []),
+    ],
+    cursorTimeoutMin: inteiro(env.EXECUTOR_CURSOR_TIMEOUT_MIN, 20),
     worktreesDir: env.EXECUTOR_WORKTREES_DIR || `${env.EXECUTOR_REPOS_DIR || '/srv/sintetica'}/pedidos`,
     esperaLimiteMin: inteiro(env.EXECUTOR_ESPERA_LIMITE_MIN, 15),
     tentativasLimite: inteiro(env.EXECUTOR_TENTATIVAS_LIMITE, 8),
@@ -60,10 +68,14 @@ function tiposDe(env) {
     leitura: { motor: 'claude', modelo: 'haiku', voltas: 8 },
     plano: { motor: 'claude', modelo: 'haiku', voltas: 15 },
     codigo: { motor: 'claude', modelo: 'sonnet', voltas: 40, worktree: true },
+    // Cursor CLI: leitura e plano em --mode ask (o --mode plan sem tela devolve texto vazio, medido em 01/11); código com --force
+    'cursor-leitura': { motor: 'cursor', modelo: 'composer-2.5-fast', modo: 'ask', voltas: 1, fallback: 'leitura' },
+    'cursor-plano': { motor: 'cursor', modelo: 'composer-2.5-fast', modo: 'ask', voltas: 1, fallback: 'plano' },
+    'cursor-codigo': { motor: 'cursor', modelo: 'composer-2.5-fast', voltas: 1, worktree: true, fallback: 'codigo' },
     front: { motor: 'agy', modelo: 'gemini-4-argon-medium', voltas: 20, worktree: true },
   };
   for (const [k, t] of Object.entries(base)) {
-    const K = k.toUpperCase();
+    const K = k.toUpperCase().replace(/-/g, '_');
     t.modelo = env[`EXECUTOR_MODELO_${K}`] || t.modelo;
     t.voltas = inteiro(env[`EXECUTOR_VOLTAS_${K}`], t.voltas);
     t.motor = env[`EXECUTOR_MOTOR_${K}`] || t.motor;
