@@ -2215,3 +2215,8 @@
     transform: translateY(0) scale(0.995);
   }
 }
+
+/* Menu do usuário no topo: no celular só a foto e a seta, para não apertar a barra. */
+@media (max-width: 640px) {
+  .s-user-chip-nome { display: none; }
+}

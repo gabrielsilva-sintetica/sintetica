@@ -8,6 +8,7 @@ import { Badge } from '../primitives/Badge';
 import { StatusDot, Pulse } from '../primitives/StatusDot';
 import { CommandPalette } from './CommandPalette';
 import { Sheet } from '../primitives/Sheet';
+import { UserMenu } from './UserMenu';
 import {
   AudioLines,
   LayoutDashboard,
@@ -21,6 +22,7 @@ import {
   BookOpen,
   Plug,
   BarChart3,
+  Wallet,
   Menu,
   ChevronLeft,
   ChevronRight,
@@ -78,6 +80,7 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   'book-open': BookOpen,
   plug: Plug,
   'bar-chart-3': BarChart3,
+  wallet: Wallet,
   sparkles: Sparkles,
   building: Building2,
   funnel: Filter,
@@ -661,6 +664,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           {/* Lado Direito: extra (Vega), Paleta de Comandos e Indicador SSE */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--pad-sm)' }}>
             {cabecalhoExtra}
+            {onLogout ? <UserMenu nome={userEmail} avatar={userAvatar} onLogout={onLogout} /> : null}
             <button
               ref={commandButtonRef}
               type="button"

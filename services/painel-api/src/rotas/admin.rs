@@ -45,7 +45,7 @@ fn so_admin(u: Option<Extension<UsuarioDaSessao>>) -> Result<UsuarioDaSessao, Ap
 
 async fn eu(State(state): State<AppState>, u: Option<Extension<UsuarioDaSessao>>) -> Result<Json<Value>, AppError> {
     let u = sessao(u)?;
-    let r = sqlx::query("SELECT focus, avatar, vega_limit_day_usd::float8 AS dia, vega_limit_month_usd::float8 AS mes FROM painel.panel_users WHERE id = $1")
+    let r = sqlx::query("SELECT focus, avatar, acesso_creditos, vega_limit_day_usd::float8 AS dia, vega_limit_month_usd::float8 AS mes FROM painel.panel_users WHERE id = $1")
         .bind(u.id)
         .fetch_one(&state.pool)
         .await?;
@@ -53,6 +53,7 @@ async fn eu(State(state): State<AppState>, u: Option<Extension<UsuarioDaSessao>>
     Ok(Json(json!({
         "id": u.id, "username": u.username, "role": u.role, "focus": r.get::<Option<String>, _>("focus"),
         "avatar": r.get::<Option<String>, _>("avatar"),
+        "creditos": u.admin() || r.get::<bool, _>("acesso_creditos"),
         "vega": { "limit_day_usd": r.get::<Option<f64>, _>("dia"), "limit_month_usd": r.get::<Option<f64>, _>("mes"),
                   "spent_day_usd": dia, "spent_month_usd": mes },
     })))
