@@ -16,6 +16,7 @@ import { EdwinFlutuante } from '../../features/edwin/EdwinFlutuante';
 import { ControleDaTrilha, TrilhaDaPlataforma } from '../../components/sons/Trilha';
 import { ViagemDoShell } from '../../components/viagem/ViagemDoShell';
 import { avisarVisita, useUsuario } from '../../lib/usuario';
+import { TourNaTela } from '../../features/guia/TourNaTela';
 
 /** A marca viva no estado do momento: ao lado do nome SINTETICA fica o monograma da empresa; o ícone do Vega é o rosto dele. */
 function MarcaViva({ tamanho, sintetica = false }: { tamanho: number; sintetica?: boolean }) {
@@ -100,6 +101,7 @@ export default function PainelLayout({
           {children}
         </AppShell>
         <EdwinFlutuante rota={pathname || '/'} />
+        <TourNaTela />
         {pathname === '/chat' || pathname?.startsWith('/chat/') ? null : <VegaFlutuante rota={pathname || '/'} />}
       </VegaProvider>
     </ToastProvider>

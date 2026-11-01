@@ -33,7 +33,7 @@ export interface PerfilDoMenu {
 }
 
 const ITENS_DO_FOCO: Record<string, string[]> = {
-  crm: ['comercial', 'crm', 'clientes', 'chat'],
+  crm: ['comercial', 'crm', 'clientes', 'chat', 'guia'],
 };
 
 /** Itens que o perfil vê. Sem perfil (carregando), o menu de quem não é admin, sem foco. */
@@ -102,6 +102,15 @@ export const NAV_ITEMS: NavItem[] = [
     section: 'inicio',
     ready: true,
     description: 'Os ambientes criativos num só mundo: a galáxia da frota e o mapa do Spider ligados por portais reais',
+  },
+  {
+    id: 'guia',
+    label: 'Guia',
+    href: '/guia',
+    iconName: 'graduation-cap',
+    section: 'inicio',
+    ready: true,
+    description: 'O painel explicado do começo ao fim: tour das telas, visualizações, plataforma e o que está em construção',
   },
   {
     id: 'vega',

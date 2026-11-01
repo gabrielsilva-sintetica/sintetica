@@ -11,6 +11,7 @@ import { Sheet } from '../primitives/Sheet';
 import { UserMenu } from './UserMenu';
 import {
   AudioLines,
+  GraduationCap,
   LayoutDashboard,
   Orbit,
   Compass,
@@ -88,6 +89,7 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   'folder-kanban': FolderKanban,
   'app-window': AppWindow,
   'audio-lines': AudioLines,
+  'graduation-cap': GraduationCap,
   spider: IconeSpider,
 };
 
@@ -194,6 +196,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           l: '/clientes',
           r: '/clientes/crm',
           f: '/tarefas',
+          h: '/guia',
           k: '/_kit',
         };
         const dest = destMap[e.key.toLowerCase()];
