@@ -117,7 +117,7 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
   const frente = pedido.ref?.frente ? String(pedido.ref.frente) : null;
   try {
     const rodar = async () => {
-      const base = { repo: pedido.repo, modelo: tipo.modelo, motor: tipo.motor, voltas: tipo.voltas };
+      const base = { repo: pedido.repo, modelo: tipo.modelo, esforco: tipo.esforco, motor: tipo.motor, voltas: tipo.voltas };
       let extra = '';
       let w = null;
       if (tipo.worktree) {

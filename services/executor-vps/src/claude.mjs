@@ -56,7 +56,7 @@ export function ehLimite(erro) {
  * `motor`: 'claude' (padrão) ou 'agy'. `voltas` = --max-turns. `cwd` e `ferramentas` mudam por tipo.
  * Timeout: SIGTERM e, 10 s depois, SIGKILL. Devolve `{ ok, ...saida, sessao }`.
  */
-export function rodarClaude(cfg, { prompt, repo, modelo, retomar, novaSessao, motor = 'claude', voltas, cwd, ferramentas }) {
+export function rodarClaude(cfg, { prompt, repo, modelo, esforco, retomar, novaSessao, motor = 'claude', voltas, cwd, ferramentas }) {
   const sid = retomar || novaSessao || randomUUID();
   let bin;
   let args;
@@ -72,6 +72,7 @@ export function rodarClaude(cfg, { prompt, repo, modelo, retomar, novaSessao, mo
     bin = cfg.claudeBin;
     args = ['-p', '--output-format', 'json', '--allowedTools', ferramentas || cfg.ferramentas, ...cfg.claudeArgsExtras];
     if (modelo) args.push('--model', modelo);
+    if (esforco) args.push('--effort', esforco);
     if (voltas) args.push('--max-turns', String(voltas));
     args.push(retomar ? '--resume' : '--session-id', sid);
   }

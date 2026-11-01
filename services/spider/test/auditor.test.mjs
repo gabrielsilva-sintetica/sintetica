@@ -423,6 +423,7 @@ test('modelos-por-tarefa: Opus no chat, Opus lendo e Opus pesando no gasto do di
   const { avaliar } = await import('../checagens/modelos-por-tarefa.mjs');
   assert.deepEqual(avaliar({ opus_no_chat: 0, opus_lendo: 0, opus_parte_do_custo: 0.2, custo_total_usd: 5 }), []);
   assert.deepEqual(avaliar({ opus_no_chat: 2 }).map((a) => a.alvo), ['opus_no_chat']);
+  assert.deepEqual(avaliar({ nao_haiku_no_chat: 3 }).map((a) => a.alvo), ['chat_fora_do_haiku']);
   assert.deepEqual(avaliar({ opus_lendo: 1 }).map((a) => a.alvo), ['opus_lendo']);
   assert.deepEqual(avaliar({ opus_parte_do_custo: 0.7, custo_total_usd: 10 }).map((a) => a.alvo), ['opus_parte_do_custo']);
   assert.deepEqual(avaliar({ opus_parte_do_custo: 0.9, custo_total_usd: 1 }), []);

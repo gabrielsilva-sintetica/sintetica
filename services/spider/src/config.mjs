@@ -101,7 +101,9 @@ export function carregarConfig({ env = process.env, home = os.homedir(), ler } =
     consertoPorDia: num('SPIDER_CONSERTO_POR_DIA', 6),
     consertoTentativas: num('SPIDER_CONSERTO_TENTATIVAS', 2),
     consertoMin: num('SPIDER_CONSERTO_MIN', 25),
-    consertoModelo: v('SPIDER_CONSERTO_MODELO'),
+    // Spider = depuração (pedido do Gabriel, 01/11): Sonnet em esforço mínimo; sem a variável, o Claude Code caía no Opus
+    consertoModelo: v('SPIDER_CONSERTO_MODELO') || 'sonnet',
+    consertoEsforco: v('SPIDER_CONSERTO_ESFORCO') || 'low',
     claudeBin: v('SPIDER_CLAUDE_BIN', 'claude'),
     /** caça a bugs: hora (Brasília) em que roda testes e linters da frota */
     cacaHora: String(v('SPIDER_CACA_HORA', '04:30')),

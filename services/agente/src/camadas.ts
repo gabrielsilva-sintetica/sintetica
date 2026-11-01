@@ -4,10 +4,11 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { PAPEIS } from "./papeis.ts";
 
 /**
- * Camadas (pedido do Gabriel, 2026-10-30): o Vega conversa no Sonnet 5.5 em esforço alto; o Opus 5.5 fica para o que é
- * complexo (estrategista, chamado pelo Vega, e o Distilla em esforço médio); o Haiku 5.5 lê e executa (documentos,
- * propostas, leituras, envios). `estrategista` e `distilla` gravam no banco como `manager` (o modelo e o `purpose`
- * da linha dizem qual foi).
+ * Camadas (pedido do Gabriel, 2026-11-01: "até o modelo Sonnet é demais para as tarefas cotidianas, para tudo que é
+ * reenvio de tarefas, conexões do VEGA, 90% de tudo, pode deixar o Haiku ... todos eles com baixo nível de esforço (o
+ * esforço mínimo possível)"): o Vega conversa no Haiku 5.5, e o Haiku também lê e redige; o Opus 5.5 fica para o que é
+ * difícil de verdade (estrategista, chamado pelo Vega) e para a estratégia de alto nível do Distilla. Todas as camadas em
+ * esforço mínimo (`low`). `estrategista` e `distilla` gravam no banco como `manager` (o modelo e o `purpose` dizem qual foi).
  */
 export type LayerName = "scout" | "worker" | "manager" | "estrategista" | "distilla";
 /** Camadas que o banco aceita em `llm_usage.layer`. */
@@ -26,20 +27,21 @@ export interface LayerSpec {
 export const LAYERS: Readonly<Record<LayerName, LayerSpec>> = {
   scout: { name: "scout", model: "claude-haiku-5-5", effort: "low", maxTokens: 4000 },
   // Documentos, propostas, textos, leituras e envios: Haiku com folga para um documento inteiro.
-  worker: { name: "worker", model: "claude-haiku-5-5", effort: "medium", maxTokens: 16000 },
-  // O pensamento conta no max_tokens; 32000 dá folga para planos longos sem cortar a resposta.
-  manager: { name: "manager", model: "claude-sonnet-5-5", effort: "high", maxTokens: 32000 },
-  estrategista: { name: "estrategista", model: "claude-opus-5-5", effort: "high", maxTokens: 16000 },
-  distilla: { name: "distilla", model: "claude-opus-5-5", effort: "medium", maxTokens: 16000 },
+  worker: { name: "worker", model: "claude-haiku-5-5", effort: "low", maxTokens: 16000 },
+  // O Vega: Haiku em esforço mínimo (reenvio de tarefas, conexões, conversa do dia a dia). O pensamento conta no max_tokens.
+  manager: { name: "manager", model: "claude-haiku-5-5", effort: "low", maxTokens: 32000 },
+  estrategista: { name: "estrategista", model: "claude-opus-5-5", effort: "low", maxTokens: 16000 },
+  distilla: { name: "distilla", model: "claude-opus-5-5", effort: "low", maxTokens: 16000 },
 };
 
 export function camadaNoBanco(c: LayerName): CamadaNoBanco {
   return c === "estrategista" || c === "distilla" ? "manager" : c;
 }
 
-/** Esforço do manager: alto em conversa e em plano (o que pede mais vai ao estrategista). O esforço não mexe no cache da BASE (medido em 2026-10-30). */
+/** Esforço do manager: mínimo em conversa e em plano (pedido do Gabriel, 2026-11-01); o que é difícil vai ao estrategista.
+ *  A pessoa pode subir o esforço de uma mensagem pelas opções do chat. O esforço não mexe no cache da BASE (medido em 2026-10-30). */
 export function esforcoDoManager(_mode: Mode): Effort {
-  return "high";
+  return "low";
 }
 
 // Preços em US$ por 1 milhão de tokens (referência de 2026-10-06; conferir no Console).

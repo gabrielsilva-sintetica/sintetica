@@ -230,3 +230,15 @@ test('frota: o fim nunca passa na frente do começo (eventos em fila por pedido)
   await executarPedido(cfg(), api, pedido, 'v0');
   assert.deepEqual(ordem, ['run_started', 'run_ended']);
 });
+
+test('modelos e esforço (pedido do Gabriel, 01/11): Haiku no dia a dia, Opus no Distilla, Sonnet no Spider e no código, todos em esforço mínimo', async () => {
+  const { carregarConfig, tipoDoPedido } = await import('../src/config.mjs');
+  const cfg = carregarConfig({ PAINEL_INTERNAL_KEY: 'x'.repeat(20) });
+  const t = (agente, tipo) => tipoDoPedido(cfg, { agente, ref: tipo ? { tipo } : {} });
+  assert.deepEqual([t('edwin').modelo, t('edwin').esforco], ['haiku', 'low']);
+  assert.deepEqual([t('distilla').modelo, t('distilla').esforco], ['opus', 'low']);
+  assert.deepEqual([t('spider').modelo, t('spider').esforco], ['sonnet', 'low']);
+  assert.deepEqual([t('spider', 'leitura').modelo, t('spider', 'plano').modelo, t('spider', 'codigo').modelo], ['haiku', 'haiku', 'sonnet']);
+  const trocado = carregarConfig({ PAINEL_INTERNAL_KEY: 'x'.repeat(20), EXECUTOR_ESFORCO_DISTILLA: 'medium' });
+  assert.equal(tipoDoPedido(trocado, { agente: 'distilla', ref: {} }).esforco, 'medium');
+});

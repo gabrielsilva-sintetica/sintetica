@@ -79,6 +79,27 @@ export const SOB_DEMANDA: ReadonlySet<string> = new Set([
   "painel/00_PLANO_MESTRE.md",
   "painel/contratos/06_api_rest_endpoints.md",
   "docs/integracoes/grokbot.md",
+  // 01/11, rodada 6 (Vega no Haiku): referência que se acha pelo índice (achar_no_repo) e se lê quando precisa
+  "services/agente/instrucoes/INDICE_DO_REPOSITORIO.md",
+  "docs/integracoes/painel-chat.md",
+  "docs/integracoes/drive.md",
+  "docs/integracoes/painel-vega.md",
+  "docs/ambiente/CHAVES_DE_API_POR_SERVICO.md",
+  "docs/ambiente/INFRAESTRUTURA.md",
+  "docs/integracoes/painel-operacao.md",
+  "docs/integracoes/README.md",
+  "docs/integracoes/frontend.md",
+  "docs/integracoes/colab.md",
+  "docs/integracoes/geracao-de-midia.md",
+  "docs/integracoes/distilla.md",
+  "docs/integracoes/painel-tarefas.md",
+  "docs/integracoes/painel-web.md",
+  "painel/contratos/09_identidade_visual_e_front.md",
+  // os resumos 00 a 04 repetem o texto do Gabriel, que fica inteiro no 06
+  "processo/00_INDICE.md",
+  "processo/02_EFFICIENCY_RULES.md",
+  "processo/03_BRANCHES_E_COMMITS.md",
+  "processo/04_RITUAL_DE_SESSAO.md",
 ]);
 
 /** O que entra na BASE no lugar de um documento sob demanda: título e seções (##), sem o corpo. */

@@ -20,12 +20,13 @@ const RAIZ = path.resolve(import.meta.dirname, "..", "..", "..");
 describe("camadas (contrato 07, seção 2)", () => {
   it("modelos e esforços exatamente como no contrato", () => {
     assert.deepEqual([LAYERS.scout.model, LAYERS.scout.effort], ["claude-haiku-5-5", "low"]);
-    assert.deepEqual([LAYERS.worker.model, LAYERS.worker.effort], ["claude-haiku-5-5", "medium"]);
-    assert.deepEqual([LAYERS.manager.model, LAYERS.manager.effort], ["claude-sonnet-5-5", "high"]);
-    assert.deepEqual([LAYERS.estrategista.model, LAYERS.estrategista.effort], ["claude-opus-5-5", "high"]);
-    assert.deepEqual([LAYERS.distilla.model, LAYERS.distilla.effort], ["claude-opus-5-5", "medium"]);
-    assert.equal(esforcoDoManager("chat"), "high");
-    assert.equal(esforcoDoManager("plan"), "high");
+    // pedido do Gabriel (01/11): Haiku no dia a dia, Opus só no difícil e no Distilla, todos em esforço mínimo
+    assert.deepEqual([LAYERS.worker.model, LAYERS.worker.effort], ["claude-haiku-5-5", "low"]);
+    assert.deepEqual([LAYERS.manager.model, LAYERS.manager.effort], ["claude-haiku-5-5", "low"]);
+    assert.deepEqual([LAYERS.estrategista.model, LAYERS.estrategista.effort], ["claude-opus-5-5", "low"]);
+    assert.deepEqual([LAYERS.distilla.model, LAYERS.distilla.effort], ["claude-opus-5-5", "low"]);
+    assert.equal(esforcoDoManager("chat"), "low");
+    assert.equal(esforcoDoManager("plan"), "low");
   });
 
   it("custo: entrada, saída, escrita e leitura de cache por modelo", () => {
@@ -149,7 +150,7 @@ describe("BASE cacheável", () => {
     assert.ok(camadas[0]!.startsWith("Você é o Vega"));
     // o que mais muda (ENV_E_CHAVES, guias) fica na última camada; o processo estável, na primeira
     assert.ok(camadas[2]!.includes('<referencia caminho="docs/ambiente/ENV_E_CHAVES.md">'));
-    assert.ok(camadas[0]!.includes('<arquivo caminho="processo/04_RITUAL_DE_SESSAO.md">'));
+    assert.ok(camadas[0]!.includes('<referencia caminho="processo/04_RITUAL_DE_SESSAO.md">'));
     const blocos = blocosDeSistema(base.texto, "manager", "1h");
     assert.deepEqual(blocos.map((b) => !!b.cache_control), [true, true, false, true]);
     assert.ok(!blocos.some((b) => b.text.includes("CORTE_DE_CACHE")));

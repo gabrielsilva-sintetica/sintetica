@@ -4,22 +4,12 @@
 // fica FORA do prefixo; criar ou mudar uma delas não esfria nada.
 // Como funciona: ferramenta nova entra no fim do CATALOGO e, sem estar nesta lista, vai adiada. Pôr no núcleo regrava o
 // cache uma vez; o momento barato é junto de uma atualização da BASE (`npm run cache:atualizar`), no mesmo deploy.
+// 01/11 (Vega no Haiku): o Haiku cobra 5x mais acima de 100 mil tokens de prompt. Medido: BASE + papel = 89,6 mil; as 68
+// ferramentas do antigo núcleo somavam 31 mil (as adiadas não contam). O núcleo ficou com as 20 que o Vega usa no dia a dia
+// (uso real de 14 dias em llm_usage.tool_names); as outras continuam no catálogo, achadas pela busca de ferramentas.
 export const NUCLEO_DE_FERRAMENTAS: ReadonlySet<string> = new Set([
-  "listar_projetos", "listar_demandas", "listar_tarefas", "ver_tarefa", "ver_agentes", "ver_contas", "ver_execucoes_ao_vivo",
-  "ver_eventos", "buscar_continuidade", "ler_md_repositorio", "ver_custos", "delegar_leitura", "classificar_e_organizar",
-  "rascunhar_packet", "despachar_packet", "enviar_comando_agente", "trocar_conta", "iniciar_job_colab", "delegar_cursor",
-  "cancelar_tarefa", "arquivar_projeto", "ler_arquivo_repo", "ver_commits_repo",
-  "listar_colecoes", "consultar_colecao", "listar_conexoes", "ver_pendencias", "gravar_registros", "apagar_registro",
-  "listar_pasta_drive", "buscar_no_drive", "ler_arquivo_drive", "salvar_texto_no_drive", "criar_pasta_drive", "terminal",
-  "ver_jobs_colab", "renomear_conversa", "ver_clientes", "ver_cliente", "ver_crm", "gravar_cliente", "gravar_negocio_crm",
-  "registrar_atividade_cliente", "ajustar_rotina", "ver_frota", "ver_conversa_com_agente", "falar_com_agente",
-  "pedir_ao_bot_central", "avisar_painel", "ver_metricas_de_velocidade", "ver_maquinas_e_workers", "invocar_distilla",
-  "atribuir_distilla", "lembrar", "memorizar", "ver_indice_da_memoria", "ler_por_delegacao", "ver_conversas_whatsapp",
-  "ler_conversa_whatsapp", "buscar_no_whatsapp", "resumo_comercial", "ver_manual_de_bordo", "delegar_redacao",
-  "consultar_opus", "pedir_briefing_ao_diretor",
-  // 31/10: repositório pelo Cloud Cursor (regra do Gabriel), no núcleo junto do cache:atualizar do mesmo dia
-  "repo_pelo_cursor", "ver_agente_cursor",
-  // 31/10, rodada 3: o índice entra; listar_arvore_repo e buscar_no_repo saem do núcleo (medido: o Vega gastava 2 a 3 voltas
-  // de ~US$ 0,07 cada lendo árvore e busca do GitHub em vez de uma chamada ao Cloud Cursor). Continuam no catálogo, adiadas.
-  "achar_no_repo",
+  "terminal", "falar_com_agente", "ver_conversa_com_agente", "ver_frota", "pedir_ao_bot_central", "ver_agentes",
+  "lembrar", "memorizar", "consultar_colecao", "listar_projetos", "listar_tarefas", "ver_tarefa", "renomear_conversa",
+  "repo_pelo_cursor", "ver_agente_cursor", "achar_no_repo", "ler_arquivo_repo", "ler_por_delegacao", "delegar_redacao",
+  "consultar_opus",
 ]);

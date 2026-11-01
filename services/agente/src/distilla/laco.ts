@@ -1,5 +1,5 @@
 // Laço do Distilla, o subagente de front-end do Vega. Roda dentro da ferramenta `invocar_distilla`, na mesma API do
-// Claude do Vega, no Opus 5.5 em esforço médio, com BASE própria (cacheável). Fluxo (pedido do Gabriel, 2026-10-30):
+// Claude do Vega, no Opus 5.5 em esforço mínimo (pedido do Gabriel, 01/11), com BASE própria (cacheável). Fluxo (pedido do Gabriel, 2026-10-30):
 // o Diretor Grok manda os gerentes do repositório absorverem o que ele precisa e devolverem um briefing estruturado;
 // o Distilla só cria e planeja (não executa; o que lê do repositório vem pelo Cloud Cursor, repo_pelo_cursor); o plano, sempre em várias frentes, volta sozinho ao
 // Diretor, que distribui nos chats dos gerentes, workers e VMs. Cada rodada começa limpa: o pedido, o briefing e o

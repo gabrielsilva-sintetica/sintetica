@@ -23,7 +23,7 @@ export function carregarConfig(env = process.env) {
     ferramentas: env.EXECUTOR_FERRAMENTAS || 'Read,Grep,Glob',
     claudeArgsExtras: (env.EXECUTOR_CLAUDE_ARGS || '').split(' ').filter(Boolean),
     modelos: {
-      edwin: env.EXECUTOR_MODELO_EDWIN || 'sonnet',
+      edwin: env.EXECUTOR_MODELO_EDWIN || 'haiku',
       distilla: env.EXECUTOR_MODELO_DISTILLA || 'opus',
       spider: env.EXECUTOR_MODELO_SPIDER || 'sonnet',
     },
@@ -48,14 +48,17 @@ export function carregarConfig(env = process.env) {
   };
 }
 
-/** Roteador: cada tipo de pedido tem motor, modelo e teto de voltas. `ref.tipo` do pedido escolhe; sem ele vale o agente. */
+/** Roteador: cada tipo de pedido tem motor, modelo, esforço e teto de voltas. `ref.tipo` do pedido escolhe; sem ele vale o agente.
+ *  Modelos (pedido do Gabriel, 01/11): Haiku no dia a dia (Edwin, leitura, plano), Opus só no Distilla (estratégia de alto
+ *  nível), Sonnet no Spider (depuração) e no código; todos em esforço mínimo (`--effort low`). `EXECUTOR_MODELO_<TIPO>` e
+ *  `EXECUTOR_ESFORCO_<TIPO>` trocam sem mexer no código. */
 function tiposDe(env) {
   const base = {
-    edwin: { motor: 'claude', modelo: 'sonnet', voltas: 12 },
+    edwin: { motor: 'claude', modelo: 'haiku', voltas: 12 },
     distilla: { motor: 'claude', modelo: 'opus', voltas: 30 },
     spider: { motor: 'claude', modelo: 'sonnet', voltas: 15 },
     leitura: { motor: 'claude', modelo: 'haiku', voltas: 8 },
-    plano: { motor: 'claude', modelo: 'sonnet', voltas: 15 },
+    plano: { motor: 'claude', modelo: 'haiku', voltas: 15 },
     codigo: { motor: 'claude', modelo: 'sonnet', voltas: 40, worktree: true },
     front: { motor: 'agy', modelo: 'gemini-4-argon-medium', voltas: 20, worktree: true },
   };
@@ -64,6 +67,7 @@ function tiposDe(env) {
     t.modelo = env[`EXECUTOR_MODELO_${K}`] || t.modelo;
     t.voltas = inteiro(env[`EXECUTOR_VOLTAS_${K}`], t.voltas);
     t.motor = env[`EXECUTOR_MOTOR_${K}`] || t.motor;
+    if (t.motor === 'claude') t.esforco = env[`EXECUTOR_ESFORCO_${K}`] || t.esforco || 'low';
   }
   return base;
 }

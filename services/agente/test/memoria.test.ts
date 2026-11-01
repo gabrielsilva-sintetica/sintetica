@@ -67,7 +67,8 @@ describe("ferramentas: lembrar, memorizar e ler_por_delegacao no Vega", () => {
       indice: async () => [],
     };
     const c = await criarCenario((params, i) => {
-      if (params.model === "claude-haiku-5-5") return { content: [texto("O layout tem 3 colunas; o painel de agentes fica à direita.")] };
+      // o Vega também é Haiku desde 01/11: o scout se distingue por não levar ferramentas
+      if (!(params as { tools?: unknown[] }).tools?.length) return { content: [texto("O layout tem 3 colunas; o painel de agentes fica à direita.")] };
       if (i === 0)
         return {
           content: [
@@ -86,7 +87,7 @@ describe("ferramentas: lembrar, memorizar e ler_por_delegacao no Vega", () => {
       assert.equal((buscas[0] as { projeto: string }).projeto, "painel-a2a");
       assert.equal(gravados[0]!.fonte, "nota");
       // o scout (Haiku) recebeu o material; o manager recebeu só a resposta curta
-      const haiku = c.claude.completes.find((x) => x.params.model === "claude-haiku-5-5");
+      const haiku = c.claude.completes.find((x) => x.params.model === "claude-haiku-5-5" && !(x.params as { tools?: unknown[] }).tools?.length);
       assert.ok(haiku, "o scout não foi chamado");
       const segunda = c.claude.streams[1]!.params as { messages: { content: unknown }[] };
       const resultado = JSON.stringify(segunda.messages.at(-1)!.content);

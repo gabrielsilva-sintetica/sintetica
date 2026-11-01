@@ -49,3 +49,7 @@ MD de execução `docs/diario/execucoes/RCC-repo-via-cloud-cursor--MD_EXECUCAO.m
 - cursor-1 na VPS: login da CLI em `/srv/sintetica/cursor-1-home` (com `.ssh` ligado ao do usuário), workers `vps1-*`; Grok VM: `grok-vm-*` (4 agentes). Não apagar logins: o Gabriel pediu.
 - Bots usam `a2a repo achar` e `a2a cursor ler|alterar`.
 - Comando ao Grok Machine pode ficar `done` sem resultado mesmo tendo sido feito: conferir o efeito.
+
+## 9. Rodada 6 (01/11)
+- Vega, Edwin, scout e worker: Haiku em esforço mínimo. Distilla e estrategista: Opus em esforço mínimo. Spider (conserto e diagnóstico) e código da fila: Sonnet em esforço mínimo. Executor: `EXECUTOR_MODELO_<TIPO>` e `EXECUTOR_ESFORCO_<TIPO>`; Spider: `SPIDER_CONSERTO_MODELO` e `SPIDER_CONSERTO_ESFORCO`.
+- O Haiku cobra 5x acima de 100 mil tokens de prompt: o prompt do Vega ficou em 98.352 (BASE 186 mil caracteres, 20 ferramentas no núcleo; as adiadas não contam, medido). Ferramenta nova no núcleo ou documento novo na BASE empurra para cima: conferir com `npm run base:contar -w @sintetica/agente -- --env ~/.sintetica/painel-prod.env` (contagem gratuita).
