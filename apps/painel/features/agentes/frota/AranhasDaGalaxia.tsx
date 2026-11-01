@@ -111,6 +111,8 @@ export interface DestinoDaAranha {
   y: number;
   r: number;
   nome: string;
+  /** a aranha numa cidade do planeta é pequena, na proporção dela (~16% do diâmetro da cidade): 1 = o tamanho de sempre */
+  escala?: number;
 }
 
 /** Medidas de desenho (não vêm de dado): descida e subida pelo fio, pulso de rádio, tamanho no mundo. */
@@ -357,14 +359,15 @@ const arco = (c: { x: number; y: number }, r: number, de: number, ate: number) =
 /** A interação no corpo (o que se vê acontecer nele), pelo gesto. De longe só a luz no ponto. */
 function InteracaoNoCorpo({ g, d, cor, perto, cabeca }: { g: GestoNoCorpo; d: DestinoDaAranha; cor: string; perto: boolean; cabeca: { x: number; y: number } }) {
   const r = d.r;
+  const T = TAMANHO_DA_ARANHA * (d.escala ?? 1);
   return (
     <g className={estilos.acao} style={{ '--cor': cor } as React.CSSProperties}>
-      {perto ? null : <circle cx={g.x} cy={g.y} r={TAMANHO_DA_ARANHA} className={estilos.luz} />}
+      {perto ? null : <circle cx={g.x} cy={g.y} r={T} className={estilos.luz} />}
       {/* contato: a onda que sai de onde a aranha toca o corpo, para a interação se ver no alvo */}
       {perto ? (
         <>
-          <circle cx={g.x} cy={g.y} r={TAMANHO_DA_ARANHA * 0.45} className={estilos.contato} />
-          <circle cx={g.x} cy={g.y} r={TAMANHO_DA_ARANHA * 0.45} className={`${estilos.contato} ${estilos.contatoAtrasado}`} />
+          <circle cx={g.x} cy={g.y} r={T * 0.45} className={estilos.contato} />
+          <circle cx={g.x} cy={g.y} r={T * 0.45} className={`${estilos.contato} ${estilos.contatoAtrasado}`} />
         </>
       ) : null}
       {!perto ? null : g.lente ? (
@@ -384,9 +387,9 @@ function InteracaoNoCorpo({ g, d, cor, perto, cabeca }: { g: GestoNoCorpo; d: De
             <>
               <line x1={cabeca.x} y1={cabeca.y} x2={g.costura.ponta.x} y2={g.costura.ponta.y} className={estilos.feixeDoMacarico} vectorEffect="non-scaling-stroke" />
               <g transform={`translate(${g.costura.ponta.x} ${g.costura.ponta.y})`} className={estilos.solda}>
-                <circle r={TAMANHO_DA_ARANHA * 0.1} className={estilos.arco} />
+                <circle r={T * 0.1} className={estilos.arco} />
                 {Array.from({ length: 9 }, (_, i) => (
-                  <circle key={i} r={TAMANHO_DA_ARANHA * 0.028} className={estilos.faisca} style={{ '--a': `${i * 40 - 20}deg`, '--d': `${TAMANHO_DA_ARANHA * (0.6 + (i % 3) * 0.25)}px`, '--t': `${-i * 0.11}s` } as React.CSSProperties} />
+                  <circle key={i} r={T * 0.028} className={estilos.faisca} style={{ '--a': `${i * 40 - 20}deg`, '--d': `${T * (0.6 + (i % 3) * 0.25)}px`, '--t': `${-i * 0.11}s` } as React.CSSProperties} />
                 ))}
               </g>
             </>
@@ -405,17 +408,17 @@ function InteracaoNoCorpo({ g, d, cor, perto, cabeca }: { g: GestoNoCorpo; d: De
           {/* o erro: bicho vermelho que pisca; o casulo de fio cresce em volta dele e ela o leva pendurado */}
           {g.captura.levando ? <line x1={0} y1={0} x2={g.x - g.captura.erro.x} y2={g.y - g.captura.erro.y} className={estilos.fioTecido} vectorEffect="non-scaling-stroke" /> : null}
           <g className={g.captura.casulo < 1 ? estilos.bicho : undefined}>
-            <circle r={TAMANHO_DA_ARANHA * 0.22} className={estilos.erro} />
+            <circle r={T * 0.22} className={estilos.erro} />
             {g.captura.casulo < 1
               ? Array.from({ length: 6 }, (_, i) => {
                   const a = (i / 6) * Math.PI * 2 + 0.3;
-                  return <line key={i} x2={Math.cos(a) * TAMANHO_DA_ARANHA * 0.42} y2={Math.sin(a) * TAMANHO_DA_ARANHA * 0.42} className={estilos.perninha} vectorEffect="non-scaling-stroke" />;
+                  return <line key={i} x2={Math.cos(a) * T * 0.42} y2={Math.sin(a) * T * 0.42} className={estilos.perninha} vectorEffect="non-scaling-stroke" />;
                 })
               : null}
           </g>
           {g.captura.casulo > 0
             ? Array.from({ length: Math.ceil(g.captura.casulo * 6) }, (_, i) => (
-                <ellipse key={i} rx={TAMANHO_DA_ARANHA * 0.34} ry={TAMANHO_DA_ARANHA * 0.2} transform={`rotate(${i * 30})`} className={estilos.casuloFio} vectorEffect="non-scaling-stroke" />
+                <ellipse key={i} rx={T * 0.34} ry={T * 0.2} transform={`rotate(${i * 30})`} className={estilos.casuloFio} vectorEffect="non-scaling-stroke" />
               ))
             : null}
         </g>
@@ -650,7 +653,7 @@ export function AranhasDaGalaxia({
     const g = e.fase === 'agindo' && detalhe ? gestoNoCorpo(e.a.acao, e.d, base, (agora - e.desde) / 1000, (hash(e.a.id) % 100) / 16) : null;
     const f = g ? fioAte(b, controleDoFio(b, g), g, 1) : fioAte(b, c, pouso, Math.max(0.001, t));
     const longe = e.fase === 'agindo' && !g;
-    const tamanho = e.a.gravidade === 'alerta' ? TAMANHO_DA_ARANHA_EM_ALERTA : TAMANHO_DA_ARANHA;
+    const tamanho = (e.a.gravidade === 'alerta' ? TAMANHO_DA_ARANHA_EM_ALERTA : TAMANHO_DA_ARANHA) * (e.d.escala ?? 1);
     const cor = COR_DA_ACAO[e.a.acao];
     const ang = g ? g.ang : e.fase === 'subindo' ? f.ang + Math.PI : f.ang;
     const cabeca = { x: f.p.x + Math.cos(ang) * tamanho * 0.5, y: f.p.y + Math.sin(ang) * tamanho * 0.5 };
@@ -699,7 +702,7 @@ export function AranhasDaGalaxia({
         }}
       >
         <line x1={rabo.x} y1={rabo.y} x2={f.p.x} y2={f.p.y} className={estilos.fio} vectorEffect="non-scaling-stroke" />
-        {g ? <InteracaoNoCorpo g={g} d={e.d} cor={cor} perto={perto} cabeca={cabeca} /> : longe ? <circle cx={f.p.x} cy={f.p.y} r={TAMANHO_DA_ARANHA} className={estilos.luz} style={{ '--cor': cor } as React.CSSProperties} /> : null}
+        {g ? <InteracaoNoCorpo g={g} d={e.d} cor={cor} perto={perto} cabeca={cabeca} /> : longe ? <circle cx={f.p.x} cy={f.p.y} r={tamanho} className={estilos.luz} style={{ '--cor': cor } as React.CSSProperties} /> : null}
         {detalhe ? (
           <Aranha x={f.p.x} y={f.p.y} ang={ang} tamanho={tamanho} pose={g ? g.pose : 'andando'} modulo={e.a.modulo} comPeca={comPeca} pendurada={e.fase !== 'agindo'} />
         ) : (

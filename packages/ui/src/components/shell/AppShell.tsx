@@ -9,6 +9,7 @@ import { StatusDot, Pulse } from '../primitives/StatusDot';
 import { CommandPalette } from './CommandPalette';
 import { Sheet } from '../primitives/Sheet';
 import { UserMenu } from './UserMenu';
+import { Insignia, TituloDoUsuario } from './Insignia';
 import {
   AudioLines,
   GraduationCap,
@@ -44,6 +45,8 @@ export interface AppShellProps {
   userEmail?: string;
   /** Foto do usuário (URL ou data URL); sem ela, o rodapé fica como antes. */
   userAvatar?: string;
+  /** Título do sócio (Imperador, Rei, Diplomata); sem ele, "Operador". */
+  userTitulo?: string;
   currentPath?: string;
   onLogout?: () => void;
   systemStatus?: 'ok' | 'danger' | 'accent';
@@ -97,6 +100,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   children,
   userEmail = 'gabriel@sintetica.ai',
   userAvatar,
+  userTitulo,
   currentPath = '/',
   onLogout,
   systemStatus = 'ok',
@@ -516,26 +520,12 @@ export const AppShell: React.FC<AppShellProps> = ({
             justifyContent: sidebarCollapsed ? 'center' : 'space-between',
           }}
         >
-          {userAvatar ? (
-            <img
-              src={userAvatar}
-              alt=""
-              width={sidebarCollapsed ? 28 : 34}
-              height={sidebarCollapsed ? 28 : 34}
-              style={{
-                borderRadius: '50%',
-                objectFit: 'cover',
-                flexShrink: 0,
-                border: '1px solid var(--border-color)',
-                marginRight: sidebarCollapsed ? 0 : 'var(--pad-sm)',
-              }}
-            />
-          ) : null}
+          <span style={{ marginRight: sidebarCollapsed ? 0 : 'var(--pad-sm)', display: 'inline-flex' }}>
+            <Insignia titulo={userTitulo} avatar={userAvatar} tamanho={sidebarCollapsed ? 32 : 40} />
+          </span>
           {!sidebarCollapsed ? (
             <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-              <span style={{ fontSize: 'var(--step--2)', color: 'var(--text-soft)', fontWeight: 500 }}>
-                Operador
-              </span>
+              <TituloDoUsuario titulo={userTitulo} tamanho={12} />
               <span
                 style={{
                   fontSize: '11px',
@@ -667,7 +657,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           {/* Lado Direito: extra (Vega), Paleta de Comandos e Indicador SSE */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--pad-sm)' }}>
             {cabecalhoExtra}
-            {onLogout ? <UserMenu nome={userEmail} avatar={userAvatar} onLogout={onLogout} /> : null}
+            {onLogout ? <UserMenu nome={userEmail} avatar={userAvatar} titulo={userTitulo} onLogout={onLogout} /> : null}
             <button
               ref={commandButtonRef}
               type="button"

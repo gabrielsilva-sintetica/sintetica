@@ -38,6 +38,7 @@ export * from './components/canvas/Emblem';
 export * from './components/shell/AppShell';
 export * from './components/shell/SectionTabs';
 export * from './components/shell/UserMenu';
+export * from './components/shell/Insignia';
 export * from './components/shell/CommandPalette';
 export * from './components/shell/LiveFeed';
 export * from './components/shell/ConfirmCard';

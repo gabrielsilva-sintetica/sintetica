@@ -82,6 +82,7 @@ export default function PainelLayout({
         <AppShell
           userEmail={usuario?.username || userEmail}
           userAvatar={usuario?.avatar ?? undefined}
+          userTitulo={usuario?.titulo ?? undefined}
           perfil={perfil}
           currentPath={pathname || '/'}
           onLogout={handleLogout}

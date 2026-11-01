@@ -20,6 +20,8 @@ export interface UsuarioAtual {
   foco: string | null;
   /** Miniatura do usuário (data URL) ou null. */
   avatar: string | null;
+  /** Título do sócio (Imperador, Rei, Diplomata…) ou null = Operador. */
+  titulo: string | null;
   /** Pode ver a tela Créditos da API (admin ou sócio com acesso). */
   creditos: boolean;
   vega: UsoDoVega;
@@ -44,6 +46,7 @@ export function mapearUsuario(v: unknown): UsuarioAtual | null {
     admin: v.role === 'admin',
     foco: texto(v.focus),
     avatar: texto(v.avatar),
+    titulo: texto(v.titulo),
     creditos: v.creditos === true,
     vega: mapearUsoDoVega(campo(v, 'vega')),
   };
