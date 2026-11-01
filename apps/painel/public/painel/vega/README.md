@@ -5,6 +5,7 @@
 > 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
 > 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
 > 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../../../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
 <!-- /aviso-do-metodo -->
 
 Camadas de ambiente da página Vega (`@painel/vega`). O personagem em si (monograma, máscara, garra, assinatura) é código, nunca imagem gerada. Regra: `srcset` só até a largura real do original, nunca ampliado; AVIF só quando sai menor que o WebP. Um descritor por peça em `assets-src/painel/vega/` (contrato 11 §3), e um registro por peça na coleção `componentes` do Supabase (chave `vega-<peça>`).

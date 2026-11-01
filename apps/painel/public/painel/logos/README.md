@@ -5,6 +5,7 @@
 > 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
 > 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
 > 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../../../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
 <!-- /aviso-do-metodo -->
 
 Marcas de cada agente na tela Agentes (por projeto e constelação) e na conversa do Vega focada num agente. Fonte: pacote `@lobehub/icons-static-svg@1.99.0` (licença MIT), baixado do jsDelivr em 2026-10-29; SVG puro, sem script nem link externo.

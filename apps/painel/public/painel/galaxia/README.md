@@ -5,6 +5,7 @@
 > 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
 > 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
 > 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../../../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
 <!-- /aviso-do-metodo -->
 
 Peças paradas desenhadas no ChatGPT (GPT Imagem) com a marca do Vega embutida (a máscara e o corte; o monograma é da Sintetica e não entra nas peças do Vega, rodada de 2026-10-30); loops no Grok Imagine a partir delas (primeiro quadro = último quadro = a fonte); o sol em loop do Veo (Antigravity). Tratamento por `scripts/pecas/` e fluxo em `docs/integracoes/pecas-visuais.md`. A tela lê tudo pelo catálogo `apps/painel/components/pecas/catalogo.ts`. Originais, máscaras e vídeos brutos em `C:\dev\_painel_assets_originais\galaxia\` (fora do Git).

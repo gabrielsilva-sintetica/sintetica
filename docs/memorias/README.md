@@ -5,6 +5,7 @@
 > 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
 > 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
 > 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
 <!-- /aviso-do-metodo -->
 
 > Regra R11 (`processo/01_REGRAS_DE_EXECUCAO.md`): ao fim de **toda** execução o agente salva aqui as memórias do projeto, para o próximo agente e o Vega continuarem sem perguntar. Nome: `AAAA-MM-DD--<agente>--<assunto>.md`. Modelo: `_MODELO.md`. Só nomes de variáveis, nunca valores.
@@ -12,6 +13,7 @@
 ## Índice (mais recente primeiro; uma linha por memória)
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
+| 2026-11-01 | claude-code | Aviso do método do leitor nos agentes do painel (agents, manual de bordo, memória), com prova pelo Vega | `2026-11-01--claude-code--aviso-nos-agentes-do-painel.md` |
 | 2026-11-01 | claude-code | Mapa das conexões: fonte única e viva em docs/ambiente, na BASE do Vega e do Distilla, no Spider, `a2a conexoes mapa` e teste que exige entrada por conexão | `2026-11-01--claude-code--mapa-das-conexoes.md` |
 | 2026-11-01 | claude-code | Guia do painel (`/guia`): tour de cada tela, visualizações, plataforma e "Em construção" em dados versionados, teste que exige explicação por tela do menu | `2026-11-01--claude-code--guia-do-painel.md` |
 | 2026-10-31 | antigravity | Peças das partes do interior do Comercial (L2): 7 módulos orbitais com alfa (512 e 1024 px), descritores PromptLens em linha única e troca de `ICONE_DA_PARTE` por `PecaNoSvg` | `2026-10-31--antigravity--cgv-pecas-partes.md` |

@@ -32,7 +32,9 @@ function bloco(rel) {
   const link = path.posix.relative(dir, METODO) || METODO;
   const linhas = ler(FONTE).replace(/\r/g, '').split('\n').filter(Boolean);
   const cab = linhas[0].replace(METODO, `[${METODO}](${link})`);
-  return [INI, ...[cab, ...linhas.slice(1, 4)].map((l) => `> ${l}`), FIM].join('\n');
+  const l7 = linhas.find((l) => l.includes(COMPLETO));
+  const fim = l7 ? [l7.replace(COMPLETO, `[${COMPLETO}](${path.posix.relative(dir, COMPLETO) || COMPLETO})`)] : [];
+  return [INI, ...[cab, ...linhas.slice(1, 4), ...fim].map((l) => `> ${l}`), FIM].join('\n');
 }
 
 function elegiveis() {
