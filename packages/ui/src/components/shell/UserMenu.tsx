@@ -4,14 +4,16 @@
 // Existe para ninguém ficar preso na conta do outro (o ícone de sair do menu lateral era pequeno demais).
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { Insignia, TituloDoUsuario } from './Insignia';
 
 export interface UserMenuProps {
   nome: string;
   avatar?: string;
+  titulo?: string;
   onLogout: () => void;
 }
 
-export const UserMenu: React.FC<UserMenuProps> = ({ nome, avatar, onLogout }) => {
+export const UserMenu: React.FC<UserMenuProps> = ({ nome, avatar, titulo, onLogout }) => {
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
 
@@ -59,7 +61,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({ nome, avatar, onLogout }) =>
           alignItems: 'center',
           gap: '8px',
           minHeight: '40px',
-          padding: '0 10px 0 6px',
+          padding: '0 10px 0 4px',
           border: '1px solid var(--border-color)',
           borderRadius: '999px',
           background: 'rgba(8, 7, 12, 0.6)',
@@ -67,16 +69,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({ nome, avatar, onLogout }) =>
           cursor: 'pointer',
         }}
       >
-        {avatar ? (
-          <img src={avatar} alt="" width={28} height={28} style={{ borderRadius: '50%', objectFit: 'cover' }} />
-        ) : (
-          <span
-            aria-hidden="true"
-            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: '50%', background: 'rgba(168, 85, 247, 0.25)' }}
-          >
-            <UserRound size={16} />
-          </span>
-        )}
+        <Insignia titulo={titulo} avatar={avatar} tamanho={32} />
         <span className="s-user-chip-nome" style={{ fontSize: 'var(--step--1)', fontWeight: 600, maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {nome}
         </span>
@@ -98,8 +91,12 @@ export const UserMenu: React.FC<UserMenuProps> = ({ nome, avatar, onLogout }) =>
             overflow: 'hidden',
           }}
         >
-          <div style={{ padding: '10px 14px', fontSize: 'var(--step--2)', color: 'var(--text-muted)', borderBottom: '1px solid var(--border-color)' }}>
-            Conectado como <strong style={{ color: 'var(--text-primary)' }}>{nome}</strong>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px', borderBottom: '1px solid var(--border-color)' }}>
+            <Insignia titulo={titulo} avatar={avatar} tamanho={44} />
+            <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+              <TituloDoUsuario titulo={titulo} tamanho={12} />
+              <strong style={{ color: 'var(--text-primary)', fontSize: 'var(--step--1)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nome}</strong>
+            </span>
           </div>
           <button type="button" role="menuitem" style={item} onClick={() => { setAberto(false); onLogout(); }}>
             <UserRound size={16} aria-hidden="true" /> Trocar de usuário
