@@ -78,7 +78,7 @@ export async function analisarPelaApi({ pedido, cfg, fetchImpl = fetch }) {
   const r = await fetchImpl('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': cfg.apiChave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: cfg.apiModelo, max_tokens: 16000, output_config: { effort: cfg.apiEsforco ?? 'medium' }, messages: [{ role: 'user', content: pedido }] }),
+    body: JSON.stringify({ model: cfg.apiModelo, max_tokens: 16000, output_config: { effort: cfg.apiEsforco ?? 'low' }, messages: [{ role: 'user', content: pedido }] }),
     signal: AbortSignal.timeout(180_000),
   });
   const corpo = await r.json().catch(() => ({}));

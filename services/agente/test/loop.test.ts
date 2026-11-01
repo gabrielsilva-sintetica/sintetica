@@ -26,7 +26,7 @@ describe("conversa simples", () => {
     const ev = await c.turno("Oi");
     assert.deepEqual(nomes(ev).filter((n, i, a) => a.indexOf(n) === i), ["layer", "text_delta", "usage", "done"]);
     assert.equal(achar(ev, "text_delta").map((e) => e.data.text).join(""), "Olá! Sou o agente do painel.");
-    assert.deepEqual(achar(ev, "layer")[0]?.data, { layer: "manager", model: "claude-haiku-5-5", effort: "low", delegated: false });
+    assert.deepEqual(achar(ev, "layer")[0]?.data, { layer: "manager", model: "claude-haiku-5-5", effort: "medium", delegated: false });
     const done = achar(ev, "done")[0]!.data;
     assert.equal(done.stop_reason, "end_turn");
     assert.equal(done.tool_rounds, 0);
@@ -34,7 +34,7 @@ describe("conversa simples", () => {
     const p = c.claude.streams[0]!.params;
     assert.equal(p.model, "claude-haiku-5-5");
     assert.ok(Array.isArray(p.system) && p.system.length === 2 && p.system.every((b) => b.cache_control?.type === "ephemeral"));
-    assert.deepEqual(p.output_config, { effort: "low" });
+    assert.deepEqual(p.output_config, { effort: "medium" });
     // As ferramentas do servidor estão sempre na lista (o prefixo do cache não muda com as opções); as opções vão em texto.
     assert.deepEqual(p.tools!.slice(-4).map((t) => (t as { type?: string }).type), ["code_execution_20260521", "web_search_20250305", "web_fetch_20250910", "tool_search_tool_regex_20251119"]);
     assert.match((p.messages[0]!.content as { text: string }[]).at(-1)!.text, /<opcoes_da_mensagem web="desligada"/);
@@ -49,7 +49,7 @@ describe("conversa simples", () => {
   it("modo plan também em esforço mínimo (o difícil vai ao estrategista)", async () => {
     const c = await cenario(() => ({ content: [texto("Plano.")] }));
     await c.turno("Planeje", { mode: "plan" });
-    assert.deepEqual(c.claude.streams[0]!.params.output_config, { effort: "low" });
+    assert.deepEqual(c.claude.streams[0]!.params.output_config, { effort: "medium" });
   });
 
   it("registra o uso na painel-api (uma linha por chamada) e emite o custo", async () => {

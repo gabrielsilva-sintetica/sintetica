@@ -85,7 +85,7 @@ export function carregarConfig({ env = process.env, home = os.homedir(), ler } =
     apiChaveDistilla: v('ANTHROPIC_API_KEY'),
     apiModelo: String(v('SPIDER_API_MODELO', 'claude-sonnet-5-5')),
     /** esforço do modelo (os modelos novos não têm orçamento de pensamento: `output_config.effort`); médio, como a conversa do Spider sempre foi */
-    apiEsforco: String(v('SPIDER_API_ESFORCO', 'medium')),
+    apiEsforco: String(v('SPIDER_API_ESFORCO', 'low')),
     /** hora (Brasília) da revisão diária de eficiência e fluxo com o agente de API Claude */
     revisaoHora: String(v('SPIDER_REVISAO_HORA', '07:15')),
     pasta: v('SPIDER_PASTA', path.join(home, '.spider')),

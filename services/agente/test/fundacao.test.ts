@@ -22,11 +22,11 @@ describe("camadas (contrato 07, seção 2)", () => {
     assert.deepEqual([LAYERS.scout.model, LAYERS.scout.effort], ["claude-haiku-5-5", "low"]);
     // pedido do Gabriel (01/11): Haiku no dia a dia em esforço mínimo, Opus só no difícil, Distilla no Sonnet alto
     assert.deepEqual([LAYERS.worker.model, LAYERS.worker.effort], ["claude-haiku-5-5", "low"]);
-    assert.deepEqual([LAYERS.manager.model, LAYERS.manager.effort], ["claude-haiku-5-5", "low"]);
+    assert.deepEqual([LAYERS.manager.model, LAYERS.manager.effort], ["claude-haiku-5-5", "medium"]);
     assert.deepEqual([LAYERS.estrategista.model, LAYERS.estrategista.effort], ["claude-opus-5-5", "low"]);
-    assert.deepEqual([LAYERS.distilla.model, LAYERS.distilla.effort], ["claude-sonnet-5-5", "high"]);
-    assert.equal(esforcoDoManager("chat"), "low");
-    assert.equal(esforcoDoManager("plan"), "low");
+    assert.deepEqual([LAYERS.distilla.model, LAYERS.distilla.effort], ["claude-sonnet-5-5", "medium"]);
+    assert.equal(esforcoDoManager("chat"), "medium");
+    assert.equal(esforcoDoManager("plan"), "medium");
   });
 
   it("custo: entrada, saída, escrita e leitura de cache por modelo", () => {

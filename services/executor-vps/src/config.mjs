@@ -57,14 +57,14 @@ export function carregarConfig(env = process.env) {
 }
 
 /** Roteador: cada tipo de pedido tem motor, modelo, esforço e teto de voltas. `ref.tipo` do pedido escolhe; sem ele vale o agente.
- *  Modelos (pedido do Gabriel, 01/11): Haiku no dia a dia (Edwin, leitura, plano), Sonnet no Spider (depuração) e no
- *  código, em esforço mínimo (`--effort low`); o Distilla (estratégia de alto nível) no Sonnet em esforço alto. `EXECUTOR_MODELO_<TIPO>` e
+ *  Modelos (pedido do Gabriel, 01/11): Edwin no Haiku em esforço médio; Distilla no Sonnet 5.5 em esforço médio; Spider no
+ *  Sonnet 5.5 em esforço baixo; leitura e plano no Haiku e código no Sonnet em esforço baixo (`--effort low`). `EXECUTOR_MODELO_<TIPO>` e
  *  `EXECUTOR_ESFORCO_<TIPO>` trocam sem mexer no código. */
 function tiposDe(env) {
   const base = {
-    edwin: { motor: 'claude', modelo: 'haiku', voltas: 12 },
-    distilla: { motor: 'claude', modelo: 'sonnet', esforco: 'high', voltas: 30 },
-    spider: { motor: 'claude', modelo: 'sonnet', voltas: 15 },
+    edwin: { motor: 'claude', modelo: 'haiku', esforco: 'medium', voltas: 12 },
+    distilla: { motor: 'claude', modelo: 'sonnet', esforco: 'medium', voltas: 30 },
+    spider: { motor: 'claude', modelo: 'sonnet', esforco: 'low', voltas: 15 },
     leitura: { motor: 'claude', modelo: 'haiku', voltas: 8 },
     plano: { motor: 'claude', modelo: 'haiku', voltas: 15 },
     codigo: { motor: 'claude', modelo: 'sonnet', voltas: 40, worktree: true },

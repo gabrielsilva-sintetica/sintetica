@@ -28,21 +28,21 @@ export const LAYERS: Readonly<Record<LayerName, LayerSpec>> = {
   scout: { name: "scout", model: "claude-haiku-5-5", effort: "low", maxTokens: 4000 },
   // Documentos, propostas, textos, leituras e envios: Haiku com folga para um documento inteiro.
   worker: { name: "worker", model: "claude-haiku-5-5", effort: "low", maxTokens: 16000 },
-  // O Vega: Haiku em esforço mínimo (reenvio de tarefas, conexões, conversa do dia a dia). O pensamento conta no max_tokens.
-  manager: { name: "manager", model: "claude-haiku-5-5", effort: "low", maxTokens: 32000 },
+  // O Vega: Haiku em esforço médio (pedido do Gabriel, 01/11: reenvio de tarefas, conexões, conversa do dia a dia). O pensamento conta no max_tokens.
+  manager: { name: "manager", model: "claude-haiku-5-5", effort: "medium", maxTokens: 32000 },
   estrategista: { name: "estrategista", model: "claude-opus-5-5", effort: "low", maxTokens: 16000 },
-  // Distilla: Sonnet em esforço alto (pedido do Gabriel, 01/11: "Distilla no Sonnet também, Sonnet alto")
-  distilla: { name: "distilla", model: "claude-sonnet-5-5", effort: "high", maxTokens: 16000 },
+  // Distilla: Sonnet 5.5 em esforço médio (pedido do Gabriel, 01/11)
+  distilla: { name: "distilla", model: "claude-sonnet-5-5", effort: "medium", maxTokens: 16000 },
 };
 
 export function camadaNoBanco(c: LayerName): CamadaNoBanco {
   return c === "estrategista" || c === "distilla" ? "manager" : c;
 }
 
-/** Esforço do manager: mínimo em conversa e em plano (pedido do Gabriel, 2026-11-01); o que é difícil vai ao estrategista.
+/** Esforço do manager: médio em conversa e em plano (pedido do Gabriel, 2026-11-01); o que é difícil vai ao estrategista.
  *  A pessoa pode subir o esforço de uma mensagem pelas opções do chat. O esforço não mexe no cache da BASE (medido em 2026-10-30). */
 export function esforcoDoManager(_mode: Mode): Effort {
-  return "low";
+  return "medium";
 }
 
 // Preços em US$ por 1 milhão de tokens (referência de 2026-10-06; conferir no Console).
