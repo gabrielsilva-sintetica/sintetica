@@ -1,5 +1,12 @@
 # painel/ — plano, contratos e prompts de construção do painel A2A
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+<!-- /aviso-do-metodo -->
+
 > **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA** (R13, `processo/01_REGRAS_DE_EXECUCAO.md`).
 
 > Pasta de **construção**. O código do painel vive em `apps/`, `services/`, `crates/`, `packages/`, `agentes/`, `supabase/` e `infra/` (criados pelas branches). Aqui ficam o plano, os contratos que todas as branches respeitam e os prompts de cada branch. Os prompts e o plano viram log depois do merge; os **contratos** continuam sendo a fonte canônica.

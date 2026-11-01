@@ -1,5 +1,12 @@
 # Índice do site sinteticasolutions.com.br
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+<!-- /aviso-do-metodo -->
+
 > Leitura integral feita em **2026-10-27** (navegador embutido, DOM completo com `textContent`, mais `curl` para `robots.txt`, `sitemap.xml`, cabeçalhos e rotas candidatas), cruzada com o código-fonte em `C:\dev\sintetica_site` (`main`, ponta `0604962`, 2026-10-25). Domínio canônico: **`https://www.sinteticasolutions.com.br`** (o domínio sem `www` responde `308` para o `www`). Hospedagem: Vercel (cabeçalho `Server: Vercel`, região `gru1`).
 >
 > Regra de leitura: o que está em `01_conteudo_por_pagina.md` é o que o **site diz**. O que os repositórios **comprovam** fica em `03` e `06`. Valem `06_respostas_do_gabriel_2026-10-27.md` e `00_a_sintetica_em_uma_pagina.md` sobre sócios, clientes e situação contratual.

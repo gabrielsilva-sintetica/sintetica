@@ -1,5 +1,12 @@
 # src/generated/
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+<!-- /aviso-do-metodo -->
+
 `event.ts`, `command.ts`, `packet.ts` e `continuity.ts`: tipos TypeScript gerados por `scripts/gen-types.mjs` a partir de `schemas/`. **Não edite à mão.** O teste `test/tipos-gerados.test.ts` regenera em memória e compara com estes arquivos.
 
 Limite do gerador: o `if/then` que amarra `data` (evento) e `payload` (comando) ao `type`/`kind` não vira tipo. Os formatos de cada `data`/`payload` saem como tipos próprios (`Progress`, `CommitMade`, `StartTask`...), reexportados por `src/index.ts` com sufixo `Data`/`Payload`; quem valida de verdade é o Ajv.

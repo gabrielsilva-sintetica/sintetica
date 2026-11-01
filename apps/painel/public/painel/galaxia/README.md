@@ -1,5 +1,12 @@
 # Peças da galáxia da frota (D1, D1b, D1c)
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../../../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+<!-- /aviso-do-metodo -->
+
 Peças paradas desenhadas no ChatGPT (GPT Imagem) com a marca do Vega embutida (a máscara e o corte; o monograma é da Sintetica e não entra nas peças do Vega, rodada de 2026-10-30); loops no Grok Imagine a partir delas (primeiro quadro = último quadro = a fonte); o sol em loop do Veo (Antigravity). Tratamento por `scripts/pecas/` e fluxo em `docs/integracoes/pecas-visuais.md`. A tela lê tudo pelo catálogo `apps/painel/components/pecas/catalogo.ts`. Originais, máscaras e vídeos brutos em `C:\dev\_painel_assets_originais\galaxia\` (fora do Git).
 
 | Arquivo | O que é na tela | Tamanho |

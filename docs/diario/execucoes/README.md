@@ -1,5 +1,12 @@
 # docs/diario/execucoes/
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+<!-- /aviso-do-metodo -->
+
 Um MD de execução por branch (`<ID>-<slug>--MD_EXECUCAO.md`) e um relatório por merge de onda (`MERGE-onda-<X>--RELATORIO.md`). Cada MD de execução traz: retomada, aceite com evidência, Ler / Touch / Do not touch, tópicos e sessões. Sem segredo.
 
 Os MDs da onda A foram copiados para cá no merge, com os caminhos já corrigidos para o caminho principal (`C:\dev\Sintetica`).

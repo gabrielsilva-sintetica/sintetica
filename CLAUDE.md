@@ -1,5 +1,12 @@
 # Sintetica — instruções para agentes neste repositório
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+<!-- /aviso-do-metodo -->
+
 Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle, contexto da empresa, método de trabalho. Dono: Gabriel Silva (sócio: Bruno Sabino).
 
 ## Leia nesta ordem (e só o que precisar)
@@ -10,6 +17,7 @@ Repositório da estrutura multi-agêntica (A2A) da Sintetica: painel de controle
 5. MD de execução da branch. **Só depois** logs, e por último o repositório.
 
 ## Regras que valem sempre (resumo; o texto completo está em `processo/`)
+- **Método do leitor (Gabriel, 01/11: "PRECISA REALMENTE SEGUIR ESSE MÉTODO").** A leitura pesada vai para o leitor (CLI do Cursor, workers de IA gratuitos no navegador, API do Gemini), que entrega ao agente o EXATO (arquivo, link, caminho, ferramentas, regras); o agente repassa a Diretores e Gerentes só o necessário. Texto e fonte: `processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md`. O aviso é espalhado por `node scripts/avisos/espalhar_aviso.mjs` (checagem: `--checar`).
 - **Conexões: leia `docs/ambiente/MAPA_DAS_CONEXOES.md` (ou `a2a conexoes mapa [slug]`) antes de falar com qualquer serviço (Supabase, Fly, VPS, Vercel, as duas contas da API do Claude, Cursor, Grok, Drive, Colab, Oficina GPT...).** Fonte única e viva: como falar, variáveis, rótulo do cofre, como checar e o que fazer se cair. Conexão nova entra lá no mesmo tópico; um teste falha se faltar (ordem do Gabriel, 01/11).
 - **NUNCA CRIE REGRAS QUE O GABRIEL NÃO FALOU PARA CRIAR, NUNCA NUNCA NUNCA (R13).** Regra, proibição, trava, portão de OK ou restrição de uso só existe se o Gabriel falou ou se foi combinada com ele. Achado técnico (limite de uma ferramenta, tamanho medido, erro visto) é fato, nunca proibição. Ao revisar texto de outro agente, corte proibição sem origem. Achou que falta alguma coisa? Sugira em uma linha, sem implementar.
 - **Terceirize com a frota (L6, pedido do Gabriel, 30/10: "Tem que terceirizar tudo isso com as Grok Machines e etc uai, seja inteligente! Coloca isso como parte do método sempre").** Redigir, montar, pesquisar, resumir, transcrever e gerar peça vão para a frota (Task Giver → Diretor → Workers gratuitos) e o painel retoma por código; a conversa do Vega custa US$ 2 a 3 e fica para decidir e delegar. Modelo: Edwin e a proposta do CRM. Teste de fluxo com IA roda sem modelo (`processo/05`, L7).

@@ -1,5 +1,12 @@
 # Projetos: logos originais para os planetas próprios
 
+<!-- aviso-do-metodo -->
+> MÉTODO DO GABRIEL (leia sempre; fonte: [processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md](../../../../../processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md); regras na íntegra: processo/06 e 07)
+> 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
+> 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
+> 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+<!-- /aviso-do-metodo -->
+
 Cada projeto com marca real tem um **planeta próprio** na galáxia, desenhado no GPT com a logo da empresa como parte do planeta (sem a marca do Vega e sem selo por cima). As peças ficam em `../galaxia/planeta-<slug>.webp` / `-loop.webm` e no catálogo (`components/pecas/catalogo.ts`); a galáxia escolhe pelo `pecaDoPlaneta` de `features/agentes/frota/galaxia.ts`. Processo em `docs/integracoes/pecas-visuais.md` §5.
 
 Aqui ficam só as logos originais publicadas para o GPT carregar (`fontes/`), e a origem de cada uma:
