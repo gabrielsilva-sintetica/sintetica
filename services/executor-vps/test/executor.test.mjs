@@ -196,6 +196,7 @@ test('frota: alvo, gesto e relato do pedido na galáxia', async () => {
   assert.equal(chamadas[0].p.metadata.section, 'admin');
   assert.equal(chamadas[1].p.data.section, 'admin');
   assert.equal(chamadas[0].p.external_ref, 'vps:p-1');
+  assert.equal(chamadas[0].p.retired, false);
   assert.equal(chamadas[1].p.summary, 'Repensando: Admin');
   await r.relatar(pedido, 'run_ended', { resumo: 'Concluído: Admin', gesto: 'pintar' });
   assert.equal(chamadas.at(-1).p.type, 'run_ended');

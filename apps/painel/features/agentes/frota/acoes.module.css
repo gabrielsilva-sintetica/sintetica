@@ -233,7 +233,20 @@
   opacity: 0.95;
 }
 
+.jorro {
+  mix-blend-mode: screen;
+  animation: jorro 1.4s ease-in-out infinite;
+}
+@keyframes jorro {
+  50% {
+    opacity: 0.55;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .jorro {
+    animation: none;
+  }
   .ida,
   .partida,
   .pouso,

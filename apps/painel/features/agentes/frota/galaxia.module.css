@@ -2040,3 +2040,11 @@ video.videoLoop {
   text-transform: uppercase;
   color: #ffd9a8;
 }
+
+/* selo da marca no canto das peças novas da fábrica (gerente, worker, indústria, VM) */
+.seloDaMarca {
+  fill: rgba(8, 6, 20, 0.78);
+  stroke: rgba(196, 181, 253, 0.55);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
