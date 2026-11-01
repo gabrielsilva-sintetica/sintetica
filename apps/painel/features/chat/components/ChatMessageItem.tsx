@@ -19,7 +19,7 @@ interface ChatMessageItemProps {
   onOpenPacket?: (packetCode: string) => void;
 }
 
-export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
+const ChatMessageItemBase: React.FC<ChatMessageItemProps> = ({
   message,
   onApproveConfirmation,
   onRejectConfirmation,
@@ -121,3 +121,6 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
     </div>
   );
 };
+
+/** Memorizada: com a resposta chegando, só a mensagem que mudou é redesenhada (as outras mantêm o mesmo objeto). */
+export const ChatMessageItem = React.memo(ChatMessageItemBase);

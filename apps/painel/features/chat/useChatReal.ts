@@ -3,6 +3,7 @@
 // Chat ligado ao sistema de verdade: conversas, histórico, envio com SSE, aprovar/recusar, retomada após queda.
 // Nada de dado de exemplo: falha vira estado de erro com "tentar de novo". A demonstração mora em ./demo e só é
 // carregada quando a chave de demonstração está ligada.
+import { criarAgrupador } from './lib/agrupar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isAbort, mensagemDeErro } from '@/lib/http';
 import type { Atividade, AvisoDoChat, Carga, ChatMessage, ChatThread, PacketPreview, UsageMetrics } from './types';
@@ -301,7 +302,7 @@ export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string |
         }));
       publicarAtividade(turno, true);
 
-      const sincronizar = () => {
+      const sincronizarAgora = () => {
         const t = turno;
         alterarMensagem(id, asstId, (m) => ({
           ...m,
@@ -315,6 +316,10 @@ export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string |
         if (t.uso) registrarUso(id, t.uso);
         else if (t.fim) setUsos((prev) => (prev[id] ? { ...prev, [id]: { ...prev[id], threadSpentUsd: t.fim!.threadSpentUsd } } : prev));
       };
+
+      // O texto chega em rajada: no máximo uma atualização a cada 100 ms. Tudo que não é texto atualiza na hora.
+      const agrupador = criarAgrupador(sincronizarAgora, 100);
+      const sincronizar = (ev?: EventoChat) => (ev?.tipo === 'texto' ? agrupador.pedir() : (agrupador.descarregar(), sincronizarAgora()));
 
       const aoEvento = (ev: EventoChat) => {
         turno = reduzirTurno(turno, ev);
@@ -330,10 +335,11 @@ export function useChatReal(opcoes: { nomeDoProjeto?: (slug: string) => string |
           );
           marcarConversa(id, { status: 'active' });
         }
-        sincronizar();
+        sincronizar(ev);
       };
 
       const desfecho = await executarTurno(abrir, aoEvento, controle.signal);
+      agrupador.descarregar(); // o último pedaço de texto que ficou esperando
       controles.current.delete(id);
       if (!vivo.current) return;
 
