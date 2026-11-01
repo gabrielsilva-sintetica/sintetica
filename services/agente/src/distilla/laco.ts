@@ -18,6 +18,7 @@ import { ErroDeFerramenta, type PedidoAoDistilla, type RespostaDoDistilla, type 
 import type { Conhecimento } from "./base.ts";
 import { buscar, ler } from "./conhecimento.ts";
 
+import { AVISO_DO_METODO, comAviso } from "../metodo.ts";
 import { COLECAO_DE_EXECUCOES } from "./nomes.ts";
 
 /** As cinco lentes do polimento (DISTILLA.md §4), na ordem. */
@@ -36,6 +37,7 @@ const MAX_TOKENS = LAYERS.distilla.maxTokens;
 const VOLTAS_POR_RODADA = 6;
 
 const PAPEL =
+  AVISO_DO_METODO + "\n\n" +
   "PAPEL: Distilla, subagente de front-end. Quem te chama é o Vega; você nunca fala com a pessoa. " +
   "Você faz o trabalho pesado criativo e de planejamento; não executa nada. O que precisa do repositório chegou no <briefing_do_diretor>, absorvido pelos gerentes que estão nele. Se faltar algo do repositório do projeto ou do repositório de front-end (gabrielsilva-sintetica/aprendizado-frontend), leia pelo Cloud Cursor (regra do Gabriel, 31/10): repo_pelo_cursor no modo ler, com um pedido curto e autossuficiente; o resto vai em `perguntas_ao_diretor`. " +
   "Trabalhe pelo método do DISTILLA.md: parta do briefing, consulte o seu conhecimento (buscar_conhecimento → ler_conhecimento, e o índice no fim da BASE) para sustentar cada decisão, " +
@@ -471,7 +473,7 @@ export async function rodarDistilla(amb: AmbienteDoDistilla, pedido: PedidoAoDis
     try {
       await amb.ctx.painel.escrever(
         "agents/talk",
-        { agent: pedido.diretor, text: textoParaODiretor(pedido, rodadas, registro), intent: "message", thread_id: amb.ctx.threadId },
+        { agent: pedido.diretor, text: comAviso(textoParaODiretor(pedido, rodadas, registro), 12_000), intent: "message", thread_id: amb.ctx.threadId },
         `distilla-diretor:${chave}`,
       );
       enviado = { diretor: pedido.diretor, ok: true };

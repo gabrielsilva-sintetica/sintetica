@@ -3,6 +3,7 @@
 // (`/v1/interno/vps/pedir`); o executor (`services/executor-vps`) reivindica, roda `claude -p` e devolve a saída. O andamento
 // e o resultado aparecem na tela /vps e em `GET /v1/painel/vps/pedidos`.
 import { z } from "zod";
+import { comAviso } from "../metodo.ts";
 import type { ToolDef, ToolOutput } from "./tipos.ts";
 
 export type AgenteDaVps = "edwin" | "distilla" | "spider";
@@ -15,7 +16,7 @@ export async function gravarPedidoNaVps(
 ): Promise<{ id: string; estado: string }> {
   const r = (await ctx.painel.escrever(
     "vps/pedir",
-    { agente: p.agente, titulo: p.titulo, prompt: p.prompt, repo: p.repo ?? "sintetica", thread_id: ctx.threadId, ref: p.ref ?? {} },
+    { agente: p.agente, titulo: p.titulo, prompt: comAviso(p.prompt), repo: p.repo ?? "sintetica", thread_id: ctx.threadId, ref: p.ref ?? {} },
     `${ctx.threadId}:${ctx.toolUseId}`,
   )) as { id: string; estado: string };
   return r;

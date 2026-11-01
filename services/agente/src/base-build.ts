@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { AVISO_DO_METODO } from "./metodo.ts";
 
 /**
  * A BASE em três camadas de cache, da que menos muda para a que mais muda (commits por arquivo em 7 dias, medidos em
@@ -37,6 +38,7 @@ export const CAMADAS_DA_BASE = {
     "processo/01_REGRAS_DE_EXECUCAO.md",
     "processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md",
     "processo/07_ORIENTACOES_DO_GABRIEL.md",
+    "processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md",
     "painel/contratos/09_identidade_visual_e_front.md",
     "painel/contratos/10_vega_personagem_e_voz.md",
     "painel/contratos/11_geracao_de_midia_e_frontend.md",
@@ -164,7 +166,7 @@ export function montarBase(raiz: string): ResultadoDaBase {
       })
       .join("\n\n");
   const texto = [
-    `${CABECALHO}\n\n${camada(CAMADAS_DA_BASE.estavel)}`,
+    `${CABECALHO}\n\n${AVISO_DO_METODO}\n\n${camada(CAMADAS_DA_BASE.estavel)}`,
     camada(CAMADAS_DA_BASE.media),
     camada(CAMADAS_DA_BASE.volatil),
   ].join(CORTE_DE_CACHE);

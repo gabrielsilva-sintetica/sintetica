@@ -32,7 +32,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `agentes/frontend/` | 4 | agentes/frontend — ligação do painel com o repositório de front-end |
 | `agentes/geracao/` | 1 | agentes/geracao — geração de imagem e vídeo na A2A (Gemini, GPT e Grok) |
 | `agentes/grokbot/` | 6 | Grok Bot Kit — Sintetica A2A |
-| `agentes/grokbot/cli/` | 40 | CLI a2a — Grok Bot & Agent Interface |
+| `agentes/grokbot/cli/` | 43 | CLI a2a — Grok Bot & Agent Interface |
 | `agentes/grokbot/exemplos/` | 31 | Exemplos de Eventos, Comandos e Chamadas cURL |
 | `agentes/grokbot/frota/` | 8 | `agentes/grokbot/frota/` — frota do Grok (D1) |
 | `agentes/grokbot/rotinas/` | 8 | Rotinas Operacionais do Grok Bot |
@@ -112,9 +112,9 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/arquitetura/` | 9 | docs/arquitetura/ |
 | `docs/comercial/` | 11 | docs/comercial/ |
 | `docs/diario/` | 311 | docs/diario/ |
-| `docs/integracoes/` | 44 | docs/integracoes/ |
+| `docs/integracoes/` | 45 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 83 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 84 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -133,15 +133,15 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `painel/` | 2 | painel/ — plano, contratos e prompts de construção do painel A2A |
 | `painel/branches/` | 31 | painel/branches/ — prompts por branch |
 | `painel/contratos/` | 13 | painel/contratos/ — contratos do painel A2A (fonte canônica) |
-| `processo/` | 8 | Processo da Sintetica — índice normativo |
+| `processo/` | 10 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 56 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
 | `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
 | `services/agente/instrucoes/` | 7 | services/agente/instrucoes — instruções em MD que entram na BASE do agente |
 | `services/agente/propostas/` | 22 | services/agente/propostas/ — gerador dos documentos comerciais |
 | `services/agente/scripts/` | 6 | scripts — build e medição |
-| `services/agente/src/` | 44 | src — código do serviço do agente |
-| `services/agente/test/` | 28 | test — testes do serviço do agente |
+| `services/agente/src/` | 45 | src — código do serviço do agente |
+| `services/agente/test/` | 29 | test — testes do serviço do agente |
 | `services/executor-vps/` | 16 |  |
 | `services/maquina-viva/` | 20 | `services/maquina-viva/` — a máquina viva da galáxia (VPS) |
 | `services/oficina-gpt/` | 9 | services/oficina-gpt — Oficina GPT da VPS |
@@ -150,7 +150,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/painel-api/tests/` | 22 | Testes da `painel-api` |
 | `services/spider/` | 44 | `services/spider/` — o Spider como aplicação (VPS, 24 h) |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 83 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 84 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 15 | `supabase/tests/` — testes do banco do painel |
 
