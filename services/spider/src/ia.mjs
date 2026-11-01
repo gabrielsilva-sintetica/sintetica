@@ -83,8 +83,7 @@ export async function analisarPelaApi({ pedido, cfg, fetchImpl = fetch }) {
   });
   const corpo = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`API respondeu ${r.status}: ${corpo?.error?.message ?? 'sem detalhe'}`.slice(0, 300));
-  const texto = (corpo.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join('
-').trim();
+  const texto = (corpo.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
   return { texto, uso: corpo.usage ?? {}, modelo: corpo.model ?? cfg.apiModelo };
 }
 
