@@ -15,6 +15,7 @@ import { parseContinuityMd } from '../src/continuity-parser.js';
 import { executarDados } from '../src/comandos-dados.js';
 import { ErroDeUso } from '../src/dados.js';
 import { spawn } from 'node:child_process';
+import { comAviso } from '../src/aviso.js';
 import { caminhos, gravarConfig, lerConfig, lerPid, pidVivo, rodarDespertar, rodarOuvinte, despertarDo } from '../src/ouvinte.js';
 
 // O validador (Ajv) leva cerca de 1 s para carregar: só é importado pelos comandos que validam contrato.
@@ -26,7 +27,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.14.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.15.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -324,7 +325,7 @@ async function handleComandos(flags) {
       try {
         const commands = await client.pullCommands({ agent: targetAgent, afterSeq, limit });
         if (Array.isArray(commands) && commands.length > 0) {
-          for (const cmd of commands) {
+          for (const cmd of comAviso(commands)) {
             console.log(JSON.stringify(cmd, null, 2));
             if (cmd.seq && cmd.seq > afterSeq) {
               afterSeq = cmd.seq;
@@ -345,7 +346,7 @@ async function handleComandos(flags) {
         saveCursor(statePath, maxSeq);
       }
     }
-    console.log(JSON.stringify(commands, null, 2));
+    console.log(JSON.stringify(comAviso(commands), null, 2));
   }
 }
 
@@ -593,7 +594,7 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.14.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.15.0 (Sintetica A2A)');
     process.exit(0);
   }
 

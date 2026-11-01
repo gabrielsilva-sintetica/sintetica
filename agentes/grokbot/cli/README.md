@@ -34,3 +34,6 @@ node ./bin/a2a.js ajuda
 ```
 
 - `src/comandos-conexoes.js` + `test/comandos-conexoes.test.mjs`: `a2a conexoes mapa [slug] [--lista]`, imprime `docs/ambiente/MAPA_DAS_CONEXOES.md` (local, sem rede).
+
+## Aviso do método (1.15.0)
+`a2a comandos` devolve cada comando com o campo extra `aviso_do_metodo` (texto de `src/aviso-do-metodo.txt`, igual ao canônico `docs/integracoes/aviso-do-metodo.txt`; `src/aviso.js`). O despertar do ouvinte recebe o mesmo texto em `A2A_CMD_AVISO`.

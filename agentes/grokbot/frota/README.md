@@ -26,3 +26,5 @@ Ficam no `C:\dev\Sintetica` do Gabriel, com cópia em `~/.sintetica/grok-bots/`,
 - CLI: `../cli/src/comandos-frota.js` (`a2a bot`, `frota`, `responder`, `conversa`, `falar`, `aviso`, `avisos`).
 - Vega: `services/agente/instrucoes/FROTA_DO_GROK.md` (o mesmo método, do lado do Vega) e `services/agente/src/tools/frota.ts`.
 - Painel: tela Agentes (por projeto e constelação, com chat focado), `services/painel-api/src/rotas/frota.rs`.
+
+**Aviso do método (01/11/2026):** todo prompt desta pasta (`01` a `05`) abre com o bloco canônico `docs/integracoes/aviso-do-metodo.txt`; a seção 7h de `00_METODO_DA_FROTA.md` diz onde mais ele vive.
