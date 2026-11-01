@@ -1805,3 +1805,20 @@ fn o_schema_03_recusa_comando_fora_do_contrato() {
         "send_message exige text"
     );
 }
+
+// ================================================================ aviso do método (processo/08)
+#[tokio::test]
+async fn aviso_do_metodo_acompanha_as_respostas_da_porta_interna() {
+    let api = iniciar().await;
+    let (st, b) = api.get("state").await;
+    assert_eq!(st, StatusCode::OK);
+    assert!(
+        b["aviso_do_metodo"].as_str().unwrap_or("").contains("MÉTODO DO GABRIEL"),
+        "estado sem o aviso: {b}"
+    );
+    let (st, b) = api.get("metodo").await;
+    assert_eq!(st, StatusCode::OK);
+    assert!(b["regras_06"].as_str().unwrap_or("").contains("regras do Gabriel"));
+    assert!(b["orientacoes_07"].is_string());
+    assert!(b["versao"].as_i64().unwrap_or(0) >= 1);
+}

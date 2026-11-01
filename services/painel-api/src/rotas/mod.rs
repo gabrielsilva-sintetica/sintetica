@@ -75,7 +75,10 @@ pub fn criar_roteador(state: AppState) -> Router {
 
     let v1_router = Router::new()
         .nest("/painel", painel_router)
-        .nest("/interno", interno::rotas())
+        .nest(
+            "/interno",
+            interno::rotas().layer(axum::middleware::from_fn_with_state(state.clone(), crate::aviso::acrescentar)),
+        )
         .merge(agent::rotas())
         .merge(whatsapp::rotas_de_ingestao());
 

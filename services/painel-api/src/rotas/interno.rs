@@ -28,6 +28,7 @@ use crate::{
 
 pub fn rotas() -> Router<AppState> {
     Router::new()
+        .route("/metodo", get(ler_metodo))
         .route("/state", get(ler_state))
         .route("/projects", get(ler_projects))
         .route("/demands", get(ler_demands))
@@ -218,6 +219,14 @@ fn uuid_de(valor: &str, o_que: &str) -> Result<Uuid, AppError> {
 // ---------------------------------------------------------------- leituras
 /// Estado dinâmico que o agente põe na mensagem do usuário. Compacto de propósito: o agente corta o texto em
 /// 1500 caracteres, e o jsonb ordena as chaves por tamanho (`pending` vem antes de `active_projects`).
+/// O método do Gabriel (processo/08) e as regras 06 e 07 na íntegra, como estão no banco.
+async fn ler_metodo(State(state): State<AppState>, _s: Sessao) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar("SELECT painel.aviso_do_metodo('{\"completo\": true}'::jsonb)")
+        .fetch_one(&state.pool)
+        .await?;
+    Ok(Json(v))
+}
+
 async fn ler_state(State(state): State<AppState>, _s: Sessao) -> Result<Json<Value>, AppError> {
     let v: Value = sqlx::query_scalar(
         r#"
