@@ -223,3 +223,34 @@ Sugestão do Gabriel: "Cloud Cursor quando quiser por CLI (que é o mais ideal a
 |---|---|---|
 | `CURSOR_API_KEY_SINTETICA` | `~/.sintetica/painel-prod.env`, Fly `sintetica-painel`, cofre `cursor-2` | Cloud Agents pela conta cursor-2 (prioritária) |
 | `CURSOR_API_KEY` | `~/.sintetica/painel-prod.env`, Fly, `.env.grok`, cofre `cursor-1` | Cloud Agents pela conta cursor-1 (reserva) |
+
+## 6. CLI `agent` na VPS e motor `cursor` do executor (auditoria de 01/11/2026)
+
+Medido de verdade na VPS (`agent 2026.10.22-27dcf5f`, `~/.local/bin/agent`, **fora do PATH de ssh sem login**: use o caminho completo ou `export PATH=$HOME/.local/bin:$PATH`).
+
+| Caminho | Resultado |
+|---|---|
+| `agent status` | logado como `gabrielsilva@sinteticasolutions.com.br` (conta **cursor-2**, a mesma da chave `CURSOR_API_KEY_SINTETICA`) |
+| `agent --list-models` | 40+ modelos (`auto`, `composer-2.5-fast`, `grok-4.7-*`, `claude-*`, `gpt-5.6-*`) |
+| leitura `-p --trust --mode ask` | 6 s (composer-2.5-fast) |
+| código `-p --trust --force` | 6 s, editou o arquivo, sem commit |
+| `--mode plan` com `-p` | **devolve texto vazio** (o plano vai por ferramenta de plano, que não existe sem tela). Para plano use `--mode ask` pedindo o plano na resposta |
+| `--output-format json` | `{result, is_error, session_id, duration_ms, usage:{inputTokens,outputTokens,cacheReadTokens}}` |
+| CURSOR_API_KEY_SINTETICA (cursor-2) | CLI e API 200 (/v1/me 0,48 s) |
+| CURSOR_API_KEY (cursor-1, conta Gmail `silva.gab.music539`) | API 200, **mas a CLI responde "Weekly usage limit reached", reset em 5 dias** (medido 01/11) |
+| chave inválida | a CLI imprime "The provided API key is invalid" e sai com erro |
+
+**Cloud Cursor (API v1, cursor-2):** `/v1/me`, `/v1/models`, `/v1/repositories`, `/v1/agents` = 200. Follow-up (`POST /v1/agents/{id}/runs`) no agente `vps-sintetica` (worker na VPS) terminou em 11 s (15 s com a espera). Os quatro workers (`vps-sintetica`, `vps-frontend`, `vps1-sintetica`, `vps1-frontend`) são serviços systemd de usuário (`cursor-worker-*.service`), sobem sozinhos.
+
+### Motor `cursor` do executor-vps
+Antes desta auditoria o executor só tinha `claude` e `agy`; a CLI do Cursor não estava nele. Agora (`services/executor-vps`):
+- Tipos de pedido (`ref.tipo`): `cursor-leitura` e `cursor-plano` (modo `ask`), `cursor-codigo` (`--force`, worktree + push da branch). Modelo padrão `composer-2.5-fast` (`EXECUTOR_MODELO_CURSOR_LEITURA` etc. trocam).
+- Roda `agent -p --trust --output-format json`; limpa `CURSOR_AUTH_TOKEN` do ambiente (token do Origin faz o agent recusar) e usa a chave da conta no `CURSOR_API_KEY` do processo filho.
+- Ordem: **cursor-2 → cursor-1 → Claude Code** (tipo-base `leitura`, `plano` ou `codigo`). Recusa = limite semanal, chave inválida, 401/402/403/429.
+- Timeout `EXECUTOR_CURSOR_TIMEOUT_MIN` (20 min). O modelo gravado no pedido fica `composer-2.5-fast (cursor-2)`; sem o sufixo, o pedido caiu para o Claude Code.
+- Variáveis no `~/.sintetica/executor-vps.env` da VPS: `CURSOR_API_KEY_SINTETICA`, `CURSOR_API_KEY` (só nomes aqui).
+
+Tarefas reais pela fila (agente `spider`, executor com o motor): leitura 60 s, plano 30 s, código 64 s (branch `teste/cursor-cli-*` com o arquivo certo, apagada depois); uso gravado em `llm_usage` (`vps-claude-code:cursor-*`, custo 0 de API). O agente `spider` carrega a persona e lê o treinamento (2 M tokens de entrada, quase tudo cache): para terceirizar redação/leitura simples, use o agente `edwin` (prompt cru), medido em 3 s no caso de queda.
+
+### Tela Conexões
+`cursor` (cursor-1, reserva), `cursor-sintetica` (cursor-2) e `cursor-cli` (a CLI da VPS, checada pelo último pedido `cursor-*` da fila; sem o botão "verificar" o valor vem do último relato). A checagem `cursor-cli` está em `services/painel-api/src/conexoes.rs` (`verificar_cursor_cli`) e vale no Fly depois do deploy.

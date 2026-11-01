@@ -305,6 +305,7 @@ test('rodarCursor: limite da conta 2 passa para a conta 1; as duas no limite dev
   assert.equal(q.ok, false);
   assert.doesNotMatch(q.erro, /cursor-1/);
   assert.equal(cursorRecusou('Weekly usage limit reached'), true);
+  assert.equal(cursorRecusou('Warning: The provided API key is invalid.'), true);
   assert.equal(cursorRecusou('erro de sintaxe'), false);
 });
 

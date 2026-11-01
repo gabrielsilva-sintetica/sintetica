@@ -135,7 +135,7 @@ export function rodarClaude(cfg, { prompt, repo, modelo, esforco, retomar, novaS
 
 /** Limite da conta do Cursor ("Weekly usage limit reached"), chave ruim ou plano: a próxima conta assume. */
 export function cursorRecusou(erro) {
-  return /usage limit|ActionRequired|unauthorized|permission_denied|payment|credits|\b40[123]\b|\b429\b|not logged in|authentication/i.test(erro || '');
+  return /usage limit|ActionRequired|api key is invalid|unauthorized|permission_denied|payment|credits|\b40[123]\b|\b429\b|not logged in|authentication/i.test(erro || '');
 }
 
 /** Motor `cursor`: tenta cada conta (cursor-2 pelo login ou chave, cursor-1 pela chave); devolve a primeira que roda. */
