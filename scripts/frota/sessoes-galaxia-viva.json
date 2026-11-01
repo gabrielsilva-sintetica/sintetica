@@ -95,14 +95,14 @@
   "bot": "grok-task-giver",
   "superficie": "desktop_app",
   "sessao": "local_9e8cd630-0e1a-46fd-a761-37922b094c17",
-  "estado": "busy",
+  "estado": "idle",
   "descricao": "Serviço na VPS que percebe projeto novo, gera, corta e publica as peças e grava o manifesto sem deploy.",
   "execucao": {
    "id": "e32c048e-fff3-5d3f-b2ea-87359eb0685c",
-   "resumo": "Teste real em andamento: o timer pegou o projeto de teste sozinho (Cloud Cursor leu o repositório, a Distilla fez o brief); a vista espera a fila da Oficina GPT. Colab ligado, galáxia local conferida.",
+   "resumo": "Máquina viva conferida de ponta a ponta com IA: o timer criou sozinho seção e planeta de teste (Cloud Cursor, Distilla, Oficina GPT, ampliação no Colab, bucket, galáxia sem deploy); teste limpo.",
    "branch": "claude/gvi-maquina-viva-0feb59",
-   "versao": 5,
-   "fim": false
+   "versao": 6,
+   "fim": true
   }
  },
  {

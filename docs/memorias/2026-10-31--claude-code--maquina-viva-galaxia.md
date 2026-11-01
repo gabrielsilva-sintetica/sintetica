@@ -12,6 +12,8 @@
 
 - Rodada 2: arquivamento automático de finalizados (`frota_arquivar_finalizados`, 52 → 33 agentes), leitura de repositório pelo Cloud Cursor no brief, gate de capacidade pela decisão do Spider e documento completo em `docs/integracoes/maquina-viva.md` (com a revisão do painel).
 
+- Rodada 3 (1/11): **teste real com IA concluído** (seção e planeta de teste pelo timer: Cloud Cursor, Distilla, Oficina GPT, Colab, corte, bucket, galaxia, e depois limpeza). `MAQUINA_COLAB=on` e `terreno` ligados na VPS; ampliação no Colab verificada de ponta a ponta (131 s a 889 s, contra ~6 min na CPU).
+
 ## 2. Decisões e o porquê
 - A máquina encadeia as frentes 1, 2 e 4 por subprocesso e RPC em vez de reimplementar: cada frente continua dona do seu código.
 - Dois manifestos. O da pirâmide (`galaxia-lod/<corpo>/manifesto.json` e `indice.json`) é o que a galáxia lê, sem deploy. O `painel.galaxia_pecas` é o registro da máquina: dado real, brief, pedidos, estado e versão. É ele que decide "refazer quando mudou bastante" (Jaccard abaixo de 0,55, em variável).
@@ -27,7 +29,7 @@
 - O Python no Windows grava CRLF com `write_text`; o Git normaliza, mas é melhor passar `newline='\n'`.
 - Variáveis (nomes): `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY` (painel-prod.env); `MAQUINA_*` em `~/.sintetica/maquina-viva.env` (lista no README do serviço).
 
-- Colab: envio de etapa ao Colab não construído; desenho em `maquina-viva.md` §6.
+- Colab: construído (`src/colab.mjs`, Drive + `talk_to_agent` ao `colab-vm`); `fabrica.py tudo` pula a ampliação se `ampliada.png` já existe. Armadilhas: `pkill -f` com o padrão na própria linha de comando mata a sessão SSH; `cut` no fim de um pipe de monitor segura a saída; o pane do app tem 1024 de largura (1440 só emulado).
 - A VPS vive no limite (carga 4,49 por núcleo medida): o gate adia; o pool de sessões do Supabase (15) é o gargalo a olhar.
 
 ## 4. Como continuar (próximos passos exatos)
