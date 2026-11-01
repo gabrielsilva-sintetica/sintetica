@@ -67,7 +67,8 @@ export class MockSupabaseServer {
     this.packets = new Map();
     this.accounts = [
       { label: 'claude-max-1', provider: 'anthropic', tier: 'max_5x', state: 'active', limit_resets_at: null, failover_order: 1 },
-      { label: 'claude-max-2', provider: 'anthropic', tier: 'max_5x', state: 'active', limit_resets_at: null, failover_order: 2 }
+      { label: 'claude-max-2', provider: 'anthropic', tier: 'max_5x', state: 'active', limit_resets_at: null, failover_order: 2 },
+      { label: 'claude-max-4', provider: 'anthropic', tier: 'max_5x', state: 'active', limit_resets_at: null, failover_order: 4 }
     ];
     this.seenIdempotencyKeys = new Set();
     this.calls = []; // {func, body, headers} de cada RPC aceita (corpo cru, como chegou)

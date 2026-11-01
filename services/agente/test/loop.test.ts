@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import Anthropic from "@anthropic-ai/sdk";
-import { ConversaOcupadaError } from "../src/loop.ts";
+import { contaDaCamada, ConversaOcupadaError } from "../src/loop.ts";
 import { conteudoComoTexto, resultadosEnviados, texto, usarFerramenta, type RespostaFalsa } from "./support/claude-falso.ts";
 import { achar, CHAVE_ANTHROPIC_FALSA, criarCenario, nomes, type Cenario } from "./support/cenario.ts";
 import { clicar } from "./support/painel-falso.ts";
@@ -467,5 +467,25 @@ describe("conversa", () => {
     const msgs = c.claude.streams[0]!.params.messages;
     assert.deepEqual(msgs.slice(0, 2).map((m) => [m.role, m.content]), [["user", "pergunta antiga"], ["assistant", "resposta antiga"]]);
     assert.equal(msgs.length, 3);
+  });
+});
+
+describe("conta da API de cada chamada (llm_usage.conta)", () => {
+  it("com a conta nova configurada, o Vega (chat e delegação) grava conta vega e a Distilla grava distilla", () => {
+    const c = { anthropicApiKeyVega: "sk-ant-nova" };
+    for (const camada of ["manager", "scout", "worker", "estrategista"] as const) assert.equal(contaDaCamada(camada, c), "vega", camada);
+    assert.equal(contaDaCamada("distilla", c), "distilla");
+  });
+
+  it("sem a conta nova tudo é cobrado na conta atual, e o registro diz a verdade", () => {
+    assert.equal(contaDaCamada("manager", {}), "distilla");
+    assert.equal(contaDaCamada("distilla", {}), "distilla");
+  });
+
+  it("cada linha de uso enviada à painel-api leva a conta", async () => {
+    const c = await cenario(() => ({ content: [texto("ok")], usage: { input_tokens: 10, output_tokens: 5 } }), { anthropicApiKeyVega: "sk-ant-nova" });
+    await c.turno("Oi");
+    assert.ok(c.painel.estado.usos.length >= 1);
+    for (const u of c.painel.estado.usos) assert.equal((u as { conta: string }).conta, "vega");
   });
 });

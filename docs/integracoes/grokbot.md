@@ -93,4 +93,4 @@ Caso o Supabase esteja temporariamente indisponível ou ocorra interrupção de 
 ## 5. Segurança e Gestão de Segredos
 
 - A chave `A2A_SUPABASE_KEY` reside exclusivamente nas variáveis de ambiente do computador do Grok ou no arquivo com permissão restrita `~/.a2a/env`.
-- Logins, senhas e chaves das contas ficam no cofre do painel (`a2a acesso`); nos MDs, as contas aparecem pelo rótulo (`claude-max-1`, `claude-max-2`...).
+- Logins, senhas e chaves das contas ficam no cofre do painel (`a2a acesso`); nos MDs, as contas aparecem pelo rótulo (`claude-max-1`, `claude-max-2`, `claude-max-4`...).

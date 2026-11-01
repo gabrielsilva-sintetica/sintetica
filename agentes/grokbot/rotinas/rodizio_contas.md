@@ -64,7 +64,7 @@ Antes de qualquer alteração de sessão ou janela:
 2. Filtrar as contas pelo mesmo provedor (`provider: "anthropic"`, `"cursor"`, etc.):
    - Identificar contas com `state: "active"`, ordenadas por `failover_order` crescente.
    - Ou contas com `state: "limit_reached"` cujo `limit_resets_at` seja anterior ao horário atual (`now()`).
-3. Selecionar a primeira conta apta da fila (ex.: `claude-max-2`).
+3. Selecionar a primeira conta apta da fila (ex.: `claude-max-2`; a fila do Claude Code vai de `claude-max-1` a `claude-max-4`, por `failover_order`).
 
 ### Passo 5 — Alternância da Sessão no Computador do Grok
 1. **Se for Claude Code:**

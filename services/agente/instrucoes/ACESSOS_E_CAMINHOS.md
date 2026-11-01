@@ -1,5 +1,7 @@
 # Acessos e caminhos (onde está cada coisa e como chegar nela)
 
+> **Mapa das conexões:** o texto completo de como falar com cada serviço (env, cofre, checagem, se cair) está em `docs/ambiente/MAPA_DAS_CONEXOES.md` (na BASE). Este arquivo é o atalho.
+
 > Aqui só **nomes**: os valores estão no ambiente da máquina onde você roda (`printenv NOME`). A cópia com os valores para o Gabriel fica no computador dele, fora do Git. Pelo terminal você pode usar qualquer um deles direto.
 
 ## 1. Variáveis de ambiente que você tem (no Fly)

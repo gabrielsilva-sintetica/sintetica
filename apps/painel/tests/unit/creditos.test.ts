@@ -6,7 +6,7 @@ import { mapearUsuario } from '../../lib/usuario';
 
 const base: Resumo = {
   alertaSaldoUsd: 10, alertaDias: 3, recargas: [], totalCarregadoUsd: 0, primeiraRecarga: null, gastoDesdeUsd: 0,
-  saldoUsd: null, mediaDiariaUsd: 0, diasRestantes: null, gastoHojeUsd: 0, gastoMesUsd: 0, porDia: [], porFinalidade: [], porModelo: [],
+  saldoUsd: null, mediaDiariaUsd: 0, diasRestantes: null, gastoHojeUsd: 0, gastoMesUsd: 0, porDia: [], porFinalidade: [], porModelo: [], porConta: [],
 };
 
 describe('créditos da API', () => {
@@ -16,13 +16,15 @@ describe('créditos da API', () => {
       recargas: [{ id: 'a1', valor_usd: 50, carregado_em: '2026-11-01', nota: 'auto', por: 'Fernando' }, { sem: 'id' }, 7],
       total_carregado_usd: 50, primeira_recarga: '2026-11-01', gasto_desde_primeira_usd: 12.5, saldo_estimado_usd: 37.5,
       media_diaria_7d_usd: 2.5, dias_restantes: 15, gasto_hoje_usd: 1.2, gasto_mes_usd: 30,
-      por_dia: [{ dia: '2026-11-01', usd: 1.2 }, 'x'], por_finalidade: [{ nome: 'chat', usd: 5, chamadas: 9 }], por_modelo: [],
+      por_dia: [{ dia: '2026-11-01', usd: 1.2 }, 'x'], por_finalidade: [{ nome: 'chat', usd: 5, chamadas: 9 }], por_modelo: [], por_conta: [{ nome: 'vega', usd: 4, chamadas: 7 }, { sem: 'nome' }],
     });
     expect(r.alertaSaldoUsd).toBe(15);
     expect(r.recargas).toEqual([{ id: 'a1', valorUsd: 50, data: '2026-11-01', nota: 'auto', por: 'Fernando' }]);
     expect(r.saldoUsd).toBe(37.5);
     expect(r.porDia).toEqual([{ dia: '2026-11-01', usd: 1.2 }]);
     expect(r.porFinalidade[0]).toEqual({ nome: 'chat', usd: 5, chamadas: 9 });
+    expect(r.porConta[0]).toEqual({ nome: 'vega', usd: 4, chamadas: 7 });
+    expect(mapearResumo(null).porConta).toEqual([]);
     expect(mapearResumo(null).saldoUsd).toBeNull();
     expect(mapearResumo(null).alertaDias).toBe(3);
   });

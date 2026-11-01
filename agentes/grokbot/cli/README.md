@@ -32,3 +32,5 @@ npm test
 # Execução local:
 node ./bin/a2a.js ajuda
 ```
+
+- `src/comandos-conexoes.js` + `test/comandos-conexoes.test.mjs`: `a2a conexoes mapa [slug] [--lista]`, imprime `docs/ambiente/MAPA_DAS_CONEXOES.md` (local, sem rede).

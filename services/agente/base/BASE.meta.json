@@ -1,6 +1,6 @@
 {
-  "sha256": "6c5cca6a7d2f1a996bdc71bc66c26c2cc4020e1716631c4691085596423cbf3f",
-  "caracteres": 188029,
+  "sha256": "df8e8e3d180b2e3a0246494e2b29a0407751a7acaaa61aaf33879277d8d29775",
+  "caracteres": 210520,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -72,11 +72,11 @@
     },
     {
       "caminho": "CLAUDE.md",
-      "sha256": "477e3a45ea5e99facf5576fdb189c672fa39a39f59738e25dc194de606f1a01c"
+      "sha256": "118c7de030a9de8ee6802c616d1ac8c1a0e1c3a17e32d9b2ebc68668e4330677"
     },
     {
       "caminho": "processo/00_INDICE.md",
-      "sha256": "31d83548aebc5c4aed0ea8faffdee4d5a09d9894183c7048a01f6e2cf76099a6"
+      "sha256": "b1d7d9e1e8cd09e2accc2a5f62bea7b25db2ab3d31d5d9dbd4a989fc3581ccf7"
     },
     {
       "caminho": "processo/01_REGRAS_DE_EXECUCAO.md",
@@ -143,8 +143,12 @@
       "sha256": "9af625f2deef7ed4d1873b67b2e036db5b547104cbd50e81b235caee348fed44"
     },
     {
+      "caminho": "docs/ambiente/MAPA_DAS_CONEXOES.md",
+      "sha256": "8621100b4e175813a1b3e21c3ee60a4d5a1bf06bb3e6c934bd6ff927e4752adb"
+    },
+    {
       "caminho": "docs/integracoes/manual-de-bordo.md",
-      "sha256": "960a325a25d25271d5bdffc45fb0efe406f6982e61da1bf85db97cfb64e2faee"
+      "sha256": "b6ed64f62124531e67652d6e542dc4eaac2367e0b9ac72e1861a550217519e96"
     },
     {
       "caminho": "services/agente/instrucoes/GUIA_DO_BANCO.md",
@@ -160,7 +164,7 @@
     },
     {
       "caminho": "services/agente/instrucoes/ACESSOS_E_CAMINHOS.md",
-      "sha256": "c3f4a177682659c5cebcdb895fcd31b30eba98eb982fa40989e6f629046abe9b"
+      "sha256": "92e5aa51c2ae0316acc9ff786f8e3ffffcf54e26b62fae3b6b0dd5989d79cf67"
     },
     {
       "caminho": "services/agente/instrucoes/METODO_DE_EFICIENCIA.md",

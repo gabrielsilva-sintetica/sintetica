@@ -270,6 +270,7 @@ test('playbook: máquina sem folga aponta a delegação', () => {
 });
 
 import { analisarPelaApi, custoDaResposta, revisaoDiaria } from '../src/ia.mjs';
+import { problemasDaContaNova } from '../src/config.mjs';
 
 test('Spider na API nova: custo pela tabela do agente e análise direta, sem passar pelo Vega', async () => {
   // Sonnet 5.5: 2 US$ entrada, 10 saída, 4 escrita 1 h, 0,2 leitura de cache (por milhão de tokens)
@@ -301,6 +302,7 @@ test('revisão diária com chave da API registra a execução e não abre conver
   assert.deepEqual(urls, ['https://api.anthropic.com/v1/messages']);
   assert.equal(gravadas[0]?.tipo, 'revisao');
   assert.ok(gravadas[0].custo_equivalente_usd > 0);
+  assert.equal(gravadas[0].conta, 'spider', 'a execução vai marcada com a conta spider (llm_usage.conta)');
 });
 
 test('Spider na API nova: esforço médio, teto de saída e resposta vazia vira erro', async () => {
@@ -311,4 +313,19 @@ test('Spider na API nova: esforço médio, teto de saída e resposta vazia vira 
   assert.deepEqual(corpoEnviado.output_config, { effort: 'medium' });
   assert.ok(corpoEnviado.max_tokens >= 16000);
   await assert.rejects(() => analisarPelaApi({ pedido: 'x', cfg, fetchImpl: f('') }), /sem texto/);
+});
+
+test('trava SPIDER_EXIGE_CONTA_VEGA=1: sem chave nova ou com a chave da Distilla o Spider não sobe, e a revisão não cai no Vega', async () => {
+  const env = (extra) => ({ A2A_SUPABASE_URL: 'https://x.supabase.co', A2A_SUPABASE_KEY: 'k', SPIDER_PASTA: '/tmp/spider-teste', ...extra });
+  const cfgDe = (extra) => carregarConfig({ env: env(extra), home: '/nao-existe', ler: () => null });
+  assert.deepEqual(problemasDaContaNova(cfgDe({})), []); // trava desligada: nada muda
+  assert.match(problemasDaContaNova(cfgDe({ SPIDER_EXIGE_CONTA_VEGA: '1' }))[0], /ANTHROPIC_API_KEY_SPIDER está ausente/);
+  assert.match(problemasDaContaNova(cfgDe({ SPIDER_EXIGE_CONTA_VEGA: '1', ANTHROPIC_API_KEY_SPIDER: 'mesma', ANTHROPIC_API_KEY: 'mesma' }))[0], /igual à chave da Distilla/);
+  assert.deepEqual(problemasDaContaNova(cfgDe({ SPIDER_EXIGE_CONTA_VEGA: '1', ANTHROPIC_API_KEY_SPIDER: 'nova', ANTHROPIC_API_KEY: 'outra' })), []);
+  // a revisão diária falha alto em vez de abrir conversa no Vega
+  const urls = [];
+  const rpc = async (nome) => (nome === 'spider_logs' ? { janela: { horas: 24 } } : {});
+  const cfg = { ...cfgDe({ SPIDER_EXIGE_CONTA_VEGA: '1' }), seco: false, ia: true };
+  await assert.rejects(() => revisaoDiaria({ rpc, cfg, fetchImpl: async (u) => { urls.push(u); return { ok: true, status: 200, text: async () => '{}' }; } }), /SPIDER_EXIGE_CONTA_VEGA/);
+  assert.deepEqual(urls, [], 'nenhuma requisição saiu');
 });

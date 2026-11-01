@@ -47,6 +47,14 @@ function Barras({ dias }: { dias: Resumo["porDia"] }) {
   );
 }
 
+const NOMES_DAS_CONTAS: Record<string, string> = {
+  vega: "Conta nova · Vega",
+  spider: "Conta nova · Spider",
+  distilla: "Conta atual · Distilla",
+  assinatura: "Assinatura da VPS",
+  sem_conta: "Sem conta (antes de 01/11)",
+};
+
 function Lista({ titulo, itens }: { titulo: string; itens: Parcela[] }) {
   const maior = Math.max(0.01, ...itens.map((i) => i.usd));
   return (
@@ -238,6 +246,9 @@ export function Creditos() {
           <div className={s.duas}>
             <Lista titulo="Quem gastou (30 dias)" itens={r.porFinalidade} />
             <Lista titulo="Em qual modelo (30 dias)" itens={r.porModelo} />
+          </div>
+          <div className={s.duas}>
+            <Lista titulo="Em qual conta da API (30 dias)" itens={r.porConta.map((c) => ({ ...c, nome: NOMES_DAS_CONTAS[c.nome] ?? c.nome }))} />
           </div>
 
           <p className={s.rodape}>

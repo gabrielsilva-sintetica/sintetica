@@ -61,6 +61,11 @@ export interface Dependencias {
 export const FERRAMENTAS: Anthropic.ToolUnion[] = [...ferramentasParaApi(), ...FERRAMENTAS_DO_SERVIDOR];
 const AVISO_PERTO_DO_TETO = 0.8;
 
+/** Conta da API que cobra a camada: a Distilla fica na conta atual; o resto, na conta nova (ou na atual, se não há a nova). */
+export function contaDaCamada(camada: LayerName, config: Pick<Config, "anthropicApiKeyVega">): "vega" | "distilla" {
+  return camada !== "distilla" && config.anthropicApiKeyVega ? "vega" : "distilla";
+}
+
 export class ConversaOcupadaError extends Error {}
 
 type BlocoDeResultado = Anthropic.ToolResultBlockParam;
@@ -207,6 +212,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
         tool_names: nomesDasFerramentas(msg),
         request_id: msg.id,
         purpose: camada === "distilla" || camada === "estrategista" ? camada : delegada ? "delegation" : "chat",
+        conta: contaDaCamada(camada, config),
       });
     } catch (e) {
       log.warn("falha_ao_registrar_uso", { motivo: e instanceof PainelApiError ? e.code : "desconhecido" });

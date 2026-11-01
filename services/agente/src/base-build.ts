@@ -53,6 +53,7 @@ export const CAMADAS_DA_BASE = {
     "docs/integracoes/README.md",
     "docs/integracoes/painel-api.md",
     "docs/ambiente/ENV_E_CHAVES.md",
+    "docs/ambiente/MAPA_DAS_CONEXOES.md",
     "docs/integracoes/manual-de-bordo.md",
     "services/agente/instrucoes/GUIA_DO_BANCO.md",
     "services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md",

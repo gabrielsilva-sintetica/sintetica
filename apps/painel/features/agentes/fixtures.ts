@@ -130,6 +130,17 @@ export const INITIAL_AI_ACCOUNTS: AiAccount[] = [
     updated_at: '2026-10-28T10:00:00Z',
   },
   {
+    id: 'acc-claude-max-4',
+    provider: 'claude',
+    label: 'claude-max-4',
+    tier: 'Max',
+    state: 'active',
+    limit_resets_at: null,
+    failover_order: 4,
+    notes: 'Conta Claude MAX do Fernando (quarta opção de Claude Code)',
+    updated_at: '2026-11-01T12:00:00Z',
+  },
+  {
     id: 'acc-03',
     provider: 'antigravity',
     label: 'antigravity-pro-1',

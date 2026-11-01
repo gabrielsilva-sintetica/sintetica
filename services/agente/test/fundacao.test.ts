@@ -234,6 +234,21 @@ describe("configuração", () => {
     assert.equal(carregarConfig({ ...ok, ANTHROPIC_API_KEY_VEGA: "  " }).anthropicApiKeyVega, undefined);
     assert.equal(carregarConfig({ ...ok, ANTHROPIC_API_KEY_VEGA: "sk-ant-nova" }).anthropicApiKeyVega, "sk-ant-nova");
   });
+  it("trava AGENTE_EXIGE_CONTA_VEGA=1: falha alto sem a chave nova ou com a chave igual à da Distilla, sem ecoar valores", () => {
+    const trava = { ...ok, AGENTE_EXIGE_CONTA_VEGA: "1" };
+    assert.throws(() => carregarConfig(trava), /ANTHROPIC_API_KEY_VEGA está ausente/);
+    assert.throws(() => carregarConfig({ ...trava, ANTHROPIC_API_KEY_VEGA: "   " }), /ausente/);
+    assert.throws(() => carregarConfig({ ...trava, ANTHROPIC_API_KEY_VEGA: ok.ANTHROPIC_API_KEY }), /igual à chave da Distilla/);
+    try {
+      carregarConfig({ ...trava, ANTHROPIC_API_KEY_VEGA: ok.ANTHROPIC_API_KEY });
+      assert.fail("deveria lançar");
+    } catch (e) {
+      assert.ok(!String((e as Error).message).includes(ok.ANTHROPIC_API_KEY));
+    }
+    assert.equal(carregarConfig({ ...trava, ANTHROPIC_API_KEY_VEGA: "sk-ant-nova" }).anthropicApiKeyVega, "sk-ant-nova");
+    // desligada (ausente, 0 ou vazia), o comportamento antigo continua: a chave nova é opcional
+    for (const v of [undefined, "", "0"]) assert.equal(carregarConfig({ ...ok, ...(v === undefined ? {} : { AGENTE_EXIGE_CONTA_VEGA: v }) }).anthropicApiKeyVega, undefined);
+  });
   it("aceita até 60 voltas, recusa 61 e não ecoa valores no erro", () => {
     assert.equal(carregarConfig({ ...ok, AGENTE_MAX_TOOL_ROUNDS: "60" }).maxToolRounds, 60);
     assert.throws(() => carregarConfig({ ...ok, AGENTE_MAX_TOOL_ROUNDS: "61" }), /AGENTE_MAX_TOOL_ROUNDS/);

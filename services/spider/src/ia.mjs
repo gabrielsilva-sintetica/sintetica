@@ -100,6 +100,8 @@ export async function revisaoDiaria({ rpc, cfg, achadosRecentes = [], fetchImpl 
   const pedido = montarPedido(dados, cfg);
   const { dia } = emBrasilia();
   if (cfg.seco) return { seco: true, tamanho: pedido.length, pedido };
+  // Com a trava ligada, sem a chave da conta nova a revisão falha alto: não cai na conversa do Vega.
+  if (cfg.exigeContaNova && !cfg.apiChave) throw new Error('SPIDER_EXIGE_CONTA_VEGA=1 mas falta ANTHROPIC_API_KEY_SPIDER: a revisão não vai pelo Vega.');
   // Com a chave da conta nova: o Spider analisa direto na API (nunca pelo Vega) e registra a execução com tokens e custo.
   if (cfg.apiChave) {
     const inicio = Date.now();
@@ -109,6 +111,7 @@ export async function revisaoDiaria({ rpc, cfg, achadosRecentes = [], fetchImpl 
       detalhe: cortar(a.texto, 8000),
       saida: { modelUsage: { [a.modelo]: {} }, usage: a.uso, total_cost_usd: custoDaResposta(a.modelo, a.uso), duration_ms: Date.now() - inicio },
     });
+    exec.conta = 'spider'; // llm_usage.conta: a linha leva o custo real da conta nova
     await registrarExecucao(rpc, cfg, exec);
     return { api: true, thread: null, tamanho: pedido.length, custo: exec.custo_equivalente_usd, resposta: a.texto };
   }
