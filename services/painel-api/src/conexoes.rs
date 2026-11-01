@@ -534,8 +534,46 @@ async fn verificar_colab(state: &AppState) -> Resultado {
     Resultado::novo(status, msg, s, "dados")
 }
 
+// ---------------------------------------------------------------- CLI do Cursor (pedidos da fila da VPS)
+/// Slug da conexão da CLI `agent` do Cursor na VPS (motor `cursor` do executor).
+pub const SLUG_CURSOR_CLI: &str = "cursor-cli";
+/// Janela em que o último pedido pelo Cursor conta como "recente".
+pub const JANELA_CURSOR_CLI_HORAS: i64 = 72;
+
+/// Estado da conexão `cursor-cli` pelo último pedido `cursor-*` da fila (`painel.vps_pedidos`): o executor grava no modelo
+/// `<modelo> (cursor-2)` quando o Cursor rodou; sem esse sufixo o pedido caiu para o Claude Code (`degraded`); terminou com erro: `down`.
+async fn verificar_cursor_cli(state: &AppState) -> Resultado {
+    let s = Servico::Cursor;
+    let ultimo: Option<(String, Option<String>, String, DateTime<Utc>)> = sqlx::query_as(
+        "SELECT coalesce(tipo, ''), modelo, estado, coalesce(concluido_em, criado_em) FROM painel.vps_pedidos          WHERE tipo LIKE 'cursor-%' AND estado IN ('feito', 'erro') ORDER BY coalesce(concluido_em, criado_em) DESC LIMIT 1",
+    )
+    .fetch_optional(&state.pool)
+    .await
+    .ok()
+    .flatten();
+    let Some((tipo, modelo, estado, quando)) = ultimo else {
+        return Resultado::novo("unknown", "Nenhum pedido pelo Cursor (tipo cursor-*) na fila ainda", s, "dados");
+    };
+    let minutos = (Utc::now() - quando).num_minutes().max(0);
+    let modelo = modelo.unwrap_or_default();
+    let relato = format!("Último pedido {tipo} há {minutos} min (modelo {modelo})");
+    let (status, msg) = if estado == "erro" {
+        ("down", format!("{relato}: terminou com erro"))
+    } else if !modelo.contains("(cursor-") {
+        ("degraded", format!("{relato}: o Cursor recusou e o pedido caiu para o Claude Code"))
+    } else if minutos > JANELA_CURSOR_CLI_HORAS * 60 {
+        ("degraded", format!("{relato}: sem pedido pelo Cursor há mais de {JANELA_CURSOR_CLI_HORAS} h"))
+    } else {
+        ("ok", relato)
+    };
+    Resultado::novo(status, msg, s, "dados")
+}
+
 // ---------------------------------------------------------------- a checagem
 pub async fn verificar(state: &AppState, c: &Conexao) -> Resultado {
+    if c.slug == SLUG_CURSOR_CLI {
+        return verificar_cursor_cli(state).await;
+    }
     let servico = detectar(c);
     if servico == Servico::Drive {
         return verificar_drive(state).await;
@@ -704,6 +742,12 @@ mod testes {
             detectar(&conexao("cursor", "api", None, Some("CURSOR_API_KEY"))),
             Servico::Cursor
         );
+        // as duas contas do Cursor e a CLI da VPS são conexões separadas
+        assert_eq!(
+            detectar(&conexao("cursor-sintetica", "api", None, Some("CURSOR_API_KEY_SINTETICA"))),
+            Servico::Cursor
+        );
+        assert_eq!(detectar(&conexao(SLUG_CURSOR_CLI, "cli", None, None)), Servico::Cursor);
         assert_eq!(
             detectar(&conexao(
                 "cli-colab-runner",
