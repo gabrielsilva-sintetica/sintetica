@@ -7,8 +7,8 @@ import { PAPEIS } from "./papeis.ts";
  * Camadas (pedido do Gabriel, 2026-11-01: "até o modelo Sonnet é demais para as tarefas cotidianas, para tudo que é
  * reenvio de tarefas, conexões do VEGA, 90% de tudo, pode deixar o Haiku ... todos eles com baixo nível de esforço (o
  * esforço mínimo possível)"): o Vega conversa no Haiku 5.5, e o Haiku também lê e redige; o Opus 5.5 fica para o que é
- * difícil de verdade (estrategista, chamado pelo Vega) e para a estratégia de alto nível do Distilla. Todas as camadas em
- * esforço mínimo (`low`). `estrategista` e `distilla` gravam no banco como `manager` (o modelo e o `purpose` dizem qual foi).
+ * difícil de verdade (estrategista, chamado pelo Vega). O Distilla (estratégia de alto nível de front) roda no Sonnet 5.5 em
+ * esforço alto ("Distilla no Sonnet também, Sonnet alto", 01/11). As outras camadas em esforço mínimo (`low`). `estrategista` e `distilla` gravam no banco como `manager` (o modelo e o `purpose` dizem qual foi).
  */
 export type LayerName = "scout" | "worker" | "manager" | "estrategista" | "distilla";
 /** Camadas que o banco aceita em `llm_usage.layer`. */
@@ -31,7 +31,8 @@ export const LAYERS: Readonly<Record<LayerName, LayerSpec>> = {
   // O Vega: Haiku em esforço mínimo (reenvio de tarefas, conexões, conversa do dia a dia). O pensamento conta no max_tokens.
   manager: { name: "manager", model: "claude-haiku-5-5", effort: "low", maxTokens: 32000 },
   estrategista: { name: "estrategista", model: "claude-opus-5-5", effort: "low", maxTokens: 16000 },
-  distilla: { name: "distilla", model: "claude-opus-5-5", effort: "low", maxTokens: 16000 },
+  // Distilla: Sonnet em esforço alto (pedido do Gabriel, 01/11: "Distilla no Sonnet também, Sonnet alto")
+  distilla: { name: "distilla", model: "claude-sonnet-5-5", effort: "high", maxTokens: 16000 },
 };
 
 export function camadaNoBanco(c: LayerName): CamadaNoBanco {

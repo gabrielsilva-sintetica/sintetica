@@ -53,3 +53,4 @@ MD de execução `docs/diario/execucoes/RCC-repo-via-cloud-cursor--MD_EXECUCAO.m
 ## 9. Rodada 6 (01/11)
 - Vega, Edwin, scout e worker: Haiku em esforço mínimo. Distilla e estrategista: Opus em esforço mínimo. Spider (conserto e diagnóstico) e código da fila: Sonnet em esforço mínimo. Executor: `EXECUTOR_MODELO_<TIPO>` e `EXECUTOR_ESFORCO_<TIPO>`; Spider: `SPIDER_CONSERTO_MODELO` e `SPIDER_CONSERTO_ESFORCO`.
 - O Haiku cobra 5x acima de 100 mil tokens de prompt: o prompt do Vega ficou em 98.352 (BASE 186 mil caracteres, 20 ferramentas no núcleo; as adiadas não contam, medido). Ferramenta nova no núcleo ou documento novo na BASE empurra para cima: conferir com `npm run base:contar -w @sintetica/agente -- --env ~/.sintetica/painel-prod.env` (contagem gratuita).
+- Ajuste do Gabriel no mesmo dia: **Distilla no Sonnet em esforço alto** (não Opus). Estrategista (`consultar_opus`) continua Opus em esforço mínimo.

@@ -485,12 +485,12 @@ Precedência: vale mais do que qualquer resumo (`01` a `05`), qualquer prompt, q
 - **Origem:** Chat de controle do Claude Code, 31/10/2026 ~18h
 - **Lembrete que vai em cada comando:** Agente, rotina, Spider, Edwin e bot trabalham pelos próprios caminhos (fila da VPS, Claude Code, Antigravity, Cursor Cloud, VMs, Workers); só uma pessoa na tela abre conversa do Vega.
 
-## Haiku no dia a dia; Distilla e Spider fortes; todos em esforço mínimo
-- **Palavras do Gabriel:** «[31/10] Ok, e lembrando de usar os modelos de forma lógica, não tem necessidade nenhuma de por exemplo fazer leitura de dados e informações (mesmo após o Cloud Cursor ou Origin entregar, um worker entregar, etc) usando Opus por exemplo, sempre Haiku, depois Sonnet para 90% das tarefas de execução e Opus apenas naquilo que realmente requer dificuldade, inteligência intensiva, etc. [01/11] Percebo que até o modelo Sonnet é demais para as tarefas cotidianas, para tudo que é reenvio de tarefas , conexões do VEGA, 90% de tudo, pode deixar o Haiku, as tarefas são muito simples, não faz sentido o custo. O Edwin, como ele vai redirecionar as tarefas para outras IAs, para Workers, etc , Haiku também. Só o Distilla que realmente faz sentido para fazer estratégia de alto nível, assim como o Spider para debugging, mas todos eles com baixo nível de esforço (o esforço mínimo possível, pois eles não precisam ser rápidos, e até o Spider que em tese poderia ser rápido, executa pacotes de informação sempre tão pequenos por vez que o esforço baixo não diminui tanto a velocidade dentro do que precisamos).»
+## Haiku no dia a dia; Distilla no Sonnet alto; Spider Sonnet mínimo
+- **Palavras do Gabriel:** «[31/10] Ok, e lembrando de usar os modelos de forma lógica, não tem necessidade nenhuma de por exemplo fazer leitura de dados e informações (mesmo após o Cloud Cursor ou Origin entregar, um worker entregar, etc) usando Opus por exemplo, sempre Haiku, depois Sonnet para 90% das tarefas de execução e Opus apenas naquilo que realmente requer dificuldade, inteligência intensiva, etc. [01/11] Percebo que até o modelo Sonnet é demais para as tarefas cotidianas, para tudo que é reenvio de tarefas , conexões do VEGA, 90% de tudo, pode deixar o Haiku, as tarefas são muito simples, não faz sentido o custo. O Edwin, como ele vai redirecionar as tarefas para outras IAs, para Workers, etc , Haiku também. Só o Distilla que realmente faz sentido para fazer estratégia de alto nível, assim como o Spider para debugging, mas todos eles com baixo nível de esforço (o esforço mínimo possível, pois eles não precisam ser rápidos, e até o Spider que em tese poderia ser rápido, executa pacotes de informação sempre tão pequenos por vez que o esforço baixo não diminui tanto a velocidade dentro do que precisamos). [01/11, ajuste] NÃO NÃO NÃO, Distilla no Sonnet também, Sonnet alto, entendeu ? De resto, isso aí mesmo»
 - **Origem:** Gabriel, mensagens ao chat "Repositório via Cloud Cursor e Origin", 2026-10-31 e 2026-11-01
-- **Lembrete que vai em cada comando:** Haiku em esforço mínimo para o dia a dia (Vega, Edwin, reenvio de tarefas, conexões, leitura e redação). Opus só na estratégia do Distilla e no que for difícil; Sonnet na depuração do Spider. Todos em esforço mínimo.
-- **Como o Spider ajuda a evitar:** camadas do agente e executor da VPS com esses modelos e --effort low; o Spider soma o gasto por modelo (checagem modelos-por-tarefa: chat fora do Haiku, Opus lendo, Opus pesando no dia)
-- **Pergunta de auditoria:** Algum agente usou Sonnet ou Opus nas últimas 24 h em tarefa do dia a dia (reenvio, conexão, leitura, redação), ou esforço acima do mínimo?
+- **Lembrete que vai em cada comando:** Haiku em esforço mínimo para o dia a dia (Vega, Edwin, reenvio de tarefas, conexões, leitura e redação). Distilla no Sonnet em esforço alto; Spider no Sonnet em esforço mínimo; Opus em esforço mínimo só no que for difícil de verdade.
+- **Como o Spider ajuda a evitar:** camadas do agente e executor da VPS com esses modelos e esforços; o Spider soma o gasto por modelo (checagem modelos-por-tarefa: chat fora do Haiku, Opus lendo, Opus pesando no dia)
+- **Pergunta de auditoria:** Algum agente usou modelo acima do combinado nas últimas 24 h (Sonnet ou Opus no dia a dia, Opus no Distilla) ou esforço acima do mínimo fora do Distilla?
 
 
 ---
@@ -798,7 +798,7 @@ Variáveis de ambiente e chaves do painel (tabela viva). Texto inteiro sob deman
 Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especialistas ficam fora dela, cada um na própria estação, ligado direto ao Vega. Na camada, o slug continua `agente`, e o das Indústrias continua `fabrica`. Um bot de tarefa abre o que a tarefa pede e responde ao Vega na conversa de onde o pedido saiu.
 
 ## 2. Para onde mandar cada coisa (ordem de decisão)
-**Modelos (pedido do Gabriel, 01/11):** Haiku em esforço mínimo para o dia a dia (Vega, Edwin, reenvio de tarefas, conexões, leitura e redação); Opus em esforço mínimo só para a estratégia de alto nível do Distilla e o que for difícil de verdade (`consultar_opus`); Sonnet em esforço mínimo para a depuração do Spider e o código da fila da VPS.
+**Modelos (pedido do Gabriel, 01/11):** Haiku em esforço mínimo para o dia a dia (Vega, Edwin, reenvio de tarefas, conexões, leitura e redação); Sonnet em esforço alto para a estratégia de alto nível do Distilla; Sonnet em esforço mínimo para a depuração do Spider e o código da fila da VPS; Opus em esforço mínimo só para o que for difícil de verdade (`consultar_opus`).
 
 **Repositório, em qualquer item abaixo (regra do Gabriel, 31/10):** Tudo que envolve repositório (busca, leitura de contexto, reorganização, merge, commit, push) vai pelo Cloud Cursor (CLI/API, o ideal para os agentes do painel) ou pelo Origin (fluxo de navegador), sempre que possível. Leitura de contexto de Vega, Distilla, Edwin, Diretores e Gerentes também. No painel: `repo_pelo_cursor`; na frota: caminho A (API) ou C (CLI `agent`) da seção 7 do método, contas `cursor-2` e depois `cursor-1`.
 
@@ -1412,7 +1412,7 @@ Todo projeto novo vira planeta na galáxia sozinho, mas só fica no nível dos o
 2. Script ou programa salvo (scripts do repositório, comandos `a2a`, cron, programas da máquina do Grok), pedido por um Diretor.
 3. Worker gratuito (DeepSeek primeiro) pelo Diretor: texto, pesquisa, resumo, JSON, código simples (Manual de Bordo §2).
 4. Você e as leituras (Haiku, esforço mínimo): conversar, reenviar tarefas, conectar, decidir o dia a dia; `delegar_leitura` / `ler_por_delegacao` e `delegar_redacao` tiram o material grande do seu contexto.
-5. Opus em esforço mínimo (`consultar_opus`): só o que é difícil de verdade. O Distilla (estratégia de front) e o Spider (depuração) são os outros modelos fortes, também em esforço mínimo.
+5. Opus em esforço mínimo (`consultar_opus`): só o que é difícil de verdade. O Distilla (estratégia de front) roda no Sonnet em esforço alto; o Spider (depuração), no Sonnet em esforço mínimo.
 7. Diretor, Gerente ou Indústria: trabalho longo de repositório, GPU, imagem.
 
 ## 1b. Repositório pelo Cloud Cursor (regra do Gabriel)

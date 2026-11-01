@@ -23,7 +23,7 @@
 Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especialistas ficam fora dela, cada um na própria estação, ligado direto ao Vega. Na camada, o slug continua `agente`, e o das Indústrias continua `fabrica`. Um bot de tarefa abre o que a tarefa pede e responde ao Vega na conversa de onde o pedido saiu.
 
 ## 2. Para onde mandar cada coisa (ordem de decisão)
-**Modelos (pedido do Gabriel, 01/11):** Haiku em esforço mínimo para o dia a dia (Vega, Edwin, reenvio de tarefas, conexões, leitura e redação); Opus em esforço mínimo só para a estratégia de alto nível do Distilla e o que for difícil de verdade (`consultar_opus`); Sonnet em esforço mínimo para a depuração do Spider e o código da fila da VPS.
+**Modelos (pedido do Gabriel, 01/11):** Haiku em esforço mínimo para o dia a dia (Vega, Edwin, reenvio de tarefas, conexões, leitura e redação); Sonnet em esforço alto para a estratégia de alto nível do Distilla; Sonnet em esforço mínimo para a depuração do Spider e o código da fila da VPS; Opus em esforço mínimo só para o que for difícil de verdade (`consultar_opus`).
 
 **Repositório, em qualquer item abaixo (regra do Gabriel, 31/10):** Tudo que envolve repositório (busca, leitura de contexto, reorganização, merge, commit, push) vai pelo Cloud Cursor (CLI/API, o ideal para os agentes do painel) ou pelo Origin (fluxo de navegador), sempre que possível. Leitura de contexto de Vega, Distilla, Edwin, Diretores e Gerentes também. No painel: `repo_pelo_cursor`; na frota: caminho A (API) ou C (CLI `agent`) da seção 7 do método, contas `cursor-2` e depois `cursor-1`.
 
