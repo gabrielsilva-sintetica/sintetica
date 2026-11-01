@@ -1,5 +1,5 @@
 // Junta os arquivos de dados de `conteudo/` e oferece a busca. Para atualizar o guia, mexa só nos arquivos de dados.
-import { NAV_SECTIONS, type NavSectionId } from '@painel/ui';
+import { NAV_SECTIONS, type NavItem } from '@painel/ui';
 import type { TelaDoGuia, TopicoDoGuia } from './types';
 import { ATALHOS } from './conteudo/atalhos';
 import { EM_CONSTRUCAO } from './conteudo/em-construcao';
@@ -48,7 +48,7 @@ export function telaDoGuia(id: string): TelaDoGuia | undefined {
 }
 
 /** As telas de uma seção do menu, na ordem do menu (`NAV_ITEMS`). */
-export function secoesDoTour(itensDoMenu: { id: string; section: NavSectionId; label: string; href: string }[]) {
+export function secoesDoTour(itensDoMenu: NavItem[]) {
   return NAV_SECTIONS.map((sec) => ({
     sec,
     telas: itensDoMenu
