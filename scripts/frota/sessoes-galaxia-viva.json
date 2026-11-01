@@ -161,9 +161,9 @@
   "descricao": "Aranhas reais do Spider saindo da estação dele por fios de teia até os corpos que auditam ou consertam; fio recolhe quando o caso fecha.",
   "execucao": {
    "id": "2dcd0229-aac9-5df8-9f5f-8c993885b6cb",
-   "resumo": "Publicado na main (65b37a9b, Vercel READY): aranhas do Spider por caso aberto na galáxia e no mapa, desenho por programa, interação no corpo, fio recolhe no fim do caso; conferido 1440/375; Android pendente (sem login de teste na API da VPS).",
+   "resumo": "Peças finais da fábrica ligadas: tronco de cada aranha pela pirâmide aranhas/aranha-<programa> e a estação de perto por pecas/estacao-spider-perto (reserva: desenho antigo); cartão do painel nas aranhas; conferido 1440 e 375 no zoom máximo, sem borrar.",
    "branch": "claude/gvi-spiders-na-galaxia-4e0dc1",
-   "versao": 3,
+   "versao": 4,
    "fim": true
   }
  },

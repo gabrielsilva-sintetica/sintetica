@@ -355,6 +355,8 @@ function TeiaDaEstacao({ estacao, trip }: { estacao: { x: number; y: number; tam
   const extra = Math.max(0, trip.abertos - trip.fora.length);
   return (
     <g transform={`translate(${estacao.x} ${estacao.y})`} className={estilos.teiaDaEstacao} aria-hidden="true">
+      {/* a estação de perto (fábrica: berços das sete aranhas e a teia entre os braços) pela pirâmide; sem ela, a peça de sempre */}
+      <PecaNoSvg id={'estacao-spider' as IdDaPeca} corpoProprio="pecas/estacao-spider-perto" x={-estacao.tamanho / 2} y={-estacao.tamanho / 2} largura={estacao.tamanho} parada />
       {Array.from({ length: 14 }, (_, i) => {
         const a = (i / 14) * Math.PI * 2;
         return <line key={i} x1={Math.cos(a) * R * 0.3} y1={Math.sin(a) * R * 0.3} x2={Math.cos(a) * R} y2={Math.sin(a) * R} vectorEffect="non-scaling-stroke" />;

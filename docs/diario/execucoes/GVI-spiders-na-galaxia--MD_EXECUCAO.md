@@ -57,3 +57,13 @@ Chat: "Galáxia viva 6: spiders na galáxia" (`local_3b7132a0`), worktree `gvi-s
 ## Estado
 - Publicado na main (`65b37a9b`, Vercel READY em produção). Registrado no Supabase (versão 3, fim).
 - **Não conferido no Android da VPS:** o roteiro `scripts/android-na-vps/galaxia-toque.mjs` entra com o usuário `teste-local`, que não existe na API da VPS (`127.0.0.1:8080` devolveu 401); ele vive num banco descartável do chat que criou o roteiro. Para rodar: subir o painel com essa API de teste, depois `bash scripts/android-na-vps/subir-android.sh <porta>` e `BASE=http://localhost:<porta> node scripts/android-na-vps/galaxia-toque.mjs`, na VPS. As peças da aranha passam por `PecaNoSvg` (`decoding="sync"`), o mesmo caminho já corrigido para o Android.
+
+## Peças finais da fábrica (01/11)
+- As 7 aranhas (`aranhas/aranha-<programa>`) e a estação de perto (`pecas/estacao-spider-perto`) estão no bucket `galaxia-lod` (índice `2026-10-31f`).
+- O tronco de cada aranha vem pela pirâmide do programa dela (`PecaNoSvg` com `corpoProprio`; reserva: `aranha-corpo`).
+- A estação de perto entra na teia da estação quando a câmera se aproxima (reserva: `estacao-spider`).
+- Conferido na tela local:
+  - os ladrilhos `aranhas/aranha-ciclo` (níveis 0 e 1) e `estacao-spider-perto` carregam;
+  - em x54 a estação fica nítida, sem emenda, depois de os ladrilhos chegarem;
+  - em x100 a soldadora do Ciclo aparece no Grok Machine com o tronco blindado;
+  - 1440 e 375 sem rolagem lateral.
