@@ -38,8 +38,7 @@ describe("repo pelo Cloud Cursor", () => {
     const corpo = chamadas[1]!.corpo as { autoCreatePR: boolean; repos: { url: string }[]; prompt: { text: string } };
     assert.equal(corpo.autoCreatePR, false);
     assert.equal(corpo.repos[0]!.url, "https://github.com/gabrielsilva-sintetica/sintetica");
-    assert.match(corpo.prompt.text, /
-Antes de tudo, rode: git fetch origin main && git checkout --detach FETCH_HEAD/);
+    assert.match(corpo.prompt.text, /\nAntes de tudo, rode: git fetch origin main && git checkout --detach FETCH_HEAD/);
     assert.match(corpo.prompt.text, /SOMENTE LEITURA/);
   });
 
