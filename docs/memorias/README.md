@@ -14,6 +14,7 @@
 | Data | Agente | Assunto | Arquivo |
 |---|---|---|---|
 | 2026-11-01 | claude-code | Aviso do método do leitor nos agentes do painel (agents, manual de bordo, memória), com prova pelo Vega | `2026-11-01--claude-code--aviso-nos-agentes-do-painel.md` |
+| 2026-11-01 | claude-code | Aviso do método (processo/08) dentro do executor, do Spider e da Oficina GPT | `2026-11-01--claude-code--aviso-do-metodo-nos-programas.md` |
 | 2026-11-01 | claude-code | Mapa das conexões: fonte única e viva em docs/ambiente, na BASE do Vega e do Distilla, no Spider, `a2a conexoes mapa` e teste que exige entrada por conexão | `2026-11-01--claude-code--mapa-das-conexoes.md` |
 | 2026-11-01 | claude-code | Guia do painel (`/guia`): tour de cada tela, visualizações, plataforma e "Em construção" em dados versionados, teste que exige explicação por tela do menu | `2026-11-01--claude-code--guia-do-painel.md` |
 | 2026-10-31 | antigravity | Peças das partes do interior do Comercial (L2): 7 módulos orbitais com alfa (512 e 1024 px), descritores PromptLens em linha única e troca de `ICONE_DA_PARTE` por `PecaNoSvg` | `2026-10-31--antigravity--cgv-pecas-partes.md` |
