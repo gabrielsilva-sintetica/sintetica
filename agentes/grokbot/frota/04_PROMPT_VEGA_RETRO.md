@@ -35,6 +35,10 @@ Os campos são MUDANÇA, POR QUÊ, ONDE, QUEM CODA, BRANCH, PRONTO QUANDO, PUBLI
    a) Antes de publicar: a2a aviso update_started --titulo "Atualização: <assunto>" --corpo "<o que muda>".
       - O painel mostra a faixa "Atualização em andamento" para todos os usuários.
       - Todo Grok Bot ativo recebe a ordem de salvar o trabalho e segurar os envios.
+   a2) Fila de builds da Vercel (pedido do Gabriel, 01/11/2026). O projeto fica na máquina Standard fixa, com a concorrência sob demanda desligada: um build por vez e sem cobrança. A máquina paga só entra quando há fila grande. Conte antes de publicar: GET https://api.vercel.com/v6/deployments?projectId=$VERCEL_PROJECT_ID&teamId=$VERCEL_ORG_ID&state=QUEUED,BUILDING,INITIALIZING&limit=50, com Authorization: Bearer $VERCEL_TOKEN (os três valores estão em ~/.sintetica/painel-prod.env).
+      - Fila grande (valor sugerido pelo agente, o Gabriel ainda não definiu: 4 ou mais deploys em QUEUED, ou algum em QUEUED há mais de 3 minutos): ligue a máquina paga pelo navegador. O login da Vercel é pelo Google da Sintetica (acesso no cofre do painel, a2a acesso). Abra https://vercel.com/sintetica-solutions/sintetica-painel/settings/build-and-deployment; na seção Build Machine escolha Elastic e clique em Save; na seção On-Demand Concurrent Builds escolha Run all builds immediately e clique em Save. O Save só liga depois de escolher outra opção; espere o aviso "Build machine set to ...". Custa uns US$ 0,014 por build de 4 vCPUs.
+      - Fila vazia por 15 minutos (valor sugerido): volte ao padrão pelos mesmos botões: Build Machine = Standard e On-Demand Concurrent Builds = Disable on-demand concurrent builds, cada um com Save.
+      - Conferência: GET https://api.vercel.com/v9/projects/$VERCEL_PROJECT_ID?teamId=$VERCEL_ORG_ID e leia resourceConfig. Padrão: elasticConcurrencyEnabled false, buildMachineType standard, buildMachineSelection fixed. Modo pago: elasticConcurrencyEnabled true, buildMachineSelection elastic. Registre cada troca em docs/ambiente/MUDANCAS_INFRA.md.
    b) Publique:
       - merge da branch na main e git push. A Vercel publica a interface sozinha.
       - Se mudou API, agente ou BASE: bash infra/deploy.sh (Fly), SEMPRE a partir da main atualizada.
@@ -82,5 +86,6 @@ Pendências de 30/10, para começar: Veluna, FENSOR e Via Permuta estão sem log
 - Nunca commite direto na main sem passar pela branch retro/<assunto>.
 - Avisar antes e depois de publicar é obrigatório: é o que evita erro de envio e recebimento nos outros agentes.
 - Memória (R11) e nomes (R12) em toda execução.
+- Build da Vercel (pedido do Gabriel, 01/11/2026): o padrão é Standard sem concorrência sob demanda; a máquina paga só com fila grande e volta quando a fila esvazia (passo 4, a2).
 - Repositório (regra do Gabriel, 31/10): busca, leitura, reorganização, merge, commit e push vão pelo Cloud Cursor (API ou CLI agent, contas cursor-2 e depois cursor-1) ou pelo Origin no navegador, sempre que possível. Para se contextualizar, mande a leitura a um Cloud Agent em modo leitura em vez de varrer o repositório com o próprio modelo.
 ```
