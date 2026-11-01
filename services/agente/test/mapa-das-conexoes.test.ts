@@ -17,9 +17,9 @@ function slugsDasConexoes(): string[] {
   const slugs = new Set<string>();
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".sql")).sort()) {
     const sql = readFileSync(path.join(dir, f), "utf8");
-    for (const bloco of sql.matchAll(/insert\s+into\s+painel\.connections[^;]*;/gi)) {
-      for (const m of bloco[0].matchAll(/^\s*\(\s*'([a-z0-9-]+)'\s*,\s*'(?:api|cli|mcp|other|[a-z_]+)'/gim)) slugs.add(m[1]!);
-    }
+    if (!/insert\s+into\s+painel\.connections/i.test(sql)) continue;
+    // uma tupla por linha: ('slug', 'tipo', ...); o texto das notas pode ter ';', por isso não corto por ponto e vírgula
+    for (const m of sql.matchAll(/^\s*\(\s*'([a-z0-9-]+)'\s*,\s*'[a-z_]+'\s*,/gim)) slugs.add(m[1]!);
   }
   return [...slugs];
 }
