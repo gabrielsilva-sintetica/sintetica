@@ -18,7 +18,7 @@ const CORPO_MAXIMO: usize = 16 * 1024 * 1024;
 
 pub async fn acrescentar(State(state): State<AppState>, req: Request, next: Next) -> Response {
     // O agente do chat corta `/state` em 1500 caracteres: ali só o cabeçalho segue (o método está na BASE dele).
-    let sem_corpo = req.uri().path().ends_with("/interno/state");
+    let sem_corpo = req.uri().path().ends_with("/state");
     let resposta = next.run(req).await;
     let (mut partes, corpo) = resposta.into_parts();
     partes
