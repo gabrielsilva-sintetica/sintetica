@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Spider: a aplicação executável. `spider ajuda` lista os comandos.
-import { carregarConfig, faltas } from '../src/config.mjs';
+import { carregarConfig, faltas, problemasDaContaNova } from '../src/config.mjs';
 import { carregarChecagens, sondarTudo } from '../src/sondas.mjs';
 import { executarRonda } from '../src/ronda.mjs';
 import { rodarDaemon } from '../src/daemon.mjs';
@@ -57,6 +57,11 @@ async function main() {
   const faltando = faltas(cfg);
   if (['rodar', 'ronda', 'pedir-log', 'revisao', 'auditar', 'caca'].includes(comando) && faltando.length) {
     console.error(`Faltam credenciais: ${faltando.join(', ')} (ambiente, /etc/spider/spider.env ou ~/.spider/env).`);
+    process.exit(2);
+  }
+  const contaNova = problemasDaContaNova(cfg);
+  if (contaNova.length && comando !== 'ajuda') {
+    console.error(`Trava da conta nova: ${contaNova.join('; ')}.`);
     process.exit(2);
   }
   switch (comando) {

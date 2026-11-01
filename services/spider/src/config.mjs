@@ -79,6 +79,10 @@ export function carregarConfig({ env = process.env, home = os.homedir(), ler } =
     ia: ligado('SPIDER_IA', true),
     /** Chave da conta nova da API (Fernando) para a análise do próprio Spider (revisão diária). Sem ela, a revisão vai pela fila da VPS. */
     apiChave: v('ANTHROPIC_API_KEY_SPIDER'),
+    /** Trava de boot: com `SPIDER_EXIGE_CONTA_VEGA=1`, o Spider só roda com a chave da conta nova e nunca cai no Vega nem na conta da Distilla. */
+    exigeContaNova: ligado('SPIDER_EXIGE_CONTA_VEGA', false),
+    /** chave da conta da Distilla (a atual), só para conferir que a do Spider é outra */
+    apiChaveDistilla: v('ANTHROPIC_API_KEY'),
     apiModelo: String(v('SPIDER_API_MODELO', 'claude-sonnet-5-5')),
     /** esforço do modelo (os modelos novos não têm orçamento de pensamento: `output_config.effort`); médio, como a conversa do Spider sempre foi */
     apiEsforco: String(v('SPIDER_API_ESFORCO', 'medium')),
@@ -114,6 +118,15 @@ export function carregarConfig({ env = process.env, home = os.homedir(), ler } =
     cacaHora: String(v('SPIDER_CACA_HORA', '04:30')),
     caca: ligado('SPIDER_CACA', true),
   };
+}
+
+/** Trava `SPIDER_EXIGE_CONTA_VEGA=1`: problemas que impedem o Spider de subir (lista vazia = ok). */
+export function problemasDaContaNova(cfg) {
+  if (!cfg.exigeContaNova) return [];
+  const p = [];
+  if (!cfg.apiChave) p.push('SPIDER_EXIGE_CONTA_VEGA=1 mas ANTHROPIC_API_KEY_SPIDER está ausente');
+  else if (cfg.apiChaveDistilla && cfg.apiChave === cfg.apiChaveDistilla) p.push('SPIDER_EXIGE_CONTA_VEGA=1 mas ANTHROPIC_API_KEY_SPIDER é igual à chave da Distilla (ANTHROPIC_API_KEY)');
+  return p;
 }
 
 /** Falta alguma credencial indispensável? (devolve a lista de nomes) */

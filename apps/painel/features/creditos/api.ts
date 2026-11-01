@@ -37,6 +37,8 @@ export interface Resumo {
   porDia: { dia: string; usd: number }[];
   porFinalidade: Parcela[];
   porModelo: Parcela[];
+  /** Conta da API que cobrou (vega, spider, distilla, assinatura, sem_conta). */
+  porConta: Parcela[];
 }
 
 export type NivelDoAviso = 'sem-recarga' | 'acabando' | 'atencao' | 'ok';
@@ -75,6 +77,7 @@ export function mapearResumo(v: unknown): Resumo {
     porDia: lista(o.por_dia).flatMap((d) => (ehLinha(d) ? [{ dia: textoOu(d.dia, ''), usd: numeroOu(d.usd, 0) }] : [])),
     porFinalidade: parcelas(o.por_finalidade),
     porModelo: parcelas(o.por_modelo),
+    porConta: parcelas(o.por_conta),
   };
 }
 

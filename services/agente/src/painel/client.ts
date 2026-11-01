@@ -58,6 +58,8 @@ export interface LinhaDeUso {
   /** Id da mensagem devolvido pela API do Claude (serve de chave de idempotência). */
   request_id: string;
   purpose: "chat" | "delegation" | "distilla" | "estrategista";
+  /** Conta da API que cobrou a chamada: `vega` (conta nova) ou `distilla` (conta atual). */
+  conta: "vega" | "distilla";
 }
 
 /** Porta usada pelas ferramentas e pelo laço. A implementação HTTP e o servidor falso respeitam o mesmo contrato. */

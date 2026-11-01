@@ -27,6 +27,7 @@ export interface Config {
 const esquemaEnv = z.object({
   ANTHROPIC_API_KEY: z.string().min(1, "ANTHROPIC_API_KEY ausente"),
   ANTHROPIC_API_KEY_VEGA: z.string().optional(),
+  AGENTE_EXIGE_CONTA_VEGA: z.string().optional(),
   PAINEL_API_URL: z.url("PAINEL_API_URL deve ser uma URL"),
   PAINEL_INTERNAL_KEY: z.string().min(16, "PAINEL_INTERNAL_KEY ausente ou curta demais"),
   AGENTE_PORT: z.coerce.number().int().min(1).max(65535).default(8081),
@@ -51,6 +52,12 @@ export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     throw new Error(`Configuração inválida: ${problemas}`);
   }
   const e = r.data;
+  // Trava opcional (`AGENTE_EXIGE_CONTA_VEGA=1`): o Vega só roda na conta nova, e a Distilla na outra.
+  if (["1", "true", "sim", "on"].includes((e.AGENTE_EXIGE_CONTA_VEGA ?? "").trim().toLowerCase())) {
+    const vega = e.ANTHROPIC_API_KEY_VEGA?.trim();
+    if (!vega) throw new Error("AGENTE_EXIGE_CONTA_VEGA=1 mas ANTHROPIC_API_KEY_VEGA está ausente");
+    if (vega === e.ANTHROPIC_API_KEY.trim()) throw new Error("AGENTE_EXIGE_CONTA_VEGA=1 mas ANTHROPIC_API_KEY_VEGA é igual à chave da Distilla (ANTHROPIC_API_KEY)");
+  }
   return {
     anthropicApiKey: e.ANTHROPIC_API_KEY,
     anthropicApiKeyVega: e.ANTHROPIC_API_KEY_VEGA?.trim() || undefined,

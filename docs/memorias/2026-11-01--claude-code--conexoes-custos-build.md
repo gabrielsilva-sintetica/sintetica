@@ -6,3 +6,13 @@
 - Custo (painel.llm_usage, 24h até 19:42Z): total US$ 14,55 em 620 chamadas. Chat Sonnet 5.5 US$ 8,98 (59 chamadas, até 12Z); Distilla em Opus 5.5 US$ 5,09 (17 chamadas, uma hora às 12Z — o código atual manda o Distilla ao Sonnet 5.5 alto; foi antes da correção); chat Haiku 5.5 US$ 0,47 (18 chamadas, de 18Z em diante, regra de 01/11); vps-claude-code, vps-gpt e spider-vps: US$ 0 (assinatura/VPS).
 - Código (services/agente/src/camadas.ts): scout/worker/manager = Haiku 5.5 low; estrategista = Opus 5.5 low; distilla = Sonnet 5.5 high. Cache 1h: escrita 1,35M + leitura 15,4M tokens no chat Sonnet; leitura ≈ 11x escrita, o cache está batendo.
 - Build: main = HEAD = fe185216; Fly v94 no ar (/healthz ok na Fly e na VPS), liberado depois do último commit de API; Vercel: último READY aa892fe3, os 4 commits depois (só API/env/Spider, sem mudança em apps/ ou packages/) ficaram CANCELED (build pulado), então o front publicado está alinhado.
+
+## Segunda rodada (análise e testes)
+- A "indexação de memória" usa a API do Gemini (gemini-embedding-001, nível gratuito, cota diária de ~1.000 pedidos), não o upscaling do navegador. Cota do dia gasta: volta em ~24 h.
+- A VPS (~/build/sintetica) estava 1089 commits atrás; atualizada para a main (detached). Agente: typecheck limpo e 176/176 testes passando, na VPS.
+- Leitura de repositório pela porta interna (/v1/interno, chave interna + sessão): tree, file, search e commits OK (0,3–0,9 s). `repo-md` (ler_md_repositorio, espelho em painel.continuity_docs) dá 404 para processo/*.md: o espelho só tem 6 arquivos do repo da Sintetica (todos o mesmo RCC, com caminho `../../../docs/...`). O Vega lê pelo GitHub com ler_arquivo_repo.
+- llm_usage (desde 28/10): cache lido 82–92% por camada. Por chamada: Opus chat US$0,30, Sonnet chat 0,14, Haiku chat 0,026. Opus no chat só antes de 01/11. Dia 30/10 US$35,19; 31/10 US$9,45; 01/11 US$10,84 até 19:42Z. Uma delegação em Sonnet (US$0,66) deveria ser Haiku. llm_usage não guarda a conta da API, então não separa conta nova da atual.
+
+## Teste real do Vega (pedido direto do Gabriel, 01/11 ~20h UTC)
+- Turno real pelo chat (`/v1/painel/chat/threads/{id}/messages`, thread "Teste real do Vega (API nova)"): manager em Haiku 5.5, chamou `ler_arquivo_repo` (CLAUDE.md), respondeu certo (5 itens na Estrutura, sha do arquivo). 2 chamadas, cache lido 105 mil tokens (≈98% de acerto), custo US$ 0,0139.
+- Conta: o boot do agente no Fly (v94) registra `contas_de_api: {vega: "nova", distilla: "atual"}`. O registro por chamada não guarda a conta, então a prova é o log de boot + a config; conferir no console da Anthropic (conta nova) que o gasto aparece lá.

@@ -555,9 +555,9 @@ pub(super) async fn consultar_usage(
     grupo: Option<String>,
 ) -> Result<Value, AppError> {
     if let Some(g) = &grupo {
-        if !matches!(g.as_str(), "layer" | "model" | "day") {
+        if !matches!(g.as_str(), "layer" | "model" | "day" | "conta") {
             return Err(AppError::ValidationFailed(
-                "'group' deve ser layer, model ou day".to_string(),
+                "'group' deve ser layer, model, day ou conta".to_string(),
             ));
         }
     }
@@ -577,6 +577,7 @@ pub(super) async fn consultar_usage(
                       FROM base),
           'groups', (SELECT coalesce(jsonb_agg(to_jsonb(g) ORDER BY g.key), '[]'::jsonb) FROM (
                        SELECT CASE $3::text WHEN 'layer' THEN layer WHEN 'model' THEN model
+                                            WHEN 'conta' THEN coalesce(conta, 'sem_conta')
                                             ELSE to_char(created_at AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') END AS key,
                               sum(cost_usd) AS cost_usd, sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens,
                               sum(cache_write_tokens) AS cache_write_tokens, sum(cache_read_tokens) AS cache_read_tokens,
@@ -1162,6 +1163,8 @@ struct UsoIn {
     request_id: String,
     purpose: Option<String>,
     tool_names: Option<Vec<String>>,
+    /// Conta da API que cobrou: vega | spider | distilla | assinatura.
+    conta: Option<String>,
 }
 
 fn como_i32(n: i64, campo: &str) -> Result<i32, AppError> {
@@ -1191,6 +1194,13 @@ async fn gravar_usage(
             "'cost_usd' deve ser um número entre 0 e 999999".to_string(),
         ));
     }
+    if let Some(c) = u.conta.as_deref() {
+        if !matches!(c, "vega" | "spider" | "distilla" | "assinatura") {
+            return Err(AppError::ValidationFailed(
+                "'conta' deve ser vega, spider, distilla ou assinatura".to_string(),
+            ));
+        }
+    }
     // Uma conversa ou tarefa que não existe mais não deve perder o custo: a ligação fica vazia.
     let thread = u
         .thread_id
@@ -1204,9 +1214,9 @@ async fn gravar_usage(
         r#"
         INSERT INTO painel.llm_usage
           (thread_id, task_id, layer, model, input_tokens, output_tokens, cache_write_tokens, cache_read_tokens,
-           cost_usd, tool_names, request_id, purpose)
+           cost_usd, tool_names, request_id, purpose, conta)
         VALUES ((SELECT id FROM painel.chat_threads WHERE id = $1), (SELECT id FROM painel.tasks WHERE id = $2),
-                $3, $4, $5, $6, $7, $8, $9::float8::numeric, $10, $11, $12)
+                $3, $4, $5, $6, $7, $8, $9::float8::numeric, $10, $11, $12, $13)
         ON CONFLICT (request_id) DO NOTHING
         RETURNING id
         "#,
@@ -1223,6 +1233,7 @@ async fn gravar_usage(
     .bind(u.tool_names.unwrap_or_default())
     .bind(u.request_id.trim())
     .bind(u.purpose.as_deref().map(|p| p.chars().take(40).collect::<String>()))
+    .bind(u.conta.as_deref())
     .fetch_optional(&state.pool)
     .await?;
     match id {

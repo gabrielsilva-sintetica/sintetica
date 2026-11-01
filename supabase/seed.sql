@@ -24,6 +24,7 @@ on conflict do nothing;
 insert into painel.ai_accounts (provider, label, state, failover_order, notes) values
   ('claude',      'claude-max-1',  'active', 1, '[CONFIRMAR] rótulo, plano e ordem de rodízio'),
   ('claude',      'claude-max-2',  'active', 2, '[CONFIRMAR] rótulo, plano e ordem de rodízio'),
+  ('claude',      'claude-max-4',  'active', 4, 'Conta Claude MAX do Fernando'),
   ('antigravity', 'antigravity-1', 'active', 1, '[CONFIRMAR] rótulo, plano e ordem de rodízio'),
   ('antigravity', 'antigravity-2', 'active', 2, '[CONFIRMAR] rótulo, plano e ordem de rodízio'),
   ('gpt',         'gpt-plus-1',    'active', 1, '[CONFIRMAR] rótulo, plano e ordem de rodízio'),

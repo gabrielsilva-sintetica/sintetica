@@ -1081,7 +1081,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 - **Cobaia** (`grok-bot-1`): testes e reserva.
 
 ### Gerentes
-- **Claude Code** (`claude-max-1` e `claude-max-2`, muitas sessões em paralelo em cada uma): arquitetura, Rust, banco, revisão.
+- **Claude Code** (`claude-max-1`, `claude-max-2` e `claude-max-4`, muitas sessões em paralelo em cada uma): arquitetura, Rust, banco, revisão. **Conta pessoal do Fernando (sócio) = `claude-max-4`** (plano MAX, login `fervaletrader@gmail.com`, senha só no cofre `painel.acessos`, rótulo `claude-max-4`; config `CLAUDE_CONFIG_DIR=$HOME/.claude-max-4`). Quando o Fernando pedir "minha conta", "a minha de Claude Code" ou "a conta do Fernando", é essa; leia o cofre (`a2a acesso ler --rotulo claude-max-4`) antes de pedir qualquer dado e registre `--conta claude-max-4`.
 - **Antigravity:** interface.
 - **GPT de desktop** (Codex CLI 0.166, `gpt-pessoal`, modelo `gpt-6.1-sol`): `env -u OPENAI_API_KEY codex exec --sandbox workspace-write --approve-for-me -C <pasta> "<tarefa>"`.
 - **Cursor CLI:** `env -u CURSOR_AUTH_TOKEN agent -p --force "<tarefa>"`, só com incidente nas Indústrias do Cursor.
