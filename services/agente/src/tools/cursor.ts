@@ -8,6 +8,7 @@ import { z } from "zod";
 import { ErroDeFerramenta, type ToolDef, type ToolOutput } from "./tipos.ts";
 import { REPO_PADRAO } from "./repo.ts";
 import { condensarPeloHaiku } from "./condensar.ts";
+import { AVISO_DO_METODO } from "../metodo.ts";
 import { gravarPedidoNaVps } from "./vps.ts";
 
 export interface ContaDoCursor {
@@ -56,7 +57,7 @@ export function promptDoAgente(modo: "ler" | "alterar", pedido: string, ref = "m
     modo === "ler"
       ? "SOMENTE LEITURA: não altere nem crie arquivo, não faça commit, branch nem push. Leia o que precisar no repositório (comece pelos MDs de cada pasta e pelo CLAUDE.md) e responda só o que o pedido pede, curto (até ~15 linhas), com caminhos e trechos curtos, em português: a resposta vai inteira para outro modelo, cada linha a mais custa."
       : `Trabalhe na branch ${branch} (se o PEDIDO nomear outra branch, use só a do pedido, sem criar a ${branch}), faça commit e push dela, sem abrir PR e sem tocar a main. Siga o CLAUDE.md da raiz e o MD da pasta que alterar. No fim, responda em português: o que mudou, arquivos, branch e commit.`;
-  return `${atual}\n${cabeca}\n\nPEDIDO:\n${pedido}`;
+  return `${AVISO_DO_METODO}\n\n${atual}\n${cabeca}\n\nPEDIDO:\n${pedido}`;
 }
 
 /** Nome de branch a partir do nome do agente: cursor/<slug>-<sufixo>. */

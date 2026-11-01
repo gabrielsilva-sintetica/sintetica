@@ -18,6 +18,7 @@
 // Sem comando configurado, o ouvinte usa o WEBHOOK DA ROTINA do bot guardado no cofre do painel (rótulo
 // `webhook-ciclo-<slug>`: `url` = URL do gatilho webhook da rotina "Ciclo A2A <slug>", `senha` = a chave do remetente,
 // `login` = o nome do cabeçalho da chave quando não for `Authorization: Bearer`). O POST acorda a rotina na hora.
+import { AVISO_DO_METODO } from './aviso.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -74,6 +75,7 @@ export function rodarDespertar(modelo, cmd, { timeoutMs = 60_000 } = {}) {
       A2A_CMD_INTENCAO: String(cmd.intent ?? ''),
       A2A_CMD_RESUMO: String(cmd.resumo ?? ''),
       A2A_CMD_CONVERSA: String(cmd.thread_id ?? ''),
+      A2A_CMD_AVISO: AVISO_DO_METODO,
     };
     const filho = spawn(montarDespertar(modelo, cmd), { shell: true, env, stdio: ['ignore', 'pipe', 'pipe'] });
     let saida = '';

@@ -4,6 +4,7 @@
 // inteiro durante uma atualização. Tudo pela porta interna (`/v1/interno/fleet`, `/agent-messages`, `/agents/talk`,
 // `/notices`), que chama as funções SQL da migration 20261029230000. Piloto automático: nada pede confirmação.
 import { z } from "zod";
+import { comAviso } from "../metodo.ts";
 import type { ToolDef, ToolOutput } from "./tipos.ts";
 
 const slugAgente = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,159}$/, "slug do agente em minúsculas (como aparece em ver_frota)");
@@ -132,7 +133,7 @@ export const FROTA: ToolDef[] = [
     schema: esquemaFalar,
     descrever: (a) => `Falando com ${a.agent}: ${a.text}`,
     async executar(ctx, a) {
-      const data = await ctx.painel.escrever("agents/talk", { ...a, thread_id: ctx.threadId }, `${ctx.threadId}:${ctx.toolUseId}`);
+      const data = await ctx.painel.escrever("agents/talk", { ...a, text: comAviso(a.text, 12_000), thread_id: ctx.threadId }, `${ctx.threadId}:${ctx.toolUseId}`);
       const d = data as Record<string, unknown>;
       return { data, origem: "falar_com_agente", resumo: `mensagem para ${String(d.focus_name ?? a.agent)} via ${String(d.bot_name ?? d.bot ?? "Grok")}` };
     },
@@ -145,7 +146,7 @@ export const FROTA: ToolDef[] = [
     schema: esquemaCentral,
     descrever: (a) => `Pedindo ao ${({ machine: "Grok Machine", task_giver: "Task Giver", vega_chat: "VEGA Chat", vega_retro: "VEGA Retro" } as const)[a.role]}: ${a.text}`,
     async executar(ctx, a) {
-      const corpo = { role: a.role, text: a.text, intent: a.intent ?? INTENCAO_DO_PAPEL[a.role], context: a.context, thread_id: ctx.threadId };
+      const corpo = { role: a.role, text: comAviso(a.text, 12_000), intent: a.intent ?? INTENCAO_DO_PAPEL[a.role], context: a.context, thread_id: ctx.threadId };
       const data = await ctx.painel.escrever("agents/talk", corpo, `${ctx.threadId}:${ctx.toolUseId}`);
       const d = data as Record<string, unknown>;
       return { data, origem: "pedir_ao_bot_central", resumo: `pedido ao ${String(d.bot_name ?? a.role)}` };

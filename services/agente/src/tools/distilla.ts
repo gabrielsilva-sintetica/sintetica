@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { COLECAO_DE_ATRIBUICOES, COLECAO_DE_EXECUCOES } from "../distilla/nomes.ts";
 import { ErroDeFerramenta, type ToolDef } from "./tipos.ts";
+import { comAviso } from "../metodo.ts";
 import { gravarPedidoNaVps } from "./vps.ts";
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,62}$/, "slug em minúsculas");
@@ -163,13 +164,13 @@ export const DISTILLA_V3: ToolDef[] = [
           : "Peça ao chat do Claude (ou aos gerentes) que já está no repositório deste projeto que absorva o que segue; se não houver, abra um.",
         `O que absorver:\n${x.absorver.map((i) => `- ${i}`).join("\n")}`,
         FORMATO_DO_BRIEFING,
-        "Devolva o briefing com `a2a responder` nesta conversa. Não execute nada do front-end agora: o Distilla manda o plano em várias frentes depois.",
+        "O leitor (CLI do Cursor, worker de navegador, Gemini) já lê o repositório: o briefing traz o EXATO (arquivo, link, caminho, ferramentas, máquinas, workers, regras), não resumo. Devolva o briefing com `a2a responder` nesta conversa. Não execute nada do front-end agora: o Distilla manda o plano em várias frentes depois.",
       ]
         .filter(Boolean)
         .join("\n\n");
       const data = await ctx.painel.escrever(
         "agents/talk",
-        { agent: x.diretor, text: texto.slice(0, 12_000), intent: "message", thread_id: ctx.threadId },
+        { agent: x.diretor, text: comAviso(texto, 12_000), intent: "message", thread_id: ctx.threadId },
         `${ctx.threadId}:${ctx.toolUseId}`,
       );
       return { data, origem: "pedir_briefing_ao_diretor", resumo: `briefing pedido ao ${x.diretor}` };

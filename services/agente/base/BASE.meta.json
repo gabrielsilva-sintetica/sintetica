@@ -1,6 +1,6 @@
 {
-  "sha256": "df8e8e3d180b2e3a0246494e2b29a0407751a7acaaa61aaf33879277d8d29775",
-  "caracteres": 210520,
+  "sha256": "5d8c16429bb2bb0b9d70fc4e83959b527b774ee3f3ba9e956b8041183349ad41",
+  "caracteres": 214503,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -91,6 +91,10 @@
       "sha256": "f71ae305774128bc4eb5750ba2e785c1e65735a5dc2edb7f620865f66ee5cc28"
     },
     {
+      "caminho": "processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md",
+      "sha256": "6960f5898fc43fdc88dbe411663b4099f0a0f9b038cab5ec41dcd105ddca14f0"
+    },
+    {
       "caminho": "painel/contratos/09_identidade_visual_e_front.md",
       "sha256": "949396c0f85ea4a2cf186f443b4f701c98d28a891a637c7ecf38393b196a1f7b"
     },
@@ -112,7 +116,7 @@
     },
     {
       "caminho": "docs/integracoes/cursor.md",
-      "sha256": "88dd04ce48ee91c57b03d184cc16899e7c1d78ba8d7fd4e3bfe72adbe6e5db1e"
+      "sha256": "99c4e7cf54980f0f932725a75298d4832d01d6b96aefbcba99e934be6128c1e9"
     },
     {
       "caminho": "docs/integracoes/grokbot.md",

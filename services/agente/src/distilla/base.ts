@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { CORTE_DE_CACHE } from "../camadas.ts";
+import { AVISO_DO_METODO } from "../metodo.ts";
 
 /**
  * BASE do Distilla em duas camadas de cache: o conhecimento que quase não muda primeiro; o método, a CARTILHA, as
@@ -77,7 +78,7 @@ export function montarBaseDoDistilla(raiz: string): ResultadoDaBaseDistilla {
   // O índice gerado fecha a BASE: só muda quando muda um arquivo do conhecimento (o cache acompanha cada versão).
   const indice = indiceDoConhecimento(montarConhecimento(raiz));
   arquivos.push({ caminho: "(gerado) indice-do-conhecimento", sha256: sha(indice) });
-  const texto = `${CABECALHO}\n\n${estavel}${CORTE_DE_CACHE}${volatil}\n\n<arquivo caminho="(gerado) indice-do-conhecimento">\n${indice}\n</arquivo>`;
+  const texto = `${CABECALHO}\n\n${AVISO_DO_METODO}\n\n${estavel}${CORTE_DE_CACHE}${volatil}\n\n<arquivo caminho="(gerado) indice-do-conhecimento">\n${indice}\n</arquivo>`;
   return { texto, sha256: sha(texto), caracteres: texto.length, arquivos };
 }
 
