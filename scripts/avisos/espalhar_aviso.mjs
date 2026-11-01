@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FONTE = 'docs/integracoes/aviso-do-metodo.txt';
 const METODO = 'processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md';
+const COMPLETO = 'processo/09_METODO_COMPLETO_DE_EFICIENCIA.md';
 const INI = '<!-- aviso-do-metodo -->';
 const FIM = '<!-- /aviso-do-metodo -->';
 const ENTRADAS = [
