@@ -55,3 +55,9 @@
 - **Lembrete que vai em cada comando:** Cursor = CLI agent (executor-vps, motor cursor, tipos cursor-leitura/plano/codigo) ou follow-up em agente existente. Nunca criar Cloud Agent pela API (POST /v1/agents), nunca testar pela API.
 - **Pergunta de auditoria:** Algum agente tentou criar Cloud Agent do Cursor pela API em vez de usar a CLI?
 
+## Nunca afirmar que funciona ou não funciona sem testar
+- **Palavras do Gabriel:** «NUNCA, NUNCA, JAMAIS, fale que algo funciona ou não funciona sem de fato testar. Para de pressupor.»
+- **Origem:** Gabriel, chat de retomada (conta anterior), 2026-11-01; um agente afirmou que os ouvintes do Grok dependiam de login e de variáveis do Supabase sem ter testado nas máquinas do Grok
+- **Lembrete que vai em cada comando:** Antes de dizer que algo funciona ou não funciona, rode o teste real (pedido, comando ou tela reais) e cite o que observou; sem teste, diga: não testei. Status do painel é indício, não diagnóstico.
+- **Pergunta de auditoria:** Algum agente afirmou que algo funciona ou não funciona sem ter testado de fato?
+

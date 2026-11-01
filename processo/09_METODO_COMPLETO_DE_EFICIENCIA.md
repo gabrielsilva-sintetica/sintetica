@@ -24,6 +24,7 @@ Vega e Edwin: Haiku 5.5 médio. Distilla: Sonnet 5.5 médio. Spider: Sonnet 5.5 
 - **Compilar e testar fora do PC:** build e trabalho pesado na VPS e nas VMs de GPU do Colab; o PC só edita, usa Git e confere tela.
 - **Segmentar ao máximo:** muitas sessões e chats por conta, uma frente por chat, branch e worktree; conta "em uso" nunca bloqueia.
 - **Pedido exato = pedido fechado; não reler o repositório se um MD responde; sem subagentes sem ordem; sem commit, lint ou suíte por edição; push imediato em servidor, banco, migration, env e DNS** (E1 a E12, B1 a B6, R1 a R13 em `01` a `03`).
+- **Nunca afirmar sem testar (Gabriel, 01/11):** *"NUNCA, NUNCA, JAMAIS, fale que algo funciona ou não funciona sem de fato testar. Para de pressupor."* Rode o teste real e cite o que observou; sem teste, diga "não testei"; status do painel é indício, não diagnóstico.
 - **R13:** nunca criar regra, proibição ou trava que o Gabriel não falou. Achado técnico é fato, não proibição.
 - **R12, R11, B4, R3, R5:** nome e descrição do agente batem com o trabalho; salvar memórias em `docs/memorias/` ao fim; resposta de fechamento começa pelo estado do Git; toda pasta tem um MD; env com nomes no Git, valores no cofre.
 
