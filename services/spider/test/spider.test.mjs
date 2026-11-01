@@ -302,3 +302,13 @@ test('revisão diária com chave da API registra a execução e não abre conver
   assert.equal(gravadas[0]?.tipo, 'revisao');
   assert.ok(gravadas[0].custo_equivalente_usd > 0);
 });
+
+test('Spider na API nova: esforço médio, teto de saída e resposta vazia vira erro', async () => {
+  let corpoEnviado = null;
+  const f = (texto) => async (_u, init) => { corpoEnviado = JSON.parse(init.body); return { ok: true, status: 200, json: async () => ({ model: 'claude-sonnet-5-5', stop_reason: 'max_tokens', content: texto ? [{ type: 'text', text: texto }] : [{ type: 'thinking', thinking: '...' }], usage: {} }) }; };
+  const cfg = { apiChave: 'k', apiModelo: 'claude-sonnet-5-5', apiEsforco: 'medium' };
+  await analisarPelaApi({ pedido: 'x', cfg, fetchImpl: f('ok') });
+  assert.deepEqual(corpoEnviado.output_config, { effort: 'medium' });
+  assert.ok(corpoEnviado.max_tokens >= 16000);
+  await assert.rejects(() => analisarPelaApi({ pedido: 'x', cfg, fetchImpl: f('') }), /sem texto/);
+});

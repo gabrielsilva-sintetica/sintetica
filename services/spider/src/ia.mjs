@@ -78,12 +78,14 @@ export async function analisarPelaApi({ pedido, cfg, fetchImpl = fetch }) {
   const r = await fetchImpl('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': cfg.apiChave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: cfg.apiModelo, max_tokens: 4096, messages: [{ role: 'user', content: pedido }] }),
+    body: JSON.stringify({ model: cfg.apiModelo, max_tokens: 16000, output_config: { effort: cfg.apiEsforco ?? 'medium' }, messages: [{ role: 'user', content: pedido }] }),
     signal: AbortSignal.timeout(180_000),
   });
   const corpo = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(`API respondeu ${r.status}: ${corpo?.error?.message ?? 'sem detalhe'}`.slice(0, 300));
   const texto = (corpo.content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+  // resposta sem texto (o limite acabou no raciocínio, por exemplo) nunca vira "ok": vira erro e a revisão não é dada como feita
+  if (!texto) throw new Error(`a API respondeu sem texto (stop_reason: ${corpo.stop_reason ?? 'desconhecido'})`);
   return { texto, uso: corpo.usage ?? {}, modelo: corpo.model ?? cfg.apiModelo };
 }
 
