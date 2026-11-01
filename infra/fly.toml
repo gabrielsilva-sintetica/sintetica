@@ -12,6 +12,8 @@ primary_region = "gru"
   AGENTE_COST_CEILING_USD = "20"
   AGENTE_MAX_TOOL_ROUNDS = "40"
   AGENTE_CACHE_TTL = "1h"
+  # trava de boot: sem ANTHROPIC_API_KEY_VEGA (ou igual à da Distilla) o agente não sobe
+  AGENTE_EXIGE_CONTA_VEGA = "1"
 
 [http_service]
   internal_port = 8080

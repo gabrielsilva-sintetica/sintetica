@@ -387,6 +387,46 @@ async fn state_mostra_projetos_execucoes_e_confirmacoes() {
     );
 }
 
+// ================================================================ usage por conta da API
+#[tokio::test]
+async fn usage_grava_a_conta_da_api_e_agrega_por_conta() {
+    let api = iniciar().await;
+    let s = sufixo();
+    let base = |req: &str, conta: Option<&str>, custo: f64| {
+        let mut c = json!({ "layer": "manager", "model": "claude-sonnet-5-5", "input_tokens": 10, "output_tokens": 5,
+            "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "cost_usd": custo, "request_id": req, "purpose": "chat" });
+        if let Some(conta) = conta {
+            c["conta"] = json!(conta);
+        }
+        c
+    };
+    let (r_vega, r_dist, r_sem) = (format!("conta_v_{s}"), format!("conta_d_{s}"), format!("conta_s_{s}"));
+    assert_eq!(api.post("usage", base(&r_vega, Some("vega"), 1.25), None).await.0, StatusCode::CREATED);
+    assert_eq!(api.post("usage", base(&r_dist, Some("distilla"), 0.5), None).await.0, StatusCode::CREATED);
+    assert_eq!(api.post("usage", base(&r_sem, None, 0.1), None).await.0, StatusCode::CREATED);
+    // conta inventada é recusada e nada é gravado
+    let r_ruim = format!("conta_x_{s}");
+    assert_eq!(api.post("usage", base(&r_ruim, Some("outra"), 1.0), None).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let n: i64 = sqlx::query_scalar("SELECT count(*) FROM painel.llm_usage WHERE request_id = $1")
+        .bind(&r_ruim)
+        .fetch_one(&api.pool)
+        .await
+        .unwrap();
+    assert_eq!(n, 0);
+    for (req, esperada) in [(&r_vega, Some("vega")), (&r_dist, Some("distilla")), (&r_sem, None)] {
+        let c: Option<String> = sqlx::query_scalar("SELECT conta FROM painel.llm_usage WHERE request_id = $1")
+            .bind(req)
+            .fetch_one(&api.pool)
+            .await
+            .unwrap();
+        assert_eq!(c.as_deref(), esperada, "{req}");
+    }
+    let (st, b) = api.get("usage?group=conta").await;
+    assert_eq!(st, StatusCode::OK, "{b}");
+    let chaves: Vec<&str> = b["groups"].as_array().unwrap().iter().filter_map(|g| g["key"].as_str()).collect();
+    assert!(chaves.contains(&"vega") && chaves.contains(&"distilla") && chaves.contains(&"sem_conta"), "{chaves:?}");
+}
+
 // ================================================================ usage
 #[tokio::test]
 async fn usage_idempotente_por_request_id_e_grava_purpose() {
