@@ -29,3 +29,4 @@ Cada arquivo exporta também uma função pura (`interpretar`, `avaliar`, `repet
 | `repo-pelo-cursor.mjs` | regra do Gabriel (31/10): repositório pelo Cloud Cursor e pelo Origin; conta em 24 h as leituras diretas do Vega contra as do Cloud Cursor (`painel.repo_pelo_cursor_uso`; função pura `avaliar`) |
 | `receitas-das-frentes.mjs` | pedido do Gabriel (31/10): o que funciona em cada frente vai para o Spider ou a Distilla; aponta memória recente que nenhum dos dois cita (função pura `semReceita`) |
 | `maquina-viva.mjs` | máquina viva da galáxia (31/10): ciclo parado há mais de 10 h, corpo que não saiu (fábrica, Oficina GPT, pirâmide) e corpo sem família na fábrica; lê `~/.sintetica/maquina-viva/estado.json` (função pura `avaliar`) |
+| `aviso-do-metodo.mjs` | 01/11: o método do leitor (processo/08 e 09) tem de estar em prompts, BASE e programas; uma vez por dia confere o marcador em cada lugar e a função `comAviso` nos programas (função pura `avaliar`) |

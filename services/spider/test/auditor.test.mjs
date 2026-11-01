@@ -429,3 +429,19 @@ test('modelos-por-tarefa: Opus no chat, Opus lendo e Opus pesando no gasto do di
   assert.deepEqual(avaliar({ opus_parte_do_custo: 0.7, custo_total_usd: 10 }).map((a) => a.alvo), ['opus_parte_do_custo']);
   assert.deepEqual(avaliar({ opus_parte_do_custo: 0.9, custo_total_usd: 1 }), []);
 });
+
+test('checagem aviso-do-metodo: aponta o que ficou sem o aviso e passa quando tudo leva', async () => {
+  const { avaliar } = await import('../checagens/aviso-do-metodo.mjs');
+  const AVISO = 'MÉTODO DO GABRIEL ... processo/09';
+  const tudo = {
+    'processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md': 'x', 'processo/09_METODO_COMPLETO_DE_EFICIENCIA.md': 'x', 'docs/integracoes/aviso-do-metodo.txt': AVISO,
+    'services/agente/base/BASE.txt': AVISO, 'services/agente/base/DISTILLA_BASE.txt': AVISO, 'services/agente/src/papeis.ts': AVISO,
+    'services/executor-vps/src/aviso.mjs': 'x', 'services/executor-vps/src/prompts.mjs': 'comAviso',
+    'services/spider/src/aviso.mjs': 'x', 'services/spider/src/ia.mjs': 'comAviso', 'services/spider/src/conserto.mjs': 'comAviso',
+    'services/oficina-gpt/src/aviso.mjs': 'x', 'services/oficina-gpt/src/oficina.mjs': 'comAviso',
+  };
+  assert.deepEqual(avaliar((p) => tudo[p] ?? null), []);
+  const quebrado = { ...tudo, 'services/agente/base/BASE.txt': 'sem nada', 'services/spider/src/ia.mjs': 'sem' };
+  assert.deepEqual(avaliar((p) => quebrado[p] ?? null).map((a) => a.alvo), ['services/agente/base/BASE.txt', 'services/spider/src/ia.mjs']);
+  assert.equal(avaliar((p) => tudo[p] ?? null, { copiaDoSpider: false })[0].alvo, '/opt/spider/src/aviso.mjs');
+});
