@@ -2,7 +2,10 @@
 import { z } from "zod";
 
 export interface Config {
+  /** Conta atual da API (Distilla; e o Vega enquanto não houver a conta nova). */
   anthropicApiKey: string;
+  /** Conta nova da API, só do Vega (`ANTHROPIC_API_KEY_VEGA`). Sem ela, o Vega usa a conta atual. */
+  anthropicApiKeyVega?: string | undefined;
   painelApiUrl: string;
   painelInternalKey: string;
   port: number;
@@ -23,6 +26,7 @@ export interface Config {
 
 const esquemaEnv = z.object({
   ANTHROPIC_API_KEY: z.string().min(1, "ANTHROPIC_API_KEY ausente"),
+  ANTHROPIC_API_KEY_VEGA: z.string().optional(),
   PAINEL_API_URL: z.url("PAINEL_API_URL deve ser uma URL"),
   PAINEL_INTERNAL_KEY: z.string().min(16, "PAINEL_INTERNAL_KEY ausente ou curta demais"),
   AGENTE_PORT: z.coerce.number().int().min(1).max(65535).default(8081),
@@ -49,6 +53,7 @@ export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const e = r.data;
   return {
     anthropicApiKey: e.ANTHROPIC_API_KEY,
+    anthropicApiKeyVega: e.ANTHROPIC_API_KEY_VEGA?.trim() || undefined,
     painelApiUrl: e.PAINEL_API_URL.replace(/\/+$/, ""),
     painelInternalKey: e.PAINEL_INTERNAL_KEY,
     port: e.AGENTE_PORT,

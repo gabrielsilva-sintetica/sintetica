@@ -14,13 +14,16 @@ export function montarServidor(o: {
   config: Config;
   base: string;
   claude: ClaudePort;
+  claudeDistilla?: ClaudePort | undefined;
   log: Logger;
   distilla?: { base: string; conhecimento: Conhecimento } | undefined;
   renovador?: RenovadorDeCache | undefined;
+  renovadorDistilla?: RenovadorDeCache | undefined;
   memoria?: MemoriaPort | undefined;
 }): http.Server {
   return criarServidor({
     claude: o.claude,
+    claudeDistilla: o.claudeDistilla,
     config: o.config,
     base: o.base,
     log: o.log,
@@ -28,6 +31,7 @@ export function montarServidor(o: {
     agora: () => new Date(),
     distilla: o.distilla,
     renovador: o.renovador,
+    renovadorDistilla: o.renovadorDistilla,
     memoria: o.memoria,
     painelPara: (sessionId) => new PainelApiHttp({ baseUrl: o.config.painelApiUrl, internalKey: o.config.painelInternalKey, sessionId }),
   });

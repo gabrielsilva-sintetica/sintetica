@@ -38,6 +38,8 @@ export interface PedidoDeTurno {
 
 export interface Dependencias {
   claude: ClaudePort;
+  /** Cliente da conta da Distilla, quando ela é outra que a do Vega (duas contas de API). Sem ele, a Distilla usa `claude`. */
+  claudeDistilla?: ClaudePort | undefined;
   painelPara(sessionId: string): PainelApi;
   config: Config;
   base: string;
@@ -48,6 +50,8 @@ export interface Dependencias {
   distilla?: { base: string; conhecimento: Conhecimento } | undefined;
   /** Mantém a BASE do Vega e a do Distilla em cache enquanto houver uso (só com TTL de 1 h). */
   renovador?: RenovadorDeCache | undefined;
+  /** Renovador do cache da conta da Distilla (só com duas contas). */
+  renovadorDistilla?: RenovadorDeCache | undefined;
   /** Memória por projeto (painel.memoria): lembrar, memorizar e as execuções do Distilla. */
   memoria?: MemoriaPort | undefined;
 }
@@ -436,7 +440,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
           ctx.invocarDistilla = (p) =>
             rodarDistilla(
               {
-                claude: dep.claude,
+                claude: dep.claudeDistilla ?? dep.claude,
                 base: distilla.base,
                 conhecimento: distilla.conhecimento,
                 cacheTtl: config.cacheTtl,
@@ -445,7 +449,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
                 signal,
                 podeGastar: () => estado.gastoUsd < teto,
                 registrarCusto: (m) => registrarCusto("distilla", m, true),
-                renovador: dep.renovador,
+                renovador: dep.renovadorDistilla ?? dep.renovador,
                 emitir: (ev) => emit({ event: "subagent", data: { tool_use_id: idDoUso, agent: "distilla", name: NOME_DO_DISTILLA, ...ev } }),
               },
               p,

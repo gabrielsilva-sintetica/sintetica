@@ -229,6 +229,11 @@ describe("configuração", () => {
     assert.equal(c.cacheTtl, "1h");
     assert.equal(c.painelApiUrl, "http://painel.interno:8080");
   });
+  it("a conta nova da API (só do Vega) é opcional e não aparece no erro", () => {
+    assert.equal(carregarConfig(ok).anthropicApiKeyVega, undefined);
+    assert.equal(carregarConfig({ ...ok, ANTHROPIC_API_KEY_VEGA: "  " }).anthropicApiKeyVega, undefined);
+    assert.equal(carregarConfig({ ...ok, ANTHROPIC_API_KEY_VEGA: "sk-ant-nova" }).anthropicApiKeyVega, "sk-ant-nova");
+  });
   it("aceita até 60 voltas, recusa 61 e não ecoa valores no erro", () => {
     assert.equal(carregarConfig({ ...ok, AGENTE_MAX_TOOL_ROUNDS: "60" }).maxToolRounds, 60);
     assert.throws(() => carregarConfig({ ...ok, AGENTE_MAX_TOOL_ROUNDS: "61" }), /AGENTE_MAX_TOOL_ROUNDS/);
