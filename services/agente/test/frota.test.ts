@@ -1,5 +1,6 @@
 // D1: ferramentas da frota do Grok: no fim do catálogo, classes, esquema estrito, rota certa e a conversa que vai junto.
 import assert from "node:assert/strict";
+import { comAviso } from "../src/metodo.ts";
 import { describe, it } from "node:test";
 import { ferramentasParaApi, obterFerramenta } from "../src/tools/catalog.ts";
 import type { ToolCtx } from "../src/tools/tipos.ts";
@@ -67,8 +68,8 @@ describe("D1: ferramentas da frota do Grok", () => {
     );
     assert.equal((chamadas[1]!.dados as Record<string, unknown>).thread_id, "thr-1");
     assert.equal((chamadas[2]!.dados as Record<string, unknown>).thread_id, undefined);
-    assert.deepEqual(chamadas[3]!.dados, { agent: "k2con-api--claude-code--x", text: "Rode os testes", thread_id: "thr-1" });
-    assert.deepEqual(chamadas[4]!.dados, { role: "machine", text: "Atualize o gh", intent: "machine_job", context: { project: "painel-a2a" }, thread_id: "thr-1" });
+    assert.deepEqual(chamadas[3]!.dados, { agent: "k2con-api--claude-code--x", text: comAviso("Rode os testes"), thread_id: "thr-1" });
+    assert.deepEqual(chamadas[4]!.dados, { role: "machine", text: comAviso("Atualize o gh"), intent: "machine_job", context: { project: "painel-a2a" }, thread_id: "thr-1" });
     assert.equal(chamadas[3]!.chave, "thr-1:tu-1");
   });
   it("métricas e máquinas: leitura, rota certa e janela de 1 a 90 dias", async () => {
