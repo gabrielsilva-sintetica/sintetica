@@ -254,3 +254,5 @@ Tarefas reais pela fila (agente `spider`, executor com o motor): leitura 60 s, p
 
 ### Tela Conexões
 `cursor` (cursor-1, reserva), `cursor-sintetica` (cursor-2) e `cursor-cli` (a CLI da VPS, checada pelo último pedido `cursor-*` da fila; sem o botão "verificar" o valor vem do último relato). A checagem `cursor-cli` está em `services/painel-api/src/conexoes.rs` (`verificar_cursor_cli`) e vale no Fly depois do deploy.
+
+> **Regra do Gabriel (01/11): o Cursor se usa SEMPRE pela CLI `agent` (motor `cursor` do executor-vps) ou por follow-up em agente já existente. Nunca criar Cloud Agent pela API (`POST /v1/agents`) nem testar por ela.** Gravada em `processo/07_ORIENTACOES_DO_GABRIEL.md` (orientação `cursor-so-pela-cli`).
