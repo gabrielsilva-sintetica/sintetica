@@ -25,3 +25,8 @@ Também em 01/11: `EXECUTOR_MODELO_DISTILLA` do executor da VPS passou de opus p
 - Vega (manager): Haiku 5.5 médio. Edwin: Haiku médio (executor). Distilla: Sonnet 5.5 médio (API e executor). Spider: Sonnet 5.5 baixo (API e executor). Estrategista: Opus 5.5 baixo (só consultar_opus). Scout e worker: Haiku baixo.
 - Onde: services/agente/src/camadas.ts, services/executor-vps/src/config.mjs (EXECUTOR_MODELO_EDWIN=haiku e EXECUTOR_MODELO_DISTILLA=sonnet no executor-vps.env da VPS), services/spider/src (SPIDER_API_ESFORCO padrão low; /opt/spider editado igual). Commit 0e0ed0ee; Fly redeployado; executor e Spider reiniciados.
 - Conferido ao vivo: evento do Vega mostra haiku-5-5 effort medium. O deploy mudou a BASE e regravou o cache uma vez (US$ 0,09).
+
+## Verificação do aviso do método (01/11, ~20h30 UTC, turnos reais do Vega em Haiku 5.5)
+- Banco: `painel.avisos_do_metodo` versão 2 ativa, com o item 6a e o ponteiro ao 09; versão 1 inativa.
+- Pergunta sobre o método: o Vega respondeu com o leitor (CLI do Cursor, workers no navegador, Gemini), o repasse do exato e "não testei" quando não testou. Custo US$ 0,0087.
+- Tarefa de leitura de repositório: o Vega foi pelo índice (`achar_no_repo`), mandou ao `repo_pelo_cursor`, a entrega do Cursor veio dizendo que não teve acesso ao repositório e ele confirmou direto num arquivo pequeno, dizendo o que não confirmou. Custo ≈ US$ 0,13. Achado: a leitura via Cursor falhou nesse teste (ver sessão cursor-cli-garantia).
