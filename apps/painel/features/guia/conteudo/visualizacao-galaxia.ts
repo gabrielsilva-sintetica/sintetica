@@ -2,9 +2,7 @@ import type { TopicoDoGuia } from '../types';
 
 // Visualização criativa: como se lê.
 export const VIZ_GALAXIA: TopicoDoGuia = {
-  ] = [
-  {
-    id: 'viz-galaxia',
+  id: 'viz-galaxia',
     grupo: 'visualizacoes',
     titulo: 'A Galáxia da frota',
     resumo: 'A estrutura multiagente desenhada como galáxia. Cada corpo é um dado real; nada é decoração.',
