@@ -14,7 +14,7 @@ describe('menu por perfil', () => {
   });
 
   it('o comercial (foco CRM) vê Comercial, CRM, Carteira e Conversa e abre na carta comercial', () => {
-    expect(ids({ admin: false, foco: 'crm' }).sort()).toEqual(['chat', 'clientes', 'comercial', 'crm']);
+    expect(ids({ admin: false, foco: 'crm' }).sort()).toEqual(['chat', 'clientes', 'comercial', 'crm', 'guia']);
     expect(itensDaSecao('operacao', { admin: false, foco: 'crm' })).toEqual([]);
     expect(inicioDoPerfil({ admin: false, foco: 'crm' })).toBe('/clientes/comercial');
     expect(inicioDoPerfil({ admin: true })).toBe('/');

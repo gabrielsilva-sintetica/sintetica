@@ -23,7 +23,7 @@ export const AREAS_DA_TRILHA: AreaDaTrilha[] = [
   { nome: 'servidor', rotas: ['/vms', '/conexoes', '/colab'], familias: ['servidor', 'estacao', 'vapor'] },
   { nome: 'turno', rotas: ['/tarefas', '/execucoes'], familias: ['turno', 'hiperespaco', 'fliperama'] },
   { nome: 'ledger', rotas: ['/custos', '/creditos', '/auditoria'], familias: ['ledger', 'vapor', 'cantina'] },
-  { nome: 'arquivo', rotas: ['/continuidade', '/projetos'], familias: ['arquivo', 'hangar', 'viagem'] },
+  { nome: 'arquivo', rotas: ['/continuidade', '/projetos', '/guia'], familias: ['arquivo', 'hangar', 'viagem'] },
 ];
 
 /** Repertório geral: telas sem área própria (login, utilitários). */
