@@ -170,6 +170,7 @@ test('checagens: uma que quebra vira info e não derruba as outras', async () =>
 
 test('IA: pedido com os dados, hora da revisão em Brasília e chamada à painel-api', async () => {
   const p = montarPedido({ janela: { horas: 24 }, logs: { x: 1 } }, cfg);
+  assert.match(p, /^MÉTODO DO GABRIEL/);
   assert.match(p, /revisão diária/);
   assert.match(p, /"logs":\{"x":1\}/);
   assert.doesNotMatch(p, /\{dados\}|\{horas\}/);

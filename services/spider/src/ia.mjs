@@ -6,11 +6,12 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cortar, emBrasilia } from './util.mjs';
+import { comAviso, textoDoAviso } from './aviso.mjs';
 import { execucaoDeClaude, registrarExecucao } from './execucoes.mjs';
 
 const PROMPT = fileURLToPath(new URL('../prompts/revisao-diaria.md', import.meta.url));
 // a mensagem do agente aceita até 20.000 caracteres: o prompt (~3 mil) + os dados cabem em 15 mil
-const TETO_DADOS = 15_000;
+const TETO_DADOS = 15_000; // o aviso do método (~1,1 mil) entra no mesmo limite: os dados cedem o espaço dele
 const LIMITE_DA_MENSAGEM = 19_900;
 
 /** Já passou da hora da revisão (Brasília) e ainda não houve revisão hoje? */
@@ -37,10 +38,12 @@ export function compactar(dados, teto = TETO_DADOS) {
 
 /** Monta o pedido da revisão: o prompt com os dados em JSON compactado para caber. */
 export function montarPedido(dados, cfg, ler = (p) => readFileSync(p, 'utf8')) {
-  const json = cortar(JSON.stringify(compactar(dados)), TETO_DADOS);
+  const reserva = textoDoAviso().length ? textoDoAviso().length + 10 : 0;
+  const json = cortar(JSON.stringify(compactar(dados, TETO_DADOS - reserva)), TETO_DADOS - reserva);
   // função na troca: um padrão `$&` ou `$'` dentro do JSON não pode ser interpretado como substituição (inflava o pedido acima dos 20.000 caracteres)
   const pedido = ler(PROMPT).replaceAll('{horas}', () => String(dados.janela?.horas ?? 24)).replace('{dados}', () => json);
-  return pedido.length <= LIMITE_DA_MENSAGEM ? pedido : cortar(pedido, LIMITE_DA_MENSAGEM);
+  const completo = comAviso(pedido);
+  return completo.length <= LIMITE_DA_MENSAGEM ? completo : cortar(completo, LIMITE_DA_MENSAGEM);
 }
 
 /** Abre a conversa do agente de API Claude. Devolve o id da conversa. */

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { comAviso } from './aviso.mjs';
 
 export const CDP = process.env.OFICINA_GPT_CDP || 'http://127.0.0.1:9223';
 export const PASTA = process.env.OFICINA_GPT_PASTA || path.join(os.homedir(), '.sintetica', 'oficina-gpt');
@@ -22,7 +23,8 @@ const ABERTURA = {
 
 export function montarPrompt(tipo, prompt) {
   const abertura = ABERTURA[tipo];
-  return abertura ? `${abertura}\n\n${prompt}` : prompt;
+  const corpo = abertura ? `${abertura}\n\n${prompt}` : prompt;
+  return tipo === 'imagem' ? corpo : comAviso(corpo); // o aviso do método (processo/08) vai nos pedidos de texto; o prompt de imagem segue só com o PromptLens
 }
 
 const EXT = { js: 'js', javascript: 'js', mjs: 'mjs', ts: 'ts', typescript: 'ts', tsx: 'tsx', jsx: 'jsx', python: 'py', py: 'py', bash: 'sh', sh: 'sh', shell: 'sh', html: 'html', css: 'css', json: 'json', sql: 'sql', rust: 'rs', rs: 'rs', go: 'go', java: 'java', yaml: 'yml', yml: 'yml', markdown: 'md', md: 'md', powershell: 'ps1', c: 'c', cpp: 'cpp', csharp: 'cs', php: 'php', ruby: 'rb' };

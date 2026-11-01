@@ -9,6 +9,7 @@ import path from 'node:path';
 import { auditarPrompts } from './auditoria-prompts.mjs';
 import { execucaoDeClaude, registrarExecucao } from './execucoes.mjs';
 import { cortar, emBrasilia, hashCurto, log, rodar, slugar } from './util.mjs';
+import { comAviso } from './aviso.mjs';
 
 const PROMPT = new URL('../prompts/conserto.md', import.meta.url);
 
@@ -26,12 +27,12 @@ export function testeDaArea(arquivo) {
 
 export function montarPrompt(a, ler = () => readFileSync(PROMPT, 'utf8')) {
   const teste = testeDaArea(a.arquivo);
-  return ler()
+  return comAviso(ler()
     .replace('{achado}', () => `${a.check}: ${a.detalhe}`)
     .replace('{arquivo}', () => a.arquivo)
     .replace('{causa}', () => a.causa ?? 'ver o achado')
     .replace('{correcao}', () => a.correcao ?? 'ver o achado')
-    .replace('{teste}', () => `${teste ? teste.nome : 'git diff --check'}${a.tipo === 'prompt' ? ' e a auditoria de prompts do Spider (o achado não pode mais aparecer)' : ''}`);
+    .replace('{teste}', () => `${teste ? teste.nome : 'git diff --check'}${a.tipo === 'prompt' ? ' e a auditoria de prompts do Spider (o achado não pode mais aparecer)' : ''}`));
 }
 
 /** Lê o JSON de `claude -p --output-format json` (a última linha com JSON válido). */

@@ -133,6 +133,7 @@ test('montarPrompt preenche os campos (e não interpreta $ do texto do achado)',
   assert.match(p, /prompt_numeracao: custa US\$ 1 e \$& não vale/);
   assert.match(p, /Arquivo principal: services\/agente\/src\/papeis\.ts/);
   assert.ok(!p.includes('{achado}') && !p.includes('{teste}'));
+  assert.match(p, /^MÉTODO DO GABRIEL/);
 });
 
 test('podeAbrir: ritmo, tentativas e o que já tem resultado', () => {
@@ -345,7 +346,9 @@ test('revisão diária: `$&` e `$\'` nos dados não inflam o pedido e o teto da 
   const dados = { janela: { horas: 24 }, logs: { agentes: [], mensagens: [{ texto: "custo US$& e $' e $` repetidos ".repeat(200) }] } };
   const p = montarPedido(dados, mkcfg(), () => 'horas {horas}\n{dados}');
   assert.ok(p.length <= 19_900);
-  assert.ok(p.startsWith('horas 24'));
+  assert.match(p, /^MÉTODO DO GABRIEL[sS]*
+
+horas 24/); // o aviso do método (processo/08) abre o pedido
   assert.ok(!p.includes('{dados}'));
 });
 
