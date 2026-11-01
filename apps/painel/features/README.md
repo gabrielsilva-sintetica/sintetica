@@ -11,6 +11,7 @@ Este diretório contém os módulos de domínio de negócio e interface da aplic
   (Central de Comando, `/comando`: hierarquia por camada, eficiência e velocidade, tarefas recorrentes; ver `comando/README.md`.)
 - `colab/`, `continuidade/`, `conexoes/`, `custos/` — Telas de operação (B3): jobs do Colab, documentos de continuidade e rascunho de packet, saúde das conexões e custos de LLM.
 - `clientes/` — Seção Clientes (C2): Carteira, página do Cliente, CRM com esteira de 5 etapas e rotinas do Vega.
+- `guia/` — O Guia do painel (`/guia`): tour de cada tela, visualizações, plataforma e "Em construção", em dados versionados (ver `guia/README.md`).
 - `edwin/` — O Edwin, gravador de bordo: página `/edwin` (gravação de até 1 h em partes, texto e anexos), viagens até o Diretor, blocos de ação, Edwin flutuante e atalhos.
 
 ## Regras

@@ -136,7 +136,9 @@
 .selo[data-estado='a-fazer'] { border-color: rgba(148, 163, 184, 0.55); }
 
 .colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 var(--pad-lg, 24px); }
-.lista, .passos { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--text-soft); line-height: 1.5; overflow-wrap: anywhere; }
+.lista { list-style: disc; }
+.passos { list-style: decimal; }
+.lista, .passos { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; color: var(--text-soft); line-height: 1.5; overflow-wrap: anywhere; }
 .passos strong { color: var(--text-primary); }
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .chips kbd, .atalhos kbd {
@@ -226,6 +228,9 @@
 .tourBotao:disabled { opacity: 0.4; cursor: default; }
 .tourLink { margin-left: auto; color: var(--text-soft); font-size: 0.8rem; text-decoration: underline; }
 
+@media (min-width: 901px) {
+  .tour { left: 284px; }
+}
 @media (max-width: 900px) {
   .grade { grid-template-columns: minmax(0, 1fr); }
   .indice { display: none; }
@@ -235,7 +240,7 @@
   .novidade { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .atalhos li { grid-template-columns: minmax(0, 1fr); }
   .atalhos em { grid-column: 1; }
-  .tour { left: 8px; right: 8px; bottom: 8px; width: auto; }
+  .tour { left: 8px; right: 72px; bottom: 84px; width: auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .indiceLink { transition: background 0.15s, color 0.15s; }

@@ -12,12 +12,17 @@ Tela `/guia` (item "Guia" no menu, todos os usuários) que explica o painel a qu
 
 ## Tópicos
 - [x] 1 MD de execução criado (primeiro ato)
-- [ ] 2 dados do guia (telas, visualizações, plataforma, em construção, novidades)
-- [ ] 3 tela `/guia` (índice lateral, busca, tour com destaque, novidades)
-- [ ] 4 teste de cobertura do menu
-- [ ] 5 conferido em 1440 e 375
+- [x] 2 dados do guia (telas, visualizações, plataforma, em construção, novidades)
+- [x] 3 tela `/guia` (índice lateral, busca, tour com destaque, novidades)
+- [x] 4 teste de cobertura do menu
+- [x] 5 conferido em 1440 e 375
 - [ ] 6 memória, README, merge, push
 
 ## Decisões
 - Item "Guia" na seção Painel, no fim; o foco `crm` (Bruno) também o vê.
 - Tour com destaque sobre a própria tela: `?destacar=` não é necessário; o tour abre a tela de verdade em nova guia e o passo mostra onde olhar. Destaque sobre o próprio guia (tour do guia) fica para depois, se o Gabriel pedir.
+
+## Estado (01/11)
+- Feito: 12 arquivos de dados (5 visualizações, 13 assuntos da plataforma, 4 de telas, em construção, novidades, atalhos), `GuiaPagina`, `TourNaTela`, item no menu, `g h`, teste `guia.test.ts` (4 testes). Typecheck e vitest (guia, auditoria, trilha) na VPS: limpos.
+- Conferido no servidor local do worktree (`guia-web`, porta 3197) em 1440 (sem estouro, 41 cartões, índice com seção em foco) e 375 (índice em gaveta, busca, tour em cartão acima da barra inferior). A sessão local é de teste (API do Fly responde 401), então a tela abre sem dados reais; o `/guia` não usa dado da API.
+- Falta: conferir no ar depois do deploy da Vercel; tour sem destaque de elementos (só cartão com os passos).
