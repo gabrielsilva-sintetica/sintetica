@@ -5,6 +5,7 @@
 > 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
 > 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
 > 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
 <!-- /aviso-do-metodo -->
 
 > Um prompt = uma frente = uma branch = um agente = um conjunto de pastas. Cole o prompt no chat do agente indicado (ou mande o agente ler o arquivo). Todo prompt começa mandando ler `_REGRAS_COMUNS.md`. Ondas: **A** em paralelo → merge → **B** em paralelo → merge → **C**.

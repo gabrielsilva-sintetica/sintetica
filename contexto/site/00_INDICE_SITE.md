@@ -5,6 +5,7 @@
 > 1. Leitura pesada (repositório, banco, Spider, índices, arquivos) NÃO fica na conversa do Vega: vai para o leitor (CLI do Cursor, workers de IA gratuitos pelo navegador como DeepSeek/GPT/Grok, API do Gemini para busca por sentido).
 > 2. O leitor não resume: entrega o EXATO: arquivo, link e caminho exatos, o índice do que mais ler, quais toolkits, scripts, máquinas, VMs e workers usar e quais regras seguir.
 > 3. O agente repassa aos Diretores e Gerentes só o que cada um precisa, com esse mapa; eles fazem o processamento pesado.
+> 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
 <!-- /aviso-do-metodo -->
 
 > Leitura integral feita em **2026-10-27** (navegador embutido, DOM completo com `textContent`, mais `curl` para `robots.txt`, `sitemap.xml`, cabeçalhos e rotas candidatas), cruzada com o código-fonte em `C:\dev\sintetica_site` (`main`, ponta `0604962`, 2026-10-25). Domínio canônico: **`https://www.sinteticasolutions.com.br`** (o domínio sem `www` responde `308` para o `www`). Hospedagem: Vercel (cabeçalho `Server: Vercel`, região `gru1`).
