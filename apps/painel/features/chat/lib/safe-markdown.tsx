@@ -92,7 +92,8 @@ export function blocosDoTexto(texto: string): Bloco[] {
       const itens: { nivel: number; texto: string }[] = [];
       while (i < linhas.length) {
         const it = reItem.exec(linhas[i]!);
-        if (it && /\d/.test(it[2]!) === ordenada) {
+        // item aninhado (indentado) entra na mesma lista mesmo trocando de tipo (passo numerado com marcadores dentro)
+        if (it && (/\d/.test(it[2]!) === ordenada || it[1]!.length >= 2)) {
           itens.push({ nivel: Math.min(Math.floor(it[1]!.replace(/\t/g, '  ').length / 2), 3), texto: it[3]! });
           i++;
         } else if (it) {
