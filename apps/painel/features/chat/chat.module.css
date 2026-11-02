@@ -1416,6 +1416,21 @@
   .soDesktop {
     display: none;
   }
+  /* as ações do cabeçalho (Edwin, gasto, Atividade) descem para uma segunda linha em vez de sair da tela */
+  .topo {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .topoIdentidade {
+    flex-shrink: 1;
+  }
+  .topoAcoes {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .cortinaLista {
     display: block;
   }
