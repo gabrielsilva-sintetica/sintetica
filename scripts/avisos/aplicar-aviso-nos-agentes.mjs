@@ -34,10 +34,9 @@ begin;
 ${blocosCte}
 update painel.agents a set metadata = jsonb_set(a.metadata, '{metodo_do_leitor}', jsonb_build_object('versao', 1, 'texto', b.texto), true)
   from b where a.retired_at is null and b.camada = coalesce(a.camada, 'agente');
--- 2) manual de bordo: bloco no fim da narrativa, substituindo o anterior
-${blocosCte}
-update painel.manual_de_bordo m set narrativa = regexp_replace(m.narrativa, ${q(RE)}, '', 'g') || E'\n\n' || b.texto
-  from b where b.camada = m.camada;
+-- 2) manual de bordo: NÃO se grava aviso aqui. A coluna narrativa é o texto da ficha na tela (Arsenal e Manual de Bordo);
+-- o aviso nela quebrou a página dos Workers em 01/11. Só remove restos do marcador, se houver.
+update painel.manual_de_bordo set narrativa = btrim(regexp_replace(narrativa, ${q(RE)}, '', 'g')) where narrativa like '%[[METODO-DO-LEITOR]]%';
 -- 3) memória: entrada fixa por projeto e agente (vega, distilla)
 ${blocosCte}
 insert into painel.memoria (projeto, agente, fonte, chave, titulo, resumo, texto, caminho, meta)
@@ -52,7 +51,7 @@ commit;
 
 const sqlVerificar = `
 select 'agentes ativos' o, count(*) total, count(*) filter (where metadata->'metodo_do_leitor'->>'texto' like '%MÉTODO DO GABRIEL%') com_aviso from painel.agents where retired_at is null
-union all select 'manual_de_bordo', count(*), count(*) filter (where narrativa like '%[[METODO-DO-LEITOR]]%') from painel.manual_de_bordo
+union all select 'manual_de_bordo (deve ser 0)', count(*), count(*) filter (where narrativa like '%[[METODO-DO-LEITOR]]%') from painel.manual_de_bordo
 union all select 'manual duplicado', count(*), count(*) filter (where narrativa ~ '\\[\\[METODO-DO-LEITOR\\]\\].*\\[\\[METODO-DO-LEITOR\\]\\]') from painel.manual_de_bordo
 union all select 'memoria (projeto x agente)', (select count(distinct projeto) from painel.memoria where fonte <> 'metodo') * 2, count(*) from painel.memoria where fonte = 'metodo';
 select slug, camada, left(metadata->'metodo_do_leitor'->>'texto', 22) aviso from painel.agents where retired_at is null order by camada, slug;
