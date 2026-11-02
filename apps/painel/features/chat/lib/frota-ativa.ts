@@ -1,6 +1,6 @@
 // Resumo da frota por camada para a gaveta "Trabalho do Vega": só dado que a API já devolve (GET fleet e o Manual de
 // Bordo). Nada de nó fixo: o que não está na frota não aparece.
-import { CAMADAS, nomeDaCamada, type Camada, type ManualDeBordo } from '../../../lib/camadas';
+import { CAMADAS, CAMADA_PADRAO, type Camada, type ManualDeBordo } from '../../../lib/camadas';
 import type { AgenteDaFrota, Frota } from '../../agentes/frota/frota-api';
 import type { AgentTarget } from '../types';
 
@@ -49,7 +49,7 @@ export function resumirFrota(frota: Frota, manual: ManualDeBordo | null): Camada
     return {
       camada,
       nome: NOME_DA_CAMADA_NA_GAVETA[camada],
-      narrativa: nomeDaCamada(camada, manual),
+      narrativa: legendaDaCamada(camada, manual),
       trabalhando: conta('busy'),
       noAr: conta('online', 'idle'),
       foraDoAr: conta('offline'),
@@ -63,4 +63,11 @@ export function resumirFrota(frota: Frota, manual: ManualDeBordo | null): Camada
 /** O que o agente faz agora, em uma linha, só com o que a API trouxe (execução aberta, seção ou projeto). */
 export function oQueFazAgora(a: AgenteDaFrota): string | null {
   return a.execucao?.resumo ?? a.secaoDoProjeto?.nome ?? a.projeto?.nome ?? null;
+}
+
+/** O nome da camada na narrativa da galáxia (Estações de comando, Cruzadores...): a frase do Manual antes dos dois-pontos. O Vega não repete o nome. */
+export function legendaDaCamada(camada: Camada, manual: ManualDeBordo | null): string {
+  if (camada === 'sol') return '';
+  const frase = manual?.camadas.find((x) => x.camada === camada)?.narrativa ?? CAMADA_PADRAO[camada].narrativa;
+  return frase.split(':')[0]!.trim();
 }

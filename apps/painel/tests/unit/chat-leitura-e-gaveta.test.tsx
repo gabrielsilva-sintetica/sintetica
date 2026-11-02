@@ -73,7 +73,7 @@ describe('lista de conversas retrátil', () => {
     fireEvent.click(screen.getByTestId('chat-recolher-lista'));
     expect(onRecolher).toHaveBeenCalledOnce();
     expect(screen.getByTestId('thread-item-b')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /K2CON/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^K2CON/ }));
     expect(screen.queryByTestId('thread-item-b')).toBeNull();
     unmount();
     render(<ChatThreadList {...props} />);
@@ -111,7 +111,7 @@ describe('frota por camada (dado da API)', () => {
     ],
     projects: [],
   });
-  const manual = mapearManual({ camadas: [{ camada: 'diretor', nome: 'Diretores', narrativa: 'Estações de comando' }], itens: [] });
+  const manual = mapearManual({ camadas: [{ camada: 'diretor', nome: 'Diretores', narrativa: 'Estações de comando: os Grok Bots que orquestram.' }], itens: [] });
 
   it('conta por camada com os nomes da frota e põe quem trabalha primeiro', () => {
     const r = resumirFrota(frota, manual);

@@ -116,7 +116,7 @@ function LinhaDaCamada({
         </span>
         <span className={f.nomes}>
           <span className={f.nome}>{k.nome}</span>
-          <span className={f.legenda}>{k.narrativa}</span>
+          {k.narrativa ? <span className={f.legenda}>{k.narrativa}</span> : null}
         </span>
         <span className={f.contagem}>
           {k.total === 0 ? (
