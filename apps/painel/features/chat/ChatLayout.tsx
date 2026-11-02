@@ -153,7 +153,7 @@ export function ChatLayout(props: ChatLayoutProps) {
               props.onNova(projeto);
             }}
             projetos={props.projetos}
-            onRecolher={() => setListaRecolhida(true)}
+            onRecolher={() => (window.matchMedia('(max-width: 768px)').matches ? setListaAbertaNoCelular(false) : setListaRecolhida(true))}
           />
         </div>
         {listaAbertaNoCelular ? <button type="button" className={`${c.cortina} ${c.cortinaLista}`} aria-label="Fechar a lista de conversas" onClick={() => setListaAbertaNoCelular(false)} /> : null}
