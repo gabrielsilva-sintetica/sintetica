@@ -52,6 +52,7 @@ import {
   TIPOS_DE_BLOCO,
   agruparBlocos,
   boletimDoEdwin,
+  cancelarPedido,
   criarPedido,
   descartarBloco,
   duracao,
@@ -137,7 +138,7 @@ function Rota({ pedido, compacta = false }: { pedido: Pick<PedidoDoEdwin, 'statu
           {compacta ? null : <span className={styles.paradaNome}>{p.nome}</span>}
         </li>
       ))}
-      {erro || pedido.status === 'pronto' ? null : (
+      {erro || pedido.status === 'pronto' || pedido.status === 'cancelado' ? null : (
         <span className={styles.capsula} style={{ ['--parada' as string]: atual }} aria-hidden="true" />
       )}
     </ol>
@@ -145,7 +146,7 @@ function Rota({ pedido, compacta = false }: { pedido: Pick<PedidoDoEdwin, 'statu
 }
 
 // ---------------------------------------------------------------- captura
-function Captura({ aoEnviar }: { aoEnviar: (id: string) => void }) {
+function Captura({ aoEnviar, aoMudar }: { aoEnviar: (id: string) => void; aoMudar: () => void }) {
   const q = useSearchParams();
   const toast = useToast();
   const inicial = useMemo(() => contextoDaUrl(new URLSearchParams(q?.toString() ?? '')), [q]);
@@ -157,6 +158,7 @@ function Captura({ aoEnviar }: { aoEnviar: (id: string) => void }) {
   const [texto, setTexto] = useState('');
   const [pedidoId, setPedidoId] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [descartando, setDescartando] = useState(false);
   const g = useGravadorLongo();
   const anexos = useAnexosDoCampo();
   const soltar = useSoltarArquivos(anexos.adicionar);
@@ -277,6 +279,26 @@ function Captura({ aoEnviar }: { aoEnviar: (id: string) => void }) {
     }
   }
 
+  /** Joga fora a captura em andamento: para o microfone, cancela o pedido (apaga o que subiu) e limpa o formulário. */
+  async function descartar() {
+    setDescartando(true);
+    try {
+      await g.descartar();
+      if (pedidoId) await cancelarPedido(pedidoId);
+      tocarSom('laser');
+      setPedidoId(null);
+      setTitulo('');
+      setTexto('');
+      anexos.limpar();
+      toast.toast({ variant: 'ok', title: 'Captura descartada', description: 'O que ela guardou foi apagado.' });
+      aoMudar();
+    } catch (err) {
+      toast.toast({ variant: 'danger', title: 'Não descartei a captura', description: mensagemDeErro(err) });
+    } finally {
+      setDescartando(false);
+    }
+  }
+
   const gravando = g.estado === 'gravando';
   const pausado = g.estado === 'pausado';
   const ocupado = g.estado === 'pedindo' || g.estado === 'fechando' || enviando;
@@ -320,6 +342,11 @@ function Captura({ aoEnviar }: { aoEnviar: (id: string) => void }) {
             Gravar
           </Button>
         )}
+        {pedidoId && (gravando || pausado || g.subidas > 0) ? (
+          <Button variant="ghost" size="sm" icon={<Trash2 size={14} />} loading={descartando} onClick={() => void descartar()}>
+            Descartar
+          </Button>
+        ) : null}
       </div>
       {g.erro ? <p className={styles.erro}>{g.erro}</p> : null}
 
@@ -511,6 +538,7 @@ function Pedido({ id, aoMudar }: { id: string; aoMudar: () => void }) {
   const [marcados, setMarcados] = useState<Set<string>>(new Set());
   const [executando, setExecutando] = useState(false);
   const [verTranscricao, setVerTranscricao] = useState(false);
+  const [cancelando, setCancelando] = useState(false);
 
   const carregar = useCallback(async () => {
     try {
@@ -535,7 +563,7 @@ function Pedido({ id, aoMudar }: { id: string; aoMudar: () => void }) {
   }, [carregar]);
 
   // acompanha a viagem enquanto anda (e os blocos que viraram conversa)
-  const andando = !!p && (p.status !== 'pronto' && p.status !== 'erro' ? true : p.blocks.some((b) => b.status === 'executando'));
+  const andando = !!p && (p.status !== 'pronto' && p.status !== 'erro' && p.status !== 'cancelado' ? true : p.blocks.some((b) => b.status === 'executando'));
   useEffect(() => {
     if (!andando) return;
     const t = window.setInterval(() => void carregar(), p?.status === 'pronto' ? 8000 : 4000);
@@ -555,6 +583,25 @@ function Pedido({ id, aoMudar }: { id: string; aoMudar: () => void }) {
       tocarSom('selecao');
       return n;
     });
+
+  async function cancelar() {
+    setCancelando(true);
+    try {
+      const r = await cancelarPedido(id);
+      tocarSom('laser');
+      toast.toast({
+        variant: 'ok',
+        title: 'Pedido cancelado',
+        description: r.arquivos_apagados ? `${r.arquivos_apagados} arquivos apagados do Storage; o que ele guardou no banco foi limpo.` : 'O que ele guardou foi limpo.',
+      });
+      await carregar();
+      aoMudar();
+    } catch (err) {
+      toast.toast({ variant: 'danger', title: 'Não cancelei o pedido', description: mensagemDeErro(err) });
+    } finally {
+      setCancelando(false);
+    }
+  }
 
   async function iniciar() {
     if (!marcados.size) return;
@@ -637,6 +684,11 @@ function Pedido({ id, aoMudar }: { id: string; aoMudar: () => void }) {
             <RefreshCw size={12} aria-hidden="true" /> replanejar com o Edwin
           </button>
         ) : null}
+        {p.status !== 'cancelado' ? (
+          <button type="button" className={`${styles.link} ${styles.linkCancelar}`} disabled={cancelando} onClick={() => void cancelar()}>
+            <X size={12} aria-hidden="true" /> {cancelando ? 'cancelando…' : 'cancelar este pedido'}
+          </button>
+        ) : null}
       </div>
 
       {verTranscricao ? (
@@ -693,6 +745,8 @@ function Pedido({ id, aoMudar }: { id: string; aoMudar: () => void }) {
             </section>
           ))}
         </>
+      ) : p.status === 'cancelado' ? (
+        <div className={styles.vazio}>Pedido cancelado: o áudio, os anexos, o texto e os blocos que não andaram foram apagados.</div>
       ) : p.status === 'pronto' ? (
         <div className={styles.vazio}>O Edwin não achou ação para propor. Replaneje com mais contexto ou um texto.</div>
       ) : (
@@ -775,6 +829,7 @@ export function EdwinPagina() {
       {pedidos ? <Boletim pedidos={pedidos} /> : null}
       <div className={styles.grade}>
         <Captura
+          aoMudar={() => void carregar()}
           aoEnviar={(id) => {
             void carregar();
             abrir(id);

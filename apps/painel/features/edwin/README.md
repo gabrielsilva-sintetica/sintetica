@@ -14,7 +14,7 @@ Página `/edwin` (seção Painel), Edwin flutuante e atalhos "Gravar com o Edwin
 | Arquivo | O que faz |
 |---|---|
 | `api.ts` | Tipos, mapeadores puros (`mapearPedido`, `paradaDoPedido`, `agruparBlocos`, `duracao`, `linkDoEdwin`) e chamadas a `/api/edwin/*`. |
-| `gravador.ts` | `useGravadorLongo`: microfone, partes de 20 s subindo direto no Storage (fila com nova tentativa), tela acesa, nível do microfone, limite de 1 h. `mimeDoGravador` escolhe webm (Chrome e Android) ou mp4 (Safari e iPhone). |
+| `gravador.ts` | `useGravadorLongo` (com `descartar`: para sem subir a última parte): microfone, partes de 20 s subindo direto no Storage (fila com nova tentativa), tela acesa, nível do microfone, limite de 1 h. `mimeDoGravador` escolhe webm (Chrome e Android) ou mp4 (Safari e iPhone). |
 | `EdwinPagina.tsx` | A página: boletim do topo (o Edwin e os números reais das viagens), captura (deck, contexto com `Seletor`, título, texto, anexos do Chat), viagens (rota da cápsula com ícones) e o pedido aberto (resumo, transcrição, blocos com ícone para escolher e iniciar). |
 | `EdwinMarca.tsx` | A marca: um robozinho-gravador de cobre e latão. Os olhos são carretes de fita que giram quando grava, a boca é um equalizador que sobe com o microfone, as orelhas são fones e a antena tem o LED de REC. |
 | `EdwinDeck.tsx` | O painel de gravação: VU de agulha (zona de pico em vermelho), dois carretes (a fita passa do esquerdo para o direito até o limite de 1 h), o Edwin como botão de gravar, mostrador LCD do tempo e lâmpada de estado (REC, PAUSA, SUBINDO). Peças puras testadas: `anguloDoVU`, `raiosDaFita`, `lampadaDoDeck`. |
