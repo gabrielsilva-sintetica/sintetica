@@ -26,7 +26,7 @@ Arquivos desta pasta (R3):
 - `EmptyChatState.tsx`
 - `ExecucoesDoVega.tsx`
 - `PacketPreviewDrawer.tsx`
-- `RoutingGraph.tsx`
+- `FrotaAtiva.tsx`
 - `SubagenteCard.tsx`
 - `ToolExecutionTimeline.tsx`
 - `UsageChip.tsx`

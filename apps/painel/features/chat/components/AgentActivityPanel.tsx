@@ -3,7 +3,7 @@
 import React from 'react';
 import { AgentLayer, ToolCallItem, AgentTarget } from '../types';
 import { AgentLayerIndicator } from './AgentLayerIndicator';
-import { RoutingGraph } from './RoutingGraph';
+import { FrotaAtiva } from './FrotaAtiva';
 import { ToolExecutionTimeline } from './ToolExecutionTimeline';
 import { Activity, X } from 'lucide-react';
 import { PalcoDoAgente } from '../../../components/vega/PalcoDoAgente';
@@ -20,7 +20,7 @@ interface AgentActivityPanelProps {
   isDispatching?: boolean;
   tools: ToolCallItem[];
   onOpenPacket?: (code: string) => void;
-  onCloseMobile?: () => void;
+  onFechar?: () => void;
 }
 
 export const AgentActivityPanel: React.FC<AgentActivityPanelProps> = ({
@@ -34,7 +34,7 @@ export const AgentActivityPanel: React.FC<AgentActivityPanelProps> = ({
   isDispatching = false,
   tools,
   onOpenPacket,
-  onCloseMobile,
+  onFechar,
 }) => {
   return (
     <aside
@@ -77,11 +77,11 @@ export const AgentActivityPanel: React.FC<AgentActivityPanelProps> = ({
           </h2>
         </div>
 
-        {onCloseMobile && (
+        {onFechar && (
           <button
             type="button"
-            onClick={onCloseMobile}
-            aria-label="Fechar painel de atividade dos agentes"
+            onClick={onFechar}
+            aria-label="Recolher o painel Trabalho do Vega" title="Recolher o painel" data-testid="fechar-atividade"
             style={{
               background: 'none',
               border: 'none',
@@ -124,9 +124,9 @@ export const AgentActivityPanel: React.FC<AgentActivityPanelProps> = ({
         />
       </div>
 
-      {/* 2. Grafo de Roteamento Animado */}
+      {/* 2. Frota ativa agora, por camada (dado real da API) */}
       <div>
-        <RoutingGraph
+        <FrotaAtiva
           activeAgent={activeAgent}
           lastDispatchedAgent={lastDispatchedAgent}
           isDispatching={isDispatching}

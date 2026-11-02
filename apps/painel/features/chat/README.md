@@ -25,7 +25,7 @@ O chat fala com a `painel-api` pelo BFF (`/api/chat/*`). Sem API, mostra erro co
 | `lib/anexos.ts` | anexos e opções da mensagem: sobe o arquivo direto no Storage pela URL assinada (`POST /api/chat/anexos`, depois PUT com progresso), opções Web, Código e esforço (lembradas no navegador), leitura dos anexos gravados |
 | `components/AnexosDoCampo.tsx` | hook `useAnexosDoCampo`, colar, arrastar e os chips com progresso; usado pelo `ChatComposer` e pelo Vega flutuante |
 | `lib/safe-markdown.tsx` | markdown sem HTML bruto (texto de agente continua texto) |
-| `components/` | peças visuais (`ConfirmationCard`, `ChatMessage*`, `ChatThreadList`, `AgentActivityPanel`, `RoutingGraph`, `ToolExecutionTimeline`, `UsageChip`, `ChatErrorState`, `ChatAviso`...) |
+| `components/` | peças visuais (`ConfirmationCard`, `ChatMessage*`, `ChatThreadList`, `AgentActivityPanel`, `ToolExecutionTimeline`, `UsageChip`, `ChatErrorState`, `ChatAviso`...) |
 | `demo/` | **só demonstração**: `ChatDemo.tsx`, `demo-scenarios.ts` (conversas de exemplo), `roteiro-de-demonstracao.ts` (cenários roteirizados) |
 
 ## Conexões

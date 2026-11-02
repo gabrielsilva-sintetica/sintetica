@@ -87,7 +87,7 @@ test('cartão de confirmação vem do servidor; aprovar cria o comando na API e 
   await expect(cartao).toContainText(`Despachar o packet ${codigo}`);
   await expect(cartao).toHaveAttribute('data-status', 'pending');
   await expect(cartao).toContainText('Expira em');
-  await expect(page.getByTestId('routing-graph-container')).toBeVisible();
+  await expect(page.getByTestId('frota-ativa')).toBeVisible();
 
   const thread = ultimaConversa();
   expect(sql(`select status from painel.pending_actions where thread_id = '${thread}'`)).toBe('pending');

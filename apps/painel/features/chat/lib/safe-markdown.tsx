@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import m from './markdown.module.css';
 
 /**
  * Escapa caracteres HTML perigosos para prevenir injeção XSS
@@ -30,16 +31,128 @@ interface SafeMarkdownProps {
   className?: string;
 }
 
+// ---------------------------------------------------------------- blocos
+export type Bloco =
+  | { tipo: 'titulo'; nivel: 1 | 2 | 3 | 4; texto: string }
+  | { tipo: 'divisor' }
+  | { tipo: 'paragrafo'; linhas: string[] }
+  | { tipo: 'lista'; ordenada: boolean; itens: { nivel: number; texto: string }[] }
+  | { tipo: 'citacao'; linhas: string[] }
+  | { tipo: 'tabela'; cabecalho: string[]; linhas: string[][] };
+
+const reTitulo = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
+const reDivisor = /^\s*(-{3,}|\*{3,}|_{3,})\s*$/;
+const reItem = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+const reCitacao = /^\s*(&gt;|>)\s?(.*)$/;
+const reSeparadorDeTabela = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+
+const celulasDa = (linha: string): string[] => {
+  const t = linha.trim().replace(/^\|/, '').replace(/\|$/, '');
+  return t.split('|').map((x) => x.trim());
+};
+
+const ehInicioDeTabela = (linhas: string[], i: number) => linhas[i]!.includes('|') && i + 1 < linhas.length && reSeparadorDeTabela.test(linhas[i + 1]!) && linhas[i + 1]!.includes('-');
+
+/** Quebra um trecho de texto (sem código cercado) em blocos. Exportado para teste. */
+export function blocosDoTexto(texto: string): Bloco[] {
+  const linhas = texto.replace(/\r\n?/g, '\n').split('\n');
+  const blocos: Bloco[] = [];
+  let i = 0;
+  while (i < linhas.length) {
+    const linha = linhas[i]!;
+    if (!linha.trim()) {
+      i++;
+      continue;
+    }
+    const t = reTitulo.exec(linha);
+    if (t) {
+      blocos.push({ tipo: 'titulo', nivel: Math.min(t[1]!.length, 4) as 1 | 2 | 3 | 4, texto: t[2]! });
+      i++;
+      continue;
+    }
+    if (reDivisor.test(linha) && !reItem.test(linha)) {
+      blocos.push({ tipo: 'divisor' });
+      i++;
+      continue;
+    }
+    if (ehInicioDeTabela(linhas, i)) {
+      const cabecalho = celulasDa(linha);
+      const corpo: string[][] = [];
+      i += 2;
+      while (i < linhas.length && linhas[i]!.trim() && linhas[i]!.includes('|')) {
+        corpo.push(celulasDa(linhas[i]!));
+        i++;
+      }
+      blocos.push({ tipo: 'tabela', cabecalho, linhas: corpo });
+      continue;
+    }
+    if (reItem.test(linha)) {
+      const primeiro = reItem.exec(linha)!;
+      const ordenada = /\d/.test(primeiro[2]!);
+      const itens: { nivel: number; texto: string }[] = [];
+      while (i < linhas.length) {
+        const it = reItem.exec(linhas[i]!);
+        if (it && /\d/.test(it[2]!) === ordenada) {
+          itens.push({ nivel: Math.min(Math.floor(it[1]!.replace(/\t/g, '  ').length / 2), 3), texto: it[3]! });
+          i++;
+        } else if (it) {
+          break;
+        } else if (linhas[i]!.trim() && /^\s{2,}\S/.test(linhas[i]!) && itens.length) {
+          // continuação indentada do item anterior
+          itens[itens.length - 1]!.texto += `\n${linhas[i]!.trim()}`;
+          i++;
+        } else {
+          break;
+        }
+      }
+      blocos.push({ tipo: 'lista', ordenada, itens });
+      continue;
+    }
+    if (reCitacao.test(linha)) {
+      const q: string[] = [];
+      while (i < linhas.length && reCitacao.test(linhas[i]!)) {
+        q.push(reCitacao.exec(linhas[i]!)![2]!);
+        i++;
+      }
+      blocos.push({ tipo: 'citacao', linhas: q });
+      continue;
+    }
+    // parágrafo: linhas seguidas até uma linha em branco ou um bloco novo; a quebra de linha simples é preservada
+    const p: string[] = [];
+    while (
+      i < linhas.length &&
+      linhas[i]!.trim() &&
+      !reTitulo.test(linhas[i]!) &&
+      !(reDivisor.test(linhas[i]!) && !reItem.test(linhas[i]!)) &&
+      !reItem.test(linhas[i]!) &&
+      !reCitacao.test(linhas[i]!) &&
+      !ehInicioDeTabela(linhas, i)
+    ) {
+      p.push(linhas[i]!.trim());
+      i++;
+    }
+    if (p.length) blocos.push({ tipo: 'paragrafo', linhas: p });
+    else i++;
+  }
+  return blocos;
+}
+
+/** Mensagem curta (uma ou duas frases, sem estrutura): ganha corpo um pouco maior. Exportado para teste. */
+export function ehMensagemCurta(content: string): boolean {
+  const t = content.trim();
+  return t.length > 0 && t.length <= 160 && !t.includes('\n') && !t.includes('```');
+}
+
 /**
  * Renderizador de Markdown Seguro
  * Invariante B1: Nenhum HTML bruto é interpretado; todo payload hostil é sanitizado/escapado.
  * Links externos sempre usam rel="noopener noreferrer" e target="_blank".
+ * Entende: parágrafos (com quebra de linha), títulos, listas (com e sem número), citações, tabelas, divisores,
+ * código em bloco e em linha, negrito, itálico e links.
  */
 export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className }) => {
-  // Se o conteúdo estiver vazio
   if (!content) return null;
 
-  // Quebra por blocos de código cercados (fenced code blocks ```...```)
   const parts: React.ReactNode[] = [];
   const codeBlockRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
   let lastIndex = 0;
@@ -47,35 +160,16 @@ export const SafeMarkdown: React.FC<SafeMarkdownProps> = ({ content, className }
 
   while ((match = codeBlockRegex.exec(content)) !== null) {
     const textBefore = content.substring(lastIndex, match.index);
-    if (textBefore) {
-      parts.push(renderTextAndParagraphs(textBefore, `text-${lastIndex}`));
-    }
-
-    const language = match[1] || 'plaintext';
-    const codeContent = match[2];
-    parts.push(
-      <CodeBlock key={`code-${match.index}`} language={language} code={codeContent} />
-    );
-
+    if (textBefore) parts.push(<React.Fragment key={`text-${lastIndex}`}>{renderBlocos(blocosDoTexto(textBefore), `text-${lastIndex}`)}</React.Fragment>);
+    parts.push(<CodeBlock key={`code-${match.index}`} language={match[1] || 'plaintext'} code={match[2]!} />);
     lastIndex = match.index + match[0].length;
   }
 
   const textAfter = content.substring(lastIndex);
-  if (textAfter) {
-    parts.push(renderTextAndParagraphs(textAfter, `text-${lastIndex}`));
-  }
+  if (textAfter) parts.push(<React.Fragment key={`text-${lastIndex}`}>{renderBlocos(blocosDoTexto(textAfter), `text-${lastIndex}`)}</React.Fragment>);
 
   return (
-    <div
-      className={className}
-      data-testid="safe-markdown-container"
-      style={{
-        lineHeight: 1.6,
-        fontSize: 'var(--step-0, 14px)',
-        color: 'var(--text-soft, #c9c9d1)',
-        wordBreak: 'break-word',
-      }}
-    >
+    <div className={[m.texto, ehMensagemCurta(content) ? m.curta : '', className].filter(Boolean).join(' ')} data-testid="safe-markdown-container">
       {parts}
     </div>
   );
@@ -91,230 +185,140 @@ function CodeBlock({ language, code }: { language: string; code: string }) {
   };
 
   return (
-    <div
-      style={{
-        margin: 'var(--pad-sm, 13px) 0',
-        borderRadius: 'var(--radius-sm, 10px)',
-        border: '1px solid var(--border-color, rgba(255,255,255,.08))',
-        backgroundColor: 'var(--bg-main, #000000)',
-        overflow: 'hidden',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '6px 12px',
-          borderBottom: '1px solid var(--border-color, rgba(255,255,255,.08))',
-          backgroundColor: 'rgba(255, 255, 255, 0.03)',
-          fontSize: '11px',
-          fontFamily: 'var(--font-mono, monospace)',
-          color: 'var(--text-muted, #8e8e93)',
-        }}
-      >
+    <div className={m.bloco}>
+      <div className={m.blocoTopo}>
         <span>{language}</span>
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label="Copiar código"
-          style={{
-            background: 'none',
-            border: 'none',
-            color: copied ? 'var(--ok, #34d399)' : 'var(--text-muted, #8e8e93)',
-            cursor: 'pointer',
-            fontSize: '11px',
-            padding: '2px 6px',
-            borderRadius: '4px',
-            fontFamily: 'var(--font-mono, monospace)',
-          }}
-        >
+        <button type="button" onClick={handleCopy} aria-label="Copiar código" className={`${m.blocoCopiar} ${copied ? m.blocoCopiado : ''}`}>
           {copied ? 'Copiado!' : 'Copiar'}
         </button>
       </div>
-      <pre
-        tabIndex={0}
-        aria-label="Bloco de código rolável"
-        style={{
-          margin: 0,
-          padding: '12px',
-          overflowX: 'auto',
-          fontFamily: 'var(--font-mono, monospace)',
-          fontSize: '12px',
-          lineHeight: 1.5,
-          color: 'var(--text-primary, #fff)',
-        }}
-      >
+      <pre tabIndex={0} aria-label="Bloco de código rolável" className={m.blocoCodigo}>
         <code>{code}</code>
       </pre>
     </div>
   );
 }
 
-function renderTextAndParagraphs(rawText: string, keyPrefix: string): React.ReactNode {
-  // Quebra por linhas duplas para parágrafos
-  const paragraphs = rawText.split(/\n\n+/);
+const NIVEL_DE_TITULO = { 1: m.h1, 2: m.h2, 3: m.h3, 4: m.h4 } as const;
 
-  return (
-    <React.Fragment key={keyPrefix}>
-      {paragraphs.map((para, pIdx) => {
-        const trimmed = para.trim();
-        if (!trimmed) return null;
+function comQuebras(linhas: string[], chave: string): React.ReactNode[] {
+  return linhas.flatMap((l, i) => (i === 0 ? [renderInline(l, `${chave}-${i}`)] : [<br key={`${chave}-br-${i}`} />, renderInline(l, `${chave}-${i}`)]));
+}
 
-        // Se for lista com traço
-        if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-          const items = trimmed.split(/\n[-*]\s+/).filter(Boolean);
-          return (
-            <ul
-              key={`${keyPrefix}-p-${pIdx}`}
-              style={{
-                margin: '8px 0',
-                paddingLeft: '20px',
-                listStyleType: 'disc',
-              }}
-            >
-              {items.map((item, iIdx) => (
-                <li key={`${keyPrefix}-li-${pIdx}-${iIdx}`} style={{ marginBottom: '4px' }}>
-                  {renderInlineFormatting(item)}
-                </li>
-              ))}
-            </ul>
-          );
-        }
-
-        // Se for citação (> quote)
-        if (trimmed.startsWith('&gt; ') || trimmed.startsWith('> ')) {
-          const quoteText = trimmed.replace(/^(&gt;|>)\s+/, '');
-          return (
-            <blockquote
-              key={`${keyPrefix}-bq-${pIdx}`}
-              style={{
-                margin: '8px 0',
-                padding: '6px 14px',
-                borderLeft: '3px solid var(--accent-glow, #a855f7)',
-                backgroundColor: 'rgba(168, 85, 247, 0.05)',
-                color: 'var(--text-soft, #c9c9d1)',
-                fontStyle: 'italic',
-                borderRadius: '0 6px 6px 0',
-              }}
-            >
-              {renderInlineFormatting(quoteText)}
-            </blockquote>
-          );
-        }
-
+function renderBlocos(blocos: Bloco[], chave: string): React.ReactNode {
+  return blocos.map((b, i) => {
+    const k = `${chave}-b${i}`;
+    switch (b.tipo) {
+      case 'titulo': {
+        const Tag = (b.nivel === 1 ? 'h3' : b.nivel === 2 ? 'h4' : 'h5') as 'h3' | 'h4' | 'h5';
         return (
-          <p
-            key={`${keyPrefix}-p-${pIdx}`}
-            style={{
-              margin: '6px 0',
-              color: 'var(--text-soft, #c9c9d1)',
-            }}
-          >
-            {renderInlineFormatting(trimmed)}
+          <Tag key={k} className={`${m.titulo} ${NIVEL_DE_TITULO[b.nivel]}`}>
+            {renderInline(b.texto, k)}
+          </Tag>
+        );
+      }
+      case 'divisor':
+        return <hr key={k} className={m.divisor} />;
+      case 'lista': {
+        const Tag = b.ordenada ? 'ol' : 'ul';
+        return (
+          <Tag key={k} className={m.lista} style={{ listStyleType: b.ordenada ? 'decimal' : 'disc' }}>
+            {b.itens.map((it, j) => (
+              <li key={`${k}-${j}`} className={it.nivel ? m[`nivel${it.nivel}` as 'nivel1'] : undefined}>
+                {comQuebras(it.texto.split('\n'), `${k}-${j}`)}
+              </li>
+            ))}
+          </Tag>
+        );
+      }
+      case 'citacao':
+        return (
+          <blockquote key={k} className={m.citacao}>
+            {comQuebras(b.linhas, k)}
+          </blockquote>
+        );
+      case 'tabela':
+        return (
+          <div key={k} className={m.tabelaCaixa} role="region" aria-label="Tabela" tabIndex={0}>
+            <table className={m.tabela}>
+              <thead>
+                <tr>
+                  {b.cabecalho.map((h, j) => (
+                    <th key={`${k}-h${j}`} scope="col">
+                      {renderInline(h, `${k}-h${j}`)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {b.linhas.map((row, r) => (
+                  <tr key={`${k}-r${r}`}>
+                    {row.map((cel, j) => (
+                      <td key={`${k}-r${r}c${j}`}>{renderInline(cel, `${k}-r${r}c${j}`)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      default:
+        return (
+          <p key={k} className={m.paragrafo}>
+            {comQuebras(b.linhas, k)}
           </p>
         );
-      })}
-    </React.Fragment>
-  );
+    }
+  });
 }
 
 /**
  * Renderiza inline: bold (**), italic (*), code (`), links [text](url)
  * E garante que qualquer tag HTML seja exibida como texto simples puro.
  */
-function renderInlineFormatting(text: string): React.ReactNode[] {
+function renderInline(text: string, chave: string): React.ReactNode {
   const result: React.ReactNode[] = [];
-  // Tokeniza por:
-  // 1. `inline code`
-  // 2. **bold**
-  // 3. *italic*
-  // 4. [text](url)
-  // 5. texto puro (sempre sanitizado)
   const regex = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
-
-  let partCounter = 0;
+  let n = 0;
 
   while ((match = regex.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      const plain = text.substring(lastIndex, match.index);
-      result.push(<React.Fragment key={`plain-${partCounter++}`}>{plain}</React.Fragment>);
-    }
+    if (match.index > lastIndex) result.push(<React.Fragment key={`${chave}-p${n++}`}>{text.substring(lastIndex, match.index)}</React.Fragment>);
 
     const token = match[0];
     if (token.startsWith('`') && token.endsWith('`')) {
-      const code = token.slice(1, -1);
       result.push(
-        <code
-          key={`code-${partCounter++}`}
-          style={{
-            fontFamily: 'var(--font-mono, monospace)',
-            backgroundColor: 'rgba(255, 255, 255, 0.08)',
-            padding: '2px 5px',
-            borderRadius: '4px',
-            fontSize: '0.88em',
-            color: 'var(--accent-hi, #c084fc)',
-          }}
-        >
-          {code}
-        </code>
+        <code key={`${chave}-c${n++}`} className={m.codigoInline}>
+          {token.slice(1, -1)}
+        </code>,
       );
     } else if (token.startsWith('**') && token.endsWith('**')) {
-      const boldText = token.slice(2, -2);
       result.push(
-        <strong key={`bold-${partCounter++}`} style={{ color: 'var(--text-primary, #fff)', fontWeight: 600 }}>
-          {boldText}
-        </strong>
+        <strong key={`${chave}-b${n++}`} className={m.negrito}>
+          {token.slice(2, -2)}
+        </strong>,
       );
     } else if (token.startsWith('*') && token.endsWith('*')) {
-      const italicText = token.slice(1, -1);
-      result.push(
-        <em key={`italic-${partCounter++}`} style={{ fontStyle: 'italic' }}>
-          {italicText}
-        </em>
-      );
+      result.push(<em key={`${chave}-i${n++}`}>{token.slice(1, -1)}</em>);
     } else if (token.startsWith('[')) {
       const linkMatch = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
-      if (linkMatch) {
-        const linkText = linkMatch[1];
-        const linkUrl = linkMatch[2];
-        if (isSafeUrl(linkUrl)) {
-          result.push(
-            <a
-              key={`link-${partCounter++}`}
-              href={linkUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                color: 'var(--accent-hi, #c084fc)',
-                textDecoration: 'underline',
-                textUnderlineOffset: '3px',
-              }}
-            >
-              {linkText}
-            </a>
-          );
-        } else {
-          // URL não segura (ex: javascript:) renderizada apenas como texto seguro
-          result.push(<span key={`unsafe-${partCounter++}`}>{linkText}</span>);
-        }
+      if (linkMatch && isSafeUrl(linkMatch[2]!)) {
+        result.push(
+          <a key={`${chave}-l${n++}`} href={linkMatch[2]} target="_blank" rel="noopener noreferrer" className={m.link}>
+            {linkMatch[1]}
+          </a>,
+        );
+      } else if (linkMatch) {
+        // URL não segura (ex: javascript:) renderizada apenas como texto seguro
+        result.push(<span key={`${chave}-u${n++}`}>{linkMatch[1]}</span>);
       } else {
-        result.push(<React.Fragment key={`token-${partCounter++}`}>{token}</React.Fragment>);
+        result.push(<React.Fragment key={`${chave}-t${n++}`}>{token}</React.Fragment>);
       }
     }
-
     lastIndex = match.index + match[0].length;
   }
 
-  if (lastIndex < text.length) {
-    result.push(
-      <React.Fragment key={`plain-${partCounter++}`}>
-        {text.substring(lastIndex)}
-      </React.Fragment>
-    );
-  }
-
+  if (lastIndex < text.length) result.push(<React.Fragment key={`${chave}-p${n++}`}>{text.substring(lastIndex)}</React.Fragment>);
   return result;
 }
