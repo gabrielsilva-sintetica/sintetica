@@ -89,16 +89,10 @@ async function runQA() {
         : '✗ Falha na timeline de ferramentas'
     );
 
-    // Confere se o grafo acendeu o Cursor Cloud
-    const cursorNode = await page.$('[data-testid="routing-node-cursor"]');
-    const cursorStyle = await cursorNode?.getAttribute('style');
-    const isCursorGlow = cursorStyle && cursorStyle.includes('rgba(168, 85, 247');
-    report.tests.routingGraph = !!isCursorGlow;
-    console.log(
-      report.tests.routingGraph
-        ? '✓ Grafo de roteamento acendeu nó do Cursor Cloud'
-        : '✗ Nó do Cursor Cloud não acendeu'
-    );
+    // Confere que a gaveta mostra a frota por camada (substituiu o grafo de roteamento fixo)
+    const frota = await page.$('[data-testid="frota-ativa"]');
+    report.tests.routingGraph = !!frota;
+    console.log(report.tests.routingGraph ? '✓ Gaveta mostra a frota ativa por camada' : '✗ Frota ativa não apareceu na gaveta');
 
     // Salva captura do Grafo Animado
     const capRouting = path.join(CAPTURAS_DIR, 'chat-routing-animated.png');
