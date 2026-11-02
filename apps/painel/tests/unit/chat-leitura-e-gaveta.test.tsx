@@ -24,7 +24,7 @@ describe('markdown do chat', () => {
     const [titulo, par, lista, tabela] = blocosDoTexto(md);
     expect(titulo).toMatchObject({ nivel: 2, texto: 'Resumo' });
     expect(par).toMatchObject({ linhas: ['linha um', 'linha dois'] });
-    expect(lista).toMatchObject({ ordenada: true });
+    expect(lista).toMatchObject({ ordenada: true, itens: [{ nivel: 0, ordenada: true }, { nivel: 0, ordenada: true }, { nivel: 1, ordenada: false }] });
     expect(tabela).toMatchObject({ cabecalho: ['Nome', 'Valor'], linhas: [['a', '1'], ['b', '2']] });
   });
 
@@ -126,5 +126,16 @@ describe('frota por camada (dado da API)', () => {
 
   it('o alvo do despacho acende a camada certa', () => {
     expect(CAMADA_DO_ALVO).toMatchObject({ grok: 'diretor', claude_code: 'gerente', cursor: 'fabrica', colab: 'fabrica' });
+  });
+});
+
+describe('listas aninhadas', () => {
+  it('marcadores dentro de passo numerado viram lista filha, sem continuar a numeração', () => {
+    const { container } = render(<SafeMarkdown content={'1. um\n2. dois\n   - filho a\n   - filho b\n3. três'} />);
+    const ol = container.querySelector('ol')!;
+    expect(ol.children).toHaveLength(3);
+    const filha = ol.children[1]!.querySelector('ul')!;
+    expect(filha.querySelectorAll('li')).toHaveLength(2);
+    expect(container.querySelectorAll('ol')).toHaveLength(1);
   });
 });

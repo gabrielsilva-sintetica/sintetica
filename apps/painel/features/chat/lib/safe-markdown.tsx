@@ -32,11 +32,17 @@ interface SafeMarkdownProps {
 }
 
 // ---------------------------------------------------------------- blocos
+export interface ItemDeLista {
+  nivel: number;
+  texto: string;
+  ordenada: boolean;
+}
+
 export type Bloco =
   | { tipo: 'titulo'; nivel: 1 | 2 | 3 | 4; texto: string }
   | { tipo: 'divisor' }
   | { tipo: 'paragrafo'; linhas: string[] }
-  | { tipo: 'lista'; ordenada: boolean; itens: { nivel: number; texto: string }[] }
+  | { tipo: 'lista'; ordenada: boolean; itens: ItemDeLista[] }
   | { tipo: 'citacao'; linhas: string[] }
   | { tipo: 'tabela'; cabecalho: string[]; linhas: string[][] };
 
@@ -89,12 +95,12 @@ export function blocosDoTexto(texto: string): Bloco[] {
     if (reItem.test(linha)) {
       const primeiro = reItem.exec(linha)!;
       const ordenada = /\d/.test(primeiro[2]!);
-      const itens: { nivel: number; texto: string }[] = [];
+      const itens: ItemDeLista[] = [];
       while (i < linhas.length) {
         const it = reItem.exec(linhas[i]!);
         // item aninhado (indentado) entra na mesma lista mesmo trocando de tipo (passo numerado com marcadores dentro)
         if (it && (/\d/.test(it[2]!) === ordenada || it[1]!.length >= 2)) {
-          itens.push({ nivel: Math.min(Math.floor(it[1]!.replace(/\t/g, '  ').length / 2), 3), texto: it[3]! });
+          itens.push({ nivel: Math.min(Math.floor(it[1]!.replace(/\t/g, '  ').length / 2), 3), texto: it[3]!, ordenada: /\d/.test(it[2]!) });
           i++;
         } else if (it) {
           break;
@@ -206,6 +212,36 @@ function comQuebras(linhas: string[], chave: string): React.ReactNode[] {
   return linhas.flatMap((l, i) => (i === 0 ? [renderInline(l, `${chave}-${i}`)] : [<br key={`${chave}-br-${i}`} />, renderInline(l, `${chave}-${i}`)]));
 }
 
+/** Lista com aninhamento: os itens mais fundos que vêm logo depois abrem uma lista dentro do item anterior. */
+function renderLista(itens: ItemDeLista[], de: number, chave: string): React.ReactNode {
+  const base = itens[de]!.nivel;
+  const ordenada = itens[de]!.ordenada;
+  const Tag = ordenada ? 'ol' : 'ul';
+  const lis: React.ReactNode[] = [];
+  let i = de;
+  while (i < itens.length && itens[i]!.nivel >= base) {
+    const item = itens[i]!;
+    if (item.nivel > base) {
+      i++;
+      continue;
+    }
+    const temFilhos = i + 1 < itens.length && itens[i + 1]!.nivel > base;
+    lis.push(
+      <li key={`${chave}-${i}`}>
+        {comQuebras(item.texto.split('\n'), `${chave}-${i}`)}
+        {temFilhos ? renderLista(itens, i + 1, `${chave}-${i}`) : null}
+      </li>,
+    );
+    i++;
+    while (i < itens.length && itens[i]!.nivel > base) i++;
+  }
+  return (
+    <Tag key={chave} className={base === 0 ? m.lista : m.listaFilha} style={{ listStyleType: ordenada ? 'decimal' : base === 0 ? 'disc' : 'circle' }}>
+      {lis}
+    </Tag>
+  );
+}
+
 function renderBlocos(blocos: Bloco[], chave: string): React.ReactNode {
   return blocos.map((b, i) => {
     const k = `${chave}-b${i}`;
@@ -220,18 +256,8 @@ function renderBlocos(blocos: Bloco[], chave: string): React.ReactNode {
       }
       case 'divisor':
         return <hr key={k} className={m.divisor} />;
-      case 'lista': {
-        const Tag = b.ordenada ? 'ol' : 'ul';
-        return (
-          <Tag key={k} className={m.lista} style={{ listStyleType: b.ordenada ? 'decimal' : 'disc' }}>
-            {b.itens.map((it, j) => (
-              <li key={`${k}-${j}`} className={it.nivel ? m[`nivel${it.nivel}` as 'nivel1'] : undefined}>
-                {comQuebras(it.texto.split('\n'), `${k}-${j}`)}
-              </li>
-            ))}
-          </Tag>
-        );
-      }
+      case 'lista':
+        return <React.Fragment key={k}>{renderLista(b.itens, 0, k)}</React.Fragment>;
       case 'citacao':
         return (
           <blockquote key={k} className={m.citacao}>

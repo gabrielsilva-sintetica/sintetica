@@ -86,12 +86,9 @@
   color: var(--accent-hi, #c084fc);
 }
 
-.nivel1 {
-  margin-left: 1.3em;
-}
-.nivel2,
-.nivel3 {
-  margin-left: 2.6em;
+.listaFilha {
+  margin: 0.25em 0 0.1em;
+  padding-left: 1.3em;
 }
 
 .citacao {
@@ -235,12 +232,8 @@
   .lista {
     padding-left: 1.2em;
   }
-  .nivel1 {
-    margin-left: 0.8em;
-  }
-  .nivel2,
-  .nivel3 {
-    margin-left: 1.6em;
+  .listaFilha {
+    padding-left: 1em;
   }
   .blocoCodigo {
     font-size: 12px;
