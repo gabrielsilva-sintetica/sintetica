@@ -132,7 +132,7 @@ export function ChatLayout(props: ChatLayoutProps) {
             aria-label="Mostrar ou recolher o painel Trabalho do Vega"
           >
             <Activity size={14} color="var(--accent-hi)" />
-            <span>Atividade</span>
+            <span className={c.rotuloDoBotao}>Atividade</span>
           </button>
         </div>
       </header>

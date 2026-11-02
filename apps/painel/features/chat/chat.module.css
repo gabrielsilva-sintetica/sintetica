@@ -1428,8 +1428,10 @@
   .topoAcoes {
     flex: 1 1 100%;
     justify-content: flex-end;
-    flex-wrap: wrap;
     gap: 8px;
+  }
+  .rotuloDoBotao {
+    display: none;
   }
   .cortinaLista {
     display: block;
@@ -1453,6 +1455,14 @@
   }
   .conversas {
     width: min(320px, 88vw);
+  }
+  /* as gavetas terminam acima da barra de baixo do celular, para o fim da lista não ficar escondido */
+  .conversas,
+  .atividade {
+    bottom: 64px;
+  }
+  .cortina {
+    bottom: 64px;
   }
   /* no celular a dica sai: ficam a voz, o microfone e o enviar */
   .compositorDica {
