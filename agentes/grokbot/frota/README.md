@@ -15,7 +15,7 @@ O que o Gabriel entrega a cada Grok Bot central da seção **"Painel de Controle
 | `secundaria/<slug>-b.md` | prompts de ativação do grupo secundário (conta `grok-2`, slugs com `-b`), gerados por `../scripts/gerar-prompts-secundaria.mjs` a partir de `01` a `04` e do prompt do Cobaia |
 
 ## Arquivos de ambiente (fora do Git)
-Um `.env` por bot central, já com o slug dele e a `CURSOR_API_KEY`:
+Um `.env` por bot central, já com o slug dele:
 - `agentes/grokbot/.env.grok-machine`
 - `agentes/grokbot/.env.grok-task-giver`
 - `agentes/grokbot/.env.grok-vega-chat`
