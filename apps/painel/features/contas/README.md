@@ -21,3 +21,5 @@ Mostra todas as contas de `painel.ai_accounts` por tipo (APIs de modelo, Workers
 | `proposta.ts` | O texto da proposta (espelho do MD de integrações). |
 | `api.ts` | `GET contas`, `GET contas/catalogo`, `POST contas/adicionar`, `POST contas/{label}/testar`, `POST contas/{label}/estado`; mapeadores. |
 | `contas.module.css` | Visual (mobile primeiro). |
+
+Testado em 03/11/2026 na tela publicada: Testar de novo (painel-api → Atlas → Claude API, HTTP 200), assistente simulado e colagem de uma chave falsa em conta de teste (foi ao cofre, o Atlas deu 401, a conta ficou `pending_login`; sem rastro da chave em auditoria, atividade ou notas), em 375, 768 e 1280 px sem rolagem horizontal da página.
