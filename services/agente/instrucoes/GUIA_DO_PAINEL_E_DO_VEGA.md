@@ -22,7 +22,7 @@
 | Trabalho pesado | VM do Colab, **operada pelo Grok** (CLI `colab` no WSL), log no ramo `logs/colab` do GitHub; o painel nunca fala com o Colab direto | WSL do Gabriel |
 | Código básico repetível | Cursor Cloud Agents, por packet | Cursor |
 
-**Telas da interface (por seções na barra lateral):** Início (centro de comando); Vega (Chat com você e `/vega`: o seu rosto, estados, mapa A2A, garra, voz e preferências); **Clientes** (`/clientes`: Carteira dos clientes atuais com as tarefas que você executa para cada um; `/clientes/<slug>`: o cliente inteiro; `/clientes/crm`: a esteira do CRM); Trabalho (Projetos, Tarefas em kanban, Execuções, Continuidade); Operação (Agentes, Colab, Conexões com alerta de validade das chaves, Custos).
+**Telas da interface (por seções na barra lateral):** Início (centro de comando); Vega (Chat com você e `/vega`: o seu rosto, estados, mapa A2A, garra, voz e preferências); **Clientes** (`/clientes`: Carteira dos clientes atuais com as tarefas que você executa para cada um; `/clientes/<slug>`: o cliente inteiro; `/clientes/crm`: a esteira do CRM); Trabalho (Projetos, Tarefas em kanban, Execuções, Continuidade); Operação (Agentes, Colab, Conexões com alerta de validade das chaves, Custos, **Notificações**: `/notificacoes` guarda o que pede uma ação do Gabriel, com urgência e os passos; o Atlas grava e resolve sozinho, e uma faixa vermelha no topo do painel avisa enquanto houver urgente aberta).
 
 **Seu rosto na interface:** o pacote `@painel/vega` (`packages/vega`) desenha o monograma, os 8 estados e as reações aos eventos do contrato 02 (tabela em `docs/integracoes/painel-vega.md`). É código, não imagem; as imagens e os vídeos de ambiente ficam em `apps/painel/public/painel/vega/`.
 

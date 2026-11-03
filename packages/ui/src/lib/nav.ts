@@ -267,6 +267,15 @@ export const NAV_ITEMS: NavItem[] = [
     description: 'Usuários ativos, o que cada um fez e o limite do Vega por usuário',
     somenteAdmin: true,
   },
+  {
+    id: 'notificacoes',
+    label: 'Notificações',
+    href: '/notificacoes',
+    iconName: 'bell',
+    section: 'operacao',
+    ready: true,
+    description: 'O que pede uma ação sua (urgente) e os avisos dos agentes',
+  },
 ];
 
 /** Item da rota atual: o de href mais específico que casa com o caminho (ex.: /clientes/iocus → Carteira). */

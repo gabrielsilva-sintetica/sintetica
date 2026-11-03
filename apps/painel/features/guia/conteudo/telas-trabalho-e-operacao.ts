@@ -138,4 +138,13 @@ export const TELAS_TRABALHO_E_OPERACAO: TelaDoGuia[] = [
     passos: [{ titulo: 'Usuários', texto: 'Atualiza sozinha a cada 20 s; o menu esconde o item de quem não é admin.' }],
     fonte: 'apps/painel/features/auditoria/README.md',
   },
+  {
+    id: 'notificacoes',
+    resumo: 'O que pede uma ação sua (urgente) e os avisos dos agentes.',
+    serve: 'Saber na hora quando o Atlas ou outro agente precisa de um passo manual seu, com o que fazer escrito passo a passo.',
+    mostra: ['Cada notificação com a urgência, o texto, os passos da ação manual, quem a gerou, há quanto tempo e quantas vezes se repetiu; uma faixa vermelha no topo do painel enquanto houver urgente aberta.'],
+    faz: ['Marcar como vista, como resolvida ou reabrir; alternar entre abertas e resolvidas.'],
+    passos: [{ titulo: 'Urgente', texto: 'É o que só você resolve (por exemplo, um webhook sem chave visível ou um grupo de bots que não confirmou); o Atlas fecha a notificação sozinho quando a pendência some.' }],
+    fonte: 'apps/painel/features/notificacoes/README.md',
+  },
 ];
