@@ -45,6 +45,7 @@ const SKILLS = {
     'metodos-pecas-e-visualizacoes.md': `${REPO}/docs/integracoes/metodos-pecas-e-visualizacoes.md`,
     'videos-gratis-e-wan.md': `${REPO}/docs/integracoes/videos-gratis-e-wan.md`,
     'WAN.md': `${REPO}/agentes/colab/receitas/WAN.md`,
+    'VIDEOS_ABERTOS.md': `${REPO}/agentes/colab/receitas/VIDEOS_ABERTOS.md`,
     'MODELOS_DE_PROMPT.md': `${REPO}/agentes/distilla/toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md`,
     'colab.md': `${REPO}/docs/integracoes/colab.md`,
   },
