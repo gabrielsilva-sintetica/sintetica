@@ -116,3 +116,13 @@ test('acordar: sessão sem orçamento abre outra e tenta de novo', async () => {
   assert.equal(r.parada, 'end_turn');
   assert.equal(p.chamadas.filter((c) => c.url === '/v1/sessions').length, 1);
 });
+
+test('revisão diária com o Spider gerenciado no ar: vira turno da sessão do dia, não vai à API de mensagens', async () => {
+  const { revisaoDiaria } = await import('../src/ia.mjs');
+  const p = plataformaFalsa();
+  const rpc = async (nome) => (nome === 'spider_logs' ? { janela: { horas: 24 } } : {});
+  const r = await revisaoDiaria({ rpc, cfg, achadosRecentes: [], fetchImpl: p.fetchImpl, estado: {} });
+  assert.equal(r.gerenciado, true);
+  assert.ok(!p.chamadas.some((c) => c.url === '/v1/messages'));
+  assert.ok(p.chamadas.some((c) => c.url === '/v1/sessions/sesn_1/events' && c.corpo.events[0].content[0].text.includes('{dados}') === false));
+});
