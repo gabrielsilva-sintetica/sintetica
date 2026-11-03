@@ -41,7 +41,7 @@ node ./bin/a2a.js ajuda
 ## Links de Workers e VMs no registro de tarefas (frente 4 da troca de contas)
 - `src/comandos-worker-link.js` + `test/comandos-worker-link.test.mjs`: `a2a worker link <registro_id> --tipo --nome --url [--host --conta --substitui]` (grava `agents.external_ref` pelo `upsert_worker` e a lista em `registro_tarefas.worker_links`; repetir atualiza, link com credencial é recusado), `a2a worker abrir <registro_id> [--tipo]` e `a2a worker listar [--projeto --estado]`. `a2a colab job upsert ... --registro <id>` liga a VM (`colab_job_id`). RPCs (migration `20261103000000`): `registro_tarefa_worker_link` (idempotente por url, grava `agents.external_ref`), `registro_tarefa_gravar` (`colab_job_id`, `worker_links`) e `registro_tarefas_listar`.
 
-## Ouvinte que também envia (1.17.1, 03/11/2026)
+## Ouvinte que também envia (1.17.2, 03/11/2026)
 Pedido do Gabriel: o programa que já escuta a fila também leva os dados ao Supabase, para o Grok Bot não gastar crédito com a rede.
 - `src/entregador.js`: o `a2a ouvinte` varre a pasta de saída (`~/.a2a/outbox`) a cada 5 s (`envio_s` em `ouvinte.json`) e entrega ao Supabase o que o bot soltou. Idempotente (mesmos arquivos, mesma chave, nenhuma duplicata), com espera crescente se a rede cair (5 s, 10 s... até 2 min), nada some até o banco aceitar, recusas logadas uma vez em `~/.a2a/ouvinte.log` (sem chave).
 - `--so-local` (no fim de qualquer escrita: `evento`, `progresso`, `ack`, `responder`, `registro gravar`, `andamento`, `bot agente upsert`...): grava na pasta de saída sem rede, sai com código 0 e o ouvinte entrega. Sem o ouvinte ligado o arquivo espera (ou `a2a fila reenviar`).
