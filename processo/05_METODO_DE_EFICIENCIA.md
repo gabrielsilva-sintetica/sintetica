@@ -17,9 +17,9 @@ Consulta e script vêm do pedido de 30/10. Do DeepSeek para baixo é a ordem do 
 | 1 | Consulta ao banco (função SQL, índice, `a2a`) | resposta que já está em tabela | ~0 |
 | 2 | Script ou programa salvo (`scripts/`, `infra/`, cron, exe nas máquinas) | regra fixa e repetível | ~0 |
 | 3 | Worker gratuito (DeepSeek primeiro) | texto, pesquisa, resumo, JSON, código simples | cota grátis |
-| 4 | Haiku em esforço mínimo: o Vega, o Edwin, `delegar_leitura`, `delegar_redacao` | conversar, reenviar tarefas, conectar, ler, redigir (desde 01/11, pedido do Gabriel) | ~US$ 0,001 por volta com o prompt abaixo de 100 mil tokens |
-| 5 | Sonnet | Distilla (estratégia de front) em esforço alto; Spider (depuração) e código na fila da VPS em esforço mínimo | API (Distilla) e assinatura (VPS) |
-| 6 | Opus em esforço mínimo (`consultar_opus`) | o que é difícil de verdade | 89% do gasto de 28 a 30/10 (antes da troca) |
+| 4 | Haiku 5.5 médio: o Vega, o Edwin (scout e worker em Haiku baixo: `delegar_leitura`, `delegar_redacao`) | conversar, reenviar tarefas, conectar, ler, redigir (desde 01/11, pedido do Gabriel) | ~US$ 0,001 por volta com o prompt abaixo de 100 mil tokens |
+| 5 | Sonnet | Distilla (estratégia de front) em Sonnet 5.5 médio; Spider (depuração) e código na fila da VPS em Sonnet 5.5 baixo | API (Distilla) e assinatura (VPS) |
+| 6 | Opus 5.5 baixo (`consultar_opus`) | o que é difícil de verdade | 89% do gasto de 28 a 30/10 (antes da troca) |
 | 7 | Diretor, Gerente ou Indústria | trabalho longo de repositório, GPU, imagem | cota da conta ou do plano |
 
 Repositório (qualquer degrau): pelo Cloud Cursor ou pelo Origin (L8, regra do Gabriel de 31/10).

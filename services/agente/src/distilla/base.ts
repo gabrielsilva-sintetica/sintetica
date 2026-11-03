@@ -13,6 +13,9 @@ import { AVISO_DO_METODO } from "../metodo.ts";
  */
 export const CAMADAS_DA_BASE_DISTILLA = {
   estavel: [
+    "processo/08_METODO_DO_LEITOR_E_DOS_AVISOS.md",
+    "processo/09_METODO_COMPLETO_DE_EFICIENCIA.md",
+    "processo/10_HIERARQUIA_E_TERCEIRIZACAO.md",
     "agentes/distilla/MANIFESTO.md",
     "agentes/distilla/agente/especificacao.md",
     "agentes/distilla/topicos/30-mapa-de-evidencias-e-indice.md",

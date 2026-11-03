@@ -631,7 +631,7 @@ const MODELOS_V3: ToolDef[] = [
     name: "consultar_opus",
     class: "read",
     description:
-      "Leva um problema realmente complexo ao estrategista (Opus 5.5, esforço mínimo, com a mesma BASE que você): arquitetura, plano grande com muitas frentes, depuração difícil, decisão com muitas variáveis. Custa várias vezes mais que você: use só quando o Sonnet não der conta. Mande a pergunta e o contexto que você já juntou (ele não vê esta conversa); ele devolve recomendação, porquê, plano em frentes e riscos.",
+      "Leva um problema realmente complexo ao estrategista (Opus 5.5, esforço baixo, com a mesma BASE que você): arquitetura, plano grande com muitas frentes, depuração difícil, decisão com muitas variáveis. Custa várias vezes mais que você: use só quando o Sonnet não der conta. Mande a pergunta e o contexto que você já juntou (ele não vê esta conversa); ele devolve recomendação, porquê, plano em frentes e riscos.",
     schema: z.strictObject({
       pergunta: z.string().min(3).max(4000),
       contexto: z.string().max(60_000).describe("o que você já sabe: fatos, trechos, erros, restrições, decisões do Gabriel"),

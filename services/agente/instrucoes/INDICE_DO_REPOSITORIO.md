@@ -56,7 +56,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/features/` | 1 | Features do Painel A2A |
 | `apps/painel/features/agentes/` | 50 | Módulo de Agentes e Contas (`features/agentes`) |
 | `apps/painel/features/auditoria/` | 4 | features/auditoria |
-| `apps/painel/features/chat/` | 39 | features/chat — chat do painel (B9: ligado à API de verdade) |
+| `apps/painel/features/chat/` | 43 | features/chat — chat do painel (B9: ligado à API de verdade) |
 | `apps/painel/features/clientes/` | 48 | features/clientes — seção Clientes (Carteira, Cliente, CRM) |
 | `apps/painel/features/colab/` | 8 | apps/painel/features/colab |
 | `apps/painel/features/comando/` | 13 | Central de Comando (`features/comando`) |
@@ -99,7 +99,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `apps/painel/public/painel/vega/` | 61 | public/painel/vega/ — imagens e vídeo de ambiente do Vega |
 | `apps/painel/public/painel/viagem/` | 5 | apps/painel/public/painel/viagem |
 | `apps/painel/scripts/` | 2 | `apps/painel/scripts/` |
-| `apps/painel/tests/` | 91 |  |
+| `apps/painel/tests/` | 92 |  |
 | `contexto/` | 10 | Contexto da Sintetica |
 | `contexto/_insumos/` | 2 | contexto/_insumos |
 | `contexto/historico/` | 12 |  |
@@ -115,7 +115,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/diario/` | 327 | docs/diario/ |
 | `docs/integracoes/` | 45 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 90 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 93 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -134,7 +134,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `painel/` | 2 | painel/ — plano, contratos e prompts de construção do painel A2A |
 | `painel/branches/` | 31 | painel/branches/ — prompts por branch |
 | `painel/contratos/` | 13 | painel/contratos/ — contratos do painel A2A (fonte canônica) |
-| `processo/` | 10 | Processo da Sintetica — índice normativo |
+| `processo/` | 11 | Processo da Sintetica — índice normativo |
 | `processo/base_standard_rituals_v2/` | 59 | Máquina de Softwares — Índice normativo |
 | `services/agente/` | 8 | services/agente — laço do chat do painel A2A |
 | `services/agente/base/` | 4 | base — BASE cacheável, versionada e congelada |
@@ -151,7 +151,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/painel-api/tests/` | 22 | Testes da `painel-api` |
 | `services/spider/` | 46 | `services/spider/` — o Spider como aplicação (VPS, 24 h) |
 | `supabase/` | 5 | `supabase/` — banco do painel A2A (Postgres no Supabase da Sintetica) |
-| `supabase/migrations/` | 87 | `supabase/migrations/` — migrations do painel |
+| `supabase/migrations/` | 88 | `supabase/migrations/` — migrations do painel |
 | `supabase/scripts/` | 4 | `supabase/scripts/` — ferramentas de migration |
 | `supabase/tests/` | 16 | `supabase/tests/` — testes do banco do painel |
 
