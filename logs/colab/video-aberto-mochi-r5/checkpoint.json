@@ -1,0 +1,19 @@
+{
+ "done": [
+  "mochi-t2v-1s"
+ ],
+ "meta": {
+  "mochi-t2v-1s": {
+   "nome": "mochi-t2v-1s",
+   "modelo": "mochi",
+   "frames": 31,
+   "fps": 30,
+   "passos": 40,
+   "dtype": "fp16",
+   "erro": "OutOfMemoryError: CUDA out of memory. Tried to allocate 224.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 83.81 MiB is free. Including non-PyTorch memory, this process has 14.48 GiB memory in use. Of the allocated memory 14.29 GiB is allocated by PyTorch, and 36.82 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+   "vram_smi_gib": 14.48,
+   "ram_pico_gib": 30.4,
+   "duracao_s": 1.03
+  }
+ }
+}
