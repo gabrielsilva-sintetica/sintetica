@@ -74,7 +74,7 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Env:** `ANTHROPIC_API_KEY_VEGA`, `ANTHROPIC_API_KEY_SPIDER` (Spider direto na API, sem passar pelo Vega), `AGENTE_CACHE_TTL` (1h), `AGENTE_COST_CEILING_USD`.
 - **Cofre:** rótulo da conta Anthropic nova (Fernando).
 - **Checar:** conexão `anthropic-vega`; tela Custos (`painel.llm_usage`).
-- **Quem usa:** Vega, Edwin (leituras), Spider (revisão diária em `spider_execucoes`); **agentes gerenciados da Claude Platform** no chat (seletor "Quem responde": VEGA gerenciado `agent_015AKJPaYcXSVeANUCPDFxoC`, Edwin gerenciado quando existir; sessão por conversa com orçamento `AGENTE_GERENCIADO_TETO_USD`, código `services/agente/src/gerenciado/`).
+- **Quem usa:** Vega, Edwin (leituras), Spider (revisão diária em `spider_execucoes`); **agentes gerenciados da Claude Platform** no chat (seletor "Quem responde": VEGA gerenciado `agent_015AKJPaYcXSVeANUCPDFxoC`, Edwin gerenciado `agent_019L6wSkvfvH79dvtJ2psdHL`, Distilla gerenciada (seção `distilla-gerenciada`); sessão por conversa com orçamento `AGENTE_GERENCIADO_TETO_USD`, código `services/agente/src/gerenciado/`).
 - **Se cair:** trocar `ANTHROPIC_API_KEY_VEGA` na VPS (`~/.sintetica/painel-prod.env`) e no segredo do Fly; reiniciar `painel-agente`.
 
 ### supabase
@@ -89,7 +89,7 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 ### github
 - **O que é:** repositório `gabrielsilva-sintetica/sintetica` (monorepo) e `aprendizado-frontend`; leitura de código pelo agente e logs do Colab no ramo `logs/colab`.
 - **Falar:** `https://api.github.com/user` (checagem); `git`/`gh` no terminal. **`gh auth switch -u gabrielsilva-sintetica` antes de mexer** (IOCUS = `iocusapp`; Áurea = `gabrielsilva-aureacustodia`).
-- **Env:** `GITHUB_READ_TOKEN` (somente leitura, painel-api), `GITHUB_TOKEN`/`GH_TOKEN` (terminal), `PAINEL_REPOS_PERMITIDOS`.
+- **Env:** `GITHUB_READ_TOKEN` (somente leitura, painel-api), `GITHUB_TOKEN`/`GH_TOKEN` (terminal), `PAINEL_REPOS_PERMITIDOS`, `DISTILLA_GITHUB_TOKEN` (escrita; o painel-agente monta o repositório na sessão da Distilla gerenciada e do VEGA com ela no time, seção `distilla-gerenciada`).
 - **Cofre:** `github_sintetica_recovery_codes` (Vault; 2FA); rótulo da conta GitHub Sintetica.
 - **Checar:** conexão `github` (`GET /user`; grava `expires_at` do token).
 - **Quem usa:** agente (`ler_md_repositorio`, `achar_no_repo`), executor-vps, Colab, todos os chats.
@@ -194,6 +194,15 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Cofre:** `atlas-mcp` (`painel.acessos`); na Claude Platform, cofre `atlas-mcp` (`vlt_011Cgf5wDQq1LgvMZ1Gc8zhh`, credencial `static_bearer` ligada à URL).
 - **Checar:** `curl https://sintetica-atlas.fly.dev/healthz`; `flyctl logs -a sintetica-atlas` (linha `pedir_ao_atlas` com custo e passos de cada pedido).
 - **Se cair:** `flyctl status|machine start -a sintetica-atlas`; 401 = bearer diferente entre Fly e cofre da plataforma (trocar nos dois e em `painel.acessos`); erro ao abrir a conversa = conferir `A2A_SUPABASE_*`.
+
+### distilla-gerenciada
+- **O que é:** a Distilla como agente gerenciado da Claude Platform (conta do Fernando, desde 03/11/2026): Claude Sonnet 5.5 esforço alto, com o repositório `gabrielsilva-sintetica/sintetica` montado na sessão em `/workspace/sintetica` (git e push pelo proxy da plataforma), terminal e arquivos na sessão, web desligada, o Atlas por MCP para dado vivo, fila da VPS e Workers. No time do VEGA gerenciado (roster do multiagent). Build, testes, publicação e conferência na VPS por `scripts/distilla/` (fila, agente atlas, tipo comando).
+- **Falar:** chat do painel, seletor "Quem responde" → Distilla gerenciada; ou pelo VEGA gerenciado (`send_to_agent`). Ids em `agentes/camadas-piloto/estado.json` (`distilla`, `distilla_versao`, `memoria_distilla`, `ambiente_front`); criação e versões novas: `node setup-distilla.mjs [--atualizar]` em `~/camada2-piloto` na VPS. Contrato e testes: `agentes/camadas-piloto/README.md`.
+- **Env:** `ANTHROPIC_API_KEY_VEGA`, `DISTILLA_GITHUB_TOKEN` (em `~/.sintetica/painel-prod.env` da VPS; sem ele a sessão nasce sem o repositório e o log mostra `sessao_sem_repositorio`), `AGENTE_GERENCIADO_TETO_USD`, `ATLAS_MCP_URL`.
+- **Cofre:** `distilla-github` (`painel.acessos`, o token do GitHub); credencial do Atlas no cofre `atlas-mcp` da plataforma.
+- **Checar:** conversa de teste com a Distilla gerenciada no chat ("qual a primeira linha do CLAUDE.md do repositório montado?"); `journalctl --user -u painel-agente | grep sessao_gerenciada`; `painel.llm_usage` com `purpose = distilla-gerenciada`.
+- **Quem usa:** pessoas no chat do painel e o VEGA gerenciado.
+- **Se cair:** 401/403 no clone ou no push = token do GitHub expirado ou sem escrita: novo token, trocar em `~/.sintetica/painel-prod.env` e em `painel.acessos`, reiniciar `painel-agente`; 400 de host bloqueado = ambiente `camadas-front` sem `allow_mcp_servers`.
 
 ### oficina-gpt
 - **O que é:** ChatGPT web num Chrome persistente da VPS (tela `:99`, CDP `127.0.0.1:9223`), tipos documento, edição, código, imagem (resolução original). Conta `gpt-pessoal` (Plus).

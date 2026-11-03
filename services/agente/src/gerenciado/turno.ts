@@ -26,6 +26,8 @@ export interface DependenciasGerenciadas {
   sessoes: ArmazemDeSessoes;
   /** Teto de uma sessão gerenciada, em US$ (padrão 1). */
   tetoDaSessaoUsd: number;
+  /** Token do GitHub para montar o repositório (Distilla). Sem ele, a sessão nasce sem o repositório e o agente é avisado. */
+  githubToken?: string | undefined;
 }
 
 export interface PedidoGerenciado {
@@ -55,6 +57,20 @@ const umaLinha = (t: string, n = 200) => {
 function textoDoConteudo(c: unknown): string {
   if (!Array.isArray(c)) return "";
   return c.flatMap((b) => (b && typeof b === "object" && (b as { type?: string }).type === "text" ? [String((b as { text?: unknown }).text ?? "")] : [])).join("");
+}
+
+/** Memória fixa do agente e dos agentes do time (só leitura) e os repositórios montados (Distilla), na criação da sessão. */
+export function recursosDaSessao(agente: AgenteGerenciado, githubToken: string | undefined) {
+  const memorias = [
+    ...(agente.memoryStoreId ? [{ id: agente.memoryStoreId, instrucoes: "Memória fixa: quem é quem, contas e decisões. Consulte antes de responder sobre pessoas, contas ou decisões." }] : []),
+    ...agente.memoriasDoTime.map((m) => ({ id: m.id, instrucoes: `Memória fixa da ${m.nome} (agente do time): para ela ler quando você a chamar.` })),
+  ];
+  return [
+    ...memorias.map((m) => ({ type: "memory_store" as const, memory_store_id: m.id, access: "read_only" as const, instructions: m.instrucoes })),
+    ...(githubToken
+      ? agente.repositorios.map((r) => ({ type: "github_repository" as const, url: r.url, authorization_token: githubToken, mount_path: r.mountPath, checkout: { type: "branch" as const, name: "main" } }))
+      : []),
+  ];
 }
 
 function primeiraMensagem(p: PedidoGerenciado): string {
@@ -168,6 +184,8 @@ export async function rodarTurnoGerenciado(
   }
   if (!sessao) {
     const tetoCentavos = Math.max(1, Math.floor(Math.min(g.tetoDaSessaoUsd, resta) * 100));
+    const recursos = recursosDaSessao(agente, g.githubToken);
+    if (agente.repositorios.length && !g.githubToken) log.warn("sessao_sem_repositorio", { agente: agente.chave, motivo: "DISTILLA_GITHUB_TOKEN ausente" });
     const t0 = Date.now();
     try {
       const s = await g.cliente.beta.sessions.create({
@@ -177,18 +195,7 @@ export async function rodarTurnoGerenciado(
         title: `Painel: ${umaLinha(p.texto, 60)}`,
         metadata: { painel_thread: p.threadId, origem: "painel" },
         budget: { type: "limit", max_list_cost: { amount: String(tetoCentavos), currency: "USD" } },
-        ...(agente.memoryStoreId
-          ? {
-              resources: [
-                {
-                  type: "memory_store" as const,
-                  memory_store_id: agente.memoryStoreId,
-                  access: "read_only" as const,
-                  instructions: "Memória fixa: quem é quem, contas e decisões. Consulte antes de responder sobre pessoas, contas ou decisões.",
-                },
-              ],
-            }
-          : {}),
+        ...(recursos.length ? { resources: recursos } : {}),
       });
       sessao = { sessionId: s.id, criadaEm: new Date().toISOString(), registradoUsd: 0, segundosCobrados: 0 };
       g.sessoes.gravar(chave, sessao);
@@ -201,7 +208,7 @@ export async function rodarTurnoGerenciado(
   }
   const sessionId = sessao.sessionId;
 
-  emit({ event: "layer", data: { layer: "manager", model: agente.modelo, effort: "medium", delegated: false } });
+  emit({ event: "layer", data: { layer: "manager", model: agente.modelo, effort: agente.esforco, delegated: false } });
 
   // stream primeiro, depois a mensagem (para não perder o começo)
   const ac = new AbortController();

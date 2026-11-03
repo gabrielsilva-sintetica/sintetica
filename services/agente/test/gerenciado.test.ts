@@ -10,7 +10,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { SseEvent } from "../src/events.ts";
 import { carregarAgentesGerenciados } from "../src/gerenciado/agentes.ts";
 import { ArmazemDeSessoes } from "../src/gerenciado/sessoes.ts";
-import { rodarTurnoGerenciado, type DependenciasGerenciadas } from "../src/gerenciado/turno.ts";
+import { recursosDaSessao, rodarTurnoGerenciado, type DependenciasGerenciadas } from "../src/gerenciado/turno.ts";
 import { criarLogger } from "../src/log.ts";
 import type { LinhaDeUso, PainelApi } from "../src/painel/client.ts";
 
@@ -191,6 +191,34 @@ describe("VEGA gerenciado no chat", () => {
     assert.ok(!p.usos.some((u) => u.purpose === "atlas"), "o Atlas grava o próprio uso; o painel não grava de novo");
     assert.deepEqual(p.escritas, [{ caminho: "threads/c-atlas-1/dono", corpo: { como_a_conversa: "t7" } }]);
     assert.match(JSON.stringify(ev.find((e) => e.event === "tool_result")?.data), /Atlas: feito/);
+  });
+
+  it("Distilla gerenciada: Sonnet alto, ambiente de front, repositório montado com o token; o VEGA leva o repositório e a memória dela", async () => {
+    const pasta = mkdtempSync(path.join(os.tmpdir(), "gerenciados-"));
+    const arquivo = path.join(pasta, "estado.json");
+    writeFileSync(
+      arquivo,
+      JSON.stringify({ ambiente_mcp: "env_mcp", ambiente_front: "env_front", cofre_atlas: "vlt_1", agente: "agent_v", versao: 6, memoria: "mem_v", edwin: "agent_e", distilla: "agent_d", distilla_versao: 1, memoria_distilla: "mem_d", vega_com_distilla: true }),
+    );
+    const agentes = carregarAgentesGerenciados(arquivo);
+    const distilla = agentes.get("distilla-gerenciada")!;
+    assert.equal(distilla.modelo, "claude-sonnet-5-5");
+    assert.equal(distilla.esforco, "high");
+    assert.equal(distilla.environmentId, "env_front");
+    assert.equal(agentes.get("edwin-gerenciado")?.environmentId, "env_mcp");
+    const vega = agentes.get("vega-gerenciado")!;
+    assert.equal(vega.environmentId, "env_front");
+    const recursosDoVega = recursosDaSessao(vega, "tok");
+    assert.deepEqual(recursosDoVega.map((r) => (r.type === "memory_store" ? r.memory_store_id : r.mount_path)), ["mem_v", "mem_d", "/workspace/sintetica"]);
+    assert.ok(recursosDoVega.every((r) => r.type !== "memory_store" || r.access === "read_only"));
+    assert.equal(recursosDaSessao(distilla, undefined).length, 1, "sem token, só a memória");
+
+    const f = clienteFalso(() => fimDoTurno());
+    const ev: SseEvent[] = [];
+    await rodarTurnoGerenciado({ ...deps(f.cliente), agentes, githubToken: "tok" }, painelFalso().painel, criarLogger("error"), { ...pedido("t8"), agente: distilla }, (e) => ev.push(e));
+    const repo = (f.criadas[0]?.["resources"] as Ev[]).find((r) => r["type"] === "github_repository");
+    assert.deepEqual(repo, { type: "github_repository", url: "https://github.com/gabrielsilva-sintetica/sintetica", authorization_token: "tok", mount_path: "/workspace/sintetica", checkout: { type: "branch", name: "main" } });
+    assert.equal((ev.find((e) => e.event === "layer")?.data as { effort: string }).effort, "high");
   });
 
   it("orçamento atingido na Platform vira cost_ceiling", async () => {
