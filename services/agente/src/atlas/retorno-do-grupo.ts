@@ -294,7 +294,8 @@ async function conduzir(deps: DepsDoRetorno, conta: Conta, grupo: string, bots: 
   await resolver(deps, chaveAck);
   // ---- fim: conta de volta ao normal, registro fechado, notificação de conclusão
   if (!deps.seco) {
-    await chamar(banco, "set_account_state", { p_label: conta.label, p_state: "active" });
+    // set_account_state tem argumentos nomeados (p_label, p_state), não o jsonb `p` das outras funções
+    await banco.rpc("set_account_state", { p_label: conta.label, p_state: "active" });
     await auditar(banco, { acao: "retorno_grupo_concluido", alvo: run, registros: bots.length, projetos: [PROJETO], detalhes: { webhooks: resposta, confirmados: bots.filter((b) => !semConfirmar.includes(b.slug)).map((b) => b.slug), sem_confirmar: semConfirmar, e2_confirmado: e2Confirmado } }, deps.agora);
     await acompanhar("registro", () => marcarFinalizada(banco, registroId, deps.agora));
     await acompanhar("notificacao", () => notificar(deps, { chave: `retorno:${run}:concluido`, urgencia: "info", titulo: `Grupo ${grupo} (${conta.label}) reativado com o programa e o fluxo novos`, corpo: `${bots.length - semConfirmar.length} de ${bots.length} bot(s) confirmaram a atualização${semConfirmar.length ? ` (sem confirmar: ${semConfirmar.join(", ")})` : ""}. Webhooks conferidos. A conta ${conta.label} voltou a "ativa"; o trabalho continua no grupo que já estava valendo.` }, r));
