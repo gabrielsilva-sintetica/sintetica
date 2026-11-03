@@ -18,8 +18,11 @@ function slugsDasConexoes(): string[] {
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".sql")).sort()) {
     const sql = readFileSync(path.join(dir, f), "utf8");
     if (!/insert\s+into\s+painel\.connections/i.test(sql)) continue;
-    // uma tupla por linha: ('slug', 'tipo', ...); o texto das notas pode ter ';', por isso não corto por ponto e vírgula
-    for (const m of sql.matchAll(/^\s*(?:values\s*)?\(\s*'([a-z0-9-]+)'\s*,\s*'[a-z_]+'\s*,/gim)) slugs.add(m[1]!);
+    // só o trecho de cada `insert into painel.connections` (até o `;` que fecha a linha): outras tabelas da mesma migration
+    // (ex.: o catálogo de contas) também têm tuplas ('slug', 'tipo', ...) e não são conexões.
+    // uma tupla por linha: ('slug', 'tipo', ...); o texto das notas pode ter ';', por isso o fim é o `;` no fim da linha
+    for (const ins of sql.matchAll(/insert\s+into\s+painel\.connections[\s\S]*?;[ 	]*$/gim))
+      for (const m of ins[0].matchAll(/^\s*(?:values\s*)?\(\s*'([a-z0-9-]+)'\s*,\s*'[a-z_]+'\s*,/gim)) slugs.add(m[1]!);
   }
   return [...slugs];
 }

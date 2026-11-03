@@ -46,6 +46,7 @@ Regra de fluxo (Gabriel): rotina, Spider, Edwin e bot vão à **fila da VPS** (`
 3. **Checar se está de pé:** tela **Conexões** (`/conexoes`, botão de checagem) = `POST /v1/painel/connections/{slug}/check`; estados `ok`, `degraded`, `down`, `unknown`. Histórico: `painel.saude_checks`; o Spider faz sondas de 60 s.
 4. **Reconectar:** o que cada seção abaixo diz em "Se cair". Chave nova vai pelo Grok Machine para todos os bots; nunca no Git.
 5. **Nenhuma compra de API, crédito ou plano** (regra do Gabriel); só configurar e explicar.
+6. **Conta nova (API, Worker de navegador, VM, assinatura):** seção **Contas** (`/contas`, só sócios): assistente "Adicionar conta"; o Gabriel cola a credencial no formulário (vai ao cofre `painel.acessos`) e o **Atlas** testa, registra em `painel.ai_accounts`, liga a conexão e `contas_ativas` e audita (`adicionar_conta` / `testar_conta`, `services/agente/src/atlas/contas.ts`). Catálogo: `painel.contas_catalogo`. Nunca digite a senha de ninguém; quem cola é o Gabriel.
 
 ## 3. Conexões da tabela `painel.connections` (tela Conexões)
 Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O que é** · **Falar** · **Env** (nomes) · **Cofre** · **Checar** · **Quem usa** · **Se cair**.
@@ -76,6 +77,15 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Checar:** conexão `anthropic-vega`; tela Custos (`painel.llm_usage`).
 - **Quem usa:** Vega, Edwin (leituras), Spider (revisão diária em `spider_execucoes`); **agentes gerenciados da Claude Platform** no chat (seletor "Quem responde": VEGA gerenciado `agent_015AKJPaYcXSVeANUCPDFxoC`, Edwin gerenciado `agent_019L6wSkvfvH79dvtJ2psdHL`, Distilla gerenciada (seção `distilla-gerenciada`); sessão por conversa com orçamento `AGENTE_GERENCIADO_TETO_USD`, código `services/agente/src/gerenciado/`).
 - **Se cair:** trocar `ANTHROPIC_API_KEY_VEGA` na VPS (`~/.sintetica/painel-prod.env`) e no segredo do Fly; reiniciar `painel-agente`.
+
+### claude-api-hermes
+- **O que é:** API do Claude, **conta da HermesAI** (muitos créditos), registrada em 03/11/2026 como vaga **aguardando a chave** na seção **Contas** (`/contas`, label `claude-api-hermes`, `painel.ai_accounts`). Nenhum agente roda nela ainda: os agentes novos são uma proposta (`docs/integracoes/agentes-por-conta-de-api.md`), a decisão é do Gabriel.
+- **Falar:** `https://api.anthropic.com/v1/models?limit=1` com `x-api-key` (a mesma prova que o Atlas e a checagem usam). Para pôr a chave: `/contas` → Adicionar conta → Claude API, nome `hermes` (ou o botão **Colar chave** no cartão da conta); ela vai ao cofre pela painel-api e **não** passa pelo Atlas, pelo Git nem pela conversa. O Atlas (`adicionar_conta` / `testar_conta`, MCP e `POST /rotinas/contas/adicionar`) lê o cofre, prova e registra.
+- **Env:** `ANTHROPIC_API_KEY_HERMES` (só o nome; o valor está no cofre e, depois da decisão dos agentes, nos segredos do Fly e da VPS). `llm_usage.conta = 'hermes'` nas chamadas cobradas nela.
+- **Cofre:** rótulo `claude-api-hermes` (serviço "Claude API (Anthropic)", conta HermesAI).
+- **Checar:** conexão `claude-api-hermes` (tela Conexões): a painel-api usa a variável do próprio nome e, na falta, a chave do cofre (nunca a `ANTHROPIC_API_KEY` de outra conta); `unknown` enquanto não há chave. Seção **Contas** também mostra o teste do Atlas (botão Testar de novo).
+- **Quem usa:** ninguém hoje. Tela Créditos mostra o gasto como "Conta HermesAI" quando houver.
+- **Se cair:** chave recusada (401) deixa a conta em `pending_login`: gere outra no Console da HermesAI e cole de novo em `/contas`. Conta no limite vira `limit_reached`.
 
 ### atlas
 - **O que é:** conexão da tela Conexões para o Atlas (camada 1), o servidor MCP no Fly `sintetica-atlas`: é por ele que o VEGA, o Edwin, o Spider e a Distilla gerenciados leem o painel, o repositório e a fila da VPS. Detalhe do serviço na seção `atlas-mcp` (§4). Desde 03/11/2026.
