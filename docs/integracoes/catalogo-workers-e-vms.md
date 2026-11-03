@@ -100,8 +100,8 @@ Pedido do Gabriel: trocar de conta entre as máquinas (Grok, VPS, navegadores do
 |---|---|---|
 | **1** | `gabrielsilva@sinteticasolutions.com.br` | Google da Sintetica (cofre `google-sintetica`) |
 | **2** | `silva.gab.music539@gmail.com` (Google pessoal) | cofre `google-pessoal`; DeepSeek e ChatGPT principais |
-| **3** | `gabriel@hermesia.ia.br` | login da `claude-max-2` (caixa redirecionada para o Gmail da Sintetica) |
-| **4 (reserva)** | `gabriel2@hermesia.ia.br` | endereço da conta do usuário desta sessão; **não sei se tem caixa e login** nos serviços |
+| **3** | `gabriel@hermesia.ia.br` | login da `claude-max-2`; redireciona para a caixa do Gmail da Sintetica |
+| **4 (reserva)** | `gabriel2@hermesia.ia.br` | segundo endereço da Hermes; o Gabriel disse em 03/11 que os dois redirecionam para `gabrielsilva@sinteticasolutions.com.br`, então as confirmações chegam lá |
 
 Exceções já gravadas no painel (`metadata.email_planejado` de cada vaga; não é `login_email`, que só se preenche após o cadastro): serviços em que o e-mail pessoal já é a conta 1 (DeepSeek, ChatGPT, Grok, Cursor, Gemini) começam a vaga pela Sintetica (`deepseek-2`, `gpt-free-2`, `grok-2`...); `claude-web-1` = Sintetica e `claude-web-2` = pessoal (o hermesia já é da `claude-max-2`); `codespaces-2` fica sem e-mail planejado, porque o GitHub exige outra pessoa real. **Conferir antes de cadastrar se o e-mail já tem conta naquele serviço** (não verifiquei nenhum).
 
