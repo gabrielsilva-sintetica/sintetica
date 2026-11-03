@@ -68,6 +68,10 @@ export const VPS: ToolDef[] = [
       return { data: { pedido: r.id, estado: r.estado, onde: "tela /vps do painel" }, origem: `pedir_a_vps:${x.agente}`, resumo: `pedido ${r.id.slice(0, 8)} na fila da VPS (${x.agente})` };
     },
   },
+];
+
+/** Ler um pedido da fila (02/11): no fim do catálogo, para não mexer na ordem das ferramentas anteriores. */
+export const VER_PEDIDO_NA_VPS: ToolDef[] = [
   {
     name: "ver_pedido_na_vps",
     class: "read",

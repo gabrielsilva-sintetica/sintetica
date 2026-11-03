@@ -15,7 +15,7 @@ import { TERMINAL } from "./terminal.ts";
 import { DISTILLA, DISTILLA_V3 } from "./distilla.ts";
 import { MEMORIA } from "./memoria.ts";
 import { EDWIN } from "./edwin.ts";
-import { VPS } from "./vps.ts";
+import { VER_PEDIDO_NA_VPS, VPS } from "./vps.ts";
 import { PROPOSTAS } from "./propostas.ts";
 import { CURSOR_CLOUD } from "./cursor.ts";
 import { INDICE } from "./indice.ts";
@@ -686,6 +686,8 @@ export const CATALOGO: readonly ToolDef[] = [
   ...CURSOR_CLOUD,
   // Índice leve dos repositórios (31/10): achar o lugar por SQL antes de mandar ler
   ...INDICE,
+  // ler o pedido da fila da VPS e esperar o fim (o Atlas e o Vega, depois de pedir_a_vps)
+  ...VER_PEDIDO_NA_VPS,
 ];
 
 const POR_NOME = new Map(CATALOGO.map((t) => [t.name, t]));
