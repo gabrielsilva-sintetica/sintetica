@@ -36,6 +36,7 @@
     "metodos-pecas-e-visualizacoes.md": "docs/integracoes/metodos-pecas-e-visualizacoes.md",
     "videos-gratis-e-wan.md": "docs/integracoes/videos-gratis-e-wan.md",
     "WAN.md": "agentes/colab/receitas/WAN.md",
+    "VIDEOS_ABERTOS.md": "agentes/colab/receitas/VIDEOS_ABERTOS.md",
     "MODELOS_DE_PROMPT.md": "agentes/distilla/toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md",
     "colab.md": "docs/integracoes/colab.md"
   },
