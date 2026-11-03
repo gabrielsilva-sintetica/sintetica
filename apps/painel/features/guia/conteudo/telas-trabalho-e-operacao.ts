@@ -121,6 +121,19 @@ export const TELAS_TRABALHO_E_OPERACAO: TelaDoGuia[] = [
     fonte: 'apps/painel/features/creditos/Creditos.tsx',
   },
   {
+    id: 'contas',
+    resumo: 'Todas as contas dos agentes por tipo e o assistente que adiciona uma conta pelo Atlas.',
+    serve: 'Ver de uma vez as contas de API, Workers de navegador, VMs e assinaturas (estado, quem usa, crédito) e adicionar uma nova sem procurar onde cada coisa se grava. Só para os sócios com acesso (Gabriel e Fernando).',
+    mostra: ['Contas por tipo com estado, quem usa cada uma (agente e máquina), gasto e saldo estimado, vagas aguardando login ou chave, e a área "Agentes por conta" (hoje e a proposta para a HermesAI).'],
+    faz: ['Adicionar conta em passos: escolhe o serviço, cola a chave ou a senha e o Atlas guarda no cofre, testa de verdade, registra e mostra o resultado; testar de novo uma conta; colar a chave de uma vaga; confirmar o login de uma vaga.'],
+    passos: [
+      { titulo: 'Cole só no formulário', texto: 'A credencial vai ao cofre do painel e nunca ao Git nem à conversa; o campo se limpa ao enviar.' },
+      { titulo: 'O Atlas faz o resto', texto: 'Lê a credencial do cofre, prova a conta com uma chamada real e barata, liga a conexão e a conta ativa e audita.' },
+      { titulo: 'Vagas pendentes', texto: 'Conta sem chave válida ou sem login confirmado fica aguardando e aparece no topo.' },
+    ],
+    fonte: 'apps/painel/features/contas/Contas.tsx',
+  },
+  {
     id: 'vps',
     resumo: 'A fila de pedidos para o Claude Code da VPS.',
     serve: 'Ver o que está esperando, rodando e pronto na VPS e quanto da assinatura foi usado.',

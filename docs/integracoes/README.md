@@ -52,6 +52,7 @@
 | Oficina GPT: ChatGPT web num Chrome persistente da VPS (documento, edição, código simples, imagem na resolução original), agente `gpt` da fila da VPS | `oficina-gpt.md` | GPT |
 | O Distilla, subagente de front-end do Vega (repositório fundido em `agentes/distilla`, agente, evento `subagent`, cartão no chat, kits) | `distilla.md` | D3 |
 | Guia da ligação real entre interface, BFF, agente e API (SSE no BFF, formato do chat, fim dos dados falsos) | `GUIA_INTEGRACAO_FRONT_BACK_REAL.md` | Antigravity, para a B9 |
+| Agentes por conta de API: a tabela de hoje (quem roda em qual conta, modelo, custo) e a PROPOSTA de agentes novos para a conta da HermesAI; seção Contas (`/contas`) e o Atlas que adiciona conta | `agentes-por-conta-de-api.md` | Contas |
 
 Ainda por escrever: Fly e Vercel (C1).
 

@@ -60,6 +60,8 @@ const rotinas: OpcoesDasRotinas = {
   log,
 };
 iniciarRotinas(rotinas);
+// Adicionar conta (seção Contas do painel): o executor é código do Atlas; lê o segredo do cofre e, na falta, do ambiente deste processo.
+const contas = { banco: rotinas.banco, env: process.env };
 
 const porta = Number(process.env["PORT"] ?? 8080);
 const servidor = http.createServer((req, res) => {
@@ -69,11 +71,11 @@ const servidor = http.createServer((req, res) => {
     return void res.end(JSON.stringify({ ok: true, servico: "atlas", modelo: "claude-haiku-5-5", esforco: "high" }));
   }
   if (url.pathname.startsWith("/rotinas/")) {
-    atenderRotinas({ ...rotinas, token }, req, res).catch(() => res.end());
+    atenderRotinas({ ...rotinas, token, contas: { env: process.env } }, req, res).catch(() => res.end());
     return;
   }
   if (url.pathname === "/mcp") {
-    atenderMcp({ dep, abrir, token, log }, req, res).catch((e: unknown) => {
+    atenderMcp({ dep, abrir, token, log, contas }, req, res).catch((e: unknown) => {
       log.error("mcp_falhou", { motivo: e instanceof Error ? e.message.slice(0, 200) : "desconhecido" });
       if (!res.headersSent) res.writeHead(500);
       res.end();

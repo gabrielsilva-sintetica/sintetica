@@ -21,6 +21,8 @@ import {
   haQuanto,
   type AgenteDaFrota,
 } from './frota-api';
+import { NOME_DA_FONTE } from '../../spider/aranhas/ligacoes';
+import type { SeloVivo } from '../../spider/aranhas/reorganizado';
 import estilos from './galaxia.module.css';
 
 export interface PosicaoCartao {
@@ -58,6 +60,7 @@ export function CartaoFlutuante({
   dicaDoRadio,
   porque,
   hrefDoSpider,
+  vivo,
   aoEntrar,
   aoSair,
 }: {
@@ -75,6 +78,8 @@ export function CartaoFlutuante({
   porque?: string | null;
   /** "Ver no mapa do Spider": a rota `/spider?foco=<slug>` (o mapa do Spider faz o link de volta para a galáxia) */
   hrefDoSpider?: string | null;
+  /** estado vivo do que foi reorganizado (agente gerenciado, Atlas, conta do Grok): rótulo, porquê, último log e conexão */
+  vivo?: SeloVivo | null;
   /** o mouse entrou ou saiu do cartão (ele espera um instante para dar tempo de chegar ao link) */
   aoEntrar?: () => void;
   aoSair?: () => void;
@@ -117,7 +122,7 @@ export function CartaoFlutuante({
     <div
       ref={cardRef}
       className={`${estilos.cartaoFlutuante} ${fixo ? estilos.cartaoFixo : ''}`}
-      data-interativo={hrefDoSpider ? true : undefined}
+      data-interativo={hrefDoSpider || vivo?.conexao ? true : undefined}
       onMouseEnter={aoEntrar}
       onMouseLeave={aoSair}
       style={{ left: `${coords.left}px`, top: `${coords.top}px` }}
@@ -165,6 +170,29 @@ export function CartaoFlutuante({
             <Radio size={11} aria-hidden="true" />
             {dicaDoRadio}
           </p>
+        ) : null}
+        {vivo ? (
+          <div className={estilos.cartaoVivo} data-estado={vivo.estado} data-testid="cartao-vivo">
+            <p className={estilos.cartaoPorque}>
+              <strong>{vivo.rotulo}</strong>
+              {vivo.porque}
+            </p>
+            {vivo.linhas.map(([r, v]) => (
+              <div key={r} className={estilos.cartaoLinha}>
+                <span className={estilos.cartaoRotulo}>{r}</span>
+                <span className={estilos.cartaoValor}>{v}</span>
+              </div>
+            ))}
+            {vivo.ultimo ? (
+              <div className={estilos.cartaoLinha}>
+                <span className={estilos.cartaoRotulo}>Último log</span>
+                <span className={estilos.cartaoValor}>
+                  {vivo.ultimo.em ? `${haQuanto(vivo.ultimo.em)} · ` : ''}
+                  {NOME_DA_FONTE[vivo.ultimo.fonte]}: {vivo.ultimo.texto}
+                </span>
+              </div>
+            ) : null}
+          </div>
         ) : null}
         {porque ? (
           <p className={estilos.cartaoPorque}>
@@ -214,6 +242,11 @@ export function CartaoFlutuante({
               <Waypoints size={12} aria-hidden="true" /> Ver no mapa do Spider
             </Link>
           ) : null}
+          {vivo?.conexao ? (
+            <Link href={vivo.conexao.href} className={estilos.verNoSpider}>
+              {vivo.conexao.rotulo}
+            </Link>
+          ) : null}
           <button type="button" className={estilos.cartaoFechar} onClick={aoFechar} aria-label="Fechar">
             ×
           </button>
@@ -224,6 +257,11 @@ export function CartaoFlutuante({
           {hrefDoSpider ? (
             <Link href={hrefDoSpider} className={estilos.verNoSpider}>
               <Waypoints size={12} aria-hidden="true" /> Ver no mapa do Spider
+            </Link>
+          ) : null}
+          {vivo?.conexao ? (
+            <Link href={vivo.conexao.href} className={estilos.verNoSpider}>
+              {vivo.conexao.rotulo}
             </Link>
           ) : null}
         </footer>

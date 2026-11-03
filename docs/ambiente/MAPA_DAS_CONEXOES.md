@@ -46,6 +46,7 @@ Regra de fluxo (Gabriel): rotina, Spider, Edwin e bot vão à **fila da VPS** (`
 3. **Checar se está de pé:** tela **Conexões** (`/conexoes`, botão de checagem) = `POST /v1/painel/connections/{slug}/check`; estados `ok`, `degraded`, `down`, `unknown`. Histórico: `painel.saude_checks`; o Spider faz sondas de 60 s.
 4. **Reconectar:** o que cada seção abaixo diz em "Se cair". Chave nova vai pelo Grok Machine para todos os bots; nunca no Git.
 5. **Nenhuma compra de API, crédito ou plano** (regra do Gabriel); só configurar e explicar.
+6. **Conta nova:** `/contas` (só sócios), assistente "Adicionar conta": o Gabriel cola a credencial (vai ao cofre) e o **Atlas** testa, registra e audita (`adicionar_conta`/`testar_conta`, `services/agente/src/atlas/contas.ts`). Quem cola é o Gabriel.
 
 ## 3. Conexões da tabela `painel.connections` (tela Conexões)
 Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O que é** · **Falar** · **Env** (nomes) · **Cofre** · **Checar** · **Quem usa** · **Se cair**.
@@ -76,6 +77,15 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Checar:** conexão `anthropic-vega`; tela Custos (`painel.llm_usage`).
 - **Quem usa:** Vega, Edwin (leituras), Spider (revisão diária em `spider_execucoes`); **agentes gerenciados da Claude Platform** no chat (seletor "Quem responde": VEGA gerenciado `agent_015AKJPaYcXSVeANUCPDFxoC`, Edwin gerenciado `agent_019L6wSkvfvH79dvtJ2psdHL`, Distilla gerenciada (seção `distilla-gerenciada`); sessão por conversa com orçamento `AGENTE_GERENCIADO_TETO_USD`, código `services/agente/src/gerenciado/`).
 - **Se cair:** trocar `ANTHROPIC_API_KEY_VEGA` na VPS (`~/.sintetica/painel-prod.env`) e no segredo do Fly; reiniciar `painel-agente`.
+
+### claude-api-hermes
+- **O que é:** API do Claude da **HermesAI** (muitos créditos), vaga **aguardando a chave** na seção **Contas** (`/contas`, label `claude-api-hermes`). Nenhum agente roda nela; agentes novos são proposta em `docs/integracoes/agentes-por-conta-de-api.md` (decisão do Gabriel).
+- **Falar:** `GET https://api.anthropic.com/v1/models?limit=1` com `x-api-key`. A chave entra por `/contas` (Adicionar conta → Claude API, nome `hermes`, ou **Colar chave**): vai ao cofre pela painel-api, nunca ao Atlas, ao Git ou à conversa; o Atlas (`adicionar_conta`/`testar_conta`) lê o cofre, prova e registra.
+- **Env:** `ANTHROPIC_API_KEY_HERMES` (só o nome; `llm_usage.conta = 'hermes'`).
+- **Cofre:** rótulo `claude-api-hermes`.
+- **Checar:** conexão `claude-api-hermes` (usa a variável própria e, na falta, o cofre; nunca a `ANTHROPIC_API_KEY` de outra conta); botão Testar de novo em Contas.
+- **Quem usa:** ninguém hoje.
+- **Se cair:** 401 = `pending_login`: gere outra chave no Console da HermesAI e cole em `/contas`.
 
 ### atlas
 - **O que é:** conexão da tela Conexões para o Atlas (camada 1), o servidor MCP no Fly `sintetica-atlas`: é por ele que o VEGA, o Edwin, o Spider e a Distilla gerenciados leem o painel, o repositório e a fila da VPS. Detalhe do serviço na seção `atlas-mcp` (§4). Desde 03/11/2026.
@@ -211,6 +221,7 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Env:** no Fly: `ATLAS_MCP_TOKEN`, `ANTHROPIC_API_KEY_VEGA`, `ANTHROPIC_API_KEY` (Distilla), `PAINEL_API_URL` (`https://srv2113244.hstgr.cloud`, painel-api da VPS), `PAINEL_INTERNAL_KEY`, `PAINEL_DATABASE_URL` (pooler; `psql` do terminal), `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `GEMINI_API_KEY`, `CURSOR_API_KEY_SINTETICA`, `CURSOR_API_KEY`, `GITHUB_READ_TOKEN`; `[env]` em `infra/atlas/fly.toml`. Na VPS: `ATLAS_MCP_URL`, `ATLAS_MCP_TOKEN` em `~/.sintetica/painel-prod.env`.
 - **Cofre:** `atlas-mcp` (`painel.acessos`); na Claude Platform, cofre `atlas-mcp` (`vlt_011Cgf5wDQq1LgvMZ1Gc8zhh`, credencial `static_bearer` ligada à URL).
 - **Checar:** `curl https://sintetica-atlas.fly.dev/healthz`; `flyctl logs -a sintetica-atlas` (linha `pedir_ao_atlas` com custo e passos de cada pedido).
+- **Retorno do grupo antigo (05/11):** a rotina de 5 min do Atlas (`retorno-do-grupo.ts`) atualiza os bots da conta que renovou (grok-1) com o programa e o fluxo novos, pede os webhooks ao Grok Machine e grava notificação URGENTE (`/notificacoes`) se sobrar passo manual; ensaio sem enviar: `POST /rotinas/retorno?seco=1&forcar=1&conta=grok-1` (bearer do MCP). Contrato: `docs/integracoes/registro-de-tarefas-e-troca-de-contas.md` §4.
 - **Se cair:** `flyctl status|machine start -a sintetica-atlas`; 401 = bearer diferente entre Fly e cofre da plataforma (trocar nos dois e em `painel.acessos`); erro ao abrir a conversa = conferir `A2A_SUPABASE_*`.
 
 ### distilla-gerenciada

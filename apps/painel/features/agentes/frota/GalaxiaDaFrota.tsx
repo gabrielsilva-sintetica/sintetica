@@ -36,6 +36,7 @@ import {
   cartaoDoPlaneta,
   cartaoDoServico,
   cartaoDoSol,
+  paraSelo,
   NOME_DO_TIPO_DO_PROJETO,
   type ConteudoDoCartao,
 } from './CartaoDoCorpo';
@@ -69,6 +70,8 @@ import { EstacaoDoSpider, FiosDaTeia, type AlvoDoFio } from '../../../components
 import { JanelaDaTeia } from '../../../components/spider/JanelaDaTeia';
 import { useSpiderTeia } from '../../../components/spider/useSpiderTeia';
 import { useCasosDoSpider } from '../../spider/aranhas/useCasosDoSpider';
+import { useBaseDasLigacoes } from '../../spider/aranhas/useBaseDasLigacoes';
+import { seloVivoDoAgente } from '../../spider/aranhas/reorganizado';
 import { tripulacao, type AranhaDoCaso } from '../../spider/aranhas/casos';
 import { AranhasDaGalaxia, cartaoDaEstacaoDoSpider, TAMANHO_DA_ARANHA, type DestinoDaAranha } from './AranhasDaGalaxia';
 import { viajar } from '../../../lib/viagem';
@@ -1112,14 +1115,21 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     if (s.sede) pendura(s.sede.luas, s.sede, null);
     return m;
   }, [s]);
+  // a base das ligações: toda aranha desenhada tem log e conexão reais (o mesmo critério do mapa e do Universo)
+  const projetosDaGalaxia = useMemo(() => s.planetas.map((p) => p.chave), [s.planetas]);
+  const baseDasAranhas = useBaseDasLigacoes({ teia: teiaDoSpider, projetos: projetosDaGalaxia });
   const tripulacaoDoSpider = useMemo(
     () =>
-      tripulacao(casosDoSpider, {
-        agentes: new Set([...corpoDoAgenteNaGalaxia.keys()]),
-        projetos: new Set(s.planetas.map((p) => p.chave)),
-        servicos: new Set(SERVICOS.map((sv) => sv.id)),
-      }),
-    [casosDoSpider, corpoDoAgenteNaGalaxia, s.planetas],
+      tripulacao(
+        casosDoSpider,
+        {
+          agentes: new Set([...corpoDoAgenteNaGalaxia.keys()]),
+          projetos: new Set(s.planetas.map((p) => p.chave)),
+          servicos: new Set(SERVICOS.map((sv) => sv.id)),
+        },
+        baseDasAranhas,
+      ),
+    [casosDoSpider, corpoDoAgenteNaGalaxia, s.planetas, baseDasAranhas],
   );
   // a borda que se vê: a arte de cada corpo ocupa ~80% da caixa dela (o resto é halo e folga); a aranha pousa nessa borda
   const BORDA_DA_PECA = 0.8;
@@ -1864,7 +1874,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
       const e = s.estacoes.find((x) => x.id === depois('vega:'));
       return e ? cartaoDaEstacaoDoVega(e, (c) => planetaPorChave.get(c)?.nome ?? c) : null;
     }
-    if (k === 'sol') return cartaoDoSol(frota.agentes);
+    if (k === 'sol') return cartaoDoSol(frota.agentes, baseDasAranhas);
     if (k.startsWith('acao:')) {
       const ac = acoes.get(depois('acao:'));
       if (!ac) return null;
@@ -1875,14 +1885,14 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
     }
     if (k.startsWith('especialista:')) {
       const e = (s.especialistas ?? []).find((x) => x.slug === depois('especialista:'));
-      return e ? cartaoDoEspecialista(e) : null;
+      return e ? cartaoDoEspecialista(e, baseDasAranhas) : null;
     }
     if (k.startsWith('servico:')) {
       const sv = SERVICOS.find((x) => x.id === depois('servico:'));
       return sv ? cartaoDoServico(sv, conexoes?.get(sv.conexao)) : null;
     }
     return null;
-  }, [corpoSob, planetaPorChave, frota, frotaDaGalaxia, acoes, s, conexoes]);
+  }, [corpoSob, planetaPorChave, frota, frotaDaGalaxia, acoes, s, conexoes, baseDasAranhas]);
 
   // Toque: o primeiro toque num corpo mostra quem é; o segundo (no mesmo) abre a conversa
   const aoEscolher = useCallback(
@@ -2466,6 +2476,7 @@ export const GalaxiaDaFrota = forwardRef<AmbienteHandle, { frota: Frota }>(funct
             aoConversar={cartaoAtivo.fixo ? () => abrirConversaCom(cartaoAtivo.a, frota) : undefined}
             aoFechar={cartaoAtivo.fixo ? () => setCartaoAtivo(null) : undefined}
             porque={porqueDoAgente.get(cartaoAtivo.a.slug) ?? null}
+            vivo={seloVivoDoAgente(paraSelo(cartaoAtivo.a), baseDasAranhas)}
             radio={radio && radio.t.slug === cartaoAtivo.a.slug ? radio : null}
             dicaDoRadio={zoomRel < ZOOM_DO_RADIO ? `Chegue a ${ZOOM_DO_RADIO}x de zoom para ouvir o rádio dele` : null}
             hrefDoSpider={hrefDoSpider}

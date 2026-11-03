@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom';
 import { NivelDeDetalheContexto, PecaNoSvg } from '../../../components/pecas/PecaVisual';
 import type { IdDaPeca } from '../../../components/pecas/catalogo';
 import { casosRenovados, MODULOS, VERBO_DA_ACAO, type AcaoDaAranha, type AranhaDoCaso, type ModuloDoSpider, type Tripulacao } from '../../spider/aranhas/casos';
+import { NOME_DA_FONTE } from '../../spider/aranhas/ligacoes';
 import { ordemDaRonda, passoDaRonda, type PontoDaRonda } from '../../spider/aranhas/ronda';
 import { gestoNoCorpo, type GestoNoCorpo } from '../../spider/aranhas/gestos';
 import { DESENHO_DO_MODULO, type DesenhoDaAranha } from '../../spider/aranhas/desenho';
@@ -36,7 +37,10 @@ export function cartaoDaAranha(a: AranhaDoCaso, onde: string, fase: 'descendo' |
     ['Caso', a.check],
     ['Gravidade', `${NOME_DA_GRAVIDADE[a.gravidade] ?? a.gravidade} · visto ${a.repeticoes}×`],
     ['Programa', quem.faz],
+    ['Conexão', `${a.ligacao.conexao.rotulo}${a.ligacao.conexao.estado ? ` (${a.ligacao.conexao.estado})` : ''} · ${a.ligacao.conexao.porque}`],
+    ['Próximo passo', a.ligacao.proximo],
   ];
+  const log = a.ligacao.logs[0];
   return {
     chave: `aranha:${a.id}`,
     icone: <SpiderIcone tamanho={16} />,
@@ -44,10 +48,10 @@ export function cartaoDaAranha(a: AranhaDoCaso, onde: string, fase: 'descendo' |
     subtitulo: `Especialista · ${a.acao === 'soldar' ? 'conserto' : a.acao === 'capturar' ? 'erro preso' : a.acao === 'tecer' ? 'registro' : 'auditoria'}`,
     estado: fase === 'subindo' ? { rotulo: 'caso fechado, voltando', status: 'idle' } : { rotulo: fase === 'descendo' ? 'descendo pelo fio' : VERBO_DA_ACAO[a.acao], status: a.gravidade === 'alerta' ? 'error' : 'busy' },
     agora: fase === 'subindo' ? null : [a.detalhe || `${VERBO_DA_ACAO[a.acao]} ${onde}`],
-    ultimo: a.ultimaVez ? { texto: `varredura viu o caso (${a.repeticoes}×)`, quando: a.ultimaVez } : null,
-    porque: a.porque,
+    ultimo: { texto: `${NOME_DA_FONTE[log.fonte]}: ${log.texto}`, quando: log.em },
+    porque: `${a.ligacao.oQueE} ${a.porque}`,
     linhas,
-    dica: 'Clique: abre a aranha no mapa do Spider',
+    dica: `Clique: abre a aranha no mapa do Spider (link para ${a.ligacao.conexao.rotulo})`,
   };
 }
 
@@ -601,7 +605,9 @@ export function AranhasDaGalaxia({
   }, [fora, agora]);
   const leques = useMemo(() => lequesNoCorpo(lista.map((e) => ({ id: e.a.id, d: e.d }))), [lista]);
 
-  const rondaViva = rondaEm !== null && agora - rondaEm < RONDA_VALE_MS && !trip.fora.some((a) => a.modulo === 'ronda');
+  // a Ronda só é desenhada com a ligação real dela (a última ronda da VPS e o agente spider-vps)
+  const ligacaoDaRonda = trip.programas.ronda;
+  const rondaViva = !!ligacaoDaRonda && rondaEm !== null && agora - rondaEm < RONDA_VALE_MS && !trip.fora.some((a) => a.modulo === 'ronda');
   const ordem = useMemo(() => ordemDaRonda(corposDaRonda, estacao), [corposDaRonda, estacao]);
 
   const tamanhoNaTela = TAMANHO_DA_ARANHA * px;
@@ -716,7 +722,7 @@ export function AranhasDaGalaxia({
   // a Ronda: volta de varredura pelos corpos, no ritmo da última ronda real
   let ronda: React.ReactNode = null;
   const passo = rondaViva ? passoDaRonda(ordem, rondaEm, agora) : null;
-  if (passo) {
+  if (passo && ligacaoDaRonda) {
     const b = centro;
     // anda nos primeiros 35% do trecho e inspeciona o corpo no resto
     const k = suave(Math.min(1, passo.k / 0.35));
@@ -746,9 +752,13 @@ export function AranhasDaGalaxia({
           subtitulo: 'Especialista · volta de varredura',
           estado: { rotulo: inspecionando ? 'inspecionando' : 'andando para o próximo corpo', status: 'busy' },
           agora: [`Varrendo ${passo.para.id}`],
-          ultimo: rondaEm !== null ? { texto: 'ronda real da VPS', quando: new Date(rondaEm).toISOString() } : null,
+          ultimo: { texto: ligacaoDaRonda.logs[0].texto, quando: ligacaoDaRonda.logs[0].em },
           porque: 'A ronda da VPS roda a cada 5 min; a volta passa por todos os corpos em ordem horária em volta da estação, no ritmo da última ronda real.',
-          linhas: [['Volta', `${passo.volta + 1}ª desde a última ronda`]],
+          linhas: [
+            ['Volta', `${passo.volta + 1}ª desde a última ronda`],
+            ['Conexão', `${ligacaoDaRonda.conexao.rotulo}${ligacaoDaRonda.conexao.estado ? ` (${ligacaoDaRonda.conexao.estado})` : ''} · ${ligacaoDaRonda.conexao.porque}`],
+            ['Próximo passo', ligacaoDaRonda.proximo],
+          ],
           dica: 'Clique: abre o Spider no mapa',
         })}
       >
@@ -781,9 +791,14 @@ export function AranhasDaGalaxia({
                 subtitulo: 'Especialista · em casa',
                 estado: { rotulo: 'tecendo na estação', status: 'idle' },
                 agora: null,
-                ultimo: null,
+                ultimo: trip.programas[m] ? { texto: trip.programas[m]!.logs[0].texto, quando: trip.programas[m]!.logs[0].em } : null,
                 porque: `Nenhum caso aberto deste programa: fica no braço dele na estação. ${MODULOS.find((x) => x.id === m)!.faz}.`,
-                linhas: [],
+                linhas: trip.programas[m]
+                  ? [
+                      ['Conexão', `${trip.programas[m]!.conexao.rotulo}${trip.programas[m]!.conexao.estado ? ` (${trip.programas[m]!.conexao.estado})` : ''} · ${trip.programas[m]!.conexao.porque}`],
+                      ['Próximo passo', trip.programas[m]!.proximo],
+                    ]
+                  : [],
               })}
             >
               <Aranha x={b.x} y={b.y} ang={b.ang} tamanho={TAMANHO_DA_ARANHA * 0.8} pose="tecendo-em-casa" modulo={m} comPeca={comPeca} />

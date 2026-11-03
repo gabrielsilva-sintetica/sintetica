@@ -237,6 +237,8 @@ Distilla edita em `/workspace/sintetica` → commit (autor `gabrielsilva-sinteti
 | Chat de produção, Distilla gerenciada | "primeira linha do CLAUDE.md e último commit": certo (`49c5e8c`), 2 passos | US$0,023 (linhas `distilla-gerenciada` e `:tempo`) |
 | Chat de produção, VEGA gerenciado → Distilla | "quantos itens tem o tópico A Distilla": 5 itens com os títulos certos | US$0,04; o fio da Distilla caiu todo em `vega-gerenciado:ajuste` (US$0,037) |
 | Depois do conserto do custo por fio | "tópico depois de A Distilla": "O Edwin", certo | VEGA US$0,001 + tempo US$0,0006 + linha própria `distilla-gerenciada` US$0,030, sem ajuste |
+| R skill de Workers nova (Mochi 1, HunyuanVideo 1.5, LTX 2.5), sem versão nova do agente (skills em `latest`) | pergunta de escolha de vídeo: Wan i2v para loop de peça parada (233 s), LTX 2.5 para câmera (660 a 727 s, não segura câmera travada), Mochi para atmosfera (1.310 s, 256 tokens), tirado da §4 da `metodo-dos-workers`; 20 s | 5 centavos (Sonnet US$0,049 pelos tokens) |
+| S skill com a direção do Gabriel (main `cf49ad7b`) | ativo preservado → Hunyuan imagem (1,7%); foto realista comum → LTX 2.5; Mochi não economiza CU (0,55 contra 0,16 do Wan, custo segue o tempo, ~1,5 CU/h); texto não reproduz ativo, use imagem de partida; 23 s | 5 centavos (Sonnet US$0,049) |
 
 Achado: o fio de um agente do time não manda `span.model_request_end` ao fluxo principal da sessão (o script só viu os tokens do VEGA). O painel agora lê o custo de tabela de cada fio no fim do turno (`sessions.threads.list`) e grava a linha do agente com o modelo dele (vale para Distilla, Spider e Edwin no time).
 
@@ -245,7 +247,7 @@ Achado: o fio de um agente do time não manda `span.model_request_end` ao fluxo 
 - `--build` (next build) no `conferir-e-publicar.sh`: não rodado (a mudança do teste era só texto).
 - Modos `plano` e `polimento` (5 rodadas) e conversa longa: não testados; só `ajuste` e leitura.
 - Os 5–6 "alvos pequenos" da conferência do `/guia`: medidos, não olhados.
-- Mochi 1, HunyuanVideo 1.5 e LTX 2.5: aguardando a sessão videos-abertos-colab; entram numa versão nova da skill `metodo-dos-workers` (`node setup-distilla.mjs --atualizar`).
+- Mochi 1, HunyuanVideo 1.5 e LTX 2.5 entraram na §4 da skill `metodo-dos-workers` com a direção do Gabriel, o custo em CU e a lição de prompt, e os arquivos `VIDEOS_ABERTOS.md` e `videos-abertos-conclusoes-para-prompt-lens.md` dela (03/11, testes R e S). Não testado: um pedido de vídeo a esses modelos pela Distilla (roda no Colab, fila de uma T4).
 - O cabeçalho da resposta no chat continua "VEGA · MANAGER" também quando quem responde é a Distilla gerenciada (o seletor mostra o nome certo).
 
 ## Skills sempre em dia (03/11/2026)

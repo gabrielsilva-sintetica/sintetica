@@ -13,6 +13,8 @@ import { NOME_DO_TIPO, haQuanto, type AgenteDaFrota, type SecaoDoProjeto } from 
 import { todosOsCorpos, type Especialista, type EstacaoDoVega, type Planeta, type SecaoNoPlaneta, type Sede, type Servico } from './galaxia';
 import type { EstadoDoServico } from './useConexoesDosServicos';
 import { trabalhandoAgora, type Passagem } from './rastros';
+import { linhasDaReorganizacao, seloVivoDoAgente, type AgenteDoSelo } from '../../spider/aranhas/reorganizado';
+import type { BaseDasLigacoes } from '../../spider/aranhas/ligacoes';
 import estilos from './galaxia.module.css';
 
 type Status = AgenteDaFrota['status'];
@@ -142,6 +144,7 @@ export function IconeDaSecao({ tipo, obra, tamanho = 16 }: { tipo: SecaoDoProjet
   }
 }
 
+export const paraSelo = (a: AgenteDaFrota): AgenteDoSelo => ({ slug: a.slug, nome: a.nome, tipo: a.tipo, status: a.status, onde: a.onde, conta: a.conta });
 export const dataBr = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : null);
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const oQueFaz = (a: AgenteDaFrota) => `${a.nome}: ${a.execucao?.resumo ?? (a.execucao ? NOME_DO_ESTADO_DA_EXECUCAO[a.execucao.estado] ?? a.execucao.estado : 'trabalhando')}`;
@@ -309,8 +312,10 @@ export const NOME_DO_TIPO_DO_PROJETO: Record<string, string> = {
   product: 'produto da Sintetica',
 };
 
-export function cartaoDoSol(agentes: AgenteDaFrota[]): ConteudoDoCartao {
+export function cartaoDoSol(agentes: AgenteDaFrota[], base?: BaseDasLigacoes): ConteudoDoCartao {
   const ativos = agentes.filter((a) => a.status === 'busy');
+  // o que foi reorganizado: Claude Platform, Atlas, contas do Grok, custo por conta e registro de tarefas (só dado real)
+  const reorg = base ? linhasDaReorganizacao(agentes.map(paraSelo), base) : null;
   return {
     chave: 'sol',
     icone: <IconeDaPeca id="sol" tamanho={16} />,
@@ -319,9 +324,11 @@ export function cartaoDoSol(agentes: AgenteDaFrota[]): ConteudoDoCartao {
     estado: ativos.length ? { rotulo: 'frota trabalhando', status: 'busy' } : { rotulo: 'no ar', status: 'online' },
     agora: agoraDosAgentes(agentes),
     ultimo: ultimoNoProjeto(agentes),
+    porque: reorg?.porque ?? null,
     linhas: [
       ['Frota', plural(agentes.length, 'agente', 'agentes')],
       ['Trabalhando', String(ativos.length)],
+      ...(reorg?.linhas ?? []),
     ],
     dica: 'Clique para conversar com o Vega',
   };
@@ -375,8 +382,10 @@ export function cartaoDaEstacaoDoVega(e: EstacaoDoVega, nomeDe: (chave: string) 
   };
 }
 
-export function cartaoDoEspecialista(e: Especialista): ConteudoDoCartao {
+export function cartaoDoEspecialista(e: Especialista, base?: BaseDasLigacoes): ConteudoDoCartao {
   const agentes = todosOsCorpos(e.luas).map((l) => l.a);
+  // a versão gerenciada dele (Claude Platform): estado vivo e último log reais
+  const gerenciados = base ? agentes.filter((a) => a.tipo === 'panel_agent').map((a) => ({ a, s: seloVivoDoAgente(paraSelo(a), base) })).filter((x) => x.s) : [];
   return {
     chave: `especialista:${e.slug}`,
     icone: <IconeDaPeca id="satelite" tamanho={16} />,
@@ -386,7 +395,7 @@ export function cartaoDoEspecialista(e: Especialista): ConteudoDoCartao {
     agora: agoraDosAgentes(agentes),
     ultimo: ultimoNoProjeto(agentes),
     porque: e.porque,
-    linhas: [['Agentes', plural(agentes.length, 'agente', 'agentes')]],
+    linhas: [['Agentes', plural(agentes.length, 'agente', 'agentes')], ...gerenciados.map(({ a, s }): [string, string] => [a.nome, `${s!.rotulo}${s!.ultimo ? ` · ${s!.ultimo.texto}` : ''}`])],
   };
 }
 

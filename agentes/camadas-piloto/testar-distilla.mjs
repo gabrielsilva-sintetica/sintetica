@@ -24,6 +24,8 @@ const SESSOES = {
   'O-distilla-push': { agente: 'distilla', turnos: ['Teste do push: crie o ramo distilla/teste-push a partir de origin/main, sem mudar nenhum arquivo do painel, faça um commit vazio (git commit --allow-empty -m "teste do push da Distilla gerenciada"), empurre o ramo e depois apague o ramo no remoto (git push origin --delete distilla/teste-push). Diga a saída de cada push.'] },
   'P-distilla-ajuste': { agente: 'distilla', turnos: [] },
   'Q-vega-delega': { agente: 'vega', turnos: [] },
+  'R-distilla-videos': { agente: 'distilla', turnos: ['Consulta rápida, sem editar nada e sem pedir nada ao Atlas: pela skill metodo-dos-workers, que modelo de vídeo você usaria (a) para loop de peça parada com imagem aprovada, (b) para cena com movimento de câmera, (c) para atmosfera curta de composição livre? Para cada um, o tempo medido e uma limitação, e diga de qual arquivo tirou.'] },
+  'S-distilla-direcao-videos': { agente: 'distilla', turnos: ['Consulta rápida, sem editar nada e sem pedir nada ao Atlas: pela skill metodo-dos-workers, (a) qual modelo de vídeo para um ativo predefinido que precisa ser muito preservado, só com flutuação? (b) qual para foto realista em aplicação comum, sem modelo caro? (c) o Mochi economiza unidades de computação? (d) posso descrever um ativo só por texto e esperar que saia reconhecível? Uma frase cada, com o número que a skill dá.'] },
 };
 
 async function turno(sessaoId, texto, registro, modeloDoFio) {

@@ -4,6 +4,7 @@ pub mod auth;
 pub mod central;
 pub mod chat;
 pub mod clientes;
+pub mod contas;
 pub mod edwin;
 pub mod frota;
 pub mod health;
@@ -64,6 +65,7 @@ pub fn criar_roteador(state: AppState) -> Router {
         .merge(frota::rotas())
         .merge(vps::rotas())
         .merge(creditos::rotas())
+        .merge(contas::rotas())
         .merge(metricas::rotas())
         .merge(central::rotas())
         .merge(radio::rotas())

@@ -3,6 +3,7 @@
 // Também atende `/rotinas/*` no servidor do Atlas (bearer do MCP) para ver o estado, rodar na hora e testar.
 import type http from "node:http";
 import type { Banco } from "./banco.ts";
+import { adicionarConta, PedidoDeConta, type DepsDeConta } from "./contas.ts";
 import { auditar, estadoDoRegistro, listarRegistros } from "./registro-de-tarefas.ts";
 import { verificarRetorno } from "./retorno-do-grupo.ts";
 import { verificarContas, type DepsDaTroca, type OpcoesDaTroca } from "./troca-de-contas.ts";
@@ -78,8 +79,8 @@ export function iniciarRotinas(o: OpcoesDasRotinas): () => void {
   return () => clearInterval(t);
 }
 
-/** `/rotinas/estado` (GET), `/rotinas/verificar`, `/rotinas/retorno` e `/rotinas/limpeza` (POST; `?forcar=1` ignora o horário ou a data; `retorno` aceita `?seco=1&conta=`). Devolve true se atendeu. */
-export async function atenderRotinas(o: OpcoesDasRotinas & { token: string }, req: http.IncomingMessage, res: http.ServerResponse): Promise<boolean> {
+/** `/rotinas/estado` (GET), `/rotinas/verificar`, `/rotinas/retorno`, `/rotinas/contas/adicionar` (corpo = pedido de conta, sem segredo) e `/rotinas/limpeza` (POST; `?forcar=1` ignora o horário ou a data; `retorno` aceita `?seco=1&conta=`). Devolve true se atendeu. */
+export async function atenderRotinas(o: OpcoesDasRotinas & { token: string; contas?: Omit<DepsDeConta, "banco"> }, req: http.IncomingMessage, res: http.ServerResponse): Promise<boolean> {
   const url = new URL(req.url ?? "/", "http://atlas");
   if (!url.pathname.startsWith("/rotinas/")) return false;
   const json = (c: number, v: unknown) => {
@@ -97,6 +98,13 @@ export async function atenderRotinas(o: OpcoesDasRotinas & { token: string }, re
       // ?seco=1 só monta as mensagens; ?forcar=1 ignora a data de renovação; ?conta=grok-1 restringe a uma conta
       const seco = url.searchParams.get("seco") === "1";
       json(200, await verificarRetorno({ ...o, seco }, { conta: url.searchParams.get("conta") ?? undefined, forcarAgora: url.searchParams.get("forcar") === "1" }));
+    } else if (url.pathname === "/rotinas/contas/adicionar" && req.method === "POST") {
+      // a painel-api chama depois de gravar o segredo no cofre; o corpo nunca leva o segredo
+      let corpo = "";
+      for await (const parte of req) corpo += String(parte);
+      const p = PedidoDeConta.safeParse(JSON.parse(corpo || "{}"));
+      if (!p.success) json(400, { erro: p.error.issues.map((i) => `${i.path.join(".") || "(raiz)"}: ${i.message}`).join("; ") });
+      else json(200, await adicionarConta({ banco: o.banco, ...(o.contas ?? {}) }, p.data));
     } else if (url.pathname === "/rotinas/limpeza" && req.method === "POST") json(200, await limpezaDiaria(o.banco, o.agora, url.searchParams.get("forcar") === "1"));
     else json(404, { erro: "rota" });
   } catch (e) {

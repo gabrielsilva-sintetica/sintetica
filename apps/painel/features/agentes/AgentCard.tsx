@@ -6,12 +6,16 @@ import { useAgora } from '../../lib/use-agora';
 import { IconeDoAgente, type EstadoDoIcone } from '../../components/vega/IconeDoAgente';
 import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
 import { Card, CardHeader, CardTitle, CardContent, Badge, StatusDot } from '@painel/ui';
+import Link from 'next/link';
+import type { SeloVivo } from '../spider/aranhas/reorganizado';
 import { Bot, HardDrive, Cpu, ShieldCheck, AlertCircle, Clock } from 'lucide-react';
 
 export interface AgentCardProps {
   agent: Agent;
   onClick?: () => void;
   selected?: boolean;
+  /** estado vivo do que foi reorganizado (gerenciado da Claude Platform, Atlas, conta do Grok), com porquê, último log e conexão */
+  selo?: SeloVivo | null;
 }
 
 /** Estado do agente no vocabulário dos ícones do A6. */
@@ -19,7 +23,7 @@ export function estadoDoIcone(status: Agent['status']): EstadoDoIcone {
   return status === 'busy' ? 'running' : status === 'offline' ? 'offline' : status === 'error' ? 'error' : 'idle';
 }
 
-export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, selected }) => {
+export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, selected, selo }) => {
   const getStatusVariant = (status: Agent['status']): 'ok' | 'danger' | 'accent' | 'idle' => {
     switch (status) {
       case 'online':
@@ -136,6 +140,24 @@ export const AgentCard: React.FC<AgentCardProps> = ({ agent, onClick, selected }
           </Badge>
         </div>
       </CardHeader>
+      {selo ? (
+        <div data-testid={`agent-selo-${agent.slug}`} data-estado={selo.estado} style={{ fontSize: '12px', color: 'var(--text-soft)', marginBottom: 'var(--pad-sm)', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <span>
+            <strong style={{ color: 'var(--text-primary)' }}>{selo.rotulo}</strong> · {selo.porque}
+          </span>
+          {selo.ultimo ? (
+            <span>
+              Último log {selo.ultimo.em ? `(${formatRelativeTime(selo.ultimo.em)})` : ''}: {selo.ultimo.texto}
+            </span>
+          ) : null}
+          {selo.conexao ? (
+            <Link href={selo.conexao.href} onClick={(e) => e.stopPropagation()} style={{ color: 'var(--accent-glow)' }}>
+              {selo.conexao.rotulo}
+              {selo.conexao.estado ? ` (${selo.conexao.estado})` : ''}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
 
       <CardContent style={{ padding: 0, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
         {/* Passo Atual e Execução Ativa */}

@@ -14,6 +14,7 @@ Pacote de pedido ao Worker (`processo/11_OS_DOIS_MDS_BASE_E_O_PACOTE_DE_PEDIDO_A
 Arquivos desta pasta (R3):
 
 - `pacote.mjs`: `montarPacote`, `comContextoDoProjeto`, `lerContexto`; CLI `node scripts/worker/pacote.mjs --projeto <slug> --extrair-arquivo <md> [--retorno ...] [--fonte ...] [--entrega ...] [--saida ...]` e `--medir`
+- `espelhar_no_drive.py`: copia os 2 MDs dos projetos com pasta no Drive para a subpasta 05 da empresa (credenciais como em `scripts/pecas/drive_subir.py`)
 - `pacote.test.mjs`: testes sem rede e sem modelo (`node --test scripts/worker/pacote.test.mjs`)
 
 Conexões: lê `contexto/projetos/<slug>/contexto-da-empresa.md` e `contexto-do-projeto.md`; usado por `services/executor-vps/src/aviso.mjs` (`comContextoDoPedido`, chamado por `gpt.mjs` e `prompts.mjs`) quando o pedido da fila traz `ref.projeto` (campo `projeto` da ferramenta `pedir_a_vps`).

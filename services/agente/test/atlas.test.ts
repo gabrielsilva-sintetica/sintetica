@@ -96,7 +96,7 @@ describe("Atlas: servidor MCP", () => {
     assert.equal(ini.result.protocolVersion, "2025-06-18");
     assert.equal((await post({ jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
     const lista = (await (await post({ jsonrpc: "2.0", id: 2, method: "tools/list" })).json()) as { result: { tools: { name: string }[] } };
-    assert.deepEqual(lista.result.tools.map((t) => t.name), ["pedir_ao_atlas", "ver_pedido_na_vps"]);
+    assert.deepEqual(lista.result.tools.map((t) => t.name), ["pedir_ao_atlas", "ver_pedido_na_vps", "adicionar_conta", "testar_conta"]);
     const chamada = (await (await post({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "pedir_ao_atlas", arguments: { intencao: "outro", pedido: "oi", retorno_esperado: "texto" } } })).json()) as {
       result: { content: { text: string }[]; isError: boolean };
     };

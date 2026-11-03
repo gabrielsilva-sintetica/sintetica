@@ -1189,7 +1189,7 @@ async fn obter_agente(
 
 async fn listar_contas(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
     let rows = sqlx::query(
-        "SELECT id, provider, label, tier, state, limit_resets_at, failover_order, notes FROM painel.ai_accounts ORDER BY failover_order"
+        "SELECT id, provider, label, tier, state, limit_resets_at, failover_order, notes FROM painel.ai_accounts WHERE tipo IS DISTINCT FROM 'api_modelo' ORDER BY failover_order"
     )
     .fetch_all(&state.pool)
     .await

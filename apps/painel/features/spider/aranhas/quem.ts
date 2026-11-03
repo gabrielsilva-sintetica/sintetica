@@ -4,6 +4,7 @@
 //  - o Spider vai 1) ao alvo dos casos abertos, 2) aos nós presos, 3) a quem mais erra nos logs.
 // Só dado: nenhuma geometria aqui (cada tela põe a aranha no próprio mundo).
 import type { CasoDoSpider, LogsDoSpider } from '../api';
+import type { Ligacao, SemLigacao } from './ligacoes';
 
 export type SaudeDaAranha = 'ok' | 'aviso' | 'preso';
 
@@ -31,16 +32,39 @@ export const escalaDaAtividade = (atividade: number) => 0.85 + Math.min(0.9, Mat
 /**
  * Os agentes que viram aranha, o mais ativo primeiro. `emExecucao(slug)` diz se ele tem tarefa rodando (o mapa sabe pelas
  * tarefas; quem não sabe passa `() => false`).
+ * `opcoes.ligar(slug)` (ligacoes.ts) decide se há LOG e CONEXÃO reais: sem os dois, o agente não vira aranha e entra em
+ * `opcoes.descartadas` com o motivo. Sem `ligar`, só a atividade decide (testes de geometria). `opcoes.extra(slug)` soma
+ * atividade que não vem do dossiê (o Spider gerenciado e o Atlas trabalham por `spider_execucoes`).
  */
-export function candidatosAAranha<N extends NoCandidato>(nos: Iterable<N>, sol: string | null, logs: LogsDoSpider | null, emExecucao: (slug: string) => boolean): { no: N; atividade: number; saude: SaudeDaAranha }[] {
-  const saida: { no: N; atividade: number; saude: SaudeDaAranha }[] = [];
+export interface OpcoesDosCandidatos {
+  ligar?: (slug: string) => { ligacao: Ligacao } | { motivo: string };
+  descartadas?: SemLigacao[];
+  extra?: (slug: string) => number;
+}
+
+export function candidatosAAranha<N extends NoCandidato>(
+  nos: Iterable<N>,
+  sol: string | null,
+  logs: LogsDoSpider | null,
+  emExecucao: (slug: string) => boolean,
+  opcoes: OpcoesDosCandidatos = {},
+): { no: N; atividade: number; saude: SaudeDaAranha; ligacao?: Ligacao }[] {
+  const saida: { no: N; atividade: number; saude: SaudeDaAranha; ligacao?: Ligacao }[] = [];
   for (const no of nos) {
     if (no.id === sol) continue;
     const ag = logs?.agentes.find((x) => x.slug === no.slug);
-    const atividade = atividadeDe(no.slug, logs) + (emExecucao(no.slug) ? 6 : 0) + (no.status === 'busy' ? 4 : 0);
+    const atividade = atividadeDe(no.slug, logs) + (emExecucao(no.slug) ? 6 : 0) + (no.status === 'busy' ? 4 : 0) + (opcoes.extra?.(no.slug) ?? 0);
     if (atividade <= 0) continue;
     const erro = (ag?.eventos.erro ?? 0) + (ag?.eventos.critico ?? 0) + (ag?.execucoes.erro ?? 0);
-    saida.push({ no, atividade, saude: no.saude === 'preso' ? 'preso' : erro > 0 ? 'aviso' : 'ok' });
+    const saude: SaudeDaAranha = no.saude === 'preso' ? 'preso' : erro > 0 ? 'aviso' : 'ok';
+    const { ligar, descartadas } = opcoes;
+    if (!ligar) {
+      saida.push({ no, atividade, saude });
+      continue;
+    }
+    const r = ligar(no.slug);
+    if ('ligacao' in r) saida.push({ no, atividade, saude, ligacao: r.ligacao });
+    else descartadas?.push({ id: no.id, motivo: r.motivo });
   }
   return saida.sort((a, b) => b.atividade - a.atividade).slice(0, MAX_ARANHAS);
 }

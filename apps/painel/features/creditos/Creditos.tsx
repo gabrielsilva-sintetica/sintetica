@@ -51,6 +51,7 @@ const NOMES_DAS_CONTAS: Record<string, string> = {
   vega: "Conta nova · Vega",
   spider: "Conta nova · Spider",
   distilla: "Conta atual · Distilla",
+  hermes: "Conta HermesAI",
   assinatura: "Assinatura da VPS",
   sem_conta: "Sem conta (antes de 01/11)",
 };

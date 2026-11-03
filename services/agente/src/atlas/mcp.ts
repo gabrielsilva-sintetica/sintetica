@@ -6,6 +6,7 @@ import { ConversaOcupadaError, type Dependencias } from "../loop.ts";
 import type { Logger } from "../log.ts";
 import { esquemaPedido, SCHEMA_DO_PEDIDO } from "./pedido.ts";
 import { pedirAoAtlas, type AbrirConversa } from "./rodar.ts";
+import { adicionarConta, PedidoDeConta, SCHEMA_DO_PEDIDO_DE_CONTA, type DepsDeConta } from "./contas.ts";
 
 const VERSOES = ["2025-11-25", "2025-06-18", "2025-03-26"];
 
@@ -21,6 +22,17 @@ const FERRAMENTAS_MCP = [
     description: "Estado e saída de um pedido da fila da VPS pelo id (o que o Atlas devolveu como enfileirado). Só código, sem modelo.",
     inputSchema: { type: "object", properties: { id: { type: "string", description: "id do pedido (uuid)" } }, required: ["id"] },
   },
+  {
+    name: "adicionar_conta",
+    description:
+      "Adiciona (ou atualiza) uma conta pelo catálogo da seção Contas do painel, sem modelo: lê o segredo do cofre (painel.acessos; o Gabriel o colou no formulário), prova a conta com uma chamada real e barata, grava ai_accounts, cofre, conexão e contas_ativas e audita. `simulado: true` só lê e testa. Responde {ok, label, estado, passos, teste}. O segredo nunca entra no pedido nem na resposta.",
+    inputSchema: SCHEMA_DO_PEDIDO_DE_CONTA,
+  },
+  {
+    name: "testar_conta",
+    description: "Prova de novo uma conta que já existe (pelo label, ex.: claude-api-vega) com a chamada real e barata do catálogo e atualiza o estado dela. Mesmo executor de adicionar_conta, só com {label}.",
+    inputSchema: { type: "object", properties: { label: { type: "string" }, simulado: { type: "boolean" } }, required: ["label"], additionalProperties: false },
+  },
 ];
 
 type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> };
@@ -30,6 +42,8 @@ export interface OpcoesDoMcp {
   abrir: AbrirConversa;
   token: string;
   log: Logger;
+  /** Banco e ambiente para a ferramenta de contas (sem modelo); sem isso as ferramentas de conta respondem erro. */
+  contas?: DepsDeConta;
 }
 
 const certo = (cabecalho: string | undefined, token: string): boolean => {
@@ -52,6 +66,16 @@ async function chamar(o: OpcoesDoMcp, nome: string, args: unknown, signal: Abort
       o.log.error("pedir_ao_atlas_falhou", { nome: e instanceof Error ? e.name : "desconhecido", motivo: e instanceof Error ? e.message.slice(0, 300) : "" });
       return texto(`O Atlas falhou: ${e instanceof Error ? e.message.slice(0, 300) : "erro interno"}`, true);
     }
+  }
+  if (nome === "adicionar_conta" || nome === "testar_conta") {
+    if (!o.contas) return texto("O Atlas está sem banco para as contas neste processo", true);
+    const p = PedidoDeConta.safeParse(args);
+    if (!p.success) return texto(`Pedido inválido: ${p.error.issues.map((i) => `${i.path.join(".") || "(raiz)"}: ${i.message}`).join("; ")}`, true);
+    if (nome === "testar_conta" && !p.data.label) return texto("testar_conta pede o label da conta", true);
+    if (nome === "adicionar_conta" && !p.data.label && !(p.data.servico && p.data.nome)) return texto("adicionar_conta pede servico e nome (ou o label de uma conta que já existe)", true);
+    const r = await adicionarConta(o.contas, { ...p.data, por: p.data.por ?? "atlas-mcp" });
+    o.log.info(nome, { label: r.label, estado: r.estado, simulado: r.simulado, passos: r.passos.map((x) => `${x.passo}:${x.ok ? "ok" : "erro"}`) });
+    return texto(r, !r.ok);
   }
   if (nome === "ver_pedido_na_vps") {
     const id = (args as { id?: unknown } | null)?.id;

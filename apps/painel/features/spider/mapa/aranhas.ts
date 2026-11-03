@@ -15,6 +15,7 @@ import type { Alvo, Mundo, NoDoMapa, TarefaNoMapa } from './mundo';
 import { estaAberta } from './mundo';
 import type { Ponto } from './camera';
 import { candidatosAAranha, escalaDaAtividade, filaDoMestre, type SaudeDaAranha } from '../aranhas/quem';
+import { atividadeExtra, baseVazia, ligarAgente, ligarMestre, type BaseDasLigacoes, type Ligacao, type SemLigacao } from '../aranhas/ligacoes';
 import { tripulacao, VERBO_DA_ACAO, type AcaoDaAranha, type AranhaDoCaso } from '../aranhas/casos';
 import { DESENHO_DO_MODULO } from '../aranhas/desenho';
 import { gestoNoCorpo } from '../aranhas/gestos';
@@ -55,6 +56,8 @@ export interface Aranha {
   obra: Ponto | null;
   /** a mudança real que a mandou para lá (o que o painel mostra como obra em andamento) */
   motivo: string | null;
+  /** o log real e a conexão real que a põem no mapa (toda aranha desenhada tem os dois) */
+  ligacao?: Ligacao;
   /** aranha da tripulação do Spider: o caso que a pôs fora */
   caso?: AranhaDoCaso;
   acao?: AcaoDaAranha;
@@ -148,7 +151,12 @@ export function linhasDoLog(slug: string, logs: LogsDoSpider | null): string[] {
 export interface DadosDasAranhas {
   logs: LogsDoSpider | null;
   casos: CasoDoSpider[] | null;
+  /** o que existe de verdade (agentes, conexões, execuções do Spider): sem log e conexão reais, não há aranha */
+  base?: BaseDasLigacoes;
 }
+
+/** As linhas do cartão: o que a ligação diz (log mais novo primeiro). */
+const linhasDaLigacao = (l: Ligacao | undefined): string[] => (l ? l.logs.map((x) => `${hora(x.em)} ${x.texto}`) : []);
 
 function criar(no: NoDoMapa | null, mestre: boolean, atividade: number, saude: SaudeDaAranha, logs: LogsDoSpider | null, m: Mundo): Aranha {
   const slug = mestre ? 'spider' : no!.slug;
@@ -213,7 +221,8 @@ function criarDoCaso(c: AranhaDoCaso, m: Mundo): Aranha {
     alvo: null,
     espera: 0.2,
     atividade: c.repeticoes,
-    linhas: [c.porque, c.detalhe].filter(Boolean),
+    linhas: [c.porque, ...linhasDaLigacao(c.ligacao)].filter(Boolean),
+    ligacao: c.ligacao,
     fase: (hashNum(c.id) % 628) / 100,
     casa: '',
     volta: 0,
@@ -229,25 +238,49 @@ function criarDoCaso(c: AranhaDoCaso, m: Mundo): Aranha {
 /** Quais aranhas existem agora e como estão (mantém as que já existiam, com posição e rota). */
 export function reconciliar(antes: Map<string, Aranha>, m: Mundo, d: DadosDasAranhas): Map<string, Aranha> {
   const depois = new Map<string, Aranha>();
+  const base = d.base ?? baseVazia();
   const emExecucao = (slug: string) => tarefasDoAgente(m, slug).some((t) => t.status === 'running');
-  const candidatos = candidatosAAranha(m.nos.values(), m.sol, d.logs, emExecucao);
-  const mestre = antes.get('spider') ?? criar(null, true, 0, 'ok', d.logs, m);
-  mestre.linhas = [`${d.casos?.filter((c) => c.estado !== 'resolvido').length ?? 0} casos abertos`, ...(d.casos ?? []).filter((c) => c.estado !== 'resolvido').slice(0, 3).map((c) => `${c.gravidade}: ${curto(c.detalhe || c.check, 96)}`)];
-  depois.set('spider', mestre);
+  const tarefaEmExecucao = (slug: string) => {
+    const t = tarefasDoAgente(m, slug).find((x) => x.status === 'running');
+    return t ? { titulo: t.titulo, progresso: t.progresso, em: t.atualizadoEm, projeto: t.projeto } : null;
+  };
+  // toda aranha desenhada tem LOG e CONEXÃO reais (ligacoes.ts); quem não tem fica de fora e entra em `semLigacao`
+  const semLigacao: SemLigacao[] = [];
+  const candidatos = candidatosAAranha(m.nos.values(), m.sol, d.logs, emExecucao, {
+    ligar: (slug) => ligarAgente(slug, base, tarefaEmExecucao(slug)),
+    descartadas: semLigacao,
+    extra: (slug) => atividadeExtra(slug, base),
+  });
+  const ligMestre = ligarMestre(base);
+  if ('ligacao' in ligMestre) {
+    const mestre = antes.get('spider') ?? criar(null, true, 0, 'ok', d.logs, m);
+    mestre.ligacao = ligMestre.ligacao;
+    mestre.linhas = [`${d.casos?.filter((c) => c.estado !== 'resolvido').length ?? 0} casos abertos`, ...linhasDaLigacao(ligMestre.ligacao), ...(d.casos ?? []).filter((c) => c.estado !== 'resolvido').slice(0, 3).map((c) => `${c.gravidade}: ${curto(c.detalhe || c.check, 96)}`)];
+    depois.set('spider', mestre);
+  } else semLigacao.push({ id: 'spider', motivo: ligMestre.motivo });
   for (const c of candidatos) {
     const velha = antes.get(c.no.id);
+    const linhas = [...linhasDaLigacao(c.ligacao), ...linhasDoLog(c.no.slug, d.logs)];
     if (velha) {
       velha.atividade = c.atividade;
       velha.saude = c.saude;
-      velha.linhas = linhasDoLog(c.no.slug, d.logs);
+      velha.linhas = linhas;
+      velha.ligacao = c.ligacao;
       velha.escala = escalaDaAtividade(c.atividade);
       depois.set(c.no.id, velha);
-    } else depois.set(c.no.id, criar(c.no, false, c.atividade, c.saude, d.logs, m));
+    } else {
+      const nova = criar(c.no, false, c.atividade, c.saude, d.logs, m);
+      nova.linhas = linhas;
+      nova.ligacao = c.ligacao;
+      depois.set(c.no.id, nova);
+    }
   }
   // a tripulação do Spider: uma aranha por caso aberto cujo alvo é um agente ou projeto do mapa
   const agentes = new Set([...m.nos.values()].map((n) => n.slug));
   const projetos = new Set([...m.clusters.values()].flatMap((c) => (c.tipo === 'projeto' && c.slug ? [c.slug] : [])));
-  for (const c of tripulacao(d.casos, { agentes, projetos, servicos: new Set() }).fora) {
+  const trip = tripulacao(d.casos, { agentes, projetos, servicos: new Set() }, base);
+  semLigacao.push(...trip.semLigacao);
+  for (const c of trip.fora) {
     if (c.alvo.tipo !== 'agente' && c.alvo.tipo !== 'projeto') continue;
     const velha = antes.get(c.id);
     if (velha && !velha.encerrada) {
@@ -255,7 +288,8 @@ export function reconciliar(antes: Map<string, Aranha>, m: Mundo, d: DadosDasAra
       if (velha.caso && velha.caso.ultimaVez !== c.ultimaVez) velha.radio = DURACAO_DO_RADIO;
       velha.caso = c;
       velha.acao = c.acao;
-      velha.linhas = [c.porque, c.detalhe].filter(Boolean);
+      velha.linhas = [c.porque, ...linhasDaLigacao(c.ligacao)].filter(Boolean);
+      velha.ligacao = c.ligacao;
       depois.set(c.id, velha);
     } else depois.set(c.id, criarDoCaso(c, m));
   }
@@ -270,8 +304,11 @@ export function reconciliar(antes: Map<string, Aranha>, m: Mundo, d: DadosDasAra
     }
     depois.set(a.id, a);
   }
-  return depois;
+  return Object.assign(depois, { semLigacao });
 }
+
+/** As aranhas que NÃO foram desenhadas por falta de log ou de conexão reais (e por quê). Vazio se o mapa ainda não reconciliou. */
+export const semLigacaoDoMapa = (m: Map<string, Aranha>): SemLigacao[] => (m as Map<string, Aranha> & { semLigacao?: SemLigacao[] }).semLigacao ?? [];
 
 /** O ponto do mundo de um alvo (a tarefa, o nó ou o centro do cluster). */
 export function pontoDoAlvoNoMundo(m: Mundo, alvo: Alvo | null): Ponto | null {
