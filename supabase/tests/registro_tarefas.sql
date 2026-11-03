@@ -89,6 +89,18 @@ begin
   perform painel.trocar_conta(jsonb_build_object('camada', 'diretor', 'provider', 'grok', 'conta_ativa', v_ant,
          'grupo_ativo', coalesce(v_grupo, 'principal'), 'motivo', 'teste: volta', 'marcar_antiga', false));
   assert (select count(*) from painel.atlas_auditoria where id > v_aud0 and acao = 'troca_de_conta') = 2, 'duas trocas auditadas';
+
+  -- grupos de bots: o mesmo papel central existe nos dois grupos; _central_bot segue o grupo ativo
+  update painel.agents set last_seen_at = now() where role = 'machine' and retired_at is null and coalesce(metadata->>'grupo', 'principal') = 'principal';
+  insert into painel.agents (slug, kind, display_name, role, metadata, last_seen_at) values
+    ('zz-machine-b', 'grok_bot', 'teste b', 'machine', '{"grupo":"secundaria"}', now());
+  begin insert into painel.agents (slug, kind, display_name, role, metadata) values ('zz-machine-c', 'grok_bot', 'dup', 'machine', '{"grupo":"secundaria"}');
+    assert false, 'duplicata no mesmo grupo deveria falhar';
+  exception when unique_violation then null; end;
+  perform painel.trocar_conta('{"camada":"diretor","provider":"grok","conta_ativa":"grok-2","grupo_ativo":"secundaria","marcar_antiga":false}');
+  assert painel._central_bot('machine') = (select id from painel.agents where slug = 'zz-machine-b'), '_central_bot segue o grupo secundário';
+  perform painel.trocar_conta('{"camada":"diretor","provider":"grok","conta_ativa":"grok-2","grupo_ativo":"principal","marcar_antiga":false}');
+  assert painel._central_bot('machine') = (select id from painel.agents where role = 'machine' and retired_at is null and coalesce(metadata->>'grupo', 'principal') = 'principal'), '_central_bot segue o grupo principal';
 end $t$;
 
 rollback;
