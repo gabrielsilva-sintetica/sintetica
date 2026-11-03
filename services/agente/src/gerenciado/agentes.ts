@@ -37,11 +37,10 @@ const PADRAO: Estado = {
 type Estado = Record<string, unknown>;
 
 function lerEstado(arquivo: string | undefined): Estado {
-  const candidatos = [
-    arquivo,
-    path.resolve(process.cwd(), "../../agentes/camadas-piloto/estado.json"),
-    path.resolve(process.cwd(), "agentes/camadas-piloto/estado.json"),
-  ].filter((p): p is string => !!p);
+  // caminho dado (variável ou teste) vale sozinho; sem ele, o estado do piloto no repositório
+  const candidatos = arquivo
+    ? [arquivo]
+    : [path.resolve(process.cwd(), "../../agentes/camadas-piloto/estado.json"), path.resolve(process.cwd(), "agentes/camadas-piloto/estado.json")];
   for (const p of candidatos) {
     try {
       if (existsSync(p)) return JSON.parse(readFileSync(p, "utf8")) as Estado;
