@@ -15,7 +15,7 @@ writeFileSync(arqEstado, JSON.stringify({ spider: 'agent_s', spider_versao: 3, a
 const cfg = carregarConfig({ env: { A2A_SUPABASE_URL: 'https://x.supabase.co', A2A_SUPABASE_KEY: 'k', SPIDER_PASTA: pasta, ANTHROPIC_API_KEY_SPIDER: 'chave', SPIDER_GERENCIADO_ESTADO: arqEstado }, home: '/nao-existe', ler: () => null });
 
 test('lerAgente: ids do estado; sem spider, ambiente ou cofre, nada', () => {
-  assert.deepEqual(lerAgente(arqEstado), { id: 'agent_s', versao: 3, ambiente: 'env_mcp', cofre: 'vlt_1', memoria: 'mem_s' });
+  assert.deepEqual(lerAgente(arqEstado), { id: 'agent_s', versao: 3, ambiente: 'env_mcp', cofre: 'vlt_1', memoria: 'mem_s', atlas: undefined });
   assert.equal(lerAgente(path.join(pasta, 'nao-existe.json')), null);
   const sem = path.join(pasta, 'sem.json');
   writeFileSync(sem, JSON.stringify({ spider: 'agent_s' }));
@@ -136,4 +136,21 @@ test('acordarAtlas: bate no /healthz até responder (a máquina do Fly dorme sem
   assert.equal(urls.length, 3);
   assert.equal(await acordarAtlas(undefined, fetchImpl), false);
   assert.equal(await acordarAtlas('https://x/mcp', async () => new Response('', { status: 502 }), { tentativas: 2, pausaMs: 1 }), false);
+});
+
+test('semGrupoInativo: bot central do grupo sem crédito vira informação, sem pedido de log; o do grupo ativo segue', async () => {
+  const { semGrupoInativo } = await import('../src/ronda.mjs');
+  const dossie = { agentes: [
+    { slug: 'grok-task-giver', tipo: 'grok_bot', camada: 'diretor' },
+    { slug: 'grok-task-giver-b', tipo: 'grok_bot', camada: 'diretor' },
+    { slug: 'vps-x', tipo: 'other', camada: 'agente' },
+  ] };
+  const achados = [
+    { check: 'log_ausente', gravidade: 'aviso', alvo: 'grok-task-giver', conserto: 'pedir_log', detalhe: 'sem log' },
+    { check: 'log_ausente', gravidade: 'aviso', alvo: 'grok-task-giver-b', conserto: 'pedir_log', detalhe: 'sem log' },
+    { check: 'log_ausente', gravidade: 'aviso', alvo: 'vps-x', conserto: 'pedir_log', detalhe: 'sem log' },
+  ];
+  const r = semGrupoInativo(achados, dossie, 'secundaria');
+  assert.deepEqual(r.map((a) => [a.alvo, a.gravidade, a.conserto]), [['grok-task-giver', 'info', 'nenhum'], ['grok-task-giver-b', 'aviso', 'pedir_log'], ['vps-x', 'aviso', 'pedir_log']]);
+  assert.deepEqual(semGrupoInativo(achados, dossie, null), achados);
 });
