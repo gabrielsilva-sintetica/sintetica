@@ -1,7 +1,7 @@
 // Agentes gerenciados da Claude Platform (conta do Fernando, `ANTHROPIC_API_KEY_VEGA`) que o chat do painel pode usar no
 // lugar do Vega de sempre (ordem do Gabriel, 02/11: "VEGA e Edwin como os agentes em produção no painel, para testar em
 // execuções MUITO simples e baratas, mas reais"). Os ids moram em `agentes/camadas-piloto/estado.json` (o chat do piloto
-// atualiza); sem o arquivo (Fly), valem os abaixo, de 03/11 (VEGA v7 com Edwin, Spider e Distilla no time, Edwin v2, Spider v1, Distilla v1). Ids não são segredo.
+// atualiza); sem o arquivo (Fly), valem os abaixo, de 03/11 (VEGA v8 com Edwin e Distilla no time, Edwin v2, Spider v3 sozinho, Distilla v1). Ids não são segredo.
 // A Distilla gerenciada (03/11) entra quando o estado tem `distilla`: o repositório é montado na sessão dela e na do VEGA.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -43,12 +43,12 @@ const PADRAO: Estado = {
   cofre_atlas: "vlt_011Cgf5wDQq1LgvMZ1Gc8zhh",
   memoria: "memstore_01B6uAZzyGuYBQPvK3GFaVMG",
   agente: "agent_015AKJPaYcXSVeANUCPDFxoC",
-  versao: 7,
+  versao: 8,
   edwin: "agent_019L6wSkvfvH79dvtJ2psdHL",
   edwin_versao: 2,
   memoria_edwin: "memstore_01Nnv2miF3xGyPNfbxain9Sm",
   spider: "agent_01LtDMmvSrJtzmg1h8JRvCmQ",
-  spider_versao: 1,
+  spider_versao: 3,
   memoria_spider: "memstore_01HSB9zm8eLA12bbTzXZQZw7",
   ambiente_front: "env_016GrZAM3SMPC851SD1N7sk6",
   distilla: "agent_01V89zGggBXEEjXyki2dmMTb",
@@ -143,8 +143,8 @@ export function carregarAgentesGerenciados(arquivo = process.env["AGENTE_GERENCI
       repositorios: [REPOSITORIO_DA_SINTETICA],
     });
   }
-  // Spider gerenciado (03/11): Sonnet 5.5 baixo, conselheiro Opus. Sozinho usa `spider_versao` (com conselheiro); a
-  // `spider_versao_time` é a do time do VEGA, sem conselheiro (a plataforma não aceita subagente com conselheiro).
+  // Spider gerenciado (03/11): Sonnet 5.5 baixo, conselheiro Opus. Roda sozinho o tempo inteiro (acordado pelo /opt/spider)
+  // e não é do time de ninguém; no chat, uma pessoa fala com ele direto.
   const spider = texto(e, "spider");
   if (spider) {
     mapa.set("spider-gerenciado", {

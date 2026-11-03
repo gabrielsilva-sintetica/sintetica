@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { cortar, emBrasilia } from './util.mjs';
 import { comAviso, textoDoAviso } from './aviso.mjs';
 import { execucaoDeClaude, registrarExecucao } from './execucoes.mjs';
+import { acordar, lerAgente } from './gerenciado.mjs';
 
 const PROMPT = fileURLToPath(new URL('../prompts/revisao-diaria.md', import.meta.url));
 // a mensagem do agente aceita até 20.000 caracteres: o prompt (~3 mil) + os dados cabem em 15 mil
@@ -93,7 +94,7 @@ export async function analisarPelaApi({ pedido, cfg, fetchImpl = fetch }) {
 }
 
 /** A revisão diária inteira: junta o dossiê de 24 h, a saúde e o custo e abre a conversa. */
-export async function revisaoDiaria({ rpc, cfg, achadosRecentes = [], fetchImpl = fetch }) {
+export async function revisaoDiaria({ rpc, cfg, achadosRecentes = [], fetchImpl = fetch, estado = {} }) {
   const [logs, saude, custo] = await Promise.all([
     rpc('spider_logs', { p: { horas: 24 } }),
     rpc('saude_varredura', {}).catch(() => null),
@@ -103,6 +104,11 @@ export async function revisaoDiaria({ rpc, cfg, achadosRecentes = [], fetchImpl 
   const pedido = montarPedido(dados, cfg);
   const { dia } = emBrasilia();
   if (cfg.seco) return { seco: true, tamanho: pedido.length, pedido };
+  // Spider gerenciado no ar (03/11): a revisão é um turno da sessão do dia dele, com o Atlas para conferir o que o dossiê não diz.
+  if (cfg.gerenciado && cfg.apiChave && lerAgente(cfg.gerenciadoEstado)) {
+    const t = await acordar({ cfg, rpc, estado, motivo: 'revisao', pedido, fetchImpl });
+    return { api: true, gerenciado: true, thread: null, tamanho: pedido.length, custo: t.custo_usd, resposta: t.texto };
+  }
   // Com a trava ligada, sem a chave da conta nova a revisão falha alto: não cai na conversa do Vega.
   if (cfg.exigeContaNova && !cfg.apiChave) throw new Error('SPIDER_EXIGE_CONTA_VEGA=1 mas falta ANTHROPIC_API_KEY_SPIDER: a revisão não vai pelo Vega.');
   // Com a chave da conta nova: o Spider analisa direto na API (nunca pelo Vega) e registra a execução com tokens e custo.

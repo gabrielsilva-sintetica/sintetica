@@ -1,6 +1,7 @@
-// Cria o Spider gerenciado (camada 2) na conta do Fernando, nos moldes do VEGA e do Edwin, e põe o Spider no time do VEGA.
+// Cria o Spider gerenciado (camada 2) na conta do Fernando, nos moldes do VEGA e do Edwin. Ele roda sozinho, o tempo inteiro
+// (acordado pelo /opt/spider, services/spider/src/gerenciado.mjs), e não é subagente de ninguém: fica fora do time do VEGA.
 // Ordem do Gabriel (03/11): Sonnet 5.5 em esforço baixo, Opus 5.5 só como conselheiro, tudo pelo Atlas (MCP).
-// Idempotente: o que já existe fica em estado.json. `--atualizar` gera versões novas do Spider (e da skill dele).
+// Idempotente: o que já existe fica em estado.json. `--atualizar` gera versão nova do Spider (e da skill dele).
 // Ambiente: ANTHROPIC_API_KEY_VEGA e ATLAS_MCP_URL (~/.sintetica/painel-prod.env na VPS); REPO = cópia do repositório.
 import Anthropic, { toFile } from '@anthropic-ai/sdk';
 import fs from 'node:fs';
@@ -62,7 +63,8 @@ Regras travadas:
 - Do mais barato ao mais caro: consulta pelo Atlas, programa da VPS pela fila, repositório pelo Atlas. O conselheiro Opus só para decidir entre causas que o dado não separa ou antes de propor mudar prompt, BASE, modelo ou fluxo; nunca para buscar dado ou redigir.
 - Nunca afirme que algo funciona ou não funciona sem o dado do Atlas. Sem dado: "não testei".
 - Conserto vai à fila da VPS pelo Atlas (agente spider); nada entra na main sem o Gabriel. Não crie trava, limite, confirmação nem regra: proponha em uma linha.
-- Nunca abra o VEGA. Se o VEGA te chamou, devolva a ele o achado e o que precisa de decisão. Nenhuma compra.
+- Você roda sozinho, o tempo inteiro: o Spider da VPS (código, 24 h) te acorda na sua ronda, a cada achado novo da ronda de código e na revisão diária; uma pessoa pode falar com você pelo chat do painel. Você não é subagente de ninguém. Nunca abra o VEGA. Nenhuma compra.
+- Horários sempre em Brasília (UTC-3), já convertidos, com dia e mês.
 - Consulte a memória fixa (/mnt/memory) para quem é quem, onde roda cada peça, contas e decisões.
 - Responda em português, curto: achado com o dado que o prova, causa provável, conserto proposto e quem conserta. Sem códigos de regra.`;
 
@@ -87,50 +89,37 @@ const configSpider = {
 };
 if (!estado.spider) {
   const a = await cliente.beta.agents.create(configSpider);
-  estado.spider = a.id; estado.spider_versao = a.version; delete estado.spider_versao_time; salvar();
+  estado.spider = a.id; estado.spider_versao = a.version; salvar();
 } else if (atualizar) {
   const atual = await cliente.beta.agents.retrieve(estado.spider);
   const a = await cliente.beta.agents.update(estado.spider, { ...configSpider, version: atual.version });
-  estado.spider_versao = a.version; delete estado.spider_versao_time; salvar();
+  estado.spider_versao = a.version; salvar();
 }
 
-// 3b. Versão do Spider para o time do VEGA. Fato da plataforma (03/11): agente com conselheiro conta como "tem os próprios
-// subagentes" e não entra no time de outro ("maximum depth is 1"). No time, o conselheiro Opus é o do VEGA; esta versão
-// é a mesma configuração sem o conselheiro. Sessões do Spider sozinho fixam `spider_versao`; o time fixa `spider_versao_time`.
-if (!estado.spider_versao_time) {
-  const atual = await cliente.beta.agents.retrieve(estado.spider);
-  const a = await cliente.beta.agents.update(estado.spider, {
-    ...configSpider,
-    version: atual.version,
-    system: SISTEMA_SPIDER.replace(/ O conselheiro Opus só [^\n]*;[^\n]*\n/, ' No time do VEGA você não tem conselheiro: decisão que o dado não separa vai de volta ao VEGA.\n'),
-    multiagent: null,
-  });
-  estado.spider_versao_time = a.version; salvar();
-}
-
-// 4. VEGA: o Spider entra no time (ao lado do Edwin) e o system ganha a linha de quando chamá-lo
-const LINHA_VEGA = '- Saúde da frota (contas sem crédito ou desconectadas, fila parada, custo fora do padrão, agente parado, falha repetida, regra sendo seguida): mande ao Spider (send_to_agent). Ele investiga pelo Atlas e te devolve o achado com o dado.';
+// 4. O Spider roda sozinho, o tempo inteiro (Gabriel, 03/11: "não subagente de algum outro"): sai do time do VEGA. O VEGA
+// passa a saber dos achados dele pelo Atlas (casos e execuções), sem chamá-lo. Parte do VEGA atual na plataforma (mantém
+// o resto do time, como o Edwin e a Distilla).
+delete estado.spider_versao_time;
+const LINHA_ANTIGA = /\n- Saúde da frota \([^\n]*mande ao Spider \(send_to_agent\)[^\n]*/;
+const LINHA_VEGA = '- Saúde da frota (contas sem crédito ou desconectadas, fila parada, custo fora do padrão, agente parado, falha repetida): o Spider roda sozinho o tempo inteiro e não é do seu time. Para saber o que ele achou, peça ao Atlas os casos abertos do Spider (painel.spider_casos) e as últimas execuções dele (painel.spider_execucoes, tipo gerenciado).';
 const vega = await cliente.beta.agents.retrieve(estado.agente);
 const time = vega.multiagent?.subagents?.predefined_agents ?? [];
-const temSpider = time.some((x) => x.id === estado.spider && x.version === estado.spider_versao_time);
-if (!temSpider || !vega.system.includes(LINHA_VEGA)) {
+if (time.some((x) => x.id === estado.spider) || !vega.system.includes(LINHA_VEGA)) {
   const outros = time.filter((x) => x.id !== estado.spider).map(({ type, id, version }) => ({ type, id, version }));
   const ancora = '\n- Nunca afirme que algo funciona';
-  const system = vega.system.includes(LINHA_VEGA)
-    ? vega.system
-    : vega.system.includes(ancora)
-      ? vega.system.replace(ancora, `\n${LINHA_VEGA}${ancora}`)
-      : `${vega.system}\n${LINHA_VEGA}`;
+  let system = vega.system.replace(LINHA_ANTIGA, '');
+  if (!system.includes(LINHA_VEGA)) system = system.includes(ancora) ? system.replace(ancora, `\n${LINHA_VEGA}${ancora}`) : `${system}\n${LINHA_VEGA}`;
   const a = await cliente.beta.agents.update(estado.agente, {
     version: vega.version,
     system,
     multiagent: {
       type: 'multiagent_20261001',
       advisor: { type: 'enabled', model: 'claude-opus-5-5' },
-      subagents: { type: 'enabled', predefined_agents: [...outros, { type: 'agent', id: estado.spider, version: estado.spider_versao_time }], inline_agents: { type: 'disabled' } },
+      subagents: outros.length ? { type: 'enabled', predefined_agents: outros, inline_agents: { type: 'disabled' } } : { type: 'disabled' },
       workflows: { type: 'disabled' },
     },
   });
-  estado.versao = a.version; salvar();
+  estado.versao = a.version;
 }
+salvar();
 console.log(JSON.stringify(estado, null, 2));
