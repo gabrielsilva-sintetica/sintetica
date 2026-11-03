@@ -42,6 +42,17 @@ const inputSchema = (() => {
   return r;
 })();
 
+const esquemaVer = z.strictObject({
+  id: z.uuid().describe("id do pedido devolvido por pedir_a_vps"),
+  esperar_s: z.number().int().min(0).max(120).optional().describe("espera até este número de segundos o pedido terminar (um comando volta em segundos); 0 ou ausente = só lê o estado agora"),
+});
+const inputSchemaVer = (() => {
+  const { $schema: _x, ...r } = z.toJSONSchema(esquemaVer, { target: "draft-2020-12", io: "input" }) as Record<string, unknown>;
+  return r;
+})();
+
+type PedidoLido = Record<string, unknown> & { pedido?: Record<string, unknown> };
+
 export const VPS: ToolDef[] = [
   {
     name: "pedir_a_vps",
@@ -55,6 +66,32 @@ export const VPS: ToolDef[] = [
       const x = esquema.parse(a);
       const r = await gravarPedidoNaVps(ctx, { agente: x.agente, titulo: x.titulo, prompt: x.prompt, ...(x.repo ? { repo: x.repo } : {}), ref: { ...(x.tipo ? { tipo: x.tipo } : {}), ...(x.frente ? { frente: x.frente } : {}) } });
       return { data: { pedido: r.id, estado: r.estado, onde: "tela /vps do painel" }, origem: `pedir_a_vps:${x.agente}`, resumo: `pedido ${r.id.slice(0, 8)} na fila da VPS (${x.agente})` };
+    },
+  },
+  {
+    name: "ver_pedido_na_vps",
+    class: "read",
+    description:
+      "Lê um pedido da fila da VPS (gravado por pedir_a_vps): estado (fila, rodando, feito, erro), quem pediu, tipo, modelo, duração e a saída. Com esperar_s, espera o pedido terminar antes de devolver (bom para o tipo comando, que volta em segundos).",
+    schema: esquemaVer,
+    inputSchema: inputSchemaVer,
+    descrever: (a) => `Pedido da VPS ${(a as z.infer<typeof esquemaVer>).id.slice(0, 8)}`,
+    async executar(ctx, a): Promise<ToolOutput> {
+      const x = esquemaVer.parse(a);
+      const ate = Date.now() + (x.esperar_s ?? 0) * 1000;
+      let p: Record<string, unknown> = {};
+      for (;;) {
+        const r = (await ctx.painel.ler(`vps/pedidos/${x.id}`)) as PedidoLido;
+        p = (r.pedido ?? r) as Record<string, unknown>;
+        if (p["estado"] === "feito" || p["estado"] === "erro" || Date.now() >= ate) break;
+        await new Promise((ok) => setTimeout(ok, 2000));
+      }
+      const saida = String((p["estado"] === "erro" ? p["erro"] : p["saida"]) ?? "");
+      return {
+        data: { id: x.id, agente: p["agente"], titulo: p["titulo"], estado: p["estado"], tipo: p["tipo"], modelo: p["modelo"], duracao_ms: p["duracao_ms"], resultado: saida },
+        origem: `ver_pedido_na_vps:${String(p["estado"] ?? "?")}`,
+        resumo: `pedido ${x.id.slice(0, 8)} ${String(p["estado"] ?? "?")}${typeof p["duracao_ms"] === "number" ? ` em ${Math.round(p["duracao_ms"] / 1000)}s` : ""}`,
+      };
     },
   },
 ];
