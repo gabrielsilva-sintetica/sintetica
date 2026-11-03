@@ -19,3 +19,4 @@ node simular-sessao.mjs --real
 # O passo 2 reivindica um packet em estado dispatched. Por padrão o código é A7; use --packet <CODIGO> para outro.
 node simular-sessao.mjs --real --packet PKT-20261028-001
 ```
+- `gerar-prompts-secundaria.mjs`: gera `frota/secundaria/<slug>-b.md` (prompts do grupo secundário, sufixo -b) a partir dos prompts do grupo principal; `--conta grok-1|grok-2`.

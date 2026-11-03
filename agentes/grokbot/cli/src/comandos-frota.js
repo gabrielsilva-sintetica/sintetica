@@ -3,6 +3,7 @@
 // post_system_notice, list_system_notices.
 //   a2a bot registrar [--slug <s>] [--nome <n>] [--papel machine|task_giver|vega_chat|vega_retro|task_bot] [--pai <slug>] [--secao-do-projeto <slug>]
 //                     [--projeto <slug>] [--secao "<seção no Grok>"] [--conversa <thread_id>] [--ref <link do bot>] [--descricao <t>]
+//                     [--conta <rótulo>] [--grupo principal|secundaria]
 //   a2a bot agente upsert --tipo claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|deepseek_web|cloud_vm|terminal|other
 //                     --nome "<nome exato do chat ou da tarefa>" [--projeto <slug>] [--ref <link ou id>] [--conta <rótulo>]
 //                     [--onde desktop_app|cli|browser|cloud_vm|colab_vm|api] [--status online|idle|busy|offline|error] [--aposentar] [--slug <s>]
@@ -11,6 +12,7 @@
 //   a2a conversa [--agente <slug>] [--bot <slug>] [--conversa <thread_id>] [--depois <seq>]
 //   a2a falar --agente <slug> | --papel <papel>  --texto "..." [--intencao ...] [--conversa <thread_id>] [--contexto <json>]
 //   a2a aviso update_started|update_done|update_failed|info [--titulo <t>] [--corpo <t>] [--sem-broadcast]
+//   a2a aviso creditos --conta <grok-1|grok-2|...> [--renova <ISO>]   (conta sem créditos: state=limit_reached + aviso; o Atlas troca de grupo)
 //   a2a avisos [--horas <n>]
 //   a2a worker upsert --tipo chatgpt_web|grok_web|gemini_web|claude_web|deepseek_web|other --nome "<título do chat>" --url <guia>
 //             --navegador "<Chrome do Grok…>" [--host <máquina>] [--comandante <slug>] [--conta <rótulo>] [--projeto <slug>] [--aposentar]
@@ -80,6 +82,11 @@ async function bot(ctx, positional, flags) {
     const secaoDoProjeto = texto(flags, 'secao-do-projeto');
     if (secaoDoProjeto !== undefined) p.metadata = { ...(p.metadata ?? {}), section: secaoDoProjeto };
     Object.assign(p, metadados(flags, p));
+    const grupo = texto(flags, 'grupo');
+    if (grupo !== undefined) {
+      if (!['principal', 'secundaria'].includes(grupo)) throw new ErroDeUso('--grupo aceita principal ou secundaria.');
+      p.metadata = { ...(p.metadata ?? {}), grupo };
+    }
     if (!p.slug) p.slug = eu;
     return await escrever(ctx, 'register_grok_bot', p, (x) => ctx.client.registerGrokBot(x));
   }
@@ -144,6 +151,18 @@ async function falar(ctx, positional, flags) {
 
 async function aviso(ctx, positional, flags) {
   const [, kind] = positional;
+  if (kind === 'creditos') {
+    // Créditos esgotados numa conta: marca limit_reached (com a data de renovação) e avisa os bots.
+    const conta = texto(flags, 'conta');
+    if (!conta) throw new ErroDeUso('Uso: a2a aviso creditos --conta <grok-1|grok-2|...> [--renova <ISO>] [--corpo "..."]');
+    const renova = texto(flags, 'renova') ?? null;
+    const estado = await ctx.client.setAccountState(conta, 'limit_reached', renova);
+    const aviso = await escrever(ctx, 'post_system_notice', {
+      kind: 'info', title: `Créditos esgotados na conta ${conta}`, by: ctx.config.agentSlug,
+      body: texto(flags, 'corpo') ?? `A conta ${conta} ficou sem créditos${renova ? ` (renova em ${renova})` : ''}. O Atlas troca o grupo ativo.`,
+    }, (x) => ctx.client.postSystemNotice(x));
+    return { saida: { conta: estado, aviso: aviso.saida ?? aviso } };
+  }
   const KINDS = ['update_started', 'update_done', 'update_failed', 'info'];
   if (!KINDS.includes(kind)) throw new ErroDeUso(`Uso: a2a aviso ${KINDS.join('|')} [--titulo "..."] [--corpo "..."] [--sem-broadcast]`);
   const p = mapear({ kind }, flags, { titulo: 'title', corpo: 'body' });

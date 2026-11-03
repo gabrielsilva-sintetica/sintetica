@@ -12,6 +12,7 @@ Módulo contendo o kit de ferramentas, rotinas, manual de operação e CLI para 
 - `rotinas/`: Especificação passo a passo das 5 rotinas centrais (`observar.md`, `comandos.md`, `auditar.md`, `continuidade.md`, `rodizio_contas.md`).
 - `exemplos/`: Exemplos JSON validados de eventos, comandos e suas chamadas equivalentes em `curl`.
 - `scripts/`: Scripts operacionais e de simulação de sessão de ponta a ponta (`simular-sessao.mjs`, com servidor falso ou `--real`).
+- `continuidade/grok/`: memórias diárias de cada bot (rotina `frota/07`), lidas pelo Atlas; `frota/secundaria/`: prompts do grupo secundário (`-b`).
 
 ## Conexões Externas
 
