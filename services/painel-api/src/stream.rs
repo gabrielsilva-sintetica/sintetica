@@ -2,9 +2,59 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::postgres::PgListener;
 use sqlx::{PgPool, Row};
-use std::{sync::Arc, time::Duration};
+use std::{
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        Arc,
+    },
+    time::Duration,
+};
 use tokio::sync::broadcast;
 use uuid::Uuid;
+
+/// Última vez (segundos desde a época) que o Atlas foi acordado por uma mudança no banco.
+static ULTIMO_ACORDAR_ATLAS: AtomicU64 = AtomicU64::new(0);
+const INTERVALO_ACORDAR_ATLAS_S: u64 = 60;
+
+/// Endereço do Atlas (Fly, dorme sem uso); `ATLAS_URL` vazio desliga. Padrão: o app `sintetica-atlas`.
+fn url_do_atlas() -> Option<String> {
+    let u = std::env::var("ATLAS_URL").unwrap_or_else(|_| "https://sintetica-atlas.fly.dev".to_string());
+    let u = u.trim().trim_end_matches('/').to_string();
+    (!u.is_empty()).then_some(u)
+}
+
+/// Decide, no máximo uma vez por minuto, se esta mudança do banco deve acordar o Atlas.
+fn deve_acordar_atlas(agora_s: u64) -> bool {
+    let ultimo = ULTIMO_ACORDAR_ATLAS.load(Ordering::Relaxed);
+    agora_s.saturating_sub(ultimo) >= INTERVALO_ACORDAR_ATLAS_S
+        && ULTIMO_ACORDAR_ATLAS
+            .compare_exchange(ultimo, agora_s, Ordering::Relaxed, Ordering::Relaxed)
+            .is_ok()
+}
+
+/// Regra do Gabriel (03/11): toda informação que um agente de qualquer camada grava no banco acorda o Atlas (GET /healthz).
+/// Em segundo plano, sem esperar e sem derrubar nada se o Atlas não responder.
+fn acordar_atlas() {
+    let agora_s = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let Some(url) = url_do_atlas() else { return };
+    if !deve_acordar_atlas(agora_s) {
+        return;
+    }
+    tokio::spawn(async move {
+        let r = reqwest::Client::new()
+            .get(format!("{url}/healthz"))
+            .timeout(Duration::from_secs(8))
+            .send()
+            .await;
+        match r {
+            Ok(r) => tracing::debug!("Atlas acordado por mudança no banco (HTTP {})", r.status()),
+            Err(e) => tracing::warn!("Não consegui acordar o Atlas: {e}"),
+        }
+    });
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SsePayload {
@@ -92,6 +142,7 @@ impl StreamBroadcaster {
             Ok(v) => v,
             Err(_) => return,
         };
+        acordar_atlas();
 
         let tabela = match parsed.get("t").and_then(|v| v.as_str()) {
             Some(t) => t,
@@ -447,5 +498,18 @@ impl StreamBroadcaster {
             }
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod testes_acordar_atlas {
+    use super::*;
+
+    #[test]
+    fn acorda_no_maximo_uma_vez_por_minuto() {
+        ULTIMO_ACORDAR_ATLAS.store(0, Ordering::Relaxed);
+        assert!(deve_acordar_atlas(1_000_000));
+        assert!(!deve_acordar_atlas(1_000_030));
+        assert!(deve_acordar_atlas(1_000_061));
     }
 }
