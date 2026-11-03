@@ -1292,7 +1292,7 @@ async fn verificar_comum(state: &AppState, c: &Conexao) -> Resultado {
             Resultado::novo(
                 "unknown",
                 format!(
-                    "Responde (HTTP {}), mas não há {nome} no ambiente da API para validar o token",
+                    "Responde (HTTP {}), mas não há {nome} no ambiente da API nem chave no cofre para validar o token",
                     r.http
                 ),
                 servico,

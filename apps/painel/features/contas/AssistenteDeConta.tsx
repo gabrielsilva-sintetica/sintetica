@@ -24,6 +24,8 @@ export interface PresetDoAssistente {
   servico: string;
   nome: string;
   campos?: Record<string, string>;
+  /** A conta já tem credencial no cofre: colar outra é opcional. */
+  temSegredo?: boolean;
 }
 
 interface Props {
@@ -82,7 +84,8 @@ export function AssistenteDeConta({ aberto, catalogo, preset, aoFechar, aoConclu
 
   const faltaCampo = escolhido?.campos.find((c) => c.obrigatorio && !(campos[c.id] ?? "").trim());
   const pedeSegredo = !!escolhido?.segredoRotulo;
-  const dadosOk = !!escolhido && nomeValido(nome) && !faltaCampo && (!escolhido.segredoObrigatorio || !!preset || segredo.trim() !== "" || simulado);
+  const segredoObrigatorioAgora = !!escolhido?.segredoObrigatorio && !preset?.temSegredo;
+  const dadosOk = !!escolhido && nomeValido(nome) && !faltaCampo && (!segredoObrigatorioAgora || segredo.trim() !== "" || simulado);
 
   const enviar = async () => {
     if (!escolhido) return;
@@ -161,7 +164,7 @@ export function AssistenteDeConta({ aberto, catalogo, preset, aoFechar, aoConclu
             {escolhido.campos.map((c) => (
               <Input
                 key={c.id}
-                label={`${c.rotulo}${c.obrigatorio ? "" : " (opcional)"}`}
+                label={c.obrigatorio || /opcional/i.test(c.rotulo) ? c.rotulo : `${c.rotulo} (opcional)`}
                 type={c.tipo === "email" ? "email" : "text"}
                 inputMode={c.tipo === "numero" ? "decimal" : undefined}
                 value={campos[c.id] ?? ""}
@@ -173,11 +176,11 @@ export function AssistenteDeConta({ aberto, catalogo, preset, aoFechar, aoConclu
             {pedeSegredo ? (
               <div className={s.cofre}>
                 <Input
-                  label={`${escolhido.segredoRotulo}${escolhido.segredoObrigatorio && !preset ? "" : " (opcional)"}`}
+                  label={`${escolhido.segredoRotulo}${segredoObrigatorioAgora ? "" : " (opcional)"}`}
                   type="password"
                   value={segredo}
                   onChange={(e) => setSegredo(e.target.value)}
-                  placeholder={preset ? "Cole para guardar uma nova; vazio mantém a do cofre" : "Cole aqui"}
+                  placeholder={preset?.temSegredo ? "Vazio mantém a do cofre" : "Cole aqui"}
                   autoComplete="new-password"
                   spellCheck={false}
                   icon={<KeyRound size={16} />}
@@ -231,7 +234,7 @@ export function AssistenteDeConta({ aberto, catalogo, preset, aoFechar, aoConclu
                   {p.ok ? <CheckCircle2 size={16} aria-hidden="true" /> : <XCircle size={16} aria-hidden="true" />}
                   <div>
                     <strong>{ROTULOS_DOS_PASSOS[p.passo] ?? p.passo}</strong>
-                    <p>{p.detalhe}{p.ms !== null ? ` (${p.ms} ms)` : ""}</p>
+                    <p>{p.detalhe}</p>
                   </div>
                 </li>
               ))}
@@ -240,7 +243,7 @@ export function AssistenteDeConta({ aberto, catalogo, preset, aoFechar, aoConclu
               <p className={s.pequeno}>Ficou aguardando: sem chave válida no cofre ou sem login confirmado. Quando estiver pronta, use o botão do cartão da conta.</p>
             ) : null}
             <div className={s.acoes}>
-              <Button variant="secondary" onClick={() => { setPasso(0); setServico(""); setNome(""); setCampos({}); setResultado(null); }}>Adicionar outra</Button>
+              <Button variant="secondary" onClick={() => { setPasso(0); setServico(""); setNome(""); setCampos({}); setResultado(null); setSimulado(false); }}>Adicionar outra</Button>
               <Button onClick={aoFechar}>Fechar</Button>
             </div>
           </div>

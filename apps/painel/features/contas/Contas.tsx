@@ -144,7 +144,7 @@ export function Contas() {
   const colarChave = (c: Conta) => {
     const prefixo = catalogo.data?.find((x) => x.slug === c.servico)?.prefixoLabel;
     if (!c.servico || !prefixo) return;
-    setPreset({ servico: c.servico, nome: nomeDaConta(c.label, prefixo), campos: {} });
+    setPreset({ servico: c.servico, nome: nomeDaConta(c.label, prefixo), campos: {}, temSegredo: c.segredoNoCofre });
     setAberto(true);
   };
 
