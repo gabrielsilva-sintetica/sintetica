@@ -1,7 +1,7 @@
 # Log do job `vid-abertos`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `e8910952-b4cf-4678-a06f-eccdb179ca14`  ·  **Duração:** 10 min 9 s  ·  **Batimentos:** 2
+- **Execução (run_id):** `e8910952-b4cf-4678-a06f-eccdb179ca14`  ·  **Duração:** 15 min 9 s  ·  **Batimentos:** 3
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
 - **Itens concluídos agora:** 0
@@ -9,10 +9,6 @@
 
 ## Últimas linhas da saída
 ```text
-Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 1142.55it/s]
-
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
-Loading checkpoint shards:  50%|█████     | 1/2 [00:36<00:36, 36.79s/it]
 Loading checkpoint shards: 100%|██████████| 2/2 [01:01<00:00, 29.44s/it]
 Loading checkpoint shards: 100%|██████████| 2/2 [01:01<00:00, 30.54s/it]
 
@@ -69,4 +65,8 @@ Loading pipeline components...: 100%|██████████| 10/10 [00:0
  58%|█████▊    | 7/12 [04:43<03:25, 41.16s/it]
  67%|██████▋   | 8/12 [05:25<02:45, 41.32s/it]
  75%|███████▌  | 9/12 [06:06<02:04, 41.43s/it]
+ 83%|████████▎ | 10/12 [06:48<01:22, 41.46s/it]
+ 92%|█████████▏| 11/12 [07:30<00:41, 41.76s/it]
+100%|██████████| 12/12 [08:12<00:00, 41.80s/it]
+100%|██████████| 12/12 [08:12<00:00, 41.06s/it]
 ```
