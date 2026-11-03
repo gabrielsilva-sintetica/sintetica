@@ -2,16 +2,16 @@
  "schema": "a2a.colab-log.v1",
  "name": "vid-abertos",
  "project": "painel-a2a",
- "run_id": "e8910952-b4cf-4678-a06f-eccdb179ca14",
+ "run_id": "95cab5cb-e5fe-4cb6-8c52-8d71e4713d98",
  "state": "running",
  "phase": "executando",
  "exit_code": null,
  "reason": null,
- "duration_seconds": 1809,
- "heartbeats": 6,
- "resumed_items": 0,
+ "duration_seconds": 7,
+ "heartbeats": 0,
+ "resumed_items": 1,
  "items_done": 1,
  "artifacts": [],
- "updated_at": "2026-11-03T04:06:24Z",
- "log_pushed": true
+ "updated_at": "2026-11-03T05:59:32Z",
+ "log_pushed": false
 }
