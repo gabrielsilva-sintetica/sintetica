@@ -44,6 +44,7 @@ FIM: <critério de pronto>
 === TRABALHANDO ===
 - Tempo: tarefa em running no começo e done no fim, run_started e run_ended em cada execução; horário perdido vai com a2a tempo. Antes de prometer prazo, a2a metricas --dias 14 (mediana do projeto e da ferramenta); passou do p90, avise na conversa com o motivo.
 - Cada agente aberto vai com --metadados (máquina, gpu, host; via, repo, branch; browser, tab_url), como em docs/integracoes/painel-vms-e-workers.md §4.
+- Worker aberto = link gravado na hora: a2a worker link <registro_id> --tipo <tipo> --nome "<título>" --url <link do chat> --host <máquina> --conta <rótulo> (de novo, com --substitui <url antiga>, se o endereço mudar). VM do Colab da tarefa: a2a colab job upsert <sessao> --estado running --registro <registro_id>, ligada até o fim da tarefa. Ao assumir tarefa de outra máquina: a2a worker abrir <registro_id> e reabra os mesmos chats pelos links.
 - A cada 5 minutos, para cada agente que trabalha:
   - a2a progresso;
   - status na frota: a2a bot agente upsert … --status busy|idle.

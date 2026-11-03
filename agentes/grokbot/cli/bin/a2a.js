@@ -102,7 +102,11 @@ Organização e dados (Supabase por RPC; saída em JSON; entrada por flags, --js
   a2a registro consultar <colecao> [--chave <k>] [--tag a,b] [--contem <json>] [--ordem asc|desc] [--apagados] [--todos]
   a2a registro apagar <colecao> --chave <k> | --id <uuid>
   a2a colab job upsert <sessao> --estado queued|running|succeeded|failed|canceled [--runtime <cpu|gpu-t4>] [--inicio <ISO>] [--fim <ISO>] [--cu <n>]
-                       [--artefatos a,b] [--log <caminho.md>] [--projeto <slug>] [--packet PKT-...] [--pedido-por <agente>] [--metadata <json>]   (o Grok reporta o que leu do Colab)
+                       [--artefatos a,b] [--log <caminho.md>] [--projeto <slug>] [--packet PKT-...] [--pedido-por <agente>] [--metadata <json>]
+                       [--registro <id da tarefa em registro_tarefas>]   (o Grok reporta o que leu do Colab; --registro liga a VM à tarefa: não desligar até o fim dela)
+  a2a worker link <registro_id> --tipo chatgpt_web|grok_web|gemini_web|claude_web|deepseek_web|other --nome "<título do chat>" --url <link do chat> [--host <máquina>] [--conta <rótulo>] [--substitui <url antiga>]
+  a2a worker abrir <registro_id> [--tipo <tipo>]      (links salvos: a próxima máquina reabre os mesmos chats)
+  a2a worker listar [--projeto <slug>] [--estado em_andamento,parada]   (tarefas com worker_links e VMs vivas, como o Atlas lê)
   a2a colab job listar [--estado running,queued] [--sessao <s>] [--projeto <slug>] [--desde <ISO>] [--todos]
   a2a bucket criar <nome> [--publico] [--limite-mb <n>] [--tipos <mime,mime>]
   a2a bucket listar [<bucket>] [--prefixo <p>]

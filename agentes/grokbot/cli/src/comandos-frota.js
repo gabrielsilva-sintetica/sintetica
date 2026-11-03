@@ -32,6 +32,7 @@
 // O bot é sempre o A2A_AGENT_SLUG deste terminal (cada Grok Bot tem o seu). Escrita com o Supabase fora do ar vai
 // para a fila local (a2a fila reenviar).
 
+import { workerLink, workerAbrir, workerListar } from './comandos-worker-link.js';
 import { executarCursor, executarRepo } from './comandos-cursor.js';
 import fs from 'node:fs';
 import { ErroDeUso } from './dados.js';
@@ -174,6 +175,9 @@ async function aviso(ctx, positional, flags) {
 /** Chat de IA numa guia de navegador. Comandante padrão = este bot (A2A_AGENT_SLUG). */
 async function worker(ctx, positional, flags) {
   const [, acao] = positional;
+  if (acao === 'link') return await workerLink(ctx, positional, flags, escrever);
+  if (acao === 'abrir') return await workerAbrir(ctx, positional, flags);
+  if (acao === 'listar') return await workerListar(ctx, flags);
   if (acao !== 'upsert') throw new ErroDeUso('Uso: a2a worker upsert --tipo chatgpt_web --nome "<título do chat>" --url <guia> --navegador "<navegador>" [--host <máquina>]');
   const p = metadados(flags, mapear(await lerEntradaBase(flags, positional), flags, {
     tipo: 'kind', nome: 'name', url: 'tab_url', navegador: 'browser', host: 'host', comandante: 'commander',

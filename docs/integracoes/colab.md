@@ -15,6 +15,9 @@
 ## Eventos
 Formato do contrato 02: `run_started`, `colab_job` (`running` → `succeeded`/`failed`), `progress` por batimento (`tool: colab`, percentual/etapa que o script informou), `run_ended`, `error`. Gravados em `eventos.jsonl`. **Por padrão quem pediu o job (o Grok, com o CLI `a2a`) encaminha ao Supabase**; se `A2A_SUPABASE_URL`/`A2A_SUPABASE_KEY` forem entregues à VM, o runner envia direto por `ingest_events` (contrato 01b) e tenta de novo nos batimentos seguintes.
 
+## Ligação com o registro de tarefas (troca de contas)
+`a2a colab job upsert <sessao> --estado running --registro <registro_id>` grava o job e liga a VM à tarefa (`registro_tarefas.colab_job_id`), para o Atlas e a próxima máquina saberem que a VM está viva e de qual tarefa. A VM fica ligada até o fim da tarefa (contrato `docs/integracoes/registro-de-tarefas-e-troca-de-contas.md`, item 6): `parar` só depois que o log chegou ao ramo `logs/colab` e a tarefa terminou; o Atlas confere o estado (`a2a worker listar`) antes de qualquer troca de conta. Os links dos chats de Workers da mesma tarefa ficam em `a2a worker link`.
+
 ## Limites e custos (do documento `a2a/referencia/01` e `05`; conferir no Colab antes de jobs longos)
 CU expiram em 90 dias; plano grátis: sessão de até ~12 h, GPU não garantida, ociosidade derruba; disco da VM some com a sessão. `colab usage` mostra saldo. `colab` CLI instalada no WSL: 0.7.4 (há 0.7.5 disponível).
 

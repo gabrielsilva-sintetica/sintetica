@@ -37,3 +37,6 @@ node ./bin/a2a.js ajuda
 
 ## Aviso do método (1.15.0)
 `a2a comandos` devolve cada comando com o campo extra `aviso_do_metodo` (texto de `src/aviso-do-metodo.txt`, igual ao canônico `docs/integracoes/aviso-do-metodo.txt`; `src/aviso.js`). O despertar do ouvinte recebe o mesmo texto em `A2A_CMD_AVISO`.
+
+## Links de Workers e VMs no registro de tarefas (frente 4 da troca de contas)
+- `src/comandos-worker-link.js` + `test/comandos-worker-link.test.mjs`: `a2a worker link <registro_id> --tipo --nome --url [--host --conta --substitui]` (grava `agents.external_ref` pelo `upsert_worker` e a lista em `registro_tarefas.worker_links`; repetir atualiza, link com credencial é recusado), `a2a worker abrir <registro_id> [--tipo]` e `a2a worker listar [--projeto --estado]`. `a2a colab job upsert ... --registro <id>` liga a VM (`colab_job_id`). RPCs (migration `20261103000000`): `registro_tarefa_worker_link` (idempotente por url, grava `agents.external_ref`), `registro_tarefa_gravar` (`colab_job_id`, `worker_links`) e `registro_tarefas_listar`.

@@ -100,9 +100,9 @@
   "descricao": "Serviço na VPS que percebe projeto novo, gera, corta e publica as peças e grava o manifesto sem deploy.",
   "execucao": {
    "id": "e32c048e-fff3-5d3f-b2ea-87359eb0685c",
-   "resumo": "Máquina viva conferida de ponta a ponta com IA: o timer criou sozinho seção e planeta de teste (Cloud Cursor, Distilla, Oficina GPT, ampliação no Colab, bucket, galáxia sem deploy); teste limpo.",
+   "resumo": "Leitura do repositório trocada para o Cursor só pela CLI via fila (cursor-leitura), sem Cloud Agent nem API; testada na K2CON (20 s, cursor-2). Máquina viva conferida e no ar.",
    "branch": "claude/gvi-maquina-viva-0feb59",
-   "versao": 6,
+   "versao": 7,
    "fim": true
   }
  },

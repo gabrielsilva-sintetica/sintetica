@@ -64,10 +64,9 @@ export function carregarConfig(env = process.env) {
     // folga: mesmos padrões do Spider (carga de 5 min por núcleo e memória em uso)
     cargaAdiar: Number.parseFloat(e.MAQUINA_CARGA_ADIAR || e.SPIDER_CARGA_DELEGAR || '1.5'),
     memoriaAdiar: Number.parseFloat(e.MAQUINA_MEMORIA_ADIAR || e.SPIDER_MEMORIA_DELEGAR || '85'),
-    // leitura do repositório pelo Cloud Cursor (regra do Gabriel, 31/10); `off` desliga
+    // leitura do repositório pelo Cursor, só pela CLI via fila da VPS (regra do Gabriel, 31/10 e 01/11); `off` desliga
     leituraCursor: (e.MAQUINA_LEITURA_CURSOR || 'on') !== 'off',
-    cursorEnv: { CURSOR_API_KEY_SINTETICA: e.CURSOR_API_KEY_SINTETICA, CURSOR_API_KEY: e.CURSOR_API_KEY, CURSOR_API_URL: e.CURSOR_API_URL },
-    leituraEsperaS: inteiro(e.MAQUINA_LEITURA_ESPERA_S, 240, 10),
+    leituraEsperaS: inteiro(e.MAQUINA_LEITURA_ESPERA_S, 300, 10),
     // ampliação no Colab (receita ESRGAN.md do Estúdio Wan): `on` tenta o Colab primeiro e cai na CPU da VPS se não vier no prazo
     colab: (e.MAQUINA_COLAB || 'off') === 'on',
     colabAgente: e.MAQUINA_COLAB_AGENTE || 'colab-vm',

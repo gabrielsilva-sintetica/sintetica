@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { comparar, desejados, proximaVersao } from './plano.mjs';
 import { comFarol, promptDoBrief, sujeitoDaResposta, sujeitoPorCodigo } from './brief.mjs';
-import { lerRepositorio, pedidoDeLeitura, resumoDaLeitura } from './cursor.mjs';
+import { lerRepositorio, pastaDoClone, pedidoDeLeitura } from './cursor.mjs';
 import { decidirOnde, medirMaquina } from './capacidade.mjs';
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -77,15 +77,18 @@ export async function produzir(cfg, { sb, linha, frota, log }, d, opcoes = {}) {
   await sb.rpc('galaxia_peca_gravar', { ...base, estado: 'gerando', erro: null });
   const pedidos = [];
   try {
-    // repositório pelo Cloud Cursor (regra do Gabriel): o que a seção faz de verdade entra no brief; falhou, o brief segue com o dado do banco
+    // repositório pelo Cursor, só pela CLI via fila (regra do Gabriel): o que a seção faz de verdade entra no brief; falhou, o brief segue com o dado do banco
     if (!d.leitura && d.repoUrl && cfg.leituraCursor && !opcoes.semLeitura) {
-      const l = await (opcoes.ler || lerRepositorio)({ repo: d.repoUrl, nome: `Leitura: ${d.corpo}`, pedido: pedidoDeLeitura(d), esperarS: cfg.leituraEsperaS, env: cfg.cursorEnv });
+      const pasta = pastaDoClone(cfg, d.repoUrl);
+      const l = pasta
+        ? await (opcoes.ler || lerRepositorio)({ sb, nome: `Leitura: ${d.corpo}`, corpo: d.corpo, pedido: pedidoDeLeitura(d, pasta), pedidoPor: cfg.slug, esperarS: cfg.leituraEsperaS })
+        : { ok: false, erro: `sem clone de ${d.repoUrl} na VPS (a varredura das seções clona)` };
       log('cursor.leitura', { corpo: d.corpo, ok: l.ok, conta: l.conta || null, segundos: l.segundos || null, erro: l.erro || null });
       if (l.ok) {
-        d.leitura = resumoDaLeitura(l.texto);
+        d.leitura = l.texto;
         descritor.leitura = d.leitura;
-        descritor.leituraPor = `cloud-cursor:${l.conta}:${l.agente}`;
-        await ex.progresso(`Repositório lido pelo Cloud Cursor (${l.conta}) para ${d.corpo}`, { etapa: 'leitura' });
+        descritor.leituraPor = `cursor-cli:${l.conta}:${l.agente}`;
+        await ex.progresso(`Repositório lido pelo Cursor (CLI, ${l.conta}) para ${d.corpo}`, { etapa: 'leitura' });
       }
     }
     const b = await escreverSujeito(cfg, sb, d, { log, viaFila: opcoes.viaFila ?? cfg.brief === 'fila' });

@@ -10,9 +10,9 @@
 - Conceito novo (frente 2): seção = estrutura viva no chão do planeta, arte do recorte da textura do cliente. A máquina marca a seção com a família `terreno`; sem essa família na fábrica, as 19 seções ficam em `semFamilia` e nada é gerado. `terreno` já está ligado na VPS; as 19 seções existentes estão na fila da própria fábrica (a máquina as pula), então o ciclo só gera o que for novo.
 - Spider: checagem `maquina-viva.mjs` (lê `~/.sintetica/maquina-viva/estado.json`), o timer em `servicos-da-vps.mjs`, a tarefa `pecas-da-galaxia` em `capacidade.mjs` e a entrada no playbook. Instalado em `/opt/spider`.
 
-- Rodada 2: arquivamento automático de finalizados (`frota_arquivar_finalizados`, 52 → 33 agentes), leitura de repositório pelo Cloud Cursor no brief, gate de capacidade pela decisão do Spider e documento completo em `docs/integracoes/maquina-viva.md` (com a revisão do painel).
+- Rodada 2: arquivamento automático de finalizados (`frota_arquivar_finalizados`, 52 → 33 agentes), leitura de repositório pelo Cursor (CLI) no brief, gate de capacidade pela decisão do Spider e documento completo em `docs/integracoes/maquina-viva.md` (com a revisão do painel).
 
-- Rodada 3 (1/11): **teste real com IA concluído** (seção e planeta de teste pelo timer: Cloud Cursor, Distilla, Oficina GPT, Colab, corte, bucket, galaxia, e depois limpeza). `MAQUINA_COLAB=on` e `terreno` ligados na VPS; ampliação no Colab verificada de ponta a ponta (131 s a 889 s, contra ~6 min na CPU).
+- Rodada 3 (1/11): **teste real com IA concluído** (seção e planeta de teste pelo timer: Cursor (CLI), Distilla, Oficina GPT, Colab, corte, bucket, galaxia, e depois limpeza). `MAQUINA_COLAB=on` e `terreno` ligados na VPS; ampliação no Colab verificada de ponta a ponta (131 s a 889 s, contra ~6 min na CPU).
 
 ## 2. Decisões e o porquê
 - A máquina encadeia as frentes 1, 2 e 4 por subprocesso e RPC em vez de reimplementar: cada frente continua dona do seu código.
@@ -31,6 +31,8 @@
 
 - Colab: construído (`src/colab.mjs`, Drive + `talk_to_agent` ao `colab-vm`); `fabrica.py tudo` pula a ampliação se `ampliada.png` já existe. Armadilhas: `pkill -f` com o padrão na própria linha de comando mata a sessão SSH; `cut` no fim de um pipe de monitor segura a saída; o pane do app tem 1024 de largura (1440 só emulado).
 - A VPS vive no limite (carga 4,49 por núcleo medida): o gate adia; o pool de sessões do Supabase (15) é o gargalo a olhar.
+
+- **Cursor só pela CLI (02/11):** a leitura do repositório vai por `cursor-leitura` na fila da VPS, nunca por `POST /v1/agents`; o clone de cliente é lido por caminho absoluto (testado, 17,8 s, cursor-2). A versão antiga (Cloud Agent pela API) foi trocada.
 
 ## 4. Como continuar (próximos passos exatos)
 1. Ver o estado: `ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43 'node /srv/sintetica/sintetica/services/maquina-viva/bin/maquina-viva.mjs status'` e `journalctl --user -u maquina-viva -n 50`.
