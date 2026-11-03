@@ -96,10 +96,7 @@ test('executarPedido: Edwin devolve os blocos; erro conclui com erro; uso fica n
 
 test('comando do Atlas: bash sem IA na pasta do repositório, sem o aviso do método; falha conclui com erro', async () => {
   const api = apiFalsa([]);
-  const c = await executarPedido(cfg(), api, { id: 'c'.repeat(32), agente: 'atlas', titulo: 'hostname', prompt: 'MÉTODO DO GABRIEL (aviso)
-1. linha
-
-echo ola-$((1+1)); basename "$PWD"', repo: 'sintetica', ref: { tipo: 'comando' }, tentativas: 1 });
+  const c = await executarPedido(cfg(), api, { id: 'c'.repeat(32), agente: 'atlas', titulo: 'hostname', prompt: 'MÉTODO DO GABRIEL (aviso)\n1. linha\n\necho ola-$((1+1)); basename "$PWD"', repo: 'sintetica', ref: { tipo: 'comando' }, tentativas: 1 });
   assert.equal(c.erro, null);
   assert.equal(c.tipo, 'comando');
   assert.equal(c.modelo, 'bash');
