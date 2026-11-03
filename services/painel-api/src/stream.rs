@@ -143,6 +143,10 @@ impl StreamBroadcaster {
             Err(_) => return,
         };
         acordar_atlas();
+        // execução nova no registro permanente acorda o Spider (ele roda em todo processo, só enquanto há tarefa)
+        if parsed.get("t").and_then(|v| v.as_str()) == Some("registro_tarefas") && parsed.get("op").and_then(|v| v.as_str()) == Some("INSERT") {
+            crate::spider::acordar_spider();
+        }
 
         let tabela = match parsed.get("t").and_then(|v| v.as_str()) {
             Some(t) => t,
@@ -178,6 +182,9 @@ impl StreamBroadcaster {
                     let received_at: chrono::DateTime<chrono::Utc> = r.get("received_at");
                     let ev_type: String = r.get("type");
                     let severity: String = r.get("severity");
+                    if severity == "error" || severity == "critical" {
+                        crate::spider::acordar_spider();
+                    }
                     let summary: String = r.get("summary");
                     let data: Value = r.get("data");
                     let task_id: Option<Uuid> = r.get("task_id");
