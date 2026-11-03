@@ -22,6 +22,6 @@
 - Deploy da Vercel só com mudança em `services/` é cancelado pelo passo de ignorar (esperado).
 
 ## Como continuar
-- Mochi 1, HunyuanVideo 1.5 e LTX 2.5 entraram em 03/11 na §4 da skill `metodo-dos-workers` (mais `VIDEOS_ABERTOS.md` na skill e no `skills-manifesto.json`). As skills dos agentes estão em `latest`: o `--atualizar` só criou versão nova das skills, e a Distilla ficou na v1 e o VEGA na v8 (o update do agente sem mudança de configuração não gera versão). Teste R (5 centavos) confirmou a leitura da §4 nova.
+- Mochi 1, HunyuanVideo 1.5 e LTX 2.5 entraram em 03/11 na §4 da skill `metodo-dos-workers` (mais `VIDEOS_ABERTOS.md` na skill e no `skills-manifesto.json`). As skills dos agentes estão em `latest`: o `--atualizar` só criou versão nova das skills, e a Distilla ficou na v1 e o VEGA na v8 (o update do agente sem mudança de configuração não gera versão). Teste R (5 centavos) confirmou a leitura da §4 nova. Depois a §4 ganhou a direção do Gabriel (Wan massa rápida, LTX fotográfico comum, Hunyuan casar com a referência, Mochi auxiliar), o custo em CU pelo tempo (o Mochi não economiza), a lição "texto não reproduz ativo" e perdeu as licenças (ordem dele: modelos abertos, não precisa); teste S (5 centavos) certo nas quatro perguntas.
 - Não testado: pedido de peça a Worker pela Distilla, `--build`, modos plano e polimento, os "alvos pequenos" medidos no `/guia`.
 - O chat mostra "Vega" como autor da resposta de qualquer gerenciado (`ChatMessageItem.tsx`, autor fixo).
