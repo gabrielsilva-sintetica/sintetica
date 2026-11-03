@@ -95,6 +95,18 @@ Pedido do Gabriel: trocar de conta entre as máquinas (Grok, VPS, navegadores do
 ## 5. Passo a passo para criar cada conta
 **E-mail de cadastro (resposta do Gabriel, 03/11/2026: "Uso o e-mail da Sintetica"):** o endereço que o repositório e o cofre já registram como login Google da Sintetica é **`gabrielsilva@sinteticasolutions.com.br`** (perfil "Sintetica" do Chrome; cofre `google-sintetica`; `06_LOGINS_DA_MAQUINA.md`). É o e-mail da **conta 1** de cada serviço. O único outro endereço da Sintetica que achei nos arquivos é `contato@sinteticasolutions.com.br`, do site: **não sei se tem caixa de entrada nem se aceita login**; é candidato para a conta 2 se o Gabriel confirmar. Cada serviço aceita um cadastro por e-mail, então as contas 2 e 3 precisam de outro endereço: **a escolha por serviço é do Gabriel** (seção 7, item 1). Nenhum endereço foi inventado. Senha nunca entra no Git: só no cofre.
 
+**Plano de e-mails (Gabriel, 03/11/2026: "Sintetica, pessoal, gabriel@hermesia.ia.br e gabriel2@hermesia.ia.br"):**
+| Conta | E-mail de cadastro | Onde já aparece nos arquivos |
+|---|---|---|
+| **1** | `gabrielsilva@sinteticasolutions.com.br` | Google da Sintetica (cofre `google-sintetica`) |
+| **2** | `silva.gab.music539@gmail.com` (Google pessoal) | cofre `google-pessoal`; DeepSeek e ChatGPT principais |
+| **3** | `gabriel@hermesia.ia.br` | login da `claude-max-2` (caixa redirecionada para o Gmail da Sintetica) |
+| **4 (reserva)** | `gabriel2@hermesia.ia.br` | endereço da conta do usuário desta sessão; **não sei se tem caixa e login** nos serviços |
+
+Exceções já gravadas no painel (`metadata.email_planejado` de cada vaga; não é `login_email`, que só se preenche após o cadastro): serviços em que o e-mail pessoal já é a conta 1 (DeepSeek, ChatGPT, Grok, Cursor, Gemini) começam a vaga pela Sintetica (`deepseek-2`, `gpt-free-2`, `grok-2`...); `claude-web-1` = Sintetica e `claude-web-2` = pessoal (o hermesia já é da `claude-max-2`); `codespaces-2` fica sem e-mail planejado, porque o GitHub exige outra pessoa real. **Conferir antes de cadastrar se o e-mail já tem conta naquele serviço** (não verifiquei nenhum).
+
+**Quem cadastra:** o Gabriel (ou o dono do e-mail), não eu nem os Grok Bots a meu pedido. As senhas vão direto para o cofre (`a2a acesso gravar --rotulo <label>`); **este MD nunca leva senha**, e o MD de acessos com senhas, se o Gabriel quiser um, é privado e fica fora do Git (`~/.sintetica/`, como o `ACESSOS_E_CHAVES.md`).
+
 **Antes de tudo (vale para todos):**
 - janela **normal** do Chrome, **no perfil indicado**, nunca anônima; nunca sair de outra conta; use "Continue with Google" quando existir;
 - data de nascimento para checagem de idade: a que está em `agentes/grokbot/frota/06_LOGINS_DA_MAQUINA.md`;
