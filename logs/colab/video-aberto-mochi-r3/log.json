@@ -3,15 +3,31 @@
  "name": "vid-abertos",
  "project": "painel-a2a",
  "run_id": "54343737-172d-4d1c-8aca-dbd2440b78b3",
- "state": "running",
- "phase": "executando",
- "exit_code": null,
+ "state": "succeeded",
+ "phase": "encerrado",
+ "exit_code": 0,
  "reason": null,
- "duration_seconds": 7,
+ "duration_seconds": 231,
  "heartbeats": 0,
  "resumed_items": 0,
- "items_done": 2,
- "artifacts": [],
- "updated_at": "2026-11-03T04:37:06Z",
- "log_pushed": false
+ "items_done": 3,
+ "artifacts": [
+  {
+   "name": "ltx-i2v-2s.mp4",
+   "size": 431536,
+   "sha256": "1de1b60ac1c6bcfc194b7808e126f4b6ef1ea7d125a3373ddbb928de80c5fcc6"
+  },
+  {
+   "name": "ltx-t2v-2s.mp4",
+   "size": 481922,
+   "sha256": "649679625e5b2370e05aafe5900f59da77f3e5d890fd1a08ef086d44bfdf0d21"
+  },
+  {
+   "name": "resultado.json",
+   "size": 1367,
+   "sha256": "4c5f4aff2d0889d5105d01da28c41e2be5157f73f4a4d760683274f9e3d1594a"
+  }
+ ],
+ "updated_at": "2026-11-03T04:40:49Z",
+ "log_pushed": true
 }
