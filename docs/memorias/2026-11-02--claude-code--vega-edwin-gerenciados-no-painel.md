@@ -31,6 +31,8 @@ Seletor conferido em 375, 768 e desktop. Suítes: agente 197/197, painel 775/775
 
 - Um pedido de consulta ao Atlas MCP custou US$ 0,079 (o laço dele no Fly), avisado ao chat atlas-mcp-edwin.
 - Depois de tirar o laço customizado (22:20, tela publicada, VEGA v4): "quantos usuários? peça ao Atlas" ficou 3 min esperando o MCP; o Atlas deu 502 e, na segunda tentativa, bloqueio de leitura (service_role negado, rota de admin pede sessão de admin). O VEGA disse que não conseguiu, sem inventar número. Custo: Atlas US$ 0,126 sozinho, VEGA ~US$ 0,006. Lado do Atlas (em troca para o services/agente, pedido do Controle); avisado ao chat atlas-mcp-edwin. O painel fez a parte dele: sessão, eventos, uso e teto.
+- **Atlas nativo** (22:33, tela publicada, VEGA v4): o Atlas agora é o `services/agente` atrás do MCP (`services/agente/src/atlas`, chat atlas-mcp-edwin) e grava o próprio uso em `llm_usage` (conta vega) na conversa "Atlas: …" que cada pedido abre. O painel deixou de gravar `atlas.custo_usd` (contaria duas vezes) e só mostra no resumo do passo. "Quantos usuários? peça ao Atlas" → "3", ~10 s; VEGA US$ 0,0023 + Atlas US$ 0,018. Conferido no banco: sem linha dupla.
+- As linhas do Atlas ficam na conversa dele (sem usuário dono), então não entram no teto por usuário da painel-api; o teto da sessão gerenciada também não as vê (o custo do MCP é fora da Platform).
 
 ## O que falta (não testado)
 - **Caminho automático do Edwin** (planejamento e blocos aprovados em `/edwin`) continua na fila da VPS, como manda "nenhum agente abre o Vega" (só pessoa na tela abre agente pago). O Edwin gerenciado está no painel pela escolha da pessoa no seletor; levar o automático a ele é decisão do Gabriel.
