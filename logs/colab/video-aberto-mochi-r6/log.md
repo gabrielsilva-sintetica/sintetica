@@ -1,7 +1,7 @@
 # Log do job `vid-abertos`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `1ac539e9-e50c-42f1-9cd5-214b6f04693b`  ·  **Duração:** 15 min 9 s  ·  **Batimentos:** 3
+- **Execução (run_id):** `1ac539e9-e50c-42f1-9cd5-214b6f04693b`  ·  **Duração:** 20 min 9 s  ·  **Batimentos:** 4
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
 - **Itens concluídos agora:** 0
@@ -9,17 +9,6 @@
 
 ## Últimas linhas da saída
 ```text
-
-Loading weights:  90%|████████▉ | 197/219 [01:00<00:07,  2.95it/s][A
-
-Loading weights:  90%|█████████ | 198/219 [01:00<00:07,  2.65it/s][A
-
-Loading weights:  92%|█████████▏| 202/219 [01:01<00:03,  4.70it/s][A
-
-Loading weights:  93%|█████████▎| 203/219 [01:01<00:03,  4.95it/s][A
-
-Loading weights:  94%|█████████▎| 205/219 [01:03<00:05,  2.34it/s][A
-
 Loading weights:  94%|█████████▍| 206/219 [01:03<00:04,  2.66it/s][A
 
 Loading weights:  95%|█████████▍| 207/219 [01:03<00:04,  2.81it/s][A
@@ -69,4 +58,15 @@ The following part of your input was truncated because `max_sequence_length` is 
  60%|██████    | 24/40 [10:36<07:06, 26.66s/it]
  62%|██████▎   | 25/40 [11:03<06:39, 26.66s/it]
  65%|██████▌   | 26/40 [11:29<06:13, 26.66s/it]
+ 68%|██████▊   | 27/40 [11:56<05:46, 26.63s/it]
+ 70%|███████   | 28/40 [12:23<05:19, 26.63s/it]
+ 72%|███████▎  | 29/40 [12:49<04:52, 26.63s/it]
+ 75%|███████▌  | 30/40 [13:16<04:26, 26.64s/it]
+ 78%|███████▊  | 31/40 [13:43<03:59, 26.63s/it]
+ 80%|████████  | 32/40 [14:09<03:33, 26.64s/it]
+ 82%|████████▎ | 33/40 [14:36<03:06, 26.63s/it]
+ 85%|████████▌ | 34/40 [15:02<02:39, 26.58s/it]
+ 88%|████████▊ | 35/40 [15:29<02:12, 26.56s/it]
+ 90%|█████████ | 36/40 [15:55<01:46, 26.56s/it]
+ 92%|█████████▎| 37/40 [16:22<01:19, 26.59s/it]
 ```
