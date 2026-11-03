@@ -3,9 +3,10 @@
 - **Data:** 2026-11-02 · **Agente:** claude-code (sessão "vega-edwin-gerenciados-painel", iniciada pelo chat de controle) · **Ordem do Gabriel:** "colocando os agentes VEGA e Edwin como os agentes em produção no painel, para testar em execuções MUITO simples e baratas, mas reais".
 
 ## Estado em uma tela
-- Chat principal e Vega flutuante têm o seletor **Quem responde** (Seletor do `packages/ui`): **Vega** (padrão, o de sempre) ou **VEGA gerenciado**. Lembrado no navegador junto de Web/Código/esforço (`sintetica:vega:opcoes`, campo `agente`). Vai em `options.agente`; a painel-api repassa sem mudança.
+- Chat principal e Vega flutuante têm o seletor **Quem responde** (Seletor do `packages/ui`): **Vega** (padrão, o de sempre), **VEGA gerenciado** ou **Edwin gerenciado**. Lembrado no navegador junto de Web/Código/esforço (`sintetica:vega:opcoes`, campo `agente`). Vai em `options.agente`; a painel-api repassa sem mudança.
 - `services/agente/src/gerenciado/`: uma sessão da Claude Platform por conversa (`~/.sintetica/estado/sessoes-gerenciadas.json` na VPS), orçamento da sessão = menor entre `AGENTE_GERENCIADO_TETO_USD` (padrão US$ 1) e o que resta do teto da conversa (US$ 20). Eventos da sessão viram os SSE de sempre (`text_delta` com prévia ao vivo, `tool_call`/`tool_result`, `usage`, `done`).
-- `pedir_a_camada_1` (ferramenta customizada do VEGA v3) é atendida pelo Atlas portado (`gerenciado/atlas.ts`): Haiku 5.5 alto, CLI do Cursor da VPS para o repositório, psql para as consultas nomeadas.
+- Ids, versões, ambiente e cofre vêm de `agentes/camadas-piloto/estado.json` (lido no boot do agente). Com `ambiente_mcp` + `cofre_atlas` (VEGA v4 e Edwin v1, do chat atlas-mcp-edwin), a sessão nasce no ambiente do MCP com `vault_ids` e o Atlas responde como MCP (`pedir_ao_atlas` no Fly `sintetica-atlas`); o custo que o Atlas MCP devolve (`atlas.custo_usd`) vira linha `atlas`. Sem esses campos (Fly sem o arquivo), vale o VEGA v3 com `pedir_a_camada_1` atendida pelo Atlas portado (`gerenciado/atlas.ts`).
+- Agentes do time (o Edwin dentro do VEGA) e o conselheiro Opus aparecem como passos na linha do tempo; o turno só fecha quando os fios filhos terminam.
 - `painel.llm_usage`, conta `vega`: `vega-gerenciado` (cada chamada, preço de tabela do Haiku), `atlas` (layer worker), `vega-gerenciado:tempo` (segundos ativos × US$ 0,08/h), `vega-gerenciado:ajuste` (diferença para o custo de tabela da sessão acima de 1 centavo; é onde aparece o conselheiro Opus).
 - Frota: `vega-gerenciado` (camada sol, `external_ref` = agent id) e `edwin-gerenciado` (camada diretor, pai vega-gerenciado, sem id ainda). Migration `20261102200000_painel_agentes_gerenciados.sql`, aplicada pela VPS (psql + linha em `schema_migrations`). A camada vai em `metadata.camada`: o gatilho `trg_agents_camada` põe `sol` em todo `panel_agent` sem ela.
 - Chip de custo do chat mostra 4 casas abaixo de um centavo.
@@ -17,6 +18,8 @@
 | Mesma conversa: "quantos usuários? peça à camada 1" | "3 usuários: gabriel, Bruno Sabino e Fernando", 2 passos (Atlas: consultar_painel) | US$ 0,00115 |
 | Flutuante, 375: "o que a tela de Tarefas mostra" | resposta pelo Atlas (CLI do Cursor), disse que a leitura foi parcial; 31 s | US$ 0,00204 |
 | Prova na VPS antes do deploy (mesmo código) | "primeira linha do CLAUDE.md" certa pelo Atlas, 15 s | US$ 0,0013 |
+| Prova na VPS com o estado novo: VEGA v4 + Atlas MCP | "3" (usuários), `pedir_ao_atlas` → consultar_painel, 18 s | US$ 0,0031 |
+| Prova na VPS: Edwin gerenciado v1 | "Sou o Edwin, o gravador de bordo…", 5 s | US$ 0,00095 |
 Seletor conferido em 375, 768 e desktop. Suítes: agente 197/197, painel 775/775, `next build` verde, Vercel READY.
 
 ## Achados e consertos
@@ -26,6 +29,6 @@ Seletor conferido em 375, 768 e desktop. Suítes: agente 197/197, painel 775/775
 - O chat do Atlas criou uma versão nova do VEGA com o MCP do Atlas (`sintetica-atlas.fly.dev`): sessão sem versão fixa dá 400 (host bloqueado pelo ambiente). A produção fixa a `versao` do `estado.json` (3), então segue; avisado ao chat atlas-mcp-edwin para liberar o host antes de subir a versão.
 
 ## O que falta (não testado)
-- **Edwin gerenciado:** sem agente ainda. Entra sozinho quando `agentes/camadas-piloto/estado.json` tiver `edwin_agente` (opcionais `edwin_versao`, `edwin_ambiente`, `edwin_memoria`) e o agente reiniciar; aí falta pôr a opção no seletor (`OPCOES_DE_AGENTE` em `ChatComposer.tsx`) e ligar o caminho de execução do Edwin (hoje a fila da VPS) ao agente gerenciado.
+- **Caminho automático do Edwin** (planejamento e blocos aprovados em `/edwin`) continua na fila da VPS, como manda "nenhum agente abre o Vega" (só pessoa na tela abre agente pago). O Edwin gerenciado está no painel pela escolha da pessoa no seletor; levar o automático a ele é decisão do Gabriel.
 - O teto por usuário continua só na painel-api antes de cada mensagem (soma as linhas acima); a sessão não sabe o que resta do teto do usuário.
 - Conversa longa e confirmação humana: o gerenciado não usa os cartões de confirmação do painel.
