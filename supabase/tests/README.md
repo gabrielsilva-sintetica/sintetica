@@ -10,6 +10,7 @@
 | `local_roles.sql` | cria `anon`, `authenticated` e `service_role` no Postgres puro (o Supabase já os traz). **Só local** |
 | `rest_remoto.sh` | teste **pela API REST do projeto remoto** (18 verificações): `anon` negado (401), chave de serviço sem acesso às tabelas (403) e com `rpc/list_accounts` 200, idempotência (`accepted` → `duplicated`, 1 linha), ciclo `register_agent` → `ingest_events` → `events`/`runs` → comando criado por SQL → `pull_commands` → `ack_command` `done`. Lê as chaves do `.env.local` sem imprimi-las, cria o agente `a2-teste` e **apaga tudo** no fim. Só remoto |
 | `nova-migration.test.mjs` | teste do gerador `supabase/scripts/nova-migration.mjs` (nome, timestamp crescente, esqueleto seguro, `--simular`, nenhum valor de segredo). Não chama o Supabase. Rodar: `node --test supabase/tests/nova-migration.test.mjs` |
+| `registro_tarefas.sql` | registro permanente de tarefas, conta ativa e auditoria do Atlas: RLS e permissões, upsert por id estável (preserva campos, mescla metadata), worker links, listas e abertas por projeto, limpeza (só `finalizada`, audita quando/quantidade/projetos), troca de conta (marca a antiga, audita, erros). Transação com rollback, não deixa dado; roda local e remoto |
 | `vault.sql` | teste do Vault no remoto: cria um segredo com valor gerado no banco (nunca impresso), lê decifrado, confere que está cifrado na tabela, atualiza, apaga; `anon` e `authenticated` sem acesso ao schema `vault`. Só remoto |
 
 ## Como rodar

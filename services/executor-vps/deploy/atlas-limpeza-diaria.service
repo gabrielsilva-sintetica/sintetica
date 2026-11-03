@@ -1,0 +1,8 @@
+[Unit]
+Description=Limpeza diaria do registro de tarefas: apaga as finalizadas e grava em painel.atlas_auditoria (sem IA)
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.sintetica/vps-db-direta.env
+ExecStart=/usr/bin/psql ${PAINEL_DATABASE_URL} -v ON_ERROR_STOP=1 -At -c "select painel.atlas_limpar_finalizadas()"
+TimeoutStartSec=2min

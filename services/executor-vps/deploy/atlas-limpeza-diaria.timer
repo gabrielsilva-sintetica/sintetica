@@ -1,0 +1,9 @@
+[Unit]
+Description=Limpeza diaria do registro de tarefas, ao fim do dia (23:50 Brasilia)
+
+[Timer]
+OnCalendar=*-*-* 23:50:00 America/Sao_Paulo
+Persistent=true
+
+[Install]
+WantedBy=timers.target
