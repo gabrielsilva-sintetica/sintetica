@@ -32,6 +32,7 @@ Produção: `docker build -f services/agente/Dockerfile -t sintetica-agente .` (
 | `PAINEL_INTERNAL_KEY` | sim | — | chave interna: autentica **as duas pontas** (painel-api → agente e agente → `/v1/interno/*`) | `fly secrets` (API e agente) |
 | `AGENTE_PORT` | não | `8081` | porta HTTP | env do Fly |
 | `AGENTE_COST_CEILING_USD` | não | `20` | teto de custo por conversa, em US$ | env do Fly |
+| `AGENTE_GERENCIADO_TETO_USD` | não | `1` | orçamento de uma sessão de agente gerenciado (seletor "Quem responde"), em US$ | env do serviço |
 | `AGENTE_MAX_TOOL_ROUNDS` | não | `40` | voltas de ferramenta por mensagem (máximo permitido: 60) | env do Fly |
 | `AGENTE_CACHE_TTL` | não | `5m` | duração do cache de prompt: `5m` ou `1h` (escrita de 1h custa mais; só vale com uso espaçado) | env do Fly |
 | `AGENTE_BASE_FILE` | não | `base/BASE.txt` | arquivo da BASE gerada pelo build | imagem |

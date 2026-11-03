@@ -23,6 +23,7 @@ O chat fala com a `painel-api` pelo BFF (`/api/chat/*`). Sem API, mostra erro co
 | `lib/turno.ts` | `executarTurno`: abre o SSE e classifica o fim (concluído, queda, abortado, falha HTTP); `servidorJaGravou` decide quando a retomada pode confiar no servidor |
 | `lib/chat-api.ts` | chamadas a `/api/chat/*` (conversas, histórico, POST SSE de mensagem e de approve/reject) e `GET packets/{code}` para a gaveta |
 | `lib/anexos.ts` | anexos e opções da mensagem: sobe o arquivo direto no Storage pela URL assinada (`POST /api/chat/anexos`, depois PUT com progresso), opções Web, Código e esforço (lembradas no navegador), leitura dos anexos gravados |
+| `ChatComposer` · seletor "Quem responde" | Vega (padrão) ou VEGA gerenciado da Claude Platform; vai em `options.agente`, lembrado no navegador junto das outras opções; o Vega flutuante tem o mesmo seletor (`services/agente/src/gerenciado/README.md`) |
 | `components/AnexosDoCampo.tsx` | hook `useAnexosDoCampo`, colar, arrastar e os chips com progresso; usado pelo `ChatComposer` e pelo Vega flutuante |
 | `lib/safe-markdown.tsx` | markdown sem HTML bruto (texto de agente continua texto) |
 | `components/` | peças visuais (`ConfirmationCard`, `ChatMessage*`, `ChatThreadList`, `AgentActivityPanel`, `ToolExecutionTimeline`, `UsageChip`, `ChatErrorState`, `ChatAviso`...) |

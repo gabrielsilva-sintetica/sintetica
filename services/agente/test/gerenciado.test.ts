@@ -1,0 +1,156 @@
+// Agentes gerenciados no chat (02/11): fluxo do turno sem modelo (L7). Cliente falso da Claude Platform com os eventos
+// que a sonda real de 02/11 mostrou (event_start/event_delta, agent.message, span.model_request_end, session.usage,
+// session.status_idle), Atlas falso pela porta do Claude e painel falso que grava o uso.
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import type Anthropic from "@anthropic-ai/sdk";
+import type { SseEvent } from "../src/events.ts";
+import { carregarAgentesGerenciados } from "../src/gerenciado/agentes.ts";
+import { ArmazemDeSessoes } from "../src/gerenciado/sessoes.ts";
+import { rodarTurnoGerenciado, type DependenciasGerenciadas } from "../src/gerenciado/turno.ts";
+import { criarLogger } from "../src/log.ts";
+import type { LinhaDeUso, PainelApi } from "../src/painel/client.ts";
+import { ClaudeFalso, texto, usarFerramenta } from "./support/claude-falso.ts";
+
+type Ev = Record<string, unknown>;
+
+function clienteFalso(roteiro: (enviado: Ev[]) => Ev[]) {
+  const criadas: Ev[] = [];
+  const enviados: Ev[] = [];
+  let fila: Ev[] = [];
+  let acordar: (() => void) | null = null;
+  const cliente = {
+    beta: {
+      sessions: {
+        async create(p: Ev) {
+          criadas.push(p);
+          return { id: `sesn_falsa_${criadas.length}` };
+        },
+        async retrieve() {
+          return { status: "idle", usage: { active_seconds: 2, list_cost: { amount: "0" } } };
+        },
+        events: {
+          async stream() {
+            return {
+              async *[Symbol.asyncIterator]() {
+                for (;;) {
+                  while (fila.length) yield fila.shift();
+                  await new Promise<void>((r) => (acordar = r));
+                }
+              },
+            };
+          },
+          async send(_id: string, corpo: { events: Ev[] }) {
+            enviados.push(...corpo.events);
+            fila = fila.concat(roteiro(corpo.events));
+            acordar?.();
+          },
+        },
+      },
+    },
+  };
+  return { cliente: cliente as unknown as Anthropic, criadas, enviados };
+}
+
+function painelFalso() {
+  const usos: LinhaDeUso[] = [];
+  const painel = {
+    async registrarUso(l: LinhaDeUso) {
+      usos.push(l);
+    },
+  } as unknown as PainelApi;
+  return { painel, usos };
+}
+
+const fimDoTurno = (custoCentavos = "0"): Ev[] => [
+  { type: "span.model_request_end", id: `sevt_fim_${Math.random()}`, model_usage: { input_tokens: 4, output_tokens: 128, cache_creation_input_tokens: 5066, cache_read_input_tokens: 0 } },
+  { type: "session.usage", usage: { active_seconds: 1.4, list_cost: { amount: custoCentavos } } },
+  { type: "session.status_idle", stop_reason: { type: "end_turn" } },
+];
+
+function deps(cliente: Anthropic, claude = new ClaudeFalso(() => ({ content: [texto("nada")] }))): DependenciasGerenciadas {
+  return { cliente, claude, agentes: carregarAgentesGerenciados("/nao/existe.json"), sessoes: new ArmazemDeSessoes(), tetoDaSessaoUsd: 1 };
+}
+
+const pedido = (threadId: string, extra: Partial<Parameters<typeof rodarTurnoGerenciado>[3]> = {}) => ({
+  threadId,
+  agente: carregarAgentesGerenciados("/nao/existe.json").get("vega-gerenciado")!,
+  texto: "Oi Vega",
+  mode: "chat" as const,
+  gastoUsd: 0,
+  tetoUsd: 20,
+  ...extra,
+});
+
+describe("VEGA gerenciado no chat", () => {
+  it("abre a sessão com orçamento, transmite o texto e grava o uso na conta vega", async () => {
+    const f = clienteFalso((evs) =>
+      evs[0]?.["type"] === "user.message"
+        ? [
+            { type: "event_start", event: { id: "m1", type: "agent.message" } },
+            { type: "event_delta", event_id: "m1", delta: { content: { type: "text", text: "Ok, " } } },
+            { type: "agent.message", id: "m1", content: [{ type: "text", text: "Ok, estou no painel." }] },
+            ...fimDoTurno(),
+          ]
+        : [],
+    );
+    const p = painelFalso();
+    const ev: SseEvent[] = [];
+    await rodarTurnoGerenciado(deps(f.cliente), p.painel, criarLogger("error"), pedido("t1"), (e) => ev.push(e));
+    assert.equal(f.criadas.length, 1);
+    assert.deepEqual(f.criadas[0]?.["budget"], { type: "limit", max_list_cost: { amount: "100", currency: "USD" } });
+    assert.equal(ev.filter((e) => e.event === "text_delta").map((e) => (e.data as { text: string }).text).join(""), "Ok, estou no painel.");
+    assert.ok(p.usos.length >= 1);
+    assert.ok(p.usos.every((u) => u.conta === "vega" && u.thread_id === "t1"));
+    assert.equal(p.usos[0]?.purpose, "vega-gerenciado");
+    const done = ev.find((e) => e.event === "done")?.data as { stop_reason: string; turn_cost_usd: number };
+    assert.equal(done.stop_reason, "end_turn");
+    assert.ok(done.turn_cost_usd > 0);
+  });
+
+  it("retoma a mesma sessão na segunda mensagem da conversa", async () => {
+    const f = clienteFalso((evs) => (evs[0]?.["type"] === "user.message" ? [{ type: "agent.message", id: `m${Math.random()}`, content: [{ type: "text", text: "ok" }] }, ...fimDoTurno()] : []));
+    const d = deps(f.cliente);
+    const p = painelFalso();
+    await rodarTurnoGerenciado(d, p.painel, criarLogger("error"), pedido("t2"), () => undefined);
+    await rodarTurnoGerenciado(d, p.painel, criarLogger("error"), pedido("t2", { texto: "e agora?" }), () => undefined);
+    assert.equal(f.criadas.length, 1);
+    assert.equal(f.enviados.filter((e) => e["type"] === "user.message").length, 2);
+  });
+
+  it("atende pedir_a_camada_1 pelo Atlas e devolve o resultado à sessão", async () => {
+    const f = clienteFalso((evs) => {
+      const t = evs[0]?.["type"];
+      if (t === "user.message") return [{ type: "agent.custom_tool_use", id: "ct1", name: "pedir_a_camada_1", input: { intencao: "consultar_dados", pedido: "quantos usuários?" } }, { type: "session.status_idle", stop_reason: { type: "requires_action" } }];
+      if (t === "user.custom_tool_result") return [{ type: "agent.message", id: "m2", content: [{ type: "text", text: "Três usuários." }] }, ...fimDoTurno()];
+      return [];
+    });
+    const atlas = new ClaudeFalso(() => ({ content: [usarFerramenta("r1", "responder_ao_vega", { status: "feito", agente_escolhido: "atlas", por_que: "consulta", resultado: "3", ponteiros: [] })] }));
+    const p = painelFalso();
+    const ev: SseEvent[] = [];
+    await rodarTurnoGerenciado(deps(f.cliente, atlas), p.painel, criarLogger("error"), pedido("t3"), (e) => ev.push(e));
+    const resultado = f.enviados.find((e) => e["type"] === "user.custom_tool_result");
+    assert.equal(resultado?.["custom_tool_use_id"], "ct1");
+    assert.match(JSON.stringify(resultado?.["content"]), /feito/);
+    assert.deepEqual(ev.filter((e) => e.event === "tool_call" || e.event === "tool_result").map((e) => e.event), ["tool_call", "tool_result"]);
+    assert.ok(p.usos.some((u) => u.purpose === "atlas" && u.layer === "worker"));
+  });
+
+  it("respeita o teto: conversa sem saldo não abre sessão; orçamento é o menor entre sessão e o que resta", async () => {
+    const f = clienteFalso(() => fimDoTurno());
+    const p = painelFalso();
+    const ev: SseEvent[] = [];
+    await rodarTurnoGerenciado(deps(f.cliente), p.painel, criarLogger("error"), pedido("t4", { gastoUsd: 20, tetoUsd: 20 }), (e) => ev.push(e));
+    assert.equal(f.criadas.length, 0);
+    assert.equal((ev.find((e) => e.event === "done")?.data as { stop_reason: string }).stop_reason, "cost_ceiling");
+    await rodarTurnoGerenciado(deps(f.cliente), p.painel, criarLogger("error"), pedido("t5", { gastoUsd: 19.7, tetoUsd: 20 }), () => undefined);
+    assert.deepEqual(f.criadas[0]?.["budget"], { type: "limit", max_list_cost: { amount: "30", currency: "USD" } });
+  });
+
+  it("orçamento atingido na Platform vira cost_ceiling", async () => {
+    const f = clienteFalso((evs) => (evs[0]?.["type"] === "user.message" ? [{ type: "session.status_idle", stop_reason: { type: "budget_reached" } }] : []));
+    const ev: SseEvent[] = [];
+    await rodarTurnoGerenciado(deps(f.cliente), painelFalso().painel, criarLogger("error"), pedido("t6"), (e) => ev.push(e));
+    assert.equal((ev.find((e) => e.event === "done")?.data as { stop_reason: string }).stop_reason, "cost_ceiling");
+  });
+});

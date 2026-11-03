@@ -74,7 +74,7 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Env:** `ANTHROPIC_API_KEY_VEGA`, `ANTHROPIC_API_KEY_SPIDER` (Spider direto na API, sem passar pelo Vega), `AGENTE_CACHE_TTL` (1h), `AGENTE_COST_CEILING_USD`.
 - **Cofre:** rótulo da conta Anthropic nova (Fernando).
 - **Checar:** conexão `anthropic-vega`; tela Custos (`painel.llm_usage`).
-- **Quem usa:** Vega, Edwin (leituras), Spider (revisão diária em `spider_execucoes`).
+- **Quem usa:** Vega, Edwin (leituras), Spider (revisão diária em `spider_execucoes`); **agentes gerenciados da Claude Platform** no chat (seletor "Quem responde": VEGA gerenciado `agent_015AKJPaYcXSVeANUCPDFxoC`, Edwin gerenciado quando existir; sessão por conversa com orçamento `AGENTE_GERENCIADO_TETO_USD`, código `services/agente/src/gerenciado/`).
 - **Se cair:** trocar `ANTHROPIC_API_KEY_VEGA` na VPS (`~/.sintetica/painel-prod.env`) e no segredo do Fly; reiniciar `painel-agente`.
 
 ### supabase

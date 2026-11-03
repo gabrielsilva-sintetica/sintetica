@@ -18,4 +18,5 @@
 | `log.ts` | log JSON com redação de segredos | todos |
 | `painel/` | cliente da porta `/v1/interno/*` | `loop`, `tools/` |
 | `tools/` | catálogo de ferramentas do contrato 07 | `loop` |
+| `gerenciado/` | agentes gerenciados da Claude Platform no chat (seletor "Quem responde"): VEGA gerenciado por sessão, Atlas na camada 1, uso em `llm_usage` (ver `gerenciado/README.md`) | `loop`, `painel/client` |
 | `distilla/` | o Distilla, subagente de front-end: BASE e índice próprios, laço com polimento 5x, evento `subagent` (D3) | `loop`, `tools/distilla` |

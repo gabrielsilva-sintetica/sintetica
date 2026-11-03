@@ -38,6 +38,7 @@ const config: Config = {
   painelInternalKey: CHAVE_INTERNA_FALSA,
   port: 0,
   costCeilingUsd: TETO_DA_CONVERSA_USD,
+  tetoGerenciadoUsd: 1,
   maxToolRounds: 12,
   cacheTtl: "5m",
   baseFile: "(em memória)",

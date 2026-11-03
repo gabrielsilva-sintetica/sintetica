@@ -31,6 +31,7 @@ export async function criarCenario(roteiro: Roteiro, sobrescrever: Partial<Confi
     painelInternalKey: CHAVE_INTERNA_FALSA,
     port: 0,
     costCeilingUsd: 1,
+    tetoGerenciadoUsd: 1,
     maxToolRounds: 12,
     cacheTtl: "5m",
     baseFile: "base/BASE.txt",
