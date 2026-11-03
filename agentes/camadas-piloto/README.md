@@ -124,6 +124,12 @@ Tudo conferido no banco; tarefas de teste ficaram `canceled` e notas apagadas.
 - A BASE enxuta não divide mais o cache com o Vega de produção: depois de uma hora parado, o primeiro pedido grava a BASE de novo (US$0,072 medido).
 - Visto na L: para "responder ok e a data", o Atlas respondeu ele mesmo em vez de enfileirar ao Spider; o VEGA percebeu e pediu de novo, e aí foi à fila.
 
+### Identidade, cadastro e o Atlas no chat (02/11/2026, noite)
+- **Identidade** (`docs/integracoes/atlas.md`): o azul do céu que ele carrega. Emblema do GPT pela Oficina na VPS (conceito A: as pernas do monograma sustentam a esfera armilar), remaster no Gemini Pro, `apps/painel/public/painel/atlas/`; vetor animado `AtlasMarca` em `packages/vega`.
+- **Cadastro:** `painel.agents` slug `atlas`, camada `diretor`, pai `vega-gerenciado` (migration `20261102230000_painel_atlas.sql`, aplicada e conferida no banco).
+- **No chat:** cartão do Atlas como o do Distilla (`AtlasCard`), pelo evento `subagent` que o turno gerenciado emite em volta do `pedir_ao_atlas`. Conferido na tela publicada (VEGA gerenciado, "Pede ao Atlas: quantas tarefas abertas tem o painel-a2a?"): ao vivo "carregando o céu" com o pedido; no fim "entregue · 2 passos" (projetos, lista de tarefas) e "6 · 8 s · US$ 0,0033"; na conversa reaberta, o mesmo cartão pelo histórico; 1440, 768 e 375 px sem rolagem horizontal.
+- Testes: painel 779/779, agente 205/205, typecheck do painel e do pacote do Vega limpos (na VPS).
+
 ### Não testado ou não feito
 - Frota pelo Atlas (`pedir_ao_bot_central`, `falar_com_agente`): **não testado** (criaria um bot de tarefa de verdade).
 - `edwin_etapa`, Distilla, Drive e propostas pelo Atlas: não testados.
