@@ -27,3 +27,24 @@ select p.projeto, 'vega', 'metodo', 'regras-do-gabriel:' || p.projeto || ':vega'
   from (select distinct projeto from painel.memoria) p
 on conflict (fonte, chave) do update set texto = excluded.texto, resumo = excluded.resumo, meta = excluded.meta, atualizado_em = now();`);
 console.log(psql(`select count(*) || ' entradas; iguais ao texto: ' || count(*) filter (where texto = $${tag}$${texto}$${tag}$) from painel.memoria where fonte = 'metodo' and chave like 'regras-do-gabriel:%'`));
+
+// Embedding das entradas fixas (fonte=metodo) que ainda não têm vetor: a busca da memória ordena por vetor primeiro, e
+// entrada só com palavras perde para os pedaços dos MDs (medido em 03/11). Mesmo modelo e formato do agente (memoria.ts).
+const chave = process.env.GEMINI_API_KEY;
+if (!chave) { console.log('sem GEMINI_API_KEY: entradas ficam só com palavras'); process.exit(0); }
+const linhas = JSON.parse(psql(`select coalesce(json_agg(json_build_object('id', id, 'doc', concat_ws(E'\n', titulo, resumo, texto))), '[]') from painel.memoria where fonte = 'metodo' and embedding is null`));
+const unicos = [...new Set(linhas.map((l) => l.doc.slice(0, 8000)))];
+if (!unicos.length) { console.log('todas as entradas fixas já têm vetor'); process.exit(0); }
+const MODELO = 'gemini-embedding-001';
+const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELO}:batchEmbedContents`, {
+  method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': chave },
+  body: JSON.stringify({ requests: unicos.map((t) => ({ model: `models/${MODELO}`, content: { parts: [{ text: t }] }, taskType: 'RETRIEVAL_DOCUMENT', outputDimensionality: 768 })) }),
+});
+if (!r.ok) { console.log('Gemini recusou (cota?):', r.status, '- as entradas ficam só com palavras até a próxima rodada'); process.exit(0); }
+const emb = (await r.json()).embeddings;
+const porDoc = new Map(unicos.map((t, i) => [t, emb[i].values]));
+for (const l of linhas) {
+  const v = porDoc.get(l.doc.slice(0, 8000));
+  psql(`update painel.memoria set embedding = '[${v.join(',')}]'::extensions.vector(768) where id = '${l.id}'`);
+}
+console.log(psql(`select count(*) || ' entradas fixas com vetor de ' || (select count(*) from painel.memoria where fonte = 'metodo') from painel.memoria where fonte = 'metodo' and embedding is not null`));
