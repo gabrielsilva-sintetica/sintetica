@@ -175,6 +175,7 @@ describe("textos e regras puras", () => {
     const t = montarPedidoDeWebhooks(bot, [bot], ["grok-machine"], "grok-1");
     assert.match(t, /NÃO cole a chave/);
     assert.match(t, /sem_chave/);
+    assert.match(t, /ordem nova do Gabriel/);
   });
   it("pendências: rótulo fresco resolve qualquer resposta; velho + 'mantido' ou sem resposta vale; 'enviado' sem chegar e ausente pendem", () => {
     const e2 = { quando: "2026-11-05T03:30:00Z", faltavam: [] };

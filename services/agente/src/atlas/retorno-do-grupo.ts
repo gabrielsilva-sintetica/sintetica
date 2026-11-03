@@ -134,7 +134,7 @@ export function montarPedidoDeWebhooks(machine: BotDoGrupo, centrais: BotDoGrupo
   return [
     `WEBHOOKS DAS ROTINAS (Atlas, segunda etapa da atualização do grupo ${conta}). Para cada bot central abaixo, abra a rotina dele no Grok ("Observação <slug>" ou, se ainda existir, "Ciclo A2A <slug>") e confira que o gatilho de webhook está LIGADO: ${lista}.`,
     `Só é preciso enviar de novo URL e chave se a rotina foi recriada, se o webhook estava desligado ou se o cofre não tem o rótulo. Para cada um que precisar: a2a acesso gravar --rotulo webhook-ciclo-<slug> --servico "Grok rotina" --url <URL do gatilho> --senha <chave do remetente> (acrescente --login <nome do cabeçalho> se a chave não for Authorization: Bearer). NÃO cole a chave em chat, log ou resposta.`,
-    `Se a tela da rotina guarda a chave mascarada e você não consegue lê-la, não invente: diga "sem_chave" para aquele bot. O Atlas então avisa o Gabriel com os passos exatos.`,
+    `Esta é uma ordem nova do Gabriel e vale sobre o trecho do seu prompt que diz que URL e chave do webhook não passam por você: se você CONSEGUE ver a chave na tela da rotina, envie-a ao cofre como acima. Se a tela a guarda mascarada e você não consegue lê-la, não invente: diga "sem_chave" para aquele bot. O Atlas então avisa o Gabriel com os passos exatos.`,
     `Responda com a2a ack <id deste comando> --status done --result '{"webhooks":{"<slug>":"mantido|enviado|sem_chave"}}' (um item por bot central: ${centrais.map((b) => b.slug).join(", ")}).`,
   ].join("\n\n");
 }
