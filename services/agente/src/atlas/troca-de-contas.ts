@@ -122,7 +122,7 @@ export async function executarTroca(deps: DepsDaTroca, plano: PlanoDeTroca, opco
 
   // (3) o que estava em execução na conta que saiu
   const abertos = await listarAbertos(banco, { conta_label: plano.de });
-  const projetos = [...new Set(abertos.map((r) => r.projeto))];
+  const projetos = [...new Set(abertos.flatMap((r) => (r.projeto ? [r.projeto] : [])))];
   const mds = new Map<string, string | null>();
   for (const slug of plano.bots_de) mds.set(slug, await deps.lerMd(`continuidade/grok/${slug}.md`).catch(() => null));
   const mds_lidos = [...mds].filter(([, t]) => t).map(([s]) => `continuidade/grok/${s}.md`);
