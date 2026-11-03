@@ -1,16 +1,19 @@
 # Log do job `vid-abertos`
 
-- **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `95cab5cb-e5fe-4cb6-8c52-8d71e4713d98`  ·  **Duração:** 30 min 9 s  ·  **Batimentos:** 6
+- **Projeto:** painel-a2a  ·  **Estado:** succeeded  ·  **Fase:** finalizando
+- **Execução (run_id):** `95cab5cb-e5fe-4cb6-8c52-8d71e4713d98`  ·  **Duração:** 34 min 17 s  ·  **Batimentos:** 6
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 1 item(ns) já concluído(s)
-- **Itens concluídos agora:** 1
-- **Último passo informado:** gerando hy-t2v-2s  ·  **Percentual:** 50
+- **Itens concluídos agora:** 2
+- **Último passo informado:** pronto hy-t2v-2s  ·  **Percentual:** 100
+- **Código de saída:** 0  ·  **Motivo:** -
+
+## Artefatos (peso fica fora do Git)
+- `hy-t2v-2s.mp4` — 123269 bytes · sha256 `91986ca7eccf…`
+- `resultado.json` — 573 bytes · sha256 `b7b3721a0964…`
 
 ## Últimas linhas da saída
 ```text
-
-Loading weights:   0%|          | 0/111 [00:00<?, ?it/s][A
 
 Loading weights:  34%|███▍      | 38/111 [00:00<00:00, 368.21it/s][A
 
@@ -69,4 +72,6 @@ Loading pipeline components...: 100%|██████████| 8/8 [00:01<
  97%|█████████▋| 29/30 [20:56<00:43, 43.34s/it]
 100%|██████████| 30/30 [21:41<00:00, 43.74s/it]
 100%|██████████| 30/30 [21:41<00:00, 43.37s/it]
+RESULTADO {"nome": "hy-t2v-2s", "modelo": "hunyuan15", "frames": 49, "fps": 24, "passos": 30, "dtype": "fp16", "tokens_prompt": null, "modo": "t2v", "carga_s": 140.7, "geracao_s": 1893.2, "difusao_s": 1359.7, "decodificacao_s": 533.5, "vae_ladrilho": 128, "vae_tentativas": ["ladrilho 256: CUDA out of memory. Tried to allocate 10.34 GiB. GPU 0 has a total capacity of 14.56 GiB o"], "vram_torch_gib"
+VIDEO_ABERTO_OK modelo=hunyuan15 pecas=1
 ```
