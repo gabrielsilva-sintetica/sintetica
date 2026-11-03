@@ -1,7 +1,7 @@
 # Log do job `vid-abertos`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `95cab5cb-e5fe-4cb6-8c52-8d71e4713d98`  ·  **Duração:** 20 min 9 s  ·  **Batimentos:** 4
+- **Execução (run_id):** `95cab5cb-e5fe-4cb6-8c52-8d71e4713d98`  ·  **Duração:** 25 min 9 s  ·  **Batimentos:** 5
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 1 item(ns) já concluído(s)
 - **Itens concluídos agora:** 1
@@ -9,13 +9,6 @@
 
 ## Últimas linhas da saída
 ```text
-Loading checkpoint shards:  71%|███████▏  | 5/7 [01:32<00:36, 18.30s/it]
-Loading checkpoint shards:  86%|████████▌ | 6/7 [01:50<00:18, 18.37s/it]
-Loading checkpoint shards: 100%|██████████| 7/7 [02:03<00:00, 16.64s/it]
-Loading checkpoint shards: 100%|██████████| 7/7 [02:03<00:00, 17.67s/it]
-/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
-  warnings.warn(
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 Guiders are currently an experimental feature under active development. The API is subject to breaking changes in future releases.
 
 Loading pipeline components...:   0%|          | 0/8 [00:00<?, ?it/s]
@@ -69,4 +62,11 @@ Loading pipeline components...: 100%|██████████| 8/8 [00:01<
  63%|██████▎   | 19/30 [13:42<08:00, 43.69s/it]
  67%|██████▋   | 20/30 [14:25<07:12, 43.26s/it]
  70%|███████   | 21/30 [15:09<06:33, 43.73s/it]
+ 73%|███████▎  | 22/30 [15:54<05:51, 44.00s/it]
+ 77%|███████▋  | 23/30 [16:36<05:03, 43.38s/it]
+ 80%|████████  | 24/30 [17:17<04:16, 42.79s/it]
+ 83%|████████▎ | 25/30 [18:01<03:34, 42.98s/it]
+ 87%|████████▋ | 26/30 [18:45<02:53, 43.39s/it]
+ 90%|█████████ | 27/30 [19:30<02:11, 43.77s/it]
+ 93%|█████████▎| 28/30 [20:14<01:27, 43.76s/it]
 ```
