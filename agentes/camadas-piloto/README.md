@@ -145,3 +145,48 @@ Tudo conferido no banco; tarefas de teste ficaram `canceled` e notas apagadas.
 - A skill `metodo-do-gabriel` ganhou nova versão com `processo/08` (método do leitor) e `processo/10` (hierarquia e terceirização), além de 06, 07 e 09 (`treino-v2.mjs`).
 - Teste E (pedido de proposta comercial longa): respondeu que vai à frota pela camada 1, sem redigir ele mesmo; leu o resumo da skill, não abriu o texto integral do 10. Custo abaixo de US$0,005.
 - O conselheiro do agente gerenciado só aceita o modelo (Opus 5.5), sem campo de esforço; o "Opus baixo" do 09 não é configurável ali.
+
+## Spider gerenciado (03/11/2026) — ordem do Gabriel
+"recriar o Spider como agente gerenciado nos mesmos moldes do VEGA e do Edwin, nesta mesma conta de API, tudo conectado (SE NÃO, NÃO ADIANTA), com todas as regras atualizadas e um treinamento bem suscinto e específico de otimização e garantia das regras, eficiência, debugging, busca de contas desconectadas, erros de execução, agentes parando no momento errado; com todas as conexões necessárias e uso do Opus APENAS onde for necessário, foco no uso do Sonnet 5.5 no baixo".
+
+### O que foi criado (ids em `estado.json`, script `setup-spider.mjs`)
+| Peça | O que é |
+|---|---|
+| Agente `Spider` (`agent_01LtDMmvSrJtzmg1h8JRvCmQ`) | Claude Sonnet 5.5 esforço baixo; versão 1 com conselheiro Opus 5.5 (Spider sozinho: chat e revisão); versão 2 sem conselheiro (no time do VEGA) |
+| Skill `spider-vigia` | curta: ordem de custo, o que olhar (contas, fila, custo, agentes parados, falhas, regras, conexões) com a tabela exata de cada um, como entregar; ao lado, `TREINAMENTO.md` do Spider e `MAPA_DAS_CONEXOES.md` para ler só a seção do achado |
+| Skills reaproveitadas | `metodo-do-gabriel` e `contrato-camada-1` |
+| Memória `spider-memoria-fixa` (só leitura) | quem é quem, onde roda cada peça, contas (só rótulos), modelos e custo, decisões |
+| VEGA versão 6 | o Spider entra no time ao lado do Edwin; o system ganhou a linha de quando mandar ao Spider |
+| Atlas | `origem` do `pedir_ao_atlas` aceita `spider` (publicado no Fly em 03/11; a conversa sai "Pedido da camada 2 (Spider gerenciado)") |
+| Painel | seletor "Quem responde" com o Spider gerenciado (`spider-gerenciado`), custo em `llm_usage` (conta `vega`, purpose `spider-gerenciado`, preço do Sonnet); `painel.agents` slug `spider-gerenciado`, camada `diretor`, pai `vega-gerenciado` (migration `20261103010000`, aplicada e conferida) |
+
+Fato da plataforma (03/11): agente com conselheiro conta como "tem os próprios subagentes" e não entra no time de outro (400 "maximum depth is 1"). Por isso a versão do time não tem conselheiro: no time, o Opus é o do VEGA. `setup-spider.mjs --atualizar` gera as duas versões de novo e atualiza o time.
+
+### Testes reais (03/11/2026, `testar-spider.mjs`, conta do Fernando)
+| Teste | Resultado observado | Plataforma (`list_cost`) | Atlas (`llm_usage`) |
+|---|---|---|---|
+| S1 conta sem crédito | grok-1 `limit_reached` desde 03/11 02:21 UTC, volta 05/11 03:00 UTC (disse que não testou se volta); diretor/grok = grok-2 (secundária). 1 pedido ao Atlas, 25 s | 4 centavos (1º uso: grava o cache, 11,7 mil tokens) | US$0,0039 |
+| S2 fila parada | nenhum pedido em `fila` ou `rodando`; 628 feitos, 163 com erro (último em 01/11). 1 pedido, 23 s | 2 centavos | US$0,0042 |
+| S3 custo fora do padrão | `llm_usage` `70411bad…`, purpose `atlas`, US$0,126 com tokens zerados (≈198x a mediana); causa marcada como provável (registro sem token) e conserto proposto pela fila. 1 pedido, 29 s | 3 centavos | US$0,0051 |
+| S4 VEGA chama o Spider (time) | o VEGA mandou ao Spider (`send_to_agent`), o Spider pediu ao Atlas e devolveu grok-1 sem crédito e o Colab degradado; o VEGA repassou. 43 s | 5 centavos (VEGA + Spider) | US$0,0052 |
+| C chat publicado (seletor "Spider gerenciado") | "qual conexão da tela Conexões não está ok agora?": sessão aberta em 1,5 s, 1 pedido ao Atlas, Colab degradado e conserto só proposto (nada enviado à fila), 21 s | US$0,0279 em `llm_usage` (3 linhas `spider-gerenciado` Sonnet + `:tempo`, conta `vega`) | US$0,0034 |
+Em todos: leu só a skill, o contrato e a memória; um pedido ao Atlas por assunto; conselheiro Opus não chamado (não era preciso); nada gravado. Visto no S4: o VEGA errou a conversão de hora ("meia-noite do dia 5 para o dia 4"); o dado do Spider estava certo.
+
+| Custo por pergunta simples | |
+|---|---|
+| Spider sozinho | ≈ US$0,02 a 0,04 na plataforma + US$0,004 a 0,005 do Atlas |
+| pelo VEGA (time) | ≈ US$0,05 + US$0,005 do Atlas |
+Para comparar: a revisão diária do Spider da VPS custa ≈ US$0,05 a 0,15 por conversa.
+
+No teste C a conversa aberta na tela era a do Atlas do S4 (a última da lista), então as linhas do Spider ficaram nessa conversa; o custo e a conta estão certos. No mapa do Spider: `painel.spider_teia` devolve `spider-gerenciado` (conferido no dado; a tela não foi olhada).
+
+### O Spider da VPS continua
+`/opt/spider` (systemd `spider`) segue com as sondas, a ronda, o auditor, a caça a bugs, os consertos e a revisão diária. Nada foi desligado.
+
+### Revisão diária como implantação agendada (não ligada)
+Recomendação: quando o Spider gerenciado estiver provado, a revisão diária (07:15, Brasília) pode virar uma implantação agendada da plataforma com o Spider versão 1 (com conselheiro), a mesma memória e o cofre do Atlas, e o `revisao-diaria.md` como mensagem. As rondas por código (sondas, ronda, auditor, caça) ficam no `/opt/spider`, porque não usam modelo. Não foi ligado: falta combinar com o Gabriel.
+
+### Não testado
+- Conserto de verdade pela fila (agente spider, tipo plano ou código): não pedido nos testes, para não abrir branch.
+- Conselheiro Opus do Spider: não foi chamado em nenhum teste (as perguntas não pediam).
+- Implantação agendada e webhooks: não criados.

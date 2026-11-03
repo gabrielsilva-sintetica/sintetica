@@ -9,7 +9,7 @@
 > 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
 <!-- /aviso-do-metodo -->
 
-Ordem do Gabriel (02/11): "colocando os agentes VEGA e Edwin como os agentes em produção no painel, para testar em execuções MUITO simples e baratas, mas reais". No chat (principal e flutuante), o seletor **Quem responde** escolhe entre o **Vega** de sempre (padrão, todas as ferramentas), o **VEGA gerenciado** e o **Edwin gerenciado**. Os gerenciados chamam o **Atlas** (camada 1) sozinhos, por MCP (`https://sintetica-atlas.fly.dev/mcp`, credencial no cofre da Platform); o painel não roda laço de ferramenta para eles. A escolha vai em `options.agente` (`vega` · `vega-gerenciado` · `edwin-gerenciado`); a painel-api repassa as opções como vieram.
+Ordem do Gabriel (02/11): "colocando os agentes VEGA e Edwin como os agentes em produção no painel, para testar em execuções MUITO simples e baratas, mas reais". No chat (principal e flutuante), o seletor **Quem responde** escolhe entre o **Vega** de sempre (padrão, todas as ferramentas), o **VEGA gerenciado** e o **Edwin gerenciado**. Os gerenciados chamam o **Atlas** (camada 1) sozinhos, por MCP (`https://sintetica-atlas.fly.dev/mcp`, credencial no cofre da Platform); o painel não roda laço de ferramenta para eles. Desde 03/11 também o **Spider gerenciado** (Sonnet 5.5 baixo, conselheiro Opus; `agentes/camadas-piloto/README.md` § Spider gerenciado). A escolha vai em `options.agente` (`vega` · `vega-gerenciado` · `edwin-gerenciado` · `spider-gerenciado`); a painel-api repassa as opções como vieram.
 
 | Arquivo | Para quê |
 |---|---|
@@ -18,7 +18,7 @@ Ordem do Gabriel (02/11): "colocando os agentes VEGA e Edwin como os agentes em 
 | `turno.ts` | o turno: cria ou retoma a sessão no ambiente do MCP com o cofre (orçamento = menor entre `AGENTE_GERENCIADO_TETO_USD` e o que resta do teto da conversa), transmite os eventos como SSE do chat (`text_delta`, `tool_call`/`tool_result` das ferramentas, do MCP do Atlas, do time e do conselheiro, `usage`, `done`) e grava cada chamada em `painel.llm_usage` (conta `vega`). Ferramenta customizada recebe erro (a sessão não fica presa) |
 
 ## Custo gravado em `painel.llm_usage`
-- `purpose = vega-gerenciado`, `layer = manager`: cada `span.model_request_end` pelo preço de tabela do Haiku 5.5.
+- `purpose = vega-gerenciado` (ou `edwin-gerenciado`, `spider-gerenciado`), `layer = manager`: cada `span.model_request_end` pelo preço de tabela do modelo do agente (Haiku 5.5; Sonnet 5.5 no Spider).
 - O Atlas (o `services/agente` atrás do MCP, `services/agente/src/atlas`) grava o próprio uso, na conversa "Atlas: …" que cada pedido abre; o painel só mostra o custo dele no resumo do passo e dá a essa conversa o dono da conversa da pessoa (`POST /v1/interno/threads/{atlas}/dono`), para o custo do Atlas entrar no teto por usuário.
 - `purpose = vega-gerenciado:tempo`: segundos ativos da sessão × US$ 0,08/hora.
 - `purpose = vega-gerenciado:ajuste`: diferença para o custo de tabela da sessão (`list_cost`, arredondado ao centavo), quando passa de um centavo (o conselheiro Opus aparece aqui).
