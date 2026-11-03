@@ -30,6 +30,7 @@ Seletor conferido em 375, 768 e desktop. Suítes: agente 197/197, painel 775/775
 - O chat do Atlas criou uma versão nova do VEGA com o MCP do Atlas (`sintetica-atlas.fly.dev`): sessão sem versão fixa dá 400 (host bloqueado pelo ambiente). A produção fixa a `versao` do `estado.json` (3), então segue; avisado ao chat atlas-mcp-edwin para liberar o host antes de subir a versão.
 
 - Um pedido de consulta ao Atlas MCP custou US$ 0,079 (o laço dele no Fly), avisado ao chat atlas-mcp-edwin.
+- Depois de tirar o laço customizado (22:20, tela publicada, VEGA v4): "quantos usuários? peça ao Atlas" ficou 3 min esperando o MCP; o Atlas deu 502 e, na segunda tentativa, bloqueio de leitura (service_role negado, rota de admin pede sessão de admin). O VEGA disse que não conseguiu, sem inventar número. Custo: Atlas US$ 0,126 sozinho, VEGA ~US$ 0,006. Lado do Atlas (em troca para o services/agente, pedido do Controle); avisado ao chat atlas-mcp-edwin. O painel fez a parte dele: sessão, eventos, uso e teto.
 
 ## O que falta (não testado)
 - **Caminho automático do Edwin** (planejamento e blocos aprovados em `/edwin`) continua na fila da VPS, como manda "nenhum agente abre o Vega" (só pessoa na tela abre agente pago). O Edwin gerenciado está no painel pela escolha da pessoa no seletor; levar o automático a ele é decisão do Gabriel.
