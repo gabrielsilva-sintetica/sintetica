@@ -1,0 +1,12 @@
+# Vídeos abertos no Colab (Mochi 1, HunyuanVideo 1.5, LTX 2.5): MD de execução
+
+- **Chat:** `videos-abertos-colab` (aberto pelo chat de controle em 03/11/2026). **Branch:** `claude/feat-videos-abertos-colab-20acaf`.
+- **Pedido (palavras do Gabriel, 03/11):** "testar o uso também de Mochi 1 e HunyuanVideo 1.5 e LTX 2.5 que são também opensource, vendo no que cada um é útil e porquê, colocando eles como opção de workers para nós (que vão funcionar através das máquinas do Google Colab)". No meio da execução: "E FAZ O TESTE POR AQUI SEM USAR A DISTILLA DO PAINEL" (o teste roda deste chat, pelo runner do Colab, sem passar pela Distilla do painel).
+- **Entregáveis:** receita `agentes/colab/receitas/video_aberto.py` + `VIDEOS_ABERTOS.md`, jobs `agentes/colab/jobs/exemplos/video-*.job.json`, peças `assets-src/videos-teste/abertos/*.pecas.json`, comparação em `docs/integracoes/videos-gratis-e-wan.md`, fichas no Manual de Bordo (migration), MP4 no Drive `pecas-videos/abertos`, memória em `docs/memorias/`.
+
+## Linha do tempo
+1. Lidos: `VID-videos-gratis-wan--MD_EXECUCAO.md`, `agentes/colab/receitas/WAN.md`, `wan_video.py`, `a2a-colab.sh`, `docs/integracoes/colab.md`, `manual-de-bordo.md`.
+2. Conta do Colab: 464,02 CU, nenhuma sessão. **Só uma T4 por vez**: a segunda sessão (`vid-hunyuan`) recebeu `Allocation refused (precondition failed)`. Os modelos rodam em sequência numa VM só, `vid-abertos` (T4 high-mem: 15 GiB de VRAM, 50 GiB de RAM, 236 GB de disco, Python 3.13, torch 2.11, diffusers 0.42.1, transformers 5.22).
+3. Modelos no Hugging Face (03/11): Mochi 1 `genmo/mochi-1-preview` (10B, aberto, Apache 2.0); HunyuanVideo 1.5 `hunyuanvideo-community/HunyuanVideo-1.5-Diffusers-480p_*` (8,3B, aberto); LTX 2.5 `Lightricks/LTX-2.5` e `-Diffusers` (22B, **pedem login e aceite da licença**; sem token do Hugging Face na máquina). Caminho aberto para o LTX: os mesmos arquivos únicos em `comfyicu/LTX-2.5` (cópia sem portão) + o código oficial `ltx_pipelines.distilled` (GitHub Lightricks/LTX-2), que lê esses arquivos direto (o codificador de texto Gemma 4 12B vem embutido no arquivo).
+4. LTX: o `python -m venv` da VM falha no `ensurepip`; o ambiente foi criado com `uv venv --system-site-packages /content/ltxenv` + `uv pip install` (ltx-core e ltx-pipelines 1.5.0; o uv trouxe torch 2.15+cu132 e transformers 5.14.1 só para o venv, sem mexer no do diffusers).
+5. Job do Hunyuan disparado às 02:43 UTC.

@@ -34,7 +34,7 @@
       "--pecas",
       "/content/in/abertos/wan22.pecas.json"
     ],
-    "timeout_minutes": 240
+    "timeout_minutes": 360
   },
   "outputs": {
     "paths": [
@@ -43,7 +43,7 @@
     ]
   },
   "log": {
-    "path": "logs/colab/video-aberto-wan22"
+    "path": "logs/colab/video-aberto-wan22-r2"
   },
   "checkpoint": {
     "every_minutes": 5

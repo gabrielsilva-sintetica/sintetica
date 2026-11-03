@@ -84,11 +84,15 @@ def offload(pipe):
 
     low_cpu_mem_usage: fixa (pin) cada bloco só na hora de subir. Sem isso o diffusers fixa tudo de uma vez e a VM
     morre por RAM (Hunyuan i2v: 17 GB normais + 28 GB fixados, sinal 9 em 03/11).
+    O VAE fica FORA do offload e na GPU (2,5 GB no Hunyuan, 1,4 GB no Mochi): o decodificador em ladrilhos chama os
+    submódulos direto, sem passar pelo gancho que sobe os pesos, e a convolução falhava com o peso na CPU
+    ("Expected all tensors to be on the same device", 03/11).
     """
     import torch
     pipe.enable_group_offload(onload_device=torch.device("cuda"), offload_device=torch.device("cpu"),
                               offload_type="block_level", num_blocks_per_group=1, use_stream=True,
-                              low_cpu_mem_usage=True)
+                              low_cpu_mem_usage=True, exclude_modules="vae")
+    pipe.vae.to("cuda")
     if hasattr(pipe.vae, "enable_tiling"):
         pipe.vae.enable_tiling()
 
@@ -136,7 +140,9 @@ def gerar_diffusers(modelo, p, cache):
     g = torch.Generator("cpu").manual_seed(int(p.get("seed", 7)))
     neg = p.get("negativo", NEGATIVO)
     kw = dict(num_frames=int(p["frames"]), num_inference_steps=int(p["passos"]), generator=g, output_type="np")
+    tokens = None
     if modelo == "mochi":
+        tokens = len(pipe.tokenizer(p["prompt"]).input_ids)  # o T5 do Mochi lê no máximo 256: o AVOID fica no fim
         pe, pm, npe, npm = pipe.encode_prompt(p["prompt"], neg, do_classifier_free_guidance=True,
                                               max_sequence_length=256, device=torch.device("cuda"),
                                               dtype=pipe.transformer.dtype)
@@ -155,7 +161,7 @@ def gerar_diffusers(modelo, p, cache):
     t_gera = round(time.time() - t1, 1)
     quadros = np.asarray(quadros)
     nan = bool(np.isnan(quadros).any()) or float(np.nan_to_num(quadros).max()) < 0.02
-    return quadros, dict(modo=modo, carga_s=t_carga, geracao_s=t_gera,
+    return quadros, dict(tokens_prompt=tokens, modo=modo, carga_s=t_carga, geracao_s=t_gera,
                          vram_torch_gib=round(torch.cuda.max_memory_allocated() / 2**30, 2),
                          altura=int(quadros.shape[1]), largura=int(quadros.shape[2]), nan_ou_preto=nan)
 

@@ -36,7 +36,7 @@
       "--modelo",
       "mochi"
     ],
-    "timeout_minutes": 240
+    "timeout_minutes": 360
   },
   "outputs": {
     "paths": [
@@ -45,7 +45,7 @@
     ]
   },
   "log": {
-    "path": "logs/colab/video-aberto-mochi"
+    "path": "logs/colab/video-aberto-mochi-r2"
   },
   "checkpoint": {
     "every_minutes": 5
