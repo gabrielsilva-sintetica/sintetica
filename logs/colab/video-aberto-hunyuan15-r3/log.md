@@ -1,7 +1,7 @@
 # Log do job `vid-abertos`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `95cab5cb-e5fe-4cb6-8c52-8d71e4713d98`  ·  **Duração:** 15 min 9 s  ·  **Batimentos:** 3
+- **Execução (run_id):** `95cab5cb-e5fe-4cb6-8c52-8d71e4713d98`  ·  **Duração:** 20 min 9 s  ·  **Batimentos:** 4
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 1 item(ns) já concluído(s)
 - **Itens concluídos agora:** 1
@@ -9,12 +9,6 @@
 
 ## Últimas linhas da saída
 ```text
-
-Loading checkpoint shards:   0%|          | 0/7 [00:00<?, ?it/s]
-Loading checkpoint shards:  14%|█▍        | 1/7 [00:18<01:53, 18.87s/it]
-Loading checkpoint shards:  29%|██▊       | 2/7 [00:37<01:33, 18.63s/it]
-Loading checkpoint shards:  43%|████▎     | 3/7 [00:55<01:14, 18.50s/it]
-Loading checkpoint shards:  57%|█████▋    | 4/7 [01:14<00:55, 18.52s/it]
 Loading checkpoint shards:  71%|███████▏  | 5/7 [01:32<00:36, 18.30s/it]
 Loading checkpoint shards:  86%|████████▌ | 6/7 [01:50<00:18, 18.37s/it]
 Loading checkpoint shards: 100%|██████████| 7/7 [02:03<00:00, 16.64s/it]
@@ -69,4 +63,10 @@ Loading pipeline components...: 100%|██████████| 8/8 [00:01<
  43%|████▎     | 13/30 [09:23<12:26, 43.94s/it]
  47%|████▋     | 14/30 [10:05<11:33, 43.32s/it]
  50%|█████     | 15/30 [10:46<10:41, 42.76s/it]
+ 53%|█████▎    | 16/30 [11:30<10:00, 42.90s/it]
+ 57%|█████▋    | 17/30 [12:14<09:24, 43.43s/it]
+ 60%|██████    | 18/30 [12:59<08:45, 43.82s/it]
+ 63%|██████▎   | 19/30 [13:42<08:00, 43.69s/it]
+ 67%|██████▋   | 20/30 [14:25<07:12, 43.26s/it]
+ 70%|███████   | 21/30 [15:09<06:33, 43.73s/it]
 ```
