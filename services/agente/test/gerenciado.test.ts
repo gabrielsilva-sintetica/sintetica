@@ -157,7 +157,7 @@ describe("VEGA gerenciado no chat", () => {
     assert.deepEqual(f.criadas[0]?.["budget"], { type: "limit", max_list_cost: { amount: "30", currency: "USD" } });
   });
 
-  it("com o Atlas como MCP: ambiente do MCP, cofre na sessão, Edwin pelo id do estado e custo do Atlas gravado", async () => {
+  it("com o Atlas como MCP: ambiente do MCP, cofre na sessão, Edwin pelo id do estado, custo do Atlas só no resumo", async () => {
     const pasta = mkdtempSync(path.join(os.tmpdir(), "gerenciados-"));
     const arquivo = path.join(pasta, "estado.json");
     writeFileSync(arquivo, JSON.stringify({ ambiente: "env_velho", ambiente_mcp: "env_mcp", cofre_atlas: "vlt_1", agente: "agent_v", versao: 4, edwin: "agent_e", edwin_versao: 1, memoria_edwin: "mem_e" }));
@@ -183,7 +183,7 @@ describe("VEGA gerenciado no chat", () => {
     assert.equal(f.criadas[0]?.["environment_id"], "env_mcp");
     assert.deepEqual(f.criadas[0]?.["vault_ids"], ["vlt_1"]);
     assert.deepEqual(f.criadas[0]?.["agent"], { type: "agent", id: "agent_e", version: 1 });
-    assert.ok(p.usos.some((u) => u.purpose === "atlas" && u.cost_usd === 0.0007));
+    assert.ok(!p.usos.some((u) => u.purpose === "atlas"), "o Atlas grava o próprio uso; o painel não grava de novo");
     assert.match(JSON.stringify(ev.find((e) => e.event === "tool_result")?.data), /Atlas: feito/);
   });
 

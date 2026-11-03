@@ -19,7 +19,7 @@ Ordem do Gabriel (02/11): "colocando os agentes VEGA e Edwin como os agentes em 
 
 ## Custo gravado em `painel.llm_usage`
 - `purpose = vega-gerenciado`, `layer = manager`: cada `span.model_request_end` pelo preço de tabela do Haiku 5.5.
-- `purpose = atlas`, `layer = worker`: o custo que o Atlas MCP devolve em cada resultado (`atlas.custo_usd`; ele não grava no banco).
+- O Atlas (o `services/agente` atrás do MCP, `services/agente/src/atlas`) grava o próprio uso, na conversa "Atlas: …" que cada pedido abre; o painel só mostra o custo dele no resumo do passo.
 - `purpose = vega-gerenciado:tempo`: segundos ativos da sessão × US$ 0,08/hora.
 - `purpose = vega-gerenciado:ajuste`: diferença para o custo de tabela da sessão (`list_cost`, arredondado ao centavo), quando passa de um centavo (o conselheiro Opus aparece aqui).
 

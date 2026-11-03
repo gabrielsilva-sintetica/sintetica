@@ -15,8 +15,6 @@ import type { ItemDeHistorico } from "../threads.ts";
 import type { AgenteGerenciado } from "./agentes.ts";
 import { ArmazemDeSessoes, type SessaoDaConversa } from "./sessoes.ts";
 
-/** Modelo do Atlas (camada 1, atrás do MCP): o custo que ele devolve entra como linha dele. */
-const MODELO_DO_ATLAS = "claude-haiku-5-5";
 /** Preço de tabela do tempo ativo de sessão (US$ 0,08 por hora de sessão). */
 const USD_POR_SEGUNDO_ATIVO = 0.08 / 3600;
 const AVISO_PERTO_DO_TETO = 0.8;
@@ -297,24 +295,14 @@ export async function rodarTurnoGerenciado(
           const nome = abertas.get(id) ?? "ferramenta";
           abertas.delete(id);
           let resumo = ev["is_error"] === true ? "erro" : "ok";
-          // o Atlas MCP devolve o custo dele no resultado (ele não grava no banco): entra como linha do Atlas
+          // O Atlas (services/agente atrás do MCP) grava o próprio uso em llm_usage, na conversa "Atlas: …" dele; aqui só
+          // o resumo para a linha do tempo, com o custo que ele devolve (gravar de novo contaria duas vezes).
           if (ev.type === "agent.mcp_tool_result") {
             try {
-              const saida = JSON.parse(textoDoConteudo(ev["content"])) as { status?: string; atlas?: { custo_usd?: number; segundos?: number; passos?: { ferramenta?: string }[] } };
+              const saida = JSON.parse(textoDoConteudo(ev["content"])) as { status?: string; atlas?: { custo_usd?: number; segundos?: number; passos?: (string | { ferramenta?: string })[] } };
+              const passos = (saida.atlas?.passos ?? []).map((x) => (typeof x === "string" ? x : (x.ferramenta ?? ""))).filter(Boolean);
               const custo = saida.atlas?.custo_usd;
-              if (typeof custo === "number" && custo > 0) {
-                await registrar({
-                  model: MODELO_DO_ATLAS,
-                  uso: { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
-                  custo,
-                  requestId: `${sessionId}:atlas:${id}`,
-                  purpose: "atlas",
-                  layer: "worker",
-                  ferramentas: (saida.atlas?.passos ?? []).flatMap((x) => (x.ferramenta ? [x.ferramenta] : [])),
-                });
-                sessao.registradoUsd += custo;
-              }
-              if (saida.status) resumo = `Atlas: ${saida.status} · ${(saida.atlas?.passos ?? []).map((x) => x.ferramenta).join(", ") || "sem ferramenta"}${saida.atlas?.segundos ? ` · ${Math.round(saida.atlas.segundos)}s` : ""}`;
+              if (saida.status) resumo = `Atlas: ${saida.status} · ${passos.join(", ") || "sem ferramenta"}${saida.atlas?.segundos ? ` · ${Math.round(saida.atlas.segundos)}s` : ""}${typeof custo === "number" ? ` · US$ ${custo.toFixed(4)}` : ""}`;
             } catch {
               /* resultado que não é JSON do Atlas: fica só ok/erro */
             }
