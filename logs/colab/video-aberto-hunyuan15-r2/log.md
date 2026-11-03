@@ -1,7 +1,7 @@
 # Log do job `vid-abertos`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `01eee834-b4ea-41e5-a580-1991a8a9a9f8`  ·  **Duração:** 5 min 8 s  ·  **Batimentos:** 1
+- **Execução (run_id):** `01eee834-b4ea-41e5-a580-1991a8a9a9f8`  ·  **Duração:** 10 min 9 s  ·  **Batimentos:** 2
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
 - **Itens concluídos agora:** 0
@@ -9,13 +9,6 @@
 
 ## Últimas linhas da saída
 ```text
-/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
-  warnings.warn(
-
-Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]
-Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 1152.12it/s]
-
-Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]
 Loading checkpoint shards:  50%|█████     | 1/2 [00:36<00:36, 36.00s/it]
 Loading checkpoint shards: 100%|██████████| 2/2 [00:59<00:00, 28.82s/it]
 Loading checkpoint shards: 100%|██████████| 2/2 [00:59<00:00, 29.90s/it]
@@ -68,4 +61,12 @@ Loading pipeline components...: 100%|██████████| 10/10 [00:0
   0%|          | 0/12 [00:00<?, ?it/s]
   8%|▊         | 1/12 [00:40<07:29, 40.90s/it]
  17%|█▋        | 2/12 [01:19<06:35, 39.52s/it]
+ 25%|██▌       | 3/12 [01:59<05:55, 39.54s/it]
+ 33%|███▎      | 4/12 [02:39<05:18, 39.84s/it]
+ 42%|████▏     | 5/12 [03:20<04:43, 40.50s/it]
+ 50%|█████     | 6/12 [04:02<04:04, 40.69s/it]
+ 58%|█████▊    | 7/12 [04:44<03:25, 41.18s/it]
+ 67%|██████▋   | 8/12 [05:25<02:45, 41.32s/it]
+ 75%|███████▌  | 9/12 [06:07<02:04, 41.46s/it]
+ 83%|████████▎ | 10/12 [06:49<01:23, 41.60s/it]
 ```
