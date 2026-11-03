@@ -21,6 +21,9 @@ const SESSOES = [
   { nome: 'C-consultor-opus', orcamento: '50', turnos: [
     'Decisão estratégica: vale migrar o Distilla para agente gerenciado também, como fizemos com você? Pese custo, risco e o que perderíamos. Consulte seu conselheiro antes de responder.',
   ] },
+  { nome: 'E-hierarquia-v3', orcamento: '50', turnos: [
+    'Preciso redigir uma proposta comercial longa para um cliente. Para onde vai esse trabalho na hierarquia, e por quê? Responda em poucas linhas.',
+  ] },
   { nome: 'D-orcamento-minimo', orcamento: '1', turnos: [
     'Resuma em detalhes todas as regras do método do Gabriel, uma por uma, explicando cada uma com exemplos.',
   ] },

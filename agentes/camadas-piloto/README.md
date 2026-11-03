@@ -50,3 +50,9 @@ Resposta: `status` (`feito` · `enfileiraria` · `precisa_confirmacao` · `erro`
 
 ## Como rodar (na VPS, pasta `~/camada2-piloto`)
 `node setup.mjs` (cria o que falta; `--atualizar` gera versão nova) · `node testar.mjs [sessão]` · `node extras.mjs`. Ambiente: `~/.sintetica/painel-prod.env` e `~/.sintetica/executor-vps.env`.
+
+## Treino v3 (02/11/2026, à noite)
+- Esforço do VEGA gerenciado passou de baixo para **médio**, como o `processo/09` §D define para o Vega (agente na versão 3).
+- A skill `metodo-do-gabriel` ganhou nova versão com `processo/08` (método do leitor) e `processo/10` (hierarquia e terceirização), além de 06, 07 e 09 (`treino-v2.mjs`).
+- Teste E (pedido de proposta comercial longa): respondeu que vai à frota pela camada 1, sem redigir ele mesmo; leu o resumo da skill, não abriu o texto integral do 10. Custo abaixo de US$0,005.
+- O conselheiro do agente gerenciado só aceita o modelo (Opus 5.5), sem campo de esforço; o "Opus baixo" do 09 não é configurável ali.
