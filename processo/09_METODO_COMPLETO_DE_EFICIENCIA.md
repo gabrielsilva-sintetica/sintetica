@@ -42,3 +42,6 @@ Vega e Edwin: Haiku 5.5 médio. Distilla: Sonnet 5.5 médio. Spider: Sonnet 5.5 
 - `llm_usage`: Vega em Haiku, `cache_read_tokens` alto, sem Opus fora de `consultar_opus`.
 - Na conversa: leitura pesada vai ao leitor e volta com caminho, arquivo e link exatos; o Vega repassa o mapa, não a leitura.
 - Spider: checagem diária de que `processo/08`, este MD e o aviso estão nos prompts, BASE, programas, memória dos bots e agentes.
+
+## H. Hierarquia e terceirização (Gabriel, 30/10 e 02/11)
+Quem faz o quê (Vega, Diretores, Gerentes, Indústrias, Workers, Especialistas), onde roda, quando usar e por quê, o fluxo de uma tarefa e a multiplicidade: `10_HIERARQUIA_E_TERCEIRIZACAO.md`. A regra mestra é a L6: terceirizar com a frota; o Vega só decide, conversa e delega.
