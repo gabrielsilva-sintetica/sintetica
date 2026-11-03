@@ -138,7 +138,7 @@ test('ronda em modo seco não grava, não pede e não entrega', async () => {
   const chamadas = [];
   const rpc = async (f) => { chamadas.push(f); return f === 'spider_logs' ? dossie() : {}; };
   await executarRonda({ cfg: { ...cfg, seco: true }, rpc, agora: AGORA, sondas: [] });
-  assert.deepEqual(chamadas.filter((f) => f !== 'list_compute'), ['spider_logs']); // list_compute é só leitura (VPS sem folga)
+  assert.deepEqual(chamadas.filter((f) => f !== 'list_compute' && f !== 'conta_ativa_ler'), ['spider_logs']); // list_compute e conta_ativa_ler são só leitura
 });
 
 test('ronda sem a função no banco segue com sondas e avisa que falta a migration', async () => {
