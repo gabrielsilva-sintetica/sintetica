@@ -4,7 +4,8 @@
 //! - Agente do painel (porta interna com sessão): `POST /v1/interno/vps/pedir` e `GET /v1/interno/vps/pedidos/{id}`.
 //! - Executor (porta interna, só a chave interna, como `spider/conversa`): `POST /v1/interno/vps/reivindicar|batimento|concluir`.
 //! Ao concluir: Edwin grava os blocos (`edwin_blocks_put`) ou marca o pedido com erro; Distilla e Spider avisam o painel.
-//! Cada conclusão entra em `llm_usage` com purpose `vps-claude-code:<agente>` (feito pela função SQL).
+//! Cada conclusão entra em `llm_usage` com o motor de verdade (`vps-claude-code:<tipo>`, `vps-cursor:<tipo>`,
+//! `vps-agy:front`, `vps-comando`, `vps-gpt:<tipo>`) e o agente que pediu em `tool_names` (feito pela função SQL).
 use axum::{
     extract::{Path, Query, State},
     http::StatusCode,
@@ -120,7 +121,8 @@ async fn concluir(State(state): State<AppState>, _c: ChaveInterna, Json(mut corp
                 chamar(&state, "edwin_upsert", falha(nota)).await.ok();
             }
         }
-    } else {
+    } else if agente != "atlas" {
+        // o Atlas lê a saída pelo ver_pedido_na_vps; um aviso por comando dele seria só ruído na Central
         let corpo = json!({
             "kind": "info",
             "title": format!("{} {}: {titulo}", match agente { "distilla" => "Distilla", "gpt" => "Oficina GPT", _ => "Spider" }, if ok { "terminou na VPS" } else { "falhou na VPS" }),

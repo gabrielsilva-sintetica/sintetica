@@ -7,6 +7,7 @@ import path from 'node:path';
 import { ehLimite, pastaDoRepo, rodarClaude, rodarCursor } from './claude.mjs';
 import { tipoDoPedido } from './config.mjs';
 import { rodarGpt } from './gpt.mjs';
+import { rodarShell } from './shell.mjs';
 import { blocosDoEdwin, promptDoAgente } from './prompts.mjs';
 import { gestoDasMudancas, mudancasDoWorktree } from './frota.mjs';
 
@@ -161,6 +162,7 @@ export async function executarPedido(cfg, api, pedido, vaga = 'v0') {
       return r;
     };
     const r = tipo.motor === 'gpt' ? await rodarGpt(cfg, pedido) // cada pedido abre a própria aba: as vagas (EXECUTOR_PARALELO) rodam juntas
+      : tipo.motor === 'shell' ? await rodarShell(cfg, pedido) // comando sem IA, na hora
       : frente ? await comTrava(`frente:${frente}`, rodar) : await rodar();
     sessaoAtual = r.sessao;
     const corpo = {

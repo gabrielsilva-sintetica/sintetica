@@ -55,6 +55,8 @@ export interface Dependencias {
   renovadorDistilla?: RenovadorDeCache | undefined;
   /** Memória por projeto (painel.memoria): lembrar, memorizar e as execuções do Distilla. */
   memoria?: MemoriaPort | undefined;
+  /** Quem roda este laço quando não é o Vega do chat (ex.: "atlas"): vira o começo do `purpose` no llm_usage. */
+  rotulo?: string | undefined;
   /** Agentes gerenciados da Claude Platform (VEGA gerenciado, Edwin gerenciado), escolhidos no seletor do chat. */
   gerenciado?: DependenciasGerenciadas | undefined;
 }
@@ -248,7 +250,7 @@ async function rodar(dep: Dependencias, pedido: PedidoDeTurno, estado: EstadoDaC
         cost_usd: round6(custo),
         tool_names: nomesDasFerramentas(msg),
         request_id: msg.id,
-        purpose: camada === "distilla" || camada === "estrategista" ? camada : delegada ? "delegation" : "chat",
+        purpose: camada === "distilla" || camada === "estrategista" ? camada : `${dep.rotulo ? `${dep.rotulo}:` : ""}${delegada ? "delegation" : "chat"}`,
         conta: contaDaCamada(camada, config),
       });
     } catch (e) {

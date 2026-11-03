@@ -41,6 +41,8 @@ const dep: Dependencias = {
   agora: () => new Date(),
   distilla,
   memoria: criarMemoria({ supabaseUrl: config.supabaseUrl, supabaseKey: config.supabaseKey, geminiApiKey: config.geminiApiKey }),
+  // o uso do Atlas entra como `atlas:chat` / `atlas:delegation` (antes ficava `chat`, igual ao do Vega)
+  rotulo: "atlas",
 };
 const abrir = abrirConversaPeloSupabase(config.supabaseUrl, config.supabaseKey);
 

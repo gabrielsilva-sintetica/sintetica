@@ -94,6 +94,22 @@ test('executarPedido: Edwin devolve os blocos; erro conclui com erro; uso fica n
   assert.match(e.erro, /quebrou/);
 });
 
+test('comando do Atlas: bash sem IA na pasta do repositório, sem o aviso do método; falha conclui com erro', async () => {
+  const api = apiFalsa([]);
+  const c = await executarPedido(cfg(), api, { id: 'c'.repeat(32), agente: 'atlas', titulo: 'hostname', prompt: 'MÉTODO DO GABRIEL (aviso)
+1. linha
+
+echo ola-$((1+1)); basename "$PWD"', repo: 'sintetica', ref: { tipo: 'comando' }, tentativas: 1 });
+  assert.equal(c.erro, null);
+  assert.equal(c.tipo, 'comando');
+  assert.equal(c.modelo, 'bash');
+  assert.match(c.saida, /ola-2/);
+  assert.match(c.saida, /sintetica/);
+  const e = await executarPedido(cfg(), api, { id: 'd'.repeat(32), agente: 'atlas', titulo: 'falha', prompt: 'exit 4', repo: 'sintetica', ref: { tipo: 'comando' }, tentativas: 1 });
+  assert.match(e.erro, /código 4/);
+  assert.deepEqual(carregarConfig({}).agentes, ['edwin', 'distilla', 'spider', 'gpt', 'atlas']);
+});
+
 test('rodarLaco: várias vagas esvaziam a fila em paralelo', async () => {
   const mk = (i) => ({ id: `${i}`.repeat(32).slice(0, 32), agente: 'spider', titulo: `t${i}`, prompt: 'x', repo: 'sintetica', tentativas: 1 });
   const api = apiFalsa([mk(1), mk(2), mk(3), mk(4)]);

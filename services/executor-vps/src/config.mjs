@@ -16,7 +16,9 @@ export function carregarConfig(env = process.env) {
     batimentoS: inteiro(env.EXECUTOR_BATIMENTO_S, 30),
     // a cada quantos segundos o executor olha o worktree para o gesto da nave na galáxia (repensar, reconstruir, pintar)
     gestoS: inteiro(env.EXECUTOR_GESTO_S, 10),
-    agentes: (env.EXECUTOR_AGENTES || 'edwin,distilla,spider,gpt').split(',').map((s) => s.trim()).filter(Boolean),
+    agentes: (env.EXECUTOR_AGENTES || 'edwin,distilla,spider,gpt,atlas').split(',').map((s) => s.trim()).filter(Boolean),
+    // tipo `comando` (bash sem IA): teto de minutos por comando
+    comandoMin: inteiro(env.EXECUTOR_COMANDO_MIN, 10),
     reposDir: env.EXECUTOR_REPOS_DIR || '/srv/sintetica',
     claudeBin: env.EXECUTOR_CLAUDE_BIN || 'claude',
     // Os três agentes planejam e diagnosticam (entregam texto): leitura dos arquivos basta. Para ampliar, a variável.
@@ -74,6 +76,10 @@ function tiposDe(env) {
     'cursor-plano': { motor: 'cursor', modelo: 'composer-2.5-fast', modo: 'ask', voltas: 1, fallback: 'plano' },
     'cursor-codigo': { motor: 'cursor', modelo: 'composer-2.5-fast', voltas: 1, worktree: true, fallback: 'codigo' },
     front: { motor: 'agy', modelo: 'gemini-4-argon-medium', voltas: 20, worktree: true },
+    // comando bash na VPS, sem IA (o Atlas usa para ffmpeg, rclone, docker, psql e scripts do repositório)
+    comando: { motor: 'shell', modelo: 'bash', voltas: 1 },
+    // agente atlas sem tipo: lê como a leitura
+    atlas: { motor: 'claude', modelo: 'haiku', voltas: 8 },
   };
   for (const [k, t] of Object.entries(base)) {
     const K = k.toUpperCase().replace(/-/g, '_');
