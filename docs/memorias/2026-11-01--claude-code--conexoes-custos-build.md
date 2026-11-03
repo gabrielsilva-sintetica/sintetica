@@ -30,3 +30,10 @@ Também em 01/11: `EXECUTOR_MODELO_DISTILLA` do executor da VPS passou de opus p
 - Banco: `painel.avisos_do_metodo` versão 2 ativa, com o item 6a e o ponteiro ao 09; versão 1 inativa.
 - Pergunta sobre o método: o Vega respondeu com o leitor (CLI do Cursor, workers no navegador, Gemini), o repasse do exato e "não testei" quando não testou. Custo US$ 0,0087.
 - Tarefa de leitura de repositório: o Vega foi pelo índice (`achar_no_repo`), mandou ao `repo_pelo_cursor`, a entrega do Cursor veio dizendo que não teve acesso ao repositório e ele confirmou direto num arquivo pequeno, dizendo o que não confirmou. Custo ≈ US$ 0,13. Achado: a leitura via Cursor falhou nesse teste (ver sessão cursor-cli-garantia).
+
+## 02/11: hierarquia, VPS e pendências resolvidas
+- `processo/10_HIERARQUIA_E_TERCEIRIZACAO.md` (hierarquia, terceirização L6, camadas, fluxo, multiplicidade e §7 A VPS: serviços, fila por tipo com modelo/esforço, como operar), ligado ao `processo/09` §H. O aviso curto (`aviso-do-metodo.txt`) não foi alterado: testes comparam cópias exatas.
+- Mapa das conexões: seções `cursor-sintetica` e `cursor-cli` criadas; testes do agente na VPS 191 de 191.
+- `llm_usage.conta` já existe (migration 20261101050000_painel_llm_usage_conta): vega e spider (conta nova), distilla (conta atual), assinatura (VPS).
+- Indexação de memória: a cota do Gemini voltou; `memoria:indexar` gravou vetores em loop na VPS (log `~/memoria-indexar-02-11.log`); sobra continua buscável por palavras.
+- Enviado às sessões com contexto: BASE com 09 e 10, correção do "leitor" e modelos antigos, turno real da Distilla (aviso-no-cache); leitura do Cursor que voltou "sem acesso ao repositório" (cursor-cli-garantia).
