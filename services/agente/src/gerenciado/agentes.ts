@@ -1,7 +1,7 @@
 // Agentes gerenciados da Claude Platform (conta do Fernando, `ANTHROPIC_API_KEY_VEGA`) que o chat do painel pode usar no
 // lugar do Vega de sempre (ordem do Gabriel, 02/11: "VEGA e Edwin como os agentes em produção no painel, para testar em
 // execuções MUITO simples e baratas, mas reais"). Os ids moram em `agentes/camadas-piloto/estado.json` (o chat do piloto
-// atualiza); sem o arquivo (Fly), valem os abaixo, de 03/11 (VEGA v6 com Edwin e Spider no time, Edwin v2, Spider v1). Ids não são segredo.
+// atualiza); sem o arquivo (Fly), valem os abaixo, de 03/11 (VEGA v7 com Edwin, Spider e Distilla no time, Edwin v2, Spider v1, Distilla v1). Ids não são segredo.
 // A Distilla gerenciada (03/11) entra quando o estado tem `distilla`: o repositório é montado na sessão dela e na do VEGA.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -43,13 +43,18 @@ const PADRAO: Estado = {
   cofre_atlas: "vlt_011Cgf5wDQq1LgvMZ1Gc8zhh",
   memoria: "memstore_01B6uAZzyGuYBQPvK3GFaVMG",
   agente: "agent_015AKJPaYcXSVeANUCPDFxoC",
-  versao: 6,
+  versao: 7,
   edwin: "agent_019L6wSkvfvH79dvtJ2psdHL",
   edwin_versao: 2,
   memoria_edwin: "memstore_01Nnv2miF3xGyPNfbxain9Sm",
   spider: "agent_01LtDMmvSrJtzmg1h8JRvCmQ",
   spider_versao: 1,
   memoria_spider: "memstore_01HSB9zm8eLA12bbTzXZQZw7",
+  ambiente_front: "env_016GrZAM3SMPC851SD1N7sk6",
+  distilla: "agent_01V89zGggBXEEjXyki2dmMTb",
+  distilla_versao: 1,
+  memoria_distilla: "memstore_01Je6Q7nARCpZhSNgvfB8Dmr",
+  vega_com_distilla: true,
 };
 
 type Estado = Record<string, unknown>;

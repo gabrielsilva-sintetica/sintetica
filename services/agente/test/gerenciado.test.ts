@@ -148,10 +148,13 @@ describe("VEGA gerenciado no chat", () => {
     assert.equal((ev.find((e) => e.event === "done")?.data as { stop_reason: string }).stop_reason, "end_turn");
   });
 
-  it("sem estado.json valem os padrões do MCP (VEGA v6, Edwin v2, Spider v1, ambiente do MCP e cofre)", () => {
+  it("sem estado.json valem os padrões do MCP (VEGA v7, Edwin v2, Spider v1, Distilla v1, ambiente do MCP e cofre)", () => {
     const a = carregarAgentesGerenciados("/nao/existe.json");
-    assert.equal(a.get("vega-gerenciado")?.versao, 6);
-    assert.equal(a.get("vega-gerenciado")?.environmentId, "env_015e2axzJnFkGfPCe5aXg4M8");
+    assert.equal(a.get("vega-gerenciado")?.versao, 7);
+    assert.equal(a.get("distilla-gerenciada")?.agentId, "agent_01V89zGggBXEEjXyki2dmMTb");
+    // com a Distilla no time, o VEGA roda no ambiente da frente de front (o time divide o contêiner da sessão)
+    assert.equal(a.get("vega-gerenciado")?.environmentId, "env_016GrZAM3SMPC851SD1N7sk6");
+    assert.equal(a.get("edwin-gerenciado")?.environmentId, "env_015e2axzJnFkGfPCe5aXg4M8");
     assert.deepEqual(a.get("vega-gerenciado")?.vaultIds, ["vlt_011Cgf5wDQq1LgvMZ1Gc8zhh"]);
     assert.equal(a.get("edwin-gerenciado")?.agentId, "agent_019L6wSkvfvH79dvtJ2psdHL");
     assert.equal(a.get("spider-gerenciado")?.modelo, "claude-sonnet-5-5");
