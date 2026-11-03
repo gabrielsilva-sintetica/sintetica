@@ -13,5 +13,6 @@
   "memoria_edwin": "memstore_01Nnv2miF3xGyPNfbxain9Sm",
   "edwin": "agent_019L6wSkvfvH79dvtJ2psdHL",
   "edwin_versao": 1,
-  "vega_mcp": true
+  "vega_mcp": true,
+  "atlas_mcp_url": "https://sintetica-atlas.fly.dev/mcp"
 }
