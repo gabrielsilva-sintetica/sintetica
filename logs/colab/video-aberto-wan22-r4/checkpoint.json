@@ -1,6 +1,7 @@
 {
  "done": [
-  "wan-i2v-2s"
+  "wan-i2v-2s",
+  "wan-t2v-2s"
  ],
  "meta": {
   "wan-i2v-2s": {
@@ -16,6 +17,20 @@
    "carga_s": 478.5,
    "geracao_s": 233.2,
    "vram_pico_gib": 12.62
+  },
+  "wan-t2v-2s": {
+   "nome": "wan-t2v-2s",
+   "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+   "modo": "t2v",
+   "largura": 832,
+   "dtype": "fp16",
+   "lado": 480,
+   "frames": 49,
+   "passos": 25,
+   "ultimo_quadro": false,
+   "carga_s": 68.5,
+   "geracao_s": 369.5,
+   "vram_pico_gib": 13.54
   }
  }
 }

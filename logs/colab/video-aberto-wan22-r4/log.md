@@ -1,16 +1,20 @@
 # Log do job `vid-abertos`
 
-- **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `c89145c7-c08d-4091-b655-c3d5fc79bb6e`  ·  **Duração:** 20 min 9 s  ·  **Batimentos:** 4
+- **Projeto:** painel-a2a  ·  **Estado:** succeeded  ·  **Fase:** finalizando
+- **Execução (run_id):** `c89145c7-c08d-4091-b655-c3d5fc79bb6e`  ·  **Duração:** 21 min 25 s  ·  **Batimentos:** 4
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
-- **Itens concluídos agora:** 1
-- **Último passo informado:** gerando wan-t2v-2s  ·  **Percentual:** 50
+- **Itens concluídos agora:** 2
+- **Último passo informado:** pronto wan-t2v-2s  ·  **Percentual:** 100
+- **Código de saída:** 0  ·  **Motivo:** -
+
+## Artefatos (peso fica fora do Git)
+- `resultado.json` — 545 bytes · sha256 `c0015a844e42…`
+- `wan-i2v-2s.mp4` — 232697 bytes · sha256 `59015758c4ad…`
+- `wan-t2v-2s.mp4` — 31062 bytes · sha256 `4c199b3250d9…`
 
 ## Últimas linhas da saída
 ```text
- 64%|██████▍   | 16/25 [01:15<00:42,  4.75s/it]
- 68%|██████▊   | 17/25 [01:20<00:38,  4.81s/it]
  72%|███████▏  | 18/25 [01:25<00:33,  4.85s/it]
  76%|███████▌  | 19/25 [01:30<00:29,  4.89s/it]
  80%|████████  | 20/25 [01:35<00:24,  4.96s/it]
@@ -69,4 +73,6 @@ Loading pipeline components...: 100%|██████████| 4/4 [01:07<
  96%|█████████▌| 24/25 [03:17<00:08,  8.04s/it]
 100%|██████████| 25/25 [03:25<00:00,  8.05s/it]
 100%|██████████| 25/25 [03:25<00:00,  8.22s/it]
+RESULTADO {"nome": "wan-t2v-2s", "modelo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "modo": "t2v", "largura": 832, "dtype": "fp16", "lado": 480, "frames": 49, "passos": 25, "ultimo_quadro": false, "carga_s": 68.5, "geracao_s": 369.5, "vram_pico_gib": 13.54}
+WAN_OK pecas=2
 ```
