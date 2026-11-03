@@ -39,3 +39,48 @@ Toda conta de IA aceita muitos chats ao mesmo tempo (Claude Max, Antigravity, Co
 
 ## 6. O que sempre vale em qualquer camada
 Nenhuma compra de crédito, plano ou faturamento. Acessos no cofre `painel.acessos` (ler antes de pedir login). Nome e descrição de cada agente batem com o trabalho (R12). Nenhum agente abre o Vega com modelo para trabalho de rotina: vai à fila da VPS. Nunca criar regra que o Gabriel não falou (R13); nunca afirmar sem testar.
+
+## 7. A VPS: a máquina onde o trabalho pesado roda (Gabriel, 02/11: "incluir tudo que trabalhamos, desde então, na VPS")
+> Fonte do que está descrito: `docs/integracoes/custo-da-api-e-vps.md`, `vps-catalogo-de-softwares.md` (sugestões, com o que já foi feito), `spider.md`, `oficina-gpt.md`, `maquina-viva.md`, `services/executor-vps/`, `docs/ambiente/INFRAESTRUTURA.md`. Os trechos marcados "(observado em 01/11 e 02/11)" foram conferidos na própria VPS nesta rodada.
+
+**Por que a VPS:** é onde o código antes de IA e a assinatura trabalham sem custo de token por chamada (a API cobra por token; o Claude Code da VPS roda na assinatura). Regra do Gabriel: build e trabalho pesado na VPS e nas VMs de GPU do Colab; o PC só edita, usa Git e confere tela. **Compilar e testar só na VPS.**
+
+**A máquina:** `sintetica@187.41.108.43` (KVM 8: 8 vCPU, 31 GB, sem GPU, Ubuntu 24.04, 24 h). Chave SSH `~/.ssh/sintetica_vps`.
+
+**O que roda nela** (nomes dos serviços e pastas; valores de env ficam nos arquivos `~/.sintetica/*.env`, nunca no Git):
+| O quê | Para que serve | Onde |
+|---|---|---|
+| `painel-api` e agente | API e agente do painel (a Vercel aponta para a VPS desde 30/10; o Fly também tem o agente do Vega) | porta 8080 local (observado) |
+| `executor-vps.service` (usuário `sintetica`, `systemctl --user`) | reivindica pedidos da fila `painel.vps_pedidos` e roda Claude Code (`claude -p`), Cursor CLI (motor `cursor`) e agy; vagas em paralelo | `/srv/sintetica/sintetica/services/executor-vps`; env `~/.sintetica/executor-vps.env` |
+| `executor-gpt.service` | Oficina GPT: três abas do ChatGPT no Chrome persistente, só para o agente `gpt` (documento, edição, código, imagem) | `services/oficina-gpt` |
+| `spider.service` (root; `sudo systemctl restart spider`) | auditor constante, sem IA na varredura; revisão diária pela API da conta nova; checagens como a do aviso do método | `/opt/spider` (cópia da pasta `services/spider`; mudou o código, copiar e reiniciar) |
+| Timer da máquina viva (20 min) e fábrica de peças 4K | cria elementos novos da galáxia à medida que aparecem projetos e seções (planeta, estação, ladrilhos) por ciclo: perceber → comparar → brief do dado real → fábrica → pirâmide → registro; teste sem modelo antes de qualquer IA | `services/maquina-viva`, `~/fabrica-repo`, Real-ESRGAN em `~/upscale` |
+| Build de apps | Android e Windows (Electron) são compilados na VPS, não no PC | `~/android-build`, `~/android-sdk` (observado) |
+| Checkout de testes | `~/build/sintetica`: `npm ci`, `npm test`, `npm run typecheck`, `memoria:indexar` e `cache:atualizar` rodam aqui | observado |
+| Backup e timers de eficiência sem IA, Traefik com HTTPS | rotina da máquina | docs |
+
+**A fila `painel.vps_pedidos` e o roteador por tipo** (`services/executor-vps/src/config.mjs`; pedido do Gabriel, 01/11): cada pedido escolhe a ferramenta e o modelo.
+| Tipo | Motor | Modelo e esforço |
+|---|---|---|
+| `edwin` | Claude Code | Haiku, esforço médio |
+| `distilla` | Claude Code | Sonnet, esforço médio |
+| `spider` | Claude Code | Sonnet, esforço baixo |
+| `leitura`, `plano` | Claude Code | Haiku, esforço baixo |
+| `codigo` | Claude Code, worktree própria | Sonnet, esforço baixo |
+| `cursor-leitura`, `cursor-plano`, `cursor-codigo` | Cursor CLI (`--mode ask` para ler e planejar; código com `--force`) | `composer-2.5-fast`; cai para Claude Code se a CLI falhar |
+| `front` | Antigravity (agy) | `gemini-4-argon-medium` |
+| agente `gpt` | Oficina GPT (ChatGPT web) | custo zero |
+`EXECUTOR_MODELO_<TIPO>` e `EXECUTOR_ESFORCO_<TIPO>` trocam sem mexer no código; reiniciar o executor para valer. Cada execução é registrada em `painel.llm_usage` (`purpose = vps-claude-code:<tipo>` ou `vps-gpt:<tipo>`, custo 0, assinatura), para a conta continuar visível.
+
+**O que isso muda na terceirização (liga às seções 1 a 5):**
+- Rotina, Spider, Edwin e bots **vão à fila da VPS**, nunca abrem o Vega com modelo (o Vega só atende pessoa na tela).
+- Leitura pesada de repositório e banco: CLI do Cursor (tipos `cursor-*`), Claude Code `leitura` em Haiku, ou o agente da VPS que lê arquivos locais sem pagar token de leitura.
+- Distilla e Edwin saem da API por token e vão para Claude Code na VPS quando o trabalho pede repositório ou muitas voltas de ferramenta.
+- Imagem: Oficina GPT (a imagem original, três abas em paralelo) e fábrica de peças; texto e pesquisa: Workers gratuitos pela frota.
+- Memória: `memoria:indexar` roda na VPS (Gemini grátis, cota diária de ~1.000 pedidos; o que a cota não cobre fica buscável por palavras e ganha vetor na próxima rodada).
+- Cache: mesma BASE e mesma lista de ferramentas nos dois agentes (Fly e VPS); TTL de 1 h com renovador; `base_sha` e `ferramentas_sha` aparecem no log `agente_no_ar` (o Spider confere).
+- Várias frentes ao mesmo tempo (`EXECUTOR_PARALELO`), cada pedido de código na sua worktree e branch.
+
+**Operar (comandos de verdade):** `ssh -i ~/.ssh/sintetica_vps sintetica@187.41.108.43`; `systemctl --user restart executor-vps` (e `executor-gpt`); `sudo systemctl restart spider`; deploy do Fly por `bash infra/deploy.sh`; migrations e banco por `PAINEL_DATABASE_URL` em `~/.sintetica/vps-db-direta.env`. Mudou o aviso do método ou um modelo: reiniciar executor e Spider, porque leem o texto uma vez por processo.
+
+**Catálogo do que ainda é sugestão** (Whisper local, Ollama, SearXNG, Uptime Kuma, runner de CI, proxy de modelos etc.): `docs/integracoes/vps-catalogo-de-softwares.md`. Sugestão não é regra nem está no ar até o Gabriel aprovar (R13).
