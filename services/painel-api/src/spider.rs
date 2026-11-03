@@ -169,6 +169,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/spider/saude", get(saude))
         .route("/spider/casos", get(casos))
         .route("/spider/execucoes", get(execucoes))
+        .route("/spider/reorganizado", get(reorganizado))
         .route("/spider/relatorio", get(relatorio))
         .route("/spider/consertar", post(consertar))
         .route("/spider/ciclo", post(ciclo))
@@ -209,6 +210,19 @@ async fn execucoes(State(state): State<AppState>, Query(q): Query<HashMap<String
         "SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.inicio DESC), '[]'::jsonb) FROM (           SELECT id, tipo, achado, alvo, branch, inicio, duracao_ms, modelo, resultado, left(detalhe, 400) AS detalhe, sessao            FROM painel.spider_execucoes ORDER BY inicio DESC LIMIT $1) x",
     )
     .bind(limite as i64)
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
+}
+
+/// O que foi reorganizado (troca de contas, registro de tarefas, custo por conta), só leitura, para as visualizações (galáxia,
+/// Universo, mapa do Spider): `contas` = `painel.contas_ativas` (quem está ativo em cada camada/provider e por quê),
+/// `tarefas` = as tarefas abertas do `painel.registro_tarefas` (até 100) e `custos` = `painel.llm_usage` por conta nos
+/// últimos 7 dias (chamadas, US$ e a última chamada). Tudo vem direto das tabelas; nada é calculado aqui.
+async fn reorganizado(State(state): State<AppState>) -> Result<Json<Value>, AppError> {
+    let v: Value = sqlx::query_scalar(
+        "SELECT jsonb_build_object(           'contas', coalesce((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.camada, c.provider) FROM painel.contas_ativas c), '[]'::jsonb),           'tarefas', coalesce((SELECT jsonb_agg(to_jsonb(t)) FROM (SELECT id, projeto, titulo, estado, camada, agente_slug, maquina, conta_label, grupo, left(ultimo_ponto, 240) AS ultimo_ponto, atualizado_em FROM painel.registro_tarefas WHERE finalizada_em IS NULL ORDER BY atualizado_em DESC LIMIT 100) t), '[]'::jsonb),           'custos', coalesce((SELECT jsonb_agg(to_jsonb(u)) FROM (SELECT coalesce(conta, 'sem conta') AS conta, count(*)::int AS chamadas, round(sum(cost_usd)::numeric, 4) AS custo_usd, max(created_at) AS ultima FROM painel.llm_usage WHERE created_at > now() - interval '7 days' GROUP BY 1 ORDER BY 3 DESC) u), '[]'::jsonb))",
+    )
     .fetch_one(&state.pool)
     .await?;
     Ok(Json(v))
