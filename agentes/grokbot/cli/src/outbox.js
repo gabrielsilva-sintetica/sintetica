@@ -124,7 +124,13 @@ export class OutboxManager {
         return { ok: true };
       }
       if (item.type === 'rpc_nomeado') {
-        await client._rpc(item.fn, item.data);
+        try {
+          await client._rpc(item.fn, item.data);
+        } catch (err) {
+          // ack de comando que já foi encerrado (P0002, visto nos bots reais em 03/11): reenviar nunca resolve, o ack já não faz falta
+          if (item.fn === 'ack_command' && err.code === 'P0002') return { ok: true, descartado: err.message };
+          throw err;
+        }
         return { ok: true };
       }
       return { ok: false, erro: `tipo de envelope desconhecido: ${item.type}` };

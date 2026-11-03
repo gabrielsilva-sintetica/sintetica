@@ -102,6 +102,15 @@ describe('Entrega local → Supabase (ouvinte 1.17.0)', () => {
     assert.strictEqual(logs.filter((l) => /recusado lote_1\.json/.test(l)).length, 1);
   });
 
+  test('ack de comando já encerrado (P0002) não fica preso na pasta de saída', async () => {
+    const { outbox, client } = novo();
+    outbox.saveRpcNomeado('ack_command', { p_id: 'x', p_status: 'done' });
+    client._rpc = async () => { const e = new Error('comando_nao_encontrado_ou_encerrado'); e.code = 'P0002'; e.status = 500; throw e; };
+    const r = await outbox.flush(client);
+    assert.strictEqual(r.flushed, 1);
+    assert.strictEqual(outbox.list().length, 0);
+  });
+
   test('o log nunca leva a chave do Supabase', async () => {
     const { outbox, logs, entregador } = novo();
     outbox.saveEvent(evento(301));

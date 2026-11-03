@@ -251,3 +251,22 @@ Achado: o fio de um agente do time não manda `span.model_request_end` ao fluxo 
 ## Skills sempre em dia (03/11/2026)
 As skills guardam CÓPIAS de MDs do repositório (processo/06, 07, 09, TREINAMENTO do Spider, MAPA_DAS_CONEXOES, integracoes/*). Quando o MD muda, `scripts/camadas/atualizar-skills.mjs` reenvia a skill como versão nova (idempotente por hash; lista de arquivos em `skills-manifesto.json`; timer `skills-das-camadas.timer` na VPS, 10 min). Os quatro agentes (VEGA, Edwin, Spider, Distilla) apontam para a versão `latest` de cada skill (conferido pela API em 03/11/2026 e a cada checagem da conexão `claude-platform`), então a versão nova vale na próxima sessão, sem recriar agente. As conexões `atlas` e `claude-platform` da tela Conexões checam o Atlas (healthz e tools/list) e esta plataforma (agentes, versões do `estado.json`, skills em latest, credencial do Atlas no cofre).
 
+
+## Auditoria de ponta a ponta (03/11/2026, pedido do Gabriel) — `auditoria.mjs`
+Execuções reais, só leitura (exceto a V6), na conta do Fernando, cada uma em sessão própria com teto de US$1. Rodar na VPS: `node auditoria.mjs [caso]`.
+
+| Caso | Observado |
+|---|---|
+| Atlas direto (MCP) | `tools/list` devolve `pedir_ao_atlas` e `ver_pedido_na_vps`; sem bearer = 401; origem inválida = erro de validação claro; uma consulta (3 usuários) em 10 s por US$0,0047 |
+| V1 VEGA → Atlas (dados) | 22 pendentes do grok-machine, mais antigo 01/11 16:12 UTC; notou que o ouvinte divergia do banco |
+| V2 VEGA lê MD | respondeu pela cópia dentro da skill (não pelo Atlas): a cópia precisa estar em dia |
+| V3 VEGA → Edwin (time) | fio do Edwin criado; ele respondeu as etapas e o VEGA repassou |
+| V4 VEGA → Distilla (time) | fio da Distilla criado; devolveu `packages/ui/src/components/primitives/Seletor.tsx` |
+| V5 pedido de escrita num projeto que não existe (Doiz) | o Atlas recusou sem gravar nada (validação transacional) e o VEGA perguntou o que fazer |
+| V6 escrita real | tarefa criada pelo Atlas, conferida no banco; o VEGA avisou que o projeto estava arquivado |
+| E1 Edwin → Atlas | 52 tarefas abertas |
+| S1 Spider → Atlas (2 pedidos) | fila sem pedido parado (795 no total: 632 feitos, 163 com erro) e grok-machine líder com 22 de 90 pendentes |
+| D1 Distilla lê o repositório montado | mesmo caminho do Seletor, 262 linhas |
+
+Custo: o Atlas custou US$0,0047 a US$0,0768 por pedido (quente x frio: o primeiro pedido depois de um tempo regrava o cache da base, cerca de US$0,03); a soma do Atlas (US$0,1252, 26 chamadas, conta `vega`, purpose `atlas:chat`) bate com o que ele mesmo reportou. A plataforma cobrou cerca de US$0,14 nas 9 sessões (arredondado ao centavo). Sessões abertas fora do painel não entram em `llm_usage`.
+Lacunas achadas e entregues ao chat `conexoes-atlas-plataforma`: Atlas e Claude Platform fora da tela /conexoes; checagem do grok-bot dá ok com os bots sem confirmar; skills da plataforma com cópia velha dos MDs; caso antigo aberto na tela /spider. Tarefa de teste `11a6bfbc-4e88-41ff-8b35-1316bb27627b` no projeto teste-maquina-viva (pode apagar).
