@@ -105,6 +105,9 @@ Variáveis lidas por `services/agente` (`src/config.ts`; molde em `services/agen
 | `AGENTE_COST_CEILING_USD` | ativa | env do serviço (**padrão 20**) | `services/agente` | teto de custo por conversa, em US$ |
 | `AGENTE_GERENCIADO_TETO_USD` | ativa (padrão 1) | env do serviço | `services/agente/src/gerenciado` | orçamento de uma sessão do VEGA/Edwin gerenciado na Claude Platform, em US$ |
 | `AGENTE_GERENCIADOS_ESTADO` | opcional | env do serviço | `services/agente/src/gerenciado` | caminho do `estado.json` com os ids dos agentes gerenciados (padrão `agentes/camadas-piloto/estado.json`) |
+| `EXECUTOR_AGENTES` | ativa (VPS: `edwin,distilla,spider,atlas`) | `~/.sintetica/executor-vps.env` | `services/executor-vps` | agentes cujos pedidos o executor reivindica; `atlas` desde 02/11 (o Atlas usa as ferramentas da VPS pela fila) |
+| `EXECUTOR_COMANDO_MIN` | opcional (padrão 10) | `~/.sintetica/executor-vps.env` | `services/executor-vps` | teto em minutos do tipo `comando` (bash sem IA) |
+| `BATIMENTO_ENV` | opcional | timer `batimento-da-vps` | `scripts/vps/batimento-da-vps.sh` | arquivo com `PAINEL_DATABASE_URL` (padrão `~/.sintetica/vps-db-direta.env`) |
 | `AGENTE_MAX_TOOL_ROUNDS` | ativa | env do serviço (**padrão 40, máximo 60**) | `services/agente` | voltas de ferramenta por mensagem |
 | `AGENTE_CACHE_TTL` | ativa | env do serviço (`5m` ou `1h`; padrão `1h` desde 31/10) | `services/agente` | duração do cache de prompt |
 | `AGENTE_BASE_FILE` | ativa | env do serviço (padrão `base/BASE.txt`) | `services/agente` | arquivo da BASE cacheável (gerado por `npm run base:build`) |
