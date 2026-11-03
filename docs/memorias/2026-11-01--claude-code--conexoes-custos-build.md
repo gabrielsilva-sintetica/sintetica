@@ -65,3 +65,7 @@ Também em 01/11: `EXECUTOR_MODELO_DISTILLA` do executor da VPS passou de opus p
 - Workers e Colab: `a2a andamento|worker link|abrir|listar` e `colab job upsert --registro`; CLI 93/93 na VPS; registro real x3 com dados de teste apagados.
 - Bloqueio que só o Gabriel resolve: cada bot `-b` precisa do `.env` (Supabase, GitHub) e agente nenhum digita chave; foi criado no Grok só um bot em branco ("Grok Machine B"), sem prompt colado. Sem os bots vivos nada foi testado com eles (ouvinte, rotina diária, `continuidade/grok/<slug>.md`).
 - Achado: `register_grok_bot` põe status online; o painel mostra os 10 bots como online sem estarem (indício falso).
+
+## 03/11: Atlas acordado por timer na VPS (decisão do Gabriel: "Timer na VPS")
+- O Atlas no Fly dorme (`auto_stop_machines`, `min_machines_running = 0`), então a verificação de contas (5 min) e as rotinas dele só rodariam com tráfego. `atlas-verificar.timer` (VPS, `services/executor-vps/deploy/`) chama `scripts/atlas/verificar.sh` a cada 5 minutos: `POST /rotinas/verificar` com `ATLAS_MCP_TOKEN` do `painel-prod.env` da VPS (valor fora do Git; log em `~/.a2a/atlas-verificar.log`). Primeira chamada real: HTTP 200 `{"trocas":[],"sem_destino":[]}` (nada a trocar: o grupo Grok já está no secundário).
+- A limpeza diária das 23h50 segue no timer `atlas-limpeza-diaria` (direto no banco). O fly.toml do Atlas ficou como está (decisão: sem máquina sempre ligada). Custo: o Atlas ficará acordado boa parte do tempo pelas chamadas de 5 minutos; o efeito no custo do Fly não foi medido.
