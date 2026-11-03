@@ -28,6 +28,7 @@ Fonte:       regras ditadas por Gabriel Silva em 2026-10-27 + Standard Process v
 | `06_REGRAS_DO_GABRIEL_NA_INTEGRA.md` | **Fonte primária:** todas as regras do Gabriel, no texto dele, sem edição (rituais, relatórios, higiene, organização, backend, push, segmentação, testes, commits, branches). Vale mais que `01` a `05` |
 | `07_ORIENTACOES_DO_GABRIEL.md` | **Documento vivo:** as orientações que o Gabriel repete aos chats (cada uma com a frase dele e a origem), mantidas pelo Spider, que lembra os agentes em cada comando e audita se seguem. Gerado de `painel.orientacoes` |
 | `05_METODO_DE_EFICIENCIA.md` | **Fundacional, cresce a cada rodada:** código antes de IA (escada de decisão), cache e custo medidos, dados e índices, rotinas com pré-checagem, delegação por camada, paralelismo, credenciais e continuidade, limpeza, como medir, candidatos e registro de melhorias |
+| `11_OS_DOIS_MDS_BASE_E_O_PACOTE_DE_PEDIDO_AO_WORKER.md` | **Pedido do Gabriel, 03/11:** os 2 MDs base de todo projeto (`contexto/projetos/<slug>/contexto-da-empresa.md` e `contexto-do-projeto.md`, lidos na abertura e atualizados no fechamento) e o pacote de pedido ao Worker (os 2 MDs + 2 a 4 parágrafos do que extrair + formato de retorno: arquivo, texto ou índice), montado por código (`scripts/worker/pacote.mjs`) |
 | `base_standard_rituals_v2/` | Constituição original (Session Start/End, Task Packet, papéis, invariantes, fases F0–F15, templates). Sem os exemplos da Áurea |
 | `../a2a/00_LEIA_PRIMEIRO.md` | A estrutura A2A que estas regras sustentam |
 

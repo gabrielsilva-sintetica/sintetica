@@ -168,6 +168,7 @@ pub fn rotas() -> Router<AppState> {
     Router::new()
         .route("/spider/saude", get(saude))
         .route("/spider/casos", get(casos))
+        .route("/spider/execucoes", get(execucoes))
         .route("/spider/relatorio", get(relatorio))
         .route("/spider/consertar", post(consertar))
         .route("/spider/ciclo", post(ciclo))
@@ -198,6 +199,19 @@ async fn casos(State(state): State<AppState>, Query(q): Query<HashMap<String, St
         p.insert("estado".into(), json!(e));
     }
     Ok(Json(chamar(&state, "spider_casos", Value::Object(p)).await?))
+}
+
+/// As últimas execuções do Spider (`painel.spider_execucoes`: caça, conserto, revisão, gerenciado): o log que a aranha mostra.
+/// `?limite=40` (1 a 200); o detalhe sai cortado em 400 caracteres.
+async fn execucoes(State(state): State<AppState>, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, AppError> {
+    let limite = inteiro(&q, "limite", 40, 1, 200)?;
+    let v: Value = sqlx::query_scalar(
+        "SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.inicio DESC), '[]'::jsonb) FROM (           SELECT id, tipo, achado, alvo, branch, inicio, duracao_ms, modelo, resultado, left(detalhe, 400) AS detalhe, sessao            FROM painel.spider_execucoes ORDER BY inicio DESC LIMIT $1) x",
+    )
+    .bind(limite as i64)
+    .fetch_one(&state.pool)
+    .await?;
+    Ok(Json(v))
 }
 
 async fn relatorio(State(state): State<AppState>, Query(q): Query<HashMap<String, String>>) -> Result<Json<Value>, AppError> {
