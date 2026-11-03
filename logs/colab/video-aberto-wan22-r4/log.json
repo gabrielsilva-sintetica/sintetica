@@ -1,0 +1,17 @@
+{
+ "schema": "a2a.colab-log.v1",
+ "name": "vid-abertos",
+ "project": "painel-a2a",
+ "run_id": "c89145c7-c08d-4091-b655-c3d5fc79bb6e",
+ "state": "running",
+ "phase": "executando",
+ "exit_code": null,
+ "reason": null,
+ "duration_seconds": 7,
+ "heartbeats": 0,
+ "resumed_items": 0,
+ "items_done": 0,
+ "artifacts": [],
+ "updated_at": "2026-11-03T05:29:04Z",
+ "log_pushed": false
+}
