@@ -183,14 +183,14 @@ No teste C a conversa aberta na tela era a do Atlas do S4 (a última da lista), 
 ### Spider sozinho, o tempo inteiro (03/11/2026, à noite)
 Ordem do Gabriel: "a ideia principal do Spider é ser um agente que roda o tempo inteiro, independente dos demais, e não subagente de algum outro; mas claro, ele conecta o tempo inteiro no Atlas".
 - **Quem acorda:** o `/opt/spider` da VPS (`services/spider/src/gerenciado.mjs`), numa sessão por dia (Brasília), com a memória fixa e o cofre do Atlas: a ronda dele a cada 240 min (`SPIDER_GERENCIADO_MIN`), o achado novo da ronda de código (aviso ou alerta que ele não viu em 24 h, juntados por 15 min) e a revisão diária das 07:15, que deixou de ir à API de mensagens. Um turno por vez.
-- **Atlas acordado antes:** no Fly o Atlas dorme sem uso (decisão do Gabriel); o daemon bate no `/healthz` antes de cada turno. Sem isso, a primeira ronda do daemon pegou a máquina subindo e parando e levou 502 nos dois pedidos (o Spider respondeu "não testei", como deve).
+- **Atlas acordado antes:** no Fly o Atlas dorme sem uso (decisão do Gabriel); o daemon bate no `/healthz` antes de cada turno. A primeira ronda do daemon levou 502 nos dois pedidos (o Spider respondeu "não testei", como deve): a causa foram paradas manuais da máquina (`flyctl machine stop`) que a sessão troca-atlas fez entre 03:28 e 03:36 UTC para provar que o executor, a CLI e o painel-api acordam o Atlas; ela confirmou e encerrou esses testes.
 - **Registro:** cada turno em `painel.spider_execucoes` (tipo `gerenciado`) e em `llm_usage` (conta `vega`, purpose `spider-gerenciado:<motivo>`; migration `20261103030000`).
 - **Turno manual:** `node /opt/spider/bin/spider.mjs gerenciado [ronda|achado]`.
 
 | Turno real (03/11) | O que ele achou | Spider | Atlas |
 |---|---|---|---|
 | ronda (manual) | grok-1 em limite até 05/11 00:00, conexão colab degradada, sete conversas frias depois dos deploys em rajada, fila da VPS sem pedido parado (35 feitos em 6 h); horários em Brasília | US$0,061 | US$0,026 (3 pedidos) |
-| ronda (daemon, Atlas dormindo) | 502 nos dois pedidos; disse que não testou nada | US$0,030 | 0 |
+| ronda (daemon, máquina do Atlas parada à mão num teste de outra sessão) | 502 nos dois pedidos; disse que não testou nada | US$0,030 | 0 |
 | achado (manual, Atlas acordado antes) | 99 comandos pendentes nos bots do grupo da grok-1 (o último log deles é de 01/11), os bots `-b` andando | US$0,070 | US$0,018 (1 pedido) |
 
 Custo esperado: ≈ US$0,05 a 0,09 por turno; 6 rondas por dia mais os achados novos e a revisão ≈ US$0,5 a 1 por dia na conta do Fernando.
