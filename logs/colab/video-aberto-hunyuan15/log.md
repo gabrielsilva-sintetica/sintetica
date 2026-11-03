@@ -1,11 +1,15 @@
 # Log do job `vid-abertos`
 
-- **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `44e8f126-a4a5-4b9e-8bde-b6cb14a559fb`  ·  **Duração:** 5 min 14 s  ·  **Batimentos:** 1
+- **Projeto:** painel-a2a  ·  **Estado:** failed  ·  **Fase:** finalizando
+- **Execução (run_id):** `44e8f126-a4a5-4b9e-8bde-b6cb14a559fb`  ·  **Duração:** 5 min 17 s  ·  **Batimentos:** 1
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
 - **Itens concluídos agora:** 0
 - **Último passo informado:** gerando hy-i2v-2s  ·  **Percentual:** 0
+- **Código de saída:** -9  ·  **Motivo:** -
+
+## Artefatos (peso fica fora do Git)
+- (nenhum)
 
 ## Últimas linhas da saída
 ```text
