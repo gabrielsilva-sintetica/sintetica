@@ -24,20 +24,22 @@ Linha única, em inglês, do geral ao particular, fecha com o que evitar: `Creat
 - Download por script, sem clique: link compartilhado do ChatGPT (`python -I scripts/pecas/baixar_link_compartilhado.py <link> <destino>`); reserva, imagem no `naturalWidth` → `salvar_do_navegador.py`. Na Oficina GPT os bytes já saem originais.
 - Logo nunca chapada: gravada no material (`apps/painel/components/pecas/LogoGravada.tsx`). Alfa de verdade (nada de quadrado preto): `scripts/pecas/alfa.sh` com a máscara do corpo.
 
-## 4. Vídeo grátis: qual caminho (testes de 31/10 e 03/11; `videos-gratis-e-wan.md` §10 e §11, `VIDEOS_ABERTOS.md`)
+## 4. Vídeo grátis: qual caminho (testes de 31/10 e 03/11; direção do Gabriel de 03/11; `VIDEOS_ABERTOS.md`)
 | Animação | Caminho |
 |---|---|
 | pulso, piscar, porta, rotação, partículas | **código** (CSS/SVG/canvas) |
-| loop de peça parada com imagem aprovada (luz, brilho, faísca), em lote | **Wan 2.2 TI2V-5B imagem-para-vídeo no Colab T4** (padrão: 233 s por 2 s a 512 px, 12,62 GiB, laço quase fecha com SSIM 0,983, fundo limpo) — receita `WAN.md`. O texto-para-vídeo dele simplifica a geometria: não use para peça que tem de casar com um desenho |
-| estrutura da imagem o mais intacta possível, aceitando limpar o fundo | **HunyuanVideo 1.5 imagem-para-vídeo** (1,7% da peça muda; 1.094 s, 14,45 GiB) |
-| gesto descrito por texto, com fundo que vai ser recortado ou trocado | **HunyuanVideo 1.5 texto-para-vídeo** (cumpre o gesto; 1.893 s; põe estrelas e fundo colorido onde se pede preto — `corpo_mascara.py`, `fundo_limpo.sh`) |
-| movimento de verdade ou câmera, imagem mais fotográfica | **LTX 2.5** (o mais leve, 7,93 GiB em fp8, 660 a 727 s; não segura câmera travada: 20 a 35% da peça muda; saída com faixa de áudio, tire com `-an`). Preparar a VM com `video_aberto_ltx_preparar.sh` |
-| atmosfera ou textura curta, composição livre | **Mochi 1** (só texto-para-vídeo, 1 s a 848x480 em 1.310 s, 10,62 GiB; lê no máximo 256 tokens: prompt curto) |
+| **gerações em massa rápidas**; loop de peça parada com imagem aprovada | **Wan 2.2 TI2V-5B no Colab T4** (o mais rápido: 233 s imagem-para-vídeo, 370 s texto-para-vídeo, por 2 s; laço quase fecha, SSIM 0,983, fundo limpo) — receita `WAN.md`. O texto-para-vídeo dele simplifica a geometria |
+| **alto nível fotográfico em aplicações comuns**, sem usar Seedance, Kling, Flux e os outros modelos caros de realismo | **LTX 2.5** (o visual mais fotográfico e o mais leve, 7,93 GiB em fp8, 660 a 727 s). Não seguiu o assunto descrito no texto e girou a peça na imagem, mesmo com câmera travada (20 a 35% da peça muda): serve onde o assunto livre é aceitável. Saída com faixa de áudio (tire com `-an`). Preparar a VM com `video_aberto_ltx_preparar.sh` |
+| **casar com a referência**: flutuação e movimento sobre um ativo visual predefinido que precisa ser muito preservado | **HunyuanVideo 1.5 imagem-para-vídeo** (a mais fiel: 1,7% da peça muda; 1.094 s, 14,45 GiB). Tem estilo visual próprio sobre a geração (estrelas no fundo, fundo roxo saturado no texto-para-vídeo): conte com limpar o fundo (`corpo_mascara.py`, `fundo_limpo.sh`) |
+| **modelo auxiliar**: quando a velocidade não importa, reserva se outro parar, peças de teste | **Mochi 1** (só texto-para-vídeo: o brandbook entra só por descrição no prompt, sem imagem de referência; 1 s a 848x480 em 1.310 s; lê no máximo 256 tokens, prompt curto). Fora a textura e a luz, sem vantagem sobre os outros |
 | cena com ação (naves entrando, personagens) | **Gemini Omni** no navegador (1280×720, só 16:9 e 9:16, < 2 min por 10 s) |
 | volume com primeiro e último quadro | **Grok Imagine** (720p, ~1 min) |
 | prompt, revisão, notebook | Workers de chat grátis (DeepSeek, Kimi, Qwen) |
 
-Como medir e o que vale: **uma peça por combinação** (T4 15 GiB, mesmo prompt PromptLens "still animado", semente 7, 2 s; Mochi 1 s): é indício, não estatística, e os máximos de resolução e duração **não foram testados**. A conta do Colab recusa a segunda T4 (`Allocation refused`): os vídeos rodam em fila, um por vez. O AVOID dentro do texto não impediu as estrelas no Hunyuan. Licenças de HunyuanVideo 1.5 e LTX 2.5 são `other` no Hugging Face e não foram lidas: conferir antes de uso comercial (decisão do Gabriel); Mochi é Apache 2.0. Job pronto: `agentes/colab/jobs/exemplos/video-<hunyuan15|mochi|ltx25|wan22>.job.json`; peças em `assets-src/videos-teste/abertos/`; comparação por `scripts/pecas/comparar_videos.py`. Passo a passo e armadilhas: `VIDEOS_ABERTOS.md` desta skill.
+- **Texto não reproduz um ativo específico.** Nos quatro texto-para-vídeo, a mesma descrição minuciosa da fundição virou outra coisa em cada modelo. Se o ativo precisa ser reconhecível, use imagem de partida (imagem-para-vídeo); a descrição só guia o movimento e o clima. Formato "still animado": um gesto só que volta ao ponto de partida, câmera travada, luz pelo comportamento. Câmera "travada" no texto não garante câmera travada: meça (SSIM e % da peça que muda). O AVOID no texto não impediu as estrelas do Hunyuan. Lições completas: `videos-abertos-conclusoes-para-prompt-lens.md` desta skill, §5.
+- **Custo em unidades de computação (CU) segue o tempo com a VM ligada** (~1,5 CU/h na T4 high-mem), não a VRAM nem a RAM. CU estimada por peça: Wan 0,10 (imagem) e 0,16 (texto) · LTX 0,28 e 0,31 · Hunyuan 0,46 e 0,79 · Mochi 0,55 (1 s). O Mochi **não** economiza CU: levou 3,5 vezes o tempo do Wan texto-para-vídeo e usou mais RAM que o Hunyuan. Das 6,1 CU da rodada, só ~2,6 foram geração; o resto foi download de pesos, carga, tentativas que falharam e espera.
+- **Limites da medição:** uma peça por combinação (T4 15 GiB, mesmo prompt, semente 7, 2 s; Mochi 1 s), indício e não estatística; máximos de resolução e duração não testados. As três imagem-para-vídeo usaram a mesma imagem, mas em resoluções diferentes (Wan 512, LTX 512, Hunyuan 640, escolhida pelo pipeline): o tempo e a VRAM do Hunyuan imagem não se comparam 1 a 1. A conta do Colab recusa a segunda T4 (`Allocation refused`): os vídeos rodam em fila, um por vez.
+- Job pronto: `agentes/colab/jobs/exemplos/video-<hunyuan15|mochi|ltx25|wan22>.job.json`; peças em `assets-src/videos-teste/abertos/`; comparação por `scripts/pecas/comparar_videos.py`. Passo a passo e armadilhas: `VIDEOS_ABERTOS.md` desta skill.
 
 ## 5. Onde roda cada coisa
 - **VPS** (`srv2113244`): fila `painel.vps_pedidos` com os agentes `edwin`, `distilla` (Claude Code e agy), `spider`, `gpt` (Oficina GPT) e `atlas` (tipo `comando`: bash sem IA na pasta do repositório — build, testes, ffmpeg, rclone, scripts). Compilar e testar é sempre aqui, nunca no PC do Gabriel.
@@ -57,5 +59,6 @@ Em `pedir_ao_atlas` (e no `pedir_a_vps` do Atlas) diga o `projeto` (slug) e escr
 | `videos-gratis-e-wan.md` | o diário dos testes de vídeo e a comparação dos caminhos grátis |
 | `WAN.md` | a receita do Wan 2.2 no Colab passo a passo |
 | `VIDEOS_ABERTOS.md` | HunyuanVideo 1.5, LTX 2.5 e Mochi 1 no Colab: números medidos, para que serve cada um, como pedir, armadilhas |
+| `videos-abertos-conclusoes-para-prompt-lens.md` | onde cada modelo aberto serve e as lições de prompt de vídeo (texto não reproduz ativo, still animado, AVOID, limite do Mochi) |
 | `MODELOS_DE_PROMPT.md` | modelos de prompt por tipo de peça |
 | `colab.md` | como um job do Colab roda e é registrado |
