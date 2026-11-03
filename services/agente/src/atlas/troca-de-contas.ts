@@ -4,8 +4,8 @@
 // também escreve a auditoria da troca), (3) lê o MD de memórias das máquinas que saem, (4) manda às máquinas do outro grupo
 // o que estava em execução (projetos, MD de continuidade, links dos Workers) para criarem os chats e seguirem como se nada
 // tivesse acontecido, (5) religa os registros à conta nova. Idempotente: com a troca já feita, não faz nada.
-import type { Banco } from "./banco.ts";
-import { auditar, type Registro } from "./registro-de-tarefas.ts";
+import { chamar, type Banco } from "./banco.ts";
+import { auditar, listarAbertos, type Registro } from "./registro-de-tarefas.ts";
 
 export interface ContaAtiva {
   camada: string;
@@ -36,6 +36,7 @@ export interface PlanoDeTroca {
   bots_de: string[];
   bots_para: string[];
   motivo: string;
+  limit_resets_at: string | null;
 }
 
 const grupoDe = (agentes: AgenteDoGrupo[], conta: string): string | null => agentes.find((a) => a.account_label === conta && a.metadata?.grupo)?.metadata?.grupo ?? null;
@@ -60,7 +61,7 @@ export function planejarTrocas(ativas: ContaAtiva[], contas: Conta[], agentes: A
     }
     const grupo_de = a.grupo_ativo ?? grupoDe(agentes, a.conta_ativa);
     const grupo_para = a.provider === "grok" ? grupoDe(agentes, destino.label) : null;
-    planos.push({ camada: a.camada, provider: a.provider, de: a.conta_ativa, para: destino.label, grupo_de, grupo_para, bots_de: a.provider === "grok" ? slugsDo(agentes, grupo_de) : [], bots_para: a.provider === "grok" ? slugsDo(agentes, grupo_para) : [], motivo });
+    planos.push({ camada: a.camada, provider: a.provider, de: a.conta_ativa, para: destino.label, grupo_de, grupo_para, bots_de: a.provider === "grok" ? slugsDo(agentes, grupo_de) : [], bots_para: a.provider === "grok" ? slugsDo(agentes, grupo_para) : [], motivo, limit_resets_at: atual.limit_resets_at ?? null });
   }
   return { planos, sem_destino };
 }
@@ -76,6 +77,8 @@ export interface DepsDaTroca {
 export interface OpcoesDaTroca {
   /** Onde os Gerentes (Claude Code, Antigravity) continuam: nas máquinas Grok (padrão) ou na VPS. */
   gerentesPor?: "grok" | "vps";
+  /** Só estas camadas entram na verificação (simulações e testes); sem isso, todas as de `contas_ativas`. */
+  apenasCamadas?: string[];
 }
 
 export interface ResultadoDaTroca {
@@ -108,17 +111,17 @@ export async function executarTroca(deps: DepsDaTroca, plano: PlanoDeTroca, opco
   const agora = deps.agora ?? (() => new Date());
   const vazio = { registros: 0, projetos: [], pedidos_aos_bots: [], pedidos_a_vps: [], colab_ativas: 0, mds_lidos: [], mds_ausentes: [] };
   // idempotência: relê a linha; se já não é a conta que saiu, outra rodada (ou o painel) já trocou
-  const linha = (await banco.ler<ContaAtiva>("contas_ativas", `camada=eq.${plano.camada}&provider=eq.${plano.provider}&select=camada,provider,conta_ativa,grupo_ativo`))[0];
+  const linha = (await chamar<ContaAtiva[]>(banco, "conta_ativa_ler", { camada: plano.camada, provider: plano.provider }))[0];
   if (!linha || linha.conta_ativa !== plano.de) return { plano, estado: "ja_trocada", ...vazio };
 
   // (1) VMs do Colab: o Atlas só confere, não desliga (a regra é não desligar até o fim da tarefa)
-  const colab = await banco.ler<{ id: string; session_name: string; state: string }>("colab_jobs", "state=in.(queued,running)&select=id,session_name,state");
+  const colab = (await chamar<{ items: { id: string; session_name: string; state: string }[] }>(banco, "list_colab_jobs", { state: ["queued", "running"] })).items;
 
   // (2) a troca no painel (e a auditoria dela, que a função grava)
-  await banco.rpc("trocar_conta", { p: { camada: plano.camada, provider: plano.provider, conta_ativa: plano.para, ...(plano.grupo_para ? { grupo_ativo: plano.grupo_para } : {}), motivo: plano.motivo, trocada_por: "atlas" } });
+  await chamar(banco, "trocar_conta", { camada: plano.camada, provider: plano.provider, conta_ativa: plano.para, ...(plano.grupo_para ? { grupo_ativo: plano.grupo_para } : {}), motivo: plano.motivo, por: "atlas", ...(plano.limit_resets_at ? { limit_resets_at: plano.limit_resets_at } : {}) });
 
   // (3) o que estava em execução na conta que saiu
-  const abertos = await banco.ler<Registro>("registro_tarefas", `estado=in.(em_andamento,parada)&conta_label=eq.${plano.de}&select=*`);
+  const abertos = await listarAbertos(banco, { conta_label: plano.de });
   const projetos = [...new Set(abertos.map((r) => r.projeto))];
   const mds = new Map<string, string | null>();
   for (const slug of plano.bots_de) mds.set(slug, await deps.lerMd(`continuidade/grok/${slug}.md`).catch(() => null));
@@ -139,7 +142,7 @@ export async function executarTroca(deps: DepsDaTroca, plano: PlanoDeTroca, opco
     const folga = LIMITE_DO_TEXTO - cabeca.length - corpoRegistros.length - 120;
     const corpoMd = md ? `MEMÓRIAS DAS ÚLTIMAS 24 H (${slug.endsWith("-b") ? gemeo : `${slug}-b`}; continuidade/grok/):\n${aparar(md, Math.max(500, folga))}` : "(sem MD de memórias deste bot: use só o registro de tarefas)";
     const texto = aparar(`${cabeca}\n\n${corpoRegistros}\n\n${corpoMd}`, LIMITE_DO_TEXTO);
-    const r = await banco.rpc<{ command_id?: string; id?: string }>("talk_to_agent", { p: { agent: slug, text: texto, intent: "message", author: "vega", context: { origem: "atlas", troca: { camada: plano.camada, de: plano.de, para: plano.para } } } });
+    const r = await chamar<{ command_id?: string; id?: string }>(banco, "talk_to_agent", { agent: slug, text: texto, intent: "message", author: "vega", context: { origem: "atlas", troca: { camada: plano.camada, de: plano.de, para: plano.para } } });
     pedidos_aos_bots.push(`${slug}:${r.command_id ?? r.id ?? "ok"}`);
   }
   if (gerentesPelaVps) {
@@ -155,11 +158,15 @@ export async function executarTroca(deps: DepsDaTroca, plano: PlanoDeTroca, opco
 
   // (5) os registros seguem a conta nova; o histórico da troca fica no metadata
   for (const r of abertos) {
-    await banco.atualizar("registro_tarefas", `id=eq.${r.id}`, { conta_label: plano.para, grupo: plano.grupo_para ?? r.grupo ?? null, atualizado_em: agora().toISOString(), metadata: { troca: { de: plano.de, para: plano.para, em: agora().toISOString() } } });
+    await chamar(banco, "registro_tarefa_gravar", { id: r.id, conta_label: plano.para, ...(plano.grupo_para ? { grupo: plano.grupo_para } : {}), metadata: { troca: { de: plano.de, para: plano.para, em: agora().toISOString() } } });
   }
   await auditar(banco, { acao: "criacao_de_chats", alvo: `${plano.camada}/${plano.provider}: ${plano.de} -> ${plano.para}`, registros: abertos.length, projetos, detalhes: { pedidos_aos_bots, pedidos_a_vps, mds_lidos, mds_ausentes, colab_ativas: colab.map((c) => c.session_name), gerentes_por: gerentesPelaVps ? "vps" : "grok" } }, agora);
   return { plano, estado: "trocada", registros: abertos.length, projetos, pedidos_aos_bots, pedidos_a_vps, colab_ativas: colab.length, mds_lidos, mds_ausentes };
 }
+
+/** Quando o aviso de "sem conta para onde ir" saiu pela última vez (na memória do processo; repete a cada 6 h). */
+const avisadosSemDestino = new Map<string, number>();
+export const esquecerAvisos = () => avisadosSemDestino.clear();
 
 export interface VerificacaoDeContas {
   trocas: ResultadoDaTroca[];
@@ -169,20 +176,18 @@ export interface VerificacaoDeContas {
 /** Lê o painel, planeja e executa; é o que a rotina chama de tempos em tempos. */
 export async function verificarContas(deps: DepsDaTroca, opcoes: OpcoesDaTroca = {}): Promise<VerificacaoDeContas> {
   const { banco } = deps;
-  const [ativas, contas, agentes] = await Promise.all([
-    banco.ler<ContaAtiva>("contas_ativas", "select=camada,provider,conta_ativa,grupo_ativo"),
-    banco.ler<Conta>("ai_accounts", "select=label,provider,state,limit_resets_at,failover_order"),
-    banco.ler<AgenteDoGrupo>("agents", "select=slug,account_label,metadata&metadata->>grupo=not.is.null"),
-  ]);
-  const { planos, sem_destino } = planejarTrocas(ativas, contas, agentes);
+  const [ativas, contas, frota] = await Promise.all([chamar<ContaAtiva[]>(banco, "conta_ativa_ler"), banco.rpc<Conta[]>("list_accounts", {}), chamar<{ items: AgenteDoGrupo[] }>(banco, "list_fleet")]);
+  const agentes = frota.items.filter((a) => a.metadata?.grupo);
+  const { planos, sem_destino } = planejarTrocas(opcoes.apenasCamadas ? ativas.filter((a) => opcoes.apenasCamadas!.includes(a.camada)) : ativas, contas, agentes);
   const trocas: ResultadoDaTroca[] = [];
   for (const p of planos) trocas.push(await executarTroca(deps, p, opcoes));
   // sem conta para onde ir: registra uma vez a cada 6 h (a rotina roda de 5 em 5 minutos)
+  const agoraMs = (deps.agora ?? (() => new Date()))().getTime();
   for (const s of sem_destino) {
-    const desde = new Date((deps.agora ?? (() => new Date()))().getTime() - 6 * 3600_000).toISOString();
     const alvo = `${s.camada}/${s.provider}: ${s.de}`;
-    const ja = await banco.ler("atlas_auditoria", `acao=eq.troca_impossivel&alvo=eq.${encodeURIComponent(alvo)}&quando=gte.${encodeURIComponent(desde)}&select=id&limit=1`);
-    if (!ja.length) await auditar(banco, { acao: "troca_impossivel", alvo, detalhes: { motivo: s.motivo, falta: "conta ativa do mesmo provedor (e, no Grok, com agentes do grupo)" } }, deps.agora);
+    if (agoraMs - (avisadosSemDestino.get(alvo) ?? 0) < 6 * 3600_000) continue;
+    avisadosSemDestino.set(alvo, agoraMs);
+    await auditar(banco, { acao: "troca_impossivel", alvo, detalhes: { motivo: s.motivo, falta: "conta ativa do mesmo provedor (e, no Grok, com agentes do grupo)" } }, deps.agora);
   }
   return { trocas, sem_destino };
 }

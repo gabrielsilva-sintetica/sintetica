@@ -3,7 +3,7 @@
 // Também atende `/rotinas/*` no servidor do Atlas (bearer do MCP) para ver o estado, rodar na hora e testar.
 import type http from "node:http";
 import type { Banco } from "./banco.ts";
-import { auditar, estadoDoRegistro } from "./registro-de-tarefas.ts";
+import { auditar, estadoDoRegistro, listarRegistros } from "./registro-de-tarefas.ts";
 import { verificarContas, type DepsDaTroca, type OpcoesDaTroca } from "./troca-de-contas.ts";
 
 const HORA_DA_LIMPEZA = 23; // a partir das 23h de São Paulo, uma vez por dia
@@ -17,27 +17,29 @@ export interface ResultadoDaLimpeza {
   auditoria_confere: boolean | null;
 }
 
+/** Dia (AAAA-MM-DD, São Paulo) da última limpeza feita por este processo: a rotina roda de 5 em 5 minutos e limpa uma vez por dia. */
+let diaDaUltimaLimpeza = "";
+export const reiniciarLimpeza = () => {
+  diaDaUltimaLimpeza = "";
+};
+const diaEmSaoPaulo = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(d);
+
 /**
- * Limpeza diária: `painel.atlas_limpar_finalizadas()` apaga as finalizadas e grava a auditoria; aqui se confere que a
- * linha de auditoria nasceu com a contagem certa e que nenhuma finalizada sobrou. `forcar` ignora horário e "já feita hoje".
+ * Limpeza diária: `painel.atlas_limpar_finalizadas()` apaga as finalizadas e grava a auditoria (`limpeza_diaria`); aqui se
+ * confere que a contagem devolvida bate com as finalizadas de antes e que nenhuma sobrou. `forcar` ignora horário e dia.
  */
 export async function limpezaDiaria(banco: Banco, agora: () => Date = () => new Date(), forcar = false): Promise<ResultadoDaLimpeza> {
   if (!forcar && horaEmSaoPaulo(agora()) < HORA_DA_LIMPEZA) return { estado: "fora_do_horario", excluidas: 0, projetos: [], auditoria_confere: null };
-  const desde = new Date(agora().getTime() - 20 * 3600_000).toISOString();
-  if (!forcar) {
-    const ja = await banco.ler("atlas_auditoria", `acao=eq.limpeza_diaria&quando=gte.${encodeURIComponent(desde)}&select=id&limit=1`);
-    if (ja.length) return { estado: "ja_feita_hoje", excluidas: 0, projetos: [], auditoria_confere: null };
-  }
-  const antes = await banco.ler<{ id: string; projeto: string }>("registro_tarefas", "estado=eq.finalizada&select=id,projeto");
-  // as linhas de auditoria novas são as que não existiam antes (não depende de o relógio do Atlas bater com o do banco)
-  const auditoriasAntes = new Set((await banco.ler<{ id: string }>("atlas_auditoria", "acao=eq.limpeza_diaria&select=id")).map((a) => a.id));
-  await banco.rpc("atlas_limpar_finalizadas", {});
-  const sobrou = await banco.ler("registro_tarefas", "estado=eq.finalizada&select=id&limit=1");
-  const linha = (await banco.ler<{ id: string; registros: number }>("atlas_auditoria", "acao=eq.limpeza_diaria&select=id,registros")).find((a) => !auditoriasAntes.has(a.id));
-  const confere = !!linha && linha.registros === antes.length && sobrou.length === 0;
-  const projetos = [...new Set(antes.map((r) => r.projeto))];
-  if (!confere) await auditar(banco, { acao: "limpeza_divergente", alvo: "atlas_limpar_finalizadas", registros: antes.length, projetos, detalhes: { auditoria_registros: linha?.registros ?? null, finalizadas_antes: antes.length, finalizadas_depois: sobrou.length } }, agora);
-  return { estado: antes.length ? "feita" : "nada_a_limpar", excluidas: antes.length, projetos, auditoria_confere: confere };
+  const dia = diaEmSaoPaulo(agora());
+  if (!forcar && diaDaUltimaLimpeza === dia) return { estado: "ja_feita_hoje", excluidas: 0, projetos: [], auditoria_confere: null };
+  const antes = await listarRegistros(banco, { estado: "finalizada" });
+  const r = await banco.rpc<{ registros: number; projetos: string[] }>("atlas_limpar_finalizadas", {});
+  const sobrou = await listarRegistros(banco, { estado: "finalizada" });
+  const confere = r.registros === antes.length && sobrou.length === 0;
+  const projetos = r.projetos ?? [];
+  if (!forcar) diaDaUltimaLimpeza = dia;
+  if (!confere) await auditar(banco, { acao: "limpeza_divergente", alvo: "atlas_limpar_finalizadas", registros: antes.length, projetos, detalhes: { devolvidas: r.registros, finalizadas_antes: antes.length, finalizadas_depois: sobrou.length } }, agora);
+  return { estado: r.registros ? "feita" : "nada_a_limpar", excluidas: r.registros, projetos, auditoria_confere: confere };
 }
 
 export interface OpcoesDasRotinas extends DepsDaTroca, OpcoesDaTroca {

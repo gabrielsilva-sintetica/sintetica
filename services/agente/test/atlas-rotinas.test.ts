@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { anexarLinkDeWorker, criarRegistro, estadoDoRegistro, marcarFinalizada, marcarParada } from "../src/atlas/registro-de-tarefas.ts";
-import { horaEmSaoPaulo, limpezaDiaria } from "../src/atlas/rotinas.ts";
-import { planejarTrocas, verificarContas } from "../src/atlas/troca-de-contas.ts";
+import { horaEmSaoPaulo, limpezaDiaria, reiniciarLimpeza } from "../src/atlas/rotinas.ts";
+import { esquecerAvisos, planejarTrocas, verificarContas } from "../src/atlas/troca-de-contas.ts";
 import { criarBancoFalso } from "./support/banco-falso.ts";
 
 const BOTS = ["grok-machine", "grok-task-giver", "grok-vega-chat", "grok-vega-retro", "grok-bot-1"];
@@ -51,7 +51,7 @@ describe("troca de contas ponta a ponta (banco em memória)", () => {
       const reg = await criarRegistro(banco, { projeto: "painel-a2a", titulo: "Rodar a frente de teste", camada: "diretor", conta_label: "grok-2", grupo: "principal", md_continuidade: "docs/diario/execucoes/X--MD_EXECUCAO.md" });
       await anexarLinkDeWorker(banco, reg.id, { worker: "gpt", url: URL_WORKER, titulo: "chat da peça" });
       await anexarLinkDeWorker(banco, reg.id, { worker: "gpt", url: URL_WORKER, titulo: "chat da peça" }); // sem duplicar
-      await banco.inserir("colab_jobs", { session_name: "vm-gpu-1", state: "running" });
+      banco.tabelas["colab_jobs"]!.push({ id: "c1", session_name: "vm-gpu-1", state: "running" });
       const fin = await criarRegistro(banco, { projeto: "outro", titulo: "Já terminou", camada: "worker", conta_label: "grok-2" });
       await marcarFinalizada(banco, fin.id);
 
@@ -75,7 +75,7 @@ describe("troca de contas ponta a ponta (banco em memória)", () => {
       assert.match(banco.falarCom.find((f) => f.agent === "grok-machine-b")!.text, /sem MD de memórias/);
       assert.deepEqual(lidos.sort(), BOTS.map((s) => `continuidade/grok/${s}.md`).sort());
       // registro religado à conta nova
-      const aberto = (await banco.ler("registro_tarefas", `id=eq.${reg.id}`))[0]!;
+      const aberto = banco.tabelas["registro_tarefas"]!.find((r) => r["id"] === reg.id)!;
       assert.equal(aberto["conta_label"], "grok-1");
       assert.equal(aberto["grupo"], "secundaria");
       // auditoria: a troca (da função) e a criação de chats (do Atlas)
@@ -103,6 +103,7 @@ describe("troca de contas ponta a ponta (banco em memória)", () => {
     assert.match(pedidos[0]!.prompt, /terminei o passo 3/);
   });
   it("sem conta de destino: audita 'troca_impossivel' uma vez só", async () => {
+    esquecerAvisos();
     const banco = criarBancoFalso(cenario());
     for (const a of banco.tabelas["ai_accounts"]!) a["state"] = "limit_reached";
     const deps = { banco, lerMd: async () => null };
@@ -116,6 +117,7 @@ describe("troca de contas ponta a ponta (banco em memória)", () => {
 describe("registro de tarefas", () => {
   it("cria, para com o último ponto, finaliza e resume o estado", async () => {
     const banco = criarBancoFalso();
+    esquecerAvisos();
     const a = await criarRegistro(banco, { projeto: "p", titulo: "Tarefa A", camada: "worker" });
     const b = await criarRegistro(banco, { projeto: "p", titulo: "Tarefa B", camada: "diretor" });
     await marcarParada(banco, b.id, "parei na etapa 2");
@@ -133,6 +135,7 @@ describe("limpeza diária", () => {
   const meiaNoite = () => new Date("2026-11-03T02:30:00Z"); // 23:30 em São Paulo
   it("fora do horário não roda; no horário apaga só finalizadas, confere a auditoria e não repete no mesmo dia", async () => {
     assert.equal(horaEmSaoPaulo(meiaNoite()), 23);
+    reiniciarLimpeza();
     const banco = criarBancoFalso();
     const a = await criarRegistro(banco, { projeto: "p1", titulo: "Finalizada 1", camada: "worker" });
     const b = await criarRegistro(banco, { projeto: "p2", titulo: "Em andamento", camada: "worker" });
