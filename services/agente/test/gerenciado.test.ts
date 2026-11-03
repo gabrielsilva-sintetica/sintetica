@@ -56,12 +56,17 @@ function clienteFalso(roteiro: (enviado: Ev[]) => Ev[]) {
 
 function painelFalso() {
   const usos: LinhaDeUso[] = [];
+  const escritas: { caminho: string; corpo: unknown }[] = [];
   const painel = {
     async registrarUso(l: LinhaDeUso) {
       usos.push(l);
     },
+    async escrever(caminho: string, corpo: unknown) {
+      escritas.push({ caminho, corpo });
+      return { status: "ok" };
+    },
   } as unknown as PainelApi;
-  return { painel, usos };
+  return { painel, usos, escritas };
 }
 
 const fimDoTurno = (custoCentavos = "0"): Ev[] => [
@@ -171,7 +176,7 @@ describe("VEGA gerenciado no chat", () => {
         ? [
             { type: "session.thread_status_running", session_thread_id: "sthr_principal" },
             { type: "agent.mcp_tool_use", id: "mt1", name: "pedir_ao_atlas", input: { pedido: "criar tarefa" } },
-            { type: "agent.mcp_tool_result", mcp_tool_use_id: "mt1", content: [{ type: "text", text: JSON.stringify({ status: "feito", atlas: { custo_usd: 0.0007, segundos: 3, passos: [{ ferramenta: "organize" }] } }) }] },
+            { type: "agent.mcp_tool_result", mcp_tool_use_id: "mt1", content: [{ type: "text", text: JSON.stringify({ status: "feito", atlas: { conversa: "c-atlas-1", custo_usd: 0.0007, segundos: 3, passos: [{ ferramenta: "organize" }] } }) }] },
             { type: "agent.message", id: "m9", content: [{ type: "text", text: "Feito." }] },
             ...fimDoTurno(),
           ]
@@ -184,6 +189,7 @@ describe("VEGA gerenciado no chat", () => {
     assert.deepEqual(f.criadas[0]?.["vault_ids"], ["vlt_1"]);
     assert.deepEqual(f.criadas[0]?.["agent"], { type: "agent", id: "agent_e", version: 1 });
     assert.ok(!p.usos.some((u) => u.purpose === "atlas"), "o Atlas grava o próprio uso; o painel não grava de novo");
+    assert.deepEqual(p.escritas, [{ caminho: "threads/c-atlas-1/dono", corpo: { como_a_conversa: "t7" } }]);
     assert.match(JSON.stringify(ev.find((e) => e.event === "tool_result")?.data), /Atlas: feito/);
   });
 

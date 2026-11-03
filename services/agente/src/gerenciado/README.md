@@ -19,7 +19,7 @@ Ordem do Gabriel (02/11): "colocando os agentes VEGA e Edwin como os agentes em 
 
 ## Custo gravado em `painel.llm_usage`
 - `purpose = vega-gerenciado`, `layer = manager`: cada `span.model_request_end` pelo preço de tabela do Haiku 5.5.
-- O Atlas (o `services/agente` atrás do MCP, `services/agente/src/atlas`) grava o próprio uso, na conversa "Atlas: …" que cada pedido abre; o painel só mostra o custo dele no resumo do passo.
+- O Atlas (o `services/agente` atrás do MCP, `services/agente/src/atlas`) grava o próprio uso, na conversa "Atlas: …" que cada pedido abre; o painel só mostra o custo dele no resumo do passo e dá a essa conversa o dono da conversa da pessoa (`POST /v1/interno/threads/{atlas}/dono`), para o custo do Atlas entrar no teto por usuário.
 - `purpose = vega-gerenciado:tempo`: segundos ativos da sessão × US$ 0,08/hora.
 - `purpose = vega-gerenciado:ajuste`: diferença para o custo de tabela da sessão (`list_cost`, arredondado ao centavo), quando passa de um centavo (o conselheiro Opus aparece aqui).
 

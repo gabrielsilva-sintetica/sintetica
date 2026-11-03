@@ -299,7 +299,14 @@ export async function rodarTurnoGerenciado(
           // o resumo para a linha do tempo, com o custo que ele devolve (gravar de novo contaria duas vezes).
           if (ev.type === "agent.mcp_tool_result") {
             try {
-              const saida = JSON.parse(textoDoConteudo(ev["content"])) as { status?: string; atlas?: { custo_usd?: number; segundos?: number; passos?: (string | { ferramenta?: string })[] } };
+              const saida = JSON.parse(textoDoConteudo(ev["content"])) as { status?: string; atlas?: { conversa?: string; custo_usd?: number; segundos?: number; passos?: (string | { ferramenta?: string })[] } };
+              // a conversa "Atlas: …" ganha o dono desta conversa: o custo do Atlas entra no teto por usuário (painel-api)
+              const conversa = saida.atlas?.conversa;
+              if (typeof conversa === "string" && conversa) {
+                await painel
+                  .escrever(`threads/${encodeURIComponent(conversa)}/dono`, { como_a_conversa: p.threadId }, `dono:${conversa}:${p.threadId}`)
+                  .catch((e: unknown) => log.warn("dono_da_conversa_do_atlas_falhou", { conversa, motivo: e instanceof PainelApiError ? e.code : "desconhecido" }));
+              }
               const passos = (saida.atlas?.passos ?? []).map((x) => (typeof x === "string" ? x : (x.ferramenta ?? ""))).filter(Boolean);
               const custo = saida.atlas?.custo_usd;
               if (saida.status) resumo = `Atlas: ${saida.status} · ${passos.join(", ") || "sem ferramenta"}${saida.atlas?.segundos ? ` · ${Math.round(saida.atlas.segundos)}s` : ""}${typeof custo === "number" ? ` · US$ ${custo.toFixed(4)}` : ""}`;

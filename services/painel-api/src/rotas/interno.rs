@@ -40,6 +40,7 @@ pub fn rotas() -> Router<AppState> {
         .route("/events", get(ler_events))
         .route("/continuity", get(ler_continuity))
         .route("/usage", get(ler_usage).post(gravar_usage))
+        .route("/threads/{id}/dono", post(herdar_dono_da_conversa))
         .route("/repo-md", get(ler_repo_md))
         .route("/organize", post(organizar))
         .route("/packets", post(rascunhar_packet))
@@ -1262,6 +1263,54 @@ async fn gravar_usage(
             ))
         }
     }
+}
+
+// ---------------------------------------------------------------- dono de conversa aberta por agente
+#[derive(Debug, Deserialize)]
+struct DonoIn {
+    /// Conversa da pessoa que originou o pedido (ex.: a do VEGA gerenciado que chamou o Atlas).
+    como_a_conversa: String,
+}
+
+/// Conversa aberta por um agente (o Atlas abre uma "Atlas: …" por pedido) passa a ter o mesmo dono da conversa da pessoa:
+/// o teto do Vega por usuário (`usuarios::gasto_do_vega`) soma o uso pelo dono das mensagens, então o custo do Atlas
+/// entra no teto de quem pediu. Só preenche o que está vazio (nunca troca um dono que já existe).
+async fn herdar_dono_da_conversa(
+    State(state): State<AppState>,
+    _s: Sessao,
+    Path(id): Path<String>,
+    corpo: Bytes,
+) -> Result<Json<Value>, AppError> {
+    let d: DonoIn = ler_corpo(&corpo)?;
+    let (Ok(alvo), Ok(origem)) = (Uuid::parse_str(id.trim()), Uuid::parse_str(d.como_a_conversa.trim())) else {
+        return Err(AppError::ValidationFailed("ids de conversa inválidos".to_string()));
+    };
+    let dono: Option<Uuid> = sqlx::query_scalar(
+        r#"SELECT coalesce((SELECT user_id FROM painel.chat_messages WHERE thread_id = $1 AND role = 'user' AND user_id IS NOT NULL
+                             ORDER BY created_at DESC LIMIT 1),
+                           (SELECT user_id FROM painel.chat_threads WHERE id = $1))"#,
+    )
+    .bind(origem)
+    .fetch_optional(&state.pool)
+    .await?
+    .flatten();
+    let Some(dono) = dono else {
+        return Ok(Json(json!({ "status": "sem_dono" })));
+    };
+    let mensagens = sqlx::query(
+        "UPDATE painel.chat_messages SET user_id = $2 WHERE thread_id = $1 AND role = 'user' AND user_id IS NULL",
+    )
+    .bind(alvo)
+    .bind(dono)
+    .execute(&state.pool)
+    .await?
+    .rows_affected();
+    sqlx::query("UPDATE painel.chat_threads SET user_id = $2 WHERE id = $1 AND user_id IS NULL")
+        .bind(alvo)
+        .bind(dono)
+        .execute(&state.pool)
+        .await?;
+    Ok(Json(json!({ "status": "ok", "mensagens": mensagens })))
 }
 
 // ---------------------------------------------------------------- pending_actions
