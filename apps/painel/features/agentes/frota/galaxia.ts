@@ -329,6 +329,19 @@ function corpoDoAgente(a: AgenteDaFrota, agora: number): Pick<Lua, 'tipo' | 'ent
   return { tipo: 'lua' };
 }
 
+/**
+ * Por que um agente do painel (gerenciado da Claude Platform, Atlas, o agente do Vega) fica onde fica: o especialista cujo
+ * trabalho ele faz (`<especialista>-gerenciado/a`) ou a sede, que é onde mora o que o painel roda (Fly, VPS). Dado: host
+ * (`onde`), conta e quem o criou (`pai`).
+ */
+function porqueDoAgenteDoPainel(a: AgenteDaFrota, dono: string): string {
+  const onde = a.onde ? `roda em ${a.onde}` : 'roda no painel';
+  return `Agente do painel (${onde}${a.conta ? `, conta ${a.conta}` : ''})${a.pai ? `, criado por ${a.pai.nome}` : ''}: orbita ${dono} porque ${/(gerenciad[oa])$/.test(a.slug) && dono !== 'Painel A2A' ? `é a versão gerenciada de ${dono}` : 'é onde mora o que o painel roda'}.`;
+}
+
+/** Os agentes do painel (kind panel_agent) que são a versão gerenciada de um especialista (`distilla-gerenciada`, `spider-gerenciado`). */
+export const gerenciadosDoEspecialista = (agentes: readonly AgenteDaFrota[], slug: string): AgenteDaFrota[] => agentes.filter((a) => a.tipo === 'panel_agent' && (a.slug === `${slug}-gerenciado` || a.slug === `${slug}-gerenciada`));
+
 /** Camada do agente na frase do porquê. */
 const ROTULO_DO_CORPO: Record<Lua['tipo'], string> = { estacao: 'Bot de tarefa', cruzador: 'Gerente', worker: 'Worker', fabrica: 'Indústria', lua: 'Agente' };
 /** Quem vem primeiro em volta do corpo: gerentes, agentes, workers, indústrias (depois, o nome). */
@@ -368,9 +381,12 @@ function luasDe(filhos: AgenteDaFrota[], raioBase: number, agora: number, dono: 
       tipo: s.tipo,
       industria: s.industria,
       entregando: s.entregando,
-      porque: s.a.projeto
-        ? `${ROTULO_DO_CORPO[s.tipo]} do projeto ${dono}: orbita ${dono} porque é onde ele trabalha.`
-        : `${ROTULO_DO_CORPO[s.tipo]} sem projeto próprio: orbita ${dono}, a quem responde.`,
+      porque:
+        s.a.tipo === 'panel_agent'
+          ? porqueDoAgenteDoPainel(s.a, dono)
+          : s.a.projeto
+            ? `${ROTULO_DO_CORPO[s.tipo]} do projeto ${dono}: orbita ${dono} porque é onde ele trabalha.`
+            : `${ROTULO_DO_CORPO[s.tipo]} sem projeto próprio: orbita ${dono}, a quem responde.`,
     }),
   );
   const raioDasEstacoes = raioBase + (soltas.length ? 52 : 34);
@@ -754,7 +770,9 @@ export function montarGalaxia(
     // recebe as naves da estação mais perto (sem tráfego, sem nave)
     const estacoes = estacoesDoVega(planetas, angDe, geo, zonas, s === 0 ? comandos : []);
     if (s === 0) {
-      const sede = temSede ? montarSede(grupos.get(SEDE)!.membros, nomeDoProjeto.get(SEDE) ?? 'Painel A2A', geo, agora) : null;
+      // os agentes do painel que não são a versão gerenciada de um especialista (Atlas, VEGA e Edwin gerenciados, o agente do Vega) moram na sede
+      const doPainel = f.agentes.filter((a) => a.tipo === 'panel_agent' && !fichasVisiveis.some((e) => gerenciadosDoEspecialista(f.agentes, e.slug).includes(a)));
+      const sede = temSede ? montarSede([...grupos.get(SEDE)!.membros, ...doPainel], nomeDoProjeto.get(SEDE) ?? 'Painel A2A', geo, agora) : null;
       if (sede) {
         planetas.push(...estacoesDaSintetica(daSintetica, grupos, nomeDoProjeto, tipoDoProjeto, sede, geo, agora));
         sede.destinos = planetas.filter((p) => !p.vazio && p.fluxo).map((p) => p.chave);
@@ -768,7 +786,7 @@ export function montarGalaxia(
       const perto = estacoes.reduce((m, e) => (Math.hypot(e.x - p.x, e.y - p.y) < Math.hypot(m.x - p.x, m.y - p.y) ? e : m), estacoes[0]!);
       perto.destinos.push(p.chave);
     }
-    const especialistas = s === 0 ? cinturaoDosEspecialistas(fichasVisiveis, grupos, geo, agora) : [];
+    const especialistas = s === 0 ? cinturaoDosEspecialistas(fichasVisiveis, grupos, geo, agora, (slug) => gerenciadosDoEspecialista(f.agentes, slug)) : [];
     sistemas.push({ nome: s === 0 ? 'Sistema Sintetica' : `Sistema ${s + 1}`, geo, comandos: s === 0 ? comandos : [], estacoes, planetas, sede: sedeDoSistema, especialistas });
   }
   return sistemas;
@@ -836,6 +854,7 @@ function cinturaoDosEspecialistas(
   grupos: Map<string, { nome: string; membros: AgenteDaFrota[] }>,
   geo: Geometria,
   agora: number,
+  gerenciados: (slug: string) => AgenteDaFrota[] = () => [],
 ): Especialista[] {
   if (!fichas.length) return [];
   const ordenadas = [...fichas].sort(
@@ -849,7 +868,7 @@ function cinturaoDosEspecialistas(
   const abertura = Math.min(2.1, 0.7 * (ordenadas.length - 1)); // leque aberto: os nomes (de tamanho fixo na tela) não podem se sobrepor
   return ordenadas.map((e, i) => {
     const projeto = PROJETO_DO_ESPECIALISTA[e.slug] ?? null;
-    const membros = (projeto && grupos.get(projeto)?.membros) || [];
+    const membros = [...((projeto && grupos.get(projeto)?.membros) || []), ...gerenciados(e.slug)];
     const tamanho = e.slug === 'spider' ? 74 : e.status === 'homologado' ? Math.min(60, 48 + membros.length * 4) : 38;
     const ang = rumo + (ordenadas.length === 1 ? 0 : -abertura / 2 + (abertura * i) / (ordenadas.length - 1));
     // o Spider fica mais para dentro da galáxia (a teia sai dele), longe do aperto dos outros especialistas

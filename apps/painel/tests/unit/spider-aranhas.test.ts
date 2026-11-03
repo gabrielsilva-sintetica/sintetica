@@ -13,6 +13,31 @@ import { montarMundo, type EntradaDoMundo } from '../../features/spider/mapa/mun
 import { cartaoDaEstacaoDoSpider, DURACAO_DA_DESCIDA, DURACAO_DA_SUBIDA, fasesDasAranhas, fioAte, inicioNoFio, pontoDePouso, pontoNoFio, TAMANHO_DA_ARANHA } from '../../features/agentes/frota/AranhasDaGalaxia';
 import type { CasoDoSpider } from '../../features/spider/api';
 import type { Teia } from '../../components/spider/spider-api';
+import { baseVazia } from '../../features/spider/aranhas/ligacoes';
+import { montarBase } from '../../features/spider/aranhas/useBaseDasLigacoes';
+import type { ExecucaoDoSpider } from '../../features/spider/api';
+
+const AGORA = Date.parse('2026-11-03T05:30:00Z');
+const exec = (tipo: string, achado: string, over: Partial<ExecucaoDoSpider> = {}): ExecucaoDoSpider => ({ id: `${tipo}-${achado}`, tipo, achado, alvo: null, resultado: 'ok', detalhe: `${tipo} ${achado}`, inicio: '2026-11-03T05:10:00Z', duracaoMs: 1000, sessao: null, branch: null, ...over });
+/** O que existe de verdade num instante de exemplo: agentes da teia, conexões, execuções do Spider e a ronda da VPS. */
+const baseDeExemplo = () =>
+  montarBase({
+    teia: {
+      nos: [
+        { id: 'sol', slug: 'vega', nome: 'Vega', camada: 'sol', saude: 'ok', status: 'online', ultimoSinal: null },
+        { id: 'a1', slug: 'task-giver', nome: 'Task Giver', camada: 'diretor', saude: 'ok', status: 'busy', ultimoSinal: '2026-11-03T05:20:00Z' },
+        { id: 'a2', slug: 'grok-machine', nome: 'Grok Machine', camada: 'diretor', saude: 'ok', status: 'online', ultimoSinal: '2026-11-03T05:20:00Z' },
+        { id: 'a3', slug: 'spider-vps', nome: 'Spider (auditor constante)', camada: 'agente', saude: 'ok', status: 'online', ultimoSinal: '2026-11-03T05:28:00Z' },
+      ],
+      ronda: { em: '2026-11-03T05:25:00Z', alerta: 0, aviso: 6, info: 9, pedidos: 0, duracaoMs: 500, maquina: null, sondas: [{ nome: 'painel-api', ok: true, ms: 48 }] },
+      cicloEm: '2026-11-03T05:15:00Z',
+    },
+    logs: null,
+    conexoes: ['anthropic-vega', 'painel-api', 'github', 'grok-bot', 'cursor'].map((slug) => ({ slug, nome: slug, estado: 'ok' as const, checadaEm: '2026-11-03T05:00:00Z', mensagem: 'ok' })),
+    execucoes: [exec('revisao', 'revisao_diaria'), exec('caca', 'caca_limpa'), exec('conserto', 'prompt_numeracao', { resultado: 'proposta', branch: 'spider/prompt-numeracao-1' })],
+    projetos: ['iocus', 'k2con'],
+    agora: AGORA,
+  });
 
 const caso = (chave: string, over: Partial<CasoDoSpider> = {}): CasoDoSpider => ({
   chave,
@@ -67,17 +92,19 @@ describe('tripulação do Spider', () => {
     const t = tripulacao(
       [caso('erro_repetido|task-giver', { repeticoes: 3 }), caso('agente_preso|grok-machine', { gravidade: 'alerta' }), caso('prompt_grande|x', { estado: 'resolvido' }), caso('capacidade_delegar|k2con', { gravidade: 'info' })],
       k,
+      baseDeExemplo(),
     );
     expect(t.abertos).toBe(3);
     expect(t.fora.map((a) => a.chave)).toEqual(['agente_preso|grok-machine', 'erro_repetido|task-giver', 'capacidade_delegar|k2con']);
     expect(t.fora[0]!.porque).toMatch(/Ciclo abriu o caso "agente_preso"/);
+    // em casa: os programas sem caso e com log e conexão reais (a capacidade tem caso; o ciclo também)
     expect(t.ociosos).toEqual(['sondas', 'auditor', 'caca', 'conserto']);
-    expect(tripulacao([caso('a|b'), caso('c|d')], k, 1).fora).toHaveLength(1);
+    expect(tripulacao([caso('a|task-giver'), caso('c|grok-machine')], k, baseDeExemplo(), 1).fora).toHaveLength(1);
   });
 
   it('rádio: só pulsa quando a varredura vê o caso de novo', () => {
-    const a = tripulacao([caso('a|task-giver'), caso('b|task-giver')], k).fora;
-    const b = tripulacao([caso('a|task-giver', { ultimaVez: '2026-10-31T10:15:00Z' }), caso('b|task-giver'), caso('c|task-giver')], k).fora;
+    const a = tripulacao([caso('a|task-giver'), caso('b|task-giver')], k, baseDeExemplo()).fora;
+    const b = tripulacao([caso('a|task-giver', { ultimaVez: '2026-10-31T10:15:00Z' }), caso('b|task-giver'), caso('c|task-giver')], k, baseDeExemplo()).fora;
     expect(casosRenovados(a, b)).toEqual(['caso:a|task-giver']);
   });
 });
@@ -142,26 +169,27 @@ describe('aranha de caso no mapa da /spider', () => {
   const entrada: EntradaDoMundo = { teia, tarefas: [], empresas: [], projetos: [] };
   it('sai da estação até o alvo, age enquanto o caso está aberto e volta quando fecha', () => {
     const m = montarMundo(entrada);
+    const base = baseDeExemplo();
     const aberto = [caso('erro_repetido|task-giver')];
-    let ar = reconciliar(new Map(), m, { logs: null, casos: aberto });
+    let ar = reconciliar(new Map(), m, { logs: null, casos: aberto, base });
     const a = ar.get('caso:erro_repetido|task-giver')!;
     expect(a).toBeDefined();
     expect({ x: a.x, y: a.y }).toEqual(vagaNaEstacao(m, a.id));
-    for (let i = 0; i < 2000 && a.estado !== 'trabalhando'; i++) passoDaAranha(a, m, { logs: null, casos: aberto }, 0.05);
+    for (let i = 0; i < 2000 && a.estado !== 'trabalhando'; i++) passoDaAranha(a, m, { logs: null, casos: aberto, base }, 0.05);
     expect(a.estado).toBe('trabalhando');
     expect(a.fazendo).toMatch(/^inspecionando/);
-    for (let i = 0; i < 200; i++) passoDaAranha(a, m, { logs: null, casos: aberto }, 0.05);
+    for (let i = 0; i < 200; i++) passoDaAranha(a, m, { logs: null, casos: aberto, base }, 0.05);
     expect(a.estado).toBe('trabalhando');
     // varredura viu de novo: rádio no fio
-    ar = reconciliar(ar, m, { logs: null, casos: [caso('erro_repetido|task-giver', { ultimaVez: '2026-10-31T10:15:00Z' })] });
+    ar = reconciliar(ar, m, { logs: null, casos: [caso('erro_repetido|task-giver', { ultimaVez: '2026-10-31T10:15:00Z' })], base });
     expect(a.radio).toBeGreaterThan(0);
     // o caso fecha: recolhe e volta
-    ar = reconciliar(ar, m, { logs: null, casos: [] });
+    ar = reconciliar(ar, m, { logs: null, casos: [], base });
     expect(a.encerrada).toBe(true);
     expect(a.estado).toBe('voltando');
-    for (let i = 0; i < 2000 && a.estado !== 'casa'; i++) passoDaAranha(a, m, { logs: null, casos: [] }, 0.05);
+    for (let i = 0; i < 2000 && a.estado !== 'casa'; i++) passoDaAranha(a, m, { logs: null, casos: [], base }, 0.05);
     expect(a.estado).toBe('casa');
-    expect(reconciliar(ar, m, { logs: null, casos: [] }).has(a.id)).toBe(false);
+    expect(reconciliar(ar, m, { logs: null, casos: [], base }).has(a.id)).toBe(false);
   });
 });
 
@@ -197,7 +225,7 @@ describe('gesto no corpo (o mesmo na galáxia e no mapa)', () => {
 });
 
 describe('aranha na galáxia', () => {
-  const t = tripulacao([caso('erro_repetido|task-giver')], k).fora[0]!;
+  const t = tripulacao([caso('erro_repetido|task-giver')], k, baseDeExemplo()).fora[0]!;
   const d = { x: 500, y: 300, r: 40, nome: 'Task Giver' };
   it('desce pelo fio, age e, quando o caso fecha, sobe e some', () => {
     let e = fasesDasAranhas([{ a: t, d }], new Map(), 0);
@@ -224,7 +252,7 @@ describe('aranha na galáxia', () => {
 describe('Aranhas: o cartão da estação do Spider na galáxia', () => {
   const k: Conhecidos = { agentes: new Set(['grok-machine']), projetos: new Set(), servicos: new Set() };
   it('conta os casos por programa, as aranhas em casa e a última ronda real', () => {
-    const trip = tripulacao([caso('bug_lint|grok-machine', { gravidade: 'alerta', alvo: 'grok-machine' }), caso('cache_baixo|grok-machine', { alvo: 'grok-machine' })], k);
+    const trip = tripulacao([caso('bug_lint|grok-machine', { gravidade: 'alerta', alvo: 'grok-machine' }), caso('cache_baixo|grok-machine', { alvo: 'grok-machine' })], k, baseDeExemplo());
     const teia = { estado: 'alerta', sol: null, nos: [], fios: [], presos: 2, geradoEm: null, cicloEm: null, ronda: { em: '2026-10-31T20:00:00Z', alerta: 1, aviso: 3, info: 0, pedidos: 0, duracaoMs: null, sondas: [] } } as unknown as Teia;
     const c = cartaoDaEstacaoDoSpider('Spider', null, 'alerta', teia, trip);
     expect(c.chave).toBe('especialista:spider');
@@ -235,11 +263,12 @@ describe('Aranhas: o cartão da estação do Spider na galáxia', () => {
     expect(c.ultimo).toEqual({ texto: 'ronda real da VPS', quando: '2026-10-31T20:00:00Z' });
   });
   it('sem casos e sem teia: todos em casa, nada agora', () => {
-    const c = cartaoDaEstacaoDoSpider('Spider', 'Especialista · Teia', 'dormindo', null, tripulacao([], k));
+    const c = cartaoDaEstacaoDoSpider('Spider', 'Especialista · Teia', 'dormindo', null, tripulacao([], k, baseVazia()));
     expect(c.agora).toBeNull();
     expect(c.ultimo).toBeNull();
     expect(c.linhas[0]).toEqual(['Casos abertos', 'nenhum']);
-    expect(c.linhas.find(([r]) => r === 'Em casa')?.[1].split(', ').length).toBe(MODULOS.length);
+    // sem base (nada existe de verdade), nenhum programa é desenhado em casa
+    expect(c.linhas.find(([r]) => r === 'Em casa')).toBeUndefined();
   });
 });
 

@@ -20,3 +20,5 @@ Todos os ambientes criativos num só mundo: a galáxia da frota e o mapa do Spid
 
 Peças: `public/painel/universo/` (`portal-anel.webp`, `nebulosa-passagem.webp`, alfa de verdade, `scripts/pecas/universo.py`).
 Conexões: `app/(painel)/universo/page.tsx`; `lib/viagem` (`definirEstado`, ambientes, sons); `features/spider/mapa/MapaDoSpider.tsx` (handle, `embutida`, `aoViajarPara`); `features/agentes/frota/GalaxiaDaFrota.tsx` (handle).
+
+**Aranhas (03/11/2026):** o Universo hospeda o mapa do Spider e a galáxia, então as aranhas dele são as mesmas das duas telas, com o mesmo log e a mesma conexão (`features/spider/aranhas/ligacoes.ts`): sem log e conexão reais, a aranha não é desenhada.

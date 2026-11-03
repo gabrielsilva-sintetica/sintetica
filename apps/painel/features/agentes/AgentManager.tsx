@@ -12,6 +12,10 @@ import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
 import { VazioDesenhado } from '../../components/vega/VazioDesenhado';
 import estilos from './agentes.module.css';
 import { useFrota } from './frota/useFrota';
+import { paraSelo } from './frota/CartaoDoCorpo';
+import type { Agent } from './types';
+import { useBaseDasLigacoes } from '../spider/aranhas/useBaseDasLigacoes';
+import { seloVivoDoAgente } from '../spider/aranhas/reorganizado';
 import { frotaDosAgentes } from './frota/frota-api';
 import { useEmDemonstracao } from '../../lib/use-demo';
 import { FrotaPorCamada, FrotaPorProjeto } from './frota/FrotaPorProjeto';
@@ -67,10 +71,31 @@ export const AgentManager: React.FC = () => {
     }
   };
 
+  // o que foi reorganizado (gerenciados, Atlas, contas do Grok) ganha estado vivo no cartão
+  const base = useBaseDasLigacoes({ teia: null, logs: null });
+  const seloDe = (agent: Agent) => {
+    const fr = dadosDaFrota?.agentes.find((x) => x.slug === agent.slug);
+    return seloVivoDoAgente(fr ? paraSelo(fr) : { slug: agent.slug, nome: agent.display_name, tipo: agent.kind, status: agent.status, onde: agent.host, conta: null }, base);
+  };
+
   const handleSelectAgent = (id: string) => {
     setSelectedAgentId(id);
     setModalOpen(true);
   };
+
+  // link de fora (aranha, cartão da galáxia, mapa): `/agentes?agente=<slug>` abre o detalhe daquele agente, uma vez
+  const abriuPeloLink = React.useRef(false);
+  React.useEffect(() => {
+    if (abriuPeloLink.current || agents.length === 0) return;
+    const slug = new URLSearchParams(window.location.search).get('agente');
+    if (!slug) return;
+    abriuPeloLink.current = true;
+    const alvo = agents.find((a) => a.slug === slug);
+    if (alvo) {
+      setSelectedAgentId(alvo.id);
+      setModalOpen(true);
+    }
+  }, [agents, setSelectedAgentId]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--pad-lg)' }}>
@@ -208,11 +233,7 @@ export const AgentManager: React.FC = () => {
               }}
             >
               {agents.map((agent) => (
-                <AgentCard
-                  key={agent.id}
-                  agent={agent}
-                  onClick={() => handleSelectAgent(agent.id)}
-                />
+                <AgentCard key={agent.id} agent={agent} selo={seloDe(agent)} onClick={() => handleSelectAgent(agent.id)} />
               ))}
             </div>
           )}

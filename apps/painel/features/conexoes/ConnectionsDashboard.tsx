@@ -66,7 +66,12 @@ export function ConnectionsDashboard() {
     erroDeValidade,
     validadeSalva,
   } = useConnections();
+  // link de fora (aranha, selo vivo, cartão): `/conexoes?busca=<slug>` já abre filtrado na conexão
   const [search, setSearch] = useState('');
+  useEffect(() => {
+    const busca = new URLSearchParams(window.location.search).get('busca');
+    if (busca) setSearch(busca);
+  }, []);
   const [selectedKind, setSelectedKind] = useState<string>('todos');
 
   // Cada verificação que termina vira um aviso no canto, com o que o servidor respondeu.

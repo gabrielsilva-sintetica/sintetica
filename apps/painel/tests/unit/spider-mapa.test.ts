@@ -8,6 +8,7 @@ import { pulsosDaTransmissao } from '../../features/spider/mapa/radio-mapa';
 import { aneis, RAIO_INICIAL, RAZAO_DOS_ANEIS } from '../../features/spider/mapa/teia-vetorial';
 import type { LogsDoSpider } from '../../features/spider/api';
 import type { Teia } from '../../components/spider/spider-api';
+import { montarBase } from '../../features/spider/aranhas/useBaseDasLigacoes';
 
 const teia: Teia = {
   estado: 'tecendo',
@@ -131,10 +132,23 @@ const logs: LogsDoSpider = {
   mensagens: [{ em: '2026-10-30T20:00:00Z', agente: 'task-giver', autor: 'bot', texto: 'Criei o bot do projeto K2CON.' }],
 };
 
+/** O que existe de verdade: sem log e conexão reais, a aranha não é desenhada (ligacoes.ts). */
+const base = montarBase({
+  teia: {
+    nos: [...teia.nos, { id: 'spvps', slug: 'spider-vps', nome: 'Spider (auditor constante)', camada: 'agente', saude: 'ok', status: 'online', ultimoSinal: null }],
+    ronda: { em: '2026-11-03T05:25:00Z', alerta: 0, aviso: 1, info: 2, pedidos: 0, duracaoMs: 1, maquina: null, sondas: [] },
+    cicloEm: null,
+  },
+  logs,
+  conexoes: [],
+  execucoes: [],
+  agora: Date.parse('2026-11-03T05:30:00Z'),
+});
+
 describe('aranhas', () => {
   const m = montarMundo(entrada);
   it('nascem da atividade real nos logs: o Spider sempre, os agentes que aparecem nos logs, e o nó preso fica vermelho', () => {
-    const a = reconciliar(new Map(), m, { logs, casos: [] });
+    const a = reconciliar(new Map(), m, { base, logs, casos: [] });
     expect([...a.keys()].sort()).toEqual(['a1', 'a2', 'spider']);
     expect(a.get('a2')!.saude).toBe('preso');
     expect(a.get('a1')!.saude).toBe('ok');
@@ -144,29 +158,29 @@ describe('aranhas', () => {
     expect(a.has('a3')).toBe(false);
   });
   it('mantém a aranha (e onde ela está) quando os dados mudam', () => {
-    const a = reconciliar(new Map(), m, { logs, casos: [] });
+    const a = reconciliar(new Map(), m, { base, logs, casos: [] });
     a.get('a1')!.x = 777;
-    const b = reconciliar(a, m, { logs, casos: [] });
+    const b = reconciliar(a, m, { base, logs, casos: [] });
     expect(b.get('a1')!.x).toBe(777);
   });
   it('a aranha de um agente vai à tarefa dele pela estrada (via o centro do projeto) e trabalha lá', () => {
-    const a = reconciliar(new Map(), m, { logs, casos: [] }).get('a1')!;
+    const a = reconciliar(new Map(), m, { base, logs, casos: [] }).get('a1')!;
     expect(tarefasDoAgente(m, 'task-giver')[0]!.status).toBe('running'); // a em execução vem primeiro
     a.espera = 0;
-    passoDaAranha(a, m, { logs, casos: [] }, 0.05);
+    passoDaAranha(a, m, { base, logs, casos: [] }, 0.05);
     expect(a.estado).toBe('indo');
     expect(a.alvo).toEqual({ tipo: 'tarefa', id: '1' });
     const centro = m.clusters.get('projeto:k2con-site')!;
     expect(a.rota.some((p) => Math.hypot(p.x - centro.x, p.y - centro.y) < 1)).toBe(true);
-    for (let i = 0; i < 4000 && a.estado === 'indo'; i++) passoDaAranha(a, m, { logs, casos: [] }, 0.05);
+    for (let i = 0; i < 4000 && a.estado === 'indo'; i++) passoDaAranha(a, m, { base, logs, casos: [] }, 0.05);
     expect(a.estado).toBe('trabalhando');
     const tf = m.tarefas.get('1')!;
     expect(Math.hypot(a.x - tf.x, a.y - tf.y)).toBeLessThan(2);
   });
   it('o Spider vai ao alvo do caso aberto', () => {
-    const spider = reconciliar(new Map(), m, { logs, casos: [{ chave: 'c', check: 'agente_preso', gravidade: 'alerta', alvo: 'grok-machine:1', detalhe: 'preso', conserto: null, repeticoes: 1, estado: 'aberto', primeiraVez: null, ultimaVez: null, threadId: null, resolvidoEm: null }] }).get('spider')!;
+    const spider = reconciliar(new Map(), m, { base, logs, casos: [{ chave: 'c', check: 'agente_preso', gravidade: 'alerta', alvo: 'grok-machine:1', detalhe: 'preso', conserto: null, repeticoes: 1, estado: 'aberto', primeiraVez: null, ultimaVez: null, threadId: null, resolvidoEm: null }] }).get('spider')!;
     spider.espera = 0;
-    passoDaAranha(spider, m, { logs, casos: [{ chave: 'c', check: 'agente_preso', gravidade: 'alerta', alvo: 'grok-machine:1', detalhe: 'preso', conserto: null, repeticoes: 1, estado: 'aberto', primeiraVez: null, ultimaVez: null, threadId: null, resolvidoEm: null }] }, 0.05);
+    passoDaAranha(spider, m, { base, logs, casos: [{ chave: 'c', check: 'agente_preso', gravidade: 'alerta', alvo: 'grok-machine:1', detalhe: 'preso', conserto: null, repeticoes: 1, estado: 'aberto', primeiraVez: null, ultimaVez: null, threadId: null, resolvidoEm: null }] }, 0.05);
     expect(spider.alvo).toEqual({ tipo: 'no', id: 'a2' });
   });
   it('a rota: curva passa pelas pontas e o ponto a uma distância cai sobre ela', () => {
@@ -287,7 +301,7 @@ describe('o que mudou de verdade manda a aranha', () => {
   });
   it('despachar larga o que fazia e leva a aranha à tarefa pela estrada, e ela solda no ponto da obra', () => {
     const m = montarMundo(entrada);
-    const a = reconciliar(new Map(), m, { logs, casos: [] }).get('a1')!;
+    const a = reconciliar(new Map(), m, { base, logs, casos: [] }).get('a1')!;
     a.estado = 'casa' as typeof a.estado; // sem estreitar: despachar muda o estado
     expect(despachar(a, m, { tipo: 'tarefa', id: '3' }, 'fechando "Tarefa 3"')).toBe(true);
     expect(a.estado).toBe('indo');
@@ -295,7 +309,7 @@ describe('o que mudou de verdade manda a aranha', () => {
     const centro = m.clusters.get('projeto:k2con-app')!;
     expect(a.rota.some((p) => Math.hypot(p.x - centro.x, p.y - centro.y) < 1)).toBe(true);
     // `as string`: depois de `a.estado = 'casa'` o TS estreita o tipo e não vê que despachar() o mudou
-    for (let i = 0; i < 6000 && (a.estado as string) === 'indo'; i++) passoDaAranha(a, m, { logs, casos: [] }, 0.05);
+    for (let i = 0; i < 6000 && (a.estado as string) === 'indo'; i++) passoDaAranha(a, m, { base, logs, casos: [] }, 0.05);
     expect(a.estado).toBe('trabalhando');
     const tf = m.tarefas.get('3')!;
     expect(a.obra).toEqual({ x: tf.x, y: tf.y });
@@ -303,7 +317,7 @@ describe('o que mudou de verdade manda a aranha', () => {
   });
   it('a aranha tem tamanho do mundo: cresce com o zoom e é maior que uma tarefa', async () => {
     const { tamanhoDaAranha } = await import('../../features/spider/mapa/desenho');
-    const a = reconciliar(new Map(), montarMundo(entrada), { logs, casos: [] }).get('a1')!;
+    const a = reconciliar(new Map(), montarMundo(entrada), { base, logs, casos: [] }).get('a1')!;
     expect(tamanhoDaAranha(a, 2)).toBeGreaterThan(tamanhoDaAranha(a, 1));
     expect(tamanhoDaAranha(a, 1)).toBeGreaterThan(15);
     expect(tamanhoDaAranha(a, 0.01)).toBe(11);

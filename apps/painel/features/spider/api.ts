@@ -1,6 +1,7 @@
 // Dados da página /spider: os casos (`GET spider/casos`, tabela `spider_casos` do ciclo da painel-api) e o dossiê de logs
 // (`GET spider/dossie`, `painel.spider_logs`). A teia (`GET spider/teia`) vem de components/spider/spider-api.ts.
 import { ApiError, apiRequest } from '../../lib/http';
+import { mapearReorganizado, type Reorganizado } from './aranhas/reorganizado';
 import { type Linha, ehLinha, numero, texto, textoOu } from '../../lib/valores';
 
 export type GravidadeDoCaso = 'alerta' | 'aviso' | 'info';
@@ -153,6 +154,46 @@ export function mapearLogs(d: unknown): LogsDoSpider {
     regras: lista(o.regras_suspeitas).filter((r) => textoOu(r.fonte, '').startsWith('memoria:')).map((r) => ({ fonte: textoOu(r.fonte, ''), titulo: textoOu(r.titulo, textoOu(r.chave, '')), trecho: textoOu(r.trecho, '') })),
     mensagens: lista(o.mensagens).map((m) => ({ em: texto(m.em), agente: textoOu(m.agente, '?'), autor: textoOu(m.autor, ''), texto: textoOu(m.texto, '') })),
   };
+}
+
+/** Uma execução do Spider (`painel.spider_execucoes`): caça, conserto, revisão, construção e o Spider gerenciado. */
+export interface ExecucaoDoSpider {
+  id: string;
+  tipo: string;
+  achado: string;
+  alvo: string | null;
+  resultado: string;
+  detalhe: string;
+  inicio: string | null;
+  duracaoMs: number | null;
+  sessao: string | null;
+  branch: string | null;
+}
+
+export function mapearExecucoes(d: unknown): ExecucaoDoSpider[] {
+  const itens = Array.isArray(d) ? d : ehLinha(d) && Array.isArray(d.items) ? d.items : [];
+  return itens.filter(ehLinha).map((e) => ({
+    id: textoOu(e.id, ''),
+    tipo: textoOu(e.tipo, ''),
+    achado: textoOu(e.achado, ''),
+    alvo: texto(e.alvo),
+    resultado: textoOu(e.resultado, ''),
+    detalhe: textoOu(e.detalhe, ''),
+    inicio: texto(e.inicio),
+    duracaoMs: numero(e.duracao_ms),
+    sessao: texto(e.sessao),
+    branch: texto(e.branch),
+  }));
+}
+
+/** `GET spider/reorganizado`: contas ativas, registro de tarefas abertas e custo por conta (só leitura). */
+export async function buscarReorganizado(signal?: AbortSignal): Promise<Reorganizado> {
+  return mapearReorganizado(await apiRequest<unknown>('spider/reorganizado', { signal }));
+}
+
+/** `GET spider/execucoes`: as últimas execuções do Spider (o log que a aranha mostra). */
+export async function buscarExecucoes(signal?: AbortSignal): Promise<ExecucaoDoSpider[]> {
+  return mapearExecucoes(await apiRequest<unknown>('spider/execucoes?limite=60', { signal }));
 }
 
 export async function buscarCasos(signal?: AbortSignal): Promise<CasoDoSpider[]> {
