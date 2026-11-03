@@ -165,7 +165,7 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Cofre:** `grok-2` (prioritária, Sintetica, 4x de uso), `grok-1` (reserva), `deepseek-1`, `gpt-pessoal`, perfis do Chrome ("Sintetica", "Your Chrome", "Gabriel pessoal"). **Nunca janela anônima; nunca logout.**
 - **Checar:** `a2a frota` (batimento dos bots); conexão `grok-bot` (CLI, `unknown` na tela).
 - **Quem usa:** Vega, Spider, Task Giver; todo trabalho de redigir/pesquisar/gerar.
-- **Estado medido em 02/11 23:00:** sem comando confirmado desde 01/11 03:26; o ouvinte da fila (`grok-machine--ouvinte-da-fila`, `instalado: false`) mandou o último batimento em 01/11 03:43 com "Falha de rede ao conectar ao Supabase (peek_commands)". O webhook `webhook-ciclo-grok-machine` aceita (HTTP 200, run criado), mas nenhum ack chegou em 5 min.
+- **Estado medido em 02/11 23:00:** sem comando confirmado desde 01/11 03:26; o ouvinte da fila (`grok-machine--ouvinte-da-fila`, `instalado: false`) mandou o último batimento em 01/11 03:43 com "Falha de rede ao conectar ao Supabase (peek_commands)". O webhook `webhook-ciclo-grok-machine` aceita (HTTP 200, run criado), mas nenhum ack chegou em 5 min. Causa (Gabriel, 03/11): a conta grok-1 ficou sem créditos (até 05/11); os bots vão para a conta secundária.
 - **Se cair:** `a2a avisos`; acordar por webhook (`a2a ouvinte configurar --bot <slug>`); login só o Gabriel digita (2FA).
 
 **As duas contas em uma linha:** as duas contas da API do Claude são conexões separadas e têm cache separado: Vega na nova, Distilla na atual. Edwin e o Spider auditor usam **Claude Code por assinatura na VPS** (custo 0), não API.

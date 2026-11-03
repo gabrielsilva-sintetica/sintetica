@@ -17,7 +17,8 @@
 | Batimento em produção | 26 unidades: serviços online, timers idle com a hora da última execução, Atlas idle |
 | Suítes | executor 23/23, agente 204/204, painel 779/779, `next build` verde (duas falhas intermitentes do `next/font` na VPS; a main sem a mudança e a mudança passaram em seguida) |
 
-## Máquina do Grok (não resolvido: precisa do Gabriel)
+## Máquina do Grok (causa: conta grok-1 sem créditos)
+- **Causa, pelo Gabriel (03/11):** "A conta que acabou créditos é a Grok 1". A grok-1 fica sem créditos até 05/11; os Grok Bots estão sendo levados para a conta secundária pelas sessões troca-grokbots e troca-atlas (do chat conexoes-custos-build). O que está abaixo é o que se via de fora antes de saber a causa.
 - Grok Machine e bots: sem comando confirmado desde 01/11 03:26; 17 pendentes na `grok-machine` e ~50 nos outros bots; a auditoria do Spider de 02/11 21:57 ficou sem resposta.
 - O ouvinte da fila (na VM `grok-bot-vm-418548245`) mandou o último batimento em 01/11 03:43 com "Falha de rede ao conectar ao Supabase (peek_commands): fetch failed" e `instalado: false` (não é serviço; morre com a sessão).
 - Disparei o `webhook-ciclo-grok-machine` (cofre; automação em `api2.cursor.sh`): HTTP 200, `runUuid` 94a5a9bb, mas nenhum ack em 5 min.
