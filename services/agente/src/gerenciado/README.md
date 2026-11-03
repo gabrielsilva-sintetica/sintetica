@@ -9,18 +9,17 @@
 > 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
 <!-- /aviso-do-metodo -->
 
-Ordem do Gabriel (02/11): "colocando os agentes VEGA e Edwin como os agentes em produção no painel, para testar em execuções MUITO simples e baratas, mas reais". No chat (principal e flutuante), o seletor **Quem responde** escolhe entre o **Vega** de sempre (padrão, todas as ferramentas) e o **VEGA gerenciado**. A escolha vai em `options.agente` (`vega` · `vega-gerenciado` · `edwin-gerenciado`); a painel-api repassa as opções como vieram.
+Ordem do Gabriel (02/11): "colocando os agentes VEGA e Edwin como os agentes em produção no painel, para testar em execuções MUITO simples e baratas, mas reais". No chat (principal e flutuante), o seletor **Quem responde** escolhe entre o **Vega** de sempre (padrão, todas as ferramentas), o **VEGA gerenciado** e o **Edwin gerenciado**. Os gerenciados chamam o **Atlas** (camada 1) sozinhos, por MCP (`https://sintetica-atlas.fly.dev/mcp`, credencial no cofre da Platform); o painel não roda laço de ferramenta para eles. A escolha vai em `options.agente` (`vega` · `vega-gerenciado` · `edwin-gerenciado`); a painel-api repassa as opções como vieram.
 
 | Arquivo | Para quê |
 |---|---|
-| `agentes.ts` | ids dos agentes gerenciados: lê `agentes/camadas-piloto/estado.json` (ou `AGENTE_GERENCIADOS_ESTADO`); sem arquivo, os do VEGA. O Edwin entra quando o estado tiver `edwin_agente` |
+| `agentes.ts` | ids dos agentes gerenciados: lê `agentes/camadas-piloto/estado.json` (ou `AGENTE_GERENCIADOS_ESTADO`): `agente`/`versao`, `edwin`/`edwin_versao`, `ambiente_mcp`, `cofre_atlas`, `memoria`, `memoria_edwin`; sem arquivo (Fly), os padrões de 02/11 (VEGA v4, Edwin v1) |
 | `sessoes.ts` | uma sessão da Platform por conversa e agente, em `sessoes-gerenciadas.json` na pasta de estado (sobrevive ao reinício) |
-| `turno.ts` | o turno: cria ou retoma a sessão (orçamento = menor entre `AGENTE_GERENCIADO_TETO_USD` e o que resta do teto da conversa), transmite os eventos como SSE do chat (`text_delta`, `tool_call`/`tool_result`, `usage`, `done`), atende `pedir_a_camada_1` pelo Atlas e grava cada chamada em `painel.llm_usage` (conta `vega`) |
-| `atlas.ts` | o Atlas (camada 1), porte do `agentes/camadas-piloto/atlas.mjs`: Haiku 5.5 alto; repositório pela CLI do Cursor da VPS, banco por consultas nomeadas (psql da VPS) |
+| `turno.ts` | o turno: cria ou retoma a sessão no ambiente do MCP com o cofre (orçamento = menor entre `AGENTE_GERENCIADO_TETO_USD` e o que resta do teto da conversa), transmite os eventos como SSE do chat (`text_delta`, `tool_call`/`tool_result` das ferramentas, do MCP do Atlas, do time e do conselheiro, `usage`, `done`) e grava cada chamada em `painel.llm_usage` (conta `vega`). Ferramenta customizada recebe erro (a sessão não fica presa) |
 
 ## Custo gravado em `painel.llm_usage`
 - `purpose = vega-gerenciado`, `layer = manager`: cada `span.model_request_end` pelo preço de tabela do Haiku 5.5.
-- `purpose = atlas`, `layer = worker`: cada chamada do Atlas.
+- `purpose = atlas`, `layer = worker`: o custo que o Atlas MCP devolve em cada resultado (`atlas.custo_usd`; ele não grava no banco).
 - `purpose = vega-gerenciado:tempo`: segundos ativos da sessão × US$ 0,08/hora.
 - `purpose = vega-gerenciado:ajuste`: diferença para o custo de tabela da sessão (`list_cost`, arredondado ao centavo), quando passa de um centavo (o conselheiro Opus aparece aqui).
 
@@ -28,6 +27,6 @@ O teto por usuário (Bruno: US$ 5/dia, US$ 20/mês) continua na painel-api, que 
 
 ## Conexões
 - Claude Platform (Managed Agents, beta) pela conta do Vega: `ANTHROPIC_API_KEY_VEGA` (`docs/ambiente/MAPA_DAS_CONEXOES.md`, seção `anthropic-vega`).
-- Atlas: CLI do Cursor (`~/.local/bin/agent`, `CURSOR_API_KEY_SINTETICA`) e `~/.sintetica/vps-db-direta.env` na VPS; fora da VPS ele avisa que não lê.
+- Atlas: servidor MCP no Fly `sintetica-atlas` (chat atlas-mcp-edwin); a sessão só leva o cofre `cofre_atlas`.
 - Variáveis (só nomes): `ANTHROPIC_API_KEY_VEGA`, `AGENTE_GERENCIADO_TETO_USD` (padrão 1), `AGENTE_GERENCIADOS_ESTADO` (opcional), `AGENTE_ESTADO_DIR`.
 - Teste sem modelo: `test/gerenciado.test.ts`.

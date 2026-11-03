@@ -1,29 +1,28 @@
 // Turno do chat do painel com um agente gerenciado da Claude Platform (VEGA gerenciado; Edwin gerenciado quando o
 // piloto tiver o id). Uma sessão por conversa: cria na primeira mensagem e retoma nas seguintes. Os eventos da sessão
 // viram os mesmos eventos SSE do Vega de sempre (texto, ferramenta, uso, fim), então a painel-api e a tela não mudam.
+// O Atlas (camada 1) é chamado pelos próprios agentes por MCP; aqui não há laço de ferramenta.
 // Custo: cada `span.model_request_end` vira uma linha em painel.llm_usage (conta vega) pelo preço de tabela do modelo; o
 // tempo ativo da sessão e a diferença para o custo de tabela da sessão (conselheiro Opus, arredondamento) entram no fim.
 // Teto: a sessão nasce com orçamento (`budget`) = o menor entre o teto da sessão gerenciada e o que resta do teto da
 // conversa; o teto por usuário continua na painel-api, que soma estas linhas antes de cada mensagem.
 import type Anthropic from "@anthropic-ai/sdk";
 import { custoUsd, normalizarUso } from "../camadas.ts";
-import type { ClaudePort } from "../claude.ts";
 import type { DoneMotivo, Emit, ErroCodigo } from "../events.ts";
 import type { Logger } from "../log.ts";
 import { PainelApiError, type PainelApi } from "../painel/client.ts";
 import type { ItemDeHistorico } from "../threads.ts";
 import type { AgenteGerenciado } from "./agentes.ts";
-import { atlas, MODELO_DO_ATLAS } from "./atlas.ts";
 import { ArmazemDeSessoes, type SessaoDaConversa } from "./sessoes.ts";
 
+/** Modelo do Atlas (camada 1, atrás do MCP): o custo que ele devolve entra como linha dele. */
+const MODELO_DO_ATLAS = "claude-haiku-5-5";
 /** Preço de tabela do tempo ativo de sessão (US$ 0,08 por hora de sessão). */
 const USD_POR_SEGUNDO_ATIVO = 0.08 / 3600;
 const AVISO_PERTO_DO_TETO = 0.8;
 
 export interface DependenciasGerenciadas {
   cliente: Anthropic;
-  /** Cliente do Atlas (Messages API, mesma conta). */
-  claude: ClaudePort;
   agentes: ReadonlyMap<string, AgenteGerenciado>;
   sessoes: ArmazemDeSessoes;
   /** Teto de uma sessão gerenciada, em US$ (padrão 1). */
@@ -264,49 +263,22 @@ export async function rodarTurnoGerenciado(
           break;
         }
         case "agent.custom_tool_use": {
+          // O Atlas responde por MCP (VEGA v4+, Edwin); o painel não roda ferramenta customizada. Resposta de erro só
+          // para a sessão não ficar presa esperando (ex.: sessão fixada numa versão antiga com pedir_a_camada_1).
           voltas++;
           const nome = String(ev["name"] ?? "ferramenta");
           const id = ev.id ?? `t-${voltas}`;
-          const entrada = ev["input"];
-          emit({ event: "tool_call", data: { tool_use_id: id, name: nome, class: "read", summary: resumoDaEntrada(entrada) } });
-          let resposta: string;
-          let ok = true;
-          let resumo: string;
-          if (nome === "pedir_a_camada_1") {
-            try {
-              const a = await atlas(
-                g.claude,
-                entrada,
-                async (m) => {
-                  const uso = normalizarUso(m.usage);
-                  await registrar({
-                    model: MODELO_DO_ATLAS,
-                    uso,
-                    custo: custoUsd(MODELO_DO_ATLAS, m.usage, "5m"),
-                    requestId: m.id,
-                    purpose: "atlas",
-                    layer: "worker",
-                    ferramentas: m.content.flatMap((b) => (b.type === "tool_use" ? [b.name] : [])),
-                  });
-                },
-                ac.signal,
-              );
-              resposta = JSON.stringify(a.resposta);
-              ok = a.resposta["status"] !== "erro";
-              resumo = `Atlas: ${String(a.resposta["status"] ?? "?")} · ${a.passos.map((x) => x.ferramenta).join(", ") || "sem ferramenta"} · ${Math.round(a.segundos)}s`;
-            } catch (e) {
-              ok = false;
-              resposta = JSON.stringify({ status: "erro", resultado: `O Atlas falhou: ${umaLinha(String(e instanceof Error ? e.message : e), 300)}` });
-              resumo = "Atlas falhou";
-            }
-          } else {
-            ok = false;
-            resposta = JSON.stringify({ status: "erro", resultado: `Ferramenta ${nome} não existe no painel.` });
-            resumo = `ferramenta desconhecida: ${nome}`;
-          }
-          emit({ event: "tool_result", data: { tool_use_id: id, name: nome, ok, summary: resumo } });
+          emit({ event: "tool_call", data: { tool_use_id: id, name: nome, class: "read", summary: resumoDaEntrada(ev["input"]) } });
+          emit({ event: "tool_result", data: { tool_use_id: id, name: nome, ok: false, summary: `${nome} não roda no painel: o Atlas é chamado por MCP` } });
           await g.cliente.beta.sessions.events.send(sessionId, {
-            events: [{ type: "user.custom_tool_result", custom_tool_use_id: id, content: [{ type: "text", text: resposta }], ...(ok ? {} : { is_error: true }) }],
+            events: [
+              {
+                type: "user.custom_tool_result",
+                custom_tool_use_id: id,
+                content: [{ type: "text", text: JSON.stringify({ status: "erro", resultado: `A ferramenta ${nome} não existe no painel; peça ao Atlas pelo MCP (pedir_ao_atlas).` }) }],
+                is_error: true,
+              },
+            ],
           });
           break;
         }

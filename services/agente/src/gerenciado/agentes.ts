@@ -1,7 +1,7 @@
 // Agentes gerenciados da Claude Platform (conta do Fernando, `ANTHROPIC_API_KEY_VEGA`) que o chat do painel pode usar no
 // lugar do Vega de sempre (ordem do Gabriel, 02/11: "VEGA e Edwin como os agentes em produção no painel, para testar em
 // execuções MUITO simples e baratas, mas reais"). Os ids moram em `agentes/camadas-piloto/estado.json` (o chat do piloto
-// atualiza); sem o arquivo (Fly), valem os do VEGA v3 abaixo (ferramenta customizada, sem MCP). Ids não são segredo.
+// atualiza); sem o arquivo (Fly), valem os abaixo, de 02/11 (VEGA v4 e Edwin v1 com o Atlas por MCP). Ids não são segredo.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -22,10 +22,16 @@ export interface AgenteGerenciado {
   modelo: string;
 }
 
-const PADRAO = {
+const PADRAO: Estado = {
   ambiente: "env_01AaMFrNmLx4Vb9SfqpvA2rN",
+  ambiente_mcp: "env_015e2axzJnFkGfPCe5aXg4M8",
+  cofre_atlas: "vlt_011Cgf5wDQq1LgvMZ1Gc8zhh",
   memoria: "memstore_01B6uAZzyGuYBQPvK3GFaVMG",
   agente: "agent_015AKJPaYcXSVeANUCPDFxoC",
+  versao: 4,
+  edwin: "agent_019L6wSkvfvH79dvtJ2psdHL",
+  edwin_versao: 1,
+  memoria_edwin: "memstore_01Nnv2miF3xGyPNfbxain9Sm",
 };
 
 type Estado = Record<string, unknown>;
@@ -55,23 +61,24 @@ const numero = (e: Estado, ...chaves: string[]): number | undefined => {
   return undefined;
 };
 
-/** Lê os agentes gerenciados disponíveis. O Edwin só entra quando o estado do piloto tem o id dele. */
+/** Lê os agentes gerenciados disponíveis (estado do piloto, ou os padrões quando não há arquivo). */
 export function carregarAgentesGerenciados(arquivo = process.env["AGENTE_GERENCIADOS_ESTADO"]): Map<AgenteGerenciado["chave"], AgenteGerenciado> {
-  const e = lerEstado(arquivo);
+  const lido = lerEstado(arquivo);
+  const e: Estado = Object.keys(lido).length ? lido : PADRAO;
   // Com o Atlas como MCP (VEGA v4+, Edwin), a sessão roda no ambiente que libera o MCP e leva o cofre da credencial.
   const ambienteMcp = texto(e, "ambiente_mcp");
-  const ambiente = ambienteMcp ?? texto(e, "ambiente") ?? PADRAO.ambiente;
+  const ambiente = ambienteMcp ?? texto(e, "ambiente") ?? String(PADRAO["ambiente"]);
   const cofre = texto(e, "cofre_atlas");
   const vaultIds = ambienteMcp && cofre ? [cofre] : [];
   const mapa = new Map<AgenteGerenciado["chave"], AgenteGerenciado>();
   mapa.set("vega-gerenciado", {
     chave: "vega-gerenciado",
     nome: "VEGA gerenciado",
-    agentId: texto(e, "agente") ?? PADRAO.agente,
+    agentId: texto(e, "agente") ?? String(PADRAO["agente"]),
     versao: numero(e, "versao"),
     environmentId: ambiente,
     vaultIds,
-    memoryStoreId: texto(e, "memoria") ?? PADRAO.memoria,
+    memoryStoreId: texto(e, "memoria") ?? String(PADRAO["memoria"]),
     modelo: "claude-haiku-5-5",
   });
   const edwin = texto(e, "edwin_agente", "agente_edwin", "edwin");
@@ -83,7 +90,7 @@ export function carregarAgentesGerenciados(arquivo = process.env["AGENTE_GERENCI
       versao: numero(e, "edwin_versao", "versao_edwin"),
       environmentId: texto(e, "edwin_ambiente", "ambiente_edwin") ?? ambiente,
       vaultIds,
-      memoryStoreId: texto(e, "edwin_memoria", "memoria_edwin", "memoria"),
+      memoryStoreId: texto(e, "edwin_memoria", "memoria_edwin"),
       modelo: "claude-haiku-5-5",
     });
   }

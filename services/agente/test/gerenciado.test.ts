@@ -1,6 +1,6 @@
 // Agentes gerenciados no chat (02/11): fluxo do turno sem modelo (L7). Cliente falso da Claude Platform com os eventos
 // que a sonda real de 02/11 mostrou (event_start/event_delta, agent.message, span.model_request_end, session.usage,
-// session.status_idle), Atlas falso pela porta do Claude e painel falso que grava o uso.
+// session.status_idle), resultado do Atlas MCP e painel falso que grava o uso.
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -13,7 +13,6 @@ import { ArmazemDeSessoes } from "../src/gerenciado/sessoes.ts";
 import { rodarTurnoGerenciado, type DependenciasGerenciadas } from "../src/gerenciado/turno.ts";
 import { criarLogger } from "../src/log.ts";
 import type { LinhaDeUso, PainelApi } from "../src/painel/client.ts";
-import { ClaudeFalso, texto, usarFerramenta } from "./support/claude-falso.ts";
 
 type Ev = Record<string, unknown>;
 
@@ -71,8 +70,8 @@ const fimDoTurno = (custoCentavos = "0"): Ev[] => [
   { type: "session.status_idle", stop_reason: { type: "end_turn" } },
 ];
 
-function deps(cliente: Anthropic, claude = new ClaudeFalso(() => ({ content: [texto("nada")] }))): DependenciasGerenciadas {
-  return { cliente, claude, agentes: carregarAgentesGerenciados("/nao/existe.json"), sessoes: new ArmazemDeSessoes(), tetoDaSessaoUsd: 1 };
+function deps(cliente: Anthropic): DependenciasGerenciadas {
+  return { cliente, agentes: carregarAgentesGerenciados("/nao/existe.json"), sessoes: new ArmazemDeSessoes(), tetoDaSessaoUsd: 1 };
 }
 
 const pedido = (threadId: string, extra: Partial<Parameters<typeof rodarTurnoGerenciado>[3]> = {}) => ({
@@ -121,22 +120,30 @@ describe("VEGA gerenciado no chat", () => {
     assert.equal(f.enviados.filter((e) => e["type"] === "user.message").length, 2);
   });
 
-  it("atende pedir_a_camada_1 pelo Atlas e devolve o resultado à sessão", async () => {
+  it("ferramenta customizada não roda no painel: devolve erro para a sessão seguir (o Atlas é MCP)", async () => {
     const f = clienteFalso((evs) => {
       const t = evs[0]?.["type"];
-      if (t === "user.message") return [{ type: "agent.custom_tool_use", id: "ct1", name: "pedir_a_camada_1", input: { intencao: "consultar_dados", pedido: "quantos usuários?" } }, { type: "session.status_idle", stop_reason: { type: "requires_action" } }];
-      if (t === "user.custom_tool_result") return [{ type: "agent.message", id: "m2", content: [{ type: "text", text: "Três usuários." }] }, ...fimDoTurno()];
+      if (t === "user.message") return [{ type: "agent.custom_tool_use", id: "ct1", name: "pedir_a_camada_1", input: { pedido: "quantos usuários?" } }, { type: "session.status_idle", stop_reason: { type: "requires_action" } }];
+      if (t === "user.custom_tool_result") return [{ type: "agent.message", id: "m2", content: [{ type: "text", text: "Vou pelo MCP." }] }, ...fimDoTurno()];
       return [];
     });
-    const atlas = new ClaudeFalso(() => ({ content: [usarFerramenta("r1", "responder_ao_vega", { status: "feito", agente_escolhido: "atlas", por_que: "consulta", resultado: "3", ponteiros: [] })] }));
     const p = painelFalso();
     const ev: SseEvent[] = [];
-    await rodarTurnoGerenciado(deps(f.cliente, atlas), p.painel, criarLogger("error"), pedido("t3"), (e) => ev.push(e));
+    await rodarTurnoGerenciado(deps(f.cliente), p.painel, criarLogger("error"), pedido("t3"), (e) => ev.push(e));
     const resultado = f.enviados.find((e) => e["type"] === "user.custom_tool_result");
     assert.equal(resultado?.["custom_tool_use_id"], "ct1");
-    assert.match(JSON.stringify(resultado?.["content"]), /feito/);
+    assert.equal(resultado?.["is_error"], true);
     assert.deepEqual(ev.filter((e) => e.event === "tool_call" || e.event === "tool_result").map((e) => e.event), ["tool_call", "tool_result"]);
-    assert.ok(p.usos.some((u) => u.purpose === "atlas" && u.layer === "worker"));
+    assert.ok(!p.usos.some((u) => u.purpose === "atlas"));
+    assert.equal((ev.find((e) => e.event === "done")?.data as { stop_reason: string }).stop_reason, "end_turn");
+  });
+
+  it("sem estado.json valem os padrões do MCP (VEGA v4, Edwin v1, ambiente do MCP e cofre)", () => {
+    const a = carregarAgentesGerenciados("/nao/existe.json");
+    assert.equal(a.get("vega-gerenciado")?.versao, 4);
+    assert.equal(a.get("vega-gerenciado")?.environmentId, "env_015e2axzJnFkGfPCe5aXg4M8");
+    assert.deepEqual(a.get("vega-gerenciado")?.vaultIds, ["vlt_011Cgf5wDQq1LgvMZ1Gc8zhh"]);
+    assert.equal(a.get("edwin-gerenciado")?.agentId, "agent_019L6wSkvfvH79dvtJ2psdHL");
   });
 
   it("respeita o teto: conversa sem saldo não abre sessão; orçamento é o menor entre sessão e o que resta", async () => {

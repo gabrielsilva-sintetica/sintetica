@@ -61,12 +61,11 @@ const memoria =
     : undefined;
 if (config.supabaseKey) registrarSegredo(config.supabaseKey);
 if (config.geminiApiKey) registrarSegredo(config.geminiApiKey);
-// Agentes gerenciados da Claude Platform (seletor do chat): só na conta do Vega; o Atlas usa o mesmo cliente do Vega.
+// Agentes gerenciados da Claude Platform (seletor do chat): só na conta do Vega; o Atlas eles chamam por MCP.
 const agentesGerenciados = carregarAgentesGerenciados();
 const gerenciado = config.anthropicApiKeyVega
   ? {
       cliente: new Anthropic({ apiKey: config.anthropicApiKeyVega, maxRetries: 2 }),
-      claude,
       agentes: agentesGerenciados,
       sessoes: new ArmazemDeSessoes(pastaDeEstado ? path.join(pastaDeEstado, "sessoes-gerenciadas.json") : undefined),
       tetoDaSessaoUsd: config.tetoGerenciadoUsd,
