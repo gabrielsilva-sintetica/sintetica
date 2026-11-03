@@ -65,6 +65,49 @@ export function ultimaCaca(cfg, agora = Date.now()) {
   } catch { return null; }
 }
 
+/** Intervalo mínimo entre duas reconferências das falhas da última caça. */
+export const RECONFERE_MIN = 30;
+
+/**
+ * Reconfere SÓ os comandos que falharam na última caça (os que passaram não rodam de novo). O que passou agora sai dos achados
+ * e do caca.json, e como a ronda deixa de entregá-lo, o caso do painel fecha sozinho no ciclo seguinte (sem ser visto = resolvido);
+ * antes a falha ficava valendo por 36 h mesmo depois de consertada. No máximo uma reconferência a cada 30 min por falha.
+ * Devolve a caça já atualizada (a mesma forma de `ultimaCaca`) e `reconferidos` com o que foi rodado.
+ */
+export async function reconferirCaca({ cfg, rpc, run = rodar, existe = existsSync, comandos = COMANDOS, agora = Date.now() }) {
+  const j = ultimaCaca(cfg, agora);
+  if (!j?.vigente || !(j.achados ?? []).length) return j ? { ...j, reconferidos: [] } : j;
+  if (j.reconferidaEm && agora - Date.parse(j.reconferidaEm) < RECONFERE_MIN * 60e3) return { ...j, reconferidos: [] };
+  const reconferidos = [];
+  const achados = [];
+  const resultados = [...(j.resultados ?? [])];
+  for (const a of j.achados) {
+    const c = comandos.find((x) => x.nome === a.alvo);
+    const dir = c && path.join(cfg.repo, c.pasta);
+    if (!c || !existe(dir)) { achados.push(a); continue; }
+    const r = await run(c.cmd, c.args, { cwd: dir, timeoutMs: (c.limiteMin ?? 6) * 60_000 });
+    reconferidos.push({ nome: c.nome, ok: r.codigo === 0, codigo: r.codigo, ms: r.ms });
+    const i = resultados.findIndex((x) => x.nome === c.nome);
+    if (i >= 0) resultados[i] = { nome: c.nome, ok: r.codigo === 0, codigo: r.codigo, ms: r.ms };
+    if (r.codigo === 0) continue;
+    const resumo = r.codigo === 124 ? `estourou o tempo (${c.limiteMin ?? 6} min)` : resumoDaFalha(r.saida + '\n' + r.erro);
+    achados.push({ ...a, detalhe: `${c.nome} continua falhando (reconferido às ${emBrasilia(agora).hora}, código ${r.codigo}): ${resumo}` });
+  }
+  const atualizada = { em: j.em, dia: j.dia, resultados, achados, reconferidaEm: new Date(agora).toISOString() };
+  try { writeFileSync(path.join(cfg.pasta, 'caca.json'), JSON.stringify(atualizada, null, 2)); }
+  catch (e) { log('erro', 'não gravou caca.json', { erro: String(e?.message ?? e) }); }
+  const resolvidos = reconferidos.filter((x) => x.ok).map((x) => x.nome);
+  if (rpc) {
+    await registrarExecucao(rpc, cfg, execucaoDeClaude({
+      tipo: 'caca', achado: resolvidos.length ? 'bug_resolvido' : 'bug_falhando', alvo: `${reconferidos.length} comando(s) reconferido(s)`,
+      inicio: agora, ms: reconferidos.reduce((t, x) => t + (x.ms ?? 0), 0), saida: null, resultado: resolvidos.length === reconferidos.length ? 'ok' : 'falhou',
+      detalhe: reconferidos.map((x) => `${x.nome}: ${x.ok ? 'passa agora' : `continua falhando (${x.codigo})`}`).join('; '),
+    }));
+  }
+  if (resolvidos.length) log('info', 'caça: falha consertada, reconferida', { resolvidos });
+  return { ...atualizada, vigente: true, reconferidos };
+}
+
 /** Já passou da hora da caça (Brasília) e ainda não houve caça hoje? */
 export function deveCacar(cfg, agora = Date.now()) {
   if (!cfg.caca) return false;

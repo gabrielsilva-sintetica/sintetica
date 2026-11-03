@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { auditarBase, auditarPrompts } from './auditoria-prompts.mjs';
 import { auditarCusto } from './auditoria-custo.mjs';
-import { ultimaCaca } from './caca.mjs';
+import { reconferirCaca } from './caca.mjs';
 import { consertar, consertavel, gravarConsertos, lerConsertos, nomeDaBranch, notaDaProposta, podeAbrir, propostasPendentes } from './conserto.mjs';
 import { reenviarPendentes } from './execucoes.mjs';
 import { dicaDoPlaybook } from './playbook.mjs';
@@ -34,7 +34,9 @@ export async function executarAuditor({ cfg, rpc, run, agora = Date.now(), conse
     try { achados.push(...auditarPrompts(cfg.repo), ...auditarBase(cfg.repo)); } catch (e) { erros.push(`prompts: ${String(e?.message ?? e)}`); }
   }
   try { achados.push(...auditarCusto(await rpc('eficiencia_relatorio', { p_dias: 1 }), { agora })); } catch (e) { erros.push(`custo: ${String(e?.message ?? e)}`); }
-  const caca = ultimaCaca(cfg, agora);
+  // A falha da caça vale até passar: reconfere só o que falhou (no máximo a cada 30 min); o que passou sai e o caso fecha sozinho.
+  let caca = null;
+  try { caca = await reconferirCaca({ cfg, rpc, run, agora }); } catch (e) { erros.push(`caça: ${String(e?.message ?? e)}`); }
   if (caca?.vigente) achados.push(...(caca.achados ?? []));
 
   // 2. a fila local de execuções que não chegou ao painel

@@ -1,0 +1,45 @@
+{
+  "_": "Skills da Claude Platform (conta do Fernando) e os arquivos de cada uma: nome do arquivo dentro da skill -> caminho no repositório. Lido por scripts/camadas/atualizar-skills.mjs; o id de cada skill vem de estado.json (chave skill_<nome>). Skill nova: criar com os setup*.mjs e listar aqui.",
+  "metodo-do-gabriel": {
+    "SKILL.md": "agentes/camadas-piloto/skills/metodo-do-gabriel/SKILL.md",
+    "06_REGRAS_DO_GABRIEL_NA_INTEGRA.md": "processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md",
+    "07_ORIENTACOES_DO_GABRIEL.md": "processo/07_ORIENTACOES_DO_GABRIEL.md",
+    "09_METODO_COMPLETO_DE_EFICIENCIA.md": "processo/09_METODO_COMPLETO_DE_EFICIENCIA.md"
+  },
+  "contrato-camada-1": {
+    "SKILL.md": "agentes/camadas-piloto/skills/contrato-camada-1/SKILL.md"
+  },
+  "indice-da-camada-2": {
+    "SKILL.md": "agentes/camadas-piloto/skills/indice-da-camada-2/SKILL.md"
+  },
+  "edwin-gravador": {
+    "SKILL.md": "agentes/camadas-piloto/skills/edwin-gravador/SKILL.md",
+    "edwin.md": "docs/integracoes/edwin.md"
+  },
+  "spider-vigia": {
+    "SKILL.md": "agentes/camadas-piloto/skills/spider-vigia/SKILL.md",
+    "TREINAMENTO.md": "agentes/spider/TREINAMENTO.md",
+    "MAPA_DAS_CONEXOES.md": "docs/ambiente/MAPA_DAS_CONEXOES.md"
+  },
+  "distilla-front": {
+    "SKILL.md": "agentes/camadas-piloto/skills/distilla-front/SKILL.md",
+    "DISTILLA.md": "agentes/distilla/DISTILLA.md",
+    "CARTILHA.md": "agentes/distilla/CARTILHA.md",
+    "frontend.md": "docs/integracoes/frontend.md",
+    "painel-visual.md": "docs/integracoes/painel-visual.md"
+  },
+  "metodo-dos-workers": {
+    "SKILL.md": "agentes/camadas-piloto/skills/metodo-dos-workers/SKILL.md",
+    "oficina-gpt.md": "docs/integracoes/oficina-gpt.md",
+    "geracao-de-midia.md": "docs/integracoes/geracao-de-midia.md",
+    "pecas-visuais.md": "docs/integracoes/pecas-visuais.md",
+    "metodos-pecas-e-visualizacoes.md": "docs/integracoes/metodos-pecas-e-visualizacoes.md",
+    "videos-gratis-e-wan.md": "docs/integracoes/videos-gratis-e-wan.md",
+    "WAN.md": "agentes/colab/receitas/WAN.md",
+    "MODELOS_DE_PROMPT.md": "agentes/distilla/toolkits/geracao-de-imagens/MODELOS_DE_PROMPT.md",
+    "colab.md": "docs/integracoes/colab.md"
+  },
+  "indice-da-distilla": {
+    "SKILL.md": "agentes/camadas-piloto/skills/indice-da-distilla/SKILL.md"
+  }
+}

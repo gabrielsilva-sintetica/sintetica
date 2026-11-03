@@ -96,7 +96,7 @@ Código: zero de IA. IA: **uma conversa por dia** (revisão) e as conversas que 
 | `src/auditor.mjs` | o ciclo do auditor: prompts, BASE, custo, caça; abre um conserto por ciclo; devolve os achados para a ronda renovar nos casos |
 | `src/auditoria-prompts.mjs`, `src/auditoria-custo.mjs` | as auditorias determinísticas (funções puras) |
 | `src/conserto.mjs`, `prompts/conserto.md` | o modo conserto (`claude -p`, worktree, branch `spider/*`, proposta) |
-| `src/caca.mjs` | a caça a bugs em horário fixo |
+| `src/caca.mjs` | a caça a bugs em horário fixo; `reconferirCaca` roda de novo (no máximo a cada 30 min) só o que falhou, e o que passou sai dos achados, então o caso `bug_teste_falhando` fecha sozinho no ciclo seguinte do painel (antes a falha ficava valendo por 36 h) |
 | `src/execucoes.mjs` | registro das execuções no painel, com fila local |
 | `src/relatorio.mjs` | Markdown da ronda em `~/.spider/relatorios/AAAA-MM-DD.md` e `estado.json` |
 | `prompts/revisao-diaria.md` | a mensagem da revisão (persona e perguntas vão na mensagem, nunca no system: mesma BASE do Vega) |

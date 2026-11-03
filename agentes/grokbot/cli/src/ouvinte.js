@@ -247,7 +247,7 @@ export class Ouvinte {
       entregues_24h: tempos.length,
       tempo_mediano_s: mediana(tempos),
       fila_ok: this.erroDaFila === null,
-      ...(this.erroDaFila ? { erro: this.erroDaFila } : {}),
+      erro: this.erroDaFila, // null quando a fila voltou: o painel mescla o metadata e um erro antigo ficaria para sempre
       intervalo_s: this.cfg.intervalo_s,
     };
   }

@@ -247,3 +247,7 @@ Achado: o fio de um agente do time não manda `span.model_request_end` ao fluxo 
 - Os 5–6 "alvos pequenos" da conferência do `/guia`: medidos, não olhados.
 - Mochi 1, HunyuanVideo 1.5 e LTX 2.5: aguardando a sessão videos-abertos-colab; entram numa versão nova da skill `metodo-dos-workers` (`node setup-distilla.mjs --atualizar`).
 - O cabeçalho da resposta no chat continua "VEGA · MANAGER" também quando quem responde é a Distilla gerenciada (o seletor mostra o nome certo).
+
+## Skills sempre em dia (03/11/2026)
+As skills guardam CÓPIAS de MDs do repositório (processo/06, 07, 09, TREINAMENTO do Spider, MAPA_DAS_CONEXOES, integracoes/*). Quando o MD muda, `scripts/camadas/atualizar-skills.mjs` reenvia a skill como versão nova (idempotente por hash; lista de arquivos em `skills-manifesto.json`; timer `skills-das-camadas.timer` na VPS, 10 min). Os quatro agentes (VEGA, Edwin, Spider, Distilla) apontam para a versão `latest` de cada skill (conferido pela API em 03/11/2026 e a cada checagem da conexão `claude-platform`), então a versão nova vale na próxima sessão, sem recriar agente. As conexões `atlas` e `claude-platform` da tela Conexões checam o Atlas (healthz e tools/list) e esta plataforma (agentes, versões do `estado.json`, skills em latest, credencial do Atlas no cofre).
+

@@ -77,6 +77,24 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Quem usa:** Vega, Edwin (leituras), Spider (revisão diária em `spider_execucoes`); **agentes gerenciados da Claude Platform** no chat (seletor "Quem responde": VEGA gerenciado `agent_015AKJPaYcXSVeANUCPDFxoC`, Edwin gerenciado `agent_019L6wSkvfvH79dvtJ2psdHL`, Distilla gerenciada (seção `distilla-gerenciada`); sessão por conversa com orçamento `AGENTE_GERENCIADO_TETO_USD`, código `services/agente/src/gerenciado/`).
 - **Se cair:** trocar `ANTHROPIC_API_KEY_VEGA` na VPS (`~/.sintetica/painel-prod.env`) e no segredo do Fly; reiniciar `painel-agente`.
 
+### atlas
+- **O que é:** conexão da tela Conexões para o Atlas (camada 1), o servidor MCP no Fly `sintetica-atlas`: é por ele que o VEGA, o Edwin, o Spider e a Distilla gerenciados leem o painel, o repositório e a fila da VPS. Detalhe do serviço na seção `atlas-mcp` (§4). Desde 03/11/2026.
+- **Falar:** `GET https://sintetica-atlas.fly.dev/healthz` (sem credencial) e `POST https://sintetica-atlas.fly.dev/mcp` (`Authorization: Bearer`, JSON-RPC `tools/list` e `tools/call`). Código `services/agente/src/atlas/`; o Atlas é publicado pela sessão `troca-atlas`.
+- **Env:** `ATLAS_MCP_URL`, `ATLAS_MCP_TOKEN` em `~/.sintetica/painel-prod.env` (a painel-api da VPS faz a checagem); no Fly, `ATLAS_MCP_TOKEN` é o segredo do servidor.
+- **Cofre:** `atlas-mcp` (`painel.acessos`); cofre `atlas-mcp` da Claude Platform (credencial `static_bearer`).
+- **Checar:** conexão `atlas` na tela Conexões (`POST /v1/painel/connections/atlas/check`): `/healthz` e `tools/list` com o bearer, tempo de cada um, e confere que `pedir_ao_atlas` e `ver_pedido_na_vps` estão na lista; acima de 2 s por chamada fica `degraded` (a máquina do Fly dorme e acorda no pedido); 401 = `down`.
+- **Quem usa:** os agentes gerenciados (conexão `claude-platform`), Spider (`/opt/spider`), Distilla gerenciada.
+- **Se cair:** `flyctl status|machine start -a sintetica-atlas`, `flyctl logs -a sintetica-atlas`; 401 = bearer diferente entre o Fly, o cofre da plataforma e `painel.acessos` (trocar nos três); deploy: seção `atlas-mcp`.
+
+### claude-platform
+- **O que é:** a Claude Platform dos agentes gerenciados, conta do Fernando (chave `ANTHROPIC_API_KEY_VEGA`): VEGA `agent_015AKJPaYcXSVeANUCPDFxoC`, Edwin `agent_019L6wSkvfvH79dvtJ2psdHL`, Spider `agent_01LtDMmvSrJtzmg1h8JRvCmQ` e Distilla `agent_01V89zGggBXEEjXyki2dmMTb`, mais as skills, as memórias fixas, os ambientes e o cofre da credencial do Atlas. Ids e versões em `agentes/camadas-piloto/estado.json`.
+- **Falar:** `https://api.anthropic.com/v1/agents` (cabeçalhos `x-api-key`, `anthropic-version: 2023-06-01`, `anthropic-beta: managed-agents-2026-04-01`), `/v1/vaults/<cofre>/credentials`, `/v1/skills`; scripts `agentes/camadas-piloto/setup*.mjs` (`--atualizar` gera versão nova) e `node scripts/camadas/atualizar-skills.mjs` (skills com MDs do repositório); código do chat `services/agente/src/gerenciado/`. Console no navegador do app, logado como Fernando (nunca sair dessa conta).
+- **Env:** `ANTHROPIC_API_KEY_VEGA` (painel-api e agente, `~/.sintetica/painel-prod.env`), `PAINEL_CAMADAS_ESTADO` (caminho do `estado.json`; padrão `/srv/sintetica/sintetica/agentes/camadas-piloto/estado.json`), `AGENTE_GERENCIADO_TETO_USD`.
+- **Cofre:** rótulo da conta Anthropic nova (Fernando); credencial do Atlas no cofre `atlas-mcp` da plataforma (`vlt_011Cgf5wDQq1LgvMZ1Gc8zhh`).
+- **Checar:** conexão `claude-platform` na tela Conexões: lista os agentes com a chave da conta nova, confere VEGA, Edwin, Spider e Distilla na versão do `estado.json` (faltando ou arquivado = `down`; versão diferente ou skill presa a uma versão em vez de `latest` = `degraded`) e que a credencial do Atlas no cofre está ativa (não arquivada e com a URL do Atlas).
+- **Quem usa:** chat do painel (seletor "Quem responde"), Spider gerenciado (`/opt/spider`), Edwin, Distilla.
+- **Se cair:** 401/403 = chave da conta do Fernando recusada (trocar `ANTHROPIC_API_KEY_VEGA` na VPS e no Fly e reiniciar `painel-agente`); agente faltando = `node setup*.mjs` da pasta `~/camada2-piloto` na VPS; credencial do Atlas inativa = recriar com `setup-mcp.mjs` e conferir a conexão `atlas`.
+
 ### supabase
 - **O que é:** banco central (Postgres, schema `painel`, funções RPC, Vault, Storage: buckets `evidencias-agentes`, `logs-agentes`, `artefatos-painel`, `continuidade-agentes`, `anexos-vega`, `galaxia-lod` etc.).
 - **Falar:** `https://kjybgnhplzzqtutsbcdw.supabase.co/rest/v1/`; CLI `a2a` (RPC, `a2a bucket ...`, `a2a registro ...`); `psql "$PAINEL_DATABASE_URL"`; migrations `npx supabase@2.121.0 db push --db-url "<pooler>" --include-all` (pasta `supabase/migrations`). `docs/integracoes/supabase.md`, `supabase-guia-de-uso.md`.
@@ -145,7 +163,7 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Falar:** pela fila da VPS: pedido em `painel.vps_pedidos` com `ref.tipo` = `cursor-leitura`, `cursor-plano` ou `cursor-codigo` (motor `cursor` do `executor-vps`, com queda para Claude Code se a CLI falhar); ferramenta `repo_pelo_cursor` do Vega. Na máquina: `agent -p --mode ask "<pedido>"`.
 - **Env:** `CURSOR_API_KEY_SINTETICA` e `CURSOR_API_KEY` no `~/.sintetica/executor-vps.env` da VPS (nomes; valores nos arquivos e no cofre).
 - **Cofre:** `cursor-2` e `cursor-1`.
-- **Checar:** conexão `cursor-cli` na tela Conexões (lê o resultado do último pedido `cursor-*` da fila); ou um pedido `cursor-leitura` de teste.
+- **Checar:** conexão `cursor-cli` na tela Conexões (lê o resultado do último pedido `cursor-*` da fila e, se metade ou mais dos pedidos das últimas 24 h falhou ou caiu para o Claude Code, fica `degraded`); ou um pedido `cursor-leitura` de teste.
 - **Quem usa:** Vega (`repo_pelo_cursor`), Edwin, Distilla, Grok Bots, executor-vps.
 - **Se cair:** conferir login da CLI na VPS (conta cursor-2); com limite na cursor-1, usar a cursor-2; a fila cai para Claude Code sozinha. Detalhe: `docs/memorias/2026-11-01--claude-code--cursor-cli-garantia.md`.
 
@@ -163,7 +181,7 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Falar:** CLI `a2a` (`a2a frota`, `a2a falar --papel machine|task_giver|vega_chat|vega_retro`, `a2a bot registrar`, `a2a conversa`, `a2a avisos`); ferramentas do Vega `ver_frota`, `falar_com_agente`, `pedir_ao_bot_central`. Método: `agentes/grokbot/frota/00_METODO_DA_FROTA.md`; logins: `06_LOGINS_DA_MAQUINA.md`; `docs/integracoes/grokbot.md`.
 - **Env:** `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `A2A_AGENT_SLUG`; webhook de cada bot em `~/.sintetica/grok-bots/webhooks/*.env`.
 - **Cofre:** `grok-2` (prioritária, Sintetica, 4x de uso), `grok-1` (reserva), `deepseek-1`, `gpt-pessoal`, perfis do Chrome ("Sintetica", "Your Chrome", "Gabriel pessoal"). **Nunca janela anônima; nunca logout.**
-- **Checar:** `a2a frota` (batimento dos bots); conexão `grok-bot` (CLI, `unknown` na tela).
+- **Checar:** `a2a frota` (batimento dos bots); conexão `grok-bot` na tela Conexões: prova a credencial do Supabase **e** olha, nos bots centrais do grupo ativo (`painel.contas_ativas`), o último ack e os comandos pendentes (`painel.commands`): nenhum bot confirmando há mais de 6 h com comando parado há mais de 30 min = `down`; só alguns parados = `degraded`; o motivo vai na mensagem, junto com o estado do grupo inativo.
 - **Quem usa:** Vega, Spider, Task Giver; todo trabalho de redigir/pesquisar/gerar.
 - **Estado medido em 02/11 23:00:** sem comando confirmado desde 01/11 03:26; o ouvinte da fila (`grok-machine--ouvinte-da-fila`, `instalado: false`) mandou o último batimento em 01/11 03:43 com "Falha de rede ao conectar ao Supabase (peek_commands)". O webhook `webhook-ciclo-grok-machine` aceita (HTTP 200, run criado), mas nenhum ack chegou em 5 min. Causa (Gabriel, 03/11): a conta grok-1 ficou sem créditos (até 05/11); os bots vão para a conta secundária.
 - **Se cair:** `a2a avisos`; acordar por webhook (`a2a ouvinte configurar --bot <slug>`); login só o Gabriel digita (2FA).
