@@ -9,6 +9,7 @@ export const PLAT_DISTILLA: TopicoDoGuia = {
   itens: [
     { titulo: 'O que é', texto: 'Um agente com o repositório de conhecimento de front-end fundido em agentes/distilla (receitas, snippets, mapa de design). Usa Sonnet alto, passa por polimento e é chamado pelo Diretor em várias frentes.' },
     { titulo: 'No chat', texto: 'Aparece como cartão do subagente, com a máscara do Vega.' },
+    { titulo: 'Gerenciada', texto: 'Também roda como agente gerenciado da Claude Platform: no seletor Quem responde, ou chamada pelo VEGA gerenciado. Edita no repositório, publica e confere pela VPS.' },
     { titulo: 'Na galáxia', texto: 'Quando age num projeto (por exemplo, o Admin do IOCUS), aparece na seção trabalhando e vai embora quando acaba.' },
     { titulo: 'Método', texto: 'O que funciona vira receita em agentes/distilla/04_receitas_e_snippets.md.' },
   ],
