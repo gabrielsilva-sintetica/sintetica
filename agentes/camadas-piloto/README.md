@@ -111,6 +111,19 @@ Tudo conferido no banco; tarefas de teste ficaram `canceled` e notas apagadas.
 | por quê | a BASE do Vega + ferramentas dá ≈136 mil tokens de prefixo, lidos do cache (97%), mas acima de 100 mil tokens o Haiku 5.5 cobra a faixa longa (5x). Medido em `painel.llm_usage` das conversas "Atlas:%" |
 | sessões da plataforma | 0 a 1 centavo cada |
 
+### BASE enxuta do Atlas e skill de índice (02/11/2026, noite)
+- **BASE do Atlas** (`services/agente/src/atlas/base.ts`, montada no build da imagem em `base/ATLAS_BASE.txt`): inteiros só o método do Gabriel (CLAUDE.md, processo 06, 08, 09, 10) e o que serve para executar (guia do banco, acessos e caminhos, método de eficiência); o resto da BASE do Vega entra como `<referencia>` (título e seções, lido sob demanda), com um índice no topo dizendo quando ler o mapa das conexões, a frota do Grok, o manual de bordo e as orientações. Medido pela contagem de tokens: **136.530 → 64.370 tokens** com papel e ferramentas (abaixo dos 100 mil, fora da faixa longa do Haiku).
+- **Skill `indice-da-camada-2`** no VEGA (versão 5) e no Edwin (versão 2): o que cada arquivo local tem, quando abrir, o que é do Atlas e a ordem de leitura. Teste M: para "ordem de custo do método", o VEGA abriu só o índice e o resumo do método, sem o integral.
+
+| Custo do Atlas por sessão de teste | BASE do Vega | BASE enxuta |
+|---|---|---|
+| J (VEGA: tarefa criada e cancelada, nota criada e apagada) | US$0,179 | US$0,035 |
+| K (Edwin: tarefa criada e cancelada) | US$0,071 | US$0,026 |
+| L (VEGA: pedido ao Spider pela fila) | US$0,031 | US$0,015 |
+| por chamada ao modelo (`llm_usage`) | US$0,008 a 0,013 | US$0,001 a 0,005 |
+- A BASE enxuta não divide mais o cache com o Vega de produção: depois de uma hora parado, o primeiro pedido grava a BASE de novo (US$0,072 medido).
+- Visto na L: para "responder ok e a data", o Atlas respondeu ele mesmo em vez de enfileirar ao Spider; o VEGA percebeu e pediu de novo, e aí foi à fila.
+
 ### Não testado ou não feito
 - Frota pelo Atlas (`pedir_ao_bot_central`, `falar_com_agente`): **não testado** (criaria um bot de tarefa de verdade).
 - `edwin_etapa`, Distilla, Drive e propostas pelo Atlas: não testados.

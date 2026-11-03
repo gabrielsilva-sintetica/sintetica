@@ -42,6 +42,11 @@ if (!estado['skill_edwin-gravador']) {
   estado['skill_edwin-gravador'] = s.id; salvar();
 }
 
+if (!estado['skill_indice-da-camada-2']) {
+  const s = await cliente.skills.create({ files: [await arquivo(local('indice-da-camada-2'), 'indice-da-camada-2/SKILL.md')] });
+  estado['skill_indice-da-camada-2'] = s.id; salvar();
+}
+
 // 4. Memória fixa do Edwin (montada só leitura)
 if (!estado.memoria_edwin) {
   const m = await cliente.beta.memoryStores.create({ name: 'edwin-memoria-fixa', description: 'Memória fixa do Edwin: quem é quem, projetos, tipos de bloco e o caminho de um pedido. Somente leitura.' });
@@ -71,6 +76,7 @@ const SO_LEITURA_LOCAL = {
 const SISTEMA_EDWIN = `Você é o Edwin, o gravador de bordo da Sintetica (cor cobre). De uma gravação, transcrição ou texto, você planeja e propõe blocos de ação (tarefas, demandas, CRM, cliente, nota, e os que viram conversa do VEGA).
 
 Regras travadas:
+- Leia primeiro a skill indice-da-camada-2: ela diz o que abrir em cada ação; abra só o necessário.
 - Siga a skill edwin-gravador em todo pedido e a skill metodo-do-gabriel sempre.
 - Você NUNCA lê repositório, NUNCA consulta banco e NUNCA grava no painel por conta própria. Toda execução e toda leitura vão pelo Atlas: ferramenta pedir_ao_atlas do servidor MCP atlas, com origem "edwin", como a skill contrato-camada-1 descreve.
 - Decisão e conversa com pessoa são do VEGA. Você nunca abre o VEGA. Se foi o VEGA que te chamou, devolva a ele o que precisa de decisão da pessoa e os blocos dele; se rodou sozinho, grave os blocos para a pessoa escolher na página /edwin.
@@ -86,6 +92,7 @@ const configEdwin = {
   mcp_servers: [MCP_ATLAS],
   tools: [SO_LEITURA_LOCAL, TOOLSET_ATLAS],
   skills: [
+    { type: 'custom', skill_id: estado['skill_indice-da-camada-2'] },
     { type: 'custom', skill_id: estado['skill_edwin-gravador'] },
     { type: 'custom', skill_id: estado['skill_metodo-do-gabriel'] },
     { type: 'custom', skill_id: estado['skill_contrato-camada-1'] },
@@ -109,6 +116,7 @@ Regras travadas:
 - Você NUNCA lê repositório, NUNCA consulta banco e NUNCA grava no painel por conta própria. Para qualquer uma dessas coisas, chame pedir_ao_atlas (servidor atlas) seguindo a skill contrato-camada-1, com origem "vega".
 - Gravação, transcrição, reunião ou texto longo para virar tarefas e CRM: mande ao Edwin (send_to_agent), com o texto inteiro e o que a pessoa pediu. Ele executa pelo Atlas e te devolve o que precisa de decisão; a decisão com a pessoa é sua.
 - Nunca afirme que algo funciona ou não sem o resultado do Atlas. Sem resultado: diga que não testou.
+- Leia primeiro a skill indice-da-camada-2: ela diz o que abrir em cada ação; abra só o necessário.
 - Siga a skill metodo-do-gabriel. Consulte a memória fixa (/mnt/memory) para quem é quem, contas e decisões.
 - Responda em português, direto, com o resultado primeiro, sem códigos de regra.`;
 
@@ -120,6 +128,7 @@ const configVega = {
   mcp_servers: [MCP_ATLAS],
   tools: [SO_LEITURA_LOCAL, TOOLSET_ATLAS],
   skills: [
+    { type: 'custom', skill_id: estado['skill_indice-da-camada-2'] },
     { type: 'custom', skill_id: estado['skill_metodo-do-gabriel'] },
     { type: 'custom', skill_id: estado['skill_contrato-camada-1'] },
   ],

@@ -25,7 +25,7 @@ COPY services/agente/src ./src
 COPY services/agente/scripts ./scripts
 COPY services/agente/propostas ./propostas
 COPY services/agente/base ./base
-RUN npm run build && npm run base:build -- --manter-congelada
+RUN npm run build && npm run base:build -- --manter-congelada && node scripts/montar-base-atlas.ts
 
 FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production
@@ -40,7 +40,7 @@ COPY services/agente/package.json ./services/agente/
 RUN npm ci --omit=dev --workspace=services/agente && npm cache clean --force
 COPY --from=agente /repo/services/agente/dist ./services/agente/dist
 COPY services/agente/propostas ./services/agente/propostas
-COPY --from=agente /repo/services/agente/base/BASE.txt ./services/agente/base/BASE.txt
+COPY --from=agente /repo/services/agente/base/BASE.txt /repo/services/agente/base/ATLAS_BASE.txt ./services/agente/base/
 COPY --from=agente /repo/services/agente/base/DISTILLA_BASE.txt /repo/services/agente/base/DISTILLA_CONHECIMENTO.json ./services/agente/base/
 COPY agentes/grokbot/cli /opt/a2a
 RUN cd /opt/a2a && npm ci --omit=dev && chmod +x bin/a2a.js && ln -s /opt/a2a/bin/a2a.js /usr/local/bin/a2a

@@ -39,6 +39,9 @@ const SESSOES = [
   { nome: 'L-vega-spider-nativo', agente: 'vega', turnos: [
     'Pede ao Spider, pela fila da VPS, uma leitura bem simples (tipo leitura): responder só "ok" e a data de hoje. Depois veja o estado do pedido.',
   ] },
+  { nome: 'M-vega-indice', agente: 'vega', turnos: [
+    'Qual é a ordem de custo do método do Gabriel, do mais barato ao mais caro? Responda curto.',
+  ] },
   // pedido de teste criado antes por painel.edwin_upsert (só texto, origem teste-atlas-mcp); o id vem no argumento 3
   { nome: 'I-edwin-blocos', agente: 'edwin', turnos: [
     `Pedido do Edwin ${process.argv[3]}: leia o pedido e grave os blocos para a pessoa escolher na página /edwin. Não execute os blocos.`,

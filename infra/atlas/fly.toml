@@ -11,6 +11,8 @@ primary_region = "gru"
   AGENTE_CACHE_TTL = "1h"
   AGENTE_EXIGE_CONTA_VEGA = "1"
   AGENTE_REPOS_PERMITIDOS = "*"
+  # BASE enxuta do Atlas (src/atlas/base.ts), montada no build: ~64 mil tokens com papel e ferramentas, contra ~136 mil da do Vega
+  AGENTE_BASE_FILE = "base/ATLAS_BASE.txt"
   PORT = "8080"
 
 [http_service]

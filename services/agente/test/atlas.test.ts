@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { after, describe, it } from "node:test";
 import { atenderMcp } from "../src/atlas/mcp.ts";
+import { montarBaseDoAtlas, REFERENCIAS_DO_ATLAS } from "../src/atlas/base.ts";
 import { lerResposta, textoDoPedido } from "../src/atlas/pedido.ts";
 import { pedirAoAtlas } from "../src/atlas/rodar.ts";
 import { logSilencioso } from "../src/log.ts";
@@ -45,6 +46,18 @@ describe("Atlas: pedido vira turno do laço", () => {
     const t = textoDoPedido({ intencao: "outro", pedido: "x", retorno_esperado: "y", conversa_do_atlas: CONVERSA });
     assert.ok(!t.includes(CONVERSA));
     assert.equal(t, textoDoPedido({ intencao: "outro", pedido: "x", retorno_esperado: "y" }));
+  });
+});
+
+describe("Atlas: BASE enxuta", () => {
+  it("método do Gabriel inteiro, o resto como referência sob demanda, com índice", () => {
+    const b = montarBaseDoAtlas(new URL("../../..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
+    assert.match(b.texto, /^Você é o Atlas/);
+    assert.match(b.texto, /ÍNDICE DA SUA BASE/);
+    assert.ok(b.texto.includes('<arquivo caminho="processo/06_REGRAS_DO_GABRIEL_NA_INTEGRA.md">'));
+    assert.ok(b.texto.includes('<referencia caminho="docs/ambiente/MAPA_DAS_CONEXOES.md">'));
+    assert.ok(REFERENCIAS_DO_ATLAS.includes("services/agente/instrucoes/GUIA_DO_PAINEL_E_DO_VEGA.md"));
+    assert.ok(b.caracteres < 120_000, `BASE do Atlas com ${b.caracteres} caracteres`);
   });
 });
 
