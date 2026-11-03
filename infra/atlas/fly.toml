@@ -1,7 +1,7 @@
 # Atlas (camada 1) no Fly, conta da Sintetica: o agente do painel servido por MCP aos agentes gerenciados (VEGA e Edwin).
 # Deploy da RAIZ do monorepo:  flyctl deploy --config infra/atlas/fly.toml --dockerfile infra/atlas/Dockerfile --remote-only --ha=false
 # Segredos (fly secrets, nunca aqui): ATLAS_MCP_TOKEN, ANTHROPIC_API_KEY_VEGA, ANTHROPIC_API_KEY, PAINEL_API_URL,
-# PAINEL_INTERNAL_KEY, A2A_SUPABASE_URL, A2A_SUPABASE_KEY, GEMINI_API_KEY, CURSOR_API_KEY_SINTETICA, CURSOR_API_KEY, GITHUB_READ_TOKEN.
+# PAINEL_INTERNAL_KEY, PAINEL_DATABASE_URL (psql do terminal, como o Vega da VPS), A2A_SUPABASE_URL, A2A_SUPABASE_KEY, GEMINI_API_KEY, CURSOR_API_KEY_SINTETICA, CURSOR_API_KEY, GITHUB_READ_TOKEN.
 app = "sintetica-atlas"
 primary_region = "gru"
 

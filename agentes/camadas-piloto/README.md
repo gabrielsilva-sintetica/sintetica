@@ -101,6 +101,8 @@ Total do teste: 17 pedidos ao Atlas = US$0,0146; quatro sessões ≈ 3 centavos 
 | K Edwin → tarefa | criou `e0a225ea…` e cancelou com `classificar_e_organizar` (12 e 8 s) |
 | L VEGA → Spider | `pedir_a_vps` (tipo leitura) → pedido `4b70f9d5…`; o Spider respondeu "ok / 02/11/2026" em 3 s; `ver_pedido_na_vps` leu sem modelo |
 | I Edwin → blocos | pedido de teste `55d68ae4…`: `edwin_ver_pedido` e `edwin_gravar_blocos` (2 blocos, pedido "pronto"); depois cancelado com `edwin_cancel` |
+| "Quantos usuários" (MCP direto) | sem `PAINEL_DATABASE_URL` no Fly: 14 voltas, US$0,23, 110 s e "não confirmado" (sem rota interna de usuários; a rota de admin pede sessão de admin). Com a variável, como o Vega da VPS tem: `psql` pelo terminal, 3 usuários em 8 s, US$0,027 |
+
 Tudo conferido no banco; tarefas de teste ficaram `canceled` e notas apagadas.
 
 | Custo do Atlas nativo (preço de tabela) | |
