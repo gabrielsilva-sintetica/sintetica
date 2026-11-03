@@ -45,7 +45,7 @@
     ]
   },
   "log": {
-    "path": "logs/colab/video-aberto-hunyuan15-r2"
+    "path": "logs/colab/video-aberto-hunyuan15-r3"
   },
   "checkpoint": {
     "every_minutes": 5

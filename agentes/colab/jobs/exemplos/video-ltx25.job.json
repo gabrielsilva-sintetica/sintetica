@@ -45,7 +45,7 @@
     ]
   },
   "log": {
-    "path": "logs/colab/video-aberto-ltx25-r2"
+    "path": "logs/colab/video-aberto-ltx25-r3"
   },
   "checkpoint": {
     "every_minutes": 5

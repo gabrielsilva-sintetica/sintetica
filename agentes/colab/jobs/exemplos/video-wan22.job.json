@@ -43,7 +43,7 @@
     ]
   },
   "log": {
-    "path": "logs/colab/video-aberto-wan22-r2"
+    "path": "logs/colab/video-aberto-wan22-r3"
   },
   "checkpoint": {
     "every_minutes": 5

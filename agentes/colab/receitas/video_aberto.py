@@ -130,6 +130,45 @@ def carregar(modelo, modo, dtype_nome, cache):
     return cache[chave]
 
 
+def decodificar(pipe, modelo, latentes, ladrilhos=(256, 128, 96, 64)):
+    """Decodifica os latentes com o VAE em ladrilhos cada vez menores até caber.
+
+    A difusão é a parte cara (minutos); um estouro de memória no VAE não pode jogá-la fora. Por isso o pipeline roda com
+    output_type="latent" e a decodificação, que no Hunyuan 1.5 não tem ladrilho temporal e chegou a pedir 10 GiB numa
+    convolução, é refeita aqui com ladrilho espacial menor. Devolve (quadros np [n,h,w,3], ladrilho usado, tentativas).
+    """
+    import torch
+    vae = pipe.vae
+    lat = latentes.to(vae.dtype)
+    if modelo == "mochi":
+        cfg = vae.config
+        if getattr(cfg, "latents_mean", None) is not None and getattr(cfg, "latents_std", None) is not None:
+            mean = torch.tensor(cfg.latents_mean).view(1, 12, 1, 1, 1).to(lat.device, lat.dtype)
+            std = torch.tensor(cfg.latents_std).view(1, 12, 1, 1, 1).to(lat.device, lat.dtype)
+            lat = lat * std / cfg.scaling_factor + mean
+        else:
+            lat = lat / cfg.scaling_factor
+    else:
+        lat = lat / vae.config.scaling_factor
+    erros = []
+    for t in ladrilhos:
+        try:
+            if modelo == "mochi":
+                vae.enable_tiling(tile_sample_min_height=t, tile_sample_min_width=t,
+                                  tile_sample_stride_height=int(t * 0.75), tile_sample_stride_width=int(t * 0.75))
+            else:
+                vae.enable_tiling(tile_sample_min_height=t, tile_sample_min_width=t,
+                                  tile_latent_min_height=max(t // 16, 4), tile_latent_min_width=max(t // 16, 4))
+            with torch.no_grad():
+                video = vae.decode(lat.to("cuda"), return_dict=False)[0]
+            return pipe.video_processor.postprocess_video(video, output_type="np")[0], t, erros
+        except torch.OutOfMemoryError as e:
+            erros.append(f"ladrilho {t}: {str(e)[:90]}")
+            gc.collect()
+            torch.cuda.empty_cache()
+    raise RuntimeError("VAE sem memória em todos os ladrilhos: " + " | ".join(erros))
+
+
 def gerar_diffusers(modelo, p, cache):
     import numpy as np
     import torch
@@ -139,7 +178,7 @@ def gerar_diffusers(modelo, p, cache):
     pipe, t_carga = carregar(modelo, modo, p.get("dtype", "fp16"), cache)
     g = torch.Generator("cpu").manual_seed(int(p.get("seed", 7)))
     neg = p.get("negativo", NEGATIVO)
-    kw = dict(num_frames=int(p["frames"]), num_inference_steps=int(p["passos"]), generator=g, output_type="np")
+    kw = dict(num_frames=int(p["frames"]), num_inference_steps=int(p["passos"]), generator=g, output_type="latent")
     tokens = None
     if modelo == "mochi":
         tokens = len(pipe.tokenizer(p["prompt"]).input_ids)  # o T5 do Mochi lê no máximo 256: o AVOID fica no fim
@@ -157,11 +196,16 @@ def gerar_diffusers(modelo, p, cache):
             kw.update(height=int(p["altura"]), width=int(p["largura"]))
     torch.cuda.reset_peak_memory_stats()
     t1 = time.time()
-    quadros = pipe(**kw).frames[0]
+    latentes = pipe(**kw).frames
+    t_difusao = round(time.time() - t1, 1)
+    t2 = time.time()
+    quadros, ladrilho, tentativas = decodificar(pipe, modelo, latentes)
+    t_decod = round(time.time() - t2, 1)
     t_gera = round(time.time() - t1, 1)
     quadros = np.asarray(quadros)
     nan = bool(np.isnan(quadros).any()) or float(np.nan_to_num(quadros).max()) < 0.02
-    return quadros, dict(tokens_prompt=tokens, modo=modo, carga_s=t_carga, geracao_s=t_gera,
+    return quadros, dict(tokens_prompt=tokens, modo=modo, carga_s=t_carga, geracao_s=t_gera, difusao_s=t_difusao, decodificacao_s=t_decod,
+                         vae_ladrilho=ladrilho, vae_tentativas=tentativas,
                          vram_torch_gib=round(torch.cuda.max_memory_allocated() / 2**30, 2),
                          altura=int(quadros.shape[1]), largura=int(quadros.shape[2]), nan_ou_preto=nan)
 
