@@ -16,6 +16,7 @@ import { executarDados } from '../src/comandos-dados.js';
 import { ErroDeUso } from '../src/dados.js';
 import { spawn } from 'node:child_process';
 import { comAviso } from '../src/aviso.js';
+import { acordarAtlas } from '../src/atlas.js';
 import { caminhos, gravarConfig, lerConfig, lerPid, pidVivo, rodarDespertar, rodarOuvinte, despertarDo } from '../src/ouvinte.js';
 
 // O validador (Ajv) leva cerca de 1 s para carregar: só é importado pelos comandos que validam contrato.
@@ -27,7 +28,7 @@ const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.15.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.16.0)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -600,12 +601,13 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.15.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.16.0 (Sintetica A2A)');
     process.exit(0);
   }
 
   const { flags, positional } = parseArgs(args);
   const command = positional[0];
+  acordarAtlas(); // toda execução acorda o Atlas (Fly dorme sem uso); sem esperar
 
   try {
     switch (command) {
