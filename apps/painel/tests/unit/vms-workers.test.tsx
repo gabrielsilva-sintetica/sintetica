@@ -65,6 +65,7 @@ describe('GET compute: mapeamento', () => {
   it('família pela via e pelo tipo (o Origin é Cursor, mas aparece à parte)', () => {
     expect(dados.maquinas.map(familiaDaMaquina)).toEqual(['grok', 'origin', 'colab']);
     expect(familiaDaMaquina({ tipo: 'terminal', via: 'cli' })).toBe('cli');
+    expect(familiaDaMaquina({ tipo: 'cloud_vm', via: 'vps' })).toBe('vps');
     expect(familiaDaMaquina({ tipo: 'cursor_cloud', via: 'api' })).toBe('cursor');
   });
 });

@@ -33,7 +33,7 @@ function estado(v: unknown): EstadoDoCorpo {
 }
 
 /** Por onde a máquina foi acionada (o banco diz): Grok, API, navegador, CLI, Origin do Cursor ou Colab. */
-export type Via = 'grok' | 'api' | 'navegador' | 'cli' | 'origin' | 'colab';
+export type Via = 'grok' | 'api' | 'navegador' | 'cli' | 'origin' | 'colab' | 'vps';
 
 export interface Maquina {
   slug: string;
@@ -98,7 +98,7 @@ export interface Computacao {
   workers: Worker[];
 }
 
-const VIAS: readonly string[] = ['grok', 'api', 'navegador', 'cli', 'origin', 'colab'];
+const VIAS: readonly string[] = ['grok', 'api', 'navegador', 'cli', 'origin', 'colab', 'vps'];
 
 export function mapearComputacao(r: unknown): Computacao {
   const d = obj(r);
@@ -168,8 +168,9 @@ export function mapearComputacao(r: unknown): Computacao {
 }
 
 /** Família da máquina para as abas da página de VMs, pelo que o banco grava (tipo e via). */
-export type Familia = 'grok' | 'cursor' | 'origin' | 'colab' | 'cli';
+export type Familia = 'grok' | 'cursor' | 'origin' | 'colab' | 'cli' | 'vps';
 export function familiaDaMaquina(m: Pick<Maquina, 'tipo' | 'via'>): Familia {
+  if (m.via === 'vps') return 'vps';
   if (m.via === 'origin') return 'origin';
   if (m.tipo === 'colab' || m.via === 'colab') return 'colab';
   if (m.tipo === 'cursor_cloud') return 'cursor';
@@ -183,6 +184,7 @@ export const NOME_DA_FAMILIA: Record<Familia, string> = {
   origin: 'Origin do Cursor',
   colab: 'Google Colab',
   cli: 'CLI local',
+  vps: 'VPS',
 };
 
 export const NOME_DA_VIA: Record<Via, string> = {
@@ -192,6 +194,7 @@ export const NOME_DA_VIA: Record<Via, string> = {
   cli: 'pela CLI',
   origin: 'pelo Origin',
   colab: 'pelo Colab',
+  vps: 'na VPS',
 };
 
 const RESERVA_MS = 20_000;
