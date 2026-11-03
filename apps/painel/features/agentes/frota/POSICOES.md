@@ -158,3 +158,12 @@ De longe fica só a luz no ponto, o fio e um ponto na cor da ação. Só as aran
 
 ## Arquivos
 `galaxia.ts` (posições e `porque`), `EstacoesDoPlaneta.tsx` (bases das seções; teste `tests/unit/galaxia-secoes.test.ts`), `useTarefasDosClientes.ts` (tarefas em aberto da Carteira), `CartaoFlutuante.tsx` e `PainelLateralDoProjeto.tsx` (mostram o porquê), `GalaxiaDaFrota.tsx` (títulos, tamanho da nave), teste `tests/unit/galaxia-posicoes.test.ts`.
+
+## Agentes do painel e estado vivo do reorganizado (03/11/2026)
+| Corpo | Onde fica | Por quê (dado real) |
+|---|---|---|
+| **Agentes gerenciados da Claude Platform** (`spider-gerenciado`, `distilla-gerenciada`) | Lua do especialista de que são a versão gerenciada (Spider, Distilla) | `painel.agents` (kind `panel_agent`, host Claude Platform, `pai` = o VEGA gerenciado); o cartão mostra dormindo, trabalhando ou degradado (conexão `claude-platform`), a conta e o último log |
+| **VEGA gerenciado, Edwin gerenciado, Atlas, o agente do Vega** | Luas da sede | O que o painel roda mora na sede; o Atlas é o servidor MCP no Fly (`sintetica-atlas`) e o cartão dele segue a conexão `atlas` |
+| **Diretores do Grok (dois grupos de contas)** | Onde sempre ficaram | Não mudam de lugar; o cartão mostra a conta ativa (`painel.contas_ativas`) e o outro grupo "sem créditos até <data>", com o motivo da troca |
+| **Cartão do Vega (sol)** | Centro | Junta Claude Platform, Atlas, contas do Grok, custo por conta (7 dias) e registro de tarefas, só com o que existe no banco |
+| **Aranhas do Spider** | Ver `features/spider/aranhas/README.md` | Só existem com log e conexão reais; o corpo onde agem vem do alvo do caso ou, sem alvo, da conexão real do caso |

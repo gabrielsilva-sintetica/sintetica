@@ -16,7 +16,10 @@ import { carregarImagem } from '../../../components/spider/pecas-da-teia';
 import type { Frota } from '../../agentes/frota/frota-api';
 import type { CasoDoSpider, LogsDoSpider } from '../api';
 import { aproximar, arrastar, enquadrar, paraMundo, paraTela, zoomEm, ZOOM_MAX, ZOOM_MIN, type Camera } from './camera';
-import { despachar, passoDaAranha, reconciliar, tarefasDoAgente, type Aranha, type Faisca } from './aranhas';
+import { despachar, passoDaAranha, reconciliar, semLigacaoDoMapa, tarefasDoAgente, type Aranha, type Faisca } from './aranhas';
+import { useBaseDasLigacoes } from '../aranhas/useBaseDasLigacoes';
+import { NOME_DA_FONTE, type BaseDasLigacoes } from '../aranhas/ligacoes';
+import { seloVivoDoAgente } from '../aranhas/reorganizado';
 import { diferencas, falaDaObra } from './mudancas';
 import { VERBO_DA_ACAO } from '../aranhas/casos';
 import { PECAS_DOS_NOS, imagemDaPeca, pecasDosNos, planetaDoCluster } from './narrativa';
@@ -81,6 +84,9 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
   const reproducao = useRef<Reproducao | null>(null);
 
   const mundo = useMemo(() => montarMundo({ teia, tarefas: tarefas ?? [], empresas: empresas ?? [], projetos: frota?.projetos ?? [] }), [teia, tarefas, empresas, frota]);
+  // a base das ligações (conexões, execuções do Spider, teia, dossiê): sem log e conexão reais, não há aranha
+  const projetosDoMapa = useMemo(() => [...mundo.clusters.values()].flatMap((c) => (c.tipo === 'projeto' && c.slug ? [c.slug] : [])), [mundo]);
+  const base = useBaseDasLigacoes({ teia, logs, projetos: projetosDoMapa });
   const reduzir = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
 
   // ---- estado "vivo" que o laço de desenho lê sem recriar o laço
@@ -94,8 +100,8 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
   const enquadrouRef = useRef(false);
   const enquadrouTudoRef = useRef(false);
   const mexeuRef = useRef(false);
-  const vivoRef = useRef({ mundo, selecionado, sobre: sobre?.alvo ?? null, proximo, camadas, status, seguindo, casos, logs });
-  vivoRef.current = { mundo, selecionado, sobre: sobre?.alvo ?? null, proximo, camadas, status, seguindo, casos, logs };
+  const vivoRef = useRef({ mundo, selecionado, sobre: sobre?.alvo ?? null, proximo, camadas, status, seguindo, casos, logs, base });
+  vivoRef.current = { mundo, selecionado, sobre: sobre?.alvo ?? null, proximo, camadas, status, seguindo, casos, logs, base };
   const nivelRef = useRef(0);
   const detalhes = useMemo(() => {
     const m = new Map<string, DetalheDoNo>();
@@ -207,8 +213,8 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
 
   // ---- as aranhas reais: refeitas quando os dados mudam
   useEffect(() => {
-    aranhasRef.current = reconciliar(aranhasRef.current, mundo, { logs, casos });
-  }, [mundo, logs, casos]);
+    aranhasRef.current = reconciliar(aranhasRef.current, mundo, { logs, casos, base });
+  }, [mundo, logs, casos, base]);
 
   // ---- a narrativa da galáxia: a peça de cada nó e o planeta de cada projeto (os mesmos da galáxia)
   const pecaDoNo = useMemo(() => pecasDosNos(mundo, frota), [mundo, frota]);
@@ -387,7 +393,7 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
       }
       // aranhas andam
       if (!reduzir) {
-        const dados = { logs: viv.logs, casos: viv.casos };
+        const dados = { logs: viv.logs, casos: viv.casos, base: viv.base };
         for (const a of aranhasRef.current.values()) faiscasRef.current.push(...passoDaAranha(a, viv.mundo, dados, dt));
         faiscasRef.current = faiscasRef.current.filter((f) => {
           f.vida -= dt;
@@ -862,6 +868,7 @@ export const MapaDoSpider = forwardRef<AmbienteHandle, MapaDoSpiderProps>(functi
           reduzir={reduzir}
           logs={logs}
           casos={casos}
+          base={base}
           transmissoes={transmissoes}
           seguindo={seguindo}
           aoFechar={() => {
@@ -982,6 +989,7 @@ function Inspetor({
   reduzir,
   logs,
   casos,
+  base,
   transmissoes,
   seguindo,
   aoFechar,
@@ -1000,6 +1008,7 @@ function Inspetor({
   reduzir: boolean;
   logs: LogsDoSpider | null;
   casos: CasoDoSpider[] | null;
+  base: BaseDasLigacoes;
   transmissoes: TransmissaoDoMapa[];
   seguindo: boolean;
   aoFechar: () => void;
@@ -1095,6 +1104,8 @@ function Inspetor({
     const ag = frota?.agentes.find((a) => a.slug === slug);
     const ra = transmissoes.find((t) => t.t.falas.some((f) => f.quem.slug === slug));
     const logsDoAgente = logs?.agentes.find((a) => a.slug === slug);
+    // o que foi reorganizado (gerenciado da Claude Platform, Atlas, conta do Grok): estado vivo com o porquê, último log e conexão
+    const selo = no || ag ? seloVivoDoAgente({ slug, nome: no?.nome ?? ag?.nome ?? slug, tipo: ag?.tipo ?? '', status: no?.status ?? ag?.status ?? 'offline', onde: ag?.onde ?? null, conta: ag?.conta ?? null }, base) : null;
     corpo = (
       <>
         {ar ? (
@@ -1124,7 +1135,46 @@ function Inspetor({
             </div>
           ) : null}
         </dl>
-        {ar && ar.linhas.length > 0 ? (
+        {selo ? (
+          <>
+            <h4>Estado vivo</h4>
+            <p className={estilos.texto} data-testid="selo-vivo" data-estado={selo.estado}>
+              <b>{selo.rotulo}</b> · {selo.porque}
+            </p>
+            {selo.ultimo ? (
+              <p className={estilos.texto}>
+                <b>{selo.ultimo.em ? haQuanto(selo.ultimo.em) : 'sem hora'}</b> · {NOME_DA_FONTE[selo.ultimo.fonte]}: {selo.ultimo.texto}
+              </p>
+            ) : null}
+            {selo.conexao ? (
+              <p className={estilos.texto}>
+                <a href={selo.conexao.href}>{selo.conexao.rotulo}</a>
+                {selo.conexao.estado ? ` (${selo.conexao.estado})` : ''} · {selo.conexao.porque}
+              </p>
+            ) : null}
+          </>
+        ) : null}
+        {ar?.ligacao ? (
+          <>
+            <h4>O que ela é e por quê</h4>
+            <p className={estilos.texto}>{ar.ligacao.oQueE}</p>
+            <h4>Último log</h4>
+            <ul className={estilos.log} data-testid="aranha-log">
+              {ar.ligacao.logs.slice(0, 3).map((l, i) => (
+                <li key={i}>
+                  <b>{l.em ? haQuanto(l.em) : 'sem hora'}</b> · {NOME_DA_FONTE[l.fonte]}: {l.texto}
+                </li>
+              ))}
+            </ul>
+            <h4>Conexão</h4>
+            <p className={estilos.texto} data-testid="aranha-conexao">
+              <a href={ar.ligacao.conexao.href}>{ar.ligacao.conexao.rotulo}</a>
+              {ar.ligacao.conexao.estado ? ` (${ar.ligacao.conexao.estado})` : ''} · {ar.ligacao.conexao.porque}
+            </p>
+            <h4>Próximo passo</h4>
+            <p className={estilos.texto}>{ar.ligacao.proximo}</p>
+          </>
+        ) : ar && ar.linhas.length > 0 ? (
           <>
             <h4>Log real</h4>
             <ul className={estilos.log}>

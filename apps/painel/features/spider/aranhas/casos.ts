@@ -7,6 +7,7 @@
 //  - QUANDO volta: quando o caso fecha (`estado = resolvido`). Nada sorteado.
 import type { CasoDoSpider, GravidadeDoCaso } from '../api';
 import { casoAberto } from './quem';
+import { baseVazia, ligarCaso, ligarPrograma, type BaseDasLigacoes, type Ligacao, type SemLigacao } from './ligacoes';
 
 /** Os programas do Spider, na ordem das vagas da estação (a casa das aranhas). */
 export const MODULOS = [
@@ -86,6 +87,23 @@ export function alvoDoCaso(c: Pick<CasoDoSpider, 'alvo' | 'check'>, k: Conhecido
   return { tipo: 'vega' };
 }
 
+/**
+ * O corpo do alvo quando o texto do alvo não disse nada (caiu no Vega por padrão): a conexão real da ligação diz onde a aranha
+ * deve agir. Agente → o corpo do agente; projeto → o planeta; conexão de um serviço da sede → a estação do serviço; a
+ * painel-api → a sede; o resto (API do Claude, Atlas, Cursor, Grok) → o Vega, que é quem usa essas conexões.
+ */
+export function alvoPelaConexao(alvo: AlvoDoCaso, conexao: Ligacao['conexao'], k: Conhecidos): AlvoDoCaso {
+  if (alvo.tipo !== 'vega') return alvo;
+  if ((conexao.tipo === 'agente' || conexao.tipo === 'maquina') && k.agentes.has(conexao.id)) return { tipo: 'agente', slug: conexao.id };
+  if (conexao.tipo === 'projeto' && k.projetos.has(conexao.id)) return { tipo: 'projeto', slug: conexao.id, secao: null };
+  if (conexao.tipo === 'conexao') {
+    const id = conexao.id === 'google-drive' ? 'drive' : conexao.id;
+    if (k.servicos.has(id)) return { tipo: 'servico', id };
+    if (conexao.id === 'painel-api') return { tipo: 'sede' };
+  }
+  return alvo;
+}
+
 export const chaveDoAlvo = (a: AlvoDoCaso): string =>
   a.tipo === 'agente' ? `agente:${a.slug}` : a.tipo === 'projeto' ? `projeto:${a.slug}${a.secao ? `/${a.secao}` : ''}` : a.tipo === 'servico' ? `servico:${a.id}` : a.tipo;
 
@@ -104,6 +122,8 @@ export interface AranhaDoCaso {
   detalhe: string;
   /** por que ela está lá (dado real que a pôs no lugar) */
   porque: string;
+  /** o log real e a conexão real que a põem na tela (sem os dois, ela não é desenhada) */
+  ligacao: Ligacao;
 }
 
 /** Até quantas aranhas de caso saem ao mesmo tempo (as mais graves; as outras ficam contadas na estação). Medida de desenho. */
@@ -116,9 +136,13 @@ export interface Tripulacao {
   ociosos: ModuloDoSpider[];
   /** casos abertos no total (inclusive os que não couberam fora) */
   abertos: number;
+  /** casos abertos que NÃO viraram aranha, com o motivo (sem log real ou sem conexão real) */
+  semLigacao: SemLigacao[];
+  /** a ligação (log e conexão reais) de cada programa que pode ficar em casa; programa sem ela não é desenhado */
+  programas: Partial<Record<ModuloDoSpider, Ligacao>>;
 }
 
-export function tripulacao(casos: CasoDoSpider[] | null, k: Conhecidos, max = MAX_FORA): Tripulacao {
+export function tripulacao(casos: CasoDoSpider[] | null, k: Conhecidos, base: BaseDasLigacoes = baseVazia(), max = MAX_FORA): Tripulacao {
   const abertos = (casos ?? []).filter(casoAberto);
   const ordem = [...abertos].sort(
     (a, b) =>
@@ -127,10 +151,17 @@ export function tripulacao(casos: CasoDoSpider[] | null, k: Conhecidos, max = MA
       b.repeticoes - a.repeticoes ||
       a.chave.localeCompare(b.chave),
   );
-  const fora = ordem.slice(0, max).map((c): AranhaDoCaso => {
+  const semLigacao: SemLigacao[] = [];
+  const ligadas: Array<{ c: CasoDoSpider; ligacao: Ligacao }> = [];
+  for (const c of ordem) {
+    const r = ligarCaso(c, base);
+    if ('ligacao' in r) ligadas.push({ c, ligacao: r.ligacao });
+    else semLigacao.push({ id: `caso:${c.chave}`, motivo: r.motivo });
+  }
+  const fora = ligadas.slice(0, max).map(({ c, ligacao }): AranhaDoCaso => {
     const modulo = moduloDoCheck(c.check);
     const acao = acaoDoCaso(c);
-    const alvo = alvoDoCaso(c, k);
+    const alvo = alvoPelaConexao(alvoDoCaso(c, k), ligacao.conexao, k);
     const nome = MODULOS.find((m) => m.id === modulo)!.nome;
     return {
       id: `caso:${c.chave}`,
@@ -143,11 +174,19 @@ export function tripulacao(casos: CasoDoSpider[] | null, k: Conhecidos, max = MA
       repeticoes: c.repeticoes,
       ultimaVez: c.ultimaVez,
       detalhe: c.detalhe,
+      ligacao,
       porque: `${nome} abriu o caso "${c.check}" (${c.gravidade}, visto ${c.repeticoes}×)${c.estado === 'em_ia' ? ' e o conserto está em curso' : ''}; ela fica lá até o caso fechar.`,
     };
   });
   const comCaso = new Set(fora.map((a) => a.modulo));
-  return { fora, ociosos: MODULOS.map((m) => m.id).filter((m) => !comCaso.has(m)), abertos: abertos.length };
+  const programas: Partial<Record<ModuloDoSpider, Ligacao>> = {};
+  for (const m of MODULOS) {
+    const r = ligarPrograma(m.id, base);
+    if ('ligacao' in r) programas[m.id] = r.ligacao;
+    else semLigacao.push({ id: `programa:${m.id}`, motivo: r.motivo });
+  }
+  // em casa só fica o programa sem caso fora e com ligação real
+  return { fora, ociosos: MODULOS.map((m) => m.id).filter((m) => !comCaso.has(m) && programas[m]), abertos: abertos.length, semLigacao, programas };
 }
 
 /** As aranhas cujo caso foi visto de novo por uma varredura (o `ultimaVez` andou): o rádio pulsa no fio delas. */

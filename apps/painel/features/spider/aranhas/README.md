@@ -29,3 +29,16 @@ Medidas de desenho (não vêm de dado):
 - as cores de destaque de cada programa.
 
 Testes: `tests/unit/spider-aranhas.test.ts`.
+
+## Toda aranha desenhada tem log e conexão reais (ordem do Gabriel, 03/11/2026)
+"Garanta que toda aranha que aparece de fato tem log, conexão, etc." Regra: sem os dois, a aranha não existe (nada inventado). Vale para as quatro origens: aranha de **caso**, de **agente**, **programa em casa** (e a Ronda) e o **Spider mestre**; o mapa da `/spider`, o `/universo` (que hospeda o mapa e a galáxia) e a galáxia leem daqui, então mostram o mesmo log e a mesma conexão.
+
+| Arquivo | O que faz |
+|---|---|
+| `ligacoes.ts` | `ligarCaso`, `ligarAgente`, `ligarPrograma`, `ligarMestre`: devolvem a **ligação** (logs reais com hora e texto, conexão real com link, o que é e por quê, próximo passo) ou o motivo de não haver (`sem log` / `sem conexão`). Log = execução do Spider (`spider_execucoes`), mensagem, erro, evento ou pedido do agente (dossiê), checagem da conexão ou a evidência do caso. Conexão = agente da teia (`/agentes?agente=<slug>`), conexão da tela Conexões (`/conexoes?busca=<slug>`), projeto ou a máquina (`spider-vps`). O alvo do caso nem sempre diz isso (`<uuid>` de comando, `llm_usage`, `papeis.ts#MANAGER`): então o check diz qual conexão ele mede (`CONEXAO_DO_CHECK`) e o detalhe diz o agente. |
+| `reorganizado.ts` | O que foi reorganizado, com estado vivo e porquê (`seloVivoDoAgente`): agentes gerenciados da Claude Platform (dormindo, trabalhando, degradado), Atlas (pela conexão `atlas`), contas do Grok (a ativa dos diretores vem de `painel.contas_ativas`; a outra aparece "sem créditos até <data>" com o motivo gravado na troca), custo por conta e registro de tarefas. Dado de `GET spider/reorganizado`. |
+| `useBaseDasLigacoes.ts` | A base ao vivo: conexões (`GET connections`), execuções do Spider (`GET spider/execucoes`), dossiê, teia e `spider/reorganizado`. Na demonstração não chama a API (as aranhas ficam em casa). |
+
+`tripulacao()` agora recebe a base e devolve `semLigacao` (cada caso que ficou sem aranha, com o motivo) e `programas` (a ligação de cada programa que pode ficar em casa); o corpo onde a aranha age vem da conexão real quando o alvo do caso não diz nada (`alvoPelaConexao`: antes, 30 de 31 casos paravam no corpo do Vega por omissão).
+
+Trava: `tests/unit/spider-ligacoes.test.ts` enumera as aranhas a partir de dado real de produção (`tests/fixtures/spider-producao-2026-11-03.json`) e falha se alguma não tiver log e conexão; `scripts/spider/aranhas-ao-vivo.sh` roda o mesmo sobre um instantâneo novo do banco, na VPS.
