@@ -1282,8 +1282,13 @@ async fn herdar_dono_da_conversa(
     corpo: Bytes,
 ) -> Result<Json<Value>, AppError> {
     let d: DonoIn = ler_corpo(&corpo)?;
-    let (Ok(alvo), Ok(origem)) = (Uuid::parse_str(id.trim()), Uuid::parse_str(d.como_a_conversa.trim())) else {
-        return Err(AppError::ValidationFailed("ids de conversa inválidos".to_string()));
+    let (Ok(alvo), Ok(origem)) = (
+        Uuid::parse_str(id.trim()),
+        Uuid::parse_str(d.como_a_conversa.trim()),
+    ) else {
+        return Err(AppError::ValidationFailed(
+            "ids de conversa inválidos".to_string(),
+        ));
     };
     let dono: Option<Uuid> = sqlx::query_scalar(
         r#"SELECT coalesce((SELECT user_id FROM painel.chat_messages WHERE thread_id = $1 AND role = 'user' AND user_id IS NOT NULL
