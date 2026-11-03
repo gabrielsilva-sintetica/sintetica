@@ -80,10 +80,15 @@ def dtype_de(nome):
 
 
 def offload(pipe):
-    """Offload por blocos com stream: só um bloco do transformer na GPU por vez, a cópia do próximo corre junto."""
+    """Offload por blocos com stream: só um bloco do transformer na GPU por vez, a cópia do próximo corre junto.
+
+    low_cpu_mem_usage: fixa (pin) cada bloco só na hora de subir. Sem isso o diffusers fixa tudo de uma vez e a VM
+    morre por RAM (Hunyuan i2v: 17 GB normais + 28 GB fixados, sinal 9 em 03/11).
+    """
     import torch
     pipe.enable_group_offload(onload_device=torch.device("cuda"), offload_device=torch.device("cpu"),
-                              offload_type="block_level", num_blocks_per_group=1, use_stream=True)
+                              offload_type="block_level", num_blocks_per_group=1, use_stream=True,
+                              low_cpu_mem_usage=True)
     if hasattr(pipe.vae, "enable_tiling"):
         pipe.vae.enable_tiling()
 
