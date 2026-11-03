@@ -8,5 +8,16 @@
   "passos": 12,
   "seed": 7,
   "dtype": "fp16"
+ },
+ {
+  "nome": "hy-t2v-2s",
+  "prompt": "Cinematic locked-off 1:1 video plate in a premium photoreal sci-fi 3D render look, 24 fps, 2 seconds, seamless loop. SUBJECT: one orbital GPU foundry in dark gunmetal, a glass cylinder at its center holding a ring of glowing amber light, three short chimney stacks with orange-lit tubes, four thick arms with violet light panels, two slim robotic arms folded behind the cylinder. COMPOSITION: foundry centered, filling 60% of the frame, high three-quarter angle, fixed locked camera, pure black background #000000. SCENE: only the foundry. LIGHT AND MOTION: one gesture only, the amber ring slowly swells from a dim glow to a bright glow and settles back to exactly the same dim glow, the stack lights and violet panels breathe with it, everything else perfectly still. TREATMENT: brushed gunmetal and glass, palette #030305 #7C3AED #C084FC #E9D5FF #F59E0B, soft bloom on the lights only. REGISTER: calm industrial heartbeat, last frame identical to the first. AVOID: camera movement, zoom, rotation, cuts, a second gesture, morphing, new objects, stars, colored noise in the black background, text, logo, watermark, cartoon look, plastic texture.",
+  "largura": 848,
+  "altura": 480,
+  "frames": 49,
+  "fps": 24,
+  "passos": 30,
+  "seed": 7,
+  "dtype": "fp16"
  }
 ]

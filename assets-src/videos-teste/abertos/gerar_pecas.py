@@ -32,13 +32,22 @@ def prompt(i2v):
 
 
 T2V, I2V = prompt(False), prompt(True)
-# uma peça por modelo (pedido do Gabriel, 03/11: "gera um vídeo em cada um"). Hunyuan, LTX e Wan em imagem-para-vídeo com
-# a mesma imagem; o Mochi não tem imagem-para-vídeo, então roda em texto-para-vídeo.
+# um texto-para-vídeo e um imagem-para-vídeo por modelo, de 2 s (pedido do Gabriel, 03/11); o Mochi só tem texto-para-vídeo
+# (1 s, 31 quadros). Mesmo prompt PromptLens e mesma semente em todos; só o bloco 3 muda entre as duas entradas.
 pecas = {
-    "hunyuan15": [dict(nome="hy-i2v-2s", imagem=IMG, prompt=I2V, frames=49, fps=24, passos=12, seed=7, dtype="fp16")],
+    "hunyuan15": [
+        dict(nome="hy-i2v-2s", imagem=IMG, prompt=I2V, frames=49, fps=24, passos=12, seed=7, dtype="fp16"),
+        dict(nome="hy-t2v-2s", prompt=T2V, largura=848, altura=480, frames=49, fps=24, passos=30, seed=7, dtype="fp16"),
+    ],
     "mochi": [dict(nome="mochi-t2v-1s", prompt=T2V, largura=848, altura=480, frames=31, fps=30, passos=40, seed=7, dtype="fp16")],
-    "ltx25": [dict(nome="ltx-i2v-2s", imagem=IMG, prompt=I2V, largura=512, altura=512, frames=49, fps=24, seed=7)],
-    "wan22": [dict(nome="wan-i2v-2s", imagem=IMG, prompt=I2V, lado=512, frames=49, passos=25, ultimo=False, seed=7, dtype="fp16")],
+    "ltx25": [
+        dict(nome="ltx-i2v-2s", imagem=IMG, prompt=I2V, largura=512, altura=512, frames=49, fps=24, seed=7),
+        dict(nome="ltx-t2v-2s", prompt=T2V, largura=832, altura=448, frames=49, fps=24, seed=7),
+    ],
+    "wan22": [
+        dict(nome="wan-i2v-2s", imagem=IMG, prompt=I2V, lado=512, frames=49, passos=25, ultimo=False, seed=7, dtype="fp16"),
+        dict(nome="wan-t2v-2s", prompt=T2V, lado=480, largura=832, frames=49, passos=25, seed=7, dtype="fp16"),
+    ],
 }
 for m, lista in pecas.items():
     (AQUI / f"{m}.pecas.json").write_text(json.dumps(lista, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
