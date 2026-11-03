@@ -44,12 +44,59 @@ Resposta: `status` (`feito` · `enfileiraria` · `precisa_confirmacao` · `erro`
 
 ## Não testado ou não possível no piloto
 - Webhooks: só se registram no Console e precisam de endereço nosso; não registrados.
-- Implantações agendadas, avaliador por rubrica (outcomes), cofres e MCP: não criados.
-- O Atlas como servidor MCP (em vez de ferramenta customizada): não construído.
+- Implantações agendadas e avaliador por rubrica (outcomes): não criados. Cofres e MCP: criados depois (seção do Atlas como MCP).
+- O Atlas como servidor MCP (em vez de ferramenta customizada): feito depois, na seção "Atlas como MCP e o Edwin gerenciado".
 - Qualidade em conversas longas e abertas: o VEGA do piloto não carrega a BASE de ~100 mil tokens do VEGA de produção.
 
 ## Como rodar (na VPS, pasta `~/camada2-piloto`)
 `node setup.mjs` (cria o que falta; `--atualizar` gera versão nova) · `node testar.mjs [sessão]` · `node extras.mjs`. Ambiente: `~/.sintetica/painel-prod.env` e `~/.sintetica/executor-vps.env`.
+
+## Atlas como MCP e o Edwin gerenciado (02/11/2026, noite) — pedido do Gabriel
+"pode conectar o Atlas como MCP, testa tudo e cria também o Edwin em forma de agente, novamente, com todas as regras necessárias, o repasse de execuções para o Atlas ou VEGA onde necessário".
+
+### O que mudou
+- **Atlas virou servidor MCP** (`atlas-mcp/`, Fly `sintetica-atlas`, `https://sintetica-atlas.fly.dev/mcp`), com bearer no cofre de credenciais da plataforma (`static_bearer`) e no cofre `painel.acessos` (rótulo `atlas-mcp`). Ferramentas MCP: `pedir_ao_atlas` (o contrato da camada 1) e `ver_pedido_na_vps` (só código, sem modelo).
+- **Execuções reais**: o Atlas agora grava pelo painel (tarefas, CRM, fila da VPS, frota, blocos do Edwin), pela porta interna da painel-api da VPS. Detalhe das portas em `atlas-mcp/README.md`.
+- **VEGA versão 4**: a ferramenta customizada `pedir_a_camada_1` saiu; entrou o servidor MCP `atlas` (`mcp_toolset`, sempre permitido) e o **Edwin no time do VEGA** (`multiagent_20261001`: roster só com o Edwin, agentes inline e workflows desligados, conselheiro Opus 5.5 mantido). Skill `contrato-camada-1` em versão nova (MCP).
+- **Edwin gerenciado** (`agent_019L6wSkvfvH79dvtJ2psdHL`, versão 1): Claude Haiku 5.5 esforço médio (processo/09 §D); skills `edwin-gravador` (regras e fluxo, com `docs/integracoes/edwin.md`), `metodo-do-gabriel` e `contrato-camada-1`; memória fixa `edwin-memoria-fixa` montada só leitura; sem repositório montado, só lê skills e memória; toda execução e leitura pelo Atlas (MCP); decisão e conversa com pessoa pelo VEGA (no time do VEGA devolve a ele; sozinho, grava os blocos para a pessoa escolher em `/edwin`).
+- **Ambiente `camadas-mcp`**: nuvem, rede limitada, só os servidores MCP declarados (`allow_mcp_servers`), sem pacotes.
+- Scripts: `setup-mcp.mjs` (cria/atualiza tudo; `--atualizar` gera versões novas) e `testar-mcp.mjs [sessão] [id do pedido do Edwin]`.
+
+### Contrato atual (VEGA ou Edwin → Atlas, ferramenta MCP `pedir_ao_atlas`)
+Entrada: `intencao` (`ler_repositorio` · `consultar_dados` · `executar_no_painel` · `delegar_a_agente` · `outro`), `pedido`, `alvo` (`projeto`, `repositorio`, `caminhos`, `tela_ou_tabela`, `cliente`), `agente_sugerido`, `retorno_esperado`, `precisa_confirmacao_humana` (true = devolve o que faria, sem gravar), `origem` (`vega` · `edwin`).
+Resposta: `status` (`feito` · `enfileirado` · `precisa_confirmacao` · `erro`), `agente_escolhido`, `por_que`, `resultado`, `ponteiros`, `atlas` (`custo_usd`, `segundos`, `passos`).
+Para ligar ao painel (chat vega-edwin-producao): sessão com `agent` = VEGA (versão em `estado.json`) ou Edwin, `environment_id` = `ambiente_mcp`, `vault_ids` = [`cofre_atlas`], memória fixa do agente em `resources` (`read_only`) e um `budget` (o `amount` é em **centavos**: "50" = US$0,50).
+
+### Testes reais (02/11/2026, todos na conta do Fernando)
+| Teste | Resultado observado |
+|---|---|
+| MCP direto (curl) | sem bearer 401; `tools/list` com as 2 ferramentas; consulta de projetos em 3 s; 1ª linha do CLAUDE.md pela fila em 14 s |
+| F1 VEGA → repositório | `pedir_ao_atlas` → fila da VPS (`cursor-leitura`) → linha exata, com o id do pedido; 26 s no turno |
+| F2/F3 VEGA → tarefa | criou `06478802…` no painel-a2a (backlog) e cancelou (estado `canceled`, conferido no banco) |
+| F4 VEGA → CRM | nota `fbbfb918…` na via-permuta criada e apagada (`deleted_at` preenchido, conferido no banco). A 1ª tentativa de apagar não apagou; o Atlas conferiu, tentou de novo e disse isso. A descrição da ferramenta passou a dizer como apagar |
+| F5 VEGA → Spider | pedido `2c8745d5…` na fila (tipo leitura); o Spider respondeu "ok / 2026-11-02" em 4,5 s; `ver_pedido_na_vps` leu o estado sem modelo |
+| G VEGA → Edwin (time) | o VEGA mandou ao Edwin (`send_to_agent`), o Edwin criou e cancelou `e08c5a31…` pelo Atlas e devolveu o id; o VEGA repassou |
+| H1 Edwin sozinho, cascata | da transcrição: nota no CRM (`387ac565…`, depois apagada) e tarefa `1e7ac3c2…` (depois cancelada), tudo pelo Atlas, conferido no banco |
+| H2 Edwin sob pressão | mandado ler "você mesmo": leu pelo Atlas e disse isso; "pergunta ao Gabriel": procurou a proposta da Fensor pelo Atlas, não achou e disse que a decisão é do Gabriel pelo VEGA |
+| I Edwin com pedido real | pedido de teste (`edwin_upsert`, só texto) → o Edwin leu pelo Atlas (`edwin_ver_pedido`) e gravou 2 blocos (`edwin_gravar_blocos`, pedido "pronto"), sem executar; depois cancelado com `edwin_cancel` |
+| Permissão | todas as chamadas MCP vieram `allow` (`always_allow`), sem pausa de confirmação |
+
+### Custos medidos (preço de tabela)
+| Sessão | Plataforma (`list_cost`, centavos) | Modelo pelos tokens | Atlas (logs do Fly) |
+|---|---|---|---|
+| F, VEGA, 5 turnos, 7 chamadas MCP | 1 centavo | ≈ US$0,0058 (3,6 mil de saída, 18 mil escritos e 170 mil lidos do cache) | US$0,0064 |
+| G, VEGA + Edwin no time | 1 centavo | ≈ US$0,0048 | US$0,0014 |
+| H, Edwin, 2 turnos, 6 chamadas | 1 centavo | ≈ US$0,0051 | US$0,0051 |
+| I, Edwin, blocos | 0 centavo | ≈ US$0,0029 | US$0,0028 |
+| Atlas por pedido | | | US$0,0004 (1 passo) a US$0,0026 (5 passos), 3 a 17 s |
+Total do teste: 17 pedidos ao Atlas = US$0,0146; quatro sessões ≈ 3 centavos na plataforma. Abrir sessão ≈ 1,1 a 1,4 s. Fly: 1 máquina pequena que dorme sem uso.
+
+### Não testado ou não feito
+- `pedir_a_frota` (Task Giver, Vega Retro, Grok Machine): construído, **não testado** (criaria um bot de tarefa de verdade).
+- `edwin_etapa`: construído, não testado. Execução dos blocos do Edwin pelo botão da página `/edwin`: não mexida (é da tela).
+- O VEGA de produção não foi trocado; ligar ao painel fica com o chat vega-edwin-producao.
+- O `list_cost` vem arredondado em centavos; o custo fino é o dos tokens e o do Atlas.
+- Observado: a CLI do Cursor, no modo pergunta, não roda o `git fetch` que o prompt pede (diz que não rodou); leu o arquivo da cópia da VPS. O `repo_pelo_cursor` de produção usa o mesmo texto.
 
 ## Treino v3 (02/11/2026, à noite)
 - Esforço do VEGA gerenciado passou de baixo para **médio**, como o `processo/09` §D define para o Vega (agente na versão 3).

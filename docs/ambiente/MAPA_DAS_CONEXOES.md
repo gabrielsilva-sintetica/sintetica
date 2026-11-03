@@ -186,6 +186,14 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Checar:** `journalctl --user -u executor-vps`; `select estado,count(*) from painel.vps_pedidos group by 1`.
 - **Se cair:** `systemctl --user restart executor-vps executor-gpt`; pedido preso volta pelo batimento.
 
+### atlas-mcp
+- **O que é:** o Atlas (camada 1) como servidor MCP, no Fly `sintetica-atlas` (org `personal`, `gru`, máquina que dorme sem uso e acorda no pedido). Laço em Claude Haiku 5.5 esforço alto na conta do Fernando. Lê repositório pela fila da VPS (tipo `cursor-leitura`), consulta o banco (consultas nomeadas, só leitura) e executa pela porta interna da painel-api (`organize`, `clients/activities`, `vps/pedir`, `agents/talk`, `edwin/*`). Usado pelo VEGA e pelo Edwin gerenciados (Claude Platform, conta do Fernando). Desde 02/11/2026.
+- **Falar:** `POST https://sintetica-atlas.fly.dev/mcp` (Streamable HTTP, `Authorization: Bearer`), ferramentas `pedir_ao_atlas` e `ver_pedido_na_vps`; `GET /healthz` sem credencial. Código e contrato: `agentes/camadas-piloto/atlas-mcp/`, `agentes/camadas-piloto/README.md`. Deploy: `flyctl deploy -a sintetica-atlas --remote-only --ha=false` na pasta.
+- **Env:** no Fly: `ATLAS_MCP_TOKEN`, `ANTHROPIC_API_KEY_VEGA`, `PAINEL_API_URL` (`https://srv2113244.hstgr.cloud`, painel-api da VPS), `PAINEL_INTERNAL_KEY`, `PAINEL_DATABASE_URL` (pooler). Na VPS: `ATLAS_MCP_URL`, `ATLAS_MCP_TOKEN` em `~/.sintetica/painel-prod.env`.
+- **Cofre:** `atlas-mcp` (`painel.acessos`); na Claude Platform, cofre `atlas-mcp` (`vlt_011Cgf5wDQq1LgvMZ1Gc8zhh`, credencial `static_bearer` ligada à URL).
+- **Checar:** `curl https://sintetica-atlas.fly.dev/healthz`; `flyctl logs -a sintetica-atlas` (linha `pedir_ao_atlas` com custo e passos de cada pedido).
+- **Se cair:** `flyctl status|machine start -a sintetica-atlas`; 401 = bearer diferente entre Fly e cofre da plataforma (trocar nos dois e em `painel.acessos`); erro do banco = conferir `PAINEL_DATABASE_URL` do pooler.
+
 ### oficina-gpt
 - **O que é:** ChatGPT web num Chrome persistente da VPS (tela `:99`, CDP `127.0.0.1:9223`), tipos documento, edição, código, imagem (resolução original). Conta `gpt-pessoal` (Plus).
 - **Falar:** pedido na fila com `agente: gpt` e `ref.tipo`; saída em `~/.sintetica/oficina-gpt/saidas/<id>/`; `services/oficina-gpt/bin/gpt.mjs estado`. `docs/integracoes/oficina-gpt.md`.
