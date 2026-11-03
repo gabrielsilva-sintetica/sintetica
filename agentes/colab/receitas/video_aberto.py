@@ -79,7 +79,7 @@ def dtype_de(nome):
     return torch.float16 if nome == "fp16" else torch.bfloat16
 
 
-def offload(pipe):
+def offload(pipe, modelo):
     """Offload por blocos com stream: só um bloco do transformer na GPU por vez, a cópia do próximo corre junto.
 
     low_cpu_mem_usage: fixa (pin) cada bloco só na hora de subir. Sem isso o diffusers fixa tudo de uma vez e a VM
@@ -89,9 +89,16 @@ def offload(pipe):
     ("Expected all tensors to be on the same device", 03/11).
     """
     import torch
-    pipe.enable_group_offload(onload_device=torch.device("cuda"), offload_device=torch.device("cpu"),
-                              offload_type="block_level", num_blocks_per_group=1, use_stream=True,
-                              low_cpu_mem_usage=True, exclude_modules="vae")
+    if modelo == "mochi":
+        # o T5-XXL (9,5 GiB em bf16) fica na CPU e sobe à GPU só para codificar (ver gerar_diffusers); no offload por
+        # blocos do pipeline inteiro ele estourou a T4 já na codificação do prompt (03/11).
+        pipe.transformer.enable_group_offload(onload_device=torch.device("cuda"), offload_device=torch.device("cpu"),
+                                              offload_type="block_level", num_blocks_per_group=1, use_stream=True,
+                                              low_cpu_mem_usage=True)
+    else:
+        pipe.enable_group_offload(onload_device=torch.device("cuda"), offload_device=torch.device("cpu"),
+                                  offload_type="block_level", num_blocks_per_group=1, use_stream=True,
+                                  low_cpu_mem_usage=True, exclude_modules="vae")
     pipe.vae.to("cuda")
     if hasattr(pipe.vae, "enable_tiling"):
         pipe.vae.enable_tiling()
@@ -125,7 +132,7 @@ def carregar(modelo, modo, dtype_nome, cache):
         pipe = MochiPipeline.from_pretrained(MOCHI, transformer=tr, variant="bf16", dtype=torch.bfloat16)
     else:
         raise ValueError(modelo)
-    offload(pipe)
+    offload(pipe, modelo)
     cache[chave] = (pipe, round(time.time() - t0, 1))
     return cache[chave]
 
@@ -182,9 +189,12 @@ def gerar_diffusers(modelo, p, cache):
     tokens = None
     if modelo == "mochi":
         tokens = len(pipe.tokenizer(p["prompt"]).input_ids)  # o T5 do Mochi lê no máximo 256: o AVOID fica no fim
+        pipe.text_encoder.to("cuda")
         pe, pm, npe, npm = pipe.encode_prompt(p["prompt"], neg, do_classifier_free_guidance=True,
                                               max_sequence_length=256, device=torch.device("cuda"),
                                               dtype=pipe.transformer.dtype)
+        pipe.text_encoder.to("cpu")
+        torch.cuda.empty_cache()
         kw.update(prompt_embeds=pe, prompt_attention_mask=pm, negative_prompt_embeds=npe,
                   negative_prompt_attention_mask=npm, height=int(p["altura"]), width=int(p["largura"]),
                   guidance_scale=float(p.get("cfg", 4.5)))
