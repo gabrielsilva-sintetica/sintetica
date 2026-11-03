@@ -93,6 +93,8 @@ Pedido do Gabriel: trocar de conta entre as máquinas (Grok, VPS, navegadores do
   2. termos de uso: o GitHub diz, nos termos que li em 03/11/2026, que uma pessoa ou entidade mantém no máximo uma conta grátis; o `codespaces-2` tem de ser de outra pessoa real. Nos demais serviços **não li os termos** (no Kaggle não achei a frase na página). Conta duplicada pode ser suspensa: a decisão é do Gabriel.
 
 ## 5. Passo a passo para criar cada conta
+**E-mail de cadastro (resposta do Gabriel, 03/11/2026: "Uso o e-mail da Sintetica"):** o endereço que o repositório e o cofre já registram como login Google da Sintetica é **`gabrielsilva@sinteticasolutions.com.br`** (perfil "Sintetica" do Chrome; cofre `google-sintetica`; `06_LOGINS_DA_MAQUINA.md`). É o e-mail da **conta 1** de cada serviço. O único outro endereço da Sintetica que achei nos arquivos é `contato@sinteticasolutions.com.br`, do site: **não sei se tem caixa de entrada nem se aceita login**; é candidato para a conta 2 se o Gabriel confirmar. Cada serviço aceita um cadastro por e-mail, então as contas 2 e 3 precisam de outro endereço: **a escolha por serviço é do Gabriel** (seção 7, item 1). Nenhum endereço foi inventado. Senha nunca entra no Git: só no cofre.
+
 **Antes de tudo (vale para todos):**
 - janela **normal** do Chrome, **no perfil indicado**, nunca anônima; nunca sair de outra conta; use "Continue with Google" quando existir;
 - data de nascimento para checagem de idade: a que está em `agentes/grokbot/frota/06_LOGINS_DA_MAQUINA.md`;
@@ -135,7 +137,7 @@ Pedido do Gabriel: trocar de conta entre as máquinas (Grok, VPS, navegadores do
 - **Senha, token, 2FA:** só o cofre `painel.acessos` (`a2a acesso gravar --rotulo <label>`).
 
 ## 7. O que o Gabriel precisa fazer à mão
-1. Decidir, por serviço, **quais e-mails reais** serão usados (Sintetica, pessoal, Fernando, Bruno) e se aceita contas duplicadas onde os termos não foram lidos (seção 4).
+1. A conta 1 usa `gabrielsilva@sinteticasolutions.com.br` (decidido). Decidir, por serviço, o e-mail das contas 2 e 3 (`contato@sinteticasolutions.com.br` se tiver caixa, Google pessoal, Fernando, Bruno) e se aceita contas duplicadas onde os termos não foram lidos (seção 4).
 2. Criar as contas pela seção 5 (os cadastros que dependem de telefone, e-mail de confirmação ou captcha são dele ou do dono da conta) e gravar a senha no cofre.
 3. Para cada conta: rodar a gravação do rastro (seção 6) ou pedir ao Grok Machine, que já mantém o cofre, para anotar etapa, e-mail, perfil e limite visto.
 4. Fazer o login das contas **2** na VPS (tela noVNC) e das contas **3** no navegador embutido dos gerentes, conforme a seção 4.

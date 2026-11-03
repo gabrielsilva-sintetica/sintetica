@@ -15,6 +15,6 @@ Arquivos desta pasta (R3):
 
 - `contexto-da-empresa.md`: quem é a empresa, serviços que fazemos para ela, objetivos, marca, ponteiros
 - `contexto-do-projeto.md`: o que é, o que resolve, como fazemos, em que ponto está, decisões, ponteiros exatos
-- `indices/` (nasce quando o primeiro índice de fonte massiva voltar de um Worker)
+- `indices/conteudo-por-pagina.md`: índice do conteúdo do site gerado por Worker (03/11, teste do pacote)
 
 Conexões: Drive, subpasta 05 da pasta da empresa (quando o projeto tem pasta); espelho `continuity_docs` do painel (`a2a continuidade enviar`); ficha longa anterior em `contexto/projetos/sintetica-site.md` (quando existe). As conexões do projeto estão em `docs/ambiente/MAPA_DAS_CONEXOES.md`.

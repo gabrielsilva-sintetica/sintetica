@@ -80,7 +80,16 @@ Os 2 a 4 parágrafos de um pedido de imagem dizem: a peça e o uso (onde vai apa
 - **Repasse:** o que voltou segue para o Diretor ou Gerente só com o ponteiro exato do que ele precisa ler (método do leitor, processo/08).
 
 ## 7. Quanto o remetente gasta (medido)
-Teste real de 03/11/2026: ver `docs/memorias/2026-11-03--claude-code--dois-mds-base-e-pacote-do-worker.md` (tokens do que o remetente escreveu, do pacote completo e da fonte, medidos com a contagem de tokens da API).
+Teste real de 03/11/2026 (Oficina GPT da VPS, `agente: gpt`, `tipo: documento`, projeto `sintetica-site`, retorno `indice`, fonte `contexto/site/01_conteudo_por_pagina.md` anexada), tokens medidos com `count_tokens` da API da Anthropic:
+
+| O quê | Tokens |
+|---|---|
+| O que o remetente escreveu (3 parágrafos, `pedido.md`) | **245** |
+| Pacote que o Worker recebeu (2 MDs + parágrafos + formato), montado por código | 4.009 |
+| Fonte indexada (30 KB) | 13.863 |
+| Índice devolvido | 14.789 |
+
+O pedido foi à fila com `ref.projeto`; quem montou o pacote foi o executor da VPS (zero token de modelo). O Worker citou os "dois MDs de contexto" e cruzou os números do case São José Viagens do site com os do MD (776 contatos, R$ 2.734,70 → R$ 129.757,35), ou seja, os MDs chegaram e foram usados. Duração: 240 s, custo para a Sintetica: nenhum (assinatura do ChatGPT). **Achado honesto:** para uma fonte de 14 mil tokens o índice saiu do tamanho da fonte (cada linha traz classificação e relevância); o ganho de tokens do índice aparece em fontes massivas, onde ele é bem menor que o todo. Para fonte pequena, prefira `texto` com a pergunta exata. Resultado guardado em `contexto/projetos/sintetica-site/indices/conteudo-por-pagina.md`.
 
 ## 8. Nos rituais
 - **Abertura** (`04_RITUAL_DE_SESSAO.md` §2, v2 `02_SESSION_START.md` §3.1): ler os 2 MDs do projeto em que a sessão trabalha; se faltam, criar do modelo.
