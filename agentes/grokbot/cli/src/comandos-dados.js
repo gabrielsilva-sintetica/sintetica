@@ -110,7 +110,15 @@ async function colab(ctx, positional, flags) {
   if (objeto === 'job' && acao === 'upsert') {
     const base = await lerEntradaBase(flags, positional);
     const payload = montarColabJob(base ?? {}, flags, semHifen(positional));
-    return await escrever(ctx, 'upsert_colab_job', payload, (p) => ctx.client.upsertColabJob(p));
+    const r = await escrever(ctx, 'upsert_colab_job', payload, (p) => ctx.client.upsertColabJob(p));
+    // --registro <id>: liga a VM à tarefa em andamento (registro_tarefas.colab_job_id) para o Atlas não perdê-la na troca de contas
+    if (flags.registro !== undefined && !r.exit) {
+      if (flags.registro === true) throw new ErroDeUso('A opção --registro precisa do id do registro de tarefa.');
+      const ligado = await escrever(ctx, 'registro_tarefa_gravar', { id: String(flags.registro), colab_job_id: r.saida.id }, (p) => ctx.client.registroTarefaGravar(p));
+      if (ligado.exit) return ligado;
+      return { saida: { ...r.saida, registro: String(flags.registro), vinculo: 'colab_job_id' } };
+    }
+    return r;
   }
   if (objeto === 'job' && acao === 'listar') return { saida: await listar(flags, (p) => ctx.client.listColabJobs(p), montarListagem('colabjob', flags)) };
   throw new ErroDeUso('Uso: a2a colab job upsert <sessao> --estado running|succeeded|failed [--runtime gpu-t4] [--inicio <ISO>] [--fim <ISO>] [--cu 1.5] [--artefatos a,b] [--log docs/logs/x.md] [--projeto <slug>] [--packet PKT-...] [--pedido-por <agente>] | a2a colab job listar [--estado running,queued] [--sessao <s>] [--desde <ISO>] [--todos]');

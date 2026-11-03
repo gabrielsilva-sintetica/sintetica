@@ -130,6 +130,8 @@ Tudo conferido no banco; tarefas de teste ficaram `canceled` e notas apagadas.
 - **No chat:** cartão do Atlas como o do Distilla (`AtlasCard`), pelo evento `subagent` que o turno gerenciado emite em volta do `pedir_ao_atlas`. Conferido na tela publicada (VEGA gerenciado, "Pede ao Atlas: quantas tarefas abertas tem o painel-a2a?"): ao vivo "carregando o céu" com o pedido; no fim "entregue · 2 passos" (projetos, lista de tarefas) e "6 · 8 s · US$ 0,0033"; na conversa reaberta, o mesmo cartão pelo histórico; 1440, 768 e 375 px sem rolagem horizontal.
 - Testes: painel 779/779, agente 205/205, typecheck do painel e do pacote do Vega limpos (na VPS).
 
+- **Programas da VPS pelo Atlas** (a fila ganhou o agente `atlas` e o tipo `comando` no chat vega-edwin-producao): o mapa de ferramentas do pedido diz para usar `pedir_a_vps` (agente atlas, tipo comando) e, quando precisar da saída, ler pelo `psql` do terminal. Teste pelo MCP: "versão do ffmpeg da VPS" → pedido `9a6e99df…` (comando, 44 ms na VPS) → "ffmpeg version 6.1.1-3ubuntu5", US$0,013 em 27 s; em `llm_usage`, cinco linhas `atlas:chat` e uma `vps-comando` (`{atlas}`).
+
 ### Não testado ou não feito
 - Frota pelo Atlas (`pedir_ao_bot_central`, `falar_com_agente`): **não testado** (criaria um bot de tarefa de verdade).
 - `edwin_etapa`, Distilla, Drive e propostas pelo Atlas: não testados.
