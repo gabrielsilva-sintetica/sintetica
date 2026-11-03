@@ -1,21 +1,14 @@
 # Log do job `vid-abertos`
 
 - **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `e8910952-b4cf-4678-a06f-eccdb179ca14`  ·  **Duração:** 15 min 9 s  ·  **Batimentos:** 3
+- **Execução (run_id):** `e8910952-b4cf-4678-a06f-eccdb179ca14`  ·  **Duração:** 20 min 9 s  ·  **Batimentos:** 4
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
-- **Itens concluídos agora:** 0
-- **Último passo informado:** gerando hy-i2v-2s  ·  **Percentual:** 0
+- **Itens concluídos agora:** 1
+- **Último passo informado:** gerando hy-t2v-2s  ·  **Percentual:** 33
 
 ## Últimas linhas da saída
 ```text
-Loading checkpoint shards: 100%|██████████| 2/2 [01:01<00:00, 29.44s/it]
-Loading checkpoint shards: 100%|██████████| 2/2 [01:01<00:00, 30.54s/it]
-
-Loading pipeline components...:   0%|          | 0/10 [00:00<?, ?it/s]
-
-Loading weights:   0%|          | 0/338 [00:00<?, ?it/s][A
-
 Loading weights:  14%|█▍        | 49/338 [00:00<00:00, 472.14it/s][A
 
 Loading weights:  32%|███▏      | 108/338 [00:00<00:00, 536.64it/s][A
@@ -69,4 +62,11 @@ Loading pipeline components...: 100%|██████████| 10/10 [00:0
  92%|█████████▏| 11/12 [07:30<00:41, 41.76s/it]
 100%|██████████| 12/12 [08:12<00:00, 41.80s/it]
 100%|██████████| 12/12 [08:12<00:00, 41.06s/it]
+RESULTADO {"nome": "hy-i2v-2s", "modelo": "hunyuan15", "frames": 49, "fps": 24, "passos": 12, "dtype": "fp16", "tokens_prompt": null, "modo": "i2v", "carga_s": 78.0, "geracao_s": 1094.1, "difusao_s": 559.1, "decodificacao_s": 535.1, "vae_ladrilho": 128, "vae_tentativas": ["ladrilho 256: CUDA out of memory. Tried to allocate 10.34 GiB. GPU 0 has a total capacity of 14.56 GiB o"], "vram_torch_gib": 
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1076.21it/s]
+
 ```

@@ -66,3 +66,10 @@ Loading pipeline components...: 100%|██████████| 10/10 [00:0
  92%|█████████▏| 11/12 [07:30<00:41, 41.76s/it]
 100%|██████████| 12/12 [08:12<00:00, 41.80s/it]
 100%|██████████| 12/12 [08:12<00:00, 41.06s/it]
+RESULTADO {"nome": "hy-i2v-2s", "modelo": "hunyuan15", "frames": 49, "fps": 24, "passos": 12, "dtype": "fp16", "tokens_prompt": null, "modo": "i2v", "carga_s": 78.0, "geracao_s": 1094.1, "difusao_s": 559.1, "decodificacao_s": 535.1, "vae_ladrilho": 128, "vae_tentativas": ["ladrilho 256: CUDA out of memory. Tried to allocate 10.34 GiB. GPU 0 has a total capacity of 14.56 GiB o"], "vram_torch_gib": 
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/utils/_validators.py:206: UserWarning: The `local_dir_use_symlinks` argument is deprecated and ignored in `hf_hub_download`. Downloading to a local directory does not use symlinks anymore.
+  warnings.warn(
+
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s]
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 1076.21it/s]
+
