@@ -18,6 +18,32 @@ use crate::{erro::AppError, rotas::interno_colecoes::chamar, AppState};
 
 /// Intervalo do ciclo.
 const CICLO: Duration = Duration::from_secs(15 * 60);
+/// Entre dois ciclos acordados por mudança (erro ou execução nova) passa pelo menos isto.
+const MINIMO_ENTRE_CICLOS: Duration = Duration::from_secs(5 * 60);
+
+/// Acorda o agendador fora do relógio: erro registrado ou execução nova (decisão do Gabriel, 03/11: o Spider roda em todo
+/// processo, só enquanto há tarefa rodando, e volta quando há tarefa nova ou erro).
+static ACORDAR: tokio::sync::Notify = tokio::sync::Notify::const_new();
+
+pub fn acordar_spider() {
+    ACORDAR.notify_one();
+}
+
+/// Há tarefa rodando? Registro permanente em andamento, execução aberta ou pedido da fila da VPS rodando ou na fila.
+pub async fn ha_tarefa_rodando(pool: &sqlx::PgPool) -> bool {
+    sqlx::query_scalar::<_, bool>(
+        r#"
+        SELECT EXISTS (SELECT 1 FROM painel.registro_tarefas WHERE estado = 'em_andamento')
+            OR EXISTS (SELECT 1 FROM painel.runs WHERE ended_at IS NULL AND state <> 'finished'
+                         AND last_event_at > now() - interval '6 hours')
+            OR EXISTS (SELECT 1 FROM painel.vps_pedidos WHERE estado IN ('fila', 'rodando'))
+        "#,
+    )
+    .fetch_one(pool)
+    .await
+    // sem resposta do banco, é mais seguro rodar o ciclo do que ficar parado
+    .unwrap_or(true)
+}
 
 pub fn iniciar_agendador(state: AppState) {
     let desligado = std::env::var("PAINEL_SPIDER")
@@ -28,17 +54,29 @@ pub fn iniciar_agendador(state: AppState) {
         return;
     }
     tokio::spawn(async move {
-        // dá tempo de a API e o agente subirem; depois, um ciclo a cada 15 min
+        // dá tempo de a API e o agente subirem; depois, um ciclo a cada 15 min enquanto há tarefa rodando
         tokio::time::sleep(Duration::from_secs(120)).await;
         let mut relogio = tokio::time::interval(CICLO);
+        let mut ultimo = tokio::time::Instant::now() - MINIMO_ENTRE_CICLOS;
         loop {
-            relogio.tick().await;
+            let por_mudanca = tokio::select! {
+                _ = relogio.tick() => false,
+                _ = ACORDAR.notified() => true,
+            };
+            if por_mudanca && ultimo.elapsed() < MINIMO_ENTRE_CICLOS {
+                continue;
+            }
+            if !por_mudanca && !ha_tarefa_rodando(&state.pool).await {
+                tracing::debug!("Spider em repouso: nenhuma tarefa rodando");
+                continue;
+            }
+            ultimo = tokio::time::Instant::now();
             if let Err(e) = rodar_ciclo(&state).await {
                 tracing::warn!("ciclo do Spider: {e}");
             }
         }
     });
-    tracing::info!("agendador do Spider ligado (um ciclo a cada 15 min)");
+    tracing::info!("agendador do Spider ligado (15 min enquanto há tarefa rodando; acorda com erro ou execução nova)");
 }
 
 /// Um ciclo: SQL faz o trabalho; se houver caso para IA e o agente estiver configurado, abre a conversa. Devolve o resumo.
