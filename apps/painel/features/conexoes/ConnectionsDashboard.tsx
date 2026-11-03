@@ -408,7 +408,7 @@ export function ConnectionsDashboard() {
                 </div>
 
                 {/* Rodapé do Cartão com Ações */}
-                <div className="flex items-center justify-between pt-2 border-t border-zinc-800/80 gap-2">
+                <div className="flex flex-wrap items-center justify-between pt-2 border-t border-zinc-800/80 gap-2">
                   <Button
                     variant="ghost"
                     size="sm"
