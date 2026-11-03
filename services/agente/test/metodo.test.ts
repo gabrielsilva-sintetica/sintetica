@@ -30,3 +30,12 @@ test("as BASEs versionadas levam o aviso", () => {
     assert.ok(readFileSync(path.join(import.meta.dirname, "..", "base", f), "utf8").includes(AVISO_DO_METODO), f);
   }
 });
+
+test("as regras do Gabriel são iguais ao texto canônico e estão só no papel do manager", async () => {
+  const { REGRAS_DO_GABRIEL } = await import("../src/regras.ts");
+  const canonico = readFileSync(path.join(raiz, "docs/integracoes/regras-do-gabriel-para-o-vega.txt"), "utf8").replace(/\r\n/g, "\n").trimEnd();
+  assert.equal(REGRAS_DO_GABRIEL, canonico);
+  assert.ok(PAPEIS.manager.includes(REGRAS_DO_GABRIEL));
+  assert.ok(!PAPEIS.worker.includes(REGRAS_DO_GABRIEL) && !PAPEIS.scout.includes(REGRAS_DO_GABRIEL));
+  assert.ok(/ler_md_repositorio/.test(REGRAS_DO_GABRIEL) && /não testei/.test(REGRAS_DO_GABRIEL));
+});
