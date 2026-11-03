@@ -31,42 +31,15 @@ def prompt(i2v):
     return " ".join([B1_I2V if i2v else B1_T2V, B2, B3_I2V if i2v else B3_T2V, B4, B5, B6, B7, B8])
 
 
-def prompt_positivo(i2v):
-    """Ablação (03/11): sem o bloco AVOID. Modelos destilados rodam sem guia negativa; nomear 'stars' no texto positivo pode
-    chamar o que se quer evitar. O bloco 8 vira restrição POSITIVA dentro dos blocos 4 e 7."""
-    cena = "SCENE: only the foundry on an empty pure black background, nothing else in frame."
-    registro = "REGISTER: calm industrial heartbeat, last frame identical to the first, camera and structure completely still."
-    return " ".join([B1_I2V if i2v else B1_T2V, B2, B3_I2V if i2v else B3_T2V, cena, B5, B6, registro])
-
-
 T2V, I2V = prompt(False), prompt(True)
-T2V_POS, I2V_POS = prompt_positivo(False), prompt_positivo(True)
+# uma peça por modelo (pedido do Gabriel, 03/11: "gera um vídeo em cada um"). Hunyuan, LTX e Wan em imagem-para-vídeo com
+# a mesma imagem; o Mochi não tem imagem-para-vídeo, então roda em texto-para-vídeo.
 pecas = {
-    "hunyuan15": [
-        dict(nome="hy-i2v-2s", imagem=IMG, prompt=I2V, frames=49, fps=24, passos=12, seed=7, dtype="fp16"),
-        dict(nome="hy-t2v-2s", prompt=T2V, largura=848, altura=480, frames=49, fps=24, passos=50, seed=7, dtype="fp16"),
-        dict(nome="hy-i2v-5s", imagem=IMG, prompt=I2V, frames=121, fps=24, passos=12, seed=7, dtype="fp16"),
-    ],
-    "mochi": [
-        dict(nome="mochi-t2v-1s", prompt=T2V, largura=848, altura=480, frames=31, fps=30, passos=40, seed=7, dtype="fp16"),
-        dict(nome="mochi-t2v-2s", prompt=T2V, largura=848, altura=480, frames=61, fps=30, passos=40, seed=7, dtype="fp16"),
-    ],
-    "ltx25": [
-        dict(nome="ltx-t2v-2s", prompt=T2V, largura=832, altura=448, frames=49, fps=24, seed=7),
-        dict(nome="ltx-i2v-2s", imagem=IMG, prompt=I2V, largura=512, altura=512, frames=49, fps=24, seed=7),
-        dict(nome="ltx-t2v-5s-704", prompt=T2V, largura=1280, altura=704, frames=121, fps=24, seed=7),
-    ],
-    "wan22": [
-        dict(nome="wan-t2v-2s", prompt=T2V, lado=480, largura=832, frames=49, passos=25, seed=7, dtype="fp16"),
-        dict(nome="wan-i2v-2s", imagem=IMG, prompt=I2V, lado=512, frames=49, passos=25, ultimo=False, seed=7, dtype="fp16"),
-    ],
+    "hunyuan15": [dict(nome="hy-i2v-2s", imagem=IMG, prompt=I2V, frames=49, fps=24, passos=12, seed=7, dtype="fp16")],
+    "mochi": [dict(nome="mochi-t2v-1s", prompt=T2V, largura=848, altura=480, frames=31, fps=30, passos=40, seed=7, dtype="fp16")],
+    "ltx25": [dict(nome="ltx-i2v-2s", imagem=IMG, prompt=I2V, largura=512, altura=512, frames=49, fps=24, seed=7)],
+    "wan22": [dict(nome="wan-i2v-2s", imagem=IMG, prompt=I2V, lado=512, frames=49, passos=25, ultimo=False, seed=7, dtype="fp16")],
 }
-# ablação do AVOID: mesma peça, mesma semente, só o prompt muda (ver VIDEOS_ABERTOS.md)
-pecas_pos = {
-    "hunyuan15-pos": [dict(nome="hy-i2v-2s-pos", imagem=IMG, prompt=I2V_POS, frames=49, fps=24, passos=12, seed=7, dtype="fp16")],
-    "ltx25-pos": [dict(nome="ltx-t2v-2s-pos", prompt=T2V_POS, largura=832, altura=448, frames=49, fps=24, seed=7)],
-}
-pecas.update(pecas_pos)
 for m, lista in pecas.items():
     (AQUI / f"{m}.pecas.json").write_text(json.dumps(lista, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 print("palavras T2V:", len(T2V.split()), "I2V:", len(I2V.split()))
