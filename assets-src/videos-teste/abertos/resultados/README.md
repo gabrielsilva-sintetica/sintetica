@@ -9,12 +9,6 @@
 > 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
 <!-- /aviso-do-metodo -->
 
-Arquivos desta pasta (R3):
-
-- `comparacao.jpg`
-
-Conexões: nenhuma própria; as do projeto estão em `docs/ambiente/MAPA_DAS_CONEXOES.md`.
-
 Resultados da comparação de vídeos abertos no Colab (03/11/2026); contexto em `../README.md` e `agentes/colab/receitas/VIDEOS_ABERTOS.md`.
 
 Arquivos desta pasta (R3):
