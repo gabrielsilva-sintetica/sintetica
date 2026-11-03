@@ -49,7 +49,7 @@ function Cartao({ n, agora, marcando, onMarcar }: { n: Notificacao; agora: numbe
             <p className="text-xs uppercase tracking-wide text-zinc-400" style={{ margin: '0 0 6px' }}>
               O que falta fazer
             </p>
-            <ol className="text-sm text-zinc-200" style={{ margin: 0, paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '6px' }} data-testid="passos">
+            <ol className="text-sm text-zinc-200" style={{ margin: 0, paddingLeft: '22px', listStyle: 'decimal', display: 'flex', flexDirection: 'column', gap: '8px' }} data-testid="passos">
               {n.passos.map((p, i) => (
                 <li key={i} style={{ overflowWrap: 'anywhere' }}>
                   {p}
