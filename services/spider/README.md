@@ -7,9 +7,20 @@ O Spider é a aranha que interconecta a teia dos agentes. Esta é a **aplicaçã
 |---|---|---|
 | **Sondas** (60 s) | painel (Vercel), painel-api (Fly) e Supabase no ar? lento? Serviço que cai dispara a ronda na hora | código |
 | **Ronda** (5 min) | lê o dossiê de logs (`painel.spider_logs`), roda os analisadores, confere a máquina (memória, disco, carga) e as checagens de arquivo, **pede o log** de quem trabalha e não escreve, entrega avisos e alertas aos casos (`painel.spider_achar`) e grava o histórico (`saude_registrar`, origem `spider-vps`) | código |
-| **Revisão diária** (07:15, Brasília) | abre a conversa "Spider: revisão diária..." com o agente de API Claude, com o dossiê de 24 h, o custo e a saúde, e as seis perguntas de `prompts/revisao-diaria.md` | **IA** (uma conversa por dia) |
+| **Revisão diária** (07:15, Brasília) | o Spider gerenciado (turno da sessão do dia) lê o dossiê de 24 h, o custo e a saúde e responde as seis perguntas de `prompts/revisao-diaria.md`, conferindo pelo Atlas | **IA** (Spider gerenciado) |
 
 O conserto de **estado preso** (agente preso, rotina travada, execução parada) e a abertura da conversa de IA quando um caso **repete** são do ciclo da painel-api (`services/painel-api/src/spider.rs`, `painel.spider_ciclo`, a cada 15 min no Fly). A aplicação alimenta os mesmos casos: um achado dos logs que persiste vira conversa por lá, sem caminho duplicado.
+
+## Spider gerenciado, o tempo inteiro (03/11/2026)
+Ordem do Gabriel: "a ideia principal do Spider é ser um agente que roda o tempo inteiro, independente dos demais, e não subagente de algum outro; mas claro, ele conecta o tempo inteiro no Atlas". O código daqui segue fazendo o que é de código; a cabeça é o **Spider gerenciado** (Claude Platform, conta do Fernando, Claude Sonnet 5.5 esforço baixo, conselheiro Opus 5.5; skill `spider-vigia`, memória fixa só leitura; `agentes/camadas-piloto/README.md`). `src/gerenciado.mjs` abre **uma sessão por dia** (Brasília) com a memória e o cofre do Atlas e a acorda:
+
+| Quando | O quê |
+|---|---|
+| ronda dele (`SPIDER_GERENCIADO_MIN`, 240 min) | confere pelo Atlas contas, fila, custo, agentes parados e falhas; responde só o que mudou no dia |
+| achado novo (`SPIDER_GERENCIADO_ACHADO_MIN`, 15 min de espera para juntar) | aviso ou alerta da ronda de código que ele não viu em 24 h: investiga, diz a causa provável e manda o conserto à fila da VPS pelo Atlas |
+| revisão diária (`SPIDER_REVISAO_HORA`) | o mesmo pedido de sempre (`prompts/revisao-diaria.md`), agora como turno da sessão do dia |
+
+Um turno por vez. Cada turno vira execução em `painel.spider_execucoes` (tipo `gerenciado`) e linha em `llm_usage` (conta `vega`, purpose `spider-gerenciado:<motivo>`, migration `20261103030000`). Sessão de outro dia, sem orçamento (`SPIDER_GERENCIADO_TETO_CENTAVOS`, 300) ou encerrada: abre outra. `SPIDER_GERENCIADO=off` volta a revisão para a API de mensagens. Turno manual: `spider gerenciado [ronda|achado]`. Teste sem rede: `test/gerenciado.test.mjs`.
 
 ## Auditor constante e modo conserto (31/10/2026)
 Pedido do Gabriel: "o Spider deve funcionar constantemente na auditoria, consertando todos os processos, os prompts, melhorando tudo e corrigindo bugs". O que lê repositório roda como **Claude Code na VPS (assinatura, sem token de API)**; o que um script resolve é script.

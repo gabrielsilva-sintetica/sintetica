@@ -22,10 +22,10 @@ test('lerAgente: ids do estado; sem spider, ambiente ou cofre, nada', () => {
   assert.equal(lerAgente(sem), null);
 });
 
-test('config: ligado por padrão, ronda de 120 min, estado na cópia da main', () => {
+test('config: ligado por padrão, ronda de 240 min, estado na cópia da main', () => {
   const c = carregarConfig({ env: {}, home: '/nao-existe', ler: () => null });
   assert.equal(c.gerenciado, true);
-  assert.equal(c.gerenciadoMin, 120);
+  assert.equal(c.gerenciadoMin, 240);
   assert.match(c.gerenciadoEstado.replaceAll('\\', '/'), /\/srv\/sintetica\/sintetica\/agentes\/camadas-piloto\/estado\.json$/);
 });
 

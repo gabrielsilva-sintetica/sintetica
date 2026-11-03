@@ -212,10 +212,11 @@ Cada `### slug` abaixo é uma linha real da tabela; o teste confere. Campos: **O
 - **Se cair:** `gpt-tela`, `gpt-chrome`, `gpt-vnc` (noVNC 127.0.0.1:6080 por túnel SSH para relogar); seletores por `aria-label` em pt-BR.
 
 ### spider
-- **O que é:** auditor e capacidade 24 h na VPS (`/opt/spider`; `services/spider`): sondas 60 s, ronda 5 min, auditor 30 min, revisão diária 07:15 (API, conta nova), mapa `/spider`.
+- **O que é:** auditor e capacidade 24 h na VPS (`/opt/spider`; `services/spider`): sondas 60 s, ronda 5 min, auditor 30 min, mapa `/spider`. Desde 03/11 acorda o **Spider gerenciado** (Claude Platform, conta do Fernando, Sonnet 5.5 baixo, conselheiro Opus): ronda dele a cada 240 min, achado novo da ronda de código e revisão diária 07:15, numa sessão por dia; ele lê e conserta pelo Atlas (MCP). Não é subagente de ninguém.
 - **Falar:** `a2a spider casos|ciclo|rituais`; `services/spider/bin/spider.mjs`; checagens em `services/spider/checagens/`; `agentes/spider/TREINAMENTO.md`. Fly roda com `PAINEL_SPIDER=off`.
-- **Env:** `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `PAINEL_INTERNAL_KEY`, `PAINEL_API_URL`, `PAINEL_DATABASE_URL`, `ANTHROPIC_API_KEY_SPIDER`, `SPIDER_AUDITOR_MIN`.
-- **Se cair:** `systemctl --user restart spider`; casos abertos em `painel.spider_casos`.
+- **Env:** `A2A_SUPABASE_URL`, `A2A_SUPABASE_KEY`, `PAINEL_INTERNAL_KEY`, `PAINEL_API_URL`, `PAINEL_DATABASE_URL`, `ANTHROPIC_API_KEY_SPIDER` (a mesma chave da conta do Fernando), `SPIDER_AUDITOR_MIN`, `SPIDER_GERENCIADO`, `SPIDER_GERENCIADO_ESTADO`, `SPIDER_GERENCIADO_MIN`, `SPIDER_GERENCIADO_ACHADO_MIN`, `SPIDER_GERENCIADO_TURNO_S`, `SPIDER_GERENCIADO_TETO_CENTAVOS`.
+- **Checar:** `journalctl -u spider | grep "spider gerenciado"`; execuções em `painel.spider_execucoes` (tipo `gerenciado`), custo em `llm_usage` (conta `vega`, purpose `spider-gerenciado:*`); turno manual: `node /opt/spider/bin/spider.mjs gerenciado ronda`.
+- **Se cair:** `sudo systemctl restart spider` (serviço do sistema, não do usuário); casos abertos em `painel.spider_casos`.
 
 ### maquina-viva
 - **O que é:** ciclo de 20 min na VPS que cria as peças da galáxia (planetas, estações, terrenos) conforme aparecem projetos; usa a fila (Distilla) e a Oficina GPT. `services/maquina-viva/README.md`, `docs/integracoes/maquina-viva.md`.

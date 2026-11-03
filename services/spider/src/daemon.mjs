@@ -5,7 +5,7 @@
 //  - revisão diária (SPIDER_REVISAO_HORA, Brasília): o agente de API Claude lê o dossiê de 24 h e responde as seis perguntas;
 //  - auditor (SPIDER_AUDITOR_MIN, 30 min): prompts, BASE, custo e cache; abre UM conserto por ciclo (claude -p na VPS, branch spider/*);
 //  - caça a bugs (SPIDER_CACA_HORA, 04:30): testes e linters da frota; falha vira achado e, se tem conserto, proposta;
-//  - Spider gerenciado (SPIDER_GERENCIADO_MIN, 120 min, e achado novo): o agente da Claude Platform confere pelo Atlas (gerenciado.mjs).
+//  - Spider gerenciado (SPIDER_GERENCIADO_MIN, 240 min, e achado novo): o agente da Claude Platform confere pelo Atlas (gerenciado.mjs).
 // Encerra limpo com SIGTERM/SIGINT (systemd, Docker). O batimento fica em estado.json (`spider status`).
 import { carregarChecagens, sondarTudo } from './sondas.mjs';
 import { executarRonda } from './ronda.mjs';
