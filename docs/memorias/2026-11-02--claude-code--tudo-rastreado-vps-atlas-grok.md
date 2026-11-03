@@ -9,10 +9,13 @@
 - **VPS na frota.** A migration `20261102211000_painel_vps_no_painel.sql` cadastrou `vps-sintetica` (fabrica) e, como filhos, a painel-api, a Oficina GPT (e Chrome, tela, VNC), o diretor-vps, os 4 workers do Cursor, o Spider, o node_exporter e os 12 timers; o `claude-code-vps` (executor) e o `painel-agente` também. Cada linha tem `metadata.unidade`, `escopo`, `tipo` e `uso`. O Atlas ficou `diretor`, filho do `vega-gerenciado` (o chat atlas-mcp-edwin cadastrou o mesmo slug ao mesmo tempo; as duas migrations se somam).
 - **Batimento por código.** O timer `batimento-da-vps` (2 min, `scripts/vps/`) lê o systemd e chama `painel.vps_batimento`: serviço ativo = online, timer com a última execução boa = idle, falha = error. O Atlas fica pelo último uso dele, sem acordar a máquina. Na tela `/vms`, a família nova **VPS** (`metadata.via = vps`): antes a VPS caía em "Máquinas do Grok".
 
+- **Ler o pedido no laço nativo.** `ver_pedido_na_vps` (classe read, no fim do catálogo e fora do núcleo, então adiada: não muda a digital do cache, conferida `4593623386c7fd53`) lê o pedido da fila e, com `esperar_s`, espera o fim. Antes, ela só existia no MCP (camada 2) e o Atlas lia a saída pelo psql do terminal (achado do chat atlas-mcp-edwin). O Atlas tem no mapa de ferramentas (`src/atlas/pedido.ts`, do outro chat): programa da VPS = `pedir_a_vps` agente atlas, tipo comando.
+
 ## Testes reais
 | Teste | Observado |
 |---|---|
 | Atlas pelo MCP: `pedir_a_vps` agente atlas, tipo comando, `hostname; ffmpeg -version; rclone version; docker ps` | pedido `401100b8` feito em 168 ms na VPS (`srv2113244`, ffmpeg 6.1.1, rclone 1.60.1, contêineres); `llm_usage`: `vps-comando · bash · assinatura · {atlas}`; Atlas `atlas:chat` US$ 0,0106 |
+| Atlas pelo MCP: `uptime -p; df -h /` pela fila e leitura com `ver_pedido_na_vps` (esperar_s 30) | pedido `bd743117` feito em 9 ms; saída certa (`up 3 days…`, `/dev/sda1 387G 174G 213G 45%`); 2 passos. Custo US$ 0,0725: a 1ª chamada gravou o cache da BASE do Atlas (65,7 mil tokens, US$ 0,0705) porque o deploy tinha acabado de esfriá-lo; as seguintes leram do cache (US$ 0,0011 e US$ 0,0009) |
 | Migrations no banco real dentro de uma transação com ROLLBACK e, depois, aplicadas | fila, uso por motor, batimento, camadas e pais conferidos |
 | Batimento em produção | 26 unidades: serviços online, timers idle com a hora da última execução, Atlas idle |
 | Suítes | executor 23/23, agente 204/204, painel 779/779, `next build` verde (duas falhas intermitentes do `next/font` na VPS; a main sem a mudança e a mudança passaram em seguida) |
