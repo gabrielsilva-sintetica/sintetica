@@ -32,13 +32,13 @@
 // O bot é sempre o A2A_AGENT_SLUG deste terminal (cada Grok Bot tem o seu). Escrita com o Supabase fora do ar vai
 // para a fila local (a2a fila reenviar).
 
-import { workerLink, workerAbrir, workerListar } from './comandos-worker-link.js';
+import { workerLink, workerAbrir, workerListar, andamento } from './comandos-worker-link.js';
 import { executarCursor, executarRepo } from './comandos-cursor.js';
 import fs from 'node:fs';
 import { ErroDeUso } from './dados.js';
 import { escrever, lerEntradaBase } from './comandos-dados.js';
 
-export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'radio', 'manual', 'acesso', 'despachar', 'lotacao', 'spider', 'orientacao', 'repo', 'cursor']);
+export const COMANDOS_DA_FROTA = new Set(['bot', 'frota', 'responder', 'conversa', 'falar', 'aviso', 'avisos', 'metricas', 'tempo', 'worker', 'andamento', 'radio', 'manual', 'acesso', 'despachar', 'lotacao', 'spider', 'orientacao', 'repo', 'cursor']);
 
 const texto = (flags, nome) => {
   const v = flags[nome];
@@ -253,6 +253,8 @@ export async function executarFrota(comando, positional, flags, ctx) {
       return await executarCursor(ctx, positional, flags);
     case 'metricas':
       return await metricas(ctx, flags);
+    case 'andamento':
+      return await andamento(ctx, positional, flags, escrever);
     case 'worker':
       return await worker(ctx, positional, flags);
     case 'radio':

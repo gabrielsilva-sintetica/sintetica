@@ -14,6 +14,8 @@ import type { Dependencias } from "../loop.ts";
 import type { Conhecimento } from "../distilla/base.ts";
 import { atenderMcp } from "./mcp.ts";
 import { abrirConversaPeloSupabase } from "./rodar.ts";
+import { bancoPeloSupabase } from "./banco.ts";
+import { atenderRotinas, iniciarRotinas, type OpcoesDasRotinas } from "./rotinas.ts";
 
 const config = carregarConfig();
 const log = criarLogger(config.logLevel);
@@ -46,12 +48,29 @@ const dep: Dependencias = {
 };
 const abrir = abrirConversaPeloSupabase(config.supabaseUrl, config.supabaseKey);
 
+// Rotinas em código (troca de contas e registro de tarefas, contrato 03/11): lê MDs e grava pedidos pela porta interna e pelo Supabase.
+const painelRotinas = dep.painelPara("atlas-rotinas");
+const rotinas: OpcoesDasRotinas = {
+  banco: bancoPeloSupabase(config.supabaseUrl, config.supabaseKey),
+  lerMd: async (caminho) => {
+    const r = (await painelRotinas.ler("repo-md", { path: caminho }).catch(() => null)) as { content?: string; text?: string; body?: string } | null;
+    return r?.content ?? r?.text ?? r?.body ?? null;
+  },
+  pedirVps: async (p) => (await painelRotinas.escrever("vps/pedir", { agente: "atlas", titulo: p.titulo, prompt: p.prompt, repo: "sintetica", ref: { tipo: "codigo", frente: p.frente } }, `atlas-troca:${p.frente}:${Date.now()}`)) as { id: string },
+  log,
+};
+iniciarRotinas(rotinas);
+
 const porta = Number(process.env["PORT"] ?? 8080);
 const servidor = http.createServer((req, res) => {
   const url = new URL(req.url ?? "/", "http://atlas");
   if (url.pathname === "/healthz") {
     res.writeHead(200, { "Content-Type": "application/json" });
     return void res.end(JSON.stringify({ ok: true, servico: "atlas", modelo: "claude-haiku-5-5", esforco: "high" }));
+  }
+  if (url.pathname.startsWith("/rotinas/")) {
+    atenderRotinas({ ...rotinas, token }, req, res).catch(() => res.end());
+    return;
   }
   if (url.pathname === "/mcp") {
     atenderMcp({ dep, abrir, token, log }, req, res).catch((e: unknown) => {
