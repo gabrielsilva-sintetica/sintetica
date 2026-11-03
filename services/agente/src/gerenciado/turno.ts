@@ -175,6 +175,7 @@ export async function rodarTurnoGerenciado(
       const s = await g.cliente.beta.sessions.create({
         agent: { type: "agent", id: agente.agentId, ...(agente.versao ? { version: agente.versao } : {}) },
         environment_id: agente.environmentId,
+        ...(agente.vaultIds.length ? { vault_ids: agente.vaultIds } : {}),
         title: `Painel: ${umaLinha(p.texto, 60)}`,
         metadata: { painel_thread: p.threadId, origem: "painel" },
         budget: { type: "limit", max_list_cost: { amount: String(tetoCentavos), currency: "USD" } },
@@ -222,6 +223,9 @@ export async function rodarTurnoGerenciado(
     jaEscreveu = true;
   };
   const abertas = new Map<string, string>(); // tool_use_id -> nome
+  const fios = new Map<string, string>(); // session_thread_id de outro agente (time, conselheiro) -> tool_use_id
+  const fiosAtivos = new Set<string>();
+  let fioPrincipal: string | undefined;
   try {
     const stream = await g.cliente.beta.sessions.events.stream(sessionId, { event_deltas: ["agent.message"] }, { signal: ac.signal });
     await g.cliente.beta.sessions.events.send(sessionId, {
@@ -320,14 +324,59 @@ export async function rodarTurnoGerenciado(
           const id = String(ev["tool_use_id"] ?? ev["mcp_tool_use_id"] ?? "");
           const nome = abertas.get(id) ?? "ferramenta";
           abertas.delete(id);
-          emit({ event: "tool_result", data: { tool_use_id: id, name: nome, ok: ev["is_error"] !== true, summary: ev["is_error"] === true ? "erro" : "ok" } });
+          let resumo = ev["is_error"] === true ? "erro" : "ok";
+          // o Atlas MCP devolve o custo dele no resultado (ele não grava no banco): entra como linha do Atlas
+          if (ev.type === "agent.mcp_tool_result") {
+            try {
+              const saida = JSON.parse(textoDoConteudo(ev["content"])) as { status?: string; atlas?: { custo_usd?: number; segundos?: number; passos?: { ferramenta?: string }[] } };
+              const custo = saida.atlas?.custo_usd;
+              if (typeof custo === "number" && custo > 0) {
+                await registrar({
+                  model: MODELO_DO_ATLAS,
+                  uso: { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+                  custo,
+                  requestId: `${sessionId}:atlas:${id}`,
+                  purpose: "atlas",
+                  layer: "worker",
+                  ferramentas: (saida.atlas?.passos ?? []).flatMap((x) => (x.ferramenta ? [x.ferramenta] : [])),
+                });
+                sessao.registradoUsd += custo;
+              }
+              if (saida.status) resumo = `Atlas: ${saida.status} · ${(saida.atlas?.passos ?? []).map((x) => x.ferramenta).join(", ") || "sem ferramenta"}${saida.atlas?.segundos ? ` · ${Math.round(saida.atlas.segundos)}s` : ""}`;
+            } catch {
+              /* resultado que não é JSON do Atlas: fica só ok/erro */
+            }
+          }
+          emit({ event: "tool_result", data: { tool_use_id: id, name: nome, ok: ev["is_error"] !== true, summary: resumo } });
           break;
         }
         case "session.thread_created": {
-          if (String(ev["agent_name"] ?? ev["name"] ?? "").includes("advisor") || String(ev["thread_name"] ?? "").includes("advisor")) {
-            const id = ev.id ?? "conselheiro";
-            abertas.set(id, "conselheiro_opus");
-            emit({ event: "tool_call", data: { tool_use_id: id, name: "conselheiro_opus", class: "read", summary: "VEGA consultou o conselheiro (Opus 5.5)" } });
+          // conselheiro Opus (fio `anthropic.advisor`) ou outro agente do time (o Edwin no time do VEGA)
+          const quem = String(ev["agent_name"] ?? ev["thread_name"] ?? ev["name"] ?? "");
+          const conselheiro = quem.includes("advisor") || String(ev["thread_name"] ?? "").includes("advisor");
+          const id = ev.id ?? `fio-${fios.size}`;
+          const nome = conselheiro ? "conselheiro_opus" : `agente_${quem.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "do_time"}`;
+          abertas.set(id, nome);
+          if (typeof ev["session_thread_id"] === "string") fios.set(ev["session_thread_id"], id);
+          voltas++;
+          emit({ event: "tool_call", data: { tool_use_id: id, name: nome, class: "read", summary: conselheiro ? `${agente.nome} consultou o conselheiro (Opus 5.5)` : `${agente.nome} chamou ${quem || "um agente do time"}` } });
+          break;
+        }
+        case "session.thread_status_running": {
+          const fio = String(ev["session_thread_id"] ?? "");
+          if (!fioPrincipal) fioPrincipal = fio;
+          else if (fio && fio !== fioPrincipal) fiosAtivos.add(fio);
+          break;
+        }
+        case "session.thread_status_idle":
+        case "session.thread_status_terminated": {
+          const fio = String(ev["session_thread_id"] ?? "");
+          fiosAtivos.delete(fio);
+          const id = fios.get(fio);
+          if (id && abertas.has(id)) {
+            const nome = abertas.get(id) ?? "agente";
+            abertas.delete(id);
+            emit({ event: "tool_result", data: { tool_use_id: id, name: nome, ok: ev.type !== "session.thread_status_terminated", summary: "terminou" } });
           }
           break;
         }
@@ -373,6 +422,8 @@ export async function rodarTurnoGerenciado(
       if (ev.type === "session.status_idle") {
         const tipo = (ev["stop_reason"] as { type?: string } | undefined)?.type;
         if (tipo === "requires_action") continue;
+        // outro agente do time ainda trabalhando: a sessão volta a rodar quando ele responder
+        if (tipo === "end_turn" && fiosAtivos.size > 0) continue;
         if (tipo === "budget_reached") {
           motivo = "cost_ceiling";
           emit({ event: "error", data: { code: "cost_ceiling", message: `A sessão do ${agente.nome} atingiu o teto dela (orçamento da Claude Platform).` } });

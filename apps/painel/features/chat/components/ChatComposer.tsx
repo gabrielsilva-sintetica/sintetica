@@ -48,8 +48,8 @@ const OPCOES_DE_ESFORCO = (Object.keys(NOME_DO_ESFORCO) as Esforco[]).map((valor
   ...(DETALHE_DO_ESFORCO[valor] ? { detalhe: DETALHE_DO_ESFORCO[valor] } : {}),
 }));
 
-// O Edwin gerenciado entra aqui quando o piloto tiver o agente na Claude Platform (o agente avisa se ainda não está).
-export const OPCOES_DE_AGENTE = (['vega', 'vega-gerenciado'] as AgenteDoChat[]).map((valor) => ({
+// Os dois gerenciados (VEGA e Edwin) rodam na Claude Platform; o agente do painel avisa se um deles não estiver pronto.
+export const OPCOES_DE_AGENTE = (['vega', 'vega-gerenciado', 'edwin-gerenciado'] as AgenteDoChat[]).map((valor) => ({
   valor,
   rotulo: NOME_DO_AGENTE[valor],
   detalhe: DETALHE_DO_AGENTE[valor],

@@ -2,6 +2,9 @@
 // que a sonda real de 02/11 mostrou (event_start/event_delta, agent.message, span.model_request_end, session.usage,
 // session.status_idle), Atlas falso pela porta do Claude e painel falso que grava o uso.
 import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, it } from "node:test";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { SseEvent } from "../src/events.ts";
@@ -145,6 +148,36 @@ describe("VEGA gerenciado no chat", () => {
     assert.equal((ev.find((e) => e.event === "done")?.data as { stop_reason: string }).stop_reason, "cost_ceiling");
     await rodarTurnoGerenciado(deps(f.cliente), p.painel, criarLogger("error"), pedido("t5", { gastoUsd: 19.7, tetoUsd: 20 }), () => undefined);
     assert.deepEqual(f.criadas[0]?.["budget"], { type: "limit", max_list_cost: { amount: "30", currency: "USD" } });
+  });
+
+  it("com o Atlas como MCP: ambiente do MCP, cofre na sessão, Edwin pelo id do estado e custo do Atlas gravado", async () => {
+    const pasta = mkdtempSync(path.join(os.tmpdir(), "gerenciados-"));
+    const arquivo = path.join(pasta, "estado.json");
+    writeFileSync(arquivo, JSON.stringify({ ambiente: "env_velho", ambiente_mcp: "env_mcp", cofre_atlas: "vlt_1", agente: "agent_v", versao: 4, edwin: "agent_e", edwin_versao: 1, memoria_edwin: "mem_e" }));
+    const agentes = carregarAgentesGerenciados(arquivo);
+    const edwin = agentes.get("edwin-gerenciado")!;
+    assert.equal(edwin.agentId, "agent_e");
+    assert.equal(edwin.memoryStoreId, "mem_e");
+    assert.equal(agentes.get("vega-gerenciado")?.environmentId, "env_mcp");
+    const f = clienteFalso((evs) =>
+      evs[0]?.["type"] === "user.message"
+        ? [
+            { type: "session.thread_status_running", session_thread_id: "sthr_principal" },
+            { type: "agent.mcp_tool_use", id: "mt1", name: "pedir_ao_atlas", input: { pedido: "criar tarefa" } },
+            { type: "agent.mcp_tool_result", mcp_tool_use_id: "mt1", content: [{ type: "text", text: JSON.stringify({ status: "feito", atlas: { custo_usd: 0.0007, segundos: 3, passos: [{ ferramenta: "organize" }] } }) }] },
+            { type: "agent.message", id: "m9", content: [{ type: "text", text: "Feito." }] },
+            ...fimDoTurno(),
+          ]
+        : [],
+    );
+    const p = painelFalso();
+    const ev: SseEvent[] = [];
+    await rodarTurnoGerenciado({ ...deps(f.cliente), agentes }, p.painel, criarLogger("error"), { ...pedido("t7"), agente: edwin }, (e) => ev.push(e));
+    assert.equal(f.criadas[0]?.["environment_id"], "env_mcp");
+    assert.deepEqual(f.criadas[0]?.["vault_ids"], ["vlt_1"]);
+    assert.deepEqual(f.criadas[0]?.["agent"], { type: "agent", id: "agent_e", version: 1 });
+    assert.ok(p.usos.some((u) => u.purpose === "atlas" && u.cost_usd === 0.0007));
+    assert.match(JSON.stringify(ev.find((e) => e.event === "tool_result")?.data), /Atlas: feito/);
   });
 
   it("orçamento atingido na Platform vira cost_ceiling", async () => {

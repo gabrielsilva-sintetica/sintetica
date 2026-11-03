@@ -39,8 +39,8 @@ export const NOME_DO_AGENTE: Record<AgenteDoChat, string> = {
 
 export const DETALHE_DO_AGENTE: Record<AgenteDoChat, string> = {
   vega: 'o de sempre, com todas as ferramentas',
-  'vega-gerenciado': 'Claude Platform, teste barato; lê pelo Atlas',
-  'edwin-gerenciado': 'Claude Platform, teste do Edwin',
+  'vega-gerenciado': 'Claude Platform, teste barato; executa pelo Atlas',
+  'edwin-gerenciado': 'Claude Platform: gravações, CRM e tarefas pelo Atlas',
 };
 
 export const OPCOES_PADRAO: OpcoesDoVega = { web: false, codigo: false, esforco: 'auto', agente: 'vega' };

@@ -1,7 +1,7 @@
 // Agentes gerenciados da Claude Platform (conta do Fernando, `ANTHROPIC_API_KEY_VEGA`) que o chat do painel pode usar no
 // lugar do Vega de sempre (ordem do Gabriel, 02/11: "VEGA e Edwin como os agentes em produção no painel, para testar em
 // execuções MUITO simples e baratas, mas reais"). Os ids moram em `agentes/camadas-piloto/estado.json` (o chat do piloto
-// atualiza); sem o arquivo (Fly), valem os do VEGA abaixo. Ids não são segredo.
+// atualiza); sem o arquivo (Fly), valem os do VEGA v3 abaixo (ferramenta customizada, sem MCP). Ids não são segredo.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -15,6 +15,8 @@ export interface AgenteGerenciado {
   /** Sem versão, a sessão usa a última do agente. */
   versao?: number | undefined;
   environmentId: string;
+  /** Cofres da sessão (credencial do Atlas MCP), quando o agente usa o MCP. */
+  vaultIds: string[];
   memoryStoreId?: string | undefined;
   /** Modelo principal do agente (para o custo por chamada; o conselheiro Opus entra pela conciliação da sessão). */
   modelo: string;
@@ -56,7 +58,11 @@ const numero = (e: Estado, ...chaves: string[]): number | undefined => {
 /** Lê os agentes gerenciados disponíveis. O Edwin só entra quando o estado do piloto tem o id dele. */
 export function carregarAgentesGerenciados(arquivo = process.env["AGENTE_GERENCIADOS_ESTADO"]): Map<AgenteGerenciado["chave"], AgenteGerenciado> {
   const e = lerEstado(arquivo);
-  const ambiente = texto(e, "ambiente") ?? PADRAO.ambiente;
+  // Com o Atlas como MCP (VEGA v4+, Edwin), a sessão roda no ambiente que libera o MCP e leva o cofre da credencial.
+  const ambienteMcp = texto(e, "ambiente_mcp");
+  const ambiente = ambienteMcp ?? texto(e, "ambiente") ?? PADRAO.ambiente;
+  const cofre = texto(e, "cofre_atlas");
+  const vaultIds = ambienteMcp && cofre ? [cofre] : [];
   const mapa = new Map<AgenteGerenciado["chave"], AgenteGerenciado>();
   mapa.set("vega-gerenciado", {
     chave: "vega-gerenciado",
@@ -64,6 +70,7 @@ export function carregarAgentesGerenciados(arquivo = process.env["AGENTE_GERENCI
     agentId: texto(e, "agente") ?? PADRAO.agente,
     versao: numero(e, "versao"),
     environmentId: ambiente,
+    vaultIds,
     memoryStoreId: texto(e, "memoria") ?? PADRAO.memoria,
     modelo: "claude-haiku-5-5",
   });
@@ -75,6 +82,7 @@ export function carregarAgentesGerenciados(arquivo = process.env["AGENTE_GERENCI
       agentId: edwin,
       versao: numero(e, "edwin_versao", "versao_edwin"),
       environmentId: texto(e, "edwin_ambiente", "ambiente_edwin") ?? ambiente,
+      vaultIds,
       memoryStoreId: texto(e, "edwin_memoria", "memoria_edwin", "memoria"),
       modelo: "claude-haiku-5-5",
     });
