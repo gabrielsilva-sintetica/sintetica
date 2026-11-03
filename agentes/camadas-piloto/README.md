@@ -152,15 +152,15 @@ Tudo conferido no banco; tarefas de teste ficaram `canceled` e notas apagadas.
 ### O que foi criado (ids em `estado.json`, script `setup-spider.mjs`)
 | Peça | O que é |
 |---|---|
-| Agente `Spider` (`agent_01LtDMmvSrJtzmg1h8JRvCmQ`) | Claude Sonnet 5.5 esforço baixo; versão 1 com conselheiro Opus 5.5 (Spider sozinho: chat e revisão); versão 2 sem conselheiro (no time do VEGA) |
+| Agente `Spider` (`agent_01LtDMmvSrJtzmg1h8JRvCmQ`) | Claude Sonnet 5.5 esforço baixo, conselheiro Opus 5.5; versão 3 (03/11): roda sozinho, o tempo inteiro, e não é subagente de ninguém (as versões 1 e 2 foram do primeiro desenho, com uma versão no time do VEGA) |
 | Skill `spider-vigia` | curta: ordem de custo, o que olhar (contas, fila, custo, agentes parados, falhas, regras, conexões) com a tabela exata de cada um, como entregar; ao lado, `TREINAMENTO.md` do Spider e `MAPA_DAS_CONEXOES.md` para ler só a seção do achado |
 | Skills reaproveitadas | `metodo-do-gabriel` e `contrato-camada-1` |
 | Memória `spider-memoria-fixa` (só leitura) | quem é quem, onde roda cada peça, contas (só rótulos), modelos e custo, decisões |
-| VEGA versão 6 | o Spider entra no time ao lado do Edwin; o system ganhou a linha de quando mandar ao Spider |
+| VEGA versão 8 | time só com Edwin e Distilla; o Spider saiu do time (ordem do Gabriel: o Spider roda sozinho). A linha do system manda pedir ao Atlas os casos e as execuções do Spider |
 | Atlas | `origem` do `pedir_ao_atlas` aceita `spider` (publicado no Fly em 03/11; a conversa sai "Pedido da camada 2 (Spider gerenciado)") |
 | Painel | seletor "Quem responde" com o Spider gerenciado (`spider-gerenciado`), custo em `llm_usage` (conta `vega`, purpose `spider-gerenciado`, preço do Sonnet); `painel.agents` slug `spider-gerenciado`, camada `diretor`, pai `vega-gerenciado` (migration `20261103010000`, aplicada e conferida) |
 
-Fato da plataforma (03/11): agente com conselheiro conta como "tem os próprios subagentes" e não entra no time de outro (400 "maximum depth is 1"). Por isso a versão do time não tem conselheiro: no time, o Opus é o do VEGA. `setup-spider.mjs --atualizar` gera as duas versões de novo e atualiza o time.
+Fato da plataforma (03/11): agente com conselheiro conta como "tem os próprios subagentes" e não entra no time de outro (400 "maximum depth is 1"). Isso deixou de importar: o Spider não é de time nenhum.
 
 ### Testes reais (03/11/2026, `testar-spider.mjs`, conta do Fernando)
 | Teste | Resultado observado | Plataforma (`list_cost`) | Atlas (`llm_usage`) |
@@ -180,16 +180,31 @@ Para comparar: a revisão diária do Spider da VPS custa ≈ US$0,05 a 0,15 por 
 
 No teste C a conversa aberta na tela era a do Atlas do S4 (a última da lista), então as linhas do Spider ficaram nessa conversa; o custo e a conta estão certos. No mapa do Spider: `painel.spider_teia` devolve `spider-gerenciado` (conferido no dado; a tela não foi olhada).
 
-### O Spider da VPS continua
-`/opt/spider` (systemd `spider`) segue com as sondas, a ronda, o auditor, a caça a bugs, os consertos e a revisão diária. Nada foi desligado.
+### Spider sozinho, o tempo inteiro (03/11/2026, à noite)
+Ordem do Gabriel: "a ideia principal do Spider é ser um agente que roda o tempo inteiro, independente dos demais, e não subagente de algum outro; mas claro, ele conecta o tempo inteiro no Atlas".
+- **Quem acorda:** o `/opt/spider` da VPS (`services/spider/src/gerenciado.mjs`), numa sessão por dia (Brasília), com a memória fixa e o cofre do Atlas: a ronda dele a cada 240 min (`SPIDER_GERENCIADO_MIN`), o achado novo da ronda de código (aviso ou alerta que ele não viu em 24 h, juntados por 15 min) e a revisão diária das 07:15, que deixou de ir à API de mensagens. Um turno por vez.
+- **Atlas acordado antes:** no Fly o Atlas dorme sem uso (decisão do Gabriel); o daemon bate no `/healthz` antes de cada turno. Sem isso, a primeira ronda do daemon pegou a máquina subindo e parando e levou 502 nos dois pedidos (o Spider respondeu "não testei", como deve).
+- **Registro:** cada turno em `painel.spider_execucoes` (tipo `gerenciado`) e em `llm_usage` (conta `vega`, purpose `spider-gerenciado:<motivo>`; migration `20261103030000`).
+- **Turno manual:** `node /opt/spider/bin/spider.mjs gerenciado [ronda|achado]`.
 
-### Revisão diária como implantação agendada (não ligada)
-Recomendação: quando o Spider gerenciado estiver provado, a revisão diária (07:15, Brasília) pode virar uma implantação agendada da plataforma com o Spider versão 1 (com conselheiro), a mesma memória e o cofre do Atlas, e o `revisao-diaria.md` como mensagem. As rondas por código (sondas, ronda, auditor, caça) ficam no `/opt/spider`, porque não usam modelo. Não foi ligado: falta combinar com o Gabriel.
+| Turno real (03/11) | O que ele achou | Spider | Atlas |
+|---|---|---|---|
+| ronda (manual) | grok-1 em limite até 05/11 00:00, conexão colab degradada, sete conversas frias depois dos deploys em rajada, fila da VPS sem pedido parado (35 feitos em 6 h); horários em Brasília | US$0,061 | US$0,026 (3 pedidos) |
+| ronda (daemon, Atlas dormindo) | 502 nos dois pedidos; disse que não testou nada | US$0,030 | 0 |
+| achado (manual, Atlas acordado antes) | 99 comandos pendentes nos bots do grupo da grok-1 (o último log deles é de 01/11), os bots `-b` andando | US$0,070 | US$0,018 (1 pedido) |
+
+Custo esperado: ≈ US$0,05 a 0,09 por turno; 6 rondas por dia mais os achados novos e a revisão ≈ US$0,5 a 1 por dia na conta do Fernando.
+
+### Erros achados nesta rodada e corrigidos
+- **Pedidos de log a bots parados:** o Spider de código pedia log, a cada ronda, aos bots do grupo da grok-1 (sem crédito, fora do ar desde a troca para a grok-2), e os pedidos se acumulavam na fila deles. Agora a ronda lê o grupo ativo (`painel.conta_ativa_ler`) e o achado de bot do grupo inativo vira informação, sem pedido e sem caso. Os 9 pedidos de log do Spider presos nesses bots foram marcados `failed` com o motivo.
+- **Custo do Atlas contado duas vezes:** duas linhas `atlas` sem tokens (US$0,079 e US$0,126, de 01:16 e 01:23 UTC de 03/11, do painel-agente antigo) repetiam o custo já gravado nas conversas do Atlas. Ficaram com custo 0 e purpose `atlas:resumo-duplicado`; o código atual já não grava essa linha.
+- **Histórico de migrations:** duas migrations com o mesmo número 20261101050000 (`llm_usage_conta` e `conta_claude_max_4`); a `llm_usage_conta` e a `conexoes_cursor` estavam aplicadas mas fora do histórico remoto, e o `db push` pedia `--include-all`. A `llm_usage_conta` virou `20261101050050` e as duas entraram no histórico; o `db push --dry-run` diz "Remote database is up to date".
+- **Mapa das conexões:** o Spider é serviço do sistema; o "Se cair" dizia `systemctl --user restart spider`.
 
 ### Não testado
-- Conserto de verdade pela fila (agente spider, tipo plano ou código): não pedido nos testes, para não abrir branch.
-- Conselheiro Opus do Spider: não foi chamado em nenhum teste (as perguntas não pediam).
-- Implantação agendada e webhooks: não criados.
+- Conserto de verdade pela fila (agente spider, tipo plano ou código).
+- Conselheiro Opus do Spider: não foi chamado em nenhum turno (nenhum pediu).
+- A revisão diária pelo Spider gerenciado: o código e o teste sem rede estão prontos; a primeira de verdade é a das 07:15 de 03/11.
 
 ## Distilla gerenciada (03/11/2026) — ordem do Gabriel
 "recriar a Distilla como agente gerenciado nos mesmos moldes exatos de nuances" do VEGA e do Edwin, nesta conta, "PRECISA ESTAR TUDO CONECTADO SE NÃO, NÃO ADIANTA". A Distilla de sempre (`invocar_distilla` do Vega, fila da VPS) continua funcionando.
