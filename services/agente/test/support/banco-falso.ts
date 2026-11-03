@@ -76,9 +76,12 @@ export function criarBancoFalso(inicial: Record<string, Linha[]> = {}, agora: ()
         case "acesso_rotulos":
           return ok(t("acessos").filter((a) => !p["prefixo"] || String(a["rotulo"]).startsWith(String(p["prefixo"]))).map((a) => ({ rotulo: a["rotulo"], servico: a["servico"], atualizado_em: a["atualizado_em"] })));
         case "set_account_state": {
-          const c = t("ai_accounts").find((a) => a["label"] === p["p_label"]);
+          // como no PostgREST real: argumentos nomeados no corpo, sem o envelope { p }
+          const args = (corpo ?? {}) as Linha;
+          if (args["p"]) throw new Error("Could not find the function painel.set_account_state(p) in the schema cache");
+          const c = t("ai_accounts").find((a) => a["label"] === args["p_label"]);
           if (!c) throw new Error("conta_nao_encontrada");
-          c["state"] = p["p_state"];
+          c["state"] = args["p_state"];
           return ok(null);
         }
         case "notificacao_criar": {

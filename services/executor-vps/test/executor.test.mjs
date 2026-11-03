@@ -382,3 +382,15 @@ test('rodarLaco: cada pedido reivindicado acorda o Atlas (GET /healthz), sem blo
   await rodarLaco(cfg({ atlasUrl: 'http://127.0.0.1:9' }), api2, { uma: true });
   assert.equal(api2.feitos.length, 1);
 });
+
+test('pacote do Worker (processo/11): com ref.projeto o prompt leva os 2 MDs base, o aviso fica uma vez só e sem ref nada muda', async () => {
+  const { comContextoDoPedido, textoDoAviso } = await import('../src/aviso.mjs');
+  const aviso = textoDoAviso();
+  const pedido = { agente: 'distilla', titulo: 'x', prompt: `${aviso}\n\n---\n\nLeia a página de preços e liste os planos.`, ref: { projeto: 'painel-a2a', retorno: 'texto' } };
+  const base = comContextoDoPedido(pedido.prompt, pedido.ref);
+  assert.match(base, /PACOTE DE PEDIDO AO WORKER/);
+  assert.match(base, /Leia a página de preços/);
+  assert.equal(base.includes(aviso), false);
+  assert.equal(promptDoAgente(pedido).split('MÉTODO DO GABRIEL').length, 2);
+  assert.equal(comContextoDoPedido('só isto', {}), 'só isto');
+});

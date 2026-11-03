@@ -6,7 +6,7 @@ import { z } from "zod";
 import { comAviso } from "../metodo.ts";
 import type { ToolDef, ToolOutput } from "./tipos.ts";
 
-export type AgenteDaVps = "edwin" | "distilla" | "spider" | "atlas";
+export type AgenteDaVps = "edwin" | "distilla" | "spider" | "atlas" | "gpt";
 export type RepoDaVps = "sintetica" | "aprendizado-frontend";
 
 /** Grava o pedido na fila. `thread` liga o pedido à conversa de origem. */
@@ -24,16 +24,19 @@ export async function gravarPedidoNaVps(
 }
 
 const esquema = z.strictObject({
-  agente: z.enum(["edwin", "distilla", "spider", "atlas"]).describe("quem pede na VPS: edwin (planejar a partir de transcrição), distilla (front-end), spider (diagnóstico que pede o repositório) ou atlas (o Atlas, camada 1, usando as ferramentas da VPS pelo VEGA e pelo Edwin)"),
+  agente: z.enum(["edwin", "distilla", "spider", "atlas", "gpt"]).describe("quem pede na VPS: gpt (Oficina GPT: ChatGPT web da VPS; exige tipo imagem, documento, edicao ou codigo), edwin (planejar a partir de transcrição), distilla (front-end), spider (diagnóstico que pede o repositório) ou atlas (o Atlas, camada 1, usando as ferramentas da VPS pelo VEGA e pelo Edwin)"),
   titulo: z.string().min(3).max(160).describe("nome do pedido, que bate com o trabalho"),
   prompt: z.string().min(10).max(300_000).describe("o pedido completo e autossuficiente: o Claude Code da VPS não vê esta conversa"),
   repo: z.enum(["sintetica", "aprendizado-frontend"]).optional().describe("pasta em que roda (padrão: sintetica)"),
   tipo: z
-    .enum(["leitura", "plano", "codigo", "front", "cursor-leitura", "cursor-plano", "cursor-codigo", "comando"])
+    .enum(["leitura", "plano", "codigo", "front", "cursor-leitura", "cursor-plano", "cursor-codigo", "comando", "imagem", "documento", "edicao"])
     .optional()
     .describe(
       "roteia o pedido: leitura (Claude Code haiku, ler e redigir), plano, codigo (worktree e branch próprios), front (Antigravity/Gemini), cursor-leitura/cursor-plano/cursor-codigo (CLI do Cursor da VPS), comando (o prompt é um comando bash que roda na VPS sem IA: ffmpeg, rclone, docker, psql, scripts do repositório; a saída volta em ver_pedido_na_vps); sem tipo vale o do agente",
     ),
+  projeto: z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/).optional().describe("slug do projeto (ex.: k2con): o executor da VPS anexa por código os 2 MDs base do projeto (contexto/projetos/<slug>/contexto-da-empresa.md e contexto-do-projeto.md) ao seu prompt (processo/11). Escreva em `prompt` só os 2 a 4 parágrafos do que extrair: não cole nem leia os MDs"),
+  retorno: z.enum(["arquivo", "texto", "indice"]).optional().describe("formato de retorno pedido ao Worker (com projeto): arquivo pronto, texto estruturado bem menor que a fonte, ou índice detalhado e contextual para fonte massiva (padrão: texto)"),
+  fonte: z.string().max(2000).optional().describe("onde está a fonte a ler (link, caminho, anexo), com projeto"),
   frente: z.string().max(80).optional().describe("projeto e frente (ex.: painel-a2a:chat): pedidos da mesma frente continuam a mesma sessão do Claude Code, que reaproveita o próprio cache"),
 });
 
@@ -64,7 +67,7 @@ export const VPS: ToolDef[] = [
     descrever: (a) => `Pedido para a VPS (${(a as z.infer<typeof esquema>).agente}): ${(a as z.infer<typeof esquema>).titulo}`.slice(0, 140),
     async executar(ctx, a): Promise<ToolOutput> {
       const x = esquema.parse(a);
-      const r = await gravarPedidoNaVps(ctx, { agente: x.agente, titulo: x.titulo, prompt: x.prompt, ...(x.repo ? { repo: x.repo } : {}), ref: { ...(x.tipo ? { tipo: x.tipo } : {}), ...(x.frente ? { frente: x.frente } : {}) } });
+      const r = await gravarPedidoNaVps(ctx, { agente: x.agente, titulo: x.titulo, prompt: x.prompt, ...(x.repo ? { repo: x.repo } : {}), ref: { ...(x.tipo ? { tipo: x.tipo } : {}), ...(x.frente ? { frente: x.frente } : {}), ...(x.projeto ? { projeto: x.projeto, ...(x.retorno ? { retorno: x.retorno } : {}), ...(x.fonte ? { fonte: x.fonte } : {}) } : {}) } });
       return { data: { pedido: r.id, estado: r.estado, onde: "tela /vps do painel" }, origem: `pedir_a_vps:${x.agente}`, resumo: `pedido ${r.id.slice(0, 8)} na fila da VPS (${x.agente})` };
     },
   },

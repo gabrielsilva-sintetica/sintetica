@@ -1,4 +1,4 @@
-import { comAviso } from './aviso.mjs';
+import { comAviso, comContextoDoPedido } from './aviso.mjs';
 
 // O prompt de cada agente. O pedido gravado na fila já traz os dados; aqui vai só a persona e o formato da entrega.
 const DISTILLA = `Você é o DISTILLA, o subagente de front-end da Sintetica. Leia agentes/distilla/DISTILLA.md (porta de entrada) e siga o método dele; o conhecimento está em agentes/distilla/. Você está na pasta do repositório: leia os arquivos aqui mesmo, sem pagar leitura por token. Entregue o resultado completo na sua resposta final (por rodada: achados, mudanças com caminho, peças a gerar, frentes e testes), sem pedir confirmação.`;
@@ -14,13 +14,13 @@ function corpoDoPrompt(pedido) {
 
 PEDIDO: ${pedido.titulo}
 
-${pedido.prompt}`;
+${comContextoDoPedido(pedido.prompt, pedido.ref)}`;
   if (pedido.agente === 'spider') return `${SPIDER}
 
 ACHADO: ${pedido.titulo}
 
-${pedido.prompt}`;
-  return pedido.prompt; // Edwin: a API já grava o pedido completo, com o formato JSON da entrega
+${comContextoDoPedido(pedido.prompt, pedido.ref)}`;
+  return comContextoDoPedido(pedido.prompt, pedido.ref); // Edwin: a API já grava o pedido completo, com o formato JSON da entrega; com ref.projeto leva os 2 MDs base (processo/11)
 }
 
 /** O Edwin devolve um bloco json com {summary_md, blocks}; esta função o acha na saída (ou devolve null). */
