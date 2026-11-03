@@ -9,7 +9,9 @@
 > 7. Método completo (tudo que o Gabriel definiu e está montado): [processo/09_METODO_COMPLETO_DE_EFICIENCIA.md](../../processo/09_METODO_COMPLETO_DE_EFICIENCIA.md)
 <!-- /aviso-do-metodo -->
 
-Arquivos desta pasta (R3):
+Pastas por projeto do painel (cada uma com `contexto-da-empresa.md`, `contexto-do-projeto.md` e `README.md`; padrão em `processo/11_*`): `aprendizado-frontend/`, `aurea-custodia/`, `fensor/`, `iocus/`, `k2con/`, `painel-a2a/`, `sintetica-site/`, `via-permuta/`, `veluna/`. O projeto de teste `teste-maquina-viva` (arquivado) não tem pasta. Os subprodutos (Prompt-Lens, Finder, Zombee, plataformas, Máquina de Vendas, DOIZ, Standard Process) ficam dentro de `veluna/` e nos MDs longos abaixo.
+
+Arquivos desta pasta (R3), além das pastas acima:
 
 - `aprendizado-frontend.md`
 - `aurea-custodia.md`

@@ -119,6 +119,13 @@ diária.
 4. Somente os arquivos listados em `touch` e na seção "ler" do packet/MD.
 5. MD explicativo da pasta que será editada (`09_ORGANIZACAO_DE_REPOSITORIO.md`
    manda que cada pasta de produto tenha esse MD).
+6. Os dois MDs base do projeto: `contexto-da-empresa.md` (empresa, serviços
+   que fazemos para ela, objetivos) e `contexto-do-projeto.md` (como fazemos, o
+   que resolve, em que ponto está, decisões). Modelos em
+   `templates/CONTEXTO_DA_EMPRESA.md` e `templates/CONTEXTO_DO_PROJETO.md`;
+   padrão e pacote de pedido ao Worker em `processo/11_*` da camada Sintetica.
+   Se não existem, crie-os antes de começar; o que não constar em fonte fica
+   `a confirmar`.
 
 ### 3.2 O que é proibido neste ritual
 

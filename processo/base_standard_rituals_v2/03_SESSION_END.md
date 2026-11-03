@@ -75,6 +75,13 @@ linha no índice `docs/memorias/README.md`. É o que o próximo agente lê na
 abertura para continuar sem perguntar. Vale além dos três relatórios e dos MDs
 de continuidade.
 
+## 2.2 Os dois MDs base do projeto (obrigatório, junto das memórias)
+Atualizar `contexto-do-projeto.md` (em que ponto está, próximo ato, decisões
+novas, armadilhas) e, se o serviço ou os objetivos mudaram,
+`contexto-da-empresa.md`; cabeçalho com data e autor. São o que todo pedido a
+Worker leva (o remetente só escreve 2 a 4 parágrafos do que extrair). Sem eles
+atualizados o fechamento não está completo.
+
 ## 3. Os três relatórios, em uma frase cada
 
 Detalhe de formato: `13_RELATORIOS.md`.

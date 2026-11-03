@@ -39,6 +39,9 @@ Linha única, em inglês, do geral ao particular, fecha com o que evitar: `Creat
 - **Colab** (VMs de GPU, Colab Pro, só o saldo que já existe): jobs em `agentes/colab/` (`a2a-colab.sh executar|estado|trazer|parar`). Peso no Drive, não no Git (`scripts/pecas/drive_subir.py`).
 - **Grok Machines / frota**: bots centrais e de tarefa (Task Giver → Diretor → Workers), pela ferramenta da frota do Atlas.
 
+## 5b. Todo pedido a Worker leva os 2 MDs base do projeto (ordem do Gabriel, 03/11/2026)
+Em `pedir_ao_atlas` (e no `pedir_a_vps` do Atlas) diga o `projeto` (slug) e escreva só **2 a 4 parágrafos** do que extrair, mais o `retorno` esperado: `arquivo` (peça ou documento pronto), `texto` (estruturado e bem menor que a fonte) ou `indice` (detalhado e contextual, para fonte massiva). O código anexa `contexto/projetos/<slug>/contexto-da-empresa.md` e `contexto-do-projeto.md`: você não os lê nem os copia, e por isso gasta quase nenhum token. Padrão completo: `processo/11_OS_DOIS_MDS_BASE_E_O_PACOTE_DE_PEDIDO_AO_WORKER.md`.
+
 ## 6. Arquivos desta skill
 | Arquivo | Abra quando |
 |---|---|
