@@ -37,3 +37,8 @@ Também em 01/11: `EXECUTOR_MODELO_DISTILLA` do executor da VPS passou de opus p
 - `llm_usage.conta` já existe (migration 20261101050000_painel_llm_usage_conta): vega e spider (conta nova), distilla (conta atual), assinatura (VPS).
 - Indexação de memória: a cota do Gemini voltou; `memoria:indexar` gravou vetores em loop na VPS (log `~/memoria-indexar-02-11.log`); sobra continua buscável por palavras.
 - Enviado às sessões com contexto: BASE com 09 e 10, correção do "leitor" e modelos antigos, turno real da Distilla (aviso-no-cache); leitura do Cursor que voltou "sem acesso ao repositório" (cursor-cli-garantia).
+
+## 02/11: BASE com 09 e 10 e leitura via Cursor verificadas
+- Sessão do cache (commit 1f922e64): processo/09 e 10 na camada média da BASE do Vega e na estável da Distilla; modelos antigos corrigidos; "leitor" definido no papel do Vega. Nota dela: `invocar_distilla` em produção manda à fila da VPS (Claude Code), então a DISTILLA_BASE só vale se o laço da API voltar a ser usado.
+- Sessão do Cursor (commit 8314505d): `repo_pelo_cursor` agora vai pela fila da VPS (cursor-leitura/cursor-codigo, CLI `agent`), sem API nem Cloud Agent.
+- Meu teste real no chat (Haiku, US$ 0,023): pedido de arquivos de services/executor-vps/src sobre roteamento por tipo; o Vega usou achar_no_repo + repo_pelo_cursor e devolveu caminhos e linhas exatos (config.mjs, laco.mjs, claude.mjs, gpt.mjs).
