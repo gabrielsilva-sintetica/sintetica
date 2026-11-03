@@ -1,6 +1,6 @@
 {
-  "sha256": "e55e56db11a92ddd1f76d5592d3f288eab1fea355a27d0b07752dc16a8a09644",
-  "caracteres": 234722,
+  "sha256": "82528e149def1701ae368754c31a8ca4506fbe807a57b565be86594669a83435",
+  "caracteres": 242334,
   "arquivos": [
     {
       "caminho": "processo/02_EFFICIENCY_RULES.md",
@@ -100,7 +100,7 @@
     },
     {
       "caminho": "processo/10_HIERARQUIA_E_TERCEIRIZACAO.md",
-      "sha256": "d6f5587efcd5881c2064322a2681e6a848952f45d31f22a2aa33000fcd016940"
+      "sha256": "1d2f60a6ca9313c0775483b15d00d90725e59d04ddb65e8cdd73c21c53066167"
     },
     {
       "caminho": "painel/contratos/09_identidade_visual_e_front.md",
@@ -156,7 +156,7 @@
     },
     {
       "caminho": "docs/ambiente/MAPA_DAS_CONEXOES.md",
-      "sha256": "8621100b4e175813a1b3e21c3ee60a4d5a1bf06bb3e6c934bd6ff927e4752adb"
+      "sha256": "e2eb8c5f4bad4985093155ee9fa689128a8ded03edca1ce84a88fad5464d4da8"
     },
     {
       "caminho": "docs/integracoes/manual-de-bordo.md",

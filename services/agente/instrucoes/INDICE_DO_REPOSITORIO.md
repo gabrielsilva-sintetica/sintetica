@@ -10,6 +10,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `a2a/` | 4 | A2A da Sintetica — o que vamos construir (leitura obrigatória) |
 | `a2a/api-claude/` | 7 | api-claude: camadas de modelos com cache de prompt (protótipo de referência) |
 | `a2a/referencia/` | 7 | a2a/referencia |
+| `agentes/camadas-piloto/` | 9 | Piloto das camadas: VEGA gerenciado (camada 2) + Atlas (camada 1) |
 | `agentes/colab/` | 48 | agentes/colab — a VM do Colab como recurso de todos os agentes |
 | `agentes/cursor/` | 19 | Módulo de Delegação para o Cursor — Sintetica A2A |
 | `agentes/distilla/` | 48 | Aprendizado de Front-End de Sites |
@@ -115,7 +116,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `docs/diario/` | 327 | docs/diario/ |
 | `docs/integracoes/` | 45 | docs/integracoes/ |
 | `docs/marca/` | 4 | `docs/marca/` — marca do Vega para quem gera peças |
-| `docs/memorias/` | 93 | docs/memorias — o que os agentes aprenderam sobre este projeto |
+| `docs/memorias/` | 94 | docs/memorias — o que os agentes aprenderam sobre este projeto |
 | `infra/` | 7 | infra/ — painel A2A no ar |
 | `packages/` | 1 | packages/ |
 | `packages/contracts/` | 97 | @painel/contracts |
@@ -143,7 +144,7 @@ Arquivos na raiz: .dockerignore, .editorconfig, .gitattributes, .gitignore, CLAU
 | `services/agente/scripts/` | 6 | scripts — build e medição |
 | `services/agente/src/` | 45 | src — código do serviço do agente |
 | `services/agente/test/` | 29 | test — testes do serviço do agente |
-| `services/executor-vps/` | 17 |  |
+| `services/executor-vps/` | 19 |  |
 | `services/maquina-viva/` | 20 | `services/maquina-viva/` — a máquina viva da galáxia (VPS) |
 | `services/oficina-gpt/` | 10 | services/oficina-gpt — Oficina GPT da VPS |
 | `services/painel-api/` | 6 | Serviço `painel-api` |
