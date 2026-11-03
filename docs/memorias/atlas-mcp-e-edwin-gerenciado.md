@@ -1,0 +1,12 @@
+# Atlas como MCP e o Edwin gerenciado (02/11/2026)
+
+Pedido do Gabriel: "pode conectar o Atlas como MCP, testa tudo e cria também o Edwin em forma de agente, novamente, com todas as regras necessárias, o repasse de execuções para o Atlas ou VEGA onde necessário". Tudo na conta da API do Fernando. Detalhe, testes e custos: `agentes/camadas-piloto/README.md`; código do servidor: `agentes/camadas-piloto/atlas-mcp/`.
+
+- **Atlas MCP no ar**: Fly `sintetica-atlas` (org personal, gru), `https://sintetica-atlas.fly.dev/mcp`, bearer `ATLAS_MCP_TOKEN` (cofre `painel.acessos` rótulo `atlas-mcp`, Fly, `~/.sintetica/painel-prod.env` na VPS, cofre `atlas-mcp` da Claude Platform). Ferramentas `pedir_ao_atlas` e `ver_pedido_na_vps`. Laço em Haiku 5.5 alto. Sem DNS novo: usa `*.fly.dev` e a painel-api pública da VPS (`https://srv2113244.hstgr.cloud`).
+- **Execuções reais pelo Atlas**: tarefas (`organize`), CRM (`clients/activities`), fila da VPS (`vps/pedir`), frota (`agents/talk`), Edwin (`edwin/*`); repositório pela fila (`cursor-leitura`, o caminho do `repo_pelo_cursor`); banco por consultas nomeadas só leitura.
+- **VEGA gerenciado versão 4**: MCP `atlas` no lugar da ferramenta customizada; Edwin no time do VEGA (roster só com ele, workflows e inline desligados; conselheiro Opus mantido).
+- **Edwin gerenciado** `agent_019L6wSkvfvH79dvtJ2psdHL` v1: Haiku 5.5 médio; skills `edwin-gravador`, `metodo-do-gabriel`, `contrato-camada-1`; memória `edwin-memoria-fixa` só leitura; execução sempre pelo Atlas; decisão de pessoa pelo VEGA ou pela escolha dos blocos em `/edwin`.
+- **Ids** em `agentes/camadas-piloto/estado.json` (ambiente `camadas-mcp`, cofre, credencial, skills, memórias, agentes e versões). Sessão: `environment_id = ambiente_mcp`, `vault_ids = [cofre_atlas]`, memória em `resources` (read_only), `budget.max_list_cost.amount` em **centavos**.
+- **Testado de verdade**: leitura do repositório, tarefa criada e cancelada, nota no CRM criada e apagada, pedido ao Spider na fila (respondeu), VEGA → Edwin no time, Edwin sozinho em cascata, Edwin sob pressão (não leu sozinho, não decidiu pela pessoa), Edwin gravando blocos num pedido real (depois cancelado). Tudo conferido no banco.
+- **Custo**: 17 pedidos ao Atlas = US$0,0146; quatro sessões ≈ 3 centavos na plataforma.
+- **Não testado**: `pedir_a_frota` (criaria bot de verdade) e `edwin_etapa`. O VEGA de produção não foi trocado; quem liga ao painel é o chat vega-edwin-producao.
