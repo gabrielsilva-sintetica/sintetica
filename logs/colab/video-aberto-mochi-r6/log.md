@@ -1,20 +1,19 @@
 # Log do job `vid-abertos`
 
-- **Projeto:** painel-a2a  ·  **Estado:** running  ·  **Fase:** executando
-- **Execução (run_id):** `1ac539e9-e50c-42f1-9cd5-214b6f04693b`  ·  **Duração:** 20 min 9 s  ·  **Batimentos:** 4
+- **Projeto:** painel-a2a  ·  **Estado:** succeeded  ·  **Fase:** finalizando
+- **Execução (run_id):** `1ac539e9-e50c-42f1-9cd5-214b6f04693b`  ·  **Duração:** 24 min 54 s  ·  **Batimentos:** 4
 - **Repositório:** `https://github.com/gabrielsilva-sintetica/sintetica.git` em `claude/feat-videos-abertos-colab-20acaf`
 - **Retomado de checkpoint:** 0 item(ns) já concluído(s)
-- **Itens concluídos agora:** 0
-- **Último passo informado:** gerando mochi-t2v-1s  ·  **Percentual:** 0
+- **Itens concluídos agora:** 1
+- **Último passo informado:** pronto mochi-t2v-1s  ·  **Percentual:** 100
+- **Código de saída:** 0  ·  **Motivo:** -
+
+## Artefatos (peso fica fora do Git)
+- `mochi-t2v-1s.mp4` — 69974 bytes · sha256 `9e5f4ce3166a…`
+- `resultado.json` — 569 bytes · sha256 `2c44c2210030…`
 
 ## Últimas linhas da saída
 ```text
-Loading weights:  94%|█████████▍| 206/219 [01:03<00:04,  2.66it/s][A
-
-Loading weights:  95%|█████████▍| 207/219 [01:03<00:04,  2.81it/s][A
-
-Loading weights:  96%|█████████▋| 211/219 [01:04<00:01,  4.31it/s][A
-
 Loading weights:  97%|█████████▋| 212/219 [01:04<00:01,  4.43it/s][A
 
 Loading weights:  98%|█████████▊| 214/219 [01:05<00:01,  2.66it/s][A
@@ -69,4 +68,10 @@ The following part of your input was truncated because `max_sequence_length` is 
  88%|████████▊ | 35/40 [15:29<02:12, 26.56s/it]
  90%|█████████ | 36/40 [15:55<01:46, 26.56s/it]
  92%|█████████▎| 37/40 [16:22<01:19, 26.59s/it]
+ 95%|█████████▌| 38/40 [16:49<00:53, 26.61s/it]
+ 98%|█████████▊| 39/40 [17:15<00:26, 26.58s/it]
+100%|██████████| 40/40 [17:42<00:00, 26.58s/it]
+100%|██████████| 40/40 [17:42<00:00, 26.56s/it]
+RESULTADO {"nome": "mochi-t2v-1s", "modelo": "mochi", "frames": 31, "fps": 30, "passos": 40, "dtype": "fp16", "tokens_prompt": 310, "modo": "t2v", "carga_s": 149.0, "geracao_s": 1309.7, "difusao_s": 1062.3, "decodificacao_s": 247.5, "vae_ladrilho": 128, "vae_tentativas": ["ladrilho 256: CUDA out of memory. Tried to allocate 15.19 GiB. GPU 0 has a total capacity of 14.56 GiB o"], "vram_torch_gib": 
+VIDEO_ABERTO_OK modelo=mochi pecas=1
 ```

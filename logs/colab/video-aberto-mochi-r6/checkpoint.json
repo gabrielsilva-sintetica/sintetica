@@ -1,0 +1,32 @@
+{
+ "done": [
+  "mochi-t2v-1s"
+ ],
+ "meta": {
+  "mochi-t2v-1s": {
+   "nome": "mochi-t2v-1s",
+   "modelo": "mochi",
+   "frames": 31,
+   "fps": 30,
+   "passos": 40,
+   "dtype": "fp16",
+   "tokens_prompt": 310,
+   "modo": "t2v",
+   "carga_s": 149.0,
+   "geracao_s": 1309.7,
+   "difusao_s": 1062.3,
+   "decodificacao_s": 247.5,
+   "vae_ladrilho": 128,
+   "vae_tentativas": [
+    "ladrilho 256: CUDA out of memory. Tried to allocate 15.19 GiB. GPU 0 has a total capacity of 14.56 GiB o"
+   ],
+   "vram_torch_gib": 9.9,
+   "altura": 480,
+   "largura": 848,
+   "nan_ou_preto": false,
+   "vram_smi_gib": 10.62,
+   "ram_pico_gib": 31.5,
+   "duracao_s": 1.03
+  }
+ }
+}
