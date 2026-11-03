@@ -24,8 +24,25 @@ export function lerAgente(arquivo) {
   try {
     const e = JSON.parse(readFileSync(arquivo, 'utf8'));
     if (!e.spider || !e.ambiente_mcp || !e.cofre_atlas) return null;
-    return { id: e.spider, versao: e.spider_versao, ambiente: e.ambiente_mcp, cofre: e.cofre_atlas, memoria: e.memoria_spider };
+    return { id: e.spider, versao: e.spider_versao, ambiente: e.ambiente_mcp, cofre: e.cofre_atlas, memoria: e.memoria_spider, atlas: e.atlas_mcp_url };
   } catch { return null; }
+}
+
+/**
+ * Acorda o Atlas antes do turno. No Fly ele dorme sem uso (decisão do Gabriel, 03/11; infra/atlas/README.md: "toda execução
+ * de qualquer agente precisa acordar o Atlas"); sem isso a primeira chamada MCP pega a máquina subindo e volta 502.
+ */
+export async function acordarAtlas(urlMcp, fetchImpl = fetch, { tentativas = 10, pausaMs = 3000 } = {}) {
+  if (!urlMcp) return false;
+  const saude = urlMcp.replace(/\/mcp\/?$/, '') + '/healthz';
+  for (let i = 0; i < tentativas; i += 1) {
+    try {
+      const r = await fetchImpl(saude, { signal: AbortSignal.timeout(15_000) });
+      if (r.ok) return true;
+    } catch { /* subindo: tenta de novo */ }
+    await new Promise((ok) => setTimeout(ok, pausaMs));
+  }
+  return false;
 }
 
 export const chaveDoAchado = (a) => `${a.check}:${a.alvo ?? ''}`;
@@ -141,6 +158,7 @@ async function acordarAgora({ cfg, rpc, estado, motivo, achados = [], pedido, fe
   const texto = mensagem(motivo, { achados, pedido, agora });
   if (cfg.seco) return { seco: true, texto };
   const inicio = Date.now();
+  if (!(await acordarAtlas(agente.atlas, fetchImpl))) log('erro', 'spider gerenciado: o Atlas não respondeu ao /healthz; o turno segue e ele diz o que não conseguiu', { atlas: agente.atlas });
   let r;
   for (let tentativa = 0; tentativa < 2; tentativa += 1) {
     if (!g.sessao || g.sessao.dia !== emBrasilia(agora).dia || tentativa > 0) {

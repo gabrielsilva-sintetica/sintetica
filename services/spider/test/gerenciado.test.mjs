@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { carregarConfig } from '../src/config.mjs';
-import { achadosNovos, acordar, eventosSse, lerAgente, mensagem } from '../src/gerenciado.mjs';
+import { achadosNovos, acordar, acordarAtlas, eventosSse, lerAgente, mensagem } from '../src/gerenciado.mjs';
 
 const AGORA = Date.parse('2026-11-03T12:00:00Z');
 const pasta = mkdtempSync(path.join(os.tmpdir(), 'spider-gerenciado-'));
@@ -125,4 +125,15 @@ test('revisão diária com o Spider gerenciado no ar: vira turno da sessão do d
   assert.equal(r.gerenciado, true);
   assert.ok(!p.chamadas.some((c) => c.url === '/v1/messages'));
   assert.ok(p.chamadas.some((c) => c.url === '/v1/sessions/sesn_1/events' && c.corpo.events[0].content[0].text.includes('{dados}') === false));
+});
+
+test('acordarAtlas: bate no /healthz até responder (a máquina do Fly dorme sem uso); sem URL, nada', async () => {
+  const urls = [];
+  let vez = 0;
+  const fetchImpl = async (u) => { urls.push(u); if (vez++ < 2) throw new Error('subindo'); return new Response('{"ok":true}'); };
+  assert.equal(await acordarAtlas('https://sintetica-atlas.fly.dev/mcp', fetchImpl, { pausaMs: 1 }), true);
+  assert.deepEqual([...new Set(urls)], ['https://sintetica-atlas.fly.dev/healthz']);
+  assert.equal(urls.length, 3);
+  assert.equal(await acordarAtlas(undefined, fetchImpl), false);
+  assert.equal(await acordarAtlas('https://x/mcp', async () => new Response('', { status: 502 }), { tentativas: 2, pausaMs: 1 }), false);
 });
