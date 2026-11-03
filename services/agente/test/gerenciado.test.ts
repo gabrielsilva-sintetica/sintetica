@@ -10,13 +10,13 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { SseEvent } from "../src/events.ts";
 import { carregarAgentesGerenciados } from "../src/gerenciado/agentes.ts";
 import { ArmazemDeSessoes } from "../src/gerenciado/sessoes.ts";
-import { rodarTurnoGerenciado, type DependenciasGerenciadas } from "../src/gerenciado/turno.ts";
+import { quemDoTime, recursosDaSessao, rodarTurnoGerenciado, type DependenciasGerenciadas } from "../src/gerenciado/turno.ts";
 import { criarLogger } from "../src/log.ts";
 import type { LinhaDeUso, PainelApi } from "../src/painel/client.ts";
 
 type Ev = Record<string, unknown>;
 
-function clienteFalso(roteiro: (enviado: Ev[]) => Ev[]) {
+function clienteFalso(roteiro: (enviado: Ev[]) => Ev[], fios: Ev[] = []) {
   const criadas: Ev[] = [];
   const enviados: Ev[] = [];
   let fila: Ev[] = [];
@@ -30,6 +30,11 @@ function clienteFalso(roteiro: (enviado: Ev[]) => Ev[]) {
         },
         async retrieve() {
           return { status: "idle", usage: { active_seconds: 2, list_cost: { amount: "0" } } };
+        },
+        threads: {
+          async *list() {
+            yield* fios;
+          },
         },
         events: {
           async stream() {
@@ -143,12 +148,25 @@ describe("VEGA gerenciado no chat", () => {
     assert.equal((ev.find((e) => e.event === "done")?.data as { stop_reason: string }).stop_reason, "end_turn");
   });
 
-  it("sem estado.json valem os padrões do MCP (VEGA v5, Edwin v2, ambiente do MCP e cofre)", () => {
+  it("sem estado.json valem os padrões do MCP (VEGA v8, Edwin v2, Spider v3, Distilla v1, ambiente do MCP e cofre)", () => {
     const a = carregarAgentesGerenciados("/nao/existe.json");
-    assert.equal(a.get("vega-gerenciado")?.versao, 5);
-    assert.equal(a.get("vega-gerenciado")?.environmentId, "env_015e2axzJnFkGfPCe5aXg4M8");
+    assert.equal(a.get("vega-gerenciado")?.versao, 8);
+    assert.equal(a.get("distilla-gerenciada")?.agentId, "agent_01V89zGggBXEEjXyki2dmMTb");
+    // com a Distilla no time, o VEGA roda no ambiente da frente de front (o time divide o contêiner da sessão)
+    assert.equal(a.get("vega-gerenciado")?.environmentId, "env_016GrZAM3SMPC851SD1N7sk6");
+    assert.equal(a.get("edwin-gerenciado")?.environmentId, "env_015e2axzJnFkGfPCe5aXg4M8");
     assert.deepEqual(a.get("vega-gerenciado")?.vaultIds, ["vlt_011Cgf5wDQq1LgvMZ1Gc8zhh"]);
     assert.equal(a.get("edwin-gerenciado")?.agentId, "agent_019L6wSkvfvH79dvtJ2psdHL");
+    assert.equal(a.get("spider-gerenciado")?.modelo, "claude-sonnet-5-5");
+    assert.equal(a.get("spider-gerenciado")?.versao, 3);
+  });
+
+  it("Spider gerenciado pelo estado: a versão dele (sozinho, com conselheiro), a memória dele, ambiente e cofre do MCP", () => {
+    const pasta = mkdtempSync(path.join(os.tmpdir(), "gerenciados-"));
+    const arquivo = path.join(pasta, "estado.json");
+    writeFileSync(arquivo, JSON.stringify({ ambiente_mcp: "env_mcp", cofre_atlas: "vlt_1", agente: "agent_v", versao: 6, spider: "agent_s", spider_versao: 1, memoria_spider: "mem_s" }));
+    const s = carregarAgentesGerenciados(arquivo).get("spider-gerenciado")!;
+    assert.deepEqual([s.agentId, s.versao, s.memoryStoreId, s.environmentId, s.vaultIds], ["agent_s", 1, "mem_s", "env_mcp", ["vlt_1"]]);
   });
 
   it("respeita o teto: conversa sem saldo não abre sessão; orçamento é o menor entre sessão e o que resta", async () => {
@@ -191,6 +209,60 @@ describe("VEGA gerenciado no chat", () => {
     assert.ok(!p.usos.some((u) => u.purpose === "atlas"), "o Atlas grava o próprio uso; o painel não grava de novo");
     assert.deepEqual(p.escritas, [{ caminho: "threads/c-atlas-1/dono", corpo: { como_a_conversa: "t7" } }]);
     assert.match(JSON.stringify(ev.find((e) => e.event === "tool_result")?.data), /Atlas: feito/);
+  });
+
+  it("Distilla gerenciada: Sonnet alto, ambiente de front, repositório montado com o token; o VEGA leva o repositório e a memória dela", async () => {
+    const pasta = mkdtempSync(path.join(os.tmpdir(), "gerenciados-"));
+    const arquivo = path.join(pasta, "estado.json");
+    writeFileSync(
+      arquivo,
+      JSON.stringify({ ambiente_mcp: "env_mcp", ambiente_front: "env_front", cofre_atlas: "vlt_1", agente: "agent_v", versao: 6, memoria: "mem_v", edwin: "agent_e", distilla: "agent_d", distilla_versao: 1, memoria_distilla: "mem_d", vega_com_distilla: true }),
+    );
+    const agentes = carregarAgentesGerenciados(arquivo);
+    const distilla = agentes.get("distilla-gerenciada")!;
+    assert.equal(distilla.modelo, "claude-sonnet-5-5");
+    assert.equal(distilla.esforco, "high");
+    assert.equal(distilla.environmentId, "env_front");
+    assert.equal(agentes.get("edwin-gerenciado")?.environmentId, "env_mcp");
+    const vega = agentes.get("vega-gerenciado")!;
+    assert.equal(vega.environmentId, "env_front");
+    const recursosDoVega = recursosDaSessao(vega, "tok");
+    assert.deepEqual(recursosDoVega.map((r) => (r.type === "memory_store" ? r.memory_store_id : r.mount_path)), ["mem_v", "mem_d", "/workspace/sintetica"]);
+    assert.ok(recursosDoVega.every((r) => r.type !== "memory_store" || r.access === "read_only"));
+    assert.equal(recursosDaSessao(distilla, undefined).length, 1, "sem token, só a memória");
+
+    const f = clienteFalso(() => fimDoTurno());
+    const ev: SseEvent[] = [];
+    await rodarTurnoGerenciado({ ...deps(f.cliente), agentes, githubToken: "tok" }, painelFalso().painel, criarLogger("error"), { ...pedido("t8"), agente: distilla }, (e) => ev.push(e));
+    const repo = (f.criadas[0]?.["resources"] as Ev[]).find((r) => r["type"] === "github_repository");
+    assert.deepEqual(repo, { type: "github_repository", url: "https://github.com/gabrielsilva-sintetica/sintetica", authorization_token: "tok", mount_path: "/workspace/sintetica", checkout: { type: "branch", name: "main" } });
+    assert.equal((ev.find((e) => e.event === "layer")?.data as { effort: string }).effort, "high");
+    // no time do VEGA, a chamada do fio da Distilla sai com o modelo e o nome dela
+    assert.deepEqual(quemDoTime("Distilla", vega), { modelo: "claude-sonnet-5-5", purpose: "distilla-gerenciada" });
+    assert.deepEqual(quemDoTime("advisor", vega), { modelo: "claude-opus-5-5", purpose: "vega-gerenciado:conselheiro" });
+    assert.deepEqual(quemDoTime(undefined, vega), { modelo: "claude-haiku-5-5", purpose: "vega-gerenciado" });
+  });
+
+  it("no time do VEGA, o custo de tabela do fio da Distilla vira a linha dela e só o resto fica no ajuste", async () => {
+    const pasta = mkdtempSync(path.join(os.tmpdir(), "gerenciados-"));
+    const arquivo = path.join(pasta, "estado.json");
+    writeFileSync(arquivo, JSON.stringify({ ambiente_mcp: "env_mcp", ambiente_front: "env_front", agente: "agent_v", versao: 7, distilla: "agent_d", vega_com_distilla: true }));
+    const agentes = carregarAgentesGerenciados(arquivo);
+    const fios = [
+      { id: "sthr_principal", parent_thread_id: null, agent: { name: "VEGA" }, usage: { list_cost: { amount: "1" } } },
+      { id: "sthr_d", parent_thread_id: "sthr_principal", agent: { name: "Distilla" }, usage: { list_cost: { amount: "6" } } },
+    ];
+    const f = clienteFalso(
+      (evs) => (evs[0]?.["type"] === "user.message" ? [{ type: "session.thread_created", id: "ev1", session_thread_id: "sthr_d", agent_name: "Distilla" }, { type: "session.thread_status_idle", session_thread_id: "sthr_d" }, ...fimDoTurno("7")] : []),
+      fios,
+    );
+    const p = painelFalso();
+    await rodarTurnoGerenciado({ ...deps(f.cliente), agentes }, p.painel, criarLogger("error"), { ...pedido("t9"), agente: agentes.get("vega-gerenciado")! }, () => undefined);
+    const daDistilla = p.usos.filter((u) => u.purpose === "distilla-gerenciada");
+    assert.equal(daDistilla.length, 1);
+    assert.equal(daDistilla[0]?.model, "claude-sonnet-5-5");
+    assert.ok(Math.abs((daDistilla[0]?.cost_usd ?? 0) - 0.06) < 1e-9);
+    assert.ok(!p.usos.some((u) => u.purpose === "vega-gerenciado:ajuste"), "o resto ficou abaixo de um centavo");
   });
 
   it("orçamento atingido na Platform vira cost_ceiling", async () => {

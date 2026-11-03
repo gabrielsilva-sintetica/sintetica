@@ -24,3 +24,5 @@ Monitoramento dos agentes conectados, batimento cardíaco, pulso de execução, 
 
 ## Invariantes
 - Nenhum dado secreto de credencial ou chave de API é exposto; apenas rótulos (`label`) e estado operacional.
+
+**Estado vivo (03/11/2026):** o cartão do agente ganha o selo do que foi reorganizado (gerenciado, Atlas, conta do Grok) com porquê, último log e link para a conexão; `/agentes?agente=<slug>` abre o detalhe daquele agente (links das aranhas e dos cartões da galáxia).

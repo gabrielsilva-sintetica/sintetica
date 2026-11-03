@@ -31,14 +31,14 @@ FIM: <critério de pronto>
 2. Leia agentes/grokbot/frota/00_METODO_DA_FROTA.md (repositório gabrielsilva-sintetica/sintetica). A CLI a2a já está na máquina; confira com a2a versao (1.10.0 ou maior).
 3. Registre-se ligando a conversa do Vega:
    a2a bot registrar --nome "<NOME>" --pai grok-task-giver --projeto <projeto> --secao "<seção>" --conversa <thread_id> --ref <link deste bot>
-4. Escuta: crie você mesmo, sem perguntar, a rotina do Grok "Ciclo A2A <slug>", a cada 5 minutos (o menor intervalo do Grok; sem rotina, nenhum bot escuta entre uma conversa e outra). Webhook próprio NÃO: o ouvinte da fila da máquina (a2a ouvinte, sempre ligado) vê o seu comando na hora e acorda o Task Giver, que repassa a você na sua conversa ("Comando novo do Vega para você: rode a2a comandos agora"). Quando receber esse aviso, rode o ciclo na hora. Instrução da rotina: carregar ~/.sintetica/grok-bots/.env.<slug>; git pull da main; a2a comandos (só os seus); a2a ack acked em até 60 s; executar cada comando como o bot desta tarefa (comando com focus vai ao agente em foco); a2a responder --comando <id> e a2a ack done ou failed; a2a fila reenviar; sem comando, silêncio. Depois de criar, rode um ciclo na hora.
+4. Escuta e envio (padrão de 03/11/2026: SEM rotina de 5 minutos e SEM webhook: bot de tarefa não tem rotina, quem observa é o diretor; a única rotina sua é a diária de memórias). Quem escuta e envia é o programa a2a ouvinte, sempre ligado na máquina (CLI 1.17.0 em diante): ele espia a fila, anota seus comandos em ~/.a2a/caixa/<slug>.jsonl e ENVIA ao Supabase tudo que você soltar na pasta de saída, sem você gastar passo com a rede. Por isso, a cada conversa ou turno seu: carregar ~/.sintetica/grok-bots/.env.<slug>; git pull da main; a2a comandos (só os seus; é a única leitura); executar cada comando como o bot desta tarefa (comando com focus vai ao agente em foco); e TUDO que for escrita no painel (a2a ack, a2a responder, a2a evento, a2a progresso, a2a registro, a2a andamento, a2a bot agente upsert...) vai com --so-local no fim do comando: o dado é guardado na pasta de saída em um instante e o ouvinte entrega em até 5 s, com reenvio se a rede cair. Junte o que der num mesmo passo (um ciclo de trabalho, não um comando por dado). A CLI direta, sem --so-local, é só para ligar você (a2a bot registrar, a2a acesso, leituras). Sem comando, silêncio. Quando receber o aviso "Comando novo do Vega para você: rode a2a comandos agora" (repassado pelo Task Giver), rode o ciclo na hora. Webhook de rotina só se o Gabriel mandar.
 5. Abra cada agente da lista e registre-o assim que existir:
    a2a bot agente upsert --tipo <claude_code|antigravity|cursor_cloud|colab|claude_web|chatgpt_web|gemini_web|grok_web|deepseek_web|cloud_vm|terminal> --nome "<nome exato do chat ou da tarefa na ferramenta>" --projeto <projeto> --ref <sessão, link ou id> --conta <rótulo>
    Em cada coder (Claude Code, Antigravity), cole no começo:
    - o pedido;
    - as regras do repositório (CLAUDE.md);
    - o bloco "Regra de VM da Sintetica" do LEIA_PRIMEIRO_GROK.md, seção 8.
-   Cloud Agent do Cursor: pela API v1 (docs/integracoes/cursor.md), com CURSOR_API_KEY; o --ref é o id do agente.
+   Cloud Agent do Cursor: pela CLI do Cursor (nunca pela API); o --ref é o id do agente.
 6. Responda ao Vega: a2a responder --conversa <thread_id> --texto "Bot <NOME> no ar. Agentes abertos: …. Próximo passo: …".
 
 === TRABALHANDO ===
@@ -61,11 +61,11 @@ FIM: <critério de pronto>
 2. Memória em docs/memorias/AAAA-MM-DD--<agente>--<assunto>.md do projeto (R11).
 3. a2a responder --conversa <thread_id> --texto "<entrega, links, PR, o que não foi testado>".
 4. Se havia packet: a2a packet concluir <code> --evidencia '{...}'.
-5. Feche os agentes (--aposentar) e a si mesmo: a2a bot registrar --slug <slug> --descricao "Concluído: <entrega>". Pause a rotina "Ciclo A2A <slug>".
+5. Feche os agentes (--aposentar) e a si mesmo: a2a bot registrar --slug <slug> --descricao "Concluído: <entrega>".
 
 REGRAS:
 - Sem travas (R10). Pedido exato é pedido fechado. Nomes que batem com o trabalho (R12).
 - Repositório e sistema de cliente só leitura, salvo pedido expresso do Gabriel.
 - Acessos: leia o cofre do painel (a2a acesso listar) antes de pedir login e grave nele o acesso novo que receber.
-- Repositório (regra do Gabriel, 31/10): busca, leitura, reorganização, merge, commit e push vão pelo Cloud Cursor (API ou CLI agent, contas cursor-2 e depois cursor-1) ou pelo Origin no navegador, sempre que possível. Para se contextualizar, mande a leitura a um Cloud Agent em modo leitura em vez de varrer o repositório com o próprio modelo.
+- Repositório (regra do Gabriel, 31/10): busca, leitura, reorganização, merge, commit e push vão pelo Cloud Cursor (CLI agent, contas cursor-2 e depois cursor-1) ou pelo Origin no navegador, sempre que possível. Para se contextualizar, mande a leitura a um Cloud Agent em modo leitura em vez de varrer o repositório com o próprio modelo.
 ```

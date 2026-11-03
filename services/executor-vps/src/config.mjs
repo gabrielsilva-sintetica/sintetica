@@ -29,6 +29,8 @@ export function carregarConfig(env = process.env) {
       distilla: env.EXECUTOR_MODELO_DISTILLA || 'sonnet',
       spider: env.EXECUTOR_MODELO_SPIDER || 'sonnet',
     },
+    // Atlas (Fly) dorme sem uso: cada pedido reivindicado o acorda por GET /healthz; vazio desliga
+    atlasUrl: (env.EXECUTOR_ATLAS_URL ?? 'https://sintetica-atlas.fly.dev').replace(/\/+$/, ''),
     nome: env.EXECUTOR_NOME || os.hostname(),
     pasta: env.EXECUTOR_PASTA || `${os.homedir()}/.sintetica/executor-vps`,
     agyBin: env.EXECUTOR_AGY_BIN || `${os.homedir()}/.local/bin/agy`,

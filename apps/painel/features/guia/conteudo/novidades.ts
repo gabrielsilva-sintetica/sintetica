@@ -2,6 +2,7 @@ import type { Novidade } from '../types';
 
 // O que há de novo, mais recente primeiro. Acrescente uma linha a cada versão que o usuário percebe.
 export const NOVIDADES: Novidade[] = [
+  { data: '2026-11-03', titulo: 'Contas: adicionar conta pelo Atlas', texto: 'Seção para os sócios com todas as contas por tipo, vagas aguardando login e o assistente que guarda a credencial no cofre, testa de verdade e registra pelo Atlas. Conta de API da HermesAI pronta para a chave.', href: '/contas' },
   { data: '2026-11-01', titulo: 'Guia do painel', texto: 'Esta tela: o painel explicado do começo ao fim, com busca, índice e tour de cada tela.', href: '/guia' },
   { data: '2026-11-01', titulo: 'Galáxia viva: seções, agentes agindo e aranhas', texto: 'Cada planeta mostra as seções reais do projeto; quem trabalha vai até a seção e vai embora quando acaba; as aranhas do Spider descem pelo fio da estação até o caso.', href: '/' },
   { data: '2026-10-31', titulo: 'Créditos da API', texto: 'Tela para os sócios com gasto, saldo estimado, recargas registradas e avisos.', href: '/creditos' },

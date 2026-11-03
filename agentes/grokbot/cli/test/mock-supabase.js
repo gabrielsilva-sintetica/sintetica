@@ -347,7 +347,7 @@ export class MockSupabaseServer {
         return { rotulo: body.rotulo, senha_guardada: Boolean(body.senha), no_vault: true };
       case 'acesso_ler':
       case 'acesso_listar':
-        return { itens: [{ rotulo: 'google-sintetica', senha: 'x' }] };
+        return { itens: [{ rotulo: 'google-sintetica', senha: 'SENHA-SECRETA', url: 'https://x' }] };
       case 'despachar_sugestao':
         return { tipos: [body.tipo], ranking: [], frentes: [] };
       case 'lotacao':

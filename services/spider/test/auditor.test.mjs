@@ -9,7 +9,7 @@ import path from 'node:path';
 import { auditarBase, auditarPrompts, auditarTexto, conteudoVariavel, extrairBlocos, problemasDeNumeracao } from '../src/auditoria-prompts.mjs';
 import { auditarCusto, resumoDeExecucoes } from '../src/auditoria-custo.mjs';
 import { consertar, consertavel, lerSaidaClaude, montarPrompt, nomeDaBranch, podeAbrir, propostasPendentes, testeDaArea } from '../src/conserto.mjs';
-import { cacarBugs, deveCacar, resumoDaFalha, ultimaCaca } from '../src/caca.mjs';
+import { cacarBugs, deveCacar, reconferirCaca, resumoDaFalha, ultimaCaca } from '../src/caca.mjs';
 import { execucaoDeClaude, execucoesLocais, registrarExecucao, reenviarPendentes } from '../src/execucoes.mjs';
 import { enriquecer, executarAuditor } from '../src/auditor.mjs';
 import { carregarConfig } from '../src/config.mjs';
@@ -265,6 +265,52 @@ test('caça: falha vira achado com arquivo e conserto; sucesso não; resultado r
   assert.ok(ultimaCaca(cfg).vigente);
   assert.equal(deveCacar({ ...cfg, cacaHora: '00:00' }), false, 'já caçou hoje');
   assert.match(resumoDaFalha('a\nerror TS2345: tipo errado\nb'), /TS2345/);
+});
+
+test('caça: reconfere só o que falhou; o que passou sai dos achados e do caca.json (o caso fecha sozinho)', async () => {
+  const cfg = mkcfg({ repo: pasta() });
+  mkdirSync(path.join(cfg.repo, 'services/spider'), { recursive: true });
+  mkdirSync(path.join(cfg.repo, 'services/agente'), { recursive: true });
+  const rodados = [];
+  const falha = async (cmd, args, op) => op.cwd.endsWith('agente') && cmd === 'node'
+    ? { codigo: 1, ms: 100, erro: '', saida: 'not ok 1 - mapa' } : { codigo: 0, ms: 1, erro: '', saida: '' };
+  const agora = Date.now();
+  await cacarBugs({ cfg, rpc: async () => ({}), run: falha, agora });
+  assert.equal(ultimaCaca(cfg, agora).achados.length, 1);
+
+  // consertado: passa agora; só o comando que falhou roda de novo
+  const passa = async (cmd, args, op) => { rodados.push(op.cwd); return { codigo: 0, ms: 5, erro: '', saida: '' }; };
+  const rpcs = [];
+  const depois = agora + 40 * 60e3;
+  const r = await reconferirCaca({ cfg, rpc: async (fn, c) => { rpcs.push(c.p); return {}; }, run: passa, agora: depois });
+  assert.equal(rodados.length, 1, 'não roda de novo o que já passava');
+  assert.ok(rodados[0].endsWith('agente'));
+  assert.equal(r.achados.length, 0);
+  assert.deepEqual(r.reconferidos.map((x) => x.ok), [true]);
+  assert.equal(ultimaCaca(cfg, depois).achados.length, 0, 'caca.json atualizado');
+  assert.equal(rpcs[0].achado, 'bug_resolvido');
+
+  // sem falha guardada não roda nada
+  rodados.length = 0;
+  await reconferirCaca({ cfg, rpc: async () => ({}), run: passa, agora: depois + 60e3 });
+  assert.equal(rodados.length, 0);
+});
+
+test('caça: falha que continua fica com o detalhe novo e só é reconferida a cada 30 min', async () => {
+  const cfg = mkcfg({ repo: pasta() });
+  mkdirSync(path.join(cfg.repo, 'services/agente'), { recursive: true });
+  const agora = Date.now();
+  let vezes = 0;
+  const falha = async () => { vezes += 1; return { codigo: 1, ms: 1, erro: '', saida: 'not ok 2 - ainda quebrado' }; };
+  await cacarBugs({ cfg, rpc: async () => ({}), run: falha, agora });
+  vezes = 0;
+  const r1 = await reconferirCaca({ cfg, rpc: async () => ({}), run: falha, agora: agora + 31 * 60e3 });
+  assert.equal(vezes, 2, 'os dois comandos do agente (testes e typecheck) falham no mock');
+  assert.equal(r1.achados.length, 2);
+  assert.match(r1.achados[0].detalhe, /continua falhando/);
+  const r2 = await reconferirCaca({ cfg, rpc: async () => ({}), run: falha, agora: agora + 35 * 60e3 });
+  assert.equal(vezes, 2, 'dentro de 30 min não roda de novo');
+  assert.equal(r2.achados.length, 2);
 });
 
 test('caça: estouro de tempo não propõe conserto', async () => {

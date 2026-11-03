@@ -44,7 +44,7 @@ export async function escrever(ctx, funcao, payload, chamar) {
       return {
         saida: {
           status: 'queued',
-          warning: 'Supabase indisponível no momento; a escrita foi guardada na fila local e pode ser reenviada com: a2a fila reenviar',
+          warning: err.soLocal ? 'Guardado só local (--so-local); o ouvinte envia ao Supabase em poucos segundos (a2a ouvinte ligar).' : 'Supabase indisponível no momento; a escrita foi guardada na fila local e pode ser reenviada com: a2a fila reenviar',
           funcao,
           file: salvo.fileName
         },

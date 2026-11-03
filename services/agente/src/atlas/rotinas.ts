@@ -3,7 +3,9 @@
 // Também atende `/rotinas/*` no servidor do Atlas (bearer do MCP) para ver o estado, rodar na hora e testar.
 import type http from "node:http";
 import type { Banco } from "./banco.ts";
+import { adicionarConta, PedidoDeConta, type DepsDeConta } from "./contas.ts";
 import { auditar, estadoDoRegistro, listarRegistros } from "./registro-de-tarefas.ts";
+import { verificarRetorno } from "./retorno-do-grupo.ts";
 import { verificarContas, type DepsDaTroca, type OpcoesDaTroca } from "./troca-de-contas.ts";
 
 const HORA_DA_LIMPEZA = 23; // a partir das 23h de São Paulo, uma vez por dia
@@ -56,6 +58,13 @@ export function iniciarRotinas(o: OpcoesDasRotinas): () => void {
     try {
       const v = await verificarContas(o, o);
       if (v.trocas.some((t) => t.estado === "trocada") || v.sem_destino.length) o.log.info("atlas_troca_de_contas", { trocas: v.trocas.map((t) => `${t.plano.camada}:${t.plano.de}->${t.plano.para}:${t.estado}`), sem_destino: v.sem_destino.length });
+      // grupo de Grok Bots que estava sem créditos e já passou da data de renovação: atualiza os bots, pede os webhooks e avisa o Gabriel
+      try {
+        const rg = await verificarRetorno(o);
+        for (const x of rg) if (x.acoes.length || x.notificacoes.length) o.log.info("atlas_retorno_do_grupo", { conta: x.conta, grupo: x.grupo, etapa: x.etapa, acoes: x.acoes, notificacoes: x.notificacoes });
+      } catch (e) {
+        o.log.error("atlas_retorno_do_grupo_falhou", { motivo: e instanceof Error ? e.message.slice(0, 200) : "desconhecido" });
+      }
       const l = await limpezaDiaria(o.banco, o.agora);
       if (l.estado === "feita" || l.auditoria_confere === false) o.log.info("atlas_limpeza_diaria", { ...l });
     } catch (e) {
@@ -70,8 +79,8 @@ export function iniciarRotinas(o: OpcoesDasRotinas): () => void {
   return () => clearInterval(t);
 }
 
-/** `/rotinas/estado` (GET), `/rotinas/verificar` e `/rotinas/limpeza` (POST; `?forcar=1` ignora o horário). Devolve true se atendeu. */
-export async function atenderRotinas(o: OpcoesDasRotinas & { token: string }, req: http.IncomingMessage, res: http.ServerResponse): Promise<boolean> {
+/** `/rotinas/estado` (GET), `/rotinas/verificar`, `/rotinas/retorno`, `/rotinas/contas/adicionar` (corpo = pedido de conta, sem segredo) e `/rotinas/limpeza` (POST; `?forcar=1` ignora o horário ou a data; `retorno` aceita `?seco=1&conta=`). Devolve true se atendeu. */
+export async function atenderRotinas(o: OpcoesDasRotinas & { token: string; contas?: Omit<DepsDeConta, "banco"> }, req: http.IncomingMessage, res: http.ServerResponse): Promise<boolean> {
   const url = new URL(req.url ?? "/", "http://atlas");
   if (!url.pathname.startsWith("/rotinas/")) return false;
   const json = (c: number, v: unknown) => {
@@ -85,7 +94,18 @@ export async function atenderRotinas(o: OpcoesDasRotinas & { token: string }, re
   try {
     if (url.pathname === "/rotinas/estado" && req.method === "GET") json(200, await estadoDoRegistro(o.banco));
     else if (url.pathname === "/rotinas/verificar" && req.method === "POST") json(200, await verificarContas(o, o));
-    else if (url.pathname === "/rotinas/limpeza" && req.method === "POST") json(200, await limpezaDiaria(o.banco, o.agora, url.searchParams.get("forcar") === "1"));
+    else if (url.pathname === "/rotinas/retorno" && req.method === "POST") {
+      // ?seco=1 só monta as mensagens; ?forcar=1 ignora a data de renovação; ?conta=grok-1 restringe a uma conta
+      const seco = url.searchParams.get("seco") === "1";
+      json(200, await verificarRetorno({ ...o, seco }, { conta: url.searchParams.get("conta") ?? undefined, forcarAgora: url.searchParams.get("forcar") === "1" }));
+    } else if (url.pathname === "/rotinas/contas/adicionar" && req.method === "POST") {
+      // a painel-api chama depois de gravar o segredo no cofre; o corpo nunca leva o segredo
+      let corpo = "";
+      for await (const parte of req) corpo += String(parte);
+      const p = PedidoDeConta.safeParse(JSON.parse(corpo || "{}"));
+      if (!p.success) json(400, { erro: p.error.issues.map((i) => `${i.path.join(".") || "(raiz)"}: ${i.message}`).join("; ") });
+      else json(200, await adicionarConta({ banco: o.banco, ...(o.contas ?? {}) }, p.data));
+    } else if (url.pathname === "/rotinas/limpeza" && req.method === "POST") json(200, await limpezaDiaria(o.banco, o.agora, url.searchParams.get("forcar") === "1"));
     else json(404, { erro: "rota" });
   } catch (e) {
     json(500, { erro: e instanceof Error ? e.message.slice(0, 300) : "falhou" });

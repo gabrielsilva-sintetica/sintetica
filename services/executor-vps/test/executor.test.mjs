@@ -23,7 +23,7 @@ let d = ''; process.stdin.on('data', (c) => d += c).on('end', () => {
 
 const cfg = (extra = {}) => ({
   ...carregarConfig({ PAINEL_INTERNAL_KEY: 'k', EXECUTOR_REPOS_DIR: pasta, EXECUTOR_PARALELO: '2', EXECUTOR_POLL_S: '1' }),
-  claudeBin: process.execPath, claudePrefixo: [falso], batimentoS: 1, ...extra,
+  claudeBin: process.execPath, claudePrefixo: [falso], batimentoS: 1, atlasUrl: '', ...extra,
 });
 
 function apiFalsa(fila) {
@@ -364,4 +364,33 @@ test('rodarCursor: conta que recusou fica de molho e o pedido seguinte vai diret
   const r3 = await rodarCursor(cfgC(), { prompt: 'qualquer', repo: 'sintetica' }); // todas de molho: tenta de novo
   assert.equal(r3.ok, true);
   contasDeMolho.clear();
+});
+
+test('rodarLaco: cada pedido reivindicado acorda o Atlas (GET /healthz), sem bloquear', async () => {
+  const http = await import('node:http');
+  const vistos = [];
+  const srv = http.createServer((req, res) => { vistos.push(req.url); res.end('{"ok":true}'); });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  try {
+    const api = apiFalsa([{ id: 'aaaaaaaa-0000-4000-8000-000000000001', agente: 'edwin', titulo: 'acordar', prompt: 'olá', repo: 'sintetica', tentativas: 1, ref: {} }]);
+    await rodarLaco(cfg({ atlasUrl: `http://127.0.0.1:${srv.address().port}` }), api, { uma: true });
+    assert.deepEqual(vistos, ['/healthz']);
+    assert.equal(api.feitos.length, 1, 'o pedido seguiu normalmente');
+  } finally { srv.close(); }
+  // Atlas fora do ar não derruba o pedido
+  const api2 = apiFalsa([{ id: 'aaaaaaaa-0000-4000-8000-000000000002', agente: 'edwin', titulo: 'sem atlas', prompt: 'olá', repo: 'sintetica', tentativas: 1, ref: {} }]);
+  await rodarLaco(cfg({ atlasUrl: 'http://127.0.0.1:9' }), api2, { uma: true });
+  assert.equal(api2.feitos.length, 1);
+});
+
+test('pacote do Worker (processo/11): com ref.projeto o prompt leva os 2 MDs base, o aviso fica uma vez só e sem ref nada muda', async () => {
+  const { comContextoDoPedido, textoDoAviso } = await import('../src/aviso.mjs');
+  const aviso = textoDoAviso();
+  const pedido = { agente: 'distilla', titulo: 'x', prompt: `${aviso}\n\n---\n\nLeia a página de preços e liste os planos.`, ref: { projeto: 'painel-a2a', retorno: 'texto' } };
+  const base = comContextoDoPedido(pedido.prompt, pedido.ref);
+  assert.match(base, /PACOTE DE PEDIDO AO WORKER/);
+  assert.match(base, /Leia a página de preços/);
+  assert.equal(base.includes(aviso), false);
+  assert.equal(promptDoAgente(pedido).split('MÉTODO DO GABRIEL').length, 2);
+  assert.equal(comContextoDoPedido('só isto', {}), 'só isto');
 });

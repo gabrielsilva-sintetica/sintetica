@@ -249,6 +249,16 @@ export const NAV_ITEMS: NavItem[] = [
     somenteCreditos: true,
   },
   {
+    id: 'contas',
+    label: 'Contas',
+    href: '/contas',
+    iconName: 'key-round',
+    section: 'operacao',
+    ready: true,
+    description: 'Todas as contas por tipo (APIs, Workers, VMs, assinaturas) e o assistente que adiciona uma conta pelo Atlas',
+    somenteCreditos: true,
+  },
+  {
     id: 'vps',
     label: 'VPS',
     href: '/vps',
@@ -266,6 +276,15 @@ export const NAV_ITEMS: NavItem[] = [
     ready: true,
     description: 'Usuários ativos, o que cada um fez e o limite do Vega por usuário',
     somenteAdmin: true,
+  },
+  {
+    id: 'notificacoes',
+    label: 'Notificações',
+    href: '/notificacoes',
+    iconName: 'bell',
+    section: 'operacao',
+    ready: true,
+    description: 'O que pede uma ação sua (urgente) e os avisos dos agentes',
   },
 ];
 

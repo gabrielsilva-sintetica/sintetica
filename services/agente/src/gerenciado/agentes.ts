@@ -1,12 +1,22 @@
 // Agentes gerenciados da Claude Platform (conta do Fernando, `ANTHROPIC_API_KEY_VEGA`) que o chat do painel pode usar no
 // lugar do Vega de sempre (ordem do Gabriel, 02/11: "VEGA e Edwin como os agentes em produção no painel, para testar em
 // execuções MUITO simples e baratas, mas reais"). Os ids moram em `agentes/camadas-piloto/estado.json` (o chat do piloto
-// atualiza); sem o arquivo (Fly), valem os abaixo, de 02/11 (VEGA v5 e Edwin v2 com o Atlas por MCP e a skill de índice). Ids não são segredo.
+// atualiza); sem o arquivo (Fly), valem os abaixo, de 03/11 (VEGA v8 com Edwin e Distilla no time, Edwin v2, Spider v3 sozinho, Distilla v1). Ids não são segredo.
+// A Distilla gerenciada (03/11) entra quando o estado tem `distilla`: o repositório é montado na sessão dela e na do VEGA.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-export type AgenteDoChat = "vega" | "vega-gerenciado" | "edwin-gerenciado";
-export const AGENTES_DO_CHAT = ["vega", "vega-gerenciado", "edwin-gerenciado"] as const;
+export type AgenteDoChat = "vega" | "vega-gerenciado" | "edwin-gerenciado" | "spider-gerenciado" | "distilla-gerenciada";
+export const AGENTES_DO_CHAT = ["vega", "vega-gerenciado", "edwin-gerenciado", "spider-gerenciado", "distilla-gerenciada"] as const;
+
+/** Repositório montado na sessão (a Distilla edita e empurra por ele; o token vai só no pedido de criação da sessão). */
+export interface RepositorioDaSessao {
+  url: string;
+  mountPath: string;
+}
+
+/** O repositório da Sintetica, montado em `/workspace/sintetica` para a Distilla (sozinha ou no time do VEGA). */
+export const REPOSITORIO_DA_SINTETICA: RepositorioDaSessao = { url: "https://github.com/gabrielsilva-sintetica/sintetica", mountPath: "/workspace/sintetica" };
 
 export interface AgenteGerenciado {
   chave: Exclude<AgenteDoChat, "vega">;
@@ -20,6 +30,11 @@ export interface AgenteGerenciado {
   memoryStoreId?: string | undefined;
   /** Modelo principal do agente (para o custo por chamada; o conselheiro Opus entra pela conciliação da sessão). */
   modelo: string;
+  esforco: "low" | "medium" | "high";
+  /** Memórias de agentes do time montadas junto (só leitura), como a da Distilla na sessão do VEGA. */
+  memoriasDoTime: { id: string; nome: string }[];
+  /** Repositórios montados na sessão (a Distilla, sozinha ou no time). */
+  repositorios: RepositorioDaSessao[];
 }
 
 const PADRAO: Estado = {
@@ -28,10 +43,18 @@ const PADRAO: Estado = {
   cofre_atlas: "vlt_011Cgf5wDQq1LgvMZ1Gc8zhh",
   memoria: "memstore_01B6uAZzyGuYBQPvK3GFaVMG",
   agente: "agent_015AKJPaYcXSVeANUCPDFxoC",
-  versao: 5,
+  versao: 8,
   edwin: "agent_019L6wSkvfvH79dvtJ2psdHL",
   edwin_versao: 2,
   memoria_edwin: "memstore_01Nnv2miF3xGyPNfbxain9Sm",
+  spider: "agent_01LtDMmvSrJtzmg1h8JRvCmQ",
+  spider_versao: 3,
+  memoria_spider: "memstore_01HSB9zm8eLA12bbTzXZQZw7",
+  ambiente_front: "env_016GrZAM3SMPC851SD1N7sk6",
+  distilla: "agent_01V89zGggBXEEjXyki2dmMTb",
+  distilla_versao: 1,
+  memoria_distilla: "memstore_01Je6Q7nARCpZhSNgvfB8Dmr",
+  vega_com_distilla: true,
 };
 
 type Estado = Record<string, unknown>;
@@ -69,16 +92,25 @@ export function carregarAgentesGerenciados(arquivo = process.env["AGENTE_GERENCI
   const ambiente = ambienteMcp ?? texto(e, "ambiente") ?? String(PADRAO["ambiente"]);
   const cofre = texto(e, "cofre_atlas");
   const vaultIds = ambienteMcp && cofre ? [cofre] : [];
+  // Com a Distilla (repositório montado, terminal), a sessão roda no ambiente da frente de front; o VEGA também, quando
+  // ela está no time dele (o time divide o contêiner da sessão).
+  const ambienteFront = texto(e, "ambiente_front");
+  const distilla = texto(e, "distilla");
+  const memoriaDistilla = texto(e, "memoria_distilla");
+  const vegaComDistilla = Boolean(distilla && ambienteFront && e["vega_com_distilla"] === true);
   const mapa = new Map<AgenteGerenciado["chave"], AgenteGerenciado>();
   mapa.set("vega-gerenciado", {
     chave: "vega-gerenciado",
     nome: "VEGA gerenciado",
     agentId: texto(e, "agente") ?? String(PADRAO["agente"]),
     versao: numero(e, "versao"),
-    environmentId: ambiente,
+    environmentId: vegaComDistilla ? ambienteFront! : ambiente,
     vaultIds,
     memoryStoreId: texto(e, "memoria") ?? String(PADRAO["memoria"]),
     modelo: "claude-haiku-5-5",
+    esforco: "medium",
+    memoriasDoTime: vegaComDistilla && memoriaDistilla ? [{ id: memoriaDistilla, nome: "Distilla" }] : [],
+    repositorios: vegaComDistilla ? [REPOSITORIO_DA_SINTETICA] : [],
   });
   const edwin = texto(e, "edwin_agente", "agente_edwin", "edwin");
   if (edwin) {
@@ -91,6 +123,42 @@ export function carregarAgentesGerenciados(arquivo = process.env["AGENTE_GERENCI
       vaultIds,
       memoryStoreId: texto(e, "edwin_memoria", "memoria_edwin"),
       modelo: "claude-haiku-5-5",
+      esforco: "medium",
+      memoriasDoTime: [],
+      repositorios: [],
+    });
+  }
+  if (distilla) {
+    mapa.set("distilla-gerenciada", {
+      chave: "distilla-gerenciada",
+      nome: "Distilla gerenciada",
+      agentId: distilla,
+      versao: numero(e, "distilla_versao"),
+      environmentId: ambienteFront ?? ambiente,
+      vaultIds,
+      memoryStoreId: memoriaDistilla,
+      modelo: "claude-sonnet-5-5",
+      esforco: "high",
+      memoriasDoTime: [],
+      repositorios: [REPOSITORIO_DA_SINTETICA],
+    });
+  }
+  // Spider gerenciado (03/11): Sonnet 5.5 baixo, conselheiro Opus. Roda sozinho o tempo inteiro (acordado pelo /opt/spider)
+  // e não é do time de ninguém; no chat, uma pessoa fala com ele direto.
+  const spider = texto(e, "spider");
+  if (spider) {
+    mapa.set("spider-gerenciado", {
+      chave: "spider-gerenciado",
+      nome: "Spider gerenciado",
+      agentId: spider,
+      versao: numero(e, "spider_versao"),
+      environmentId: ambiente,
+      vaultIds,
+      memoryStoreId: texto(e, "memoria_spider"),
+      modelo: "claude-sonnet-5-5",
+      esforco: "low",
+      memoriasDoTime: [],
+      repositorios: [],
     });
   }
   return mapa;

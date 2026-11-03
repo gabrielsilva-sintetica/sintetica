@@ -13,6 +13,8 @@ export interface Config {
   costCeilingUsd: number;
   /** Teto de uma sessão de agente gerenciado (VEGA/Edwin gerenciados), em US$; vira o orçamento da sessão na Claude Platform. */
   tetoGerenciadoUsd: number;
+  /** Token do GitHub com escrita no repositório da Sintetica, para montar o repositório na sessão da Distilla gerenciada. */
+  githubTokenDistilla?: string | undefined;
   /** Máximo de voltas de ferramenta por mensagem do usuário (padrão 40; no máximo 60). */
   maxToolRounds: number;
   /** Duração do cache de prompt: 1 hora (padrão, com o renovador) ou 5 minutos. */
@@ -45,6 +47,7 @@ const esquemaEnv = z.object({
   A2A_SUPABASE_URL: z.string().optional(),
   A2A_SUPABASE_KEY: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
+  DISTILLA_GITHUB_TOKEN: z.string().optional(),
 });
 
 export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -69,6 +72,7 @@ export function carregarConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port: e.AGENTE_PORT,
     costCeilingUsd: e.AGENTE_COST_CEILING_USD,
     tetoGerenciadoUsd: e.AGENTE_GERENCIADO_TETO_USD,
+    githubTokenDistilla: e.DISTILLA_GITHUB_TOKEN?.trim() || undefined,
     maxToolRounds: e.AGENTE_MAX_TOOL_ROUNDS,
     cacheTtl: e.AGENTE_CACHE_TTL,
     baseFile: e.AGENTE_BASE_FILE,

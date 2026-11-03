@@ -16,7 +16,7 @@ const FONTES = [
   ['grok-bot-1', 'PROMPT_DE_ATIVACAO_DO_GROK.md'],
 ];
 const SLUGS = FONTES.map(([s]) => s);
-const re = new RegExp(`(?<![\w-])(${SLUGS.join('|')})(?![\w-])`, 'g');
+const re = new RegExp(String.raw`(?<!\w)(${SLUGS.join("|")})(?![\w-])`, "g");
 const saida = path.join(raiz, 'frota', 'secundaria');
 fs.mkdirSync(saida, { recursive: true });
 

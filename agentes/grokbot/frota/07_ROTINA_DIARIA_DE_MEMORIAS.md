@@ -3,7 +3,7 @@
 > Pedido do Gabriel (03/11/2026): uma vez por dia, cada Grok Bot grava as memórias relevantes das últimas 24 h de execução num MD do repositório. O Atlas lê esses MDs (`ler_md_repositorio`; o espelho sincroniza a cada 10 min) para a troca de contas. Contrato: `docs/integracoes/registro-de-tarefas-e-troca-de-contas.md` (seção 2.5). Vale para os dois grupos (principal e secundária).
 
 ## Rotina
-Crie no Grok a rotina **"Memórias diárias <slug>"** (frequência: uma vez por dia, à noite) com o texto abaixo. É a única rotina diária do bot; o "Ciclo A2A" de 5 min continua como está.
+Crie no Grok a rotina **"Memórias diárias <slug>"** (frequência: uma vez por dia, à noite) com o texto abaixo. Continua além dela: os 4 centrais (e a Cobaia, quando ligada) têm a rotina "Observação" de 5 minutos, só enquanto ativos; bots de tarefa só têm esta diária. O envio de dados é do programa a2a ouvinte, com --so-local.
 
 ```
 Rotina diária de memórias de <SEU-SLUG> (uma vez por dia). Faça nesta ordem:

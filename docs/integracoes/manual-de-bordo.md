@@ -98,7 +98,8 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 - **Candidatas** (gratuitas, sem cartão):
   - Kaggle Notebooks: cerca de 30 h de GPU por semana;
   - GitHub Codespaces: 120 horas-núcleo por mês, só CPU;
-  - Lightning AI e Modal: ainda a conferir. O Modal fica fora se pedir cartão.
+  - Lightning AI e Modal: limites vistos em 03/11/2026 em `catalogo-workers-e-vms.md` (Lightning: até 30 créditos, Studio grátis sem cartão; Modal: se pedir cartão, fica fora);
+  - Hugging Face ZeroGPU: usar Spaces é grátis; hospedar exige plano pago.
   A Google Cloud e a Azure pedem cartão: estão fora.
 
 ### Workers
@@ -110,7 +111,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
   - **LTX 2.5** (`colab-ltx25`): o mais leve (7,93 GiB, fp8) e de visual mais fotográfico, mas **não segura câmera travada** (20 a 35% da peça muda). Para cena com movimento ou câmera. Sai com faixa de áudio. Pesos de 67 GB e ambiente próprio; licença própria (conferir).
   - **HunyuanVideo 1.5** (`colab-hunyuan15`): imagem-para-vídeo **mais fiel à estrutura** (1,7% muda) e texto-para-vídeo que **cumpre o gesto**, mas o **mais lento e pesado** (1.094 s a 1.893 s, 14,45 GiB) e **põe estrelas e fundo colorido onde se pede preto**. Para quando o fundo vai ser recortado ou trocado.
   - **Mochi 1** (`colab-mochi`): **só texto-para-vídeo**, 1 s a 848x480 em 1.310 s. Boa textura e luz, composição livre, o codificador lê no máximo 256 tokens. Para atmosfera e textura curta; Apache 2.0.
-- **Candidatos:** Kimi (documentos longos e pesquisa), Qwen Chat (multiuso, inclusive imagem), GLM do z.ai (código e artefatos) e Doubao (imagem rápida), todos com chat web gratuito. Já se usam onde for possível (pedido do Gabriel); o status diz só se o Grok Machine já criou a conta e testou.
+- **Candidatos:** Kimi (documentos longos e pesquisa), Qwen Chat (multiuso, inclusive imagem), GLM do z.ai (código e artefatos) e Doubao (hoje Dola, o internacional, porque o doubao.com bloqueia por região; imagem rápida), todos com chat web gratuito. A pesquisa de 03/11/2026 acrescentou Le Chat, Perplexity, Copilot, Meta AI, NotebookLM, DeepWiki (leitor de repositório público), Jina Reader, Ideogram, Leonardo e as APIs gratuitas (Gemini, Groq, OpenRouter, Cloudflare, NVIDIA, Mistral), com 2 a 3 vagas de conta cada: limites, classificação por uso e passo a passo em `docs/integracoes/catalogo-workers-e-vms.md`. Já se usam onde for possível (pedido do Gabriel); o status diz só se o Grok Machine já criou a conta e testou.
 - **Workers extras, o tempo inteiro.** Os gratuitos (DeepSeek, Kimi, Qwen, GLM e Doubao) servem para:
   - elementos gráficos básicos;
   - análise de documentos;
@@ -122,7 +123,7 @@ Hierarquia: Sol → Diretores → (Gerentes, Indústrias, Workers). Os Especiali
 ## 5. Acessos: o cofre do painel
 Todo login, senha, 2FA, perfil do Chrome e o tutorial de uso de cada serviço ficam no cofre do painel:
 - a tabela é `painel.acessos`, e a senha fica no Vault do Supabase;
-- `a2a acesso gravar` grava, `a2a acesso ler --rotulo <x>` lê, e `a2a acesso listar` traz o cofre inteiro;
+- `a2a acesso gravar` grava, `a2a acesso ler --rotulo <x>` lê (senha mascarada; `--revelar` mostra), e `a2a acesso listar` traz o cofre inteiro sem as senhas;
 - nada se apaga: gravar de novo só completa o que veio, e cada mudança guarda o estado anterior em `painel.acessos_historico`.
 
 Antes de pedir um login ao Gabriel, todo bot lê o cofre; acesso novo vai para o cofre na hora, com o tutorial de uso. O comando que chega a cada bot já traz esse lembrete.

@@ -27,7 +27,7 @@ pub fn rotas() -> Router<AppState> {
 }
 
 /// Admin sempre; os outros só com `acesso_creditos`.
-async fn autorizar(
+pub(crate) async fn autorizar(
     state: &AppState,
     u: Option<Extension<UsuarioDaSessao>>,
 ) -> Result<UsuarioDaSessao, AppError> {

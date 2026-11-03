@@ -8,6 +8,9 @@ import Link from 'next/link';
 import { LogoDoAgente } from '../../components/vega/LogoDoAgente';
 import { CAMADA_PADRAO, COR_DA_CAMADA, nomeDaCamada, type Camada, type ManualDeBordo } from '../../lib/camadas';
 import { ehCentral, nomeDeExibicao, type AgenteDaFrota, type Frota } from '../agentes/frota/frota-api';
+import { useBaseDasLigacoes } from '../spider/aranhas/useBaseDasLigacoes';
+import type { BaseDasLigacoes } from '../spider/aranhas/ligacoes';
+import { seloVivoDoAgente, type EstadoVivo } from '../spider/aranhas/reorganizado';
 import { ha, minutos, type CentralCamada, type CentralDiretor, type CentralResumo } from './central';
 import c from './central.module.css';
 
@@ -39,18 +42,39 @@ function mediana(v: number[]): number | null {
   return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
 }
 
-function Cartao({ a, agora }: { a: AgenteDaFrota; agora: number | null }) {
-  const e = ESTADO[a.status];
+/** O estado vivo do que foi reorganizado (conta do Grok sem créditos, gerenciado dormindo, Atlas) no vocabulário dos cartões. */
+const CHAVE_DO_ESTADO_VIVO: Record<EstadoVivo, 'trabalhando' | 'aguardando' | 'offline' | 'erro'> = {
+  online: 'aguardando',
+  ocupado: 'trabalhando',
+  dormindo: 'aguardando',
+  'em-reserva': 'aguardando',
+  'sem-creditos': 'offline',
+  degradado: 'erro',
+  fora: 'erro',
+  offline: 'offline',
+};
+
+function Cartao({ a, agora, base }: { a: AgenteDaFrota; agora: number | null; base: BaseDasLigacoes }) {
+  const selo = seloVivoDoAgente({ slug: a.slug, nome: a.nome, tipo: a.tipo, status: a.status, onde: a.onde, conta: a.conta }, base);
+  const e = selo ? { rotulo: selo.rotulo, chave: CHAVE_DO_ESTADO_VIVO[selo.estado] } : ESTADO[a.status];
   const nome = nomeDeExibicao(a.nome, a.projeto?.nome, a.papel);
   const linha = a.execucao?.resumo ?? (a.status === 'busy' ? 'executando' : `visto ${ha(a.vistoEm, agora)}`);
   return (
-    <li className={c.agente} data-estado={e.chave} title={a.descricao ?? undefined}>
+    <li className={c.agente} data-estado={e.chave} title={selo?.porque ?? a.descricao ?? undefined} data-testid={selo ? 'agente-com-selo' : undefined}>
       <span className={c.agenteLogo} aria-hidden="true">
         <LogoDoAgente tipo={a.tipo} provedor={a.provedor} tamanho={18} />
       </span>
       <span className={c.agenteTexto}>
         <span className={c.agenteNome}>{nome}</span>
-        <span className={c.agenteLinha}>{linha}</span>
+        <span className={c.agenteLinha}>
+          {linha}
+          {selo?.conexao ? (
+            <>
+              {' · '}
+              <Link href={selo.conexao.href}>{selo.conexao.rotulo}</Link>
+            </>
+          ) : null}
+        </span>
       </span>
       <span className={c.agenteEstado}>
         <span className={c.ponto} aria-hidden="true" />
@@ -67,6 +91,7 @@ function Faixa({
   resumo,
   diretores,
   agora,
+  base,
   fora = false,
 }: {
   camada: Camada;
@@ -75,6 +100,7 @@ function Faixa({
   resumo: CentralCamada | null;
   diretores: CentralDiretor[];
   agora: number | null;
+  base: BaseDasLigacoes;
   fora?: boolean;
 }) {
   const [aberta, setAberta] = useState(false);
@@ -115,7 +141,7 @@ function Faixa({
       ) : (
         <ul className={c.agentes}>
           {visiveis.map((a) => (
-            <Cartao key={a.slug} a={a} agora={agora} />
+            <Cartao key={a.slug} a={a} agora={agora} base={base} />
           ))}
         </ul>
       )}
@@ -129,12 +155,14 @@ function Faixa({
 }
 
 export function Hierarquia({ frota, central, manual, agora }: { frota: Frota | null; central: CentralResumo | null; manual: ManualDeBordo | null; agora: number | null }) {
+  // a base do que foi reorganizado (conexões, contas ativas, execuções do Spider): estado vivo no cartão de quem tem selo
+  const base = useBaseDasLigacoes({ teia: null, logs: null, conexoes: false });
   if (!frota) return <p className={c.vazio}>A frota não respondeu agora. A hierarquia aparece assim que ela voltar.</p>;
   const por = (camada: Camada) => frota.agentes.filter((a) => a.camada === camada);
   const resumo = (camada: Camada) => central?.camadas.find((x) => x.camada === camada) ?? null;
   const diretores = central?.diretores ?? [];
   const faixa = (camada: Camada, fora = false) => (
-    <Faixa key={camada} camada={camada} manual={manual} agentes={por(camada)} resumo={resumo(camada)} diretores={diretores} agora={agora} fora={fora} />
+    <Faixa key={camada} camada={camada} manual={manual} agentes={por(camada)} resumo={resumo(camada)} diretores={diretores} agora={agora} base={base} fora={fora} />
   );
   return (
     <div className={c.hierarquia}>

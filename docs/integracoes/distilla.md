@@ -2,6 +2,8 @@
 
 > Branch `feat/distilla`, 2026-10-29. Fase 3 do contrato 11 §5 feita: o repositório de front-end (`C:\dev\aprendizado_frontend`, `gabrielsilva-sintetica/aprendizado-frontend`) entrou no painel em `agentes/distilla/` com o histórico (`git subtree`), e dele nasceu o Distilla.
 
+> **Distilla gerenciada (03/11/2026):** a mesma Distilla também roda como agente gerenciado da Claude Platform (Sonnet 5.5 alto, conta do Fernando), com o repositório montado na sessão e a publicação e a conferência pela fila da VPS (`scripts/distilla/`). No chat: seletor "Quem responde"; no time do VEGA gerenciado. Ids, skills e testes: `agentes/camadas-piloto/README.md` § Distilla gerenciada; memória `docs/memorias/distilla-gerenciada.md`. A Distilla de sempre (abaixo) continua.
+
 ## 1. Peças
 | Peça | Onde |
 |---|---|

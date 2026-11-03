@@ -28,3 +28,5 @@ A página `/comando` (`app/(painel)/comando/page.tsx`): o Vega no centro, a **hi
 - Quem mantém viva: `a2a central amostrar|nota|pulso` (`agentes/grokbot/cli/src/comandos-central.js`) e as rotinas `agentes/grokbot/rotinas/central_amostra.md` e `central_nota_do_dia.md`.
 - Usa `features/agentes/frota` (`useFrota`, `nomeDeExibicao`), `features/inicio/velocidade.ts` (`useVelocidade`, `duracao`), `lib/camadas.ts` (`useManualDeBordo`, cores das camadas), `lib/use-agora.ts`, `components/vega/LogoDoAgente.tsx`, `components/pecas` (arte), `features/conexoes/ListaDeAlertasDeChaves.tsx`.
 - Testes: `tests/unit/central-de-comando.test.tsx`.
+
+**Estado vivo (03/11/2026):** na `Hierarquia`, quem foi reorganizado (agente gerenciado, Atlas, diretor do Grok com conta) mostra o estado vivo (`../spider/aranhas/reorganizado.ts`: "sem créditos até 05/11", "dormindo", "online") com o porquê no `title` e o link para a conexão.

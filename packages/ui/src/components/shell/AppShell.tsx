@@ -22,6 +22,7 @@ import {
   Activity,
   Cpu,
   BookOpen,
+  Bell,
   Plug,
   BarChart3,
   Wallet,
@@ -38,6 +39,7 @@ import {
   ShieldCheck,
   FolderKanban,
   AppWindow,
+  KeyRound,
 } from 'lucide-react';
 
 export interface AppShellProps {
@@ -83,8 +85,10 @@ const ICONS_MAP: Record<string, React.ComponentType<{ size?: number; className?:
   cpu: Cpu,
   'book-open': BookOpen,
   plug: Plug,
+  bell: Bell,
   'bar-chart-3': BarChart3,
   wallet: Wallet,
+  'key-round': KeyRound,
   sparkles: Sparkles,
   building: Building2,
   funnel: Filter,

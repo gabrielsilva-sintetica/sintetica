@@ -61,6 +61,7 @@ const memoria =
     : undefined;
 if (config.supabaseKey) registrarSegredo(config.supabaseKey);
 if (config.geminiApiKey) registrarSegredo(config.geminiApiKey);
+if (config.githubTokenDistilla) registrarSegredo(config.githubTokenDistilla);
 // Agentes gerenciados da Claude Platform (seletor do chat): só na conta do Vega; o Atlas eles chamam por MCP.
 const agentesGerenciados = carregarAgentesGerenciados();
 const gerenciado = config.anthropicApiKeyVega
@@ -69,6 +70,7 @@ const gerenciado = config.anthropicApiKeyVega
       agentes: agentesGerenciados,
       sessoes: new ArmazemDeSessoes(pastaDeEstado ? path.join(pastaDeEstado, "sessoes-gerenciadas.json") : undefined),
       tetoDaSessaoUsd: config.tetoGerenciadoUsd,
+      githubToken: config.githubTokenDistilla,
     }
   : undefined;
 const servidor = montarServidor({ config, base, claude, claudeDistilla: duasContas ? claudeAtual : undefined, log, distilla, renovador, renovadorDistilla, memoria, gerenciado });

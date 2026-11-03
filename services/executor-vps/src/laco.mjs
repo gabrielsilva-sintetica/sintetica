@@ -9,6 +9,7 @@ import { tipoDoPedido } from './config.mjs';
 import { rodarGpt } from './gpt.mjs';
 import { rodarShell } from './shell.mjs';
 import { blocosDoEdwin, promptDoAgente } from './prompts.mjs';
+import { acordarAtlas } from './atlas.mjs';
 import { gestoDasMudancas, mudancasDoWorktree } from './frota.mjs';
 
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -201,6 +202,7 @@ export async function rodarLaco(cfg, api, { parar = { valor: false }, uma = fals
         await dormir(cfg.pollS * 1000);
         continue;
       }
+      void acordarAtlas(cfg); // sem esperar
       log(`[v${i}] reivindicou ${pedido.agente} ${pedido.id.slice(0, 8)} (${pedido.repo}, tentativa ${pedido.tentativas}): ${pedido.titulo}`);
       await executarPedido(cfg, api, pedido, `v${i}`);
     }

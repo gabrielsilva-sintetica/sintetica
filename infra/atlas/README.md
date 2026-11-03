@@ -15,3 +15,7 @@ Arquivos desta pasta (R3):
 - `fly.toml`: app `sintetica-atlas` (org `personal`, `gru`), uma máquina que dorme sem uso; `AGENTE_BASE_FILE` aponta a BASE do Atlas
 
 Deploy da raiz: `flyctl deploy --config infra/atlas/fly.toml --dockerfile infra/atlas/Dockerfile --remote-only --ha=false`. Conexões: `docs/ambiente/MAPA_DAS_CONEXOES.md` § `atlas-mcp`; código em `services/agente/src/atlas/`; identidade em `docs/integracoes/atlas.md`.
+
+## Acordar o Atlas (rotinas de troca de contas e registro)
+No Fly o Atlas dorme sem uso (decisão do Gabriel, 03/11: fica ligado só na VPS; no Fly liga quando é acionado). As rotinas (`services/agente/src/atlas/rotinas.ts`) rodam 20 s depois de a máquina subir e a cada 5 min enquanto ela estiver acordada. Por isso **toda execução de qualquer agente precisa acordar o Atlas**: `GET https://sintetica-atlas.fly.dev/healthz` (sem credencial, só acorda e dispara a verificação de contas no boot) ou, para verificar na hora, `POST /rotinas/verificar` com o bearer `ATLAS_MCP_TOKEN`. `GET /rotinas/estado` mostra o registro.
+

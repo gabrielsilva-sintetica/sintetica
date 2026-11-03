@@ -6,6 +6,7 @@ import { AppShell, ToastProvider, inicioDoPerfil, itemDaRota } from '@painel/ui'
 import { VegaMarca, VegaProvider, useVega } from '@painel/vega';
 import './ambiente.css';
 import { AlertaDeChaves } from './AlertaDeChaves';
+import { FaixaDeNotificacoes } from '../../features/notificacoes/FaixaDeNotificacoes';
 import { AvisoDeAtualizacao } from '../../components/avisos/AvisoDeAtualizacao';
 import { DemoBanner } from './DemoBanner';
 import { useLiveStream } from '../../lib/use-live-stream';
@@ -98,6 +99,7 @@ export default function PainelLayout({
         >
           <DemoBanner />
           {demonstracao ? null : <AvisoDeAtualizacao />}
+          <FaixaDeNotificacoes oculto={demonstracao || pathname === '/notificacoes'} />
           <AlertaDeChaves oculto={pathname === '/comando'} />
           {children}
         </AppShell>

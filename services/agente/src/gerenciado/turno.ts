@@ -26,6 +26,8 @@ export interface DependenciasGerenciadas {
   sessoes: ArmazemDeSessoes;
   /** Teto de uma sessão gerenciada, em US$ (padrão 1). */
   tetoDaSessaoUsd: number;
+  /** Token do GitHub para montar o repositório (Distilla). Sem ele, a sessão nasce sem o repositório e o agente é avisado. */
+  githubToken?: string | undefined;
 }
 
 export interface PedidoGerenciado {
@@ -55,6 +57,33 @@ const umaLinha = (t: string, n = 200) => {
 function textoDoConteudo(c: unknown): string {
   if (!Array.isArray(c)) return "";
   return c.flatMap((b) => (b && typeof b === "object" && (b as { type?: string }).type === "text" ? [String((b as { text?: unknown }).text ?? "")] : [])).join("");
+}
+
+/** Memória fixa do agente e dos agentes do time (só leitura) e os repositórios montados (Distilla), na criação da sessão. */
+export function recursosDaSessao(agente: AgenteGerenciado, githubToken: string | undefined) {
+  const memorias = [
+    ...(agente.memoryStoreId ? [{ id: agente.memoryStoreId, instrucoes: "Memória fixa: quem é quem, contas e decisões. Consulte antes de responder sobre pessoas, contas ou decisões." }] : []),
+    ...agente.memoriasDoTime.map((m) => ({ id: m.id, instrucoes: `Memória fixa da ${m.nome} (agente do time): para ela ler quando você a chamar.` })),
+  ];
+  return [
+    ...memorias.map((m) => ({ type: "memory_store" as const, memory_store_id: m.id, access: "read_only" as const, instructions: m.instrucoes })),
+    ...(githubToken
+      ? agente.repositorios.map((r) => ({ type: "github_repository" as const, url: r.url, authorization_token: githubToken, mount_path: r.mountPath, checkout: { type: "branch" as const, name: "main" } }))
+      : []),
+  ];
+}
+
+/** Agentes do time dentro da sessão do VEGA: o modelo (para o preço de tabela) e o purpose da linha em llm_usage. */
+const DO_TIME: { nome: RegExp; modelo: string; purpose: string }[] = [
+  { nome: /distilla/i, modelo: "claude-sonnet-5-5", purpose: "distilla-gerenciada" },
+  { nome: /spider/i, modelo: "claude-sonnet-5-5", purpose: "spider-gerenciado" },
+  { nome: /edwin/i, modelo: "claude-haiku-5-5", purpose: "edwin-gerenciado" },
+];
+export function quemDoTime(quem: string | undefined, agente: AgenteGerenciado): { modelo: string; purpose: string } {
+  if (!quem) return { modelo: agente.modelo, purpose: agente.chave };
+  if (quem === "advisor") return { modelo: "claude-opus-5-5", purpose: `${agente.chave}:conselheiro` };
+  const t = DO_TIME.find((d) => d.nome.test(quem));
+  return t ? { modelo: t.modelo, purpose: t.purpose } : { modelo: agente.modelo, purpose: agente.chave };
 }
 
 function primeiraMensagem(p: PedidoGerenciado): string {
@@ -168,6 +197,8 @@ export async function rodarTurnoGerenciado(
   }
   if (!sessao) {
     const tetoCentavos = Math.max(1, Math.floor(Math.min(g.tetoDaSessaoUsd, resta) * 100));
+    const recursos = recursosDaSessao(agente, g.githubToken);
+    if (agente.repositorios.length && !g.githubToken) log.warn("sessao_sem_repositorio", { agente: agente.chave, motivo: "DISTILLA_GITHUB_TOKEN ausente" });
     const t0 = Date.now();
     try {
       const s = await g.cliente.beta.sessions.create({
@@ -177,18 +208,7 @@ export async function rodarTurnoGerenciado(
         title: `Painel: ${umaLinha(p.texto, 60)}`,
         metadata: { painel_thread: p.threadId, origem: "painel" },
         budget: { type: "limit", max_list_cost: { amount: String(tetoCentavos), currency: "USD" } },
-        ...(agente.memoryStoreId
-          ? {
-              resources: [
-                {
-                  type: "memory_store" as const,
-                  memory_store_id: agente.memoryStoreId,
-                  access: "read_only" as const,
-                  instructions: "Memória fixa: quem é quem, contas e decisões. Consulte antes de responder sobre pessoas, contas ou decisões.",
-                },
-              ],
-            }
-          : {}),
+        ...(recursos.length ? { resources: recursos } : {}),
       });
       sessao = { sessionId: s.id, criadaEm: new Date().toISOString(), registradoUsd: 0, segundosCobrados: 0 };
       g.sessoes.gravar(chave, sessao);
@@ -201,7 +221,7 @@ export async function rodarTurnoGerenciado(
   }
   const sessionId = sessao.sessionId;
 
-  emit({ event: "layer", data: { layer: "manager", model: agente.modelo, effort: "medium", delegated: false } });
+  emit({ event: "layer", data: { layer: "manager", model: agente.modelo, effort: agente.esforco, delegated: false } });
 
   // stream primeiro, depois a mensagem (para não perder o começo)
   const ac = new AbortController();
@@ -223,6 +243,7 @@ export async function rodarTurnoGerenciado(
   const abertas = new Map<string, string>(); // tool_use_id -> nome
   const fios = new Map<string, string>(); // session_thread_id de outro agente (time, conselheiro) -> tool_use_id
   const fiosAtivos = new Set<string>();
+  const quemDoFio = new Map<string, string>(); // session_thread_id -> nome do agente do time
   let fioPrincipal: string | undefined;
   try {
     const stream = await g.cliente.beta.sessions.events.stream(sessionId, { event_deltas: ["agent.message"] }, { signal: ac.signal });
@@ -329,7 +350,10 @@ export async function rodarTurnoGerenciado(
           const id = ev.id ?? `fio-${fios.size}`;
           const nome = conselheiro ? "conselheiro_opus" : `agente_${quem.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "do_time"}`;
           abertas.set(id, nome);
-          if (typeof ev["session_thread_id"] === "string") fios.set(ev["session_thread_id"], id);
+          if (typeof ev["session_thread_id"] === "string") {
+            fios.set(ev["session_thread_id"], id);
+            quemDoFio.set(ev["session_thread_id"], conselheiro ? "advisor" : quem);
+          }
           voltas++;
           emit({ event: "tool_call", data: { tool_use_id: id, name: nome, class: "read", summary: conselheiro ? `${agente.nome} consultou o conselheiro (Opus 5.5)` : `${agente.nome} chamou ${quem || "um agente do time"}` } });
           break;
@@ -363,15 +387,17 @@ export async function rodarTurnoGerenciado(
         case "span.model_request_end": {
           const u = (ev["model_usage"] ?? {}) as Anthropic.Usage;
           const uso = normalizarUso(u);
+          // chamada de um agente do time (Distilla, Spider, Edwin, conselheiro) sai com o modelo e o nome dele
+          const doTime = quemDoTime(quemDoFio.get(String(ev["session_thread_id"] ?? "")), agente);
           await registrar({
-            model: agente.modelo,
+            model: doTime.modelo,
             uso,
-            custo: custoUsd(agente.modelo, u, "5m"),
+            custo: custoUsd(doTime.modelo, u, "5m"),
             requestId: ev.id ?? `${sessionId}:${Date.now()}`,
-            purpose: agente.chave,
+            purpose: doTime.purpose,
             layer: "manager",
           });
-          sessao.registradoUsd += custoUsd(agente.modelo, u, "5m");
+          sessao.registradoUsd += custoUsd(doTime.modelo, u, "5m");
           break;
         }
         case "session.usage": {
@@ -437,7 +463,30 @@ export async function rodarTurnoGerenciado(
       sessao.registradoUsd += custo;
     }
     const tabela = Number(u?.list_cost?.amount ?? 0) / 100;
-    const falta = tabela - sessao.registradoUsd;
+    let falta = tabela - sessao.registradoUsd;
+    // o fio de um agente do time não manda as chamadas ao fluxo principal: o custo de tabela de cada fio (cumulativo, em
+    // centavos) vira a linha daquele agente, e só o resto fica no ajuste (conselheiro, arredondamento)
+    if (falta > 0.01 && quemDoFio.size) {
+      const porFio = (sessao.porFio ??= {});
+      for await (const fio of g.cliente.beta.sessions.threads.list(sessionId)) {
+        const quem = quemDoFio.get(fio.id) ?? (fio.agent as { name?: string }).name;
+        const doTime = quemDoTime(quem, agente);
+        if (!fio.parent_thread_id || doTime.purpose === agente.chave || quem === "advisor") continue;
+        const custo = Number(fio.usage?.list_cost?.amount ?? 0) / 100 - (porFio[fio.id] ?? 0);
+        if (custo <= 0) continue;
+        await registrar({
+          model: doTime.modelo,
+          uso: { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+          custo,
+          requestId: `${sessionId}:${fio.id}:${fio.usage?.list_cost?.amount ?? "0"}`,
+          purpose: doTime.purpose,
+          layer: "manager",
+        });
+        porFio[fio.id] = (porFio[fio.id] ?? 0) + custo;
+        sessao.registradoUsd += custo;
+        falta -= custo;
+      }
+    }
     // o custo de tabela vem arredondado ao centavo: só concilia diferença acima de um centavo
     if (falta > 0.01) {
       await registrar({

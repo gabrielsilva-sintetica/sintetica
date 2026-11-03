@@ -163,7 +163,7 @@ async function rodarGerenciado(dep: Dependencias, pedido: PedidoDeTurno, estado:
   const g = dep.gerenciado;
   if (!g) return fim("upstream_auth", "Os agentes gerenciados precisam da conta do Vega (ANTHROPIC_API_KEY_VEGA) neste servidor. Troque para o Vega no seletor.");
   const agente = g.agentes.get(escolhido);
-  if (!agente) return fim("validation_failed", `O ${escolhido === "edwin-gerenciado" ? "Edwin gerenciado" : escolhido} ainda não está pronto na Claude Platform. Troque para o Vega no seletor.`);
+  if (!agente) return fim("validation_failed", `O agente ${({ "edwin-gerenciado": "Edwin gerenciado", "spider-gerenciado": "Spider gerenciado", "distilla-gerenciada": "Distilla gerenciada" } as Record<string, string>)[escolhido] ?? escolhido} ainda não está pronto na Claude Platform. Troque para o Vega no seletor.`);
   if (pedido.message.kind !== "user_text") return fim("validation_failed", "Agente gerenciado não usa confirmação do painel; responda com uma mensagem nova.");
   estado.gastoUsd = Math.max(estado.gastoUsd, pedido.threadSpentUsd ?? 0);
   const r = await rodarTurnoGerenciado(

@@ -60,6 +60,24 @@ describe('ouvinte da fila', () => {
     });
     await o.passo();
     assert.equal(o.batimento().fila_ok, false);
+    assert.equal(o.batimento().erro, 'sem rede');
+  });
+
+  it('fila de volta: o batimento zera o erro (o painel mescla o metadata e o erro antigo ficaria para sempre)', async () => {
+    let falha = true;
+    const o = new Ouvinte({
+      cfg: PADRAO,
+      espiar: async () => { if (falha) throw new Error('fetch failed'); return []; },
+      anotar: () => {},
+      despertar: async () => ({ ok: true }),
+    });
+    await o.passo();
+    assert.equal(o.batimento().erro, 'fetch failed');
+    falha = false;
+    await o.passo();
+    const b = o.batimento();
+    assert.equal(b.fila_ok, true);
+    assert.equal(b.erro, null);
   });
 
   it('webhook da rotina pelo cofre: lê webhook-ciclo-<slug>, chama com a chave e guarda por 5 min', async () => {

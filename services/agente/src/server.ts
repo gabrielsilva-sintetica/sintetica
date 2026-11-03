@@ -4,6 +4,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import http from "node:http";
 import { z } from "zod";
 import { formatarSse, type Emit, type SseEvent } from "./events.ts";
+import { acordarAtlas } from "./acordar-atlas.ts";
 import { ConversaOcupadaError, executarTurno, type Dependencias } from "./loop.ts";
 import { AGENTES_DO_CHAT } from "./gerenciado/agentes.ts";
 import { redigir } from "./log.ts";
@@ -180,6 +181,7 @@ export function criarServidor(dep: Dependencias): http.Server {
 
     try {
       const c = corpo.data;
+      acordarAtlas();
       await executarTurno(
         dep,
         { threadId: c.thread_id, sessionId, message: c.message, mode: c.mode, history: c.history, threadSpentUsd: c.thread_spent_usd, options: c.options },

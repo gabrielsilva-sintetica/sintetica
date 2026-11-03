@@ -20,7 +20,7 @@ Reivindica os pedidos de `painel.vps_pedidos` (porta interna `/v1/interno/vps/*`
 | `src/shell.mjs` | o tipo `comando`: bash na pasta do repositório, sem o aviso do método, teto `EXECUTOR_COMANDO_MIN` |
 | `src/gpt.mjs` | pedidos do agente gpt para a Oficina GPT |
 | `src/frota.mjs`, `src/api.mjs`, `src/prompts.mjs`, `src/aviso.mjs`, `src/estudo.mjs` | relato na galáxia, porta interna, prompt por agente, aviso do método e o estudo do Spider |
-| `deploy/` | unidades do systemd do usuário (`executor-vps`, `espelho-de-mds`, `estudo-spider`) |
+| `deploy/` | unidades do systemd do usuário (`executor-vps`, `espelho-de-mds`, `estudo-spider`, `skills-das-camadas`) |
 | `test/executor.test.mjs` | testes sem Claude Code e sem painel (`npm test`) |
 
 ## Conexões

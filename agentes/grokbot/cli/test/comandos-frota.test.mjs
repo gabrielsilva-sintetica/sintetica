@@ -122,8 +122,14 @@ describe('Frota do Grok pelo CLI (e2e contra o servidor falso)', () => {
     r = await a2a(['acesso', 'ler', '--servico', 'Google'], { url, home });
     assert.strictEqual(r.code, 0, r.err);
     assert.deepStrictEqual(ultimo('acesso_ler').body.p, { servico: 'Google' });
+    assert.ok(!r.out.includes('SENHA-SECRETA'), 'ler mascara a senha por padrão');
+    r = await a2a(['acesso', 'ler', '--servico', 'Google', '--revelar'], { url, home });
+    assert.strictEqual(r.json.itens[0].senha, 'SENHA-SECRETA');
     r = await a2a(['acesso', 'listar'], { url, home });
     assert.strictEqual(r.code, 0, r.err);
+    assert.ok(!r.out.includes('SENHA-SECRETA') && !('senha' in r.json.itens[0]));
+    assert.strictEqual(r.json.itens[0].tem_senha, true);
+    assert.strictEqual(r.json.itens[0].url, 'https://x');
     r = await a2a(['acesso', 'ler'], { url, home });
     assert.strictEqual(r.code, 2);
   });

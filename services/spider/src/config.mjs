@@ -117,6 +117,16 @@ export function carregarConfig({ env = process.env, home = os.homedir(), ler } =
     /** caça a bugs: hora (Brasília) em que roda testes e linters da frota */
     cacaHora: String(v('SPIDER_CACA_HORA', '04:30')),
     caca: ligado('SPIDER_CACA', true),
+    // ---- Spider gerenciado (Claude Platform, conta do Fernando), acordado por este daemon (03/11). Padrões de ritmo, em variável.
+    gerenciado: ligado('SPIDER_GERENCIADO', true),
+    gerenciadoEstado: v('SPIDER_GERENCIADO_ESTADO', path.join(v('SPIDER_REPO', '/srv/sintetica/sintetica'), 'agentes', 'camadas-piloto', 'estado.json')),
+    /** a ronda do agente gerenciado (minutos); a ronda de código (5 min) o acorda antes quando acha algo novo */
+    gerenciadoMin: num('SPIDER_GERENCIADO_MIN', 240),
+    /** achados novos da ronda de código esperam tanto para irem juntos ao agente (minutos) */
+    gerenciadoAchadoMin: num('SPIDER_GERENCIADO_ACHADO_MIN', 15),
+    gerenciadoTurnoS: num('SPIDER_GERENCIADO_TURNO_S', 300),
+    /** orçamento da sessão do dia na plataforma, em centavos de dólar */
+    gerenciadoTetoCentavos: num('SPIDER_GERENCIADO_TETO_CENTAVOS', 300),
   };
 }
 

@@ -16,18 +16,38 @@ import { executarDados } from '../src/comandos-dados.js';
 import { ErroDeUso } from '../src/dados.js';
 import { spawn } from 'node:child_process';
 import { comAviso } from '../src/aviso.js';
+import { acordarAtlas } from '../src/atlas.js';
+import { registrarAtividade } from '../src/coleta.js';
 import { caminhos, gravarConfig, lerConfig, lerPid, pidVivo, rodarDespertar, rodarOuvinte, despertarDo } from '../src/ouvinte.js';
 
 // O validador (Ajv) leva cerca de 1 s para carregar: só é importado pelos comandos que validam contrato.
 const carregarValidador = () => import('../src/validator.js');
 
 const config = getConfig();
-const client = new A2AClient(config);
+// --so-local (1.17.2): o bot só solta o dado na pasta de saída e segue; o ouvinte entrega ao Supabase. Sem rede e sem espera:
+// toda chamada ao banco vira "fora do ar", então os caminhos de fila local que já existem guardam o envelope.
+const SO_LOCAL = process.argv.includes('--so-local');
+class ClienteSoLocal extends A2AClient {
+  _soLocal(nome) {
+    const e = new Error(`--so-local: ${nome} não vai ao Supabase agora; o ouvinte entrega`);
+    e.isOffline = true;
+    e.soLocal = true;
+    return e;
+  }
+  async _rpc(nome) { throw this._soLocal(nome); }
+  async _api(_m, caminho) { throw this._soLocal(caminho); }
+}
+const client = SO_LOCAL ? new ClienteSoLocal(config) : new A2AClient(config);
+if (SO_LOCAL) {
+  const sairOriginal = process.exit.bind(process);
+  process.exit = (c) => sairOriginal(c === 3 ? 0 : c); // guardar local é sucesso, não "Supabase fora do ar"
+}
+const avisoDaFila = (err, padrao) => (err.soLocal ? 'Guardado só local (--so-local); o ouvinte envia ao Supabase em poucos segundos (a2a ouvinte ligar).' : padrao);
 const outbox = new OutboxManager(config.outboxDir);
 
 function printHelp() {
   console.log(`
-CLI a2a — Sintetica A2A Agent Kit (v1.15.0)
+CLI a2a — Sintetica A2A Agent Kit (v1.17.2)
 
 Uso:
   a2a registrar [--slug <slug>] [--kind <kind>] [--display-name <nome>] [--host <host>] [--capabilities <json>]
@@ -44,6 +64,7 @@ Uso:
   a2a conta estado <label> <active|limit_reached|disabled> [--resets-at <iso>]
   a2a contas | a2a conta listar
   a2a fila ver
+  a2a <evento|progresso|ack|responder|registro|andamento|...> ... --so-local   (só guarda na pasta de saída, sem rede; o ouvinte envia ao Supabase)
   a2a fila reenviar
   a2a versao
   a2a ajuda
@@ -231,7 +252,7 @@ async function handleEvento(positional, flags) {
       const saved = outbox.saveEvent(event);
       console.warn(JSON.stringify({
         status: 'queued',
-        warning: 'Supabase indisponível no momento; evento gravado na outbox local para reenvio idempotente.',
+        warning: avisoDaFila(err, 'Supabase indisponível no momento; evento gravado na outbox local para reenvio idempotente.'),
         file: saved.fileName
       }, null, 2));
       process.exit(3);
@@ -305,7 +326,7 @@ async function handleProgresso(flags) {
       const saved = outbox.saveEvent(event);
       console.warn(JSON.stringify({
         status: 'queued',
-        warning: 'Supabase indisponível no momento; progresso gravado na outbox local.',
+        warning: avisoDaFila(err, 'Supabase indisponível no momento; progresso gravado na outbox local.'),
         file: saved.fileName
       }, null, 2));
       process.exit(3);
@@ -414,8 +435,16 @@ async function handleAck(positional, flags) {
   const result = parseJsonArg(flags.result, null);
   const error = flags.error || null;
 
-  const res = await client.ackCommand({ id, status, result, error });
-  console.log(JSON.stringify(res, null, 2));
+  try {
+    const res = await client.ackCommand({ id, status, result, error });
+    console.log(JSON.stringify(res, null, 2));
+  } catch (err) {
+    if (!err.isOffline) throw err;
+    // o ack é idempotente por comando e status: guardado, o ouvinte reenvia
+    const saved = outbox.saveRpcNomeado('ack_command', { p_id: id, p_status: status, p_result: result, p_error: error });
+    console.warn(JSON.stringify({ status: 'queued', warning: avisoDaFila(err, 'Supabase indisponível; ack guardado na fila local.'), file: saved.fileName }, null, 2));
+    process.exit(3);
+  }
 }
 
 async function handlePacket(positional, flags) {
@@ -488,7 +517,7 @@ async function handleContinuidade(positional, flags) {
       const saved = outbox.saveContinuity(doc);
       console.warn(JSON.stringify({
         status: 'queued',
-        warning: 'Supabase indisponível no momento; documento de continuidade salvo na outbox local.',
+        warning: avisoDaFila(err, 'Supabase indisponível no momento; documento de continuidade salvo na outbox local.'),
         file: saved.fileName
       }, null, 2));
       process.exit(3);
@@ -600,12 +629,14 @@ async function main() {
   }
 
   if (args.includes('--version') || args.includes('-v') || args[0] === 'versao') {
-    console.log('a2a-cli v1.15.0 (Sintetica A2A)');
+    console.log('a2a-cli v1.17.2 (Sintetica A2A)');
     process.exit(0);
   }
 
   const { flags, positional } = parseArgs(args);
   const command = positional[0];
+  if (command !== 'ouvinte') registrarAtividade(config.configDir, config.agentSlug, command, '1.17.2');
+  acordarAtlas(); // toda execução acorda o Atlas (Fly dorme sem uso); sem esperar
 
   try {
     switch (command) {

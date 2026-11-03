@@ -121,6 +121,19 @@ export const TELAS_TRABALHO_E_OPERACAO: TelaDoGuia[] = [
     fonte: 'apps/painel/features/creditos/Creditos.tsx',
   },
   {
+    id: 'contas',
+    resumo: 'Todas as contas dos agentes por tipo e o assistente que adiciona uma conta pelo Atlas.',
+    serve: 'Ver de uma vez as contas de API, Workers de navegador, VMs e assinaturas (estado, quem usa, crédito) e adicionar uma nova sem procurar onde cada coisa se grava. Só para os sócios com acesso (Gabriel e Fernando).',
+    mostra: ['Contas por tipo com estado, quem usa cada uma (agente e máquina), gasto e saldo estimado, vagas aguardando login ou chave, e a área "Agentes por conta" (hoje e a proposta para a HermesAI).'],
+    faz: ['Adicionar conta em passos: escolhe o serviço, cola a chave ou a senha e o Atlas guarda no cofre, testa de verdade, registra e mostra o resultado; testar de novo uma conta; colar a chave de uma vaga; confirmar o login de uma vaga.'],
+    passos: [
+      { titulo: 'Cole só no formulário', texto: 'A credencial vai ao cofre do painel e nunca ao Git nem à conversa; o campo se limpa ao enviar.' },
+      { titulo: 'O Atlas faz o resto', texto: 'Lê a credencial do cofre, prova a conta com uma chamada real e barata, liga a conexão e a conta ativa e audita.' },
+      { titulo: 'Vagas pendentes', texto: 'Conta sem chave válida ou sem login confirmado fica aguardando e aparece no topo.' },
+    ],
+    fonte: 'apps/painel/features/contas/Contas.tsx',
+  },
+  {
     id: 'vps',
     resumo: 'A fila de pedidos para o Claude Code da VPS.',
     serve: 'Ver o que está esperando, rodando e pronto na VPS e quanto da assinatura foi usado.',
@@ -137,5 +150,14 @@ export const TELAS_TRABALHO_E_OPERACAO: TelaDoGuia[] = [
     faz: ['Editar o teto do Vega de um usuário (vazio = sem teto).', 'Filtrar a linha do tempo por usuário e por tipo.'],
     passos: [{ titulo: 'Usuários', texto: 'Atualiza sozinha a cada 20 s; o menu esconde o item de quem não é admin.' }],
     fonte: 'apps/painel/features/auditoria/README.md',
+  },
+  {
+    id: 'notificacoes',
+    resumo: 'O que pede uma ação sua (urgente) e os avisos dos agentes.',
+    serve: 'Saber na hora quando o Atlas ou outro agente precisa de um passo manual seu, com o que fazer escrito passo a passo.',
+    mostra: ['Cada notificação com a urgência, o texto, os passos da ação manual, quem a gerou, há quanto tempo e quantas vezes se repetiu; uma faixa vermelha no topo do painel enquanto houver urgente aberta.'],
+    faz: ['Marcar como vista, como resolvida ou reabrir; alternar entre abertas e resolvidas.'],
+    passos: [{ titulo: 'Urgente', texto: 'É o que só você resolve (por exemplo, um webhook sem chave visível ou um grupo de bots que não confirmou); o Atlas fecha a notificação sozinho quando a pendência some.' }],
+    fonte: 'apps/painel/features/notificacoes/README.md',
   },
 ];

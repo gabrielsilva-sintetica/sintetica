@@ -10,6 +10,8 @@ export interface SessaoDaConversa {
   registradoUsd: number;
   /** Segundos ativos da sessão já cobrados como tempo de sessão. */
   segundosCobrados: number;
+  /** Custo de tabela já gravado por fio de agente do time (Distilla, Spider, Edwin no time do VEGA), em US$. */
+  porFio?: Record<string, number>;
 }
 
 export class ArmazemDeSessoes {
