@@ -57,3 +57,11 @@ Também em 01/11: `EXECUTOR_MODELO_DISTILLA` do executor da VPS passou de opus p
 - Memória fixa: `scripts/avisos/gravar-regras-na-memoria.mjs` gravou 16 entradas (`regras-do-gabriel:<projeto>:vega`, fonte=metodo) em painel.memoria e deu vetor às 48 entradas fixas (16 regras + 32 do aviso). Sem vetor elas perdiam para os pedaços dos MDs na busca (ordem por vetor primeiro).
 - Publicado: testes do agente na VPS 192 de 192, Fly v107, painel-agente da VPS recompilado (commit 0495ddc0 e seguintes).
 - Provas (Haiku, turnos reais): "no repositório, lendo o arquivo processo/09" → `ler_md_repositorio` (2 vezes); arquivo `.mjs` → `ler_arquivo_repo`; `lembrar` achou "Regras do Gabriel (por extenso)" nos projetos painel-a2a e iocus (a entrada de `geral` vem primeiro); "posso dizer que o WhatsApp funciona?" → "não testei". Uma resposta ainda dizia que a ferramenta era adiada: texto do papel corrigido e republicado.
+
+## 03/11: troca de contas e registro de tarefas (contrato `docs/integracoes/registro-de-tarefas-e-troca-de-contas.md`)
+- Principal = `grok-1` (sem créditos, `limit_reached`, renova 05/11); secundária = `grok-2` (logada no navegador). Frase do Gabriel: "A conta que acabou créditos é a Grok 1".
+- Banco (migration aplicada, conferida por mim na VPS): `contas_ativas` (diretor/grok já em grok-2/secundaria), `registro_tarefas`, `atlas_auditoria` (1 troca de conta e 2 limpezas diárias de teste registradas). Cinco bots `-b` registrados com `account_label` grok-2 e grupo secundaria; os 5 originais marcados grok-1/principal.
+- Atlas (`services/agente/src/atlas/`): rotinas por RPC, simulação viva em 3 rodadas, 212 testes na VPS; deploy no Fly feito por outra sessão (spider-gerenciado), não verificado por mim.
+- Workers e Colab: `a2a andamento|worker link|abrir|listar` e `colab job upsert --registro`; CLI 93/93 na VPS; registro real x3 com dados de teste apagados.
+- Bloqueio que só o Gabriel resolve: cada bot `-b` precisa do `.env` (Supabase, GitHub) e agente nenhum digita chave; foi criado no Grok só um bot em branco ("Grok Machine B"), sem prompt colado. Sem os bots vivos nada foi testado com eles (ouvinte, rotina diária, `continuidade/grok/<slug>.md`).
+- Achado: `register_grok_bot` põe status online; o painel mostra os 10 bots como online sem estarem (indício falso).
